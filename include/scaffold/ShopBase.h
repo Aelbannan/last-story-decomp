@@ -1,11 +1,11 @@
 // Auto-generated scaffold for ShopBase
 // primary vtable: 0x807967B0  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_SHOPBASE
 #define SCAFFOLD_SHOPBASE
 
-class ShopBase {
+class ShopBase : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8057F7AC
     virtual void vfunc1();  // slot 1 0x800D2860

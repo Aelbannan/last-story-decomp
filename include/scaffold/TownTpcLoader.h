@@ -1,11 +1,11 @@
 // Auto-generated scaffold for TownTpcLoader
 // primary vtable: 0x80797930  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_TOWNTPCLOADER
 #define SCAFFOLD_TOWNTPCLOADER
 
-class TownTpcLoader {
+class TownTpcLoader : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x805B9E74
     virtual void vfunc1();  // slot 1 0x805B9BA8

@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em204Mulue
 // primary vtable: 0x80785D30  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM204MULUE
 #define SCAFFOLD_EM204MULUE
 
-class Em204Mulue {
+class Em204Mulue : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802A5054
     virtual void vfunc1();  // slot 1 0x802A51F4

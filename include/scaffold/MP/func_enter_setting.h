@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_enter_setting
 // primary vtable: 0x80791C30  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_ENTER_SETTING
 #define SCAFFOLD_MP_FUNC_ENTER_SETTING
 
 namespace MP {
-class func_enter_setting {
+class func_enter_setting : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500728
     virtual void vfunc1();  // slot 1 0x80500720

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::SmallAllocator<6>
 // primary vtable: 0x80778568  (6 virtuals)
-// base:    unknown
+// base:    IAllocator
 #pragma once
 #ifndef SCAFFOLD_ATN_SMALLALLOCATOR_6_
 #define SCAFFOLD_ATN_SMALLALLOCATOR_6_
 
 namespace atn {
-class SmallAllocator<6> {
+class SmallAllocator<6> : public IAllocator {
 public:
     virtual void vfunc0();  // slot 0 0x80082B54
     virtual void vfunc1();  // slot 1 0x80083760

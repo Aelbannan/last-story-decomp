@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_resolve_team_balance
 // primary vtable: 0x80792288  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_RESOLVE_TEAM_BALANCE
 #define SCAFFOLD_MP_FUNC_RESOLVE_TEAM_BALANCE
 
 namespace MP {
-class func_resolve_team_balance {
+class func_resolve_team_balance : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x805009E0
     virtual void vfunc1();  // slot 1 0x805009D8

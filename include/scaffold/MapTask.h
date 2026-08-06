@@ -1,11 +1,11 @@
 // Auto-generated scaffold for MapTask
 // primary vtable: 0x80790748  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MAPTASK
 #define SCAFFOLD_MAPTASK
 
-class MapTask {
+class MapTask : public atn::TaskBase {
 public:
     // candidate method names: CreateParts, GetMapGimmickLocatorSetList, GetMapId, GetMapNameFromId, GetMapSubId, GetMapType, SetTask
     virtual void vfunc0();  // slot 0 0x8049DDD8

@@ -1,11 +1,11 @@
 // Auto-generated scaffold for ChaserNpc
 // primary vtable: 0x8077CAE8  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_CHASERNPC
 #define SCAFFOLD_CHASERNPC
 
-class ChaserNpc {
+class ChaserNpc : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80180960
     virtual void vfunc1();  // slot 1 0x800E2DD4

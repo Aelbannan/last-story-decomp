@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::Puppeteer<CharaTask>
 // primary vtable: 0x807759F0  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EVENT_PUPPETEER_CHARATASK_
 #define SCAFFOLD_EVENT_PUPPETEER_CHARATASK_
 
 namespace Event {
-class Puppeteer<CharaTask> {
+class Puppeteer<CharaTask> : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80013D08
     virtual void vfunc1();  // slot 1 0x8000CBD0

@@ -1,13 +1,13 @@
 // Auto-generated scaffold for atn::DrawHelper::ComDrawD3TextureMask
 // primary vtable: 0x80777820  (6 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_DRAWHELPER_COMDRAWD3TEXTUREMASK
 #define SCAFFOLD_ATN_DRAWHELPER_COMDRAWD3TEXTUREMASK
 
 namespace atn {
 namespace DrawHelper {
-class ComDrawD3TextureMask {
+class ComDrawD3TextureMask : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x80068D30
     virtual void vfunc1();  // slot 1 0x80046218

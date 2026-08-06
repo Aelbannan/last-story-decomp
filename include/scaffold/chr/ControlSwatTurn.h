@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlSwatTurn
 // primary vtable: 0x80780590  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLSWATTURN
 #define SCAFFOLD_CHR_CONTROLSWATTURN
 
 namespace chr {
-class ControlSwatTurn {
+class ControlSwatTurn : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B2708
     virtual void vfunc1();  // slot 1 0x801B1230

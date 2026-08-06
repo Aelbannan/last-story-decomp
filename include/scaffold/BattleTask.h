@@ -1,11 +1,11 @@
 // Auto-generated scaffold for BattleTask
 // primary vtable: 0x80779DA8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_BATTLETASK
 #define SCAFFOLD_BATTLETASK
 
-class BattleTask {
+class BattleTask : public atn::TaskBase {
 public:
     // candidate method names: AddFriendMorale, Attack, CalcWeaponPassiveSp, ExecDeadDamage, Explode, GetHitId, Order, SetHateAttRange, Throw
     virtual void vfunc0();  // slot 0 0x800F1F94

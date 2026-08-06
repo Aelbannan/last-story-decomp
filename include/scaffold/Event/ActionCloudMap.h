@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::ActionCloudMap
 // primary vtable: 0x80795278  (2 virtuals)
-// base:    unknown
+// base:    atn::SingletonNoStatic<Event::ActionCloudMap>
 #pragma once
 #ifndef SCAFFOLD_EVENT_ACTIONCLOUDMAP
 #define SCAFFOLD_EVENT_ACTIONCLOUDMAP
 
 namespace Event {
-class ActionCloudMap {
+class ActionCloudMap : public atn::SingletonNoStatic<Event::ActionCloudMap> {
 public:
     virtual void vfunc0();  // slot 0 0x805611C0
     virtual void vfunc1();  // slot 1 0x80561248

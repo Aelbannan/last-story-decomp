@@ -1,13 +1,13 @@
 // Auto-generated scaffold for AI::Script::AI_return_guard01
 // primary vtable: 0x80775C8C  (15 virtuals)
-// base:    unknown
+// base:    AI::Script::CharaAi
 #pragma once
 #ifndef SCAFFOLD_AI_SCRIPT_AI_RETURN_GUARD01
 #define SCAFFOLD_AI_SCRIPT_AI_RETURN_GUARD01
 
 namespace AI {
 namespace Script {
-class AI_return_guard01 {
+class AI_return_guard01 : public AI::Script::CharaAi {
 public:
     virtual void vfunc0();  // slot 0 0x8003CBE0
     virtual void vfunc1();  // slot 1 0x8003CCD4

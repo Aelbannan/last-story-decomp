@@ -1,11 +1,11 @@
 // Auto-generated scaffold for EnemyTrista
 // primary vtable: 0x80789B90  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ENEMYTRISTA
 #define SCAFFOLD_ENEMYTRISTA
 
-class EnemyTrista {
+class EnemyTrista : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8035DE10
     virtual void vfunc1();  // slot 1 0x8035C0E4

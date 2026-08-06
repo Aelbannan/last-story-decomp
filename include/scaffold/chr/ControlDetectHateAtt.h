@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlDetectHateAtt
 // primary vtable: 0x80780248  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLDETECTHATEATT
 #define SCAFFOLD_CHR_CONTROLDETECTHATEATT
 
 namespace chr {
-class ControlDetectHateAtt {
+class ControlDetectHateAtt : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B0D48
     virtual void vfunc1();  // slot 1 0x801B0920

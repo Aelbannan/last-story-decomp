@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::Path
 // primary vtable: 0x80779F48  (3 virtuals)
-// base:    unknown
+// base:    Event::CommonData
 #pragma once
 #ifndef SCAFFOLD_EVENT_PATH
 #define SCAFFOLD_EVENT_PATH
 
 namespace Event {
-class Path {
+class Path : public Event::CommonData {
 public:
     virtual void vfunc0();  // slot 0 0x80116EB4
     virtual void vfunc1();  // slot 1 0x80116EB0

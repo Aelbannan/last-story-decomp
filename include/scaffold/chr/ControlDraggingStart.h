@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlDraggingStart
 // primary vtable: 0x80780788  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLDRAGGINGSTART
 #define SCAFFOLD_CHR_CONTROLDRAGGINGSTART
 
 namespace chr {
-class ControlDraggingStart {
+class ControlDraggingStart : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B2E1C
     virtual void vfunc1();  // slot 1 0x801B2934

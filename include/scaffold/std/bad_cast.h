@@ -1,12 +1,12 @@
 // Auto-generated scaffold for std::bad_cast
 // primary vtable: 0x8078B1A0  (2 virtuals)
-// base:    unknown
+// base:    std::exception
 #pragma once
 #ifndef SCAFFOLD_STD_BAD_CAST
 #define SCAFFOLD_STD_BAD_CAST
 
 namespace std {
-class bad_cast {
+class bad_cast : public std::exception {
 public:
     // candidate method names: @STRING@what, what, ~bad_cast
     virtual void vfunc0();  // slot 0 0x80394068

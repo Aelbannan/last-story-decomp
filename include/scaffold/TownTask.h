@@ -1,11 +1,11 @@
 // Auto-generated scaffold for TownTask
 // primary vtable: 0x807978D0  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_TOWNTASK
 #define SCAFFOLD_TOWNTASK
 
-class TownTask {
+class TownTask : public atn::TaskBase {
 public:
     // candidate method names: GetBlockCenter, SetTask, UpdateActiveBlock
     virtual void vfunc0();  // slot 0 0x805B6EB0

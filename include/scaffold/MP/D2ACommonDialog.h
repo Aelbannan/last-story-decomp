@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::D2ACommonDialog
 // primary vtable: 0x80790890  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MP_D2ACOMMONDIALOG
 #define SCAFFOLD_MP_D2ACOMMONDIALOG
 
 namespace MP {
-class D2ACommonDialog {
+class D2ACommonDialog : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x804AC588
     virtual void vfunc1();  // slot 1 0x804AC5E0

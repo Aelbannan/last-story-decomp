@@ -1,11 +1,11 @@
 // Auto-generated scaffold for MiniMapTask
 // primary vtable: 0x80790820  (5 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_MINIMAPTASK
 #define SCAFFOLD_MINIMAPTASK
 
-class MiniMapTask {
+class MiniMapTask : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x804A83E4
     virtual void vfunc1();  // slot 1 0x804A8504

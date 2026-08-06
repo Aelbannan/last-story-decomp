@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlWarp
 // primary vtable: 0x80780338  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLWARP
 #define SCAFFOLD_CHR_CONTROLWARP
 
 namespace chr {
-class ControlWarp {
+class ControlWarp : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B2848
     virtual void vfunc1();  // slot 1 0x801B2560

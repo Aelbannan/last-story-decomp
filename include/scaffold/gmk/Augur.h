@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::Augur
 // primary vtable: 0x8078DFB8  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_AUGUR
 #define SCAFFOLD_GMK_AUGUR
 
 namespace gmk {
-class Augur {
+class Augur : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8041FE80
     virtual void vfunc1();  // slot 1 0x8041EC70

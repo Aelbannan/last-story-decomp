@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::DialogHead
 // primary vtable: 0x807838A8  (55 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_EVENT_DIALOGHEAD
 #define SCAFFOLD_EVENT_DIALOGHEAD
 
 namespace Event {
-class DialogHead {
+class DialogHead : public atn::IRender {
 public:
     // candidate method names: SetSettings, SetTask
     virtual void vfunc0();  // slot 0 0x80227FC0

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::EffectData
 // primary vtable: 0x80782F18  (3 virtuals)
-// base:    unknown
+// base:    Event::CommonData
 #pragma once
 #ifndef SCAFFOLD_EVENT_EFFECTDATA
 #define SCAFFOLD_EVENT_EFFECTDATA
 
 namespace Event {
-class EffectData {
+class EffectData : public Event::CommonData {
 public:
     virtual void vfunc0();  // slot 0 0x80203D7C
     virtual void vfunc1();  // slot 1 0x80203E78

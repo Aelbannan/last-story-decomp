@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em312DarkServant
 // primary vtable: 0x80788228  (69 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM312DARKSERVANT
 #define SCAFFOLD_EM312DARKSERVANT
 
-class Em312DarkServant {
+class Em312DarkServant : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8030DC9C
     virtual void vfunc1();  // slot 1 0x8030DD40

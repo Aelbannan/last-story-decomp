@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::D2A_Manager
 // primary vtable: 0x80782B18  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ATN_D2A_MANAGER
 #define SCAFFOLD_ATN_D2A_MANAGER
 
 namespace atn {
-class D2A_Manager {
+class D2A_Manager : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x801F0EF4
     virtual void vfunc1();  // slot 1 0x801F0F74

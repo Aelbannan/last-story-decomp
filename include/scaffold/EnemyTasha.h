@@ -1,11 +1,11 @@
 // Auto-generated scaffold for EnemyTasha
 // primary vtable: 0x807898B8  (69 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ENEMYTASHA
 #define SCAFFOLD_ENEMYTASHA
 
-class EnemyTasha {
+class EnemyTasha : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8035B42C
     virtual void vfunc1();  // slot 1 0x80355C98

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlStagger
 // primary vtable: 0x807820F8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLSTAGGER
 #define SCAFFOLD_CHR_CONTROLSTAGGER
 
 namespace chr {
-class ControlStagger {
+class ControlStagger : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C8E90
     virtual void vfunc1();  // slot 1 0x801C87D8

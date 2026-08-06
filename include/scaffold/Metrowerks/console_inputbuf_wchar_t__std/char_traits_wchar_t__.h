@@ -1,13 +1,13 @@
 // Auto-generated scaffold for Metrowerks::console_inputbuf<wchar_t, std::char_traits<wchar_t>>
 // primary vtable: 0x807BBBEC  (13 virtuals)
-// base:    std::basic_streambuf<wchar_t, std::char_traits<wchar_t>>
+// base:    unknown
 #pragma once
 #ifndef SCAFFOLD_METROWERKS_CONSOLE_INPUTBUF_WCHAR_T__STD_CHAR_TRAITS_WCHAR_T__
 #define SCAFFOLD_METROWERKS_CONSOLE_INPUTBUF_WCHAR_T__STD_CHAR_TRAITS_WCHAR_T__
 
 namespace Metrowerks {
 namespace console_inputbuf_wchar_t__std {
-class char_traits<wchar_t>> : public std::basic_streambuf<wchar_t, std::char_traits<wchar_t>> {
+class char_traits<wchar_t>> {
 public:
     virtual void vfunc0();  // slot 0 0x8068C040
     virtual void vfunc1();  // slot 1 0x8068F138

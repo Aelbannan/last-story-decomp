@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::MapLift
 // primary vtable: 0x8078E648  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_MAPLIFT
 #define SCAFFOLD_GMK_MAPLIFT
 
 namespace gmk {
-class MapLift {
+class MapLift : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80429868
     virtual void vfunc1();  // slot 1 0x80429964

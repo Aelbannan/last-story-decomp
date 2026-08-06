@@ -1,11 +1,11 @@
 // Auto-generated scaffold for EnemyLizerdBlade
 // primary vtable: 0x80788FC8  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ENEMYLIZERDBLADE
 #define SCAFFOLD_ENEMYLIZERDBLADE
 
-class EnemyLizerdBlade {
+class EnemyLizerdBlade : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80334ACC
     virtual void vfunc1();  // slot 1 0x8033385C

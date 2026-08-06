@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::RotaryRoom
 // primary vtable: 0x8078E3E0  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_ROTARYROOM
 #define SCAFFOLD_GMK_ROTARYROOM
 
 namespace gmk {
-class RotaryRoom {
+class RotaryRoom : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80424170
     virtual void vfunc1();  // slot 1 0x80424254

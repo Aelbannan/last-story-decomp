@@ -1,11 +1,11 @@
 // Auto-generated scaffold for ChaserGuard
 // primary vtable: 0x8077C970  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_CHASERGUARD
 #define SCAFFOLD_CHASERGUARD
 
-class ChaserGuard {
+class ChaserGuard : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8017D000
     virtual void vfunc1();  // slot 1 0x800E2DD4

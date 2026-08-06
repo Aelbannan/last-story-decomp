@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::ShakeCamera
 // primary vtable: 0x8078E180  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_SHAKECAMERA
 #define SCAFFOLD_GMK_SHAKECAMERA
 
 namespace gmk {
-class ShakeCamera {
+class ShakeCamera : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x804214FC
     virtual void vfunc1();  // slot 1 0x80421554

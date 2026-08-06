@@ -1,11 +1,11 @@
 // Auto-generated scaffold for MapPartsArea
 // primary vtable: 0x80790220  (11 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MAPPARTSAREA
 #define SCAFFOLD_MAPPARTSAREA
 
-class MapPartsArea {
+class MapPartsArea : public atn::TaskBase {
 public:
     // candidate method names: ParseScene, SetTask
     virtual void vfunc0();  // slot 0 0x804920D8

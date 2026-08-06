@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::ActionSoundPlay
 // primary vtable: 0x807954A8  (2 virtuals)
-// base:    unknown
+// base:    atn::SingletonNoStatic<Event::ActionSoundPlay>
 #pragma once
 #ifndef SCAFFOLD_EVENT_ACTIONSOUNDPLAY
 #define SCAFFOLD_EVENT_ACTIONSOUNDPLAY
 
 namespace Event {
-class ActionSoundPlay {
+class ActionSoundPlay : public atn::SingletonNoStatic<Event::ActionSoundPlay> {
 public:
     virtual void vfunc0();  // slot 0 0x8055FD3C
     virtual void vfunc1();  // slot 1 0x8055F690

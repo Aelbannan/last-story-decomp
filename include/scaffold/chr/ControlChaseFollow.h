@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlChaseFollow
 // primary vtable: 0x8077F700  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCHASEFOLLOW
 #define SCAFFOLD_CHR_CONTROLCHASEFOLLOW
 
 namespace chr {
-class ControlChaseFollow {
+class ControlChaseFollow : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801AAB24
     virtual void vfunc1();  // slot 1 0x801A90E4

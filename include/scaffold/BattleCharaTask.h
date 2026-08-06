@@ -1,11 +1,11 @@
 // Auto-generated scaffold for BattleCharaTask
 // primary vtable: 0x80779B70  (59 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_BATTLECHARATASK
 #define SCAFFOLD_BATTLECHARATASK
 
-class BattleCharaTask {
+class BattleCharaTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x800E2D4C
     virtual void vfunc1();  // slot 1 0x800E2DD4

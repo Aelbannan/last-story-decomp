@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlStickSword
 // primary vtable: 0x8077E948  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLSTICKSWORD
 #define SCAFFOLD_CHR_CONTROLSTICKSWORD
 
 namespace chr {
-class ControlStickSword {
+class ControlStickSword : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A0628
     virtual void vfunc1();  // slot 1 0x80196A20

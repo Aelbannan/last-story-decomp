@@ -1,11 +1,11 @@
 // Auto-generated scaffold for LastCocoonQuadruped
 // primary vtable: 0x8078F988  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_LASTCOCOONQUADRUPED
 #define SCAFFOLD_LASTCOCOONQUADRUPED
 
-class LastCocoonQuadruped {
+class LastCocoonQuadruped : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80468D48
     virtual void vfunc1();  // slot 1 0x8045FE70

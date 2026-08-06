@@ -1,13 +1,13 @@
 // Auto-generated scaffold for AI::Script::AI_fr_warppointescape
 // primary vtable: 0x80776738  (15 virtuals)
-// base:    unknown
+// base:    AI::Script::CharaAi
 #pragma once
 #ifndef SCAFFOLD_AI_SCRIPT_AI_FR_WARPPOINTESCAPE
 #define SCAFFOLD_AI_SCRIPT_AI_FR_WARPPOINTESCAPE
 
 namespace AI {
 namespace Script {
-class AI_fr_warppointescape {
+class AI_fr_warppointescape : public AI::Script::CharaAi {
 public:
     virtual void vfunc0();  // slot 0 0x800300CC
     virtual void vfunc1();  // slot 1 0x8003002C

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for @unnamed@enemy_trista_cpp@::ControlShingan
 // primary vtable: 0x80789B18  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD__UNNAMED_ENEMY_TRISTA_CPP__CONTROLSHINGAN
 #define SCAFFOLD__UNNAMED_ENEMY_TRISTA_CPP__CONTROLSHINGAN
 
 namespace _unnamed_enemy_trista_cpp_ {
-class ControlShingan {
+class ControlShingan : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x8035DF08
     virtual void vfunc1();  // slot 1 0x8035BDE8

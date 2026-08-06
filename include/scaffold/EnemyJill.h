@@ -1,11 +1,11 @@
 // Auto-generated scaffold for EnemyJill
 // primary vtable: 0x80788E98  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ENEMYJILL
 #define SCAFFOLD_ENEMYJILL
 
-class EnemyJill {
+class EnemyJill : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803334D0
     virtual void vfunc1();  // slot 1 0x8032E2D4

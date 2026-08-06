@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::PostSequence
 // primary vtable: 0x80790100  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EVENT_POSTSEQUENCE
 #define SCAFFOLD_EVENT_POSTSEQUENCE
 
 namespace Event {
-class PostSequence {
+class PostSequence : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8048FF60
     virtual void vfunc1();  // slot 1 0x8048FFC4

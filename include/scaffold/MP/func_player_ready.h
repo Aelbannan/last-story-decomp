@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_player_ready
 // primary vtable: 0x80792640  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_READY
 #define SCAFFOLD_MP_FUNC_PLAYER_READY
 
 namespace MP {
-class func_player_ready {
+class func_player_ready : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500EB0
     virtual void vfunc1();  // slot 1 0x80500EA8

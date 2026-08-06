@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GameBgm
 // primary vtable: 0x8078A4F8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GAMEBGM
 #define SCAFFOLD_GAMEBGM
 
-class GameBgm {
+class GameBgm : public atn::TaskBase {
 public:
     // candidate method names: ChangeBgm, Stop
     virtual void vfunc0();  // slot 0 0x8037CA24

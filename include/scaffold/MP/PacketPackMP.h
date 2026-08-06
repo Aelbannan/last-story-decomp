@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::PacketPackMP
 // primary vtable: 0x80792A30  (5 virtuals)
-// base:    unknown
+// base:    atn::SingletonNoStatic<MP::PacketPackMP>
 #pragma once
 #ifndef SCAFFOLD_MP_PACKETPACKMP
 #define SCAFFOLD_MP_PACKETPACKMP
 
 namespace MP {
-class PacketPackMP {
+class PacketPackMP : public atn::SingletonNoStatic<MP::PacketPackMP> {
 public:
     virtual void vfunc0();  // slot 0 0x804FC2F4
     virtual void vfunc1();  // slot 1 0x80501060

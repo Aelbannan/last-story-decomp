@@ -1,11 +1,11 @@
 // Auto-generated scaffold for EnemyQuarkStand
 // primary vtable: 0x80789558  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ENEMYQUARKSTAND
 #define SCAFFOLD_ENEMYQUARKSTAND
 
-class EnemyQuarkStand {
+class EnemyQuarkStand : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80354398
     virtual void vfunc1();  // slot 1 0x80345BA8

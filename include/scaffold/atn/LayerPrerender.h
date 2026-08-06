@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::LayerPrerender
 // primary vtable: 0x80779018  (7 virtuals)
-// base:    unknown
+// base:    atn::IRenderLayer
 #pragma once
 #ifndef SCAFFOLD_ATN_LAYERPRERENDER
 #define SCAFFOLD_ATN_LAYERPRERENDER
 
 namespace atn {
-class LayerPrerender {
+class LayerPrerender : public atn::IRenderLayer {
 public:
     virtual void vfunc0();  // slot 0 0x800B38B8
     virtual void vfunc1();  // slot 1 0x800B320C

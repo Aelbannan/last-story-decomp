@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlStickZanGurgStand
 // primary vtable: 0x8077DEF8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLSTICKZANGURGSTAND
 #define SCAFFOLD_CHR_CONTROLSTICKZANGURGSTAND
 
 namespace chr {
-class ControlStickZanGurgStand {
+class ControlStickZanGurgStand : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A0B28
     virtual void vfunc1();  // slot 1 0x8019F398

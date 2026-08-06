@@ -1,11 +1,11 @@
 // Auto-generated scaffold for EnvSeSphere
 // primary vtable: 0x80789D88  (7 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ENVSESPHERE
 #define SCAFFOLD_ENVSESPHERE
 
-class EnvSeSphere {
+class EnvSeSphere : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80362344
     virtual void vfunc1();  // slot 1 0x8036243C

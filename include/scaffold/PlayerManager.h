@@ -1,11 +1,11 @@
 // Auto-generated scaffold for PlayerManager
 // primary vtable: 0x80794928  (6 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_PLAYERMANAGER
 #define SCAFFOLD_PLAYERMANAGER
 
-class PlayerManager {
+class PlayerManager : public atn::TaskBase {
 public:
     // candidate method names: GetLeader, Order, SetLeader, SetTask
     virtual void vfunc0();  // slot 0 0x80549E5C

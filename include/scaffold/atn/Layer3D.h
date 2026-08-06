@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::Layer3D
 // primary vtable: 0x80779074  (7 virtuals)
-// base:    unknown
+// base:    atn::IRenderLayer
 #pragma once
 #ifndef SCAFFOLD_ATN_LAYER3D
 #define SCAFFOLD_ATN_LAYER3D
 
 namespace atn {
-class Layer3D {
+class Layer3D : public atn::IRenderLayer {
 public:
     virtual void vfunc0();  // slot 0 0x800B3878
     virtual void vfunc1();  // slot 1 0x800B320C

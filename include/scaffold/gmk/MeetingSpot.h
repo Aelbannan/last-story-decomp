@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::MeetingSpot
 // primary vtable: 0x8078CFF0  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_MEETINGSPOT
 #define SCAFFOLD_GMK_MEETINGSPOT
 
 namespace gmk {
-class MeetingSpot {
+class MeetingSpot : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803FDF68
     virtual void vfunc1();  // slot 1 0x803FC994

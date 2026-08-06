@@ -1,11 +1,11 @@
 // Auto-generated scaffold for NewCampTask
 // primary vtable: 0x80793838  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_NEWCAMPTASK
 #define SCAFFOLD_NEWCAMPTASK
 
-class NewCampTask {
+class NewCampTask : public atn::TaskBase {
 public:
     // candidate method names: DbgSetOpenMapAll
     virtual void vfunc0();  // slot 0 0x8052B014

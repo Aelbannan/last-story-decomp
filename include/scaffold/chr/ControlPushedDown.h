@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlPushedDown
 // primary vtable: 0x80781E60  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLPUSHEDDOWN
 #define SCAFFOLD_CHR_CONTROLPUSHEDDOWN
 
 namespace chr {
-class ControlPushedDown {
+class ControlPushedDown : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C6ED0
     virtual void vfunc1();  // slot 1 0x801C4F54

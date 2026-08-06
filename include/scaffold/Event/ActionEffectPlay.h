@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::ActionEffectPlay
 // primary vtable: 0x80795630  (2 virtuals)
-// base:    unknown
+// base:    atn::SingletonNoStatic<Event::ActionEffectPlay>
 #pragma once
 #ifndef SCAFFOLD_EVENT_ACTIONEFFECTPLAY
 #define SCAFFOLD_EVENT_ACTIONEFFECTPLAY
 
 namespace Event {
-class ActionEffectPlay {
+class ActionEffectPlay : public atn::SingletonNoStatic<Event::ActionEffectPlay> {
 public:
     virtual void vfunc0();  // slot 0 0x80563134
     virtual void vfunc1();  // slot 1 0x8055DBF8

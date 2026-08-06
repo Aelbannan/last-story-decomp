@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em006DarkMaster
 // primary vtable: 0x807844F0  (69 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM006DARKMASTER
 #define SCAFFOLD_EM006DARKMASTER
 
-class Em006DarkMaster {
+class Em006DarkMaster : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80254648
     virtual void vfunc1();  // slot 1 0x802546CC

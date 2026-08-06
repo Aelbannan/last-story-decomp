@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::Chain
 // primary vtable: 0x8078F0C8  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_CHAIN
 #define SCAFFOLD_GMK_CHAIN
 
 namespace gmk {
-class Chain {
+class Chain : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8043B8E8
     virtual void vfunc1();  // slot 1 0x8043B988

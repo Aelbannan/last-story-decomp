@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::DLAllocator
 // primary vtable: 0x807785E0  (6 virtuals)
-// base:    unknown
+// base:    IAllocator
 #pragma once
 #ifndef SCAFFOLD_ATN_DLALLOCATOR
 #define SCAFFOLD_ATN_DLALLOCATOR
 
 namespace atn {
-class DLAllocator {
+class DLAllocator : public IAllocator {
 public:
     // candidate method names: GetFreeSize
     virtual void vfunc0();  // slot 0 0x80084E78

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_request_time
 // primary vtable: 0x80791C68  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_REQUEST_TIME
 #define SCAFFOLD_MP_FUNC_REQUEST_TIME
 
 namespace MP {
-class func_request_time {
+class func_request_time : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500740
     virtual void vfunc1();  // slot 1 0x80500738

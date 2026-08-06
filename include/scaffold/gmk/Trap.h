@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::Trap
 // primary vtable: 0x8078D788  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_TRAP
 #define SCAFFOLD_GMK_TRAP
 
 namespace gmk {
-class Trap {
+class Trap : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80410B38
     virtual void vfunc1();  // slot 1 0x80410BA0

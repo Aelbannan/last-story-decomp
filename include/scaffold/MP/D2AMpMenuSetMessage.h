@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::D2AMpMenuSetMessage
 // primary vtable: 0x80790EF8  (7 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MP_D2AMPMENUSETMESSAGE
 #define SCAFFOLD_MP_D2AMPMENUSETMESSAGE
 
 namespace MP {
-class D2AMpMenuSetMessage {
+class D2AMpMenuSetMessage : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x804C8C30
     virtual void vfunc1();  // slot 1 0x804C8CF4

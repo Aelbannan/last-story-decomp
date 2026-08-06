@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GameScene
 // primary vtable: 0x8078BC50  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GAMESCENE
 #define SCAFFOLD_GAMESCENE
 
-class GameScene {
+class GameScene : public atn::TaskBase {
 public:
     // candidate method names: GetEnemySetPointList, GetEventBoxList, GetMap, LoadScene, SetTask
     virtual void vfunc0();  // slot 0 0x803BF9D4

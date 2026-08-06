@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlGmkBreakArmor
 // primary vtable: 0x80780930  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLGMKBREAKARMOR
 #define SCAFFOLD_CHR_CONTROLGMKBREAKARMOR
 
 namespace chr {
-class ControlGmkBreakArmor {
+class ControlGmkBreakArmor : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B525C
     virtual void vfunc1();  // slot 1 0x801B507C

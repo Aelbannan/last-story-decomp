@@ -1,13 +1,13 @@
 // Auto-generated scaffold for nw4hbm::lyt::Pane
 // primary vtable: 0x80799110  (23 virtuals)
-// base:    unknown
+// base:    nw4hbm::lyt::detail::PaneBase
 #pragma once
 #ifndef SCAFFOLD_NW4HBM_LYT_PANE
 #define SCAFFOLD_NW4HBM_LYT_PANE
 
 namespace nw4hbm {
 namespace lyt {
-class Pane {
+class Pane : public nw4hbm::lyt::detail::PaneBase {
 public:
     virtual ~Pane();  // slot 0 0x805D2C70
     virtual void* GetRuntimeTypeInfo(void) const;  // slot 1 0x805C1390

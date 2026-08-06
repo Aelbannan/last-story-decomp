@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlCdnRestoreStone
 // primary vtable: 0x8077DAF0  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCDNRESTORESTONE
 #define SCAFFOLD_CHR_CONTROLCDNRESTORESTONE
 
 namespace chr {
-class ControlCdnRestoreStone {
+class ControlCdnRestoreStone : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801923B8
     virtual void vfunc1();  // slot 1 0x8018F968

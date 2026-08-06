@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlCdnStone
 // primary vtable: 0x8077DB68  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCDNSTONE
 #define SCAFFOLD_CHR_CONTROLCDNSTONE
 
 namespace chr {
-class ControlCdnStone {
+class ControlCdnStone : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x80192378
     virtual void vfunc1();  // slot 1 0x8018F090

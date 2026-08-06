@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em316LaserSphere
 // primary vtable: 0x80788768  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM316LASERSPHERE
 #define SCAFFOLD_EM316LASERSPHERE
 
-class Em316LaserSphere {
+class Em316LaserSphere : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8031AF88
     virtual void vfunc1();  // slot 1 0x803165EC

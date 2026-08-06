@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::Layer2DBlur
 // primary vtable: 0x80778F38  (7 virtuals)
-// base:    unknown
+// base:    atn::IRenderLayer
 #pragma once
 #ifndef SCAFFOLD_ATN_LAYER2DBLUR
 #define SCAFFOLD_ATN_LAYER2DBLUR
 
 namespace atn {
-class Layer2DBlur {
+class Layer2DBlur : public atn::IRenderLayer {
 public:
     virtual void vfunc0();  // slot 0 0x800B322C
     virtual void vfunc1();  // slot 1 0x800B320C

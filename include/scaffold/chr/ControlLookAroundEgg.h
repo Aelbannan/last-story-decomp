@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlLookAroundEgg
 // primary vtable: 0x80781620  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLLOOKAROUNDEGG
 #define SCAFFOLD_CHR_CONTROLLOOKAROUNDEGG
 
 namespace chr {
-class ControlLookAroundEgg {
+class ControlLookAroundEgg : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801BC578
     virtual void vfunc1();  // slot 1 0x801BC4F4

@@ -1,13 +1,13 @@
 // Auto-generated scaffold for AI::Script::AI_np_type002
 // primary vtable: 0x80776210  (15 virtuals)
-// base:    unknown
+// base:    AI::Script::CharaAi
 #pragma once
 #ifndef SCAFFOLD_AI_SCRIPT_AI_NP_TYPE002
 #define SCAFFOLD_AI_SCRIPT_AI_NP_TYPE002
 
 namespace AI {
 namespace Script {
-class AI_np_type002 {
+class AI_np_type002 : public AI::Script::CharaAi {
 public:
     virtual void vfunc0();  // slot 0 0x80036148
     virtual void vfunc1();  // slot 1 0x800361C0

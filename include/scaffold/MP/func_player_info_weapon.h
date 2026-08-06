@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_player_info_weapon
 // primary vtable: 0x807924F0  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_INFO_WEAPON
 #define SCAFFOLD_MP_FUNC_PLAYER_INFO_WEAPON
 
 namespace MP {
-class func_player_info_weapon {
+class func_player_info_weapon : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500E20
     virtual void vfunc1();  // slot 1 0x80500E18

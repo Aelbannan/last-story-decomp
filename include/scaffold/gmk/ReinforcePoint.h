@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::ReinforcePoint
 // primary vtable: 0x8078CE00  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_REINFORCEPOINT
 #define SCAFFOLD_GMK_REINFORCEPOINT
 
 namespace gmk {
-class ReinforcePoint {
+class ReinforcePoint : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803F9EDC
     virtual void vfunc1();  // slot 1 0x803F94E0

@@ -1,13 +1,13 @@
 // Auto-generated scaffold for AI::Script::AI_fr_sword_pointguard
 // primary vtable: 0x80776840  (15 virtuals)
-// base:    unknown
+// base:    AI::Script::CharaAi
 #pragma once
 #ifndef SCAFFOLD_AI_SCRIPT_AI_FR_SWORD_POINTGUARD
 #define SCAFFOLD_AI_SCRIPT_AI_FR_SWORD_POINTGUARD
 
 namespace AI {
 namespace Script {
-class AI_fr_sword_pointguard {
+class AI_fr_sword_pointguard : public AI::Script::CharaAi {
 public:
     virtual void vfunc0();  // slot 0 0x8002EB20
     virtual void vfunc1();  // slot 1 0x8002EE58

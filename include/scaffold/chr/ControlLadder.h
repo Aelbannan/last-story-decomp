@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlLadder
 // primary vtable: 0x807815A8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLLADDER
 #define SCAFFOLD_CHR_CONTROLLADDER
 
 namespace chr {
-class ControlLadder {
+class ControlLadder : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801BC188
     virtual void vfunc1();  // slot 1 0x801B9DE4

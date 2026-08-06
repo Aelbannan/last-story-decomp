@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_rule_player_number
 // primary vtable: 0x80792100  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_RULE_PLAYER_NUMBER
 #define SCAFFOLD_MP_FUNC_RULE_PLAYER_NUMBER
 
 namespace MP {
-class func_rule_player_number {
+class func_rule_player_number : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500938
     virtual void vfunc1();  // slot 1 0x80500930

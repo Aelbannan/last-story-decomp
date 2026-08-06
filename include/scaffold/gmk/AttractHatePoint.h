@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::AttractHatePoint
 // primary vtable: 0x8078E218  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_ATTRACTHATEPOINT
 #define SCAFFOLD_GMK_ATTRACTHATEPOINT
 
 namespace gmk {
-class AttractHatePoint {
+class AttractHatePoint : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80421B7C
     virtual void vfunc1();  // slot 1 0x80421E54

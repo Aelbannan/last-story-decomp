@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::Polynomial2Curve
 // primary vtable: 0x807776D0  (4 virtuals)
-// base:    unknown
+// base:    atn::Curve
 #pragma once
 #ifndef SCAFFOLD_ATN_POLYNOMIAL2CURVE
 #define SCAFFOLD_ATN_POLYNOMIAL2CURVE
 
 namespace atn {
-class Polynomial2Curve {
+class Polynomial2Curve : public atn::Curve {
 public:
     virtual void vfunc0();  // slot 0 0x8005D84C
     virtual void vfunc1();  // slot 1 0x8005DA34

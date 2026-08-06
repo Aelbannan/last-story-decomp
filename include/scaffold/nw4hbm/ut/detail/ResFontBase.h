@@ -1,6 +1,6 @@
 // Auto-generated scaffold for nw4hbm::ut::detail::ResFontBase
 // primary vtable: 0x8079A600  (20 virtuals)
-// base:    unknown
+// base:    nw4hbm::ut::Font
 #pragma once
 #ifndef SCAFFOLD_NW4HBM_UT_DETAIL_RESFONTBASE
 #define SCAFFOLD_NW4HBM_UT_DETAIL_RESFONTBASE
@@ -8,7 +8,7 @@
 namespace nw4hbm {
 namespace ut {
 namespace detail {
-class ResFontBase {
+class ResFontBase : public nw4hbm::ut::Font {
 public:
     virtual ~ResFontBase();  // slot 0 0x805DA1B0
     virtual void* GetWidth(void) const;  // slot 1 0x805DA200

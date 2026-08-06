@@ -1,13 +1,13 @@
 // Auto-generated scaffold for AI::Script::AI_fr_magic_pick02
 // primary vtable: 0x807769A0  (15 virtuals)
-// base:    unknown
+// base:    AI::Script::CharaAi
 #pragma once
 #ifndef SCAFFOLD_AI_SCRIPT_AI_FR_MAGIC_PICK02
 #define SCAFFOLD_AI_SCRIPT_AI_FR_MAGIC_PICK02
 
 namespace AI {
 namespace Script {
-class AI_fr_magic_pick02 {
+class AI_fr_magic_pick02 : public AI::Script::CharaAi {
 public:
     virtual void vfunc0();  // slot 0 0x8002C2F0
     virtual void vfunc1();  // slot 1 0x8002C354

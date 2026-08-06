@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::StringData
 // primary vtable: 0x80794438  (3 virtuals)
-// base:    unknown
+// base:    Event::CommonData
 #pragma once
 #ifndef SCAFFOLD_EVENT_STRINGDATA
 #define SCAFFOLD_EVENT_STRINGDATA
 
 namespace Event {
-class StringData {
+class StringData : public Event::CommonData {
 public:
     virtual void vfunc0();  // slot 0 0x805430F8
     virtual void vfunc1();  // slot 1 0x805430F4

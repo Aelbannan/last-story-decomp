@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_rule_stage
 // primary vtable: 0x80792720  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_RULE_STAGE
 #define SCAFFOLD_MP_FUNC_RULE_STAGE
 
 namespace MP {
-class func_rule_stage {
+class func_rule_stage : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500F10
     virtual void vfunc1();  // slot 1 0x80500F08

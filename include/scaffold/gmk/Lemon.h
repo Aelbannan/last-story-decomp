@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::Lemon
 // primary vtable: 0x8078D9E8  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_LEMON
 #define SCAFFOLD_GMK_LEMON
 
 namespace gmk {
-class Lemon {
+class Lemon : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x804154AC
     virtual void vfunc1();  // slot 1 0x80415514

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlOttotto
 // primary vtable: 0x80781DE8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLOTTOTTO
 #define SCAFFOLD_CHR_CONTROLOTTOTTO
 
 namespace chr {
-class ControlOttotto {
+class ControlOttotto : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C6F10
     virtual void vfunc1();  // slot 1 0x801C5C50

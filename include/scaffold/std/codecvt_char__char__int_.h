@@ -1,12 +1,12 @@
 // Auto-generated scaffold for std::codecvt<char, char, int>
 // primary vtable: 0x807BBE48  (8 virtuals)
-// base:    unknown
+// base:    std::codecvt_base
 #pragma once
 #ifndef SCAFFOLD_STD_CODECVT_CHAR__CHAR__INT_
 #define SCAFFOLD_STD_CODECVT_CHAR__CHAR__INT_
 
 namespace std {
-class codecvt<char, char, int> {
+class codecvt<char, char, int> : public std::codecvt_base {
 public:
     // candidate method names: codecvt, do_always_noconv, do_encoding, do_in, do_max_length, do_out, do_unshift
     virtual void vfunc0();  // slot 0 0x80693758

@@ -1,13 +1,13 @@
 // Auto-generated scaffold for homebutton::gui::Manager
 // primary vtable: 0x80797BE8  (14 virtuals)
-// base:    unknown
+// base:    homebutton::gui::Interface
 #pragma once
 #ifndef SCAFFOLD_HOMEBUTTON_GUI_MANAGER
 #define SCAFFOLD_HOMEBUTTON_GUI_MANAGER
 
 namespace homebutton {
 namespace gui {
-class Manager {
+class Manager : public homebutton::gui::Interface {
 public:
     virtual void create(void);  // slot 0 0x805C1B10
     virtual void init(void);  // slot 1 0x805C08E0

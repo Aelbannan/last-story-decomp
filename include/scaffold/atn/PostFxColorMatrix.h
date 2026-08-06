@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::PostFxColorMatrix
 // primary vtable: 0x80778D40  (6 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_POSTFXCOLORMATRIX
 #define SCAFFOLD_ATN_POSTFXCOLORMATRIX
 
 namespace atn {
-class PostFxColorMatrix {
+class PostFxColorMatrix : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x800A9254
     virtual void vfunc1();  // slot 1 0x80046218

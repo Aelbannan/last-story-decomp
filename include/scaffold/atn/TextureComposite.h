@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::TextureComposite
 // primary vtable: 0x80779760  (6 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_TEXTURECOMPOSITE
 #define SCAFFOLD_ATN_TEXTURECOMPOSITE
 
 namespace atn {
-class TextureComposite {
+class TextureComposite : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x800D71D4
     virtual void vfunc1();  // slot 1 0x80046218

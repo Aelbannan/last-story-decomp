@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::SparkCube
 // primary vtable: 0x8078E478  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_SPARKCUBE
 #define SCAFFOLD_GMK_SPARKCUBE
 
 namespace gmk {
-class SparkCube {
+class SparkCube : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80426260
     virtual void vfunc1();  // slot 1 0x80426344

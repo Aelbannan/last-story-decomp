@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::AutomaticDoor
 // primary vtable: 0x8078CC38  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_AUTOMATICDOOR
 #define SCAFFOLD_GMK_AUTOMATICDOOR
 
 namespace gmk {
-class AutomaticDoor {
+class AutomaticDoor : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803F4948
     virtual void vfunc1();  // slot 1 0x803F4A4C

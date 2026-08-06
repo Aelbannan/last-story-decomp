@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::ActionDialogSpeaker
 // primary vtable: 0x80795010  (2 virtuals)
-// base:    unknown
+// base:    atn::SingletonNoStatic<Event::ActionDialogSpeaker>
 #pragma once
 #ifndef SCAFFOLD_EVENT_ACTIONDIALOGSPEAKER
 #define SCAFFOLD_EVENT_ACTIONDIALOGSPEAKER
 
 namespace Event {
-class ActionDialogSpeaker {
+class ActionDialogSpeaker : public atn::SingletonNoStatic<Event::ActionDialogSpeaker> {
 public:
     virtual void vfunc0();  // slot 0 0x805630AC
     virtual void vfunc1();  // slot 1 0x80562BEC

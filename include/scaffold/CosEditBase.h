@@ -1,11 +1,11 @@
 // Auto-generated scaffold for CosEditBase
 // primary vtable: 0x80782610  (28 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_COSEDITBASE
 #define SCAFFOLD_COSEDITBASE
 
-class CosEditBase {
+class CosEditBase : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x801CD184
     virtual void vfunc1();  // slot 1 0x80510080

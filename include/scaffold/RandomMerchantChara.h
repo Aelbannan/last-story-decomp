@@ -1,11 +1,11 @@
 // Auto-generated scaffold for RandomMerchantChara
 // primary vtable: 0x8078ECA8  (55 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_RANDOMMERCHANTCHARA
 #define SCAFFOLD_RANDOMMERCHANTCHARA
 
-class RandomMerchantChara {
+class RandomMerchantChara : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80432C90
     virtual void vfunc1();  // slot 1 0x80432C68

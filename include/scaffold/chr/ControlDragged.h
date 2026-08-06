@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlDragged
 // primary vtable: 0x80780698  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLDRAGGED
 #define SCAFFOLD_CHR_CONTROLDRAGGED
 
 namespace chr {
-class ControlDragged {
+class ControlDragged : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B2E9C
     virtual void vfunc1();  // slot 1 0x801B2E14

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::Rain
 // primary vtable: 0x80778F00  (6 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_RAIN
 #define SCAFFOLD_ATN_RAIN
 
 namespace atn {
-class Rain {
+class Rain : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x800B1BAC
     virtual void vfunc1();  // slot 1 0x80046218

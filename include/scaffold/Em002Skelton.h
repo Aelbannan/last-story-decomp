@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em002Skelton
 // primary vtable: 0x807840B0  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM002SKELTON
 #define SCAFFOLD_EM002SKELTON
 
-class Em002Skelton {
+class Em002Skelton : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8024A090
     virtual void vfunc1();  // slot 1 0x8024A134

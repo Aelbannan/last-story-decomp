@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::D2A_TaskInstanceBase<8, 2>
 // primary vtable: 0x80782C78  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ATN_D2A_TASKINSTANCEBASE_8__2_
 #define SCAFFOLD_ATN_D2A_TASKINSTANCEBASE_8__2_
 
 namespace atn {
-class D2A_TaskInstanceBase<8, 2> {
+class D2A_TaskInstanceBase<8, 2> : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x801F8B68
     virtual void vfunc1();  // slot 1 0x801F8D00

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlWallDown
 // primary vtable: 0x80782390  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLWALLDOWN
 #define SCAFFOLD_CHR_CONTROLWALLDOWN
 
 namespace chr {
-class ControlWallDown {
+class ControlWallDown : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801CC02C
     virtual void vfunc1();  // slot 1 0x801CB2D4

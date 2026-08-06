@@ -1,11 +1,11 @@
 // Auto-generated scaffold for ShopIdentify
 // primary vtable: 0x8079699C  (15 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_SHOPIDENTIFY
 #define SCAFFOLD_SHOPIDENTIFY
 
-class ShopIdentify {
+class ShopIdentify : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80588868
     virtual void vfunc1();  // slot 1 0x80588908

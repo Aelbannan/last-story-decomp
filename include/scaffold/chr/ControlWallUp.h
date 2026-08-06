@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlWallUp
 // primary vtable: 0x80782408  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLWALLUP
 #define SCAFFOLD_CHR_CONTROLWALLUP
 
 namespace chr {
-class ControlWallUp {
+class ControlWallUp : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801CBFEC
     virtual void vfunc1();  // slot 1 0x801CA1E0

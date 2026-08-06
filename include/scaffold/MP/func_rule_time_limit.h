@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_rule_time_limit
 // primary vtable: 0x807926E8  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_RULE_TIME_LIMIT
 #define SCAFFOLD_MP_FUNC_RULE_TIME_LIMIT
 
 namespace MP {
-class func_rule_time_limit {
+class func_rule_time_limit : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500EF8
     virtual void vfunc1();  // slot 1 0x80500EF0

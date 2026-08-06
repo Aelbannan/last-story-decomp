@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::Actor
 // primary vtable: 0x80775A28  (3 virtuals)
-// base:    unknown
+// base:    Event::CommonData
 #pragma once
 #ifndef SCAFFOLD_EVENT_ACTOR
 #define SCAFFOLD_EVENT_ACTOR
 
 namespace Event {
-class Actor {
+class Actor : public Event::CommonData {
 public:
     // candidate method names: Equip, GetChara
     virtual void vfunc0();  // slot 0 0x8000E820

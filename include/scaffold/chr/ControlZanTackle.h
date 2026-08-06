@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlZanTackle
 // primary vtable: 0x8077F310  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLZANTACKLE
 #define SCAFFOLD_CHR_CONTROLZANTACKLE
 
 namespace chr {
-class ControlZanTackle {
+class ControlZanTackle : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A777C
     virtual void vfunc1();  // slot 1 0x801A73A4

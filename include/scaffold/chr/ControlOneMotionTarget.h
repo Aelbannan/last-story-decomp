@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlOneMotionTarget
 // primary vtable: 0x80781C70  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLONEMOTIONTARGET
 #define SCAFFOLD_CHR_CONTROLONEMOTIONTARGET
 
 namespace chr {
-class ControlOneMotionTarget {
+class ControlOneMotionTarget : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C46B8
     virtual void vfunc1();  // slot 1 0x801C40A4

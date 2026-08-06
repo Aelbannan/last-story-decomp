@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlRevival
 // primary vtable: 0x8077FE28  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLREVIVAL
 #define SCAFFOLD_CHR_CONTROLREVIVAL
 
 namespace chr {
-class ControlRevival {
+class ControlRevival : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B05D0
     virtual void vfunc1();  // slot 1 0x801AE9A4

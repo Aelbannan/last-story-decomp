@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlUseSkill
 // primary vtable: 0x807821E8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLUSESKILL
 #define SCAFFOLD_CHR_CONTROLUSESKILL
 
 namespace chr {
-class ControlUseSkill {
+class ControlUseSkill : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C9AE4
     virtual void vfunc1();  // slot 1 0x801C951C

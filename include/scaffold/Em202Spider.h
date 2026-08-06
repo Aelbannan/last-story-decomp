@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em202Spider
 // primary vtable: 0x80785508  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM202SPIDER
 #define SCAFFOLD_EM202SPIDER
 
-class Em202Spider {
+class Em202Spider : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8027CD9C
     virtual void vfunc1();  // slot 1 0x8027CF28

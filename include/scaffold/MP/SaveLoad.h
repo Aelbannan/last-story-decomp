@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::SaveLoad
 // primary vtable: 0x80792AB0  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MP_SAVELOAD
 #define SCAFFOLD_MP_SAVELOAD
 
 namespace MP {
-class SaveLoad {
+class SaveLoad : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80502368
     virtual void vfunc1();  // slot 1 0x800D2860

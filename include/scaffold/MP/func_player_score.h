@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_player_score
 // primary vtable: 0x80791E60  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_SCORE
 #define SCAFFOLD_MP_FUNC_PLAYER_SCORE
 
 namespace MP {
-class func_player_score {
+class func_player_score : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500818
     virtual void vfunc1();  // slot 1 0x80500810

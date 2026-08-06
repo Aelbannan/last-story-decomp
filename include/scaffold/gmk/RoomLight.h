@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::RoomLight
 // primary vtable: 0x8078E050  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_ROOMLIGHT
 #define SCAFFOLD_GMK_ROOMLIGHT
 
 namespace gmk {
-class RoomLight {
+class RoomLight : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8042000C
     virtual void vfunc1();  // slot 1 0x804200D8

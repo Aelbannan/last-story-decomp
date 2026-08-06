@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::ModelInstance
 // primary vtable: 0x80778960  (6 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_MODELINSTANCE
 #define SCAFFOLD_ATN_MODELINSTANCE
 
 namespace atn {
-class ModelInstance {
+class ModelInstance : public atn::IRender {
 public:
     // candidate method names: ~ModelInstance
     virtual void vfunc0();  // slot 0 0x8009E690

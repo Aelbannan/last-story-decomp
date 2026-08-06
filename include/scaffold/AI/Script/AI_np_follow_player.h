@@ -1,13 +1,13 @@
 // Auto-generated scaffold for AI::Script::AI_np_follow_player
 // primary vtable: 0x80776318  (15 virtuals)
-// base:    unknown
+// base:    AI::Script::CharaAi
 #pragma once
 #ifndef SCAFFOLD_AI_SCRIPT_AI_NP_FOLLOW_PLAYER
 #define SCAFFOLD_AI_SCRIPT_AI_NP_FOLLOW_PLAYER
 
 namespace AI {
 namespace Script {
-class AI_np_follow_player {
+class AI_np_follow_player : public AI::Script::CharaAi {
 public:
     virtual void vfunc0();  // slot 0 0x80035C20
     virtual void vfunc1();  // slot 1 0x8001EDE8

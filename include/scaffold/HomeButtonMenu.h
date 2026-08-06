@@ -1,11 +1,11 @@
 // Auto-generated scaffold for HomeButtonMenu
 // primary vtable: 0x8078F260  (6 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_HOMEBUTTONMENU
 #define SCAFFOLD_HOMEBUTTONMENU
 
-class HomeButtonMenu {
+class HomeButtonMenu : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x804406C4
     virtual void vfunc1();  // slot 1 0x80046218

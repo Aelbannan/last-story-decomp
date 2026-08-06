@@ -1,12 +1,12 @@
 // Auto-generated scaffold for boost::bad_lexical_cast
 // primary vtable: 0x8078B168  (2 virtuals)
-// base:    unknown
+// base:    std::exception
 #pragma once
 #ifndef SCAFFOLD_BOOST_BAD_LEXICAL_CAST
 #define SCAFFOLD_BOOST_BAD_LEXICAL_CAST
 
 namespace boost {
-class bad_lexical_cast {
+class bad_lexical_cast : public std::exception {
 public:
     // candidate method names: @STRING@what, what, ~bad_lexical_cast
     virtual void vfunc0();  // slot 0 0x803940A8

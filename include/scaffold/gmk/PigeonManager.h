@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::PigeonManager
 // primary vtable: 0x8078D298  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_PIGEONMANAGER
 #define SCAFFOLD_GMK_PIGEONMANAGER
 
 namespace gmk {
-class PigeonManager {
+class PigeonManager : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80405F88
     virtual void vfunc1();  // slot 1 0x80406038

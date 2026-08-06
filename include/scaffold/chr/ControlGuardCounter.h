@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlGuardCounter
 // primary vtable: 0x8077D108  (23 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLGUARDCOUNTER
 #define SCAFFOLD_CHR_CONTROLGUARDCOUNTER
 
 namespace chr {
-class ControlGuardCounter {
+class ControlGuardCounter : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x8018EDC4
     virtual void vfunc1();  // slot 1 0x8018D160

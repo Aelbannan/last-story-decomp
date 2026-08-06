@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GameUI
 // primary vtable: 0x8078C58C  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GAMEUI
 #define SCAFFOLD_GAMEUI
 
-class GameUI {
+class GameUI : public atn::TaskBase {
 public:
     // candidate method names: Order, StartItemGet
     virtual void vfunc0();  // slot 0 0x803CF79C

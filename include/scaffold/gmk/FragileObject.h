@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::FragileObject
 // primary vtable: 0x8078CBA0  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_FRAGILEOBJECT
 #define SCAFFOLD_GMK_FRAGILEOBJECT
 
 namespace gmk {
-class FragileObject {
+class FragileObject : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803F1E8C
     virtual void vfunc1();  // slot 1 0x803F2044

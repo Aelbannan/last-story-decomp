@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GimmickCommon
 // primary vtable: 0x8078C9D8  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GIMMICKCOMMON
 #define SCAFFOLD_GIMMICKCOMMON
 
-class GimmickCommon {
+class GimmickCommon : public atn::TaskBase {
 public:
     // candidate method names: GetCurrentModel, ScriptTrigger, SetTask, Start, Update
     virtual void vfunc0();  // slot 0 0x803EC69C

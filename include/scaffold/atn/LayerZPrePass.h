@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::LayerZPrePass
 // primary vtable: 0x80778FD8  (7 virtuals)
-// base:    unknown
+// base:    atn::IRenderLayer
 #pragma once
 #ifndef SCAFFOLD_ATN_LAYERZPREPASS
 #define SCAFFOLD_ATN_LAYERZPREPASS
 
 namespace atn {
-class LayerZPrePass {
+class LayerZPrePass : public atn::IRenderLayer {
 public:
     virtual void vfunc0();  // slot 0 0x800B38F8
     virtual void vfunc1();  // slot 1 0x800B320C

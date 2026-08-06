@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlChaseReleased
 // primary vtable: 0x8077F7F0  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCHASERELEASED
 #define SCAFFOLD_CHR_CONTROLCHASERELEASED
 
 namespace chr {
-class ControlChaseReleased {
+class ControlChaseReleased : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801AAAA4
     virtual void vfunc1();  // slot 1 0x801AA8EC

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlThrustForKraken
 // primary vtable: 0x8077EBA0  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLTHRUSTFORKRAKEN
 #define SCAFFOLD_CHR_CONTROLTHRUSTFORKRAKEN
 
 namespace chr {
-class ControlThrustForKraken {
+class ControlThrustForKraken : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A04E8
     virtual void vfunc1();  // slot 1 0x80194790

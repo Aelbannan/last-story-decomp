@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlThreadDead
 // primary vtable: 0x8077E2B8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLTHREADDEAD
 #define SCAFFOLD_CHR_CONTROLTHREADDEAD
 
 namespace chr {
-class ControlThreadDead {
+class ControlThreadDead : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A0928
     virtual void vfunc1();  // slot 1 0x8019BE14

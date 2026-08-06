@@ -1,11 +1,11 @@
 // Auto-generated scaffold for CharaManager<NpcTask>
 // primary vtable: 0x8077A170  (6 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_CHARAMANAGER_NPCTASK_
 #define SCAFFOLD_CHARAMANAGER_NPCTASK_
 
-class CharaManager<NpcTask> {
+class CharaManager<NpcTask> : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8011FE64
     virtual void vfunc1();  // slot 1 0x8011FEBC

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlDropDown
 // primary vtable: 0x807808A0  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLDROPDOWN
 #define SCAFFOLD_CHR_CONTROLDROPDOWN
 
 namespace chr {
-class ControlDropDown {
+class ControlDropDown : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B3EAC
     virtual void vfunc1();  // slot 1 0x801B3098

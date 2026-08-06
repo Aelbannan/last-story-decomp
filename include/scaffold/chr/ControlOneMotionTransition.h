@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlOneMotionTransition
 // primary vtable: 0x80781BF8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLONEMOTIONTRANSITION
 #define SCAFFOLD_CHR_CONTROLONEMOTIONTRANSITION
 
 namespace chr {
-class ControlOneMotionTransition {
+class ControlOneMotionTransition : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C46F8
     virtual void vfunc1();  // slot 1 0x801C4500

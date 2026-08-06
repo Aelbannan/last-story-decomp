@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::Coffin
 // primary vtable: 0x8078D820  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_COFFIN
 #define SCAFFOLD_GMK_COFFIN
 
 namespace gmk {
-class Coffin {
+class Coffin : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8041158C
     virtual void vfunc1();  // slot 1 0x80411AA8

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlThrust
 // primary vtable: 0x8077EC90  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLTHRUST
 #define SCAFFOLD_CHR_CONTROLTHRUST
 
 namespace chr {
-class ControlThrust {
+class ControlThrust : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A0468
     virtual void vfunc1();  // slot 1 0x801937CC

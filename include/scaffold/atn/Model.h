@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::Model
 // primary vtable: 0x80778890  (8 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_MODEL
 #define SCAFFOLD_ATN_MODEL
 
 namespace atn {
-class Model {
+class Model : public atn::IRender {
 public:
     // candidate method names: ClearMotion, CopyMotion, CreateMotionBufferMaps, DrawPBoneDebug, GetMotion, GetMotionEndFrame, GetMotionFrame, GetMotionList, GetMotionListSize, GetMotionNum, GetMotionSpeed, LoadMotion, SetHipsOffset, SetMotion, SetMotionFrame, SetMotionSpeed, SetPBoneForce, UpdateMotion, ~Model
     virtual void vfunc0();  // slot 0 0x800971D4

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::SinusCurve
 // primary vtable: 0x80777790  (4 virtuals)
-// base:    unknown
+// base:    atn::Curve
 #pragma once
 #ifndef SCAFFOLD_ATN_SINUSCURVE
 #define SCAFFOLD_ATN_SINUSCURVE
 
 namespace atn {
-class SinusCurve {
+class SinusCurve : public atn::Curve {
 public:
     virtual void vfunc0();  // slot 0 0x8005C248
     virtual void vfunc1();  // slot 1 0x8005CAA4

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::CompositeIntensityTintMulti
 // primary vtable: 0x80779838  (5 virtuals)
-// base:    unknown
+// base:    atn::ITextureCompositor
 #pragma once
 #ifndef SCAFFOLD_ATN_COMPOSITEINTENSITYTINTMULTI
 #define SCAFFOLD_ATN_COMPOSITEINTENSITYTINTMULTI
 
 namespace atn {
-class CompositeIntensityTintMulti {
+class CompositeIntensityTintMulti : public atn::ITextureCompositor {
 public:
     virtual void vfunc0();  // slot 0 0x800D8E84
     virtual void vfunc1();  // slot 1 0x800D8F5C

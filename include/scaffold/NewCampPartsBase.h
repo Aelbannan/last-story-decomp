@@ -1,11 +1,11 @@
 // Auto-generated scaffold for NewCampPartsBase
 // primary vtable: 0x807932C0  (23 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_NEWCAMPPARTSBASE
 #define SCAFFOLD_NEWCAMPPARTSBASE
 
-class NewCampPartsBase {
+class NewCampPartsBase : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8050FA80
     virtual void vfunc1();  // slot 1 0x80510080

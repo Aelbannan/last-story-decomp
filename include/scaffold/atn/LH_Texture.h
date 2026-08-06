@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::LH_Texture
 // primary vtable: 0x8078FFB8  (2 virtuals)
-// base:    unknown
+// base:    atn::LoadHandle
 #pragma once
 #ifndef SCAFFOLD_ATN_LH_TEXTURE
 #define SCAFFOLD_ATN_LH_TEXTURE
 
 namespace atn {
-class LH_Texture {
+class LH_Texture : public atn::LoadHandle {
 public:
     // candidate method names: GetNumMipLevels
     virtual void vfunc0();  // slot 0 0x800D57B0

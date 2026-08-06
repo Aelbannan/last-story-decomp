@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GimmickStateCommand
 // primary vtable: 0x8078CB48  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GIMMICKSTATECOMMAND
 #define SCAFFOLD_GIMMICKSTATECOMMAND
 
-class GimmickStateCommand {
+class GimmickStateCommand : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803F1474
     virtual void vfunc1();  // slot 1 0x800D2860

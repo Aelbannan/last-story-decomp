@@ -1,11 +1,11 @@
 // Auto-generated scaffold for ChaseManager
 // primary vtable: 0x8077CC18  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_CHASEMANAGER
 #define SCAFFOLD_CHASEMANAGER
 
-class ChaseManager {
+class ChaseManager : public atn::TaskBase {
 public:
     // candidate method names: SetDirectionDraw
     virtual void vfunc0();  // slot 0 0x801825F0

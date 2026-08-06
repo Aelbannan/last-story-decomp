@@ -1,13 +1,13 @@
 // Auto-generated scaffold for AI::Script::AI_em_archer_attack02
 // primary vtable: 0x80776FD0  (15 virtuals)
-// base:    unknown
+// base:    AI::Script::CharaAi
 #pragma once
 #ifndef SCAFFOLD_AI_SCRIPT_AI_EM_ARCHER_ATTACK02
 #define SCAFFOLD_AI_SCRIPT_AI_EM_ARCHER_ATTACK02
 
 namespace AI {
 namespace Script {
-class AI_em_archer_attack02 {
+class AI_em_archer_attack02 : public AI::Script::CharaAi {
 public:
     virtual void vfunc0();  // slot 0 0x80022F74
     virtual void vfunc1();  // slot 1 0x800237E8

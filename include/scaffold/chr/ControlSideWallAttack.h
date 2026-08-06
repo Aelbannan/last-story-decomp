@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlSideWallAttack
 // primary vtable: 0x8077D188  (23 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLSIDEWALLATTACK
 #define SCAFFOLD_CHR_CONTROLSIDEWALLATTACK
 
 namespace chr {
-class ControlSideWallAttack {
+class ControlSideWallAttack : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x8018ED84
     virtual void vfunc1();  // slot 1 0x8018CC74

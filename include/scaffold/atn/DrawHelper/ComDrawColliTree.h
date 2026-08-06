@@ -1,13 +1,13 @@
 // Auto-generated scaffold for atn::DrawHelper::ComDrawColliTree
 // primary vtable: 0x80777860  (6 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_DRAWHELPER_COMDRAWCOLLITREE
 #define SCAFFOLD_ATN_DRAWHELPER_COMDRAWCOLLITREE
 
 namespace atn {
 namespace DrawHelper {
-class ComDrawColliTree {
+class ComDrawColliTree : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x80068CF0
     virtual void vfunc1();  // slot 1 0x80046218

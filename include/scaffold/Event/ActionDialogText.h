@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::ActionDialogText
 // primary vtable: 0x80794FD8  (2 virtuals)
-// base:    unknown
+// base:    atn::SingletonNoStatic<Event::ActionDialogText>
 #pragma once
 #ifndef SCAFFOLD_EVENT_ACTIONDIALOGTEXT
 #define SCAFFOLD_EVENT_ACTIONDIALOGTEXT
 
 namespace Event {
-class ActionDialogText {
+class ActionDialogText : public atn::SingletonNoStatic<Event::ActionDialogText> {
 public:
     virtual void vfunc0();  // slot 0 0x805630A4
     virtual void vfunc1();  // slot 1 0x80562D50

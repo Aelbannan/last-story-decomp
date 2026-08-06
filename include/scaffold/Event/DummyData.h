@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::DummyData
 // primary vtable: 0x80794460  (3 virtuals)
-// base:    unknown
+// base:    Event::CommonData
 #pragma once
 #ifndef SCAFFOLD_EVENT_DUMMYDATA
 #define SCAFFOLD_EVENT_DUMMYDATA
 
 namespace Event {
-class DummyData {
+class DummyData : public Event::CommonData {
 public:
     virtual void vfunc0();  // slot 0 0x80543108
     virtual void vfunc1();  // slot 1 0x80543104

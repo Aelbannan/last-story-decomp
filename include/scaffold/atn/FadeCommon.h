@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::FadeCommon
 // primary vtable: 0x80777B90  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ATN_FADECOMMON
 #define SCAFFOLD_ATN_FADECOMMON
 
 namespace atn {
-class FadeCommon {
+class FadeCommon : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8006A09C
     virtual void vfunc1();  // slot 1 0x8006A944

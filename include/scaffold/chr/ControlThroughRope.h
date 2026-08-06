@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlThroughRope
 // primary vtable: 0x80781048  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLTHROUGHROPE
 #define SCAFFOLD_CHR_CONTROLTHROUGHROPE
 
 namespace chr {
-class ControlThroughRope {
+class ControlThroughRope : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B99D4
     virtual void vfunc1();  // slot 1 0x801B7CD0

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::ArenaFloor
 // primary vtable: 0x8078DEF8  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_ARENAFLOOR
 #define SCAFFOLD_GMK_ARENAFLOOR
 
 namespace gmk {
-class ArenaFloor {
+class ArenaFloor : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8041DEB0
     virtual void vfunc1();  // slot 1 0x8041DF38

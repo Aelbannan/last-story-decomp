@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlAvoid
 // primary vtable: 0x8077FF90  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLAVOID
 #define SCAFFOLD_CHR_CONTROLAVOID
 
 namespace chr {
-class ControlAvoid {
+class ControlAvoid : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B04B8
     virtual void vfunc1();  // slot 1 0x801AD2B4

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::NandManager
 // primary vtable: 0x80778AA4  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ATN_NANDMANAGER
 #define SCAFFOLD_ATN_NANDMANAGER
 
 namespace atn {
-class NandManager {
+class NandManager : public atn::TaskBase {
 public:
     // candidate method names: CreateFileRequest, DeleteRequest, ExistFileOrDirectory, GetFileName, IsProcessing, LoadRequest, SaveRequest
     virtual void vfunc0();  // slot 0 0x800A54B0

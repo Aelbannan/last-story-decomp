@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::Fireworks
 // primary vtable: 0x8078DE60  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_FIREWORKS
 #define SCAFFOLD_GMK_FIREWORKS
 
 namespace gmk {
-class Fireworks {
+class Fireworks : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8041CF94
     virtual void vfunc1();  // slot 1 0x8041D2C4

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlCdnPiyo
 // primary vtable: 0x8077D820  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCDNPIYO
 #define SCAFFOLD_CHR_CONTROLCDNPIYO
 
 namespace chr {
-class ControlCdnPiyo {
+class ControlCdnPiyo : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801915B8
     virtual void vfunc1();  // slot 1 0x8019163C

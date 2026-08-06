@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_responce_game_start
 // primary vtable: 0x80791CA0  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_RESPONCE_GAME_START
 #define SCAFFOLD_MP_FUNC_RESPONCE_GAME_START
 
 namespace MP {
-class func_responce_game_start {
+class func_responce_game_start : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500758
     virtual void vfunc1();  // slot 1 0x80500750

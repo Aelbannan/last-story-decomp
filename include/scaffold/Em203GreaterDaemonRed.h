@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em203GreaterDaemonRed
 // primary vtable: 0x80785980  (61 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM203GREATERDAEMONRED
 #define SCAFFOLD_EM203GREATERDAEMONRED
 
-class Em203GreaterDaemonRed {
+class Em203GreaterDaemonRed : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80293BC8
     virtual void vfunc1();  // slot 1 0x80293E30

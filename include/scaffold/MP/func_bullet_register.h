@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_bullet_register
 // primary vtable: 0x80792918  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_BULLET_REGISTER
 #define SCAFFOLD_MP_FUNC_BULLET_REGISTER
 
 namespace MP {
-class func_bullet_register {
+class func_bullet_register : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500FE8
     virtual void vfunc1();  // slot 1 0x80500FE0

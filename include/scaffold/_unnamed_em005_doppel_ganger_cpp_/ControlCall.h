@@ -1,12 +1,12 @@
 // Auto-generated scaffold for @unnamed@em005_doppel_ganger_cpp@::ControlCall
 // primary vtable: 0x80784348  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD__UNNAMED_EM005_DOPPEL_GANGER_CPP__CONTROLCALL
 #define SCAFFOLD__UNNAMED_EM005_DOPPEL_GANGER_CPP__CONTROLCALL
 
 namespace _unnamed_em005_doppel_ganger_cpp_ {
-class ControlCall {
+class ControlCall : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x802544F0
     virtual void vfunc1();  // slot 1 0x80253F00

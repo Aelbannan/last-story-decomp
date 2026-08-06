@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::D2AMpMenuSetRule
 // primary vtable: 0x80790F38  (7 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MP_D2AMPMENUSETRULE
 #define SCAFFOLD_MP_D2AMPMENUSETRULE
 
 namespace MP {
-class D2AMpMenuSetRule {
+class D2AMpMenuSetRule : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x804CDB7C
     virtual void vfunc1();  // slot 1 0x804CDBFC

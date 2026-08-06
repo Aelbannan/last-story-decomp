@@ -1,13 +1,13 @@
 // Auto-generated scaffold for atn::DrawHelper::ComDrawWindow
 // primary vtable: 0x807777E0  (6 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_DRAWHELPER_COMDRAWWINDOW
 #define SCAFFOLD_ATN_DRAWHELPER_COMDRAWWINDOW
 
 namespace atn {
 namespace DrawHelper {
-class ComDrawWindow {
+class ComDrawWindow : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x80068D70
     virtual void vfunc1();  // slot 1 0x80046218

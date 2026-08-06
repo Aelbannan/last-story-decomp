@@ -1,6 +1,6 @@
 // Auto-generated scaffold for std::num_put<char, std::ostreambuf_iterator<char, std::char_traits<char>>>
 // primary vtable: 0x80783C28  (9 virtuals)
-// base:    unknown
+// base:    std::locale::facet
 #pragma once
 #ifndef SCAFFOLD_STD_NUM_PUT_CHAR__STD_OSTREAMBUF_ITERATOR_CHAR__STD_CHAR_TRAITS_CHAR___
 #define SCAFFOLD_STD_NUM_PUT_CHAR__STD_OSTREAMBUF_ITERATOR_CHAR__STD_CHAR_TRAITS_CHAR___
@@ -8,7 +8,7 @@
 namespace std {
 namespace num_put_char__std {
 namespace ostreambuf_iterator_char__std {
-class char_traits<char>>> {
+class char_traits<char>>> : public std::locale::facet {
 public:
     // candidate method names: do_put, ~num_put
     virtual void vfunc0();  // slot 0 0x8023C080

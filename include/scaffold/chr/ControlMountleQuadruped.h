@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlMountleQuadruped
 // primary vtable: 0x80781A80  (23 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLMOUNTLEQUADRUPED
 #define SCAFFOLD_CHR_CONTROLMOUNTLEQUADRUPED
 
 namespace chr {
-class ControlMountleQuadruped {
+class ControlMountleQuadruped : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C3314
     virtual void vfunc1();  // slot 1 0x801C074C

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlKnockdown
 // primary vtable: 0x8077FF18  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLKNOCKDOWN
 #define SCAFFOLD_CHR_CONTROLKNOCKDOWN
 
 namespace chr {
-class ControlKnockdown {
+class ControlKnockdown : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B04F8
     virtual void vfunc1();  // slot 1 0x801ADC14

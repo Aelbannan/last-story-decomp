@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::Brazier
 // primary vtable: 0x8078D330  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_BRAZIER
 #define SCAFFOLD_GMK_BRAZIER
 
 namespace gmk {
-class Brazier {
+class Brazier : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80406998
     virtual void vfunc1();  // slot 1 0x80406AA4

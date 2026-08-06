@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlThrustForCocoon
 // primary vtable: 0x8077EA38  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLTHRUSTFORCOCOON
 #define SCAFFOLD_CHR_CONTROLTHRUSTFORCOCOON
 
 namespace chr {
-class ControlThrustForCocoon {
+class ControlThrustForCocoon : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A05A8
     virtual void vfunc1();  // slot 1 0x80196548

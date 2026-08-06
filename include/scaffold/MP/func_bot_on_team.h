@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_bot_on_team
 // primary vtable: 0x807920C8  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_BOT_ON_TEAM
 #define SCAFFOLD_MP_FUNC_BOT_ON_TEAM
 
 namespace MP {
-class func_bot_on_team {
+class func_bot_on_team : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500920
     virtual void vfunc1();  // slot 1 0x80500918

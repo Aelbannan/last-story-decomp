@@ -1,12 +1,12 @@
 // Auto-generated scaffold for RecycleBuffer<gmk::ItemSlotAnime>
 // primary vtable: 0x8078F3D0  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_RECYCLEBUFFER_GMK_ITEMSLOTANIME_
 #define SCAFFOLD_RECYCLEBUFFER_GMK_ITEMSLOTANIME_
 
 namespace RecycleBuffer_gmk {
-class ItemSlotAnime> {
+class ItemSlotAnime> : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8044E0A8
     virtual void vfunc1();  // slot 1 0x800D2860

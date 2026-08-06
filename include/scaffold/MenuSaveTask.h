@@ -1,11 +1,11 @@
 // Auto-generated scaffold for MenuSaveTask
 // primary vtable: 0x80779FF0  (7 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MENUSAVETASK
 #define SCAFFOLD_MENUSAVETASK
 
-class MenuSaveTask {
+class MenuSaveTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x801177E8
     virtual void vfunc1();  // slot 1 0x80117FE4

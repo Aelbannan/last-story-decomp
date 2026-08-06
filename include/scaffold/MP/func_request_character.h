@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_request_character
 // primary vtable: 0x80792020  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_REQUEST_CHARACTER
 #define SCAFFOLD_MP_FUNC_REQUEST_CHARACTER
 
 namespace MP {
-class func_request_character {
+class func_request_character : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x805008D8
     virtual void vfunc1();  // slot 1 0x805008D0

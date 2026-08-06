@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GameChoiceWindow
 // primary vtable: 0x8078B4D8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GAMECHOICEWINDOW
 #define SCAFFOLD_GAMECHOICEWINDOW
 
-class GameChoiceWindow {
+class GameChoiceWindow : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803B443C
     virtual void vfunc1();  // slot 1 0x803B4494

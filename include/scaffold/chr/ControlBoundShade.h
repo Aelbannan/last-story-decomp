@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlBoundShade
 // primary vtable: 0x8077E1C8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLBOUNDSHADE
 #define SCAFFOLD_CHR_CONTROLBOUNDSHADE
 
 namespace chr {
-class ControlBoundShade {
+class ControlBoundShade : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A09A8
     virtual void vfunc1();  // slot 1 0x8019C104

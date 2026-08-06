@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GameSoundControl
 // primary vtable: 0x8078BDD8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GAMESOUNDCONTROL
 #define SCAFFOLD_GAMESOUNDCONTROL
 
-class GameSoundControl {
+class GameSoundControl : public atn::TaskBase {
 public:
     // candidate method names: GetSoundHeapSizeDungeon
     virtual void vfunc0();  // slot 0 0x803CDA5C

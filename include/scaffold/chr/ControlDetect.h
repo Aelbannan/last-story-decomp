@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlDetect
 // primary vtable: 0x807802C0  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLDETECT
 #define SCAFFOLD_CHR_CONTROLDETECT
 
 namespace chr {
-class ControlDetect {
+class ControlDetect : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B0D08
     virtual void vfunc1();  // slot 1 0x801B07D4

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::Popup
 // primary vtable: 0x80792A78  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MP_POPUP
 #define SCAFFOLD_MP_POPUP
 
 namespace MP {
-class Popup {
+class Popup : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80501434
     virtual void vfunc1();  // slot 1 0x80501494

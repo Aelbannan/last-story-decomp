@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_sync_dummy
 // primary vtable: 0x80791D80  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_SYNC_DUMMY
 #define SCAFFOLD_MP_FUNC_SYNC_DUMMY
 
 namespace MP {
-class func_sync_dummy {
+class func_sync_dummy : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x805007B8
     virtual void vfunc1();  // slot 1 0x805007B0

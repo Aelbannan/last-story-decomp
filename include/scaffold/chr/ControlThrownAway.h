@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlThrownAway
 // primary vtable: 0x8077E588  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLTHROWNAWAY
 #define SCAFFOLD_CHR_CONTROLTHROWNAWAY
 
 namespace chr {
-class ControlThrownAway {
+class ControlThrownAway : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801993EC
     virtual void vfunc1();  // slot 1 0x80199450

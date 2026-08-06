@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::Item
 // primary vtable: 0x8078CF30  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_ITEM
 #define SCAFFOLD_GMK_ITEM
 
 namespace gmk {
-class Item {
+class Item : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803FC880
     virtual void vfunc1();  // slot 1 0x803FC0E0

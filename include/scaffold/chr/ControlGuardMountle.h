@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlGuardMountle
 // primary vtable: 0x80781A08  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLGUARDMOUNTLE
 #define SCAFFOLD_CHR_CONTROLGUARDMOUNTLE
 
 namespace chr {
-class ControlGuardMountle {
+class ControlGuardMountle : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C3354
     virtual void vfunc1();  // slot 1 0x801C1084

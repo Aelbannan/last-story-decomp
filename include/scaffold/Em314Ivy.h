@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em314Ivy
 // primary vtable: 0x807883D8  (69 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM314IVY
 #define SCAFFOLD_EM314IVY
 
-class Em314Ivy {
+class Em314Ivy : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80310458
     virtual void vfunc1();  // slot 1 0x803104D4

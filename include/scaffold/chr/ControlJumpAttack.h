@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlJumpAttack
 // primary vtable: 0x8077D308  (23 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLJUMPATTACK
 #define SCAFFOLD_CHR_CONTROLJUMPATTACK
 
 namespace chr {
-class ControlJumpAttack {
+class ControlJumpAttack : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x8018ECC4
     virtual void vfunc1();  // slot 1 0x8018BD74

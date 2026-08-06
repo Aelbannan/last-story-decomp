@@ -1,11 +1,11 @@
 // Auto-generated scaffold for ArenaTask
 // primary vtable: 0x80777360  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ARENATASK
 #define SCAFFOLD_ARENATASK
 
-class ArenaTask {
+class ArenaTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x800434A8
     virtual void vfunc1();  // slot 1 0x80043508

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::D3Anime
 // primary vtable: 0x80782DF8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ATN_D3ANIME
 #define SCAFFOLD_ATN_D3ANIME
 
 namespace atn {
-class D3Anime {
+class D3Anime : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8020205C
     virtual void vfunc1();  // slot 1 0x80202138

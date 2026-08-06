@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlThreadCatch
 // primary vtable: 0x8077E330  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLTHREADCATCH
 #define SCAFFOLD_CHR_CONTROLTHREADCATCH
 
 namespace chr {
-class ControlThreadCatch {
+class ControlThreadCatch : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x8019B630
     virtual void vfunc1();  // slot 1 0x8019B6A8

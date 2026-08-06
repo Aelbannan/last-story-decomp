@@ -1,11 +1,11 @@
 // Auto-generated scaffold for ShopColor
 // primary vtable: 0x807968F0  (15 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_SHOPCOLOR
 #define SCAFFOLD_SHOPCOLOR
 
-class ShopColor {
+class ShopColor : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80586FD0
     virtual void vfunc1();  // slot 1 0x80587070

@@ -1,13 +1,13 @@
 // Auto-generated scaffold for AI::Script::AI_magic_cure01
 // primary vtable: 0x80776528  (15 virtuals)
-// base:    unknown
+// base:    AI::Script::CharaAi
 #pragma once
 #ifndef SCAFFOLD_AI_SCRIPT_AI_MAGIC_CURE01
 #define SCAFFOLD_AI_SCRIPT_AI_MAGIC_CURE01
 
 namespace AI {
 namespace Script {
-class AI_magic_cure01 {
+class AI_magic_cure01 : public AI::Script::CharaAi {
 public:
     virtual void vfunc0();  // slot 0 0x80033020
     virtual void vfunc1();  // slot 1 0x80033040

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlRelease
 // primary vtable: 0x8077F1A0  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLRELEASE
 #define SCAFFOLD_CHR_CONTROLRELEASE
 
 namespace chr {
-class ControlRelease {
+class ControlRelease : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A2CAC
     virtual void vfunc1();  // slot 1 0x801A2B58

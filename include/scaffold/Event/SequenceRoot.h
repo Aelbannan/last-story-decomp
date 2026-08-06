@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::SequenceRoot
 // primary vtable: 0x80790138  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EVENT_SEQUENCEROOT
 #define SCAFFOLD_EVENT_SEQUENCEROOT
 
 namespace Event {
-class SequenceRoot {
+class SequenceRoot : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8048FFCC
     virtual void vfunc1();  // slot 1 0x80490034

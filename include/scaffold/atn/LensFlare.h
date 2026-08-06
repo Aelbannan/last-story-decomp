@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::LensFlare
 // primary vtable: 0x80777D10  (6 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_LENSFLARE
 #define SCAFFOLD_ATN_LENSFLARE
 
 namespace atn {
-class LensFlare {
+class LensFlare : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x8007741C
     virtual void vfunc1();  // slot 1 0x80046218

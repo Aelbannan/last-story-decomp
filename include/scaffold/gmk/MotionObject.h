@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::MotionObject
 // primary vtable: 0x8078D8B8  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_MOTIONOBJECT
 #define SCAFFOLD_GMK_MOTIONOBJECT
 
 namespace gmk {
-class MotionObject {
+class MotionObject : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80412F28
     virtual void vfunc1();  // slot 1 0x80412FFC

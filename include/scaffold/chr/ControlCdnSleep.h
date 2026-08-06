@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlCdnSleep
 // primary vtable: 0x8077D910  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCDNSLEEP
 #define SCAFFOLD_CHR_CONTROLCDNSLEEP
 
 namespace chr {
-class ControlCdnSleep {
+class ControlCdnSleep : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x80190A2C
     virtual void vfunc1();  // slot 1 0x80190AB0

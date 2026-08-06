@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::Cannon
 // primary vtable: 0x8078D3C8  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_CANNON
 #define SCAFFOLD_GMK_CANNON
 
 namespace gmk {
-class Cannon {
+class Cannon : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80408464
     virtual void vfunc1();  // slot 1 0x80408520

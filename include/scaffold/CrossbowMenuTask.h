@@ -1,11 +1,11 @@
 // Auto-generated scaffold for CrossbowMenuTask
 // primary vtable: 0x80782994  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_CROSSBOWMENUTASK
 #define SCAFFOLD_CROSSBOWMENUTASK
 
-class CrossbowMenuTask {
+class CrossbowMenuTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x801E9464
     virtual void vfunc1();  // slot 1 0x801E94D4

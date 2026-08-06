@@ -1,13 +1,13 @@
 // Auto-generated scaffold for nw4r::snd::DvdSoundArchive
 // primary vtable: 0x80796BF8  (6 virtuals)
-// base:    unknown
+// base:    nw4r::snd::SoundArchive
 #pragma once
 #ifndef SCAFFOLD_NW4R_SND_DVDSOUNDARCHIVE
 #define SCAFFOLD_NW4R_SND_DVDSOUNDARCHIVE
 
 namespace nw4r {
 namespace snd {
-class DvdSoundArchive {
+class DvdSoundArchive : public nw4r::snd::SoundArchive {
 public:
     virtual void vfunc0();  // slot 0 0x8059D828
     virtual void vfunc1();  // slot 1 0x8059E1C0

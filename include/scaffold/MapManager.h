@@ -1,11 +1,11 @@
 // Auto-generated scaffold for MapManager
 // primary vtable: 0x807901E8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MAPMANAGER
 #define SCAFFOLD_MAPMANAGER
 
-class MapManager {
+class MapManager : public atn::TaskBase {
 public:
     // candidate method names: AddArea, DeleteArea, FindArea, SetTask
     virtual void vfunc0();  // slot 0 0x80491324

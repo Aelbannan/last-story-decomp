@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_player_info_status
 // primary vtable: 0x807924B8  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_INFO_STATUS
 #define SCAFFOLD_MP_FUNC_PLAYER_INFO_STATUS
 
 namespace MP {
-class func_player_info_status {
+class func_player_info_status : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500E08
     virtual void vfunc1();  // slot 1 0x80500D14

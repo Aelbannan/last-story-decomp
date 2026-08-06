@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlCdnParalyzed
 // primary vtable: 0x8077DA78  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCDNPARALYZED
 #define SCAFFOLD_CHR_CONTROLCDNPARALYZED
 
 namespace chr {
-class ControlCdnParalyzed {
+class ControlCdnParalyzed : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801923F8
     virtual void vfunc1();  // slot 1 0x8018FAA4

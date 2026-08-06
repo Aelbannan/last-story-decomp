@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlCdnRestorePiyo
 // primary vtable: 0x8077D7A8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCDNRESTOREPIYO
 #define SCAFFOLD_CHR_CONTROLCDNRESTOREPIYO
 
 namespace chr {
-class ControlCdnRestorePiyo {
+class ControlCdnRestorePiyo : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801924F8
     virtual void vfunc1();  // slot 1 0x80191AF0

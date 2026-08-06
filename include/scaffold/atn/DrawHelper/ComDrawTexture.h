@@ -1,13 +1,13 @@
 // Auto-generated scaffold for atn::DrawHelper::ComDrawTexture
 // primary vtable: 0x80777A78  (6 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_DRAWHELPER_COMDRAWTEXTURE
 #define SCAFFOLD_ATN_DRAWHELPER_COMDRAWTEXTURE
 
 namespace atn {
 namespace DrawHelper {
-class ComDrawTexture {
+class ComDrawTexture : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x8005FD40
     virtual void vfunc1();  // slot 1 0x80046218

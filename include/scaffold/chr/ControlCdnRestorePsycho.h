@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlCdnRestorePsycho
 // primary vtable: 0x8077D6B8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCDNRESTOREPSYCHO
 #define SCAFFOLD_CHR_CONTROLCDNRESTOREPSYCHO
 
 namespace chr {
-class ControlCdnRestorePsycho {
+class ControlCdnRestorePsycho : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x80192538
     virtual void vfunc1();  // slot 1 0x80192190

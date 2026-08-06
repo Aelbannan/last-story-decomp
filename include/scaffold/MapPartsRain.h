@@ -1,11 +1,11 @@
 // Auto-generated scaffold for MapPartsRain
 // primary vtable: 0x807906F0  (11 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MAPPARTSRAIN
 #define SCAFFOLD_MAPPARTSRAIN
 
-class MapPartsRain {
+class MapPartsRain : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8049D1BC
     virtual void vfunc1();  // slot 1 0x8049D22C

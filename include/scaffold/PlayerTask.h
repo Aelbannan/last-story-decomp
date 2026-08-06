@@ -1,11 +1,11 @@
 // Auto-generated scaffold for PlayerTask
 // primary vtable: 0x80794970  (69 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_PLAYERTASK
 #define SCAFFOLD_PLAYERTASK
 
-class PlayerTask {
+class PlayerTask : public atn::TaskBase {
 public:
     // candidate method names: GetNext, SetTask
     virtual void vfunc0();  // slot 0 0x8054A5C8

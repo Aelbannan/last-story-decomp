@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlGuard
 // primary vtable: 0x80780008  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLGUARD
 #define SCAFFOLD_CHR_CONTROLGUARD
 
 namespace chr {
-class ControlGuard {
+class ControlGuard : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B0478
     virtual void vfunc1();  // slot 1 0x801ACE88

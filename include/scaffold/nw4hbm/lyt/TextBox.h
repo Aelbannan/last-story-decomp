@@ -1,13 +1,13 @@
 // Auto-generated scaffold for nw4hbm::lyt::TextBox
 // primary vtable: 0x80799234  (27 virtuals)
-// base:    unknown
+// base:    nw4hbm::lyt::detail::PaneBase
 #pragma once
 #ifndef SCAFFOLD_NW4HBM_LYT_TEXTBOX
 #define SCAFFOLD_NW4HBM_LYT_TEXTBOX
 
 namespace nw4hbm {
 namespace lyt {
-class TextBox {
+class TextBox : public nw4hbm::lyt::detail::PaneBase {
 public:
     virtual ~TextBox();  // slot 0 0x805D4520
     virtual void* GetRuntimeTypeInfo(void) const;  // slot 1 0x805D5680

@@ -1,13 +1,13 @@
 // Auto-generated scaffold for AI::Script::AI_fr_runaway
 // primary vtable: 0x80776948  (15 virtuals)
-// base:    unknown
+// base:    AI::Script::CharaAi
 #pragma once
 #ifndef SCAFFOLD_AI_SCRIPT_AI_FR_RUNAWAY
 #define SCAFFOLD_AI_SCRIPT_AI_FR_RUNAWAY
 
 namespace AI {
 namespace Script {
-class AI_fr_runaway {
+class AI_fr_runaway : public AI::Script::CharaAi {
 public:
     virtual void vfunc0();  // slot 0 0x8002D36C
     virtual void vfunc1();  // slot 1 0x8002D294

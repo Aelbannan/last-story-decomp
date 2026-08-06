@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlShoot
 // primary vtable: 0x80782008  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLSHOOT
 #define SCAFFOLD_CHR_CONTROLSHOOT
 
 namespace chr {
-class ControlShoot {
+class ControlShoot : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C82B8
     virtual void vfunc1();  // slot 1 0x801C815C

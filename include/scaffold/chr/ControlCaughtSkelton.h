@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlCaughtSkelton
 // primary vtable: 0x8077E498  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCAUGHTSKELTON
 #define SCAFFOLD_CHR_CONTROLCAUGHTSKELTON
 
 namespace chr {
-class ControlCaughtSkelton {
+class ControlCaughtSkelton : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A0868
     virtual void vfunc1();  // slot 1 0x8019A524

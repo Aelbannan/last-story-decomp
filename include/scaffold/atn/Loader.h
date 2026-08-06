@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::Loader
 // primary vtable: 0x8078FB78  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ATN_LOADER
 #define SCAFFOLD_ATN_LOADER
 
 namespace atn {
-class Loader {
+class Loader : public atn::TaskBase {
 public:
     // candidate method names: FreeFile, LoadFileSystem, Order, OutputLog, ReadFile, SetNowLoading, UnloadFileSystem
     virtual void vfunc0();  // slot 0 0x8046D9B0

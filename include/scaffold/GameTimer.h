@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GameTimer
 // primary vtable: 0x8078BE10  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GAMETIMER
 #define SCAFFOLD_GAMETIMER
 
-class GameTimer {
+class GameTimer : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803CE550
     virtual void vfunc1();  // slot 1 0x803CE5B0

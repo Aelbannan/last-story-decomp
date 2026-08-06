@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::Layer2D
 // primary vtable: 0x80779050  (7 virtuals)
-// base:    unknown
+// base:    atn::IRenderLayer
 #pragma once
 #ifndef SCAFFOLD_ATN_LAYER2D
 #define SCAFFOLD_ATN_LAYER2D
 
 namespace atn {
-class Layer2D {
+class Layer2D : public atn::IRenderLayer {
 public:
     virtual void vfunc0();  // slot 0 0x800B2E5C
     virtual void vfunc1();  // slot 1 0x800B320C

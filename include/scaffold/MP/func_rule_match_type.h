@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_rule_match_type
 // primary vtable: 0x80791F40  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_RULE_MATCH_TYPE
 #define SCAFFOLD_MP_FUNC_RULE_MATCH_TYPE
 
 namespace MP {
-class func_rule_match_type {
+class func_rule_match_type : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500878
     virtual void vfunc1();  // slot 1 0x80500870

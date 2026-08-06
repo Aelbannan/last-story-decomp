@@ -1,11 +1,11 @@
 // Auto-generated scaffold for EnemyTask
 // primary vtable: 0x80789A10  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ENEMYTASK
 #define SCAFFOLD_ENEMYTASK
 
-class EnemyTask {
+class EnemyTask : public atn::TaskBase {
 public:
     // candidate method names: GetNext
     virtual void vfunc0();  // slot 0 0x8035B78C

@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em003LesserDaemon
 // primary vtable: 0x80784218  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM003LESSERDAEMON
 #define SCAFFOLD_EM003LESSERDAEMON
 
-class Em003LesserDaemon {
+class Em003LesserDaemon : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8024AB20
     virtual void vfunc1();  // slot 1 0x8024AD30

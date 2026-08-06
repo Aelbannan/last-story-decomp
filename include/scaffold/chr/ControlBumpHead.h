@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlBumpHead
 // primary vtable: 0x80781148  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLBUMPHEAD
 #define SCAFFOLD_CHR_CONTROLBUMPHEAD
 
 namespace chr {
-class ControlBumpHead {
+class ControlBumpHead : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B9954
     virtual void vfunc1();  // slot 1 0x801B7CD0

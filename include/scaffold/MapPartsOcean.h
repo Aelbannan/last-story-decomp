@@ -1,11 +1,11 @@
 // Auto-generated scaffold for MapPartsOcean
 // primary vtable: 0x80790690  (11 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MAPPARTSOCEAN
 #define SCAFFOLD_MAPPARTSOCEAN
 
-class MapPartsOcean {
+class MapPartsOcean : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8049CB88
     virtual void vfunc1();  // slot 1 0x8049CBE0

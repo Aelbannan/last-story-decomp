@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::HealPoint
 // primary vtable: 0x8078D658  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_HEALPOINT
 #define SCAFFOLD_GMK_HEALPOINT
 
 namespace gmk {
-class HealPoint {
+class HealPoint : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8040EE00
     virtual void vfunc1();  // slot 1 0x8040EEB4

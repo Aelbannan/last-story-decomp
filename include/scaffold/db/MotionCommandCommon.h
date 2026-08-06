@@ -1,12 +1,12 @@
 // Auto-generated scaffold for db::MotionCommandCommon
 // primary vtable: 0x807830C8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_DB_MOTIONCOMMANDCOMMON
 #define SCAFFOLD_DB_MOTIONCOMMANDCOMMON
 
 namespace db {
-class MotionCommandCommon {
+class MotionCommandCommon : public atn::TaskBase {
 public:
     // candidate method names: SetTask
     virtual void vfunc0();  // slot 0 0x802187E4

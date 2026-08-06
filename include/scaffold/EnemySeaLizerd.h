@@ -1,11 +1,11 @@
 // Auto-generated scaffold for EnemySeaLizerd
 // primary vtable: 0x807896C0  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ENEMYSEALIZERD
 #define SCAFFOLD_ENEMYSEALIZERD
 
-class EnemySeaLizerd {
+class EnemySeaLizerd : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8035598C
     virtual void vfunc1();  // slot 1 0x80354874

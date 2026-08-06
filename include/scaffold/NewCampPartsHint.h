@@ -1,11 +1,11 @@
 // Auto-generated scaffold for NewCampPartsHint
 // primary vtable: 0x807933D0  (23 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_NEWCAMPPARTSHINT
 #define SCAFFOLD_NEWCAMPPARTSHINT
 
-class NewCampPartsHint {
+class NewCampPartsHint : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80514AB0
     virtual void vfunc1();  // slot 1 0x80510080

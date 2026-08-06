@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::Manager2
 // primary vtable: 0x807916E8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MP_MANAGER2
 #define SCAFFOLD_MP_MANAGER2
 
 namespace MP {
-class Manager2 {
+class Manager2 : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x804D201C
     virtual void vfunc1();  // slot 1 0x804D250C

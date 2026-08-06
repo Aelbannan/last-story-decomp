@@ -1,13 +1,13 @@
 // Auto-generated scaffold for AI::Script::AI_em_type106
 // primary vtable: 0x80776B58  (15 virtuals)
-// base:    unknown
+// base:    AI::Script::CharaAi
 #pragma once
 #ifndef SCAFFOLD_AI_SCRIPT_AI_EM_TYPE106
 #define SCAFFOLD_AI_SCRIPT_AI_EM_TYPE106
 
 namespace AI {
 namespace Script {
-class AI_em_type106 {
+class AI_em_type106 : public AI::Script::CharaAi {
 public:
     virtual void vfunc0();  // slot 0 0x8002973C
     virtual void vfunc1();  // slot 1 0x8002962C

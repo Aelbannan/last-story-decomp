@@ -1,11 +1,11 @@
 // Auto-generated scaffold for AreaEffConfig
 // primary vtable: 0x807772F0  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_AREAEFFCONFIG
 #define SCAFFOLD_AREAEFFCONFIG
 
-class AreaEffConfig {
+class AreaEffConfig : public atn::TaskBase {
 public:
     // candidate method names: UpdateDatabase
     virtual void vfunc0();  // slot 0 0x80041C4C

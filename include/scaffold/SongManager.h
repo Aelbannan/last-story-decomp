@@ -1,11 +1,11 @@
 // Auto-generated scaffold for SongManager
 // primary vtable: 0x80797338  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_SONGMANAGER
 #define SCAFFOLD_SONGMANAGER
 
-class SongManager {
+class SongManager : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x805A2438
     virtual void vfunc1();  // slot 1 0x800D2860

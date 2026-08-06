@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::Text
 // primary vtable: 0x80792DC8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MP_TEXT
 #define SCAFFOLD_MP_TEXT
 
 namespace MP {
-class Text {
+class Text : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80505EA4
     virtual void vfunc1();  // slot 1 0x80505F58

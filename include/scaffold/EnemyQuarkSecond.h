@@ -1,11 +1,11 @@
 // Auto-generated scaffold for EnemyQuarkSecond
 // primary vtable: 0x80789390  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ENEMYQUARKSECOND
 #define SCAFFOLD_ENEMYQUARKSECOND
 
-class EnemyQuarkSecond {
+class EnemyQuarkSecond : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8034515C
     virtual void vfunc1();  // slot 1 0x80338FD0

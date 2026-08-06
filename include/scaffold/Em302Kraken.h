@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em302Kraken
 // primary vtable: 0x80786E28  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM302KRAKEN
 #define SCAFFOLD_EM302KRAKEN
 
-class Em302Kraken {
+class Em302Kraken : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802D7A3C
     virtual void vfunc1();  // slot 1 0x802D7E80

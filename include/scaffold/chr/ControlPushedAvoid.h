@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlPushedAvoid
 // primary vtable: 0x80781D70  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLPUSHEDAVOID
 #define SCAFFOLD_CHR_CONTROLPUSHEDAVOID
 
 namespace chr {
-class ControlPushedAvoid {
+class ControlPushedAvoid : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C6F50
     virtual void vfunc1();  // slot 1 0x801C6464

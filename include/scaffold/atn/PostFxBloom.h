@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::PostFxBloom
 // primary vtable: 0x80778CE8  (6 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_POSTFXBLOOM
 #define SCAFFOLD_ATN_POSTFXBLOOM
 
 namespace atn {
-class PostFxBloom {
+class PostFxBloom : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x800A9194
     virtual void vfunc1();  // slot 1 0x80046218

@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em206EggMonster
 // primary vtable: 0x807866F8  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM206EGGMONSTER
 #define SCAFFOLD_EM206EGGMONSTER
 
-class Em206EggMonster {
+class Em206EggMonster : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802C7AA8
     virtual void vfunc1();  // slot 1 0x802C0F28

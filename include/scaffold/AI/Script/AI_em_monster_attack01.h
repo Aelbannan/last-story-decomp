@@ -1,13 +1,13 @@
 // Auto-generated scaffold for AI::Script::AI_em_monster_attack01
 // primary vtable: 0x80776F20  (15 virtuals)
-// base:    unknown
+// base:    AI::Script::CharaAi
 #pragma once
 #ifndef SCAFFOLD_AI_SCRIPT_AI_EM_MONSTER_ATTACK01
 #define SCAFFOLD_AI_SCRIPT_AI_EM_MONSTER_ATTACK01
 
 namespace AI {
 namespace Script {
-class AI_em_monster_attack01 {
+class AI_em_monster_attack01 : public AI::Script::CharaAi {
 public:
     virtual void vfunc0();  // slot 0 0x800240F0
     virtual void vfunc1();  // slot 1 0x80024540

@@ -1,13 +1,13 @@
 // Auto-generated scaffold for homebutton::gui::PaneComponent
 // primary vtable: 0x80797AA0  (24 virtuals)
-// base:    unknown
+// base:    homebutton::gui::Interface
 #pragma once
 #ifndef SCAFFOLD_HOMEBUTTON_GUI_PANECOMPONENT
 #define SCAFFOLD_HOMEBUTTON_GUI_PANECOMPONENT
 
 namespace homebutton {
 namespace gui {
-class PaneComponent {
+class PaneComponent : public homebutton::gui::Interface {
 public:
     virtual void create(void);  // slot 0 0x805C1B10
     virtual void init(void);  // slot 1 0x805C0950

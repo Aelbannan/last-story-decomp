@@ -1,11 +1,11 @@
 // Auto-generated scaffold for NpcManager
 // primary vtable: 0x80794740  (6 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_NPCMANAGER
 #define SCAFFOLD_NPCMANAGER
 
-class NpcManager {
+class NpcManager : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80547878
     virtual void vfunc1();  // slot 1 0x80547908

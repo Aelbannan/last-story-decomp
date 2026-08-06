@@ -1,11 +1,11 @@
 // Auto-generated scaffold for CharaManager<EnemyTask>
 // primary vtable: 0x8077A1B0  (6 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_CHARAMANAGER_ENEMYTASK_
 #define SCAFFOLD_CHARAMANAGER_ENEMYTASK_
 
-class CharaManager<EnemyTask> {
+class CharaManager<EnemyTask> : public atn::TaskBase {
 public:
     // candidate method names: GetCharaTop, GetIndexChara
     virtual void vfunc0();  // slot 0 0x8011FEC0

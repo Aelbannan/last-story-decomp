@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlAppearEnd
 // primary vtable: 0x8077CE40  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLAPPEAREND
 #define SCAFFOLD_CHR_CONTROLAPPEAREND
 
 namespace chr {
-class ControlAppearEnd {
+class ControlAppearEnd : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x80189574
     virtual void vfunc1();  // slot 1 0x80188C70

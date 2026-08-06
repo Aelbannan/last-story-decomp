@@ -1,11 +1,11 @@
 // Auto-generated scaffold for CostumeEditChara
 // primary vtable: 0x807828D0  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_COSTUMEEDITCHARA
 #define SCAFFOLD_COSTUMEEDITCHARA
 
-class CostumeEditChara {
+class CostumeEditChara : public atn::TaskBase {
 public:
     // candidate method names: End, SetMoveTarget, SetTask
     virtual void vfunc0();  // slot 0 0x801E81DC

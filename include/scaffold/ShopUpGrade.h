@@ -1,11 +1,11 @@
 // Auto-generated scaffold for ShopUpGrade
 // primary vtable: 0x80796A4C  (15 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_SHOPUPGRADE
 #define SCAFFOLD_SHOPUPGRADE
 
-class ShopUpGrade {
+class ShopUpGrade : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8058B408
     virtual void vfunc1();  // slot 1 0x8058B4A8

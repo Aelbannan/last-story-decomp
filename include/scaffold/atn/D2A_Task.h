@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::D2A_Task
 // primary vtable: 0x80782C10  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ATN_D2A_TASK
 #define SCAFFOLD_ATN_D2A_TASK
 
 namespace atn {
-class D2A_Task {
+class D2A_Task : public atn::TaskBase {
 public:
     // candidate method names: SetTask, SetVColor, SetVColorRGB, SetVString
     virtual void vfunc0();  // slot 0 0x801F4230

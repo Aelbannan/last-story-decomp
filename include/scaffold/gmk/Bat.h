@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::Bat
 // primary vtable: 0x8078D200  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_BAT
 #define SCAFFOLD_GMK_BAT
 
 namespace gmk {
-class Bat {
+class Bat : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80402A9C
     virtual void vfunc1();  // slot 1 0x80402B24

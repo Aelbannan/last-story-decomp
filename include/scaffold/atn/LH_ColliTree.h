@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::LH_ColliTree
 // primary vtable: 0x8078FC98  (2 virtuals)
-// base:    unknown
+// base:    atn::LoadHandle
 #pragma once
 #ifndef SCAFFOLD_ATN_LH_COLLITREE
 #define SCAFFOLD_ATN_LH_COLLITREE
 
 namespace atn {
-class LH_ColliTree {
+class LH_ColliTree : public atn::LoadHandle {
 public:
     // candidate method names: ~LH_ColliTree
     virtual void vfunc0();  // slot 0 0x80058B20

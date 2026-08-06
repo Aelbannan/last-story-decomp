@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::RainDrops
 // primary vtable: 0x8078E6E0  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_RAINDROPS
 #define SCAFFOLD_GMK_RAINDROPS
 
 namespace gmk {
-class RainDrops {
+class RainDrops : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8042B0C0
     virtual void vfunc1();  // slot 1 0x8042B134

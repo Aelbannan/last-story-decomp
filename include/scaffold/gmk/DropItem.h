@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::DropItem
 // primary vtable: 0x8078D460  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_DROPITEM
 #define SCAFFOLD_GMK_DROPITEM
 
 namespace gmk {
-class DropItem {
+class DropItem : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8040B4B8
     virtual void vfunc1();  // slot 1 0x804095F0

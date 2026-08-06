@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_game_end
 // primary vtable: 0x807921E0  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_GAME_END
 #define SCAFFOLD_MP_FUNC_GAME_END
 
 namespace MP {
-class func_game_end {
+class func_game_end : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500998
     virtual void vfunc1();  // slot 1 0x80500990

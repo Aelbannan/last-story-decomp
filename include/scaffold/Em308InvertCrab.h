@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em308InvertCrab
 // primary vtable: 0x80787940  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM308INVERTCRAB
 #define SCAFFOLD_EM308INVERTCRAB
 
-class Em308InvertCrab {
+class Em308InvertCrab : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802F18E0
     virtual void vfunc1();  // slot 1 0x802F1A2C

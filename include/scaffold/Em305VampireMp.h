@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em305VampireMp
 // primary vtable: 0x80787570  (70 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM305VAMPIREMP
 #define SCAFFOLD_EM305VAMPIREMP
 
-class Em305VampireMp {
+class Em305VampireMp : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802EC950
     virtual void vfunc1();  // slot 1 0x802EC9A8

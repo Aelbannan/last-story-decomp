@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::FadeCapture
 // primary vtable: 0x80777B10  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ATN_FADECAPTURE
 #define SCAFFOLD_ATN_FADECAPTURE
 
 namespace atn {
-class FadeCapture {
+class FadeCapture : public atn::TaskBase {
 public:
     // candidate method names: CaptureScreen, SetTask
     virtual void vfunc0();  // slot 0 0x8006A6BC

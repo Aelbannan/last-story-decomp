@@ -1,13 +1,13 @@
 // Auto-generated scaffold for nw4r::snd::SoundArchivePlayer
 // primary vtable: 0x80796D40  (3 virtuals)
-// base:    unknown
+// base:    nw4r::snd::SoundStartable
 #pragma once
 #ifndef SCAFFOLD_NW4R_SND_SOUNDARCHIVEPLAYER
 #define SCAFFOLD_NW4R_SND_SOUNDARCHIVEPLAYER
 
 namespace nw4r {
 namespace snd {
-class SoundArchivePlayer {
+class SoundArchivePlayer : public nw4r::snd::SoundStartable {
 public:
     virtual void vfunc0();  // slot 0 0x8059EB20
     virtual void vfunc1();  // slot 1 0x805A1DE8

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlThrustForGhoul
 // primary vtable: 0x8077EAB0  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLTHRUSTFORGHOUL
 #define SCAFFOLD_CHR_CONTROLTHRUSTFORGHOUL
 
 namespace chr {
-class ControlThrustForGhoul {
+class ControlThrustForGhoul : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A0568
     virtual void vfunc1();  // slot 1 0x80195AD0

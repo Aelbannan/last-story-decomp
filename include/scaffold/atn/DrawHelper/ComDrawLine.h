@@ -1,13 +1,13 @@
 // Auto-generated scaffold for atn::DrawHelper::ComDrawLine
 // primary vtable: 0x80777AB8  (6 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_DRAWHELPER_COMDRAWLINE
 #define SCAFFOLD_ATN_DRAWHELPER_COMDRAWLINE
 
 namespace atn {
 namespace DrawHelper {
-class ComDrawLine {
+class ComDrawLine : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x80068B70
     virtual void vfunc1();  // slot 1 0x80046218

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::GmkChara
 // primary vtable: 0x8078E8A8  (55 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_GMKCHARA
 #define SCAFFOLD_GMK_GMKCHARA
 
 namespace gmk {
-class GmkChara {
+class GmkChara : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8042D5D0
     virtual void vfunc1();  // slot 1 0x8042D5A8

@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GameLoadBackground
 // primary vtable: 0x8078B408  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GAMELOADBACKGROUND
 #define SCAFFOLD_GAMELOADBACKGROUND
 
-class GameLoadBackground {
+class GameLoadBackground : public atn::TaskBase {
 public:
     // candidate method names: SetTask, Start
     virtual void vfunc0();  // slot 0 0x803B35A0

@@ -1,11 +1,11 @@
 // Auto-generated scaffold for ColliAttrManager
 // primary vtable: 0x8077CC50  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_COLLIATTRMANAGER
 #define SCAFFOLD_COLLIATTRMANAGER
 
-class ColliAttrManager {
+class ColliAttrManager : public atn::TaskBase {
 public:
     // candidate method names: CreateColliAttrListFromMapID, SetTask
     virtual void vfunc0();  // slot 0 0x80183B2C

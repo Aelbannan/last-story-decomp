@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em315Coffin
 // primary vtable: 0x807885D8  (69 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM315COFFIN
 #define SCAFFOLD_EM315COFFIN
 
-class Em315Coffin {
+class Em315Coffin : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80313848
     virtual void vfunc1();  // slot 1 0x8031393C

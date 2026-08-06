@@ -1,12 +1,12 @@
 // Auto-generated scaffold for std::ctype<char>
 // primary vtable: 0x807BBED4  (9 virtuals)
-// base:    unknown
+// base:    std::ctype_base
 #pragma once
 #ifndef SCAFFOLD_STD_CTYPE_CHAR_
 #define SCAFFOLD_STD_CTYPE_CHAR_
 
 namespace std {
-class ctype<char> {
+class ctype<char> : public std::ctype_base {
 public:
     // candidate method names: ctype, is, narrow, toupper, widen
     virtual void vfunc0();  // slot 0 0x8069298C

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::ManagerMP
 // primary vtable: 0x807916A8  (4 virtuals)
-// base:    unknown
+// base:    atn::SingletonNoStatic<MP::ManagerMP>
 #pragma once
 #ifndef SCAFFOLD_MP_MANAGERMP
 #define SCAFFOLD_MP_MANAGERMP
 
 namespace MP {
-class ManagerMP {
+class ManagerMP : public atn::SingletonNoStatic<MP::ManagerMP> {
 public:
     virtual void vfunc0();  // slot 0 0x804D24B4
     virtual void vfunc1();  // slot 1 0x804FC294

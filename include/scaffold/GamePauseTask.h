@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GamePauseTask
 // primary vtable: 0x8078A39C  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GAMEPAUSETASK
 #define SCAFFOLD_GAMEPAUSETASK
 
-class GamePauseTask {
+class GamePauseTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80376A0C
     virtual void vfunc1();  // slot 1 0x800D2860

@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em309GhoulSimple
 // primary vtable: 0x80787DF8  (69 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM309GHOULSIMPLE
 #define SCAFFOLD_EM309GHOULSIMPLE
 
-class Em309GhoulSimple {
+class Em309GhoulSimple : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8030A07C
     virtual void vfunc1();  // slot 1 0x80305EDC

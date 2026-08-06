@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em001Necromancer
 // primary vtable: 0x80783D10  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM001NECROMANCER
 #define SCAFFOLD_EM001NECROMANCER
 
-class Em001Necromancer {
+class Em001Necromancer : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802446F0
     virtual void vfunc1();  // slot 1 0x80244898

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_query_team_request
 // primary vtable: 0x80792058  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_QUERY_TEAM_REQUEST
 #define SCAFFOLD_MP_FUNC_QUERY_TEAM_REQUEST
 
 namespace MP {
-class func_query_team_request {
+class func_query_team_request : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x805008F0
     virtual void vfunc1();  // slot 1 0x805008E8

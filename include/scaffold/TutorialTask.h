@@ -1,11 +1,11 @@
 // Auto-generated scaffold for TutorialTask
 // primary vtable: 0x807979B8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_TUTORIALTASK
 #define SCAFFOLD_TUTORIALTASK
 
-class TutorialTask {
+class TutorialTask : public atn::TaskBase {
 public:
     // candidate method names: SetTask, Start
     virtual void vfunc0();  // slot 0 0x805BD3B0

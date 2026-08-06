@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlLookAround
 // primary vtable: 0x80781698  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLLOOKAROUND
 #define SCAFFOLD_CHR_CONTROLLOOKAROUND
 
 namespace chr {
-class ControlLookAround {
+class ControlLookAround : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801BC538
     virtual void vfunc1();  // slot 1 0x801BC3B4

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlRevivalSkelton
 // primary vtable: 0x8077FDB0  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLREVIVALSKELTON
 #define SCAFFOLD_CHR_CONTROLREVIVALSKELTON
 
 namespace chr {
-class ControlRevivalSkelton {
+class ControlRevivalSkelton : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B0610
     virtual void vfunc1();  // slot 1 0x801AF020

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_enemy_reinforce
 // primary vtable: 0x80791E98  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_ENEMY_REINFORCE
 #define SCAFFOLD_MP_FUNC_ENEMY_REINFORCE
 
 namespace MP {
-class func_enemy_reinforce {
+class func_enemy_reinforce : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500830
     virtual void vfunc1();  // slot 1 0x80500828

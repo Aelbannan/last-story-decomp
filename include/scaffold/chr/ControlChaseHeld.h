@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlChaseHeld
 // primary vtable: 0x8077F9D0  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCHASEHELD
 #define SCAFFOLD_CHR_CONTROLCHASEHELD
 
 namespace chr {
-class ControlChaseHeld {
+class ControlChaseHeld : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801AA9A4
     virtual void vfunc1();  // slot 1 0x801A7E8C

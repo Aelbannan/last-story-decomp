@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em205Ogre
 // primary vtable: 0x807863BC  (69 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM205OGRE
 #define SCAFFOLD_EM205OGRE
 
-class Em205Ogre {
+class Em205Ogre : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802BA898
     virtual void vfunc1();  // slot 1 0x802B7970

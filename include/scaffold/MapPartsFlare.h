@@ -1,11 +1,11 @@
 // Auto-generated scaffold for MapPartsFlare
 // primary vtable: 0x807903F8  (11 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MAPPARTSFLARE
 #define SCAFFOLD_MAPPARTSFLARE
 
-class MapPartsFlare {
+class MapPartsFlare : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80496E00
     virtual void vfunc1();  // slot 1 0x80496E94

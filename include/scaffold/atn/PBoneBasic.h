@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::PBoneBasic
 // primary vtable: 0x80778C18  (12 virtuals)
-// base:    unknown
+// base:    atn::PBoneInterface
 #pragma once
 #ifndef SCAFFOLD_ATN_PBONEBASIC
 #define SCAFFOLD_ATN_PBONEBASIC
 
 namespace atn {
-class PBoneBasic {
+class PBoneBasic : public atn::PBoneInterface {
 public:
     virtual void vfunc0();  // slot 0 0x800A78E0
     virtual void vfunc1();  // slot 1 0x800A794C

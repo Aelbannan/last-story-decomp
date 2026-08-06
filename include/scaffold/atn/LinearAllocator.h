@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::LinearAllocator
 // primary vtable: 0x80778CB0  (6 virtuals)
-// base:    unknown
+// base:    IAllocator
 #pragma once
 #ifndef SCAFFOLD_ATN_LINEARALLOCATOR
 #define SCAFFOLD_ATN_LINEARALLOCATOR
 
 namespace atn {
-class LinearAllocator {
+class LinearAllocator : public IAllocator {
 public:
     virtual void vfunc0();  // slot 0 0x800A9154
     virtual void vfunc1();  // slot 1 0x800A9738

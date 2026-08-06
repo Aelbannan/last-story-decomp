@@ -1,11 +1,11 @@
 // Auto-generated scaffold for MapPartsModel
 // primary vtable: 0x80790638  (11 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MAPPARTSMODEL
 #define SCAFFOLD_MAPPARTSMODEL
 
-class MapPartsModel {
+class MapPartsModel : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8049C350
     virtual void vfunc1();  // slot 1 0x8049C3C0

@@ -1,11 +1,11 @@
 // Auto-generated scaffold for EnvSeManager
 // primary vtable: 0x80789CC0  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ENVSEMANAGER
 #define SCAFFOLD_ENVSEMANAGER
 
-class EnvSeManager {
+class EnvSeManager : public atn::TaskBase {
 public:
     // candidate method names: IsLoading, LoadRequest, SetTask, Start
     virtual void vfunc0();  // slot 0 0x8035E314

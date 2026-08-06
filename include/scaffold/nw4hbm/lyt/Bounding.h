@@ -1,13 +1,13 @@
 // Auto-generated scaffold for nw4hbm::lyt::Bounding
 // primary vtable: 0x80798EF8  (23 virtuals)
-// base:    unknown
+// base:    nw4hbm::lyt::detail::PaneBase
 #pragma once
 #ifndef SCAFFOLD_NW4HBM_LYT_BOUNDING
 #define SCAFFOLD_NW4HBM_LYT_BOUNDING
 
 namespace nw4hbm {
 namespace lyt {
-class Bounding {
+class Bounding : public nw4hbm::lyt::detail::PaneBase {
 public:
     virtual ~Bounding();  // slot 0 0x805CD870
     virtual void* GetRuntimeTypeInfo(void) const;  // slot 1 0x805CD980

@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GameLoadTask
 // primary vtable: 0x8078B3A8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GAMELOADTASK
 #define SCAFFOLD_GAMELOADTASK
 
-class GameLoadTask {
+class GameLoadTask : public atn::TaskBase {
 public:
     // candidate method names: GetBackupHeader, GetSaveData, GetSaveDataIndex, GetSaveDataVersion, SetSaveData
     virtual void vfunc0();  // slot 0 0x803B29E8

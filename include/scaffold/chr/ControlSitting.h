@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlSitting
 // primary vtable: 0x80782260  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLSITTING
 #define SCAFFOLD_CHR_CONTROLSITTING
 
 namespace chr {
-class ControlSitting {
+class ControlSitting : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C9F2C
     virtual void vfunc1();  // slot 1 0x801C9C68

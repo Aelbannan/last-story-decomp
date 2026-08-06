@@ -1,6 +1,6 @@
 // Auto-generated scaffold for boost::detail::sp_counted_impl_p<Event::Channel>
 // primary vtable: 0x80793FE0  (4 virtuals)
-// base:    unknown
+// base:    boost::detail::sp_counted_base
 #pragma once
 #ifndef SCAFFOLD_BOOST_DETAIL_SP_COUNTED_IMPL_P_EVENT_CHANNEL_
 #define SCAFFOLD_BOOST_DETAIL_SP_COUNTED_IMPL_P_EVENT_CHANNEL_
@@ -8,7 +8,7 @@
 namespace boost {
 namespace detail {
 namespace sp_counted_impl_p_Event {
-class Channel> {
+class Channel> : public boost::detail::sp_counted_base {
 public:
     virtual void vfunc0();  // slot 0 0x8053CF08
     virtual void vfunc1();  // slot 1 0x8053CEDC

@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em306GurgBeast
 // primary vtable: 0x80787794  (69 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM306GURGBEAST
 #define SCAFFOLD_EM306GURGBEAST
 
-class Em306GurgBeast {
+class Em306GurgBeast : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802EE7B8
     virtual void vfunc1();  // slot 1 0x802EE838

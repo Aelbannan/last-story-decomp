@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlGmkTrapBat
 // primary vtable: 0x807809A8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLGMKTRAPBAT
 #define SCAFFOLD_CHR_CONTROLGMKTRAPBAT
 
 namespace chr {
-class ControlGmkTrapBat {
+class ControlGmkTrapBat : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B521C
     virtual void vfunc1();  // slot 1 0x801B4788

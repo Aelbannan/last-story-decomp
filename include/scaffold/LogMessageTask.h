@@ -1,11 +1,11 @@
 // Auto-generated scaffold for LogMessageTask
 // primary vtable: 0x80790030  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_LOGMESSAGETASK
 #define SCAFFOLD_LOGMESSAGETASK
 
-class LogMessageTask {
+class LogMessageTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8047882C
     virtual void vfunc1();  // slot 1 0x804788B4

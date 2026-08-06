@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlDiveIntoWater
 // primary vtable: 0x80780FC8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLDIVEINTOWATER
 #define SCAFFOLD_CHR_CONTROLDIVEINTOWATER
 
 namespace chr {
-class ControlDiveIntoWater {
+class ControlDiveIntoWater : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B9A14
     virtual void vfunc1();  // slot 1 0x801B9598

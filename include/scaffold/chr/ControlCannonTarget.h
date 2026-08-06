@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlCannonTarget
 // primary vtable: 0x8077EFD8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCANNONTARGET
 #define SCAFFOLD_CHR_CONTROLCANNONTARGET
 
 namespace chr {
-class ControlCannonTarget {
+class ControlCannonTarget : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A222C
     virtual void vfunc1();  // slot 1 0x801A1D9C

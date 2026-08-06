@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_client_update
 // primary vtable: 0x80792250  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_CLIENT_UPDATE
 #define SCAFFOLD_MP_FUNC_CLIENT_UPDATE
 
 namespace MP {
-class func_client_update {
+class func_client_update : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x805009C8
     virtual void vfunc1();  // slot 1 0x805009C0

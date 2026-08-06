@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlClimbDeck
 // primary vtable: 0x807814B8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCLIMBDECK
 #define SCAFFOLD_CHR_CONTROLCLIMBDECK
 
 namespace chr {
-class ControlClimbDeck {
+class ControlClimbDeck : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801BC208
     virtual void vfunc1();  // slot 1 0x801BBBDC

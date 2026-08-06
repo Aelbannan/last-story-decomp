@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::VideoTHP
 // primary vtable: 0x807798E0  (14 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_VIDEOTHP
 #define SCAFFOLD_ATN_VIDEOTHP
 
 namespace atn {
-class VideoTHP {
+class VideoTHP : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x800DCC54
     virtual void vfunc1();  // slot 1 0x80046218

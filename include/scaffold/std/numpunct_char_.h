@@ -1,12 +1,12 @@
 // Auto-generated scaffold for std::numpunct<char>
 // primary vtable: 0x80783C68  (6 virtuals)
-// base:    unknown
+// base:    std::locale::facet
 #pragma once
 #ifndef SCAFFOLD_STD_NUMPUNCT_CHAR_
 #define SCAFFOLD_STD_NUMPUNCT_CHAR_
 
 namespace std {
-class numpunct<char> {
+class numpunct<char> : public std::locale::facet {
 public:
     // candidate method names: do_decimal_point, do_falsename, do_grouping, do_thousands_sep, do_truename, falsename, grouping, thousands_sep, truename, ~numpunct
     virtual void vfunc0();  // slot 0 0x8024365C

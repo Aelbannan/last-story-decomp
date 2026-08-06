@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GameTask
 // primary vtable: 0x8078A3D8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GAMETASK
 #define SCAFFOLD_GAMETASK
 
-class GameTask {
+class GameTask : public atn::TaskBase {
 public:
     // candidate method names: AddFavorabilityPoint, CloseFieldMenu, EndEvent, ForceReplay, GetCurrentMap, GetCurrentScene, GetGlobalFlag, IsBattle, IsEnableTension, OpenFieldMenu, OpenSaveLoadMenu, Order, SetEnableTension, SetGlobalFlag, SetTask, StartEvent, StartFadeCapture, StartMpResultCamera
     virtual void vfunc0();  // slot 0 0x80366454

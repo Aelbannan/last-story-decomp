@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Np131LivingArmor
 // primary vtable: 0x80794610  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_NP131LIVINGARMOR
 #define SCAFFOLD_NP131LIVINGARMOR
 
-class Np131LivingArmor {
+class Np131LivingArmor : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x805460D0
     virtual void vfunc1();  // slot 1 0x8054616C

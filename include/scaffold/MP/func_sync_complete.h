@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_sync_complete
 // primary vtable: 0x80791D48  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_SYNC_COMPLETE
 #define SCAFFOLD_MP_FUNC_SYNC_COMPLETE
 
 namespace MP {
-class func_sync_complete {
+class func_sync_complete : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x805007A0
     virtual void vfunc1();  // slot 1 0x80500798

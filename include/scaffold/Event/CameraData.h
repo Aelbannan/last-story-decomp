@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::CameraData
 // primary vtable: 0x80782EF0  (3 virtuals)
-// base:    unknown
+// base:    Event::CommonData
 #pragma once
 #ifndef SCAFFOLD_EVENT_CAMERADATA
 #define SCAFFOLD_EVENT_CAMERADATA
 
 namespace Event {
-class CameraData {
+class CameraData : public Event::CommonData {
 public:
     virtual void vfunc0();  // slot 0 0x80203F90
     virtual void vfunc1();  // slot 1 0x80204028

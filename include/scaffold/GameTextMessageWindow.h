@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GameTextMessageWindow
 // primary vtable: 0x8078B468  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GAMETEXTMESSAGEWINDOW
 #define SCAFFOLD_GAMETEXTMESSAGEWINDOW
 
-class GameTextMessageWindow {
+class GameTextMessageWindow : public atn::TaskBase {
 public:
     // candidate method names: Close, Open, PushNext, SetTask
     virtual void vfunc0();  // slot 0 0x803B6260

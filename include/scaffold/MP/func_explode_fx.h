@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_explode_fx
 // primary vtable: 0x80792838  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_EXPLODE_FX
 #define SCAFFOLD_MP_FUNC_EXPLODE_FX
 
 namespace MP {
-class func_explode_fx {
+class func_explode_fx : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500F88
     virtual void vfunc1();  // slot 1 0x80500F80

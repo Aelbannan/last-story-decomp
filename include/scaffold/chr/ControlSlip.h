@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlSlip
 // primary vtable: 0x80782080  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLSLIP
 #define SCAFFOLD_CHR_CONTROLSLIP
 
 namespace chr {
-class ControlSlip {
+class ControlSlip : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C8ED0
     virtual void vfunc1();  // slot 1 0x801C8B88

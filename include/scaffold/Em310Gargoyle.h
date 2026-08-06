@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em310Gargoyle
 // primary vtable: 0x807880D8  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM310GARGOYLE
 #define SCAFFOLD_EM310GARGOYLE
 
-class Em310Gargoyle {
+class Em310Gargoyle : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8030A5D8
     virtual void vfunc1();  // slot 1 0x8030A6A0

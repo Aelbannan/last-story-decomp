@@ -1,13 +1,13 @@
 // Auto-generated scaffold for nw4hbm::lyt::Picture
 // primary vtable: 0x80799178  (25 virtuals)
-// base:    unknown
+// base:    nw4hbm::lyt::detail::PaneBase
 #pragma once
 #ifndef SCAFFOLD_NW4HBM_LYT_PICTURE
 #define SCAFFOLD_NW4HBM_LYT_PICTURE
 
 namespace nw4hbm {
 namespace lyt {
-class Picture {
+class Picture : public nw4hbm::lyt::detail::PaneBase {
 public:
     virtual ~Picture();  // slot 0 0x805D3DD0
     virtual void* GetRuntimeTypeInfo(void) const;  // slot 1 0x805D41D0

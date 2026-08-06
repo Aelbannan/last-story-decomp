@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlTurnQuadruped
 // primary vtable: 0x80782170  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLTURNQUADRUPED
 #define SCAFFOLD_CHR_CONTROLTURNQUADRUPED
 
 namespace chr {
-class ControlTurnQuadruped {
+class ControlTurnQuadruped : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C9384
     virtual void vfunc1();  // slot 1 0x801C900C

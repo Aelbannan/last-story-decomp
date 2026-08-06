@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::LemonBucket
 // primary vtable: 0x8078EC10  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_LEMONBUCKET
 #define SCAFFOLD_GMK_LEMONBUCKET
 
 namespace gmk {
-class LemonBucket {
+class LemonBucket : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80430FC0
     virtual void vfunc1();  // slot 1 0x8042F97C

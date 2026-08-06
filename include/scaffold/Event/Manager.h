@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::Manager
 // primary vtable: 0x807900C8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EVENT_MANAGER
 #define SCAFFOLD_EVENT_MANAGER
 
 namespace Event {
-class Manager {
+class Manager : public atn::TaskBase {
 public:
     // candidate method names: AddSequence, ClearVoiceList, Create, CreateVoiceList, EndPreloadVoice, GetSequence, IsFinished, IsPrepared, IsSceneReady, PauseMultiAudio, Play, Prepare, PrepareMultiAudio, PrepareResumeMultiAudio, PrepareSound, RemoveSequence, Request, RestoreMotionBlur, SetSkip, SetSpeed, StartPreloadVoice, Stop, StopMultiAudio
     virtual void vfunc0();  // slot 0 0x8047DF70

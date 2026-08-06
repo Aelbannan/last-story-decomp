@@ -1,11 +1,11 @@
 // Auto-generated scaffold for EnvSePoint
 // primary vtable: 0x80789E18  (7 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ENVSEPOINT
 #define SCAFFOLD_ENVSEPOINT
 
-class EnvSePoint {
+class EnvSePoint : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803611E8
     virtual void vfunc1();  // slot 1 0x803612DC

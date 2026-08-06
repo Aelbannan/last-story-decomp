@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_player_result_item_id
 // primary vtable: 0x80791E28  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_RESULT_ITEM_ID
 #define SCAFFOLD_MP_FUNC_PLAYER_RESULT_ITEM_ID
 
 namespace MP {
-class func_player_result_item_id {
+class func_player_result_item_id : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500800
     virtual void vfunc1();  // slot 1 0x805007F8

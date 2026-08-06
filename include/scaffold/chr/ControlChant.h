@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlChant
 // primary vtable: 0x80781840  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCHANT
 #define SCAFFOLD_CHR_CONTROLCHANT
 
 namespace chr {
-class ControlChant {
+class ControlChant : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801BC904
     virtual void vfunc1();  // slot 1 0x801BC97C

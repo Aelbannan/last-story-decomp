@@ -1,11 +1,11 @@
 // Auto-generated scaffold for SpecialEnemyBase
 // primary vtable: 0x80797370  (61 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_SPECIALENEMYBASE
 #define SCAFFOLD_SPECIALENEMYBASE
 
-class SpecialEnemyBase {
+class SpecialEnemyBase : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x805A3D00
     virtual void vfunc1();  // slot 1 0x800E2DD4

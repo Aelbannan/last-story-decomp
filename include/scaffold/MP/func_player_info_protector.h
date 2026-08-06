@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_player_info_protector
 // primary vtable: 0x80792528  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_INFO_PROTECTOR
 #define SCAFFOLD_MP_FUNC_PLAYER_INFO_PROTECTOR
 
 namespace MP {
-class func_player_info_protector {
+class func_player_info_protector : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500E38
     virtual void vfunc1();  // slot 1 0x80500E30

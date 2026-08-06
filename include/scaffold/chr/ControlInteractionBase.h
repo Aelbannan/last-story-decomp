@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlInteractionBase
 // primary vtable: 0x807813C8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLINTERACTIONBASE
 #define SCAFFOLD_CHR_CONTROLINTERACTIONBASE
 
 namespace chr {
-class ControlInteractionBase {
+class ControlInteractionBase : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B7F50
     virtual void vfunc1();  // slot 1 0x801B7CD0

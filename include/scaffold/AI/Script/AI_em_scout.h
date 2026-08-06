@@ -1,13 +1,13 @@
 // Auto-generated scaffold for AI::Script::AI_em_scout
 // primary vtable: 0x80776EC8  (15 virtuals)
-// base:    unknown
+// base:    AI::Script::CharaAi
 #pragma once
 #ifndef SCAFFOLD_AI_SCRIPT_AI_EM_SCOUT
 #define SCAFFOLD_AI_SCRIPT_AI_EM_SCOUT
 
 namespace AI {
 namespace Script {
-class AI_em_scout {
+class AI_em_scout : public AI::Script::CharaAi {
 public:
     virtual void vfunc0();  // slot 0 0x80024718
     virtual void vfunc1();  // slot 1 0x80024608

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlDive
 // primary vtable: 0x80780608  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLDIVE
 #define SCAFFOLD_CHR_CONTROLDIVE
 
 namespace chr {
-class ControlDive {
+class ControlDive : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B26C8
     virtual void vfunc1();  // slot 1 0x801B0ED0

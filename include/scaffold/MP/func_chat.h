@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_chat
 // primary vtable: 0x80791ED0  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_CHAT
 #define SCAFFOLD_MP_FUNC_CHAT
 
 namespace MP {
-class func_chat {
+class func_chat : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500848
     virtual void vfunc1();  // slot 1 0x80500840

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::TreasureBox
 // primary vtable: 0x8078D5A0  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_TREASUREBOX
 #define SCAFFOLD_GMK_TREASUREBOX
 
 namespace gmk {
-class TreasureBox {
+class TreasureBox : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8040DD20
     virtual void vfunc1();  // slot 1 0x8040DDE0

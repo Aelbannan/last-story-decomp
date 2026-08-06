@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlWallMountle
 // primary vtable: 0x80781990  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLWALLMOUNTLE
 #define SCAFFOLD_CHR_CONTROLWALLMOUNTLE
 
 namespace chr {
-class ControlWallMountle {
+class ControlWallMountle : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C3394
     virtual void vfunc1();  // slot 1 0x801C1B50

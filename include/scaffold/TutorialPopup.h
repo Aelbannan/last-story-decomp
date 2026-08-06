@@ -1,11 +1,11 @@
 // Auto-generated scaffold for TutorialPopup
 // primary vtable: 0x8079797C  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_TUTORIALPOPUP
 #define SCAFFOLD_TUTORIALPOPUP
 
-class TutorialPopup {
+class TutorialPopup : public atn::TaskBase {
 public:
     // candidate method names: SetTask
     virtual void vfunc0();  // slot 0 0x805BD450

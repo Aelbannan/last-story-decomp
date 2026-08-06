@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlCaught
 // primary vtable: 0x8077F218  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCAUGHT
 #define SCAFFOLD_CHR_CONTROLCAUGHT
 
 namespace chr {
-class ControlCaught {
+class ControlCaught : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A2C6C
     virtual void vfunc1();  // slot 1 0x801A2414

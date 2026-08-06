@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlRideBeast
 // primary vtable: 0x80781EF8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLRIDEBEAST
 #define SCAFFOLD_CHR_CONTROLRIDEBEAST
 
 namespace chr {
-class ControlRideBeast {
+class ControlRideBeast : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C78D8
     virtual void vfunc1();  // slot 1 0x801C71A8

@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em308ParmCrab
 // primary vtable: 0x80787AB0  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM308PARMCRAB
 #define SCAFFOLD_EM308PARMCRAB
 
-class Em308ParmCrab {
+class Em308ParmCrab : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802F726C
     virtual void vfunc1();  // slot 1 0x802F73FC

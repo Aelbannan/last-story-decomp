@@ -1,12 +1,12 @@
 // Auto-generated scaffold for std::codecvt<wchar_t, char, int>
 // primary vtable: 0x807BBE08  (8 virtuals)
-// base:    unknown
+// base:    std::codecvt_base
 #pragma once
 #ifndef SCAFFOLD_STD_CODECVT_WCHAR_T__CHAR__INT_
 #define SCAFFOLD_STD_CODECVT_WCHAR_T__CHAR__INT_
 
 namespace std {
-class codecvt<wchar_t, char, int> {
+class codecvt<wchar_t, char, int> : public std::codecvt_base {
 public:
     virtual void vfunc0();  // slot 0 0x80694008
     virtual void vfunc1();  // slot 1 0x806937AC

@@ -1,11 +1,11 @@
 // Auto-generated scaffold for BookTask
 // primary vtable: 0x8078FAB8  (6 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_BOOKTASK
 #define SCAFFOLD_BOOKTASK
 
-class BookTask {
+class BookTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8046A5A8
     virtual void vfunc1();  // slot 1 0x8046A690

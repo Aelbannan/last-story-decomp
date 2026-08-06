@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlHitBackBullet
 // primary vtable: 0x8077D088  (23 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLHITBACKBULLET
 #define SCAFFOLD_CHR_CONTROLHITBACKBULLET
 
 namespace chr {
-class ControlHitBackBullet {
+class ControlHitBackBullet : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x8018EE04
     virtual void vfunc1();  // slot 1 0x8018D840

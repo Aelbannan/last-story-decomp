@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::PostFxGamma
 // primary vtable: 0x80778E00  (6 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_POSTFXGAMMA
 #define SCAFFOLD_ATN_POSTFXGAMMA
 
 namespace atn {
-class PostFxGamma {
+class PostFxGamma : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x800A93C4
     virtual void vfunc1();  // slot 1 0x80046218

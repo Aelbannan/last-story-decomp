@@ -1,11 +1,11 @@
 // Auto-generated scaffold for EnvSeLine
 // primary vtable: 0x80789DD0  (7 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ENVSELINE
 #define SCAFFOLD_ENVSELINE
 
-class EnvSeLine {
+class EnvSeLine : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80361CA4
     virtual void vfunc1();  // slot 1 0x80361D50

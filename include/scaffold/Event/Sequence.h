@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::Sequence
 // primary vtable: 0x807943E8  (5 virtuals)
-// base:    unknown
+// base:    Event::Node
 #pragma once
 #ifndef SCAFFOLD_EVENT_SEQUENCE
 #define SCAFFOLD_EVENT_SEQUENCE
 
 namespace Event {
-class Sequence {
+class Sequence : public Event::Node {
 public:
     // candidate method names: ChangeActorEquip, CreateFromBinary, GetCurrentCut, Import, IsPrepareComplete, Pause, Play, SetCurrentCutIndex, Stop
     virtual void vfunc0();  // slot 0 0x8053E6E4

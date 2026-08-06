@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlGmkCoffinOpening
 // primary vtable: 0x80780B10  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLGMKCOFFINOPENING
 #define SCAFFOLD_CHR_CONTROLGMKCOFFINOPENING
 
 namespace chr {
-class ControlGmkCoffinOpening {
+class ControlGmkCoffinOpening : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B515C
     virtual void vfunc1();  // slot 1 0x801B417C

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::LH_Model
 // primary vtable: 0x8078FE08  (2 virtuals)
-// base:    unknown
+// base:    atn::LoadHandle
 #pragma once
 #ifndef SCAFFOLD_ATN_LH_MODEL
 #define SCAFFOLD_ATN_LH_MODEL
 
 namespace atn {
-class LH_Model {
+class LH_Model : public atn::LoadHandle {
 public:
     virtual void vfunc0();  // slot 0 0x80089C8C
     virtual void vfunc1();  // slot 1 0x80475E14

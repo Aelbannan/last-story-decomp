@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em209BigGolem
 // primary vtable: 0x80786998  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM209BIGGOLEM
 #define SCAFFOLD_EM209BIGGOLEM
 
-class Em209BigGolem {
+class Em209BigGolem : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802CCB7C
     virtual void vfunc1();  // slot 1 0x802CD3BC

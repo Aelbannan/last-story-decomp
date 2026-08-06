@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_ack
 // primary vtable: 0x80792090  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_ACK
 #define SCAFFOLD_MP_FUNC_ACK
 
 namespace MP {
-class func_ack {
+class func_ack : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500908
     virtual void vfunc1();  // slot 1 0x80500900

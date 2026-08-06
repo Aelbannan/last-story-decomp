@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlSwapPos
 // primary vtable: 0x80780428  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLSWAPPOS
 #define SCAFFOLD_CHR_CONTROLSWAPPOS
 
 namespace chr {
-class ControlSwapPos {
+class ControlSwapPos : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B27C8
     virtual void vfunc1();  // slot 1 0x801B1AAC

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::DoorSeal
 // primary vtable: 0x8078E348  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_DOORSEAL
 #define SCAFFOLD_GMK_DOORSEAL
 
 namespace gmk {
-class DoorSeal {
+class DoorSeal : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80423434
     virtual void vfunc1();  // slot 1 0x804234F4

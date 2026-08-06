@@ -1,11 +1,11 @@
 // Auto-generated scaffold for EnemyManager
 // primary vtable: 0x807890F8  (6 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ENEMYMANAGER
 #define SCAFFOLD_ENEMYMANAGER
 
-class EnemyManager {
+class EnemyManager : public atn::TaskBase {
 public:
     // candidate method names: Order
     virtual void vfunc0();  // slot 0 0x80334BCC

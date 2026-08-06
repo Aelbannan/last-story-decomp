@@ -1,11 +1,11 @@
 // Auto-generated scaffold for MapPartsEfp
 // primary vtable: 0x80790380  (11 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MAPPARTSEFP
 #define SCAFFOLD_MAPPARTSEFP
 
-class MapPartsEfp {
+class MapPartsEfp : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80496774
     virtual void vfunc1();  // slot 1 0x80496800

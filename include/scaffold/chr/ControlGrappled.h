@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlGrappled
 // primary vtable: 0x80780CF8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLGRAPPLED
 #define SCAFFOLD_CHR_CONTROLGRAPPLED
 
 namespace chr {
-class ControlGrappled {
+class ControlGrappled : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B7330
     virtual void vfunc1();  // slot 1 0x801B6278

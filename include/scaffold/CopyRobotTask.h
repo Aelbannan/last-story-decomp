@@ -1,11 +1,11 @@
 // Auto-generated scaffold for CopyRobotTask
 // primary vtable: 0x807824E0  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_COPYROBOTTASK
 #define SCAFFOLD_COPYROBOTTASK
 
-class CopyRobotTask {
+class CopyRobotTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x801CC3AC
     virtual void vfunc1();  // slot 1 0x801CC460

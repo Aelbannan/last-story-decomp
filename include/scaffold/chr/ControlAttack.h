@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlAttack
 // primary vtable: 0x8077D500  (23 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLATTACK
 #define SCAFFOLD_CHR_CONTROLATTACK
 
 namespace chr {
-class ControlAttack {
+class ControlAttack : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x8018EBC4
     virtual void vfunc1();  // slot 1 0x8018A4D0

@@ -1,11 +1,11 @@
 // Auto-generated scaffold for LastCocoonEgg
 // primary vtable: 0x8078F638  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_LASTCOCOONEGG
 #define SCAFFOLD_LASTCOCOONEGG
 
-class LastCocoonEgg {
+class LastCocoonEgg : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80453570
     virtual void vfunc1();  // slot 1 0x8045374C

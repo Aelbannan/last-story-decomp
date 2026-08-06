@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlGetUp
 // primary vtable: 0x8077FEA0  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLGETUP
 #define SCAFFOLD_CHR_CONTROLGETUP
 
 namespace chr {
-class ControlGetUp {
+class ControlGetUp : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B0590
     virtual void vfunc1();  // slot 1 0x801AE8C8

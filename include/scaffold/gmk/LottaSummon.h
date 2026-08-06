@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::LottaSummon
 // primary vtable: 0x8078F010  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_LOTTASUMMON
 #define SCAFFOLD_GMK_LOTTASUMMON
 
 namespace gmk {
-class LottaSummon {
+class LottaSummon : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8043A98C
     virtual void vfunc1();  // slot 1 0x8043AA28

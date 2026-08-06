@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::WaterLevel
 // primary vtable: 0x8078EAE0  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_WATERLEVEL
 #define SCAFFOLD_GMK_WATERLEVEL
 
 namespace gmk {
-class WaterLevel {
+class WaterLevel : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8042E47C
     virtual void vfunc1();  // slot 1 0x8042E51C

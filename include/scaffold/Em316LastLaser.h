@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em316LastLaser
 // primary vtable: 0x80788898  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM316LASTLASER
 #define SCAFFOLD_EM316LASTLASER
 
-class Em316LastLaser {
+class Em316LastLaser : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8031B3CC
     virtual void vfunc1();  // slot 1 0x8031B6E0

@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em201ZanGurg
 // primary vtable: 0x80784C00  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM201ZANGURG
 #define SCAFFOLD_EM201ZANGURG
 
-class Em201ZanGurg {
+class Em201ZanGurg : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80262C40
     virtual void vfunc1();  // slot 1 0x80262CF8

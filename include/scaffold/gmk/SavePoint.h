@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::SavePoint
 // primary vtable: 0x8078EEE0  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_SAVEPOINT
 #define SCAFFOLD_GMK_SAVEPOINT
 
 namespace gmk {
-class SavePoint {
+class SavePoint : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80435F58
     virtual void vfunc1();  // slot 1 0x80436000

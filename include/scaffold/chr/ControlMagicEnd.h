@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlMagicEnd
 // primary vtable: 0x80781748  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLMAGICEND
 #define SCAFFOLD_CHR_CONTROLMAGICEND
 
 namespace chr {
-class ControlMagicEnd {
+class ControlMagicEnd : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C03DC
     virtual void vfunc1();  // slot 1 0x801B3098

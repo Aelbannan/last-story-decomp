@@ -1,13 +1,13 @@
 // Auto-generated scaffold for Metrowerks::bufferedbuf<char, std::char_traits<char>>
 // primary vtable: 0x807BBCD0  (13 virtuals)
-// base:    std::basic_streambuf<char, std::char_traits<char>>
+// base:    unknown
 #pragma once
 #ifndef SCAFFOLD_METROWERKS_BUFFEREDBUF_CHAR__STD_CHAR_TRAITS_CHAR__
 #define SCAFFOLD_METROWERKS_BUFFEREDBUF_CHAR__STD_CHAR_TRAITS_CHAR__
 
 namespace Metrowerks {
 namespace bufferedbuf_char__std {
-class char_traits<char>> : public std::basic_streambuf<char, std::char_traits<char>> {
+class char_traits<char>> {
 public:
     virtual ~char_traits<char>>();  // slot 0 0x8068D9BC
     virtual int imbue(const std::locale& p0);  // slot 1 0x806912D8

@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GameOverTask
 // primary vtable: 0x8078A4C0  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GAMEOVERTASK
 #define SCAFFOLD_GAMEOVERTASK
 
-class GameOverTask {
+class GameOverTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80376D40
     virtual void vfunc1();  // slot 1 0x80376DD8

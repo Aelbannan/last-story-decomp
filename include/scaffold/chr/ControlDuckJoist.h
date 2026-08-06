@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlDuckJoist
 // primary vtable: 0x80781248  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLDUCKJOIST
 #define SCAFFOLD_CHR_CONTROLDUCKJOIST
 
 namespace chr {
-class ControlDuckJoist {
+class ControlDuckJoist : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B98D4
     virtual void vfunc1();  // slot 1 0x801B7CD0

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlCrawling
 // primary vtable: 0x80781440  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCRAWLING
 #define SCAFFOLD_CHR_CONTROLCRAWLING
 
 namespace chr {
-class ControlCrawling {
+class ControlCrawling : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801BC248
     virtual void vfunc1();  // slot 1 0x801BBF84

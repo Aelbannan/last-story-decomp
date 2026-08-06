@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em206CocoonMp
 // primary vtable: 0x80786570  (69 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM206COCOONMP
 #define SCAFFOLD_EM206COCOONMP
 
-class Em206CocoonMp {
+class Em206CocoonMp : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802C0B68
     virtual void vfunc1();  // slot 1 0x802BABCC

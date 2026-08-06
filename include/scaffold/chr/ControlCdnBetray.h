@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlCdnBetray
 // primary vtable: 0x8077D988  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCDNBETRAY
 #define SCAFFOLD_CHR_CONTROLCDNBETRAY
 
 namespace chr {
-class ControlCdnBetray {
+class ControlCdnBetray : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x80192478
     virtual void vfunc1();  // slot 1 0x80190150

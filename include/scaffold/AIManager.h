@@ -1,11 +1,11 @@
 // Auto-generated scaffold for AIManager
 // primary vtable: 0x80775AE8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_AIMANAGER
 #define SCAFFOLD_AIMANAGER
 
-class AIManager {
+class AIManager : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8001486C
     virtual void vfunc1();  // slot 1 0x80014998

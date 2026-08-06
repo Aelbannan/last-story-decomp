@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::EffectManager
 // primary vtable: 0x80783BC0  (5 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_EFFECTMANAGER
 #define SCAFFOLD_ATN_EFFECTMANAGER
 
 namespace atn {
-class EffectManager {
+class EffectManager : public atn::IRender {
 public:
     // candidate method names: GroupCheck, GroupClear, GroupClrFlag, GroupSetFlag, PlayEfp, PlayEx, SetTask, UpdateEff, UpdateEfpInfo
     virtual void vfunc0();  // slot 0 0x80239AB8

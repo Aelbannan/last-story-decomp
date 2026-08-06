@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlCharge
 // primary vtable: 0x8077F580  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCHARGE
 #define SCAFFOLD_CHR_CONTROLCHARGE
 
 namespace chr {
-class ControlCharge {
+class ControlCharge : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A767C
     virtual void vfunc1();  // slot 1 0x801A34D4

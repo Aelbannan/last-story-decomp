@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_player_sync
 // primary vtable: 0x80792988  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_SYNC
 #define SCAFFOLD_MP_FUNC_PLAYER_SYNC
 
 namespace MP {
-class func_player_sync {
+class func_player_sync : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80501018
     virtual void vfunc1();  // slot 1 0x80501010

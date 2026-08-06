@@ -1,13 +1,13 @@
 // Auto-generated scaffold for AI::Script::AI_buffer_guard02
 // primary vtable: 0x80777080  (15 virtuals)
-// base:    unknown
+// base:    AI::Script::CharaAi
 #pragma once
 #ifndef SCAFFOLD_AI_SCRIPT_AI_BUFFER_GUARD02
 #define SCAFFOLD_AI_SCRIPT_AI_BUFFER_GUARD02
 
 namespace AI {
 namespace Script {
-class AI_buffer_guard02 {
+class AI_buffer_guard02 : public AI::Script::CharaAi {
 public:
     virtual void vfunc0();  // slot 0 0x80021DB4
     virtual void vfunc1();  // slot 1 0x80021E40

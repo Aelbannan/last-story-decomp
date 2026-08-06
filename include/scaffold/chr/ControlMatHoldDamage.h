@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlMatHoldDamage
 // primary vtable: 0x8077E678  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLMATHOLDDAMAGE
 #define SCAFFOLD_CHR_CONTROLMATHOLDDAMAGE
 
 namespace chr {
-class ControlMatHoldDamage {
+class ControlMatHoldDamage : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A07A8
     virtual void vfunc1();  // slot 1 0x80198874

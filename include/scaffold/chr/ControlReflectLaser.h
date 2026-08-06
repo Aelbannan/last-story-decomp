@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlReflectLaser
 // primary vtable: 0x8077DE08  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLREFLECTLASER
 #define SCAFFOLD_CHR_CONTROLREFLECTLASER
 
 namespace chr {
-class ControlReflectLaser {
+class ControlReflectLaser : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x8019FE4C
     virtual void vfunc1();  // slot 1 0x8019FEC4

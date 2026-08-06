@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlAbsorbed
 // primary vtable: 0x8077E9C0  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLABSORBED
 #define SCAFFOLD_CHR_CONTROLABSORBED
 
 namespace chr {
-class ControlAbsorbed {
+class ControlAbsorbed : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A05E8
     virtual void vfunc1();  // slot 1 0x80196A18

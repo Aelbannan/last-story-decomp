@@ -1,11 +1,11 @@
 // Auto-generated scaffold for FriendManager
 // primary vtable: 0x8078A040  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_FRIENDMANAGER
 #define SCAFFOLD_FRIENDMANAGER
 
-class FriendManager {
+class FriendManager : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803654EC
     virtual void vfunc1();  // slot 1 0x800D2860

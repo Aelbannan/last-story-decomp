@@ -1,11 +1,11 @@
 // Auto-generated scaffold for LibraryTask
 // primary vtable: 0x8078FAF8  (6 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_LIBRARYTASK
 #define SCAFFOLD_LIBRARYTASK
 
-class LibraryTask {
+class LibraryTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80469144
     virtual void vfunc1();  // slot 1 0x80469230

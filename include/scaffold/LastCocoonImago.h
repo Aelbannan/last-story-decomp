@@ -1,11 +1,11 @@
 // Auto-generated scaffold for LastCocoonImago
 // primary vtable: 0x8078F7F8  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_LASTCOCOONIMAGO
 #define SCAFFOLD_LASTCOCOONIMAGO
 
-class LastCocoonImago {
+class LastCocoonImago : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8045F9A0
     virtual void vfunc1();  // slot 1 0x80458590

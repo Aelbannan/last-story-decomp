@@ -1,13 +1,13 @@
 // Auto-generated scaffold for AI::Script::AI_np_wait_reaction
 // primary vtable: 0x807760B0  (15 virtuals)
-// base:    unknown
+// base:    AI::Script::CharaAi
 #pragma once
 #ifndef SCAFFOLD_AI_SCRIPT_AI_NP_WAIT_REACTION
 #define SCAFFOLD_AI_SCRIPT_AI_NP_WAIT_REACTION
 
 namespace AI {
 namespace Script {
-class AI_np_wait_reaction {
+class AI_np_wait_reaction : public AI::Script::CharaAi {
 public:
     virtual void vfunc0();  // slot 0 0x80036CC4
     virtual void vfunc1();  // slot 1 0x80036CF8

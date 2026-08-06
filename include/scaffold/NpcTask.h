@@ -1,11 +1,11 @@
 // Auto-generated scaffold for NpcTask
 // primary vtable: 0x80794788  (55 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_NPCTASK
 #define SCAFFOLD_NPCTASK
 
-class NpcTask {
+class NpcTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80547D20
     virtual void vfunc1();  // slot 1 0x80547D9C

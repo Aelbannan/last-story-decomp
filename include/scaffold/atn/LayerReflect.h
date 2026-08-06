@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::LayerReflect
 // primary vtable: 0x80779168  (7 virtuals)
-// base:    unknown
+// base:    atn::IRenderLayer
 #pragma once
 #ifndef SCAFFOLD_ATN_LAYERREFLECT
 #define SCAFFOLD_ATN_LAYERREFLECT
 
 namespace atn {
-class LayerReflect {
+class LayerReflect : public atn::IRenderLayer {
 public:
     virtual void vfunc0();  // slot 0 0x800B6B90
     virtual void vfunc1();  // slot 1 0x800B320C

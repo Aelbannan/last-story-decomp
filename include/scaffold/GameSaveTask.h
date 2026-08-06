@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GameSaveTask
 // primary vtable: 0x8078B510  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GAMESAVETASK
 #define SCAFFOLD_GAMESAVETASK
 
-class GameSaveTask {
+class GameSaveTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803B7A08
     virtual void vfunc1();  // slot 1 0x803B7A60

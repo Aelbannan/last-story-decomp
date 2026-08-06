@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::RandomMerchant
 // primary vtable: 0x8078EDB0  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_RANDOMMERCHANT
 #define SCAFFOLD_GMK_RANDOMMERCHANT
 
 namespace gmk {
-class RandomMerchant {
+class RandomMerchant : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80431388
     virtual void vfunc1();  // slot 1 0x80431458

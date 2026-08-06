@@ -1,11 +1,11 @@
 // Auto-generated scaffold for BootTask
 // primary vtable: 0x80779EE0  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_BOOTTASK
 #define SCAFFOLD_BOOTTASK
 
-class BootTask {
+class BootTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8010ECF4
     virtual void vfunc1();  // slot 1 0x8010EBE0

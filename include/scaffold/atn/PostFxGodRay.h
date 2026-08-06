@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::PostFxGodRay
 // primary vtable: 0x80778E40  (6 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_POSTFXGODRAY
 #define SCAFFOLD_ATN_POSTFXGODRAY
 
 namespace atn {
-class PostFxGodRay {
+class PostFxGodRay : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x800A9294
     virtual void vfunc1();  // slot 1 0x80046218

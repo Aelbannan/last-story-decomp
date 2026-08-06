@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlDashAttack
 // primary vtable: 0x8077D388  (23 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLDASHATTACK
 #define SCAFFOLD_CHR_CONTROLDASHATTACK
 
 namespace chr {
-class ControlDashAttack {
+class ControlDashAttack : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x8018EC84
     virtual void vfunc1();  // slot 1 0x8018B87C

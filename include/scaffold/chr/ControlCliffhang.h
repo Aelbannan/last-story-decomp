@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlCliffhang
 // primary vtable: 0x8077FB68  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCLIFFHANG
 #define SCAFFOLD_CHR_CONTROLCLIFFHANG
 
 namespace chr {
-class ControlCliffhang {
+class ControlCliffhang : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801AC3F4
     virtual void vfunc1();  // slot 1 0x801AAC48

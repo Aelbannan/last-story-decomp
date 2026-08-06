@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_notify_character
 // primary vtable: 0x80791FE8  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_NOTIFY_CHARACTER
 #define SCAFFOLD_MP_FUNC_NOTIFY_CHARACTER
 
 namespace MP {
-class func_notify_character {
+class func_notify_character : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x805008C0
     virtual void vfunc1();  // slot 1 0x805008B8

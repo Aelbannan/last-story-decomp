@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em303KrakenFootMp
 // primary vtable: 0x80787298  (69 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM303KRAKENFOOTMP
 #define SCAFFOLD_EM303KRAKENFOOTMP
 
-class Em303KrakenFootMp {
+class Em303KrakenFootMp : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802E84C8
     virtual void vfunc1();  // slot 1 0x802E5B38

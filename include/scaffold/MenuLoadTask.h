@@ -1,11 +1,11 @@
 // Auto-generated scaffold for MenuLoadTask
 // primary vtable: 0x80779FA8  (7 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MENULOADTASK
 #define SCAFFOLD_MENULOADTASK
 
-class MenuLoadTask {
+class MenuLoadTask : public atn::TaskBase {
 public:
     // candidate method names: SetTask
     virtual void vfunc0();  // slot 0 0x80117A48

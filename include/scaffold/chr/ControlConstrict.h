@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlConstrict
 // primary vtable: 0x807811C8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCONSTRICT
 #define SCAFFOLD_CHR_CONTROLCONSTRICT
 
 namespace chr {
-class ControlConstrict {
+class ControlConstrict : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B9914
     virtual void vfunc1();  // slot 1 0x801B7CD0

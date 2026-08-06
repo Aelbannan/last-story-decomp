@@ -1,13 +1,13 @@
 // Auto-generated scaffold for AI::Script::AI_fr_sword_attack01
 // primary vtable: 0x807768F0  (15 virtuals)
-// base:    unknown
+// base:    AI::Script::CharaAi
 #pragma once
 #ifndef SCAFFOLD_AI_SCRIPT_AI_FR_SWORD_ATTACK01
 #define SCAFFOLD_AI_SCRIPT_AI_FR_SWORD_ATTACK01
 
 namespace AI {
 namespace Script {
-class AI_fr_sword_attack01 {
+class AI_fr_sword_attack01 : public AI::Script::CharaAi {
 public:
     virtual void vfunc0();  // slot 0 0x8002D704
     virtual void vfunc1();  // slot 1 0x8002DE6C

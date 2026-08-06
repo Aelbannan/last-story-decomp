@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::CharaLight
 // primary vtable: 0x8078E2B0  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_CHARALIGHT
 #define SCAFFOLD_GMK_CHARALIGHT
 
 namespace gmk {
-class CharaLight {
+class CharaLight : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x804227A4
     virtual void vfunc1();  // slot 1 0x80422960

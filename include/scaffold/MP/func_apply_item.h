@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_apply_item
 // primary vtable: 0x80792758  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_APPLY_ITEM
 #define SCAFFOLD_MP_FUNC_APPLY_ITEM
 
 namespace MP {
-class func_apply_item {
+class func_apply_item : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500F28
     virtual void vfunc1();  // slot 1 0x80500F20

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::FloatingBox
 // primary vtable: 0x8078E810  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_FLOATINGBOX
 #define SCAFFOLD_GMK_FLOATINGBOX
 
 namespace gmk {
-class FloatingBox {
+class FloatingBox : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8042C30C
     virtual void vfunc1();  // slot 1 0x8042C384

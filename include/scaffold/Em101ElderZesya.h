@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em101ElderZesya
 // primary vtable: 0x807846A8  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM101ELDERZESYA
 #define SCAFFOLD_EM101ELDERZESYA
 
-class Em101ElderZesya {
+class Em101ElderZesya : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80256014
     virtual void vfunc1();  // slot 1 0x802561C4

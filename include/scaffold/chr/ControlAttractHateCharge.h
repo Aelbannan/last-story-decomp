@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlAttractHateCharge
 // primary vtable: 0x80780F50  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLATTRACTHATECHARGE
 #define SCAFFOLD_CHR_CONTROLATTRACTHATECHARGE
 
 namespace chr {
-class ControlAttractHateCharge {
+class ControlAttractHateCharge : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B7C50
     virtual void vfunc1();  // slot 1 0x801B74FC

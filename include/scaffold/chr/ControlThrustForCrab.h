@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlThrustForCrab
 // primary vtable: 0x8077EC18  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLTHRUSTFORCRAB
 #define SCAFFOLD_CHR_CONTROLTHRUSTFORCRAB
 
 namespace chr {
-class ControlThrustForCrab {
+class ControlThrustForCrab : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A04A8
     virtual void vfunc1();  // slot 1 0x80194334

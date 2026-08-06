@@ -1,11 +1,11 @@
 // Auto-generated scaffold for PopupTask
 // primary vtable: 0x80794A8C  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_POPUPTASK
 #define SCAFFOLD_POPUPTASK
 
-class PopupTask {
+class PopupTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8054A924
     virtual void vfunc1();  // slot 1 0x8054B048

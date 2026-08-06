@@ -1,12 +1,12 @@
 // Auto-generated scaffold for std::ctype<wchar_t>
 // primary vtable: 0x807BBE84  (13 virtuals)
-// base:    unknown
+// base:    std::ctype_base
 #pragma once
 #ifndef SCAFFOLD_STD_CTYPE_WCHAR_T_
 #define SCAFFOLD_STD_CTYPE_WCHAR_T_
 
 namespace std {
-class ctype<wchar_t> {
+class ctype<wchar_t> : public std::ctype_base {
 public:
     virtual void vfunc0();  // slot 0 0x80692FF4
     virtual void vfunc1();  // slot 1 0x806940A8

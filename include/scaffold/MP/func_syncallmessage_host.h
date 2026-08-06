@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_syncallmessage_host
 // primary vtable: 0x80791DF0  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_SYNCALLMESSAGE_HOST
 #define SCAFFOLD_MP_FUNC_SYNCALLMESSAGE_HOST
 
 namespace MP {
-class func_syncallmessage_host {
+class func_syncallmessage_host : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x805007E8
     virtual void vfunc1();  // slot 1 0x805007E0

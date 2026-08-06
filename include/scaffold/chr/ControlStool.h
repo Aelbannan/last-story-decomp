@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlStool
 // primary vtable: 0x807804A0  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLSTOOL
 #define SCAFFOLD_CHR_CONTROLSTOOL
 
 namespace chr {
-class ControlStool {
+class ControlStool : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B2788
     virtual void vfunc1();  // slot 1 0x801B19C8

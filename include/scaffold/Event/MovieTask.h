@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::MovieTask
 // primary vtable: 0x80782E90  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EVENT_MOVIETASK
 #define SCAFFOLD_EVENT_MOVIETASK
 
 namespace Event {
-class MovieTask {
+class MovieTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80204544
     virtual void vfunc1();  // slot 1 0x802045D4

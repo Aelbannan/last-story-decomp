@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlThrustForQuarkStand
 // primary vtable: 0x8077EB28  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLTHRUSTFORQUARKSTAND
 #define SCAFFOLD_CHR_CONTROLTHRUSTFORQUARKSTAND
 
 namespace chr {
-class ControlThrustForQuarkStand {
+class ControlThrustForQuarkStand : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A0528
     virtual void vfunc1();  // slot 1 0x801953B8

@@ -1,11 +1,11 @@
 // Auto-generated scaffold for FriendArganan
 // primary vtable: 0x80789EE0  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_FRIENDARGANAN
 #define SCAFFOLD_FRIENDARGANAN
 
-class FriendArganan {
+class FriendArganan : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803653CC
     virtual void vfunc1();  // slot 1 0x800E2DD4

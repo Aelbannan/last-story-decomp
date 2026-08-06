@@ -1,11 +1,11 @@
 // Auto-generated scaffold for EnemyFieldMagician
 // primary vtable: 0x80788D28  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ENEMYFIELDMAGICIAN
 #define SCAFFOLD_ENEMYFIELDMAGICIAN
 
-class EnemyFieldMagician {
+class EnemyFieldMagician : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8032DDD0
     virtual void vfunc1();  // slot 1 0x8032C850

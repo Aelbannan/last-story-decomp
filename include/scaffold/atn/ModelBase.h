@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::ModelBase
 // primary vtable: 0x807788D8  (8 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_MODELBASE
 #define SCAFFOLD_ATN_MODELBASE
 
 namespace atn {
-class ModelBase {
+class ModelBase : public atn::IRender {
 public:
     // candidate method names: AddAttributesToMindows, ClearNodeVariationAll, ClearNodeVisible, DrawRegister, GetMaterialSet, GetMaterialVariation, GetName, GetNodeNoByName, GetNodeVariation, GetNodeVisible, IsLoading, IsMaterialVisible, LoadRequest, SetMaterialVisible, SetNodeVariation, SetNodeVisible, TestAttribute
     virtual void vfunc0();  // slot 0 0x8008A76C

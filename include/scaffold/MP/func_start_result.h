@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::func_start_result
 // primary vtable: 0x80791D10  (6 virtuals)
-// base:    unknown
+// base:    atn::net::FuncMessage
 #pragma once
 #ifndef SCAFFOLD_MP_FUNC_START_RESULT
 #define SCAFFOLD_MP_FUNC_START_RESULT
 
 namespace MP {
-class func_start_result {
+class func_start_result : public atn::net::FuncMessage {
 public:
     virtual void vfunc0();  // slot 0 0x80500788
     virtual void vfunc1();  // slot 1 0x80500780

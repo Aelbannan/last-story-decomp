@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::CryptMP
 // primary vtable: 0x807908D8  (6 virtuals)
-// base:    unknown
+// base:    atn::net::Crypt
 #pragma once
 #ifndef SCAFFOLD_MP_CRYPTMP
 #define SCAFFOLD_MP_CRYPTMP
 
 namespace MP {
-class CryptMP {
+class CryptMP : public atn::net::Crypt {
 public:
     virtual void vfunc0();  // slot 0 0x804AE3CC
     virtual void vfunc1();  // slot 1 0x804ADCAC

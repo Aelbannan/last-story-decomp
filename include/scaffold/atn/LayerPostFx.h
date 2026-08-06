@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::LayerPostFx
 // primary vtable: 0x80779130  (7 virtuals)
-// base:    unknown
+// base:    atn::IRenderLayer
 #pragma once
 #ifndef SCAFFOLD_ATN_LAYERPOSTFX
 #define SCAFFOLD_ATN_LAYERPOSTFX
 
 namespace atn {
-class LayerPostFx {
+class LayerPostFx : public atn::IRenderLayer {
 public:
     virtual void vfunc0();  // slot 0 0x800B687C
     virtual void vfunc1();  // slot 1 0x800B320C

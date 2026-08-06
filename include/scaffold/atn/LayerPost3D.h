@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::LayerPost3D
 // primary vtable: 0x807790F0  (7 virtuals)
-// base:    unknown
+// base:    atn::IRenderLayer
 #pragma once
 #ifndef SCAFFOLD_ATN_LAYERPOST3D
 #define SCAFFOLD_ATN_LAYERPOST3D
 
 namespace atn {
-class LayerPost3D {
+class LayerPost3D : public atn::IRenderLayer {
 public:
     virtual void vfunc0();  // slot 0 0x800B671C
     virtual void vfunc1();  // slot 1 0x800B320C

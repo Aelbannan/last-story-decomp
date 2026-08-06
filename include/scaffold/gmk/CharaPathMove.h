@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::CharaPathMove
 // primary vtable: 0x8078F180  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_CHARAPATHMOVE
 #define SCAFFOLD_GMK_CHARAPATHMOVE
 
 namespace gmk {
-class CharaPathMove {
+class CharaPathMove : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8043D6F4
     virtual void vfunc1();  // slot 1 0x8043D940

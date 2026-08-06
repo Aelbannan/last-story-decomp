@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlAppearCoffin
 // primary vtable: 0x8077CD50  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLAPPEARCOFFIN
 #define SCAFFOLD_CHR_CONTROLAPPEARCOFFIN
 
 namespace chr {
-class ControlAppearCoffin {
+class ControlAppearCoffin : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801895F4
     virtual void vfunc1();  // slot 1 0x801894DC

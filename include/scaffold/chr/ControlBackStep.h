@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlBackStep
 // primary vtable: 0x807803B0  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLBACKSTEP
 #define SCAFFOLD_CHR_CONTROLBACKSTEP
 
 namespace chr {
-class ControlBackStep {
+class ControlBackStep : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B2808
     virtual void vfunc1();  // slot 1 0x801B22AC

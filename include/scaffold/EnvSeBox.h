@@ -1,11 +1,11 @@
 // Auto-generated scaffold for EnvSeBox
 // primary vtable: 0x80789D40  (7 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ENVSEBOX
 #define SCAFFOLD_ENVSEBOX
 
-class EnvSeBox {
+class EnvSeBox : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80362774
     virtual void vfunc1();  // slot 1 0x80362924

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for Event::ActionCameraSetting
 // primary vtable: 0x80794E78  (2 virtuals)
-// base:    unknown
+// base:    atn::SingletonNoStatic<Event::ActionCameraSetting>
 #pragma once
 #ifndef SCAFFOLD_EVENT_ACTIONCAMERASETTING
 #define SCAFFOLD_EVENT_ACTIONCAMERASETTING
 
 namespace Event {
-class ActionCameraSetting {
+class ActionCameraSetting : public atn::SingletonNoStatic<Event::ActionCameraSetting> {
 public:
     virtual void vfunc0();  // slot 0 0x8055B980
     virtual void vfunc1();  // slot 1 0x8055B900

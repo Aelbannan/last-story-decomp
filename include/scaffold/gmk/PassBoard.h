@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::PassBoard
 // primary vtable: 0x8078EA48  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_PASSBOARD
 #define SCAFFOLD_GMK_PASSBOARD
 
 namespace gmk {
-class PassBoard {
+class PassBoard : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8042D748
     virtual void vfunc1();  // slot 1 0x8042D7C0

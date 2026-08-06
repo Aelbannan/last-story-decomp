@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlMultiAttack
 // primary vtable: 0x8077D208  (23 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLMULTIATTACK
 #define SCAFFOLD_CHR_CONTROLMULTIATTACK
 
 namespace chr {
-class ControlMultiAttack {
+class ControlMultiAttack : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x8018ED44
     virtual void vfunc1();  // slot 1 0x8018C84C

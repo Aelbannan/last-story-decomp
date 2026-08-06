@@ -1,11 +1,11 @@
 // Auto-generated scaffold for CharaManager<PlayerTask>
 // primary vtable: 0x8077A1F0  (6 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_CHARAMANAGER_PLAYERTASK_
 #define SCAFFOLD_CHARAMANAGER_PLAYERTASK_
 
-class CharaManager<PlayerTask> {
+class CharaManager<PlayerTask> : public atn::TaskBase {
 public:
     // candidate method names: GetCharaBottom, GetCharaTop, GetIndexChara
     virtual void vfunc0();  // slot 0 0x8011FF1C

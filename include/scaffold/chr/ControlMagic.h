@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlMagic
 // primary vtable: 0x807817C8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLMAGIC
 #define SCAFFOLD_CHR_CONTROLMAGIC
 
 namespace chr {
-class ControlMagic {
+class ControlMagic : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C039C
     virtual void vfunc1();  // slot 1 0x801BE630

@@ -1,6 +1,6 @@
 // Auto-generated scaffold for nw4r::snd::DvdSoundArchive::DvdFileStream
 // primary vtable: 0x80796B68  (23 virtuals)
-// base:    unknown
+// base:    nw4r::ut::IOStream
 #pragma once
 #ifndef SCAFFOLD_NW4R_SND_DVDSOUNDARCHIVE_DVDFILESTREAM
 #define SCAFFOLD_NW4R_SND_DVDSOUNDARCHIVE_DVDFILESTREAM
@@ -8,7 +8,7 @@
 namespace nw4r {
 namespace snd {
 namespace DvdSoundArchive {
-class DvdFileStream {
+class DvdFileStream : public nw4r::ut::IOStream {
 public:
     virtual void vfunc0();  // slot 0 0x8059E198
     virtual void vfunc1();  // slot 1 0x8059E1C8

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlCannonLift
 // primary vtable: 0x8077F0D0  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLCANNONLIFT
 #define SCAFFOLD_CHR_CONTROLCANNONLIFT
 
 namespace chr {
-class ControlCannonLift {
+class ControlCannonLift : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A21AC
     virtual void vfunc1();  // slot 1 0x801A0C54

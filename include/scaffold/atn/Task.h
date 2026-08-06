@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::Task
 // primary vtable: 0x807796D8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_ATN_TASK
 #define SCAFFOLD_ATN_TASK
 
 namespace atn {
-class Task {
+class Task : public atn::TaskBase {
 public:
     // candidate method names: DeleteCallBack, DeleteTask, Draw, FreezeTask, IsChildTaskAllQueried, IsFreezeTask, IsQueriedTask, LoopExecute, MeltTask, Query, SetTaskPause, ~Task
     virtual void vfunc0();  // slot 0 0x800D1E9C

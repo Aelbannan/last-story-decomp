@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::Chara<EnemyTask>
 // primary vtable: 0x80791578  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MP_CHARA_ENEMYTASK_
 #define SCAFFOLD_MP_CHARA_ENEMYTASK_
 
 namespace MP {
-class Chara<EnemyTask> {
+class Chara<EnemyTask> : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x804FC52C
     virtual void vfunc1();  // slot 1 0x804FC584

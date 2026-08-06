@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::WaitObject
 // primary vtable: 0x8078DC90  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_WAITOBJECT
 #define SCAFFOLD_GMK_WAITOBJECT
 
 namespace gmk {
-class WaitObject {
+class WaitObject : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8041919C
     virtual void vfunc1();  // slot 1 0x804192A0

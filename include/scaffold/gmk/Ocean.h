@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::Ocean
 // primary vtable: 0x8078DBB0  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_OCEAN
 #define SCAFFOLD_GMK_OCEAN
 
 namespace gmk {
-class Ocean {
+class Ocean : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x804182A8
     virtual void vfunc1();  // slot 1 0x80418320

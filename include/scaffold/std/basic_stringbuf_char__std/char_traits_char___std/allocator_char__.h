@@ -1,6 +1,6 @@
 // Auto-generated scaffold for std::basic_stringbuf<char, std::char_traits<char>, std::allocator<char>>
 // primary vtable: 0x80779A10  (13 virtuals)
-// base:    std::basic_streambuf<char, std::char_traits<char>>
+// base:    unknown
 #pragma once
 #ifndef SCAFFOLD_STD_BASIC_STRINGBUF_CHAR__STD_CHAR_TRAITS_CHAR___STD_ALLOCATOR_CHAR__
 #define SCAFFOLD_STD_BASIC_STRINGBUF_CHAR__STD_CHAR_TRAITS_CHAR___STD_ALLOCATOR_CHAR__
@@ -8,7 +8,7 @@
 namespace std {
 namespace basic_stringbuf_char__std {
 namespace char_traits_char___std {
-class allocator<char>> : public std::basic_streambuf<char, std::char_traits<char>> {
+class allocator<char>> {
 public:
     // candidate method names: overflow, pbackfail, seekoff, seekpos, str, underflow, ~basic_stringbuf
     virtual void vfunc0();  // slot 0 0x800E0B90

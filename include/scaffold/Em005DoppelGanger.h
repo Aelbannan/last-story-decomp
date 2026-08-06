@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em005DoppelGanger
 // primary vtable: 0x807843C0  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM005DOPPELGANGER
 #define SCAFFOLD_EM005DOPPELGANGER
 
-class Em005DoppelGanger {
+class Em005DoppelGanger : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80250D90
     virtual void vfunc1();  // slot 1 0x80250ECC

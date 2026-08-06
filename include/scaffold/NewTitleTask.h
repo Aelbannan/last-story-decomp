@@ -1,11 +1,11 @@
 // Auto-generated scaffold for NewTitleTask
 // primary vtable: 0x80793A28  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_NEWTITLETASK
 #define SCAFFOLD_NEWTITLETASK
 
-class NewTitleTask {
+class NewTitleTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x805327B4
     virtual void vfunc1();  // slot 1 0x80532ABC

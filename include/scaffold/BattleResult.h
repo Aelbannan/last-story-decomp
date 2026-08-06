@@ -1,11 +1,11 @@
 // Auto-generated scaffold for BattleResult
 // primary vtable: 0x80779CB0  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_BATTLERESULT
 #define SCAFFOLD_BATTLERESULT
 
-class BattleResult {
+class BattleResult : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x800F015C
     virtual void vfunc1();  // slot 1 0x800F01BC

@@ -83,10 +83,21 @@ class Dol:
     def in_data(self, vaddr: int) -> bool:
         return vaddr is not None and DATA_LO <= vaddr < 0x80890000
 
+    def data_sections(self):
+        return [s for s in self.secs if s[1] >= DATA_LO]
+
 
 NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*"
                      r"(?:::[A-Za-z_][A-Za-z0-9_]*)+"
                      r"(?:<[^<>]*>)?$")
+
+
+NAME_OK = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*"
+                      r"(?:::[A-Za-z_][A-Za-z0-9_]*)*(?:<[^<>]*>)?$")
+
+
+def is_name_str(s):
+    return bool(s) and len(s) <= 100 and NAME_OK.match(s)
 
 
 def main():
@@ -133,20 +144,27 @@ def main():
             methods = []
             for k in range(j):
                 methods.append(struct.unpack(">I", data[f + k * 4:f + k * 4 + 4])[0])
-            # typeinfo: name @ *(ti+0), base list @ ti+4
+            # typeinfo: name @ *(ti+0); base class info @ ti+4
             name = None
             base = None
             if ti is not None:
                 np = dol.u32(ti)
                 name = dol.cstr(np) if np is not None else None
-                # base: +4 points to a small array of typeinfo ptrs
+                # base: either a typeinfo ptr directly, or a small list/array
+                # of typeinfo ptrs (possibly {ti, offset} pairs)
                 bl = dol.u32(ti + 4)
                 if bl and dol.in_data(bl):
-                    b0 = dol.u32(bl)
-                    if b0 and dol.in_data(b0) and dol.cstr(dol.u32(b0)):
-                        base = b0
-                    elif dol.cstr(b0):
-                        base = b0
+                    if is_name_str(dol.cstr(bl)):
+                        base = bl  # direct typeinfo (name at bl)
+                    else:
+                        b0 = dol.u32(bl)
+                        if b0 and dol.in_data(b0):
+                            if is_name_str(dol.cstr(b0)):
+                                base = b0  # list of typeinfo ptrs
+                            else:
+                                b1 = dol.u32(b0)
+                                if b1 and dol.in_data(b1) and is_name_str(dol.cstr(b1)):
+                                    base = b0  # {ti, offset} pair
             vtables.append({
                 "vtable": vaddr,
                 "typeinfo": ti,
@@ -158,11 +176,24 @@ def main():
             })
             f += j * 4
 
-    # resolve base names (base typeinfo -> its name string)
+    # resolve base names: typeinfo -> its own name, then base_ti -> name
     ti_name = {}
     for v in vtables:
         if v["typeinfo"] and v["name"]:
             ti_name[v["typeinfo"]] = v["name"]
+    # supplement: typeinfos without vtables (abstract bases) — any data
+    # location whose content is a pointer to a class-name string
+    for off, addr, size in dol.data_sections():
+        for f in range(off, off + size - 3, 4):
+            v = struct.unpack(">I", data[f:f + 4])[0]
+            if not (0x80700000 <= v < 0x80800000):
+                continue
+            s = dol.cstr(v)
+            if not is_name_str(s):
+                continue
+            loc = dol.f2v(f)
+            if loc is not None and loc not in ti_name:
+                ti_name[loc] = s
     for v in vtables:
         b = v["base_typeinfo"]
         if b and b in ti_name:

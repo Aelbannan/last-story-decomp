@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::FlyObjManager
 // primary vtable: 0x8078E510  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_FLYOBJMANAGER
 #define SCAFFOLD_GMK_FLYOBJMANAGER
 
 namespace gmk {
-class FlyObjManager {
+class FlyObjManager : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x804280B4
     virtual void vfunc1();  // slot 1 0x8042813C

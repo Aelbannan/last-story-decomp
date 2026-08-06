@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::PostFxRain
 // primary vtable: 0x80778EC0  (6 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_POSTFXRAIN
 #define SCAFFOLD_ATN_POSTFXRAIN
 
 namespace atn {
-class PostFxRain {
+class PostFxRain : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x800A9330
     virtual void vfunc1();  // slot 1 0x80046218

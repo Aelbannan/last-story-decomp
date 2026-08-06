@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlDuckUnderB
 // primary vtable: 0x807812C8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLDUCKUNDERB
 #define SCAFFOLD_CHR_CONTROLDUCKUNDERB
 
 namespace chr {
-class ControlDuckUnderB {
+class ControlDuckUnderB : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801B9894
     virtual void vfunc1();  // slot 1 0x801B7CD0

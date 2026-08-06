@@ -1,12 +1,12 @@
 // Auto-generated scaffold for std::bad_alloc
 // primary vtable: 0x80793BD0  (2 virtuals)
-// base:    unknown
+// base:    std::exception
 #pragma once
 #ifndef SCAFFOLD_STD_BAD_ALLOC
 #define SCAFFOLD_STD_BAD_ALLOC
 
 namespace std {
-class bad_alloc {
+class bad_alloc : public std::exception {
 public:
     // candidate method names: @STRING@what, what, ~bad_alloc
     virtual void vfunc0();  // slot 0 0x8053ACDC

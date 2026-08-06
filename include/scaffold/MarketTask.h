@@ -1,11 +1,11 @@
 // Auto-generated scaffold for MarketTask
 // primary vtable: 0x80790780  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MARKETTASK
 #define SCAFFOLD_MARKETTASK
 
-class MarketTask {
+class MarketTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x804A2078
     virtual void vfunc1();  // slot 1 0x804A2128

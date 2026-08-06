@@ -1,11 +1,11 @@
 // Auto-generated scaffold for MenuCommonTask
 // primary vtable: 0x807907E4  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MENUCOMMONTASK
 #define SCAFFOLD_MENUCOMMONTASK
 
-class MenuCommonTask {
+class MenuCommonTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x804A2C98
     virtual void vfunc1();  // slot 1 0x804A2D2C

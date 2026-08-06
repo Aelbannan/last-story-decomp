@@ -1,12 +1,12 @@
 // Auto-generated scaffold for atn::ValueNode
 // primary vtable: 0x80778B90  (3 virtuals)
-// base:    unknown
+// base:    atn::BaseNode
 #pragma once
 #ifndef SCAFFOLD_ATN_VALUENODE
 #define SCAFFOLD_ATN_VALUENODE
 
 namespace atn {
-class ValueNode {
+class ValueNode : public atn::BaseNode {
 public:
     virtual void vfunc0();  // slot 0 0x800A7364
     virtual void vfunc1();  // slot 1 0x800A735C

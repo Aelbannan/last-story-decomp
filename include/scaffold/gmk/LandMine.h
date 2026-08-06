@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::LandMine
 // primary vtable: 0x8078E0E8  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_LANDMINE
 #define SCAFFOLD_GMK_LANDMINE
 
 namespace gmk {
-class LandMine {
+class LandMine : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80420BE0
     virtual void vfunc1();  // slot 1 0x80420EC8

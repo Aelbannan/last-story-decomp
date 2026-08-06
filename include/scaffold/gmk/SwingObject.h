@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::SwingObject
 // primary vtable: 0x8078D0A0  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_SWINGOBJECT
 #define SCAFFOLD_GMK_SWINGOBJECT
 
 namespace gmk {
-class SwingObject {
+class SwingObject : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803FE798
     virtual void vfunc1();  // slot 1 0x803FE828

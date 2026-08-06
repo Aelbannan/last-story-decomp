@@ -1,11 +1,11 @@
 // Auto-generated scaffold for MapPartsGimmickLoc
 // primary vtable: 0x80790568  (11 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MAPPARTSGIMMICKLOC
 #define SCAFFOLD_MAPPARTSGIMMICKLOC
 
-class MapPartsGimmickLoc {
+class MapPartsGimmickLoc : public atn::TaskBase {
 public:
     // candidate method names: SetAreaEffConfig, SetTask
     virtual void vfunc0();  // slot 0 0x804970D4

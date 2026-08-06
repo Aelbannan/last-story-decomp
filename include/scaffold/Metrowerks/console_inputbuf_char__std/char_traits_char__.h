@@ -1,13 +1,13 @@
 // Auto-generated scaffold for Metrowerks::console_inputbuf<char, std::char_traits<char>>
 // primary vtable: 0x807BBD24  (13 virtuals)
-// base:    std::basic_streambuf<char, std::char_traits<char>>
+// base:    unknown
 #pragma once
 #ifndef SCAFFOLD_METROWERKS_CONSOLE_INPUTBUF_CHAR__STD_CHAR_TRAITS_CHAR__
 #define SCAFFOLD_METROWERKS_CONSOLE_INPUTBUF_CHAR__STD_CHAR_TRAITS_CHAR__
 
 namespace Metrowerks {
 namespace console_inputbuf_char__std {
-class char_traits<char>> : public std::basic_streambuf<char, std::char_traits<char>> {
+class char_traits<char>> {
 public:
     virtual void vfunc0();  // slot 0 0x8068BAC0
     virtual void vfunc1();  // slot 1 0x8068FB84

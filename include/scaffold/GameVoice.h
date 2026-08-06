@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GameVoice
 // primary vtable: 0x8078C698  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GAMEVOICE
 #define SCAFFOLD_GAMEVOICE
 
-class GameVoice {
+class GameVoice : public atn::TaskBase {
 public:
     // candidate method names: SetTask, StopAll
     virtual void vfunc0();  // slot 0 0x803E8948

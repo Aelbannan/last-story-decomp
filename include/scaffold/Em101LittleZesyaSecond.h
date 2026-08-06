@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em101LittleZesyaSecond
 // primary vtable: 0x80784AD0  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM101LITTLEZESYASECOND
 #define SCAFFOLD_EM101LITTLEZESYASECOND
 
-class Em101LittleZesyaSecond {
+class Em101LittleZesyaSecond : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80262840
     virtual void vfunc1();  // slot 1 0x80260218

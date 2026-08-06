@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlThrownBreakSkelton
 // primary vtable: 0x8077E3A8  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLTHROWNBREAKSKELTON
 #define SCAFFOLD_CHR_CONTROLTHROWNBREAKSKELTON
 
 namespace chr {
-class ControlThrownBreakSkelton {
+class ControlThrownBreakSkelton : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801A08E8
     virtual void vfunc1();  // slot 1 0x8019B068

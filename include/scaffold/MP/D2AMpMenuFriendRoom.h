@@ -1,12 +1,12 @@
 // Auto-generated scaffold for MP::D2AMpMenuFriendRoom
 // primary vtable: 0x80790C10  (7 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MP_D2AMPMENUFRIENDROOM
 #define SCAFFOLD_MP_D2AMPMENUFRIENDROOM
 
 namespace MP {
-class D2AMpMenuFriendRoom {
+class D2AMpMenuFriendRoom : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x804BA088
     virtual void vfunc1();  // slot 1 0x804BA138

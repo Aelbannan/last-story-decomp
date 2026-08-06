@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em401_01_WhiteLeoPard
 // primary vtable: 0x80788A18  (60 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM401_01_WHITELEOPARD
 #define SCAFFOLD_EM401_01_WHITELEOPARD
 
-class Em401_01_WhiteLeoPard {
+class Em401_01_WhiteLeoPard : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8031EC5C
     virtual void vfunc1();  // slot 1 0x8031ECDC

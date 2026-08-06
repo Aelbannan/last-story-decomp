@@ -1,11 +1,11 @@
 // Auto-generated scaffold for Em301LShade
 // primary vtable: 0x80786C4C  (69 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EM301LSHADE
 #define SCAFFOLD_EM301LSHADE
 
-class Em301LShade {
+class Em301LShade : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802D710C
     virtual void vfunc1();  // slot 1 0x802D0594

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::TodomeCountUp
 // primary vtable: 0x8078EB78  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_TODOMECOUNTUP
 #define SCAFFOLD_GMK_TODOMECOUNTUP
 
 namespace gmk {
-class TodomeCountUp {
+class TodomeCountUp : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8042F240
     virtual void vfunc1();  // slot 1 0x8042F48C

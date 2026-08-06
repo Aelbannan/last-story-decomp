@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::RandomItem
 // primary vtable: 0x8078EE48  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_RANDOMITEM
 #define SCAFFOLD_GMK_RANDOMITEM
 
 namespace gmk {
-class RandomItem {
+class RandomItem : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80432EC0
     virtual void vfunc1();  // slot 1 0x80432FD0

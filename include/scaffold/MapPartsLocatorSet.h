@@ -1,11 +1,11 @@
 // Auto-generated scaffold for MapPartsLocatorSet
 // primary vtable: 0x807905E0  (11 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_MAPPARTSLOCATORSET
 #define SCAFFOLD_MAPPARTSLOCATORSET
 
-class MapPartsLocatorSet {
+class MapPartsLocatorSet : public atn::TaskBase {
 public:
     // candidate method names: SetModelFlags, SetTask
     virtual void vfunc0();  // slot 0 0x8049A6B8

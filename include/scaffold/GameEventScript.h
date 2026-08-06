@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GameEventScript
 // primary vtable: 0x8078B130  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GAMEEVENTSCRIPT
 #define SCAFFOLD_GAMEEVENTSCRIPT
 
-class GameEventScript {
+class GameEventScript : public atn::TaskBase {
 public:
     // candidate method names: SetRecordLog
     virtual void vfunc0();  // slot 0 0x80394320

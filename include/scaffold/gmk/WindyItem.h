@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::WindyItem
 // primary vtable: 0x8078EF78  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_WINDYITEM
 #define SCAFFOLD_GMK_WINDYITEM
 
 namespace gmk {
-class WindyItem {
+class WindyItem : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8043723C
     virtual void vfunc1();  // slot 1 0x804372E4

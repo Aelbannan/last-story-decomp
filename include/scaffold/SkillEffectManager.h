@@ -1,11 +1,11 @@
 // Auto-generated scaffold for SkillEffectManager
 // primary vtable: 0x80796B30  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_SKILLEFFECTMANAGER
 #define SCAFFOLD_SKILLEFFECTMANAGER
 
-class SkillEffectManager {
+class SkillEffectManager : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8059AD10
     virtual void vfunc1();  // slot 1 0x8059AF70

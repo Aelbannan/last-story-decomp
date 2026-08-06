@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlRide
 // primary vtable: 0x80781F70  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLRIDE
 #define SCAFFOLD_CHR_CONTROLRIDE
 
 namespace chr {
-class ControlRide {
+class ControlRide : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801C7898
     virtual void vfunc1();  // slot 1 0x801C6F90

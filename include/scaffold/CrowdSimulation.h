@@ -1,11 +1,11 @@
 // Auto-generated scaffold for CrowdSimulation
 // primary vtable: 0x80782A20  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_CROWDSIMULATION
 #define SCAFFOLD_CROWDSIMULATION
 
-class CrowdSimulation {
+class CrowdSimulation : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x801EBD80
     virtual void vfunc1();  // slot 1 0x801EBE34

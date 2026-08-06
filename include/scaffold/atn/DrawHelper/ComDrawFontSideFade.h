@@ -1,13 +1,13 @@
 // Auto-generated scaffold for atn::DrawHelper::ComDrawFontSideFade
 // primary vtable: 0x807778E0  (6 virtuals)
-// base:    unknown
+// base:    atn::IRender
 #pragma once
 #ifndef SCAFFOLD_ATN_DRAWHELPER_COMDRAWFONTSIDEFADE
 #define SCAFFOLD_ATN_DRAWHELPER_COMDRAWFONTSIDEFADE
 
 namespace atn {
 namespace DrawHelper {
-class ComDrawFontSideFade {
+class ComDrawFontSideFade : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x80068C70
     virtual void vfunc1();  // slot 1 0x80046218

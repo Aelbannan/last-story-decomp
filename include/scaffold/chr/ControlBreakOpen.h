@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlBreakOpen
 // primary vtable: 0x8077CC88  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLBREAKOPEN
 #define SCAFFOLD_CHR_CONTROLBREAKOPEN
 
 namespace chr {
-class ControlBreakOpen {
+class ControlBreakOpen : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x80188090
     virtual void vfunc1();  // slot 1 0x80187E2C

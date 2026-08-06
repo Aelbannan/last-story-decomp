@@ -1,11 +1,11 @@
 // Auto-generated scaffold for GimmickManager
 // primary vtable: 0x8078CAB8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GIMMICKMANAGER
 #define SCAFFOLD_GIMMICKMANAGER
 
-class GimmickManager {
+class GimmickManager : public atn::TaskBase {
 public:
     // candidate method names: LoadSeTable, Order, SetTask, Start
     virtual void vfunc0();  // slot 0 0x803EE124

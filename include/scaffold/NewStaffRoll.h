@@ -1,11 +1,11 @@
 // Auto-generated scaffold for NewStaffRoll
 // primary vtable: 0x80793890  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_NEWSTAFFROLL
 #define SCAFFOLD_NEWSTAFFROLL
 
-class NewStaffRoll {
+class NewStaffRoll : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8053121C
     virtual void vfunc1();  // slot 1 0x8053133C

@@ -1,12 +1,12 @@
 // Auto-generated scaffold for chr::ControlAlleyWay
 // primary vtable: 0x80781530  (22 virtuals)
-// base:    unknown
+// base:    chr::ControlBase
 #pragma once
 #ifndef SCAFFOLD_CHR_CONTROLALLEYWAY
 #define SCAFFOLD_CHR_CONTROLALLEYWAY
 
 namespace chr {
-class ControlAlleyWay {
+class ControlAlleyWay : public chr::ControlBase {
 public:
     virtual void vfunc0();  // slot 0 0x801BC1C8
     virtual void vfunc1();  // slot 1 0x801BB514

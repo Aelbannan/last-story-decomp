@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::SkeltonsMirror
 // primary vtable: 0x8078D950  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_SKELTONSMIRROR
 #define SCAFFOLD_GMK_SKELTONSMIRROR
 
 namespace gmk {
-class SkeltonsMirror {
+class SkeltonsMirror : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80414B84
     virtual void vfunc1();  // slot 1 0x80414F2C

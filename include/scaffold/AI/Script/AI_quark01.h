@@ -1,13 +1,13 @@
 // Auto-generated scaffold for AI::Script::AI_quark01
 // primary vtable: 0x80775F50  (15 virtuals)
-// base:    unknown
+// base:    AI::Script::CharaAi
 #pragma once
 #ifndef SCAFFOLD_AI_SCRIPT_AI_QUARK01
 #define SCAFFOLD_AI_SCRIPT_AI_QUARK01
 
 namespace AI {
 namespace Script {
-class AI_quark01 {
+class AI_quark01 : public AI::Script::CharaAi {
 public:
     virtual void vfunc0();  // slot 0 0x800377AC
     virtual void vfunc1();  // slot 1 0x8003806C

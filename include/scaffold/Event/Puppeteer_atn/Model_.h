@@ -1,13 +1,13 @@
 // Auto-generated scaffold for Event::Puppeteer<atn::Model>
 // primary vtable: 0x807759B8  (5 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_EVENT_PUPPETEER_ATN_MODEL_
 #define SCAFFOLD_EVENT_PUPPETEER_ATN_MODEL_
 
 namespace Event {
 namespace Puppeteer_atn {
-class Model> {
+class Model> : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80013CB0
     virtual void vfunc1();  // slot 1 0x8000D1A0

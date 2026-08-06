@@ -1,12 +1,12 @@
 // Auto-generated scaffold for gmk::Cannonball
 // primary vtable: 0x8078CE98  (27 virtuals)
-// base:    unknown
+// base:    atn::TaskBase
 #pragma once
 #ifndef SCAFFOLD_GMK_CANNONBALL
 #define SCAFFOLD_GMK_CANNONBALL
 
 namespace gmk {
-class Cannonball {
+class Cannonball : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803FBEEC
     virtual void vfunc1();  // slot 1 0x803FA148
