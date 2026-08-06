@@ -14,8 +14,8 @@ import re
 from pathlib import Path
 
 IN_PATH = Path("build/SLSEXJ/rtti_names.json")
-INC_DIR = Path("include/scaffold")
-SRC_DIR = Path("src/scaffold")
+INC_DIR = Path("include")
+SRC_DIR = Path("src")
 MAP_PATH = Path("build/SLSEXJ/vtable_method_map.txt")
 
 BOOL_METHODS = re.compile(r"^(Is|Has|Can|Contains|Check|Enable)", re.I)
@@ -78,6 +78,11 @@ def sanitize(name: str):
     return re.sub(r"[^\w]", "_", name)
 
 
+def sanitize_cpp(name: str):
+    """Keep '::' (valid C++ inside namespaces); mangle only template chars."""
+    return re.sub(r"[^\w:]", "_", name) if name else name
+
+
 def gen_header(cls_name: str, cls: dict, extra_vtables=None):
     ns, _, leaf = cls_name.rpartition("::")
     parts = ns_parts(ns)
@@ -95,8 +100,8 @@ def gen_header(cls_name: str, cls: dict, extra_vtables=None):
     for p in parts:
         out.append(f"namespace {sanitize(p)} {{")
     base = cls.get("base_name")
-    base_str = f" : public {base}" if base and base != cls_name else ""
-    out.append(f"class {leaf}{base_str} {{")
+    base_str = f" : public {sanitize_cpp(base)}" if base and base != cls_name else ""
+    out.append(f"class {sanitize_cpp(leaf)}{base_str} {{")
     out.append("public:")
     all_cands = sorted({c for m in cls.get("methods", []) for c in m.get("candidates", [])})
     if all_cands:
@@ -197,7 +202,7 @@ def main():
         parts = ns_parts(ns)
         safe_parts = [sanitize(p) for p in parts]
         leaf_s = sanitize(leaf)
-        inc_rel = "/".join(["scaffold"] + safe_parts + [leaf_s + ".h"])
+        inc_rel = "/".join(safe_parts + [leaf_s + ".h"])
         hdr = gen_header(cls_name, cls, extras)
         cpp = gen_cpp(cls_name, cls, inc_rel)
         hpath = inc_dir.joinpath(*safe_parts, leaf_s + ".h")
