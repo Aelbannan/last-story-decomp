@@ -1,0 +1,17 @@
+// Auto-generated scaffold for atn::LH_ColliObject
+// primary vtable: 0x8078FC40  (2 virtuals)
+// base:    unknown
+#pragma once
+#ifndef SCAFFOLD_ATN_LH_COLLIOBJECT
+#define SCAFFOLD_ATN_LH_COLLIOBJECT
+
+namespace atn {
+class LH_ColliObject {
+public:
+    // candidate method names: ~LH_ColliObject
+    virtual void vfunc0();  // slot 0 0x80058020
+    virtual void vfunc1();  // slot 1 0x80472A50
+};
+}  // namespace atn
+
+#endif  // SCAFFOLD_ATN_LH_COLLIOBJECT

@@ -1,0 +1,16 @@
+// Auto-generated scaffold for Event::ActionAnimationPlay
+// primary vtable: 0x807955F8  (2 virtuals)
+// base:    unknown
+#pragma once
+#ifndef SCAFFOLD_EVENT_ACTIONANIMATIONPLAY
+#define SCAFFOLD_EVENT_ACTIONANIMATIONPLAY
+
+namespace Event {
+class ActionAnimationPlay {
+public:
+    virtual void vfunc0();  // slot 0 0x8055E258
+    virtual void vfunc1();  // slot 1 0x8055E354
+};
+}  // namespace Event
+
+#endif  // SCAFFOLD_EVENT_ACTIONANIMATIONPLAY

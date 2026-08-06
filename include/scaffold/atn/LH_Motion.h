@@ -1,0 +1,17 @@
+// Auto-generated scaffold for atn::LH_Motion
+// primary vtable: 0x8078FE58  (2 virtuals)
+// base:    unknown
+#pragma once
+#ifndef SCAFFOLD_ATN_LH_MOTION
+#define SCAFFOLD_ATN_LH_MOTION
+
+namespace atn {
+class LH_Motion {
+public:
+    // candidate method names: GetNameCrc, ~LH_Motion
+    virtual void vfunc0();  // slot 0 0x80097128
+    virtual void vfunc1();  // slot 1 0x80476664
+};
+}  // namespace atn
+
+#endif  // SCAFFOLD_ATN_LH_MOTION

@@ -1,0 +1,16 @@
+// Auto-generated scaffold for Event::ActionColorGradation
+// primary vtable: 0x80795128  (2 virtuals)
+// base:    unknown
+#pragma once
+#ifndef SCAFFOLD_EVENT_ACTIONCOLORGRADATION
+#define SCAFFOLD_EVENT_ACTIONCOLORGRADATION
+
+namespace Event {
+class ActionColorGradation {
+public:
+    virtual void vfunc0();  // slot 0 0x805630C4
+    virtual void vfunc1();  // slot 1 0x805625A0
+};
+}  // namespace Event
+
+#endif  // SCAFFOLD_EVENT_ACTIONCOLORGRADATION

@@ -1,0 +1,20 @@
+// Auto-generated scaffold for MP::func_request_character
+// primary vtable: 0x80792020  (6 virtuals)
+// base:    unknown
+#pragma once
+#ifndef SCAFFOLD_MP_FUNC_REQUEST_CHARACTER
+#define SCAFFOLD_MP_FUNC_REQUEST_CHARACTER
+
+namespace MP {
+class func_request_character {
+public:
+    virtual void vfunc0();  // slot 0 0x805008D8
+    virtual void vfunc1();  // slot 1 0x805008D0
+    virtual void vfunc2();  // slot 2 0x805006C4
+    virtual void vfunc3();  // slot 3 0x80500630
+    virtual void vfunc4();  // slot 4 0x805008E0
+    virtual void vfunc5();  // slot 5 0x80500628
+};
+}  // namespace MP
+
+#endif  // SCAFFOLD_MP_FUNC_REQUEST_CHARACTER

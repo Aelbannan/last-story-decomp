@@ -1,0 +1,16 @@
+// Auto-generated scaffold for Event::ActionActorEyes
+// primary vtable: 0x80794CA0  (2 virtuals)
+// base:    unknown
+#pragma once
+#ifndef SCAFFOLD_EVENT_ACTIONACTOREYES
+#define SCAFFOLD_EVENT_ACTIONACTOREYES
+
+namespace Event {
+class ActionActorEyes {
+public:
+    virtual void vfunc0();  // slot 0 0x805549EC
+    virtual void vfunc1();  // slot 1 0x80554DF0
+};
+}  // namespace Event
+
+#endif  // SCAFFOLD_EVENT_ACTIONACTOREYES

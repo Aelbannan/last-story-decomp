@@ -1,0 +1,17 @@
+// Auto-generated scaffold for atn::SoftKeyboardU
+// primary vtable: 0x80792D78  (3 virtuals)
+// base:    atn::SoftKeyboardBase<wchar_t, 0>
+#pragma once
+#ifndef SCAFFOLD_ATN_SOFTKEYBOARDU
+#define SCAFFOLD_ATN_SOFTKEYBOARDU
+
+namespace atn {
+class SoftKeyboardU : public atn::SoftKeyboardBase<wchar_t, 0> {
+public:
+    virtual void vfunc0();  // slot 0 0x80503A58
+    virtual void vfunc1();  // slot 1 0x800C65F0
+    virtual void vfunc2();  // slot 2 0x800C6CD4
+};
+}  // namespace atn
+
+#endif  // SCAFFOLD_ATN_SOFTKEYBOARDU

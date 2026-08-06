@@ -1,0 +1,16 @@
+// Auto-generated scaffold for Event::ActionPointLight
+// primary vtable: 0x80795240  (2 virtuals)
+// base:    unknown
+#pragma once
+#ifndef SCAFFOLD_EVENT_ACTIONPOINTLIGHT
+#define SCAFFOLD_EVENT_ACTIONPOINTLIGHT
+
+namespace Event {
+class ActionPointLight {
+public:
+    virtual void vfunc0();  // slot 0 0x805630E4
+    virtual void vfunc1();  // slot 1 0x8056142C
+};
+}  // namespace Event
+
+#endif  // SCAFFOLD_EVENT_ACTIONPOINTLIGHT

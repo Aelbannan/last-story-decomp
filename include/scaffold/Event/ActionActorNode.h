@@ -1,0 +1,16 @@
+// Auto-generated scaffold for Event::ActionActorNode
+// primary vtable: 0x80794BF8  (2 virtuals)
+// base:    unknown
+#pragma once
+#ifndef SCAFFOLD_EVENT_ACTIONACTORNODE
+#define SCAFFOLD_EVENT_ACTIONACTORNODE
+
+namespace Event {
+class ActionActorNode {
+public:
+    virtual void vfunc0();  // slot 0 0x80556C08
+    virtual void vfunc1();  // slot 1 0x80557ABC
+};
+}  // namespace Event
+
+#endif  // SCAFFOLD_EVENT_ACTIONACTORNODE

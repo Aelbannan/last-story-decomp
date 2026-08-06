@@ -1,0 +1,17 @@
+// Auto-generated scaffold for atn::LH_MotionSet
+// primary vtable: 0x8078FEF8  (2 virtuals)
+// base:    unknown
+#pragma once
+#ifndef SCAFFOLD_ATN_LH_MOTIONSET
+#define SCAFFOLD_ATN_LH_MOTIONSET
+
+namespace atn {
+class LH_MotionSet {
+public:
+    // candidate method names: LoadMotion, ~LH_MotionSet
+    virtual void vfunc0();  // slot 0 0x8013606C
+    virtual void vfunc1();  // slot 1 0x80477448
+};
+}  // namespace atn
+
+#endif  // SCAFFOLD_ATN_LH_MOTIONSET

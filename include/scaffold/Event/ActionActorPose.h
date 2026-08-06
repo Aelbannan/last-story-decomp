@@ -1,0 +1,16 @@
+// Auto-generated scaffold for Event::ActionActorPose
+// primary vtable: 0x80794C68  (2 virtuals)
+// base:    unknown
+#pragma once
+#ifndef SCAFFOLD_EVENT_ACTIONACTORPOSE
+#define SCAFFOLD_EVENT_ACTIONACTORPOSE
+
+namespace Event {
+class ActionActorPose {
+public:
+    virtual void vfunc0();  // slot 0 0x8055A3EC
+    virtual void vfunc1();  // slot 1 0x805553D8
+};
+}  // namespace Event
+
+#endif  // SCAFFOLD_EVENT_ACTIONACTORPOSE

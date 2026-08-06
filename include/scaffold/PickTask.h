@@ -1,0 +1,17 @@
+// Auto-generated scaffold for PickTask
+// primary vtable: 0x807948F0  (5 virtuals)
+// base:    unknown
+#pragma once
+#ifndef SCAFFOLD_PICKTASK
+#define SCAFFOLD_PICKTASK
+
+class PickTask {
+public:
+    virtual void vfunc0();  // slot 0 0x80548DE8
+    virtual void vfunc1();  // slot 1 0x80548E48
+    virtual void vfunc2();  // slot 2 0x80548E74
+    virtual void vfunc3();  // slot 3 0x80043128
+    virtual void vfunc4();  // slot 4 0x80013CAC
+};
+
+#endif  // SCAFFOLD_PICKTASK

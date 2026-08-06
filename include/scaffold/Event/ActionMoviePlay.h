@@ -1,0 +1,16 @@
+// Auto-generated scaffold for Event::ActionMoviePlay
+// primary vtable: 0x80795358  (2 virtuals)
+// base:    unknown
+#pragma once
+#ifndef SCAFFOLD_EVENT_ACTIONMOVIEPLAY
+#define SCAFFOLD_EVENT_ACTIONMOVIEPLAY
+
+namespace Event {
+class ActionMoviePlay {
+public:
+    virtual void vfunc0();  // slot 0 0x80560D90
+    virtual void vfunc1();  // slot 1 0x805609AC
+};
+}  // namespace Event
+
+#endif  // SCAFFOLD_EVENT_ACTIONMOVIEPLAY

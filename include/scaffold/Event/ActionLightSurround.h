@@ -1,0 +1,16 @@
+// Auto-generated scaffold for Event::ActionLightSurround
+// primary vtable: 0x807951D0  (2 virtuals)
+// base:    unknown
+#pragma once
+#ifndef SCAFFOLD_EVENT_ACTIONLIGHTSURROUND
+#define SCAFFOLD_EVENT_ACTIONLIGHTSURROUND
+
+namespace Event {
+class ActionLightSurround {
+public:
+    virtual void vfunc0();  // slot 0 0x805630D4
+    virtual void vfunc1();  // slot 1 0x805616A4
+};
+}  // namespace Event
+
+#endif  // SCAFFOLD_EVENT_ACTIONLIGHTSURROUND

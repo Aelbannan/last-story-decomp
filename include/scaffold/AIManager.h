@@ -1,0 +1,17 @@
+// Auto-generated scaffold for AIManager
+// primary vtable: 0x80775AE8  (5 virtuals)
+// base:    unknown
+#pragma once
+#ifndef SCAFFOLD_AIMANAGER
+#define SCAFFOLD_AIMANAGER
+
+class AIManager {
+public:
+    virtual void vfunc0();  // slot 0 0x8001486C
+    virtual void vfunc1();  // slot 1 0x80014998
+    virtual void vfunc2();  // slot 2 0x800149E4
+    virtual void vfunc3();  // slot 3 0x80014A5C
+    virtual void vfunc4();  // slot 4 0x80013CAC
+};
+
+#endif  // SCAFFOLD_AIMANAGER
