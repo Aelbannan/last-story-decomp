@@ -12,3 +12,248 @@ Sections:
 	.sbss       type:bss align:32
 	.sdata2     type:rodata align:32
 	.sbss2      type:bss align:8
+
+Event/Actor.cpp:
+	.text       start:0x8000E820 end:0x8000EE8C
+
+std/runtime_error.cpp:
+	.text       start:0x8001A268 end:0x8001A2DC
+
+std/tr1/detail/shared_ptr_deleter_char__std/detail/d_a25d18d5.cpp:
+	.text       start:0x8001A34C end:0x8001A444
+
+AI/Script/AI_archer_attack01.cpp:
+	.text       start:0x8001EDF0 end:0x8001FB08
+
+Arms.cpp:
+	.text       start:0x80044134 end:0x800457A4
+
+atn/AABBTree.cpp:
+	.text       start:0x800458F4 end:0x80046214
+
+atn/Polynomial2Curve.cpp:
+	.text       start:0x8005D84C end:0x8005DC74
+
+atn/DLAllocator.cpp:
+	.text       start:0x80084E78 end:0x80084FD8
+
+atn/ModelInstance.cpp:
+	.text       start:0x8009E690 end:0x8009F70C
+
+atn/ParseTree.cpp:
+	.text       start:0x800A5D6C end:0x800A686C
+
+atn/OperatorNode.cpp:
+	.text       start:0x800A70EC end:0x800A72F0
+
+atn/VariableNode.cpp:
+	.text       start:0x800A72F0 end:0x800A7354
+
+atn/ValueNode.cpp:
+	.text       start:0x800A7354 end:0x800A73A4
+
+atn/SequenceControl.cpp:
+	.text       start:0x800C36B8 end:0x800C37FC
+
+atn/SequenceHolder/SequenceUnit.cpp:
+	.text       start:0x800C3FF0 end:0x800C41B4
+
+atn/SoftKeyboardBase_wchar_t__0_.cpp:
+	.text       start:0x800C63D8 end:0x800C6E60
+
+atn/TextureCacheManager4x128.cpp:
+	.text       start:0x800D6B5C end:0x800D6BA0
+
+atn/CompositeIntensityTintMulti.cpp:
+	.text       start:0x800D8E84 end:0x800D9410
+
+Event/BehaviorFollow.cpp:
+	.text       start:0x8010DB94 end:0x8010E3F0
+
+Event/BehaviorGesture.cpp:
+	.text       start:0x8010E3F0 end:0x8010E60C
+
+Event/BehaviorMoveTo.cpp:
+	.text       start:0x8010E60C end:0x8010EB58
+
+atn/D2A_Common.cpp:
+	.text       start:0x801EC6C0 end:0x801EEE54
+
+atn/D2A_Data.cpp:
+	.text       start:0x801EEF74 end:0x801EF9B4
+
+atn/D2A_Texture.cpp:
+	.text       start:0x801F97A8 end:0x801FDE94
+
+Event/MotionData.cpp:
+	.text       start:0x80203930 end:0x80203A44
+
+Event/AnimationData.cpp:
+	.text       start:0x80203A44 end:0x80203C7C
+
+Event/ModelData.cpp:
+	.text       start:0x80203C7C end:0x80203D7C
+
+Event/EffectData.cpp:
+	.text       start:0x80203D7C end:0x80203F90
+
+Event/CameraData.cpp:
+	.text       start:0x80203F90 end:0x802040B8
+
+Event/PoseData.cpp:
+	.text       start:0x802040B8 end:0x80204230
+
+Event/MovieData.cpp:
+	.text       start:0x80204690 end:0x80204954
+
+db/GrowthParseGlobal.cpp:
+	.text       start:0x8020F7D0 end:0x8020FBC4
+
+std/num_put_char__std/ostreambuf_iterator_char__std/_0e2c2231.cpp:
+	.text       start:0x8023C080 end:0x8024067C
+
+std/numpunct_char_.cpp:
+	.text       start:0x8024069C end:0x80243700
+
+EquipItemData.cpp:
+	.text       start:0x803639A0 end:0x80363C28
+
+MP/CryptMP.cpp:
+	.text       start:0x804ADCAC end:0x804AE4C4
+
+MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_FRIEND.cpp:
+	.text       start:0x804B4AD0 end:0x804B4B40
+
+MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_TOP.cpp:
+	.text       start:0x804B4B40 end:0x804B4BB0
+
+MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_NEAR.cpp:
+	.text       start:0x804B4BB0 end:0x804B4C20
+
+MP/func_enter_setting.cpp:
+	.text       start:0x80500628 end:0x80500738
+
+atn/net/PPDATAU.cpp:
+	.text       start:0x8050DB78 end:0x8050DBF8
+
+atn/net/PPDATAR.cpp:
+	.text       start:0x8050DBF8 end:0x8050DC5C
+
+Event/Action.cpp:
+	.text       start:0x8053A3D0 end:0x8053A4E0
+
+std/bad_alloc.cpp:
+	.text       start:0x8053ACDC end:0x8053AD28
+
+Event/ActionActorPosition.cpp:
+	.text       start:0x80552464 end:0x8055353C
+
+Event/ActionActorEyes.cpp:
+	.text       start:0x805549EC end:0x805553D8
+
+Event/ActionActorHeading.cpp:
+	.text       start:0x80555B88 end:0x80556C08
+
+Event/ActionActorNode.cpp:
+	.text       start:0x80556C08 end:0x80557E04
+
+Event/ActionActorSetting.cpp:
+	.text       start:0x805588F0 end:0x8055936C
+
+Event/ActionActorMaterial.cpp:
+	.text       start:0x805594A4 end:0x8055A3E4
+
+Event/ActionCameraMode.cpp:
+	.text       start:0x8055A4A0 end:0x8055B72C
+
+Event/ActionCameraSetting.cpp:
+	.text       start:0x8055B900 end:0x8055BB0C
+
+Event/ActionCameraEffect.cpp:
+	.text       start:0x8055BCAC end:0x8055D6B8
+
+Event/ActionCameraInertia.cpp:
+	.text       start:0x8055DB04 end:0x8055DBE0
+
+Event/ActionAnimationPlay.cpp:
+	.text       start:0x8055E258 end:0x8055E520
+
+Event/ActionCheck.cpp:
+	.text       start:0x8055E520 end:0x8055F040
+
+Event/ActionMessageChoice.cpp:
+	.text       start:0x8055F154 end:0x8055F328
+
+Event/ActionMessagePrint.cpp:
+	.text       start:0x8055F46C end:0x8055F690
+
+Event/ActionSoundPlay.cpp:
+	.text       start:0x8055F690 end:0x8055FE0C
+
+Event/ActionMultiAudio.cpp:
+	.text       start:0x80560798 end:0x805609AC
+
+Event/ActionMoviePlay.cpp:
+	.text       start:0x805609AC end:0x80560E9C
+
+Event/ActionCloudMap.cpp:
+	.text       start:0x805611C0 end:0x8056142C
+
+Event/ActionCameraChange.cpp:
+	.text       start:0x8056173C end:0x80561B54
+
+Event/ActionColorMatrix.cpp:
+	.text       start:0x80561BD4 end:0x805625A0
+
+Event/ActionGameSetting.cpp:
+	.text       start:0x80562B84 end:0x80562BEC
+
+Event/ActionCutAdjust.cpp:
+	.text       start:0x80562FB4 end:0x805630A4
+
+atn/SequenceHolder/SequenceUnitParam1_const_GameLoad_bd6428fb.cpp:
+	.text       start:0x80574884 end:0x80574D20
+
+nw4r/snd/SoundArchivePlayer.cpp:
+	.text       start:0x8059EB20 end:0x805A1F30
+
+homebutton/GroupAnmController.cpp:
+	.text       start:0x805C0140 end:0x805C02F0
+
+nw4hbm/lyt/AnimTransformBasic.cpp:
+	.text       start:0x805CCBF0 end:0x805CD448
+
+nw4hbm/lyt/Layout.cpp:
+	.text       start:0x805CEE20 end:0x805CF6D8
+
+nw4hbm/lyt/Material.cpp:
+	.text       start:0x805D0DB0 end:0x805D2A3C
+
+nw4hbm/ut/detail/ResFontBase.cpp:
+	.text       start:0x805DA1B0 end:0x805DA5CC
+
+nw4hbm/ut/TagProcessorBase_char_.cpp:
+	.text       start:0x805DA7C0 end:0x805DAB94
+
+nw4hbm/ut/TagProcessorBase_wchar_t_.cpp:
+	.text       start:0x805DAD20 end:0x805DB0F4
+
+std/ios_base/failure.cpp:
+	extab       start:0x8000674C end:0x800067F4
+	extabindex  start:0x80007C6C end:0x80007C90
+	.text       start:0x8068B47C end:0x8068B730
+
+std/ctype_char_.cpp:
+	extab       start:0x80007960 end:0x80007978
+	extabindex  start:0x80007FD8 end:0x80007FFC
+	.text       start:0x8069298C end:0x80692C3C
+
+std/logic_error.cpp:
+	extab       start:0x80007A2C end:0x80007A54
+	extabindex  start:0x80008080 end:0x8000808C
+	.text       start:0x80694320 end:0x806943B8
+
+std/bad_exception.cpp:
+	extab       start:0x80007C3C end:0x80007C58
+	extabindex  start:0x8000817C end:0x80008194
+	.text       start:0x8069766C end:0x80697D34

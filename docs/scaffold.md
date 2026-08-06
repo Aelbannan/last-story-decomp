@@ -6,6 +6,7 @@ The tools in `tools/` recover class structure and names from the binary:
 python3 tools/recover_rtti.py   # Stage A: vtables/typeinfo/methods -> build/SLSEXJ/rtti.json
 python3 tools/match_rso.py      # Stage B: match RSO names onto methods -> build/SLSEXJ/rtti_names.json
 python3 tools/scaffold.py       # Stage C: emit headers + stubs + method map
+python3 tools/gen_splits.py     # Stage D: emit class-based config/SLSEXJ/splits.txt
 ```
 
 ## What each stage produces
@@ -30,6 +31,16 @@ built from the same engine with the same compiler) and:
 - `src/<ns>/<Class>.cpp` — 845 stub implementations (`/* TODO */`)
 - `build/SLSEXJ/vtable_method_map.txt` — `addr Class::method` lines for all 315
   exact-matched methods (use to rename `fn_*` symbols in `symbols.txt`)
+
+**Stage D** (`gen_splits.py`)
+Turns classes into translation units in `config/SLSEXJ/splits.txt`: for each class
+whose virtual methods form a single contiguous cluster (compiled as one .cpp),
+it emits `ns/Class.cpp:` with the exact `.text` range. Current: **79 class TUs**
+(others are skipped when methods are scattered — e.g. `atn::Task` — or ranges
+overlap recovered duplicates). The vtable `.data` is intentionally left in the
+auto objects (vtable emission order contradicts code order and breaks dtk's link
+order resolution; assign it when matching the class).
+`ninja` must be re-run after regenerating; the build stays byte-exact.
 
 ## Using the scaffold
 
