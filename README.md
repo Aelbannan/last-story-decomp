@@ -26,6 +26,23 @@ python3 configure.py progress   # progress report
 To start a function: decompile the function's source into `src/`, configure it as
 matching in `configure.py`, and verify with `objdiff` / `ninja`.
 
+## Toolchain (determined by byte-level fingerprinting)
+
+- **Linker:** `GC/1.3.2` (mwld 2.4.2). The only linker that reproduces the DOL
+  byte-exactly. Newer mwlds (GC/2.7+) drop the leading `__init_cpp_exceptions`
+  entry from `.ctors`; 4.x-era mwlds crash under wibo. The original `.ctors`
+  table carries the old linker's signature.
+- **Compiler:** mwcc **Ver 4.1/4.2** (`GC/3.0a3` – `GC/3.0a5.2`). Verified by
+  compiling the Metrowerks runtime sources (`__init_cpp_exceptions.cpp`,
+  `global_destructor_chain.c`) with every available compiler version:
+  - `GC/3.0a3` … `3.0a5.2` → byte-identical to the DOL (modulo relocations)
+  - `GC/1.3` – `2.7` (mwcc 2.4.x) → `cmplwi` vs the game's `cmpwi` for a
+    pointer-null check; older 2.3.x can't compile the runtime
+  - `Wii/1.x` (mwcc 4.3) → `__init_cpp_exceptions` is 4 bytes longer
+- Use `GC/3.0a5.2` (or any `3.0a*`) as `mw_version` for decompiled C. Multiple
+  compiler versions can produce identical bytecode, so the exact build within
+  the 4.1/4.2 family is not pinned — if a function doesn't match, try a sibling.
+
 ## Notes
 
 - A custom linker script template (`config/SLSEXJ/ldscript.tpl`) is required:

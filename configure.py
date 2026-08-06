@@ -249,6 +249,16 @@ cflags_rel = [
 
 config.linker_version = "GC/1.3.2"
 
+# Determined toolchain (verified against the original binary, see README):
+# - Linker:  GC/1.3.2 (mwld 2.4.2) — the ONLY linker that reproduces the DOL
+#   byte-exactly (newer mwlds drop the leading __init_cpp_exceptions entry from
+#   .ctors; 4.x mwlds crash under wibo).
+# - Compiler: mwcc Ver 4.1/4.2 (GC/3.0a3 through 3.0a5.2) — the runtime
+#   functions (__init_cpp_exceptions, __destroy_global_chain, ...) compile
+#   byte-identically with any of these and differ from all other versions.
+#   Use e.g. GC/3.0a5.2 as the mw_version when compiling decompiled C; if an
+#   individual function doesn't match, try a sibling 3.0a* version.
+
 
 # Helper function for Dolphin libraries
 def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
