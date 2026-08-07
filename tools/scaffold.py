@@ -226,7 +226,8 @@ def parse_asm_functions(unit_name: str):
         if m2 and funcs and funcs[-1][1] is None:
             addr, _, size = funcs[-1]
             funcs[-1] = (addr, m2.group(1), size)
-    return [f for f in funcs if f[1]]
+    # drop gap_* padding stubs (alignment filler, not real functions)
+    return [f for f in funcs if f[1] and not f[1].startswith("gap_")]
 
 
 def main():

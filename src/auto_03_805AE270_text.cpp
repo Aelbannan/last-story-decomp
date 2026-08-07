@@ -1,5 +1,5 @@
 // Auto-generated scaffold for auto_03_805AE270_text
-// 175 functions in this translation unit
+// 166 functions in this translation unit
 
 // fn_805AE270 @ 0x805ae270 size 0x158
 void fn_805AE270() { /* TODO */ }
@@ -469,59 +469,32 @@ void fn_805BFA58() { /* TODO */ }
 // ESP_InitLib @ 0x805bfac0 size 0x54
 void ESP_InitLib() { /* TODO */ }
 
-// gap_03_805BFB14_text @ 0x805bfb14 size 0xc
-void gap_03_805BFB14_text() { /* TODO */ }
-
 // ESP_CloseLib @ 0x805bfb20 size 0x48
 void ESP_CloseLib() { /* TODO */ }
-
-// gap_03_805BFB68_text @ 0x805bfb68 size 0x8
-void gap_03_805BFB68_text() { /* TODO */ }
 
 // fn_805BFB70 @ 0x805bfb70 size 0x94
 void fn_805BFB70() { /* TODO */ }
 
-// gap_03_805BFC04_text @ 0x805bfc04 size 0xc
-void gap_03_805BFC04_text() { /* TODO */ }
-
 // fn_805BFC10 @ 0x805bfc10 size 0x114
 void fn_805BFC10() { /* TODO */ }
-
-// gap_03_805BFD24_text @ 0x805bfd24 size 0xc
-void gap_03_805BFD24_text() { /* TODO */ }
 
 // ESP_DiGetTicketView @ 0x805bfd30 size 0xa4
 void ESP_DiGetTicketView() { /* TODO */ }
 
-// gap_03_805BFDD4_text @ 0x805bfdd4 size 0xc
-void gap_03_805BFDD4_text() { /* TODO */ }
-
 // ESP_DiGetTmd @ 0x805bfde0 size 0xec
 void ESP_DiGetTmd() { /* TODO */ }
-
-// gap_03_805BFECC_text @ 0x805bfecc size 0x4
-void gap_03_805BFECC_text() { /* TODO */ }
 
 // ESP_GetDataDir @ 0x805bfed0 size 0x98
 void ESP_GetDataDir() { /* TODO */ }
 
-// gap_03_805BFF68_text @ 0x805bff68 size 0x8
-void gap_03_805BFF68_text() { /* TODO */ }
-
 // ESP_GetTitleId @ 0x805bff70 size 0x98
 void ESP_GetTitleId() { /* TODO */ }
-
-// gap_03_805C0008_text @ 0x805c0008 size 0x8
-void gap_03_805C0008_text() { /* TODO */ }
 
 // fn_805C0010 @ 0x805c0010 size 0xd0
 void fn_805C0010() { /* TODO */ }
 
 // fn_805C00E0 @ 0x805c00e0 size 0x38
 void fn_805C00E0() { /* TODO */ }
-
-// gap_03_805C0118_text @ 0x805c0118 size 0x8
-void gap_03_805C0118_text() { /* TODO */ }
 
 // fn_805C0120 @ 0x805c0120 size 0x20
 void fn_805C0120() { /* TODO */ }
