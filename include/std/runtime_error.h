@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_STD_RUNTIME_ERROR
 #define SCAFFOLD_STD_RUNTIME_ERROR
 
+#include "std/exception.h"
+
 namespace std {
 class runtime_error : public std::exception {
 public:

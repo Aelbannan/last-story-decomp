@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_AUGUR
 #define SCAFFOLD_GMK_AUGUR
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class Augur : public atn::TaskBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LAYER2DBLUR
 #define SCAFFOLD_ATN_LAYER2DBLUR
 
+#include "atn/IRenderLayer.h"
+
 namespace atn {
 class Layer2DBlur : public atn::IRenderLayer {
 public:

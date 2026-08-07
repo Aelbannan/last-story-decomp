@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_TODOMECOUNTUP
 #define SCAFFOLD_GMK_TODOMECOUNTUP
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class TodomeCountUp : public atn::TaskBase {
 public:

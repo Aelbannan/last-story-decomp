@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_FLOATINGBOX
 #define SCAFFOLD_GMK_FLOATINGBOX
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class FloatingBox : public atn::TaskBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLTHREADRELEASE
 #define SCAFFOLD_CHR_CONTROLTHREADRELEASE
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlThreadRelease : public chr::ControlBase {
 public:

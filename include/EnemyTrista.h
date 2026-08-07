@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ENEMYTRISTA
 #define SCAFFOLD_ENEMYTRISTA
 
+#include "atn/TaskBase.h"
+
 class EnemyTrista : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8035DE10

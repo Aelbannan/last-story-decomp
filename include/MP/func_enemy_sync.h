@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_ENEMY_SYNC
 #define SCAFFOLD_MP_FUNC_ENEMY_SYNC
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_enemy_sync : public atn::net::FuncMessage {
 public:

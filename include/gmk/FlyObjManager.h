@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_FLYOBJMANAGER
 #define SCAFFOLD_GMK_FLYOBJMANAGER
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class FlyObjManager : public atn::TaskBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_BULLETPOINT
 #define SCAFFOLD_GMK_BULLETPOINT
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class BulletPoint : public atn::TaskBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCDNPIYO
 #define SCAFFOLD_CHR_CONTROLCDNPIYO
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlCdnPiyo : public chr::ControlBase {
 public:

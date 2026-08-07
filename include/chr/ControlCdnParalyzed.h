@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCDNPARALYZED
 #define SCAFFOLD_CHR_CONTROLCDNPARALYZED
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlCdnParalyzed : public chr::ControlBase {
 public:

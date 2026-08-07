@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD__UNNAMED_EM005_DOPPEL_GANGER_CPP__CONTROLCALL
 #define SCAFFOLD__UNNAMED_EM005_DOPPEL_GANGER_CPP__CONTROLCALL
 
+#include "chr/ControlBase.h"
+
 namespace _unnamed_em005_doppel_ganger_cpp_ {
 class ControlCall : public chr::ControlBase {
 public:

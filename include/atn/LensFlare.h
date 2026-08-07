@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LENSFLARE
 #define SCAFFOLD_ATN_LENSFLARE
 
+#include "atn/IRender.h"
+
 namespace atn {
 class LensFlare : public atn::IRender {
 public:

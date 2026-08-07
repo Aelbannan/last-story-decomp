@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_ITEM
 #define SCAFFOLD_GMK_ITEM
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class Item : public atn::TaskBase {
 public:

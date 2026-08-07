@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM202MOTHERSSPIDER
 #define SCAFFOLD_EM202MOTHERSSPIDER
 
+#include "atn/TaskBase.h"
+
 class Em202MothersSpider : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80279930

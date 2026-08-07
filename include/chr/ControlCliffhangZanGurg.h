@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCLIFFHANGZANGURG
 #define SCAFFOLD_CHR_CONTROLCLIFFHANGZANGURG
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlCliffhangZanGurg : public chr::ControlBase {
 public:

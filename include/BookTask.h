@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_BOOKTASK
 #define SCAFFOLD_BOOKTASK
 
+#include "atn/TaskBase.h"
+
 class BookTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8046A5A8

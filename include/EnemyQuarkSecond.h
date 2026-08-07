@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ENEMYQUARKSECOND
 #define SCAFFOLD_ENEMYQUARKSECOND
 
+#include "atn/TaskBase.h"
+
 class EnemyQuarkSecond : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8034515C

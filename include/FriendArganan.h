@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_FRIENDARGANAN
 #define SCAFFOLD_FRIENDARGANAN
 
+#include "atn/TaskBase.h"
+
 class FriendArganan : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803653CC

@@ -6,6 +6,27 @@
 #define SCAFFOLD_NW4HBM_LYT_LAYOUT
 
 namespace nw4hbm {
+    namespace lyt {
+        class AnimTransform;
+    }  // namespace lyt
+}  // namespace nw4hbm
+namespace nw4hbm {
+    namespace lyt {
+        class DrawInfo;
+    }  // namespace lyt
+}  // namespace nw4hbm
+namespace nw4hbm {
+    namespace lyt {
+        class ResourceAccessor;
+    }  // namespace lyt
+}  // namespace nw4hbm
+namespace nw4hbm {
+    namespace ut {
+        template <class T> class TagProcessorBase;
+    }  // namespace ut
+}  // namespace nw4hbm
+
+namespace nw4hbm {
 namespace lyt {
 class Layout {
 public:

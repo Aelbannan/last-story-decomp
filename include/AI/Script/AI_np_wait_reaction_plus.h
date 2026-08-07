@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_NP_WAIT_REACTION_PLUS
 #define SCAFFOLD_AI_SCRIPT_AI_NP_WAIT_REACTION_PLUS
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_np_wait_reaction_plus : public AI::Script::CharaAi {

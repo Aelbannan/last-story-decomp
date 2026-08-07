@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMESAVELOADCOMMON
 #define SCAFFOLD_GAMESAVELOADCOMMON
 
+#include "atn/TaskBase.h"
+
 class GameSaveLoadCommon : public atn::TaskBase {
 public:
     // candidate method names: GetSaveBannerFilename, GetSaveFilename, GetSaveFilenameOld, GetWholeSaveFileSize, GetWholeSaveFilename, ReadSaveDataList, ~GameSaveLoadCommon

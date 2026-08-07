@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_PLAYERTASK
 #define SCAFFOLD_PLAYERTASK
 
+#include "atn/TaskBase.h"
+
 class PlayerTask : public atn::TaskBase {
 public:
     // candidate method names: GetNext, SetTask

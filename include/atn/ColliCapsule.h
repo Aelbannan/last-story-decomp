@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_COLLICAPSULE
 #define SCAFFOLD_ATN_COLLICAPSULE
 
+#include "atn/ColliBase.h"
+
 namespace atn {
 class ColliCapsule : public atn::ColliBase {
 public:

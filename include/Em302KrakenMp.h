@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM302KRAKENMP
 #define SCAFFOLD_EM302KRAKENMP
 
+#include "atn/TaskBase.h"
+
 class Em302KrakenMp : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802E1DF0

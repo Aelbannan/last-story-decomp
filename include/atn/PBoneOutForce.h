@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_PBONEOUTFORCE
 #define SCAFFOLD_ATN_PBONEOUTFORCE
 
+#include "atn/PBoneInterface.h"
+
 namespace atn {
 class PBoneOutForce : public atn::PBoneInterface {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_BATTLETASK
 #define SCAFFOLD_BATTLETASK
 
+#include "atn/TaskBase.h"
+
 class BattleTask : public atn::TaskBase {
 public:
     // candidate method names: AddFriendMorale, Attack, CalcWeaponPassiveSp, ExecDeadDamage, Explode, GetHitId, Order, SetHateAttRange, Throw

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_STD_NUM_PUT_CHAR__STD_OSTREAMBUF_ITERATOR_CHAR__STD_CHAR_TRAITS_CHAR___
 #define SCAFFOLD_STD_NUM_PUT_CHAR__STD_OSTREAMBUF_ITERATOR_CHAR__STD_CHAR_TRAITS_CHAR___
 
+#include "std/locale/facet.h"
+
 namespace std {
 namespace num_put_char__std {
 namespace ostreambuf_iterator_char__std {

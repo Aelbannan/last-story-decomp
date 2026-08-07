@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMESCENE
 #define SCAFFOLD_GAMESCENE
 
+#include "atn/TaskBase.h"
+
 class GameScene : public atn::TaskBase {
 public:
     // candidate method names: GetEnemySetPointList, GetEventBoxList, GetMap, LoadScene, SetTask

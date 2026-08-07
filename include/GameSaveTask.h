@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMESAVETASK
 #define SCAFFOLD_GAMESAVETASK
 
+#include "atn/TaskBase.h"
+
 class GameSaveTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803B7A08

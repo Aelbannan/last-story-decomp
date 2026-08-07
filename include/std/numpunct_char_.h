@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_STD_NUMPUNCT_CHAR_
 #define SCAFFOLD_STD_NUMPUNCT_CHAR_
 
+#include "std/locale/facet.h"
+
 namespace std {
 class numpunct_char_ : public std::locale::facet {
 public:

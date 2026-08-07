@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_BRAZIER
 #define SCAFFOLD_GMK_BRAZIER
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class Brazier : public atn::TaskBase {
 public:

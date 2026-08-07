@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONVOICEPLAY
 #define SCAFFOLD_EVENT_ACTIONVOICEPLAY
 
+#include "atn/SingletonNoStatic_Event/ActionVoicePlay_.h"
+
 namespace Event {
 class ActionVoicePlay : public atn::SingletonNoStatic_Event::ActionVoicePlay_ {
 public:

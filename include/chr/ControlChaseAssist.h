@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCHASEASSIST
 #define SCAFFOLD_CHR_CONTROLCHASEASSIST
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlChaseAssist : public chr::ControlBase {
 public:

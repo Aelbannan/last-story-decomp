@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_D2AMPMENULOBBY
 #define SCAFFOLD_MP_D2AMPMENULOBBY
 
+#include "atn/TaskBase.h"
+
 namespace MP {
 class D2AMpMenuLobby : public atn::TaskBase {
 public:

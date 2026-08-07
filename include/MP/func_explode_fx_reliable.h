@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_EXPLODE_FX_RELIABLE
 #define SCAFFOLD_MP_FUNC_EXPLODE_FX_RELIABLE
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_explode_fx_reliable : public atn::net::FuncMessage {
 public:

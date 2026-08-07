@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_OPERATORNODE
 #define SCAFFOLD_ATN_OPERATORNODE
 
+#include "atn/BaseNode.h"
+
 namespace atn {
 class OperatorNode : public atn::BaseNode {
 public:

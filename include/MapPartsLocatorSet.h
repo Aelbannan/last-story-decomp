@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MAPPARTSLOCATORSET
 #define SCAFFOLD_MAPPARTSLOCATORSET
 
+#include "atn/TaskBase.h"
+
 class MapPartsLocatorSet : public atn::TaskBase {
 public:
     // candidate method names: SetModelFlags, SetTask

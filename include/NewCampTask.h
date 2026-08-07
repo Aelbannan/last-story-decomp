@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_NEWCAMPTASK
 #define SCAFFOLD_NEWCAMPTASK
 
+#include "atn/TaskBase.h"
+
 class NewCampTask : public atn::TaskBase {
 public:
     // candidate method names: DbgSetOpenMapAll

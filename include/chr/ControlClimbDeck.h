@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCLIMBDECK
 #define SCAFFOLD_CHR_CONTROLCLIMBDECK
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlClimbDeck : public chr::ControlBase {
 public:

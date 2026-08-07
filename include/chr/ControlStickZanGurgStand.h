@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLSTICKZANGURGSTAND
 #define SCAFFOLD_CHR_CONTROLSTICKZANGURGSTAND
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlStickZanGurgStand : public chr::ControlBase {
 public:

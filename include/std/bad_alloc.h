@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_STD_BAD_ALLOC
 #define SCAFFOLD_STD_BAD_ALLOC
 
+#include "std/exception.h"
+
 namespace std {
 class bad_alloc : public std::exception {
 public:

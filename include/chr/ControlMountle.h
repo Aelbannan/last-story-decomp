@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLMOUNTLE
 #define SCAFFOLD_CHR_CONTROLMOUNTLE
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlMountle : public chr::ControlBase {
 public:

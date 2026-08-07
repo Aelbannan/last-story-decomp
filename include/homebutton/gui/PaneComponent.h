@@ -5,6 +5,21 @@
 #ifndef SCAFFOLD_HOMEBUTTON_GUI_PANECOMPONENT
 #define SCAFFOLD_HOMEBUTTON_GUI_PANECOMPONENT
 
+#include "homebutton/gui/Interface.h"
+
+class KPADStatus;
+class Vec;
+namespace homebutton {
+    namespace gui {
+        class Manager;
+    }  // namespace gui
+}  // namespace homebutton
+namespace nw4hbm {
+    namespace lyt {
+        class Pane;
+    }  // namespace lyt
+}  // namespace nw4hbm
+
 namespace homebutton {
 namespace gui {
 class PaneComponent : public homebutton::gui::Interface {

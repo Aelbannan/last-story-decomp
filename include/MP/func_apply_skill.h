@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_APPLY_SKILL
 #define SCAFFOLD_MP_FUNC_APPLY_SKILL
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_apply_skill : public atn::net::FuncMessage {
 public:

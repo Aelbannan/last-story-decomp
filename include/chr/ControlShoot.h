@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLSHOOT
 #define SCAFFOLD_CHR_CONTROLSHOOT
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlShoot : public chr::ControlBase {
 public:

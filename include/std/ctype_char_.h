@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_STD_CTYPE_CHAR_
 #define SCAFFOLD_STD_CTYPE_CHAR_
 
+#include "std/ctype_base.h"
+
 namespace std {
 class ctype_char_ : public std::ctype_base {
 public:

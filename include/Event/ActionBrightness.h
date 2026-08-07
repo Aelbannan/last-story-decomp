@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONBRIGHTNESS
 #define SCAFFOLD_EVENT_ACTIONBRIGHTNESS
 
+#include "atn/SingletonNoStatic_Event/ActionBrightness_.h"
+
 namespace Event {
 class ActionBrightness : public atn::SingletonNoStatic_Event::ActionBrightness_ {
 public:

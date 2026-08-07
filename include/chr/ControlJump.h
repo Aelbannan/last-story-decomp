@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLJUMP
 #define SCAFFOLD_CHR_CONTROLJUMP
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlJump : public chr::ControlBase {
 public:

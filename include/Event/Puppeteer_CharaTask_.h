@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_PUPPETEER_CHARATASK_
 #define SCAFFOLD_EVENT_PUPPETEER_CHARATASK_
 
+#include "atn/TaskBase.h"
+
 namespace Event {
 class Puppeteer_CharaTask_ : public atn::TaskBase {
 public:

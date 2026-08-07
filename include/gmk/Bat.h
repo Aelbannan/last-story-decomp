@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_BAT
 #define SCAFFOLD_GMK_BAT
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class Bat : public atn::TaskBase {
 public:

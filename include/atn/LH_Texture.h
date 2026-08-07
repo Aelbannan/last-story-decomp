@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LH_TEXTURE
 #define SCAFFOLD_ATN_LH_TEXTURE
 
+#include "atn/LoadHandle.h"
+
 namespace atn {
 class LH_Texture : public atn::LoadHandle {
 public:

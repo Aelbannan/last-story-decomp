@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLSTEPON
 #define SCAFFOLD_CHR_CONTROLSTEPON
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlStepOn : public chr::ControlBase {
 public:

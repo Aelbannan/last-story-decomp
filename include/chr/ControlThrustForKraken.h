@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLTHRUSTFORKRAKEN
 #define SCAFFOLD_CHR_CONTROLTHRUSTFORKRAKEN
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlThrustForKraken : public chr::ControlBase {
 public:

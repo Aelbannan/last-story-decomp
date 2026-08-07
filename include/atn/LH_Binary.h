@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LH_BINARY
 #define SCAFFOLD_ATN_LH_BINARY
 
+#include "atn/LoadHandle.h"
+
 namespace atn {
 class LH_Binary : public atn::LoadHandle {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM209BIGGOLEM
 #define SCAFFOLD_EM209BIGGOLEM
 
+#include "atn/TaskBase.h"
+
 class Em209BigGolem : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802CCB7C

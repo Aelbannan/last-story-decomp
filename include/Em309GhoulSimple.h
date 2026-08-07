@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM309GHOULSIMPLE
 #define SCAFFOLD_EM309GHOULSIMPLE
 
+#include "atn/TaskBase.h"
+
 class Em309GhoulSimple : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8030A07C

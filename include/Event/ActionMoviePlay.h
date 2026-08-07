@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONMOVIEPLAY
 #define SCAFFOLD_EVENT_ACTIONMOVIEPLAY
 
+#include "atn/SingletonNoStatic_Event/ActionMoviePlay_.h"
+
 namespace Event {
 class ActionMoviePlay : public atn::SingletonNoStatic_Event::ActionMoviePlay_ {
 public:

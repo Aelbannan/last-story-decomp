@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_D2A_FRAME
 #define SCAFFOLD_ATN_D2A_FRAME
 
+#include "atn/D2A_Common.h"
+
 namespace atn {
 class D2A_Frame : public atn::D2A_Common {
 public:

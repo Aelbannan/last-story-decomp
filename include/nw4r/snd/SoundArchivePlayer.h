@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_NW4R_SND_SOUNDARCHIVEPLAYER
 #define SCAFFOLD_NW4R_SND_SOUNDARCHIVEPLAYER
 
+#include "nw4r/snd/SoundStartable.h"
+
 namespace nw4r {
 namespace snd {
 class SoundArchivePlayer : public nw4r::snd::SoundStartable {

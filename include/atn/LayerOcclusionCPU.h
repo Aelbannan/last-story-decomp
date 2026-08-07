@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LAYEROCCLUSIONCPU
 #define SCAFFOLD_ATN_LAYEROCCLUSIONCPU
 
+#include "atn/IRenderLayer.h"
+
 namespace atn {
 class LayerOcclusionCPU : public atn::IRenderLayer {
 public:

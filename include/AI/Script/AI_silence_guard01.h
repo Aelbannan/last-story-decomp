@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_SILENCE_GUARD01
 #define SCAFFOLD_AI_SCRIPT_AI_SILENCE_GUARD01
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_silence_guard01 : public AI::Script::CharaAi {

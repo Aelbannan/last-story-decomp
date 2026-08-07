@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_NEWCAMPPARTSHINT
 #define SCAFFOLD_NEWCAMPPARTSHINT
 
+#include "atn/TaskBase.h"
+
 class NewCampPartsHint : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80514AB0

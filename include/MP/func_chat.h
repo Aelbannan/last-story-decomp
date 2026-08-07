@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_CHAT
 #define SCAFFOLD_MP_FUNC_CHAT
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_chat : public atn::net::FuncMessage {
 public:

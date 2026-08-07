@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONACTORWIND
 #define SCAFFOLD_EVENT_ACTIONACTORWIND
 
+#include "atn/SingletonNoStatic_Event/ActionActorWind_.h"
+
 namespace Event {
 class ActionActorWind : public atn::SingletonNoStatic_Event::ActionActorWind_ {
 public:

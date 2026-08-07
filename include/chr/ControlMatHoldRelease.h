@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLMATHOLDRELEASE
 #define SCAFFOLD_CHR_CONTROLMATHOLDRELEASE
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlMatHoldRelease : public chr::ControlBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_FRAGILEOBJECT
 #define SCAFFOLD_GMK_FRAGILEOBJECT
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class FragileObject : public atn::TaskBase {
 public:

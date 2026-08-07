@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMETASK
 #define SCAFFOLD_GAMETASK
 
+#include "atn/TaskBase.h"
+
 class GameTask : public atn::TaskBase {
 public:
     // candidate method names: AddFavorabilityPoint, CloseFieldMenu, EndEvent, ForceReplay, GetCurrentMap, GetCurrentScene, GetGlobalFlag, IsBattle, IsEnableTension, OpenFieldMenu, OpenSaveLoadMenu, Order, SetEnableTension, SetGlobalFlag, SetTask, StartEvent, StartFadeCapture, StartMpResultCamera

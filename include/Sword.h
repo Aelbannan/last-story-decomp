@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_SWORD
 #define SCAFFOLD_SWORD
 
+#include "Arms.h"
+
 class Sword : public Arms {
 public:
     virtual void vfunc0();  // slot 0 0x805A6AC0

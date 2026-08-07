@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LAYERPRERENDER
 #define SCAFFOLD_ATN_LAYERPRERENDER
 
+#include "atn/IRenderLayer.h"
+
 namespace atn {
 class LayerPrerender : public atn::IRenderLayer {
 public:

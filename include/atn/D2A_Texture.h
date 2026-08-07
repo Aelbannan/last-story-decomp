@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_D2A_TEXTURE
 #define SCAFFOLD_ATN_D2A_TEXTURE
 
+#include "atn/D2A_Common.h"
+
 namespace atn {
 class D2A_Texture : public atn::D2A_Common {
 public:

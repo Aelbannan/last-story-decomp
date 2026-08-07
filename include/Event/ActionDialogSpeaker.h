@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONDIALOGSPEAKER
 #define SCAFFOLD_EVENT_ACTIONDIALOGSPEAKER
 
+#include "atn/SingletonNoStatic_Event/ActionDialogSpeaker_.h"
+
 namespace Event {
 class ActionDialogSpeaker : public atn::SingletonNoStatic_Event::ActionDialogSpeaker_ {
 public:

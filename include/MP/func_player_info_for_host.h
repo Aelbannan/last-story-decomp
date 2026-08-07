@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_INFO_FOR_HOST
 #define SCAFFOLD_MP_FUNC_PLAYER_INFO_FOR_HOST
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_player_info_for_host : public atn::net::FuncMessage {
 public:

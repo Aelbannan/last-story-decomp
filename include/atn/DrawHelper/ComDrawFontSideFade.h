@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_DRAWHELPER_COMDRAWFONTSIDEFADE
 #define SCAFFOLD_ATN_DRAWHELPER_COMDRAWFONTSIDEFADE
 
+#include "atn/IRender.h"
+
 namespace atn {
 namespace DrawHelper {
 class ComDrawFontSideFade : public atn::IRender {

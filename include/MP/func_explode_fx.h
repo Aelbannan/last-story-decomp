@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_EXPLODE_FX
 #define SCAFFOLD_MP_FUNC_EXPLODE_FX
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_explode_fx : public atn::net::FuncMessage {
 public:

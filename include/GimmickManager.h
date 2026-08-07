@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GIMMICKMANAGER
 #define SCAFFOLD_GIMMICKMANAGER
 
+#include "atn/TaskBase.h"
+
 class GimmickManager : public atn::TaskBase {
 public:
     // candidate method names: LoadSeTable, Order, SetTask, Start

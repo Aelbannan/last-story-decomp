@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLHIGHJUMPATTACK
 #define SCAFFOLD_CHR_CONTROLHIGHJUMPATTACK
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlHighJumpAttack : public chr::ControlBase {
 public:

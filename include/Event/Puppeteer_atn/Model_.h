@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_PUPPETEER_ATN_MODEL_
 #define SCAFFOLD_EVENT_PUPPETEER_ATN_MODEL_
 
+#include "atn/TaskBase.h"
+
 namespace Event {
 namespace Puppeteer_atn {
 class Model_ : public atn::TaskBase {

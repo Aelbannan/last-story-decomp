@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLLADDER
 #define SCAFFOLD_CHR_CONTROLLADDER
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlLadder : public chr::ControlBase {
 public:

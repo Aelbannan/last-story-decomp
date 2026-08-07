@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLONEMOTIONTRANSITION
 #define SCAFFOLD_CHR_CONTROLONEMOTIONTRANSITION
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlOneMotionTransition : public chr::ControlBase {
 public:

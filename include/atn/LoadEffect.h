@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LOADEFFECT
 #define SCAFFOLD_ATN_LOADEFFECT
 
+#include "atn/LoadCore.h"
+
 namespace atn {
 class LoadEffect : public atn::LoadCore {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_FR_RUNAWAY
 #define SCAFFOLD_AI_SCRIPT_AI_FR_RUNAWAY
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_fr_runaway : public AI::Script::CharaAi {

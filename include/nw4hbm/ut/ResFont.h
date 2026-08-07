@@ -5,6 +5,19 @@
 #ifndef SCAFFOLD_NW4HBM_UT_RESFONT
 #define SCAFFOLD_NW4HBM_UT_RESFONT
 
+#include "nw4hbm/ut/Font.h"
+
+namespace nw4hbm {
+    namespace ut {
+        class CharWidths;
+    }  // namespace ut
+}  // namespace nw4hbm
+namespace nw4hbm {
+    namespace ut {
+        class Glyph;
+    }  // namespace ut
+}  // namespace nw4hbm
+
 namespace nw4hbm {
 namespace ut {
 class ResFont : public nw4hbm::ut::Font {

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_PLAY_END
 #define SCAFFOLD_MP_FUNC_PLAYER_PLAY_END
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_player_play_end : public atn::net::FuncMessage {
 public:

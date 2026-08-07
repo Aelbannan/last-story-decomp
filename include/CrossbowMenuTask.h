@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CROSSBOWMENUTASK
 #define SCAFFOLD_CROSSBOWMENUTASK
 
+#include "atn/TaskBase.h"
+
 class CrossbowMenuTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x801E9464

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LOADMOTIONCOMMANDDATA
 #define SCAFFOLD_ATN_LOADMOTIONCOMMANDDATA
 
+#include "atn/LoadCore.h"
+
 namespace atn {
 class LoadMotionCommandData : public atn::LoadCore {
 public:

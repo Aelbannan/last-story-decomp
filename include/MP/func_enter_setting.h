@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_ENTER_SETTING
 #define SCAFFOLD_MP_FUNC_ENTER_SETTING
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_enter_setting : public atn::net::FuncMessage {
 public:

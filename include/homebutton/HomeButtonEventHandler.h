@@ -5,6 +5,14 @@
 #ifndef SCAFFOLD_HOMEBUTTON_HOMEBUTTONEVENTHANDLER
 #define SCAFFOLD_HOMEBUTTON_HOMEBUTTONEVENTHANDLER
 
+#include "homebutton/gui/EventHandler.h"
+
+namespace homebutton {
+    namespace gui {
+        class Manager;
+    }  // namespace gui
+}  // namespace homebutton
+
 namespace homebutton {
 class HomeButtonEventHandler : public homebutton::gui::EventHandler {
 public:

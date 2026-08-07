@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_COPYROBOTTASK
 #define SCAFFOLD_COPYROBOTTASK
 
+#include "atn/TaskBase.h"
+
 class CopyRobotTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x801CC3AC

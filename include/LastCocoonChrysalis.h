@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_LASTCOCOONCHRYSALIS
 #define SCAFFOLD_LASTCOCOONCHRYSALIS
 
+#include "atn/TaskBase.h"
+
 class LastCocoonChrysalis : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80452908

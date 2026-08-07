@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_SAVELOAD
 #define SCAFFOLD_MP_SAVELOAD
 
+#include "atn/TaskBase.h"
+
 namespace MP {
 class SaveLoad : public atn::TaskBase {
 public:

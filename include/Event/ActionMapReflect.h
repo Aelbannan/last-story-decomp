@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONMAPREFLECT
 #define SCAFFOLD_EVENT_ACTIONMAPREFLECT
 
+#include "atn/SingletonNoStatic_Event/ActionMapReflect_.h"
+
 namespace Event {
 class ActionMapReflect : public atn::SingletonNoStatic_Event::ActionMapReflect_ {
 public:

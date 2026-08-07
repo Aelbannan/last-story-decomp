@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_FALLINGTOWER
 #define SCAFFOLD_GMK_FALLINGTOWER
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class FallingTower : public atn::TaskBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_ENEMY_REINFORCE
 #define SCAFFOLD_MP_FUNC_ENEMY_REINFORCE
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_enemy_reinforce : public atn::net::FuncMessage {
 public:

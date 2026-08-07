@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMELOADTASK
 #define SCAFFOLD_GAMELOADTASK
 
+#include "atn/TaskBase.h"
+
 class GameLoadTask : public atn::TaskBase {
 public:
     // candidate method names: GetBackupHeader, GetSaveData, GetSaveDataIndex, GetSaveDataVersion, SetSaveData

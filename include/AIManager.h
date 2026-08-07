@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AIMANAGER
 #define SCAFFOLD_AIMANAGER
 
+#include "atn/TaskBase.h"
+
 class AIManager : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8001486C

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MAPPARTSCOLLITREE
 #define SCAFFOLD_MAPPARTSCOLLITREE
 
+#include "atn/TaskBase.h"
+
 class MapPartsColliTree : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8049655C

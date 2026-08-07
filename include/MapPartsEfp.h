@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MAPPARTSEFP
 #define SCAFFOLD_MAPPARTSEFP
 
+#include "atn/TaskBase.h"
+
 class MapPartsEfp : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80496774

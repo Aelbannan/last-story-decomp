@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCHANT
 #define SCAFFOLD_CHR_CONTROLCHANT
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlChant : public chr::ControlBase {
 public:

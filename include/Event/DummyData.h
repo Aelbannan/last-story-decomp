@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_DUMMYDATA
 #define SCAFFOLD_EVENT_DUMMYDATA
 
+#include "Event/CommonData.h"
+
 namespace Event {
 class DummyData : public Event::CommonData {
 public:

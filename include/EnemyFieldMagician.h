@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ENEMYFIELDMAGICIAN
 #define SCAFFOLD_ENEMYFIELDMAGICIAN
 
+#include "atn/TaskBase.h"
+
 class EnemyFieldMagician : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8032DDD0

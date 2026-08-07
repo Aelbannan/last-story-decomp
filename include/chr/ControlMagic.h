@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLMAGIC
 #define SCAFFOLD_CHR_CONTROLMAGIC
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlMagic : public chr::ControlBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ENEMYLIZERDBLADE
 #define SCAFFOLD_ENEMYLIZERDBLADE
 
+#include "atn/TaskBase.h"
+
 class EnemyLizerdBlade : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80334ACC

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_LASTCOCOONEGG
 #define SCAFFOLD_LASTCOCOONEGG
 
+#include "atn/TaskBase.h"
+
 class LastCocoonEgg : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80453570

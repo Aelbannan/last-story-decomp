@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONAMBIENTLIGHT
 #define SCAFFOLD_EVENT_ACTIONAMBIENTLIGHT
 
+#include "atn/SingletonNoStatic_Event/ActionAmbientLight_.h"
+
 namespace Event {
 class ActionAmbientLight : public atn::SingletonNoStatic_Event::ActionAmbientLight_ {
 public:

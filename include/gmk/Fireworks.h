@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_FIREWORKS
 #define SCAFFOLD_GMK_FIREWORKS
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class Fireworks : public atn::TaskBase {
 public:

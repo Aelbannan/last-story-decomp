@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONNOTIFY
 #define SCAFFOLD_EVENT_ACTIONNOTIFY
 
+#include "atn/SingletonNoStatic_Event/ActionNotify_.h"
+
 namespace Event {
 class ActionNotify : public atn::SingletonNoStatic_Event::ActionNotify_ {
 public:

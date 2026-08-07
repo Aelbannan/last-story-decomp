@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MAPPARTSOCEAN
 #define SCAFFOLD_MAPPARTSOCEAN
 
+#include "atn/TaskBase.h"
+
 class MapPartsOcean : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8049CB88

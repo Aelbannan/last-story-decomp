@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_GAME_OPEN
 #define SCAFFOLD_MP_FUNC_GAME_OPEN
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_game_open : public atn::net::FuncMessage {
 public:

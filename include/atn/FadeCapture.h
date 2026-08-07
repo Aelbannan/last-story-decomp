@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_FADECAPTURE
 #define SCAFFOLD_ATN_FADECAPTURE
 
+#include "atn/TaskBase.h"
+
 namespace atn {
 class FadeCapture : public atn::TaskBase {
 public:

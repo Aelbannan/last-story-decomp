@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_REQUEST_TIME
 #define SCAFFOLD_MP_FUNC_REQUEST_TIME
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_request_time : public atn::net::FuncMessage {
 public:

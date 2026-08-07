@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_SOFTKEYBOARD
 #define SCAFFOLD_MP_SOFTKEYBOARD
 
+#include "atn/TaskBase.h"
+
 namespace MP {
 class SoftKeyboard : public atn::TaskBase {
 public:

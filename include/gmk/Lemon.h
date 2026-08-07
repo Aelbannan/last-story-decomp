@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_LEMON
 #define SCAFFOLD_GMK_LEMON
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class Lemon : public atn::TaskBase {
 public:

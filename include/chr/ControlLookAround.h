@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLLOOKAROUND
 #define SCAFFOLD_CHR_CONTROLLOOKAROUND
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlLookAround : public chr::ControlBase {
 public:

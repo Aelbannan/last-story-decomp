@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_DB_MOTIONCOMMANDCOMMON
 #define SCAFFOLD_DB_MOTIONCOMMANDCOMMON
 
+#include "atn/TaskBase.h"
+
 namespace db {
 class MotionCommandCommon : public atn::TaskBase {
 public:

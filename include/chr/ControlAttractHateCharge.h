@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLATTRACTHATECHARGE
 #define SCAFFOLD_CHR_CONTROLATTRACTHATECHARGE
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlAttractHateCharge : public chr::ControlBase {
 public:

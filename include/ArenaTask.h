@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ARENATASK
 #define SCAFFOLD_ARENATASK
 
+#include "atn/TaskBase.h"
+
 class ArenaTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x800434A8

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLKNOCKDOWN
 #define SCAFFOLD_CHR_CONTROLKNOCKDOWN
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlKnockdown : public chr::ControlBase {
 public:

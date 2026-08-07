@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_NW4R_SND_SOUNDARCHIVEPLAYER_WSDCALLBACK
 #define SCAFFOLD_NW4R_SND_SOUNDARCHIVEPLAYER_WSDCALLBACK
 
+#include "nw4r/snd/detail/WsdPlayer/WsdCallback.h"
+
 namespace nw4r {
 namespace snd {
 namespace SoundArchivePlayer {

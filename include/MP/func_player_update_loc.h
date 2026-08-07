@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_UPDATE_LOC
 #define SCAFFOLD_MP_FUNC_PLAYER_UPDATE_LOC
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_player_update_loc : public atn::net::FuncMessage {
 public:

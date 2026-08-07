@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_STD_IOS_BASE_FAILURE
 #define SCAFFOLD_STD_IOS_BASE_FAILURE
 
+#include "std/exception.h"
+
 namespace std {
 namespace ios_base {
 class failure : public std::exception {

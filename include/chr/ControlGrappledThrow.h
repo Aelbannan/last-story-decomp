@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLGRAPPLEDTHROW
 #define SCAFFOLD_CHR_CONTROLGRAPPLEDTHROW
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlGrappledThrow : public chr::ControlBase {
 public:

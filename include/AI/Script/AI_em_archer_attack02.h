@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_EM_ARCHER_ATTACK02
 #define SCAFFOLD_AI_SCRIPT_AI_EM_ARCHER_ATTACK02
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_em_archer_attack02 : public AI::Script::CharaAi {

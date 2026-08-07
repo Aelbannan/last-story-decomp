@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MENUCOMMONTASK
 #define SCAFFOLD_MENUCOMMONTASK
 
+#include "atn/TaskBase.h"
+
 class MenuCommonTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x804A2C98

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCDNRESTOREPSYCHO
 #define SCAFFOLD_CHR_CONTROLCDNRESTOREPSYCHO
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlCdnRestorePsycho : public chr::ControlBase {
 public:

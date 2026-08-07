@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_TEXTURECOMPOSITECOPYALPHA
 #define SCAFFOLD_ATN_TEXTURECOMPOSITECOPYALPHA
 
+#include "atn/TextureCompositeCommand.h"
+
 namespace atn {
 class TextureCompositeCopyAlpha : public atn::TextureCompositeCommand {
 public:

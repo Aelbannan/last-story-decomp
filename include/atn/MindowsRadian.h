@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_MINDOWSRADIAN
 #define SCAFFOLD_ATN_MINDOWSRADIAN
 
+#include "atn/MindowsCommon.h"
+
 namespace atn {
 class MindowsRadian : public atn::MindowsCommon {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_COLLIBOX
 #define SCAFFOLD_ATN_COLLIBOX
 
+#include "atn/ColliBase.h"
+
 namespace atn {
 class ColliBox : public atn::ColliBase {
 public:

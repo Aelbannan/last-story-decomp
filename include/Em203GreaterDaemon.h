@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM203GREATERDAEMON
 #define SCAFFOLD_EM203GREATERDAEMON
 
+#include "atn/TaskBase.h"
+
 class Em203GreaterDaemon : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802883A4

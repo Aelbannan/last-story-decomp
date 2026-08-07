@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ENEMYSEALIZERD
 #define SCAFFOLD_ENEMYSEALIZERD
 
+#include "atn/TaskBase.h"
+
 class EnemySeaLizerd : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8035598C

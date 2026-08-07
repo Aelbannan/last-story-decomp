@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_REINFORCEPOINT
 #define SCAFFOLD_GMK_REINFORCEPOINT
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class ReinforcePoint : public atn::TaskBase {
 public:

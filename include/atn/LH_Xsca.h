@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LH_XSCA
 #define SCAFFOLD_ATN_LH_XSCA
 
+#include "atn/LoadHandle.h"
+
 namespace atn {
 class LH_Xsca : public atn::LoadHandle {
 public:

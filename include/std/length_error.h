@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_STD_LENGTH_ERROR
 #define SCAFFOLD_STD_LENGTH_ERROR
 
+#include "std/exception.h"
+
 namespace std {
 class length_error : public std::exception {
 public:

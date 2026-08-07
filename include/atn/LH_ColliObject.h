@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LH_COLLIOBJECT
 #define SCAFFOLD_ATN_LH_COLLIOBJECT
 
+#include "atn/LoadHandle.h"
+
 namespace atn {
 class LH_ColliObject : public atn::LoadHandle {
 public:

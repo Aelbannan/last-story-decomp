@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCOVERSLIP
 #define SCAFFOLD_CHR_CONTROLCOVERSLIP
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlCoverSlip : public chr::ControlBase {
 public:

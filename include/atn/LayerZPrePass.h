@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LAYERZPREPASS
 #define SCAFFOLD_ATN_LAYERZPREPASS
 
+#include "atn/IRenderLayer.h"
+
 namespace atn {
 class LayerZPrePass : public atn::IRenderLayer {
 public:

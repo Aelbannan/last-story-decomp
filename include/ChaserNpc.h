@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHASERNPC
 #define SCAFFOLD_CHASERNPC
 
+#include "atn/TaskBase.h"
+
 class ChaserNpc : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80180960

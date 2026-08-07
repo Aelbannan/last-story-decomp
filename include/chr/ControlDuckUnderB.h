@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLDUCKUNDERB
 #define SCAFFOLD_CHR_CONTROLDUCKUNDERB
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlDuckUnderB : public chr::ControlBase {
 public:

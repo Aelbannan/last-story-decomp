@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_LEAF
 #define SCAFFOLD_GMK_LEAF
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class Leaf : public atn::TaskBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MINIMAPTASK
 #define SCAFFOLD_MINIMAPTASK
 
+#include "atn/IRender.h"
+
 class MiniMapTask : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x804A83E4

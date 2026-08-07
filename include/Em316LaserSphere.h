@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM316LASERSPHERE
 #define SCAFFOLD_EM316LASERSPHERE
 
+#include "atn/TaskBase.h"
+
 class Em316LaserSphere : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8031AF88

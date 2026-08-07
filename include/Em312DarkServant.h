@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM312DARKSERVANT
 #define SCAFFOLD_EM312DARKSERVANT
 
+#include "atn/TaskBase.h"
+
 class Em312DarkServant : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8030DC9C

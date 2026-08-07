@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLMOUNTLEQUADRUPED
 #define SCAFFOLD_CHR_CONTROLMOUNTLEQUADRUPED
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlMountleQuadruped : public chr::ControlBase {
 public:

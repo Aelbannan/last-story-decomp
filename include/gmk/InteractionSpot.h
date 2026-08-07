@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_INTERACTIONSPOT
 #define SCAFFOLD_GMK_INTERACTIONSPOT
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class InteractionSpot : public atn::TaskBase {
 public:

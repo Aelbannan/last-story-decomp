@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_SWORD_POINTGUARD01
 #define SCAFFOLD_AI_SCRIPT_AI_SWORD_POINTGUARD01
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_sword_pointguard01 : public AI::Script::CharaAi {

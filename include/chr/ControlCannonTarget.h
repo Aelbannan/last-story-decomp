@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCANNONTARGET
 #define SCAFFOLD_CHR_CONTROLCANNONTARGET
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlCannonTarget : public chr::ControlBase {
 public:

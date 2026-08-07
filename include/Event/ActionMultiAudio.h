@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONMULTIAUDIO
 #define SCAFFOLD_EVENT_ACTIONMULTIAUDIO
 
+#include "atn/SingletonNoStatic_Event/ActionMultiAudio_.h"
+
 namespace Event {
 class ActionMultiAudio : public atn::SingletonNoStatic_Event::ActionMultiAudio_ {
 public:

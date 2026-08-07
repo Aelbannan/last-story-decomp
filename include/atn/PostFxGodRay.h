@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_POSTFXGODRAY
 #define SCAFFOLD_ATN_POSTFXGODRAY
 
+#include "atn/IRender.h"
+
 namespace atn {
 class PostFxGodRay : public atn::IRender {
 public:

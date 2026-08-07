@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLDAMAGELASTONE
 #define SCAFFOLD_CHR_CONTROLDAMAGELASTONE
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlDamageLastOne : public chr::ControlBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCHASEHELD
 #define SCAFFOLD_CHR_CONTROLCHASEHELD
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlChaseHeld : public chr::ControlBase {
 public:

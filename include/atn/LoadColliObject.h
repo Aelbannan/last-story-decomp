@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LOADCOLLIOBJECT
 #define SCAFFOLD_ATN_LOADCOLLIOBJECT
 
+#include "atn/LoadCore.h"
+
 namespace atn {
 class LoadColliObject : public atn::LoadCore {
 public:

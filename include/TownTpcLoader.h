@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_TOWNTPCLOADER
 #define SCAFFOLD_TOWNTPCLOADER
 
+#include "atn/TaskBase.h"
+
 class TownTpcLoader : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x805B9E74

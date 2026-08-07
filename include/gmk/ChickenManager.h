@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_CHICKENMANAGER
 #define SCAFFOLD_GMK_CHICKENMANAGER
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class ChickenManager : public atn::TaskBase {
 public:

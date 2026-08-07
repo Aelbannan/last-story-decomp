@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LH_MATERIAL
 #define SCAFFOLD_ATN_LH_MATERIAL
 
+#include "atn/LoadHandle.h"
+
 namespace atn {
 class LH_Material : public atn::LoadHandle {
 public:

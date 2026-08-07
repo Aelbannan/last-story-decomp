@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MAPMANAGER
 #define SCAFFOLD_MAPMANAGER
 
+#include "atn/TaskBase.h"
+
 class MapManager : public atn::TaskBase {
 public:
     // candidate method names: AddArea, DeleteArea, FindArea, SetTask

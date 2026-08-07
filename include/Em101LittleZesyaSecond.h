@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM101LITTLEZESYASECOND
 #define SCAFFOLD_EM101LITTLEZESYASECOND
 
+#include "atn/TaskBase.h"
+
 class Em101LittleZesyaSecond : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80262840

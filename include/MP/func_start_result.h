@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_START_RESULT
 #define SCAFFOLD_MP_FUNC_START_RESULT
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_start_result : public atn::net::FuncMessage {
 public:

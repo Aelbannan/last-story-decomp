@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLSTAGGER
 #define SCAFFOLD_CHR_CONTROLSTAGGER
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlStagger : public chr::ControlBase {
 public:

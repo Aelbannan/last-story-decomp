@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_POSTFXMANAGER
 #define SCAFFOLD_ATN_POSTFXMANAGER
 
+#include "atn/Task.h"
+
 namespace atn {
 class PostFxManager : public atn::Task {
 public:

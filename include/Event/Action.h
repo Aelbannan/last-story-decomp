@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTION
 #define SCAFFOLD_EVENT_ACTION
 
+#include "Event/Node.h"
+
 namespace Event {
 class Action : public Event::Node {
 public:

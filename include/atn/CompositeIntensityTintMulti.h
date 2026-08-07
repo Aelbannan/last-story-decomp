@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_COMPOSITEINTENSITYTINTMULTI
 #define SCAFFOLD_ATN_COMPOSITEINTENSITYTINTMULTI
 
+#include "atn/ITextureCompositor.h"
+
 namespace atn {
 class CompositeIntensityTintMulti : public atn::ITextureCompositor {
 public:

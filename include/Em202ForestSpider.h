@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM202FORESTSPIDER
 #define SCAFFOLD_EM202FORESTSPIDER
 
+#include "atn/TaskBase.h"
+
 class Em202ForestSpider : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80272E0C

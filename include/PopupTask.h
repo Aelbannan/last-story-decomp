@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_POPUPTASK
 #define SCAFFOLD_POPUPTASK
 
+#include "atn/TaskBase.h"
+
 class PopupTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8054A924

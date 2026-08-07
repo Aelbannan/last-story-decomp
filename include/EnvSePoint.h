@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ENVSEPOINT
 #define SCAFFOLD_ENVSEPOINT
 
+#include "atn/TaskBase.h"
+
 class EnvSePoint : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803611E8

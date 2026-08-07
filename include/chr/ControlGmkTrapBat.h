@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLGMKTRAPBAT
 #define SCAFFOLD_CHR_CONTROLGMKTRAPBAT
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlGmkTrapBat : public chr::ControlBase {
 public:

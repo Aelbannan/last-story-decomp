@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LOADMATERIAL
 #define SCAFFOLD_ATN_LOADMATERIAL
 
+#include "atn/LoadCore.h"
+
 namespace atn {
 class LoadMaterial : public atn::LoadCore {
 public:

@@ -6,10 +6,21 @@
 #define SCAFFOLD_NW4HBM_UT_TAGPROCESSORBASE_WCHAR_T_
 
 namespace nw4hbm {
+    namespace ut {
+        class Rect;
+    }  // namespace ut
+}  // namespace nw4hbm
+namespace nw4hbm {
+    namespace ut {
+        template <class T> class PrintContext;
+    }  // namespace ut
+}  // namespace nw4hbm
+
+namespace nw4hbm {
 namespace ut {
 class TagProcessorBase_wchar_t_ {
 public:
-    virtual ~TagProcessorBase<wchar_t>();  // slot 0 0x805DAD20
+    virtual ~TagProcessorBase_wchar_t_();  // slot 0 0x805DAD20
     virtual int Process(unsigned short p0, nw4hbm::ut::PrintContext<wchar_t>* p1);  // slot 1 0x805DAD60
     virtual void CalcRect(nw4hbm::ut::Rect* p0, unsigned short p1, nw4hbm::ut::PrintContext<wchar_t>* p2);  // slot 2 0x805DAEC0
 };

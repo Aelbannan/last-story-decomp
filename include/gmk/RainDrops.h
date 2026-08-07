@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_RAINDROPS
 #define SCAFFOLD_GMK_RAINDROPS
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class RainDrops : public atn::TaskBase {
 public:

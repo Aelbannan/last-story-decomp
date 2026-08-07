@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_HOMEBUTTON_GROUPANMCONTROLLER
 #define SCAFFOLD_HOMEBUTTON_GROUPANMCONTROLLER
 
+#include "homebutton/FrameController.h"
+
 namespace homebutton {
 class GroupAnmController : public homebutton::FrameController {
 public:

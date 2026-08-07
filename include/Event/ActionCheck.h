@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONCHECK
 #define SCAFFOLD_EVENT_ACTIONCHECK
 
+#include "atn/SingletonNoStatic_Event/ActionCheck_.h"
+
 namespace Event {
 class ActionCheck : public atn::SingletonNoStatic_Event::ActionCheck_ {
 public:

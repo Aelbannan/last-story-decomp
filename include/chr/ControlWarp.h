@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLWARP
 #define SCAFFOLD_CHR_CONTROLWARP
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlWarp : public chr::ControlBase {
 public:

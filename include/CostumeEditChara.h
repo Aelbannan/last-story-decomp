@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_COSTUMEEDITCHARA
 #define SCAFFOLD_COSTUMEEDITCHARA
 
+#include "atn/TaskBase.h"
+
 class CostumeEditChara : public atn::TaskBase {
 public:
     // candidate method names: End, SetMoveTarget, SetTask

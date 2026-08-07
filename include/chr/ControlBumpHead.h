@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLBUMPHEAD
 #define SCAFFOLD_CHR_CONTROLBUMPHEAD
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlBumpHead : public chr::ControlBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_RAIN
 #define SCAFFOLD_ATN_RAIN
 
+#include "atn/IRender.h"
+
 namespace atn {
 class Rain : public atn::IRender {
 public:

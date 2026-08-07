@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONACTORPOSITION
 #define SCAFFOLD_EVENT_ACTIONACTORPOSITION
 
+#include "atn/SingletonNoStatic_Event/ActionActorPosition_.h"
+
 namespace Event {
 class ActionActorPosition : public atn::SingletonNoStatic_Event::ActionActorPosition_ {
 public:

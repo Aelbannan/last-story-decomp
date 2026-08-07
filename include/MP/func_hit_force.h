@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_HIT_FORCE
 #define SCAFFOLD_MP_FUNC_HIT_FORCE
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_hit_force : public atn::net::FuncMessage {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_SEQUENCEROOT
 #define SCAFFOLD_EVENT_SEQUENCEROOT
 
+#include "atn/TaskBase.h"
+
 namespace Event {
 class SequenceRoot : public atn::TaskBase {
 public:

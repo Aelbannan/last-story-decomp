@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_CONSTANTCURVE
 #define SCAFFOLD_ATN_CONSTANTCURVE
 
+#include "atn/Curve.h"
+
 namespace atn {
 class ConstantCurve : public atn::Curve {
 public:

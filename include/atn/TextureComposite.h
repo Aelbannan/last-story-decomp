@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_TEXTURECOMPOSITE
 #define SCAFFOLD_ATN_TEXTURECOMPOSITE
 
+#include "atn/IRender.h"
+
 namespace atn {
 class TextureComposite : public atn::IRender {
 public:

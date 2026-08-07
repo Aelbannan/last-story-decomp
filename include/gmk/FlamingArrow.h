@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_FLAMINGARROW
 #define SCAFFOLD_GMK_FLAMINGARROW
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class FlamingArrow : public atn::TaskBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MENULOADTASK
 #define SCAFFOLD_MENULOADTASK
 
+#include "atn/TaskBase.h"
+
 class MenuLoadTask : public atn::TaskBase {
 public:
     // candidate method names: SetTask

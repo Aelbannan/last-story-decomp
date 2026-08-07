@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_NP_APPROACH
 #define SCAFFOLD_AI_SCRIPT_AI_NP_APPROACH
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_np_approach : public AI::Script::CharaAi {

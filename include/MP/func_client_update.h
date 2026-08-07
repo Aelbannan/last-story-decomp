@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_CLIENT_UPDATE
 #define SCAFFOLD_MP_FUNC_CLIENT_UPDATE
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_client_update : public atn::net::FuncMessage {
 public:

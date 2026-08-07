@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_POPUP
 #define SCAFFOLD_MP_POPUP
 
+#include "atn/TaskBase.h"
+
 namespace MP {
 class Popup : public atn::TaskBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONCAMERAEFFECT
 #define SCAFFOLD_EVENT_ACTIONCAMERAEFFECT
 
+#include "atn/SingletonNoStatic_Event/ActionCameraEffect_.h"
+
 namespace Event {
 class ActionCameraEffect : public atn::SingletonNoStatic_Event::ActionCameraEffect_ {
 public:

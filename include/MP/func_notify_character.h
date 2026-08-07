@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_NOTIFY_CHARACTER
 #define SCAFFOLD_MP_FUNC_NOTIFY_CHARACTER
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_notify_character : public atn::net::FuncMessage {
 public:

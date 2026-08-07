@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_LOTTASUMMON
 #define SCAFFOLD_GMK_LOTTASUMMON
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class LottaSummon : public atn::TaskBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_VIDEOTHP
 #define SCAFFOLD_ATN_VIDEOTHP
 
+#include "atn/IRender.h"
+
 namespace atn {
 class VideoTHP : public atn::IRender {
 public:

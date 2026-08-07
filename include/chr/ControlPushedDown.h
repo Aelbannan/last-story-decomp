@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLPUSHEDDOWN
 #define SCAFFOLD_CHR_CONTROLPUSHEDDOWN
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlPushedDown : public chr::ControlBase {
 public:

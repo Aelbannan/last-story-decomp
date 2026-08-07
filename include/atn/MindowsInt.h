@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_MINDOWSINT
 #define SCAFFOLD_ATN_MINDOWSINT
 
+#include "atn/MindowsCommon.h"
+
 namespace atn {
 class MindowsInt : public atn::MindowsCommon {
 public:

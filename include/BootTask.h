@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_BOOTTASK
 #define SCAFFOLD_BOOTTASK
 
+#include "atn/TaskBase.h"
+
 class BootTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8010ECF4

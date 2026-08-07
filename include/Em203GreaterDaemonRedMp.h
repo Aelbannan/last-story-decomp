@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM203GREATERDAEMONREDMP
 #define SCAFFOLD_EM203GREATERDAEMONREDMP
 
+#include "atn/TaskBase.h"
+
 class Em203GreaterDaemonRedMp : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802A4A04

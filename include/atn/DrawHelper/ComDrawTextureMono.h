@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_DRAWHELPER_COMDRAWTEXTUREMONO
 #define SCAFFOLD_ATN_DRAWHELPER_COMDRAWTEXTUREMONO
 
+#include "atn/IRender.h"
+
 namespace atn {
 namespace DrawHelper {
 class ComDrawTextureMono : public atn::IRender {

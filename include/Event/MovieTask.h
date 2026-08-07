@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_MOVIETASK
 #define SCAFFOLD_EVENT_MOVIETASK
 
+#include "atn/TaskBase.h"
+
 namespace Event {
 class MovieTask : public atn::TaskBase {
 public:

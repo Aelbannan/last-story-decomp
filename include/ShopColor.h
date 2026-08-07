@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_SHOPCOLOR
 #define SCAFFOLD_SHOPCOLOR
 
+#include "atn/TaskBase.h"
+
 class ShopColor : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80586FD0

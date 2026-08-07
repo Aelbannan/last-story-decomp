@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMETEXTMESSAGEWINDOW
 #define SCAFFOLD_GAMETEXTMESSAGEWINDOW
 
+#include "atn/TaskBase.h"
+
 class GameTextMessageWindow : public atn::TaskBase {
 public:
     // candidate method names: Close, Open, PushNext, SetTask

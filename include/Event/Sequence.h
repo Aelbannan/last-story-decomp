@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_SEQUENCE
 #define SCAFFOLD_EVENT_SEQUENCE
 
+#include "Event/Node.h"
+
 namespace Event {
 class Sequence : public Event::Node {
 public:

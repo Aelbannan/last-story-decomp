@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLWALLUP
 #define SCAFFOLD_CHR_CONTROLWALLUP
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlWallUp : public chr::ControlBase {
 public:

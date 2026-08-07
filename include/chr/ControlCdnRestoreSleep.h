@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCDNRESTORESLEEP
 #define SCAFFOLD_CHR_CONTROLCDNRESTORESLEEP
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlCdnRestoreSleep : public chr::ControlBase {
 public:

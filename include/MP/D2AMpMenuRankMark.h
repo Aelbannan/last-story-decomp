@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_D2AMPMENURANKMARK
 #define SCAFFOLD_MP_D2AMPMENURANKMARK
 
+#include "atn/TaskBase.h"
+
 namespace MP {
 class D2AMpMenuRankMark : public atn::TaskBase {
 public:

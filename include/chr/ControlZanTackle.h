@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLZANTACKLE
 #define SCAFFOLD_CHR_CONTROLZANTACKLE
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlZanTackle : public chr::ControlBase {
 public:

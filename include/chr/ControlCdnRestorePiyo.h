@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCDNRESTOREPIYO
 #define SCAFFOLD_CHR_CONTROLCDNRESTOREPIYO
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlCdnRestorePiyo : public chr::ControlBase {
 public:

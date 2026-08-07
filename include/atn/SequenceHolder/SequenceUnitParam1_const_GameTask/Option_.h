@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_SEQUENCEHOLDER_SEQUENCEUNITPARAM1_CONST_GAMETASK_OPTION_
 #define SCAFFOLD_ATN_SEQUENCEHOLDER_SEQUENCEUNITPARAM1_CONST_GAMETASK_OPTION_
 
+#include "atn/SequenceHolder/SequenceUnitBase.h"
+
 namespace atn {
 namespace SequenceHolder {
 namespace SequenceUnitParam1_const_GameTask {

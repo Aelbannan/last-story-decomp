@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_BUFFER_GUARD02
 #define SCAFFOLD_AI_SCRIPT_AI_BUFFER_GUARD02
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_buffer_guard02 : public AI::Script::CharaAi {

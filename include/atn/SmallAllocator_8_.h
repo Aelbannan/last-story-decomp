@@ -5,8 +5,10 @@
 #ifndef SCAFFOLD_ATN_SMALLALLOCATOR_8_
 #define SCAFFOLD_ATN_SMALLALLOCATOR_8_
 
+#include "atn/IAllocator.h"
+
 namespace atn {
-class SmallAllocator_8_ : public IAllocator {
+class SmallAllocator_8_ : public atn::IAllocator {
 public:
     virtual void vfunc0();  // slot 0 0x80082AC8
     virtual void vfunc1();  // slot 1 0x80083614

@@ -6,6 +6,12 @@
 #define SCAFFOLD_HOMEBUTTON_GUI_EVENTHANDLER
 
 namespace homebutton {
+    namespace gui {
+        class Manager;
+    }  // namespace gui
+}  // namespace homebutton
+
+namespace homebutton {
 namespace gui {
 class EventHandler {
 public:

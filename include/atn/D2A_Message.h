@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_D2A_MESSAGE
 #define SCAFFOLD_ATN_D2A_MESSAGE
 
+#include "atn/D2A_Common.h"
+
 namespace atn {
 class D2A_Message : public atn::D2A_Common {
 public:

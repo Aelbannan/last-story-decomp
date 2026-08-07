@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLDASHATTACK
 #define SCAFFOLD_CHR_CONTROLDASHATTACK
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlDashAttack : public chr::ControlBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_COLLISPHERE
 #define SCAFFOLD_ATN_COLLISPHERE
 
+#include "atn/ColliBase.h"
+
 namespace atn {
 class ColliSphere : public atn::ColliBase {
 public:

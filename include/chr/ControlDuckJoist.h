@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLDUCKJOIST
 #define SCAFFOLD_CHR_CONTROLDUCKJOIST
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlDuckJoist : public chr::ControlBase {
 public:

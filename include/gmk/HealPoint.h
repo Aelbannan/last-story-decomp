@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_HEALPOINT
 #define SCAFFOLD_GMK_HEALPOINT
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class HealPoint : public atn::TaskBase {
 public:

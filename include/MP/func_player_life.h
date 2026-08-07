@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_LIFE
 #define SCAFFOLD_MP_FUNC_PLAYER_LIFE
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_player_life : public atn::net::FuncMessage {
 public:

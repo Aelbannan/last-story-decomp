@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLBREAKOPEN
 #define SCAFFOLD_CHR_CONTROLBREAKOPEN
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlBreakOpen : public chr::ControlBase {
 public:

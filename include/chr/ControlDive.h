@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLDIVE
 #define SCAFFOLD_CHR_CONTROLDIVE
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlDive : public chr::ControlBase {
 public:

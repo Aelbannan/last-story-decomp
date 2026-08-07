@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_OCEAN
 #define SCAFFOLD_GMK_OCEAN
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class Ocean : public atn::TaskBase {
 public:

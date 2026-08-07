@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_FADECOMMON
 #define SCAFFOLD_ATN_FADECOMMON
 
+#include "atn/TaskBase.h"
+
 namespace atn {
 class FadeCommon : public atn::TaskBase {
 public:

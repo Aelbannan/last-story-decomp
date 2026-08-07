@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCAUGHT
 #define SCAFFOLD_CHR_CONTROLCAUGHT
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlCaught : public chr::ControlBase {
 public:

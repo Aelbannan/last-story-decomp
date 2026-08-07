@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLTHROWN
 #define SCAFFOLD_CHR_CONTROLTHROWN
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlThrown : public chr::ControlBase {
 public:

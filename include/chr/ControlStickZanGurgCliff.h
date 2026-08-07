@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLSTICKZANGURGCLIFF
 #define SCAFFOLD_CHR_CONTROLSTICKZANGURGCLIFF
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlStickZanGurgCliff : public chr::ControlBase {
 public:

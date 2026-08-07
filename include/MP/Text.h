@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_TEXT
 #define SCAFFOLD_MP_TEXT
 
+#include "atn/TaskBase.h"
+
 namespace MP {
 class Text : public atn::TaskBase {
 public:

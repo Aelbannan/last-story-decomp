@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_DIALOGHEAD
 #define SCAFFOLD_EVENT_DIALOGHEAD
 
+#include "atn/IRender.h"
+
 namespace Event {
 class DialogHead : public atn::IRender {
 public:

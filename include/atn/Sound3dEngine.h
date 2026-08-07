@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_SOUND3DENGINE
 #define SCAFFOLD_ATN_SOUND3DENGINE
 
+#include "nw4r/snd/detail/Sound3DEngineInterface.h"
+
 namespace atn {
 class Sound3dEngine : public nw4r::snd::detail::Sound3DEngineInterface {
 public:

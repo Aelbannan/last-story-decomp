@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ENEMYTASHA
 #define SCAFFOLD_ENEMYTASHA
 
+#include "atn/TaskBase.h"
+
 class EnemyTasha : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8035B42C

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLWALLSLASH
 #define SCAFFOLD_CHR_CONTROLWALLSLASH
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlWallSlash : public chr::ControlBase {
 public:

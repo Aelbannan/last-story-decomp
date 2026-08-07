@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM403WARLION
 #define SCAFFOLD_EM403WARLION
 
+#include "atn/TaskBase.h"
+
 class Em403WarLion : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80322E10

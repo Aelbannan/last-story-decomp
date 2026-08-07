@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLDIVEINTOWATER
 #define SCAFFOLD_CHR_CONTROLDIVEINTOWATER
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlDiveIntoWater : public chr::ControlBase {
 public:

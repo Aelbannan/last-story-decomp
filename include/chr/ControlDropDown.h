@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLDROPDOWN
 #define SCAFFOLD_CHR_CONTROLDROPDOWN
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlDropDown : public chr::ControlBase {
 public:

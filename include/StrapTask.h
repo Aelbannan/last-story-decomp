@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_STRAPTASK
 #define SCAFFOLD_STRAPTASK
 
+#include "atn/TaskBase.h"
+
 class StrapTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x805A6370

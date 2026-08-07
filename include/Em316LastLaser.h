@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM316LASTLASER
 #define SCAFFOLD_EM316LASTLASER
 
+#include "atn/TaskBase.h"
+
 class Em316LastLaser : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8031B3CC

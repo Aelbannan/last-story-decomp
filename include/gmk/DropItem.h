@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_DROPITEM
 #define SCAFFOLD_GMK_DROPITEM
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class DropItem : public atn::TaskBase {
 public:

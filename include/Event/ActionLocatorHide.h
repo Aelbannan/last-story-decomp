@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONLOCATORHIDE
 #define SCAFFOLD_EVENT_ACTIONLOCATORHIDE
 
+#include "atn/SingletonNoStatic_Event/ActionLocatorHide_.h"
+
 namespace Event {
 class ActionLocatorHide : public atn::SingletonNoStatic_Event::ActionLocatorHide_ {
 public:

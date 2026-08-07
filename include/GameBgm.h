@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMEBGM
 #define SCAFFOLD_GAMEBGM
 
+#include "atn/TaskBase.h"
+
 class GameBgm : public atn::TaskBase {
 public:
     // candidate method names: ChangeBgm, Stop

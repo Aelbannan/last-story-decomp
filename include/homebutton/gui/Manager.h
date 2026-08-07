@@ -5,6 +5,20 @@
 #ifndef SCAFFOLD_HOMEBUTTON_GUI_MANAGER
 #define SCAFFOLD_HOMEBUTTON_GUI_MANAGER
 
+#include "homebutton/gui/Interface.h"
+
+class KPADStatus;
+namespace homebutton {
+    namespace gui {
+        class Component;
+    }  // namespace gui
+}  // namespace homebutton
+namespace homebutton {
+    namespace gui {
+        class EventHandler;
+    }  // namespace gui
+}  // namespace homebutton
+
 namespace homebutton {
 namespace gui {
 class Manager : public homebutton::gui::Interface {

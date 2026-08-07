@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LOADSCENE
 #define SCAFFOLD_ATN_LOADSCENE
 
+#include "atn/LoadCore.h"
+
 namespace atn {
 class LoadScene : public atn::LoadCore {
 public:

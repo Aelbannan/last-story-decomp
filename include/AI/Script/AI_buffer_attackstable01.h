@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_BUFFER_ATTACKSTABLE01
 #define SCAFFOLD_AI_SCRIPT_AI_BUFFER_ATTACKSTABLE01
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_buffer_attackstable01 : public AI::Script::CharaAi {

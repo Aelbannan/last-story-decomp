@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_AUTOMATICDOOR
 #define SCAFFOLD_GMK_AUTOMATICDOOR
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class AutomaticDoor : public atn::TaskBase {
 public:

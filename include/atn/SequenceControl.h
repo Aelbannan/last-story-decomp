@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_SEQUENCECONTROL
 #define SCAFFOLD_ATN_SEQUENCECONTROL
 
+#include "atn/TaskBase.h"
+
 namespace atn {
 class SequenceControl : public atn::TaskBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_SAVEPOINT
 #define SCAFFOLD_GMK_SAVEPOINT
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class SavePoint : public atn::TaskBase {
 public:

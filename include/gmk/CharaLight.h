@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_CHARALIGHT
 #define SCAFFOLD_GMK_CHARALIGHT
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class CharaLight : public atn::TaskBase {
 public:

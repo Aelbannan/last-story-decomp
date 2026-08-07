@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_D2ACOMMONDIALOG
 #define SCAFFOLD_MP_D2ACOMMONDIALOG
 
+#include "atn/TaskBase.h"
+
 namespace MP {
 class D2ACommonDialog : public atn::TaskBase {
 public:

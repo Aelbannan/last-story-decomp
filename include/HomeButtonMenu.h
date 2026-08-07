@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_HOMEBUTTONMENU
 #define SCAFFOLD_HOMEBUTTONMENU
 
+#include "atn/IRender.h"
+
 class HomeButtonMenu : public atn::IRender {
 public:
     virtual void vfunc0();  // slot 0 0x804406C4

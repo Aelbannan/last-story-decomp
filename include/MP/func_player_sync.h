@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_SYNC
 #define SCAFFOLD_MP_FUNC_PLAYER_SYNC
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_player_sync : public atn::net::FuncMessage {
 public:

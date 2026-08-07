@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONACTORHEADING
 #define SCAFFOLD_EVENT_ACTIONACTORHEADING
 
+#include "atn/SingletonNoStatic_Event/ActionActorHeading_.h"
+
 namespace Event {
 class ActionActorHeading : public atn::SingletonNoStatic_Event::ActionActorHeading_ {
 public:

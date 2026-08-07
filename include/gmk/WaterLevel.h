@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_WATERLEVEL
 #define SCAFFOLD_GMK_WATERLEVEL
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class WaterLevel : public atn::TaskBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLBACKSTEP
 #define SCAFFOLD_CHR_CONTROLBACKSTEP
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlBackStep : public chr::ControlBase {
 public:

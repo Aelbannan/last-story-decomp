@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_SYNCALLMESSAGE_LOBBY_HOST
 #define SCAFFOLD_MP_FUNC_SYNCALLMESSAGE_LOBBY_HOST
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_syncallmessage_lobby_host : public atn::net::FuncMessage {
 public:

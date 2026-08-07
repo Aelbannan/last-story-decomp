@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONACTORFACIAL
 #define SCAFFOLD_EVENT_ACTIONACTORFACIAL
 
+#include "atn/SingletonNoStatic_Event/ActionActorFacial_.h"
+
 namespace Event {
 class ActionActorFacial : public atn::SingletonNoStatic_Event::ActionActorFacial_ {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONCUTADJUST
 #define SCAFFOLD_EVENT_ACTIONCUTADJUST
 
+#include "atn/SingletonNoStatic_Event/ActionCutAdjust_.h"
+
 namespace Event {
 class ActionCutAdjust : public atn::SingletonNoStatic_Event::ActionCutAdjust_ {
 public:

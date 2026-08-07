@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLDETECT
 #define SCAFFOLD_CHR_CONTROLDETECT
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlDetect : public chr::ControlBase {
 public:

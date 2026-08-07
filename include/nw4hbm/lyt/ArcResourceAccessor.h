@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_NW4HBM_LYT_ARCRESOURCEACCESSOR
 #define SCAFFOLD_NW4HBM_LYT_ARCRESOURCEACCESSOR
 
+#include "nw4hbm/lyt/ResourceAccessor.h"
+
 namespace nw4hbm {
 namespace lyt {
 class ArcResourceAccessor : public nw4hbm::lyt::ResourceAccessor {

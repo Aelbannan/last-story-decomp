@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLQUARKSEIRENATTACK
 #define SCAFFOLD_CHR_CONTROLQUARKSEIRENATTACK
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlQuarkSeirenAttack : public chr::ControlBase {
 public:

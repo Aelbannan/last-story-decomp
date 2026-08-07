@@ -340,6 +340,110 @@ config.progress_report_args = [
     # "--config functionRelocDiffs=data_value",
 ]
 
+
+
+
+
+
+
+# ==== BEGIN GENERATED: named TU objects ====
+config.libs.append({
+    "lib": "game",
+    "mw_version": "GC/3.0a5.2",
+    "cflags": cflags_base,
+    "progress_category": "game",
+    "objects": [
+        Object(NonMatching, "AI/Script/AI_archer_attack01.cpp"),
+        Object(NonMatching, "Arms.cpp"),
+        Object(NonMatching, "EquipItemData.cpp"),
+        Object(NonMatching, "Event/Action.cpp"),
+        Object(NonMatching, "Event/ActionActorEyes.cpp"),
+        Object(NonMatching, "Event/ActionActorHeading.cpp"),
+        Object(NonMatching, "Event/ActionActorMaterial.cpp"),
+        Object(NonMatching, "Event/ActionActorNode.cpp"),
+        Object(NonMatching, "Event/ActionActorPosition.cpp"),
+        Object(NonMatching, "Event/ActionActorSetting.cpp"),
+        Object(NonMatching, "Event/ActionAnimationPlay.cpp"),
+        Object(NonMatching, "Event/ActionCameraChange.cpp"),
+        Object(NonMatching, "Event/ActionCameraEffect.cpp"),
+        Object(NonMatching, "Event/ActionCameraInertia.cpp"),
+        Object(NonMatching, "Event/ActionCameraMode.cpp"),
+        Object(NonMatching, "Event/ActionCameraSetting.cpp"),
+        Object(NonMatching, "Event/ActionCheck.cpp"),
+        Object(NonMatching, "Event/ActionCloudMap.cpp"),
+        Object(NonMatching, "Event/ActionColorMatrix.cpp"),
+        Object(NonMatching, "Event/ActionCutAdjust.cpp"),
+        Object(NonMatching, "Event/ActionGameSetting.cpp"),
+        Object(NonMatching, "Event/ActionMessageChoice.cpp"),
+        Object(NonMatching, "Event/ActionMessagePrint.cpp"),
+        Object(NonMatching, "Event/ActionMoviePlay.cpp"),
+        Object(NonMatching, "Event/ActionMultiAudio.cpp"),
+        Object(NonMatching, "Event/ActionSoundPlay.cpp"),
+        Object(NonMatching, "Event/Actor.cpp"),
+        Object(NonMatching, "Event/AnimationData.cpp"),
+        Object(NonMatching, "Event/BehaviorFollow.cpp"),
+        Object(NonMatching, "Event/BehaviorGesture.cpp"),
+        Object(NonMatching, "Event/BehaviorMoveTo.cpp"),
+        Object(NonMatching, "Event/CameraData.cpp"),
+        Object(NonMatching, "Event/EffectData.cpp"),
+        Object(NonMatching, "Event/ModelData.cpp"),
+        Object(NonMatching, "Event/MotionData.cpp"),
+        Object(NonMatching, "Event/MovieData.cpp"),
+        Object(NonMatching, "Event/PoseData.cpp"),
+        Object(NonMatching, "MP/CryptMP.cpp"),
+        Object(NonMatching, "MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_FRIEND.cpp"),
+        Object(NonMatching, "MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_NEAR.cpp"),
+        Object(NonMatching, "MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_TOP.cpp"),
+        Object(NonMatching, "MP/func_enter_setting.cpp"),
+        Object(NonMatching, "__init_cpp_exceptions.cpp"),
+        Object(NonMatching, "atn/AABBTree.cpp"),
+        Object(NonMatching, "atn/CompositeIntensityTintMulti.cpp"),
+        Object(NonMatching, "atn/D2A_Common.cpp"),
+        Object(NonMatching, "atn/D2A_Data.cpp"),
+        Object(NonMatching, "atn/D2A_Texture.cpp"),
+        Object(NonMatching, "atn/DLAllocator.cpp"),
+        Object(NonMatching, "atn/ModelInstance.cpp"),
+        Object(NonMatching, "atn/OperatorNode.cpp"),
+        Object(NonMatching, "atn/ParseTree.cpp"),
+        Object(NonMatching, "atn/Polynomial2Curve.cpp"),
+        Object(NonMatching, "atn/SequenceControl.cpp"),
+        Object(NonMatching, "atn/SequenceHolder/SequenceUnit.cpp"),
+        Object(NonMatching, "atn/SequenceHolder/SequenceUnitParam1_const_GameLoad_bd6428fb.cpp"),
+        Object(NonMatching, "atn/SoftKeyboardBase_wchar_t__0_.cpp"),
+        Object(NonMatching, "atn/TextureCacheManager4x128.cpp"),
+        Object(NonMatching, "atn/ValueNode.cpp"),
+        Object(NonMatching, "atn/VariableNode.cpp"),
+        Object(NonMatching, "atn/net/PPDATAR.cpp"),
+        Object(NonMatching, "atn/net/PPDATAU.cpp"),
+        Object(NonMatching, "db/GrowthParseGlobal.cpp"),
+        Object(NonMatching, "dwc_lanmatch.c"),
+        Object(NonMatching, "homebutton/GroupAnmController.cpp"),
+        Object(NonMatching, "ncdsystem.c"),
+        Object(NonMatching, "nw4hbm/lyt/AnimTransformBasic.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/Layout.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/Material.cpp"),
+        Object(NonMatching, "nw4hbm/ut/TagProcessorBase_char_.cpp"),
+        Object(NonMatching, "nw4hbm/ut/TagProcessorBase_wchar_t_.cpp"),
+        Object(NonMatching, "nw4hbm/ut/detail/ResFontBase.cpp"),
+        Object(NonMatching, "nw4r/snd/SoundArchivePlayer.cpp"),
+        Object(NonMatching, "os/OSPlayTime.c"),
+        Object(NonMatching, "os/OSReset.c"),
+        Object(NonMatching, "os/OSStateTM.c"),
+        Object(NonMatching, "snd/DvdSoundArchive.cpp"),
+        Object(NonMatching, "snd/SoundArchive.cpp"),
+        Object(NonMatching, "std/bad_alloc.cpp"),
+        Object(NonMatching, "std/bad_exception.cpp"),
+        Object(NonMatching, "std/ctype_char_.cpp"),
+        Object(NonMatching, "std/ios_base/failure.cpp"),
+        Object(NonMatching, "std/logic_error.cpp"),
+        Object(NonMatching, "std/num_put_char__std/ostreambuf_iterator_char__std/_0e2c2231.cpp"),
+        Object(NonMatching, "std/numpunct_char_.cpp"),
+        Object(NonMatching, "std/runtime_error.cpp"),
+        Object(NonMatching, "std/tr1/detail/shared_ptr_deleter_char__std/detail/d_a25d18d5.cpp"),
+    ],
+})
+# ==== END GENERATED: named TU objects ====
+
 if args.mode == "configure":
     # Write build.ninja and objdiff.json
     generate_build(config)
@@ -348,3 +452,5 @@ elif args.mode == "progress":
     calculate_progress(config)
 else:
     sys.exit("Unknown mode: " + args.mode)
+
+

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LAYERREFLECT
 #define SCAFFOLD_ATN_LAYERREFLECT
 
+#include "atn/IRenderLayer.h"
+
 namespace atn {
 class LayerReflect : public atn::IRenderLayer {
 public:

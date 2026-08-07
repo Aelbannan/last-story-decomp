@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_RULE_PLAYER_NUMBER
 #define SCAFFOLD_MP_FUNC_RULE_PLAYER_NUMBER
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_rule_player_number : public atn::net::FuncMessage {
 public:

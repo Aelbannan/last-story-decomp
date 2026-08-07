@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLSTICKSWORDSP
 #define SCAFFOLD_CHR_CONTROLSTICKSWORDSP
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlStickSwordSp : public chr::ControlBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_MOTIONOBJECT
 #define SCAFFOLD_GMK_MOTIONOBJECT
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class MotionObject : public atn::TaskBase {
 public:

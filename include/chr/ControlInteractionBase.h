@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLINTERACTIONBASE
 #define SCAFFOLD_CHR_CONTROLINTERACTIONBASE
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlInteractionBase : public chr::ControlBase {
 public:

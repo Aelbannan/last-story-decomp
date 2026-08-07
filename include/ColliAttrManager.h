@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_COLLIATTRMANAGER
 #define SCAFFOLD_COLLIATTRMANAGER
 
+#include "atn/TaskBase.h"
+
 class ColliAttrManager : public atn::TaskBase {
 public:
     // candidate method names: CreateColliAttrListFromMapID, SetTask

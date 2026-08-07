@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_JACKAL01
 #define SCAFFOLD_AI_SCRIPT_AI_JACKAL01
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_jackal01 : public AI::Script::CharaAi {

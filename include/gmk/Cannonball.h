@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_CANNONBALL
 #define SCAFFOLD_GMK_CANNONBALL
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class Cannonball : public atn::TaskBase {
 public:

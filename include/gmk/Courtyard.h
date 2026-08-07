@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_COURTYARD
 #define SCAFFOLD_GMK_COURTYARD
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class Courtyard : public atn::TaskBase {
 public:

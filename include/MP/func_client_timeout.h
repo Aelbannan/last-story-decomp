@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_CLIENT_TIMEOUT
 #define SCAFFOLD_MP_FUNC_CLIENT_TIMEOUT
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_client_timeout : public atn::net::FuncMessage {
 public:

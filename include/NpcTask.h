@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_NPCTASK
 #define SCAFFOLD_NPCTASK
 
+#include "atn/TaskBase.h"
+
 class NpcTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80547D20

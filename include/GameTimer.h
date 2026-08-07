@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMETIMER
 #define SCAFFOLD_GAMETIMER
 
+#include "atn/TaskBase.h"
+
 class GameTimer : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803CE550

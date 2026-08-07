@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_BOT_ON_TEAM
 #define SCAFFOLD_MP_FUNC_BOT_ON_TEAM
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_bot_on_team : public atn::net::FuncMessage {
 public:

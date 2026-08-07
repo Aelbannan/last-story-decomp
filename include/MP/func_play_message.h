@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_PLAY_MESSAGE
 #define SCAFFOLD_MP_FUNC_PLAY_MESSAGE
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_play_message : public atn::net::FuncMessage {
 public:

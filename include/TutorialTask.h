@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_TUTORIALTASK
 #define SCAFFOLD_TUTORIALTASK
 
+#include "atn/TaskBase.h"
+
 class TutorialTask : public atn::TaskBase {
 public:
     // candidate method names: SetTask, Start

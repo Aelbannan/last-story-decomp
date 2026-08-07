@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLHITBACKBULLET
 #define SCAFFOLD_CHR_CONTROLHITBACKBULLET
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlHitBackBullet : public chr::ControlBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM001NECROMANCER
 #define SCAFFOLD_EM001NECROMANCER
 
+#include "atn/TaskBase.h"
+
 class Em001Necromancer : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802446F0

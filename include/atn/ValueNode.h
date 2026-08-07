@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_VALUENODE
 #define SCAFFOLD_ATN_VALUENODE
 
+#include "atn/BaseNode.h"
+
 namespace atn {
 class ValueNode : public atn::BaseNode {
 public:

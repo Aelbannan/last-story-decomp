@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_COFFIN
 #define SCAFFOLD_GMK_COFFIN
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class Coffin : public atn::TaskBase {
 public:

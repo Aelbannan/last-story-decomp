@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLGUARDED
 #define SCAFFOLD_CHR_CONTROLGUARDED
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlGuarded : public chr::ControlBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCDNRESTORESTONE
 #define SCAFFOLD_CHR_CONTROLCDNRESTORESTONE
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlCdnRestoreStone : public chr::ControlBase {
 public:

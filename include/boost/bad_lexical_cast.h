@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_BOOST_BAD_LEXICAL_CAST
 #define SCAFFOLD_BOOST_BAD_LEXICAL_CAST
 
+#include "std/exception.h"
+
 namespace boost {
 class bad_lexical_cast : public std::exception {
 public:

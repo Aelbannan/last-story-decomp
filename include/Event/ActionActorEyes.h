@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONACTOREYES
 #define SCAFFOLD_EVENT_ACTIONACTOREYES
 
+#include "atn/SingletonNoStatic_Event/ActionActorEyes_.h"
+
 namespace Event {
 class ActionActorEyes : public atn::SingletonNoStatic_Event::ActionActorEyes_ {
 public:

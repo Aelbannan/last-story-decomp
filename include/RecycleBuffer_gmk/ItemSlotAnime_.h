@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_RECYCLEBUFFER_GMK_ITEMSLOTANIME_
 #define SCAFFOLD_RECYCLEBUFFER_GMK_ITEMSLOTANIME_
 
+#include "atn/TaskBase.h"
+
 namespace RecycleBuffer_gmk {
 class ItemSlotAnime_ : public atn::TaskBase {
 public:

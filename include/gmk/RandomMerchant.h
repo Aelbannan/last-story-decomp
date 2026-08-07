@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_RANDOMMERCHANT
 #define SCAFFOLD_GMK_RANDOMMERCHANT
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class RandomMerchant : public atn::TaskBase {
 public:

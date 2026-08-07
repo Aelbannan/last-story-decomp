@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MAPPARTSGIMMICKLOC
 #define SCAFFOLD_MAPPARTSGIMMICKLOC
 
+#include "atn/TaskBase.h"
+
 class MapPartsGimmickLoc : public atn::TaskBase {
 public:
     // candidate method names: SetAreaEffConfig, SetTask

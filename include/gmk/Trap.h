@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_TRAP
 #define SCAFFOLD_GMK_TRAP
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class Trap : public atn::TaskBase {
 public:

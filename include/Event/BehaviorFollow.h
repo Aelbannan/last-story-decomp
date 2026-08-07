@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_BEHAVIORFOLLOW
 #define SCAFFOLD_EVENT_BEHAVIORFOLLOW
 
+#include "atn/Singleton_Event/BehaviorFollow_.h"
+
 namespace Event {
 class BehaviorFollow : public atn::Singleton_Event::BehaviorFollow_ {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLGMKBREAKARMOR
 #define SCAFFOLD_CHR_CONTROLGMKBREAKARMOR
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlGmkBreakArmor : public chr::ControlBase {
 public:

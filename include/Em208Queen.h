@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM208QUEEN
 #define SCAFFOLD_EM208QUEEN
 
+#include "atn/TaskBase.h"
+
 class Em208Queen : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802C7CBC

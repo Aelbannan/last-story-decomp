@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_TEXTURECOMPOSITEMASKINTENSITYSINGLE
 #define SCAFFOLD_ATN_TEXTURECOMPOSITEMASKINTENSITYSINGLE
 
+#include "atn/TextureCompositeCommand.h"
+
 namespace atn {
 class TextureCompositeMaskIntensitySingle : public atn::TextureCompositeCommand {
 public:

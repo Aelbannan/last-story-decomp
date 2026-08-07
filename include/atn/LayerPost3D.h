@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LAYERPOST3D
 #define SCAFFOLD_ATN_LAYERPOST3D
 
+#include "atn/IRenderLayer.h"
+
 namespace atn {
 class LayerPost3D : public atn::IRenderLayer {
 public:

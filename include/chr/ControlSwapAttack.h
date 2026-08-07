@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLSWAPATTACK
 #define SCAFFOLD_CHR_CONTROLSWAPATTACK
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlSwapAttack : public chr::ControlBase {
 public:

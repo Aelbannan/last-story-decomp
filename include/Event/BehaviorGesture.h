@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_BEHAVIORGESTURE
 #define SCAFFOLD_EVENT_BEHAVIORGESTURE
 
+#include "atn/Singleton_Event/BehaviorGesture_.h"
+
 namespace Event {
 class BehaviorGesture : public atn::Singleton_Event::BehaviorGesture_ {
 public:

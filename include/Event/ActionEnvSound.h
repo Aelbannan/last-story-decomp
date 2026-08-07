@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONENVSOUND
 #define SCAFFOLD_EVENT_ACTIONENVSOUND
 
+#include "atn/SingletonNoStatic_Event/ActionEnvSound_.h"
+
 namespace Event {
 class ActionEnvSound : public atn::SingletonNoStatic_Event::ActionEnvSound_ {
 public:

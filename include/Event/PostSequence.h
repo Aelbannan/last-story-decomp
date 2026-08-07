@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_POSTSEQUENCE
 #define SCAFFOLD_EVENT_POSTSEQUENCE
 
+#include "atn/TaskBase.h"
+
 namespace Event {
 class PostSequence : public atn::TaskBase {
 public:

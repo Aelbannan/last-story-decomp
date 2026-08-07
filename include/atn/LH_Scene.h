@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LH_SCENE
 #define SCAFFOLD_ATN_LH_SCENE
 
+#include "atn/LoadHandle.h"
+
 namespace atn {
 class LH_Scene : public atn::LoadHandle {
 public:

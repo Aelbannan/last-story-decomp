@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_GMKCHARA
 #define SCAFFOLD_GMK_GMKCHARA
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class GmkChara : public atn::TaskBase {
 public:

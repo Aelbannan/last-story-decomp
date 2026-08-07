@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LH_EFP
 #define SCAFFOLD_ATN_LH_EFP
 
+#include "atn/LoadHandle.h"
+
 namespace atn {
 class LH_Efp : public atn::LoadHandle {
 public:

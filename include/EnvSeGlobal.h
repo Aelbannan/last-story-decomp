@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ENVSEGLOBAL
 #define SCAFFOLD_ENVSEGLOBAL
 
+#include "atn/TaskBase.h"
+
 class EnvSeGlobal : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80362D90

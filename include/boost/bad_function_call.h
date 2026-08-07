@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_BOOST_BAD_FUNCTION_CALL
 #define SCAFFOLD_BOOST_BAD_FUNCTION_CALL
 
+#include "std/exception.h"
+
 namespace boost {
 class bad_function_call : public std::exception {
 public:

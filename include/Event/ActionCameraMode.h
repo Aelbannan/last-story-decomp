@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONCAMERAMODE
 #define SCAFFOLD_EVENT_ACTIONCAMERAMODE
 
+#include "atn/SingletonNoStatic_Event/ActionCameraMode_.h"
+
 namespace Event {
 class ActionCameraMode : public atn::SingletonNoStatic_Event::ActionCameraMode_ {
 public:

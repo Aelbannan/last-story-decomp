@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_PBONEBASIC
 #define SCAFFOLD_ATN_PBONEBASIC
 
+#include "atn/PBoneInterface.h"
+
 namespace atn {
 class PBoneBasic : public atn::PBoneInterface {
 public:

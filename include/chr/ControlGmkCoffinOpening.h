@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLGMKCOFFINOPENING
 #define SCAFFOLD_CHR_CONTROLGMKCOFFINOPENING
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlGmkCoffinOpening : public chr::ControlBase {
 public:

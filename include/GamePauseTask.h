@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMEPAUSETASK
 #define SCAFFOLD_GAMEPAUSETASK
 
+#include "atn/TaskBase.h"
+
 class GamePauseTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80376A0C

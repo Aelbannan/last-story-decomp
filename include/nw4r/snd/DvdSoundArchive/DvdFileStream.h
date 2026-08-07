@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_NW4R_SND_DVDSOUNDARCHIVE_DVDFILESTREAM
 #define SCAFFOLD_NW4R_SND_DVDSOUNDARCHIVE_DVDFILESTREAM
 
+#include "nw4r/ut/IOStream.h"
+
 namespace nw4r {
 namespace snd {
 namespace DvdSoundArchive {

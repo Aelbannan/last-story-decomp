@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_STD_CTYPE_WCHAR_T_
 #define SCAFFOLD_STD_CTYPE_WCHAR_T_
 
+#include "std/ctype_base.h"
+
 namespace std {
 class ctype_wchar_t_ : public std::ctype_base {
 public:

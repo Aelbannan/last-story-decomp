@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLTHRUST
 #define SCAFFOLD_CHR_CONTROLTHRUST
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlThrust : public chr::ControlBase {
 public:

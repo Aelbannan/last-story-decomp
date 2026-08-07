@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLALLEYWAY
 #define SCAFFOLD_CHR_CONTROLALLEYWAY
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlAlleyWay : public chr::ControlBase {
 public:

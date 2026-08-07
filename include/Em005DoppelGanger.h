@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM005DOPPELGANGER
 #define SCAFFOLD_EM005DOPPELGANGER
 
+#include "atn/TaskBase.h"
+
 class Em005DoppelGanger : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80250D90

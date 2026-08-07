@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONACTORSETTING
 #define SCAFFOLD_EVENT_ACTIONACTORSETTING
 
+#include "atn/SingletonNoStatic_Event/ActionActorSetting_.h"
+
 namespace Event {
 class ActionActorSetting : public atn::SingletonNoStatic_Event::ActionActorSetting_ {
 public:

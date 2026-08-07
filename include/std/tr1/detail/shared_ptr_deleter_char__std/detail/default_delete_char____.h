@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_STD_TR1_DETAIL_SHARED_PTR_DELETER_CHAR__STD_DETAIL_DEFAULT_DELETE_CHAR____
 #define SCAFFOLD_STD_TR1_DETAIL_SHARED_PTR_DELETER_CHAR__STD_DETAIL_DEFAULT_DELETE_CHAR____
 
+#include "std/tr1/detail/shared_ptr_deleter_common.h"
+
 namespace std {
 namespace tr1 {
 namespace detail {

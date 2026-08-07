@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM303KRAKENFOOT
 #define SCAFFOLD_EM303KRAKENFOOT
 
+#include "atn/TaskBase.h"
+
 class Em303KrakenFoot : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802E2270

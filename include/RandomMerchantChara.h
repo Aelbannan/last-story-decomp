@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_RANDOMMERCHANTCHARA
 #define SCAFFOLD_RANDOMMERCHANTCHARA
 
+#include "atn/TaskBase.h"
+
 class RandomMerchantChara : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80432C90

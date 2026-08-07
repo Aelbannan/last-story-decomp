@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_NP_FOLLOW_PLAYER
 #define SCAFFOLD_AI_SCRIPT_AI_NP_FOLLOW_PLAYER
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_np_follow_player : public AI::Script::CharaAi {

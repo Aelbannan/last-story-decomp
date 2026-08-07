@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLMATHOLD
 #define SCAFFOLD_CHR_CONTROLMATHOLD
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlMatHold : public chr::ControlBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_SPARKCUBE
 #define SCAFFOLD_GMK_SPARKCUBE
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class SparkCube : public atn::TaskBase {
 public:

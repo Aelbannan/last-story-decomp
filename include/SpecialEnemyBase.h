@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_SPECIALENEMYBASE
 #define SCAFFOLD_SPECIALENEMYBASE
 
+#include "atn/TaskBase.h"
+
 class SpecialEnemyBase : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x805A3D00

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_STATUS
 #define SCAFFOLD_MP_FUNC_PLAYER_STATUS
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_player_status : public atn::net::FuncMessage {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMEVOICE
 #define SCAFFOLD_GAMEVOICE
 
+#include "atn/TaskBase.h"
+
 class GameVoice : public atn::TaskBase {
 public:
     // candidate method names: SetTask, StopAll

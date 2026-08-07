@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_LIBRARYTASK
 #define SCAFFOLD_LIBRARYTASK
 
+#include "atn/TaskBase.h"
+
 class LibraryTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80469144

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM003LESSERDAEMON
 #define SCAFFOLD_EM003LESSERDAEMON
 
+#include "atn/TaskBase.h"
+
 class Em003LesserDaemon : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8024AB20

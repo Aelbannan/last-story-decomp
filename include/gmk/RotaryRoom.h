@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_ROTARYROOM
 #define SCAFFOLD_GMK_ROTARYROOM
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class RotaryRoom : public atn::TaskBase {
 public:

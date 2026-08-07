@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_WARP
 #define SCAFFOLD_MP_FUNC_PLAYER_WARP
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_player_warp : public atn::net::FuncMessage {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLTHRUSTFORGHOUL
 #define SCAFFOLD_CHR_CONTROLTHRUSTFORGHOUL
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlThrustForGhoul : public chr::ControlBase {
 public:

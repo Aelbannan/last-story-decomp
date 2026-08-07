@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_RANDOMITEM
 #define SCAFFOLD_GMK_RANDOMITEM
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class RandomItem : public atn::TaskBase {
 public:

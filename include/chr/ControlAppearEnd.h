@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLAPPEAREND
 #define SCAFFOLD_CHR_CONTROLAPPEAREND
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlAppearEnd : public chr::ControlBase {
 public:

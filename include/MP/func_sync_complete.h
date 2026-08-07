@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_SYNC_COMPLETE
 #define SCAFFOLD_MP_FUNC_SYNC_COMPLETE
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_sync_complete : public atn::net::FuncMessage {
 public:

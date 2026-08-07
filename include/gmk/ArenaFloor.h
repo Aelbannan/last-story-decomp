@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_ARENAFLOOR
 #define SCAFFOLD_GMK_ARENAFLOOR
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class ArenaFloor : public atn::TaskBase {
 public:

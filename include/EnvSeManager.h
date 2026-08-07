@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ENVSEMANAGER
 #define SCAFFOLD_ENVSEMANAGER
 
+#include "atn/TaskBase.h"
+
 class EnvSeManager : public atn::TaskBase {
 public:
     // candidate method names: IsLoading, LoadRequest, SetTask, Start

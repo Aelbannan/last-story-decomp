@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLSITTING
 #define SCAFFOLD_CHR_CONTROLSITTING
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlSitting : public chr::ControlBase {
 public:

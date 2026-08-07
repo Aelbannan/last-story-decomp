@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_EM_BRIDGE_ARCHER
 #define SCAFFOLD_AI_SCRIPT_AI_EM_BRIDGE_ARCHER
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_em_bridge_archer : public AI::Script::CharaAi {

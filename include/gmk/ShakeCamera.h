@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_SHAKECAMERA
 #define SCAFFOLD_GMK_SHAKECAMERA
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class ShakeCamera : public atn::TaskBase {
 public:

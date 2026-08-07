@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONCOLORMATRIX
 #define SCAFFOLD_EVENT_ACTIONCOLORMATRIX
 
+#include "atn/SingletonNoStatic_Event/ActionColorMatrix_.h"
+
 namespace Event {
 class ActionColorMatrix : public atn::SingletonNoStatic_Event::ActionColorMatrix_ {
 public:

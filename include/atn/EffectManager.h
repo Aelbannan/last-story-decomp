@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_EFFECTMANAGER
 #define SCAFFOLD_ATN_EFFECTMANAGER
 
+#include "atn/IRender.h"
+
 namespace atn {
 class EffectManager : public atn::IRender {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MAPPARTSAREA
 #define SCAFFOLD_MAPPARTSAREA
 
+#include "atn/TaskBase.h"
+
 class MapPartsArea : public atn::TaskBase {
 public:
     // candidate method names: ParseScene, SetTask

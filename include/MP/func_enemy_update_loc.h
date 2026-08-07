@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_ENEMY_UPDATE_LOC
 #define SCAFFOLD_MP_FUNC_ENEMY_UPDATE_LOC
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_enemy_update_loc : public atn::net::FuncMessage {
 public:

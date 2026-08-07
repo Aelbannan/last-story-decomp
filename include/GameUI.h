@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMEUI
 #define SCAFFOLD_GAMEUI
 
+#include "atn/TaskBase.h"
+
 class GameUI : public atn::TaskBase {
 public:
     // candidate method names: Order, StartItemGet

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_EFFECTDATA
 #define SCAFFOLD_EVENT_EFFECTDATA
 
+#include "Event/CommonData.h"
+
 namespace Event {
 class EffectData : public Event::CommonData {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_D3ANIMEINSTANCE
 #define SCAFFOLD_ATN_D3ANIMEINSTANCE
 
+#include "atn/TaskBase.h"
+
 namespace atn {
 class D3AnimeInstance : public atn::TaskBase {
 public:

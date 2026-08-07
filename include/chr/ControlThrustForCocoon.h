@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLTHRUSTFORCOCOON
 #define SCAFFOLD_CHR_CONTROLTHRUSTFORCOCOON
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlThrustForCocoon : public chr::ControlBase {
 public:

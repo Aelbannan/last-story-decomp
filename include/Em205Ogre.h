@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM205OGRE
 #define SCAFFOLD_EM205OGRE
 
+#include "atn/TaskBase.h"
+
 class Em205Ogre : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802BA898

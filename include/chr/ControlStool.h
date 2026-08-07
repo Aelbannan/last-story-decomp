@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLSTOOL
 #define SCAFFOLD_CHR_CONTROLSTOOL
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlStool : public chr::ControlBase {
 public:

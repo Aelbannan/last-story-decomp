@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLABSORBEDHPRELEASED
 #define SCAFFOLD_CHR_CONTROLABSORBEDHPRELEASED
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlAbsorbedHPReleased : public chr::ControlBase {
 public:

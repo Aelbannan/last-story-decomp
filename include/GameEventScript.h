@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMEEVENTSCRIPT
 #define SCAFFOLD_GAMEEVENTSCRIPT
 
+#include "atn/TaskBase.h"
+
 class GameEventScript : public atn::TaskBase {
 public:
     // candidate method names: SetRecordLog

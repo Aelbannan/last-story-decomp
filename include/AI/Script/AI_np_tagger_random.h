@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_NP_TAGGER_RANDOM
 #define SCAFFOLD_AI_SCRIPT_AI_NP_TAGGER_RANDOM
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_np_tagger_random : public AI::Script::CharaAi {

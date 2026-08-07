@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_PACKETPACKMP
 #define SCAFFOLD_MP_PACKETPACKMP
 
+#include "atn/SingletonNoStatic_MP/PacketPackMP_.h"
+
 namespace MP {
 class PacketPackMP : public atn::SingletonNoStatic_MP::PacketPackMP_ {
 public:

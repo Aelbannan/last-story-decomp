@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_LANDMINE
 #define SCAFFOLD_GMK_LANDMINE
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class LandMine : public atn::TaskBase {
 public:

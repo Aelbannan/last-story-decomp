@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_ITEMSLOTANIMEBUFFER
 #define SCAFFOLD_GMK_ITEMSLOTANIMEBUFFER
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class ItemSlotAnimeBuffer : public atn::TaskBase {
 public:

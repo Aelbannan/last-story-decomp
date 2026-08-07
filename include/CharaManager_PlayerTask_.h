@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHARAMANAGER_PLAYERTASK_
 #define SCAFFOLD_CHARAMANAGER_PLAYERTASK_
 
+#include "atn/TaskBase.h"
+
 class CharaManager_PlayerTask_ : public atn::TaskBase {
 public:
     // candidate method names: GetCharaBottom, GetCharaTop, GetIndexChara

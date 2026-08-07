@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLDETECTHATEATT
 #define SCAFFOLD_CHR_CONTROLDETECTHATEATT
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlDetectHateAtt : public chr::ControlBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLAPPEARSKELTON
 #define SCAFFOLD_CHR_CONTROLAPPEARSKELTON
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlAppearSkelton : public chr::ControlBase {
 public:

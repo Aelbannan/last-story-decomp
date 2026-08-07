@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_MAGIC_GUARD01_2
 #define SCAFFOLD_AI_SCRIPT_AI_MAGIC_GUARD01_2
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_magic_guard01_2 : public AI::Script::CharaAi {

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTOR
 #define SCAFFOLD_EVENT_ACTOR
 
+#include "Event/CommonData.h"
+
 namespace Event {
 class Actor : public Event::CommonData {
 public:

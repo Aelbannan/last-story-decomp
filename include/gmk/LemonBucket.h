@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_LEMONBUCKET
 #define SCAFFOLD_GMK_LEMONBUCKET
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class LemonBucket : public atn::TaskBase {
 public:

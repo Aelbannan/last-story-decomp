@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_SINUSCURVE
 #define SCAFFOLD_ATN_SINUSCURVE
 
+#include "atn/Curve.h"
+
 namespace atn {
 class SinusCurve : public atn::Curve {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONCLOUDMAP
 #define SCAFFOLD_EVENT_ACTIONCLOUDMAP
 
+#include "atn/SingletonNoStatic_Event/ActionCloudMap_.h"
+
 namespace Event {
 class ActionCloudMap : public atn::SingletonNoStatic_Event::ActionCloudMap_ {
 public:

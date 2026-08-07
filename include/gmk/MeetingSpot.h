@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_MEETINGSPOT
 #define SCAFFOLD_GMK_MEETINGSPOT
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class MeetingSpot : public atn::TaskBase {
 public:

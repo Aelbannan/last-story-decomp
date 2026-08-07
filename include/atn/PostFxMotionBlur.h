@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_POSTFXMOTIONBLUR
 #define SCAFFOLD_ATN_POSTFXMOTIONBLUR
 
+#include "atn/IRender.h"
+
 namespace atn {
 class PostFxMotionBlur : public atn::IRender {
 public:

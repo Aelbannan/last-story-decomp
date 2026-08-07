@@ -35,7 +35,7 @@ def active_tu_names():
     """Set of object names in splits.txt (e.g. 'atn/DLAllocator.cpp')."""
     tus = set()
     for line in SPLITS_PATH.read_text().splitlines():
-        m = re.match(r"^([\w/]+\.cpp):$", line.strip())
+        m = re.match(r"^([\w/]+\.(?:cpp|c)):$", line.strip())
         if m:
             tus.add(m.group(1))
     return tus
@@ -119,9 +119,82 @@ def gen_header(cls_name: str, cls: dict, extra_vtables=None):
             f"#ifndef {inc_guard}",
             f"#define {inc_guard}",
             ""]
+    # include base class header so the class is self-contained
+    base = cls.get("base_name")
+    if base and base != cls_name:
+        if "::" not in base:
+            base = ns + "::" + base if ns else base  # qualify with class ns
+        bns, _, bleaf = base.rpartition("::")
+        bpath = "/".join([sanitize(x) for x in ns_parts(bns)] + [sanitize(bleaf) + ".h"])
+        bfull = INC_DIR / bpath
+        if not bfull.exists():
+            # minimal stub for a base class we never recovered
+            bfull.parent.mkdir(parents=True, exist_ok=True)
+            guard = "STUB_" + re.sub(r"[^\w]", "_", bpath).upper()
+            stub = [f"// Auto-generated stub header for {base} (base of {cls_name})",
+                    "#pragma once", f"#ifndef {guard}", f"#define {guard}", ""]
+            for p in ns_parts(bns):
+                stub.append(f"namespace {sanitize(p)} {{")
+            stub.append(f"class {sanitize(bleaf)} {{")
+            stub.append("public:")
+            stub.append(f"    virtual ~{sanitize(bleaf)}();")
+            stub.append("};")
+            for p in reversed(ns_parts(bns)):
+                stub.append(f"}}  // namespace {sanitize(p)}")
+            stub.append("")
+            stub.append(f"#endif  // {guard}")
+            bfull.write_text("\n".join(stub) + "\n")
+        out.append(f'#include "{bpath}"')
+        out.append("")
+    # forward-declare types used in method signatures
+    ftypes = set()
+    tpl_types = set()
+    for m in cls.get("methods", []):
+        sig = parse_sig(m.get("name")) if m.get("name") else None
+        if not sig:
+            continue
+        for t in split_args(sig[2]):
+            for fm in re.finditer(r"((?:[A-Za-z_]\w*::)+)?([A-Za-z_]\w*)(<[^<>]*>)?", t):
+                base = fm.group(2)
+                if not base or base in ("int", "float", "double", "char", "bool",
+                                        "long", "short", "unsigned", "signed",
+                                        "void", "wchar_t", "size_t", "const",
+                                        "struct", "class", "enum", "volatile"):
+                    continue
+                full = (fm.group(1) or "") + base
+                if full.startswith(("std::", "boost::", "Metrowerks::")):
+                    continue
+                if fm.group(3):
+                    tpl_types.add(full)
+                else:
+                    ftypes.add(full)
+    for ty in sorted(ftypes):
+        tparts = ty.split("::")
+        indent = ""
+        for tp in tparts[:-1]:
+            out.append(f"{indent}namespace {sanitize(tp)} {{")
+            indent += "    "
+        out.append(f"{indent}class {sanitize(tparts[-1])};")
+        for tp in reversed(tparts[:-1]):
+            indent = indent[4:]
+            out.append(f"{indent}}}  // namespace {sanitize(tp)}")
+    for ty in sorted(tpl_types):
+        tparts = ty.split("::")
+        indent = ""
+        for tp in tparts[:-1]:
+            out.append(f"{indent}namespace {sanitize(tp)} {{")
+            indent += "    "
+        out.append(f"{indent}template <class T> class {sanitize(tparts[-1])};")
+        for tp in reversed(tparts[:-1]):
+            indent = indent[4:]
+            out.append(f"{indent}}}  // namespace {sanitize(tp)}")
+    if ftypes or tpl_types:
+        out.append("")
     for p in parts:
         out.append(f"namespace {sanitize(p)} {{")
     base = cls.get("base_name")
+    if base and "::" not in base and ns:
+        base = ns + "::" + base
     base_str = f" : public {sanitize_cpp(base)}" if base and base != cls_name else ""
     out.append(f"class {sanitize_cpp(leaf)}{base_str} {{")
     out.append("public:")
@@ -136,7 +209,7 @@ def gen_header(cls_name: str, cls: dict, extra_vtables=None):
         if sig:
             _c, meth, args, is_const = sig
             if meth.startswith("~"):
-                out.append(f"    virtual ~{leaf}();  // slot {i} 0x{addr:X}")
+                out.append(f"    virtual ~{sanitize_cpp(leaf)}();  // slot {i} 0x{addr:X}")
                 continue
             ret = guess_return(meth) or "int"
             params = split_args(args)
@@ -171,7 +244,7 @@ def gen_cpp(cls_name: str, cls: dict, inc_rel: str):
             _c, meth, args, is_const = sig
             if meth.startswith("~"):
                 out.append(f"// slot {i} 0x{addr:X}")
-                out.append(f"{leaf}::~{leaf}() {{ /* TODO */ }}")
+                out.append(f"{sanitize_cpp(leaf)}::~{sanitize_cpp(leaf)}() {{ /* TODO */ }}")
                 out.append("")
                 continue
             ret = guess_return(meth) or "int"
@@ -179,12 +252,12 @@ def gen_cpp(cls_name: str, cls: dict, inc_rel: str):
             pdecl = ", ".join(f"{p} p{j}" for j, p in enumerate(params)) or "void"
             cv = " const" if is_const else ""
             out.append(f"// slot {i} 0x{addr:X}")
-            out.append(f"{ret} {leaf}::{sanitize(meth)}({pdecl}){cv} {{ /* TODO */ }}")
+            out.append(f"{ret} {sanitize_cpp(leaf)}::{sanitize(meth)}({pdecl}){cv} {{ /* TODO */ }}")
         else:
             cand = m.get("candidates") or []
             note = f"  // candidates: {', '.join(sorted(cand))}" if cand else ""
             out.append(f"// slot {i} 0x{addr:X}{note}")
-            out.append(f"void {leaf}::vfunc{i}() {{ /* TODO */ }}")
+            out.append(f"void {sanitize_cpp(leaf)}::vfunc{i}() {{ /* TODO */ }}")
         out.append("")
     for p in reversed(parts):
         out.append(f"}}  // namespace {sanitize(p)}")
@@ -439,6 +512,32 @@ def main():
     cpps = len(list(SRC_DIR.rglob("*.cpp"))) + len(list(SRC_DIR.rglob("*.c")))
     print(f"generated {n_files} headers, {cpps} cpp stubs "
           f"({len(class_tu_names)} class TUs + {auto_cpps} auto TUs)")
+
+    # ---- patch configure.py with named TU objects (NonMatching) ----
+    named = sorted(tus | {"__init_cpp_exceptions.cpp"})
+    block = "config.libs.append({\n" \
+        '    "lib": "game",\n' \
+        '    "mw_version": "GC/3.0a5.2",\n' \
+        '    "cflags": cflags_base,\n' \
+        '    "progress_category": "game",\n' \
+        '    "objects": [\n'
+    for tu in named:
+        block += f'        Object(NonMatching, "{tu}"),\n'
+    block += '    ],\n})\n'
+    cfg = Path("configure.py")
+    cfg_src = cfg.read_text()
+    m1 = "# ==== BEGIN GENERATED: named TU objects ===="
+    m2 = "# ==== END GENERATED: named TU objects ===="
+    section = f"{m1}\n{block}{m2}\n"
+    anchor = 'if args.mode == "configure":'
+    if m1 in cfg_src:
+        s = cfg_src.index(m1); e = cfg_src.index(m2) + len(m2)
+        cfg_src = cfg_src[:s] + section + cfg_src[e + 1:]
+    else:
+        a = cfg_src.index(anchor)
+        cfg_src = cfg_src[:a] + section + "\n" + cfg_src[a:]
+    cfg.write_text(cfg_src)
+    print(f"configure.py: {len(named)} named TU objects (NonMatching)")
     print(f"exact method mappings: {len(map_lines)}")
     print(f"  headers: {INC_DIR}")
     print(f"  stubs:   {SRC_DIR}")

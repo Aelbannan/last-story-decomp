@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONCAMERAFOCUS
 #define SCAFFOLD_EVENT_ACTIONCAMERAFOCUS
 
+#include "atn/SingletonNoStatic_Event/ActionCameraFocus_.h"
+
 namespace Event {
 class ActionCameraFocus : public atn::SingletonNoStatic_Event::ActionCameraFocus_ {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLMULTIATTACK
 #define SCAFFOLD_CHR_CONTROLMULTIATTACK
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlMultiAttack : public chr::ControlBase {
 public:

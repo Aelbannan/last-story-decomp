@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHASEMANAGER
 #define SCAFFOLD_CHASEMANAGER
 
+#include "atn/TaskBase.h"
+
 class ChaseManager : public atn::TaskBase {
 public:
     // candidate method names: SetDirectionDraw

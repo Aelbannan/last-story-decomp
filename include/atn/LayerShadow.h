@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LAYERSHADOW
 #define SCAFFOLD_ATN_LAYERSHADOW
 
+#include "atn/IRenderLayer.h"
+
 namespace atn {
 class LayerShadow : public atn::IRenderLayer {
 public:

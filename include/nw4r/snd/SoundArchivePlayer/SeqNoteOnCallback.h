@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_NW4R_SND_SOUNDARCHIVEPLAYER_SEQNOTEONCALLBACK
 #define SCAFFOLD_NW4R_SND_SOUNDARCHIVEPLAYER_SEQNOTEONCALLBACK
 
+#include "nw4r/snd/detail/NoteOnCallback.h"
+
 namespace nw4r {
 namespace snd {
 namespace SoundArchivePlayer {

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMESOUNDCONTROL
 #define SCAFFOLD_GAMESOUNDCONTROL
 
+#include "atn/TaskBase.h"
+
 class GameSoundControl : public atn::TaskBase {
 public:
     // candidate method names: GetSoundHeapSizeDungeon

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_PATH
 #define SCAFFOLD_EVENT_PATH
 
+#include "Event/CommonData.h"
+
 namespace Event {
 class Path : public Event::CommonData {
 public:

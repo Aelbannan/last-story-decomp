@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_MAPLIFT
 #define SCAFFOLD_GMK_MAPLIFT
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class MapLift : public atn::TaskBase {
 public:

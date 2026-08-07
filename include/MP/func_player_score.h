@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_SCORE
 #define SCAFFOLD_MP_FUNC_PLAYER_SCORE
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_player_score : public atn::net::FuncMessage {
 public:

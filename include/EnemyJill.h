@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ENEMYJILL
 #define SCAFFOLD_ENEMYJILL
 
+#include "atn/TaskBase.h"
+
 class EnemyJill : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803334D0

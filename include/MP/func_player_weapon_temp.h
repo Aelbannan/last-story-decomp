@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_WEAPON_TEMP
 #define SCAFFOLD_MP_FUNC_PLAYER_WEAPON_TEMP
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_player_weapon_temp : public atn::net::FuncMessage {
 public:

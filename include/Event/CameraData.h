@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_CAMERADATA
 #define SCAFFOLD_EVENT_CAMERADATA
 
+#include "Event/CommonData.h"
+
 namespace Event {
 class CameraData : public Event::CommonData {
 public:

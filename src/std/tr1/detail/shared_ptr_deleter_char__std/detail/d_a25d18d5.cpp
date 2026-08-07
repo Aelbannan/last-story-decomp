@@ -8,13 +8,13 @@ namespace detail {
 namespace shared_ptr_deleter_char__std {
 namespace detail {
 // slot 0 0x8001A404
-void default_delete<char[]>>::vfunc0() { /* TODO */ }
+void default_delete_char____::vfunc0() { /* TODO */ }
 
 // slot 1 0x8001A34C
-void default_delete<char[]>>::vfunc1() { /* TODO */ }
+void default_delete_char____::vfunc1() { /* TODO */ }
 
 // slot 2 0x8001A39C
-void default_delete<char[]>>::vfunc2() { /* TODO */ }
+void default_delete_char____::vfunc2() { /* TODO */ }
 
 }  // namespace detail
 }  // namespace shared_ptr_deleter_char__std

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONCAMERAINERTIA
 #define SCAFFOLD_EVENT_ACTIONCAMERAINERTIA
 
+#include "atn/SingletonNoStatic_Event/ActionCameraInertia_.h"
+
 namespace Event {
 class ActionCameraInertia : public atn::SingletonNoStatic_Event::ActionCameraInertia_ {
 public:

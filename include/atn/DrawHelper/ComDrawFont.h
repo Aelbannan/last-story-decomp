@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_DRAWHELPER_COMDRAWFONT
 #define SCAFFOLD_ATN_DRAWHELPER_COMDRAWFONT
 
+#include "atn/IRender.h"
+
 namespace atn {
 namespace DrawHelper {
 class ComDrawFont : public atn::IRender {

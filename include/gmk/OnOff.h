@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_ONOFF
 #define SCAFFOLD_GMK_ONOFF
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class OnOff : public atn::TaskBase {
 public:

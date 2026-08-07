@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONMESSAGEPRINT
 #define SCAFFOLD_EVENT_ACTIONMESSAGEPRINT
 
+#include "atn/SingletonNoStatic_Event/ActionMessagePrint_.h"
+
 namespace Event {
 class ActionMessagePrint : public atn::SingletonNoStatic_Event::ActionMessagePrint_ {
 public:

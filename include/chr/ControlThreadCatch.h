@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLTHREADCATCH
 #define SCAFFOLD_CHR_CONTROLTHREADCATCH
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlThreadCatch : public chr::ControlBase {
 public:

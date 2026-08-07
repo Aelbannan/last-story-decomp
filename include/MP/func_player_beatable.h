@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_BEATABLE
 #define SCAFFOLD_MP_FUNC_PLAYER_BEATABLE
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_player_beatable : public atn::net::FuncMessage {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_NP131LIVINGARMOR
 #define SCAFFOLD_NP131LIVINGARMOR
 
+#include "atn/TaskBase.h"
+
 class Np131LivingArmor : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x805460D0

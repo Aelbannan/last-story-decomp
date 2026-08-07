@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_NEWCAMPPARTSBASE
 #define SCAFFOLD_NEWCAMPPARTSBASE
 
+#include "atn/TaskBase.h"
+
 class NewCampPartsBase : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8050FA80

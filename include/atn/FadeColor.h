@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_FADECOLOR
 #define SCAFFOLD_ATN_FADECOLOR
 
+#include "atn/TaskBase.h"
+
 namespace atn {
 class FadeColor : public atn::TaskBase {
 public:

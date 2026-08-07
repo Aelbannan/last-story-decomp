@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_POSTFXDAMAGE
 #define SCAFFOLD_ATN_POSTFXDAMAGE
 
+#include "atn/IRender.h"
+
 namespace atn {
 class PostFxDamage : public atn::IRender {
 public:

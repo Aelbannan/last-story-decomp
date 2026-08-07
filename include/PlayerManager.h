@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_PLAYERMANAGER
 #define SCAFFOLD_PLAYERMANAGER
 
+#include "atn/TaskBase.h"
+
 class PlayerManager : public atn::TaskBase {
 public:
     // candidate method names: GetLeader, Order, SetLeader, SetTask

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_PICKTASK
 #define SCAFFOLD_PICKTASK
 
+#include "atn/TaskBase.h"
+
 class PickTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80548DE8

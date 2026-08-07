@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_BEHAVIORMOVETO
 #define SCAFFOLD_EVENT_BEHAVIORMOVETO
 
+#include "atn/Singleton_Event/BehaviorMoveTo_.h"
+
 namespace Event {
 class BehaviorMoveTo : public atn::Singleton_Event::BehaviorMoveTo_ {
 public:

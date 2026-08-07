@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LAYERPOSTFX
 #define SCAFFOLD_ATN_LAYERPOSTFX
 
+#include "atn/IRenderLayer.h"
+
 namespace atn {
 class LayerPostFx : public atn::IRenderLayer {
 public:

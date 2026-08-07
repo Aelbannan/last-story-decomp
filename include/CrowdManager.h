@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CROWDMANAGER
 #define SCAFFOLD_CROWDMANAGER
 
+#include "atn/TaskBase.h"
+
 class CrowdManager : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x801EA874

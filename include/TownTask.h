@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_TOWNTASK
 #define SCAFFOLD_TOWNTASK
 
+#include "atn/TaskBase.h"
+
 class TownTask : public atn::TaskBase {
 public:
     // candidate method names: GetBlockCenter, SetTask, UpdateActiveBlock

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LOADCOLLITREE
 #define SCAFFOLD_ATN_LOADCOLLITREE
 
+#include "atn/LoadCore.h"
+
 namespace atn {
 class LoadColliTree : public atn::LoadCore {
 public:

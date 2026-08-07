@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM314IVY
 #define SCAFFOLD_EM314IVY
 
+#include "atn/TaskBase.h"
+
 class Em314Ivy : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80310458

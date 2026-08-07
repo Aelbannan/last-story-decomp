@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_GIMMICK_TRIGGER
 #define SCAFFOLD_MP_FUNC_GIMMICK_TRIGGER
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_gimmick_trigger : public atn::net::FuncMessage {
 public:

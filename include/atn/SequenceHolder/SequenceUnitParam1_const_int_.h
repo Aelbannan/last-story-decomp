@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_SEQUENCEHOLDER_SEQUENCEUNITPARAM1_CONST_INT_
 #define SCAFFOLD_ATN_SEQUENCEHOLDER_SEQUENCEUNITPARAM1_CONST_INT_
 
+#include "atn/SequenceHolder/SequenceUnitBase.h"
+
 namespace atn {
 namespace SequenceHolder {
 class SequenceUnitParam1_const_int_ : public atn::SequenceHolder::SequenceUnitBase {

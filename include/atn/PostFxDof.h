@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_POSTFXDOF
 #define SCAFFOLD_ATN_POSTFXDOF
 
+#include "atn/IRender.h"
+
 namespace atn {
 class PostFxDof : public atn::IRender {
 public:

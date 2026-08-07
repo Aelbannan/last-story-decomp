@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_TUTORIALPOPUP
 #define SCAFFOLD_TUTORIALPOPUP
 
+#include "atn/TaskBase.h"
+
 class TutorialPopup : public atn::TaskBase {
 public:
     // candidate method names: SetTask

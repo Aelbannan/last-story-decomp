@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM006DARKMASTER
 #define SCAFFOLD_EM006DARKMASTER
 
+#include "atn/TaskBase.h"
+
 class Em006DarkMaster : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80254648

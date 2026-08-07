@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_MINDOWSBOOL
 #define SCAFFOLD_ATN_MINDOWSBOOL
 
+#include "atn/MindowsCommon.h"
+
 namespace atn {
 class MindowsBool : public atn::MindowsCommon {
 public:

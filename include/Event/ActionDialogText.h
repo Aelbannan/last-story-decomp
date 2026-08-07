@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONDIALOGTEXT
 #define SCAFFOLD_EVENT_ACTIONDIALOGTEXT
 
+#include "atn/SingletonNoStatic_Event/ActionDialogText_.h"
+
 namespace Event {
 class ActionDialogText : public atn::SingletonNoStatic_Event::ActionDialogText_ {
 public:

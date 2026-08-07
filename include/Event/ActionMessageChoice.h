@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONMESSAGECHOICE
 #define SCAFFOLD_EVENT_ACTIONMESSAGECHOICE
 
+#include "atn/SingletonNoStatic_Event/ActionMessageChoice_.h"
+
 namespace Event {
 class ActionMessageChoice : public atn::SingletonNoStatic_Event::ActionMessageChoice_ {
 public:

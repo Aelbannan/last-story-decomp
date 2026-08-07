@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_SWORD_LEADERGUARD02
 #define SCAFFOLD_AI_SCRIPT_AI_SWORD_LEADERGUARD02
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_sword_leaderguard02 : public AI::Script::CharaAi {

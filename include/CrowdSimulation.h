@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CROWDSIMULATION
 #define SCAFFOLD_CROWDSIMULATION
 
+#include "atn/TaskBase.h"
+
 class CrowdSimulation : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x801EBD80

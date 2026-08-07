@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_SELECTMEMBER
 #define SCAFFOLD_SELECTMEMBER
 
+#include "atn/TaskBase.h"
+
 class SelectMember : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80571804

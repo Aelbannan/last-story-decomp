@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONCOLORGRADATION
 #define SCAFFOLD_EVENT_ACTIONCOLORGRADATION
 
+#include "atn/SingletonNoStatic_Event/ActionColorGradation_.h"
+
 namespace Event {
 class ActionColorGradation : public atn::SingletonNoStatic_Event::ActionColorGradation_ {
 public:

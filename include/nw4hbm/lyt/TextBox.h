@@ -5,6 +5,24 @@
 #ifndef SCAFFOLD_NW4HBM_LYT_TEXTBOX
 #define SCAFFOLD_NW4HBM_LYT_TEXTBOX
 
+#include "nw4hbm/lyt/detail/PaneBase.h"
+
+namespace nw4hbm {
+    namespace lyt {
+        class AnimTransform;
+    }  // namespace lyt
+}  // namespace nw4hbm
+namespace nw4hbm {
+    namespace lyt {
+        class DrawInfo;
+    }  // namespace lyt
+}  // namespace nw4hbm
+namespace nw4hbm {
+    namespace ut {
+        class Color;
+    }  // namespace ut
+}  // namespace nw4hbm
+
 namespace nw4hbm {
 namespace lyt {
 class TextBox : public nw4hbm::lyt::detail::PaneBase {

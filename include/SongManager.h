@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_SONGMANAGER
 #define SCAFFOLD_SONGMANAGER
 
+#include "atn/TaskBase.h"
+
 class SongManager : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x805A2438

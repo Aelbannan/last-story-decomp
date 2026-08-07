@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_QUADRUPEDTASK
 #define SCAFFOLD_QUADRUPEDTASK
 
+#include "atn/TaskBase.h"
+
 class QuadrupedTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x805664E0

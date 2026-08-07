@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONLIGHTSURROUND
 #define SCAFFOLD_EVENT_ACTIONLIGHTSURROUND
 
+#include "atn/SingletonNoStatic_Event/ActionLightSurround_.h"
+
 namespace Event {
 class ActionLightSurround : public atn::SingletonNoStatic_Event::ActionLightSurround_ {
 public:

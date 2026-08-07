@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_POSTFXRAIN
 #define SCAFFOLD_ATN_POSTFXRAIN
 
+#include "atn/IRender.h"
+
 namespace atn {
 class PostFxRain : public atn::IRender {
 public:

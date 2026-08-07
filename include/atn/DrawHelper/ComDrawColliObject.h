@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_DRAWHELPER_COMDRAWCOLLIOBJECT
 #define SCAFFOLD_ATN_DRAWHELPER_COMDRAWCOLLIOBJECT
 
+#include "atn/IRender.h"
+
 namespace atn {
 namespace DrawHelper {
 class ComDrawColliObject : public atn::IRender {

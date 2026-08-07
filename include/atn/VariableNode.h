@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_VARIABLENODE
 #define SCAFFOLD_ATN_VARIABLENODE
 
+#include "atn/BaseNode.h"
+
 namespace atn {
 class VariableNode : public atn::BaseNode {
 public:

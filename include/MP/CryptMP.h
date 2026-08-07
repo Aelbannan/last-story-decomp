@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_CRYPTMP
 #define SCAFFOLD_MP_CRYPTMP
 
+#include "atn/net/Crypt.h"
+
 namespace MP {
 class CryptMP : public atn::net::Crypt {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_MINDOWSFLAG
 #define SCAFFOLD_ATN_MINDOWSFLAG
 
+#include "atn/MindowsCommon.h"
+
 namespace atn {
 class MindowsFlag : public atn::MindowsCommon {
 public:

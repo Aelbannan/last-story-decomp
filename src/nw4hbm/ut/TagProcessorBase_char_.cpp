@@ -5,13 +5,13 @@
 namespace nw4hbm {
 namespace ut {
 // slot 0 0x805DA7C0
-TagProcessorBase<char>::~TagProcessorBase<char>() { /* TODO */ }
+TagProcessorBase_char_::~TagProcessorBase_char_() { /* TODO */ }
 
 // slot 1 0x805DA800
-int TagProcessorBase<char>::Process(unsigned short p0, nw4hbm::ut::PrintContext<char>* p1) { /* TODO */ }
+int TagProcessorBase_char_::Process(unsigned short p0, nw4hbm::ut::PrintContext<char>* p1) { /* TODO */ }
 
 // slot 2 0x805DA960
-void TagProcessorBase<char>::CalcRect(nw4hbm::ut::Rect* p0, unsigned short p1, nw4hbm::ut::PrintContext<char>* p2) { /* TODO */ }
+void TagProcessorBase_char_::CalcRect(nw4hbm::ut::Rect* p0, unsigned short p1, nw4hbm::ut::PrintContext<char>* p2) { /* TODO */ }
 
 }  // namespace ut
 }  // namespace nw4hbm

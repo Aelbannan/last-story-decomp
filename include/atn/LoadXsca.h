@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LOADXSCA
 #define SCAFFOLD_ATN_LOADXSCA
 
+#include "atn/LoadCore.h"
+
 namespace atn {
 class LoadXsca : public atn::LoadCore {
 public:

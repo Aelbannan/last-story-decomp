@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_RESOLVE_TEAM_BALANCE
 #define SCAFFOLD_MP_FUNC_RESOLVE_TEAM_BALANCE
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_resolve_team_balance : public atn::net::FuncMessage {
 public:

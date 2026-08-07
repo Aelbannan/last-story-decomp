@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_PLAYER_RESULT_ITEM_ID
 #define SCAFFOLD_MP_FUNC_PLAYER_RESULT_ITEM_ID
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_player_result_item_id : public atn::net::FuncMessage {
 public:

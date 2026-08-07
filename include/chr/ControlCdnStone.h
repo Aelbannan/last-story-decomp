@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCDNSTONE
 #define SCAFFOLD_CHR_CONTROLCDNSTONE
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlCdnStone : public chr::ControlBase {
 public:

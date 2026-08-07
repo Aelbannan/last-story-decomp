@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_D2A_TASKINSTANCEBASE_8__2_
 #define SCAFFOLD_ATN_D2A_TASKINSTANCEBASE_8__2_
 
+#include "atn/TaskBase.h"
+
 namespace atn {
 class D2A_TaskInstanceBase_8__2_ : public atn::TaskBase {
 public:

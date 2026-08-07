@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLREFLECTLASER
 #define SCAFFOLD_CHR_CONTROLREFLECTLASER
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlReflectLaser : public chr::ControlBase {
 public:

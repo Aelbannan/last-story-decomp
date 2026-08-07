@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_WAITOBJECT
 #define SCAFFOLD_GMK_WAITOBJECT
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class WaitObject : public atn::TaskBase {
 public:

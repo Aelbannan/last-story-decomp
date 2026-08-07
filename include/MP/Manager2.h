@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_MANAGER2
 #define SCAFFOLD_MP_MANAGER2
 
+#include "atn/TaskBase.h"
+
 namespace MP {
 class Manager2 : public atn::TaskBase {
 public:

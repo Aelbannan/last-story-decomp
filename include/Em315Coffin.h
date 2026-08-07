@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM315COFFIN
 #define SCAFFOLD_EM315COFFIN
 
+#include "atn/TaskBase.h"
+
 class Em315Coffin : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80313848

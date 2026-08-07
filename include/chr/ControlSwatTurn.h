@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLSWATTURN
 #define SCAFFOLD_CHR_CONTROLSWATTURN
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlSwatTurn : public chr::ControlBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM204BIGMULUE
 #define SCAFFOLD_EM204BIGMULUE
 
+#include "atn/TaskBase.h"
+
 class Em204BigMulue : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802B21FC

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_D2A_WINDOW
 #define SCAFFOLD_ATN_D2A_WINDOW
 
+#include "atn/D2A_Common.h"
+
 namespace atn {
 class D2A_Window : public atn::D2A_Common {
 public:

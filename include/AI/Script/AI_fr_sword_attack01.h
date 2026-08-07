@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_FR_SWORD_ATTACK01
 #define SCAFFOLD_AI_SCRIPT_AI_FR_SWORD_ATTACK01
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_fr_sword_attack01 : public AI::Script::CharaAi {

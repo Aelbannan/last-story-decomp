@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMESAVEBANNER
 #define SCAFFOLD_GAMESAVEBANNER
 
+#include "atn/TaskBase.h"
+
 class GameSaveBanner : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803B9140

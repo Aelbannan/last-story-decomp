@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_COLLITREE
 #define SCAFFOLD_ATN_COLLITREE
 
+#include "atn/ColliBase.h"
+
 namespace atn {
 class ColliTree : public atn::ColliBase {
 public:

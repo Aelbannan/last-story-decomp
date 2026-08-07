@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLATTACKLASTONE
 #define SCAFFOLD_CHR_CONTROLATTACKLASTONE
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlAttackLastOne : public chr::ControlBase {
 public:

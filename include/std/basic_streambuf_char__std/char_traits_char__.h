@@ -9,7 +9,7 @@ namespace std {
 namespace basic_streambuf_char__std {
 class char_traits_char__ {
 public:
-    virtual ~char_traits<char>>();  // slot 0 0x800E0C20
+    virtual ~char_traits_char__();  // slot 0 0x800E0C20
     virtual int imbue(const std::locale& p0);  // slot 1 0x800E24CC
     virtual void setbuf(char* p0, long p1);  // slot 2 0x800E24D0
     virtual int seekoff(long long p0, std::ios_base::seekdir p1, std::ios_base::openmode p2);  // slot 3 0x800E24D4

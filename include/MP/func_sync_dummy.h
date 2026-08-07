@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_SYNC_DUMMY
 #define SCAFFOLD_MP_FUNC_SYNC_DUMMY
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_sync_dummy : public atn::net::FuncMessage {
 public:

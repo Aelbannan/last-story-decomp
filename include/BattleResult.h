@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_BATTLERESULT
 #define SCAFFOLD_BATTLERESULT
 
+#include "atn/TaskBase.h"
+
 class BattleResult : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x800F015C

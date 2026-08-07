@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD__UNNAMED_ENEMY_TRISTA_CPP__CONTROLSHINGAN
 #define SCAFFOLD__UNNAMED_ENEMY_TRISTA_CPP__CONTROLSHINGAN
 
+#include "chr/ControlBase.h"
+
 namespace _unnamed_enemy_trista_cpp_ {
 class ControlShingan : public chr::ControlBase {
 public:

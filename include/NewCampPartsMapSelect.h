@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_NEWCAMPPARTSMAPSELECT
 #define SCAFFOLD_NEWCAMPPARTSMAPSELECT
 
+#include "atn/TaskBase.h"
+
 class NewCampPartsMapSelect : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8051C2AC

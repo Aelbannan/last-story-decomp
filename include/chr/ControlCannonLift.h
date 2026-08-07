@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCANNONLIFT
 #define SCAFFOLD_CHR_CONTROLCANNONLIFT
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlCannonLift : public chr::ControlBase {
 public:

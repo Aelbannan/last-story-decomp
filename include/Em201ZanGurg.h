@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM201ZANGURG
 #define SCAFFOLD_EM201ZANGURG
 
+#include "atn/TaskBase.h"
+
 class Em201ZanGurg : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80262C40

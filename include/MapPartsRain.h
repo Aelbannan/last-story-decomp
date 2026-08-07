@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MAPPARTSRAIN
 #define SCAFFOLD_MAPPARTSRAIN
 
+#include "atn/TaskBase.h"
+
 class MapPartsRain : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8049D1BC

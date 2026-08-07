@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_ITEMSLOTTEXTCACHE
 #define SCAFFOLD_GMK_ITEMSLOTTEXTCACHE
 
+#include "atn/Task.h"
+
 namespace gmk {
 class ItemSlotTextCache : public atn::Task {
 public:

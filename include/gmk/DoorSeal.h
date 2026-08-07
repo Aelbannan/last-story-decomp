@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_DOORSEAL
 #define SCAFFOLD_GMK_DOORSEAL
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class DoorSeal : public atn::TaskBase {
 public:

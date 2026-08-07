@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_ROOMLIGHT
 #define SCAFFOLD_GMK_ROOMLIGHT
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class RoomLight : public atn::TaskBase {
 public:

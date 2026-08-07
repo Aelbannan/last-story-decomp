@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLTHRUSTFORQUARKSTAND
 #define SCAFFOLD_CHR_CONTROLTHRUSTFORQUARKSTAND
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlThrustForQuarkStand : public chr::ControlBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LOADTEXTURE
 #define SCAFFOLD_ATN_LOADTEXTURE
 
+#include "atn/LoadCore.h"
+
 namespace atn {
 class LoadTexture : public atn::LoadCore {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHARAMANAGER_ENEMYTASK_
 #define SCAFFOLD_CHARAMANAGER_ENEMYTASK_
 
+#include "atn/TaskBase.h"
+
 class CharaManager_EnemyTask_ : public atn::TaskBase {
 public:
     // candidate method names: GetCharaTop, GetIndexChara

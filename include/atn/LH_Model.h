@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LH_MODEL
 #define SCAFFOLD_ATN_LH_MODEL
 
+#include "atn/LoadHandle.h"
+
 namespace atn {
 class LH_Model : public atn::LoadHandle {
 public:

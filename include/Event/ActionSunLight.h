@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONSUNLIGHT
 #define SCAFFOLD_EVENT_ACTIONSUNLIGHT
 
+#include "atn/SingletonNoStatic_Event/ActionSunLight_.h"
+
 namespace Event {
 class ActionSunLight : public atn::SingletonNoStatic_Event::ActionSunLight_ {
 public:

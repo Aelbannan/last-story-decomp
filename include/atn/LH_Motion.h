@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LH_MOTION
 #define SCAFFOLD_ATN_LH_MOTION
 
+#include "atn/LoadHandle.h"
+
 namespace atn {
 class LH_Motion : public atn::LoadHandle {
 public:

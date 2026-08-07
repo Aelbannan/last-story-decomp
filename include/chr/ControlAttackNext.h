@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLATTACKNEXT
 #define SCAFFOLD_CHR_CONTROLATTACKNEXT
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlAttackNext : public chr::ControlBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_BANANA
 #define SCAFFOLD_GMK_BANANA
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class Banana : public atn::TaskBase {
 public:

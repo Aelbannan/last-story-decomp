@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_TREASUREBOX
 #define SCAFFOLD_GMK_TREASUREBOX
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class TreasureBox : public atn::TaskBase {
 public:

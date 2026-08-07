@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_TACVIEW
 #define SCAFFOLD_TACVIEW
 
+#include "atn/TaskBase.h"
+
 class TacView : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x805A7650

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_NEWTITLETASK
 #define SCAFFOLD_NEWTITLETASK
 
+#include "atn/TaskBase.h"
+
 class NewTitleTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x805327B4

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLBOUNDSHADE
 #define SCAFFOLD_CHR_CONTROLBOUNDSHADE
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlBoundShade : public chr::ControlBase {
 public:

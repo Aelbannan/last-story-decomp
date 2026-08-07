@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_BULLET_REGISTER
 #define SCAFFOLD_MP_FUNC_BULLET_REGISTER
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_bullet_register : public atn::net::FuncMessage {
 public:

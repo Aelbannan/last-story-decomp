@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM308PARMCRAB
 #define SCAFFOLD_EM308PARMCRAB
 
+#include "atn/TaskBase.h"
+
 class Em308ParmCrab : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802F726C

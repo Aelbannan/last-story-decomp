@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLFALLDEAD
 #define SCAFFOLD_CHR_CONTROLFALLDEAD
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlFallDead : public chr::ControlBase {
 public:

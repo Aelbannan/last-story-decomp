@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_SEQUENCEHOLDER_SEQUENCEUNIT
 #define SCAFFOLD_ATN_SEQUENCEHOLDER_SEQUENCEUNIT
 
+#include "atn/SequenceHolder/SequenceUnitBase.h"
+
 namespace atn {
 namespace SequenceHolder {
 class SequenceUnit : public atn::SequenceHolder::SequenceUnitBase {

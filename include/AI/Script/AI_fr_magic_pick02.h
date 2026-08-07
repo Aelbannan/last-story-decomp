@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_FR_MAGIC_PICK02
 #define SCAFFOLD_AI_SCRIPT_AI_FR_MAGIC_PICK02
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_fr_magic_pick02 : public AI::Script::CharaAi {

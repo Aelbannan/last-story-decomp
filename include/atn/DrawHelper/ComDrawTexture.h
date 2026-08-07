@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_DRAWHELPER_COMDRAWTEXTURE
 #define SCAFFOLD_ATN_DRAWHELPER_COMDRAWTEXTURE
 
+#include "atn/IRender.h"
+
 namespace atn {
 namespace DrawHelper {
 class ComDrawTexture : public atn::IRender {

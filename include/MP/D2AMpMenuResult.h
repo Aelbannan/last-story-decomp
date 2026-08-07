@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_D2AMPMENURESULT
 #define SCAFFOLD_MP_D2AMPMENURESULT
 
+#include "atn/TaskBase.h"
+
 namespace MP {
 class D2AMpMenuResult : public atn::TaskBase {
 public:

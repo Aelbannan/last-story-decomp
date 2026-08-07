@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLTURNQUADRUPED
 #define SCAFFOLD_CHR_CONTROLTURNQUADRUPED
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlTurnQuadruped : public chr::ControlBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONCAMERASHAKE
 #define SCAFFOLD_EVENT_ACTIONCAMERASHAKE
 
+#include "atn/SingletonNoStatic_Event/ActionCameraShake_.h"
+
 namespace Event {
 class ActionCameraShake : public atn::SingletonNoStatic_Event::ActionCameraShake_ {
 public:

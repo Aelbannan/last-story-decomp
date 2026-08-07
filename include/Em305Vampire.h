@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM305VAMPIRE
 #define SCAFFOLD_EM305VAMPIRE
 
+#include "atn/TaskBase.h"
+
 class Em305Vampire : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802E89B0

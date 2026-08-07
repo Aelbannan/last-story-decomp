@@ -9,7 +9,7 @@ namespace Metrowerks {
 namespace bufferedbuf_char__std {
 class char_traits_char__ {
 public:
-    virtual ~char_traits<char>>();  // slot 0 0x8068D9BC
+    virtual ~char_traits_char__();  // slot 0 0x8068D9BC
     virtual int imbue(const std::locale& p0);  // slot 1 0x806912D8
     virtual void setbuf(char* p0, long p1);  // slot 2 0x8068DA74
     virtual int seekoff(long long p0, std::ios_base::seekdir p1, std::ios_base::openmode p2);  // slot 3 0x80691050

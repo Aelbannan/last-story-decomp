@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_NW4R_SND_DVDSOUNDARCHIVE
 #define SCAFFOLD_NW4R_SND_DVDSOUNDARCHIVE
 
+#include "nw4r/snd/SoundArchive.h"
+
 namespace nw4r {
 namespace snd {
 class DvdSoundArchive : public nw4r::snd::SoundArchive {

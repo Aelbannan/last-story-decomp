@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLOTTOTTO
 #define SCAFFOLD_CHR_CONTROLOTTOTTO
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlOttotto : public chr::ControlBase {
 public:

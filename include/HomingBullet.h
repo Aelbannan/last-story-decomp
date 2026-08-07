@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_HOMINGBULLET
 #define SCAFFOLD_HOMINGBULLET
 
+#include "Bullet.h"
+
 class HomingBullet : public Bullet {
 public:
     virtual void vfunc0();  // slot 0 0x800F1EE0

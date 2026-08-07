@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_D2A_LINE
 #define SCAFFOLD_ATN_D2A_LINE
 
+#include "atn/D2A_Common.h"
+
 namespace atn {
 class D2A_Line : public atn::D2A_Common {
 public:

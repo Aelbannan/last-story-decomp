@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLSTICKBYQUARK
 #define SCAFFOLD_CHR_CONTROLSTICKBYQUARK
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlStickByQuark : public chr::ControlBase {
 public:

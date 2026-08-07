@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_SHOPBASE
 #define SCAFFOLD_SHOPBASE
 
+#include "atn/TaskBase.h"
+
 class ShopBase : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8057F7AC

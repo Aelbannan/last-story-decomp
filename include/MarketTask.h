@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MARKETTASK
 #define SCAFFOLD_MARKETTASK
 
+#include "atn/TaskBase.h"
+
 class MarketTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x804A2078

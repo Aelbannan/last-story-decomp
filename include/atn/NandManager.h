@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_NANDMANAGER
 #define SCAFFOLD_ATN_NANDMANAGER
 
+#include "atn/TaskBase.h"
+
 namespace atn {
 class NandManager : public atn::TaskBase {
 public:

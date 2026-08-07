@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM401_01_WHITELEOPARD
 #define SCAFFOLD_EM401_01_WHITELEOPARD
 
+#include "atn/TaskBase.h"
+
 class Em401_01_WhiteLeoPard : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8031EC5C

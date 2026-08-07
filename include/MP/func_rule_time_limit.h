@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_RULE_TIME_LIMIT
 #define SCAFFOLD_MP_FUNC_RULE_TIME_LIMIT
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_rule_time_limit : public atn::net::FuncMessage {
 public:

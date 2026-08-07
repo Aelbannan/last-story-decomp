@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_POLYNOMIAL2CURVE
 #define SCAFFOLD_ATN_POLYNOMIAL2CURVE
 
+#include "atn/Curve.h"
+
 namespace atn {
 class Polynomial2Curve : public atn::Curve {
 public:

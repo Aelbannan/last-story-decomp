@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_SWINGOBJECT
 #define SCAFFOLD_GMK_SWINGOBJECT
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class SwingObject : public atn::TaskBase {
 public:

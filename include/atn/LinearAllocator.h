@@ -5,8 +5,10 @@
 #ifndef SCAFFOLD_ATN_LINEARALLOCATOR
 #define SCAFFOLD_ATN_LINEARALLOCATOR
 
+#include "atn/IAllocator.h"
+
 namespace atn {
-class LinearAllocator : public IAllocator {
+class LinearAllocator : public atn::IAllocator {
 public:
     virtual void vfunc0();  // slot 0 0x800A9154
     virtual void vfunc1();  // slot 1 0x800A9738

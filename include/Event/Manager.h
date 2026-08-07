@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_MANAGER
 #define SCAFFOLD_EVENT_MANAGER
 
+#include "atn/TaskBase.h"
+
 namespace Event {
 class Manager : public atn::TaskBase {
 public:

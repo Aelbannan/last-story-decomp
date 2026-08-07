@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLMATHOLDDAMAGE
 #define SCAFFOLD_CHR_CONTROLMATHOLDDAMAGE
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlMatHoldDamage : public chr::ControlBase {
 public:

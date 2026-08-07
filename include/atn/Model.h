@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_MODEL
 #define SCAFFOLD_ATN_MODEL
 
+#include "atn/IRender.h"
+
 namespace atn {
 class Model : public atn::IRender {
 public:

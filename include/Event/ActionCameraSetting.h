@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONCAMERASETTING
 #define SCAFFOLD_EVENT_ACTIONCAMERASETTING
 
+#include "atn/SingletonNoStatic_Event/ActionCameraSetting_.h"
+
 namespace Event {
 class ActionCameraSetting : public atn::SingletonNoStatic_Event::ActionCameraSetting_ {
 public:

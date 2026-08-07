@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONGAMESETTING
 #define SCAFFOLD_EVENT_ACTIONGAMESETTING
 
+#include "atn/SingletonNoStatic_Event/ActionGameSetting_.h"
+
 namespace Event {
 class ActionGameSetting : public atn::SingletonNoStatic_Event::ActionGameSetting_ {
 public:

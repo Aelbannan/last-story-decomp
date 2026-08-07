@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AREAEFFCONFIG
 #define SCAFFOLD_AREAEFFCONFIG
 
+#include "atn/TaskBase.h"
+
 class AreaEffConfig : public atn::TaskBase {
 public:
     // candidate method names: UpdateDatabase

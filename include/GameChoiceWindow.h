@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMECHOICEWINDOW
 #define SCAFFOLD_GAMECHOICEWINDOW
 
+#include "atn/TaskBase.h"
+
 class GameChoiceWindow : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x803B443C

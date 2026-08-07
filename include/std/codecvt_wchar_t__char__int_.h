@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_STD_CODECVT_WCHAR_T__CHAR__INT_
 #define SCAFFOLD_STD_CODECVT_WCHAR_T__CHAR__INT_
 
+#include "std/codecvt_base.h"
+
 namespace std {
 class codecvt_wchar_t__char__int_ : public std::codecvt_base {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_COSINUSCURVE
 #define SCAFFOLD_ATN_COSINUSCURVE
 
+#include "atn/Curve.h"
+
 namespace atn {
 class CosinusCurve : public atn::Curve {
 public:

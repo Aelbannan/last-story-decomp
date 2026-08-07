@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_QUARK02
 #define SCAFFOLD_AI_SCRIPT_AI_QUARK02
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_quark02 : public AI::Script::CharaAi {

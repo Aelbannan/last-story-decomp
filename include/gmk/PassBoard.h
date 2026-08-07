@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_PASSBOARD
 #define SCAFFOLD_GMK_PASSBOARD
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class PassBoard : public atn::TaskBase {
 public:

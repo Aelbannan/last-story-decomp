@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHARATASK
 #define SCAFFOLD_CHARATASK
 
+#include "atn/TaskBase.h"
+
 class CharaTask : public atn::TaskBase {
 public:
     // candidate method names: ActionParamInit, AnalyzePointUserData, CalcBaseMatrix, CalcMatrixStackCallbackSub, ChangeArms, ClearConditionEffect, ClearFlag, ControlAction, ControlActionSub, ControlMotion, Damaged, DamagedSub, DrawCountDownUI, DrawRegister, EnableCharaInfo, EquipArms, EquipProtector, GetAIData, GetAttackedSpecialType, GetBetobetoScale, GetChantCountPos, GetCharaId, GetCharaIdName, GetCharaIdTable, GetConditionEffOffset, GetConditionEffScale, GetDirection, GetFaceControl, GetKagenuiCameraAddScale, GetKagenuiTargetPosition, GetKagenuiTargetRotate, GetLipControl, GetMagicApplyPosRot, GetMagicGuardType, GetMeteorCameraAddScale, GetMeteorCameraTargetOffset, GetMeteorShootPositions, GetModel, GetOverrideAttackBonus, GetPopupDefaultPos, GetPosition, GetProtector, GetScriptId, GetSpecialAttackLimit, GetSpecialWallSlashFunc, GetStatus, GetSurroundZocAngle, GetTacViewPosition, GetTargetPosition, GetWallSlashTarget, HasWeakPoint, InitDamageSphere, InitializeProtector, IsAttackingFrame, IsBoss, IsEnableKyoro, IsLoading, IsLoadingArms, IsLoadingProtector, IsMainChara, IsPlayer, LoadRequest, PlayModelEfp, SetComboParam, SetControlMode, SetCrouch, SetDead, SetEnableExtraColli, SetFlag, SetMindows, SetMoveSpeed, SetProgramControl, SetProtector, StartAppear, StartAppearEnd, StartAttackedSpecialType, StartBombDead, StartCharge, StartDropDown, StartGuarded, StartMagic, StartMountle, StopModelEfp, Update, UpdateCollision, UpdateDamageSphere, UpdateMotionCallback, ~CharaTask

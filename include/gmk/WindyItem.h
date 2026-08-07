@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_WINDYITEM
 #define SCAFFOLD_GMK_WINDYITEM
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class WindyItem : public atn::TaskBase {
 public:

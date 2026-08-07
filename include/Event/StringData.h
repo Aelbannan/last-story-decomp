@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_STRINGDATA
 #define SCAFFOLD_EVENT_STRINGDATA
 
+#include "Event/CommonData.h"
+
 namespace Event {
 class StringData : public Event::CommonData {
 public:

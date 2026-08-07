@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_DB_GROWTHPARSEGLOBAL
 #define SCAFFOLD_DB_GROWTHPARSEGLOBAL
 
+#include "atn/ParseTree.h"
+
 namespace db {
 class GrowthParseGlobal : public atn::ParseTree {
 public:

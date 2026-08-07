@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_SKELTONSMIRROR
 #define SCAFFOLD_GMK_SKELTONSMIRROR
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class SkeltonsMirror : public atn::TaskBase {
 public:

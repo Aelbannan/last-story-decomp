@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLAVOID
 #define SCAFFOLD_CHR_CONTROLAVOID
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlAvoid : public chr::ControlBase {
 public:

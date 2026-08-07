@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCDNBETRAY
 #define SCAFFOLD_CHR_CONTROLCDNBETRAY
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlCdnBetray : public chr::ControlBase {
 public:

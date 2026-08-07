@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_POSTFXGAMMA
 #define SCAFFOLD_ATN_POSTFXGAMMA
 
+#include "atn/IRender.h"
+
 namespace atn {
 class PostFxGamma : public atn::IRender {
 public:

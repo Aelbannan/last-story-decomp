@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLTHROUGHROPE
 #define SCAFFOLD_CHR_CONTROLTHROUGHROPE
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlThroughRope : public chr::ControlBase {
 public:

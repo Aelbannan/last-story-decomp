@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ENEMYMANAGER
 #define SCAFFOLD_ENEMYMANAGER
 
+#include "atn/TaskBase.h"
+
 class EnemyManager : public atn::TaskBase {
 public:
     // candidate method names: Order

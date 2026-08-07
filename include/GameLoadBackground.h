@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMELOADBACKGROUND
 #define SCAFFOLD_GAMELOADBACKGROUND
 
+#include "atn/TaskBase.h"
+
 class GameLoadBackground : public atn::TaskBase {
 public:
     // candidate method names: SetTask, Start

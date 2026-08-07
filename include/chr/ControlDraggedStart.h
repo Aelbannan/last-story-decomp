@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLDRAGGEDSTART
 #define SCAFFOLD_CHR_CONTROLDRAGGEDSTART
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlDraggedStart : public chr::ControlBase {
 public:

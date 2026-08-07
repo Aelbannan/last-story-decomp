@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_MANAGERMP
 #define SCAFFOLD_MP_MANAGERMP
 
+#include "atn/SingletonNoStatic_MP/ManagerMP_.h"
+
 namespace MP {
 class ManagerMP : public atn::SingletonNoStatic_MP::ManagerMP_ {
 public:

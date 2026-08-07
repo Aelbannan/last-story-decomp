@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GAMESAVELOADBACKGROUNDCOMMON
 #define SCAFFOLD_GAMESAVELOADBACKGROUNDCOMMON
 
+#include "atn/TaskBase.h"
+
 class GameSaveLoadBackgroundCommon : public atn::TaskBase {
 public:
     // candidate method names: IsProcessing

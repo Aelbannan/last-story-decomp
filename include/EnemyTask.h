@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ENEMYTASK
 #define SCAFFOLD_ENEMYTASK
 
+#include "atn/TaskBase.h"
+
 class EnemyTask : public atn::TaskBase {
 public:
     // candidate method names: GetNext

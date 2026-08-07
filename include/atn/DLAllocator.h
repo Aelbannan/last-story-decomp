@@ -5,8 +5,10 @@
 #ifndef SCAFFOLD_ATN_DLALLOCATOR
 #define SCAFFOLD_ATN_DLALLOCATOR
 
+#include "atn/IAllocator.h"
+
 namespace atn {
-class DLAllocator : public IAllocator {
+class DLAllocator : public atn::IAllocator {
 public:
     // candidate method names: GetFreeSize
     virtual void vfunc0();  // slot 0 0x80084E78

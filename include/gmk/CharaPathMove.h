@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_CHARAPATHMOVE
 #define SCAFFOLD_GMK_CHARAPATHMOVE
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class CharaPathMove : public atn::TaskBase {
 public:

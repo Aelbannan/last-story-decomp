@@ -5,6 +5,31 @@
 #ifndef SCAFFOLD_NW4HBM_LYT_ANIMTRANSFORMBASIC
 #define SCAFFOLD_NW4HBM_LYT_ANIMTRANSFORMBASIC
 
+#include "nw4hbm/lyt/AnimTransform.h"
+
+namespace nw4hbm {
+    namespace lyt {
+        class Material;
+    }  // namespace lyt
+}  // namespace nw4hbm
+namespace nw4hbm {
+    namespace lyt {
+        class Pane;
+    }  // namespace lyt
+}  // namespace nw4hbm
+namespace nw4hbm {
+    namespace lyt {
+        class ResourceAccessor;
+    }  // namespace lyt
+}  // namespace nw4hbm
+namespace nw4hbm {
+    namespace lyt {
+        namespace res {
+            class AnimationBlock;
+        }  // namespace res
+    }  // namespace lyt
+}  // namespace nw4hbm
+
 namespace nw4hbm {
 namespace lyt {
 class AnimTransformBasic : public nw4hbm::lyt::AnimTransform {

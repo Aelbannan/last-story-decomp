@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLUSESKILL
 #define SCAFFOLD_CHR_CONTROLUSESKILL
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlUseSkill : public chr::ControlBase {
 public:

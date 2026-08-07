@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_D2AMPMENUCOCKPIT
 #define SCAFFOLD_MP_D2AMPMENUCOCKPIT
 
+#include "atn/TaskBase.h"
+
 namespace MP {
 class D2AMpMenuCockpit : public atn::TaskBase {
 public:

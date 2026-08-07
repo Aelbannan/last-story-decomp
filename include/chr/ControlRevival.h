@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLREVIVAL
 #define SCAFFOLD_CHR_CONTROLREVIVAL
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlRevival : public chr::ControlBase {
 public:

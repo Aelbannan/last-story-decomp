@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM002_01BLACKSKELTON
 #define SCAFFOLD_EM002_01BLACKSKELTON
 
+#include "atn/TaskBase.h"
+
 class Em002_01BlackSkelton : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80247748

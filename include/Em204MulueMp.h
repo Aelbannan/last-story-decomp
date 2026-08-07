@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM204MULUEMP
 #define SCAFFOLD_EM204MULUEMP
 
+#include "atn/TaskBase.h"
+
 class Em204MulueMp : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802B73FC

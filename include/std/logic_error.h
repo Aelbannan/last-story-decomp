@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_STD_LOGIC_ERROR
 #define SCAFFOLD_STD_LOGIC_ERROR
 
+#include "std/exception.h"
+
 namespace std {
 class logic_error : public std::exception {
 public:

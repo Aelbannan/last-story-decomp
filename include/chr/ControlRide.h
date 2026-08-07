@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLRIDE
 #define SCAFFOLD_CHR_CONTROLRIDE
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlRide : public chr::ControlBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_SOFTKEYBOARDU
 #define SCAFFOLD_ATN_SOFTKEYBOARDU
 
+#include "atn/SoftKeyboardBase_wchar_t__0_.h"
+
 namespace atn {
 class SoftKeyboardU : public atn::SoftKeyboardBase_wchar_t__0_ {
 public:

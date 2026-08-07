@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONGODRAY
 #define SCAFFOLD_EVENT_ACTIONGODRAY
 
+#include "atn/SingletonNoStatic_Event/ActionGodRay_.h"
+
 namespace Event {
 class ActionGodRay : public atn::SingletonNoStatic_Event::ActionGodRay_ {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_CHAIN
 #define SCAFFOLD_GMK_CHAIN
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class Chain : public atn::TaskBase {
 public:

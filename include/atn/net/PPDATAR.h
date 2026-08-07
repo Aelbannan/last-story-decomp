@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_NET_PPDATAR
 #define SCAFFOLD_ATN_NET_PPDATAR
 
+#include "atn/net/PPDATA.h"
+
 namespace atn {
 namespace net {
 class PPDATAR : public atn::net::PPDATA {

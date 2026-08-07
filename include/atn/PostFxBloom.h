@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_POSTFXBLOOM
 #define SCAFFOLD_ATN_POSTFXBLOOM
 
+#include "atn/IRender.h"
+
 namespace atn {
 class PostFxBloom : public atn::IRender {
 public:

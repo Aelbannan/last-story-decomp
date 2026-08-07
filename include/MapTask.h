@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MAPTASK
 #define SCAFFOLD_MAPTASK
 
+#include "atn/TaskBase.h"
+
 class MapTask : public atn::TaskBase {
 public:
     // candidate method names: CreateParts, GetMapGimmickLocatorSetList, GetMapId, GetMapNameFromId, GetMapSubId, GetMapType, SetTask

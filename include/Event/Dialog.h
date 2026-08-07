@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_DIALOG
 #define SCAFFOLD_EVENT_DIALOG
 
+#include "atn/TaskBase.h"
+
 namespace Event {
 class Dialog : public atn::TaskBase {
 public:

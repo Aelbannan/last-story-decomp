@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_RULE_MATCH_TYPE
 #define SCAFFOLD_MP_FUNC_RULE_MATCH_TYPE
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_rule_match_type : public atn::net::FuncMessage {
 public:

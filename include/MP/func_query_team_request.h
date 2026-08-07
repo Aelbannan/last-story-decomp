@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_QUERY_TEAM_REQUEST
 #define SCAFFOLD_MP_FUNC_QUERY_TEAM_REQUEST
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_query_team_request : public atn::net::FuncMessage {
 public:

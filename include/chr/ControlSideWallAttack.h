@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLSIDEWALLATTACK
 #define SCAFFOLD_CHR_CONTROLSIDEWALLATTACK
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlSideWallAttack : public chr::ControlBase {
 public:

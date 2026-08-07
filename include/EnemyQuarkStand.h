@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ENEMYQUARKSTAND
 #define SCAFFOLD_ENEMYQUARKSTAND
 
+#include "atn/TaskBase.h"
+
 class EnemyQuarkStand : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80354398

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLCRAWLING
 #define SCAFFOLD_CHR_CONTROLCRAWLING
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlCrawling : public chr::ControlBase {
 public:

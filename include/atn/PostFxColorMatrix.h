@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_POSTFXCOLORMATRIX
 #define SCAFFOLD_ATN_POSTFXCOLORMATRIX
 
+#include "atn/IRender.h"
+
 namespace atn {
 class PostFxColorMatrix : public atn::IRender {
 public:

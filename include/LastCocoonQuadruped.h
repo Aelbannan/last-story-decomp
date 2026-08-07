@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_LASTCOCOONQUADRUPED
 #define SCAFFOLD_LASTCOCOONQUADRUPED
 
+#include "atn/TaskBase.h"
+
 class LastCocoonQuadruped : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x80468D48

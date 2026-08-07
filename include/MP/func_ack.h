@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_ACK
 #define SCAFFOLD_MP_FUNC_ACK
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_ack : public atn::net::FuncMessage {
 public:

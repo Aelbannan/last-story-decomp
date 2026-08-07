@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLDROPDOWNQUADRUPED
 #define SCAFFOLD_CHR_CONTROLDROPDOWNQUADRUPED
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlDropDownQuadruped : public chr::ControlBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_DRAWHELPER_COMDRAWD3TEXTUREMASK
 #define SCAFFOLD_ATN_DRAWHELPER_COMDRAWD3TEXTUREMASK
 
+#include "atn/IRender.h"
+
 namespace atn {
 namespace DrawHelper {
 class ComDrawD3TextureMask : public atn::IRender {

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLAPPEARCOFFIN
 #define SCAFFOLD_CHR_CONTROLAPPEARCOFFIN
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlAppearCoffin : public chr::ControlBase {
 public:

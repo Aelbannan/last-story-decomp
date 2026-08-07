@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LH_EFFECT
 #define SCAFFOLD_ATN_LH_EFFECT
 
+#include "atn/LoadHandle.h"
+
 namespace atn {
 class LH_Effect : public atn::LoadHandle {
 public:

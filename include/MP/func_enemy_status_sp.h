@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_ENEMY_STATUS_SP
 #define SCAFFOLD_MP_FUNC_ENEMY_STATUS_SP
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_enemy_status_sp : public atn::net::FuncMessage {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_PIGEONMANAGER
 #define SCAFFOLD_GMK_PIGEONMANAGER
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class PigeonManager : public atn::TaskBase {
 public:

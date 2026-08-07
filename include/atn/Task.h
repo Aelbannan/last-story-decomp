@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_TASK
 #define SCAFFOLD_ATN_TASK
 
+#include "atn/TaskBase.h"
+
 namespace atn {
 class Task : public atn::TaskBase {
 public:

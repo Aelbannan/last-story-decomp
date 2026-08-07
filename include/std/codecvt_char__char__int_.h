@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_STD_CODECVT_CHAR__CHAR__INT_
 #define SCAFFOLD_STD_CODECVT_CHAR__CHAR__INT_
 
+#include "std/codecvt_base.h"
+
 namespace std {
 class codecvt_char__char__int_ : public std::codecvt_base {
 public:

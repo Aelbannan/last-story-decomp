@@ -6,6 +6,12 @@
 #define SCAFFOLD_NW4HBM_LYT_MATERIAL
 
 namespace nw4hbm {
+    namespace lyt {
+        class AnimTransform;
+    }  // namespace lyt
+}  // namespace nw4hbm
+
+namespace nw4hbm {
 namespace lyt {
 class Material {
 public:

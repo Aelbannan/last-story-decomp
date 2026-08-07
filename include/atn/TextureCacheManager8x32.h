@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_TEXTURECACHEMANAGER8X32
 #define SCAFFOLD_ATN_TEXTURECACHEMANAGER8X32
 
+#include "atn/ITextureCacheManager.h"
+
 namespace atn {
 class TextureCacheManager8x32 : public atn::ITextureCacheManager {
 public:

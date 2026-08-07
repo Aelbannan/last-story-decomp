@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_EM_TYPE105
 #define SCAFFOLD_AI_SCRIPT_AI_EM_TYPE105
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_em_type105 : public AI::Script::CharaAi {

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_RULE_STAGE
 #define SCAFFOLD_MP_FUNC_RULE_STAGE
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_rule_stage : public atn::net::FuncMessage {
 public:

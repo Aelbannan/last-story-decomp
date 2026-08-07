@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_LOADER
 #define SCAFFOLD_ATN_LOADER
 
+#include "atn/TaskBase.h"
+
 namespace atn {
 class Loader : public atn::TaskBase {
 public:

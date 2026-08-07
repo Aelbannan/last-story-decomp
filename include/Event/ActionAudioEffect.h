@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONAUDIOEFFECT
 #define SCAFFOLD_EVENT_ACTIONAUDIOEFFECT
 
+#include "atn/SingletonNoStatic_Event/ActionAudioEffect_.h"
+
 namespace Event {
 class ActionAudioEffect : public atn::SingletonNoStatic_Event::ActionAudioEffect_ {
 public:

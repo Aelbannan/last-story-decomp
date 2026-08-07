@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_BOOST_DETAIL_SP_COUNTED_IMPL_P_EVENT_LABEL_
 #define SCAFFOLD_BOOST_DETAIL_SP_COUNTED_IMPL_P_EVENT_LABEL_
 
+#include "boost/detail/sp_counted_base.h"
+
 namespace boost {
 namespace detail {
 namespace sp_counted_impl_p_Event {

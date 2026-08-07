@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_ACTIONMESSAGEWINDOW
 #define SCAFFOLD_EVENT_ACTIONMESSAGEWINDOW
 
+#include "atn/SingletonNoStatic_Event/ActionMessageWindow_.h"
+
 namespace Event {
 class ActionMessageWindow : public atn::SingletonNoStatic_Event::ActionMessageWindow_ {
 public:

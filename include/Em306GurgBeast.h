@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM306GURGBEAST
 #define SCAFFOLD_EM306GURGBEAST
 
+#include "atn/TaskBase.h"
+
 class Em306GurgBeast : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802EE7B8

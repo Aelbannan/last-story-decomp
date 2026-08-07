@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM101ELDERZESYASECOND
 #define SCAFFOLD_EM101ELDERZESYASECOND
 
+#include "atn/TaskBase.h"
+
 class Em101ElderZesyaSecond : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8025A4A4

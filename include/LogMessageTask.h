@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_LOGMESSAGETASK
 #define SCAFFOLD_LOGMESSAGETASK
 
+#include "atn/TaskBase.h"
+
 class LogMessageTask : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x8047882C

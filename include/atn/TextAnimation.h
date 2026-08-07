@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_TEXTANIMATION
 #define SCAFFOLD_ATN_TEXTANIMATION
 
+#include "atn/TaskBase.h"
+
 namespace atn {
 class TextAnimation : public atn::TaskBase {
 public:

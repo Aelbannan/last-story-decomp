@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_MOVIEDATA
 #define SCAFFOLD_EVENT_MOVIEDATA
 
+#include "Event/CommonData.h"
+
 namespace Event {
 class MovieData : public Event::CommonData {
 public:

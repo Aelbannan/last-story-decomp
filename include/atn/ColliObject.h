@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_ATN_COLLIOBJECT
 #define SCAFFOLD_ATN_COLLIOBJECT
 
+#include "atn/ColliBase.h"
+
 namespace atn {
 class ColliObject : public atn::ColliBase {
 public:

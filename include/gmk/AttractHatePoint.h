@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_ATTRACTHATEPOINT
 #define SCAFFOLD_GMK_ATTRACTHATEPOINT
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class AttractHatePoint : public atn::TaskBase {
 public:

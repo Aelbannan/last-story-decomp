@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EM308INVERTCRAB
 #define SCAFFOLD_EM308INVERTCRAB
 
+#include "atn/TaskBase.h"
+
 class Em308InvertCrab : public atn::TaskBase {
 public:
     virtual void vfunc0();  // slot 0 0x802F18E0

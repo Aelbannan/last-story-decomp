@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_EVENT_MODELDATA
 #define SCAFFOLD_EVENT_MODELDATA
 
+#include "Event/CommonData.h"
+
 namespace Event {
 class ModelData : public Event::CommonData {
 public:

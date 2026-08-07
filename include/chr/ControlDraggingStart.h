@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_CHR_CONTROLDRAGGINGSTART
 #define SCAFFOLD_CHR_CONTROLDRAGGINGSTART
 
+#include "chr/ControlBase.h"
+
 namespace chr {
 class ControlDraggingStart : public chr::ControlBase {
 public:

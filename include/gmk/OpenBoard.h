@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GMK_OPENBOARD
 #define SCAFFOLD_GMK_OPENBOARD
 
+#include "atn/TaskBase.h"
+
 namespace gmk {
 class OpenBoard : public atn::TaskBase {
 public:

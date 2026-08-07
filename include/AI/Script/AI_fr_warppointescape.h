@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_AI_SCRIPT_AI_FR_WARPPOINTESCAPE
 #define SCAFFOLD_AI_SCRIPT_AI_FR_WARPPOINTESCAPE
 
+#include "AI/Script/CharaAi.h"
+
 namespace AI {
 namespace Script {
 class AI_fr_warppointescape : public AI::Script::CharaAi {

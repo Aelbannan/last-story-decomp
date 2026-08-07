@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_GIMMICKCOMMON
 #define SCAFFOLD_GIMMICKCOMMON
 
+#include "atn/TaskBase.h"
+
 class GimmickCommon : public atn::TaskBase {
 public:
     // candidate method names: GetCurrentModel, ScriptTrigger, SetTask, Start, Update

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_CHARA_ENEMYTASK_
 #define SCAFFOLD_MP_CHARA_ENEMYTASK_
 
+#include "atn/TaskBase.h"
+
 namespace MP {
 class Chara_EnemyTask_ : public atn::TaskBase {
 public:

@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_MP_FUNC_DAMAGED_ENEMY_SP
 #define SCAFFOLD_MP_FUNC_DAMAGED_ENEMY_SP
 
+#include "atn/net/FuncMessage.h"
+
 namespace MP {
 class func_damaged_enemy_sp : public atn::net::FuncMessage {
 public:

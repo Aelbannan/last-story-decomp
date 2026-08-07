@@ -5,6 +5,8 @@
 #ifndef SCAFFOLD_STD_BAD_EXCEPTION
 #define SCAFFOLD_STD_BAD_EXCEPTION
 
+#include "std/exception.h"
+
 namespace std {
 class bad_exception : public std::exception {
 public:
