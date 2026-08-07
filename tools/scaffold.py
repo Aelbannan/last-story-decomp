@@ -17,6 +17,17 @@ IN_PATH = Path("build/SLSEXJ/rtti_names.json")
 INC_DIR = Path("include")
 SRC_DIR = Path("src")
 MAP_PATH = Path("build/SLSEXJ/vtable_method_map.txt")
+SPLITS_PATH = Path("config/SLSEXJ/splits.txt")
+
+
+def active_tu_names():
+    """Set of object names in splits.txt (e.g. 'atn/DLAllocator.cpp')."""
+    tus = set()
+    for line in SPLITS_PATH.read_text().splitlines():
+        m = re.match(r"^([\w/]+\.cpp):$", line.strip())
+        if m:
+            tus.add(m.group(1))
+    return tus
 
 BOOL_METHODS = re.compile(r"^(Is|Has|Can|Contains|Check|Enable)", re.I)
 NUM_METHODS = re.compile(r"(Num|Size|Count|Number|Index)$", re.I)
@@ -182,6 +193,7 @@ def main():
             continue
         name = cls["name"] or f"Unknown_0x{cls.get('typeinfo', 0):X}"
         by_name.setdefault(name, []).append(cls)
+    tus = active_tu_names()
     grouped = []
     for name, entries in by_name.items():
         entries.sort(key=lambda c: -c.get("virtual_count", 0))
@@ -193,6 +205,11 @@ def main():
                 if e.get("base_name"):
                     primary["base_name"] = e["base_name"]
                     break
+        # only emit a .cpp for classes that are an active TU
+        ns, _, leaf = name.rpartition("::")
+        parts = ns_parts(ns)
+        tu = "/".join([sanitize(p) for p in parts] + [sanitize(leaf) + ".cpp"])
+        primary["_is_tu"] = tu in tus
         grouped.append((name, primary, extras))
 
     map_lines = []
@@ -208,15 +225,18 @@ def main():
         hpath = inc_dir.joinpath(*safe_parts, leaf_s + ".h")
         cpath = src_dir.joinpath(*safe_parts, leaf_s + ".cpp")
         hpath.parent.mkdir(parents=True, exist_ok=True)
-        cpath.parent.mkdir(parents=True, exist_ok=True)
         hpath.write_text(hdr)
-        cpath.write_text(cpp)
         n_files += 1
+        if not cls.get("_is_tu"):
+            continue
+        cpath.parent.mkdir(parents=True, exist_ok=True)
+        cpath.write_text(cpp)
         for m in cls.get("methods", []):
             if m.get("name") and m.get("exact"):
                 map_lines.append(f"0x{m['addr']:X} {m['name']}")
     MAP_PATH.write_text("\n".join(sorted(map_lines)) + "\n")
-    print(f"generated {n_files} headers + {n_files} cpp stubs")
+    cpps = len(list(SRC_DIR.rglob("*.cpp")))
+    print(f"generated {n_files} headers, {cpps} cpp stubs (active TUs only)")
     print(f"exact method mappings: {len(map_lines)}")
     print(f"  headers: {INC_DIR}")
     print(f"  stubs:   {SRC_DIR}")
