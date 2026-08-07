@@ -208,12 +208,13 @@ def gen_auto_cpp(unit_name: str, funcs):
 
 def parse_asm_functions(unit_name: str):
     """(addr, fn_name, size) list from build/SLSEXJ/asm/<unit>.s"""
-    path = ASM_DIR / (unit_name + ".s")
+    stem = unit_name[:-4] if unit_name.endswith(".cpp") else unit_name
+    path = ASM_DIR / (stem + ".s")
     if not path.exists():
         return []
     funcs = []
     for line in path.read_text().splitlines():
-        m = re.match(r"^# \.text:0x[0-9A-F]+ \| (0x[0-9A-F]+) \| size: (0x[0-9A-F]+)$", line)
+        m = re.match(r"^# \.\w+:0x[0-9A-F]+ \| (0x[0-9A-F]+) \| size: (0x[0-9A-F]+)$", line)
         if m:
             addr = int(m.group(1), 16)
             size = int(m.group(2), 16)
@@ -289,14 +290,15 @@ def main():
         if u.get("code_size", 0) == 0:
             continue  # data-only unit
         unit_name = u["name"]
-        if unit_name.endswith(".cpp"):
+        if unit_name in class_tu_names:
             continue  # class TU - already scaffolded
         if (unit_name + ".cpp") in class_tu_names:
             continue  # already scaffolded as a class
         funcs = parse_asm_functions(unit_name)
         if not funcs:
             continue
-        path = SRC_DIR / (unit_name + ".cpp")
+        rel = unit_name if unit_name.endswith(".cpp") else unit_name + ".cpp"
+        path = SRC_DIR / rel
         path.write_text(gen_auto_cpp(unit_name, funcs))
         auto_cpps += 1
 
