@@ -9,6 +9,7 @@ Writes:
     src/scaffold/<ns>/<Class>.cpp     stub implementations (TODO bodies)
     build/SLSEXJ/vtable_method_map.txt  addr -> Class::method map
 """
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -18,6 +19,16 @@ INC_DIR = Path("include")
 SRC_DIR = Path("src")
 MAP_PATH = Path("build/SLSEXJ/vtable_method_map.txt")
 SPLITS_PATH = Path("config/SLSEXJ/splits.txt")
+
+
+def tu_name_for_class(name: str):
+    """splits.txt object name for a class (matches gen_splits.py)."""
+    tu = name.replace("::", "/")
+    tu = re.sub(r"[^\w/]", "_", tu)
+    if len(tu) > 60:
+        h = hashlib.md5(name.encode()).hexdigest()[:8]
+        tu = tu[:52] + "_" + h
+    return tu + ".cpp"
 
 
 def active_tu_names():
@@ -180,6 +191,43 @@ def gen_cpp(cls_name: str, cls: dict, inc_rel: str):
     return "\n".join(out) + "\n"
 
 
+CFG_PATH = Path("build/SLSEXJ/config.json")
+ASM_DIR = Path("build/SLSEXJ/asm")
+
+
+def gen_auto_cpp(unit_name: str, funcs):
+    out = [f"// Auto-generated scaffold for {unit_name}",
+           f"// {len(funcs)} functions in this translation unit",
+           ""]
+    for addr, fname, size in funcs:
+        out.append(f"// {fname} @ {addr:#x} size {size:#x}")
+        out.append(f"void {fname}() {{ /* TODO */ }}")
+        out.append("")
+    return "\n".join(out) + "\n"
+
+
+def parse_asm_functions(unit_name: str):
+    """(addr, fn_name, size) list from build/SLSEXJ/asm/<unit>.s"""
+    path = ASM_DIR / (unit_name + ".s")
+    if not path.exists():
+        return []
+    funcs = []
+    for line in path.read_text().splitlines():
+        m = re.match(r"^# \.text:0x[0-9A-F]+ \| (0x[0-9A-F]+) \| size: (0x[0-9A-F]+)$", line)
+        if m:
+            addr = int(m.group(1), 16)
+            size = int(m.group(2), 16)
+            # next line is .fn <name>,
+            nxt = None
+            funcs.append((addr, None, size))
+            continue
+        m2 = re.match(r"^\.fn (\S+),", line)
+        if m2 and funcs and funcs[-1][1] is None:
+            addr, _, size = funcs[-1]
+            funcs[-1] = (addr, m2.group(1), size)
+    return [f for f in funcs if f[1]]
+
+
 def main():
     data = json.loads(IN_PATH.read_text())
     classes = data["classes"]
@@ -205,11 +253,8 @@ def main():
                 if e.get("base_name"):
                     primary["base_name"] = e["base_name"]
                     break
-        # only emit a .cpp for classes that are an active TU
-        ns, _, leaf = name.rpartition("::")
-        parts = ns_parts(ns)
-        tu = "/".join([sanitize(p) for p in parts] + [sanitize(leaf) + ".cpp"])
-        primary["_is_tu"] = tu in tus
+        primary["_tu_name"] = tu_name_for_class(name)
+        primary["_is_tu"] = primary["_tu_name"] in tus
         grouped.append((name, primary, extras))
 
     map_lines = []
@@ -223,20 +268,41 @@ def main():
         hdr = gen_header(cls_name, cls, extras)
         cpp = gen_cpp(cls_name, cls, inc_rel)
         hpath = inc_dir.joinpath(*safe_parts, leaf_s + ".h")
-        cpath = src_dir.joinpath(*safe_parts, leaf_s + ".cpp")
         hpath.parent.mkdir(parents=True, exist_ok=True)
         hpath.write_text(hdr)
         n_files += 1
         if not cls.get("_is_tu"):
             continue
+        cpath = src_dir / cls["_tu_name"]
         cpath.parent.mkdir(parents=True, exist_ok=True)
         cpath.write_text(cpp)
         for m in cls.get("methods", []):
             if m.get("name") and m.get("exact"):
                 map_lines.append(f"0x{m['addr']:X} {m['name']}")
     MAP_PATH.write_text("\n".join(sorted(map_lines)) + "\n")
+
+    # auto TUs: scaffold every remaining code unit
+    cfg = json.loads(CFG_PATH.read_text())
+    class_tu_names = {p["_tu_name"] for _n, p, _e in grouped if p.get("_is_tu")}
+    auto_cpps = 0
+    for u in cfg["units"]:
+        if u.get("code_size", 0) == 0:
+            continue  # data-only unit
+        unit_name = u["name"]
+        if unit_name.endswith(".cpp"):
+            continue  # class TU - already scaffolded
+        if (unit_name + ".cpp") in class_tu_names:
+            continue  # already scaffolded as a class
+        funcs = parse_asm_functions(unit_name)
+        if not funcs:
+            continue
+        path = SRC_DIR / (unit_name + ".cpp")
+        path.write_text(gen_auto_cpp(unit_name, funcs))
+        auto_cpps += 1
+
     cpps = len(list(SRC_DIR.rglob("*.cpp")))
-    print(f"generated {n_files} headers, {cpps} cpp stubs (active TUs only)")
+    print(f"generated {n_files} headers, {cpps} cpp stubs "
+          f"({len(class_tu_names)} class TUs + {auto_cpps} auto TUs)")
     print(f"exact method mappings: {len(map_lines)}")
     print(f"  headers: {INC_DIR}")
     print(f"  stubs:   {SRC_DIR}")
