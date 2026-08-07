@@ -253,6 +253,9 @@ os/OSStateTM.c:
 os/OSPlayTime.c:
 	.text       start:0x805F82D0 end:0x805F8428
 
+dvdfs.c:
+	.text       start:0x805F9EF0 end:0x805FA6F8
+
 std/ios_base/failure.cpp:
 	extab       start:0x8000674C end:0x800067F4
 	extabindex  start:0x80007C6C end:0x80007C90

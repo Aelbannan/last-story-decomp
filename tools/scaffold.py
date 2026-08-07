@@ -524,8 +524,8 @@ def main():
     for tu in named:
         block += f'        Object(NonMatching, "{tu}"),\n'
     block += '    ],\n})\n'
-    cfg = Path("configure.py")
-    cfg_src = cfg.read_text()
+    cfgpath = Path("configure.py")
+    cfg_src = cfgpath.read_text()
     m1 = "# ==== BEGIN GENERATED: named TU objects ===="
     m2 = "# ==== END GENERATED: named TU objects ===="
     section = f"{m1}\n{block}{m2}\n"
@@ -536,8 +536,30 @@ def main():
     else:
         a = cfg_src.index(anchor)
         cfg_src = cfg_src[:a] + section + "\n" + cfg_src[a:]
-    cfg.write_text(cfg_src)
-    print(f"configure.py: {len(named)} named TU objects (NonMatching)")
+    # commented inventory of remaining (auto) TUs
+    auto_inv = ["    # ==== AUTO TUs: rename in splits.txt then add to 'game' above ====",
+                "    # Each line: <unit name>: <function count>. To enable a TU, give it a",
+                "    # name in splits.txt (e.g. atn/Model.cpp) and add Object() to 'game'."]
+    for u in sorted(cfg["units"], key=lambda x: x["name"]):
+        if u.get("code_size", 0) == 0:
+            continue
+        un = u["name"]
+        if un in named or un.endswith((".cpp", ".c")):
+            continue
+        nf = len(parse_asm_functions(un))
+        auto_inv.append(f"    # {un}: {nf} functions")
+    # insert the two sections into configure.py
+    a_m1 = "# ==== BEGIN GENERATED: auto TU inventory ===="
+    a_m2 = "# ==== END GENERATED: auto TU inventory ===="
+    a_sec = a_m1 + "\n" + "\n".join(auto_inv) + "\n" + a_m2 + "\n"
+    if a_m1 in cfg_src:
+        s = cfg_src.index(a_m1); e = cfg_src.index(a_m2) + len(a_m2)
+        cfg_src = cfg_src[:s] + a_sec + cfg_src[e + 1:]
+    else:
+        cfg_src = cfg_src + "\n\n" + a_sec
+    cfgpath.write_text(cfg_src)
+    print(f"configure.py: {len(named)} named TU objects (NonMatching), "
+          f"{len(auto_inv)-2} auto TUs inventoried")
     print(f"exact method mappings: {len(map_lines)}")
     print(f"  headers: {INC_DIR}")
     print(f"  stubs:   {SRC_DIR}")

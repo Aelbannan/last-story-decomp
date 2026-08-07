@@ -22,6 +22,8 @@ SYMBOLS = Path("config/SLSEXJ/symbols.txt")
 SPLITS = Path("config/SLSEXJ/splits.txt")
 
 TEXT_LO, TEXT_HI = 0x80004000, 0x8072D2A0
+SDA_BASE = 0x808856C0   # _SDA_BASE_  (r13)
+SDA2_BASE = 0x808885A0  # _SDA2_BASE_ (r2)
 FILE_RE = re.compile(rb"[\x20-\x7e]{5,}\.(cpp|c|h)\b", re.IGNORECASE)
 
 
@@ -73,19 +75,30 @@ def main():
     # refs: string addr -> set of referencing code vaddrs
     refs = {}
     for name, saddr in file_strings.items():
+        varg = saddr - SDA2_BASE  # try r2 (sdata2) first
+        r2disp = (varg + 0x8000) & 0xFFFF0000 == 0 and (-0x8000 <= varg <= 0x7FFF)
+        varg13 = saddr - SDA_BASE
+        r13disp = (-0x8000 <= varg13 <= 0x7FFF)
         for i, (v, w) in enumerate(insns):
-            if w >> 26 != 15:
+            op = w >> 26
+            if op == 14 and r2disp and ((w >> 16) & 0x1F) == 2:
+                if (w & 0xFFFF) == (varg & 0xFFFF):
+                    refs.setdefault(saddr, set()).add(v); continue
+            if op == 14 and r13disp and ((w >> 16) & 0x1F) == 13:
+                if (w & 0xFFFF) == (varg13 & 0xFFFF):
+                    refs.setdefault(saddr, set()).add(v); continue
+            if op != 15:
                 continue
             rD, imm = (w >> 21) & 0x1F, w & 0xFFFF
             if imm not in (saddr >> 16, (saddr + 0x8000) >> 16):
                 continue
-            for j in range(i + 1, min(i + 6, len(insns))):
+            for j in range(i + 1, min(i + 14, len(insns))):
                 _v2, w2 = insns[j]
-                op = w2 >> 26
-                if op in (14, 24) and ((w2 >> 21) & 0x1F) == rD:
+                op2 = w2 >> 26
+                if op2 in (14, 24) and ((w2 >> 21) & 0x1F) == rD:
                     lo = w2 & 0xFFFF
                     for ha in (imm, (saddr + 0x8000) >> 16):
-                        lo_s = lo - 0x10000 if op == 14 and lo >= 0x8000 else lo
+                        lo_s = lo - 0x10000 if op2 == 14 and lo >= 0x8000 else lo
                         val = ((ha << 16) + lo_s) & 0xFFFFFFFF
                         if val == saddr:
                             refs.setdefault(saddr, set()).add(v)
