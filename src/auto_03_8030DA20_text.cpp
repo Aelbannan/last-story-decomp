@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_8030DA20_text
 // 99 functions in this translation unit
+#include "auto_03_8030DA20_text.h"
 
 // fn_8030DA20 @ 0x8030da20 size 0x27c
 void fn_8030DA20() { /* TODO */ }

@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_8000CBD0_text
 // 38 functions in this translation unit
+#include "auto_03_8000CBD0_text.h"
 
 // fn_8000CBD0 @ 0x8000cbd0 size 0x8
 void fn_8000CBD0() { /* TODO */ }

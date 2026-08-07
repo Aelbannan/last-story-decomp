@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_800B66A4_text
 // 107 functions in this translation unit
+#include "auto_03_800B66A4_text.h"
 
 // fn_800B66A4 @ 0x800b66a4 size 0x3c
 void fn_800B66A4() { /* TODO */ }

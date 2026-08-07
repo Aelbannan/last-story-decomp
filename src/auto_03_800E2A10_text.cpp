@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_800E2A10_text
 // 333 functions in this translation unit
+#include "auto_03_800E2A10_text.h"
 
 // fn_800E2A10 @ 0x800e2a10 size 0x14
 void fn_800E2A10() { /* TODO */ }

@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_8010EB58_text
 // 93 functions in this translation unit
+#include "auto_03_8010EB58_text.h"
 
 // fn_8010EB58 @ 0x8010eb58 size 0x88
 void fn_8010EB58() { /* TODO */ }

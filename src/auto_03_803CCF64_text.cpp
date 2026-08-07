@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_803CCF64_text
 // 216 functions in this translation unit
+#include "auto_03_803CCF64_text.h"
 
 // fn_803CCF64 @ 0x803ccf64 size 0x4
 void fn_803CCF64() { /* TODO */ }

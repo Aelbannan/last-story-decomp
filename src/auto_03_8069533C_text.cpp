@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_8069533C_text
 // 10 functions in this translation unit
+#include "auto_03_8069533C_text.h"
 
 // strlen @ 0x8069533c size 0x1c
 void strlen() { /* TODO */ }

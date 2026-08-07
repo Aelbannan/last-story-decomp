@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_805D3CA0_text
 // 10 functions in this translation unit
+#include "auto_03_805D3CA0_text.h"
 
 // fn_805D3CA0 @ 0x805d3ca0 size 0x128
 void fn_805D3CA0() { /* TODO */ }

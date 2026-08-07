@@ -1,8 +1,6 @@
 // Auto-generated scaffold for auto_03_805E06D4_text
-// 291 functions in this translation unit
-
-// pad_03_805E06D4_text @ 0x805e06d4 size 0xc
-void pad_03_805E06D4_text() { /* TODO */ }
+// 290 functions in this translation unit
+#include "auto_03_805E06D4_text.h"
 
 // fn_805E06E0 @ 0x805e06e0 size 0xa0
 void fn_805E06E0() { /* TODO */ }

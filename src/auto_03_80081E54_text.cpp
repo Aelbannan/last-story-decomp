@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_80081E54_text
 // 36 functions in this translation unit
+#include "auto_03_80081E54_text.h"
 
 // fn_80081E54 @ 0x80081e54 size 0x268
 void fn_80081E54() { /* TODO */ }

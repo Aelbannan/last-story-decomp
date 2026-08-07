@@ -1,5 +1,6 @@
 // Auto-generated scaffold for snd/DvdSoundArchive.cpp
 // 10 functions in this translation unit
+#include "snd/DvdSoundArchive.h"
 
 // fn_8059D8B4 @ 0x8059d8b4 size 0x190
 void fn_8059D8B4() { /* TODO */ }

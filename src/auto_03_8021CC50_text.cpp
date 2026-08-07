@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_8021CC50_text
 // 100 functions in this translation unit
+#include "auto_03_8021CC50_text.h"
 
 // fn_8021CC50 @ 0x8021cc50 size 0x74
 void fn_8021CC50() { /* TODO */ }

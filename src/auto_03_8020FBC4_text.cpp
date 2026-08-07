@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_8020FBC4_text
 // 63 functions in this translation unit
+#include "auto_03_8020FBC4_text.h"
 
 // fn_8020FBC4 @ 0x8020fbc4 size 0xc8
 void fn_8020FBC4() { /* TODO */ }

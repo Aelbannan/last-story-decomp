@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_805AE270_text
 // 166 functions in this translation unit
+#include "auto_03_805AE270_text.h"
 
 // fn_805AE270 @ 0x805ae270 size 0x158
 void fn_805AE270() { /* TODO */ }

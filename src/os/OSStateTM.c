@@ -1,5 +1,6 @@
 // Auto-generated scaffold for os/OSStateTM.c
 // 9 functions in this translation unit
+#include "os/OSStateTM.h"
 
 // fn_805F6BF0 @ 0x805f6bf0 size 0x7c
 void fn_805F6BF0() { /* TODO */ }

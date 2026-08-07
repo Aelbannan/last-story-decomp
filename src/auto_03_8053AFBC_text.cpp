@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_8053AFBC_text
 // 14 functions in this translation unit
+#include "auto_03_8053AFBC_text.h"
 
 // fn_8053AFBC @ 0x8053afbc size 0x70
 void fn_8053AFBC() { /* TODO */ }

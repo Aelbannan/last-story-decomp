@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_80479998_text
 // 198 functions in this translation unit
+#include "auto_03_80479998_text.h"
 
 // fn_80479998 @ 0x80479998 size 0x34
 void fn_80479998() { /* TODO */ }

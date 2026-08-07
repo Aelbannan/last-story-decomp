@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_00_80004000_init
 // 12 functions in this translation unit
+#include "auto_00_80004000_init.h"
 
 // __check_pad3_80004000 @ 0x80004000 size 0x28
 void __check_pad3_80004000() { /* TODO */ }

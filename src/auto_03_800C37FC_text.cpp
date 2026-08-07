@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_800C37FC_text
 // 8 functions in this translation unit
+#include "auto_03_800C37FC_text.h"
 
 // fn_800C37FC @ 0x800c37fc size 0x38
 void fn_800C37FC() { /* TODO */ }

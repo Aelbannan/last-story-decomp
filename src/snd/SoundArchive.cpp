@@ -1,5 +1,6 @@
 // Auto-generated scaffold for snd/SoundArchive.cpp
 // 24 functions in this translation unit
+#include "snd/SoundArchive.h"
 
 // fn_8059E298 @ 0x8059e298 size 0x58
 void fn_8059E298() { /* TODO */ }

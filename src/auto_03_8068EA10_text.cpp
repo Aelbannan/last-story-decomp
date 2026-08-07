@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_8068EA10_text
 // 4 functions in this translation unit
+#include "auto_03_8068EA10_text.h"
 
 // fn_8068EA10 @ 0x8068ea10 size 0x28
 void fn_8068EA10() { /* TODO */ }

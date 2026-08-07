@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_8068BA50_text
 // 4 functions in this translation unit
+#include "auto_03_8068BA50_text.h"
 
 // fn_8068BA50 @ 0x8068ba50 size 0x8
 void fn_8068BA50() { /* TODO */ }

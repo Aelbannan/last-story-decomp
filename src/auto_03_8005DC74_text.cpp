@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_8005DC74_text
 // 206 functions in this translation unit
+#include "auto_03_8005DC74_text.h"
 
 // fn_8005DC74 @ 0x8005dc74 size 0x1c
 void fn_8005DC74() { /* TODO */ }

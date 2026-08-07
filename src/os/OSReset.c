@@ -1,5 +1,6 @@
 // Auto-generated scaffold for os/OSReset.c
 // 8 functions in this translation unit
+#include "os/OSReset.h"
 
 // fn_805F38A0 @ 0x805f38a0 size 0xd4
 void fn_805F38A0() { /* TODO */ }

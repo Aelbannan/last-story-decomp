@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_8049CDBC_text
 // 159 functions in this translation unit
+#include "auto_03_8049CDBC_text.h"
 
 // fn_8049CDBC @ 0x8049cdbc size 0x84
 void fn_8049CDBC() { /* TODO */ }

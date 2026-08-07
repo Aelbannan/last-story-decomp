@@ -1,8 +1,6 @@
 // Auto-generated scaffold for auto_03_8072D204_text
-// 3 functions in this translation unit
-
-// pad_03_8072D204_text @ 0x8072d204 size 0xc
-void pad_03_8072D204_text() { /* TODO */ }
+// 2 functions in this translation unit
+#include "auto_03_8072D204_text.h"
 
 // fn_8072D210 @ 0x8072d210 size 0x70
 void fn_8072D210() { /* TODO */ }

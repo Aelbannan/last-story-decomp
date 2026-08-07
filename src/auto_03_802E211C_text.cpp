@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_802E211C_text
 // 241 functions in this translation unit
+#include "auto_03_802E211C_text.h"
 
 // fn_802E211C @ 0x802e211c size 0x154
 void fn_802E211C() { /* TODO */ }

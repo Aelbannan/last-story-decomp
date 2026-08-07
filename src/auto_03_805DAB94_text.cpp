@@ -1,8 +1,6 @@
 // Auto-generated scaffold for auto_03_805DAB94_text
-// 4 functions in this translation unit
-
-// pad_03_805DAB94_text @ 0x805dab94 size 0xc
-void pad_03_805DAB94_text() { /* TODO */ }
+// 3 functions in this translation unit
+#include "auto_03_805DAB94_text.h"
 
 // fn_805DABA0 @ 0x805daba0 size 0x70
 void fn_805DABA0() { /* TODO */ }

@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_806930D4_text
 // 6 functions in this translation unit
+#include "auto_03_806930D4_text.h"
 
 // fn_806930D4 @ 0x806930d4 size 0x10c
 void fn_806930D4() { /* TODO */ }

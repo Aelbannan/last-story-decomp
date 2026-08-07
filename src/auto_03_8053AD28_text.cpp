@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_8053AD28_text
 // 4 functions in this translation unit
+#include "auto_03_8053AD28_text.h"
 
 // fn_8053AD28 @ 0x8053ad28 size 0x24
 void fn_8053AD28() { /* TODO */ }

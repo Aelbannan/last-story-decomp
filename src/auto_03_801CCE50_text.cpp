@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_801CCE50_text
 // 36 functions in this translation unit
+#include "auto_03_801CCE50_text.h"
 
 // fn_801CCE50 @ 0x801cce50 size 0x334
 void fn_801CCE50() { /* TODO */ }

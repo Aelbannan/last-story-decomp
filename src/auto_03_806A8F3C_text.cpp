@@ -1,8 +1,6 @@
 // Auto-generated scaffold for auto_03_806A8F3C_text
-// 957 functions in this translation unit
-
-// pad_03_806A8F3C_text @ 0x806a8f3c size 0x4
-void pad_03_806A8F3C_text() { /* TODO */ }
+// 956 functions in this translation unit
+#include "auto_03_806A8F3C_text.h"
 
 // fn_806A8F40 @ 0x806a8f40 size 0x58
 void fn_806A8F40() { /* TODO */ }

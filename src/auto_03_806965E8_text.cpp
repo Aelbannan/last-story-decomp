@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_806965E8_text
 // 3 functions in this translation unit
+#include "auto_03_806965E8_text.h"
 
 // __register_fragment @ 0x806965e8 size 0x4c
 void __register_fragment() { /* TODO */ }

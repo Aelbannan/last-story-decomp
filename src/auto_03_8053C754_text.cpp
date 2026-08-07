@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_8053C754_text
 // 5 functions in this translation unit
+#include "auto_03_8053C754_text.h"
 
 // fn_8053C754 @ 0x8053c754 size 0x38
 void fn_8053C754() { /* TODO */ }

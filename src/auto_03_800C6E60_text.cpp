@@ -1,5 +1,6 @@
 // Auto-generated scaffold for auto_03_800C6E60_text
 // 175 functions in this translation unit
+#include "auto_03_800C6E60_text.h"
 
 // fn_800C6E60 @ 0x800c6e60 size 0x78
 void fn_800C6E60() { /* TODO */ }

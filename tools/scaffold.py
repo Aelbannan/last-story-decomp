@@ -196,8 +196,12 @@ ASM_DIR = Path("build/SLSEXJ/asm")
 
 
 def gen_auto_cpp(unit_name: str, funcs):
+    ext = ".h"
+    rel = unit_name if unit_name.endswith((".cpp", ".c")) else unit_name + ".cpp"
+    hname = rel[:-4] + ".h" if rel.endswith(".cpp") else rel[:-2] + ".h"
     out = [f"// Auto-generated scaffold for {unit_name}",
            f"// {len(funcs)} functions in this translation unit",
+           f'#include "{hname}"',
            ""]
     for addr, fname, size in funcs:
         out.append(f"// {fname} @ {addr:#x} size {size:#x}")
@@ -227,8 +231,105 @@ def parse_asm_functions(unit_name: str):
         if m2 and funcs and funcs[-1][1] is None:
             addr, _, size = funcs[-1]
             funcs[-1] = (addr, m2.group(1), size)
-    # drop gap_* padding stubs (alignment filler, not real functions)
-    return [f for f in funcs if f[1] and not f[1].startswith("gap_")]
+    # drop gap_*/pad_* padding stubs (alignment filler, not real functions)
+    return [f for f in funcs if f[1] and not f[1].startswith(("gap_", "pad_"))]
+
+
+DEMANGLE_CACHE = {}
+
+
+def demangle_name(name: str) -> str:
+    if name not in DEMANGLE_CACHE:
+        import subprocess
+        r = subprocess.run(["build/tools/dtk", "demangle", name],
+                           capture_output=True, text=True, timeout=30)
+        out = r.stdout.strip()
+        DEMANGLE_CACHE[name] = out if out and "error" not in out.lower() else name
+    return DEMANGLE_CACHE[name]
+
+
+def prototype_for(name: str, addr: int, size: int):
+    """C++ declaration for a function: real signature if mangled, else stub."""
+    if "__Q" in name or re.match(r"^[A-Za-z_][\w]*__", name):
+        d = demangle_name(name)
+        sig = parse_sig(d)
+        if sig:
+            _c, meth, args, is_const = sig
+            ret = guess_return(meth) or "void"
+            params = split_args(args)
+            pdecl = ", ".join(f"{p} p{j}" for j, p in enumerate(params)) or ""
+            cv = " const" if is_const else ""
+            return f"{ret} {sanitize(name)}({pdecl}){cv};"
+    return f"void {sanitize(name)}();"
+
+
+def collect_forward_types(funcs):
+    """Qualified type names used in prototypes (skip std/boost/Metrowerks)."""
+    types = set()
+    for _addr, name, _size in funcs:
+        if "__Q" not in name:
+            continue
+        d = demangle_name(name)
+        sig = parse_sig(d)
+        if not sig:
+            continue
+        for t in split_args(sig[2]):
+            for m in re.finditer(r"([A-Za-z_]\w*::)+[A-Za-z_]\w*", t):
+                ty = m.group(0)
+                if ty.startswith(("std::", "boost::", "Metrowerks::")):
+                    continue
+                if "<" in ty or ">" in ty:
+                    continue
+                types.add(ty)
+    return sorted(types)
+
+
+def gen_tu_header(unit_name: str, funcs):
+    ns = "/".join(unit_name.split("/")[:-1])
+    leaf = unit_name.split("/")[-1]
+    guard = "TU_" + re.sub(r"[^\w]", "_", unit_name).upper()
+    out = [f"// Auto-generated header for {unit_name}",
+           f"// {len(funcs)} functions",
+           "#pragma once",
+           f"#ifndef {guard}",
+           f"#define {guard}",
+           ""]
+    ftypes = collect_forward_types(funcs)
+    for ty in ftypes:
+        parts = ty.split("::")
+        indent = ""
+        for p in parts[:-1]:
+            out.append(f"{indent}namespace {sanitize(p)} {{")
+            indent += "    "
+        out.append(f"{indent}class {sanitize(parts[-1])};")
+        for p in reversed(parts[:-1]):
+            indent = indent[4:]
+            out.append(f"{indent}}}  // namespace {sanitize(p)}")
+    if ftypes:
+        out.append("")
+    cur_ns = None
+    for addr, name, size in funcs:
+        # group by top-level namespace
+        ns_name = None
+        if "__Q" in name:
+            d = demangle_name(name)
+            if "::" in d:
+                ns_name = d.split("::")[0]
+        if ns_name != cur_ns:
+            if cur_ns is not None:
+                out.append(f"}}  // namespace {cur_ns}")
+                out.append("")
+            if ns_name:
+                out.append(f"namespace {sanitize(ns_name)} {{")
+            cur_ns = ns_name
+        out.append(f"// {name} @ {addr:#x} size {size:#x}")
+        out.append(prototype_for(name, addr, size))
+        out.append("")
+    if cur_ns is not None:
+        out.append(f"}}  // namespace {cur_ns}")
+        out.append("")
+    out.append(f"#endif  // {guard}")
+    return "\n".join(out) + "\n"
 
 
 def main():
@@ -305,8 +406,37 @@ def main():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(gen_auto_cpp(unit_name, funcs))
         auto_cpps += 1
+        # TU header: declarations for every function in the unit
+        hpath = INC_DIR / (rel[:-len(".cpp")] + ".h") if rel.endswith(".cpp") \
+            else INC_DIR / (rel[:-len(".c")] + ".h")
+        hpath.parent.mkdir(parents=True, exist_ok=True)
+        hpath.write_text(gen_tu_header(unit_name, funcs))
 
-    cpps = len(list(SRC_DIR.rglob("*.cpp")))
+    # sync cleanup: drop src files whose unit no longer exists (stale splits)
+    valid = set()
+    for u in cfg["units"]:
+        n = u["name"]
+        if n.endswith((".cpp", ".c")):
+            valid.add(n)
+        elif u.get("code_size", 0) > 0:
+            valid.add(n + ".cpp")
+    removed = 0
+    for p in list(SRC_DIR.rglob("*")):
+        if p.suffix not in (".cpp", ".c"):
+            continue
+        rel = str(p.relative_to(SRC_DIR))
+        if rel in valid:
+            continue
+        p.unlink()
+        removed += 1
+        h = (INC_DIR / (rel[:-4] + ".h") if rel.endswith(".cpp")
+             else INC_DIR / (rel[:-2] + ".h"))
+        if h.exists():
+            h.unlink()
+    if removed:
+        print(f"removed {removed} stale src files")
+
+    cpps = len(list(SRC_DIR.rglob("*.cpp"))) + len(list(SRC_DIR.rglob("*.c")))
     print(f"generated {n_files} headers, {cpps} cpp stubs "
           f"({len(class_tu_names)} class TUs + {auto_cpps} auto TUs)")
     print(f"exact method mappings: {len(map_lines)}")
