@@ -136,8 +136,8 @@ void fn_805D9E10() { /* TODO */ }
 // fn_805D9E60 @ 0x805d9e60 size 0x3c
 void fn_805D9E60() { /* TODO */ }
 
-// fn_805D9EA0 @ 0x805d9ea0 size 0x58
-void fn_805D9EA0() { /* TODO */ }
+// __dt__Q36nw4hbm2ut7ResFontFv @ 0x805d9ea0 size 0x58
+void __dt__Q36nw4hbm2ut7ResFontFv() { /* TODO */ }
 
 // fn_805D9F00 @ 0x805d9f00 size 0x148
 void fn_805D9F00() { /* TODO */ }

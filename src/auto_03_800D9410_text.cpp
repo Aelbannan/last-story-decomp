@@ -328,29 +328,29 @@ void fn_800E24CC() { /* TODO */ }
 // fn_800E24D0 @ 0x800e24d0 size 0x4
 void fn_800E24D0() { /* TODO */ }
 
-// fn_800E24D4 @ 0x800e24d4 size 0x18
-void fn_800E24D4() { /* TODO */ }
+// "seekoff__Q23std41basic_streambuf<c,Q23std14char_traits<c>>FxQ33std8ios_base7seekdirQ33std8ios_base8openmode" @ 0x800e24d4 size 0x18
+void "seekoff__Q23std41basic_streambuf<c,Q23std14char_traits<c>>FxQ33std8ios_base7seekdirQ33std8ios_base8openmode"() { /* TODO */ }
 
-// fn_800E24EC @ 0x800e24ec size 0x18
-void fn_800E24EC() { /* TODO */ }
+// "seekpos__Q23std41basic_streambuf<c,Q23std14char_traits<c>>FQ23std7fpos<i>Q33std8ios_base8openmode" @ 0x800e24ec size 0x18
+void "seekpos__Q23std41basic_streambuf<c,Q23std14char_traits<c>>FQ23std7fpos<i>Q33std8ios_base8openmode"() { /* TODO */ }
 
 // fn_800E2504 @ 0x800e2504 size 0x8
 void fn_800E2504() { /* TODO */ }
 
-// fn_800E250C @ 0x800e250c size 0xfc
-void fn_800E250C() { /* TODO */ }
+// "xsgetn__Q23std41basic_streambuf<c,Q23std14char_traits<c>>FPcl" @ 0x800e250c size 0xfc
+void "xsgetn__Q23std41basic_streambuf<c,Q23std14char_traits<c>>FPcl"() { /* TODO */ }
 
 // fn_800E2608 @ 0x800e2608 size 0x8
 void fn_800E2608() { /* TODO */ }
 
-// fn_800E2610 @ 0x800e2610 size 0x58
-void fn_800E2610() { /* TODO */ }
+// "uflow__Q23std41basic_streambuf<c,Q23std14char_traits<c>>Fv" @ 0x800e2610 size 0x58
+void "uflow__Q23std41basic_streambuf<c,Q23std14char_traits<c>>Fv"() { /* TODO */ }
 
 // fn_800E2668 @ 0x800e2668 size 0x8
 void fn_800E2668() { /* TODO */ }
 
-// fn_800E2670 @ 0x800e2670 size 0x108
-void fn_800E2670() { /* TODO */ }
+// "xsputn__Q23std41basic_streambuf<c,Q23std14char_traits<c>>FPCcl" @ 0x800e2670 size 0x108
+void "xsputn__Q23std41basic_streambuf<c,Q23std14char_traits<c>>FPCcl"() { /* TODO */ }
 
 // fn_800E2778 @ 0x800e2778 size 0x23c
 void fn_800E2778() { /* TODO */ }

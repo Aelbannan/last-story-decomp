@@ -7,20 +7,20 @@ void fn_805C02F0() { /* TODO */ }
 // fn_805C03A0 @ 0x805c03a0 size 0x1c4
 void fn_805C03A0() { /* TODO */ }
 
-// fn_805C0570 @ 0x805c0570 size 0x208
-void fn_805C0570() { /* TODO */ }
+// update__Q310homebutton3gui9ComponentFiffUlUlUlPv @ 0x805c0570 size 0x208
+void update__Q310homebutton3gui9ComponentFiffUlUlUlPv() { /* TODO */ }
 
 // fn_805C0780 @ 0x805c0780 size 0x8
 void fn_805C0780() { /* TODO */ }
 
-// fn_805C0790 @ 0x805c0790 size 0xc
-void fn_805C0790() { /* TODO */ }
+// isPointed__Q310homebutton3gui9ComponentFi @ 0x805c0790 size 0xc
+void isPointed__Q310homebutton3gui9ComponentFi() { /* TODO */ }
 
 // fn_805C07A0 @ 0x805c07a0 size 0x4
 void fn_805C07A0() { /* TODO */ }
 
-// fn_805C07B0 @ 0x805c07b0 size 0x20
-void fn_805C07B0() { /* TODO */ }
+// onEvent__Q310homebutton3gui7ManagerFUlUlPv @ 0x805c07b0 size 0x20
+void onEvent__Q310homebutton3gui7ManagerFUlUlPv() { /* TODO */ }
 
 // fn_805C07D0 @ 0x805c07d0 size 0x4
 void fn_805C07D0() { /* TODO */ }
@@ -28,8 +28,8 @@ void fn_805C07D0() { /* TODO */ }
 // fn_805C07E0 @ 0x805c07e0 size 0x8
 void fn_805C07E0() { /* TODO */ }
 
-// fn_805C07F0 @ 0x805c07f0 size 0xc
-void fn_805C07F0() { /* TODO */ }
+// setPointed__Q310homebutton3gui9ComponentFib @ 0x805c07f0 size 0xc
+void setPointed__Q310homebutton3gui9ComponentFib() { /* TODO */ }
 
 // fn_805C0800 @ 0x805c0800 size 0x4
 void fn_805C0800() { /* TODO */ }
@@ -37,98 +37,98 @@ void fn_805C0800() { /* TODO */ }
 // fn_805C0810 @ 0x805c0810 size 0x4
 void fn_805C0810() { /* TODO */ }
 
-// fn_805C0820 @ 0x805c0820 size 0xbc
-void fn_805C0820() { /* TODO */ }
+// __dt__Q310homebutton3gui7ManagerFv @ 0x805c0820 size 0xbc
+void __dt__Q310homebutton3gui7ManagerFv() { /* TODO */ }
 
-// fn_805C08E0 @ 0x805c08e0 size 0x68
-void fn_805C08E0() { /* TODO */ }
+// init__Q310homebutton3gui7ManagerFv @ 0x805c08e0 size 0x68
+void init__Q310homebutton3gui7ManagerFv() { /* TODO */ }
 
-// fn_805C0950 @ 0x805c0950 size 0x2c
-void fn_805C0950() { /* TODO */ }
+// init__Q310homebutton3gui9ComponentFv @ 0x805c0950 size 0x2c
+void init__Q310homebutton3gui9ComponentFv() { /* TODO */ }
 
-// fn_805C0980 @ 0x805c0980 size 0xc4
-void fn_805C0980() { /* TODO */ }
+// addComponent__Q310homebutton3gui7ManagerFPQ310homebutton3gui9Component @ 0x805c0980 size 0xc4
+void addComponent__Q310homebutton3gui7ManagerFPQ310homebutton3gui9Component() { /* TODO */ }
 
 // fn_805C0A50 @ 0x805c0a50 size 0x8
 void fn_805C0A50() { /* TODO */ }
 
-// fn_805C0A60 @ 0x805c0a60 size 0xa0
-void fn_805C0A60() { /* TODO */ }
+// delComponent__Q310homebutton3gui7ManagerFPQ310homebutton3gui9Component @ 0x805c0a60 size 0xa0
+void delComponent__Q310homebutton3gui7ManagerFPQ310homebutton3gui9Component() { /* TODO */ }
 
-// fn_805C0B00 @ 0x805c0b00 size 0x2c
-void fn_805C0B00() { /* TODO */ }
+// getComponent__Q310homebutton3gui7ManagerFUl @ 0x805c0b00 size 0x2c
+void getComponent__Q310homebutton3gui7ManagerFUl() { /* TODO */ }
 
-// fn_805C0B30 @ 0x805c0b30 size 0x1a4
-void fn_805C0B30() { /* TODO */ }
+// update__Q310homebutton3gui7ManagerFiffUlUlUlPv @ 0x805c0b30 size 0x1a4
+void update__Q310homebutton3gui7ManagerFiffUlUlUlPv() { /* TODO */ }
 
 // fn_805C0CE0 @ 0x805c0ce0 size 0x8
 void fn_805C0CE0() { /* TODO */ }
 
-// fn_805C0CF0 @ 0x805c0cf0 size 0x30
-void fn_805C0CF0() { /* TODO */ }
+// onTrig__Q310homebutton3gui9ComponentFUlR3Vec @ 0x805c0cf0 size 0x30
+void onTrig__Q310homebutton3gui9ComponentFUlR3Vec() { /* TODO */ }
 
-// fn_805C0D20 @ 0x805c0d20 size 0x68
-void fn_805C0D20() { /* TODO */ }
+// calc__Q310homebutton3gui7ManagerFv @ 0x805c0d20 size 0x68
+void calc__Q310homebutton3gui7ManagerFv() { /* TODO */ }
 
 // fn_805C0D90 @ 0x805c0d90 size 0x4
 void fn_805C0D90() { /* TODO */ }
 
-// fn_805C0DA0 @ 0x805c0da0 size 0x68
-void fn_805C0DA0() { /* TODO */ }
+// draw__Q310homebutton3gui7ManagerFv @ 0x805c0da0 size 0x68
+void draw__Q310homebutton3gui7ManagerFv() { /* TODO */ }
 
 // fn_805C0E10 @ 0x805c0e10 size 0x4
 void fn_805C0E10() { /* TODO */ }
 
-// fn_805C0E20 @ 0x805c0e20 size 0x78
-void fn_805C0E20() { /* TODO */ }
+// setAllComponentTriggerTarget__Q310homebutton3gui7ManagerFb @ 0x805c0e20 size 0x78
+void setAllComponentTriggerTarget__Q310homebutton3gui7ManagerFb() { /* TODO */ }
 
 // fn_805C0EA0 @ 0x805c0ea0 size 0x8
 void fn_805C0EA0() { /* TODO */ }
 
-// fn_805C0EB0 @ 0x805c0eb0 size 0x154
-void fn_805C0EB0() { /* TODO */ }
+// __dt__Q310homebutton3gui11PaneManagerFv @ 0x805c0eb0 size 0x154
+void __dt__Q310homebutton3gui11PaneManagerFv() { /* TODO */ }
 
-// fn_805C1010 @ 0x805c1010 size 0x40
-void fn_805C1010() { /* TODO */ }
+// __dt__Q310homebutton3gui13PaneComponentFv @ 0x805c1010 size 0x40
+void __dt__Q310homebutton3gui13PaneComponentFv() { /* TODO */ }
 
-// fn_805C1050 @ 0x805c1050 size 0x40
-void fn_805C1050() { /* TODO */ }
+// __dt__Q310homebutton3gui9ComponentFv @ 0x805c1050 size 0x40
+void __dt__Q310homebutton3gui9ComponentFv() { /* TODO */ }
 
-// fn_805C1090 @ 0x805c1090 size 0x24
-void fn_805C1090() { /* TODO */ }
+// createLayoutScene__Q310homebutton3gui11PaneManagerFRCQ36nw4hbm3lyt6Layout @ 0x805c1090 size 0x24
+void createLayoutScene__Q310homebutton3gui11PaneManagerFRCQ36nw4hbm3lyt6Layout() { /* TODO */ }
 
-// fn_805C10C0 @ 0x805c10c0 size 0x18
-void fn_805C10C0() { /* TODO */ }
+// addLayoutScene__Q310homebutton3gui11PaneManagerFRCQ36nw4hbm3lyt6Layout @ 0x805c10c0 size 0x18
+void addLayoutScene__Q310homebutton3gui11PaneManagerFRCQ36nw4hbm3lyt6Layout() { /* TODO */ }
 
-// fn_805C10E0 @ 0x805c10e0 size 0x298
-void fn_805C10E0() { /* TODO */ }
+// "walkInChildren__Q310homebutton3gui11PaneManagerFRQ36nw4hbm2ut30LinkList<Q36nw4hbm3lyt4Pane,4>" @ 0x805c10e0 size 0x298
+void "walkInChildren__Q310homebutton3gui11PaneManagerFRQ36nw4hbm2ut30LinkList<Q36nw4hbm3lyt4Pane,4>"() { /* TODO */ }
 
 // fn_805C1380 @ 0x805c1380 size 0x8
 void fn_805C1380() { /* TODO */ }
 
-// fn_805C1390 @ 0x805c1390 size 0xc
-void fn_805C1390() { /* TODO */ }
+// GetRuntimeTypeInfo__Q36nw4hbm3lyt4PaneCFv @ 0x805c1390 size 0xc
+void GetRuntimeTypeInfo__Q36nw4hbm3lyt4PaneCFv() { /* TODO */ }
 
-// fn_805C13A0 @ 0x805c13a0 size 0x18
-void fn_805C13A0() { /* TODO */ }
+// delLayoutScene__Q310homebutton3gui11PaneManagerFRCQ36nw4hbm3lyt6Layout @ 0x805c13a0 size 0x18
+void delLayoutScene__Q310homebutton3gui11PaneManagerFRCQ36nw4hbm3lyt6Layout() { /* TODO */ }
 
-// fn_805C13C0 @ 0x805c13c0 size 0x11c
-void fn_805C13C0() { /* TODO */ }
+// "walkInChildrenDel__Q310homebutton3gui11PaneManagerFRQ36nw4hbm2ut30LinkList<Q36nw4hbm3lyt4Pane,4>" @ 0x805c13c0 size 0x11c
+void "walkInChildrenDel__Q310homebutton3gui11PaneManagerFRQ36nw4hbm2ut30LinkList<Q36nw4hbm3lyt4Pane,4>"() { /* TODO */ }
 
-// fn_805C14E0 @ 0x805c14e0 size 0x78
-void fn_805C14E0() { /* TODO */ }
+// getPaneComponentByPane__Q310homebutton3gui11PaneManagerFPQ36nw4hbm3lyt4Pane @ 0x805c14e0 size 0x78
+void getPaneComponentByPane__Q310homebutton3gui11PaneManagerFPQ36nw4hbm3lyt4Pane() { /* TODO */ }
 
-// fn_805C1560 @ 0x805c1560 size 0xd0
-void fn_805C1560() { /* TODO */ }
+// setAllBoundingBoxComponentTriggerTarget__Q310homebutton3gui11PaneManagerFb @ 0x805c1560 size 0xd0
+void setAllBoundingBoxComponentTriggerTarget__Q310homebutton3gui11PaneManagerFb() { /* TODO */ }
 
-// fn_805C1630 @ 0x805c1630 size 0x12c
-void fn_805C1630() { /* TODO */ }
+// contain__Q310homebutton3gui13PaneComponentFff @ 0x805c1630 size 0x12c
+void contain__Q310homebutton3gui13PaneComponentFff() { /* TODO */ }
 
 // fn_805C1760 @ 0x805c1760 size 0x8
 void fn_805C1760() { /* TODO */ }
 
-// fn_805C1770 @ 0x805c1770 size 0x184
-void fn_805C1770() { /* TODO */ }
+// draw__Q310homebutton3gui13PaneComponentFv @ 0x805c1770 size 0x184
+void draw__Q310homebutton3gui13PaneComponentFv() { /* TODO */ }
 
 // fn_805C1900 @ 0x805c1900 size 0x100
 void fn_805C1900() { /* TODO */ }
@@ -139,8 +139,8 @@ void fn_805C1A00() { /* TODO */ }
 // fn_805C1A10 @ 0x805c1a10 size 0x8
 void fn_805C1A10() { /* TODO */ }
 
-// fn_805C1A20 @ 0x805c1a20 size 0xd4
-void fn_805C1A20() { /* TODO */ }
+// isVisible__Q310homebutton3gui13PaneComponentFv @ 0x805c1a20 size 0xd4
+void isVisible__Q310homebutton3gui13PaneComponentFv() { /* TODO */ }
 
 // fn_805C1B00 @ 0x805c1b00 size 0x4
 void fn_805C1B00() { /* TODO */ }
@@ -160,8 +160,8 @@ void fn_805C1B40() { /* TODO */ }
 // fn_805C1B50 @ 0x805c1b50 size 0x8
 void fn_805C1B50() { /* TODO */ }
 
-// fn_805C1B60 @ 0x805c1b60 size 0x2c
-void fn_805C1B60() { /* TODO */ }
+// setEventHandler__Q310homebutton3gui7ManagerFPQ310homebutton3gui12EventHandler @ 0x805c1b60 size 0x2c
+void setEventHandler__Q310homebutton3gui7ManagerFPQ310homebutton3gui12EventHandler() { /* TODO */ }
 
 // fn_805C1B90 @ 0x805c1b90 size 0x8
 void fn_805C1B90() { /* TODO */ }
@@ -370,8 +370,8 @@ void fn_805C41A0() { /* TODO */ }
 // fn_805C42B0 @ 0x805c42b0 size 0x2bc
 void fn_805C42B0() { /* TODO */ }
 
-// fn_805C4570 @ 0x805c4570 size 0x6c
-void fn_805C4570() { /* TODO */ }
+// __dt__Q36nw4hbm3lyt19ArcResourceAccessorFv @ 0x805c4570 size 0x6c
+void __dt__Q36nw4hbm3lyt19ArcResourceAccessorFv() { /* TODO */ }
 
 // fn_805C45E0 @ 0x805c45e0 size 0x4c
 void fn_805C45E0() { /* TODO */ }
@@ -454,8 +454,8 @@ void fn_805CC490() { /* TODO */ }
 // fn_805CC4B0 @ 0x805cc4b0 size 0x124
 void fn_805CC4B0() { /* TODO */ }
 
-// fn_805CC5E0 @ 0x805cc5e0 size 0xb8
-void fn_805CC5E0() { /* TODO */ }
+// onEvent__Q210homebutton22HomeButtonEventHandlerFUlUlPv @ 0x805cc5e0 size 0xb8
+void onEvent__Q210homebutton22HomeButtonEventHandlerFUlUlPv() { /* TODO */ }
 
 // fn_805CC6A0 @ 0x805cc6a0 size 0x1e8
 void fn_805CC6A0() { /* TODO */ }

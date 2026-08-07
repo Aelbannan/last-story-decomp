@@ -80,14 +80,12 @@ def main():
     # ---- RSO vtables: __vt__ exports in .data, slots resolved via relocs ----
     rso_vtables = {}  # class name -> [slot names]
     def resolve_slot(foff):
+        """Return the raw (mangled) export name for a relocated vtable slot."""
         if foff not in relocs:
             return None
         idt, tgt = relocs[foff]
         sec = idt >> 8
-        n = exp_by_addr.get((sec, tgt))
-        if n:
-            return demangled.get(n, n)
-        return None
+        return exp_by_addr.get((sec, tgt))
 
     for n, si, off in exports:
         if not n.startswith("__vt__") or si != 5:
@@ -141,11 +139,11 @@ def main():
             out.append(entry)
             continue
         addrs = c["vtable_methods"]
-        names = [None] * len(addrs)
+        mangled = [None] * len(addrs)
         # exact: RSO vtable with same class + count
         rv = rso_vtables.get(cls)
         if rv and len(rv) == len(addrs):
-            names = rv
+            mangled = rv
             matched_vt += 1
             matched_methods += len(addrs)
         elif rv:
@@ -153,12 +151,14 @@ def main():
             pass
         mset = methods_by_class.get(cls, set())
         sorted_mset = sorted(mset)
-        for i, (a, nm) in enumerate(zip(addrs, names)):
-            exact = nm is not None
-            if nm is None and sorted_mset:
-                nm = sorted_mset[i % len(sorted_mset)]
+        for i, a in enumerate(addrs):
+            mname = mangled[i]
+            exact = mname is not None
+            dname = demangled.get(mname, mname) if mname else None
+            if not exact and sorted_mset:
+                dname = sorted_mset[i % len(sorted_mset)]
             entry["methods"].append({
-                "addr": a, "name": nm,
+                "addr": a, "name": dname, "mangled": mname,
                 "exact": exact,
                 "candidates": sorted_mset if not exact else [],
             })

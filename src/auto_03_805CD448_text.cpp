@@ -19,24 +19,24 @@ void fn_805CD6C0() { /* TODO */ }
 // fn_805CD720 @ 0x805cd720 size 0x7c
 void fn_805CD720() { /* TODO */ }
 
-// fn_805CD7A0 @ 0x805cd7a0 size 0x20
-void fn_805CD7A0() { /* TODO */ }
+// GetResource__Q36nw4hbm3lyt19ArcResourceAccessorFUlPCcPUl @ 0x805cd7a0 size 0x20
+void GetResource__Q36nw4hbm3lyt19ArcResourceAccessorFUlPCcPUl() { /* TODO */ }
 
-// fn_805CD7C0 @ 0x805cd7c0 size 0x70
-void fn_805CD7C0() { /* TODO */ }
+// GetFont__Q36nw4hbm3lyt19ArcResourceAccessorFPCc @ 0x805cd7c0 size 0x70
+void GetFont__Q36nw4hbm3lyt19ArcResourceAccessorFPCc() { /* TODO */ }
 
 // fn_805CD830 @ 0x805cd830 size 0x3c
 void fn_805CD830() { /* TODO */ }
 
-// fn_805CD870 @ 0x805cd870 size 0x58
-void fn_805CD870() { /* TODO */ }
+// __dt__Q36nw4hbm3lyt8BoundingFv @ 0x805cd870 size 0x58
+void __dt__Q36nw4hbm3lyt8BoundingFv() { /* TODO */ }
 
-// fn_805CD8D0 @ 0x805cd8d0 size 0x70
-void fn_805CD8D0() { /* TODO */ }
+// DrawSelf__Q36nw4hbm3lyt8BoundingFRCQ36nw4hbm3lyt8DrawInfo @ 0x805cd8d0 size 0x70
+void DrawSelf__Q36nw4hbm3lyt8BoundingFRCQ36nw4hbm3lyt8DrawInfo() { /* TODO */ }
 
 // fn_805CD940 @ 0x805cd940 size 0x40
 void fn_805CD940() { /* TODO */ }
 
-// fn_805CD980 @ 0x805cd980 size 0xc
-void fn_805CD980() { /* TODO */ }
+// GetRuntimeTypeInfo__Q36nw4hbm3lyt8BoundingCFv @ 0x805cd980 size 0xc
+void GetRuntimeTypeInfo__Q36nw4hbm3lyt8BoundingCFv() { /* TODO */ }
 
