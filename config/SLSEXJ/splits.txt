@@ -214,6 +214,12 @@ Event/ActionCutAdjust.cpp:
 atn/SequenceHolder/SequenceUnitParam1_const_GameLoad_bd6428fb.cpp:
 	.text       start:0x80574884 end:0x80574D20
 
+snd/DvdSoundArchive.cpp:
+	.text       start:0x8059D8B4 end:0x8059E0A8
+
+snd/SoundArchive.cpp:
+	.text       start:0x8059E298 end:0x8059E7F0
+
 nw4r/snd/SoundArchivePlayer.cpp:
 	.text       start:0x8059EB20 end:0x805A1F30
 
@@ -238,6 +244,15 @@ nw4hbm/ut/TagProcessorBase_char_.cpp:
 nw4hbm/ut/TagProcessorBase_wchar_t_.cpp:
 	.text       start:0x805DAD20 end:0x805DB0F4
 
+os/OSReset.c:
+	.text       start:0x805F38A0 end:0x805F3DEC
+
+os/OSStateTM.c:
+	.text       start:0x805F6BF0 end:0x805F7034
+
+os/OSPlayTime.c:
+	.text       start:0x805F82D0 end:0x805F8428
+
 std/ios_base/failure.cpp:
 	extab       start:0x8000674C end:0x800067F4
 	extabindex  start:0x80007C6C end:0x80007C90
@@ -257,3 +272,9 @@ std/bad_exception.cpp:
 	extab       start:0x80007C3C end:0x80007C58
 	extabindex  start:0x8000817C end:0x80008194
 	.text       start:0x8069766C end:0x80697D34
+
+ncdsystem.c:
+	.text       start:0x806984C0 end:0x806985B0
+
+dwc_lanmatch.c:
+	.text       start:0x806A8F20 end:0x806A8F3C

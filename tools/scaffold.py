@@ -208,7 +208,8 @@ def gen_auto_cpp(unit_name: str, funcs):
 
 def parse_asm_functions(unit_name: str):
     """(addr, fn_name, size) list from build/SLSEXJ/asm/<unit>.s"""
-    stem = unit_name[:-4] if unit_name.endswith(".cpp") else unit_name
+    last = unit_name.rsplit("/", 1)[-1]
+    stem = unit_name[:unit_name.rindex(".")] if "." in last else unit_name
     path = ASM_DIR / (stem + ".s")
     if not path.exists():
         return []
@@ -298,8 +299,10 @@ def main():
         funcs = parse_asm_functions(unit_name)
         if not funcs:
             continue
-        rel = unit_name if unit_name.endswith(".cpp") else unit_name + ".cpp"
+        rel = (unit_name if unit_name.endswith((".cpp", ".c"))
+               else unit_name + ".cpp")
         path = SRC_DIR / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(gen_auto_cpp(unit_name, funcs))
         auto_cpps += 1
 
