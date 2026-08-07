@@ -1,13 +1,27 @@
 # Scaffold files & naming pipeline
 
-The tools in `tools/` recover class structure and names from the binary:
+The tools in `tools/` recover class structure and names from the binary. Run them
+in order; each is idempotent (safe to re-run).
 
 ```sh
-python3 tools/recover_rtti.py   # Stage A: vtables/typeinfo/methods -> build/SLSEXJ/rtti.json
-python3 tools/match_rso.py      # Stage B: match RSO names onto methods -> build/SLSEXJ/rtti_names.json
-python3 tools/scaffold.py       # Stage C: emit headers + stubs + method map
-python3 tools/gen_splits.py     # Stage D: emit class-based config/SLSEXJ/splits.txt
+python3 tools/recover_rtti.py        # Stage A: vtables/typeinfo/methods  -> rtti.json
+python3 tools/match_rso.py           # Stage B: RSO names -> method sets    -> rtti_names.json
+python3 tools/gen_splits.py          # Stage C: class-based splits.txt     (contiguous classes)
+python3 tools/scaffold.py            # Stage D: headers + stubs + configure.py + TU inventory
+python3 tools/apply_names.py         # Stage E: rename fn_XXXX in symbols.txt from mangled names
+python3 tools/name_tus_from_strings.py  # Stage F: name TUs from embedded __FILE__ assert strings
 ```
+Then `ninja` (dtk splits/analyzes from splits.txt + symbols.txt).
+
+## Current state
+
+- **88 named TUs** in the build: 79 class TUs + 8 recovered from assert strings +
+  the `__init_cpp_exceptions` runtime. All 88 compile with mwcc (GC/3.0a5.2) as
+  NonMatching objects in the generated `game` lib (`configure.py`).
+- **~399 unattributed auto TUs** — commented inventory in `configure.py` with
+  per-TU function counts; rename in `splits.txt` then enable in the `game` lib.
+- **Progress**: `python3 configure.py progress` → 0/88 matched (0% decompiled).
+- Build is byte-exact (`build.sha1` passes).
 
 ## What each stage produces
 
@@ -44,15 +58,16 @@ order resolution; assign it when matching the class).
 
 ## Using the scaffold
 
-1. The scaffold files are reference-only: they are NOT in the build and don't
-   affect the byte-exact `main.dol`.
-2. To start decompiling a function: read the asm from
-   `build/SLSEXJ/asm/`, find the matching class stub in `src/<ns>/<Class>.cpp`,
-   write the real implementation, then add the object to `configure.py` as
-   `Object(Matching, ...)` and verify with `objdiff` / `ninja`.
-3. Rename identified functions in `config/SLSEXJ/symbols.txt` using the
-   `vtable_method_map.txt` mapping (or the RSO import list in
-   `docs/lastworld_tools_symbols.txt`).
+1. The 88 named TUs are compiled (NonMatching) — they don't affect the
+   byte-exact `main.dol`, but they're tracked in progress/objdiff.
+2. To decompile a function: read the asm in `build/SLSEXJ/asm/`, find it in the
+   matching `src/<tu>.cpp`, write a real implementation, then flip that object to
+   `Object(Matching, ...)` in configure.py's `game` lib and verify with `ninja`.
+3. Rename identified functions in `config/SLSEXJ/symbols.txt` using
+   `tools/apply_names.py` (from RSO mangled names) or the RSO import list in
+   `docs/lastworld_tools_symbols.txt`.
+4. To grow the named set: run `tools/gen_splits.py` / `tools/name_tus_from_strings.py`
+   after identifying more code; new names appear automatically.
 
 ## Caveats
 
