@@ -97,6 +97,9 @@ chr/ControlAttackSetup.cpp:
 chr/family/ControlCdnFamily.cpp:
 	.text       start:0x8018F968 end:0x80192478
 
+chr/family/ControlAbsorbedThreadFamily.cpp:
+	.text       start:0x80196A18 end:0x801A0AA8
+
 chr/ControlChaseReleased.cpp:
 	.text       start:0x801AA8EC end:0x801AAAE4
 

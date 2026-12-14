@@ -565,6 +565,7 @@ config.libs.append({
         Object(NonMatching, "gmk/ShakeCamera.cpp", extra_cflags=['-use_lmw_stmw on', '-str reuse,pool,readonly']),
         Object(NonMatching, "gmk/PlayEffect.cpp", extra_cflags=['-use_lmw_stmw on', '-str reuse,pool,readonly']),
         Object(NonMatching, "chr/family/ControlCdnFamily.cpp"),
+        Object(NonMatching, "chr/family/ControlAbsorbedThreadFamily.cpp"),
         Object(NonMatching, "chr/family/ControlDamageFamily.cpp"),
         Object(NonMatching, "chr/family/ControlDragFamily.cpp"),
         Object(NonMatching, "chr/family/ControlGmkFamily.cpp"),
