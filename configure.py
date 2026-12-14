@@ -290,6 +290,11 @@ cflags_hbm = [
     "-i libs/RVL_SDK/src/revolution/hbm/include",
 ]
 
+cflags_nw4hbm_vendored = [
+    *cflags_hbm,
+    "-i libs/nw4hbm/include",
+]
+
 # Metrowerks library flags
 cflags_runtime = [
     *cflags_base,
@@ -823,7 +828,6 @@ config.libs.append({
         Object(NonMatching, "snd/snd_WsdFile.cpp"),
         Object(NonMatching, "db/db_console.cpp"),
         Object(NonMatching, "db/db_assert.cpp"),
-        Object(NonMatching, "lyt/lyt_common.cpp"),
         Object(NonMatching, "snd/snd_AxVoice.cpp"),
         Object(NonMatching, "snd/snd_AxVoiceManager.cpp"),
         Object(NonMatching, "snd/snd_BasicPlayer.cpp"),
@@ -833,6 +837,16 @@ config.libs.append({
         Object(NonMatching, "snd/snd_Voice.cpp"),
         Object(NonMatching, "snd/snd_WaveFile.cpp"),
         Object(NonMatching, "ut/ut_CharWriter.cpp"),
+    ],
+})
+config.libs.append({
+    "lib": "nw4hbm_vendored",
+    "src_dir": "libs",
+    "mw_version": "Wii/1.3",
+    "cflags": cflags_nw4hbm_vendored,
+    "progress_category": "sdk",
+    "objects": [
+        Object(NonMatching, "nw4hbm/lyt/lyt_common.cpp"),
     ],
 })
 config.libs.append({

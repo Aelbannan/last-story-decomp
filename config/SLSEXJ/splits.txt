@@ -493,8 +493,8 @@ homebutton/GroupAnmController.cpp:
 nw4hbm/lyt/AnimTransformBasic.cpp:
 	.text       start:0x805CCBF0 end:0x805CD448
 
-lyt/lyt_common.cpp:
-	.text       start:0x805CD9B0 end:0x805CDEB4
+nw4hbm/lyt/lyt_common.cpp:
+	.text       start:0x805CD9B0 end:0x805CE830
 
 lyt/lyt_group.cpp:
 	.text       start:0x805CEB80 end:0x805CEC3C
