@@ -1,0 +1,45 @@
+#include "chr/family/ControlGmkFamily.h"
+
+extern "C" float lbl_808824AC;  // 1.1920928955078125e-07f (FLT_EPSILON)
+extern "C" float lbl_808824B8;  // 18.0f
+extern "C" float lbl_808824BC;  // 20.0f
+extern "C" void fn_8054770C(CharaTask* a, CharaTask* b);
+
+namespace chr {
+
+ControlGmkCoffinOpen::~ControlGmkCoffinOpen() {}
+
+int ControlGmkCoffinOpen::OnUpdate() {
+    CharaTaskView* owner = (CharaTaskView*)mOwner;
+    CondState* cond = &owner->mCond;
+    float value = cond->mEntry0.mValue;
+    return value >= fn_80097D7C(cond, 0);
+}
+
+ControlGmkBreakArmor::~ControlGmkBreakArmor() {}
+
+int ControlGmkBreakArmor::OnUpdate() {
+    CharaTaskView* owner = (CharaTaskView*)mOwner;
+    CondState* cond = &owner->mCond;
+    float value = owner->mCond.mEntry0.mValue;
+    if (value >= fn_80097D7C(cond, 0)) {
+        return 1;
+    }
+    float diff = __fabs(cond->mEntry0.mValue - lbl_808824B8);
+    if (diff < lbl_808824AC) {
+        if (mPtr0C != 0) {
+            fn_8054770C(mPtr0C, mTarget);
+        }
+    } else {
+        float diff2 = __fabs(cond->mEntry0.mValue - lbl_808824BC);
+        if (diff2 < lbl_808824AC) {
+            CharaTaskView* target = (CharaTaskView*)mTarget;
+            if (target != 0) {
+                target->Slot28(1);
+            }
+        }
+    }
+    return 0;
+}
+
+}  // namespace chr
