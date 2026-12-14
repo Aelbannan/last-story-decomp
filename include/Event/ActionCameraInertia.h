@@ -1,18 +1,50 @@
-// Auto-generated scaffold for Event::ActionCameraInertia
-// primary vtable: 0x80794DD0  (2 virtuals)
-// base:    atn::SingletonNoStatic<Event::ActionCameraInertia>
 #pragma once
-#ifndef SCAFFOLD_EVENT_ACTIONCAMERAINERTIA
-#define SCAFFOLD_EVENT_ACTIONCAMERAINERTIA
+#ifndef EVENT_ACTIONCAMERAINERTIA_H
+#define EVENT_ACTIONCAMERAINERTIA_H
 
 #include "atn/SingletonNoStatic_Event/ActionCameraInertia_.h"
 
 namespace Event {
+
+struct InertiaParamValue {
+    int field0;
+    float value;
+};
+
+struct InertiaNode {
+    unsigned char pad0[0x10];
+    int field10;
+    unsigned char pad14[4];
+    int field18;
+    int field1C;
+    unsigned char pad20[0xC];
+    InertiaParamValue* values;
+    int count;
+};
+
+struct InertiaCameraRef {
+    unsigned char pad0[0x10];
+    int index;
+};
+
+struct InertiaCameraSub {
+    int field0;
+    unsigned char pad4[0x590];
+};
+
+struct InertiaCameraSlot {
+    unsigned char pad0[0xC8];
+    InertiaCameraSub sub;
+};
+
 class ActionCameraInertia : public atn::SingletonNoStatic_Event::ActionCameraInertia_ {
 public:
-    virtual void vfunc0();  // slot 0 0x8055DBD8
-    virtual void vfunc1();  // slot 1 0x8055DB04
+    virtual int Update(InertiaNode* node);
+    virtual int Execute(InertiaNode* node, int mode);
 };
+
 }  // namespace Event
 
-#endif  // SCAFFOLD_EVENT_ACTIONCAMERAINERTIA
+extern Event::InertiaCameraSlot* lbl_8087F540;
+
+#endif  // EVENT_ACTIONCAMERAINERTIA_H
