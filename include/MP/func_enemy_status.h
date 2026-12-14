@@ -1,22 +1,21 @@
-// Auto-generated scaffold for MP::func_enemy_status
-// primary vtable: 0x80792410  (6 virtuals)
-// base:    atn::net::FuncMessage
 #pragma once
-#ifndef SCAFFOLD_MP_FUNC_ENEMY_STATUS
-#define SCAFFOLD_MP_FUNC_ENEMY_STATUS
+#ifndef MP_FUNC_ENEMY_STATUS_H
+#define MP_FUNC_ENEMY_STATUS_H
 
 #include "atn/net/FuncMessage.h"
 
 namespace MP {
+
+// vtable: 0x80792410 (6 slots, base atn::net::FuncMessage; overrides below are
+// defined in this TU, other slots inherited).
 class func_enemy_status : public atn::net::FuncMessage {
 public:
-    virtual void vfunc0();  // slot 0 0x80500B08
-    virtual void vfunc1();  // slot 1 0x80500B00
-    virtual void vfunc2();  // slot 2 0x805006C4
-    virtual void vfunc3();  // slot 3 0x80500630
-    virtual void vfunc4();  // slot 4 0x80500B48
-    virtual void vfunc5();  // slot 5 0x80500B10
+    virtual int GetPayloadSize() const;  // slot 1 0x80500B00
+    virtual int GetMessageId() const;  // slot 0 0x80500B08
+    virtual bool VFunc05(const unsigned char* a, const unsigned char* b) const;
+    virtual int GetFlag() const;  // slot 4 0x80500B48
 };
+
 }  // namespace MP
 
-#endif  // SCAFFOLD_MP_FUNC_ENEMY_STATUS
+#endif  // MP_FUNC_ENEMY_STATUS_H

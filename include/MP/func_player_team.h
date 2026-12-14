@@ -1,22 +1,21 @@
-// Auto-generated scaffold for MP::func_player_team
-// primary vtable: 0x807925D0  (6 virtuals)
-// base:    atn::net::FuncMessage
 #pragma once
-#ifndef SCAFFOLD_MP_FUNC_PLAYER_TEAM
-#define SCAFFOLD_MP_FUNC_PLAYER_TEAM
+#ifndef MP_FUNC_PLAYER_TEAM_H
+#define MP_FUNC_PLAYER_TEAM_H
 
 #include "atn/net/FuncMessage.h"
 
 namespace MP {
+
+// vtable: 0x807925D0 (6 slots, base atn::net::FuncMessage; only the
+// constant getters below are defined in this TU -- Serialize/Deserialize/
+// VFunc05 are inherited unless noted in the TU wiring report).
 class func_player_team : public atn::net::FuncMessage {
 public:
-    virtual void vfunc0();  // slot 0 0x80500E80
-    virtual void vfunc1();  // slot 1 0x80500E78
-    virtual void vfunc2();  // slot 2 0x805006C4
-    virtual void vfunc3();  // slot 3 0x80500630
-    virtual void vfunc4();  // slot 4 0x80500E88
-    virtual void vfunc5();  // slot 5 0x80500628
+    virtual int GetPayloadSize() const;  // slot 1 0x80500E78
+    virtual int GetMessageId() const;  // slot 0 0x80500E80
+    virtual int GetFlag() const;  // slot 4 0x80500E88
 };
+
 }  // namespace MP
 
-#endif  // SCAFFOLD_MP_FUNC_PLAYER_TEAM
+#endif  // MP_FUNC_PLAYER_TEAM_H
