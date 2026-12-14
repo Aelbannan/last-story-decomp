@@ -581,6 +581,18 @@ config.libs.append({
     ],
 })
 config.libs.append({
+    "lib": "revoex_vendored",
+    "src_dir": "libs/RVL_SDK/src",
+    "mw_version": "GC/3.0a5.2",
+    "cflags": [*cflags_rvl_sdk, "-lang=c99"],
+    "progress_category": "sdk",
+    "objects": [
+        Object(NonMatching, "revolution/NWC24/NWC24Manage.c"),
+        Object(NonMatching, "revolution/NWC24/NWC24Schedule.c"),
+        Object(NonMatching, "revolution/NWC24/NWC24Ipc.c"),
+    ],
+})
+config.libs.append({
     "lib": "msl",
     "mw_version": "GC/3.0a5.2",
     "cflags": cflags_runtime,

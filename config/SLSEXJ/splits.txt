@@ -876,6 +876,15 @@ std/bad_exception.cpp:
 ncdsystem.c:
 	.text       start:0x806984C0 end:0x806985B0
 
+revolution/NWC24/NWC24Manage.c:
+	.text       start:0x806A1450 end:0x806A1564
+
+revolution/NWC24/NWC24Schedule.c:
+	.text       start:0x806A1564 end:0x806A1C40
+
+revolution/NWC24/NWC24Ipc.c:
+	.text       start:0x806A2138 end:0x806A22AC
+
 dwc_lanmatch.c:
 	.text       start:0x806A8F20 end:0x806A8F3C
 
