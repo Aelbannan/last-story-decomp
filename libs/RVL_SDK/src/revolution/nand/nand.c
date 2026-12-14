@@ -8,7 +8,10 @@ static void nandSplitPerm(u8 perm, u32* ownerPerm, u32* groupPerm,
                           u32* otherPerm);
 static void nandGetStatusCallback(s32 result, void* arg);
 void nandGetFileStatusAsyncCallback(s32 result, void* arg);
-static BOOL nandInspectPermission(u8 perm);
+BOOL fn_8061F480(const char* path);
+static BOOL nandInspectPermission(u8 perm) {
+    return perm & NAND_PERM_RUSR;
+}
 
 static s32 nandCreate(const char* path, u8 perm, u8 attr,
                       NANDCommandBlock* block, BOOL async, BOOL priv) {
@@ -189,6 +192,14 @@ static s32 nandSeek(s32 fd, s32 offset, NANDSeekMode whence,
     }
 }
 
+s32 NANDSeek(NANDFileInfo* info, s32 offset, NANDSeekMode whence) {
+    if (!nandIsInitialized()) {
+        return NAND_RESULT_FATAL_ERROR;
+    }
+
+    return nandConvertErrorCode(nandSeek(info->fd, offset, whence, NULL, FALSE));
+}
+
 
 s32 NANDSeekAsync(NANDFileInfo* info, s32 offset, NANDSeekMode whence,
                   NANDAsyncCallback callback, NANDCommandBlock* block) {
@@ -207,6 +218,11 @@ static s32 nandCreateDir(const char* path, u8 perm, u8 attr,
     u32 ownerPerm, groupPerm, otherPerm;
 
     MEMCLR(&absPath);
+
+    if (!fn_8061F480(path)) {
+        return IPC_RESULT_INVALID;
+    }
+
     nandGenerateAbsPath(absPath, path);
 
     if (!priv && nandIsPrivatePath(absPath)) {
@@ -250,6 +266,15 @@ s32 NANDReadDirAsync(const char* path, char* nameList, u32* num,
     }
 
     return nandConvertErrorCode(result);
+}
+
+s32 NANDCreateDir(const char* path, u8 perm, u8 attr) {
+    if (!nandIsInitialized()) {
+        return NAND_RESULT_FATAL_ERROR;
+    }
+
+    return nandConvertErrorCode(
+        nandCreateDir(path, perm, attr, NULL, FALSE, FALSE));
 }
 
 s32 NANDCreateDirAsync(const char* path, u8 perm, u8 attr,
@@ -365,6 +390,14 @@ void nandGetFileStatusAsyncCallback(s32 result, void* arg) {
     }
 
     block->callback(nandConvertErrorCode(result), arg);
+}
+
+s32 NANDGetLength(NANDFileInfo* info, u32* length) {
+    if (!nandIsInitialized()) {
+        return NAND_RESULT_FATAL_ERROR;
+    }
+
+    return nandConvertErrorCode(nandGetFileStatus(info->fd, length, NULL));
 }
 
 
@@ -494,6 +527,15 @@ static void nandGetStatusCallback(s32 result, void* arg) {
     block->callback(nandConvertErrorCode(result), block);
 }
 
+s32 NANDGetStatus(const char* path, NANDStatus* status) {
+    if (!nandIsInitialized()) {
+        return NAND_RESULT_FATAL_ERROR;
+    }
+
+    return nandConvertErrorCode(
+        nandGetStatus(path, status, NULL, FALSE, FALSE));
+}
+
 
 s32 NANDPrivateGetStatus(const char* path, NANDStatus* status) {
     if (!nandIsInitialized()) {
@@ -518,6 +560,3 @@ s32 NANDPrivateGetStatusAsync(const char* path, NANDStatus* status,
 
 
 
-static BOOL nandInspectPermission(u8 perm) {
-    return perm & NAND_PERM_RUSR;
-}

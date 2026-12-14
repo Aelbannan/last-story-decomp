@@ -179,8 +179,21 @@ BOOL nandIsInitialized(void) {
     return s_libState == NAND_LIB_INITIALIZED ? TRUE : FALSE;
 }
 
-typedef void (*NANDLoggingCallback)(BOOL result);
-BOOL NANDLoggingAddMessageAsync(NANDLoggingCallback cb, const char* fmt, ...);
+typedef void (*NANDLoggingCallback)(void* arg, s32 result);
+BOOL NANDLoggingAddMessageAsync(NANDLoggingCallback cb, s32 result,
+                                const char* fmt, ...);
+void __NANDPrintErrorMessage(s32 result);
+void NANDSetAutoErrorMessaging(BOOL enabled);
+
+void nandLoggingCallback(void* arg, s32 result);
+
+static void nandReportErrorCode(s32 result) {
+    if (result < -23) {
+        if (result < -100) {
+            result = result;
+        }
+    }
+}
 
 s32 nandConvertErrorCode(s32 result) {
     char* strBase = __NANDVersion;
@@ -242,14 +255,18 @@ s32 nandConvertErrorCode(s32 result) {
                 result == -0x9 || result == -0xc) {
                 char msg[128] ALIGN(64);
                 sprintf(msg, strBase + 0xC8, result);
-                NANDLoggingAddMessageAsync(NULL, msg);
+                NANDLoggingAddMessageAsync(nandLoggingCallback, result, msg);
             }
-            /* Inlined nandReportErrorCode: cmpwi -23 / bge / cmpwi -100. */
-            if (result < -23) {
-                if (result < -100) {
-                    i = i;
-                }
+
+            nandReportErrorCode(result);
+
+            if (result == IPC_RESULT_MAXBLOCKS ||
+                result == IPC_RESULT_MAXFILES || result == IPC_RESULT_CORRUPT ||
+                result == IPC_RESULT_BUSY || result == IPC_RESULT_BUSY_INTERNAL ||
+                result == IPC_RESULT_ALLOC_FAILED) {
+                __NANDPrintErrorMessage(result);
             }
+
             return errorMap[i + 1];
         }
     }
@@ -258,18 +275,11 @@ s32 nandConvertErrorCode(s32 result) {
     {
         char msg[128] ALIGN(64);
         sprintf(msg, strBase + 0x110, result);
-        NANDLoggingAddMessageAsync(NULL, msg);
+        NANDLoggingAddMessageAsync(nandLoggingCallback, result, msg);
     }
-    {
-        s32 mapped = NAND_RESULT_UNKNOWN;
-        /* Inlined nandReportErrorCode: cmpwi -23 / bge / cmpwi -100. */
-        if (result < -23) {
-            if (result < -100) {
-                mapped = mapped;
-            }
-        }
-        return mapped;
-    }
+
+    nandReportErrorCode(result);
+    return NAND_RESULT_UNKNOWN;
 }
 
 void nandGenerateAbsPath(char* abs, const char* rel) {
@@ -285,6 +295,23 @@ void nandGenerateAbsPath(char* abs, const char* rel) {
         if (len != 0 && abs[len - 1] == '/' && len - 1 != 0) {
             abs[len - 1] = '\0';
         }
+    }
+}
+
+void nandGetParentDirectory(char* dir, const char* path) {
+    int i;
+
+    for (i = strlen(path); i >= 0; i--) {
+        if (path[i] == '/') {
+            break;
+        }
+    }
+
+    if (i == 0) {
+        strcpy(dir, s_pathRoot);
+    } else {
+        strncpy(dir, path, i);
+        dir[i] = '\0';
     }
 }
 
@@ -334,6 +361,7 @@ s32 NANDInit(void) {
         enabled = OSDisableInterrupts();
         s_libState = NAND_LIB_INITIALIZED;
         OSRestoreInterrupts(enabled);
+        NANDSetAutoErrorMessaging(TRUE);
         OSRegisterVersion(s_nandVersion);
         return NAND_RESULT_OK;
     } else {
@@ -448,6 +476,14 @@ s32 nandChangeDir(const char* path, NANDCommandBlock* block, BOOL async,
     return result;
 }
 
+s32 NANDChangeDir(const char* path) {
+    if (s_libState != NAND_LIB_INITIALIZED) {
+        return NAND_RESULT_FATAL_ERROR;
+    }
+
+    return nandConvertErrorCode(nandChangeDir(path, NULL, FALSE, FALSE));
+}
+
 s32 NANDChangeDirAsync(const char* path, NANDAsyncCallback callback,
                        NANDCommandBlock* block) {
     if (s_libState != NAND_LIB_INITIALIZED) {
@@ -469,6 +505,19 @@ void nandChangeDirCallback(s32 result, void* arg) {
     }
 
     block->callback(nandConvertErrorCode(result), block);
+}
+
+s32 NANDGetCurrentDir(char* out) {
+    BOOL enabled;
+
+    if (!nandIsInitialized()) {
+        return NAND_RESULT_FATAL_ERROR;
+    }
+
+    enabled = OSDisableInterrupts();
+    strcpy(out, s_currentDir);
+    OSRestoreInterrupts(enabled);
+    return NAND_RESULT_OK;
 }
 
 s32 NANDGetHomeDir(char* out) {
@@ -525,6 +574,14 @@ s32 nandGetType(const char* path, u8* type, NANDCommandBlock* block, BOOL async,
 
         return result;
     }
+}
+
+s32 NANDGetType(const char* path, u8* type) {
+    if (s_libState != NAND_LIB_INITIALIZED) {
+        return NAND_RESULT_FATAL_ERROR;
+    }
+
+    return nandConvertErrorCode(nandGetType(path, type, NULL, FALSE, FALSE));
 }
 
 s32 NANDPrivateGetTypeAsync(const char* path, u8* type,
