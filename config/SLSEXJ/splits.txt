@@ -94,8 +94,20 @@ chr/ControlAppearCoffin.cpp:
 chr/ControlAttackSetup.cpp:
 	.text       start:0x8018B610 end:0x8018EC84
 
+chr/family/ControlCdnFamily.cpp:
+	.text       start:0x8018F968 end:0x80192478
+
 chr/ControlChaseReleased.cpp:
 	.text       start:0x801AA8EC end:0x801AAAE4
+
+chr/family/ControlDamageFamily.cpp:
+	.text       start:0x801ACA74 end:0x801B05D0
+
+chr/family/ControlDragFamily.cpp:
+	.text       start:0x801B2934 end:0x801B2EDC
+
+chr/family/ControlGmkFamily.cpp:
+	.text       start:0x801B4344 end:0x801B529C
 
 chr/ControlInteractionBase.cpp:
 	.text       start:0x801B7F50 end:0x801B7F90
@@ -168,6 +180,9 @@ std/numpunct_char_.cpp:
 
 EquipItemData.cpp:
 	.text       start:0x803639A0 end:0x80363C28
+
+gmk/ShakeCamera.cpp:
+	.text       start:0x804214FC end:0x80421AB8
 
 gmk/ItemSlotTextCache.cpp:
 	.text       start:0x80452370 end:0x804523D0

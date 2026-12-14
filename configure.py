@@ -557,6 +557,11 @@ config.libs.append({
         Object(NonMatching, "chr/ControlRide.cpp"),
         Object(NonMatching, "gmk/ItemSlotTextCache.cpp"),
         Object(NonMatching, "gmk/ItemSlotAnimeBuffer.cpp"),
+        Object(NonMatching, "gmk/ShakeCamera.cpp", extra_cflags=['-use_lmw_stmw on', '-str reuse,pool,readonly']),
+        Object(NonMatching, "chr/family/ControlCdnFamily.cpp"),
+        Object(NonMatching, "chr/family/ControlDamageFamily.cpp"),
+        Object(NonMatching, "chr/family/ControlDragFamily.cpp"),
+        Object(NonMatching, "chr/family/ControlGmkFamily.cpp"),
     ],
 })
 config.libs.append({
