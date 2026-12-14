@@ -6,8 +6,6 @@
 namespace atn {
 namespace SingletonNoStatic_Event {
 class ActionMoviePlay_ {
-public:
-    virtual ~ActionMoviePlay_();
 };
 }  // namespace SingletonNoStatic_Event
 }  // namespace atn
