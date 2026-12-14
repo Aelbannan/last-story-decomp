@@ -705,6 +705,69 @@ common/revolution/gsSocketRevolution.c:
 common/gsUdpEngine.c:
 	.text       start:0x806D9630 end:0x806DA860
 
+GP/gp.c:
+	.text       start:0x806DA8B0 end:0x806DB808
+
+GP/gpi.c:
+	.text       start:0x806DB9E0 end:0x806DC254
+
+GP/gpiBuddy.c:
+	.text       start:0x806DD7C0 end:0x806DE01C
+
+GP/gpiBuffer.c:
+	.text       start:0x806DE2F0 end:0x806DED80
+
+GP/gpiCallback.c:
+	.text       start:0x806DED80 end:0x806DEE40
+
+GP/gpiConnect.c:
+	.text       start:0x806E0540 end:0x806E05E0
+
+GP/gpiInfo.c:
+	.text       start:0x806E0A30 end:0x806E2EE4
+
+GP/gpiKeys.c:
+	.text       start:0x806E2EF0 end:0x806E3208
+
+GP/gpiOperation.c:
+	.text       start:0x806E3580 end:0x806E3CB8
+
+GP/gpiPeer.c:
+	.text       start:0x806E49F0 end:0x806E4E98
+
+GP/gpiProfile.c:
+	.text       start:0x806E53B0 end:0x806E5CF8
+
+GP/gpiUtility.c:
+	.text       start:0x806E8B10 end:0x806E92D0
+
+qr2/qr2.c:
+	.text       start:0x806EF340 end:0x806F0A70
+
+qr2/qr2regkeys.c:
+	.text       start:0x806F1D80 end:0x806F1E10
+
+ghttp/ghttpBuffer.c:
+	.text       start:0x806F1E10 end:0x806F2630
+
+ghttp/ghttpEncryption.c:
+	.text       start:0x806F3A20 end:0x806F3C20
+
+ghttp/ghttpPost.c:
+	.text       start:0x806F46F0 end:0x806F47B0
+
+gstats/gstats.c:
+	.text       start:0x806F8A80 end:0x806F8B00
+
+serverbrowsing/sb_crypt.c:
+	.text       start:0x806FD860 end:0x806FDCA0
+
+serverbrowsing/sb_queryengine.c:
+	.text       start:0x806FDCA0 end:0x806FE7B0
+
+serverbrowsing/sb_serverbrowsing.c:
+	.text       start:0x806FFBD0 end:0x806FFBE0
+
 snd/snd_AxManager.cpp:
 	.text       start:0x80703D00 end:0x807052FC
 
