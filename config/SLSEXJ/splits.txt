@@ -437,7 +437,7 @@ ut/ut_CharStrmReader.cpp:
 	.text       start:0x805D8010 end:0x805D80CC
 
 nw4hbm/ut/detail/ResFontBase.cpp:
-	.text       start:0x805DA1B0 end:0x805DA5CC
+	.text       start:0x805DA1B0 end:0x805DA7B0
 
 nw4hbm/ut/TagProcessorBase_char_.cpp:
 	.text       start:0x805DA7C0 end:0x805DAB94

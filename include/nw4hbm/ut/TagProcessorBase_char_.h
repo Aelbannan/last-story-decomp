@@ -1,30 +1,7 @@
-// Auto-generated scaffold for nw4hbm::ut::TagProcessorBase<char>
-// primary vtable: 0x8079A6F8  (3 virtuals)
-// base:    unknown
 #pragma once
-#ifndef SCAFFOLD_NW4HBM_UT_TAGPROCESSORBASE_CHAR_
-#define SCAFFOLD_NW4HBM_UT_TAGPROCESSORBASE_CHAR_
+#ifndef NW4HBM_UT_TAGPROCESSORBASE_CHAR__H
+#define NW4HBM_UT_TAGPROCESSORBASE_CHAR__H
 
-namespace nw4hbm {
-    namespace ut {
-        class Rect;
-    }  // namespace ut
-}  // namespace nw4hbm
-namespace nw4hbm {
-    namespace ut {
-        template <class T> class PrintContext;
-    }  // namespace ut
-}  // namespace nw4hbm
+#include "nw4hbm/ut/TagProcessorBase.h"
 
-namespace nw4hbm {
-namespace ut {
-class TagProcessorBase_char_ {
-public:
-    virtual ~TagProcessorBase_char_();  // slot 0 0x805DA7C0
-    virtual int Process(unsigned short p0, nw4hbm::ut::PrintContext<char>* p1);  // slot 1 0x805DA800
-    virtual void CalcRect(nw4hbm::ut::Rect* p0, unsigned short p1, nw4hbm::ut::PrintContext<char>* p2);  // slot 2 0x805DA960
-};
-}  // namespace ut
-}  // namespace nw4hbm
-
-#endif  // SCAFFOLD_NW4HBM_UT_TAGPROCESSORBASE_CHAR_
+#endif // NW4HBM_UT_TAGPROCESSORBASE_CHAR__H

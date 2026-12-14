@@ -1,17 +1,9 @@
-// Auto-generated scaffold for nw4hbm::ut::TagProcessorBase<char>
-// vtable: 0x8079A6F8
 #include "nw4hbm/ut/TagProcessorBase_char_.h"
 
 namespace nw4hbm {
 namespace ut {
-// slot 0 0x805DA7C0
-TagProcessorBase_char_::~TagProcessorBase_char_() { /* TODO */ }
 
-// slot 1 0x805DA800
-int TagProcessorBase_char_::Process(unsigned short p0, nw4hbm::ut::PrintContext<char>* p1) { /* TODO */ }
+template class TagProcessorBase<char>;
 
-// slot 2 0x805DA960
-void TagProcessorBase_char_::CalcRect(nw4hbm::ut::Rect* p0, unsigned short p1, nw4hbm::ut::PrintContext<char>* p2) { /* TODO */ }
-
-}  // namespace ut
-}  // namespace nw4hbm
+} // namespace ut
+} // namespace nw4hbm

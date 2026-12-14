@@ -1,51 +1,136 @@
-// Auto-generated scaffold for nw4hbm::ut::detail::ResFontBase
-// primary vtable: 0x8079A600  (20 virtuals)
-// base:    nw4hbm::ut::Font
 #pragma once
-#ifndef SCAFFOLD_NW4HBM_UT_DETAIL_RESFONTBASE
-#define SCAFFOLD_NW4HBM_UT_DETAIL_RESFONTBASE
+#ifndef NW4HBM_UT_DETAIL_RESFONTBASE_H
+#define NW4HBM_UT_DETAIL_RESFONTBASE_H
 
 #include "nw4hbm/ut/Font.h"
 
 namespace nw4hbm {
-    namespace ut {
-        class CharWidths;
-    }  // namespace ut
-}  // namespace nw4hbm
-namespace nw4hbm {
-    namespace ut {
-        class Glyph;
-    }  // namespace ut
-}  // namespace nw4hbm
-
-namespace nw4hbm {
 namespace ut {
-namespace detail {
-class ResFontBase : public nw4hbm::ut::Font {
-public:
-    virtual ~ResFontBase();  // slot 0 0x805DA1B0
-    virtual void* GetWidth(void) const;  // slot 1 0x805DA200
-    virtual void* GetHeight(void) const;  // slot 2 0x805DA210
-    virtual void* GetAscent(void) const;  // slot 3 0x805DA220
-    virtual void* GetDescent(void) const;  // slot 4 0x805DA230
-    virtual void* GetBaselinePos(void) const;  // slot 5 0x805DA250
-    virtual void* GetCellHeight(void) const;  // slot 6 0x805DA270
-    virtual void* GetCellWidth(void) const;  // slot 7 0x805DA280
-    virtual void* GetMaxCharWidth(void) const;  // slot 8 0x805DA290
-    virtual void* GetType(void) const;  // slot 9 0x805DA2A0
-    virtual void* GetTextureFormat(void) const;  // slot 10 0x805DA2B0
-    virtual void* GetLineFeed(void) const;  // slot 11 0x805DA2C0
-    virtual void* GetDefaultCharWidths(void) const;  // slot 12 0x805DA2D0
-    virtual void SetDefaultCharWidths(const nw4hbm::ut::CharWidths& p0);  // slot 13 0x805DA2F0
-    virtual void SetAlternateChar(unsigned short p0);  // slot 14 0x805DA310
-    virtual void SetLineFeed(int p0);  // slot 15 0x805DA3B0
-    virtual void* GetCharWidth(unsigned short p0) const;  // slot 16 0x805DA3C0
-    virtual void* GetCharWidths(unsigned short p0) const;  // slot 17 0x805DA410
-    virtual void* GetGlyph(nw4hbm::ut::Glyph* p0, unsigned short p1) const;  // slot 18 0x805DA510
-    virtual void* GetEncoding(void) const;  // slot 19 0x805DA5C0
-};
-}  // namespace detail
-}  // namespace ut
-}  // namespace nw4hbm
 
-#endif  // SCAFFOLD_NW4HBM_UT_DETAIL_RESFONTBASE
+enum FontMapMethod {
+    FONT_MAPMETHOD_DIRECT,
+    FONT_MAPMETHOD_TABLE,
+    FONT_MAPMETHOD_SCAN
+};
+
+struct FontTextureGlyph {
+    unsigned char cellWidth;    // at 0x0
+    unsigned char cellHeight;   // at 0x1
+    signed char baselinePos;    // at 0x2
+    unsigned char maxCharWidth; // at 0x3
+    unsigned int sheetSize;     // at 0x4
+    unsigned short sheetNum;    // at 0x8
+    unsigned short sheetFormat; // at 0xA
+    unsigned short sheetRow;    // at 0xC
+    unsigned short sheetLine;   // at 0xE
+    unsigned short sheetWidth;  // at 0x10
+    unsigned short sheetHeight; // at 0x12
+    unsigned char* sheetImage;  // at 0x14
+};
+
+struct FontWidth {
+    unsigned short indexBegin;     // at 0x0
+    unsigned short indexEnd;       // at 0x2
+    FontWidth* pNext;              // at 0x4
+    CharWidths widthTable[1];      // at 0x8
+};
+
+struct FontCodeMap {
+    unsigned short ccodeBegin;    // at 0x0
+    unsigned short ccodeEnd;      // at 0x2
+    unsigned short mappingMethod; // at 0x4
+    unsigned short reserved;      // at 0x6
+    FontCodeMap* pNext;           // at 0x8
+    unsigned short mapInfo[1];    // at 0xC
+};
+
+struct FontCodeMapEntry {
+    unsigned short ccode; // at 0x0
+    unsigned short index; // at 0x2
+};
+
+struct FontInformation {
+    unsigned char fontType;              // at 0x0
+    signed char linefeed;                // at 0x1
+    unsigned short alterCharIndex;       // at 0x2
+    CharWidths defaultWidth;             // at 0x4
+    unsigned char encoding;              // at 0x7
+    FontTextureGlyph* pGlyph;            // at 0x8
+    FontWidth* pWidth;                   // at 0xC
+    FontCodeMap* pMap;                   // at 0x10
+    unsigned char height;                // at 0x14
+    unsigned char width;                 // at 0x15
+    unsigned char ascent;                // at 0x16
+};
+
+namespace detail {
+
+class ResFontBase : public Font {
+public:
+    static const unsigned short GLYPH_INDEX_NOT_FOUND = 0xFFFF;
+
+public:
+    virtual ~ResFontBase();
+
+    virtual int GetWidth() const;
+    virtual int GetHeight() const;
+    virtual int GetAscent() const;
+    virtual int GetDescent() const;
+    virtual int GetBaselinePos() const;
+    virtual int GetCellHeight() const;
+    virtual int GetCellWidth() const;
+    virtual int GetMaxCharWidth() const;
+    virtual Type GetType() const;
+    virtual unsigned int GetTextureFormat() const;
+    virtual int GetLineFeed() const;
+    virtual CharWidths GetDefaultCharWidths() const;
+    virtual void SetDefaultCharWidths(const CharWidths& rWidths);
+    virtual bool SetAlternateChar(unsigned short ch);
+    virtual void SetLineFeed(int lf);
+    virtual int GetCharWidth(unsigned short ch) const;
+    virtual CharWidths GetCharWidths(unsigned short ch) const;
+    virtual void GetGlyph(Glyph* pGlyph, unsigned short ch) const;
+    virtual FontEncoding GetEncoding() const;
+
+protected:
+    void SetResourceBuffer(unsigned char* pBuffer, FontInformation* pInfo);
+
+private:
+    unsigned short FindGlyphIndex(const FontCodeMap* pMap, unsigned short ch) const;
+
+    unsigned short FindGlyphIndex(unsigned short ch) const {
+        const FontCodeMap* pMap;
+        for (pMap = mFontInfo->pMap; pMap != 0; pMap = pMap->pNext) {
+            if (pMap->ccodeBegin <= ch && ch <= pMap->ccodeEnd) {
+                return FindGlyphIndex(pMap, ch);
+            }
+        }
+        return GLYPH_INDEX_NOT_FOUND;
+    }
+
+    const CharWidths& GetCharWidthsFromIndex(unsigned short index) const {
+        const FontWidth* pWidth;
+        for (pWidth = mFontInfo->pWidth; pWidth != 0; pWidth = pWidth->pNext) {
+            if (pWidth->indexBegin <= index && index <= pWidth->indexEnd) {
+                return pWidth->widthTable[index - pWidth->indexBegin];
+            }
+        }
+        return mFontInfo->defaultWidth;
+    }
+
+    void GetGlyphFromIndex(Glyph* pGlyph, unsigned short index) const;
+
+private:
+    unsigned int mPadding8;        // at 0x8
+    unsigned int mPaddingC;        // at 0xC
+    unsigned char* mResource;      // at 0x10
+    FontInformation* mFontInfo;    // at 0x14
+    mutable unsigned short mLastCharCode;   // at 0x18
+    mutable unsigned short mLastGlyphIndex; // at 0x1A
+};
+
+} // namespace detail
+} // namespace ut
+} // namespace nw4hbm
+
+#endif // NW4HBM_UT_DETAIL_RESFONTBASE_H
