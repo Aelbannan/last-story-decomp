@@ -1,3 +1,4 @@
+#pragma ipa file
 #include <nw4r/snd.h>
 #include <nw4r/ut.h>
 
