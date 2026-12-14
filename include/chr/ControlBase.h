@@ -46,6 +46,19 @@ struct CondState {
     unsigned char pad3AC[0xCC]; // extends to owner+0x528
 };
 
+// Request struct built on the stack and passed to the owner's virtual
+// action slot (call offset +0x40) by several controls.
+struct ControlActionParam {
+    int mId;         // +0x00
+    int mField04;    // +0x04
+    int mField08;    // +0x08
+    int mField0C;    // +0x0C
+    int mField10;    // +0x10
+    float mField14;  // +0x14
+    float mField18;  // +0x18
+    float mField1C;  // +0x1C
+};
+
 // Minimal owner interface for the virtual slots derived controls call on
 // their CharaTask (slot 13 at +0x34, slot 17 at +0x44, slot 28 at +0x70).
 // Signatures are inferred from those call sites.
@@ -65,7 +78,7 @@ public:
     virtual void Slot13(float a, float b, Vec3* vec, int flag);  // MW index 10, call offset +0x34
     virtual void Slot11();
     virtual void Slot12();
-    virtual void Slot14();
+    virtual void Slot14(ControlActionParam* param);  // MW index 14, call offset +0x40
     virtual void Slot17();  // MW index 14, call offset +0x44
     virtual void Slot15();
     virtual void Slot16();
