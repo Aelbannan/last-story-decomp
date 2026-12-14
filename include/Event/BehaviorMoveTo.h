@@ -1,18 +1,17 @@
-// Auto-generated scaffold for Event::BehaviorMoveTo
-// primary vtable: 0x80779EA8  (2 virtuals)
-// base:    atn::Singleton<Event::BehaviorMoveTo>
 #pragma once
-#ifndef SCAFFOLD_EVENT_BEHAVIORMOVETO
-#define SCAFFOLD_EVENT_BEHAVIORMOVETO
+#ifndef EVENT_BEHAVIORMOVETO_H
+#define EVENT_BEHAVIORMOVETO_H
 
 #include "atn/Singleton_Event/BehaviorMoveTo_.h"
+
+class BehaviorParam;
 
 namespace Event {
 class BehaviorMoveTo : public atn::Singleton_Event::BehaviorMoveTo_ {
 public:
-    virtual void vfunc0();  // slot 0 0x8010E7B8
-    virtual void vfunc1();  // slot 1 0x8010E60C
+    virtual int vfunc0(BehaviorParam* param);
+    virtual int vfunc1(BehaviorParam* param, int mode);
 };
 }  // namespace Event
 
-#endif  // SCAFFOLD_EVENT_BEHAVIORMOVETO
+#endif  // EVENT_BEHAVIORMOVETO_H

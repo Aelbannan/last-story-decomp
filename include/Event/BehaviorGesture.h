@@ -1,18 +1,17 @@
-// Auto-generated scaffold for Event::BehaviorGesture
-// primary vtable: 0x80779E70  (2 virtuals)
-// base:    atn::Singleton<Event::BehaviorGesture>
 #pragma once
-#ifndef SCAFFOLD_EVENT_BEHAVIORGESTURE
-#define SCAFFOLD_EVENT_BEHAVIORGESTURE
+#ifndef EVENT_BEHAVIORGESTURE_H
+#define EVENT_BEHAVIORGESTURE_H
 
 #include "atn/Singleton_Event/BehaviorGesture_.h"
+
+class BehaviorParam;
 
 namespace Event {
 class BehaviorGesture : public atn::Singleton_Event::BehaviorGesture_ {
 public:
-    virtual void vfunc0();  // slot 0 0x8010E3F0
-    virtual void vfunc1();  // slot 1 0x8010E604
+    virtual int vfunc0(BehaviorParam* param);
+    virtual int vfunc1(BehaviorParam* param, int mode);
 };
 }  // namespace Event
 
-#endif  // SCAFFOLD_EVENT_BEHAVIORGESTURE
+#endif  // EVENT_BEHAVIORGESTURE_H

@@ -1,12 +1,251 @@
-// Auto-generated scaffold for Event::BehaviorMoveTo
-// vtable: 0x80779EA8
 #include "Event/BehaviorMoveTo.h"
 
-namespace Event {
-// slot 0 0x8010E7B8
-void BehaviorMoveTo::vfunc0() { /* TODO */ }
+struct Vec3 {
+    float x;
+    float y;
+    float z;
+};
 
-// slot 1 0x8010E60C
-void BehaviorMoveTo::vfunc1() { /* TODO */ }
+struct BehaviorParamEntry {
+    int type;
+    union {
+        int intValue;
+        float floatValue;
+    };
+};
+
+struct BehaviorParam {
+    unsigned char reserved0[8];
+    BehaviorParam* nextParam;
+    unsigned char reserved1[0x20];
+    BehaviorParamEntry* entries;
+    int entryCount;
+};
+
+struct ActorEntry;
+
+struct ActorList {
+    unsigned char reserved0[0x164];
+    ActorEntry* entries;
+    int entryCount;
+};
+
+struct CharaMotion {
+    unsigned char reserved0[0x28];
+    float velocity;
+    int state;
+    Vec3 targetPosition;
+    unsigned char reserved1[0x58 - 0x3C];
+    Vec3 currentPosition;
+};
+
+struct CharaObject {
+    unsigned char reserved0[0x528];
+    Vec3 position;
+    Vec3 secondaryPosition;
+    unsigned char reserved1[0xC64 - 0x540];
+    CharaMotion motion;
+};
+
+struct ActorInner {
+    unsigned char reserved0[0x48];
+    CharaObject* chara;
+};
+
+struct ActorEntry {
+    unsigned char reserved0[0x10];
+    int handleId;
+    int entryId;
+    unsigned int flagsTopPad : 2;
+    unsigned int raisedFlag : 1;
+    unsigned int flagsBottomPad : 29;
+    ActorInner* inner;
+    int kind;
+    unsigned char reserved1[0x1C0 - 0x24];
+};
+
+extern "C" ActorEntry* fn_805381A4(BehaviorParam* param);
+extern "C" ActorList* fn_805381CC(BehaviorParam* param);
+extern "C" CharaObject* fn_800128FC(ActorEntry* entry);
+extern "C" void fn_805382C0(Vec3* out, BehaviorParam* param, int index);
+extern "C" void fn_80538DC8(BehaviorParam* param, int index);
+extern "C" void fn_80128A30(CharaMotion* motion, Vec3* vec, float rate, Vec3* target, int mode);
+extern "C" void fn_801255C8(CharaMotion* motion);
+extern "C" void fn_80126214(CharaMotion* motion);
+extern "C" void fn_8013CB68(CharaObject* chara, Vec3* vec, int mode, float scale);
+extern "C" float fn_805F9940(Vec3* vec);
+extern "C" void fn_805F98D0(Vec3* dst, Vec3* src);
+extern "C" void fn_805F8E70(float* mtx, int axis, float angle);
+extern "C" void fn_805F9750(float* mtx, Vec3* src, Vec3* dst);
+extern "C" float fn_8068AEA4(float y, float x);
+
+struct Mat34 {
+    Vec3 axis[3];
+    Vec3 position;
+};
+
+struct Mat44 {
+    float m[4][4];
+};
+
+inline float SafeAtan2(float y, float x) {
+    float angle;
+    if (__fabsf(x) < 1.1920928955078125e-07f) {
+        angle = (y > 0.0f) ? 1.5707963705062866f : -1.5707963705062866f;
+    } else {
+        angle = fn_8068AEA4(y, x);
+    }
+    return angle;
+}
+
+struct HeadingWork {
+    Mat34 mat;
+    Vec3 vec;
+    float angle2;
+    float angle1;
+};
+
+#define CALC_HEADING_ANGLES(dir, out) \
+    do { \
+        Vec3 normalized = *(dir); \
+        fn_805F98D0(&normalized, &normalized); \
+        Vec3 workVec = normalized; \
+        HeadingWork work; \
+        float rot[12]; \
+        work.angle1 = SafeAtan2(workVec.x, workVec.z); \
+        fn_805F8E70(rot, 0x79, -work.angle1); \
+        work.mat.axis[0].x = rot[0]; \
+        work.mat.axis[0].y = rot[1]; \
+        work.mat.axis[0].z = rot[2]; \
+        work.mat.axis[1].x = rot[4]; \
+        work.mat.axis[1].y = rot[5]; \
+        work.mat.axis[1].z = rot[6]; \
+        work.mat.axis[2].x = rot[8]; \
+        work.mat.axis[2].y = rot[9]; \
+        work.mat.axis[2].z = rot[10]; \
+        work.mat.position.x = rot[3]; \
+        work.mat.position.y = rot[7]; \
+        work.mat.position.z = rot[11]; \
+        work.vec = workVec; \
+        Mat44 mat44; \
+        mat44.m[0][0] = rot[0]; \
+        mat44.m[0][1] = rot[1]; \
+        mat44.m[0][2] = rot[2]; \
+        mat44.m[0][3] = rot[3]; \
+        mat44.m[1][0] = rot[4]; \
+        mat44.m[1][1] = rot[5]; \
+        mat44.m[1][2] = rot[6]; \
+        mat44.m[1][3] = rot[7]; \
+        mat44.m[2][0] = rot[8]; \
+        mat44.m[2][1] = rot[9]; \
+        mat44.m[2][2] = rot[10]; \
+        mat44.m[2][3] = rot[11]; \
+        mat44.m[3][0] = 0.0f; \
+        mat44.m[3][1] = 0.0f; \
+        mat44.m[3][2] = 0.0f; \
+        mat44.m[3][3] = 1.0f; \
+        fn_805F9750(&mat44.m[0][0], &work.vec, &work.vec); \
+        work.angle2 = -SafeAtan2(work.vec.x, work.vec.z); \
+        (out)->x = work.angle2; \
+        (out)->y = work.angle1; \
+        (out)->z = 0.0f; \
+    } while (0)
+
+
+inline int GetParamInt(BehaviorParam* param, int index) {
+    BehaviorParamEntry* entry = (index < param->entryCount) ? &param->entries[index] : (BehaviorParamEntry*)0;
+    return entry->intValue;
+}
+
+inline float GetParamFloat(BehaviorParam* param, int index) {
+    BehaviorParamEntry* entry = (index < param->entryCount) ? &param->entries[index] : (BehaviorParamEntry*)0;
+    return entry->floatValue;
+}
+
+inline ActorEntry* SearchActorList(ActorList* list, int key) {
+    ActorEntry* found = (ActorEntry*)0;
+    for (int i = 0; i < list->entryCount; i++) {
+        found = &list->entries[i];
+        if (found->entryId == key) {
+            break;
+        }
+        found = (ActorEntry*)0;
+    }
+    return found;
+}
+
+inline ActorEntry* FindActorEntry(BehaviorParam* param) {
+    ActorEntry* found = (ActorEntry*)fn_805381A4(param);
+    ActorList* list = fn_805381CC(param);
+    int key = found->handleId;
+    for (int i = 0; i < list->entryCount; i++) {
+        found = &list->entries[i];
+        if (found->entryId == key) {
+            break;
+        }
+        found = (ActorEntry*)0;
+    }
+    return found;
+}
+
+namespace Event {
+
+int BehaviorMoveTo::vfunc1(BehaviorParam* param, int mode) {
+    switch (mode) {
+    case 0: {
+        ActorEntry* found = FindActorEntry(param);
+        if (fn_800128FC(found) != (CharaObject*)0) {
+        Vec3 vec;
+        fn_805382C0(&vec, param, 1);
+        float velocity = GetParamFloat(param, 5);
+        CharaMotion* motion = &fn_800128FC(found)->motion;
+        fn_80128A30(motion, &vec, 0.0f, &fn_800128FC(found)->position, 8);
+        motion->velocity = velocity;
+        fn_801255C8(motion);
+        found->raisedFlag = 0;
+        }
+    break;
+    }
+    case 6: {
+        ActorList* list = fn_805381CC(param);
+        int key = GetParamInt(param, 1);
+        ActorEntry* found = SearchActorList(list, key);
+        if (found->kind == 6) {
+            fn_80538DC8(param, 2);
+        }
+    break;
+    }
+    }
+    return 0;
+}
+
+int BehaviorMoveTo::vfunc0(BehaviorParam* param) {
+    ActorEntry* found = FindActorEntry(param);
+    CharaObject* chara = fn_800128FC(found);
+    if (chara == (CharaObject*)0) {
+        found->raisedFlag = 1;
+        return 0;
+    }
+    Vec3 localVec = chara->secondaryPosition;
+    float scale = 0.0f;
+    CharaMotion* motion = &chara->motion;
+    if (motion->state != 0 || found->raisedFlag == 1) {
+        found->raisedFlag = 1;
+    } else {
+        fn_80126214(motion);
+        Vec3 cur = motion->currentPosition;
+        scale = fn_805F9940(&cur);
+        if (scale > 1.0f) {
+            scale = 1.0f;
+        }
+        if (scale > 0.10000000149011612f) {
+            CALC_HEADING_ANGLES(&cur, &localVec);
+        }
+    }
+    float factor = (GetParamInt(param, 6) == 0) ? 0.5f : 1.0f;
+    scale *= factor;
+    fn_8013CB68(chara, &localVec, 0, scale);
+    return 0;
+}
 
 }  // namespace Event
