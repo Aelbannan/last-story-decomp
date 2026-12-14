@@ -522,6 +522,7 @@ nw4hbm/ut/TagProcessorBase_wchar_t_.cpp:
 
 nw4hbm/ut/ut_TextWriterBase.cpp:
 	.text       start:0x805DB100 end:0x805E06D4
+	.ctors      start:0x8072D3FC end:0x8072D400
 
 revolution/hbm/mix.c:
 	.text       start:0x805E06E0 end:0x805E2050
