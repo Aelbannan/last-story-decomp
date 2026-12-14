@@ -274,6 +274,22 @@ cflags_gamespy = [
     "-DFILENAME_MAX=256",
 ]
 
+# HBM core flags (xenoblade ref build: Wii/1.3, C++ as C++)
+cflags_hbm = [
+    *[f for f in cflags_rvl_sdk if f not in ("-RTTI off", "-fp_contract on")],
+    "-lang=c++",
+    "-O4,p",
+    "-inline auto",
+    "-ipa file",
+    "-fp_contract off",
+    "-func_align 16",
+    "-sdata 0",
+    "-sdata2 0",
+    "-RTTI on",
+    "-DHBM_VERSION=20100224",
+    "-i libs/RVL_SDK/src/revolution/hbm/include",
+]
+
 # Metrowerks library flags
 cflags_runtime = [
     *cflags_base,
@@ -748,6 +764,24 @@ config.libs.append({
         Object(NonMatching, "revolution/bte/stack/rfcomm/rfc_utils.c"),
         Object(NonMatching, "revolution/bte/stack/sdp/sdp_api.c"),
         Object(NonMatching, "revolution/bte/stack/sdp/sdp_utils.c"),
+    ],
+})
+config.libs.append({
+    "lib": "hbm_vendored",
+    "src_dir": "libs/RVL_SDK/src",
+    "mw_version": "Wii/1.3",
+    "cflags": cflags_hbm,
+    "progress_category": "sdk",
+    "objects": [
+        Object(NonMatching, "revolution/hbm/mix.c"),
+        Object(NonMatching, "revolution/hbm/syn.c"),
+        Object(NonMatching, "revolution/hbm/synctrl.c"),
+        Object(NonMatching, "revolution/hbm/synenv.c"),
+        Object(NonMatching, "revolution/hbm/synmix.c"),
+        Object(NonMatching, "revolution/hbm/synpitch.c"),
+        Object(NonMatching, "revolution/hbm/synsample.c"),
+        Object(NonMatching, "revolution/hbm/synvoice.c"),
+        Object(NonMatching, "revolution/hbm/seq.c"),
     ],
 })
 config.libs.append({

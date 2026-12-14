@@ -502,6 +502,33 @@ nw4hbm/ut/TagProcessorBase_char_.cpp:
 nw4hbm/ut/TagProcessorBase_wchar_t_.cpp:
 	.text       start:0x805DAD20 end:0x805DB0F4
 
+revolution/hbm/mix.c:
+	.text       start:0x805E06E0 end:0x805E2050
+
+revolution/hbm/syn.c:
+	.text       start:0x805E2050 end:0x805E25D0
+
+revolution/hbm/synctrl.c:
+	.text       start:0x805E25D0 end:0x805E2990
+
+revolution/hbm/synenv.c:
+	.text       start:0x805E2990 end:0x805E2D70
+
+revolution/hbm/synmix.c:
+	.text       start:0x805E2D70 end:0x805E2FC0
+
+revolution/hbm/synpitch.c:
+	.text       start:0x805E2FC0 end:0x805E3130
+
+revolution/hbm/synsample.c:
+	.text       start:0x805E3130 end:0x805E3660
+
+revolution/hbm/synvoice.c:
+	.text       start:0x805E3660 end:0x805E3760
+
+revolution/hbm/seq.c:
+	.text       start:0x805E3760 end:0x805E4070
+
 revolution/exi/EXIUart.c:
 	.text       start:0x805E9390 end:0x805E96CC
 
