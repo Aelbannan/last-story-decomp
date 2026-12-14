@@ -251,6 +251,11 @@ void* OSGetAlarmUserData(const OSAlarm* alarm) {
     return alarm->userData;
 }
 
+void __OSSetInternalAlarm(OSAlarm* alarm, OSThread* thread) {
+    alarm->userData = thread;
+    alarm->tag = -1;
+}
+
 void __OSCancelInternalAlarms(OSThread* thread) {
     BOOL enabled = OSDisableInterrupts();
     OSAlarm* head = AlarmQueue.head;

@@ -496,7 +496,8 @@ void OSInit(void) {
     OSBI2* bi2;
     void* mem1lo = __ArenaLo;
     void* mem1loRounded = ROUND_UP_PTR(__ArenaLo, 32);
-    void* mem1hi;
+    void* mem1hi = __ArenaHi;
+    void* mem1hiPhys;
     void* mem2lo;
     void* mem2hi;
 
@@ -564,7 +565,7 @@ void OSInit(void) {
                  */
                 if (BootInfo->arenaLo == NULL && BI2DebugFlag != NULL &&
                     *BI2DebugFlag < 2) {
-                    mem1lo = ROUND_UP_PTR(_db_stack_end, 32);
+                    mem1lo = ROUND_UP_PTR(_stack_addr, 32);
                 }
             } else {
                 // ???
@@ -574,13 +575,16 @@ void OSInit(void) {
         OSSetMEM1ArenaLo(mem1lo);
 
         // Initialize MEM1 arena hi
-        mem1hi = *(void**)OSPhysicalToCached(OS_PHYS_USABLE_MEM1_END);
-        if (mem1hi == NULL) {
+        mem1hiPhys = *(void**)OSPhysicalToCached(OS_PHYS_USABLE_MEM1_END);
+        if (mem1hiPhys == NULL) {
             // Use the linker-generated arena if OS boot info does not specify
             // one
-            mem1hi = BootInfo->arenaHi == NULL ? __ArenaHi : BootInfo->arenaHi;
+            if (BootInfo->arenaHi != NULL) {
+                mem1hi = BootInfo->arenaHi;
+            }
+            mem1hiPhys = mem1hi;
         }
-        OSSetMEM1ArenaHi(mem1hi);
+        OSSetMEM1ArenaHi(mem1hiPhys);
 
         // Initialize MEM2 arena lo
         mem2lo = *(void**)OSPhysicalToCached(OS_PHYS_USABLE_MEM2_START);
@@ -591,7 +595,7 @@ void OSInit(void) {
 
                 // Use debugger stack if it would be wasted
                 if (BI2DebugFlag != NULL && *BI2DebugFlag < 2) {
-                    mem2lo = ROUND_UP_PTR(_db_stack_end, 32);
+                    mem2lo = ROUND_UP_PTR(_stack_addr, 32);
                 }
             }
             // First 2K of MEM2 is reserved?

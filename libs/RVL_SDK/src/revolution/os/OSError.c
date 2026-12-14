@@ -18,6 +18,27 @@ DECL_WEAK void OSVReport(const char* msg, va_list arg){
     vprintf(msg,arg);
 }
 
+DECL_WEAK void OSPanic(const char* file, int line, const char* msg, ...) {
+    u32 depth;
+    u32* sp;
+    va_list argv;
+
+    OSDisableInterrupts();
+
+    va_start(argv, msg);
+    vprintf(msg, argv);
+    va_end(argv);
+    OSReport(" in \"%s\" on line %d.\n", file, line);
+
+    OSReport("\nAddress:      Back Chain    LR Save\n");
+    for (depth = 0, sp = (u32*)OSGetStackPointer();
+         sp != NULL && sp != (u32*)0xFFFFFFFF && depth++ < 16; sp = (u32*)*sp) {
+        OSReport("0x%08x:   0x%08x    0x%08x\n", sp, sp[0], sp[1]);
+    }
+
+    PPCHalt();
+}
+
 /* Default fatal-error report retained by the SDK but unused by Xenoblade. */
 void __OSDefaultErrorHandler(u8 error, OSContext* ctx, u32 dsisr, u32 dar,
                              const char* file, int line) {
