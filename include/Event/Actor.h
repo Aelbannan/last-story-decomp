@@ -1,11 +1,8 @@
 // Auto-generated scaffold for Event::Actor
 // primary vtable: 0x80775A28  (3 virtuals)
-// base:    Event::CommonData
 #pragma once
 #ifndef SCAFFOLD_EVENT_ACTOR
 #define SCAFFOLD_EVENT_ACTOR
-
-#include "Event/CommonData.h"
 
 namespace Event {
 struct ActorNameString {
@@ -32,7 +29,7 @@ struct ActorField4 {
 };
 struct ActorInner {
     unsigned char mReserved0[0x38];
-    int mFlags;
+    unsigned int mFlags;
     unsigned char mReserved1[0x70];
     int mFieldAC;
 };
@@ -44,7 +41,29 @@ struct ActorEquipEntry {
     int mField0;
     int mField4;
 };
-class Actor : public Event::CommonData {
+struct ActorEquipField {
+    unsigned char mReserved[12];
+};
+struct ActorEquipContext {
+    unsigned char mReserved[8];
+};
+struct ActorEquipValue {
+    int mField0;
+    int mField4;
+};
+struct ActorEquipObject {
+    unsigned char mReserved0[0x30];
+    int mCount;
+    unsigned char mReserved1[0x1C];
+    ActorEquipContext* mEntries[1];
+};
+class Actor {
+public:
+    virtual void vfunc0();
+    virtual void vfunc1();
+    virtual int vfunc2();
+    ActorField4* GetChara();
+
 private:
     ActorField4* mChara;
     ActorNameString mName;
@@ -54,12 +73,15 @@ private:
     unsigned char mReserved24[0x88];
     ActorEquipEntry* mEntries;
     int mEntryCount;
-
-public:
-    ActorField4* GetChara();
-    virtual void vfunc0();
-    virtual void vfunc1();
-    virtual int vfunc2();
+    unsigned char mReservedB4[4];
+    int mEquipValue0;
+    int mEquipValue1;
+    int mEquipValue2;
+    unsigned char mReservedC4[0x94];
+    ActorEquipField mEquipField158;
+    ActorEquipField mEquipField164;
+    ActorEquipField mEquipField170;
+    ActorEquipField mEquipField17C;
 };
 }  // namespace Event
 
