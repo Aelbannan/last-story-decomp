@@ -1,10 +1,11 @@
-// Auto-generated scaffold for EquipItemData
-// vtable: 0x80789EA0
 #include "EquipItemData.h"
 
-// slot 0 0x803639A0
-void EquipItemData::vfunc0() { /* TODO */ }
+extern "C" void fn_8008CD60(EquipPart*);
 
-// slot 1 0x80363C10
-void EquipItemData::vfunc1() { /* TODO */ }
+void EquipItemData::applyMatrix() {}
 
+void EquipItemData::refresh() {
+    if (mIndex >= 0) {
+        fn_8008CD60(&mPart);
+    }
+}

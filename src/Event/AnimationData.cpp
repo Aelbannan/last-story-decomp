@@ -1,15 +1,30 @@
-// Auto-generated scaffold for Event::AnimationData
-// vtable: 0x80782F68
 #include "Event/AnimationData.h"
 
+extern "C" void fn_800D2338(Event::CommonObject*);
+extern "C" void fn_800D246C(Event::CommonObject*, int);
+
 namespace Event {
-// slot 0 0x80203A44
-void AnimationData::vfunc0() { /* TODO */ }
 
-// slot 1 0x80203BA4
-void AnimationData::vfunc1() { /* TODO */ }
+void AnimationData::load() {}
 
-// slot 2 0x80203C10
-void AnimationData::vfunc2() { /* TODO */ }
+void AnimationData::release() {
+    bool flag = ((mOwner->mFlags >> 26) & 1) != 0;
+    if (mObject != 0) {
+        if (flag && mType == 1) {
+            fn_800D2338(mObject);
+        }
+        mObject = 0;
+    }
+}
+
+int AnimationData::check() {
+    int type = mType;
+    if (type == 1 && (mObject->mFlags & 2) == 2) {
+        fn_800D246C(mObject, 0);
+        mObject->mFlags |= 4;
+        return 1;
+    }
+    return 0;
+}
 
 }  // namespace Event

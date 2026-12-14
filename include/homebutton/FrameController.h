@@ -1,13 +1,22 @@
-// Auto-generated stub header for homebutton::FrameController (base of homebutton::GroupAnmController)
 #pragma once
-#ifndef STUB_HOMEBUTTON_FRAMECONTROLLER_H
-#define STUB_HOMEBUTTON_FRAMECONTROLLER_H
+#ifndef HOMEBUTTON_FRAMECONTROLLER_H
+#define HOMEBUTTON_FRAMECONTROLLER_H
 
 namespace homebutton {
 class FrameController {
 public:
-    virtual ~FrameController();
+    virtual ~FrameController() {}
+    virtual void calc();
+
+protected:
+    float mMax;
+    float mMin;
+    float mValue;
+    float mStep;
+    int mEnabled;
+    int mMode;
+    bool mReturned;
 };
 }  // namespace homebutton
 
-#endif  // STUB_HOMEBUTTON_FRAMECONTROLLER_H
+#endif  // HOMEBUTTON_FRAMECONTROLLER_H

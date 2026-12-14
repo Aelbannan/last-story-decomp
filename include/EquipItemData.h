@@ -1,14 +1,43 @@
-// Auto-generated scaffold for EquipItemData
-// primary vtable: 0x80789EA0  (2 virtuals)
-// base:    unknown
 #pragma once
-#ifndef SCAFFOLD_EQUIPITEMDATA
-#define SCAFFOLD_EQUIPITEMDATA
+#ifndef EQUIPITEMDATA_H
+#define EQUIPITEMDATA_H
+
+struct EquipMatrix {
+    float mElements[12];
+};
+
+struct EquipEntry {
+    EquipMatrix mMatrix;
+};
+
+struct EquipEntryHolder {
+    char mPadding[0x3C];
+    EquipEntry* mArray;
+};
+
+struct EquipPart {
+    char mPadding[8];
+};
 
 class EquipItemData {
 public:
-    virtual void vfunc0();  // slot 0 0x803639A0
-    virtual void vfunc1();  // slot 1 0x80363C10
+    virtual void applyMatrix();
+    virtual void refresh();
+
+private:
+    EquipPart mPart;
+    EquipMatrix mMatrix;
+    char mPadding3C[0x1C];
+    float mMaxScale;
+    char mPadding5C[0x1C8];
+    int* mTable;
+    char mPadding228[0x1AC];
+    EquipEntryHolder* mHolder;
+    int mIndex;
+    int mFlags;
+    float mScaleX;
+    float mScaleY;
+    float mScaleZ;
 };
 
-#endif  // SCAFFOLD_EQUIPITEMDATA
+#endif  // EQUIPITEMDATA_H
