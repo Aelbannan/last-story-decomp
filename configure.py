@@ -252,6 +252,18 @@ cflags_nw4r_vendored = [
     "-i libs/nw4r/include",
 ]
 
+# GameSpy flags (mkw build: Wii/1.5, C99)
+cflags_gamespy = [
+    *cflags_rvl_sdk,
+    "-lang=c99",
+    "-D_REVOLUTION",
+    "-DRVL_OS",
+    "-i libs/gamespy",
+    "-i libs/gamespy/common",
+    "-i libs/gamespy/common/revolution",
+    "-i libs/gamespy/rvl/os",
+]
+
 # Metrowerks library flags
 cflags_runtime = [
     *cflags_base,
@@ -549,6 +561,10 @@ config.libs.append({
         Object(NonMatching, "revolution/vi/i2c.c"),
         Object(NonMatching, "revolution/vi/vi3in1.c"),
         Object(NonMatching, "revolution/ax/AXAlloc.c"),
+        Object(NonMatching, "revolution/ax/AXAux.c"),
+        Object(NonMatching, "revolution/ax/AXCL.c"),
+        Object(NonMatching, "revolution/base/PPCArch.c"),
+        Object(NonMatching, "revolution/mtx/quat.c"),
         Object(NonMatching, "revolution/ax/AXSPB.c"),
         Object(NonMatching, "revolution/ax/AXVPB.c"),
         Object(NonMatching, "revolution/axfx/AXFXReverbHiExp.c"),
@@ -704,6 +720,20 @@ config.libs.append({
         Object(NonMatching, "MetroTRK/dolphin_trk.c"),
         Object(NonMatching, "MSL_C/MSL_Common/string.c"),
         Object(NonMatching, "MSL_C/MSL_Common/wstring.c"),
+    ],
+})
+config.libs.append({
+    "lib": "gamespy_vendored",
+    "src_dir": "libs/gamespy",
+    "mw_version": "Wii/1.5",
+    "cflags": cflags_gamespy,
+    "progress_category": "sdk",
+    "objects": [
+        Object(NonMatching, "common/gsUdpEngine.c"),
+        Object(NonMatching, "hashtable.c"),
+        Object(NonMatching, "darray.c"),
+        Object(NonMatching, "md5c.c"),
+        Object(NonMatching, "common/revolution/gsSocketRevolution.c"),
     ],
 })
 # ==== END GENERATED: named TU objects ====

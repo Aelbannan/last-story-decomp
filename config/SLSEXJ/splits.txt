@@ -262,6 +262,9 @@ revolution/exi/EXIUart.c:
 revolution/si/SIBios.c:
 	.text       start:0x805E9860 end:0x805EA894
 
+revolution/base/PPCArch.c:
+	.text       start:0x805EA990 end:0x805EABA0
+
 revolution/os/OS.c:
 	.text       start:0x805EABA0 end:0x805EC080
 
@@ -349,6 +352,9 @@ revolution/mtx/mtx44.c:
 revolution/mtx/vec.c:
 	.text       start:0x805F98D0 end:0x805F99EC
 
+revolution/mtx/quat.c:
+	.text       start:0x805F99F0 end:0x805F9EC0
+
 dvdfs.c:
 	.text       start:0x805F9EF0 end:0x805FA6F8
 
@@ -375,6 +381,12 @@ revolution/ai/ai.c:
 
 revolution/ax/AXAlloc.c:
 	.text       start:0x80607EB0 end:0x806082CC
+
+revolution/ax/AXAux.c:
+	.text       start:0x806082D0 end:0x80608B70
+
+revolution/ax/AXCL.c:
+	.text       start:0x80608B70 end:0x80609670
 
 revolution/ax/AXOut.c:
 	.text       start:0x80609670 end:0x80609EA8
@@ -677,6 +689,21 @@ ncdsystem.c:
 
 dwc_lanmatch.c:
 	.text       start:0x806A8F20 end:0x806A8F3C
+
+darray.c:
+	.text       start:0x806D5900 end:0x806D6250
+
+hashtable.c:
+	.text       start:0x806D62F0 end:0x806D67A0
+
+md5c.c:
+	.text       start:0x806D67A0 end:0x806D76E0
+
+common/revolution/gsSocketRevolution.c:
+	.text       start:0x806D7EE0 end:0x806D8060
+
+common/gsUdpEngine.c:
+	.text       start:0x806D9630 end:0x806DA860
 
 snd/snd_AxManager.cpp:
 	.text       start:0x80703D00 end:0x807052FC
