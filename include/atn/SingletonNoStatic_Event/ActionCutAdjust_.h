@@ -7,7 +7,7 @@ namespace atn {
 namespace SingletonNoStatic_Event {
 class ActionCutAdjust_ {
 public:
-    virtual ~ActionCutAdjust_();
+    ~ActionCutAdjust_();
 };
 }  // namespace SingletonNoStatic_Event
 }  // namespace atn

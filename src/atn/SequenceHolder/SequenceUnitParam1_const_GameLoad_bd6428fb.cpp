@@ -1,14 +1,27 @@
-// Auto-generated scaffold for atn::SequenceHolder::SequenceUnitParam1<const GameLoadTask::Option>
-// vtable: 0x80796720
 #include "atn/SequenceHolder/SequenceUnitParam1_const_GameLoadTask/Option_.h"
 
 namespace atn {
 namespace SequenceHolder {
-namespace SequenceUnitParam1_const_GameLoadTask {
-// slot 0 0x80574884
-void Option_::vfunc0() { /* TODO */ }
 
-// slot 1 0x80574AF0
+FunctionObject::~FunctionObject() {
+    if (mManager != 0) {
+        if (mManager->destroy != 0) {
+            mManager->destroy(&mStorage, &mStorage, 1);
+        } else {
+            mManager = 0;
+        }
+    }
+}
+
+}  // namespace SequenceHolder
+}  // namespace atn
+
+namespace atn {
+namespace SequenceHolder {
+namespace SequenceUnitParam1_const_GameLoadTask {
+
+Option_::~Option_() {}
+
 void Option_::vfunc1() { /* TODO */ }
 
 }  // namespace SequenceUnitParam1_const_GameLoadTask
