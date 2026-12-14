@@ -1,10 +1,15 @@
-// Auto-generated header for dwc_lanmatch.c
-// 1 functions
-#pragma once
-#ifndef TU_DWC_LANMATCH_C
-#define TU_DWC_LANMATCH_C
+#ifndef DWC_LANMATCH_H
+#define DWC_LANMATCH_H
 
-// fn_806A8F20 @ 0x806a8f20 size 0x1c
-void fn_806A8F20();
+#ifdef __cplusplus
+extern "C" {
+#endif
 
-#endif  // TU_DWC_LANMATCH_C
+void OSPanic(const char* file, int line, const char* fmt, ...);
+void cn_sockerror();
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
