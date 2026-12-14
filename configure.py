@@ -592,7 +592,6 @@ config.libs.append({
         Object(NonMatching, "nw4hbm/lyt/Material.cpp"),
         Object(NonMatching, "nw4hbm/ut/TagProcessorBase_char_.cpp"),
         Object(NonMatching, "nw4hbm/ut/TagProcessorBase_wchar_t_.cpp"),
-        Object(NonMatching, "nw4hbm/ut/detail/ResFontBase.cpp"),
     ],
 })
 config.libs.append({
@@ -847,6 +846,9 @@ config.libs.append({
     "progress_category": "sdk",
     "objects": [
         Object(NonMatching, "nw4hbm/lyt/lyt_common.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_CharWriter.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_ResFontBase.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_TextWriterBase.cpp"),
     ],
 })
 config.libs.append({

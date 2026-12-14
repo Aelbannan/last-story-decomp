@@ -508,14 +508,20 @@ nw4hbm/lyt/Material.cpp:
 ut/ut_CharStrmReader.cpp:
 	.text       start:0x805D8010 end:0x805D80CC
 
-nw4hbm/ut/detail/ResFontBase.cpp:
-	.text       start:0x805DA1B0 end:0x805DA7B0
+nw4hbm/ut/ut_CharWriter.cpp:
+	.text       start:0x805D8520 end:0x805D9B2C
+
+nw4hbm/ut/ut_ResFontBase.cpp:
+	.text       start:0x805DA160 end:0x805DA7B0
 
 nw4hbm/ut/TagProcessorBase_char_.cpp:
 	.text       start:0x805DA7C0 end:0x805DAB94
 
 nw4hbm/ut/TagProcessorBase_wchar_t_.cpp:
 	.text       start:0x805DAD20 end:0x805DB0F4
+
+nw4hbm/ut/ut_TextWriterBase.cpp:
+	.text       start:0x805DB100 end:0x805E06D4
 
 revolution/hbm/mix.c:
 	.text       start:0x805E06E0 end:0x805E2050
