@@ -181,6 +181,9 @@ std/numpunct_char_.cpp:
 EquipItemData.cpp:
 	.text       start:0x803639A0 end:0x80363C28
 
+gmk/PlayEffect.cpp:
+	.text       start:0x803F6B88 end:0x803F744C
+
 gmk/ShakeCamera.cpp:
 	.text       start:0x804214FC end:0x80421AB8
 
