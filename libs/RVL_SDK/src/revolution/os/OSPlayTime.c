@@ -120,11 +120,12 @@ void __OSPlayTimeFadeLastAIDCallback(void) {
 
 s32 __OSWriteExpiredFlag(void) {
     NANDFileInfo info;
+    u8 attr = 0;
     s32 result;
     BOOL opened = FALSE;
     u8 titleId[0x20] __attribute__((aligned(32)));
 
-    result = NANDPrivateCreate(lbl_8055EEB8, 0x3F, 0);
+    result = NANDPrivateCreate(lbl_8055EEB8, 0x3F, attr);
     if (result == 0 || result == -6) {
         result = NANDPrivateOpen(lbl_8055EEB8, &info, NAND_ACCESS_WRITE);
         if (result == 0) {

@@ -346,36 +346,6 @@ static void InquiryCallback(s32 result, DVDCommandBlock* block) {
     }
 }
 
-static void CheckTargets(void) {
-    switch (*(u8*)OSPhysicalToCached(OS_PHYS_BOOT_PROGRAM_TARGET)) {
-    case 0x81:
-        OSReport("OS ERROR: boot program is not for RVL target. Please use "
-                 "correct boot program.\n");
-        // clang-format off
-#line 1153
-        OS_ERROR("Failed to run app");
-        // clang-format on
-        break;
-    case 0x80:
-    default:
-        break;
-    }
-
-    switch (*(u8*)OSPhysicalToCached(OS_PHYS_APPLOADER_TARGET)) {
-    case 0x81:
-        OSReport("OS ERROR: apploader[D].img is not for RVL target. Please use "
-                 "correct apploader[D].img.\n");
-        // clang-format off
-#line 1171
-        OS_ERROR("Failed to run app");
-        // clang-format on
-        break;
-    case 0x80:
-    default:
-        break;
-    }
-}
-
 static void ReportOSInfo(void) {
     OSConsoleType type;
     OSIOSRev rev;
@@ -454,12 +424,43 @@ static void ReportOSInfo(void) {
              OSGetMEM2ArenaHi());
 }
 
+static void CheckTargets(void) {
+    switch (*(u8*)OSPhysicalToCached(OS_PHYS_BOOT_PROGRAM_TARGET)) {
+    case 0x81:
+        OSReport("OS ERROR: boot program is not for RVL target. Please use "
+                 "correct boot program.\n");
+        // clang-format off
+#line 1160
+        OS_ERROR("Failed to run app");
+        // clang-format on
+        break;
+    case 0x80:
+    default:
+        break;
+    }
+
+    switch (*(u8*)OSPhysicalToCached(OS_PHYS_APPLOADER_TARGET)) {
+    case 0x81:
+        OSReport("OS ERROR: apploader[D].img is not for RVL target. Please use "
+                 "correct apploader[D].img.\n");
+        // clang-format off
+#line 1178
+        OS_ERROR("Failed to run app");
+        // clang-format on
+        break;
+    case 0x80:
+    default:
+        break;
+    }
+}
+
+
 // @typo
 static void CheckFirmare(void) {
     OSIOSRev rev;
     u32 myVersion;
-    const GXColor bgColor = {0,0,255,0};
     const GXColor textColor = {255,255,255,0};
+    const GXColor bgColor = {0,0,255,0};
 
     __OSGetIOSRev(&rev);
 
@@ -468,7 +469,7 @@ static void CheckFirmare(void) {
         || rev.idLo == (OS_MINIMUM_IOS_VERSION >> 16) && myVersion < OS_MINIMUM_IOS_VERSION) {
         OSReport("OS ERROR: This firmware is an improper version for this SDK. Please use a correct Firmware.\n");
         OSFatal(textColor, bgColor, "\n\nERROR #002\nAn error has occurred.\nPress the Eject Button, remove the\nGame Disc, and turn off the power to \nthe console. \nPlease read the Wii Operations Manual \nfor further instructions.\n");
-#line 1236
+#line 1243
         OS_ERROR("Failed to run app");
     }
 }
@@ -485,11 +486,16 @@ static void __OSRegisterVersion(const char* ver) {
     OSReport("%s\n", ver);
 }
 
+void OSRegisterVersion(const char* ver) {
+    __OSRegisterVersion(ver);
+}
+
 // Initialize the whole OS: boot info, arenas, exception/interrupt/thread/
 // context/cache subsystems, then the console-type checks and DVD init.
 void OSInit(void) {
     OSBI2* bi2;
-    void* mem1lo;
+    void* mem1lo = __ArenaLo;
+    void* mem1loRounded = ROUND_UP_PTR(__ArenaLo, 32);
     void* mem1hi;
     void* mem2lo;
     void* mem2hi;
@@ -538,10 +544,10 @@ void OSInit(void) {
         mem1lo = *(void**)OSPhysicalToCached(OS_PHYS_USABLE_MEM1_START);
         if (mem1lo == NULL) {
             // Use the linker-generated arena if it is in MEM1...
-            if (OSIsMEM1Region(__ArenaLo)) {
+            if (OSIsMEM1Region(mem1loRounded)) {
                 // ...and if the OS boot info does not specify one
                 mem1lo =
-                    BootInfo->arenaLo == NULL ? __ArenaLo : BootInfo->arenaLo;
+                    BootInfo->arenaLo == NULL ? mem1loRounded : BootInfo->arenaLo;
 
                 /**
                  * Linker generates stack/arena in this order:
@@ -580,8 +586,8 @@ void OSInit(void) {
         mem2lo = *(void**)OSPhysicalToCached(OS_PHYS_USABLE_MEM2_START);
         if (mem2lo != NULL) {
             // Use the linker-generated arena if it is in MEM2
-            if (OSIsMEM2Region(__ArenaLo)) {
-                mem2lo = __ArenaLo;
+            if (OSIsMEM2Region(mem1loRounded)) {
+                mem2lo = mem1loRounded;
 
                 // Use debugger stack if it would be wasted
                 if (BI2DebugFlag != NULL && *BI2DebugFlag < 2) {
@@ -906,10 +912,6 @@ void __OSPSInit(void) {
 
 u32 __OSGetDIConfig(void) {
     return DI_HW_REGS[DI_CONFIG] & 0xFF;
-}
-
-void OSRegisterVersion(const char* ver) {
-    __OSRegisterVersion(ver);
 }
 
 // Must be defined down here because of data pooling
