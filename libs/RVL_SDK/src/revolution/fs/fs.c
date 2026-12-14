@@ -198,6 +198,64 @@ end:
     return ret;
 }
 
+static s32 _FSGetFileStatsCb(s32 result, FSCommandBlock* block) {
+    if (result == IPC_RESULT_OK) {
+        memcpy(block->getFileStatsCtx.statsOut, block->ioctlWork,
+               sizeof(FSFileStats));
+    }
+
+    return IPC_RESULT_OK;
+}
+static s32 _FSGetUsageCb(s32 result, FSCommandBlock* block) {
+    u8* work;
+
+    if (result == IPC_RESULT_OK) {
+        work = ROUND_UP_PTR(block->ioctlWork + (sizeof(IPCIOVector) * 4), 32);
+
+        work = ROUND_UP_PTR(work + FS_MAX_PATH, 32);
+        *block->getUsageCtx.blockCountOut = *(u32*)work;
+
+        work = ROUND_UP_PTR(work + sizeof(u32), 32);
+        *block->getUsageCtx.fileCountOut = *(u32*)work;
+    }
+
+    return IPC_RESULT_OK;
+}
+static s32 _FSGetAttrCb(s32 result, FSCommandBlock* block) {
+    FSFileIoctl* fileIoctl;
+
+    if (result == IPC_RESULT_OK) {
+        fileIoctl =
+            (FSFileIoctl*)ROUND_UP_PTR(block->ioctlWork + FS_MAX_PATH, 32);
+
+        *block->getAttrCtx.ownerIdOut = fileIoctl->ownerId;
+        *block->getAttrCtx.groupIdOut = fileIoctl->groupId;
+        *block->getAttrCtx.attrOut = fileIoctl->attr;
+        *block->getAttrCtx.ownerPermOut = fileIoctl->ownerPerm;
+        *block->getAttrCtx.groupPermOut = fileIoctl->groupPerm;
+        *block->getAttrCtx.otherPermOut = fileIoctl->otherPerm;
+    }
+
+    return IPC_RESULT_OK;
+}
+static s32 _FSReadDirCb(s32 result, FSCommandBlock* block) {
+    u8* pathWork;
+    if (result == IPC_RESULT_OK) {
+        pathWork =
+            ROUND_UP_PTR(block->ioctlWork + (sizeof(IPCIOVector) * 4), 32);
+        *block->readDirCtx.fileCountOut =
+            *(u32*)ROUND_UP_PTR((u8*)pathWork + FS_MAX_PATH, 32);
+    }
+
+    return IPC_RESULT_OK;
+}
+static s32 _FSGetStatsCb(s32 result, FSCommandBlock* block) {
+    if (result == IPC_RESULT_OK) {
+        memcpy(block->getStatsCtx.statsOut, block->ioctlWork, sizeof(FSStats));
+    }
+
+    return IPC_RESULT_OK;
+}
 s32 _isfsFuncCb(s32 result, void* arg) {
     FSCommandBlock* block = (FSCommandBlock*)arg;
 
@@ -243,12 +301,43 @@ s32 _isfsFuncCb(s32 result, void* arg) {
     return result;
 }
 
-static s32 _FSGetStatsCb(s32 result, FSCommandBlock* block) {
-    if (result == IPC_RESULT_OK) {
-        memcpy(block->getStatsCtx.statsOut, block->ioctlWork, sizeof(FSStats));
+
+s32 ISFS_CreateDir(const char* path, u32 attr, u32 ownerPerm, u32 groupPerm,
+                   u32 otherPerm) {
+    s32 ret;
+    size_t len;
+    FSCommandBlock* block;
+
+    block = NULL;
+
+    if (path == NULL || __fsFd < 0 ||
+        (len = strnlen(path, FS_MAX_PATH)) == FS_MAX_PATH) {
+        ret = IPC_RESULT_INVALID;
+        goto end;
     }
 
-    return IPC_RESULT_OK;
+    block = (FSCommandBlock*)iosAllocAligned(hId, sizeof(FSCommandBlock), 32);
+    if (block == NULL) {
+        ret = IPC_RESULT_ALLOC_FAILED;
+        goto end;
+    }
+
+    memcpy(block->fileIoctl.path, path, len + 1);
+
+    block->fileIoctl.attr = attr;
+    block->fileIoctl.ownerPerm = ownerPerm;
+    block->fileIoctl.groupPerm = groupPerm;
+    block->fileIoctl.otherPerm = otherPerm;
+
+    ret = IOS_Ioctl(__fsFd, FS_IOCTL_CREATE_DIR, &block->fileIoctl,
+                    sizeof(FSFileIoctl), NULL, 0);
+
+end:
+    if (block != NULL) {
+        FS_DELETE(block);
+    }
+
+    return ret;
 }
 
 s32 ISFS_CreateDirAsync(const char* path, u32 attr, u32 ownerPerm,
@@ -351,17 +440,6 @@ end:
     return ret;
 }
 
-static s32 _FSReadDirCb(s32 result, FSCommandBlock* block) {
-    u8* pathWork;
-    if (result == IPC_RESULT_OK) {
-        pathWork =
-            ROUND_UP_PTR(block->ioctlWork + (sizeof(IPCIOVector) * 4), 32);
-        *block->readDirCtx.fileCountOut =
-            *(u32*)ROUND_UP_PTR((u8*)pathWork + FS_MAX_PATH, 32);
-    }
-
-    return IPC_RESULT_OK;
-}
 
 s32 ISFS_ReadDirAsync(const char* path, char* filesOut, u32* fileCountOut,
                       FSAsyncCallback callback, void* callbackArg) {
@@ -474,23 +552,6 @@ end:
     return ret;
 }
 
-static s32 _FSGetAttrCb(s32 result, FSCommandBlock* block) {
-    FSFileIoctl* fileIoctl;
-
-    if (result == IPC_RESULT_OK) {
-        fileIoctl =
-            (FSFileIoctl*)ROUND_UP_PTR(block->ioctlWork + FS_MAX_PATH, 32);
-
-        *block->getAttrCtx.ownerIdOut = fileIoctl->ownerId;
-        *block->getAttrCtx.groupIdOut = fileIoctl->groupId;
-        *block->getAttrCtx.attrOut = fileIoctl->attr;
-        *block->getAttrCtx.ownerPermOut = fileIoctl->ownerPerm;
-        *block->getAttrCtx.groupPermOut = fileIoctl->groupPerm;
-        *block->getAttrCtx.otherPermOut = fileIoctl->otherPerm;
-    }
-
-    return IPC_RESULT_OK;
-}
 
 s32 ISFS_GetAttrAsync(const char* path, u32* ownerIdOut, u16* groupIdOut,
                       u32* attrOut, u32* ownerPermOut, u32* groupPermOut,
@@ -656,21 +717,6 @@ s32 ISFS_RenameAsync(const char* from, const char* to, FSAsyncCallback callback,
 }
 
 
-static s32 _FSGetUsageCb(s32 result, FSCommandBlock* block) {
-    u8* work;
-
-    if (result == IPC_RESULT_OK) {
-        work = ROUND_UP_PTR(block->ioctlWork + (sizeof(IPCIOVector) * 4), 32);
-
-        work = ROUND_UP_PTR(work + FS_MAX_PATH, 32);
-        *block->getUsageCtx.blockCountOut = *(u32*)work;
-
-        work = ROUND_UP_PTR(work + sizeof(u32), 32);
-        *block->getUsageCtx.fileCountOut = *(u32*)work;
-    }
-
-    return IPC_RESULT_OK;
-}
 
 s32 ISFS_GetUsageAsync(const char* path, s32* blockCountOut,
                         s32* fileCountOut, FSAsyncCallback callback, void* callbackArg) {
@@ -855,12 +901,41 @@ s32 ISFS_OpenAsync(const char* path, IPCOpenMode mode, FSAsyncCallback callback,
                          block);
 }
 
-static s32 _FSGetFileStatsCb(s32 result, FSCommandBlock* block){
-    if(result == IPC_RESULT_OK){
-        memcpy(block->getFileStatsCtx.statsOut, block->ioctlWork, sizeof(FSFileStats));
+
+s32 ISFS_GetFileStats(s32 fd, FSFileStats* statsOut) {
+    s32 ret;
+    FSCommandBlock* block;
+
+    block = NULL;
+
+    if (statsOut == NULL || (u32)statsOut % 32 != 0) {
+        ret = IPC_RESULT_INVALID;
+        goto end;
     }
 
-    return IPC_RESULT_OK;
+    block = (FSCommandBlock*)iosAllocAligned(hId, sizeof(FSCommandBlock), 32);
+    if (block == NULL) {
+        ret = IPC_RESULT_ALLOC_FAILED;
+        goto end;
+    }
+
+    ret = IOS_Ioctl(fd, FS_IOCTL_GET_FILE_STATS, NULL, 0, block,
+                    sizeof(FSFileStats));
+
+    if (ret == IPC_RESULT_OK) {
+        memcpy(statsOut, block, sizeof(FSFileStats));
+    }
+
+end:
+    if (block != NULL) {
+        FS_DELETE(block);
+    }
+
+    return ret;
+}
+
+s32 ISFS_Seek(s32 fd, s32 offset, IPCSeekMode mode) {
+    return IOS_Seek(fd, offset, mode);
 }
 
 s32 ISFS_GetFileStatsAsync(s32 fd, FSFileStats* statsOut,

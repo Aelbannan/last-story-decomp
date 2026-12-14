@@ -2,9 +2,9 @@
 #include <revolution/OS.h>
 #include <string.h>
 
-#define IPC_QUEUE_CAPACITY 16
-#define IPC_HEAP_SIZE_OLD 0x800
-#define IPC_HEAP_SIZE 0x1000
+#define IPC_QUEUE_CAPACITY 48
+#define IPC_HEAP_SIZE_OLD 0x1000
+#define IPC_HEAP_SIZE 0x2000
 
 typedef struct IPCRequestQueue {
     u32 sent;                                // at 0x0
@@ -106,12 +106,12 @@ exit:
 
 static DECOMP_INLINE void __ipcSendRequestSubf(void) {
     IPCRequestEx* req;
-    u32 queued;
     u32 sent;
+    u32 queued;
     s32 waiting;
 
-    queued = __responses.queued;
     sent = __responses.sent;
+    queued = __responses.queued;
     waiting = (queued < sent) ? (s32)(queued - sent) : (queued - sent) == 0;
 
     if (waiting == 0) {
@@ -551,6 +551,19 @@ s32 IOS_SeekAsync(s32 fd, s32 offset, IPCSeekMode mode,
         ret = __ios_Seek(req, offset, mode);
         if (ret == IPC_RESULT_OK) {
             ret = __ios_Ipc2(req, callback);
+        }
+    }
+
+    return ret;
+}
+
+s32 IOS_Seek(s32 fd, s32 offset, IPCSeekMode mode) {
+    IPCRequestEx* req;
+    s32 ret = __ios_Ipc1(fd, IPC_REQ_SEEK, NULL, NULL, &req);
+    if (ret == IPC_RESULT_OK) {
+        ret = __ios_Seek(req, offset, mode);
+        if (ret == IPC_RESULT_OK) {
+            ret = __ios_Ipc2(req, NULL);
         }
     }
 
