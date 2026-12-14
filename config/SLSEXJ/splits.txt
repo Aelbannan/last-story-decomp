@@ -76,6 +76,45 @@ Event/BehaviorGesture.cpp:
 Event/BehaviorMoveTo.cpp:
 	.text       start:0x8010E60C end:0x8010EB58
 
+chr/ControlAppearCoffin.cpp:
+	.text       start:0x801894DC end:0x80189634
+
+chr/ControlAttackSetup.cpp:
+	.text       start:0x8018B610 end:0x8018EC84
+
+chr/ControlChaseReleased.cpp:
+	.text       start:0x801AA8EC end:0x801AAAE4
+
+chr/ControlInteractionBase.cpp:
+	.text       start:0x801B7F50 end:0x801B7F90
+
+chr/ControlDuckUnderB.cpp:
+	.text       start:0x801B9894 end:0x801B98D4
+
+chr/ControlDuckJoist.cpp:
+	.text       start:0x801B98D4 end:0x801B9914
+
+chr/ControlConstrict.cpp:
+	.text       start:0x801B9914 end:0x801B9954
+
+chr/ControlBumpHead.cpp:
+	.text       start:0x801B9954 end:0x801B9994
+
+chr/ControlStepOn.cpp:
+	.text       start:0x801B9994 end:0x801B99D4
+
+chr/ControlThroughRope.cpp:
+	.text       start:0x801B99D4 end:0x801B9A14
+
+chr/ControlClimbDeck.cpp:
+	.text       start:0x801BBBDC end:0x801BC248
+
+chr/ControlLookAround.cpp:
+	.text       start:0x801BC3B4 end:0x801BC578
+
+chr/ControlRide.cpp:
+	.text       start:0x801C6F90 end:0x801C78D8
+
 atn/D2A_Common.cpp:
 	.text       start:0x801EC6C0 end:0x801EEE54
 
@@ -117,6 +156,12 @@ std/numpunct_char_.cpp:
 
 EquipItemData.cpp:
 	.text       start:0x803639A0 end:0x80363C28
+
+gmk/ItemSlotTextCache.cpp:
+	.text       start:0x80452370 end:0x804523D0
+
+gmk/ItemSlotAnimeBuffer.cpp:
+	.text       start:0x804523D0 end:0x80452710
 
 MP/CryptMP.cpp:
 	.text       start:0x804ADCAC end:0x804AE4C4
