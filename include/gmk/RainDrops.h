@@ -1,43 +1,85 @@
-// Auto-generated scaffold for gmk::RainDrops
-// primary vtable: 0x8078E6E0  (27 virtuals)
-// base:    atn::TaskBase
-#pragma once
-#ifndef SCAFFOLD_GMK_RAINDROPS
-#define SCAFFOLD_GMK_RAINDROPS
+#ifndef GMK_RAINDROPS_H
+#define GMK_RAINDROPS_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
 
 namespace gmk {
-class RainDrops : public atn::TaskBase {
-public:
-    virtual void vfunc0();  // slot 0 0x8042B0C0
-    virtual void vfunc1();  // slot 1 0x8042B134
-    virtual void vfunc2();  // slot 2 0x8042B228
-    virtual void vfunc3();  // slot 3 0x8042B358
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x8042B35C
-    virtual void vfunc6();  // slot 6 0x8042B3BC
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x8042B1C4
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80012A14
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x8042B54C
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x801B7794
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803ED92C
-    virtual void vfunc26();  // slot 26 0x803EDAF0
-};
-}  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_RAINDROPS
+class RainDrops;
+struct PlayEffectGlobal {
+    unsigned char mPad00[0xB8];
+    int mFieldB8; // +0xB8
+};
+
+extern PlayEffectGlobal* gPlayEffectGlobal;
+void BeginPlayEffect(PlayEffectGlobal* global, GimmickCommon* self, int a, int b);
+
+struct RainDropsElem {
+    int IsActiveB();
+    int mField00; // +0x00
+    unsigned char mPad04[8];
+};
+
+void DestroyRainDropsElem(RainDropsElem* elem);
+
+extern "C" void __destroy_arr(RainDropsElem* elems, void (*destroyElem)(RainDropsElem*), int elemSize, int count);
+
+class RainDropsTask : public atn::Task {
+    friend class RainDrops;
+};
+
+struct RainDropsSub {
+    unsigned int mField00;
+    unsigned int mField04;
+};
+
+struct RainDropsParam {
+    int mField00;
+    int mField04;
+    float mFloat08;
+    float mFloat0C;
+    float mFloat10;
+    float mFloat14;
+};
+
+void RainDropsOnState(GimmickCommon* self, int state);
+void PlayRainDropsEffect(PlayEffectGlobal* globalObj, RainDropsElem* elem, int a, int b, float* vecA, float* vecB, RainDropsParam* param, int flag, float pitch);
+
+struct RainDropsContainer {
+    ~RainDropsContainer() {
+        __destroy_arr(mItems, &DestroyRainDropsElem, 0xC, 9);
+    }
+
+    RainDropsElem mItems[9];
+};
+
+class RainDrops : public GimmickCommon {
+public:
+    RainDrops(atn::Task* parent, int id, int field4C);
+    virtual ~RainDrops();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual bool Slot5();
+    virtual void Slot6();
+    virtual void Slot8();
+    virtual int Slot14(int* arg);
+
+private:
+    int mPrevState;              // +0xF4
+    RainDropsContainer mContainer; // +0xF8
+    RainDropsTask* mPtrArray[9]; // +0x164
+    unsigned char mPad188[0x424];
+    int mField60C;               // +0x60C
+    int mCount610;               // +0x610
+    unsigned char mPad614[0xC];
+    float mVec620[3];            // +0x620
+    float mFloat62C;             // +0x62C
+    RainDropsTask* mModel;       // +0x630
+    RainDropsSub mSub;           // +0x634
+    int mField638;               // +0x638
+};
+
+} // namespace gmk
+
+#endif // GMK_RAINDROPS_H

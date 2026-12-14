@@ -75,6 +75,7 @@ public:
 
 protected:
     int CheckCommonState();
+    int CheckCommonTask();
     void MakeNameKey(char* buf);
 
     int mId;             // +0x48
