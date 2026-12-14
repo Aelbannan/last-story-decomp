@@ -1,15 +1,15 @@
-// Auto-generated scaffold for atn::ValueNode
-// vtable: 0x80778B90
 #include "atn/ValueNode.h"
 
 namespace atn {
-// slot 0 0x800A7364
-void ValueNode::vfunc0() { /* TODO */ }
 
-// slot 1 0x800A735C
-void ValueNode::vfunc1() { /* TODO */ }
+int ValueNode::GetType() {
+    return 1;
+}
 
-// slot 2 0x800A7354
-void ValueNode::vfunc2() { /* TODO */ }
+float ValueNode::Eval() {
+    return mValue;
+}
+
+ValueNode::~ValueNode() {}
 
 }  // namespace atn

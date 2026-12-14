@@ -1,13 +1,15 @@
-// Auto-generated stub header for atn::BaseNode (base of atn::OperatorNode)
-#pragma once
-#ifndef STUB_ATN_BASENODE_H
-#define STUB_ATN_BASENODE_H
+#ifndef ATN_BASENODE_H
+#define ATN_BASENODE_H
 
 namespace atn {
+
 class BaseNode {
 public:
-    virtual ~BaseNode();
+    virtual ~BaseNode() {}
+    virtual float Eval() = 0;
+    virtual int GetType() = 0;
 };
+
 }  // namespace atn
 
-#endif  // STUB_ATN_BASENODE_H
+#endif  // ATN_BASENODE_H

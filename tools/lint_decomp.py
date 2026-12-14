@@ -1,0 +1,431 @@
+#!/usr/bin/env python3
+"""Static anti-code-smell linter for decompiled C/C++ files.
+
+Inspired by Aelbannan/xenoblade's pi_harness/lint.py + smell_scan.py.
+Designed as a hard verification gate for automated/cheap decomp agents so they
+cannot 'cheat' a match with handwritten vtables, raw pointer arithmetic, void*
+hacks, fake stack buffers, inline asm, SJIS-breaking characters, or fakematch
+tricks.
+
+Modes:
+  - Full-file (default): checks every line of the given file(s).
+  - Delta-only (--git-diff): checks only lines added/modified vs git HEAD.
+  - Strict (--strict): ignores // lint:allow(...) suppressions (for cheap agents).
+
+Usage:
+  python tools/lint_decomp.py src/atn/OperatorNode.cpp include/atn/OperatorNode.h
+  python tools/lint_decomp.py --strict src/atn/OperatorNode.cpp
+  python tools/lint_decomp.py --git-diff --strict
+"""
+
+from __future__ import annotations
+
+import argparse
+import difflib
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import List, Optional, Tuple
+
+# (rule_id, regex, message, cpp_only)
+CODE_RULES: List[Tuple[str, re.Pattern, str, bool]] = [
+    (
+        "handwritten-vtable",
+        re.compile(r"\b(__vt__|vtable|vtbl)\b", re.IGNORECASE),
+        "Handwritten vtable symbol/struct detected; use real C++ virtual methods and inheritance.",
+        False,
+    ),
+    (
+        "manual-vcall",
+        re.compile(r"\(\s*\*\s*\([^)]*\(\s*\*\s*\)"),
+        "Manual function-pointer/vtable call cast detected; call a real virtual method instead.",
+        False,
+    ),
+    (
+        "ptr-arith-cast",
+        re.compile(
+            r"\(\s*(?:const\s+)?(?:unsigned\s+|signed\s+)?(?:char|u8|s8|uint8_t|int8_t|void)\s*\*\s*\)\s*[A-Za-z_]\w*\s*[+-]"
+        ),
+        "Raw byte/void* pointer arithmetic detected; define proper struct/class fields in the header.",
+        False,
+    ),
+    (
+        "deref-offset-cast",
+        re.compile(r"\*\s*\(\s*[A-Za-z_][\w\s\*]*\*\s*\)\s*\(\s*\("),
+        "Offset-cast dereference (*(T*)((...)+off)) detected; define a named member field instead.",
+        False,
+    ),
+    (
+        "void-ptr",
+        re.compile(r"\(\s*void\s*\*\s*\)|\bvoid\s*\*\s*\*|\bvoid\s*\*\s*[A-Za-z_]\w*"),
+        "void* cast/param/variable detected; use a concrete class/struct pointer.",
+        False,
+    ),
+    (
+        "reinterpret-cast",
+        re.compile(r"\breinterpret_cast\s*<"),
+        "reinterpret_cast detected; use proper types or inheritance.",
+        False,
+    ),
+    (
+        "inline-asm",
+        re.compile(r"\b(__asm|asm)\b\s*[\{\(]|\bDECOMP_ASM_INSN_(?:BEGIN|END)\b"),
+        "Inline assembly / asm shim detected; write pure C/C++.",
+        False,
+    ),
+    (
+        "volatile-fake-stack",
+        re.compile(
+            r"\bvolatile\b[^;]*\b(?:char|u8|s8)\b[^;]*\[|"
+            r"\b(?:u8|s8|char)\s+(?:sp|stack|pad_stack)\d*\s*\[\s*(?:0x[0-9A-Fa-f]+|\d+)"
+        ),
+        "Volatile/fake stack padding buffer detected; fix local variable types/scopes instead.",
+        False,
+    ),
+    (
+        "register-keyword",
+        re.compile(r"\bregister\b|asm\s*\(\s*\"r"),
+        "register keyword / GPR binding detected; let mwcc allocate registers naturally.",
+        False,
+    ),
+    (
+        "codegen-macro",
+        re.compile(r"\b(?:DECOMP_PPC_|DECOMP_FORCELITERAL|DECOMP_FORCEACTIVE)\w*"),
+        "DECOMP_* codegen-steering macro detected.",
+        False,
+    ),
+    (
+        "section-attr",
+        re.compile(r"__declspec\s*\(\s*section|__attribute__\s*\(\s*\(\s*section"),
+        "Manual section attribute detected; fix splits.txt instead.",
+        False,
+    ),
+    (
+        "hardcoded-ram-addr",
+        re.compile(r"\(\s*[A-Za-z_][\w\s\*]*\*\s*\)\s*0x8[01][0-9a-fA-F]{6}\b"),
+        "Hardcoded Wii RAM address cast detected; declare an extern symbol instead.",
+        False,
+    ),
+    (
+        "decompiler-leftover",
+        re.compile(
+            r"\b(M2C_[A-Z0-9_]+|temp_r\d+|var_r\d+|sp[0-9A-Fa-f]{2,}|"
+            r"uVar\d+|iVar\d+|param_\d+|DAT_8[01][0-9a-fA-F]{6}|"
+            r"unk[0-9A-Fa-f]+|Unk(?:Class_[0-9A-Fa-f]+|VirtualFunc\d+|Struct[0-9A-Fa-f]+))\b"
+        ),
+        "Raw m2c/Ghidra/unk placeholder identifier detected; use meaningful C++ names.",
+        False,
+    ),
+    (
+        "cpp-free-ctor",
+        re.compile(r"__[cd]t__"),
+        "C-style free constructor/destructor (__ct__/__dt__) detected; use a real C++ member ctor/dtor.",
+        True,
+    ),
+    (
+        "init-cast-side-effect",
+        re.compile(r"(?:reinterpret_cast|static_cast)\s*<[^>]+>\s*\([^()]*\w\s*=(?!=)"),
+        "Assignment inside cast (init-list store-ordering fakematch trick) detected.",
+        True,
+    ),
+]
+
+RAW_RULES: List[Tuple[str, re.Pattern, str]] = [
+    (
+        "no-pragmas",
+        re.compile(r"^\s*#\s*pragma\s+(?!once\b)"),
+        "Preprocessor #pragma detected (codegen steering); configure flags in configure.py instead.",
+    ),
+    (
+        "no-if0",
+        re.compile(r"^\s*#\s*if\s+0\b"),
+        "#if 0 block detected (can hide symbols/code from diffs).",
+    ),
+    (
+        "no-asm-include",
+        re.compile(r'#\s*include\s*[<"][^>"]+\.s[>"]'),
+        ".s assembly include detected; write C/C++ instead.",
+    ),
+]
+
+_RE_DECL_LIKE = re.compile(
+    r"^\s*(?:u8|u16|u32|u64|s8|s16|s32|s64|f32|f64|int|char|short|long|"
+    r"float|double|bool|unsigned|signed|const|static|struct|class|"
+    r"[A-Z]\w*(?:\s*[*&])?)\s"
+)
+_RE_REG_NAME = re.compile(r"\br(?:3[01]|[12][0-9]|[0-9])\b")
+_RE_CAST = re.compile(r"\(\s*\w+\s*\*\s*\)")
+_RE_HEX_OFF = re.compile(r"\+\s*0x[0-9A-Fa-f]+")
+_RE_EXTERN_C = re.compile(r'extern\s+"C"')
+_RE_SELF_PARAM = re.compile(r"\*\s*self\s*(?:[,)]|$)")
+
+
+def is_cpp(path: Path) -> bool:
+    return path.suffix.lower() in (".cpp", ".cc", ".cxx", ".hpp", ".hh")
+
+
+def _strip_line_comment(line: str) -> str:
+    idx = line.find("//")
+    return line if idx == -1 else line[:idx]
+
+
+def _sjis_unsafe_chars(text: str) -> List[str]:
+    bad: List[str] = []
+    for ch in text:
+        if ord(ch) > 0x7F:
+            try:
+                ch.encode("shift_jis")
+            except UnicodeEncodeError:
+                if ch not in bad:
+                    bad.append(ch)
+    return bad
+
+
+def _added_line_numbers(old_text: Optional[str], new_text: str) -> Optional[set[int]]:
+    if old_text is None:
+        return None
+    sm = difflib.SequenceMatcher(a=old_text.splitlines(), b=new_text.splitlines(), autojunk=False)
+    added: set[int] = set()
+    for tag, _a0, _a1, b0, b1 in sm.get_opcodes():
+        if tag in ("insert", "replace"):
+            added.update(range(b0 + 1, b1 + 1))
+    return added
+
+
+def lint_file(
+    path: Path,
+    strict: bool = False,
+    old_text: Optional[str] = None,
+) -> List[str]:
+    errors: List[str] = []
+    if not path.exists():
+        return errors
+
+    new_text = path.read_text(encoding="utf-8", errors="replace")
+    added_lines = _added_line_numbers(old_text, new_text)
+    cpp = is_cpp(path)
+    is_c = path.suffix.lower() == ".c"
+
+    in_block_comment = False
+    for lineno, raw in enumerate(new_text.splitlines(), 1):
+        # Track block comments across the whole file even in delta mode
+        line = raw
+        if in_block_comment:
+            end = line.find("*/")
+            if end == -1:
+                line = ""
+            else:
+                line = line[end + 2 :]
+                in_block_comment = False
+        while "/*" in line:
+            start = line.find("/*")
+            end = line.find("*/", start + 2)
+            if end == -1:
+                line = line[:start]
+                in_block_comment = True
+                break
+            line = line[:start] + line[end + 2 :]
+
+        if added_lines is not None and lineno not in added_lines:
+            continue
+
+        allow_match = re.search(r"lint:allow\(([^)]+)\)", raw)
+        allowed = set()
+        if allow_match and not strict:
+            allowed = {x.strip() for x in allow_match.group(1).split(",")}
+
+        def emit(rule_id: str, msg: str) -> None:
+            if rule_id not in allowed:
+                errors.append(f"{path}:{lineno}: [{rule_id}] {msg}\n    {raw.strip()}")
+
+        # 1. SJIS safety (raw line including comments — sjiswrap rejects non-SJIS UTF-8)
+        bad_sjis = _sjis_unsafe_chars(raw)
+        if bad_sjis:
+            emit(
+                "non-sjis-char",
+                f"Character(s) with no Shift-JIS encoding ({''.join(bad_sjis)}) will break mwcc/sjiswrap; use ASCII.",
+            )
+
+        # 2. Preprocessor / raw-line rules
+        for rule_id, pat, msg in RAW_RULES:
+            if pat.search(raw):
+                emit(rule_id, msg)
+
+        code = _strip_line_comment(line)
+        if not code.strip():
+            continue
+
+        # 3. C-only: extern "C" is invalid in .c files
+        if is_c and _RE_EXTERN_C.search(code):
+            emit("extern-c-in-c", '`extern "C"` is C++-only syntax and invalid in .c files.')
+
+        # 4. C++ pseudo-member with `* self` parameter
+        if cpp and _RE_SELF_PARAM.search(code):
+            emit("cpp-self-param", "C-style `* self` parameter in C++; write a real member function instead.")
+
+        # 5. Register-named declarations (e.g. `int r3 = ...;`)
+        if _RE_REG_NAME.search(code) and _RE_DECL_LIKE.search(code):
+            emit("register-name", "Variable named after PowerPC GPR (r0-r31); use a descriptive name.")
+
+        # 6. General `(T*)... + 0x...` offset arithmetic
+        if _RE_CAST.search(code) and _RE_HEX_OFF.search(code):
+            emit("offset-arithmetic", "Raw pointer cast + hex offset arithmetic; define struct/class fields.")
+
+        # 7. Standard code rules
+        for rule_id, pat, msg, cpp_only in CODE_RULES:
+            if cpp_only and not cpp:
+                continue
+            if pat.search(code):
+                emit(rule_id, msg)
+
+    return errors
+
+
+def git_changed_cpp_files(staged: bool = False) -> List[Path]:
+    cmd = ["git", "diff", "--name-only"]
+    if staged:
+        cmd.extend(["--cached", "--diff-filter=ACM"])
+    else:
+        cmd.append("HEAD")
+    cmd.extend(["--", "src/", "include/"])
+    r = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    return [Path(p) for p in r.stdout.splitlines() if p.endswith((".c", ".cpp", ".h", ".hpp"))]
+
+
+def git_show_ref(ref: str, path: Path) -> Optional[str]:
+    r = subprocess.run(
+        ["git", "show", f"{ref}:{path.as_posix()}"],
+        capture_output=True,
+        text=True,
+    )
+    return r.stdout if r.returncode == 0 else None
+
+
+def lint_text(
+    path: Path,
+    new_text: str,
+    strict: bool = False,
+    old_text: Optional[str] = None,
+) -> List[str]:
+    errors: List[str] = []
+    added_lines = _added_line_numbers(old_text, new_text)
+    cpp = is_cpp(path)
+    is_c = path.suffix.lower() == ".c"
+
+    in_block_comment = False
+    for lineno, raw in enumerate(new_text.splitlines(), 1):
+        line = raw
+        if in_block_comment:
+            end = line.find("*/")
+            if end == -1:
+                line = ""
+            else:
+                line = line[end + 2 :]
+                in_block_comment = False
+        while "/*" in line:
+            start = line.find("/*")
+            end = line.find("*/", start + 2)
+            if end == -1:
+                line = line[:start]
+                in_block_comment = True
+                break
+            line = line[:start] + line[end + 2 :]
+
+        if added_lines is not None and lineno not in added_lines:
+            continue
+
+        allow_match = re.search(r"lint:allow\(([^)]+)\)", raw)
+        allowed = set()
+        if allow_match and not strict:
+            allowed = {x.strip() for x in allow_match.group(1).split(",")}
+
+        def emit(rule_id: str, msg: str) -> None:
+            if rule_id not in allowed:
+                errors.append(f"{path}:{lineno}: [{rule_id}] {msg}\n    {raw.strip()}")
+
+        bad_sjis = _sjis_unsafe_chars(raw)
+        if bad_sjis:
+            emit(
+                "non-sjis-char",
+                f"Character(s) with no Shift-JIS encoding ({''.join(bad_sjis)}) will break mwcc/sjiswrap; use ASCII.",
+            )
+
+        for rule_id, pat, msg in RAW_RULES:
+            if pat.search(raw):
+                emit(rule_id, msg)
+
+        code = _strip_line_comment(line)
+        if not code.strip():
+            continue
+
+        if is_c and _RE_EXTERN_C.search(code):
+            emit("extern-c-in-c", '`extern "C"` is C++-only syntax and invalid in .c files.')
+
+        if cpp and _RE_SELF_PARAM.search(code):
+            emit("cpp-self-param", "C-style `* self` parameter in C++; write a real member function instead.")
+
+        if _RE_REG_NAME.search(code) and _RE_DECL_LIKE.search(code):
+            emit("register-name", "Variable named after PowerPC GPR (r0-r31); use a descriptive name.")
+
+        if _RE_CAST.search(code) and _RE_HEX_OFF.search(code):
+            emit("offset-arithmetic", "Raw pointer cast + hex offset arithmetic; define struct/class fields.")
+
+        for rule_id, pat, msg, cpp_only in CODE_RULES:
+            if cpp_only and not cpp:
+                continue
+            if pat.search(code):
+                emit(rule_id, msg)
+
+    return errors
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Lint decompiled C/C++ files for agent code smells.")
+    ap.add_argument("files", nargs="*", type=Path, help="Source/header files to check")
+    ap.add_argument(
+        "--git-diff",
+        action="store_true",
+        help="Check only added/modified lines in src/ and include/ vs git HEAD",
+    )
+    ap.add_argument(
+        "--staged",
+        action="store_true",
+        help="Check only staged added/modified lines in src/ and include/ vs git HEAD (for pre-commit)",
+    )
+    ap.add_argument(
+        "--strict",
+        action="store_true",
+        help="Ignore // lint:allow(...) suppressions (recommended for cheap-agent workers)",
+    )
+    args = ap.parse_args()
+
+    all_errors: List[str] = []
+    if args.staged:
+        files = args.files if args.files else git_changed_cpp_files(staged=True)
+        for f in files:
+            staged_text = git_show_ref("", f)
+            if staged_text is not None:
+                all_errors.extend(
+                    lint_text(f, staged_text, strict=args.strict, old_text=git_show_ref("HEAD", f))
+                )
+    elif args.git_diff:
+        files = args.files if args.files else git_changed_cpp_files(staged=False)
+        for f in files:
+            all_errors.extend(lint_file(f, strict=args.strict, old_text=git_show_ref("HEAD", f)))
+    else:
+        if not args.files:
+            ap.error("Specify files or pass --git-diff / --staged")
+        for f in args.files:
+            all_errors.extend(lint_file(f, strict=args.strict))
+
+    if all_errors:
+        print(f"LINT FAILED ({len(all_errors)} violation(s)):", file=sys.stderr)
+        for err in all_errors:
+            print(f"  {err}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

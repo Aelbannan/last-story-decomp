@@ -208,7 +208,7 @@ cflags_base = [
     "-RTTI off",
     "-fp_contract on",
     "-str reuse",
-    "-multibyte",  # For Wii compilers, replace with `-enc SJIS`
+    "-enc SJIS",
     "-i include",
     f"-i build/{config.version}/include",
     f"-DBUILD_VERSION={version_num}",
@@ -229,6 +229,15 @@ elif args.warn == "off":
     cflags_base.append("-W off")
 elif args.warn == "error":
     cflags_base.append("-W error")
+
+# Game / atn engine flags (verified 100% match on atn::OperatorNode::Eval)
+cflags_game = [
+    *[f for f in cflags_base if f != "-RTTI off"],
+    "-RTTI on",
+    "-func_align 4",
+    "-sdata 4",
+    "-sdata2 4",
+]
 
 # Metrowerks library flags
 cflags_runtime = [
@@ -349,8 +358,8 @@ config.progress_report_args = [
 # ==== BEGIN GENERATED: named TU objects ====
 config.libs.append({
     "lib": "game",
-    "mw_version": "GC/3.0a5.2",
-    "cflags": cflags_base,
+    "mw_version": "Wii/1.3",
+    "cflags": cflags_game,
     "progress_category": "game",
     "objects": [
         Object(NonMatching, "AI/Script/AI_archer_attack01.cpp"),
@@ -395,7 +404,6 @@ config.libs.append({
         Object(NonMatching, "MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_NEAR.cpp"),
         Object(NonMatching, "MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_TOP.cpp"),
         Object(NonMatching, "MP/func_enter_setting.cpp"),
-        Object(NonMatching, "__init_cpp_exceptions.cpp"),
         Object(NonMatching, "atn/AABBTree.cpp"),
         Object(NonMatching, "atn/CompositeIntensityTintMulti.cpp"),
         Object(NonMatching, "atn/D2A_Common.cpp"),
@@ -416,22 +424,63 @@ config.libs.append({
         Object(NonMatching, "atn/net/PPDATAR.cpp"),
         Object(NonMatching, "atn/net/PPDATAU.cpp"),
         Object(NonMatching, "db/GrowthParseGlobal.cpp"),
-        Object(NonMatching, "dvdfs.c"),
-        Object(NonMatching, "dwc_lanmatch.c"),
+    ],
+})
+config.libs.append({
+    "lib": "nw4r",
+    "mw_version": "Wii/1.3",
+    "cflags": cflags_base,
+    "progress_category": "sdk",
+    "objects": [
+        Object(NonMatching, "nw4r/snd/SoundArchivePlayer.cpp"),
+        Object(NonMatching, "snd/DvdSoundArchive.cpp"),
+        Object(NonMatching, "snd/SoundArchive.cpp"),
+    ],
+})
+config.libs.append({
+    "lib": "nw4hbm",
+    "mw_version": "Wii/1.3",
+    "cflags": cflags_base,
+    "progress_category": "sdk",
+    "objects": [
         Object(NonMatching, "homebutton/GroupAnmController.cpp"),
-        Object(NonMatching, "ncdsystem.c"),
         Object(NonMatching, "nw4hbm/lyt/AnimTransformBasic.cpp"),
         Object(NonMatching, "nw4hbm/lyt/Layout.cpp"),
         Object(NonMatching, "nw4hbm/lyt/Material.cpp"),
         Object(NonMatching, "nw4hbm/ut/TagProcessorBase_char_.cpp"),
         Object(NonMatching, "nw4hbm/ut/TagProcessorBase_wchar_t_.cpp"),
         Object(NonMatching, "nw4hbm/ut/detail/ResFontBase.cpp"),
-        Object(NonMatching, "nw4r/snd/SoundArchivePlayer.cpp"),
+    ],
+})
+config.libs.append({
+    "lib": "rvl_sdk",
+    "mw_version": "Wii/1.3",
+    "cflags": cflags_base,
+    "progress_category": "sdk",
+    "objects": [
+        Object(NonMatching, "dvdfs.c"),
         Object(NonMatching, "os/OSPlayTime.c"),
         Object(NonMatching, "os/OSReset.c"),
         Object(NonMatching, "os/OSStateTM.c"),
-        Object(NonMatching, "snd/DvdSoundArchive.cpp"),
-        Object(NonMatching, "snd/SoundArchive.cpp"),
+    ],
+})
+config.libs.append({
+    "lib": "dwc",
+    "mw_version": "Wii/1.3",
+    "cflags": cflags_base,
+    "progress_category": "sdk",
+    "objects": [
+        Object(NonMatching, "dwc_lanmatch.c"),
+        Object(NonMatching, "ncdsystem.c"),
+    ],
+})
+config.libs.append({
+    "lib": "msl",
+    "mw_version": "GC/3.0a5.2",
+    "cflags": cflags_runtime,
+    "progress_category": "sdk",
+    "objects": [
+        Object(NonMatching, "__init_cpp_exceptions.cpp"),
         Object(NonMatching, "std/bad_alloc.cpp"),
         Object(NonMatching, "std/bad_exception.cpp"),
         Object(NonMatching, "std/ctype_char_.cpp"),

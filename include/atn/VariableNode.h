@@ -1,19 +1,20 @@
-// Auto-generated scaffold for atn::VariableNode
-// primary vtable: 0x80778B68  (3 virtuals)
-// base:    atn::BaseNode
-#pragma once
-#ifndef SCAFFOLD_ATN_VARIABLENODE
-#define SCAFFOLD_ATN_VARIABLENODE
+#ifndef ATN_VARIABLENODE_H
+#define ATN_VARIABLENODE_H
 
 #include "atn/BaseNode.h"
 
 namespace atn {
-class VariableNode : public atn::BaseNode {
+
+class VariableNode : public BaseNode {
 public:
-    virtual void vfunc0();  // slot 0 0x800A7314
-    virtual void vfunc1();  // slot 1 0x800A72F8
-    virtual void vfunc2();  // slot 2 0x800A72F0
+    virtual ~VariableNode();
+    virtual float Eval();
+    virtual int GetType();
+
+private:
+    float* mValuePtr;
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_VARIABLENODE
+#endif  // ATN_VARIABLENODE_H

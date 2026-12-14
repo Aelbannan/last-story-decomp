@@ -1,15 +1,41 @@
-// Auto-generated scaffold for atn::OperatorNode
-// vtable: 0x80778B40
 #include "atn/OperatorNode.h"
 
+extern "C" double fn_8068AEB0(double, double);
+extern "C" double fn_8068A918(double);
+
 namespace atn {
-// slot 0 0x800A72B0
-void OperatorNode::vfunc0() { /* TODO */ }
 
-// slot 1 0x800A70F4
-void OperatorNode::vfunc1() { /* TODO */ }
+int OperatorNode::GetType() {
+    return 3;
+}
 
-// slot 2 0x800A70EC
-void OperatorNode::vfunc2() { /* TODO */ }
+float OperatorNode::Eval() {
+    float lhs = mLeft ? mLeft->Eval() : 0.0f;
+    float rhs = mRight ? mRight->Eval() : 0.0f;
+    switch (mOp) {
+    case '+':
+        return lhs + rhs;
+    case '-':
+        return lhs - rhs;
+    case '*':
+        return lhs * rhs;
+    case '/':
+        return lhs / rhs;
+    case 'm':
+        return (float)((int)lhs % (int)rhs);
+    case 'x':
+        return (lhs > rhs) ? lhs : rhs;
+    case 'n':
+        return (lhs < rhs) ? lhs : rhs;
+    case 'p':
+        return (float)fn_8068AEB0(lhs, rhs);
+    case 'i':
+        return (float)fn_8068A918(lhs);
+    default:
+        return 0.0f;
+    }
+}
+
+OperatorNode::~OperatorNode() {}
 
 }  // namespace atn
