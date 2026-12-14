@@ -560,6 +560,8 @@ config.libs.append({
         Object(NonMatching, "chr/ControlClimbDeck.cpp"),
         Object(NonMatching, "chr/ControlLookAround.cpp"),
         Object(NonMatching, "chr/ControlRide.cpp"),
+        Object(NonMatching, "chr/ControlBreakOpen.cpp"),
+        Object(NonMatching, "chr/ControlRelease.cpp"),
         Object(NonMatching, "gmk/ItemSlotTextCache.cpp"),
         Object(NonMatching, "gmk/ItemSlotAnimeBuffer.cpp"),
         Object(NonMatching, "gmk/ShakeCamera.cpp", extra_cflags=['-use_lmw_stmw on', '-str reuse,pool,readonly']),

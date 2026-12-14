@@ -88,6 +88,9 @@ Event/BehaviorGesture.cpp:
 Event/BehaviorMoveTo.cpp:
 	.text       start:0x8010E60C end:0x8010EB58
 
+chr/ControlBreakOpen.cpp:
+	.text       start:0x80187E2C end:0x801880D0
+
 chr/ControlAppearCoffin.cpp:
 	.text       start:0x801894DC end:0x80189634
 
@@ -99,6 +102,9 @@ chr/family/ControlCdnFamily.cpp:
 
 chr/family/ControlAbsorbedThreadFamily.cpp:
 	.text       start:0x80196A18 end:0x801A0AA8
+
+chr/ControlRelease.cpp:
+	.text       start:0x801A2B58 end:0x801A2CEC
 
 chr/ControlChaseReleased.cpp:
 	.text       start:0x801AA8EC end:0x801AAAE4
