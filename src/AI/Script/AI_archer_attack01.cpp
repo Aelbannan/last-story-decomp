@@ -1,53 +1,131 @@
-// Auto-generated scaffold for AI::Script::AI_archer_attack01
-// vtable: 0x80777238
 #include "AI/Script/AI_archer_attack01.h"
+
+extern "C" int fn_8001BEB0(unsigned int value);
+extern "C" int fn_8001FB08();
+
+struct ArcherSourceState {
+    unsigned int mFields[13];
+};
+
+struct ArcherState {
+    unsigned int mFields[9];
+};
+
+extern ArcherSourceState lbl_807C68C0;
+extern ArcherState lbl_807C6A40;
 
 namespace AI {
 namespace Script {
-// slot 0 0x8001EE58
-void AI_archer_attack01::vfunc0() { /* TODO */ }
 
-// slot 1 0x8001F6F8
-void AI_archer_attack01::vfunc1() { /* TODO */ }
+int AI_archer_attack01::getStartState() {
+    lbl_807C6A40.mFields[7] = lbl_807C68C0.mFields[12];
+    lbl_807C6A40.mFields[8] = 0x5A;
+    lbl_807C6A40.mFields[0] = 1;
+    int result = 1;
+    if (fn_8001BEB0(lbl_807C68C0.mFields[0]) != 0) {
+        result = 7;
+    }
+    return result;
+}
 
-// slot 2 0x8001EDF0
-void AI_archer_attack01::vfunc2() { /* TODO */ }
+int AI_archer_attack01::updateState() {
+    return -1;
+}
 
-// slot 3 0x8001EDF8
-void AI_archer_attack01::vfunc3() { /* TODO */ }
+int AI_archer_attack01::getTargetId() {
+    return -1;
+}
 
-// slot 4 0x8001F248
-void AI_archer_attack01::vfunc4() { /* TODO */ }
+int AI_archer_attack01::getActionId() {
+    return -1;
+}
 
-// slot 5 0x8001F814
-void AI_archer_attack01::vfunc5() { /* TODO */ }
+int AI_archer_attack01::updateAttack() {
+    return -1;
+}
 
-// slot 6 0x8001EEBC
-void AI_archer_attack01::vfunc6() { /* TODO */ }
+int AI_archer_attack01::updateMove() {
+    return -1;
+}
 
-// slot 7 0x8001F478
-void AI_archer_attack01::vfunc7() { /* TODO */ }
+int AI_archer_attack01::executeAttack() {
+    return -1;
+}
 
-// slot 8 0x8001F944
-void AI_archer_attack01::vfunc8() { /* TODO */ }
+int AI_archer_attack01::updatePosition() {
+    return -1;
+}
 
-// slot 9 0x8001FA2C
-void AI_archer_attack01::vfunc9() { /* TODO */ }
+int AI_archer_attack01::checkRange() {
+    return -1;
+}
 
-// slot 10 0x8001EE30
-void AI_archer_attack01::vfunc10() { /* TODO */ }
+int AI_archer_attack01::finishAction() {
+    return -1;
+}
 
-// slot 11 0x8001EE38
-void AI_archer_attack01::vfunc11() { /* TODO */ }
+int AI_archer_attack01::getMoveTarget() {
+    return -1;
+}
 
-// slot 12 0x8001EE40
-void AI_archer_attack01::vfunc12() { /* TODO */ }
+int AI_archer_attack01::getSkillId() {
+    return -1;
+}
 
-// slot 13 0x8001EE48
-void AI_archer_attack01::vfunc13() { /* TODO */ }
+int AI_archer_attack01::getItemId() {
+    return -1;
+}
 
-// slot 14 0x8001F674
-void AI_archer_attack01::vfunc14() { /* TODO */ }
+int AI_archer_attack01::getSubState() {
+    return -1;
+}
+
+int AI_archer_attack01::checkState() {
+    if (fn_8001FB08() == 0) {
+        lbl_807C6A40.mFields[0] = 1;
+        return 0;
+    }
+    int state;
+    if ((int)lbl_807C6A40.mFields[4] >= 1) {
+        state = -1;
+    } else {
+        lbl_807C6A40.mFields[0] = 1;
+        state = 1;
+    }
+    if (state == 1) {
+        lbl_807C6A40.mFields[0] = 1;
+        return 1;
+    }
+    return -1;
+}
+
+int AI_archer_attack01::getDefaultTarget() {
+    return -1;
+}
+
+int AI_archer_attack01::getDefaultAction() {
+    return -1;
+}
+
+int AI_archer_attack01::getDefaultMove() {
+    return -1;
+}
+
+int AI_archer_attack01::getDefaultSkill() {
+    return -1;
+}
+
+int AI_archer_attack01::getDefaultItem() {
+    return -1;
+}
+
+int AI_archer_attack01::getDefaultState() {
+    return -1;
+}
+
+int AI_archer_attack01::getDefaultSubState() {
+    return -1;
+}
 
 }  // namespace Script
 }  // namespace AI

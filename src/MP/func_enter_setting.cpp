@@ -1,24 +1,36 @@
-// Auto-generated scaffold for MP::func_enter_setting
-// vtable: 0x80791C30
 #include "MP/func_enter_setting.h"
 
+extern "C" char* memcpy(char* dest, const char* src, unsigned int size);
+
 namespace MP {
-// slot 0 0x80500728
-void func_enter_setting::vfunc0() { /* TODO */ }
 
-// slot 1 0x80500720
-void func_enter_setting::vfunc1() { /* TODO */ }
+int func_enter_setting::getMessageType() {
+    return 0x3E;
+}
 
-// slot 2 0x805006C4
-void func_enter_setting::vfunc2() { /* TODO */ }
+int func_enter_setting::getDataSize() {
+    return 0;
+}
 
-// slot 3 0x80500630
-void func_enter_setting::vfunc3() { /* TODO */ }
+void func_enter_setting::copyData(char* dest, const char* src) {
+    if (src != 0) {
+        memcpy(dest, src, getDataSize());
+    }
+}
 
-// slot 4 0x80500730
-void func_enter_setting::vfunc4() { /* TODO */ }
+void func_enter_setting::packData(char* dest, char* buffer, char** cursor, unsigned int mode) {
+    if (mode == 1 && *cursor != 0) {
+        memcpy(dest, *cursor, getDataSize());
+    }
+    *cursor += getDataSize();
+}
 
-// slot 5 0x80500628
-void func_enter_setting::vfunc5() { /* TODO */ }
+int func_enter_setting::getSubType() {
+    return 0;
+}
+
+int func_enter_setting::getEnabledFlag() {
+    return 1;
+}
 
 }  // namespace MP

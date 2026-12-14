@@ -1,33 +1,40 @@
-// Auto-generated scaffold for AI::Script::AI_archer_attack01
-// primary vtable: 0x80777238  (15 virtuals)
-// base:    AI::Script::CharaAi
 #pragma once
-#ifndef SCAFFOLD_AI_SCRIPT_AI_ARCHER_ATTACK01
-#define SCAFFOLD_AI_SCRIPT_AI_ARCHER_ATTACK01
+#ifndef AI_SCRIPT_AI_ARCHER_ATTACK01_H
+#define AI_SCRIPT_AI_ARCHER_ATTACK01_H
 
 #include "AI/Script/CharaAi.h"
 
 namespace AI {
 namespace Script {
+
 class AI_archer_attack01 : public AI::Script::CharaAi {
 public:
-    virtual void vfunc0();  // slot 0 0x8001EE58
-    virtual void vfunc1();  // slot 1 0x8001F6F8
-    virtual void vfunc2();  // slot 2 0x8001EDF0
-    virtual void vfunc3();  // slot 3 0x8001EDF8
-    virtual void vfunc4();  // slot 4 0x8001F248
-    virtual void vfunc5();  // slot 5 0x8001F814
-    virtual void vfunc6();  // slot 6 0x8001EEBC
-    virtual void vfunc7();  // slot 7 0x8001F478
-    virtual void vfunc8();  // slot 8 0x8001F944
-    virtual void vfunc9();  // slot 9 0x8001FA2C
-    virtual void vfunc10();  // slot 10 0x8001EE30
-    virtual void vfunc11();  // slot 11 0x8001EE38
-    virtual void vfunc12();  // slot 12 0x8001EE40
-    virtual void vfunc13();  // slot 13 0x8001EE48
-    virtual void vfunc14();  // slot 14 0x8001F674
+    virtual int getStartState();
+    virtual int updateState();
+    virtual int getTargetId();
+    virtual int getActionId();
+    virtual int updateAttack();
+    virtual int updateMove();
+    virtual int executeAttack();
+    virtual int updatePosition();
+    virtual int checkRange();
+    virtual int finishAction();
+    virtual int getMoveTarget();
+    virtual int getSkillId();
+    virtual int getItemId();
+    virtual int getSubState();
+    virtual int checkState();
+
+    int getDefaultTarget();
+    int getDefaultAction();
+    int getDefaultMove();
+    int getDefaultSkill();
+    int getDefaultItem();
+    int getDefaultState();
+    int getDefaultSubState();
 };
+
 }  // namespace Script
 }  // namespace AI
 
-#endif  // SCAFFOLD_AI_SCRIPT_AI_ARCHER_ATTACK01
+#endif  // AI_SCRIPT_AI_ARCHER_ATTACK01_H

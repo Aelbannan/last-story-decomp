@@ -1,14 +1,18 @@
-// Auto-generated scaffold for MP::D2AMpMenu::RANKING_DATA_LIST_IMPL_FRIEND
-// vtable: 0x80790AF8
 #include "MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_FRIEND.h"
 
 namespace MP {
 namespace D2AMpMenu {
-// slot 0 0x804B4B38
-void RANKING_DATA_LIST_IMPL_FRIEND::vfunc0() { /* TODO */ }
 
-// slot 1 0x804B4AD0
-void RANKING_DATA_LIST_IMPL_FRIEND::vfunc1() { /* TODO */ }
+int RANKING_DATA_LIST_IMPL_FRIEND::getCount() {
+    return 65;
+}
+
+RANKING_ENTRY* RANKING_DATA_LIST_IMPL_FRIEND::getEntry(int index) {
+    if (index < 0 || index >= getCount()) {
+        return 0;
+    }
+    return &mEntries[index];
+}
 
 }  // namespace D2AMpMenu
 }  // namespace MP

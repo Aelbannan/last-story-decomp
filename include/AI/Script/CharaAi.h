@@ -1,15 +1,30 @@
-// Auto-generated stub header for AI::Script::CharaAi (base of AI::Script::AI_return_guard01)
 #pragma once
-#ifndef STUB_AI_SCRIPT_CHARAAI_H
-#define STUB_AI_SCRIPT_CHARAAI_H
+#ifndef AI_SCRIPT_CHARAAI_H
+#define AI_SCRIPT_CHARAAI_H
 
 namespace AI {
 namespace Script {
+
 class CharaAi {
 public:
-    virtual ~CharaAi();
+    virtual int getStartState() = 0;
+    virtual int updateState() = 0;
+    virtual int getTargetId() = 0;
+    virtual int getActionId() = 0;
+    virtual int updateAttack() = 0;
+    virtual int updateMove() = 0;
+    virtual int executeAttack() = 0;
+    virtual int updatePosition() = 0;
+    virtual int checkRange() = 0;
+    virtual int finishAction() = 0;
+    virtual int getMoveTarget() = 0;
+    virtual int getSkillId() = 0;
+    virtual int getItemId() = 0;
+    virtual int getSubState() = 0;
+    virtual int checkState() = 0;
 };
+
 }  // namespace Script
 }  // namespace AI
 
-#endif  // STUB_AI_SCRIPT_CHARAAI_H
+#endif  // AI_SCRIPT_CHARAAI_H

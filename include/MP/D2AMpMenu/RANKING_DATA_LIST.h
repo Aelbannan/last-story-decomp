@@ -1,15 +1,27 @@
-// Auto-generated stub header for MP::D2AMpMenu::RANKING_DATA_LIST (base of MP::D2AMpMenu::RANKING_DATA_LIST_IMPL_FRIEND)
 #pragma once
-#ifndef STUB_MP_D2AMPMENU_RANKING_DATA_LIST_H
-#define STUB_MP_D2AMPMENU_RANKING_DATA_LIST_H
+#ifndef MP_D2AMPMENU_RANKING_DATA_LIST_H
+#define MP_D2AMPMENU_RANKING_DATA_LIST_H
 
 namespace MP {
 namespace D2AMpMenu {
-class RANKING_DATA_LIST {
-public:
-    virtual ~RANKING_DATA_LIST();
+
+struct RANKING_ENTRY {
+    char mData[0x50];
 };
+
+class RANKING_DATA_LIST_BASE {
+protected:
+    int mField0;
+    int mField4;
+};
+
+class RANKING_DATA_LIST : public RANKING_DATA_LIST_BASE {
+public:
+    virtual int getCount() = 0;
+    virtual RANKING_ENTRY* getEntry(int index) = 0;
+};
+
 }  // namespace D2AMpMenu
 }  // namespace MP
 
-#endif  // STUB_MP_D2AMPMENU_RANKING_DATA_LIST_H
+#endif  // MP_D2AMPMENU_RANKING_DATA_LIST_H
