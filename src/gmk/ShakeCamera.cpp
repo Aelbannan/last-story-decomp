@@ -72,11 +72,10 @@ void ShakeCamera::LoopExecute() {
     DestroyShakeSound(&soundParam, -1);
 }
 
-void ShakeCamera::Slot8(GimmickParam16* param) {
+void ShakeCamera::Slot8() {
     GimmickParam16 localParam;
     ShakeCameraModel* model;
 
-    (void)param;
     model = mModel;
     mPoseObj.mVec0C = model->mVec04;
     mPoseObj.mFloats18[1] = model->mField14;

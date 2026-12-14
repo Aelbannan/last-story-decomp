@@ -52,7 +52,7 @@ public:
     virtual bool Slot5();
     virtual void Slot6();
     virtual void Slot7();
-    virtual void Slot8(GimmickParam16* param);
+    virtual void Slot8();
     virtual void Slot9();
     virtual void Slot10();
     virtual void Slot11();
@@ -70,6 +70,7 @@ public:
     virtual int Slot23();
     virtual void Slot24();
     virtual void Slot25(atn::Task* arg);
+    void UpdateCommonEffect(atn::Task* obj, int flag);
     virtual void Slot26(int arg);
 
 protected:

@@ -38,7 +38,7 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual void Slot8(GimmickParam16* param);
+    virtual void Slot8();
     virtual int Slot14(int* arg);
     virtual bool Slot22();
     virtual void Slot25(atn::Task* arg);
