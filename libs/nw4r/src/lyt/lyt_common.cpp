@@ -27,7 +27,7 @@ bool EqualsMaterialName(const char* pLhs, const char* pRhs) {
 
 bool TestFileHeader(const res::BinaryFileHeader& rHeader, u32 signature) {
     return GetSignatureInt(rHeader.signature) == signature &&
-           TestFileHeader(rHeader);
+           rHeader.byteOrder == NW4R_BYTEORDER_BIG && rHeader.version == 8;
 }
 
 /******************************************************************************

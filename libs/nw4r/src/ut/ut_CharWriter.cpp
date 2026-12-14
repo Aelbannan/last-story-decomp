@@ -150,10 +150,35 @@ f32 CharWriter::Print(u16 ch) {
 void CharWriter::DrawGlyph(const Glyph& glyph) {
 }
 
+inline void CharWriter::LoadTexture(const Glyph& rGlyph, GXTexMapID slot) {
+    LoadingTexture loadingTexture;
+
+    loadingTexture.slot = slot;
+    loadingTexture.texture = rGlyph.pTexture;
+    loadingTexture.filter = mFilter;
+
+    if (loadingTexture != mLoadingTexture) {
+        GXTexObj texObj;
+        GXInitTexObj(&texObj, rGlyph.pTexture, rGlyph.texWidth,
+                     rGlyph.texHeight, rGlyph.texFormat, GX_CLAMP, GX_CLAMP,
+                     FALSE);
+
+        GXInitTexObjLOD(&texObj, mFilter.atSmall, mFilter.atLarge,
+                        0.0f, 0.0f, 0.0f,
+                        FALSE, FALSE, GX_ANISO_1);
+
+        GXLoadTexObj(&texObj, slot);
+
+        mLoadingTexture = loadingTexture;
+    }
+}
+
 void CharWriter::PrintGlyph(f32 x, f32 y, f32 z, const Glyph& rGlyph) {
     // Unsigned conversion (retail uses the 2^52 unsigned magic).
-    f32 x2 = x + (f32)(u32)rGlyph.widths.glyphWidth * mScale.x;
-    f32 y2 = y + (f32)(u32)rGlyph.height * mScale.y;
+    f32 dx = (f32)(u32)rGlyph.widths.glyphWidth * mScale.x;
+    f32 dy = (f32)(u32)rGlyph.height * mScale.y;
+    f32 x2 = x + dx;
+    f32 y2 = y + dy;
 
     u16 texLeft = rGlyph.cellX * 0x8000U / rGlyph.texWidth;
     u16 texTop = rGlyph.cellY * 0x8000U / rGlyph.texHeight;
@@ -184,29 +209,6 @@ void CharWriter::PrintGlyph(f32 x, f32 y, f32 z, const Glyph& rGlyph) {
         GXTexCoord2s16(texLeft, texBottom);
     }
     GXEnd();
-}
-
-void CharWriter::LoadTexture(const Glyph& rGlyph, GXTexMapID slot) {
-    LoadingTexture loadingTexture;
-
-    loadingTexture.slot = slot;
-    loadingTexture.texture = rGlyph.pTexture;
-    loadingTexture.filter = mFilter;
-
-    if (loadingTexture != mLoadingTexture) {
-        GXTexObj texObj;
-        GXInitTexObj(&texObj, rGlyph.pTexture, rGlyph.texWidth,
-                     rGlyph.texHeight, rGlyph.texFormat, GX_CLAMP, GX_CLAMP,
-                     FALSE);
-
-        GXInitTexObjLOD(&texObj, mFilter.atSmall, mFilter.atLarge,
-                        0.0f, 0.0f, 0.0f,
-                        FALSE, FALSE, GX_ANISO_1);
-
-        GXLoadTexObj(&texObj, slot);
-
-        mLoadingTexture = loadingTexture;
-    }
 }
 
 void CharWriter::UpdateVertexColor() {
