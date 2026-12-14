@@ -1,0 +1,39 @@
+#include "chr/ControlBase.h"
+
+namespace chr {
+
+class ControlRide : public ControlBase {
+public:
+    ~ControlRide();
+    int OnUpdate();
+    void VFunc05();
+};
+
+ControlRide::~ControlRide() {}
+
+int ControlRide::OnUpdate() {
+    CharaTaskView* target;
+    int flag = 0;
+    switch (mInt0C) {
+    case 0:
+        mInt0C = 1;
+        break;
+    case 2:
+        flag = 1;
+        break;
+    }
+    target = (CharaTaskView*)mTarget;
+    if (target != 0 && target->mLink48 == 0 && target->mFieldD18 == 0) {
+        fn_8017AC3C(mOwner, 0);
+        ((CharaTaskView*)mOwner)->mFieldF1C = 0;
+        return 1;
+    }
+    return flag;
+}
+
+void ControlRide::VFunc05() {
+    fn_8017AC3C(mOwner, 0);
+    ((CharaTaskView*)mOwner)->mFieldF1C = 0;
+}
+
+}  // namespace chr
