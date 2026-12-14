@@ -1,12 +1,18 @@
-// Auto-generated scaffold for std::bad_alloc
-// vtable: 0x80793BD0
-#include "std/bad_alloc.h"
-
 namespace std {
-// slot 0 0x8053ACDC  // candidates: @STRING@what, what, ~bad_alloc
-void bad_alloc::vfunc0() { /* TODO */ }
 
-// slot 1 0x8053AD1C  // candidates: @STRING@what, what, ~bad_alloc
-void bad_alloc::vfunc1() { /* TODO */ }
+class exception {
+public:
+    exception() {}
+};
+
+class bad_alloc : public exception {
+public:
+    virtual ~bad_alloc();
+    virtual const char* what() const;
+};
+
+bad_alloc::~bad_alloc() {}
+
+const char* bad_alloc::what() const { return "bad_alloc"; }
 
 }  // namespace std

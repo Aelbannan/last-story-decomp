@@ -1,33 +1,91 @@
-// Auto-generated scaffold for std::ctype<char>
-// vtable: 0x807BBED4
-#include "std/ctype_char_.h"
+extern "C" char* memcpy(char* dest, const char* src, unsigned int count);
 
 namespace std {
-// slot 0 0x8069298C  // candidates: ctype, is, narrow, toupper, widen
-void ctype_char_::vfunc0() { /* TODO */ }
 
-// slot 1 0x806929FC  // candidates: ctype, is, narrow, toupper, widen
-void ctype_char_::vfunc1() { /* TODO */ }
+class locale {
+public:
+    class facet {
+    public:
+        virtual ~facet() {}
+    protected:
+        unsigned int refcount;
+    };
+};
 
-// slot 2 0x80692A10  // candidates: ctype, is, narrow, toupper, widen
-void ctype_char_::vfunc2() { /* TODO */ }
+class ctype_base : public locale::facet {};
 
-// slot 3 0x80692ADC  // candidates: ctype, is, narrow, toupper, widen
-void ctype_char_::vfunc3() { /* TODO */ }
+template <class CharT>
+class ctype;
 
-// slot 4 0x80692AF0  // candidates: ctype, is, narrow, toupper, widen
-void ctype_char_::vfunc4() { /* TODO */ }
+template <>
+class ctype<char> : public ctype_base {
+public:
+    virtual ~ctype();
+    virtual int do_tolower(char c) const;
+    virtual const char* do_tolower(char* lo, const char* hi) const;
+    virtual int do_toupper(char c) const;
+    virtual const char* do_toupper(char* lo, const char* hi) const;
+    virtual char do_narrow(char c, char dfault) const;
+    virtual const char* do_narrow(const char* lo, const char* hi, char* dest,
+                                  char dfault) const;
+    virtual char do_widen(char c) const;
+    virtual const char* do_widen(const char* lo, const char* hi, char dfault,
+                                 char* dest) const;
 
-// slot 5 0x80692BBC  // candidates: ctype, is, narrow, toupper, widen
-void ctype_char_::vfunc5() { /* TODO */ }
+private:
+    char* classify_table;
+    signed char* toupper_table;
+    signed char* tolower_table;
+    bool own_table;
+};
 
-// slot 6 0x80692BC4  // candidates: ctype, is, narrow, toupper, widen
-void ctype_char_::vfunc6() { /* TODO */ }
+ctype<char>::~ctype() {
+    bool own = own_table;
+    if (own) {
+        delete[] classify_table;
+    }
+}
 
-// slot 7 0x80692BFC  // candidates: ctype, is, narrow, toupper, widen
-void ctype_char_::vfunc7() { /* TODO */ }
+int ctype<char>::do_tolower(char c) const {
+    signed char value = tolower_table[(unsigned char)c];
+    return value;
+}
 
-// slot 8 0x80692C04  // candidates: ctype, is, narrow, toupper, widen
-void ctype_char_::vfunc8() { /* TODO */ }
+const char* ctype<char>::do_tolower(char* lo, const char* hi) const {
+    while (lo < hi) {
+        *lo = ctype<char>::do_tolower(*lo);
+        ++lo;
+    }
+    return hi;
+}
+
+int ctype<char>::do_toupper(char c) const {
+    signed char value = toupper_table[(unsigned char)c];
+    return value;
+}
+
+const char* ctype<char>::do_toupper(char* lo, const char* hi) const {
+    while (lo < hi) {
+        *lo = ctype<char>::do_toupper(*lo);
+        ++lo;
+    }
+    return hi;
+}
+
+char ctype<char>::do_narrow(char c, char) const { return c; }
+
+const char* ctype<char>::do_narrow(const char* lo, const char* hi, char* dest,
+                                   char) const {
+    memcpy(dest, lo, hi - lo);
+    return hi;
+}
+
+char ctype<char>::do_widen(char c) const { return c; }
+
+const char* ctype<char>::do_widen(const char* lo, const char* hi, char,
+                                  char* dest) const {
+    memcpy(dest, lo, hi - lo);
+    return hi;
+}
 
 }  // namespace std

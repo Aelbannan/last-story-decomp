@@ -1,37 +1,52 @@
-// Auto-generated scaffold for std::num_put<char, std::ostreambuf_iterator<char, std::char_traits<char>>>
-// vtable: 0x80783C28
-#include "std/num_put_char__std/ostreambuf_iterator_char__std/char_traits_char___.h"
-
 namespace std {
-namespace num_put_char__std {
-namespace ostreambuf_iterator_char__std {
-// slot 0 0x8023C080  // candidates: do_put, ~num_put
-void char_traits_char___::vfunc0() { /* TODO */ }
 
-// slot 1 0x8023C0C0  // candidates: do_put, ~num_put
-void char_traits_char___::vfunc1() { /* TODO */ }
+class locale {
+public:
+    class facet {
+    public:
+        virtual ~facet() {}
 
-// slot 2 0x8023C6F4  // candidates: do_put, ~num_put
-void char_traits_char___::vfunc2() { /* TODO */ }
+    protected:
+        unsigned int refcount;
+    };
+};
 
-// slot 3 0x8023D308  // candidates: do_put, ~num_put
-void char_traits_char___::vfunc3() { /* TODO */ }
+class ios_base;
 
-// slot 4 0x8023DE24  // candidates: do_put, ~num_put
-void char_traits_char___::vfunc4() { /* TODO */ }
+template <class CharT>
+class char_traits;
 
-// slot 5 0x8023EA78  // candidates: do_put, ~num_put
-void char_traits_char___::vfunc5() { /* TODO */ }
+template <class CharT, class Traits>
+class ostreambuf_iterator;
 
-// slot 6 0x8023F5A4  // candidates: do_put, ~num_put
-void char_traits_char___::vfunc6() { /* TODO */ }
+template <class CharT, class OutputIterator>
+class num_put;
 
-// slot 7 0x8023F5E0  // candidates: do_put, ~num_put
-void char_traits_char___::vfunc7() { /* TODO */ }
+template <>
+class num_put<char, ostreambuf_iterator<char, char_traits<char> > >
+    : public locale::facet {
+public:
+    typedef ostreambuf_iterator<char, char_traits<char> > OutIter;
 
-// slot 8 0x8023FD90  // candidates: do_put, ~num_put
-void char_traits_char___::vfunc8() { /* TODO */ }
+    virtual ~num_put();
+    virtual OutIter do_put(OutIter out, ios_base& stream, char fill,
+                           bool value) const;
+    virtual OutIter do_put(OutIter out, ios_base& stream, char fill,
+                           long value) const;
+    virtual OutIter do_put(OutIter out, ios_base& stream, char fill,
+                           unsigned long value) const;
+    virtual OutIter do_put(OutIter out, ios_base& stream, char fill,
+                           double value) const;
+    virtual OutIter do_put(OutIter out, ios_base& stream, char fill,
+                           int* value) const;
+    virtual OutIter do_put(OutIter out, ios_base& stream, char fill,
+                           char value) const;
+    virtual OutIter do_put(OutIter out, ios_base& stream, char fill,
+                           const char* value) const;
+    virtual OutIter do_put(OutIter out, ios_base& stream, char fill,
+                           const int* value) const;
+};
 
-}  // namespace ostreambuf_iterator_char__std
-}  // namespace num_put_char__std
+num_put<char, ostreambuf_iterator<char, char_traits<char> > >:: ~num_put() {}
+
 }  // namespace std

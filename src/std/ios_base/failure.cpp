@@ -1,14 +1,49 @@
-// Auto-generated scaffold for std::ios_base::failure
-// vtable: 0x807BBB10
-#include "std/ios_base/failure.h"
-
 namespace std {
-namespace ios_base {
-// slot 0 0x8068B47C
-void failure::vfunc0() { /* TODO */ }
 
-// slot 1 0x8068B728
-void failure::vfunc1() { /* TODO */ }
+class exception {
+public:
+    exception() {}
+};
+
+namespace detail {
+
+struct _MsgRep {
+    int field0;
+    int refcount;
+    void release();
+};
+
+struct _MsgString {
+    const char* data;
+    _MsgRep* rep;
+
+    ~_MsgString() {
+        _MsgString* self = this;
+        if (self != 0) {
+            if (self->rep != 0) {
+                self->rep->release();
+            }
+        }
+    }
+};
+
+}  // namespace detail
+
+namespace ios_base {
+
+class failure : public exception {
+public:
+    virtual ~failure();
+    virtual const char* what() const;
+
+private:
+    detail::_MsgString message;
+};
+
+failure::~failure() {}
+
+const char* failure::what() const { return message.data; }
 
 }  // namespace ios_base
+
 }  // namespace std
