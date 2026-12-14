@@ -466,11 +466,19 @@ config.libs.append({
 })
 config.libs.append({
     "lib": "dwc",
-    "mw_version": "Wii/1.3",
+    "mw_version": "Wii/1.5",
     "cflags": cflags_base,
     "progress_category": "sdk",
     "objects": [
         Object(NonMatching, "dwc_lanmatch.c"),
+    ],
+})
+config.libs.append({
+    "lib": "revoex",
+    "mw_version": "GC/3.0a5.2",
+    "cflags": cflags_base,
+    "progress_category": "sdk",
+    "objects": [
         Object(NonMatching, "ncdsystem.c"),
     ],
 })
