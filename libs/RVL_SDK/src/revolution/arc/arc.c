@@ -50,36 +50,42 @@ typedef struct ARCHeader {
     char UNK_0x10[0x10];
 } ARCHeader;
 
-static u32 entryToPath(ARCHandle* handle, u32 entrynum, char* string,
-                       u32 maxlen);
-
 static char s_arcFileName[] = "arc.c";
 
-static BOOL isSame(const char* lhs, const char* rhs) {
-    while (rhs[0] != '\0') {
-        if (tolower(*lhs++) != tolower(*rhs++))
-            return FALSE;
-    }
-
-    if (lhs[0] == '/' || lhs[0] == '\0') {
-        return TRUE;
-    }
-
-    return FALSE;
-}
-
-static u32 myStrncpy(char* dst, char* src, u32 maxlen) {
+static inline u32 myStrncpy(char* dst, char* src, u32 maxlen) {
     u32 i;
     for (i = maxlen; i != 0 && src[0] != '\0'; --i) {
         *dst++ = *src++;
     }
-
     return maxlen - i;
 }
 
+
+static u32 entryToPath(ARCHandle* handle, u32 entrynum, char* string,
+                              u32 maxlen) {
+    char* name;
+    u32 written;
+    ARCNode* nodes = handle->FSTStart;
+
+    if (entrynum == 0) {
+        return 0;
+    }
+
+    name = handle->FSTStringStart + nodes[entrynum].name;
+
+    written =
+        entryToPath(handle, nodes[entrynum].folder.parent, string, maxlen);
+    if (written == maxlen) {
+        return written;
+    }
+
+    string[written++] = '/';
+    return written + myStrncpy(string + written, name, maxlen - written);
+}
+
 // Inlined into ARCOpen by MWCC (static, no standalone body in retail).
-static BOOL ARCConvertEntrynumToPath(ARCHandle* handle, s32 entrynum,
-                                     char* string, u32 maxlen) {
+static inline BOOL ARCConvertEntrynumToPath(ARCHandle* handle, s32 entrynum,
+                                            char* string, u32 maxlen) {
     ARCNode* nodes = handle->FSTStart;
     u32 written = entryToPath(handle, entrynum, string, maxlen);
 
@@ -102,7 +108,7 @@ static BOOL ARCConvertEntrynumToPath(ARCHandle* handle, s32 entrynum,
 }
 
 // Inlined into ARCOpen by MWCC (static, no standalone body in retail).
-static BOOL ARCGetCurrentDir(ARCHandle* handle, char* string, u32 maxlen) {
+static inline BOOL ARCGetCurrentDir(ARCHandle* handle, char* string, u32 maxlen) {
     return ARCConvertEntrynumToPath(handle, handle->currDir, string, maxlen);
 }
 
@@ -169,6 +175,19 @@ BOOL ARCFastOpen(ARCHandle* handle, s32 entrynum, ARCFileInfo* info) {
     info->length = nodes[entrynum].file.size;
 
     return TRUE;
+}
+
+static inline BOOL isSame(const char* lhs, const char* rhs) {
+    while (rhs[0] != '\0') {
+        if (tolower(*lhs++) != tolower(*rhs++))
+            return FALSE;
+    }
+
+    if (lhs[0] == '/' || lhs[0] == '\0') {
+        return TRUE;
+    }
+
+    return FALSE;
 }
 
 s32 ARCConvertPathToEntrynum(ARCHandle* handle, const char* path) {
@@ -263,28 +282,6 @@ descend:
 }
 
 // unused in Xenoblade retail: ARCEntrynumIsDir
-
-static u32 entryToPath(ARCHandle* handle, u32 entrynum, char* string,
-                       u32 maxlen) {
-    char* name;
-    u32 written;
-    ARCNode* nodes = handle->FSTStart;
-
-    if (entrynum == 0) {
-        return 0;
-    }
-
-    name = handle->FSTStringStart + nodes[entrynum].name;
-
-    written =
-        entryToPath(handle, nodes[entrynum].folder.parent, string, maxlen);
-    if (written == maxlen) {
-        return written;
-    }
-
-    string[written++] = '/';
-    return written + myStrncpy(string + written, name, maxlen - written);
-}
 
 void* ARCGetStartAddrInMem(ARCFileInfo* info) {
     return (u8*)info->handle->archiveStartAddr + info->startOffset;

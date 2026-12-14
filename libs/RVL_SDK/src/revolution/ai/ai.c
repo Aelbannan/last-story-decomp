@@ -29,19 +29,6 @@ static BOOL __AI_init_flag;
 static void __AICallbackStackSwitch(AIDMACallback callback);
 static void __AI_SRC_INIT(void);
 
-AIDMACallback AIRegisterDMACallback(AIDMACallback callback) {
-    BOOL enabled;
-    AIDMACallback old;
-
-    old = __AID_Callback;
-    enabled = OSDisableInterrupts();
-
-    __AID_Callback = callback;
-
-    OSRestoreInterrupts(enabled);
-    return old;
-}
-
 void AIInitDMA(void* buffer, u32 length) {
     BOOL enabled;
 
@@ -66,11 +53,6 @@ void AIStartDMA(void) {
     *(volatile unsigned short*)0xCC005036 |= 0x8000;
 }
 
-void AIStopDMA(void) {
-    volatile u16* reg = (volatile u16*)0xCC005036;
-    *reg &= 0x7FFF;
-}
-
 u32 AIGetDMABytesLeft(void) {
     return (*(volatile u16*)0xCC00503A & 0x7FFF) * 32;
 }
@@ -88,6 +70,9 @@ BOOL AICheckInit(void) {
     return __AI_init_flag;
 }
 
+u32 AIGetDSPSampleRate(void) {
+    return ((AI_HW_REGS[AI_AICR] & AI_AICR_SAMPLERATE) >> 6) ^ 1;
+}
 
 static inline void AISetDSPSampleRate(u32 rate) {
     BOOL enabled;
@@ -104,10 +89,6 @@ static inline void AISetDSPSampleRate(u32 rate) {
             OSRestoreInterrupts(enabled);
         }
     }
-}
-
-static inline u32 AIGetDSPSampleRate(void) {
-    return ((AI_HW_REGS[AI_AICR] & AI_AICR_SAMPLERATE) >> 6) ^ 1;
 }
 
 void AIInit(void* stack) {
@@ -257,3 +238,20 @@ static void __AI_SRC_INIT(void) {
     }
 }
 
+AIDMACallback AIRegisterDMACallback(AIDMACallback callback) {
+    BOOL enabled;
+    AIDMACallback old;
+
+    old = __AID_Callback;
+    enabled = OSDisableInterrupts();
+
+    __AID_Callback = callback;
+
+    OSRestoreInterrupts(enabled);
+    return old;
+}
+
+void AIStopDMA(void) {
+    volatile u16* reg = (volatile u16*)0xCC005036;
+    *reg &= 0x7FFF;
+}
