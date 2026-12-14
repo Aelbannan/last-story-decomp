@@ -1,15 +1,32 @@
-// Auto-generated scaffold for Event::ModelData
-// vtable: 0x80782F40
 #include "Event/ModelData.h"
 
+extern "C" Event::ModelObj* fn_80084320(unsigned int, int, const char*, const char*, int);
+extern "C" Event::ModelObj* fn_80096E94(Event::ModelObj*, int, int);
+extern "C" void fn_8008AD4C(Event::ModelObj*, const char*, int);
+extern "C" int fn_8008B140(Event::ModelObj*);
+
+extern const char lbl_8073E780[];
+
 namespace Event {
-// slot 0 0x80203C7C
-void ModelData::vfunc0() { /* TODO */ }
 
-// slot 1 0x80203CF8
-void ModelData::vfunc1() { /* TODO */ }
+void ModelData::Load() {
+    ModelObj* obj = fn_80084320(0x3D0, 4, lbl_8073E780, lbl_8073E780, 0);
+    if (obj != 0) {
+        obj = fn_80096E94(obj, 0x100, 0x28);
+    }
+    mModel = obj;
+    fn_8008AD4C(obj, GetName(), 0);
+}
 
-// slot 2 0x80203D50
-void ModelData::vfunc2() { /* TODO */ }
+void ModelData::Release() {
+    if (mModel != 0) {
+        delete mModel;
+        mModel = 0;
+    }
+}
+
+int ModelData::IsLoaded() {
+    return fn_8008B140(mModel) == 0;
+}
 
 }  // namespace Event

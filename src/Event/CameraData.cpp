@@ -1,15 +1,30 @@
-// Auto-generated scaffold for Event::CameraData
-// vtable: 0x80782EF0
 #include "Event/CameraData.h"
 
+extern "C" Event::CameraObj* fn_80084320(unsigned int, int, const char*, const char*, int);
+extern "C" void fn_80473F88(Event::CameraObj*);
+extern "C" bool fn_80473F50(Event::CameraObj*);
+
+extern const char lbl_8073E780[];
+
 namespace Event {
-// slot 0 0x80203F90
-void CameraData::vfunc0() { /* TODO */ }
 
-// slot 1 0x80204028
-void CameraData::vfunc1() { /* TODO */ }
+void CameraData::Load() {
+    CameraObj* obj = fn_80084320(8, 4, lbl_8073E780, lbl_8073E780, 0);
+    obj = new (obj) CameraObj;
+    mCamera = obj;
+    obj->Load(GetName());
+}
 
-// slot 2 0x8020408C
-void CameraData::vfunc2() { /* TODO */ }
+void CameraData::Release() {
+    if (mCamera != 0) {
+        fn_80473F88(mCamera);
+        delete mCamera;
+        mCamera = 0;
+    }
+}
+
+int CameraData::IsLoaded() {
+    return !fn_80473F50(mCamera);
+}
 
 }  // namespace Event

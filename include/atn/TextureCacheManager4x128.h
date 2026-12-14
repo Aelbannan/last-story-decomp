@@ -1,18 +1,14 @@
-// Auto-generated scaffold for atn::TextureCacheManager4x128
-// primary vtable: 0x80779730  (2 virtuals)
-// base:    atn::ITextureCacheManager
-#pragma once
-#ifndef SCAFFOLD_ATN_TEXTURECACHEMANAGER4X128
-#define SCAFFOLD_ATN_TEXTURECACHEMANAGER4X128
-
-#include "atn/ITextureCacheManager.h"
+#ifndef ATN_TEXTURECACHEMANAGER4X128_H
+#define ATN_TEXTURECACHEMANAGER4X128_H
 
 namespace atn {
-class TextureCacheManager4x128 : public atn::ITextureCacheManager {
+
+class TextureCacheManager4x128 {
 public:
-    virtual void vfunc0();  // slot 0 0x800D6B60
-    virtual void vfunc1();  // slot 1 0x800D6B5C
+    virtual ~TextureCacheManager4x128();
+    virtual char* GetEntry(int tex, int index);
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_TEXTURECACHEMANAGER4X128
+#endif  // ATN_TEXTURECACHEMANAGER4X128_H

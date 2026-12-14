@@ -1,21 +1,59 @@
-// Auto-generated scaffold for atn::SequenceControl
-// vtable: 0x807792C8
 #include "atn/SequenceControl.h"
 
+extern "C" atn::SequenceUnitHandle* fn_800C3E84(atn::SequenceUnitList*, atn::SequenceUnitHandle*);
+extern "C" atn::SequenceUnitHandle* fn_800C3FB0(atn::SequenceUnitList*, int);
+extern "C" void fn_800D1E9C(atn::SequenceControl*, int);
+extern "C" void fn_800D3F28(atn::SequenceControl*, atn::SequenceHolder::SequenceUnitBase*);
+
+atn::SequenceControl* gSequenceControl;
+
 namespace atn {
-// slot 0 0x800C36B8
-void SequenceControl::vfunc0() { /* TODO */ }
 
-// slot 1 0x800C3718
-void SequenceControl::vfunc1() { /* TODO */ }
+SequenceControl::~SequenceControl() {
+    gSequenceControl = 0;
+    fn_800D1E9C(this, 0);
+}
 
-// slot 2 0x800C3720
-void SequenceControl::vfunc2() { /* TODO */ }
+int SequenceControl::IsEnabled() {
+    return 1;
+}
 
-// slot 3 0x800C37E0
-void SequenceControl::vfunc3() { /* TODO */ }
+void SequenceControl::Update() {
+    SequenceUnitHandle* handle;
+    if (mCurrent != 0) {
+        return;
+    }
+    handle = mField54;
+    if (handle == 0) {
+        SequenceUnitHandle* found = fn_800C3E84(mList, mField50);
+        if (found != 0) {
+            mField50 = 0;
+            handle = found;
+        } else {
+            handle = fn_800C3FB0(mList, 0);
+        }
+    } else {
+        mField54 = 0;
+    }
+    mCurrent = handle->GetUnit(this);
+    mField58 = &handle->mField08;
+    fn_800D3F28(this, mCurrent);
+}
 
-// slot 4 0x800C37E4
-void SequenceControl::vfunc4() { /* TODO */ }
+void SequenceControl::Release() {}
+
+void SequenceControl::ClearCurrent(SequenceHolder::SequenceUnitBase* unit) {
+    if (mCurrent == unit) {
+        mCurrent = 0;
+    }
+}
+
+namespace SequenceHolder {
+
+int SequenceUnitBase::GetPriority() {
+    return 0;
+}
+
+}  // namespace SequenceHolder
 
 }  // namespace atn

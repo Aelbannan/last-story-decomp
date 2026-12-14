@@ -1,12 +1,13 @@
-// Auto-generated scaffold for atn::TextureCacheManager4x128
-// vtable: 0x80779730
 #include "atn/TextureCacheManager4x128.h"
 
-namespace atn {
-// slot 0 0x800D6B60
-void TextureCacheManager4x128::vfunc0() { /* TODO */ }
+extern "C" char* fn_800D6898(atn::TextureCacheManager4x128*, int, int);
 
-// slot 1 0x800D6B5C
-void TextureCacheManager4x128::vfunc1() { /* TODO */ }
+namespace atn {
+
+TextureCacheManager4x128::~TextureCacheManager4x128() {}
+
+char* TextureCacheManager4x128::GetEntry(int tex, int index) {
+    return fn_800D6898(this, tex, index);
+}
 
 }  // namespace atn

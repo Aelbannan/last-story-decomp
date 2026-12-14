@@ -1,19 +1,27 @@
-// Auto-generated scaffold for Event::ModelData
-// primary vtable: 0x80782F40  (3 virtuals)
-// base:    Event::CommonData
-#pragma once
-#ifndef SCAFFOLD_EVENT_MODELDATA
-#define SCAFFOLD_EVENT_MODELDATA
+#ifndef EVENT_MODELDATA_H
+#define EVENT_MODELDATA_H
 
-#include "Event/CommonData.h"
+#include "Event/CommonDataW4.h"
 
 namespace Event {
-class ModelData : public Event::CommonData {
-public:
-    virtual void vfunc0();  // slot 0 0x80203C7C
-    virtual void vfunc1();  // slot 1 0x80203CF8
-    virtual void vfunc2();  // slot 2 0x80203D50
+
+struct ModelObj : ResourceBase {
+    char mPad[0x3C8];
 };
+
+class ModelData : public CommonData {
+public:
+    virtual void Load();
+    virtual void Release();
+    virtual int IsLoaded();
+
+private:
+    int mField18;
+    int mField1C;
+    int mField20;
+    ModelObj* mModel;
+};
+
 }  // namespace Event
 
-#endif  // SCAFFOLD_EVENT_MODELDATA
+#endif  // EVENT_MODELDATA_H

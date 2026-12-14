@@ -1,21 +1,44 @@
-// Auto-generated scaffold for atn::SequenceControl
-// primary vtable: 0x807792C8  (5 virtuals)
-// base:    atn::TaskBase
-#pragma once
-#ifndef SCAFFOLD_ATN_SEQUENCECONTROL
-#define SCAFFOLD_ATN_SEQUENCECONTROL
+#ifndef ATN_SEQUENCECONTROL_H
+#define ATN_SEQUENCECONTROL_H
 
-#include "atn/TaskBase.h"
+#include "atn/SequenceHolder/SequenceUnitBase.h"
 
 namespace atn {
-class SequenceControl : public atn::TaskBase {
-public:
-    virtual void vfunc0();  // slot 0 0x800C36B8
-    virtual void vfunc1();  // slot 1 0x800C3718
-    virtual void vfunc2();  // slot 2 0x800C3720
-    virtual void vfunc3();  // slot 3 0x800C37E0
-    virtual void vfunc4();  // slot 4 0x800C37E4
+
+class SequenceControl;
+
+struct SequenceUnitList;
+
+struct SequenceUnitHandle {
+    virtual ~SequenceUnitHandle();
+    virtual SequenceHolder::SequenceUnitBase* GetUnit(SequenceControl* control);
+    int mField04;
+    char mField08;
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_SEQUENCECONTROL
+extern atn::SequenceControl* gSequenceControl;
+
+namespace atn {
+
+class SequenceControl {
+public:
+    virtual ~SequenceControl();
+    virtual int IsEnabled();
+    virtual void Update();
+    virtual void Release();
+    virtual void ClearCurrent(SequenceHolder::SequenceUnitBase* unit);
+
+private:
+    char mPad[0x44];
+    SequenceHolder::SequenceUnitBase* mCurrent;
+    SequenceUnitList* mList;
+    SequenceUnitHandle* mField50;
+    SequenceUnitHandle* mField54;
+    char* mField58;
+};
+
+}  // namespace atn
+
+#endif  // ATN_SEQUENCECONTROL_H

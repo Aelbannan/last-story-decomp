@@ -1,14 +1,22 @@
-// Auto-generated scaffold for atn::net::PPDATAR
-// vtable: 0x80793120
 #include "atn/net/PPDATAR.h"
+
+extern "C" char* memset(char*, int, unsigned int);
+
+int gPPDATARType = 5;
 
 namespace atn {
 namespace net {
-// slot 0 0x8050DBF8
-void PPDATAR::vfunc0() { /* TODO */ }
 
-// slot 1 0x8050DC50
-void PPDATAR::vfunc1() { /* TODO */ }
+void PPDATAR::ClearData() {
+    mField04 = 0;
+    mType = 0;
+    memset(mBuffer, 0, 0x440);
+    NotifyClear();
+}
+
+void PPDATAR::InitType() {
+    mType = gPPDATARType;
+}
 
 }  // namespace net
 }  // namespace atn

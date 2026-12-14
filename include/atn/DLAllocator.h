@@ -1,23 +1,31 @@
-// Auto-generated scaffold for atn::DLAllocator
-// primary vtable: 0x807785E0  (6 virtuals)
-// base:    IAllocator
-#pragma once
-#ifndef SCAFFOLD_ATN_DLALLOCATOR
-#define SCAFFOLD_ATN_DLALLOCATOR
-
-#include "atn/IAllocator.h"
+#ifndef ATN_DLALLOCATOR_H
+#define ATN_DLALLOCATOR_H
 
 namespace atn {
-class DLAllocator : public atn::IAllocator {
+
+struct DLHeap;
+
+class DLAllocator {
 public:
-    // candidate method names: GetFreeSize
-    virtual void vfunc0();  // slot 0 0x80084E78
-    virtual void vfunc1();  // slot 1 0x80084F30
-    virtual void vfunc2();  // slot 2 0x80084F58
-    virtual void vfunc3();  // slot 3 0x80084F6C
-    virtual void vfunc4();  // slot 4 0x80084F7C
-    virtual void vfunc5();  // slot 5 0x80084FA8
+    virtual ~DLAllocator();
+    virtual char* Alloc(int size, int align);
+    virtual DLHeap* GetFreeSize();
+    virtual char* GetEnd();
+    virtual char* GetBegin();
+    virtual void GetInfo();
+
+    void Init(char* begin, unsigned int size);
+    int GetField10();
+    unsigned int GetSize();
+
+private:
+    char* mBegin;
+    unsigned int mSize;
+    int mField0C;
+    int mField10;
+    DLHeap* mHeap;
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_DLALLOCATOR
+#endif  // ATN_DLALLOCATOR_H

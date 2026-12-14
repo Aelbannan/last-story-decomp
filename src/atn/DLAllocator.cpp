@@ -1,24 +1,63 @@
-// Auto-generated scaffold for atn::DLAllocator
-// vtable: 0x807785E0
 #include "atn/DLAllocator.h"
 
+extern "C" void fn_8022ADB8(atn::DLHeap*);
+extern "C" atn::DLHeap* fn_8022AB18(char*, unsigned int, int);
+extern "C" char* fn_8022B848(atn::DLHeap*, int, int);
+extern "C" atn::DLHeap* fn_8022B114(atn::DLHeap*);
+extern "C" void fn_8022B84C(char*, atn::DLHeap*);
+
 namespace atn {
-// slot 0 0x80084E78  // candidates: GetFreeSize
-void DLAllocator::vfunc0() { /* TODO */ }
 
-// slot 1 0x80084F30  // candidates: GetFreeSize
-void DLAllocator::vfunc1() { /* TODO */ }
+DLAllocator::~DLAllocator() {
+    if (mHeap != 0) {
+        fn_8022ADB8(mHeap);
+    }
+}
 
-// slot 2 0x80084F58  // candidates: GetFreeSize
-void DLAllocator::vfunc2() { /* TODO */ }
+void DLAllocator::Init(char* begin, unsigned int size) {
+    mBegin = begin;
+    mSize = size;
+    mHeap = fn_8022AB18(begin, size, 1);
+}
 
-// slot 3 0x80084F6C  // candidates: GetFreeSize
-void DLAllocator::vfunc3() { /* TODO */ }
+char* DLAllocator::Alloc(int size, int align) {
+    if (mBegin != 0) {
+        return fn_8022B848(mHeap, align, size);
+    }
+    return 0;
+}
 
-// slot 4 0x80084F7C  // candidates: GetFreeSize
-void DLAllocator::vfunc4() { /* TODO */ }
+DLHeap* DLAllocator::GetFreeSize() {
+    if (mHeap != 0) {
+        return fn_8022B114(mHeap);
+    }
+    return mHeap;
+}
 
-// slot 5 0x80084FA8  // candidates: GetFreeSize
-void DLAllocator::vfunc5() { /* TODO */ }
+char* DLAllocator::GetEnd() {
+    return mBegin + mSize;
+}
+
+char* DLAllocator::GetBegin() {
+    return mBegin;
+}
+
+int DLAllocator::GetField10() {
+    if (mBegin != 0) {
+        return mField10;
+    }
+    return 0;
+}
+
+unsigned int DLAllocator::GetSize() {
+    return mSize;
+}
+
+void DLAllocator::GetInfo() {
+    if (mHeap != 0) {
+        char buf[0x28];
+        fn_8022B84C(buf, mHeap);
+    }
+}
 
 }  // namespace atn

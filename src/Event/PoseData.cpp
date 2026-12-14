@@ -1,15 +1,41 @@
-// Auto-generated scaffold for Event::PoseData
-// vtable: 0x80782EC8
 #include "Event/PoseData.h"
 
+extern "C" Event::PoseObj* fn_80084320(unsigned int, int, const char*, const char*, int);
+extern "C" void fn_80473F88(Event::PoseObj*);
+extern "C" int fn_80473F50(Event::PoseObj*);
+
+extern const char lbl_8073E780[];
+
 namespace Event {
-// slot 0 0x802040B8
-void PoseData::vfunc0() { /* TODO */ }
 
-// slot 1 0x80204150
-void PoseData::vfunc1() { /* TODO */ }
+void PoseData::Load() {
+    PoseObj* obj = fn_80084320(8, 4, lbl_8073E780, lbl_8073E780, 0);
+    obj = new (obj) PoseObj;
+    mPose = obj;
+    obj->Load(GetName());
+}
 
-// slot 2 0x802041F0
-void PoseData::vfunc2() { /* TODO */ }
+void PoseData::Release() {
+    if (mPose != 0) {
+        fn_80473F88(mPose);
+        delete mPose;
+        mPose = 0;
+        PoseExtra* extra = mField1C;
+        if (extra != 0) {
+            if (extra->mField08 != 0) {
+                static_cast<PoseExtraOwner*>(extra->mField08)->ReleaseExtra();
+            }
+            delete extra;
+        }
+        mField1C = 0;
+    }
+}
+
+int PoseData::IsLoaded() {
+    if (mField1C != 0) {
+        return 1;
+    }
+    return fn_80473F50(mPose) == 0;
+}
 
 }  // namespace Event
