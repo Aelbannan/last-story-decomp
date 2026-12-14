@@ -190,6 +190,9 @@ gmk/PlayEffect.cpp:
 gmk/ShakeCamera.cpp:
 	.text       start:0x804214FC end:0x80421AB8
 
+gmk/RainDrops.cpp:
+	.text       start:0x8042B0C0 end:0x8042B56C
+
 gmk/ItemSlotTextCache.cpp:
 	.text       start:0x80452370 end:0x804523D0
 
