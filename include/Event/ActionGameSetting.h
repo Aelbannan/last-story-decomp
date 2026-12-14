@@ -8,10 +8,23 @@
 #include "atn/SingletonNoStatic_Event/ActionGameSetting_.h"
 
 namespace Event {
+struct GameSettingEntry {
+    int mType;
+    float mValue;
+};
+struct GameSettingParam {
+    unsigned char mReserved[0x2C];
+    GameSettingEntry* mEntries;
+    int mCount;
+};
+struct GameSettingState {
+    unsigned char mReserved[0x3A4];
+    float mValue;
+};
 class ActionGameSetting : public atn::SingletonNoStatic_Event::ActionGameSetting_ {
 public:
-    virtual void vfunc0();  // slot 0 0x80562B84
-    virtual void vfunc1();  // slot 1 0x80562B8C
+    virtual int vfunc0(GameSettingParam* param, int mode);
+    virtual int vfunc1(GameSettingParam* param, int mode);
 };
 }  // namespace Event
 

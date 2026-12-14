@@ -1,12 +1,22 @@
-// Auto-generated scaffold for Event::Action
-// vtable: 0x80793AB8
 #include "Event/Action.h"
 
 namespace Event {
-// slot 0 0x8053A410
-void Action::vfunc0() { /* TODO */ }
+Action* Action::vfunc0(int flag) {
+    if (this != 0) {
+        ActionOwnedArray* second = &mSecond;
+        second->Release();
+        ActionOwnedArray* first = &mFirst;
+        first->Release();
+        mOwned.Release();
+    }
+    if (flag > 0) {
+        dtor_80084684((ActionEntry*)this);
+    }
+    return this;
+}
 
-// slot 1 0x8053A3D0
-void Action::vfunc1() { /* TODO */ }
-
+void Action::vfunc1(int index, int value) {
+    ActionEntry* entry = index >= 0 && index < mSecond.mCount ? &mSecond.mEntries[index] : 0;
+    entry->mValue = value;
+}
 }  // namespace Event
