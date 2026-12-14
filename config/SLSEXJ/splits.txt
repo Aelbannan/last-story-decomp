@@ -930,6 +930,27 @@ GP/gpiProfile.c:
 GP/gpiUtility.c:
 	.text       start:0x806E8B10 end:0x806E92D0
 
+gt2/gt2Auth.c:
+	.text       start:0x806E92D0 end:0x806E9698
+
+gt2/gt2Buffer.c:
+	.text       start:0x806E96A0 end:0x806E985C
+
+gt2/gt2Callback.c:
+	.text       start:0x806E9860 end:0x806EA11C
+
+gt2/gt2Connection.c:
+	.text       start:0x806EA120 end:0x806EA834
+
+gt2/gt2Main.c:
+	.text       start:0x806EA8A0 end:0x806EAD00
+
+gt2/gt2Socket.c:
+	.text       start:0x806EE1E0 end:0x806EEDC0
+
+gt2/gt2Utility.c:
+	.text       start:0x806EEEC0 end:0x806EF050
+
 qr2/qr2.c:
 	.text       start:0x806EF340 end:0x806F0A70
 

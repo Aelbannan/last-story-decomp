@@ -828,6 +828,13 @@ config.libs.append({
         Object(NonMatching, "serverbrowsing/sb_crypt.c"),
         Object(NonMatching, "serverbrowsing/sb_queryengine.c"),
         Object(NonMatching, "serverbrowsing/sb_serverbrowsing.c"),
+        Object(NonMatching, "gt2/gt2Auth.c"),
+        Object(NonMatching, "gt2/gt2Buffer.c"),
+        Object(NonMatching, "gt2/gt2Callback.c"),
+        Object(NonMatching, "gt2/gt2Connection.c"),
+        Object(NonMatching, "gt2/gt2Main.c"),
+        Object(NonMatching, "gt2/gt2Socket.c"),
+        Object(NonMatching, "gt2/gt2Utility.c"),
     ],
 })
 # ==== END GENERATED: named TU objects ====
