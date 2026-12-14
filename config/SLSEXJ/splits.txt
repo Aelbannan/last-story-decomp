@@ -490,8 +490,26 @@ nw4r/snd/SoundArchivePlayer.cpp:
 revolution/esp/esp.c:
 	.text       start:0x805BFAC0 end:0x805C00E0
 
-homebutton/GroupAnmController.cpp:
-	.text       start:0x805C0140 end:0x805C02F0
+revolution/hbm/HBMFrameController.cpp:
+	.text       start:0x805C00E0 end:0x805C0290
+
+revolution/hbm/HBMAnmController.cpp:
+	.text       start:0x805C0290 end:0x805C03A0
+
+revolution/hbm/HBMGUIManager.cpp:
+	.text       start:0x805C03A0 end:0x805C1BC0
+
+revolution/hbm/HBMController.cpp:
+	.text       start:0x805C1BC0 end:0x805C2800
+
+revolution/hbm/HBMRemoteSpk.cpp:
+	.text       start:0x805C2800 end:0x805C3120
+
+revolution/hbm/HBMAxSound.cpp:
+	.text       start:0x805C3120 end:0x805C3C70
+
+revolution/hbm/HBMCommon.cpp:
+	.text       start:0x805C3C70 end:0x805C3FA0
 
 nw4hbm/lyt/lyt_animation.cpp:
 	.text       start:0x805CC8E0 end:0x805CD488

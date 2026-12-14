@@ -587,7 +587,6 @@ config.libs.append({
     "cflags": cflags_base,
     "progress_category": "sdk",
     "objects": [
-        Object(NonMatching, "homebutton/GroupAnmController.cpp"),
         Object(NonMatching, "nw4hbm/ut/TagProcessorBase_char_.cpp"),
         Object(NonMatching, "nw4hbm/ut/TagProcessorBase_wchar_t_.cpp"),
     ],
@@ -788,6 +787,13 @@ config.libs.append({
         Object(NonMatching, "revolution/hbm/synpitch.c"),
         Object(NonMatching, "revolution/hbm/synsample.c"),
         Object(NonMatching, "revolution/hbm/synvoice.c"),
+        Object(NonMatching, "revolution/hbm/HBMFrameController.cpp"),
+        Object(NonMatching, "revolution/hbm/HBMAnmController.cpp"),
+        Object(NonMatching, "revolution/hbm/HBMGUIManager.cpp"),
+        Object(NonMatching, "revolution/hbm/HBMController.cpp"),
+        Object(NonMatching, "revolution/hbm/HBMRemoteSpk.cpp"),
+        Object(NonMatching, "revolution/hbm/HBMAxSound.cpp"),
+        Object(NonMatching, "revolution/hbm/HBMCommon.cpp"),
         Object(NonMatching, "revolution/hbm/seq.c"),
     ],
 })
