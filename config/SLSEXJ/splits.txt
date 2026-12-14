@@ -25,6 +25,9 @@ std/tr1/detail/shared_ptr_deleter_char__std/detail/d_a25d18d5.cpp:
 AI/Script/AI_archer_attack01.cpp:
 	.text       start:0x8001EDF0 end:0x8001FB08
 
+AI/Script/AI_em_bridge_archer.cpp:
+	.text       start:0x80023DBC end:0x800240F0
+
 AI/Script/AI_np_follow_player.cpp:
 	.text       start:0x80035C20 end:0x80035D18
 

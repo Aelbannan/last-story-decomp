@@ -419,6 +419,7 @@ config.libs.append({
     "progress_category": "game",
     "objects": [
         Object(NonMatching, "AI/Script/AI_archer_attack01.cpp"),
+        Object(NonMatching, "AI/Script/AI_em_bridge_archer.cpp"),
         Object(NonMatching, "AI/Script/AI_np_follow_player.cpp"),
         Object(NonMatching, "AI/Script/AI_np_tagger_random.cpp"),
         Object(NonMatching, "AI/Script/AI_np_type004.cpp"),
