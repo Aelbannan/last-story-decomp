@@ -1,15 +1,23 @@
-// Auto-generated stub header for nw4hbm::lyt::ResourceAccessor (base of nw4hbm::lyt::ArcResourceAccessor)
 #pragma once
-#ifndef STUB_NW4HBM_LYT_RESOURCEACCESSOR_H
-#define STUB_NW4HBM_LYT_RESOURCEACCESSOR_H
+#ifndef NW4HBM_LYT_RESOURCEACCESSOR_H
+#define NW4HBM_LYT_RESOURCEACCESSOR_H
 
 namespace nw4hbm {
+namespace ut {
+class Font;
+} // namespace ut
+
 namespace lyt {
+
 class ResourceAccessor {
 public:
+    ResourceAccessor();
     virtual ~ResourceAccessor();
+    virtual unsigned char* GetResource(unsigned int type, const char* pName, unsigned int* pSize) = 0;
+    virtual ut::Font* GetFont(const char* pName);
 };
-}  // namespace lyt
-}  // namespace nw4hbm
 
-#endif  // STUB_NW4HBM_LYT_RESOURCEACCESSOR_H
+} // namespace lyt
+} // namespace nw4hbm
+
+#endif // NW4HBM_LYT_RESOURCEACCESSOR_H

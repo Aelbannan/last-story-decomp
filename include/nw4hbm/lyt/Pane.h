@@ -1,57 +1,100 @@
-// Auto-generated scaffold for nw4hbm::lyt::Pane
-// primary vtable: 0x80799110  (23 virtuals)
-// base:    nw4hbm::lyt::detail::PaneBase
 #pragma once
-#ifndef SCAFFOLD_NW4HBM_LYT_PANE
-#define SCAFFOLD_NW4HBM_LYT_PANE
+#ifndef NW4HBM_LYT_PANE_H
+#define NW4HBM_LYT_PANE_H
 
+#include "nw4hbm/lyt/AnimTransform.h"
 #include "nw4hbm/lyt/detail/PaneBase.h"
 
 namespace nw4hbm {
-    namespace lyt {
-        class AnimTransform;
-    }  // namespace lyt
-}  // namespace nw4hbm
-namespace nw4hbm {
-    namespace lyt {
-        class DrawInfo;
-    }  // namespace lyt
-}  // namespace nw4hbm
-namespace nw4hbm {
-    namespace ut {
-        class Color;
-    }  // namespace ut
-}  // namespace nw4hbm
+namespace ut {
+class Color;
+class Rect;
+} // namespace ut
 
-namespace nw4hbm {
 namespace lyt {
-class Pane : public nw4hbm::lyt::detail::PaneBase {
-public:
-    virtual ~Pane();  // slot 0 0x805D2C70
-    virtual void* GetRuntimeTypeInfo(void) const;  // slot 1 0x805C1390
-    virtual void CalculateMtx(const nw4hbm::lyt::DrawInfo& p0);  // slot 2 0x805D3170
-    virtual void Draw(const nw4hbm::lyt::DrawInfo& p0);  // slot 3 0x805D3470
-    virtual void DrawSelf(const nw4hbm::lyt::DrawInfo& p0);  // slot 4 0x805D3500
-    virtual int Animate(unsigned long p0);  // slot 5 0x805D3650
-    virtual int AnimateSelf(unsigned long p0);  // slot 6 0x805D36E0
-    virtual void* GetVtxColor(unsigned long p0) const;  // slot 7 0x805D2F60
-    virtual void SetVtxColor(unsigned long p0, nw4hbm::ut::Color p1);  // slot 8 0x805D2F70
-    virtual void* GetColorElement(unsigned long p0) const;  // slot 9 0x805D2F80
-    virtual void SetColorElement(unsigned long p0, unsigned char p1);  // slot 10 0x805D2FB0
-    virtual void* GetVtxColorElement(unsigned long p0) const;  // slot 11 0x805D2FE0
-    virtual void SetVtxColorElement(unsigned long p0, unsigned char p1);  // slot 12 0x805D2FF0
-    virtual void* FindPaneByName(const char* p0, bool p1);  // slot 13 0x805D3000
-    virtual void* FindMaterialByName(const char* p0, bool p1);  // slot 14 0x805D30B0
-    virtual void BindAnimation(nw4hbm::lyt::AnimTransform* p0, bool p1);  // slot 15 0x805D37A0
-    virtual void UnbindAnimation(nw4hbm::lyt::AnimTransform* p0, bool p1);  // slot 16 0x805D37C0
-    virtual void UnbindAllAnimation(bool p0);  // slot 17 0x805D3850
-    virtual void UnbindAnimationSelf(nw4hbm::lyt::AnimTransform* p0);  // slot 18 0x805D3870
-    virtual void* FindAnimationLink(nw4hbm::lyt::AnimTransform* p0);  // slot 19 0x805D3950
-    virtual void SetAnimationEnable(nw4hbm::lyt::AnimTransform* p0, bool p1, bool p2);  // slot 20 0x805D39D0
-    virtual void* GetMaterial(void) const;  // slot 21 0x805D3C80
-    virtual void LoadMtx(const nw4hbm::lyt::DrawInfo& p0);  // slot 22 0x805D3A90
-};
-}  // namespace lyt
-}  // namespace nw4hbm
 
-#endif  // SCAFFOLD_NW4HBM_LYT_PANE
+
+namespace detail {
+struct RuntimeTypeInfo {
+    const RuntimeTypeInfo* mParentTypeInfo; // at 0x0
+};
+} // namespace detail
+class DrawInfo;
+class Material;
+
+namespace detail {
+class PaneLink;
+} // namespace detail
+
+class Pane : public detail::PaneBase {
+public:
+    virtual ~Pane();
+    virtual const detail::RuntimeTypeInfo* GetRuntimeTypeInfo() const;
+    virtual void CalculateMtx(const DrawInfo& pInfo);
+    virtual void Draw(const DrawInfo& pInfo);
+    virtual void DrawSelf(const DrawInfo& pInfo);
+    virtual void Animate(unsigned long option);
+    virtual void AnimateSelf(unsigned long option);
+    virtual ut::Color GetVtxColor(unsigned long idx) const;
+    virtual void SetVtxColor(unsigned long idx, ut::Color color);
+    virtual unsigned char GetColorElement(unsigned long idx) const;
+    virtual void SetColorElement(unsigned long idx, unsigned char value);
+    virtual unsigned char GetVtxColorElement(unsigned long idx) const;
+    virtual void SetVtxColorElement(unsigned long idx, unsigned char value);
+    virtual Pane* FindPaneByName(const char* pName, bool bRecursive);
+    virtual Material* FindMaterialByName(const char* pName, bool bRecursive);
+    virtual void BindAnimation(AnimTransform* pAnimTrans, bool bRecursive);
+    virtual void UnbindAnimation(AnimTransform* pAnimTrans, bool bRecursive);
+    virtual void UnbindAllAnimation(bool bRecursive);
+    virtual void UnbindAnimationSelf(AnimTransform* pAnimTrans);
+    virtual AnimationLink* FindAnimationLink(AnimTransform* pAnimTrans);
+    virtual void SetAnimationEnable(AnimTransform* pAnimTrans, bool bEnable, bool bRecursive);
+    virtual Material* GetMaterial() const;
+    virtual void LoadMtx(const DrawInfo& pInfo);
+
+    void AddAnimationLink(AnimationLink* pAnimLink);
+    inline ut::LinkList<Pane, 4>* GetChildList() { return &mChildList; }
+    inline const ut::LinkList<Pane, 4>* GetChildList() const { return &mChildList; }
+    void AppendChild(Pane* pChild);
+    void SetExtUserDataList(const unsigned char* pRes);
+    AnimationLink* FindAnimationLinkSelf(AnimTransform* pAnimTrans);
+    bool IsUserAllocated() const { return mbUserAllocated; }
+
+    void SetSRTElement(unsigned int idx, float f) {
+        ((float*)&mTranslate)[idx] = f;
+    }
+    void SetVisible(bool bVisible) {
+        mFlag = (unsigned char)((mFlag & ~1) | (bVisible ? 1 : 0));
+    }
+    bool IsVisible() const { return (mFlag & 1) != 0; }
+    const char* GetName() const { return mName; }
+    Pane* GetParent() const { return mpParent; }
+
+protected:
+    unsigned int mField4;        // at 0x4
+    unsigned int mField8;        // at 0x8
+    Pane* mpParent;              // at 0xC
+    ut::LinkList<Pane, 4> mChildList;             // at 0x10
+    ut::LinkList<AnimationLink, 0> mAnimList;     // at 0x1C
+public:
+    Material* mpMaterial;        // at 0x28
+protected:
+    float mTranslate[3];         // at 0x2C
+    float mRotate[3];            // at 0x38
+    float mScale[2];             // at 0x44
+    float mSize[2];              // at 0x4C
+    unsigned char mMatrixPad[0x60]; // at 0x54
+    char mName[16];              // at 0xB4
+    char mUserData[8];           // at 0xC4
+    unsigned char mBasePosition; // at 0xCC
+    unsigned char mPaddingCD;    // at 0xCD
+    unsigned char mPaddingCE;    // at 0xCE
+    unsigned char mFlag;         // at 0xCF
+    bool mbUserAllocated;        // at 0xD0
+    unsigned char mPaddingD1[3]; // at 0xD1
+};
+
+} // namespace lyt
+} // namespace nw4hbm
+
+#endif // NW4HBM_LYT_PANE_H
