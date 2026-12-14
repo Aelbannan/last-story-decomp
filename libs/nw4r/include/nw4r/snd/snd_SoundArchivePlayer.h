@@ -1,0 +1,286 @@
+#ifndef NW4R_SND_SOUND_ARCHIVE_PLAYER_H
+#define NW4R_SND_SOUND_ARCHIVE_PLAYER_H
+#include <nw4r/types_nw4r.h>
+
+#include <nw4r/snd/snd_DisposeCallback.h>
+#include <nw4r/snd/snd_MmlParser.h>
+#include <nw4r/snd/snd_MmlSeqTrackAllocator.h>
+#include <nw4r/snd/snd_NoteOnCallback.h>
+#include <nw4r/snd/snd_SeqSound.h>
+#include <nw4r/snd/snd_SoundArchive.h>
+#include <nw4r/snd/snd_SoundInstanceManager.h>
+#include <nw4r/snd/snd_SoundStartable.h>
+#include <nw4r/snd/snd_StrmChannel.h>
+#include <nw4r/snd/snd_StrmSound.h>
+#include <nw4r/snd/snd_Util.h>
+#include <nw4r/snd/snd_WaveSound.h>
+#include <nw4r/snd/snd_WsdPlayer.h>
+
+namespace nw4r {
+namespace snd {
+
+// Forward declarations
+class SoundMemoryAllocatable;
+class SoundPlayer;
+class SoundActor;
+
+namespace detail {
+class SeqTrackAllocator;
+} // namespace detail
+
+/******************************************************************************
+ *
+ * SoundArchivePlayer_FileManager
+ *
+ ******************************************************************************/
+class SoundArchivePlayer_FileManager {
+public:
+    virtual const void* GetFileAddress(u32 id) = 0;         // at 0x8
+    virtual const void* GetFileWaveDataAddress(u32 id) = 0; // at 0x8
+};
+
+/******************************************************************************
+ *
+ * SoundArchivePlayer
+ *
+ ******************************************************************************/
+class SoundArchivePlayer : public detail::DisposeCallback,
+                           public SoundStartable {
+public:
+    SoundArchivePlayer();
+    virtual ~SoundArchivePlayer(); // at 0x8
+
+    virtual void InvalidateData(const void* pStart,
+                                const void* pEnd); // at 0xC
+
+    virtual void InvalidateWaveData(const void* pStart,
+                                    const void* pEnd); // at 0x10
+
+    virtual StartResult
+    detail_SetupSound(SoundHandle* pHandle, u32 id, bool hold,
+                      const StartInfo* pStartInfo); // at 0x28
+
+    StartResult
+    detail_SetupSoundImpl(SoundHandle* pHandle, u32 id,
+                          detail::BasicSound::AmbientInfo* pArgInfo,
+                          SoundActor* pActor, bool hold,
+                          const StartInfo* pStartInfo);
+
+    virtual u32
+    detail_ConvertLabelStringToSoundId(const char* pLabel); // at 0x2C
+
+    bool IsAvailable() const;
+
+    bool Setup(const SoundArchive* pArchive, void* pMramBuffer,
+               u32 mramBufferSize, void* pStrmBuffer, u32 strmBufferSize);
+
+    void Shutdown();
+
+    u32 GetRequiredMemSize(const SoundArchive* pArchive);
+    u32 GetRequiredStrmBufferSize(const SoundArchive* pArchive);
+
+    void Update();
+
+    const SoundArchive& GetSoundArchive() const;
+
+    SoundPlayer& GetSoundPlayer(u32 idx);
+    SoundPlayer& GetSoundPlayer(int idx) {
+        return GetSoundPlayer(static_cast<u32>(idx));
+    }
+
+    const void* detail_GetFileAddress(u32 id) const;
+    const void* detail_GetFileWaveDataAddress(u32 id) const;
+
+    const void* GetGroupAddress(u32 id) const;
+    void SetGroupAddress(u32 id, const void* pAddr);
+
+    const void* GetGroupWaveDataAddress(u32 id) const;
+    void SetGroupWaveDataAddress(u32 id, const void* pAddr);
+
+    const void* GetFileAddress(u32 id) const;
+    const void* GetFileWaveDataAddress(u32 id) const;
+
+    bool LoadGroup(u32 id, SoundMemoryAllocatable* pAllocatable, u32 blockSize);
+    bool LoadGroup(const char* pLabel, SoundMemoryAllocatable* pAllocatable,
+                   u32 blockSize);
+
+    bool LoadGroup(int id, SoundMemoryAllocatable* pAllocatable,
+                   u32 blockSize) {
+        return LoadGroup(static_cast<u32>(id), pAllocatable, blockSize);
+    }
+#if defined(__MWERKS__)
+    // MWCC: u32 == unsigned long, distinct overloads. clang: u32 ==
+    // unsigned int, would redeclare the u32 version above.
+    bool LoadGroup(unsigned int id, SoundMemoryAllocatable* pAllocatable,
+                   u32 blockSize) {
+        return LoadGroup(static_cast<u32>(id), pAllocatable, blockSize);
+    }
+#endif
+
+    u32 GetSoundPlayerCount() const {
+        return mSoundPlayerCount;
+    }
+
+    u32 GetFreeSeqSoundCount() const {
+        return mSeqSoundInstanceManager.GetFreeCount();
+    }
+    u32 GetFreeStrmSoundCount() const {
+        return mStrmSoundInstanceManager.GetFreeCount();
+    }
+    u32 GetFreeWaveSoundCount() const {
+        return mWaveSoundInstanceManager.GetFreeCount();
+    }
+
+private:
+    struct Group {
+        const void* address;         // at 0x0
+        const void* waveDataAddress; // at 0x4
+    };
+
+    typedef detail::Util::Table<Group> GroupTable;
+
+    struct File {
+        const void* address;         // at 0x0
+        const void* waveDataAddress; // at 0x4
+    };
+
+    typedef detail::Util::Table<File> FileTable;
+
+    /******************************************************************************
+     * SeqNoteOnCallback
+     ******************************************************************************/
+    class SeqNoteOnCallback : public detail::NoteOnCallback {
+    public:
+        explicit SeqNoteOnCallback(const SoundArchivePlayer& rPlayer)
+            : mSoundArchivePlayer(rPlayer) {}
+
+        virtual detail::Channel*
+        NoteOn(detail::SeqPlayer* pPlayer, int bankNo,
+               const detail::NoteOnInfo& rInfo); // at 0xC
+
+    private:
+        const SoundArchivePlayer& mSoundArchivePlayer; // at 0x0
+    };
+
+    /******************************************************************************
+     * WsdCallback
+     ******************************************************************************/
+    class WsdCallback : public detail::WsdPlayer::WsdCallback {
+    public:
+        explicit WsdCallback(const SoundArchivePlayer& rPlayer)
+            : mSoundArchivePlayer(rPlayer) {}
+
+        virtual bool GetWaveSoundData(detail::WaveSoundInfo* pSoundInfo,
+                                      detail::WaveSoundNoteInfo* pNoteInfo,
+                                      detail::WaveInfo* pWaveInfo,
+                                      const void* pWsdData, int index,
+                                      int noteIndex,
+                                      u32 callbackArg) const; // at 0xC
+
+    private:
+        const SoundArchivePlayer& mSoundArchivePlayer; // at 0x0
+    };
+
+private:
+    bool SetupMram(const SoundArchive* pArchive, void* pBuffer, u32 bufferSize);
+
+    template <typename TSound>
+    TSound* AllocSound(detail::SoundInstanceManager<TSound>* pManager, u32 id,
+                       int priority, int ambientPriority,
+                       detail::BasicSound::AmbientInfo* pArgInfo) {
+        TSound* pSound = pManager->Alloc(priority, ambientPriority);
+        if (pSound == NULL) {
+            return NULL;
+        }
+
+        pSound->SetId(id);
+
+        if (pArgInfo != NULL) {
+            pSound->SetAmbientInfo(*pArgInfo);
+        }
+
+        return pSound;
+    }
+
+    detail::PlayerHeap* CreatePlayerHeap(void** ppBuffer, void* pEnd,
+                                         u32 bufferSize);
+
+    bool SetupSoundPlayer(const SoundArchive* pArchive, void** ppBuffer,
+                          void* pEnd);
+
+    bool CreateGroupAddressTable(const SoundArchive* pArchive, void** ppBuffer,
+                                 void* pEnd);
+
+    bool CreateFileAddressTable(const SoundArchive* pArchive, void** ppBuffer,
+                                void* pEnd);
+
+    bool SetupSeqSound(const SoundArchive* pArchive, int sounds,
+                       void** ppBuffer, void* pEnd);
+    bool SetupWaveSound(const SoundArchive* pArchive, int sounds,
+                        void** ppBuffer, void* pEnd);
+    bool SetupStrmSound(const SoundArchive* pArchive, int sounds,
+                        void** ppBuffer, void* pEnd);
+    bool SetupSeqTrack(const SoundArchive* pArchive, int tracks,
+                       void** ppBuffer, void* pEnd);
+    bool SetupStrmBuffer(const SoundArchive* pArchive, void* pBuffer,
+                         u32 bufferSize);
+
+    StartResult
+    PrepareSeqImpl(detail::SeqSound* pSound,
+                   const SoundArchive::SoundInfo* pSndInfo,
+                   const SoundArchive::SeqSoundInfo* pSeqInfo,
+                   SoundStartable::StartInfo::StartOffsetType startType,
+                   int startOffset, const void* pSeqBin,
+                   const char* pLabelStr);
+
+    StartResult
+    PrepareStrmImpl(detail::StrmSound* pSound,
+                    const SoundArchive::SoundInfo* pSndInfo,
+                    const SoundArchive::StrmSoundInfo* pStrmInfo,
+                    SoundStartable::StartInfo::StartOffsetType startType,
+                    int startOffset);
+
+    StartResult
+    PrepareWaveSoundImpl(detail::WaveSound* pSound,
+                         const SoundArchive::SoundInfo* pSndInfo,
+                         const SoundArchive::WaveSoundInfo* pWsdInfo,
+                         SoundStartable::StartInfo::StartOffsetType startType,
+                         int startOffset);
+
+private:
+    const SoundArchive* mSoundArchive;            // at 0x10
+    GroupTable* mGroupTable;                      // at 0x14
+    FileTable* mFileTable;                        // at 0x18
+    SoundArchivePlayer_FileManager* mFileManager; // at 0x1C
+
+    SeqNoteOnCallback mSeqCallback; // at 0x20
+    WsdCallback mWsdCallback;       // at 0x28
+
+    detail::SeqTrackAllocator* mSeqTrackAllocator; // at 0x30
+    SeqUserprocCallback mSeqUserprocCallback;      // at 0x34
+    void* mSeqUserprocCallbackArg;                 // at 0x38
+
+    u32 mSoundPlayerCount;      // at 0x3C
+    SoundPlayer* mSoundPlayers; // at 0x40
+
+    detail::SoundInstanceManager<detail::SeqSound>
+        mSeqSoundInstanceManager; // at 0x44
+
+    detail::SoundInstanceManager<detail::StrmSound>
+        mStrmSoundInstanceManager; // at 0x6C
+
+    detail::SoundInstanceManager<detail::WaveSound>
+        mWaveSoundInstanceManager; // at 0x94
+
+    detail::MmlSeqTrackAllocator mMmlSeqTrackAllocator; // at 0xBC
+    detail::StrmBufferPool mStrmBufferPool;             // at 0xC8
+    detail::MmlParser mMmlParser;                       // at 0xE0
+
+    void* mSetupBufferAddress; // at 0xE4
+    u32 mSetupBufferSize;      // at 0xE8
+};
+
+} // namespace snd
+} // namespace nw4r
+
+#endif

@@ -247,6 +247,11 @@ cflags_rvl_sdk = [
     "-i libs/PowerPC_EABI_Support/include/stl",
 ]
 
+cflags_nw4r_vendored = [
+    *cflags_rvl_sdk,
+    "-i libs/nw4r/include",
+]
+
 # Metrowerks library flags
 cflags_runtime = [
     *cflags_base,
@@ -588,6 +593,69 @@ config.libs.append({
         Object(NonMatching, "revolution/bte/stack/sdp/sdp_db.c"),
         Object(NonMatching, "revolution/bte/stack/sdp/sdp_main.c"),
         Object(NonMatching, "revolution/tpl/TPL.c"),
+    ],
+})
+config.libs.append({
+    "lib": "nw4r_vendored",
+    "src_dir": "libs/nw4r/src",
+    "mw_version": "Wii/1.3",
+    "cflags": cflags_nw4r_vendored,
+    "progress_category": "sdk",
+    "objects": [
+        Object(NonMatching, "lyt/lyt_group.cpp"),
+        Object(NonMatching, "ut/ut_CharStrmReader.cpp"),
+        Object(NonMatching, "snd/snd_AxManager.cpp"),
+        Object(NonMatching, "snd/snd_AxfxImpl.cpp"),
+        Object(NonMatching, "snd/snd_BankFile.cpp"),
+        Object(NonMatching, "snd/snd_BasicSound.cpp"),
+        Object(NonMatching, "snd/snd_BiquadFilterPreset.cpp"),
+        Object(NonMatching, "snd/snd_EnvGenerator.cpp"),
+        Object(NonMatching, "snd/snd_FxChorusDpl2.cpp"),
+        Object(NonMatching, "snd/snd_FxDelayDpl2.cpp"),
+        Object(NonMatching, "snd/snd_FxReverbStdDpl2.cpp"),
+        Object(NonMatching, "snd/snd_InstancePool.cpp"),
+        Object(NonMatching, "snd/snd_Lfo.cpp"),
+        Object(NonMatching, "snd/snd_PlayerHeap.cpp"),
+        Object(NonMatching, "snd/snd_RemoteSpeakerManager.cpp"),
+        Object(NonMatching, "snd/snd_SoundArchiveFile.cpp"),
+        Object(NonMatching, "snd/snd_SoundHandle.cpp"),
+        Object(NonMatching, "snd/snd_SoundHeap.cpp"),
+        Object(NonMatching, "snd/snd_SoundSystem.cpp"),
+        Object(NonMatching, "snd/snd_StrmChannel.cpp"),
+        Object(NonMatching, "snd/snd_StrmFile.cpp"),
+        Object(NonMatching, "snd/snd_TaskManager.cpp"),
+        Object(NonMatching, "snd/snd_TaskThread.cpp"),
+        Object(NonMatching, "snd/snd_Util.cpp"),
+        Object(NonMatching, "snd/snd_WsdFile.cpp"),
+        Object(NonMatching, "db/db_console.cpp"),
+        Object(NonMatching, "db/db_assert.cpp"),
+    ],
+})
+config.libs.append({
+    "lib": "msl_vendored",
+    "src_dir": "libs/PowerPC_EABI_Support/src",
+    "mw_version": "Wii/1.3",
+    "cflags": cflags_rvl_sdk,
+    "progress_category": "sdk",
+    "objects": [
+        Object(NonMatching, "MetroTRK/custconn/CircleBuffer.c"),
+        Object(NonMatching, "MetroTRK/mem_TRK.c"),
+        Object(NonMatching, "MetroTRK/nubevent.c"),
+        Object(NonMatching, "MetroTRK/serpoll.c"),
+        Object(NonMatching, "MetroTRK/support.c"),
+        Object(NonMatching, "MetroTRK/mpc_7xx_603e.c"),
+        Object(NonMatching, "MetroTRK/msgbuf.c"),
+        Object(NonMatching, "MetroTRK/msghndlr.c"),
+        Object(NonMatching, "MetroTRK/targimpl.c"),
+        Object(NonMatching, "MSL_C/MSL_Common/file_io.c"),
+        Object(NonMatching, "MSL_C/MSL_Common/mbstring.c"),
+        Object(NonMatching, "MSL_C/MSL_Common/mem.c"),
+        Object(NonMatching, "MSL_C/MSL_Common/math_api.c"),
+        Object(NonMatching, "MSL_C/MSL_Common/printf.c"),
+        Object(NonMatching, "MSL_C/MSL_Common/scanf.c"),
+        Object(NonMatching, "Runtime/global_destructor_chain.c"),
+        Object(NonMatching, "Runtime/ptmf.c"),
+        Object(NonMatching, "Runtime/runtime.c"),
     ],
 })
 # ==== END GENERATED: named TU objects ====

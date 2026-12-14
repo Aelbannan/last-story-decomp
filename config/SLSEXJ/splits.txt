@@ -232,11 +232,17 @@ homebutton/GroupAnmController.cpp:
 nw4hbm/lyt/AnimTransformBasic.cpp:
 	.text       start:0x805CCBF0 end:0x805CD448
 
+lyt/lyt_group.cpp:
+	.text       start:0x805CEB80 end:0x805CEC3C
+
 nw4hbm/lyt/Layout.cpp:
 	.text       start:0x805CEE20 end:0x805CF6D8
 
 nw4hbm/lyt/Material.cpp:
 	.text       start:0x805D0DB0 end:0x805D2A3C
+
+ut/ut_CharStrmReader.cpp:
+	.text       start:0x805D8010 end:0x805D80CC
 
 nw4hbm/ut/detail/ResFontBase.cpp:
 	.text       start:0x805DA1B0 end:0x805DA5CC
@@ -475,6 +481,51 @@ revolution/bte/stack/sdp/sdp_main.c:
 revolution/tpl/TPL.c:
 	.text       start:0x80653DA0 end:0x80653EE0
 
+MetroTRK/custconn/CircleBuffer.c:
+	.text       start:0x806751D4 end:0x80675408
+
+MetroTRK/mem_TRK.c:
+	.text       start:0x80675568 end:0x806757CC
+
+MetroTRK/nubevent.c:
+	.text       start:0x8067603C end:0x806761D0
+
+MetroTRK/serpoll.c:
+	.text       start:0x80676328 end:0x80676460
+
+MetroTRK/support.c:
+	.text       start:0x806768C0 end:0x80676AB0
+
+MetroTRK/mpc_7xx_603e.c:
+	.text       start:0x80676AE4 end:0x80676E0C
+
+MetroTRK/msgbuf.c:
+	.text       start:0x80676E70 end:0x806772C8
+
+MetroTRK/msghndlr.c:
+	.text       start:0x80677684 end:0x80678534
+
+MetroTRK/targimpl.c:
+	.text       start:0x80678810 end:0x80679F7C
+
+MSL_C/MSL_Common/file_io.c:
+	.text       start:0x8067D8CC end:0x8067DABC
+
+MSL_C/MSL_Common/mbstring.c:
+	.text       start:0x8067DF20 end:0x8067DFA0
+
+MSL_C/MSL_Common/mem.c:
+	.text       start:0x8067E1E4 end:0x8067E288
+
+MSL_C/MSL_Common/math_api.c:
+	.text       start:0x8067E558 end:0x8067E5EC
+
+MSL_C/MSL_Common/printf.c:
+	.text       start:0x806805E0 end:0x80680AB4
+
+MSL_C/MSL_Common/scanf.c:
+	.text       start:0x80680D20 end:0x80682204
+
 std/ios_base/failure.cpp:
 	extab       start:0x8000674C end:0x800067F4
 	extabindex  start:0x80007C6C end:0x80007C90
@@ -490,6 +541,15 @@ std/logic_error.cpp:
 	extabindex  start:0x80008080 end:0x8000808C
 	.text       start:0x80694320 end:0x806943B8
 
+Runtime/global_destructor_chain.c:
+	.text       start:0x80695420 end:0x80695480
+
+Runtime/ptmf.c:
+	.text       start:0x80695AD0 end:0x80695B28
+
+Runtime/runtime.c:
+	.text       start:0x80695D84 end:0x80696578
+
 std/bad_exception.cpp:
 	extab       start:0x80007C3C end:0x80007C58
 	extabindex  start:0x8000817C end:0x80008194
@@ -500,3 +560,78 @@ ncdsystem.c:
 
 dwc_lanmatch.c:
 	.text       start:0x806A8F20 end:0x806A8F3C
+
+snd/snd_AxManager.cpp:
+	.text       start:0x80703D00 end:0x807052FC
+
+snd/snd_AxfxImpl.cpp:
+	.text       start:0x80708AF0 end:0x80708CE8
+
+snd/snd_BankFile.cpp:
+	.text       start:0x80708F70 end:0x8070962C
+
+snd/snd_BasicSound.cpp:
+	.text       start:0x8070ADA0 end:0x8070AE5C
+
+snd/snd_BiquadFilterPreset.cpp:
+	.text       start:0x8070B070 end:0x8070B224
+
+snd/snd_EnvGenerator.cpp:
+	.text       start:0x8070CB70 end:0x8070CEB0
+
+snd/snd_FxChorusDpl2.cpp:
+	.text       start:0x8070DC20 end:0x8070E120
+
+snd/snd_FxDelayDpl2.cpp:
+	.text       start:0x8070E190 end:0x8070E6F0
+
+snd/snd_FxReverbStdDpl2.cpp:
+	.text       start:0x8070E760 end:0x8070EE20
+
+snd/snd_InstancePool.cpp:
+	.text       start:0x8070EE90 end:0x8070F178
+
+snd/snd_Lfo.cpp:
+	.text       start:0x8070F180 end:0x8070F388
+
+snd/snd_PlayerHeap.cpp:
+	.text       start:0x807107E0 end:0x807109C8
+
+snd/snd_RemoteSpeakerManager.cpp:
+	.text       start:0x80711390 end:0x80711628
+
+snd/snd_SoundArchiveFile.cpp:
+	.text       start:0x80716280 end:0x80717590
+
+snd/snd_SoundHandle.cpp:
+	.text       start:0x80717590 end:0x80717680
+
+snd/snd_SoundHeap.cpp:
+	.text       start:0x80717680 end:0x80717988
+
+snd/snd_SoundSystem.cpp:
+	.text       start:0x80718540 end:0x80718764
+
+snd/snd_StrmChannel.cpp:
+	.text       start:0x80718ED0 end:0x80719088
+
+snd/snd_StrmFile.cpp:
+	.text       start:0x80719120 end:0x80719A94
+
+snd/snd_TaskManager.cpp:
+	.text       start:0x8071D260 end:0x8071DA10
+
+snd/snd_TaskThread.cpp:
+	.text       start:0x8071DB80 end:0x8071DC38
+
+snd/snd_Util.cpp:
+	.text       start:0x80720C70 end:0x80721144
+
+snd/snd_WsdFile.cpp:
+	.text       start:0x807219D0 end:0x80721D94
+
+db/db_console.cpp:
+	.text       start:0x80722FE0 end:0x807230BC
+
+db/db_assert.cpp:
+	.text       start:0x80724BE0 end:0x80725048
