@@ -25,6 +25,18 @@ std/tr1/detail/shared_ptr_deleter_char__std/detail/d_a25d18d5.cpp:
 AI/Script/AI_archer_attack01.cpp:
 	.text       start:0x8001EDF0 end:0x8001FB08
 
+AI/Script/AI_np_follow_player.cpp:
+	.text       start:0x80035C20 end:0x80035D18
+
+AI/Script/AI_np_tagger_random.cpp:
+	.text       start:0x80035D18 end:0x80035EE4
+
+AI/Script/AI_np_type004.cpp:
+	.text       start:0x80036A88 end:0x80036B34
+
+AI/Script/AI_quark02.cpp:
+	.text       start:0x80038674 end:0x800388C4
+
 Arms.cpp:
 	.text       start:0x80044134 end:0x800457A4
 

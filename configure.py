@@ -398,6 +398,10 @@ config.libs.append({
     "progress_category": "game",
     "objects": [
         Object(NonMatching, "AI/Script/AI_archer_attack01.cpp"),
+        Object(NonMatching, "AI/Script/AI_np_follow_player.cpp"),
+        Object(NonMatching, "AI/Script/AI_np_tagger_random.cpp"),
+        Object(NonMatching, "AI/Script/AI_np_type004.cpp"),
+        Object(NonMatching, "AI/Script/AI_quark02.cpp"),
         Object(NonMatching, "Arms.cpp"),
         Object(NonMatching, "EquipItemData.cpp"),
         Object(NonMatching, "Event/Action.cpp"),
