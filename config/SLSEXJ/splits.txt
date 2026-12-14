@@ -133,6 +133,195 @@ MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_NEAR.cpp:
 MP/func_enter_setting.cpp:
 	.text       start:0x80500628 end:0x80500738
 
+MP/func_request_time.cpp:
+	.text       start:0x80500738 end:0x80500750
+
+MP/func_responce_game_start.cpp:
+	.text       start:0x80500750 end:0x80500768
+
+MP/func_request_game_start.cpp:
+	.text       start:0x80500768 end:0x80500780
+
+MP/func_start_result.cpp:
+	.text       start:0x80500780 end:0x80500798
+
+MP/func_sync_complete.cpp:
+	.text       start:0x80500798 end:0x805007B0
+
+MP/func_sync_dummy.cpp:
+	.text       start:0x805007B0 end:0x805007C8
+
+MP/func_syncallmessage_lobby_host.cpp:
+	.text       start:0x805007C8 end:0x805007E0
+
+MP/func_syncallmessage_host.cpp:
+	.text       start:0x805007E0 end:0x805007F8
+
+MP/func_player_result_item_id.cpp:
+	.text       start:0x805007F8 end:0x80500810
+
+MP/func_player_score.cpp:
+	.text       start:0x80500810 end:0x80500828
+
+MP/func_enemy_reinforce.cpp:
+	.text       start:0x80500828 end:0x80500840
+
+MP/func_chat.cpp:
+	.text       start:0x80500840 end:0x80500858
+
+MP/func_player_warp.cpp:
+	.text       start:0x80500858 end:0x80500870
+
+MP/func_rule_match_type.cpp:
+	.text       start:0x80500870 end:0x80500888
+
+MP/func_player_life.cpp:
+	.text       start:0x80500888 end:0x805008A0
+
+MP/func_player_beatable.cpp:
+	.text       start:0x805008A0 end:0x805008B8
+
+MP/func_notify_character.cpp:
+	.text       start:0x805008B8 end:0x805008D0
+
+MP/func_request_character.cpp:
+	.text       start:0x805008D0 end:0x805008E8
+
+MP/func_query_team_request.cpp:
+	.text       start:0x805008E8 end:0x80500900
+
+MP/func_ack.cpp:
+	.text       start:0x80500900 end:0x80500918
+
+MP/func_bot_on_team.cpp:
+	.text       start:0x80500918 end:0x80500930
+
+MP/func_rule_player_number.cpp:
+	.text       start:0x80500930 end:0x80500948
+
+MP/func_game_open.cpp:
+	.text       start:0x80500948 end:0x80500960
+
+MP/func_game_close.cpp:
+	.text       start:0x80500960 end:0x80500978
+
+MP/func_client_timeout.cpp:
+	.text       start:0x80500978 end:0x80500990
+
+MP/func_game_end.cpp:
+	.text       start:0x80500990 end:0x805009A8
+
+MP/func_game_start.cpp:
+	.text       start:0x805009A8 end:0x805009C0
+
+MP/func_client_update.cpp:
+	.text       start:0x805009C0 end:0x805009D8
+
+MP/func_resolve_team_balance.cpp:
+	.text       start:0x805009D8 end:0x805009F0
+
+MP/func_player_weapon_temp.cpp:
+	.text       start:0x805009F0 end:0x80500A08
+
+MP/func_damaged_enemy_sp.cpp:
+	.text       start:0x80500A08 end:0x80500A20
+
+MP/func_enemy_update_loc_mot1.cpp:
+	.text       start:0x80500A20 end:0x80500A68
+
+MP/func_enemy_update_loc.cpp:
+	.text       start:0x80500A68 end:0x80500A80
+
+MP/func_enemy_sync.cpp:
+	.text       start:0x80500A80 end:0x80500AD0
+
+MP/func_enemy_status_sp.cpp:
+	.text       start:0x80500AD0 end:0x80500B00
+
+MP/func_enemy_status.cpp:
+	.text       start:0x80500B00 end:0x80500B50
+
+MP/func_player_play_end.cpp:
+	.text       start:0x80500B50 end:0x80500B68
+
+MP/func_player_load_end.cpp:
+	.text       start:0x80500B68 end:0x80500B80
+
+MP/func_player_info_status.cpp:
+	.text       start:0x80500B80 end:0x80500E18
+
+MP/func_player_info_weapon.cpp:
+	.text       start:0x80500E18 end:0x80500E30
+
+MP/func_player_info_protector.cpp:
+	.text       start:0x80500E30 end:0x80500E48
+
+MP/func_player_info_for_host.cpp:
+	.text       start:0x80500E48 end:0x80500E60
+
+MP/func_player_info.cpp:
+	.text       start:0x80500E60 end:0x80500E78
+
+MP/func_player_team.cpp:
+	.text       start:0x80500E78 end:0x80500E90
+
+MP/func_player_notready.cpp:
+	.text       start:0x80500E90 end:0x80500EA8
+
+MP/func_player_ready.cpp:
+	.text       start:0x80500EA8 end:0x80500EC0
+
+MP/func_rule_gamestart.cpp:
+	.text       start:0x80500EC0 end:0x80500ED8
+
+MP/func_rule_score_limit.cpp:
+	.text       start:0x80500ED8 end:0x80500EF0
+
+MP/func_rule_time_limit.cpp:
+	.text       start:0x80500EF0 end:0x80500F08
+
+MP/func_rule_stage.cpp:
+	.text       start:0x80500F08 end:0x80500F20
+
+MP/func_apply_item.cpp:
+	.text       start:0x80500F20 end:0x80500F38
+
+MP/func_apply_skill.cpp:
+	.text       start:0x80500F38 end:0x80500F50
+
+MP/func_play_message.cpp:
+	.text       start:0x80500F50 end:0x80500F68
+
+MP/func_explode_fx_reliable.cpp:
+	.text       start:0x80500F68 end:0x80500F80
+
+MP/func_explode_fx.cpp:
+	.text       start:0x80500F80 end:0x80500F98
+
+MP/func_hit_force.cpp:
+	.text       start:0x80500F98 end:0x80500FB0
+
+MP/func_gimmick_trigger.cpp:
+	.text       start:0x80500FB0 end:0x80500FC8
+
+MP/func_homing_bullet_register.cpp:
+	.text       start:0x80500FC8 end:0x80500FE0
+
+MP/func_bullet_register.cpp:
+	.text       start:0x80500FE0 end:0x80500FF8
+
+MP/func_player_update_loc_mot1.cpp:
+	.text       start:0x80500FF8 end:0x80501010
+
+MP/func_player_sync.cpp:
+	.text       start:0x80501010 end:0x80501028
+
+MP/func_player_status.cpp:
+	.text       start:0x80501028 end:0x80501040
+
+MP/func_player_update_loc.cpp:
+	.text       start:0x80501040 end:0x80501058
+
 atn/net/PPDATAU.cpp:
 	.text       start:0x8050DB78 end:0x8050DBF8
 
