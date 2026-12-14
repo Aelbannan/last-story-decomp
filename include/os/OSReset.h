@@ -1,31 +1,66 @@
-// Auto-generated header for os/OSReset.c
-// 8 functions
 #pragma once
-#ifndef TU_OS_OSRESET_C
-#define TU_OS_OSRESET_C
+#ifndef OS_OSRESET_H
+#define OS_OSRESET_H
 
-// fn_805F38A0 @ 0x805f38a0 size 0xd4
-void fn_805F38A0();
+#include "os/OSTypes.h"
+#include "os/OSPlayTime.h"
+#include "os/OSStateTM.h"
 
-// __OSReturnToMenu @ 0x805f3980 size 0x288
-void __OSReturnToMenu();
+typedef struct OSStateFlags {
+    u32 checksum;    // 0x00
+    u8 reserved4;    // 0x04
+    u8 version;      // 0x05
+    u8 discState;    // 0x06
+    u8 menuMode;     // 0x07
+    u32 word8;       // 0x08
+    u32 wordC;       // 0x0C
+    u32 word10;      // 0x10
+    u32 word14;      // 0x14
+    u32 word18;      // 0x18
+    u32 word1C;      // 0x1C
+} OSStateFlags;
 
-// OSReturnToMenu @ 0x805f3c10 size 0x40
-void OSReturnToMenu();
+typedef struct OSRebootParams {
+    u32 valid;       // 0x00
+    u32 resetCode;   // 0x04
+    u8 pad[0x14];    // 0x08..0x1B (params block is 0x1C bytes in retail)
+} OSRebootParams;
 
-// fn_805F3C50 @ 0x805f3c50 size 0x40
-void fn_805F3C50();
+ESTicketView* memset(ESTicketView* dest, s32 value, u32 size);
 
-// fn_805F3C90 @ 0x805f3c90 size 0xa4
-void fn_805F3C90();
+void __OSStopPlayRecord(void);
+void __DVDPrepareReset(void);
+u32 __DVDGetCoverStatus(void);
+BOOL __OSReadStateFlags(OSStateFlags* flags);
+BOOL __OSWriteStateFlags(OSStateFlags* flags);
+BOOL __OSClearRTCFlags(void);
+BOOL __OSGetRTCFlags(u32* flags);
+void __OSShutdownDevices(u32 event);
+void OSDisableScheduler(void);
+void OSEnableScheduler(void);
+void __OSLaunchMenu(void);
+void __VISetRGBModeImm(void);
+BOOL __OSInitSTM(void);
+ESTicketView* OSAllocFromMEM1ArenaLo(u32 size, u32 alignment);
+void OSSetArenaLo(u32 address);
+void OSSetArenaHi(u32 address);
+void __OSWriteExpiredFlagIfSet(void);
+u32 fn_805EC060(u32 arg);
+void fn_805F86B0(u32 arg);
+void fn_805F3430(u32 arg, u32 value);
 
-// fn_805F3D40 @ 0x805f3d40 size 0x58
-void fn_805F3D40();
+extern BOOL __OSInNandBoot;
+extern BOOL __OSInReboot;
+extern OSRebootParams __OSRebootParams;
+extern u32 lbl_8087FC48;
 
-// OSGetResetCode @ 0x805f3da0 size 0x30
-void OSGetResetCode();
+void fn_805F38A0(u32 arg);
+void __OSReturnToMenu(u8 menuMode);
+void OSReturnToMenu(void);
+void OSReturnToDataManager(void);
+void fn_805F3C90(void);
+void __OSHotResetForError(void);
+u32 OSGetResetCode(void);
+void OSResetSystem(BOOL reset, u32 resetCode, BOOL forceMenu);
 
-// OSResetSystem @ 0x805f3dd0 size 0x1c
-void OSResetSystem();
-
-#endif  // TU_OS_OSRESET_C
+#endif  // OS_OSRESET_H
