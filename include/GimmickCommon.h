@@ -1,42 +1,93 @@
-// Auto-generated scaffold for GimmickCommon
-// primary vtable: 0x8078C9D8  (27 virtuals)
-// base:    atn::TaskBase
-#pragma once
-#ifndef SCAFFOLD_GIMMICKCOMMON
-#define SCAFFOLD_GIMMICKCOMMON
+#ifndef GIMMICKCOMMON_H
+#define GIMMICKCOMMON_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
-class GimmickCommon : public atn::TaskBase {
-public:
-    // candidate method names: GetCurrentModel, ScriptTrigger, SetTask, Start, Update
-    virtual void vfunc0();  // slot 0 0x803EC69C
-    virtual void vfunc1();  // slot 1 0x803EDF74
-    virtual void vfunc2();  // slot 2 0x803EDF70
-    virtual void vfunc3();  // slot 3 0x803EDF6C
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x803ECB7C
-    virtual void vfunc6();  // slot 6 0x803ECBCC
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x803EDF5C
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80012A14
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x80012714
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x801B7794
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803ED92C
-    virtual void vfunc26();  // slot 26 0x803EDAF0
+struct __declspec(align(8)) FloatPair {
+    float x;
+    float y;
 };
 
-#endif  // SCAFFOLD_GIMMICKCOMMON
+struct FloatVec3 {
+    FloatPair xy;
+    float z;
+};
+
+namespace Event {
+
+class PoseObj {
+public:
+    virtual ~PoseObj();
+
+    unsigned int mField04;  // +0x04
+    int mField08;           // +0x08
+    FloatVec3 mVec0C;     // +0x0C
+    float mFloats18[6];     // +0x18
+    float mVec30[3];        // +0x30
+    int mField3C;           // +0x3C
+    int mField40;           // +0x40
+    int mField44;           // +0x44
+    int mField48;           // +0x48
+    int mField4C;           // +0x4C
+};
+
+} // namespace Event
+
+struct GimmickParam16 {
+    int mField00;
+    int mField04;
+    int mField08;
+    int mField0C;
+    int mField10;
+    float mFloat14;
+    float mFloat18;
+    float mFloat1C;
+};
+
+class GimmickCommon : public atn::Task {
+public:
+    GimmickCommon(atn::Task* parent, int id, int field4C);
+    virtual ~GimmickCommon();
+
+    virtual bool Slot5();
+    virtual void Slot6();
+    virtual void Slot7();
+    virtual void Slot8(GimmickParam16* param);
+    virtual void Slot9();
+    virtual void Slot10();
+    virtual void Slot11();
+    virtual int Slot12();
+    virtual void Slot13();
+    virtual int Slot14(int* arg);
+    virtual int Slot15();
+    virtual void Slot16(GimmickParam16* param);
+    virtual void Slot17();
+    virtual int Slot18();
+    virtual int Slot19();
+    virtual int Slot20();
+    virtual int Slot21();
+    virtual bool Slot22();
+    virtual int Slot23();
+    virtual void Slot24();
+    virtual void Slot25(atn::Task* arg);
+    virtual void Slot26(int arg);
+
+protected:
+    int CheckCommonState();
+    void MakeNameKey(char* buf);
+
+    int mId;             // +0x48
+    int mField4C;        // +0x4C
+    int mField50;        // +0x50
+    int mState;          // +0x54
+    int mField58;        // +0x58
+    int mField5C;        // +0x5C
+    Event::PoseObj mPoseObj; // +0x60
+    unsigned char mSubB0[0x34]; // +0xB0
+    int* mFieldE4;       // +0xE4
+    int mFieldE8;        // +0xE8
+    int mFieldEC;        // +0xEC
+    atn::Task* mFieldF0; // +0xF0
+};
+
+#endif // GIMMICKCOMMON_H

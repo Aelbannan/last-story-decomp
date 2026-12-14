@@ -1,43 +1,83 @@
-// Auto-generated scaffold for gmk::ShakeCamera
-// primary vtable: 0x8078E180  (27 virtuals)
-// base:    atn::TaskBase
-#pragma once
-#ifndef SCAFFOLD_GMK_SHAKECAMERA
-#define SCAFFOLD_GMK_SHAKECAMERA
+#ifndef GMK_SHAKECAMERA_H
+#define GMK_SHAKECAMERA_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
 
 namespace gmk {
-class ShakeCamera : public atn::TaskBase {
-public:
-    virtual void vfunc0();  // slot 0 0x804214FC
-    virtual void vfunc1();  // slot 1 0x80421554
-    virtual void vfunc2();  // slot 2 0x80421628
-    virtual void vfunc3();  // slot 3 0x80421864
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x803ECB7C
-    virtual void vfunc6();  // slot 6 0x803ECBCC
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x8042157C
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80012A14
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x80421868
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x804218D8
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x80421904
-    virtual void vfunc26();  // slot 26 0x803EDAF0
-};
-}  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_SHAKECAMERA
+struct ShakeCameraModel {
+    unsigned int mField00; // +0x00
+    FloatVec3 mVec04;       // +0x04
+    float mField10;         // +0x10
+    float mField14;         // +0x14
+    unsigned char mPad18[8]; // +0x18
+    int mField20;           // +0x20
+    int mField24;           // +0x24
+    int mField28;           // +0x28
+    unsigned char mPad2C[0x14]; // +0x2C
+    float mField40;         // +0x40
+    float mField44;         // +0x44
+    unsigned char mPad48[0x34]; // +0x48
+    int mField7C;           // +0x7C
+};
+
+struct ShakeCameraGlobal {
+    unsigned char mPad00[0x96C];
+    int mField96C;          // +0x96C
+    int mField970;          // +0x970
+    float mField974;        // +0x974
+    float mField978;        // +0x978
+    unsigned char mPad97C[0x4B68];
+    int mField54E4;       // +0x54E4
+};
+
+class ShakeCamera : public GimmickCommon {
+public:
+    ShakeCamera(atn::Task* parent, int id, int field4C);
+    virtual ~ShakeCamera();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual void Slot8(GimmickParam16* param);
+    virtual int Slot14(int* arg);
+    virtual bool Slot22();
+    virtual void Slot25(atn::Task* arg);
+
+private:
+    ShakeCameraModel* mModel; // +0xF4
+    int mTimer;               // +0xF8
+    float mShakeX;            // +0xFC
+    float mShakeY;            // +0x100
+    int mField104;            // +0x104
+    int mDivisor108;          // +0x108
+    int mField10C;            // +0x10C
+    float mFloat110;          // +0x110
+    float mFloat114;          // +0x114
+};
+
+struct ShakeCameraGlobal2 {
+    unsigned char mPad00[0x34CC];
+    float mField34CC; // +0x34CC
+};
+
+extern ShakeCameraGlobal* gShakeCameraGlobal;
+extern ShakeCameraGlobal2* gShakeCameraGlobal2;
+extern atn::Task* gShakeCameraScriptObject;
+
+double SqrtFloat(double x);
+int GetScriptParamInt(atn::Task* obj, const char* name, int* dest, int a, int def, int c, int d, int e);
+int GetScriptParamFloat(atn::Task* obj, const char* name, float* dest, float minF, float maxF, float defF, int a, int b);
+atn::Task* GetScriptObject(atn::Task* arg, char* nameBuf);
+
+struct ShakeSoundParam {
+    unsigned int mField00;
+    unsigned int mField04;
+};
+
+void PlayShakeSound(ShakeSoundParam* param, const char* name, int a, int b);
+void SetShakeSoundPitch(ShakeSoundParam* param, float pitch, int a);
+void DestroyShakeSound(ShakeSoundParam* param, int a);
+
+} // namespace gmk
+
+#endif // GMK_SHAKECAMERA_H
