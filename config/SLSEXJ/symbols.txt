@@ -22037,7 +22037,6 @@ lbl_807532D0 = .rodata:0x807532D0; // type:object size:0xE data:string
 lbl_807532E0 = .rodata:0x807532E0; // type:object size:0x30
 lbl_80753310 = .rodata:0x80753310; // type:object size:0x8 align:8 data:double
 lbl_80753318 = .rodata:0x80753318; // type:object size:0x11 data:string
-@stringBase0 = .rodata:0x8075332C; // type:object size:0x5C
 lbl_80753388 = .rodata:0x80753388; // type:object size:0xD data:string
 lbl_80753398 = .rodata:0x80753398; // type:object size:0xD data:string
 lbl_807533A8 = .rodata:0x807533A8; // type:object size:0x8 data:4byte
