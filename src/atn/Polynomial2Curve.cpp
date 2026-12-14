@@ -1,18 +1,41 @@
-// Auto-generated scaffold for atn::Polynomial2Curve
-// vtable: 0x807776D0
 #include "atn/Polynomial2Curve.h"
+#include "atn/ConstantCurve.h"
+#include "atn/Polynomial1Curve.h"
 
 namespace atn {
-// slot 0 0x8005D84C
-void Polynomial2Curve::vfunc0() { /* TODO */ }
 
-// slot 1 0x8005DA34
-void Polynomial2Curve::vfunc1() { /* TODO */ }
+Curve* Polynomial2Curve::Integral() {
+    ConstantCurve* pConstant = new ConstantCurve(0.0f);
+    Curve* pOld = m_pIntegral;
+    m_pIntegral = pConstant;
+    if (pOld != 0) {
+        delete pOld->m_pDerivative;
+        delete pOld->m_pIntegral;
+        ::operator delete(pOld);
+    }
+    return m_pIntegral;
+}
 
-// slot 2 0x8005DC54
-void Polynomial2Curve::vfunc2() { /* TODO */ }
+Curve* Polynomial2Curve::Derivative() {
+    Polynomial1Curve* pPolynomial1 = new Polynomial1Curve(mA * 0.5f, mB);
+    Curve* pOld = m_pDerivative;
+    m_pDerivative = pPolynomial1;
+    if (pOld != 0) {
+        delete pOld->m_pDerivative;
+        delete pOld->m_pIntegral;
+        ::operator delete(pOld);
+    }
+    return m_pDerivative;
+}
 
-// slot 3 0x8005DC2C
-void Polynomial2Curve::vfunc3() { /* TODO */ }
+float Polynomial2Curve::Eval(float t) {
+    return mA * (t * t) + mB * t + mC;
+}
+
+void Polynomial2Curve::Scale(float scale) {
+    mA *= scale;
+    mB *= scale;
+    mC *= scale;
+}
 
 }  // namespace atn

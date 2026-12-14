@@ -1,20 +1,24 @@
-// Auto-generated scaffold for atn::ConstantCurve
-// primary vtable: 0x80777730  (4 virtuals)
-// base:    atn::Curve
 #pragma once
-#ifndef SCAFFOLD_ATN_CONSTANTCURVE
-#define SCAFFOLD_ATN_CONSTANTCURVE
+#ifndef ATN_CONSTANTCURVE_H
+#define ATN_CONSTANTCURVE_H
 
 #include "atn/Curve.h"
 
 namespace atn {
-class ConstantCurve : public atn::Curve {
+
+class ConstantCurve : public Curve {
 public:
-    virtual void vfunc0();  // slot 0 0x8005D08C
-    virtual void vfunc1();  // slot 1 0x8005D27C
-    virtual void vfunc2();  // slot 2 0x8005DCB0
-    virtual void vfunc3();  // slot 3 0x8005DCA0
+    ConstantCurve(float value) : mValue(value) {}
+
+    virtual Curve* Integral();
+    virtual Curve* Derivative();
+    virtual float Eval(float t);
+    virtual void Scale(float scale);
+
+private:
+    float mValue;
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_CONSTANTCURVE
+#endif  // ATN_CONSTANTCURVE_H
