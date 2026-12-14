@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Wrapper around GC/1.3.2 mwldeppc.exe to bypass Windows' 512 open-file limit.
+
+Old MSVC6 mwldeppc.exe (GC/1.3.2) fails once the response file exceeds ~500 .o
+files. When needed, this wrapper merges adjacent pure-.text objects using
+powerpc-eabi-ld -r, strips the concatenated .comment/.note.split sections, and
+runs `dtk elf fixup` so mwld receives clean Metrowerks metadata and produces a
+byte-exact DOL.
+"""
+
+from __future__ import annotations
+
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+ALLOWED_TEXT_ONLY = {
+    "",
+    ".text",
+    ".rela.text",
+    ".symtab",
+    ".strtab",
+    ".shstrtab",
+    ".comment",
+    ".note.split",
+}
+THRESHOLD = 450
+
+
+def is_text_only(path: Path) -> bool:
+    d = path.read_bytes()
+    if len(d) < 52 or d[:4] != b"\x7fELF":
+        return False
+    e_shoff, _, _, _, _, e_shentsize, e_shnum, e_shstrndx = struct.unpack_from(">IIHHHHHH", d, 32)
+    shstr_off = struct.unpack_from(">I", d, e_shoff + e_shstrndx * e_shentsize + 16)[0]
+    for i in range(e_shnum):
+        noff = shstr_off + struct.unpack_from(">I", d, e_shoff + i * e_shentsize)[0]
+        end = d.find(b"\x00", noff)
+        name = d[noff:end].decode("latin1")
+        if name not in ALLOWED_TEXT_ONLY:
+            return False
+    return True
+
+
+def main() -> int:
+    # Expected invocation:
+    #   mwld_wrap.py <mwld> <ld> <objcopy> <dtk> -- <mwld args...>
+    sep = sys.argv.index("--")
+    mwld, ld, objcopy, dtk = sys.argv[1:sep]
+    mwld_args = sys.argv[sep + 1 :]
+
+    rsp_idx = next((i for i, a in enumerate(mwld_args) if a.startswith("@")), None)
+    if rsp_idx is None:
+        return subprocess.run([mwld, *mwld_args]).returncode
+
+    rsp_path = Path(mwld_args[rsp_idx][1:])
+    objs = [l.strip() for l in rsp_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    if len(objs) <= THRESHOLD:
+        return subprocess.run([mwld, *mwld_args]).returncode
+
+    chunk_dir = rsp_path.parent / "mwld_chunks"
+    chunk_dir.mkdir(parents=True, exist_ok=True)
+    final_objs = []
+    run = []
+    cid = 0
+
+    def flush() -> None:
+        nonlocal run, cid
+        if not run:
+            return
+        if len(run) == 1:
+            final_objs.append(run[0])
+        else:
+            out_o = chunk_dir / f"t_{cid}.o"
+            cid += 1
+            subprocess.run([ld, "-r", "-o", str(out_o), *run], check=True)
+            subprocess.run([objcopy, "-R", ".comment", "-R", ".note.split", str(out_o)], check=True)
+            subprocess.run([dtk, "elf", "fixup", str(out_o), str(out_o)], check=True)
+            final_objs.append(str(out_o))
+        run = []
+
+    for o in objs:
+        if is_text_only(Path(o)):
+            run.append(o)
+        else:
+            flush()
+            final_objs.append(o)
+    flush()
+
+    merged_rsp = chunk_dir / (rsp_path.name + ".merged")
+    merged_rsp.write_text("\n".join(final_objs) + "\n", encoding="utf-8")
+    new_args = list(mwld_args)
+    new_args[rsp_idx] = f"@{merged_rsp}"
+    return subprocess.run([mwld, *new_args]).returncode
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

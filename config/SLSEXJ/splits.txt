@@ -223,6 +223,9 @@ snd/SoundArchive.cpp:
 nw4r/snd/SoundArchivePlayer.cpp:
 	.text       start:0x8059EB20 end:0x805A1F30
 
+revolution/esp/esp.c:
+	.text       start:0x805BFAC0 end:0x805C00E0
+
 homebutton/GroupAnmController.cpp:
 	.text       start:0x805C0140 end:0x805C02F0
 
@@ -244,17 +247,233 @@ nw4hbm/ut/TagProcessorBase_char_.cpp:
 nw4hbm/ut/TagProcessorBase_wchar_t_.cpp:
 	.text       start:0x805DAD20 end:0x805DB0F4
 
+revolution/exi/EXIUart.c:
+	.text       start:0x805E9390 end:0x805E96CC
+
+revolution/os/OSAlloc.c:
+	.text       start:0x805EC950 end:0x805ECB78
+
+revolution/os/OSAudioSystem.c:
+	.text       start:0x805ECC80 end:0x805ED140
+
+revolution/os/OSCache.c:
+	.text       start:0x805ED160 end:0x805ED454
+
+revolution/os/OSContext.c:
+	.text       start:0x805ED800 end:0x805EE084
+
+revolution/os/OSFatal.c:
+	.text       start:0x805F02A0 end:0x805F05A8
+
+revolution/os/OSFont.c:
+	.text       start:0x805F0BA0 end:0x805F1E78
+
+revolution/os/OSMessage.c:
+	.text       start:0x805F2670 end:0x805F2950
+
+revolution/os/OSMemory.c:
+	.text       start:0x805F2980 end:0x805F30EC
+
+revolution/os/OSMutex.c:
+	.text       start:0x805F30F0 end:0x805F334C
+
 os/OSReset.c:
 	.text       start:0x805F38A0 end:0x805F3DEC
+
+revolution/os/OSRtc.c:
+	.text       start:0x805F4130 end:0x805F48A0
+
+revolution/os/OSSync.c:
+	.text       start:0x805F48A0 end:0x805F4920
+
+revolution/os/OSThread.c:
+	.text       start:0x805F4C30 end:0x805F5E58
+
+revolution/os/OSTime.c:
+	.text       start:0x805F5F90 end:0x805F63BC
 
 os/OSStateTM.c:
 	.text       start:0x805F6BF0 end:0x805F7034
 
+revolution/os/OSPlayRecord.c:
+	.text       start:0x805F7510 end:0x805F775C
+
+revolution/os/OSStateFlags.c:
+	.text       start:0x805F7760 end:0x805F7978
+
+revolution/os/OSNandbootInfo.c:
+	.text       start:0x805F7A40 end:0x805F7C48
+
 os/OSPlayTime.c:
 	.text       start:0x805F82D0 end:0x805F8428
 
+revolution/os/__ppc_eabi_init.c:
+	.text       start:0x805F88E0 end:0x805F897C
+
+revolution/mtx/mtx.c:
+	.text       start:0x805F8980 end:0x805F9234
+
+revolution/mtx/mtx44.c:
+	.text       start:0x805F94B0 end:0x805F9638
+
+revolution/mtx/vec.c:
+	.text       start:0x805F98D0 end:0x805F99EC
+
 dvdfs.c:
 	.text       start:0x805F9EF0 end:0x805FA6F8
+
+revolution/dvd/dvdqueue.c:
+	.text       start:0x805FF4F0 end:0x805FF770
+
+revolution/dvd/dvderror.c:
+	.text       start:0x805FF770 end:0x80600188
+
+revolution/dvd/dvd_broadway.c:
+	.text       start:0x80600680 end:0x80600850
+
+revolution/vi/vi.c:
+	.text       start:0x80603780 end:0x80605698
+
+revolution/vi/i2c.c:
+	.text       start:0x806056D0 end:0x80605FE4
+
+revolution/vi/vi3in1.c:
+	.text       start:0x80605FF0 end:0x80607288
+
+revolution/ax/AXAlloc.c:
+	.text       start:0x80607EB0 end:0x806082CC
+
+revolution/ax/AXSPB.c:
+	.text       start:0x80609EC0 end:0x8060A2DC
+
+revolution/ax/AXVPB.c:
+	.text       start:0x8060A2F0 end:0x8060AFB8
+
+revolution/axfx/AXFXReverbHiExp.c:
+	.text       start:0x8060B320 end:0x8060BFA4
+
+revolution/axfx/AXFXDelayExp.c:
+	.text       start:0x8060BFB0 end:0x8060CA74
+
+revolution/axfx/AXFXDelayExpDpl2.c:
+	.text       start:0x8060CA80 end:0x8060D348
+
+revolution/axfx/AXFXReverbStdExp.c:
+	.text       start:0x8060D6C0 end:0x8060E07C
+
+revolution/axfx/AXFXReverbStdExpDpl2.c:
+	.text       start:0x8060E0E0 end:0x8060EDF0
+
+revolution/dsp/dsp.c:
+	.text       start:0x80610570 end:0x8061076C
+
+revolution/dsp/dsp_task.c:
+	.text       start:0x806107C0 end:0x80611058
+
+revolution/gx/GXInit.c:
+	.text       start:0x80611060 end:0x806121F0
+
+revolution/gx/GXAttr.c:
+	.text       start:0x80613300 end:0x80613BD4
+
+revolution/gx/GXGeometry.c:
+	.text       start:0x806148E0 end:0x80614B14
+
+revolution/gx/GXFrameBuf.c:
+	.text       start:0x80614C80 end:0x806156F8
+
+revolution/gx/GXTev.c:
+	.text       start:0x80617340 end:0x80617A04
+
+revolution/gx/GXPixel.c:
+	.text       start:0x80617A10 end:0x80618030
+
+revolution/gx/GXTransform.c:
+	.text       start:0x80618290 end:0x80618728
+
+revolution/mem/mem_expHeap.c:
+	.text       start:0x80619600 end:0x80619B74
+
+revolution/mem/mem_frameHeap.c:
+	.text       start:0x80619CB0 end:0x80619F30
+
+revolution/euart/euart.c:
+	.text       start:0x8061A250 end:0x8061A5D0
+
+revolution/ipc/ipcMain.c:
+	.text       start:0x8061BCA0 end:0x8061BD38
+
+revolution/ipc/memory.c:
+	.text       start:0x8061D7F0 end:0x8061DD18
+
+revolution/nand/NANDCheck.c:
+	.text       start:0x80622260 end:0x80622544
+
+revolution/bte/gki/gki_buffer.c:
+	.text       start:0x806265D0 end:0x80627A68
+
+revolution/bte/gki/gki_time.c:
+	.text       start:0x80627A70 end:0x80627FF4
+
+revolution/bte/hci/hcisu_h2.c:
+	.text       start:0x80628330 end:0x806289CC
+
+revolution/bte/main/bte_hcisu.c:
+	.text       start:0x80629650 end:0x80629704
+
+revolution/bte/main/bte_main.c:
+	.text       start:0x806298F0 end:0x80629A60
+
+revolution/bte/main/btu_task1.c:
+	.text       start:0x80629A60 end:0x80629E90
+
+revolution/bte/bta/sys/bd.c:
+	.text       start:0x80629EA4 end:0x80629F78
+
+revolution/bte/bta/sys/bta_sys_conn.c:
+	.text       start:0x80629FA8 end:0x8062A1CC
+
+revolution/bte/bta/sys/bta_sys_main.c:
+	.text       start:0x8062A1CC end:0x8062A408
+
+revolution/bte/bta/sys/ptim.c:
+	.text       start:0x8062A410 end:0x8062A5F0
+
+revolution/bte/bta/dm/bta_dm_main.c:
+	.text       start:0x8062CDDC end:0x8062CF3C
+
+revolution/bte/stack/btm/btm_dev.c:
+	.text       start:0x80631EA8 end:0x80631FE8
+
+revolution/bte/stack/btm/btm_devctl.c:
+	.text       start:0x80632180 end:0x80633B08
+
+revolution/bte/stack/btm/btm_discovery.c:
+	.text       start:0x80633B08 end:0x80633C38
+
+revolution/bte/stack/gap/gap_utils.c:
+	.text       start:0x8063C300 end:0x8063C72C
+
+revolution/bte/stack/l2cap/l2c_api.c:
+	.text       start:0x80642310 end:0x80642D3C
+
+revolution/bte/stack/rfcomm/port_utils.c:
+	.text       start:0x80649864 end:0x80649AF4
+
+revolution/bte/stack/rfcomm/rfc_l2cap_if.c:
+	.text       start:0x80649D3C end:0x8064A5F4
+
+revolution/bte/stack/rfcomm/rfc_port_if.c:
+	.text       start:0x8064C3D8 end:0x8064C904
+
+revolution/bte/stack/sdp/sdp_db.c:
+	.text       start:0x8064F594 end:0x8064F924
+
+revolution/bte/stack/sdp/sdp_main.c:
+	.text       start:0x80651B84 end:0x80652044
+
+revolution/tpl/TPL.c:
+	.text       start:0x80653DA0 end:0x80653EE0
 
 std/ios_base/failure.cpp:
 	extab       start:0x8000674C end:0x800067F4

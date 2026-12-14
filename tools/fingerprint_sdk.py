@@ -284,6 +284,10 @@ def cmd_compile_and_match(args: argparse.Namespace) -> int:
     ]
     for inc in args.include:
         base_flags.extend(["-i", str(inc)])
+    for d in args.define:
+        base_flags.append(f"-D{d}")
+    if args.lang:
+        base_flags.extend(["-lang", args.lang])
     if args.extra_flags:
         base_flags.extend(args.extra_flags)
 
@@ -330,6 +334,8 @@ def main() -> int:
     p_cm = sub.add_parser("compile-and-match", help="Compile reference C/C++ sources and match against target")
     p_cm.add_argument("ref_src_dir", type=Path)
     p_cm.add_argument("-I", "--include", action="append", default=[], help="Include directory")
+    p_cm.add_argument("-D", "--define", action="append", default=[], help="Preprocessor define (e.g. -D _REVOLUTION)")
+    p_cm.add_argument("--lang", default=None, help="Language mode (e.g. c99)")
     p_cm.add_argument("--mw", default="Wii/1.3", help="Compiler version (default: Wii/1.3)")
     p_cm.add_argument("--obj-out", type=Path, default=Path("build/ref_objs"))
     p_cm.add_argument("--out", type=Path, default=Path("build/sdk_matches.json"))

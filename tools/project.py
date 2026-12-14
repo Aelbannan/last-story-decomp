@@ -691,8 +691,23 @@ def generate_build_ninja(
 
     # MWLD
     mwld = compiler_path / "mwldeppc.exe"
-    mwld_cmd = f"{wrapper_cmd}{mwld} $ldflags -o $out @$out.rsp"
-    mwld_implicit: List[Optional[Path]] = [compilers_implicit or mwld, wrapper_implicit]
+    mwld_wrap = config.tools_dir / "mwld_wrap.py"
+    gnu_ld = binutils / f"powerpc-eabi-ld{EXE}"
+    gnu_objcopy = binutils / f"powerpc-eabi-objcopy{EXE}"
+    if os.name == "nt" and mwld_wrap.exists():
+        mwld_cmd = (
+            f"$python {mwld_wrap} {mwld} {gnu_ld} {gnu_objcopy} {dtk} -- "
+            f"$ldflags -o $out @$out.rsp"
+        )
+        mwld_implicit: List[Optional[Path]] = [
+            compilers_implicit or mwld,
+            binutils_implicit or gnu_ld,
+            dtk,
+            mwld_wrap,
+        ]
+    else:
+        mwld_cmd = f"{wrapper_cmd}{mwld} $ldflags -o $out @$out.rsp"
+        mwld_implicit = [compilers_implicit or mwld, wrapper_implicit]
 
     # GNU as
     gnu_as = binutils / f"powerpc-eabi-as{EXE}"

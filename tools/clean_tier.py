@@ -49,6 +49,9 @@ def main() -> int:
     clean_bytes = 0
     dirty_funcs = 0
     dirty_bytes = 0
+    vendored_tus = 0
+    vendored_funcs = 0
+    vendored_bytes = 0
 
     for unit in data.get("units", []):
         m = unit.get("measures") or {}
@@ -62,6 +65,11 @@ def main() -> int:
         if not src_str:
             continue
         src_path = Path(src_str)
+        if src_path.parts and src_path.parts[0] == "libs":
+            vendored_tus += 1
+            vendored_funcs += mf
+            vendored_bytes += mc
+            continue
         hdr_path = corresponding_header(src_path)
 
         total_matched_tus += 1
@@ -81,9 +89,11 @@ def main() -> int:
             clean_bytes += mc
 
     print("Clean Tier Summary:")
-    print(f"  Matched TUs : {total_matched_tus} ({clean_tus} clean, {len(dirty_tus)} dirty)")
-    print(f"  Clean code  : {clean_funcs} functions / {clean_bytes:,} bytes")
-    print(f"  Dirty code  : {dirty_funcs} functions / {dirty_bytes:,} bytes")
+    print(f"  Project TUs  : {total_matched_tus} ({clean_tus} clean, {len(dirty_tus)} dirty)")
+    print(f"  Clean code   : {clean_funcs} functions / {clean_bytes:,} bytes")
+    print(f"  Dirty code   : {dirty_funcs} functions / {dirty_bytes:,} bytes")
+    if vendored_tus:
+        print(f"  Vendored SDK : {vendored_tus} TUs / {vendored_funcs} functions / {vendored_bytes:,} bytes (libs/)")
 
     if dirty_tus:
         print("\nDirty matched TUs:")
