@@ -530,9 +530,9 @@ config.libs.append({
     "cflags": cflags_base,
     "progress_category": "sdk",
     "objects": [
-        Object(NonMatching, "nw4r/snd/SoundArchivePlayer.cpp"),
-        Object(NonMatching, "snd/DvdSoundArchive.cpp"),
-        Object(NonMatching, "snd/SoundArchive.cpp"),
+        Object(NonMatching, "nw4r/snd/SoundArchivePlayer.cpp", extra_cflags=['-i libs/nw4r/include']),
+        Object(NonMatching, "snd/DvdSoundArchive.cpp", extra_cflags=['-i libs/nw4r/include']),
+        Object(NonMatching, "snd/SoundArchive.cpp", extra_cflags=['-i libs/nw4r/include']),
     ],
 })
 config.libs.append({
