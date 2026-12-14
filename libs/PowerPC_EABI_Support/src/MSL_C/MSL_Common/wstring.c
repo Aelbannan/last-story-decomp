@@ -49,8 +49,20 @@ wchar_t* wcsncpy(wchar_t* dest, const wchar_t* src, size_t num) {
 //void wcsncpy_s(){
 //}
 
-//wchar_t* wcscat(wchar_t*, const wchar_t*){
-//}
+wchar_t* wcscat(wchar_t* dest, const wchar_t* src) {
+    const wchar_t* p = src - 1;
+    wchar_t* q = dest - 1;
+
+    while(*++q)
+        ;
+
+    q--;
+
+    while(*++q = *++p)
+        ;
+
+    return dest;
+}
 
 //void wcscat_s(){
 //}
@@ -71,9 +83,18 @@ int wcscmp(const wchar_t* str1, const wchar_t* str2) {
     return (int)c1 - (int)c2;
 }
 
-//not present in the retail binary; kept commented out for reference
-//void wcsncmp(){
-//}
+int wcsncmp(const wchar_t* str1, const wchar_t* str2, size_t num) {
+    const wchar_t* p1 = str1 - 1;
+    const wchar_t* p2 = str2 - 1;
+    wchar_t c1, c2;
+
+    num++;
+
+    while(--num)
+        if((c1 = *++p1) != (c2 = *++p2)) return (int)c1 - (int)c2;
+        else if(!c1) break;
+    return 0;
+}
 
 wchar_t* wcschr(const wchar_t* s, wchar_t c) {
     const wchar_t* p = s - 1;

@@ -3,56 +3,6 @@
 #define K1 0x80808080
 #define K2 0xFEFEFEFF
 
-//thanks metrowerks very cool
-char* strcpy(char* dst, const char* src) {
-    register u8 *destb, *fromb;
-    register u32 w, t, align;
-
-    fromb = (u8*)src;
-    destb = (u8*)dst;
-
-    if((align = ((int)fromb & 3)) != ((int)destb & 3)) {
-        goto bytecopy;
-    }
-
-    if(align) {
-        if((*destb = *fromb) == 0) return (dst);
-        for(align = 3 - align; align; align--) {
-            if((*(++destb) = *(++fromb)) == 0) return (dst);
-        }
-        ++destb;
-        ++fromb;
-    }
-
-    w = *((int*)(fromb));
-
-    t = w + K2;
-    t &= ~w;
-    t &= K1;
-    if(t) goto bytecopy;
-    --((int*)(destb));
-
-    do {
-        *(++((int*)(destb))) = w;
-        w = *(++((int*)(fromb)));
-
-        t = w + K2;
-        t &= ~w;
-        t &= K1;
-        if(t) goto adjust;
-    } while(1);
-
-adjust:
-    ++((int*)(destb));
-bytecopy:
-    if((*destb = *fromb) == 0) return dst;
-    do {
-        if((*(++destb) = *(++fromb)) == 0) return dst;
-    } while(1);
-
-    return dst;
-}
-
 char* strncpy(char* dst, const char* src, size_t n) {
     const unsigned char* p = (const unsigned char*)src - 1;
     unsigned char* q = (unsigned char*)dst - 1;
@@ -201,6 +151,43 @@ char* strchr(const char* str, int chr) {
     return (c ? 0 : (char*)p);
 }
 
+char* strrchr(const char* str, int chr) {
+    const u8* p = (const u8*)str - 1;
+    u32 c = (chr & 0xFF);
+    u32 ch;
+    char* result = NULL;
+
+    while(ch = *++p)
+        if(ch == c) result = (char*)p;
+
+    if(result)
+        return result;
+
+    return (c ? NULL : (char*)p);
+}
+
+size_t strcspn(const char* str, const char* reject) {
+    u8 table[32];
+    const u8* p = (const u8*)reject - 1;
+    const u8* q;
+    u8 c;
+    u32* t = (u32*)table;
+    int i;
+
+    for(i = 0; i < 8; i++)
+        t[i] = 0;
+
+    while(c = *++p)
+        table[c >> 3] |= (u8)(1 << (c & 7));
+
+    q = (const u8*)str - 1;
+
+    while(c = *++q)
+        if(table[c >> 3] & (u8)(1 << (c & 7)))
+            break;
+
+    return (size_t)(q - (const u8*)str);
+}
 char* strstr(const char* str, const char* pat) {
     u8* s1 = (u8*)str - 1;
     u8* p1 = (u8*)pat - 1;
@@ -222,3 +209,53 @@ char* strstr(const char* str, const char* pat) {
 
     return NULL;
 }
+//thanks metrowerks very cool
+char* strcpy(char* dst, const char* src) {
+    register u8 *destb, *fromb;
+    register u32 w, t, align;
+
+    fromb = (u8*)src;
+    destb = (u8*)dst;
+
+    if((align = ((int)fromb & 3)) != ((int)destb & 3)) {
+        goto bytecopy;
+    }
+
+    if(align) {
+        if((*destb = *fromb) == 0) return (dst);
+        for(align = 3 - align; align; align--) {
+            if((*(++destb) = *(++fromb)) == 0) return (dst);
+        }
+        ++destb;
+        ++fromb;
+    }
+
+    w = *((int*)(fromb));
+
+    t = w + K2;
+    t &= ~w;
+    t &= K1;
+    if(t) goto bytecopy;
+    --((int*)(destb));
+
+    do {
+        *(++((int*)(destb))) = w;
+        w = *(++((int*)(fromb)));
+
+        t = w + K2;
+        t &= ~w;
+        t &= K1;
+        if(t) goto adjust;
+    } while(1);
+
+adjust:
+    ++((int*)(destb));
+bytecopy:
+    if((*destb = *fromb) == 0) return dst;
+    do {
+        if((*(++destb) = *(++fromb)) == 0) return dst;
+    } while(1);
+
+    return dst;
+}
+

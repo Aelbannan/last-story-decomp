@@ -37,7 +37,7 @@ typedef struct {
 #define set_char_map(map, ch) map[(unsigned char)ch >> 3] |= (1 << (ch & 7))
 #define tst_char_map(map, ch) (map[(unsigned char)ch >> 3] & (1 << (ch & 7)))
 
-static const char* parse_format(const char* format_string, scan_format* format) {
+static const char* parse_format_80680D20(const char* format_string, scan_format* format) {
     const char* s = format_string;
     int c;
     int flag_found, invert;
@@ -311,7 +311,7 @@ static int __sformatter(int (*ReadProc)(void*, int, int), void* ReadProcArg, con
             continue;
         }
 
-        format_ptr = parse_format(format_ptr, &format);
+        format_ptr = parse_format_80680D20(format_ptr, &format);
 
         if(!format.suppress_assignment && format.conversion_char != '%') {
             arg_ptr = va_arg(arg, char*);
