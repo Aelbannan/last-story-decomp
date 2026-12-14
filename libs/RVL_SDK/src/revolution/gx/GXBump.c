@@ -1,5 +1,20 @@
 #include <revolution/GX.h>
 
+void GXSetTevDirect(GXTevStageID stage) {
+    GXSetTevIndirect(stage, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_NONE, GX_ITM_OFF,
+                     GX_ITW_OFF, GX_ITW_OFF, FALSE, FALSE, GX_ITBA_OFF);
+}
+
+void GXSetTevIndWarp(GXTevStageID tev_stage, GXIndTexStageID ind_stage,
+                     GXBool signed_offsets, GXBool replace_mode,
+                     GXIndTexMtxID matrix_sel) {
+    GXIndTexWrap wrap = replace_mode ? GX_ITW_0 : GX_ITW_OFF;
+    GXIndTexBiasSel bias = signed_offsets ? GX_ITB_STU : GX_ITB_NONE;
+
+    GXSetTevIndirect(tev_stage, ind_stage, GX_ITF_8, bias, matrix_sel, wrap,
+                     wrap, FALSE, FALSE, GX_ITBA_OFF);
+}
+
 void GXSetTevIndirect(GXTevStageID tevStage, GXIndTexStageID texStage,
                       GXIndTexFormat texFmt, GXIndTexBiasSel biasSel,
                       GXIndTexMtxID mtxId, GXIndTexWrap wrapS,
@@ -161,21 +176,6 @@ void GXSetNumIndStages(u8 num) {
     GX_BP_SET_GENMODE_NUMINDSTAGES(gxdt->genMode, num);
     gxdt->gxDirtyFlags |= GX_DIRTY_BP_MASK;
     gxdt->gxDirtyFlags |= GX_DIRTY_GEN_MODE;
-}
-
-void GXSetTevDirect(GXTevStageID stage) {
-    GXSetTevIndirect(stage, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_NONE, GX_ITM_OFF,
-                     GX_ITW_OFF, GX_ITW_OFF, FALSE, FALSE, GX_ITBA_OFF);
-}
-
-void GXSetTevIndWarp(GXTevStageID tev_stage, GXIndTexStageID ind_stage,
-                     GXBool signed_offsets, GXBool replace_mode,
-                     GXIndTexMtxID matrix_sel) {
-    GXIndTexWrap wrap = replace_mode ? GX_ITW_0 : GX_ITW_OFF;
-    GXIndTexBiasSel bias = signed_offsets ? GX_ITB_STU : GX_ITB_NONE;
-
-    GXSetTevIndirect(tev_stage, ind_stage, GX_ITF_8, bias, matrix_sel, wrap,
-                     wrap, FALSE, FALSE, GX_ITBA_OFF);
 }
 
 void __GXUpdateBPMask(void) {}
