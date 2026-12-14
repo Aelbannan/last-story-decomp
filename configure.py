@@ -588,9 +588,6 @@ config.libs.append({
     "progress_category": "sdk",
     "objects": [
         Object(NonMatching, "homebutton/GroupAnmController.cpp"),
-        Object(NonMatching, "nw4hbm/lyt/AnimTransformBasic.cpp"),
-        Object(NonMatching, "nw4hbm/lyt/Layout.cpp"),
-        Object(NonMatching, "nw4hbm/lyt/Material.cpp"),
         Object(NonMatching, "nw4hbm/ut/TagProcessorBase_char_.cpp"),
         Object(NonMatching, "nw4hbm/ut/TagProcessorBase_wchar_t_.cpp"),
     ],
@@ -850,6 +847,13 @@ config.libs.append({
         Object(NonMatching, "nw4hbm/ut/ut_CharWriter.cpp"),
         Object(NonMatching, "nw4hbm/ut/ut_ResFontBase.cpp"),
         Object(NonMatching, "nw4hbm/ut/ut_TextWriterBase.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_animation.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_layout.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_material.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_pane.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_picture.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_textBox.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_window.cpp"),
     ],
 })
 config.libs.append({

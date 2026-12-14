@@ -493,8 +493,8 @@ revolution/esp/esp.c:
 homebutton/GroupAnmController.cpp:
 	.text       start:0x805C0140 end:0x805C02F0
 
-nw4hbm/lyt/AnimTransformBasic.cpp:
-	.text       start:0x805CCBF0 end:0x805CD448
+nw4hbm/lyt/lyt_animation.cpp:
+	.text       start:0x805CC8E0 end:0x805CD488
 
 nw4hbm/lyt/lyt_common.cpp:
 	.text       start:0x805CD9B0 end:0x805CE830
@@ -502,11 +502,23 @@ nw4hbm/lyt/lyt_common.cpp:
 lyt/lyt_group.cpp:
 	.text       start:0x805CEB80 end:0x805CEC3C
 
-nw4hbm/lyt/Layout.cpp:
-	.text       start:0x805CEE20 end:0x805CF6D8
+nw4hbm/lyt/lyt_layout.cpp:
+	.text       start:0x805CEC40 end:0x805CF8E0
 
-nw4hbm/lyt/Material.cpp:
-	.text       start:0x805D0DB0 end:0x805D2A3C
+nw4hbm/lyt/lyt_material.cpp:
+	.text       start:0x805CF8E0 end:0x805D2B50
+
+nw4hbm/lyt/lyt_pane.cpp:
+	.text       start:0x805D2B50 end:0x805D3CA0
+
+nw4hbm/lyt/lyt_picture.cpp:
+	.text       start:0x805D3CA0 end:0x805D4260
+
+nw4hbm/lyt/lyt_textBox.cpp:
+	.text       start:0x805D4260 end:0x805D56B0
+
+nw4hbm/lyt/lyt_window.cpp:
+	.text       start:0x805D56B0 end:0x805D7CE0
 
 ut/ut_CharStrmReader.cpp:
 	.text       start:0x805D8010 end:0x805D80CC
