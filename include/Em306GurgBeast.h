@@ -78,6 +78,10 @@ public:
     virtual void vfunc66();  // slot 66 0x805A4F5C
     virtual void vfunc67();  // slot 67 0x805A4F70
     virtual void vfunc68();  // slot 68 0x805A4F84
+
+private:
+    unsigned char mPad18[0x14E8 - 0x18];
+    Em306GurgBeast* mField14E8;
 };
 
 #endif  // SCAFFOLD_EM306GURGBEAST

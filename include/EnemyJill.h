@@ -69,6 +69,10 @@ public:
     virtual void vfunc57();  // slot 57 0x800EA9D4
     virtual void vfunc58();  // slot 58 0x800EACEC
     virtual void vfunc59();  // slot 59 0x80180594
+
+private:
+    unsigned char mPad18[0x7D4 - 0x18];
+    int mField7D4;
 };
 
 #endif  // SCAFFOLD_ENEMYJILL

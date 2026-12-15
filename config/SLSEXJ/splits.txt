@@ -548,20 +548,47 @@ std/num_put_char__std/ostreambuf_iterator_char__std/_0e2c2231.cpp:
 std/numpunct_char_.cpp:
 	.text       start:0x8024069C end:0x80243700
 
+Em203GreaterDaemonDraw.cpp:
+	.text       start:0x80289974 end:0x80289978
+
 Em203GreaterDaemon.cpp:
 	.text       start:0x80293694 end:0x802936B4
+
+Em203GreaterDaemonFloat.cpp:
+	.text       start:0x80293730 end:0x80293738
 
 Em203GreaterDaemonRed.cpp:
 	.text       start:0x8029CA54 end:0x8029CA84
 
+Em203GreaterDaemonRedMp.cpp:
+	.text       start:0x802A46E0 end:0x802A46E4
+
+Em203GreaterDaemonRedMpVfunc64.cpp:
+	.text       start:0x802A49C4 end:0x802A49C8
+
 Em204Mulue.cpp:
 	.text       start:0x802A7118 end:0x802A711C
+
+Em204MulueQuery.cpp:
+	.text       start:0x802A8140 end:0x802A8148
+
+Em204BigMulueDraw.cpp:
+	.text       start:0x802ADE54 end:0x802ADE58
 
 Em204BigMulue.cpp:
 	.text       start:0x802B12C4 end:0x802B12CC
 
+Em204BigMulueFloat.cpp:
+	.text       start:0x802B21F4 end:0x802B21FC
+
 Em204MulueMp.cpp:
 	.text       start:0x802B43C0 end:0x802B43C8
+
+Em303KrakenFoot.cpp:
+	.text       start:0x802E2E84 end:0x802E2E88
+
+Em303KrakenFootMpDraw.cpp:
+	.text       start:0x802E61BC end:0x802E61D0
 
 Em303KrakenFootMp.cpp:
 	.text       start:0x802E711C end:0x802E7120
@@ -569,8 +596,17 @@ Em303KrakenFootMp.cpp:
 Em305Vampire.cpp:
 	.text       start:0x802EC660 end:0x802EC670
 
+Em305VampireMpVfunc61.cpp:
+	.text       start:0x802ED82C end:0x802ED830
+
 Em305VampireMp.cpp:
 	.text       start:0x802EE600 end:0x802EE604
+
+Em306GurgBeastDraw.cpp:
+	.text       start:0x802EEFE0 end:0x802EF01C
+
+Em308InvertCrabDraw.cpp:
+	.text       start:0x802F2AF4 end:0x802F2AF8
 
 Em308InvertCrab.cpp:
 	.text       start:0x802F3394 end:0x802F33A0
@@ -581,8 +617,14 @@ Em308InvertCrabGetters.cpp:
 Em308ParmCrab.cpp:
 	.text       start:0x802FC840 end:0x802FC850
 
+Em309GhoulSimpleDraw.cpp:
+	.text       start:0x803066F0 end:0x803066F4
+
 Em309GhoulSimple.cpp:
 	.text       start:0x8030A074 end:0x8030A07C
+
+Em316LastLaser.cpp:
+	.text       start:0x8031C530 end:0x8031C534
 
 Em403WarLion.cpp:
 	.text       start:0x8032C4F8 end:0x8032C52C
@@ -590,8 +632,26 @@ Em403WarLion.cpp:
 EnemyFieldMagician.cpp:
 	.text       start:0x8032DDC8 end:0x8032DDD0
 
+EnemyJill.cpp:
+	.text       start:0x8032ECB8 end:0x8032ECBC
+
+EnemyJillVfunc15.cpp:
+	.text       start:0x8032EF2C end:0x8032EF38
+
+EnemyLizerdBladeDraw.cpp:
+	.text       start:0x803349D8 end:0x803349EC
+
+EnemyLizerdBlade.cpp:
+	.text       start:0x80334A64 end:0x80334ACC
+
+EnemyQuarkSecond.cpp:
+	.text       start:0x80345154 end:0x8034515C
+
 EnemyQuarkStand.cpp:
 	.text       start:0x80354378 end:0x80354398
+
+EnemySeaLizerd.cpp:
+	.text       start:0x80355938 end:0x8035598C
 
 EquipItemData.cpp:
 	.text       start:0x803639A0 end:0x80363C28

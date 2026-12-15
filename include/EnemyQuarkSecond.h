@@ -62,7 +62,7 @@ public:
     virtual void vfunc50();  // slot 50 0x8017C4C4
     virtual void vfunc51();  // slot 51 0x800EF2B4
     virtual void vfunc52();  // slot 52 0x80344E88
-    virtual void vfunc53();  // slot 53 0x80345154
+    virtual float vfunc53();  // slot 53 0x80345154
     virtual void vfunc54();  // slot 54 0x800EF080
     virtual void vfunc55();  // slot 55 0x800EE4D8
     virtual void vfunc56();  // slot 56 0x800EAFD4

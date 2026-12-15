@@ -56,7 +56,7 @@ public:
     virtual void vfunc44();  // slot 44 0x8017B0F8
     virtual void vfunc45();  // slot 45 0x800EF308
     virtual void vfunc46();  // slot 46 0x800EF304
-    virtual void vfunc47();  // slot 47 0x80334AB0
+    virtual bool vfunc47();  // slot 47 0x80334AB0
     virtual void vfunc48();  // slot 48 0x800EF2F0
     virtual void vfunc49();  // slot 49 0x8017BDDC
     virtual void vfunc50();  // slot 50 0x8017C4C4
@@ -69,6 +69,12 @@ public:
     virtual void vfunc57();  // slot 57 0x800EA9D4
     virtual void vfunc58();  // slot 58 0x800EACEC
     virtual void vfunc59();  // slot 59 0x80180594
+
+private:
+    unsigned char mPad18[0x55C - 0x18];
+    int mField55C;
+    unsigned char mPad560[0x58C - 0x560];
+    int mField58C;
 };
 
 #endif  // SCAFFOLD_ENEMYLIZERDBLADE

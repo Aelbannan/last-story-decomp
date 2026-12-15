@@ -78,6 +78,10 @@ public:
     virtual void vfunc66();  // slot 66 0x802E8438
     virtual void vfunc67();  // slot 67 0x802E8454
     virtual void vfunc68();  // slot 68 0x805A4F84
+
+private:
+    unsigned char mPad18[0x58C - 0x18];
+    int mField58C;
 };
 
 #endif  // SCAFFOLD_EM303KRAKENFOOTMP

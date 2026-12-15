@@ -56,7 +56,7 @@ public:
     virtual void vfunc44();  // slot 44 0x8017B0F8
     virtual void vfunc45();  // slot 45 0x800EF308
     virtual void vfunc46();  // slot 46 0x800EF304
-    virtual void vfunc47();  // slot 47 0x80355938
+    virtual bool vfunc47();  // slot 47 0x80355938
     virtual void vfunc48();  // slot 48 0x800EF2F0
     virtual void vfunc49();  // slot 49 0x8017BDDC
     virtual void vfunc50();  // slot 50 0x8017C4C4
@@ -64,11 +64,17 @@ public:
     virtual void vfunc52();  // slot 52 0x8017C52C
     virtual void vfunc53();  // slot 53 0x800EF270
     virtual void vfunc54();  // slot 54 0x800EF080
-    virtual void vfunc55();  // slot 55 0x80355954
+    virtual bool vfunc55();  // slot 55 0x80355954
     virtual void vfunc56();  // slot 56 0x800EAFD4
     virtual void vfunc57();  // slot 57 0x800EA9D4
     virtual void vfunc58();  // slot 58 0x800EACEC
     virtual void vfunc59();  // slot 59 0x80180594
+
+private:
+    unsigned char mPad18[0x2E4 - 0x18];
+    float mField2E4;
+    unsigned char mPad2E8[0x58C - 0x2E8];
+    int mField58C;
 };
 
 #endif  // SCAFFOLD_ENEMYSEALIZERD

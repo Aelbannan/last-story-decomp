@@ -43,7 +43,7 @@ public:
     virtual void vfunc31();  // slot 31 0x80160F54
     virtual void vfunc32();  // slot 32 0x80168FCC
     virtual void vfunc33();  // slot 33 0x80169C0C
-    virtual void vfunc34();  // slot 34 0x80293730
+    virtual float vfunc34();  // slot 34 0x80293730
     virtual void vfunc35();  // slot 35 0x800EF370
     virtual void vfunc36();  // slot 36 0x80176B68
     virtual void vfunc37();  // slot 37 0x80176D2C
