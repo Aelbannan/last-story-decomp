@@ -1,6 +1,6 @@
 #pragma once
 
-typedef signed long long time_t;
+typedef signed int time_t;
 
 struct tm {
   int tm_sec;

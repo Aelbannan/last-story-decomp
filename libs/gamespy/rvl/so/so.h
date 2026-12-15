@@ -4,6 +4,10 @@
 
 #include <rvl/os/os.h>
 
+#define SO_F_GETFL 0
+#define SO_F_SETFL 1
+#define SO_O_NONBLOCK 4
+
 #ifdef __cplusplus
 extern "C" {
 #endif

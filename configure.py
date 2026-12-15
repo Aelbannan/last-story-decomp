@@ -287,6 +287,8 @@ cflags_gamespy = [
     *cflags_rvl_sdk,
     "-lang=c99",
     "-ipa file",
+    "-sdata 0",
+    "-sdata2 0",
     "-D_REVOLUTION",
     "-DRVL_OS",
     "-i libs/gamespy",
@@ -301,6 +303,7 @@ cflags_gamespy = [
     "-i libs/gamespy/ghttp",
     "-i libs/gamespy/gstats",
     "-i libs/gamespy/serverbrowsing",
+    "-i libs/gamespy/sake",
     "-i libs/gamespy/natneg",
     "-DFILENAME_MAX=256",
 ]
