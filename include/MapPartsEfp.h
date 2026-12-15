@@ -1,25 +1,48 @@
-// Auto-generated scaffold for MapPartsEfp
-// primary vtable: 0x80790380  (11 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_MAPPARTSEFP
-#define SCAFFOLD_MAPPARTSEFP
+#ifndef MAPPARTSEFP_H
+#define MAPPARTSEFP_H
 
-#include "atn/TaskBase.h"
+#include "MapPartsBase.h"
+#include "atn/Csv.h"
 
-class MapPartsEfp : public atn::TaskBase {
-public:
-    virtual void vfunc0();  // slot 0 0x80496774
-    virtual void vfunc1();  // slot 1 0x80496800
-    virtual void vfunc2();  // slot 2 0x8049682C
-    virtual void vfunc3();  // slot 3 0x80496A24
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x8049641C
-    virtual void vfunc6();  // slot 6 0x8049639C
-    virtual void vfunc7();  // slot 7 0x8042488C
-    virtual void vfunc8();  // slot 8 0x80496398
-    virtual void vfunc9();  // slot 9 0x80496394
-    virtual void vfunc10();  // slot 10 0x8049638C
+struct MapPartsEfpResource;
+struct MapPartsEfpPart;
+extern "C" void __dt__Q23atn10LoadHandleFv(MapPartsEfpResource* resource, int flag);
+extern "C" void fn_8023781C(MapPartsEfpPart* part);
+extern "C" void fn_802377B8(MapPartsEfpPart* part);
+extern "C" void fn_8023780C(MapPartsEfpPart* part, const char* name);
+extern "C" int IsActiveB__Q23gmk15PlayEffectPartBFv(MapPartsEfpPart* part);
+
+struct MapPartsEfpResource {
+    unsigned char mPad[8];
+
+    ~MapPartsEfpResource() {
+        __dt__Q23atn10LoadHandleFv(this, 0);
+    }
 };
 
-#endif  // SCAFFOLD_MAPPARTSEFP
+struct MapPartsEfpPart {
+    int mField00;                 // +0x00
+    MapPartsEfpResource mResource; // +0x04
+
+    ~MapPartsEfpPart() {
+        fn_8023781C(this);
+    }
+};
+
+class MapPartsEfp : public MapPartsBase {
+public:
+    MapPartsEfp(atn::Task* parent, int field48, atn::CsvTab* csv);
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+
+private:
+    MapPartsEfpPart mField50; // +0x50
+    atn::Task* mField5C;      // +0x5C
+    int mField60;             // +0x60
+    int mField64;             // +0x64
+    int mField68;             // +0x68
+};
+
+#endif  // MAPPARTSEFP_H

@@ -1,25 +1,47 @@
-// Auto-generated scaffold for MapPartsColliTree
-// primary vtable: 0x80790328  (11 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_MAPPARTSCOLLITREE
-#define SCAFFOLD_MAPPARTSCOLLITREE
+#ifndef MAPPARTSCOLLITREE_H
+#define MAPPARTSCOLLITREE_H
 
-#include "atn/TaskBase.h"
+#include "MapPartsBase.h"
+#include "atn/Csv.h"
 
-class MapPartsColliTree : public atn::TaskBase {
-public:
-    virtual void vfunc0();  // slot 0 0x8049655C
-    virtual void vfunc1();  // slot 1 0x80496500
-    virtual void vfunc2();  // slot 2 0x8004312C
-    virtual void vfunc3();  // slot 3 0x80043128
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x8049641C
-    virtual void vfunc6();  // slot 6 0x8049639C
-    virtual void vfunc7();  // slot 7 0x8042488C
-    virtual void vfunc8();  // slot 8 0x80496398
-    virtual void vfunc9();  // slot 9 0x80496394
-    virtual void vfunc10();  // slot 10 0x80496550
+struct MapPartsColliResource {
+    unsigned char mPad00[8];
 };
 
-#endif  // SCAFFOLD_MAPPARTSCOLLITREE
+struct MapPartsColliTreeSub;
+extern "C" void fn_80056E40(MapPartsColliTreeSub* tree, int flag);
+extern "C" void fn_80473E8C(MapPartsColliResource* resource, int flag);
+extern "C" void fn_80058A1C(MapPartsColliTreeSub* tree);
+extern "C" void fn_80058B78(MapPartsColliTreeSub* tree, const char* name);
+extern "C" int fn_80058BBC(MapPartsColliTreeSub* tree);
+extern "C" const char* fn_8005B9CC(atn::CsvTab* csv);
+
+struct MapPartsColliTreeSub {
+    unsigned char mPad00[8];
+    unsigned int mFlags08;           // +0x08
+    unsigned char mPad0C[0x30];
+    MapPartsColliResource mResource; // +0x3C
+    unsigned int mFlags44;           // +0x44
+    unsigned char mPad48[0x30];
+
+    ~MapPartsColliTreeSub() {
+        if (&mResource != 0) {
+            fn_80473E8C(&mResource, 0);
+        }
+        fn_80056E40(this, 0);
+    }
+};
+
+class MapPartsColliTree : public MapPartsBase {
+public:
+    MapPartsColliTree(atn::Task* parent, int field48) : MapPartsBase(parent, field48) {}
+    static MapPartsColliTree* Create(atn::Task* parent, int field48, atn::CsvTab* csv);
+    virtual bool Query();
+    virtual int Slot10();
+
+private:
+    MapPartsColliTreeSub mTree; // +0x50
+};
+
+#endif  // MAPPARTSCOLLITREE_H
