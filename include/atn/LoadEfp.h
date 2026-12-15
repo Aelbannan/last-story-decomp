@@ -5,10 +5,11 @@
 
 namespace gmk {
 struct ItemSlotAnime;
-void DestroyEntryArray(ItemSlotAnime* entries, void (*destroyEntry)(ItemSlotAnime*, int));
 } // namespace gmk
 
 extern "C" void fn_80243758(gmk::ItemSlotAnime* entry, int flag);
+extern "C" void __destroy_new_array(gmk::ItemSlotAnime* entries,
+                                     void (*destroyEntry)(gmk::ItemSlotAnime*, int));
 
 namespace atn {
 
@@ -29,7 +30,7 @@ struct EfpEntryHolder {
         fn_802437C0(self);
         if (self != 0) {
             if (self->mEntries != 0) {
-                gmk::DestroyEntryArray(self->mEntries, &fn_80243758);
+                __destroy_new_array(self->mEntries, &fn_80243758);
             }
             self->mEntries = 0;
             self->mCount = 0;

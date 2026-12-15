@@ -5,10 +5,11 @@
 
 namespace gmk {
 struct ItemSlotAnime;
-void DestroyEntryArray(ItemSlotAnime* entries, void (*destroyEntry)(ItemSlotAnime*, int));
 } // namespace gmk
 
 extern "C" void fn_80476D00(gmk::ItemSlotAnime* entry, int flag);
+extern "C" void __destroy_new_array(gmk::ItemSlotAnime* entries,
+                                     void (*destroyEntry)(gmk::ItemSlotAnime*, int));
 
 namespace atn {
 
@@ -46,7 +47,7 @@ struct MotionSetEntryHolder {
 
     ~MotionSetEntryHolder() {
         if (mEntries != 0) {
-            gmk::DestroyEntryArray(mEntries, &fn_80476D00);
+            __destroy_new_array(mEntries, &fn_80476D00);
         }
         mEntries = 0;
         mCount = 0;

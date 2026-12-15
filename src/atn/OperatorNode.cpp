@@ -1,7 +1,8 @@
 #include "atn/OperatorNode.h"
 
-extern "C" double fn_8068AEB0(double, double);
-extern "C" double fn_8068A918(double);
+extern "C" float lbl_80880CC0;
+extern "C" double pow(double, double);
+extern "C" double floor(double);
 
 namespace atn {
 
@@ -10,8 +11,8 @@ int OperatorNode::GetType() {
 }
 
 float OperatorNode::Eval() {
-    float lhs = mLeft ? mLeft->Eval() : 0.0f;
-    float rhs = mRight ? mRight->Eval() : 0.0f;
+    float lhs = mLeft ? mLeft->Eval() : lbl_80880CC0;
+    float rhs = mRight ? mRight->Eval() : lbl_80880CC0;
     switch (mOp) {
     case '+':
         return lhs + rhs;
@@ -28,11 +29,11 @@ float OperatorNode::Eval() {
     case 'n':
         return (lhs < rhs) ? lhs : rhs;
     case 'p':
-        return (float)fn_8068AEB0(lhs, rhs);
+        return (float)pow(lhs, rhs);
     case 'i':
-        return (float)fn_8068A918(lhs);
+        return (float)floor(lhs);
     default:
-        return 0.0f;
+        return lbl_80880CC0;
     }
 }
 

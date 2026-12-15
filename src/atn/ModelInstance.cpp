@@ -1,3 +1,4 @@
+extern "C" char lbl_80778958[];
 #include "atn/ModelInstance.h"
 
 namespace atn {
@@ -37,6 +38,7 @@ extern "C" int fn_8009F448(atn::ModelInstance* pInstance, atn::ModelInstanceInne
 namespace atn {
 
 ModelInstance::~ModelInstance() {
+    ((char**)this)[0] = lbl_80778958;
     m_pTarget->mRefCount--;
 }
 
