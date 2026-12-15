@@ -899,7 +899,7 @@ config.libs.append({
         Object(NonMatching, "revolution/ax/AXCL.c"),
         Object(NonMatching, "revolution/base/PPCArch.c"),
         Object(NonMatching, "revolution/mtx/quat.c"),
-        Object(NonMatching, "revolution/ax/AXSPB.c"),
+        Object(NonMatching, "revolution/ax/AXSPB.c", extra_cflags=cflags_rvl_sdk_decomp_noauto),
         Object(NonMatching, "revolution/ax/AXVPB.c"),
         Object(NonMatching, "revolution/axfx/AXFXReverbHiExp.c", extra_cflags=["-fp_contract off"]),
         Object(NonMatching, "revolution/axfx/AXFXDelayExp.c", extra_cflags=["-fp_contract off"]),
