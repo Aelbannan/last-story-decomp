@@ -103,13 +103,21 @@ public:
     unsigned int mFlags54C;          // +0x54C
     unsigned char pad550[0x10];      // +0x550
     int mField560;                   // +0x560
-    unsigned char pad564[4];         // +0x564
+    int mField564;                   // +0x564
     float mField568;                 // +0x568
     unsigned char pad56C[0xC];       // +0x56C
     float mField578;                 // +0x578
     unsigned char pad57C[0x44];      // +0x57C
     unsigned int mFlags5C0;          // +0x5C0
-    unsigned char pad5C4[0xD18 - 0x5C4];
+    unsigned char pad5C4[0x6B8 - 0x5C4];
+    Vec3 mVec6B8;                    // +0x6B8
+    unsigned char pad6C4[0xC64 - 0x6C4];
+    int mFieldC64;                   // +0xC64
+    unsigned char padC68[0xD04 - 0xC68];
+    int mFieldD04;                   // +0xD04
+    unsigned char padD08[4];         // +0xD08
+    int mFieldD0C;                   // +0xD0C
+    unsigned char padD10[0xD18 - 0xD10];
     int mFieldD18;                   // +0xD18
     unsigned char padD1C[0xF1C - 0xD1C];
     int mFieldF1C;                   // +0xF1C
