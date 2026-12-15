@@ -1,0 +1,216 @@
+RVl vi/si/pad/axfx wiring (worker rvl-vi-si-pad-axfx, base 57f219d)
+====================================================================
+
+SOURCES LANDED (this commit, libs/RVL_SDK/src/revolution/... only)
+- axfx/AXFXChorusExp.c        (xenoblade ref verbatim)
+- axfx/AXFXChorusExpDpl2.c    (xenoblade ref verbatim)
+- axfx/AXFXReverbHi.c         (xenoblade ref, ONE deviation: __ParamConvert
+                               manually inlined into AXFXReverbHiInit; MWCC
+                               emits out-of-line copy even when inlining,
+                               overflowing split 0xB0 with 0x11C text)
+- axfx/AXFXSrcCoef.c          (xenoblade ref, ONE deviation: dropped
+                               `& 0x0FFFFFFF` index mask; target getter at
+                               0x806104A0 is slwi-only, no mask insn)
+- axfx/AXFXHooks.c            (xenoblade ref verbatim)
+- axfx/AXFXLfoTable.c         (xenoblade ref verbatim)
+- si/SISamplingRate.c         (xenoblade ref verbatim, (u32) cast kept)
+- pad/Pad.c                   (ogws ref verbatim: __PADSpec +
+                               __PADDisableRecalibration only)
+
+ALREADY ON MAIN (not re-vendored, verified present at 57f219d):
+revolution/vi/{vi,i2c,vi3in1}.c, revolution/si/SIBios.c,
+revolution/axfx/{AXFXReverbHiExp,AXFXDelayExp,AXFXDelayExpDpl2,
+AXFXReverbStdExp,AXFXReverbStdExpDpl2}.c -- all Object(NonMatching)
+in rvl_sdk_vendored. Per-function objdiff (match_tu.py, base flags):
+vi 1/33 matched (rest 98.9-99.9%), i2c 1/5, vi3in1 2/24,
+SIBios 0/15 (92.9-99.1%), ReverbHiExp 0/13, DelayExp 4/11,
+DelayExpDpl2 4/11, ReverbStdExp 0/9, ReverbStdExpDpl2 0/14.
+Statics are fn_* in symbols.txt (name-only mismatch) and
+AXFXReverbHiExpInit/Callback at 0x8060B180/0x8060B380 are fn_*;
+AXFXReverbHiExp.c:383 (also ReverbStdExp.c:413 in main's copy)
+`(f32)pow(10.0, exp)` compiles to external pow call under Wii/1.3
+while target __InitParams inlines the computation (no pow call in
+0x8060BC80-0x8060BFA4). Attempt: powf(10.0f,exp) -- still external
+call powf, reverted. These 9 TUs are NOT fully matched on main.
+
+====================================================================
+1) configure.py -- add to rvl_sdk_vendored "objects" (after SIBios.c):
+====================================================================
+        Object(NonMatching, "revolution/axfx/AXFXChorusExp.c"),
+        Object(NonMatching, "revolution/axfx/AXFXChorusExpDpl2.c"),
+        Object(NonMatching, "revolution/axfx/AXFXReverbHi.c"),
+        Object(NonMatching, "revolution/axfx/AXFXSrcCoef.c"),
+        Object(NonMatching, "revolution/axfx/AXFXHooks.c"),
+        Object(NonMatching, "revolution/axfx/AXFXLfoTable.c"),
+        Object(NonMatching, "revolution/si/SISamplingRate.c"),
+        Object(NonMatching, "revolution/pad/Pad.c"),
+
+Ready to flip to Matching once data-ownership layout shift is solved
+(see BLOCKERS): pad/Pad.c, axfx/AXFXSrcCoef.c, axfx/AXFXLfoTable.c,
+axfx/AXFXHooks.c, axfx/AXFXReverbHi.c (all funcs MATCH or
+link-resolved-name-only; see section 4).
+
+Per-object flag (verified): AXFXChorusExpCallback 90.1% -> 100.0%
+with -fp_contract off (fmadds -> fmuls/fadds). Do NOT set globally in
+cflags_rvl_sdk: nw4r_vendored inherits it and dol sha breaks.
+Use per-object extra_cflags, e.g.:
+        Object(NonMatching, "revolution/axfx/AXFXChorusExp.c",
+               extra_cflags=["-fp_contract off"]),
+(same for AXFXChorusExpDpl2.c; Dpl2 unverified under the flag).
+
+====================================================================
+2) config/SLSEXJ/splits.txt -- insertions (exact, address order):
+====================================================================
+After revolution/si/SIBios.c block:
+revolution/si/SISamplingRate.c:
+	.text       start:0x805EA8A0 end:0x805EA990
+
+Change revolution/vi/vi3in1.c end 0x80607288 -> 0x80607740
+(fn_80607290 size 0x4AC is __VISetRevolutionModeSimple, vi3in1 tail;
+it calls __VISendI2CData -- not Pad), and add:
+revolution/pad/Pad.c:
+	.text       start:0x80607740 end:0x806077A0
+
+After revolution/ax/AXVPB.c block:
+revolution/axfx/AXFXReverbHi.c:
+	.text       start:0x8060B0D0 end:0x8060B180
+
+After revolution/axfx/AXFXReverbStdExpDpl2.c block:
+revolution/axfx/AXFXChorusExp.c:
+	.text       start:0x8060EDF0 end:0x8060F910
+
+revolution/axfx/AXFXChorusExpDpl2.c:
+	.text       start:0x8060F910 end:0x80610490
+
+revolution/axfx/AXFXLfoTable.c:
+	.text       start:0x80610490 end:0x806104A0
+
+revolution/axfx/AXFXSrcCoef.c:
+	.text       start:0x806104A0 end:0x806104C0
+
+revolution/axfx/AXFXHooks.c:
+	.text       start:0x806104C0 end:0x80610510
+
+Identities in 0x80610490-0x80610510 verified by disassembling target:
+10490 __AXFXGetLfoSinTable, 104A0 __AXFXGetSrcCoef,
+104C0 __AXFXAllocFunction (tail OSAllocFromHeap+__OSCurrHeap),
+104D0 __AXFXFreeFunction (tail OSFreeToHeap),
+104E0 AXFXSetHooks, 104F0 AXFXGetHooks.
+0x80610510+ tiny funcs (CC00xxxx MMIO) belong to dsp, not axfx.
+Gap 0x8060AFB8-0x8060B0D0 (fn_8060AFC0 0xBC, fn_8060B080 0x8,
+__AXGetCurrentProfile) left in auto chunk (AXVPB tail), untouched.
+
+====================================================================
+3) config/SLSEXJ/symbols.txt -- renames (old -> new, same addr/size):
+====================================================================
+fn_805EA980 -> SIRefreshSamplingRate
+fn_80607290 -> __VISetRevolutionModeSimple
+fn_8060B0D0 -> AXFXReverbHiInit
+fn_8060B140 -> AXFXReverbHiShutdown
+fn_8060B170 -> AXFXReverbHiCallback
+fn_8060B180 -> AXFXReverbHiExpInit
+fn_8060B380 -> AXFXReverbHiExpCallback
+fn_8060EDF0 -> AXFXChorusExpGetMemSize
+fn_8060EE00 -> AXFXChorusExpInit
+fn_8060F060 -> AXFXChorusExpSettingsUpdate
+fn_8060F2A0 -> AXFXChorusExpCallback
+fn_8060F910 -> AXFXChorusExpGetMemSizeDpl2
+fn_8060F920 -> AXFXChorusExpInitDpl2
+fn_8060FBA0 -> AXFXChorusExpSettingsUpdateDpl2
+fn_8060FDE0 -> AXFXChorusExpCallbackDpl2
+fn_80610490 -> __AXFXGetLfoSinTable
+fn_806104A0 -> __AXFXGetSrcCoef
+fn_806104C0 -> __AXFXAllocFunction
+fn_806104D0 -> __AXFXFreeFunction
+fn_806104E0 -> AXFXSetHooks
+fn_806104F0 -> AXFXGetHooks
+lbl_807AF920 -> __SinTableFixedPoint
+lbl_807AFB20 -> __SrcTab12khz
+lbl_8087E760 -> __OSCurrHeap   (Hooks Alloc/FreeFunction load this
+                                sdata word; addr from target disasm
+                                lwz r3,-0x6f60(r13) with
+                                __AXFXAlloc=.sdata:0x8087E858 fixing r13)
+
+Do NOT rename Chorus/Reverb statics (__InitParams/__CalcLFO/
+__AllocDelayLine/__BzeroDelayLines/__FreeDelayLine) in symbols.txt:
+duplicate names across TUs -> mwld_chunks ld -r "multiple definition"
+(verified). Keep fn_* for statics (0.0% objdiff is name-only).
+
+====================================================================
+4) VERIFIED RESULTS (tools/match_tu.py, base flags unless noted)
+====================================================================
+Pad: __PADDisableRecalibration MATCH (92B). TU range in target is
+  only 0x80607740-0x806077A0; fn_806077A0 (0x44, interrupt-wrapped
+  sdata setter) and fn_80607290 (__VISetRevolutionModeSimple) are
+  outside it, left in auto chunks. Xe Pad.c PADControlMotor excluded
+  (no such func in target range).
+SrcCoef: __AXFXGetSrcCoef MATCH (20B) after mask removal + rename.
+LfoTable: __AXFXGetLfoSinTable MATCH (12B) after rename.
+Hooks: __AXFXAllocFunction/__AXFXFreeFunction/AXFXSetHooks/
+  AXFXGetHooks all MATCH after __OSCurrHeap rename.
+ReverbHi: AXFXReverbHiShutdown MATCH, AXFXReverbHiCallback MATCH,
+  AXFXReverbHiInit 99.6% -- only sdata2 float-const names
+  (lbl_808885C0/@93, lbl_808885C4/@94), resolved at link.
+ChorusExp: GetMemSize MATCH, Shutdown MATCH,
+  Init 99.8%, SettingsUpdate 99.7%, Callback 90.1% (100.0% with
+  per-object -fp_contract off), statics fn_8060F600/fn_8060F800
+  name-only (98.8%/97.9% when renamed, under fp off; but rename
+  breaks link, see above). Compiled text 2884B vs range 2848B.
+ChorusExpDpl2: GetMemSizeDpl2 MATCH, ShutdownDpl2 MATCH,
+  InitDpl2 99.8%, SettingsUpdateDpl2 99.7%, CallbackDpl2 90.5%,
+  statics name-only. Compiled text 2980B vs range 2944B.
+SISamplingRate: SISetSamplingRate 99.1% (xe switch version),
+  SIRefreshSamplingRate 97.5% (SamplingRate local-suffix name only).
+Existing 9 main TUs: see header (near-miss, not fully matched).
+
+Verification run (temporary wiring above, all 8 new TUs NonMatching):
+  python configure.py + python -m ninja build/SLSEXJ/main.dol OK,
+  sha1 build/SLSEXJ/main.dol =
+  ed4f97b86dcca0634e9b6ff33e8648f2a779f1c5 (== config build.sha1).
+  python tools/clean_tier.py --check: 148 clean, 0 dirty.
+  match_tu.py --strict-lint: no game TUs touched (libs/ only);
+  every TU above reports [LINT OK].
+
+====================================================================
+5) BLOCKERS / SKIPPED (6-attempt cap respected)
+====================================================================
+- AXFXChorusExpInit / AXFXChorusExpInitDpl2: 99.8% -- loop counter
+  regalloc r28 (compiled) vs r29 (target) + sdata2 const name.
+  Attempts: (1) xenoblade verbatim, (2) decl-order swap i/k/j --
+  no change. Skipped.
+- AXFXChorusExpSettingsUpdate / Dpl2: 99.7% near-miss (1-2 insns),
+  not diffed to root cause. Skipped.
+- AXFXChorusExpCallback: fmadds (fp_contract on) vs target
+  fmuls/fadds. FIX VERIFIED with per-object -fp_contract off
+  (100.0%); global flag breaks dol (nw4r inherits) -- coordinator
+  to apply per-object. CallbackDpl2 same pattern (90.5%), flag
+  unverified for Dpl2.
+- __CalcLFO (Chorus statics): regalloc diff throughout (97.9%
+  under fp off). Skipped.
+- SISetSamplingRate (0xD4): switch block ordering -- target
+  ble/beq offsets 0x30/0x64 vs compiled 0x90/0xC4 (default/OSReport
+  block placed differently), XYNTSC section-reloc naming
+  (...data.0 vs XYNTSC@ha). Attempts: (1) xe (u32)cast switch
+  99.1%, (2) ogws uncast switch 96.5% (cmpwi vs target cmplwi for
+  cases 2/5/1; SIRefresh becomes MATCH), (3) if-else rewrite 90.3%
+  (worse). Kept xe verbatim. Skipped after 3 attempts.
+- SIRefreshSamplingRate: MATCH under ogws version, 97.5%
+  name-only under landed xe version (tradeoff above).
+- Matching flips for the 5 exact TUs (Pad, SrcCoef, LfoTable,
+  Hooks, ReverbHi): tested locally with .data/.sdata/.sbss split
+  lines (Pad .sbss 0x8087FEB0-0x8087FEB8; Hooks .sdata
+  0x8087E858-0x8087E860; SrcCoef .data 0x807AFB20-0x807B0320;
+  LfoTable .data 0x807AF920-0x807AFB20; SamplingRate .data
+  0x8079BDC8-0x8079BE60 + .sbss 0x8087FB90-0x8087FB98) -> links
+  (after __OSCurrHeap rename) but section VAs shift (built .data
+  0x8072D294 vs orig 0x8072D2A0, .sdata -0x40) and dol sha fails
+  globally. Root cause is the project's data-ownership mechanism
+  for Matching TUs, outside this worker's scope; do not flip until
+  coordinator resolves. Without data lines, Matching flips fail
+  link: multiply-defined __PADSpec/__AXFXAlloc/__AXFXFree (auto
+  sdata/sbss chunks) + undefined AXFXReverbHiExpCallback (fixed by
+  rename above; Exp TU itself stays NonMatching).
+- AXFXReverbHiExpInit (fn_8060B180, existing TU): 76.6% under
+  powf attempt; not in scope to fix (existing main TU), rename only.
+- fn_806077A0 (0x44 after __PADDisableRecalibration): unknown
+  interrupt-wrapped sdata setter, no source in refs. Left auto.
