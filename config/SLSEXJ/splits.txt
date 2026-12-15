@@ -719,6 +719,15 @@ gmk/DoorSeal.cpp:
 gmk/RotaryRoom.cpp:
 	.text       start:0x80423F64 end:0x80425FB0
 
+gmk/SparkCube.cpp:
+	.text       start:0x80426108 end:0x80427730
+
+gmk/InteractionSpot.cpp:
+	.text       start:0x80428B0C end:0x80429668
+
+gmk/MapLift.cpp:
+	.text       start:0x80429668 end:0x8042B0C0
+
 gmk/RainDrops.cpp:
 	.text       start:0x8042B0C0 end:0x8042B56C
 
