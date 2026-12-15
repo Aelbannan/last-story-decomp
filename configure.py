@@ -840,6 +840,7 @@ config.libs.append({
         Object(NonMatching, "revolution/hbm/HBMRemoteSpk.cpp"),
         Object(NonMatching, "revolution/hbm/HBMAxSound.cpp"),
         Object(NonMatching, "revolution/hbm/HBMCommon.cpp"),
+        Object(NonMatching, "revolution/hbm/HBMBase.cpp"),
         Object(NonMatching, "revolution/hbm/seq.c"),
     ],
 })
@@ -906,6 +907,19 @@ config.libs.append({
         Object(NonMatching, "nw4hbm/lyt/lyt_picture.cpp"),
         Object(NonMatching, "nw4hbm/lyt/lyt_textBox.cpp"),
         Object(NonMatching, "nw4hbm/lyt/lyt_window.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_arcResourceAccessor.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_bounding.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_drawInfo.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_group.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_resourceAccessor.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_CharStrmReader.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_Font.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_ResFont.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_binaryFileFormat.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_list.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_LinkList.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_TagProcessorBase.cpp"),
+        Object(NonMatching, "nw4hbm/math/math_triangular.cpp"),
     ],
 })
 config.libs.append({

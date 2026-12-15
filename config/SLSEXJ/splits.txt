@@ -532,14 +532,27 @@ revolution/hbm/HBMAxSound.cpp:
 revolution/hbm/HBMCommon.cpp:
 	.text       start:0x805C3C70 end:0x805C3FA0
 
+revolution/hbm/HBMBase.cpp:
+	.text       start:0x805C3FA0 end:0x805CC8E0
+
 nw4hbm/lyt/lyt_animation.cpp:
 	.text       start:0x805CC8E0 end:0x805CD488
+
+nw4hbm/lyt/lyt_arcResourceAccessor.cpp:
+	.text       start:0x805CD6C0 end:0x805CD870
+
+nw4hbm/lyt/lyt_bounding.cpp:
+	.text       start:0x805CD870 end:0x805CD9B0
+	.ctors      start:0x8072D3E8 end:0x8072D3EC
 
 nw4hbm/lyt/lyt_common.cpp:
 	.text       start:0x805CD9B0 end:0x805CE830
 
-lyt/lyt_group.cpp:
-	.text       start:0x805CEB80 end:0x805CEC3C
+nw4hbm/lyt/lyt_drawInfo.cpp:
+	.text       start:0x805CE830 end:0x805CE8F0
+
+nw4hbm/lyt/lyt_group.cpp:
+	.text       start:0x805CE8F0 end:0x805CEC3C
 
 nw4hbm/lyt/lyt_layout.cpp:
 	.text       start:0x805CEC40 end:0x805CF8E0
@@ -563,11 +576,29 @@ nw4hbm/lyt/lyt_window.cpp:
 	.text       start:0x805D56B0 end:0x805D7CE0
 	.ctors      start:0x8072D3F8 end:0x8072D3FC
 
-ut/ut_CharStrmReader.cpp:
-	.text       start:0x805D8010 end:0x805D80CC
+nw4hbm/math/math_triangular.cpp:
+	.text       start:0x805D7CE0 end:0x805D7DD0
+
+nw4hbm/ut/ut_binaryFileFormat.cpp:
+	.text       start:0x805D7F90 end:0x805D8010
+
+nw4hbm/ut/ut_CharStrmReader.cpp:
+	.text       start:0x805D8010 end:0x805D8130
 
 nw4hbm/ut/ut_CharWriter.cpp:
 	.text       start:0x805D8520 end:0x805D9B2C
+
+nw4hbm/ut/ut_Font.cpp:
+	.text       start:0x805D9B30 end:0x805D9BE0
+
+nw4hbm/ut/ut_LinkList.cpp:
+	.text       start:0x805D9BE0 end:0x805D9E10
+
+nw4hbm/ut/ut_list.cpp:
+	.text       start:0x805D9E10 end:0x805D9EA0
+
+nw4hbm/ut/ut_ResFont.cpp:
+	.text       start:0x805D9EA0 end:0x805DA160
 
 nw4hbm/ut/ut_ResFontBase.cpp:
 	.text       start:0x805DA160 end:0x805DA7B0
