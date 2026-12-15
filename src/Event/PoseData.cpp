@@ -23,7 +23,8 @@ void PoseData::Release() {
         PoseExtra* extra = mField1C;
         if (extra != 0) {
             if (extra->mField08 != 0) {
-                static_cast<PoseExtraOwner*>(extra->mField08)->ReleaseExtra();
+                PoseExtraOwner* owner = static_cast<PoseExtraOwner*>(extra->mField08);
+                owner->ReleaseExtra();
             }
             delete extra;
         }

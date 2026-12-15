@@ -3,7 +3,12 @@
 extern "C" Event::ModelObj* fn_80084320(unsigned int, int, const char*, const char*, int);
 extern "C" Event::ModelObj* fn_80096E94(Event::ModelObj*, int, int);
 extern "C" void fn_8008AD4C(Event::ModelObj*, const char*, int);
-extern "C" int fn_8008B140(Event::ModelObj*);
+namespace atn {
+class Task;
+}
+namespace gmk {
+int CheckEffectActive(atn::Task* obj);
+}
 
 extern const char lbl_8073E780[];
 
@@ -26,7 +31,7 @@ void ModelData::Release() {
 }
 
 int ModelData::IsLoaded() {
-    return fn_8008B140(mModel) == 0;
+    return gmk::CheckEffectActive((atn::Task*)mModel) == 0;
 }
 
 }  // namespace Event

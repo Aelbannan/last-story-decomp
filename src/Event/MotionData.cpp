@@ -5,6 +5,7 @@ extern "C" Event::MotionObj* fn_800A03A0(Event::MotionObj*);
 extern "C" void fn_800A03E4(Event::MotionObj*, const char*);
 extern "C" int fn_800A0448(Event::MotionObj*);
 extern "C" void fn_80473F88(Event::MotionObj*);
+extern "C" void fn_80473E8C(Event::MotionObj*, int);
 
 extern const char lbl_8073E780[];
 
@@ -24,8 +25,12 @@ void MotionData::Release() {
     if (obj != 0) {
         fn_80473F88(obj);
         obj->mField08 = 0;
-        if (mMotion != 0) {
-            delete mMotion;
+        MotionObj* obj2 = mMotion;
+        if (obj2 != 0) {
+            if (obj2 != 0) {
+                fn_80473E8C(obj2, 0);
+            }
+            ::operator delete(obj2);
         }
         mMotion = 0;
     }

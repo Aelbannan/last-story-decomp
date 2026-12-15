@@ -1,4 +1,5 @@
 #include "Event/EffectData.h"
+#include "gmk/PlayEffect.h"
 
 extern "C" char* strstr(const char*, const char*);
 extern "C" Event::CommonObject* fn_80084320(unsigned int, unsigned int, const char*, const char*, int);
@@ -9,20 +10,20 @@ extern "C" void fn_80237654(Event::CommonObject*, const char*);
 extern "C" void fn_8023781C(Event::CommonObject*);
 extern "C" void fn_8023772C(Event::CommonObject*);
 extern "C" void fn_802375C4(Event::CommonObject*, int);
-extern "C" int fn_80237874(Event::CommonObject*);
-extern "C" int fn_802376D0(Event::CommonObject*);
 extern "C" void fn_80473E8C(Event::CommonSubObject*, int);
+
+extern const char lbl_8073E780[];
 
 namespace Event {
 
 static CommonObject* createObject() {
-    return fn_80084320(0xC, 4, "", "", 0);
+    return fn_80084320(0xC, 4, lbl_8073E780, lbl_8073E780, 0);
 }
 
 void EffectData::load() {
     const char* name = mName.c_str();
-    char* efp = strstr(name, ".efp");
-    char* eff = strstr(name, ".eff");
+    char* efp = strstr(name, lbl_8073E780 + 5);
+    char* eff = strstr(name, lbl_8073E780 + 10);
     if (efp > eff) {
         CommonObject* object = createObject();
         if (object != 0) {
@@ -64,12 +65,12 @@ void EffectData::release() {
 
 int EffectData::check() {
     if (mType == 1) {
-        if (fn_80237874(mObject) != 0) {
+        if (((gmk::PlayEffectPartB*)mObject)->IsActiveB() != 0) {
             return 0;
         }
     }
     if (mType == 2) {
-        if (fn_802376D0(mObject) != 0) {
+        if (((gmk::PlayEffectPartA*)mObject)->IsActiveA() != 0) {
             return 0;
         }
     }

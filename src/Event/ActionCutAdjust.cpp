@@ -52,9 +52,10 @@ bool ActionCutAdjust::vfunc1(CutAdjustParam* param, int mode) {
             CutAdjustElem* found;
             for (int i = 0; i < target->mElemCount; i++) {
                 found = target->mElems[i].mElem;
-                if (key == found->mKey) {
-                    goto matched;
+                if (key != found->mKey) {
+                    continue;
                 }
+                goto matched;
             }
             found = 0;
 

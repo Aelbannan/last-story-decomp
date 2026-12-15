@@ -1,7 +1,13 @@
 #include "Event/AnimationData.h"
 
 extern "C" void fn_800D2338(Event::CommonObject*);
-extern "C" void fn_800D246C(Event::CommonObject*, int);
+
+namespace atn {
+class Task {
+public:
+    void SetTaskPause(int pause);
+};
+}
 
 namespace Event {
 
@@ -15,12 +21,12 @@ void AnimationData::release() {
         }
         mObject = 0;
     }
+    mObject = 0;
 }
 
 int AnimationData::check() {
-    int type = mType;
-    if (type == 1 && (mObject->mFlags & 2) == 2) {
-        fn_800D246C(mObject, 0);
+    if (mType == 1 && (mObject->mFlags & 2) == 2) {
+        ((atn::Task*)mObject)->SetTaskPause(0);
         mObject->mFlags |= 4;
         return 1;
     }
