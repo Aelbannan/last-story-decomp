@@ -160,7 +160,7 @@ GPResult gpiAddOperation(GPConnection* connection, int type, void* data,
   return GP_NO_ERROR;
 }
 
-void gpiDestroyOperation(GPConnection* connection, GPIOperation* operation) {
+static inline void gpiDestroyOperation(GPConnection* connection, GPIOperation* operation) {
   GPIConnection* iconnection = (GPIConnection*)*connection;
 
   // Search?

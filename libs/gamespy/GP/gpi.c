@@ -163,6 +163,8 @@ static GPIBool gpiResetProfile(GPConnection* connection, GPIProfile* profile,
   profile->authSig = NULL;
   profile->requestCount = 0;
   profile->peerSig = NULL;
+  profile->blocked = gsi_false;
+  profile->buddyOrBlockCache = gsi_false;
 
   return GPITrue;
 }
@@ -215,6 +217,7 @@ GPResult gpiReset(GPConnection* connection) {
     gpiRemoveOperation(connection, iconnection->operationList);
   iconnection->operationList = NULL;
   iconnection->profileList.numBuddies = 0;
+  iconnection->profileList.numBlocked = 0;
   gpiProfileMap(connection, gpiResetProfile, NULL);
   iconnection->userid = 0;
   iconnection->profileid = 0;

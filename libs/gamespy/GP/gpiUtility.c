@@ -40,6 +40,27 @@ void strzcpy(char* dest, const char* src, size_t len) {
   dest[len - 1] = '\0';
 }
 
+static inline GPIBool gpiValueForKeyInline(const char* command,
+                                           const char* key, char* value,
+                                           int len) {
+  char delimiter;
+  const char* start;
+  int i;
+  char c;
+
+  delimiter = key[0];
+  start = strstr(command, key);
+  if (start == NULL)
+    return GPIFalse;
+  start += strlen(key);
+  len--;
+  for (i = 0; (i < len) && ((c = start[i]) != '\0') && (c != delimiter); i++) {
+    value[i] = c;
+  }
+  value[i] = '\0';
+  return GPITrue;
+}
+
 GPIBool gpiCheckForError(GPConnection* connection, const char* input,
                          GPIBool callErrorCallback) {
   char buffer[16];
@@ -48,12 +69,12 @@ GPIBool gpiCheckForError(GPConnection* connection, const char* input,
   if (strncmp(input, "\\error\\", 7) == 0) {
     // Get the err code.
     ////////////////////
-    if (gpiValueForKey(input, "\\err\\", buffer, sizeof(buffer)))
+    if (gpiValueForKeyInline(input, "\\err\\", buffer, sizeof(buffer)))
       iconnection->errorCode = (GPErrorCode)atoi(buffer);
 
     // Get the error string.
     ////////////////////////
-    if (!gpiValueForKey(input, "\\errmsg\\", iconnection->errorString,
+    if (!gpiValueForKeyInline(input, "\\errmsg\\", iconnection->errorString,
                         sizeof(iconnection->errorString)))
       iconnection->errorString[0] = '\0';
 

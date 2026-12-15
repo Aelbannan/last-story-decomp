@@ -9,6 +9,9 @@
 // Include common OS headers
 #include <stdio.h>
 #include <stdlib.h>
+
+double strtod(const char* str, char** end);
+#define atof(str) (((double (*)(const char*))strtod)(str))
 #include <string.h>
 #include <wchar.h>
 

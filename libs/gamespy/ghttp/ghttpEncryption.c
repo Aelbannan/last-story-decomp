@@ -108,7 +108,7 @@ GHIEncryptionResult ghiEncryptorSslInitFunc(struct GHIConnection* connection,
     // verifyOption = SSL_VERIFY_COMMON_NAME | SSL_VERIFY_ROOT_CA |
     //               SSL_VERIFY_DATE | SSL_VERIFY_CHAIN |
     //               SSL_VERIFY_SUBJECT_ALT_NAME;
-    verifyOption = 0xb;
+    verifyOption = 0x1b;
 
     // todo serverAddress, is this used for certificate name?
     sslInterface->mId = SSLNew(verifyOption, connection->serverAddress);

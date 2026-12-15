@@ -144,6 +144,10 @@ static void gpiCallCallback(GPConnection* connection, GPICallbackData* data) {
       freeclear(arg->keys);
       freeclear(arg->values);
     }
+  } else if (data->type == GPI_ADD_BLOCKED) {
+    GPTransferCallbackArg* arg = (GPTransferCallbackArg*)data->arg;
+    if (arg->message)
+      freeclear(arg->message);
   }
   freeclear(data->arg);
   freeclear(data);

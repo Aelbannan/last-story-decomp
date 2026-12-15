@@ -99,6 +99,7 @@ typedef enum {
                                    // matrixssl source files
   GHTTPEncryptionEngine_RevoEx, // must define REVOEXSSL and include RevoEX SSL
                                 // source files
+  GHTTPEncryptionEngine_Unused,
 
   GHTTPEncryptionEngine_Default // Will use GameSpy unless another engine is
                                 // defined

@@ -315,9 +315,8 @@ void gpDisconnect(GPConnection* connection) {
 
   // If we were connected prior, set to disconnected to save off info cache
   //////////////////////////////////////////////////////////////////////////
-  // TODO This was commented out
-  // if (oldState == GPI_CONNECTED)
-  //    iconnection->connectState = GPI_DISCONNECTED;
+  if (oldState == GPI_CONNECTED)
+    iconnection->connectState = GPI_DISCONNECTED;
 }
 
 GPResult gpIsConnected(GPConnection* connection, GPEnum* connected) {
@@ -1050,6 +1049,8 @@ GPResult gpSendBuddyRequestA(GPConnection* connection, GPProfile profile,
   for (i = 0; reasonFixed[i]; i++)
     if (reasonFixed[i] == '\\')
       reasonFixed[i] = '/';
+
+  gpiSetProfileFlag(connection, profile, GPIFalse);
 
   // Send the request.
   ////////////////////

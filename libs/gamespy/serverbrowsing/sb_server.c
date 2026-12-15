@@ -135,7 +135,7 @@ const char* SBServerGetStringValueA(SBServer server, const char* keyname,
     return NULL;
   kv.key = keyname;
   ptr = (SBKeyValuePair*)TableLookup(server->keyvals, &kv);
-  if (ptr == NULL)
+  if (ptr == NULL || strlen(ptr->value) == 0)
     return def;
   return ptr->value;
 }

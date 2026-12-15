@@ -58,6 +58,8 @@ typedef struct {
   gsi_time searchStartTime;
   int* revBuddyProfileIds;
   int numOfRevBuddyProfiles;
+  int reserved0;
+  int reserved1;
 } GPISearchData;
 
 // FUNCTIONS

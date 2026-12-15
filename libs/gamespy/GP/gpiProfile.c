@@ -64,6 +64,7 @@ GPIBool gpiInitProfiles(GPConnection* connection) {
   GPIConnection* iconnection = (GPIConnection*)*connection;
 
   iconnection->profileList.numBuddies = 0;
+  iconnection->profileList.numBlocked = 0;
   iconnection->profileList.num = 0;
   iconnection->profileList.profileTable =
       TableNew(sizeof(GPIProfile), 32, gpiProfilesTableHash,
@@ -147,6 +148,7 @@ GPIProfile* gpiProfileListAdd(GPConnection* connection, int id) {
   profile.authSig = NULL;
   profile.peerSig = NULL;
   profile.requestCount = 0;
+  profile.blockListCount = 0;
 
   // Add it to the table.
   ///////////////////////
@@ -466,7 +468,8 @@ void gpiRemoveBuddyStatusInfo(GPIBuddyStatusInfo* buddyStatusInfo) {
 
 GPIBool gpiCanFreeProfile(GPIProfile* profile) {
   return ((profile && !profile->cache && !profile->buddyStatus &&
-           !profile->buddyStatusInfo && !profile->peerSig && !profile->authSig))
+           !profile->buddyStatusInfo && !profile->peerSig &&
+           !profile->authSig && !profile->blocked))
              ? GPITrue
              : GPIFalse;
 }

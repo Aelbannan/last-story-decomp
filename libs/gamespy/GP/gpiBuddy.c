@@ -990,3 +990,16 @@ GPResult gpiDeleteBuddy(GPConnection* connection, GPProfile profile,
   }
   return GP_NO_ERROR;
 }
+
+GPResult gpiSetProfileFlag(GPConnection* connection, int profileid,
+                           GPIBool value) {
+  GPIProfile* profile;
+
+  if (profileid <= 0)
+    Error(connection, GP_PARAMETER_ERROR, "Invalid profile.");
+
+  if (gpiGetProfile(connection, profileid, &profile))
+    profile->blockListCount = value;
+
+  return GP_NO_ERROR;
+}

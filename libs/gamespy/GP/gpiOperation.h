@@ -72,8 +72,6 @@ GPResult gpiAddOperation(GPConnection* connection, int type, void* data,
 
 void gpiRemoveOperation(GPConnection* connection, GPIOperation* operation);
 
-void gpiDestroyOperation(GPConnection* connection, GPIOperation* operation);
-
 GPIBool gpiFindOperationByID(const GPConnection* connection,
                              GPIOperation** operation, int id);
 

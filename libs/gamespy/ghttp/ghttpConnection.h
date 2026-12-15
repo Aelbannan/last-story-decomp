@@ -84,6 +84,7 @@ typedef struct GHIConnection {
 
   char* URL;             // The URL for the file.
   char* serverAddress;   // The address of the server as contained in the URL.
+  int _reserved0;        // unknown field in TLoS GameSpy GHTTP
   unsigned int serverIP; // The server's IP.
   unsigned short serverPort; // The server's port.
   char* requestPath;         // The path as contained in the URL.
