@@ -1,5 +1,8 @@
 #include "chr/family/ControlGmkFamily.h"
 
+extern "C" float lbl_80882480;
+extern "C" float lbl_80882484;
+extern "C" float lbl_80882488;
 extern "C" float lbl_808824A4;  // 0.0f
 extern "C" float lbl_808824AC;  // 1.1920928955078125e-07f (FLT_EPSILON)
 extern "C" float lbl_808824B8;  // 18.0f
@@ -32,6 +35,44 @@ struct PmfHolder {
 extern "C" void fn_801B4BC8(PmfHolder* holder) {
     PmfDesc* desc = holder->mDesc;
     (desc->mObject->*desc->mFunc)(&desc->mParam, desc->mParam.mField0C, desc->mParam.mField10);
+}
+
+struct GmkOwnerView {
+    unsigned char pad000[0x3FC];
+    int mField3FC;  // +0x3FC
+    unsigned char pad400[0x160];
+    int mField560;  // +0x560
+    unsigned char pad564[0x28];
+    int mField58C;  // +0x58C
+};
+
+struct VtableObject {
+    char* mVtable;  // +0x00
+};
+
+extern "C" char lbl_807809A0[];
+
+struct GmkCtorSelf {
+    char* mVtable;    // +0x00
+    CharaTask* mOwner; // +0x04
+    float mField08;   // +0x08
+};
+
+extern "C" ControlBase* fn_801B46E8(ControlBase* obj, CharaTask* owner, float value) {
+    GmkCtorSelf* self = (GmkCtorSelf*)obj;
+    self->mField08 = value;
+    self->mOwner = owner;
+    self->mVtable = lbl_807809A0;
+    ((GmkOwnerView*)owner)->mField58C = 0;
+    ((GmkOwnerView*)self->mOwner)->mField560 = 0x5E;
+    GmkOwnerView* ownerView = (GmkOwnerView*)self->mOwner;
+    ownerView->mField3FC = 1;
+    CharaTaskView* ownerTask = (CharaTaskView*)ownerView;
+    CondState* cond = &ownerTask->mCond;
+    cond->mEntry0.mField20 = lbl_80882484;
+    fn_80097C08(cond, lbl_80882480, lbl_80882488, 0, 0x236, 1, 0, 1);
+    cond->mEntry0.mField0C = lbl_80882484;
+    return obj;
 }
 
 class ControlGmkCoffinOpening : public ControlBase {
@@ -92,10 +133,11 @@ ControlGmkCoffinGetUp::~ControlGmkCoffinGetUp() {}
 ControlGmkTrapBat::~ControlGmkTrapBat() {}
 
 int ControlGmkTrapBat::OnUpdate() {
+    CharaTaskView* owner = (CharaTaskView*)mOwner;
     float limit = lbl_808824A4;
-    ((CharaTaskView*)mOwner)->mField948 -= mTimer;
-    if (((CharaTaskView*)mOwner)->mField7D8 <= limit) {
-        ((CharaTaskView*)mOwner)->Slot17();
+    owner->mField948 = owner->mField948 - mTimer;
+    if (owner->mField7D8 <= limit) {
+        owner->Slot17();
         return 1;
     }
     return 0;

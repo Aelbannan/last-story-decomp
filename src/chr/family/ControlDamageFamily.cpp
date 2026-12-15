@@ -113,11 +113,69 @@ extern "C" int fn_801B0260(ControlBase* control) {
     return value >= fn_80097D7C(cond, 0);
 }
 
+extern "C" int fn_801AF81C(ControlBase* control) {
+    int field = control->mCounter;
+    CharaTaskView* owner = (CharaTaskView*)control->mOwner;
+    CondState* cond = &owner->mCond;
+    int result = 0;
+    if (field == 2) {
+        float value = cond->mEntry0.mValue;
+        if (value >= fn_80097D7C(cond, 0)) {
+            result = 1;
+        }
+    }
+    return result;
+}
+
+struct ErasedData {
+    unsigned char mBytes[0x10];
+};
+
+struct ErasedOps;
+
+typedef int (*ErasedOpFn)(ErasedData* src, ErasedData* dst, int op);
+
+struct ErasedOps {
+    ErasedOpFn mOp;
+};
+
+struct Erased16 {
+    ErasedOps* mOps;
+    ErasedData mData;
+    ~Erased16() {
+        if (mOps != 0) {
+            if (mOps->mOp != 0) {
+                mOps->mOp(&mData, &mData, 1);
+            }
+            mOps = 0;
+        }
+    }
+};
+
+struct DamageHolder {
+    unsigned char pad000[0x24];
+    Erased16 mErased;
+};
+
+extern "C" void __dl__FPv(ControlBase* ptr);
+
+extern "C" ControlBase* fn_801B04F8(ControlBase* obj, int flags) {
+    if (obj != 0) {
+        Erased16* item = &((DamageHolder*)obj)->mErased;
+        if (item != 0) {
+            item->~Erased16();
+        }
+        if (flags > 0) {
+            __dl__FPv(obj);
+        }
+    }
+    return obj;
+}
+
 extern "C" int fn_801AF020(ControlBase* control) {
-    float zero = lbl_808822EC;
     CharaTaskView* owner = (CharaTaskView*)control->mOwner;
     int result = 0;
-    if (owner->mCond.mEntry0.mValue <= zero) {
+    if (owner->mCond.mEntry0.mValue <= lbl_808822EC) {
         owner->mFlags5C0 |= 1;
         fn_8015495C(control->mOwner, 0, 1, 1, 1);
         result = 1;

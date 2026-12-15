@@ -2,7 +2,10 @@
 
 extern "C" float lbl_80881FBC;  // 1.0f
 extern "C" float lbl_80881FCC;  // 0.0f
+extern "C" float lbl_80881FDC;
 extern "C" float lbl_80881FF4;  // hit offset
+extern "C" float lbl_8088209C;
+extern "C" char lbl_80739F34[];
 
 extern "C" void fn_8019D42C();
 extern "C" void fn_8019D634();
@@ -122,6 +125,14 @@ struct ErasedOps {
 struct Erased16 {
     ErasedOps* mOps;  // +0x00
     ErasedData mData; // +0x04
+    ~Erased16() {
+        if (mOps != 0) {
+            if (mOps->mOp != 0) {
+                mOps->mOp(&mData, &mData, 1);
+            }
+            mOps = 0;
+        }
+    }
 };
 
 struct PairErased {
@@ -152,22 +163,14 @@ static inline void CloneErased(Erased16* dst, Erased16* src) {
 }
 
 static inline void DestroyErased(Erased16* item) {
-    if (item != 0 && item->mOps != 0) {
-        if (item->mOps->mOp != 0) {
-            item->mOps->mOp(&item->mData, &item->mData, 1);
-        }
-        item->mOps = 0;
+    if (item != 0) {
+        item->~Erased16();
     }
 }
 
 static inline void ClonePair(PairErased* dst, PairErased* src) {
     CloneErased(&dst->mFirst, &src->mFirst);
     CloneErased(&dst->mSecond, &src->mSecond);
-}
-
-static inline void DestroyPair(PairErased* pair) {
-    DestroyErased(&pair->mSecond);
-    DestroyErased(&pair->mFirst);
 }
 
 extern "C" __attribute__((never_inline)) void fn_8019D2E0(CallbackPair* out, PairErased* src);
@@ -178,7 +181,8 @@ extern "C" __attribute__((never_inline)) CallbackPair* fn_8019D1A8(CallbackPair*
     PairErased tmp;
     ClonePair(&tmp, src);
     fn_8019D2E0(out, &tmp);
-    DestroyPair(&tmp);
+    DestroyErased(&tmp.mSecond);
+    DestroyErased(&tmp.mFirst);
     return out;
 }
 
@@ -188,7 +192,8 @@ extern "C" __attribute__((never_inline)) void fn_8019D2E0(CallbackPair* out, Pai
     ClonePair(&tmp, src);
     flag = 0;
     fn_8019D410(out, &tmp, &flag);
-    DestroyPair(&tmp);
+    DestroyErased(&tmp.mSecond);
+    DestroyErased(&tmp.mFirst);
 }
 
 struct PsvGlobal;
@@ -209,10 +214,7 @@ struct PsvPointerView {
     unsigned char pad000[0xC];
     PsvNode* mNode;  // +0x0C
 };
-struct Vec3Pair {
-    __vec2x32float__ mPair;  // +0x00
-    float mZ;                // +0x08
-};
+typedef Vec3 Vec3Pair;
 struct Vec3PairSource {
     unsigned char pad000[8];
     Vec3Pair mVec;  // +0x08
@@ -229,11 +231,15 @@ extern "C" PsvGlobal* lbl_8087F408;
 extern "C" float PSVECDotProduct(const Vec3* a, const Vec3* b);
 
 extern "C" void fn_80198514(Vec3PairTaskView* view, Vec3PairAtZero* vec) {
-    view->mVec = vec->mVec;
+    float z = vec->mVec.z;
+    *(__vec2x32float__*)&view->mVec = *(__vec2x32float__*)&vec->mVec;
+    view->mVec.z = z;
 }
 
 extern "C" void fn_80199334(Vec3PairAtZero* dst, Vec3PairSource* src) {
-    dst->mVec = src->mVec;
+    float z = src->mVec.z;
+    *(__vec2x32float__*)&dst->mVec = *(__vec2x32float__*)&src->mVec;
+    dst->mVec.z = z;
 }
 
 extern "C" Vec3 fn_80199760(ControlBase* control) {
@@ -247,7 +253,93 @@ extern "C" Vec3 fn_80199760(ControlBase* control) {
 }
 
 extern "C" void fn_8019DA3C(Vec3PairAtZero* dst, Vec3PairSource* src) {
-    dst->mVec = src->mVec;
+    float z = src->mVec.z;
+    *(__vec2x32float__*)&dst->mVec = *(__vec2x32float__*)&src->mVec;
+    dst->mVec.z = z;
+}
+
+extern "C" int fn_80196C68(ControlBase* control) {
+    int field = control->mInt18;
+    CharaTaskView* owner = (CharaTaskView*)control->mOwner;
+    CondState* cond = &owner->mCond;
+    int result = 0;
+    if (field == 1) {
+        float value = cond->mEntry0.mValue;
+        if (value >= fn_80097D7C(cond, 0)) {
+            result = 1;
+        }
+    }
+    return result;
+}
+
+extern "C" int fn_80092814(CondState* state, const char* name, int flag);
+
+struct CondNameTable {
+    unsigned char pad000[0x3C];
+    CondEntry* mEntries;  // +0x3C
+};
+
+struct CondNameEntry {
+    unsigned char pad000[0xC];
+    float mField0C;          // +0x0C
+    unsigned char pad010[0xC];
+    float mField1C;          // +0x1C
+    unsigned char pad020[0xC];
+    float mField2C;          // +0x2C
+};
+
+extern "C" void fn_8019EAF0(Vec3* out, ControlBase* control) {
+    CharaTaskView* owner = (CharaTaskView*)control->mOwner;
+    CondState* cond = &owner->mCond;
+    int index = fn_80092814(cond, lbl_80739F34 + 0x35, 0);
+    CondNameEntry* entry;
+    if (index < 0) {
+        entry = 0;
+    } else {
+        entry = (CondNameEntry*)&((CondNameTable*)cond)->mEntries[index];
+    }
+    float x = entry->mField0C;
+    float y = entry->mField1C - lbl_8088209C;
+    float z = entry->mField2C;
+    out->z = z;
+    out->x = x;
+    out->y = y;
+}
+
+extern "C" void fn_8019F530(Vec3* out, ControlBase* control) {
+    CharaTaskView* owner = (CharaTaskView*)control->mOwner;
+    CondState* cond = &owner->mCond;
+    int index = fn_80092814(cond, lbl_80739F34 + 0x35, 0);
+    CondNameEntry* entry;
+    if (index < 0) {
+        entry = 0;
+    } else {
+        entry = (CondNameEntry*)&((CondNameTable*)cond)->mEntries[index];
+    }
+    float x = entry->mField0C;
+    float y = entry->mField1C - lbl_8088209C;
+    float z = entry->mField2C;
+    out->z = z;
+    out->x = x;
+    out->y = y;
+}
+
+extern "C" void fn_8019FBE0(Vec3* out, ControlBase* control) {
+    CharaTaskView* owner = (CharaTaskView*)control->mOwner;
+    CondState* cond = &owner->mCond;
+    int index = fn_80092814(cond, lbl_80739F34 + 0x35, 0);
+    CondNameEntry* entry;
+    if (index < 0) {
+        entry = 0;
+    } else {
+        entry = (CondNameEntry*)&((CondNameTable*)cond)->mEntries[index];
+    }
+    float x = entry->mField0C;
+    float y = entry->mField1C - lbl_8088209C;
+    float z = entry->mField2C;
+    out->z = z;
+    out->x = x;
+    out->y = y;
 }
 
 extern "C" PsvGlobal* fn_801A03E0() {
@@ -576,6 +668,54 @@ struct GmkPlayEffectHost {
     unsigned char pad000[0x20];
     unsigned char mSub[0x20];
 };
+
+struct ThreadOwnerView {
+    unsigned char pad000[0x3FC];
+    int mField3FC;             // +0x3FC
+    unsigned char pad400[0x160];
+    int mField560;             // +0x560
+};
+
+struct Vec3Payload {
+    unsigned char pad000[8];
+    Vec3 mVec08;               // +0x08
+    Vec3 mVec14;               // +0x14
+};
+
+extern "C" char lbl_8077E3A0[];
+extern "C" char lbl_8077DE78[];
+
+extern "C" ControlBase* fn_8019AFE8(ControlBase* obj, CharaTask* owner) {
+    obj->mOwner = owner;
+    ((VtableObject*)obj)->mVtable = lbl_8077E3A0;
+    ThreadOwnerView* ownerView = (ThreadOwnerView*)owner;
+    ownerView->mField560 = 0x71;
+    ownerView->mField3FC = 1;
+    CharaTaskView* ownerTask = (CharaTaskView*)owner;
+    CondState* cond = &ownerTask->mCond;
+    float one = lbl_80881FBC;
+    cond->mEntry0.mField0C = one;
+    cond->mEntry0.mField20 = one;
+    fn_80097C08(cond, lbl_80881FCC, lbl_80881FDC, 0, 0x2E, 0, 0, 1);
+    return obj;
+}
+
+extern "C" ControlBase* fn_8019F8E8(ControlBase* obj, CharaTask* owner, Vec3* a, Vec3* b) {
+    Vec3Payload* payload = (Vec3Payload*)obj;
+    payload->mVec08 = *a;
+    payload->mVec14 = *b;
+    ((VtableObject*)obj)->mVtable = lbl_8077DE78;
+    obj->mOwner = owner;
+    ThreadOwnerView* ownerView = (ThreadOwnerView*)owner;
+    ownerView->mField560 = 0x88;
+    ownerView->mField3FC = 1;
+    CharaTaskView* ownerTask = (CharaTaskView*)owner;
+    CondState* cond = &ownerTask->mCond;
+    cond->mEntry0.mField20 = lbl_80881FBC;
+    fn_80097C08(cond, lbl_80881FCC, lbl_80881FDC, 0, 0x22E, 0, 0, 1);
+    cond->mEntry0.mField0C = lbl_80881FBC;
+    return obj;
+}
 
 extern "C" ControlBase* fn_8019B630(ControlBase* obj, int flags) {
     if (obj != 0) {

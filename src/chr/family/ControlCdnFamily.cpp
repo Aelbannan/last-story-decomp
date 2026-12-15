@@ -17,6 +17,110 @@ extern "C" void fn_80107798(CdnGlobal048* global, chr::CondState* cond, int valu
 extern "C" void fn_80108080(CdnGlobal048* global, chr::CondState* cond);
 extern "C" void fn_80107A68(CdnGlobal048* global, chr::CondState* cond);
 
+struct FileObject {
+    unsigned char mBytes[0x40];
+};
+struct CloneData;
+struct TypeInfoData;
+
+extern "C" CloneData* fn_800844D8(int size);
+extern "C" void fprintf(FileObject* file, const char* format, ...);
+extern "C" void abort();
+extern "C" int strcmp(const char* a, const char* b);
+extern "C" void __dl__FPv(CloneData* ptr);
+
+struct FileHandleStub {
+    unsigned char pad000[0xA0];
+    FileObject mFile;
+};
+
+struct TypeInfoData {
+    char* mName;
+    unsigned int mPad;
+};
+
+struct CloneData {
+    unsigned int mFirst[2];
+    unsigned int mSecond;
+    unsigned int mThird;
+    unsigned int mFourth;
+};
+
+struct WordSlot {
+    union {
+        CloneData* mClone;
+        TypeInfoData* mType;
+        WordSlot* mSlot;
+    };
+};
+
+extern "C" FileHandleStub __files;
+extern "C" TypeInfoData lbl_8077D698;
+extern "C" TypeInfoData lbl_8077D678;
+extern "C" char lbl_8077DC2C[];
+
+extern "C" void fn_8018FDA0(WordSlot* srcPtr, WordSlot* dstPtr, int mode) {
+    if (mode == 3) {
+        dstPtr->mType = &lbl_8077D698;
+        return;
+    }
+    if (mode == 0) {
+        CloneData* src = srcPtr->mClone, *dst = fn_800844D8(0x14);
+        if (dst == 0) {
+            fprintf(&__files.mFile, lbl_8077DC2C);
+            abort();
+        }
+        if (dst != 0) {
+            *dst = *src;
+        }
+        dstPtr->mClone = dst;
+        return;
+    }
+    if (mode == 1) {
+        __dl__FPv(dstPtr->mClone);
+        dstPtr->mClone = 0;
+        return;
+    }
+    TypeInfoData* info = dstPtr->mType;
+    int equal = strcmp(info->mName, lbl_8077D698.mName) == 0;
+    if (equal) {
+        dstPtr->mSlot = srcPtr->mSlot;
+    } else {
+        dstPtr->mSlot = 0;
+    }
+}
+
+struct Info16 {
+    unsigned int mFirst[2];
+    unsigned int mSecond;
+    unsigned int mThird;
+};
+
+extern "C" void fn_8019198C(Info16* src, Info16* dst, int mode) {
+    if (mode == 3) {
+        *(TypeInfoData**)dst = &lbl_8077D678;
+        return;
+    }
+    if (mode == 0) {
+        if (dst == 0) {
+            return;
+        }
+        *dst = *src;
+        return;
+    }
+    if (mode == 1) {
+        return;
+    }
+    TypeInfoData* info = *(TypeInfoData**)dst;
+    int equal = strcmp(info->mName, lbl_8077D678.mName) == 0;
+    if (equal) {
+        *(Info16**)dst = src;
+    } else {
+        *(Info16**)dst = 0;
+    }
+}
+
+
 namespace chr {
 
 class PmfObject {
