@@ -1,22 +1,35 @@
-// Auto-generated scaffold for atn::LensFlare
-// primary vtable: 0x80777D10  (6 virtuals)
-// base:    atn::IRender
 #pragma once
-#ifndef SCAFFOLD_ATN_LENSFLARE
-#define SCAFFOLD_ATN_LENSFLARE
+#ifndef ATN_LENSFLARE_H
+#define ATN_LENSFLARE_H
 
-#include "atn/IRender.h"
+#include "Event/PoseData.h"
+#include "atn/PostFxChild.h"
 
 namespace atn {
-class LensFlare : public atn::IRender {
-public:
-    virtual void vfunc0();  // slot 0 0x8007741C
-    virtual void vfunc1();  // slot 1 0x80046218
-    virtual void vfunc2();  // slot 2 0x80077548
-    virtual void vfunc3();  // slot 3 0x80079038
-    virtual void vfunc4();  // slot 4 0x80079040
-    virtual void vfunc5();  // slot 5 0x800461FC
+
+struct LensFlareExtraOwner {
+    int mField0;
+    Event::PoseExtraBase* mExtra;
 };
+
+class LensFlare {
+public:
+    virtual LensFlare* Destroy(int flag);
+    int CheckChildren();
+    void DebugDraw();
+    virtual int GetObjectType();
+    virtual void Render();
+    virtual int GetTreeType();
+    virtual void Update();
+    virtual void EmptySlot5();
+
+private:
+    char mPad00[0x14];
+    LensFlareExtraOwner mOwner18;
+    PostFxChild mChild20[6];
+    int mField140;
+};
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_LENSFLARE
+#endif  // ATN_LENSFLARE_H

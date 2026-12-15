@@ -1,22 +1,29 @@
-// Auto-generated scaffold for atn::PostFxGamma
-// primary vtable: 0x80778E00  (6 virtuals)
-// base:    atn::IRender
 #pragma once
-#ifndef SCAFFOLD_ATN_POSTFXGAMMA
-#define SCAFFOLD_ATN_POSTFXGAMMA
+#ifndef ATN_POSTFXGAMMA_H
+#define ATN_POSTFXGAMMA_H
 
-#include "atn/IRender.h"
+#include "atn/PostFxChild.h"
 
 namespace atn {
-class PostFxGamma : public atn::IRender {
+
+class PostFxGamma {
 public:
-    virtual void vfunc0();  // slot 0 0x800A93C4
-    virtual void vfunc1();  // slot 1 0x80046218
-    virtual void vfunc2();  // slot 2 0x800AD834
-    virtual void vfunc3();  // slot 3 0x80046200
-    virtual void vfunc4();  // slot 4 0x80046214
-    virtual void vfunc5();  // slot 5 0x800461FC
+    virtual PostFxGamma* Destroy(int flag);
+    virtual int GetObjectType();
+    virtual void Render();
+    virtual int GetTreeType();
+    virtual void Update();
+    virtual void EmptySlot5();
+
+private:
+    char mPad00[0x134];
+    PostFxChild mChild138;
+    char mPad168[0x8];
+    PostFxChild mChild170[8];
+    PostFxChild mChild2F0;
+    PostFxChild mChild320;
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_POSTFXGAMMA
+#endif  // ATN_POSTFXGAMMA_H

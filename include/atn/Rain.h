@@ -1,22 +1,47 @@
-// Auto-generated scaffold for atn::Rain
-// primary vtable: 0x80778F00  (6 virtuals)
-// base:    atn::IRender
 #pragma once
-#ifndef SCAFFOLD_ATN_RAIN
-#define SCAFFOLD_ATN_RAIN
+#ifndef ATN_RAIN_H
+#define ATN_RAIN_H
 
-#include "atn/IRender.h"
+#include "Event/PoseData.h"
 
 namespace atn {
-class Rain : public atn::IRender {
-public:
-    virtual void vfunc0();  // slot 0 0x800B1BAC
-    virtual void vfunc1();  // slot 1 0x80046218
-    virtual void vfunc2();  // slot 2 0x800B1C30
-    virtual void vfunc3();  // slot 3 0x800B2E18
-    virtual void vfunc4();  // slot 4 0x800B2E28
-    virtual void vfunc5();  // slot 5 0x800461FC
+
+struct RainRenderArg {
+    char mPad[0x2F8];
+    int mField2F8;
 };
+
+struct RainQueryArg {
+    char mPad[4];
+};
+
+struct RainSlot3Member {
+    char mPad[4];
+};
+
+struct RainExtraOwner {
+    int mField0;
+    int mField4;
+    Event::PoseExtraBase* mExtra;
+};
+
+class Rain {
+public:
+    virtual Rain* Destroy(int flag);
+    virtual int GetObjectType();
+    virtual void Render(RainRenderArg* arg);
+    virtual int GetTreeType(int, int, RainQueryArg* arg);
+    virtual void Update();
+    virtual void EmptySlot5();
+    void DebugDraw();
+
+private:
+    char mPad00[0x4];
+    RainExtraOwner mOwner08;
+    char mPad14[0x1C];
+    RainSlot3Member mField30;
+};
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_RAIN
+#endif  // ATN_RAIN_H

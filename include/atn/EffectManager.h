@@ -1,22 +1,35 @@
-// Auto-generated scaffold for atn::EffectManager
-// primary vtable: 0x80783BC0  (5 virtuals)
-// base:    atn::IRender
 #pragma once
-#ifndef SCAFFOLD_ATN_EFFECTMANAGER
-#define SCAFFOLD_ATN_EFFECTMANAGER
-
-#include "atn/IRender.h"
+#ifndef ATN_EFFECTMANAGER_H
+#define ATN_EFFECTMANAGER_H
 
 namespace atn {
-class EffectManager : public atn::IRender {
-public:
-    // candidate method names: GroupCheck, GroupClear, GroupClrFlag, GroupSetFlag, PlayEfp, PlayEx, SetTask, UpdateEff, UpdateEfpInfo
-    virtual void vfunc0();  // slot 0 0x80239AB8
-    virtual void vfunc1();  // slot 1 0x800D2860
-    virtual void vfunc2();  // slot 2 0x80239BD0
-    virtual void vfunc3();  // slot 3 0x80239C6C
-    virtual void vfunc4();  // slot 4 0x80013CAC
+
+struct EffectManagerDebugGlobal {
+    char mPad[4];
 };
+
+struct EffectManagerField48 {
+    char mPad[4];
+};
+
+struct EffectManagerMember4C {
+    char mPad[0x64];
+};
+
+class EffectManager {
+public:
+    virtual ~EffectManager();
+    virtual int GetObjectType();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual void EmptySlot4();
+
+    char mPad00[0x44];
+    EffectManagerField48 mField48;
+    EffectManagerMember4C mField4C;
+    unsigned int mFlagsB0;
+};
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_EFFECTMANAGER
+#endif  // ATN_EFFECTMANAGER_H

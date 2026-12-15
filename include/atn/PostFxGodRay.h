@@ -1,22 +1,25 @@
-// Auto-generated scaffold for atn::PostFxGodRay
-// primary vtable: 0x80778E40  (6 virtuals)
-// base:    atn::IRender
 #pragma once
-#ifndef SCAFFOLD_ATN_POSTFXGODRAY
-#define SCAFFOLD_ATN_POSTFXGODRAY
+#ifndef ATN_POSTFXGODRAY_H
+#define ATN_POSTFXGODRAY_H
 
-#include "atn/IRender.h"
+#include "atn/PostFxChild.h"
 
 namespace atn {
-class PostFxGodRay : public atn::IRender {
+
+class PostFxGodRay {
 public:
-    virtual void vfunc0();  // slot 0 0x800A9294
-    virtual void vfunc1();  // slot 1 0x80046218
-    virtual void vfunc2();  // slot 2 0x800AF544
-    virtual void vfunc3();  // slot 3 0x80046200
-    virtual void vfunc4();  // slot 4 0x80046214
-    virtual void vfunc5();  // slot 5 0x800461FC
+    virtual PostFxGodRay* Destroy(int flag);
+    virtual int GetObjectType();
+    virtual void Render();
+    virtual int GetTreeType();
+    virtual void Update();
+    virtual void EmptySlot5();
+
+private:
+    char mPad00[0x34];
+    PostFxChild mChild38;
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_POSTFXGODRAY
+#endif  // ATN_POSTFXGODRAY_H
