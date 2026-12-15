@@ -804,6 +804,9 @@ revolution/gx/GXTev.c:
 revolution/gx/GXPixel.c:
 	.text       start:0x80617A10 end:0x80618030
 
+revolution/gx/GXDisplayList.c:
+	.text       start:0x80618030 end:0x806180B0
+
 revolution/gx/GXTransform.c:
 	.text       start:0x80618290 end:0x80618728
 

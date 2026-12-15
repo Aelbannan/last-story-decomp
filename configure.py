@@ -713,6 +713,7 @@ config.libs.append({
         Object(NonMatching, "revolution/gx/GXFrameBuf.c"),
         Object(NonMatching, "revolution/gx/GXTev.c"),
         Object(NonMatching, "revolution/gx/GXPixel.c"),
+        Object(NonMatching, "revolution/gx/GXDisplayList.c"),
         Object(NonMatching, "revolution/gx/GXTransform.c"),
         Object(NonMatching, "revolution/mem/mem_expHeap.c"),
         Object(NonMatching, "revolution/mem/mem_frameHeap.c"),
