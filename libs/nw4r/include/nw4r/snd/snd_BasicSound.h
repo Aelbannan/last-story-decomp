@@ -126,6 +126,9 @@ public:
     void SetPan(f32 pan);
     void SetSurroundPan(f32 pan);
     void SetLpfFreq(f32 freq);
+#ifdef NW4R_SND_BASIC_SOUND_CPP
+    void SetBiquadFilter(int type, f32 value);
+#endif
     void SetPlayerPriority(int priority);
     void SetRemoteFilter(int filter);
     void SetPanMode(PanMode mode);
@@ -163,6 +166,9 @@ public:
         mSoundActor = pActor;
     }
     void AttachSoundActor(SoundActor* pActor);
+#ifdef NW4R_SND_BASIC_SOUND_CPP
+    void DetachSoundActor(SoundActor* pActor);
+#endif
 
     ExternalSoundPlayer* GetExternalSoundPlayer() {
         return mExtSoundPlayer;
@@ -260,8 +266,7 @@ private:
     bool mPauseFadeFlag;                  // at 0x88
     bool mPauseFlag;                      // at 0x89
     u8 mPad0x8A[2];                       // at 0x8A
-    u32 mAutoStopCounter;                 // at 0x8C
-    u32 mPad0x90;                         // at 0x90
+    u32 mAutoStopCounter;                 // at 0x90
     u32 mUpdateCounter;                   // at 0x94
     u8 mPriority;                         // at 0x98
     u8 mVoiceOutCount;                    // at 0x99

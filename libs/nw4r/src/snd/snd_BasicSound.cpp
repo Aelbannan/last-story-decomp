@@ -1,3 +1,4 @@
+#define NW4R_SND_BASIC_SOUND_CPP
 #include <nw4r/snd.h>
 
 #include <climits>
@@ -15,8 +16,11 @@ namespace {
 
 // name-guess: retail pool starts with 1.0f; a default-volume accessor is
 // plausible and is link-dead in this unit.
+extern "C" const f32 lbl_80889078;
+extern "C" const f32 lbl_8088907C;
+
 f32 BasicSound_GetDefaultVolume() {
-    return 1.0f;
+    return lbl_80889078;
 }
 
 BasicSound::BasicSound(int priority, int arg)
@@ -26,8 +30,8 @@ BasicSound::BasicSound(int priority, int arg)
       mSoundPlayer(NULL),
       mSoundActor(NULL),
       mExtSoundPlayer(NULL) {
-    f32 zero = 0.0f;
-    f32 one = 1.0f;
+    f32 zero = lbl_8088907C;
+    f32 one = lbl_80889078;
     mAmbientParam.volume = one;
     mAmbientParam.pitch = one;
     mAmbientParam.pan = zero;
@@ -36,6 +40,7 @@ BasicSound::BasicSound(int priority, int arg)
     mAmbientParam.lpf = zero;
     mAmbientParam.biquadFilterValue = zero;
     mAmbientParam.biquadFilterType = 0;
+    mAmbientParam.reserved = 0;
 
     mActorParam.volume = one;
     mActorParam.pitch = one;
@@ -303,7 +308,8 @@ void BasicSound::FadeIn(int frames) {
 }
 
 bool BasicSound::IsPause() const {
-    return mPauseFlag;
+    return mPauseState == PAUSE_STATE_PAUSING ||
+           mPauseState == PAUSE_STATE_PAUSED;
 }
 
 void BasicSound::Update() {
@@ -376,6 +382,7 @@ void BasicSound::Update() {
         mAmbientParam.biquadFilterValue = ambientParam.biquadFilterValue;
         mAmbientParam.biquadFilterType = ambientParam.biquadFilterType;
         mAmbientParam.priority = ambientParam.priority;
+        mAmbientParam.reserved = ambientParam.reserved;
 
         for (int i = 0; i < mVoiceOutCount; i++) {
             rPlayer.SetVoiceOutParam(i, ambientParam.voiceOutParam[i]);
@@ -426,7 +433,7 @@ void BasicSound::Shutdown() {
 
     if (rPlayer.IsActive()) {
         if (mFadeOutFlag) {
-            rPlayer.SetVolume(0.0f);
+            rPlayer.SetVolume(lbl_8088907C);
         }
 
         rPlayer.Stop();
@@ -480,7 +487,10 @@ void BasicSound::SetPlayerPriority(int priority) {
 void BasicSound::OnUpdatePlayerPriority() {}
 
 void BasicSound::SetInitialVolume(f32 vol) {
-    mInitVolume = ut::Clamp(vol, 0.0f, 1.0f);
+    if (vol < lbl_8088907C) {
+        vol = lbl_8088907C;
+    }
+    mInitVolume = vol;
 }
 
 void BasicSound::SetVolume(f32 vol, int frames) {
@@ -509,6 +519,11 @@ void BasicSound::SetSurroundPan(f32 pan) {
 
 void BasicSound::SetLpfFreq(f32 freq) {
     mLpfFreq = freq;
+}
+
+void BasicSound::SetBiquadFilter(int type, f32 value) {
+    mBiquadFilterType = type;
+    mBiquadFilterValue = value;
 }
 
 void BasicSound::SetOutputLine(int flag) {
@@ -598,6 +613,11 @@ void BasicSound::DetachSoundPlayer(SoundPlayer* pPlayer) {
 
 void BasicSound::AttachSoundActor(SoundActor* pActor) {
     mSoundActor = pActor;
+}
+
+void BasicSound::DetachSoundActor(SoundActor* pActor) {
+    (void)pActor;
+    mSoundActor = NULL;
 }
 
 void BasicSound::AttachExternalSoundPlayer(ExternalSoundPlayer* pExtPlayer) {

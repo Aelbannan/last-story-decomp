@@ -8,8 +8,10 @@
 // 63.0f]: a dead-stripped function before InitParam created 0.0f and both
 // int->float magics first. InitParam references the 0.0f/1.0f slots by name
 // so the compiler-built pool (from UpdateVoiceParams) keeps that order.
-extern const f32 lbl_eu_8066A060; // 0.0f
-extern const f32 lbl_eu_8066A078; // 1.0f
+extern const f32 lbl_80889268; // 0.0f
+extern const f32 lbl_80889280; // 1.0f
+extern const f32 lbl_80889284; // 127.0f
+extern const f32 lbl_80889288; // 63.0f
 
 namespace nw4r {
 namespace snd {
@@ -337,18 +339,12 @@ u32 StrmPlayer::GetPlaySamplePosition() const {
     }
 
     u32 sample = 0;
-    u32 t1;
-    {
-        ut::AutoInterruptLock lock2;
-
-        if (mTracks[0].voice) {
-            sample = mTracks[0].voice->GetCurrentPlayingSample();
-        }
-
-        t1 = mPlayingDataBlockIndex - mPlayingBufferBlockIndex;
+    if (mTracks[0].voice) {
+        sample = mTracks[0].voice->GetCurrentPlayingSample();
     }
 
-    u32 t2 = t1 * mStrmInfo.blockSamples;
+    u32 t1 = mPlayingDataBlockIndex - mPlayingBufferBlockIndex;
+    u32 t2 = mStrmInfo.blockSamples * t1;
     return t2 + sample;
 }
 
@@ -378,8 +374,8 @@ void StrmPlayer::InitParam() {
 
     for (int i = 0; i < 8; i++) {
         mTracks[i].activeFlag = false;
-        mTracks[i].volume = lbl_eu_8066A078;
-        mTracks[i].pan = lbl_eu_8066A060;
+        mTracks[i].volume = lbl_80889280;
+        mTracks[i].pan = lbl_80889268;
         mTracks[i].voice = NULL;
     }
 
@@ -727,28 +723,28 @@ void StrmPlayer::UpdateVoiceParams(StrmTrack* pTrack) {
         return;
     }
 
-    f32 volume = 1.0f;
+    f32 volume = lbl_80889280;
     volume *= GetVolume();
-    volume *= pTrack->info.volume / 127.0f;
+    volume *= pTrack->info.volume / lbl_80889284;
     volume *= pTrack->volume;
 
-    f32 pitchRatio = 1.0f;
+    f32 pitchRatio = lbl_80889280;
     pitchRatio *= GetPitch();
 
-    f32 pan = 0.0f;
+    f32 pan = lbl_80889268;
     pan += GetPan();
     if (pTrack->info.pan <= 1) {
-        pan += (pTrack->info.pan - 63) / 63.0f;
+        pan += (pTrack->info.pan - 63) / lbl_80889288;
     } else {
-        pan += (pTrack->info.pan - 64) / 63.0f;
+        pan += (pTrack->info.pan - 64) / lbl_80889288;
     }
 
     pan += pTrack->pan;
 
-    f32 surroundPan = 0.0f;
+    f32 surroundPan = lbl_80889268;
     surroundPan += GetSurroundPan();
 
-    f32 lpfFreq = 1.0f;
+    f32 lpfFreq = lbl_80889280;
     lpfFreq += GetLpfFreq();
 
     int biquadType = GetBiquadFilterType();
@@ -757,12 +753,12 @@ void StrmPlayer::UpdateVoiceParams(StrmTrack* pTrack) {
     int remoteFilter = 0;
     remoteFilter += GetRemoteFilter();
 
-    f32 mainSend = 0.0f;
+    f32 mainSend = lbl_80889268;
     mainSend += GetMainSend();
 
     f32 fxSend[AUX_BUS_NUM];
     for (int i = 0; i < AUX_BUS_NUM; i++) {
-        fxSend[i] = 0.0f;
+        fxSend[i] = lbl_80889268;
         fxSend[i] += GetFxSend(static_cast<AuxBus>(i));
     }
 

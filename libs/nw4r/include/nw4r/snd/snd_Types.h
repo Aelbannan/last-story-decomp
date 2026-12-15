@@ -40,6 +40,7 @@ struct SoundParam {
     f32 biquadFilterValue; // at 0x18
     int biquadFilterType;  // at 0x1C
     int priority;          // at 0x20
+    int reserved;          // at 0x24
 };
 
 // Per-output-voice parameters of a player (BasicPlayer) that are handed down
@@ -79,7 +80,8 @@ struct SoundAmbientParam {
           lpf(0.0f),
           biquadFilterValue(0.0f),
           biquadFilterType(0),
-          priority(0) {}
+          priority(0),
+          reserved(0) {}
 
     f32 volume;                      // at 0x0
     f32 pitch;                       // at 0x4
@@ -90,7 +92,8 @@ struct SoundAmbientParam {
     f32 biquadFilterValue;           // at 0x18
     int biquadFilterType;            // at 0x1C
     int priority;                    // at 0x20
-    VoiceOutParam voiceOutParam[4];  // at 0x24
+    int reserved;                    // at 0x24
+    VoiceOutParam voiceOutParam[4];  // at 0x28
 };
 
 // US retail mangles these as nw4r::snd::PanMode / PanCurve (not detail::).
