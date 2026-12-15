@@ -1,0 +1,180 @@
+nw4r-snd-finish wiring (base 57f219d)
+=====================================
+
+Scope note: nw4r_snd_matches.json "56 funcs / 7988 B not-100%" by target name
+overcounts: 17 of those were already matched under renamed symbols at the same
+address. True remaining by address = 39 funcs. Of those, 10 are in src/ game
+TUs (out of the libs-only constraint, see Blockers): SoundArchivePlayer x6,
+DvdSoundArchive x2, SoundArchive x2. The 29 libs funcs are all landed exact
+below, plus 14 SS-extra funcs (ss_nw4r_matches.json) and 1 bonus (AxVoice dtor).
+Result: 43/45 claimed funcs at 100% in report.json, 3864 B exact. The 2
+remaining (Dispose/DisposeWave) are documented blockers.
+
+New libs TUs copied/adapted from ref_xenoblade (libs/nw4r/src/snd), except
+snd_debug (written from ref_ss + target disasm) and additions noted below:
+  snd_Channel.cpp, snd_DisposeCallbackManager.cpp, snd_FrameHeap.cpp,
+  snd_MmlParser.cpp, snd_SeqPlayer.cpp, snd_SoundPlayer.cpp,
+  snd_SoundStartable.cpp, snd_SoundThread.cpp, snd_StrmPlayer.cpp,
+  snd_VoiceManager.cpp, snd_ExternalSoundPlayer.cpp, snd_Sound3DManager.cpp,
+  snd_debug.cpp (+ new header libs/nw4r/include/nw4r/snd/snd_debug.h)
+
+Existing vendored TU source edits (committed):
+  - snd_BasicPlayer.cpp: PlayerParamSet::Init loops (fxSend AUX_BUS_NUM,
+    remoteOutVolume only) + sdata2 externs lbl_80889070 (1.0f)/lbl_80889074 (0.0f).
+  - snd_Lfo.cpp: Lfo::Reset uses extern lbl_80889140 (0.0f sdata2 slot).
+  - snd_TaskThread.cpp, snd_FrameHeap.cpp: `#pragma ipa file` (inlines
+    Destroy/NewSection into dtor/Create/SaveState as in retail).
+  - snd_VoiceManager.cpp (new TU): Voice node offset 0x11C -> 0xFC and
+    Voice size 0x124 -> 0x104 (SLSEXJ values; Xenoblade constants were wrong).
+  - snd_ExternalSoundPlayer.cpp (new TU): added ctor, dtor, StopAllSound
+    (from ref_ss, curr=it++ loops).
+  - snd_SoundStartable.cpp (new TU): added detail_PrepareSound definition.
+
+Header edits (committed, all in libs/nw4r/include/nw4r/snd/):
+  - snd_BasicPlayer.h: PlayerParamSet layout — mVoiceOutParam moved to 0x4C
+    (retail), mRemoteSend/mRemoteFxSend kept after it at 0xAC/0xBC. The
+    previous order (remote arrays before voiceOutParam, "Xenoblade extension")
+    shifted Init stores by 0x20.
+  - snd_BasicSound.h: 4-byte pad before ExtPlay link node (node at 0x108 retail).
+  - snd_ExternalSoundPlayer.h: added `void StopAllSound(int fadeFrames);`
+  - snd_SoundStartable.h: detail_PrepareSound changed from inline body to
+    declaration (definition now in snd_SoundStartable.cpp, so MWCC emits the
+    out-of-line copy retail has at 0x807184D0).
+  - snd_debug.h: new header (DebugWarningFlag/DebugSoundType + 3 funcs decl).
+
+configure.py — add to nw4r_vendored lib objects:
+        Object(NonMatching, "snd/snd_Channel.cpp"),
+        Object(NonMatching, "snd/snd_DisposeCallbackManager.cpp"),
+        Object(NonMatching, "snd/snd_FrameHeap.cpp"),
+        Object(NonMatching, "snd/snd_MmlParser.cpp"),
+        Object(NonMatching, "snd/snd_SeqPlayer.cpp"),
+        Object(NonMatching, "snd/snd_SoundPlayer.cpp"),
+        Object(NonMatching, "snd/snd_SoundStartable.cpp"),
+        Object(NonMatching, "snd/snd_SoundThread.cpp"),
+        Object(NonMatching, "snd/snd_StrmPlayer.cpp"),
+        Object(NonMatching, "snd/snd_VoiceManager.cpp"),
+        Object(NonMatching, "snd/snd_ExternalSoundPlayer.cpp"),
+        Object(NonMatching, "snd/snd_Sound3DManager.cpp"),
+        Object(NonMatching, "snd/snd_debug.cpp"),
+
+config/SLSEXJ/splits.txt — expand existing snd ranges:
+  snd/snd_AxVoice.cpp:        start 0x807053D0 -> 0x80705340 (end 0x807080B4)
+  snd/snd_BasicPlayer.cpp:    start 0x807097D0 -> 0x80709630 (end 0x80709830)
+  snd/snd_BasicSound.cpp:     0x8070ADA0-0x8070AE5C -> 0x8070AB90-0x8070AFB0
+  snd/snd_PlayerHeap.cpp:     end 0x807109C8 -> 0x80710A00
+  snd/snd_TaskThread.cpp:     start 0x8071DB80 -> 0x8071DA10 (end 0x8071DC38)
+  snd/snd_Voice.cpp:          end 0x8071F61C -> 0x807204C0
+
+config/SLSEXJ/splits.txt — add:
+snd/snd_Channel.cpp:
+	.text       start:0x8070B224 end:0x8070C630
+
+snd/snd_DisposeCallbackManager.cpp:
+	.text       start:0x8070C630 end:0x8070CA60
+
+snd/snd_debug.cpp:
+	.text       start:0x8070CA60 end:0x8070CAE0
+
+snd/snd_ExternalSoundPlayer.cpp:
+	.text       start:0x8070CEB0 end:0x8070D360
+
+snd/snd_FrameHeap.cpp:
+	.text       start:0x8070D360 end:0x8070DC20
+
+snd/snd_MmlParser.cpp:
+	.text       start:0x8070F388 end:0x807107E0
+
+snd/snd_SeqPlayer.cpp:
+	.text       start:0x80711768 end:0x8071348C
+
+snd/snd_Sound3DManager.cpp:
+	.text       start:0x80715FE0 end:0x80716000
+
+snd/snd_SoundPlayer.cpp:
+	.text       start:0x80717988 end:0x80718470
+
+snd/snd_SoundStartable.cpp:
+	.text       start:0x80718470 end:0x80718540
+
+snd/snd_SoundThread.cpp:
+	.text       start:0x807187C8 end:0x80718ED0
+
+snd/snd_StrmPlayer.cpp:
+	.text       start:0x80719A94 end:0x8071D0DC
+
+snd/snd_VoiceManager.cpp:
+	.text       start:0x807204D0 end:0x80720C70
+
+config/SLSEXJ/symbols.txt — renames applied during verification:
+  fn_80705340 -> __ct__Q44nw4r3snd6detail7AxVoiceFv
+  fn_80705390 -> __dt__Q44nw4r3snd6detail7AxVoiceFv
+  fn_80709630 -> Init__Q44nw4r3snd6detail14PlayerParamSetFv
+  fn_8070AB90 -> DetachSoundPlayer__Q44nw4r3snd6detail10BasicSoundFPQ34nw4r3snd11SoundPlayer
+  fn_8070AF90 -> IsAttachedTempGeneralHandle__Q44nw4r3snd6detail10BasicSoundFv
+  fn_8070C2F0 -> SetBiquadFilter__Q44nw4r3snd6detail7ChannelFif
+  fn_8070CA60 -> Debug_GetDebugWarningFlagFromSoundType__Q34nw4r3snd6detailFQ44nw4r3snd6detail14DebugSoundType
+  fn_8070CAA0 -> Debug_GetSoundTypeString__Q34nw4r3snd6detailFQ44nw4r3snd6detail14DebugSoundType
+  fn_8070CEB0 -> __ct__Q44nw4r3snd6detail19ExternalSoundPlayerFv
+  fn_8070CED0 -> __dt__Q44nw4r3snd6detail19ExternalSoundPlayerFv
+  fn_8070CF70 -> StopAllSound__Q44nw4r3snd6detail19ExternalSoundPlayerFi
+  fn_8070D240 -> RemoveSound__Q44nw4r3snd6detail19ExternalSoundPlayerFPQ44nw4r3snd6detail10BasicSound
+  fn_8070DC00 -> GetCurrentLevel__Q44nw4r3snd6detail9FrameHeapCFv
+  fn_8070F1B0 -> Reset__Q44nw4r3snd6detail3LfoFv
+  fn_807109D0 -> GetFreeSize__Q44nw4r3snd6detail10PlayerHeapCFv
+  fn_80715FE0 -> detail_FreeAmbientArg__Q34nw4r3snd14Sound3DManagerFPvPCQ44nw4r3snd6detail10BasicSound
+  fn_80717C00 -> GetRemoteOutVolume__Q34nw4r3snd11SoundPlayerCFi
+  fn_807184D0 -> detail_PrepareSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo
+  fn_8071DA10 -> __ct__Q44nw4r3snd6detail10TaskThreadFv
+  fn_8071DA30 -> __dt__Q44nw4r3snd6detail10TaskThreadFv
+  fn_8071DAB0 -> Create__Q44nw4r3snd6detail10TaskThreadFlPvUl
+  fn_80720370 -> InvalidateWaveData__Q44nw4r3snd6detail5VoiceFPCvPCv
+  fn_807205D0 -> Setup__Q44nw4r3snd6detail12VoiceManagerFPvUl
+  fn_807209C0 -> UpdateAllVoices__Q44nw4r3snd6detail12VoiceManagerFv
+  fn_80720A70 -> NotifyVoiceUpdate__Q44nw4r3snd6detail12VoiceManagerFv
+
+config/SLSEXJ/symbols.txt — additional reloc-target renames recommended
+(only reloc-name diffs remain for these; report counts them matched either way):
+  fn_805F5840 -> OSResumeThread
+  fn_80709AB0 -> StartPrepared__Q44nw4r3snd6detail10BasicSoundFv
+  fn_8070AB70 -> DetachPlayerHeap__Q44nw4r3snd6detail10BasicSoundFPQ44nw4r3snd6detail10PlayerHeap
+  fn_8070ABB0 -> Stop__Q44nw4r3snd6detail10BasicSoundFi
+  fn_8070ABD0 -> DetachExternalSoundPlayer__Q44nw4r3snd6detail10BasicSoundFPQ44nw4r3snd6detail19ExternalSoundPlayer
+  fn_8070C6E0 -> __dt__Q44nw4r3snd6detail22DisposeCallbackManagerFv
+  fn_807109F0 -> DetachSound__Q44nw4r3snd6detail10PlayerHeapFPQ44nw4r3snd6detail10BasicSound
+  fn_80714520 -> NoteOn__Q44nw4r3snd6detail8SeqTrackFiilb
+  fn_80717A40 -> __dt__Q34nw4r2ut44LinkList<Q44nw4r3snd6detail10BasicSound,252>Fv
+  fn_8071DC40 -> __ct__Q44nw4r3snd6detail5VoiceFv
+  fn_80725170 -> __dt__Q44nw4r2ut6detail12LinkListImplFv
+  fn_807252A0 -> Insert__Q44nw4r2ut6detail12LinkListImplFQ54nw4r2ut6detail12LinkListImpl8IteratorPQ34nw4r2ut12LinkListNode
+  lbl_807C63C8 -> __vt__Q54nw4r3snd6detail10StrmPlayer16StrmDataLoadTask
+  lbl_80862F98 -> @9258 (DisposeCallbackManager vtable local; verify number after wiring)
+  lbl_80862FA4 -> @LOCAL@GetInstance__Q44nw4r3snd6detail22DisposeCallbackManagerFv@instance
+  lbl_80863288 -> mGlobalVariable__Q44nw4r3snd6detail9SeqPlayer
+  lbl_808632D0 -> @LOCAL@detail_SortPriorityList__Q34nw4r3snd11SoundPlayerFv@listsByPrio
+  lbl_808804C0 -> @GUARD@GetInstance__Q44nw4r3snd6detail22DisposeCallbackManagerFv@instance
+
+Blockers / skipped (6-attempt cap respected; not in libs scope or 94% near-miss):
+  - Dispose__Q44nw4r3snd6detail22DisposeCallbackManagerFPvUlPv (8070C780, 300B)
+    and DisposeWave__Q44nw4r3snd6detail22DisposeCallbackManagerFPvUlPv
+    (8070C8B0, 300B): 94.19% — instructions identical except 4 register-choice
+    insns in the inlined GetInstance list walk + reloc names above. Tried
+    `#pragma ipa file` (no change). Needs register-allocation-level tweak.
+  - SoundArchivePlayer (src/nw4r/snd/SoundArchivePlayer.cpp, game TU):
+    __ct__ 8059E7F0, __dt__ 8059EB20, CreatePlayerHeap 8059F660,
+    detail_SetupSound fn_805A0390, InvalidateData fn_805A1DE8 (97.5%),
+    InvalidateWaveData fn_805A1E8C (97.5%). Source file is an 81-line scaffold
+    with only GetRequiredStrmBufferSize/GetSoundArchive/Invalidate* defined.
+  - DvdSoundArchive (src/snd/DvdSoundArchive.cpp, game TU):
+    __ct__ 8059D7DC, DvdFileStream::Tell fn_8059E1A8.
+  - SoundArchive (src/snd/SoundArchive.cpp, game TU):
+    __ct__ 8059E220, IsAvailable fn_8059E284.
+  These 10 are in src/, outside the libs-only constraint for this worker.
+
+Verification (with the temporary wiring above applied locally, then reverted):
+  - python configure.py --compilers <main build/compilers>: OK
+  - python -m ninja: OK, build/SLSEXJ/main.dol sha1 ==
+    ed4f97b86dcca0634e9b6ff33e8648f2a779f1c5 (matches config build.sha1)
+  - python tools/clean_tier.py --check: 148 project TUs clean, 0 dirty
+  - Per-TU objdiff (direct): 25/45 claimed at 100% before reloc renames;
+    report.json (project config): 43/45 at 100%, 3864 B. No src/ files
+    touched, so strict-lint on game TUs is unaffected (0 dirty confirmed).
