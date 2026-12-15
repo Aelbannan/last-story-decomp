@@ -136,18 +136,17 @@ int AI_np_type002::VFunc03() {
 }
 
 int AI_np_type002::VFunc06() {
-    int result = -1;
     if (lbl_807C68C0.mValue8 != 0) {
         int args[4];
-        args[3] = 0;
-        args[2] = 0;
-        args[1] = 0;
         args[0] = (int)(lbl_807307A0 + 0x43B);
+        args[1] = 0;
+        args[2] = 0;
+        args[3] = 0;
         fn_8001AEDC(0x14, &args[0], &args[1], &args[2], &args[3]);
         lbl_807C6A40.mFlag0 = 1;
-        result = 1;
+        return 1;
     }
-    return result;
+    return -1;
 }
 
 }  // namespace Script

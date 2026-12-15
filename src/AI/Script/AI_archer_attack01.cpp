@@ -18,10 +18,10 @@ namespace AI {
 namespace Script {
 
 int AI_archer_attack01::getStartState() {
+    int result = 1;
     lbl_807C6A40.mFields[7] = lbl_807C68C0.mFields[12];
     lbl_807C6A40.mFields[8] = 0x5A;
     lbl_807C6A40.mFields[0] = 1;
-    int result = 1;
     if (fn_8001BEB0(lbl_807C68C0.mFields[0]) != 0) {
         result = 7;
     }

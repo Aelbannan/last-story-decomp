@@ -29,10 +29,11 @@ public:
 };
 
 int AI_sword_guard01::VFunc00() {
-    int result = 1;
+    int result;
     lbl_807C6A40.mValue18 = 90;
     lbl_807C6A40.mValue24 = 60;
     lbl_807C6A40.mValue28 = 100;
+    result = 1;
     lbl_807C6A40.mFlag0 = 1;
     if (fn_8001BEB0(lbl_807C68C0.mObj0) != 0) {
         result = 7;

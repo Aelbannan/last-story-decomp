@@ -150,9 +150,9 @@ int AI_em_scout::VFunc07() {
 int AI_em_scout::VFunc08() {
     int args[4];
     args[0] = (int)(lbl_807307A0 + 0x40a);
-    args[3] = 0;
-    args[2] = 0;
     args[1] = 0;
+    args[2] = 0;
+    args[3] = 0;
     fn_8001AEDC(20, &args[0], &args[1], &args[2], &args[3]);
     lbl_807C6A40.mFlag0 = 1;
     lbl_807C6A40.mValue24 = 5;
@@ -180,22 +180,14 @@ int AI_em_scout::VFunc14() {
     AiVecObject* obj0 = lbl_807C68C0.mObj0;
     AiVecObject* obj20 = lbl_807C68C0.mObj20;
     int value;
-    if (obj0 == 0) {
-        value = 0;
-    } else if (obj20 == 0) {
+    if (obj0 == 0 || obj20 == 0) {
         value = 0;
     } else {
         value = (int)fn_8001AD80(obj0, obj20);
     }
     lbl_807C6A40.mFlag0 = 1;
     lbl_807C6A40.mValue3C = value;
-    int result;
-    if (lbl_807C6A40.mValue10 >= 1) {
-        result = -1;
-    } else {
-        lbl_807C6A40.mFlag0 = 1;
-        result = 1;
-    }
+    int result = AiScriptEnterStep();
     if (result == 1) {
         int args[4];
         args[3] = 0;

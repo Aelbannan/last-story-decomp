@@ -18,14 +18,13 @@ public:
 
 int AI_em_type003::VFunc00() {
     lbl_807C6A40.mValue18 = 40;
-    int value7C = lbl_807C68C0.mValue7C;
-    lbl_807C6A40.mValue1C = value7C;
+    lbl_807C6A40.mValue1C = lbl_807C68C0.mValue7C;
     lbl_807C6A40.mFlag0 = 1;
     int args[4];
     args[0] = 0;
     args[1] = 0;
     args[2] = 10;
-    args[3] = value7C;
+    args[3] = lbl_807C6A40.mValue1C;
     fn_8001AEDC(8, &args[3], &args[2], &args[1], &args[0]);
     return 1;
 }

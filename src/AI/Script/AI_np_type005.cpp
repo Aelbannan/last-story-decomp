@@ -23,6 +23,7 @@ int AI_np_type005::VFunc00() {
 
 int AI_np_type005::VFunc03() {
     AiScriptContextB* context = &lbl_807C68C0;
+    AiScriptContextA* sub = &context->mSub180;
     AiVecObject* obj0 = context->mObj0;
     AiVecObject* obj270 = context->mObj270;
     int distance;
@@ -31,7 +32,6 @@ int AI_np_type005::VFunc03() {
     } else {
         distance = (int)fn_8001AD80(obj0, obj270);
     }
-    AiScriptContextA* sub = &context->mSub180;
     if (distance < sub->mValue1C) {
         int args[4];
         args[3] = 0;

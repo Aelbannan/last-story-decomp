@@ -25,8 +25,7 @@ int AI_np_approach_plus::VFunc00() {
     lbl_807C6A40.mValue20 = 100;
     lbl_807C6A40.mValue24 = 10;
     lbl_807C6A40.mValue28 = 0;
-    int randomValue = fn_8001B4A4();
-    lbl_807C6A40.mValue2C = randomValue;
+    lbl_807C6A40.mValue2C = fn_8001B4A4();
     lbl_807C6A40.mValue30 = 300;
     lbl_807C6A40.mFlag0 = 1;
     return 1;
@@ -34,43 +33,45 @@ int AI_np_approach_plus::VFunc00() {
 
 int AI_np_approach_plus::VFunc01() {
     AiScriptContextB* context = &lbl_807C68C0;
-    AiScriptContextA& sub = context->mSub180;
+    AiScriptContextA* sub = &lbl_807C68C0.mSub180;
     int result = -1;
-    if (sub.mValue18 < sub.mValue1C) {
-        sub.mValue18 += 1;
-        sub.mFlag0 = 1;
-        return result;
-    }
-    if (fn_8001A444(2) < sub.mValue28) {
-        return result;
-    }
-    AiVecObject* obj0 = context->mObj0;
-    AiVecObject* obj270 = context->mObj270;
-    int distance;
-    if (obj0 == 0 || obj270 == 0) {
-        distance = 0;
-    } else {
-        distance = (int)fn_8001AD80(obj0, obj270);
-    }
-    if (distance < sub.mValue20) {
-        AiVecObject* target = context->mObj270;
-        int value24 = sub.mValue24;
-        if (target != 0) {
-            int args[4];
-            args[3] = 0;
-            args[2] = 0;
-            if (value24 != 0) {
-                args[1] = value24;
-            } else {
-                args[1] = 30;
-            }
-            args[0] = (int)target;
-            fn_8001AEDC(0x12, &args[0], &args[1], &args[2], &args[3]);
+    if (sub->mValue18 < sub->mValue1C) {
+        sub->mValue18 += 1;
+        sub->mFlag0 = 1;
+    } else if (fn_8001A444(2) >= sub->mValue28) {
+        AiVecObject* obj0 = context->mObj0;
+        AiVecObject* obj270 = context->mObj270;
+        int distance;
+        if (obj0 == 0 || obj270 == 0) {
+            distance = 0;
+        } else {
+            distance = (int)fn_8001AD80(obj0, obj270);
         }
-        sub.mFlag0 = 1;
-        result = 6;
-        fn_8001B4CC(0x32);
-        sub.mValue18 = 0;
+        if (distance < sub->mValue20) {
+            AiVecObject* target = context->mObj270;
+            int value24 = sub->mValue24;
+            if (target != 0) {
+                if (value24 != 0) {
+                    int args[4];
+                    args[0] = (int)target;
+                    args[1] = value24;
+                    args[2] = 0;
+                    args[3] = 0;
+                    fn_8001AEDC(0x12, &args[0], &args[1], &args[2], &args[3]);
+                } else {
+                    int args[4];
+                    args[0] = (int)target;
+                    args[1] = 30;
+                    args[2] = 0;
+                    args[3] = 0;
+                    fn_8001AEDC(0x12, &args[0], &args[1], &args[2], &args[3]);
+                }
+            }
+            sub->mFlag0 = 1;
+            result = 6;
+            fn_8001B4CC(0x32);
+            sub->mValue18 = 0;
+        }
     }
     return result;
 }
@@ -93,7 +94,7 @@ int AI_np_approach_plus::VFunc03() {
 
 int AI_np_approach_plus::VFunc06() {
     AiScriptContextB* context = &lbl_807C68C0;
-    AiScriptContextA* sub = &context->mSub180;
+    AiScriptContextA* sub = &lbl_807C68C0.mSub180;
     AiVecObject* obj0 = context->mObj0;
     AiVecObject* obj270 = context->mObj270;
     int distance;
@@ -131,8 +132,8 @@ int AI_np_approach_plus::VFunc06() {
 }
 
 int AI_np_approach_plus::VFunc11() {
+    AiScriptContextA* sub = &lbl_807C68C0.mSub180;
     AiScriptContextB* context = &lbl_807C68C0;
-    AiScriptContextA* sub = &context->mSub180;
     AiVecObject* obj0 = context->mObj0;
     AiVecObject* obj270 = context->mObj270;
     int distance;
@@ -147,28 +148,33 @@ int AI_np_approach_plus::VFunc11() {
         int value24 = sub->mValue24;
         sub->mValue18 += 1;
         if (target != 0) {
-            int args[4];
-            args[3] = 0;
-            args[2] = 0;
             if (value24 != 0) {
+                int args[4];
+                args[0] = (int)target;
                 args[1] = value24;
+                args[2] = 0;
+                args[3] = 0;
+                fn_8001AEDC(0x12, &args[0], &args[1], &args[2], &args[3]);
             } else {
+                int args[4];
+                args[0] = (int)target;
                 args[1] = 30;
+                args[2] = 0;
+                args[3] = 0;
+                fn_8001AEDC(0x12, &args[0], &args[1], &args[2], &args[3]);
             }
-            args[0] = (int)target;
-            fn_8001AEDC(0x12, &args[0], &args[1], &args[2], &args[3]);
         }
         sub->mFlag0 = 1;
         result = 6;
         return result;
     }
-    sub->mFlag0 = 1;
     int args[4];
-    args[3] = 0;
-    args[2] = 0;
-    args[1] = 0;
     args[0] = sub->mValue24;
+    args[1] = 0;
+    args[2] = 0;
+    args[3] = 0;
     fn_8001AEDC(0x13, &args[0], &args[1], &args[2], &args[3]);
+    sub->mFlag0 = 1;
     result = 3;
     fn_8001B4CC(sub->mValue2C);
     return result;

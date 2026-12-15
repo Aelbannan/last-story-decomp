@@ -67,10 +67,7 @@ int AI_fr_runaway::VFunc01() {
 }
 
 int AI_fr_runaway::VFunc03() {
-    AiVec3 position;
-    position.mX = lbl_807C68C0.mPosition10.mX;
-    position.mY = lbl_807C68C0.mPosition10.mY;
-    position.mZ = lbl_807C68C0.mPosition10.mZ;
+    AiVec3 position = lbl_807C68C0.mPosition10;
     int found = fn_8001B5B4(&position, 0);
     int target = fn_8001BA88(lbl_807C68C0.mObj0, found, lbl_8088079C, lbl_808807A0, 1, lbl_80880798, -1);
     if (target <= 0) {
@@ -91,7 +88,7 @@ int AI_fr_runaway::VFunc03() {
 }
 
 int AI_fr_runaway::VFunc04() {
-    int result = -1;
+    int result;
     if (lbl_807C68C0.mValue8 != 0) {
         int center = lbl_807C68C0.mValue48;
         int range = lbl_807C68C0.mValue4C;
@@ -109,6 +106,8 @@ int AI_fr_runaway::VFunc04() {
         fn_8001AEDC(0, &args[0], &args[1], &args[2], &args[3]);
         lbl_807C6A40.mFlag0 = 1;
         result = 1;
+    } else {
+        result = -1;
     }
     return result;
 }

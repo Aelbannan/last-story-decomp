@@ -27,7 +27,7 @@ int AI_em_type010::VFunc00() {
     args[0] = 0;
     args[1] = 0;
     args[2] = 10;
-    args[3] = lbl_807C68C0.mValue7C;
+    args[3] = lbl_807C6A40.mValue1C;
     fn_8001AEDC(8, &args[3], &args[2], &args[1], &args[0]);
     return 1;
 }
@@ -42,6 +42,7 @@ int AI_em_type010::VFunc01() {
             args[0] = lbl_807C6A40.mValue20;
             fn_8001AEDC(8, &args[0], &args[1], &args[2], &args[3]);
             lbl_807C6A40.mFlag0 = 1;
+            return -1;
         }
         return -1;
     }

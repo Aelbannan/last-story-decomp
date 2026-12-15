@@ -17,17 +17,14 @@ public:
 };
 
 int AI_fr_sword_pointguard::VFunc00() {
-    AiScriptContextB* bContext = &lbl_807C68C0;
-    AiScriptContextA* aContext = &lbl_807C6A40;
-    int value7C = bContext->mValue7C;
-    aContext->mValue18 = 60;
-    aContext->mValue1C = value7C;
-    aContext->mFlag0 = 1;
+    lbl_807C6A40.mValue18 = 60;
+    lbl_807C6A40.mValue1C = lbl_807C68C0.mValue7C;
+    lbl_807C6A40.mFlag0 = 1;
     int args[4];
     args[0] = 0;
     args[1] = 0;
     args[2] = 30;
-    args[3] = value7C;
+    args[3] = lbl_807C6A40.mValue1C;
     fn_8001AEDC(8, &args[3], &args[2], &args[1], &args[0]);
     return 1;
 }
@@ -87,10 +84,10 @@ int AI_fr_sword_pointguard::VFunc05() {
         lbl_807C6A40.mFlag0 = 1;
         return 1;
     }
-    if (lbl_807C68C0.mValue8 == 0) {
-        return -1;
-    }
-    if (fn_8001BAA4(lbl_807C68C0.mObj0, 2) == 0) {
+    if (lbl_807C68C0.mValue8 != 0) {
+        if (fn_8001BAA4(lbl_807C68C0.mObj0, 2) != 0) {
+            return -1;
+        }
         int args[4];
         args[0] = 0;
         args[1] = 0;

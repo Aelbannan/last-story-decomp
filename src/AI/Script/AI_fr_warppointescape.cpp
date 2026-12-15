@@ -88,8 +88,8 @@ int AI_fr_warppointescape::VFunc04() {
         args[0] = minValue;
         fn_8001AEDC(0, &args[0], &args[1], &args[2], &args[3]);
         lbl_807C6A40.mFlag0 = 1;
-        AiScriptContextB* warpContext = &lbl_807C68C0;
-        fn_8001C068(warpContext->mObj0, (int)lbl_807307A0 + 0x428);
+        int message = (int)lbl_807307A0 + 0x428;
+        fn_8001C068(lbl_807C68C0.mObj0, message);
         result = 1;
     } else {
         result = -1;

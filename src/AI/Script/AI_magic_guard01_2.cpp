@@ -116,47 +116,49 @@ int AI_magic_guard01_2::VFunc06() {
         lbl_807C6A40.mFlag0 = 1;
         return 1;
     }
+    int argsFn0[4];
+    int argsFn7[4];
+    int argsResult9[4];
+    int argsState9[4];
     int result;
-    if (fn_8001BE00(lbl_807C68C0.mObj20) == 0) {
-        int args[4];
-        args[0] = 0;
-        args[1] = 0;
-        args[2] = 0;
-        args[3] = 0;
-        fn_8001AEDC(0, &args[3], &args[2], &args[1], &args[0]);
+    if (fn_8001BE00(lbl_807C68C0.mObj20) != 0) {
+        if (lbl_807C68C0.mValue8 != 0) {
+            argsFn7[0] = 0;
+            argsFn7[1] = 0;
+            argsFn7[2] = 0;
+            argsFn7[3] = 0;
+            fn_8001AEDC(7, &argsFn7[3], &argsFn7[2], &argsFn7[1], &argsFn7[0]);
+            lbl_807C6A40.mFlag0 = 1;
+            result = 9;
+        } else {
+            result = -1;
+        }
+    } else {
+        argsFn0[0] = 0;
+        argsFn0[1] = 0;
+        argsFn0[2] = 0;
+        argsFn0[3] = 0;
+        fn_8001AEDC(0, &argsFn0[3], &argsFn0[2], &argsFn0[1], &argsFn0[0]);
         lbl_807C6A40.mFlag0 = 1;
         result = 1;
-    } else if (lbl_807C68C0.mValue8 == 0) {
-        result = -1;
-    } else {
-        int args[4];
-        args[0] = 0;
-        args[1] = 0;
-        args[2] = 0;
-        args[3] = 0;
-        fn_8001AEDC(7, &args[3], &args[2], &args[1], &args[0]);
-        lbl_807C6A40.mFlag0 = 1;
-        result = 9;
     }
     if (result == 9) {
-        int args[4];
-        args[3] = 0;
-        args[2] = 0;
-        args[1] = 0;
-        args[0] = 1;
-        fn_8001AEDC(7, &args[0], &args[1], &args[2], &args[3]);
+        argsResult9[3] = 0;
+        argsResult9[2] = 0;
+        argsResult9[1] = 0;
+        argsResult9[0] = 1;
+        fn_8001AEDC(7, &argsResult9[0], &argsResult9[1], &argsResult9[2], &argsResult9[3]);
         lbl_807C6A40.mFlag0 = 1;
         return 9;
     }
     if (result == 6) {
         int state2 = fn_8003D3F8();
         if (state2 == 9) {
-            int args[4];
-            args[3] = 0;
-            args[2] = 0;
-            args[1] = 0;
-            args[0] = 1;
-            fn_8001AEDC(7, &args[0], &args[1], &args[2], &args[3]);
+            argsState9[3] = 0;
+            argsState9[2] = 0;
+            argsState9[1] = 0;
+            argsState9[0] = 1;
+            fn_8001AEDC(7, &argsState9[0], &argsState9[1], &argsState9[2], &argsState9[3]);
             lbl_807C6A40.mFlag0 = 1;
             return 9;
         }

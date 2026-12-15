@@ -110,27 +110,29 @@ int AI_magic_guard01::VFunc06() {
         lbl_807C6A40.mFlag0 = 1;
         return 1;
     }
+    int argsElse[4];
+    int argsThen[4];
     int result;
-    if (fn_8001BE00(lbl_807C68C0.mObj20) == 0) {
-        int args[4];
-        args[0] = 0;
-        args[1] = 0;
-        args[2] = 0;
-        args[3] = 0;
-        fn_8001AEDC(0, &args[3], &args[2], &args[1], &args[0]);
+    if (fn_8001BE00(lbl_807C68C0.mObj20) != 0) {
+        if (lbl_807C68C0.mValue8 != 0) {
+            argsThen[0] = 0;
+            argsThen[1] = 0;
+            argsThen[2] = 0;
+            argsThen[3] = 0;
+            fn_8001AEDC(7, &argsThen[3], &argsThen[2], &argsThen[1], &argsThen[0]);
+            lbl_807C6A40.mFlag0 = 1;
+            result = 9;
+        } else {
+            result = -1;
+        }
+    } else {
+        argsElse[0] = 0;
+        argsElse[1] = 0;
+        argsElse[2] = 0;
+        argsElse[3] = 0;
+        fn_8001AEDC(0, &argsElse[3], &argsElse[2], &argsElse[1], &argsElse[0]);
         lbl_807C6A40.mFlag0 = 1;
         result = 1;
-    } else if (lbl_807C68C0.mValue8 == 0) {
-        result = -1;
-    } else {
-        int args[4];
-        args[0] = 0;
-        args[1] = 0;
-        args[2] = 0;
-        args[3] = 0;
-        fn_8001AEDC(7, &args[3], &args[2], &args[1], &args[0]);
-        lbl_807C6A40.mFlag0 = 1;
-        result = 9;
     }
     if (result == 6) {
         int state2 = fn_8003D3F8();
