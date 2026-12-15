@@ -65,6 +65,10 @@ NWC24Err NWC24iIoctlResourceManagerAsync(const char* pUser, s32 fd, s32 type,
     return NWC24_OK;
 }
 
+BOOL NWC24iIsAsyncRequestPending(void) {
+    return NWC24iIsRequestPending;
+}
+
 static s32 CallbackAsyncIpc(s32 result, void* pArg) {
     if (pArg != NULL) {
         *(s32*)pArg = result;

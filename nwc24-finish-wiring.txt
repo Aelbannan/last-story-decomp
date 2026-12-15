@@ -1,0 +1,80 @@
+NWC24 finish wiring (base 57f219d)
+===================================
+
+configure.py: none needed.
+  The three TUs are already wired at base in the revoex_vendored lib:
+    Object(NonMatching, "revolution/NWC24/NWC24Manage.c"),
+    Object(NonMatching, "revolution/NWC24/NWC24Schedule.c"),
+    Object(NonMatching, "revolution/NWC24/NWC24Ipc.c"),
+  Optional follow-up: flip these three to Matching (report.json shows
+  100% matched for all three TUs; full ninja link ends main.dol: OK).
+
+config/SLSEXJ/splits.txt: none needed.
+  Existing split ranges already cover the new functions:
+    revolution/NWC24/NWC24Manage.c:  .text 0x806A1450-0x806A1564
+    revolution/NWC24/NWC24Schedule.c: .text 0x806A1564-0x806A1C40
+    revolution/NWC24/NWC24Ipc.c:     .text 0x806A2138-0x806A22AC
+
+config/SLSEXJ/symbols.txt: apply these renames (left-hand name replaces
+the existing name on the same address line; addresses/sizes unchanged):
+
+  OSGetCurrentThread                = .text:0x805F4BD0;    (was fn_805F4BD0)
+  NWC24IsMsgLibOpenedByTool         = .text:0x806A149C;    (was fn_806A149C)
+  NWC24iSetScriptMode               = .text:0x806A1724;    (was fn_806A1724)
+  NWC24iStartupSocket               = .text:0x806A1A80;    (was fn_806A1A80)
+  NWC24iCleanupSocket               = .text:0x806A1A90;    (was fn_806A1A90)
+  NWC24iLockSocket                  = .text:0x806A1AA0;    (was fn_806A1AA0)
+  NWC24iUnlockSocket                = .text:0x806A1AB0;    (was fn_806A1AB0)
+  NWC24iIsAsyncRequestPending       = .text:0x806A2288;    (was fn_806A2288)
+  __NWC24Version                    = .sdata:0x8087EDD0;   (was lbl_8087EDD0)
+  Opened                            = .sbss:0x80880400;    (was lbl_80880400)
+  Registered                        = .sbss:0x80880404;    (was lbl_80880404)
+  nwc24ScdInitialized               = .sbss:0x80880408;    (was lbl_80880408)
+  nwc24ScdSuspendCnt                = .sbss:0x8088040C;    (was lbl_8088040C)
+  nwc24ScdOpenCnt                   = .sbss:0x80880410;    (was lbl_80880410)
+  NWC24iIsRequestPending            = .sbss:0x80880420;    (was lbl_80880420)
+
+  Do NOT rename lbl_80833E20 (.bss) or the string labels lbl_807BC9B0 /
+  lbl_807BC9C4 / lbl_807BC9D8: MWCC emits section/anonymous relocs
+  (...bss.0, __FUNCTION__$nnn, @nnn) for them; objdiff report matching
+  pairs them by address. Per-TU objdiff (match_tu) therefore shows
+  99.0-99.3% on the five Schedule functions that reference them, with
+  only reloc-name and section-offset diffs (no instruction diffs);
+  build/SLSEXJ/report.json reports all 11 Schedule functions matched
+  and the full link is byte-identical (main.dol: OK).
+
+Source/header changes committed with this file:
+  libs/RVL_SDK/src/revolution/NWC24/NWC24Manage.c
+    + NWC24IsMsgLibOpenedByTool (fn_806A149C, 20 B)
+  libs/RVL_SDK/src/revolution/NWC24/NWC24Ipc.c
+    + NWC24iIsAsyncRequestPending (fn_806A2288, 8 B)
+  libs/RVL_SDK/src/revolution/NWC24/NWC24Schedule.c
+    + NWC24iSetScriptMode (fn_806A1724, 416 B; ioctl 0x22, identified by
+      its __FUNCTION__ string "NWC24iSetScriptMode" at 0x807BC9C4)
+    + NWC24iStartupSocket / NWC24iCleanupSocket / NWC24iLockSocket /
+      NWC24iUnlockSocket (fn_806A1A80/90/A0/B0, 16 B each; tail calls to
+      ExecNoParamCommand with ioctl types 6/7/8/9)
+    CheckCallingStatus now implements the block parameter
+    (NWC24_ERR_BUSY when blocking); NWC24iRequestGenerateUserId passes
+    FALSE (matching target: no blocking check), NWC24iSetScriptMode
+    passes TRUE (matching target: blocking check present).
+  libs/RVL_SDK/include/revolution/nwc24/internal/NWC24iSchedule.h
+    + declarations for the five functions above (additive only).
+
+Verification (with the symbols renames above applied locally):
+  python configure.py && python -m ninja
+    -> build/SLSEXJ/main.dol: OK
+  build/SLSEXJ/report.json: NWC24Manage 5/5, NWC24Schedule 11/11,
+    NWC24Ipc 6/6 functions matched (100.0%)
+  python tools/clean_tier.py --check -> 0 dirty project TUs
+  python tools/match_tu.py --strict-lint: Manage 5/5 MATCH,
+    Ipc 6/6 MATCH, Schedule 6/11 MATCH by name (remaining five are
+    99.0-99.3% reloc-name/section-offset artifacts only, see above);
+    lint OK on all three.
+
+Skipped/blocked functions: none.
+  All 15 build/nwc24_matches.json functions were already codegen-exact
+  on base; the 7 remaining gap functions in the three split ranges
+  (508 B) are landed above. One layout attempt (moving inlined helper
+  definitions after their call sites in NWC24Schedule.c) broke inlining
+  and was reverted within the attempt budget.

@@ -11,7 +11,12 @@ enum {
     NWC24_IOCTL_SUSPEND_SCHEDULER = 1,
     NWC24_IOCTL_TRY_SUSPEND_SCHEDULER = 2,
     NWC24_IOCTL_RESUME_SCHEDULER = 3,
+    NWC24_IOCTL_STARTUP_SOCKET = 6,
+    NWC24_IOCTL_CLEANUP_SOCKET = 7,
+    NWC24_IOCTL_LOCK_SOCKET = 8,
+    NWC24_IOCTL_UNLOCK_SOCKET = 9,
     NWC24_IOCTL_GENERATE_USER_ID = 15,
+    NWC24_IOCTL_SET_SCRIPT_MODE = 0x22,
 };
 
 #pragma pack(push, 1)
@@ -103,7 +108,6 @@ static void UnlockCounters(void) {
 
 static NWC24Err CheckCallingStatus(const char* pUser, BOOL block) {
 #pragma unused(pUser)
-#pragma unused(block)
 
     if (OSGetCurrentThread() == NULL) {
         return NWC24_ERR_FATAL;
@@ -111,6 +115,10 @@ static NWC24Err CheckCallingStatus(const char* pUser, BOOL block) {
 
     if (NWC24IsMsgLibOpened() || NWC24IsMsgLibOpenedByTool()) {
         return NWC24_ERR_LIB_OPENED;
+    }
+
+    if (block && NWC24IsMsgLibOpenBlocking()) {
+        return NWC24_ERR_BUSY;
     }
 
     return NWC24_OK;
@@ -154,12 +162,51 @@ s32 NWC24ResumeScheduler(void) {
     return count;
 }
 
-NWC24Err NWC24iRequestGenerateUserId(u64* pId, u32* arg1) {
+NWC24Err NWC24iSetScriptMode(u32 mode) {
     s32 fd;
     NWC24Err result;
     NWC24Err close;
 
     result = CHECK_CALLING_STATUS(TRUE);
+    if (result < 0) {
+        return result;
+    }
+
+    LockRight();
+    {
+        memset(&nwc24ScdCommonBuffer, 0, sizeof(CommonBuffer));
+
+        result = NWC24_OPEN_DEVICE(NWC24i_SCHEDULER_DEVICE, &fd, IPC_OPEN_NONE);
+
+        if (result >= 0) {
+            nwc24ScdCommonBuffer.WORD_0x0 = mode;
+
+            result = NWC24_IOCTL_DEVICE(              //
+                fd, NWC24_IOCTL_SET_SCRIPT_MODE,      //
+                &nwc24ScdCommonBuffer, sizeof(CommonBuffer),
+                &nwc24ScdCommonResult, sizeof(CommonResult));
+
+            if (result >= 0) {
+                result = nwc24ScdCommonResult.result;
+            }
+
+            close = NWC24_CLOSE_DEVICE(fd);
+            if (result >= 0) {
+                result = close;
+            }
+        }
+    }
+    UnlockRight();
+
+    return result;
+}
+
+NWC24Err NWC24iRequestGenerateUserId(u64* pId, u32* arg1) {
+    s32 fd;
+    NWC24Err result;
+    NWC24Err close;
+
+    result = CHECK_CALLING_STATUS(FALSE);
     if (result < 0) {
         return result;
     }
@@ -199,6 +246,22 @@ NWC24Err NWC24iRequestGenerateUserId(u64* pId, u32* arg1) {
     UnlockRight();
 
     return result;
+}
+
+NWC24Err NWC24iStartupSocket(NWC24Err* pExResult) {
+    return ExecNoParamCommand(NULL, NWC24_IOCTL_STARTUP_SOCKET, pExResult);
+}
+
+NWC24Err NWC24iCleanupSocket(NWC24Err* pExResult) {
+    return ExecNoParamCommand(NULL, NWC24_IOCTL_CLEANUP_SOCKET, pExResult);
+}
+
+NWC24Err NWC24iLockSocket(void) {
+    return ExecNoParamCommand(NULL, NWC24_IOCTL_LOCK_SOCKET, NULL);
+}
+
+NWC24Err NWC24iUnlockSocket(void) {
+    return ExecNoParamCommand(NULL, NWC24_IOCTL_UNLOCK_SOCKET, NULL);
 }
 
 static NWC24Err ExecSuspendScheduler(void) {

@@ -28,6 +28,10 @@ BOOL NWC24IsMsgLibOpened(void) {
     return Opened == NWC24_LIB_OPENED;
 }
 
+BOOL NWC24IsMsgLibOpenedByTool(void) {
+    return Opened == NWC24_LIB_OPENED_BY_TOOL;
+}
+
 BOOL NWC24IsMsgLibOpenBlocking(void) {
     return Opened == NWC24_LIB_BLOCKED;
 }
