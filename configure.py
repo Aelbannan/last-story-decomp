@@ -630,6 +630,7 @@ config.libs.append({
         Object(NonMatching, "BattleCharaTaskLeaf.cpp"),
         Object(NonMatching, "BattleCharaTaskLeafB.cpp"),
         Object(NonMatching, "BattleResult.cpp"),
+        Object(NonMatching, "BattleCharaTaskMisc.cpp"),
         Object(NonMatching, "atn/D2A_TaskInstanceBase_32__8_.cpp"),
         Object(NonMatching, "atn/D2A_TaskInstanceBase_64__8_.cpp"),
         Object(NonMatching, "atn/D2A_TaskInstanceBase_8__2_.cpp"),

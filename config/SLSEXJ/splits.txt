@@ -338,6 +338,9 @@ atn/TextAnimation.cpp:
 BattleCharaTask.cpp:
 	.text       start:0x800E2D4C end:0x800E2DD4
 
+BattleCharaTaskMisc.cpp:
+	.text       start:0x800E8FA4 end:0x800E8FB8
+
 BattleCharaTaskLeaf.cpp:
 	.text       start:0x800EF270 end:0x800EF310
 
