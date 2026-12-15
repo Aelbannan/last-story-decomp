@@ -1196,38 +1196,21 @@ GPResult gpGetBuddyStatus(GPConnection* connection, int index,
   if (!profile)
     Error(connection, GP_PARAMETER_ERROR, "Invalid index.");
 
-  // assert(buddyStatus || buddyStatusInfo);
-
-  // assert(profile->buddyStatus);
-
-  // @wait-wtf:
-  // NOTE: This is heavily edited.
-  // Probably edits by Nintendo or from an unknown version of Gamespy SDK.
-  if (profile->buddyStatusInfo && profile->buddyStatusInfo->statusState == 0) {
-    status->profile = (GPProfile)profile->profileId;
-    status->status = profile->buddyStatusInfo->statusState;
+  status->profile = (GPProfile)profile->profileId;
+  status->status = profile->buddyStatus->status;
+  if (profile->buddyStatus->statusString)
+    strzcpy(status->statusString, profile->buddyStatus->statusString,
+            GP_STATUS_STRING_LEN);
+  else
     status->statusString[0] = '\0';
+  if (profile->buddyStatus->locationString)
+    strzcpy(status->locationString, profile->buddyStatus->locationString,
+            GP_LOCATION_STRING_LEN);
+  else
     status->locationString[0] = '\0';
-    status->ip = profile->buddyStatusInfo->buddyIp;
-    status->port = profile->buddyStatusInfo->buddyPort;
-    status->quietModeFlags = profile->buddyStatusInfo->quietModeFlags;
-  } else {
-    status->profile = (GPProfile)profile->profileId;
-    status->status = profile->buddyStatus->status;
-    if (profile->buddyStatus->statusString)
-      strzcpy(status->statusString, profile->buddyStatus->statusString,
-              GP_STATUS_STRING_LEN);
-    else
-      status->statusString[0] = '\0';
-    if (profile->buddyStatus->locationString)
-      strzcpy(status->locationString, profile->buddyStatus->locationString,
-              GP_LOCATION_STRING_LEN);
-    else
-      status->locationString[0] = '\0';
-    status->ip = profile->buddyStatus->ip;
-    status->port = profile->buddyStatus->port;
-    status->quietModeFlags = profile->buddyStatus->quietModeFlags;
-  }
+  status->ip = profile->buddyStatus->ip;
+  status->port = profile->buddyStatus->port;
+  status->quietModeFlags = profile->buddyStatus->quietModeFlags;
   return GP_NO_ERROR;
 }
 

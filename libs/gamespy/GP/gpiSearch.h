@@ -29,6 +29,7 @@ Please see the GameSpy Presence SDK documentation for more information
 #define GPI_SEARCH_SUGGEST_UNIQUE 8
 #define GPI_SEARCH_OTHERS_BUDDY_LIST 9
 #define GPI_SEARCH_PROFILE_UNIQUENICK 10
+#define GPI_SEARCH_PROFILE_LIST 11
 
 // A timeout used to abort searches taking too long
 #define GPI_SEARCH_TIMEOUT 60000

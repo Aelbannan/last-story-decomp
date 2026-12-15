@@ -29,6 +29,14 @@ Please see the GameSpy Presence SDK documentation for more information
 char GPSearchManagerHostname[64] = GPI_SEARCH_MANAGER_NAME;
 // char GPSearchManagerHostname[64] = "localhost";
 
+typedef struct {
+  GPResult result;
+  int searchProfileID;
+  GPIBool hidden;
+  int numProfiles;
+  int* profiles;
+} GPProfileListResponseArg;
+
 // FUNCTIONS
 ///////////
 static GPResult gpiStartProfileSearch(GPConnection* connection,
@@ -563,6 +571,36 @@ static GPResult gpiProcessSearch(GPConnection* connection,
                                     "\\skip\\");
             gpiAppendIntToBuffer(connection, &data->outputBuffer, data->skip);
           }
+        } else if (data->type == GPI_SEARCH_PROFILE_UNIQUENICK) {
+          gpiAppendStringToBuffer(connection, &data->outputBuffer,
+                                  "\\searchunique\\");
+          gpiAppendStringToBuffer(connection, &data->outputBuffer,
+                                  "\\sesskey\\");
+          gpiAppendIntToBuffer(connection, &data->outputBuffer,
+                                  iconnection->sessKey);
+          gpiAppendStringToBuffer(connection, &data->outputBuffer,
+                                  "\\profileid\\");
+          gpiAppendIntToBuffer(connection, &data->outputBuffer,
+                                  iconnection->profileid);
+          gpiAppendStringToBuffer(connection, &data->outputBuffer,
+                                  "\\uniquenick\\");
+          gpiAppendStringToBuffer(connection, &data->outputBuffer,
+                                  data->uniquenick);
+          gpiAppendStringToBuffer(connection, &data->outputBuffer,
+                                  "\\namespaces\\");
+          if (data->numNamespaces > 0) {
+            int i;
+            for (i = 0; i < data->numNamespaces; i++) {
+              if (i > 0) {
+                gpiAppendCharToBuffer(connection, &data->outputBuffer, ',');
+              }
+              gpiAppendIntToBuffer(connection, &data->outputBuffer,
+                                      data->namespaceIDs[i]);
+            }
+          } else {
+            gpiAppendIntToBuffer(connection, &data->outputBuffer,
+                                    iconnection->namespaceID);
+          }
         } else if (data->type == GPI_SEARCH_IS_VALID) {
           gpiAppendStringToBuffer(connection, &data->outputBuffer, "\\valid\\");
           gpiAppendStringToBuffer(connection, &data->outputBuffer, "\\email\\");
@@ -710,6 +748,25 @@ static GPResult gpiProcessSearch(GPConnection* connection,
                                   "\\namespaceid\\");
           gpiAppendIntToBuffer(connection, &data->outputBuffer,
                                iconnection->namespaceID);
+        } else if (data->type == GPI_SEARCH_PROFILE_LIST) {
+          gpiAppendStringToBuffer(connection, &data->outputBuffer,
+                                  "\\profilelist\\");
+          gpiAppendStringToBuffer(connection, &data->outputBuffer,
+                                  "\\sesskey\\");
+          gpiAppendIntToBuffer(connection, &data->outputBuffer,
+                                  iconnection->sessKey);
+          gpiAppendStringToBuffer(connection, &data->outputBuffer,
+                                  "\\profileid\\");
+          gpiAppendIntToBuffer(connection, &data->outputBuffer,
+                                  iconnection->profileid);
+          gpiAppendStringToBuffer(connection, &data->outputBuffer,
+                                  "\\searchprofileid\\");
+          gpiAppendIntToBuffer(connection, &data->outputBuffer,
+                                  data->reserved0);
+          gpiAppendStringToBuffer(connection, &data->outputBuffer,
+                                  "\\maxresults\\");
+          gpiAppendIntToBuffer(connection, &data->outputBuffer,
+                                  data->reserved1);
         } else {
           assert(0);
         }
@@ -765,7 +822,8 @@ static GPResult gpiProcessSearch(GPConnection* connection,
 
         // Process it based on type.
         ////////////////////////////
-        if (data->type == GPI_SEARCH_PROFILE) {
+        if ((data->type == GPI_SEARCH_PROFILE) ||
+            (data->type == GPI_SEARCH_PROFILE_UNIQUENICK)) {
           GPProfileSearchResponseArg arg;
           // Start setting up the arg.
           ////////////////////////////
@@ -835,8 +893,8 @@ static GPResult gpiProcessSearch(GPConnection* connection,
                   strzcpy(match->nick, value, GP_NICK_LEN);
                 else if (strcmp(key, "uniquenick") == 0)
                   strzcpy(match->uniquenick, value, GP_UNIQUENICK_LEN);
-                // else if (strcmp(key, "namespaceid") == 0)
-                //   match->namespaceID = atoi(value);
+                else if (strcmp(key, "namespaceid") == 0)
+                  match->namespaceID = atoi(value);
                 else if (strcmp(key, "firstname") == 0)
                   strzcpy(match->firstname, value, GP_FIRSTNAME_LEN);
                 else if (strcmp(key, "lastname") == 0)
@@ -921,7 +979,7 @@ static GPResult gpiProcessSearch(GPConnection* connection,
             if (arg == NULL)
               Error(connection, GP_MEMORY_ERROR, "Out of memory.");
             arg->result = GP_NO_ERROR;
-            strcpy(arg->email, data->email);
+            strzcpy(arg->email, data->email, GP_EMAIL_LEN);
             arg->numNicks = 0;
             arg->nicks = NULL;
             arg->uniquenicks = NULL;
@@ -1388,6 +1446,57 @@ static GPResult gpiProcessSearch(GPConnection* connection,
             /////////
             CHECK_RESULT(gpiAddCallback(connection, callback, arg, operation,
                                         GPI_ADD_SUGGESTED_UNIQUE));
+          }
+        } else if (data->type == GPI_SEARCH_PROFILE_LIST) {
+          callback = operation->callback;
+          if (callback.callback != NULL) {
+            GPProfileListResponseArg* arg;
+
+            arg =
+                (GPProfileListResponseArg*)gsimalloc(sizeof(GPProfileListResponseArg));
+            if (arg == NULL)
+              Error(connection, GP_MEMORY_ERROR, "Out of memory.");
+            arg->result = GP_NO_ERROR;
+            arg->numProfiles = 0;
+            arg->profiles = NULL;
+            arg->hidden = GPIFalse;
+            arg->searchProfileID =
+                ((GPISearchData*)operation->data)->reserved0;
+
+            CHECK_RESULT(gpiReadKeyAndValue(
+                connection, data->inputBuffer.buffer, &index, key, value));
+            if (strcmp(key, "profilelist") != 0)
+              CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                                 "Error reading from the search server.");
+
+            done = GPIFalse;
+            do {
+              CHECK_RESULT(gpiReadKeyAndValue(
+                  connection, data->inputBuffer.buffer, &index, key, value));
+              if (strcmp(key, "pldone") == 0) {
+                done = GPITrue;
+              } else if (strcmp(key, "hidden") == 0) {
+                arg->hidden = GPITrue;
+                done = GPITrue;
+              } else if (strcmp(key, "count") == 0) {
+                int count = atoi(value);
+                if (count > 0) {
+                  tempPtr = gsimalloc(sizeof(int) * count);
+                  if (tempPtr == NULL)
+                    Error(connection, GP_MEMORY_ERROR, "Out of memory.");
+                  arg->profiles = (int*)tempPtr;
+                }
+              } else if (strcmp(key, "o") == 0) {
+                arg->profiles[arg->numProfiles] = atoi(value);
+                arg->numProfiles++;
+              } else {
+                CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                                   "Error reading from the search server.");
+              }
+            } while (!done);
+
+            CHECK_RESULT(gpiAddCallback(connection, callback, arg, operation,
+                                        GPI_ADD_BLOCKED));
           }
         } else {
           assert(0);
