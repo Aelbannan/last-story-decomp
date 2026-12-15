@@ -52,8 +52,26 @@ Arms.cpp:
 atn/AABBTree.cpp:
 	.text       start:0x800458F4 end:0x80046214
 
+atn/ColliSphere.cpp:
+	.text       start:0x80056F30 end:0x80057124
+
+atn/SinusCurve.cpp:
+	.text       start:0x8005C248 end:0x8005CC98
+
+atn/CosinusCurve.cpp:
+	.text       start:0x8005CC98 end:0x8005D08C
+
+atn/ConstantCurve.cpp:
+	.text       start:0x8005D08C end:0x8005D464
+
+atn/Polynomial1Curve.cpp:
+	.text       start:0x8005D464 end:0x8005D84C
+
 atn/Polynomial2Curve.cpp:
 	.text       start:0x8005D84C end:0x8005DC74
+
+atn/Curve.cpp:
+	.text       start:0x8005DC74 end:0x8005DD60
 
 atn/DrawHelper/ComDraw.cpp:
 	.text       start:0x80065060 end:0x80068DB0
@@ -96,6 +114,9 @@ atn/SoftKeyboardBase_wchar_t__0_.cpp:
 
 atn/TextureCacheManager4x128.cpp:
 	.text       start:0x800D6B5C end:0x800D6BA0
+
+atn/TextureCompositeCommand.cpp:
+	.text       start:0x800D775C end:0x800D81CC
 
 atn/CompositeIntensityTintMulti.cpp:
 	.text       start:0x800D8E84 end:0x800D9410
