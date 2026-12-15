@@ -49,7 +49,7 @@ struct AiScriptContextB {
     AiVecObject* mObj0;
     int mPad04;
     int mValue8;
-    int mPad0C;
+    int mValue0C;
     AiVec3 mPosition10;
     float mFloat1C;
     AiVecObject* mObj20;
@@ -57,12 +57,14 @@ struct AiScriptContextB {
     int mValue28;
     int mPad2C;
     int mValue30;
-    int mPad34B[5];
+    int mValue34;
+    int mPad38[4];
     int mValue48;
     int mValue4C;
     int mValue50;
     int mValue54;
-    int mPad58[3];
+    int mValue58;
+    int mPad5C[2];
     int mValue64;
     int mPad68[5];
     int mValue7C;
