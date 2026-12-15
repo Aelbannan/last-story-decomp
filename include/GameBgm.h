@@ -5,9 +5,18 @@
 #ifndef SCAFFOLD_GAMEBGM
 #define SCAFFOLD_GAMEBGM
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
-class GameBgm : public atn::TaskBase {
+struct GameBgmSub {
+    unsigned char mData[0xC];
+};
+
+struct GameBgmMember {
+    unsigned char mPad0[8];
+    GameBgmSub mSub;
+};
+
+class GameBgm : public atn::Task {
 public:
     virtual ~GameBgm();
     virtual bool Query();
@@ -16,8 +25,8 @@ public:
     virtual void DeleteCallBack(atn::Task* task);
 
 private:
-    unsigned char mPad18[0x48 - 0x18];
     int mField48;
+    GameBgmMember mMembers[2];
 };
 
 #endif  // SCAFFOLD_GAMEBGM

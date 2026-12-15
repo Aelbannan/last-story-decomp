@@ -660,7 +660,7 @@ EquipItemData.cpp:
 	.text       start:0x803639A0 end:0x80363C28
 
 GameBgm.cpp:
-	.text       start:0x8037CAF0 end:0x8037CB38
+	.text       start:0x8037CA24 end:0x8037CB38
 
 GameSaveLoadBackgroundCommon.cpp:
 	.text       start:0x803B3480 end:0x803B34D8
