@@ -462,8 +462,8 @@ static void CheckTargets(void) {
 static void CheckFirmare(void) {
     OSIOSRev rev;
     u32 myVersion;
-    const GXColor textColor = {255,255,255,0};
     const GXColor bgColor = {0,0,255,0};
+    const GXColor textColor = {255,255,255,0};
 
     __OSGetIOSRev(&rev);
 
@@ -483,14 +483,6 @@ static u8 GetAppType(void) {
     }
 
     return *(u8*)OSPhysicalToCached(OS_PHYS_CURRENT_APP_TYPE);
-}
-
-static void __OSRegisterVersion(const char* ver) {
-    OSReport("%s\n", ver);
-}
-
-void OSRegisterVersion(const char* ver) {
-    __OSRegisterVersion(ver);
 }
 
 // Initialize the whole OS: boot info, arenas, exception/interrupt/thread/
@@ -910,6 +902,14 @@ void __OSPSInit(void) {
 
 u32 __OSGetDIConfig(void) {
     return DI_HW_REGS[DI_CONFIG] & 0xFF;
+}
+
+static void __OSRegisterVersion(const char* ver) {
+    OSReport("%s\n", ver);
+}
+
+void OSRegisterVersion(const char* ver) {
+    __OSRegisterVersion(ver);
 }
 
 // Must be defined down here because of data pooling
