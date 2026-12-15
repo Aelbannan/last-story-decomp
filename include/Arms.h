@@ -20,10 +20,10 @@ struct ArmsCollisionEntry {
 
 struct ArmsCheckable {
     int mField0;
-    unsigned int mField4;
-    unsigned int mKind;
-    unsigned int mFieldC;
-    unsigned int mField10;
+    int mField4;
+    int mKind;
+    int mFieldC;
+    int mField10;
 };
 
 struct ArmsContext;
@@ -55,7 +55,7 @@ struct ArmsParam {
 
 struct ArmsPart {
     unsigned char mPad0[0xC4];
-    ArmsCheckable mEntries[1];
+    ArmsCheckable mEntries[2];
 };
 
 struct ArmsSource {
@@ -108,6 +108,7 @@ void fn_8008CD60(unsigned char* task);
 int fn_80044FBC(ArmsCheckable* entry, int arg0, int arg1, int arg2,
                 ArmsOwner* owner, ArmsOther* other, ArmsParam* param);
 int fn_80045510(ArmsCheckable* entry, ArmsContext* context);
+ArmsCheckable* fn_80045694(Arms* arms, int kind, int param, int id, int sub);
 }
 
 #endif
