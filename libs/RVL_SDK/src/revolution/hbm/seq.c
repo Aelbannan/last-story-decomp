@@ -111,7 +111,7 @@ void __HBMSEQInitTracks(HBMSEQSEQUENCE *seq, u8 *data, int count)
 
 /* Track data begins after the 14-byte header plus the MThd body length
    (data_size includes the 6-byte signature+length prefix). */
-void __HBMSEQReadHeader(HBMSEQSEQUENCE *seq, u8 *data)
+__declspec(noinline) void __HBMSEQReadHeader(HBMSEQSEQUENCE *seq, u8 *data)
 {
     u32 num;
     u32 data_size;

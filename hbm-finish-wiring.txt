@@ -1,0 +1,354 @@
+hbm-finish wiring (base 57f219d)
+Scope landed: vendored missing libs sources + seq.c fix + HBMBase.cpp.
+All configure.py / splits.txt / symbols.txt changes below were applied LOCALLY,
+verified (configure+ninja main.dol OK, clean_tier 0 dirty), then REVERTED.
+Apply them as coordinator-owned wiring. Flip each Object to Matching only
+after the symbol renames in section 3 are applied and objdiff reaches 100%
+for that TU (reloc-name-only diffs disappear once lbl_/fn_ symbols rename).
+
+## 1. configure.py additions
+
+In lib "hbm_vendored" objects list, after HBMCommon.cpp line:
+        Object(NonMatching, "revolution/hbm/HBMBase.cpp"),
+
+In lib "nw4hbm_vendored" objects list, after lyt_textBox.cpp line:
+        Object(NonMatching, "nw4hbm/lyt/lyt_arcResourceAccessor.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_bounding.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_drawInfo.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_group.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_resourceAccessor.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_CharStrmReader.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_Font.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_ResFont.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_binaryFileFormat.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_list.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_LinkList.cpp"),
+        Object(NonMatching, "nw4hbm/ut/ut_TagProcessorBase.cpp"),
+        Object(NonMatching, "nw4hbm/math/math_triangular.cpp"),
+
+NOTE: nw4r_vendored objects "lyt/lyt_group.cpp" and "ut/ut_CharStrmReader.cpp"
+become duplicates once the nw4hbm replacements above are wired; remove them
+when flipping the nw4hbm versions to Matching.
+NOTE: lyt_resourceAccessor.cpp and ut_TagProcessorBase.cpp emit no standalone
+target .text in splits (abstract/instantiated in game TUs
+nw4hbm/ut/TagProcessorBase_char_|wchar_t_ under src/); keep NonMatching or
+drop from wiring if configure warns on missing split unit.
+
+## 2. config/SLSEXJ/splits.txt additions/replacements (exact diff applied locally)
+
+diff --git a/config/SLSEXJ/splits.txt b/config/SLSEXJ/splits.txt
+index 2ed3e4e..89a50de 100644
+--- a/config/SLSEXJ/splits.txt
++++ b/config/SLSEXJ/splits.txt
+@@ -532,14 +532,27 @@ revolution/hbm/HBMAxSound.cpp:
+ revolution/hbm/HBMCommon.cpp:
+ 	.text       start:0x805C3C70 end:0x805C3FA0
+ 
++revolution/hbm/HBMBase.cpp:
++	.text       start:0x805C3FA0 end:0x805CC8E0
++
+ nw4hbm/lyt/lyt_animation.cpp:
+ 	.text       start:0x805CC8E0 end:0x805CD488
+ 
++nw4hbm/lyt/lyt_arcResourceAccessor.cpp:
++	.text       start:0x805CD6C0 end:0x805CD870
++
++nw4hbm/lyt/lyt_bounding.cpp:
++	.text       start:0x805CD870 end:0x805CD9B0
++	.ctors      start:0x8072D3E8 end:0x8072D3EC
++
+ nw4hbm/lyt/lyt_common.cpp:
+ 	.text       start:0x805CD9B0 end:0x805CE830
+ 
+-lyt/lyt_group.cpp:
+-	.text       start:0x805CEB80 end:0x805CEC3C
++nw4hbm/lyt/lyt_drawInfo.cpp:
++	.text       start:0x805CE830 end:0x805CE8F0
++
++nw4hbm/lyt/lyt_group.cpp:
++	.text       start:0x805CE8F0 end:0x805CEC3C
+ 
+ nw4hbm/lyt/lyt_layout.cpp:
+ 	.text       start:0x805CEC40 end:0x805CF8E0
+@@ -563,12 +576,30 @@ nw4hbm/lyt/lyt_window.cpp:
+ 	.text       start:0x805D56B0 end:0x805D7CE0
+ 	.ctors      start:0x8072D3F8 end:0x8072D3FC
+ 
+-ut/ut_CharStrmReader.cpp:
+-	.text       start:0x805D8010 end:0x805D80CC
++nw4hbm/math/math_triangular.cpp:
++	.text       start:0x805D7CE0 end:0x805D7DD0
++
++nw4hbm/ut/ut_binaryFileFormat.cpp:
++	.text       start:0x805D7F90 end:0x805D8010
++
++nw4hbm/ut/ut_CharStrmReader.cpp:
++	.text       start:0x805D8010 end:0x805D8130
+ 
+ nw4hbm/ut/ut_CharWriter.cpp:
+ 	.text       start:0x805D8520 end:0x805D9B2C
+ 
++nw4hbm/ut/ut_Font.cpp:
++	.text       start:0x805D9B30 end:0x805D9BE0
++
++nw4hbm/ut/ut_LinkList.cpp:
++	.text       start:0x805D9BE0 end:0x805D9E10
++
++nw4hbm/ut/ut_list.cpp:
++	.text       start:0x805D9E10 end:0x805D9EA0
++
++nw4hbm/ut/ut_ResFont.cpp:
++	.text       start:0x805D9EA0 end:0x805DA160
++
+ nw4hbm/ut/ut_ResFontBase.cpp:
+ 	.text       start:0x805DA160 end:0x805DA7B0
+ 
+
+## 3. config/SLSEXJ/symbols.txt renames applied locally (exact diff)
+
+diff --git a/config/SLSEXJ/symbols.txt b/config/SLSEXJ/symbols.txt
+index 3d315f3..79e45f2 100644
+--- a/config/SLSEXJ/symbols.txt
++++ b/config/SLSEXJ/symbols.txt
+@@ -13084,40 +13084,40 @@ fn_805C3F10 = .text:0x805C3F10; // type:function size:0x24
+ HBMCreateSound = .text:0x805C3F40; // type:function size:0x54
+ fn_805C3FA0 = .text:0x805C3FA0; // type:function size:0x4
+ fn_805C3FB0 = .text:0x805C3FB0; // type:function size:0x24
+-fn_805C3FE0 = .text:0x805C3FE0; // type:function size:0x1B8
+-fn_805C41A0 = .text:0x805C41A0; // type:function size:0x10C
+-fn_805C42B0 = .text:0x805C42B0; // type:function size:0x2BC
++initgx__10homebuttonFv = .text:0x805C3FE0; // type:function size:0x1B8
++__ct__Q210homebutton10HomeButtonFPC11HBMDataInfo = .text:0x805C41A0; // type:function size:0x10C
++__dt__Q210homebutton10HomeButtonFv = .text:0x805C42B0; // type:function size:0x2BC
+ __dt__Q36nw4hbm3lyt19ArcResourceAccessorFv = .text:0x805C4570; // type:function size:0x6C
+-fn_805C45E0 = .text:0x805C45E0; // type:function size:0x4C
+-fn_805C4630 = .text:0x805C4630; // type:function size:0x44
+-fn_805C4680 = .text:0x805C4680; // type:function size:0xC
+-fn_805C4690 = .text:0x805C4690; // type:function size:0x910
+-fn_805C4FA0 = .text:0x805C4FA0; // type:function size:0x170
+-fn_805C5110 = .text:0x805C5110; // type:function size:0x84
+-fn_805C51A0 = .text:0x805C51A0; // type:function size:0x504
+-fn_805C56B0 = .text:0x805C56B0; // type:function size:0x200
+-fn_805C58B0 = .text:0x805C58B0; // type:function size:0x130
+-fn_805C59E0 = .text:0x805C59E0; // type:function size:0x26C
+-fn_805C5C50 = .text:0x805C5C50; // type:function size:0x1DB8
+-fn_805C7A10 = .text:0x805C7A10; // type:function size:0x20C
+-fn_805C7C20 = .text:0x805C7C20; // type:function size:0x29C
+-fn_805C7EC0 = .text:0x805C7EC0; // type:function size:0xE4
+-fn_805C7FB0 = .text:0x805C7FB0; // type:function size:0x24
+-fn_805C7FE0 = .text:0x805C7FE0; // type:function size:0xCC
+-fn_805C80B0 = .text:0x805C80B0; // type:function size:0x38
+-fn_805C80F0 = .text:0x805C80F0; // type:function size:0x93C
+-fn_805C8A30 = .text:0x805C8A30; // type:function size:0x8D4
+-fn_805C9310 = .text:0x805C9310; // type:function size:0x2BC
+-fn_805C95D0 = .text:0x805C95D0; // type:function size:0xE4C
+-fn_805CA420 = .text:0x805CA420; // type:function size:0xACC
+-fn_805CAEF0 = .text:0x805CAEF0; // type:function size:0x1280
+-fn_805CC170 = .text:0x805CC170; // type:function size:0x26C
+-fn_805CC3E0 = .text:0x805CC3E0; // type:function size:0xB0
+-fn_805CC490 = .text:0x805CC490; // type:function size:0x1C
+-fn_805CC4B0 = .text:0x805CC4B0; // type:function size:0x124
++createInstance__Q210homebutton10HomeButtonFPC11HBMDataInfo = .text:0x805C45E0; // type:function size:0x4C
++deleteInstance__Q210homebutton10HomeButtonFv = .text:0x805C4630; // type:function size:0x44
++getInstance__Q210homebutton10HomeButtonFv = .text:0x805C4680; // type:function size:0xC
++create__Q210homebutton10HomeButtonFv = .text:0x805C4690; // type:function size:0x910
++set_config__Q210homebutton10HomeButtonFv = .text:0x805C4FA0; // type:function size:0x170
++set_text__Q210homebutton10HomeButtonFv = .text:0x805C5110; // type:function size:0x84
++init__Q210homebutton10HomeButtonFv = .text:0x805C51A0; // type:function size:0x504
++init_volume__Q210homebutton10HomeButtonFv = .text:0x805C56B0; // type:function size:0x200
++init_sound__Q210homebutton10HomeButtonFv = .text:0x805C58B0; // type:function size:0x130
++init_battery__Q210homebutton10HomeButtonFPC17HBMControllerData = .text:0x805C59E0; // type:function size:0x26C
++calc__Q210homebutton10HomeButtonFPC17HBMControllerData = .text:0x805C5C50; // type:function size:0x1DB8
++calc_battery__Q210homebutton10HomeButtonFi = .text:0x805C7A10; // type:function size:0x20C
++draw__Q210homebutton10HomeButtonFv = .text:0x805C7C20; // type:function size:0x29C
++SpeakerCallback__10homebuttonFP7OSAlarmP9OSContext = .text:0x805C7EC0; // type:function size:0xE4
++MotorCallback__10homebuttonFP7OSAlarmP9OSContext = .text:0x805C7FB0; // type:function size:0x24
++RetrySimpleSyncCallback__10homebuttonFP7OSAlarmP9OSContext = .text:0x805C7FE0; // type:function size:0xCC
++SimpleSyncCallback__10homebuttonFll = .text:0x805C80B0; // type:function size:0x38
++update__Q210homebutton10HomeButtonFPC17HBMControllerData = .text:0x805C80F0; // type:function size:0x93C
++update_controller__Q210homebutton10HomeButtonFi = .text:0x805C8A30; // type:function size:0x8D4
++updateTrigPane__Q210homebutton10HomeButtonFv = .text:0x805C9310; // type:function size:0x2BC
++startPointEvent__Q210homebutton10HomeButtonFPCQ36nw4hbm3lyt4PanePv = .text:0x805C95D0; // type:function size:0xE4C
++startLeftEvent__Q210homebutton10HomeButtonFPCQ36nw4hbm3lyt4Pane = .text:0x805CA420; // type:function size:0xACC
++startTrigEvent__Q210homebutton10HomeButtonFPCQ36nw4hbm3lyt4Pane = .text:0x805CAEF0; // type:function size:0x1280
++reset_btn__Q210homebutton10HomeButtonFv = .text:0x805CC170; // type:function size:0x26C
++getPaneNo__Q210homebutton10HomeButtonFPCQ36nw4hbm3lyt4Pane = .text:0x805CC3E0; // type:function size:0xB0
++getSelectBtnNum__Q210homebutton10HomeButtonFv = .text:0x805CC490; // type:function size:0x1C
++setAdjustFlag__Q210homebutton10HomeButtonFi = .text:0x805CC4B0; // type:function size:0x124
+ onEvent__Q210homebutton22HomeButtonEventHandlerFUlUlPv = .text:0x805CC5E0; // type:function size:0xB8
+ fn_805CC6A0 = .text:0x805CC6A0; // type:function size:0x1E8
+-fn_805CC890 = .text:0x805CC890; // type:function size:0x50
++update_sound__Q210homebutton10HomeButtonFv = .text:0x805CC890; // type:function size:0x50
+ GetStepCurveValue__27@unnamed@lyt_animation_cpp@FfPCQ46nw4hbm3lyt3res7StepKeyUl = .text:0x805CC8E0; // type:function size:0xF0
+ GetHermiteCurveValue__27@unnamed@lyt_animation_cpp@FfPCQ46nw4hbm3lyt3res10HermiteKeyUl = .text:0x805CC9D0; // type:function size:0x1C4
+ GetFrameSize__Q36nw4hbm3lyt13AnimTransformCFv = .text:0x805CCBA0; // type:function size:0xC
+@@ -13131,8 +13131,8 @@ Animate__Q36nw4hbm3lyt18AnimTransformBasicFUlPQ36nw4hbm3lyt8Material = .text:0x8
+ FindAnimationLink__Q36nw4hbm3lyt6detailFPQ36nw4hbm2ut40LinkList<Q36nw4hbm3lyt13AnimationLink,0>PQ36nw4hbm3lyt13AnimTransform = .text:0x805CD450; // type:function size:0x38
+ fn_805CD490 = .text:0x805CD490; // type:function size:0xDC
+ fn_805CD570 = .text:0x805CD570; // type:function size:0x148
+-__ct__Q34nw4r3lyt19ArcResourceAccessorFv = .text:0x805CD6C0; // type:function size:0x54
+-Attach__Q34nw4r3lyt19ArcResourceAccessorFPvPCc = .text:0x805CD720; // type:function size:0x7C
++__ct__Q36nw4hbm3lyt19ArcResourceAccessorFv = .text:0x805CD6C0; // type:function size:0x54
++Attach__Q36nw4hbm3lyt19ArcResourceAccessorFPvPCc = .text:0x805CD720; // type:function size:0x7C
+ GetResource__Q36nw4hbm3lyt19ArcResourceAccessorFUlPCcPUl = .text:0x805CD7A0; // type:function size:0x20
+ GetFont__Q36nw4hbm3lyt19ArcResourceAccessorFPCc = .text:0x805CD7C0; // type:function size:0x70
+ fn_805CD830 = .text:0x805CD830; // type:function size:0x3C
+@@ -13157,13 +13157,13 @@ DrawQuad__Q36nw4hbm3lyt6detailFRCQ36nw4hbm4math4VEC2RCQ36nw4hbm3lyt4SizeUcPA4_CQ
+ fn_805CE420 = .text:0x805CE420; // type:function size:0x130
+ DrawLine__Q36nw4hbm3lyt6detailFRCQ36nw4hbm4math4VEC2RCQ36nw4hbm3lyt4SizeQ36nw4hbm2ut5Color = .text:0x805CE550; // type:function size:0x198
+ InitGXTexObjFromTPL__Q36nw4hbm3lyt6detailFP9_GXTexObjP10TPLPaletteUl = .text:0x805CE6F0; // type:function size:0x140
+-fn_805CE830 = .text:0x805CE830; // type:function size:0x7C
+-fn_805CE8B0 = .text:0x805CE8B0; // type:function size:0x40
++__ct__Q36nw4hbm3lyt8DrawInfoFv = .text:0x805CE830; // type:function size:0x7C
++__dt__Q36nw4hbm3lyt8DrawInfoFv = .text:0x805CE8B0; // type:function size:0x40
+ __ct__Q36nw4hbm3lyt5GroupFPCQ46nw4hbm3lyt3res5GroupPQ36nw4hbm3lyt4Pane = .text:0x805CE8F0; // type:function size:0x104
+-fn_805CEA00 = .text:0x805CEA00; // type:function size:0xA8
++__dt__Q36nw4hbm3lyt5GroupFv = .text:0x805CEA00; // type:function size:0xA8
+ __dt__Q36nw4hbm3lyt14GroupContainerFv = .text:0x805CEAB0; // type:function size:0xC8
+-AppendGroup__Q34nw4r3lyt14GroupContainerFPQ34nw4r3lyt5Group = .text:0x805CEB80; // type:function size:0x34
+-FindGroupByName__Q34nw4r3lyt14GroupContainerFPCc = .text:0x805CEBC0; // type:function size:0x7C
++AppendGroup__Q36nw4hbm3lyt14GroupContainerFPQ36nw4hbm3lyt5Group = .text:0x805CEB80; // type:function size:0x34
++FindGroupByName__Q36nw4hbm3lyt14GroupContainerFPCc = .text:0x805CEBC0; // type:function size:0x7C
+ SetTagProcessorImpl__24@unnamed@lyt_layout_cpp@FPQ36nw4hbm3lyt4PanePQ36nw4hbm2ut19TagProcessorBase<w> = .text:0x805CEC40; // type:function size:0x1A0
+ __ct__Q36nw4hbm3lyt6LayoutFv = .text:0x805CEDE0; // type:function size:0x40
+ __dt__Q36nw4hbm3lyt6LayoutFv = .text:0x805CEE20; // type:function size:0x128
+@@ -13285,11 +13285,11 @@ fn_805D7CC0 = .text:0x805D7CC0; // type:function size:0x14
+ Sin__Q26nw4hbm4mathFf = .text:0x805D7CE0; // type:function size:0x80
+ Cos__Q26nw4hbm4mathFf = .text:0x805D7D60; // type:function size:0x6C
+ fn_805D7DD0 = .text:0x805D7DD0; // type:function size:0x1C0
+-IsValidBinaryFile__Q24nw4r2utFPCQ34nw4r2ut16BinaryFileHeaderUlUsUs = .text:0x805D7F90; // type:function size:0x74
+-ReadNextCharUTF8__Q34nw4r2ut14CharStrmReaderFv = .text:0x805D8010; // type:function size:0x78
+-ReadNextCharUTF16__Q34nw4r2ut14CharStrmReaderFv = .text:0x805D8090; // type:function size:0x1C
+-ReadNextCharCP1252__Q34nw4r2ut14CharStrmReaderFv = .text:0x805D80B0; // type:function size:0x1C
+-fn_805D80D0 = .text:0x805D80D0; // type:function size:0x60
++IsValidBinaryFile__Q26nw4hbm2utFPCQ36nw4hbm2ut16BinaryFileHeaderUlUsUs = .text:0x805D7F90; // type:function size:0x74
++ReadNextCharUTF8__Q36nw4hbm2ut14CharStrmReaderFv = .text:0x805D8010; // type:function size:0x78
++ReadNextCharUTF16__Q36nw4hbm2ut14CharStrmReaderFv = .text:0x805D8090; // type:function size:0x1C
++ReadNextCharCP1252__Q36nw4hbm2ut14CharStrmReaderFv = .text:0x805D80B0; // type:function size:0x1C
++ReadNextCharSJIS__Q36nw4hbm2ut14CharStrmReaderFv = .text:0x805D80D0; // type:function size:0x60
+ fn_805D8130 = .text:0x805D8130; // type:function size:0x38C
+ fn_805D84C0 = .text:0x805D84C0; // type:function size:0x40
+ fn_805D8500 = .text:0x805D8500; // type:function size:0x8
+@@ -13316,7 +13316,7 @@ GetCursorX__Q36nw4hbm2ut10CharWriterCFv = .text:0x805D9580; // type:function siz
+ GetCursorY__Q36nw4hbm2ut10CharWriterCFv = .text:0x805D9590; // type:function size:0x8
+ PrintGlyph__Q36nw4hbm2ut10CharWriterFfffRCQ36nw4hbm2ut5Glyph = .text:0x805D95A0; // type:function size:0x284
+ SetupGXWithColorMapping__Q36nw4hbm2ut10CharWriterFQ36nw4hbm2ut5ColorQ36nw4hbm2ut5Color = .text:0x805D9830; // type:function size:0x2FC
+-InitReaderFunc__Q34nw4r2ut4FontFQ34nw4r2ut12FontEncoding = .text:0x805D9B30; // type:function size:0xA4
++InitReaderFunc__Q36nw4hbm2ut4FontFQ36nw4hbm2ut12FontEncoding = .text:0x805D9B30; // type:function size:0xA4
+ __dt__Q46nw4hbm2ut6detail12LinkListImplFv = .text:0x805D9BE0; // type:function size:0x84
+ Erase__Q46nw4hbm2ut6detail12LinkListImplFQ56nw4hbm2ut6detail12LinkListImpl8Iterator = .text:0x805D9C70; // type:function size:0x48
+ Insert__Q46nw4hbm2ut6detail12LinkListImplFQ56nw4hbm2ut6detail12LinkListImpl8IteratorPQ36nw4hbm2ut12LinkListNode = .text:0x805D9CC0; // type:function size:0x2C
+@@ -13324,11 +13324,11 @@ fn_805D9CF0 = .text:0x805D9CF0; // type:function size:0x18
+ fn_805D9D10 = .text:0x805D9D10; // type:function size:0x70
+ fn_805D9D80 = .text:0x805D9D80; // type:function size:0x6C
+ fn_805D9DF0 = .text:0x805D9DF0; // type:function size:0x20
+-List_GetNth__Q24nw4r2utFPCQ34nw4r2ut4ListUs = .text:0x805D9E10; // type:function size:0x50
++List_GetNth__Q26nw4hbm2utFPCQ36nw4hbm2ut4ListUs = .text:0x805D9E10; // type:function size:0x50
+ fn_805D9E60 = .text:0x805D9E60; // type:function size:0x3C
+ __dt__Q36nw4hbm2ut7ResFontFv = .text:0x805D9EA0; // type:function size:0x58
+-fn_805D9F00 = .text:0x805D9F00; // type:function size:0x148
+-Rebuild__Q34nw4r2ut7ResFontFPQ34nw4r2ut16BinaryFileHeader = .text:0x805DA050; // type:function size:0x10C
++SetResource__Q36nw4hbm2ut7ResFontFPv = .text:0x805D9F00; // type:function size:0x148
++Rebuild__Q36nw4hbm2ut7ResFontFPQ36nw4hbm2ut16BinaryFileHeader = .text:0x805DA050; // type:function size:0x10C
+ __ct__Q46nw4hbm2ut6detail11ResFontBaseFv = .text:0x805DA160; // type:function size:0x44
+ __dt__Q46nw4hbm2ut6detail11ResFontBaseFv = .text:0x805DA1B0; // type:function size:0x40
+ SetResourceBuffer__Q46nw4hbm2ut6detail11ResFontBaseFPvPQ36nw4hbm2ut15FontInformation = .text:0x805DA1F0; // type:function size:0xC
+
+## 4. Additional symbol renames recommended (verify each by objdiff after rename)
+
+# HBMCommon/HBMAxSound range (built HBMCommon.cpp emits both, 16B each):
+fn_805C3C50 -> HBMAllocMem__FUl
+fn_805C3C60 -> HBMFreeMem__FPv
+# HBMBase statics referenced by name in built object:
+lbl_807CA148 -> spHomeButtonObj__Q210homebutton10HomeButton
+# lyt_common: target names at 0x805CDD90/0x805CDDD0 appear swapped vs built:
+# fn_805CDD90 (60B) is built MultipleAlpha; the 228B GX-calling function
+# currently named MultipleAlpha__Q36nw4hbm3lyt6detailFQ36nw4hbm2ut5ColorUc
+# at 0x805CDDD0 is built SetVertexFormat__Q36nw4hbm3lyt6detailFbUc.
+# ut_LinkList/ut_list range (built ut_list.cpp):
+fn_805D9CF0 -> List_Init__Q26nw4hbm2utFPQ36nw4hbm2ut4ListUs
+fn_805D9D10 -> List_Append__Q26nw4hbm2utFPQ36nw4hbm2ut4ListPv
+fn_805D9D80 -> List_Remove__Q26nw4hbm2utFPQ36nw4hbm2ut4ListPv
+fn_805D9DF0 -> List_GetNext__Q26nw4hbm2utFPCQ36nw4hbm2ut4ListPCv
+# Remaining fn_ symbols in scope TUs: rename by matching built_only function
+# size+order per TU (objdiff-cli diff -u main/<unit>). Confirmed size matches:
+# GUI: 23 small Component/Interface/EventHandler virtuals (fn_805C0780..fn_805C1BB0)
+# Controller: fn_805C2290 connect, fn_805C22A0 disconnect, fn_805C22B0 setSpeakerVol,
+#   fn_805C2610 isPlayReady, fn_805C2620 getController
+# HBMAxSound: fn_805C3940 AxSoundMain, fn_805C3C40 SetSoundMode
+# CharWriter: fn_805D8EC0 SetGradationMode, fn_805D9010 SetTextColor,
+#   fn_805D9190 SetFont, fn_805D91A0 GetFont, fn_805D9550 GetScaleH (+8B siblings
+#   GetScaleV/SetFontSize(f)/SetCursorY/DrawGlyph in same clusters - verify order)
+# TextWriterBase: ~76 fn_ at 0x805DB100..0x805E0610 map in order to built_only
+#   TextWriterBase<c>/<w> members (ctor,dtor,SetLineHeight,CalcFormat*,Printf,
+#   Print,SetBuffer,CalcLineWidth,CalcLineRectImpl,AdjustCursor,...) by size.
+#   First two (fn_805DB100 112B, fn_805DB170 248B) have NO size match - investigate.
+# lyt_textBox: fn_805D4E70 -> CalcLineRectImpl<w> (1092B)
+# Weak __dt__ size64/88 built_only in every lyt TU (NonCopyable, LinkListNode,
+# Color, PaneBase...) are linkonce duplicates; no renames needed.
+
+## 5. Source changes landed in libs/ (committed)
+
+- NEW libs/nw4hbm/lyt/lyt_arcResourceAccessor.cpp, lyt_bounding.cpp,
+  lyt_drawInfo.cpp, lyt_group.cpp, lyt_resourceAccessor.cpp (verbatim ref_xenoblade)
+- NEW libs/nw4hbm/ut/ut_CharStrmReader.cpp, ut_Font.cpp, ut_ResFont.cpp,
+  ut_binaryFileFormat.cpp, ut_list.cpp, ut_LinkList.cpp, ut_TagProcessorBase.cpp
+- NEW libs/nw4hbm/math/math_triangular.cpp
+- NEW libs/RVL_SDK/src/revolution/hbm/HBMBase.cpp (verbatim ref_xenoblade +
+  one fix below)
+- libs/RVL_SDK/src/revolution/hbm/HBMBase.cpp HomeButton::~HomeButton():
+  guard WPADSetSimpleSyncCallback(mpLayoutName/mpAnmName frees) with
+  if (mInitFlag) - target checks byte at this+0x94 before that block.
+  __dt__ match 97.9% -> 99.6% (rest reloc fn_805C3C60=HBMFreeMem rename).
+- libs/RVL_SDK/src/revolution/hbm/seq.c: __HBMSEQReadHeader marked
+  __declspec(noinline) so HBMSEQAddSequence calls it out-of-line like target
+  (was inlined by -ipa file). HBMSEQAddSequence 30.3% -> 99.4%
+  (rest reloc lbl_807CADF8=__HBMSEQSequenceList rename); seq unit 8/8.
+
+## 6. Verified 100% vs target after local wiring (flip-ready once renames applied)
+
+- nw4hbm/ut/ut_CharStrmReader (4/4), ut_binaryFileFormat (1/1),
+  ut_ResFont (3/3), ut_ResFontBase (24/24), lyt_layout (15/15),
+  lyt_drawInfo (2/2), lyt_group (5/5), revolution/hbm/seq (8/8),
+  revolution/hbm/HBMRemoteSpk (15/15) [pre-existing on main]
+- Near-100% (reloc-name-only diffs listed in section 4): HBMController,
+  HBMGUIManager named funcs, HBMAxSound, HBMBase most funcs (27/36 report),
+  lyt_animation SetResource/Bind/ctors, lyt_common DrawQuad/DrawLine,
+  lyt_material SetupGX/ReserveGXMem, lyt_pane most, lyt_picture,
+  lyt_textBox DrawSelf/Alloc/Free/SetString, lyt_window DrawFrame*, ut_Font.
+
+## 7. Blockers (skipped after <=6 attempts or documented diffs; do not flip yet)
+
+- revolution/hbm/HBMBase calc (built 7488 vs target 7608, -120B somewhere
+  mid-function), update (built +88B counter prologue absent in target),
+  create (target extra stw 0x1ac), fn_805CC6A0 (488B, unidentified; candidate
+  drawBlackPlate/startBlackOut helper), fn_805C3FA0 (4B) / fn_805C3FB0 (36B)
+  unidentified at TU head.
+- nw4hbm/lyt/lyt_pane DrawSelf (56.7%: target keeps x/y in stack slots and
+  loads 0.5f-class constant; built keeps in registers - codegen diff),
+  CalculateMtx (91.5%), Get/SetColorElement (87.5%), fn_805D2E00 (348B) and
+  fn_805D3BA0 (224B) no size match.
+- nw4hbm/lyt/lyt_animation Animate(Pane) 89.3% / Animate(Material) 89.5%
+  (register allocation / loop index diff; @6220 constant-pool reloc naming).
+- nw4hbm/lyt/lyt_material ctor: target fn_805CFC20 4496B vs built 4312B.
+- nw4hbm/lyt/lyt_arcResourceAccessor helpers FindNameResource (460B) /
+  GetResourceSub (720B) built_only with no target size match in range;
+  fn_805CD830 (60B) unidentified. Bounding ctor (60B built_only) likewise.
+- nw4hbm/math/math_triangular: target Sin 128B/Cos 108B vs built
+  SinFIdx 136B/CosFIdx 116B, Atan2FIdx 456B vs fn_805D7DD0 448B (uniform -8B).
+- nw4hbm/ut/ut_list fn_805D9E60 (60B) unidentified.
+- nw4hbm/ut/TagProcessorBase_char_/wchar_t_ are src/ game TUs (out of libs
+  scope): Process 90.6%, CalcRect 37.1% vs target. Vendored
+  ut_TagProcessorBase.cpp not wired to a split; needs coordinator decision.
+- nw4hbm/ut/ut_TextWriterBase first two target funcs fn_805DB100 (112B),
+  fn_805DB170 (248B) no built size match.
+
+## 8. Verification performed (local temporary wiring applied)
+
+- python configure.py && python -m ninja -> build/SLSEXJ/main.dol: OK
+- python tools/clean_tier.py --check -> 0 dirty project TUs (148 clean)
+- No src//include game TUs touched (libs/ only) -> strict-lint N/A by rule;
+  clean_tier vendored count includes new TUs.
+- Baseline (main, no local wiring): scope report units listed in task brief;
+  after wiring: HBMBase 27/36, seq 8/8, CharStrmReader 4/4, ResFont 3/3,
+  binaryFileFormat 1/1, Font 1/1, drawInfo 2/2, group 5/5.
