@@ -1579,7 +1579,7 @@ gt2/gt2Connection.c:
 	.text       start:0x806EA120 end:0x806EA834
 
 gt2/gt2Main.c:
-	.text       start:0x806EA8A0 end:0x806EAD00
+	.text       start:0x806EA834 end:0x806EAD00
 
 gt2/gt2Socket.c:
 	.text       start:0x806EE1E0 end:0x806EEDC0
