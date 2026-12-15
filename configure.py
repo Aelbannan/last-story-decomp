@@ -283,10 +283,12 @@ cflags_nw4r_ut_vendored = [
 ]
 
 # GameSpy flags (mkw build: Wii/1.5, C99)
+# test
 cflags_gamespy = [
     *cflags_rvl_sdk,
     "-lang=c99",
     "-ipa file",
+    "-fp_contract off",
     "-sdata 0",
     "-sdata2 0",
     "-D_REVOLUTION",
