@@ -58,6 +58,12 @@ atn/Polynomial2Curve.cpp:
 atn/DrawHelper/ComDraw.cpp:
 	.text       start:0x80065060 end:0x80068DB0
 
+atn/FadeColor.cpp:
+	.text       start:0x8006A318 end:0x8006A5A8
+
+atn/FadeCapture.cpp:
+	.text       start:0x8006A6BC end:0x8006A900
+
 atn/DLAllocator.cpp:
 	.text       start:0x80084E78 end:0x80084FD8
 
@@ -93,6 +99,9 @@ atn/TextureCacheManager4x128.cpp:
 
 atn/CompositeIntensityTintMulti.cpp:
 	.text       start:0x800D8E84 end:0x800D9410
+
+atn/TextAnimation.cpp:
+	.text       start:0x800DBD58 end:0x800DBF68
 
 Event/BehaviorFollow.cpp:
 	.text       start:0x8010DB94 end:0x8010E3F0
@@ -171,6 +180,12 @@ atn/D2A_Data.cpp:
 
 atn/D2A_Texture.cpp:
 	.text       start:0x801F97A8 end:0x801FDE94
+
+atn/D3Anime.cpp:
+	.text       start:0x8020205C end:0x80202460
+
+atn/D3AnimeInstance.cpp:
+	.text       start:0x80202C4C end:0x8020303C
 
 Event/MotionData.cpp:
 	.text       start:0x80203930 end:0x80203A44
