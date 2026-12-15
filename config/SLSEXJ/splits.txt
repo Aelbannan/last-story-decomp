@@ -82,6 +82,9 @@ atn/FadeColor.cpp:
 atn/FadeCapture.cpp:
 	.text       start:0x8006A6BC end:0x8006A900
 
+atn/LensFlare.cpp:
+	.text       start:0x8007741C end:0x80079044
+
 atn/DLAllocator.cpp:
 	.text       start:0x80084E78 end:0x80084FD8
 
@@ -103,6 +106,12 @@ atn/VariableNode.cpp:
 atn/ValueNode.cpp:
 	.text       start:0x800A7354 end:0x800A73A4
 
+atn/PostFxDestroy.cpp:
+	.text       start:0x800A9194 end:0x800A9450
+
+atn/Rain.cpp:
+	.text       start:0x800B1BAC end:0x800B2E2C
+
 atn/SequenceControl.cpp:
 	.text       start:0x800C36B8 end:0x800C37FC
 
@@ -114,6 +123,9 @@ atn/SoftKeyboardBase_wchar_t__0_.cpp:
 
 atn/TextureCacheManager4x128.cpp:
 	.text       start:0x800D6B5C end:0x800D6BA0
+
+atn/TextureComposite.cpp:
+	.text       start:0x800D71D4 end:0x800D775C
 
 atn/TextureCompositeCommand.cpp:
 	.text       start:0x800D775C end:0x800D81CC
@@ -232,6 +244,9 @@ Event/MovieData.cpp:
 db/GrowthParseGlobal.cpp:
 	.text       start:0x8020F7D0 end:0x8020FBC4
 
+atn/EffectManager.cpp:
+	.text       start:0x80239AB8 end:0x80239D1C
+
 std/num_put_char__std/ostreambuf_iterator_char__std/_0e2c2231.cpp:
 	.text       start:0x8023C080 end:0x8024067C
 
@@ -250,11 +265,17 @@ gmk/ShakeCamera.cpp:
 gmk/RainDrops.cpp:
 	.text       start:0x8042B0C0 end:0x8042B56C
 
+HomeButtonMenu.cpp:
+	.text       start:0x804406C4 end:0x80440994
+
 gmk/ItemSlotTextCache.cpp:
 	.text       start:0x80452370 end:0x804523D0
 
 gmk/ItemSlotAnimeBuffer.cpp:
 	.text       start:0x804523D0 end:0x80452710
+
+MiniMapTask.cpp:
+	.text       start:0x804A83E4 end:0x804A894C
 
 MP/CryptMP.cpp:
 	.text       start:0x804ADCAC end:0x804AE4C4
