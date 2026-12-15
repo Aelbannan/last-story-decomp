@@ -380,6 +380,18 @@ atn/D2A_Message.cpp:
 atn/D2A_Reference.cpp:
 	.text       start:0x801F3F74 end:0x801F3FF8
 
+atn/D2A_Task.cpp:
+	.text       start:0x801F4230 end:0x801F45F4
+
+atn/D2A_TaskInstanceBase_64__8_.cpp:
+	.text       start:0x801F51C8 end:0x801F54CC
+
+atn/D2A_TaskInstanceBase_32__8_.cpp:
+	.text       start:0x801F66A4 end:0x801F69A8
+
+atn/D2A_TaskInstanceBase_8__2_.cpp:
+	.text       start:0x801F8B68 end:0x801F8E6C
+
 atn/D2A_Texture.cpp:
 	.text       start:0x801F97A8 end:0x801FDE94
 
@@ -442,6 +454,9 @@ atn/GameMessageWindow.cpp:
 
 GameSaveLoadCommon.cpp:
 	.text       start:0x803B834C end:0x803B83A4
+
+GimmickManager.cpp:
+	.text       start:0x803EE124 end:0x803EE374
 
 gmk/PlayEffect.cpp:
 	.text       start:0x803F6B88 end:0x803F744C
@@ -535,6 +550,9 @@ atn/LoadXsca.cpp:
 
 atn/LH_Xsca.cpp:
 	.text       start:0x804784CC end:0x80478518
+
+MarketTask.cpp:
+	.text       start:0x804A2078 end:0x804A233C
 
 MiniMapTask.cpp:
 	.text       start:0x804A83E4 end:0x804A894C
