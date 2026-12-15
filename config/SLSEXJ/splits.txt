@@ -1134,7 +1134,7 @@ revolution/dvd/dvd_broadway.c:
 	.text       start:0x80600680 end:0x80602D28
 
 revolution/vi/vi.c:
-	.text       start:0x80603780 end:0x80605698
+	.text       start:0x80602D30 end:0x806056D0
 
 revolution/vi/i2c.c:
 	.text       start:0x806056D0 end:0x80605FE4
@@ -1824,7 +1824,7 @@ revolution/NWC24/NWC24Schedule.c:
 	.text       start:0x806A1564 end:0x806A1C40
 
 revolution/NWC24/NWC24Time.c:
-	.text       start:0x806A1F5C end:0x806A2138
+	.text       start:0x806A1C40 end:0x806A2138
 
 revolution/NWC24/NWC24Ipc.c:
 	.text       start:0x806A2138 end:0x806A22AC
