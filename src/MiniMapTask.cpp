@@ -1,10 +1,12 @@
 #include "MiniMapTask.h"
 
-extern "C" atn::PostFxChild* fn_800D5808(atn::PostFxChild*, int);
+using atn::FadeCaptureMember;
+
+extern "C" float lbl_80887274;
 extern "C" int fn_800897D8(atn::Task*, int);
+extern "C" void fn_80473E8C(MiniMapTaskField50*, int);
 extern "C" void fn_8004B338(MiniMapTaskField640*, int);
 extern "C" void fn_800971D4(MiniMapTaskEffect208*, int);
-extern "C" void fn_80473E8C(MiniMapTaskField50*, int);
 extern "C" int fn_80473F50(MiniMapTaskField50*);
 extern "C" int fn_800D59B8(atn::PostFxChild*);
 extern "C" int CheckCommonTask__13GimmickCommonFv(MiniMapTask*);
@@ -16,9 +18,13 @@ namespace gmk {
 extern atn::Task* gShakeCameraScriptObject;
 }
 
+extern "C" void fn_804A893C(MiniMapTaskFlags* flags, unsigned int value) {
+    flags->mFlags04 |= value;
+}
+
 MiniMapTask* MiniMapTask::Destroy(int flag) {
     if (this != 0) {
-        fn_800D5808(&mChild15C4, -1);
+        mChild15C4.~FadeCaptureMember();
         if (&mField15BC != 0) {
             int mode = mField15BC;
             if (mode != 0) {
@@ -29,15 +35,15 @@ MiniMapTask* MiniMapTask::Destroy(int flag) {
         }
         fn_8004B338(&mField640, -1);
         fn_800971D4(&mField208, -1);
-        fn_800D5808(&mChild58[8], -1);
-        fn_800D5808(&mChild58[7], -1);
-        fn_800D5808(&mChild58[6], -1);
-        fn_800D5808(&mChild58[5], -1);
-        fn_800D5808(&mChild58[4], -1);
-        fn_800D5808(&mChild58[3], -1);
-        fn_800D5808(&mChild58[2], -1);
-        fn_800D5808(&mChild58[1], -1);
-        fn_800D5808(&mChild58[0], -1);
+        mChild58[8].~FadeCaptureMember();
+        mChild58[7].~FadeCaptureMember();
+        mChild58[6].~FadeCaptureMember();
+        mChild58[5].~FadeCaptureMember();
+        mChild58[4].~FadeCaptureMember();
+        mChild58[3].~FadeCaptureMember();
+        mChild58[2].~FadeCaptureMember();
+        mChild58[1].~FadeCaptureMember();
+        mChild58[0].~FadeCaptureMember();
         if (&mField50 != 0) {
             fn_80473E8C(&mField50, 0);
         }
@@ -58,8 +64,9 @@ bool MiniMapTask::Query() {
     if (result == 0) {
         SetTaskPause__Q23atn4TaskFi(mTask5D8, 0);
         mTask5D8->mFieldFC |= 0x10000000;
-        mTask5D8->mFlags38 |= 4;
-        fn_804AA490(this, mTask5D8);
+        MiniMapTaskTarget* target = mTask5D8;
+        target->mFlags38 |= 4;
+        fn_804AA490(this, target);
         return 1;
     }
     return 0;

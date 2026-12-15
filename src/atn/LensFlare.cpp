@@ -6,9 +6,9 @@ namespace gmk {
 extern atn::Task* gShakeCameraScriptObject;
 }
 
-extern "C" atn::PostFxChild* fn_800D5808(atn::PostFxChild*, int);
+extern "C" void fn_800D5808(atn::FadeCaptureMember*, int);
 extern "C" int fn_800897D8(atn::Task*, int);
-extern "C" void __destroy_arr(atn::PostFxChild*, atn::PostFxChild* (*)(atn::PostFxChild*, int), int, int);
+extern "C" void __destroy_arr(atn::FadeCaptureMember*, void (*)(atn::FadeCaptureMember*, int), int, int);
 extern "C" int fn_800D59B8(atn::PostFxChild*);
 extern "C" void fn_800BDB58(atn::EffectManagerDebugGlobal*, atn::LensFlare*, float, int);
 extern "C" atn::EffectManagerDebugGlobal* lbl_8087EFB4;

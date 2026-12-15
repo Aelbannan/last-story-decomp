@@ -33,10 +33,4 @@ void TextureComposite::Setup(int arg2, int arg3) {
     fn_800BDB58(lbl_8087EFB4, this, lbl_80881208, 1);
 }
 
-int TextureComposite::GetTreeType() {
-    return 1;
-}
-
-void TextureComposite::Update() {}
-
 }  // namespace atn

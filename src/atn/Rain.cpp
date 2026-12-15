@@ -6,6 +6,8 @@ extern "C" atn::RainQueryArg* lbl_8087EFB4;
 extern "C" float lbl_80880ECC;
 extern "C" void fn_800BDB58(atn::RainQueryArg*, atn::Rain*, float, int);
 
+extern "C" void fn_800B23C4() {}
+
 namespace atn {
 
 Rain* Rain::Destroy(int flag) {

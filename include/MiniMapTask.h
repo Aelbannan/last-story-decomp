@@ -24,6 +24,11 @@ struct MiniMapTaskTarget {
     unsigned int mFieldFC;
 };
 
+struct MiniMapTaskFlags {
+    char mPad00[4];
+    unsigned int mFlags04;
+};
+
 class MiniMapTask : public atn::Task {
 public:
     virtual MiniMapTask* Destroy(int flag);

@@ -5,7 +5,14 @@
 #include "atn/PostFxChild.h"
 
 struct HomeButtonMenuSub {
-    char mPad[0x94];
+    char mPad00[0x40];
+    int mField40;
+    char mPad44[0x3C];
+    int mField80;
+    int mField84;
+    int mField88;
+    int mField8C;
+    char mPad90[4];
 };
 
 struct HomeButtonMenuField {
@@ -21,11 +28,11 @@ public:
     virtual void Update();
     virtual void EmptySlot5();
 
-private:
     HomeButtonMenuSub mField04;
     HomeButtonMenuField mField98;
     HomeButtonMenuField mField9C;
     atn::PostFxChild mChildA0;
+    int mFieldD0;
 };
 
 #endif  // HOMEBUTTONMENU_H

@@ -7,8 +7,8 @@
 #include "atn/PostFxMotionBlur.h"
 #include "atn/PostFxRain.h"
 
-extern "C" atn::PostFxChild* fn_800D5808(atn::PostFxChild*, int);
-extern "C" void __destroy_arr(atn::PostFxChild*, atn::PostFxChild* (*)(atn::PostFxChild*, int), int, int);
+extern "C" void fn_800D5808(atn::FadeCaptureMember*, int);
+extern "C" void __destroy_arr(atn::FadeCaptureMember*, void (*)(atn::FadeCaptureMember*, int), int, int);
 
 namespace atn {
 
@@ -50,7 +50,7 @@ PostFxColorMatrix* PostFxColorMatrix::Destroy(int flag) {
 
 PostFxGodRay* PostFxGodRay::Destroy(int flag) {
     if (this != 0) {
-        fn_800D5808(&mChild38, -1);
+        mChild38.~FadeCaptureMember();
         if (flag > 0) {
             ::operator delete(this);
         }
@@ -69,8 +69,8 @@ PostFxDamage* PostFxDamage::Destroy(int flag) {
 
 PostFxRain* PostFxRain::Destroy(int flag) {
     if (this != 0) {
-        fn_800D5808(&mChildB8, -1);
-        fn_800D5808(&mChild88, -1);
+        mChildB8.~FadeCaptureMember();
+        mChild88.~FadeCaptureMember();
         if (&mOwner80 != 0) {
             Event::PoseExtraBase* extra = mOwner80.mExtra;
             if (extra != 0) {
@@ -88,10 +88,10 @@ PostFxRain* PostFxRain::Destroy(int flag) {
 
 PostFxGamma* PostFxGamma::Destroy(int flag) {
     if (this != 0) {
-        fn_800D5808(&mChild320, -1);
-        fn_800D5808(&mChild2F0, -1);
+        mChild320.~FadeCaptureMember();
+        mChild2F0.~FadeCaptureMember();
         __destroy_arr(&mChild170[0], fn_800D5808, 0x30, 8);
-        fn_800D5808(&mChild138, -1);
+        mChild138.~FadeCaptureMember();
         if (flag > 0) {
             ::operator delete(this);
         }

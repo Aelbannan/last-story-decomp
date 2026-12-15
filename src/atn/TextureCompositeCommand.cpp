@@ -1,20 +1,15 @@
 #include "atn/TextureCompositeCopy.h"
 #include "atn/TextureCompositeCopyAlpha.h"
 #include "atn/TextureCompositeMaskIntensitySingle.h"
+#include "atn/TextureComposite.h"
 struct GxContext {};
 struct TexColor {
     unsigned char r;
     unsigned char g;
     unsigned char b;
     unsigned char a;
-    TexColor() {}
-    void Set(int red, int green, int blue, int alpha) {
-        r = (unsigned char)red;
-        g = (unsigned char)green;
-        b = (unsigned char)blue;
-        a = (unsigned char)alpha;
-    }
 };
+
 extern "C" {
 extern GxContext* lbl_8087EEE0;
 extern GxContext* lbl_8087EFB4;
@@ -182,5 +177,11 @@ void TextureCompositeMaskIntensitySingle::Execute() {
     GXSetBlendMode(1, 4, 5, 3);
     fn_800BFB70(lbl_8087EFB4);
 }
+
+int TextureComposite::GetTreeType() {
+    return 1;
+}
+
+void TextureComposite::Update() {}
 
 }  // namespace atn
