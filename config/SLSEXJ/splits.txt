@@ -338,17 +338,44 @@ atn/LH_MotionSetDtor.cpp:
 chr/ControlBreakOpen.cpp:
 	.text       start:0x80187E2C end:0x801880D0
 
+chr/ControlAppear.cpp:
+	.text       start:0x80188BC4 end:0x80188BD8
+
+chr/ControlAppearSkelton.cpp:
+	.text       start:0x801893F4 end:0x80189444
+
 chr/ControlAppearCoffin.cpp:
 	.text       start:0x801894DC end:0x80189634
 
 chr/ControlAttackSetup.cpp:
 	.text       start:0x8018B610 end:0x8018EC84
 
+chr/ControlAttackDtors.cpp:
+	.text       start:0x8018EC84 end:0x8018EEC4
+
 chr/family/ControlCdnFamily.cpp:
 	.text       start:0x8018F968 end:0x80192478
 
+chr/ControlCdnRestoreDtors.cpp:
+	.text       start:0x80192478 end:0x80192578
+
+chr/ControlStickByQuark.cpp:
+	.text       start:0x8019355C end:0x8019356C
+
+chr/ControlThrustForQuarkStand.cpp:
+	.text       start:0x801957D4 end:0x801957F0
+
+chr/ControlThrustForGhoul.cpp:
+	.text       start:0x80196408 end:0x80196428
+
 chr/family/ControlAbsorbedThreadFamily.cpp:
 	.text       start:0x80196A18 end:0x801A0AA8
+
+chr/ControlCliffhangDtors.cpp:
+	.text       start:0x801A0AA8 end:0x801A0BA8
+
+chr/ControlCannonDtors.cpp:
+	.text       start:0x801A21AC end:0x801A226C
 
 chr/ControlRelease.cpp:
 	.text       start:0x801A2B58 end:0x801A2CEC
