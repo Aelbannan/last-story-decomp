@@ -646,6 +646,9 @@ revolution/exi/EXIUart.c:
 revolution/si/SIBios.c:
 	.text       start:0x805E9860 end:0x805EA894
 
+revolution/si/SISamplingRate.c:
+	.text       start:0x805EA8A0 end:0x805EA990
+
 revolution/base/PPCArch.c:
 	.text       start:0x805EA990 end:0x805EABA0
 
@@ -758,7 +761,10 @@ revolution/vi/i2c.c:
 	.text       start:0x806056D0 end:0x80605FE4
 
 revolution/vi/vi3in1.c:
-	.text       start:0x80605FF0 end:0x80607288
+	.text       start:0x80605FF0 end:0x80607740
+
+revolution/pad/Pad.c:
+	.text       start:0x80607740 end:0x806077A0
 
 revolution/ai/ai.c:
 	.text       start:0x806077F0 end:0x80607D6C
@@ -781,6 +787,9 @@ revolution/ax/AXSPB.c:
 revolution/ax/AXVPB.c:
 	.text       start:0x8060A2F0 end:0x8060AFB8
 
+revolution/axfx/AXFXReverbHi.c:
+	.text       start:0x8060B0D0 end:0x8060B180
+
 revolution/axfx/AXFXReverbHiExp.c:
 	.text       start:0x8060B320 end:0x8060BFA4
 
@@ -795,6 +804,21 @@ revolution/axfx/AXFXReverbStdExp.c:
 
 revolution/axfx/AXFXReverbStdExpDpl2.c:
 	.text       start:0x8060E0E0 end:0x8060EDF0
+
+revolution/axfx/AXFXChorusExp.c:
+	.text       start:0x8060EDF0 end:0x8060F910
+
+revolution/axfx/AXFXChorusExpDpl2.c:
+	.text       start:0x8060F910 end:0x80610490
+
+revolution/axfx/AXFXLfoTable.c:
+	.text       start:0x80610490 end:0x806104A0
+
+revolution/axfx/AXFXSrcCoef.c:
+	.text       start:0x806104A0 end:0x806104C0
+
+revolution/axfx/AXFXHooks.c:
+	.text       start:0x806104C0 end:0x80610510
 
 revolution/dsp/dsp.c:
 	.text       start:0x80610570 end:0x8061076C
