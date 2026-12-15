@@ -1,3 +1,5 @@
+extern "C" const char lbl_80793C0C[];
+
 namespace std {
 
 class exception {
@@ -13,6 +15,6 @@ public:
 
 bad_alloc::~bad_alloc() {}
 
-const char* bad_alloc::what() const { return "bad_alloc"; }
+const char* bad_alloc::what() const { return lbl_80793C0C; }
 
 }  // namespace std

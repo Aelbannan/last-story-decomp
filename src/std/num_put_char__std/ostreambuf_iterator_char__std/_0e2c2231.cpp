@@ -50,3 +50,20 @@ public:
 num_put<char, ostreambuf_iterator<char, char_traits<char> > >:: ~num_put() {}
 
 }  // namespace std
+
+
+struct NumPutDispatch {
+    virtual ~NumPutDispatch();
+    virtual int slot0();
+    virtual int slot1();
+    virtual int slot2();
+    virtual int slot3();
+    virtual int slot4();
+    virtual int slot5();
+    virtual int slot6(int* value, int arg, char fill);
+};
+
+extern "C" int fn_8023F5A4(NumPutDispatch* obj, const int* value, int arg, int fill) {
+    int copy = *value;
+    return obj->slot6(&copy, arg, (char)fill);
+}

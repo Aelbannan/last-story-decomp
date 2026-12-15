@@ -47,3 +47,5 @@ const char* failure::what() const { return message.data; }
 }  // namespace ios_base
 
 }  // namespace std
+
+extern "C" void fn_8068B60C() {}
