@@ -17,6 +17,10 @@
 #include <nw4r/snd/snd_WsdPlayer.h>
 
 namespace nw4r {
+namespace ut {
+typedef void* SndBuffer;
+typedef const void* SndConstBuffer;
+} // namespace ut
 namespace snd {
 
 // Forward declarations
@@ -50,11 +54,11 @@ public:
     SoundArchivePlayer();
     virtual ~SoundArchivePlayer(); // at 0x8
 
-    virtual void InvalidateData(const void* pStart,
-                                const void* pEnd); // at 0xC
+    virtual void InvalidateData(ut::SndConstBuffer pStart,
+                                ut::SndConstBuffer pEnd); // at 0xC
 
-    virtual void InvalidateWaveData(const void* pStart,
-                                    const void* pEnd); // at 0x10
+    virtual void InvalidateWaveData(ut::SndConstBuffer pStart,
+                                    ut::SndConstBuffer pEnd); // at 0x10
 
     virtual StartResult
     detail_SetupSound(SoundHandle* pHandle, u32 id, bool hold,
@@ -66,13 +70,17 @@ public:
                           SoundActor* pActor, bool hold,
                           const StartInfo* pStartInfo);
 
+    void UpdateCommonSoundParam(detail::BasicSound* pSound,
+                                const SoundArchive::SoundInfo* pCommonInfo);
+
     virtual u32
     detail_ConvertLabelStringToSoundId(const char* pLabel); // at 0x2C
 
     bool IsAvailable() const;
 
-    bool Setup(const SoundArchive* pArchive, void* pMramBuffer,
-               u32 mramBufferSize, void* pStrmBuffer, u32 strmBufferSize);
+    bool Setup(const SoundArchive* pArchive, ut::SndBuffer pMramBuffer,
+               u32 mramBufferSize, ut::SndBuffer pStrmBuffer,
+               u32 strmBufferSize);
 
     void Shutdown();
 
@@ -88,17 +96,17 @@ public:
         return GetSoundPlayer(static_cast<u32>(idx));
     }
 
-    const void* detail_GetFileAddress(u32 id) const;
-    const void* detail_GetFileWaveDataAddress(u32 id) const;
+    ut::SndConstBuffer detail_GetFileAddress(u32 id) const;
+    ut::SndConstBuffer detail_GetFileWaveDataAddress(u32 id) const;
 
-    const void* GetGroupAddress(u32 id) const;
-    void SetGroupAddress(u32 id, const void* pAddr);
+    ut::SndConstBuffer GetGroupAddress(u32 id) const;
+    void SetGroupAddress(u32 id, ut::SndConstBuffer pAddr);
 
-    const void* GetGroupWaveDataAddress(u32 id) const;
-    void SetGroupWaveDataAddress(u32 id, const void* pAddr);
+    ut::SndConstBuffer GetGroupWaveDataAddress(u32 id) const;
+    void SetGroupWaveDataAddress(u32 id, ut::SndConstBuffer pAddr);
 
-    const void* GetFileAddress(u32 id) const;
-    const void* GetFileWaveDataAddress(u32 id) const;
+    ut::SndConstBuffer GetFileAddress(u32 id) const;
+    ut::SndConstBuffer GetFileWaveDataAddress(u32 id) const;
 
     bool LoadGroup(u32 id, SoundMemoryAllocatable* pAllocatable, u32 blockSize);
     bool LoadGroup(const char* pLabel, SoundMemoryAllocatable* pAllocatable,
@@ -133,15 +141,15 @@ public:
 
 private:
     struct Group {
-        const void* address;         // at 0x0
-        const void* waveDataAddress; // at 0x4
+        ut::SndConstBuffer address;         // at 0x0
+        ut::SndConstBuffer waveDataAddress; // at 0x4
     };
 
     typedef detail::Util::Table<Group> GroupTable;
 
     struct File {
-        const void* address;         // at 0x0
-        const void* waveDataAddress; // at 0x4
+        ut::SndConstBuffer address;         // at 0x0
+        ut::SndConstBuffer waveDataAddress; // at 0x4
     };
 
     typedef detail::Util::Table<File> FileTable;
@@ -173,7 +181,7 @@ private:
         virtual bool GetWaveSoundData(detail::WaveSoundInfo* pSoundInfo,
                                       detail::WaveSoundNoteInfo* pNoteInfo,
                                       detail::WaveInfo* pWaveInfo,
-                                      const void* pWsdData, int index,
+                                      ut::SndConstBuffer pWsdData, int index,
                                       int noteIndex,
                                       u32 callbackArg) const; // at 0xC
 
@@ -182,7 +190,8 @@ private:
     };
 
 private:
-    bool SetupMram(const SoundArchive* pArchive, void* pBuffer, u32 bufferSize);
+    bool SetupMram(const SoundArchive* pArchive, ut::SndBuffer pBuffer,
+                   u32 bufferSize);
 
     template <typename TSound>
     TSound* AllocSound(detail::SoundInstanceManager<TSound>* pManager, u32 id,
@@ -202,27 +211,27 @@ private:
         return pSound;
     }
 
-    detail::PlayerHeap* CreatePlayerHeap(void** ppBuffer, void* pEnd,
-                                         u32 bufferSize);
+    detail::PlayerHeap* CreatePlayerHeap(ut::SndBuffer* ppBuffer,
+                                         ut::SndBuffer pEnd, u32 bufferSize);
 
-    bool SetupSoundPlayer(const SoundArchive* pArchive, void** ppBuffer,
-                          void* pEnd);
+    bool SetupSoundPlayer(const SoundArchive* pArchive,
+                          ut::SndBuffer* ppBuffer, ut::SndBuffer pEnd);
 
-    bool CreateGroupAddressTable(const SoundArchive* pArchive, void** ppBuffer,
-                                 void* pEnd);
+    bool CreateGroupAddressTable(const SoundArchive* pArchive,
+                                 ut::SndBuffer* ppBuffer, ut::SndBuffer pEnd);
 
-    bool CreateFileAddressTable(const SoundArchive* pArchive, void** ppBuffer,
-                                void* pEnd);
+    bool CreateFileAddressTable(const SoundArchive* pArchive,
+                                ut::SndBuffer* ppBuffer, ut::SndBuffer pEnd);
 
     bool SetupSeqSound(const SoundArchive* pArchive, int sounds,
-                       void** ppBuffer, void* pEnd);
+                       ut::SndBuffer* ppBuffer, ut::SndBuffer pEnd);
     bool SetupWaveSound(const SoundArchive* pArchive, int sounds,
-                        void** ppBuffer, void* pEnd);
+                        ut::SndBuffer* ppBuffer, ut::SndBuffer pEnd);
     bool SetupStrmSound(const SoundArchive* pArchive, int sounds,
-                        void** ppBuffer, void* pEnd);
+                       ut::SndBuffer* ppBuffer, ut::SndBuffer pEnd);
     bool SetupSeqTrack(const SoundArchive* pArchive, int tracks,
-                       void** ppBuffer, void* pEnd);
-    bool SetupStrmBuffer(const SoundArchive* pArchive, void* pBuffer,
+                       ut::SndBuffer* ppBuffer, ut::SndBuffer pEnd);
+    bool SetupStrmBuffer(const SoundArchive* pArchive, ut::SndBuffer pBuffer,
                          u32 bufferSize);
 
     StartResult
@@ -230,7 +239,7 @@ private:
                    const SoundArchive::SoundInfo* pSndInfo,
                    const SoundArchive::SeqSoundInfo* pSeqInfo,
                    SoundStartable::StartInfo::StartOffsetType startType,
-                   int startOffset, const void* pSeqBin,
+                   int startOffset, ut::SndConstBuffer pSeqBin,
                    const char* pLabelStr);
 
     StartResult
@@ -258,7 +267,7 @@ private:
 
     detail::SeqTrackAllocator* mSeqTrackAllocator; // at 0x30
     SeqUserprocCallback mSeqUserprocCallback;      // at 0x34
-    void* mSeqUserprocCallbackArg;                 // at 0x38
+    ut::SndBuffer mSeqUserprocCallbackArg;         // at 0x38
 
     u32 mSoundPlayerCount;      // at 0x3C
     SoundPlayer* mSoundPlayers; // at 0x40
@@ -276,7 +285,7 @@ private:
     detail::StrmBufferPool mStrmBufferPool;             // at 0xC8
     detail::MmlParser mMmlParser;                       // at 0xE0
 
-    void* mSetupBufferAddress; // at 0xE4
+    ut::SndBuffer mSetupBufferAddress; // at 0xE4
     u32 mSetupBufferSize;      // at 0xE8
 };
 

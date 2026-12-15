@@ -73,6 +73,7 @@ private:
     SoundInstanceManager<StrmSound>* mManager; // at 0xE48
     MoveValue<f32, int> mMoveValue[8];         // at 0xE4C
     char mFileStreamBuffer[FILE_STREAM_BUFFER_SIZE]; // at 0xECC
+    u8 mPadTail[4];
 };
 
 } // namespace detail
