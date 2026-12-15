@@ -134,7 +134,7 @@ static void send_heartbeat(qr2_t qrec, int statechanged);
 static void send_keepalive(qr2_t qrec);
 static int get_sockaddrin(const char* host, int port, struct sockaddr_in* saddr,
                           struct hostent** savehent);
-static void qr2_check_queries(qr2_t qrec);
+static void qr2_check_queries(qr2_t qrec) __attribute__((never_inline));
 static void qr2_check_send_heartbeat(qr2_t qrec);
 static void enum_local_ips();
 static void qr2_expire_ip_verify(qr2_t qrec);
@@ -430,7 +430,7 @@ void qr2_think(qr2_t qrec) {
     qr2_check_send_heartbeat(qrec);
   qr2_check_queries(qrec);
   qr2_expire_ip_verify(qrec);
-  // NNThink();
+  NNThink();
 }
 
 // Linker will remove this function through dead-stripping.
@@ -451,12 +451,10 @@ void qr2_define_some_strings() {
 }
 
 char qr2_check_queries_indata[INBUF_LEN];
-#ifdef NON_MATCHING
 /* qr2_check_queries: Processes any waiting queries */
 void qr2_check_queries(qr2_t qrec) {
   struct sockaddr_in saddr;
   int error;
-
   int saddrlen = sizeof(struct sockaddr_in);
 
   if (!qrec->read_socket)
@@ -471,71 +469,11 @@ void qr2_check_queries(qr2_t qrec) {
       qr2_check_queries_indata[error] = '\0';
       qr2_parse_queryA(qrec, qr2_check_queries_indata, error,
                        (struct sockaddr*)&saddr);
+    } else {
+      GOAGetLastError(qrec->hbsock);
     }
   }
 }
-#else
-// clang-format off
-asm void qr2_check_queries(qr2_t qrec) {
-  nofralloc;
-  stwu    r1, -48(r1)
-  mflr    r0
-  stw     r0, 52(r1)
-  li      r0, 0x8
-  stw     r31, 44(r1)
-  stw     r30, 40(r1)
-  stw     r29, 36(r1)
-  stw     r28, 32(r1)
-  mr      r28, r3
-  stw     r0, 8(r1)
-  lwz     r0, 196(r3)
-  cmpwi   r0, 0x0
-  bne     loc2
-loc1:
-  b       loc7
-loc2:
-  // Not relocatable :(
-  lis     r29, 0x802f
-  li      r30, 0x0
-  addi    r31, r29, 0x3520
-  b       loc6
-loc3:
-  lwz     r3, 0(r28)
-  addi    r4, r29, 0x3520
-  addi    r7, r1, 0x10
-  addi    r8, r1, 0x8
-  li      r5, 0xff
-  li      r6, 0x0
-  bl      recvfrom
-  cmpwi   r3, -0x1
-  mr      r5, r3
-  beq     loc5
-loc4:
-  stbx    r30, r31, r3
-  mr      r3, r28
-  mr      r4, r31
-  addi    r6, r1, 0x10
-  bl      qr2_parse_queryA
-  b       loc6
-loc5:
-  cmpwi   r3, 0x0
-loc6:
-  lwz     r3, 0(r28)
-  bl      CanReceiveOnSocket
-  cmpwi   r3, 0x0
-  bne     loc3
-loc7:
-  lwz     r0, 52(r1)
-  lwz     r31, 44(r1)
-  lwz     r30, 40(r1)
-  lwz     r29, 36(r1)
-  lwz     r28, 32(r1)
-  mtlr    r0
-  addi    r1, r1, 0x30
-  blr
-}
-// clang-format on
-#endif
 
 /* check_send_heartbeat: Perform any scheduled outgoing
 heartbeats */
@@ -627,6 +565,8 @@ void qr2_shutdown(qr2_t qrec) {
   {
     SocketShutDown();
   }
+  if (qrec->cc_callback)
+    NNFreeNegotiateList();
   if (qrec !=
       &static_qr2_rec) // need to gsifree it, it was dynamically allocated
   {
@@ -634,7 +574,6 @@ void qr2_shutdown(qr2_t qrec) {
   }
 
   // free ACE negotiate list
-  // NNFreeNegotiateList(); // comment out if ACE is not being used
 
   // BD: Removed - Peer SDK repeatedly calls qr2_shutdown, but
   //               keys should only be deallocated once.
@@ -1342,6 +1281,19 @@ static void qr2_expire_ip_verify(qr2_t qrec) {
     if (qrec->ipverify[i].addr.sin_addr.s_addr != 0 &&
         (now - qrec->ipverify[i].createtime > QR2_IPVERIFY_TIMEOUT))
       qrec->ipverify[i].addr.sin_addr.s_addr = 0;
+  }
+}
+
+void qr2_natneg_progress(NegotiateState state, void* userdata) {
+  (void)state;
+  (void)userdata;
+}
+
+void qr2_natneg_completed(NegotiateResult result, SOCKET gamesocket,
+                          struct sockaddr_in* remoteaddr, void* userdata) {
+  qr2_t qrec = (qr2_t)userdata;
+  if (qrec->cc_callback && result == nr_success) {
+    qrec->cc_callback(gamesocket, remoteaddr, qrec->udata);
   }
 }
 
