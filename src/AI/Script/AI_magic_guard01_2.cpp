@@ -1,0 +1,300 @@
+#include "AI/Script/CharaAiW29.h"
+
+extern "C" int fn_8001BEB0(AiVecObject*);
+extern "C" int fn_8003D298(int, int);
+extern "C" int fn_8003D3F8();
+
+namespace AI {
+namespace Script {
+
+class AI_magic_guard01_2 : public CharaAi {
+public:
+    virtual int VFunc00();
+    virtual int VFunc01();
+    virtual int VFunc04();
+    virtual int VFunc06();
+    virtual int VFunc07();
+    virtual int VFunc09();
+    virtual int VFunc14();
+};
+
+int AI_magic_guard01_2::VFunc00() {
+    int result = 1;
+    lbl_807C6A40.mValue24 = 60;
+    lbl_807C6A40.mValue28 = 100;
+    lbl_807C6A40.mFlag0 = 1;
+    if (fn_8001BEB0(lbl_807C68C0.mObj0) != 0) {
+        result = 7;
+    }
+    return result;
+}
+
+int AI_magic_guard01_2::VFunc01() {
+    int result;
+    if (lbl_807C6A40.mValue10 >= 1) {
+        result = -1;
+    } else {
+        lbl_807C6A40.mFlag0 = 1;
+        result = 1;
+    }
+    if (result == 1) {
+        return -1;
+    }
+    if (lbl_807C68C0.mValue8 != 0) {
+    if (fn_8001BE00(lbl_807C68C0.mObj20) != 0) {
+    int state = fn_8003D298(lbl_807C6A40.mValue24, lbl_807C6A40.mValue28);
+    if (state == 10) {
+        lbl_807C6A40.mFlag0 = 1;
+        return 1;
+    }
+    if (state == 1) {
+        lbl_807C6A40.mFlag0 = 1;
+        return 1;
+    }
+    int state2 = fn_8003D3F8();
+    if (state2 == 9) {
+        int args[4];
+        args[3] = 0;
+        args[2] = 0;
+        args[1] = 0;
+        args[0] = 1;
+        fn_8001AEDC(7, &args[0], &args[1], &args[2], &args[3]);
+        lbl_807C6A40.mFlag0 = 1;
+        return 9;
+    }
+    if (state2 == 6) {
+        lbl_807C6A40.mFlag0 = 1;
+        return 6;
+    }
+    if (state2 == 4) {
+        lbl_807C6A40.mFlag0 = 1;
+        return 4;
+    }
+    return -1;
+    }
+    return -1;
+    }
+    return -1;
+}
+
+int AI_magic_guard01_2::VFunc04() {
+    int result;
+    if (lbl_807C68C0.mValue8 != 0) {
+        int center = lbl_807C68C0.mValue48;
+        int range = lbl_807C68C0.mValue4C;
+        int minValue = center - range / 2;
+        int maxValue = center + range / 2;
+        int span = maxValue - minValue;
+        if (span > 0) {
+            minValue += rand() % span;
+        }
+        int args[4];
+        args[0] = 0;
+        args[1] = 0;
+        args[2] = 0;
+        args[3] = minValue;
+        fn_8001AEDC(0, &args[3], &args[2], &args[1], &args[0]);
+        lbl_807C6A40.mFlag0 = 1;
+        result = 7;
+    } else {
+        result = -1;
+    }
+    if (result == 7) {
+        lbl_807C6A40.mFlag0 = 1;
+        return 7;
+    }
+    return -1;
+}
+
+int AI_magic_guard01_2::VFunc06() {
+    int state = fn_8003D298(lbl_807C6A40.mValue24, lbl_807C6A40.mValue28);
+    if (state == 10) {
+        lbl_807C6A40.mFlag0 = 1;
+        return 1;
+    }
+    if (state == 1) {
+        lbl_807C6A40.mFlag0 = 1;
+        return 1;
+    }
+    int result;
+    if (fn_8001BE00(lbl_807C68C0.mObj20) == 0) {
+        int args[4];
+        args[0] = 0;
+        args[1] = 0;
+        args[2] = 0;
+        args[3] = 0;
+        fn_8001AEDC(0, &args[3], &args[2], &args[1], &args[0]);
+        lbl_807C6A40.mFlag0 = 1;
+        result = 1;
+    } else if (lbl_807C68C0.mValue8 == 0) {
+        result = -1;
+    } else {
+        int args[4];
+        args[0] = 0;
+        args[1] = 0;
+        args[2] = 0;
+        args[3] = 0;
+        fn_8001AEDC(7, &args[3], &args[2], &args[1], &args[0]);
+        lbl_807C6A40.mFlag0 = 1;
+        result = 9;
+    }
+    if (result == 9) {
+        int args[4];
+        args[3] = 0;
+        args[2] = 0;
+        args[1] = 0;
+        args[0] = 1;
+        fn_8001AEDC(7, &args[0], &args[1], &args[2], &args[3]);
+        lbl_807C6A40.mFlag0 = 1;
+        return 9;
+    }
+    if (result == 6) {
+        int state2 = fn_8003D3F8();
+        if (state2 == 9) {
+            int args[4];
+            args[3] = 0;
+            args[2] = 0;
+            args[1] = 0;
+            args[0] = 1;
+            fn_8001AEDC(7, &args[0], &args[1], &args[2], &args[3]);
+            lbl_807C6A40.mFlag0 = 1;
+            return 9;
+        }
+        if (state2 == 6) {
+            lbl_807C6A40.mFlag0 = 1;
+            return 6;
+        }
+        if (state2 == 4) {
+            lbl_807C6A40.mFlag0 = 1;
+            return 4;
+        }
+        return -1;
+    }
+    if (result == 1) {
+        lbl_807C6A40.mFlag0 = 1;
+        return 1;
+    }
+    return -1;
+}
+
+int AI_magic_guard01_2::VFunc07() {
+    int state = fn_8003D298(lbl_807C6A40.mValue24, lbl_807C6A40.mValue28);
+    if (state == 1) {
+        lbl_807C6A40.mFlag0 = 1;
+        return 1;
+    }
+    if (state == 10) {
+        lbl_807C6A40.mFlag0 = 1;
+        return 1;
+    }
+    int result;
+    if (lbl_807C68C0.mValue8 == 0) {
+        result = -1;
+    } else if (lbl_807C68C0.mFloat1C > (float)lbl_807C68C0.mPad34B[4]) {
+        if (lbl_807C68C0.mObj20 != 0) {
+            int args[4];
+            args[0] = 0;
+            args[1] = 0;
+            args[2] = 30;
+            args[3] = (int)lbl_807C68C0.mObj20;
+            fn_8001AEDC(3, &args[3], &args[2], &args[1], &args[0]);
+        }
+        lbl_807C6A40.mFlag0 = 1;
+        result = 6;
+    } else {
+        int args[4];
+        args[0] = 0;
+        args[1] = 0;
+        args[2] = 0;
+        args[3] = 0;
+        fn_8001AEDC(7, &args[3], &args[2], &args[1], &args[0]);
+        lbl_807C6A40.mFlag0 = 1;
+        result = 9;
+    }
+    if (result == 9) {
+        int args[4];
+        args[3] = 0;
+        args[2] = 0;
+        args[1] = 0;
+        args[0] = 1;
+        fn_8001AEDC(7, &args[0], &args[1], &args[2], &args[3]);
+        lbl_807C6A40.mFlag0 = 1;
+        return 9;
+    }
+    if (result == 6) {
+        int state2 = fn_8003D3F8();
+        if (state2 == 4) {
+            lbl_807C6A40.mFlag0 = 1;
+            return 4;
+        }
+        if (state2 == 9) {
+            int args[4];
+            args[3] = 0;
+            args[2] = 0;
+            args[1] = 0;
+            args[0] = 1;
+            fn_8001AEDC(7, &args[0], &args[1], &args[2], &args[3]);
+            lbl_807C6A40.mFlag0 = 1;
+            return 9;
+        }
+        if (state2 == 6) {
+            lbl_807C6A40.mFlag0 = 1;
+            return 6;
+        }
+        return -1;
+    }
+    return -1;
+}
+
+int AI_magic_guard01_2::VFunc09() {
+    int result;
+    if (lbl_807C68C0.mValue8 != 0) {
+        int center = lbl_807C68C0.mValue48;
+        int range = lbl_807C68C0.mValue4C;
+        int minValue = center - range / 2;
+        int maxValue = center + range / 2;
+        int span = maxValue - minValue;
+        if (span > 0) {
+            minValue += rand() % span;
+        }
+        int args[4];
+        args[0] = 0;
+        args[1] = 0;
+        args[2] = 0;
+        args[3] = minValue;
+        fn_8001AEDC(0, &args[3], &args[2], &args[1], &args[0]);
+        lbl_807C6A40.mFlag0 = 1;
+        result = 7;
+    } else {
+        result = -1;
+    }
+    if (result == 7) {
+        lbl_807C6A40.mFlag0 = 1;
+        return 7;
+    }
+    return -1;
+}
+
+int AI_magic_guard01_2::VFunc14() {
+    int result;
+    if (lbl_807C6A40.mValue10 >= 1) {
+        result = -1;
+    } else {
+        lbl_807C6A40.mFlag0 = 1;
+        result = 1;
+    }
+    if (result == 1) {
+        int args[4];
+        args[3] = 0;
+        args[2] = 0;
+        args[1] = 0;
+        args[0] = 0;
+        fn_8001AEDC(0, &args[0], &args[1], &args[2], &args[3]);
+        lbl_807C6A40.mFlag0 = 1;
+        return 1;
+    }
+    return -1;
+}
+
+}  // namespace Script
+}  // namespace AI
