@@ -115,7 +115,7 @@ void ModelInstance::Render(RenderParam* pParam) {
         }
     }
 
-    pInner->VFunc04(pParam);
+    pInner->Render(pParam);
     pInner->mCallbackPfn[0] = 0;
     pInner->mCallbackPfn[1] = 0;
     pInner->mCallbackInstance = 0;

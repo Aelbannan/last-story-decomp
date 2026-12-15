@@ -29,7 +29,7 @@ struct ColliVec {
     float mX;
     float mY;
     float mZ;
-    unsigned char mPad1[16];
+    unsigned char mPad1[12];
     float mW;
 };
 class ColliBase {

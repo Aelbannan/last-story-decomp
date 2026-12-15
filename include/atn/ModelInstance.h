@@ -17,7 +17,12 @@ struct ModelInstanceVec4 {
 
 // One 0x30-byte matrix block copied between the instance and the model.
 struct ModelInstanceMatrix {
-    __vec2x32float__ mPair[6];
+    __vec2x32float__ m0;
+    __vec2x32float__ m1;
+    __vec2x32float__ m2;
+    __vec2x32float__ m3;
+    __vec2x32float__ m4;
+    __vec2x32float__ m5;
 };
 
 // Sub-object at offset +0x18 in ModelInstance (passed to the model helper
