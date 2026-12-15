@@ -29,8 +29,11 @@ LensFlare* LensFlare::Destroy(int flag) {
         }
         __destroy_arr(&mChild20[0], ATN_JOIN(__dt, __Q23atn17FadeCaptureMemberFv), 0x30, 6);
         if (&mOwner18 != 0) {
-            if (mOwner18.mExtra != 0) {
-                static_cast<Event::PoseExtraOwner*>(mOwner18.mExtra)->ReleaseExtra();
+            Event::PoseExtraBase* extra = mOwner18.mExtra;
+            if (extra != 0) {
+                if (extra != 0) {
+                    static_cast<Event::PoseExtraOwner&>(*extra).ReleaseExtra();
+                }
             }
             mOwner18.mExtra = 0;
             mOwner18.mField0 = 0;

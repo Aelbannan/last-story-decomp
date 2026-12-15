@@ -5,10 +5,11 @@
 
 namespace gmk {
 struct ItemSlotAnime;
-void DestroyEntryArray(ItemSlotAnime* entries, void (*destroyEntry)(ItemSlotAnime*, int));
 } // namespace gmk
 
 extern "C" void fn_8004B338(gmk::ItemSlotAnime* entry, int flag);
+extern "C" void __destroy_new_array(gmk::ItemSlotAnime* entries,
+                                     void (*destroyEntry)(gmk::ItemSlotAnime*, int));
 
 namespace Event {
 
@@ -36,8 +37,9 @@ struct SceneExtraHolder {
 
     ~SceneExtraHolder() {
         if (mInner != 0) {
-            SceneExtraObject* object = static_cast<SceneExtraObject*>(mInner);
-            object->ReleaseExtra();
+            if (mInner != 0) {
+                static_cast<SceneExtraObject&>(*mInner).ReleaseExtra();
+            }
         }
         mInner = 0;
         mCount = 0;
@@ -50,7 +52,7 @@ struct SceneEntryHolder {
 
     ~SceneEntryHolder() {
         if (mEntries != 0) {
-            gmk::DestroyEntryArray(mEntries, &fn_8004B338);
+            __destroy_new_array(mEntries, &fn_8004B338);
         }
         mEntries = 0;
         mCount = 0;

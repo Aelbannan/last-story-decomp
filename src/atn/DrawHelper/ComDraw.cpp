@@ -24,6 +24,16 @@ struct GXColor {
     unsigned char a;
 };
 
+static inline GXColor MakeGXColor(unsigned char r, unsigned char g, unsigned char b,
+                                  unsigned char a) {
+    GXColor color;
+    color.r = r;
+    color.g = g;
+    color.b = b;
+    color.a = a;
+    return color;
+}
+
 extern "C" {
 extern atn::DrawHelper::DrawHelperGlobal* lbl_8087EEE0;
 void GXSetNumChans(unsigned int num);
@@ -68,22 +78,8 @@ void ComDrawColliObject::Render(RenderParam* pParam) {
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0xFF, 0xFF, 4);
     GXSetTevOp(0, 4);
-    {
-        GXColor ambColor;
-        ambColor.r = 0;
-        ambColor.g = 0;
-        ambColor.b = 0;
-        ambColor.a = 0;
-        GXSetChanAmbColor(0, ambColor);
-    }
-    {
-        GXColor matColor;
-        matColor.r = 0;
-        matColor.g = 0xFF;
-        matColor.b = 0;
-        matColor.a = 0xFF;
-        GXSetChanMatColor(0, matColor);
-    }
+    GXSetChanAmbColor(0, MakeGXColor(0, 0, 0, 0));
+    GXSetChanMatColor(0, MakeGXColor(0, 0xFF, 0, 0xFF));
     GXSetChanCtrl(0, 0, 0, 0, 0, 0, 2);
     GXLoadPosMtxImm(pParam->mPosMtx, 0);
     GXSetCurrentMtx(0);
@@ -100,22 +96,8 @@ void ComDrawColliTree::Render(RenderParam* pParam) {
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0xFF, 0xFF, 4);
     GXSetTevOp(0, 4);
-    {
-        GXColor ambColor;
-        ambColor.r = 0;
-        ambColor.g = 0;
-        ambColor.b = 0;
-        ambColor.a = 0;
-        GXSetChanAmbColor(0, ambColor);
-    }
-    {
-        GXColor matColor;
-        matColor.r = 0;
-        matColor.g = 0xFF;
-        matColor.b = 0;
-        matColor.a = 0xFF;
-        GXSetChanMatColor(0, matColor);
-    }
+    GXSetChanAmbColor(0, MakeGXColor(0, 0, 0, 0));
+    GXSetChanMatColor(0, MakeGXColor(0, 0xFF, 0, 0xFF));
     GXSetChanCtrl(0, 0, 0, 1, 0, 0, 2);
     GXLoadPosMtxImm(pParam->mPosMtx, 0);
     GXSetCurrentMtx(0);

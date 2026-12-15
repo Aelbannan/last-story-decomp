@@ -4,9 +4,12 @@
 #include "atn/LoadCore.h"
 #include "atn/LoadScene.h"
 
+#define ATN_LMCD_JOIN(a, b) a##b
 extern "C" void fn_80041C0C(gmk::ItemSlotAnime* entry, int flag);
-extern "C" void fn_800EF73C(gmk::ItemSlotAnime* entry, int flag);
+extern "C" void ATN_LMCD_JOIN(__dt, __Q23gmk13RainDropsElemFv)(gmk::ItemSlotAnime* entry, int flag);
 extern "C" void fn_802375C4(gmk::ItemSlotAnime* entry, int flag);
+extern "C" void __destroy_new_array(gmk::ItemSlotAnime* entries,
+                                     void (*destroyEntry)(gmk::ItemSlotAnime*, int));
 
 namespace atn {
 
@@ -21,8 +24,9 @@ struct MotionCommandPoseHolder {
 
     ~MotionCommandPoseHolder() {
         if (mInner != 0) {
-            SceneExtraObject* object = static_cast<SceneExtraObject*>(mInner);
-            object->ReleaseExtra();
+            if (mInner != 0) {
+                static_cast<SceneExtraObject&>(*mInner).ReleaseExtra();
+            }
         }
     }
 };
@@ -34,7 +38,7 @@ struct MotionCommandEntryHolderA {
 
     ~MotionCommandEntryHolderA() {
         if (mEntries != 0) {
-            gmk::DestroyEntryArray(mEntries, &fn_802375C4);
+            __destroy_new_array(mEntries, &fn_802375C4);
         }
     }
 };
@@ -46,7 +50,7 @@ struct MotionCommandEntryHolderB {
 
     ~MotionCommandEntryHolderB() {
         if (mEntries != 0) {
-            gmk::DestroyEntryArray(mEntries, &fn_800EF73C);
+            __destroy_new_array(mEntries, &ATN_LMCD_JOIN(__dt, __Q23gmk13RainDropsElemFv));
         }
     }
 };
@@ -58,7 +62,7 @@ struct MotionCommandEntryHolderC {
 
     ~MotionCommandEntryHolderC() {
         if (mEntries != 0) {
-            gmk::DestroyEntryArray(mEntries, &fn_80041C0C);
+            __destroy_new_array(mEntries, &fn_80041C0C);
         }
     }
 };

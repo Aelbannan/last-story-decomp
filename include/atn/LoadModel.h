@@ -41,8 +41,9 @@ struct ModelPoseInnerHolder {
 
     ~ModelPoseInnerHolder() {
         if (mInner != 0) {
-            SceneExtraObject* object = static_cast<SceneExtraObject*>(mInner);
-            object->ReleaseExtra();
+            if (mInner != 0) {
+                static_cast<SceneExtraObject&>(*mInner).ReleaseExtra();
+            }
         }
         mInner = 0;
         mCount = 0;

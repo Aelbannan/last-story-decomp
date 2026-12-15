@@ -300,33 +300,23 @@ bool MindowsFolder::IsFolder() {
 
 #define MINDOWS_APPEND_CHAR(buf, c, code2)                                                     \
     do {                                                                                       \
-        unsigned short code2v = code2;                                                         \
-        bool found = KeyPressed(c);                                                            \
-        if (!found) {                                                                          \
-            found = KeyPressed(code2v);                                                        \
-        }                                                                                        \
-        if (found) {                                                                           \
+        if (KeyPressed(c) || KeyPressed(code2)) {                                              \
             if (strlen(buf) < 62) {                                                            \
                 char* p = buf + strlen(buf);                                                   \
                 *p = c;                                                                        \
                 p[1] = 0;                                                                      \
             }                                                                                  \
-        }                                                                                        \
+        }                                                                                      \
     } while (0)
 
 #define MINDOWS_BACKSPACE(buf)                                                                 \
     do {                                                                                       \
-        unsigned short codeA = 0x10000 - 0xE52;                                                \
-        unsigned short codeB = 0x10000 - 0xE38;                                                \
-        bool found = KeyPressed(codeA);                                                        \
-        if (!found) {                                                                          \
-            found = KeyPressed(codeB);                                                         \
-        }                                                                                        \
-        if (found) {                                                                           \
-            if (strlen(buf) != 0) {                                                            \
-                buf[strlen(buf) - 1] = 0;                                                      \
+        if (KeyPressed(0x10000 - 0xE52) || KeyPressed(0x10000 - 0xE38)) {                      \
+            if (strlen(buf)) {                                                                 \
+                char* end = buf + strlen(buf) - 1;                                             \
+                *end = 0;                                                                      \
             }                                                                                  \
-        }                                                                                        \
+        }                                                                                      \
     } while (0)
 
 extern "C" void fn_8008510C(char* buf) {
@@ -372,16 +362,11 @@ void MindowsRadian::Activate() {
 
 #define MINDOWS_APPEND_UINT(c, code2, out)                                                     \
     do {                                                                                       \
-        unsigned short code2v = code2;                                                         \
-        bool found = KeyPressed(c);                                                            \
-        if (!found) {                                                                          \
-            found = KeyPressed(code2v);                                                        \
-        }                                                                                        \
-        if (found) {                                                                           \
+        if (KeyPressed(c) || KeyPressed(code2)) {                                              \
             int len = (int)strlen(mText);                                                      \
             mText[len] = out;                                                                  \
             mText[len + 1] = 0;                                                                \
-        }                                                                                        \
+        }                                                                                      \
     } while (0)
 
 namespace atn {
@@ -403,17 +388,10 @@ void MindowsUInt::Activate() {
     MINDOWS_APPEND_UINT('D', 'd', 'd');
     MINDOWS_APPEND_UINT('E', 'e', 'e');
     MINDOWS_APPEND_UINT('F', 'f', 'f');
-    do {
-        unsigned short codeA = 0x10000 - 0xE52;
-        unsigned short codeB = 0x10000 - 0xE38;
-        bool found = KeyPressed(codeA);
-        if (!found) {
-            found = KeyPressed(codeB);
-        }
-        if (found) {
-            mText[strlen(mText) - 1] = 0;
-        }
-    } while (0);
+    if (KeyPressed(0x10000 - 0xE52) || KeyPressed(0x10000 - 0xE38)) {
+        char* end = mText + strlen(mText) - 1;
+        *end = 0;
+    }
     if (mNotifyFlag != 0 && mCallback != 0) {
         mCallback(mListener, (int**)&mValue);
     }

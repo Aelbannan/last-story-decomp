@@ -7,7 +7,8 @@
 #include "atn/PostFxMotionBlur.h"
 #include "atn/PostFxRain.h"
 
-extern "C" void fn_800D5808(atn::FadeCaptureMember*, int);
+#define ATN_JOIN(a, b) a##b
+extern "C" void ATN_JOIN(__dt, __Q23atn17FadeCaptureMemberFv)(atn::FadeCaptureMember*, int);
 extern "C" void __destroy_arr(atn::FadeCaptureMember*, void (*)(atn::FadeCaptureMember*, int), int, int);
 
 namespace atn {
@@ -74,7 +75,9 @@ PostFxRain* PostFxRain::Destroy(int flag) {
         if (&mOwner80 != 0) {
             Event::PoseExtraBase* extra = mOwner80.mExtra;
             if (extra != 0) {
-                static_cast<Event::PoseExtraOwner*>(extra)->ReleaseExtra();
+                if (extra != 0) {
+                    static_cast<Event::PoseExtraOwner&>(*extra).ReleaseExtra();
+                }
             }
             mOwner80.mExtra = 0;
             mOwner80.mField0 = 0;
@@ -90,7 +93,7 @@ PostFxGamma* PostFxGamma::Destroy(int flag) {
     if (this != 0) {
         mChild320.~FadeCaptureMember();
         mChild2F0.~FadeCaptureMember();
-        __destroy_arr(&mChild170[0], fn_800D5808, 0x30, 8);
+        __destroy_arr(&mChild170[0], ATN_JOIN(__dt, __Q23atn17FadeCaptureMemberFv), 0x30, 8);
         mChild138.~FadeCaptureMember();
         if (flag > 0) {
             ::operator delete(this);

@@ -38,6 +38,27 @@ void fn_800BFB70(GxContext* context);
 }
 
 namespace atn {
+static inline TexColor MakeTexColor(unsigned char a, unsigned char b, unsigned char g,
+                                    unsigned char r) {
+    TexColor color;
+    color.r = r;
+    color.g = g;
+    color.b = b;
+    color.a = a;
+    return color;
+}
+
+static inline TexColor MakeTexColorARGB(unsigned char a, unsigned char r, unsigned char g,
+                                        unsigned char b) {
+    TexColor color;
+    color.r = r;
+    color.g = g;
+    color.b = b;
+    color.a = a;
+    return color;
+}
+
+
 TextureCompositeCopy::~TextureCompositeCopy() {}
 
 void TextureCompositeCopy::Execute() {
@@ -51,12 +72,11 @@ void TextureCompositeCopy::Execute() {
     GXSetTevSwapModeTable(3, 0, 1, 2, 3);
     fn_800763FC(lbl_8087EEE0, mTexture, 0);
     GXSetTexCoordGen2(0, 1, 4, 60, 0, 125);
-    TexColor color;
-    color.r = (unsigned char)(int)(lbl_8088120C * mColorR);
-    color.g = (unsigned char)(int)(lbl_8088120C * mColorG);
-    color.b = (unsigned char)(int)(lbl_8088120C * mColorB);
-    color.a = (unsigned char)(int)(lbl_8088120C * mColorA);
-    GXSetTevKColor(0, color);
+    GXSetTevKColor(
+        0, MakeTexColor((unsigned char)(int)(lbl_8088120C * mColorA),
+                        (unsigned char)(int)(lbl_8088120C * mColorB),
+                        (unsigned char)(int)(lbl_8088120C * mColorG),
+                        (unsigned char)(int)(lbl_8088120C * mColorR)));
     GXSetTevKColorSel(0, 12);
     GXSetTevSwapMode(0, 0, 0);
     GXSetTevColorIn(0, 15, 8, 14, 15);
@@ -79,12 +99,11 @@ void TextureCompositeCopyAlpha::Execute() {
     GXSetTevSwapModeTable(0, 3, 3, 3, 3);
     fn_800763FC(lbl_8087EEE0, mTexture, 0);
     GXSetTexCoordGen2(0, 1, 4, 60, 0, 125);
-    TexColor color;
-    color.r = (unsigned char)(int)(lbl_8088120C * mColorR);
-    color.g = (unsigned char)(int)(lbl_8088120C * mColorG);
-    color.b = (unsigned char)(int)(lbl_8088120C * mColorB);
-    color.a = (unsigned char)(int)(lbl_8088120C * mColorA);
-    GXSetTevKColor(0, color);
+    GXSetTevKColor(
+        0, MakeTexColor((unsigned char)(int)(lbl_8088120C * mColorA),
+                        (unsigned char)(int)(lbl_8088120C * mColorB),
+                        (unsigned char)(int)(lbl_8088120C * mColorG),
+                        (unsigned char)(int)(lbl_8088120C * mColorR)));
     GXSetTevKColorSel(0, 12);
     GXSetTevSwapMode(0, 0, 0);
     GXSetTevColorIn(0, 15, 8, 14, 15);
@@ -111,22 +130,22 @@ void TextureCompositeMaskIntensitySingle::Execute() {
     GXSetTexCoordGen2(1, 1, 4, 60, 0, 125);
     fn_800763FC(lbl_8087EEE0, mIntensityTexture, 2);
     GXSetTexCoordGen2(2, 1, 4, 60, 0, 125);
-    TexColor color;
-    float maskColorR = mMaskColorR * lbl_80881210;
-    float maskColorG = mMaskColorG * lbl_80881210;
-    float maskColorB = mMaskColorB * lbl_80881210;
-    float maskColorA = mMaskColorA * lbl_80881210;
-    color.r = (unsigned char)(int)(lbl_8088120C * maskColorR);
-    color.g = (unsigned char)(int)(lbl_8088120C * maskColorG);
-    color.b = (unsigned char)(int)(lbl_8088120C * maskColorB);
-    color.a = (unsigned char)(int)(lbl_8088120C * maskColorA);
-    GXSetTevKColor(0, color);
-    TexColor color2;
-    color2.r = (unsigned char)(int)(lbl_8088120C * mIntensityColorR);
-    color2.g = (unsigned char)(int)(lbl_8088120C * mIntensityColorG);
-    color2.b = (unsigned char)(int)(lbl_8088120C * mIntensityColorB);
-    color2.a = (unsigned char)(int)(lbl_8088120C * mIntensityColorA);
-    GXSetTevKColor(1, color2);
+    float maskColor[4];
+    maskColor[3] = mMaskColorA * lbl_80881210;
+    maskColor[2] = mMaskColorB * lbl_80881210;
+    maskColor[1] = mMaskColorG * lbl_80881210;
+    maskColor[0] = mMaskColorR * lbl_80881210;
+    GXSetTevKColor(
+        0, MakeTexColorARGB(
+               (unsigned char)(int)(lbl_8088120C * maskColor[3]),
+               (unsigned char)(int)(lbl_8088120C * maskColor[0]),
+               (unsigned char)(int)(lbl_8088120C * maskColor[1]),
+               (unsigned char)(int)(lbl_8088120C * maskColor[2])));
+    GXSetTevKColor(
+        1, MakeTexColor((unsigned char)(int)(lbl_8088120C * mIntensityColorA),
+                        (unsigned char)(int)(lbl_8088120C * mIntensityColorB),
+                        (unsigned char)(int)(lbl_8088120C * mIntensityColorG),
+                        (unsigned char)(int)(lbl_8088120C * mIntensityColorR)));
     GXSetTevSwapModeTable(0, 0, 1, 2, 3);
     GXSetTevSwapModeTable(1, 0, 0, 0, 0);
     GXSetTevSwapModeTable(2, 1, 1, 1, 1);

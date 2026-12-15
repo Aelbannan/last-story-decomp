@@ -15,7 +15,9 @@ Rain* Rain::Destroy(int flag) {
         if (&mOwner08 != 0) {
             Event::PoseExtraBase* extra = mOwner08.mExtra;
             if (extra != 0) {
-                static_cast<Event::PoseExtraOwner*>(extra)->ReleaseExtra();
+                if (extra != 0) {
+                    static_cast<Event::PoseExtraOwner&>(*extra).ReleaseExtra();
+                }
             }
         }
         if (flag > 0) {
