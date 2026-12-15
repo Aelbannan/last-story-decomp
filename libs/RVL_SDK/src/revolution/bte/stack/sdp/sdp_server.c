@@ -138,8 +138,8 @@ extern tSDP_CB sdp_cb;
  * ("unknown PDU" first, then "no buf for search rsp") and referenced by
  * the trace call sites below; MWCC otherwise pools the literals in a
  * different order. */
-__declspec(align(4)) char SDP_str_unknown_pdu[] = "SDP - server got unknown PDU: 0x%x";
-__declspec(align(4)) char SDP_str_no_buf[] = "SDP - no buf for search rsp";
+__declspec(align(4)) char lbl_807B87F8[] = "SDP - server got unknown PDU: 0x%x";
+__declspec(align(4)) char lbl_807B881C[] = "SDP - no buf for search rsp";
 
 #define BT_TRACE_LEVEL_ERROR 1
 #define BT_TRACE_LEVEL_WARNING 2
@@ -206,32 +206,30 @@ void sdp_server_handle_client_req(tCONN_CB *p_ccb, BT_HDR *p_msg)
 
     pdu_id = *p_req++;
     trans_num = (UINT16)(((UINT16)(*p_req) << 8) + *(p_req + 1));
-    p_req += 2;
-    param_len = (UINT16)(((UINT16)(*p_req) << 8) + *(p_req + 1));
-    p_req += 2;
+    param_len = (UINT16)(((UINT16)*(p_req + 2) << 8) + *(p_req + 3));
 
     /* Check that the packet length is valid */
-    if ((p_req + param_len) > p_req_end) {
+    if ((p_req + 4 + param_len) > p_req_end) {
         sdpu_build_n_send_error(p_ccb, trans_num, SDP_INVALID_PDU_SIZE, 0);
         return;
     }
 
     switch (pdu_id) {
     case SDP_PDU_SERVICE_SEARCH_REQ:
-        process_service_search(p_ccb, trans_num, param_len, p_req, p_req_end);
+        process_service_search(p_ccb, trans_num, param_len, p_req + 4, p_req_end);
         break;
 
     case SDP_PDU_SERVICE_ATTR_REQ:
-        process_service_attr_req(p_ccb, trans_num, param_len, p_req, p_req_end);
+        process_service_attr_req(p_ccb, trans_num, param_len, p_req + 4, p_req_end);
         break;
 
     case SDP_PDU_SERVICE_SEARCH_ATTR_REQ:
-        process_service_search_attr_req(p_ccb, trans_num, param_len, p_req, p_req_end);
+        process_service_search_attr_req(p_ccb, trans_num, param_len, p_req + 4, p_req_end);
         break;
 
     default:
         sdpu_build_n_send_error(p_ccb, trans_num, SDP_INVALID_REQ_SYNTAX, 0);
-        SDP_TRACE_WARNING1(SDP_str_unknown_pdu, pdu_id);
+        SDP_TRACE_WARNING1(lbl_807B87F8, pdu_id);
         break;
     }
 }
@@ -314,7 +312,7 @@ static void process_service_search(tCONN_CB *p_ccb, UINT16 trans_num,
 
     p_buf = (BT_HDR *)GKI_getpoolbuf(2);
     if (p_buf == NULL) {
-        SDP_TRACE_ERROR0(SDP_str_no_buf);
+        SDP_TRACE_ERROR0(lbl_807B881C);
         return;
     }
 
@@ -461,7 +459,7 @@ static void process_service_attr_req(tCONN_CB *p_ccb, UINT16 trans_num,
 
     p_buf = (BT_HDR *)GKI_getpoolbuf(2);
     if (p_buf == NULL) {
-        SDP_TRACE_ERROR0(SDP_str_no_buf);
+        SDP_TRACE_ERROR0(lbl_807B881C);
         return;
     }
 
@@ -628,7 +626,7 @@ static void process_service_search_attr_req(tCONN_CB *p_ccb, UINT16 trans_num,
 
     p_buf = (BT_HDR *)GKI_getpoolbuf(2);
     if (p_buf == NULL) {
-        SDP_TRACE_ERROR0(SDP_str_no_buf);
+        SDP_TRACE_ERROR0(lbl_807B881C);
         return;
     }
 

@@ -29,7 +29,7 @@ typedef UINT8 DEV_CLASS[DEV_CLASS_LEN]; /* Device class */
  * (Ctlr H/w error, Event mismatch, Cmd timeout, BTU HCI command timeout)
  * with align-4 objects; MWCC otherwise pools the literals in a different
  * rotated order. */
-__declspec(align(4)) char BTU_str_hw_error[] = "Ctlr H/w error event";
+__declspec(align(4)) char lbl_807B5590[] = "Ctlr H/w error event";
 __declspec(align(4)) char BTU_str_event_mismatch[] = "Event mismatch opcode=%X cmd opcode=%X";
 __declspec(align(4)) char BTU_str_cmd_timeout[] = "Cmd timeout; no cmd in queue";
 __declspec(align(4)) char BTU_str_hci_timeout[] = "BTU HCI command timeout - cmd opcode = 0x%02x";
@@ -385,7 +385,7 @@ void btu_hcif_process_event(BT_HDR *p_msg)
         break;
 
     case HCI_HARDWARE_ERROR_EVT:
-        LogMsg_0(0x70000, BTU_str_hw_error);
+        LogMsg_0(0x70000, lbl_807B5590);
         if (BTM_IsDeviceUp())
             BTM_DeviceReset(0);
         break;

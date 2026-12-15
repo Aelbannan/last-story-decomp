@@ -10,7 +10,8 @@
 #define TICKET_VIEW_SIZE 0xD8
 
 /* retail .sbss object is 8 bytes; only the low word is accessed */
-volatile struct { int value; int _pad; } Prepared;
+volatile struct { int value; int _pad; } lbl_8087FC08;
+s32 lbl_8087FBFC;
 BOOL __OSInReboot;
 
 #ifdef __MWERKS__
@@ -251,7 +252,7 @@ extern BOOL DVDLowOpenPartition(const u32 offset, const ESTicket *ticket,
 /* Retail defines these in OSExec.o (.sbss/.bss). */
 volatile u32 DVDLowIntType;
 extern void callback(u32 type);
-void* __OSNextPartitionType;
+void* lbl_8087FBF8;
 DVDDiskID id ALIGN(32);
 
 extern void __OSGetPlayTime(ESTicketView *ticket, u32 *pLimit, u32 *pUsed);
@@ -293,7 +294,7 @@ void __OSLaunchNextFirmware(void) {
 
     /* When the running title came from the disc, grab its ticket/TMD via ESP
      * and enforce play-time limits before relaunching firmware. */
-    if ((u32)__OSNextPartitionType == *(u32 *)0x80003194 &&
+    if ((u32)lbl_8087FBF8 == *(u32 *)0x80003194 &&
         *(u32 *)0x80003198 != 0) {
         err = ESP_InitLib();
         if (err == 0) {
@@ -389,13 +390,13 @@ void __OSLaunchNextFirmware(void) {
             break;
         }
 
-        /* Find the partition whose id matches __OSNextPartitionType: first
+        /* Find the partition whose id matches lbl_8087FBF8: first
          * in the primary table (bootInfo[0] entries), then in the fallback
          * table (bootInfo[8] entries at gameTmd+0x20). */
         entry = NULL;
         p2 = gameTmd;
         for (i = 0; i < *(u32 *)bootInfo; i++, p2 += 8) {
-            if (*(u32 *)(p2 + 4) == (u32)__OSNextPartitionType) {
+            if (*(u32 *)(p2 + 4) == (u32)lbl_8087FBF8) {
                 entry = p2;
             }
         }
@@ -403,7 +404,7 @@ void __OSLaunchNextFirmware(void) {
         if (entry == NULL) {
             p2 = gameTmd + 0x20;
             for (i = 0; i < *(u32 *)(bootInfo + 8); i++, p2 += 8) {
-                if (*(u32 *)(p2 + 4) == (u32)__OSNextPartitionType) {
+                if (*(u32 *)(p2 + 4) == (u32)lbl_8087FBF8) {
                     entry = p2;
                 }
             }
@@ -603,26 +604,27 @@ static void ReadDisc(void* addr, s32 length, s32 offset) {
  * 0x800030F4 holds the TGC header offset; the 0x40-byte header carries the
  * apploader offset at +0x38. The cached value is 0x2440 >> 2 when the disc
  * has no TGC header. Inlined into __OSBootDolSimple (the cache lives in
- * .sbss as "@LOCAL@GetApploaderPosition__Fv@apploaderPosition").
+ * .sbss as "@LOCAL@GetApploaderPosition__Fv@lbl_8087FBFC").
  */
 static s32 GetApploaderPosition(void) {
-    static s32 apploaderPosition;
     void* tgcHeader;
     s32 apploaderOffsetInTGC;
 
-    if (apploaderPosition != 0) {
-        return apploaderPosition;
+    if (lbl_8087FBFC != 0) {
+        return lbl_8087FBFC;
     }
     if (*(s32*)0x800030F4 != 0) {
         tgcHeader = OSAllocFromMEM1ArenaLo(0x40, 0x20);
         ReadDisc(tgcHeader, 0x40, *(s32*)0x800030F4 >> 2);
         apploaderOffsetInTGC = *(s32*)((u8*)tgcHeader + 0x38);
-        apploaderPosition = (*(s32*)0x800030F4 + apploaderOffsetInTGC) >> 2;
+        lbl_8087FBFC = (*(s32*)0x800030F4 + apploaderOffsetInTGC) >> 2;
     } else {
-        apploaderPosition = 0x2440 >> 2;
+        lbl_8087FBFC = 0x2440 >> 2;
     }
-    return apploaderPosition;
+    return lbl_8087FBFC;
 }
+
+static char lbl_8087E778[8] = "%016llx";
 
 /* Apploader image header read from the start of the apploader region. */
 typedef struct AppLoaderStruct {
@@ -674,7 +676,7 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
 
     OSDisableInterrupts();
     if (__OSInReboot) {
-        __OSNextPartitionType = (void*)*(u32*)0x80003194;
+        lbl_8087FBF8 = (void*)*(u32*)0x80003194;
     }
     __OSRestoreCodeExecOnMEM1(0xBA2CF);
 
@@ -687,7 +689,7 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
 
     if (!argsUseDefault) {
         params->argsAddr = OSAllocFromMEM1ArenaLo(0x2000, 1);
-        if ((u32)__OSNextPartitionType == 2 && !__OSInReboot) {
+        if ((u32)lbl_8087FBF8 == 2 && !__OSInReboot) {
             PackInstallerArgs(params->argsAddr, argc, argv);
         } else {
             PackArgs(params->argsAddr, argc, argv);
@@ -697,12 +699,12 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
     DVDInit();
     DVDSetAutoInvalidation(TRUE);
     DVDResume();
-    Prepared.value = FALSE;
+    lbl_8087FC08.value = FALSE;
     __DVDPrepareResetAsync((DVDCommandCallback)Callback);
     __OSMaskInterrupts(-0x10);
     __OSUnmaskInterrupts(0x10);
     OSEnableInterrupts();
-    while (Prepared.value != TRUE) {
+    while (lbl_8087FC08.value != TRUE) {
         ;
     }
     __OSLaunchNextFirmware();
@@ -717,7 +719,7 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
         if (ESP_CloseLib() != 0) {
             return;
         }
-        snprintf((char*)params->argsAddr + (u32)argv[1], 0x11, "%016llx",
+        snprintf((char*)params->argsAddr + (u32)argv[1], 0x11, lbl_8087E778,
                  titleId);
     }
 
@@ -806,7 +808,7 @@ void __OSBootDol(u32 doloffset, u32 restartCode, u32* argv) {
 
 
 void Callback() {
-    Prepared.value = 1;
+    lbl_8087FC08.value = 1;
 }
 extern volatile unsigned long DVDLowIntType;
 void callback(unsigned long type) {
