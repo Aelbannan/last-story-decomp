@@ -39,8 +39,8 @@ void GXLoadPosMtxImm(const float* mtx, unsigned int id);
 void GXSetCurrentMtx(unsigned int id);
 void GXClearVtxDesc();
 void fn_80076760(atn::DrawHelper::DrawHelperGlobal* pGlobal, int arg4, int arg5);
-void fn_80612E80(unsigned int arg3, unsigned int arg4);
-void fn_80613520(unsigned int arg3, unsigned int arg4, unsigned int arg5, unsigned int arg6, unsigned int arg7);
+void GXSetVtxDesc(unsigned int arg3, unsigned int arg4);
+void GXSetVtxAttrFmt(unsigned int arg3, unsigned int arg4, unsigned int arg5, unsigned int arg6, unsigned int arg7);
 void fn_800584B4(int arg3, int arg4, int arg5, int arg6);
 void fn_80059240(int arg3, int arg4, int arg5, int arg6);
 }  // extern "C"
@@ -62,7 +62,6 @@ ComDrawColliObject::~ComDrawColliObject() {}
 ComDrawColliTree::~ComDrawColliTree() {}
 
 void ComDrawColliObject::Render(RenderParam* pParam) {
-    GXColor matColor;
     fn_80076760(lbl_8087EEE0, 6, 2);
     GXSetNumChans(1);
     GXSetNumTexGens(0);
@@ -77,22 +76,24 @@ void ComDrawColliObject::Render(RenderParam* pParam) {
         ambColor.a = 0;
         GXSetChanAmbColor(0, ambColor);
     }
-    matColor.r = 0;
-    matColor.g = 0xFF;
-    matColor.b = 0;
-    matColor.a = 0xFF;
-    GXSetChanMatColor(0, matColor);
+    {
+        GXColor matColor;
+        matColor.r = 0;
+        matColor.g = 0xFF;
+        matColor.b = 0;
+        matColor.a = 0xFF;
+        GXSetChanMatColor(0, matColor);
+    }
     GXSetChanCtrl(0, 0, 0, 0, 0, 0, 2);
     GXLoadPosMtxImm(pParam->mPosMtx, 0);
     GXSetCurrentMtx(0);
     GXClearVtxDesc();
-    fn_80612E80(9, 1);
-    fn_80613520(0, 9, 1, 4, 0);
+    GXSetVtxDesc(9, 1);
+    GXSetVtxAttrFmt(0, 9, 1, 4, 0);
     fn_800584B4(mField14, mField0C, mField10, -1);
 }
 
 void ComDrawColliTree::Render(RenderParam* pParam) {
-    GXColor matColor;
     fn_80076760(lbl_8087EEE0, 6, 2);
     GXSetNumChans(1);
     GXSetNumTexGens(0);
@@ -107,19 +108,22 @@ void ComDrawColliTree::Render(RenderParam* pParam) {
         ambColor.a = 0;
         GXSetChanAmbColor(0, ambColor);
     }
-    matColor.r = 0;
-    matColor.g = 0xFF;
-    matColor.b = 0;
-    matColor.a = 0xFF;
-    GXSetChanMatColor(0, matColor);
+    {
+        GXColor matColor;
+        matColor.r = 0;
+        matColor.g = 0xFF;
+        matColor.b = 0;
+        matColor.a = 0xFF;
+        GXSetChanMatColor(0, matColor);
+    }
     GXSetChanCtrl(0, 0, 0, 1, 0, 0, 2);
     GXLoadPosMtxImm(pParam->mPosMtx, 0);
     GXSetCurrentMtx(0);
     GXClearVtxDesc();
-    fn_80612E80(9, 1);
-    fn_80612E80(0xB, 1);
-    fn_80613520(0, 9, 1, 4, 0);
-    fn_80613520(0, 0xB, 1, 5, 0);
+    GXSetVtxDesc(9, 1);
+    GXSetVtxDesc(0xB, 1);
+    GXSetVtxAttrFmt(0, 9, 1, 4, 0);
+    GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
     fn_80059240(mField14, mField0C, mField10, -1);
 }
 

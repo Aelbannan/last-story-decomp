@@ -6,8 +6,9 @@ namespace gmk {
 extern atn::Task* gShakeCameraScriptObject;
 }
 
-extern "C" void fn_800D5808(atn::FadeCaptureMember*, int);
-extern "C" int fn_800897D8(atn::Task*, int);
+extern "C" int DeleteParam__Q23atn7MindowsFPQ23atn13MindowsCommon(atn::Task*, int);
+#define ATN_JOIN(a, b) a##b
+extern "C" void ATN_JOIN(__dt, __Q23atn17FadeCaptureMemberFv)(atn::FadeCaptureMember*, int);
 extern "C" void __destroy_arr(atn::FadeCaptureMember*, void (*)(atn::FadeCaptureMember*, int), int, int);
 extern "C" int fn_800D59B8(atn::PostFxChild*);
 extern "C" void fn_800BDB58(atn::EffectManagerDebugGlobal*, atn::LensFlare*, float, int);
@@ -22,15 +23,14 @@ LensFlare* LensFlare::Destroy(int flag) {
             int mode = mField140;
             if (mode != 0) {
                 if (gmk::gShakeCameraScriptObject != 0) {
-                    fn_800897D8(gmk::gShakeCameraScriptObject, mode);
+                    DeleteParam__Q23atn7MindowsFPQ23atn13MindowsCommon(gmk::gShakeCameraScriptObject, mode);
                 }
             }
         }
-        __destroy_arr(&mChild20[0], fn_800D5808, 0x30, 6);
+        __destroy_arr(&mChild20[0], ATN_JOIN(__dt, __Q23atn17FadeCaptureMemberFv), 0x30, 6);
         if (&mOwner18 != 0) {
-            Event::PoseExtraBase* extra = mOwner18.mExtra;
-            if (extra != 0) {
-                static_cast<Event::PoseExtraOwner*>(extra)->ReleaseExtra();
+            if (mOwner18.mExtra != 0) {
+                static_cast<Event::PoseExtraOwner*>(mOwner18.mExtra)->ReleaseExtra();
             }
             mOwner18.mExtra = 0;
             mOwner18.mField0 = 0;

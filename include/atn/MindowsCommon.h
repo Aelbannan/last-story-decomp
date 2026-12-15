@@ -22,13 +22,13 @@ typedef void (*MindowsCallback)(MindowsListener* listener, int** valuePtr);
 
 class MindowsCommon {
 public:
-    inline MindowsCommon(MindowsCommon* parent, const char* name) {
+    inline MindowsCommon(MindowsCommon* parent, const char* name, int notifyFlag = 0) {
         if (name != mName) {
             memcpy(mName, name, strlen(name) + 1);
         }
         mNext = 0;
         mParent = parent;
-        mNotifyFlag = 0;
+        mNotifyFlag = notifyFlag;
         mListener = 0;
         mCallback = 0;
     }

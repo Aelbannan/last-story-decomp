@@ -64,41 +64,41 @@ void D2A_Texture::Slot1() {
     data->mVec28.mPtr[data->mVec28.mCount] = &mPart12C;
     data->mVec28.mCount++;
 
-    data = mData;
-    if (data->mVec28.mPtr == 0 || data->mVec28.mCapacity == 0) {
-        if (data->mVec28.mCapacity <= 8) {
+    D2ACommonData* data2 = mData;
+    if (data2->mVec28.mPtr == 0 || data2->mVec28.mCapacity == 0) {
+        if (data2->mVec28.mCapacity <= 8) {
             D2APartNode** newPtr = fn_800846FC(0x20, 0, &lbl_8087DB04, &lbl_8087DB00, 0);
-            if (data->mVec28.mPtr != 0) {
-                unsigned int copyCount = data->mVec28.mCount < 8 ? data->mVec28.mCount : 8;
+            if (data2->mVec28.mPtr != 0) {
+                unsigned int copyCount = data2->mVec28.mCount < 8 ? data2->mVec28.mCount : 8;
                 for (unsigned int i = 0; i < copyCount; ++i) {
-                    newPtr[i] = data->mVec28.mPtr[i];
+                    newPtr[i] = data2->mVec28.mPtr[i];
                 }
-                ((Event::PoseExtraOwner*)data->mVec28.mPtr)->ReleaseExtra();
+                ((Event::PoseExtraOwner*)data2->mVec28.mPtr)->ReleaseExtra();
             }
-            data->mVec28.mPtr = newPtr;
-            data->mVec28.mCapacity = 8;
+            data2->mVec28.mPtr = newPtr;
+            data2->mVec28.mCapacity = 8;
         }
     } else {
-        if (data->mVec28.mCount >= data->mVec28.mCapacity) {
-            if (data->mVec28.mCapacity <= data->mVec28.mCount * 2) {
-                unsigned int newCapacity = data->mVec28.mCount * 2;
+        if (data2->mVec28.mCount >= data2->mVec28.mCapacity) {
+            if (data2->mVec28.mCapacity <= data2->mVec28.mCount * 2) {
+                unsigned int newCapacity = data2->mVec28.mCount * 2;
                 D2APartNode** newPtr =
                     fn_800846FC(newCapacity * 4, 0, &lbl_8087DB04, &lbl_8087DB00, 0);
-                if (data->mVec28.mPtr != 0) {
+                if (data2->mVec28.mPtr != 0) {
                     unsigned int copyCount =
-                        newCapacity > data->mVec28.mCount ? data->mVec28.mCount : newCapacity;
+                        newCapacity > data2->mVec28.mCount ? data2->mVec28.mCount : newCapacity;
                     for (unsigned int i = 0; i < copyCount; ++i) {
-                        newPtr[i] = data->mVec28.mPtr[i];
+                        newPtr[i] = data2->mVec28.mPtr[i];
                     }
-                    ((Event::PoseExtraOwner*)data->mVec28.mPtr)->ReleaseExtra();
+                    ((Event::PoseExtraOwner*)data2->mVec28.mPtr)->ReleaseExtra();
                 }
-                data->mVec28.mPtr = newPtr;
-                data->mVec28.mCapacity = newCapacity;
+                data2->mVec28.mPtr = newPtr;
+                data2->mVec28.mCapacity = newCapacity;
             }
         }
     }
-    data->mVec28.mPtr[data->mVec28.mCount] = &mPart160;
-    data->mVec28.mCount++;
+    data2->mVec28.mPtr[data2->mVec28.mCount] = &mPart160;
+    data2->mVec28.mCount++;
 }
 
 void D2A_Texture::Slot2() {

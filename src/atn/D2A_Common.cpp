@@ -84,16 +84,11 @@ extern "C" void fn_801ED928(atn::D2A_Common* common, atn::D2ARect* rect, atn::D2
     if (common->mParent != 0) {
         fn_801ED928(common->mParent, &parentRect, &parentColor, &parentParam, &parentTransform);
 
-        float rx = rect->mField00;
-        float ry = rect->mField04;
-        float rw = rect->mField08;
-        float rh = rect->mField0C;
-        float ca = color->mField0C;
-        rect->mField00 = rx * parentRect.mField08;
-        rect->mField04 = ry * parentRect.mField0C;
-        rect->mField08 = rw * parentRect.mField08;
-        rect->mField0C = rh * parentRect.mField0C;
-        color->mField0C = ca * parentColor.mField0C;
+        rect->mField00 = rect->mField00 * parentRect.mField08;
+        rect->mField04 = rect->mField04 * parentRect.mField0C;
+        rect->mField08 = rect->mField08 * parentRect.mField08;
+        rect->mField0C = rect->mField0C * parentRect.mField0C;
+        color->mField0C = color->mField0C * parentColor.mField0C;
 
         float angle = lbl_80882BF8 * parentParam.mField00;
         float mtx[3][4];
@@ -114,10 +109,26 @@ extern "C" void fn_801ED928(atn::D2A_Common* common, atn::D2ARect* rect, atn::D2
     if (common->mCurves[2] != 0) rect->mField08 = fn_800A6BD4(common->mCurves[2], rect->mField08);
     if (common->mCurves[3] != 0) rect->mField0C = fn_800A6BD4(common->mCurves[3], rect->mField0C);
     if (common->mCurves[4] != 0) rect->mField10 = fn_800A6BD4(common->mCurves[4], rect->mField10);
-    if (common->mCurves[5] != 0) color->mField0C = fn_800A6BD4(common->mCurves[5], color->mField0C) / lbl_80882BF0;
-    if (common->mCurves[6] != 0) color->mField00 = fn_800A6BD4(common->mCurves[6], color->mField00) / lbl_80882BF0;
-    if (common->mCurves[7] != 0) color->mField04 = fn_800A6BD4(common->mCurves[7], color->mField04) / lbl_80882BF0;
-    if (common->mCurves[8] != 0) color->mField08 = fn_800A6BD4(common->mCurves[8], color->mField08) / lbl_80882BF0;
+    if (common->mCurves[5] != 0) {
+        color->mField0C = fn_800A6BD4(common->mCurves[5], color->mField0C) / lbl_80882BF0;
+    } else {
+        color->mField0C = color->mField0C / lbl_80882BF0;
+    }
+    if (common->mCurves[6] != 0) {
+        color->mField00 = fn_800A6BD4(common->mCurves[6], color->mField00) / lbl_80882BF0;
+    } else {
+        color->mField00 = color->mField00 / lbl_80882BF0;
+    }
+    if (common->mCurves[7] != 0) {
+        color->mField04 = fn_800A6BD4(common->mCurves[7], color->mField04) / lbl_80882BF0;
+    } else {
+        color->mField04 = color->mField04 / lbl_80882BF0;
+    }
+    if (common->mCurves[8] != 0) {
+        color->mField08 = fn_800A6BD4(common->mCurves[8], color->mField08) / lbl_80882BF0;
+    } else {
+        color->mField08 = color->mField08 / lbl_80882BF0;
+    }
     if (common->mCurves[9] != 0) param->mField00 = fn_800A6BD4(common->mCurves[9], param->mField00);
     if (common->mParent != 0) rect->mField10 = rect->mField10 + parentRect.mField10;
 }

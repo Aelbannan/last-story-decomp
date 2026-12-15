@@ -702,7 +702,7 @@ config.libs.append({
         Object(NonMatching, "atn/LoadModel.cpp"),
         Object(NonMatching, "atn/LH_Binary.cpp"),
         Object(NonMatching, "atn/LH_BinaryDtor.cpp"),
-        Object(NonMatching, "atn/MindowsCommon.cpp"),
+        Object(NonMatching, "atn/MindowsCommon.cpp", extra_cflags=["-use_lmw_stmw on"]),
         Object(NonMatching, "atn/ModelInstance.cpp"),
         Object(NonMatching, "atn/DrawHelper/ComDraw.cpp"),
         Object(NonMatching, "atn/D3Anime.cpp"),

@@ -8,8 +8,7 @@ namespace atn {
 
 class MindowsBool : public MindowsCommon {
 public:
-    inline MindowsBool(MindowsCommon* parent, const char* name, int* value) : MindowsCommon(parent, name) {
-        mNotifyFlag = 1;
+    inline MindowsBool(MindowsCommon* parent, const char* name, int* value) : MindowsCommon(parent, name, 1) {
         mValue = value;
     }
 

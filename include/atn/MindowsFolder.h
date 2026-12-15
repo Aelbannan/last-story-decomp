@@ -8,8 +8,7 @@ namespace atn {
 
 class MindowsFolder : public MindowsCommon {
 public:
-    inline MindowsFolder(MindowsCommon* parent, const char* name) : MindowsCommon(parent, name) {
-        mNotifyFlag = 1;
+    inline MindowsFolder(MindowsCommon* parent, const char* name) : MindowsCommon(parent, name, 1) {
         mFirstChild = 0;
         mLastChild = 0;
         mOpen = 0;
