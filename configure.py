@@ -586,6 +586,8 @@ config.libs.append({
         Object(NonMatching, "Event/Path.cpp"),
         Object(NonMatching, "GameLoadBackground.cpp", extra_cflags=["-use_lmw_stmw on"]),
         Object(NonMatching, "BootTask.cpp"),
+        Object(NonMatching, "CharaManager.cpp"),
+        Object(NonMatching, "atn/LoadCore.cpp"),
         Object(NonMatching, "GimmickManager.cpp"),
         Object(NonMatching, "MarketTask.cpp"),
         Object(NonMatching, "atn/D2A_Task.cpp"),

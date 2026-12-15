@@ -11,20 +11,25 @@ namespace atn {
 //   +0x54 buffer pointer, +0x58 flag word.
 class LoadCore {
 public:
-    LoadCore();
+    explicit LoadCore(const char* name);
     virtual ~LoadCore();
     virtual void VFunc01();
     virtual void VFunc02(char* dest);
 
+    void AddRef();
+    void Release();
+    void SetState(int state);
+    void Clear();
+
 protected:
-    unsigned char mState;    // +0x04
-    unsigned char mFlag05;   // +0x05
-    char mName[0x42];        // +0x06..+0x47
-    unsigned int mNameCrc;   // +0x48
-    unsigned int mRefCount;  // +0x4C
-    unsigned int mBufferSize; // +0x50
-    char* mBuffer;           // +0x54
-    unsigned int mFlag58;    // +0x58
+    volatile unsigned char mState; // +0x04
+    unsigned char mFlag05;     // +0x05
+    char mName[0x42];          // +0x06..+0x47
+    unsigned int mNameCrc;     // +0x48
+    unsigned int mRefCount;    // +0x4C
+    unsigned int mBufferSize;  // +0x50
+    char* mBuffer;             // +0x54
+    unsigned int mFlag58;      // +0x58
 };
 
 } // namespace atn

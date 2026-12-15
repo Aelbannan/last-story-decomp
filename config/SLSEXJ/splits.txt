@@ -317,6 +317,9 @@ BootTask.cpp:
 Event/Path.cpp:
 	.text       start:0x80116EA8 end:0x80116EB8
 
+CharaManager.cpp:
+	.text       start:0x8011F6B0 end:0x8011FF78
+
 atn/LH_MotionCommandDataDtor.cpp:
 	.text       start:0x80120FF0 end:0x80121048
 
@@ -514,6 +517,9 @@ atn/LoadColliTree.cpp:
 
 atn/LH_ColliTree.cpp:
 	.text       start:0x80472D80 end:0x80472DCC
+
+atn/LoadCore.cpp:
+	.text       start:0x80472FAC end:0x804731C0
 
 atn/LoadEffect.cpp:
 	.text       start:0x804731C0 end:0x804732DC
