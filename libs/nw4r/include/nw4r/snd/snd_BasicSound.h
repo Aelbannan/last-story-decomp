@@ -284,6 +284,7 @@ public:
     NW4R_UT_LINKLIST_NODE_DECL_EX(Prio);       // at 0xEC
     NW4R_UT_LINKLIST_NODE_DECL_EX(PlayerPlay); // at 0xF4
     NW4R_UT_LINKLIST_NODE_DECL_EX(PlayerPrio); // at 0xFC
+    u8 _padExtPlay[4];                         // at 0x104 (ExtPlay node at 0x108)
     NW4R_UT_LINKLIST_NODE_DECL_EX(ExtPlay);    // at 0x104
 };
 

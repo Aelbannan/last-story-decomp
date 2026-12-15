@@ -134,9 +134,7 @@ private:
     }
 
     StartResult detail_PrepareSound(SoundHandle* pHandle, u32 id,
-                                    const StartInfo* pStartInfo) {
-        return detail_SetupSound(pHandle, id, false, pStartInfo);
-    }
+                                    const StartInfo* pStartInfo);
 };
 
 } // namespace snd

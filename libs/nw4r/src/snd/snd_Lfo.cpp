@@ -1,4 +1,6 @@
 #include <nw4r/snd.h>
+// Retail .sdata2 pool slot for 0.0f used by Lfo::Reset.
+extern const f32 lbl_80889140;
 
 namespace nw4r {
 namespace snd {
@@ -35,7 +37,7 @@ void LfoParam::Init() {
 }
 
 void Lfo::Reset() {
-    mCounter = 0.0f;
+    mCounter = lbl_80889140;
     mDelayCounter = 0;
 }
 

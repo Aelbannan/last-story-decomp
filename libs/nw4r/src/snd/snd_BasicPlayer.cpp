@@ -1,4 +1,7 @@
 #include <nw4r/snd.h>
+// Retail .sdata2 pool slots for 1.0f / 0.0f used by PlayerParamSet::Init.
+extern const f32 lbl_80889070;
+extern const f32 lbl_80889074;
 
 namespace nw4r {
 namespace snd {
@@ -9,37 +12,35 @@ BasicPlayer::BasicPlayer() : mId(BasicSound::INVALID_ID) {
 }
 
 void PlayerParamSet::Init() {
-    mVolume = 1.0f;
-    mPitch = 1.0f;
-    mPan = 0.0f;
-    mSurroundPan = 0.0f;
-    mLpfFreq = 0.0f;
+    mVolume = lbl_80889070;
+    mPitch = lbl_80889070;
+    mPan = lbl_80889074;
+    mSurroundPan = lbl_80889074;
+    mLpfFreq = lbl_80889074;
     mBiquadType = 0;
-    mBiquadFreq = 0.0f;
+    mBiquadFreq = lbl_80889074;
     mRemoteFilter = 0;
     mOutputLine = OUTPUT_LINE_MAIN;
-    mMainOutVolume = 1.0f;
-    mMainSend = 0.0f;
+    mMainOutVolume = lbl_80889070;
+    mMainSend = lbl_80889074;
     mPanMode = PAN_MODE_DUAL;
     mPanCurve = PAN_CURVE_SQRT;
 
-    mFxSend[0] = 0.0f;
-    mFxSend[1] = 0.0f;
-    mFxSend[2] = 0.0f;
-
-    for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-        mRemoteOutVolume[i] = 1.0f;
-        mRemoteSend[i] = 0.0f;
-        mRemoteFxSend[i] = 0.0f;
+    for (int i = 0; i < AUX_BUS_NUM; i++) {
+        mFxSend[i] = lbl_80889074;
     }
 
     for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-        mVoiceOutParam[i].volume = 1.0f;
-        mVoiceOutParam[i].pitch = 1.0f;
-        mVoiceOutParam[i].pan = 0.0f;
-        mVoiceOutParam[i].surroundPan = 0.0f;
-        mVoiceOutParam[i].fxSend = 0.0f;
-        mVoiceOutParam[i].lpfFreq = 0.0f;
+        mRemoteOutVolume[i] = lbl_80889070;
+    }
+
+    for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
+        mVoiceOutParam[i].volume = lbl_80889070;
+        mVoiceOutParam[i].pitch = lbl_80889070;
+        mVoiceOutParam[i].pan = lbl_80889074;
+        mVoiceOutParam[i].surroundPan = lbl_80889074;
+        mVoiceOutParam[i].fxSend = lbl_80889074;
+        mVoiceOutParam[i].lpfFreq = lbl_80889074;
     }
 }
 

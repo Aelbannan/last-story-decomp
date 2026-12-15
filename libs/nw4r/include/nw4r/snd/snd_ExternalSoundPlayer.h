@@ -45,6 +45,7 @@ public:
 
     bool AppendSound(BasicSound* pSound);
     void RemoveSound(BasicSound* pSound);
+    void StopAllSound(int fadeFrames);
     bool detail_CanPlaySound(int count);
 
     template <typename TForEachFunc>

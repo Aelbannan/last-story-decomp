@@ -38,10 +38,9 @@ struct PlayerParamSet {
     PanCurve mPanCurve;                         // at 0x2C (BasicPlayer+0x30)
     f32 mFxSend[AUX_BUS_NUM];                   // at 0x30 (BasicPlayer+0x34)
     f32 mRemoteOutVolume[WPAD_MAX_CONTROLLERS]; // at 0x3C (BasicPlayer+0x40)
-    f32 mRemoteSend[WPAD_MAX_CONTROLLERS];      // at 0x4C (BasicPlayer+0x50)
-    f32 mRemoteFxSend[WPAD_MAX_CONTROLLERS];    // at 0x5C (BasicPlayer+0x60)
-    // Xenoblade extension: 4 per-voice groups through +0xC8.
-    VoiceOutParam mVoiceOutParam[VOICE_OUT_NUM]; // at 0x6C
+    VoiceOutParam mVoiceOutParam[VOICE_OUT_NUM]; // at 0x4C
+    f32 mRemoteSend[WPAD_MAX_CONTROLLERS];      // at 0xAC (after voice out params)
+    f32 mRemoteFxSend[WPAD_MAX_CONTROLLERS];    // at 0xBC
 };
 
 class BasicPlayer {
