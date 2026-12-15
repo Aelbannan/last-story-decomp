@@ -1,11 +1,28 @@
 #include "chr/family/ControlGmkFamily.h"
 
+extern "C" float lbl_808824A4;  // 0.0f
 extern "C" float lbl_808824AC;  // 1.1920928955078125e-07f (FLT_EPSILON)
 extern "C" float lbl_808824B8;  // 18.0f
 extern "C" float lbl_808824BC;  // 20.0f
 extern "C" void fn_8054770C(CharaTask* a, CharaTask* b);
 
 namespace chr {
+
+class ControlGmkCoffinOpening : public ControlBase {
+public:
+    ~ControlGmkCoffinOpening();
+};
+
+class ControlGmkCoffinGetUp : public ControlBase {
+public:
+    ~ControlGmkCoffinGetUp();
+};
+
+class ControlGmkTrapBat : public ControlBase {
+public:
+    ~ControlGmkTrapBat();
+    int OnUpdate();
+};
 
 ControlGmkCoffinOpen::~ControlGmkCoffinOpen() {}
 
@@ -38,6 +55,22 @@ int ControlGmkBreakArmor::OnUpdate() {
                 target->Slot28(1);
             }
         }
+    }
+    return 0;
+}
+
+ControlGmkCoffinOpening::~ControlGmkCoffinOpening() {}
+
+ControlGmkCoffinGetUp::~ControlGmkCoffinGetUp() {}
+
+ControlGmkTrapBat::~ControlGmkTrapBat() {}
+
+int ControlGmkTrapBat::OnUpdate() {
+    float limit = lbl_808824A4;
+    ((CharaTaskView*)mOwner)->mField948 -= mTimer;
+    if (((CharaTaskView*)mOwner)->mField7D8 <= limit) {
+        ((CharaTaskView*)mOwner)->Slot17();
+        return 1;
     }
     return 0;
 }

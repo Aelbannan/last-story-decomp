@@ -2,11 +2,25 @@
 
 namespace chr {
 
+class ControlLadder : public ControlBase {
+public:
+    ~ControlLadder();
+};
+
+class ControlAlleyWay : public ControlBase {
+public:
+    ~ControlAlleyWay();
+};
+
 class ControlClimbDeck : public ControlBase {
 public:
     ~ControlClimbDeck();
     int OnUpdate();
 };
+
+ControlLadder::~ControlLadder() {}
+
+ControlAlleyWay::~ControlAlleyWay() {}
 
 ControlClimbDeck::~ControlClimbDeck() {}
 

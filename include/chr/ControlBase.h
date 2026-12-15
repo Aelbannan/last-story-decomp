@@ -107,11 +107,17 @@ public:
     float mField568;                 // +0x568
     unsigned char pad56C[0xC];       // +0x56C
     float mField578;                 // +0x578
-    unsigned char pad57C[0x44];      // +0x57C
+    unsigned char pad57C[0x10];      // +0x57C
+    int mField58C;                   // +0x58C
+    unsigned char pad590[0x30];      // +0x590
     unsigned int mFlags5C0;          // +0x5C0
     unsigned char pad5C4[0x6B8 - 0x5C4];
     Vec3 mVec6B8;                    // +0x6B8
-    unsigned char pad6C4[0xC64 - 0x6C4];
+    unsigned char pad6C4[0x7D8 - 0x6C4];
+    float mField7D8;                 // +0x7D8
+    unsigned char pad7DC[0x948 - 0x7DC];
+    float mField948;                 // +0x948
+    unsigned char pad94C[0xC64 - 0x94C];
     int mFieldC64;                   // +0xC64
     unsigned char padC68[0xD04 - 0xC68];
     int mFieldD04;                   // +0xD04
@@ -159,16 +165,16 @@ public:
     virtual bool VFunc07();                            // slot 7
     virtual bool VFunc08();                            // slot 8
     virtual bool VFunc09();                            // slot 9
-    virtual bool VFunc10();                            // slot 10
+    virtual int VFunc10();                             // slot 10
     virtual bool VFunc11();                            // slot 11
     virtual bool VFunc12();                            // slot 12
     virtual bool VFunc13();                            // slot 13
     virtual void VFunc14();                            // slot 14
     virtual bool VFunc15();                            // slot 15
     virtual bool VFunc16();                            // slot 16
-    virtual void VFunc17();                            // slot 17
+    virtual Vec3 VFunc17();                            // slot 17
     virtual bool VFunc18();                            // slot 18
-    virtual bool VFunc19();                            // slot 19
+    virtual int VFunc19();                             // slot 19
     virtual void VFunc20();                            // slot 20
     virtual void VFunc21();                            // slot 21
 public:
@@ -197,10 +203,23 @@ public:
         float mField20;        // +0x20
         int mInt20;            // +0x20 counter (ThrownSimple)
     };
-    float mField24;  // +0x24
-    float mField28;  // +0x28
+    union {
+        float mField24;    // +0x24
+        int mInt24;        // +0x24
+        struct {
+            unsigned char mUnk24;   // +0x24
+            unsigned char mUnk25;   // +0x25
+            unsigned char pad26[2]; // +0x26
+        };
+    };
+    union {
+        float mField28;  // +0x28
+        int mInt28;      // +0x28
+    };
     float mField2C;  // +0x2C
-    unsigned char pad030[0xC]; // +0x30
+    unsigned char pad030[8]; // +0x30
+    unsigned char mField38;  // +0x38
+    unsigned char pad039[3]; // +0x39
     float mField3C;  // +0x3C (scale read by the base OnUpdate)
 };
 

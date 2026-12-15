@@ -2,11 +2,32 @@
 
 namespace chr {
 
+class ControlAppear : public ControlBase {
+public:
+    ~ControlAppear();
+};
+
+class ControlAppearEnd : public ControlBase {
+public:
+    ~ControlAppearEnd();
+};
+
+class ControlAppearSkelton : public ControlBase {
+public:
+    ~ControlAppearSkelton();
+};
+
 class ControlAppearCoffin : public ControlBase {
 public:
     ~ControlAppearCoffin();
     int OnUpdate();
 };
+
+ControlAppear::~ControlAppear() {}
+
+ControlAppearEnd::~ControlAppearEnd() {}
+
+ControlAppearSkelton::~ControlAppearSkelton() {}
 
 ControlAppearCoffin::~ControlAppearCoffin() {}
 

@@ -7,6 +7,11 @@ extern "C" float lbl_80882168;  // 1.0f
 
 namespace chr {
 
+class ControlCaught : public ControlBase {
+public:
+    ~ControlCaught();
+};
+
 class ControlRelease : public ControlBase {
 public:
     ~ControlRelease();
@@ -35,6 +40,8 @@ int ControlRelease::OnUpdate() {
     fn_8013CB68(mOwner, &GetOwner()->mVec534, lbl_8088216C, 0, lbl_80882168);
     return result;
 }
+
+ControlCaught::~ControlCaught() {}
 
 ControlRelease::~ControlRelease() {}
 

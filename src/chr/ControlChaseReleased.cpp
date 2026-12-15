@@ -2,12 +2,54 @@
 
 namespace chr {
 
+class ControlChaseFollow : public ControlBase {
+public:
+    bool VFunc13();
+};
+
+class ControlChaseCaught : public ControlBase {
+public:
+    ~ControlChaseCaught();
+};
+
+class ControlChaseHeld : public ControlBase {
+public:
+    ~ControlChaseHeld();
+};
+
+class ControlChaseRelease : public ControlBase {
+public:
+    ~ControlChaseRelease();
+};
+
+class ControlChaseCatch : public ControlBase {
+public:
+    ~ControlChaseCatch();
+};
+
+class ControlChaseHold : public ControlBase {
+public:
+    ~ControlChaseHold();
+};
+
 class ControlChaseReleased : public ControlBase {
 public:
     ~ControlChaseReleased();
     int OnUpdate();
     void VFunc02(ControlBase* other);
 };
+
+bool ControlChaseFollow::VFunc13() { return true; }
+
+ControlChaseCaught::~ControlChaseCaught() {}
+
+ControlChaseHeld::~ControlChaseHeld() {}
+
+ControlChaseRelease::~ControlChaseRelease() {}
+
+ControlChaseCatch::~ControlChaseCatch() {}
+
+ControlChaseHold::~ControlChaseHold() {}
 
 ControlChaseReleased::~ControlChaseReleased() {}
 

@@ -2,6 +2,11 @@
 
 namespace chr {
 
+class ControlRideBeast : public ControlBase {
+public:
+    void VFunc05();
+};
+
 class ControlRide : public ControlBase {
 public:
     ~ControlRide();
@@ -29,6 +34,11 @@ int ControlRide::OnUpdate() {
         return 1;
     }
     return flag;
+}
+
+void ControlRideBeast::VFunc05() {
+    fn_8017AC3C(mOwner, 0);
+    ((CharaTaskView*)mOwner)->mFieldF1C = 0;
 }
 
 void ControlRide::VFunc05() {
