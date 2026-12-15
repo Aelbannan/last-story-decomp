@@ -583,6 +583,7 @@ config.libs.append({
         Object(NonMatching, "atn/D2A_Common.cpp"),
         Object(NonMatching, "atn/D2A_Data.cpp"),
         Object(NonMatching, "atn/D2A_Texture.cpp"),
+        Object(NonMatching, "atn/GameMessageWindow.cpp"),
         Object(NonMatching, "atn/DLAllocator.cpp"),
         Object(NonMatching, "atn/LH_Efp.cpp"),
         Object(NonMatching, "atn/LH_EfpDtor.cpp"),

@@ -1,20 +1,38 @@
-// Auto-generated scaffold for GameMessageWindow
-// primary vtable: 0x8078B4A0  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GAMEMESSAGEWINDOW
-#define SCAFFOLD_GAMEMESSAGEWINDOW
+#ifndef GAMEMESSAGEWINDOW_H
+#define GAMEMESSAGEWINDOW_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
-class GameMessageWindow : public atn::TaskBase {
+class GameMessageWindowOwner;
+
+// Task that holds the parameters of the message window owned by
+// GameMessageWindow. Only the fields touched here are recovered.
+class GameMessageWindowTask : public atn::Task {
+    friend class GameMessageWindow;
+
 public:
-    // candidate method names: Open, OpenNext, SetTask
-    virtual void vfunc0();  // slot 0 0x803B5564
-    virtual void vfunc1();  // slot 1 0x803B55BC
-    virtual void vfunc2();  // slot 2 0x803B5618
-    virtual void vfunc3();  // slot 3 0x80043128
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    GameMessageWindowOwner* mOwner;  // +0x48
+    unsigned int mUnk4C;  // +0x4C
+    float mUnk50;   // +0x50
+    float mUnk54;   // +0x54
+    int mUnk58;     // +0x58
 };
 
-#endif  // SCAFFOLD_GAMEMESSAGEWINDOW
+// vtable: 0x8078B4A0 (5 slots: ~GameMessageWindow, Query, LoopExecute,
+// inherited atn::Task::Draw and atn::Task::DeleteCallBack)
+class GameMessageWindow : public atn::Task {
+public:
+    virtual ~GameMessageWindow();
+    virtual bool Query();
+    virtual void LoopExecute();
+
+private:
+    GameMessageWindowTask* mMsg;  // +0x48
+    unsigned int mUnk4C;          // +0x4C
+    int mState;                   // +0x50
+    int mUnk54;                   // +0x54
+    int mCounter;                 // +0x58
+};
+
+#endif  // GAMEMESSAGEWINDOW_H

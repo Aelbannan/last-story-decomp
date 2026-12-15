@@ -422,6 +422,9 @@ GameSaveLoadBackgroundCommon.cpp:
 GameLoadBackground.cpp:
 	.text       start:0x803B34D8 end:0x803B35FC
 
+atn/GameMessageWindow.cpp:
+	.text       start:0x803B5564 end:0x803B5774
+
 GameSaveLoadCommon.cpp:
 	.text       start:0x803B834C end:0x803B83A4
 

@@ -47,11 +47,37 @@ D3AnimeTask* D3Anime::GetModel() {
 }
 
 bool D3Anime::Query() {
-    return CheckState();
+    bool paused;
+    if (mWord104.bits.mState == 1 && mModel != 0) {
+        if ((mModel->mFlags & 2) == 2) {
+            mModel->SetTaskPause(0);
+            mModel->mFlags |= 4;
+            mWord104.bits.mState = 2;
+            paused = false;
+        } else {
+            paused = true;
+        }
+    } else {
+        paused = false;
+    }
+    return !paused;
 }
 
 void D3Anime::LoopExecute() {
-    CheckState();
+    bool paused;
+    if (mWord104.bits.mState == 1 && mModel != 0) {
+        if ((mModel->mFlags & 2) == 2) {
+            mModel->SetTaskPause(0);
+            mModel->mFlags |= 4;
+            mWord104.bits.mState = 2;
+            paused = false;
+        } else {
+            paused = true;
+        }
+    } else {
+        paused = false;
+    }
+    if (paused) return;
 }
 
 void D3Anime::Draw() {
