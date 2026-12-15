@@ -587,8 +587,20 @@ gmk/PlayEffect.cpp:
 gmk/ShakeCamera.cpp:
 	.text       start:0x804214FC end:0x80421AB8
 
+gmk/DoorSeal.cpp:
+	.text       start:0x8042335C end:0x80423F64
+
+gmk/RotaryRoom.cpp:
+	.text       start:0x80423F64 end:0x80425FB0
+
 gmk/RainDrops.cpp:
 	.text       start:0x8042B0C0 end:0x8042B56C
+
+gmk/TodomeCountUp.cpp:
+	.text       start:0x8042F128 end:0x8042F7EC
+
+gmk/RandomMerchant.cpp:
+	.text       start:0x80431320 end:0x80432CF0
 
 HomeButtonMenu.cpp:
 	.text       start:0x804406C4 end:0x80440994

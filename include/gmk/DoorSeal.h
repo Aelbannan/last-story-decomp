@@ -1,43 +1,55 @@
-// Auto-generated scaffold for gmk::DoorSeal
-// primary vtable: 0x8078E348  (27 virtuals)
-// base:    atn::TaskBase
-#pragma once
-#ifndef SCAFFOLD_GMK_DOORSEAL
-#define SCAFFOLD_GMK_DOORSEAL
+#ifndef GMK_DOORSEAL_H
+#define GMK_DOORSEAL_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
 
 namespace gmk {
-class DoorSeal : public atn::TaskBase {
-public:
-    virtual void vfunc0();  // slot 0 0x80423434
-    virtual void vfunc1();  // slot 1 0x804234F4
-    virtual void vfunc2();  // slot 2 0x80423684
-    virtual void vfunc3();  // slot 3 0x804238E8
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x80423958
-    virtual void vfunc6();  // slot 6 0x804239D4
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x8042357C
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80423F48
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x80423BE0
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x801B7794
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803ED92C
-    virtual void vfunc26();  // slot 26 0x80423EA4
-};
-}  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_DOORSEAL
+struct DoorSealHandle {
+    unsigned char mPad00[8];
+};
+
+struct DoorSealModel {
+    unsigned char mPad00[4];   // +0x00
+    unsigned int mField04;     // +0x04
+    unsigned char mVec08[0x30]; // +0x08
+    unsigned char mPad38[0x1FC]; // +0x38
+    float mField234;           // +0x234
+    float mField238;           // +0x238
+    unsigned char mPad23C[0x194]; // +0x23C
+};
+
+struct DoorSealColli {
+    int mField00;              // +0x00
+    int mField04;              // +0x04
+    int mField08;              // +0x08
+    unsigned char mPad0C[0x30]; // +0x0C
+    DoorSealHandle mHandle;    // +0x3C
+    int mField44;              // +0x44
+    float mVec48[12];          // +0x48
+    unsigned char mPad78[0x10]; // +0x78
+};
+
+struct DoorSealPartB {
+    int mField00;              // +0x00
+    DoorSealHandle mHandle;    // +0x04
+};
+
+class DoorSeal : public GimmickCommon {
+public:
+    virtual ~DoorSeal();
+    virtual bool Query();
+    virtual void Draw();
+    virtual bool Slot5();
+    virtual void Slot26(int arg);
+
+private:
+    DoorSealModel mFieldF4;      // +0xF4
+    DoorSealModel mField4C4;     // +0x4C4
+    DoorSealColli mSub894;       // +0x894
+    DoorSealPartB mPartB91C;     // +0x91C
+};
+
+} // namespace gmk
+
+#endif // GMK_DOORSEAL_H
