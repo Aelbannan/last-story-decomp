@@ -28,8 +28,48 @@ std/tr1/detail/shared_ptr_deleter_char__std/detail/d_a25d18d5.cpp:
 AI/Script/AI_archer_attack01.cpp:
 	.text       start:0x8001EDF0 end:0x8001FB08
 
+AI/Script/AI_arganan01.cpp:
+	.text       start:0x80020B28 end:0x800211B0
+
+AI/Script/AI_buffer_attackstable01.cpp:
+	.text       start:0x800211B0 end:0x80021508
+
 AI/Script/AI_em_bridge_archer.cpp:
 	.text       start:0x80023DBC end:0x800240F0
+
+AI/Script/AI_em_monster_attack01.cpp:
+	.text       start:0x800240F0 end:0x80024608
+	.rodata     start:0x8072FF60 end:0x8072FF68
+
+AI/Script/AI_em_scout.cpp:
+	.text       start:0x80024608 end:0x80024BC0
+
+AI/Script/AI_em_sword_attack01.cpp:
+	.text       start:0x80024D6C end:0x8002552C
+
+AI/Script/AI_em_sword_attack02.cpp:
+	.text       start:0x8002552C end:0x80025DE0
+
+AI/Script/AI_em_type003.cpp:
+	.text       start:0x80026A40 end:0x80026E94
+
+AI/Script/AI_em_type010.cpp:
+	.text       start:0x80026E94 end:0x80027444
+
+AI/Script/AI_em_type102.cpp:
+	.text       start:0x80027444 end:0x80027704
+
+AI/Script/AI_em_type103.cpp:
+	.text       start:0x80027704 end:0x800281A0
+
+AI/Script/AI_em_type104.cpp:
+	.text       start:0x800282D4 end:0x80028D00
+
+AI/Script/AI_em_type105.cpp:
+	.text       start:0x80028E34 end:0x80029500
+
+AI/Script/AI_em_type106.cpp:
+	.text       start:0x8002962C end:0x80029B68
 
 AI/Script/AI_fr_follow_player.cpp:
 	.text       start:0x8002B818 end:0x8002B9D0

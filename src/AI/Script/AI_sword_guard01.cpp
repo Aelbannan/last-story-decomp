@@ -223,7 +223,7 @@ int AI_sword_guard01::VFunc06() {
         lbl_807C6A40.mFlag0 = 1;
         return 1;
     }
-    if (lbl_807C68C0.mPad0C < lbl_807C6A40.mValue18) {
+    if (lbl_807C68C0.mValue0C < lbl_807C6A40.mValue18) {
         if (lbl_807C68C0.mFloat1C < (float)lbl_807C68C0.mValue30) {
             int args[4];
             args[0] = 0;
@@ -236,7 +236,7 @@ int AI_sword_guard01::VFunc06() {
         }
         return -1;
     }
-    if (lbl_807C68C0.mFloat1C <= (float)lbl_807C68C0.mPad34B[0]) {
+    if (lbl_807C68C0.mFloat1C <= (float)lbl_807C68C0.mValue34) {
         return -1;
     }
     int inRange = lbl_807C68C0.mFloat1C < lbl_80880798;
@@ -328,7 +328,7 @@ int AI_sword_guard01::VFunc08() {
 
 int AI_sword_guard01::VFunc12() {
     int result;
-    if (lbl_807C68C0.mPad58[0] >= lbl_807C6A40.mValue28) {
+    if (lbl_807C68C0.mValue58 >= lbl_807C6A40.mValue28) {
         int args[4];
         args[3] = 0;
         args[2] = 0;
@@ -349,7 +349,7 @@ int AI_sword_guard01::VFunc12() {
         result = 1;
     }
     if (result == 1) {
-        if (lbl_807C68C0.mPad0C < 30) {
+        if (lbl_807C68C0.mValue0C < 30) {
             return -1;
         }
         if (lbl_807C68C0.mFloat1C <= (float)lbl_807C68C0.mValue30) {

@@ -233,7 +233,7 @@ int AI_fr_magic_pick01::VFunc07() {
     }
     if (lbl_807C68C0.mValue8 == 0) {
         result = -1;
-    } else if (lbl_807C68C0.mFloat1C > (float)lbl_807C68C0.mPad34B[4]) {
+    } else if (lbl_807C68C0.mFloat1C > (float)lbl_807C68C0.mPad38[3]) {
         if (lbl_807C68C0.mObj20 != 0) {
             int args[4];
             args[0] = 0;

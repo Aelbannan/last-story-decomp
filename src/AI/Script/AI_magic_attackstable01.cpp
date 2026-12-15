@@ -32,7 +32,7 @@ int AI_magic_attackstable01::VFunc01() {
     if (fn_8001BE00(lbl_807C68C0.mObj20) == 0) {
         return -1;
     }
-    if (lbl_807C68C0.mFloat1C >= (float)lbl_807C68C0.mPad34B[4]) {
+    if (lbl_807C68C0.mFloat1C >= (float)lbl_807C68C0.mPad38[3]) {
         return -1;
     }
     if (fn_8001BC38(lbl_807C68C0.mObj0, 0) == 0) {
