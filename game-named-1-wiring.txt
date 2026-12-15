@@ -1,0 +1,75 @@
+game-named-1 wiring (base 57f219d)
+Scope: easy/medium Game queue sorted by TU path, first half (16 TUs):
+EquipItemData, Event/Action, Event/ActionAnimationPlay, Event/ActionCameraSetting,
+Event/ActionCloudMap, Event/ActionCutAdjust, Event/ActionMessagePrint,
+Event/ActionMultiAudio, Event/AnimationData, Event/BehaviorGesture, Event/CameraData,
+Event/EffectData, Event/ModelData, Event/MotionData, Event/MovieData, Event/PoseData.
+Fleet exclusions (atn/* listed, Event::CommonData, AI::Script::*, chr::Control*, gmk::*):
+none of the 16 in scope (second half = MP/*, atn/Sequence*, chr/Control*, gmk/*).
+
+configure.py: NO changes needed. All 16 TUs already listed (NonMatching) in the
+game library. No TU flipped to Matching: no TU reached 100% (see blockers).
+
+config/SLSEXJ/symbols.txt renames PROPOSED (verified locally with temporary renames;
+revert before commit was done, coordinator to apply when landing these TUs):
+fn_80562FB4 -> vfunc1__Q25Event15ActionCutAdjustFPQ25Event14CutAdjustParami
+  (Event/ActionCutAdjust slot1; with rename: 97.9%, was 0% unpaired)
+fn_8010E3F0 -> vfunc0__Q25Event15BehaviorGestureFP13BehaviorParam
+  (Event/BehaviorGesture; with rename: 89.1%, was 0% unpaired)
+
+splits.txt: no additions needed.
+
+Exact-matched functions landed in this commit (inside still-NonMatching TUs):
+- Event/MotionData Release__Q25Event10MotionDataFv (120 B) MATCH
+  (nested local-guard + explicit fn_80473E8C(obj,0) + ::operator delete(obj);
+   target calls fn_80473E8C, not the named MotionBase dtor)
+- Event/EffectData load__Q25Event10EffectDataFv (252 B) MATCH
+  (strstr args lbl_8073E780+5 / +10 = ".efp"/".eff" pool offsets per target disasm;
+   createObject passes lbl_8073E780 instead of "")
+
+Near-matches / progress (match_tu.py after edits):
+- Event/PoseData Release 99.9% (Load/IsLoaded already MATCH)
+- Event/AnimationData release 99.0%, check 92.6% (SetTaskPause symbol + trailing store)
+- Event/EffectData check 93.1% (gmk::PlayEffectPartA/B::IsActiveA/B symbols fixed)
+- Event/ModelData IsLoaded 81.8% (gmk::CheckEffectActive symbol fixed)
+- Event/ActionCutAdjust vfunc1 97.9% with proposed rename (loop rewrite kept)
+
+Blockers (documented, 6-attempt cap respected per function):
+1. Instruction-scheduling swap (target hoists a load before the LR/callee-save store;
+   ours schedules store first). Affects: MotionData::IsLoaded, CameraData::IsLoaded,
+   ModelData::IsLoaded, EffectData::check, AnimationData::check (prologue) and
+   AnimationData::release (epilogue restore order). MotionData::IsLoaded exhausted
+   6 variants (local var, !, bool local, bool-result, inline helper, bool-return extern),
+   all 81.8%. TU flag probe (-opt all on AnimationData) had no effect. Likely needs
+   MWCC version/flag investigation beyond this scope.
+2. PoseData::Release duplicate-beq (target emits cmp+beq+beq before the
+   ReleaseExtra call; delete-guard idiom). 6 attempts exhausted (owner-cast 92.4%,
+   nested-if 97.5%, union view 95.0%, local owner 99.9%, nested local 97.5%,
+   && duplicate 97.5%). Best 99.9% kept.
+3. AnimationData::load (352 B) needs the real Event::String copy/append API from the
+   CommonData track (copy ctor via std::detail::_NPString _M_reserve/_M_construct,
+   append via fn_8006AD24, then fn_801F3FF8(mOwner, name.c_str(), 0), mType=1,
+   SetTaskPause(1)). Local _NPString mirror reached only 56.2% (frame layout:
+   target -0x50/stmw r27 vs ours -0x40); mirror reverted, load left as stub.
+4. ActionCutAdjust::vfunc1 loop branch inversion (beq vs bne+b) + rodata reloc
+   lbl_8075F060 vs local @51 for the int->double magic constant. 97.9%.
+5. BehaviorGesture::vfunc0 (532 B) GetParamInt bounds cascade and frame layout
+   differ (89.1% with rename); needs reconstruction from target disasm.
+6. Event::Action::vfunc0 81.6% (duplicate-beq + operator delete[] pattern vs
+   dtor_80084684 calls); ActionMultiAudio::vfunc1 86.9% and
+   ActionMessagePrint::vfunc1 77.7% (GetEntry bounds cascades diverge).
+7. Not reconstructed (stubs remain): EquipItemData::applyMatrix (624 B),
+   ActionAnimationPlay vfunc0/vfunc1 (252/460 B), ActionCloudMap fn_805611C0/
+   fn_80561248 (136/484 B; scaffold signatures wrong: actual (param,mode) with
+   Vec2 by-value args and float switch), ActionCameraSetting fn_8055B980 (396 B,
+   Update stub), MovieData::load (616 B).
+
+Shared-header changes: none. (PoseData.h union experiment reverted.)
+Files changed: src/Event/ActionCutAdjust.cpp, src/Event/AnimationData.cpp,
+src/Event/EffectData.cpp, src/Event/ModelData.cpp, src/Event/MotionData.cpp,
+src/Event/PoseData.cpp, game-named-1-wiring.txt (this file).
+
+Verification (local, after last source edit): python configure.py OK;
+python -m ninja completed (build/SLSEXJ/main.dol produced, 406 steps);
+python tools/clean_tier.py --check: 148 clean, 0 dirty;
+strict-lint (--strict-lint --no-build) OK on all 6 touched TUs.
