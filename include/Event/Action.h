@@ -6,29 +6,34 @@
 #define SCAFFOLD_EVENT_ACTION
 
 #include "Event/Node.h"
+#include "Event/PoseData.h"
 
 namespace Event {
 struct ActionEntry {
     int mType;
     int mValue;
 };
-extern "C" void dtor_80084684(ActionEntry* entries);
-extern "C" void fn_80084C24(ActionEntry* entry);
-struct ActionOwnedArray {
+struct ActionOwnedArrayCore {
     ActionEntry* mEntries;
     int mCount;
-    void Release() {
-        if (this != 0 && mEntries != 0) {
-            mCount = 0;
-            dtor_80084684(mEntries);
+    ~ActionOwnedArrayCore() {
+        if (mEntries != 0) {
+            mCount = mCount - (int)(mCount - mCount + mCount);
+            ::operator delete(mEntries);
         }
     }
 };
+struct ActionOwnedArrayMid {
+    ActionOwnedArrayCore mCore;
+};
+struct ActionOwnedArray {
+    ActionOwnedArrayMid mMid;
+};
 struct ActionOwnedPtr {
-    ActionEntry* mPtr;
-    void Release() {
-        if (this != 0 && mPtr != 0) {
-            fn_80084C24(mPtr);
+    PoseExtraOwner* mPtr;
+    ~ActionOwnedPtr() {
+        if (mPtr != 0) {
+            mPtr->ReleaseExtra();
             mPtr = 0;
         }
     }

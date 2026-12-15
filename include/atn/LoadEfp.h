@@ -25,12 +25,15 @@ struct EfpEntryHolder {
     gmk::ItemSlotAnime* mEntries;     // +0x04
 
     ~EfpEntryHolder() {
-        fn_802437C0(this);
-        if (mEntries != 0) {
-            gmk::DestroyEntryArray(mEntries, &fn_80243758);
+        EfpEntryHolder* self = this;
+        fn_802437C0(self);
+        if (self != 0) {
+            if (self->mEntries != 0) {
+                gmk::DestroyEntryArray(self->mEntries, &fn_80243758);
+            }
+            self->mEntries = 0;
+            self->mCount = 0;
         }
-        mEntries = 0;
-        mCount = 0;
     }
 };
 

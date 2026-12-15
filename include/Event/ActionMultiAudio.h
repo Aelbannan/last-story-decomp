@@ -29,9 +29,15 @@ struct MultiAudioParam {
     MultiAudioEntry* mEntries;
     int mCount;
 };
+union MultiAudioName {
+    unsigned int mFlags;
+    struct {
+        unsigned char mFlag;
+        char mInline[7];
+    } mInline;
+};
 struct MultiAudioString {
-    signed char mFlag;
-    char mInline[7];
+    MultiAudioName mName;
     char* mPtr;
 };
 struct MultiAudioItem {

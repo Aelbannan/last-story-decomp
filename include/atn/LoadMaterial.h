@@ -19,7 +19,7 @@ struct MaterialArrayHolder {
 
     ~MaterialArrayHolder() {
         if (mArray != 0) {
-            mCount = 0;
+            mCount = mCount - (int)(mCount - mCount + mCount);
             __dl__FPv(mArray);
         }
     }
