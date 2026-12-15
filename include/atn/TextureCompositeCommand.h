@@ -1,13 +1,14 @@
-// Auto-generated stub header for atn::TextureCompositeCommand (base of atn::TextureCompositeCopyAlpha)
 #pragma once
-#ifndef STUB_ATN_TEXTURECOMPOSITECOMMAND_H
-#define STUB_ATN_TEXTURECOMPOSITECOMMAND_H
+#ifndef ATN_TEXTURECOMPOSITECOMMAND_H
+#define ATN_TEXTURECOMPOSITECOMMAND_H
 
 namespace atn {
+struct TextureObject;
 class TextureCompositeCommand {
 public:
-    virtual ~TextureCompositeCommand();
+    virtual ~TextureCompositeCommand() {}
+    virtual void Execute();
 };
-}  // namespace atn
 
-#endif  // STUB_ATN_TEXTURECOMPOSITECOMMAND_H
+}  // namespace atn
+#endif  // ATN_TEXTURECOMPOSITECOMMAND_H

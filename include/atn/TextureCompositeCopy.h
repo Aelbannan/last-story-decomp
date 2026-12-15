@@ -1,18 +1,20 @@
-// Auto-generated scaffold for atn::TextureCompositeCopy
-// primary vtable: 0x807797C0  (2 virtuals)
-// base:    atn::TextureCompositeCommand
 #pragma once
-#ifndef SCAFFOLD_ATN_TEXTURECOMPOSITECOPY
-#define SCAFFOLD_ATN_TEXTURECOMPOSITECOPY
-
+#ifndef ATN_TEXTURECOMPOSITECOPY_H
+#define ATN_TEXTURECOMPOSITECOPY_H
 #include "atn/TextureCompositeCommand.h"
 
 namespace atn {
-class TextureCompositeCopy : public atn::TextureCompositeCommand {
+class TextureCompositeCopy : public TextureCompositeCommand {
 public:
-    virtual void vfunc0();  // slot 0 0x800D814C
-    virtual void vfunc1();  // slot 1 0x800D7D00
+    virtual ~TextureCompositeCopy();
+    virtual void Execute();
+private:
+    TextureObject* mTexture;
+    float mColorR;
+    float mColorG;
+    float mColorB;
+    float mColorA;
 };
-}  // namespace atn
 
-#endif  // SCAFFOLD_ATN_TEXTURECOMPOSITECOPY
+}  // namespace atn
+#endif  // ATN_TEXTURECOMPOSITECOPY_H

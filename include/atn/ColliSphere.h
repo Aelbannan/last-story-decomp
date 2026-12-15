@@ -1,22 +1,25 @@
-// Auto-generated scaffold for atn::ColliSphere
-// primary vtable: 0x80777670  (6 virtuals)
-// base:    atn::ColliBase
 #pragma once
-#ifndef SCAFFOLD_ATN_COLLISPHERE
-#define SCAFFOLD_ATN_COLLISPHERE
-
+#ifndef ATN_COLLISPHERE_H
+#define ATN_COLLISPHERE_H
 #include "atn/ColliBase.h"
 
 namespace atn {
-class ColliSphere : public atn::ColliBase {
+class ColliSphere : public ColliBase {
 public:
-    virtual void vfunc0();  // slot 0 0x800593F4
-    virtual void vfunc1();  // slot 1 0x80056F30
-    virtual void vfunc2();  // slot 2 0x80056F9C
-    virtual void vfunc3();  // slot 3 0x80057008
-    virtual void vfunc4();  // slot 4 0x80057074
-    virtual void vfunc5();  // slot 5 0x80057094
+    virtual ~ColliSphere();
+    virtual int Collide1(ColliEntry* entry, int count, ColliQuery* query);
+    virtual int Collide2(ColliEntry* entry, int count, ColliQuery* query);
+    virtual int Collide3(ColliEntry* entry, int count, ColliQuery* query);
+    virtual void Update();
+    virtual void GetGridPos(ColliVec* vec);
+private:
+    unsigned char mPad0[12];
+    int mGridX;
+    int mGridY;
+    int mGridZ;
+    ColliTransform mData;
+    ColliShape mShape;
 };
-}  // namespace atn
 
-#endif  // SCAFFOLD_ATN_COLLISPHERE
+}  // namespace atn
+#endif  // ATN_COLLISPHERE_H

@@ -1,18 +1,26 @@
-// Auto-generated scaffold for atn::TextureCompositeMaskIntensitySingle
-// primary vtable: 0x807797E8  (2 virtuals)
-// base:    atn::TextureCompositeCommand
 #pragma once
-#ifndef SCAFFOLD_ATN_TEXTURECOMPOSITEMASKINTENSITYSINGLE
-#define SCAFFOLD_ATN_TEXTURECOMPOSITEMASKINTENSITYSINGLE
-
+#ifndef ATN_TEXTURECOMPOSITEMASKINTENSITYSINGLE_H
+#define ATN_TEXTURECOMPOSITEMASKINTENSITYSINGLE_H
 #include "atn/TextureCompositeCommand.h"
 
 namespace atn {
-class TextureCompositeMaskIntensitySingle : public atn::TextureCompositeCommand {
+class TextureCompositeMaskIntensitySingle : public TextureCompositeCommand {
 public:
-    virtual void vfunc0();  // slot 0 0x800D810C
-    virtual void vfunc1();  // slot 1 0x800D775C
+    virtual ~TextureCompositeMaskIntensitySingle();
+    virtual void Execute();
+private:
+    TextureObject* mTexture;
+    TextureObject* mMaskTexture;
+    TextureObject* mIntensityTexture;
+    float mMaskColorR;
+    float mMaskColorG;
+    float mMaskColorB;
+    float mMaskColorA;
+    float mIntensityColorR;
+    float mIntensityColorG;
+    float mIntensityColorB;
+    float mIntensityColorA;
 };
-}  // namespace atn
 
-#endif  // SCAFFOLD_ATN_TEXTURECOMPOSITEMASKINTENSITYSINGLE
+}  // namespace atn
+#endif  // ATN_TEXTURECOMPOSITEMASKINTENSITYSINGLE_H

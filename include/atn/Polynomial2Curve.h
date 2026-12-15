@@ -8,6 +8,8 @@ namespace atn {
 
 class Polynomial2Curve : public Curve {
 public:
+    Polynomial2Curve(float a, float b, float c) : mA(a), mB(b), mC(c) {}
+
     virtual Curve* Integral();
     virtual Curve* Derivative();
     virtual float Eval(float t);

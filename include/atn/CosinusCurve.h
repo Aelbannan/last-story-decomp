@@ -1,20 +1,22 @@
-// Auto-generated scaffold for atn::CosinusCurve
-// primary vtable: 0x80777760  (4 virtuals)
-// base:    atn::Curve
 #pragma once
-#ifndef SCAFFOLD_ATN_COSINUSCURVE
-#define SCAFFOLD_ATN_COSINUSCURVE
-
+#ifndef ATN_COSINUSCURVE_H
+#define ATN_COSINUSCURVE_H
 #include "atn/Curve.h"
 
 namespace atn {
-class CosinusCurve : public atn::Curve {
+class CosinusCurve : public Curve {
 public:
-    virtual void vfunc0();  // slot 0 0x8005CC98
-    virtual void vfunc1();  // slot 1 0x8005CE94
-    virtual void vfunc2();  // slot 2 0x8005DCC8
-    virtual void vfunc3();  // slot 3 0x8005DCB8
+    CosinusCurve(float amplitude, float frequency, float phase)
+        : mAmplitude(amplitude), mFrequency(frequency), mPhase(phase) {}
+    virtual Curve* Integral();
+    virtual Curve* Derivative();
+    virtual float Eval(float t);
+    virtual void Scale(float scale);
+private:
+    float mAmplitude;
+    float mFrequency;
+    float mPhase;
 };
-}  // namespace atn
 
-#endif  // SCAFFOLD_ATN_COSINUSCURVE
+}  // namespace atn
+#endif  // ATN_COSINUSCURVE_H

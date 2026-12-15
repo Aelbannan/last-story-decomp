@@ -4,8 +4,14 @@
 
 namespace atn {
 
+extern "C" atn::Curve* fn_80084320(unsigned int, int, const char*, const char*, int);
+extern "C" const char lbl_8073113C[];
+extern "C" float lbl_80880998;
+extern "C" float lbl_8088099C;
+
 Curve* Polynomial2Curve::Integral() {
-    ConstantCurve* pConstant = new ConstantCurve(0.0f);
+    Curve* pConstantRaw = fn_80084320(16, 1, lbl_8073113C, lbl_8073113C, 0);
+    ConstantCurve* pConstant = new (pConstantRaw) ConstantCurve(lbl_80880998);
     Curve* pOld = m_pIntegral;
     m_pIntegral = pConstant;
     if (pOld != 0) {
@@ -17,7 +23,8 @@ Curve* Polynomial2Curve::Integral() {
 }
 
 Curve* Polynomial2Curve::Derivative() {
-    Polynomial1Curve* pPolynomial1 = new Polynomial1Curve(mA * 0.5f, mB);
+    Curve* pPolynomial1Raw = fn_80084320(20, 1, lbl_8073113C, lbl_8073113C, 0);
+    Polynomial1Curve* pPolynomial1 = new (pPolynomial1Raw) Polynomial1Curve(mA * lbl_8088099C, mB);
     Curve* pOld = m_pDerivative;
     m_pDerivative = pPolynomial1;
     if (pOld != 0) {

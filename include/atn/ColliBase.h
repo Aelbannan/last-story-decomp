@@ -1,21 +1,50 @@
-// Auto-generated scaffold for atn::ColliBase
-// primary vtable: 0x807776A8  (6 virtuals)
-// base:    unknown
 #pragma once
-#ifndef SCAFFOLD_ATN_COLLIBASE
-#define SCAFFOLD_ATN_COLLIBASE
+#ifndef ATN_COLLIBASE_H
+#define ATN_COLLIBASE_H
 
 namespace atn {
+struct ColliGlobalContext;
+struct ColliQuery;
+class ColliBase;
+extern "C" ColliGlobalContext* lbl_8087EE98;
+extern "C" void fn_8004CBB0(ColliGlobalContext* context, ColliBase* self);
+struct ColliTransform {
+    unsigned char mPad[32];
+};
+struct ColliShape {
+    float mX;
+    float mY;
+    float mZ;
+    float mW;
+    unsigned char mPad[16];
+};
+struct ColliEntry {
+    unsigned char mPad0[52];
+    ColliTransform* mTransform;
+    ColliBase* mOwner;
+    unsigned char mPad1[20];
+};
+struct ColliVec {
+    int mPad0;
+    float mX;
+    float mY;
+    float mZ;
+    unsigned char mPad1[16];
+    float mW;
+};
 class ColliBase {
 public:
-    // candidate method names: ~ColliBase
-    virtual void vfunc0();  // slot 0 0x80056E40
-    virtual void vfunc1();  // slot 1 0x8004CF34
-    virtual void vfunc2();  // slot 2 0x8004D114
-    virtual void vfunc3();  // slot 3 0x8004D11C
-    virtual void vfunc4();  // slot 4 0x8004D310
-    virtual void vfunc5();  // slot 5 0x8004D254
+    virtual ~ColliBase() {
+        if (lbl_8087EE98 != 0) {
+            fn_8004CBB0(lbl_8087EE98, this);
+        }
+    }
+    virtual int Collide1(ColliEntry* entry, int count, ColliQuery* query);
+    virtual int Collide2(ColliEntry* entry, int count, ColliQuery* query);
+    virtual int Collide3(ColliEntry* entry, int count, ColliQuery* query);
+    virtual void Update();
+    virtual void GetGridPos(ColliVec* vec);
 };
-}  // namespace atn
 
-#endif  // SCAFFOLD_ATN_COLLIBASE
+}  // namespace atn
+#endif  // ATN_COLLIBASE_H
