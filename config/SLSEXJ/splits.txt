@@ -748,6 +748,9 @@ revolution/os/OSFont.c:
 revolution/os/OSInterrupt.c:
 	.text       start:0x805F1E80 end:0x805F25F8
 
+revolution/os/OSLink.c:
+	.text       start:0x805F2650 end:0x805F2670
+
 revolution/os/OSMessage.c:
 	.text       start:0x805F2670 end:0x805F2950
 
@@ -757,8 +760,11 @@ revolution/os/OSMemory.c:
 revolution/os/OSMutex.c:
 	.text       start:0x805F30F0 end:0x805F334C
 
-os/OSReset.c:
-	.text       start:0x805F38A0 end:0x805F3DEC
+revolution/os/OSReboot.c:
+	.text       start:0x805F3430 end:0x805F34C0
+
+revolution/os/OSReset.c:
+	.text       start:0x805F34C0 end:0x805F3DEC
 
 revolution/os/OSRtc.c:
 	.text       start:0x805F4130 end:0x805F48A0
@@ -772,14 +778,23 @@ revolution/os/OSThread.c:
 revolution/os/OSTime.c:
 	.text       start:0x805F5F90 end:0x805F63BC
 
-os/OSStateTM.c:
-	.text       start:0x805F6BF0 end:0x805F7034
+revolution/os/OSUtf.c:
+	.text       start:0x805F6660 end:0x805F68B0
+
+revolution/os/OSIpc.c:
+	.text       start:0x805F68B0 end:0x805F68F0
+
+revolution/os/OSStateTM.c:
+	.text       start:0x805F68F0 end:0x805F7034
 
 revolution/os/OSPlayRecord.c:
 	.text       start:0x805F7510 end:0x805F775C
 
 revolution/os/OSStateFlags.c:
 	.text       start:0x805F7760 end:0x805F7978
+
+revolution/os/OSNet.c:
+	.text       start:0x805F7980 end:0x805F7A40
 
 revolution/os/OSNandbootInfo.c:
 	.text       start:0x805F7A40 end:0x805F7C48
@@ -789,6 +804,12 @@ revolution/os/OSPlayTime.c:
 
 os/OSPlayTime.c:
 	.text       start:0x805F82D0 end:0x805F8428
+
+revolution/os/OSCrc.c:
+	.text       start:0x805F8430 end:0x805F8570
+
+revolution/os/OSLaunch.c:
+	.text       start:0x805F86B0 end:0x805F88C0
 
 revolution/os/__ppc_eabi_init.c:
 	.text       start:0x805F88E0 end:0x805F897C
@@ -805,14 +826,26 @@ revolution/mtx/vec.c:
 revolution/mtx/quat.c:
 	.text       start:0x805F99F0 end:0x805F9EC0
 
-dvdfs.c:
-	.text       start:0x805F9EF0 end:0x805FA6F8
+revolution/dvd/dvdfs.c:
+	.text       start:0x805F9EC0 end:0x805FA6F8
+
+revolution/dvd/dvd.c:
+	.text       start:0x805FA800 end:0x805FF4F0
 
 revolution/dvd/dvdqueue.c:
 	.text       start:0x805FF4F0 end:0x805FF770
 
 revolution/dvd/dvderror.c:
 	.text       start:0x805FF770 end:0x80600188
+
+revolution/dvd/dvdidutils.c:
+	.text       start:0x80600190 end:0x80600280
+
+revolution/dvd/dvdFatal.c:
+	.text       start:0x80600280 end:0x806003F0
+
+revolution/dvd/dvdDeviceError.c:
+	.text       start:0x806003F0 end:0x80600680
 
 revolution/dvd/dvd_broadway.c:
 	.text       start:0x80600680 end:0x80600850
