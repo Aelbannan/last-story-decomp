@@ -859,8 +859,8 @@ config.libs.append({
 config.libs.append({
     "lib": "rvl_sdk_vendored",
     "src_dir": "libs/RVL_SDK/src",
-    "mw_version": "Wii/1.3",
-    "cflags": cflags_rvl_sdk,
+    "mw_version": "Wii/1.1",
+    "cflags": cflags_rvl_sdk_decomp,
     "progress_category": "sdk",
     "objects": [
         Object(NonMatching, "revolution/esp/esp.c"),
@@ -888,9 +888,9 @@ config.libs.append({
         Object(NonMatching, "revolution/dvd/dvdqueue.c"),
         Object(NonMatching, "revolution/dvd/dvderror.c"),
         Object(NonMatching, "revolution/dvd/dvd_broadway.c", extra_cflags=cflags_rvl_sdk_decomp),
-        Object(NonMatching, "revolution/vi/vi.c"),
-        Object(NonMatching, "revolution/vi/i2c.c"),
-        Object(NonMatching, "revolution/vi/vi3in1.c"),
+        Object(NonMatching, "revolution/vi/vi.c", mw_version="Wii/1.1", extra_cflags=cflags_rvl_sdk_decomp),
+        Object(NonMatching, "revolution/vi/i2c.c", mw_version="Wii/1.1", extra_cflags=cflags_rvl_sdk_decomp),
+        Object(NonMatching, "revolution/vi/vi3in1.c", mw_version="Wii/1.1", extra_cflags=cflags_rvl_sdk_decomp),
         Object(NonMatching, "revolution/ax/AXAlloc.c"),
         Object(NonMatching, "revolution/ax/AXAux.c"),
         Object(NonMatching, "revolution/ax/AXCL.c"),
