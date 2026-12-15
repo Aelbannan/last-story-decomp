@@ -536,6 +536,7 @@ config.libs.append({
         Object(NonMatching, "atn/D2A_Data.cpp"),
         Object(NonMatching, "atn/D2A_Texture.cpp"),
         Object(NonMatching, "atn/DLAllocator.cpp"),
+        Object(NonMatching, "atn/MindowsCommon.cpp"),
         Object(NonMatching, "atn/ModelInstance.cpp"),
         Object(NonMatching, "atn/OperatorNode.cpp"),
         Object(NonMatching, "atn/ParseTree.cpp"),

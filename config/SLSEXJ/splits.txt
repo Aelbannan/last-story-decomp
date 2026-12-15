@@ -58,6 +58,9 @@ atn/Polynomial2Curve.cpp:
 atn/DLAllocator.cpp:
 	.text       start:0x80084E78 end:0x80084FD8
 
+atn/MindowsCommon.cpp:
+	.text       start:0x80084FD8 end:0x800899DC
+
 atn/ModelInstance.cpp:
 	.text       start:0x8009E690 end:0x8009F70C
 
