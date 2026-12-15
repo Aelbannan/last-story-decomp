@@ -329,16 +329,6 @@ void SeqTrack::UpdateChannelParam() {
         fxSend[i] += mPlayer->GetFxSend(static_cast<AuxBus>(i));
     }
 
-    f32 remoteSend[WPAD_MAX_CONTROLLERS];
-    f32 remoteFxSend[WPAD_MAX_CONTROLLERS];
-    for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-        remoteSend[i] = 0.0f;
-        remoteSend[i] += mPlayer->GetRemoteSend(i);
-
-        remoteFxSend[i] = 0.0f;
-        remoteFxSend[i] += mPlayer->GetRemoteFxSend(i);
-    }
-
     for (Channel* pIt = mChannelList; pIt != NULL;
          pIt = pIt->GetNextTrackChannel()) {
 
@@ -360,8 +350,6 @@ void SeqTrack::UpdateChannelParam() {
 
         for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
             pIt->SetRemoteOutVolume(i, mPlayer->GetRemoteOutVolume(i));
-            pIt->SetRemoteSend(i, remoteSend[i]);
-            pIt->SetRemoteFxSend(i, remoteFxSend[i]);
         }
 
         for (int i = 0; i < mPlayer->GetVoiceOutCount(); i++) {

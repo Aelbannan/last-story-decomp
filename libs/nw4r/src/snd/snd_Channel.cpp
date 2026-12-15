@@ -20,7 +20,7 @@ u32 ChannelManager::GetRequiredMemSize() {
 }
 
 u32 ChannelManager::GetRequiredMemSize(int channelCount) {
-    return (channelCount + 1) * 256;
+    return (channelCount + 1) * sizeof(Channel);
 }
 
 void ChannelManager::Setup(void* pWork, u32 workSize) {
@@ -112,8 +112,6 @@ void Channel::InitParam(ChannelCallback pCallback, u32 callbackArg) {
 
     for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
         mRemoteOutVolume[i] = 1.0f;
-        mRemoteSend[i] = 0.0f;
-        mRemoteFxSend[i] = 0.0f;
     }
 
     mSilenceVolume.InitValue(SILENCE_VOLUME_MAX);
@@ -214,17 +212,9 @@ void Channel::Update(bool periodic) {
     }
 
     f32 remoteOutVolume[WPAD_MAX_CONTROLLERS];
-    f32 remoteSend[WPAD_MAX_CONTROLLERS];
-    f32 remoteFxSend[WPAD_MAX_CONTROLLERS];
     for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
         remoteOutVolume[i] = 1.0f;
         remoteOutVolume[i] *= mRemoteOutVolume[i];
-
-        remoteSend[i] = 0.0f;
-        remoteSend[i] += mRemoteSend[i];
-
-        remoteFxSend[i] = 0.0f;
-        remoteFxSend[i] += mRemoteFxSend[i];
     }
 
     if (periodic) {
@@ -266,9 +256,6 @@ void Channel::Update(bool periodic) {
 
         for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
             mVoice->SetRemoteOutVolume(i, remoteOutVolume[i]);
-            mVoice->SetRemoteSend(i, remoteSend[i]);
-            // Retail passes remoteSend here, not remoteFxSend.
-            mVoice->SetRemoteFxSend(i, remoteSend[i]);
         }
     }
 }

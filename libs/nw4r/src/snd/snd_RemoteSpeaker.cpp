@@ -61,8 +61,8 @@ bool RemoteSpeaker::Setup(WPADCallback pCallback) {
         mValidCallbackFlag = false;
     }
 
-    mWpadCallback = pCallback;
     mUserCommand = COMMAND_SPEAKER_ON;
+    mWpadCallback = pCallback;
     mInitFlag = true;
 
     return true;

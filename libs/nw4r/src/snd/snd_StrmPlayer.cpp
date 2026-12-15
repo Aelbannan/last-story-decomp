@@ -723,16 +723,8 @@ void StrmPlayer::UpdateVoiceParams(StrmTrack* pTrack) {
     }
 
     f32 remoteOutVolume[WPAD_MAX_CONTROLLERS];
-    f32 remoteSend[WPAD_MAX_CONTROLLERS];
-    f32 remoteFxSend[WPAD_MAX_CONTROLLERS];
     for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
         remoteOutVolume[i] = GetRemoteOutVolume(i);
-
-        remoteSend[i] = 0.0f;
-        remoteSend[i] += GetRemoteSend(i);
-
-        remoteFxSend[i] = 0.0f;
-        remoteFxSend[i] += GetRemoteFxSend(i);
     }
 
     ut::AutoInterruptLock lock;
@@ -756,8 +748,6 @@ void StrmPlayer::UpdateVoiceParams(StrmTrack* pTrack) {
 
         for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
             pVoice->SetRemoteOutVolume(i, remoteOutVolume[i]);
-            pVoice->SetRemoteSend(i, remoteSend[i]);
-            pVoice->SetRemoteFxSend(i, remoteFxSend[i]);
         }
 
         for (int i = 0; i < mVoiceOutCount; i++) {

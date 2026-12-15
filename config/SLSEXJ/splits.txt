@@ -1760,7 +1760,8 @@ snd/snd_BasicPlayer.cpp:
 	.text       start:0x80709630 end:0x80709830
 
 snd/snd_BasicSound.cpp:
-	.text       start:0x8070AB90 end:0x8070AFB0
+	.text       start:0x8070AB90 end:0x8070B070
+	.ctors      start:0x8072D408 end:0x8072D40C
 
 snd/snd_BiquadFilterPreset.cpp:
 	.text       start:0x8070B070 end:0x8070B224

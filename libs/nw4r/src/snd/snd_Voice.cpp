@@ -81,8 +81,6 @@ void Voice::InitParam(int channels, int voices, VoiceCallback pCallback,
 
     for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
         mRemoteOutVolume[i] = 1.0f;
-        mRemoteSend[i] = 1.0f;
-        mRemoteFxSend[i] = 0.0f;
     }
 
     mPitch = 1.0f;
@@ -111,35 +109,35 @@ void Voice::Calc() {
 
     if (mSyncFlag & SYNC_AX_SRC) {
         CalcAxSrc(false);
-        mSyncFlag &= ~SYNC_AX_SRC;
+        mSyncFlag = mSyncFlag & ~SYNC_AX_SRC;
     }
 
     if (mSyncFlag & SYNC_AX_VE) {
         CalcAxVe();
-        mSyncFlag &= ~SYNC_AX_VE;
+        mSyncFlag = mSyncFlag & ~SYNC_AX_VE;
     }
 
     if (mSyncFlag & SYNC_AX_MIX) {
         bool nextUpdateFlag = CalcAxMix();
 
         if (!nextUpdateFlag) {
-            mSyncFlag &= ~SYNC_AX_MIX;
+            mSyncFlag = mSyncFlag & ~SYNC_AX_MIX;
         }
     }
 
     if (mSyncFlag & SYNC_AX_LPF) {
         CalcAxLpf();
-        mSyncFlag &= ~SYNC_AX_LPF;
+        mSyncFlag = mSyncFlag & ~SYNC_AX_LPF;
     }
 
     if (mSyncFlag & SYNC_AX_BIQUAD) {
         CalcAxBiquadFilter();
-        mSyncFlag &= ~SYNC_AX_BIQUAD;
+        mSyncFlag = mSyncFlag & ~SYNC_AX_BIQUAD;
     }
 
     if (mSyncFlag & SYNC_AX_REMOTE) {
         CalcAxRemoteFilter();
-        mSyncFlag &= ~SYNC_AX_REMOTE;
+        mSyncFlag = mSyncFlag & ~SYNC_AX_REMOTE;
     }
 }
 
@@ -164,8 +162,8 @@ void Voice::Update() {
 
         mIsStarted = true;
 
-        mSyncFlag &= ~SYNC_AX_SRC_INITIAL;
-        mSyncFlag &= ~SYNC_AX_SRC;
+        mSyncFlag = mSyncFlag & ~SYNC_AX_SRC_INITIAL;
+        mSyncFlag = mSyncFlag & ~SYNC_AX_SRC;
     }
 
     if (mIsStarted) {
@@ -178,7 +176,7 @@ void Voice::Update() {
                 runFlag = RUN;
             }
 
-            mSyncFlag &= ~SYNC_AX_VOICE;
+            mSyncFlag = mSyncFlag & ~SYNC_AX_VOICE;
         }
 
         SyncAxVoice();
@@ -401,7 +399,9 @@ SampleFormat Voice::GetFormat() const {
 }
 
 void Voice::SetVolume(f32 volume) {
-    volume = ut::Clamp(volume, 0.0f, 1.0f);
+    if (volume < 0.0f) {
+        volume = 0.0f;
+    }
 
     if (volume != mVolume) {
         mVolume = volume;
@@ -410,11 +410,13 @@ void Voice::SetVolume(f32 volume) {
 }
 
 void Voice::SetVeVolume(f32 target, f32 init) {
-    target = ut::Clamp(target, 0.0f, 1.0f);
-    init = ut::Clamp(init, 0.0f, 1.0f);
+    if (target < 0.0f) {
+        target = 0.0f;
+    }
+    if (init < 0.0f) {
+        init = 0.0f;
+    }
 
-
-    // @bug Unreachable code
     if (init < 0.0f) {
         if (target == mVeTargetVolume) {
             return;
@@ -425,13 +427,11 @@ void Voice::SetVeVolume(f32 target, f32 init) {
         return;
     }
 
-    if (init == mVeInitVolume && target == mVeTargetVolume) {
-        return;
+    if (init != mVeInitVolume || target != mVeTargetVolume) {
+        mVeInitVolume = init;
+        mVeTargetVolume = target;
+        mSyncFlag |= SYNC_AX_VE;
     }
-
-    mVeInitVolume = init;
-    mVeTargetVolume = target;
-    mSyncFlag |= SYNC_AX_VE;
 }
 
 void Voice::SetPitch(f32 pitch) {
@@ -525,70 +525,52 @@ void Voice::SetOutputLine(int flag) {
 }
 
 void Voice::SetMainOutVolume(f32 volume) {
-    volume = ut::Clamp(volume, 0.0f, 1.0f);
-
-    if (volume == mMainOutVolume) {
-        return;
+    if (volume < 0.0f) {
+        volume = 0.0f;
     }
 
-    mMainOutVolume = volume;
-    mSyncFlag |= SYNC_AX_MIX;
+    if (volume != mMainOutVolume) {
+        mMainOutVolume = volume;
+
+        mSyncFlag |= SYNC_AX_MIX;
+    }
 }
 
 void Voice::SetMainSend(f32 send) {
     send += 1.0f;
-    send = ut::Clamp(send, 0.0f, 1.0f);
-
-    if (send == mMainSend) {
-        return;
+    if (send < 0.0f) {
+        send = 0.0f;
     }
 
-    mMainSend = send;
-    mSyncFlag |= SYNC_AX_MIX;
+    if (send != mMainSend) {
+        mMainSend = send;
+
+        mSyncFlag |= SYNC_AX_MIX;
+    }
 }
 
 void Voice::SetFxSend(AuxBus bus, f32 send) {
-    send = ut::Clamp(send, 0.0f, 1.0f);
-
-    if (send == mFxSend[bus]) {
-        return;
+    if (send < 0.0f) {
+        send = 0.0f;
     }
 
-    mFxSend[bus] = send;
-    mSyncFlag |= SYNC_AX_MIX;
+    if (send != mFxSend[bus]) {
+        mFxSend[bus] = send;
+
+        mSyncFlag |= SYNC_AX_MIX;
+    }
 }
 
 void Voice::SetRemoteOutVolume(int remote, f32 volume) {
-    volume = ut::Clamp(volume, 0.0f, 1.0f);
+    if (volume < 0.0f) {
+        volume = 0.0f;
+    }
 
-    if (volume == mRemoteOutVolume[remote]) {
+    if (mRemoteOutVolume[remote] == volume) {
         return;
     }
 
     mRemoteOutVolume[remote] = volume;
-    mSyncFlag |= SYNC_AX_MIX;
-}
-
-void Voice::SetRemoteSend(int remote, f32 send) {
-    send += 1.0f;
-    send = ut::Clamp(send, 0.0f, 1.0f);
-
-    if (send == mRemoteSend[remote]) {
-        return;
-    }
-
-    mRemoteSend[remote] = send;
-    mSyncFlag |= SYNC_AX_MIX;
-}
-
-void Voice::SetRemoteFxSend(int remote, f32 send) {
-    send = ut::Clamp(send, 0.0f, 1.0f);
-
-    if (send == mRemoteFxSend[remote]) {
-        return;
-    }
-
-    mRemoteFxSend[remote] = send;
     mSyncFlag |= SYNC_AX_MIX;
 }
 
@@ -923,38 +905,35 @@ void Voice::CalcMixParam(int channel, int voice, AxVoice::MixParam* pMix,
         mainVolume = mMainOutVolume;
         mainSend = mMainSend;
 
-        fxSendA = ut::Clamp(mFxSend[AUX_A] + mVoiceOutParam[voice].fxSend,
-                            0.0f, 1.0f);
+        fxSendA = mFxSend[AUX_A] + mVoiceOutParam[voice].fxSend;
+        if (fxSendA < 0.0f) {
+            fxSendA = 0.0f;
+        }
         fxSendB = mFxSend[AUX_B];
         fxSendC = mFxSend[AUX_C];
     }
 
-    f32 main = mainVolume * mainSend;
-    f32 fx_a = mainVolume * fxSendA;
-    f32 fx_b = mainVolume * fxSendB;
-    f32 fx_c = mainVolume * fxSendC;
+    f32 main = mainVolume * ut::Clamp(mainSend, 0.0f, 1.0f);
+    f32 fx_a = mainVolume * ut::Clamp(fxSendA, 0.0f, 1.0f);
+    f32 fx_b = mainVolume * ut::Clamp(fxSendB, 0.0f, 1.0f);
+    f32 fx_c = mainVolume * ut::Clamp(fxSendC, 0.0f, 1.0f);
 
-    f32 remote[WPAD_MAX_CONTROLLERS];
-    f32 remoteFx[WPAD_MAX_CONTROLLERS];
-    for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-        f32 remoteVolume = 0.0f;
-        f32 remoteSend = 0.0f;
-        f32 remoteFxSend = 0.0f;
-
-        if (mOutputLineFlag & (OUTPUT_LINE_REMOTE_N << i)) {
-            remoteVolume = mRemoteOutVolume[i];
-            remoteSend = mRemoteSend[i];
-            remoteFxSend = mRemoteFxSend[i];
+    f32 remoteOutVolumeOrig[4];
+    for (int i = 0; i < 4; i++) {
+        if (mOutputLineFlag & (2 << i)) {
+            remoteOutVolumeOrig[i] = mRemoteOutVolume[i];
+        } else {
+            remoteOutVolumeOrig[i] = 0.0f;
         }
-
-        remote[i] = remoteVolume * remoteSend;
-        remoteFx[i] = remoteVolume * remoteFxSend;
     }
 
     f32 left, right, surround, lrMixed;
     f32 front, rear;
 
     Util::PanInfo panInfo;
+    panInfo.curve = Util::PAN_CURVE_SQRT;
+    panInfo.centerZero = false;
+    panInfo.zeroClamp = false;
 
     switch (mPanCurve) {
     case PAN_CURVE_SQRT: {
@@ -1163,17 +1142,11 @@ void Voice::CalcMixParam(int channel, int voice, AxVoice::MixParam* pMix,
         b_sr = fx_b * rr;
         break;
     }
-
-    default: {
-        break;
-    }
     }
 
-    f32 rmt[WPAD_MAX_CONTROLLERS];
-    f32 rmtFx[WPAD_MAX_CONTROLLERS];
-    for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-        rmt[i] = lrMixed * remote[i];
-        rmtFx[i] = lrMixed * remoteFx[i];
+    f32 remoteOutVolume[4];
+    for (int i = 0; i < 4; i++) {
+        remoteOutVolume[i] = lrMixed * remoteOutVolumeOrig[i];
     }
 
     pMix->vL = mixVolume(m_l);
@@ -1192,16 +1165,16 @@ void Voice::CalcMixParam(int channel, int voice, AxVoice::MixParam* pMix,
     pMix->vAuxCR = mixVolume(c_r);
     pMix->vAuxCS = mixVolume(c_s);
 
-    pRmtMix->vMain0 = mixVolume(rmt[0]);
+    pRmtMix->vMain0 = mixVolume(remoteOutVolume[0]);
     pRmtMix->vAux0 = 0;
 
-    pRmtMix->vMain1 = mixVolume(rmt[1]);
+    pRmtMix->vMain1 = mixVolume(remoteOutVolume[1]);
     pRmtMix->vAux1 = 0;
 
-    pRmtMix->vMain2 = mixVolume(rmt[2]);
+    pRmtMix->vMain2 = mixVolume(remoteOutVolume[2]);
     pRmtMix->vAux2 = 0;
 
-    pRmtMix->vMain3 = mixVolume(rmt[3]);
+    pRmtMix->vMain3 = mixVolume(remoteOutVolume[3]);
     pRmtMix->vAux3 = 0;
 }
 

@@ -64,14 +64,6 @@ f32 BasicPlayer::GetRemoteOutVolume(int remote) const {
     return mParam.mRemoteOutVolume[remote];
 }
 
-f32 BasicPlayer::GetRemoteSend(int remote) const {
-    return mParam.mRemoteSend[remote];
-}
-
-f32 BasicPlayer::GetRemoteFxSend(int remote) const {
-    return mParam.mRemoteFxSend[remote];
-}
-
 void BasicPlayer::SetRemoteFilter(int filter) {
     mParam.mRemoteFilter = filter;
 }

@@ -1011,7 +1011,7 @@ config.libs.append({
         Object(NonMatching, "snd/snd_RemoteSpeaker.cpp"),
         Object(NonMatching, "snd/snd_SeqFile.cpp"),
         Object(NonMatching, "snd/snd_SeqTrack.cpp"),
-        Object(NonMatching, "snd/snd_Voice.cpp"),
+        Object(NonMatching, "snd/snd_Voice.cpp", extra_cflags=['-fp_contract off']),
         Object(NonMatching, "snd/snd_WaveFile.cpp"),
         Object(NonMatching, "snd/snd_Channel.cpp"),
         Object(NonMatching, "snd/snd_DisposeCallbackManager.cpp"),

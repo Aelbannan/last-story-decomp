@@ -115,8 +115,6 @@ public:
     void SetFxSend(AuxBus bus, f32 send);
 
     void SetRemoteOutVolume(int remote, f32 volume);
-    void SetRemoteSend(int remote, f32 send);
-    void SetRemoteFxSend(int remote, f32 send);
 
     void SetPriority(int priority);
     void UpdateVoicesPriority();
@@ -185,17 +183,15 @@ private:
     f32 mMainSend;                              // at 0xC4
     f32 mFxSend[AUX_BUS_NUM];                   // at 0xC8
     f32 mRemoteOutVolume[WPAD_MAX_CONTROLLERS]; // at 0xD4
-    f32 mRemoteSend[WPAD_MAX_CONTROLLERS];      // at 0xE4
-    f32 mRemoteFxSend[WPAD_MAX_CONTROLLERS];    // at 0xF4
-    f32 mPitch;                                 // at 0x104
-    f32 mVolume;                                // at 0x108
-    f32 mVeInitVolume;                          // at 0x10C
-    f32 mVeTargetVolume;                        // at 0x110
-    PanMode mPanMode;                           // at 0x114
-    PanCurve mPanCurve;                         // at 0x118
+    f32 mPitch;                                 // at 0xE4
+    f32 mVolume;                                // at 0xE8
+    f32 mVeInitVolume;                          // at 0xEC
+    f32 mVeTargetVolume;                        // at 0xF0
+    PanMode mPanMode;                           // at 0xF4
+    PanCurve mPanCurve;                         // at 0xF8
 
 public:
-    NW4R_UT_LINKLIST_NODE_DECL(); // at 0x124
+    NW4R_UT_LINKLIST_NODE_DECL(); // at 0xFC
 };
 
 NW4R_UT_LINKLIST_TYPEDEF_DECL(Voice);

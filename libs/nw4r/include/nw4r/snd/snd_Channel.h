@@ -133,12 +133,6 @@ public:
     void SetRemoteOutVolume(int remote, f32 volume) {
         mRemoteOutVolume[remote] = volume;
     }
-    void SetRemoteSend(int remote, f32 send) {
-        mRemoteSend[remote] = send;
-    }
-    void SetRemoteFxSend(int remote, f32 send) {
-        mRemoteFxSend[remote] = send;
-    }
 
     void UpdateSweep(int count);
     void SetSweepParam(f32 pitch, int time, bool autoUpdate);
@@ -252,38 +246,36 @@ private:
     f32 mFxSend[AUX_BUS_NUM]; // at 0x64
 
     f32 mRemoteOutVolume[WPAD_MAX_CONTROLLERS]; // at 0x70
-    f32 mRemoteSend[WPAD_MAX_CONTROLLERS];      // at 0x80
-    f32 mRemoteFxSend[WPAD_MAX_CONTROLLERS];    // at 0x90
 
-    f32 mUserPitch;    // at 0xA0
-    f32 mSweepPitch;   // at 0xA4
-    int mSweepCounter; // at 0xA8
-    int mSweepLength;  // at 0xAC
+    f32 mUserPitch;    // at 0x80
+    f32 mSweepPitch;   // at 0x84
+    int mSweepCounter; // at 0x88
+    int mSweepLength;  // at 0x8C
 
-    f32 mInitVolume;                   // at 0xB0
-    f32 mInitPan;                      // at 0xB4
-    f32 mInitSurroundPan;              // at 0xB8
-    f32 mTune;                         // at 0xBC
-    MoveValue<u8, u16> mSilenceVolume; // at 0xC0
+    f32 mInitVolume;                   // at 0x90
+    f32 mInitPan;                      // at 0x94
+    f32 mInitSurroundPan;              // at 0x98
+    f32 mTune;                         // at 0x9C
+    MoveValue<u8, u16> mSilenceVolume; // at 0xA0
 
-    int mKey;         // at 0xC8
-    int mOriginalKey; // at 0xCC
-    int mLength;      // at 0xD0
+    int mKey;         // at 0xA8
+    int mOriginalKey; // at 0xAC
+    int mLength;      // at 0xB0
 
-    PanMode mPanMode;      // at 0xD4
-    PanCurve mPanCurve;    // at 0xD8
-    s32 mAlternateAssign;  // at 0xDC
+    PanMode mPanMode;      // at 0xB4
+    PanCurve mPanCurve;    // at 0xB8
+    s32 mAlternateAssign;  // at 0xBC
 
-    ChannelCallback mCallback; // at 0xE0
-    u32 mCallbackData;         // at 0xE4
+    ChannelCallback mCallback; // at 0xC0
+    u32 mCallbackData;         // at 0xC4
 
-    WaveDataLocationCallback* mpWaveDataLocationCallback; // at 0xE8
-    const WaveInfo* mpWaveInfo;                           // at 0xEC
-    Voice* mVoice;                      // at 0xF0
-    Channel* mNextTrackChannel; // at 0xF4
+    WaveDataLocationCallback* mpWaveDataLocationCallback; // at 0xC8
+    const WaveInfo* mpWaveInfo;                           // at 0xCC
+    Voice* mVoice;                      // at 0xD0
+    Channel* mNextTrackChannel; // at 0xD4
 
 public:
-    NW4R_UT_LINKLIST_NODE_DECL(); // at 0xF8
+    NW4R_UT_LINKLIST_NODE_DECL(); // at 0xD8
 };
 
 NW4R_UT_LINKLIST_TYPEDEF_DECL(Channel);

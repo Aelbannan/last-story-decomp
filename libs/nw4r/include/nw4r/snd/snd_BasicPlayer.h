@@ -39,8 +39,6 @@ struct PlayerParamSet {
     f32 mFxSend[AUX_BUS_NUM];                   // at 0x30 (BasicPlayer+0x34)
     f32 mRemoteOutVolume[WPAD_MAX_CONTROLLERS]; // at 0x3C (BasicPlayer+0x40)
     VoiceOutParam mVoiceOutParam[VOICE_OUT_NUM]; // at 0x4C
-    f32 mRemoteSend[WPAD_MAX_CONTROLLERS];      // at 0xAC (after voice out params)
-    f32 mRemoteFxSend[WPAD_MAX_CONTROLLERS];    // at 0xBC
 };
 
 class BasicPlayer {
@@ -133,9 +131,6 @@ public:
     void SetRemoteOutVolume(int remote, f32 volume);
     f32 GetRemoteOutVolume(int remote) const;
 
-    f32 GetRemoteSend(int remote) const;
-    f32 GetRemoteFxSend(int remote) const;
-
     int GetRemoteFilter() const {
         return mParam.mRemoteFilter;
     }
@@ -166,7 +161,7 @@ public:
 
 private:
     PlayerParamSet mParam; // at 0x4
-    u32 mId;               // at 0xD0
+    u32 mId;               // at 0xB0
 };
 
 } // namespace detail
