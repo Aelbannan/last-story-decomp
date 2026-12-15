@@ -44,6 +44,14 @@ public:
     virtual int Collide3(ColliEntry* entry, int count, ColliQuery* query);
     virtual void Update();
     virtual void GetGridPos(ColliVec* vec);
+protected:
+    int mField04;              // +0x04
+    int mFlags;                // +0x08
+    int mField0C;              // +0x0C
+    int mGridX;                // +0x10
+    int mGridY;                // +0x14
+    int mGridZ;                // +0x18
+    ColliTransform mData;      // +0x1C
 };
 
 }  // namespace atn

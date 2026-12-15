@@ -1,23 +1,18 @@
-// Auto-generated scaffold for atn::ColliTree
-// primary vtable: 0x80777590  (6 virtuals)
-// base:    atn::ColliBase
 #pragma once
-#ifndef SCAFFOLD_ATN_COLLITREE
-#define SCAFFOLD_ATN_COLLITREE
-
+#ifndef ATN_COLLITREE_H
+#define ATN_COLLITREE_H
 #include "atn/ColliBase.h"
+#include "atn/LoadHandle.h"
 
 namespace atn {
-class ColliTree : public atn::ColliBase {
+class ColliTree : public ColliBase, public LoadHandle {
 public:
-    // candidate method names: IsLoading, LoadRequest, ~ColliTree
-    virtual void vfunc0();  // slot 0 0x800595D8
-    virtual void vfunc1();  // slot 1 0x80058C20
-    virtual void vfunc2();  // slot 2 0x80058D0C
-    virtual void vfunc3();  // slot 3 0x80058DF8
-    virtual void vfunc4();  // slot 4 0x800591D4
-    virtual void vfunc5();  // slot 5 0x8004D254
+    virtual ~ColliTree();
+    virtual int Collide1(ColliEntry* entry, int count, ColliQuery* query);
+    virtual int Collide2(ColliEntry* entry, int count, ColliQuery* query);
+    virtual int Collide3(ColliEntry* entry, int count, ColliQuery* query);
+    virtual void Update();
+    virtual void GetGridPos(ColliVec* vec);
 };
 }  // namespace atn
-
-#endif  // SCAFFOLD_ATN_COLLITREE
+#endif  // ATN_COLLITREE_H

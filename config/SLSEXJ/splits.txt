@@ -170,6 +170,12 @@ Arms.cpp:
 atn/AABBTree.cpp:
 	.text       start:0x800458F4 end:0x80046214
 
+atn/ColliBase.cpp:
+	.text       start:0x8004CF34 end:0x8004D314
+
+atn/ColliBaseDtor.cpp:
+	.text       start:0x80056E40 end:0x80056EB0
+
 atn/ColliSphere.cpp:
 	.text       start:0x80056F30 end:0x80057124
 
@@ -178,6 +184,18 @@ atn/LH_ColliObjectDtor.cpp:
 
 atn/LH_ColliTreeDtor.cpp:
 	.text       start:0x80058B20 end:0x80058B78
+
+atn/ColliCapsuleDtor.cpp:
+	.text       start:0x80059468 end:0x800594DC
+
+atn/ColliBoxDtor.cpp:
+	.text       start:0x800594DC end:0x80059550
+
+atn/ColliObjectDtor.cpp:
+	.text       start:0x80059550 end:0x800595D8
+
+atn/ColliTreeDtor.cpp:
+	.text       start:0x800595D8 end:0x80059660
 
 atn/SinusCurve.cpp:
 	.text       start:0x8005C248 end:0x8005CC98
@@ -239,8 +257,14 @@ atn/VariableNode.cpp:
 atn/ValueNode.cpp:
 	.text       start:0x800A7354 end:0x800A73A4
 
+atn/PostFxManager.cpp:
+	.text       start:0x800A90FC end:0x800A9154
+
 atn/PostFxDestroy.cpp:
 	.text       start:0x800A9194 end:0x800A9450
+
+atn/LinearAllocator.cpp:
+	.text       start:0x800A9738 end:0x800A981C
 
 atn/Rain.cpp:
 	.text       start:0x800B1BAC end:0x800B2E2C

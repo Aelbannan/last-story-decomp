@@ -13,11 +13,6 @@ public:
     virtual void Update();
     virtual void GetGridPos(ColliVec* vec);
 private:
-    unsigned char mPad0[12];
-    int mGridX;
-    int mGridY;
-    int mGridZ;
-    ColliTransform mData;
     ColliShape mShape;
 };
 

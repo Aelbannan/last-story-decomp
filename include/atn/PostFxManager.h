@@ -1,21 +1,35 @@
-// Auto-generated scaffold for atn::PostFxManager
-// primary vtable: 0x80778C70  (5 virtuals)
-// base:    atn::Task
 #pragma once
-#ifndef SCAFFOLD_ATN_POSTFXMANAGER
-#define SCAFFOLD_ATN_POSTFXMANAGER
+#ifndef ATN_POSTFXMANAGER_H
+#define ATN_POSTFXMANAGER_H
 
+#include "atn/PostFxGamma.h"
+#include "atn/PostFxGodRay.h"
+#include "atn/PostFxRain.h"
 #include "atn/Task.h"
 
 namespace atn {
-class PostFxManager : public atn::Task {
-public:
-    virtual void vfunc0();  // slot 0 0x800A9450
-    virtual void vfunc1();  // slot 1 0x800A90FC
-    virtual void vfunc2();  // slot 2 0x800A9100
-    virtual void vfunc3();  // slot 3 0x800A9104
-    virtual void vfunc4();  // slot 4 0x80013CAC
+
+struct PostFxManagerGroup {
+    unsigned char mBytes[0xFC];
 };
+
+class PostFxManager : public Task {
+public:
+    virtual ~PostFxManager();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+
+private:
+    unsigned char mPad48[0x180];
+    PostFxManagerGroup mGroup1C8;
+    PostFxGodRay mGodRay;
+    unsigned char mPad32C[0x14];
+    PostFxRain mRain;
+    PostFxGamma mGamma;
+    unsigned char mPad778[4];
+};
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_POSTFXMANAGER
+#endif  // ATN_POSTFXMANAGER_H

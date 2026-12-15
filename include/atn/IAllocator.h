@@ -1,13 +1,19 @@
-// Auto-generated stub header for atn::IAllocator (base of atn::SmallAllocator<6>)
 #pragma once
-#ifndef STUB_ATN_IALLOCATOR_H
-#define STUB_ATN_IALLOCATOR_H
+#ifndef ATN_IALLOCATOR_H
+#define ATN_IALLOCATOR_H
 
 namespace atn {
+
 class IAllocator {
 public:
-    virtual ~IAllocator();
+    virtual IAllocator* Destroy(int flag) = 0;
+    virtual unsigned char* Alloc(unsigned long size, unsigned long align) = 0;
+    virtual void Reset() = 0;
+    virtual unsigned char* GetEnd() const = 0;
+    virtual unsigned char* GetBase() const = 0;
+    virtual void Release() = 0;
 };
+
 }  // namespace atn
 
-#endif  // STUB_ATN_IALLOCATOR_H
+#endif  // ATN_IALLOCATOR_H
