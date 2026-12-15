@@ -30,9 +30,9 @@ struct ItemSlotAnime {
     ItemSlot* mItemsE[16];  // +0x44
 };
 
-void ItemSlotAnimeDestroyEntry(ItemSlotAnime* entry, int flag);
+ItemSlotAnime* ItemSlotAnimeDestroyEntry(ItemSlotAnime* entry, int flag);
 void DestroyEntryArray(ItemSlotAnime* entries, void (*destroyEntry)(ItemSlotAnime*, int));
-extern "C" void __destroy_new_array(ItemSlotAnime* entries, void (*destroyEntry)(ItemSlotAnime*, int));
+extern "C" void __destroy_new_array(ItemSlotAnime* entries, ItemSlotAnime* (*destroyEntry)(ItemSlotAnime*, int));
 
 } // namespace gmk
 
