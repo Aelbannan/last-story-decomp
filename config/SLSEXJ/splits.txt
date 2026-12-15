@@ -16,6 +16,9 @@ Sections:
 Event/Actor.cpp:
 	.text       start:0x8000E820 end:0x8000EE8C
 
+atn/LH_BinaryDtor.cpp:
+	.text       start:0x80014798 end:0x800147F0
+
 std/runtime_error.cpp:
 	.text       start:0x8001A268 end:0x8001A2DC
 
@@ -46,6 +49,9 @@ AI/Script/AI_quark02.cpp:
 AI/Script/AI_silence_guard01.cpp:
 	.text       start:0x800388C4 end:0x80038D90
 
+atn/LH_EfpDtor.cpp:
+	.text       start:0x800440DC end:0x80044134
+
 Arms.cpp:
 	.text       start:0x80044134 end:0x800457A4
 
@@ -54,6 +60,12 @@ atn/AABBTree.cpp:
 
 atn/ColliSphere.cpp:
 	.text       start:0x80056F30 end:0x80057124
+
+atn/LH_ColliObjectDtor.cpp:
+	.text       start:0x80058020 end:0x80058078
+
+atn/LH_ColliTreeDtor.cpp:
+	.text       start:0x80058B20 end:0x80058B78
 
 atn/SinusCurve.cpp:
 	.text       start:0x8005C248 end:0x8005CC98
@@ -91,6 +103,15 @@ atn/DLAllocator.cpp:
 atn/MindowsCommon.cpp:
 	.text       start:0x80084FD8 end:0x800899DC
 
+atn/LH_ModelDtor.cpp:
+	.text       start:0x80089C8C end:0x80089CE4
+
+atn/LH_MaterialDtor.cpp:
+	.text       start:0x8008A714 end:0x8008A76C
+
+atn/LH_MotionDtor.cpp:
+	.text       start:0x80097128 end:0x80097180
+
 atn/ModelInstance.cpp:
 	.text       start:0x8009E690 end:0x8009F70C
 
@@ -112,6 +133,9 @@ atn/PostFxDestroy.cpp:
 atn/Rain.cpp:
 	.text       start:0x800B1BAC end:0x800B2E2C
 
+atn/LH_SceneDtor.cpp:
+	.text       start:0x800C1F5C end:0x800C1FB4
+
 atn/SequenceControl.cpp:
 	.text       start:0x800C36B8 end:0x800C37FC
 
@@ -120,6 +144,9 @@ atn/SequenceHolder/SequenceUnit.cpp:
 
 atn/SoftKeyboardBase_wchar_t__0_.cpp:
 	.text       start:0x800C63D8 end:0x800C6E60
+
+atn/LH_TextureDtor.cpp:
+	.text       start:0x800D57B0 end:0x800D5808
 
 atn/TextureCacheManager4x128.cpp:
 	.text       start:0x800D6B5C end:0x800D6BA0
@@ -136,6 +163,9 @@ atn/CompositeIntensityTintMulti.cpp:
 atn/TextAnimation.cpp:
 	.text       start:0x800DBD58 end:0x800DBF68
 
+atn/LH_XscaDtor.cpp:
+	.text       start:0x800EF7A0 end:0x800EF7F8
+
 Event/BehaviorFollow.cpp:
 	.text       start:0x8010DB94 end:0x8010E3F0
 
@@ -144,6 +174,12 @@ Event/BehaviorGesture.cpp:
 
 Event/BehaviorMoveTo.cpp:
 	.text       start:0x8010E60C end:0x8010EB58
+
+atn/LH_MotionCommandDataDtor.cpp:
+	.text       start:0x80120FF0 end:0x80121048
+
+atn/LH_MotionSetDtor.cpp:
+	.text       start:0x8013606C end:0x801360C4
 
 chr/ControlBreakOpen.cpp:
 	.text       start:0x80187E2C end:0x801880D0
@@ -244,6 +280,9 @@ Event/MovieData.cpp:
 db/GrowthParseGlobal.cpp:
 	.text       start:0x8020F7D0 end:0x8020FBC4
 
+atn/LH_EffectDtor.cpp:
+	.text       start:0x8023756C end:0x802375C4
+
 atn/EffectManager.cpp:
 	.text       start:0x80239AB8 end:0x80239D1C
 
@@ -273,6 +312,81 @@ gmk/ItemSlotTextCache.cpp:
 
 gmk/ItemSlotAnimeBuffer.cpp:
 	.text       start:0x804523D0 end:0x80452710
+
+atn/LH_Binary.cpp:
+	.text       start:0x804705B8 end:0x80470604
+
+atn/LoadColliObject.cpp:
+	.text       start:0x80472344 end:0x80472424
+
+atn/LH_ColliObject.cpp:
+	.text       start:0x80472A50 end:0x80472A9C
+
+atn/LoadColliTree.cpp:
+	.text       start:0x80472CAC end:0x80472D64
+
+atn/LH_ColliTree.cpp:
+	.text       start:0x80472D80 end:0x80472DCC
+
+atn/LoadEffect.cpp:
+	.text       start:0x804731C0 end:0x804732DC
+
+atn/LH_Effect.cpp:
+	.text       start:0x804738E0 end:0x8047392C
+
+atn/LoadEfp.cpp:
+	.text       start:0x80473B20 end:0x80473C20
+
+atn/LH_Efp.cpp:
+	.text       start:0x80473C3C end:0x80473C88
+
+atn/LoadMaterial.cpp:
+	.text       start:0x80474224 end:0x804742F4
+
+atn/LH_Material.cpp:
+	.text       start:0x8047462C end:0x80474678
+
+atn/LoadModel.cpp:
+	.text       start:0x80474888 end:0x804749C8
+
+atn/LH_Model.cpp:
+	.text       start:0x80475E14 end:0x80475F20
+
+atn/LoadMotion.cpp:
+	.text       start:0x8047656C end:0x80476664
+
+atn/LH_Motion.cpp:
+	.text       start:0x80476664 end:0x804766B0
+
+atn/LoadMotionCommandData.cpp:
+	.text       start:0x804768EC end:0x80476A74
+
+atn/LH_MotionCommandData.cpp:
+	.text       start:0x80476A74 end:0x80476AC8
+
+atn/LoadMotionSet.cpp:
+	.text       start:0x80476D64 end:0x80476ED4
+
+atn/LH_MotionSet.cpp:
+	.text       start:0x80477448 end:0x8047749C
+
+atn/LoadScene.cpp:
+	.text       start:0x80477778 end:0x804778DC
+
+atn/LH_Scene.cpp:
+	.text       start:0x80477D60 end:0x80477DAC
+
+atn/LoadTexture.cpp:
+	.text       start:0x80478054 end:0x80478158
+
+atn/LH_Texture.cpp:
+	.text       start:0x804781B8 end:0x80478204
+
+atn/LoadXsca.cpp:
+	.text       start:0x804783DC end:0x804784CC
+
+atn/LH_Xsca.cpp:
+	.text       start:0x804784CC end:0x80478518
 
 MiniMapTask.cpp:
 	.text       start:0x804A83E4 end:0x804A894C
