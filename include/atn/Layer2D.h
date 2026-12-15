@@ -10,6 +10,7 @@
 namespace atn {
 class Layer2D : public atn::IRenderLayer {
 public:
+    virtual ~Layer2D();
     virtual void vfunc0();  // slot 0 0x800B2E5C
     virtual void vfunc1();  // slot 1 0x800B320C
     virtual void vfunc2();  // slot 2 0x800B3228

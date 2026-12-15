@@ -10,6 +10,7 @@
 namespace atn {
 class Layer2DBlur : public atn::IRenderLayer {
 public:
+    virtual ~Layer2DBlur();
     virtual void vfunc0();  // slot 0 0x800B322C
     virtual void vfunc1();  // slot 1 0x800B320C
     virtual void vfunc2();  // slot 2 0x800B3228

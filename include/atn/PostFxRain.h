@@ -10,6 +10,16 @@ namespace atn {
 struct PostFxRainExtraOwner {
     int mField0;
     Event::PoseExtraBase* mExtra;
+
+    ~PostFxRainExtraOwner() {
+        if (mExtra != 0) {
+            if (mExtra != 0) {
+                static_cast<Event::PoseExtraOwner&>(*mExtra).ReleaseExtra();
+            }
+        }
+        mExtra = 0;
+        mField0 = 0;
+    }
 };
 
 class PostFxRain {

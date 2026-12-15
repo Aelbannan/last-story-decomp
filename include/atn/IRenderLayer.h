@@ -6,7 +6,7 @@
 namespace atn {
 class IRenderLayer {
 public:
-    virtual ~IRenderLayer();
+    virtual ~IRenderLayer() {}
 };
 }  // namespace atn
 

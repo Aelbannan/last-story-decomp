@@ -10,6 +10,7 @@
 namespace atn {
 class LayerZPrePass : public atn::IRenderLayer {
 public:
+    virtual ~LayerZPrePass();
     virtual void vfunc0();  // slot 0 0x800B38F8
     virtual void vfunc1();  // slot 1 0x800B320C
     virtual void vfunc2();  // slot 2 0x800B3870

@@ -10,8 +10,6 @@ void fn_80063D3C(atn::ColliGlobalContext* context, atn::ColliShape* shape, unsig
 }
 
 namespace atn {
-ColliSphere::~ColliSphere() {}
-
 int ColliSphere::Collide1(ColliEntry* entry, int count, ColliQuery* query) {
     if (count > 0 && fn_800523A0(entry, query, &mShape) != 0) {
         entry->mTransform = &mData;

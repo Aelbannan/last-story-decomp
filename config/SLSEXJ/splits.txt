@@ -194,6 +194,9 @@ atn/LH_ColliObjectDtor.cpp:
 atn/LH_ColliTreeDtor.cpp:
 	.text       start:0x80058B20 end:0x80058B78
 
+atn/ColliSphereDtor.cpp:
+	.text       start:0x800593F4 end:0x80059468
+
 atn/ColliCapsuleDtor.cpp:
 	.text       start:0x80059468 end:0x800594DC
 
@@ -269,14 +272,23 @@ atn/ValueNode.cpp:
 atn/PostFxManager.cpp:
 	.text       start:0x800A90FC end:0x800A9154
 
+atn/LinearAllocatorDtor.cpp:
+	.text       start:0x800A9154 end:0x800A9194
+
 atn/PostFxDestroy.cpp:
 	.text       start:0x800A9194 end:0x800A9450
+
+atn/PostFxManagerDtor.cpp:
+	.text       start:0x800A9450 end:0x800A9738
 
 atn/LinearAllocator.cpp:
 	.text       start:0x800A9738 end:0x800A981C
 
 atn/Rain.cpp:
 	.text       start:0x800B1BAC end:0x800B2E2C
+
+atn/Layer.cpp:
+	.text       start:0x800B2E2C end:0x800B6684
 
 atn/LH_SceneDtor.cpp:
 	.text       start:0x800C1F5C end:0x800C1FB4
