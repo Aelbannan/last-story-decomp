@@ -2,7 +2,9 @@
 #define NW4R_SND_SOUND_INSTANCE_MANAGER_H
 #include <nw4r/types_nw4r.h>
 
+#include <nw4r/db/db_assert.h>
 #include <nw4r/snd/snd_InstancePool.h>
+#include <nw4r/snd/snd_debug.h>
 
 #include <nw4r/ut.h>
 
@@ -29,8 +31,8 @@ public:
     }
 
     T* Alloc(int priority, int ambientPriority) {
-        int allocPriority =
-            ut::Clamp(priority + ambientPriority, 0, T::PRIORITY_MAX);
+        int allocPriority = ut::Clamp(priority + ambientPriority,
+                                      T::PRIORITY_MIN, T::PRIORITY_MAX);
 
         ut::detail::AutoLock<OSMutex> lock(mMutex);
         T* pSound = NULL;
@@ -52,6 +54,12 @@ public:
                 }
 
                 OSUnlockMutex(&mMutex);
+                if (Debug_GetWarningFlag(Debug_GetDebugWarningFlagFromSoundType(
+                        pLowest->GetSoundType()))) {
+                    nw4r::db::Warning(
+                        T::WarnFile(), 133, T::WarnMsg(), pLowest->GetId(),
+                        Debug_GetSoundTypeString(pLowest->GetSoundType()));
+                }
                 pLowest->Stop(0);
                 OSLockMutex(&mMutex);
             }
@@ -86,7 +94,7 @@ public:
             return NULL;
         }
 
-        return static_cast<T*>(&mPriorityList.GetFront());
+        return &GetFrontChecked(mPriorityList);
     }
 
     void InsertPriorityList(T* pSound, int priority) {
@@ -114,16 +122,17 @@ public:
         TPrioList listsByPrio[T::PRIORITY_MAX + 1];
 
         while (!mPriorityList.IsEmpty()) {
-            T& rSound = mPriorityList.GetFront();
+            T& rSound = GetFrontChecked(mPriorityList);
             mPriorityList.PopFront();
-            listsByPrio[rSound.CalcCurrentPlayerPriority()].PushBack(&rSound);
+            PushBackChecked(listsByPrio[rSound.CalcCurrentPlayerPriority()],
+                            &rSound);
         }
 
         for (int i = 0; i < T::PRIORITY_MAX + 1; i++) {
             while (!listsByPrio[i].IsEmpty()) {
-                T& rSound = listsByPrio[i].GetFront();
+                T& rSound = GetFrontChecked(listsByPrio[i]);
                 listsByPrio[i].PopFront();
-                mPriorityList.PushBack(&rSound);
+                PushBackChecked(mPriorityList, &rSound);
             }
         }
     }
@@ -137,6 +146,36 @@ public:
 
 private:
     NW4R_UT_LINKLIST_TYPEDEF_DECL_EX(T, Prio);
+
+    static T& GetFrontChecked(TPrioList& rList) {
+        bool isEmpty = rList.IsEmpty();
+        (void)((!isEmpty) || (nw4r::db::Panic(T::AssertEmptyFile(), 497,
+                                               T::AssertEmptyMsg()),
+                              0));
+
+        ut::detail::LinkListImpl& rImpl = rList;
+        ut::LinkListNode* pNode = rImpl.GetBeginIter().operator->();
+        if (pNode == NULL) {
+            nw4r::db::Panic(T::AssertNodeFile(), 573,
+                            T::AssertNodeMsg());
+        }
+
+        T* pSound = TPrioList::GetPointerFromNode(pNode);
+        if (pSound == NULL) {
+            nw4r::db::Panic(T::AssertPtrFile(), 403, T::AssertPtrMsg());
+        }
+
+        return *pSound;
+    }
+
+    static void PushBackChecked(TPrioList& rList, T* pSound) {
+        if (pSound == NULL) {
+            nw4r::db::Panic(T::AssertElemFile(), 563,
+                            T::AssertElemMsg());
+        }
+
+        rList.PushBack(pSound);
+    }
 
 private:
     MemoryPool<T> mPool;     // at 0x0

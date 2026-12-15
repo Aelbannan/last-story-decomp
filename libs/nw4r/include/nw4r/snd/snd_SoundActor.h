@@ -30,11 +30,15 @@ public:
     } // at 0x10
 
     detail::ExternalSoundPlayer* detail_GetActorSoundPlayer(int idx) {
-        if (idx < 0 || idx >= ACTOR_PLAYER_COUNT) {
-            return NULL;
+        detail::ExternalSoundPlayer* pPlayer = NULL;
+        if (idx < 0) {
+            pPlayer = NULL;
+        } else if (idx >= ACTOR_PLAYER_COUNT) {
+            pPlayer = NULL;
+        } else {
+            pPlayer = &mActorPlayer[idx];
         }
-
-        return &mActorPlayer[idx];
+        return pPlayer;
     }
 
     const SoundActorParam& detail_GetActorParam() const {

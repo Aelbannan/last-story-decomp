@@ -81,6 +81,7 @@ public:
     static u32 GetAmbientPriority(const AmbientInfo& info, u32 param);
 
     static const u32 INVALID_ID = 0xFFFFFFFF;
+    static const int PRIORITY_MIN = 0;
     static const int PRIORITY_MAX = 127;
 
 private:
@@ -259,13 +260,14 @@ private:
     bool mPauseFadeFlag;                  // at 0x88
     bool mPauseFlag;                      // at 0x89
     u8 mPad0x8A[2];                       // at 0x8A
-    int mAutoStopCounter;                 // at 0x8C
-    u32 mUpdateCounter;                   // at 0x90
-    u8 mPriority;                         // at 0x94
-    u8 mVoiceOutCount;                    // at 0x95
-    u8 mBiquadFilterType;                 // at 0x96
-    u8 mPad0x97;                          // at 0x97
-    u32 mId;                              // at 0x98
+    u32 mAutoStopCounter;                 // at 0x8C
+    u32 mPad0x90;                         // at 0x90
+    u32 mUpdateCounter;                   // at 0x94
+    u8 mPriority;                         // at 0x98
+    u8 mVoiceOutCount;                    // at 0x99
+    u8 mBiquadFilterType;                 // at 0x9A
+    u8 mPad0x9B;                          // at 0x9B
+    u32 mId;                              // at 0x9C
 
     MoveValue<f32, int> mExtMoveVolume; // at 0x9C
     f32 mInitVolume;                    // at 0xAC
@@ -283,9 +285,8 @@ private:
 public:
     NW4R_UT_LINKLIST_NODE_DECL_EX(Prio);       // at 0xEC
     NW4R_UT_LINKLIST_NODE_DECL_EX(PlayerPlay); // at 0xF4
-    NW4R_UT_LINKLIST_NODE_DECL_EX(PlayerPrio); // at 0xFC
-    u8 _padExtPlay[4];                         // at 0x104 (ExtPlay node at 0x108)
-    NW4R_UT_LINKLIST_NODE_DECL_EX(ExtPlay);    // at 0x104
+    NW4R_UT_LINKLIST_NODE_DECL_EX(PlayerPrio); // at 0x100
+    NW4R_UT_LINKLIST_NODE_DECL_EX(ExtPlay);    // at 0x108
 };
 
 NW4R_UT_LINKLIST_TYPEDEF_DECL_EX(BasicSound, Prio);

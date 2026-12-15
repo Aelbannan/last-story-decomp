@@ -4,8 +4,20 @@
 
 #include <nw4r/snd/snd_BasicSound.h>
 #include <nw4r/snd/snd_StrmPlayer.h>
+#include <nw4r/snd/snd_debug.h>
 
 #include <nw4r/ut.h>
+
+extern "C" const char lbl_80796E88[];
+extern "C" const char lbl_80796E4C[];
+extern "C" const char lbl_80797068[];
+extern "C" const char lbl_80797044[];
+extern "C" const char lbl_80796FD8[];
+extern "C" const char lbl_80796FB4[];
+extern "C" const char lbl_80797038[];
+extern "C" const char lbl_80797014[];
+extern "C" const char lbl_80797008[];
+extern "C" const char lbl_80796FE4[];
 
 namespace nw4r {
 namespace snd {
@@ -57,12 +69,26 @@ public:
     virtual void OnUpdatePlayerPriority();
     virtual void UpdateParam();
 
-    void* GetFileStreamBuffer() {
+    char* GetFileStreamBuffer() {
         return mFileStreamBuffer;
     }
     s32 GetFileStreamBufferSize() {
         return sizeof(mFileStreamBuffer);
     }
+
+    static DebugSoundType GetSoundType() {
+        return DEBUG_SOUND_TYPE_STRMSOUND;
+    }
+    static const char* WarnFile() { return lbl_80796E88; }
+    static const char* WarnMsg() { return lbl_80796E4C; }
+    static const char* AssertEmptyFile() { return lbl_80797068; }
+    static const char* AssertEmptyMsg() { return lbl_80797044; }
+    static const char* AssertElemFile() { return lbl_80796FD8; }
+    static const char* AssertElemMsg() { return lbl_80796FB4; }
+    static const char* AssertPtrFile() { return lbl_80797038; }
+    static const char* AssertPtrMsg() { return lbl_80797014; }
+    static const char* AssertNodeFile() { return lbl_80797008; }
+    static const char* AssertNodeMsg() { return lbl_80796FE4; }
 
 private:
     static const int FILE_STREAM_BUFFER_SIZE = 512;
@@ -71,9 +97,9 @@ private:
     StrmPlayer mStrmPlayer;                    // at 0x10C
     StrmSoundHandle* mTempSpecialHandle;       // at 0xE44
     SoundInstanceManager<StrmSound>* mManager; // at 0xE48
-    MoveValue<f32, int> mMoveValue[8];         // at 0xE4C
-    char mFileStreamBuffer[FILE_STREAM_BUFFER_SIZE]; // at 0xECC
-    u8 mPadTail[4];
+    MoveValue<f32, int> mMoveValue[8];         // at 0xE30
+    ut::FileStream* mFileStream;               // at 0xEB0
+    char mFileStreamBuffer[FILE_STREAM_BUFFER_SIZE]; // at 0xEB4
 };
 
 } // namespace detail

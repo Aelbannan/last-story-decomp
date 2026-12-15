@@ -2,6 +2,7 @@
 #define NW4R_SND_SOUND_ARCHIVE_PLAYER_H
 #include <nw4r/types_nw4r.h>
 
+#include <nw4r/db/db_assert.h>
 #include <nw4r/snd/snd_DisposeCallback.h>
 #include <nw4r/snd/snd_MmlParser.h>
 #include <nw4r/snd/snd_MmlSeqTrackAllocator.h>
@@ -9,12 +10,62 @@
 #include <nw4r/snd/snd_SeqSound.h>
 #include <nw4r/snd/snd_SoundArchive.h>
 #include <nw4r/snd/snd_SoundInstanceManager.h>
+#include <nw4r/snd/snd_SoundPlayer.h>
 #include <nw4r/snd/snd_SoundStartable.h>
 #include <nw4r/snd/snd_StrmChannel.h>
 #include <nw4r/snd/snd_StrmSound.h>
 #include <nw4r/snd/snd_Util.h>
 #include <nw4r/snd/snd_WaveSound.h>
 #include <nw4r/snd/snd_WsdPlayer.h>
+
+extern "C" const char lbl_80762810[];
+
+enum SapMsgOffset {
+    MSG_FILE = 0x0,
+    MSG_SOUND_SYSTEM_INIT = 0x1b,
+    MSG_ARC = 0x59,
+    MSG_BUFFER = 0x7d,
+    MSG_STRM_BUFFER = 0xa4,
+    MSG_STRM_BUFFER_SIZE = 0xcf,
+    MSG_ALIGN_BUFFER = 0x118,
+    MSG_MEM_SIZE = 0x15f,
+    MSG_CREATE_NUM_SOUNDS = 0x197,
+    MSG_CREATE_NUM_TRACKS = 0x1c4,
+    MSG_MEM_SIZE_CHECK = 0x1f1,
+    MSG_CREATE_PLAYER_HEAP = 0x259,
+    MSG_PLAYER_ID_RANGE = 0x28a,
+    MSG_SETUP_NOT_COMPLETED = 0x2cb,
+    MSG_M_SOUND_ARCHIVE = 0x2e3,
+    MSG_FILE_TABLE_NOT_ALLOCATED = 0x311,
+    MSG_GROUP_TABLE_NOT_ALLOCATED = 0x364,
+    MSG_FILE_TABLE_NOT_ALLOCATED_WAVE = 0x3b9,
+    MSG_GROUP_TABLE_NOT_ALLOCATED_WAVE = 0x414,
+    MSG_SET_GROUP_NOT_ALLOCATED = 0x471,
+    MSG_GROUP_ID_RANGE = 0x4c6,
+    MSG_SET_GROUP_WAVE_NOT_ALLOCATED = 0x505,
+    MSG_SET_FILE_NOT_ALLOCATED = 0x562,
+    MSG_FILE_ID_RANGE = 0x5b5,
+    MSG_SET_FILE_WAVE_NOT_ALLOCATED = 0x5f2,
+    MSG_HANDLE = 0x64d,
+    MSG_ACTOR_PLAYER_ID_RANGE = 0x674,
+    MSG_MANAGER = 0x69e,
+    MSG_NOT_ENOUGH_SEQ_SOUND = 0x6c6,
+    MSG_NOT_ENOUGH_STRM_SOUND = 0x706,
+    MSG_NOT_ENOUGH_WAVE_SOUND = 0x747,
+    MSG_SEQ_SOUND = 0x788,
+    MSG_STRM_SOUND = 0x7b1,
+    MSG_WAVE_SOUND = 0x7db,
+    MSG_ASSERT_FALSE = 0x805,
+    MSG_INFO = 0x821,
+    MSG_FILE_STREAM_BUFFER = 0x846,
+    MSG_NOT_ENOUGH_SEQ_TRACK = 0x877,
+    MSG_STOP_NOT_ENOUGH_SEQ_TRACK = 0x8b7,
+    MSG_SOUND = 0x8f2,
+    MSG_COMMON_INFO = 0x918,
+    MSG_NOT_ENOUGH_STRM_CHANNEL = 0x943,
+    MSG_STOP_NOT_ENOUGH_STRM_CHANNEL = 0x986,
+    MSG_ALIGN_LOAD_BLOCK = 0x9c4
+};
 
 namespace nw4r {
 namespace ut {
@@ -24,9 +75,14 @@ typedef const void* SndConstBuffer;
 namespace snd {
 
 // Forward declarations
+class SoundArchivePlayer;
 class SoundMemoryAllocatable;
 class SoundPlayer;
 class SoundActor;
+
+extern "C" bool fn_805A1C04(SoundArchivePlayer* pPlayer, u32 id,
+                            ut::SndConstBuffer pGroup,
+                            ut::SndConstBuffer pWaveData);
 
 namespace detail {
 class SeqTrackAllocator;
@@ -76,7 +132,12 @@ public:
     virtual u32
     detail_ConvertLabelStringToSoundId(const char* pLabel); // at 0x2C
 
-    bool IsAvailable() const;
+    bool IsAvailable() const {
+        if (mSoundArchive == NULL) {
+            return false;
+        }
+        return mSoundArchive->IsAvailable();
+    }
 
     bool Setup(const SoundArchive* pArchive, ut::SndBuffer pMramBuffer,
                u32 mramBufferSize, ut::SndBuffer pStrmBuffer,
@@ -91,7 +152,13 @@ public:
 
     const SoundArchive& GetSoundArchive() const;
 
-    SoundPlayer& GetSoundPlayer(u32 idx);
+    SoundPlayer& GetSoundPlayer(u32 idx) {
+        if (idx >= mSoundPlayerCount) {
+            nw4r::db::Panic(lbl_80762810, 697,
+                            lbl_80762810 + MSG_PLAYER_ID_RANGE, idx, 0);
+        }
+        return mSoundPlayers[idx];
+    }
     SoundPlayer& GetSoundPlayer(int idx) {
         return GetSoundPlayer(static_cast<u32>(idx));
     }
@@ -197,6 +264,10 @@ private:
     TSound* AllocSound(detail::SoundInstanceManager<TSound>* pManager, u32 id,
                        int priority, int ambientPriority,
                        detail::BasicSound::AmbientInfo* pArgInfo) {
+        if (pManager == NULL) {
+            nw4r::db::Panic(lbl_80762810, 1050,
+                            lbl_80762810 + MSG_MANAGER);
+        }
         TSound* pSound = pManager->Alloc(priority, ambientPriority);
         if (pSound == NULL) {
             return NULL;
@@ -257,6 +328,10 @@ private:
                          int startOffset);
 
 private:
+    friend bool fn_805A1C04(SoundArchivePlayer* pPlayer, u32 id,
+                            ut::SndConstBuffer pGroup,
+                            ut::SndConstBuffer pWaveData);
+
     const SoundArchive* mSoundArchive;            // at 0x10
     GroupTable* mGroupTable;                      // at 0x14
     FileTable* mFileTable;                        // at 0x18
