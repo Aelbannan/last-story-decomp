@@ -13,6 +13,7 @@
 // Retail per-channel biquad coefficient provider objects. Indexed by the
 // raw biquad selector; NULL entries mean "no provider -> clear the filter".
 extern void* lbl_eu_80637C20[];
+extern "C" const f32 lbl_80889044;
 
 // IsNeedNextUpdate is a real const member declared in snd_AxVoice.h.
 namespace nw4r {
@@ -739,7 +740,12 @@ void AxVoice::SetVe(f32 volume, f32 initVolume) {
         return;
     }
 
-    mVpb.SetVoiceVe(32767 * volume, 32767 * initVolume);
+    int v = lbl_80889044 * volume;
+    int iv = lbl_80889044 * initVolume;
+    v = ut::Clamp(v, 0, 0xFFFF);
+    iv = ut::Clamp(iv, 0, 0xFFFF);
+
+    mVpb.SetVoiceVe(v, iv);
 }
 
 void AxVoice::SetLpf(u16 freq) {

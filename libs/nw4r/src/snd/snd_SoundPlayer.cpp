@@ -1,6 +1,10 @@
 #include <nw4r/snd/snd_SoundPlayer.h>
 #include <nw4r/snd/snd_SoundThread.h>
 
+// Retail .sdata2 pool slots used by the ctor (1.0f / 0.0f).
+extern "C" const f32 lbl_80889260;
+extern "C" const f32 lbl_80889264;
+
 namespace nw4r {
 namespace snd {
 
@@ -8,19 +12,19 @@ SoundPlayer::SoundPlayer() {
     // Retail inlines field init (no OSMutex; no separate InitParam in this TU).
     mPlayableCount = 1;
     mPlayableLimit = 0x7FFFFFFF;
-    mVolume = 1.0f; // 1.0f
-    mLpfFreq = 0.0f;
+    mVolume = lbl_80889260;
+    mLpfFreq = lbl_80889264;
     mOutputLineFlag = OUTPUT_LINE_MAIN;
-    mMainOutVolume = 1.0f; // 1.0f
+    mMainOutVolume = lbl_80889260;
     mBiquadType = 0;
-    mBiquadValue = 0.0f;
-    mMainSend = 0.0f;
+    mBiquadValue = lbl_80889264;
+    mMainSend = lbl_80889264;
 
     for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-        mRemoteOutVolume[i] = 1.0f; // 1.0f
+        mRemoteOutVolume[i] = lbl_80889260;
     }
     for (int i = 0; i < AUX_BUS_NUM; i++) {
-        mFxSend[i] = 0.0f; // 0.0f
+        mFxSend[i] = lbl_80889264;
     }
 }
 

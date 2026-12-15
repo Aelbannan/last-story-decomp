@@ -68,6 +68,10 @@ public:
     bool IsActive() const {
         return mAxVoice[0][0] != NULL;
     }
+
+    bool IsRun() const {
+        return IsActive() && mAxVoice[0][0]->IsRun();
+    }
     void SetVoiceOutParamPitchDisableFlag(bool flag) {
         mVoiceOutParamPitchDisableFlag = flag;
     }

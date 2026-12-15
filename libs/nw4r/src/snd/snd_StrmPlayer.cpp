@@ -841,6 +841,10 @@ void StrmPlayer::UpdateBuffer() {
         return;
     }
 
+    if (!pTrackVoice->IsRun()) {
+        return;
+    }
+
     if (CheckDiskDriveError()) {
         mLoadWaitFlag = true;
         UpdatePauseStatus();
