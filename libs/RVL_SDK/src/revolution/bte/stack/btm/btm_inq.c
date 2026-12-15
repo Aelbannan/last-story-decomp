@@ -113,6 +113,8 @@ typedef void (tBTM_INQ_DB_CHANGE_CB)(void *p_inq_info, BOOLEAN is_new);
 #define BTM_COD_SERVICE_CLASS(u16, pd)  {u16 = pd[0]; u16<<=8; u16 += pd[1]&0xE0;}
 #define FIELDS_TO_COD(pd, mn, mj, sv) {pd[2] = mn; pd[1] = mj + ((sv)&BTM_COD_SERVICE_CLASS_LO_B); pd[0] = ((sv)>>8);}
 
+static void __inline btm_clr_inq_result_flt (void);
+
 extern void LogMsg_0 (UINT32 trace_set_mask, const char *p_str);
 extern void LogMsg_1 (UINT32 trace_set_mask, const char *fmt_str, UINT32 p1);
 extern void LogMsg_2 (UINT32 trace_set_mask, const char *fmt_str, UINT32 p1, UINT32 p2);
@@ -684,13 +686,7 @@ void btm_event_filter_complete (UINT8 *p)
             else
             {
                 /* Clear the BD-addr results filter */
-                if (btm_cb.p_bd_db)
-                {
-                    GKI_freebuf (btm_cb.p_bd_db);
-                    btm_cb.p_bd_db = NULL;
-                }
-                p_inq->num_bd_entries = 0;
-                p_inq->max_bd_entries = 0;
+                btm_clr_inq_result_flt ();
 
                 /* Allocate memory to hold the bd-addrs responding */
                 p_inq->p_bd_db = GKI_getbuf (BTM_MAX_BD_ENTRIES * sizeof (tINQ_BDADDR));
@@ -1179,13 +1175,7 @@ tBTM_STATUS BTM_CancelInquiry (void)
         p_inq->inq_counter++;
 
         /* Clear the BD-addr results filter */
-        if (btm_cb.p_bd_db)
-        {
-            GKI_freebuf (btm_cb.p_bd_db);
-            btm_cb.p_bd_db = NULL;
-        }
-        p_inq->num_bd_entries = 0;
-        p_inq->max_bd_entries = 0;
+        btm_clr_inq_result_flt ();
     }
 
     return (status);
@@ -1490,3 +1480,15 @@ tBTM_STATUS BTM_SetDiscoverability (UINT16 inq_mode, UINT16 window, UINT16 inter
 /*  BTM_SetInquiryScanType - set the inquiry scan type (standard or    */
 /*  interlaced).                                                       */
 /* ------------------------------------------------------------------ */
+static void __inline btm_clr_inq_result_flt (void)
+{
+    tBTM_INQ_CB *p_inq = &btm_cb;
+
+    if (p_inq->p_bd_db)
+    {
+        GKI_freebuf (p_inq->p_bd_db);
+        p_inq->p_bd_db = NULL;
+    }
+    p_inq->num_bd_entries = 0;
+    p_inq->max_bd_entries = 0;
+}
