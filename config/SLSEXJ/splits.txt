@@ -1624,6 +1624,9 @@ revolution/NWC24/NWC24Manage.c:
 revolution/NWC24/NWC24Schedule.c:
 	.text       start:0x806A1564 end:0x806A1C40
 
+revolution/NWC24/NWC24Time.c:
+	.text       start:0x806A1F5C end:0x806A2138
+
 revolution/NWC24/NWC24Ipc.c:
 	.text       start:0x806A2138 end:0x806A22AC
 
@@ -1658,10 +1661,10 @@ GP/gpiBuffer.c:
 	.text       start:0x806DE2F0 end:0x806DED80
 
 GP/gpiCallback.c:
-	.text       start:0x806DED80 end:0x806DEE40
+	.text       start:0x806DED80 end:0x806DF2E0
 
 GP/gpiConnect.c:
-	.text       start:0x806E0540 end:0x806E05E0
+	.text       start:0x806DF2E0 end:0x806E0A30
 
 GP/gpiInfo.c:
 	.text       start:0x806E0A30 end:0x806E2EE4
@@ -1673,10 +1676,13 @@ GP/gpiOperation.c:
 	.text       start:0x806E3580 end:0x806E3CB8
 
 GP/gpiPeer.c:
-	.text       start:0x806E49F0 end:0x806E4E98
+	.text       start:0x806E3CC0 end:0x806E53B0
 
 GP/gpiProfile.c:
 	.text       start:0x806E53B0 end:0x806E5CF8
+
+GP/gpiSearch.c:
+	.text       start:0x806E5F90 end:0x806E87A0
 
 GP/gpiUtility.c:
 	.text       start:0x806E8B10 end:0x806E92D0
@@ -1711,8 +1717,14 @@ qr2/qr2regkeys.c:
 ghttp/ghttpBuffer.c:
 	.text       start:0x806F1E10 end:0x806F2630
 
+ghttp/ghttpCallbacks.c:
+	.text       start:0x806F2750 end:0x806F2880
+
+ghttp/ghttpCommon.c:
+	.text       start:0x806F2880 end:0x806F2D30
+
 ghttp/ghttpEncryption.c:
-	.text       start:0x806F3A20 end:0x806F3C20
+	.text       start:0x806F3810 end:0x806F3C40
 
 ghttp/ghttpPost.c:
 	.text       start:0x806F46F0 end:0x806F47B0

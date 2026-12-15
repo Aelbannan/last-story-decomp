@@ -256,6 +256,7 @@ cflags_nw4r_vendored = [
 cflags_gamespy = [
     *cflags_rvl_sdk,
     "-lang=c99",
+    "-ipa file",
     "-D_REVOLUTION",
     "-DRVL_OS",
     "-i libs/gamespy",
@@ -735,6 +736,16 @@ config.libs.append({
     ],
 })
 config.libs.append({
+    "lib": "revoex_time",
+    "src_dir": "libs/RVL_SDK/src",
+    "mw_version": "GC/3.0a5.2",
+    "cflags": [*cflags_rvl_sdk, "-lang=c99", "-ipa file"],
+    "progress_category": "sdk",
+    "objects": [
+        Object(NonMatching, "revolution/NWC24/NWC24Time.c"),
+    ],
+})
+config.libs.append({
     "lib": "ndev_vendored",
     "src_dir": "libs/RVL_SDK/src",
     "mw_version": "GC/3.0a5.2",
@@ -1140,10 +1151,13 @@ config.libs.append({
         Object(NonMatching, "GP/gpiOperation.c"),
         Object(NonMatching, "GP/gpiPeer.c"),
         Object(NonMatching, "GP/gpiProfile.c"),
+        Object(NonMatching, "GP/gpiSearch.c"),
         Object(NonMatching, "GP/gpiUtility.c"),
         Object(NonMatching, "qr2/qr2.c"),
         Object(NonMatching, "qr2/qr2regkeys.c"),
         Object(NonMatching, "ghttp/ghttpBuffer.c"),
+        Object(NonMatching, "ghttp/ghttpCallbacks.c"),
+        Object(NonMatching, "ghttp/ghttpCommon.c"),
         Object(NonMatching, "ghttp/ghttpEncryption.c"),
         Object(NonMatching, "ghttp/ghttpPost.c"),
         Object(NonMatching, "gstats/gstats.c"),
