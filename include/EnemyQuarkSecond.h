@@ -26,7 +26,7 @@ public:
     virtual void vfunc14();  // slot 14 0x8033A154
     virtual void vfunc15();  // slot 15 0x800E8630
     virtual void vfunc16();  // slot 16 0x80153004
-    virtual void vfunc17();  // slot 17 0x80344BD8
+    virtual int vfunc17();  // slot 17 0x80344BD8
     virtual void vfunc18();  // slot 18 0x8033ACB0
     virtual void vfunc19();  // slot 19 0x8033BD74
     virtual void vfunc20();  // slot 20 0x800EF394
@@ -69,6 +69,10 @@ public:
     virtual void vfunc57();  // slot 57 0x800EA9D4
     virtual void vfunc58();  // slot 58 0x800EACEC
     virtual void vfunc59();  // slot 59 0x80180594
+
+private:
+    unsigned char mPad18[0x14BC - 0x18];
+    int mField14BC;
 };
 
 #endif  // SCAFFOLD_ENEMYQUARKSECOND

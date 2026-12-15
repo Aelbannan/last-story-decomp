@@ -16,6 +16,10 @@ public:
     virtual void vfunc4();  // slot 4 0x80013CAC
     virtual void vfunc5();  // slot 5 0x8036126C
     virtual void vfunc6();  // slot 6 0x8036103C
+
+private:
+    unsigned char mPad18[0x64 - 0x18];
+    int mField64;
 };
 
 #endif  // SCAFFOLD_ENVSEPOINT

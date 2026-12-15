@@ -33,7 +33,7 @@ public:
     virtual void vfunc21();  // slot 21 0x801501F0
     virtual void vfunc22();  // slot 22 0x800EF38C
     virtual void vfunc23();  // slot 23 0x80296160
-    virtual void vfunc24();  // slot 24 0x8029A564
+    virtual int vfunc24();  // slot 24 0x8029A564
     virtual void vfunc25();  // slot 25 0x8029A580
     virtual float vfunc26();  // slot 26 0x8029CA7C
     virtual void vfunc27();  // slot 27 0x80155494
@@ -74,6 +74,8 @@ public:
 private:
     unsigned char mPad18[0x538 - 0x18];
     float mField538;
+    unsigned char mPad53C[0x58C - 0x53C];
+    int mField58C;
 };
 
 #endif  // SCAFFOLD_EM203GREATERDAEMONRED

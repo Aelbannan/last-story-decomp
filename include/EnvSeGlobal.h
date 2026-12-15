@@ -15,7 +15,7 @@ public:
     virtual void vfunc3();  // slot 3 0x80362E8C
     virtual void vfunc4();  // slot 4 0x80013CAC
     virtual void vfunc5();  // slot 5 0x80362E14
-    virtual void vfunc6();  // slot 6 0x8036327C
+    virtual bool vfunc6();  // slot 6 0x8036327C
 };
 
 #endif  // SCAFFOLD_ENVSEGLOBAL

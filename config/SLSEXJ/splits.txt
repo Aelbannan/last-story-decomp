@@ -560,6 +560,9 @@ Em203GreaterDaemon.cpp:
 Em203GreaterDaemonFloat.cpp:
 	.text       start:0x80293730 end:0x80293738
 
+Em203GreaterDaemonRedVfunc24.cpp:
+	.text       start:0x8029A564 end:0x8029A580
+
 Em203GreaterDaemonRed.cpp:
 	.text       start:0x8029CA54 end:0x8029CA84
 
@@ -647,6 +650,9 @@ EnemyLizerdBladeDraw.cpp:
 EnemyLizerdBlade.cpp:
 	.text       start:0x80334A64 end:0x80334ACC
 
+EnemyQuarkSecondVfunc17.cpp:
+	.text       start:0x80344BD8 end:0x80344BF4
+
 EnemyQuarkSecond.cpp:
 	.text       start:0x80345154 end:0x8034515C
 
@@ -655,6 +661,30 @@ EnemyQuarkStand.cpp:
 
 EnemySeaLizerd.cpp:
 	.text       start:0x80355938 end:0x8035598C
+
+EnvSeManager.cpp:
+	.text       start:0x8035E524 end:0x8035E550
+
+EnvSeBase.cpp:
+	.text       start:0x80360EA0 end:0x80360EA4
+
+EnvSePoint.cpp:
+	.text       start:0x803612DC end:0x803612F4
+
+EnvSeLine.cpp:
+	.text       start:0x80361D50 end:0x80361D54
+
+EnvSeSphere.cpp:
+	.text       start:0x8036243C end:0x80362440
+
+EnvSeBox.cpp:
+	.text       start:0x80362924 end:0x80362928
+
+EnvSeGlobal.cpp:
+	.text       start:0x80362E84 end:0x80362E8C
+
+EnvSeGlobalVfunc6.cpp:
+	.text       start:0x8036327C end:0x80363284
 
 EquipItemData.cpp:
 	.text       start:0x803639A0 end:0x80363C28
