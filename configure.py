@@ -719,10 +719,7 @@ config.libs.append({
     "mw_version": "Wii/1.3",
     "cflags": cflags_base,
     "progress_category": "sdk",
-    "objects": [
-        Object(NonMatching, "nw4hbm/ut/TagProcessorBase_char_.cpp"),
-        Object(NonMatching, "nw4hbm/ut/TagProcessorBase_wchar_t_.cpp"),
-    ],
+    "objects": [],
 })
 config.libs.append({
     "lib": "rvl_sdk",

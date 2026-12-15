@@ -323,10 +323,10 @@ HomeButton::~HomeButton() {
 
     if (mInitFlag) {
         WPADSetSimpleSyncCallback(mSimpleSyncCallback);
-
-        HBMFreeMem(mpLayoutName);
-        HBMFreeMem(mpAnmName);
     }
+
+    HBMFreeMem(mpLayoutName);
+    HBMFreeMem(mpAnmName);
 
     for (i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
         OSCancelAlarm(&mAlarm[i]);
@@ -360,6 +360,7 @@ void HomeButton::create() {
     mInitFlag = false;
     mForceSttInitProcFlag = false;
     mForceSttFadeInProcFlag = false;
+    mSimpleSyncCallback = NULL;
 
     set_config();
     set_text();
@@ -871,7 +872,7 @@ void HomeButton::init_battery(const HBMControllerData* pController) {
         }
     }
 
-    reset_battery();
+    reset_batteryInit();
     mGetPadInfoTime = 0;
 }
 
@@ -922,6 +923,12 @@ void HomeButton::calc(const HBMControllerData* pController) {
 
     switch (mState) {
     case 0: {
+        WPADSyncDeviceCallback callback =
+            WPADSetSimpleSyncCallback(&SimpleSyncCallback);
+        if (callback != &SimpleSyncCallback) {
+            mSimpleSyncCallback = callback;
+        }
+
         if (mpHBInfo->backFlag) {
             mSelectAnmNum = findGroupAnimator(res::eGrPane_hmMenuBck_strt,
                                               res::eGrAnim_hmMenu_strt);
@@ -1014,7 +1021,7 @@ void HomeButton::calc(const HBMControllerData* pController) {
         mState = 5;
         mMsgCount = 0;
         mSoundRetryCnt = 0;
-        mSimpleSyncCallback = WPADSetSimpleSyncCallback(&SimpleSyncCallback);
+        WPADSetSimpleSyncCallback(&SimpleSyncCallback);
         mEndSimpleSyncFlag = false;
         unk93 = false;
 
@@ -1374,6 +1381,7 @@ void HomeButton::calc(const HBMControllerData* pController) {
                 ->stop();
         }
 
+        WPADSetSimpleSyncCallback(mSimpleSyncCallback);
         mInitFlag = false;
 
         break;
@@ -1471,6 +1479,8 @@ void HomeButton::calc(const HBMControllerData* pController) {
 
         mBar1AnmRev = 0;
     }
+
+    mFader.calc();
 
     if (pController != NULL && mAppVolume[3] != 0) {
         update(pController);
@@ -1653,8 +1663,6 @@ inline void HomeButton::setSimpleSyncAlarm(int type) {
 
 void HomeButton::update(const HBMControllerData* pController) {
     int i, idx;
-
-    mFader.calc();
 
     for (i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
         if (pController->wiiCon[i].kpad != NULL) {
@@ -2851,7 +2859,7 @@ inline void HomeButton::reset_window() {
 }
 
 inline void HomeButton::reset_battery(bool startPair) {
-    // Declare row before pane so MWCC colours row→r25, pane→r26 (retail
+    // Declare row before pane so MWCC colours row->r25, pane->r26 (retail
     // HomeButton::calc inlined site). Reverse order swaps the pair.
     const char* const* row = &scBatteryPaneName[0][0];
     const char* const* pane;
@@ -2872,6 +2880,24 @@ inline void HomeButton::reset_battery(bool startPair) {
     if (startPair) {
         mSelectAnmNum = res::ePairAnm_link_msg_in;
         mpPairGroupAnmController[mSelectAnmNum]->start();
+    }
+}
+
+inline void HomeButton::reset_batteryInit() {
+    const char* const* pane;
+    const char* const* row = &scBatteryPaneName[0][0];
+
+    for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
+        pane = row;
+
+        for (int j = 0; j < res::eBatteryPane_Max; j++) {
+            mpLayout->GetRootPane()
+                ->FindPaneByName(*pane, true)
+                ->SetVisible(false);
+            pane++;
+        }
+
+        row += res::eBatteryPane_Max;
     }
 }
 
@@ -3037,7 +3063,7 @@ void HomeButtonEventHandler::onEvent(u32 id, u32 event, void* pData) {
     }
 }
 
-inline void HomeButton::startBlackOut() {
+void HomeButton::startBlackOut() {
     if (mStartBlackOutFlag) {
         return;
     }

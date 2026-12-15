@@ -22,6 +22,7 @@ public:
     void init();
     void draw();
     void update_sound();
+    void startBlackOut();
     void setAdjustFlag(int flag);
     void calc(const HBMControllerData* pController);
     HBMSelectBtnNum getSelectBtnNum();
@@ -130,8 +131,16 @@ void HBMDraw() {
     homebutton::HomeButton::getInstance()->draw();
 }
 
+int HBMGetSelectBtnNum(void) {
+    return homebutton::HomeButton::getInstance()->getSelectBtnNum();
+}
+
 void HBMSetAdjustFlag(int flag) {
     homebutton::HomeButton::getInstance()->setAdjustFlag(flag);
+}
+
+void HBMStartBlackOut() {
+    homebutton::HomeButton::getInstance()->startBlackOut();
 }
 
 void HBMCreateSound(const void* data, void* ptr, unsigned long size){

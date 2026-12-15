@@ -843,22 +843,22 @@ revolution/hbm/HBMRemoteSpk.cpp:
 	.text       start:0x805C2800 end:0x805C3120
 
 revolution/hbm/HBMAxSound.cpp:
-	.text       start:0x805C3120 end:0x805C3C70
+	.text       start:0x805C3120 end:0x805C3C50
 
 revolution/hbm/HBMCommon.cpp:
-	.text       start:0x805C3C70 end:0x805C3FA0
+	.text       start:0x805C3C50 end:0x805C3FE0
 
 revolution/hbm/HBMBase.cpp:
-	.text       start:0x805C3FA0 end:0x805CC8E0
+	.text       start:0x805C3FE0 end:0x805CC8E0
 
 nw4hbm/lyt/lyt_animation.cpp:
 	.text       start:0x805CC8E0 end:0x805CD488
 
 nw4hbm/lyt/lyt_arcResourceAccessor.cpp:
-	.text       start:0x805CD6C0 end:0x805CD870
+	.text       start:0x805CD490 end:0x805CD830
 
 nw4hbm/lyt/lyt_bounding.cpp:
-	.text       start:0x805CD870 end:0x805CD9B0
+	.text       start:0x805CD830 end:0x805CD9B0
 	.ctors      start:0x8072D3E8 end:0x8072D3EC
 
 nw4hbm/lyt/lyt_common.cpp:
@@ -881,8 +881,11 @@ nw4hbm/lyt/lyt_pane.cpp:
 	.ctors      start:0x8072D3EC end:0x8072D3F0
 
 nw4hbm/lyt/lyt_picture.cpp:
-	.text       start:0x805D3CA0 end:0x805D4260
+	.text       start:0x805D3CA0 end:0x805D4200
 	.ctors      start:0x8072D3F0 end:0x8072D3F4
+
+nw4hbm/lyt/lyt_resourceAccessor.cpp:
+	.text       start:0x805D4200 end:0x805D4260
 
 nw4hbm/lyt/lyt_textBox.cpp:
 	.text       start:0x805D4260 end:0x805D56B0
@@ -893,7 +896,7 @@ nw4hbm/lyt/lyt_window.cpp:
 	.ctors      start:0x8072D3F8 end:0x8072D3FC
 
 nw4hbm/math/math_triangular.cpp:
-	.text       start:0x805D7CE0 end:0x805D7DD0
+	.text       start:0x805D7CE0 end:0x805D7F90
 
 nw4hbm/ut/ut_binaryFileFormat.cpp:
 	.text       start:0x805D7F90 end:0x805D8010
@@ -902,56 +905,53 @@ nw4hbm/ut/ut_CharStrmReader.cpp:
 	.text       start:0x805D8010 end:0x805D8130
 
 nw4hbm/ut/ut_CharWriter.cpp:
-	.text       start:0x805D8520 end:0x805D9B2C
+	.text       start:0x805D8130 end:0x805D9B2C
 
 nw4hbm/ut/ut_Font.cpp:
 	.text       start:0x805D9B30 end:0x805D9BE0
 
 nw4hbm/ut/ut_LinkList.cpp:
-	.text       start:0x805D9BE0 end:0x805D9E10
+	.text       start:0x805D9BE0 end:0x805D9CF0
 
 nw4hbm/ut/ut_list.cpp:
-	.text       start:0x805D9E10 end:0x805D9EA0
+	.text       start:0x805D9CF0 end:0x805D9E60
 
 nw4hbm/ut/ut_ResFont.cpp:
-	.text       start:0x805D9EA0 end:0x805DA160
+	.text       start:0x805D9E60 end:0x805DA160
 
 nw4hbm/ut/ut_ResFontBase.cpp:
 	.text       start:0x805DA160 end:0x805DA7B0
 
-nw4hbm/ut/TagProcessorBase_char_.cpp:
-	.text       start:0x805DA7C0 end:0x805DAB94
-
-nw4hbm/ut/TagProcessorBase_wchar_t_.cpp:
-	.text       start:0x805DAD20 end:0x805DB0F4
+nw4hbm/ut/ut_TagProcessorBase.cpp:
+	.text       start:0x805DA7B0 end:0x805DB270
 
 nw4hbm/ut/ut_TextWriterBase.cpp:
-	.text       start:0x805DB100 end:0x805E06D4
+	.text       start:0x805DB270 end:0x805E06D4
 	.ctors      start:0x8072D3FC end:0x8072D400
 
 revolution/hbm/mix.c:
 	.text       start:0x805E06E0 end:0x805E2050
 
 revolution/hbm/syn.c:
-	.text       start:0x805E2050 end:0x805E25D0
+	.text       start:0x805E2050 end:0x805E24F0
 
 revolution/hbm/synctrl.c:
-	.text       start:0x805E25D0 end:0x805E2990
+	.text       start:0x805E24F0 end:0x805E2990
 
 revolution/hbm/synenv.c:
 	.text       start:0x805E2990 end:0x805E2D70
 
 revolution/hbm/synmix.c:
-	.text       start:0x805E2D70 end:0x805E2FC0
+	.text       start:0x805E2D70 end:0x805E2EB0
 
 revolution/hbm/synpitch.c:
-	.text       start:0x805E2FC0 end:0x805E3130
+	.text       start:0x805E2EB0 end:0x805E3130
 
 revolution/hbm/synsample.c:
-	.text       start:0x805E3130 end:0x805E3660
+	.text       start:0x805E3130 end:0x805E35B0
 
 revolution/hbm/synvoice.c:
-	.text       start:0x805E3660 end:0x805E3760
+	.text       start:0x805E35B0 end:0x805E3760
 
 revolution/hbm/seq.c:
 	.text       start:0x805E3760 end:0x805E4070

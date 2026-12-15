@@ -183,7 +183,7 @@ public:
         }
     }
 
-    inline void startBlackOut();
+    void startBlackOut();
     void setBlackOutColor(u8 r, u8 g, u8 b) {
         mFader.setColor(r, g, b);
     }
@@ -192,6 +192,7 @@ private:
     void init_battery(const HBMControllerData* pController);
     void calc_battery(int chan);
     inline void reset_battery(bool startPair = false);
+    inline void reset_batteryInit();
 
     void init_sound();
     void play_sound(int id);
