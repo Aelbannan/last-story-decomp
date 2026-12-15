@@ -10,7 +10,7 @@
 namespace Event {
 class ActionGodRay : public atn::SingletonNoStatic_Event::ActionGodRay_ {
 public:
-    virtual void vfunc0();  // slot 0 0x805630FC
+    virtual int vfunc0();  // slot 0 0x805630FC
     virtual void vfunc1();  // slot 1 0x80560E9C
 };
 }  // namespace Event

@@ -10,7 +10,7 @@
 namespace Event {
 class ActionBrightness : public atn::SingletonNoStatic_Event::ActionBrightness_ {
 public:
-    virtual void vfunc0();  // slot 0 0x805630CC
+    virtual int vfunc0();  // slot 0 0x805630CC
     virtual void vfunc1();  // slot 1 0x805616F0
 };
 }  // namespace Event

@@ -10,7 +10,7 @@
 namespace Event {
 class ActionActorMotion : public atn::SingletonNoStatic_Event::ActionActorMotion_ {
 public:
-    virtual void vfunc0();  // slot 0 0x8055A3FC
+    virtual int vfunc0();  // slot 0 0x8055A3FC
     virtual void vfunc1();  // slot 1 0x8055353C
 };
 }  // namespace Event

@@ -10,7 +10,7 @@
 namespace Event {
 class ActionMapReflect : public atn::SingletonNoStatic_Event::ActionMapReflect_ {
 public:
-    virtual void vfunc0();  // slot 0 0x805630B4
+    virtual int vfunc0();  // slot 0 0x805630B4
     virtual void vfunc1();  // slot 1 0x805628E0
 };
 }  // namespace Event

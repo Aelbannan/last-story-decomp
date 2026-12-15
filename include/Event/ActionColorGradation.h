@@ -10,7 +10,7 @@
 namespace Event {
 class ActionColorGradation : public atn::SingletonNoStatic_Event::ActionColorGradation_ {
 public:
-    virtual void vfunc0();  // slot 0 0x805630C4
+    virtual int vfunc0();  // slot 0 0x805630C4
     virtual void vfunc1();  // slot 1 0x805625A0
 };
 }  // namespace Event

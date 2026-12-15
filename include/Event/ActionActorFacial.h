@@ -10,7 +10,7 @@
 namespace Event {
 class ActionActorFacial : public atn::SingletonNoStatic_Event::ActionActorFacial_ {
 public:
-    virtual void vfunc0();  // slot 0 0x8055A3F4
+    virtual int vfunc0();  // slot 0 0x8055A3F4
     virtual void vfunc1();  // slot 1 0x80553924
 };
 }  // namespace Event

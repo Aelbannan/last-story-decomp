@@ -10,7 +10,7 @@
 namespace Event {
 class ActionMusicPlay : public atn::SingletonNoStatic_Event::ActionMusicPlay_ {
 public:
-    virtual void vfunc0();  // slot 0 0x80563114
+    virtual int vfunc0();  // slot 0 0x80563114
     virtual void vfunc1();  // slot 1 0x8056014C
 };
 }  // namespace Event

@@ -10,7 +10,7 @@
 namespace Event {
 class ActionMessageWindow : public atn::SingletonNoStatic_Event::ActionMessageWindow_ {
 public:
-    virtual void vfunc0();  // slot 0 0x80563124
+    virtual int vfunc0();  // slot 0 0x80563124
     virtual void vfunc1();  // slot 1 0x8055F328
 };
 }  // namespace Event

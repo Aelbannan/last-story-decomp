@@ -10,7 +10,7 @@
 namespace Event {
 class ActionNotify : public atn::SingletonNoStatic_Event::ActionNotify_ {
 public:
-    virtual void vfunc0();  // slot 0 0x8056312C
+    virtual int vfunc0();  // slot 0 0x8056312C
     virtual void vfunc1();  // slot 1 0x8055F040
 };
 }  // namespace Event

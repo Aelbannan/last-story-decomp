@@ -10,7 +10,7 @@
 namespace Event {
 class ActionAudioEffect : public atn::SingletonNoStatic_Event::ActionAudioEffect_ {
 public:
-    virtual void vfunc0();  // slot 0 0x8056310C
+    virtual int vfunc0();  // slot 0 0x8056310C
     virtual void vfunc1();  // slot 1 0x8056023C
 };
 }  // namespace Event

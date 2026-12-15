@@ -10,7 +10,7 @@
 namespace Event {
 class ActionLocatorHide : public atn::SingletonNoStatic_Event::ActionLocatorHide_ {
 public:
-    virtual void vfunc0();  // slot 0 0x805630BC
+    virtual int vfunc0();  // slot 0 0x805630BC
     virtual void vfunc1();  // slot 1 0x805626E8
 };
 }  // namespace Event

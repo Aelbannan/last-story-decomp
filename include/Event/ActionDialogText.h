@@ -10,7 +10,7 @@
 namespace Event {
 class ActionDialogText : public atn::SingletonNoStatic_Event::ActionDialogText_ {
 public:
-    virtual void vfunc0();  // slot 0 0x805630A4
+    virtual int vfunc0();  // slot 0 0x805630A4
     virtual void vfunc1();  // slot 1 0x80562D50
 };
 }  // namespace Event

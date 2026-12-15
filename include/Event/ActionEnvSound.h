@@ -10,7 +10,7 @@
 namespace Event {
 class ActionEnvSound : public atn::SingletonNoStatic_Event::ActionEnvSound_ {
 public:
-    virtual void vfunc0();  // slot 0 0x8056311C
+    virtual int vfunc0();  // slot 0 0x8056311C
     virtual void vfunc1();  // slot 1 0x8055FE0C
 };
 }  // namespace Event

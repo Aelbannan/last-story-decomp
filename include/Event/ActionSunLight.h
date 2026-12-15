@@ -10,7 +10,7 @@
 namespace Event {
 class ActionSunLight : public atn::SingletonNoStatic_Event::ActionSunLight_ {
 public:
-    virtual void vfunc0();  // slot 0 0x805630F4
+    virtual int vfunc0();  // slot 0 0x805630F4
     virtual void vfunc1();  // slot 1 0x80560F08
 };
 }  // namespace Event

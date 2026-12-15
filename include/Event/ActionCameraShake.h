@@ -10,7 +10,7 @@
 namespace Event {
 class ActionCameraShake : public atn::SingletonNoStatic_Event::ActionCameraShake_ {
 public:
-    virtual void vfunc0();  // slot 0 0x8055DBF0
+    virtual int vfunc0();  // slot 0 0x8055DBF0
     virtual void vfunc1();  // slot 1 0x8055B72C
 };
 }  // namespace Event

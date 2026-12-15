@@ -10,7 +10,7 @@
 namespace Event {
 class ActionActorPose : public atn::SingletonNoStatic_Event::ActionActorPose_ {
 public:
-    virtual void vfunc0();  // slot 0 0x8055A3EC
+    virtual int vfunc0();  // slot 0 0x8055A3EC
     virtual void vfunc1();  // slot 1 0x805553D8
 };
 }  // namespace Event

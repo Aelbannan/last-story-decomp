@@ -10,7 +10,7 @@
 namespace Event {
 class ActionAmbientLight : public atn::SingletonNoStatic_Event::ActionAmbientLight_ {
 public:
-    virtual void vfunc0();  // slot 0 0x805630EC
+    virtual int vfunc0();  // slot 0 0x805630EC
     virtual void vfunc1();  // slot 1 0x80560F9C
 };
 }  // namespace Event
