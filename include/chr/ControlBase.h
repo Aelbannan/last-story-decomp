@@ -55,7 +55,10 @@ struct ControlActionParam {
     int mField0C;    // +0x0C
     int mField10;    // +0x10
     float mField14;  // +0x14
-    float mField18;  // +0x18
+    union {
+        float mField18;  // +0x18
+        int mInt18;      // +0x18
+    };
     float mField1C;  // +0x1C
 };
 
@@ -101,7 +104,8 @@ public:
     int mMode540;                    // +0x540
     unsigned char pad544[8];         // +0x544
     unsigned int mFlags54C;          // +0x54C
-    unsigned char pad550[0x10];      // +0x550
+    unsigned char pad550[0xC];       // +0x550
+    int mField55C;                   // +0x55C
     int mField560;                   // +0x560
     int mField564;                   // +0x564
     float mField568;                 // +0x568
@@ -115,7 +119,9 @@ public:
     Vec3 mVec6B8;                    // +0x6B8
     unsigned char pad6C4[0x7D8 - 0x6C4];
     float mField7D8;                 // +0x7D8
-    unsigned char pad7DC[0x948 - 0x7DC];
+    unsigned char pad7DC[4];         // +0x7DC
+    int mField7E0;                   // +0x7E0
+    unsigned char pad7E4[0x948 - 0x7E4];
     float mField948;                 // +0x948
     unsigned char pad94C[0xC64 - 0x94C];
     int mFieldC64;                   // +0xC64
@@ -197,7 +203,10 @@ public:
         float mField14;  // +0x14
         int mInt14;      // +0x14 counter (OneMotion)
     };
-    float mField18;  // +0x18
+    union {
+        float mField18;  // +0x18
+        int mInt18;      // +0x18
+    };
     float mField1C;  // +0x1C
     union {
         float mField20;        // +0x20
@@ -218,8 +227,10 @@ public:
     };
     float mField2C;  // +0x2C
     unsigned char pad030[8]; // +0x30
-    unsigned char mField38;  // +0x38
-    unsigned char pad039[3]; // +0x39
+    union {
+        unsigned char mField38;  // +0x38
+        unsigned int mFlags38;   // +0x38
+    };
     float mField3C;  // +0x3C (scale read by the base OnUpdate)
 };
 

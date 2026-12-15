@@ -3,6 +3,7 @@
 extern "C" float lbl_808822EC;  // 0.0f
 extern "C" float lbl_80882314;  // -0.01f
 extern "C" void fn_8015495C(CharaTask* owner, int a, int b, int c, int d);
+extern "C" void fn_80176DFC(CharaTask* owner, int a, int b, int c);
 
 namespace chr {
 
@@ -32,6 +33,97 @@ class ControlRevivalSkelton : public ControlBase {
 public:
     void VFunc05();
 };
+
+struct DamageOwnerView {
+    unsigned char pad000[0x38];
+    unsigned int mFlags38;  // +0x38
+    unsigned char pad03C[0x55C - 0x3C];
+    int mField55C;          // +0x55C
+    int mField560;          // +0x560
+    unsigned char pad564[0x5C0 - 0x564];
+    unsigned int mFlags5C0; // +0x5C0
+    unsigned char pad5C4[0x7E0 - 0x5C4];
+    unsigned int mField7E0; // +0x7E0
+};
+
+extern "C" int fn_801AE41C(ControlBase* control) {
+    if (control->mInt14 > 0x5A) {
+        return 1;
+    }
+    CharaTaskView* owner = (CharaTaskView*)control->mOwner;
+    CondState* cond = &owner->mCond;
+    switch (control->mInt18) {
+    case 0: {
+        float value = cond->mEntry0.mValue;
+        int result = 0;
+        if (value >= fn_80097D7C(cond, 0) &&
+            ((CharaTaskView*)control->mOwner)->mField578 > lbl_80882314) {
+            result = 1;
+        }
+        return result;
+    }
+    case 3:
+        return control->mInt14 > 0xF;
+    default:
+        return 0;
+    }
+}
+
+extern "C" void fn_801AE6D4(ControlBase* control) {
+    DamageOwnerView* owner = (DamageOwnerView*)control->mOwner;
+    unsigned int flags = owner->mFlags38;
+    int a = 0;
+    if ((flags & 4) != 4) {
+        if ((flags & 1) != 1) {
+            a = 1;
+        }
+    }
+    int b = 0;
+    if (a != 0) {
+        if ((owner->mField7E0 & 0x20) != 0x20) {
+            b = 1;
+        }
+    }
+    int c = 0;
+    if (b != 0) {
+        if (!(owner->mField55C == 6 && owner->mField560 == 0x1C)) {
+            c = 1;
+        }
+    }
+    if (c != 0) {
+        owner->mFlags5C0 |= 1;
+    }
+    fn_80176DFC(control->mOwner, 0, 0, 0);
+}
+
+extern "C" int fn_801B0260(ControlBase* control) {
+    CharaTaskView* owner = (CharaTaskView*)control->mOwner;
+    CondState* cond = &owner->mCond;
+    if (control->mInt20 == 0xA || control->mInt20 == 0xC) {
+        int result = 0;
+        if (cond->mEntry0.mId == 0x30) {
+            float value = cond->mEntry0.mValue;
+            if (value >= fn_80097D7C(cond, 0)) {
+                result = 1;
+            }
+        }
+        return result;
+    }
+    float value = cond->mEntry0.mValue;
+    return value >= fn_80097D7C(cond, 0);
+}
+
+extern "C" int fn_801AF020(ControlBase* control) {
+    float zero = lbl_808822EC;
+    CharaTaskView* owner = (CharaTaskView*)control->mOwner;
+    int result = 0;
+    if (owner->mCond.mEntry0.mValue <= zero) {
+        owner->mFlags5C0 |= 1;
+        fn_8015495C(control->mOwner, 0, 1, 1, 1);
+        result = 1;
+    }
+    return result;
+}
 
 ControlDamage::~ControlDamage() {}
 

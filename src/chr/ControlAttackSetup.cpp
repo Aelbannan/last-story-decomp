@@ -43,6 +43,24 @@ public:
     ~ControlAttackNext();
 };
 
+class AttackSetupEntry {
+public:
+    virtual void First();
+    virtual void Second(int a, int b);
+};
+
+struct AttackSetupListView {
+    unsigned char pad000[0x1C];
+    unsigned int mCount;             // +0x1C
+    AttackSetupEntry* mItems[1];     // +0x20 (inline array)
+};
+
+extern "C" void fn_8018DA70(AttackSetupListView* list) {
+    for (unsigned int i = 0; i < list->mCount; ++i) {
+        list->mItems[i]->Second(1, 0);
+    }
+}
+
 class ControlAttackSetup : public ControlBase {
 public:
     ~ControlAttackSetup();
