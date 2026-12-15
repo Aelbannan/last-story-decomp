@@ -190,28 +190,30 @@ int AI_magic_guard01_2::VFunc07() {
         return 1;
     }
     int result;
-    if (lbl_807C68C0.mValue8 == 0) {
-        result = -1;
-    } else if (lbl_807C68C0.mFloat1C > (float)lbl_807C68C0.mPad38[3]) {
-        if (lbl_807C68C0.mObj20 != 0) {
-            int args[4];
-            args[0] = 0;
-            args[1] = 0;
-            args[2] = 30;
-            args[3] = (int)lbl_807C68C0.mObj20;
-            fn_8001AEDC(3, &args[3], &args[2], &args[1], &args[0]);
+    int argsElse[4];
+    int argsCond[4];
+    if (lbl_807C68C0.mValue8 != 0) {
+        if (lbl_807C68C0.mFloat1C > (float)lbl_807C68C0.mPad38[3]) {
+            if (lbl_807C68C0.mObj20 != 0) {
+                argsCond[0] = 0;
+                argsCond[1] = 0;
+                argsCond[2] = 30;
+                argsCond[3] = (int)lbl_807C68C0.mObj20;
+                fn_8001AEDC(3, &argsCond[3], &argsCond[2], &argsCond[1], &argsCond[0]);
+            }
+            lbl_807C6A40.mFlag0 = 1;
+            result = 6;
+        } else {
+            argsElse[0] = 0;
+            argsElse[1] = 0;
+            argsElse[2] = 0;
+            argsElse[3] = 0;
+            fn_8001AEDC(7, &argsElse[3], &argsElse[2], &argsElse[1], &argsElse[0]);
+            lbl_807C6A40.mFlag0 = 1;
+            result = 9;
         }
-        lbl_807C6A40.mFlag0 = 1;
-        result = 6;
     } else {
-        int args[4];
-        args[0] = 0;
-        args[1] = 0;
-        args[2] = 0;
-        args[3] = 0;
-        fn_8001AEDC(7, &args[3], &args[2], &args[1], &args[0]);
-        lbl_807C6A40.mFlag0 = 1;
-        result = 9;
+        result = -1;
     }
     if (result == 9) {
         int args[4];
