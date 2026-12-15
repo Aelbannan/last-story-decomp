@@ -55,6 +55,9 @@ atn/AABBTree.cpp:
 atn/Polynomial2Curve.cpp:
 	.text       start:0x8005D84C end:0x8005DC74
 
+atn/DrawHelper/ComDraw.cpp:
+	.text       start:0x80065060 end:0x80068DB0
+
 atn/DLAllocator.cpp:
 	.text       start:0x80084E78 end:0x80084FD8
 
