@@ -31,8 +31,47 @@ AI/Script/AI_archer_attack01.cpp:
 AI/Script/AI_em_bridge_archer.cpp:
 	.text       start:0x80023DBC end:0x800240F0
 
+AI/Script/AI_fr_follow_player.cpp:
+	.text       start:0x8002B818 end:0x8002B9D0
+
+AI/Script/AI_fr_magic_pick01.cpp:
+	.text       start:0x8002B9D0 end:0x8002C2F0
+
+AI/Script/AI_fr_runaway.cpp:
+	.text       start:0x8002D294 end:0x8002D704
+
+AI/Script/AI_fr_sword_attack01.cpp:
+	.text       start:0x8002D704 end:0x8002DF20
+
+AI/Script/AI_fr_sword_pointguard.cpp:
+	.text       start:0x8002EB20 end:0x8002EF74
+
 AI/Script/AI_fr_type005.cpp:
 	.text       start:0x8002FBD4 end:0x8003002C
+
+AI/Script/AI_fr_warppointescape.cpp:
+	.text       start:0x8003002C end:0x80030494
+
+AI/Script/AI_magic_attack01.cpp:
+	.text       start:0x80031688 end:0x80031CE0
+
+AI/Script/AI_magic_attack01_2.cpp:
+	.text       start:0x80031CE0 end:0x80032424
+
+AI/Script/AI_magic_attackstable01.cpp:
+	.text       start:0x80032DF0 end:0x80033020
+
+AI/Script/AI_magic_guard01.cpp:
+	.text       start:0x800337F4 end:0x80033F38
+
+AI/Script/AI_magic_guard01_2.cpp:
+	.text       start:0x80033F38 end:0x80034760
+
+AI/Script/AI_np_approach.cpp:
+	.text       start:0x80035274 end:0x8003574C
+
+AI/Script/AI_np_approach_plus.cpp:
+	.text       start:0x8003574C end:0x80035C20
 
 AI/Script/AI_np_follow_player.cpp:
 	.text       start:0x80035C20 end:0x80035D18
@@ -40,14 +79,47 @@ AI/Script/AI_np_follow_player.cpp:
 AI/Script/AI_np_tagger_random.cpp:
 	.text       start:0x80035D18 end:0x80035EE4
 
+AI/Script/AI_np_type001.cpp:
+	.text       start:0x80035EE4 end:0x80036148
+
+AI/Script/AI_np_type002.cpp:
+	.text       start:0x80036148 end:0x80036600
+
+AI/Script/AI_np_type003.cpp:
+	.text       start:0x80036600 end:0x80036A88
+
 AI/Script/AI_np_type004.cpp:
 	.text       start:0x80036A88 end:0x80036B34
+
+AI/Script/AI_np_type005.cpp:
+	.text       start:0x80036B34 end:0x80036CC4
+
+AI/Script/AI_np_wait_reaction.cpp:
+	.text       start:0x80036CC4 end:0x80036F8C
+
+AI/Script/AI_np_wait_reaction_minus.cpp:
+	.text       start:0x80036F8C end:0x800371E0
+
+AI/Script/AI_np_wait_reaction_minus2.cpp:
+	.text       start:0x800371E0 end:0x800374E0
+
+AI/Script/AI_np_wait_reaction_plus.cpp:
+	.text       start:0x800374E0 end:0x800377AC
+
+AI/Script/AI_quark01.cpp:
+	.text       start:0x800377AC end:0x800384DC
 
 AI/Script/AI_quark02.cpp:
 	.text       start:0x80038674 end:0x800388C4
 
 AI/Script/AI_silence_guard01.cpp:
 	.text       start:0x800388C4 end:0x80038D90
+
+AI/Script/AI_sword_guard01.cpp:
+	.text       start:0x80038D90 end:0x80039908
+
+AI/Script/AI_return_guard01.cpp:
+	.text       start:0x8003CBE0 end:0x8003CDB0
 
 atn/LH_EfpDtor.cpp:
 	.text       start:0x800440DC end:0x80044134
