@@ -586,6 +586,7 @@ config.libs.append({
 
         Object(NonMatching, "Event/ActionActorNode.cpp"),
         Object(NonMatching, "Event/ActionActorPosition.cpp"),
+        Object(NonMatching, "Event/ActionActorBehavior.cpp"),
         Object(NonMatching, "Event/ActionActorSetting.cpp"),
         Object(NonMatching, "Event/ActionAnimationPlay.cpp"),
         Object(NonMatching, "Event/ActionCameraChange.cpp"),
@@ -788,6 +789,7 @@ config.libs.append({
         Object(NonMatching, "atn/SequenceHolder/SequenceUnitParam1_const_GameLoad_bd6428fb.cpp"),
         Object(NonMatching, "atn/SoftKeyboardBase_wchar_t__0_.cpp"),
         Object(NonMatching, "atn/TextureCacheManager4x128.cpp"),
+        Object(NonMatching, "atn/TextureCacheManager8x32.cpp"),
         Object(NonMatching, "atn/ValueNode.cpp"),
         Object(NonMatching, "atn/VariableNode.cpp"),
         Object(NonMatching, "atn/net/PPDATAR.cpp"),

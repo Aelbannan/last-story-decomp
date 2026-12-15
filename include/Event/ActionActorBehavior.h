@@ -10,8 +10,8 @@
 namespace Event {
 class ActionActorBehavior : public atn::SingletonNoStatic_Event::ActionActorBehavior_ {
 public:
-    virtual void vfunc0();  // slot 0 0x80551104
-    virtual void vfunc1();  // slot 1 0x805510FC
+    virtual int vfunc0();  // slot 0 0x80551104
+    virtual int vfunc1();  // slot 1 0x805510FC
 };
 }  // namespace Event
 
