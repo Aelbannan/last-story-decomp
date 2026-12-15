@@ -735,19 +735,19 @@ asm void __shl2i(void)
 }
 
 // not present in the retail binary; kept commented out for reference
-//asm void __shr2u(void)
-//{
-//    nofralloc
-//    subfic r8,r5,32
-//    subic r9,r5,32
-//    srw r4,r4,r5
-//    slw r10,r3,r8
-//    or r4,r4,r10
-//    srw r10,r3,r9
-//    or r4,r4,r10
-//    srw r3,r3,r5
-//    blr
-//}
+asm void __shr2u(void)
+{
+    nofralloc
+    subfic r8,r5,32
+    subic r9,r5,32
+    srw r4,r4,r5
+    slw r10,r3,r8
+    or r4,r4,r10
+    srw r10,r3,r9
+    or r4,r4,r10
+    srw r3,r3,r5
+    blr
+}
 
 asm void __shr2i(void)
 {
@@ -766,57 +766,57 @@ L_802BA610:
 }
 
 // not present in the retail binary; kept commented out for reference
-//asm void __cvt_sll_dbl(void){
-//    nofralloc
-//    stwu r1,-16(r1)
-//      rlwinm. r5,r3,0,0,0
-//    beq positive
-//    subfic r4,r4,0
-//    subfze r3,r3
-//positive:
-//    or. r7,r3,r4
-//    li r6,0
-//    beq zero
-//    cntlzw r7,r3
-//    cntlzw r8,r4
-//    rlwinm r9,r7,26,0,4
-//    srawi r9,r9,31
-//    and r9,r9,r8
-//    add r7,r7,r9
-//    subfic r8,r7,32
-//    subic r9,r7,32
-//    slw r3,r3,r7
-//    srw r10,r4,r8
-//    or r3,r3,r10
-//    slw r10,r4,r9
-//    or r3,r3,r10
-//    slw r4,r4,r7
-//    sub r6,r6,r7
-//    rlwinm r7,r4,0,21,31
-//    cmpi cr0,r7,0x400
-//    addi r6,r6,1086
-//    blt noround
-//    bgt round
-//    rlwinm. r7,r4,0,20,20
-//    beq noround
-//round:
-//    addic r4,r4,0x0800
-//    addze r3,r3
-//    addze r6,r6
-//noround:
-//    rlwinm r4,r4,21,0,31
-//    rlwimi r4,r3,21,0,10
-//    rlwinm r3,r3,21,12,31
-//    rlwinm r6,r6,20,0,11
-//    or r3,r6,r3
-//    or r3,r5,r3
-//zero:
-//    stw r3,8(r1)
-//    stw r4,12(r1)
-//    lfd f1,8(r1)
-//    addi r1,r1,16
-//    blr
-//}
+asm void __cvt_sll_dbl(void){
+    nofralloc
+    stwu r1,-16(r1)
+      rlwinm. r5,r3,0,0,0
+    beq positive
+    subfic r4,r4,0
+    subfze r3,r3
+positive:
+    or. r7,r3,r4
+    li r6,0
+    beq zero
+    cntlzw r7,r3
+    cntlzw r8,r4
+    rlwinm r9,r7,26,0,4
+    srawi r9,r9,31
+    and r9,r9,r8
+    add r7,r7,r9
+    subfic r8,r7,32
+    subic r9,r7,32
+    slw r3,r3,r7
+    srw r10,r4,r8
+    or r3,r3,r10
+    slw r10,r4,r9
+    or r3,r3,r10
+    slw r4,r4,r7
+    sub r6,r6,r7
+    rlwinm r7,r4,0,21,31
+    cmpi cr0,r7,0x400
+    addi r6,r6,1086
+    blt noround
+    bgt round
+    rlwinm. r7,r4,0,20,20
+    beq noround
+round:
+    addic r4,r4,0x0800
+    addze r3,r3
+    addze r6,r6
+noround:
+    rlwinm r4,r4,21,0,31
+    rlwimi r4,r3,21,0,10
+    rlwinm r3,r3,21,12,31
+    rlwinm r6,r6,20,0,11
+    or r3,r6,r3
+    or r3,r5,r3
+zero:
+    stw r3,8(r1)
+    stw r4,12(r1)
+    lfd f1,8(r1)
+    addi r1,r1,16
+    blr
+}
 
 //asm void __cvt_ull_dbl(void){
 //    nofralloc
