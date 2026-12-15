@@ -823,6 +823,8 @@ config.libs.append({
         Object(NonMatching, "chr/ControlRide.cpp"),
         Object(NonMatching, "chr/ControlBreakOpen.cpp"),
         Object(NonMatching, "chr/ControlRelease.cpp"),
+        Object(NonMatching, "chr/ControlShoot.cpp"),
+        Object(NonMatching, "chr/ControlDropDownQuadruped.cpp"),
         Object(NonMatching, "chr/ControlWarp.cpp"),
         Object(NonMatching, "gmk/ItemSlotTextCache.cpp"),
         Object(NonMatching, "gmk/ItemSlotAnimeBuffer.cpp", extra_cflags=['-use_lmw_stmw on']),

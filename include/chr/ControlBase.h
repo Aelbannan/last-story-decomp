@@ -97,7 +97,9 @@ public:
 
     unsigned char pad004[0x48 - 4];
     CharaTask* mLink48;              // +0x48
-    unsigned char pad04C[0xB0 - 0x4C];
+    unsigned char pad04C[4];
+    int mField50;                    // +0x50
+    unsigned char pad054[0xB0 - 0x54];
     CondState mCond;                 // +0xB0, size 0x478
     Vec3 mPos528;                    // +0x528
     Vec3 mVec534;                    // +0x534
@@ -144,6 +146,8 @@ public:
         unsigned char pad018[0x20];
         float mField38;
     } mSub10D8;  // +0x10D8 (reset by fn_80129A48)
+    unsigned char pad1114[0x12A4 - 0x1114];
+    unsigned int mFlags12A4;         // +0x12A4
 };
 
 // Global game object reached through the sdata pointers below
