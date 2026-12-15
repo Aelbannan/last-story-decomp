@@ -185,8 +185,8 @@ int AI_em_scout::VFunc14() {
     } else {
         value = (int)fn_8001AD80(obj0, obj20);
     }
-    lbl_807C6A40.mFlag0 = 1;
     lbl_807C6A40.mValue3C = value;
+    lbl_807C6A40.mFlag0 = 1;
     int result = AiScriptEnterStep();
     if (result == 1) {
         int args[4];
