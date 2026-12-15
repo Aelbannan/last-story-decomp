@@ -829,6 +829,8 @@ config.libs.append({
         Object(NonMatching, "gmk/RotaryRoom.cpp", extra_cflags=['-use_lmw_stmw on', '-str reuse,pool,readonly']),
         Object(NonMatching, "gmk/TodomeCountUp.cpp", extra_cflags=['-use_lmw_stmw on', '-str reuse,pool,readonly']),
         Object(NonMatching, "gmk/RandomMerchant.cpp", extra_cflags=['-use_lmw_stmw on', '-str reuse,pool,readonly']),
+        Object(NonMatching, "gmk/GmkChara.cpp", extra_cflags=['-use_lmw_stmw on', '-str reuse,pool,readonly']),
+        Object(NonMatching, "gmk/CharaObj.cpp", extra_cflags=['-use_lmw_stmw on', '-str reuse,pool,readonly']),
         Object(NonMatching, "chr/family/ControlCdnFamily.cpp"),
         Object(NonMatching, "chr/family/ControlAbsorbedThreadFamily.cpp"),
         Object(NonMatching, "chr/family/ControlDamageFamily.cpp"),
