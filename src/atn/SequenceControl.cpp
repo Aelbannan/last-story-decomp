@@ -2,7 +2,6 @@
 
 extern "C" atn::SequenceUnitHandle* fn_800C3E84(atn::SequenceUnitList*, atn::SequenceUnitHandle*);
 extern "C" atn::SequenceUnitHandle* fn_800C3FB0(atn::SequenceUnitList*, int);
-extern "C" void fn_800D1E9C(atn::SequenceControl*, int);
 extern "C" void fn_800D3F28(atn::SequenceControl*, atn::SequenceHolder::SequenceUnitBase*);
 
 atn::SequenceControl* gSequenceControl;
@@ -11,7 +10,6 @@ namespace atn {
 
 SequenceControl::~SequenceControl() {
     gSequenceControl = 0;
-    fn_800D1E9C(this, 0);
 }
 
 int SequenceControl::IsEnabled() {

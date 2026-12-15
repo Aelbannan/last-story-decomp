@@ -1,6 +1,7 @@
 #ifndef ATN_SEQUENCECONTROL_H
 #define ATN_SEQUENCECONTROL_H
 
+#include "atn/Task.h"
 #include "atn/SequenceHolder/SequenceUnitBase.h"
 
 namespace atn {
@@ -22,7 +23,7 @@ extern atn::SequenceControl* gSequenceControl;
 
 namespace atn {
 
-class SequenceControl {
+class SequenceControl : public Task {
 public:
     virtual ~SequenceControl();
     virtual int IsEnabled();
@@ -31,7 +32,7 @@ public:
     virtual void ClearCurrent(SequenceHolder::SequenceUnitBase* unit);
 
 private:
-    char mPad[0x44];
+    // fields begin after atn::Task base (sizeof(Task) == 0x48)
     SequenceHolder::SequenceUnitBase* mCurrent;
     SequenceUnitList* mList;
     SequenceUnitHandle* mField50;

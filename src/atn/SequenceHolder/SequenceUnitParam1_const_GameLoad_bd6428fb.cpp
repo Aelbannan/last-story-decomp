@@ -7,17 +7,11 @@ FunctionObject::~FunctionObject() {
     if (mManager != 0) {
         if (mManager->destroy != 0) {
             mManager->destroy(&mStorage, &mStorage, 1);
-        } else {
-            mManager = 0;
         }
+        mManager = 0;
     }
 }
 
-}  // namespace SequenceHolder
-}  // namespace atn
-
-namespace atn {
-namespace SequenceHolder {
 namespace SequenceUnitParam1_const_GameLoadTask {
 
 Option_::~Option_() {}

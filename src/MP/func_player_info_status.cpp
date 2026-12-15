@@ -40,6 +40,22 @@ int func_player_info_status::Deserialize(unsigned char* dst, unsigned char* arg,
 
 int func_player_info_status::GetPayloadSize() const { return 60; }  // 0x80500D14
 
+void func_player_info_status::Serialize(unsigned char* dst, const unsigned char* src) {
+    if (src != 0) {
+        memcpy(&dst[0x00], &src[0x00], 4);
+        memcpy(&dst[0x04], &src[0x04], 4);
+        memcpy(&dst[0x08], &src[0x08], 4);
+        memcpy(&dst[0x0C], &src[0x0C], 4);
+        memcpy(&dst[0x10], &src[0x10], 4);
+        memcpy(&dst[0x14], &src[0x14], 4);
+        memcpy(&dst[0x18], &src[0x18], 4);
+        memcpy(&dst[0x1C], &src[0x1C], 4);
+        memcpy(&dst[0x20], &src[0x20], 4);
+        memcpy(&dst[0x24], &src[0x44], 0x10);
+        memcpy(&dst[0x34], &src[0x54], 8);
+    }
+}  // 0x80500D1C
+
 
 int func_player_info_status::GetMessageId() const { return 22; }  // 0x80500E08
 int func_player_info_status::GetFlag() const { return 1; }  // 0x80500E10

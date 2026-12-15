@@ -6,8 +6,23 @@ namespace SequenceHolder {
 
 class SequenceUnitBase {
 public:
-    virtual ~SequenceUnitBase();
+    virtual ~SequenceUnitBase() {}
     virtual int GetPriority();
+};
+
+struct StoredFunctor {
+    unsigned char mData[0x10];
+};
+
+struct FunctorManager {
+    void (*destroy)(StoredFunctor* self, StoredFunctor* other, int mode);
+};
+
+struct FunctionObject {
+    FunctorManager* mManager;
+    StoredFunctor mStorage;
+
+    ~FunctionObject();
 };
 
 }  // namespace SequenceHolder

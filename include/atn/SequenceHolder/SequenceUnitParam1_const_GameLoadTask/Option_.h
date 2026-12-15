@@ -7,20 +7,6 @@
 namespace atn {
 namespace SequenceHolder {
 
-struct StoredFunctor {
-    unsigned char mData[0x10];
-};
-
-struct FunctorManager {
-    void (*destroy)(StoredFunctor* self, StoredFunctor* other, int mode);
-};
-
-struct FunctionObject {
-    FunctorManager* mManager;
-    StoredFunctor mStorage;
-
-    ~FunctionObject();
-};
 
 namespace SequenceUnitParam1_const_GameLoadTask {
 class Option_ : public atn::SequenceHolder::SequenceUnitBase {
