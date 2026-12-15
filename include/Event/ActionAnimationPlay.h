@@ -30,18 +30,29 @@ struct AnimationPlayParam {
     int mCount;
 };
 
+struct AnimationPlaySubFlags {
+    unsigned int mPad: 3;
+    unsigned int mField28: 1;
+    unsigned int mRest: 28;
+};
+
+union AnimationPlaySubFC {
+    int fieldFC;
+    AnimationPlaySubFlags flags;
+};
+
 struct AnimationPlaySub {
     unsigned char pad0[0x48];
     float fieldA0;
     unsigned char pad4C[0x58];
-    int fieldFC;
+    AnimationPlaySubFC fieldFC;
     float field100;
     float field104;
 };
 
 struct AnimationPlayObject {
     unsigned char pad0[0x38];
-    unsigned int mFlags;
+    volatile unsigned int mFlags;
     unsigned char pad3C[0x1C];
     AnimationPlaySub mSub;
 };
@@ -65,8 +76,8 @@ public:
     virtual int vfunc1(AnimationPlayParam* param, int mode);
 };
 
-extern float lbl_80887EB8;
-extern float lbl_80887EB4;
+extern "C" float lbl_80887EB8;
+extern "C" float lbl_80887EB4;
 
 }  // namespace Event
 

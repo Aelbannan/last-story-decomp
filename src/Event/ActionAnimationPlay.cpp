@@ -17,16 +17,17 @@ static inline AnimationPlayEntry* GetEntry(AnimationPlayParam* param, int index)
 }
 
 int ActionAnimationPlay::vfunc0(AnimationPlayParam* param) {
+    AnimationPlayItem* found;
     fn_805381A4(param);
     AnimationPlayRoot* root = fn_805381CC(param);
-    int entry0 = GetEntry(param, 0)->mValue;
-    AnimationPlayItem* found;
+    AnimationPlayEntry* entry = GetEntry(param, 0);
+    int entry0 = entry->mValue;
     for (int i = 0; i < root->mItemCount; i++) {
-        found = &root->mItems[i];
-        if (entry0 != found->mId) {
-            continue;
+        AnimationPlayItem* item = &root->mItems[i];
+        if (item->mId == entry0) {
+            found = item;
+            goto matched;
         }
-        goto matched;
     }
     found = 0;
 
@@ -36,9 +37,15 @@ matched:
         AnimationPlayObject* obj = found->mObject;
         if (global != 0) {
             int result = fn_800A58D0(global, 0);
-            float amount = result == 0 ? lbl_80887EB8 : lbl_80887EB4;
-            int id = fn_800DC6B4(lbl_8075FAF8 + 9);
-            fn_801FECE0(&obj->mSub, id, amount);
+            const char* name = lbl_8075FAF8 + 9;
+            AnimationPlaySub* sub = &obj->mSub;
+            float amount;
+            if (result != 0) {
+                amount = lbl_80887EB4;
+            } else {
+                amount = lbl_80887EB8;
+            }
+            fn_801FECE0(sub, fn_800DC6B4(name), amount);
         }
     }
     return 0;
@@ -54,11 +61,11 @@ int ActionAnimationPlay::vfunc1(AnimationPlayParam* param, int mode) {
         int entry2 = GetEntry(param, 2)->mValue;
         AnimationPlayItem* found;
         for (int i = 0; i < root->mItemCount; i++) {
-            found = &root->mItems[i];
-            if (entry0 != found->mId) {
-                continue;
+            AnimationPlayItem* item = &root->mItems[i];
+            if (entry0 == item->mId) {
+                found = item;
+                goto matched0;
             }
-            goto matched0;
         }
         found = 0;
 
@@ -74,7 +81,7 @@ int ActionAnimationPlay::vfunc1(AnimationPlayParam* param, int mode) {
                 obj->mSub.field100 = obj->mSub.fieldA0;
             }
             obj->mSub.field104 = value1;
-            obj->mSub.fieldFC = (obj->mSub.fieldFC & ~0x10000000) | ((entry2 << 28) & 0x10000000);
+            obj->mSub.fieldFC.flags.mField28 = entry2;
         }
         break;
     }
@@ -85,11 +92,11 @@ int ActionAnimationPlay::vfunc1(AnimationPlayParam* param, int mode) {
         int entry0 = GetEntry(param, 0)->mValue;
         AnimationPlayItem* found;
         for (int i = 0; i < root->mItemCount; i++) {
-            found = &root->mItems[i];
-            if (entry0 != found->mId) {
-                continue;
+            AnimationPlayItem* item = &root->mItems[i];
+            if (entry0 == item->mId) {
+                found = item;
+                goto matched1;
             }
-            goto matched1;
         }
         found = 0;
 

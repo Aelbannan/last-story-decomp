@@ -145,8 +145,7 @@ void Actor::vfunc1() {
     case 1:
         if (flag != 0) {
             for (int i = 0; i < mEntryCount; i++) {
-                ActorEquipEntry* entry = &mEntries[i];
-                fn_8014F4FC(mObject->mInner, entry->mField0, entry->mField4);
+                fn_8014F4FC(mObject->mInner, mEntries[i].mField0, mEntries[i].mField4);
             }
             fn_800D2338(mObject);
             mObject = 0;
@@ -182,16 +181,17 @@ int Actor::vfunc2() {
                 }
             }
         }
-        return 0;
+        break;
     case 3:
-        if (CheckEffectActive__3gmkFPQ23atn4Task(mObject->mInner) != 0) {
-            return 0;
+        if (CheckEffectActive__3gmkFPQ23atn4Task(mObject->mInner) == 0) {
+            return 1;
         }
-        return 1;
+        break;
     case 4:
         return 1;
     default:
         return 1;
     }
+    return 0;
 }
 }  // namespace Event

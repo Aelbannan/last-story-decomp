@@ -27,14 +27,16 @@ int ActionMoviePlay::vfunc0(MoviePlayParam* param, int mode) {
     (void)mode;
     MoviePlayRoot* root = fn_805381CC(param);
     int entry0 = GetEntry(param, 0)->mValue;
-    MoviePlayItem* found = 0;
+    MoviePlayItem* found;
     for (int i = 0; i < root->mItemCount; i++) {
         MoviePlayItem* item = &root->mItems[i];
         if (entry0 == item->mId) {
             found = item;
-            break;
+            goto matched0;
         }
     }
+    found = 0;
+matched0:
     MoviePlayGlobal540* global = lbl_8087F540;
     if (((global->mByte2404 >> 7) & 1) == 0) {
         bool greater = global->mFloatValue > lbl_80887EB8;
@@ -60,14 +62,16 @@ int ActionMoviePlay::vfunc1(MoviePlayParam* param, int mode) {
         int entry0 = GetEntry(param, 0)->mValue;
         int entry2 = GetEntry(param, 2)->mValue;
         float entry3 = GetEntry(param, 3)->mFloatValue;
-        MoviePlayItem* found = 0;
+        MoviePlayItem* found;
         for (int i = 0; i < root->mItemCount; i++) {
             MoviePlayItem* item = &root->mItems[i];
             if (entry0 == item->mId) {
                 found = item;
-                break;
+                goto matched1;
             }
         }
+        found = 0;
+    matched1:
         MoviePlayObject* object = found != 0 ? found->mSub->mObject : 0;
         if (object != 0) {
             if (entry2 != 0) {
@@ -112,14 +116,16 @@ int ActionMoviePlay::vfunc1(MoviePlayParam* param, int mode) {
         if (param->mField1C > 0) {
             MoviePlayRoot* root = fn_805381CC(param);
             int entry0 = GetEntry(param, 0)->mValue;
-            MoviePlayItem* found = 0;
+            MoviePlayItem* found;
             for (int i = 0; i < root->mItemCount; i++) {
                 MoviePlayItem* item = &root->mItems[i];
                 if (entry0 == item->mId) {
                     found = item;
-                    break;
+                    goto matched2;
                 }
             }
+            found = 0;
+        matched2:
             if (found != 0) {
                 MoviePlayObject* object = found->mSub->mObject;
                 if (object != 0) {
@@ -134,14 +140,16 @@ int ActionMoviePlay::vfunc1(MoviePlayParam* param, int mode) {
     case 5: {
         MoviePlayRoot* root = fn_805381CC(param);
         int entry0 = GetEntry(param, 0)->mValue;
-        MoviePlayItem* found = 0;
+        MoviePlayItem* found;
         for (int i = 0; i < root->mItemCount; i++) {
             MoviePlayItem* item = &root->mItems[i];
             if (entry0 == item->mId) {
                 found = item;
-                break;
+                goto matched3;
             }
         }
+        found = 0;
+    matched3:
         if (found != 0) {
             MoviePlayObject* object = found->mSub->mObject;
             if (object != 0 && object->mState == 4) {

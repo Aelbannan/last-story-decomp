@@ -11,7 +11,8 @@ int ActionActorPosition::vfunc0(PositionNode* node) {
     int field18 = node->field18;
     int field10 = node->field10;
     PositionRef* ref = fn_805381CC(node);
-    float value = (float)(field10 + field18) - ref->field198;
+    float value = (float)(field10 + field18);
+    value -= ref->field198;
     if (value < lbl_8087F540->fieldB4) {
         value = lbl_80887E30;
     }

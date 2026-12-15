@@ -20,7 +20,8 @@ static inline float GetParamFloat(SettingNode* node, int index) {
 int ActionCameraSetting::Update(SettingNode* node) {
     SettingCameraRef* ref = fn_805381A4(node);
     SettingCameraRef* cam = fn_805381CC(node);
-    float diff = (float)(node->field10 + node->field18) - cam->field198;
+    float diff = (float)(node->field10 + node->field18);
+    diff -= cam->field198;
     float factor;
     if (diff > lbl_80887E78) {
         factor = lbl_8087F540->fieldB4 / diff;
@@ -44,10 +45,8 @@ int ActionCameraSetting::Update(SettingNode* node) {
         float current = slot->sub.field54;
         slot->sub.field54 = factor * (value2 - current) + current;
     }
-    if (lbl_80887E78 != GetParamFloat(node, 3)) {
-    }
-    if (lbl_80887E78 != GetParamFloat(node, 4)) {
-    }
+    lbl_80887E78 != GetParamFloat(node, 3);
+    lbl_80887E78 != GetParamFloat(node, 4);
     return 0;
 }
 
