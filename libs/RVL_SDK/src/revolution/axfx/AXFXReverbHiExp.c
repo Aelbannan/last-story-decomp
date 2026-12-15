@@ -15,10 +15,10 @@ static u32 __FilterSizeTable[7][8] = {{1789, 1999, 2333, 433, 149, 47, 73, 67}, 
                                       {1531, 1847, 2297, 563, 179, 47, 73, 67}, {1823, 2357, 2693, 571, 137, 47, 73, 67},
                                       {1823, 2357, 2693, 571, 179, 47, 73, 67}};
 
-static BOOL __AllocDelayLine(AXFX_REVERBHI_EXP* reverb);
-static void __FreeDelayLine(AXFX_REVERBHI_EXP* reverb);
-static void __BzeroDelayLines(AXFX_REVERBHI_EXP* reverb);
-static BOOL __InitParams(AXFX_REVERBHI_EXP* reverb);
+static BOOL AXFXReverbHiExpAllocDelayLine(AXFX_REVERBHI_EXP* reverb);
+static void AXFXReverbHiExpFreeDelayLine(AXFX_REVERBHI_EXP* reverb);
+static void AXFXReverbHiExpBzeroDelayLines(AXFX_REVERBHI_EXP* reverb);
+static BOOL AXFXReverbHiExpInitParams(AXFX_REVERBHI_EXP* reverb);
 
 BOOL AXFXReverbHiExpInit(AXFX_REVERBHI_EXP* reverb) {
     u32 ch, i;
@@ -49,15 +49,15 @@ BOOL AXFXReverbHiExpInit(AXFX_REVERBHI_EXP* reverb) {
         reverb->lastAllpassMaxLength[ch] = __FilterSizeTable[6][5 + ch];
     }
 
-    result = __AllocDelayLine(reverb);
+    result = AXFXReverbHiExpAllocDelayLine(reverb);
     if (result == FALSE) {
         AXFXReverbHiExpShutdown(reverb);
         OSRestoreInterrupts(mask);
         return FALSE;
     }
 
-    __BzeroDelayLines(reverb);
-    result = __InitParams(reverb);
+    AXFXReverbHiExpBzeroDelayLines(reverb);
+    result = AXFXReverbHiExpInitParams(reverb);
     if (result == FALSE) {
         AXFXReverbHiExpShutdown(reverb);
         OSRestoreInterrupts(mask);
@@ -72,7 +72,7 @@ BOOL AXFXReverbHiExpInit(AXFX_REVERBHI_EXP* reverb) {
 void AXFXReverbHiExpShutdown(AXFX_REVERBHI_EXP* reverb) {
     BOOL mask = OSDisableInterrupts();
     reverb->active |= 1;
-    __FreeDelayLine(reverb);
+    AXFXReverbHiExpFreeDelayLine(reverb);
     OSRestoreInterrupts(mask);
 }
 
@@ -229,7 +229,7 @@ void AXFXReverbHiExpCallback(AXFX_BUFFERUPDATE* bufferUpdate, AXFX_REVERBHI_EXP*
     }
 }
 
-static BOOL __AllocDelayLine(AXFX_REVERBHI_EXP* reverb) {
+static BOOL AXFXReverbHiExpAllocDelayLine(AXFX_REVERBHI_EXP* reverb) {
     u32 ch, i;
 
     for (ch = 0; ch < 3; ch++) {
@@ -265,7 +265,7 @@ static BOOL __AllocDelayLine(AXFX_REVERBHI_EXP* reverb) {
     return TRUE;
 }
 
-static void __BzeroDelayLines(AXFX_REVERBHI_EXP* reverb) {
+static void AXFXReverbHiExpBzeroDelayLines(AXFX_REVERBHI_EXP* reverb) {
     u32 ch, i;
 
     for (ch = 0; ch < 3; ch++) {
@@ -295,7 +295,7 @@ static void __BzeroDelayLines(AXFX_REVERBHI_EXP* reverb) {
     }
 }
 
-static void __FreeDelayLine(AXFX_REVERBHI_EXP* reverb) {
+static void AXFXReverbHiExpFreeDelayLine(AXFX_REVERBHI_EXP* reverb) {
     u32 ch, i;
 
     for (ch = 0; ch < 3; ch++) {
@@ -330,7 +330,7 @@ static void __FreeDelayLine(AXFX_REVERBHI_EXP* reverb) {
     }
 }
 
-static BOOL __InitParams(AXFX_REVERBHI_EXP* reverb) {
+static BOOL AXFXReverbHiExpInitParams(AXFX_REVERBHI_EXP* reverb) {
     u32 ch, i;
 
     if (reverb->earlyMode >= 8)

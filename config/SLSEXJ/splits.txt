@@ -1242,13 +1242,16 @@ revolution/bte/gki/gki_ppc.c:
 	.text       start:0x80628000 end:0x80628304
 
 revolution/bte/hci/hcisu_h2.c:
-	.text       start:0x80628330 end:0x806289CC
+	.text       start:0x80628310 end:0x806289CC
 
 revolution/bte/hci/uusb_ppc.c:
 	.text       start:0x806289D0 end:0x80629644
 
 revolution/bte/main/bte_hcisu.c:
-	.text       start:0x80629650 end:0x80629704
+	.text       start:0x80629650 end:0x80629720
+
+revolution/bte/main/bte_init.c:
+	.text       start:0x80629720 end:0x80629750
 
 revolution/bte/main/bte_logmsg.c:
 	.text       start:0x80629750 end:0x806298F0
@@ -1257,22 +1260,25 @@ revolution/bte/main/bte_main.c:
 	.text       start:0x806298F0 end:0x80629A60
 
 revolution/bte/main/btu_task1.c:
-	.text       start:0x80629A60 end:0x80629E90
+	.text       start:0x80629A60 end:0x80629EA4
 
 revolution/bte/bta/sys/bd.c:
 	.text       start:0x80629EA4 end:0x80629F78
 
 revolution/bte/bta/sys/bta_sys_conn.c:
-	.text       start:0x80629FA8 end:0x8062A1CC
+	.text       start:0x80629F78 end:0x8062A1CC
 
 revolution/bte/bta/sys/bta_sys_main.c:
-	.text       start:0x8062A1CC end:0x8062A408
+	.text       start:0x8062A1CC end:0x8062A410
 
 revolution/bte/bta/sys/ptim.c:
 	.text       start:0x8062A410 end:0x8062A5F0
 
+revolution/bte/bta/sys/utl.c:
+	.text       start:0x8062A5F0 end:0x8062A634
+
 revolution/bte/bta/dm/bta_dm_act.c:
-	.text       start:0x8062A7F4 end:0x8062C900
+	.text       start:0x8062A634 end:0x8062C970
 
 revolution/bte/bta/dm/bta_dm_api.c:
 	.text       start:0x8062C970 end:0x8062CDDC
@@ -1296,46 +1302,52 @@ revolution/bte/bta/hh/bta_hh_utils.c:
 	.text       start:0x8062F9C4 end:0x8062FD70
 
 revolution/bte/stack/btm/btm_acl.c:
-	.text       start:0x8062FD70 end:0x80631EA8
+	.text       start:0x8062FD70 end:0x80631AB4
 
 revolution/bte/stack/btm/btm_dev.c:
-	.text       start:0x80631EA8 end:0x80631FE8
+	.text       start:0x80631AB4 end:0x80632180
 
 revolution/bte/stack/btm/btm_devctl.c:
 	.text       start:0x80632180 end:0x80633B08
 
 revolution/bte/stack/btm/btm_discovery.c:
-	.text       start:0x80633B08 end:0x80633C38
+	.text       start:0x80633B08 end:0x80633C3C
 
 revolution/bte/stack/btm/btm_inq.c:
-	.text       start:0x80633C38 end:0x806356D4
+	.text       start:0x80633C3C end:0x806356D4
 
 revolution/bte/stack/btm/btm_main.c:
 	.text       start:0x806356D4 end:0x80635730
 
 revolution/bte/stack/btm/btm_pm.c:
-	.text       start:0x80635730 end:0x806365E4
+	.text       start:0x80635730 end:0x806363C4
 
 revolution/bte/stack/btm/btm_sco.c:
-	.text       start:0x806365E4 end:0x806371FC
+	.text       start:0x806363C4 end:0x806371FC
 
 revolution/bte/stack/btm/btm_sec.c:
-	.text       start:0x80637318 end:0x8063A1C0
+	.text       start:0x806371FC end:0x8063A1C0
 
 revolution/bte/stack/btu/btu_hcif.c:
-	.text       start:0x8063A778 end:0x8063B41C
+	.text       start:0x8063A1C0 end:0x8063B41C
 
 revolution/bte/stack/btu/btu_init.c:
 	.text       start:0x8063B41C end:0x8063B494
+
+revolution/bte/stack/wbt/wbt_ext.c:
+	.text       start:0x8063B494 end:0x8063B574
+
+revolution/bte/stack/gap/gap_api.c:
+	.text       start:0x8063B574 end:0x8063B5D4
 
 revolution/bte/stack/gap/gap_conn.c:
 	.text       start:0x8063B5D4 end:0x8063C110
 
 revolution/bte/stack/gap/gap_utils.c:
-	.text       start:0x8063C300 end:0x8063C72C
+	.text       start:0x8063C110 end:0x8063C72C
 
 revolution/bte/stack/hcic/hcicmds.c:
-	.text       start:0x8063C72C end:0x8063ED54
+	.text       start:0x8063C72C end:0x8063EE48
 
 revolution/bte/stack/hid/hidd_api.c:
 	.text       start:0x8063EE48 end:0x8063EEB0
@@ -1350,19 +1362,22 @@ revolution/bte/stack/hid/hidd_pm.c:
 	.text       start:0x8063F038 end:0x8063F3B4
 
 revolution/bte/stack/hid/hidh_api.c:
-	.text       start:0x8063F8CC end:0x80640134
+	.text       start:0x8063F3B4 end:0x80640134
 
 revolution/bte/stack/hid/hidh_conn.c:
-	.text       start:0x80640134 end:0x80642310
+	.text       start:0x80640134 end:0x80642174
 
 revolution/bte/stack/l2cap/l2c_api.c:
-	.text       start:0x80642310 end:0x80642D3C
+	.text       start:0x80642174 end:0x80642D40
 
 revolution/bte/stack/l2cap/l2c_csm.c:
-	.text       start:0x80642D40 end:0x8064465C
+	.text       start:0x80642D40 end:0x8064421C
 
 revolution/bte/stack/l2cap/l2c_link.c:
-	.text       start:0x8064465C end:0x806453A8
+	.text       start:0x8064421C end:0x806453A8
+
+revolution/bte/stack/l2cap/l2c_main.c:
+	.text       start:0x806453A8 end:0x806463D8
 
 revolution/bte/stack/l2cap/l2c_utils.c:
 	.text       start:0x806463D8 end:0x8064829C
@@ -1371,13 +1386,16 @@ revolution/bte/stack/rfcomm/port_api.c:
 	.text       start:0x8064829C end:0x806482EC
 
 revolution/bte/stack/rfcomm/port_rfc.c:
-	.text       start:0x806482EC end:0x8064945C
+	.text       start:0x806482EC end:0x806496E8
 
 revolution/bte/stack/rfcomm/port_utils.c:
-	.text       start:0x80649864 end:0x80649AF4
+	.text       start:0x806496E8 end:0x80649CC0
 
 revolution/bte/stack/rfcomm/rfc_l2cap_if.c:
-	.text       start:0x80649D3C end:0x8064A5F4
+	.text       start:0x80649CC0 end:0x8064A5F4
+
+revolution/bte/stack/rfcomm/rfc_mx_fsm.c:
+	.text       start:0x8064A5F4 end:0x8064B238
 
 revolution/bte/stack/rfcomm/rfc_port_fsm.c:
 	.text       start:0x8064B238 end:0x8064C3D8
@@ -1385,20 +1403,26 @@ revolution/bte/stack/rfcomm/rfc_port_fsm.c:
 revolution/bte/stack/rfcomm/rfc_port_if.c:
 	.text       start:0x8064C3D8 end:0x8064C904
 
+revolution/bte/stack/rfcomm/rfc_ts_frames.c:
+	.text       start:0x8064C904 end:0x8064DF4C
+
 revolution/bte/stack/rfcomm/rfc_utils.c:
 	.text       start:0x8064DF4C end:0x8064E72C
 
 revolution/bte/stack/sdp/sdp_api.c:
-	.text       start:0x8064EAA4 end:0x8064F594
+	.text       start:0x8064E72C end:0x8064F594
 
 revolution/bte/stack/sdp/sdp_db.c:
-	.text       start:0x8064F594 end:0x8064F924
+	.text       start:0x8064F594 end:0x80650260
 
 revolution/bte/stack/sdp/sdp_discovery.c:
-	.text       start:0x8065034C end:0x806514D8
+	.text       start:0x80650260 end:0x806514D8
 
 revolution/bte/stack/sdp/sdp_main.c:
-	.text       start:0x80651B84 end:0x80652044
+	.text       start:0x806514D8 end:0x80652044
+
+revolution/bte/stack/sdp/sdp_server.c:
+	.text       start:0x80652044 end:0x80652D54
 
 revolution/bte/stack/sdp/sdp_utils.c:
 	.text       start:0x80652D54 end:0x80653D94
