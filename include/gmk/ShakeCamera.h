@@ -2,6 +2,7 @@
 #define GMK_SHAKECAMERA_H
 
 #include "GimmickCommon.h"
+#include "gmk/PlayEffectPart.h"
 
 namespace gmk {
 
@@ -60,23 +61,15 @@ struct ShakeCameraGlobal2 {
     float mField34CC; // +0x34CC
 };
 
-extern ShakeCameraGlobal* gShakeCameraGlobal;
-extern ShakeCameraGlobal2* gShakeCameraGlobal2;
+extern "C" ShakeCameraGlobal* lbl_8087F430;
+extern "C" ShakeCameraGlobal2* lbl_8087EFE8;
 extern atn::Task* gShakeCameraScriptObject;
 
-double SqrtFloat(double x);
 int GetScriptParamInt(atn::Task* obj, const char* name, int* dest, int a, int def, int c, int d, int e);
 int GetScriptParamFloat(atn::Task* obj, const char* name, float* dest, float minF, float maxF, float defF, int a, int b);
 atn::Task* GetScriptObject(atn::Task* arg, char* nameBuf);
 
-struct ShakeSoundParam {
-    unsigned int mField00;
-    unsigned int mField04;
-};
-
-void PlayShakeSound(ShakeSoundParam* param, const char* name, int a, int b);
-void SetShakeSoundPitch(ShakeSoundParam* param, float pitch, int a);
-void DestroyShakeSound(ShakeSoundParam* param, int a);
+typedef PlayEffectSub ShakeSoundParam;
 
 } // namespace gmk
 

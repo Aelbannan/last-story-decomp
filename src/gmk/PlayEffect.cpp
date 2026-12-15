@@ -104,9 +104,7 @@ void PlayEffect::Slot6() {
 
     do {
         token = fn_8005B9CC(&csv);
-        if (token[0] == ';') {
-            break;
-        }
+        if (token[0] != ';') {
         if (strcmp(token, lbl_807523B0 + 1) == 0) {
             atn::Task* effect = fn_80084320(0x3D0, 0xC, lbl_807523B0, lbl_807523B0, 0);
             if (effect != 0) {
@@ -145,6 +143,7 @@ void PlayEffect::Slot6() {
             }
         } else if (strcmp(token, lbl_807523B0 + 0x23) == 0) {
             mField170 = (strcmp(fn_8005B9CC(&csv), lbl_807523B0 + 0x28) == 0) ? 3 : 1;
+        }
         }
     } while (fn_8005BBF8(&csv));
 }

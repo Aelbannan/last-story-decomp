@@ -108,9 +108,7 @@ void RainDrops::Slot6() {
 
     do {
         token = fn_8005B9CC(&csv);
-        if (token[0] == ';') {
-            break;
-        }
+        if (token[0] != ';') {
         if (strcmp(token, lbl_80753810 + 1) == 0) {
             index++;
             if (index >= 9) {
@@ -123,6 +121,7 @@ void RainDrops::Slot6() {
             if (mPtrArray[index]->mField50 != 0) {
                 fn_800B2180(mPtrArray[index]->mField54);
             }
+        }
         }
     } while (fn_8005BBF8(&csv));
 }

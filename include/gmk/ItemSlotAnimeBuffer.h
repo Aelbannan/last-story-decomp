@@ -58,7 +58,7 @@ extern ItemSlotAnimeBuffer* gItemSlotAnimeBuffer;
 
 template <>
 inline void DestroyEntries<gmk::ItemSlotAnime>(gmk::ItemSlotAnime* entries) {
-    gmk::DestroyEntryArray(entries, &gmk::ItemSlotAnimeDestroyEntry);
+    __destroy_new_array(entries, &gmk::ItemSlotAnimeDestroyEntry);
 }
 
 #endif // GMK_ITEMSLOTANIMEBUFFER_H
