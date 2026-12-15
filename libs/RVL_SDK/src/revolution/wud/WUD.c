@@ -9,7 +9,7 @@
 
 #include <string.h>
 
-#define DEBUGPrint WUD_DEBUGPrint
+#define DEBUGPrint(...) ((void)0)
 
 #define BT_VSC_NINTENDO_INSTALL_PATCH 0xFC4F
 #define BT_VSC_NINTENDO_WRITE_PATCH 0xFC4C
@@ -1577,7 +1577,7 @@ BOOL WUDIsBusy(void) {
     if (p->syncState == WUD_STATE_SYNC_START &&
         p->deleteState == WUD_STATE_DELETE_START &&
         p->stackState == WUD_STATE_STACK_INITIALIZED &&
-        p->initState == 6) {
+        p->initState == 7) {
 
         OSRestoreInterrupts(enabled);
         return FALSE;
@@ -2958,7 +2958,7 @@ void __wudInitFlushCallback(s32 result) {
     extern char lbl_8056288C[];
 
     DEBUGPrint(lbl_8056288C, result, _wcb.initState);
-    _wcb.initState = 5;
+    _wcb.initState = 6;
 }
 
 // The retail .bss block is one contiguous object behind __rvl_wudcb: the
@@ -3698,7 +3698,7 @@ BOOL __wudStartSyncDevice(u8 syncType, s8 syncLoopNum, u8 target,
         if (p->syncState == WUD_STATE_SYNC_START &&
             p->deleteState == WUD_STATE_DELETE_START &&
             p->stackState == WUD_STATE_STACK_INITIALIZED &&
-            p->initState == 6) {
+            p->initState == 7) {
             OSRestoreInterrupts(enabled);
             busy = FALSE;
         } else {
@@ -4470,7 +4470,7 @@ static inline void WUDiDeleteAllKeysProc(char* pMsg) {
         if (p->syncState == WUD_STATE_SYNC_START &&
             p->deleteState == WUD_STATE_DELETE_START &&
             p->stackState == WUD_STATE_STACK_INITIALIZED &&
-            p->initState == 6) {
+            p->initState == 7) {
 
             OSRestoreInterrupts(enabled);
             busy2 = FALSE;
@@ -4512,7 +4512,7 @@ void __wudVendorSpecificEventStackCallback(UINT8 len, UINT8* pData) {
         if (p->syncState == WUD_STATE_SYNC_START &&
             p->deleteState == WUD_STATE_DELETE_START &&
             p->stackState == WUD_STATE_STACK_INITIALIZED &&
-            p->initState == 6) {
+            p->initState == 7) {
 
             OSRestoreInterrupts(enabled);
             busy = FALSE;
@@ -4551,7 +4551,7 @@ void __wudVendorSpecificEventStackCallback(UINT8 len, UINT8* pData) {
         if (p->syncState == WUD_STATE_SYNC_START &&
             p->deleteState == WUD_STATE_DELETE_START &&
             p->stackState == WUD_STATE_STACK_INITIALIZED &&
-            p->initState == 6) {
+            p->initState == 7) {
 
             OSRestoreInterrupts(busyEnabled);
             busy = FALSE;

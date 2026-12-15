@@ -1494,7 +1494,7 @@ revolution/wpad/WPADHIDParser.c:
 	.text       start:0x8066AA60 end:0x8066EC40
 
 revolution/wud/WUD.c:
-	.text       start:0x8066FE30 end:0x80673FD0
+	.text       start:0x8066EC40 end:0x80673FD0
 
 revolution/NdevExi2AD/DebuggerDriver.c:
 	.text       start:0x80674438 end:0x8067476C
