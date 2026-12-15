@@ -1,21 +1,43 @@
-// Auto-generated scaffold for atn::Sound3dEngine
-// primary vtable: 0x807795C8  (5 virtuals)
-// base:    nw4r::snd::detail::Sound3DEngineInterface
 #pragma once
-#ifndef SCAFFOLD_ATN_SOUND3DENGINE
-#define SCAFFOLD_ATN_SOUND3DENGINE
+#ifndef ATN_SOUND3DENGINE_H
+#define ATN_SOUND3DENGINE_H
 
-#include "nw4r/snd/detail/Sound3DEngineInterface.h"
+namespace nw4r {
+namespace snd {
+namespace detail {
+
+class Sound3DEngineInterface {
+public:
+    virtual ~Sound3DEngineInterface() {}
+};
+
+}  // namespace detail
+
+class Sound3DEngine : public detail::Sound3DEngineInterface {
+public:
+    virtual ~Sound3DEngine();
+
+    float mField04;  // +0x04
+    float mField08;  // +0x08
+    float mField0C;  // +0x0C
+    float mField10;  // +0x10
+};
+
+}  // namespace snd
+}  // namespace nw4r
 
 namespace atn {
-class Sound3dEngine : public nw4r::snd::detail::Sound3DEngineInterface {
+
+struct Sound3dEngineParam;
+
+class Sound3dEngine : public nw4r::snd::Sound3DEngine {
 public:
-    virtual void vfunc0();  // slot 0 0x800CAE24
-    virtual void vfunc1();  // slot 1 0x807159C0
-    virtual void vfunc2();  // slot 2 0x80715A30
-    virtual void vfunc3();  // slot 3 0x80715B10
-    virtual void vfunc4();  // slot 4 0x800CAE64
+    virtual ~Sound3dEngine();
+
+    Sound3dEngineParam* mField14;  // +0x14
+    Sound3dEngineParam* mField18;  // +0x18
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_SOUND3DENGINE
+#endif  // ATN_SOUND3DENGINE_H

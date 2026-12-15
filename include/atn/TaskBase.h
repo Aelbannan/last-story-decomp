@@ -14,6 +14,7 @@ class Task;
 //   slot 4: virtual void DeleteCallBack(Task* task)
 class TaskBase {
 public:
+    TaskBase();
     virtual ~TaskBase();
     virtual bool Query();
     virtual void LoopExecute();
