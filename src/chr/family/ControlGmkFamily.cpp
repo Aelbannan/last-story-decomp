@@ -8,6 +8,32 @@ extern "C" void fn_8054770C(CharaTask* a, CharaTask* b);
 
 namespace chr {
 
+struct PmfParam {
+    unsigned char pad000[0xC];
+    int mField0C;
+    unsigned char mField10;
+};
+
+class PmfObject {
+public:
+    virtual void Call(PmfParam* param, int arg, unsigned char flag);
+};
+
+struct PmfDesc {
+    void (PmfObject::*mFunc)(PmfParam*, int, unsigned char);
+    PmfObject* mObject;
+    PmfParam mParam;
+};
+
+struct PmfHolder {
+    PmfDesc* mDesc;
+};
+
+extern "C" void fn_801B4BC8(PmfHolder* holder) {
+    PmfDesc* desc = holder->mDesc;
+    (desc->mObject->*desc->mFunc)(&desc->mParam, desc->mParam.mField0C, desc->mParam.mField10);
+}
+
 class ControlGmkCoffinOpening : public ControlBase {
 public:
     ~ControlGmkCoffinOpening();

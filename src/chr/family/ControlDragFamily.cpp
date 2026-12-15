@@ -2,6 +2,26 @@
 
 namespace chr {
 
+class PmfObject {
+public:
+    virtual void Call(int value);
+};
+
+struct PmfDesc {
+    void (PmfObject::*mFunc)(int);
+    PmfObject* mObject;
+    int mArg;
+};
+
+struct PmfHolder {
+    PmfDesc* mDesc;
+};
+
+extern "C" void fn_801B2CC8(PmfHolder* holder) {
+    PmfDesc* desc = holder->mDesc;
+    (desc->mObject->*desc->mFunc)(desc->mArg);
+}
+
 class ControlDraggedStart : public ControlBase {
 public:
     ~ControlDraggedStart();

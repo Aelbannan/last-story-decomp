@@ -2,8 +2,109 @@
 
 extern "C" float lbl_80881FBC;  // 1.0f
 extern "C" float lbl_80881FCC;  // 0.0f
+extern "C" float lbl_80881FF4;  // hit offset
+
+extern "C" void fn_8019D42C();
+extern "C" void fn_8019D634();
 
 namespace chr {
+
+class PmfObject {
+public:
+    virtual void Call(int value);
+};
+
+class PmfObjectNoArg {
+public:
+    virtual void Call();
+};
+
+class PmfObjectFour {
+public:
+    virtual void Call(int a, int b, int c, int d);
+};
+
+struct PmfDesc {
+    void (PmfObject::*mFunc)(int);
+    PmfObject* mObject;
+    int mArg;
+};
+
+struct PmfHolder {
+    PmfDesc* mDesc;
+};
+
+struct PmfDescNoArg {
+    void (PmfObjectNoArg::*mFunc)();
+    PmfObjectNoArg* mObject;
+};
+
+struct PmfDescFour {
+    void (PmfObjectFour::*mFunc)(int, int, int, int);
+    PmfObjectFour* mObject;
+    int mArg0;
+    int mArg1;
+    int mArg2;
+    int mArg3;
+};
+
+struct PmfHolderFour {
+    PmfDescFour* mDesc;
+};
+
+struct TaskSub5B8 {
+    unsigned char pad000[1];
+};
+
+struct CharaTaskSubView {
+    unsigned char pad000[0x5B8];
+    TaskSub5B8 mSub;
+};
+
+struct CallbackPair {
+    void (*mFunc0)();
+    void (*mFunc4)();
+};
+
+extern "C" void fn_8019A2A8(PmfHolder* holder) {
+    PmfDesc* desc = holder->mDesc;
+    (desc->mObject->*desc->mFunc)(desc->mArg);
+}
+
+extern "C" void fn_8019AE9C(PmfHolder* holder) {
+    PmfDesc* desc = holder->mDesc;
+    (desc->mObject->*desc->mFunc)(desc->mArg);
+}
+
+extern "C" void fn_8019BBFC(PmfHolder* holder) {
+    PmfDesc* desc = holder->mDesc;
+    (desc->mObject->*desc->mFunc)(desc->mArg);
+}
+
+extern "C" void fn_8019E358(PmfHolder* holder) {
+    PmfDesc* desc = holder->mDesc;
+    (desc->mObject->*desc->mFunc)(desc->mArg);
+}
+
+extern "C" void fn_8019F79C(PmfHolder* holder) {
+    PmfDesc* desc = holder->mDesc;
+    (desc->mObject->*desc->mFunc)(desc->mArg);
+}
+
+extern "C" void fn_8019D81C(PmfHolderFour* holder) {
+    PmfDescFour* desc = holder->mDesc;
+    (desc->mObject->*desc->mFunc)(desc->mArg0, desc->mArg1, desc->mArg2, desc->mArg3);
+}
+
+extern "C" TaskSub5B8* fn_80198C00(CharaTaskSubView* task) {
+    return &task->mSub;
+}
+
+
+extern "C" void fn_8019D410(CallbackPair* pair) {
+    pair->mFunc4 = fn_8019D42C;
+    pair->mFunc0 = fn_8019D634;
+}
 
 class ControlStickByQuark : public ControlBase {
 public:

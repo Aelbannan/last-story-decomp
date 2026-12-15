@@ -15,8 +15,70 @@ extern "C" CdnGlobal048* lbl_8087F048;
 extern "C" void fn_8013322C(int* field, int value);
 extern "C" void fn_80107798(CdnGlobal048* global, chr::CondState* cond, int value);
 extern "C" void fn_80108080(CdnGlobal048* global, chr::CondState* cond);
+extern "C" void fn_80107A68(CdnGlobal048* global, chr::CondState* cond);
 
 namespace chr {
+
+class PmfObject {
+public:
+    virtual void Call(int value);
+};
+
+class PmfObjectNoArg {
+public:
+    virtual void Call();
+};
+
+struct PmfDesc {
+    void (PmfObject::*mFunc)(int);
+    PmfObject* mObject;
+    int mArg;
+};
+
+struct PmfHolder {
+    PmfDesc* mDesc;
+};
+
+struct PmfDescNoArg {
+    void (PmfObjectNoArg::*mFunc)();
+    PmfObjectNoArg* mObject;
+};
+
+extern "C" void fn_8018FD70(PmfHolder* holder) {
+    PmfDesc* desc = holder->mDesc;
+    (desc->mObject->*desc->mFunc)(desc->mArg);
+}
+
+extern "C" void fn_801905AC(PmfHolder* holder) {
+    PmfDesc* desc = holder->mDesc;
+    (desc->mObject->*desc->mFunc)(desc->mArg);
+}
+
+extern "C" void fn_801906F8(PmfHolder* holder) {
+    PmfDesc* desc = holder->mDesc;
+    (desc->mObject->*desc->mFunc)(desc->mArg);
+}
+
+extern "C" void fn_80190D34(PmfHolder* holder) {
+    PmfDesc* desc = holder->mDesc;
+    (desc->mObject->*desc->mFunc)(desc->mArg);
+}
+
+extern "C" void fn_80191960(PmfDescNoArg* desc) {
+    (desc->mObject->*desc->mFunc)();
+}
+
+class ControlCdnPiyo : public ControlBase {
+public:
+    ~ControlCdnPiyo();
+};
+
+ControlCdnPiyo::~ControlCdnPiyo() {
+    fn_8013322C(&((CdnOwnerView*)mOwner)->mField7D4, 0x4000);
+    if (lbl_8087F048 != 0) {
+        fn_80107A68(lbl_8087F048, &((CharaTaskView*)mOwner)->mCond);
+    }
+}
 
 class ControlCdnStone : public ControlBase {
 public:

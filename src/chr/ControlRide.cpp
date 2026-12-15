@@ -2,6 +2,26 @@
 
 namespace chr {
 
+class PmfObject {
+public:
+    virtual void Call(int value);
+};
+
+struct PmfDesc {
+    void (PmfObject::*mFunc)(int);
+    PmfObject* mObject;
+    int mArg;
+};
+
+struct PmfHolder {
+    PmfDesc* mDesc;
+};
+
+extern "C" void fn_801C774C(PmfHolder* holder) {
+    PmfDesc* desc = holder->mDesc;
+    (desc->mObject->*desc->mFunc)(desc->mArg);
+}
+
 class ControlRideBeast : public ControlBase {
 public:
     void VFunc05();

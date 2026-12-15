@@ -1,5 +1,4 @@
 #include "chr/ControlBase.h"
-extern "C" chr::Vec3* memcpy(chr::Vec3* dst, const chr::Vec3* src, int size);
 
 extern "C" float lbl_808823B4;  // 0.0f
 extern "C" float lbl_808823CC;  // -1.0f
@@ -41,8 +40,14 @@ int ControlWarp::OnUpdate() {
         if (value >= fn_80097D7C(cond, 0)) {
             cond->mEntry0.mValue = lbl_808823B4;
             mInt20 = 1;
-            memcpy(&GetOwner()->mPos528, &((WarpVecView*)this)->mVec08, sizeof(Vec3));
-            memcpy(&GetOwner()->mVec534, &((WarpVecView*)this)->mVec14, sizeof(Vec3));
+            CharaTaskView* owner = GetOwner();
+            float z = ((WarpVecView*)this)->mVec08.z;
+            *(__vec2x32float__*)&owner->mPos528 = *(__vec2x32float__*)&((WarpVecView*)this)->mVec08;
+            owner->mPos528.z = z;
+            owner = GetOwner();
+            z = ((WarpVecView*)this)->mVec14.z;
+            *(__vec2x32float__*)&owner->mVec534 = *(__vec2x32float__*)&((WarpVecView*)this)->mVec14;
+            owner->mVec534.z = z;
         }
         break;
     }
@@ -53,9 +58,7 @@ int ControlWarp::OnUpdate() {
             if (owner->mField564 == 2) {
                 int saved = lbl_8087F430->mField10D8;
                 int r = fn_80179D44(mOwner, lbl_8087F430);
-                int aD0C = owner->mFieldD0C;
-                int aD04 = owner->mFieldD04;
-                int res = fn_803C1560(saved, &owner->mPos528, lbl_808823CC, r, aD04, aD0C, 1);
+                int res = fn_803C1560(saved, &owner->mPos528, lbl_808823CC, r, owner->mFieldD0C, owner->mFieldD04, 1);
                 GetOwner()->mFieldC64 = res;
             }
             if (lbl_8087F048 != 0) {
