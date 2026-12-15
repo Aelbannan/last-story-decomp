@@ -1,0 +1,61 @@
+game-named-2 wiring (base 57f219d)
+Scope: python tools/game_field_map.py --queue (67 unmatched TUs at base), sorted by TU
+path (ASCII), second half = indices 33..66, easy/medium tiers only, minus exclusions
+(atn Curve/Polynomial2Curve, chr::Control*, gmk::*, hard TUs). Event/MotionData and
+Event/MovieData fell at indices 31/32 (just before the cutoff) and were not touched.
+
+== configure.py / splits.txt ==
+None needed. All touched TUs are already wired as Object(NonMatching, ...) in
+configure.py (RANKING_DATA_LIST_IMPL_TOP, func_player_info_status, SequenceControl,
+SequenceHolder/SequenceUnit, SequenceUnitParam1_const_GameLoad_bd6428fb).
+No splits.txt changes needed.
+
+== symbols.txt renames needed (copy-pasteable) ==
+Required for the newly matched functions:
+fn_804B4B40 -> getEntry__Q32MP9D2AMpMenu26RANKING_DATA_LIST_IMPL_TOPFi = .text:0x804B4B40; // type:function size:0x68
+fn_804B4BA8 -> getCount__Q32MP9D2AMpMenu26RANKING_DATA_LIST_IMPL_TOPFv = .text:0x804B4BA8; // type:function size:0x8
+(SequenceControl dtor symbol __dt__Q23atn15SequenceControlFv already named; no rename.)
+
+Optional, for near-miss blockers below (enables pairing/fuzzy credit only; not matched):
+fn_80500D1C -> Serialize__Q22MP23func_player_info_statusFPUcPCUc = .text:0x80500D1C; // type:function size:0xEC
+fn_800C411C -> __dt__Q33atn14SequenceHolder12SequenceUnitFv = .text:0x800C411C; // type:function size:0x98
+fn_80574884 -> __dt__Q43atn14SequenceHolder37SequenceUnitParam1_const_GameLoadTask7Option_Fv = .text:0x80574884; // type:function size:0x98
+
+== Shared header changes (committed with sources) ==
+- include/atn/SequenceControl.h: SequenceControl now publicly inherits atn::Task
+  (sizeof(Task)==0x48 keeps mCurrent/mList/mField50/mField54/mField58 offsets);
+  the implicit base destructor call replaces the old extern fn_800D1E9C call.
+- include/atn/SequenceHolder/SequenceUnitBase.h: ~SequenceUnitBase() made inline
+  empty; StoredFunctor/FunctorManager/FunctionObject structs moved here from
+  SequenceUnitParam1_const_GameLoadTask/Option_.h (duplicate definitions removed
+  there, they are now provided by the base header).
+
+== Matched in this commit (3 functions, 208 bytes) ==
+- MP::D2AMpMenu::RANKING_DATA_LIST_IMPL_TOP::getEntry (104B) + getCount (8B, returns 30)
+- atn::SequenceControl::~SequenceControl (96B)
+Verified with the renames above applied locally: match_tu 2/2 and 6/6 for those TUs,
+python -m ninja ends with build/SLSEXJ/main.dol: OK, clean_tier --check 0 dirty.
+
+== Skipped blockers (6-attempt cap reached / not completed) ==
+1. MP::func_player_info_status::Serialize (fn_80500D1C, 236B) at 99.7%.
+   Only diff: first memcpy argument moves swapped (target: mr r4,r31 then mr r3,r30;
+   built reverse). Attempts: (1) if-wrap + &dst[0]/&src[0], (2) plain dst/src,
+   (3) early-return guard, (4) memcpy(dst,&src[0]), (5) local s/d pointers,
+   (6) dst+off/src+off forms. Semantically exact implementation kept in TU.
+2. Event::PoseData::Release (160B) at 99.9% (pre-existing code, no net change kept).
+   Only diff: second beq after cmpwi r3,0 targets the ReleaseExtra call in built
+   (null this-adjustment skip) vs the delete block in target (skip call).
+   Attempts: owner-local-if 92.4%, local-in-if 99.9%, C-cast 99.9%, base-local 99.9%,
+   single-inheritance header restructure 95.0%, && guard 84.8%.
+3. atn::SequenceHolder::SequenceUnit::~SequenceUnit (fn_800C411C, 152B) at 89.7%.
+   Target frame 0x20 keeps &mFunction in r31 across the destroy call; built frame
+   0x10 recomputes from this. Attempts: inline header dtor, TU-defined dtor,
+   reverse definition order (54%), explicit member-dtor call (48%),
+   manual destroy via local ptr (76.7%), manual destroy direct (76.7%).
+4. SequenceUnit::vfunc1 (fn_800C3FF0, 300B): not completed. Inlined boost::function
+   empty-call throw path ("call to empty boost::function", std::_MsgRep/_MsgString
+   construction, exceptions-off throw stub) plus manager slot-1 call.
+5. Option_::~Option_ (fn_80574884, 152B) at 89.7%: same blocker as (3).
+6. fn_8057491C (468B) and Option_::vfunc1 fn_80574AF0 (560B) in
+   SequenceUnitParam1_const_GameLoad_bd6428fb: not completed; same boost throw
+   path plus GameLoad parameter marshaling.
