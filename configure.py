@@ -420,10 +420,12 @@ config.libs.append({
     "objects": [
         Object(NonMatching, "AI/Script/AI_archer_attack01.cpp"),
         Object(NonMatching, "AI/Script/AI_em_bridge_archer.cpp"),
+        Object(NonMatching, "AI/Script/AI_fr_type005.cpp"),
         Object(NonMatching, "AI/Script/AI_np_follow_player.cpp"),
         Object(NonMatching, "AI/Script/AI_np_tagger_random.cpp"),
         Object(NonMatching, "AI/Script/AI_np_type004.cpp"),
         Object(NonMatching, "AI/Script/AI_quark02.cpp"),
+        Object(NonMatching, "AI/Script/AI_silence_guard01.cpp"),
         Object(NonMatching, "Arms.cpp"),
         Object(NonMatching, "EquipItemData.cpp"),
         Object(NonMatching, "Event/Action.cpp"),

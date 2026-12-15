@@ -28,6 +28,9 @@ AI/Script/AI_archer_attack01.cpp:
 AI/Script/AI_em_bridge_archer.cpp:
 	.text       start:0x80023DBC end:0x800240F0
 
+AI/Script/AI_fr_type005.cpp:
+	.text       start:0x8002FBD4 end:0x8003002C
+
 AI/Script/AI_np_follow_player.cpp:
 	.text       start:0x80035C20 end:0x80035D18
 
@@ -39,6 +42,9 @@ AI/Script/AI_np_type004.cpp:
 
 AI/Script/AI_quark02.cpp:
 	.text       start:0x80038674 end:0x800388C4
+
+AI/Script/AI_silence_guard01.cpp:
+	.text       start:0x800388C4 end:0x80038D90
 
 Arms.cpp:
 	.text       start:0x80044134 end:0x800457A4

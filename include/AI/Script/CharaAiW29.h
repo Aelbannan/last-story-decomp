@@ -76,7 +76,7 @@ struct AiScriptContextB {
     int mValue9C;
     int mPadA0[0x38];
     AiScriptContextA mSub180;
-    int mPad1A4[0x33];
+    int mPad1A4[3];
     AiVecObject* mObj270;
 } __declspec(align(8));
 
