@@ -521,4 +521,73 @@ int ControlCliffhangZanGurg::VFunc10() {
     return mInt0C;
 }
 
+extern "C" char lbl_8077E580[];
+extern "C" char lbl_8077DE00[];
+struct GmkPlayEffectGlobal;
+struct GmkPlayEffectSub;
+extern "C" GmkPlayEffectGlobal* gPlayEffectGlobal__3gmk;
+extern "C" void BeginPlayEffect__3gmkFPQ23gmk16PlayEffectGlobalP13GimmickCommonii(
+    GmkPlayEffectGlobal* global, ControlBase* target, int a, int b);
+extern "C" void __dl__FPv(ControlBase* ptr);
+
+struct VtableObject {
+    char* mVtable;  // +0x00
+};
+
+struct AbsorbedOwnerView {
+    unsigned char pad000[0xF1C];
+    int mFieldF1C;  // +0xF1C
+};
+
+extern "C" ControlBase* fn_801993EC(ControlBase* obj, int flags) {
+    if (obj != 0) {
+        CharaTask* owner = obj->mOwner;
+        ((VtableObject*)obj)->mVtable = lbl_8077E580;
+        if (owner != 0) {
+            ((AbsorbedOwnerView*)owner)->mFieldF1C = 0;
+        }
+        if (flags > 0) {
+            __dl__FPv(obj);
+        }
+    }
+    return obj;
+}
+
+extern "C" ControlBase* fn_8019FE4C(ControlBase* obj, int flags) {
+    if (obj != 0) {
+        ((VtableObject*)obj)->mVtable = lbl_8077DE00;
+        GmkPlayEffectGlobal* global = gPlayEffectGlobal__3gmk;
+        if (global != 0) {
+            BeginPlayEffect__3gmkFPQ23gmk16PlayEffectGlobalP13GimmickCommonii(global, obj, -2, 0);
+        }
+        if (flags > 0) {
+            __dl__FPv(obj);
+        }
+    }
+    return obj;
+}
+
+
+extern "C" char lbl_8077E328[];
+extern "C" void Reset__Q23gmk13PlayEffectSubFii(unsigned char* sub, int a, int b);
+extern "C" void DestroyPlayEffectSub__3gmkFPQ23gmk13PlayEffectSubi(unsigned char* sub, int a);
+
+struct GmkPlayEffectHost {
+    unsigned char pad000[0x20];
+    unsigned char mSub[0x20];
+};
+
+extern "C" ControlBase* fn_8019B630(ControlBase* obj, int flags) {
+    if (obj != 0) {
+        ((VtableObject*)obj)->mVtable = lbl_8077E328;
+        GmkPlayEffectHost* host = (GmkPlayEffectHost*)obj;
+        Reset__Q23gmk13PlayEffectSubFii(host->mSub, 3, 0);
+        DestroyPlayEffectSub__3gmkFPQ23gmk13PlayEffectSubi(host->mSub, -1);
+        if (flags > 0) {
+            __dl__FPv(obj);
+        }
+    }
+    return obj;
+}
+
 }  // namespace chr

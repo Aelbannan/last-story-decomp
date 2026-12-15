@@ -210,4 +210,27 @@ void ControlRevivalSkelton::VFunc05() {
     ((CharaTaskView*)mOwner)->mFlags5C0 |= 1;
 }
 
+
+extern "C" char lbl_8077FE20[];
+struct DamageCtorSelf {
+    char* mVtable;     // +0x00
+    CharaTask* mOwner; // +0x04
+    int mField08;      // +0x08
+};
+struct DamageCtorOwner {
+    unsigned char pad000[0x2E8];
+    float mField2E8;   // +0x2E8
+    unsigned char pad2EC[0x560 - 0x2EC];
+    int mField560;     // +0x560
+};
+extern "C" DamageCtorSelf* fn_801AE978(DamageCtorSelf* obj, CharaTask* owner, int value) {
+    obj->mOwner = owner;
+    obj->mVtable = lbl_8077FE20;
+    float zero = lbl_808822EC;
+    obj->mField08 = value;
+    ((DamageCtorOwner*)owner)->mField560 = 0x1C;
+    ((DamageCtorOwner*)obj->mOwner)->mField2E8 = zero;
+    return obj;
+}
+
 }  // namespace chr
