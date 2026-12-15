@@ -27,6 +27,7 @@ public:
     bool IsQueriedTask() const;
     bool IsChildTaskAllQueried();
     void SetTaskPause(int pause);
+    unsigned int GetFlags() const { return mFlags; }
 
 protected:
     Task* mFirstChild;   // +0x18

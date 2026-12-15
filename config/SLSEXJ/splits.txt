@@ -287,6 +287,9 @@ Event/BehaviorGesture.cpp:
 Event/BehaviorMoveTo.cpp:
 	.text       start:0x8010E60C end:0x8010EB58
 
+BootTask.cpp:
+	.text       start:0x8010EBE0 end:0x8010ED4C
+
 atn/LH_MotionCommandDataDtor.cpp:
 	.text       start:0x80120FF0 end:0x80121048
 
@@ -409,6 +412,15 @@ std/numpunct_char_.cpp:
 
 EquipItemData.cpp:
 	.text       start:0x803639A0 end:0x80363C28
+
+GameSaveLoadBackgroundCommon.cpp:
+	.text       start:0x803B3480 end:0x803B34D8
+
+GameLoadBackground.cpp:
+	.text       start:0x803B34D8 end:0x803B35FC
+
+GameSaveLoadCommon.cpp:
+	.text       start:0x803B834C end:0x803B83A4
 
 gmk/PlayEffect.cpp:
 	.text       start:0x803F6B88 end:0x803F744C

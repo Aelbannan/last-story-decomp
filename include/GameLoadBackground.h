@@ -1,20 +1,23 @@
-// Auto-generated scaffold for GameLoadBackground
-// primary vtable: 0x8078B408  (5 virtuals)
-// base:    atn::TaskBase
-#pragma once
-#ifndef SCAFFOLD_GAMELOADBACKGROUND
-#define SCAFFOLD_GAMELOADBACKGROUND
+#ifndef GAMELOADBACKGROUND_H
+#define GAMELOADBACKGROUND_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
-class GameLoadBackground : public atn::TaskBase {
+class GameLoadBackground : public atn::Task {
 public:
-    // candidate method names: SetTask, Start
-    virtual void vfunc0();  // slot 0 0x803B35A0
-    virtual void vfunc1();  // slot 1 0x800D2860
-    virtual void vfunc2();  // slot 2 0x803B34D8
-    virtual void vfunc3();  // slot 3 0x80043128
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    virtual ~GameLoadBackground();
+    virtual void LoopExecute();
+
+    void Start(const char* name, signed char* buffer, unsigned int size, int a);
+
+private:
+    char mName[0x100];          // +0x48
+    unsigned int mUnk148;       // +0x148
+    unsigned int mSize;         // +0x14C
+    unsigned int mUnk150;       // +0x150
+    unsigned char mUnk154;      // +0x154
+    unsigned char mPad155[3];   // +0x155
+    signed char* mBuffer;       // +0x158
 };
 
-#endif  // SCAFFOLD_GAMELOADBACKGROUND
+#endif  // GAMELOADBACKGROUND_H
