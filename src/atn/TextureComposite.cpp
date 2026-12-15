@@ -3,7 +3,7 @@
 
 extern "C" void fn_800BDB58(atn::EffectManagerDebugGlobal*, atn::TextureComposite*, float, int);
 extern "C" atn::EffectManagerDebugGlobal* lbl_8087EFB4;
-extern "C" float lbl_80881208;
+extern "C" const float lbl_80881208;
 namespace atn {
 
 TextureComposite* TextureComposite::Destroy(int flag) {
@@ -12,9 +12,11 @@ TextureComposite* TextureComposite::Destroy(int flag) {
         if (slot != 0) {
             if (slot != 0) {
                 if (slot != 0) {
-                    if (slot->mEntry != 0) {
-                        slot->mField = 0;
-                        ::operator delete(slot->mEntry);
+                    if (slot != 0) {
+                        if (slot->mEntry != 0) {
+                            slot->mField = slot->mField - slot->mField;
+                            ::operator delete(slot->mEntry);
+                        }
                     }
                 }
             }
@@ -32,5 +34,11 @@ void TextureComposite::Setup(int arg2, int arg3) {
     mField04 = 0;
     fn_800BDB58(lbl_8087EFB4, this, lbl_80881208, 1);
 }
+
+int TextureComposite::GetTreeType() {
+    return 1;
+}
+
+void TextureComposite::Update() {}
 
 }  // namespace atn

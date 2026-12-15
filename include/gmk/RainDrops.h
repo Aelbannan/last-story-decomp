@@ -1,31 +1,25 @@
 #ifndef GMK_RAINDROPS_H
 #define GMK_RAINDROPS_H
 
-#include "GimmickCommon.h"
+#include "gmk/PlayEffectPart.h"
 
 namespace gmk {
 
 class RainDrops;
-struct PlayEffectGlobal {
-    unsigned char mPad00[0xB8];
-    int mFieldB8; // +0xB8
+
+struct RainDropsElem : PlayEffectPartB {
+    ~RainDropsElem();
 };
 
-extern PlayEffectGlobal* gPlayEffectGlobal;
-void BeginPlayEffect(PlayEffectGlobal* global, GimmickCommon* self, int a, int b);
-
-struct RainDropsElem {
-    int IsActiveB();
-    int mField00; // +0x00
-    unsigned char mPad04[8];
-};
-
-void DestroyRainDropsElem(RainDropsElem* elem);
-
-extern "C" void __destroy_arr(RainDropsElem* elems, void (*destroyElem)(RainDropsElem*), int elemSize, int count);
+extern "C" void fn_800EF73C(RainDropsElem* elem, int flag);
+extern "C" void __destroy_arr(RainDropsElem* elems, void (*destroyElem)(RainDropsElem*, int), int elemSize, int count);
 
 class RainDropsTask : public atn::Task {
     friend class RainDrops;
+public:
+    unsigned char mPad48[8];   // +0x48
+    int mField50;              // +0x50
+    unsigned char mField54[0x30]; // +0x54
 };
 
 struct RainDropsSub {
@@ -41,22 +35,19 @@ struct RainDropsParam {
     float mFloat10;
     float mFloat14;
 };
+struct RainDropsParamUnused { int a; int b; float c; float d; float e; float f; };
 
-void RainDropsOnState(GimmickCommon* self, int state);
-void PlayRainDropsEffect(PlayEffectGlobal* globalObj, RainDropsElem* elem, int a, int b, float* vecA, float* vecB, RainDropsParam* param, int flag, float pitch);
+extern "C" void fn_80232B7C(GimmickCommon* self, int state);
+extern "C" void fn_8023A8B4(PlayEffectGlobal* globalObj, RainDropsElem* elem, atn::Task* task, int b, float* vecA, float* vecB, float* color, int c, int d, int e, float pitch);
 
 struct RainDropsContainer {
-    ~RainDropsContainer() {
-        __destroy_arr(mItems, &DestroyRainDropsElem, 0xC, 9);
-    }
-
     RainDropsElem mItems[9];
 };
 
 class RainDrops : public GimmickCommon {
 public:
     RainDrops(atn::Task* parent, int id, int field4C);
-    virtual ~RainDrops();
+    ~RainDrops();
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
@@ -67,7 +58,7 @@ public:
 
 private:
     int mPrevState;              // +0xF4
-    RainDropsContainer mContainer; // +0xF8
+    RainDropsElem mItems[9];     // +0xF8
     RainDropsTask* mPtrArray[9]; // +0x164
     unsigned char mPad188[0x424];
     int mField60C;               // +0x60C

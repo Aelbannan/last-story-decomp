@@ -22,10 +22,8 @@ private:
             unsigned char* bytes;
             ItemSlotAnime* entry;
         } u;
-        unsigned char* base = (unsigned char*)entries;
-        u.bytes = base;
-        u.bytes += offset;
-        return u.entry;
+        u.entry = entries;
+        return (ItemSlotAnime*)(u.bytes + offset);
     }
 
     int CheckEntry(ItemSlotAnime* entry) {

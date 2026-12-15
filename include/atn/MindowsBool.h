@@ -8,6 +8,11 @@ namespace atn {
 
 class MindowsBool : public MindowsCommon {
 public:
+    inline MindowsBool(MindowsCommon* parent, const char* name, int* value) : MindowsCommon(parent, name) {
+        mNotifyFlag = 1;
+        mValue = value;
+    }
+
     virtual ~MindowsBool();
     virtual void Activate();
     virtual void Draw(MindowsDrawParam* param, int indent, int* rowCounter);

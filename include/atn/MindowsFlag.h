@@ -8,6 +8,13 @@ namespace atn {
 
 class MindowsFlag : public MindowsCommon {
 public:
+    inline MindowsFlag(MindowsCommon* parent, const char* name, unsigned int* value, unsigned int mask)
+        : MindowsCommon(parent, name) {
+        mNotifyFlag = 1;
+        mValue = value;
+        mMask = mask;
+    }
+
     virtual ~MindowsFlag();
     virtual void Activate();
     virtual void Draw(MindowsDrawParam* param, int indent, int* rowCounter);

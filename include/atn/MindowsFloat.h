@@ -8,6 +8,15 @@ namespace atn {
 
 class MindowsFloat : public MindowsCommon {
 public:
+    inline MindowsFloat(MindowsCommon* parent, const char* name, float* value, float min, float max, float step)
+        : MindowsCommon(parent, name) {
+        mValue = value;
+        mMin = min;
+        mMax = max;
+        mStep = step;
+        mText[0] = 0;
+    }
+
     virtual ~MindowsFloat();
     virtual void ClearText();
     virtual void CommitText();

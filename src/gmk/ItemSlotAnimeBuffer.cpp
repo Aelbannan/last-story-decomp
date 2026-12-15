@@ -2,11 +2,6 @@
 
 namespace gmk {
 
-ItemSlotAnimeBuffer::~ItemSlotAnimeBuffer() {
-    ClearEntries();
-    gItemSlotAnimeBuffer = 0;
-}
-
 bool ItemSlotAnimeBuffer::Query() {
     unsigned int i;
     ItemSlot** item;
@@ -21,7 +16,7 @@ bool ItemSlotAnimeBuffer::Query() {
     }
 
     unsigned int offset;
-    for (i = 0, offset = 0; i < mCount; i++, offset += sizeof(ItemSlotAnime)) {
+    for (i = 0, offset = 0; i < mCount; offset += sizeof(ItemSlotAnime), i++) {
         ItemSlotAnime* entry = GetEntryByOffset(mEntries, offset);
         
         for (item = entry->mItemsE; item != entry->mItemsE + entry->mCountE; item++) {
@@ -59,6 +54,11 @@ bool ItemSlotAnimeBuffer::Query() {
     result = 0;
 END:
     return !result;
+}
+
+ItemSlotAnimeBuffer::~ItemSlotAnimeBuffer() {
+    ClearEntries();
+    gItemSlotAnimeBuffer = 0;
 }
 
 } // namespace gmk

@@ -743,7 +743,7 @@ config.libs.append({
         Object(NonMatching, "chr/ControlRelease.cpp"),
         Object(NonMatching, "chr/ControlWarp.cpp"),
         Object(NonMatching, "gmk/ItemSlotTextCache.cpp"),
-        Object(NonMatching, "gmk/ItemSlotAnimeBuffer.cpp"),
+        Object(NonMatching, "gmk/ItemSlotAnimeBuffer.cpp", extra_cflags=['-use_lmw_stmw on']),
         Object(NonMatching, "gmk/ShakeCamera.cpp", extra_cflags=['-use_lmw_stmw on', '-str reuse,pool,readonly']),
         Object(NonMatching, "gmk/PlayEffect.cpp", extra_cflags=['-use_lmw_stmw on', '-str reuse,pool,readonly']),
         Object(NonMatching, "gmk/RainDrops.cpp", extra_cflags=['-use_lmw_stmw on', '-str reuse,pool,readonly']),
@@ -1117,7 +1117,7 @@ config.libs.append({
 config.libs.append({
     "lib": "nw4hbm_vendored",
     "src_dir": "libs",
-    "mw_version": "Wii/1.3",
+    "mw_version": "Wii/1.1",
     "cflags": cflags_nw4hbm_vendored,
     "progress_category": "sdk",
     "objects": [
@@ -1132,7 +1132,7 @@ config.libs.append({
         Object(NonMatching, "nw4hbm/lyt/lyt_picture.cpp"),
         Object(NonMatching, "nw4hbm/lyt/lyt_textBox.cpp"),
         Object(NonMatching, "nw4hbm/lyt/lyt_window.cpp"),
-        Object(NonMatching, "nw4hbm/lyt/lyt_arcResourceAccessor.cpp"),
+        Object(NonMatching, "nw4hbm/lyt/lyt_arcResourceAccessor.cpp", mw_version="Wii/1.0a"),
         Object(NonMatching, "nw4hbm/lyt/lyt_bounding.cpp"),
         Object(NonMatching, "nw4hbm/lyt/lyt_drawInfo.cpp"),
         Object(NonMatching, "nw4hbm/lyt/lyt_group.cpp"),

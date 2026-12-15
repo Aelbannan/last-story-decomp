@@ -8,6 +8,13 @@ namespace atn {
 
 class MindowsFolder : public MindowsCommon {
 public:
+    inline MindowsFolder(MindowsCommon* parent, const char* name) : MindowsCommon(parent, name) {
+        mNotifyFlag = 1;
+        mFirstChild = 0;
+        mLastChild = 0;
+        mOpen = 0;
+    }
+
     virtual ~MindowsFolder();
     virtual void Activate();
     virtual void Draw(MindowsDrawParam* param, int indent, int* rowCounter);
@@ -19,7 +26,6 @@ public:
     MindowsCommon* mFirstChild;  // +0x58
     MindowsCommon* mLastChild;   // +0x5C
     int mOpen;                   // +0x60
-    int mField64;                // +0x64
 };
 
 }  // namespace atn

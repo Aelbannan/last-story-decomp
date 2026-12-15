@@ -8,6 +8,15 @@ namespace atn {
 
 class MindowsRadian : public MindowsCommon {
 public:
+    inline MindowsRadian(MindowsCommon* parent, const char* name, float* value, float min, float max, float step)
+        : MindowsCommon(parent, name) {
+        mValue = value;
+        mMin = min;
+        mMax = max;
+        mStep = step;
+        mText[0] = 0;
+    }
+
     virtual ~MindowsRadian();
     virtual void ClearText();
     virtual void CommitText();

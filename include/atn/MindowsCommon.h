@@ -2,6 +2,9 @@
 #ifndef ATN_MINDOWSCOMMON_H
 #define ATN_MINDOWSCOMMON_H
 
+extern "C" unsigned long strlen(const char* str);
+extern "C" char* memcpy(char* dst, const char* src, unsigned int count);
+
 namespace atn {
 
 struct MindowsListener;
@@ -19,6 +22,17 @@ typedef void (*MindowsCallback)(MindowsListener* listener, int** valuePtr);
 
 class MindowsCommon {
 public:
+    inline MindowsCommon(MindowsCommon* parent, const char* name) {
+        if (name != mName) {
+            memcpy(mName, name, strlen(name) + 1);
+        }
+        mNext = 0;
+        mParent = parent;
+        mNotifyFlag = 0;
+        mListener = 0;
+        mCallback = 0;
+    }
+
     virtual ~MindowsCommon();
     virtual void ClearText();
     virtual void CommitText();

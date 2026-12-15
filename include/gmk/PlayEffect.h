@@ -2,23 +2,9 @@
 #define GMK_PLAYEFFECT_H
 
 #include "GimmickCommon.h"
+#include "gmk/PlayEffectPart.h"
 
 namespace gmk {
-
-struct PlayEffectPartA {
-    int IsActiveA();
-    unsigned char mPad00[0xC];
-};
-
-struct PlayEffectPartB {
-    int IsActiveB();
-    unsigned char mPad00[0x2C];
-};
-
-struct PlayEffectElem {
-    PlayEffectPartA mPartA; // +0x00
-    PlayEffectPartB mPartB; // +0x0C
-};
 
 void DestroyPlayEffectElem(PlayEffectElem* elem);
 
@@ -30,30 +16,15 @@ struct PlayEffectContainer {
     PlayEffectElem mItems[2]; // +0x00
 };
 
-struct PlayEffectSub;
 void DestroyPlayEffectSub(PlayEffectSub* sub, int flag);
-
-struct PlayEffectSub {
-    void Reset(int a, int b);
-
-    unsigned int mField00;
-    unsigned int mField04;
-};
-
-struct PlayEffectGlobal {
-    unsigned char mPad00[0xB8];
-    int mFieldB8; // +0xB8
-};
 
 struct PlayEffectDrawGlobal {
     unsigned char mPad00[0x74];
     int mField74; // +0x74
 };
 
-extern PlayEffectGlobal* gPlayEffectGlobal;
 extern PlayEffectDrawGlobal* gPlayEffectDrawGlobal;
 
-void BeginPlayEffect(PlayEffectGlobal* global, GimmickCommon* self, int a, int b);
 int CheckEffectActive(atn::Task* obj);
 void DrawPlayEffect(GimmickCommon* self, PlayEffectDrawGlobal* global);
 

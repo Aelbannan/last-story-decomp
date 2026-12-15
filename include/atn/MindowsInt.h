@@ -8,6 +8,15 @@ namespace atn {
 
 class MindowsInt : public MindowsCommon {
 public:
+    inline MindowsInt(MindowsCommon* parent, const char* name, int* value, int min, int max, int step)
+        : MindowsCommon(parent, name) {
+        mValue = value;
+        mMin = min;
+        mMax = max;
+        mStep = step;
+        mText[0] = 0;
+    }
+
     virtual ~MindowsInt();
     virtual void ClearText();
     virtual void CommitText();

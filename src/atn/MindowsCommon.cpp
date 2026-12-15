@@ -7,6 +7,11 @@
 #include "atn/MindowsRadian.h"
 #include "atn/MindowsUInt.h"
 
+template <typename T>
+inline T* operator new(unsigned long, T* ptr) {
+    return ptr;
+}
+
 extern "C" unsigned long strlen(const char* str);
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 extern "C" int sscanf(const char* str, const char* fmt, ...);
@@ -25,7 +30,8 @@ struct MindowsKeyGlobal {
 
 extern "C" atn::MindowsDrawCtx* lbl_8087EEB0;
 extern "C" atn::MindowsKeyGlobal* lbl_8087EEF0;
-extern "C" int fn_8007708C(atn::MindowsKeyGlobal* global, int* keyTable, int code);
+extern "C" int fn_8007708C(atn::MindowsKeyGlobal* global, int* keyTable, unsigned short code);
+extern "C" char* fn_80084320(unsigned int size, int type, const char* file, const char* file2, int flag);
 extern "C" int fn_800DC12C(const char* str);
 extern "C" float fn_800DC288(const char* str);
 extern "C" void fn_80060D58(atn::MindowsDrawCtx* ctx, int color, float x, float y, float z, float width);
@@ -37,7 +43,48 @@ extern "C" float lbl_80880BD8;
 extern "C" float lbl_80880BDC;
 extern "C" float lbl_80880BE0;
 extern "C" float lbl_80880BE4;
+extern "C" float lbl_80880BE8;
+extern "C" float lbl_80880BEC;
+extern "C" float lbl_80880BF0;
+extern "C" float lbl_80880BF4;
 extern "C" char lbl_807321F0[];
+
+namespace atn {
+
+class Task;
+
+class Mindows {
+public:
+    inline Mindows(Task* task)
+        : mTask(task), mField04(0), mField08(0), mField0C(0),
+          mRoot(0, lbl_807321F0 + 0x34), mTemp(0, lbl_807321F0 + 0x41),
+          mFieldD8(lbl_80880BE8), mFieldDC(lbl_80880BEC), mFieldE0(lbl_80880BF0),
+          mFieldE4(lbl_80880BF4), mFieldE8(0), mFieldEC(0), mFieldF0(0) {
+        mRoot.Activate();
+    }
+
+    void DeleteParam(MindowsCommon* param);
+
+    Task* mTask;                  // +0x00
+    int mField04;                 // +0x04
+    int mField08;                 // +0x08
+    int mField0C;                 // +0x0C
+    MindowsFolder mRoot;          // +0x10
+    MindowsFolder mTemp;          // +0x74
+    float mFieldD8;               // +0xD8
+    float mFieldDC;               // +0xDC
+    float mFieldE0;               // +0xE0
+    float mFieldE4;               // +0xE4
+    int mFieldE8;                 // +0xE8
+    int mFieldEC;                 // +0xEC
+    int mFieldF0;                 // +0xF0
+};
+
+}  // namespace atn
+
+namespace gmk {
+extern atn::Mindows* gShakeCameraScriptObject;
+}
 
 namespace {
 inline bool KeyPressed(unsigned short code) {
@@ -202,12 +249,13 @@ void MindowsFolder::Activate() {
 
 int MindowsFolder::GetNodeCount() {
     int count = 1;
-    if (mOpen != 0) {
-        MindowsCommon* child = mFirstChild;
-        while (child != 0) {
-            count += child->GetNodeCount();
-            child = child->mNext;
-        }
+    if (!mOpen) {
+        return count;
+    }
+    MindowsCommon* child = mFirstChild;
+    while (child != 0) {
+        count += child->GetNodeCount();
+        child = child->mNext;
     }
     return count;
 }
@@ -217,15 +265,13 @@ MindowsCommon* MindowsFolder::FindByIndex(int index, int* counter) {
         return this;
     }
     (*counter)++;
-    if (mOpen == 0) {
-        return 0;
-    }
-    for (MindowsCommon* child = mFirstChild; child != 0; child = child->mNext) {
-        MindowsCommon* found = child->FindByIndex(index, counter);
-        if (found == 0) {
-            continue;
+    if (mOpen != 0) {
+        for (MindowsCommon* child = mFirstChild; child != 0; child = child->mNext) {
+            MindowsCommon* found = child->FindByIndex(index, counter);
+            if (found != 0) {
+                return found;
+            }
         }
-        return found;
     }
     return 0;
 }
@@ -381,11 +427,9 @@ void MindowsInt::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
         if (param->mFirstRow <= *rowCounter) {
             float y = param->mY + lbl_80880BD0 * (float)(*rowCounter - param->mFirstRow);
             if (param->mSelected == *rowCounter) {
-                int color;
+                int color = 0xFF8080FF;
                 if (param->mEditFlag != 0) {
                     color = 0xFF808000;
-                } else {
-                    color = 0xFF807FFF;
                 }
                 fn_80060D58(lbl_8087EEB0, color, param->mX, y, lbl_80880BD4, param->mWidth);
             }
@@ -412,11 +456,9 @@ void MindowsUInt::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
         if (param->mFirstRow <= *rowCounter) {
             float y = param->mY + lbl_80880BD0 * (float)(*rowCounter - param->mFirstRow);
             if (param->mSelected == *rowCounter) {
-                int color;
+                int color = 0xFF8080FF;
                 if (param->mEditFlag != 0) {
                     color = 0xFF808000;
-                } else {
-                    color = 0xFF807FFF;
                 }
                 fn_80060D58(lbl_8087EEB0, color, param->mX, y, lbl_80880BD4, param->mWidth);
             }
@@ -443,11 +485,9 @@ void MindowsFloat::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
         if (param->mFirstRow <= *rowCounter) {
             float y = param->mY + lbl_80880BD0 * (float)(*rowCounter - param->mFirstRow);
             if (param->mSelected == *rowCounter) {
-                int color;
+                int color = 0xFF8080FF;
                 if (param->mEditFlag != 0) {
                     color = 0xFF808000;
-                } else {
-                    color = 0xFF807FFF;
                 }
                 fn_80060D58(lbl_8087EEB0, color, param->mX, y, lbl_80880BD4, param->mWidth);
             }
@@ -474,11 +514,9 @@ void MindowsRadian::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
         if (param->mFirstRow <= *rowCounter) {
             float y = param->mY + lbl_80880BD0 * (float)(*rowCounter - param->mFirstRow);
             if (param->mSelected == *rowCounter) {
-                int color;
+                int color = 0xFF8080FF;
                 if (param->mEditFlag != 0) {
                     color = 0xFF808000;
-                } else {
-                    color = 0xFF807FFF;
                 }
                 fn_80060D58(lbl_8087EEB0, color, param->mX, y, lbl_80880BD4, param->mWidth);
             }
@@ -505,11 +543,9 @@ void MindowsBool::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
         if (param->mFirstRow <= *rowCounter) {
             float y = param->mY + lbl_80880BD0 * (float)(*rowCounter - param->mFirstRow);
             if (param->mSelected == *rowCounter) {
-                int color;
+                int color = 0xFF8080FF;
                 if (param->mEditFlag != 0) {
                     color = 0xFF808000;
-                } else {
-                    color = 0xFF807FFF;
                 }
                 fn_80060D58(lbl_8087EEB0, color, param->mX, y, lbl_80880BD4, param->mWidth);
             }
@@ -530,11 +566,9 @@ void MindowsFlag::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
         if (param->mFirstRow <= *rowCounter) {
             float y = param->mY + lbl_80880BD0 * (float)(*rowCounter - param->mFirstRow);
             if (param->mSelected == *rowCounter) {
-                int color;
+                int color = 0xFF8080FF;
                 if (param->mEditFlag != 0) {
                     color = 0xFF808000;
-                } else {
-                    color = 0xFF807FFF;
                 }
                 fn_80060D58(lbl_8087EEB0, color, param->mX, y, lbl_80880BD4, param->mWidth);
             }
@@ -555,11 +589,9 @@ void MindowsFolder::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
         if (param->mFirstRow <= *rowCounter) {
             float y = param->mY + lbl_80880BD0 * (float)(*rowCounter - param->mFirstRow);
             if (param->mSelected == *rowCounter) {
-                int color;
+                int color = 0xFF8080FF;
                 if (param->mEditFlag != 0) {
                     color = 0xFF808000;
-                } else {
-                    color = 0xFF807FFF;
                 }
                 fn_80060D58(lbl_8087EEB0, color, param->mX, y, lbl_80880BD4, param->mWidth);
             }
@@ -578,6 +610,470 @@ void MindowsFolder::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
 }
 
 }  // namespace atn
+
+namespace atn {
+
+void Mindows::DeleteParam(MindowsCommon* param) {
+    MindowsCommon* parent = param->mParent;
+    if (parent != 0 && param != &mTemp) {
+        parent->RemoveChild(param);
+        delete param;
+    }
+}
+
+}  // namespace atn
+
+namespace gmk {
+
+void GetScriptParamInt(atn::Task* obj, const char* name, int* dest, int min, int max, int step,
+                       int callback, int listener) {
+    atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
+    atn::MindowsInt* item = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsInt(parent, name, dest, min, max, step);
+    if (item != 0) {
+        item->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+        if (parent->mFirstChild == 0) {
+            parent->mFirstChild = item;
+            parent->mLastChild = item;
+        } else {
+            parent->mLastChild->mNext = item;
+            parent->mLastChild = item;
+        }
+    }
+}
+
+void GetScriptParamUInt(atn::Task* obj, const char* name, unsigned int* dest, unsigned int min,
+                        unsigned int max, unsigned int step, int callback, int listener) {
+    atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
+    atn::MindowsUInt* item = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsUInt(parent, name, dest, min, max, step);
+    if (item != 0) {
+        item->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+        if (parent->mFirstChild == 0) {
+            parent->mFirstChild = item;
+            parent->mLastChild = item;
+        } else {
+            parent->mLastChild->mNext = item;
+            parent->mLastChild = item;
+        }
+    }
+}
+
+void GetScriptParamFloat(atn::Task* obj, const char* name, float* dest, float min, float max, float step,
+                         int callback, int listener) {
+    atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
+    atn::MindowsFloat* item = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat(parent, name, dest, min, max, step);
+    if (item != 0) {
+        item->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+        if (parent->mFirstChild == 0) {
+            parent->mFirstChild = item;
+            parent->mLastChild = item;
+        } else {
+            parent->mLastChild->mNext = item;
+            parent->mLastChild = item;
+        }
+    }
+}
+
+void GetScriptParamRadian(atn::Task* obj, const char* name, float* dest, float min, float max, float step,
+                          int callback, int listener) {
+    atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
+    atn::MindowsRadian* item = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsRadian(parent, name, dest, min, max, step);
+    if (item != 0) {
+        item->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+        if (parent->mFirstChild == 0) {
+            parent->mFirstChild = item;
+            parent->mLastChild = item;
+        } else {
+            parent->mLastChild->mNext = item;
+            parent->mLastChild = item;
+        }
+    }
+}
+
+void GetScriptParamBool(atn::Task* obj, const char* name, int* dest, int callback, int listener) {
+    atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
+    atn::MindowsBool* item = new (fn_80084320(0x5C, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsBool(parent, name, dest);
+    if (item != 0) {
+        item->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+        if (parent->mFirstChild == 0) {
+            parent->mFirstChild = item;
+            parent->mLastChild = item;
+        } else {
+            parent->mLastChild->mNext = item;
+            parent->mLastChild = item;
+        }
+    }
+}
+
+void GetScriptParamFlag(atn::Task* obj, const char* name, unsigned int* dest, unsigned int mask,
+                        int callback, int listener) {
+    atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
+    atn::MindowsFlag* item = new (fn_80084320(0x60, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFlag(parent, name, dest, mask);
+    if (item != 0) {
+        item->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+        if (parent->mFirstChild == 0) {
+            parent->mFirstChild = item;
+            parent->mLastChild = item;
+        } else {
+            parent->mLastChild->mNext = item;
+            parent->mLastChild = item;
+        }
+    }
+}
+
+void GetScriptParamFloat2(atn::Task* obj, const char* name, float* value, float min, float max, float step,
+                          int callback, int listener) {
+    atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
+    atn::MindowsFolder* folder = new (fn_80084320(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFolder(parent, name);
+    if (folder != 0) {
+        atn::MindowsFloat* x = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsFloat(folder, lbl_807321F0 + 0x24, value, min, max, step);
+        if (x != 0) {
+            x->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = x;
+                folder->mLastChild = x;
+            } else {
+                folder->mLastChild->mNext = x;
+                folder->mLastChild = x;
+            }
+        }
+        atn::MindowsFloat* y = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsFloat(folder, lbl_807321F0 + 0x26, value + 1, min, max, step);
+        if (y != 0) {
+            y->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = y;
+                folder->mLastChild = y;
+            } else {
+                folder->mLastChild->mNext = y;
+                folder->mLastChild = y;
+            }
+        }
+        if (parent->mFirstChild == 0) {
+            parent->mFirstChild = folder;
+            parent->mLastChild = folder;
+        } else {
+            parent->mLastChild->mNext = folder;
+            parent->mLastChild = folder;
+        }
+    }
+}
+
+void GetScriptParamFloat3(atn::Task* obj, const char* name, float* value, float min, float max, float step,
+                          int callback, int listener) {
+    atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
+    atn::MindowsFolder* folder = new (fn_80084320(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFolder(parent, name);
+    if (folder != 0) {
+        atn::MindowsFloat* x = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsFloat(folder, lbl_807321F0 + 0x24, value, min, max, step);
+        if (x != 0) {
+            x->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = x;
+                folder->mLastChild = x;
+            } else {
+                folder->mLastChild->mNext = x;
+                folder->mLastChild = x;
+            }
+        }
+        atn::MindowsFloat* y = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsFloat(folder, lbl_807321F0 + 0x26, value + 1, min, max, step);
+        if (y != 0) {
+            y->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = y;
+                folder->mLastChild = y;
+            } else {
+                folder->mLastChild->mNext = y;
+                folder->mLastChild = y;
+            }
+        }
+        atn::MindowsFloat* z = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsFloat(folder, lbl_807321F0 + 0x28, value + 2, min, max, step);
+        if (z != 0) {
+            z->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = z;
+                folder->mLastChild = z;
+            } else {
+                folder->mLastChild->mNext = z;
+                folder->mLastChild = z;
+            }
+        }
+        if (parent->mFirstChild == 0) {
+            parent->mFirstChild = folder;
+            parent->mLastChild = folder;
+        } else {
+            parent->mLastChild->mNext = folder;
+            parent->mLastChild = folder;
+        }
+    }
+}
+
+void GetScriptParamFloat4(atn::Task* obj, const char* name, float* value, float min, float max, float step,
+                          int callback, int listener) {
+    atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
+    atn::MindowsFolder* folder = new (fn_80084320(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFolder(parent, name);
+    if (folder != 0) {
+        atn::MindowsFloat* x = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsFloat(folder, lbl_807321F0 + 0x24, value, min, max, step);
+        if (x != 0) {
+            x->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = x;
+                folder->mLastChild = x;
+            } else {
+                folder->mLastChild->mNext = x;
+                folder->mLastChild = x;
+            }
+        }
+        atn::MindowsFloat* y = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsFloat(folder, lbl_807321F0 + 0x26, value + 1, min, max, step);
+        if (y != 0) {
+            y->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = y;
+                folder->mLastChild = y;
+            } else {
+                folder->mLastChild->mNext = y;
+                folder->mLastChild = y;
+            }
+        }
+        atn::MindowsFloat* z = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsFloat(folder, lbl_807321F0 + 0x28, value + 2, min, max, step);
+        if (z != 0) {
+            z->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = z;
+                folder->mLastChild = z;
+            } else {
+                folder->mLastChild->mNext = z;
+                folder->mLastChild = z;
+            }
+        }
+        atn::MindowsFloat* w = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsFloat(folder, lbl_807321F0 + 0x2A, value + 3, min, max, step);
+        if (w != 0) {
+            w->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = w;
+                folder->mLastChild = w;
+            } else {
+                folder->mLastChild->mNext = w;
+                folder->mLastChild = w;
+            }
+        }
+        if (parent->mFirstChild == 0) {
+            parent->mFirstChild = folder;
+            parent->mLastChild = folder;
+        } else {
+            parent->mLastChild->mNext = folder;
+            parent->mLastChild = folder;
+        }
+    }
+}
+
+void GetScriptParamRadian3(atn::Task* obj, const char* name, float* value, float min, float max, float step,
+                           int callback, int listener) {
+    atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
+    atn::MindowsFolder* folder = new (fn_80084320(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFolder(parent, name);
+    if (folder != 0) {
+        atn::MindowsRadian* x = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsRadian(folder, lbl_807321F0 + 0x24, value, min, max, step);
+        if (x != 0) {
+            x->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = x;
+                folder->mLastChild = x;
+            } else {
+                folder->mLastChild->mNext = x;
+                folder->mLastChild = x;
+            }
+        }
+        atn::MindowsRadian* y = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsRadian(folder, lbl_807321F0 + 0x26, value + 1, min, max, step);
+        if (y != 0) {
+            y->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = y;
+                folder->mLastChild = y;
+            } else {
+                folder->mLastChild->mNext = y;
+                folder->mLastChild = y;
+            }
+        }
+        atn::MindowsRadian* z = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsRadian(folder, lbl_807321F0 + 0x28, value + 2, min, max, step);
+        if (z != 0) {
+            z->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = z;
+                folder->mLastChild = z;
+            } else {
+                folder->mLastChild->mNext = z;
+                folder->mLastChild = z;
+            }
+        }
+        if (parent->mFirstChild == 0) {
+            parent->mFirstChild = folder;
+            parent->mLastChild = folder;
+        } else {
+            parent->mLastChild->mNext = folder;
+            parent->mLastChild = folder;
+        }
+    }
+}
+
+void GetScriptParamColorRGB(atn::Task* obj, const char* name, float* value, float min, float max, float step,
+                            int callback, int listener) {
+    atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
+    atn::MindowsFolder* folder = new (fn_80084320(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFolder(parent, name);
+    if (folder != 0) {
+        atn::MindowsFloat* r = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsFloat(folder, lbl_807321F0 + 0x2C, value, min, max, step);
+        if (r != 0) {
+            r->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = r;
+                folder->mLastChild = r;
+            } else {
+                folder->mLastChild->mNext = r;
+                folder->mLastChild = r;
+            }
+        }
+        atn::MindowsFloat* g = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsFloat(folder, lbl_807321F0 + 0x2E, value + 1, min, max, step);
+        if (g != 0) {
+            g->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = g;
+                folder->mLastChild = g;
+            } else {
+                folder->mLastChild->mNext = g;
+                folder->mLastChild = g;
+            }
+        }
+        atn::MindowsFloat* b = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsFloat(folder, lbl_807321F0 + 0x30, value + 2, min, max, step);
+        if (b != 0) {
+            b->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = b;
+                folder->mLastChild = b;
+            } else {
+                folder->mLastChild->mNext = b;
+                folder->mLastChild = b;
+            }
+        }
+        if (parent->mFirstChild == 0) {
+            parent->mFirstChild = folder;
+            parent->mLastChild = folder;
+        } else {
+            parent->mLastChild->mNext = folder;
+            parent->mLastChild = folder;
+        }
+    }
+}
+
+void GetScriptParamColorRGBA(atn::Task* obj, const char* name, float* value, float min, float max, float step,
+                             int callback, int listener) {
+    atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
+    atn::MindowsFolder* folder = new (fn_80084320(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFolder(parent, name);
+    if (folder != 0) {
+        atn::MindowsFloat* r = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsFloat(folder, lbl_807321F0 + 0x2C, value, min, max, step);
+        if (r != 0) {
+            r->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = r;
+                folder->mLastChild = r;
+            } else {
+                folder->mLastChild->mNext = r;
+                folder->mLastChild = r;
+            }
+        }
+        atn::MindowsFloat* g = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsFloat(folder, lbl_807321F0 + 0x2E, value + 1, min, max, step);
+        if (g != 0) {
+            g->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = g;
+                folder->mLastChild = g;
+            } else {
+                folder->mLastChild->mNext = g;
+                folder->mLastChild = g;
+            }
+        }
+        atn::MindowsFloat* b = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsFloat(folder, lbl_807321F0 + 0x30, value + 2, min, max, step);
+        if (b != 0) {
+            b->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = b;
+                folder->mLastChild = b;
+            } else {
+                folder->mLastChild->mNext = b;
+                folder->mLastChild = b;
+            }
+        }
+        atn::MindowsFloat* a = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+            atn::MindowsFloat(folder, lbl_807321F0 + 0x32, value + 3, min, max, step);
+        if (a != 0) {
+            a->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
+            if (folder->mFirstChild == 0) {
+                folder->mFirstChild = a;
+                folder->mLastChild = a;
+            } else {
+                folder->mLastChild->mNext = a;
+                folder->mLastChild = a;
+            }
+        }
+        if (parent->mFirstChild == 0) {
+            parent->mFirstChild = folder;
+            parent->mLastChild = folder;
+        } else {
+            parent->mLastChild->mNext = folder;
+            parent->mLastChild = folder;
+        }
+    }
+}
+
+atn::MindowsFolder* GetScriptObject(atn::Task* obj, char* nameBuf) {
+    atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
+    atn::MindowsFolder* folder = new (fn_80084320(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFolder(parent, nameBuf);
+    if (folder != 0) {
+        if (parent->mFirstChild == 0) {
+            parent->mFirstChild = folder;
+            parent->mLastChild = folder;
+        } else {
+            parent->mLastChild->mNext = folder;
+            parent->mLastChild = folder;
+        }
+        return folder;
+    }
+    return &gShakeCameraScriptObject->mTemp;
+}
+
+void InitMindows(atn::Task* task) {
+    atn::Mindows* obj = new (fn_80084320(0xF4, 1, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::Mindows(task);
+    gShakeCameraScriptObject = obj;
+}
+
+}  // namespace gmk
 
 #undef MINDOWS_KEY_PRESSED
 #undef MINDOWS_APPEND_CHAR
