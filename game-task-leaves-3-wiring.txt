@@ -1,0 +1,152 @@
+game-task-leaves-3 wiring (indices 44-65 of atn::TaskBase_easy_medium_leaves)
+Verified locally with this wiring applied: python configure.py OK;
+python -m ninja ends with build/SLSEXJ/main.dol: OK;
+python tools/clean_tier.py --check: 153 clean, 0 dirty;
+python tools/match_tu.py --strict-lint: LINT OK on all 5 TUs below.
+Matched: 11 functions / 656 bytes.
+
+======================================================================
+1) configure.py — add to the "game" lib objects list (near atn/* entries):
+
+        Object(NonMatching, "atn/D3Anime.cpp"),
+        Object(NonMatching, "atn/D3AnimeInstance.cpp"),
+        Object(NonMatching, "atn/FadeCapture.cpp"),
+        Object(NonMatching, "atn/FadeColor.cpp", mw_version="GC/3.0a5.2"),
+        Object(NonMatching, "atn/TextAnimation.cpp"),
+
+======================================================================
+2) config/SLSEXJ/splits.txt — add entries:
+
+atn/FadeColor.cpp:
+	.text       start:0x8006A318 end:0x8006A5A8
+
+atn/FadeCapture.cpp:
+	.text       start:0x8006A6BC end:0x8006A900
+
+atn/TextAnimation.cpp:
+	.text       start:0x800DBD58 end:0x800DBF68
+
+atn/D3Anime.cpp:
+	.text       start:0x8020205C end:0x80202460
+
+atn/D3AnimeInstance.cpp:
+	.text       start:0x80202C4C end:0x8020303C
+
+======================================================================
+3) config/SLSEXJ/symbols.txt — REQUIRED renames for the 11 matched
+   functions and the callees they call (replace "fn_<addr> =" /
+   "lbl_<addr> =" names on those lines):
+
+__dt__Q23atn7D3AnimeFv = .text:0x8020205C
+Start__Q23atn7D3AnimeFi = .text:0x802020B4
+GetModel__Q23atn7D3AnimeFv = .text:0x80202118
+__dt__Q23atn15D3AnimeInstanceFv = .text:0x80202C4C
+Start__Q23atn15D3AnimeInstanceFv = .text:0x80202CA4
+GetModel__Q23atn15D3AnimeInstanceFv = .text:0x80202D00
+__dt__Q23atn11FadeCaptureFv = .text:0x8006A6BC
+Query__Q23atn11FadeCaptureFv = .text:0x8006A72C
+__dt__Q23atn9FadeColorFv = .text:0x8006A318
+Query__Q23atn13TextAnimationFv = .text:0x800DBF5C
+LoopExecute__Q23atn13TextAnimationFv = .text:0x800DBF64
+D3CreateModel__3atnFPQ23atn7D3AnimePci = .text:0x801F3FF8
+D3InstanceCreateModel__3atnFPQ23atn15D3AnimeInstancePc = .text:0x801F64D0
+__dt__Q23atn17FadeCaptureMemberFv = .text:0x800D5808
+
+======================================================================
+4) config/SLSEXJ/symbols.txt — OPTIONAL renames (used only by the
+   unmatched Query/LoopExecute/Draw bodies in these TUs; apply to
+   reproduce the committed sources exactly, or leave fn_* for now):
+
+Query__Q23atn7D3AnimeFv = .text:0x80202138
+LoopExecute__Q23atn7D3AnimeFv = .text:0x802021D0
+Draw__Q23atn7D3AnimeFv = .text:0x80202260
+DrawSub__Q23atn7D3AnimeFv = .text:0x80202460
+Query__Q23atn15D3AnimeInstanceFv = .text:0x80202D20
+LoopExecute__Q23atn15D3AnimeInstanceFv = .text:0x80202DB8
+Draw__Q23atn15D3AnimeInstanceFv = .text:0x80202E48
+DrawSub__Q23atn15D3AnimeInstanceFv = .text:0x80203328
+Draw__Q23atn11FadeCaptureFv = .text:0x8006A734
+Draw__Q23atn9FadeColorFv = .text:0x8006A374
+D3AnimeApplyMatrix__3atnFPQ23atn11D3AnimeTaskPf = .text:0x801F4484
+D3InstanceApplyMatrix__3atnFPQ23atn19D3AnimeInstanceTaskPf = .text:0x801F69A8
+D3CalcAngle__3atnFdPiPf = .text:0x8068B100
+D3CheckVisible__3atnFPiPf = .text:0x8004FF58
+FadeCaptureDraw__3atnFPQ23atn10FadeGlobalUiPQ23atn17FadeCaptureMemberf = .text:0x8005ED6C
+FadeColorDrawGlobal__3atnFPQ23atn10FadeGlobalUifffff = .text:0x80060D58
+TextAnimDrawElem__3atnFPQ23atn13TextAnimationPQ23atn12TextAnimElemii = .text:0x800D9960
+gFadeGlobal__3atn = .sbss:0x8087EEB0
+gFadeGlobal2__3atn = .sbss:0x8087EEE0
+gD3AnimeGlobal__3atn = .sbss:0x8087EFB4
+
+======================================================================
+5) Shared-header note (additive, in committed sources):
+include/atn/FadeCapture.h defines an intermediate base
+atn::FadeCaptureBase (fields +0x48..+0x7C, inline empty dtor) shared
+by FadeCapture and FadeColor; it is required for their dtor match
+(extra this!=0 guard before the atn::Task dtor call). The real name
+is likely atn::FadeCommon — rename/move when worker-1 wires it.
+include/atn/FadeColor.h includes atn/FadeCapture.h for that base
+and the FadeGlobal/FadeGlobal2 structs + gFadeGlobal externs.
+
+======================================================================
+6) Per-TU match status (match_tu --strict-lint, local wiring applied):
+
+atn/D3Anime (Wii/1.3): 3/6 matched
+  MATCH __dt__Q23atn7D3AnimeFv (88B), Start__Q23atn7D3AnimeFi (100B),
+        GetModel__Q23atn7D3AnimeFv (32B)
+  95.7% Query__Q23atn7D3AnimeFv, 85.4% LoopExecute__Q23atn7D3AnimeFv,
+  49.8% Draw__Q23atn7D3AnimeFv
+
+atn/D3AnimeInstance (Wii/1.3): 3/6 matched
+  MATCH __dt__ (88B), Start (92B), GetModel (32B)
+  95.7% Query, 85.4% LoopExecute, 49.5% Draw
+
+atn/FadeCapture (Wii/1.3): 2/3 matched
+  MATCH __dt__ (112B), Query (8B); 29.0% Draw (460B)
+
+atn/FadeColor (GC/3.0a5.2): 1/2 matched
+  MATCH __dt__ (92B); 47.2% Draw (564B)
+
+atn/TextAnimation (Wii/1.3): 2/3 matched in wired range
+  MATCH Query (8B), LoopExecute (4B); fn_800DBD58 dtor stub 0%
+
+======================================================================
+7) Blockers (6-attempt cap reached unless noted):
+
+- D3Anime/D3AnimeInstance Query + LoopExecute:
+  Query__Q23atn7D3AnimeFv / Query__Q23atn15D3AnimeInstanceFv reach
+  95.7%, LoopExecute 85.4%. Only diffs: MWCC boolify idiom
+  (target cntlzw/srwi 5 vs ours neg/or/srwi 31) and, in LoopExecute,
+  dead li r5 result assignments the target keeps. Tried: bool/int/
+  unsigned helper returns, branch-order swaps, explicit !=0,
+  out-of-line helper in cpp, GC/3.0a5.2. Do not rename these symbols.
+- D3Anime/D3AnimeInstance Draw (49.8% / 49.5%):
+  psq_l/psq_st struct-copy idiom for the 3x4 matrix assignment not
+  reproduced (compiler emits GPR copies for struct assign or a real
+  memcpy call); extlwi width for the +0x104 flag bitfields and the
+  culling-vector stack layout also differ. Do not rename.
+- FadeCapture Draw (29.0%) / FadeColor Draw (47.2%):
+  shared per-channel lerp blend: MWCC scheduler interleaves the
+  four channel conversions (target is sequential, _savegpr_27,
+  r27-r31 live). Tried big-expression, loop, per-byte locals,
+  cached color locals, GC/3.0a5.2, -O4 without peephole. Do not rename.
+- TextAnimation Draw__ (0x800DA9A4, 98.8%, outside wired TU range):
+  only callee-saved register assignment differs (loop induction
+  vars r30/r31 swapped). 6 attempts (indexing forms, locals,
+  pointer walking, GC/3.0a5.2). Renaming it is NOT recommended
+  until matched; source is committed in src/atn/TextAnimation.cpp.
+- TextAnimation dtor fn_800DBD58 (in wired range):
+  six SimpleArray-like members (+0x48..+0x88) with inlined element
+  dtors; not modelled yet (stub dtor committed). Not attempted
+  beyond reading asm.
+- No TU wired / no attempts for the remaining range-44-65 classes
+  (medium Draw/Loop bodies 300-740B with unidentified callee/global
+  types; deprioritised behind the shared-helper Fade/D3Anime
+  clusters above):
+  MP::D2AMpMenuFriend (45), MapPartsEfp (47),
+  Event::Puppeteer<atn::Model> (48), EnvSeManager (50),
+  GamePauseTask (52), BookTask (53), CrossbowMenuTask (54),
+  MP::D2AMpMenuFriendRoom (55), SelectMember (57),
+  MP::D2AMpMenuSetRule (58), Event::Dialog (59), EnvSeBox (60),
+  MP::D2ACommonDialog (61), ArenaTask (62), MP::SaveLoad (63),
+  SkillEffectManager (64), GameSoundControl (65).

@@ -1,22 +1,59 @@
-// Auto-generated scaffold for atn::FadeCapture
-// primary vtable: 0x80777B10  (5 virtuals)
-// base:    atn::TaskBase
-#pragma once
-#ifndef SCAFFOLD_ATN_FADECAPTURE
-#define SCAFFOLD_ATN_FADECAPTURE
+#ifndef ATN_FADECAPTURE_H
+#define ATN_FADECAPTURE_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
 namespace atn {
-class FadeCapture : public atn::TaskBase {
-public:
-    // candidate method names: CaptureScreen, SetTask
-    virtual void vfunc0();  // slot 0 0x8006A6BC
-    virtual void vfunc1();  // slot 1 0x8006A72C
-    virtual void vfunc2();  // slot 2 0x8006A940
-    virtual void vfunc3();  // slot 3 0x8006A734
-    virtual void vfunc4();  // slot 4 0x80013CAC
-};
-}  // namespace atn
 
-#endif  // SCAFFOLD_ATN_FADECAPTURE
+struct FadeCaptureMember {
+    ~FadeCaptureMember();
+    unsigned char mPad00[0x30];
+};
+
+struct FadeGlobal {
+    unsigned char mPad00[0xA0];
+    int mFieldA0;
+};
+
+struct FadeGlobal2 {
+    unsigned char mPad00[0x3C];
+    unsigned int mField3C;
+    unsigned int mField40;
+};
+
+void FadeCaptureDraw(FadeGlobal* global, unsigned int color, FadeCaptureMember* member, float value);
+extern FadeGlobal* gFadeGlobal;
+extern FadeGlobal2* gFadeGlobal2;
+
+class FadeCaptureBase : public Task {
+public:
+    virtual ~FadeCaptureBase() {
+    }
+
+protected:
+    Task* mTask48;                  // +0x48
+    int mTime4C;                    // +0x4C
+    int mPad50;                     // +0x50
+    int mDuration54;                // +0x54
+    int mStart58;                   // +0x58
+    unsigned char mPad5C[0x10];
+    unsigned int mColorStart6C;     // +0x6C
+    unsigned int mColorEnd70;       // +0x70
+    float mFloat74;                 // +0x74
+    int* mPtr78;                    // +0x78
+};
+
+class FadeCapture : public FadeCaptureBase {
+public:
+    virtual ~FadeCapture();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+
+private:
+    FadeCaptureMember mMember7C;    // +0x7C
+};
+
+} // namespace atn
+
+#endif // ATN_FADECAPTURE_H
