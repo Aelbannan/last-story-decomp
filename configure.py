@@ -1211,6 +1211,7 @@ config.libs.append({
         Object(NonMatching, "MSL_C/MSL_Common/alloc.c"),
         Object(NonMatching, "MSL_C/MSL_Common/ansi_files.c"),
         Object(NonMatching, "MSL_C/MSL_Common/buffer_io.c"),
+        Object(NonMatching, "MSL_C/MSL_Common/char_io.c"),
         Object(NonMatching, "MSL_C/MSL_Common/mem_funcs.c"),
         Object(NonMatching, "MSL_C/MSL_Common/rand.c"),
         Object(NonMatching, "MSL_C/MSL_Common/signal.c"),
