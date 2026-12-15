@@ -12,6 +12,7 @@ namespace chr {
 class ControlLookAroundEgg : public ControlBase {
 public:
     ControlLookAroundEgg(CharaTask* owner, int counter);
+    ~ControlLookAroundEgg();
     int OnUpdate();
 };
 
@@ -41,6 +42,8 @@ int ControlLookAroundEgg::OnUpdate() {
     ((CharaTaskView*)mOwner)->Slot13(lbl_808825CC, lbl_808825C8, &((CharaTaskView*)mOwner)->mVec534, 0);
     return 0;
 }
+
+ControlLookAroundEgg::~ControlLookAroundEgg() {}
 
 ControlLookAround::~ControlLookAround() {}
 

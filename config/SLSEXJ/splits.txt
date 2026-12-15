@@ -465,7 +465,7 @@ chr/ControlClimbDeck.cpp:
 	.text       start:0x801BBBDC end:0x801BC248
 
 chr/ControlLookAround.cpp:
-	.text       start:0x801BC3B4 end:0x801BC578
+	.text       start:0x801BC3B4 end:0x801BC5B8
 
 chr/ControlRide.cpp:
 	.text       start:0x801C6F90 end:0x801C78D8
