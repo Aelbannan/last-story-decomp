@@ -338,18 +338,42 @@ void __OSLaunchNextFirmware(void) {
         DVDLowClosePartition(callback);
         while (DVDLowIntType == 0) {
         }
-        if (DVDLowIntType != 1) {
-            OSReport(lbl_80551F30, DVDLowIntType, 0x398);
+        switch (DVDLowIntType) {
+        case 1:
+            break;
+        case 2:
+            OSReport("\nDisc error occurred!\n");
             __OSReturnToMenuForError();
+            break;
+        case 0x10:
+            OSReport("\nTimeout error occurred!\n");
+            __OSReturnToMenuForError();
+            break;
+        default:
+            OSReport("\nUnexpected error occurred!\n");
+            __OSReturnToMenuForError();
+            break;
         }
 
         DVDLowIntType = 0;
         DVDLowUnencryptedRead(bootInfo, 0x20, 0x10000, callback);
         while (DVDLowIntType == 0) {
         }
-        if (DVDLowIntType != 1) {
-            OSReport(lbl_80551F30, DVDLowIntType, 0x3A2);
+        switch (DVDLowIntType) {
+        case 1:
+            break;
+        case 2:
+            OSReport("\nDisc error occurred!\n");
             __OSReturnToMenuForError();
+            break;
+        case 0x10:
+            OSReport("\nTimeout error occurred!\n");
+            __OSReturnToMenuForError();
+            break;
+        default:
+            OSReport("\nUnexpected error occurred!\n");
+            __OSReturnToMenuForError();
+            break;
         }
 
         DVDLowIntType = 0;
@@ -357,9 +381,21 @@ void __OSLaunchNextFirmware(void) {
                               callback);
         while (DVDLowIntType == 0) {
         }
-        if (DVDLowIntType != 1) {
-            OSReport(lbl_80551F30, DVDLowIntType, 0x3AE);
+        switch (DVDLowIntType) {
+        case 1:
+            break;
+        case 2:
+            OSReport("\nDisc error occurred!\n");
             __OSReturnToMenuForError();
+            break;
+        case 0x10:
+            OSReport("\nTimeout error occurred!\n");
+            __OSReturnToMenuForError();
+            break;
+        default:
+            OSReport("\nUnexpected error occurred!\n");
+            __OSReturnToMenuForError();
+            break;
         }
 
         /* Find the partition whose id matches __OSNextPartitionType: first
@@ -367,7 +403,7 @@ void __OSLaunchNextFirmware(void) {
          * table (bootInfo[8] entries at gameTmd+0x20). */
         entry = NULL;
         p2 = gameTmd;
-        for (i = 0; i < *(u32 *)bootInfo; i++, p2 += 8) {
+        for (i = 0; i < *(u32 *)bootInfo; p2 += 8, i++) {
             if (*(u32 *)(p2 + 4) == (u32)__OSNextPartitionType) {
                 entry = p2;
             }
@@ -375,7 +411,7 @@ void __OSLaunchNextFirmware(void) {
 
         if (entry == NULL) {
             p2 = gameTmd + 0x20;
-            for (i = 0; i < *(u32 *)(bootInfo + 8); i++, p2 += 8) {
+            for (i = 0; i < *(u32 *)(bootInfo + 8); p2 += 8, i++) {
                 if (*(u32 *)(p2 + 4) == (u32)__OSNextPartitionType) {
                     entry = p2;
                 }
@@ -401,31 +437,55 @@ void __OSLaunchNextFirmware(void) {
         }
         while (DVDLowIntType == 0) {
         }
-        if (DVDLowIntType != 1) {
-            OSReport(lbl_80551F30, DVDLowIntType, 0x3EB);
+        switch (DVDLowIntType) {
+        case 1:
+            break;
+        case 2:
+            OSReport("\nDisc error occurred!\n");
             __OSReturnToMenuForError();
+            break;
+        case 0x10:
+            OSReport("\nTimeout error occurred!\n");
+            __OSReturnToMenuForError();
+            break;
+        default:
+            OSReport("\nUnexpected error occurred!\n");
+            __OSReturnToMenuForError();
+            break;
         }
 
         DVDLowIntType = 0;
         DVDLowClosePartition(callback);
         while (DVDLowIntType == 0) {
         }
-        if (DVDLowIntType != 1) {
-            OSReport(lbl_80551F30, DVDLowIntType, 0x3F5);
+        switch (DVDLowIntType) {
+        case 1:
+            break;
+        case 2:
+            OSReport("\nDisc error occurred!\n");
             __OSReturnToMenuForError();
+            break;
+        case 0x10:
+            OSReport("\nTimeout error occurred!\n");
+            __OSReturnToMenuForError();
+            break;
+        default:
+            OSReport("\nUnexpected error occurred!\n");
+            __OSReturnToMenuForError();
+            break;
         }
     }
 
     titleId = discTmd->head.sysVersion;
     err = ESP_InitLib();
     if (err != 0) {
-        OSReport(lbl_80551F30, err, 0x400);
+        OSReport(lbl_80551F30, err, 0x40D);
         __OSHotResetForError();
     }
 
     err = ESP_GetTicketViews(titleId, NULL, &count);
     if (count != 1 || err != 0) {
-        OSReport(lbl_80551F30, err, 0x409);
+        OSReport(lbl_80551F30, err, 0x416);
         __OSHotResetForError();
     }
 
@@ -433,7 +493,7 @@ void __OSLaunchNextFirmware(void) {
                                    0x20);
     err = ESP_GetTicketViews(titleId, views, &count);
     if (err != 0) {
-        OSReport(lbl_80551F30, err, 0x412);
+        OSReport(lbl_80551F30, err, 0x41F);
         __OSHotResetForError();
     }
 
@@ -448,7 +508,7 @@ void __OSLaunchNextFirmware(void) {
 
     err = ESP_LaunchTitle(titleId, views);
     if (err != 0) {
-        OSReport(lbl_80551F30, err, 0x422);
+        OSReport(lbl_80551F30, err, 0x42F);
         __OSHotResetForError();
     }
 
@@ -477,9 +537,21 @@ void __OSLaunchNextFirmware(void) {
     DVDLowReadDiskID(&id, callback);
     while (DVDLowIntType == 0) {
     }
-    if (DVDLowIntType != 1) {
-        OSReport(lbl_80551F30, DVDLowIntType, 0x44E);
+    switch (DVDLowIntType) {
+    case 1:
+        break;
+    case 2:
+        OSReport("\nDisc error occurred!\n");
         __OSReturnToMenuForError();
+        break;
+    case 0x10:
+        OSReport("\nTimeout error occurred!\n");
+        __OSReturnToMenuForError();
+        break;
+    default:
+        OSReport("\nUnexpected error occurred!\n");
+        __OSReturnToMenuForError();
+        break;
     }
 
     DVDLowIntType = 0;
@@ -493,9 +565,21 @@ void __OSLaunchNextFirmware(void) {
     }
     while (DVDLowIntType == 0) {
     }
-    if (DVDLowIntType != 1) {
-        OSReport(lbl_80551F30, DVDLowIntType, 0x465);
+    switch (DVDLowIntType) {
+    case 1:
+        break;
+    case 2:
+        OSReport("\nDisc error occurred!\n");
         __OSReturnToMenuForError();
+        break;
+    case 0x10:
+        OSReport("\nTimeout error occurred!\n");
+        __OSReturnToMenuForError();
+        break;
+    default:
+        OSReport("\nUnexpected error occurred!\n");
+        __OSReturnToMenuForError();
+        break;
     }
 }
 

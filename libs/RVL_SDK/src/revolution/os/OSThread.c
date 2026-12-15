@@ -188,11 +188,10 @@ void UnsetRun(OSThread* thread) DECOMP_DONT_INLINE {  // noinline-ok: retail Set
 
 s32 __OSGetEffectivePriority(OSThread* thread) {
     s32 prio = thread->base;
-    OSThread* mutexThread;
     OSMutex* mutex;
 
     for (mutex = thread->mutexQueue.head; mutex != NULL; mutex = mutex->next) {
-        mutexThread = mutex->queue.head;
+        OSThread* mutexThread = mutex->queue.head;
         if (mutexThread != NULL && mutexThread->priority < prio) {
             prio = mutexThread->priority;
         }

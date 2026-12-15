@@ -39,15 +39,18 @@ const char* __OSVersion =
 
 static void OSExceptionInit(void);
 
-void __OSDBIntegrator(void);
+void __OSDBINTSTART(void);
 void __OSDBINTEND(void);
+void __OSDBJUMPSTART(void);
+void __OSDBJUMPEND(void);
+void __OSEVStart(void);
+void __OSEVEnd(void);
+void __OSDBIntegrator(void);
 void __OSDBJump(void);
 void __OSDBJUMPDEST(void);
-void __OSDBJUMPEND(void);
 void OSExceptionVector(void);
 void __DBVECTOR(void);
 void __OSEVSetNumber(void);
-void __OSEVEnd(void);
 
 asm void __OSFPRInit(void) {
     // clang-format off
@@ -708,17 +711,17 @@ static void OSExceptionInit(void) {
     inst = *pInst;
 
     // OS exception vector
-    vectorCode = OSExceptionVector;
-    vectorSize = (u32)__OSEVEnd - (u32)OSExceptionVector;
+    vectorCode = __OSEVStart;
+    vectorSize = (u32)__OSEVEnd - (u32)__OSEVStart;
 
     dst = (u32*)OSPhysicalToCached(OS_PHYS_DB_INTEGRATOR_HOOK);
     // Code is empty if DB integrator has not yet been installed
     if (*dst == 0) {
         DBPrintf("Installing OSDBIntegrator\n");
-        memcpy(dst, __OSDBIntegrator, (u32)__OSDBINTEND - (u32)__OSDBIntegrator);
-        DCFlushRangeNoSync(dst, (u32)__OSDBINTEND - (u32)__OSDBIntegrator);
+        memcpy(dst, __OSDBINTSTART, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
+        DCFlushRangeNoSync(dst, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
         __sync();
-        ICInvalidateRange(dst, (u32)__OSDBINTEND - (u32)__OSDBIntegrator);
+        ICInvalidateRange(dst, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
     }
 
     for (i = 0; i < OS_EXC_MAX; i++) {
@@ -731,11 +734,11 @@ static void OSExceptionInit(void) {
 
             if (__DBIsExceptionMarked(i)) {
                 DBPrintf(">>> OSINIT: exception %d vectored to debugger\n", i);
-                memcpy(__DBVECTOR, __OSDBJump,
-                       (u32)__OSDBJUMPEND - (u32)__OSDBJump);
+                memcpy(__DBVECTOR, __OSDBJUMPSTART,
+                       (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART);
             } else {
                 code = (u32*)__DBVECTOR;
-                for (j = 0; j < (u32)__OSDBJUMPEND - (u32)__OSDBJump;
+                for (j = 0; j < (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART;
                      j += sizeof(u32), code++) {
                     // Write nop
                     *code = 0x60000000;
@@ -764,6 +767,7 @@ static void OSExceptionInit(void) {
 asm void __OSDBIntegrator(void) {
     // clang-format off
     nofralloc
+    entry __OSDBINTSTART
 
     li r5, 64 // OS_PHYS_DEBUG_INTERFACE (asm blocks cannot see the OSHardware.h const)
 
@@ -787,6 +791,7 @@ asm void __OSDBIntegrator(void) {
 asm void __OSDBJump(void){
     // clang-format off
     nofralloc
+    entry __OSDBJUMPSTART
 
     bla 0x60 //__OSDBJUMPDEST
 
@@ -807,6 +812,7 @@ OSExceptionHandler __OSGetExceptionHandler(u8 type) {
 asm void OSExceptionVector(void) {
     // clang-format off
     nofralloc
+    entry __OSEVStart
 
     mtsprg0 r4
     lwz r4, 0x000000C0(0)
