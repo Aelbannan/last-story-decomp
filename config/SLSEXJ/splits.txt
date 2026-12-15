@@ -1963,13 +1963,13 @@ snd/snd_BasicSound.cpp:
 	.ctors      start:0x8072D408 end:0x8072D40C
 
 snd/snd_BiquadFilterPreset.cpp:
-	.text       start:0x8070B070 end:0x8070B224
+	.text       start:0x8070B070 end:0x8070B4B0
 
 snd/snd_Channel.cpp:
-	.text       start:0x8070B224 end:0x8070C630
+	.text       start:0x8070B4B0 end:0x8070C648
 
 snd/snd_DisposeCallbackManager.cpp:
-	.text       start:0x8070C630 end:0x8070CA60
+	.text       start:0x8070C650 end:0x8070CA60
 
 snd/snd_debug.cpp:
 	.text       start:0x8070CA60 end:0x8070CAE0
@@ -1998,8 +1998,17 @@ snd/snd_InstancePool.cpp:
 snd/snd_Lfo.cpp:
 	.text       start:0x8070F180 end:0x8070F388
 
+snd/snd_MidiSeqPlayer.cpp:
+	.text       start:0x8070F390 end:0x8070F440
+
 snd/snd_MmlParser.cpp:
-	.text       start:0x8070F388 end:0x807107E0
+	.text       start:0x8070F440 end:0x80710610
+
+snd/snd_MmlSeqTrack.cpp:
+	.text       start:0x80710610 end:0x807106D0
+
+snd/snd_MmlSeqTrackAllocator.cpp:
+	.text       start:0x807106D0 end:0x807107E0
 
 snd/snd_PlayerHeap.cpp:
 	.text       start:0x807107E0 end:0x80710A00
@@ -2014,14 +2023,14 @@ snd/snd_SeqFile.cpp:
 	.text       start:0x80711630 end:0x80711768
 
 snd/snd_SeqPlayer.cpp:
-	.text       start:0x80711768 end:0x8071348C
+	.text       start:0x80711770 end:0x80712C90
 	.ctors      start:0x8072D40C end:0x8072D410
 
 snd/snd_SeqTrack.cpp:
-	.text       start:0x80713820 end:0x8071384C
+	.text       start:0x807134D0 end:0x80714930
 
 snd/snd_Sound3DManager.cpp:
-	.text       start:0x80715FE0 end:0x80716000
+	.text       start:0x80715D90 end:0x80716028
 
 snd/snd_SoundArchiveFile.cpp:
 	.text       start:0x80716280 end:0x80717590
@@ -2033,16 +2042,16 @@ snd/snd_SoundHeap.cpp:
 	.text       start:0x80717680 end:0x80717988
 
 snd/snd_SoundPlayer.cpp:
-	.text       start:0x80717988 end:0x80718470
+	.text       start:0x80717990 end:0x80718470
 
 snd/snd_SoundStartable.cpp:
-	.text       start:0x80718470 end:0x80718540
+	.text       start:0x80718470 end:0x807184F0
 
 snd/snd_SoundSystem.cpp:
-	.text       start:0x80718540 end:0x80718764
+	.text       start:0x807184F0 end:0x80718764
 
 snd/snd_SoundThread.cpp:
-	.text       start:0x807187C8 end:0x80718ED0
+	.text       start:0x807187D0 end:0x80718ED0
 
 snd/snd_StrmChannel.cpp:
 	.text       start:0x80718ED0 end:0x80719088
@@ -2051,7 +2060,7 @@ snd/snd_StrmFile.cpp:
 	.text       start:0x80719120 end:0x80719A94
 
 snd/snd_StrmPlayer.cpp:
-	.text       start:0x80719A94 end:0x8071D0DC
+	.text       start:0x80719AA0 end:0x8071C8E0
 	.ctors      start:0x8072D418 end:0x8072D41C
 
 snd/snd_TaskManager.cpp:

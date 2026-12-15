@@ -30,8 +30,8 @@ void SoundSystem::InitSoundSystem(s32 soundThreadPriority,
     param.soundThreadStackSize = 0x4000;
     param.dvdThreadPriority = dvdThreadPriority;
     param.dvdThreadStackSize = 0x4000;
-    static char defaultSoundSystemWork[0x16E00];
-    InitSoundSystem(param, defaultSoundSystemWork, 0x16E00);
+    static char defaultSoundSystemWork[0x155E0];
+    InitSoundSystem(param, defaultSoundSystemWork, 0x155E0);
 }
 
 void SoundSystem::InitSoundSystem(const SoundSystemParam& rParam, void* pWork,

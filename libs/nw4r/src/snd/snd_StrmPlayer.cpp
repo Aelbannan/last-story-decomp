@@ -308,6 +308,50 @@ void StrmPlayer::Pause(bool flag) {
     UpdatePauseStatus();
 }
 
+bool StrmPlayer::ReadStrmDataInfo(StrmDataInfo* pInfo) const {
+    SoundThread::AutoLock lock;
+
+    if (!mPreparedFlag) {
+        return false;
+    }
+
+    pInfo->loopFlag = mStrmInfo.loopFlag != 0;
+    pInfo->sampleRate = mStrmInfo.sampleRate;
+    pInfo->loopStart = mStrmInfo.loopStart;
+    pInfo->loopEnd = mStrmInfo.loopEnd;
+
+    return true;
+}
+
+u32 StrmPlayer::GetPlaySamplePosition() const {
+    SoundThread::AutoLock lock;
+
+    if (!mActiveFlag) {
+        return -1;
+    }
+    if (!mTracks[0].activeFlag) {
+        return -1;
+    }
+    if (!mPreparedFlag) {
+        return 0;
+    }
+
+    u32 sample = 0;
+    u32 t1;
+    {
+        ut::AutoInterruptLock lock2;
+
+        if (mTracks[0].voice) {
+            sample = mTracks[0].voice->GetCurrentPlayingSample();
+        }
+
+        t1 = mPlayingDataBlockIndex - mPlayingBufferBlockIndex;
+    }
+
+    u32 t2 = t1 * mStrmInfo.blockSamples;
+    return t2 + sample;
+}
+
 void StrmPlayer::InitParam() {
     BasicPlayer::InitParam();
 

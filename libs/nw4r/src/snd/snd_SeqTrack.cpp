@@ -17,14 +17,7 @@ void SeqTrack::SetPlayerTrackNo(int no) {
     mPlayerTrackNo = no;
 }
 
-SeqTrack::SeqTrack() : mOpenFlag(false) {
-    mParserTrackParam.volume.InitValue(0);
-    mParserTrackParam.pan.InitValue(0);
-    mParserTrackParam.surroundPan.InitValue(0);
-
-    mPlayer = NULL;
-    mChannelList = NULL;
-
+SeqTrack::SeqTrack() : mOpenFlag(false), mPlayer(NULL), mChannelList(NULL) {
     InitParam();
 }
 
@@ -73,7 +66,7 @@ void SeqTrack::InitParam() {
 
     rParam.volume2 = DEFAULT_VOLUME;
     rParam.velocityScale = DEFAULT_VOLUME;
-    rParam.pitchBend = 0;
+    rParam.pitchBend.InitValue(0);
     rParam.bendRange = DEFAULT_BENDRANGE;
     rParam.initPan = 0;
     rParam.transpose = 0;
@@ -173,6 +166,7 @@ int SeqTrack::ParseNextTick(bool doNoteOn) {
     mParserTrackParam.volume.Update();
     mParserTrackParam.pan.Update();
     mParserTrackParam.surroundPan.Update();
+    mParserTrackParam.pitchBend.Update();
 
     // Waiting for running notes to finish before parsing further events.
     if (mParserTrackParam.noteFinishWait) {
@@ -283,7 +277,8 @@ void SeqTrack::UpdateChannelParam() {
     volume *= mExtVolume;
     volume *= mPlayer->GetVolume();
 
-    f32 pitch = (mParserTrackParam.pitchBend / 128.0f) * mParserTrackParam.bendRange;
+    f32 pitch = (mParserTrackParam.pitchBend.GetValue() / 128.0f) *
+                mParserTrackParam.bendRange;
 
     f32 pitchRatio = 1.0f;
     pitchRatio *= mPlayer->GetPitch();

@@ -20,13 +20,13 @@ ParseResult MmlParser::Parse(MmlSeqTrack* pTrack, bool doNoteOn) const {
     SeqPlayer* pPlayer = pTrack->GetSeqPlayer();
 
     SeqTrack::ParserTrackParam& rTrackParam = pTrack->GetParserTrackParam();
-    MmlSeqTrack::MmlParserParam& rMmlParam = pTrack->GetMmlParserParam();
-
     SeqPlayer::ParserPlayerParam& rPlayerParam =
         pPlayer->GetParserPlayerParam();
+    (void)rPlayerParam;
 
     SeqArgType argType;
-    int argType2 = 0;
+    SeqArgType argType2 = SEQ_ARG_NONE;
+
     bool useArgType = false;
     bool doExecCommand = true;
 
@@ -34,7 +34,7 @@ ParseResult MmlParser::Parse(MmlSeqTrack* pTrack, bool doNoteOn) const {
 
     if (cmd == MML_EXECIF) {
         cmd = ReadByte(&rTrackParam.currentAddr);
-        doExecCommand = rMmlParam.cmpFlag != false;
+        doExecCommand = rTrackParam.mmlParserParam.cmpFlag != false;
     }
 
     if (cmd == MML_S16PARAM2) {
@@ -58,7 +58,6 @@ ParseResult MmlParser::Parse(MmlSeqTrack* pTrack, bool doNoteOn) const {
         useArgType = true;
     }
 
-    // MML note data, not a command
     if (!(cmd & MML_CMD_MASK)) {
         u8 velocity = ReadByte(&rTrackParam.currentAddr);
 
@@ -75,19 +74,17 @@ ParseResult MmlParser::Parse(MmlSeqTrack* pTrack, bool doNoteOn) const {
 
         if (!rTrackParam.muteFlag && doNoteOn) {
             NoteOnCommandProc(pTrack, key, velocity, length > 0 ? length : -1,
-                              rMmlParam.tieFlag);
+                              rTrackParam.mmlParserParam.tieFlag);
         }
 
-        if (rMmlParam.noteWaitFlag) {
+        if (rTrackParam.mmlParserParam.noteWaitFlag) {
             rTrackParam.wait = length;
 
             if (length == 0) {
                 rTrackParam.noteFinishWait = true;
             }
         }
-    }
-    // MML command
-    else {
+    } else {
         s32 arg1 = 0;
         s32 arg2 = 0;
 
@@ -95,11 +92,11 @@ ParseResult MmlParser::Parse(MmlSeqTrack* pTrack, bool doNoteOn) const {
         case 0x80: {
             switch (cmd) {
             case MML_WAIT: {
-                s32 time = ReadArg(&rTrackParam.currentAddr, pPlayer, pTrack,
-                                   useArgType ? argType : SEQ_ARG_VMIDI);
+                s32 arg = ReadArg(&rTrackParam.currentAddr, pPlayer, pTrack,
+                                  useArgType ? argType : SEQ_ARG_VMIDI);
 
                 if (doExecCommand) {
-                    rTrackParam.wait = time;
+                    rTrackParam.wait = arg;
                 }
                 break;
             }
@@ -150,21 +147,15 @@ ParseResult MmlParser::Parse(MmlSeqTrack* pTrack, bool doNoteOn) const {
             break;
         }
 
-        case 0xA0: {
-            // Only the MML_EXECIF/MML_*PARAM prefixes land in this group and
-            // they are consumed above, so nothing executes.
-            break;
-        }
-
         case 0xB0:
         case 0xC0:
         case 0xD0: {
             u8 arg = ReadArg(&rTrackParam.currentAddr, pPlayer, pTrack,
                              useArgType ? argType : SEQ_ARG_U8);
 
-            if (argType2 != 0) {
+            if (argType2 != SEQ_ARG_NONE) {
                 arg2 = ReadArg(&rTrackParam.currentAddr, pPlayer, pTrack,
-                               static_cast<SeqArgType>(argType2));
+                               argType2);
             }
 
             if (!doExecCommand) {
@@ -179,7 +170,7 @@ ParseResult MmlParser::Parse(MmlSeqTrack* pTrack, bool doNoteOn) const {
             }
 
             default: {
-                arg1 = arg;
+                arg1 = *reinterpret_cast<u8*>(&arg);
                 break;
             }
             }
@@ -209,17 +200,15 @@ ParseResult MmlParser::Parse(MmlSeqTrack* pTrack, bool doNoteOn) const {
         case 0xF0: {
             switch (cmd) {
             case MML_ALLOCTRACK: {
-                // Skip command argument ("must use alloctrack in startup code")
                 (void)Read16(&rTrackParam.currentAddr);
                 break;
             }
 
             case MML_EOF: {
-                if (!doExecCommand) {
-                    break;
+                if (doExecCommand) {
+                    return PARSE_RESULT_FINISH;
                 }
-
-                return PARSE_RESULT_FINISH;
+                break;
             }
 
             case MML_EX_COMMAND: {
@@ -250,10 +239,9 @@ ParseResult MmlParser::Parse(MmlSeqTrack* pTrack, bool doNoteOn) const {
                     break;
                 }
                 }
-
-                // FALLTHROUGH (assume no arguments?)
             }
 
+            // FALLTHROUGH (assume no arguments?)
             default: {
                 if (doExecCommand) {
                     CommandProc(pTrack, cmd, arg1, arg2);
@@ -264,6 +252,9 @@ ParseResult MmlParser::Parse(MmlSeqTrack* pTrack, bool doNoteOn) const {
 
             break;
         }
+
+        case 0xA0:
+            break;
         }
     }
 
@@ -325,7 +316,7 @@ void MmlParser::CommandProc(MmlSeqTrack* pTrack, u32 command, s32 arg1,
         }
 
         case MML_SET_PITCHBEND: {
-            rTrackParam.pitchBend = arg1;
+            rTrackParam.pitchBend.SetTarget(arg1, arg2);
             break;
         }
         case MML_SET_BENDRANGE: {
@@ -615,17 +606,17 @@ void MmlParser::CommandProc(MmlSeqTrack* pTrack, u32 command, s32 arg1,
         }
 
         case MML_EX_APL: {
-            *pVar += arg2;
+            *pVar = static_cast<s16>(*pVar + arg2);
             break;
         }
 
         case MML_EX_AMI: {
-            *pVar -= arg2;
+            *pVar = static_cast<s16>(*pVar - arg2);
             break;
         }
 
         case MML_EX_AMU: {
-            *pVar *= arg2;
+            *pVar = static_cast<s16>(*pVar * arg2);
             break;
         }
 
@@ -667,17 +658,17 @@ void MmlParser::CommandProc(MmlSeqTrack* pTrack, u32 command, s32 arg1,
         }
 
         case MML_EX_AAD: {
-            *pVar &= arg2;
+            *pVar = static_cast<s16>(*pVar & arg2);
             break;
         }
 
         case MML_EX_AOR: {
-            *pVar |= arg2;
+            *pVar = static_cast<s16>(*pVar | arg2);
             break;
         }
 
         case MML_EX_AER: {
-            *pVar ^= arg2;
+            *pVar = static_cast<s16>(*pVar ^ arg2);
             break;
         }
 

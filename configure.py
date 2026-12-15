@@ -269,6 +269,8 @@ cflags_rvl_sdk_decomp_o1 = [
 
 cflags_nw4r_vendored = [
     *cflags_rvl_sdk,
+    "-ipa file",
+    "-fp_contract off",
     "-i libs/nw4r/include",
 ]
 
@@ -1097,6 +1099,9 @@ config.libs.append({
         Object(NonMatching, "snd/snd_DisposeCallbackManager.cpp"),
         Object(NonMatching, "snd/snd_FrameHeap.cpp"),
         Object(NonMatching, "snd/snd_MmlParser.cpp"),
+        Object(NonMatching, "snd/snd_MmlSeqTrack.cpp"),
+        Object(NonMatching, "snd/snd_MmlSeqTrackAllocator.cpp"),
+        Object(NonMatching, "snd/snd_MidiSeqPlayer.cpp"),
         Object(NonMatching, "snd/snd_SeqPlayer.cpp"),
         Object(NonMatching, "snd/snd_SoundPlayer.cpp"),
         Object(NonMatching, "snd/snd_SoundStartable.cpp"),

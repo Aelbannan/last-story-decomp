@@ -15,7 +15,8 @@ class SeqPlayer;
 class MmlParser {
 public:
     enum SeqArgType {
-        SEQ_ARG_U8 = 1,
+        SEQ_ARG_NONE = 0,
+        SEQ_ARG_U8,
         SEQ_ARG_S16 = 2,
         SEQ_ARG_VMIDI = 3,
         SEQ_ARG_RANDOM = 4,

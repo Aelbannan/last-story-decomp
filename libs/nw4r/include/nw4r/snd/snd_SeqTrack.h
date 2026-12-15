@@ -75,37 +75,37 @@ public:
         MoveValue<u8, s16> volume;      // at 0x54
         MoveValue<s8, s16> pan;         // at 0x5A
         MoveValue<s8, s16> surroundPan; // at 0x60
+        MoveValue<s8, s16> pitchBend;   // at 0x66
 
-        u8 volume2;       // at 0x66
-        u8 velocityScale; // at 0x67
+        u8 volume2;       // at 0x6C
+        u8 velocityScale; // at 0x6D
 
-        s8 pitchBend; // at 0x68
-        u8 bendRange; // at 0x69
+        u8 bendRange; // at 0x6E
 
-        s8 initPan;   // at 0x6A
-        s8 transpose; // at 0x6B
+        s8 initPan;   // at 0x6F
+        s8 transpose; // at 0x70
 
-        u8 priority;  // at 0x6C
-        u8 portaKey;  // at 0x6D
-        u8 portaTime; // at 0x6E
+        u8 priority;  // at 0x71
+        u8 portaKey;  // at 0x72
+        u8 portaTime; // at 0x73
 
-        u8 attack;  // at 0x6F
-        u8 decay;   // at 0x70
-        u8 sustain; // at 0x71
-        u8 release; // at 0x72
+        u8 attack;  // at 0x74
+        u8 decay;   // at 0x75
+        u8 sustain; // at 0x76
+        u8 release; // at 0x77
 
-        s16 hold; // at 0x74
+        s16 hold; // at 0x78
 
-        u8 mainSend;            // at 0x76
-        u8 fxSend[AUX_BUS_NUM]; // at 0x77
+        u8 mainSend;            // at 0x7A
+        u8 fxSend[AUX_BUS_NUM]; // at 0x7B
 
-        u8 biquadType; // at 0x7A
+        u8 biquadType; // at 0x7E
 
-        f32 lpfFreq; // at 0x7C
+        f32 lpfFreq; // at 0x80
 
         // MML_SET_BIQUAD_FREQ writes this through the parser-param reference,
-        // so it lives inside ParserTrackParam (SeqTrack+0x9C).
-        f32 biquadFreq; // at 0x80
+        // so it lives inside ParserTrackParam (SeqTrack+0x84).
+        f32 biquadFreq; // at 0x84
     };
 
 public:
