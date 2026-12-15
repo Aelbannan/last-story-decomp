@@ -306,6 +306,63 @@ loc0:
     // clang-format on
 }
 
+asm u32 PSMTXInvXpose(const register Mtx src, register Mtx inv) {
+    // clang-format off
+    nofralloc
+    psq_l fp0, 0(src), 1, 0
+    psq_l fp1, 4(src), 0, 0
+    psq_l fp2, 16(src), 1, 0
+    ps_merge10 fp6, fp1, fp0
+    psq_l fp3, 20(src), 0, 0
+    psq_l fp4, 32(src), 1, 0
+    ps_merge10 fp7, fp3, fp2
+    psq_l fp5, 36(src), 0, 0
+    ps_mul fp11, fp3, fp6
+    ps_merge10 fp8, fp5, fp4
+    ps_mul fp13, fp5, fp7
+    ps_msub fp11, fp1, fp7, fp11
+    ps_mul fp12, fp1, fp8
+    ps_msub fp13, fp3, fp8, fp13
+    ps_mul fp10, fp3, fp4
+    ps_msub fp12, fp5, fp6, fp12
+    ps_mul fp7, fp0, fp13
+    ps_mul fp9, fp0, fp5
+    ps_mul fp8, fp1, fp2
+    ps_madd fp7, fp2, fp12, fp7
+    ps_sub fp6, fp6, fp6
+    ps_msub fp10, fp2, fp5, fp10
+    ps_madd fp7, fp4, fp11, fp7
+    ps_msub fp9, fp1, fp4, fp9
+    ps_msub fp8, fp0, fp3, fp8
+    ps_cmpo0 cr0, fp7, fp6
+    bne loc_0
+    addi r3, 0, 0
+    blr
+loc_0:
+    fres fp0, fp7
+    psq_st fp6, 12(inv), 1, 0
+    ps_add fp4, fp0, fp0
+    ps_mul fp5, fp7, fp0
+    psq_st fp6, 28(inv), 1, 0
+    ps_nmsub fp0, fp0, fp5, fp4
+    psq_st fp6, 44(inv), 1, 0
+    ps_muls0 fp13, fp13, fp0
+    ps_muls0 fp12, fp12, fp0
+    psq_st fp13, 0(inv), 0, 0
+    ps_muls0 fp11, fp11, fp0
+    psq_st fp12, 16(inv), 0, 0
+    ps_muls0 fp10, fp10, fp0
+    psq_st fp11, 32(inv), 0, 0
+    ps_muls0 fp9, fp9, fp0
+    psq_st fp10, 8(inv), 1, 0
+    ps_muls0 fp8, fp8, fp0
+    psq_st fp9, 24(inv), 1, 0
+    psq_st fp8, 40(inv), 1, 0
+    addi r3, 0, 1
+    blr
+    // clang-format on
+}
+
 void PSMTXRotRad(Mtx m, char axis, f32 rad) {
     f32 sinA, cosA;
     sinA = sinf(rad);

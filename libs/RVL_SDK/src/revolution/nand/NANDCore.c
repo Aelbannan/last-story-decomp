@@ -20,7 +20,7 @@ void nandChangeDirCallback(s32 result, void* arg);
 s32 nandChangeDir(const char* path, NANDCommandBlock* block, BOOL async,
                   BOOL priv);
 BOOL nandOnShutdown(BOOL final, u32 event);
-static BOOL nandIsRelativePath(const char* path);
+BOOL nandIsRelativePath(const char* path);
 s32 nandGetType(const char* path, u8* type, NANDCommandBlock* block, BOOL async,
                 BOOL priv);
 
@@ -156,7 +156,7 @@ void nandConvertPath(char* abs, const char* dir, const char* rel) {
     }
 }
 
-static BOOL nandIsRelativePath(const char* path) {
+BOOL nandIsRelativePath(const char* path) {
     return *path == '/' ? FALSE : TRUE;
 }
 
@@ -185,7 +185,11 @@ BOOL NANDLoggingAddMessageAsync(NANDLoggingCallback cb, s32 result,
 void __NANDPrintErrorMessage(s32 result);
 void NANDSetAutoErrorMessaging(BOOL enabled);
 
-void nandLoggingCallback(void* arg, s32 result);
+static void nandLoggingCallback(void* arg, s32 result) {
+    if (result == -0x75 || result == -0x9) {
+        __NANDPrintErrorMessage(result);
+    }
+}
 
 static void nandReportErrorCode(s32 result) {
     if (result < -23) {

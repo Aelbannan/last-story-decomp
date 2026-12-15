@@ -4,7 +4,6 @@
 // Compression parameters.
 // Later versions of AX have these as static vars
 #define THRESHOLD 32768
-#define RELEASE_FRAMES 10
 
 // Space is allocated for two commands lists
 #define LIST_MAX 2
@@ -50,7 +49,9 @@ static u32 __AXCommandListCycles;
 static u8 __AXCommandList[AX_CL_SIZE * LIST_MAX];
 
 static BOOL __AXCompressor;
-extern u16 __AXCompressorTable[];
+
+static u16* __AXCompressorTable;
+static u16 __AXCompressorReleaseFrames;
 
 static volatile u16 __AXMasterVolume;
 static u16 __AXAuxAVolume;
@@ -66,13 +67,12 @@ void* __AXGetCommandListAddress(void) {
 
     __AXCommandListPosition++;
     __AXCommandListPosition %= LIST_MAX;
-    __AXClWrite =
-        (u16*)(__AXCommandList + __AXCommandListPosition * AX_CL_SIZE);
+    __AXClWrite = (u16*)(__AXCommandList + __AXCommandListPosition * AX_CL_SIZE);
 
     return list;
 }
 
-void __AXWriteToCommandList(u16 cmd) {
+static inline void __AXWriteToCommandList(u16 cmd) {
     *__AXClWrite = cmd;
     __AXClWrite++;
 }
@@ -200,16 +200,19 @@ void __AXNextFrame(void* surround, void* lr, void* rmt) {
     if (__AXCompressor) {
         LIST_WRITE_16(COMMAND_COMPRESSOR);
         LIST_WRITE_16(THRESHOLD);
-        LIST_WRITE_16(RELEASE_FRAMES);
+        LIST_WRITE_16(__AXCompressorReleaseFrames);
         LIST_WRITE_32((uintptr_t)__AXCompressorTable);
         __AXCommandListCycles += 1850;
     }
 
     LIST_WRITE_16(COMMAND_WM_OUTPUT);
-    LIST_WRITE_32(((u32*)rmt)[0]);
-    LIST_WRITE_32(((u32*)rmt)[1]);
-    LIST_WRITE_32(((u32*)rmt)[2]);
-    LIST_WRITE_32(((u32*)rmt)[3]);
+    {
+        u32* rmt32 = (u32*)rmt;
+        LIST_WRITE_32(rmt32[0]);
+        LIST_WRITE_32(rmt32[1]);
+        LIST_WRITE_32(rmt32[2]);
+        LIST_WRITE_32(rmt32[3]);
+    }
     __AXCommandListCycles += 409;
 
     if (__AXClMode == AX_OUTPUT_DPL2) {
@@ -237,6 +240,8 @@ void __AXClInit(void) {
     __AXCommandListPosition = 0;
     __AXClWrite = (u16*)__AXCommandList;
     __AXCompressor = TRUE;
+    __AXCompressorTable = __AXCompressorDefaultTable;
+    __AXCompressorReleaseFrames = 10;
 
     __AXAuxCVolume = __AXAuxBVolume = __AXAuxAVolume = __AXMasterVolume =
         AX_MAX_VOLUME;
@@ -250,10 +255,15 @@ u32 AXGetMode(void) {
     return __AXClMode;
 }
 
+void AXSetCompressor(BOOL enable) {
+    __AXCompressor = enable;
+}
+
 u16 AXGetAuxAReturnVolume(void) {
     return __AXAuxAVolume;
 }
 
+extern u16 __AXAuxBVolume;
 u16 AXGetAuxBReturnVolume(void) {
     return __AXAuxBVolume;
 }
@@ -263,8 +273,8 @@ u16 AXGetAuxCReturnVolume(void) {
 }
 
 void AXSetMasterVolume(u16 volume) {
-    if (volume > AX_MAX_VOLUME) {
-        volume = AX_MAX_VOLUME;
+    if (volume > 0x8000) {
+        volume = 0x8000;
     }
 
     __AXMasterVolume = volume;

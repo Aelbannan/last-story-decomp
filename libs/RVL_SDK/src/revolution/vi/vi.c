@@ -216,7 +216,7 @@ volatile u32 __VIDimmingFlag_DEV_IDLE[10];
 
 static void flushRegs(BOOL enabled);
 
-static BOOL OnShutdown(int final, unsigned long event) {
+static BOOL VIOnShutdown(int final, unsigned long event) {
     BOOL retval;
     BOOL enabled;
     s32 regIndex;
@@ -280,7 +280,7 @@ static void flushRegs(BOOL enabled) {
     OSRestoreInterrupts(enabled);
 }
 
-static OSShutdownFunctionInfo ShutdownFunctionInfo = { OnShutdown, 127, NULL, NULL };
+static OSShutdownFunctionInfo ShutdownFunctionInfo = { VIOnShutdown, 127, NULL, NULL };
 
 void __VIDisplayPositionToXY(u32 hct, u32 vct, s16* x, s16* y);
 

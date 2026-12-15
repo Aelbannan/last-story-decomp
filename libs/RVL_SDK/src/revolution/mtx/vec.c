@@ -65,6 +65,18 @@ void PSVECNormalize(register const Vec* in, register Vec* out) {
     )
 }
 
+asm f32 PSVECSquareMag(register const Vec* v) {
+    // clang-format off
+    nofralloc
+    psq_l fp0, 0(v), 0, 0
+    lfs fp1, 8(v)
+    ps_mul fp0, fp0, fp0
+    ps_madd fp1, fp1, fp1, fp0
+    ps_sum0 fp1, fp1, fp0, fp0
+    blr
+    // clang-format on
+}
+
 f32 PSVECMag(register const Vec* v) {
     register f32 xy, xy2;
     register f32 z, z2;

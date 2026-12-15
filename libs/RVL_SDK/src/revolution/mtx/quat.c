@@ -49,97 +49,85 @@ void PSQUATMultiply(register const Quaternion* a, register const Quaternion* b,
     )
 }
 
-void PSQUATNormalize(register const Quaternion* in, register Quaternion* out) {
-    register f32 xy, zw;
-    register f32 xy2, dot;
-    register f32 work0, work1, work2, work3;
-    register f32 c_epsilon, c_half, c_three;
-
-    c_epsilon = MY_EPSILON;
-    c_half = 0.5f;
-    c_three = 3.0f;
-
-    ASM (
-        // Load quaternion components
-        psq_l xy, Quaternion.x(in), 0, 0
-        psq_l zw, Quaternion.z(in), 0, 0
-
-        // Compute dot product with self
-        ps_mul  xy2, xy,  xy       // X^2,             Y^2
-        ps_madd dot, zw,  zw,  xy2 // Z^2+X^2,         W^2+Y^2
-        ps_sum0 dot, dot, dot, dot // Z^2+X^2+W^2+Y^2, junk
-
-        // Reciprocal square root
-        frsqrte work0, dot
-
-        // Refine estimate using Newton-Raphson method
-        // y = 1 / sqrt(x)
-        fmul   work3, work0, work0        // rsqrt^2
-        fmul   work0, work0, c_half       // rsqrt * 0.5
-        fnmsub work3, work3, dot, c_three // (3 - x * rsqrt^2)
-        fmul   work0, work3, work0        // (3 - x * rsqrt^2) * (rsqrt * 0.5)
-
-        // Set magnitude to zero if too small
-        // (dot - epsilon > zero) ? rsqrt : zero
-        ps_sub work1, dot,       c_epsilon
-        ps_sub work2, c_epsilon, c_epsilon
-        ps_sel work0, work1,     work0, work2
-
-        // Scale components to normalize
-        ps_muls0 xy, xy, work0
-        ps_muls0 zw, zw, work0
-
-        // Store result
-        psq_st xy, Quaternion.x(out), 0, 0
-        psq_st zw, Quaternion.z(out), 0, 0
-    )
+void PSQUATInverse(const register Quaternion* src, register Quaternion* inv) {
+    register f32 vv1, vv2, vv3, vv4;
+    register f32 vv5, vv6, vv7, vv8, vv9, vvA, vvB;
+    register f32 vvC = 1.0F;
+    asm {
+        psq_l vv1, 0(src), 0, 0;
+        ps_mul vv5, vv1, vv1;
+        ps_sub vvB, vvC, vvC;
+        psq_l vv2, 8(src), 0, 0;
+        ps_madd vv5, vv2, vv2, vv5;
+        ps_add vvA, vvC, vvC;
+        ps_sum0 vv5, vv5, vv5, vv5;
+        fcmpu cr0, vv5, vvB;
+        beq- loc0;
+        fres vv7, vv5;
+        ps_neg vv6, vv5;
+        ps_nmsub vv9, vv5, vv7, vvA;
+        ps_mul vv7, vv7, vv9;
+        b loc1;
+loc0:
+        fmr vv7, vvC;
+loc1:
+        ps_neg vv8, vv7;
+        ps_muls1 vv4, vv7, vv2;
+        ps_muls0 vv1, vv1, vv8;
+        psq_st vv4, 12(inv), 1, 0;
+        ps_muls0 vv3, vv2, vv8;
+        psq_st vv1, 0(inv), 0, 0;
+        psq_st vv3, 8(inv), 1, 0;
+    }
 }
 
-void C_QUATMtx(Quaternion* quat, const Mtx mtx) {
-    f32 root, trace;
-    u32 dmax, dnext, dlast;
-    u32 next[3] = {1, 2, 0};
-    f32 temp[3];
+void C_QUATRotAxisRad(register Quaternion* quat,
+                      register const Vec* axis, register f32 rad) {
+    Vec v;
+    f32 s;
+    f32 c;
 
-    trace = mtx[0][0] + mtx[1][1] + mtx[2][2];
+    PSVECNormalize(axis, &v);
+    rad = rad * 0.5f;
+    s = sinf(rad);
+    c = cosf(rad);
+    quat->x = s * v.x;
+    quat->y = s * v.y;
+    quat->z = s * v.z;
+    quat->w = c;
+}
 
-    if (trace > 0.0f) {
-        root = sqrtf(1.0f + trace);
-        quat->w = root * 0.5f;
-
-        root = 0.5f / root;
-        quat->x = root * (mtx[2][1] - mtx[1][2]);
-        quat->y = root * (mtx[0][2] - mtx[2][0]);
-        quat->z = root * (mtx[1][0] - mtx[0][1]);
+void C_QUATMtx(Quaternion* r, const Mtx m) {
+    f32 vv0, vv1, inv;
+    s32 i, j, k;
+    s32 idx[3] = {1, 2, 0};
+    f32 vec[3];
+    vv0 = m[0][0] + m[1][1] + m[2][2];
+    if (vv0 > 0.0f) {
+        vv1 = (f32)sqrt(vv0 + 1.0f);
+        r->w = vv1 * 0.5f;
+        inv = 0.5f / vv1;
+        r->x = (m[2][1] - m[1][2]) * inv;
+        r->y = (m[0][2] - m[2][0]) * inv;
+        r->z = (m[1][0] - m[0][1]) * inv;
     } else {
-        dmax = 0;
-
-        if (mtx[1][1] > mtx[dmax][dmax]) {
-            dmax = 1;
-        }
-
-        if (mtx[2][2] > mtx[dmax][dmax]) {
-            dmax = 2;
-        }
-
-        dnext = next[dmax];
-        dlast = next[dnext];
-
-        root = sqrtf(mtx[dmax][dmax] - (mtx[dnext][dnext] + mtx[dlast][dlast]) +
-                     1.0f);
-        temp[dmax] = 0.5f * root;
-
-        if (0.0f != root) {
-            root = 0.5f / root;
-        }
-
-        quat->w = root * (mtx[dlast][dnext] - mtx[dnext][dlast]);
-        temp[dnext] = root * (mtx[dmax][dnext] + mtx[dnext][dmax]);
-        temp[dlast] = root * (mtx[dmax][dlast] + mtx[dlast][dmax]);
-
-        quat->x = temp[0];
-        quat->y = temp[1];
-        quat->z = temp[2];
+        i = 0;
+        if (m[1][1] > m[0][0])
+            i = 1;
+        if (m[2][2] > m[i][i])
+            i = 2;
+        j = idx[i];
+        k = idx[j];
+        vv1 = (f32)sqrt((m[i][i] - (m[j][j] + m[k][k])) + 1.0f);
+        vec[i] = vv1 * 0.5f;
+        if (vv1 != 0.0f)
+            vv1 = 0.5f / vv1;
+        r->w = (m[k][j] - m[j][k]) * vv1;
+        vec[j] = (m[i][j] + m[j][i]) * vv1;
+        vec[k] = (m[i][k] + m[k][i]) * vv1;
+        r->x = vec[0];
+        r->y = vec[1];
+        r->z = vec[2];
     }
 }
 

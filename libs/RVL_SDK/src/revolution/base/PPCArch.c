@@ -144,8 +144,8 @@ void PPCMtfpscr(register u32 val) {
 
     ASM (
         li r4, 0
-        stw val, fpscr.data
         stw r4, fpscr.tmp
+        stw val, fpscr.data
         lfd f31, fpscr.tmp
         mtfs f31
     )

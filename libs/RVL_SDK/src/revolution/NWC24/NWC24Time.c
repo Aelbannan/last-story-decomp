@@ -47,6 +47,77 @@ static void InitMutex(void);
 static void LockRight(void);
 static void UnlockRight(void);
 
+NWC24Err NWC24iGetUniversalTime(s64* pTime) {
+    static s64 whenCached = 0;
+    NWC24Err result;
+
+    if (pTime == NULL) {
+        nwc24TimeDifference = 0;
+        return NWC24_ERR_INVALID_VALUE;
+    }
+
+    if (whenCached == 0 ||
+        whenCached + OS_SEC_TO_TICKS(1) <= __OSGetSystemTime() ||
+        nwc24TimeRtc == 0) {
+
+        result = NWC24iGetTimeDifference(&nwc24TimeDifference);
+        if (result < 0) {
+            return result;
+        }
+
+        result = GetRTC(&nwc24TimeRtc);
+        if (result != NWC24_OK) {
+            return result;
+        }
+
+        whenCached = __OSGetSystemTime();
+    }
+
+    *pTime = nwc24TimeDifference + nwc24TimeRtc;
+    return NWC24_OK;
+}
+
+NWC24Err NWC24iGetTimeDifference(s64* pTimeDiff) {
+    buf[0] = 0;
+    s32 fd;
+    NWC24Err result;
+    NWC24Err close;
+
+    result = CHECK_CALLING_STATUS();
+    if (result < 0) {
+        return result;
+    }
+
+    LockRight();
+    {
+        result = NWC24_OPEN_DEVICE(NWC24_TIME_DEVICE, &fd, IPC_OPEN_NONE);
+
+        if (result >= 0) {
+            result = NWC24_IOCTL_DEVICE(             //
+                fd, NWC24_IOCTL_GET_TIME_DIFFERENCE, //
+                NULL, 0,                             //
+                &nwc24TimeCommonResult, sizeof(CommonResult));
+
+            if (result >= 0) {
+                result = nwc24TimeCommonResult.result;
+
+                // Cast is necessary
+                if (result == 0 && pTimeDiff != (void*)NULL) {
+                    *pTimeDiff = nwc24TimeCommonResult.diff;
+                }
+            }
+
+            close = NWC24_CLOSE_DEVICE(fd);
+            if (result >= 0) {
+                result = close;
+            }
+        }
+    }
+    UnlockRight();
+
+    return result;
+}
+
 NWC24Err NWC24iSetRtcCounter(u32 rtc, u32 flags) {
     s32 fd;
     NWC24Err result;
