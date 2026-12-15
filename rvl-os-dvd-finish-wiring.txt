@@ -1,0 +1,203 @@
+RVL_SDK os+dvd finish — coordinator wiring (copy-pasteable)
+Base: 57f219d. All new/changed sources are in libs/RVL_SDK/src/revolution/{os,dvd}/.
+Verified locally with the wiring below applied temporarily: `python configure.py` OK,
+`python -m ninja` ends with `build/SLSEXJ/main.dol: OK`, clean_tier --check = 0 dirty.
+No game (src/, include/) TU was touched; vendored libs are lint-exempt.
+
+======================================================================
+1) configure.py
+======================================================================
+a) In lib "rvl_sdk" (src_dir default src), REMOVE these three objects
+   (superseded by libs copies below; src/os/OSReset.c, src/os/OSStateTM.c,
+   src/dvdfs.c then become unreferenced — delete at coordinator discretion):
+        Object(NonMatching, "dvdfs.c"),
+        Object(NonMatching, "os/OSReset.c"),
+        Object(NonMatching, "os/OSStateTM.c"),
+   Keep Object(NonMatching, "os/OSPlayTime.c") as-is (pre-existing duplicate).
+
+b) In lib "rvl_sdk_vendored" objects list, ADD (after "revolution/os/OSPlayTime.c"):
+        Object(NonMatching, "revolution/os/OSCrc.c"),
+        Object(NonMatching, "revolution/os/OSLink.c"),
+        Object(NonMatching, "revolution/os/OSIpc.c"),
+        Object(NonMatching, "revolution/os/OSLaunch.c"),
+        Object(NonMatching, "revolution/os/OSReset.c"),
+        Object(NonMatching, "revolution/os/OSStateTM.c"),
+        Object(NonMatching, "revolution/os/OSReboot.c"),
+        Object(NonMatching, "revolution/os/OSUtf.c"),
+        Object(NonMatching, "revolution/os/OSNet.c"),
+        Object(NonMatching, "revolution/dvd/dvdfs.c"),
+        Object(NonMatching, "revolution/dvd/dvd.c"),
+        Object(NonMatching, "revolution/dvd/dvdidutils.c"),
+        Object(NonMatching, "revolution/dvd/dvdFatal.c"),
+        Object(NonMatching, "revolution/dvd/dvdDeviceError.c"),
+
+======================================================================
+2) config/SLSEXJ/splits.txt
+======================================================================
+Replace `os/OSReset.c:` entry (start:0x805F38A0 end:0x805F3DEC) with:
+revolution/os/OSReboot.c:
+	.text       start:0x805F3430 end:0x805F34C0
+
+revolution/os/OSReset.c:
+	.text       start:0x805F34C0 end:0x805F3DEC
+
+Insert between revolution/os/OSInterrupt.c and revolution/os/OSMessage.c:
+revolution/os/OSLink.c:
+	.text       start:0x805F2650 end:0x805F2670
+
+Insert after revolution/os/OSTime.c:
+revolution/os/OSUtf.c:
+	.text       start:0x805F6660 end:0x805F68B0
+
+revolution/os/OSIpc.c:
+	.text       start:0x805F68B0 end:0x805F68F0
+
+Replace `os/OSStateTM.c:` entry (start:0x805F6BF0 end:0x805F7034) with:
+revolution/os/OSStateTM.c:
+	.text       start:0x805F68F0 end:0x805F7034
+
+Insert between revolution/os/OSStateFlags.c and revolution/os/OSNandbootInfo.c:
+revolution/os/OSNet.c:
+	.text       start:0x805F7980 end:0x805F7A40
+
+Insert after `os/OSPlayTime.c:` entry (start:0x805F82D0 end:0x805F8428):
+revolution/os/OSCrc.c:
+	.text       start:0x805F8430 end:0x805F8570
+
+revolution/os/OSLaunch.c:
+	.text       start:0x805F86B0 end:0x805F88C0
+
+Replace `dvdfs.c:` entry (start:0x805F9EF0 end:0x805FA6F8) with:
+revolution/dvd/dvdfs.c:
+	.text       start:0x805F9EC0 end:0x805FA6F8
+
+revolution/dvd/dvd.c:
+	.text       start:0x805FA800 end:0x805FF4F0
+
+revolution/dvd/dvdidutils.c:
+	.text       start:0x80600190 end:0x80600280
+
+revolution/dvd/dvdFatal.c:
+	.text       start:0x80600280 end:0x806003F0
+
+revolution/dvd/dvdDeviceError.c:
+	.text       start:0x806003F0 end:0x80600680
+
+======================================================================
+3) config/SLSEXJ/symbols.txt renames (fn_* -> retail name)
+======================================================================
+fn_805EED60 -> __OSLaunchNextFirmware
+fn_805EF630 -> __OSBootDolSimple
+fn_805F5840 -> OSResumeThread
+fn_805F7C70 -> __OSPlayTimeFadeLastAIDCallback
+fn_805F68B0 -> __OSGetIPCBufferHi
+fn_805F68C0 -> __OSGetIPCBufferLo
+fn_805F34A0 -> OSGetSaveRegion
+fn_805F6660 -> OSUTF8to32
+fn_805F6780 -> OSUTF16to32
+fn_805F67F0 -> OSUTF32toANSI
+fn_805F6EB0 -> __OSVIDimReplyHandler
+fn_805F68F0 -> OSSetResetCallback
+fn_805F69E0 -> OSSetPowerCallback
+fn_806003B0 -> __DVDGetAutoFatalMessaging
+fn_806003D0 -> __DVDPrintFatalMessage
+
+dvd.c: rename only where size+order agree (rest are blockers, see §5):
+fn_805FAA30 (376)  -> stateReadingFST
+fn_805FEBA0 (16)   -> DVDSetAutoInvalidation
+fn_805FF360 (12)   -> Callback
+fn_805FF4D0 (8)    -> __DVDStopMotorAsync
+fn_805FF4E0 (4)    -> __DVDRestartMotor
+
+Also note: many data relocs differ only by name (e.g. target
+`BI2DebugFlag_8087FBCC@sda21`, `IpcBufferHi_8087FC68@sda21`,
+`lbl_8079C958` pool vs compiled `...data.0`). Instructions are
+byte-identical; dtk report fuzzy counts these as 100 already.
+No symbols.txt data renames required for byte-matching.
+
+======================================================================
+4) Result (dtk report fuzzy %, temp wiring applied)
+======================================================================
+Fully matched (100%): OS/OSAlarm/OSAlloc/OSAudioSystem/OSCache/OSContext/
+OSError/OSFatal/OSFont/OSInterrupt/OSMessage/OSMemory/OSMutex/OSRtc/OSSync/
+OSTime/OSPlayRecord/OSStateFlags/OSNandbootInfo/__ppc_eabi_init (pre-existing),
+plus NEW: OSLink 1/1, OSReboot 2/2, OSIpc 3/3, OSCrc 1/1, OSLaunch 1/1,
+OSNet 1/1, dvdidutils 1/1, dvdFatal 4/4, dvdqueue/dvderror/dvd_broadway (pre-existing).
+Near-exact (reloc-name-only diffs, instruction bytes identical):
+OSReset 99.98 (11/12; __OSShutdownDevices 99.9), dvdfs 99.39 (7/9;
+DVDConvertEntrynumToPath 95.5, see §5), OSExec 99.74 (__OSLaunchNextFirmware
+99.4 modulo string-pool offsets, __OSBootDolSimple 99.2 frame layout),
+OSThread 99.89 (__OSGetEffectivePriority now MATCH via inner-loop decl;
+OSResumeThread 99.8, OSCancelThread 99.7, OSSuspendThread 99.6 regalloc),
+OSPlayTime 99.60 (__OSPlayTimeFadeLastAIDCallback 99.1 regalloc),
+dvdDeviceError 98.69 (__DVDCheckDevice 98.7 after inlining
+__DVDShowDeviceErrorMessage; lowCallback reloc-only),
+OSStateTM named funcs 97.8–98.8 (reloc names; OSSetResetCallback/
+OSSetPowerCallback 95.8 regalloc), dvd.c named funcs 97–99.8 (reloc names).
+
+Files landed (new): os/OSCrc.c os/OSLink.c os/OSIpc.c os/OSLaunch.c
+os/OSReset.c os/OSStateTM.c os/OSReboot.c os/OSUtf.c os/OSNet.c
+dvd/dvdfs.c dvd/dvd.c dvd/dvdidutils.c dvd/dvdFatal.c dvd/dvdDeviceError.c
+Files fixed: os/OS.c (asm start labels __OSDBINTSTART/__OSDBJUMPSTART/
+__OSEVStart in __OSDBIntegrator/__OSDBJump/OSExceptionVector + references),
+os/OSExec.c (__OSLaunchNextFirmware switch error-reporting x7 sites using
+"\nDisc error occurred!\n"/"\nTimeout error occurred!\n"/
+"\nUnexpected error occurred!\n", partition loop order, ESP line literals
+0x40D/0x416/0x41F/0x42F), os/OSThread.c (__OSGetEffectivePriority MATCH).
+dvdfs.c is a merge: ref_xenoblade base + src/dvdfs.c bodies for DVDOpen
+(currDir local), DVDConvertEntrynumToPath (public, walk-back parent search),
+DVDReadAsyncPrio/DVDReadPrio (explicit OSPanic lines 845/851/915/921).
+OSReset.c: KillThreads inlined into __OSShutdownDevices; OSReturnToDataManager
+uses src body (__OSReturnToMenu(1) + OSPanic line 0x391).
+OSStateTM.c: __OSRegisterStateEvent inlined at 4 sites, AccessVIDimRegs
+inlined into __OSSetVIForceDimming, LockUp inlined in ShutdownToSBY/HotReset,
+__OSSetIdleLEDMode added, local callbacks renamed to suffixed forms
+(__OSDefaultResetCallback_805F6EC0 etc. per src/os/OSStateTM.c convention).
+OSNet.c: ONLY __OSInitNet extracted (retail TU is 180B at 805F7980;
+NWC24iPrepareShutdown/NWC24SuspendScheduler/NWC24iSynchronizeRtcCounter
+live at 806Axxxx in NWC24 TUs — declared extern, other worker's scope).
+dvdDeviceError.c: __DVDShowDeviceErrorMessage inlined into __DVDCheckDevice
+invalid path (79.7 -> 98.1 objdiff).
+
+======================================================================
+5) Blockers / skipped (6-attempt cap respected)
+======================================================================
+- OSExceptionInit (os/OS.c): 40.2% report. Attempt 1: asm start labels
+  (kept, reloc names now match) + inline __DBIsExceptionMarked via
+  __DBInterface->exceptionMask & (1<<i) (tried, worse 35.7, reverted).
+  Target merges the two marked-checks and pools DBPrintf strings via a
+  different base register; needs source restructure against disasm.
+- OSInit (os/OS.c): 99.1%. Regalloc (r11/r12 swap in inlined console-type
+  block, r28/r29 stack stores) + __ArenaHi lis/addi form. Attempts: sibling
+  b433bd9 variant assessed — main already has the 03aaae3 form; no change.
+- __OSBootDolSimple (os/OSExec.c): 99.2%. Frame layout (locals at
+  0x120/0x180/0x1B0 vs ours 0x90/0x60/0x120). Needs local-order rework.
+- __OSLaunchNextFirmware string pool: Disc/Timeout/Unexpected at pool
+  +0x60/+0x78/+0x94 (ours) vs +0x00/+0x18/+0x34 (target lbl_8079C958).
+  Pool order follows TU string order; fixing needs TU function reorder.
+- OSResumeThread/OSCancelThread/OSSuspendThread, __OSPlayTimeFadeLastAIDCallback,
+  OSSetResetCallback/OSSetPowerCallback: register-allocation only (99.6–99.8,
+  SetCallbacks 95.8). Attempts: decl reorder (no effect), ogws SetCallback
+  form (worse, 70.9, reverted).
+- OSUtf (os/OSUtf.c): OSUTF8to32 98.2 (surrogate check only: target
+  cmplwi/cmplwi vs ours subis/addi/cmplwi), OSUTF16to32 88.9,
+  OSUTF32toANSI 88.6 report 89.3 (compiled 116B vs target 124B),
+  OSUTF32toSJIS 99.1. Attempts: nested-if form, u16 locals — no effect.
+  Root cause is compiler range-check optimization; needs per-TU
+  flag/compiler retry (coordinator-owned cflags), not source form.
+- dvd.c middle section: ref function ORDER differs from retail address
+  order and many static funcs differ in size (e.g. compiled
+  cbForStateReadingFST 208 vs target fn_805FABB0 388; cbForStateBusy 2644
+  vs fn_805FDE80 2528; cbForStateGettingError 1076 vs fn_805FB090 1284).
+  Named funcs (22) are byte-exact modulo reloc names. Per-function disasm
+  reconstruction of ~25 state-machine helpers exceeds attempt budget.
+- fn_805EFF70 (328B, between __OSBootDol and ConfigureVideo in OSExec
+  range): no counterpart in ref OSExec.c; unknown helper, needs disasm.
+- OSArena.c: SKIPPED deliberately — every function (OSGet/SetMEM*Arena*,
+  OSAllocFromMEM1ArenaLo) already implemented in libs os/OS.c on main;
+  vendoring the ref file would duplicate symbols.
+- OSStateTM defaults/event-handler locals: plain-name pairing in objdiff
+  report shows 0% for __OSDefault*Callback/__OSStateEventHandler in the
+  extended split (dtk local-suffix pairing artifact); suffixed-name forms
+  in source match under the old split. Coordinator: verify pairing after
+  applying split extension in §2.
