@@ -339,6 +339,8 @@ cflags_runtime = [
     "-gccinc",
     "-common off",
     "-inline auto",
+    "-sdata 4",
+    "-sdata2 4",
 ]
 
 
