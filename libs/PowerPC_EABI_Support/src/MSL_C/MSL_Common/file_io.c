@@ -2,6 +2,7 @@
 #include "PowerPC_EABI_Support/MSL_C/MSL_Common/ansi_files.h"
 #include <stdlib.h>
 #include <stdio.h>
+#include <ctype.h>
 
 //not present in the retail binary; kept commented out for reference
 //void remove(){
@@ -83,6 +84,69 @@ int fflush(FILE* file) {
     file->position = pos;
     file->buffer_len = 0;
     return 0;
+}
+
+int __msl_strnicmp(const char* str1, const char* str2, int n) {
+    int i;
+    char c1, c2;
+
+    for(i = 0; i < n; i++) {
+        c1 = tolower(*str1++);
+        c2 = tolower(*str2++);
+
+        if(c1 < c2) return -1;
+        if(c1 > c2) return 1;
+        if(c1 == '\0') return 0;
+    }
+
+    return 0;
+}
+
+char* __msl_itoa(int value, char* buffer, int base) {
+    int i;
+    int neg = 0;
+    int digit;
+    int len = 0;
+    unsigned int num;
+    char* p;
+    char tmp;
+    int j;
+
+    if(value < 0) {
+        value = -value;
+        neg = 1;
+    }
+
+    p = buffer;
+    num = (unsigned int)value;
+    do {
+        digit = num % base;
+        if(digit > 9) {
+            *p++ = (char)(digit + 'A' - 10);
+        } else {
+            *p++ = (char)(digit + '0');
+        }
+        len++;
+        num /= base;
+    } while(num != 0);
+
+    if(neg) {
+        buffer[len] = '-';
+        len++;
+    }
+    buffer[len] = '\0';
+
+    i = 0;
+    j = strlen(buffer) - 1;
+    while(i < j) {
+        tmp = buffer[i];
+        buffer[i] = buffer[j];
+        buffer[j] = tmp;
+        i++;
+        j--;
+    }
+
+    return buffer;
 }
 
 //not present in the retail binary; kept commented out for reference

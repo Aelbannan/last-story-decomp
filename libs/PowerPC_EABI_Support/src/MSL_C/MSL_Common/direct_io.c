@@ -10,15 +10,143 @@
 #include "PowerPC_EABI_Support/MSL_C/MSL_Common/buffer_io.h"
 #include "PowerPC_EABI_Support/MSL_C/MSL_Common/misc_io.h"
 
-//not present in the retail binary; kept commented out for reference
-//void fread(){
-//}
+size_t __fread(void* pPtr, size_t memb_size, size_t num_memb, FILE* file);
 
-//void __fread(){
-//}
+size_t fread(void* pPtr, size_t memb_size, size_t num_memb, FILE* file) {
+    return __fread(pPtr, memb_size, num_memb, file);
+}
 
-//void fwrite(){
-//}
+size_t __fread(void* pPtr, size_t memb_size, size_t num_memb, FILE* file) {
+    unsigned char* cur_ptr;
+    size_t num_bytes, rem_bytes, bytes_read;
+    int res, buff;
+
+    if(fwide(file, 0) == 0) {
+        fwide(file, -1);
+    }
+
+    rem_bytes = memb_size * num_memb;
+
+    if(rem_bytes == 0 || file->state.error || file->mode.file_kind == 0) {
+        return 0;
+    }
+
+    buff = !file->mode.binary_io || file->mode.buffer_mode == 2;
+
+    if(file->state.io_state == 0 && (file->mode.io_mode & __read)) {
+        file->state.io_state = __reading;
+        file->buffer_len = 0;
+    }
+
+    if(file->state.io_state < __reading) {
+        file->state.error = 1;
+        file->buffer_len = 0;
+        return 0;
+    }
+
+    if(file->mode.buffer_mode & _IOLBF) {
+        if(__flush_line_buffered_output_files()) {
+            file->state.error = 1;
+            file->buffer_len = 0;
+            return 0;
+        }
+    }
+
+    cur_ptr = (unsigned char*)pPtr;
+    bytes_read = 0;
+
+    if(rem_bytes != 0 && file->state.io_state >= __rereading) {
+        do {
+            if(fwide(file, 0) == 1) {
+                wchar_t c;
+                c = file->ungetwc_buffer[file->state.io_state - __rereading];
+                *(wchar_t*)cur_ptr = c;
+                cur_ptr += sizeof(wchar_t);
+                bytes_read += sizeof(wchar_t);
+                rem_bytes -= sizeof(wchar_t);
+            } else {
+                u8 c;
+                c = file->ungetc_buffer[file->state.io_state - __rereading];
+                *cur_ptr++ = c;
+                bytes_read += 1;
+                rem_bytes -= 1;
+            }
+
+            file->state.io_state--;
+
+            if(rem_bytes == 0) break;
+        } while(file->state.io_state >= __rereading);
+
+        if(file->state.io_state == __reading) {
+            file->buffer_len = file->saved_buffer_len;
+        }
+    }
+
+    if(rem_bytes != 0 && (file->buffer_len != 0 || buff)) {
+        do {
+            if(file->buffer_len == 0) {
+                res = __load_buffer(file, 0, 0);
+                if(res != 0) {
+                    if(res == 1) {
+                        file->state.error = 1;
+                        file->buffer_len = 0;
+                    } else {
+                        file->state.io_state = __neutral;
+                        file->state.eof = 1;
+                        file->buffer_len = 0;
+                    }
+                    rem_bytes = 0;
+                    break;
+                }
+            }
+
+            num_bytes = file->buffer_len;
+            if(num_bytes > rem_bytes) {
+                num_bytes = rem_bytes;
+            }
+
+            memcpy(cur_ptr, file->buffer_ptr, num_bytes);
+            file->buffer_ptr += num_bytes;
+            cur_ptr += num_bytes;
+            bytes_read += num_bytes;
+            file->buffer_len -= num_bytes;
+            rem_bytes -= num_bytes;
+        } while(rem_bytes != 0 && buff);
+    }
+
+    if(rem_bytes != 0 && !buff) {
+        unsigned char* save_buf = (unsigned char*)file->buffer;
+        size_t save_size = file->buffer_size;
+
+        file->buffer = cur_ptr;
+        file->buffer_size = rem_bytes;
+
+        res = __load_buffer(file, &num_bytes, 1);
+
+        if(res != 0) {
+            if(res == 1) {
+                file->state.error = 1;
+                file->buffer_len = 0;
+            } else {
+                file->state.io_state = __neutral;
+                file->state.eof = 1;
+                file->buffer_len = 0;
+            }
+        }
+
+        bytes_read += num_bytes;
+        file->buffer = save_buf;
+        file->buffer_size = save_size;
+        __prep_buffer(file);
+        file->buffer_len = 0;
+    }
+
+    return bytes_read / memb_size;
+}
+
+size_t fwrite(const void* pPtr, size_t memb_size, size_t num_memb, FILE* file) {
+    return __fwrite(pPtr, memb_size, num_memb, file);
+}
 
 size_t __fwrite(const void* pPtr, size_t memb_size, size_t num_memb, FILE* file) {
     unsigned char* cur_ptr;

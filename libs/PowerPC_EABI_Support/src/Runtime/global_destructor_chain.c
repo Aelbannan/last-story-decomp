@@ -21,5 +21,16 @@ void __destroy_global_chain(void) {
     }
 }
 
+static DestructorChain atexit_funcs[64];
+static long atexit_curr_func = 0;
+
+int __register_atexit(void (*func)(void)) {
+    if(atexit_curr_func == 64) {
+        return -1;
+    }
+    __register_global_object(0, func, &atexit_funcs[atexit_curr_func++]);
+    return 0;
+}
+
 #pragma section ".dtors$10"
 __declspec(section ".dtors$10") __declspec(weak) extern void* const __destroy_global_chain_reference = __destroy_global_chain;

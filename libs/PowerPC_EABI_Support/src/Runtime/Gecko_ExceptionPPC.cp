@@ -921,9 +921,8 @@ asm void __throw(char* throwtype, void* location, void* dtor){
     blr
 }
 
-// not present in the retail binary; kept commented out for reference
-//void __end__catch(CatchInfo* catchinfo){
-//    if (catchinfo->location && catchinfo->dtor){
-//        DTORCALL_COMPLETE(catchinfo->dtor,catchinfo->location);
-//    }
-//}
+void __end__catch(CatchInfo* catchinfo){
+    if (catchinfo->location && catchinfo->dtor){
+        DTORCALL_COMPLETE(catchinfo->dtor,catchinfo->location);
+    }
+}
