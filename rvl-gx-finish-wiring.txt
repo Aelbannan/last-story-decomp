@@ -1,0 +1,56 @@
+rvl-gx-finish wiring (coordinator: apply to configure.py / config/SLSEXJ/splits.txt)
+
+Base: 57f219d. New source committed with this file:
+  libs/RVL_SDK/src/revolution/gx/GXDisplayList.c
+Verbatim from build/ref_xenoblade/libs/RVL_SDK/src/revolution/gx/GXDisplayList.c
+(only GXCallDisplayList; the ogws ref also defines GXBeginDisplayList /
+GXEndDisplayList, which have no SLSEXJ symbols and are deliberately excluded).
+
+configure.py — in the rvl_sdk_vendored objects list, after the GXPixel line:
+        Object(NonMatching, "revolution/gx/GXDisplayList.c"),
+(NonMatching, like every other gx TU. Matching was tried locally and fails to
+link: undefined __GXSetDirtyState referenced from GXCallDisplayList, because
+that function is still unnamed fn_80614510 in symbols.txt. If the coordinator
+renames fn_80614510 -> __GXSetDirtyState in symbols.txt, Matching can be
+reconsidered; not required for this change.)
+
+config/SLSEXJ/splits.txt — insert between the GXPixel.c and GXTransform.c sections:
+revolution/gx/GXDisplayList.c:
+	.text       start:0x80618030 end:0x806180B0
+
+config/SLSEXJ/symbols.txt — no additions needed (GXCallDisplayList already
+present at 0x80618030, size 0x74). Optional rename: fn_80614510 ->
+__GXSetDirtyState (see above).
+
+Verification (local, with the wiring above applied temporarily, then reverted):
+- python configure.py && python -m ninja -> build/SLSEXJ/main.dol: OK
+- objdiff report: main/revolution/gx/GXDisplayList fuzzy 100.0%,
+  GXCallDisplayList 116/116 bytes matched, 1/1 functions.
+- python tools/match_tu.py --strict-lint revolution/gx/GXDisplayList.c -> [LINT OK]
+  (99.8% unit incl. 12B padding gap_03_806180A4_text after the function)
+- python tools/clean_tier.py --check -> 148 project TUs clean, 0 dirty.
+No game TUs (src/, include/) touched.
+
+Already on main at 57f219d (verified, not re-vendored): GXInit, GXAttr,
+GXGeometry, GXFrameBuf, GXTev, GXPixel, GXTransform, GXFifo, GXMisc, GXLight,
+GXTexture, GXBump, GXPerf (13 TUs, sources identical to ref_xenoblade except
+GXBump wrapper ordering already on main, kept as-is). Per objdiff report all
+named gx functions are 100% fuzzy except GXFifo (below).
+GXSetTexCoordGen is a static inline in GXAttr.h already on main; its v3
+fingerprint target fn_804ABF34 is a game-TU function, out of gx TU scope.
+
+Skipped / blockers:
+- GXDraw.c (GXDrawCylinder 0x840, GXDrawSphere 0x3D0 in ref): neither symbol
+  exists in SLSEXJ symbols.txt; the TU was not linked into this game, so it
+  cannot land as a matching TU. Not vendored.
+- GXSetCPUFifo (480B, 85.0% fuzzy) and GXSetGPFifo (656B, ~87.6% fuzzy) in
+  already-vendored GXFifo.c: struct-copy scheduling differs in SLSEXJ
+  (load-all-words-then-store) vs this build (interleaved). Attempts (cap 6):
+  (1) memcpy() copy — worse (71.4%); (2) *(GXFifoObjImpl*)&CPUFifo = *realFifo
+  — identical 85.0%. Manual compiles with Wii/1.1 and GC/3.0a5.2 also produce
+  the interleaved schedule; the xenoblade ref object has the same schedule and
+  was not fingerprint-matched either. No ogws GXFifo source exists. Left
+  verbatim; needs the SLSEXJ source form/compiler options for this TU.
+- fn_806180B0 (0x188) and fn_80618240 (0x44): unnamed functions in the gap
+  between GXDisplayList and GXTransform sections. No match in any
+  matches JSON and not identified in ref sources; remain in the auto TU.
