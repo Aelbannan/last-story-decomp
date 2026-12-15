@@ -858,6 +858,9 @@ revolution/bte/gki/gki_buffer.c:
 revolution/bte/gki/gki_time.c:
 	.text       start:0x80627A70 end:0x80627FF4
 
+revolution/bte/gki/gki_ppc.c:
+	.text       start:0x80628000 end:0x80628304
+
 revolution/bte/hci/hcisu_h2.c:
 	.text       start:0x80628330 end:0x806289CC
 
@@ -968,6 +971,12 @@ revolution/wpad/WPADHIDParser.c:
 
 revolution/wud/WUD.c:
 	.text       start:0x8066FE30 end:0x80673FD0
+
+revolution/NdevExi2AD/DebuggerDriver.c:
+	.text       start:0x80674438 end:0x8067476C
+
+revolution/NdevExi2AD/exi2.c:
+	.text       start:0x8067476C end:0x80674EF8
 
 MetroTRK/custconn/CircleBuffer.c:
 	.text       start:0x806751D4 end:0x80675408

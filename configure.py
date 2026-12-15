@@ -641,6 +641,17 @@ config.libs.append({
     ],
 })
 config.libs.append({
+    "lib": "ndev_vendored",
+    "src_dir": "libs/RVL_SDK/src",
+    "mw_version": "GC/3.0a5.2",
+    "cflags": [*cflags_rvl_sdk, "-lang=c99", "-fp_contract off", "-ipa file"],
+    "progress_category": "sdk",
+    "objects": [
+        Object(NonMatching, "revolution/NdevExi2AD/DebuggerDriver.c"),
+        Object(NonMatching, "revolution/NdevExi2AD/exi2.c"),
+    ],
+})
+config.libs.append({
     "lib": "msl",
     "mw_version": "GC/3.0a5.2",
     "cflags": cflags_runtime,
@@ -782,6 +793,29 @@ config.libs.append({
         Object(NonMatching, "revolution/wpad/WPADHIDParser.c", extra_cflags=["-ipa file", "-fp_contract off"]),
         Object(NonMatching, "revolution/kpad/KPAD.c", extra_cflags=["-ipa file", "-fp_contract off"]),
         Object(NonMatching, "revolution/wud/WUD.c", extra_cflags=["-ipa file", "-fp_contract off"]),
+        Object(NonMatching, "revolution/bte/gki/gki_ppc.c"),
+        Object(NonMatching, "revolution/bte/main/bte_logmsg.c"),
+        Object(NonMatching, "revolution/bte/bta/hh/bta_hh_act.c"),
+        Object(NonMatching, "revolution/bte/bta/hh/bta_hh_api.c"),
+        Object(NonMatching, "revolution/bte/bta/hh/bta_hh_main.c"),
+        Object(NonMatching, "revolution/bte/bta/hh/bta_hh_utils.c"),
+        Object(NonMatching, "revolution/bte/stack/btm/btm_acl.c"),
+        Object(NonMatching, "revolution/bte/stack/btm/btm_inq.c"),
+        Object(NonMatching, "revolution/bte/stack/btm/btm_main.c"),
+        Object(NonMatching, "revolution/bte/stack/btm/btm_pm.c"),
+        Object(NonMatching, "revolution/bte/stack/btu/btu_init.c"),
+        Object(NonMatching, "revolution/bte/stack/gap/gap_conn.c"),
+        Object(NonMatching, "revolution/bte/stack/hcic/hcicmds.c"),
+        Object(NonMatching, "revolution/bte/stack/hid/hidd_api.c"),
+        Object(NonMatching, "revolution/bte/stack/hid/hidd_conn.c"),
+        Object(NonMatching, "revolution/bte/stack/hid/hidd_mgmt.c"),
+        Object(NonMatching, "revolution/bte/stack/hid/hidd_pm.c"),
+        Object(NonMatching, "revolution/bte/stack/hid/hidh_conn.c"),
+        Object(NonMatching, "revolution/bte/stack/l2cap/l2c_csm.c"),
+        Object(NonMatching, "revolution/bte/stack/l2cap/l2c_utils.c"),
+        Object(NonMatching, "revolution/bte/stack/rfcomm/port_api.c"),
+        Object(NonMatching, "revolution/bte/stack/rfcomm/rfc_port_fsm.c"),
+        Object(NonMatching, "revolution/bte/stack/sdp/sdp_discovery.c"),
     ],
 })
 config.libs.append({
