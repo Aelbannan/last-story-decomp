@@ -368,8 +368,23 @@ atn/D2A_Common.cpp:
 atn/D2A_Data.cpp:
 	.text       start:0x801EEF74 end:0x801EF9B4
 
+atn/D2A_Frame.cpp:
+	.text       start:0x801EFB90 end:0x801F0364
+
+atn/D2A_Line.cpp:
+	.text       start:0x801F0B04 end:0x801F0D80
+
+atn/D2A_Message.cpp:
+	.text       start:0x801F26B8 end:0x801F33A8
+
+atn/D2A_Reference.cpp:
+	.text       start:0x801F3F74 end:0x801F3FF8
+
 atn/D2A_Texture.cpp:
 	.text       start:0x801F97A8 end:0x801FDE94
+
+atn/D2A_Window.cpp:
+	.text       start:0x801FF234 end:0x801FF740
 
 atn/D3Anime.cpp:
 	.text       start:0x8020205C end:0x80202460

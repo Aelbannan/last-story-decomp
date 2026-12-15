@@ -1,18 +1,29 @@
-// Auto-generated scaffold for atn::D2A_Data
-// vtable: 0x80782A88
 #include "atn/D2A_Data.h"
 
+extern "C" float fn_801F0544(atn::D2A_DataAnim* anim, int flag);
+
 namespace atn {
-// slot 0 0x801EEF74
-void D2A_Data::vfunc0() { /* TODO */ }
 
-// slot 1 0x801EF894
-void D2A_Data::vfunc1() { /* TODO */ }
+D2A_Data::~D2A_Data() {
+}
 
-// slot 2 0x801EF944
-void D2A_Data::vfunc2() { /* TODO */ }
+void D2A_Data::Update() {
+    for (unsigned int i = 0; i < mCount88; ++i) {
+        D2A_DataAnim* anim = &mAnims[i];
+        anim->mField0C = fn_801F0544(anim, 0);
+    }
+    for (unsigned int i = 0; i < mChildren.mCount; ++i) {
+        mChildren.mPtr[i]->Slot3();
+    }
+}
 
-// slot 3 0x801EF7E0
-void D2A_Data::vfunc3() { /* TODO */ }
+void D2A_Data::Draw() {
+    for (unsigned int i = 0; i < mChildren.mCount; ++i) {
+        mChildren.mPtr[i]->Draw();
+    }
+}
 
-}  // namespace atn
+void D2A_Data::Release() {
+}
+
+} // namespace atn
