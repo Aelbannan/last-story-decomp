@@ -1,7 +1,7 @@
 #include "Event/CameraData.h"
 
 extern "C" Event::CameraObj* fn_80084320(unsigned int, int, const char*, const char*, int);
-extern "C" void fn_80473F88(Event::CameraObj*);
+extern "C" void Release__Q23atn10LoadHandleFv(Event::CameraObj*);
 extern "C" bool fn_80473F50(Event::CameraObj*);
 
 extern const char lbl_8073E780[];
@@ -17,14 +17,14 @@ void CameraData::Load() {
 
 void CameraData::Release() {
     if (mCamera != 0) {
-        fn_80473F88(mCamera);
+        Release__Q23atn10LoadHandleFv(mCamera);
         delete mCamera;
         mCamera = 0;
     }
 }
 
-int CameraData::IsLoaded() {
-    return !fn_80473F50(mCamera);
+int CameraData::IsLoaded() const {
+    return fn_80473F50(mCamera) == 0;
 }
 
 }  // namespace Event

@@ -12,7 +12,7 @@ void Polynomial1Curve::Scale(float scale) {
     mB *= scale;
 }
 
-float Polynomial1Curve::Eval(float t) {
+float Polynomial1Curve::Eval(float t) const {
     return mA * t + mB;
 }
 
@@ -20,7 +20,7 @@ void ConstantCurve::Scale(float scale) {
     mValue *= scale;
 }
 
-float ConstantCurve::Eval(float t) {
+float ConstantCurve::Eval(float t) const {
     return mValue;
 }
 
@@ -28,7 +28,7 @@ void CosinusCurve::Scale(float scale) {
     mAmplitude *= scale;
 }
 
-float CosinusCurve::Eval(float t) {
+float CosinusCurve::Eval(float t) const {
     return mAmplitude * (float)cos(mFrequency * t + mPhase);
 }
 
@@ -36,7 +36,7 @@ void SinusCurve::Scale(float scale) {
     mAmplitude *= scale;
 }
 
-float SinusCurve::Eval(float t) {
+float SinusCurve::Eval(float t) const {
     return mAmplitude * (float)sin(mFrequency * t + mPhase);
 }
 

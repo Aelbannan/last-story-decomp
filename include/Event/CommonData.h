@@ -2,45 +2,103 @@
 #ifndef EVENT_COMMONDATA_H
 #define EVENT_COMMONDATA_H
 
-namespace Event {
+#include "atn/Task.h"
 
-class String {
-public:
-    const char* c_str() const {
-        return (mHeap.control >> 31) == 0 ? mSso.buffer : mHeap.ptr;
-    }
-    unsigned int length() const {
-        return (mHeap.control & 0x80000000u) != 0 ? mHeap.capacity
-                                                  : (unsigned char)mSso.length;
-    }
+template <typename T>
+inline T* operator new(unsigned long, T* p) {
+    return p;
+}
 
-private:
+extern "C" int strlen(const char* str);
+
+namespace std {
+namespace detail {
+struct _NPString {
     union {
         struct {
-            unsigned char length;
-            char buffer[11];
-        } mSso;
-        struct {
-            unsigned int control;
-            unsigned int capacity;
-            char* ptr;
+            unsigned int flags;
+            int length;
+            char* data;
         } mHeap;
+        struct {
+            unsigned char lengthByte;
+            char buffer[11];
+        } mInline;
     };
-};
 
-struct CommonOwner {
-    char mPadding[0x98];
-    unsigned int mFlags;
-};
+    _NPString() {}
 
-struct CommonSubObject {
-    char mData[4];
-};
+    _NPString(const _NPString& other) {
+        if (((unsigned int)other.mHeap.flags >> 31) == 0) {
+            mHeap.length = other.mHeap.length;
+            mHeap.flags = other.mHeap.flags;
+            mHeap.data = other.mHeap.data;
+        } else {
+            mHeap.flags = 0;
+            mHeap.length = 0;
+            mHeap.data = 0;
+            _M_reserve(other.mHeap.length);
+            unsigned char copied = 0;
+            _M_construct(0, 0, other.mHeap.data, other.mHeap.data + other.mHeap.length, &copied);
+        }
+    }
 
-struct CommonObject {
-    char mPadding0[4];
-    CommonSubObject mSub;
-    char mPadding8[0x30];
+    _NPString& operator=(const _NPString& other) {
+        if (((unsigned int)other.mHeap.flags >> 31) == 0) {
+            mHeap.length = other.mHeap.length;
+            mHeap.flags = other.mHeap.flags;
+            mHeap.data = other.mHeap.data;
+        } else {
+            mHeap.flags = 0;
+            mHeap.length = 0;
+            mHeap.data = 0;
+            _M_reserve(other.mHeap.length);
+            unsigned char copied = 0;
+            _M_construct(0, 0, other.mHeap.data, other.mHeap.data + other.mHeap.length, &copied);
+        }
+        return *this;
+    }
+
+    _NPString(const char* str) {
+        mHeap.flags = 0;
+        mHeap.length = 0;
+        mHeap.data = 0;
+        int len = strlen(str);
+        _M_reserve(len);
+        unsigned char copied = 0;
+        _M_construct(0, 0, str, str + len, &copied);
+    }
+
+    const char* c_str() const {
+        return (mHeap.flags >> 31) == 0 ? mInline.buffer : mHeap.data;
+    }
+    char* c_str() {
+        return (mHeap.flags >> 31) == 0 ? mInline.buffer : mHeap.data;
+    }
+    unsigned int length() const {
+        return (mHeap.flags & 0x80000000u) != 0 ? (unsigned int)mHeap.length
+                                                : (unsigned char)mInline.lengthByte;
+    }
+
+    void _M_reserve(int count);
+    void _M_construct(int first, int second, const char* begin, const char* end,
+                      unsigned char* flag);
+
+    ~_NPString() {
+        if (((unsigned int)mHeap.flags >> 31) != 0) {
+            delete mHeap.data;
+        }
+    }
+};
+}  // namespace detail
+}  // namespace std
+
+namespace Event {
+
+typedef std::detail::_NPString String;
+
+struct CommonOwner : atn::Task {
+    char mPadding[0x50];
     unsigned int mFlags;
 };
 
@@ -48,14 +106,12 @@ class CommonData {
 public:
     virtual void load();
     virtual void release();
-    virtual int check();
+    virtual int check() const;
 
 protected:
     CommonOwner* mOwner;
     String mName;
     char mPadding14[4];
-    CommonObject* mObject;
-    int mType;
 };
 
 }  // namespace Event

@@ -1,7 +1,7 @@
 #include "Event/PoseData.h"
 
 extern "C" Event::PoseObj* fn_80084320(unsigned int, int, const char*, const char*, int);
-extern "C" void fn_80473F88(Event::PoseObj*);
+extern "C" void Release__Q23atn10LoadHandleFv(Event::PoseObj*);
 extern "C" int fn_80473F50(Event::PoseObj*);
 
 extern const char lbl_8073E780[];
@@ -17,7 +17,7 @@ void PoseData::Load() {
 
 void PoseData::Release() {
     if (mPose != 0) {
-        fn_80473F88(mPose);
+        Release__Q23atn10LoadHandleFv(mPose);
         delete mPose;
         mPose = 0;
         PoseExtra* extra = mField1C;

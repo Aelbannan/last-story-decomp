@@ -30,7 +30,7 @@ void ModelData::Release() {
     }
 }
 
-int ModelData::IsLoaded() {
+int ModelData::IsLoaded() const {
     return gmk::CheckEffectActive((atn::Task*)mModel) == 0;
 }
 

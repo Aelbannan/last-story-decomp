@@ -35,7 +35,7 @@ Curve* Polynomial2Curve::Derivative() {
     return m_pDerivative;
 }
 
-float Polynomial2Curve::Eval(float t) {
+float Polynomial2Curve::Eval(float t) const {
     return mA * (t * t) + mB * t + mC;
 }
 

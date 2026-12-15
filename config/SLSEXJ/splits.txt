@@ -290,6 +290,9 @@ Event/BehaviorMoveTo.cpp:
 BootTask.cpp:
 	.text       start:0x8010EBE0 end:0x8010ED4C
 
+Event/Path.cpp:
+	.text       start:0x80116EA8 end:0x80116EB8
+
 atn/LH_MotionCommandDataDtor.cpp:
 	.text       start:0x80120FF0 end:0x80121048
 
@@ -733,6 +736,12 @@ Event/Action.cpp:
 
 std/bad_alloc.cpp:
 	.text       start:0x8053ACDC end:0x8053AD28
+
+Event/StringData.cpp:
+	.text       start:0x805430EC end:0x805430FC
+
+Event/DummyData.cpp:
+	.text       start:0x805430FC end:0x8054310C
 
 Event/ActionActorPosition.cpp:
 	.text       start:0x80552464 end:0x8055353C

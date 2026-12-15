@@ -13,7 +13,7 @@ class ModelData : public CommonData {
 public:
     virtual void Load();
     virtual void Release();
-    virtual int IsLoaded();
+    virtual int IsLoaded() const;
 
 private:
     int mField18;

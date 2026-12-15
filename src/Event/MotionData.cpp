@@ -4,9 +4,6 @@ extern "C" Event::MotionObj* fn_80084320(unsigned int, int, const char*, const c
 extern "C" Event::MotionObj* fn_800A03A0(Event::MotionObj*);
 extern "C" void fn_800A03E4(Event::MotionObj*, const char*);
 extern "C" int fn_800A0448(Event::MotionObj*);
-extern "C" void fn_80473F88(Event::MotionObj*);
-extern "C" void fn_80473E8C(Event::MotionObj*, int);
-
 extern const char lbl_8073E780[];
 
 namespace Event {
@@ -23,20 +20,18 @@ void MotionData::Load() {
 void MotionData::Release() {
     MotionObj* obj = mMotion;
     if (obj != 0) {
-        fn_80473F88(obj);
+        obj->Release();
         obj->mField08 = 0;
         MotionObj* obj2 = mMotion;
         if (obj2 != 0) {
-            if (obj2 != 0) {
-                fn_80473E8C(obj2, 0);
-            }
+            obj2->MotionObj::~MotionObj();
             ::operator delete(obj2);
         }
         mMotion = 0;
     }
 }
 
-int MotionData::IsLoaded() {
+int MotionData::IsLoaded() const {
     return fn_800A0448(mMotion) == 0;
 }
 

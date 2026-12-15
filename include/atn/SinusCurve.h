@@ -10,7 +10,7 @@ public:
         : mAmplitude(amplitude), mFrequency(frequency), mPhase(phase) {}
     virtual Curve* Integral();
     virtual Curve* Derivative();
-    virtual float Eval(float t);
+    virtual float Eval(float t) const;
     virtual void Scale(float scale);
 private:
     float mAmplitude;
