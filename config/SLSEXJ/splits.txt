@@ -205,6 +205,9 @@ chr/ControlChaseReleased.cpp:
 chr/family/ControlDamageFamily.cpp:
 	.text       start:0x801ACA74 end:0x801B05D0
 
+chr/ControlWarp.cpp:
+	.text       start:0x801B2560 end:0x801B26C0
+
 chr/family/ControlDragFamily.cpp:
 	.text       start:0x801B2934 end:0x801B2EDC
 
