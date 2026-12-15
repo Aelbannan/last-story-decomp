@@ -13,22 +13,30 @@ public:
 
 namespace detail {
 struct _NPString {
-    int flags;
-    int length;
-    char* data;
+    union {
+        struct {
+            unsigned int flags;
+            int length;
+            char* data;
+        } mHeap;
+        struct {
+            unsigned char lengthByte;
+            char buffer[11];
+        } mInline;
+    };
 
     _NPString(const _NPString& other) {
-        if (((unsigned int)other.flags >> 31) == 0) {
-            length = other.length;
-            flags = other.flags;
-            data = other.data;
+        if (((unsigned int)other.mHeap.flags >> 31) == 0) {
+            mHeap.length = other.mHeap.length;
+            mHeap.flags = other.mHeap.flags;
+            mHeap.data = other.mHeap.data;
         } else {
-            flags = 0;
-            length = 0;
-            data = 0;
-            _M_reserve(other.length);
-            unsigned char copied = 0;
-            _M_construct(0, 0, other.data, other.data + other.length, &copied);
+            mHeap.flags = 0;
+            mHeap.length = 0;
+            mHeap.data = 0;
+            _M_reserve(other.mHeap.length);
+            unsigned char copied;
+            _M_construct(0, 0, other.mHeap.data, other.mHeap.data + other.mHeap.length, &copied);
         }
     }
 
@@ -37,8 +45,8 @@ struct _NPString {
                       unsigned char* flag);
 
     ~_NPString() {
-        if (((unsigned int)flags >> 31) != 0) {
-            delete data;
+        if (((unsigned int)mHeap.flags >> 31) != 0) {
+            delete mHeap.data;
         }
     }
 };
@@ -78,4 +86,52 @@ detail::_NPString numpunct<char>::do_truename() const { return truename; }
 
 detail::_NPString numpunct<char>::do_falsename() const { return falsename; }
 
+}  // namespace std
+
+extern "C" int strlen(const char*);
+
+namespace std {
+class NumpunctBase {
+public:
+    virtual ~NumpunctBase();
+    virtual detail::_NPString v3();
+    virtual detail::_NPString v4();
+    virtual detail::_NPString v5();
+};
+}
+
+namespace std {
+namespace detail {
+
+extern "C" void fn_80241C20(_NPString* out, _NPString* unused, const _NPString* src) {
+    if (((unsigned int)src->mHeap.flags >> 31) == 0) {
+        out->mHeap.flags = src->mHeap.flags;
+        out->mHeap.length = src->mHeap.length;
+        out->mHeap.data = src->mHeap.data;
+    } else {
+        out->mHeap.flags = 0;
+        out->mHeap.length = 0;
+        out->mHeap.data = 0;
+        out->_M_reserve(src->mHeap.length);
+        unsigned char copied;
+        out->_M_construct(0, 0, src->mHeap.data, src->mHeap.data + src->mHeap.length,
+                          &copied);
+    }
+}
+
+extern "C" void fn_80243514(_NPString* out, const char* str, _NPString* unused) {
+    out->mHeap.flags = 0;
+    out->mHeap.length = 0;
+    out->mHeap.data = 0;
+    int len = strlen(str);
+    out->_M_reserve(len);
+    unsigned char copied;
+    out->_M_construct(0, 0, str, str + len, &copied);
+}
+
+extern "C" _NPString fn_802435A8(NumpunctBase* obj) {
+    return obj->v5();
+}
+
+}  // namespace detail
 }  // namespace std
