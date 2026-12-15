@@ -31,7 +31,7 @@ public:
     virtual void vfunc19();  // slot 19 0x801489CC
     virtual void vfunc20();  // slot 20 0x800EF394
     virtual void vfunc21();  // slot 21 0x801501F0
-    virtual void vfunc22();  // slot 22 0x802FC848
+    virtual float vfunc22();  // slot 22 0x802FC848
     virtual void vfunc23();  // slot 23 0x80138D70
     virtual void vfunc24();  // slot 24 0x8035B8B0
     virtual void vfunc25();  // slot 25 0x8035BBCC
@@ -43,7 +43,7 @@ public:
     virtual void vfunc31();  // slot 31 0x80160F54
     virtual void vfunc32();  // slot 32 0x80168FCC
     virtual void vfunc33();  // slot 33 0x80169C0C
-    virtual void vfunc34();  // slot 34 0x802FC840
+    virtual float vfunc34();  // slot 34 0x802FC840
     virtual void vfunc35();  // slot 35 0x800EF370
     virtual void vfunc36();  // slot 36 0x80176B68
     virtual void vfunc37();  // slot 37 0x80176D2C

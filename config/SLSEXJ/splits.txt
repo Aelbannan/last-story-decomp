@@ -476,8 +476,56 @@ std/num_put_char__std/ostreambuf_iterator_char__std/_0e2c2231.cpp:
 std/numpunct_char_.cpp:
 	.text       start:0x8024069C end:0x80243700
 
+Em203GreaterDaemon.cpp:
+	.text       start:0x80293694 end:0x802936B4
+
+Em203GreaterDaemonRed.cpp:
+	.text       start:0x8029CA54 end:0x8029CA84
+
+Em204Mulue.cpp:
+	.text       start:0x802A7118 end:0x802A711C
+
+Em204BigMulue.cpp:
+	.text       start:0x802B12C4 end:0x802B12CC
+
+Em204MulueMp.cpp:
+	.text       start:0x802B43C0 end:0x802B43C8
+
+Em303KrakenFootMp.cpp:
+	.text       start:0x802E711C end:0x802E7120
+
+Em305Vampire.cpp:
+	.text       start:0x802EC660 end:0x802EC670
+
+Em305VampireMp.cpp:
+	.text       start:0x802EE600 end:0x802EE604
+
+Em308InvertCrab.cpp:
+	.text       start:0x802F3394 end:0x802F33A0
+
+Em308InvertCrabGetters.cpp:
+	.text       start:0x802F6E54 end:0x802F6E64
+
+Em308ParmCrab.cpp:
+	.text       start:0x802FC840 end:0x802FC850
+
+Em309GhoulSimple.cpp:
+	.text       start:0x8030A074 end:0x8030A07C
+
+Em403WarLion.cpp:
+	.text       start:0x8032C4F8 end:0x8032C52C
+
+EnemyFieldMagician.cpp:
+	.text       start:0x8032DDC8 end:0x8032DDD0
+
+EnemyQuarkStand.cpp:
+	.text       start:0x80354378 end:0x80354398
+
 EquipItemData.cpp:
 	.text       start:0x803639A0 end:0x80363C28
+
+GameBgm.cpp:
+	.text       start:0x8037CAF0 end:0x8037CB38
 
 GameSaveLoadBackgroundCommon.cpp:
 	.text       start:0x803B3480 end:0x803B34D8

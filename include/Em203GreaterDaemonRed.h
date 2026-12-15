@@ -35,7 +35,7 @@ public:
     virtual void vfunc23();  // slot 23 0x80296160
     virtual void vfunc24();  // slot 24 0x8029A564
     virtual void vfunc25();  // slot 25 0x8029A580
-    virtual void vfunc26();  // slot 26 0x8029CA7C
+    virtual float vfunc26();  // slot 26 0x8029CA7C
     virtual void vfunc27();  // slot 27 0x80155494
     virtual void vfunc28();  // slot 28 0x80158D60
     virtual void vfunc29();  // slot 29 0x8015DBC8
@@ -43,7 +43,7 @@ public:
     virtual void vfunc31();  // slot 31 0x80160F54
     virtual void vfunc32();  // slot 32 0x80168FCC
     virtual void vfunc33();  // slot 33 0x80169C0C
-    virtual void vfunc34();  // slot 34 0x8029CA74
+    virtual float vfunc34();  // slot 34 0x8029CA74
     virtual void vfunc35();  // slot 35 0x800EF370
     virtual void vfunc36();  // slot 36 0x80176B68
     virtual void vfunc37();  // slot 37 0x80176D2C
@@ -60,16 +60,20 @@ public:
     virtual void vfunc48();  // slot 48 0x8029CA84
     virtual void vfunc49();  // slot 49 0x8029C728
     virtual void vfunc50();  // slot 50 0x8029C8CC
-    virtual void vfunc51();  // slot 51 0x8029CA6C
+    virtual float vfunc51();  // slot 51 0x8029CA6C
     virtual void vfunc52();  // slot 52 0x8029C94C
-    virtual void vfunc53();  // slot 53 0x8029CA64
-    virtual void vfunc54();  // slot 54 0x8029CA54
+    virtual float vfunc53();  // slot 53 0x8029CA64
+    virtual float vfunc54();  // slot 54 0x8029CA54
     virtual void vfunc55();  // slot 55 0x8029C69C
     virtual void vfunc56();  // slot 56 0x800EAFD4
     virtual void vfunc57();  // slot 57 0x80299EF8
     virtual void vfunc58();  // slot 58 0x800EACEC
     virtual void vfunc59();  // slot 59 0x80180594
     virtual void vfunc60();  // slot 60 0x802959EC
+
+private:
+    unsigned char mPad18[0x538 - 0x18];
+    float mField538;
 };
 
 #endif  // SCAFFOLD_EM203GREATERDAEMONRED

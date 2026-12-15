@@ -43,7 +43,7 @@ public:
     virtual void vfunc31();  // slot 31 0x80160F54
     virtual void vfunc32();  // slot 32 0x80168FCC
     virtual void vfunc33();  // slot 33 0x80169C0C
-    virtual void vfunc34();  // slot 34 0x8032C524
+    virtual float vfunc34();  // slot 34 0x8032C524
     virtual void vfunc35();  // slot 35 0x8032418C
     virtual void vfunc36();  // slot 36 0x80176B68
     virtual void vfunc37();  // slot 37 0x80176D2C
@@ -64,11 +64,17 @@ public:
     virtual void vfunc52();  // slot 52 0x8017C52C
     virtual void vfunc53();  // slot 53 0x800EF270
     virtual void vfunc54();  // slot 54 0x800EF080
-    virtual void vfunc55();  // slot 55 0x8032C4F8
+    virtual bool vfunc55();  // slot 55 0x8032C4F8
     virtual void vfunc56();  // slot 56 0x800EAFD4
     virtual void vfunc57();  // slot 57 0x80329E34
     virtual void vfunc58();  // slot 58 0x800EACEC
     virtual void vfunc59();  // slot 59 0x80180594
+
+private:
+    unsigned char mPad18[0x2E4 - 0x18];
+    float mField2E4;
+    unsigned char mPad2E8[0x58C - 0x2E8];
+    int mField58C;
 };
 
 #endif  // SCAFFOLD_EM403WARLION
