@@ -771,7 +771,7 @@ config.libs.append({
     "cflags": cflags_base,
     "progress_category": "sdk",
     "objects": [
-        Object(NonMatching, "nw4r/snd/SoundArchivePlayer.cpp", extra_cflags=['-i libs/nw4r/include']),
+        Object(NonMatching, "nw4r/snd/SoundArchivePlayer.cpp", mw_version="Wii/1.3", cflags=[*cflags_nw4r_vendored, "-func_align 4", "-use_lmw_stmw on", "-sdata2 4", "-str reuse,pool,readonly"]),
         Object(NonMatching, "snd/DvdSoundArchive.cpp", extra_cflags=['-i libs/nw4r/include']),
         Object(NonMatching, "snd/SoundArchive.cpp", extra_cflags=['-i libs/nw4r/include']),
     ],
