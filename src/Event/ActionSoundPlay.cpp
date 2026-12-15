@@ -9,7 +9,7 @@ extern "C" Event::SoundPlayRoot* fn_805381CC(Event::SoundPlayParam* param);
 extern "C" float fn_805393A8(Event::SoundPlayParam* param, int volume);
 extern "C" float fn_8053A2EC(Event::SoundPlayParam* param);
 extern "C" void fn_800CB5B4(Event::SoundPlayLocal* local, int index, float amount);
-extern "C" void fn_800CB3A0(Event::SoundPlayLocal* local, int index);
+extern "C" void DestroyPlayEffectSub__3gmkFPQ23gmk13PlayEffectSubi(Event::SoundPlayLocal* local, int index);
 extern "C" void fn_805381A4(Event::SoundPlayParam* param);
 extern "C" void fn_805384D0(Event::SoundPlayLocal* local, Event::SoundPlayParam* param, int value);
 extern "C" int fn_805A38F4(const char* name, int value0, int value1);
@@ -54,24 +54,6 @@ static inline int CompareName(const SoundPlayString& name, const char* other) {
         }
     }
     return result;
-}
-
-int ActionSoundPlay::vfunc0(SoundPlayParam* param, int mode) {
-    (void)mode;
-    if (param->mField38 != 0) {
-        SoundPlayLocal local;
-        fn_800CB360(&local);
-        fn_800CB404(&local, param->mField38);
-        local.mCounter->mCount--;
-        SoundPlayRoot* root = fn_805381CC(param);
-        int volume = (int)root->mFloat198;
-        float entry7 = GetEntry(param, 7)->mFloatValue;
-        fn_805393A8(param, volume);
-        float amount = fn_8053A2EC(param);
-        fn_800CB5B4(&local, 0, entry7 * amount);
-        fn_800CB3A0(&local, -1);
-    }
-    return 0;
 }
 
 int ActionSoundPlay::vfunc1(SoundPlayParam* param, int mode) {
@@ -130,13 +112,13 @@ int ActionSoundPlay::vfunc1(SoundPlayParam* param, int mode) {
                             SoundPlayLocal tmp;
                             fn_800C344C(&tmp, found->mName.c_str(), entry7, &local2, 0, -1);
                             fn_800CB440(&local, &tmp);
-                            fn_800CB3A0(&tmp, -1);
+                            DestroyPlayEffectSub__3gmkFPQ23gmk13PlayEffectSubi(&tmp, -1);
                             fn_800CB654(&local, entry8, lbl_80887EB8, lbl_80887EB8);
                         } else {
                             SoundPlayLocal tmp;
                             fn_800C31F4(&tmp, found->mName.c_str(), entry7, 0, -1);
                             fn_800CB440(&local, &tmp);
-                            fn_800CB3A0(&tmp, -1);
+                            DestroyPlayEffectSub__3gmkFPQ23gmk13PlayEffectSubi(&tmp, -1);
                         }
                     }
                     lbl_8087EFE8->mField34D0 = 0;
@@ -153,7 +135,7 @@ int ActionSoundPlay::vfunc1(SoundPlayParam* param, int mode) {
                             result->mCount++;
                         }
                     }
-                    fn_800CB3A0(&local, -1);
+                    DestroyPlayEffectSub__3gmkFPQ23gmk13PlayEffectSubi(&local, -1);
                 }
             }
         }
@@ -172,7 +154,7 @@ int ActionSoundPlay::vfunc1(SoundPlayParam* param, int mode) {
             fn_800CB404(&local, param->mField38);
             local.mCounter->mCount--;
             fn_800CB5C8(&local, param->mField1C, 0);
-            fn_800CB3A0(&local, -1);
+            DestroyPlayEffectSub__3gmkFPQ23gmk13PlayEffectSubi(&local, -1);
         }
         break;
     }
@@ -194,6 +176,24 @@ int ActionSoundPlay::vfunc1(SoundPlayParam* param, int mode) {
     }
     default:
         break;
+    }
+    return 0;
+}
+
+int ActionSoundPlay::vfunc0(SoundPlayParam* param, int mode) {
+    (void)mode;
+    if (param->mField38 != 0) {
+        SoundPlayLocal local;
+        fn_800CB360(&local);
+        fn_800CB404(&local, param->mField38);
+        local.mCounter->mCount--;
+        SoundPlayRoot* root = fn_805381CC(param);
+        int volume = (int)root->mFloat198;
+        float entry7 = GetEntry(param, 7)->mFloatValue;
+        fn_805393A8(param, volume);
+        float amount = fn_8053A2EC(param);
+        fn_800CB5B4(&local, 0, entry7 * amount);
+        DestroyPlayEffectSub__3gmkFPQ23gmk13PlayEffectSubi(&local, -1);
     }
     return 0;
 }
