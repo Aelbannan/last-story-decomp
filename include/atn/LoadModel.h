@@ -1,19 +1,67 @@
-// Auto-generated scaffold for atn::LoadModel
-// primary vtable: 0x8078FDE0  (3 virtuals)
-// base:    atn::LoadCore
-#pragma once
-#ifndef SCAFFOLD_ATN_LOADMODEL
-#define SCAFFOLD_ATN_LOADMODEL
+#ifndef ATN_LOADMODEL_H
+#define ATN_LOADMODEL_H
 
 #include "atn/LoadCore.h"
+#include "atn/LoadScene.h"
 
 namespace atn {
-class LoadModel : public atn::LoadCore {
-public:
-    virtual void vfunc0();  // slot 0 0x80474888
-    virtual void vfunc1();  // slot 1 0x804749C8
-    virtual void vfunc2();  // slot 2 0x8046F5B4
-};
-}  // namespace atn
 
-#endif  // SCAFFOLD_ATN_LOADMODEL
+struct ModelPoseHolder {
+    unsigned int mCount;         // +0x00
+    Event::PoseExtraOwner* mOwner; // +0x04
+
+    ~ModelPoseHolder() {
+        if (mOwner != 0) {
+            mOwner->ReleaseExtra();
+        }
+        mOwner = 0;
+        mCount = 0;
+    }
+};
+
+struct ModelPoseArrayHolder {
+    unsigned int mCount; // +0x00
+    union {
+        Event::PoseExtraOwner* mOwner;   // +0x04 (release view)
+        Event::PoseExtraOwner** mArray;  // +0x04 (loop view)
+    };
+
+    ~ModelPoseArrayHolder() {
+        if (mOwner != 0) {
+            mOwner->ReleaseExtra();
+        }
+        mOwner = 0;
+        mCount = 0;
+    }
+};
+
+struct ModelPoseInnerHolder {
+    unsigned int mCount;       // +0x00
+    SceneExtraInner* mInner;   // +0x04
+
+    ~ModelPoseInnerHolder() {
+        if (mInner != 0) {
+            SceneExtraObject* object = static_cast<SceneExtraObject*>(mInner);
+            object->ReleaseExtra();
+        }
+        mInner = 0;
+        mCount = 0;
+    }
+};
+
+class LoadModel : public LoadCore {
+public:
+    virtual ~LoadModel();
+    virtual void VFunc01();
+
+    unsigned char mPad5C[0x0C];              // +0x5C..+0x67
+    ModelPoseInnerHolder mInnerHolder;       // +0x68
+    ModelPoseHolder mPoseHolder70;           // +0x70
+    unsigned int mPad78;                     // +0x78
+    ModelPoseArrayHolder mArrayHolder;       // +0x7C
+    ModelPoseHolder mPoseHolder84;           // +0x84
+};
+
+} // namespace atn
+
+#endif // ATN_LOADMODEL_H

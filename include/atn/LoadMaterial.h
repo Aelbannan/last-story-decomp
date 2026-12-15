@@ -1,19 +1,50 @@
-// Auto-generated scaffold for atn::LoadMaterial
-// primary vtable: 0x8078FD88  (3 virtuals)
-// base:    atn::LoadCore
-#pragma once
-#ifndef SCAFFOLD_ATN_LOADMATERIAL
-#define SCAFFOLD_ATN_LOADMATERIAL
+#ifndef ATN_LOADMATERIAL_H
+#define ATN_LOADMATERIAL_H
 
 #include "atn/LoadCore.h"
 
 namespace atn {
-class LoadMaterial : public atn::LoadCore {
-public:
-    virtual void vfunc0();  // slot 0 0x80474224
-    virtual void vfunc1();  // slot 1 0x804742F4
-    virtual void vfunc2();  // slot 2 0x8046F5B4
-};
-}  // namespace atn
 
-#endif  // SCAFFOLD_ATN_LOADMATERIAL
+class MaterialEntry;
+
+} // namespace atn
+
+extern "C" void __dl__FPv(atn::MaterialEntry** entries);
+
+namespace atn {
+
+struct MaterialArrayHolder {
+    MaterialEntry** mArray; // +0x00
+    unsigned int mCount;    // +0x04
+
+    ~MaterialArrayHolder() {
+        if (mArray != 0) {
+            mCount = 0;
+            __dl__FPv(mArray);
+        }
+    }
+};
+
+struct MaterialHolderLevel2 {
+    MaterialArrayHolder mInner; // +0x00
+};
+
+struct MaterialHolderLevel1 {
+    MaterialHolderLevel2 mInner; // +0x00
+};
+
+struct MaterialHolderLevel0 {
+    MaterialHolderLevel1 mInner; // +0x00
+};
+
+class LoadMaterial : public LoadCore {
+public:
+    virtual ~LoadMaterial();
+    virtual void VFunc01();
+
+    MaterialHolderLevel0 mHolder; // +0x5C
+};
+
+} // namespace atn
+
+#endif // ATN_LOADMATERIAL_H

@@ -1,19 +1,22 @@
-// Auto-generated scaffold for atn::LH_MotionCommandData
-// primary vtable: 0x8078FEA8  (2 virtuals)
-// base:    atn::LoadHandle
-#pragma once
-#ifndef SCAFFOLD_ATN_LH_MOTIONCOMMANDDATA
-#define SCAFFOLD_ATN_LH_MOTIONCOMMANDDATA
+#ifndef ATN_LH_MOTIONCOMMANDDATA_H
+#define ATN_LH_MOTIONCOMMANDDATA_H
 
 #include "atn/LoadHandle.h"
+#include "atn/LoadMotionCommandData.h"
 
 namespace atn {
-class LH_MotionCommandData : public atn::LoadHandle {
-public:
-    // candidate method names: SetHoldBuffer
-    virtual void vfunc0();  // slot 0 0x80120FF0
-    virtual void vfunc1();  // slot 1 0x80476A74
-};
-}  // namespace atn
 
-#endif  // SCAFFOLD_ATN_LH_MOTIONCOMMANDDATA
+class LH_MotionCommandData : public LoadHandle {
+public:
+    virtual ~LH_MotionCommandData();
+    virtual void VFunc01(const char* name);
+
+    void SetHoldBuffer(int holdBuffer);
+
+protected:
+    MotionCommandCallback mLoadParam; // +0x08, copied into the core at +0x60
+};
+
+} // namespace atn
+
+#endif // ATN_LH_MOTIONCOMMANDDATA_H

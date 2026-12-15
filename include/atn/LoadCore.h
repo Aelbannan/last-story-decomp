@@ -1,17 +1,32 @@
-// Auto-generated scaffold for atn::LoadCore
-// primary vtable: 0x8078FCC0  (3 virtuals)
-// base:    unknown
-#pragma once
-#ifndef SCAFFOLD_ATN_LOADCORE
-#define SCAFFOLD_ATN_LOADCORE
+#ifndef ATN_LOADCORE_H
+#define ATN_LOADCORE_H
 
 namespace atn {
+
+// Concrete base of the 12 atn::Load* core loader classes.
+// Layout verified from the base constructor at 0x80472FAC:
+//   +0x04 state byte (init 1), +0x05 flag byte (init 0),
+//   +0x06 inline name buffer (0x42 bytes), +0x48 name CRC,
+//   +0x4C reference count (init 1), +0x50 buffer size,
+//   +0x54 buffer pointer, +0x58 flag word.
 class LoadCore {
 public:
-    virtual void vfunc0();  // slot 0 0x8047304C
-    virtual void vfunc1();  // slot 1 0x80473184
-    virtual void vfunc2();  // slot 2 0x8046F5B4
-};
-}  // namespace atn
+    LoadCore();
+    virtual ~LoadCore();
+    virtual void VFunc01();
+    virtual void VFunc02(char* dest);
 
-#endif  // SCAFFOLD_ATN_LOADCORE
+protected:
+    unsigned char mState;    // +0x04
+    unsigned char mFlag05;   // +0x05
+    char mName[0x42];        // +0x06..+0x47
+    unsigned int mNameCrc;   // +0x48
+    unsigned int mRefCount;  // +0x4C
+    unsigned int mBufferSize; // +0x50
+    char* mBuffer;           // +0x54
+    unsigned int mFlag58;    // +0x58
+};
+
+} // namespace atn
+
+#endif // ATN_LOADCORE_H

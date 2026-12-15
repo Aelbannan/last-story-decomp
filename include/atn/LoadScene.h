@@ -1,19 +1,72 @@
-// Auto-generated scaffold for atn::LoadScene
-// primary vtable: 0x8078FF40  (3 virtuals)
-// base:    atn::LoadCore
-#pragma once
-#ifndef SCAFFOLD_ATN_LOADSCENE
-#define SCAFFOLD_ATN_LOADSCENE
+#ifndef ATN_LOADSCENE_H
+#define ATN_LOADSCENE_H
 
 #include "atn/LoadCore.h"
 
-namespace atn {
-class LoadScene : public atn::LoadCore {
-public:
-    virtual void vfunc0();  // slot 0 0x80477778
-    virtual void vfunc1();  // slot 1 0x8047782C
-    virtual void vfunc2();  // slot 2 0x8046F5B4
-};
-}  // namespace atn
+namespace gmk {
+struct ItemSlotAnime;
+void DestroyEntryArray(ItemSlotAnime* entries, void (*destroyEntry)(ItemSlotAnime*, int));
+} // namespace gmk
 
-#endif  // SCAFFOLD_ATN_LOADSCENE
+extern "C" void fn_8004B338(gmk::ItemSlotAnime* entry, int flag);
+
+namespace Event {
+
+class PoseExtraOwner {
+public:
+    unsigned int mPad00[4]; // +0x00..+0x0F
+
+    void ReleaseExtra();
+};
+
+} // namespace Event
+
+namespace atn {
+
+struct SceneExtraInner {
+    unsigned int mWord; // +0x00
+};
+
+struct SceneExtraObject : Event::PoseExtraOwner, SceneExtraInner {
+};
+
+struct SceneExtraHolder {
+    unsigned int mCount;          // +0x00
+    SceneExtraInner* mInner;      // +0x04
+
+    ~SceneExtraHolder() {
+        if (mInner != 0) {
+            SceneExtraObject* object = static_cast<SceneExtraObject*>(mInner);
+            object->ReleaseExtra();
+        }
+        mInner = 0;
+        mCount = 0;
+    }
+};
+
+struct SceneEntryHolder {
+    unsigned int mCount;              // +0x00
+    gmk::ItemSlotAnime* mEntries;     // +0x04
+
+    ~SceneEntryHolder() {
+        if (mEntries != 0) {
+            gmk::DestroyEntryArray(mEntries, &fn_8004B338);
+        }
+        mEntries = 0;
+        mCount = 0;
+    }
+};
+
+class LoadScene : public LoadCore {
+public:
+    virtual ~LoadScene();
+    virtual void VFunc01();
+
+    unsigned int mPad5C;              // +0x5C
+    SceneExtraHolder mExtraHolder;    // +0x60
+    SceneEntryHolder mEntryHolder;    // +0x68
+};
+
+} // namespace atn
+
+#endif // ATN_LOADSCENE_H

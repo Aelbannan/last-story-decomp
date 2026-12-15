@@ -1,19 +1,69 @@
-// Auto-generated scaffold for atn::LoadMotionSet
-// primary vtable: 0x8078FED0  (3 virtuals)
-// base:    atn::LoadCore
-#pragma once
-#ifndef SCAFFOLD_ATN_LOADMOTIONSET
-#define SCAFFOLD_ATN_LOADMOTIONSET
+#ifndef ATN_LOADMOTIONSET_H
+#define ATN_LOADMOTIONSET_H
 
 #include "atn/LoadCore.h"
 
-namespace atn {
-class LoadMotionSet : public atn::LoadCore {
-public:
-    virtual void vfunc0();  // slot 0 0x80476D64
-    virtual void vfunc1();  // slot 1 0x80476DF8
-    virtual void vfunc2();  // slot 2 0x8046F5B4
-};
-}  // namespace atn
+namespace gmk {
+struct ItemSlotAnime;
+void DestroyEntryArray(ItemSlotAnime* entries, void (*destroyEntry)(ItemSlotAnime*, int));
+} // namespace gmk
 
-#endif  // SCAFFOLD_ATN_LOADMOTIONSET
+extern "C" void fn_80476D00(gmk::ItemSlotAnime* entry, int flag);
+
+namespace atn {
+
+struct MotionSetRef;
+
+struct MotionSetRefHolder {
+    MotionSetRef* mPtr; // +0x00
+
+    ~MotionSetRefHolder();
+};
+
+} // namespace atn
+
+extern "C" void fn_80470528(atn::MotionSetRefHolder* holder);
+
+namespace atn {
+
+inline MotionSetRefHolder::~MotionSetRefHolder() {
+    fn_80470528(this);
+}
+
+struct MotionSetEntry {
+    unsigned int mPad00;   // +0x00
+    unsigned int mField04; // +0x04
+    unsigned int mPad08;   // +0x08
+    unsigned int mPad0C;   // +0x0C
+};
+
+struct MotionSetEntryHolder {
+    unsigned int mCount; // +0x00
+    union {
+        gmk::ItemSlotAnime* mEntries;  // +0x04 (destroy view)
+        MotionSetEntry* mTypedEntries; // +0x04 (parse view)
+    };
+
+    ~MotionSetEntryHolder() {
+        if (mEntries != 0) {
+            gmk::DestroyEntryArray(mEntries, &fn_80476D00);
+        }
+        mEntries = 0;
+        mCount = 0;
+    }
+};
+
+class LoadMotionSet : public LoadCore {
+public:
+    virtual ~LoadMotionSet();
+    virtual void VFunc01();
+
+    MotionSetEntryHolder mEntryHolder; // +0x5C
+    unsigned int mLoadParam;           // +0x64
+    unsigned int mFlag68;              // +0x68
+    MotionSetRefHolder mRefHolder;     // +0x6C
+};
+
+} // namespace atn
+
+#endif // ATN_LOADMOTIONSET_H

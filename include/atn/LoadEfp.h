@@ -1,19 +1,47 @@
-// Auto-generated scaffold for atn::LoadEfp
-// primary vtable: 0x8078FD28  (3 virtuals)
-// base:    atn::LoadCore
-#pragma once
-#ifndef SCAFFOLD_ATN_LOADEFP
-#define SCAFFOLD_ATN_LOADEFP
+#ifndef ATN_LOADEFP_H
+#define ATN_LOADEFP_H
 
 #include "atn/LoadCore.h"
 
-namespace atn {
-class LoadEfp : public atn::LoadCore {
-public:
-    virtual void vfunc0();  // slot 0 0x80473B20
-    virtual void vfunc1();  // slot 1 0x80473BC0
-    virtual void vfunc2();  // slot 2 0x8046F5B4
-};
-}  // namespace atn
+namespace gmk {
+struct ItemSlotAnime;
+void DestroyEntryArray(ItemSlotAnime* entries, void (*destroyEntry)(ItemSlotAnime*, int));
+} // namespace gmk
 
-#endif  // SCAFFOLD_ATN_LOADEFP
+extern "C" void fn_80243758(gmk::ItemSlotAnime* entry, int flag);
+
+namespace atn {
+
+struct EfpEntryHolder;
+
+} // namespace atn
+
+extern "C" void fn_802437C0(atn::EfpEntryHolder* holder);
+
+namespace atn {
+
+struct EfpEntryHolder {
+    unsigned int mCount;              // +0x00
+    gmk::ItemSlotAnime* mEntries;     // +0x04
+
+    ~EfpEntryHolder() {
+        fn_802437C0(this);
+        if (mEntries != 0) {
+            gmk::DestroyEntryArray(mEntries, &fn_80243758);
+        }
+        mEntries = 0;
+        mCount = 0;
+    }
+};
+
+class LoadEfp : public LoadCore {
+public:
+    virtual ~LoadEfp();
+    virtual void VFunc01();
+
+    EfpEntryHolder mHolder; // +0x5C
+};
+
+} // namespace atn
+
+#endif // ATN_LOADEFP_H
