@@ -17,6 +17,8 @@ typedef enum {
     GX_FIELD_ODD,
 } GXInterlaceField;
 
+void GXProject(f32 x, f32 y, f32 z, f32 mtx[3][4], f32* pm, f32* vp,
+               f32* sx, f32* sy, f32* sz);
 void GXSetProjection(const Mtx44 proj, GXProjectionType type);
 void GXSetProjectionv(const f32 proj[GX_PROJECTION_SZ]);
 void GXGetProjectionv(f32 proj[GX_PROJECTION_SZ]);

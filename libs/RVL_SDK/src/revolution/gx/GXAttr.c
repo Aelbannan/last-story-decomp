@@ -48,6 +48,20 @@ void GXSetVtxDesc(GXAttr name, GXAttrType type) {
     gxdt->gxDirtyFlags |= GX_DIRTY_VCD;
 }
 
+void GXSetVtxDescv(const GXVtxDescList* list) {
+    for (; list->attr != GX_VA_NULL; list++) {
+        SETVCDATTR(list->attr, list->type);
+    }
+
+    if (gxdt->normal || gxdt->binormal) {
+        GX_CP_SET_VCD_LO_NORMAL(gxdt->vcdLoReg, gxdt->normalType);
+    } else {
+        GX_CP_SET_VCD_LO_NORMAL(gxdt->vcdLoReg, GX_NONE);
+    }
+
+    gxdt->gxDirtyFlags |= GX_DIRTY_VCD;
+}
+
 static DECOMP_INLINE void SETVCDATTR(GXAttr name, GXAttrType type) {
     switch (name) {
     case GX_VA_PNMTXIDX: {

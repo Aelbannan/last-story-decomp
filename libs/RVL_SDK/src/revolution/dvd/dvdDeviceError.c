@@ -149,10 +149,7 @@ invalid:
         const char* message;
         const char* const* messageList;
         GXColor bg = { 0, 0, 0, 0 };
-        GXColor fg;
-        static const u32 fgColor[1] = { 0xFFFFFF00 };
-
-        *(u32*)&fg = fgColor[0];
+        GXColor fg = { 0xFF, 0xFF, 0xFF, 0 };
 
         if (SCGetLanguage() == 0) {
             OSSetFontEncode(1);

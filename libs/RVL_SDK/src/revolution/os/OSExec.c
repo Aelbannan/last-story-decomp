@@ -264,15 +264,6 @@ extern void __OSInitIPCBuffer(void);
 extern void IPCReInit(void);
 extern s32 IPCCltReInit(void);
 
-/* Static error/status strings (retail pool). */
-/* Retail pool strings (.data).
- * lbl_80551F30 = "\nOSExec(): Failed to exec %d in %d\n"
- * lbl_80551F54 = "\nOSExec(): The specified game doesn't exist in the disc\n" */
-static char lbl_80551F30[0x24] =
-    "\nOSExec(): Failed to exec %d in %d\n";
-static char lbl_80551F54[0x39] =
-    "\nOSExec(): The specified game doesn't exist in the disc\n";
-
 void __OSLaunchNextFirmware(void) {
     u8 i;
     ESTicketView *ticketView;
@@ -403,7 +394,7 @@ void __OSLaunchNextFirmware(void) {
          * table (bootInfo[8] entries at gameTmd+0x20). */
         entry = NULL;
         p2 = gameTmd;
-        for (i = 0; i < *(u32 *)bootInfo; p2 += 8, i++) {
+        for (i = 0; i < *(u32 *)bootInfo; i++, p2 += 8) {
             if (*(u32 *)(p2 + 4) == (u32)__OSNextPartitionType) {
                 entry = p2;
             }
@@ -411,7 +402,7 @@ void __OSLaunchNextFirmware(void) {
 
         if (entry == NULL) {
             p2 = gameTmd + 0x20;
-            for (i = 0; i < *(u32 *)(bootInfo + 8); p2 += 8, i++) {
+            for (i = 0; i < *(u32 *)(bootInfo + 8); i++, p2 += 8) {
                 if (*(u32 *)(p2 + 4) == (u32)__OSNextPartitionType) {
                     entry = p2;
                 }
@@ -419,7 +410,7 @@ void __OSLaunchNextFirmware(void) {
         }
 
         if (entry == NULL) {
-            OSReport(lbl_80551F54);
+            OSReport("\nThe specified game doesn't exist in the disc\n");
             __OSReturnToMenuForError();
         }
 
@@ -479,13 +470,13 @@ void __OSLaunchNextFirmware(void) {
     titleId = discTmd->head.sysVersion;
     err = ESP_InitLib();
     if (err != 0) {
-        OSReport(lbl_80551F30, err, 0x40D);
+        OSReport("\nOSExec(): Failed to exec %d in %d\n", err, 0x40D);
         __OSHotResetForError();
     }
 
     err = ESP_GetTicketViews(titleId, NULL, &count);
     if (count != 1 || err != 0) {
-        OSReport(lbl_80551F30, err, 0x416);
+        OSReport("\nOSExec(): Failed to exec %d in %d\n", err, 0x416);
         __OSHotResetForError();
     }
 
@@ -493,7 +484,7 @@ void __OSLaunchNextFirmware(void) {
                                    0x20);
     err = ESP_GetTicketViews(titleId, views, &count);
     if (err != 0) {
-        OSReport(lbl_80551F30, err, 0x41F);
+        OSReport("\nOSExec(): Failed to exec %d in %d\n", err, 0x41F);
         __OSHotResetForError();
     }
 
@@ -508,7 +499,7 @@ void __OSLaunchNextFirmware(void) {
 
     err = ESP_LaunchTitle(titleId, views);
     if (err != 0) {
-        OSReport(lbl_80551F30, err, 0x42F);
+        OSReport("\nOSExec(): Failed to exec %d in %d\n", err, 0x42F);
         __OSHotResetForError();
     }
 
@@ -582,13 +573,6 @@ void __OSLaunchNextFirmware(void) {
         break;
     }
 }
-
-/* .sdata:0x80663240 "%016llx" - retail snprintf format, referenced via
- * sda21 from __OSBootDolSimple. */
-static char lbl_80665B70[8] = "%016llx";
-
-/* .data:0x8054E8B0 "2004/02/01" - retail apploader date string. */
-static char lbl_80551F90[0xB] = "2004/02/01";
 
 /* Missing from revolution/dvd.h. */
 extern void DVDSetAutoInvalidation(BOOL invalidate);
@@ -665,7 +649,7 @@ static void LoadApploader(AppLoaderStruct* header) {
 }
 
 static BOOL IsNewApploader(AppLoaderStruct* header) {
-    return strncmp(header->date, lbl_80551F90, 0xA) > 0 ? TRUE : FALSE;
+    return strncmp(header->date, "2004/02/01", 0xA) > 0 ? TRUE : FALSE;
 }
 
 /*
@@ -733,7 +717,7 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
         if (ESP_CloseLib() != 0) {
             return;
         }
-        snprintf((char*)params->argsAddr + (u32)argv[1], 0x11, lbl_80665B70,
+        snprintf((char*)params->argsAddr + (u32)argv[1], 0x11, "%016llx",
                  titleId);
     }
 

@@ -31,9 +31,41 @@ inline void Copy6Floats(register f32* dst, register const f32* src) {
     )
 }
 
+void GXProject(f32 x, f32 y, f32 z, f32 mtx[3][4], f32* pm, f32* vp,
+               f32* sx, f32* sy, f32* sz) {
+    f32 peye_x;
+    f32 peye_y;
+    f32 peye_z;
+    f32 xc;
+    f32 yc;
+    f32 zc;
+    f32 wc;
+
+    peye_x = mtx[0][0] * x + mtx[0][1] * y + mtx[0][2] * z + mtx[0][3];
+    peye_y = mtx[1][0] * x + mtx[1][1] * y + mtx[1][2] * z + mtx[1][3];
+    peye_z = mtx[2][0] * x + mtx[2][1] * y + mtx[2][2] * z + mtx[2][3];
+
+    if (pm[0] == 0.0f) {
+        xc = peye_x * pm[1] + peye_z * pm[2];
+        yc = peye_y * pm[3] + peye_z * pm[4];
+        zc = pm[6] + peye_z * pm[5];
+        wc = 1.0f / -peye_z;
+    } else {
+        xc = pm[2] + peye_x * pm[1];
+        yc = pm[4] + peye_y * pm[3];
+        zc = pm[6] + peye_z * pm[5];
+        wc = 1.0f;
+    }
+
+    *sx = vp[2] / 2.0f + vp[0] + wc * (xc * vp[2] / 2.0f);
+    *sy = vp[3] / 2.0f + vp[1] + wc * (-yc * vp[3] / 2.0f);
+    *sz = vp[5] + wc * (zc * (vp[5] - vp[4]));
+}
+
 void __GXSetProjection(void) {
     volatile void* wgpipe = &WGPIPE;
-    GX_XF_LOAD_REGS(ARRAY_SIZE(gxdt->proj), GX_XF_REG_PROJECTIONA);
+    WGPIPE.c = GX_FIFO_CMD_LOAD_XF_REG;
+    WGPIPE.i = (6 << 16) | GX_XF_REG_PROJECTIONA;
     WriteProjPS(wgpipe, gxdt->proj);
     WGPIPE.i = gxdt->projType;
 }
@@ -212,6 +244,10 @@ void GXSetViewport(f32 ox, f32 oy, f32 sx, f32 sy, f32 near, f32 far) {
     gxdt->vpNear = near;
     gxdt->vpFar = far;
     gxdt->gxDirtyFlags |= GX_DIRTY_VIEWPORT;
+}
+
+void GXGetViewportv(f32 view[GX_VIEWPORT_SZ]) {
+    Copy6Floats(view, gxdt->view);
 }
 
 void GXSetScissor(u32 x, u32 y, u32 w, u32 h) {

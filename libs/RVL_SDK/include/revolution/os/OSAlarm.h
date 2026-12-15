@@ -38,6 +38,7 @@ void OSCancelAlarm(OSAlarm* alarm);
 void OSSetAlarmTag(OSAlarm* alarm, u32 tag);
 void OSSetAlarmUserData(OSAlarm* alarm, void* userData);
 void* OSGetAlarmUserData(const OSAlarm* alarm);
+void __OSSetInternalAlarm(OSAlarm* alarm, struct OSThread* thread);
 void __OSCancelInternalAlarms(struct OSThread* thread);
 
 #ifdef __cplusplus

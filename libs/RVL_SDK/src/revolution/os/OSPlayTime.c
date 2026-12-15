@@ -20,7 +20,7 @@
 /* Retail .sbss runs __OSExpireAIFade..__OSExpireTime ascending; this compiler
  * emits file-scope objects in reverse declaration order. */
 u64 __OSExpireTime;
-u64 __OSExpireCallback; /* retail st_size 8: stored as 8-byte, cast when called */
+void (*__OSExpireCallback)(void);
 u32 __OSExpireSetExpiredFlag;
 void *volatile __OSExpireAIFade;
 OSAlarm __OSExpireAlarm;
@@ -209,13 +209,9 @@ static u32 __OSPlayTimeRebootThread(void* arg) {
 void __OSPlayTimeAlarmExpired(OSAlarm* alarm, OSContext* ctx) {
     OSThread* thread;
     OSThread* rebootThread;
-    void* stack;
-    s32 prio;
-    u16 flags;
-    BOOL created;
 
-    if (__OSExpireCallback != 0) {
-        ((void (*)(void))__OSExpireCallback)();
+    if (__OSExpireCallback != NULL) {
+        __OSExpireCallback();
         return;
     }
 
@@ -228,11 +224,8 @@ void __OSPlayTimeAlarmExpired(OSAlarm* alarm, OSContext* ctx) {
 
     // Create and start the reboot thread
     rebootThread = (OSThread*)(*(u32*)0x80003128 - 0x1320);
-    prio = 0;
-    flags = 0;
-    created = OSCreateThread(rebootThread, (OSThreadFunc)__OSPlayTimeRebootThread,
-                             NULL, OS_USABLE_MEM2_END, 0x1000, prio, flags);
-    if (!created) {
+    if (!OSCreateThread(rebootThread, (OSThreadFunc)__OSPlayTimeRebootThread,
+                        NULL, OS_USABLE_MEM2_END, 0x1000, 0, 0)) {
         __OSHotResetForError();
     }
     OSResumeThread(rebootThread);
@@ -351,9 +344,7 @@ get_ticket_view:
     if (result == 0) {
         goto get_play_time;
     }
-    if (result != 0) {
-        goto check_result;
-    }
+    goto check_result;
 
 get_play_time:
     result = __OSGetPlayTime(&ticketView, &resultType, &remaining);
@@ -365,9 +356,7 @@ check_result:
     if (result == -0x3F9) {
         goto close_lib;
     }
-    if (result != 0) {
-        goto close_lib;
-    }
+    goto close_lib;
 
 type_checks:
     if (resultType == 0 || resultType != 1) {

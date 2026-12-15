@@ -567,6 +567,11 @@ void* GXGetTexObjUserData(GXTexObj* obj) {
     return t->userData;
 }
 
+void* GXGetTexObjData(const GXTexObj* to) {
+    GX_SETUP_TEXOBJ(t, to)
+    return (void*)((t->image3 << 5) & 0x1FFFFFE0);
+}
+
 u16 GXGetTexObjWidth(const GXTexObj* to) {
     GX_SETUP_TEXOBJ(t, to)
     return (u16)(TX_SETIMAGE0_GET_IMAGE_WIDTH(t->image0) + 1);

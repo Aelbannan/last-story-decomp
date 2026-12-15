@@ -356,7 +356,7 @@ static void stateReadingFST(void) {
     LastState = (DVDCommandState)stateReadingFST;
 
     // clang-format off
-#line 1090
+#line 1093
     OS_ASSERT(bootInfo->fstSize >= BB2.fstSize, "DVDChangeDisk(): FST in the new disc is too big.   ");
     // clang-format on
 
@@ -2175,6 +2175,49 @@ u32 __DVDGetCoverStatus(void) {
 // unused in Xenoblade retail: __DVDResetWithNoSpinup
 
 // unused in Xenoblade retail: DVDCheckDiskAsync, DVDIsDiskIdentified
+BOOL __DVDGetDriveStatus(void) {
+    BOOL enabled = OSDisableInterrupts();
+    s32 state;
+
+    if (FatalErrorFlag) {
+        state = DVD_STATE_FATAL;
+    } else if (PausingFlag) {
+        state = DVD_STATE_PAUSED;
+    } else if (WaitingForCoverOpen || WaitingForCoverClose) {
+        state = DVD_STATE_COVER_OPENED;
+    } else if (executing == NULL) {
+        switch (ResumeFromHere) {
+        case RESUME_POINT_NO_DISK:
+            state = DVD_STATE_NO_DISK;
+            break;
+        case RESUME_POINT_COVER_OPENED:
+            state = DVD_STATE_COVER_OPENED;
+            break;
+        case RESUME_POINT_WRONG_DISK_ID:
+            state = DVD_STATE_WRONG_DISK_ID;
+            break;
+        case RESUME_POINT_DISK_ERROR:
+            state = DVD_STATE_DISK_ERROR;
+            break;
+        case RESUME_POINT_7:
+            state = DVD_STATE_7;
+            break;
+        default:
+            state = DVD_STATE_IDLE;
+            break;
+        }
+    } else if (executing == &DummyCommandBlock) {
+        state = DVD_STATE_IDLE;
+    } else {
+        state = executing->state;
+    }
+
+    OSRestoreInterrupts(enabled);
+    return state <= DVD_STATE_WAITING ||
+           (state >= DVD_STATE_PAUSED && state <= DVD_STATE_CANCELED) ||
+           state == DVD_STATE_MOTOR_STOPPED;
+}
+
 void __DVDPrepareResetAsync(DVDCommandCallback callback) {
     BOOL enabled = OSDisableInterrupts();
 

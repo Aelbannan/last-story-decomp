@@ -171,7 +171,7 @@ s32 DVDConvertPathToEntrynum(const char* path) {
             }
 
             // clang-format off
-#line 443
+#line 452
             OS_ASSERT(!illegal_format, "DVDConvertEntrynumToPath(possibly DVDOpen or DVDChangeDir or DVDOpenDir): specified directory or file (%s) doesn't match standard 8.3 format. This is a temporary restriction and will be removed soon\n", backup_path);
             // clang-format on
         } else {
@@ -399,8 +399,43 @@ static void cbForReadSync(s32 result, DVDCommandBlock* block) {
 }
 
 // unused in Xenoblade retail: DVDSeekAsyncPrio, cbForSeekAsync, DVDSeekPrio, cbForSeekSync,
-// DVDGetFileInfoStatus, DVDFastOpenDir, DVDOpenDir, DVDReadDir, DVDCloseDir, DVDRewindDir,
+// DVDGetFileInfoStatus, DVDOpenDir, DVDCloseDir, DVDRewindDir,
 // DVDGetFSTLocation
+BOOL DVDFastOpenDir(s32 entrynum, DVDDir* dir) {
+    if (entrynum < 0 || entrynum >= MaxEntryNum ||
+        !DVDNodeIsFolder(FstStart[entrynum])) {
+        return FALSE;
+    }
+
+    dir->entryNum = entrynum;
+    dir->location = entrynum + 1;
+    dir->next = FstStart[entrynum].folder.sibling_next;
+    return TRUE;
+}
+
+BOOL DVDReadDir(DVDDir* dir, DVDDirEntry* dirent) {
+    u32 location;
+    u32 entryNum;
+    BOOL isDir;
+
+    location = dir->location;
+    entryNum = dir->entryNum;
+
+    if (location <= entryNum || dir->next <= location) {
+        return FALSE;
+    }
+
+    dirent->entryNum = location;
+    isDir = DVDNodeIsFolder(FstStart[location]) != 0;
+    dirent->isDir = isDir;
+    dirent->name = FstStringStart + DVDNodeGetName(FstStart[location]);
+
+    dir->location = DVDNodeIsFolder(FstStart[location])
+                        ? FstStart[location].folder.sibling_next
+                        : location + 1;
+
+    return TRUE;
+}
 
 u32 DVDGetTransferredSize(DVDCommandBlock* block){
     s32 size;

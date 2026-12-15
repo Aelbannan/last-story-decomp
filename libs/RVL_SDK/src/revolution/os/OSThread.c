@@ -91,12 +91,23 @@ OSThread* OSGetCurrentThread(void) {
     return OS_CURRENT_THREAD;
 }
 
+BOOL OSIsThreadSuspended(OSThread* thread) {
+    return thread->suspend > 0;
+}
+
 static void __OSSwitchThread(OSThread* thread) {
     OSSetCurrentThread(thread);
     OSSetCurrentContext(&thread->context);
     OSLoadContext(&thread->context);
 }
 
+
+BOOL OSIsThreadTerminated(OSThread* thread) {
+    return thread->state == OS_THREAD_STATE_MORIBUND ||
+                   thread->state == OS_THREAD_STATE_EXITED
+               ? TRUE
+               : FALSE;
+}
 
 static BOOL __OSIsThreadActive(OSThread* thread) {
     OSThread* iter;
@@ -871,6 +882,31 @@ BOOL OSSetThreadPriority(OSThread* thread, s32 prio) {
 
 s32 OSGetThreadPriority(OSThread* thread) {
     return thread->base;
+}
+
+static void SleepAlarmHandler(OSAlarm* alarm, OSContext* ctx) {
+#pragma unused(ctx)
+    if (__OSIsThreadActive((OSThread*)OSGetAlarmUserData(alarm))) {
+        OSResumeThread((OSThread*)OSGetAlarmUserData(alarm));
+    }
+}
+
+void OSSleepTicks(s64 ticks) {
+    BOOL enabled = OSDisableInterrupts();
+    OSThread* thread = OSGetCurrentThread();
+    OSAlarm alarm;
+
+    if (thread == NULL) {
+        OSRestoreInterrupts(enabled);
+        return;
+    }
+
+    OSCreateAlarm(&alarm);
+    __OSSetInternalAlarm(&alarm, thread);
+    OSSetAlarm(&alarm, ticks, SleepAlarmHandler);
+    OSSuspendThread(thread);
+    OSCancelAlarm(&alarm);
+    OSRestoreInterrupts(enabled);
 }
 
 static void OSClearStack(u8 val) {

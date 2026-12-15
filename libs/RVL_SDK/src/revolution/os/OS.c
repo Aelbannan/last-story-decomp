@@ -499,7 +499,7 @@ void OSInit(void) {
     OSBI2* bi2;
     void* mem1lo = __ArenaLo;
     void* mem1loRounded = ROUND_UP_PTR(__ArenaLo, 32);
-    void* mem1hi = __ArenaHi;
+    void* mem1hi = (void*)0x81730000;
     void* mem1hiPhys;
     void* mem2lo;
     void* mem2hi;
@@ -582,9 +582,7 @@ void OSInit(void) {
         if (mem1hiPhys == NULL) {
             // Use the linker-generated arena if OS boot info does not specify
             // one
-            if (BootInfo->arenaHi != NULL) {
-                mem1hi = BootInfo->arenaHi;
-            }
+            mem1hi = BootInfo->arenaHi == NULL ? mem1hi : BootInfo->arenaHi;
             mem1hiPhys = mem1hi;
         }
         OSSetMEM1ArenaHi(mem1hiPhys);
@@ -717,7 +715,6 @@ static void OSExceptionInit(void) {
     dst = (u32*)OSPhysicalToCached(OS_PHYS_DB_INTEGRATOR_HOOK);
     // Code is empty if DB integrator has not yet been installed
     if (*dst == 0) {
-        DBPrintf("Installing OSDBIntegrator\n");
         memcpy(dst, __OSDBINTSTART, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
         DCFlushRangeNoSync(dst, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
         __sync();
@@ -725,24 +722,16 @@ static void OSExceptionInit(void) {
     }
 
     for (i = 0; i < OS_EXC_MAX; i++) {
-        if (BI2DebugFlag != NULL && *BI2DebugFlag >= 2 &&
-            __DBIsExceptionMarked(i)) {
-            DBPrintf(">>> OSINIT: exception %d commandeered by TRK\n", i);
+        if (BI2DebugFlag != NULL && *BI2DebugFlag >= 2) {
         } else {
             // Modify li instruction with exception ID
             *pInst = inst | i;
 
-            if (__DBIsExceptionMarked(i)) {
-                DBPrintf(">>> OSINIT: exception %d vectored to debugger\n", i);
-                memcpy(__DBVECTOR, __OSDBJUMPSTART,
-                       (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART);
-            } else {
-                code = (u32*)__DBVECTOR;
-                for (j = 0; j < (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART;
-                     j += sizeof(u32), code++) {
-                    // Write nop
-                    *code = 0x60000000;
-                }
+            code = (u32*)__DBVECTOR;
+            for (j = 0; j < (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART;
+                 j += sizeof(u32), code++) {
+                // Write nop
+                *code = 0x60000000;
             }
 
             dst = OSPhysicalToCached(__OSExceptionLocations[i]);
@@ -756,12 +745,11 @@ static void OSExceptionInit(void) {
     OSExceptionTable =
         (OSExceptionHandler*)OSPhysicalToCached(OS_PHYS_EXCEPTION_TABLE);
     for (i = 0; i < OS_EXC_MAX; i++) {
-        __OSSetExceptionHandler(i, OSDefaultExceptionHandler);
+        OSExceptionTable[i] = OSDefaultExceptionHandler;
     }
 
     // Restore original instruction
     *pInst = inst;
-    DBPrintf("Exceptions initialized...\n");
 }
 
 asm void __OSDBIntegrator(void) {

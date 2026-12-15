@@ -431,6 +431,16 @@ void GXEnableBreakPt(void* break_pt) {
     OSRestoreInterrupts(enabled);
 }
 
+void GXDisableBreakPt(void) {
+    BOOL enabled = OSDisableInterrupts();
+
+    gxdt->cpCtrlReg &= ~2;
+    gxdt->cpCtrlReg &= ~0x20;
+    GX_CP_REG_WRITE_U16(CP_ENABLE, (u16)gxdt->cpCtrlReg);
+    __GXCurrentBP = NULL;
+    OSRestoreInterrupts(enabled);
+}
+
 void __GXFifoInit(void) {
     __OSSetInterruptHandler(OS_INTR_PI_CP, (OSInterruptHandler)GXCPInterruptHandler);
     __OSUnmaskInterrupts(OS_INTR_MASK(OS_INTR_PI_CP));
@@ -482,4 +492,10 @@ void __GXCleanGPFifo(void) {
     __GXWriteFifoIntReset(GX_TRUE, GX_TRUE);
     __GXFifoReadEnable();
     OSRestoreInterrupts(enabled);
+}
+
+u32 GXResetOverflowCount(void) {
+    u32 old = __GXOverflowCount;
+    __GXOverflowCount = 0;
+    return old;
 }

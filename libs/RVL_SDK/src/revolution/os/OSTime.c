@@ -125,4 +125,29 @@ void OSTicksToCalendarTime(s64 ticks, OSCalendarTime* cal) {
     cal->sec = secs % 60;
 }
 
-// unused in Xenoblade retail: OSCalendarTimeToTicks
+s64 OSCalendarTimeToTicks(const OSCalendarTime* cal) {
+    s64 seconds;
+    s32 month;
+    s32 ovMon;
+    s32 year;
+
+    ovMon = cal->month / MONTH_MAX;
+    month = cal->month - (ovMon * MONTH_MAX);
+
+    if (month < 0) {
+        month += MONTH_MAX;
+        ovMon--;
+    }
+
+    year = cal->year + ovMon;
+
+    seconds = (s64)SECS_IN_YEAR * year +
+              (s64)SECS_IN_DAY *
+                  (cal->mday + GetLeapDays(year) + GetYearDays(year, month) - 1) +
+              (s64)SECS_IN_HOUR * cal->hour +
+              (s64)SECS_IN_MIN * cal->min +
+              cal->sec - (s64)0xEB1E1BF80ULL;
+
+    return OS_SEC_TO_TICKS(seconds) + OS_MSEC_TO_TICKS((s64)cal->msec) +
+           OS_USEC_TO_TICKS((s64)cal->usec);
+}

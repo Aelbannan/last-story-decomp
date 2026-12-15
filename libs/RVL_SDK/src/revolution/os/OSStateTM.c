@@ -33,10 +33,13 @@ static BOOL StmImDesc;
 static BOOL StmReady;
 static BOOL ResetDown;
 
+static s32 AccessVIDimRegs(void);
 static s32 __OSVIDimReplyHandler(s32 result, void* arg);
-static void __OSDefaultResetCallback_805F6EC0(void);
-static void __OSDefaultPowerCallback_805F6ED0(void);
-static s32 __OSStateEventHandler_805F6EE0(s32 result, void* arg);
+static void __OSRegisterStateEvent(void);
+static void __OSDefaultResetCallback(void);
+static void __OSDefaultPowerCallback(void);
+static s32 __OSStateEventHandler(s32 result, void* arg);
+static void LockUp(void);
 
 OSStateCallback OSSetResetCallback(OSStateCallback callback) {
     BOOL enabled;
@@ -49,28 +52,16 @@ OSStateCallback OSSetResetCallback(OSStateCallback callback) {
     if(callback != NULL){
         ResetCallback = callback;
     }else{
-        ResetCallback = __OSDefaultResetCallback_805F6EC0;
+        ResetCallback = __OSDefaultResetCallback;
     }
 
     if (!StmEhRegistered) {
-        {
-            BOOL enabled = OSDisableInterrupts();
-
-            if (IOS_IoctlAsync(StmEhDesc, STM_IOCTL_REG_STM_EVENT, StmEhInBuf,
-                               sizeof(StmEhInBuf), StmEhOutBuf, sizeof(StmEhOutBuf),
-                               __OSStateEventHandler_805F6EE0, NULL) == IPC_RESULT_OK) {
-                StmEhRegistered = TRUE;
-            } else {
-                StmEhRegistered = FALSE;
-            }
-
-            OSRestoreInterrupts(enabled);
-        }
+        __OSRegisterStateEvent();
     }
 
     OSRestoreInterrupts(enabled);
 
-    if(old == __OSDefaultResetCallback_805F6EC0) return NULL;
+    if(old == __OSDefaultResetCallback) return NULL;
     else return old;
 }
 
@@ -81,32 +72,21 @@ OSStateCallback OSSetPowerCallback(OSStateCallback callback) {
     enabled = OSDisableInterrupts();
 
     old = PowerCallback;
-
-    if(callback != NULL){
+    
+     if(callback != NULL){
         PowerCallback = callback;
     }else{
-        PowerCallback = __OSDefaultPowerCallback_805F6ED0;
+        PowerCallback = __OSDefaultPowerCallback;
     }
 
+
     if (!StmEhRegistered) {
-        {
-            BOOL enabled = OSDisableInterrupts();
-
-            if (IOS_IoctlAsync(StmEhDesc, STM_IOCTL_REG_STM_EVENT, StmEhInBuf,
-                               sizeof(StmEhInBuf), StmEhOutBuf, sizeof(StmEhOutBuf),
-                               __OSStateEventHandler_805F6EE0, NULL) == IPC_RESULT_OK) {
-                StmEhRegistered = TRUE;
-            } else {
-                StmEhRegistered = FALSE;
-            }
-
-            OSRestoreInterrupts(enabled);
-        }
+        __OSRegisterStateEvent();
     }
 
     OSRestoreInterrupts(enabled);
-
-    if(old == __OSDefaultPowerCallback_805F6ED0) return NULL;
+    
+    if(old == __OSDefaultPowerCallback) return NULL;
     else return old;
 }
 
@@ -115,8 +95,8 @@ OSStateCallback OSSetPowerCallback(OSStateCallback callback) {
 BOOL __OSInitSTM(void) {
     BOOL success;
 
-    PowerCallback = __OSDefaultPowerCallback_805F6ED0;
-    ResetCallback = __OSDefaultResetCallback_805F6EC0;
+    PowerCallback = __OSDefaultPowerCallback;
+    ResetCallback = __OSDefaultResetCallback;
     ResetDown = FALSE;
 
     if (StmReady) {
@@ -138,19 +118,7 @@ BOOL __OSInitSTM(void) {
         goto exit;
     }
 
-    {
-        BOOL enabled = OSDisableInterrupts();
-
-        if (IOS_IoctlAsync(StmEhDesc, STM_IOCTL_REG_STM_EVENT, StmEhInBuf,
-                           sizeof(StmEhInBuf), StmEhOutBuf, sizeof(StmEhOutBuf),
-                           __OSStateEventHandler_805F6EE0, NULL) == IPC_RESULT_OK) {
-            StmEhRegistered = TRUE;
-        } else {
-            StmEhRegistered = FALSE;
-        }
-
-        OSRestoreInterrupts(enabled);
-    }
+    __OSRegisterStateEvent();
     StmReady = TRUE;
     success = TRUE;
 
@@ -173,11 +141,7 @@ void __OSShutdownToSBY(void) {
     in_args[0] = 0;
     IOS_Ioctl(StmImDesc, STM_IOCTL_SHUTDOWN_TO_SBY, StmImInBuf,
               sizeof(StmImInBuf), StmImOutBuf, sizeof(StmImOutBuf));
-    OSDisableInterrupts();
-    ICFlashInvalidate();
-    while (TRUE) {
-        ;
-    }
+    LockUp();
 
 #undef in_args
 }
@@ -194,11 +158,7 @@ void __OSHotReset(void) {
 
     IOS_Ioctl(StmImDesc, STM_IOCTL_HOT_RESET, StmImInBuf, sizeof(StmImInBuf),
               StmImOutBuf, sizeof(StmImOutBuf));
-    OSDisableInterrupts();
-    ICFlashInvalidate();
-    while (TRUE) {
-        ;
-    }
+    LockUp();
 }
 
 // unused in Xenoblade retail: __OSHotResetForPDN
@@ -241,20 +201,12 @@ s32 __OSSetVIForceDimming(u32 arg0, u32 arg1, u32 arg2) {
 
     in_args[7] = 0;
 
-    {
-        IPCResult result = IOS_IoctlAsync(
-            StmImDesc, STM_IOCTL_SET_VI_DIM, StmVdInBuf, sizeof(StmVdInBuf),
-            StmVdOutBuf, sizeof(StmVdOutBuf), __OSVIDimReplyHandler, NULL);
-        if (result != IPC_RESULT_OK) {
-            return result;
-        }
-        return 1;
-    }
+    return AccessVIDimRegs();
 
 #undef in_args
 }
 
-// unused in Xenoblade retail: __OSSetRFIdleForAutoDimming, __OSSetIdleLEDMode
+// unused in Xenoblade retail: __OSSetRFIdleForAutoDimming
 
 s32 __OSSetIdleLEDMode(u32 mode) {
     if (!StmReady) {
@@ -287,6 +239,12 @@ s32 __OSUnRegisterStateEvent(void) {
 
 // unused in Xenoblade retail: __OSSetSlotLED
 
+static s32 AccessVIDimRegs(void) {
+    IPCResult result = IOS_IoctlAsync(
+        StmImDesc, STM_IOCTL_SET_VI_DIM, StmVdInBuf, sizeof(StmVdInBuf),
+        StmVdOutBuf, sizeof(StmVdOutBuf), __OSVIDimReplyHandler, NULL);
+    return result != IPC_RESULT_OK ? result : 1;
+}
 
 static s32 __OSVIDimReplyHandler(s32 result, void* arg) {
 #pragma unused(result)
@@ -296,12 +254,25 @@ static s32 __OSVIDimReplyHandler(s32 result, void* arg) {
     return IPC_RESULT_OK;
 }
 
+static void __OSRegisterStateEvent(void) {
+    BOOL enabled = OSDisableInterrupts();
 
-static void __OSDefaultResetCallback_805F6EC0(void) {}
+    if (IOS_IoctlAsync(StmEhDesc, STM_IOCTL_REG_STM_EVENT, StmEhInBuf,
+                       sizeof(StmEhInBuf), StmEhOutBuf, sizeof(StmEhOutBuf),
+                       __OSStateEventHandler, NULL) == IPC_RESULT_OK) {
+        StmEhRegistered = TRUE;
+    } else {
+        StmEhRegistered = FALSE;
+    }
 
-static void __OSDefaultPowerCallback_805F6ED0(void) {}
+    OSRestoreInterrupts(enabled);
+}
 
-static s32 __OSStateEventHandler_805F6EE0(s32 result, void* arg) {
+static void __OSDefaultResetCallback(void) {}
+
+static void __OSDefaultPowerCallback(void) {}
+
+static s32 __OSStateEventHandler(s32 result, void* arg) {
 #pragma unused(result)
 #pragma unused(arg)
 
@@ -323,32 +294,20 @@ static s32 __OSStateEventHandler_805F6EE0(s32 result, void* arg) {
 
             callback = ResetCallback;
             ResetDown = TRUE;
-            ResetCallback = __OSDefaultResetCallback_805F6EC0;
+            ResetCallback = __OSDefaultResetCallback;
             callback();
 
             OSRestoreInterrupts(enabled);
             VIResetDimmingCount();
         }
-        {
-            BOOL enabled = OSDisableInterrupts();
-
-            if (IOS_IoctlAsync(StmEhDesc, STM_IOCTL_REG_STM_EVENT, StmEhInBuf,
-                               sizeof(StmEhInBuf), StmEhOutBuf, sizeof(StmEhOutBuf),
-                               __OSStateEventHandler_805F6EE0, NULL) == IPC_RESULT_OK) {
-                StmEhRegistered = TRUE;
-            } else {
-                StmEhRegistered = FALSE;
-            }
-
-            OSRestoreInterrupts(enabled);
-        }
+        __OSRegisterStateEvent();
     }
 
     if (out_args[0] == 0x800) {
         enabled = OSDisableInterrupts();
 
         callback = PowerCallback;
-        PowerCallback = __OSDefaultPowerCallback_805F6ED0;
+        PowerCallback = __OSDefaultPowerCallback;
         callback();
 
         OSRestoreInterrupts(enabled);
@@ -359,3 +318,11 @@ static s32 __OSStateEventHandler_805F6EE0(s32 result, void* arg) {
 #undef out_args
 }
 
+static void LockUp(void) {
+    OSDisableInterrupts();
+    ICFlashInvalidate();
+
+    while (TRUE) {
+        ;
+    }
+}
