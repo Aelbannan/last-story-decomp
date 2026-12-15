@@ -295,7 +295,7 @@ void __parse_dpd_data(s32 chan, WPADStatusEx** status, u8 fmt, u8* data, s32 siz
     cx.w[0] = 0x43300000;
     cy.w[0] = 0x43300000;
 
-    if (cb->dpdBusy) {
+    if (*(u8*)((char*)cb + 2982)) {
         (*status)->err = WPAD_ERR_INVALID;
         return;
     }

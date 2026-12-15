@@ -14,6 +14,10 @@ typedef struct KPADObject {
 
 typedef struct KPADInternal {
     /* 0x00 */ KPADStatus status;
+    /* Aug-2010 KPADStatus is 0xF0 bytes (Jun-2009 header says 0xB0); the
+     * in-TU layout below uses target offsets. Status-internal field drift
+     * is not modeled here (header-owned). */
+    u8 pad_status_grew[64];
     /* 0xB0 */ f32 pos_play_radius;
     /* 0xB4 */ f32 pos_sensitivity;
     /* 0xB8 */ f32 hor_play_radius;
@@ -33,6 +37,7 @@ typedef struct KPADInternal {
     /* 0x13A */ u8 state_a;
     /* 0x13B */ u8 state_b;
     /* 0x13C */ KPADUnifiedWpadStatus kp_ex[16];
+    u8 pad_kp_ex_grew[164];
     /* 0x4BC */ KPADUnifiedWpadStatus* kp_ex_ptr;
     /* 0x4C0 */ u32 kp_ex_count;
     /* 0x4C4 */ f32 sec_length;
@@ -42,6 +47,7 @@ typedef struct KPADInternal {
     /* 0x4D8 */ Vec hard_acc;
     /* 0x4E4 */ Vec2 obj_horizon;
     /* 0x4EC */ Vec2 acc_horizon;
+    u8 pad_ah_circle[8];
     /* 0x4F4 */ Vec2 ah_circle_pos;
     /* 0x4FC */ u16 ah_circle_ct_pad;
     /* 0x4FE */ u8 unk_4fe;
@@ -88,6 +94,7 @@ typedef struct KPADInternal {
     /* 0x56C */ u32 acc_mode;
     /* 0x570 */ u32 unk_570;
     /* 0x574 */ u8 unk_574;
+    u8 pad_tail[36];
 } KPADInternal;
 
 
@@ -273,7 +280,7 @@ void calc_button_repeat(KPADInternal* pad, u32 mode, u16 delta) {
         }
     }
 
-    if (mode == 2 || (mode - 0x10) <= 1) {
+    if ((mode - 0x10) <= 3 || mode == 2 || mode == 7) {
         if (pad->status.ex_status.cl.trig != 0 || pad->status.ex_status.cl.release != 0) {
             pad->btn_cl_repeat_time = 0;
             pad->btn_cl_repeat_next = pad->btn_repeat_delay;
