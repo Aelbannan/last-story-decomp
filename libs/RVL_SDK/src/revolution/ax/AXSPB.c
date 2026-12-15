@@ -40,7 +40,7 @@ AXSTUDIO* __AXGetStudio(void) {
     return &__AXStudio;
 }
 
-void __AXDepopFadeMain(s32* all, s32* value, s16* depop) {
+void __AXDepopFadeMain(s32* all, s32* value, s16* depop) DECOMP_DONT_INLINE {
     s32 avg = *all / 96;
     if (avg != 0) {
         if (avg > 20) avg = 20;
@@ -55,7 +55,7 @@ void __AXDepopFadeMain(s32* all, s32* value, s16* depop) {
     }
 }
 
-void __AXDepopFadeRmt(s32* all, s32* value, s16* depop) {
+void __AXDepopFadeRmt(s32* all, s32* value, s16* depop) DECOMP_DONT_INLINE {
     s32 avg = *all / 18;
     if (avg != 0) {
         if (avg > 20) avg = 20;
