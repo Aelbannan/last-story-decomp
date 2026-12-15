@@ -106,12 +106,12 @@ exit:
 
 static DECOMP_INLINE void __ipcSendRequestSubf(void) {
     IPCRequestEx* req;
-    u32 sent;
     u32 queued;
+    u32 sent;
     s32 waiting;
 
-    sent = __responses.sent;
     queued = __responses.queued;
+    sent = __responses.sent;
     waiting = (queued < sent) ? (s32)(queued - sent) : (queued - sent) == 0;
 
     if (waiting == 0) {

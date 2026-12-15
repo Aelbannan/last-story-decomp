@@ -253,7 +253,7 @@ BOOLEAN SDP_DeleteRecord(UINT32 handle) {
 // pooled bytes to 4-byte boundaries. Call sites reference these arrays.
 static char s_sdpAddAttrLog[] = "SDP_AddAttribute: attr_len:%d too long. truncate to (%d)";
 static char s_sdpAddUuidLog[] = "SDP_AddUuidSequence - too long, add %d uuids of %d";
-static char s_sdpDeletingLog[] = "Deleting attr_id 0x%04x for handle 0x%x";
+static char lbl_807B8310[] = "Deleting attr_id 0x%04x for handle 0x%x";
 
 BOOLEAN SDP_AddAttribute(UINT32 handle, UINT16 attr_id, UINT8 attr_type,
                          UINT32 attr_len, UINT8 *p_val) {
@@ -379,7 +379,7 @@ BOOLEAN SDP_DeleteAttribute(UINT32 handle, UINT16 attr_id)
 
             if (sdp_cb.trace_level >= 3)
             {
-                LogMsg_2(0xA0002, s_sdpDeletingLog, attr_id, handle);
+                LogMsg_2(0xA0002, lbl_807B8310, attr_id, handle);
             }
 
             for (xx = 0; xx < p_rec->num_attributes; xx++, p_attr++)

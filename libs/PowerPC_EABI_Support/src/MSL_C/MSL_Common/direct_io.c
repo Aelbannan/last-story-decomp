@@ -106,11 +106,11 @@ size_t __fread(void* pPtr, size_t memb_size, size_t num_memb, FILE* file) {
             }
 
             memcpy(cur_ptr, file->buffer_ptr, num_bytes);
+            rem_bytes -= num_bytes;
             file->buffer_ptr += num_bytes;
             cur_ptr += num_bytes;
             bytes_read += num_bytes;
             file->buffer_len -= num_bytes;
-            rem_bytes -= num_bytes;
         } while(rem_bytes != 0 && buff);
     }
 

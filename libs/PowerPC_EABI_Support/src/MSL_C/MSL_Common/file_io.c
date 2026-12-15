@@ -122,11 +122,12 @@ char* __msl_itoa(int value, char* buffer, int base) {
     do {
         digit = num % base;
         if(digit > 9) {
+            len++;
             *p++ = (char)(digit + 'A' - 10);
         } else {
+            len++;
             *p++ = (char)(digit + '0');
         }
-        len++;
         num /= base;
     } while(num != 0);
 
