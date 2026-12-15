@@ -1,0 +1,313 @@
+diff --git a/config/SLSEXJ/splits.txt b/config/SLSEXJ/splits.txt
+index 48bd399..8562804 100644
+--- a/config/SLSEXJ/splits.txt
++++ b/config/SLSEXJ/splits.txt
+@@ -2090,5 +2090,40 @@ db/db_console.cpp:
+ db/db_assert.cpp:
+ 	.text       start:0x80724BE0 end:0x80725048
+ 
++ut/ut_list.cpp:
++	.text       start:0x80725050 end:0x80725170
++
++ut/ut_LinkList.cpp:
++	.text       start:0x80725170 end:0x80725300
++
++ut/ut_TagProcessorBase.cpp:
++	.text       start:0x80725300 end:0x80725C54
++
++ut/ut_IOStream.cpp:
++	.text       start:0x80725C60 end:0x80725C8C
++	.ctors      start:0x8072D420 end:0x8072D424
++
++ut/ut_FileStream.cpp:
++	.text       start:0x80725C90 end:0x80725D9C
++	.ctors      start:0x8072D424 end:0x8072D428
++
++ut/ut_DvdFileStream.cpp:
++	.text       start:0x80725DA0 end:0x807263DC
++	.ctors      start:0x8072D428 end:0x8072D42C
++
++ut/ut_DvdLockedFileStream.cpp:
++	.text       start:0x807263E0 end:0x807267CC
++	.ctors      start:0x8072D42C end:0x8072D430
++
+ ut/ut_CharWriter.cpp:
+-	.text       start:0x80727540 end:0x80727E4C
++	.text       start:0x807267D0 end:0x80727E4C
++
++ut/ut_TextWriterBase.cpp:
++	.text       start:0x80727E50 end:0x8072D204
++	.ctors      start:0x8072D430 end:0x8072D434
++
++math/math_triangular.cpp:
++	.text       start:0x8072D210 end:0x8072D280
++
++math/math_types.cpp:
++	.text       start:0x8072D280 end:0x8072D2A0
+diff --git a/config/SLSEXJ/symbols.txt b/config/SLSEXJ/symbols.txt
+index 722b6d4..e6cbe93 100644
+--- a/config/SLSEXJ/symbols.txt
++++ b/config/SLSEXJ/symbols.txt
+@@ -18290,121 +18290,121 @@ VPanic__Q24nw4r2dbFPCciPCcP16__va_list_structb = .text:0x80724C80; // type:funct
+ Panic__Q24nw4r2dbFPCciPCce = .text:0x80724DF0; // type:function size:0x94
+ Warning__Q24nw4r2dbFPCciPCce = .text:0x80724E90; // type:function size:0x19C
+ WarningAlarmFunc___Q24nw4r2dbFP7OSAlarmP9OSContext = .text:0x80725030; // type:function size:0x18
+-fn_80725050 = .text:0x80725050; // type:function size:0x18
+-fn_80725070 = .text:0x80725070; // type:function size:0x70
+-fn_807250E0 = .text:0x807250E0; // type:function size:0x6C
+-fn_80725150 = .text:0x80725150; // type:function size:0x20
+-fn_80725170 = .text:0x80725170; // type:function size:0x84
+-fn_80725200 = .text:0x80725200; // type:function size:0x48
+-fn_80725250 = .text:0x80725250; // type:function size:0x44
+-fn_807252A0 = .text:0x807252A0; // type:function size:0x2C
++List_Init__Q24nw4r2utFPQ34nw4r2ut4ListUs = .text:0x80725050; // type:function size:0x18
++List_Append__Q24nw4r2utFPQ34nw4r2ut4ListPv = .text:0x80725070; // type:function size:0x70
++List_Remove__Q24nw4r2utFPQ34nw4r2ut4ListPv = .text:0x807250E0; // type:function size:0x6C
++List_GetNext__Q24nw4r2utFPCQ34nw4r2ut4ListPCv = .text:0x80725150; // type:function size:0x20
++__dt__Q44nw4r2ut6detail12LinkListImplFv = .text:0x80725170; // type:function size:0x84
++Erase__Q44nw4r2ut6detail12LinkListImplFQ54nw4r2ut6detail12LinkListImpl8Iterator = .text:0x80725200; // type:function size:0x48
++Clear__Q44nw4r2ut6detail12LinkListImplFv = .text:0x80725250; // type:function size:0x44
++Insert__Q44nw4r2ut6detail12LinkListImplFQ54nw4r2ut6detail12LinkListImpl8IteratorPQ34nw4r2ut12LinkListNode = .text:0x807252A0; // type:function size:0x2C
+ Erase__Q44nw4r2ut6detail12LinkListImplFPQ34nw4r2ut12LinkListNode = .text:0x807252D0; // type:function size:0x30
+-fn_80725300 = .text:0x80725300; // type:function size:0x10
+-fn_80725310 = .text:0x80725310; // type:function size:0x40
+-fn_80725350 = .text:0x80725350; // type:function size:0x12C
+-fn_80725480 = .text:0x80725480; // type:function size:0x1E4
+-fn_80725670 = .text:0x80725670; // type:function size:0x64
+-fn_807256E0 = .text:0x807256E0; // type:function size:0xC4
+-fn_807257B0 = .text:0x807257B0; // type:function size:0x10
+-fn_807257C0 = .text:0x807257C0; // type:function size:0x40
+-fn_80725800 = .text:0x80725800; // type:function size:0x12C
+-fn_80725930 = .text:0x80725930; // type:function size:0x1E4
+-fn_80725B20 = .text:0x80725B20; // type:function size:0x64
+-fn_80725B90 = .text:0x80725B90; // type:function size:0xC4
+-fn_80725C60 = .text:0x80725C60; // type:function size:0x8
+-fn_80725C70 = .text:0x80725C70; // type:function size:0x8
+-fn_80725C80 = .text:0x80725C80; // type:function size:0xC
++__ct__Q34nw4r2ut19TagProcessorBase<c>Fv = .text:0x80725300; // type:function size:0x10
++__dt__Q34nw4r2ut19TagProcessorBase<c>Fv = .text:0x80725310; // type:function size:0x40
++Process__Q34nw4r2ut19TagProcessorBase<c>FUsPQ34nw4r2ut15PrintContext<c> = .text:0x80725350; // type:function size:0x12C
++CalcRect__Q34nw4r2ut19TagProcessorBase<c>FPQ34nw4r2ut4RectUsPQ34nw4r2ut15PrintContext<c> = .text:0x80725480; // type:function size:0x1E4
++ProcessLinefeed__Q34nw4r2ut19TagProcessorBase<c>FPQ34nw4r2ut15PrintContext<c> = .text:0x80725670; // type:function size:0x64
++ProcessTab__Q34nw4r2ut19TagProcessorBase<c>FPQ34nw4r2ut15PrintContext<c> = .text:0x807256E0; // type:function size:0xC4
++__ct__Q34nw4r2ut19TagProcessorBase<w>Fv = .text:0x807257B0; // type:function size:0x10
++__dt__Q34nw4r2ut19TagProcessorBase<w>Fv = .text:0x807257C0; // type:function size:0x40
++Process__Q34nw4r2ut19TagProcessorBase<w>FUsPQ34nw4r2ut15PrintContext<w> = .text:0x80725800; // type:function size:0x12C
++CalcRect__Q34nw4r2ut19TagProcessorBase<w>FPQ34nw4r2ut4RectUsPQ34nw4r2ut15PrintContext<w> = .text:0x80725930; // type:function size:0x1E4
++ProcessLinefeed__Q34nw4r2ut19TagProcessorBase<w>FPQ34nw4r2ut15PrintContext<w> = .text:0x80725B20; // type:function size:0x64
++ProcessTab__Q34nw4r2ut19TagProcessorBase<w>FPQ34nw4r2ut15PrintContext<w> = .text:0x80725B90; // type:function size:0xC4
++ReadAsync__Q34nw4r2ut8IOStreamFPvUlPFlPQ34nw4r2ut8IOStreamPv_vPv = .text:0x80725C60; // type:function size:0x8
++Write__Q34nw4r2ut8IOStreamFPCvUl = .text:0x80725C70; // type:function size:0x8
++__sinit_\ut_IOStream_cpp = .text:0x80725C80; // type:function size:0xC
+ Skip__Q44nw4r2ut10FileStream12FilePositionFl = .text:0x80725C90; // type:function size:0x64
+-fn_80725D00 = .text:0x80725D00; // type:function size:0x88
+-fn_80725D90 = .text:0x80725D90; // type:function size:0xC
+-fn_80725DA0 = .text:0x80725DA0; // type:function size:0x2C
+-fn_80725DD0 = .text:0x80725DD0; // type:function size:0x28
+-fn_80725E00 = .text:0x80725E00; // type:function size:0xBC
+-fn_80725EC0 = .text:0x80725EC0; // type:function size:0x130
+-fn_80725FF0 = .text:0x80725FF0; // type:function size:0x78
+-fn_80726070 = .text:0x80726070; // type:function size:0x50
+-fn_807260C0 = .text:0x807260C0; // type:function size:0x88
+-fn_80726150 = .text:0x80726150; // type:function size:0xF4
+-fn_80726250 = .text:0x80726250; // type:function size:0x3C
+-fn_80726290 = .text:0x80726290; // type:function size:0x80
++Seek__Q44nw4r2ut10FileStream12FilePositionFlUl = .text:0x80725D00; // type:function size:0x88
++__sinit_\ut_FileStream_cpp = .text:0x80725D90; // type:function size:0xC
++DvdAsyncCallback___Q34nw4r2ut13DvdFileStreamFlP11DVDFileInfo = .text:0x80725DA0; // type:function size:0x2C
++DvdCBAsyncCallback___Q34nw4r2ut13DvdFileStreamFlP15DVDCommandBlock = .text:0x80725DD0; // type:function size:0x28
++__ct__Q34nw4r2ut13DvdFileStreamFl = .text:0x80725E00; // type:function size:0xBC
++__ct__Q34nw4r2ut13DvdFileStreamFPC11DVDFileInfob = .text:0x80725EC0; // type:function size:0x130
++__dt__Q34nw4r2ut13DvdFileStreamFv = .text:0x80725FF0; // type:function size:0x78
++Close__Q34nw4r2ut13DvdFileStreamFv = .text:0x80726070; // type:function size:0x50
++Read__Q34nw4r2ut13DvdFileStreamFPvUl = .text:0x807260C0; // type:function size:0x88
++ReadAsync__Q34nw4r2ut13DvdFileStreamFPvUlPFlPQ34nw4r2ut8IOStreamPv_vPv = .text:0x80726150; // type:function size:0xF4
++Peek__Q34nw4r2ut13DvdFileStreamFPvUl = .text:0x80726250; // type:function size:0x3C
++PeekAsync__Q34nw4r2ut13DvdFileStreamFPvUlPFlPQ34nw4r2ut8IOStreamPv_vPv = .text:0x80726290; // type:function size:0x80
+ Seek__Q34nw4r2ut13DvdFileStreamFlUl = .text:0x80726310; // type:function size:0x8
+-fn_80726320 = .text:0x80726320; // type:function size:0x8
+-fn_80726330 = .text:0x80726330; // type:function size:0x5C
+-fn_80726390 = .text:0x80726390; // type:function size:0x8
+-fn_807263A0 = .text:0x807263A0; // type:function size:0x8
+-fn_807263B0 = .text:0x807263B0; // type:function size:0x8
+-fn_807263C0 = .text:0x807263C0; // type:function size:0x8
+-fn_807263D0 = .text:0x807263D0; // type:function size:0xC
++Cancel__Q34nw4r2ut13DvdFileStreamFv = .text:0x80726320; // type:function size:0x8
++CancelAsync__Q34nw4r2ut13DvdFileStreamFPFlPQ34nw4r2ut8IOStreamPv_vPv = .text:0x80726330; // type:function size:0x5C
++CanCancel__Q34nw4r2ut13DvdFileStreamCFv = .text:0x80726390; // type:function size:0x8
++GetSize__Q34nw4r2ut13DvdFileStreamCFv = .text:0x807263A0; // type:function size:0x8
++Tell__Q34nw4r2ut13DvdFileStreamCFv = .text:0x807263B0; // type:function size:0x8
++GetRuntimeTypeInfo__Q34nw4r2ut13DvdFileStreamCFv = .text:0x807263C0; // type:function size:0x8
++__sinit_\ut_DvdFileStream_cpp = .text:0x807263D0; // type:function size:0xC
+ __ct__Q34nw4r2ut19DvdLockedFileStreamFl = .text:0x807263E0; // type:function size:0x84
+ __ct__Q34nw4r2ut19DvdLockedFileStreamFPC11DVDFileInfob = .text:0x80726470; // type:function size:0x84
+-fn_80726500 = .text:0x80726500; // type:function size:0x58
+-fn_80726560 = .text:0x80726560; // type:function size:0x34
++__dt__Q34nw4r2ut19DvdLockedFileStreamFv = .text:0x80726500; // type:function size:0x58
++Close__Q34nw4r2ut19DvdLockedFileStreamFv = .text:0x80726560; // type:function size:0x34
+ Read__Q34nw4r2ut19DvdLockedFileStreamFPvUl = .text:0x807265A0; // type:function size:0xD4
+-fn_80726680 = .text:0x80726680; // type:function size:0xD4
+-fn_80726760 = .text:0x80726760; // type:function size:0x58
+-fn_807267C0 = .text:0x807267C0; // type:function size:0xC
+-fn_807267D0 = .text:0x807267D0; // type:function size:0x380
+-fn_80726B50 = .text:0x80726B50; // type:function size:0x40
+-fn_80726B90 = .text:0x80726B90; // type:function size:0x930
+-fn_807274C0 = .text:0x807274C0; // type:function size:0x78
++Peek__Q34nw4r2ut19DvdLockedFileStreamFPvUl = .text:0x80726680; // type:function size:0xD4
++Cancel__Q34nw4r2ut19DvdLockedFileStreamFv = .text:0x80726760; // type:function size:0x58
++__sinit_\ut_DvdLockedFileStream_cpp = .text:0x807267C0; // type:function size:0xC
++__ct__Q34nw4r2ut10CharWriterFv = .text:0x807267D0; // type:function size:0x380
++__dt__Q44nw4r2ut10CharWriter12ColorMappingFv = .text:0x80726B50; // type:function size:0x40
++SetupGX__Q34nw4r2ut10CharWriterFv = .text:0x80726B90; // type:function size:0x930
++SetFontSize__Q34nw4r2ut10CharWriterFf = .text:0x807274C0; // type:function size:0x78
+ GetFontWidth__Q34nw4r2ut10CharWriterCFv = .text:0x80727540; // type:function size:0x60
+ GetFontHeight__Q34nw4r2ut10CharWriterCFv = .text:0x807275A0; // type:function size:0x60
+ GetFontAscent__Q34nw4r2ut10CharWriterCFv = .text:0x80727600; // type:function size:0x60
+-fn_80727660 = .text:0x80727660; // type:function size:0x130
++Print__Q34nw4r2ut10CharWriterFUs = .text:0x80727660; // type:function size:0x130
+ PrintGlyph__Q34nw4r2ut10CharWriterFfffRCQ34nw4r2ut5Glyph = .text:0x80727790; // type:function size:0x27C
+-fn_80727A10 = .text:0x80727A10; // type:function size:0x150
++UpdateVertexColor__Q34nw4r2ut10CharWriterFv = .text:0x80727A10; // type:function size:0x150
+ SetupGXWithColorMapping__Q34nw4r2ut10CharWriterFQ34nw4r2ut5ColorQ34nw4r2ut5Color = .text:0x80727B60; // type:function size:0x2EC
+-fn_80727E50 = .text:0x80727E50; // type:function size:0x5C
+-fn_80727EB0 = .text:0x80727EB0; // type:function size:0x58
+-fn_80727F10 = .text:0x80727F10; // type:function size:0x90
+-fn_80727FA0 = .text:0x80727FA0; // type:function size:0x7C
+-fn_80728020 = .text:0x80728020; // type:function size:0x204
+-fn_80728230 = .text:0x80728230; // type:function size:0x204
+-fn_80728440 = .text:0x80728440; // type:function size:0x1E0
+-fn_80728620 = .text:0x80728620; // type:function size:0x180
+-fn_807287A0 = .text:0x807287A0; // type:function size:0x144
+-fn_807288F0 = .text:0x807288F0; // type:function size:0x144
+-fn_80728A40 = .text:0x80728A40; // type:function size:0x118
+-fn_80728B60 = .text:0x80728B60; // type:function size:0x21C
+-fn_80728D80 = .text:0x80728D80; // type:function size:0x1B8
+-fn_80728F40 = .text:0x80728F40; // type:function size:0x140
+-fn_80729080 = .text:0x80729080; // type:function size:0x110
+-fn_80729190 = .text:0x80729190; // type:function size:0xAC
+-fn_80729240 = .text:0x80729240; // type:function size:0x8
+-fn_80729250 = .text:0x80729250; // type:function size:0x4
+-fn_80729260 = .text:0x80729260; // type:function size:0x154
+-fn_807293C0 = .text:0x807293C0; // type:function size:0x5BC
+-fn_80729980 = .text:0x80729980; // type:function size:0x38
+-fn_807299C0 = .text:0x807299C0; // type:function size:0x8
+-fn_807299D0 = .text:0x807299D0; // type:function size:0x110
+-fn_80729AE0 = .text:0x80729AE0; // type:function size:0x804
+-fn_8072A2F0 = .text:0x8072A2F0; // type:function size:0x4D8
+-fn_8072A7D0 = .text:0x8072A7D0; // type:function size:0x18
+-fn_8072A7F0 = .text:0x8072A7F0; // type:function size:0x5C
+-fn_8072A850 = .text:0x8072A850; // type:function size:0x58
+-fn_8072A8B0 = .text:0x8072A8B0; // type:function size:0x90
+-fn_8072A940 = .text:0x8072A940; // type:function size:0x7C
+-fn_8072A9C0 = .text:0x8072A9C0; // type:function size:0x204
+-fn_8072ABD0 = .text:0x8072ABD0; // type:function size:0x204
+-fn_8072ADE0 = .text:0x8072ADE0; // type:function size:0x1E0
+-fn_8072AFC0 = .text:0x8072AFC0; // type:function size:0x180
+-fn_8072B140 = .text:0x8072B140; // type:function size:0x144
+-fn_8072B290 = .text:0x8072B290; // type:function size:0x144
+-fn_8072B3E0 = .text:0x8072B3E0; // type:function size:0x118
+-fn_8072B500 = .text:0x8072B500; // type:function size:0x21C
+-fn_8072B720 = .text:0x8072B720; // type:function size:0x1B8
+-fn_8072B8E0 = .text:0x8072B8E0; // type:function size:0x140
+-fn_8072BA20 = .text:0x8072BA20; // type:function size:0x110
+-fn_8072BB30 = .text:0x8072BB30; // type:function size:0xAC
+-fn_8072BBE0 = .text:0x8072BBE0; // type:function size:0x8
+-fn_8072BBF0 = .text:0x8072BBF0; // type:function size:0x4
+-fn_8072BC00 = .text:0x8072BC00; // type:function size:0x154
+-fn_8072BD60 = .text:0x8072BD60; // type:function size:0x5BC
+-fn_8072C320 = .text:0x8072C320; // type:function size:0x8
++__ct__Q34nw4r2ut17TextWriterBase<c>Fv = .text:0x80727E50; // type:function size:0x5C
++__dt__Q34nw4r2ut17TextWriterBase<c>Fv = .text:0x80727EB0; // type:function size:0x58
++SetLineHeight__Q34nw4r2ut17TextWriterBase<c>Ff = .text:0x80727F10; // type:function size:0x90
++GetLineHeight__Q34nw4r2ut17TextWriterBase<c>CFv = .text:0x80727FA0; // type:function size:0x7C
++CalcFormatStringWidth__Q34nw4r2ut17TextWriterBase<c>CFPCce = .text:0x80728020; // type:function size:0x204
++CalcFormatStringHeight__Q34nw4r2ut17TextWriterBase<c>CFPCce = .text:0x80728230; // type:function size:0x204
++CalcFormatStringRect__Q34nw4r2ut17TextWriterBase<c>CFPQ34nw4r2ut4RectPCce = .text:0x80728440; // type:function size:0x1E0
++CalcVStringRect__Q34nw4r2ut17TextWriterBase<c>CFPQ34nw4r2ut4RectPCcP16__va_list_struct = .text:0x80728620; // type:function size:0x180
++CalcStringWidth__Q34nw4r2ut17TextWriterBase<c>CFPCci = .text:0x807287A0; // type:function size:0x144
++CalcStringHeight__Q34nw4r2ut17TextWriterBase<c>CFPCci = .text:0x807288F0; // type:function size:0x144
++CalcStringRect__Q34nw4r2ut17TextWriterBase<c>CFPQ34nw4r2ut4RectPCci = .text:0x80728A40; // type:function size:0x118
++Printf__Q34nw4r2ut17TextWriterBase<c>FPCce = .text:0x80728B60; // type:function size:0x21C
++VPrintf__Q34nw4r2ut17TextWriterBase<c>FPCcP16__va_list_struct = .text:0x80728D80; // type:function size:0x1B8
++Print__Q34nw4r2ut17TextWriterBase<c>FPCci = .text:0x80728F40; // type:function size:0x140
++PrintfMutable__Q34nw4r2ut17TextWriterBase<c>FPCce = .text:0x80729080; // type:function size:0x110
++VPrintfMutable__Q34nw4r2ut17TextWriterBase<c>FPCcP16__va_list_struct = .text:0x80729190; // type:function size:0xAC
++PrintMutable__Q34nw4r2ut17TextWriterBase<c>FPCci = .text:0x80729240; // type:function size:0x8
++VSNPrintf__Q34nw4r2ut17TextWriterBase<c>FPcUlPCcP16__va_list_struct = .text:0x80729250; // type:function size:0x4
++CalcLineWidth__Q34nw4r2ut17TextWriterBase<c>FPCci = .text:0x80729260; // type:function size:0x154
++CalcLineRectImpl__Q34nw4r2ut17TextWriterBase<c>FPQ34nw4r2ut4RectPPCci = .text:0x807293C0; // type:function size:0x5BC
++GetCharStrmReader__Q34nw4r2ut4FontCFv = .text:0x80729980; // type:function size:0x38
++GetCharSpace__Q34nw4r2ut17TextWriterBase<c>CFv = .text:0x807299C0; // type:function size:0x8
++CalcStringRectImpl__Q34nw4r2ut17TextWriterBase<c>FPQ34nw4r2ut4RectPCci = .text:0x807299D0; // type:function size:0x110
++PrintImpl__Q34nw4r2ut17TextWriterBase<c>FPCcib = .text:0x80729AE0; // type:function size:0x804
++AdjustCursor__Q34nw4r2ut17TextWriterBase<c>FPfPfPCci = .text:0x8072A2F0; // type:function size:0x4D8
++IsDrawFlagSet__Q34nw4r2ut17TextWriterBase<c>CFUlUl = .text:0x8072A7D0; // type:function size:0x18
++__ct__Q34nw4r2ut17TextWriterBase<w>Fv = .text:0x8072A7F0; // type:function size:0x5C
++__dt__Q34nw4r2ut17TextWriterBase<w>Fv = .text:0x8072A850; // type:function size:0x58
++SetLineHeight__Q34nw4r2ut17TextWriterBase<w>Ff = .text:0x8072A8B0; // type:function size:0x90
++GetLineHeight__Q34nw4r2ut17TextWriterBase<w>CFv = .text:0x8072A940; // type:function size:0x7C
++CalcFormatStringWidth__Q34nw4r2ut17TextWriterBase<w>CFPCwe = .text:0x8072A9C0; // type:function size:0x204
++CalcFormatStringHeight__Q34nw4r2ut17TextWriterBase<w>CFPCwe = .text:0x8072ABD0; // type:function size:0x204
++CalcFormatStringRect__Q34nw4r2ut17TextWriterBase<w>CFPQ34nw4r2ut4RectPCwe = .text:0x8072ADE0; // type:function size:0x1E0
++CalcVStringRect__Q34nw4r2ut17TextWriterBase<w>CFPQ34nw4r2ut4RectPCwP16__va_list_struct = .text:0x8072AFC0; // type:function size:0x180
++CalcStringWidth__Q34nw4r2ut17TextWriterBase<w>CFPCwi = .text:0x8072B140; // type:function size:0x144
++CalcStringHeight__Q34nw4r2ut17TextWriterBase<w>CFPCwi = .text:0x8072B290; // type:function size:0x144
++CalcStringRect__Q34nw4r2ut17TextWriterBase<w>CFPQ34nw4r2ut4RectPCwi = .text:0x8072B3E0; // type:function size:0x118
++Printf__Q34nw4r2ut17TextWriterBase<w>FPCwe = .text:0x8072B500; // type:function size:0x21C
++VPrintf__Q34nw4r2ut17TextWriterBase<w>FPCwP16__va_list_struct = .text:0x8072B720; // type:function size:0x1B8
++Print__Q34nw4r2ut17TextWriterBase<w>FPCwi = .text:0x8072B8E0; // type:function size:0x140
++PrintfMutable__Q34nw4r2ut17TextWriterBase<w>FPCwe = .text:0x8072BA20; // type:function size:0x110
++VPrintfMutable__Q34nw4r2ut17TextWriterBase<w>FPCwP16__va_list_struct = .text:0x8072BB30; // type:function size:0xAC
++PrintMutable__Q34nw4r2ut17TextWriterBase<w>FPCwi = .text:0x8072BBE0; // type:function size:0x8
++VSNPrintf__Q34nw4r2ut17TextWriterBase<w>FPwUlPCwP16__va_list_struct = .text:0x8072BBF0; // type:function size:0x4
++CalcLineWidth__Q34nw4r2ut17TextWriterBase<w>FPCwi = .text:0x8072BC00; // type:function size:0x154
++CalcLineRectImpl__Q34nw4r2ut17TextWriterBase<w>FPQ34nw4r2ut4RectPPCwi = .text:0x8072BD60; // type:function size:0x5BC
++GetCharSpace__Q34nw4r2ut17TextWriterBase<w>CFv = .text:0x8072C320; // type:function size:0x8
+ CalcStringRectImpl__Q34nw4r2ut17TextWriterBase<w>FPQ34nw4r2ut4RectPCwi = .text:0x8072C330; // type:function size:0x120
+-fn_8072C450 = .text:0x8072C450; // type:function size:0x828
+-fn_8072CC80 = .text:0x8072CC80; // type:function size:0x4D8
+-fn_8072D160 = .text:0x8072D160; // type:function size:0x18
++PrintImpl__Q34nw4r2ut17TextWriterBase<w>FPCwib = .text:0x8072C450; // type:function size:0x828
++AdjustCursor__Q34nw4r2ut17TextWriterBase<w>FPfPfPCwi = .text:0x8072CC80; // type:function size:0x4D8
++IsDrawFlagSet__Q34nw4r2ut17TextWriterBase<w>CFUlUl = .text:0x8072D160; // type:function size:0x18
+ fn_8072D180 = .text:0x8072D180; // type:function size:0x84
+ SinCosFIdx__Q24nw4r4mathFPfPff = .text:0x8072D210; // type:function size:0x70
+ MTX34Zero__Q24nw4r4mathFPQ34nw4r4math5MTX34 = .text:0x8072D280; // type:function size:0x20
+diff --git a/configure.py b/configure.py
+index 217ca2f..c498738 100644
+--- a/configure.py
++++ b/configure.py
+@@ -274,6 +274,14 @@ cflags_nw4r_vendored = [
+     "-i libs/nw4r/include",
+ ]
+ 
++cflags_nw4r_ut_vendored = [
++    *cflags_rvl_sdk,
++    "-ipa file",
++    "-fp_contract off",
++    "-i libs/nw4r/include/nw4r/ut/ss",
++    "-i libs/nw4r/include",
++]
++
+ # GameSpy flags (mkw build: Wii/1.5, C99)
+ cflags_gamespy = [
+     *cflags_rvl_sdk,
+@@ -1111,7 +1119,17 @@ config.libs.append({
+         Object(NonMatching, "snd/snd_ExternalSoundPlayer.cpp"),
+         Object(NonMatching, "snd/snd_Sound3DManager.cpp"),
+         Object(NonMatching, "snd/snd_debug.cpp"),
+-        Object(NonMatching, "ut/ut_CharWriter.cpp"),
++        Object(NonMatching, "ut/ut_CharWriter.cpp", cflags=cflags_nw4r_ut_vendored),
++        Object(NonMatching, "ut/ut_TextWriterBase.cpp", cflags=cflags_nw4r_ut_vendored),
++        Object(NonMatching, "ut/ut_list.cpp", cflags=cflags_nw4r_ut_vendored),
++        Object(NonMatching, "ut/ut_LinkList.cpp", cflags=cflags_nw4r_ut_vendored),
++        Object(NonMatching, "ut/ut_TagProcessorBase.cpp", cflags=cflags_nw4r_ut_vendored),
++        Object(NonMatching, "ut/ut_IOStream.cpp", cflags=cflags_nw4r_ut_vendored),
++        Object(NonMatching, "ut/ut_FileStream.cpp", cflags=cflags_nw4r_ut_vendored),
++        Object(NonMatching, "ut/ut_DvdFileStream.cpp", cflags=cflags_nw4r_ut_vendored),
++        Object(NonMatching, "ut/ut_DvdLockedFileStream.cpp", cflags=cflags_nw4r_ut_vendored),
++        Object(NonMatching, "math/math_triangular.cpp"),
++        Object(NonMatching, "math/math_types.cpp"),
+     ],
+ })
+ config.libs.append({
