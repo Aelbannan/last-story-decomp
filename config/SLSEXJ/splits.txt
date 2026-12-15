@@ -957,6 +957,18 @@ revolution/bte/stack/sdp/sdp_utils.c:
 revolution/tpl/TPL.c:
 	.text       start:0x80653DA0 end:0x80653EE0
 
+revolution/kpad/KPAD.c:
+	.text       start:0x806540A0 end:0x80658170
+
+revolution/wpad/WPAD.c:
+	.text       start:0x8065D100 end:0x8066AA60
+
+revolution/wpad/WPADHIDParser.c:
+	.text       start:0x8066AA60 end:0x8066EC40
+
+revolution/wud/WUD.c:
+	.text       start:0x8066FE30 end:0x80673FD0
+
 MetroTRK/custconn/CircleBuffer.c:
 	.text       start:0x806751D4 end:0x80675408
 

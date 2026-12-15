@@ -778,6 +778,10 @@ config.libs.append({
         Object(NonMatching, "revolution/bte/stack/rfcomm/rfc_utils.c"),
         Object(NonMatching, "revolution/bte/stack/sdp/sdp_api.c"),
         Object(NonMatching, "revolution/bte/stack/sdp/sdp_utils.c"),
+        Object(NonMatching, "revolution/wpad/WPAD.c", extra_cflags=["-ipa file", "-fp_contract off"]),
+        Object(NonMatching, "revolution/wpad/WPADHIDParser.c", extra_cflags=["-ipa file", "-fp_contract off"]),
+        Object(NonMatching, "revolution/kpad/KPAD.c", extra_cflags=["-ipa file", "-fp_contract off"]),
+        Object(NonMatching, "revolution/wud/WUD.c", extra_cflags=["-ipa file", "-fp_contract off"]),
     ],
 })
 config.libs.append({
