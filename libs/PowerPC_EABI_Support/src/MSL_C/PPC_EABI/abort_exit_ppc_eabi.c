@@ -9,9 +9,11 @@ void abort(void) {
     exit(1);
 }
 
-//not present in the retail binary; kept commented out for reference
-//void atexit(){
-//}
+int __register_atexit(void (*func)(void));
+
+int atexit(void (*func)(void)) {
+    return __register_atexit(func);
+}
 
 //void __atexit(){
 //}

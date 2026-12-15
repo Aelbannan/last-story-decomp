@@ -34,39 +34,38 @@ public:
 
 private:
     char* classify_table;
-    signed char* toupper_table;
-    signed char* tolower_table;
+    signed char* volatile toupper_table;
+    signed char* volatile tolower_table;
     bool own_table;
 };
 
 ctype<char>::~ctype() {
-    bool own = own_table;
-    if (own) {
+    if (own_table) {
         delete[] classify_table;
     }
 }
 
 int ctype<char>::do_tolower(char c) const {
-    signed char value = tolower_table[(unsigned char)c];
-    return value;
+    unsigned char value = tolower_table[(unsigned char)c];
+    return (signed char)value;
 }
 
 const char* ctype<char>::do_tolower(char* lo, const char* hi) const {
     while (lo < hi) {
-        *lo = ctype<char>::do_tolower(*lo);
+        *(volatile char*)lo = ctype<char>::do_tolower(*lo);
         ++lo;
     }
     return hi;
 }
 
 int ctype<char>::do_toupper(char c) const {
-    signed char value = toupper_table[(unsigned char)c];
-    return value;
+    unsigned char value = toupper_table[(unsigned char)c];
+    return (signed char)value;
 }
 
 const char* ctype<char>::do_toupper(char* lo, const char* hi) const {
     while (lo < hi) {
-        *lo = ctype<char>::do_toupper(*lo);
+        *(volatile char*)lo = ctype<char>::do_toupper(*lo);
         ++lo;
     }
     return hi;

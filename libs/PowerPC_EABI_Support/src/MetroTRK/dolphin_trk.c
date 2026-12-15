@@ -5,6 +5,8 @@
 // <revolution/OS.h> -> OSFastCast.h statics that retail link-strips).
 int InitMetroTRKCommTable(int);
 void EnableEXI2Interrupts();
+extern char _db_stack_addr[];
+extern char __ArenaLo[];
 #include <revolution/os/OSInterrupt.h>
 #include <revolution/os/OSReset.h>
 #include "PowerPC_EABI_Support/MetroTRK/__exception.h"
@@ -106,8 +108,8 @@ asm void InitMetroTRK(){
     li r0, 0
     mtiabr r0
     mtdabr r0
-    lis r1, 0x8067
-    ori r1, r1, 0xd560
+    lis r1, _db_stack_addr@h
+    ori r1, r1, _db_stack_addr@l
     mr r3, r5
     bl InitMetroTRKCommTable
     cmpwi r3, 1
@@ -120,7 +122,6 @@ asm void InitMetroTRK(){
     blr
 initCommTableSuccess:
     b TRK_main
-    blr
 }
 
 asm void InitMetroTRK_BBA(){
@@ -152,8 +153,8 @@ asm void InitMetroTRK_BBA(){
     li r0, 0
     mtiabr r0
     mtdabr r0
-    lis r1, 0x8067
-    ori r1, r1, 0xd560
+    lis r1, __ArenaLo@h
+    ori r1, r1, __ArenaLo@l
     li r3, 2 // HARDWARE_BBA
     bl InitMetroTRKCommTable
     cmpwi r3, 1

@@ -12,6 +12,10 @@ DSIOResult __TRK_write_console(__file_handle handle, ui8* buffer, size_t* count,
     return __write_file(1, buffer, count, ref_con);
 }
 
+DSIOResult __close_console(__file_handle handle, ui8* buffer, size_t* count, __ref_con ref_con) {
+    return __close_file(handle, buffer, count, ref_con);
+}
+
 DSIOResult __read_file(__file_handle handle, ui8* buffer, size_t* count, __ref_con ref_con) {
     return __access_file(handle, buffer, count, ref_con, kDSReadFile);
 }
@@ -29,7 +33,7 @@ DSIOResult __close_file(__file_handle handle, ui8* buffer, size_t* count, __ref_
 
     if(!GetTRKConnected()) return kDSIOError;
 
-    result = TRKAccessFile(kDSCloseFile, handle, (ui32*)count, buffer);
+    result = TRKCloseFile(kDSCloseFile, handle);
 
     switch((ui8)result) {
         case kDSIONoError:

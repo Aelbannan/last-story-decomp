@@ -2,7 +2,7 @@
 #define TRK_CC_GDEV_H
 
 #include "PowerPC_EABI_Support/MetroTRK/dstypes.h"
-#include "NdevExi2A/DebuggerDriver.h"
+#include <revolution/NdevExi2AD/DebuggerDriver.h>
 
 //GDEV error codes (negative values; exact meanings from NdevExi2A)
 typedef enum {

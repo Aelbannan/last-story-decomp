@@ -1484,11 +1484,17 @@ revolution/NdevExi2AD/DebuggerDriver.c:
 revolution/NdevExi2AD/exi2.c:
 	.text       start:0x8067476C end:0x80674EF8
 
+MetroTRK/targsupp.s:
+	.text       start:0x80674EF8 end:0x80674F18
+
+MetroTRK/custconn/cc_gdev.c:
+	.text       start:0x80674F18 end:0x80675190
+
 MetroTRK/custconn/MWCriticalSection_gc.cpp:
-	.text       start:0x80675190 end:0x806751D4
+	.text       start:0x80675190 end:0x806751CC
 
 MetroTRK/custconn/CircleBuffer.c:
-	.text       start:0x806751D4 end:0x80675408
+	.text       start:0x806751CC end:0x80675408
 
 MetroTRK/flush_cache.c:
 	.text       start:0x80675408 end:0x80675440
@@ -1506,22 +1512,28 @@ MetroTRK/dispatch.c:
 	.text       start:0x806757CC end:0x806758EC
 
 MetroTRK/dolphin_trk.c:
-	.text       start:0x80675A1C end:0x80675C10
+	.text       start:0x806758EC end:0x80675C10
+
+MetroTRK/dolphin_trk_glue.c:
+	.text       start:0x80675C10 end:0x80675FAC
 
 MetroTRK/notify.c:
 	.text       start:0x80675FAC end:0x8067603C
 
 MetroTRK/nubevent.c:
-	.text       start:0x8067603C end:0x806761D0
+	.text       start:0x8067603C end:0x806761D8
 
 MetroTRK/nubinit.c:
 	.text       start:0x806761D8 end:0x80676328
 
 MetroTRK/serpoll.c:
-	.text       start:0x80676328 end:0x80676460
+	.text       start:0x80676328 end:0x80676470
+
+MetroTRK/string_TRK.c:
+	.text       start:0x80676470 end:0x8067648C
 
 MetroTRK/support.c:
-	.text       start:0x806768C0 end:0x80676AB0
+	.text       start:0x8067648C end:0x80676AB0
 
 MetroTRK/targcont.c:
 	.text       start:0x80676AB0 end:0x80676AE4
@@ -1533,28 +1545,37 @@ MetroTRK/msg.c:
 	.text       start:0x80676E0C end:0x80676E70
 
 MetroTRK/msgbuf.c:
-	.text       start:0x80676E70 end:0x806772C8
+	.text       start:0x80676E70 end:0x8067767C
 
 MetroTRK/msghndlr.c:
-	.text       start:0x80677684 end:0x80678534
+	.text       start:0x8067767C end:0x80678600
 
 MetroTRK/mslsupp.c:
 	.text       start:0x80678600 end:0x80678800
 
 MetroTRK/targimpl.c:
-	.text       start:0x80678810 end:0x80679F7C
+	.text       start:0x80678800 end:0x8067A024
+
+MetroTRK/target_options.c:
+	.text       start:0x8067A024 end:0x8067A034
 
 MSL_C/MSL_Common/alloc.c:
-	.text       start:0x8067A388 end:0x8067AC64
+	.text       start:0x8067A238 end:0x8067B46C
 
 MSL_C/MSL_Common/ansi_files.c:
 	.text       start:0x8067B46C end:0x8067B600
 
 MSL_C/MSL_Common_Embedded/ansi_fp.c:
-	.text       start:0x8067C42C end:0x8067C590
+	.text       start:0x8067B600 end:0x8067CE80
+
+MSL_C/MSL_Common/arith.c:
+	.text       start:0x8067CE80 end:0x8067CE90
 
 MSL_C/MSL_Common/buffer_io.c:
 	.text       start:0x8067CE90 end:0x8067D06C
+
+MSL_C/MSL_Common/direct_io.c:
+	.text       start:0x8067D5C4 end:0x8067D8CC
 
 MSL_C/MSL_Common/file_io.c:
 	.text       start:0x8067D8CC end:0x8067DABC
@@ -1563,10 +1584,10 @@ MSL_C/MSL_Common/FILE_POS.c:
 	.text       start:0x8067DC64 end:0x8067DF20
 
 MSL_C/MSL_Common/mbstring.c:
-	.text       start:0x8067DF20 end:0x8067DFA0
+	.text       start:0x8067DF20 end:0x8067E118
 
 MSL_C/MSL_Common/mem.c:
-	.text       start:0x8067E1E4 end:0x8067E288
+	.text       start:0x8067E118 end:0x8067E288
 
 MSL_C/MSL_Common/mem_funcs.c:
 	.text       start:0x8067E288 end:0x8067E558
@@ -1574,11 +1595,17 @@ MSL_C/MSL_Common/mem_funcs.c:
 MSL_C/MSL_Common/math_api.c:
 	.text       start:0x8067E558 end:0x8067E5EC
 
+MSL_C/MSL_Common/misc_io.c:
+	.text       start:0x8067E5EC end:0x8067E5FC
+
 MSL_C/MSL_Common/printf.c:
-	.text       start:0x806805E0 end:0x80680AB4
+	.text       start:0x8067E5FC end:0x80680B88
+
+MSL_C/MSL_Common/qsort.c:
+	.text       start:0x80680B88 end:0x80680CF8
 
 MSL_C/MSL_Common/rand.c:
-	.text       start:0x80680CF8 end:0x80680D18
+	.text       start:0x80680CF8 end:0x80680D20
 
 MSL_C/MSL_Common/scanf.c:
 	.text       start:0x80680D20 end:0x80682204
@@ -1587,19 +1614,22 @@ MSL_C/MSL_Common/signal.c:
 	.text       start:0x80682204 end:0x806822AC
 
 MSL_C/MSL_Common/string.c:
-	.text       start:0x8068236C end:0x80682830
+	.text       start:0x806822AC end:0x80682830
 
 MSL_C/MSL_Common/strtold.c:
-	.text       start:0x80683B54 end:0x80683BB0
+	.text       start:0x80682830 end:0x80683BB0
 
 MSL_C/MSL_Common/strtoul.c:
-	.text       start:0x8068446C end:0x806846C4
+	.text       start:0x80683BB0 end:0x806846C4
+
+MSL_C/MSL_Common/wmem.c:
+	.text       start:0x806846C4 end:0x80684730
 
 MSL_C/MSL_Common/wprintf.c:
-	.text       start:0x80686858 end:0x80686A48
+	.text       start:0x80684730 end:0x80686A48
 
 MSL_C/MSL_Common/wstring.c:
-	.text       start:0x80686A48 end:0x80686B90
+	.text       start:0x80686A48 end:0x80686D5C
 
 MSL_C/MSL_Common/wchar_io.c:
 	.text       start:0x80686D5C end:0x80686DD4
@@ -1608,13 +1638,52 @@ MSL_C/PPC_EABI/uart_console_io_gcn.c:
 	.text       start:0x80686DD4 end:0x80686EA4
 
 MSL_C/PPC_EABI/abort_exit_ppc_eabi.c:
-	.text       start:0x80686EA4 end:0x80686ED8
+	.text       start:0x80686EA4 end:0x80686EDC
+
+MSL_C/MSL_Common/secure_error.c:
+	.text       start:0x80686EDC end:0x80686EF4
 
 MSL_C/MSL_Common_Embedded/math_sun.c:
 	.text       start:0x80686EF4 end:0x80686F34
 
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_acos.c:
+	.text       start:0x80686F34 end:0x80687200
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_asin.c:
+	.text       start:0x80687200 end:0x80687498
+
 MSL_C/MSL_Common_Embedded/Math/Double_precision/e_atan2.c:
 	.text       start:0x80687498 end:0x806876F0
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_fmod.c:
+	.text       start:0x806876F0 end:0x80687A70
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_log.c:
+	.text       start:0x80687A70 end:0x80687D24
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_log10.c:
+	.text       start:0x80687D24 end:0x80687E38
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_pow.c:
+	.text       start:0x80687E38 end:0x8068864C
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_rem_pio2.c:
+	.text       start:0x8068864C end:0x806889D0
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/k_cos.c:
+	.text       start:0x806889D0 end:0x80688AE0
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/k_rem_pio2.c:
+	.text       start:0x80688AE0 end:0x8068A198
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/k_sin.c:
+	.text       start:0x8068A198 end:0x8068A258
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/k_tan.c:
+	.text       start:0x8068A258 end:0x8068A4A8
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/s_atan.c:
+	.text       start:0x8068A4A8 end:0x8068A6D8
 
 MSL_C/MSL_Common_Embedded/Math/Double_precision/s_ceil.c:
 	.text       start:0x8068A6D8 end:0x8068A824
@@ -1643,6 +1712,36 @@ MSL_C/MSL_Common_Embedded/Math/Double_precision/s_sin.c:
 MSL_C/MSL_Common_Embedded/Math/Double_precision/s_tan.c:
 	.text       start:0x8068AE24 end:0x8068AE9C
 
+MSL_C/MSL_Common_Embedded/Math/Double_precision/w_acos.c:
+	.text       start:0x8068AE9C end:0x8068AEA0
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/w_asin.c:
+	.text       start:0x8068AEA0 end:0x8068AEA4
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/w_atan2.c:
+	.text       start:0x8068AEA4 end:0x8068AEA8
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/w_fmod.c:
+	.text       start:0x8068AEA8 end:0x8068AEAC
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/w_log10.c:
+	.text       start:0x8068AEAC end:0x8068AEB0
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/w_pow.c:
+	.text       start:0x8068AEB0 end:0x8068AEB4
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_sqrt.c:
+	.text       start:0x8068AEB4 end:0x8068B0FC
+
+MSL_C/PPC_EABI/math_ppc.c:
+	.text       start:0x8068B0FC end:0x8068B100
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/w_sqrt.c:
+	.text       start:0x8068B100 end:0x8068B104
+
+MSL_C/MSL_Common/extras.c:
+	.text       start:0x8068B104 end:0x8068B1A4
+
 std/ios_base/failure.cpp:
 	extab       start:0x8000674C end:0x800067F4
 	extabindex  start:0x80007C6C end:0x80007C90
@@ -1658,22 +1757,44 @@ std/logic_error.cpp:
 	extabindex  start:0x80008080 end:0x8000808C
 	.text       start:0x80694320 end:0x806943B8
 
+Runtime/__mem.c:
+	.init       start:0x800062F8 end:0x80006678
+	.text       start:0x8069533C end:0x80695358
+
 Runtime/__va_arg.c:
 	.text       start:0x80695358 end:0x80695420
 
 Runtime/global_destructor_chain.c:
 	.text       start:0x80695420 end:0x80695480
 
+Runtime/NMWException.cp:
+	extab       start:0x80007B94 end:0x80007BDC
+	extabindex  start:0x800080F8 end:0x80008134
+	.text       start:0x806954CC end:0x80695AD0
+
 Runtime/ptmf.c:
 	.text       start:0x80695AD0 end:0x80695B28
+
+Runtime/MWRTTI.cp:
+	extab       start:0x80007BDC end:0x80007BE4
+	extabindex  start:0x80008134 end:0x80008140
+	.text       start:0x80695B28 end:0x80695D84
 
 Runtime/runtime.c:
 	.text       start:0x80695D84 end:0x80696578
 
+Runtime/__init_cpp_exceptions.cpp:
+	.text       start:0x80696578 end:0x806965E8
+	.ctors      start:0x8072D2A0 end:0x8072D2A4
+	.dtors      start:0x8072D440 end:0x8072D448
+
+Runtime/Gecko_ExceptionPPC.cp:
+	extab       start:0x80007BE4 end:0x80007C58
+	extabindex  start:0x80008140 end:0x80008194
+	.text       start:0x806965E8 end:0x80697CFC
+
 std/bad_exception.cpp:
-	extab       start:0x80007C3C end:0x80007C58
-	extabindex  start:0x8000817C end:0x80008194
-	.text       start:0x8069766C end:0x80697D34
+	.text       start:0x80697D28 end:0x80697D34
 
 ncdsystem.c:
 	.text       start:0x806984C0 end:0x806985B0

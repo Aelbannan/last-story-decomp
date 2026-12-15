@@ -17,7 +17,7 @@ struct _MsgString {
     const char* data;
     _MsgRep* rep;
 
-    ~_MsgString() {
+    ~_MsgString() throw() {
         _MsgString* self = this;
         if (self != 0) {
             if (self->rep != 0) {

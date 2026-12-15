@@ -1,7 +1,56 @@
 #include <types.h>
 
-#define K1 0x80808080
+extern u8 lbl_80808080[];
+#define K1 ((u32)lbl_80808080)
 #define K2 0xFEFEFEFF
+
+//thanks metrowerks very cool
+char* strcpy(char* dst, const char* src) {
+    register u8 *destb, *fromb;
+    register u32 w, t, align;
+
+    fromb = (u8*)src;
+    destb = (u8*)dst;
+
+    if((align = ((int)fromb & 3)) != ((int)destb & 3)) {
+        goto bytecopy;
+    }
+
+    if(align) {
+        if((*destb = *fromb) == 0) return (dst);
+        for(align = 3 - align; align; align--) {
+            if((*(++destb) = *(++fromb)) == 0) return (dst);
+        }
+        ++destb;
+        ++fromb;
+    }
+
+    w = *((int*)(fromb));
+
+    t = w + K2;
+    t &= ~w;
+    if(t & K1) goto bytecopy;
+    --((int*)(destb));
+
+    do {
+        *(++((int*)(destb))) = w;
+        w = *(++((int*)(fromb)));
+
+        t = w + K2;
+        t &= ~w;
+        if(t & K1) goto adjust;
+    } while(1);
+
+adjust:
+    ++((int*)(destb));
+bytecopy:
+    if((*destb = *fromb) == 0) return dst;
+    do {
+        if((*(++destb) = *(++fromb)) == 0) return dst;
+    } while(1);
+
+    return dst;
+}
 
 char* strncpy(char* dst, const char* src, size_t n) {
     const unsigned char* p = (const unsigned char*)src - 1;
@@ -188,6 +237,57 @@ size_t strcspn(const char* str, const char* reject) {
 
     return (size_t)(q - (const u8*)str);
 }
+
+extern char* lbl_8087EBF8;
+extern char* lbl_8087EBFC;
+
+char* strtok(char* str, const char* delim) {
+    u8 table[32];
+    u8* p;
+    u8* tok;
+    char* next;
+    u8 c;
+    u32* t = (u32*)table;
+    int i;
+
+    for(i = 0; i < 8; i++)
+        t[i] = 0;
+
+    if(str != NULL)
+        lbl_8087EBFC = str;
+
+    p = (u8*)delim - 1;
+    while(c = *++p)
+        table[c >> 3] |= (u8)(1 << (c & 7));
+
+    p = (u8*)lbl_8087EBFC - 1;
+    while(c = *++p) {
+        if(!(table[c >> 3] & (u8)(1 << (c & 7))))
+            break;
+    }
+
+    if(c == 0) {
+        lbl_8087EBFC = lbl_8087EBF8;
+        return NULL;
+    }
+
+    tok = p;
+    while(c = *++p) {
+        if(table[c >> 3] & (u8)(1 << (c & 7)))
+            break;
+    }
+
+    if(c == 0) {
+        lbl_8087EBFC = lbl_8087EBF8;
+    } else {
+        next = (char*)p + 1;
+        lbl_8087EBFC = next;
+        *p = 0;
+    }
+
+    return (char*)tok;
+}
+
 char* strstr(const char* str, const char* pat) {
     u8* s1 = (u8*)str - 1;
     u8* p1 = (u8*)pat - 1;
@@ -208,54 +308,5 @@ char* strstr(const char* str, const char* pat) {
     }
 
     return NULL;
-}
-//thanks metrowerks very cool
-char* strcpy(char* dst, const char* src) {
-    register u8 *destb, *fromb;
-    register u32 w, t, align;
-
-    fromb = (u8*)src;
-    destb = (u8*)dst;
-
-    if((align = ((int)fromb & 3)) != ((int)destb & 3)) {
-        goto bytecopy;
-    }
-
-    if(align) {
-        if((*destb = *fromb) == 0) return (dst);
-        for(align = 3 - align; align; align--) {
-            if((*(++destb) = *(++fromb)) == 0) return (dst);
-        }
-        ++destb;
-        ++fromb;
-    }
-
-    w = *((int*)(fromb));
-
-    t = w + K2;
-    t &= ~w;
-    t &= K1;
-    if(t) goto bytecopy;
-    --((int*)(destb));
-
-    do {
-        *(++((int*)(destb))) = w;
-        w = *(++((int*)(fromb)));
-
-        t = w + K2;
-        t &= ~w;
-        t &= K1;
-        if(t) goto adjust;
-    } while(1);
-
-adjust:
-    ++((int*)(destb));
-bytecopy:
-    if((*destb = *fromb) == 0) return dst;
-    do {
-        if((*(++destb) = *(++fromb)) == 0) return dst;
-    } while(1);
-
-    return dst;
 }
 

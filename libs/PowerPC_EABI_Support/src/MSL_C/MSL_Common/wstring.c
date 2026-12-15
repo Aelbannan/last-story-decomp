@@ -1,4 +1,5 @@
 #include "PowerPC_EABI_Support/MSL_C/MSL_Common/wstring.h"
+#include <string.h>
 
 size_t wcslen(const wchar_t* str) {
     size_t len = -1;
@@ -126,8 +127,76 @@ wchar_t* wcschr(const wchar_t* s, wchar_t c) {
 //void wcscspn(){
 //}
 
-//void wcstok(){
-//}
+extern wchar_t* lbl_8087EC10;
 
-//void wcsstr(){
-//}
+wchar_t* wcstok(wchar_t* str, const wchar_t* delim, wchar_t** ptr) {
+    signed char table[8192];
+    wchar_t* p;
+    wchar_t* tok;
+    wchar_t c;
+    wchar_t* new_ptr;
+
+    memset(table, 0, sizeof(table));
+
+    if(str == NULL) {
+        str = *ptr;
+        if(str == NULL) return NULL;
+    }
+
+    p = (wchar_t*)delim - 1;
+    while(c = *++p) {
+        table[(unsigned short)c >> 3] |= (signed char)(1 << (c & 7));
+    }
+
+    p = str - 1;
+    while(c = *++p) {
+        if(!(table[(unsigned short)c >> 3] & (1 << (c & 7)))) break;
+    }
+
+    if(c == 0) {
+        *ptr = NULL;
+        return NULL;
+    }
+
+    tok = p;
+    while((c = *++p)) {
+        if(table[(unsigned short)c >> 3] & (1 << (c & 7))) break;
+    }
+
+    if(c == 0) {
+        new_ptr = lbl_8087EC10;
+    } else {
+        *p = 0;
+        new_ptr = p + 1;
+    }
+
+    if(tok == NULL) {
+        *ptr = NULL;
+    } else {
+        *ptr = new_ptr;
+    }
+
+    return tok;
+}
+
+wchar_t* wcsstr(const wchar_t* str, const wchar_t* pat) {
+    wchar_t* s = (wchar_t*)str - 1;
+    wchar_t* p = (wchar_t*)pat - 1;
+    wchar_t firstc;
+    wchar_t c2, c1;
+
+    if(!(firstc = *++p)) return (wchar_t*)str;
+
+    while(c1 = *++s) {
+        if(c1 == firstc) {
+            wchar_t* s2 = s - 1;
+            wchar_t* p2 = p - 1;
+            do {
+                c1 = *++s2;
+                c2 = *++p2;
+            } while(c1 == c2 && c1);
+            if(!c2) return (wchar_t*)s;
+        }
+    }
+    return NULL;
+}

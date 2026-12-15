@@ -1,3 +1,5 @@
+extern const char lbl_807BBFFC[];
+
 namespace std {
 
 class exception {
@@ -11,8 +13,6 @@ public:
     virtual const char* what() const;
 };
 
-bad_exception::~bad_exception() {}
-
-const char* bad_exception::what() const { return "bad_exception"; }
+const char* bad_exception::what() const { return lbl_807BBFFC; }
 
 }  // namespace std

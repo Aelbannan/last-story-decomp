@@ -63,7 +63,7 @@ typedef struct {
     int precision;                       //_C
 } print_format;
 
-static const wchar_t* parse_format(const wchar_t* format_string, va_list* arg, print_format* format) {
+static const wchar_t* parse_format_80684730(const wchar_t* format_string, va_list* arg, print_format* format) {
     print_format f;
     const wchar_t* s = format_string;
     wchar_t c;
@@ -308,7 +308,7 @@ static const wchar_t* parse_format(const wchar_t* format_string, va_list* arg, p
     return ((const wchar_t*)s + 1);
 }
 
-static wchar_t* long2str(long num, wchar_t* buff, print_format format) {
+static wchar_t* long2str_80684CC0(long num, wchar_t* buff, print_format format) {
     unsigned long unsigned_num, base;
     wchar_t* p;
     int n, digits;
@@ -402,7 +402,7 @@ static wchar_t* long2str(long num, wchar_t* buff, print_format format) {
     return p;
 }
 
-static wchar_t* longlong2str(long long num, wchar_t* pBuf, print_format fmt) {
+static wchar_t* longlong2str_80684F04(long long num, wchar_t* pBuf, print_format fmt) {
     unsigned long long unsigned_num, base;
     wchar_t* p;
     int n, digits;
@@ -506,7 +506,7 @@ static wchar_t* longlong2str(long long num, wchar_t* pBuf, print_format fmt) {
     return p;
 }
 
-static wchar_t* double2hex(long double num, wchar_t* buff, print_format format) {
+static wchar_t* double2hex_806851C0(long double num, wchar_t* buff, print_format format) {
     wchar_t* p;
     unsigned char* q;
     unsigned char working_byte;
@@ -594,7 +594,7 @@ static wchar_t* double2hex(long double num, wchar_t* buff, print_format format) 
     if(snum != 0) exp = snum - DOUBLE_EXP_BIAS;
     else exp = 0;
 
-    p = long2str(exp, buff, exp_format);
+    p = long2str_80684CC0(exp, buff, exp_format);
     if(format.conversion_char == L'a') *--p = L'p';
     else *--p = L'P';
     q = (unsigned char*)&num;
@@ -666,7 +666,7 @@ static wchar_t* double2hex(long double num, wchar_t* buff, print_format format) 
     return p;
 }
 
-static void round_decimal(decimal* dec, int new_length) {
+static void round_decimal_80685614(decimal* dec, int new_length) {
     char c;
     char* p;
     int carry;
@@ -720,7 +720,7 @@ static void round_decimal(decimal* dec, int new_length) {
     dec->sig.length = new_length;
 }
 
-static wchar_t* float2str(long double num, wchar_t* wbuff, print_format format) {
+static wchar_t* float2str_8068573C(long double num, wchar_t* wbuff, print_format format) {
     decimal dec;
     decform form;
     wchar_t* pw;
@@ -801,7 +801,7 @@ static wchar_t* float2str(long double num, wchar_t* wbuff, print_format format) 
         case L'G':
 
             if(dec.sig.length > format.precision) {
-                round_decimal(&dec, format.precision);
+                round_decimal_80685614(&dec, format.precision);
             }
 
             if(dec.exp < -4 || dec.exp >= format.precision) {
@@ -835,7 +835,7 @@ static wchar_t* float2str(long double num, wchar_t* wbuff, print_format format) 
         e_format:
 
             if(dec.sig.length > format.precision + 1) {
-                round_decimal(&dec, format.precision + 1);
+                round_decimal_80685614(&dec, format.precision + 1);
             }
 
             n = dec.exp;
@@ -887,7 +887,7 @@ static wchar_t* float2str(long double num, wchar_t* wbuff, print_format format) 
             if((frac_digits = -dec.exp + dec.sig.length - 1) < 0) frac_digits = 0;
 
             if(frac_digits > format.precision) {
-                round_decimal(&dec, dec.sig.length - (frac_digits - format.precision));
+                round_decimal_80685614(&dec, dec.sig.length - (frac_digits - format.precision));
 
                 if((frac_digits = -dec.exp + dec.sig.length - 1) < 0) frac_digits = 0;
             }
@@ -976,7 +976,7 @@ static int __wpformatter(
         }
 
         format_ptr = curr_format;
-        format_ptr = parse_format(format_ptr, (va_list*)arg, &format);
+        format_ptr = parse_format_80684730(format_ptr, (va_list*)arg, &format);
 
         switch(format.conversion_char) {
             case L'd':
@@ -1000,11 +1000,11 @@ static int __wpformatter(
                 }
 
                 if((format.argument_options == long_long_argument) || (format.argument_options == intmax_argument)) {
-                    if(!(buff_ptr = longlong2str(long_long_num, buff + 512, format))) {
+                    if(!(buff_ptr = longlong2str_80684F04(long_long_num, buff + 512, format))) {
                         goto conversion_error;
                     }
                 } else {
-                    if(!(buff_ptr = long2str(long_num, buff + 512, format))) {
+                    if(!(buff_ptr = long2str_80684CC0(long_num, buff + 512, format))) {
                         goto conversion_error;
                     }
                 }
@@ -1035,11 +1035,11 @@ static int __wpformatter(
                 }
 
                 if((format.argument_options == long_long_argument) || (format.argument_options == intmax_argument)) {
-                    if(!(buff_ptr = longlong2str(long_long_num, buff + 512, format))) {
+                    if(!(buff_ptr = longlong2str_80684F04(long_long_num, buff + 512, format))) {
                         goto conversion_error;
                     }
                 } else {
-                    if(!(buff_ptr = long2str(long_num, buff + 512, format))) {
+                    if(!(buff_ptr = long2str_80684CC0(long_num, buff + 512, format))) {
                         goto conversion_error;
                     }
                 }
@@ -1059,7 +1059,7 @@ static int __wpformatter(
                     long_double_num = va_arg(arg, double);
                 }
 
-                if(!(buff_ptr = float2str(long_double_num, buff + 512, format))) {
+                if(!(buff_ptr = float2str_8068573C(long_double_num, buff + 512, format))) {
                     goto conversion_error;
                 }
 
@@ -1074,7 +1074,7 @@ static int __wpformatter(
                     long_double_num = va_arg(arg, double);
                 }
 
-                if(!(buff_ptr = double2hex(long_double_num, buff + 512, format))) {
+                if(!(buff_ptr = double2hex_806851C0(long_double_num, buff + 512, format))) {
                     goto conversion_error;
                 }
 

@@ -8,6 +8,7 @@ extern "C" {
 #endif
 
 ui32 TRKAccessFile(ui32, ui32, ui32*, ui8*);
+ui32 TRKCloseFile(ui32, ui32);
 
 #ifdef __cplusplus
 }

@@ -63,7 +63,7 @@ typedef struct {
     int precision;                       //_C
 } print_format;
 
-static const char* parse_format(const char* format_string, va_list* arg, print_format* format) {
+static const char* parse_format_8067E5FC(const char* format_string, va_list* arg, print_format* format) {
     print_format f;
     const char* s = format_string;
     int c;
@@ -933,7 +933,7 @@ static char* float2str(long double num, char* buff, print_format format) {
     return p;
 }
 
-static int __pformatter(
+static int __pformatter_8067FD34(
     void* (*WriteProc)(void*, const char*, size_t), void* WriteProcArg, const char* format_str, va_list arg, int is_secure) {
     int num_chars, chars_written, field_width;
     const char* format_ptr;
@@ -970,7 +970,7 @@ static int __pformatter(
         }
 
         format_ptr = curr_format;
-        format_ptr = parse_format(format_ptr, (va_list*)arg, &format);
+        format_ptr = parse_format_8067E5FC(format_ptr, (va_list*)arg, &format);
 
         switch(format.conversion_char) {
             case 'd':
@@ -1269,7 +1269,7 @@ int printf(const char* format, ...) {
     {
         va_list args;
         va_start(args, format);
-        res = __pformatter(&__FileWrite, (void*)stdout, format, args, FALSE);
+        res = __pformatter_8067FD34(&__FileWrite, (void*)stdout, format, args, FALSE);
         return res;
     }
 }
@@ -1287,7 +1287,7 @@ int fprintf(FILE* file, const char* format, ...) {
     {
         va_list args;
         va_start(args, format);
-        res = __pformatter(&__FileWrite, (void*)file, format, args, FALSE);
+        res = __pformatter_8067FD34(&__FileWrite, (void*)file, format, args, FALSE);
         return res;
     }
 }
@@ -1302,7 +1302,7 @@ int vprintf(const char* pFormat, va_list arg) {
         return -1;
     }
 
-    ret = __pformatter(&__FileWrite, (void*)stdout, pFormat, arg, FALSE);
+    ret = __pformatter_8067FD34(&__FileWrite, (void*)stdout, pFormat, arg, FALSE);
     return ret;
 }
 
@@ -1323,7 +1323,7 @@ int vsnprintf(char* s, size_t n, const char* format, va_list arg) {
     osc.MaxCharCount = n;
     osc.CharsWritten = 0;
 
-    end = __pformatter(&__StringWrite, &osc, format, arg, FALSE);
+    end = __pformatter_8067FD34(&__StringWrite, &osc, format, arg, FALSE);
 
     if(s) {
         if(end < n) {

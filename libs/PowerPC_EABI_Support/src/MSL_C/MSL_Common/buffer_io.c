@@ -26,11 +26,11 @@ int __load_buffer(FILE* file, size_t* length, int mode) {
     int n;
 
     file->buffer_ptr = file->buffer;
-    file->buffer_len = file->buffer_size;
-    if(mode == 1) {
-        file->buffer_len -= file->position & file->buffer_alignment;
-    }
+    file->buffer_len = file->buffer_size - (file->position & file->buffer_alignment);
     file->buffer_pos = file->position;
+    if(mode == 1) {
+        file->buffer_len = file->buffer_size;
+    }
 
     readCode = file->read_proc(file->handle, file->buffer, &file->buffer_len, file->ref_con);
     if(readCode == 2) {
@@ -39,20 +39,20 @@ int __load_buffer(FILE* file, size_t* length, int mode) {
     if(length) {
         *length = file->buffer_len;
     }
-    if(readCode == 0) {
-        file->position += file->buffer_len;
-        if(!file->mode.binary_io) {
-            p = file->buffer;
-            n = file->buffer_len;
-            while(n--) {
-                if(*p++ == '\n') {
-                    file->position++;
-                }
+    if(readCode != 0) {
+        return readCode;
+    }
+    file->position += file->buffer_len;
+    if(!file->mode.binary_io) {
+        p = file->buffer;
+        n = file->buffer_len;
+        while(n--) {
+            if(*p++ == '\n') {
+                file->position++;
             }
         }
-        return 0;
     }
-    return readCode;
+    return 0;
 }
 
 int __flush_buffer(FILE* file, size_t* length) {
