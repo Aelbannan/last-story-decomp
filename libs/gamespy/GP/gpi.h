@@ -36,7 +36,7 @@ Please see the GameSpy Presence SDK documentation for more information
 #define GPI_NEW_LIST_RETRIEVAL_ON_LOGIN (1 << 3)
 
 // Extended SDK features
-#define GPI_SDKREV 0x3
+#define GPI_SDKREV 0x3b
 
 // New UDP Layer port
 #define GPI_PEER_PORT 6500

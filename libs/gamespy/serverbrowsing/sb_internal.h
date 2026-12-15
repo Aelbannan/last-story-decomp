@@ -121,7 +121,7 @@ typedef enum {
 #define SEARCH_ANY_SUBSTRING 8
 
 // max number of keys for the basic key list
-#define MAX_QUERY_KEYS 20
+#define MAX_QUERY_KEYS 40
 
 // how long to search on the LAN
 #define SL_LAN_SEARCH_TIME 2000

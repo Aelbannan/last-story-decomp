@@ -836,11 +836,12 @@ GPResult gpiSetInfos(GPConnection* connection, GPEnum info, const char* value) {
   case GP_SEX:
     sex = (char)toupper(value[0]);
     if (sex == 'M')
-      strcpy(buffer, "0");
+      buffer[0] = '0';
     else if (sex == 'F')
-      strcpy(buffer, "1");
+      buffer[0] = '1';
     else
-      strcpy(buffer, "2");
+      buffer[0] = '2';
+    buffer[1] = '\0';
 
     CHECK_RESULT(gpiSendLocalInfo(connection, "\\sex\\", buffer));
     break;

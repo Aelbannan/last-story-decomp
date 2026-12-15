@@ -232,24 +232,26 @@ asm GHIRecvResult ghiDoReceive(GHIConnection* connection, char buffer[],
   mr r29, r5;
   stw r28, 16(r1);
   mr r28, r4;
-  lwz r0, 344(r3);
+  lwz r0, 348(r3);
   lwz r3, 0(r5);
   cmpwi r0, 0x0;
   addi r30, r3, -0x1;
   beq loc6;
 loc1:
   bl current_time;
-  lwz r4, 348(r31);
-  lwz r0, -30244(r13);
-  add r0, r4, r0;
+  lis r4, ghiThrottleTimeDelay@ha;
+  lwz r5, 352(r31);
+  lwz r0, ghiThrottleTimeDelay@l(r4);
+  add r0, r5, r0;
   cmplw r3, r0;
   bge loc3;
 loc2:
   li r3, 0x1;
   b loc25;
 loc3:
-  stw r3, 348(r31);
-  lwz r0, -30248(r13);
+  stw r3, 352(r31);
+  lis r3, ghiThrottleBufferSize@ha;
+  lwz r0, ghiThrottleBufferSize@l(r3);
   cmpw r30, r0;
   bge loc5;
 loc4:
@@ -257,22 +259,22 @@ loc4:
 loc5:
   mr r30, r0;
 loc6:
-  lwz r0, 404(r31);
+  lwz r0, 408(r31);
   cmpwi r0, 0x0;
   beq loc14;
 loc7:
-  lwz r0, 416(r31);
+  lwz r0, 420(r31);
   cmpwi r0, 0x1;
   bne loc14;
 loc8:
-  lwz r0, 424(r31);
+  lwz r0, 428(r31);
   cmpwi r0, 0x1;
   bne loc14;
 loc9:
   stw r30, 8(r1);
   mr r3, r31;
   mr r5, r28;
-  addi r4, r31, 0x190;
+  addi r4, r31, 0x194;
   addi r6, r1, 0x8;
   bl ghiEncryptorSslDecryptRecv;
   cmpwi r3, 0x1;
@@ -291,14 +293,14 @@ loc13:
   li r5, 0x1;
   li r4, 0x5;
   li r0, 0x0;
-  stw r5, 288(r31);
+  stw r5, 292(r31);
   li r3, 0x3;
-  stw r4, 60(r31);
-  stw r0, 80(r31);
-  stw r5, 340(r31);
+  stw r4, 64(r31);
+  stw r0, 84(r31);
+  stw r5, 344(r31);
   b loc25;
 loc14:
-  lwz r3, 76(r31);
+  lwz r3, 80(r31);
   mr r4, r28;
   mr r5, r30;
   li r6, 0x0;
@@ -307,14 +309,14 @@ loc14:
   mr r4, r3;
   bne loc22;
 loc15:
-  lwz r3, 76(r31);
+  lwz r3, 80(r31);
   bl GOAGetLastError;
   cmpwi r3, -0x38;
   bne loc17;
 loc16:
   li r0, 0x1;
+  stw r0, 344(r31);
   li r3, 0x2;
-  stw r0, 340(r31);
   b loc25;
 loc17:
   cmpwi r3, -0x6;
@@ -330,25 +332,25 @@ loc20:
   b loc25;
 loc21:
   li r4, 0x1;
+  stw r3, 84(r31);
   li r0, 0x5;
-  stw r3, 80(r31);
   li r3, 0x3;
-  stw r4, 288(r31);
-  stw r0, 60(r31);
-  stw r4, 340(r31);
+  stw r4, 292(r31);
+  stw r0, 64(r31);
+  stw r4, 344(r31);
   b loc25;
 loc22:
   cmpwi r4, 0x0;
   bne loc24;
 loc23:
   li r0, 0x1;
+  stw r0, 344(r31);
   li r3, 0x2;
-  stw r0, 340(r31);
   b loc25;
 loc24:
   li r0, 0x0;
-  li r3, 0x0;
   stbx r0, r28, r4;
+  li r3, 0x0;
   stw r4, 0(r29);
 loc25:
   lwz r0, 36(r1);
@@ -380,22 +382,22 @@ loc2:
   li r3, 0x0;
   b loc20;
 loc3:
-  lwz r0, 404(r3);
+  lwz r0, 408(r3);
   cmpwi r0, 0x0;
   beq loc11;
 loc4:
-  lwz r0, 416(r3);
+  lwz r0, 420(r3);
   cmpwi r0, 0x1;
   bne loc11;
 loc5:
-  lwz r0, 424(r3);
+  lwz r0, 428(r3);
   cmpwi r0, 0x1;
   bne loc11;
 loc6:
   li r31, 0x0;
-  mr r5, r4;
   stw r31, 8(r1);
-  addi r4, r3, 0x190;
+  mr r5, r4;
+  addi r4, r3, 0x194;
   addi r7, r1, 0x8;
   bl ghiEncryptorSslEncryptSend;
   cmpwi r3, 0x1;
@@ -412,20 +414,20 @@ loc9:
 loc10:
   li r3, 0x1;
   li r0, 0x5;
-  stw r3, 288(r30);
+  stw r3, 292(r30);
   li r3, -0x1;
-  stw r0, 60(r30);
-  stw r31, 80(r30);
+  stw r0, 64(r30);
+  stw r31, 84(r30);
   b loc20;
 loc11:
-  lwz r3, 76(r3);
+  lwz r3, 80(r3);
   mr r5, r6;
   li r6, 0x0;
   bl send;
   cmpwi r3, -0x1;
   bne loc17;
 loc12:
-  lwz r3, 76(r30);
+  lwz r3, 80(r30);
   bl GOAGetLastError;
   cmpwi r3, -0x6;
   beq loc15;
@@ -439,25 +441,25 @@ loc15:
   li r3, 0x0;
   b loc20;
 loc16:
+  stw r3, 84(r30);
   li r4, 0x1;
   li r0, 0x5;
-  stw r3, 80(r30);
   li r3, -0x1;
-  stw r4, 288(r30);
-  stw r0, 60(r30);
+  stw r4, 292(r30);
+  stw r0, 64(r30);
   b loc20;
 loc17:
   lwz r0, 16(r30);
   cmpwi r0, 0x6;
   bne loc20;
 loc18:
-  lwz r0, 380(r30);
+  lwz r0, 384(r30);
   cmpwi r0, 0x0;
   bne loc20;
 loc19:
-  lwz r0, 364(r30);
+  lwz r0, 368(r30);
   add r0, r0, r3;
-  stw r0, 364(r30);
+  stw r0, 368(r30);
 loc20:
   lwz r0, 36(r1);
   lwz r31, 28(r1);

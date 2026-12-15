@@ -392,7 +392,9 @@ struct qr2_implementation_s {
   qr2_natnegcallback_t nn_callback;        // 0xa0
   qr2_clientmessagecallback_t cm_callback; // 0xa4
   qr2_publicaddresscallback_t pa_callback; // 0xa8
-  gsi_time lastheartbeat;                  // 0xac
+  qr2_clientconnectedcallback_t cc_callback;
+  qr2_denyqr2responsetoipcallback_t der_toip_callback;
+  gsi_time lastheartbeat;
   gsi_time lastka;                         // 0xb0
   int userstatechangerequested;            // 0xb4
   int listed_state;                        // 0xb8

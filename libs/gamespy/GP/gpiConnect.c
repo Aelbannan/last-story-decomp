@@ -349,7 +349,7 @@ static GPResult gpiSendLogin(GPConnection* connection, GPIConnectData* data) {
   } else {
     // GS ID's do not stash the partner ID in the auth challenge to support
     // legacy clients.
-    strcpy(partnerBuffer, "");
+    partnerBuffer[0] = '\0';
   }
 
   if (data->authtoken[0])
@@ -692,7 +692,7 @@ GPResult gpiProcessConnect(GPConnection* connection, GPIOperation* operation,
     } else {
       // GS ID's do not stash the partner ID in the auth challenge to support
       // legacy clients.
-      strcpy(partnerBuffer, "");
+      partnerBuffer[0] = '\0';
     }
 
     if (data->authtoken[0])
@@ -802,13 +802,14 @@ static GPIBool gpiDisconnectCleanupProfile(GPConnection* connection,
   // Even if we cache buddy/block info, free it up to get rid of mem
   // leaks, just don't remove the profile until we save the cache.
   //////////////////////////////////////////////////////////////////
-  if (profile->buddyStatus && iconnection->infoCachingBuddyAndBlockOnly == 0) {
+  if (profile->buddyStatus) {
+    profile->buddyOrBlockCache = GPITrue;
     freeclear(profile->buddyStatus->statusString);
     freeclear(profile->buddyStatus->locationString);
     freeclear(profile->buddyStatus);
   }
-  if (profile->buddyStatusInfo &&
-      iconnection->infoCachingBuddyAndBlockOnly == 0) {
+  if (profile->buddyStatusInfo) {
+    profile->buddyOrBlockCache = GPITrue;
     freeclear(profile->buddyStatusInfo->richStatus);
     freeclear(profile->buddyStatusInfo->gameType);
     freeclear(profile->buddyStatusInfo->gameVariant);
@@ -819,6 +820,8 @@ static GPIBool gpiDisconnectCleanupProfile(GPConnection* connection,
     }
     freeclear(profile->buddyStatusInfo);
   }
+  if (profile->blocked)
+    profile->buddyOrBlockCache = GPITrue;
 
   freeclear(profile->authSig);
   freeclear(profile->peerSig);
@@ -829,7 +832,7 @@ static GPIBool gpiDisconnectCleanupProfile(GPConnection* connection,
   //    (we only cache buddies/blocked and the user is not a buddy or a block)
   if ((!profile->cache) ||
       (iconnection->infoCachingBuddyAndBlockOnly == GPITrue &&
-       profile->buddyStatus == 0 && profile->buddyStatusInfo == 0)) {
+       profile->buddyOrBlockCache == GPIFalse)) {
     gpiRemoveProfile(connection, profile);
     return GPIFalse;
   }
@@ -880,16 +883,6 @@ void gpiDisconnect(GPConnection* connection, GPIBool tellServer) {
       iconnection->cmSocket = INVALID_SOCKET;
     }
 
-    if (/*iconnection->peerSocket != INVALID_SOCKET*/
-        gsUdpEngineIsInitialized()) {
-      // shutdown(iconnection->peerSocket, 2);
-      // closesocket(iconnection->peerSocket);
-      // iconnection->peerSocket = INVALID_SOCKET;
-      gsUdpEngineRemoveMsgHandler(iconnection->mHeader);
-      if (gsUdpEngineNoMoreMsgHandlers() && gsUdpEngineNoApp())
-        gsUdpEngineShutdown();
-    }
-
     // We're disconnected.
     //////////////////////
     iconnection->connectState = GPI_DISCONNECTED;
@@ -898,6 +891,16 @@ void gpiDisconnect(GPConnection* connection, GPIBool tellServer) {
     ///////////////////////////////////
     iconnection->userid = 0;
     iconnection->profileid = 0;
+  }
+
+  if (/*iconnection->peerSocket != INVALID_SOCKET*/
+      gsUdpEngineIsInitialized()) {
+    // shutdown(iconnection->peerSocket, 2);
+    // closesocket(iconnection->peerSocket);
+    // iconnection->peerSocket = INVALID_SOCKET;
+    gsUdpEngineRemoveMsgHandler(iconnection->mHeader);
+    if (gsUdpEngineNoMoreMsgHandlers() && gsUdpEngineNoApp())
+      gsUdpEngineShutdown();
   }
 
   // freeclear all the memory.

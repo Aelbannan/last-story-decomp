@@ -378,8 +378,8 @@ GPResult gpiRecvToBuffer(GPConnection* connection, SOCKET sock,
       buffer = (char*)gsirealloc(buffer, (unsigned int)size + 1);
       if (buffer == NULL)
         Error(connection, GP_MEMORY_ERROR, "Out of memory.");
-      inputBuffer->size = size;
       inputBuffer->buffer = buffer;
+      inputBuffer->size = size;
     }
 
     // Read from the network.

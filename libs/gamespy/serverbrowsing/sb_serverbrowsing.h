@@ -84,7 +84,7 @@ typedef void (*SBConnectToServerCallback)(ServerBrowser sb,
                                           void* instance);
 
 // Maximum length for the SQL filter string
-#define MAX_FILTER_LEN 256
+#define MAX_FILTER_LEN 512
 
 // Version defines for query protocol
 #define QVERSION_GOA 0

@@ -698,6 +698,7 @@ static int get_sockaddrin(const char* host, int port, struct sockaddr_in* saddr,
                           struct hostent** savehent) {
   struct hostent* hent = NULL;
 
+  memset(saddr, 0, sizeof(struct sockaddr_in));
   saddr->sin_family = AF_INET;
   saddr->sin_port = htons((unsigned short)port);
   if (host == NULL)
@@ -868,7 +869,7 @@ static void qr_build_partial_query_reply(qr2_t qrec, qr2_buffer_t buf,
   if (keytype == key_player ||
       keytype == key_team) // need to add the player/team counts
   {
-    if (AVAILABLE_BUFFER_LEN(buf) < sizeof(cttemp))
+    if (AVAILABLE_BUFFER_LEN(buf) < (int)sizeof(cttemp))
       return; // no more space
     playerteamcount = qrec->playerteam_count_callback(keytype, qrec->udata);
     cttemp = htons((unsigned short)playerteamcount);

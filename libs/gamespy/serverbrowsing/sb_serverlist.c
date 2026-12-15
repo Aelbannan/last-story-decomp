@@ -334,9 +334,11 @@ void SBServerListInit(SBServerList* slist, const char* queryForGamename,
   slist->state = sl_disconnected;
   SBAllocateServerList(slist);
   SBRefStrHash(slist); // make sure it's initialized
-  strcpy(slist->queryforgamename, queryForGamename);
-  strcpy(slist->queryfromgamename, queryFromGamename);
-  strcpy(slist->queryfromkey, queryFromKey);
+  strncpy(slist->queryforgamename, queryForGamename,
+          sizeof(slist->queryforgamename));
+  strncpy(slist->queryfromgamename, queryFromGamename,
+          sizeof(slist->queryfromgamename));
+  strncpy(slist->queryfromkey, queryFromKey, sizeof(slist->queryfromkey));
   slist->ListCallback = callback;
   slist->MaploopCallback = NULL; // populate when requested
   assert(callback != NULL);
@@ -395,7 +397,7 @@ static SBError ServerListConnect(SBServerList* slist) {
 
   masterIndex = StringHash(slist->queryforgamename, NUM_MASTER_SERVERS);
   if (SBOverrideMasterServer != NULL)
-    strcpy(masterHostname, SBOverrideMasterServer);
+    strncpy(masterHostname, SBOverrideMasterServer, sizeof(masterHostname));
   else // use the default format...
     sprintf(masterHostname, "%s.ms%d." GSI_DOMAIN_NAME, slist->queryforgamename,
             masterIndex);
@@ -557,7 +559,7 @@ SBError SBServerListConnectAndQuery(SBServerList* slist, const char* fieldList,
   if (strlen(fieldList) > MAX_FIELD_LIST_LEN)
     return sbe_paramerror;
 
-  if (strlen(serverFilter) > MAX_FILTER_LEN)
+  if (strlen(serverFilter) > MAX_FILTER_LEN - 1)
     return sbe_paramerror;
 
   err = ServerListConnect(slist);
