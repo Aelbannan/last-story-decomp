@@ -2090,5 +2090,40 @@ db/db_console.cpp:
 db/db_assert.cpp:
 	.text       start:0x80724BE0 end:0x80725048
 
+ut/ut_list.cpp:
+	.text       start:0x80725050 end:0x80725170
+
+ut/ut_LinkList.cpp:
+	.text       start:0x80725170 end:0x80725300
+
+ut/ut_TagProcessorBase.cpp:
+	.text       start:0x80725300 end:0x80725C54
+
+ut/ut_IOStream.cpp:
+	.text       start:0x80725C60 end:0x80725C8C
+	.ctors      start:0x8072D420 end:0x8072D424
+
+ut/ut_FileStream.cpp:
+	.text       start:0x80725C90 end:0x80725D9C
+	.ctors      start:0x8072D424 end:0x8072D428
+
+ut/ut_DvdFileStream.cpp:
+	.text       start:0x80725DA0 end:0x807263DC
+	.ctors      start:0x8072D428 end:0x8072D42C
+
+ut/ut_DvdLockedFileStream.cpp:
+	.text       start:0x807263E0 end:0x807267CC
+	.ctors      start:0x8072D42C end:0x8072D430
+
 ut/ut_CharWriter.cpp:
-	.text       start:0x80727540 end:0x80727E4C
+	.text       start:0x807267D0 end:0x80727E4C
+
+ut/ut_TextWriterBase.cpp:
+	.text       start:0x80727E50 end:0x8072D204
+	.ctors      start:0x8072D430 end:0x8072D434
+
+math/math_triangular.cpp:
+	.text       start:0x8072D210 end:0x8072D280
+
+math/math_types.cpp:
+	.text       start:0x8072D280 end:0x8072D2A0

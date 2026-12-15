@@ -274,6 +274,14 @@ cflags_nw4r_vendored = [
     "-i libs/nw4r/include",
 ]
 
+cflags_nw4r_ut_vendored = [
+    *cflags_rvl_sdk,
+    "-ipa file",
+    "-fp_contract off",
+    "-i libs/nw4r/include/nw4r/ut/ss",
+    "-i libs/nw4r/include",
+]
+
 # GameSpy flags (mkw build: Wii/1.5, C99)
 cflags_gamespy = [
     *cflags_rvl_sdk,
@@ -1111,7 +1119,17 @@ config.libs.append({
         Object(NonMatching, "snd/snd_ExternalSoundPlayer.cpp"),
         Object(NonMatching, "snd/snd_Sound3DManager.cpp"),
         Object(NonMatching, "snd/snd_debug.cpp"),
-        Object(NonMatching, "ut/ut_CharWriter.cpp"),
+        Object(NonMatching, "ut/ut_CharWriter.cpp", cflags=cflags_nw4r_ut_vendored),
+        Object(NonMatching, "ut/ut_TextWriterBase.cpp", cflags=cflags_nw4r_ut_vendored),
+        Object(NonMatching, "ut/ut_list.cpp", cflags=cflags_nw4r_ut_vendored),
+        Object(NonMatching, "ut/ut_LinkList.cpp", cflags=cflags_nw4r_ut_vendored),
+        Object(NonMatching, "ut/ut_TagProcessorBase.cpp", cflags=cflags_nw4r_ut_vendored),
+        Object(NonMatching, "ut/ut_IOStream.cpp", cflags=cflags_nw4r_ut_vendored),
+        Object(NonMatching, "ut/ut_FileStream.cpp", cflags=cflags_nw4r_ut_vendored),
+        Object(NonMatching, "ut/ut_DvdFileStream.cpp", cflags=cflags_nw4r_ut_vendored),
+        Object(NonMatching, "ut/ut_DvdLockedFileStream.cpp", cflags=cflags_nw4r_ut_vendored),
+        Object(NonMatching, "math/math_triangular.cpp"),
+        Object(NonMatching, "math/math_types.cpp"),
     ],
 })
 config.libs.append({
