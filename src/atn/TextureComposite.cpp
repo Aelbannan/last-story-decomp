@@ -14,7 +14,8 @@ TextureComposite* TextureComposite::Destroy(int flag) {
                 if (slot != 0) {
                     if (slot != 0) {
                         if (slot->mEntry != 0) {
-                            slot->mField = slot->mField - slot->mField;
+                            int value = slot->mField;
+                            slot->mField = value + (-value);
                             ::operator delete(slot->mEntry);
                         }
                     }

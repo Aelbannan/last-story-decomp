@@ -7,7 +7,7 @@ namespace atn {
 
 struct D2A_DataAnim {
     unsigned char mPad00[4]; // +0x00
-    int mField04;            // +0x04
+    float mField04;          // +0x04
     float mField08;          // +0x08
     float mField0C;          // +0x0C
 };

@@ -10,7 +10,7 @@ struct TextureCompositeEntry {
 
 struct TextureCompositeSlot {
     TextureCompositeEntry* mEntry;
-    int mField;
+    volatile int mField;
 };
 
 class TextureComposite {

@@ -5,6 +5,25 @@ extern "C" const char lbl_8073113C[];
 extern "C" float lbl_80880998;  // 0.0f
 extern "C" float lbl_8088099C;  // 0.5f
 
+struct CurveChildHolder {
+    atn::Curve* mField00;
+    atn::Curve* mField04;
+};
+
+extern "C" void fn_8005C594(atn::Curve*, int);
+
+extern "C" void fn_8005C534(CurveChildHolder* obj) {
+    if (obj != 0) {
+        if (&obj->mField04 != 0) {
+            fn_8005C594(obj->mField04, 1);
+        }
+        if (obj != 0) {
+            fn_8005C594(obj->mField00, 1);
+        }
+        ::operator delete(obj);
+    }
+}
+
 namespace atn {
 
 Curve* SinusCurve::Integral() {
