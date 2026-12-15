@@ -1,0 +1,82 @@
+gs-blockers wiring (GameSpy blockers from gs-finish 3655966)
+Base: 74b749d. Committed in this change: arith.h inline abs, gt2Main.c reorder.
+Coordinator-owned files below were applied locally for verification, then REVERTED.
+Apply the exact edits below.
+
+== 1. gti2GetResponse (fn_806E93E0, 0x1F0) ==
+Committed header fix (libs/PowerPC_EABI_Support/include/PowerPC_EABI_Support/MSL_C/MSL_Common/arith.h:11):
+  -int abs(int __x);
+  +static inline int abs(int __x) { int __mask = __x >> 31; return (__x ^ __mask) - __mask; }
+Effect (report.json, rename applied): 95.32% -> 99.76%. Only function changed
+project-wide (full-report diff vs baseline header: 1 diff, zero regressions;
+only abs() caller in tree is gt2Auth.c, no TU defines abs/labs).
+Remaining diff (4 insns, objdiff): target xor r4,r4,r3 / srawi r3,r4,31 /
+xor r4,r3,r4 / subf r4,r3,r4 (value r4, mask r3); ours value r3, mask r4.
+124 insns identical. 6 attempts used: (1) inline ternary pristine 99.68,
+(2) named temps keyValue-first + inline 99.68, (3) macro abs + temps 99.68,
+(4) swapped xor operands 97.94, (5) explicit (v^mask)-mask temps 99.76,
+(6) header mask-form inline + pristine source 99.76 (shipped). Cap reached;
+needs compiler-intrinsic/alloc decision beyond scope. gt2Auth.c is pristine.
+
+config/SLSEXJ/symbols.txt rename:
+-fn_806E93E0 = .text:0x806E93E0; // type:function size:0x1F0
++gti2GetResponse = .text:0x806E93E0; // type:function size:0x1F0
+(GT2ChallengeKey data rename already on main.)
+
+== 2. gt2CloseSocket: previous pairing was WRONG ==
+gs_matches_v3 paired target fn_80547DC4 (52B) with ref gt2CloseSocket by insn
+shape only. Target 0x80547DC4 calls fn_80139560 (0x930B) + fn_80145334
+(0x26A4B) — big game functions, not gt2 helpers. It is NOT gt2CloseSocket.
+Real target gt2CloseSocket = fn_806EA850 (0x44 = 68B) in the gap between
+gt2Connection split end (0x806EA834) and gt2Main split start (0x806EA8A0):
+it inlines gt2CloseAllConnectionsHard (lis HardMap; lwz r3,12(r3); li r5,0;
+bl TableMapSafe) then bl gti2CloseSocket.
+Committed source fix (libs/gamespy/gt2/gt2Main.c): moved
+gt2CloseConnectionHard + gti2CloseAllConnectionsHardMap +
+gt2CloseAllConnectionsHard definitions above gt2CloseSocket, so MWCC
+-inline auto inlines Hard into CloseSocket and CloseConnectionHard into
+HardMap. Compiled gt2CloseSocket is then instruction-identical to target
+fn_806EA850 (68B, incl. scheduling); standalone gt2CloseAllConnectionsHard
+still emitted. With wiring below applied locally: gt2CreateSocket 100.0,
+gt2CloseSocket 100.0, all other gt2Main funcs 100.0 (no regressions).
+Note: gt2CreateAdHocSocket (li r8,3) has no standalone target home and no
+callers in tree (dead-stripped/inlined in target); it stays unmatched.
+
+config/SLSEXJ/splits.txt:
+-gt2/gt2Main.c:
+-	.text       start:0x806EA8A0 end:0x806EAD00
++gt2/gt2Main.c:
++	.text       start:0x806EA834 end:0x806EAD00
+
+config/SLSEXJ/symbols.txt:
+-gt2CloseSocket = .text:0x80547DC4; // type:function size:0x34
++fn_80547DC4 = .text:0x80547DC4; // type:function size:0x34
+-fn_806EA840 = .text:0x806EA840; // type:function size:0x8
+-fn_806EA850 = .text:0x806EA850; // type:function size:0x44
++gt2CreateSocket = .text:0x806EA840; // type:function size:0x8
++gt2CloseSocket = .text:0x806EA850; // type:function size:0x44
+
+== 3. FIFOClear (fn_80097BF4, 20B): false match, no splits carve ==
+Target fn_80097BF4 (li r0,0; stw r0,4(r3); stw r0,0(r3); stw r0,8(r3); blr)
+has ZERO callers in the whole target binary and sits in unrelated game code
+(auto_03_80084FD8_text, ~1.9MB from sb_queryengine split 0x806FDCA0). It is
+another TU's 5-insn zero-a-struct helper, not sb_queryengine's FIFOClear.
+Real FIFOClear is fully inlined everywhere in target, as in our build:
+SBEngineCleanup/SBEngineHaltUpdates/SBQueryEngineRemoveServerFromFIFOs all
+100.0 paired. Attempt (1 used): dropping `static` emits FIFOClear (T) with
+body byte-identical to fn_80097BF4 and callers unchanged at baseline
+(-inline auto still inlines callsites) — but it earns no pairing (different
+unit) and deviates from vendored source, so REVERTED to pristine static.
+Decision: no splits carve, no rename. Keep fn_80097BF4 for its true TU when
+decompiled. sb_queryengine.c unchanged. (QEStartQuery 99.99 is pre-existing,
+unrelated.)
+
+== Verification (final tree, coordinator files reverted) ==
+- py configure.py: OK
+- py -m ninja: build/SLSEXJ/main.dol OK (sha1 check passed)
+- py tools/clean_tier.py --check: 0 dirty (149 clean, 0 dirty)
+- report.json GameSpy paired funcs: all 100% except pre-existing qr2
+  (get_sockaddrin 66.72, qr_build_partial_query_reply 95.92,
+  qr_build_split_query_reply 99.98) and QEStartQuery 99.99 — all present
+  before this change. With local wiring above: gti2GetResponse 99.76,
+  gt2CreateSocket/gt2CloseSocket 100.0.
