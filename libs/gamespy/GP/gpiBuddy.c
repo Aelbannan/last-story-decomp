@@ -622,6 +622,11 @@ GPResult gpiProcessRecvBuddyList(GPConnection* connection, const char* input) {
     profile->buddyStatus->buddyIndex = iconnection->profileList.numBuddies++;
     profile->buddyStatus->status = GP_OFFLINE;
 #endif
+
+    if (profileid <= 0)
+      Error(connection, GP_PARAMETER_ERROR, "Invalid profile.");
+    if (gpiGetProfile(connection, profileid, &profile))
+      profile->blockListCount = 0;
   }
 
   return GP_NO_ERROR;

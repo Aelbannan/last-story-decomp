@@ -1247,7 +1247,7 @@ GPResult gpSetBuddyAddr(GPConnection* connection, int index,
     Error(connection, GP_PARAMETER_ERROR, "Invalid index.");
 
   if (buddyIp == 0 || buddyPort == 0)
-    Error(connection, GP_PARAMETER_ERROR, "Invalid IP and port");
+    Error(connection, GP_PARAMETER_ERROR, "Invalid profile container");
   if (profile->buddyStatusInfo) {
     profile->buddyStatusInfo->buddyIp = buddyIp;
     profile->buddyStatusInfo->buddyPort = buddyPort;
