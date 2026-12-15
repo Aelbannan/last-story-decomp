@@ -33,6 +33,7 @@ struct MapPartsEfpPart {
 class MapPartsEfp : public MapPartsBase {
 public:
     MapPartsEfp(atn::Task* parent, int field48, atn::CsvTab* csv);
+    static MapPartsEfp* Create(atn::Task* parent, int field48, atn::CsvTab* csv);
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();

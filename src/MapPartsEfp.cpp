@@ -8,6 +8,8 @@ extern "C" int rand(void);
 extern "C" const char lbl_807569FC[];
 extern "C" const float lbl_808870D0;
 extern "C" const float lbl_808870D4;
+extern "C" MapPartsEfp* fn_80084320(unsigned int size, int align, const char* file,
+                                    const char* func, int line);
 extern "C" void fn_80232B7C(MapPartsEfp* target, int flag);
 extern "C" int fn_80239D58(gmk::PlayEffectGlobal* global, MapPartsEfp* target, int flag);
 extern "C" void fn_8023A8B4(gmk::PlayEffectGlobal* global, MapPartsEfpPart* part,
@@ -21,20 +23,32 @@ MapPartsEfp::MapPartsEfp(atn::Task* parent, int field48, atn::CsvTab* csv)
     mField60 = 0;
     mField64 = 0;
     mField68 = 0;
+    fn_8023780C(&mField50, fn_8005B9CC(csv));
     const char* name = fn_8005B9CC(csv);
-    fn_8023780C(&mField50, name);
-    name = fn_8005B9CC(csv);
     if (strcmp(name, lbl_807569FC + 1) == 0) {
         mField60 = 0;
     } else if (strcmp(name, lbl_807569FC + 6) == 0) {
+        int value = 1;
         mField60 = 1;
-        mField64 = 1;
-        if (atoi(name) >= 1) {
-            mField64 = atoi(name);
+        if (atoi(fn_8005B9CC(csv)) >= 1) {
+            value = atoi(fn_8005B9CC(csv));
         }
+        mField64 = value;
     } else if (strcmp(name, lbl_807569FC + 13) == 0) {
         mField60 = 2;
     }
+}
+
+MapPartsEfp* MapPartsEfp::Create(atn::Task* parent, int field48, atn::CsvTab* csv) {
+    MapPartsEfp* result;
+    if (parent != 0) {
+        const char* nameBase = lbl_807569FC;
+        result = new (fn_80084320(0x70, 0xC, nameBase, nameBase, 0))
+            MapPartsEfp(parent, field48, csv);
+    } else {
+        result = 0;
+    }
+    return result;
 }
 
 bool MapPartsEfp::Query() {
