@@ -1931,8 +1931,11 @@ ghttp/ghttpEncryption.c:
 ghttp/ghttpPost.c:
 	.text       start:0x806F46F0 end:0x806F47B0
 
+gstats/gbucket.c:
+	.text       start:0x806F7560 end:0x806F87A0
+
 gstats/gstats.c:
-	.text       start:0x806F8A80 end:0x806F8B00
+	.text       start:0x806F87A0 end:0x806FB650
 
 serverbrowsing/sb_crypt.c:
 	.text       start:0x806FD860 end:0x806FDCA0
@@ -1940,8 +1943,14 @@ serverbrowsing/sb_crypt.c:
 serverbrowsing/sb_queryengine.c:
 	.text       start:0x806FDCA0 end:0x806FE7B0
 
+serverbrowsing/sb_server.c:
+	.text       start:0x806FE7B0 end:0x806FF5D0
+
 serverbrowsing/sb_serverbrowsing.c:
 	.text       start:0x806FFBD0 end:0x806FFBE0
+
+serverbrowsing/sb_serverlist.c:
+	.text       start:0x806FFF60 end:0x80703D00
 
 snd/snd_AxManager.cpp:
 	.text       start:0x80703D00 end:0x807052FC
