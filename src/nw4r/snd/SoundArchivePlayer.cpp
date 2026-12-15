@@ -80,7 +80,7 @@ u32 SoundArchivePlayer::GetRequiredStrmBufferSize(const SoundArchive* arc) {
 }
 
 const SoundArchive& SoundArchivePlayer::GetSoundArchive() const {
-    (void)(mSoundArchive != NULL ||
+    (void)(mSoundArchive ||
            (SAP_PANIC(691, MSG_SETUP_NOT_COMPLETED), 0));
     return *mSoundArchive;
 }

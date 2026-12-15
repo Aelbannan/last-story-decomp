@@ -155,7 +155,8 @@ public:
     SoundPlayer& GetSoundPlayer(u32 idx) {
         if (idx >= mSoundPlayerCount) {
             nw4r::db::Panic(lbl_80762810, 697,
-                            lbl_80762810 + MSG_PLAYER_ID_RANGE, idx, 0);
+                            lbl_80762810 + MSG_PLAYER_ID_RANGE, idx, 0,
+                            mSoundPlayerCount);
         }
         return mSoundPlayers[idx];
     }
