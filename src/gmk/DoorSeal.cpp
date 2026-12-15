@@ -33,6 +33,13 @@ bool DoorSeal::Query() {
     return false;
 }
 
+int DoorSeal::Slot12() {
+    if (mState == 1) {
+        return (int)&mFieldF4;
+    }
+    return (int)&mField4C4;
+}
+
 void DoorSeal::Draw() {
     if (gPlayEffectDrawGlobal__3gmk->mField18 != 0) {
         if (Slot12() != 0) {

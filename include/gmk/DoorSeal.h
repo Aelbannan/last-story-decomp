@@ -41,6 +41,7 @@ public:
     virtual bool Query();
     virtual void Draw();
     virtual bool Slot5();
+    virtual int Slot12();
     virtual void Slot26(int arg);
 
 private:
