@@ -16,8 +16,14 @@ Sections:
 Event/Actor.cpp:
 	.text       start:0x8000E820 end:0x8000EE8C
 
+Event/Puppeteer.cpp:
+	.text       start:0x80013CB0 end:0x80013D60
+
 atn/LH_BinaryDtor.cpp:
 	.text       start:0x80014798 end:0x800147F0
+
+AIManager.cpp:
+	.text       start:0x8001482C end:0x800149E4
 
 std/runtime_error.cpp:
 	.text       start:0x8001A268 end:0x8001A2DC
@@ -160,6 +166,9 @@ AI/Script/AI_sword_guard01.cpp:
 
 AI/Script/AI_return_guard01.cpp:
 	.text       start:0x8003CBE0 end:0x8003CDB0
+
+AreaEffConfig.cpp:
+	.text       start:0x80041C4C end:0x80041D44
 
 atn/LH_EfpDtor.cpp:
 	.text       start:0x800440DC end:0x80044134
