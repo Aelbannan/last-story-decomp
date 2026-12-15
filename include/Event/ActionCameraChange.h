@@ -65,5 +65,6 @@ extern Event::ChangeMgr* lbl_8087F540;
 extern Event::ChangeGlobal* lbl_8087EF70;
 extern Event::ChangeGlobal2* lbl_8087EE98;
 extern float lbl_80887ED4;
+extern float lbl_80887ED4;
 
 #endif  // EVENT_ACTIONCAMERACHANGE_H

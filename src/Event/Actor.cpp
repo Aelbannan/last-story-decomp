@@ -5,7 +5,7 @@ extern "C" int memcmp(const char* lhs, const char* rhs, int length);
 extern "C" void fn_8014F4FC(Event::ActorInner* inner, int field0, int field4);
 extern "C" void fn_800D2338(Event::ActorObject* object);
 extern "C" int fn_8014FAD0(Event::ActorInner* inner);
-extern "C" int fn_8008B140(Event::ActorInner* inner);
+extern "C" int CheckEffectActive__3gmkFPQ23atn4Task(Event::ActorInner* inner);
 extern "C" Event::ActorEquipContext* fn_8000D9E8();
 extern "C" Event::ActorEquipContext* fn_8000D9F0(Event::ActorEquipContext* context);
 extern "C" Event::ActorObject* fn_8000DDA0(Event::ActorField4* chara, Event::ActorEquipContext* context);
@@ -144,9 +144,9 @@ void Actor::vfunc1() {
     case 7:
     case 1:
         if (flag != 0) {
-            for (int i = 0; i < mEntryCount;) {
-                fn_8014F4FC(mObject->mInner, mEntries[i].mField0, mEntries[i].mField4);
-                i++;
+            for (int i = 0; i < mEntryCount; i++) {
+                ActorEquipEntry* entry = &mEntries[i];
+                fn_8014F4FC(mObject->mInner, entry->mField0, entry->mField4);
             }
             fn_800D2338(mObject);
             mObject = 0;
@@ -166,14 +166,13 @@ void Actor::vfunc1() {
 }
 
 int Actor::vfunc2() {
-    int state = mState;
-    if (state == 6) {
+    if (mState == 6) {
         return 1;
     }
     if (mObject == 0) {
         return 1;
     }
-    switch (state) {
+    switch (mState) {
     case 7:
     case 1:
         if ((mObject->mInner->mFlags & 2) == 2) {
@@ -185,10 +184,10 @@ int Actor::vfunc2() {
         }
         return 0;
     case 3:
-        if (fn_8008B140(mObject->mInner) == 0) {
-            return 1;
+        if (CheckEffectActive__3gmkFPQ23atn4Task(mObject->mInner) != 0) {
+            return 0;
         }
-        return 0;
+        return 1;
     case 4:
         return 1;
     default:

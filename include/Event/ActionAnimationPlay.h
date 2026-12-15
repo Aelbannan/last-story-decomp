@@ -1,18 +1,73 @@
-// Auto-generated scaffold for Event::ActionAnimationPlay
-// primary vtable: 0x807955F8  (2 virtuals)
-// base:    atn::SingletonNoStatic<Event::ActionAnimationPlay>
 #pragma once
-#ifndef SCAFFOLD_EVENT_ACTIONANIMATIONPLAY
-#define SCAFFOLD_EVENT_ACTIONANIMATIONPLAY
+#ifndef EVENT_ACTIONANIMATIONPLAY_H
+#define EVENT_ACTIONANIMATIONPLAY_H
 
 #include "atn/SingletonNoStatic_Event/ActionAnimationPlay_.h"
 
 namespace Event {
+
+struct AnimationPlayChain {
+    unsigned char mReserved[8];
+    AnimationPlayChain* mNext;
+};
+
+struct AnimationPlayEntry {
+    int mType;
+    union {
+        int mValue;
+        float mFloatValue;
+    };
+};
+
+struct AnimationPlayParam {
+    unsigned char mReserved0[8];
+    AnimationPlayChain* mNext;
+    unsigned char mReservedC[0xC];
+    int mField18;
+    int mField1C;
+    unsigned char mReserved20[0xC];
+    AnimationPlayEntry* mEntries;
+    int mCount;
+};
+
+struct AnimationPlaySub {
+    unsigned char pad0[0x48];
+    float fieldA0;
+    unsigned char pad4C[0x58];
+    int fieldFC;
+    float field100;
+    float field104;
+};
+
+struct AnimationPlayObject {
+    unsigned char pad0[0x38];
+    unsigned int mFlags;
+    unsigned char pad3C[0x1C];
+    AnimationPlaySub mSub;
+};
+
+struct AnimationPlayItem {
+    unsigned char pad0[0x14];
+    int mId;
+    AnimationPlayObject* mObject;
+    int mState;
+};
+
+struct AnimationPlayRoot {
+    unsigned char pad0[0xD4];
+    AnimationPlayItem* mItems;
+    int mItemCount;
+};
+
 class ActionAnimationPlay : public atn::SingletonNoStatic_Event::ActionAnimationPlay_ {
 public:
-    virtual void vfunc0();  // slot 0 0x8055E258
-    virtual void vfunc1();  // slot 1 0x8055E354
+    virtual int vfunc0(AnimationPlayParam* param);
+    virtual int vfunc1(AnimationPlayParam* param, int mode);
 };
+
+extern float lbl_80887EB8;
+extern float lbl_80887EB4;
+
 }  // namespace Event
 
-#endif  // SCAFFOLD_EVENT_ACTIONANIMATIONPLAY
+#endif

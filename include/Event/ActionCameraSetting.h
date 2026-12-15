@@ -16,9 +16,9 @@ struct SettingParamValue {
 
 struct SettingNode {
     unsigned char pad0[0x10];
-    unsigned int field10;
+    int field10;
     unsigned char pad14[4];
-    unsigned int field18;
+    int field18;
     int field1C;
     unsigned char pad20[0xC];
     SettingParamValue* values;

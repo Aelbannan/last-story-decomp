@@ -12,7 +12,7 @@ extern float lbl_80887ED0;
 extern float lbl_80887EB8;
 
 namespace Event {
-static MessagePrintEntry* GetEntry(MessagePrintParam* param, int index) {
+static inline MessagePrintEntry* GetEntry(MessagePrintParam* param, int index) {
     return param->mCount > index ? &param->mEntries[index] : 0;
 }
 
@@ -46,7 +46,7 @@ int ActionMessagePrint::vfunc1(MessagePrintParam* param, int mode) {
             }
         }
         int flags = entry7 == 0 ? 1 : 0x1000001;
-        fn_8054154C(root, entry0, text, entry4, entry5, entry6, flags, (float)param->mPosX, (float)param->mPosY, pointX, pointY);
+        fn_8054154C(root, entry0, text, entry4, entry5, entry6, flags, (float)param->mPosX, (float)(param->mPosY - param->mPosX), pointX, pointY);
     }
     return 0;
 }
