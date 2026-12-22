@@ -5,6 +5,7 @@
 #ifndef SCAFFOLD_GAMEBGM
 #define SCAFFOLD_GAMEBGM
 
+#include "atn/Bgm.h"
 #include "atn/Task.h"
 
 struct GameBgmSub {
@@ -27,6 +28,17 @@ public:
 private:
     int mField48;
     GameBgmMember mMembers[2];
+
+public:
+    int GetNumber() const { return mUnk84 != 0 ? mUnkC4 : mUnk8C; }
+
+    atn::Bgm* mUnk74[2];            // +0x74
+    unsigned char mUnk7C[8];        // +0x7C
+    int mUnk84;                     // +0x84
+    int mUnk88;                     // +0x88
+    int mUnk8C;                     // +0x8C
+    unsigned char mUnk90[0x34];     // +0x90
+    int mUnkC4;                     // +0xC4
 };
 
 #endif  // SCAFFOLD_GAMEBGM

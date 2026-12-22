@@ -22,6 +22,14 @@ class NodeChunk;
 class Scene;
 class ShaderLod;
 struct ModelNodeCallbackContext;
+class ModelBase;
+
+}  // namespace atn
+
+// Node number of a node ID in one level of detail, -1 if there is none.
+extern "C" int fn_800928B0(const atn::ModelBase* model, unsigned int nodeId, int lodNo);
+
+namespace atn {
 
 // Drawable model without motions, sizeof 0x214 (allocated at 0x8043F028).
 // Vtable 0x807788D0, constructor 0x8008A4E0, destructor 0x8008A76C.
@@ -79,6 +87,12 @@ public:
     virtual void VFunc05();                        // slot 5, 0x800902BC: empty
     virtual int VFunc06();                         // slot 6, 0x8008B96C: returns 0; Model: is a motion loading
     virtual void VFunc07();                        // slot 7, 0x8008B974: empty; Model: allocates motion buffers
+
+    // Out of line at 0x80551D94.
+    Matrix3x4* GetNodeMtx(unsigned int nodeId) {
+        int nodeNo = fn_800928B0(this, nodeId, 0);
+        return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo];
+    }
 
     unsigned int mAttributes;             // +0x004: ATTRIBUTE_FLAG bits
     Unk008 mUnk008;                       // +0x008

@@ -1,8 +1,11 @@
 #include "AIManager.h"
-#include "Event/ActionGameSetting.h"
 
 namespace atn {
 class Mindows;
+}
+
+namespace Event {
+struct GameSettingState;
 }
 
 extern "C" {

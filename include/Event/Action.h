@@ -1,55 +1,127 @@
-// Auto-generated scaffold for Event::Action
-// primary vtable: 0x80793AB8  (2 virtuals)
-// base:    Event::Node
 #pragma once
-#ifndef SCAFFOLD_EVENT_ACTION
-#define SCAFFOLD_EVENT_ACTION
+#ifndef EVENT_ACTION_H
+#define EVENT_ACTION_H
 
 #include "Event/Node.h"
-#include "Event/PoseData.h"
+#include "atn/Matrix3x4.h"
+#include "atn/Vector3.h"
+#include "std/vector.h"
+
+namespace atn {
+class SoundCore;
+}
 
 namespace Event {
-struct ActionEntry {
-    int mType;
-    int mValue;
+
+class Channel;
+class Cut;
+class Section;
+class Sequence;
+
+// Part of a Cut. The class name is in the RTTI; mUnk10 names the actor or the camera its actions work on.
+class Channel : public Node {
+public:
+    Cut* mCut;   // +0x08
+    int mUnk0C;  // +0x0C
+    int mUnk10;  // +0x10
 };
-struct ActionOwnedArrayCore {
-    ActionEntry* mEntries;
-    int mCount;
-    ~ActionOwnedArrayCore() {
-        if (mEntries != 0) {
-            mCount = mCount - (int)(mCount - mCount + mCount);
-            ::operator delete(mEntries);
-        }
+
+// One command of an event sequence, sizeof 0x40 (allocated at 0x8053A514, constructor 0x8053770C).
+// The chain of owners is Section, Channel, Cut, Sequence.
+class Action : public Node {
+public:
+    // Type of a parameter: the constructor of an empty one sets 40.
+    struct Param {
+        Param() : mType(40), mInt(0) {}
+
+        int mType;  // +0x00
+        union {
+            int mInt;      // +0x04
+            float mFloat;  // +0x04
+        };
+    };
+
+    // Nested type name from the RSO. One key of the curve that 0x8053A2EC evaluates.
+    struct ForcePoint {
+        float mRate;   // +0x00: position in the action, 0 to 1
+        float mForce;  // +0x04
+    };
+
+    // State that ActionCheck keeps in mWork.
+    struct CheckState {
+        unsigned int mCount : 16;
+        unsigned int mFrame : 14;
+        unsigned int mDone : 1;
+        unsigned int mSide : 1;
+    };
+
+    // Free for the ActionProcessor of this action.
+    union Work {
+        int mInt;
+        atn::SoundCore* mSound;
+        CheckState mCheck;
+    };
+
+    Action(Section* section, int index);
+    virtual ~Action();
+    virtual void vfunc1(int index, int value);
+
+    Channel* fn_805381A4();
+    Channel* fn_805381B0();
+    Cut* fn_805381BC();
+    Sequence* fn_805381CC();
+    Sequence* fn_805381E0();
+    atn::Vector3 fn_805381F4(int index);
+    atn::Vector3 fn_805382C0(int index);
+    atn::Vector3 fn_805384D0(int index);
+    atn::Matrix3x4* fn_805389BC(int index);
+    atn::Vector3 fn_80538B1C(int index);
+    atn::Vector3 fn_80538C18(int index);
+    void fn_80538CE4(int index, const atn::Vector3& value);
+    void fn_80538DC8(int index);
+    void fn_80538FD8(int index);
+    int fn_805391E8(unsigned int id);
+    Param* fn_805392C0(unsigned int id);
+    Param* fn_80539334(unsigned int id);
+    float fn_805393A8(int frame);
+    float fn_8053A2EC(float rate);
+
+    bool HasParam(int index) const { return index >= 0 && index < (int)mParams.size(); }
+    Param* GetParam(int index) {
+        return HasParam(index) ? &mParams[index] : 0;
     }
-};
-struct ActionOwnedArrayMid {
-    ActionOwnedArrayCore mCore;
-};
-struct ActionOwnedArray {
-    ActionOwnedArrayMid mMid;
-};
-struct ActionOwnedPtr {
-    PoseExtraOwner* mPtr;
-    ~ActionOwnedPtr() {
-        if (mPtr != 0) {
-            mPtr->ReleaseExtra();
-            mPtr = 0;
-        }
+    int GetParamInt(int index) { return GetParam(index)->mInt; }
+    float GetParamFloat(int index) { return GetParam(index)->mFloat; }
+    void SetParam(int index, int type, float value) {
+        Param* param = GetParam(index);
+        param->mType = type;
+        param->mFloat = value;
     }
-};
-class Action : public Event::Node {
+    int GetLength() const { return mEndFrame - mStartFrame; }
+
 private:
-    ActionOwnedPtr mOwned;
-    unsigned char mReserved[0x18];
-    ActionOwnedArray mFirst;
-    int mReserved28;
-    ActionOwnedArray mSecond;
+    void fn_805377F4(int type, int index);
 
 public:
-    virtual Action* vfunc0(int flag);
-    virtual void vfunc1(int index, int value);
+    Section* mSection;                     // +0x08
+    int mType;                             // +0x0C: key of the table that 0x800081C0 searches
+    int mStartFrame;                       // +0x10
+    int mEndFrame;                         // +0x14
+    int mFadeIn;                           // +0x18: frames
+    int mFadeOut;                          // +0x1C: frames
+    std::vector<ForcePoint> mForcePoints;  // +0x20
+    std::vector<Param> mParams;            // +0x2C
+    Work mWork;                            // +0x38
+    int mUnk3C;                            // +0x3C: not set by the constructor
 };
+
+// Owner of actions, inside a Channel.
+class Section : public Node {
+public:
+    Channel* mChannel;  // +0x08
+    int mUnk0C;         // +0x0C: type of the actions
+};
+
 }  // namespace Event
 
-#endif  // SCAFFOLD_EVENT_ACTION
+#endif  // EVENT_ACTION_H

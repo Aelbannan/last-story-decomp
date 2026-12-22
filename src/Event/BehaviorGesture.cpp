@@ -61,8 +61,8 @@ struct ActorEntry {
     unsigned char reserved1[0x1C0 - 0x24];
 };
 
-extern "C" ActorEntry* fn_805381A4(BehaviorParam* param);
-extern "C" ActorList* fn_805381CC(BehaviorParam* param);
+extern "C" ActorEntry* fn_805381A4__Q25Event6ActionFv(BehaviorParam* param);
+extern "C" ActorList* fn_805381CC__Q25Event6ActionFv(BehaviorParam* param);
 extern "C" ActorEntry* fn_800A555C(ActorEntry* owner, int mode, int id);
 extern "C" ActorEntry* lbl_8087EF70;
 extern "C" void fn_800119C0(ActorEntry* entry, int arg1, float time, float arg3, int value,
@@ -86,8 +86,8 @@ inline ActorEntry* SearchActorList(ActorList* list, int key) {
 }
 
 inline ActorEntry* FindActorEntry(BehaviorParam* param) {
-    ActorEntry* found = (ActorEntry*)fn_805381A4(param);
-    ActorList* list = fn_805381CC(param);
+    ActorEntry* found = (ActorEntry*)fn_805381A4__Q25Event6ActionFv(param);
+    ActorList* list = fn_805381CC__Q25Event6ActionFv(param);
     int key = found->handleId;
     for (int i = 0; i < list->entryCount; i++) {
         found = &list->entries[i];

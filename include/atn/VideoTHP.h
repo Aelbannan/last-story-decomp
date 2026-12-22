@@ -1,30 +1,45 @@
-// Auto-generated scaffold for atn::VideoTHP
-// primary vtable: 0x807798E0  (14 virtuals)
-// base:    atn::IRender
 #pragma once
-#ifndef SCAFFOLD_ATN_VIDEOTHP
-#define SCAFFOLD_ATN_VIDEOTHP
+#ifndef ATN_VIDEOTHP_H
+#define ATN_VIDEOTHP_H
 
 #include "atn/IRender.h"
 
 namespace atn {
-class VideoTHP : public atn::IRender {
+
+// Player of a THP movie, sizeof 0x98 (allocated in Event::MovieData::load). Vtable 0x807798E0.
+class VideoTHP : public IRender {
 public:
-    virtual void vfunc0();  // slot 0 0x800DCC54
-    virtual void vfunc1();  // slot 1 0x80046218
-    virtual void vfunc2();  // slot 2 0x800DCE20
-    virtual void vfunc3();  // slot 3 0x800DD1E4
-    virtual void vfunc4();  // slot 4 0x800DD178
-    virtual void vfunc5();  // slot 5 0x800461FC
-    virtual void vfunc6();  // slot 6 0x800DCCE0
-    virtual void vfunc7();  // slot 7 0x800DCDA0
-    virtual void vfunc8();  // slot 8 0x800DCE0C
-    virtual void vfunc9();  // slot 9 0x800DD1E0
-    virtual void vfunc10();  // slot 10 0x800DD1D4
-    virtual void vfunc11();  // slot 11 0x800DD1DC
-    virtual void vfunc12();  // slot 12 0x800DD1D0
-    virtual void vfunc13();  // slot 13 0x800DD17C
+    VideoTHP(const char* name);  // 0x800DCA70
+    virtual ~VideoTHP();         // 0x800DCC54
+
+    virtual int VFunc01();                    // 0x80046218
+    virtual void Render(RenderParam* pParam);  // 0x800DCE20
+    virtual int VFunc03();                    // 0x800DD1E4
+    virtual void VFunc04(RenderParam* pParam);  // 0x800DD178
+    virtual void VFunc06();                   // 0x800DCCE0
+    virtual void VFunc07();                   // 0x800DCDA0
+    virtual void VFunc08();                   // 0x800DCE0C
+    virtual void VFunc09();                   // 0x800DD1E0
+    virtual void VFunc10();                   // 0x800DD1D4
+    virtual void VFunc11();                   // 0x800DD1DC
+    virtual void VFunc12();                   // 0x800DD1D0
+    virtual void VFunc13(int frame, float volume);  // 0x800DD17C: THPPlayerSetVolume over that many frames
+
+    int mUnk04;                   // +0x04
+    int mUnk08;                   // +0x08: state of the player
+    int mUnk0C;                   // +0x0C
+    float mUnk10[3];              // +0x10
+    int mUnk1C;                   // +0x1C
+    unsigned char mUnk20[0x20];   // +0x20
+    char mName[0x40];             // +0x40
+    int mUnk80;                   // +0x80
+    float mUnk84;                 // +0x84: 1
+    float mUnk88;                 // +0x88: 1.16
+    float mUnk8C;                 // +0x8C: 0
+    float mUnk90;                 // +0x90: -32
+    int mUnk94;                   // +0x94
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_VIDEOTHP
+#endif  // ATN_VIDEOTHP_H

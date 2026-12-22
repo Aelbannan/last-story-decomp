@@ -4,7 +4,6 @@ extern "C" void fn_800D2338(Event::MovieTask*);
 extern "C" Event::MovieTask* __nw__FUl9MemoryTagPCcPCci(unsigned int, int, const char*, const char*, int);
 extern "C" void fn_8006B174(Event::String*, Event::String*);
 extern "C" int fn_8006AA20(const char*);
-extern "C" Event::MovieSubObj* fn_800DCA70(Event::MovieSubObj*, const char*);
 extern "C" int fn_8006A004(Event::String*, const char*, int, int);
 extern const char lbl_8073E780[];
 
@@ -30,17 +29,14 @@ void MovieData::load() {
                 }
             }
             if (fn_8006AA20(mName.c_str()) != 0) {
-                MovieSubObj* sub = new (__nw__FUl9MemoryTagPCcPCci(0x98, 6, lbl_8073E780, lbl_8073E780, 0)) MovieSubObj;
-                if (sub != 0) {
-                    sub = fn_800DCA70(sub, mName.c_str());
-                }
-                obj->mSubObj = sub;
+                obj->mSubObj = new (__nw__FUl9MemoryTagPCcPCci(0x98, 6, lbl_8073E780, lbl_8073E780, 0))
+                    atn::VideoTHP(mName.c_str());
                 if (fn_8006A004(&mName, lbl_8073E780 + 0xF, 0, strlen(lbl_8073E780 + 0xF)) == -1) {
-                    obj->mSubObj->mField04 = 0;
+                    obj->mSubObj->mUnk04 = 0;
                 } else if (fn_8006A004(&mName, lbl_8073E780 + 0x14, 0, strlen(lbl_8073E780 + 0x14)) == -1) {
-                    obj->mSubObj->mField04 = 2;
+                    obj->mSubObj->mUnk04 = 2;
                 } else {
-                    obj->mSubObj->mField04 = 3;
+                    obj->mSubObj->mUnk04 = 3;
                 }
             }
         }

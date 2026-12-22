@@ -61,11 +61,11 @@ struct ActorEntry {
     unsigned char reserved1[0x1C0 - 0x24];
 };
 
-extern "C" ActorEntry* fn_805381A4(BehaviorParam* param);
-extern "C" ActorList* fn_805381CC(BehaviorParam* param);
+extern "C" ActorEntry* fn_805381A4__Q25Event6ActionFv(BehaviorParam* param);
+extern "C" ActorList* fn_805381CC__Q25Event6ActionFv(BehaviorParam* param);
 extern "C" CharaObject* fn_800128FC(ActorEntry* entry);
-extern "C" void fn_805382C0(Vector3* out, BehaviorParam* param, int index);
-extern "C" void fn_80538DC8(BehaviorParam* param, int index);
+extern "C" void fn_805382C0__Q25Event6ActionFi(Vector3* out, BehaviorParam* param, int index);
+extern "C" void fn_80538DC8__Q25Event6ActionFi(BehaviorParam* param, int index);
 extern "C" void fn_80128A30(CharaMotion* motion, Vector3* vec, float rate, Vector3* target, int mode);
 extern "C" void fn_801255C8(CharaMotion* motion);
 extern "C" void fn_80010374(Vector3* out, ActorEntry* entry);
@@ -173,8 +173,8 @@ inline ActorEntry* SearchActorList(ActorList* list, int key) {
 }
 
 inline ActorEntry* FindActorEntry(BehaviorParam* param) {
-    ActorEntry* found = (ActorEntry*)fn_805381A4(param);
-    ActorList* list = fn_805381CC(param);
+    ActorEntry* found = (ActorEntry*)fn_805381A4__Q25Event6ActionFv(param);
+    ActorList* list = fn_805381CC__Q25Event6ActionFv(param);
     int key = found->handleId;
     for (int i = 0; i < list->entryCount; i++) {
         found = &list->entries[i];
@@ -194,7 +194,7 @@ int BehaviorFollow::vfunc1(BehaviorParam* param, int mode) {
         ActorEntry* found = FindActorEntry(param);
         if (fn_800128FC(found) != (CharaObject*)0) {
         Vector3 vec;
-        fn_805382C0(&vec, param, 1);
+        fn_805382C0__Q25Event6ActionFi(&vec, param, 1);
         float velocity = GetParamFloat(param, 5);
         CharaMotion* motion = &fn_800128FC(found)->motion;
         fn_80128A30(motion, &vec, 0.0f, &vec, 8);
@@ -205,11 +205,11 @@ int BehaviorFollow::vfunc1(BehaviorParam* param, int mode) {
     break;
     }
     case 6: {
-        ActorList* list = fn_805381CC(param);
+        ActorList* list = fn_805381CC__Q25Event6ActionFv(param);
         int key = GetParamInt(param, 1);
         ActorEntry* found = SearchActorList(list, key);
         if (found->kind == 6) {
-            fn_80538DC8(param, 2);
+            fn_80538DC8__Q25Event6ActionFi(param, 2);
         }
     break;
     }
@@ -229,7 +229,7 @@ int BehaviorFollow::vfunc0(BehaviorParam* param) {
     CharaMotion* motion = &chara->motion;
     if (found->raisedFlag != 1) {
         Vector3 vec;
-        fn_805382C0(&vec, param, 1);
+        fn_805382C0__Q25Event6ActionFi(&vec, param, 1);
         float dist = GetParamFloat(param, 5);
         Vector3 actorPos;
         fn_80010374(&actorPos, found);
@@ -251,7 +251,7 @@ int BehaviorFollow::vfunc0(BehaviorParam* param) {
             found->raisedFlag = 1;
         }
         Vector3 targetVec;
-        fn_805382C0(&targetVec, param, 1);
+        fn_805382C0__Q25Event6ActionFi(&targetVec, param, 1);
         motion->targetPosition = targetVec;
         fn_80126214(motion);
         Vector3 cur = motion->currentPosition;

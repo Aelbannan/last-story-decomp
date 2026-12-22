@@ -108,10 +108,13 @@ public:
     virtual void release();
     virtual int check() const;
 
+    const String& GetName() const { return mName; }
+    int GetUnk14() const { return mUnk14; }
+
 protected:
     CommonOwner* mOwner;
     String mName;
-    char mPadding14[4];
+    int mUnk14;  // +0x14: number that event actions look this up by (0x8055A404 for Actor)
 };
 
 }  // namespace Event

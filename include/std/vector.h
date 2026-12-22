@@ -4,26 +4,40 @@
 
 namespace std {
 
-// Layout of the game's MSL C++ vector: data, size, capacity; sizeof 0xC (0x8000D760, 0x8000DE44).
-// Only the parts that existing code needs are written out.
 template <typename T>
-class vector {
+class allocator {};
+
+// The game's MSL C++ vector: data, size, capacity; sizeof 0xC (0x8000D760, 0x8000DE44).
+// The class names of the two bases are in the RSO. Only the parts that existing code needs are written out.
+template <typename T, typename Allocator>
+class __vec_deleter {
 public:
-    vector() : mData(0), mSize(0), mCapacity(0) {}
-    ~vector() {
+    __vec_deleter() : mData(0), mSize(0), mCapacity(0) {}
+    ~__vec_deleter() {
         if (mData != 0) {
-            mSize = 0;
+            clear();
             ::operator delete(mData);
         }
     }
 
-    unsigned int size() const { return mSize; }
-    T& operator[](unsigned int index) { return mData[index]; }
+    void clear() { erase_at_end(mSize); }
 
-private:
+protected:
+    void erase_at_end(int count) { mSize -= count; }
+
     T* mData;                // +0x00
     unsigned int mSize;      // +0x04
     unsigned int mCapacity;  // +0x08
+};
+
+template <typename T, typename Allocator, bool IsPod>
+class __vec_constructor : public __vec_deleter<T, Allocator> {};
+
+template <typename T, typename Allocator = allocator<T> >
+class vector : private __vec_constructor<T, Allocator, true> {
+public:
+    unsigned int size() const { return this->mSize; }
+    T& operator[](unsigned int index) { return this->mData[index]; }
 };
 
 }  // namespace std

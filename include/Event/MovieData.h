@@ -3,14 +3,9 @@
 #define EVENT_MOVIEDATA_H
 
 #include "Event/CommonData.h"
+#include "atn/VideoTHP.h"
 
 namespace Event {
-
-struct MovieSubObj {
-    char mPad00[4];
-    int mField04;
-    char mPad08[0x90];
-};
 
 class MovieTask : public atn::Task {
 public:
@@ -22,7 +17,7 @@ public:
     virtual void DeleteCallBack(atn::Task* task);
 
     int mType;
-    MovieSubObj* mSubObj;
+    atn::VideoTHP* mSubObj;
     char mBuffer[0x20];
 };
 
@@ -31,6 +26,8 @@ public:
     virtual void load();
     virtual void release();
     virtual int check() const;
+
+    atn::VideoTHP* GetPlayer() const { return mObject->mSubObj; }
 
 private:
     MovieTask* mObject;

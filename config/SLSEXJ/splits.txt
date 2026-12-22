@@ -1022,7 +1022,10 @@ atn/net/PPDATAR.cpp:
 	.text       start:0x8050DBF8 end:0x8050DC5C
 
 Event/Action.cpp:
-	.text       start:0x8053A3D0 end:0x8053A4E0
+	.text       start:0x8053770C end:0x8053A4E0
+	.rodata     start:0x8075D928 end:0x8075D998
+	.data       start:0x80793AB0 end:0x80793B28
+	.sdata2     start:0x80887C68 end:0x80887C80
 
 std/bad_alloc.cpp:
 	.text       start:0x8053ACDC end:0x8053AD28
@@ -1035,153 +1038,34 @@ Event/DummyData.cpp:
 
 Event/ActionActorBehavior.cpp:
 	.text       start:0x805510FC end:0x8055110C
+	.rodata     start:0x8075E800 end:0x8075E850
+	.data       start:0x80794AE0 end:0x80794B18
 
-Event/ActionActorPosition.cpp:
-	.text       start:0x80552464 end:0x8055353C
-	.rodata     start:0x8075E850 end:0x8075E858
+Event/ActionActor.cpp:
+	.text       start:0x8055110C end:0x8055A4A0
+	.ctors      start:0x8072D3D8 end:0x8072D3DC
+	.rodata     start:0x8075E850 end:0x8075EC98
+	.data       start:0x80794B18 end:0x80794D78
+	.bss        start:0x807C9220 end:0x807C9238
+	.sbss       start:0x8087F978 end:0x8087F980
+	.sdata2     start:0x80887E30 end:0x80887E70
 
-Event/ActionActorEyes.cpp:
-	.text       start:0x805549EC end:0x805553D8
+Event/ActionCamera.cpp:
+	.text       start:0x8055A4A0 end:0x8055DBF8
+	.rodata     start:0x8075EC98 end:0x8075F060
+	.data       start:0x80794D78 end:0x80794F50
+	.bss        start:0x807C9238 end:0x807C9248
+	.sbss       start:0x8087F980 end:0x8087F988
+	.sdata2     start:0x80887E70 end:0x80887EB0
 
-Event/ActionActorHeading.cpp:
-	.text       start:0x80555B88 end:0x80556C08
-
-Event/ActionActorNode.cpp:
-	.text       start:0x80556C08 end:0x80557E04
-
-Event/ActionActorSetting.cpp:
-	.text       start:0x805588F0 end:0x8055936C
-
-Event/ActionActorMaterial.cpp:
-	.text       start:0x805594A4 end:0x8055A3E4
-
-Event/ActionActorWind.cpp:
-	.text       start:0x8055A3E4 end:0x8055A3EC
-
-Event/ActionActorPose.cpp:
-	.text       start:0x8055A3EC end:0x8055A3F4
-
-Event/ActionActorFacial.cpp:
-	.text       start:0x8055A3F4 end:0x8055A3FC
-
-Event/ActionActorMotion.cpp:
-	.text       start:0x8055A3FC end:0x8055A404
-
-Event/ActionCameraMode.cpp:
-	.text       start:0x8055A4A0 end:0x8055B72C
-
-Event/ActionCameraSetting.cpp:
-	.text       start:0x8055B900 end:0x8055BB0C
-	.rodata     start:0x8075EC98 end:0x8075ECA0
-
-Event/ActionCameraEffect.cpp:
-	.text       start:0x8055BCAC end:0x8055D6B8
-
-Event/ActionCameraInertia.cpp:
-	.text       start:0x8055DB04 end:0x8055DBE0
-
-Event/ActionCameraMotion.cpp:
-	.text       start:0x8055DBE0 end:0x8055DBE8
-
-Event/ActionCameraFocus.cpp:
-	.text       start:0x8055DBE8 end:0x8055DBF0
-
-Event/ActionCameraShake.cpp:
-	.text       start:0x8055DBF0 end:0x8055DBF8
-
-Event/ActionAnimationPlay.cpp:
-	.text       start:0x8055E258 end:0x8055E520
-
-Event/ActionCheck.cpp:
-	.text       start:0x8055E520 end:0x8055F040
-
-Event/ActionMessageChoice.cpp:
-	.text       start:0x8055F154 end:0x8055F328
-
-Event/ActionMessagePrint.cpp:
-	.text       start:0x8055F46C end:0x8055F690
-
-Event/ActionSoundPlay.cpp:
-	.text       start:0x8055F690 end:0x8055FE0C
-
-Event/ActionMultiAudio.cpp:
-	.text       start:0x80560798 end:0x805609AC
-
-Event/ActionMoviePlay.cpp:
-	.text       start:0x805609AC end:0x80560E9C
-
-Event/ActionCloudMap.cpp:
-	.text       start:0x805611C0 end:0x8056142C
-
-Event/ActionCameraChange.cpp:
-	.text       start:0x8056173C end:0x80561B54
-
-Event/ActionColorMatrix.cpp:
-	.text       start:0x80561BD4 end:0x805625A0
-
-Event/ActionGameSetting.cpp:
-	.text       start:0x80562B84 end:0x80562BEC
-
-Event/ActionCutAdjust.cpp:
-	.text       start:0x80562FB4 end:0x805630A4
-	.rodata     start:0x8075F060 end:0x8075F068
-
-Event/ActionDialogText.cpp:
-	.text       start:0x805630A4 end:0x805630AC
-
-Event/ActionDialogSpeaker.cpp:
-	.text       start:0x805630AC end:0x805630B4
-
-Event/ActionMapReflect.cpp:
-	.text       start:0x805630B4 end:0x805630BC
-
-Event/ActionLocatorHide.cpp:
-	.text       start:0x805630BC end:0x805630C4
-
-Event/ActionColorGradation.cpp:
-	.text       start:0x805630C4 end:0x805630CC
-
-Event/ActionBrightness.cpp:
-	.text       start:0x805630CC end:0x805630D4
-
-Event/ActionLightSurround.cpp:
-	.text       start:0x805630D4 end:0x805630DC
-
-Event/ActionSpotLight.cpp:
-	.text       start:0x805630DC end:0x805630E4
-
-Event/ActionPointLight.cpp:
-	.text       start:0x805630E4 end:0x805630EC
-
-Event/ActionAmbientLight.cpp:
-	.text       start:0x805630EC end:0x805630F4
-
-Event/ActionSunLight.cpp:
-	.text       start:0x805630F4 end:0x805630FC
-
-Event/ActionGodRay.cpp:
-	.text       start:0x805630FC end:0x80563104
-
-Event/ActionVoicePlay.cpp:
-	.text       start:0x80563104 end:0x8056310C
-
-Event/ActionAudioEffect.cpp:
-	.text       start:0x8056310C end:0x80563114
-
-Event/ActionMusicPlay.cpp:
-	.text       start:0x80563114 end:0x8056311C
-
-Event/ActionEnvSound.cpp:
-	.text       start:0x8056311C end:0x80563124
-
-Event/ActionMessageWindow.cpp:
-	.text       start:0x80563124 end:0x8056312C
-
-Event/ActionNotify.cpp:
-	.text       start:0x8056312C end:0x80563134
-
-Event/ActionEffectPlay.cpp:
-	.text       start:0x80563134 end:0x8056313C
+Event/ActionMisc.cpp:
+	.text       start:0x8055DBF8 end:0x805634D4
+	.ctors      start:0x8072D3DC end:0x8072D3E0
+	.rodata     start:0x8075F060 end:0x8075FB48
+	.data       start:0x80794F50 end:0x80795660
+	.bss        start:0x807C9248 end:0x807C9558
+	.sbss       start:0x8087F988 end:0x8087F990
+	.sdata2     start:0x80887EB0 end:0x80887F30
 
 atn/SequenceHolder/SequenceUnitParam1_const_GameLoad_bd6428fb.cpp:
 	.text       start:0x80574884 end:0x80574D20

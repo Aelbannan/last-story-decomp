@@ -13,6 +13,7 @@ class CharaTask;
 
 namespace atn {
 class Model;
+class ModelBase;
 }
 
 namespace Event {
@@ -69,6 +70,9 @@ public:
     virtual int vfunc2();
     CommonOwner* GetChara();  // returns the owning Event::Sequence
 
+    int GetUnk14() const { return mUnk14; }
+    int GetState() const { return mState; }
+
 private:
     CommonOwner* mOwner;                    // +0x004, the owning Event::Sequence
     ActorNameString mName;                  // +0x008
@@ -109,5 +113,11 @@ private:
 };
 
 }  // namespace Event
+
+// Methods of Actor that are still named after their address.
+extern "C" atn::Vector3 fn_80010374(const Event::Actor* actor);
+extern "C" float fn_80011964(const Event::Actor* actor);
+extern "C" atn::ModelBase* fn_8001296C(const Event::Actor* actor);
+extern "C" atn::ModelBase* fn_80012A1C(const Event::Actor* actor);
 
 #endif  // EVENT_ACTOR_H
