@@ -108,6 +108,7 @@ public:
 
     unsigned int GetFlags() const { return mFlags; }
     void SetFlags(unsigned int flags) { mFlags |= flags; }
+    void ClearFlags(unsigned int flags) { mFlags &= ~flags; }
 
 protected:
     int mType;                 // +0x04 (3: ColliObject, 4: ColliTree)

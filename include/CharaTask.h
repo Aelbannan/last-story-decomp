@@ -183,6 +183,33 @@ public:
     virtual float GetKagenuiCameraAddScale() const;                         // slot 53 0x800EF270
     virtual float GetKagenuiTargetRotate(const atn::Vector3& a) const;      // slot 54 0x800EF080
 
+    // Name and scope from the RTTI at 0x80190728 (boost::_bi::value<CharaTask::CONTROL_MODE>);
+    // the enumerator names are unknown.
+    enum CONTROL_MODE { CONTROL_MODE_2 = 2 };
+
+    void SetControlMode(int mode);                      // 0x8016E970
+    void SetProgramControl(chr::ControlBase* control);  // 0x80178208
+    // Bound with boost::bind by the chr controls, whose RTTI gives the signatures; names unknown.
+    void fn_8015E7A0(const atn::Vector3& a, int b, int c);
+    void fn_8015ECC4();
+    void fn_8015EFAC(int a);
+    void fn_801684A0();
+    void fn_80168B1C();
+    void fn_8016EB48(int a, int b, int c);
+
+    // Inlined setters, names unknown. The constructors at 0x801B409C and 0x801B4238 and
+    // 0x8019A524 load the owner after the argument, as a call to an inline function does.
+    void SetPosition(const atn::Vector3& position) { mPosition = position; }
+    void SetRotation(const atn::Vector3& rotation) { mRotation = rotation; }
+    void SetUnk560(int a) { mUnk560 = a; }
+    void SetUnkF1C(UnkF1C* a) { mUnkF1C = a; }  // the destructor at 0x801993EC
+
+    // Inlined checks, names unknown. The same code is at 0x801AE6D4 and 0x80441F50.
+    bool IsUnkA() const { return (mFlags & 4) != 4 && (mFlags & 1) != 1; }
+    bool IsUnkB() const { return IsUnkA() && (mStatus.mUnk0C & 0x20) != 0x20; }
+    bool IsUnkC() const { return mCtrlMode == 6 && mUnk560 == 0x1C; }
+    bool IsUnkD() const { return IsUnkB() && !IsUnkC(); }
+
     // The members are public because code outside the class hierarchy (the chr controls,
     // the managers, Event::Actor, the camera) loads and stores them directly.
     int mType;                              // +0x48, constructor argument 2
@@ -331,7 +358,8 @@ public:
     unsigned int mUnk12A4_80 : 1;           // +0x12A4, 0x801829B4 also tests mUnkC48 when set
     unsigned int mUnk12A4_7F : 24;          //          unknown
     unsigned int mUnk12A7_40 : 1;           // +0x12A7, tested by 0x801829B4
-    unsigned int mUnk12A7_30 : 2;           //          unknown
+    unsigned int mUnk12A7_20 : 1;           //          cleared by chr::ControlLookAround
+    unsigned int mUnk12A7_10 : 1;           //          unknown
     unsigned int mUnk12A7_08 : 1;           //          tested by 0x801829B4
     unsigned int mUnk12A7_07 : 3;           //          unknown
     unsigned int mUnk12A8_FF : 9;           // +0x12A8, unknown

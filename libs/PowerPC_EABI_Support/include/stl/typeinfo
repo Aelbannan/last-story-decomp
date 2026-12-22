@@ -2,6 +2,7 @@
 #define MSL_CPP_TYPEINFO_H
 
 #include <exception>
+#include <string.h>
 
 namespace std{
     // MetroWerks RTTI locators are {const char* name, base-list} pairs in
@@ -9,6 +10,7 @@ namespace std{
     class type_info {
     public:
         const char* name() const { return mName; }
+        bool operator==(const type_info& rhs) const { return strcmp(mName, rhs.mName) == 0; }
     private:
         const char* mName;
     };

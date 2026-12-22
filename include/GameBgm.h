@@ -39,6 +39,9 @@ public:
     int mUnk8C;                     // +0x8C
     unsigned char mUnk90[0x34];     // +0x90
     int mUnkC4;                     // +0xC4
+    unsigned char mUnkC8[0x18];     // +0xC8
+    float mUnkE0;                   // +0xE0, last volume given to 0x8037D49C
+    int mUnkE4;                     // +0xE4
 };
 
 #endif  // SCAFFOLD_GAMEBGM

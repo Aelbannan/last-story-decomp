@@ -1,58 +1,49 @@
-#include "chr/ControlBase.h"
+#include "chr/ControlLookAround.h"
 
-extern "C" float lbl_808825C8;   // 1.0f
-extern "C" float lbl_808825CC;   // 0.0f
-extern "C" float lbl_808825D0;   // 0.1f
-extern "C" float lbl_808825D4;   // 40.0f
-extern "C" float lbl_808825D8;   // 1000.0f
-extern "C" int rand();
+#include <stdlib.h>
+
+#include "chr/ControlExtern.h"
 
 namespace chr {
 
-class ControlLookAroundEgg : public ControlBase {
-public:
-    ControlLookAroundEgg(CharaTask* owner, int counter);
-    ~ControlLookAroundEgg();
-    int OnUpdate();
-};
-
-class ControlLookAround : public ControlBase {
-public:
-    ~ControlLookAround();
-    int OnUpdate();
-};
-
-ControlLookAroundEgg::ControlLookAroundEgg(CharaTask* owner, int counter) : ControlBase() {
-    float one = lbl_808825C8;
-    float zero = lbl_808825CC;
-    float tenth = lbl_808825D0;
-    mOwner = owner;
-    mCounter = counter;
-    CharaTaskView* view = (CharaTaskView*)owner;
-    view->mField58C = 5;
-    CondState* cond = &view->mCond;
-    cond->mEntries[6].mId = 1;
-    cond->mEntry0.mField20 = one;
-    cond->mEntry0.mField0C = one;
-    fn_80097C08(cond, zero, tenth, 0, 0x142, 0, 0, 1);
-    cond->mEntry0.mValue = (float)(rand() % 1001) / lbl_808825D8 * lbl_808825D4;
+ControlLookAround::ControlLookAround(CharaTask* owner, int time) : ControlBase(owner), mUnk08(time) {
+    mOwner->mUnk560 = 0x60;
+    atn::Model& model = mOwner->mModel;
+    model.mUnk34C = 1;
+    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.SetMotionSpeed(0, 1.0f);
+    fn_80097C08(&model, 0, 0x45, 0.0f, 1, 0, 0.1f, 1);
+    model.SetMotionFrame(0, (float)(rand() % 1001) / 1000.0f * 40.0f);
+    if (mOwner->mUnk12A4_80 != 0) {
+        fn_801539E0(mOwner);
+    }
+    if (mOwner->mUnk12A7_40 != 0) {
+        fn_80155DAC(mOwner, 0);
+    }
+    fn_8016DA4C(mOwner);
+    mOwner->mUnk12A7_20 = 0;
 }
 
-int ControlLookAroundEgg::OnUpdate() {
-    ((CharaTaskView*)mOwner)->Slot13(lbl_808825CC, lbl_808825C8, &((CharaTaskView*)mOwner)->mVec534, 0);
+int ControlLookAround::VFunc01() {
+    if (--mUnk08 <= 0) {
+        return 1;
+    }
+    mOwner->ControlActionSub(0.0f, mOwner->mRotation, 1.0f, 0);
     return 0;
 }
 
-ControlLookAroundEgg::~ControlLookAroundEgg() {}
+ControlLookAroundEgg::ControlLookAroundEgg(CharaTask* owner, int time) : ControlBase(owner), mUnk08(time) {
+    atn::Model& model = owner->mModel;
+    owner->mActionMode = 5;
+    model.mUnk34C = 1;
+    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.SetMotionSpeed(0, 1.0f);
+    fn_80097C08(&model, 0, 0x142, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotionFrame(0, (float)(rand() % 1001) / 1000.0f * 40.0f);
+}
 
-ControlLookAround::~ControlLookAround() {}
-
-int ControlLookAround::OnUpdate() {
-    if (--mCounter <= 0) {
-        return 1;
-    }
-    CharaTaskView* owner = (CharaTaskView*)mOwner;
-    owner->Slot13(lbl_808825CC, lbl_808825C8, &owner->mVec534, 0);
+int ControlLookAroundEgg::VFunc01() {
+    mOwner->ControlActionSub(0.0f, mOwner->mRotation, 1.0f, 0);
     return 0;
 }
 

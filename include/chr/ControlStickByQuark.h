@@ -1,38 +1,335 @@
-// Auto-generated scaffold for chr::ControlStickByQuark
-// primary vtable: 0x8077ED08  (22 virtuals)
-// base:    chr::ControlBase
 #pragma once
-#ifndef SCAFFOLD_CHR_CONTROLSTICKBYQUARK
-#define SCAFFOLD_CHR_CONTROLSTICKBYQUARK
+#ifndef CHR_CONTROL_STICK_BY_QUARK_H
+#define CHR_CONTROL_STICK_BY_QUARK_H
 
 #include "chr/ControlBase.h"
+#include "atn/SoundHandle.h"
 
 namespace chr {
-class ControlStickByQuark : public chr::ControlBase {
+
+// Vtable 0x8077E588.
+class ControlThrownAway : public ControlBase {
 public:
-    virtual void vfunc0();  // slot 0 0x801A0428
-    virtual void vfunc1();  // slot 1 0x80192948
-    virtual void vfunc2();  // slot 2 0x80193074
-    virtual void vfunc3();  // slot 3 0x80192578
-    virtual void vfunc4();  // slot 4 0x80192590
-    virtual void vfunc5();  // slot 5 0x8019355C
-    virtual void vfunc6();  // slot 6 0x80158C9C
-    virtual void vfunc7();  // slot 7 0x80158D58
-    virtual void vfunc8();  // slot 8 0x80158E14
-    virtual void vfunc9();  // slot 9 0x800FCD1C
-    virtual void vfunc10();  // slot 10 0x800E60FC
-    virtual void vfunc11();  // slot 11 0x8017A220
-    virtual void vfunc12();  // slot 12 0x8017A2F8
-    virtual void vfunc13();  // slot 13 0x801446E8
-    virtual void vfunc14();  // slot 14 0x80147A0C
-    virtual void vfunc15();  // slot 15 0x80188088
-    virtual void vfunc16();  // slot 16 0x80188080
-    virtual void vfunc17();  // slot 17 0x80188064
-    virtual void vfunc18();  // slot 18 0x800EE5A4
-    virtual void vfunc19();  // slot 19 0x80151180
-    virtual void vfunc20();  // slot 20 0x80147A10
-    virtual void vfunc21();  // slot 21 0x80188060
+    ControlThrownAway(CharaTask* owner, CharaTask::UnkF1C* a, int b);  // 0x80199348
+    virtual ~ControlThrownAway();  // slot 0, 0x801993EC
+    virtual int VFunc01();  // slot 1, 0x80199450
+    virtual atn::Vector3 VFunc03();  // slot 3, 0x80199760
+
+private:
+    CharaTask::UnkF1C* mUnk08;  // +0x08, stored in the owner while thrown
+    int mUnk0C;                 // +0x0C
 };
+
+// Vtable 0x8077E330.
+class ControlThreadCatch : public ControlBase {
+public:
+    virtual ~ControlThreadCatch();  // slot 0, 0x8019B630
+    virtual int VFunc01();  // slot 1, 0x8019B6A8
+    virtual boost::function<void()> VFunc02();  // slot 2, 0x8019BA1C
+    virtual void VFunc05();  // slot 5, 0x8019BA08
+
+private:
+    int mUnk08[6];             // +0x08, not recovered
+    atn::SoundHandle mUnk20;  // +0x20
+};
+
+// Vtable 0x8077DE08.
+class ControlReflectLaser : public ControlBase {
+public:
+    virtual ~ControlReflectLaser();  // slot 0, 0x8019FE4C
+    virtual int VFunc01();  // slot 1, 0x8019FEC4
+};
+
+// Vtable 0x8077ED08.
+class ControlStickByQuark : public ControlBase {
+public:
+    virtual ~ControlStickByQuark();  // slot 0, 0x801A0428
+    virtual int VFunc01();  // slot 1, 0x80192948
+    virtual boost::function<void()> VFunc02();  // slot 2, 0x80193074
+    virtual void VFunc05();  // slot 5, 0x8019355C
+};
+
+// Vtable 0x8077EC90.
+class ControlThrust : public ControlBase {
+public:
+    virtual ~ControlThrust();  // slot 0, 0x801A0468
+    virtual int VFunc01();  // slot 1, 0x801937CC
+};
+
+// Vtable 0x8077EC18.
+class ControlThrustForCrab : public ControlBase {
+public:
+    virtual ~ControlThrustForCrab();  // slot 0, 0x801A04A8
+    virtual int VFunc01();  // slot 1, 0x80194334
+};
+
+// Vtable 0x8077EBA0.
+class ControlThrustForKraken : public ControlBase {
+public:
+    virtual ~ControlThrustForKraken();  // slot 0, 0x801A04E8
+    virtual int VFunc01();  // slot 1, 0x80194790
+    virtual atn::Vector3 VFunc03();  // slot 3, 0x80194D5C
+
+private:
+    atn::Vector3 mUnk08;  // +0x08
+    atn::Vector3 mUnk14;  // +0x14
+};
+
+// Vtable 0x8077EB28.
+class ControlThrustForQuarkStand : public ControlBase {
+public:
+    virtual ~ControlThrustForQuarkStand();  // slot 0, 0x801A0528
+    virtual int VFunc01();  // slot 1, 0x801953B8
+    virtual void VFunc05();  // slot 5, 0x801957D4
+    virtual int VFunc19() { return mUnk28; }  // slot 19, 0x801A0420
+
+private:
+    int mUnk08[8];  // +0x08, not recovered
+    int mUnk28;     // +0x28
+};
+
+// Vtable 0x8077EAB0.
+class ControlThrustForGhoul : public ControlBase {
+public:
+    virtual ~ControlThrustForGhoul();  // slot 0, 0x801A0568
+    virtual int VFunc01();  // slot 1, 0x80195AD0
+    virtual atn::Vector3 VFunc03();  // slot 3, 0x801963F4
+    virtual void VFunc05();  // slot 5, 0x8019640C
+    virtual void VFunc14();  // slot 14, 0x80196408
+    virtual int VFunc19() { return mUnk38; }  // slot 19, 0x801A0418
+
+private:
+    int mUnk08[2];        // +0x08, not recovered
+    atn::Vector3 mUnk10;  // +0x10
+    int mUnk1C[7];        // +0x1C, not recovered
+    bool mUnk38;          // +0x38
+};
+
+// Vtable 0x8077EA38.
+class ControlThrustForCocoon : public ControlBase {
+public:
+    virtual ~ControlThrustForCocoon();  // slot 0, 0x801A05A8
+    virtual int VFunc01();  // slot 1, 0x80196548
+};
+
+// Vtable 0x8077E9C0.
+class ControlAbsorbed : public ControlBase {
+public:
+    ControlAbsorbed(CharaTask* owner);  // 0x80196974
+    virtual int VFunc01();  // slot 1, 0x80196A18
+};
+
+// Vtable 0x8077E948.
+class ControlStickSword : public ControlBase {
+public:
+    virtual int VFunc01();  // slot 1, 0x80196A20
+
+private:
+    CharaTask* mUnk08;  // +0x08
+};
+
+// Vtable 0x8077E8D0.
+class ControlStickSwordSp : public ControlBase {
+public:
+    virtual ~ControlStickSwordSp();  // slot 0, 0x801A0668
+    virtual int VFunc01();  // slot 1, 0x80196A98
+    
+    int fn_80196C68();  // 0x80196C68, not virtual, called by 0x8015EB2C
+
+private:
+    int mUnk08[4];  // +0x08, not recovered
+    int mUnk18;     // +0x18
+};
+
+// Vtable 0x8077E858.
+class ControlMatHoldGuard : public ControlBase {
+public:
+    virtual ~ControlMatHoldGuard();  // slot 0, 0x801A06A8
+    virtual int VFunc01();  // slot 1, 0x80196CD4
+    virtual boost::function<void()> VFunc02();  // slot 2, 0x801971B8
+    virtual void VFunc05();  // slot 5, 0x80197518
+};
+
+// Vtable 0x8077E7E0.
+class ControlMatHoldPre : public ControlBase {
+public:
+    virtual ~ControlMatHoldPre();  // slot 0, 0x801A06E8
+    virtual int VFunc01();  // slot 1, 0x801975F4
+};
+
+// Vtable 0x8077E768.
+class ControlMatHold : public ControlBase {
+public:
+    virtual ~ControlMatHold();  // slot 0, 0x801A0728
+    virtual int VFunc01();  // slot 1, 0x80197994
+    virtual boost::function<void()> VFunc02();  // slot 2, 0x80197A68
+    virtual void VFunc05();  // slot 5, 0x80197DC8
+};
+
+// Vtable 0x8077E6F0.
+class ControlMatHoldRelease : public ControlBase {
+public:
+    virtual ~ControlMatHoldRelease();  // slot 0, 0x801A0768
+    virtual int VFunc01();  // slot 1, 0x80198400
+};
+
+// Vtable 0x8077E678.
+class ControlMatHoldDamage : public ControlBase {
+public:
+    virtual ~ControlMatHoldDamage();  // slot 0, 0x801A07A8
+    virtual int VFunc01();  // slot 1, 0x80198874
+};
+
+// Vtable 0x8077E600.
+class ControlThrown : public ControlBase {
+public:
+    virtual ~ControlThrown();  // slot 0, 0x801A07E8
+    virtual int VFunc01();  // slot 1, 0x8019905C
+    virtual atn::Vector3 VFunc03();  // slot 3, 0x80199334
+
+private:
+    atn::Vector3 mUnk08;  // +0x08
+};
+
+// Vtable 0x8077E510.
+class ControlThrownAvoid : public ControlBase {
+public:
+    virtual ~ControlThrownAvoid();  // slot 0, 0x801A0828
+    virtual int VFunc01();  // slot 1, 0x80199AFC
+    virtual boost::function<void()> VFunc02();  // slot 2, 0x8019A0C4
+    virtual atn::Vector3 VFunc03();  // slot 3, 0x8019A020
+
+private:
+    int mUnk08;           // +0x08, not recovered
+    atn::Vector3 mUnk0C;  // +0x0C
+};
+
+// Vtable 0x8077E498.
+class ControlCaughtSkelton : public ControlBase {
+public:
+    virtual int VFunc01();  // slot 1, 0x8019A524
+
+private:
+    CharaTask* mUnk08;             // +0x08
+    const atn::Matrix3x4* mUnk0C;  // +0x0C, node of mUnk08 that holds the owner
+};
+
+// Vtable 0x8077E420.
+class ControlThrownSkelton : public ControlBase {
+public:
+    virtual ~ControlThrownSkelton();  // slot 0, 0x801A08A8
+    virtual int VFunc01();  // slot 1, 0x8019A8A8
+    virtual boost::function<void()> VFunc02();  // slot 2, 0x8019AC60
+};
+
+// Vtable 0x8077E3A8.
+class ControlThrownBreakSkelton : public ControlBase {
+public:
+    ControlThrownBreakSkelton(CharaTask* owner);  // 0x8019AFE8
+    virtual int VFunc01();  // slot 1, 0x8019B068
+    virtual boost::function<void()> VFunc02();  // slot 2, 0x8019B0F0
+};
+
+// Vtable 0x8077E2B8.
+class ControlThreadDead : public ControlBase {
+public:
+    ControlThreadDead(CharaTask* owner, int a);  // 0x8019BD48
+    virtual int VFunc01();  // slot 1, 0x8019BE14
+    virtual void VFunc05();  // slot 5, 0x8019BE88
+
+private:
+    int mUnk08;  // +0x08
+};
+
+// Vtable 0x8077E240.
+class ControlThreadRelease : public ControlBase {
+public:
+    ControlThreadRelease(CharaTask* owner);  // 0x8019BE9C
+    virtual int VFunc01();  // slot 1, 0x8019BF8C
+
+private:
+    int mUnk08;  // +0x08, already on the ground
+};
+
+// Vtable 0x8077E1C8.
+class ControlBoundShade : public ControlBase {
+public:
+    virtual ~ControlBoundShade();  // slot 0, 0x801A09A8
+    virtual int VFunc01();  // slot 1, 0x8019C104
+    virtual boost::function<void()> VFunc02();  // slot 2, 0x8019C234
+};
+
+// Vtable 0x8077E150.
+class ControlThrownSimple : public ControlBase {
+public:
+    virtual int VFunc01();  // slot 1, 0x8019D98C
+    virtual atn::Vector3 VFunc03();  // slot 3, 0x8019DA3C
+
+private:
+    atn::Vector3 mUnk08;  // +0x08
+    atn::Vector3 mUnk14;  // +0x14, velocity
+    int mUnk20;           // +0x20, timer
+};
+
+// Vtable 0x8077E0D8.
+class ControlAbsorbedHP : public ControlBase {
+public:
+    virtual ~ControlAbsorbedHP();  // slot 0, 0x801A0A28
+    virtual int VFunc01();  // slot 1, 0x8019DBA4
+    virtual boost::function<void()> VFunc02();  // slot 2, 0x8019DF0C
+};
+
+// Vtable 0x8077E060.
+class ControlAbsorbedHPReleased : public ControlBase {
+public:
+    ControlAbsorbedHPReleased(CharaTask* owner);  // inlined in ControlAbsorbedHP::VFunc02
+    virtual int VFunc01();  // slot 1, 0x8019E4A4
+};
+
+// Vtable 0x8077DFE8.
+class ControlCliffhangZanGurg : public ControlBase {
+public:
+    virtual ~ControlCliffhangZanGurg();  // slot 0, 0x801A0AA8
+    virtual int VFunc01();  // slot 1, 0x8019E670
+    virtual atn::Vector3 VFunc03();  // slot 3, 0x8019EAF0
+    virtual int VFunc10() { return mUnk0C; }  // slot 10, 0x801A0410
+
+private:
+    int mUnk08;  // +0x08, not recovered
+    int mUnk0C;  // +0x0C
+};
+
+// Vtable 0x8077DF70.
+class ControlEndCliffhangZanGurg : public ControlBase {
+public:
+    virtual ~ControlEndCliffhangZanGurg();  // slot 0, 0x801A0AE8
+    virtual int VFunc01();  // slot 1, 0x8019EC68
+    virtual atn::Vector3 VFunc03();  // slot 3, 0x8019EF70
+};
+
+// Vtable 0x8077DEF8.
+class ControlStickZanGurgStand : public ControlBase {
+public:
+    virtual ~ControlStickZanGurgStand();  // slot 0, 0x801A0B28
+    virtual int VFunc01();  // slot 1, 0x8019F398
+    virtual boost::function<void()> VFunc02();  // slot 2, 0x8019F5BC
+    virtual atn::Vector3 VFunc03();  // slot 3, 0x8019F530
+};
+
+// Vtable 0x8077DE80.
+class ControlStickZanGurgCliff : public ControlBase {
+public:
+    ControlStickZanGurgCliff(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b);  // 0x8019F8E8
+    virtual ~ControlStickZanGurgCliff();  // slot 0, 0x801A0B68
+    virtual int VFunc01();  // slot 1, 0x8019F998
+    virtual boost::function<void()> VFunc02();  // slot 2, 0x8019FC6C
+    virtual atn::Vector3 VFunc03();  // slot 3, 0x8019FBE0
+
+private:
+    atn::Vector3 mUnk08;  // +0x08
+    atn::Vector3 mUnk14;  // +0x14
+};
+
 }  // namespace chr
 
-#endif  // SCAFFOLD_CHR_CONTROLSTICKBYQUARK
+#endif  // CHR_CONTROL_STICK_BY_QUARK_H

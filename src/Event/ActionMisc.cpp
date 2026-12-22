@@ -1,5 +1,7 @@
 #include "Event/ActionMisc.h"
 
+#include <cwchar>
+
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
 #include "GameBgm.h"
@@ -97,8 +99,6 @@ void fn_80370B78(GameTask* task, int, float, int, int);
 int fn_803CE160(int, int, int);
 
 // Messages
-wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-unsigned int wcslen(const wchar_t* str);
 wchar_t* fn_800DC3C8(wchar_t* str, const wchar_t* separators, wchar_t** next);  // wcstok
 void fn_800DBC1C(TextLog* log);
 void fn_80228CA0(Event::DialogHead* head, int channel, const wchar_t* text, int, int, int, int, int, float length,

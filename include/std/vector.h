@@ -2,10 +2,9 @@
 #ifndef STD_VECTOR_H
 #define STD_VECTOR_H
 
-namespace std {
+#include <memory>
 
-template <typename T>
-class allocator {};
+namespace std {
 
 // The game's MSL C++ vector: data, size, capacity; sizeof 0xC (0x8000D760, 0x8000DE44).
 // The class names of the two bases are in the RSO. Only the parts that existing code needs are written out.

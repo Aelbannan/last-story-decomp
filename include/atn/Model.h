@@ -56,6 +56,11 @@ public:
     virtual int VFunc06();   // slot 6, 0x80097B74
     virtual void VFunc07();  // slot 7, 0x800977F0
 
+    float GetMotionFrame(int set) const { return mMotionSets[set].mFrame; }
+    void SetMotionFrame(int set, float frame) { mMotionSets[set].mFrame = frame; }
+    float GetMotionSpeed(int set) const { return mMotionSets[set].mSpeed; }
+    void SetMotionSpeed(int set, float motionSpeed) { mMotionSets[set].mSpeed = motionSpeed; }
+
     SimpleArray<MotionNodeLastFrame> mNodeLastFrames; // +0x214
     SimpleArray<MotionBuffer> mMotionBuffers;         // +0x21C
     SimpleArray<Motion> mMotions;                     // +0x224

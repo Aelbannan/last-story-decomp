@@ -1,0 +1,35 @@
+#pragma once
+#ifndef CHR_CONTROL_CANNON_H
+#define CHR_CONTROL_CANNON_H
+
+#include "chr/ControlMoveCursor.h"
+
+namespace chr {
+
+// Vtable 0x8077F0D0.
+class ControlCannonLift : public ControlBase {
+public:
+    virtual ~ControlCannonLift();  // slot 0, 0x801A21AC
+    virtual int VFunc01();  // slot 1, 0x801A0C54
+    virtual boost::function<void()> VFunc02();  // slot 2, 0x801A10CC
+    virtual void VFunc05();  // slot 5, 0x801A1548
+};
+
+// Vtable 0x8077F058.
+class ControlCannonThrow : public ControlBase {
+public:
+    virtual ~ControlCannonThrow();  // slot 0, 0x801A21EC
+    virtual int VFunc01();  // slot 1, 0x801A1854
+};
+
+// Vtable 0x8077EFD8.
+class ControlCannonTarget : public ControlMoveCursor {
+public:
+    virtual ~ControlCannonTarget();  // slot 0, 0x801A222C
+    virtual int VFunc01();  // slot 1, 0x801A1D9C
+    virtual boost::function<void()> VFunc02();  // slot 2, 0x801A2058
+};
+
+}  // namespace chr
+
+#endif  // CHR_CONTROL_CANNON_H

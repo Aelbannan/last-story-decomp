@@ -1,0 +1,59 @@
+#pragma once
+#ifndef CHR_CONTROL_GMK_H
+#define CHR_CONTROL_GMK_H
+
+#include "chr/ControlBase.h"
+
+class GimmickCommon;
+class Np131LivingArmor;
+
+namespace chr {
+
+// Vtable 0x80780B10.
+class ControlGmkCoffinOpening : public ControlBase {
+public:
+    ControlGmkCoffinOpening(CharaTask* owner, const atn::Vector3& position, float angle);  // 0x801B409C
+    virtual int VFunc01();  // slot 1, 0x801B417C
+
+private:
+    int mUnk08;  // +0x08, step
+};
+
+// Vtable 0x80780A98.
+class ControlGmkCoffinOpen : public ControlBase {
+public:
+    ControlGmkCoffinOpen(CharaTask* owner, const atn::Vector3& position, float angle, int a);  // 0x801B4238
+    virtual int VFunc01();  // slot 1, 0x801B4344
+};
+
+// Vtable 0x80780A20.
+class ControlGmkCoffinGetUp : public ControlBase {
+public:
+    virtual ~ControlGmkCoffinGetUp();  // slot 0, 0x801B51DC
+    virtual int VFunc01();  // slot 1, 0x801B44E8
+};
+
+// Vtable 0x807809A8.
+class ControlGmkTrapBat : public ControlBase {
+public:
+    ControlGmkTrapBat(CharaTask* owner, float damage);  // 0x801B46E8
+    virtual int VFunc01();  // slot 1, 0x801B4788
+    virtual boost::function<void()> VFunc02();  // slot 2, 0x801B47EC
+
+private:
+    float mUnk08;  // +0x08, HP lost per update
+};
+
+// Vtable 0x80780930.
+class ControlGmkBreakArmor : public ControlBase {
+public:
+    virtual int VFunc01();  // slot 1, 0x801B507C
+
+private:
+    GimmickCommon* mGimmick;    // +0x08
+    Np131LivingArmor* mUnk0C;  // +0x0C, type inferred from the callee 0x8054770C
+};
+
+}  // namespace chr
+
+#endif  // CHR_CONTROL_GMK_H

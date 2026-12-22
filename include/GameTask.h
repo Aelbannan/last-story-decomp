@@ -8,7 +8,7 @@
 
 class CharaTask;
 
-// Primary vtable 0x8078A3D8, instance pointer 0x8087F430 (cleared by the destructor 0x80366454).
+// Vtable 0x8078A3D8, constructor 0x803658B8, sizeof 0x5778 (0x80365708), instance pointer 0x8087F430 (cleared by the destructor 0x80366454).
 // Only the members that are used so far are listed.
 class GameTask : public atn::Task {
 public:

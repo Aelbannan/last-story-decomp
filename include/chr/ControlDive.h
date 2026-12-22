@@ -1,38 +1,79 @@
-// Auto-generated scaffold for chr::ControlDive
-// primary vtable: 0x80780608  (22 virtuals)
-// base:    chr::ControlBase
 #pragma once
-#ifndef SCAFFOLD_CHR_CONTROLDIVE
-#define SCAFFOLD_CHR_CONTROLDIVE
+#ifndef CHR_CONTROL_DIVE_H
+#define CHR_CONTROL_DIVE_H
 
 #include "chr/ControlBase.h"
 
 namespace chr {
-class ControlDive : public chr::ControlBase {
+
+// Vtable 0x80780608.
+class ControlDive : public ControlBase {
 public:
-    virtual void vfunc0();  // slot 0 0x801B26C8
-    virtual void vfunc1();  // slot 1 0x801B0ED0
-    virtual void vfunc2();  // slot 2 0x80192758
-    virtual void vfunc3();  // slot 3 0x80192578
-    virtual void vfunc4();  // slot 4 0x80192590
-    virtual void vfunc5();  // slot 5 0x801B11A8
-    virtual void vfunc6();  // slot 6 0x80158C9C
-    virtual void vfunc7();  // slot 7 0x80158D58
-    virtual void vfunc8();  // slot 8 0x80158E14
-    virtual void vfunc9();  // slot 9 0x800FCD1C
-    virtual void vfunc10();  // slot 10 0x800E60FC
-    virtual void vfunc11();  // slot 11 0x8017A220
-    virtual void vfunc12();  // slot 12 0x8017A2F8
-    virtual void vfunc13();  // slot 13 0x801446E8
-    virtual void vfunc14();  // slot 14 0x80147A0C
-    virtual void vfunc15();  // slot 15 0x80188088
-    virtual void vfunc16();  // slot 16 0x80188080
-    virtual void vfunc17();  // slot 17 0x80188064
-    virtual void vfunc18();  // slot 18 0x800EE5A4
-    virtual void vfunc19();  // slot 19 0x80151180
-    virtual void vfunc20();  // slot 20 0x80147A10
-    virtual void vfunc21();  // slot 21 0x80188060
+    virtual ~ControlDive();  // slot 0, 0x801B26C8
+    virtual int VFunc01();  // slot 1, 0x801B0ED0
+    virtual void VFunc05();  // slot 5, 0x801B11A8
 };
+
+// Vtable 0x80780590.
+class ControlSwatTurn : public ControlBase {
+public:
+    virtual ~ControlSwatTurn();  // slot 0, 0x801B2708
+    virtual int VFunc01();  // slot 1, 0x801B1230
+    virtual bool VFunc13() { return true; }  // slot 13, 0x801B26C0
+};
+
+// Vtable 0x80780518.
+class ControlCoverSlip : public ControlBase {
+public:
+    virtual ~ControlCoverSlip();  // slot 0, 0x801B2748
+    virtual int VFunc01();  // slot 1, 0x801B1624
+};
+
+// Vtable 0x807804A0.
+class ControlStool : public ControlBase {
+public:
+    ControlStool(CharaTask* owner);  // 0x801B192C
+    virtual int VFunc01();  // slot 1, 0x801B19C8
+
+private:
+    int mUnk08;  // +0x08, timer, starts at 30
+};
+
+// Vtable 0x80780428.
+class ControlSwapPos : public ControlBase {
+public:
+    ControlSwapPos(CharaTask* owner, const atn::Vector3& position);  // 0x801B19E4
+    virtual ~ControlSwapPos();  // slot 0, 0x801B27C8
+    virtual int VFunc01();  // slot 1, 0x801B1AAC
+
+private:
+    atn::Vector3 mUnk08;  // +0x08
+    int mUnk14;           // +0x14
+};
+
+// Vtable 0x807803B0.
+class ControlBackStep : public ControlBase {
+public:
+    virtual ~ControlBackStep();  // slot 0, 0x801B2808
+    virtual int VFunc01();  // slot 1, 0x801B22AC
+    virtual void VFunc05();  // slot 5, 0x801B242C
+
+private:
+    atn::Vector3 mUnk08;  // +0x08, position to return to
+};
+
+// Vtable 0x80780338.
+class ControlWarp : public ControlBase {
+public:
+    virtual int VFunc01();  // slot 1, 0x801B2560
+    virtual void VFunc05();  // slot 5, 0x801B26A4
+
+private:
+    atn::Vector3 mUnk08;  // +0x08, new position
+    atn::Vector3 mUnk14;  // +0x14, new rotation
+    int mUnk20;           // +0x20, step: 0, 1
+};
+
 }  // namespace chr
 
-#endif  // SCAFFOLD_CHR_CONTROLDIVE
+#endif  // CHR_CONTROL_DIVE_H

@@ -8,7 +8,7 @@
 class Bullet {
 public:
     virtual void vfunc0();  // slot 0 0x8010EE38
-    virtual void vfunc1();  // slot 1 0x8010F30C
+    virtual void vfunc1(int a, int b);  // slot 1 0x8010F30C
     virtual void vfunc2();  // slot 2 0x8010F720
     virtual void vfunc3();  // slot 3 0x8010FF74
     virtual void vfunc4();  // slot 4 0x80101330

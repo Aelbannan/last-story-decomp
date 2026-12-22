@@ -1,38 +1,43 @@
-// Auto-generated scaffold for chr::ControlLadder
-// primary vtable: 0x807815A8  (22 virtuals)
-// base:    chr::ControlBase
 #pragma once
-#ifndef SCAFFOLD_CHR_CONTROLLADDER
-#define SCAFFOLD_CHR_CONTROLLADDER
+#ifndef CHR_CONTROL_LADDER_H
+#define CHR_CONTROL_LADDER_H
 
 #include "chr/ControlBase.h"
 
 namespace chr {
-class ControlLadder : public chr::ControlBase {
+
+// Vtable 0x807815A8.
+class ControlLadder : public ControlBase {
 public:
-    virtual void vfunc0();  // slot 0 0x801BC188
-    virtual void vfunc1();  // slot 1 0x801B9DE4
-    virtual void vfunc2();  // slot 2 0x80192758
-    virtual void vfunc3();  // slot 3 0x801BAC74
-    virtual void vfunc4();  // slot 4 0x80192590
-    virtual void vfunc5();  // slot 5 0x800E70A8
-    virtual void vfunc6();  // slot 6 0x80158C9C
-    virtual void vfunc7();  // slot 7 0x80158D58
-    virtual void vfunc8();  // slot 8 0x80158E14
-    virtual void vfunc9();  // slot 9 0x800FCD1C
-    virtual void vfunc10();  // slot 10 0x800E60FC
-    virtual void vfunc11();  // slot 11 0x8017A220
-    virtual void vfunc12();  // slot 12 0x8017A2F8
-    virtual void vfunc13();  // slot 13 0x801446E8
-    virtual void vfunc14();  // slot 14 0x801BB138
-    virtual void vfunc15();  // slot 15 0x80188088
-    virtual void vfunc16();  // slot 16 0x80188080
-    virtual void vfunc17();  // slot 17 0x80188064
-    virtual void vfunc18();  // slot 18 0x800EE5A4
-    virtual void vfunc19();  // slot 19 0x80151180
-    virtual void vfunc20();  // slot 20 0x80147A10
-    virtual void vfunc21();  // slot 21 0x80188060
+    virtual ~ControlLadder();  // slot 0, 0x801BC188
+    virtual int VFunc01();  // slot 1, 0x801B9DE4
+    virtual atn::Vector3 VFunc03();  // slot 3, 0x801BAC74
+    virtual void VFunc14();  // slot 14, 0x801BB138
 };
+
+// Vtable 0x80781530.
+class ControlAlleyWay : public ControlBase {
+public:
+    virtual ~ControlAlleyWay();  // slot 0, 0x801BC1C8
+    virtual int VFunc01();  // slot 1, 0x801BB514
+};
+
+// Vtable 0x807814B8.
+class ControlClimbDeck : public ControlBase {
+public:
+    virtual int VFunc01();  // slot 1, 0x801BBBDC
+
+private:
+    int mUnk08;  // +0x08, counter
+};
+
+// Vtable 0x80781440.
+class ControlCrawling : public ControlBase {
+public:
+    virtual ~ControlCrawling();  // slot 0, 0x801BC248
+    virtual int VFunc01();  // slot 1, 0x801BBF84
+};
+
 }  // namespace chr
 
-#endif  // SCAFFOLD_CHR_CONTROLLADDER
+#endif  // CHR_CONTROL_LADDER_H

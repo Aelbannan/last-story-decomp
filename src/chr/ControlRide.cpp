@@ -1,69 +1,40 @@
-#include "chr/ControlBase.h"
+#include "chr/ControlRide.h"
+
+#include "chr/ControlExtern.h"
 
 namespace chr {
 
-class PmfObject {
-public:
-    virtual void Call(int value);
-};
-
-struct PmfDesc {
-    void (PmfObject::*mFunc)(int);
-    PmfObject* mObject;
-    int mArg;
-};
-
-struct PmfHolder {
-    PmfDesc* mDesc;
-};
-
-extern "C" void fn_801C774C(PmfHolder* holder) {
-    PmfDesc* desc = holder->mDesc;
-    (desc->mObject->*desc->mFunc)(desc->mArg);
-}
-
-class ControlRideBeast : public ControlBase {
-public:
-    void VFunc05();
-};
-
-class ControlRide : public ControlBase {
-public:
-    ~ControlRide();
-    int OnUpdate();
-    void VFunc05();
-};
-
-ControlRide::~ControlRide() {}
-
-int ControlRide::OnUpdate() {
-    CharaTaskView* target;
-    int flag = 0;
-    switch (mInt0C) {
+int ControlRide::VFunc01() {
+    int result = 0;
+    switch (mUnk0C) {
     case 0:
-        mInt0C = 1;
+        mUnk0C = 1;
         break;
     case 2:
-        flag = 1;
+        result = 1;
         break;
     }
-    target = (CharaTaskView*)mTarget;
-    if (target != 0 && target->mLink48 == 0 && target->mFieldD18 == 0) {
+    if (mUnk08 != 0 && mUnk08->mType == 0 && mUnk08->mAIData.mUnkC0 == 0) {
         fn_8017AC3C(mOwner, 0);
-        ((CharaTaskView*)mOwner)->mFieldF1C = 0;
+        mOwner->mUnkF1C = 0;
         return 1;
     }
-    return flag;
-}
-
-void ControlRideBeast::VFunc05() {
-    fn_8017AC3C(mOwner, 0);
-    ((CharaTaskView*)mOwner)->mFieldF1C = 0;
+    return result;
 }
 
 void ControlRide::VFunc05() {
     fn_8017AC3C(mOwner, 0);
-    ((CharaTaskView*)mOwner)->mFieldF1C = 0;
+    mOwner->mUnkF1C = 0;
 }
+
+void ControlRideBeast::VFunc05() {
+    fn_8017AC3C(mOwner, 0);
+    mOwner->mUnkF1C = 0;
+}
+
+// The original destructors are implicit and come out with the vtable. These classes have no vtable
+// here until VFunc01 is decompiled, so their destructors are written out.
+
+ControlRideBeast::~ControlRideBeast() {}
 
 }  // namespace chr

@@ -10,7 +10,7 @@
 class HomingBullet : public Bullet {
 public:
     virtual void vfunc0();  // slot 0 0x800F1EE0
-    virtual void vfunc1();  // slot 1 0x8044187C
+    virtual void vfunc1(int a, int b);  // slot 1 0x8044187C
     virtual void vfunc2();  // slot 2 0x80441918
     virtual void vfunc3();  // slot 3 0x80441E54
     virtual void vfunc4();  // slot 4 0x80441E88

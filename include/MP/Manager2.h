@@ -22,6 +22,7 @@ int fn_804FB624(MP::Manager2* manager, int mode);
 
 namespace MP {
 
+// Vtable 0x807916E8, constructor 0x804D0328, sizeof 0x9A88 (0x80572EDC).
 // Partial layout: only the fields read by other files are declared.
 class Manager2 : public atn::Task {
 public:

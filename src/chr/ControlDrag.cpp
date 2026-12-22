@@ -1,0 +1,57 @@
+#include "chr/ControlDrag.h"
+
+#include <boost/bind.hpp>
+
+#include "MemoryTag.h"
+#include "chr/ControlExtern.h"
+
+namespace chr {
+
+ControlDraggingStart::ControlDraggingStart(CharaTask* owner, CharaTask* target) : ControlBase(owner) {
+    mOwner->mUnk560 = 0x57;
+    atn::Model& model = mOwner->mModel;
+    model.mUnk34C = 1;
+    model.mMotionSets[0].mUnk20 = 1.0f;
+    fn_80097C08(&model, 0, 0x218, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotionSpeed(0, 1.0f);
+    fn_801446F0(mOwner);
+    mOwner->mUnkF54 = target;
+}
+
+int ControlDraggingStart::VFunc01() {
+    atn::Model& model = mOwner->mModel;
+    return model.GetMotionFrame(0) >= fn_80097D7C(&model, 0);
+}
+
+ControlDraggedStart::ControlDraggedStart(CharaTask* owner, CharaTask* target) : ControlBase(owner) {
+    mOwner->mUnk560 = 0x58;
+    atn::Model& model = mOwner->mModel;
+    model.mUnk34C = 1;
+    model.mMotionSets[0].mUnk20 = 1.0f;
+    fn_80097C08(&model, 0, 0x21A, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotionSpeed(0, 1.0f);
+    fn_801446F0(mOwner);
+    mOwner->mUnkF50 = target;
+}
+
+int ControlDraggedStart::VFunc01() {
+    atn::Model& model = mOwner->mModel;
+    return model.GetMotionFrame(0) >= fn_80097D7C(&model, 0);
+}
+
+boost::function<void()> ControlDraggedStart::VFunc02() {
+    return boost::bind(&CharaTask::SetProgramControl, mOwner, new (MEMORY_TAG_1, "", "", 0) ControlDragged(mOwner));
+}
+
+ControlDragged::ControlDragged(CharaTask* owner) : ControlBase(owner) {
+    mOwner->mUnk560 = 0x59;
+    atn::Model& model = mOwner->mModel;
+    model.mUnk34C = 1;
+    model.mMotionSets[0].mUnk20 = 1.0f;
+    fn_80097C08(&model, 0, 0x21B, 0.0f, 1, 0, 0.1f, 1);
+    model.SetMotionSpeed(0, 1.0f);
+}
+
+int ControlDragged::VFunc01() { return 0; }
+
+}  // namespace chr

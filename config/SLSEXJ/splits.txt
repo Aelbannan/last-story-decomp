@@ -271,97 +271,187 @@ chr/ControlBreakOpen.cpp:
 	.sdata2     start:0x80881E50 end:0x80881E78
 
 chr/ControlAppear.cpp:
-	.text       start:0x80188BC4 end:0x80188BD8
+	.text       start:0x801880D0 end:0x80189634
+	.data       start:0x8077CD00 end:0x8077CF80
+	.bss        start:0x807C7B48 end:0x807C7B60
+	.sbss       start:0x8087F0B0 end:0x8087F0B8
+	.sdata2     start:0x80881E78 end:0x80881E90
 
-chr/ControlAppearSkelton.cpp:
-	.text       start:0x801893F4 end:0x80189444
+chr/ControlAttack.cpp:
+	.text       start:0x80189634 end:0x8018EEC4
+	.data       start:0x8077CF80 end:0x8077D5F0
+	.sdata2     start:0x80881E90 end:0x80881F68
 
-chr/ControlAppearCoffin.cpp:
-	.text       start:0x801894DC end:0x80189634
+chr/ControlCdn.cpp:
+	.text       start:0x8018EEC4 end:0x80192578
+	.data       start:0x8077D5F0 end:0x8077DC80
+	.bss        start:0x807C7B60 end:0x807C7B98
+	.sbss       start:0x8087F0B8 end:0x8087F0C0
+	.sdata2     start:0x80881F68 end:0x80881FB0
 
-chr/ControlAttackSetup.cpp:
-	.text       start:0x8018B610 end:0x8018EC84
-
-chr/ControlAttackDtors.cpp:
-	.text       start:0x8018EC84 end:0x8018EEC4
-
-chr/family/ControlCdnFamily.cpp:
-	.text       start:0x8018F968 end:0x80192478
-
-chr/ControlCdnRestoreDtors.cpp:
-	.text       start:0x80192478 end:0x80192578
+chr/ControlBase.cpp:
+	.text       start:0x80192578 end:0x80192908
+	.data       start:0x8077DC80 end:0x8077DCF0
+	.sdata2     start:0x80881FB0 end:0x80881FB8
 
 chr/ControlStickByQuark.cpp:
-	.text       start:0x8019355C end:0x8019356C
+	.text       start:0x80192908 end:0x801A0BA8
+	.data       start:0x8077DCF0 end:0x8077EFB0
+	.bss        start:0x807C7B98 end:0x807C7BD0
+	.sbss       start:0x8087F0C0 end:0x8087F0C8
+	.sdata2     start:0x80881FB8 end:0x80882130
 
-chr/ControlThrustForQuarkStand.cpp:
-	.text       start:0x801957D4 end:0x801957F0
+chr/ControlCannon.cpp:
+	.text       start:0x801A0BA8 end:0x801A2290
+	.ctors      start:0x8072D2DC end:0x8072D2E0
+	.data       start:0x8077EFB0 end:0x8077F178
+	.bss        start:0x807C7BD0 end:0x807C7BF0
+	.sbss       start:0x8087F0C8 end:0x8087F0D0
+	.sdata2     start:0x80882130 end:0x80882168
 
-chr/ControlThrustForGhoul.cpp:
-	.text       start:0x80196408 end:0x80196428
+chr/ControlCaught.cpp:
+	.text       start:0x801A2290 end:0x801A2CEC
+	.data       start:0x8077F178 end:0x8077F2A8
+	.bss        start:0x807C7BF0 end:0x807C7BF8
+	.sbss       start:0x8087F0D0 end:0x8087F0D8
+	.sdata2     start:0x80882168 end:0x80882178
 
-chr/family/ControlAbsorbedThreadFamily.cpp:
-	.text       start:0x80196A18 end:0x801A0AA8
+chr/ControlCharge.cpp:
+	.text       start:0x801A2CEC end:0x801A77BC
+	.data       start:0x8077F2A8 end:0x8077F688
+	.bss        start:0x807C7BF8 end:0x807C7C18
+	.sbss       start:0x8087F0D8 end:0x8087F0E0
+	.sdata2     start:0x80882178 end:0x80882230
 
-chr/ControlCliffhangDtors.cpp:
-	.text       start:0x801A0AA8 end:0x801A0BA8
+chr/ControlChase.cpp:
+	.text       start:0x801A77BC end:0x801AAB64
+	.data       start:0x8077F688 end:0x8077FB48
+	.bss        start:0x807C7C18 end:0x807C7C40
+	.sbss       start:0x8087F0E0 end:0x8087F0E8
+	.sdata2     start:0x80882230 end:0x80882290
 
-chr/ControlCannonDtors.cpp:
-	.text       start:0x801A21AC end:0x801A226C
+chr/ControlCliffhang.cpp:
+	.text       start:0x801AAB64 end:0x801AC434
+	.data       start:0x8077FB48 end:0x8077FBD8
+	.sdata2     start:0x80882290 end:0x808822E8
 
-chr/ControlRelease.cpp:
-	.text       start:0x801A2B58 end:0x801A2CEC
+chr/ControlDamage.cpp:
+	.text       start:0x801AC434 end:0x801B0710
+	.data       start:0x8077FBD8 end:0x80780240
+	.sdata2     start:0x808822E8 end:0x80882388
 
-chr/ControlChaseReleased.cpp:
-	.text       start:0x801AA8EC end:0x801AAAE4
+chr/ControlDetect.cpp:
+	.text       start:0x801B0710 end:0x801B0D88
+	.data       start:0x80780240 end:0x80780330
+	.sdata2     start:0x80882388 end:0x808823B0
 
-chr/family/ControlDamageFamily.cpp:
-	.text       start:0x801ACA74 end:0x801B05D0
+chr/ControlDive.cpp:
+	.text       start:0x801B0D88 end:0x801B2888
+	.data       start:0x80780330 end:0x80780678
+	.sdata2     start:0x808823B0 end:0x80882410
 
-chr/ControlWarp.cpp:
-	.text       start:0x801B2560 end:0x801B26C0
+chr/ControlDrag.cpp:
+	.text       start:0x801B2888 end:0x801B2EDC
+	.data       start:0x80780678 end:0x80780818
+	.bss        start:0x807C7C40 end:0x807C7C50
+	.sbss       start:0x8087F0E8 end:0x8087F0F8
+	.sdata2     start:0x80882410 end:0x80882420
 
-chr/family/ControlDragFamily.cpp:
-	.text       start:0x801B2934 end:0x801B2EDC
+chr/ControlDropDown.cpp:
+	.text       start:0x801B2EDC end:0x801B409C
+	.data       start:0x80780818 end:0x80780910
+	.sdata2     start:0x80882420 end:0x80882480
 
-chr/ControlDropDownQuadruped.cpp:
-	.text       start:0x801B3EEC end:0x801B409C
+chr/ControlGmk.cpp:
+	.text       start:0x801B409C end:0x801B529C
+	.data       start:0x80780910 end:0x80780BA0
+	.sdata2     start:0x80882480 end:0x808824C0
 
-chr/family/ControlGmkFamily.cpp:
-	.text       start:0x801B4344 end:0x801B529C
+chr/ControlGrapple.cpp:
+	.text       start:0x801B529C end:0x801B73F0
+	.data       start:0x80780BA0 end:0x80780ED0
+	.bss        start:0x807C7C50 end:0x807C7C68
+	.sbss       start:0x8087F0F8 end:0x8087F100
+	.sdata2     start:0x808824C0 end:0x808824F0
 
-chr/ControlInteractionBase.cpp:
-	.text       start:0x801B7F50 end:0x801B7F90
+chr/ControlAttractHateCharge.cpp:
+	.text       start:0x801B73F0 end:0x801B7CD0
+	.data       start:0x80780ED0 end:0x80780FC0
+	.sdata2     start:0x808824F0 end:0x80882518
 
-chr/ControlDuckUnderB.cpp:
-	.text       start:0x801B9894 end:0x801B98D4
+chr/ControlInteraction.cpp:
+	.text       start:0x801B7CD0 end:0x801B9A54
+	.data       start:0x80780FC0 end:0x80781438
+	.sdata2     start:0x80882518 end:0x80882550
 
-chr/ControlDuckJoist.cpp:
-	.text       start:0x801B98D4 end:0x801B9914
-
-chr/ControlConstrict.cpp:
-	.text       start:0x801B9914 end:0x801B9954
-
-chr/ControlBumpHead.cpp:
-	.text       start:0x801B9954 end:0x801B9994
-
-chr/ControlStepOn.cpp:
-	.text       start:0x801B9994 end:0x801B99D4
-
-chr/ControlThroughRope.cpp:
-	.text       start:0x801B99D4 end:0x801B9A14
-
-chr/ControlClimbDeck.cpp:
-	.text       start:0x801BBBDC end:0x801BC248
+chr/ControlLadder.cpp:
+	.text       start:0x801B9A54 end:0x801BC288
+	.data       start:0x80781438 end:0x80781618
+	.sdata2     start:0x80882550 end:0x808825C8
 
 chr/ControlLookAround.cpp:
-	.text       start:0x801BC3B4 end:0x801BC5B8
+	.text       start:0x801BC288 end:0x801BC5B8
+	.data       start:0x80781618 end:0x80781708
+	.sdata2     start:0x808825C8 end:0x808825E0
+
+chr/ControlMagic.cpp:
+	.text       start:0x801BC5B8 end:0x801C041C
+	.data       start:0x80781708 end:0x807818F0
+	.bss        start:0x807C7C68 end:0x807C7C78
+	.sbss       start:0x8087F100 end:0x8087F108
+	.sdata2     start:0x808825E0 end:0x80882698
+
+chr/ControlMountle.cpp:
+	.text       start:0x801C041C end:0x801C3414
+	.data       start:0x807818F0 end:0x80781B90
+	.bss        start:0x807C7C78 end:0x807C7C80
+	.sbss       start:0x8087F108 end:0x8087F110
+	.sdata2     start:0x80882698 end:0x80882748
+
+chr/ControlOneMotion.cpp:
+	.text       start:0x801C3DCC end:0x801C4738
+	.data       start:0x80781BF0 end:0x80781D58
+	.sdata2     start:0x80882778 end:0x808827A8
+
+chr/ControlPushed.cpp:
+	.text       start:0x801C4738 end:0x801C6F90
+	.data       start:0x80781D58 end:0x80781ED0
+	.sdata2     start:0x808827A8 end:0x80882838
 
 chr/ControlRide.cpp:
-	.text       start:0x801C6F90 end:0x801C78D8
+	.text       start:0x801C6F90 end:0x801C7918
+	.data       start:0x80781ED0 end:0x80782000
+	.bss        start:0x807C7C80 end:0x807C7C88
+	.sbss       start:0x8087F110 end:0x8087F118
+	.sdata2     start:0x80882838 end:0x80882848
 
 chr/ControlShoot.cpp:
-	.text       start:0x801C815C end:0x801C82F8
+	.text       start:0x801C7918 end:0x801C82F8
+	.data       start:0x80782000 end:0x80782078
+	.sdata2     start:0x80882848 end:0x80882878
+
+chr/ControlStagger.cpp:
+	.text       start:0x801C82F8 end:0x801C8F10
+	.data       start:0x80782078 end:0x80782168
+	.sdata2     start:0x80882878 end:0x808828B8
+
+chr/ControlTurnQuadruped.cpp:
+	.text       start:0x801C8F10 end:0x801C93C4
+	.data       start:0x80782168 end:0x807821E0
+	.sdata2     start:0x808828B8 end:0x808828D8
+
+chr/ControlUseSkill.cpp:
+	.text       start:0x801C93C4 end:0x801C9B24
+	.data       start:0x807821E0 end:0x80782258
+	.sdata2     start:0x808828D8 end:0x808828F8
+
+chr/ControlSitting.cpp:
+	.text       start:0x801C9B24 end:0x801C9F6C
+	.data       start:0x80782258 end:0x807822D0
+	.sdata2     start:0x808828F8 end:0x80882920
+
+chr/ControlWall.cpp:
+	.text       start:0x801C9F6C end:0x801CC0AC
 
 atn/D2A_Common.cpp:
 	.text       start:0x801EC6C0 end:0x801EEE54

@@ -2,6 +2,8 @@
 #ifndef ATN_MATRIX3X4_H
 #define ATN_MATRIX3X4_H
 
+#include "atn/Vector3.h"
+
 namespace atn {
 
 // sizeof 0x30, row-major with the translation in column 3 (passed to PSMTX*).
@@ -30,6 +32,10 @@ public:
         }
         return *this;
     }
+
+    // Inlined, name unknown: reads the y, x and z of the last column in this order at
+    // 0x8019A524, 0x8019EAF0, 0x8019F530 and 0x8019FBE0.
+    Vector3 GetTranslation() const { return Vector3(m[0][3], m[1][3], m[2][3]); }
 
     float m[3][4];  // +0x00
 };

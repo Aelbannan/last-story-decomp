@@ -1,0 +1,31 @@
+#pragma once
+#ifndef CHR_CONTROL_PUSHED_H
+#define CHR_CONTROL_PUSHED_H
+
+#include "chr/ControlBase.h"
+
+namespace chr {
+
+// Vtable 0x80781E60.
+class ControlPushedDown : public ControlBase {
+public:
+    virtual int VFunc01();  // slot 1, 0x801C4F54
+};
+
+// Vtable 0x80781DE8.
+class ControlOttotto : public ControlBase {
+public:
+    virtual int VFunc01();  // slot 1, 0x801C5C50
+};
+
+// Vtable 0x80781D70.
+class ControlPushedAvoid : public ControlBase {
+public:
+    virtual int VFunc01();  // slot 1, 0x801C6464
+    virtual boost::function<void()> VFunc02();  // slot 2, 0x801C6CDC
+    virtual void VFunc05();  // slot 5, 0x801C6CC8
+};
+
+}  // namespace chr
+
+#endif  // CHR_CONTROL_PUSHED_H
