@@ -1,21 +1,24 @@
-// Auto-generated scaffold for EnemyManager
-// primary vtable: 0x807890F8  (6 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_ENEMYMANAGER
-#define SCAFFOLD_ENEMYMANAGER
+#ifndef ENEMYMANAGER_H
+#define ENEMYMANAGER_H
 
-#include "atn/TaskBase.h"
+#include "CharaManager.h"
+#include "atn/MindowsScopePtr.h"
 
-class EnemyManager : public atn::TaskBase {
+// sizeof 0x60 (allocation in 0x80334B38). Primary vtable 0x807890F8, instance pointer 0x8087F408.
+// LoopExecute, Draw and slot 5 are inherited from CharaManager<EnemyTask>.
+class EnemyManager : public CharaManager<EnemyTask> {
 public:
-    // candidate method names: Order
-    virtual void vfunc0();  // slot 0 0x80334BCC
-    virtual void vfunc1();  // slot 1 0x80334C5C
-    virtual void vfunc2();  // slot 2 0x8011FA18
-    virtual void vfunc3();  // slot 3 0x8011FA98
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x8011FB48
+    explicit EnemyManager(atn::Task* parent);
+    virtual ~EnemyManager();  // 0x80334BCC
+    virtual bool Query();     // 0x80334C5C
+
+    static EnemyManager* instance_;  // 0x8087F408
+
+private:
+    atn::MindowsScopePtr mFolder;  // +0x54
+    atn::MindowsFolder* mUnk58;    // +0x58, folder returned by CreateFolder("EnemyManager")
+    int mUnk5C;                    // +0x5C, unknown: no access found, not initialised
 };
 
-#endif  // SCAFFOLD_ENEMYMANAGER
+#endif  // ENEMYMANAGER_H

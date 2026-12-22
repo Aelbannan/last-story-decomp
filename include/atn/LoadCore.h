@@ -1,6 +1,8 @@
 #ifndef ATN_LOADCORE_H
 #define ATN_LOADCORE_H
 
+extern "C" int sprintf(char* dst, const char* fmt, ...);
+
 namespace atn {
 
 // Concrete base of the 12 atn::Load* core loader classes.
@@ -14,7 +16,7 @@ public:
     explicit LoadCore(const char* name);
     virtual ~LoadCore();
     virtual void VFunc01();
-    virtual void VFunc02(char* dest);
+    virtual void VFunc02(char* dest) { sprintf(dest, "size=%d", mBufferSize); }
 
     void AddRef();
     void Release();
@@ -23,7 +25,7 @@ public:
 
 protected:
     volatile unsigned char mState; // +0x04
-    unsigned char mFlag05;     // +0x05
+    volatile unsigned char mFlag05; // +0x05
     char mName[0x42];          // +0x06..+0x47
     unsigned int mNameCrc;     // +0x48
     unsigned int mRefCount;    // +0x4C

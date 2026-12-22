@@ -31,6 +31,8 @@ public:
     virtual void Release();
     virtual void ClearCurrent(SequenceHolder::SequenceUnitBase* unit);
 
+    void SetField50(SequenceUnitHandle* handle) { mField50 = handle; }
+
 private:
     // fields begin after atn::Task base (sizeof(Task) == 0x48)
     SequenceHolder::SequenceUnitBase* mCurrent;

@@ -7,7 +7,7 @@ namespace atn {
 
 class LH_Efp : public LoadHandle {
 public:
-    virtual ~LH_Efp();
+    virtual ~LH_Efp() {}
     virtual void VFunc01(const char* name);
 };
 

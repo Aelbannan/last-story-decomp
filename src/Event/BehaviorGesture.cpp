@@ -1,10 +1,7 @@
 #include "Event/BehaviorGesture.h"
+#include "atn/Vector3.h"
 
-struct Vec3 {
-    float x;
-    float y;
-    float z;
-};
+using atn::Vector3;
 
 struct BehaviorParamEntry {
     int type;
@@ -34,15 +31,15 @@ struct CharaMotion {
     unsigned char reserved0[0x28];
     float velocity;
     int state;
-    Vec3 targetPosition;
+    Vector3 targetPosition;
     unsigned char reserved1[0x58 - 0x3C];
-    Vec3 currentPosition;
+    Vector3 currentPosition;
 };
 
 struct CharaObject {
     unsigned char reserved0[0x528];
-    Vec3 position;
-    Vec3 secondaryPosition;
+    Vector3 position;
+    Vector3 secondaryPosition;
     unsigned char reserved1[0xC64 - 0x540];
     CharaMotion motion;
 };

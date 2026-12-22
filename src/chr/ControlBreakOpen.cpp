@@ -1,6 +1,6 @@
 #include "chr/ControlBase.h"
 
-extern "C" chr::Vec3 lbl_807C7030;
+extern "C" atn::Vector3 lbl_807C7030;
 extern "C" float lbl_80881E54;  // 0.0f
 extern "C" float lbl_80881E58;  // 0.1f
 extern "C" int fn_801231D0(int* field, int arg);
@@ -105,7 +105,7 @@ bool ControlBase::VFunc15() { return false; }
 
 bool ControlBase::VFunc16() { return false; }
 
-Vec3 ControlBase::VFunc17() { return lbl_807C7030; }
+atn::Vector3 ControlBase::VFunc17() { return lbl_807C7030; }
 
 void ControlBase::VFunc21() {}
 

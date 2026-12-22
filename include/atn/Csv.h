@@ -1,7 +1,7 @@
 #ifndef ATN_CSV_H
 #define ATN_CSV_H
 
-extern "C" char* memset(char*, int, unsigned int);
+#include <string.h>
 
 namespace atn {
 

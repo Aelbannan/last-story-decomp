@@ -31,7 +31,7 @@ typedef struct SIPacket {
 } SIPacket;
 
 const char* __SIVersion =
-    "<< RVL_SDK - SI \trelease build: Feb 27 2009 10:04:44 (0x4302_145) >>";
+    "<< RVL_SDK - SI \trelease build: Aug 23 2010 17:33:18 (0x4302_145) >>";
 
 SIMain Si = {SI_CHAN_NONE};
 u32 Type[SI_MAX_CHAN] = {SI_ERROR_NOREP, SI_ERROR_NOREP, SI_ERROR_NOREP,

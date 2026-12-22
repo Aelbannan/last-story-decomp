@@ -1,9 +1,7 @@
 #include "gmk/RainDrops.h"
 #include "atn/Csv.h"
 
-extern "C" char* memset(char*, int, unsigned int);
-extern "C" unsigned int strlen(const char*);
-extern "C" int strcmp(const char*, const char*);
+#include <string.h>
 
 extern "C" const float lbl_80886728;
 extern "C" const float lbl_8088672C;
@@ -15,7 +13,7 @@ extern "C" const char* fn_80470580(Event::PoseObj*);
 extern "C" void fn_8005BCE8(atn::CsvTab*, const char*);
 extern "C" char* fn_8005B9CC(atn::CsvTab*);
 extern "C" int fn_8005BBF8(atn::CsvTab*);
-extern "C" void fn_8023780C(gmk::RainDropsElem*, const char*);
+extern "C" void LoadRequest__Q23atn7EfpFileFPCc(gmk::RainDropsElem*, const char*);
 extern "C" gmk::RainDropsTask* fn_8049CDBC(gmk::RainDrops*, int, atn::CsvTab*);
 extern "C" void fn_800B2180(unsigned char*);
 
@@ -73,7 +71,7 @@ void RainDrops::LoopExecute() {
         color[1] = lbl_8088672C;
         color[2] = lbl_8088672C;
         color[3] = lbl_8088672C;
-        fn_8023A8B4(gPlayEffectGlobal, elem, 0, 0, vecA, vecB, color, -1, -1, 1, pitch);
+        PlayEfp__Q23atn13EffectManagerFRCQ23atn7EfpFilePCQ23atn9ModelBasePCQ23atn13ModelInstanceRCQ23atn7Vector3RCQ23atn7Vector3fRCQ23atn5Coloriii(gPlayEffectGlobal, elem, 0, 0, vecA, vecB, color, -1, -1, 1, pitch);
         gPlayEffectGlobal->mFieldB8 = 0;
     }
 
@@ -93,7 +91,7 @@ bool RainDrops::Slot5() {
     int i;
 
     for (i = 0; i < 9; i++) {
-        if (mItems[i].IsActiveB()) {
+        if (mItems[i].IsLoading()) {
             return true;
         }
     }
@@ -114,7 +112,7 @@ void RainDrops::Slot6() {
             if (index >= 9) {
                 index = 8;
             }
-            fn_8023780C(&mItems[index], fn_8005B9CC(&csv));
+            LoadRequest__Q23atn7EfpFileFPCc(&mItems[index], fn_8005B9CC(&csv));
         } else if (strcmp(token, lbl_80753810 + 5) == 0) {
             mPtrArray[index] = fn_8049CDBC(this, 8, &csv);
             mPtrArray[index]->SetTaskPause(1);

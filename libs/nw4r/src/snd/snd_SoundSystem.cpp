@@ -5,7 +5,7 @@
 #include <revolution/SC.h>
 
 const char* NW4R_SND_Version_ =
-    "<< NW4R    - SND \tfinal   build: Nov 20 2008 03:40:00 (0x4199_60831) >>";
+    "<< NW4R    - SND \tfinal   build: Jun  9 2009 03:24:56 (0x4302_145) >>";
 
 namespace nw4r {
 namespace snd {

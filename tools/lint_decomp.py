@@ -149,6 +149,35 @@ RAW_RULES: List[Tuple[str, re.Pattern, str]] = [
     ),
 ]
 
+# Copy operators of these types are inline asm in the original: the game's copies use
+# fixed registers (f1, f2, ...) in any context, which compiled C++ does not reproduce.
+# Only paired-single/float moves inside these headers are exempt.
+_VECTOR_COPY_HEADERS = {
+    "include/atn/Vector2.h",
+    "include/atn/Vector3.h",
+    "include/atn/Vector4.h",
+    "include/atn/Matrix3x4.h",
+    "include/atn/Matrix4x4.h",
+}
+_RE_VECTOR_COPY_LINE = re.compile(
+    r"^\s*(?:asm \{|register (?:const )?(?:Vector[234]|Matrix[34]x4)\* (?:src = &other|dst = this);)\s*$"
+)
+
+# C++ requires void* in these declarations.
+_RE_ALLOC_OPERATOR = re.compile(
+    r"\bvoid\s*\*\s*(?=operator\s+new\b)|(?<=\()\s*void\s*\*\s*\w*(?=[^()]*\))"
+)
+
+
+def _code_rule_text(path: Path, code: str) -> str:
+    """Drop the parts of a line that are exempt from CODE_RULES."""
+    if _RE_VECTOR_COPY_LINE.match(code) and path.as_posix().endswith(tuple(_VECTOR_COPY_HEADERS)):
+        return ""
+    if re.match(r"^\s*(?:inline\s+)?void\s*\*?\s*operator\s+(?:new|delete)\b[^{}]*[;{]?\s*$", code):
+        return _RE_ALLOC_OPERATOR.sub("", code)
+    return code
+
+
 _RE_DECL_LIKE = re.compile(
     r"^\s*(?:u8|u16|u32|u64|s8|s16|s32|s64|f32|f64|int|char|short|long|"
     r"float|double|bool|unsigned|signed|const|static|struct|class|"
@@ -276,7 +305,7 @@ def lint_file(
         for rule_id, pat, msg, cpp_only in CODE_RULES:
             if cpp_only and not cpp:
                 continue
-            if pat.search(code):
+            if pat.search(_code_rule_text(path, code)):
                 emit(rule_id, msg)
 
     return errors
@@ -374,7 +403,7 @@ def lint_text(
         for rule_id, pat, msg, cpp_only in CODE_RULES:
             if cpp_only and not cpp:
                 continue
-            if pat.search(code):
+            if pat.search(_code_rule_text(path, code)):
                 emit(rule_id, msg)
 
     return errors

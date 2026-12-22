@@ -1,11 +1,5 @@
 #include "GameMessageWindow.h"
-
-struct Vec4 {
-    __vec2x32float__ mPair0;
-    __vec2x32float__ mPair1;
-    Vec4() {}
-    Vec4(const Vec4& other) : mPair0(other.mPair0), mPair1(other.mPair1) {}
-};
+#include "atn/Vector4.h"
 
 // Callees that are not matched yet keep their fn_ symbol names (symbols.txt).
 extern "C" {
@@ -15,8 +9,8 @@ extern float lbl_80885C34;
 extern float lbl_80885C40;
 int CheckCommonTask__13GimmickCommonFv(atn::Task* task);
 float fn_801F6C2C(GameMessageWindowTask* msg);
-void fn_801F7590(GameMessageWindowTask* msg, const char* name, Vec4 value);
-void fn_80124C6C(Vec4* out, unsigned char* context, int id);
+void fn_801F7590(GameMessageWindowTask* msg, const char* name, atn::Vector4 value);
+void fn_80124C6C(atn::Vector4* out, unsigned char* context, int id);
 }
 
 GameMessageWindow::~GameMessageWindow() {}
@@ -53,7 +47,7 @@ void GameMessageWindow::LoopExecute() {
         break;
     }
 
-    Vec4 pos;
+    atn::Vector4 pos;
     fn_80124C6C(&pos, gPlayEffectDrawGlobal__3gmk + 0x48C, 0);
     fn_801F7590(mMsg, lbl_8074FD38 + 0x11F, pos);
     fn_801F7590(mMsg, lbl_8074FD38 + 0x125, pos);

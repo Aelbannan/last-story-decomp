@@ -1,9 +1,8 @@
 #include "BootTask.h"
-
-struct BootOwner {
-    unsigned char mUnknown[80];
-    unsigned int mField;
-};
+#include "MemoryTag.h"
+#include "atn/AudioDevice.h"
+#include "atn/SequenceControl.h"
+#include "gmk/PlayEffect.h"
 
 struct BootTaskStorage {
     unsigned char mUnknown[10768];
@@ -13,27 +12,27 @@ struct BootTaskStorage {
 struct BootCallback;
 
 extern "C" {
-char lbl_80736614[];
-extern char* lbl_8087F0A8;
 extern atn::Task* lbl_8087F518;
-extern BootOwner* lbl_8087EE90;
-extern BootOwner* lbl_8087EFC0;
 extern BootTaskStorage* lbl_8087EFE8;
 extern BootCallback* lbl_8087F9C0;
 
 void fn_800D2338();
 void fn_8046EC7C();
-void fn_80046EE0(BootOwner* owner, const char* name);
-unsigned int fn_800499D0(BootOwner* owner);
+void fn_80046EE0(atn::AudioDevice* device, const char* name);
+unsigned int fn_800499D0(atn::AudioDevice* device);
 void fn_8057F0FC(BootCallback* callback);
-int fn_802144A8();
-int fn_803CE148(int value);
-void fn_80047B54(BootOwner* owner, int value);
+void fn_802144A8();
+unsigned int fn_803CE148();
 int fn_8046ECC8(atn::Task* task);
-unsigned int fn_800C37FC(BootOwner* owner, char* data);
+atn::SequenceUnitHandle* fn_800C37FC(atn::SequenceControl* control, const char* name);
 }
 
-BootTask::~BootTask() {}
+BootTask* BootTask::Create(atn::Task* parent) {
+    if (parent != 0) {
+        return new (MEMORY_TAG_1, "", "", 0) BootTask(parent);
+    }
+    return 0;
+}
 
 bool BootTask::Query() {
     switch (mState) {
@@ -42,12 +41,13 @@ bool BootTask::Query() {
             break;
         }
         fn_8046EC7C();
-        fn_80046EE0(lbl_8087EE90, lbl_80736614 + 1);
-        lbl_8087EFE8->mField = fn_800499D0(lbl_8087EE90);
+        fn_80046EE0(atn::AudioDevice::GetInstance(), "/sound/LastWorld_xx.brsar");
+        lbl_8087EFE8->mField = fn_800499D0(atn::AudioDevice::GetInstance());
         if (lbl_8087F9C0 != 0) {
             fn_8057F0FC(lbl_8087F9C0);
         }
-        fn_80047B54(lbl_8087EE90, fn_803CE148(fn_802144A8()));
+        fn_802144A8();
+        atn::AudioDevice::GetInstance()->SetSoundHeap(fn_803CE148());
         mState = 1;
         /* fallthrough */
     case 1:
@@ -62,6 +62,6 @@ bool BootTask::Query() {
 
 void BootTask::LoopExecute() {
     fn_800D2338();
-    unsigned int value = fn_800C37FC(lbl_8087EFC0, lbl_8087F0A8 + 436);
-    lbl_8087EFC0->mField = value;
+    gSequenceControl->SetField50(
+        fn_800C37FC(gSequenceControl, gmk::gPlayEffectDrawGlobal->mField1B4));
 }

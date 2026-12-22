@@ -1,0 +1,34 @@
+#pragma once
+#ifndef ATN_VECTOR4_H
+#define ATN_VECTOR4_H
+
+namespace atn {
+
+// sizeof 0x10, 4-byte aligned.
+class Vector4 {
+public:
+    Vector4() {}
+    Vector4(const Vector4& other) { *this = other; }
+
+    // Inline asm: copies in the game use these fixed registers whatever code surrounds them.
+    Vector4& operator=(const Vector4& other) {
+        register const Vector4* src = &other;
+        register Vector4* dst = this;
+        asm {
+            psq_l f1, 0(src), 0, 0
+            psq_l f2, 8(src), 0, 0
+            psq_st f1, 0(dst), 0, 0
+            psq_st f2, 8(dst), 0, 0
+        }
+        return *this;
+    }
+
+    float x;  // +0x00
+    float y;  // +0x04
+    float z;  // +0x08
+    float w;  // +0x0C
+};
+
+}  // namespace atn
+
+#endif  // ATN_VECTOR4_H

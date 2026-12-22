@@ -2,8 +2,7 @@
 #ifndef ATN_MINDOWSCOMMON_H
 #define ATN_MINDOWSCOMMON_H
 
-extern "C" unsigned long strlen(const char* str);
-extern "C" char* memcpy(char* dst, const char* src, unsigned int count);
+#include <string.h>
 
 namespace atn {
 

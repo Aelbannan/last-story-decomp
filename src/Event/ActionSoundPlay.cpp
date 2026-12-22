@@ -25,7 +25,7 @@ extern "C" void fn_805A2FD8(Event::SoundPlayGlobalF9F0* global);
 extern "C" void fn_80538DC8(Event::SoundPlayParam* param, int value);
 extern Event::SoundPlayGlobal540* lbl_8087F540;
 extern Event::SoundPlayGlobalF9F0* lbl_8087F9F0;
-extern Event::SoundPlayGlobalEE90* lbl_8087EE90;
+extern Event::SoundPlayGlobalEE90* instance___Q23atn11AudioDevice;
 extern Event::SoundPlayGlobalEFE8* lbl_8087EFE8;
 extern float lbl_80887EB8;
 extern char lbl_8075FAF8[];
@@ -95,12 +95,12 @@ int ActionSoundPlay::vfunc1(SoundPlayParam* param, int mode) {
                     }
                 } else {
                     unsigned int hashValue = 0;
-                    if (lbl_8087EE90 != 0) {
-                        hashValue = fn_80049B74(lbl_8087EE90, found->mName.c_str());
+                    if (instance___Q23atn11AudioDevice != 0) {
+                        hashValue = fn_80049B74(instance___Q23atn11AudioDevice, found->mName.c_str());
                     }
-                    if (hashValue != 0 && fn_80049B74(lbl_8087EE90, lbl_8075FAF8 + 0x2D) == hashValue) {
+                    if (hashValue != 0 && fn_80049B74(instance___Q23atn11AudioDevice, lbl_8075FAF8 + 0x2D) == hashValue) {
                         lbl_8087EFE8->mField34D0 = 5;
-                    } else if (hashValue != 0 && fn_80049B74(lbl_8087EE90, lbl_8075FAF8 + 0x3B) == hashValue) {
+                    } else if (hashValue != 0 && fn_80049B74(instance___Q23atn11AudioDevice, lbl_8075FAF8 + 0x3B) == hashValue) {
                         lbl_8087EFE8->mField34D0 = 5;
                     } else {
                         lbl_8087EFE8->mField34D0 = 3;

@@ -26,7 +26,7 @@ s32 nandGetType(const char* path, u8* type, NANDCommandBlock* block, BOOL async,
 
 /* Retail: exact-length string object; later strings use base+offset. */
 char __NANDVersion[] =
-    "<< RVL_SDK - NAND \trelease build: Feb 27 2009 10:05:16 (0x4302_145) >>";
+    "<< RVL_SDK - NAND \trelease build: Aug 23 2010 17:33:46 (0x4302_145) >>";
 
 static NANDLibState s_libState = NAND_LIB_UNINITIALIZED;static char s_currentDir[64] ALIGN(32) = "/";
 /* Registered by NANDInit through the retail .data base. */

@@ -15,7 +15,6 @@ extern s32 __OSGetPlayTime(void* ticketView, u32* out1, s32* out2);
 extern void __OSWriteExpiredFlag(void);
 extern BOOL __OSCreateNandbootInfo(void);
 extern BOOL __OSWriteNandbootInfo(s32* arg0);
-extern u8 GetAppType(void);
 
 // NANDBootInfo structure (stored at /shared2/sys/NANDBOOTINFO, 0x1020 bytes)
 typedef struct NANDBootInfo {
@@ -97,7 +96,7 @@ void __OSRelaunchTitle(u32 flags) {
     memset(buffer, 0, 0x2000);
 
     bootInfo->titleId = titleId;
-    bootInfo->appType = GetAppType();
+    bootInfo->appType = OSGetAppType();
     bootInfo->field_0xB = 1;
     bootInfo->launchFlags = flags | 0x80000000;
 

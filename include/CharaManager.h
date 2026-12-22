@@ -33,7 +33,7 @@ struct CharaSub1B4 {
     unsigned char mPad[4]; // +0x00
 };
 
-// Common layout of the character tasks managed by CharaManager<T>.
+// Members of the character tasks that CharaManager<T> reads.
 struct CharaTaskCommon : public atn::Task {
     unsigned char mPad48[8];      // +0x48
     int mField50;                 // +0x50
@@ -53,62 +53,62 @@ struct CharaTaskCommon : public atn::Task {
     bool HasFlag4() const { return (GetFlags() & 4) == 4; }
 };
 
-struct CharaPlayerNode : public CharaTaskCommon {
+class PlayerTask : public CharaTaskCommon {
+public:
+    void LinkTail(PlayerTask* task);  // 0x8054A644
+    void Unlink(PlayerTask* task);    // 0x8054A660
+    PlayerTask* GetNext() { return mNext; }
+
+private:
     unsigned char mPad141C[0x90]; // +0x141C
-    CharaPlayerNode* mNext;       // +0x14AC
+    PlayerTask* mNext;            // +0x14AC
 };
 
-struct CharaEnemyNode : public CharaTaskCommon {
+class EnemyTask : public CharaTaskCommon {
+public:
+    void LinkTail(EnemyTask* task);   // 0x8035B808
+    void Unlink(EnemyTask* task);     // 0x8035B824
+    EnemyTask* GetNext() { return mNext; }
+
+private:
     unsigned char mPad141C[0x90]; // +0x141C
-    CharaEnemyNode* mNext;        // +0x14AC
+    EnemyTask* mNext;             // +0x14AC
 };
 
-struct CharaNpcNode : public CharaTaskCommon {
+class NpcTask : public CharaTaskCommon {
+public:
+    void LinkTail(NpcTask* task);     // 0x80547DFC
+    void Unlink(NpcTask* task);       // 0x80547E18
+    NpcTask* GetNext() { return mNext; }
+
+private:
     unsigned char mPad141C[0x8];  // +0x141C
-    CharaNpcNode* mNext;          // +0x1424
+    NpcTask* mNext;               // +0x1424
 };
 
-template <typename T>
-struct CharaManagerNode;
-
-template <>
-struct CharaManagerNode<PlayerTask> {
-    typedef CharaPlayerNode Type;
-};
-
-template <>
-struct CharaManagerNode<EnemyTask> {
-    typedef CharaEnemyNode Type;
-};
-
-template <>
-struct CharaManagerNode<NpcTask> {
-    typedef CharaNpcNode Type;
-};
+extern "C" bool CheckCommonTask__13GimmickCommonFv(atn::Task* task);
 
 template <typename T>
 class CharaManager : public atn::Task {
 public:
-    typedef typename CharaManagerNode<T>::Type Node;
-
     explicit CharaManager(atn::Task* parent);
-    virtual ~CharaManager();
-    virtual bool Query();
+    virtual ~CharaManager() {}
+    virtual bool Query() { return CheckCommonTask__13GimmickCommonFv(this); }
     virtual void LoopExecute();
     virtual void Draw();
-    virtual void Destroy();
+    virtual void VFunc05();
 
-    void AddChara(Node* task);
-    void RemoveChara(Node* task);
+    void AddChara(T* task);
+    void RemoveChara(T* task);
     void DeleteAll();
-    Node* GetLastChara();
-    Node* FindByField50(int value);
-    Node* FindByField58(int value);
-    Node* GetIndexChara(int index);
-    Node* FindByKey(int key);
+    T* GetLastChara();
+    T* FindByField50(int value);
+    T* FindByField58(int value);
+    T* GetIndexChara(int index);
+    T* FindByKey(int key);
 
 protected:
-    Node* mHead;             // +0x48
+    T* mHead;                // +0x48
     unsigned int mCount;     // +0x4C
     int mField50;            // +0x50
 };

@@ -7,7 +7,7 @@ namespace atn {
 
 class LH_ColliObject : public LoadHandle {
 public:
-    virtual ~LH_ColliObject();
+    virtual ~LH_ColliObject() {}
     virtual void VFunc01(const char* name);
 };
 

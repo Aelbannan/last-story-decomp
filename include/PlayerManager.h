@@ -1,21 +1,28 @@
-// Auto-generated scaffold for PlayerManager
-// primary vtable: 0x80794928  (6 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_PLAYERMANAGER
-#define SCAFFOLD_PLAYERMANAGER
+#ifndef PLAYERMANAGER_H
+#define PLAYERMANAGER_H
 
-#include "atn/TaskBase.h"
+#include "CharaManager.h"
+#include "atn/MindowsScopePtr.h"
 
-class PlayerManager : public atn::TaskBase {
+// sizeof 0x60 (allocation in 0x80549D90). Primary vtable 0x80794928, instance pointer 0x8087F8A0.
+// LoopExecute and Draw are inherited from CharaManager<PlayerTask>.
+class PlayerManager : public CharaManager<PlayerTask> {
 public:
-    // candidate method names: GetLeader, Order, SetLeader, SetTask
-    virtual void vfunc0();  // slot 0 0x80549E5C
-    virtual void vfunc1();  // slot 1 0x80549EEC
-    virtual void vfunc2();  // slot 2 0x8011F6FC
-    virtual void vfunc3();  // slot 3 0x8011F77C
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x8054A004
+    explicit PlayerManager(atn::Task* parent);
+    virtual ~PlayerManager();  // 0x80549E5C
+    virtual bool Query();      // 0x80549EEC
+    virtual void VFunc05();    // 0x8054A004, slot 5: unpauses every player
+
+    static PlayerManager* SetTask(atn::Task* parent);  // 0x80549D90, creates and returns instance_
+    void SetLeader(PlayerTask* player, int arg1);  // 0x8054A0A0
+
+    static PlayerManager* instance_;  // 0x8087F8A0
+
+private:
+    PlayerTask* mUnk54;              // +0x54, set to the list head when the first player is made (0x80549F18)
+    atn::MindowsScopePtr mFolder;    // +0x58
+    atn::MindowsFolder* mUnk5C;      // +0x5C, folder returned by CreateFolder("PlayerManager")
 };
 
-#endif  // SCAFFOLD_PLAYERMANAGER
+#endif  // PLAYERMANAGER_H

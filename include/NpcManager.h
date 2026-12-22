@@ -1,20 +1,26 @@
-// Auto-generated scaffold for NpcManager
-// primary vtable: 0x80794740  (6 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_NPCMANAGER
-#define SCAFFOLD_NPCMANAGER
+#ifndef NPCMANAGER_H
+#define NPCMANAGER_H
 
-#include "atn/TaskBase.h"
+#include "CharaManager.h"
+#include "atn/MindowsScopePtr.h"
+#include "boost/array.h"
 
-class NpcManager : public atn::TaskBase {
+// sizeof 0x78 (allocation in 0x805477CC). Primary vtable 0x80794740, instance pointer 0x8087F890.
+// LoopExecute, Draw and slot 5 are inherited from CharaManager<NpcTask>.
+class NpcManager : public CharaManager<NpcTask> {
 public:
-    virtual void vfunc0();  // slot 0 0x80547878
-    virtual void vfunc1();  // slot 1 0x80547908
-    virtual void vfunc2();  // slot 2 0x8011FC84
-    virtual void vfunc3();  // slot 3 0x8011FD04
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x8011FDB4
+    explicit NpcManager(atn::Task* parent);
+    virtual ~NpcManager();  // 0x80547878
+    virtual bool Query();   // 0x80547908
+
+    static NpcManager* instance_;  // 0x8087F890
+
+private:
+    atn::MindowsScopePtr mFolder;       // +0x54
+    atn::MindowsFolder* mUnk58;         // +0x58, folder returned by CreateFolder
+    boost::array<NpcTask*, 6> mUnk5C;   // +0x5C, filled by 0x80547984, deleted by 0x80547A24
+    int mUnk74;                         // +0x74, unknown: no access found, not initialised
 };
 
-#endif  // SCAFFOLD_NPCMANAGER
+#endif  // NPCMANAGER_H

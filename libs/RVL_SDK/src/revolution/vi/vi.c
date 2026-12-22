@@ -25,7 +25,7 @@ extern u32 Vdac_Flag_Changed;
 extern DVDCommandBlock __DVDStopMotorCommandBlock;
 
 // Defined in this TU (retail .sbss / .sdata).
-const char* __VIVersion = "<< RVL_SDK - VI \trelease build: Feb 27 2009 10:04:46 (0x4302_145) >>";
+const char* __VIVersion = "<< RVL_SDK - VI \trelease build: Aug 23 2010 17:33:19 (0x4302_145) >>";
 
 #define CLAMP_VI(x, l, h) (((x) > (h)) ? (h) : (((x) < (l)) ? (l) : (x)))
 

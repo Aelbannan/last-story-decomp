@@ -41,7 +41,7 @@ extern float lbl_80880858;
 extern float lbl_8088085C;
 int __ptmf_test(Pmf* pmf);
 void fn_80232B7C(unsigned char* task, int arg);
-void fn_8023A8B4(PlayEffectGlobal* effect, char* field29C, unsigned char* task,
+void PlayEfp__Q23atn13EffectManagerFRCQ23atn7EfpFilePCQ23atn9ModelBasePCQ23atn13ModelInstanceRCQ23atn7Vector3RCQ23atn7Vector3fRCQ23atn5Coloriii(PlayEffectGlobal* effect, char* field29C, unsigned char* task,
                  int arg0, EffectVec3* vec0, EffectVec3* vec1,
                  EffectVec4* vec2, int arg3, int arg4, int arg5);
 
@@ -149,7 +149,7 @@ void fn_80044CCC(Arms* arms) {
     vec2.mY = one;
     vec2.mZ = one;
     vec2.mW = one;
-    fn_8023A8B4(gPlayEffectGlobal__3gmk, field29C, &arms->mField10, 0,
+    PlayEfp__Q23atn13EffectManagerFRCQ23atn7EfpFilePCQ23atn9ModelBasePCQ23atn13ModelInstanceRCQ23atn7Vector3RCQ23atn7Vector3fRCQ23atn5Coloriii(gPlayEffectGlobal__3gmk, field29C, &arms->mField10, 0,
                 &vec0, &vec1, &vec2, -1, -1, 1);
     gPlayEffectGlobal__3gmk->mFieldB8 = 0;
     arms->mField2A0 = 1;

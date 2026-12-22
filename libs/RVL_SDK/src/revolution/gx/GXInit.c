@@ -137,7 +137,7 @@ static GXTexRegion* __GXDefaultTexRegionCallback(const GXTexObj*, GXTexMapID);
 /* Retail .data pool head: version[0x48] then align-32 DefaultTexData at +0x60.
    __GXInitGX bases r28 here so +0x60/+0x80/+0x150 hit tex/VAT/proj. */
 static char s_GXVersionStr[0x48] =
-    "<< RVL_SDK - GX \trelease build: Feb 27 2009 10:04:13 (0x4302_145) >>";
+    "<< RVL_SDK - GX \trelease build: Aug 23 2010 17:32:50 (0x4302_145) >>";
 const char* __GXVersion = s_GXVersionStr;
 
 static BOOL __GXShutdown(BOOL, u32);

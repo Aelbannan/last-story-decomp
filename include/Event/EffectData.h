@@ -2,19 +2,11 @@
 #ifndef EVENT_EFFECTDATA_H
 #define EVENT_EFFECTDATA_H
 
-#include "atn/LoadHandle.h"
+#include "atn/EffFile.h"
+#include "atn/EfpFile.h"
 #include "Event/CommonData.h"
 
 namespace Event {
-
-struct CommonSubObject : atn::LoadHandle {
-    virtual void VFunc01(const char*);
-};
-
-struct EffectObject {
-    char mPadding0[4];
-    CommonSubObject mSub;
-};
 
 class EffectData : public CommonData {
 public:
@@ -23,7 +15,10 @@ public:
     virtual int check() const;
 
 private:
-    EffectObject* mObject;
+    union {
+        atn::EfpFile* mEfp; // mType 1, ".efp"
+        atn::EffFile* mEff; // mType 2, ".eff"
+    };
     int mType;
 };
 

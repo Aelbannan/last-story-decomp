@@ -7,7 +7,7 @@ namespace gmk {
 
 class RainDrops;
 
-struct RainDropsElem : PlayEffectPartB {
+struct RainDropsElem : atn::EfpFile {
     ~RainDropsElem();
 };
 
@@ -38,7 +38,7 @@ struct RainDropsParam {
 struct RainDropsParamUnused { int a; int b; float c; float d; float e; float f; };
 
 extern "C" void fn_80232B7C(GimmickCommon* self, int state);
-extern "C" void fn_8023A8B4(PlayEffectGlobal* globalObj, RainDropsElem* elem, atn::Task* task, int b, float* vecA, float* vecB, float* color, int c, int d, int e, float pitch);
+extern "C" void PlayEfp__Q23atn13EffectManagerFRCQ23atn7EfpFilePCQ23atn9ModelBasePCQ23atn13ModelInstanceRCQ23atn7Vector3RCQ23atn7Vector3fRCQ23atn5Coloriii(PlayEffectGlobal* globalObj, RainDropsElem* elem, atn::Task* task, int b, float* vecA, float* vecB, float* color, int c, int d, int e, float pitch);
 
 struct RainDropsContainer {
     RainDropsElem mItems[9];

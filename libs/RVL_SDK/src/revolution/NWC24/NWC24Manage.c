@@ -10,7 +10,7 @@ typedef enum {
     NWC24_LIB_BLOCKED
 } NWC24LibState;
 
-RVL_LIB_VERSION(NWC24, "May 10 2007", "17:58:59", "0x4199_60831");
+RVL_LIB_VERSION(NWC24, "Jun  9 2009", "11:59:51", "0x4199_60831");
 
 static NWC24LibState Opened = NWC24_LIB_CLOSED;
 static BOOL Registered = FALSE;

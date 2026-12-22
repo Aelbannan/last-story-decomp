@@ -1,0 +1,141 @@
+#pragma once
+#ifndef CHARASTATUS_H
+#define CHARASTATUS_H
+
+#include "atn/static_vector.h"
+
+class CharaTask;
+
+// sizeof 0xC0: the block 0x8012C6D4 copies as a unit out of the character parameter
+// table. The type name is in LastWorld_tools.rso; that it is this block is inferred.
+// 0x8012D628 combines two blocks: +0x10 and +0x14 multiply, +0x00..+0x34 otherwise add.
+class CharaParamBase {
+public:
+    CharaParamBase()
+        : mUnk00(0.0f), mUnk04(0.0f), mUnk08(0.0f), mUnk0C(0.0f), mUnk10(1.0f), mUnk14(1.0f),
+          mUnk18(0.0f), mUnk1C(0.0f), mUnk20(0), mUnk24(0), mUnk28(0.0f), mUnk2C(0.0f),
+          mUnk30(0), mUnk34(0), mUnk78(1), mUnk7C(0), mUnk80(0), mUnk84(0), mUnk88(0),
+          mUnk8C(0.0f), mUnk90(0.0f), mUnk94(0), mUnk98(0), mUnk9C(0) {
+        for (int i = 0; i < 7; i++) {
+            mUnk38[i] = 0.0f;
+            mUnk54[i] = 0.0f;
+        }
+    }
+
+    float mUnk00;      // +0x00
+    float mUnk04;      // +0x04
+    float mUnk08;      // +0x08
+    float mUnk0C;      // +0x0C
+    float mUnk10;      // +0x10
+    float mUnk14;      // +0x14
+    float mUnk18;      // +0x18
+    float mUnk1C;      // +0x1C
+    int mUnk20;        // +0x20
+    int mUnk24;        // +0x24
+    float mUnk28;      // +0x28
+    float mUnk2C;      // +0x2C
+    int mUnk30;        // +0x30
+    int mUnk34;        // +0x34
+    float mUnk38[7];   // +0x38
+    float mUnk54[7];   // +0x54
+    int mUnk70[2];     // +0x70, copied but never written by the constructor; type unknown
+    int mUnk78;        // +0x78
+    int mUnk7C;        // +0x7C
+    int mUnk80;        // +0x80
+    int mUnk84;        // +0x84, bit flags
+    int mUnk88;        // +0x88
+    float mUnk8C;      // +0x8C
+    float mUnk90;      // +0x90
+    int mUnk94;        // +0x94
+    int mUnk98;        // +0x98
+    int mUnk9C;        // +0x9C
+    int mUnkA0[8];     // +0xA0, copied but never written by the constructor; type unknown
+};
+
+struct SkillPack {
+    int mUnk00;  // +0x00
+    int mUnk04;  // +0x04
+};
+
+namespace db {
+namespace wp {
+
+struct SP {
+    SP() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk10(0) {}
+
+    int mUnk00;  // +0x00
+    int mUnk04;  // +0x04
+    int mUnk08;  // +0x08
+    int mUnk0C;  // +0x0C
+    int mUnk10;  // +0x10
+};
+
+struct BuffSP {
+    BuffSP() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(-1), mUnk10(0) {}
+
+    int mUnk00;  // +0x00
+    int mUnk04;  // +0x04
+    int mUnk08;  // +0x08
+    int mUnk0C;  // +0x0C, initially -1
+    int mUnk10;  // +0x10
+};
+
+}  // namespace wp
+}  // namespace db
+
+// sizeof 0x240 (the constructor clears that many bytes); vtable 0x8077A710, destructor 0x8012AFE8.
+class CharaStatusBase {
+public:
+    CharaStatusBase();
+    virtual ~CharaStatusBase();
+
+    float mHP;                 // +0x04, debug label "HP"
+    float mUnk08;              // +0x08
+    unsigned int mUnk0C;       // +0x0C, condition flags
+    unsigned int mUnk10;       // +0x10, bit flags
+    unsigned int mUnk14;       // +0x14
+    unsigned int mUnk18;       // +0x18, bit flags
+    int mUnk1C;                // +0x1C
+    float mUnk20;              // +0x20
+    float mUnk24;              // +0x24
+    CharaParamBase mUnk28;     // +0x28
+    CharaParamBase mUnkE8;     // +0xE8, starts as a copy of mUnk28, then has modifiers applied
+    // +0x1A8..+0x224 is cleared as one 0x7C-byte block of its own.
+    int mUnk1A8[2];            // +0x1A8, no typed access seen
+    float mUnk1B0[6];          // +0x1B0
+    int mUnk1C8;               // +0x1C8
+    int mUnk1CC[8];            // +0x1CC, no typed access seen
+    int mUnk1EC[14];           // +0x1EC, indexed ints; the array's own end is not proven
+    int mUnk224;               // +0x224
+    float mUnk228;             // +0x228
+    int mUnk22C[5];            // +0x22C, no typed access seen
+};
+
+// sizeof 0x43C (CharaTask +0x7D4 up to +0xC10); vtable 0x8077A6F0,
+// constructor 0x8012B0B0, destructor 0x8012B3A8.
+class CharaStatus : public CharaStatusBase {
+public:
+    CharaStatus();
+    virtual ~CharaStatus();
+
+    int mUnk240;                                 // +0x240
+    float mUnk244;                               // +0x244, copy of mHP
+    int mUnk248;                                 // +0x248
+    int mUnk24C[32];                             // +0x24C, timer per condition bit
+    atn::static_vector<SkillPack, 4> mUnk2CC;    // +0x2CC
+    CharaTask* mOwner;                           // +0x2F0
+    float mUnk2F4;                               // +0x2F4
+    float mUnk2F8;                               // +0x2F8
+    float mUnk2FC;                               // +0x2FC
+    int mUnk300;                                 // +0x300, timer
+    atn::static_vector<db::wp::SP, 6> mUnk304;   // +0x304
+    atn::static_vector<db::wp::BuffSP, 8> mUnk380;  // +0x380
+    int mUnk424;                                 // +0x424
+    float mUnk428;                               // +0x428
+    float mUnk42C;                               // +0x42C
+    int mUnk430;                                 // +0x430
+    float mUnk434;                               // +0x434
+    float mUnk438;                               // +0x438
+};
+
+#endif  // CHARASTATUS_H

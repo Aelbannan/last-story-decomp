@@ -1,6 +1,6 @@
 #include "Event/PoseData.h"
 
-extern "C" Event::PoseObj* fn_80084320(unsigned int, int, const char*, const char*, int);
+extern "C" Event::PoseObj* __nw__FUl9MemoryTagPCcPCci(unsigned int, int, const char*, const char*, int);
 extern "C" void Release__Q23atn10LoadHandleFv(Event::PoseObj*);
 extern "C" int fn_80473F50(Event::PoseObj*);
 
@@ -9,7 +9,7 @@ extern const char lbl_8073E780[];
 namespace Event {
 
 void PoseData::Load() {
-    PoseObj* obj = fn_80084320(8, 4, lbl_8073E780, lbl_8073E780, 0);
+    PoseObj* obj = __nw__FUl9MemoryTagPCcPCci(8, 4, lbl_8073E780, lbl_8073E780, 0);
     obj = new (obj) PoseObj;
     mPose = obj;
     obj->Load(GetName());

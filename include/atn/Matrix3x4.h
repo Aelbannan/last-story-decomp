@@ -1,0 +1,39 @@
+#pragma once
+#ifndef ATN_MATRIX3X4_H
+#define ATN_MATRIX3X4_H
+
+namespace atn {
+
+// sizeof 0x30, row-major with the translation in column 3 (passed to PSMTX*).
+class Matrix3x4 {
+public:
+    Matrix3x4() {}
+    Matrix3x4(const Matrix3x4& other) { *this = other; }
+
+    // Inline asm: copies in the game use these fixed registers whatever code surrounds them.
+    Matrix3x4& operator=(const Matrix3x4& other) {
+        register const Matrix3x4* src = &other;
+        register Matrix3x4* dst = this;
+        asm {
+            psq_l f1, 0(src), 0, 0
+            psq_l f2, 8(src), 0, 0
+            psq_l f3, 16(src), 0, 0
+            psq_l f4, 24(src), 0, 0
+            psq_l f5, 32(src), 0, 0
+            psq_l f6, 40(src), 0, 0
+            psq_st f1, 0(dst), 0, 0
+            psq_st f2, 8(dst), 0, 0
+            psq_st f3, 16(dst), 0, 0
+            psq_st f4, 24(dst), 0, 0
+            psq_st f5, 32(dst), 0, 0
+            psq_st f6, 40(dst), 0, 0
+        }
+        return *this;
+    }
+
+    float m[3][4];  // +0x00
+};
+
+}  // namespace atn
+
+#endif  // ATN_MATRIX3X4_H

@@ -1,21 +1,62 @@
-// Auto-generated scaffold for atn::net::PacketPack
-// primary vtable: 0x80791720  (5 virtuals)
-// base:    unknown
-#pragma once
-#ifndef SCAFFOLD_ATN_NET_PACKETPACK
-#define SCAFFOLD_ATN_NET_PACKETPACK
+#ifndef ATN_NET_PACKETPACK_H
+#define ATN_NET_PACKETPACK_H
+
+#include "std/list.h"
+
+extern "C" char* fn_800827E0();
+extern "C" void fn_80083AD4(char* heap, char* ptr);
 
 namespace atn {
 namespace net {
+
+class FuncMessage;
+
+// Pair of heap buffers owned by a PacketPack entry.
+struct PacketPackBuffers {
+    int mField00;
+    int mField04;
+    char* mBufferA;
+    char* mBufferB;
+
+    ~PacketPackBuffers() { Release(); }
+
+    void Release() {
+        if (mBufferA != 0) {
+            fn_80083AD4(fn_800827E0(), mBufferA);
+            mBufferA = 0;
+        }
+        if (mBufferB != 0) {
+            fn_80083AD4(fn_800827E0(), mBufferB);
+            mBufferB = 0;
+        }
+    }
+};
+
+struct PacketPackEntry {
+    int mField00[6];
+    PacketPackBuffers mBuffers;
+};
+
 class PacketPack {
 public:
-    virtual void vfunc0();  // slot 0 0x804D14BC
-    virtual void vfunc1();  // slot 1 0x804AE3C4
-    virtual void vfunc2();  // slot 2 0x804FC524
-    virtual void vfunc3();  // slot 3 0x804FC51C
-    virtual void vfunc4();  // slot 4 0x804FC514
+    PacketPack() : mField10(0) {}
+    virtual ~PacketPack() {
+        for (std::list<PacketPackEntry>::iterator it = mEntries.begin(); it != mEntries.end(); ++it) {
+            it->mBuffers.Release();
+        }
+        mEntries.clear();
+    }
+    virtual int VFunc01() { return 0; }
+    virtual int GetMessageCount() { return 0; }
+    virtual int GetMessageIndex(int messageId) { return 0; }
+    virtual FuncMessage* GetMessage(unsigned char index) { return 0; }
+
+protected:
+    std::list<PacketPackEntry> mEntries;
+    int mField10;
 };
+
 }  // namespace net
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_NET_PACKETPACK
+#endif  // ATN_NET_PACKETPACK_H

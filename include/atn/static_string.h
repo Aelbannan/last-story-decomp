@@ -1,0 +1,28 @@
+#pragma once
+#ifndef ATN_STATIC_STRING_H
+#define ATN_STATIC_STRING_H
+
+namespace std {
+template <typename C>
+struct char_traits;
+}
+
+namespace atn {
+
+// Character buffer of N elements; the default constructor writes only the first one (0x80042740).
+// Names from LastWorld_tools.rso: atn::static_string<32, char, std::char_traits<char> >.
+template <int N, typename C, typename Traits = std::char_traits<C> >
+class static_string {
+public:
+    static_string() { mText[0] = 0; }
+    ~static_string() {}
+
+    const C* c_str() const { return mText; }
+
+private:
+    C mText[N];  // +0x00
+};
+
+}  // namespace atn
+
+#endif  // ATN_STATIC_STRING_H

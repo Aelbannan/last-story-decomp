@@ -2,24 +2,14 @@
 #define GMK_PLAYEFFECTPART_H
 
 #include "GimmickCommon.h"
+#include "atn/EffFile.h"
+#include "atn/EfpFile.h"
 
 namespace gmk {
 
-struct PlayEffectPartA {
-    int mField00;
-    unsigned char mPad04[8];
-    int IsActiveA();
-};
-
-struct PlayEffectPartB {
-    int mField00;
-    unsigned char mPad04[8];
-    int IsActiveB();
-};
-
 struct PlayEffectElem {
-    PlayEffectPartA mPartA; // +0x00
-    PlayEffectPartB mPartB; // +0x0C
+    atn::EffFile mEff;      // +0x00
+    atn::EfpFile mEfp;      // +0x0C
     char mName[0x20];       // +0x18
 };
 

@@ -1,4 +1,3 @@
-#pragma once
 #ifndef MP_FUNC_PLAYER_BEATABLE_H
 #define MP_FUNC_PLAYER_BEATABLE_H
 
@@ -6,14 +5,11 @@
 
 namespace MP {
 
-// vtable: 0x80791FB0 (6 slots, base atn::net::FuncMessage; only the
-// constant getters below are defined in this TU -- Serialize/Deserialize/
-// VFunc05 are inherited unless noted in the TU wiring report).
 class func_player_beatable : public atn::net::FuncMessage {
 public:
-    virtual int GetPayloadSize() const;  // slot 1 0x805008A0
-    virtual int GetMessageId() const;  // slot 0 0x805008A8
-    virtual int GetFlag() const;  // slot 4 0x805008B0
+    virtual int GetFlag() const { return 0; }
+    virtual int GetMessageId() const { return 46; }
+    virtual int GetPayloadSize() const { return 2; }
 };
 
 }  // namespace MP

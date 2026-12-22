@@ -7,7 +7,7 @@ extern D2A_InstanceListGlobal_64__8* lbl_8087F148;
 extern char lbl_8073E508[];
 
 void fn_800D2338(atn::D2A_Task* task);
-D2A_InstanceListGlobal_64__8* fn_80084320(int size, int flags, char* name, char* name2, int value);
+D2A_InstanceListGlobal_64__8* __nw__FUl9MemoryTagPCcPCci(int size, int flags, char* name, char* name2, int value);
 void fn_801F54CC(atn::D2A_TaskInstanceBase_64__8_* instance);
 void fn_801F465C(atn::D2A_Task* task, int flag);
 }
@@ -16,7 +16,7 @@ namespace atn {
 
 D2A_TaskInstanceBase_64__8_::~D2A_TaskInstanceBase_64__8_() {
     if (lbl_8087F148 == 0) {
-        D2A_InstanceListGlobal_64__8* created = fn_80084320(3076, 1, lbl_8073E508, lbl_8073E508, 0);
+        D2A_InstanceListGlobal_64__8* created = __nw__FUl9MemoryTagPCcPCci(3076, 1, lbl_8073E508, lbl_8073E508, 0);
         if (created != 0) created->mCount = 0;
         lbl_8087F148 = created;
     }

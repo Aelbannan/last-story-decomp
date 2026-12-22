@@ -1,4 +1,3 @@
-#pragma once
 #ifndef MP_FUNC_ENEMY_STATUS_H
 #define MP_FUNC_ENEMY_STATUS_H
 
@@ -6,14 +5,28 @@
 
 namespace MP {
 
-// vtable: 0x80792410 (6 slots, base atn::net::FuncMessage; overrides below are
-// defined in this TU, other slots inherited).
+struct EnemyStatusPayload : atn::net::FuncMessagePayload {
+    unsigned char mField00[0x12];
+    unsigned char mField12_b0 : 6;
+    unsigned char mField12_b6 : 1;
+    unsigned char mField12_b7 : 1;
+    unsigned char mField13;
+    unsigned char mField14;
+};
+
 class func_enemy_status : public atn::net::FuncMessage {
 public:
-    virtual int GetPayloadSize() const;  // slot 1 0x80500B00
-    virtual int GetMessageId() const;  // slot 0 0x80500B08
-    virtual bool VFunc05(const unsigned char* a, const unsigned char* b) const;
-    virtual int GetFlag() const;  // slot 4 0x80500B48
+    virtual int GetFlag() const { return 1; }
+    virtual bool VFunc05(const atn::net::FuncMessageRecord* record, const atn::net::FuncMessagePayload* payload) const {
+        const EnemyStatusPayload& a = static_cast<const atn::net::FuncMessageRecordOf<EnemyStatusPayload>*>(record)->mPayload;
+        const EnemyStatusPayload& b = *static_cast<const EnemyStatusPayload*>(payload);
+        if (a.mField12_b6 != b.mField12_b6) {
+            return false;
+        }
+        return a.mField14 == b.mField14;
+    }
+    virtual int GetMessageId() const { return 25; }
+    virtual int GetPayloadSize() const { return sizeof(EnemyStatusPayload); }
 };
 
 }  // namespace MP

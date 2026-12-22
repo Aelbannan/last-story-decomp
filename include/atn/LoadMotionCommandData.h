@@ -1,13 +1,13 @@
 #ifndef ATN_LOADMOTIONCOMMANDDATA_H
 #define ATN_LOADMOTIONCOMMANDDATA_H
 
+#include "atn/EffFile.h"
 #include "atn/LoadCore.h"
 #include "atn/LoadScene.h"
 
 #define ATN_LMCD_JOIN(a, b) a##b
 extern "C" void fn_80041C0C(gmk::ItemSlotAnime* entry, int flag);
 extern "C" void ATN_LMCD_JOIN(__dt, __Q23gmk13RainDropsElemFv)(gmk::ItemSlotAnime* entry, int flag);
-extern "C" void fn_802375C4(gmk::ItemSlotAnime* entry, int flag);
 extern "C" void __destroy_new_array(gmk::ItemSlotAnime* entries,
                                      void (*destroyEntry)(gmk::ItemSlotAnime*, int));
 
@@ -34,11 +34,11 @@ struct MotionCommandPoseHolder {
 struct MotionCommandEntryHolderA {
     unsigned int mCount;              // +0x00
     unsigned int mPad04;              // +0x04
-    gmk::ItemSlotAnime* mEntries;     // +0x08
+    EffFile* mEntries;                // +0x08
 
     ~MotionCommandEntryHolderA() {
         if (mEntries != 0) {
-            __destroy_new_array(mEntries, &fn_802375C4);
+            delete[] mEntries;
         }
     }
 };

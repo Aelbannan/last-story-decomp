@@ -9,7 +9,7 @@ inline T* operator new(unsigned long, T* p) {
     return p;
 }
 
-extern "C" int strlen(const char* str);
+#include <string.h>
 
 namespace std {
 namespace detail {

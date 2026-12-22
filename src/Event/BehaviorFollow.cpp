@@ -1,10 +1,7 @@
 #include "Event/BehaviorFollow.h"
+#include "atn/Vector3.h"
 
-struct Vec3 {
-    float x;
-    float y;
-    float z;
-};
+using atn::Vector3;
 
 struct BehaviorParamEntry {
     int type;
@@ -34,15 +31,15 @@ struct CharaMotion {
     unsigned char reserved0[0x28];
     float velocity;
     int state;
-    Vec3 targetPosition;
+    Vector3 targetPosition;
     unsigned char reserved1[0x58 - 0x3C];
-    Vec3 currentPosition;
+    Vector3 currentPosition;
 };
 
 struct CharaObject {
     unsigned char reserved0[0x528];
-    Vec3 position;
-    Vec3 secondaryPosition;
+    Vector3 position;
+    Vector3 secondaryPosition;
     unsigned char reserved1[0xC64 - 0x540];
     CharaMotion motion;
 };
@@ -67,23 +64,23 @@ struct ActorEntry {
 extern "C" ActorEntry* fn_805381A4(BehaviorParam* param);
 extern "C" ActorList* fn_805381CC(BehaviorParam* param);
 extern "C" CharaObject* fn_800128FC(ActorEntry* entry);
-extern "C" void fn_805382C0(Vec3* out, BehaviorParam* param, int index);
+extern "C" void fn_805382C0(Vector3* out, BehaviorParam* param, int index);
 extern "C" void fn_80538DC8(BehaviorParam* param, int index);
-extern "C" void fn_80128A30(CharaMotion* motion, Vec3* vec, float rate, Vec3* target, int mode);
+extern "C" void fn_80128A30(CharaMotion* motion, Vector3* vec, float rate, Vector3* target, int mode);
 extern "C" void fn_801255C8(CharaMotion* motion);
-extern "C" void fn_80010374(Vec3* out, ActorEntry* entry);
+extern "C" void fn_80010374(Vector3* out, ActorEntry* entry);
 extern "C" void fn_80126214(CharaMotion* motion);
-extern "C" void fn_8013CB68(CharaObject* chara, Vec3* vec, int mode, float scale);
-extern "C" float fn_805F9920(Vec3* vec);
-extern "C" float fn_805F9940(Vec3* vec);
-extern "C" void fn_805F98D0(Vec3* dst, Vec3* src);
+extern "C" void fn_8013CB68(CharaObject* chara, Vector3* vec, int mode, float scale);
+extern "C" float fn_805F9920(Vector3* vec);
+extern "C" float fn_805F9940(Vector3* vec);
+extern "C" void fn_805F98D0(Vector3* dst, Vector3* src);
 extern "C" void fn_805F8E70(float* mtx, int axis, float angle);
-extern "C" void fn_805F9750(float* mtx, Vec3* src, Vec3* dst);
+extern "C" void fn_805F9750(float* mtx, Vector3* src, Vector3* dst);
 extern "C" float fn_8068AEA4(float y, float x);
 
 struct Mat34 {
-    Vec3 axis[3];
-    Vec3 position;
+    Vector3 axis[3];
+    Vector3 position;
 };
 
 struct Mat44 {
@@ -102,16 +99,16 @@ inline float SafeAtan2(float y, float x) {
 
 struct HeadingWork {
     Mat34 mat;
-    Vec3 vec;
+    Vector3 vec;
     float angle2;
     float angle1;
 };
 
 #define CALC_HEADING_ANGLES(dir, out) \
     do { \
-        Vec3 normalized = *(dir); \
+        Vector3 normalized = *(dir); \
         fn_805F98D0(&normalized, &normalized); \
-        Vec3 workVec = normalized; \
+        Vector3 workVec = normalized; \
         HeadingWork work; \
         float rot[12]; \
         work.angle1 = SafeAtan2(workVec.x, workVec.z); \
@@ -196,7 +193,7 @@ int BehaviorFollow::vfunc1(BehaviorParam* param, int mode) {
     case 0: {
         ActorEntry* found = FindActorEntry(param);
         if (fn_800128FC(found) != (CharaObject*)0) {
-        Vec3 vec;
+        Vector3 vec;
         fn_805382C0(&vec, param, 1);
         float velocity = GetParamFloat(param, 5);
         CharaMotion* motion = &fn_800128FC(found)->motion;
@@ -231,12 +228,12 @@ int BehaviorFollow::vfunc0(BehaviorParam* param) {
     }
     CharaMotion* motion = &chara->motion;
     if (found->raisedFlag != 1) {
-        Vec3 vec;
+        Vector3 vec;
         fn_805382C0(&vec, param, 1);
         float dist = GetParamFloat(param, 5);
-        Vec3 actorPos;
+        Vector3 actorPos;
         fn_80010374(&actorPos, found);
-        Vec3 diff;
+        Vector3 diff;
         diff.x = vec.x - actorPos.x;
         diff.y = vec.y - actorPos.y;
         diff.z = vec.z - actorPos.z;
@@ -247,17 +244,17 @@ int BehaviorFollow::vfunc0(BehaviorParam* param) {
             found->raisedFlag = 0;
         }
     }
-    Vec3 localVec = chara->secondaryPosition;
+    Vector3 localVec = chara->secondaryPosition;
     float scale = 0.0f;
     if (found->raisedFlag != 1) {
         if (motion->state != 0) {
             found->raisedFlag = 1;
         }
-        Vec3 targetVec;
+        Vector3 targetVec;
         fn_805382C0(&targetVec, param, 1);
         motion->targetPosition = targetVec;
         fn_80126214(motion);
-        Vec3 cur = motion->currentPosition;
+        Vector3 cur = motion->currentPosition;
         scale = fn_805F9940(&cur);
         if (scale > 1.0f) {
             scale = 1.0f;
@@ -266,7 +263,7 @@ int BehaviorFollow::vfunc0(BehaviorParam* param) {
             CALC_HEADING_ANGLES(&cur, &localVec);
         }
     } else {
-        Vec3 diff;
+        Vector3 diff;
         diff.x = motion->targetPosition.x - chara->position.x;
         diff.y = motion->targetPosition.y - chara->position.y;
         diff.z = motion->targetPosition.z - chara->position.z;

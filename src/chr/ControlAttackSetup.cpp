@@ -70,11 +70,9 @@ public:
     int OnUpdate();
 };
 
-extern "C" void fn_8018C084(Vec3* out, ControlBase* control) {
+extern "C" void fn_8018C084(atn::Vector3* out, ControlBase* control) {
     CharaTaskView* owner = (CharaTaskView*)control->mOwner;
-    float z = owner->mPos528.z;
-    *(__vec2x32float__*)out = *(__vec2x32float__*)&owner->mPos528;
-    out->z = z;
+    *out = owner->mPos528;
     float value = owner->mCond.mEntry0.mValue;
     if (value <= lbl_80881F24) {
         out->y = control->mField2C;
@@ -84,11 +82,9 @@ extern "C" void fn_8018C084(Vec3* out, ControlBase* control) {
     }
 }
 
-extern "C" void fn_8018C650(Vec3* out, ControlBase* control) {
+extern "C" void fn_8018C650(atn::Vector3* out, ControlBase* control) {
     CharaTaskView* owner = (CharaTaskView*)control->mOwner;
-    float z = owner->mPos528.z;
-    *(__vec2x32float__*)out = *(__vec2x32float__*)&owner->mPos528;
-    out->z = z;
+    *out = owner->mPos528;
     float value = owner->mCond.mEntry0.mValue;
     if (value <= lbl_80881F24) {
         out->y = control->mField2C;
@@ -100,14 +96,11 @@ extern "C" void fn_8018C650(Vec3* out, ControlBase* control) {
 
 struct Vec3At10 {
     unsigned char pad000[0x10];
-    Vec3 mVec;  // +0x10
+    atn::Vector3 mVec;  // +0x10
 };
 
-extern "C" void fn_8018EBB0(Vec3* dst, Vec3At10* src) {
-    __vec2x32float__ pair = *(__vec2x32float__*)&src->mVec;
-    float z = src->mVec.z;
-    *(__vec2x32float__*)dst = pair;
-    dst->z = z;
+extern "C" void fn_8018EBB0(atn::Vector3* dst, Vec3At10* src) {
+    *dst = src->mVec;
 }
 
 ControlAttackSetup::~ControlAttackSetup() {}

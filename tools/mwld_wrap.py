@@ -43,6 +43,17 @@ def is_text_only(path: Path) -> bool:
     return True
 
 
+def text_align(path: Path) -> int:
+    d = path.read_bytes()
+    e_shoff, _, _, _, _, e_shentsize, e_shnum, _ = struct.unpack_from(">IIHHHHHH", d, 32)
+    align = 1
+    for i in range(e_shnum):
+        sh = struct.unpack_from(">10I", d, e_shoff + i * e_shentsize)
+        if sh[1] == 1 and sh[2] & 0x4:  # SHT_PROGBITS, SHF_EXECINSTR
+            align = max(align, sh[8])
+    return align
+
+
 def main() -> int:
     # Expected invocation:
     #   mwld_wrap.py <mwld> <ld> <objcopy> <dtk> -- <mwld args...>
@@ -80,8 +91,16 @@ def main() -> int:
             final_objs.append(str(out_o))
         run = []
 
+    run_align = 0
     for o in objs:
         if is_text_only(Path(o)):
+            # `ld -r` lays out members relative to the start of the merged
+            # section, so that start must be at least as aligned as every member.
+            align = text_align(Path(o))
+            if run and align > run_align:
+                flush()
+            if not run:
+                run_align = align
             run.append(o)
         else:
             flush()

@@ -20,9 +20,7 @@ extern "C" StringSink* lbl_8087EEB8;
 
 namespace atn {
 
-LoadCore::LoadCore(const char* name) {
-    mFlag05 = 0;
-    mState = 1;
+LoadCore::LoadCore(const char* name) : mState(1), mFlag05(0) {
     if (name != mName) {
         unsigned int len = strlen(name);
         len++;

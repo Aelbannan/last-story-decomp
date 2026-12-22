@@ -1,45 +1,37 @@
-extern "C" char lbl_80778958[];
 #include "atn/ModelInstance.h"
 
 namespace atn {
+// Singleton behind the pointer at 0x8087EFA8; only the member used here is listed.
 struct ModelInstanceGlobal2 {
-    unsigned char pad0[0x1D0];
-    ModelInstanceMatrix* mMatrixPtr;  // +0x1D0
+    unsigned char mUnk000[0x1D0];  // +0x000: unknown
+    int mUnk1D0;                   // +0x1D0
 };
 }  // namespace atn
 
 extern "C" {
-extern atn::ModelInstanceGlobal* lbl_8087EFB4;
-extern atn::ModelInstanceMatrix* lbl_8087EF40;
+extern atn::RenderParam* lbl_8087EFB4;
+extern atn::Matrix3x4* lbl_8087EF40;
 extern atn::ModelInstanceGlobal2* lbl_8087EFA8;
-int fn_800C0A50(atn::RenderParam* pParam, atn::ModelInstanceSubData* pSub);
-atn::ModelInstanceMatrix* fn_800C122C(atn::ModelInstanceGlobal* pGlobal, float* pPos);
-int fn_8009F4AC(atn::ModelInstance* pInstance, atn::ModelInstanceInner* pInner);
+int fn_800C0A50(atn::RenderParam* pParam, atn::AABB* pBox);
+atn::Scene* fn_800C122C(atn::RenderParam* pParam, atn::Sphere sphere);
+void fn_8009F4AC(atn::ModelInstance* pInstance, atn::ModelBase* pModel);
 }  // extern "C"
 
-extern "C" int fn_8009F444(atn::ModelInstance* pInstance, atn::ModelInstanceInner* pInner) {
-    return fn_8009F4AC(pInstance, pInner);
+extern "C" void fn_8009F444(atn::ModelInstance* pInstance, atn::ModelBase* pModel) {
+    fn_8009F4AC(pInstance, pModel);
 }
 
-extern "C" int fn_8009F448(atn::ModelInstance* pInstance, atn::ModelInstanceInner* pInner) {
+extern "C" void fn_8009F448(atn::ModelInstance* pInstance, atn::ModelBase* pModel) {
     (void)pInstance;
-    atn::ModelInstanceMatrix* pDst = pInner->mEntries;
-    atn::ModelInstanceMatrix* pSrc = lbl_8087EF40;
-    int offset = 0;
-    for (int i = 0; i < pInner->mEntryCount; i++) {
-        *pDst = *pSrc;
-        pDst++;
-        pSrc++;
-        offset += 0x30;
+    for (int i = 0; i < pModel->mUnk008.mNodeMtx.size(); i++) {
+        pModel->mUnk008.mNodeMtx[i] = lbl_8087EF40[i];
     }
-    return offset;
 }
 
 namespace atn {
 
 ModelInstance::~ModelInstance() {
-    ((char**)this)[0] = lbl_80778958;
-    m_pTarget->mRefCount--;
+    mEntry->Release();
 }
 
 int ModelInstance::VFunc01() {
@@ -53,31 +45,31 @@ int ModelInstance::VFunc03() {
 void ModelInstance::VFunc05() {}
 
 void ModelInstance::VFunc04(RenderParam* pParam) {
-    if (m_pTarget->mInner.mTypeWord.mType == 8) {
-        if (mFlagByte.mBit7 != 0) {
-            if (lbl_8087EFA8->mMatrixPtr != 0) {
-                mFlagByte.mBit7 = fn_800C0A50(pParam, &mSubData) & 1;
+    if (mEntry->mModel.mLoadStep == 8) {
+        if (mFlag.mBit7 != 0) {
+            if (lbl_8087EFA8->mUnk1D0 != 0) {
+                mFlag.mBit7 = fn_800C0A50(pParam, &mAABB) & 1;
             }
         }
     }
 }
 
 void ModelInstance::Render(RenderParam* pParam) {
-    ModelInstanceInner* pInner = &m_pTarget->mInner;
+    ModelBase* pModel = &mEntry->mModel;
     switch (pParam->mKind) {
     case 0:
-        if (mFlagByte.mBit6 == 0) {
+        if (mFlag.mBit6 == 0) {
             return;
         }
         break;
     case 4:
-        if (mFlagByte.mBit5 == 0) {
+        if (mFlag.mBit5 == 0) {
             return;
         }
         break;
     case 6:
     case 8:
-        if (mFlagByte.mBit7 == 0) {
+        if (mFlag.mBit7 == 0) {
             return;
         }
         break;
@@ -85,51 +77,33 @@ void ModelInstance::Render(RenderParam* pParam) {
         break;
     }
 
-    ModelInstanceCallbackBlock block;
-    if (pInner->mTypeWord.mType == 8) {
-        block.mPfn1 = &fn_8009F444;
-        block.mPfn2 = &fn_8009F448;
-        block.mInstance = this;
-        block.mInner = pInner;
-        pInner->mFlags |= mFlags;
-        pInner->mMtx = mMtx;
-        pInner->mCallbackPfn[0] = block.mPfn1;
-        pInner->mCallbackPfn[1] = block.mPfn2;
-        pInner->mCallbackInstance = block.mInstance;
-        pInner->mCallbackInner = block.mInner;
-        pInner->mDrawCount = mDrawNum;
-        if (mDrawNum >= pInner->mTypeWord.mSubType) {
-            pInner->mDrawCount = pInner->mTypeWord.mSubType - 1;
+    if (pModel->mLoadStep == 8) {
+        pModel->mAttributes |= mAttributes;
+        pModel->mUnk008.mMtx = mMtx;
+        pModel->mSwapParamPack = ModelBase::SwapParamPack(&fn_8009F444, &fn_8009F448, this, pModel);
+        pModel->mLodNo = mLodNo;
+        if (pModel->mLodNo >= pModel->mLodNum) {
+            pModel->mLodNo = pModel->mLodNum - 1;
         }
-        if (pInner == &m_pTarget->mInner) {
-            ModelInstanceMatrix* pMat = pInner->mMatrixPtr;
-            if (pMat == 0) {
-                pMat = lbl_8087EFB4->mDefaultMatrixPtr;
+        if (pModel == &mEntry->mModel) {
+            Scene* pScene = pModel->mScene;
+            if (pScene == 0) {
+                pScene = lbl_8087EFB4->mScene;
             }
-            mMatrixPtr3 = pMat;
-            ModelInstanceMatrix* pNew = mMatrixPtr2;
-            if (mMatrixPtr2 == 0) {
-                ModelInstanceVec4 tmp = mPosVec;
-                pNew = fn_800C122C(lbl_8087EFB4, (float*)&tmp);
-                mMatrixPtr2 = pNew;
+            mPrevScene = pScene;
+            if (mScene == 0) {
+                mScene = fn_800C122C(lbl_8087EFB4, mSphere);
             }
-            pInner->mMatrixPtr = pNew;
+            pModel->mScene = mScene;
         }
     }
 
-    pInner->Render(pParam);
-    pInner->mCallbackPfn[0] = 0;
-    pInner->mCallbackPfn[1] = 0;
-    pInner->mCallbackInstance = 0;
-    pInner->mCallbackInner = 0;
-    block.mPad[0] = 0;
-    block.mPad[1] = 0;
-    block.mPad[2] = 0;
-    block.mPad[3] = 0;
-    if (pInner == &m_pTarget->mInner) {
-        pInner->mMatrixPtr = mMatrixPtr3;
+    pModel->Render(pParam);
+    pModel->mSwapParamPack = ModelBase::SwapParamPack();
+    if (pModel == &mEntry->mModel) {
+        pModel->mScene = mPrevScene;
     }
-    pInner->mFlags &= ~mFlags;
+    pModel->mAttributes &= ~mAttributes;
 }
 
 }  // namespace atn

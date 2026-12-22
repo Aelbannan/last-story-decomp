@@ -6,21 +6,13 @@
 
 namespace gmk {
 
-void DestroyPlayEffectElem(PlayEffectElem* elem);
-
-struct PlayEffectContainer;
-extern "C" void __destroy_arr(PlayEffectContainer* container, void (*destroyElem)(PlayEffectElem*), int elemSize, int count);
-
-struct PlayEffectContainer {
-
-    PlayEffectElem mItems[2]; // +0x00
-};
-
 void DestroyPlayEffectSub(PlayEffectSub* sub, int flag);
 
 struct PlayEffectDrawGlobal {
     unsigned char mPad00[0x74];
     int mField74; // +0x74
+    unsigned char mPad78[0x13C];
+    char mField1B4[4]; // +0x1B4, sequence unit name (real length unknown)
 };
 
 extern PlayEffectDrawGlobal* gPlayEffectDrawGlobal;
@@ -45,7 +37,7 @@ private:
     void UpdateEffect(int mode);
 
     int mFieldF4;                    // +0xF4
-    PlayEffectContainer mContainer;  // +0xF8
+    PlayEffectElem mItems[2];         // +0xF8
     PlayEffectSub mSub;              // +0x168
     int mField170;                   // +0x170
     atn::Task* mEffect;              // +0x174

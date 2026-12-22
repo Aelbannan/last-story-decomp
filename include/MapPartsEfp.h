@@ -4,46 +4,29 @@
 
 #include "MapPartsBase.h"
 #include "atn/Csv.h"
+#include "atn/EfpFile.h"
 
-struct MapPartsEfpResource;
-struct MapPartsEfpPart;
-extern "C" void __dt__Q23atn10LoadHandleFv(MapPartsEfpResource* resource, int flag);
-extern "C" void fn_8023781C(MapPartsEfpPart* part);
-extern "C" void fn_802377B8(MapPartsEfpPart* part);
-extern "C" void fn_8023780C(MapPartsEfpPart* part, const char* name);
-extern "C" int IsActiveB__Q23gmk15PlayEffectPartBFv(MapPartsEfpPart* part);
-
-struct MapPartsEfpResource {
-    unsigned char mPad[8];
-
-    ~MapPartsEfpResource() {
-        __dt__Q23atn10LoadHandleFv(this, 0);
-    }
-};
-
-struct MapPartsEfpPart {
-    int mField00;                 // +0x00
-    MapPartsEfpResource mResource; // +0x04
-
-    ~MapPartsEfpPart() {
-        fn_8023781C(this);
-    }
-};
+namespace atn {
+class ModelBase;
+}
 
 class MapPartsEfp : public MapPartsBase {
 public:
-    MapPartsEfp(atn::Task* parent, int field48, atn::CsvTab* csv);
     static MapPartsEfp* Create(atn::Task* parent, int field48, atn::CsvTab* csv);
+
+    MapPartsEfp(atn::Task* parent, int field48, atn::CsvTab* csv);
+    virtual ~MapPartsEfp();
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
 
 private:
-    MapPartsEfpPart mField50; // +0x50
-    atn::Task* mField5C;      // +0x5C
-    int mField60;             // +0x60
-    int mField64;             // +0x64
-    int mField68;             // +0x68
+    atn::EfpFile mEfp;             // +0x50
+    const atn::ModelBase* mModel;  // +0x5C, passed on as the ModelBase argument of PlayEfp
+    int mPlayMode;                 // +0x60 (0: ONCE, 1: RANDOM, 2: LOOP)
+    int mRandomRange;              // +0x64
+    int mPlayed;                   // +0x68
+    int mUnk6C;                    // +0x6C (never accessed here; sizeof(MapPartsEfp) == 0x70)
 };
 
 #endif  // MAPPARTSEFP_H

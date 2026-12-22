@@ -10,7 +10,7 @@
 
 #include <nw4hbm/lyt/lyt_layout.h>
 
-RVL_LIB_VERSION(HBM, "Feb 24 2010", "16:19:07", "0x4302_145");
+RVL_LIB_VERSION(HBM, "Jul 30 2010", "15:28:44", "0x4302_145");
 
 namespace homebutton {
 class HomeButton {

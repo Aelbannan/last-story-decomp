@@ -1,0 +1,54 @@
+#pragma once
+#ifndef ATN_VECTOR3_H
+#define ATN_VECTOR3_H
+
+struct Vec;
+
+extern "C" void PSVECNormalize(const Vec* src, Vec* dst);
+
+namespace atn {
+
+// sizeof 0x0C, 4-byte aligned (0x2C-byte node pose holds one at +0x04 and +0x20).
+class Vector3 {
+public:
+    Vector3() {}
+    Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+    Vector3(const Vector3& other) { *this = other; }
+
+    // Inline asm: copies in the game use these fixed registers whatever code surrounds them.
+    Vector3& operator=(const Vector3& other) {
+        register const Vector3* src = &other;
+        register Vector3* dst = this;
+        asm {
+            psq_l f1, 0(src), 0, 0
+            lfs f2, 8(src)
+            psq_st f1, 0(dst), 0, 0
+            stfs f2, 8(dst)
+        }
+        return *this;
+    }
+
+    void Set(float x_, float y_, float z_) {
+        x = x_;
+        y = y_;
+        z = z_;
+    }
+
+    Vector3 operator+(const Vector3& other) const { return Vector3(x + other.x, y + other.y, z + other.z); }
+    Vector3 operator-(const Vector3& other) const { return Vector3(x - other.x, y - other.y, z - other.z); }
+    Vector3 operator*(float scale) const { return Vector3(x * scale, y * scale, z * scale); }
+
+    Vector3 GetNormalize() const {
+        Vector3 result(*this);
+        PSVECNormalize((const Vec*)&result, (Vec*)&result);
+        return result;
+    }
+
+    float x;  // +0x00
+    float y;  // +0x04
+    float z;  // +0x08
+};
+
+}  // namespace atn
+
+#endif  // ATN_VECTOR3_H

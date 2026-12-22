@@ -31,7 +31,7 @@ struct MindowsKeyGlobal {
 extern "C" atn::MindowsDrawCtx* lbl_8087EEB0;
 extern "C" atn::MindowsKeyGlobal* lbl_8087EEF0;
 extern "C" int fn_8007708C(atn::MindowsKeyGlobal* global, int* keyTable, unsigned short code);
-extern "C" char* fn_80084320(unsigned int size, int type, const char* file, const char* file2, int flag);
+extern "C" char* __nw__FUl9MemoryTagPCcPCci(unsigned int size, int type, const char* file, const char* file2, int flag);
 extern "C" int fn_800DC12C(const char* str);
 extern "C" float fn_800DC288(const char* str);
 extern "C" void fn_80060D58(atn::MindowsDrawCtx* ctx, int color, float x, float y, float z, float width);
@@ -604,7 +604,7 @@ namespace gmk {
 void GetScriptParamInt(atn::Task* obj, const char* name, int* dest, int min, int max, int step,
                        int callback, int listener) {
     atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
-    atn::MindowsInt* item = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+    atn::MindowsInt* item = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
         atn::MindowsInt(parent, name, dest, min, max, step);
     if (item != 0) {
         item->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -621,7 +621,7 @@ void GetScriptParamInt(atn::Task* obj, const char* name, int* dest, int min, int
 void GetScriptParamUInt(atn::Task* obj, const char* name, unsigned int* dest, unsigned int min,
                         unsigned int max, unsigned int step, int callback, int listener) {
     atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
-    atn::MindowsUInt* item = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+    atn::MindowsUInt* item = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
         atn::MindowsUInt(parent, name, dest, min, max, step);
     if (item != 0) {
         item->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -638,7 +638,7 @@ void GetScriptParamUInt(atn::Task* obj, const char* name, unsigned int* dest, un
 void GetScriptParamFloat(atn::Task* obj, const char* name, float* dest, float min, float max, float step,
                          int callback, int listener) {
     atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
-    atn::MindowsFloat* item = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+    atn::MindowsFloat* item = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
         atn::MindowsFloat(parent, name, dest, min, max, step);
     if (item != 0) {
         item->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -655,7 +655,7 @@ void GetScriptParamFloat(atn::Task* obj, const char* name, float* dest, float mi
 void GetScriptParamRadian(atn::Task* obj, const char* name, float* dest, float min, float max, float step,
                           int callback, int listener) {
     atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
-    atn::MindowsRadian* item = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+    atn::MindowsRadian* item = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
         atn::MindowsRadian(parent, name, dest, min, max, step);
     if (item != 0) {
         item->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -671,7 +671,7 @@ void GetScriptParamRadian(atn::Task* obj, const char* name, float* dest, float m
 
 void GetScriptParamBool(atn::Task* obj, const char* name, int* dest, int callback, int listener) {
     atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
-    atn::MindowsBool* item = new (fn_80084320(0x5C, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+    atn::MindowsBool* item = new (__nw__FUl9MemoryTagPCcPCci(0x5C, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
         atn::MindowsBool(parent, name, dest);
     if (item != 0) {
         item->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -688,7 +688,7 @@ void GetScriptParamBool(atn::Task* obj, const char* name, int* dest, int callbac
 void GetScriptParamFlag(atn::Task* obj, const char* name, unsigned int* dest, unsigned int mask,
                         int callback, int listener) {
     atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
-    atn::MindowsFlag* item = new (fn_80084320(0x60, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+    atn::MindowsFlag* item = new (__nw__FUl9MemoryTagPCcPCci(0x60, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
         atn::MindowsFlag(parent, name, dest, mask);
     if (item != 0) {
         item->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -705,10 +705,10 @@ void GetScriptParamFlag(atn::Task* obj, const char* name, unsigned int* dest, un
 void GetScriptParamFloat2(atn::Task* obj, const char* name, float* value, float min, float max, float step,
                           int callback, int listener) {
     atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
-    atn::MindowsFolder* folder = new (fn_80084320(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+    atn::MindowsFolder* folder = new (__nw__FUl9MemoryTagPCcPCci(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
         atn::MindowsFolder(parent, name);
     if (folder != 0) {
-        atn::MindowsFloat* x = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat* x = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsFloat(folder, lbl_807321F0 + 0x24, value, min, max, step);
         if (x != 0) {
             x->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -720,7 +720,7 @@ void GetScriptParamFloat2(atn::Task* obj, const char* name, float* value, float 
                 folder->mLastChild = x;
             }
         }
-        atn::MindowsFloat* y = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat* y = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsFloat(folder, lbl_807321F0 + 0x26, value + 1, min, max, step);
         if (y != 0) {
             y->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -745,10 +745,10 @@ void GetScriptParamFloat2(atn::Task* obj, const char* name, float* value, float 
 void GetScriptParamFloat3(atn::Task* obj, const char* name, float* value, float min, float max, float step,
                           int callback, int listener) {
     atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
-    atn::MindowsFolder* folder = new (fn_80084320(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+    atn::MindowsFolder* folder = new (__nw__FUl9MemoryTagPCcPCci(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
         atn::MindowsFolder(parent, name);
     if (folder != 0) {
-        atn::MindowsFloat* x = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat* x = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsFloat(folder, lbl_807321F0 + 0x24, value, min, max, step);
         if (x != 0) {
             x->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -760,7 +760,7 @@ void GetScriptParamFloat3(atn::Task* obj, const char* name, float* value, float 
                 folder->mLastChild = x;
             }
         }
-        atn::MindowsFloat* y = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat* y = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsFloat(folder, lbl_807321F0 + 0x26, value + 1, min, max, step);
         if (y != 0) {
             y->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -772,7 +772,7 @@ void GetScriptParamFloat3(atn::Task* obj, const char* name, float* value, float 
                 folder->mLastChild = y;
             }
         }
-        atn::MindowsFloat* z = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat* z = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsFloat(folder, lbl_807321F0 + 0x28, value + 2, min, max, step);
         if (z != 0) {
             z->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -797,10 +797,10 @@ void GetScriptParamFloat3(atn::Task* obj, const char* name, float* value, float 
 void GetScriptParamFloat4(atn::Task* obj, const char* name, float* value, float min, float max, float step,
                           int callback, int listener) {
     atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
-    atn::MindowsFolder* folder = new (fn_80084320(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+    atn::MindowsFolder* folder = new (__nw__FUl9MemoryTagPCcPCci(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
         atn::MindowsFolder(parent, name);
     if (folder != 0) {
-        atn::MindowsFloat* x = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat* x = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsFloat(folder, lbl_807321F0 + 0x24, value, min, max, step);
         if (x != 0) {
             x->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -812,7 +812,7 @@ void GetScriptParamFloat4(atn::Task* obj, const char* name, float* value, float 
                 folder->mLastChild = x;
             }
         }
-        atn::MindowsFloat* y = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat* y = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsFloat(folder, lbl_807321F0 + 0x26, value + 1, min, max, step);
         if (y != 0) {
             y->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -824,7 +824,7 @@ void GetScriptParamFloat4(atn::Task* obj, const char* name, float* value, float 
                 folder->mLastChild = y;
             }
         }
-        atn::MindowsFloat* z = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat* z = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsFloat(folder, lbl_807321F0 + 0x28, value + 2, min, max, step);
         if (z != 0) {
             z->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -836,7 +836,7 @@ void GetScriptParamFloat4(atn::Task* obj, const char* name, float* value, float 
                 folder->mLastChild = z;
             }
         }
-        atn::MindowsFloat* w = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat* w = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsFloat(folder, lbl_807321F0 + 0x2A, value + 3, min, max, step);
         if (w != 0) {
             w->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -861,10 +861,10 @@ void GetScriptParamFloat4(atn::Task* obj, const char* name, float* value, float 
 void GetScriptParamRadian3(atn::Task* obj, const char* name, float* value, float min, float max, float step,
                            int callback, int listener) {
     atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
-    atn::MindowsFolder* folder = new (fn_80084320(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+    atn::MindowsFolder* folder = new (__nw__FUl9MemoryTagPCcPCci(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
         atn::MindowsFolder(parent, name);
     if (folder != 0) {
-        atn::MindowsRadian* x = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsRadian* x = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsRadian(folder, lbl_807321F0 + 0x24, value, min, max, step);
         if (x != 0) {
             x->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -876,7 +876,7 @@ void GetScriptParamRadian3(atn::Task* obj, const char* name, float* value, float
                 folder->mLastChild = x;
             }
         }
-        atn::MindowsRadian* y = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsRadian* y = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsRadian(folder, lbl_807321F0 + 0x26, value + 1, min, max, step);
         if (y != 0) {
             y->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -888,7 +888,7 @@ void GetScriptParamRadian3(atn::Task* obj, const char* name, float* value, float
                 folder->mLastChild = y;
             }
         }
-        atn::MindowsRadian* z = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsRadian* z = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsRadian(folder, lbl_807321F0 + 0x28, value + 2, min, max, step);
         if (z != 0) {
             z->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -913,10 +913,10 @@ void GetScriptParamRadian3(atn::Task* obj, const char* name, float* value, float
 void GetScriptParamColorRGBA(atn::Task* obj, const char* name, float* value, float min, float max, float step,
                             int callback, int listener) {
     atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
-    atn::MindowsFolder* folder = new (fn_80084320(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+    atn::MindowsFolder* folder = new (__nw__FUl9MemoryTagPCcPCci(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
         atn::MindowsFolder(parent, name);
     if (folder != 0) {
-        atn::MindowsFloat* r = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat* r = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsFloat(folder, lbl_807321F0 + 0x2C, value, min, max, step);
         if (r != 0) {
             r->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -928,7 +928,7 @@ void GetScriptParamColorRGBA(atn::Task* obj, const char* name, float* value, flo
                 folder->mLastChild = r;
             }
         }
-        atn::MindowsFloat* g = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat* g = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsFloat(folder, lbl_807321F0 + 0x2E, value + 1, min, max, step);
         if (g != 0) {
             g->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -940,7 +940,7 @@ void GetScriptParamColorRGBA(atn::Task* obj, const char* name, float* value, flo
                 folder->mLastChild = g;
             }
         }
-        atn::MindowsFloat* b = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat* b = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsFloat(folder, lbl_807321F0 + 0x30, value + 2, min, max, step);
         if (b != 0) {
             b->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -952,7 +952,7 @@ void GetScriptParamColorRGBA(atn::Task* obj, const char* name, float* value, flo
                 folder->mLastChild = b;
             }
         }
-        atn::MindowsFloat* a = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat* a = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsFloat(folder, lbl_807321F0 + 0x32, value + 3, min, max, step);
         if (a != 0) {
             a->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -977,10 +977,10 @@ void GetScriptParamColorRGBA(atn::Task* obj, const char* name, float* value, flo
 void GetScriptParamColorRGB(atn::Task* obj, const char* name, float* value, float min, float max, float step,
                              int callback, int listener) {
     atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
-    atn::MindowsFolder* folder = new (fn_80084320(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+    atn::MindowsFolder* folder = new (__nw__FUl9MemoryTagPCcPCci(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
         atn::MindowsFolder(parent, name);
     if (folder != 0) {
-        atn::MindowsFloat* r = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat* r = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsFloat(folder, lbl_807321F0 + 0x2C, value, min, max, step);
         if (r != 0) {
             r->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -992,7 +992,7 @@ void GetScriptParamColorRGB(atn::Task* obj, const char* name, float* value, floa
                 folder->mLastChild = r;
             }
         }
-        atn::MindowsFloat* g = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat* g = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsFloat(folder, lbl_807321F0 + 0x2E, value + 1, min, max, step);
         if (g != 0) {
             g->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -1004,7 +1004,7 @@ void GetScriptParamColorRGB(atn::Task* obj, const char* name, float* value, floa
                 folder->mLastChild = g;
             }
         }
-        atn::MindowsFloat* b = new (fn_80084320(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+        atn::MindowsFloat* b = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
             atn::MindowsFloat(folder, lbl_807321F0 + 0x30, value + 2, min, max, step);
         if (b != 0) {
             b->SetListener((atn::MindowsCallback)callback, (atn::MindowsListener*)listener);
@@ -1028,7 +1028,7 @@ void GetScriptParamColorRGB(atn::Task* obj, const char* name, float* value, floa
 
 atn::MindowsFolder* GetScriptObject(atn::Task* obj, char* nameBuf) {
     atn::MindowsFolder* parent = (atn::MindowsFolder*)obj;
-    atn::MindowsFolder* folder = new (fn_80084320(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+    atn::MindowsFolder* folder = new (__nw__FUl9MemoryTagPCcPCci(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
         atn::MindowsFolder(parent, nameBuf);
     if (folder != 0) {
         if (parent->mFirstChild == 0) {
@@ -1047,7 +1047,7 @@ void InitMindows(atn::Task* task) {
     if (gShakeCameraScriptObject != 0) {
         return;
     }
-    atn::Mindows* obj = new (fn_80084320(0xF4, 1, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
+    atn::Mindows* obj = new (__nw__FUl9MemoryTagPCcPCci(0xF4, 1, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
         atn::Mindows(task);
     gShakeCameraScriptObject = obj;
 }

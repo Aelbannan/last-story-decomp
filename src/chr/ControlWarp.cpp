@@ -12,15 +12,15 @@ struct WarpGlobal048;
 extern "C" WarpGlobal10D8* lbl_8087F430;
 extern "C" WarpGlobal048* lbl_8087F048;
 extern "C" int fn_80179D44(CharaTask* owner, WarpGlobal10D8* global);
-extern "C" int fn_803C1560(int arg0, chr::Vec3* vec, float arg2, int arg3, int arg4, int arg5, int arg6);
+extern "C" int fn_803C1560(int arg0, atn::Vector3* vec, float arg2, int arg3, int arg4, int arg5, int arg6);
 extern "C" void fn_801065E4(WarpGlobal048* arg, CharaTask* owner);
 
 namespace chr {
 
 struct WarpVecView {
     unsigned char pad000[8];
-    Vec3 mVec08;  // +0x08
-    Vec3 mVec14;  // +0x14
+    atn::Vector3 mVec08;  // +0x08
+    atn::Vector3 mVec14;  // +0x14
 };
 
 class ControlWarp : public ControlBase {
@@ -41,13 +41,9 @@ int ControlWarp::OnUpdate() {
             cond->mEntry0.mValue = lbl_808823B4;
             mInt20 = 1;
             CharaTaskView* owner = GetOwner();
-            float z = ((WarpVecView*)this)->mVec08.z;
-            *(__vec2x32float__*)&owner->mPos528 = *(__vec2x32float__*)&((WarpVecView*)this)->mVec08;
-            owner->mPos528.z = z;
+            owner->mPos528 = ((WarpVecView*)this)->mVec08;
             owner = GetOwner();
-            z = ((WarpVecView*)this)->mVec14.z;
-            *(__vec2x32float__*)&owner->mVec534 = *(__vec2x32float__*)&((WarpVecView*)this)->mVec14;
-            owner->mVec534.z = z;
+            owner->mVec534 = ((WarpVecView*)this)->mVec14;
         }
         break;
     }

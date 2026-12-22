@@ -81,7 +81,7 @@ void ComDrawColliObject::Render(RenderParam* pParam) {
     GXSetChanAmbColor(0, MakeGXColor(0, 0, 0, 0));
     GXSetChanMatColor(0, MakeGXColor(0, 0xFF, 0, 0xFF));
     GXSetChanCtrl(0, 0, 0, 0, 0, 0, 2);
-    GXLoadPosMtxImm(pParam->mPosMtx, 0);
+    GXLoadPosMtxImm(pParam->mPosMtx.m[0], 0);
     GXSetCurrentMtx(0);
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
@@ -99,7 +99,7 @@ void ComDrawColliTree::Render(RenderParam* pParam) {
     GXSetChanAmbColor(0, MakeGXColor(0, 0, 0, 0));
     GXSetChanMatColor(0, MakeGXColor(0, 0xFF, 0, 0xFF));
     GXSetChanCtrl(0, 0, 0, 1, 0, 0, 2);
-    GXLoadPosMtxImm(pParam->mPosMtx, 0);
+    GXLoadPosMtxImm(pParam->mPosMtx.m[0], 0);
     GXSetCurrentMtx(0);
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);

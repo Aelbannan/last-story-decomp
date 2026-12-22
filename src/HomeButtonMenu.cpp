@@ -25,7 +25,7 @@ extern "C" int fn_800A4228(HomeButtonMenuScriptObject*, unsigned int*);
 extern "C" void fn_800CF7DC(HomeButtonMenuHandle*, int, int, int);
 extern "C" HomeButtonMenuHandle* lbl_8087EFE8;
 extern "C" void fn_8004A2CC(HomeButtonMenuHandle*, int, int, int);
-extern "C" HomeButtonMenuHandle* lbl_8087EE90;
+extern "C" HomeButtonMenuHandle* instance___Q23atn11AudioDevice;
 extern "C" void fn_80441170(int*);
 extern "C" int fn_804411DC(int*);
 extern "C" void fn_800DF0F0(HomeButtonMenuGlobal*, int);
@@ -62,7 +62,7 @@ extern "C" void fn_8044073C(HomeButtonMenu* menu) {
                 if (ready == 0) {
                     menu->mField04.mField80 = 1;
                     fn_800CF7DC(lbl_8087EFE8, 1, 1, 9);
-                    fn_8004A2CC(lbl_8087EE90, 1, 1, 8);
+                    fn_8004A2CC(instance___Q23atn11AudioDevice, 1, 1, 8);
                     fn_80441170(&menu->mField04.mField40);
                     fn_800DF0F0(lbl_8087F018, 1);
                     lbl_8087F018->mField40E0 = 0;
@@ -96,7 +96,7 @@ extern "C" void fn_8044073C(HomeButtonMenu* menu) {
                 break;
             default:
                 fn_800CF7DC(lbl_8087EFE8, 0, 1, 9);
-                fn_8004A2CC(lbl_8087EE90, 0, 1, 0);
+                fn_8004A2CC(instance___Q23atn11AudioDevice, 0, 1, 0);
                 fn_800DF0F0(lbl_8087F018, 0);
                 lbl_8087F018->mField40E0 = 1;
                 menu->mField04.mField80 = 0;

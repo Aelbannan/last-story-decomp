@@ -102,7 +102,7 @@ typedef struct KPADInternal {
  * split layout (see KPAD.s): .data version string first, then .sdata
  * initialized group, then .sbss zero-init group. */
 static char kpad_version_str[] =
-    "<< RVL_SDK - KPAD \trelease build: Jun 22 2009 18:32:13 (0x4302_145) >>";
+    "<< RVL_SDK - KPAD \trelease build: Aug 23 2010 19:48:23 (0x4302_145) >>";
 const char* __KPADVersion = kpad_version_str;
 
 f32 lbl_8087EB24 = 1.0f;

@@ -1,4 +1,3 @@
-#pragma once
 #ifndef MP_FUNC_ENEMY_UPDATE_LOC_MOT1_H
 #define MP_FUNC_ENEMY_UPDATE_LOC_MOT1_H
 
@@ -6,15 +5,26 @@
 
 namespace MP {
 
-// vtable: 0x80792330 (6 slots, base atn::net::FuncMessage; the constant
-// getters and VFunc05 below are defined in this TU -- Serialize/Deserialize
-// are inherited).
+struct EnemyUpdateLocMot1Payload : atn::net::FuncMessagePayload {
+    unsigned char mField00[0x2C];
+    unsigned int mField2C;
+    unsigned char mField30;
+    // Nine more bytes follow.
+};
+
 class func_enemy_update_loc_mot1 : public atn::net::FuncMessage {
 public:
-    virtual int GetPayloadSize() const;  // slot 1 0x80500A20
-    virtual int GetMessageId() const;  // slot 0 0x80500A28
-    virtual bool VFunc05(const unsigned char* a, const unsigned char* b) const;
-    virtual int GetFlag() const;  // slot 4 0x80500A60
+    virtual int GetFlag() const { return 1; }
+    virtual bool VFunc05(const atn::net::FuncMessageRecord* record, const atn::net::FuncMessagePayload* payload) const {
+        const EnemyUpdateLocMot1Payload& a = static_cast<const atn::net::FuncMessageRecordOf<EnemyUpdateLocMot1Payload>*>(record)->mPayload;
+        const EnemyUpdateLocMot1Payload& b = *static_cast<const EnemyUpdateLocMot1Payload*>(payload);
+        if (a.mField30 != b.mField30) {
+            return false;
+        }
+        return a.mField2C == b.mField2C;
+    }
+    virtual int GetMessageId() const { return 29; }
+    virtual int GetPayloadSize() const { return 58; }
 };
 
 }  // namespace MP

@@ -13,7 +13,7 @@ extern "C" {
 #define AT_ADDRESS(addr)
 #endif
 
-u32 __OSBusClock AT_ADDRESS(0x800000F8);
+extern u32 __OSBusClock AT_ADDRESS(0x800000F8);
 
 #define OS_TIMER_CLOCK (__OSBusClock >> 2)
 

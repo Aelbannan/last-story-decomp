@@ -7,7 +7,7 @@ namespace atn {
 
 class LH_ColliTree : public LoadHandle {
 public:
-    virtual ~LH_ColliTree();
+    virtual ~LH_ColliTree() {}
     virtual void VFunc01(const char* name);
 };
 

@@ -1,15 +1,11 @@
 #ifndef CHR_CONTROL_BASE_H
 #define CHR_CONTROL_BASE_H
 
+#include "atn/Vector3.h"
+
 class CharaTask;
 
 namespace chr {
-
-struct Vec3 {
-    float x;
-    float y;
-    float z;
-};
 
 struct CondTarget;
 
@@ -78,7 +74,7 @@ public:
     virtual void Slot08();
     virtual void Slot09();
     virtual void Slot10();
-    virtual void Slot13(float a, float b, Vec3* vec, int flag);  // MW index 10, call offset +0x34
+    virtual void Slot13(float a, float b, atn::Vector3* vec, int flag);  // MW index 10, call offset +0x34
     virtual void Slot11();
     virtual void Slot12();
     virtual void Slot14(ControlActionParam* param);  // MW index 14, call offset +0x40
@@ -101,8 +97,8 @@ public:
     int mField50;                    // +0x50
     unsigned char pad054[0xB0 - 0x54];
     CondState mCond;                 // +0xB0, size 0x478
-    Vec3 mPos528;                    // +0x528
-    Vec3 mVec534;                    // +0x534
+    atn::Vector3 mPos528;           // +0x528
+    atn::Vector3 mVec534;           // +0x534
     int mMode540;                    // +0x540
     unsigned char pad544[8];         // +0x544
     unsigned int mFlags54C;          // +0x54C
@@ -118,7 +114,7 @@ public:
     unsigned char pad590[0x30];      // +0x590
     unsigned int mFlags5C0;          // +0x5C0
     unsigned char pad5C4[0x6B8 - 0x5C4];
-    Vec3 mVec6B8;                    // +0x6B8
+    atn::Vector3 mVec6B8;           // +0x6B8
     unsigned char pad6C4[0x7D8 - 0x6C4];
     float mField7D8;                 // +0x7D8
     unsigned char pad7DC[4];         // +0x7DC
@@ -182,7 +178,7 @@ public:
     virtual void VFunc14();                            // slot 14
     virtual bool VFunc15();                            // slot 15
     virtual bool VFunc16();                            // slot 16
-    virtual Vec3 VFunc17();                            // slot 17
+    virtual atn::Vector3 VFunc17();                            // slot 17
     virtual bool VFunc18();                            // slot 18
     virtual int VFunc19();                             // slot 19
     virtual void VFunc20();                            // slot 20
@@ -243,10 +239,10 @@ public:
 extern "C" {
 float fn_80097D7C(chr::CondState* state, int index);
 void fn_80097C08(chr::CondState* state, float a, float b, int index, int id, int flagA, int flagB, int flagC);
-int fn_80129A48(chr::CharaTaskView::ControlSubState* state, chr::Vec3* vec, float a, float b);
+int fn_80129A48(chr::CharaTaskView::ControlSubState* state, atn::Vector3* vec, float a, float b);
 void fn_8016E4C4(CharaTask* owner, int arg);
 void fn_8017AC3C(CharaTask* owner, int arg);
-void fn_8013CB68(CharaTask* owner, chr::Vec3* vec, float a, int flag, float b);
+void fn_8013CB68(CharaTask* owner, atn::Vector3* vec, float a, int flag, float b);
 void fn_804DA694(chr::GameStateView* state);
 }
 

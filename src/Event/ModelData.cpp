@@ -1,6 +1,6 @@
 #include "Event/ModelData.h"
 
-extern "C" Event::ModelObj* fn_80084320(unsigned int, int, const char*, const char*, int);
+extern "C" Event::ModelObj* __nw__FUl9MemoryTagPCcPCci(unsigned int, int, const char*, const char*, int);
 extern "C" Event::ModelObj* fn_80096E94(Event::ModelObj*, int, int);
 extern "C" void fn_8008AD4C(Event::ModelObj*, const char*, int);
 namespace atn {
@@ -15,7 +15,7 @@ extern const char lbl_8073E780[];
 namespace Event {
 
 void ModelData::Load() {
-    ModelObj* obj = fn_80084320(0x3D0, 4, lbl_8073E780, lbl_8073E780, 0);
+    ModelObj* obj = __nw__FUl9MemoryTagPCcPCci(0x3D0, 4, lbl_8073E780, lbl_8073E780, 0);
     if (obj != 0) {
         obj = fn_80096E94(obj, 0x100, 0x28);
     }

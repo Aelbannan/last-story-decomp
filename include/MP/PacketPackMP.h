@@ -1,21 +1,33 @@
-// Auto-generated scaffold for MP::PacketPackMP
-// primary vtable: 0x80792A30  (5 virtuals)
-// base:    atn::SingletonNoStatic<MP::PacketPackMP>
-#pragma once
-#ifndef SCAFFOLD_MP_PACKETPACKMP
-#define SCAFFOLD_MP_PACKETPACKMP
+#ifndef MP_PACKETPACKMP_H
+#define MP_PACKETPACKMP_H
 
-#include "atn/SingletonNoStatic_MP/PacketPackMP_.h"
+#include "MP/CryptMP.h"
+#include "atn/SingletonNoStatic.h"
+#include "atn/net/FuncMessage.h"
+#include "atn/net/PacketPack.h"
 
 namespace MP {
-class PacketPackMP : public atn::SingletonNoStatic_MP::PacketPackMP_ {
+
+enum { FUNC_MESSAGE_COUNT = 65 };
+
+// Maps the multiplayer message ids to the MP::func_* message objects.
+class PacketPackMP : public atn::net::PacketPack, public atn::SingletonNoStatic<PacketPackMP> {
 public:
-    virtual void vfunc0();  // slot 0 0x804FC2F4
-    virtual void vfunc1();  // slot 1 0x80501060
-    virtual void vfunc2();  // slot 2 0x80501058
-    virtual void vfunc3();  // slot 3 0x804FF9C0
-    virtual void vfunc4();  // slot 4 0x804FFE08
+    virtual ~PacketPackMP() {
+        if (mCrypt != 0) {
+            delete mCrypt;
+            mCrypt = 0;
+        }
+    }
+    virtual int VFunc01() { return 0; }
+    virtual int GetMessageCount() { return FUNC_MESSAGE_COUNT; }
+    virtual int GetMessageIndex(int messageId);
+    virtual atn::net::FuncMessage* GetMessage(unsigned char index);
+
+private:
+    CryptMP* mCrypt;
 };
+
 }  // namespace MP
 
-#endif  // SCAFFOLD_MP_PACKETPACKMP
+#endif  // MP_PACKETPACKMP_H

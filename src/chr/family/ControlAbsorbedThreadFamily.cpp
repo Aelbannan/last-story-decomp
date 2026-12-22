@@ -208,54 +208,44 @@ struct PsvFlagView {
 };
 struct Vec3OffsetSource {
     unsigned char pad000[8];
-    Vec3 mVec08;  // +0x08
+    atn::Vector3 mVec08;  // +0x08
 };
 struct PsvPointerView {
     unsigned char pad000[0xC];
     PsvNode* mNode;  // +0x0C
 };
-typedef Vec3 Vec3Pair;
 struct Vec3PairSource {
     unsigned char pad000[8];
-    Vec3Pair mVec;  // +0x08
+    atn::Vector3 mVec;  // +0x08
 };
 struct Vec3PairTaskView {
     unsigned char pad000[0x6B8];
-    Vec3Pair mVec;  // +0x6B8
+    atn::Vector3 mVec;  // +0x6B8
 };
 struct Vec3PairAtZero {
-    Vec3Pair mVec;  // +0x00
+    atn::Vector3 mVec;  // +0x00
 };
 
 extern "C" PsvGlobal* lbl_8087F408;
-extern "C" float PSVECDotProduct(const Vec3* a, const Vec3* b);
+extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 extern "C" void fn_80198514(Vec3PairTaskView* view, Vec3PairAtZero* vec) {
-    float z = vec->mVec.z;
-    *(__vec2x32float__*)&view->mVec = *(__vec2x32float__*)&vec->mVec;
-    view->mVec.z = z;
+    view->mVec = vec->mVec;
 }
 
 extern "C" void fn_80199334(Vec3PairAtZero* dst, Vec3PairSource* src) {
-    float z = src->mVec.z;
-    *(__vec2x32float__*)&dst->mVec = *(__vec2x32float__*)&src->mVec;
-    dst->mVec.z = z;
+    dst->mVec = src->mVec;
 }
 
-extern "C" Vec3 fn_80199760(ControlBase* control) {
+extern "C" atn::Vector3 fn_80199760(ControlBase* control) {
     CharaTaskView* owner = (CharaTaskView*)control->mOwner;
-    Vec3 pos;
-    float z = owner->mPos528.z;
-    *(__vec2x32float__*)&pos = *(__vec2x32float__*)&owner->mPos528;
-    pos.z = z;
+    atn::Vector3 pos = owner->mPos528;
     pos.y -= lbl_80881FF4;
     return pos;
 }
 
 extern "C" void fn_8019DA3C(Vec3PairAtZero* dst, Vec3PairSource* src) {
-    float z = src->mVec.z;
-    *(__vec2x32float__*)&dst->mVec = *(__vec2x32float__*)&src->mVec;
-    dst->mVec.z = z;
+    dst->mVec = src->mVec;
 }
 
 extern "C" int fn_80196C68(ControlBase* control) {
@@ -288,7 +278,7 @@ struct CondNameEntry {
     float mField2C;          // +0x2C
 };
 
-extern "C" void fn_8019EAF0(Vec3* out, ControlBase* control) {
+extern "C" void fn_8019EAF0(atn::Vector3* out, ControlBase* control) {
     CharaTaskView* owner = (CharaTaskView*)control->mOwner;
     CondState* cond = &owner->mCond;
     int index = fn_80092814(cond, lbl_80739F34 + 0x35, 0);
@@ -306,7 +296,7 @@ extern "C" void fn_8019EAF0(Vec3* out, ControlBase* control) {
     out->y = y;
 }
 
-extern "C" void fn_8019F530(Vec3* out, ControlBase* control) {
+extern "C" void fn_8019F530(atn::Vector3* out, ControlBase* control) {
     CharaTaskView* owner = (CharaTaskView*)control->mOwner;
     CondState* cond = &owner->mCond;
     int index = fn_80092814(cond, lbl_80739F34 + 0x35, 0);
@@ -324,7 +314,7 @@ extern "C" void fn_8019F530(Vec3* out, ControlBase* control) {
     out->y = y;
 }
 
-extern "C" void fn_8019FBE0(Vec3* out, ControlBase* control) {
+extern "C" void fn_8019FBE0(atn::Vector3* out, ControlBase* control) {
     CharaTaskView* owner = (CharaTaskView*)control->mOwner;
     CondState* cond = &owner->mCond;
     int index = fn_80092814(cond, lbl_80739F34 + 0x35, 0);
@@ -346,7 +336,7 @@ extern "C" PsvGlobal* fn_801A03E0() {
     return lbl_8087F408;
 }
 
-extern "C" float fn_801A03E8(const Vec3* a, const Vec3* b) {
+extern "C" float fn_801A03E8(const atn::Vector3* a, const atn::Vector3* b) {
     return PSVECDotProduct(a, b);
 }
 
@@ -678,8 +668,8 @@ struct ThreadOwnerView {
 
 struct Vec3Payload {
     unsigned char pad000[8];
-    Vec3 mVec08;               // +0x08
-    Vec3 mVec14;               // +0x14
+    atn::Vector3 mVec08;               // +0x08
+    atn::Vector3 mVec14;               // +0x14
 };
 
 extern "C" char lbl_8077E3A0[];
@@ -700,7 +690,7 @@ extern "C" ControlBase* fn_8019AFE8(ControlBase* obj, CharaTask* owner) {
     return obj;
 }
 
-extern "C" ControlBase* fn_8019F8E8(ControlBase* obj, CharaTask* owner, Vec3* a, Vec3* b) {
+extern "C" ControlBase* fn_8019F8E8(ControlBase* obj, CharaTask* owner, atn::Vector3* a, atn::Vector3* b) {
     Vec3Payload* payload = (Vec3Payload*)obj;
     payload->mVec08 = *a;
     payload->mVec14 = *b;

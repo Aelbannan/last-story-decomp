@@ -2,16 +2,26 @@
 #ifndef ATN_IRENDER_H
 #define ATN_IRENDER_H
 
+#include "atn/Matrix3x4.h"
+#include "atn/Vector3.h"
+
 namespace atn {
 
-// Parameter block passed to IRender::Render / VFunc04 by the layer code.
-// Field offsets verified from ModelInstance::Render (0x8009EC2C) and the
-// DrawHelper::ComDraw* renders (0x80067EB8 etc.).
+class Scene;
+
+// Argument of IRender::Render / VFunc04, sizeof 0x54968 (allocated at 0x800BC798).
+// This is the atn::RenderManager singleton: atn::Layer passes the pointer at 0x8087EFB4
+// (0x800B326C). It keeps the name RenderParam because symbols.txt mangles that name.
+// Only the members that are used so far are listed; the class continues past +0x300.
 struct RenderParam {
-    unsigned char pad0[0x15C];
-    float mPosMtx[12];               // +0x15C: position matrix (GXLoadPosMtxImm)
-    unsigned char pad1[0x16C];
-    int mKind;                       // +0x2F8: layer kind (0/4/6/8 switch)
+    unsigned char mUnk000[0x10C];  // +0x000: unknown
+    Vector3 mUnk10C;               // +0x10C
+    unsigned char mUnk118[0x44];   // +0x118: unknown
+    Matrix3x4 mPosMtx;             // +0x15C: passed to GXLoadPosMtxImm
+    unsigned char mUnk18C[0x78];   // +0x18C: unknown
+    unsigned char mUnk204[0xF4];   // +0x204: starts with the frustum tested by 0x8004FF58
+    int mKind;                     // +0x2F8: index of the layer being drawn
+    Scene* mScene;                 // +0x2FC: scene used when the model has none
 };
 
 class IRender {

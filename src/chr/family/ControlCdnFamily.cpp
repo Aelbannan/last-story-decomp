@@ -308,7 +308,7 @@ struct VtableObject {
 struct CdnCtorOwnerView {
     unsigned char pad000[0xB0];
     chr::CondState mCond;          // +0xB0
-    chr::Vec3 mPos528;             // +0x528
+    atn::Vector3 mPos528;             // +0x528
     unsigned char pad534[0x560 - 0x534];
     int mField560;                 // +0x560
     unsigned char pad564[0x58C - 0x564];
@@ -316,7 +316,7 @@ struct CdnCtorOwnerView {
     unsigned char pad590[0x7D4 - 0x590];
     int mField7D4;                 // +0x7D4
 };
-extern "C" void fn_800C344C(PlayEffectSubStub* out, const char* name, chr::Vec3* pos, int a, int b, float c);
+extern "C" void fn_800C344C(PlayEffectSubStub* out, const char* name, atn::Vector3* pos, int a, int b, float c);
 extern "C" void DestroyPlayEffectSub__3gmkFPQ23gmk13PlayEffectSubi(PlayEffectSubStub* sub, int a);
 
 extern "C" ControlBase* fn_8018FEBC(ControlBase* obj, CharaTask* owner) {

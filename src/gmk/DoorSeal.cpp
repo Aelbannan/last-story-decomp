@@ -6,8 +6,8 @@ extern "C" const float lbl_80886658;
 
 extern "C" void fn_803EDB18(GimmickCommon*, DoorSealModel*);
 extern "C" int CheckEffectActive__3gmkFPQ23atn4Task(DoorSealModel*);
-extern "C" int fn_800580BC(DoorSealColli*);
-extern "C" int IsActiveB__Q23gmk15PlayEffectPartBFv(DoorSealPartB*);
+extern "C" int IsLoading__Q23atn11ColliObjectFv(DoorSealColli*);
+extern "C" int IsLoading__Q23atn7EfpFileFv(DoorSealPartB*);
 extern "C" void fn_803ED774(GimmickCommon*, int);
 
 struct DoorSealDrawGlobal {
@@ -51,8 +51,8 @@ void DoorSeal::Draw() {
 bool DoorSeal::Slot5() {
     if (CheckEffectActive__3gmkFPQ23atn4Task(&mFieldF4) == 0) {
         if (CheckEffectActive__3gmkFPQ23atn4Task(&mField4C4) == 0) {
-            if (fn_800580BC(&mSub894) == 0) {
-                return IsActiveB__Q23gmk15PlayEffectPartBFv(&mPartB91C) != 0;
+            if (IsLoading__Q23atn11ColliObjectFv(&mSub894) == 0) {
+                return IsLoading__Q23atn7EfpFileFv(&mPartB91C) != 0;
             }
             return true;
         }

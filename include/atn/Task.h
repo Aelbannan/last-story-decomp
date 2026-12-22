@@ -34,14 +34,13 @@ protected:
     Task* mNextSibling;  // +0x1C
     Task* mParent;       // +0x20
     Task* mRoot;         // +0x24
-    unsigned int mUnk28;          // +0x28
-    unsigned int mUnk2C;          // +0x2C
-    unsigned int mUnk30;          // +0x30
-    unsigned int mUnk34;          // +0x34
-    unsigned int mFlags;          // +0x38 (root init = 0x52)
-    unsigned int mChildCount;     // +0x3C
-    unsigned int mUnk40;          // +0x40
-    unsigned int mUnk44;          // +0x44
+    TaskBase* mDeleteCallBackTask;       // +0x28, gets DeleteCallBack(this) when this task is destroyed (0x800D2398)
+    // +0x2C is alignment padding; nothing writes it.
+    unsigned long long mDeleteCallBackId;  // +0x30, mId of that task; the call is skipped if it changed
+    unsigned int mFlags;                 // +0x38 (root init = 0x52; high half 0xDEAD = delete requested)
+    unsigned int mChildCount;            // +0x3C
+    unsigned int mUnk40;                 // +0x40, set to 1 by a delete request (0x800D2338)
+    void (*mUnk44)(Task* task);          // +0x44, called instead of the virtual destructor when set (0x800D2398)
 };
 
 } // namespace atn

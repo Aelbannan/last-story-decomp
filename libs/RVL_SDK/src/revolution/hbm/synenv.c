@@ -4,7 +4,6 @@
 
 extern const f32 __HBMSYNn128[];
 extern const s32 __HBMSYNAttackAttnTable[];
-extern "C" double fn_8068AEB0(double, double);
 
 typedef struct HBMSYNVoice {
     u8  _pad0[0x08];
@@ -71,11 +70,11 @@ extern "C" void __HBMSYNSetupVolumeEnvelope(void* voice)
         } else if (extra == 0x80000000) {
             f32 a = (f32)pp0->attack;
             f32 arg = a / 78643200.0f;
-            f32 e = (f32)fn_8068AEB0(2.0, (f64)arg);
+            f32 e = (f32)pow(2.0, (f64)arg);
             ticks = (s32)(1000.0f * e);
         } else {
             f32 arg = ((f32)pp0->attack + (f32)extra * __HBMSYNn128[ch]) / 78642000.0f;
-            f32 e = (f32)fn_8068AEB0(2.0, (f64)arg);
+            f32 e = (f32)pow(2.0, (f64)arg);
             ticks = (s32)(1000.0f * e);
         }
 
@@ -108,11 +107,11 @@ extern "C" void __HBMSYNSetupVolumeEnvelope(void* voice)
         } else if (extra2 == 0x80000000) {
             f32 d = (f32)decay;
             f32 arg = d / 78643200.0f;
-            f32 e = (f32)fn_8068AEB0(2.0, (f64)arg);
+            f32 e = (f32)pow(2.0, (f64)arg);
             ticks = (s32)(1000.0f * e);
         } else {
             f32 arg = ((f32)decay + (f32)extra2 * __HBMSYNn128[ch]) / 78642000.0f;
-            f32 e = (f32)fn_8068AEB0(2.0, (f64)arg);
+            f32 e = (f32)pow(2.0, (f64)arg);
             ticks = (s32)(1000.0f * e);
         }
 
