@@ -12,7 +12,7 @@ int fn_80473F50(atn::LoadHandle* handle);
 atn::LoadHandle* fn_80470580(atn::LoadHandle* handle);
 atn::LoadHandle* fn_8047059C(atn::LoadHandle* handle);
 void fn_801FFA04(atn::LoadHandle* handle, atn::LoadHandle* other, atn::D2A_Data* data, int* field, int flag);
-void fn_801FEF40(unsigned char* field, int value);
+void fn_801FEF40(atn::d2a::VarManager* vars, int value);
 }
 
 namespace atn {
@@ -130,7 +130,7 @@ void D2A_Task::Draw() {
         }
         if (mFieldFC.mBits.mFlag27 != 0) {
             mData.mField5C = mTimer;
-            fn_801FEF40(&mData.mSub10[0], (int)mTimer);
+            fn_801FEF40(&mData.mVars, (int)mTimer);
             mData.Slot1();
         }
         mData.Slot2();

@@ -1,21 +1,57 @@
-// Auto-generated scaffold for MP::Manager2
-// primary vtable: 0x807916E8  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_MP_MANAGER2
-#define SCAFFOLD_MP_MANAGER2
+#ifndef MP_MANAGER2_H
+#define MP_MANAGER2_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
 namespace MP {
-class Manager2 : public atn::TaskBase {
-public:
-    virtual void vfunc0();  // slot 0 0x804D201C
-    virtual void vfunc1();  // slot 1 0x804D250C
-    virtual void vfunc2();  // slot 2 0x804D25D4
-    virtual void vfunc3();  // slot 3 0x804F7F58
-    virtual void vfunc4();  // slot 4 0x80013CAC
-};
+
+class Manager2;
+struct PlayerInfo;  // descriptive name, the real one is unknown
+
 }  // namespace MP
 
-#endif  // SCAFFOLD_MP_MANAGER2
+extern "C" {
+int fn_804EB1B0(MP::Manager2* manager);
+MP::PlayerInfo* fn_804EB874(MP::Manager2* manager);
+unsigned int fn_804D9C18(MP::Manager2* manager, MP::PlayerInfo* player, int);
+void fn_804D8250(MP::Manager2* manager, MP::PlayerInfo* player, int);
+void fn_804EA60C(MP::Manager2* manager, int seconds, int send);
+int fn_804FB624(MP::Manager2* manager, int mode);
+}
+
+namespace MP {
+
+// Partial layout: only the fields read by other files are declared.
+class Manager2 : public atn::Task {
+public:
+    virtual ~Manager2();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+
+    // Inlined in the menus; the names are descriptive. 0x804EB874 finds the local player.
+    unsigned int CheckLocalPlayer(int arg) { return fn_804D9C18(this, fn_804EB874(this), arg); }
+    void SendLocalPlayer(int arg) { fn_804D8250(this, fn_804EB874(this), arg); }
+    void SetUnk5A4(int value) {
+        mUnk5A4 = value;
+        if (value > 6) {
+            mUnk5A4 = 6;
+        }
+    }
+
+    unsigned char mPad48[0x4F8];
+    int mMode540;                 // +0x540, 0..2; 2 disables the rule items
+    unsigned char mPad544[0x20];
+    int mUnk564;                  // +0x564, time limit in seconds, -1 for none (0x804EA60C)
+    unsigned char mPad568[0x3C];
+    int mUnk5A4;                  // +0x5A4
+    unsigned char mPad5A8[0x8];
+    int mUnk5B0;                  // +0x5B0
+};
+
+}  // namespace MP
+
+extern MP::Manager2* lbl_8087F610;
+
+#endif  // MP_MANAGER2_H

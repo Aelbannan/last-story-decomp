@@ -1,23 +1,27 @@
-// Auto-generated scaffold for MP::D2AMpMenu
-// primary vtable: 0x80790AB8  (7 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_MP_D2AMPMENU
-#define SCAFFOLD_MP_D2AMPMENU
+#ifndef MP_D2AMPMENU_H
+#define MP_D2AMPMENU_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
 namespace MP {
-class D2AMpMenu : public atn::TaskBase {
+
+// Partial layout, sizeof 0x29B0 (0x804AE820).
+class D2AMpMenu : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x804AF288
-    virtual void vfunc1();  // slot 1 0x804AF384
-    virtual void vfunc2();  // slot 2 0x804B0F58
-    virtual void vfunc3();  // slot 3 0x804B2C20
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x804B0A70
-    virtual void vfunc6();  // slot 6 0x804B0A74
+    virtual ~D2AMpMenu();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual void Slot5();
+    virtual void Slot6();
+
+    unsigned char mPad48[0x7C];
+    int mUnkC4;                  // +0xC4
 };
+
 }  // namespace MP
 
-#endif  // SCAFFOLD_MP_D2AMPMENU
+extern MP::D2AMpMenu* lbl_8087F59C;
+
+#endif  // MP_D2AMPMENU_H

@@ -2,6 +2,8 @@
 #ifndef ATN_STATIC_STRING_H
 #define ATN_STATIC_STRING_H
 
+#include <string.h>
+
 namespace std {
 template <typename C>
 struct char_traits;
@@ -16,6 +18,14 @@ class static_string {
 public:
     static_string() { mText[0] = 0; }
     ~static_string() {}
+
+    // Inlined in 0x80183FFC: skips the copy when the source is this string itself.
+    static_string& operator=(const C* text) {
+        if (text != mText) {
+            memcpy(mText, text, (strlen(text) + 1) * sizeof(C));
+        }
+        return *this;
+    }
 
     const C* c_str() const { return mText; }
 

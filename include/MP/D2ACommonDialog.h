@@ -1,21 +1,27 @@
-// Auto-generated scaffold for MP::D2ACommonDialog
-// primary vtable: 0x80790890  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_MP_D2ACOMMONDIALOG
-#define SCAFFOLD_MP_D2ACOMMONDIALOG
+#ifndef MP_D2ACOMMONDIALOG_H
+#define MP_D2ACOMMONDIALOG_H
 
-#include "atn/TaskBase.h"
+#include "atn/D2A_Task.h"
 
 namespace MP {
-class D2ACommonDialog : public atn::TaskBase {
+
+// Partial layout, from 0x804AC79C, 0x804ACAF8 and 0x804ACDBC.
+class D2ACommonDialog : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x804AC588
-    virtual void vfunc1();  // slot 1 0x804AC5E0
-    virtual void vfunc2();  // slot 2 0x804AD8CC
-    virtual void vfunc3();  // slot 3 0x804ADB60
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    virtual ~D2ACommonDialog();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+
+    int mUnk48;                // +0x48
+    int mUnk4C;                // +0x4C, 0 while closed, 4 or 5 once answered
+    int mUnk50;                // +0x50, layout in use
+    atn::D2A_Task* mUnk54[6];  // +0x54
 };
+
 }  // namespace MP
 
-#endif  // SCAFFOLD_MP_D2ACOMMONDIALOG
+extern MP::D2ACommonDialog* lbl_8087F588;
+
+#endif  // MP_D2ACOMMONDIALOG_H

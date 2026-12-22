@@ -16,7 +16,8 @@ class Scene;
 struct RenderParam {
     unsigned char mUnk000[0x10C];  // +0x000: unknown
     Vector3 mUnk10C;               // +0x10C
-    unsigned char mUnk118[0x44];   // +0x118: unknown
+    Vector3 mUnk118;               // +0x118: mUnk118 - mUnk10C is the view direction (0x801829B4)
+    unsigned char mUnk124[0x38];   // +0x124: unknown
     Matrix3x4 mPosMtx;             // +0x15C: passed to GXLoadPosMtxImm
     unsigned char mUnk18C[0x78];   // +0x18C: unknown
     unsigned char mUnk204[0xF4];   // +0x204: starts with the frustum tested by 0x8004FF58

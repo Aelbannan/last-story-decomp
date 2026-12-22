@@ -2,7 +2,6 @@
 
 extern "C" void fn_801ED928(atn::D2A_Common* common, atn::D2ARect* rect, atn::D2AColor* color,
                             atn::D2AParam* param, atn::D2AOutTransform* outTransform);
-extern "C" void fn_801FF740(atn::D2ARect* rect);
 extern "C" void fn_80041B8C(atn::D2AColor* color);
 extern "C" void fn_801FF75C(atn::D2AParam* param);
 extern "C" void fn_801FF8EC(atn::D2AOutTransform* outTransform);
@@ -30,7 +29,6 @@ void D2A_Window::Draw() {
     D2AColor copyColor;
     D2AParam param;
 
-    fn_801FF740(&rect);
     fn_80041B8C(&color);
     fn_801FF75C(&param);
     fn_801FF8EC(&outTransform);

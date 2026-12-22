@@ -31,141 +31,14 @@ std/runtime_error.cpp:
 std/tr1/detail/shared_ptr_deleter_char__std/detail/d_a25d18d5.cpp:
 	.text       start:0x8001A34C end:0x8001A444
 
-AI/Script/AI_archer_attack01.cpp:
-	.text       start:0x8001EDF0 end:0x8001FB08
-
-AI/Script/AI_arganan01.cpp:
-	.text       start:0x80020B28 end:0x800211B0
-
-AI/Script/AI_buffer_attackstable01.cpp:
-	.text       start:0x800211B0 end:0x80021508
-
-AI/Script/AI_em_bridge_archer.cpp:
-	.text       start:0x80023DBC end:0x800240F0
-
-AI/Script/AI_em_monster_attack01.cpp:
-	.text       start:0x800240F0 end:0x80024608
-	.rodata     start:0x8072FF60 end:0x8072FF68
-
-AI/Script/AI_em_scout.cpp:
-	.text       start:0x80024608 end:0x80024BC0
-
-AI/Script/AI_em_sword_attack01.cpp:
-	.text       start:0x80024D6C end:0x8002552C
-
-AI/Script/AI_em_sword_attack02.cpp:
-	.text       start:0x8002552C end:0x80025DE0
-
-AI/Script/AI_em_type003.cpp:
-	.text       start:0x80026A40 end:0x80026E94
-
-AI/Script/AI_em_type010.cpp:
-	.text       start:0x80026E94 end:0x80027444
-
-AI/Script/AI_em_type102.cpp:
-	.text       start:0x80027444 end:0x80027704
-
-AI/Script/AI_em_type103.cpp:
-	.text       start:0x80027704 end:0x800281A0
-
-AI/Script/AI_em_type104.cpp:
-	.text       start:0x800282D4 end:0x80028D00
-
-AI/Script/AI_em_type105.cpp:
-	.text       start:0x80028E34 end:0x80029500
-
-AI/Script/AI_em_type106.cpp:
-	.text       start:0x8002962C end:0x80029B68
-
-AI/Script/AI_fr_follow_player.cpp:
-	.text       start:0x8002B818 end:0x8002B9D0
-
-AI/Script/AI_fr_magic_pick01.cpp:
-	.text       start:0x8002B9D0 end:0x8002C2F0
-
-AI/Script/AI_fr_runaway.cpp:
-	.text       start:0x8002D294 end:0x8002D704
-
-AI/Script/AI_fr_sword_attack01.cpp:
-	.text       start:0x8002D704 end:0x8002DF20
-
-AI/Script/AI_fr_sword_pointguard.cpp:
-	.text       start:0x8002EB20 end:0x8002EF74
-
-AI/Script/AI_fr_type005.cpp:
-	.text       start:0x8002FBD4 end:0x8003002C
-
-AI/Script/AI_fr_warppointescape.cpp:
-	.text       start:0x8003002C end:0x80030494
-
-AI/Script/AI_magic_attack01.cpp:
-	.text       start:0x80031688 end:0x80031CE0
-
-AI/Script/AI_magic_attack01_2.cpp:
-	.text       start:0x80031CE0 end:0x80032424
-
-AI/Script/AI_magic_attackstable01.cpp:
-	.text       start:0x80032DF0 end:0x80033020
-
-AI/Script/AI_magic_guard01.cpp:
-	.text       start:0x800337F4 end:0x80033F38
-
-AI/Script/AI_magic_guard01_2.cpp:
-	.text       start:0x80033F38 end:0x80034760
-
-AI/Script/AI_np_approach.cpp:
-	.text       start:0x80035274 end:0x8003574C
-
-AI/Script/AI_np_approach_plus.cpp:
-	.text       start:0x8003574C end:0x80035C20
-
-AI/Script/AI_np_follow_player.cpp:
-	.text       start:0x80035C20 end:0x80035D18
-
-AI/Script/AI_np_tagger_random.cpp:
-	.text       start:0x80035D18 end:0x80035EE4
-
-AI/Script/AI_np_type001.cpp:
-	.text       start:0x80035EE4 end:0x80036148
-
-AI/Script/AI_np_type002.cpp:
-	.text       start:0x80036148 end:0x80036600
-
-AI/Script/AI_np_type003.cpp:
-	.text       start:0x80036600 end:0x80036A88
-
-AI/Script/AI_np_type004.cpp:
-	.text       start:0x80036A88 end:0x80036B34
-
-AI/Script/AI_np_type005.cpp:
-	.text       start:0x80036B34 end:0x80036CC4
-
-AI/Script/AI_np_wait_reaction.cpp:
-	.text       start:0x80036CC4 end:0x80036F8C
-
-AI/Script/AI_np_wait_reaction_minus.cpp:
-	.text       start:0x80036F8C end:0x800371E0
-
-AI/Script/AI_np_wait_reaction_minus2.cpp:
-	.text       start:0x800371E0 end:0x800374E0
-
-AI/Script/AI_np_wait_reaction_plus.cpp:
-	.text       start:0x800374E0 end:0x800377AC
-
-AI/Script/AI_quark01.cpp:
-	.text       start:0x800377AC end:0x800384DC
-
-AI/Script/AI_quark02.cpp:
-	.text       start:0x80038674 end:0x800388C4
-
-AI/Script/AI_silence_guard01.cpp:
-	.text       start:0x800388C4 end:0x80038D90
-
-AI/Script/AI_sword_guard01.cpp:
-	.text       start:0x80038D90 end:0x80039908
-
-AI/Script/AI_return_guard01.cpp:
-	.text       start:0x8003CBE0 end:0x8003CDB0
+AI/Script/CharaAi.cpp:
+	.text       start:0x8001C260 end:0x8003E918
+	.ctors      start:0x8072D2A8 end:0x8072D2AC
+	.rodata     start:0x8072FF60 end:0x80730C68
+	.data       start:0x80775C48 end:0x807772B0
+	.bss        start:0x807C68C0 end:0x807C6B90
+	.sdata      start:0x8087D6F0 end:0x8087D6F8
+	.sdata2     start:0x80880798 end:0x808807C0
 
 AreaEffConfig.cpp:
 	.text       start:0x80041C4C end:0x80041D44

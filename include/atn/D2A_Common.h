@@ -1,6 +1,8 @@
 #ifndef ATN_D2A_COMMON_H
 #define ATN_D2A_COMMON_H
 
+#include "atn/D2ARect.h"
+
 namespace Event {
 struct PoseExtraOwner {
     void ReleaseExtra();
@@ -8,14 +10,6 @@ struct PoseExtraOwner {
 } // namespace Event
 
 namespace atn {
-
-struct D2ARect {
-    float mField00; // +0x00
-    float mField04; // +0x04
-    float mField08; // +0x08
-    float mField0C; // +0x0C
-    float mField10; // +0x10
-};
 
 struct D2AColor {
     float mField00; // +0x00

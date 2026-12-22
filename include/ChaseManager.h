@@ -2,52 +2,80 @@
 #ifndef CHASEMANAGER_H
 #define CHASEMANAGER_H
 
+#include "CharaManager.h"
+#include "ChaserGuard.h"
+#include "atn/Color.h"
+#include "atn/EffFile.h"
 #include "atn/Matrix3x4.h"
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 #include "atn/static_vector.h"
-#include "gmk/PlayEffectPart.h"
 
-class ChaserGuard;
-class PlayerTask;
-
-// sizeof 0x1E8 (allocation in 0x801823A8). Primary vtable 0x8077CC18, instance pointer 0x8087F098.
+// Runs the chase game of the town: the player walks to a target while guards search for him.
+// sizeof 0x1E8 (allocation in 0x801823A8). Primary vtable 0x8077CC10, instance pointer 0x8087F098.
+//
+// SetDirectionDraw, State and sInstance are RSO names. The other method and member names are
+// descriptive.
 class ChaseManager : public atn::Task {
 public:
+    // The value names are not known.
+    enum State {
+        STATE_0 = 0,  // not running
+        STATE_1 = 1,  // running, no guard has found a player
+        STATE_2 = 2,  // a guard has found a player
+        STATE_3 = 3   // set by 0x80183930
+    };
+
     explicit ChaseManager(atn::Task* parent);  // 0x80182418
     virtual ~ChaseManager();                   // 0x801825F0
     virtual bool Query();                      // 0x80182918
     virtual void LoopExecute();                // 0x801829B4
     virtual void Draw();                       // 0x80183584, empty
 
-    void SetDirectionDraw(int enable);  // 0x80183774
+    static ChaseManager* SetTask(atn::Task* parent);  // 0x801823A8, creates and returns sInstance
+
+    void Start();                                           // 0x801826E0
+    void FoundPlayer(ChaserGuard* guard, PlayerTask* player);  // 0x80182788
+    void ResetFound();                                      // 0x80182874
+    void End();                                             // 0x80182890
+    void AddPlayer(int id);                                 // 0x80183588, 0 adds the first player
+    void SetTarget(int pointId);                            // 0x80183618
+    void SetDirectionDraw(int enable);                      // 0x80183774
+    PlayerTask* GetTargetPlayer(const atn::Vector3& position);  // 0x80183860
+    void SetState3();                                       // 0x80183930
+    void Restart();                                         // 0x80183948
 
     static ChaseManager* sInstance;  // 0x8087F098
 
 private:
-    // The type name is ChaseManager::State in the RSO; its value names are unknown.
-    int mState;                                        // +0x048, 0 to 3
-    int mUnk4C;                                        // +0x04C, recounted every frame
-    int mUnk50;                                        // +0x050, recounted every frame
-    int mUnk54;                                        // +0x054, recounted every frame
-    int mUnk58;                                        // +0x058, frame counter
-    int mUnk5C;                                        // +0x05C, id given to 0x80183618
-    atn::Vector3 mUnk60;                               // +0x060, position found for mUnk5C
-    int mUnk6C;                                        // +0x06C, counts up while mState is 2
-    ChaserGuard* mUnk70;                               // +0x070, first guard reported to 0x80182788
-    atn::static_vector<ChaserGuard*, 32> mUnk74;       // +0x074, every guard reported to 0x80182788
-    PlayerTask* mUnkF8;                                // +0x0F8, player given with mUnk70
-    gmk::PlayEffectPartA mUnkFC[2];                    // +0x0FC
-    gmk::PlayEffectPartA mUnk114[2];                   // +0x114
-    gmk::PlayEffectPartA mUnk12C[2];                   // +0x12C
-    atn::Matrix3x4 mUnk144;                            // +0x144
-    atn::Matrix3x4 mUnk174;                            // +0x174
-    float mUnk1A4[4];                                  // +0x1A4
-    float mUnk1B4;                                     // +0x1B4
-    int mUnk1B8;                                       // +0x1B8, set by SetDirectionDraw
-    int mUnk1BC;                                       // +0x1BC, index into the effect pairs
-    int mUnk1C0;                                       // +0x1C0, -1 at construction
-    atn::static_vector<PlayerTask*, 8> mUnk1C4;        // +0x1C4, filled by 0x80183588
+    void SetDirectionType(int type);
+    void AddMiniMapIcon();
+    void RemoveMiniMapIcon();
+    void PlayDirectionEff(const atn::EffFile& eff, const atn::Matrix3x4& matrix);
+    void StopDirectionEff();
+
+    State mState;                                   // +0x048
+    int mUnk4C;                                     // +0x04C, number of guards in state 4
+    int mUnk50;                                     // +0x050, number of guards in states 1 to 3
+    int mUnk54;                                     // +0x054, number of guards in state 3
+    int mFrame;                                     // +0x058, frames since Start
+    int mTargetPointId;                             // +0x05C, 0 if none
+    atn::Vector3 mTargetPosition;                   // +0x060
+    int mFoundFrame;                                // +0x06C, frames spent in STATE_2
+    ChaserGuard* mFoundGuard;                       // +0x070, first guard that found a player
+    atn::static_vector<ChaserGuard*, 32> mGuards;   // +0x074, every guard that found a player
+    PlayerTask* mFoundPlayer;                       // +0x0F8, player found by mFoundGuard
+    atn::EffFile mUnkFC[2];                         // +0x0FC, played with mUnk144 for type 1
+    atn::EffFile mUnk114[2];                        // +0x114, direction arrow
+    atn::EffFile mUnk12C[2];                        // +0x12C, played when the target is near
+    atn::Matrix3x4 mUnk144;                         // +0x144, matrix of mUnkFC
+    atn::Matrix3x4 mUnk174;                         // +0x174, matrix of mUnk114 and mUnk12C
+    atn::Color mUnk1A4;                             // +0x1A4
+    float mEffFrame;                                // +0x1B4, frames since the arrow started
+    int mDirectionDraw;                             // +0x1B8, set by SetDirectionDraw
+    int mDirectionType;                             // +0x1BC, index into the effect pairs
+    int mMiniMapIconNo;                             // +0x1C0, -1 if none
+    atn::static_vector<PlayerTask*, 8> mPlayers;    // +0x1C4
 };
 
 #endif  // CHASEMANAGER_H

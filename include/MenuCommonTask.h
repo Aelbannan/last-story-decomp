@@ -1,19 +1,20 @@
-// Auto-generated scaffold for MenuCommonTask
-// primary vtable: 0x807907E4  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_MENUCOMMONTASK
-#define SCAFFOLD_MENUCOMMONTASK
+#ifndef MENUCOMMONTASK_H
+#define MENUCOMMONTASK_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
-class MenuCommonTask : public atn::TaskBase {
+// Partial layout, sizeof 0x200 (0x804A29C4).
+class MenuCommonTask : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x804A2C98
-    virtual void vfunc1();  // slot 1 0x804A2D2C
-    virtual void vfunc2();  // slot 2 0x804A3228
-    virtual void vfunc3();  // slot 3 0x804A3438
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    virtual ~MenuCommonTask();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+
+    unsigned char mPad48[0x1B8];
 };
 
-#endif  // SCAFFOLD_MENUCOMMONTASK
+extern MenuCommonTask* lbl_8087F580;
+
+#endif  // MENUCOMMONTASK_H

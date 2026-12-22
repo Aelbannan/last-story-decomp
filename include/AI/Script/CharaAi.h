@@ -1,30 +1,100 @@
-#pragma once
 #ifndef AI_SCRIPT_CHARAAI_H
 #define AI_SCRIPT_CHARAAI_H
+
+#include "atn/Vector3.h"
+
+class CharaTask;
+
+// State a script reads. AIManager refills it before each call, and it copies the
+// result block back afterwards.
+struct ScriptInput {
+    CharaTask* mSelf;         // +0x00
+    int mState;               // +0x04
+    int mOrderDone;           // +0x08
+    int mStateTime;           // +0x0C
+    atn::Vector3 mPosition;   // +0x10
+    float mTargetDistance;    // +0x1C (9999 without a target)
+    CharaTask* mTarget;       // +0x20
+    float mUnk24;             // +0x24
+    CharaTask* mUnk28;        // +0x28
+    int mUnk2C;               // +0x2C
+    int mUnk30;               // +0x30
+    int mUnk34;               // +0x34
+    int mUnk38;               // +0x38
+    int mUnk3C;               // +0x3C
+    int mUnk40;               // +0x40
+    int mUnk44;               // +0x44
+    int mWaitTimeMean;        // +0x48
+    int mWaitTimeWidth;       // +0x4C
+    int mAttackTimeMean;      // +0x50
+    int mAttackTimeWidth;     // +0x54
+    int mHpPercent;           // +0x58
+    int mUnk5C;               // +0x5C
+    int mUnk60;               // +0x60
+    int mSkillId;             // +0x64
+    int mUnk68;               // +0x68
+    int mUnk6C;               // +0x6C
+    int mUnk70;               // +0x70
+    int mUnk74;               // +0x74
+    int mParam[11];           // +0x78 (scripts use 1 to 9)
+    int mVar[25];             // +0xA4
+    int mUnk108[25];          // +0x108
+    CharaTask* mChara[5];     // +0x16C
+};
+
+// State a script writes.
+struct ScriptOutput {
+    int mChanged;             // +0x00
+    int mState;               // +0x04
+    int mSkillId;             // +0x08
+    int mUnk0C;               // +0x0C
+    int mUnk10;               // +0x10
+    int mVar[25];             // +0x14 (scripts use 1 to 20)
+    int mUnk78[25];           // +0x78
+    CharaTask* mChara[5];     // +0xDC
+};
+
+struct ScriptCharas {
+    CharaTask* mPlayer;       // +0x00
+    CharaTask* mFound;        // +0x04
+    CharaTask* mList[16];     // +0x08
+};
+
+extern ScriptInput lbl_807C68C0;
+extern ScriptOutput lbl_807C6A40;
+extern ScriptCharas lbl_807C6B30;
+
+extern "C" ScriptInput* fn_8001C260();
+extern "C" ScriptOutput* fn_8001C26C();
+extern "C" ScriptCharas* fn_8001C278();
 
 namespace AI {
 namespace Script {
 
+// One AI script. VFuncNN handles state NN and returns the next state, or -1 to stay.
+// The method names are not known.
 class CharaAi {
 public:
-    virtual int getStartState() = 0;
-    virtual int updateState() = 0;
-    virtual int getTargetId() = 0;
-    virtual int getActionId() = 0;
-    virtual int updateAttack() = 0;
-    virtual int updateMove() = 0;
-    virtual int executeAttack() = 0;
-    virtual int updatePosition() = 0;
-    virtual int checkRange() = 0;
-    virtual int finishAction() = 0;
-    virtual int getMoveTarget() = 0;
-    virtual int getSkillId() = 0;
-    virtual int getItemId() = 0;
-    virtual int getSubState() = 0;
-    virtual int checkState() = 0;
+    virtual int VFunc00() = 0;
+    virtual int VFunc01() { return -1; }
+    virtual int VFunc02() { return -1; }
+    virtual int VFunc03() { return -1; }
+    virtual int VFunc04() { return -1; }
+    virtual int VFunc05() { return -1; }
+    virtual int VFunc06() { return -1; }
+    virtual int VFunc07() { return -1; }
+    virtual int VFunc08() { return -1; }
+    virtual int VFunc09() { return -1; }
+    virtual int VFunc10() { return -1; }
+    virtual int VFunc11() { return -1; }
+    virtual int VFunc12() { return -1; }
+    virtual int VFunc13() { return -1; }
+    virtual int VFunc14() { return -1; }
 };
 
 }  // namespace Script
 }  // namespace AI
+
+extern "C" int fn_8001ECD0(AI::Script::CharaAi* ai, int state);
 
 #endif  // AI_SCRIPT_CHARAAI_H

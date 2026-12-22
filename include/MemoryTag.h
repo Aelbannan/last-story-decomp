@@ -4,11 +4,14 @@
 // Heap category passed to the tagged operator new. The type name comes from
 // __nw__FUl9MemoryTagPCcPCci in LastWorld_tools.rso; the enumerator names are unknown.
 enum MemoryTag {
+    MEMORY_TAG_0 = 0,
     MEMORY_TAG_1 = 1,
+    MEMORY_TAG_3 = 3,
     MEMORY_TAG_4 = 4,
     MEMORY_TAG_12 = 12
 };
 
 void* operator new(unsigned long size, MemoryTag tag, const char* file, const char* func, int line);
+void* operator new[](unsigned long size, MemoryTag tag, const char* file, const char* func, int line);  // 0x800846FC
 
 #endif  // MEMORYTAG_H

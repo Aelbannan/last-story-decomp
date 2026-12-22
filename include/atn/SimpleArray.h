@@ -2,6 +2,8 @@
 #ifndef ATN_SIMPLEARRAY_H
 #define ATN_SIMPLEARRAY_H
 
+#include "MemoryTag.h"
+
 namespace atn {
 
 // Names from LastWorld_tools.rso: size__Q23atn15SimpleArrayBaseCFv, atn::SimpleArray<T>.
@@ -19,7 +21,9 @@ template <typename T>
 class SimpleArray : public SimpleArrayBase {
 public:
     SimpleArray() : mData(0) {}
-    ~SimpleArray() {
+    ~SimpleArray() { Destroy(); }
+
+    void Destroy() {
         if (mData != 0) {
             delete[] mData;
         }
@@ -27,7 +31,21 @@ public:
         mSize = 0;
     }
 
-    T& operator[](unsigned int index) const { return mData[index]; }
+    // Inlined twice in 0x80183D00; the old elements are not kept. The name is descriptive.
+    void Create(unsigned int size) {
+        if (mData != 0) {
+            delete[] mData;
+        }
+        mSize = size;
+        if (mSize != 0) {
+            mData = new (MEMORY_TAG_0, "", "", 0) T[mSize];
+        } else {
+            mData = 0;
+        }
+    }
+
+    T& operator[](unsigned int index) { return mData[index]; }
+    const T& operator[](unsigned int index) const { return mData[index]; }
 
 private:
     T* mData;  // +0x04

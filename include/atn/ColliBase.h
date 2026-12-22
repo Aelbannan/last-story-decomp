@@ -2,6 +2,8 @@
 #ifndef ATN_COLLIBASE_H
 #define ATN_COLLIBASE_H
 
+#include "atn/Vector3.h"
+
 #include <string.h>
 
 namespace atn {
@@ -49,11 +51,21 @@ struct ColliShape {
     float mW;
     unsigned char mPad[16];
 };
+// Result of a collision query, sizeof 0x50. Layout from 0x8004ED34, which fills one; the
+// constructor is inlined in 0x80184188 and 0x80184548.
 struct ColliEntry {
-    unsigned char mPad0[52];
-    ColliTransform* mTransform;
-    ColliBase* mOwner;
-    unsigned char mPad1[20];
+    ColliEntry() : mTransform(0), mOwner(0), mUnk3C(0), mUnk40(0) {}
+
+    int mUnk00;                  // +0x00
+    Vector3 mUnk04;              // +0x04
+    Vector3 mPosition;           // +0x10, hit position (0x80184188)
+    Vector3 mUnk1C;              // +0x1C
+    Vector3 mUnk28;              // +0x28
+    ColliTransform* mTransform;  // +0x34, its first word is the attribute id (0x80184864)
+    ColliBase* mOwner;           // +0x38
+    int mUnk3C;                  // +0x3C
+    int mUnk40;                  // +0x40
+    Vector3 mUnk44;              // +0x44
 };
 struct ColliVec {
     int mPad0;

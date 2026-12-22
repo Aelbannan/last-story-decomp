@@ -1,20 +1,22 @@
-// Auto-generated scaffold for TownTask
-// primary vtable: 0x807978D0  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_TOWNTASK
-#define SCAFFOLD_TOWNTASK
+#ifndef TOWNTASK_H
+#define TOWNTASK_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
-class TownTask : public atn::TaskBase {
+class MiniMapTask;
+
+// Primary vtable 0x807978D0, instance pointer 0x8087FA20 (set by the constructor 0x805B6C60,
+// cleared by the destructor). Only the members that are used so far are listed.
+class TownTask : public atn::Task {
 public:
-    // candidate method names: GetBlockCenter, SetTask, UpdateActiveBlock
-    virtual void vfunc0();  // slot 0 0x805B6EB0
-    virtual void vfunc1();  // slot 1 0x805B7220
-    virtual void vfunc2();  // slot 2 0x805B739C
-    virtual void vfunc3();  // slot 3 0x805B7B24
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    virtual ~TownTask();         // 0x805B6EB0
+    virtual bool Query();        // 0x805B7220
+    virtual void LoopExecute();  // 0x805B739C
+    virtual void Draw();         // 0x805B7B24
+
+    unsigned char mUnk48[0x210];  // +0x48, unknown
+    MiniMapTask* mMiniMap;        // +0x258, created by 0x804A7EA4
 };
 
-#endif  // SCAFFOLD_TOWNTASK
+#endif  // TOWNTASK_H

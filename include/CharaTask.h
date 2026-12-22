@@ -327,9 +327,16 @@ public:
     float mUnk1258;                         // +0x1258
     atn::static_vector<SurroundChara, 8> mSurroundCharas;  // +0x125C
     int mUnk12A0;                           // +0x12A0, timer
-    // Both words are written one bit field at a time; the field boundaries are not recovered.
-    unsigned int mUnk12A4;                  // +0x12A4, bit flags
-    unsigned int mUnk12A8;                  // +0x12A8, bit flags
+    // Both words are written one bit field at a time; only the fields used so far are separated.
+    unsigned int mUnk12A4_80 : 1;           // +0x12A4, 0x801829B4 also tests mUnkC48 when set
+    unsigned int mUnk12A4_7F : 24;          //          unknown
+    unsigned int mUnk12A7_40 : 1;           // +0x12A7, tested by 0x801829B4
+    unsigned int mUnk12A7_30 : 2;           //          unknown
+    unsigned int mUnk12A7_08 : 1;           //          tested by 0x801829B4
+    unsigned int mUnk12A7_07 : 3;           //          unknown
+    unsigned int mUnk12A8_FF : 9;           // +0x12A8, unknown
+    unsigned int mUnk12A9_40 : 1;           // +0x12A9, cleared by CharaManager::Draw
+    unsigned int mUnk12A9_3F : 22;          //          unknown
     // +0x12AC, +0x12B4 and +0x12B8 are read from a "RANDOM_MOTION" line, +0x12C0 from "WAIT_OFFSET".
     int mUnk12AC;                           // +0x12AC
     int mUnk12B0;                           // +0x12B0, counter

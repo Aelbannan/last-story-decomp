@@ -1,91 +1,45 @@
 #ifndef CHARAMANAGER_H
 #define CHARAMANAGER_H
 
+#include "CharaTask.h"
 #include "atn/Task.h"
 
-class PlayerTask;
-class EnemyTask;
-class NpcTask;
-
-struct CharaEffectSlot {
-    unsigned char mPad[4]; // +0x00
-};
-
-union CharaTaskFlags12A8 {
-    unsigned int mRaw; // +0x00
-    struct {
-        unsigned int mPad00 : 9; // bits 0..8
-        unsigned int mActive : 1; // bit 9
-        unsigned int mRest : 22;  // bits 10..31
-    } mBits;
-};
-
-union CharaTaskFlags2BC {
-    unsigned int mRaw; // +0x00
-    struct {
-        int mPad00 : 29; // bits 0..28
-        int mActive : 1; // bit 29
-        int mRest : 2;   // bits 30..31
-    } mBits;
-};
-
-struct CharaSub1B4 {
-    unsigned char mPad[4]; // +0x00
-};
-
-// Members of the character tasks that CharaManager<T> reads.
-struct CharaTaskCommon : public atn::Task {
-    unsigned char mPad48[8];      // +0x48
-    int mField50;                 // +0x50
-    unsigned char mPad54[4];      // +0x54
-    int mField58;                 // +0x58
-    unsigned char mPad5C[0x54];   // +0x5C
-    CharaEffectSlot mEffectB0;    // +0xB0
-    unsigned char mPadB4[0x100];  // +0xB4
-    CharaSub1B4 mField1B4;        // +0x1B4
-    unsigned char mPad1B8[0x104]; // +0x1B8
-    CharaTaskFlags2BC mField2BC;  // +0x2BC
-    unsigned char mPad2C0[0xFE8]; // +0x2C0
-    CharaTaskFlags12A8 mField12A8;// +0x12A8
-    unsigned char mPad12AC[0x16C];// +0x12AC
-    int mField1418;               // +0x1418
-
-    bool HasFlag4() const { return (GetFlags() & 4) == 4; }
-};
-
-class PlayerTask : public CharaTaskCommon {
+// Each character task is a CharaTask (sizeof 0x1428, last member ends at 0x1424) with a link
+// to the next task of its manager. PlayerTask and EnemyTask derive from it through
+// BattleCharaTask (their destructors call 0x800E2D4C), whose members are not known yet.
+class PlayerTask : public CharaTask {
 public:
     void LinkTail(PlayerTask* task);  // 0x8054A644
     void Unlink(PlayerTask* task);    // 0x8054A660
     PlayerTask* GetNext() { return mNext; }
 
 private:
-    unsigned char mPad141C[0x90]; // +0x141C
-    PlayerTask* mNext;            // +0x14AC
+    unsigned char mUnk1424[0x88];   // +0x1424, unknown
+    PlayerTask* mNext;             // +0x14AC
 };
 
-class EnemyTask : public CharaTaskCommon {
+class EnemyTask : public CharaTask {
 public:
     void LinkTail(EnemyTask* task);   // 0x8035B808
     void Unlink(EnemyTask* task);     // 0x8035B824
     EnemyTask* GetNext() { return mNext; }
 
 private:
-    unsigned char mPad141C[0x90]; // +0x141C
-    EnemyTask* mNext;             // +0x14AC
+    unsigned char mUnk1424[0x88];   // +0x1424, unknown
+    EnemyTask* mNext;              // +0x14AC
 };
 
-class NpcTask : public CharaTaskCommon {
+class NpcTask : public CharaTask {
 public:
     void LinkTail(NpcTask* task);     // 0x80547DFC
     void Unlink(NpcTask* task);       // 0x80547E18
     NpcTask* GetNext() { return mNext; }
 
 private:
-    unsigned char mPad141C[0x8];  // +0x141C
-    NpcTask* mNext;               // +0x1424
+    NpcTask* mNext;  // +0x1424
 };
 
+// atn::Task::IsChildTaskAllQueried in the RSO.
 extern "C" bool CheckCommonTask__13GimmickCommonFv(atn::Task* task);
 
 template <typename T>
@@ -106,6 +60,7 @@ public:
     T* FindByField58(int value);
     T* GetIndexChara(int index);
     T* FindByKey(int key);
+    T* GetHead() { return mHead; }
 
 protected:
     T* mHead;                // +0x48
