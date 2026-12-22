@@ -14,6 +14,10 @@ public:
     virtual void release();
     virtual int check() const;
 
+    atn::EfpFile* GetEfp() const { return mEfp; }
+    atn::EffFile* GetEff() const { return mEff; }
+    int GetType() const { return mType; }
+
 private:
     union {
         atn::EfpFile* mEfp; // mType 1, ".efp"

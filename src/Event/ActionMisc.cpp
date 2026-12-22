@@ -15,6 +15,7 @@
 #include "atn/ColliBase.h"
 #include "atn/AudioDevice.h"
 #include "atn/Crc.h"
+#include "atn/EffectManager.h"
 #include "atn/ModelBase.h"
 #include "atn/Pad.h"
 #include "atn/RenderConfig.h"
@@ -61,6 +62,7 @@ extern EnvSoundSetting* lbl_8087F0A0;
 extern TextLog* lbl_8087F008;
 extern Singleton8087F9F0* lbl_8087F9F0;
 extern atn::Vector2 lbl_807C8AB0[3];
+extern const atn::Vector3 lbl_807C7030;  // zero vector
 
 float PSVECMag(const atn::Vector3* vec);
 
@@ -134,7 +136,12 @@ void fn_8048EC7C(Event::Manager* manager);
 void fn_8048EE78(Event::Manager* manager, int index, int, float, float, float, float, float, float);
 void fn_8048F184(Event::Manager* manager, int index);
 
+const atn::Matrix3x4* fn_80012AC4(const Event::Actor* actor, unsigned int nodeId);  // 0 is the actor itself
+
 // Event::Sequence
+// Slots that keep the group of an effect, so that a later action can stop it.
+void fn_805430A4(Event::Sequence* sequence, unsigned int slot, int effectId, int group);
+int fn_805430C0(Event::Sequence* sequence, unsigned int slot, int effectId);
 int fn_8053B02C(Event::Cut* cut);
 void fn_8053E8CC(Event::Sequence* sequence, int);
 int fn_8054119C(Event::Sequence* sequence, Event::Cut* cut);
@@ -146,6 +153,96 @@ void fn_8054154C(Event::Sequence* sequence, int, Event::MessageTable::Entry* tex
 }
 
 namespace Event {
+
+int ActionEffectPlay::vfunc1(Action* action, int mode) {
+    switch (mode) {
+    case MODE_START: {
+        Sequence* sequence = action->fn_805381CC();
+        int effectId = action->GetParamInt(0);
+        int actorId = action->GetParamInt(1);
+        unsigned int nodeId = action->GetParamInt(2);
+        atn::Vector3 offset;
+        offset.x = action->GetParamFloat(3);
+        offset.y = action->GetParamFloat(4);
+        offset.z = action->GetParamFloat(5);
+        float scale = action->GetParamFloat(6);
+        int param7 = action->GetParamInt(7);
+        atn::Vector3 angle;
+        angle.x = 0.017453292f * action->GetParamFloat(8);
+        angle.y = 0.017453292f * action->GetParamFloat(9);
+        angle.z = 0.017453292f * action->GetParamFloat(10);
+        if (action->GetParamInt(12) != 0) {
+            int param13 = action->GetParamInt(13);
+            int slot = action->GetParamInt(14);
+            if (param13 != 0) {
+                break;
+            }
+            fn_805430A4(sequence, slot, effectId, (int)action);
+        }
+        EffectData* effect = sequence->mEffects.Find(effectId);
+        Actor* actor = sequence->mActors.Find(actorId);
+        if (actor->GetState() == 6) {
+            offset = fn_80541BDC(sequence, offset);
+        }
+        atn::Vector3 position = fn_80010374(actor) + offset;
+        atn::Vector3 rotation = lbl_807C7030;
+        rotation += angle;
+        atn::ModelBase* model = fn_8001296C(actor);
+        const atn::Matrix3x4* matrix = fn_80012AC4(actor, nodeId);
+        atn::crc32("weapon");  // the game does not use the result
+        atn::EffectManager::instance_->mUnkB8 = 4;
+        if (effect->GetType() == 2) {
+            const atn::EffFile* eff = effect->GetEff();
+            fn_80232B7C(sequence, (int)action);
+            if (matrix != 0) {
+                atn::EffectManager::instance_->PlayEx(eff, -1, 5, matrix, &offset, &rotation, scale, 0, param7 != 0, -1,
+                                                      1);
+            } else {
+                atn::EffectManager::instance_->PlayEx(eff, -1, 0, 0, &position, &rotation, scale, 0, 0, -1, 1);
+            }
+        } else {
+            const atn::EfpFile* efp = effect->GetEfp();
+            fn_80232B7C(sequence, (int)action);
+            atn::EffectManager::instance_->PlayEfp(*efp, model, offset, rotation, scale);
+        }
+        atn::EffectManager::instance_->mUnkB8 = 0;
+        break;
+    }
+    case MODE_END:
+    case MODE_STOP: {
+        Sequence* sequence = action->fn_805381CC();
+        int group = (int)action;
+        int useSlot = action->GetParamInt(12);
+        int param13 = action->GetParamInt(13);
+        if (useSlot != 0) {
+            int slot = action->GetParamInt(14);
+            if (param13 == 0) {
+                break;
+            }
+            group = fn_805430C0(sequence, slot, action->GetParamInt(0));
+            if (group == -1) {
+                break;
+            }
+        }
+        if ((action->GetLength() > 0 && useSlot == 0) || (useSlot != 0 && param13 == 1)) {
+            int param11 = action->GetParamInt(11);
+            atn::EffectManager::instance_->mUnkB8 = 4;
+            atn::EffectManager::instance_->GroupClear(sequence, group, param11 == 0);
+            atn::EffectManager::instance_->mUnkB8 = 0;
+        }
+        break;
+    }
+    case MODE_IMPORT: {
+        Sequence* sequence = action->fn_805381CC();
+        Actor* actor = sequence->mActors.Find(action->GetParamInt(1));
+        if (actor->GetState() == 6) {
+            action->fn_80538DC8(3);
+        }
+        break;
+    }
+    }
+    return 0;
+}
 
 int ActionAnimationPlay::vfunc0(Action* action) {
     action->fn_805381A4();
