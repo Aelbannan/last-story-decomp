@@ -8,7 +8,7 @@ namespace atn {
 
 class PostFxGamma {
 public:
-    virtual PostFxGamma* Destroy(int flag);
+    virtual ~PostFxGamma();
     virtual int GetObjectType();
     virtual void Render();
     virtual int GetTreeType();

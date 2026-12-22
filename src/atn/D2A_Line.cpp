@@ -1,8 +1,10 @@
 #include "atn/D2A_Line.h"
 
+#include "atn/DrawHelper.h"
+
 extern "C" void fn_801ED928(atn::D2A_Common* common, atn::D2ARect* rect, atn::D2AColor* color,
                             atn::D2AParam* param, atn::D2AOutTransform* outTransform);
-extern "C" void fn_8006144C(atn::D2ADrawGlobal* global, unsigned int color, float x0, float y0,
+extern "C" void fn_8006144C(atn::DrawHelper* helper, unsigned int color, float x0, float y0,
                             float x1, float y1, float z);
 
 extern "C" float lbl_80882C3C;
@@ -64,7 +66,7 @@ void D2A_Line::Draw() {
     float y1 = y0 + rect.mField0C;
 
     unsigned int packed = PackColor(&color);
-    fn_8006144C(lbl_8087EEB0, packed, x0, y0, x1, y1, rect.mField10);
+    fn_8006144C(atn::DrawHelper::instance_, packed, x0, y0, x1, y1, rect.mField10);
 }
 
 } // namespace atn

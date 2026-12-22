@@ -1,41 +1,27 @@
 #include "Event/ActionMisc.h"
 
+#include "Config.h"
+#include "EnvSeManager.h"
+#include "GameBgm.h"
+#include "GameMessageWindow.h"
+#include "GameTask.h"
+#include "GameUI.h"
+#include "Event/Manager.h"
+#include "Event/Sequence.h"
+#include "atn/ColliBase.h"
+#include "atn/AudioDevice.h"
 #include "atn/Crc.h"
+#include "atn/ModelBase.h"
+#include "atn/Pad.h"
+#include "atn/RenderConfig.h"
+#include "atn/SE.h"
+#include "atn/SoundManager.h"
+#include "std/ios_base/Init.h"
 
 #include <cwchar>
 
-#include "Config.h"
-#include "Event/Manager.h"
-#include "Event/Sequence.h"
-#include "GameBgm.h"
-#include "GameMessageWindow.h"
-#include "atn/AudioDevice.h"
-#include "atn/ModelBase.h"
-#include "std/ios_base/Init.h"
-
-class EnvSeManager;
-class GameTask;
 
 // Members used here of classes whose layout is not known yet.
-struct GameSettingState {
-    unsigned char mUnk000[0x324];         // +0x000
-    Event::ColorMatrixParam mColorMatrix;  // +0x324
-    unsigned char mUnk374[0x30];          // +0x374
-    float mUnk3A4;                        // +0x3A4
-};
-
-struct SoundSystem {
-    unsigned char mUnk0000[0x34C8];  // +0x0000
-    int mUnk34C8;                    // +0x34C8
-    int mUnk34CC;                    // +0x34CC
-    int mUnk34D0;                    // +0x34D0: category of the next sound
-};
-
-struct FieldMessage {
-    unsigned char mUnk0000[0x2640];  // +0x0000
-    int mUnk2640;                    // +0x2640
-};
-
 struct EnvSoundSetting {
     unsigned char mUnk00[0x48];  // +0x00
     int mUnk48;                  // +0x48
@@ -48,45 +34,28 @@ struct MapLocator {
     unsigned int mUnk88 : 31;
 };
 
-struct GamePad;
 struct MapScene;
 struct TextLog;
-struct Collision;
 
 extern "C" {
-extern Collision* lbl_8087EE98;
-extern GamePad* lbl_8087EF70;
-extern GameSettingState* lbl_8087EFA8;
-extern SoundSystem* lbl_8087EFE8;
 extern EnvSoundSetting* lbl_8087F0A0;
-extern EnvSeManager* lbl_8087F418;
-extern GameTask* lbl_8087F430;
-extern GameBgm* lbl_8087F448;
 extern TextLog* lbl_8087F008;
-extern FieldMessage* lbl_8087F490;
 extern atn::Vector2 lbl_807C8AB0[3];
 
 float PSVECMag(const atn::Vector3* vec);
 
 // Sound. The functions that take an atn::SoundHandle are its methods; the comments give their real names.
 int fn_800CB4A4(const atn::SoundHandle* sound);                                     // name not known
-void fn_800CB518(atn::SoundHandle* sound, int frame);                              // FadeIn(int)
-void fn_800CB688(atn::SoundHandle* sound, float pitch, int frame);                 // SetPitch(float, int)
 void fn_8004B1EC(atn::Bgm* bgm, int frame);
-atn::SoundHandle fn_800C31F4(const char* name, float volume, int, int);
 void fn_803601E4(EnvSeManager* manager, int, float);
 void fn_803606CC(EnvSeManager* manager, int, int, int frame);
 void fn_80360780(EnvSeManager* manager, int, int, int frame);
 void fn_8037D4C0(GameBgm* bgm, int number, float volume, int frame, int, int);
 
 // Game
-int fn_8004ECC0(Collision* collision, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to, int, int, int);
+int fn_8004ECC0(atn::ColliList* list, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to, int, int, int);
 int fn_8001260C(const Event::Actor* actor);
-int fn_800A555C(GamePad* pad, int player, int button);
-int fn_800A58D0(GamePad* pad, int player);
-void fn_801FECE0(Event::AnimationPlayer* player, unsigned int name, float value);
-int fn_80370A78(GameTask* task, int index);
-void fn_80370AE4(GameTask* task, int index, int value);
+int fn_800A58D0(atn::Pad* pad, int player);
 void fn_80370B78(GameTask* task, int, float, int, int);
 int fn_803CE160(int, int, int);
 
@@ -104,7 +73,7 @@ void fn_803B57B0(GameMessageWindow* window, int);
 void fn_803B57EC(GameMessageWindow* window);
 void fn_803B5830(GameMessageWindow* window, Event::MessageTable::Entry* text, int);
 void fn_803B58D8(GameMessageWindow* window, Event::MessageTable::Entry* text);
-void fn_803E3BE8(FieldMessage* message, Event::MessageTable::Entry* text, int length, float);
+void fn_803E3BE8(GameUI* ui, Event::MessageTable::Entry* text, int length, float);
 
 // Event::Manager
 MapScene* fn_80480438(Event::Manager* manager);
@@ -153,13 +122,13 @@ int ActionAnimationPlay::vfunc0(Action* action) {
     int id = action->GetParamInt(0);
     AnimationData* data = sequence->mAnimations.Find(id);
     if (data->GetType() == 1) {
-        AnimationObject* object = data->GetObject();
-        if (lbl_8087EF70 != 0) {
-            int classic = fn_800A58D0(lbl_8087EF70, 0);
+        atn::D2A_Task* object = data->GetObject();
+        if (atn::Pad::instance_ != 0) {
+            int classic = fn_800A58D0(atn::Pad::instance_, 0);
             const char* name = "contorolClassic";
-            AnimationPlayer* player = &object->mPlayer;
+            atn::d2a::VarManager* vars = &object->mData.mVars;
             float value = classic != 0 ? 1.0f : 0.0f;
-            fn_801FECE0(player, atn::crc32(name), value);
+            vars->SetVariableFloatCrc(atn::crc32(name), value);
         }
     }
     return 0;
@@ -175,17 +144,17 @@ int ActionAnimationPlay::vfunc1(Action* action, int mode) {
         int loop = action->GetParamInt(2);
         AnimationData* data = sequence->mAnimations.Find(id);
         if (data->GetType() == 1) {
-            AnimationObject* object = data->GetObject();
-            if (object->IsStopped()) {
-                object->mFlags &= ~4;
+            atn::D2A_Task* object = data->GetObject();
+            if (object->IsFreezeTask()) {
+                object->MeltTask();
             }
             if (rate >= 0.0f) {
-                object->mPlayer.mUnkA8 = 0.0f;
+                object->SetTimer(0.0f);
             } else {
-                object->mPlayer.mUnkA8 = object->mPlayer.mUnk48;
+                object->SetTimer(object->GetLastFrame());
             }
-            object->mPlayer.mUnkAC = rate;
-            object->mPlayer.mUnkA4Loop = loop;
+            object->SetTimerStep(rate);
+            object->SetLoop(loop);
         }
         break;
     }
@@ -195,9 +164,9 @@ int ActionAnimationPlay::vfunc1(Action* action, int mode) {
         Sequence* sequence = action->fn_805381CC();
         AnimationData* data = sequence->mAnimations.Find(action->GetParamInt(0));
         if (data->GetType() == 1) {
-            AnimationObject* object = data->GetObject();
-            if (!object->IsStopped()) {
-                object->mFlags |= 4;
+            atn::D2A_Task* object = data->GetObject();
+            if (!object->IsFreezeTask()) {
+                object->FreezeTask();
             }
         }
         break;
@@ -251,14 +220,14 @@ int ActionCheck::vfunc1(Action* action, int mode) {
 
 int ActionNotify::vfunc1(Action* action, int mode) {
     if (mode == MODE_UNK5 || mode == MODE_START) {
-        if (lbl_8087F430 == 0) {
+        if (GameTask::instance_ == 0) {
             return 2;
         }
         int index = action->fn_805381CC()->mUnk1AC;
         if (index == -1) {
             return 2;
         }
-        int value = fn_80370A78(lbl_8087F430, index);
+        int value = GameTask::instance_->GetLocalFlag(index);
         int type = action->GetParamInt(0);
         int operand = action->GetParamInt(1);
         if (type == 0) {
@@ -272,7 +241,7 @@ int ActionNotify::vfunc1(Action* action, int mode) {
         } else if (type == 4) {
             value /= operand;
         }
-        fn_80370AE4(lbl_8087F430, index, value);
+        GameTask::instance_->SetLocalFlag(index, value);
     }
     return 0;
 }
@@ -367,8 +336,8 @@ int ActionMessagePrint::vfunc1(Action* action, int mode) {
             y = lbl_807C8AB0[place].y;
         }
         MessageTable::Entry* text = fn_803B3B38(&sequence->mMessages, id);
-        if (place == 0 && param5 == 0 && sequence->mUnk50 == 3 && lbl_8087F490 != 0 && lbl_8087F490->mUnk2640 != 0) {
-            fn_803E3BE8(lbl_8087F490, text, action->GetLength(), 0.0f);
+        if (place == 0 && param5 == 0 && sequence->mUnk50 == 3 && GameUI::instance_ != 0 && GameUI::instance_->mUnk2640 != 0) {
+            fn_803E3BE8(GameUI::instance_, text, action->GetLength(), 0.0f);
         } else {
             int flags = 1;
             if (param7 != 0) {
@@ -396,15 +365,15 @@ int ActionEnvSound::vfunc1(Action* action, int mode) {
                 atn::SoundHandle* sound = sequence->GetEnvSound(slot);
                 if (name != 0 && sound != 0) {
                     sound->Stop(0, 0);
-                    lbl_8087EFE8->mUnk34D0 = 3;
-                    lbl_8087EFE8->mUnk34C8 = 0;
-                    *sound = fn_800C31F4(name->GetName().c_str(), volume, 0, -1);
-                    lbl_8087EFE8->mUnk34C8 = 1;
-                    lbl_8087EFE8->mUnk34D0 = 0;
+                    atn::SoundManager::instance_->mUnk34D0 = 3;
+                    atn::SoundManager::instance_->mUnk34C8 = 0;
+                    *sound = atn::SE::Play(name->GetName().c_str(), volume, 0, -1);
+                    atn::SoundManager::instance_->mUnk34C8 = 1;
+                    atn::SoundManager::instance_->mUnk34D0 = 0;
                     if (action->mFadeIn > 0) {
-                        fn_800CB518(sound, action->mFadeIn);
+                        sound->FadeIn(action->mFadeIn);
                     }
-                    fn_800CB688(sound, pitch, 0);
+                    sound->SetPitch(pitch, 0);
                 }
             }
         } else if (type == 1) {
@@ -414,13 +383,13 @@ int ActionEnvSound::vfunc1(Action* action, int mode) {
             }
         } else if (type == 2) {
             int id = action->GetParamInt(1);
-            if (lbl_8087F418 != 0) {
-                fn_80360780(lbl_8087F418, id, 4, action->mFadeIn + action->mFadeOut);
+            if (EnvSeManager::instance_ != 0) {
+                fn_80360780(EnvSeManager::instance_, id, 4, action->mFadeIn + action->mFadeOut);
             }
         } else if (type == 3) {
             int id = action->GetParamInt(1);
-            if (lbl_8087F418 != 0) {
-                fn_803606CC(lbl_8087F418, id, 4, action->mFadeIn + action->mFadeOut);
+            if (EnvSeManager::instance_ != 0) {
+                fn_803606CC(EnvSeManager::instance_, id, 4, action->mFadeIn + action->mFadeOut);
             }
         } else if (type == 4) {
             int value = action->GetParamInt(1);
@@ -439,7 +408,7 @@ int ActionMusicPlay::vfunc1(Action* action, int mode) {
         int number = action->GetParamInt(0);
         float volume = action->GetParamFloat(1);
         int frame = action->mFadeIn + action->mFadeOut;
-        if (lbl_8087F448 != 0) {
+        if (GameBgm::instance_ != 0) {
             if (Manager::s_Instance->mSkip != 0) {
                 if (sequence->mUnk190 == 0x5E6) {
                     frame = frame / 2;
@@ -447,7 +416,7 @@ int ActionMusicPlay::vfunc1(Action* action, int mode) {
                     frame = frame * 2 / 3;
                 }
             }
-            fn_8037D4C0(lbl_8087F448, number, volume, frame, 1, 0);
+            fn_8037D4C0(GameBgm::instance_, number, volume, frame, 1, 0);
         }
     }
     return 0;
@@ -458,8 +427,8 @@ int ActionAudioEffect::vfunc1(Action* action, int mode) {
         action->fn_805381A4();
         action->fn_805381CC();
         int number = action->GetParamInt(0);
-        if (lbl_8087F418 != 0) {
-            fn_803601E4(lbl_8087F418, number, 1.0f);
+        if (EnvSeManager::instance_ != 0) {
+            fn_803601E4(EnvSeManager::instance_, number, 1.0f);
         }
     }
     return 0;
@@ -518,8 +487,8 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
             }
             player->VFunc13(action->mFadeIn, volume);
             int stopBgm = 1;
-            if (lbl_8087F448 != 0 && lbl_8087F448->GetNumber() > 0) {
-                atn::Bgm* bgm = lbl_8087F448->mUnk74[0];
+            if (GameBgm::instance_ != 0 && GameBgm::instance_->GetNumber() > 0) {
+                atn::Bgm* bgm = GameBgm::instance_->mUnk74[0];
                 if (bgm != 0 && bgm->mUnk08.GetCore() != 0 && fn_800CB4A4(&bgm->mUnk08) == 0 &&
                     fn_803CE160(0, 0, 0) == 0) {
                     stopBgm = 0;
@@ -529,12 +498,12 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
                 stopBgm = 0;
             }
             fn_804881B8(Manager::s_Instance, sequence, "", 1.0f, 10, stopBgm, 1, 1, 1, 1, 0x400000);
-            if (sequence->mUnk190 == 0x5E6 && lbl_8087F448 != 0) {
-                if (lbl_8087F448->mUnk74[0] != 0) {
-                    fn_8004B1EC(lbl_8087F448->mUnk74[0], 0);
+            if (sequence->mUnk190 == 0x5E6 && GameBgm::instance_ != 0) {
+                if (GameBgm::instance_->mUnk74[0] != 0) {
+                    fn_8004B1EC(GameBgm::instance_->mUnk74[0], 0);
                 }
-                if (lbl_8087F448->mUnk74[1] != 0) {
-                    fn_8004B1EC(lbl_8087F448->mUnk74[1], 0);
+                if (GameBgm::instance_->mUnk74[1] != 0) {
+                    fn_8004B1EC(GameBgm::instance_->mUnk74[1], 0);
                 }
             }
         }
@@ -566,7 +535,7 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
         }
         fn_8048EC7C(Manager::s_Instance);
         if (Config::instance_->mUnk194 != 0 && sequence->mUnk190 == 0x19D) {
-            fn_80370B78(lbl_8087F430, -1, 0.0f, 0, 0);
+            fn_80370B78(GameTask::instance_, -1, 0.0f, 0, 0);
             fn_8053E8CC(sequence, 11);
         } else {
             fn_8053E8CC(sequence, 13);
@@ -756,7 +725,7 @@ int ActionCameraChange::vfunc0(Action* action) {
     int interval = action->GetParamInt(5);
     int type = action->GetParamInt(0);
     if (type == 0) {
-        if (fn_800A555C(lbl_8087EF70, 0, 6)) {
+        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
             int cameras[4];
             int count = 3;
             int active = Manager::s_Instance->mActiveCamera;
@@ -920,15 +889,15 @@ int ActionGameSetting::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
         float value = action->GetParamFloat(0);
-        if (lbl_8087EFA8 != 0) {
-            lbl_8087EFA8->mUnk3A4 = value;
+        if (atn::RenderConfig::instance_ != 0) {
+            atn::RenderConfig::instance_->mFrameStep = value;
         }
         break;
     }
     case MODE_END:
     case MODE_STOP:
-        if (lbl_8087EFA8 != 0) {
-            lbl_8087EFA8->mUnk3A4 = 1.0f;
+        if (atn::RenderConfig::instance_ != 0) {
+            atn::RenderConfig::instance_->mFrameStep = 1.0f;
         }
         break;
     }

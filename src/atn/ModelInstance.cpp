@@ -1,19 +1,12 @@
 #include "atn/ModelInstance.h"
 
-namespace atn {
-// Singleton behind the pointer at 0x8087EFA8; only the member used here is listed.
-struct ModelInstanceGlobal2 {
-    unsigned char mUnk000[0x1D0];  // +0x000: unknown
-    int mUnk1D0;                   // +0x1D0
-};
-}  // namespace atn
+#include "atn/RenderConfig.h"
+#include "atn/RenderManager.h"
 
 extern "C" {
-extern atn::RenderParam* lbl_8087EFB4;
 extern atn::Matrix3x4* lbl_8087EF40;
-extern atn::ModelInstanceGlobal2* lbl_8087EFA8;
-int fn_800C0A50(atn::RenderParam* pParam, atn::AABB* pBox);
-atn::Scene* fn_800C122C(atn::RenderParam* pParam, atn::Sphere sphere);
+int fn_800C0A50(atn::RenderManager* pParam, atn::AABB* pBox);
+atn::Scene* fn_800C122C(atn::RenderManager* pParam, atn::Sphere sphere);
 void fn_8009F4AC(atn::ModelInstance* pInstance, atn::ModelBase* pModel);
 }  // extern "C"
 
@@ -38,23 +31,23 @@ int ModelInstance::VFunc01() {
     return 1;
 }
 
-int ModelInstance::VFunc03() {
+int ModelInstance::VFunc03(const Matrix3x4* matrix, const Vector3* position, const RenderFrustum* frustum, AABB* box) {
     return 1;
 }
 
 void ModelInstance::VFunc05() {}
 
-void ModelInstance::VFunc04(RenderParam* pParam) {
+void ModelInstance::VFunc04(RenderManager* pParam) {
     if (mEntry->mModel.mLoadStep == 8) {
         if (mFlag.mBit7 != 0) {
-            if (lbl_8087EFA8->mUnk1D0 != 0) {
+            if (atn::RenderConfig::instance_->mUnk1D0 != 0) {
                 mFlag.mBit7 = fn_800C0A50(pParam, &mAABB) & 1;
             }
         }
     }
 }
 
-void ModelInstance::Render(RenderParam* pParam) {
+void ModelInstance::Render(RenderManager* pParam) {
     ModelBase* pModel = &mEntry->mModel;
     switch (pParam->mKind) {
     case 0:
@@ -88,11 +81,11 @@ void ModelInstance::Render(RenderParam* pParam) {
         if (pModel == &mEntry->mModel) {
             Scene* pScene = pModel->mScene;
             if (pScene == 0) {
-                pScene = lbl_8087EFB4->mScene;
+                pScene = atn::RenderManager::instance_->mScene;
             }
             mPrevScene = pScene;
             if (mScene == 0) {
-                mScene = fn_800C122C(lbl_8087EFB4, mSphere);
+                mScene = fn_800C122C(atn::RenderManager::instance_, mSphere);
             }
             pModel->mScene = mScene;
         }

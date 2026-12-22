@@ -5,14 +5,12 @@
 #include "Random.h"
 #include "atn/Csv.h"
 #include "atn/IRender.h"
+#include "atn/RenderManager.h"
+#include "atn/StringUtil.h"
 
 #include <string.h>
 
-extern "C" char* fn_8005B9CC(atn::CsvTab* csv);     // next cell
-extern "C" int fn_8005BBF8(atn::CsvTab* csv);       // next line
-extern "C" float fn_800DC288(const char* str);      // string to float
 extern "C" void fn_80092F1C(atn::ModelBase* model, const char* name, const char* arg2, float distance);  // add a LOD
-extern "C" atn::RenderParam* lbl_8087EFB4;          // atn::RenderManager::instance_
 
 namespace gmk {
 
@@ -34,25 +32,25 @@ void Banana::Slot6() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
     do {
-        char* token = fn_8005B9CC(&csv);
+        char* token = csv.GetNextCell();
         if (token[0] != ';') {
             if (strcmp(token, "MODEL") == 0) {
-                mModel.LoadRequest(fn_8005B9CC(&csv), 0);
+                mModel.LoadRequest(csv.GetNextCell(), 0);
             } else if (strcmp(token, "MODEL_LOD") == 0) {
-                strcpy(name, fn_8005B9CC(&csv));
-                float distance = fn_800DC288(fn_8005B9CC(&csv));
+                strcpy(name, csv.GetNextCell());
+                float distance = atn::atof(csv.GetNextCell());
                 fn_80092F1C(&mModel, name, 0, distance);
             }
         }
-    } while (fn_8005BBF8(&csv));
+    } while (csv.NextLine());
 }
 
 void Banana::Slot7() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
     do {
-        fn_8005B9CC(&csv);
-    } while (fn_8005BBF8(&csv));
+        csv.GetNextCell();
+    } while (csv.NextLine());
 }
 
 bool Banana::Query() {
@@ -72,7 +70,7 @@ void Banana::LoopExecute() {
     if (mState == 1 || mPoint->mUnk7C == 0) {
         return;
     }
-    atn::Vector3 diff = lbl_8087EFB4->mUnk10C - mPosition;
+    atn::Vector3 diff = atn::RenderManager::instance_->mUnk10C - mPosition;
     if (diff.GetSquareLength() > 250000.0f && mState == 2) {
         return;
     }

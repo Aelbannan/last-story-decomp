@@ -76,9 +76,11 @@ struct _NPString {
         return (mHeap.flags >> 31) == 0 ? mInline.buffer : mHeap.data;
     }
     unsigned int length() const {
-        return (mHeap.flags & 0x80000000u) != 0 ? (unsigned int)mHeap.length
-                                                : (unsigned char)mInline.lengthByte;
+        return (mHeap.flags >> 31) == 0 ? mInline.lengthByte & 0x7F : mHeap.length;
     }
+
+    char& operator[](int index) { return c_str()[index]; }
+    bool operator==(const char* other) const;
 
     void _M_reserve(int count);
     void _M_construct(int first, int second, const char* begin, const char* end,

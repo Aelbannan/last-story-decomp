@@ -1,5 +1,6 @@
 #include "chr/ControlBreakOpen.h"
 
+#include "GameUI.h"
 #include "GimmickCommon.h"
 #include "chr/ControlExtern.h"
 
@@ -9,8 +10,8 @@ int ControlBreakOpen::VFunc01() {
     atn::Model& model = mOwner->mModel;
     switch (mUnk08) {
     case 0:
-        if (model.GetMotionFrame(0) >= fn_80097D7C(&model, 0)) {
-            fn_80097C08(&model, 0, 0x238, 0.0f, 1, 0, 0.1f, 1);
+        if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
+            model.SetMotion(0, 0x238, 0.0f, 1, 0, 0.1f, 1);
             gmk::ScriptParam param;
             param.mState = 2;
             mGimmick->ScriptTrigger(&param);
@@ -18,11 +19,11 @@ int ControlBreakOpen::VFunc01() {
         }
         break;
     case 1:
-        lbl_8087F490->mUnk0738 = 1;
+        GameUI::instance_->mUnk738 = 1;
         if (fn_801231D0(&Config::instance_->mUnk48C, 0) != 0) {
             mUnk10--;
             if (mUnk10 <= 0) {
-                fn_80097C08(&model, 0, 0x239, 0.0f, 0, 0, 0.1f, 1);
+                model.SetMotion(0, 0x239, 0.0f, 0, 0, 0.1f, 1);
                 gmk::ScriptParam param;
                 param.mState = 3;
                 mGimmick->ScriptTrigger(&param);
@@ -31,7 +32,7 @@ int ControlBreakOpen::VFunc01() {
         }
         break;
     case 2:
-        if (model.GetMotionFrame(0) >= fn_80097D7C(&model, 0)) {
+        if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             return 1;
         }
         break;

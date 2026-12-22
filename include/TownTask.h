@@ -19,4 +19,6 @@ public:
     MiniMapTask* mMiniMap;        // +0x258, created by 0x804A7EA4
 };
 
+extern TownTask* lbl_8087FA20;  // the original name is unknown
+
 #endif  // TOWNTASK_H

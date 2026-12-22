@@ -1,25 +1,18 @@
 #include "BootTask.h"
 #include "Config.h"
 #include "MemoryTag.h"
+#include "SetConfig.h"
 #include "atn/AudioDevice.h"
+#include "atn/Loader.h"
 #include "atn/SequenceControl.h"
-
-struct BootTaskStorage {
-    unsigned char mUnknown[10768];
-    unsigned int mField;
-};
-
-struct BootCallback;
+#include "atn/SoundManager.h"
 
 extern "C" {
-extern atn::Task* lbl_8087F518;
-extern BootTaskStorage* lbl_8087EFE8;
-extern BootCallback* lbl_8087F9C0;
 
 void fn_8046EC7C();
 void fn_80046EE0(atn::AudioDevice* device, const char* name);
 unsigned int fn_800499D0(atn::AudioDevice* device);
-void fn_8057F0FC(BootCallback* callback);
+void fn_8057F0FC(SetConfig* config);
 void fn_802144A8();
 unsigned int fn_803CE148();
 int fn_8046ECC8(atn::Task* task);
@@ -36,21 +29,21 @@ BootTask* BootTask::Create(atn::Task* parent) {
 bool BootTask::Query() {
     switch (mState) {
     case 0:
-        if ((lbl_8087F518->GetFlags() & 2) != 2) {
+        if ((atn::Loader::sInstance->GetFlags() & 2) != 2) {
             break;
         }
         fn_8046EC7C();
         fn_80046EE0(atn::AudioDevice::GetInstance(), "/sound/LastWorld_xx.brsar");
-        lbl_8087EFE8->mField = fn_800499D0(atn::AudioDevice::GetInstance());
-        if (lbl_8087F9C0 != 0) {
-            fn_8057F0FC(lbl_8087F9C0);
+        atn::SoundManager::instance_->mUnk2A10 = fn_800499D0(atn::AudioDevice::GetInstance());
+        if (SetConfig::instance_ != 0) {
+            fn_8057F0FC(SetConfig::instance_);
         }
         fn_802144A8();
         atn::AudioDevice::GetInstance()->SetSoundHeap(fn_803CE148());
         mState = 1;
         /* fallthrough */
     case 1:
-        if (fn_8046ECC8(lbl_8087F518) == 0) {
+        if (fn_8046ECC8(atn::Loader::sInstance) == 0) {
             mState = 3;
         }
         break;

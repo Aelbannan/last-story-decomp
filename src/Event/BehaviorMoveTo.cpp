@@ -73,7 +73,7 @@ extern "C" void fn_8013CB68(CharaObject* chara, Vector3* vec, int mode, float sc
 extern "C" float fn_805F9940(Vector3* vec);
 extern "C" void fn_805F98D0(Vector3* dst, Vector3* src);
 extern "C" void fn_805F8E70(float* mtx, int axis, float angle);
-extern "C" void fn_805F9750(float* mtx, Vector3* src, Vector3* dst);
+extern "C" void PSMTX44MultVec(float* mtx, Vector3* src, Vector3* dst);
 extern "C" float fn_8068AEA4(float y, float x);
 
 struct Mat34 {
@@ -141,7 +141,7 @@ struct HeadingWork {
         mat44.m[3][1] = 0.0f; \
         mat44.m[3][2] = 0.0f; \
         mat44.m[3][3] = 1.0f; \
-        fn_805F9750(&mat44.m[0][0], &work.vec, &work.vec); \
+        PSMTX44MultVec(&mat44.m[0][0], &work.vec, &work.vec); \
         work.angle2 = -SafeAtan2(work.vec.x, work.vec.z); \
         (out)->x = work.angle2; \
         (out)->y = work.angle1; \

@@ -2,7 +2,6 @@
 #define MP_TEXT_H
 
 #include "atn/Task.h"
-#include "Event/PoseData.h"
 
 // Shared empty wide string (.sdata2 0x808813D0), returned for a missing text.
 extern const wchar_t lbl_808813D0[1];

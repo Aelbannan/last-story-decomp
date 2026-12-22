@@ -12,7 +12,7 @@ ControlLookAround::ControlLookAround(CharaTask* owner, int time) : ControlBase(o
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
-    fn_80097C08(&model, 0, 0x45, 0.0f, 1, 0, 0.1f, 1);
+    model.SetMotion(0, 0x45, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionFrame(0, (float)(rand() % 1001) / 1000.0f * 40.0f);
     if (mOwner->mUnk12A4_80 != 0) {
         fn_801539E0(mOwner);
@@ -38,7 +38,7 @@ ControlLookAroundEgg::ControlLookAroundEgg(CharaTask* owner, int time) : Control
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
-    fn_80097C08(&model, 0, 0x142, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionFrame(0, (float)(rand() % 1001) / 1000.0f * 40.0f);
 }
 

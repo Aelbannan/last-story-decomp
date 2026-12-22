@@ -1,22 +1,25 @@
-// Auto-generated scaffold for atn::NandManager
-// primary vtable: 0x80778AA4  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_ATN_NANDMANAGER
-#define SCAFFOLD_ATN_NANDMANAGER
+#ifndef ATN_NANDMANAGER_H
+#define ATN_NANDMANAGER_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
 namespace atn {
-class NandManager : public atn::TaskBase {
+
+// Save data access, sizeof 0x82E0. Primary vtable 0x80778AA4. Only the member used so far is listed.
+class NandManager : public Task {
 public:
-    // candidate method names: CreateFileRequest, DeleteRequest, ExistFileOrDirectory, GetFileName, IsProcessing, LoadRequest, SaveRequest
-    virtual void vfunc0();  // slot 0 0x800A54B0
-    virtual void vfunc1();  // slot 1 0x800A2D60
-    virtual void vfunc2();  // slot 2 0x800A2DE0
-    virtual void vfunc3();  // slot 3 0x80043128
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    virtual ~NandManager();      // slot 0 0x800A54B0
+    virtual bool Query();        // slot 1 0x800A2D60
+    virtual void LoopExecute();  // slot 2 0x800A2DE0
+    virtual void Draw();         // slot 3 0x80043128
+
+    static NandManager* instance_;  // 0x8087EF68
+
+    unsigned char mUnk048[0x12C];  // +0x048: unknown
+    int mUnk174;                   // +0x174: the home button menu stays closed while this is positive
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_NANDMANAGER
+#endif  // ATN_NANDMANAGER_H

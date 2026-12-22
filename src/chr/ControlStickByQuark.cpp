@@ -4,6 +4,7 @@
 
 #include "MemoryTag.h"
 #include "atn/EffectManager.h"
+#include "atn/RenderConfig.h"
 #include "chr/ControlDamage.h"
 #include "chr/ControlDropDown.h"
 #include "chr/ControlExtern.h"
@@ -21,8 +22,8 @@ namespace chr {
 void ControlStickByQuark::VFunc05() { mOwner->mUnkF1C = 0; }
 
 void ControlThrustForQuarkStand::VFunc05() {
-    lbl_8087EFA8->mUnk3A4 = 1.0f;
-    lbl_8087EFA8->mUnk240 = 0;
+    atn::RenderConfig::instance_->mFrameStep = 1.0f;
+    atn::RenderConfig::instance_->mUnk240 = 0;
 }
 
 atn::Vector3 ControlThrustForGhoul::VFunc03() { return mUnk10; }
@@ -30,8 +31,8 @@ atn::Vector3 ControlThrustForGhoul::VFunc03() { return mUnk10; }
 void ControlThrustForGhoul::VFunc14() {}
 
 void ControlThrustForGhoul::VFunc05() {
-    lbl_8087EFA8->mUnk3A4 = 1.0f;
-    lbl_8087EFA8->mUnk240 = 0;
+    atn::RenderConfig::instance_->mFrameStep = 1.0f;
+    atn::RenderConfig::instance_->mUnk240 = 0;
 }
 
 ControlAbsorbed::ControlAbsorbed(CharaTask* owner) : ControlBase(owner) {
@@ -41,14 +42,14 @@ ControlAbsorbed::ControlAbsorbed(CharaTask* owner) : ControlBase(owner) {
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
-    fn_80097C08(&model, 0, 0x20C, 0.0f, 1, 0, 0.1f, 1);
+    model.SetMotion(0, 0x20C, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
 
 int ControlAbsorbed::VFunc01() { return 0; }
 
 int ControlStickSword::VFunc01() {
-    if (mUnk08->mModel.GetMotionFrame(0) >= fn_80097D7C(&mUnk08->mModel, 0)) {
+    if (mUnk08->mModel.GetMotionFrame(0) >= mUnk08->mModel.GetMotionEndFrame(0)) {
         mUnk08->SetDead();
         return 1;
     }
@@ -58,24 +59,24 @@ int ControlStickSword::VFunc01() {
 int ControlStickSwordSp::fn_80196C68() {
     int result = 0;
     atn::Model& model = mOwner->mModel;
-    if (mUnk18 == 1 && model.GetMotionFrame(0) >= fn_80097D7C(&model, 0)) {
+    if (mUnk18 == 1 && model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         result = 1;
     }
     return result;
 }
 
-void ControlMatHoldGuard::VFunc05() { lbl_8087EFA8->mUnk3A4 = 1.0f; }
+void ControlMatHoldGuard::VFunc05() { atn::RenderConfig::instance_->mFrameStep = 1.0f; }
 
 atn::Vector3 ControlThrown::VFunc03() { return mUnk08; }
 
-ControlThrownAway::ControlThrownAway(CharaTask* owner, CharaTask::UnkF1C* a, int b)
+ControlThrownAway::ControlThrownAway(CharaTask* owner, const atn::Matrix3x4* a, int b)
     : ControlBase(owner), mUnk08(a), mUnk0C(b) {
     mOwner->mUnk560 = 0x72;
     mOwner->mUnkF1C = mUnk08;
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
-    fn_80097C08(&model, 0, 0x224, 0.0f, 1, 0, 0.1f, 1);
+    model.SetMotion(0, 0x224, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
 
@@ -106,11 +107,11 @@ ControlThrownBreakSkelton::ControlThrownBreakSkelton(CharaTask* owner) : Control
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
-    fn_80097C08(&model, 0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
 }
 
 int ControlThrownBreakSkelton::VFunc01() {
-    if (mOwner->mModel.GetMotionFrame(0) >= fn_80097D7C(&mOwner->mModel, 0)) {
+    if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0)) {
         return 1;
     }
     mOwner->ControlActionSub(0.0f, mOwner->mRotation, 1.0f, 0);
@@ -130,7 +131,7 @@ boost::function<void()> ControlThreadCatch::VFunc02() {
 }
 
 int ControlThreadDead::VFunc01() {
-    if (mOwner->mModel.GetMotionFrame(0) >= fn_80097D7C(&mOwner->mModel, 0)) {
+    if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0)) {
         mOwner->mColliCapsule.SetFlags(1);
         return 1;
     }
@@ -144,14 +145,14 @@ ControlThreadRelease::ControlThreadRelease(CharaTask* owner) : ControlBase(owner
     if ((mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
         model.mUnk34C = 1;
         model.mMotionSets[0].mUnk20 = 1.0f;
-        fn_80097C08(&model, 0, 0x32, 0.0f, 1, 0, 0.1f, 1);
+        model.SetMotion(0, 0x32, 0.0f, 1, 0, 0.1f, 1);
         model.SetMotionSpeed(0, 1.0f);
         mUnk08 = 1;
     } else {
         mOwner->mUnk560 = 0x77;
         model.mUnk34C = 1;
         model.mMotionSets[0].mUnk20 = 1.0f;
-        fn_80097C08(&model, 0, 0x3C, 0.0f, 0, 0, 0.1f, 1);
+        model.SetMotion(0, 0x3C, 0.0f, 0, 0, 0.1f, 1);
         model.SetMotionSpeed(0, 1.0f);
         mUnk08 = 0;
     }
@@ -162,7 +163,7 @@ int ControlThreadRelease::VFunc01() {
         return 1;
     }
     atn::Model& model = mOwner->mModel;
-    return model.GetMotionFrame(0) >= fn_80097D7C(&model, 0);
+    return model.GetMotionFrame(0) >= model.GetMotionEndFrame(0);
 }
 
 int ControlCaughtSkelton::VFunc01() {
@@ -175,7 +176,7 @@ int ControlThrownSimple::VFunc01() {
     CharaTask* owner = mOwner;
     owner->mPosition = owner->mPosition + mUnk14;
     int rate = Config::instance_->mUnk030;
-    float step = lbl_8087EFA8->mUnk3A4;
+    float step = atn::RenderConfig::instance_->mFrameStep;
     float gravity = 0.5f * (-98.1f / (float)(rate * rate));
     mUnk14.y += step * gravity;
     mUnk20--;
@@ -189,18 +190,18 @@ ControlAbsorbedHPReleased::ControlAbsorbedHPReleased(CharaTask* owner) : Control
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
-    fn_80097C08(&model, 0, 0x229, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, 0x229, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
 
 int ControlAbsorbedHPReleased::VFunc01() {
     atn::Model& model = mOwner->mModel;
-    return model.GetMotionFrame(0) >= fn_80097D7C(&model, 0);
+    return model.GetMotionFrame(0) >= model.GetMotionEndFrame(0);
 }
 
 atn::Vector3 ControlCliffhangZanGurg::VFunc03() {
     atn::Model& model = mOwner->mModel;
-    int node = fn_80092814(&model, "hips", 0);
+    int node = model.GetNodeNoByName("hips", 0);
     const atn::Matrix3x4* matrix = node < 0 ? 0 : &model.mUnk008.mNodeMtx[node];
     atn::Vector3 position(matrix->GetTranslation());
     position.y -= 15.0f;
@@ -209,7 +210,7 @@ atn::Vector3 ControlCliffhangZanGurg::VFunc03() {
 
 atn::Vector3 ControlStickZanGurgStand::VFunc03() {
     atn::Model& model = mOwner->mModel;
-    int node = fn_80092814(&model, "hips", 0);
+    int node = model.GetNodeNoByName("hips", 0);
     const atn::Matrix3x4* matrix = node < 0 ? 0 : &model.mUnk008.mNodeMtx[node];
     atn::Vector3 position(matrix->GetTranslation());
     position.y -= 15.0f;
@@ -226,13 +227,13 @@ ControlStickZanGurgCliff::ControlStickZanGurgCliff(CharaTask* owner, const atn::
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
-    fn_80097C08(&model, 0, 0x22E, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, 0x22E, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
 
 atn::Vector3 ControlStickZanGurgCliff::VFunc03() {
     atn::Model& model = mOwner->mModel;
-    int node = fn_80092814(&model, "hips", 0);
+    int node = model.GetNodeNoByName("hips", 0);
     const atn::Matrix3x4* matrix = node < 0 ? 0 : &model.mUnk008.mNodeMtx[node];
     atn::Vector3 position(matrix->GetTranslation());
     position.y -= 15.0f;

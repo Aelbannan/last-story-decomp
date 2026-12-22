@@ -31,11 +31,11 @@ class VarManager;
 
 extern "C" {
 atn::D2ARect fn_801F4E8C(atn::D2A_Task* task, unsigned int crc);
+// Sets the five components of a position variable.
+void fn_801F4728(atn::D2A_Task* task, const char* name, const atn::D2ARect* rect);
+// Sets a string variable to a number. A positive width pads it with spaces, a negative one with zeros.
+void fn_801F4CB4(atn::D2A_Task* task, const char* name, int value, int width);
 atn::d2a::VarString* fn_801FEC74(atn::d2a::VarManager* vars, const char* name);
-// SetVariablePosCrc__Q33atn3d2a10VarManagerFUifi
-void fn_801FED24(atn::d2a::VarManager* vars, unsigned int crc, float value, int index);
-// SetVariableStringCrc__Q33atn3d2a10VarManagerFUiPCw
-void fn_801FEE08(atn::d2a::VarManager* vars, unsigned int crc, const wchar_t* text);
 }
 
 namespace atn {
@@ -45,18 +45,26 @@ namespace d2a {
 class VarManager {
 public:
     VarString* GetVariableString(const char* name) { return fn_801FEC74(this, name); }
+    // The index selects a component: x or y, or r, g, b, a. Unknown names are ignored.
+    void SetVariableFloatCrc(unsigned int crc, float value);             // 0x801FECE0
+    void SetVariablePosCrc(unsigned int crc, int index, float value);    // 0x801FED24
+    void SetVariableColorCrc(unsigned int crc, int index, float value);  // 0x801FEDBC
+    void SetVariableStringCrc(unsigned int crc, const wchar_t* text);    // 0x801FEE08
+
+    // Inlined everywhere; the names are descriptive.
+    void SetVariableFloat(const char* name, float value) { SetVariableFloatCrc(atn::crc32(name), value); }
     void SetVariablePos(const char* name, float value, int index) {
-        fn_801FED24(this, atn::crc32(name), value, index);
+        SetVariablePosCrc(atn::crc32(name), index, value);
     }
     void SetVariableString(const char* name, const wchar_t* text) {
-        fn_801FEE08(this, atn::crc32(name), text);
+        SetVariableStringCrc(atn::crc32(name), text);
     }
 
 private:
     SimpleVector<VarFloat*> mFloats;    // +0x00
     SimpleVector<VarPos*> mPositions;   // +0x0C, searched by 0x801FED24
-    SimpleVector<VarColor*> mColors;    // +0x18
-    SimpleVector<VarUv*> mUvs;          // +0x24
+    SimpleVector<VarUv*> mUvs;          // +0x18, searched by 0x801FED70
+    SimpleVector<VarColor*> mColors;    // +0x24, searched by 0x801FEDBC
     SimpleVector<VarString*> mStrings;  // +0x30, searched by 0x801FEC74 and 0x801FEE08
     SimpleVector<VarInt*> mInts;        // +0x3C
 };
@@ -91,11 +99,6 @@ struct D2A_TaskGlobal {
     atn::Task* mTask1AC;              // +0x1AC
 };
 
-struct D2A_DrawContext {
-    unsigned char mPad00[0xA0];
-    int mFieldA0;                     // +0xA0
-};
-
 union D2A_TaskFlags {
     unsigned int mRaw;
     struct {
@@ -115,6 +118,13 @@ public:
     virtual void LoopExecute();
     virtual void Draw();
     void AdvanceTimer();
+
+    // Creates a layout task; the name is that of the layout file.
+    static D2A_Task* SetTask(Task* parent, const char* name, int flag);  // 0x801F3FF8
+    void SetVColor(const char* name, unsigned int argb);                 // 0x801F4998
+    void SetVColorRGB(const char* name, float r, float g, float b);      // 0x801F4AA0
+    void SetVString(const char* name, const char* text);                 // 0x801F4C14
+
     // Resumes a layout at the given speed. Inlined everywhere (0x804AC96C has the same code).
     static void Play(D2A_Task* task, float step, int loop) {
         if (task != 0) {
@@ -129,6 +139,8 @@ public:
     float GetTimer() const { return mTimer; }
     void SetTimer(float timer) { mTimer = timer; }
     void SetTimerStep(float step) { mTimerStep = step; }
+    void SetLoop(int loop) { mFieldFC.mBits.mFlag28 = loop; }
+    float GetLastFrame() const { return mData.mField58; }
     D2A_Data mData;              // +0x48
 
 private:

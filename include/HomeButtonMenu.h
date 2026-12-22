@@ -2,6 +2,7 @@
 #ifndef HOMEBUTTONMENU_H
 #define HOMEBUTTONMENU_H
 
+#include "atn/IRender.h"
 #include "atn/PostFxChild.h"
 
 struct HomeButtonMenuSub {
@@ -19,14 +20,10 @@ struct HomeButtonMenuField {
     char mPad[4];
 };
 
-class HomeButtonMenu {
+class HomeButtonMenu : public atn::IRender {
 public:
     virtual ~HomeButtonMenu();
-    virtual int GetObjectType();
-    virtual void Render();
-    virtual int GetTreeType();
-    virtual void Update();
-    virtual void EmptySlot5();
+    virtual void Render(atn::RenderManager* render);
 
     HomeButtonMenuSub mField04;
     HomeButtonMenuField mField98;

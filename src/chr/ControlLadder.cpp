@@ -8,7 +8,7 @@ int ControlClimbDeck::VFunc01() {
     mUnk08++;
     float frame = mOwner->mModel.GetMotionFrame(0);
     int result = 0;
-    if (frame >= fn_80097D7C(&mOwner->mModel, 0)) {
+    if (frame >= mOwner->mModel.GetMotionEndFrame(0)) {
         result = 1;
     }
     return result;

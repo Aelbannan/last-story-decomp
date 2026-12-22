@@ -2,29 +2,21 @@
 #ifndef ATN_POSTFXRAIN_H
 #define ATN_POSTFXRAIN_H
 
-#include "Event/PoseData.h"
 #include "atn/PostFxChild.h"
+#include "atn/SimpleArray.h"
 
 namespace atn {
 
-struct PostFxRainExtraOwner {
-    int mField0;
-    Event::PoseExtraBase* mExtra;
-
-    ~PostFxRainExtraOwner() {
-        if (mExtra != 0) {
-            if (mExtra != 0) {
-                static_cast<Event::PoseExtraOwner&>(*mExtra).ReleaseExtra();
-            }
-        }
-        mExtra = 0;
-        mField0 = 0;
-    }
-};
-
 class PostFxRain {
 public:
-    virtual PostFxRain* Destroy(int flag);
+    // Element of mUnk80, sizeof 0x1C, constructor 0x800B0A44. 0x100 of them are allocated at 0x800B089C.
+    struct Unk80 {
+        Unk80() {}
+
+        float mUnk00[7];  // +0x00
+    };
+
+    virtual ~PostFxRain();
     virtual int GetObjectType();
     virtual void Render();
     virtual int GetTreeType();
@@ -33,7 +25,7 @@ public:
 
 private:
     char mPad00[0x7C];
-    PostFxRainExtraOwner mOwner80;
+    SimpleArray<Unk80> mUnk80;
     PostFxChild mChild88;
     PostFxChild mChildB8;
 };

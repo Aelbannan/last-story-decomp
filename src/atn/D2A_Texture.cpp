@@ -1,8 +1,5 @@
 #include "atn/D2A_Texture.h"
 
-#include "MemoryTag.h"
-
-
 extern "C" void fn_800D58A4(atn::D2ATextureMaterial* material);
 extern "C" int fn_800D59B8(atn::D2ATextureMaterial* material);
 extern "C" void fn_801FE99C(atn::D2ADataList* list, atn::D2ATexturePart* part);
@@ -23,80 +20,11 @@ D2A_Texture::~D2A_Texture() {
 
 void D2A_Texture::Slot1() {
     fn_801EC784(this);
-    D2ACommonData* data = mData;
-    if (data == 0) {
+    if (mData == 0) {
         return;
     }
-    if (data->mVec28.mPtr == 0 || data->mVec28.mCapacity == 0) {
-        if (data->mVec28.mCapacity <= 8) {
-            D2APartNode** newPtr = new (MEMORY_TAG_0, "", "", 0) D2APartNode*[8];
-            if (data->mVec28.mPtr != 0) {
-                unsigned int copyCount = data->mVec28.mCount < 8 ? data->mVec28.mCount : 8;
-                for (unsigned int i = 0; i < copyCount; ++i) {
-                    newPtr[i] = data->mVec28.mPtr[i];
-                }
-                ((Event::PoseExtraOwner*)data->mVec28.mPtr)->ReleaseExtra();
-            }
-            data->mVec28.mPtr = newPtr;
-            data->mVec28.mCapacity = 8;
-        }
-    } else {
-        if (data->mVec28.mCount >= data->mVec28.mCapacity) {
-            if (data->mVec28.mCapacity <= data->mVec28.mCount * 2) {
-                unsigned int newCapacity = data->mVec28.mCount * 2;
-                D2APartNode** newPtr =
-                    new (MEMORY_TAG_0, "", "", 0) D2APartNode*[newCapacity];
-                if (data->mVec28.mPtr != 0) {
-                    unsigned int copyCount =
-                        newCapacity > data->mVec28.mCount ? data->mVec28.mCount : newCapacity;
-                    for (unsigned int i = 0; i < copyCount; ++i) {
-                        newPtr[i] = data->mVec28.mPtr[i];
-                    }
-                    ((Event::PoseExtraOwner*)data->mVec28.mPtr)->ReleaseExtra();
-                }
-                data->mVec28.mPtr = newPtr;
-                data->mVec28.mCapacity = newCapacity;
-            }
-        }
-    }
-    data->mVec28.mPtr[data->mVec28.mCount] = &mPart12C;
-    data->mVec28.mCount++;
-
-    D2ACommonData* data2 = mData;
-    if (data2->mVec28.mPtr == 0 || data2->mVec28.mCapacity == 0) {
-        if (data2->mVec28.mCapacity <= 8) {
-            D2APartNode** newPtr = new (MEMORY_TAG_0, "", "", 0) D2APartNode*[8];
-            if (data2->mVec28.mPtr != 0) {
-                unsigned int copyCount = data2->mVec28.mCount < 8 ? data2->mVec28.mCount : 8;
-                for (unsigned int i = 0; i < copyCount; ++i) {
-                    newPtr[i] = data2->mVec28.mPtr[i];
-                }
-                ((Event::PoseExtraOwner*)data2->mVec28.mPtr)->ReleaseExtra();
-            }
-            data2->mVec28.mPtr = newPtr;
-            data2->mVec28.mCapacity = 8;
-        }
-    } else {
-        if (data2->mVec28.mCount >= data2->mVec28.mCapacity) {
-            if (data2->mVec28.mCapacity <= data2->mVec28.mCount * 2) {
-                unsigned int newCapacity = data2->mVec28.mCount * 2;
-                D2APartNode** newPtr =
-                    new (MEMORY_TAG_0, "", "", 0) D2APartNode*[newCapacity];
-                if (data2->mVec28.mPtr != 0) {
-                    unsigned int copyCount =
-                        newCapacity > data2->mVec28.mCount ? data2->mVec28.mCount : newCapacity;
-                    for (unsigned int i = 0; i < copyCount; ++i) {
-                        newPtr[i] = data2->mVec28.mPtr[i];
-                    }
-                    ((Event::PoseExtraOwner*)data2->mVec28.mPtr)->ReleaseExtra();
-                }
-                data2->mVec28.mPtr = newPtr;
-                data2->mVec28.mCapacity = newCapacity;
-            }
-        }
-    }
-    data2->mVec28.mPtr[data2->mVec28.mCount] = &mPart160;
-    data2->mVec28.mCount++;
+    mData->mVec28.push_back(&mPart12C);
+    mData->mVec28.push_back(&mPart160);
 }
 
 void D2A_Texture::Slot2() {

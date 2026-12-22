@@ -1,5 +1,4 @@
 extern "C" char* memcpy(char* dest, const char* src, unsigned int count);
-extern "C" void ReleaseExtra__Q25Event14PoseExtraOwnerFv(char* ptr);
 
 namespace std {
 
@@ -42,7 +41,7 @@ private:
 
 ctype<char>::~ctype() {
     if (own_table) {
-        ReleaseExtra__Q25Event14PoseExtraOwnerFv(classify_table);
+        delete[] classify_table;
     }
 }
 

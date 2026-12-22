@@ -5,17 +5,13 @@
 #include "PlayerManager.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
+#include "atn/SE.h"
 #include "atn/SoundHandle.h"
+#include "atn/StringUtil.h"
+#include "db/Database.h"
 
 #include <string.h>
 
-extern "C" char* fn_8005B9CC(atn::CsvTab* csv);     // next cell
-extern "C" int fn_8005BBF8(atn::CsvTab* csv);       // next line
-extern "C" float fn_800DC288(const char* str);      // string to float
-extern "C" void fn_80232B7C(const atn::Task* key, int group);  // sets the effect group of the next Play calls
-extern "C" const db::Skill* fn_80219E6C(int id);
-extern "C" atn::SoundHandle fn_800C344C(const char* name, float volume, const atn::Vector3* position, int arg3,
-                                        int arg4);
 
 namespace gmk {
 
@@ -42,21 +38,21 @@ void LandMine::Slot6() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
     do {
-        char* token = fn_8005B9CC(&csv);
+        char* token = csv.GetNextCell();
         if (token[0] != ';') {
             if (strcmp(token, "EFP") == 0) {
-                mEfp.LoadRequest(fn_8005B9CC(&csv));
+                mEfp.LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "EFP_WAIT") == 0) {
-                mWaitEfp.LoadRequest(fn_8005B9CC(&csv));
+                mWaitEfp.LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "MODEL") == 0) {
-                mModel.LoadRequest(fn_8005B9CC(&csv), 0);
+                mModel.LoadRequest(csv.GetNextCell(), 0);
                 fn_803EC7A0(&mModel, &csv);
                 mHasModel = 1;
             } else if (strcmp(token, "COLLI_RADIUS") == 0) {
-                mColliRadius = fn_800DC288(fn_8005B9CC(&csv));
+                mColliRadius = atn::atof(csv.GetNextCell());
             }
         }
-    } while (fn_8005BBF8(&csv));
+    } while (csv.NextLine());
 }
 
 bool LandMine::Query() {
@@ -156,11 +152,11 @@ int LandMine::Slot15(GimmickDamageParam* param) {
         return 0;
     }
     if (mState == 2) {
-        const db::Skill* skill = fn_80219E6C(mSkillId);
+        const db::Skill* skill = db::GetSkill(mSkillId);
         if (skill != 0) {
-            lbl_8087F048->Explode(0, skill, lbl_8087F048->GetHitId(), mPosition, mRotation, 6.0f, 0, 30, -1, 2,
+            BattleTask::instance_->Explode(0, skill, BattleTask::instance_->GetHitId(), mPosition, mRotation, 6.0f, 0, 30, -1, 2,
                                   1.0f);
-            fn_800C344C("SE_DG011_004_2", 1.0f, &mPosition, 0, -1);
+            atn::SE::Play("SE_DG011_004_2", mPosition, 1.0f, 0, -1);
             mTimer = 0;
             if (atn::EffectManager::instance_ != 0) {
                 atn::EffectManager::instance_->GroupClear(this, 0, 1);

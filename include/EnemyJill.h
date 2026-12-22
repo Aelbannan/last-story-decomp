@@ -5,6 +5,7 @@
 #ifndef SCAFFOLD_ENEMYJILL
 #define SCAFFOLD_ENEMYJILL
 
+#include "CharaStatus.h"
 #include "atn/TaskBase.h"
 
 class EnemyJill : public atn::TaskBase {
@@ -72,7 +73,7 @@ public:
 
 private:
     unsigned char mPad18[0x7D4 - 0x18];
-    int mField7D4;
+    CharaStatus mStatus;  // +0x7D4, like CharaTask
 };
 
 #endif  // SCAFFOLD_ENEMYJILL

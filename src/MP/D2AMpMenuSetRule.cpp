@@ -2,45 +2,40 @@
 
 #include <stdio.h>
 
+#include "MemoryTag.h"
+#include "MenuCommonTask.h"
 #include "MP/D2ACommonDialog.h"
 #include "MP/D2AMpMenu.h"
 #include "MP/Manager2.h"
 #include "MP/Text.h"
-#include "MemoryTag.h"
-#include "MenuCommonTask.h"
+#include "GameTextList.h"
 #include "atn/D2ARect.h"
+#include "atn/SE.h"
+#include "atn/D2A_Task.h"
+#include "atn/Font.h"
+#include "atn/Pad.h"
 #include "atn/SoundHandle.h"
+#include "atn/StringUtil.h"
 #include "std/basic_string.h"
 
 // The real names of these two classes are unknown; these are descriptive.
-class MenuPad;       // the one-byte object made by 0x800A5508
 class GameTextList;  // text table made by 0x8020C028
 
 namespace atn {
 class Font;
 }  // namespace atn
 
-extern MenuPad* lbl_8087EF70;
-extern atn::Font* lbl_8087EEC8;
 
-inline MenuPad* GetMenuPad() {
-    return lbl_8087EF70;
+inline atn::Pad* GetMenuPad() {
+    return atn::Pad::instance_;
 }
 
 extern "C" {
 // Task and layout helpers
-atn::D2A_Task* D3CreateModel__3atnFPQ23atn7D3AnimePci(    // SetTask__Q23atn8D2A_TaskFPQ23atn4TaskPCci
-    atn::Task* parent, const char* name, int flag);
-void fn_801F4728(atn::D2A_Task* task, const char* name, const atn::D2ARect* rect);
 std::wstring fn_800A4450(atn::d2a::VarString* var, int frame, int index);
 // GetFontSizeUnicode__Q23atn4FontFfPCwbif
-float fn_8006EF48(atn::Font* font, float size, const wchar_t* text, bool proportional, int, float);
-void fn_800DD3FC(wchar_t* buffer, const wchar_t* format, ...);
 
 // Input (repeat and press) and menu sounds
-int fn_800A55AC(MenuPad* pad, int port, int key);
-int fn_800A555C(MenuPad* pad, int port, int key);
-atn::SoundHandle fn_80117228(int sound);
 
 // MenuCommonTask
 void fn_804A3C24(MenuCommonTask* menu, const wchar_t* text, int);
@@ -57,28 +52,6 @@ void fn_804ACDBC(MP::D2ACommonDialog* dialog);
 void fn_804AD000(MP::D2ACommonDialog* dialog, const wchar_t* text, int);
 }
 
-struct GameTextEntry {
-    int mUnk0;
-    const wchar_t* mText;
-};
-
-// sizeof 0x1018
-class GameTextList {
-public:
-    const wchar_t* GetText(int index) const {
-        const wchar_t* text = mEntries[index].mText;
-        if (text != 0) {
-            return text;
-        }
-        return lbl_808813D0;
-    }
-
-private:
-    GameTextEntry mEntries[515];
-};
-
-extern GameTextList* lbl_8087F1E4;
-
 namespace MP {
 
 static const int sTimeLimits[4] = {1, 3, 5, 10};  // minutes
@@ -92,12 +65,12 @@ D2AMpMenuSetRule* D2AMpMenuSetRule::fn_804CD97C(atn::Task* parent) {
 
 D2AMpMenuSetRule::D2AMpMenuSetRule(atn::Task* parent)
     : atn::Task(parent), mState(0), mPrevState(0), mUnk64(0), mCursor(0), mMode(0) {
-    mRuleBase = D3CreateModel__3atnFPQ23atn7D3AnimePci(this, "/data/d2anime/online_rule_base.d2a", 0);
+    mRuleBase = atn::D2A_Task::SetTask(this, "/data/d2anime/online_rule_base.d2a", 0);
     mLayouts.push_back(mRuleBase);
-    mInfoBack = D3CreateModel__3atnFPQ23atn7D3AnimePci(this, "/data/d2anime/online_info_back.d2a", 0);
+    mInfoBack = atn::D2A_Task::SetTask(this, "/data/d2anime/online_info_back.d2a", 0);
     mLayouts.push_back(mInfoBack);
     for (int i = 0; i < ITEM_COUNT; i++) {
-        mRuleList[i] = D3CreateModel__3atnFPQ23atn7D3AnimePci(this, "/data/d2anime/option_rule_list.d2a", 0);
+        mRuleList[i] = atn::D2A_Task::SetTask(this, "/data/d2anime/option_rule_list.d2a", 0);
         mLayouts.push_back(mRuleList[i]);
         mValues[i] = 0;
     }
@@ -132,7 +105,7 @@ bool D2AMpMenuSetRule::Query() {
         PlaceRuleLists();
         atn::d2a::VarString* var = mInfoBack->mData.mVars.GetVariableString("string0007(1)");
         if (var != 0) {
-            float width = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(var, 0, 0).c_str(), true, 1, 0.0f);
+            float width = atn::Font::instance_->GetFontSizeUnicode(16.0f, fn_800A4450(var, 0, 0).c_str(), true, 1, 0.0f);
             mInfoBack->mData.mVars.SetVariablePos("pos0017", 590.0f - width, 0);
         }
         mState = 5;
@@ -232,26 +205,26 @@ inline int D2AMpMenuSetRule::GetPlayerCountMax() {
 }
 
 int D2AMpMenuSetRule::fn_804CE2EC(int count) {
-    MenuPad* pad = GetMenuPad();
+    atn::Pad* pad = GetMenuPad();
     int result = 0;
     int cursor = mCursor;
     int value = mValues[mCursor];
 
-    if (fn_800A55AC(pad, 0, 26) || fn_800A55AC(pad, 0, 0)) {
+    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
         if (--mCursor < 0) {
             mCursor = ITEM_COUNT - 1;
         }
-    } else if (fn_800A55AC(pad, 0, 25) || fn_800A55AC(pad, 0, 1)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
         if (++mCursor >= ITEM_COUNT) {
             mCursor = 0;
         }
-    } else if (fn_800A55AC(pad, 0, 23) || fn_800A55AC(pad, 0, 2)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
         mValues[mCursor]--;
         if (mValues[mCursor] < 0) {
             mValues[mCursor] = count - 1;
         }
         fn_804CE82C(mCursor, mValues[mCursor], value, -1);
-    } else if (fn_800A55AC(pad, 0, 24) || fn_800A55AC(pad, 0, 3)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
         mValues[mCursor]++;
         if (mValues[mCursor] >= count) {
             mValues[mCursor] = 0;
@@ -269,10 +242,10 @@ int D2AMpMenuSetRule::fn_804CE2EC(int count) {
     if (mCursor != cursor || value != mValues[mCursor]) {
         fn_80117228(3);
     }
-    if (fn_800A555C(pad, 0, 4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         fn_80117228(1);
         result = 1;
-    } else if (fn_800A555C(pad, 0, 5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         fn_80117228(2);
         result = 2;
     }
@@ -280,7 +253,7 @@ int D2AMpMenuSetRule::fn_804CE2EC(int count) {
 }
 
 void D2AMpMenuSetRule::fn_804CE61C() {
-    MenuPad* pad = GetMenuPad();
+    atn::Pad* pad = GetMenuPad();
     if (mState == 6) {
         if (!fn_804EB1B0(lbl_8087F610) || lbl_8087F610->CheckLocalPlayer(0) == 1) {
             fn_804CDE1C(4);
@@ -299,7 +272,7 @@ void D2AMpMenuSetRule::fn_804CE61C() {
                 lbl_8087F610->SendLocalPlayer(0);
             }
             fn_804CDE1C(6);
-        } else if (fn_800A555C(pad, 0, 12)) {
+        } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
             fn_80117228(1);
             fn_804CDE1C(3);
         }
@@ -312,14 +285,14 @@ void D2AMpMenuSetRule::fn_804CE82C(int item, int before, int after, int directio
     wchar_t afterText[256] = {0};
 
     if (item == 0) {
-        fn_800DD3FC(beforeText, L"%d", before);
-        fn_800DD3FC(afterText, L"%d", after);
+        atn::swprintf(beforeText, L"%d", before);
+        atn::swprintf(afterText, L"%d", after);
     } else if (item == 1) {
-        fn_800DD3FC(beforeText, before == 0 ? lbl_8087F86C->GetText(217) : lbl_8087F86C->GetText(216));
-        fn_800DD3FC(afterText, after == 0 ? lbl_8087F86C->GetText(217) : lbl_8087F86C->GetText(216));
+        atn::swprintf(beforeText, before == 0 ? lbl_8087F86C->GetText(217) : lbl_8087F86C->GetText(216));
+        atn::swprintf(afterText, after == 0 ? lbl_8087F86C->GetText(217) : lbl_8087F86C->GetText(216));
     } else if (mMode != 2) {
-        fn_800DD3FC(beforeText, lbl_8087F86C->GetText(218), sTimeLimits[before]);
-        fn_800DD3FC(afterText, lbl_8087F86C->GetText(218), sTimeLimits[after]);
+        atn::swprintf(beforeText, lbl_8087F86C->GetText(218), sTimeLimits[before]);
+        atn::swprintf(afterText, lbl_8087F86C->GetText(218), sTimeLimits[after]);
     }
 
     atn::D2A_Task::Play(mRuleList[item], direction, 0);

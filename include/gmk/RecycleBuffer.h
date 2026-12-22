@@ -3,13 +3,6 @@
 
 #include "atn/Task.h"
 
-namespace Event {
-class PoseExtraOwner {
-public:
-    void ReleaseExtra();
-};
-} // namespace Event
-
 template <typename T>
 void DestroyEntries(T* entries);
 
@@ -19,7 +12,7 @@ public:
     virtual ~RecycleBuffer() {
         mCount = 0;
         if (mBits != 0) {
-            ((Event::PoseExtraOwner*)mBits)->ReleaseExtra();
+            delete[] mBits;
             mBits = 0;
         }
         if (mEntries != 0) {

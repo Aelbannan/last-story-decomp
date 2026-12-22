@@ -1,0 +1,123 @@
+#pragma once
+#ifndef ATN_MATRIXUTIL_H
+#define ATN_MATRIXUTIL_H
+
+#include "atn/Matrix3x4.h"
+#include "atn/Matrix4x4.h"
+#include "atn/Vector3.h"
+
+#include <float.h>
+#include <math.h>
+#include <revolution/MTX.h>
+
+// Not declared in revolution/MTX.h.
+extern "C" void PSMTX44MultVec(const Mtx44 mtx, const Vec* src, Vec* dst);
+
+// Math helpers that the game inlines everywhere. None of the names is recovered.
+namespace atn {
+
+inline Matrix3x4 RotMatrix(char axis, float angle) {
+    Matrix3x4 result;
+    PSMTXRotRad(result.m, axis, angle);
+    return result;
+}
+
+inline Matrix3x4 operator*(const Matrix3x4& a, const Matrix3x4& b) {
+    Matrix3x4 result;
+    PSMTXConcat(a.m, b.m, result.m);
+    return result;
+}
+
+inline void SetIdentity(Matrix3x4& matrix) {
+    matrix.m[0][1] = matrix.m[0][2] = matrix.m[0][3] = matrix.m[1][0] = matrix.m[1][2] = matrix.m[1][3] =
+        matrix.m[2][0] = matrix.m[2][1] = matrix.m[2][3] = 0.0f;
+    matrix.m[0][0] = matrix.m[1][1] = matrix.m[2][2] = 1.0f;
+}
+
+// Rotation around x, then y, then z.
+inline void SetEuler(Matrix3x4& result, const Vector3& rotation) {
+    SetIdentity(result);
+    if (0.0f != rotation.z) {
+        result = result * RotMatrix('z', rotation.z);
+    }
+    if (0.0f != rotation.y) {
+        result = result * RotMatrix('y', rotation.y);
+    }
+    if (0.0f != rotation.x) {
+        result = result * RotMatrix('x', rotation.x);
+    }
+}
+
+inline Vector3 GetRow(const Matrix3x4& matrix, int row) {
+    return Vector3(matrix.m[row][0], matrix.m[row][1], matrix.m[row][2]);
+}
+
+inline Vector3 GetTranslation(const Matrix3x4& matrix) {
+    return Vector3(matrix.m[0][3], matrix.m[1][3], matrix.m[2][3]);
+}
+
+inline void SetRow(Matrix4x4& matrix, int row, const Vector3& v) {
+    matrix.m[row][0] = v.x;
+    matrix.m[row][1] = v.y;
+    matrix.m[row][2] = v.z;
+}
+
+inline void SetTranslation(Matrix4x4& matrix, const Vector3& v) {
+    matrix.m[0][3] = v.x;
+    matrix.m[1][3] = v.y;
+    matrix.m[2][3] = v.z;
+}
+
+inline Matrix4x4 ToMatrix4x4(const Matrix3x4& matrix) {
+    Matrix4x4 result;
+    result.m[3][0] = 0.0f;
+    result.m[3][1] = 0.0f;
+    result.m[3][2] = 0.0f;
+    result.m[3][3] = 1.0f;
+    SetRow(result, 0, GetRow(matrix, 0));
+    SetRow(result, 1, GetRow(matrix, 1));
+    SetRow(result, 2, GetRow(matrix, 2));
+    SetTranslation(result, GetTranslation(matrix));
+    return result;
+}
+
+// Turns a direction into the rotation around x and y that points along it.
+inline void DirectionToRotation(Vector3& v) {
+    Vector3 rotation;
+    if ((float)__fabs(v.z) < FLT_EPSILON) {
+        rotation.y = v.x > 0.0f ? M_PI / 2 : -M_PI / 2;
+    } else {
+        rotation.y = atan2(v.x, v.z);
+    }
+    Matrix4x4 matrix = ToMatrix4x4(RotMatrix('y', -rotation.y));
+    Vector3 direction = v;
+    PSMTX44MultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+    if ((float)__fabs(direction.z) < FLT_EPSILON) {
+        rotation.x = -(direction.y > 0.0f ? M_PI / 2 : -M_PI / 2);
+    } else {
+        rotation.x = -(float)atan2(direction.y, direction.z);
+    }
+    rotation.z = 0.0f;
+    v = rotation;
+}
+
+// Brings an angle into -pi..pi. Inlined in 0x80196548.
+inline float NormalizeAngle(float angle) {
+    float result = fmod(angle, 2 * M_PI);
+    if (result > (float)M_PI) {
+        result -= 2 * (float)M_PI;
+    }
+    if (result < -(float)M_PI) {
+        result += 2 * (float)M_PI;
+    }
+    return result;
+}
+
+// Inlined in 0x80196548.
+inline Vector3 Lerp(const Vector3& a, const Vector3& b, float rate) {
+    return (b - a) * rate + a;
+}
+
+}  // namespace atn
+
+#endif  // ATN_MATRIXUTIL_H

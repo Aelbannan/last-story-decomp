@@ -198,9 +198,13 @@ _RE_ALLOC_OPERATOR = re.compile(
     r"\bvoid\s*\*\s*(?=operator\s+new\b)|(?<=\()\s*void\s*\*\s*\w*(?=[^()]*\))"
 )
 
-# These methods take const void*: their names in LastWorld_tools.rso contain it
+# These methods take void*: their names in LastWorld_tools.rso contain it
 # (e.g. GroupClear__Q23atn13EffectManagerFPCviUi).
-_RE_EFFECT_MANAGER_METHOD = re.compile(r"\b(?:GroupCheck|GroupClear|GroupSetFlag|PlayEx)\([^()]*(?:\)|,\s*$)")
+_RSO_VOID_POINTER_METHODS = {
+    "include/atn/EffectManager.h": re.compile(r"\b(?:GroupCheck|GroupClear|GroupSetFlag|PlayEx)\([^()]*(?:\)|,\s*$)"),
+    "include/atn/MemoryManager.h": re.compile(r"\bFree\([^()]*\);"),
+    "include/atn/Loader.h": re.compile(r"\bFreeFile\([^()]*\);"),
+}
 
 
 def _code_rule_text(path: Path, code: str) -> str:
@@ -209,8 +213,9 @@ def _code_rule_text(path: Path, code: str) -> str:
         return ""
     if re.match(r"^\s*(?:inline\s+)?void\s*\*?\s*operator\s+(?:new|delete)\b[^{}]*[;{]?\s*$", code):
         return _RE_ALLOC_OPERATOR.sub("", code)
-    if path.as_posix().endswith("include/atn/EffectManager.h") and _RE_EFFECT_MANAGER_METHOD.search(code):
-        return re.sub(r"(?<=[(,])(\s*)const void\s*\*\s*\w+", r"\1", code)
+    for header, method in _RSO_VOID_POINTER_METHODS.items():
+        if path.as_posix().endswith(header) and method.search(code):
+            return re.sub(r"(?<=[(,])(\s*)(?:const )?void\s*\*\s*\w+", r"\1", code)
     return code
 
 

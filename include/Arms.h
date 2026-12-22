@@ -95,7 +95,6 @@ struct Arms {
 
 extern "C" {
 char* fn_80044394(Arms* arms);
-void fn_8004476C(Arms* arms, int arg0, int arg1);
 void fn_80044BB0(Arms* arms);
 ArmsVec3 fn_80044BD4(Arms* arms);
 char* fn_80044C30(Arms* arms, int index);

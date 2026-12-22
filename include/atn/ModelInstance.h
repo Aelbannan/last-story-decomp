@@ -31,7 +31,7 @@ public:
 // Vtable 0x80778958, constructor 0x8009E5A0.
 class ModelInstance : public IRender {
 public:
-    // Visibility per group of layers, tested against RenderParam::mKind in Render.
+    // Visibility per group of layers, tested against RenderManager::mKind in Render.
     struct Flag {
         unsigned char mBit7 : 1;  // layers 6 and 8
         unsigned char mBit6 : 1;  // layer 0
@@ -41,9 +41,9 @@ public:
 
     virtual ~ModelInstance();
     virtual int VFunc01();
-    virtual void Render(RenderParam* pParam);
-    virtual int VFunc03();
-    virtual void VFunc04(RenderParam* pParam);
+    virtual void Render(RenderManager* pParam);
+    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const RenderFrustum* frustum, AABB* box);
+    virtual void VFunc04(RenderManager* pParam);
     virtual void VFunc05();
 
     ModelInstanceEntry* mEntry;  // +0x04

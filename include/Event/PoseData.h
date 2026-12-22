@@ -2,6 +2,7 @@
 #define EVENT_POSEDATA_H
 
 #include "Event/CommonDataW4.h"
+#include "atn/SimpleVector.h"
 
 namespace Event {
 
@@ -11,21 +12,11 @@ struct PoseObj : ResourceBase {
 };
 
 
-struct PoseExtraPad {
-    char mPad[0x10];
-};
+// Element of the list a PoseData owns. It has a constructor, which shows in the array header; its size is unknown.
+struct PoseElement {
+    PoseElement() {}
 
-struct PoseExtraBase {
-    int mField00;
-};
-
-struct PoseExtraOwner : PoseExtraPad, PoseExtraBase {
-    void ReleaseExtra();
-};
-
-struct PoseExtra {
-    char mPad0[8];
-    PoseExtraBase* mField08;
+    int mUnk00;  // +0x00
 };
 
 class PoseData : public CommonData {
@@ -36,7 +27,7 @@ public:
 
 private:
     PoseObj* mPose;
-    PoseExtra* mField1C;
+    atn::SimpleVector<PoseElement>* mField1C;
 };
 
 }  // namespace Event

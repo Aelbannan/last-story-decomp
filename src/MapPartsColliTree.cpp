@@ -1,15 +1,14 @@
 #include "MapPartsColliTree.h"
 #include "MemoryTag.h"
 
-extern "C" const char* fn_8005B9CC(atn::CsvTab* csv);  // next field
 extern "C" int strcmp(const char* lhs, const char* rhs);
 extern "C" char* strstr(const char* haystack, const char* needle);
 
 MapPartsColliTree::MapPartsColliTree(atn::Task* parent, int field48, atn::CsvTab* csv)
     : MapPartsBase(parent, field48) {
-    const char* name = fn_8005B9CC(csv);
+    const char* name = csv->GetNextCell();
     mTree.LoadRequest(name);
-    if (strstr(name, "_bird.") != 0 || strcmp(fn_8005B9CC(csv), "BIRDVIEW") == 0) {
+    if (strstr(name, "_bird.") != 0 || strcmp(csv->GetNextCell(), "BIRDVIEW") == 0) {
         mTree.SetFlags(0x20);
     }
 }

@@ -118,6 +118,10 @@ public:
     CharaStatus();
     virtual ~CharaStatus();
 
+    // The condition is a bit number tested in mUnk0C; the time is in frames.
+    void SetCondition(unsigned int condition, int time);  // 0x8013310C
+    void ClearCondition(unsigned int condition);          // 0x8013322C
+
     int mUnk240;                                 // +0x240
     float mUnk244;                               // +0x244, copy of mHP
     int mUnk248;                                 // +0x248

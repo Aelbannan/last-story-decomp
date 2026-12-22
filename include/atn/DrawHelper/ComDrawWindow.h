@@ -2,18 +2,17 @@
 #ifndef ATN_DRAWHELPER_COMDRAWWINDOW_H
 #define ATN_DRAWHELPER_COMDRAWWINDOW_H
 
+#include "atn/DrawHelper.h"
 #include "atn/IRender.h"
 
 namespace atn {
-namespace DrawHelper {
 
-class ComDrawWindow : public IRender {
+class DrawHelper::ComDrawWindow : public IRender {
 public:
     virtual ~ComDrawWindow();
-    virtual void Render(RenderParam* pParam);
+    virtual void Render(RenderManager* pParam);
 };
 
-}  // namespace DrawHelper
 }  // namespace atn
 
 #endif  // ATN_DRAWHELPER_COMDRAWWINDOW_H

@@ -12,6 +12,14 @@ namespace atn {
 template <typename T, int N>
 class TaskGroup : public static_vector<T, N> {
 public:
+    // Unlike the base, this one ignores tasks that do not fit (0x804CD9E4).
+    void push_back(const T& task) {
+        T item = task;
+        if (!this->full()) {
+            static_vector<T, N>::push_back(item);
+        }
+    }
+
     void SetTaskPause(int pause) {
         for (T* it = this->begin(); it != this->end(); ++it) {
             if (*it != 0) {

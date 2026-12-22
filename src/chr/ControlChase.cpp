@@ -17,7 +17,7 @@ ControlChaseRelease::ControlChaseRelease(CharaTask* owner) : ControlBase(owner) 
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
-    fn_80097C08(&model, 0, 0x86, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, 0x86, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
 
@@ -31,7 +31,7 @@ ControlChaseHold::ControlChaseHold(CharaTask* owner, CharaTask* a) : ControlBase
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
-    fn_80097C08(&model, 0, 0x88, 0.0f, 1, 0, 0.1f, 1);
+    model.SetMotion(0, 0x88, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
 
@@ -45,14 +45,14 @@ ControlChaseReleased::ControlChaseReleased(CharaTask* owner, CharaTask* a) : Con
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
-    fn_80097C08(&model, 0, 0x89, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, 0x89, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
 
 int ControlChaseReleased::VFunc01() {
     int result = 0;
     atn::Model& model = mOwner->mModel;
-    if (model.GetMotionFrame(0) >= fn_80097D7C(&model, 0)) {
+    if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         result = 1;
     }
     return result;

@@ -25,6 +25,8 @@ public:
     virtual void Draw();
     virtual void DeleteCallBack(atn::Task* task);
 
+    static GameBgm* instance_;  // 0x8087F448
+
 private:
     int mField48;
     GameBgmMember mMembers[2];

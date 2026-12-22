@@ -1,20 +1,15 @@
 #include "atn/ColliBase.h"
-#include "atn/ColliSphere.h"
-#include "atn/ColliCapsule.h"
 #include "atn/ColliBox.h"
+#include "atn/ColliCapsule.h"
 #include "atn/ColliObject.h"
+#include "atn/ColliSphere.h"
 #include "atn/ColliTree.h"
-
-namespace atn {
-struct ColliDrawContext;
-}
+#include "atn/DrawHelper.h"
 
 // Covers 0x8004CF34-0x80059660. The collision classes share one source file: their dtors are
 // emitted together at the end (0x800593F4-0x80059660) and their vtables sit in reverse class
 // order at 0x80777588-0x807776C8. Functions that are not written yet are left out.
 extern "C" {
-extern atn::ColliList* lbl_8087EE98;
-extern atn::ColliDrawContext* lbl_8087EEB0;
 extern float lbl_80880960;  // 0.0f
 extern float lbl_80880964;  // 1.0f
 int fn_800523A0(atn::ColliEntry* entry, atn::ColliQuery* query, atn::ColliShape* shape);
@@ -39,12 +34,11 @@ int fn_8005A5AC(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::
 int fn_8005AAD4(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::ColliTreeData* data);
 int fn_8005AD74(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::ColliTreeData* data);
 int fn_8005B05C(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::ColliTreeData* data);
-void fn_80063D3C(atn::ColliDrawContext* context, atn::ColliShape* shape, unsigned int color,
+void fn_80063D3C(atn::DrawHelper* helper, atn::ColliShape* shape, unsigned int color,
                  float radius, float zero, atn::ColliBase* owner);
-void fn_8006471C(atn::ColliDrawContext* context, atn::ColliPoint* start, atn::ColliPoint* end,
+void fn_8006471C(atn::DrawHelper* helper, atn::ColliPoint* start, atn::ColliPoint* end,
                  unsigned int color, float radius, float zero);
 float PSVECMag(const atn::ColliPoint* vec);
-int IsLoading__Q23atn10LoadHandleCFv(atn::LoadHandle* handle);
 atn::ColliObjectData* fn_80472A34(atn::LH_ColliObject* handle);
 atn::ColliTreeData* fn_80472D64(atn::LH_ColliTree* handle);
 }
@@ -111,7 +105,7 @@ int ColliSphere::Collide3(ColliEntry* entry, int count, ColliQuery* query, unsig
 }
 
 void ColliSphere::Update() {
-    fn_80063D3C(lbl_8087EEB0, &mShape, 0xFF00FF00, mShape.mRadius, lbl_80880960, this);
+    fn_80063D3C(atn::DrawHelper::instance_, &mShape, 0xFF00FF00, mShape.mRadius, lbl_80880960, this);
 }
 
 void ColliSphere::GetGridPos(ColliVec* vec) {
@@ -157,7 +151,7 @@ int ColliCapsule::Collide1(ColliEntry* entry, int count, ColliQuery* query, unsi
 }
 
 void ColliCapsule::Update() {
-    fn_8006471C(lbl_8087EEB0, &mShape.mStart, &mShape.mEnd, 0xFF00FF00, mShape.mRadius,
+    fn_8006471C(atn::DrawHelper::instance_, &mShape.mStart, &mShape.mEnd, 0xFF00FF00, mShape.mRadius,
                 lbl_80880960);
 }
 
@@ -234,7 +228,7 @@ int ColliObject::IsLoading() {
     if (mData44 != 0) {
         return 0;
     }
-    if (IsLoading__Q23atn10LoadHandleCFv(&mHandle) != 0) {
+    if (mHandle.IsLoading() != 0) {
         return 1;
     }
     mData44 = fn_80472A34(&mHandle);
@@ -308,7 +302,7 @@ int ColliTree::IsLoading() {
     if (mData44 != 0) {
         return 0;
     }
-    if (IsLoading__Q23atn10LoadHandleCFv(&mHandle) != 0) {
+    if (mHandle.IsLoading() != 0) {
         return 1;
     }
     mData44 = fn_80472D64(&mHandle);

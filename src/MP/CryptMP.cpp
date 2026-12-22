@@ -1,12 +1,13 @@
 #include "MP/CryptMP.h"
 
+#include "MP/ManagerMP.h"
+
+#include "atn/MemoryManager.h"
+
 extern "C" char* memcpy(char* dest, const char* src, unsigned int size);
-extern "C" char* fn_800827E0();
-extern "C" void fn_80083AD4(char* heap, char* ptr);
 extern "C" unsigned short fn_805F8430(const char* data, int length);
 extern "C" unsigned char fn_8050E414(MP::CryptMP* instance, char** cursor, int flag);
 
-extern int lbl_8087F628;
 extern MP::CryptMP* lbl_8087F62C;
 
 namespace atn {
@@ -15,12 +16,12 @@ namespace net {
 Crypt::~Crypt() {
     char* bufferA = mBufferA;
     if (bufferA != 0) {
-        fn_80083AD4(fn_800827E0(), bufferA);
+        atn::MemoryManager::Instance()->Free(bufferA);
         mBufferA = 0;
     }
     char* bufferB = mBufferB;
     if (bufferB != 0) {
-        fn_80083AD4(fn_800827E0(), bufferB);
+        atn::MemoryManager::Instance()->Free(bufferB);
         mBufferB = 0;
     }
 }
@@ -39,12 +40,12 @@ int getCryptZero() {
 CryptMP::~CryptMP() {
     char* sourceBuffer = mSourceBuffer;
     if (sourceBuffer != 0) {
-        fn_80083AD4(fn_800827E0(), sourceBuffer);
+        atn::MemoryManager::Instance()->Free(sourceBuffer);
         mSourceBuffer = 0;
     }
     char* destBuffer = mDestBuffer;
     if (destBuffer != 0) {
-        fn_80083AD4(fn_800827E0(), destBuffer);
+        atn::MemoryManager::Instance()->Free(destBuffer);
         mDestBuffer = 0;
     }
 }

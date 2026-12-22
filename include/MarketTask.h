@@ -1,6 +1,7 @@
 #ifndef MARKETTASK_H
 #define MARKETTASK_H
 
+#include "atn/MindowsScopePtr.h"
 #include "atn/SoundHandle.h"
 #include "atn/Task.h"
 
@@ -26,7 +27,7 @@ private:
     MarketEntry mEntries[30];  // +0x5C
     atn::SoundHandle mSound;     // +0x23C
     int mSoundTimer;             // +0x240, frames left before the sound is stopped
-    atn::Task* mScriptObject244; // +0x244
+    atn::MindowsScopePtr mFolder;  // +0x244
 };
 
 #endif  // MARKETTASK_H

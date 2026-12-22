@@ -2,19 +2,19 @@
 
 #include "GameBgm.h"
 #include "HomingBullet.h"
+#include "atn/RenderConfig.h"
 #include "chr/ControlExtern.h"
 
-extern GameBgm* lbl_8087F448;
 
 namespace chr {
 
 int ControlAttackSetup::VFunc01() {
-    float step = lbl_8087EFA8->mUnk3A4;
+    float step = atn::RenderConfig::instance_->mFrameStep;
     mUnk08 = mUnk08 - step;
     CharaTask* owner = mOwner;
     atn::Model& model = owner->mModel;
-    if (owner->mModel.GetMotionFrame(0) > fn_80097D7C(&model, 0)) {
-        fn_80097C08(&model, 0, 0x174, 0.0f, 1, 0, 0.1f, 1);
+    if (owner->mModel.GetMotionFrame(0) > model.GetMotionEndFrame(0)) {
+        model.SetMotion(0, 0x174, 0.0f, 1, 0, 0.1f, 1);
     }
     return 0;
 }
@@ -43,9 +43,9 @@ atn::Vector3 ControlJumpAttack2::VFunc03() {
     return position;
 }
 
-void ControlMultiAttack::VFunc05() { lbl_8087EFA8->mUnk3A4 = 1.0f; }
+void ControlMultiAttack::VFunc05() { atn::RenderConfig::instance_->mFrameStep = 1.0f; }
 
-void ControlGuardCounter::VFunc05() { lbl_8087EFA8->mUnk3A4 = 1.0f; }
+void ControlGuardCounter::VFunc05() { atn::RenderConfig::instance_->mFrameStep = 1.0f; }
 
 void ControlHitBackBullet::VFunc05() {
     for (int i = 0; i < mUnk1C.size(); i++) {
@@ -56,9 +56,9 @@ void ControlHitBackBullet::VFunc05() {
 void ControlSwapAttack::VFunc05() {}
 
 void ControlAttackLastOne::VFunc05() {
-    lbl_8087EFA8->mUnk3A4 = 1.0f;
-    if (mUnk24 && !mUnk25 && lbl_8087F448 != 0) {
-        fn_8037D49C(lbl_8087F448, 30, lbl_8087F448->mUnkE0);
+    atn::RenderConfig::instance_->mFrameStep = 1.0f;
+    if (mUnk24 && !mUnk25 && GameBgm::instance_ != 0) {
+        fn_8037D49C(GameBgm::instance_, 30, GameBgm::instance_->mUnkE0);
     }
 }
 

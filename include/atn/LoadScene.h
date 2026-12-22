@@ -2,6 +2,7 @@
 #define ATN_LOADSCENE_H
 
 #include "atn/LoadCore.h"
+#include "atn/SimpleArray.h"
 
 namespace gmk {
 struct ItemSlotAnime;
@@ -11,40 +12,7 @@ extern "C" void fn_8004B338(gmk::ItemSlotAnime* entry, int flag);
 extern "C" void __destroy_new_array(gmk::ItemSlotAnime* entries,
                                      void (*destroyEntry)(gmk::ItemSlotAnime*, int));
 
-namespace Event {
-
-class PoseExtraOwner {
-public:
-    unsigned int mPad00[4]; // +0x00..+0x0F
-
-    void ReleaseExtra();
-};
-
-} // namespace Event
-
 namespace atn {
-
-struct SceneExtraInner {
-    unsigned int mWord; // +0x00
-};
-
-struct SceneExtraObject : Event::PoseExtraOwner, SceneExtraInner {
-};
-
-struct SceneExtraHolder {
-    unsigned int mCount;          // +0x00
-    SceneExtraInner* mInner;      // +0x04
-
-    ~SceneExtraHolder() {
-        if (mInner != 0) {
-            if (mInner != 0) {
-                static_cast<SceneExtraObject&>(*mInner).ReleaseExtra();
-            }
-        }
-        mInner = 0;
-        mCount = 0;
-    }
-};
 
 struct SceneEntryHolder {
     unsigned int mCount;              // +0x00
@@ -61,11 +29,18 @@ struct SceneEntryHolder {
 
 class LoadScene : public LoadCore {
 public:
+    // Element of mUnk60, sizeof 0x44, constructor 0x80079044 (called at 0x804778DC).
+    struct Unk60 {
+        Unk60() {}
+
+        unsigned char mUnk00[0x44];  // +0x00
+    };
+
     virtual ~LoadScene();
     virtual void VFunc01();
 
     unsigned int mPad5C;              // +0x5C
-    SceneExtraHolder mExtraHolder;    // +0x60
+    SimpleArray<Unk60> mUnk60;        // +0x60
     SceneEntryHolder mEntryHolder;    // +0x68
 };
 

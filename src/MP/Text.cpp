@@ -10,16 +10,15 @@ extern "C" int GetBuffer__Q23atn9LH_BinaryFv(MP::TextPose*);
 extern "C" int GetSize__Q23atn9LH_BinaryCFv(MP::TextPose*);
 extern "C" void fn_80505FC8(MP::Text*, int, int);
 
-extern Event::PoseExtraOwner* lbl_8087F868;
-extern MP::Text* lbl_8087F86C;
+extern unsigned char* lbl_8087F868;  // allocated with new[]; the element type is unknown
 
 namespace MP {
 
 Text::~Text() {
-    Event::PoseExtraOwner* extra = lbl_8087F868;
+    unsigned char* extra = lbl_8087F868;
     lbl_8087F86C = 0;
     if (extra != 0) {
-        extra->ReleaseExtra();
+        delete[] extra;
         lbl_8087F868 = 0;
     }
     if (&mPose != 0) {

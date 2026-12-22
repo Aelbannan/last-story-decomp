@@ -6,7 +6,7 @@ namespace atn {
 
 class PostFxColorMatrix {
 public:
-    virtual PostFxColorMatrix* Destroy(int flag);
+    virtual ~PostFxColorMatrix();
     virtual int GetObjectType();
     virtual void Render();
     virtual int GetTreeType();

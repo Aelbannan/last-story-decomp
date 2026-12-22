@@ -1,14 +1,14 @@
 #include "atn/D2A_Task.h"
 
+#include "atn/DrawHelper.h"
+
 extern "C" {
 extern atn::D2A_TaskGlobal* lbl_8087F138;
-extern atn::D2A_DrawContext* lbl_8087EEB0;
 extern float lbl_80882C80;
 
 int fn_801F362C(int* field);
 int fn_801EFB00(atn::D2A_Data* data);
 int fn_801EF9B4(atn::D2A_Data* data);
-int IsLoading__Q23atn10LoadHandleCFv(atn::LoadHandle* handle);
 atn::LoadHandle* GetBuffer__Q23atn9LH_BinaryFv(atn::LoadHandle* handle);
 atn::LoadHandle* GetSize__Q23atn9LH_BinaryCFv(atn::LoadHandle* handle);
 void fn_801FFA04(atn::LoadHandle* handle, atn::LoadHandle* other, atn::D2A_Data* data, int* field, int flag);
@@ -26,7 +26,7 @@ bool D2A_Task::Query() {
         mState = 1;
         break;
     case 1:
-        if (IsLoading__Q23atn10LoadHandleCFv(&mHandle) != 0) {
+        if (mHandle.IsLoading() != 0) {
             break;
         }
         if (fn_801F362C(&lbl_8087F138->mField168) != 0) {
@@ -122,8 +122,8 @@ void D2A_Task::Draw() {
     if (mFieldFC.mBits.mFlag30 == 0) {
         return;
     }
-    int saved = lbl_8087EEB0->mFieldA0;
-    lbl_8087EEB0->mFieldA0 = mField108;
+    int saved = atn::DrawHelper::instance_->mUnkA0;
+    atn::DrawHelper::instance_->mUnkA0 = mField108;
     if (mFieldFC.mBits.mFlag27 != 0) {
         if (lbl_8087F138 != 0) {
             lbl_8087F138->mTask1A8 = this;
@@ -138,7 +138,7 @@ void D2A_Task::Draw() {
             lbl_8087F138->mTask1A8 = 0;
         }
     }
-    lbl_8087EEB0->mFieldA0 = saved;
+    atn::DrawHelper::instance_->mUnkA0 = saved;
 }
 
 }  // namespace atn

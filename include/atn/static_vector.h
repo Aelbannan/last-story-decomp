@@ -19,12 +19,11 @@ public:
     T* end() { return &mItems[mSize]; }
     T& operator[](int index) { return mItems[index]; }
 
+    // Does not check the capacity (0x8018374C); the version in LastWorld_tools.rso reports an overflow.
     void push_back(const T& value) {
         T item = value;
-        if (!full()) {
-            new (&mItems[mSize]) T(item);
-            mSize++;
-        }
+        new (&mItems[mSize]) T(item);
+        mSize++;
     }
     void clear() { mSize = 0; }
 

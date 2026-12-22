@@ -6,7 +6,7 @@ namespace atn {
 
 class PostFxMotionBlur {
 public:
-    virtual PostFxMotionBlur* Destroy(int flag);
+    virtual ~PostFxMotionBlur();
     virtual int GetObjectType();
     virtual void Render();
     virtual int GetTreeType();

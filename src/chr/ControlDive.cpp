@@ -1,9 +1,9 @@
 #include "chr/ControlDive.h"
 
+#include "BattleTask.h"
 #include "GameTask.h"
 #include "chr/ControlExtern.h"
 
-extern GameTask* lbl_8087F430;
 
 extern "C" int fn_803C1560(GameTask::Unk10D8* scene, const atn::Vector3& position, int a, int b, int c, float d, int e);
 
@@ -18,15 +18,15 @@ ControlStool::ControlStool(CharaTask* owner) : ControlBase(owner) {
     atn::Model& model = chara->mModel;
     chara->mModel.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
-    fn_80097C08(&model, 0, mOwner->mUnk484[4], 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, mOwner->mUnk484[4], 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
 
 int ControlStool::VFunc01() { return --mUnk08 <= 0; }
 
 void ControlBackStep::VFunc05() {
-    if (lbl_8087F048 != 0) {
-        fn_801065E4(lbl_8087F048, mOwner);
+    if (BattleTask::instance_ != 0) {
+        fn_801065E4(BattleTask::instance_, mOwner);
         mOwner->mPosition = mUnk08;
     }
 }
@@ -36,7 +36,7 @@ int ControlWarp::VFunc01() {
     int result = 0;
     switch (mUnk20) {
     case 0:
-        if (model.GetMotionFrame(0) >= fn_80097D7C(&model, 0)) {
+        if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             model.SetMotionFrame(0, 0.0f);
             mUnk20 = 1;
             mOwner->mPosition = mUnk08;
@@ -44,16 +44,16 @@ int ControlWarp::VFunc01() {
         }
         break;
     case 1:
-        if (model.GetMotionFrame(0) >= fn_80097D7C(&model, 0)) {
+        if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             CharaTask* owner = mOwner;
             if (owner->mPrevCtrlMode == 2) {
-                GameTask::Unk10D8* scene = lbl_8087F430->mUnk10D8;
+                GameTask::Unk10D8* scene = GameTask::instance_->mUnk10D8;
                 mOwner->mAIData.mPointMove.mUnk00 =
                     fn_803C1560(scene, owner->mPosition, fn_80179D44(owner), owner->mAIData.mUnkB4,
                                 owner->mAIData.mPointMove.mUnkA0, -1.0f, 1);
             }
-            if (lbl_8087F048 != 0) {
-                fn_801065E4(lbl_8087F048, mOwner);
+            if (BattleTask::instance_ != 0) {
+                fn_801065E4(BattleTask::instance_, mOwner);
             }
             result = 1;
         }
@@ -63,8 +63,8 @@ int ControlWarp::VFunc01() {
 }
 
 void ControlWarp::VFunc05() {
-    if (lbl_8087F048 != 0) {
-        fn_801065E4(lbl_8087F048, mOwner);
+    if (BattleTask::instance_ != 0) {
+        fn_801065E4(BattleTask::instance_, mOwner);
     }
 }
 

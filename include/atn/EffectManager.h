@@ -3,6 +3,7 @@
 #define ATN_EFFECTMANAGER_H
 
 #include "atn/Color.h"
+#include "atn/IRender.h"
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 
@@ -13,20 +14,11 @@ class EfpFile;
 class ModelBase;
 class ModelInstance;
 
-struct EffectManagerDebugGlobal {
-    char mPad[4];
-};
-
-class EffectManagerField48 {
-public:
-    virtual void VFunc();
-};
-
 struct EffectManagerMember4C {
     char mPad[0x64];
 };
 
-class EffectManager : public atn::Task, public EffectManagerField48 {
+class EffectManager : public atn::Task, public IRender {
 public:
     virtual ~EffectManager();
     virtual int GetObjectType();
@@ -69,5 +61,8 @@ public:
 };
 
 }  // namespace atn
+
+// Sets the key and group of the effects that the next Play calls create. Its name is unknown.
+extern "C" void fn_80232B7C(const atn::Task* key, int group);
 
 #endif  // ATN_EFFECTMANAGER_H

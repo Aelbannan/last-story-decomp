@@ -6,7 +6,6 @@ public:
 };
 
 extern "C" int strcmp(const char* left, const char* right);
-extern "C" void ReleaseExtra__Q25Event14PoseExtraOwnerFv(char* ptr);
 namespace detail {
 
 template <class T>
@@ -17,7 +16,7 @@ struct default_delete {
 template <class T>
 struct default_delete<T[]> {
     T* ptr;
-    void operator()(T* p) const { ReleaseExtra__Q25Event14PoseExtraOwnerFv(p); }
+    void operator()(T* p) const { delete[] p; }
 };
 
 }  // namespace detail
@@ -73,7 +72,7 @@ extern "C" DeleterBlock* dtor_8001A3A4(DeleterBlock* block, int flag) {
     if (block != 0) {
         char* ptr = block->ptr;
         if (ptr != 0) {
-            ReleaseExtra__Q25Event14PoseExtraOwnerFv(ptr);
+            delete[] ptr;
         }
         if (flag > 0) {
             delete block;

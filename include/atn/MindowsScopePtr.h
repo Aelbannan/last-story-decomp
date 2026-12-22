@@ -2,21 +2,7 @@
 #ifndef ATN_MINDOWSSCOPEPTR_H
 #define ATN_MINDOWSSCOPEPTR_H
 
-#include "atn/MindowsFolder.h"
-
-namespace atn {
-class Mindows;
-}
-
-// The atn::Mindows singleton. The RSO name is atn::Mindows::instance_; symbols.txt still has this one.
-namespace gmk {
-extern atn::Mindows* gShakeCameraScriptObject;
-}
-
-// MindowsFolder::AddFolder in the RSO; symbols.txt still has this name.
-extern "C" atn::MindowsFolder* GetScriptObject__3gmkFPQ23atn4TaskPc(atn::MindowsFolder* parent, const char* name);
-
-extern "C" void DeleteParam__Q23atn7MindowsFPQ23atn13MindowsCommon(atn::Mindows*, atn::MindowsCommon* param);
+#include "atn/Mindows.h"
 
 namespace atn {
 
@@ -26,18 +12,25 @@ class MindowsScopePtr {
 public:
     MindowsScopePtr() : mFolder(0) {}
     ~MindowsScopePtr() {
-        if (mFolder != 0 && gmk::gShakeCameraScriptObject != 0) {
-            DeleteParam__Q23atn7MindowsFPQ23atn13MindowsCommon(gmk::gShakeCameraScriptObject, mFolder);
+        if (mFolder != 0 && Mindows::instance_ != 0) {
+            Mindows::instance_->DeleteParam(mFolder);
         }
     }
 
-    // Inlined at every use. Returns the stored folder, creating it first if there is none.
-    MindowsFolder* CreateFolder(const char* name);
+    // Adds a folder to the root of the menu; inlined at every use. Returns 0 if nothing was created
+    // (0x804A21C0 in MarketTask::Query).
+    MindowsFolder* CreateFolder(const char* name) {
+        if (mFolder == 0 && Mindows::instance_ != 0) {
+            mFolder = Mindows::instance_->mRoot.AddFolder(name);
+            return mFolder;
+        }
+        return 0;
+    }
 
     // The same with a parent folder; inlined in the gimmicks. Returns 0 if nothing was created.
     MindowsFolder* CreateFolder(MindowsFolder* parent, const char* name) {
-        if (mFolder == 0 && parent != 0 && gmk::gShakeCameraScriptObject != 0) {
-            mFolder = GetScriptObject__3gmkFPQ23atn4TaskPc(parent, name);
+        if (mFolder == 0 && parent != 0 && Mindows::instance_ != 0) {
+            mFolder = parent->AddFolder(name);
             return mFolder;
         }
         return 0;

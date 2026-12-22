@@ -15,12 +15,6 @@
 #include "boost/function.h"
 
 namespace atn {
-class ModelBase;
-}
-
-extern "C" int fn_80092814(const atn::ModelBase* model, const char* name, int lod);  // node number of a node name
-
-namespace atn {
 
 class ModelChunk;
 class ModelInstance;
@@ -87,9 +81,9 @@ public:
     ModelBase(unsigned int attributes);
     virtual ~ModelBase();                          // slot 0, 0x8008A76C
     virtual int VFunc01();                         // slot 1, 0x80099F68: returns 0
-    virtual void Render(RenderParam* pParam);      // slot 2, 0x8008E304
-    virtual int VFunc03();                         // slot 3, 0x8008FA24
-    virtual void VFunc04(RenderParam* pParam);     // slot 4, 0x8008D6C0
+    virtual void Render(RenderManager* pParam);      // slot 2, 0x8008E304
+    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const RenderFrustum* frustum, AABB* box);  // slot 3, 0x8008FA24
+    virtual void VFunc04(RenderManager* pParam);     // slot 4, 0x8008D6C0
     virtual void VFunc05();                        // slot 5, 0x800902BC: empty
     virtual int VFunc06();                         // slot 6, 0x8008B96C: returns 0; Model: is a motion loading
     virtual void VFunc07();                        // slot 7, 0x8008B974: empty; Model: allocates motion buffers
@@ -102,11 +96,12 @@ public:
 
     void LoadRequest(const char* name, const char* arg1);  // 0x8008AD4C
     int IsLoading();                                        // 0x8008B140
+    int GetNodeNoByName(const char* name, int lodNo) const;  // 0x80092814, -1 if there is none
     void DrawRegister();                                    // 0x8008CD60: queues the model in the RenderManager
 
     // Inlined at every use; the name is descriptive. Null if the model has no such node.
     const Matrix3x4* GetNodeMatrix(const char* name) const {
-        int nodeNo = fn_80092814(this, name, 0);
+        int nodeNo = GetNodeNoByName(name, 0);
         return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo];
     }
 

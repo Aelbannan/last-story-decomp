@@ -20,14 +20,7 @@ void PoseData::Release() {
         Release__Q23atn10LoadHandleFv(mPose);
         delete mPose;
         mPose = 0;
-        PoseExtra* extra = mField1C;
-        if (extra != 0) {
-            if (extra->mField08 != 0) {
-                PoseExtraOwner* owner = static_cast<PoseExtraOwner*>(extra->mField08);
-                owner->ReleaseExtra();
-            }
-            delete extra;
-        }
+        delete mField1C;
         mField1C = 0;
     }
 }

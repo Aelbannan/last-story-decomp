@@ -19,17 +19,17 @@ ControlGmkCoffinOpening::ControlGmkCoffinOpening(CharaTask* owner, const atn::Ve
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
-    fn_80097C08(&model, 0, 0x231, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, 0x231, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
 
 int ControlGmkCoffinOpening::VFunc01() {
     if (mUnk08 == 0) {
         atn::Model& model = mOwner->mModel;
-        if (model.GetMotionFrame(0) >= fn_80097D7C(&model, 0)) {
+        if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             model.mUnk34C = 1;
             model.mMotionSets[0].mUnk20 = 1.0f;
-            fn_80097C08(&model, 0, 0x232, 0.0f, 1, 0, 0.1f, 1);
+            model.SetMotion(0, 0x232, 0.0f, 1, 0, 0.1f, 1);
             model.SetMotionSpeed(0, 1.0f);
             mUnk08 = 1;
         }
@@ -47,16 +47,16 @@ ControlGmkCoffinOpen::ControlGmkCoffinOpen(CharaTask* owner, const atn::Vector3&
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
     if (a != 0) {
-        fn_80097C08(&model, 0, 0x234, 0.0f, 0, 0, 0.1f, 1);
+        model.SetMotion(0, 0x234, 0.0f, 0, 0, 0.1f, 1);
     } else {
-        fn_80097C08(&model, 0, 0x233, 0.0f, 0, 0, 0.1f, 1);
+        model.SetMotion(0, 0x233, 0.0f, 0, 0, 0.1f, 1);
     }
     model.SetMotionSpeed(0, 1.0f);
 }
 
 int ControlGmkCoffinOpen::VFunc01() {
     atn::Model& model = mOwner->mModel;
-    return model.GetMotionFrame(0) >= fn_80097D7C(&model, 0);
+    return model.GetMotionFrame(0) >= model.GetMotionEndFrame(0);
 }
 
 ControlGmkTrapBat::ControlGmkTrapBat(CharaTask* owner, float damage) : ControlBase(owner), mUnk08(damage) {
@@ -65,7 +65,7 @@ ControlGmkTrapBat::ControlGmkTrapBat(CharaTask* owner, float damage) : ControlBa
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
-    fn_80097C08(&model, 0, 0x236, 0.0f, 1, 0, 0.1f, 1);
+    model.SetMotion(0, 0x236, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
 
@@ -80,7 +80,7 @@ int ControlGmkTrapBat::VFunc01() {
 
 int ControlGmkBreakArmor::VFunc01() {
     atn::Model& model = mOwner->mModel;
-    if (model.GetMotionFrame(0) >= fn_80097D7C(&model, 0)) {
+    if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         return 1;
     }
     if ((float)__fabs(model.GetMotionFrame(0) - 18.0f) < FLT_EPSILON) {

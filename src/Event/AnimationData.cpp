@@ -1,8 +1,8 @@
 #include "Event/AnimationData.h"
 
+#include "atn/D2A_Task.h"
+
 extern "C" void fn_8006AD24(Event::String*, Event::String*);
-extern "C" Event::AnimationObject* D3CreateModel__3atnFPQ23atn7D3AnimePci(
-    Event::CommonOwner*, const char*, int);
 
 extern const char lbl_8073E780[];
 
@@ -15,7 +15,7 @@ void AnimationData::load() {
         String suffix(lbl_8073E780 + 1);
         fn_8006AD24(&name, &suffix);
     }
-    mObject = D3CreateModel__3atnFPQ23atn7D3AnimePci(owner, name.c_str(), 0);
+    mObject = atn::D2A_Task::SetTask(owner, name.c_str(), 0);
     mType = 1;
     mObject->SetTaskPause(1);
 }
@@ -32,9 +32,9 @@ void AnimationData::release() {
 }
 
 int AnimationData::check() const {
-    if (mType == 1 && (mObject->mFlags & 2) == 2) {
+    if (mType == 1 && mObject->IsQueriedTask()) {
         mObject->SetTaskPause(0);
-        mObject->mFlags |= 4;
+        mObject->FreezeTask();
         return 1;
     }
     return 0;

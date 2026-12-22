@@ -1,8 +1,9 @@
 #include "atn/TextureCompositeCopy.h"
+#include "atn/GraphicsDevice.h"
+#include "atn/RenderManager.h"
+#include "atn/TextureComposite.h"
 #include "atn/TextureCompositeCopyAlpha.h"
 #include "atn/TextureCompositeMaskIntensitySingle.h"
-#include "atn/TextureComposite.h"
-struct GxContext {};
 struct TexColor {
     unsigned char r;
     unsigned char g;
@@ -11,8 +12,6 @@ struct TexColor {
 };
 
 extern "C" {
-extern GxContext* lbl_8087EEE0;
-extern GxContext* lbl_8087EFB4;
 extern float lbl_8088120C;
 extern float lbl_80881210;  // 0.25f  // 255.0f
 void GXSetNumTexGens(unsigned int num);
@@ -33,8 +32,8 @@ void GXSetTevOrder(unsigned int stage, unsigned int texCoordGen, unsigned int te
 void GXSetTevDirect(unsigned int stage);
 void GXSetZMode(unsigned int enable, unsigned int func, unsigned int update);
 void GXSetBlendMode(unsigned int type, unsigned int srcFactor, unsigned int dstFactor, unsigned int op);
-void fn_800763FC(GxContext* context, atn::TextureObject* texture, int mode);
-void fn_800BFB70(GxContext* context);
+void fn_800763FC(atn::GraphicsDevice* device, atn::TextureObject* texture, int mode);
+void fn_800BFB70(atn::RenderManager* manager);
 }
 
 namespace atn {
@@ -70,7 +69,7 @@ void TextureCompositeCopy::Execute() {
     GXSetTevSwapModeTable(1, 0, 1, 2, 3);
     GXSetTevSwapModeTable(2, 0, 1, 2, 3);
     GXSetTevSwapModeTable(3, 0, 1, 2, 3);
-    fn_800763FC(lbl_8087EEE0, mTexture, 0);
+    fn_800763FC(atn::GraphicsDevice::instance_, mTexture, 0);
     GXSetTexCoordGen2(0, 1, 4, 60, 0, 125);
     GXSetTevKColor(
         0, MakeTexColor((unsigned char)(int)(lbl_8088120C * mColorA),
@@ -87,7 +86,7 @@ void TextureCompositeCopy::Execute() {
     GXSetTevDirect(0);
     GXSetZMode(0, 3, 0);
     GXSetBlendMode(0, 4, 5, 3);
-    fn_800BFB70(lbl_8087EFB4);
+    fn_800BFB70(atn::RenderManager::instance_);
 }
 TextureCompositeCopyAlpha::~TextureCompositeCopyAlpha() {}
 
@@ -97,7 +96,7 @@ void TextureCompositeCopyAlpha::Execute() {
     GXSetNumTevStages(1);
     GXSetNumIndStages(0);
     GXSetTevSwapModeTable(0, 3, 3, 3, 3);
-    fn_800763FC(lbl_8087EEE0, mTexture, 0);
+    fn_800763FC(atn::GraphicsDevice::instance_, mTexture, 0);
     GXSetTexCoordGen2(0, 1, 4, 60, 0, 125);
     GXSetTevKColor(
         0, MakeTexColor((unsigned char)(int)(lbl_8088120C * mColorA),
@@ -114,7 +113,7 @@ void TextureCompositeCopyAlpha::Execute() {
     GXSetTevDirect(0);
     GXSetZMode(0, 3, 0);
     GXSetBlendMode(0, 4, 5, 3);
-    fn_800BFB70(lbl_8087EFB4);
+    fn_800BFB70(atn::RenderManager::instance_);
     GXSetTevSwapModeTable(0, 0, 1, 2, 3);
 }
 TextureCompositeMaskIntensitySingle::~TextureCompositeMaskIntensitySingle() {}
@@ -124,11 +123,11 @@ void TextureCompositeMaskIntensitySingle::Execute() {
     GXSetNumChans(0);
     GXSetNumTevStages(5);
     GXSetNumIndStages(0);
-    fn_800763FC(lbl_8087EEE0, mMaskTexture, 0);
+    fn_800763FC(atn::GraphicsDevice::instance_, mMaskTexture, 0);
     GXSetTexCoordGen2(0, 1, 4, 60, 0, 125);
-    fn_800763FC(lbl_8087EEE0, mTexture, 1);
+    fn_800763FC(atn::GraphicsDevice::instance_, mTexture, 1);
     GXSetTexCoordGen2(1, 1, 4, 60, 0, 125);
-    fn_800763FC(lbl_8087EEE0, mIntensityTexture, 2);
+    fn_800763FC(atn::GraphicsDevice::instance_, mIntensityTexture, 2);
     GXSetTexCoordGen2(2, 1, 4, 60, 0, 125);
     float maskColor[4];
     maskColor[3] = mMaskColorA * lbl_80881210;
@@ -194,13 +193,14 @@ void TextureCompositeMaskIntensitySingle::Execute() {
     GXSetTevDirect(4);
     GXSetZMode(0, 3, 0);
     GXSetBlendMode(1, 4, 5, 3);
-    fn_800BFB70(lbl_8087EFB4);
+    fn_800BFB70(atn::RenderManager::instance_);
 }
 
-int TextureComposite::GetTreeType() {
+int TextureComposite::VFunc03(const Matrix3x4* matrix, const Vector3* position, const RenderFrustum* frustum,
+                              AABB* box) {
     return 1;
 }
 
-void TextureComposite::Update() {}
+void TextureComposite::VFunc04(RenderManager* render) {}
 
 }  // namespace atn

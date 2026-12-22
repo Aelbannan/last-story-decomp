@@ -18,27 +18,6 @@ class ModelBase;
 
 namespace Event {
 
-// std::string: the bytes and the three methods below are MSL basic_string<char>, which has no header here yet.
-// symbols.txt still names the methods after this class.
-struct ActorNameString {
-    union {
-        int mWord0;
-        unsigned char mLength;
-        char mInlineA[4];
-    };
-    union {
-        int mCapacity;
-        char mInlineB[4];
-    };
-    union {
-        char* mPtr;
-        char mInlineC[4];
-    };
-    int GetLength();
-    char* GetAt(int index);
-    bool Equals(const char* other);
-};
-
 // The Event::Puppeteer<T> field read here. Puppeteer.h has no members yet.
 struct ActorPuppeteerView : public atn::Task {
     union {
@@ -75,7 +54,7 @@ public:
 
 private:
     CommonOwner* mOwner;                    // +0x004, the owning Event::Sequence
-    ActorNameString mName;                  // +0x008
+    String mName;                           // +0x008
     int mUnk14;                             // +0x014
     unsigned int mUnk18;                    // +0x018, flag bits
     ActorPuppeteerView* mObject;            // +0x01C, a Puppeteer in states 1, 3 and 7

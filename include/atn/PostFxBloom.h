@@ -6,7 +6,7 @@ namespace atn {
 
 class PostFxBloom {
 public:
-    virtual PostFxBloom* Destroy(int flag);
+    virtual ~PostFxBloom();
     virtual int GetObjectType();
     virtual void Render();
     virtual int GetTreeType();

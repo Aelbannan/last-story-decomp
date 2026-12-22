@@ -2,12 +2,7 @@
 #define ATN_D2A_COMMON_H
 
 #include "atn/D2ARect.h"
-
-namespace Event {
-struct PoseExtraOwner {
-    void ReleaseExtra();
-};
-} // namespace Event
+#include "atn/SimpleVector.h"
 
 namespace atn {
 
@@ -33,7 +28,7 @@ struct D2AOutTransform {
 };
 struct D2ACurve;
 
-struct D2APartNode : public Event::PoseExtraOwner {
+struct D2APartNode {
     unsigned int mField00;   // +0x00
     unsigned int mField04;   // +0x04
     unsigned char* mField08; // +0x08
@@ -46,12 +41,6 @@ struct D2ADataList {
     D2APartNode** mPtr;         // +0x14
 };
 
-struct D2ADataVec {
-    unsigned int mCount;     // +0x00
-    unsigned int mCapacity;  // +0x04
-    D2APartNode** mPtr;      // +0x08
-};
-
 class D2A_Common;
 
 typedef void (*D2ADrawCallback)(D2A_Common* common, D2AColor* color, D2AColor* optColor);
@@ -59,22 +48,13 @@ typedef void (*D2ADrawCallback)(D2A_Common* common, D2AColor* color, D2AColor* o
 struct D2ACommonData {
     unsigned char mPad00[0x10];    // +0x00
     D2ADataList mList10;           // +0x10
-    D2ADataVec mVec28;             // +0x28
+    SimpleVector<D2APartNode*> mVec28;  // +0x28
     unsigned char mPad34[0x0C];    // +0x34
-    D2ADataVec mVec40;             // +0x40
+    SimpleVector<D2APartNode*> mVec40;  // +0x40
     unsigned char mPad4C[0x10];    // +0x4C
     float mField5C;                // +0x5C
     unsigned char mPad60[0x40];    // +0x60
     D2ADrawCallback mCallback;     // +0xA0
-};
-
-struct D2ADrawGlobalSub {
-    unsigned char mPad00[0x10]; // +0x00
-};
-
-struct D2ADrawGlobal {
-    unsigned char mPad00[0x10];    // +0x00
-    D2ADrawGlobalSub mField10;     // +0x10
 };
 
 class D2A_Common {
@@ -125,6 +105,5 @@ public:
 
 } // namespace atn
 
-extern atn::D2ADrawGlobal* lbl_8087EEB0;
 
 #endif // ATN_D2A_COMMON_H

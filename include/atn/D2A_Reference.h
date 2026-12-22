@@ -2,29 +2,16 @@
 #define ATN_D2A_REFERENCE_H
 
 #include "atn/D2A_Common.h"
-
+#include "atn/SimpleArray.h"
 
 namespace atn {
-
-struct D2AReferencePart {
-    int mField00;                    // +0x00
-    Event::PoseExtraOwner* mExtra;   // +0x04
-
-    ~D2AReferencePart() {
-        if (mExtra != 0) {
-            mExtra->ReleaseExtra();
-        }
-        mExtra = 0;
-        mField00 = 0;
-    }
-};
 
 class D2A_Reference : public D2A_Common {
 public:
     virtual ~D2A_Reference();
     virtual void Draw();
 
-    D2AReferencePart mPart; // +0x12C
+    SimpleArray<unsigned char> mUnk12C; // +0x12C, element type unknown (no constructor)
 };
 
 } // namespace atn

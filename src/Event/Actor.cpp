@@ -29,7 +29,6 @@ struct ActorModelResourceView {
 extern "C" {
 void fn_8014F4FC(CharaTask* chara, int arg0, int arg1);
 int fn_8014FAD0(CharaTask* chara);
-int IsLoading__Q23atn9ModelBaseFv(atn::Model* model);
 PlayerManager* fn_8000D9E8();
 PlayerTask* fn_8000D9F0(PlayerManager* manager);
 Event::ActorPuppeteerView* fn_8000DDA0(Event::CommonOwner* owner, PlayerTask* player);
@@ -54,11 +53,11 @@ extern char lbl_8072F924[];
 namespace Event {
 void Actor::vfunc0() {
     CommonOwner* owner = GetChara();
-    if (mName.GetLength() == 0 || mName.Equals(lbl_8072F924 + 0x39)) {
+    if (mName.length() == 0 || mName == lbl_8072F924 + 0x39) {
         mState = 6;
         return;
     }
-    if (mName.Equals(lbl_8072F924 + 0x40)) {
+    if (mName == lbl_8072F924 + 0x40) {
         mState = 7;
         mObject = fn_8000DDA0(owner, fn_8000D9F0(fn_8000D9E8()));
         ActorModelResourceView* resource = fn_8000DD04(fn_8000DD0C(fn_8000DE3C(mObject)));
@@ -78,8 +77,8 @@ void Actor::vfunc0() {
         }
         return;
     }
-    int secondChar = mName.GetAt(1)[0];
-    int firstChar = mName.GetAt(0)[0];
+    int secondChar = mName[1];
+    int firstChar = mName[0];
     unsigned short prefix = (firstChar << 8) | secondChar;
     char idText[0x20];
     char subIdText[0x20];
@@ -87,14 +86,14 @@ void Actor::vfunc0() {
     memset(subIdText, 0, 0x20);
     char* dst = idText;
     int dstIndex = 0;
-    for (int i = 2; i < mName.GetLength(); i++) {
-        if (mName.GetAt(i)[0] >= '0' && mName.GetAt(i)[0] <= '9') {
-            dst[dstIndex++] = mName.GetAt(i)[0];
-        } else if (mName.GetAt(i)[0] == '.') {
+    for (int i = 2; i < mName.length(); i++) {
+        if (mName[i] >= '0' && mName[i] <= '9') {
+            dst[dstIndex++] = mName[i];
+        } else if (mName[i] == '.') {
             dst[dstIndex] = 0;
             dst = subIdText;
             dstIndex = 0;
-        } else if (mName.GetAt(i)[0] != '_') {
+        } else if (mName[i] != '_') {
             return;
         }
     }
@@ -133,33 +132,23 @@ CommonOwner* Actor::GetChara() {
     return mOwner;
 }
 
-int ActorNameString::GetLength() {
-    if (((unsigned int)mWord0 >> 31) == 0) {
-        return mLength & 0x7F;
-    }
-    return mCapacity;
-}
-
-char* ActorNameString::GetAt(int index) {
-    char* base = ((unsigned int)mWord0 >> 31) == 0 ? &mInlineA[1] : mPtr;
-    return base + index;
-}
+}  // namespace Event
 
 static inline const unsigned int& MinLength(const unsigned int& a, const unsigned int& b) {
     return b < a ? b : a;
 }
 
-bool ActorNameString::Equals(const char* other) {
+bool std::detail::_NPString::operator==(const char* other) const {
     unsigned int otherLength = strlen(other);
-    unsigned int count = GetLength();
+    unsigned int count = length();
     const char* data;
     unsigned int thisLength;
-    if (((unsigned int)mWord0 >> 31) == 0) {
-        data = &mInlineA[1];
-        thisLength = mLength & 0x7F;
+    if ((mHeap.flags >> 31) == 0) {
+        data = mInline.buffer;
+        thisLength = mInline.lengthByte & 0x7F;
     } else {
-        data = mPtr;
-        thisLength = mCapacity;
+        data = mHeap.data;
+        thisLength = mHeap.length;
     }
     unsigned int length = MinLength(thisLength, count);
     int result = memcmp(data, other, MinLength(length, otherLength));
@@ -174,6 +163,8 @@ bool ActorNameString::Equals(const char* other) {
     }
     return result == 0;
 }
+
+namespace Event {
 
 void Actor::vfunc1() {
     int flag = (mOwner->mFlags >> 26) & 1;
@@ -222,7 +213,7 @@ int Actor::vfunc2() {
         }
         break;
     case 3:
-        if (IsLoading__Q23atn9ModelBaseFv(mObject->mModel) != 0) {
+        if (mObject->mModel->IsLoading() != 0) {
             return 0;
         }
         break;

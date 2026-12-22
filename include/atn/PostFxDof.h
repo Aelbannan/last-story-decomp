@@ -6,7 +6,7 @@ namespace atn {
 
 class PostFxDof {
 public:
-    virtual PostFxDof* Destroy(int flag);
+    virtual ~PostFxDof();
     virtual int GetObjectType();
     virtual void Render();
     virtual int GetTreeType();

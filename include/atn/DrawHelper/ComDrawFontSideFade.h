@@ -2,18 +2,17 @@
 #ifndef ATN_DRAWHELPER_COMDRAWFONTSIDEFADE_H
 #define ATN_DRAWHELPER_COMDRAWFONTSIDEFADE_H
 
+#include "atn/DrawHelper.h"
 #include "atn/IRender.h"
 
 namespace atn {
-namespace DrawHelper {
 
-class ComDrawFontSideFade : public IRender {
+class DrawHelper::ComDrawFontSideFade : public IRender {
 public:
     virtual ~ComDrawFontSideFade();
-    virtual void Render(RenderParam* pParam);
+    virtual void Render(RenderManager* pParam);
 };
 
-}  // namespace DrawHelper
 }  // namespace atn
 
 #endif  // ATN_DRAWHELPER_COMDRAWFONTSIDEFADE_H

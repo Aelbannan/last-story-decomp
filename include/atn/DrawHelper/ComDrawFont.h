@@ -2,18 +2,17 @@
 #ifndef ATN_DRAWHELPER_COMDRAWFONT_H
 #define ATN_DRAWHELPER_COMDRAWFONT_H
 
+#include "atn/DrawHelper.h"
 #include "atn/IRender.h"
 
 namespace atn {
-namespace DrawHelper {
 
-class ComDrawFont : public IRender {
+class DrawHelper::ComDrawFont : public IRender {
 public:
     virtual ~ComDrawFont();
-    virtual void Render(RenderParam* pParam);
+    virtual void Render(RenderManager* pParam);
 };
 
-}  // namespace DrawHelper
 }  // namespace atn
 
 #endif  // ATN_DRAWHELPER_COMDRAWFONT_H

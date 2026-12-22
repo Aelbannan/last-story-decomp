@@ -2,18 +2,17 @@
 #ifndef ATN_DRAWHELPER_COMDRAWTEXTURE_H
 #define ATN_DRAWHELPER_COMDRAWTEXTURE_H
 
+#include "atn/DrawHelper.h"
 #include "atn/IRender.h"
 
 namespace atn {
-namespace DrawHelper {
 
-class ComDrawTexture : public IRender {
+class DrawHelper::ComDrawTexture : public IRender {
 public:
     virtual ~ComDrawTexture();
-    virtual void Render(RenderParam* pParam);
+    virtual void Render(RenderManager* pParam);
 };
 
-}  // namespace DrawHelper
 }  // namespace atn
 
 #endif  // ATN_DRAWHELPER_COMDRAWTEXTURE_H

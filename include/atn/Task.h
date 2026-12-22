@@ -24,7 +24,7 @@ public:
     void FreezeTask() { mFlags |= 4; }
     void MeltTask() { mFlags &= ~4; }
     bool IsFreezeTask() const { return (mFlags & 4) == 4; }
-    bool IsQueriedTask() const;
+    bool IsQueriedTask() const { return (mFlags & 2) == 2; }
     bool IsChildTaskAllQueried();
     void SetTaskPause(int pause);
     unsigned int GetFlags() const { return mFlags; }

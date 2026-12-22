@@ -2,18 +2,26 @@
 #ifndef CHR_CONTROL_SHOOT_H
 #define CHR_CONTROL_SHOOT_H
 
+#include "atn/Vector3.h"
 #include "chr/ControlBase.h"
+#include "db/Database.h"
 
 namespace chr {
 
 // Vtable 0x80782008.
 class ControlShoot : public ControlBase {
 public:
+    // 0x801C7918, creates the object with this skill id and these two vectors.
+    ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& a, const atn::Vector3& b);
+
     virtual int VFunc01();  // slot 1, 0x801C815C
 
 private:
-    int mUnk08[7];  // +0x08, not recovered
-    int mUnk24;     // +0x24, motion to return to
+    const db::Skill* mSkill;  // +0x08, looked up by id
+    atn::Vector3 mUnk0C;      // +0x0C
+    atn::Vector3 mUnk18;      // +0x18
+    int mUnk24;               // +0x24, motion to return to
+    int mUnk28;               // +0x28, 1 at first
 };
 
 }  // namespace chr

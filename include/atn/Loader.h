@@ -1,22 +1,28 @@
-// Auto-generated scaffold for atn::Loader
-// primary vtable: 0x8078FB78  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_ATN_LOADER
-#define SCAFFOLD_ATN_LOADER
+#ifndef ATN_LOADER_H
+#define ATN_LOADER_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
 namespace atn {
-class Loader : public atn::TaskBase {
+
+// File loader thread, sizeof 0x4048. Primary vtable 0x8078FB78. Only the member used so far is listed.
+class Loader : public Task {
 public:
-    // candidate method names: FreeFile, LoadFileSystem, Order, OutputLog, ReadFile, SetNowLoading, UnloadFileSystem
-    virtual void vfunc0();  // slot 0 0x8046D9B0
-    virtual void vfunc1();  // slot 1 0x8046DD5C
-    virtual void vfunc2();  // slot 2 0x8046DD60
-    virtual void vfunc3();  // slot 3 0x8046E058
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    virtual ~Loader();           // slot 0 0x8046D9B0
+    virtual bool Query();        // slot 1 0x8046DD5C
+    virtual void LoopExecute();  // slot 2 0x8046DD60
+    virtual void Draw();         // slot 3 0x8046E058
+
+    char* ReadFile(const char* name, int* size, int arg2);  // 0x8046DC5C
+    void FreeFile(void* buffer);                            // 0x8046DD20
+
+    static Loader* sInstance;  // 0x8087F518
+
+    unsigned char mUnk0048[0x3E94];  // +0x0048: unknown
+    int mUnk3EDC;                    // +0x3EDC: set when a core file is no longer referenced
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_LOADER
+#endif  // ATN_LOADER_H

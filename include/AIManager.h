@@ -2,11 +2,8 @@
 #define AIMANAGER_H
 
 #include "atn/LoadHandle.h"
+#include "atn/MindowsScopePtr.h"
 #include "atn/Task.h"
-
-namespace atn {
-class MindowsCommon;
-}
 
 class AIManager : public atn::Task {
 public:
@@ -68,7 +65,9 @@ private:
     unsigned char mReserved424[0x68]; // +0x424
     EntryArray mArray48C;             // +0x48C
     unsigned char mReserved7D0[0xC];  // +0x7D0
-    atn::MindowsCommon* mParam7DC;    // +0x7DC
+    atn::MindowsScopePtr mFolder;     // +0x7DC
 };
+
+extern AIManager* lbl_8087EE68;  // the original name is unknown
 
 #endif  // AIMANAGER_H

@@ -1,5 +1,7 @@
 #include "atn/LH_Model.h"
 
+#include "atn/Loader.h"
+
 extern "C" char* strstr(const char* text, const char* needle);
 extern "C" int strlen(const char* text);
 extern "C" char* memcpy(char* dest, const char* src, unsigned int count);
@@ -11,7 +13,6 @@ class Loader;
 } // namespace atn
 
 extern "C" atn::LoadCore* fn_80475F20(atn::Loader* loader, const char* name, int flag);
-extern "C" atn::Loader* lbl_8087F518;
 extern "C" char lbl_80755F30[];
 
 namespace atn {
@@ -34,7 +35,7 @@ void LH_Model::VFunc01(const char* name) {
         targetName = nameBuffer;
     }
     Release();
-    mCore = fn_80475F20(lbl_8087F518, targetName, 1);
+    mCore = fn_80475F20(atn::Loader::sInstance, targetName, 1);
 }
 
 } // namespace atn

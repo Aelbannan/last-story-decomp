@@ -1,4 +1,5 @@
 #include "Event/BehaviorGesture.h"
+#include "atn/Pad.h"
 #include "atn/Vector3.h"
 
 using atn::Vector3;
@@ -63,8 +64,6 @@ struct ActorEntry {
 
 extern "C" ActorEntry* fn_805381A4__Q25Event6ActionFv(BehaviorParam* param);
 extern "C" ActorList* fn_805381CC__Q25Event6ActionFv(BehaviorParam* param);
-extern "C" ActorEntry* fn_800A555C(ActorEntry* owner, int mode, int id);
-extern "C" ActorEntry* lbl_8087EF70;
 extern "C" void fn_800119C0(ActorEntry* entry, int arg1, float time, float arg3, int value,
                             int arg5, int arg6, int count, int arg8, int arg9, int arg10);
 
@@ -106,8 +105,7 @@ int BehaviorGesture::vfunc0(BehaviorParam* param) {
     int ids[4] = { GetParamInt(param, 0), GetParamInt(param, 2), GetParamInt(param, 4), GetParamInt(param, 6) };
     int values[4] = { GetParamInt(param, 1), GetParamInt(param, 3), GetParamInt(param, 5), GetParamInt(param, 7) };
     for (int i = 0; i < 4; i++) {
-        ActorEntry* obj = fn_800A555C(lbl_8087EF70, 0, ids[i]);
-        if (obj != (ActorEntry*)0) {
+        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, static_cast<atn::Pad::Key>(ids[i]))) {
             fn_800119C0(found, 0, 1.0f, 0.0f, values[i], 0, 0, 10, 0, 0, 1);
         }
     }

@@ -4,6 +4,8 @@
 #include "atn/Color.h"
 #include "atn/EffectManager.h"
 #include "atn/IRender.h"
+#include "atn/RenderManager.h"
+#include "atn/SE.h"
 #include "atn/Scene.h"
 #include "atn/SoundHandle.h"
 #include "atn/SoundManager.h"
@@ -27,23 +29,17 @@ struct MapAttrParam {
 };
 
 extern "C" {
-extern atn::RenderParam* lbl_8087EFB4;
-extern atn::SoundManager* lbl_8087EFE8;
-extern atn::ColliList* lbl_8087EE98;
 
 const ColliAttrParam* fn_8020B1E0(int attrId);
 int fn_8020B208(const char* seType);
 int fn_8020B27C(const char* effType);
 const MapAttrParam* fn_8021771C(int mapId, int b, int c);
 atn::Sphere fn_80094F98(const atn::ModelBase* model);
-atn::Scene* fn_800C122C(atn::RenderParam* param, atn::Sphere sphere);
+atn::Scene* fn_800C122C(atn::RenderManager* param, atn::Sphere sphere);
 int fn_800928B0(const atn::ModelBase* model, unsigned int nodeCrc, int lodNo);
 unsigned int fn_80179D44(const CharaTask* chara);
 int fn_8004ED34(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* start,
                 const atn::Vector3* end, unsigned int mask, const atn::ColliBase* ignore, int flag);
-void fn_80232B7C(const atn::Task* owner, int group);
-atn::SoundHandle fn_800C344C(const char* name, float volume, const atn::Vector3* position, int a, int b);
-void fn_800CB688(atn::SoundHandle* sound, float value, int frame);
 }
 
 // Appended to the sound name, indexed by the side argument of PlaySe.
@@ -52,7 +48,7 @@ static const char* const sideNames[] = {"", "_L", "_R"};
 ColliAttrManager* ColliAttrManager::instance_;
 
 static inline const atn::Scene* GetModelScene(const atn::ModelBase& model) {
-    return model.mScene == 0 ? lbl_8087EFB4->mScene : model.mScene;
+    return model.mScene == 0 ? atn::RenderManager::instance_->mScene : model.mScene;
 }
 
 static inline unsigned int ToByte(float value) {
@@ -188,7 +184,7 @@ void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, u
                                const atn::Vector3& offset) {
     atn::Vector3 position;
     atn::Vector3 rotation = chara->mRotation;
-    atn::RenderParam* render = lbl_8087EFB4;
+    atn::RenderManager* render = atn::RenderManager::instance_;
     const atn::Scene* scene = fn_800C122C(render, fn_80094F98(&chara->mModel));
     unsigned int argb = ToArgb(scene->mUnk02C);
 
@@ -239,9 +235,9 @@ void ColliAttrManager::PlaySe(const char* name, const CharaTask* chara, int useN
                 sprintf(sideName, "%s%s", seName, sideNames[side]);
                 seName = sideName;
             }
-            atn::SoundHandle sound = fn_800C344C(seName, volume, &position, 0, -1);
-            if (lbl_8087EFE8 != 0) {
-                fn_800CB688(&sound, lbl_8087EFE8->GetRandomPitch(), 0);
+            atn::SoundHandle sound = atn::SE::Play(seName, position, volume, 0, -1);
+            if (atn::SoundManager::instance_ != 0) {
+                sound.SetPitch(atn::SoundManager::instance_->GetRandomPitch(), 0);
             }
         }
     }

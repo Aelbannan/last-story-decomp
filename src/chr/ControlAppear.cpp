@@ -14,7 +14,7 @@ ControlAppearEnd::ControlAppearEnd(CharaTask* owner, int motionNo, float frame) 
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
-    fn_80097C08(&model, 0, motionNo, frame, 0, 0, 0.1f, 1);
+    model.SetMotion(0, motionNo, frame, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
 
@@ -23,7 +23,7 @@ int ControlAppearEnd::VFunc01() {
     float b = 1.0f;
     atn::Vector3 rotation(mOwner->mRotation);
     atn::Model& model = mOwner->mModel;
-    if (model.GetMotionFrame(0) >= fn_80097D7C(&model, 0)) {
+    if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         return 1;
     }
     mOwner->ControlActionSub(a, rotation, b, 0);
@@ -50,9 +50,9 @@ int ControlAppearSkelton::VFunc01() {
             atn::Model& model = mOwner->mModel;
             model.mUnk34C = 1;
             model.mMotionSets[0].mUnk20 = 1.0f;
-            fn_80097C08(&model, 0, 0x2E, 1.0f, 0, 0, 0.1f, 1);
+            model.SetMotion(0, 0x2E, 1.0f, 0, 0, 0.1f, 1);
             model.SetMotionSpeed(0, -1.0f);
-            model.SetMotionFrame(0, fn_80097D7C(&model, 0));
+            model.SetMotionFrame(0, model.GetMotionEndFrame(0));
             mUnk08++;
         } else {
             mUnk0C--;

@@ -1,5 +1,7 @@
 #include "Arms.h"
 
+#include "GameTask.h"
+
 struct PlayEffectGlobal {
     unsigned char mPad0[0xB8];
     int mFieldB8;
@@ -22,19 +24,11 @@ struct EffectVec4 {
     float mW;
 };
 
-struct Global5590Thing;
-
-struct Global5590Owner {
-    unsigned char mPad0[0x5590];
-    Global5590Thing* mField5590;
-};
-
 extern "C" {
 extern PlayEffectGlobal* instance___Q23atn13EffectManager;
-extern Global5590Owner* lbl_8087F430;
 void GroupClear__Q23atn13EffectManagerFPCviUi(
     PlayEffectGlobal* effect, unsigned char* common, int arg0, int arg1);
-void fn_80570A78(Global5590Thing* arg0, char* arg1);
+void fn_80570A78(GameTask::Unk5590* arg0, char* arg1);
 extern Pmf lbl_80766768;
 extern Pmf lbl_807773B4;
 extern float lbl_80880858;
@@ -47,12 +41,6 @@ void PlayEfp__Q23atn13EffectManagerFRCQ23atn7EfpFilePCQ23atn9ModelBasePCQ23atn13
 
 char* fn_80044394(Arms* arms) {
     return arms->mVtable;
-}
-
-void fn_8004476C(Arms* arms, int arg0, int arg1) {
-    arms->mField04 = arg0;
-    arms->mField08 = arg1;
-    arms->mField0C = 0;
 }
 
 void fn_80044BB0(Arms* arms) {
@@ -167,9 +155,9 @@ void fn_80044E0C(Arms* arms, int arg) {
         instance___Q23atn13EffectManager, &arms->mField10, 0, arg);
     instance___Q23atn13EffectManager->mFieldB8 = 0;
     arms->mField2A0 = 0;
-    if (lbl_8087F430 != 0) {
-        if (lbl_8087F430->mField5590 != 0) {
-            fn_80570A78(lbl_8087F430->mField5590, arms->mField29C);
+    if (GameTask::instance_ != 0) {
+        if (GameTask::instance_->mUnk5590 != 0) {
+            fn_80570A78(GameTask::instance_->mUnk5590, arms->mField29C);
         }
     }
 }

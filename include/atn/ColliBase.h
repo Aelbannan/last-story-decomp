@@ -89,6 +89,7 @@ public:
 
     unsigned int GetFlags() const { return mFlags; }
     void SetFlags(unsigned int flags) { mFlags |= flags; }
+    Task* GetOwner() const { return mOwner; }
     void SetOwner(Task* owner) { mOwner = owner; }
     void SetAttribute(int attribute) { mData.mField04 = attribute; }
     void ClearFlags(unsigned int flags) { mFlags &= ~flags; }
@@ -104,4 +105,8 @@ protected:
 };
 
 }  // namespace atn
+
+// The one ColliList; the original pointer name is unknown.
+extern atn::ColliList* lbl_8087EE98;
+
 #endif  // ATN_COLLIBASE_H

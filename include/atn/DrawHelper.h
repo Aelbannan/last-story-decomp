@@ -1,0 +1,39 @@
+#pragma once
+#ifndef ATN_DRAWHELPER_H
+#define ATN_DRAWHELPER_H
+
+namespace atn {
+
+// Draws text and simple shapes, sizeof 0x504. The nested classes are the queued commands (see atn/DrawHelper/).
+// Only the members used so far are listed.
+class DrawHelper {
+public:
+    class ComDrawColliObject;
+    class ComDrawColliTree;
+    class ComDrawD3TextureMask;
+    class ComDrawFont;
+    class ComDrawFontSideFade;
+    class ComDrawLine;
+    class ComDrawTexture;
+    class ComDrawTextureAdd;
+    class ComDrawTextureMask;
+    class ComDrawTextureMaskMono;
+    class ComDrawTextureMono;
+    class ComDrawWindow;
+
+    void DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color, bool arg7,
+                  int arg8, float arg9, bool arg10);  // 0x800616C0
+    void DrawFontU(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color, bool arg7,
+                   int arg8, float arg9, bool arg10, int arg11, float arg12, float arg13,
+                   unsigned int arg14);  // 0x80061824
+
+    static DrawHelper* instance_;  // 0x8087EEB0
+
+    unsigned char mUnk00[0x10];  // +0x00: unknown
+    unsigned char mUnk10[0x90];  // +0x10: starts with an object passed to 0x8005E3E4
+    int mUnkA0;                  // +0xA0: set by atn::D2A_Task::Draw while it draws
+};
+
+}  // namespace atn
+
+#endif  // ATN_DRAWHELPER_H

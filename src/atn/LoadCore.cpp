@@ -1,23 +1,13 @@
 #include "atn/LoadCore.h"
 
 #include "atn/Crc.h"
-
-struct StringSink {
-    unsigned char mPad00[4];
-};
-
-struct LoaderState {
-    unsigned char mPad00[0x3EDC];
-    int mField3EDC; // +0x3EDC
-};
+#include "atn/ErrorMessage.h"
+#include "atn/Loader.h"
 
 extern "C" unsigned int strlen(const char* str);
 extern "C" char* memcpy(char* dst, const char* src, unsigned int size);
-extern "C" void fn_800698DC(StringSink* sink, const char* name);
-extern "C" void fn_8046DD20(LoaderState* loader, char* buffer);
+extern "C" void fn_800698DC(atn::ErrorMessage* message, const char* name);
 
-extern "C" LoaderState* lbl_8087F518;
-extern "C" StringSink* lbl_8087EEB8;
 
 namespace atn {
 
@@ -37,7 +27,7 @@ LoadCore::LoadCore(const char* name) : mState(1), mFlag05(0) {
 LoadCore::~LoadCore() {
     if (mBuffer != 0) {
         if (mFlag58 == 0) {
-            fn_8046DD20(lbl_8087F518, mBuffer);
+            atn::Loader::sInstance->FreeFile(mBuffer);
         }
     }
     mBuffer = 0;
@@ -51,15 +41,15 @@ void LoadCore::AddRef() {
 void LoadCore::Release() {
     mRefCount--;
     if (mRefCount == 0) {
-        lbl_8087F518->mField3EDC = 1;
+        atn::Loader::sInstance->mUnk3EDC = 1;
     }
 }
 
 void LoadCore::SetState(int state) {
     mState = state;
     if (mState == 4) {
-        if (lbl_8087EEB8 != 0) {
-            fn_800698DC(lbl_8087EEB8, mName);
+        if (atn::ErrorMessage::instance_ != 0) {
+            fn_800698DC(atn::ErrorMessage::instance_, mName);
         }
     }
 }
@@ -67,7 +57,7 @@ void LoadCore::SetState(int state) {
 void LoadCore::Clear() {
     if (mBuffer != 0) {
         if (mFlag58 == 0) {
-            fn_8046DD20(lbl_8087F518, mBuffer);
+            atn::Loader::sInstance->FreeFile(mBuffer);
         }
     }
     mBuffer = 0;

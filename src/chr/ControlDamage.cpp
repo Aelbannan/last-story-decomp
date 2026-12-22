@@ -3,18 +3,17 @@
 #include <boost/bind.hpp>
 
 #include "MP/Manager2.h"
+#include "atn/RenderConfig.h"
 #include "chr/ControlExtern.h"
-
-extern MP::Manager2* lbl_8087F610;
 
 namespace chr {
 
 int ControlDamage::VFunc01() {
-    float step = lbl_8087EFA8->mUnk3A4;
+    float step = atn::RenderConfig::instance_->mFrameStep;
     mUnk14 = mUnk14 - step;
     atn::Model& model = mOwner->mModel;
     int result = 0;
-    if ((model.GetMotionFrame(0) >= fn_80097D7C(&model, 0) && mOwner->mUnk574.y > -0.01f) || mUnk14 <= 0.0f) {
+    if ((model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) && mOwner->mUnk574.y > -0.01f) || mUnk14 <= 0.0f) {
         result = 1;
     }
     fn_8013CB68(mOwner, 0.0f, mUnk08, mOwner->mMoveSpeed, 0);
@@ -22,11 +21,11 @@ int ControlDamage::VFunc01() {
 }
 
 int ControlGuard::VFunc01() {
-    float step = lbl_8087EFA8->mUnk3A4;
+    float step = atn::RenderConfig::instance_->mFrameStep;
     mUnk18 = mUnk18 - step;
     atn::Model& model = mOwner->mModel;
     int result = 0;
-    if ((model.GetMotionFrame(0) >= fn_80097D7C(&model, 0) && mOwner->mUnk574.y > -0.01f) || mUnk18 <= 0.0f) {
+    if ((model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) && mOwner->mUnk574.y > -0.01f) || mUnk18 <= 0.0f) {
         result = 1;
     }
     fn_8013CB68(mOwner, 0.0f, mUnk08, mOwner->mMoveSpeed, 0);
@@ -35,7 +34,7 @@ int ControlGuard::VFunc01() {
 
 int ControlAvoid::VFunc01() {
     int result = 0;
-    if (mOwner->mModel.GetMotionFrame(0) >= fn_80097D7C(&mOwner->mModel, 0) && mOwner->mUnk574.y > -0.01f) {
+    if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0) && mOwner->mUnk574.y > -0.01f) {
         result = 1;
     }
     fn_8013CB68(mOwner, 0.0f, mUnk08, mOwner->mMoveSpeed, 0);
@@ -50,7 +49,7 @@ int ControlKnockdown::fn_801AE41C() {
     switch (mUnk18) {
     case 0: {
         int result = 0;
-        if (model.GetMotionFrame(0) >= fn_80097D7C(&model, 0) && mOwner->mUnk574.y > -0.01f) {
+        if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) && mOwner->mUnk574.y > -0.01f) {
             result = 1;
         }
         return result;
@@ -77,7 +76,7 @@ void ControlKnockdown::VFunc05() {
 
 int ControlGetUp::VFunc01() {
     int result = 0;
-    if (mOwner->mModel.GetMotionFrame(0) >= fn_80097D7C(&mOwner->mModel, 0)) {
+    if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0)) {
         result = 1;
         if (mOwner->mType == 0 && lbl_8087F610 != 0 && lbl_8087F610->mMode540 != 2) {
             fn_804DA694(lbl_8087F610);
@@ -127,7 +126,7 @@ void ControlRevivalSkelton::VFunc05() { mOwner->mColliCapsule.SetFlags(1); }
 int ControlFallDead::fn_801AF81C() {
     int result = 0;
     atn::Model& model = mOwner->mModel;
-    if (mUnk08 == 2 && model.GetMotionFrame(0) >= fn_80097D7C(&model, 0)) {
+    if (mUnk08 == 2 && model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         result = 1;
     }
     return result;
@@ -139,13 +138,13 @@ int ControlDamageLastOne::fn_801B0260() {
     case 10:
     case 12: {
         int result = 0;
-        if (model.mMotionSets[0].mMotionNo == 0x30 && model.GetMotionFrame(0) >= fn_80097D7C(&model, 0)) {
+        if (model.mMotionSets[0].mMotionNo == 0x30 && model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             result = 1;
         }
         return result;
     }
     }
-    return model.GetMotionFrame(0) >= fn_80097D7C(&model, 0);
+    return model.GetMotionFrame(0) >= model.GetMotionEndFrame(0);
 }
 
 // The original destructors are implicit and come out with the vtable. These classes have no vtable

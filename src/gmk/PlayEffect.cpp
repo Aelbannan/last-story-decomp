@@ -3,13 +3,10 @@
 #include "MemoryTag.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
+#include "atn/SE.h"
 
 #include <string.h>
 
-extern "C" char* fn_8005B9CC(atn::CsvTab*);
-extern "C" int fn_8005BBF8(atn::CsvTab*);
-extern "C" void fn_80232B7C(const atn::Task* key, int group);
-extern "C" atn::SoundHandle fn_800C344C(const char*, float, const atn::Vector3*, int, int);
 
 
 namespace gmk {
@@ -85,41 +82,41 @@ void PlayEffect::Slot6() {
     char* token;
 
     do {
-        token = fn_8005B9CC(&csv);
+        token = csv.GetNextCell();
         if (token[0] != ';') {
             if (strcmp(token, "MODEL") == 0) {
                 mModel = new (MEMORY_TAG_12, "", "", 0) atn::Model(8, 0x20);
-                mModel->LoadRequest(fn_8005B9CC(&csv), 0);
+                mModel->LoadRequest(csv.GetNextCell(), 0);
                 fn_803EC7A0(mModel, &csv);
             } else if (strcmp(token, "EFF") == 0) {
                 for (int i = 0; i < 2; i++) {
-                    if (strlen(fn_8005B9CC(&csv)) != 0) {
-                        mItems[i].mEff.LoadRequest(csv.mBuffer1);
+                    if (strlen(csv.GetNextCell()) != 0) {
+                        mItems[i].mEff.LoadRequest(csv.mCell);
                     }
                 }
             } else if (strcmp(token, "EFP") == 0) {
                 for (int i = 0; i < 2; i++) {
-                    if (strlen(fn_8005B9CC(&csv)) != 0) {
-                        mItems[i].mEfp.LoadRequest(csv.mBuffer1);
+                    if (strlen(csv.GetNextCell()) != 0) {
+                        mItems[i].mEfp.LoadRequest(csv.mCell);
                     }
                 }
             } else if (strcmp(token, "SE") == 0) {
                 for (int i = 0; i < 2; i++) {
-                    mItems[i].mName = fn_8005B9CC(&csv);
+                    mItems[i].mName = csv.GetNextCell();
                 }
             } else if (strcmp(token, "FLAG") == 0) {
-                token = fn_8005B9CC(&csv);
+                token = csv.GetNextCell();
                 while (token[0] != 0) {
                     if (strcmp(token, "EFF_REFLECT") == 0) {
                         mFlags16C |= 1;
                     }
-                    token = fn_8005B9CC(&csv);
+                    token = csv.GetNextCell();
                 }
             } else if (strcmp(token, "INIT") == 0) {
-                mField170 = (strcmp(fn_8005B9CC(&csv), "ON") == 0) ? 3 : 1;
+                mField170 = (strcmp(csv.GetNextCell(), "ON") == 0) ? 3 : 1;
             }
         }
-    } while (fn_8005BBF8(&csv));
+    } while (csv.NextLine());
 }
 
 void PlayEffect::Slot8() {
@@ -164,7 +161,7 @@ void PlayEffect::UpdateEffect(int mode) {
     if (mode == 0) {
         atn::EffectManager::instance_->mUnkB8 = 0;
     }
-    atn::SoundHandle sound = fn_800C344C(elem->mName.c_str(), 1.0f, &mPosition, 0, -1);
+    atn::SoundHandle sound = atn::SE::Play(elem->mName.c_str(), mPosition, 1.0f, 0, -1);
     if (mode == 0) {
         mSound = sound;
     }

@@ -1,10 +1,12 @@
 #include "atn/D2A_Frame.h"
 
+#include "atn/DrawHelper.h"
+
 extern "C" int fn_801EDC78(atn::D2A_Common* common);
 extern "C" void fn_801ED928(atn::D2A_Common* common, atn::D2ARect* rect, atn::D2AColor* color,
                             atn::D2AParam* param, atn::D2AOutTransform* outTransform);
-extern "C" void fn_8005E3E4(atn::D2ADrawGlobal* global, unsigned int color,
-                            atn::D2ADrawGlobalSub* globalSub, float x, float y, float z, float w,
+extern "C" void fn_8005E3E4(atn::DrawHelper* helper, unsigned int color,
+                            unsigned char* globalSub, float x, float y, float z, float w,
                             float h, float field0, float field1, float field2, float field3,
                             int paramInt, int one);
 
@@ -48,7 +50,7 @@ void D2A_Frame::Draw() {
     D2AParam param;
     unsigned int packedColor;
     unsigned int packedCopy;
-    D2ADrawGlobalSub* globalSub;
+    unsigned char* globalSub;
 
     rect.mField00 = 0.0f;
     rect.mField04 = 0.0f;
@@ -69,60 +71,60 @@ void D2A_Frame::Draw() {
     copyColor.mField0C = outTransform.mField14 * color.mField0C;
     packedColor = PackColor(&color);
     packedCopy = PackColor(&copyColor);
-    globalSub = &lbl_8087EEB0->mField10;
+    globalSub = atn::DrawHelper::instance_->mUnk10;
 
-    fn_8005E3E4(lbl_8087EEB0, packedColor, globalSub, rect.mField00, rect.mField04,
+    fn_8005E3E4(atn::DrawHelper::instance_, packedColor, globalSub, rect.mField00, rect.mField04,
                 rect.mField10, rect.mField08, rect.mField0C, 0.0f, 0.0f, 1.0f, 1.0f,
                 param.mField04, 1);
 
     if (mMode0E == 1) {
-        fn_8005E3E4(lbl_8087EEB0, packedCopy, globalSub,
+        fn_8005E3E4(atn::DrawHelper::instance_, packedCopy, globalSub,
                     rect.mField00 + outTransform.mField00, rect.mField04 + outTransform.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, 0.0f, 0.0f, 1.0f, 1.0f,
                     param.mField04, 1);
     } else if (mMode0E == 2) {
-        fn_8005E3E4(lbl_8087EEB0, packedCopy, globalSub,
+        fn_8005E3E4(atn::DrawHelper::instance_, packedCopy, globalSub,
                     rect.mField00 + outTransform.mField00, rect.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, 0.0f, 0.0f, 1.0f, 1.0f,
                     param.mField04, 1);
-        fn_8005E3E4(lbl_8087EEB0, packedCopy, globalSub, rect.mField00,
+        fn_8005E3E4(atn::DrawHelper::instance_, packedCopy, globalSub, rect.mField00,
                     rect.mField04 + outTransform.mField04, 0.001f + rect.mField10, rect.mField08,
                     rect.mField0C, 0.0f, 0.0f, 1.0f, 1.0f, param.mField04, 1);
-        fn_8005E3E4(lbl_8087EEB0, packedCopy, globalSub,
+        fn_8005E3E4(atn::DrawHelper::instance_, packedCopy, globalSub,
                     rect.mField00 - outTransform.mField00, rect.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, 0.0f, 0.0f, 1.0f, 1.0f,
                     param.mField04, 1);
-        fn_8005E3E4(lbl_8087EEB0, packedCopy, globalSub, rect.mField00,
+        fn_8005E3E4(atn::DrawHelper::instance_, packedCopy, globalSub, rect.mField00,
                     rect.mField04 - outTransform.mField04, 0.001f + rect.mField10, rect.mField08,
                     rect.mField0C, 0.0f, 0.0f, 1.0f, 1.0f, param.mField04, 1);
     } else if (mMode0E == 3) {
-        fn_8005E3E4(lbl_8087EEB0, packedCopy, globalSub,
+        fn_8005E3E4(atn::DrawHelper::instance_, packedCopy, globalSub,
                     rect.mField00 + outTransform.mField00, rect.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, 0.0f, 0.0f, 1.0f, 1.0f,
                     param.mField04, 1);
-        fn_8005E3E4(lbl_8087EEB0, packedCopy, globalSub, rect.mField00,
+        fn_8005E3E4(atn::DrawHelper::instance_, packedCopy, globalSub, rect.mField00,
                     rect.mField04 + outTransform.mField04, 0.001f + rect.mField10, rect.mField08,
                     rect.mField0C, 0.0f, 0.0f, 1.0f, 1.0f, param.mField04, 1);
-        fn_8005E3E4(lbl_8087EEB0, packedCopy, globalSub,
+        fn_8005E3E4(atn::DrawHelper::instance_, packedCopy, globalSub,
                     rect.mField00 - outTransform.mField00, rect.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, 0.0f, 0.0f, 1.0f, 1.0f,
                     param.mField04, 1);
-        fn_8005E3E4(lbl_8087EEB0, packedCopy, globalSub, rect.mField00,
+        fn_8005E3E4(atn::DrawHelper::instance_, packedCopy, globalSub, rect.mField00,
                     rect.mField04 - outTransform.mField04, 0.001f + rect.mField10, rect.mField08,
                     rect.mField0C, 0.0f, 0.0f, 1.0f, 1.0f, param.mField04, 1);
-        fn_8005E3E4(lbl_8087EEB0, packedCopy, globalSub,
+        fn_8005E3E4(atn::DrawHelper::instance_, packedCopy, globalSub,
                     rect.mField00 + outTransform.mField00, rect.mField04 + outTransform.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, 0.0f, 0.0f, 1.0f, 1.0f,
                     param.mField04, 1);
-        fn_8005E3E4(lbl_8087EEB0, packedCopy, globalSub,
+        fn_8005E3E4(atn::DrawHelper::instance_, packedCopy, globalSub,
                     rect.mField00 + outTransform.mField00, rect.mField04 - outTransform.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, 0.0f, 0.0f, 1.0f, 1.0f,
                     param.mField04, 1);
-        fn_8005E3E4(lbl_8087EEB0, packedCopy, globalSub,
+        fn_8005E3E4(atn::DrawHelper::instance_, packedCopy, globalSub,
                     rect.mField00 - outTransform.mField00, rect.mField04 - outTransform.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, 0.0f, 0.0f, 1.0f, 1.0f,
                     param.mField04, 1);
-        fn_8005E3E4(lbl_8087EEB0, packedCopy, globalSub,
+        fn_8005E3E4(atn::DrawHelper::instance_, packedCopy, globalSub,
                     rect.mField00 - outTransform.mField00, rect.mField04 + outTransform.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, 0.0f, 0.0f, 1.0f, 1.0f,
                     param.mField04, 1);

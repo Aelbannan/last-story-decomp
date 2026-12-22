@@ -5,11 +5,8 @@
 
 #include <string.h>
 
-extern "C" char* fn_8005B9CC(atn::CsvTab*);
-extern "C" int fn_8005BBF8(atn::CsvTab*);
 extern "C" gmk::RainDropsTask* fn_8049CDBC(gmk::RainDrops*, int, atn::CsvTab*);
 extern "C" void fn_800B2180(unsigned char*);
-extern "C" void fn_80232B7C(const atn::Task* key, int group);
 
 namespace gmk {
 
@@ -87,14 +84,14 @@ void RainDrops::Slot6() {
     char* token;
 
     do {
-        token = fn_8005B9CC(&csv);
+        token = csv.GetNextCell();
         if (token[0] != ';') {
             if (strcmp(token, "EFP") == 0) {
                 index++;
                 if (index >= 9) {
                     index = 8;
                 }
-                mEfps[index].LoadRequest(fn_8005B9CC(&csv));
+                mEfps[index].LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "RAINDROPS") == 0) {
                 mTasks[index] = fn_8049CDBC(this, 8, &csv);
                 mTasks[index]->SetTaskPause(1);
@@ -103,7 +100,7 @@ void RainDrops::Slot6() {
                 }
             }
         }
-    } while (fn_8005BBF8(&csv));
+    } while (csv.NextLine());
 }
 
 int RainDrops::ScriptTrigger(ScriptParam* param) {

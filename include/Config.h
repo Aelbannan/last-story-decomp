@@ -19,7 +19,9 @@ public:
     int mUnk030;                   // +0x030, frame rate: times in seconds are multiplied by it
     unsigned char mUnk034[0x40];   // +0x034
     int mUnk074;                   // +0x074, gimmicks print their debug name while it is set
-    unsigned char mUnk078[0x11C];  // +0x078
+    unsigned char mUnk078[0xFC];   // +0x078
+    int mUnk174;                   // +0x174, 0x805602B0 changes a volume while it is 3 or more
+    unsigned char mUnk178[0x1C];   // +0x178
     int mUnk194;                   // +0x194
     unsigned char mUnk198[0x1C];   // +0x198
     char mUnk1B4[4];               // +0x1B4, sequence unit name (real length unknown)

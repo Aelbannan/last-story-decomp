@@ -2,13 +2,12 @@
 #include "GimmickCommon.h"
 
 extern "C" {
-extern GimmickManager* lbl_8087F4A0;
 GimmickCommon* fn_80435CE4(GimmickManager* parent, int id, int flag);
 GimmickCommon* fn_804093B4(GimmickManager* parent, int id, int flag);
 }
 
 GimmickManager::~GimmickManager() {
-    lbl_8087F4A0 = 0;
+    GimmickManager::instance_ = 0;
 }
 
 bool GimmickManager::Query() {

@@ -1,10 +1,8 @@
 #ifndef ATN_NET_PACKETPACK_H
 #define ATN_NET_PACKETPACK_H
 
+#include "atn/MemoryManager.h"
 #include "std/list.h"
-
-extern "C" char* fn_800827E0();
-extern "C" void fn_80083AD4(char* heap, char* ptr);
 
 namespace atn {
 namespace net {
@@ -22,11 +20,11 @@ struct PacketPackBuffers {
 
     void Release() {
         if (mBufferA != 0) {
-            fn_80083AD4(fn_800827E0(), mBufferA);
+            atn::MemoryManager::Instance()->Free(mBufferA);
             mBufferA = 0;
         }
         if (mBufferB != 0) {
-            fn_80083AD4(fn_800827E0(), mBufferB);
+            atn::MemoryManager::Instance()->Free(mBufferB);
             mBufferB = 0;
         }
     }

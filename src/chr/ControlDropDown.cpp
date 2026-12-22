@@ -11,7 +11,7 @@ int ControlDropDownQuadruped::VFunc01() {
     float a = 0.0f;
     float b = 1.6f;
     atn::Model& model = mOwner->mModel;
-    if (mOwner->mModel.GetMotionFrame(0) >= fn_80097D7C(&model, 0)) {
+    if (mOwner->mModel.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         CharaTask* owner = mOwner;
         if (owner->mType == 2 || owner->mType == 3) {
             owner->mPrevSkill = owner->mSkill;

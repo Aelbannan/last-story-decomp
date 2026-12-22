@@ -10,13 +10,13 @@ namespace chr {
 // Vtable 0x8077E588.
 class ControlThrownAway : public ControlBase {
 public:
-    ControlThrownAway(CharaTask* owner, CharaTask::UnkF1C* a, int b);  // 0x80199348
+    ControlThrownAway(CharaTask* owner, const atn::Matrix3x4* a, int b);  // 0x80199348
     virtual ~ControlThrownAway();  // slot 0, 0x801993EC
     virtual int VFunc01();  // slot 1, 0x80199450
     virtual atn::Vector3 VFunc03();  // slot 3, 0x80199760
 
 private:
-    CharaTask::UnkF1C* mUnk08;  // +0x08, stored in the owner while thrown
+    const atn::Matrix3x4* mUnk08;  // +0x08, stored in the owner while thrown
     int mUnk0C;                 // +0x0C
 };
 

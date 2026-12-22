@@ -2,7 +2,6 @@
 
 extern "C" {
 void fn_80089AD4(atn::ModelMaterialSet* set);
-void fn_8016E970(atn::Task* task, int mode);
 int fn_80219544(int key);
 }
 
@@ -65,7 +64,7 @@ template <>
 void CharaManager<PlayerTask>::VFunc05() {
     PlayerTask* task = mHead;
     while (task != 0) {
-        fn_8016E970(task, 2);
+        task->SetControlMode(2);
         task->SetTaskPause(0);
         task = task->GetNext();
     }
@@ -203,7 +202,7 @@ template <>
 void CharaManager<EnemyTask>::VFunc05() {
     EnemyTask* task = mHead;
     while (task != 0) {
-        fn_8016E970(task, 2);
+        task->SetControlMode(2);
         task->SetTaskPause(0);
         task = task->GetNext();
     }
@@ -302,7 +301,7 @@ template <>
 void CharaManager<NpcTask>::VFunc05() {
     NpcTask* task = mHead;
     while (task != 0) {
-        fn_8016E970(task, 2);
+        task->SetControlMode(2);
         task->SetTaskPause(0);
         task = task->GetNext();
     }

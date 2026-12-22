@@ -5,35 +5,50 @@
 
 namespace atn {
 
+// Splits a text file into cells. The member names and the template arguments (character type, separator,
+// carriage return, quote) come from LastWorld_tools.rso: GetNextCell__Q23atn18CsvBase<c,9,13,34>Fv.
+template <typename T, T Separator, T CarriageReturn, T Quote>
 class CsvBase {
 public:
-    CsvBase(const char* str, unsigned int len) {
+    CsvBase(const T* str, unsigned int len) {
         mString = 0;
         mLength = 0;
         mPosition = 0;
-        mField630 = 0;
-        memset(mBuffer1, 0, 0x400);
-        memset(mDelimiters, 0, 0x20);
-        Init(str, len);
+        mUnk630 = 0;
+        memset(mCell, 0, 0x400);
+        memset(mTrimStr, 0, 0x20);
+        SetData(str, len);
     }
 
-    virtual void Init(const char* str, unsigned int len);
+    // <c,9,13,34>: 0x8004476C
+    virtual void SetData(const T* str, unsigned int len) {
+        mString = str;
+        mLength = len;
+        mPosition = 0;
+    }
 
-    const char* mString;         // +0x04
-    unsigned int mLength;        // +0x08
-    unsigned int mPosition;      // +0x0C
-    char mBuffer1[0x400];        // +0x10
-    char mBuffer2[0x200];        // +0x410
-    char mDelimiters[0x20];      // +0x610
-    int mField630;               // +0x630
+    T* GetNextCell();                 // returns mCell; <c,44,13,34>: 0x8005B3CC, <c,9,13,34>: 0x8005B9CC
+    int NextLine();                   // 0 at the end; <c,44,13,34>: 0x8005B5F8, <c,9,13,34>: 0x8005BBF8
+    void SetTrimStr(const T* str);    // <c,44,13,34>: 0x8005B6E8, <c,9,13,34>: 0x8005BCE8
+
+    const T* mString;        // +0x04
+    unsigned int mLength;    // +0x08
+    unsigned int mPosition;  // +0x0C
+    T mCell[0x600];          // +0x10, only 0x400 bytes are cleared
+    T mTrimStr[0x20];        // +0x610, characters removed from the ends of a cell
+    int mUnk630;             // +0x630
 };
 
-// CsvBase<c,9,13,34>::SetTrimStr in the RSO: copies the string to mDelimiters.
-extern "C" void fn_8005BCE8(CsvBase* csv, const char* str);
-
-class CsvTab : public CsvBase {
+// Comma-separated file, used by the db tables. The class name is in the RSO; that it is this instance is inferred.
+class Csv : public CsvBase<char, ',', '\r', '"'> {
 public:
-    CsvTab(const char* str, unsigned int len) : CsvBase(str, len) { fn_8005BCE8(this, "\t"); }
+    Csv(const char* str, unsigned int len) : CsvBase<char, ',', '\r', '"'>(str, len) {}
+};
+
+// Tab-separated file, used by the gimmicks and the map parts.
+class CsvTab : public CsvBase<char, '\t', '\r', '"'> {
+public:
+    CsvTab(const char* str, unsigned int len) : CsvBase<char, '\t', '\r', '"'>(str, len) { SetTrimStr("\t"); }
 };
 
 }  // namespace atn

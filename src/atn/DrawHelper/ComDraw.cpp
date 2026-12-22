@@ -10,12 +10,7 @@
 #include "atn/DrawHelper/ComDrawTextureMaskMono.h"
 #include "atn/DrawHelper/ComDrawTextureMono.h"
 #include "atn/DrawHelper/ComDrawWindow.h"
-
-namespace atn {
-namespace DrawHelper {
-struct DrawHelperGlobal;
-}  // namespace DrawHelper
-}  // namespace atn
+#include "atn/GraphicsDevice.h"
 
 struct GXColor {
     unsigned char r;
@@ -35,7 +30,6 @@ static inline GXColor MakeGXColor(unsigned char r, unsigned char g, unsigned cha
 }
 
 extern "C" {
-extern atn::DrawHelper::DrawHelperGlobal* lbl_8087EEE0;
 void GXSetNumChans(unsigned int num);
 void GXSetNumTexGens(unsigned int num);
 void GXSetNumTevStages(unsigned int num);
@@ -48,7 +42,6 @@ void GXSetChanCtrl(unsigned int chan, unsigned int enable, unsigned int ambSrc, 
 void GXLoadPosMtxImm(const float* mtx, unsigned int id);
 void GXSetCurrentMtx(unsigned int id);
 void GXClearVtxDesc();
-void fn_80076760(atn::DrawHelper::DrawHelperGlobal* pGlobal, int arg4, int arg5);
 void GXSetVtxDesc(unsigned int arg3, unsigned int arg4);
 void GXSetVtxAttrFmt(unsigned int arg3, unsigned int arg4, unsigned int arg5, unsigned int arg6, unsigned int arg7);
 void fn_800584B4(int arg3, int arg4, int arg5, int arg6);
@@ -56,23 +49,22 @@ void fn_80059240(int arg3, int arg4, int arg5, int arg6);
 }  // extern "C"
 
 namespace atn {
-namespace DrawHelper {
 
-ComDrawTexture::~ComDrawTexture() {}
-ComDrawTextureMask::~ComDrawTextureMask() {}
-ComDrawFont::~ComDrawFont() {}
-ComDrawTextureAdd::~ComDrawTextureAdd() {}
-ComDrawTextureMono::~ComDrawTextureMono() {}
-ComDrawTextureMaskMono::~ComDrawTextureMaskMono() {}
-ComDrawFontSideFade::~ComDrawFontSideFade() {}
-ComDrawD3TextureMask::~ComDrawD3TextureMask() {}
-ComDrawWindow::~ComDrawWindow() {}
-ComDrawLine::~ComDrawLine() {}
-ComDrawColliObject::~ComDrawColliObject() {}
-ComDrawColliTree::~ComDrawColliTree() {}
+DrawHelper::ComDrawTexture::~ComDrawTexture() {}
+DrawHelper::ComDrawTextureMask::~ComDrawTextureMask() {}
+DrawHelper::ComDrawFont::~ComDrawFont() {}
+DrawHelper::ComDrawTextureAdd::~ComDrawTextureAdd() {}
+DrawHelper::ComDrawTextureMono::~ComDrawTextureMono() {}
+DrawHelper::ComDrawTextureMaskMono::~ComDrawTextureMaskMono() {}
+DrawHelper::ComDrawFontSideFade::~ComDrawFontSideFade() {}
+DrawHelper::ComDrawD3TextureMask::~ComDrawD3TextureMask() {}
+DrawHelper::ComDrawWindow::~ComDrawWindow() {}
+DrawHelper::ComDrawLine::~ComDrawLine() {}
+DrawHelper::ComDrawColliObject::~ComDrawColliObject() {}
+DrawHelper::ComDrawColliTree::~ComDrawColliTree() {}
 
-void ComDrawColliObject::Render(RenderParam* pParam) {
-    fn_80076760(lbl_8087EEE0, 6, 2);
+void DrawHelper::ComDrawColliObject::Render(RenderManager* pParam) {
+    GraphicsDevice::instance_->SetRenderState(STATE_TYPE_6, 2);
     GXSetNumChans(1);
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
@@ -89,8 +81,8 @@ void ComDrawColliObject::Render(RenderParam* pParam) {
     fn_800584B4(mField14, mField0C, mField10, -1);
 }
 
-void ComDrawColliTree::Render(RenderParam* pParam) {
-    fn_80076760(lbl_8087EEE0, 6, 2);
+void DrawHelper::ComDrawColliTree::Render(RenderManager* pParam) {
+    GraphicsDevice::instance_->SetRenderState(STATE_TYPE_6, 2);
     GXSetNumChans(1);
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
@@ -109,5 +101,4 @@ void ComDrawColliTree::Render(RenderParam* pParam) {
     fn_80059240(mField14, mField0C, mField10, -1);
 }
 
-}  // namespace DrawHelper
 }  // namespace atn

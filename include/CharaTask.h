@@ -113,7 +113,6 @@ public:
     struct Unk7C;
     struct Unk480;
     struct Unk680;
-    struct UnkF1C;
     struct Unk1208;
     struct Unk1394;
 
@@ -202,7 +201,7 @@ public:
     void SetPosition(const atn::Vector3& position) { mPosition = position; }
     void SetRotation(const atn::Vector3& rotation) { mRotation = rotation; }
     void SetUnk560(int a) { mUnk560 = a; }
-    void SetUnkF1C(UnkF1C* a) { mUnkF1C = a; }  // the destructor at 0x801993EC
+    void SetUnkF1C(const atn::Matrix3x4* a) { mUnkF1C = a; }  // the destructor at 0x801993EC
 
     // Inlined checks, names unknown. The same code is at 0x801AE6D4 and 0x80441F50.
     bool IsUnkA() const { return (mFlags & 4) != 4 && (mFlags & 1) != 1; }
@@ -311,7 +310,7 @@ public:
     CharaAIData mAIData;                    // +0xC58
     int mUnkF14;                            // +0xF14
     int mUnkF18;                            // +0xF18, previous mUnkF14
-    UnkF1C* mUnkF1C;                          // +0xF1C, polymorphic object, not owned
+    const atn::Matrix3x4* mUnkF1C;            // +0xF1C, copied by 0x80199AFC, not owned
     atn::Matrix3x4 mUnkF20;                 // +0xF20
     CharaTask* mUnkF50;                     // +0xF50
     CharaTask* mUnkF54;                     // +0xF54
@@ -364,7 +363,9 @@ public:
     unsigned int mUnk12A7_07 : 3;           //          unknown
     unsigned int mUnk12A8_FF : 9;           // +0x12A8, unknown
     unsigned int mUnk12A9_40 : 1;           // +0x12A9, cleared by CharaManager::Draw
-    unsigned int mUnk12A9_3F : 22;          //          unknown
+    unsigned int mUnk12A9_3F : 13;          //          unknown
+    unsigned int mUnk12AA_01 : 1;           // +0x12AA, cleared by the constructor of chr::ControlShoot
+    unsigned int mUnk12AB_FF : 8;           // +0x12AB, unknown
     // +0x12AC, +0x12B4 and +0x12B8 are read from a "RANDOM_MOTION" line, +0x12C0 from "WAIT_OFFSET".
     int mUnk12AC;                           // +0x12AC
     int mUnk12B0;                           // +0x12B0, counter

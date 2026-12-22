@@ -2,65 +2,28 @@
 #define ATN_LOADMODEL_H
 
 #include "atn/LoadCore.h"
-#include "atn/LoadScene.h"
+#include "atn/SimpleArray.h"
 
 namespace atn {
 
-struct ModelPoseHolder {
-    unsigned int mCount;         // +0x00
-    Event::PoseExtraOwner* mOwner; // +0x04
-
-    ~ModelPoseHolder() {
-        if (mOwner != 0) {
-            mOwner->ReleaseExtra();
-        }
-        mOwner = 0;
-        mCount = 0;
-    }
-};
-
-struct ModelPoseArrayHolder {
-    unsigned int mCount; // +0x00
-    union {
-        Event::PoseExtraOwner* mOwner;   // +0x04 (release view)
-        Event::PoseExtraOwner** mArray;  // +0x04 (loop view)
-    };
-
-    ~ModelPoseArrayHolder() {
-        if (mOwner != 0) {
-            mOwner->ReleaseExtra();
-        }
-        mOwner = 0;
-        mCount = 0;
-    }
-};
-
-struct ModelPoseInnerHolder {
-    unsigned int mCount;       // +0x00
-    SceneExtraInner* mInner;   // +0x04
-
-    ~ModelPoseInnerHolder() {
-        if (mInner != 0) {
-            if (mInner != 0) {
-                static_cast<SceneExtraObject&>(*mInner).ReleaseExtra();
-            }
-        }
-        mInner = 0;
-        mCount = 0;
-    }
-};
-
 class LoadModel : public LoadCore {
 public:
+    // Element of mUnk68. It has a constructor, which shows in the array header; its size is unknown.
+    struct Unk68 {
+        Unk68() {}
+
+        int mUnk00;  // +0x00
+    };
+
     virtual ~LoadModel();
     virtual void VFunc01();
 
-    unsigned char mPad5C[0x0C];              // +0x5C..+0x67
-    ModelPoseInnerHolder mInnerHolder;       // +0x68
-    ModelPoseHolder mPoseHolder70;           // +0x70
-    unsigned int mPad78;                     // +0x78
-    ModelPoseArrayHolder mArrayHolder;       // +0x7C
-    ModelPoseHolder mPoseHolder84;           // +0x84
+    unsigned char mPad5C[0x0C];          // +0x5C
+    SimpleArray<Unk68> mUnk68;           // +0x68
+    SimpleArray<unsigned char> mUnk70;   // +0x70, element type unknown
+    unsigned int mPad78;                 // +0x78
+    SimpleArray<int> mUnk7C;             // +0x7C, indexes released in the GraphicsDevice (0x80076F88)
+    SimpleArray<unsigned char> mUnk84;   // +0x84, element type unknown
 };
 
 } // namespace atn

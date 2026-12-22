@@ -8,7 +8,7 @@ namespace atn {
 
 class PostFxGodRay {
 public:
-    virtual PostFxGodRay* Destroy(int flag);
+    virtual ~PostFxGodRay();
     virtual int GetObjectType();
     virtual void Render();
     virtual int GetTreeType();

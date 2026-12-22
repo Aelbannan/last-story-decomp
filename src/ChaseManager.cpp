@@ -1,19 +1,19 @@
 #include "ChaseManager.h"
 #include "Config.h"
 #include "EnemyManager.h"
+#include "EnvSeManager.h"
 #include "GameTask.h"
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "TownTask.h"
 #include "atn/EffectManager.h"
 #include "atn/IRender.h"
-#include "atn/Matrix4x4.h"
+#include "atn/MatrixUtil.h"
+#include "atn/RenderManager.h"
 
 #include <float.h>
 #include <math.h>
 #include <revolution/MTX.h>
-
-class EnvSeManager;
 
 // Only the member used here is listed.
 struct CharaTask::Unk60 {
@@ -22,21 +22,13 @@ struct CharaTask::Unk60 {
 };
 
 extern "C" {
-extern atn::RenderParam* lbl_8087EFB4;
-extern EnemyManager* lbl_8087F408;
-extern EnvSeManager* lbl_8087F418;
-extern GameTask* lbl_8087F430;
-extern TownTask* lbl_8087FA20;
-
 f32 PSVECSquareMag(const Vec* v);
-void fn_805F9750(const Mtx44 mtx, const Vec* src, Vec* dst);
 
 void fn_8014C0B4(CharaTask* chara, int index, int motionNo);
 void fn_8014C228(CharaTask* chara);
 void fn_801598B4(CharaTask* chara, ChaserGuard* guard, int a, int b);
 void fn_80159E9C(CharaTask* chara);
 void fn_8015A184(CharaTask* chara);
-void fn_80232B7C(const atn::Task* owner, int group);
 void fn_8023A098(atn::EffectManager* manager, const atn::Task* owner, int group, unsigned int flags);
 void fn_80360780(EnvSeManager* manager, int enable, int flags, int frame);
 int fn_804AABA8(MiniMapTask* miniMap, atn::Vector3 position, const atn::Color& color, float scale);
@@ -49,7 +41,7 @@ static inline MiniMapTask* GetMiniMap() {
     return lbl_8087FA20 != 0 ? lbl_8087FA20->mMiniMap : 0;
 }
 
-static inline atn::Vector3 GetViewDirection(const atn::RenderParam* render) {
+static inline atn::Vector3 GetViewDirection(const atn::RenderManager* render) {
     return (render->mUnk118 - render->mUnk10C).GetNormalize();
 }
 
@@ -65,94 +57,9 @@ static inline void Normalize(atn::Vector3& v) {
     PSVECNormalize((const Vec*)&v, (Vec*)&v);
 }
 
-static inline atn::Matrix3x4 RotMatrix(char axis, float angle) {
-    atn::Matrix3x4 result;
-    PSMTXRotRad(result.m, axis, angle);
-    return result;
-}
-
-static inline atn::Matrix3x4 operator*(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 result;
-    PSMTXConcat(a.m, b.m, result.m);
-    return result;
-}
-
-static inline void SetIdentity(atn::Matrix3x4& matrix) {
-    matrix.m[0][1] = matrix.m[0][2] = matrix.m[0][3] = matrix.m[1][0] = matrix.m[1][2] = matrix.m[1][3] =
-        matrix.m[2][0] = matrix.m[2][1] = matrix.m[2][3] = 0.0f;
-    matrix.m[0][0] = matrix.m[1][1] = matrix.m[2][2] = 1.0f;
-}
-
-// Rotation around x, then y, then z.
-static inline void SetEuler(atn::Matrix3x4& result, const atn::Vector3& rotation) {
-    SetIdentity(result);
-    if (0.0f != rotation.z) {
-        result = result * RotMatrix('z', rotation.z);
-    }
-    if (0.0f != rotation.y) {
-        result = result * RotMatrix('y', rotation.y);
-    }
-    if (0.0f != rotation.x) {
-        result = result * RotMatrix('x', rotation.x);
-    }
-}
-
-static inline atn::Vector3 GetRow(const atn::Matrix3x4& matrix, int row) {
-    return atn::Vector3(matrix.m[row][0], matrix.m[row][1], matrix.m[row][2]);
-}
-
-static inline atn::Vector3 GetTranslation(const atn::Matrix3x4& matrix) {
-    return atn::Vector3(matrix.m[0][3], matrix.m[1][3], matrix.m[2][3]);
-}
-
-static inline void SetRow(atn::Matrix4x4& matrix, int row, const atn::Vector3& v) {
-    matrix.m[row][0] = v.x;
-    matrix.m[row][1] = v.y;
-    matrix.m[row][2] = v.z;
-}
-
-static inline void SetTranslation(atn::Matrix4x4& matrix, const atn::Vector3& v) {
-    matrix.m[0][3] = v.x;
-    matrix.m[1][3] = v.y;
-    matrix.m[2][3] = v.z;
-}
-
-static inline atn::Matrix4x4 ToMatrix4x4(const atn::Matrix3x4& matrix) {
-    atn::Matrix4x4 result;
-    result.m[3][0] = 0.0f;
-    result.m[3][1] = 0.0f;
-    result.m[3][2] = 0.0f;
-    result.m[3][3] = 1.0f;
-    SetRow(result, 0, GetRow(matrix, 0));
-    SetRow(result, 1, GetRow(matrix, 1));
-    SetRow(result, 2, GetRow(matrix, 2));
-    SetTranslation(result, GetTranslation(matrix));
-    return result;
-}
-
-// Turns a direction into the rotation around x and y that points along it.
-static inline void DirectionToRotation(atn::Vector3& v) {
-    atn::Vector3 rotation;
-    if ((float)__fabs(v.z) < FLT_EPSILON) {
-        rotation.y = v.x > 0.0f ? M_PI / 2 : -M_PI / 2;
-    } else {
-        rotation.y = atan2(v.x, v.z);
-    }
-    atn::Matrix4x4 matrix = ToMatrix4x4(RotMatrix('y', -rotation.y));
-    atn::Vector3 direction = v;
-    fn_805F9750(matrix.m, (const Vec*)&direction, (Vec*)&direction);
-    if ((float)__fabs(direction.z) < FLT_EPSILON) {
-        rotation.x = -(direction.y > 0.0f ? M_PI / 2 : -M_PI / 2);
-    } else {
-        rotation.x = -(float)atan2(direction.y, direction.z);
-    }
-    rotation.z = 0.0f;
-    v = rotation;
-}
-
 static inline void SetRotation(atn::Vector3& rotation, const atn::Vector3& direction) {
     rotation = direction;
-    DirectionToRotation(rotation);
+    atn::DirectionToRotation(rotation);
 }
 
 static inline bool IsRunning(const CharaTask* chara) {
@@ -240,8 +147,8 @@ ChaseManager::~ChaseManager() {
     if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetHead() != 0) {
         fn_8014C228(PlayerManager::instance_->GetHead());
     }
-    if (lbl_8087F418 != 0) {
-        fn_80360780(lbl_8087F418, 1, 8, 60);
+    if (EnvSeManager::instance_ != 0) {
+        fn_80360780(EnvSeManager::instance_, 1, 8, 60);
     }
 }
 
@@ -253,8 +160,8 @@ void ChaseManager::Start() {
             fn_8015A184(mPlayers[i]);
         }
     }
-    if (lbl_8087F418 != 0) {
-        fn_80360780(lbl_8087F418, 0, 8, 60);
+    if (EnvSeManager::instance_ != 0) {
+        fn_80360780(EnvSeManager::instance_, 0, 8, 60);
     }
 }
 
@@ -265,14 +172,16 @@ void ChaseManager::FoundPlayer(ChaserGuard* guard, PlayerTask* player) {
         mState = STATE_2;
         mFoundPlayer = player;
         fn_801598B4(player, guard, Config::instance_->mUnk524, Config::instance_->mUnk528);
-        lbl_8087F430->mUnk5660 = 1;
+        GameTask::instance_->mUnk5660 = 1;
         for (int i = 0; i < mPlayers.size(); i++) {
             if (mPlayers[i] != mFoundPlayer) {
                 fn_80159E9C(mPlayers[i]);
             }
         }
     }
-    mGuards.push_back(guard);
+    if (!mGuards.full()) {
+        mGuards.push_back(guard);
+    }
 }
 
 void ChaseManager::ResetFound() {
@@ -296,8 +205,8 @@ void ChaseManager::End() {
     if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetHead() != 0) {
         fn_8014C228(PlayerManager::instance_->GetHead());
     }
-    if (lbl_8087F418 != 0) {
-        fn_80360780(lbl_8087F418, 1, 8, 60);
+    if (EnvSeManager::instance_ != 0) {
+        fn_80360780(EnvSeManager::instance_, 1, 8, 60);
     }
 }
 
@@ -309,7 +218,7 @@ bool ChaseManager::Query() {
 void ChaseManager::LoopExecute() {
     if (mState != STATE_0 && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetHead() != 0) {
         mFrame++;
-        lbl_8087F430->SetUnk8A0(0);
+        GameTask::instance_->SetUnk8A0(0);
         if (PlayerManager::instance_->GetHead()->mUnk484[3] != 31) {
             fn_8014C0B4(PlayerManager::instance_->GetHead(), 3, 31);
             fn_8014C0B4(PlayerManager::instance_->GetHead(), 2, 25);
@@ -317,7 +226,7 @@ void ChaseManager::LoopExecute() {
         mUnk54 = 0;
         mUnk50 = 0;
         mUnk4C = 0;
-        for (EnemyTask* enemy = lbl_8087F408->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
             if (IsActive(enemy) && enemy->mUnk60->mUnk24 == 0x35) {
                 switch (((ChaserGuard*)enemy)->mState) {
                 case 3:
@@ -337,11 +246,11 @@ void ChaseManager::LoopExecute() {
     }
     if (mState == STATE_2) {
         mFoundFrame++;
-        lbl_8087F430->SetUnk8A0(mFoundPlayer);
+        GameTask::instance_->SetUnk8A0(mFoundPlayer);
     }
 
     PlayerTask* player = PlayerManager::instance_->GetHead();
-    if (mDirectionDraw != 0 && lbl_8087F430 != 0 && lbl_8087F430->mUnk54E4 == 0 && mTargetPointId > 0 &&
+    if (mDirectionDraw != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 0 && mTargetPointId > 0 &&
         !player->mUnk12A7_40 && !IsHidden(player)) {
         atn::Vector3 position = player->mPosition;
         atn::Vector3 direction = mTargetPosition - position;
@@ -370,7 +279,7 @@ void ChaseManager::LoopExecute() {
             }
         }
 
-        atn::Vector3 view = GetViewDirection(lbl_8087EFB4);
+        atn::Vector3 view = GetViewDirection(atn::RenderManager::instance_);
         atn::Vector3 up(0.0f, 1.0f, 0.0f);
         PSVECCrossProduct((const Vec*)&view, (const Vec*)&up, (Vec*)&axis);
         PSMTXRotAxisRad(axisMatrix.m, (const Vec*)&axis, Config::instance_->mUnk538);
@@ -383,7 +292,7 @@ void ChaseManager::LoopExecute() {
         atn::Matrix3x4 rotationMatrix;
         atn::Matrix3x4 eulerMatrix;
         atn::Matrix3x4 transMatrix;
-        SetEuler(eulerMatrix, rotation);
+        atn::SetEuler(eulerMatrix, rotation);
         PSMTXTrans(transMatrix.m, position.x, position.y, position.z);
         PSMTXConcat(axisMatrix.m, eulerMatrix.m, rotationMatrix.m);
         PSMTXConcat(transMatrix.m, rotationMatrix.m, matrix.m);
@@ -429,7 +338,7 @@ void ChaseManager::AddPlayer(int id) {
 
 void ChaseManager::SetTarget(int pointId) {
     RemoveMiniMapIcon();
-    const GameTask::Unk10D8Point* point = lbl_8087F430->FindPoint(pointId);
+    const GameTask::Unk10D8Point* point = GameTask::instance_->FindPoint(pointId);
     if (point != 0) {
         mTargetPointId = pointId;
         mTargetPosition = point->mPosition;

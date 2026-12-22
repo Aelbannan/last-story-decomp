@@ -1,20 +1,18 @@
-// Auto-generated scaffold for GameVoice
-// primary vtable: 0x8078C698  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GAMEVOICE
-#define SCAFFOLD_GAMEVOICE
+#ifndef GAMEVOICE_H
+#define GAMEVOICE_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
-class GameVoice : public atn::TaskBase {
+// Character voices, sizeof 0x1F98. Primary vtable 0x8078C698. No member is known yet.
+class GameVoice : public atn::Task {
 public:
-    // candidate method names: SetTask, StopAll
-    virtual void vfunc0();  // slot 0 0x803E8948
-    virtual void vfunc1();  // slot 1 0x803E8A24
-    virtual void vfunc2();  // slot 2 0x803E8A50
-    virtual void vfunc3();  // slot 3 0x80043128
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    virtual ~GameVoice();        // slot 0 0x803E8948
+    virtual bool Query();        // slot 1 0x803E8A24
+    virtual void LoopExecute();  // slot 2 0x803E8A50
+    virtual void Draw();         // slot 3 0x80043128
+
+    static GameVoice* instance_;  // 0x8087F498
 };
 
-#endif  // SCAFFOLD_GAMEVOICE
+#endif  // GAMEVOICE_H

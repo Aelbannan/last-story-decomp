@@ -4,7 +4,7 @@
 #include "atn/EffFile.h"
 #include "atn/EfpFile.h"
 #include "atn/LoadCore.h"
-#include "atn/LoadScene.h"
+#include "atn/SimpleVector.h"
 #include "atn/static_string.h"
 
 namespace atn {
@@ -13,61 +13,19 @@ struct MotionCommandSub;
 
 typedef void (*MotionCommandCallback)(MotionCommandSub* sub, char* buffer, unsigned int size);
 
-struct MotionCommandPoseHolder {
-    unsigned int mPad00;            // +0x00
-    unsigned int mPad04;            // +0x04
-    SceneExtraInner* mInner;        // +0x08
-
-    ~MotionCommandPoseHolder() {
-        if (mInner != 0) {
-            if (mInner != 0) {
-                static_cast<SceneExtraObject&>(*mInner).ReleaseExtra();
-            }
-        }
-    }
-};
-
-struct MotionCommandEntryHolderA {
-    unsigned int mCount;              // +0x00
-    unsigned int mPad04;              // +0x04
-    EffFile* mEntries;                // +0x08
-
-    ~MotionCommandEntryHolderA() {
-        if (mEntries != 0) {
-            delete[] mEntries;
-        }
-    }
-};
-
-struct MotionCommandEntryHolderB {
-    unsigned int mCount;              // +0x00
-    unsigned int mPad04;              // +0x04
-    EfpFile* mEntries;                // +0x08
-
-    ~MotionCommandEntryHolderB() {
-        if (mEntries != 0) {
-            delete[] mEntries;
-        }
-    }
-};
-
-struct MotionCommandEntryHolderC {
-    unsigned int mCount;              // +0x00
-    unsigned int mPad04;              // +0x04
-    static_string<32, char>* mEntries;  // +0x08
-
-    ~MotionCommandEntryHolderC() {
-        if (mEntries != 0) {
-            delete[] mEntries;
-        }
-    }
-};
-
+// Lists read from a motion command file. The names are descriptive.
 struct MotionCommandSub {
-    MotionCommandPoseHolder mPoseHolder;     // +0x00
-    MotionCommandEntryHolderA mHolderA;      // +0x0C
-    MotionCommandEntryHolderB mHolderB;      // +0x18
-    MotionCommandEntryHolderC mHolderC;      // +0x24
+    // Element of mUnk00. It has a constructor, which shows in the array header; its size is unknown.
+    struct Unk00 {
+        Unk00() {}
+
+        int mUnk00;  // +0x00
+    };
+
+    SimpleVector<Unk00> mUnk00;                    // +0x00
+    SimpleVector<EffFile> mEffs;                   // +0x0C
+    SimpleVector<EfpFile> mEfps;                   // +0x18
+    SimpleVector<static_string<32, char> > mSeNames;  // +0x24
 };
 
 class LoadMotionCommandData : public LoadCore {

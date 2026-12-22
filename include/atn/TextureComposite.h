@@ -2,34 +2,27 @@
 #ifndef ATN_TEXTURECOMPOSITE_H
 #define ATN_TEXTURECOMPOSITE_H
 
+#include "atn/IRender.h"
+#include "std/vector.h"
+
 namespace atn {
 
-struct TextureCompositeEntry {
-    char mPad[4];
-};
-
-struct TextureCompositeSlot {
-    TextureCompositeEntry* mEntry;
-    volatile int mField;
-};
-
-class TextureComposite {
+class TextureComposite : public IRender {
 public:
-    virtual TextureComposite* Destroy(int flag);
-    virtual int GetObjectType();
-    virtual void Render();
-    virtual int GetTreeType();
-    virtual void Update();
-    virtual void EmptySlot5();
-    void Setup(int arg2, int arg3);
+    virtual ~TextureComposite();  // slot 0, 0x800D71D4
+    virtual int VFunc01();
+    virtual void Render(RenderManager* render);
+    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const RenderFrustum* frustum, AABB* box);
+    virtual void VFunc04(RenderManager* render);
+
+    void Setup(int arg2, int arg3);  // 0x800D7254
 
 private:
-    char mPad00[0x0];
-    int mField04;
-    int mField08;
-    int mField0C;
-    char mPad10[0x4];
-    TextureCompositeSlot mSlot14;
+    int mField04;                 // +0x04
+    int mField08;                 // +0x08
+    int mField0C;                 // +0x0C
+    char mPad10[0x4];             // +0x10
+    std::vector<int> mUnk14;      // +0x14, element type unknown
 };
 
 }  // namespace atn
