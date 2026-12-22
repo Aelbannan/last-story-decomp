@@ -13,11 +13,19 @@ Sections:
 	.sdata2     type:rodata align:32
 	.sbss2      type:bss align:8
 
+unk/unk_800081C0.cpp:
+	.text       start:0x800081C0 end:0x8000CBD0
+	.ctors      start:0x8072D2A4 end:0x8072D2A8
+
 Event/Actor.cpp:
 	.text       start:0x8000E820 end:0x8000EE8C
 
 Event/Puppeteer.cpp:
 	.text       start:0x80013CB0 end:0x80013D60
+
+unk/unk_800142D4.cpp:
+	.text       start:0x800142D4 end:0x800144FC
+	.sdata2     start:0x808806A0 end:0x808806B8
 
 atn/LH_BinaryDtor.cpp:
 	.text       start:0x80014798 end:0x800147F0
@@ -31,6 +39,11 @@ std/runtime_error.cpp:
 std/tr1/detail/shared_ptr_deleter_char__std/detail/d_a25d18d5.cpp:
 	.text       start:0x8001A34C end:0x8001A444
 
+unk/unk_8001A8A4.cpp:
+	.text       start:0x8001A8A4 end:0x8001BF44
+	.rodata     start:0x8072FF50 end:0x8072FF60
+	.sdata2     start:0x80880760 end:0x80880798
+
 AI/Script/CharaAi.cpp:
 	.text       start:0x8001C260 end:0x8003E918
 	.ctors      start:0x8072D2A8 end:0x8072D2AC
@@ -40,14 +53,45 @@ AI/Script/CharaAi.cpp:
 	.sdata      start:0x8087D6F0 end:0x8087D6F8
 	.sdata2     start:0x80880798 end:0x808807C0
 
+unk/unk_8003E918.cpp:
+	.text       start:0x8003E918 end:0x8003E950
+	.sdata2     start:0x808807C0 end:0x808807C8
+
+unk/unk_8003EA3C.cpp:
+	.text       start:0x8003EA3C end:0x80041A80
+	.ctors      start:0x8072D2AC end:0x8072D2B0
+	.sdata2     start:0x808807C8 end:0x80880830
+
 AreaEffConfig.cpp:
-	.text       start:0x80041C4C end:0x80041D44
+	.text       start:0x80041A80 end:0x80042E20
+	.sdata2     start:0x80880830 end:0x80880838
+
+ArenaTask.cpp:
+	.text       start:0x8004318C end:0x80043EAC
+	.rodata     start:0x80730D48 end:0x80730E28
+	.data       start:0x80777358 end:0x807773A8
+	.sdata2     start:0x80880838 end:0x80880858
 
 Arms.cpp:
-	.text       start:0x80044134 end:0x800457A4
+	.text       start:0x80043EAC end:0x800457A4
+	.rodata     start:0x80730E28 end:0x80730F08
+	.data       start:0x807773A8 end:0x807774F0
+	.sdata2     start:0x80880858 end:0x80880868
 
 atn/AABBTree.cpp:
 	.text       start:0x800458F4 end:0x80046214
+
+unk/unk_800463A8.cpp:
+	.text       start:0x800463A8 end:0x8004ABDC
+	.sdata2     start:0x80880870 end:0x80880890
+
+unk/unk_8004B158.cpp:
+	.text       start:0x8004B158 end:0x8004B1EC
+	.sdata2     start:0x80880890 end:0x80880898
+
+unk/unk_8004B290.cpp:
+	.text       start:0x8004B290 end:0x8004C9B4
+	.sdata2     start:0x80880898 end:0x808808D0
 
 atn/ColliBase.cpp:
 	.text       start:0x8004CF34 end:0x80059660
@@ -79,8 +123,57 @@ atn/FadeColor.cpp:
 atn/FadeCapture.cpp:
 	.text       start:0x8006A6BC end:0x8006A900
 
+unk/unk_8006C6A0.cpp:
+	.text       start:0x8006C6A0 end:0x8006FA4C
+	.rodata     start:0x80731510 end:0x807316A0
+	.sdata2     start:0x80880A38 end:0x80880A58
+
+unk/unk_8006FAB0.cpp:
+	.text       start:0x8006FAB0 end:0x80070E14
+	.rodata     start:0x807316A0 end:0x807316B8
+	.sdata2     start:0x80880A58 end:0x80880A70
+
+unk/unk_80071220.cpp:
+	.text       start:0x80071220 end:0x8007708C
+	.ctors      start:0x8072D2B0 end:0x8072D2B4
+	.rodata     start:0x807316B8 end:0x80731838
+	.sdata      start:0x8087D738 end:0x8087D740
+	.sdata2     start:0x80880A70 end:0x80880AD0
+
 atn/LensFlare.cpp:
-	.text       start:0x8007741C end:0x80079044
+	.text       start:0x80077160 end:0x80079044
+	.rodata     start:0x80731838 end:0x807318A0
+	.data       start:0x80777D08 end:0x80777D40
+	.sdata2     start:0x80880AD0 end:0x80880B00
+
+unk/unk_80079044.cpp:
+	.text       start:0x80079044 end:0x80079ECC
+	.rodata     start:0x807318A0 end:0x807318F0
+	.sdata2     start:0x80880B00 end:0x80880B40
+
+unk/unk_80079ECC.cpp:
+	.text       start:0x80079ECC end:0x8007A4CC
+	.rodata     start:0x807318F0 end:0x807318F8
+	.sdata2     start:0x80880B40 end:0x80880B48
+
+unk/unk_8007A530.cpp:
+	.text       start:0x8007A530 end:0x8007A994
+	.sdata2     start:0x80880B48 end:0x80880B70
+
+unk/unk_8007AB38.cpp:
+	.text       start:0x8007AB38 end:0x80081D00
+	.data       start:0x80777D40 end:0x80778550
+	.sdata2     start:0x80880B70 end:0x80880BC8
+
+unk/unk_80081DC8.cpp:
+	.text       start:0x80081DC8 end:0x80081E54
+	.ctors      start:0x8072D2B4 end:0x8072D2B8
+	.sdata2     start:0x80880BC8 end:0x80880BD0
+
+unk/unk_80081E54.cpp:
+	.text       start:0x80081E54 end:0x80084E50
+	.rodata     start:0x80732048 end:0x80732128
+	.data       start:0x80778550 end:0x807785D8
 
 atn/DLAllocator.cpp:
 	.text       start:0x80084E78 end:0x80084FD8
@@ -97,8 +190,34 @@ atn/LH_MaterialDtor.cpp:
 atn/LH_MotionDtor.cpp:
 	.text       start:0x80097128 end:0x80097180
 
+unk/unk_8009A5CC.cpp:
+	.text       start:0x8009A5CC end:0x8009B93C
+	.sdata2     start:0x80880C38 end:0x80880C48
+
 atn/ModelInstance.cpp:
-	.text       start:0x8009E690 end:0x8009F70C
+	.text       start:0x8009E5A0 end:0x8009F70C
+	.rodata     start:0x807326B8 end:0x807326D0
+	.data       start:0x80778958 end:0x80778990
+	.sbss       start:0x8087EF40 end:0x8087EF48
+	.sdata2     start:0x80880C78 end:0x80880C88
+
+unk/unk_800A2664.cpp:
+	.text       start:0x800A2664 end:0x800A2978
+	.ctors      start:0x8072D2B8 end:0x8072D2BC
+	.rodata     start:0x80732788 end:0x807327A0
+	.data       start:0x807789C8 end:0x807789D8
+	.bss        start:0x807C73E8 end:0x807C7400
+
+atn/NandManager.cpp:
+	.text       start:0x800A2C48 end:0x800A5508
+	.rodata     start:0x807327A0 end:0x80732898
+	.data       start:0x807789D8 end:0x80778AD8
+	.sdata2     start:0x80880CA0 end:0x80880CB0
+
+unk/unk_800A5508.cpp:
+	.text       start:0x800A5508 end:0x800A5B30
+	.rodata     start:0x80732898 end:0x80732988
+	.sdata2     start:0x80880CB0 end:0x80880CC0
 
 atn/ParseTree.cpp:
 	.text       start:0x800A5D6C end:0x800A686C
@@ -111,6 +230,12 @@ atn/VariableNode.cpp:
 
 atn/ValueNode.cpp:
 	.text       start:0x800A7354 end:0x800A73A4
+
+unk/unk_800A73A4.cpp:
+	.text       start:0x800A73A4 end:0x800A8FF0
+	.rodata     start:0x80732A20 end:0x80732AC0
+	.data       start:0x80778BB8 end:0x80778C68
+	.sdata2     start:0x80880CC8 end:0x80880D20
 
 atn/PostFxManager.cpp:
 	.text       start:0x800A90FC end:0x800A9154
@@ -127,11 +252,81 @@ atn/PostFxManagerDtor.cpp:
 atn/LinearAllocator.cpp:
 	.text       start:0x800A9738 end:0x800A981C
 
+unk/unk_800A981C.cpp:
+	.text       start:0x800A981C end:0x800AA6C4
+	.sdata2     start:0x80880D28 end:0x80880D50
+
+unk/unk_800AA6C4.cpp:
+	.text       start:0x800AA6C4 end:0x800AB774
+	.sdata2     start:0x80880D50 end:0x80880D78
+
+unk/unk_800AB774.cpp:
+	.text       start:0x800AB774 end:0x800AC5F4
+	.bss        start:0x807C7400 end:0x807C7460
+	.sdata2     start:0x80880D78 end:0x80880DA8
+
+unk/unk_800AC5F4.cpp:
+	.text       start:0x800AC5F4 end:0x800ACFC8
+	.rodata     start:0x80732BE8 end:0x80732C08
+	.sdata2     start:0x80880DA8 end:0x80880DC8
+
+unk/unk_800ACFC8.cpp:
+	.text       start:0x800ACFC8 end:0x800AE568
+	.rodata     start:0x80732C08 end:0x80732C78
+	.sdata      start:0x8087D850 end:0x8087D858
+	.sdata2     start:0x80880DC8 end:0x80880E08
+
+unk/unk_800AE568.cpp:
+	.text       start:0x800AE568 end:0x800AFE40
+	.rodata     start:0x80732C78 end:0x80732CC0
+	.bss        start:0x807C7460 end:0x807C74A0
+	.sdata      start:0x8087D858 end:0x8087D870
+	.sbss       start:0x8087EF98 end:0x8087EFA0
+	.sdata2     start:0x80880E08 end:0x80880E40
+
+unk/unk_800AFE40.cpp:
+	.text       start:0x800AFE40 end:0x800B089C
+	.rodata     start:0x80732CC0 end:0x80732CE8
+	.sdata2     start:0x80880E40 end:0x80880E60
+
+unk/unk_800B089C.cpp:
+	.text       start:0x800B089C end:0x800B1B28
+	.rodata     start:0x80732CE8 end:0x80732D28
+	.sdata      start:0x8087D870 end:0x8087D878
+	.sdata2     start:0x80880E60 end:0x80880EC8
+
 atn/Rain.cpp:
-	.text       start:0x800B1BAC end:0x800B2E2C
+	.text       start:0x800B1B28 end:0x800B2E2C
+	.rodata     start:0x80732D28 end:0x80732D98
+	.data       start:0x80778EF8 end:0x80778F30
+	.sdata      start:0x8087D878 end:0x8087D888
+	.sdata2     start:0x80880EC8 end:0x80880F28
 
 atn/Layer.cpp:
 	.text       start:0x800B2E2C end:0x800B6684
+
+atn/LayerReflect.cpp:
+	.text       start:0x800B68BC end:0x800B6BEC
+	.rodata     start:0x80732E98 end:0x80732ED0
+	.data       start:0x80779160 end:0x807791A0
+	.sdata2     start:0x80880F68 end:0x80880F78
+
+atn/LayerShadow.cpp:
+	.text       start:0x800B6BEC end:0x800B95C4
+	.rodata     start:0x80732ED0 end:0x80732F00
+	.data       start:0x807791A0 end:0x807791E0
+	.sdata2     start:0x80880F78 end:0x80880FB8
+
+unk/unk_800B95C4.cpp:
+	.text       start:0x800B95C4 end:0x800BC438
+	.rodata     start:0x80732F00 end:0x807336A8
+	.sdata2     start:0x80880FB8 end:0x80881088
+
+unk/unk_800BC468.cpp:
+	.text       start:0x800BC468 end:0x800C16C0
+	.rodata     start:0x807336A8 end:0x807337A8
+	.data       start:0x807791E0 end:0x807792C0
+	.sdata2     start:0x80881088 end:0x808810D0
 
 atn/LH_SceneDtor.cpp:
 	.text       start:0x800C1F5C end:0x800C1FB4
@@ -142,11 +337,28 @@ atn/SequenceControl.cpp:
 atn/SequenceHolder/SequenceUnit.cpp:
 	.text       start:0x800C3FF0 end:0x800C41B4
 
+unk/unk_800C41D0.cpp:
+	.text       start:0x800C41D0 end:0x800C5644
+	.rodata     start:0x80733878 end:0x807338C8
+	.data       start:0x80779348 end:0x80779368
+	.sdata2     start:0x80881140 end:0x80881150
+
+unk/unk_800C5644.cpp:
+	.text       start:0x800C5644 end:0x800C5F5C
+	.rodata     start:0x807338C8 end:0x80733FF8
+	.sdata2     start:0x80881150 end:0x80881158
+
 atn/SoftKeyboardBase_wchar_t__0_.cpp:
 	.text       start:0x800C63D8 end:0x800C6E60
 
 atn/Sound3dEngine.cpp:
-	.text       start:0x800CAD9C end:0x800CAE64
+	.text       start:0x800CAD9C end:0x800CB360
+	.data       start:0x807795C0 end:0x80779678
+	.sdata2     start:0x80881180 end:0x80881188
+
+unk/unk_800CB800.cpp:
+	.text       start:0x800CB800 end:0x800D1C60
+	.sdata2     start:0x80881188 end:0x808811D8
 
 atn/TaskSetPause.cpp:
 	.text       start:0x800D246C end:0x800D2494
@@ -159,6 +371,11 @@ atn/TaskBase.cpp:
 
 atn/LH_TextureDtor.cpp:
 	.text       start:0x800D57B0 end:0x800D5808
+
+unk/unk_800D5A3C.cpp:
+	.text       start:0x800D5A3C end:0x800D5C84
+	.rodata     start:0x80734638 end:0x80734640
+	.sdata2     start:0x808811D8 end:0x808811E0
 
 atn/TextureCacheManager4x128.cpp:
 	.text       start:0x800D6B5C end:0x800D6BA0
@@ -178,6 +395,21 @@ atn/CompositeIntensityTintMulti.cpp:
 atn/TextAnimation.cpp:
 	.text       start:0x800DBD58 end:0x800DBF68
 
+unk/unk_800DD3FC.cpp:
+	.text       start:0x800DD3FC end:0x800DD8A8
+	.rodata     start:0x80734DC0 end:0x80734DC8
+	.sdata2     start:0x80881290 end:0x80881298
+
+unk/unk_800E0B90.cpp:
+	.text       start:0x800E0B90 end:0x800E2A10
+	.ctors      start:0x8072D2C8 end:0x8072D2CC
+	.bss        start:0x807C7810 end:0x807C7828
+	.sdata      start:0x8087D960 end:0x8087D968
+
+unk/unk_800E2A24.cpp:
+	.text       start:0x800E2A24 end:0x800E2AF8
+	.sdata2     start:0x808812D0 end:0x808812D8
+
 BattleCharaTask.cpp:
 	.text       start:0x800E2D4C end:0x800E2DD4
 
@@ -196,11 +428,23 @@ atn/LH_XscaDtor.cpp:
 BattleResult.cpp:
 	.text       start:0x800F015C end:0x800F01BC
 
+BattleTask.cpp:
+	.text       start:0x800F13BC end:0x8010DB88
+	.ctors      start:0x8072D2CC end:0x8072D2D0
+	.rodata     start:0x807355C8 end:0x80736530
+	.data       start:0x80779CE0 end:0x80779E28
+	.bss        start:0x807C7840 end:0x807C7888
+	.sdata      start:0x8087D978 end:0x8087D980
+
 Event/BehaviorFollow.cpp:
 	.text       start:0x8010DB94 end:0x8010E3F0
+	.data       start:0x80779E28 end:0x80779E68
+	.sdata2     start:0x808815F8 end:0x80881618
 
 Event/BehaviorGesture.cpp:
 	.text       start:0x8010E3F0 end:0x8010E60C
+	.data       start:0x80779E68 end:0x80779EA0
+	.sdata2     start:0x80881618 end:0x80881620
 
 Event/BehaviorMoveTo.cpp:
 	.text       start:0x8010E60C end:0x8010EB58
@@ -210,8 +454,28 @@ BootTask.cpp:
 	.rodata     start:0x80736608 end:0x80736630
 	.data       start:0x80779ED8 end:0x80779F10
 
+Bullet.cpp:
+	.text       start:0x8010ED4C end:0x80112220
+	.rodata     start:0x80736630 end:0x807366B0
+	.data       start:0x80779F10 end:0x80779F40
+	.sdata2     start:0x80881640 end:0x808816A8
+
 Event/Path.cpp:
 	.text       start:0x80116EA8 end:0x80116EB8
+
+unk/unk_8011770C.cpp:
+	.text       start:0x8011770C end:0x8011BB7C
+	.sdata2     start:0x80881748 end:0x80881798
+
+unk/unk_8011BD14.cpp:
+	.text       start:0x8011BD14 end:0x8011D1FC
+	.sdata2     start:0x80881798 end:0x808817C0
+
+unk/unk_8011D24C.cpp:
+	.text       start:0x8011D24C end:0x8011F6B0
+	.data       start:0x8077A150 end:0x8077A168
+	.bss        start:0x807C7AF0 end:0x807C7B10
+	.sdata2     start:0x808817C0 end:0x808817E8
 
 CharaManager.cpp:
 	.text       start:0x8011F6B0 end:0x8011FF78
@@ -220,6 +484,33 @@ CharaManager.cpp:
 
 atn/LH_MotionCommandDataDtor.cpp:
 	.text       start:0x80120FF0 end:0x80121048
+
+unk/unk_801222D4.cpp:
+	.text       start:0x801222D4 end:0x80125320
+	.ctors      start:0x8072D2D8 end:0x8072D2DC
+	.data       start:0x8077A228 end:0x8077A678
+	.sdata2     start:0x80881818 end:0x80881858
+
+unk/unk_80125320.cpp:
+	.text       start:0x80125320 end:0x80129144
+	.rodata     start:0x807371F8 end:0x80737200
+	.data       start:0x8077A678 end:0x8077A6B8
+	.sdata2     start:0x80881858 end:0x808818A8
+
+unk/unk_8012980C.cpp:
+	.text       start:0x8012980C end:0x8012AE50
+	.rodata     start:0x80737200 end:0x80737258
+	.sdata2     start:0x808818A8 end:0x80881900
+
+unk/unk_8012AE50.cpp:
+	.text       start:0x8012AE50 end:0x80135284
+	.rodata     start:0x80737258 end:0x80737390
+	.data       start:0x8077A6B8 end:0x8077A720
+	.sdata2     start:0x80881900 end:0x80881958
+
+unk/unk_80135284.cpp:
+	.text       start:0x80135284 end:0x801352F8
+	.sdata2     start:0x80881958 end:0x80881960
 
 CharaTask.cpp:
 	.text       start:0x801354B4 end:0x8017CB9C
@@ -296,8 +587,10 @@ chr/ControlBase.cpp:
 
 chr/ControlStickByQuark.cpp:
 	.text       start:0x80192908 end:0x801A0BA8
+	.rodata     start:0x80739700 end:0x80739F70
 	.data       start:0x8077DCF0 end:0x8077EFB0
 	.bss        start:0x807C7B98 end:0x807C7BD0
+	.sdata      start:0x8087DA00 end:0x8087DA08
 	.sbss       start:0x8087F0C0 end:0x8087F0C8
 	.sdata2     start:0x80881FB8 end:0x80882130
 
@@ -318,6 +611,7 @@ chr/ControlCaught.cpp:
 
 chr/ControlCharge.cpp:
 	.text       start:0x801A2CEC end:0x801A77BC
+	.rodata     start:0x8073A170 end:0x8073A4F8
 	.data       start:0x8077F2A8 end:0x8077F688
 	.bss        start:0x807C7BF8 end:0x807C7C18
 	.sbss       start:0x8087F0D8 end:0x8087F0E0
@@ -325,6 +619,7 @@ chr/ControlCharge.cpp:
 
 chr/ControlChase.cpp:
 	.text       start:0x801A77BC end:0x801AAB64
+	.rodata     start:0x8073A4F8 end:0x8073A958
 	.data       start:0x8077F688 end:0x8077FB48
 	.bss        start:0x807C7C18 end:0x807C7C40
 	.sbss       start:0x8087F0E0 end:0x8087F0E8
@@ -342,6 +637,7 @@ chr/ControlDamage.cpp:
 
 chr/ControlDetect.cpp:
 	.text       start:0x801B0710 end:0x801B0D88
+	.rodata     start:0x8073AB58 end:0x8073AB90
 	.data       start:0x80780240 end:0x80780330
 	.sdata2     start:0x80882388 end:0x808823B0
 
@@ -365,6 +661,7 @@ chr/ControlDropDown.cpp:
 chr/ControlGmk.cpp:
 	.text       start:0x801B409C end:0x801B529C
 	.data       start:0x80780910 end:0x80780BA0
+	.sdata      start:0x8087DA08 end:0x8087DA10
 	.sdata2     start:0x80882480 end:0x808824C0
 
 chr/ControlGrapple.cpp:
@@ -381,11 +678,13 @@ chr/ControlAttractHateCharge.cpp:
 
 chr/ControlInteraction.cpp:
 	.text       start:0x801B7CD0 end:0x801B9A54
+	.rodata     start:0x8073B200 end:0x8073B308
 	.data       start:0x80780FC0 end:0x80781438
 	.sdata2     start:0x80882518 end:0x80882550
 
 chr/ControlLadder.cpp:
 	.text       start:0x801B9A54 end:0x801BC288
+	.rodata     start:0x8073B308 end:0x8073B378
 	.data       start:0x80781438 end:0x80781618
 	.sdata2     start:0x80882550 end:0x808825C8
 
@@ -403,8 +702,10 @@ chr/ControlMagic.cpp:
 
 chr/ControlMountle.cpp:
 	.text       start:0x801C041C end:0x801C3414
+	.rodata     start:0x8073B5D8 end:0x8073B718
 	.data       start:0x807818F0 end:0x80781B90
 	.bss        start:0x807C7C78 end:0x807C7C80
+	.sdata      start:0x8087DA10 end:0x8087DA40
 	.sbss       start:0x8087F108 end:0x8087F110
 	.sdata2     start:0x80882698 end:0x80882748
 
@@ -416,10 +717,12 @@ chr/ControlOneMotion.cpp:
 chr/ControlPushed.cpp:
 	.text       start:0x801C4738 end:0x801C6F90
 	.data       start:0x80781D58 end:0x80781ED0
+	.sdata      start:0x8087DA40 end:0x8087DA48
 	.sdata2     start:0x808827A8 end:0x80882838
 
 chr/ControlRide.cpp:
 	.text       start:0x801C6F90 end:0x801C7918
+	.rodata     start:0x8073B810 end:0x8073B8F8
 	.data       start:0x80781ED0 end:0x80782000
 	.bss        start:0x807C7C80 end:0x807C7C88
 	.sbss       start:0x8087F110 end:0x8087F118
@@ -427,52 +730,128 @@ chr/ControlRide.cpp:
 
 chr/ControlShoot.cpp:
 	.text       start:0x801C7918 end:0x801C82F8
+	.rodata     start:0x8073B8F8 end:0x8073B918
 	.data       start:0x80782000 end:0x80782078
+	.sdata      start:0x8087DA48 end:0x8087DA58
 	.sdata2     start:0x80882848 end:0x80882878
 
 chr/ControlStagger.cpp:
 	.text       start:0x801C82F8 end:0x801C8F10
+	.rodata     start:0x8073B918 end:0x8073B940
 	.data       start:0x80782078 end:0x80782168
 	.sdata2     start:0x80882878 end:0x808828B8
 
 chr/ControlTurnQuadruped.cpp:
 	.text       start:0x801C8F10 end:0x801C93C4
+	.rodata     start:0x8073B940 end:0x8073B968
 	.data       start:0x80782168 end:0x807821E0
 	.sdata2     start:0x808828B8 end:0x808828D8
 
 chr/ControlUseSkill.cpp:
 	.text       start:0x801C93C4 end:0x801C9B24
+	.rodata     start:0x8073B968 end:0x8073B980
 	.data       start:0x807821E0 end:0x80782258
 	.sdata2     start:0x808828D8 end:0x808828F8
 
 chr/ControlSitting.cpp:
 	.text       start:0x801C9B24 end:0x801C9F6C
+	.rodata     start:0x8073B980 end:0x8073B9A8
 	.data       start:0x80782258 end:0x807822D0
 	.sdata2     start:0x808828F8 end:0x80882920
 
 chr/ControlWall.cpp:
 	.text       start:0x801C9F6C end:0x801CC0AC
 
+CosEditBase.cpp:
+	.text       start:0x801CCE50 end:0x801CFD68
+	.ctors      start:0x8072D2E4 end:0x8072D2E8
+	.rodata     start:0x8073BCD0 end:0x8073BEC8
+	.data       start:0x80782608 end:0x807826C8
+	.bss        start:0x807C7CB8 end:0x807C7D18
+	.sdata2     start:0x808829C8 end:0x80882A50
+
+CosEditProtector.cpp:
+	.text       start:0x801CFD68 end:0x801D54C0
+	.ctors      start:0x8072D2E8 end:0x8072D2EC
+	.rodata     start:0x8073BEC8 end:0x8073CA10
+	.data       start:0x807826C8 end:0x80782850
+	.bss        start:0x807C7D18 end:0x807C7D28
+	.sdata      start:0x8087DA58 end:0x8087DA70
+	.sdata2     start:0x80882A50 end:0x80882AD0
+
+unk/unk_801D94D0.cpp:
+	.text       start:0x801D94D0 end:0x801E7FF8
+	.ctors      start:0x8072D2F0 end:0x8072D2F4
+	.rodata     start:0x8073CAA0 end:0x8073CB78
+	.data       start:0x80782860 end:0x807828C8
+	.bss        start:0x807C7D38 end:0x807C7D48
+	.sdata      start:0x8087DA70 end:0x8087DAA0
+	.sdata2     start:0x80882AF0 end:0x80882B10
+
+CostumeEditChara.cpp:
+	.text       start:0x801E7FF8 end:0x801E9398
+	.rodata     start:0x8073CB78 end:0x8073CBD0
+	.data       start:0x807828C8 end:0x80782900
+	.sdata2     start:0x80882B10 end:0x80882B30
+
+CrossbowMenuTask.cpp:
+	.text       start:0x801E9398 end:0x801EA4B0
+	.ctors      start:0x8072D2F4 end:0x8072D2F8
+	.rodata     start:0x8073CBD0 end:0x8073CC68
+	.data       start:0x80782900 end:0x807829E0
+	.sdata      start:0x8087DAA0 end:0x8087DAA8
+	.sdata2     start:0x80882B30 end:0x80882B70
+
 atn/D2A_Common.cpp:
-	.text       start:0x801EC6C0 end:0x801EEE54
+	.text       start:0x801EC158 end:0x801EEE54
+	.rodata     start:0x8073CD58 end:0x8073CDA8
+	.data       start:0x80782A50 end:0x80782A80
+	.sdata2     start:0x80882BE0 end:0x80882C00
 
 atn/D2A_Data.cpp:
-	.text       start:0x801EEF74 end:0x801EF9B4
+	.text       start:0x801EEE54 end:0x801EFB4C
+	.rodata     start:0x8073CDA8 end:0x8073CDB8
+	.data       start:0x80782A80 end:0x80782AA0
+	.sdata2     start:0x80882C00 end:0x80882C10
 
 atn/D2A_Frame.cpp:
-	.text       start:0x801EFB90 end:0x801F0364
+	.text       start:0x801EFB4C end:0x801F0364
+	.rodata     start:0x8073CDB8 end:0x8073CDC8
+	.data       start:0x80782AA0 end:0x80782AD8
+	.sdata2     start:0x80882C10 end:0x80882C28
+
+unk/unk_801F03AC.cpp:
+	.text       start:0x801F03AC end:0x801F0670
+	.rodata     start:0x8073CDC8 end:0x8073CDD0
+	.sdata2     start:0x80882C28 end:0x80882C30
 
 atn/D2A_Line.cpp:
-	.text       start:0x801F0B04 end:0x801F0D80
+	.text       start:0x801F0AC0 end:0x801F0D80
+	.data       start:0x80782AD8 end:0x80782B10
+	.sdata2     start:0x80882C30 end:0x80882C40
+
+atn/D2A_Manager.cpp:
+	.text       start:0x801F0D80 end:0x801F2398
+	.ctors      start:0x8072D2F8 end:0x8072D2FC
+	.data       start:0x80782B10 end:0x80782B68
+	.bss        start:0x807C7D48 end:0x807C7F68
+	.sdata2     start:0x80882C40 end:0x80882C58
 
 atn/D2A_Message.cpp:
-	.text       start:0x801F26B8 end:0x801F33A8
+	.text       start:0x801F2398 end:0x801F33D4
+	.ctors      start:0x8072D2FC end:0x8072D300
+	.rodata     start:0x8073E300 end:0x8073E380
+	.data       start:0x80782B68 end:0x80782BB0
+	.bss        start:0x807C7F68 end:0x807C7F80
+	.sdata2     start:0x80882C58 end:0x80882C78
 
 atn/D2A_Reference.cpp:
 	.text       start:0x801F3F74 end:0x801F3FF8
 
 atn/D2A_Task.cpp:
-	.text       start:0x801F4230 end:0x801F45F4
+	.text       start:0x801F3FF8 end:0x801F4F84
+	.rodata     start:0x8073E3F0 end:0x8073E480
+	.sdata2     start:0x80882C80 end:0x80882C90
 
 atn/D2A_TaskInstanceBase_64__8_.cpp:
 	.text       start:0x801F51C8 end:0x801F54CC
@@ -484,16 +863,36 @@ atn/D2A_TaskInstanceBase_8__2_.cpp:
 	.text       start:0x801F8B68 end:0x801F8E6C
 
 atn/D2A_Texture.cpp:
-	.text       start:0x801F97A8 end:0x801FDE94
+	.text       start:0x801F94F4 end:0x801FE89C
+	.rodata     start:0x8073E568 end:0x8073E618
+	.data       start:0x80782D80 end:0x80782DB8
+	.sdata2     start:0x80882CA0 end:0x80882CB8
 
 atn/D2A_Window.cpp:
-	.text       start:0x801FF234 end:0x801FF740
+	.text       start:0x801FF1B8 end:0x801FF8EC
+	.rodata     start:0x8073E618 end:0x8073E628
+	.data       start:0x80782DB8 end:0x80782DF0
+	.sdata2     start:0x80882CB8 end:0x80882CD0
+
+unk/unk_801FFA04.cpp:
+	.text       start:0x801FFA04 end:0x80201E78
+	.ctors      start:0x8072D300 end:0x8072D304
+	.rodata     start:0x8073E628 end:0x8073E688
+	.sdata      start:0x8087DB08 end:0x8087DB20
+	.sbss       start:0x8087F150 end:0x8087F158
+	.sdata2     start:0x80882CD0 end:0x80882CD8
 
 atn/D3Anime.cpp:
-	.text       start:0x8020205C end:0x80202460
+	.text       start:0x80201E78 end:0x80202A6C
+	.rodata     start:0x8073E688 end:0x8073E6B0
+	.data       start:0x80782DF0 end:0x80782E28
+	.sdata2     start:0x80882CD8 end:0x80882CF8
 
 atn/D3AnimeInstance.cpp:
-	.text       start:0x80202C4C end:0x8020303C
+	.text       start:0x80202A6C end:0x80203930
+	.rodata     start:0x8073E6B0 end:0x8073E6E0
+	.data       start:0x80782E28 end:0x80782E60
+	.sdata2     start:0x80882CF8 end:0x80882D18
 
 Event/MotionData.cpp:
 	.text       start:0x80203930 end:0x80203A44
@@ -516,11 +915,152 @@ Event/PoseData.cpp:
 Event/MovieData.cpp:
 	.text       start:0x80204690 end:0x80204954
 
+unk/unk_80204958.cpp:
+	.text       start:0x80204958 end:0x80204E54
+	.rodata     start:0x8073E800 end:0x8073E880
+	.sbss       start:0x8087F158 end:0x8087F160
+	.sdata2     start:0x80882D28 end:0x80882D30
+
+unk/unk_80204E54.cpp:
+	.text       start:0x80204E54 end:0x80207310
+	.rodata     start:0x8073E880 end:0x8073E9C8
+	.sbss       start:0x8087F160 end:0x8087F178
+	.sdata2     start:0x80882D30 end:0x80882D60
+
+unk/unk_80207310.cpp:
+	.text       start:0x80207310 end:0x802078C4
+	.rodata     start:0x8073E9C8 end:0x8073E9F8
+	.sbss       start:0x8087F178 end:0x8087F180
+	.sdata2     start:0x80882D60 end:0x80882D68
+
+unk/unk_80208748.cpp:
+	.text       start:0x80208748 end:0x80209300
+	.rodata     start:0x8073EA98 end:0x8073EB38
+	.sdata      start:0x8087DB28 end:0x8087DB30
+	.sbss       start:0x8087F198 end:0x8087F1A8
+	.sdata2     start:0x80882D88 end:0x80882D90
+
+unk/unk_80209300.cpp:
+	.text       start:0x80209300 end:0x802098E0
+	.rodata     start:0x8073EB38 end:0x8073EBC0
+	.sbss       start:0x8087F1A8 end:0x8087F1B8
+	.sdata2     start:0x80882D90 end:0x80882D98
+
+unk/unk_80209960.cpp:
+	.text       start:0x80209960 end:0x8020A90C
+	.rodata     start:0x8073EBC0 end:0x8073ECD8
+	.sbss       start:0x8087F1B8 end:0x8087F1C0
+	.sdata2     start:0x80882D98 end:0x80882E18
+
+unk/unk_8020A90C.cpp:
+	.text       start:0x8020A90C end:0x8020AFF4
+	.rodata     start:0x8073ECD8 end:0x8073EEB0
+	.sdata2     start:0x80882E18 end:0x80882E20
+
+unk/unk_8020C028.cpp:
+	.text       start:0x8020C028 end:0x8020C4B0
+	.rodata     start:0x8073F5A0 end:0x8073F600
+
+unk/unk_8020C5D4.cpp:
+	.text       start:0x8020C5D4 end:0x8020DF88
+	.rodata     start:0x8073F600 end:0x8073F7A8
+	.sdata2     start:0x80882E30 end:0x80882E68
+
+unk/unk_8020DF88.cpp:
+	.text       start:0x8020DF88 end:0x8020F0AC
+	.rodata     start:0x8073F7A8 end:0x8073F870
+	.sdata2     start:0x80882E68 end:0x80882EA0
+
+unk/unk_8020F248.cpp:
+	.text       start:0x8020F248 end:0x8020F710
+	.rodata     start:0x8073F870 end:0x8073F900
+	.sdata      start:0x8087DB38 end:0x8087DB40
+	.sdata2     start:0x80882EA0 end:0x80882EA8
+
 db/GrowthParseGlobal.cpp:
-	.text       start:0x8020F7D0 end:0x8020FBC4
+	.text       start:0x8020F7D0 end:0x8020FDEC
+	.rodata     start:0x8073F900 end:0x8073F950
+	.sdata2     start:0x80882EA8 end:0x80882EB0
+
+unk/unk_80210ACC.cpp:
+	.text       start:0x80210ACC end:0x80212F68
+	.rodata     start:0x8073F9E0 end:0x8073FA88
+	.sdata      start:0x8087DB40 end:0x8087DB60
+	.sbss       start:0x8087F220 end:0x8087F238
+	.sdata2     start:0x80882EE0 end:0x80882EF0
+
+unk/unk_802150F0.cpp:
+	.text       start:0x802150F0 end:0x80216A2C
+	.ctors      start:0x8072D304 end:0x8072D308
+	.rodata     start:0x8073FB28 end:0x8073FB80
+	.sdata      start:0x8087DB80 end:0x8087DB90
+	.sbss       start:0x8087F258 end:0x8087F270
+	.sdata2     start:0x80882F08 end:0x80882F18
+
+unk/unk_80218BD4.cpp:
+	.text       start:0x80218BD4 end:0x80219544
+	.rodata     start:0x807423D0 end:0x80742418
+	.sbss       start:0x8087F2B8 end:0x8087F2C0
+	.sdata2     start:0x80882F50 end:0x80882F58
+
+unk/unk_8021E0B0.cpp:
+	.text       start:0x8021E0B0 end:0x8021EB04
+	.rodata     start:0x80742708 end:0x80742740
+	.sbss       start:0x8087F328 end:0x8087F338
+	.sdata2     start:0x80882FB0 end:0x80882FD0
+
+unk/unk_8021F47C.cpp:
+	.text       start:0x8021F47C end:0x80220108
+	.rodata     start:0x80742828 end:0x807428E0
+	.data       start:0x80783510 end:0x807835F0
+	.sdata      start:0x8087DBA8 end:0x8087DBB0
+	.sbss       start:0x8087F350 end:0x8087F360
+	.sdata2     start:0x80882FE8 end:0x80882FF0
+
+unk/unk_80220168.cpp:
+	.text       start:0x80220168 end:0x802251F8
+	.ctors      start:0x8072D30C end:0x8072D310
+	.rodata     start:0x807428E0 end:0x80742D68
+	.data       start:0x807835F0 end:0x80783888
+	.sdata2     start:0x80882FF0 end:0x80883020
+
+Event/DialogHead.cpp:
+	.text       start:0x802251F8 end:0x802280B4
+	.rodata     start:0x80742D68 end:0x80742E48
+	.data       start:0x80783888 end:0x807839E0
+	.sdata      start:0x8087DBB0 end:0x8087DBB8
+	.sdata2     start:0x80883020 end:0x80883078
+
+Event/Dialog.cpp:
+	.text       start:0x802280B4 end:0x80229DF0
+	.rodata     start:0x80742E48 end:0x80742F68
+	.data       start:0x807839E0 end:0x80783A18
+	.sdata      start:0x8087DBB8 end:0x8087DBE0
+	.sdata2     start:0x80883078 end:0x808830D0
+
+unk/unk_8022B850.cpp:
+	.text       start:0x8022B850 end:0x80234A8C
+	.ctors      start:0x8072D310 end:0x8072D314
+	.rodata     start:0x80742F68 end:0x80742F98
+	.sdata      start:0x8087DBE0 end:0x8087DBF8
+	.sbss       start:0x8087F360 end:0x8087F378
+	.sdata2     start:0x808830D0 end:0x80883118
+
+unk/unk_80234A8C.cpp:
+	.text       start:0x80234A8C end:0x802371BC
+	.ctors      start:0x8072D314 end:0x8072D318
+	.rodata     start:0x80742F98 end:0x80742FD8
+	.sdata      start:0x8087DBF8 end:0x8087DC10
+	.sbss       start:0x8087F378 end:0x8087F3B8
+	.sdata2     start:0x80883118 end:0x80883140
 
 atn/LH_EffectDtor.cpp:
 	.text       start:0x8023756C end:0x802375C4
+
+unk/unk_80237CF0.cpp:
+	.text       start:0x80237CF0 end:0x802386FC
+	.rodata     start:0x80742FD8 end:0x80742FE0
+	.sdata2     start:0x80883140 end:0x80883150
 
 atn/EffectManager.cpp:
 	.text       start:0x80239AB8 end:0x80239D1C
@@ -531,47 +1071,195 @@ std/num_put_char__std/ostreambuf_iterator_char__std/_0e2c2231.cpp:
 std/numpunct_char_.cpp:
 	.text       start:0x8024069C end:0x80243700
 
-Em203GreaterDaemonDraw.cpp:
-	.text       start:0x80289974 end:0x80289978
+Em001Necromancer.cpp:
+	.text       start:0x80244228 end:0x80247674
+	.rodata     start:0x807431F0 end:0x807433F0
+	.data       start:0x80783CC8 end:0x80783E38
+	.sdata2     start:0x80883180 end:0x808831D8
+
+Em002_01BlackSkelton.cpp:
+	.text       start:0x802476D0 end:0x80248E88
+	.rodata     start:0x807433F0 end:0x807434C8
+	.data       start:0x80783E38 end:0x80783F78
+	.sdata2     start:0x808831D8 end:0x80883218
+
+Em002_02SkeltonKing.cpp:
+	.text       start:0x80248E88 end:0x8024A004
+	.rodata     start:0x807434C8 end:0x807434F8
+	.data       start:0x80783F78 end:0x807840A8
+	.sdata2     start:0x80883218 end:0x80883258
+
+Em002Skelton.cpp:
+	.text       start:0x8024A004 end:0x8024A650
+	.rodata     start:0x807434F8 end:0x80743540
+	.data       start:0x807840A8 end:0x807841D8
+	.sdata2     start:0x80883258 end:0x80883268
+
+Em003LesserDaemon.cpp:
+	.text       start:0x8024A650 end:0x80250884
+	.rodata     start:0x80743540 end:0x80743AA8
+	.sdata2     start:0x80883268 end:0x80883338
+
+Em005DoppelGanger.cpp:
+	.text       start:0x80250A24 end:0x8025457C
+	.ctors      start:0x8072D324 end:0x8072D328
+	.rodata     start:0x80743AA8 end:0x80743C70
+	.bss        start:0x807C8300 end:0x807C8328
+	.sbss       start:0x8087F3D8 end:0x8087F3E0
+	.sdata2     start:0x80883338 end:0x808833B0
+
+Em006DarkMaster.cpp:
+	.text       start:0x8025457C end:0x8025589C
+	.rodata     start:0x80743C70 end:0x80743CF0
+	.data       start:0x807844E8 end:0x80784678
+	.sdata2     start:0x808833B0 end:0x808833E0
+
+Em101ElderZesya.cpp:
+	.text       start:0x802558B0 end:0x8025A060
+	.ctors      start:0x8072D328 end:0x8072D32C
+	.rodata     start:0x80743CF0 end:0x80743F30
+	.data       start:0x80784678 end:0x807847D0
+	.bss        start:0x807C8328 end:0x807C8338
+	.sdata2     start:0x808833E0 end:0x808834A0
+
+Em101ElderZesyaSecond.cpp:
+	.text       start:0x8025A060 end:0x8025C998
+	.rodata     start:0x80743F30 end:0x807440D8
+	.data       start:0x807847D0 end:0x80784910
+	.sdata2     start:0x808834A0 end:0x808834F0
+
+Em101LittleZesya.cpp:
+	.text       start:0x8025C998 end:0x8025FE30
+	.rodata     start:0x807440D8 end:0x80744278
+	.data       start:0x80784910 end:0x80784A88
+	.sdata2     start:0x808834F0 end:0x80883578
+
+Em101LittleZesyaSecond.cpp:
+	.text       start:0x8025FE60 end:0x80262938
+	.rodata     start:0x80744278 end:0x80744398
+	.data       start:0x80784A88 end:0x80784BF8
+	.sdata2     start:0x80883578 end:0x808835F8
+
+Em201ZanGurg.cpp:
+	.text       start:0x80262938 end:0x80264DB4
+	.rodata     start:0x80744398 end:0x807444D0
+	.data       start:0x80784BF8 end:0x80784D28
+	.sdata2     start:0x808835F8 end:0x80883670
+
+Em201ZanGurgFinal.cpp:
+	.text       start:0x80264DB4 end:0x8026FC0C
+	.rodata     start:0x807444D0 end:0x807448D8
+	.data       start:0x80784D28 end:0x80784F08
+	.sdata2     start:0x80883670 end:0x80883798
+
+Em202_01_BSpider.cpp:
+	.text       start:0x8026FC0C end:0x8027278C
+	.ctors      start:0x8072D32C end:0x8072D330
+	.rodata     start:0x807448D8 end:0x807449E8
+	.data       start:0x80784F08 end:0x80785078
+	.sdata2     start:0x80883798 end:0x80883818
+
+Em202ForestSpider.cpp:
+	.text       start:0x8027278C end:0x80279860
+	.rodata     start:0x807449E8 end:0x80744D18
+	.data       start:0x80785078 end:0x80785290
+	.sdata2     start:0x80883818 end:0x808838C8
+
+Em202MothersSpider.cpp:
+	.text       start:0x80279860 end:0x8027C990
+	.rodata     start:0x80744D18 end:0x80744E30
+	.data       start:0x80785290 end:0x807854B0
+	.sdata2     start:0x808838C8 end:0x80883940
+
+Em202Spider.cpp:
+	.text       start:0x8027C990 end:0x80282AE8
+	.rodata     start:0x80744E30 end:0x807450E0
+	.data       start:0x807854B0 end:0x80785630
+	.sdata2     start:0x80883940 end:0x808839E8
+
+Em202SpiderBase.cpp:
+	.text       start:0x80282AE8 end:0x80287E7C
+	.ctors      start:0x8072D330 end:0x8072D334
+	.rodata     start:0x807450E0 end:0x807452F0
+	.data       start:0x80785630 end:0x807857A0
+	.sdata2     start:0x808839E8 end:0x80883A98
 
 Em203GreaterDaemon.cpp:
-	.text       start:0x80293694 end:0x802936B4
-
-Em203GreaterDaemonFloat.cpp:
-	.text       start:0x80293730 end:0x80293738
-
-Em203GreaterDaemonRedVfunc24.cpp:
-	.text       start:0x8029A564 end:0x8029A580
+	.text       start:0x80287E7C end:0x80293738
+	.rodata     start:0x807452F0 end:0x807456F0
+	.data       start:0x807857A0 end:0x80785918
+	.sdata      start:0x8087DC38 end:0x8087DC40
+	.sdata2     start:0x80883A98 end:0x80883BE8
 
 Em203GreaterDaemonRed.cpp:
-	.text       start:0x8029CA54 end:0x8029CA84
+	.text       start:0x80293738 end:0x8029CB00
+	.rodata     start:0x807456F0 end:0x80745C48
+	.data       start:0x80785918 end:0x80785AE8
+	.sdata2     start:0x80883BE8 end:0x80883D28
 
 Em203GreaterDaemonRedMp.cpp:
-	.text       start:0x802A46E0 end:0x802A46E4
-
-Em203GreaterDaemonRedMpVfunc64.cpp:
-	.text       start:0x802A49C4 end:0x802A49C8
+	.text       start:0x8029CB00 end:0x802A4BBC
+	.rodata     start:0x80745C48 end:0x80745FC0
+	.data       start:0x80785AE8 end:0x80785CD0
+	.sdata2     start:0x80883D28 end:0x80883E38
 
 Em204Mulue.cpp:
-	.text       start:0x802A7118 end:0x802A711C
-
-Em204MulueQuery.cpp:
-	.text       start:0x802A8140 end:0x802A8148
-
-Em204BigMulueDraw.cpp:
-	.text       start:0x802ADE54 end:0x802ADE58
+	.text       start:0x802A4BBC end:0x802AC364
+	.rodata     start:0x80745FC0 end:0x80746288
+	.data       start:0x80785CD0 end:0x80785E58
+	.sdata2     start:0x80883E38 end:0x80883F30
 
 Em204BigMulue.cpp:
-	.text       start:0x802B12C4 end:0x802B12CC
-
-Em204BigMulueFloat.cpp:
-	.text       start:0x802B21F4 end:0x802B21FC
+	.text       start:0x802AC364 end:0x802B23E8
+	.rodata     start:0x80746288 end:0x80746570
+	.data       start:0x80785E58 end:0x807860A0
+	.sdata2     start:0x80883F30 end:0x80884020
 
 Em204MulueMp.cpp:
-	.text       start:0x802B43C0 end:0x802B43C8
+	.text       start:0x802B23E8 end:0x802B77AC
+	.ctors      start:0x8072D334 end:0x8072D338
+	.rodata     start:0x80746570 end:0x80746808
+	.data       start:0x807860A0 end:0x80786360
+	.sdata2     start:0x80884020 end:0x80884100
+
+Em205Ogre.cpp:
+	.text       start:0x802B77AC end:0x802BA92C
+	.rodata     start:0x80746808 end:0x80746938
+	.data       start:0x80786360 end:0x80786510
+	.sdata2     start:0x80884100 end:0x80884178
+
+Em206CocoonMp.cpp:
+	.text       start:0x802BA92C end:0x802C0C38
+	.rodata     start:0x80746938 end:0x80746C38
+	.data       start:0x80786510 end:0x807866C0
+	.sdata2     start:0x80884178 end:0x808842A8
+
+Em206EggMonster.cpp:
+	.text       start:0x802C0C38 end:0x802C7BE4
+	.ctors      start:0x8072D338 end:0x8072D33C
+	.rodata     start:0x80746C38 end:0x80746DB0
+	.data       start:0x807866C0 end:0x80786820
+	.sdata2     start:0x808842A8 end:0x808843E8
+
+Em209SmallGolem.cpp:
+	.text       start:0x802CCFD8 end:0x802D0038
+	.ctors      start:0x8072D340 end:0x8072D344
+	.rodata     start:0x80746ED0 end:0x80747080
+	.data       start:0x80786B00 end:0x80786C10
+	.bss        start:0x807C83C8 end:0x807C83F8
+	.sdata2     start:0x808844E0 end:0x80884558
+
+Em301LShade.cpp:
+	.text       start:0x802D0038 end:0x802D73E4
+	.rodata     start:0x80747080 end:0x807473F8
+	.data       start:0x80786C10 end:0x80786DC0
+	.sdata2     start:0x80884558 end:0x808845E8
 
 Em303KrakenFoot.cpp:
-	.text       start:0x802E2E84 end:0x802E2E88
+	.text       start:0x802E211C end:0x802E59E0
+	.rodata     start:0x80747D70 end:0x80747E88
+	.data       start:0x80787120 end:0x80787290
+	.sdata2     start:0x808846E8 end:0x80884758
 
 Em303KrakenFootMpDraw.cpp:
 	.text       start:0x802E61BC end:0x802E61D0
@@ -580,37 +1268,79 @@ Em303KrakenFootMp.cpp:
 	.text       start:0x802E711C end:0x802E7120
 
 Em305Vampire.cpp:
-	.text       start:0x802EC660 end:0x802EC670
-
-Em305VampireMpVfunc61.cpp:
-	.text       start:0x802ED82C end:0x802ED830
+	.text       start:0x802E8580 end:0x802EC670
+	.rodata     start:0x80747F58 end:0x80748238
+	.sdata2     start:0x808847A8 end:0x80884810
 
 Em305VampireMp.cpp:
-	.text       start:0x802EE600 end:0x802EE604
+	.text       start:0x802EC670 end:0x802EE604
+	.rodata     start:0x80748238 end:0x80748460
+	.sdata2     start:0x80884810 end:0x80884850
 
 Em306GurgBeastDraw.cpp:
-	.text       start:0x802EEFE0 end:0x802EF01C
-
-Em308InvertCrabDraw.cpp:
-	.text       start:0x802F2AF4 end:0x802F2AF8
+	.text       start:0x802EE604 end:0x802F1524
+	.rodata     start:0x80748460 end:0x80748538
+	.data       start:0x807876D0 end:0x807878E8
+	.sdata2     start:0x80884850 end:0x808848D0
 
 Em308InvertCrab.cpp:
-	.text       start:0x802F3394 end:0x802F33A0
-
-Em308InvertCrabGetters.cpp:
-	.text       start:0x802F6E54 end:0x802F6E64
+	.text       start:0x802F1524 end:0x802F6E64
+	.rodata     start:0x80748538 end:0x80748760
+	.data       start:0x807878E8 end:0x80787A68
+	.sdata2     start:0x808848D0 end:0x80884970
 
 Em308ParmCrab.cpp:
-	.text       start:0x802FC840 end:0x802FC850
+	.text       start:0x802F6E64 end:0x802FC850
+	.rodata     start:0x80748760 end:0x807489F8
+	.data       start:0x80787A68 end:0x80787BD8
+	.sdata2     start:0x80884970 end:0x80884A20
 
-Em309GhoulSimpleDraw.cpp:
-	.text       start:0x803066F0 end:0x803066F4
+Em309Ghoul.cpp:
+	.text       start:0x802FC850 end:0x80305C74
+	.rodata     start:0x807489F8 end:0x80748CE8
+	.data       start:0x80787BD8 end:0x80787D40
+	.sdata2     start:0x80884A20 end:0x80884B20
 
 Em309GhoulSimple.cpp:
-	.text       start:0x8030A074 end:0x8030A07C
+	.text       start:0x80305C74 end:0x8030A144
+	.rodata     start:0x80748CE8 end:0x80748FD0
+	.data       start:0x80787D40 end:0x80787F68
+	.bss        start:0x807C8420 end:0x807C8428
+	.sbss       start:0x8087F3E8 end:0x8087F3F0
+	.sdata2     start:0x80884B20 end:0x80884BA8
+
+Em310Gargoyle.cpp:
+	.text       start:0x8030A144 end:0x8030DA20
+	.ctors      start:0x8072D34C end:0x8072D350
+	.rodata     start:0x80748FD0 end:0x80749090
+	.data       start:0x80787F68 end:0x80788200
+	.sdata2     start:0x80884BA8 end:0x80884C40
+
+Em312DarkServant.cpp:
+	.text       start:0x8030DA20 end:0x80310314
+	.rodata     start:0x80749090 end:0x80749240
+	.data       start:0x80788200 end:0x80788378
+	.sdata2     start:0x80884C40 end:0x80884CA0
+
+Em314Ivy.cpp:
+	.text       start:0x80310314 end:0x80313544
+	.rodata     start:0x80749240 end:0x80749378
+	.data       start:0x80788378 end:0x80788528
+	.sdata2     start:0x80884CA0 end:0x80884CF0
 
 Em316LastLaser.cpp:
-	.text       start:0x8031C530 end:0x8031C534
+	.text       start:0x8031B0A8 end:0x8031EB3C
+	.rodata     start:0x80749718 end:0x80749898
+	.data       start:0x80788890 end:0x807889D8
+	.sdata2     start:0x80884DF0 end:0x80884E48
+
+Em401_01_WhiteLeoPard.cpp:
+	.text       start:0x8031EB3C end:0x80322C68
+	.rodata     start:0x80749898 end:0x80749B00
+	.data       start:0x807889D8 end:0x80788B40
+	.bss        start:0x807C8428 end:0x807C8438
+	.sbss       start:0x8087F3F8 end:0x8087F400
+	.sdata2     start:0x80884E48 end:0x80884F10
 
 Em403WarLion.cpp:
 	.text       start:0x8032C4F8 end:0x8032C52C
@@ -619,31 +1349,69 @@ EnemyFieldMagician.cpp:
 	.text       start:0x8032DDC8 end:0x8032DDD0
 
 EnemyJill.cpp:
-	.text       start:0x8032ECB8 end:0x8032ECBC
-
-EnemyJillVfunc15.cpp:
-	.text       start:0x8032EF2C end:0x8032EF38
-
-EnemyLizerdBladeDraw.cpp:
-	.text       start:0x803349D8 end:0x803349EC
+	.text       start:0x8032DEA0 end:0x803335C4
+	.rodata     start:0x80749F58 end:0x8074A138
+	.data       start:0x80788E50 end:0x80788FC0
+	.sdata2     start:0x80885070 end:0x80885130
 
 EnemyLizerdBlade.cpp:
-	.text       start:0x80334A64 end:0x80334ACC
+	.text       start:0x803335C4 end:0x80334B38
+	.rodata     start:0x8074A138 end:0x8074A298
+	.data       start:0x80788FC0 end:0x807890F0
+	.sdata2     start:0x80885130 end:0x80885190
 
-EnemyQuarkSecondVfunc17.cpp:
-	.text       start:0x80344BD8 end:0x80344BF4
+unk/unk_80334B38.cpp:
+	.text       start:0x80334B38 end:0x80334CD8
+	.rodata     start:0x8074A298 end:0x8074A2B8
+	.data       start:0x807890F0 end:0x80789138
+
+EnemyQuarkFirst.cpp:
+	.text       start:0x80334CD8 end:0x803388A4
+	.rodata     start:0x8074A2B8 end:0x8074A490
+	.data       start:0x80789138 end:0x80789330
+	.sdata2     start:0x80885190 end:0x80885238
 
 EnemyQuarkSecond.cpp:
-	.text       start:0x80345154 end:0x8034515C
+	.text       start:0x803388A4 end:0x80345384
+	.rodata     start:0x8074A490 end:0x8074A8D8
+	.data       start:0x80789330 end:0x807894B8
+	.sdata      start:0x8087DC58 end:0x8087DC80
+	.sdata2     start:0x80885238 end:0x80885378
 
 EnemyQuarkStand.cpp:
-	.text       start:0x80354378 end:0x80354398
+	.text       start:0x80345384 end:0x803545E0
+	.rodata     start:0x8074A8D8 end:0x8074AF38
+	.data       start:0x807894B8 end:0x807896B8
+	.sdata      start:0x8087DC80 end:0x8087DCB0
+	.sdata2     start:0x80885378 end:0x808854D8
 
 EnemySeaLizerd.cpp:
-	.text       start:0x80355938 end:0x8035598C
+	.text       start:0x803545E0 end:0x803559F8
+	.rodata     start:0x8074AF38 end:0x8074B088
+	.data       start:0x807896B8 end:0x807897E8
+	.sdata2     start:0x808854D8 end:0x80885528
+
+EnemyTasha.cpp:
+	.text       start:0x803559F8 end:0x8035B534
+	.rodata     start:0x8074B088 end:0x8074B388
+	.data       start:0x807897E8 end:0x80789A08
+	.sdata2     start:0x80885528 end:0x808855F8
+
+EnemyTask.cpp:
+	.text       start:0x8035B534 end:0x8035BC84
+	.data       start:0x80789A08 end:0x80789B00
+	.sdata2     start:0x808855F8 end:0x80885600
+
+EnemyTrista.cpp:
+	.text       start:0x8035BC84 end:0x8035DF48
+	.data       start:0x80789B00 end:0x80789CB8
+	.sdata2     start:0x80885600 end:0x80885670
 
 EnvSeManager.cpp:
-	.text       start:0x8035E524 end:0x8035E550
+	.text       start:0x8035DF48 end:0x80360B00
+	.rodata     start:0x8074B528 end:0x8074B630
+	.data       start:0x80789CB8 end:0x80789CF0
+	.sdata2     start:0x80885670 end:0x80885690
 
 EnvSeBase.cpp:
 	.text       start:0x80360EA0 end:0x80360EA4
@@ -667,7 +1435,28 @@ EnvSeGlobalVfunc6.cpp:
 	.text       start:0x8036327C end:0x80363284
 
 EquipItemData.cpp:
-	.text       start:0x803639A0 end:0x80363C28
+	.text       start:0x80363284 end:0x80363C28
+	.rodata     start:0x8074B770 end:0x8074B820
+	.data       start:0x80789E98 end:0x80789EB0
+	.sdata2     start:0x808856C0 end:0x808856C8
+
+unk/unk_80363CE4.cpp:
+	.text       start:0x80363CE4 end:0x80365390
+	.rodata     start:0x8074B820 end:0x8074D968
+	.data       start:0x80789EB0 end:0x80789ED8
+	.sdata2     start:0x808856C8 end:0x80885700
+
+unk/unk_80376B68.cpp:
+	.text       start:0x80376B68 end:0x80378474
+	.rodata     start:0x8074DDF8 end:0x8074DF88
+	.data       start:0x8078A4B8 end:0x8078A4F0
+	.sdata2     start:0x808857F8 end:0x80885830
+
+unk/unk_80378474.cpp:
+	.text       start:0x80378474 end:0x8037C690
+	.rodata     start:0x8074DF88 end:0x8074DFD0
+	.sdata      start:0x8087DCE0 end:0x8087DCF0
+	.sdata2     start:0x80885830 end:0x808858D8
 
 GameBgm.cpp:
 	.text       start:0x8037C8C4 end:0x8037D8B8
@@ -692,6 +1481,13 @@ GameEventScript.cpp:
 	.sbss       start:0x8087F450 end:0x8087F458
 	.sdata2     start:0x80885AD0 end:0x80885C00
 
+GameLoadTask.cpp:
+	.text       start:0x803B27F8 end:0x803B33F8
+	.ctors      start:0x8072D35C end:0x8072D360
+	.rodata     start:0x8074FB78 end:0x8074FC08
+	.data       start:0x8078B3A0 end:0x8078B400
+	.sdata2     start:0x80885C00 end:0x80885C18
+
 GameSaveLoadBackgroundCommon.cpp:
 	.text       start:0x803B3480 end:0x803B34D8
 
@@ -701,11 +1497,51 @@ GameLoadBackground.cpp:
 atn/GameMessageWindow.cpp:
 	.text       start:0x803B5564 end:0x803B5774
 
+GameSaveTask.cpp:
+	.text       start:0x803B7944 end:0x803B7FC8
+	.rodata     start:0x8074FF48 end:0x8074FF88
+	.sdata2     start:0x80885C58 end:0x80885C78
+
 GameSaveLoadCommon.cpp:
 	.text       start:0x803B834C end:0x803B83A4
 
+GameScene.cpp:
+	.text       start:0x803BEBAC end:0x803CCF64
+	.ctors      start:0x8072D360 end:0x8072D364
+	.rodata     start:0x807500B0 end:0x80750518
+	.data       start:0x8078BBE0 end:0x8078BCB8
+	.bss        start:0x807C8600 end:0x807C8628
+	.sdata      start:0x8087DDA8 end:0x8087DEE8
+	.sdata2     start:0x80885CB8 end:0x80885D48
+
+GameVoice.cpp:
+	.text       start:0x803E836C end:0x803EBBCC
+	.rodata     start:0x80751D08 end:0x80751DB0
+	.data       start:0x8078C690 end:0x8078C6C8
+	.sdata2     start:0x80885F48 end:0x80885F50
+
 GimmickManager.cpp:
 	.text       start:0x803EE124 end:0x803EE374
+
+unk/unk_803EF590.cpp:
+	.text       start:0x803EF590 end:0x803F1A38
+	.rodata     start:0x80751FF0 end:0x80752138
+	.data       start:0x8078CB40 end:0x8078CB98
+	.sdata      start:0x8087DF18 end:0x8087DF38
+	.sdata2     start:0x80885F90 end:0x80885FB0
+
+gmk/FragileObject.cpp:
+	.text       start:0x803F1BB4 end:0x803F471C
+	.rodata     start:0x80752138 end:0x807522E0
+	.data       start:0x8078CB98 end:0x8078CC30
+	.bss        start:0x807C8730 end:0x807C8740
+	.sdata2     start:0x80885FB0 end:0x80885FF0
+
+gmk/AutomaticDoor.cpp:
+	.text       start:0x803F471C end:0x803F69E4
+	.rodata     start:0x807522E0 end:0x807523A0
+	.data       start:0x8078CC30 end:0x8078CCC8
+	.sdata2     start:0x80885FF0 end:0x80886010
 
 gmk/PlayEffect.cpp:
 	.text       start:0x803F69E4 end:0x803F744C
@@ -924,39 +1760,193 @@ gmk/LandMine.cpp:
 
 gmk/ShakeCamera.cpp:
 	.text       start:0x80421454 end:0x80421AB8
+	.rodata     start:0x80753310 end:0x80753388
+	.data       start:0x8078E178 end:0x8078E210
+	.sdata2     start:0x808865F8 end:0x80886618
+
+gmk/AttractHatePoint.cpp:
+	.text       start:0x80421AB8 end:0x804225E0
+	.rodata     start:0x80753388 end:0x807533F0
+	.data       start:0x8078E210 end:0x8078E2A8
+	.sdata2     start:0x80886618 end:0x80886630
+
+gmk/CharaLight.cpp:
+	.text       start:0x80422610 end:0x8042335C
+	.ctors      start:0x8072D368 end:0x8072D36C
+	.rodata     start:0x807533F0 end:0x80753450
+	.data       start:0x8078E2A8 end:0x8078E340
+	.sdata2     start:0x80886630 end:0x80886658
 
 gmk/DoorSeal.cpp:
 	.text       start:0x8042335C end:0x80423F64
+	.rodata     start:0x80753450 end:0x80753498
+	.data       start:0x8078E340 end:0x8078E3D8
+	.sdata2     start:0x80886658 end:0x80886668
 
 gmk/RotaryRoom.cpp:
-	.text       start:0x80423F64 end:0x80425FB0
+	.text       start:0x80423F64 end:0x80426108
+	.ctors      start:0x8072D36C end:0x8072D370
+	.rodata     start:0x80753498 end:0x80753670
+	.data       start:0x8078E3D8 end:0x8078E470
+	.sdata      start:0x8087DFA0 end:0x8087DFA8
+	.sdata2     start:0x80886668 end:0x808866A0
 
 gmk/SparkCube.cpp:
 	.text       start:0x80426108 end:0x80427730
+	.rodata     start:0x80753670 end:0x80753700
+	.data       start:0x8078E470 end:0x8078E508
+	.bss        start:0x807C8A28 end:0x807C8A38
+	.sdata2     start:0x808866A0 end:0x808866D0
+
+gmk/FlyObjManager.cpp:
+	.text       start:0x80427730 end:0x80428B0C
+	.rodata     start:0x80753700 end:0x80753738
+	.data       start:0x8078E508 end:0x8078E5A8
+	.sdata      start:0x8087DFA8 end:0x8087DFB0
+	.sdata2     start:0x808866D0 end:0x80886700
 
 gmk/InteractionSpot.cpp:
 	.text       start:0x80428B0C end:0x80429668
 
 gmk/MapLift.cpp:
 	.text       start:0x80429668 end:0x8042AFE4
+	.rodata     start:0x80753758 end:0x80753800
+	.data       start:0x8078E640 end:0x8078E6D8
+	.sdata      start:0x8087DFB0 end:0x8087DFB8
+	.sdata2     start:0x80886720 end:0x80886728
 
 gmk/RainDrops.cpp:
 	.text       start:0x8042AFE4 end:0x8042B56C
+	.rodata     start:0x80753800 end:0x80753820
+	.data       start:0x8078E6D8 end:0x8078E770
+	.sdata2     start:0x80886728 end:0x80886730
+
+gmk/OpenBoard.cpp:
+	.text       start:0x8042B56C end:0x8042C21C
+	.rodata     start:0x80753820 end:0x80753868
+	.data       start:0x8078E770 end:0x8078E808
+	.sdata2     start:0x80886730 end:0x80886758
+
+gmk/FloatingBox.cpp:
+	.text       start:0x8042C21C end:0x8042CE30
+	.rodata     start:0x80753868 end:0x807538B8
+	.sdata2     start:0x80886758 end:0x80886798
 
 gmk/CharaObj.cpp:
 	.text       start:0x8042CE30 end:0x8042D5A0
+	.rodata     start:0x807538B8 end:0x80753960
+	.sdata2     start:0x80886798 end:0x808867C0
 
 gmk/GmkChara.cpp:
 	.text       start:0x8042D5A0 end:0x8042D628
 
+gmk/PassBoard.cpp:
+	.text       start:0x8042D628 end:0x8042E36C
+	.rodata     start:0x80753960 end:0x80753EC0
+	.data       start:0x8078EA40 end:0x8078EAD8
+	.sdata2     start:0x808867C0 end:0x808867D8
+
+gmk/WaterLevel.cpp:
+	.text       start:0x8042E36C end:0x8042F0B4
+	.rodata     start:0x80753EC0 end:0x80753F28
+	.data       start:0x8078EAD8 end:0x8078EB70
+	.sdata2     start:0x808867D8 end:0x80886800
+
 gmk/TodomeCountUp.cpp:
-	.text       start:0x8042F128 end:0x8042F7EC
+	.text       start:0x8042F0B4 end:0x8042F7EC
+	.rodata     start:0x80753F28 end:0x80753F98
+	.data       start:0x8078EB70 end:0x8078EC08
+	.sdata2     start:0x80886800 end:0x80886808
+
+gmk/LemonBucket.cpp:
+	.text       start:0x8042F7EC end:0x804310B0
+	.rodata     start:0x80753F98 end:0x80754070
+	.data       start:0x8078EC08 end:0x8078ECA0
+	.sdata2     start:0x80886808 end:0x80886868
 
 gmk/RandomMerchant.cpp:
-	.text       start:0x80431320 end:0x80432CF0
+	.text       start:0x804310B0 end:0x80432CF0
+	.rodata     start:0x80754070 end:0x80754180
+	.data       start:0x8078ECA0 end:0x8078EE40
+	.sdata      start:0x8087DFD0 end:0x8087DFD8
+	.sdata2     start:0x80886868 end:0x80886890
+
+gmk/RandomItem.cpp:
+	.text       start:0x80432CF0 end:0x80435CBC
+	.rodata     start:0x80754180 end:0x807541E0
+	.data       start:0x8078EE40 end:0x8078EED8
+	.sdata      start:0x8087DFD8 end:0x8087DFF0
+	.sdata2     start:0x80886890 end:0x808868C8
+
+gmk/SavePoint.cpp:
+	.text       start:0x80435CE4 end:0x80436E34
+	.rodata     start:0x807541E0 end:0x80754230
+	.data       start:0x8078EED8 end:0x8078EF70
+	.sdata2     start:0x808868C8 end:0x80886900
+
+gmk/WindyItem.cpp:
+	.text       start:0x80436E34 end:0x8043A770
+	.rodata     start:0x80754230 end:0x807542B0
+	.data       start:0x8078EF70 end:0x8078F008
+	.sdata2     start:0x80886900 end:0x80886958
+
+gmk/LottaSummon.cpp:
+	.text       start:0x8043A770 end:0x8043B778
+	.rodata     start:0x807542B0 end:0x807542E8
+	.data       start:0x8078F008 end:0x8078F0A0
+	.sdata2     start:0x80886958 end:0x80886990
+
+gmk/Chain.cpp:
+	.text       start:0x8043B778 end:0x8043D594
+	.rodata     start:0x807542E8 end:0x807543A0
+	.data       start:0x8078F0A0 end:0x8078F178
+	.sdata2     start:0x80886990 end:0x808869C8
+
+gmk/CharaPathMove.cpp:
+	.text       start:0x8043D594 end:0x8043F028
+	.rodata     start:0x807543A0 end:0x80754498
+	.data       start:0x8078F178 end:0x8078F210
+	.sdata2     start:0x808869C8 end:0x80886A10
+
+Gun.cpp:
+	.text       start:0x8043F028 end:0x8043F5C4
+	.rodata     start:0x80754498 end:0x807544B8
+	.data       start:0x8078F210 end:0x8078F258
+	.sdata2     start:0x80886A10 end:0x80886A20
+
+unk/unk_8043F5C4.cpp:
+	.text       start:0x8043F5C4 end:0x8043F63C
+	.rodata     start:0x807544B8 end:0x807544C0
+
+unk/unk_8043FA08.cpp:
+	.text       start:0x8043FA08 end:0x804405F8
+	.ctors      start:0x8072D370 end:0x8072D374
+	.rodata     start:0x807544C0 end:0x807544C8
 
 HomeButtonMenu.cpp:
-	.text       start:0x804406C4 end:0x80440994
+	.text       start:0x804405F8 end:0x80440B24
+	.rodata     start:0x807544C8 end:0x80754500
+	.data       start:0x8078F258 end:0x8078F290
+	.sdata2     start:0x80886A20 end:0x80886A40
+
+unk/unk_80440B2C.cpp:
+	.text       start:0x80440B2C end:0x80441590
+	.rodata     start:0x80754500 end:0x807545F0
+	.data       start:0x8078F290 end:0x8078F2B8
+	.sdata2     start:0x80886A40 end:0x80886A80
+
+HomingBullet.cpp:
+	.text       start:0x80441590 end:0x80442B50
+	.rodata     start:0x807545F0 end:0x80754628
+	.data       start:0x8078F2B8 end:0x8078F2F8
+	.bss        start:0x807C8A38 end:0x807C8A48
+	.sdata2     start:0x80886A80 end:0x80886AE8
+
+unk/unk_80442F10.cpp:
+	.text       start:0x80442F10 end:0x8044A1D8
+	.rodata     start:0x80754628 end:0x80754770
+	.data       start:0x8078F2F8 end:0x8078F348
+	.sdata2     start:0x80886AE8 end:0x80886B30
 
 gmk/ItemSlotAnime.cpp:
 	.text       start:0x8044E0A8 end:0x8044E198
@@ -966,6 +1956,39 @@ gmk/ItemSlotTextCache.cpp:
 
 gmk/ItemSlotAnimeBuffer.cpp:
 	.text       start:0x804523D0 end:0x80452710
+
+LastCocoonEgg.cpp:
+	.text       start:0x80452F14 end:0x80458270
+	.ctors      start:0x8072D374 end:0x8072D378
+	.rodata     start:0x807549B0 end:0x80754BF8
+	.data       start:0x8078F630 end:0x8078F7A0
+	.bss        start:0x807C8A48 end:0x807C8A58
+	.sdata2     start:0x80886B78 end:0x80886C18
+
+LastCocoonImago.cpp:
+	.text       start:0x80458270 end:0x8045FAB0
+	.rodata     start:0x80754BF8 end:0x80754F40
+	.data       start:0x8078F7A0 end:0x8078F928
+	.sdata2     start:0x80886C18 end:0x80886D60
+
+LastCocoonQuadruped.cpp:
+	.text       start:0x8045FAB0 end:0x80468F54
+	.ctors      start:0x8072D378 end:0x8072D37C
+	.rodata     start:0x80754F40 end:0x807552E0
+	.data       start:0x8078F928 end:0x8078FAB0
+	.bss        start:0x807C8A58 end:0x807C8A60
+	.sdata2     start:0x80886D60 end:0x80886E88
+
+unk/unk_80468F54.cpp:
+	.text       start:0x80468F54 end:0x8046BB60
+	.rodata     start:0x807552E0 end:0x80755608
+	.data       start:0x8078FAB0 end:0x8078FB50
+	.sdata      start:0x8087E030 end:0x8087E050
+	.sdata2     start:0x80886E88 end:0x80886EC0
+
+unk/unk_8046FD7C.cpp:
+	.text       start:0x8046FD7C end:0x80470198
+	.rodata     start:0x80755B88 end:0x80755BF0
 
 atn/LH_Binary.cpp:
 	.text       start:0x804705B8 end:0x80470604
@@ -1046,6 +2069,19 @@ atn/LoadXsca.cpp:
 atn/LH_Xsca.cpp:
 	.text       start:0x804784CC end:0x80478518
 
+unk/unk_8047A4C8.cpp:
+	.text       start:0x8047A4C8 end:0x8047AEBC
+	.rodata     start:0x80756168 end:0x80756310
+	.data       start:0x80790060 end:0x807900A0
+	.sdata2     start:0x80886F70 end:0x80886F80
+
+unk/unk_8047C1D8.cpp:
+	.text       start:0x8047C1D8 end:0x80490884
+	.ctors      start:0x8072D380 end:0x8072D384
+	.rodata     start:0x80756310 end:0x80756690
+	.data       start:0x807900A0 end:0x807901D8
+	.sdata2     start:0x80886F80 end:0x80887050
+
 MapPartsBase.cpp:
 	.text       start:0x8049638C end:0x80496420
 	.data       start:0x807902E8 end:0x80790320
@@ -1059,14 +2095,72 @@ MapPartsEfp.cpp:
 	.data       start:0x80790378 end:0x807903D0
 	.sdata2     start:0x808870D0 end:0x808870D8
 
+unk/unk_80496C3C.cpp:
+	.text       start:0x80496C3C end:0x80496E00
+	.rodata     start:0x80756A58 end:0x80756A70
+	.sdata2     start:0x808870D8 end:0x808870E0
+
+MapPartsLocatorSet.cpp:
+	.text       start:0x8049A018 end:0x8049B9B8
+	.rodata     start:0x80756B70 end:0x80756CC8
+	.data       start:0x807905D8 end:0x80790630
+	.sdata      start:0x8087E0C8 end:0x8087E0D0
+	.sdata2     start:0x80887100 end:0x80887110
+
+MapPartsModel.cpp:
+	.text       start:0x8049B9B8 end:0x8049C8DC
+	.rodata     start:0x80756CC8 end:0x80756E28
+	.data       start:0x80790630 end:0x80790688
+	.sdata2     start:0x80887110 end:0x80887128
+
+MapPartsOcean.cpp:
+	.text       start:0x8049C8DC end:0x8049CDBC
+	.ctors      start:0x8072D384 end:0x8072D388
+	.rodata     start:0x80756E28 end:0x80756E70
+	.sdata2     start:0x80887128 end:0x80887160
+
+unk/unk_8049CDBC.cpp:
+	.text       start:0x8049CDBC end:0x8049D1A4
+	.rodata     start:0x80756E70 end:0x80756EB8
+	.sdata      start:0x8087E0D0 end:0x8087E0D8
+
+MapTask.cpp:
+	.text       start:0x8049D264 end:0x804A1DDC
+	.rodata     start:0x80756EB8 end:0x807570C0
+	.data       start:0x80790740 end:0x80790778
+	.sdata      start:0x8087E0D8 end:0x8087E0E0
+	.sdata2     start:0x80887160 end:0x808871B0
+
 MarketTask.cpp:
-	.text       start:0x804A2078 end:0x804A233C
+	.text       start:0x804A1DDC end:0x804A26DC
+	.rodata     start:0x807570C0 end:0x80757108
+	.data       start:0x80790778 end:0x807907B0
+	.sdata2     start:0x808871B0 end:0x808871D0
+
+MenuCommonTask.cpp:
+	.text       start:0x804A29C4 end:0x804A7EA4
+	.rodata     start:0x80757108 end:0x80757640
+	.data       start:0x807907B0 end:0x80790818
+	.sdata      start:0x8087E0E0 end:0x8087E0E8
+	.sdata2     start:0x808871D0 end:0x80887250
 
 MiniMapTask.cpp:
-	.text       start:0x804A83E4 end:0x804A894C
+	.text       start:0x804A7EA4 end:0x804AC430
+	.rodata     start:0x80757640 end:0x80757820
+	.data       start:0x80790818 end:0x80790888
+	.sdata2     start:0x80887250 end:0x808872D0
+
+MP/D2ACommonDialog.cpp:
+	.text       start:0x804AC430 end:0x804ADCAC
+	.rodata     start:0x80757820 end:0x80757A30
+	.data       start:0x80790888 end:0x807908C0
+	.sdata      start:0x8087E0E8 end:0x8087E0F0
+	.sdata2     start:0x808872D0 end:0x80887308
 
 MP/CryptMP.cpp:
-	.text       start:0x804ADCAC end:0x804AE4C4
+	.text       start:0x804ADCAC end:0x804AE820
+	.ctors      start:0x8072D388 end:0x8072D38C
+	.bss        start:0x807C8AD0 end:0x807C8AE8
 
 MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_FRIEND.cpp:
 	.text       start:0x804B4AD0 end:0x804B4B40
@@ -1076,6 +2170,55 @@ MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_TOP.cpp:
 
 MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_NEAR.cpp:
 	.text       start:0x804B4BB0 end:0x804B4C20
+
+MP/D2AMpMenuCockpit.cpp:
+	.text       start:0x804B4C50 end:0x804B6988
+	.rodata     start:0x80758110 end:0x80758368
+	.data       start:0x80790B78 end:0x80790BC8
+	.sdata2     start:0x80887348 end:0x808873A8
+
+MP/D2AMpMenuFriend.cpp:
+	.text       start:0x804B6988 end:0x804B9B68
+	.rodata     start:0x80758368 end:0x80758600
+	.data       start:0x80790BC8 end:0x80790C08
+	.sdata      start:0x8087E100 end:0x8087E108
+	.sdata2     start:0x808873A8 end:0x808873D0
+
+MP/D2AMpMenuFriendRoom.cpp:
+	.text       start:0x804B9D44 end:0x804BBB60
+	.rodata     start:0x80758600 end:0x80758848
+	.data       start:0x80790C08 end:0x80790C48
+	.sdata      start:0x8087E108 end:0x8087E118
+	.sdata2     start:0x808873D0 end:0x808873F8
+
+MP/D2AMpMenuLobby.cpp:
+	.text       start:0x804BBBA0 end:0x804C2FF8
+	.ctors      start:0x8072D390 end:0x8072D394
+	.rodata     start:0x80758848 end:0x80758D30
+	.data       start:0x80790C48 end:0x80790DB8
+	.sdata2     start:0x808873F8 end:0x80887470
+
+MP/D2AMpMenuMessageList.cpp:
+	.text       start:0x804C2FF8 end:0x804C566C
+	.ctors      start:0x8072D394 end:0x8072D398
+	.rodata     start:0x80758D30 end:0x80758E28
+	.data       start:0x80790DB8 end:0x80790E20
+	.sdata2     start:0x80887470 end:0x808874B0
+
+MP/D2AMpMenuResult.cpp:
+	.text       start:0x804C566C end:0x804C8778
+	.ctors      start:0x8072D398 end:0x8072D39C
+	.rodata     start:0x80758E28 end:0x80759290
+	.data       start:0x80790E20 end:0x80790EF0
+	.sdata      start:0x8087E118 end:0x8087E140
+	.sdata2     start:0x808874B0 end:0x808874E0
+
+MP/D2AMpMenuSetMessage.cpp:
+	.text       start:0x804C8778 end:0x804CD97C
+	.ctors      start:0x8072D39C end:0x8072D3A0
+	.rodata     start:0x80759290 end:0x807595E0
+	.data       start:0x80790EF0 end:0x80790F30
+	.sdata2     start:0x808874E0 end:0x80887548
 
 MP/D2AMpMenuSetRule.cpp:
 	.text       start:0x804CD97C end:0x804CF194
@@ -1094,6 +2237,11 @@ MP/Manager2.cpp:
 	.sbss       start:0x8087F5F8 end:0x8087F620
 	.sdata2     start:0x80887570 end:0x80887678
 
+unk/unk_804FF964.cpp:
+	.text       start:0x804FF964 end:0x804FF9C0
+	.ctors      start:0x8072D3A4 end:0x8072D3A8
+	.bss        start:0x807C8F68 end:0x807C8F80
+
 MP/PacketPackMP.cpp:
 	.text       start:0x804FF9C0 end:0x805010C4
 	.ctors      start:0x8072D3A8 end:0x8072D3AC
@@ -1102,8 +2250,24 @@ MP/PacketPackMP.cpp:
 	.bss        start:0x807C8F80 end:0x807C8F98
 	.sbss       start:0x8087F638 end:0x8087F840
 
+unk/unk_805010C4.cpp:
+	.text       start:0x805010C4 end:0x805011D0
+	.bss        start:0x807C8F98 end:0x807C8FA8
+	.sdata2     start:0x80887678 end:0x80887680
+
+MP/Popup.cpp:
+	.text       start:0x805012C8 end:0x80502100
+	.data       start:0x80792A70 end:0x80792AA8
+	.sdata      start:0x8087E430 end:0x8087E440
+	.sdata2     start:0x80887680 end:0x808876B8
+
 MP/Text.cpp:
 	.text       start:0x80505EA4 end:0x80505FC8
+
+unk/unk_8050D3EC.cpp:
+	.text       start:0x8050D3EC end:0x8050D7F0
+	.rodata     start:0x8075B180 end:0x8075B198
+	.sbss       start:0x8087F878 end:0x8087F880
 
 atn/net/PPDATAU.cpp:
 	.text       start:0x8050DB78 end:0x8050DBF8
@@ -1111,20 +2275,134 @@ atn/net/PPDATAU.cpp:
 atn/net/PPDATAR.cpp:
 	.text       start:0x8050DBF8 end:0x8050DC5C
 
+NewCampPartsBase.cpp:
+	.text       start:0x8050F940 end:0x805128C4
+	.rodata     start:0x8075B2A8 end:0x8075B320
+	.sdata2     start:0x808877C8 end:0x808877E0
+
+NewCampPartsGmk.cpp:
+	.text       start:0x805128C4 end:0x80514724
+	.ctors      start:0x8072D3AC end:0x8072D3B0
+	.rodata     start:0x8075B320 end:0x8075B580
+	.bss        start:0x807C8FF0 end:0x807C90F0
+	.sdata2     start:0x808877E0 end:0x80887838
+
+NewCampPartsHint.cpp:
+	.text       start:0x80514724 end:0x805169FC
+	.rodata     start:0x8075B580 end:0x8075B988
+	.sdata      start:0x8087E480 end:0x8087E488
+	.sdata2     start:0x80887838 end:0x808878B0
+
+NewCampPartsItem.cpp:
+	.text       start:0x805169FC end:0x8051B924
+	.ctors      start:0x8072D3B0 end:0x8072D3B4
+	.rodata     start:0x8075B988 end:0x8075BD28
+	.data       start:0x80793450 end:0x80793508
+	.bss        start:0x807C90F0 end:0x807C9100
+	.sdata      start:0x8087E488 end:0x8087E498
+	.sdata2     start:0x808878B0 end:0x808878E8
+
+NewCampPartsMapSelect.cpp:
+	.text       start:0x8051B924 end:0x80521E20
+	.ctors      start:0x8072D3B4 end:0x8072D3B8
+	.rodata     start:0x8075BD28 end:0x8075C260
+	.data       start:0x80793508 end:0x80793598
+	.bss        start:0x807C9100 end:0x807C9110
+	.sdata2     start:0x808878E8 end:0x808879E8
+
+NewCampPartsOption.cpp:
+	.text       start:0x80521E20 end:0x805268CC
+	.rodata     start:0x8075C260 end:0x8075CC30
+	.data       start:0x80793598 end:0x80793698
+	.sdata      start:0x8087E498 end:0x8087E4A0
+	.sdata2     start:0x808879E8 end:0x80887A58
+
+NewCampPartsStatus.cpp:
+	.text       start:0x805268CC end:0x8052911C
+	.ctors      start:0x8072D3B8 end:0x8072D3BC
+	.rodata     start:0x8075CC30 end:0x8075D0D0
+	.data       start:0x80793698 end:0x80793720
+	.bss        start:0x807C9110 end:0x807C9120
+	.sdata      start:0x8087E4A0 end:0x8087E4A8
+	.sdata2     start:0x80887A58 end:0x80887A88
+
+NewCampPartsTop.cpp:
+	.text       start:0x8052911C end:0x8052A88C
+	.rodata     start:0x8075D0D0 end:0x8075D310
+	.data       start:0x80793720 end:0x807937E8
+	.sdata2     start:0x80887A88 end:0x80887AB0
+
+NewCampTask.cpp:
+	.text       start:0x8052A88C end:0x80531018
+	.ctors      start:0x8072D3BC end:0x8072D3C0
+	.rodata     start:0x8075D310 end:0x8075D450
+	.data       start:0x807937E8 end:0x80793888
+	.bss        start:0x807C9120 end:0x807C9140
+	.sdata      start:0x8087E4A8 end:0x8087E4B0
+	.sdata2     start:0x80887AB0 end:0x80887B30
+
+NewStaffRoll.cpp:
+	.text       start:0x80531090 end:0x80531E84
+	.rodata     start:0x8075D450 end:0x8075D4C0
+	.data       start:0x80793888 end:0x80793940
+	.sdata      start:0x8087E4B0 end:0x8087E4B8
+	.sdata2     start:0x80887B30 end:0x80887B80
+
+NewTitleTask.cpp:
+	.text       start:0x80531ED4 end:0x8053770C
+	.rodata     start:0x8075D4C0 end:0x8075D928
+	.data       start:0x80793940 end:0x80793AB0
+	.sdata2     start:0x80887B80 end:0x80887C68
+
 Event/Action.cpp:
 	.text       start:0x8053770C end:0x8053A4E0
 	.rodata     start:0x8075D928 end:0x8075D998
 	.data       start:0x80793AB0 end:0x80793B28
+	.sdata      start:0x8087E4B8 end:0x8087E4C0
 	.sdata2     start:0x80887C68 end:0x80887C80
 
 std/bad_alloc.cpp:
 	.text       start:0x8053ACDC end:0x8053AD28
+
+unk/unk_8053AFBC.cpp:
+	.text       start:0x8053AFBC end:0x8053C6A8
+	.ctors      start:0x8072D3C4 end:0x8072D3C8
+	.rodata     start:0x8075DA90 end:0x8075DD00
+	.data       start:0x80793C18 end:0x80793DF0
+	.sdata2     start:0x80887C80 end:0x80887C88
+
+unk/unk_8053C6A8.cpp:
+	.text       start:0x8053C6A8 end:0x8053C754
+	.ctors      start:0x8072D3C8 end:0x8072D3CC
+	.rodata     start:0x8075DD00 end:0x8075DD68
+	.data       start:0x80793DF0 end:0x80793E58
+	.sdata2     start:0x80887C88 end:0x80887C90
+
+unk/unk_8053C754.cpp:
+	.text       start:0x8053C754 end:0x8053D0F8
+	.ctors      start:0x8072D3CC end:0x8072D3D0
+	.rodata     start:0x8075DD68 end:0x8075DEF8
+	.data       start:0x80793E58 end:0x807940F0
+	.sdata2     start:0x80887C90 end:0x80887C98
 
 Event/StringData.cpp:
 	.text       start:0x805430EC end:0x805430FC
 
 Event/DummyData.cpp:
 	.text       start:0x805430FC end:0x8054310C
+
+Np131LivingArmor.cpp:
+	.text       start:0x80546004 end:0x805477CC
+	.rodata     start:0x8075E300 end:0x8075E380
+	.data       start:0x80794608 end:0x80794738
+	.sdata      start:0x8087E4D8 end:0x8087E4E8
+	.sdata2     start:0x80887CD8 end:0x80887D38
+
+unk/unk_8054E578.cpp:
+	.text       start:0x8054E578 end:0x805510FC
+	.bss        start:0x807C9140 end:0x807C9220
+	.sdata      start:0x8087E4E8 end:0x8087E670
+	.sdata2     start:0x80887E20 end:0x80887E30
 
 Event/ActionActorBehavior.cpp:
 	.text       start:0x805510FC end:0x8055110C
@@ -1137,6 +2415,7 @@ Event/ActionActor.cpp:
 	.rodata     start:0x8075E850 end:0x8075EC98
 	.data       start:0x80794B18 end:0x80794D78
 	.bss        start:0x807C9220 end:0x807C9238
+	.sdata      start:0x8087E670 end:0x8087E678
 	.sbss       start:0x8087F978 end:0x8087F980
 	.sdata2     start:0x80887E30 end:0x80887E70
 
@@ -1154,11 +2433,93 @@ Event/ActionMisc.cpp:
 	.rodata     start:0x8075F060 end:0x8075FB48
 	.data       start:0x80794F50 end:0x80795660
 	.bss        start:0x807C9248 end:0x807C9558
+	.sdata      start:0x8087E678 end:0x8087E680
 	.sbss       start:0x8087F988 end:0x8087F990
 	.sdata2     start:0x80887EB0 end:0x80887F30
 
+unk/unk_805634D4.cpp:
+	.text       start:0x805634D4 end:0x80566424
+	.rodata     start:0x8075FB48 end:0x8075FCA0
+	.data       start:0x80795660 end:0x807956B8
+	.sdata2     start:0x80887F30 end:0x80887F40
+
+QuadrupedTask.cpp:
+	.text       start:0x80566424 end:0x8056A850
+	.rodata     start:0x8075FCA0 end:0x8075FE68
+	.data       start:0x807956B8 end:0x80795820
+	.bss        start:0x807C9558 end:0x807C9568
+	.sbss       start:0x8087F990 end:0x8087F998
+	.sdata2     start:0x80887F40 end:0x80888018
+
+unk/unk_8056A850.cpp:
+	.text       start:0x8056A850 end:0x805706C4
+	.rodata     start:0x8075FE68 end:0x8075FFB0
+	.data       start:0x80795820 end:0x80795850
+	.bss        start:0x807C9568 end:0x807C9570
+	.sdata2     start:0x80888018 end:0x80888058
+
+SelectMember.cpp:
+	.text       start:0x80571630 end:0x805727A8
+	.rodata     start:0x8075FFB8 end:0x807600C8
+	.data       start:0x80795850 end:0x80795888
+	.sdata2     start:0x80888060 end:0x80888088
+
 atn/SequenceHolder/SequenceUnitParam1_const_GameLoad_bd6428fb.cpp:
 	.text       start:0x80574884 end:0x80574D20
+
+unk/unk_80576034.cpp:
+	.text       start:0x80576034 end:0x8057625C
+	.rodata     start:0x80760D70 end:0x80760DE8
+
+unk/unk_805763FC.cpp:
+	.text       start:0x805763FC end:0x8057E840
+	.rodata     start:0x80760DE8 end:0x80761050
+	.sdata2     start:0x80888088 end:0x80888098
+
+unk/unk_8057E840.cpp:
+	.text       start:0x8057E840 end:0x8057F0FC
+	.rodata     start:0x80761050 end:0x807611F0
+	.sdata2     start:0x80888098 end:0x808880C0
+
+unk/unk_8057F284.cpp:
+	.text       start:0x8057F284 end:0x80584FD4
+	.rodata     start:0x807611F0 end:0x80761670
+	.data       start:0x807967A8 end:0x80796840
+	.sdata      start:0x8087E688 end:0x8087E690
+	.sdata2     start:0x808880C0 end:0x808880F0
+
+ShopBuySell.cpp:
+	.text       start:0x80584FD4 end:0x80586DB4
+	.rodata     start:0x80761670 end:0x80761908
+	.data       start:0x80796840 end:0x807968E8
+	.sdata2     start:0x808880F0 end:0x80888110
+
+ShopColor.cpp:
+	.text       start:0x80586DB4 end:0x80588688
+	.rodata     start:0x80761908 end:0x80761AA0
+	.data       start:0x807968E8 end:0x80796970
+	.sdata2     start:0x80888110 end:0x80888130
+
+ShopIdentify.cpp:
+	.text       start:0x80588688 end:0x8058AAC0
+	.rodata     start:0x80761AA0 end:0x80761C90
+	.data       start:0x80796970 end:0x80796A20
+	.sdata      start:0x8087E690 end:0x8087E6A8
+	.sdata2     start:0x80888130 end:0x80888150
+
+ShopUpGrade.cpp:
+	.text       start:0x8058ABF8 end:0x80598878
+	.rodata     start:0x80761C90 end:0x80762118
+	.data       start:0x80796A20 end:0x80796AF0
+	.sdata2     start:0x80888150 end:0x80888178
+
+unk/unk_80598878.cpp:
+	.text       start:0x80598878 end:0x8059AB9C
+	.data       start:0x80796AF0 end:0x80796B28
+	.sdata2     start:0x80888178 end:0x808881C0
+
+SkillEffectManager.cpp:
+	.text       start:0x8059AB9C end:0x8059D008
 
 snd/DvdSoundArchive.cpp:
 	.text       start:0x8059D8B4 end:0x8059E0A8

@@ -1,27 +1,25 @@
 #include "Em203GreaterDaemonRed.h"
 
-extern "C" const float lbl_80883D18;
-extern "C" const float lbl_80883D1C;
-extern "C" const float lbl_80883D20;
-extern "C" const float lbl_80883C50;
-extern "C" const float lbl_80883D14;
+int Em203GreaterDaemonRed::vfunc24() {
+    return mField58C == 0x16 ? 9 : 0;
+}
 
 float Em203GreaterDaemonRed::vfunc54() {
-    return lbl_80883D18 + mField538;
+    return 0.9424779f + mField538;
 }
 
 float Em203GreaterDaemonRed::vfunc53() {
-    return lbl_80883D1C;
+    return 0.7f;
 }
 
 float Em203GreaterDaemonRed::vfunc51() {
-    return lbl_80883D20;
+    return -7.0f;
 }
 
 float Em203GreaterDaemonRed::vfunc34() {
-    return lbl_80883C50;
+    return 4.0f;
 }
 
 float Em203GreaterDaemonRed::vfunc26() {
-    return lbl_80883D14;
+    return 100.0f;
 }
