@@ -1,9 +1,8 @@
 #ifndef MARKETTASK_H
 #define MARKETTASK_H
 
+#include "atn/SoundHandle.h"
 #include "atn/Task.h"
-#include "atn/Task.h"
-#include "gmk/PlayEffectPart.h"
 
 struct MarketEntry {
     unsigned char mPad00[4];
@@ -25,7 +24,8 @@ private:
     int mField54;              // +0x54
     unsigned int mCount58;     // +0x58
     MarketEntry mEntries[30];  // +0x5C
-    gmk::PlayEffectSub mSub;   // +0x23C
+    atn::SoundHandle mSound;     // +0x23C
+    int mSoundTimer;             // +0x240, frames left before the sound is stopped
     atn::Task* mScriptObject244; // +0x244
 };
 

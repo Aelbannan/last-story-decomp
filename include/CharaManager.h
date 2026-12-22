@@ -39,15 +39,13 @@ private:
     NpcTask* mNext;  // +0x1424
 };
 
-// atn::Task::IsChildTaskAllQueried in the RSO.
-extern "C" bool CheckCommonTask__13GimmickCommonFv(atn::Task* task);
 
 template <typename T>
 class CharaManager : public atn::Task {
 public:
     explicit CharaManager(atn::Task* parent);
     virtual ~CharaManager() {}
-    virtual bool Query() { return CheckCommonTask__13GimmickCommonFv(this); }
+    virtual bool Query() { return IsChildTaskAllQueried(); }
     virtual void LoopExecute();
     virtual void Draw();
     virtual void VFunc05();

@@ -16,7 +16,6 @@ extern atn::Task* lbl_8087F518;
 extern BootTaskStorage* lbl_8087EFE8;
 extern BootCallback* lbl_8087F9C0;
 
-void fn_800D2338();
 void fn_8046EC7C();
 void fn_80046EE0(atn::AudioDevice* device, const char* name);
 unsigned int fn_800499D0(atn::AudioDevice* device);
@@ -61,7 +60,7 @@ bool BootTask::Query() {
 }
 
 void BootTask::LoopExecute() {
-    fn_800D2338();
+    DeleteTask();
     gSequenceControl->SetField50(
         fn_800C37FC(gSequenceControl, Config::instance_->mUnk1B4));
 }

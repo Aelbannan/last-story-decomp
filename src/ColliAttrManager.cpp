@@ -31,7 +31,6 @@ extern atn::RenderParam* lbl_8087EFB4;
 extern atn::SoundManager* lbl_8087EFE8;
 extern atn::ColliList* lbl_8087EE98;
 
-bool CheckCommonTask__13GimmickCommonFv(atn::Task* task);  // atn::Task::IsChildTaskAllQueried
 const ColliAttrParam* fn_8020B1E0(int attrId);
 int fn_8020B208(const char* seType);
 int fn_8020B27C(const char* effType);
@@ -104,7 +103,7 @@ ColliAttrManager::~ColliAttrManager() {
 }
 
 bool ColliAttrManager::Query() {
-    return CheckCommonTask__13GimmickCommonFv(this);
+    return IsChildTaskAllQueried();
 }
 
 void ColliAttrManager::LoopExecute() {

@@ -2,7 +2,6 @@
 
 extern "C" {
 void fn_80089AD4(atn::ModelMaterialSet* set);
-void fn_800D2338(atn::Task* task);
 void fn_8016E970(atn::Task* task, int mode);
 int fn_80219544(int key);
 }
@@ -76,7 +75,7 @@ template <>
 void CharaManager<PlayerTask>::DeleteAll() {
     PlayerTask* task = mHead;
     while (task != 0) {
-        fn_800D2338(task);
+        task->DeleteTask();
         task = task->GetNext();
     }
 }
@@ -214,7 +213,7 @@ template <>
 void CharaManager<EnemyTask>::DeleteAll() {
     EnemyTask* task = mHead;
     while (task != 0) {
-        fn_800D2338(task);
+        task->DeleteTask();
         task = task->GetNext();
     }
 }

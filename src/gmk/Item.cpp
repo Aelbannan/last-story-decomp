@@ -4,7 +4,6 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 
-extern "C" bool CheckCommonTask__13GimmickCommonFv(atn::Task* task);  // atn::Task::IsChildTaskAllQueried
 extern "C" float PSVECDotProduct(const Vec* a, const Vec* b);
 
 namespace gmk {
@@ -17,7 +16,7 @@ Item* Item::SetTask(atn::Task* parent, const gs::GimmickPoint* point) {
 }
 
 bool Item::Query() {
-    if (CheckCommonTask__13GimmickCommonFv(this)) {
+    if (IsChildTaskAllQueried()) {
         mState = 2;
         mDropItem->SetTaskPause(0);
         return true;

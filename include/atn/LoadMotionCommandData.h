@@ -2,14 +2,10 @@
 #define ATN_LOADMOTIONCOMMANDDATA_H
 
 #include "atn/EffFile.h"
+#include "atn/EfpFile.h"
 #include "atn/LoadCore.h"
 #include "atn/LoadScene.h"
-
-#define ATN_LMCD_JOIN(a, b) a##b
-extern "C" void fn_80041C0C(gmk::ItemSlotAnime* entry, int flag);
-extern "C" void ATN_LMCD_JOIN(__dt, __Q23atn7EfpFileFv)(gmk::ItemSlotAnime* entry, int flag);
-extern "C" void __destroy_new_array(gmk::ItemSlotAnime* entries,
-                                     void (*destroyEntry)(gmk::ItemSlotAnime*, int));
+#include "atn/static_string.h"
 
 namespace atn {
 
@@ -46,11 +42,11 @@ struct MotionCommandEntryHolderA {
 struct MotionCommandEntryHolderB {
     unsigned int mCount;              // +0x00
     unsigned int mPad04;              // +0x04
-    gmk::ItemSlotAnime* mEntries;     // +0x08
+    EfpFile* mEntries;                // +0x08
 
     ~MotionCommandEntryHolderB() {
         if (mEntries != 0) {
-            __destroy_new_array(mEntries, &ATN_LMCD_JOIN(__dt, __Q23atn7EfpFileFv));
+            delete[] mEntries;
         }
     }
 };
@@ -58,11 +54,11 @@ struct MotionCommandEntryHolderB {
 struct MotionCommandEntryHolderC {
     unsigned int mCount;              // +0x00
     unsigned int mPad04;              // +0x04
-    gmk::ItemSlotAnime* mEntries;     // +0x08
+    static_string<32, char>* mEntries;  // +0x08
 
     ~MotionCommandEntryHolderC() {
         if (mEntries != 0) {
-            __destroy_new_array(mEntries, &fn_80041C0C);
+            delete[] mEntries;
         }
     }
 };

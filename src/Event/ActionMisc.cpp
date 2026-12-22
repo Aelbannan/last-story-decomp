@@ -1,5 +1,7 @@
 #include "Event/ActionMisc.h"
 
+#include "atn/Crc.h"
+
 #include <cwchar>
 
 #include "Config.h"
@@ -67,9 +69,7 @@ extern atn::Vector2 lbl_807C8AB0[3];
 float PSVECMag(const atn::Vector3* vec);
 
 // Sound. The functions that take an atn::SoundHandle are its methods; the comments give their real names.
-void Reset__Q23gmk13PlayEffectSubFii(atn::SoundHandle* sound, int frame, int);     // Stop(int, int)
-void fn_800CB440(atn::SoundHandle* sound, const atn::SoundHandle& other);          // assignment
-int fn_800CB4A4(atn::SoundCore* const* sound);                                     // name not known
+int fn_800CB4A4(const atn::SoundHandle* sound);                                     // name not known
 void fn_800CB518(atn::SoundHandle* sound, int frame);                              // FadeIn(int)
 void fn_800CB688(atn::SoundHandle* sound, float pitch, int frame);                 // SetPitch(float, int)
 void fn_8004B1EC(atn::Bgm* bgm, int frame);
@@ -84,7 +84,6 @@ int fn_8004ECC0(Collision* collision, atn::Vector3* hit, const atn::Vector3* fro
 int fn_8001260C(const Event::Actor* actor);
 int fn_800A555C(GamePad* pad, int player, int button);
 int fn_800A58D0(GamePad* pad, int player);
-unsigned int fn_800DC6B4(const char* name);  // atn::crc32(const char*)
 void fn_801FECE0(Event::AnimationPlayer* player, unsigned int name, float value);
 int fn_80370A78(GameTask* task, int index);
 void fn_80370AE4(GameTask* task, int index, int value);
@@ -160,7 +159,7 @@ int ActionAnimationPlay::vfunc0(Action* action) {
             const char* name = "contorolClassic";
             AnimationPlayer* player = &object->mPlayer;
             float value = classic != 0 ? 1.0f : 0.0f;
-            fn_801FECE0(player, fn_800DC6B4(name), value);
+            fn_801FECE0(player, atn::crc32(name), value);
         }
     }
     return 0;
@@ -396,10 +395,10 @@ int ActionEnvSound::vfunc1(Action* action, int mode) {
                 float pitch = action->GetParamFloat(5);
                 atn::SoundHandle* sound = sequence->GetEnvSound(slot);
                 if (name != 0 && sound != 0) {
-                    Reset__Q23gmk13PlayEffectSubFii(sound, 0, 0);
+                    sound->Stop(0, 0);
                     lbl_8087EFE8->mUnk34D0 = 3;
                     lbl_8087EFE8->mUnk34C8 = 0;
-                    fn_800CB440(sound, fn_800C31F4(name->GetName().c_str(), volume, 0, -1));
+                    *sound = fn_800C31F4(name->GetName().c_str(), volume, 0, -1);
                     lbl_8087EFE8->mUnk34C8 = 1;
                     lbl_8087EFE8->mUnk34D0 = 0;
                     if (action->mFadeIn > 0) {
@@ -411,7 +410,7 @@ int ActionEnvSound::vfunc1(Action* action, int mode) {
         } else if (type == 1) {
             atn::SoundHandle* sound = sequence->GetEnvSound(action->GetParamInt(1));
             if (sound != 0) {
-                Reset__Q23gmk13PlayEffectSubFii(sound, action->mFadeOut, 0);
+                sound->Stop(action->mFadeOut, 0);
             }
         } else if (type == 2) {
             int id = action->GetParamInt(1);
@@ -521,7 +520,7 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
             int stopBgm = 1;
             if (lbl_8087F448 != 0 && lbl_8087F448->GetNumber() > 0) {
                 atn::Bgm* bgm = lbl_8087F448->mUnk74[0];
-                if (bgm != 0 && bgm->mUnk08 != 0 && fn_800CB4A4(&bgm->mUnk08) == 0 &&
+                if (bgm != 0 && bgm->mUnk08.GetCore() != 0 && fn_800CB4A4(&bgm->mUnk08) == 0 &&
                     fn_803CE160(0, 0, 0) == 0) {
                     stopBgm = 0;
                 }

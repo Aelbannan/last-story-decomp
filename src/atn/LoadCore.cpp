@@ -1,5 +1,7 @@
 #include "atn/LoadCore.h"
 
+#include "atn/Crc.h"
+
 struct StringSink {
     unsigned char mPad00[4];
 };
@@ -11,7 +13,6 @@ struct LoaderState {
 
 extern "C" unsigned int strlen(const char* str);
 extern "C" char* memcpy(char* dst, const char* src, unsigned int size);
-extern "C" unsigned int fn_800DC6B4(const char* str);
 extern "C" void fn_800698DC(StringSink* sink, const char* name);
 extern "C" void fn_8046DD20(LoaderState* loader, char* buffer);
 
@@ -30,7 +31,7 @@ LoadCore::LoadCore(const char* name) : mState(1), mFlag05(0) {
     mBufferSize = 0;
     mBuffer = 0;
     mFlag58 = 0;
-    mNameCrc = fn_800DC6B4(mName);
+    mNameCrc = atn::crc32(mName);
 }
 
 LoadCore::~LoadCore() {

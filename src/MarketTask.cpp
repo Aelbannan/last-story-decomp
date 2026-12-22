@@ -35,14 +35,13 @@ void fn_800897D8(gmk::ShakeOwner* owner, atn::Task* script);
 
 MarketTask::~MarketTask() {
     lbl_8087F578 = 0;
-    mSub.Reset(0, 0);
+    mSound.Stop(0, 0);
     if (&mScriptObject244 != 0) {
         atn::Task* script = mScriptObject244;
         if (script != 0 && gmk::gShakeCameraScriptObject != 0) {
             fn_800897D8(gmk::gShakeCameraScriptObject, script);
         }
     }
-    gmk::DestroyPlayEffectSub(&mSub, -1);
 }
 
 bool MarketTask::Query() {
@@ -70,11 +69,11 @@ bool MarketTask::Query() {
 }
 
 void MarketTask::LoopExecute() {
-    if ((int)mSub.mField04 > 0) {
-        mSub.mField04--;
+    if (mSoundTimer > 0) {
+        mSoundTimer--;
     }
-    if ((int)mSub.mField04 <= 0 && mSub.mField00 != 0) {
-        mSub.Reset(90, 0);
+    if (mSoundTimer <= 0 && mSound.GetCore() != 0) {
+        mSound.Stop(90, 0);
     }
     if (fn_80370174(lbl_8087F430, 250) != 1) {
         if (lbl_8087F430->mField5744 != 0) {

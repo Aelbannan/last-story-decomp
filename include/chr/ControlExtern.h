@@ -52,8 +52,6 @@ void fn_80097C08(atn::Model* model, int set, int motionNo, float frame, int loop
                  int flag);
 // atn::Model::GetMotionEndFrame(int set) const
 float fn_80097D7C(const atn::Model* model, int set);
-// atn::SoundHandle::Stop(int, int)
-void Reset__Q23gmk13PlayEffectSubFii(atn::SoundHandle* handle, int fadeFrames, int a);
 int fn_80092814(const atn::ModelBase* model, const char* name, int a);  // index of a node
 atn::SoundHandle fn_800C344C(const char* name, const atn::Vector3* position, int a, int b, float volume);
 void fn_801065E4(Singleton8087F048* effects, CharaTask* chara);

@@ -1,6 +1,5 @@
 #include "Event/MovieData.h"
 
-extern "C" void fn_800D2338(Event::MovieTask*);
 extern "C" Event::MovieTask* __nw__FUl9MemoryTagPCcPCci(unsigned int, int, const char*, const char*, int);
 extern "C" void fn_8006B174(Event::String*, Event::String*);
 extern "C" int fn_8006AA20(const char*);
@@ -48,7 +47,7 @@ void MovieData::release() {
     bool flag = ((mOwner->mFlags >> 26) & 1) != 0;
     if (mObject != 0) {
         if (flag) {
-            fn_800D2338(mObject);
+            mObject->DeleteTask();
         }
         mObject = 0;
     }

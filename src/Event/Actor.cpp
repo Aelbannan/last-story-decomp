@@ -1,5 +1,7 @@
 #include "Event/Actor.h"
 
+#include "atn/Crc.h"
+
 #include "CharaTask.h"
 
 #include <stdlib.h>
@@ -26,7 +28,6 @@ struct ActorModelResourceView {
 
 extern "C" {
 void fn_8014F4FC(CharaTask* chara, int arg0, int arg1);
-void fn_800D2338(atn::Task* task);
 int fn_8014FAD0(CharaTask* chara);
 int IsLoading__Q23atn9ModelBaseFv(atn::Model* model);
 PlayerManager* fn_8000D9E8();
@@ -35,7 +36,6 @@ Event::ActorPuppeteerView* fn_8000DDA0(Event::CommonOwner* owner, PlayerTask* pl
 CharaTask* fn_8000DE3C(Event::ActorPuppeteerView* puppeteer);
 atn::Model* fn_8000DD0C(CharaTask* chara);
 Event::ActorModelResourceView* fn_8000DD04(atn::Model* model);
-int fn_800DC6B4(const char* text);
 atn::Material* fn_800929C0(atn::Model* model, int hash);
 unsigned int fn_8000DD98(atn::Material* material);
 void fn_8000DD14(atn::Color* color, const unsigned int* rgba);
@@ -66,7 +66,7 @@ void Actor::vfunc0() {
             return;
         }
         for (int i = 0; i < resource->mMaterialCount; i++) {
-            int hash = fn_800DC6B4(resource->mMaterialNames[i]);
+            int hash = atn::crc32(resource->mMaterialNames[i]);
             unsigned int rgba = fn_8000DD98(fn_800929C0(fn_8000DD0C(fn_8000DE3C(mObject)), hash));
             atn::Color color;
             fn_8000DD14(&color, &rgba);
@@ -184,13 +184,13 @@ void Actor::vfunc1() {
             for (int i = 0; i < (int)mEquipment.size(); i++) {
                 fn_8014F4FC(mObject->mChara, mEquipment[i].mUnk00, mEquipment[i].mUnk04);
             }
-            fn_800D2338(mObject);
+            mObject->DeleteTask();
             mObject = 0;
         }
         break;
     case 3:
         if (flag != 0) {
-            fn_800D2338(mObject);
+            mObject->DeleteTask();
             mObject = 0;
         }
         break;

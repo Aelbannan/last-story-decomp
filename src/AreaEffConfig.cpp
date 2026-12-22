@@ -1,7 +1,6 @@
 #include "AreaEffConfig.h"
 
 extern "C" void fn_80041B90(AreaEffConfig::Info* info, int flag);
-extern "C" void fn_80041C0C(AreaEffConfig::Info* info, int flag);
 extern "C" void fn_80041D44(AreaEffConfig* config);
 extern "C" int IsLoading__Q23atn10LoadHandleCFv(Event::PoseObj* pose);
 extern "C" void Release__Q23atn10LoadHandleFv(atn::LoadHandle* handle);

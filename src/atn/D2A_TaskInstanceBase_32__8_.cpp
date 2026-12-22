@@ -6,7 +6,6 @@ extern float lbl_80882C90;
 extern D2A_InstanceListGlobal_32_8* lbl_8087F148;
 extern char lbl_8073E508[];
 
-void fn_800D2338(atn::D2A_Task* task);
 D2A_InstanceListGlobal_32_8* __nw__FUl9MemoryTagPCcPCci(int size, int flags, char* name, char* name2, int value);
 void fn_801F6A98(atn::D2A_TaskInstanceBase_32__8_* instance);
 void fn_801F465C(atn::D2A_Task* task, int flag);
@@ -27,7 +26,7 @@ D2A_TaskInstanceBase_32__8_::~D2A_TaskInstanceBase_32__8_() {
             D2A_InstanceList_32_8* entry = &list->mEntries[i];
             entry->mRefCount--;
             if (entry->mRefCount <= 0) {
-                fn_800D2338(task);
+                task->DeleteTask();
                 int idx = entry - list->mEntries;
                 for (unsigned int j = idx; j < list->mCount - 1; j++) {
                     list->mEntries[j] = list->mEntries[j + 1];

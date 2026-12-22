@@ -1,6 +1,5 @@
 #include "atn/PostFxManager.h"
 
-extern "C" bool CheckCommonTask__13GimmickCommonFv(atn::Task* task);
 extern "C" void fn_800AEF68(atn::PostFxGodRay* godRay);
 extern "C" void fn_800AA8DC(atn::PostFxManagerGroup* group);
 extern "C" void fn_800AD340(atn::PostFxGamma* gamma);
@@ -10,7 +9,7 @@ extern "C" void fn_800A9558(atn::PostFxManager* manager);
 namespace atn {
 
 bool PostFxManager::Query() {
-    return CheckCommonTask__13GimmickCommonFv(this);
+    return IsChildTaskAllQueried();
 }
 
 void PostFxManager::LoopExecute() {}

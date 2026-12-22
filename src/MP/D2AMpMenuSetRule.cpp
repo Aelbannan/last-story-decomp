@@ -29,8 +29,6 @@ inline MenuPad* GetMenuPad() {
 
 extern "C" {
 // Task and layout helpers
-int CheckCommonTask__13GimmickCommonFv(atn::Task* task);  // IsChildTaskAllQueried__Q23atn4TaskFv
-void fn_800D2338(atn::Task* task);                        // DeleteTask__Q23atn4TaskFv
 atn::D2A_Task* D3CreateModel__3atnFPQ23atn7D3AnimePci(    // SetTask__Q23atn8D2A_TaskFPQ23atn4TaskPCci
     atn::Task* parent, const char* name, int flag);
 void fn_801F4728(atn::D2A_Task* task, const char* name, const atn::D2ARect* rect);
@@ -127,7 +125,7 @@ void D2AMpMenuSetRule::PlaceRuleLists() {
 }
 
 bool D2AMpMenuSetRule::Query() {
-    if (CheckCommonTask__13GimmickCommonFv(this)) {
+    if (IsChildTaskAllQueried()) {
         mLayouts.SetTimerStep(0.0f);
         mLayouts.SetTaskPause(0);
         fn_804CECEC();
@@ -431,7 +429,7 @@ void D2AMpMenuSetRule::fn_804CF078(int arg) {
 }
 
 void D2AMpMenuSetRule::fn_804CF190() {
-    fn_800D2338(this);
+    DeleteTask();
 }
 
 }  // namespace MP

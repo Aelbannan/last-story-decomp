@@ -7,7 +7,6 @@
 
 extern "C" char* fn_8005B9CC(atn::CsvTab*);
 extern "C" int fn_8005BBF8(atn::CsvTab*);
-extern "C" bool CheckCommonTask__13GimmickCommonFv(atn::Task* task);  // atn::Task::IsChildTaskAllQueried
 extern "C" gmk::RainDropsTask* fn_8049CDBC(gmk::RainDrops*, int, atn::CsvTab*);
 extern "C" void fn_800B2180(unsigned char*);
 extern "C" void fn_80232B7C(const atn::Task* key, int group);
@@ -27,7 +26,7 @@ RainDrops::~RainDrops() {
 bool RainDrops::Query() {
     int i;
 
-    if (CheckCommonState() == 0 && CheckCommonTask__13GimmickCommonFv(this)) {
+    if (CheckCommonState() == 0 && IsChildTaskAllQueried()) {
         for (i = 0; i < 9; i++) {
             if (mTasks[i] != 0) {
                 mTasks[i]->SetTaskPause(0);

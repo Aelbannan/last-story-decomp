@@ -3,10 +3,8 @@
 
 extern "C" {
 extern GimmickManager* lbl_8087F4A0;
-void fn_800D2338(atn::Task* task);
 GimmickCommon* fn_80435CE4(GimmickManager* parent, int id, int flag);
 GimmickCommon* fn_804093B4(GimmickManager* parent, int id, int flag);
-int CheckCommonTask__13GimmickCommonFv(GimmickManager* manager);  // atn::Task::IsChildTaskAllQueried
 }
 
 GimmickManager::~GimmickManager() {
@@ -46,7 +44,7 @@ bool GimmickManager::Query() {
                 mHead->fn_803ED8F4(task84);
             }
         }
-    } else if (CheckCommonTask__13GimmickCommonFv(this) != 0) {
+    } else if (IsChildTaskAllQueried() != 0) {
         mUnk80->FreezeTask();
         mUnk84->FreezeTask();
         return true;
@@ -57,7 +55,7 @@ bool GimmickManager::Query() {
 void GimmickManager::LoopExecute() {
     if (mSeTableLoading != 0) {
         if ((mLoadSeTableTask->GetFlags() & 2) == 2) {
-            fn_800D2338(mLoadSeTableTask);
+            mLoadSeTableTask->DeleteTask();
             mLoadSeTableTask = 0;
             mSeTableLoading = 0;
         }

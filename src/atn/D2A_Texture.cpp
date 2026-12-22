@@ -1,7 +1,7 @@
 #include "atn/D2A_Texture.h"
 
-extern unsigned char lbl_8087DB04;
-extern unsigned char lbl_8087DB00;
+#include "MemoryTag.h"
+
 
 extern "C" void fn_800D58A4(atn::D2ATextureMaterial* material);
 extern "C" int fn_800D59B8(atn::D2ATextureMaterial* material);
@@ -9,8 +9,6 @@ extern "C" void fn_801FE99C(atn::D2ADataList* list, atn::D2ATexturePart* part);
 extern "C" float fn_800A6BD4(atn::D2ACurve* curve, float value);
 
 extern "C" void fn_801EC784(atn::D2A_Common* common);
-extern "C" atn::D2APartNode** fn_800846FC(unsigned int size, int zero1, unsigned char* file1,
-                                         unsigned char* file2, int zero2);
 
 namespace atn {
 
@@ -31,7 +29,7 @@ void D2A_Texture::Slot1() {
     }
     if (data->mVec28.mPtr == 0 || data->mVec28.mCapacity == 0) {
         if (data->mVec28.mCapacity <= 8) {
-            D2APartNode** newPtr = fn_800846FC(0x20, 0, &lbl_8087DB04, &lbl_8087DB00, 0);
+            D2APartNode** newPtr = new (MEMORY_TAG_0, "", "", 0) D2APartNode*[8];
             if (data->mVec28.mPtr != 0) {
                 unsigned int copyCount = data->mVec28.mCount < 8 ? data->mVec28.mCount : 8;
                 for (unsigned int i = 0; i < copyCount; ++i) {
@@ -47,7 +45,7 @@ void D2A_Texture::Slot1() {
             if (data->mVec28.mCapacity <= data->mVec28.mCount * 2) {
                 unsigned int newCapacity = data->mVec28.mCount * 2;
                 D2APartNode** newPtr =
-                    fn_800846FC(newCapacity * 4, 0, &lbl_8087DB04, &lbl_8087DB00, 0);
+                    new (MEMORY_TAG_0, "", "", 0) D2APartNode*[newCapacity];
                 if (data->mVec28.mPtr != 0) {
                     unsigned int copyCount =
                         newCapacity > data->mVec28.mCount ? data->mVec28.mCount : newCapacity;
@@ -67,7 +65,7 @@ void D2A_Texture::Slot1() {
     D2ACommonData* data2 = mData;
     if (data2->mVec28.mPtr == 0 || data2->mVec28.mCapacity == 0) {
         if (data2->mVec28.mCapacity <= 8) {
-            D2APartNode** newPtr = fn_800846FC(0x20, 0, &lbl_8087DB04, &lbl_8087DB00, 0);
+            D2APartNode** newPtr = new (MEMORY_TAG_0, "", "", 0) D2APartNode*[8];
             if (data2->mVec28.mPtr != 0) {
                 unsigned int copyCount = data2->mVec28.mCount < 8 ? data2->mVec28.mCount : 8;
                 for (unsigned int i = 0; i < copyCount; ++i) {
@@ -83,7 +81,7 @@ void D2A_Texture::Slot1() {
             if (data2->mVec28.mCapacity <= data2->mVec28.mCount * 2) {
                 unsigned int newCapacity = data2->mVec28.mCount * 2;
                 D2APartNode** newPtr =
-                    fn_800846FC(newCapacity * 4, 0, &lbl_8087DB04, &lbl_8087DB00, 0);
+                    new (MEMORY_TAG_0, "", "", 0) D2APartNode*[newCapacity];
                 if (data2->mVec28.mPtr != 0) {
                     unsigned int copyCount =
                         newCapacity > data2->mVec28.mCount ? data2->mVec28.mCount : newCapacity;

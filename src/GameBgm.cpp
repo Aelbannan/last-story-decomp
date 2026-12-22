@@ -1,6 +1,5 @@
 #include "GameBgm.h"
 
-extern "C" int CheckCommonTask__13GimmickCommonFv(GameBgm* bgm);
 extern "C" void fn_8004B1EC(GameBgmMember* obj, int flag);
 extern "C" void fn_800CB480(GameBgmSub* obj);
 extern "C" void fn_8004ADF4(GameBgmMember* obj, int flag);
@@ -8,7 +7,7 @@ extern "C" void __destroy_arr(GameBgmMember* obj, void (*dtor)(GameBgmMember*, i
 extern "C" int lbl_8087F448;
 
 bool GameBgm::Query() {
-    if (CheckCommonTask__13GimmickCommonFv(this) != 0) {
+    if (IsChildTaskAllQueried() != 0) {
         mField48 = 7;
         return true;
     }

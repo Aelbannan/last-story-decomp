@@ -7,7 +7,6 @@ extern "C" void fn_80473E8C(MiniMapTaskField50*, int);
 extern "C" void fn_8004B338(MiniMapTaskField640*, int);
 extern "C" int IsLoading__Q23atn10LoadHandleCFv(MiniMapTaskField50*);
 extern "C" int fn_800D59B8(atn::PostFxChild*);
-extern "C" int CheckCommonTask__13GimmickCommonFv(MiniMapTask*);
 extern "C" void SetTaskPause__Q23atn4TaskFi(MiniMapTaskTarget*, int);
 extern "C" void fn_804AA490(MiniMapTask*, MiniMapTaskTarget*);
 
@@ -43,7 +42,7 @@ MiniMapTask* MiniMapTask::Destroy(int flag) {
 
 bool MiniMapTask::Query() {
     int result = 0;
-    if (IsLoading__Q23atn10LoadHandleCFv(&mField50) == 0 && fn_800D59B8(&mChild58[0]) == 0 && fn_800D59B8(&mChild58[1]) == 0 && fn_800D59B8(&mChild58[2]) == 0 && fn_800D59B8(&mChild58[3]) == 0 && fn_800D59B8(&mChild58[4]) == 0 && fn_800D59B8(&mChild58[5]) == 0 && fn_800D59B8(&mChild58[6]) == 0 && fn_800D59B8(&mChild58[7]) == 0 && fn_800D59B8(&mChild58[8]) == 0 && CheckCommonTask__13GimmickCommonFv(this) != 0 && mModel.IsLoading() == 0) {
+    if (IsLoading__Q23atn10LoadHandleCFv(&mField50) == 0 && fn_800D59B8(&mChild58[0]) == 0 && fn_800D59B8(&mChild58[1]) == 0 && fn_800D59B8(&mChild58[2]) == 0 && fn_800D59B8(&mChild58[3]) == 0 && fn_800D59B8(&mChild58[4]) == 0 && fn_800D59B8(&mChild58[5]) == 0 && fn_800D59B8(&mChild58[6]) == 0 && fn_800D59B8(&mChild58[7]) == 0 && fn_800D59B8(&mChild58[8]) == 0 && IsChildTaskAllQueried() != 0 && mModel.IsLoading() == 0) {
     } else {
         result = 1;
     }

@@ -5,9 +5,9 @@
 #include "atn/LoadHandle.h"
 #include "atn/SimpleVector.h"
 #include "atn/Task.h"
+#include "atn/Crc.h"
 
 // crc32__3atnFPCc: names inside a layout are stored as the CRC-32 of the text.
-extern "C" unsigned int fn_800DC6B4(const char* name);
 
 namespace atn {
 
@@ -46,10 +46,10 @@ class VarManager {
 public:
     VarString* GetVariableString(const char* name) { return fn_801FEC74(this, name); }
     void SetVariablePos(const char* name, float value, int index) {
-        fn_801FED24(this, fn_800DC6B4(name), value, index);
+        fn_801FED24(this, atn::crc32(name), value, index);
     }
     void SetVariableString(const char* name, const wchar_t* text) {
-        fn_801FEE08(this, fn_800DC6B4(name), text);
+        fn_801FEE08(this, atn::crc32(name), text);
     }
 
 private:
@@ -123,7 +123,7 @@ public:
             task->mFieldFC.mBits.mFlag28 = loop;
         }
     }
-    D2ARect GetRect(const char* name) { return fn_801F4E8C(this, fn_800DC6B4(name)); }
+    D2ARect GetRect(const char* name) { return fn_801F4E8C(this, atn::crc32(name)); }
     void SetFlag4() { mFlags |= 4; }
     void ClearFlag4() { mFlags &= ~4; }
     float GetTimer() const { return mTimer; }

@@ -121,7 +121,7 @@ boost::function<void()> ControlThrownBreakSkelton::VFunc02() {
     return boost::bind(&CharaTask::fn_8015EFAC, mOwner, 1);
 }
 
-ControlThreadCatch::~ControlThreadCatch() { Reset__Q23gmk13PlayEffectSubFii(&mUnk20, 3, 0); }
+ControlThreadCatch::~ControlThreadCatch() { mUnk20.Stop(3, 0); }
 
 void ControlThreadCatch::VFunc05() { mOwner->mColliCapsule.SetFlags(1); }
 

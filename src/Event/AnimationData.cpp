@@ -1,6 +1,5 @@
 #include "Event/AnimationData.h"
 
-extern "C" void fn_800D2338(Event::AnimationObject*);
 extern "C" void fn_8006AD24(Event::String*, Event::String*);
 extern "C" Event::AnimationObject* D3CreateModel__3atnFPQ23atn7D3AnimePci(
     Event::CommonOwner*, const char*, int);
@@ -25,7 +24,7 @@ void AnimationData::release() {
     bool flag = ((mOwner->mFlags >> 26) & 1) != 0;
     if (mObject != 0) {
         if (flag && mType == 1) {
-            fn_800D2338(mObject);
+            mObject->DeleteTask();
             mObject = 0;
         }
         mObject = 0;

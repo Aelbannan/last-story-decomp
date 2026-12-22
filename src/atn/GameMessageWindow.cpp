@@ -8,7 +8,6 @@ extern "C" {
 extern char lbl_8074FD38[];
 extern float lbl_80885C34;
 extern float lbl_80885C40;
-int CheckCommonTask__13GimmickCommonFv(atn::Task* task);
 float fn_801F6C2C(GameMessageWindowTask* msg);
 void fn_801F7590(GameMessageWindowTask* msg, const char* name, atn::Vector4 value);
 atn::Vector4 fn_80124C6C(ConfigKeyInput* input, int id);
@@ -17,7 +16,7 @@ atn::Vector4 fn_80124C6C(ConfigKeyInput* input, int id);
 GameMessageWindow::~GameMessageWindow() {}
 
 bool GameMessageWindow::Query() {
-    if (CheckCommonTask__13GimmickCommonFv(this)) {
+    if (IsChildTaskAllQueried()) {
         mMsg->SetTaskPause(0);
         mMsg->mFlags |= 4;
         return true;

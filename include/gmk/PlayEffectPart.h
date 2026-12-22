@@ -13,16 +13,6 @@ struct PlayEffectElem {
     atn::static_string<32, char> mName;  // +0x18
 };
 
-// Stands in for atn::SoundHandle plus the int that follows it in MarketTask, its only user.
-struct PlayEffectSub {
-    void Reset(int a, int b);  // 0x800CB5C8
-
-    unsigned int mField00;
-    unsigned int mField04;
-};
-
-void DestroyPlayEffectSub(PlayEffectSub* sub, int flag);  // 0x800CB3A0
-
 }  // namespace gmk
 
 #endif  // GMK_PLAYEFFECTPART_H

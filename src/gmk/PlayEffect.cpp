@@ -11,9 +11,6 @@ extern "C" int fn_8005BBF8(atn::CsvTab*);
 extern "C" void fn_80232B7C(const atn::Task* key, int group);
 extern "C" atn::SoundHandle fn_800C344C(const char*, float, const atn::Vector3*, int, int);
 
-// SoundHandle::Stop(int, int) in the RSO.
-extern "C" void Reset__Q23gmk13PlayEffectSubFii(atn::SoundHandle* handle, int fade, int arg2);
-extern "C" void fn_800CB440(atn::SoundHandle* handle, const atn::SoundHandle* other);  // assignment
 
 namespace gmk {
 
@@ -25,7 +22,7 @@ PlayEffect* PlayEffect::SetTask(atn::Task* parent, int id, int no) {
 }
 
 PlayEffect::~PlayEffect() {
-    Reset__Q23gmk13PlayEffectSubFii(&mSound, 0, 0);
+    mSound.Stop(0, 0);
     if (mModel != 0) {
         delete mModel;
     }
@@ -38,7 +35,7 @@ bool PlayEffect::Query() {
 void PlayEffect::LoopExecute() {
     if (mState == 0) {
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
-        Reset__Q23gmk13PlayEffectSubFii(&mSound, 10, 0);
+        mSound.Stop(10, 0);
         mFieldF4 = 0;
         Slot8();
     }
@@ -143,7 +140,7 @@ int PlayEffect::ScriptTrigger(ScriptParam* param) {
 
 void PlayEffect::UpdateEffect(int mode) {
     atn::EffectManager::instance_->GroupClear(this, 0, 1);
-    Reset__Q23gmk13PlayEffectSubFii(&mSound, 10, 0);
+    mSound.Stop(10, 0);
     PlayEffectElem* elem = &mItems[mode];
     if (mode == 0) {
         atn::EffectManager::instance_->mUnkB8 = 1;
@@ -169,7 +166,7 @@ void PlayEffect::UpdateEffect(int mode) {
     }
     atn::SoundHandle sound = fn_800C344C(elem->mName.c_str(), 1.0f, &mPosition, 0, -1);
     if (mode == 0) {
-        fn_800CB440(&mSound, &sound);
+        mSound = sound;
     }
     mFieldF4 = (mode == 0);
 }

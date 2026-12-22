@@ -13,7 +13,6 @@ extern AIManager* lbl_8087EE68;
 extern Event::GameSettingState* lbl_8087EFA8;
 extern float lbl_808806BC;
 
-int CheckCommonTask__13GimmickCommonFv(atn::Task* task);
 void fn_8001C1B8();
 void fn_80018834(AIManager* manager);
 void DeleteParam__Q23atn7MindowsFPQ23atn13MindowsCommon(atn::Mindows*, atn::MindowsCommon* param);
@@ -37,7 +36,7 @@ AIManager::~AIManager() {
 }
 
 bool AIManager::Query() {
-    if (CheckCommonTask__13GimmickCommonFv(this) == 0) {
+    if (IsChildTaskAllQueried() == 0) {
         return false;
     }
     SetTaskPause(1);

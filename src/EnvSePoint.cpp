@@ -1,15 +1,14 @@
 #include "EnvSePoint.h"
 
 extern "C" {
-void CheckCommonTask__13GimmickCommonFv(EnvSePoint* obj);
 void fn_80360EA4(EnvSePoint* obj);
 }
 
-void EnvSePoint::vfunc1() {
-    CheckCommonTask__13GimmickCommonFv(this);
+bool EnvSePoint::Query() {
+    return IsChildTaskAllQueried();
 }
 
-void EnvSePoint::vfunc2() {
+void EnvSePoint::LoopExecute() {
     if (mField64 == 0) {
         fn_80360EA4(this);
     }
