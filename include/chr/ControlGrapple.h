@@ -10,21 +10,21 @@ namespace chr {
 class ControlJumpAt : public ControlBase {
 public:
     virtual int VFunc01();  // slot 1, 0x801B5370
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x801B54E8
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B54E8
 };
 
 // Vtable 0x80780D70.
 class ControlGrapple : public ControlBase {
 public:
     virtual int VFunc01();  // slot 1, 0x801B5894
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x801B5A2C
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B5A2C
 };
 
 // Vtable 0x80780CF8.
 class ControlGrappled : public ControlBase {
 public:
     virtual int VFunc01();  // slot 1, 0x801B6278
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x801B6494
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B6494
 };
 
 // Vtable 0x80780C80.

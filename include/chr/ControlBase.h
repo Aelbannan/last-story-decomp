@@ -18,9 +18,9 @@ public:
     ControlBase(CharaTask* owner) : mOwner(owner) {}
     virtual ~ControlBase() {}                       // slot 0
     virtual int VFunc01() = 0;                      // slot 1, per-frame update; non-zero when finished
-    virtual boost::function<void()> VFunc02();      // slot 2, 0x80192758: what the owner does next
-    virtual atn::Vector3 VFunc03();                 // slot 3, 0x80192578: the owner's position
-    virtual atn::Vector3 VFunc04();                 // slot 4, 0x80192590: the owner's direction
+    virtual boost::function<void()> VFunc02() const;      // slot 2, 0x80192758: what the owner does next
+    virtual atn::Vector3 VFunc03() const;                 // slot 3, 0x80192578: the owner's position
+    virtual atn::Vector3 VFunc04() const;                 // slot 4, 0x80192590: the owner's direction
     virtual void VFunc05() {}                       // slot 5, 0x800E70A8
     virtual float VFunc06() { return 0.0f; }        // slot 6, 0x80158C9C
     virtual bool VFunc07() { return false; }        // slot 7, 0x80158D58

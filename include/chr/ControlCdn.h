@@ -12,7 +12,7 @@ public:
     ControlCdnSleep(CharaTask* owner);  // 0x801908F0
     virtual ~ControlCdnSleep();  // slot 0, 0x80190A2C
     virtual int VFunc01();  // slot 1, 0x80190AB0
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x80190AB8
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80190AB8
 
 private:
     int mUnk08;  // +0x08
@@ -24,7 +24,7 @@ class ControlCdnPiyo : public ControlBase {
 public:
     virtual ~ControlCdnPiyo();  // slot 0, 0x801915B8
     virtual int VFunc01();  // slot 1, 0x8019163C
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x80191828
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80191828
 };
 
 // Vtable 0x8077D730.
@@ -33,7 +33,7 @@ public:
     ControlCdnPsycho(CharaTask* owner, int a);  // 0x80191D30
     virtual ~ControlCdnPsycho();  // slot 0, 0x80191E38
     virtual int VFunc01();  // slot 1, 0x80191EA4
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x80191FF8
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80191FF8
 
 private:
     int mUnk08;    // +0x08, step: 0, 1
@@ -47,7 +47,7 @@ public:
     ControlCdnStone(CharaTask* owner, int a);  // 0x8018EEC4
     virtual ~ControlCdnStone();  // slot 0, 0x80192378
     virtual int VFunc01();  // slot 1, 0x8018F090
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x8018F254
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8018F254
 
 private:
     atn::Vector3 mUnk08;  // +0x08
@@ -59,7 +59,7 @@ private:
 // Vtable 0x8077DAF0.
 class ControlCdnRestoreStone : public ControlBase {
 public:
-    ControlCdnRestoreStone(CharaTask* owner);  // 0x8018F970
+    ControlCdnRestoreStone(CharaTask* owner);  // inlined in ControlCdnStone::VFunc02
     virtual int VFunc01();  // slot 1, 0x8018F968
 };
 
@@ -67,7 +67,7 @@ public:
 class ControlCdnParalyzed : public ControlBase {
 public:
     virtual int VFunc01();  // slot 1, 0x8018FAA4
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x8018FB0C
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8018FB0C
     virtual void VFunc05();  // slot 5, 0x8018FAAC
 };
 
@@ -83,7 +83,7 @@ class ControlCdnBetray : public ControlBase {
 public:
     virtual ~ControlCdnBetray();  // slot 0, 0x80192478
     virtual int VFunc01();  // slot 1, 0x80190150
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x80190270
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80190270
     virtual void VFunc05();  // slot 5, 0x80190844
 
 private:
@@ -96,7 +96,7 @@ class ControlCdnRestoreSleep : public ControlBase {
 public:
     ControlCdnRestoreSleep(CharaTask* owner);  // 0x80190E80
     virtual int VFunc01();  // slot 1, 0x80190F40
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x80190F90
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80190F90
 };
 
 // Vtable 0x8077D7A8.
@@ -104,7 +104,7 @@ class ControlCdnRestorePiyo : public ControlBase {
 public:
     ControlCdnRestorePiyo(CharaTask* owner);  // 0x80191A44
     virtual int VFunc01();  // slot 1, 0x80191AF0
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x80191B50
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80191B50
 };
 
 // Vtable 0x8077D6B8.
@@ -112,7 +112,7 @@ class ControlCdnRestorePsycho : public ControlBase {
 public:
     ControlCdnRestorePsycho(CharaTask* owner);  // 0x80192130
     virtual int VFunc01();  // slot 1, 0x80192190
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x80192198
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80192198
 };
 
 }  // namespace chr

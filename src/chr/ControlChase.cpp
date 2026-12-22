@@ -7,7 +7,7 @@
 
 namespace chr {
 
-boost::function<void()> ControlChaseHeld::VFunc02() {
+boost::function<void()> ControlChaseHeld::VFunc02() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner, new (MEMORY_TAG_0, "", "", 0) ControlChaseRelease(mOwner));
 }
 
@@ -21,7 +21,7 @@ ControlChaseRelease::ControlChaseRelease(CharaTask* owner) : ControlBase(owner) 
     model.SetMotionSpeed(0, 1.0f);
 }
 
-boost::function<void()> ControlChaseCatch::VFunc02() {
+boost::function<void()> ControlChaseCatch::VFunc02() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner,
                        new (MEMORY_TAG_0, "", "", 0) ControlChaseHold(mOwner, mUnk08));
 }
@@ -35,7 +35,7 @@ ControlChaseHold::ControlChaseHold(CharaTask* owner, CharaTask* a) : ControlBase
     model.SetMotionSpeed(0, 1.0f);
 }
 
-boost::function<void()> ControlChaseHold::VFunc02() {
+boost::function<void()> ControlChaseHold::VFunc02() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner,
                        new (MEMORY_TAG_0, "", "", 0) ControlChaseReleased(mOwner, mUnk08));
 }
@@ -58,7 +58,7 @@ int ControlChaseReleased::VFunc01() {
     return result;
 }
 
-boost::function<void()> ControlChaseReleased::VFunc02() {
+boost::function<void()> ControlChaseReleased::VFunc02() const {
     mOwner->mUnk560 = 0;
     return ControlBase::VFunc02();
 }

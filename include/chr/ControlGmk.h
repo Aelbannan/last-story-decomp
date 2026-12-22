@@ -38,7 +38,7 @@ class ControlGmkTrapBat : public ControlBase {
 public:
     ControlGmkTrapBat(CharaTask* owner, float damage);  // 0x801B46E8
     virtual int VFunc01();  // slot 1, 0x801B4788
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x801B47EC
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B47EC
 
 private:
     float mUnk08;  // +0x08, HP lost per update

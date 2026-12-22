@@ -11,7 +11,7 @@ class ControlCannonLift : public ControlBase {
 public:
     virtual ~ControlCannonLift();  // slot 0, 0x801A21AC
     virtual int VFunc01();  // slot 1, 0x801A0C54
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x801A10CC
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A10CC
     virtual void VFunc05();  // slot 5, 0x801A1548
 };
 
@@ -27,7 +27,7 @@ class ControlCannonTarget : public ControlMoveCursor {
 public:
     virtual ~ControlCannonTarget();  // slot 0, 0x801A222C
     virtual int VFunc01();  // slot 1, 0x801A1D9C
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x801A2058
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A2058
 };
 
 }  // namespace chr

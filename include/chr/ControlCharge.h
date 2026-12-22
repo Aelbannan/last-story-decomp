@@ -10,7 +10,7 @@ namespace chr {
 // Vtable not located.
 class ControlChargeAttackBase : public ControlBase {
 public:
-    virtual atn::Vector3 VFunc04();  // slot 4, 0x801A4DB0
+    virtual atn::Vector3 VFunc04() const;  // slot 4, 0x801A4DB0
     virtual bool VFunc07();  // slot 7, 0x801A4DDC
     virtual bool VFunc08();  // slot 8, 0x801A4DC4
     virtual bool VFunc15();  // slot 15, 0x801A766C
@@ -23,7 +23,7 @@ public:
 class ControlCharge : public ControlMoveCursor {
 public:
     virtual int VFunc01();  // slot 1, 0x801A34D4
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x801A3DFC
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A3DFC
 };
 
 // Vtable 0x8077F488.
@@ -43,7 +43,7 @@ public:
 class ControlQuarkSeirenAttack : public ControlChargeAttackBase {
 public:
     virtual int VFunc01();  // slot 1, 0x801A6CFC
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x801A6F58
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A6F58
     virtual void VFunc05();  // slot 5, 0x801A6F54
 };
 

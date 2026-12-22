@@ -39,7 +39,7 @@ int ControlDraggedStart::VFunc01() {
     return model.GetMotionFrame(0) >= model.GetMotionEndFrame(0);
 }
 
-boost::function<void()> ControlDraggedStart::VFunc02() {
+boost::function<void()> ControlDraggedStart::VFunc02() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner, new (MEMORY_TAG_1, "", "", 0) ControlDragged(mOwner));
 }
 

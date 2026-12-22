@@ -10,7 +10,7 @@ namespace chr {
 class ControlMountle : public ControlBase {
 public:
     virtual int VFunc01();  // slot 1, 0x801C074C
-    virtual atn::Vector3 VFunc03();  // slot 3, 0x801C0C08
+    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801C0C08
     virtual void VFunc22();  // slot 22, 0x801C0C04
 
 protected:
@@ -28,22 +28,22 @@ public:
 class ControlGuardMountle : public ControlBase {
 public:
     virtual int VFunc01();  // slot 1, 0x801C1084
-    virtual atn::Vector3 VFunc03();  // slot 3, 0x801C1518
+    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801C1518
 };
 
 // Vtable 0x80781990.
 class ControlWallMountle : public ControlBase {
 public:
     virtual int VFunc01();  // slot 1, 0x801C1B50
-    virtual atn::Vector3 VFunc03();  // slot 3, 0x801C1DB4
+    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801C1DB4
 };
 
 // Vtable 0x80781918.
 class ControlJump : public ControlBase {
 public:
     virtual int VFunc01();  // slot 1, 0x801C2870
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x801C2CC0
-    virtual atn::Vector3 VFunc03();  // slot 3, 0x801C2CA8
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801C2CC0
+    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801C2CA8
 };
 
 }  // namespace chr

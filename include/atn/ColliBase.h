@@ -109,4 +109,8 @@ protected:
 // The one ColliList; the original pointer name is unknown.
 extern atn::ColliList* lbl_8087EE98;
 
+// Finds what a line from start to end hits first. result may be null. The real name is not known.
+extern "C" int fn_8004ED34(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* start, const atn::Vector3* end,
+                unsigned int mask, const atn::ColliBase* ignore, int flag);
+
 #endif  // ATN_COLLIBASE_H

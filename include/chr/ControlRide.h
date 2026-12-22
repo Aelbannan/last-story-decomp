@@ -22,7 +22,7 @@ class ControlRideBeast : public ControlBase {
 public:
     virtual ~ControlRideBeast();  // slot 0, 0x801C78D8
     virtual int VFunc01();  // slot 1, 0x801C71A8
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x801C7390
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801C7390
     virtual void VFunc05();  // slot 5, 0x801C7350
 };
 

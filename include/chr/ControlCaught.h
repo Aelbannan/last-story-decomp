@@ -11,7 +11,7 @@ class ControlCaught : public ControlBase {
 public:
     virtual ~ControlCaught();  // slot 0, 0x801A2C6C
     virtual int VFunc01();  // slot 1, 0x801A2414
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x801A24E4
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A24E4
     virtual void VFunc05();  // slot 5, 0x801A24E0
 };
 

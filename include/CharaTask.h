@@ -207,6 +207,10 @@ public:
     bool IsUnkA() const { return (mFlags & 4) != 4 && (mFlags & 1) != 1; }
     bool IsUnkB() const { return IsUnkA() && (mStatus.mUnk0C & 0x20) != 0x20; }
     bool IsUnkC() const { return mCtrlMode == 6 && mUnk560 == 0x1C; }
+
+    // Inlined getters: 0x801953B8 and 0x801C7918 only match when the value comes from a call.
+    const db::Skill* GetSkill() const { return mSkill; }
+    int GetUnkFB4() const { return mUnkFB4; }
     bool IsUnkD() const { return IsUnkB() && !IsUnkC(); }
 
     // The members are public because code outside the class hierarchy (the chr controls,

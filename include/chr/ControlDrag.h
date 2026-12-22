@@ -18,7 +18,7 @@ class ControlDraggedStart : public ControlBase {
 public:
     ControlDraggedStart(CharaTask* owner, CharaTask* target);  // 0x801B2984
     virtual int VFunc01();  // slot 1, 0x801B2A30
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x801B2A80
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B2A80
 };
 
 // Vtable 0x80780698.

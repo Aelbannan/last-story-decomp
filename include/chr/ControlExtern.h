@@ -30,7 +30,7 @@ void fn_8013CB68(CharaTask* chara, float a, const atn::Vector3& direction, float
 int fn_801231D0(ConfigKeyInput* input, int button);
 void fn_801446F0(CharaTask* chara);
 void fn_801539E0(CharaTask* chara);
-void fn_80154344(CharaTask* chara, int a);
+void fn_80154344(CharaTask* chara);
 void fn_8015495C(CharaTask* chara, int a, int b, int c, int d);
 void fn_80155DAC(CharaTask* chara, int a);
 void fn_8016DA4C(CharaTask* chara);

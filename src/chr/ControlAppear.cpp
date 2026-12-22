@@ -30,7 +30,7 @@ int ControlAppearEnd::VFunc01() {
     return 0;
 }
 
-boost::function<void()> ControlAppearEnd::VFunc02() {
+boost::function<void()> ControlAppearEnd::VFunc02() const {
     return boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false);
 }
 
@@ -64,7 +64,7 @@ int ControlAppearSkelton::VFunc01() {
     return 0;
 }
 
-boost::function<void()> ControlAppearSkelton::VFunc02() {
+boost::function<void()> ControlAppearSkelton::VFunc02() const {
     if (mOwner != 0) {
         fn_8016E4C4(mOwner, 1);
         mOwner->mColliCapsule.SetFlags(1);

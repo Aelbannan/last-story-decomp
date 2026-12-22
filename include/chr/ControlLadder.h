@@ -11,7 +11,7 @@ class ControlLadder : public ControlBase {
 public:
     virtual ~ControlLadder();  // slot 0, 0x801BC188
     virtual int VFunc01();  // slot 1, 0x801B9DE4
-    virtual atn::Vector3 VFunc03();  // slot 3, 0x801BAC74
+    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801BAC74
     virtual void VFunc14();  // slot 14, 0x801BB138
 };
 

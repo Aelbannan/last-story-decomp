@@ -61,7 +61,7 @@ class ControlDiveIntoWater : public ControlInteractionBase {
 public:
     virtual ~ControlDiveIntoWater();  // slot 0, 0x801B9A14
     virtual int VFunc01();  // slot 1, 0x801B9598
-    virtual atn::Vector3 VFunc03();  // slot 3, 0x801B9814
+    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801B9814
 };
 
 }  // namespace chr

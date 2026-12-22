@@ -13,7 +13,7 @@ namespace chr {
 // Vtable 0x8077D580.
 class ControlAttackBase : public ControlBase {
 public:
-    virtual atn::Vector3 VFunc04() { return mUnk10; }  // slot 4, 0x8018EBB0
+    virtual atn::Vector3 VFunc04() const { return mUnk10; }  // slot 4, 0x8018EBB0
     virtual float VFunc06();  // slot 6, 0x801897B4
     virtual bool VFunc07();  // slot 7, 0x80189634
     virtual bool VFunc08();  // slot 8, 0x8018982C
@@ -66,7 +66,7 @@ class ControlJumpAttack : public ControlAttackBase {
 public:
     virtual ~ControlJumpAttack();  // slot 0, 0x8018ECC4
     virtual int VFunc01();  // slot 1, 0x8018BD74
-    virtual atn::Vector3 VFunc03();  // slot 3, 0x8018C084
+    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8018C084
 
 private:
     atn::Vector3 mUnk1C;  // +0x1C
@@ -78,7 +78,7 @@ class ControlJumpAttack2 : public ControlAttackBase {
 public:
     virtual ~ControlJumpAttack2();  // slot 0, 0x8018ED04
     virtual int VFunc01();  // slot 1, 0x8018C2E0
-    virtual atn::Vector3 VFunc03();  // slot 3, 0x8018C650
+    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8018C650
 
 private:
     atn::Vector3 mUnk1C;  // +0x1C

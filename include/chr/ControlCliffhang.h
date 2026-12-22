@@ -10,8 +10,8 @@ namespace chr {
 class ControlCliffhang : public ControlBase {
 public:
     virtual int VFunc01();  // slot 1, 0x801AAC48
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x801AB294
-    virtual atn::Vector3 VFunc03();  // slot 3, 0x801AC2FC
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801AB294
+    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801AC2FC
 };
 
 }  // namespace chr

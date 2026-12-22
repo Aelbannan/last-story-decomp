@@ -19,7 +19,7 @@ int ControlAttackSetup::VFunc01() {
     return 0;
 }
 
-atn::Vector3 ControlJumpAttack::VFunc03() {
+atn::Vector3 ControlJumpAttack::VFunc03() const {
     CharaTask* owner = mOwner;
     atn::Vector3 position(owner->mPosition);
     float frame = owner->mModel.GetMotionFrame(0);
@@ -31,7 +31,7 @@ atn::Vector3 ControlJumpAttack::VFunc03() {
     return position;
 }
 
-atn::Vector3 ControlJumpAttack2::VFunc03() {
+atn::Vector3 ControlJumpAttack2::VFunc03() const {
     CharaTask* owner = mOwner;
     atn::Vector3 position(owner->mPosition);
     float frame = owner->mModel.GetMotionFrame(0);

@@ -22,7 +22,7 @@ public:
 class ControlPushedAvoid : public ControlBase {
 public:
     virtual int VFunc01();  // slot 1, 0x801C6464
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x801C6CDC
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801C6CDC
     virtual void VFunc05();  // slot 5, 0x801C6CC8
 };
 

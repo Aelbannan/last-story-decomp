@@ -1,11 +1,15 @@
 #include "Event/ActionMisc.h"
 
+#include <algorithm>
+#include <cstring>
+
 #include "Config.h"
 #include "EnvSeManager.h"
 #include "GameBgm.h"
 #include "GameMessageWindow.h"
 #include "GameTask.h"
 #include "GameUI.h"
+#include "GameVoice.h"
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
 #include "atn/ColliBase.h"
@@ -34,12 +38,28 @@ struct MapLocator {
     unsigned int mUnk88 : 31;
 };
 
+namespace atn {
+
+class SoundCore {
+public:
+    unsigned char mUnk00[0xA4];  // +0x00
+    int mRefCount;               // +0xA4: number of handles
+};
+
+}  // namespace atn
+
+struct Singleton8087F9F0 {
+    unsigned char mUnk00[0xF4];  // +0x00
+    int mUnkF4;                  // +0xF4: frames of the next fade
+};
+
 struct MapScene;
 struct TextLog;
 
 extern "C" {
 extern EnvSoundSetting* lbl_8087F0A0;
 extern TextLog* lbl_8087F008;
+extern Singleton8087F9F0* lbl_8087F9F0;
 extern atn::Vector2 lbl_807C8AB0[3];
 
 float PSVECMag(const atn::Vector3* vec);
@@ -47,6 +67,10 @@ float PSVECMag(const atn::Vector3* vec);
 // Sound. The functions that take an atn::SoundHandle are its methods; the comments give their real names.
 int fn_800CB4A4(const atn::SoundHandle* sound);                                     // name not known
 void fn_8004B1EC(atn::Bgm* bgm, int frame);
+void fn_800CB654(atn::SoundHandle* sound, float, float, float);                    // name not known
+unsigned int fn_80049B74(atn::AudioDevice* device, const char* name);  // one more than the number of a sound, or 0
+void fn_805A2FD8(Singleton8087F9F0* object, int);
+int fn_805A38F4(const char* name, int, int);
 void fn_803601E4(EnvSeManager* manager, int, float);
 void fn_803606CC(EnvSeManager* manager, int, int, int frame);
 void fn_80360780(EnvSeManager* manager, int, int, int frame);
@@ -58,6 +82,11 @@ int fn_8001260C(const Event::Actor* actor);
 int fn_800A58D0(atn::Pad* pad, int player);
 void fn_80370B78(GameTask* task, int, float, int, int);
 int fn_803CE160(int, int, int);
+CharaTask* fn_800128FC(const Event::Actor* actor);
+CharaTask* fn_8022960C(Event::DialogHead* head, const Event::Actor* actor);
+atn::SoundHandle fn_803E9608(GameVoice* voice, const char* name, int, int, float volume);
+atn::SoundHandle fn_803EA09C(GameVoice* voice, CharaTask* chara, const char* name, int, int, int, float volume);
+int fn_803EB2A4(GameVoice* voice, const char* name);
 
 // Messages
 wchar_t* fn_800DC3C8(wchar_t* str, const wchar_t* separators, wchar_t** next);  // wcstok
@@ -97,6 +126,8 @@ void fn_804881B8(Event::Manager* manager, Event::Sequence* sequence, const char*
                  int, int, int, int);
 void fn_80488A74(Event::Manager* manager, const char* name, int frame, float volume);
 void fn_80488D80(Event::Manager* manager, int frame);
+int fn_80489A2C(Event::Manager* manager);
+void fn_80489A50(Event::Manager* manager, Event::Action* action, int);
 void fn_8048E9A4(Event::Manager* manager, atn::VideoTHP* player, int);
 void fn_8048E9E0(Event::Manager* manager);
 void fn_8048EC7C(Event::Manager* manager);
@@ -401,6 +432,127 @@ int ActionEnvSound::vfunc1(Action* action, int mode) {
     return 0;
 }
 
+// A sound that fades out at the end of the action.
+static inline bool HasFadeOut(Action* action) {
+    return action->GetParamInt(10) == 0 && action->mWork.mSound != 0;
+}
+
+// std::string::compare(const char*): std::string has no such method in this project yet.
+static inline int Compare(const String& string, unsigned int count, const char* other, unsigned int otherLength) {
+    const char* data;
+    int size;
+    if ((string.mHeap.flags >> 31) == 0) {
+        data = string.mInline.buffer;
+        size = string.mInline.lengthByte & 0x7F;
+    } else {
+        data = string.mHeap.data;
+        size = string.mHeap.length;
+    }
+    unsigned int length = std::min((unsigned int)size, count);
+    int result = memcmp(data, other, std::min(length, otherLength));
+    if (result == 0) {
+        result = length < otherLength ? -1 : (length == otherLength ? 0 : 1);
+    }
+    return result;
+}
+
+static inline int Compare(const String& string, const char* other) {
+    unsigned int otherLength = strlen(other);
+    return Compare(string, string.length(), other, otherLength);
+}
+
+int ActionSoundPlay::vfunc1(Action* action, int mode) {
+    switch (mode) {
+    case MODE_START: {
+        atn::SoundCore* core = 0;
+        if (Manager::s_Instance->mSkip == 0) {
+            action->fn_805381A4();
+            Sequence* sequence = action->fn_805381CC();
+            StringData* name = sequence->mSounds.Find(action->GetParamInt(0));
+            int hasPosition = action->GetParamInt(1);
+            atn::Vector3 position = action->fn_805384D0(2);
+            float volume = action->GetParamFloat(7);
+            float param8 = action->GetParamFloat(8);
+            float pitch = action->GetParamFloat(9);
+            int keep = action->GetParamInt(10);
+            int param11 = action->GetParamInt(11);
+            if (name != 0) {
+                if (Compare(name->GetName(), "SONG_PLAY") == 0) {
+                    if (lbl_8087F9F0 != 0) {
+                        lbl_8087F9F0->mUnkF4 = action->mFadeIn;
+                        fn_805A2FD8(lbl_8087F9F0, 1);
+                        lbl_8087F9F0->mUnkF4 = 0;
+                    }
+                    core = 0;
+                } else if (Compare(name->GetName(), "SONG_STOP") == 0) {
+                    if (lbl_8087F9F0 != 0) {
+                        lbl_8087F9F0->mUnkF4 = action->mFadeOut;
+                        fn_805A2FD8(lbl_8087F9F0, 0);
+                        lbl_8087F9F0->mUnkF4 = 0;
+                    }
+                    core = 0;
+                } else {
+                    atn::AudioDevice* device = atn::AudioDevice::GetInstance();
+                    unsigned int number = device != 0 ? fn_80049B74(device, name->GetName().c_str()) : 0;
+                    if (number != 0 && (number == fn_80049B74(atn::AudioDevice::GetInstance(), "SE_EV0605_001") ||
+                                        number == fn_80049B74(atn::AudioDevice::GetInstance(), "SE_EV2527_001"))) {
+                        atn::SoundManager::instance_->mUnk34D0 = 5;
+                    } else {
+                        atn::SoundManager::instance_->mUnk34D0 = 3;
+                    }
+                    atn::SoundHandle sound;
+                    if (fn_805A38F4(name->GetName().c_str(), 3, 0) != 0) {
+                        if (hasPosition != 0) {
+                            sound = atn::SE::Play(name->GetName().c_str(), position, volume, 0, -1);
+                            fn_800CB654(&sound, param8, 0.0f, 0.0f);
+                        } else {
+                            sound = atn::SE::Play(name->GetName().c_str(), volume, 0, -1);
+                        }
+                    }
+                    atn::SoundManager::instance_->mUnk34D0 = 0;
+                    if (action->mFadeIn > 0) {
+                        sound.FadeIn(action->mFadeIn);
+                    }
+                    if (param11 != 0) {
+                        sound.SetOutputLine(2);
+                    }
+                    sound.SetPitch(pitch, 0);
+                    if (keep != 0) {
+                        core = 0;
+                    } else {
+                        core = sound.GetCore();
+                        if (core != 0) {
+                            core->mRefCount++;
+                        } else {
+                            core = 0;
+                        }
+                    }
+                }
+            }
+        }
+        action->mWork.mSound = core;
+        break;
+    }
+    case MODE_FADE_OUT:
+        if (HasFadeOut(action)) {
+            atn::SoundHandle sound;
+            sound.Set(action->mWork.mSound);
+            sound.GetCore()->mRefCount--;
+            sound.Stop(action->mFadeOut, 0);
+        }
+        break;
+    case MODE_IMPORT: {
+        Sequence* sequence = action->fn_805381CC();
+        Actor* actor = sequence->mActors.Find(action->GetParamInt(2));
+        if (actor->GetState() == 6) {
+            action->fn_80538DC8(4);
+        }
+        break;
+    }
+    }
+    return 0;
+}
+
 int ActionMusicPlay::vfunc1(Action* action, int mode) {
     if (mode == MODE_UNK5 || mode == MODE_START) {
         action->fn_805381A4();
@@ -457,6 +609,85 @@ int ActionMultiAudio::vfunc1(Action* action, int mode) {
             fn_80488D80(Manager::s_Instance, action->mFadeOut);
         }
         break;
+    }
+    return 0;
+}
+
+static inline bool HasSound(atn::AudioDevice* device, const char* name) {
+    int number = fn_80049B74(device, name) - 1;
+    return number != -1;
+}
+
+int ActionVoicePlay::vfunc1(Action* action, int mode) {
+    switch (mode) {
+    case MODE_START: {
+        action->fn_805381A4();
+        Sequence* sequence = action->fn_805381CC();
+        StringData* name = sequence->mSounds.Find(action->GetParamInt(0));
+        if (name == 0 || name->GetName().length() == 0) {
+            break;
+        }
+        atn::AudioDevice* device = atn::AudioDevice::GetInstance();
+        if (device != 0 && !HasSound(device, name->GetName().c_str())) {
+            break;
+        }
+        atn::Vector3 position = action->fn_805384D0(2);
+        float volume = action->GetParamFloat(7);
+        action->GetParamFloat(8);
+        float pitch = action->GetParamFloat(9);
+        int keep = action->GetParamInt(10);
+        int lipSync = action->GetParamInt(11);
+        if (fn_803EB2A4(GameVoice::instance_, name->GetName().c_str()) == 0) {
+            fn_80489A2C(Manager::s_Instance);
+        }
+        if (Config::instance_->mUnk174 >= 3) {
+            volume = 0.0f;
+        }
+        atn::SoundHandle sound;
+        Actor* actor = sequence->mActors.Find(action->GetParamInt(2));
+        CharaTask* chara = actor != 0 ? fn_800128FC(actor) : 0;
+        if (sequence->mUnk98Bit23 == 1) {
+            chara = fn_8022960C(sequence->mDialogHead, actor);
+        }
+        if (name != 0) {
+            if (lipSync != 0 && chara != 0) {
+                sound = fn_803EA09C(GameVoice::instance_, chara, name->GetName().c_str(), 0, 1, 0, volume);
+            } else {
+                sound = fn_803E9608(GameVoice::instance_, name->GetName().c_str(), 0, 1, volume);
+            }
+        }
+        fn_80489A50(Manager::s_Instance, action, 0);
+        if (action->mFadeIn > 0) {
+            sound.FadeIn(action->mFadeIn);
+        }
+        sound.SetPitch(pitch, 0);
+        if (Manager::s_Instance->mSkip != 0) {
+            sound.SetVolume(0.0f, 10);
+        }
+        atn::SoundCore* core = 0;
+        if (keep == 0 && sound.GetCore() != 0) {
+            sound.GetCore()->mRefCount++;
+            core = sound.GetCore();
+        }
+        action->mWork.mSound = core;
+        break;
+    }
+    case MODE_FADE_OUT:
+        if (HasFadeOut(action)) {
+            atn::SoundHandle sound;
+            sound.Set(action->mWork.mSound);
+            sound.GetCore()->mRefCount--;
+            sound.Stop(action->mFadeOut, 0);
+        }
+        break;
+    case MODE_IMPORT: {
+        Sequence* sequence = action->fn_805381CC();
+        Actor* actor = sequence->mActors.Find(action->GetParamInt(2));
+        if (actor->GetState() == 6) {
+            action->fn_80538DC8(4);
+        }
+        break;
+    }
     }
     return 0;
 }

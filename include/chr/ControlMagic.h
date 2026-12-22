@@ -12,7 +12,7 @@ class ControlChant : public ControlMoveCursor {
 public:
     virtual ~ControlChant();  // slot 0, 0x801BC904
     virtual int VFunc01();  // slot 1, 0x801BC97C
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x801BDA9C
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801BDA9C
     virtual void VFunc21();  // slot 21, 0x801C038C
 };
 
@@ -20,8 +20,8 @@ public:
 class ControlMagic : public ControlBase {
 public:
     virtual int VFunc01();  // slot 1, 0x801BE630
-    virtual boost::function<void()> VFunc02();  // slot 2, 0x801BFF28
-    virtual atn::Vector3 VFunc04();  // slot 4, 0x801C0280
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801BFF28
+    virtual atn::Vector3 VFunc04() const;  // slot 4, 0x801C0280
     virtual bool VFunc08();  // slot 8, 0x801C0144
     virtual bool VFunc15();  // slot 15, 0x801C0360
     virtual int VFunc16();  // slot 16, 0x801C0358
