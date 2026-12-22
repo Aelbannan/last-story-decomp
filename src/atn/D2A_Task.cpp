@@ -8,9 +8,9 @@ extern float lbl_80882C80;
 int fn_801F362C(int* field);
 int fn_801EFB00(atn::D2A_Data* data);
 int fn_801EF9B4(atn::D2A_Data* data);
-int fn_80473F50(atn::LoadHandle* handle);
-atn::LoadHandle* fn_80470580(atn::LoadHandle* handle);
-atn::LoadHandle* fn_8047059C(atn::LoadHandle* handle);
+int IsLoading__Q23atn10LoadHandleCFv(atn::LoadHandle* handle);
+atn::LoadHandle* GetBuffer__Q23atn9LH_BinaryFv(atn::LoadHandle* handle);
+atn::LoadHandle* GetSize__Q23atn9LH_BinaryCFv(atn::LoadHandle* handle);
 void fn_801FFA04(atn::LoadHandle* handle, atn::LoadHandle* other, atn::D2A_Data* data, int* field, int flag);
 void fn_801FEF40(atn::d2a::VarManager* vars, int value);
 }
@@ -26,17 +26,17 @@ bool D2A_Task::Query() {
         mState = 1;
         break;
     case 1:
-        if (fn_80473F50(&mHandle) != 0) {
+        if (IsLoading__Q23atn10LoadHandleCFv(&mHandle) != 0) {
             break;
         }
         if (fn_801F362C(&lbl_8087F138->mField168) != 0) {
             break;
         }
-        if (fn_80470580(&mHandle) != 0) {
+        if (GetBuffer__Q23atn9LH_BinaryFv(&mHandle) != 0) {
             mFieldFC.mRaw |= 0x08000000;
             {
-                atn::LoadHandle* other = fn_8047059C(&mHandle);
-                atn::LoadHandle* handle = fn_80470580(&mHandle);
+                atn::LoadHandle* other = GetSize__Q23atn9LH_BinaryCFv(&mHandle);
+                atn::LoadHandle* handle = GetBuffer__Q23atn9LH_BinaryFv(&mHandle);
                 fn_801FFA04(handle, other, &mData, &lbl_8087F138->mField168, 1);
             }
             fn_801EFB00(&mData);

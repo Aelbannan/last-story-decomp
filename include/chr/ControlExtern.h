@@ -2,6 +2,7 @@
 #ifndef CHR_CONTROL_EXTERN_H
 #define CHR_CONTROL_EXTERN_H
 
+#include "Config.h"
 #include "atn/Model.h"
 #include "atn/SoundHandle.h"
 #include "atn/Vector3.h"
@@ -37,23 +38,12 @@ public:
     int mUnk073C[0x85D];  // +0x073C, not recovered
 };
 
-// Behind the pointer at 0x8087F0A8, sizeof 0x1144.
-class Singleton8087F0A8 {
-public:
-    int mUnk000[0xC];     // +0x000, not recovered
-    int mUnk030;          // +0x030, frames per second
-    int mUnk034[0x116];   // +0x034, not recovered
-    int mUnk48C[0x32E];   // +0x48C, state read by 0x801231D0; not recovered
-};
-
 // Behind the pointer at 0x8087F048, sizeof 0x3E3B0 (0x800F13BC); starts effects.
 class Singleton8087F048;
 
 extern Singleton8087EFA8* lbl_8087EFA8;
 extern Singleton8087F048* lbl_8087F048;
 extern Singleton8087F490* lbl_8087F490;
-
-extern "C" Singleton8087F0A8* gPlayEffectDrawGlobal__3gmk;  // current symbol of 0x8087F0A8
 
 // Functions that are not decompiled yet, called through their current symbols.
 extern "C" {
@@ -74,7 +64,7 @@ void fn_80108080(Singleton8087F048* effects, const atn::ModelBase* model);
 void fn_8013310C(CharaStatus* status, unsigned int condition, int time);
 void fn_8013322C(CharaStatus* status, unsigned int condition);
 void fn_8013CB68(CharaTask* chara, float a, const atn::Vector3& direction, float moveSpeed, int b);
-int fn_801231D0(const int* state, int button);
+int fn_801231D0(ConfigKeyInput* input, int button);
 void fn_801446F0(CharaTask* chara);
 void fn_801539E0(CharaTask* chara);
 void fn_80154344(CharaTask* chara, int a);

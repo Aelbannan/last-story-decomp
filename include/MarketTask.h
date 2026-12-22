@@ -3,7 +3,7 @@
 
 #include "atn/Task.h"
 #include "atn/Task.h"
-#include "gmk/PlayEffect.h"
+#include "gmk/PlayEffectPart.h"
 
 struct MarketEntry {
     unsigned char mPad00[4];

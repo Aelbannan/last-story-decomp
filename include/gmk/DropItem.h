@@ -1,43 +1,37 @@
-// Auto-generated scaffold for gmk::DropItem
-// primary vtable: 0x8078D460  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_DROPITEM
-#define SCAFFOLD_GMK_DROPITEM
+#ifndef GMK_DROPITEM_H
+#define GMK_DROPITEM_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
 
 namespace gmk {
-class DropItem : public atn::TaskBase {
+
+// Item lying on the ground. sizeof 0x2A8 (allocation in 0x804093B4). Vtable 0x8078D460, constructor 0x80409438.
+// Only the members that gmk::Item uses are listed.
+class DropItem : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x8040B4B8
-    virtual void vfunc1();  // slot 1 0x804095F0
-    virtual void vfunc2();  // slot 2 0x804096D4
-    virtual void vfunc3();  // slot 3 0x8040A32C
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x8040A994
-    virtual void vfunc6();  // slot 6 0x8040AA10
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x803EDF5C
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80012A14
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x8040AB64
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x803FB788
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x8040B1F8
-    virtual void vfunc25();  // slot 25 0x8040B4B4
-    virtual void vfunc26();  // slot 26 0x803EDAF0
+    virtual ~DropItem();                          // 0x8040B4B8
+    virtual bool Query();                         // 0x804095F0
+    virtual void LoopExecute();                   // 0x804096D4
+    virtual void Draw();                          // 0x8040A32C
+    virtual bool Slot5();                         // 0x8040A994
+    virtual void Slot6();                         // 0x8040AA10
+    virtual int ScriptTrigger(ScriptParam* param);  // 0x8040AB64
+    virtual bool Slot22();                        // 0x803FB788
+    virtual void Slot24(int arg0, int arg1);      // 0x8040B1F8, stores arg0 at +0x154
+    virtual void Slot25(atn::MindowsFolder* folder);  // 0x8040B4B4
+
+    unsigned char mUnkF4[0x8C];    // +0xF4
+    int mUnk180;                   // +0x180
+    unsigned char mUnk184[0xC];    // +0x184
+    int mUnk190;                   // +0x190
+    int mUnk194;                   // +0x194, set by gmk::Item::Slot17
+    int mUnk198;                   // +0x198
+    unsigned char mUnk19C[0x10C];  // +0x19C
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_DROPITEM
+extern "C" gmk::DropItem* fn_804093B4(atn::Task* parent, int id, int no);  // gmk::DropItem::SetTask
+
+#endif  // GMK_DROPITEM_H

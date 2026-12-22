@@ -1,20 +1,21 @@
-// Auto-generated scaffold for GameUI
-// primary vtable: 0x8078C58C  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GAMEUI
-#define SCAFFOLD_GAMEUI
+#ifndef GAMEUI_H
+#define GAMEUI_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
-class GameUI : public atn::TaskBase {
+// Battle screen task. Primary vtable 0x8078C58C (5 slots). Only the member used so far is listed.
+class GameUI : public atn::Task {
 public:
-    // candidate method names: Order, StartItemGet
-    virtual void vfunc0();  // slot 0 0x803CF79C
-    virtual void vfunc1();  // slot 1 0x803CF8F0
-    virtual void vfunc2();  // slot 2 0x803CF938
-    virtual void vfunc3();  // slot 3 0x803CFC74
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    virtual ~GameUI();           // slot 0 0x803CF79C
+    virtual bool Query();        // slot 1 0x803CF8F0
+    virtual void LoopExecute();  // slot 2 0x803CF938
+    virtual void Draw();         // slot 3 0x803CFC74
+
+    unsigned char mUnk48[0x6E0];  // +0x048
+    int mUnk728;                  // +0x728, set each frame while a gmk::Trap holds the player
 };
 
-#endif  // SCAFFOLD_GAMEUI
+extern "C" GameUI* lbl_8087F490;  // GameUI::instance_ in the RSO
+
+#endif  // GAMEUI_H

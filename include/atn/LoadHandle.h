@@ -17,7 +17,7 @@ public:
     virtual ~LoadHandle();
     virtual void VFunc01(const char* name) = 0;
 
-    bool IsLoading() const;
+    int IsLoading() const;
     const char* GetName() const;
     void Copy(LoadHandle* other);
     void Release();

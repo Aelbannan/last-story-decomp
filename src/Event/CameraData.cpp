@@ -2,7 +2,7 @@
 
 extern "C" Event::CameraObj* __nw__FUl9MemoryTagPCcPCci(unsigned int, int, const char*, const char*, int);
 extern "C" void Release__Q23atn10LoadHandleFv(Event::CameraObj*);
-extern "C" bool fn_80473F50(Event::CameraObj*);
+extern "C" bool IsLoading__Q23atn10LoadHandleCFv(Event::CameraObj*);
 
 extern const char lbl_8073E780[];
 
@@ -24,7 +24,7 @@ void CameraData::Release() {
 }
 
 int CameraData::IsLoaded() const {
-    return fn_80473F50(mCamera) == 0;
+    return IsLoading__Q23atn10LoadHandleCFv(mCamera) == 0;
 }
 
 }  // namespace Event

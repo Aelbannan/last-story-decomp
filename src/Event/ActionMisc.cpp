@@ -2,6 +2,7 @@
 
 #include <cwchar>
 
+#include "Config.h"
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
 #include "GameBgm.h"
@@ -28,13 +29,6 @@ struct SoundSystem {
     int mUnk34D0;                    // +0x34D0: category of the next sound
 };
 
-struct GameSystem {
-    unsigned char mUnk000[0x174];  // +0x000
-    int mUnk174;                   // +0x174
-    unsigned char mUnk178[0x1C];   // +0x178
-    int mUnk194;                   // +0x194
-};
-
 struct FieldMessage {
     unsigned char mUnk0000[0x2640];  // +0x0000
     int mUnk2640;                    // +0x2640
@@ -58,7 +52,6 @@ struct TextLog;
 struct Collision;
 
 extern "C" {
-extern GameSystem* gPlayEffectDrawGlobal__3gmk;
 extern Collision* lbl_8087EE98;
 extern GamePad* lbl_8087EF70;
 extern GameSettingState* lbl_8087EFA8;
@@ -573,7 +566,7 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
             }
         }
         fn_8048EC7C(Manager::s_Instance);
-        if (gPlayEffectDrawGlobal__3gmk->mUnk194 != 0 && sequence->mUnk190 == 0x19D) {
+        if (Config::instance_->mUnk194 != 0 && sequence->mUnk190 == 0x19D) {
             fn_80370B78(lbl_8087F430, -1, 0.0f, 0, 0);
             fn_8053E8CC(sequence, 11);
         } else {

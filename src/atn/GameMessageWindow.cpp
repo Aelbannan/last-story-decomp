@@ -1,16 +1,17 @@
 #include "GameMessageWindow.h"
+
+#include "Config.h"
 #include "atn/Vector4.h"
 
 // Callees that are not matched yet keep their fn_ symbol names (symbols.txt).
 extern "C" {
-extern unsigned char* gPlayEffectDrawGlobal__3gmk;
 extern char lbl_8074FD38[];
 extern float lbl_80885C34;
 extern float lbl_80885C40;
 int CheckCommonTask__13GimmickCommonFv(atn::Task* task);
 float fn_801F6C2C(GameMessageWindowTask* msg);
 void fn_801F7590(GameMessageWindowTask* msg, const char* name, atn::Vector4 value);
-void fn_80124C6C(atn::Vector4* out, unsigned char* context, int id);
+atn::Vector4 fn_80124C6C(ConfigKeyInput* input, int id);
 }
 
 GameMessageWindow::~GameMessageWindow() {}
@@ -47,8 +48,7 @@ void GameMessageWindow::LoopExecute() {
         break;
     }
 
-    atn::Vector4 pos;
-    fn_80124C6C(&pos, gPlayEffectDrawGlobal__3gmk + 0x48C, 0);
+    atn::Vector4 pos = fn_80124C6C(&Config::instance_->mUnk48C, 0);
     fn_801F7590(mMsg, lbl_8074FD38 + 0x11F, pos);
     fn_801F7590(mMsg, lbl_8074FD38 + 0x125, pos);
 }

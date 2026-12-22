@@ -7,7 +7,7 @@
 
 #define ATN_LMCD_JOIN(a, b) a##b
 extern "C" void fn_80041C0C(gmk::ItemSlotAnime* entry, int flag);
-extern "C" void ATN_LMCD_JOIN(__dt, __Q23gmk13RainDropsElemFv)(gmk::ItemSlotAnime* entry, int flag);
+extern "C" void ATN_LMCD_JOIN(__dt, __Q23atn7EfpFileFv)(gmk::ItemSlotAnime* entry, int flag);
 extern "C" void __destroy_new_array(gmk::ItemSlotAnime* entries,
                                      void (*destroyEntry)(gmk::ItemSlotAnime*, int));
 
@@ -50,7 +50,7 @@ struct MotionCommandEntryHolderB {
 
     ~MotionCommandEntryHolderB() {
         if (mEntries != 0) {
-            __destroy_new_array(mEntries, &ATN_LMCD_JOIN(__dt, __Q23gmk13RainDropsElemFv));
+            __destroy_new_array(mEntries, &ATN_LMCD_JOIN(__dt, __Q23atn7EfpFileFv));
         }
     }
 };

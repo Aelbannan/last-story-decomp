@@ -31,11 +31,11 @@ int fn_80051A88(atn::ColliQuery* query, atn::ColliShape* bound);
 int fn_80051B70(atn::ColliQuery* query, atn::ColliShape* bound);
 int fn_80051C10(atn::ColliQuery* query, atn::ColliShape* bound);
 int fn_80059B5C(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::ColliObjectData* data,
-                atn::ColliMatrix* matrix, unsigned int mask, unsigned int arg4);
+                atn::Matrix3x4* matrix, unsigned int mask, unsigned int arg4);
 int fn_8005A084(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::ColliObjectData* data,
-                atn::ColliMatrix* matrix, unsigned int mask, unsigned int arg4);
+                atn::Matrix3x4* matrix, unsigned int mask, unsigned int arg4);
 int fn_8005A5AC(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::ColliObjectData* data,
-                atn::ColliMatrix* matrix, unsigned int mask, unsigned int arg4);
+                atn::Matrix3x4* matrix, unsigned int mask, unsigned int arg4);
 int fn_8005AAD4(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::ColliTreeData* data);
 int fn_8005AD74(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::ColliTreeData* data);
 int fn_8005B05C(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::ColliTreeData* data);
@@ -44,7 +44,7 @@ void fn_80063D3C(atn::ColliDrawContext* context, atn::ColliShape* shape, unsigne
 void fn_8006471C(atn::ColliDrawContext* context, atn::ColliPoint* start, atn::ColliPoint* end,
                  unsigned int color, float radius, float zero);
 float PSVECMag(const atn::ColliPoint* vec);
-int fn_80473F50(atn::LoadHandle* handle);
+int IsLoading__Q23atn10LoadHandleCFv(atn::LoadHandle* handle);
 atn::ColliObjectData* fn_80472A34(atn::LH_ColliObject* handle);
 atn::ColliTreeData* fn_80472D64(atn::LH_ColliTree* handle);
 }
@@ -68,7 +68,7 @@ void ColliBase::GetGridPos(ColliVec*) {}
 void ColliBase::Update() {}
 
 ColliBase::ColliBase(int type)
-    : mType(type), mFlags(0), mField0C(0), mGridX(-1), mGridY(-1), mGridZ(-1) {
+    : mType(type), mFlags(0), mOwner(0), mGridX(-1), mGridY(-1), mGridZ(-1) {
     if (lbl_8087EE98 != 0) {
         lbl_8087EE98->Add(this);
     }
@@ -111,7 +111,7 @@ int ColliSphere::Collide3(ColliEntry* entry, int count, ColliQuery* query, unsig
 }
 
 void ColliSphere::Update() {
-    fn_80063D3C(lbl_8087EEB0, &mShape, 0xFF00FF00, mShape.mW, lbl_80880960, this);
+    fn_80063D3C(lbl_8087EEB0, &mShape, 0xFF00FF00, mShape.mRadius, lbl_80880960, this);
 }
 
 void ColliSphere::GetGridPos(ColliVec* vec) {
@@ -121,11 +121,11 @@ void ColliSphere::GetGridPos(ColliVec* vec) {
         float mZ;
     };
     float invW = lbl_80880964 / vec->mW;
-    int gridZ = (int)(mShape.mW / vec->mW);
+    int gridZ = (int)(mShape.mRadius / vec->mW);
     Delta diff;
-    diff.mZ = (mShape.mZ - vec->mZ) * invW;
-    diff.mX = (mShape.mX - vec->mX) * invW;
-    diff.mY = (mShape.mY - vec->mY) * invW;
+    diff.mZ = (mShape.mCenter.z - vec->mZ) * invW;
+    diff.mX = (mShape.mCenter.x - vec->mX) * invW;
+    diff.mY = (mShape.mCenter.y - vec->mY) * invW;
     mGridX = (int)diff.mX;
     mGridY = (int)diff.mZ;
     mGridZ = gridZ + 1;
@@ -234,7 +234,7 @@ int ColliObject::IsLoading() {
     if (mData44 != 0) {
         return 0;
     }
-    if (fn_80473F50(&mHandle) != 0) {
+    if (IsLoading__Q23atn10LoadHandleCFv(&mHandle) != 0) {
         return 1;
     }
     mData44 = fn_80472A34(&mHandle);
@@ -284,11 +284,11 @@ void ColliObject::GetGridPos(ColliVec* vec) {
         float mZ;
     };
     float invW = lbl_80880964 / vec->mW;
-    int gridZ = (int)(mBound.mW / vec->mW);
+    int gridZ = (int)(mBound.mRadius / vec->mW);
     Delta diff;
-    diff.mZ = (mBound.mZ - vec->mZ) * invW;
-    diff.mX = (mBound.mX - vec->mX) * invW;
-    diff.mY = (mBound.mY - vec->mY) * invW;
+    diff.mZ = (mBound.mCenter.z - vec->mZ) * invW;
+    diff.mX = (mBound.mCenter.x - vec->mX) * invW;
+    diff.mY = (mBound.mCenter.y - vec->mY) * invW;
     mGridX = (int)diff.mX;
     mGridY = (int)diff.mZ;
     mGridZ = gridZ + 1;
@@ -308,7 +308,7 @@ int ColliTree::IsLoading() {
     if (mData44 != 0) {
         return 0;
     }
-    if (fn_80473F50(&mHandle) != 0) {
+    if (IsLoading__Q23atn10LoadHandleCFv(&mHandle) != 0) {
         return 1;
     }
     mData44 = fn_80472D64(&mHandle);

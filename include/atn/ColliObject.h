@@ -3,6 +3,7 @@
 #define ATN_COLLIOBJECT_H
 #include "atn/ColliBase.h"
 #include "atn/LH_ColliObject.h"
+#include "atn/Matrix3x4.h"
 
 namespace atn {
 struct ColliObjectData;
@@ -22,11 +23,17 @@ public:
 
     void LoadRequest(const char* name);
     int IsLoading();
+    void fn_800588FC();  // updates the bounding sphere from the matrix
+
+    void SetMatrix(const Matrix3x4& mtx) {
+        mMatrix = mtx;
+        fn_800588FC();
+    }
 
 private:
     LH_ColliObject mHandle;   // +0x3C
     ColliObjectData* mData44; // +0x44
-    ColliMatrix mMatrix;  // +0x48
+    Matrix3x4 mMatrix;  // +0x48
     ColliShape mBound;    // +0x78
 };
 }  // namespace atn

@@ -708,7 +708,7 @@ GimmickManager.cpp:
 	.text       start:0x803EE124 end:0x803EE374
 
 gmk/PlayEffect.cpp:
-	.text       start:0x803F6B88 end:0x803F744C
+	.text       start:0x803F69E4 end:0x803F744C
 
 gmk/OnOff.cpp:
 	.text       start:0x803F744C end:0x803F9420
@@ -938,10 +938,10 @@ gmk/InteractionSpot.cpp:
 	.text       start:0x80428B0C end:0x80429668
 
 gmk/MapLift.cpp:
-	.text       start:0x80429668 end:0x8042B0C0
+	.text       start:0x80429668 end:0x8042AFE4
 
 gmk/RainDrops.cpp:
-	.text       start:0x8042B0C0 end:0x8042B56C
+	.text       start:0x8042AFE4 end:0x8042B56C
 
 gmk/CharaObj.cpp:
 	.text       start:0x8042CE30 end:0x8042D5A0

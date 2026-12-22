@@ -1,7 +1,5 @@
 #include "gmk/TodomeCountUp.h"
 
-extern "C" int fn_80473F50(Event::PoseObj* pose);
-
 namespace gmk {
 
 bool TodomeCountUp::Query() {
@@ -13,11 +11,11 @@ bool TodomeCountUp::Query() {
 }
 
 bool TodomeCountUp::Slot5() {
-    return fn_80473F50(&mPose2) != 0;
+    return mUnk108.IsLoading();
 }
 
 bool TodomeCountUp::Slot22() {
-    return mState >= 2 && mFieldF4->mField7C != 0;
+    return mState >= 2 && mPoint->mUnk7C != 0;
 }
 
 void TodomeCountUp::Draw() {

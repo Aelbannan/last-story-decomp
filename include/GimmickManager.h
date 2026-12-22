@@ -29,14 +29,7 @@ struct SeTable {
 
 }  // namespace gmk
 
-// Stands in for GimmickCommon, whose header keeps the list link at +0x5C as a protected int.
-class GimmickTaskBase : public atn::Task {
-public:
-    void SetFlag4() { mFlags |= 4; }
-
-    unsigned char mPad48[0x14];
-    GimmickTaskBase* mNext5C;  // +0x5C
-};
+class GimmickCommon;
 
 // sizeof 0x90 (allocation in 0x803EDFBC). Constructor 0x803EE024, instance pointer 0x8087F4A0.
 class GimmickManager : public atn::Task {
@@ -54,7 +47,7 @@ public:
     static GimmickManager* instance_;  // 0x8087F4A0
 
 private:
-    GimmickTaskBase* mHead;                        // +0x48
+    GimmickCommon* mHead;                        // +0x48
     unsigned int mCount;                           // +0x4C
     int mSeTableArg0;                              // +0x50, arguments of the last LoadSeTable call
     int mSeTableArg1;                              // +0x54
@@ -65,8 +58,8 @@ private:
     atn::MindowsScopePtr mFolder;                  // +0x70
     atn::MindowsFolder* mUnk74;                    // +0x74, folder returned by CreateFolder
     atn::SimpleArray<atn::MindowsFolder*> mUnk78;  // +0x78, 68 folders "gm%03d", created on demand
-    GimmickTaskBase* mUnk80;                       // +0x80, gimmick with id 63000
-    GimmickTaskBase* mUnk84;                       // +0x84, gimmick with id 18000
+    GimmickCommon* mUnk80;                       // +0x80, gimmick with id 63000
+    GimmickCommon* mUnk84;                       // +0x84, gimmick with id 18000
     int mState;                                    // +0x88
     int mUnk8C;                                    // +0x8C, unknown: not initialised
 };

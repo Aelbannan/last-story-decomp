@@ -2,24 +2,20 @@
 #define GMK_INTERACTIONSPOT_H
 
 #include "GimmickCommon.h"
+#include "gs/GimmickPoint.h"
 
 namespace gmk {
-
-struct InteractionSpotModel {
-    unsigned char mPad00[0x7C];
-    int mField7C;
-};
 
 class InteractionSpot : public GimmickCommon {
 public:
     virtual ~InteractionSpot();
     virtual bool Query();
     virtual void Draw();
-    virtual int Slot14(int* arg);
+    virtual int ScriptTrigger(ScriptParam* param);
     virtual bool Slot22();
 
 private:
-    InteractionSpotModel* mFieldF4; // +0xF4
+    const gs::GimmickPoint* mPoint;  // +0xF4
 };
 
 } // namespace gmk

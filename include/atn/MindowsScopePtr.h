@@ -13,6 +13,9 @@ namespace gmk {
 extern atn::Mindows* gShakeCameraScriptObject;
 }
 
+// MindowsFolder::AddFolder in the RSO; symbols.txt still has this name.
+extern "C" atn::MindowsFolder* GetScriptObject__3gmkFPQ23atn4TaskPc(atn::MindowsFolder* parent, const char* name);
+
 extern "C" void DeleteParam__Q23atn7MindowsFPQ23atn13MindowsCommon(atn::Mindows*, atn::MindowsCommon* param);
 
 namespace atn {
@@ -30,6 +33,15 @@ public:
 
     // Inlined at every use. Returns the stored folder, creating it first if there is none.
     MindowsFolder* CreateFolder(const char* name);
+
+    // The same with a parent folder; inlined in the gimmicks. Returns 0 if nothing was created.
+    MindowsFolder* CreateFolder(MindowsFolder* parent, const char* name) {
+        if (mFolder == 0 && parent != 0 && gmk::gShakeCameraScriptObject != 0) {
+            mFolder = GetScriptObject__3gmkFPQ23atn4TaskPc(parent, name);
+            return mFolder;
+        }
+        return 0;
+    }
 
 private:
     MindowsFolder* mFolder;  // +0x00

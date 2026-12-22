@@ -1,43 +1,46 @@
-// Auto-generated scaffold for gmk::Item
-// primary vtable: 0x8078CF30  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_ITEM
-#define SCAFFOLD_GMK_ITEM
+#ifndef GMK_ITEM_H
+#define GMK_ITEM_H
 
-#include "atn/TaskBase.h"
+#include "gmk/DropItem.h"
+#include "gs/GimmickPoint.h"
 
 namespace gmk {
-class Item : public atn::TaskBase {
+
+// Item placed on the map: owns a gmk::DropItem and brings it back after a while.
+// sizeof 0x100 (allocation in 0x803FBFA8). Vtable 0x8078CF30.
+class Item : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x803FC880
-    virtual void vfunc1();  // slot 1 0x803FC0E0
-    virtual void vfunc2();  // slot 2 0x803FC134
-    virtual void vfunc3();  // slot 3 0x803FC4C0
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x803ECB7C
-    virtual void vfunc6();  // slot 6 0x803FC53C
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x803EDF5C
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80012A14
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x803FC540
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803FC6E8
-    virtual void vfunc17();  // slot 17 0x803FC824
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x803FC6BC
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803ED92C
-    virtual void vfunc26();  // slot 26 0x803EDAF0
+    Item(atn::Task* parent, const gs::GimmickPoint* point)
+        : GimmickCommon(parent, point->mGimmickId, point->mNo), mDropItem(0), mPoint(point), mTimer(0) {
+        mState = 0;
+        mDropItem = fn_804093B4(this, 18000, mNo + 8000);
+        mDropItem->SetTaskPause(1);
+        mDropItem->SetPosition(mPoint->mPosition);
+        mDropItem->mRotation = atn::Vector3(0.0f, mPoint->mRotationY, 0.0f);
+        mDropItem->Slot24(mPoint->mIntParams[0], 0);
+        mDropItem->mUnk180 = 0;
+    }
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual void Slot6();
+    virtual int ScriptTrigger(ScriptParam* param);
+    virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);
+    virtual void Slot17(atn::Task* chara);
+    virtual bool Slot22();
+
+    static Item* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803FBFA8
+
+    void fn_803FC65C();
+    void fn_803FC870();
+
+private:
+    DropItem* mDropItem;             // +0xF4, child task
+    const gs::GimmickPoint* mPoint;  // +0xF8
+    int mTimer;                      // +0xFC, frames until the item comes back
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_ITEM
+#endif  // GMK_ITEM_H

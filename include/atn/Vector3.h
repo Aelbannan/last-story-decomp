@@ -5,6 +5,7 @@
 struct Vec;
 
 extern "C" void PSVECNormalize(const Vec* src, Vec* dst);
+extern "C" float PSVECSquareMag(const Vec* v);
 
 namespace atn {
 
@@ -50,6 +51,8 @@ public:
         PSVECNormalize((const Vec*)&result, (Vec*)&result);
         return result;
     }
+
+    float GetSquareLength() const { return PSVECSquareMag((const Vec*)this); }
 
     float x;  // +0x00
     float y;  // +0x04

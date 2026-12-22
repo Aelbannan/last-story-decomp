@@ -1,26 +1,12 @@
 #include "Event/ModelData.h"
-
-extern "C" Event::ModelObj* __nw__FUl9MemoryTagPCcPCci(unsigned int, int, const char*, const char*, int);
-extern "C" Event::ModelObj* fn_80096E94(Event::ModelObj*, int, int);
-extern "C" void fn_8008AD4C(Event::ModelObj*, const char*, int);
-namespace atn {
-class Task;
-}
-namespace gmk {
-int CheckEffectActive(atn::Task* obj);
-}
-
-extern const char lbl_8073E780[];
+#include "MemoryTag.h"
+#include "atn/Model.h"
 
 namespace Event {
 
 void ModelData::Load() {
-    ModelObj* obj = __nw__FUl9MemoryTagPCcPCci(0x3D0, 4, lbl_8073E780, lbl_8073E780, 0);
-    if (obj != 0) {
-        obj = fn_80096E94(obj, 0x100, 0x28);
-    }
-    mModel = obj;
-    fn_8008AD4C(obj, GetName(), 0);
+    mModel = new (MEMORY_TAG_4, "", "", 0) atn::Model(0x100, 0x28);
+    mModel->LoadRequest(GetName(), 0);
 }
 
 void ModelData::Release() {
@@ -31,7 +17,7 @@ void ModelData::Release() {
 }
 
 int ModelData::IsLoaded() const {
-    return gmk::CheckEffectActive((atn::Task*)mModel) == 0;
+    return mModel->IsLoading() == 0;
 }
 
 }  // namespace Event

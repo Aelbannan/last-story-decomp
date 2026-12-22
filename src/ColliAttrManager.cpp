@@ -2,6 +2,7 @@
 #include "CharaTask.h"
 #include "MemoryTag.h"
 #include "atn/Color.h"
+#include "atn/EffectManager.h"
 #include "atn/IRender.h"
 #include "atn/Scene.h"
 #include "atn/SoundHandle.h"
@@ -10,10 +11,6 @@
 
 #include <stdio.h>
 #include <string.h>
-
-namespace atn {
-class EffectManager;
-}
 
 // Record of the collision attribute table, sizeof 0x80 (0x8020B1E0).
 struct ColliAttrParam {
@@ -33,7 +30,6 @@ extern "C" {
 extern atn::RenderParam* lbl_8087EFB4;
 extern atn::SoundManager* lbl_8087EFE8;
 extern atn::ColliList* lbl_8087EE98;
-extern atn::EffectManager* gPlayEffectGlobal__3gmk;
 
 bool CheckCommonTask__13GimmickCommonFv(atn::Task* task);  // atn::Task::IsChildTaskAllQueried
 const ColliAttrParam* fn_8020B1E0(int attrId);
@@ -47,14 +43,6 @@ unsigned int fn_80179D44(const CharaTask* chara);
 int fn_8004ED34(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* start,
                 const atn::Vector3* end, unsigned int mask, const atn::ColliBase* ignore, int flag);
 void fn_80232B7C(const atn::Task* owner, int group);
-// atn::EffectManager::PlayEx in the RSO.
-int fn_8023A680(atn::EffectManager* manager, const atn::EffFile* eff, int a, int b, const atn::Matrix3x4* matrix,
-                const atn::Vector3* position, const atn::Vector3* rotation, float scale,
-                const atn::Color* color, unsigned int c, unsigned int d, int e);
-void PlayEfp__Q23atn13EffectManagerFRCQ23atn7EfpFilePCQ23atn9ModelBasePCQ23atn13ModelInstanceRCQ23atn7Vector3RCQ23atn7Vector3fRCQ23atn5Coloriii(
-    atn::EffectManager* manager, const atn::EfpFile& efp, const atn::ModelBase* model,
-    const atn::ModelInstance* instance, const atn::Vector3& position, const atn::Vector3& rotation,
-    float scale, const atn::Color& color, int a, int b, int c);
 atn::SoundHandle fn_800C344C(const char* name, float volume, const atn::Vector3* position, int a, int b);
 void fn_800CB688(atn::SoundHandle* sound, float value, int frame);
 }
@@ -88,7 +76,7 @@ static inline atn::Color FromArgb(unsigned int argb) {
 static inline void PlayEffFile(const atn::Task* owner, const atn::EffFile& eff, const atn::Vector3& position,
                                const atn::Vector3& rotation, float scale, const atn::Color& color) {
     fn_80232B7C(owner, 0);
-    fn_8023A680(gPlayEffectGlobal__3gmk, &eff, -1, 0, 0, &position, &rotation, scale, &color, 0, -1, 1);
+    atn::EffectManager::instance_->PlayEx(&eff, -1, 0, 0, &position, &rotation, scale, &color, 0, -1, 1);
 }
 
 // Position of a model node, found by the CRC of its name.
@@ -271,8 +259,7 @@ void ColliAttrManager::PlayMapEfp(const CharaTask* chara) {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        PlayEfp__Q23atn13EffectManagerFRCQ23atn7EfpFilePCQ23atn9ModelBasePCQ23atn13ModelInstanceRCQ23atn7Vector3RCQ23atn7Vector3fRCQ23atn5Coloriii(
-            gPlayEffectGlobal__3gmk, mEfp, &chara->mModel, 0, position, rotation, 1.0f, color, -1, -1, 1);
+        atn::EffectManager::instance_->PlayEfp(mEfp, &chara->mModel, 0, position, rotation, 1.0f, color, -1, -1, 1);
     }
 }
 

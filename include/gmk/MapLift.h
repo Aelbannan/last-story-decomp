@@ -13,7 +13,7 @@ class MapLift : public GimmickCommon {
 public:
     virtual void Draw();
     virtual bool Slot5();
-    virtual int Slot14(int* arg);
+    virtual int ScriptTrigger(ScriptParam* param);
 
 private:
     int mFieldF4;               // +0xF4

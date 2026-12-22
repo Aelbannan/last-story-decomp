@@ -1,34 +1,27 @@
 #ifndef GMK_PLAYEFFECTPART_H
 #define GMK_PLAYEFFECTPART_H
 
-#include "GimmickCommon.h"
 #include "atn/EffFile.h"
 #include "atn/EfpFile.h"
+#include "atn/static_string.h"
 
 namespace gmk {
 
 struct PlayEffectElem {
     atn::EffFile mEff;      // +0x00
     atn::EfpFile mEfp;      // +0x0C
-    char mName[0x20];       // +0x18
+    atn::static_string<32, char> mName;  // +0x18
 };
 
-struct PlayEffectGlobal {
-    unsigned char mPad00[0xB8];
-    int mFieldB8; // +0xB8
-};
-
-extern PlayEffectGlobal* gPlayEffectGlobal;
-void BeginPlayEffect(PlayEffectGlobal* global, GimmickCommon* self, int a, int b);
-
+// Stands in for atn::SoundHandle plus the int that follows it in MarketTask, its only user.
 struct PlayEffectSub {
-    void Reset(int a, int b);
+    void Reset(int a, int b);  // 0x800CB5C8
 
     unsigned int mField00;
     unsigned int mField04;
 };
 
-void DestroyPlayEffectSub(PlayEffectSub* sub, int flag);
+void DestroyPlayEffectSub(PlayEffectSub* sub, int flag);  // 0x800CB3A0
 
 }  // namespace gmk
 

@@ -19,11 +19,11 @@ bool MapLift::Slot5() {
     return false;
 }
 
-int MapLift::Slot14(int* arg) {
-    if (arg == 0) {
+int MapLift::ScriptTrigger(ScriptParam* param) {
+    if (param == 0) {
         return 0;
     }
-    mState = *arg;
+    mState = param->mState;
     if ((unsigned int)mState > 12) {
         mState = 0;
     }

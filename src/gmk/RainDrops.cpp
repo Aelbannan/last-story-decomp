@@ -1,23 +1,25 @@
 #include "gmk/RainDrops.h"
+#include "MemoryTag.h"
 #include "atn/Csv.h"
+#include "atn/EffectManager.h"
 
 #include <string.h>
 
-extern "C" const float lbl_80886728;
-extern "C" const float lbl_8088672C;
-extern "C" char lbl_80753810[];
-extern "C" char lbl_8087D710;
-
-extern "C" unsigned int fn_8047059C(Event::PoseObj*);
-extern "C" const char* fn_80470580(Event::PoseObj*);
-extern "C" void fn_8005BCE8(atn::CsvTab*, const char*);
 extern "C" char* fn_8005B9CC(atn::CsvTab*);
 extern "C" int fn_8005BBF8(atn::CsvTab*);
-extern "C" void LoadRequest__Q23atn7EfpFileFPCc(gmk::RainDropsElem*, const char*);
+extern "C" bool CheckCommonTask__13GimmickCommonFv(atn::Task* task);  // atn::Task::IsChildTaskAllQueried
 extern "C" gmk::RainDropsTask* fn_8049CDBC(gmk::RainDrops*, int, atn::CsvTab*);
 extern "C" void fn_800B2180(unsigned char*);
+extern "C" void fn_80232B7C(const atn::Task* key, int group);
 
 namespace gmk {
+
+RainDrops* RainDrops::SetTask(atn::Task* parent, int id, int no) {
+    if (parent != 0) {
+        return new (MEMORY_TAG_12, "", "", 0) RainDrops(parent, id, no);
+    }
+    return 0;
+}
 
 RainDrops::~RainDrops() {
 }
@@ -25,11 +27,11 @@ RainDrops::~RainDrops() {
 bool RainDrops::Query() {
     int i;
 
-    if (CheckCommonState() == 0 && CheckCommonTask()) {
+    if (CheckCommonState() == 0 && CheckCommonTask__13GimmickCommonFv(this)) {
         for (i = 0; i < 9; i++) {
-            if (mPtrArray[i] != 0) {
-                mPtrArray[i]->SetTaskPause(0);
-                mPtrArray[i]->mFlags |= 4;
+            if (mTasks[i] != 0) {
+                mTasks[i]->SetTaskPause(0);
+                mTasks[i]->FreezeTask();
             }
         }
         return true;
@@ -38,18 +40,9 @@ bool RainDrops::Query() {
 }
 
 void RainDrops::Slot8() {
-    GimmickParam16 param;
-
-    if (mField58 > 0) {
-        param.mField00 = mField58;
-        param.mField04 = 0;
-        param.mField08 = 0;
-        param.mField0C = 0;
-        param.mField10 = 0;
-        param.mFloat14 = lbl_80886728;
-        param.mFloat18 = lbl_80886728;
-        param.mFloat1C = lbl_80886728;
-        Slot14(&param.mField00);
+    if (mUnk58 > 0) {
+        ScriptParam param(mUnk58);
+        ScriptTrigger(&param);
     }
 }
 
@@ -58,28 +51,19 @@ void RainDrops::LoopExecute() {
         return;
     }
 
-    BeginPlayEffect(gPlayEffectGlobal, this, mPrevState, 1);
-    if (mItems[mState].mField00 != 0) {
-        gPlayEffectGlobal->mFieldB8 = 1;
+    atn::EffectManager::instance_->GroupClear(this, mPrevState, 1);
+    if (mEfps[mState].mField00 != 0) {
+        atn::EffectManager::instance_->mUnkB8 = 1;
         fn_80232B7C(this, mState);
-        RainDropsElem* elem = &mItems[mState];
-        float* vecA = &mPoseObj.mVec0C.xy.x;
-        float* vecB = &mPoseObj.mFloats18[0];
-        float pitch = mPoseObj.mVec30[0];
-        float color[4];
-        color[0] = lbl_8088672C;
-        color[1] = lbl_8088672C;
-        color[2] = lbl_8088672C;
-        color[3] = lbl_8088672C;
-        PlayEfp__Q23atn13EffectManagerFRCQ23atn7EfpFilePCQ23atn9ModelBasePCQ23atn13ModelInstanceRCQ23atn7Vector3RCQ23atn7Vector3fRCQ23atn5Coloriii(gPlayEffectGlobal, elem, 0, 0, vecA, vecB, color, -1, -1, 1, pitch);
-        gPlayEffectGlobal->mFieldB8 = 0;
+        atn::EffectManager::instance_->PlayEfp(mEfps[mState], mPosition, mRotation, mScale.x);
+        atn::EffectManager::instance_->mUnkB8 = 0;
     }
 
-    if (mPtrArray[mState] != 0) {
-        mPtrArray[mState]->mFlags &= ~4;
+    if (mTasks[mState] != 0) {
+        mTasks[mState]->MeltTask();
     }
-    if (mPtrArray[mPrevState] != 0) {
-        mPtrArray[mPrevState]->mFlags |= 4;
+    if (mTasks[mPrevState] != 0) {
+        mTasks[mPrevState]->FreezeTask();
     }
     mPrevState = mState;
 }
@@ -91,7 +75,7 @@ bool RainDrops::Slot5() {
     int i;
 
     for (i = 0; i < 9; i++) {
-        if (mItems[i].IsLoading()) {
+        if (mEfps[i].IsLoading()) {
             return true;
         }
     }
@@ -99,38 +83,37 @@ bool RainDrops::Slot5() {
 }
 
 void RainDrops::Slot6() {
-    atn::CsvTab csv(fn_80470580(&mPoseObj), fn_8047059C(&mPoseObj));
-    fn_8005BCE8(&csv, &lbl_8087D710);
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     int index = 0;
     char* token;
 
     do {
         token = fn_8005B9CC(&csv);
         if (token[0] != ';') {
-        if (strcmp(token, lbl_80753810 + 1) == 0) {
-            index++;
-            if (index >= 9) {
-                index = 8;
+            if (strcmp(token, "EFP") == 0) {
+                index++;
+                if (index >= 9) {
+                    index = 8;
+                }
+                mEfps[index].LoadRequest(fn_8005B9CC(&csv));
+            } else if (strcmp(token, "RAINDROPS") == 0) {
+                mTasks[index] = fn_8049CDBC(this, 8, &csv);
+                mTasks[index]->SetTaskPause(1);
+                if (mTasks[index]->mField50 != 0) {
+                    fn_800B2180(mTasks[index]->mField54);
+                }
             }
-            LoadRequest__Q23atn7EfpFileFPCc(&mItems[index], fn_8005B9CC(&csv));
-        } else if (strcmp(token, lbl_80753810 + 5) == 0) {
-            mPtrArray[index] = fn_8049CDBC(this, 8, &csv);
-            mPtrArray[index]->SetTaskPause(1);
-            if (mPtrArray[index]->mField50 != 0) {
-                fn_800B2180(mPtrArray[index]->mField54);
-            }
-        }
         }
     } while (fn_8005BBF8(&csv));
 }
 
-int RainDrops::Slot14(int* arg) {
+int RainDrops::ScriptTrigger(ScriptParam* param) {
     int value;
 
-    if (arg == 0) {
+    if (param == 0) {
         return 0;
     }
-    value = *arg;
+    value = param->mState;
     mState = value;
     return value;
 }

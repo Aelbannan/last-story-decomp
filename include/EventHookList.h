@@ -1,0 +1,48 @@
+#pragma once
+#ifndef EVENTHOOKLIST_H
+#define EVENTHOOKLIST_H
+
+#include "std/vector.h"
+
+class GimmickCommon;
+namespace gmk {
+struct ScriptParam;
+}
+
+// Functions called when a game event happens. sizeof 0x10, object 0x807C6BB8 (guard 0x8087EE74),
+// destructor 0x8003EFB0. No symbol names this class: every name here is descriptive.
+class EventHookList {
+public:
+    // Typed for event 11, a gimmick state change. Other events pass other objects (for example type 9 at
+    // 0x8014F960 and type 15 at 0x800FB1BC), so the real parameter types are more general.
+    typedef void (*Func)(int type, GimmickCommon* gimmick, gmk::ScriptParam* param);
+
+    struct Hook {
+        int mType;   // +0x00, -1 for every event
+        Func mFunc;  // +0x04
+    };
+
+    EventHookList() : mEnabled(1) {}
+
+    static EventHookList& Instance() {
+        static EventHookList sInstance;
+        return sInstance;
+    }
+
+    void Call(int type, GimmickCommon* gimmick, gmk::ScriptParam* param) {
+        if (mEnabled != 0) {
+            for (int i = 0; i < (int)mHooks.size(); i++) {
+                Hook& hook = mHooks[i];
+                if (hook.mType == -1 || hook.mType == type) {
+                    hook.mFunc(type, gimmick, param);
+                }
+            }
+        }
+    }
+
+private:
+    std::vector<Hook> mHooks;  // +0x00
+    int mEnabled;              // +0x0C
+};
+
+#endif  // EVENTHOOKLIST_H

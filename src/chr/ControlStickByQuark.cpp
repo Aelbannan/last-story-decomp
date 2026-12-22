@@ -3,13 +3,10 @@
 #include <boost/bind.hpp>
 
 #include "MemoryTag.h"
+#include "atn/EffectManager.h"
 #include "chr/ControlDamage.h"
 #include "chr/ControlDropDown.h"
 #include "chr/ControlExtern.h"
-
-namespace atn {
-class EffectManager;
-}
 
 namespace chr {
 class ControlBase;
@@ -18,10 +15,6 @@ class ControlBase;
 // Current symbols of the atn::EffectManager singleton at 0x8087F3C0 and of 0x80239DAC, one of its
 // group methods, like GroupClear and GroupClrFlag in LastWorld_tools.rso. Those take the group as
 // an untyped address; a control passes itself.
-extern "C" atn::EffectManager* gPlayEffectGlobal__3gmk;
-extern "C" void BeginPlayEffect__3gmkFPQ23gmk16PlayEffectGlobalP13GimmickCommonii(atn::EffectManager* manager,
-                                                                                  const chr::ControlBase* group, int id,
-                                                                                  unsigned int flags);
 
 namespace chr {
 
@@ -181,7 +174,7 @@ int ControlCaughtSkelton::VFunc01() {
 int ControlThrownSimple::VFunc01() {
     CharaTask* owner = mOwner;
     owner->mPosition = owner->mPosition + mUnk14;
-    int rate = gPlayEffectDrawGlobal__3gmk->mUnk030;
+    int rate = Config::instance_->mUnk030;
     float step = lbl_8087EFA8->mUnk3A4;
     float gravity = 0.5f * (-98.1f / (float)(rate * rate));
     mUnk14.y += step * gravity;
@@ -251,8 +244,8 @@ boost::function<void()> ControlStickZanGurgCliff::VFunc02() {
 }
 
 ControlReflectLaser::~ControlReflectLaser() {
-    if (gPlayEffectGlobal__3gmk != 0) {
-        BeginPlayEffect__3gmkFPQ23gmk16PlayEffectGlobalP13GimmickCommonii(gPlayEffectGlobal__3gmk, this, -2, 0);
+    if (atn::EffectManager::instance_ != 0) {
+        atn::EffectManager::instance_->GroupClear(this, -2, 0);
     }
 }
 

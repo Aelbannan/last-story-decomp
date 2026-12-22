@@ -10,7 +10,7 @@ public:
     virtual ~CharaObj();
     virtual void Draw();
     virtual bool Slot5();
-    virtual int Slot14(int* arg);
+    virtual int ScriptTrigger(ScriptParam* param);
     virtual bool Slot22();
 };
 

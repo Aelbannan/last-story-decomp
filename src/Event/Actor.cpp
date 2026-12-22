@@ -28,7 +28,7 @@ extern "C" {
 void fn_8014F4FC(CharaTask* chara, int arg0, int arg1);
 void fn_800D2338(atn::Task* task);
 int fn_8014FAD0(CharaTask* chara);
-int CheckEffectActive__3gmkFPQ23atn4Task(atn::Model* model);
+int IsLoading__Q23atn9ModelBaseFv(atn::Model* model);
 PlayerManager* fn_8000D9E8();
 PlayerTask* fn_8000D9F0(PlayerManager* manager);
 Event::ActorPuppeteerView* fn_8000DDA0(Event::CommonOwner* owner, PlayerTask* player);
@@ -222,7 +222,7 @@ int Actor::vfunc2() {
         }
         break;
     case 3:
-        if (CheckEffectActive__3gmkFPQ23atn4Task(mObject->mModel) != 0) {
+        if (IsLoading__Q23atn9ModelBaseFv(mObject->mModel) != 0) {
             return 0;
         }
         break;

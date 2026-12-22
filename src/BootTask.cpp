@@ -1,8 +1,8 @@
 #include "BootTask.h"
+#include "Config.h"
 #include "MemoryTag.h"
 #include "atn/AudioDevice.h"
 #include "atn/SequenceControl.h"
-#include "gmk/PlayEffect.h"
 
 struct BootTaskStorage {
     unsigned char mUnknown[10768];
@@ -63,5 +63,5 @@ bool BootTask::Query() {
 void BootTask::LoopExecute() {
     fn_800D2338();
     gSequenceControl->SetField50(
-        fn_800C37FC(gSequenceControl, gmk::gPlayEffectDrawGlobal->mField1B4));
+        fn_800C37FC(gSequenceControl, Config::instance_->mUnk1B4));
 }

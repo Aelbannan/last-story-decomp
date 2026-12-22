@@ -1,9 +1,8 @@
 #include "CharaManager.h"
 
 extern "C" {
-int CheckEffectActive__3gmkFPQ23atn4Task(atn::ModelBase* model);
-void fn_80089AD4(atn::ModelMaterialSet* materialSet);
-void fn_800D2338(atn::Task* task);  // atn::Task::DeleteTask
+void fn_80089AD4(atn::ModelMaterialSet* set);
+void fn_800D2338(atn::Task* task);
 void fn_8016E970(atn::Task* task, int mode);
 int fn_80219544(int key);
 }
@@ -20,9 +19,9 @@ void CharaManager<PlayerTask>::LoopExecute() {
     PlayerTask* task = mHead;
     while (task != 0) {
         if (task->mModel.mUnk20F_04) {
-            CheckEffectActive__3gmkFPQ23atn4Task(&task->mModel);
+            task->mModel.IsLoading();
         }
-        if ((task->GetFlags() & 4) == 4) {
+        if (task->IsFreezeTask()) {
             task->mUnk1418++;
         } else {
             task->mUnk1418 = 0;
@@ -158,9 +157,9 @@ void CharaManager<EnemyTask>::LoopExecute() {
     EnemyTask* task = mHead;
     while (task != 0) {
         if (task->mModel.mUnk20F_04) {
-            CheckEffectActive__3gmkFPQ23atn4Task(&task->mModel);
+            task->mModel.IsLoading();
         }
-        if ((task->GetFlags() & 4) == 4) {
+        if (task->IsFreezeTask()) {
             task->mUnk1418++;
         } else {
             task->mUnk1418 = 0;
@@ -257,9 +256,9 @@ void CharaManager<NpcTask>::LoopExecute() {
     NpcTask* task = mHead;
     while (task != 0) {
         if (task->mModel.mUnk20F_04) {
-            CheckEffectActive__3gmkFPQ23atn4Task(&task->mModel);
+            task->mModel.IsLoading();
         }
-        if ((task->GetFlags() & 4) == 4) {
+        if (task->IsFreezeTask()) {
             task->mUnk1418++;
         } else {
             task->mUnk1418 = 0;

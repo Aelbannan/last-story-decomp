@@ -1,11 +1,11 @@
 #include "EquipItemData.h"
 
-extern "C" void fn_8008CD60(EquipPart*);
+extern "C" void DrawRegister__Q23atn9ModelBaseFv(EquipPart*);
 
 void EquipItemData::applyMatrix() {}
 
 void EquipItemData::refresh() {
     if (mIndex >= 0) {
-        fn_8008CD60(&mPart);
+        DrawRegister__Q23atn9ModelBaseFv(&mPart);
     }
 }

@@ -30,11 +30,18 @@ protected:
 };
 
 template <typename T, typename Allocator, bool IsPod>
-class __vec_constructor : public __vec_deleter<T, Allocator> {};
+class __vec_constructor : public __vec_deleter<T, Allocator> {
+public:
+    __vec_constructor() {}
+    ~__vec_constructor() {}
+};
 
 template <typename T, typename Allocator = allocator<T> >
 class vector : private __vec_constructor<T, Allocator, true> {
 public:
+    vector() {}
+    ~vector() {}
+
     unsigned int size() const { return this->mSize; }
     T& operator[](unsigned int index) { return this->mData[index]; }
 };

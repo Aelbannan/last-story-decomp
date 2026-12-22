@@ -28,10 +28,12 @@ public:
     int mField630;               // +0x630
 };
 
+// CsvBase<c,9,13,34>::SetTrimStr in the RSO: copies the string to mDelimiters.
+extern "C" void fn_8005BCE8(CsvBase* csv, const char* str);
+
 class CsvTab : public CsvBase {
 public:
-    CsvTab(const char* str, unsigned int len)
-        : CsvBase(str, len) {}
+    CsvTab(const char* str, unsigned int len) : CsvBase(str, len) { fn_8005BCE8(this, "\t"); }
 };
 
 }  // namespace atn

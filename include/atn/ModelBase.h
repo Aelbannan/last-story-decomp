@@ -15,6 +15,12 @@
 #include "boost/function.h"
 
 namespace atn {
+class ModelBase;
+}
+
+extern "C" int fn_80092814(const atn::ModelBase* model, const char* name, int lod);  // node number of a node name
+
+namespace atn {
 
 class ModelChunk;
 class ModelInstance;
@@ -91,6 +97,16 @@ public:
     // Out of line at 0x80551D94.
     Matrix3x4* GetNodeMtx(unsigned int nodeId) {
         int nodeNo = fn_800928B0(this, nodeId, 0);
+        return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo];
+    }
+
+    void LoadRequest(const char* name, const char* arg1);  // 0x8008AD4C
+    int IsLoading();                                        // 0x8008B140
+    void DrawRegister();                                    // 0x8008CD60: queues the model in the RenderManager
+
+    // Inlined at every use; the name is descriptive. Null if the model has no such node.
+    const Matrix3x4* GetNodeMatrix(const char* name) const {
+        int nodeNo = fn_80092814(this, name, 0);
         return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo];
     }
 

@@ -110,7 +110,7 @@ CODE_RULES: List[Tuple[str, re.Pattern, str, bool]] = [
     (
         "decompiler-leftover",
         re.compile(
-            r"\b(M2C_[A-Z0-9_]+|temp_r\d+|var_r\d+|sp[0-9A-Fa-f]{2,}|"
+            r"\b(M2C_[A-Z0-9_]+|temp_r\d+|var_r\d+|sp(?=[0-9A-Fa-f]*\d)[0-9A-Fa-f]{2,}|"
             r"uVar\d+|iVar\d+|param_\d+|DAT_8[01][0-9a-fA-F]{6}|"
             r"unk[0-9A-Fa-f]+|Unk(?:Class_[0-9A-Fa-f]+|VirtualFunc\d+|Struct[0-9A-Fa-f]+))\b"
         ),
@@ -128,6 +128,36 @@ CODE_RULES: List[Tuple[str, re.Pattern, str, bool]] = [
         re.compile(r"(?:reinterpret_cast|static_cast)\s*<[^>]+>\s*\([^()]*\w\s*=(?!=)"),
         "Assignment inside cast (init-list store-ordering fakematch trick) detected.",
         True,
+    ),
+]
+
+# Checked only on new or changed lines (--git-diff, --staged): older files still contain these,
+# so clean_tier.py, which lints whole files, does not enforce them.
+NEW_CODE_RULES: List[Tuple[str, re.Pattern, str]] = [
+    (
+        "overlay-struct",
+        re.compile(r"\bstruct\s+\w*(?:View|Payload|Vtable\w*|AtZero|At[0-9A-F]{2,})\b\s*(?::[^;{]*)?\{"),
+        "Overlay struct detected; add the members to the real class instead.",
+    ),
+    (
+        "vtable-member",
+        re.compile(r"\*\s*m(?:Vtable|Vtbl)\b"),
+        "Handwritten vtable pointer detected; use real C++ virtual methods and inheritance.",
+    ),
+    (
+        "float-label",
+        re.compile(r"\bextern\s+(?:\"C\"\s+)?(?:const\s+)?(?:float|double|f32|f64)\s+lbl_8[0-9A-Fa-f]{7}\b"),
+        "Float constant read through its label; write the literal instead.",
+    ),
+    (
+        "vector-out-param",
+        re.compile(r"\bvoid\s+\w+\s*\(\s*(?:atn::)?(?:Vector[234]|Matrix\dx4)\s*\*\s*(?:out|result)\b"),
+        "Hidden return pointer written as a parameter; return the vector or matrix by value.",
+    ),
+    (
+        "free-control-method",
+        re.compile(r"extern\s+\"C\"[^;{(]*\(\s*[^,)]*\bControlBase\s*\*[^)]*\)\s*\{"),
+        "Method written as a free function; make it a member of its class.",
     ),
 ]
 
@@ -168,6 +198,10 @@ _RE_ALLOC_OPERATOR = re.compile(
     r"\bvoid\s*\*\s*(?=operator\s+new\b)|(?<=\()\s*void\s*\*\s*\w*(?=[^()]*\))"
 )
 
+# These methods take const void*: their names in LastWorld_tools.rso contain it
+# (e.g. GroupClear__Q23atn13EffectManagerFPCviUi).
+_RE_EFFECT_MANAGER_METHOD = re.compile(r"\b(?:GroupCheck|GroupClear|GroupSetFlag|PlayEx)\([^()]*(?:\)|,\s*$)")
+
 
 def _code_rule_text(path: Path, code: str) -> str:
     """Drop the parts of a line that are exempt from CODE_RULES."""
@@ -175,6 +209,8 @@ def _code_rule_text(path: Path, code: str) -> str:
         return ""
     if re.match(r"^\s*(?:inline\s+)?void\s*\*?\s*operator\s+(?:new|delete)\b[^{}]*[;{]?\s*$", code):
         return _RE_ALLOC_OPERATOR.sub("", code)
+    if path.as_posix().endswith("include/atn/EffectManager.h") and _RE_EFFECT_MANAGER_METHOD.search(code):
+        return re.sub(r"(?<=[(,])(\s*)const void\s*\*\s*\w+", r"\1", code)
     return code
 
 
@@ -226,6 +262,7 @@ def lint_file(
     path: Path,
     strict: bool = False,
     old_text: Optional[str] = None,
+    new_code: bool = False,
 ) -> List[str]:
     errors: List[str] = []
     if not path.exists():
@@ -307,6 +344,10 @@ def lint_file(
                 continue
             if pat.search(_code_rule_text(path, code)):
                 emit(rule_id, msg)
+        if new_code:
+            for rule_id, pat, msg in NEW_CODE_RULES:
+                if pat.search(code):
+                    emit(rule_id, msg)
 
     return errors
 
@@ -318,15 +359,20 @@ def git_changed_cpp_files(staged: bool = False) -> List[Path]:
     else:
         cmd.append("HEAD")
     cmd.extend(["--", "src/", "include/"])
-    r = subprocess.run(cmd, capture_output=True, text=True, check=True)
-    return [Path(p) for p in r.stdout.splitlines() if p.endswith((".c", ".cpp", ".h", ".hpp"))]
+    r = subprocess.run(cmd, capture_output=True, encoding="utf-8", check=True)
+    names = r.stdout.splitlines()
+    if not staged:
+        others = ["git", "ls-files", "--others", "--exclude-standard", "--", "src/", "include/"]
+        names += subprocess.run(others, capture_output=True, encoding="utf-8", check=True).stdout.splitlines()
+    return [Path(p) for p in names if p.endswith((".c", ".cpp", ".h", ".hpp"))]
 
 
 def git_show_ref(ref: str, path: Path) -> Optional[str]:
     r = subprocess.run(
         ["git", "show", f"{ref}:{path.as_posix()}"],
         capture_output=True,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     return r.stdout if r.returncode == 0 else None
 
@@ -336,6 +382,7 @@ def lint_text(
     new_text: str,
     strict: bool = False,
     old_text: Optional[str] = None,
+    new_code: bool = False,
 ) -> List[str]:
     errors: List[str] = []
     added_lines = _added_line_numbers(old_text, new_text)
@@ -405,6 +452,10 @@ def lint_text(
                 continue
             if pat.search(_code_rule_text(path, code)):
                 emit(rule_id, msg)
+        if new_code:
+            for rule_id, pat, msg in NEW_CODE_RULES:
+                if pat.search(code):
+                    emit(rule_id, msg)
 
     return errors
 
@@ -436,12 +487,12 @@ def main() -> int:
             staged_text = git_show_ref("", f)
             if staged_text is not None:
                 all_errors.extend(
-                    lint_text(f, staged_text, strict=args.strict, old_text=git_show_ref("HEAD", f))
+                    lint_text(f, staged_text, strict=args.strict, old_text=git_show_ref("HEAD", f), new_code=True)
                 )
     elif args.git_diff:
         files = args.files if args.files else git_changed_cpp_files(staged=False)
         for f in files:
-            all_errors.extend(lint_file(f, strict=args.strict, old_text=git_show_ref("HEAD", f)))
+            all_errors.extend(lint_file(f, strict=args.strict, old_text=git_show_ref("HEAD", f), new_code=True))
     else:
         if not args.files:
             ap.error("Specify files or pass --git-diff / --staged")

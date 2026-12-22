@@ -3,11 +3,11 @@
 
 #include "Event/CommonDataW4.h"
 
-namespace Event {
+namespace atn {
+class Model;
+}
 
-struct ModelObj : ResourceBase {
-    char mPad[0x3C8];
-};
+namespace Event {
 
 class ModelData : public CommonData {
 public:
@@ -19,7 +19,7 @@ private:
     int mField18;
     int mField1C;
     int mField20;
-    ModelObj* mModel;
+    atn::Model* mModel;
 };
 
 }  // namespace Event

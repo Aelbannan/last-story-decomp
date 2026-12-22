@@ -2,15 +2,13 @@
 #ifndef MINIMAPTASK_H
 #define MINIMAPTASK_H
 
+#include "atn/MindowsScopePtr.h"
+#include "atn/Model.h"
 #include "atn/PostFxChild.h"
 #include "atn/Task.h"
 
 struct MiniMapTaskField50 {
     char mPad[8];
-};
-
-struct MiniMapTaskEffect208 {
-    char mPad[0x30];
 };
 
 struct MiniMapTaskField640 {
@@ -40,13 +38,12 @@ private:
     char mPad48[0x8];
     MiniMapTaskField50 mField50;
     atn::PostFxChild mChild58[9];
-    MiniMapTaskEffect208 mField208;
-    char mPad238[0x3A0];
+    atn::Model mModel;  // +0x208
     MiniMapTaskTarget* mTask5D8;
     char mPad5DC[0x64];
     MiniMapTaskField640 mField640;
     char mPad670[0xF4C];
-    int mField15BC;
+    atn::MindowsScopePtr mFolder;  // +0x15BC
     char mPad15C0[0x4];
     atn::PostFxChild mChild15C4;
 };

@@ -104,7 +104,7 @@ int fn_80044E98(Arms* arms, int index, int arg0, int arg1, int arg2,
                 ArmsOwner* owner, ArmsOther* other, ArmsParam* param);
 int fn_80044F54(Arms* arms, int index, ArmsContext* context);
 void fn_800457A0();
-void fn_8008CD60(unsigned char* task);
+void DrawRegister__Q23atn9ModelBaseFv(unsigned char* task);
 int fn_80044FBC(ArmsCheckable* entry, int arg0, int arg1, int arg2,
                 ArmsOwner* owner, ArmsOther* other, ArmsParam* param);
 int fn_80045510(ArmsCheckable* entry, ArmsContext* context);

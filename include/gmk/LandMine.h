@@ -1,43 +1,52 @@
-// Auto-generated scaffold for gmk::LandMine
-// primary vtable: 0x8078E0E8  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_LANDMINE
-#define SCAFFOLD_GMK_LANDMINE
+#ifndef GMK_LANDMINE_H
+#define GMK_LANDMINE_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "atn/ColliSphere.h"
+#include "atn/EfpFile.h"
+#include "gs/GimmickPoint.h"
 
 namespace gmk {
-class LandMine : public atn::TaskBase {
+
+// sizeof 0x540 (allocation in 0x80420ADC). Vtable 0x8078E0E8.
+// States: 1 off, 2 waits for a player, 3 exploded and waiting to come back.
+class LandMine : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x80420BE0
-    virtual void vfunc1();  // slot 1 0x80420EC8
-    virtual void vfunc2();  // slot 2 0x80420F88
-    virtual void vfunc3();  // slot 3 0x80421128
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x80420CA0
-    virtual void vfunc6();  // slot 6 0x80420D0C
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x80420F10
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x8042144C
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x804211B0
-    virtual void vfunc15();  // slot 15 0x80421308
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x80421438
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x8042140C
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803ED92C
-    virtual void vfunc26();  // slot 26 0x803EDAF0
+    LandMine(atn::Task* parent, const gs::GimmickPoint* point)
+        : GimmickCommon(parent, point->mGimmickId, point->mNo), mModel(8, 0x20), mPoint(point), mSkillId(0),
+          mTriggerRadius(30.0f), mTimer(0), mHasModel(0), mColliRadius(0.001f) {
+        mColli.SetAttribute(0x800F8);
+        mState = 0;
+    }
+    virtual ~LandMine();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual bool Slot5();
+    virtual void Slot6();
+    virtual void Slot8();
+    virtual atn::Model* GetCurrentModel();
+    virtual int ScriptTrigger(ScriptParam* param);
+    virtual int Slot15(GimmickDamageParam* param);
+    virtual atn::Vector3 Slot19();
+    virtual bool Slot22();
+
+    static LandMine* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80420ADC
+
+private:
+    atn::Model mModel;               // +0xF4
+    const gs::GimmickPoint* mPoint;  // +0x4C4
+    atn::EfpFile mEfp;               // +0x4C8
+    int mSkillId;                    // +0x4D4, skill of the explosion
+    atn::EfpFile mWaitEfp;           // +0x4D8, "EFP_WAIT", plays while the mine waits
+    float mTriggerRadius;            // +0x4E4
+    int mTimer;                      // +0x4E8, frames since the explosion
+    int mHasModel;                   // +0x4EC
+    float mColliRadius;              // +0x4F0, "COLLI_RADIUS"
+    atn::ColliSphere mColli;         // +0x4F4
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_LANDMINE
+#endif  // GMK_LANDMINE_H

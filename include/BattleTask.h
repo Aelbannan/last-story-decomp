@@ -1,20 +1,31 @@
-// Auto-generated scaffold for BattleTask
-// primary vtable: 0x80779DA8  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_BATTLETASK
-#define SCAFFOLD_BATTLETASK
+#ifndef BATTLETASK_H
+#define BATTLETASK_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
+#include "atn/Vector3.h"
 
-class BattleTask : public atn::TaskBase {
+class CharaTask;
+
+namespace db {
+struct Skill;
+}
+
+// Vtable functions 0x800F1F94, 0x800F26D4, 0x800F3EF4 and 0x800F5314. The members are not recovered yet.
+class BattleTask : public atn::Task {
 public:
-    // candidate method names: AddFriendMorale, Attack, CalcWeaponPassiveSp, ExecDeadDamage, Explode, GetHitId, Order, SetHateAttRange, Throw
-    virtual void vfunc0();  // slot 0 0x800F1F94
-    virtual void vfunc1();  // slot 1 0x800F26D4
-    virtual void vfunc2();  // slot 2 0x800F3EF4
-    virtual void vfunc3();  // slot 3 0x800F5314
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    virtual ~BattleTask();       // 0x800F1F94
+    virtual bool Query();        // 0x800F26D4
+    virtual void LoopExecute();  // 0x800F3EF4
+    virtual void Draw();         // 0x800F5314
+
+    int GetHitId();  // 0x800F8548
+    void Explode(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position,
+                 const atn::Vector3& rotation, float radius, int arg6, int arg7, int arg8, int arg9,
+                 float arg10);  // 0x800FAB80
 };
 
-#endif  // SCAFFOLD_BATTLETASK
+// BattleTask::instance_ in the RSO.
+extern "C" BattleTask* lbl_8087F048;
+
+#endif  // BATTLETASK_H

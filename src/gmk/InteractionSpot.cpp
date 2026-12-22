@@ -16,13 +16,13 @@ bool InteractionSpot::Query() {
 void InteractionSpot::Draw() {
 }
 
-int InteractionSpot::Slot14(int* arg) {
+int InteractionSpot::ScriptTrigger(ScriptParam* param) {
     int value;
 
-    if (arg == 0) {
+    if (param == 0) {
         return 0;
     }
-    value = *arg;
+    value = param->mState;
     if ((unsigned int)(value - 1) <= 1) {
         mState = value;
     }
@@ -33,7 +33,7 @@ bool InteractionSpot::Slot22() {
     bool ret;
 
     ret = false;
-    if (mState == 2 && mFieldF4->mField7C != 0) {
+    if (mState == 2 && mPoint->mUnk7C != 0) {
         ret = true;
     }
     return ret;

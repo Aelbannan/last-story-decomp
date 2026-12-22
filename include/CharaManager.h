@@ -60,6 +60,7 @@ public:
     T* FindByField58(int value);
     T* GetIndexChara(int index);
     T* FindByKey(int key);
+
     T* GetHead() { return mHead; }
 
 protected:

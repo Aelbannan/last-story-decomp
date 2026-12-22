@@ -21,9 +21,9 @@ public:
     virtual void DeleteCallBack(Task* task);
 
     void DeleteTask();
-    void FreezeTask();
-    void MeltTask();
-    bool IsFreezeTask() const;
+    void FreezeTask() { mFlags |= 4; }
+    void MeltTask() { mFlags &= ~4; }
+    bool IsFreezeTask() const { return (mFlags & 4) == 4; }
     bool IsQueriedTask() const;
     bool IsChildTaskAllQueried();
     void SetTaskPause(int pause);

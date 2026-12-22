@@ -2,13 +2,9 @@
 #define GMK_TODOMECOUNTUP_H
 
 #include "GimmickCommon.h"
+#include "gs/GimmickPoint.h"
 
 namespace gmk {
-
-struct TodomeCountUpSub {
-    unsigned char mPad00[0x7C]; // +0x00
-    int mField7C;               // +0x7C
-};
 
 class TodomeCountUp : public GimmickCommon {
 public:
@@ -18,9 +14,9 @@ public:
     virtual void Draw();
 
 protected:
-    TodomeCountUpSub* mFieldF4; // +0xF4
+    const gs::GimmickPoint* mPoint;  // +0xF4
     unsigned char mPadF8[0x10]; // +0xF8
-    Event::PoseObj mPose2;      // +0x108
+    atn::LH_Binary mUnk108;     // +0x108
 };
 
 } // namespace gmk

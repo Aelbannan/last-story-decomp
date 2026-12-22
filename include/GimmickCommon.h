@@ -1,95 +1,110 @@
 #ifndef GIMMICKCOMMON_H
 #define GIMMICKCOMMON_H
 
+#include "GimmickMotionCommand.h"
+#include "GimmickStateCommand.h"
+#include "atn/LH_Binary.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/Model.h"
 #include "atn/Task.h"
+#include "atn/Vector3.h"
+#include "gmk/ScriptParam.h"
 
-struct __declspec(align(8)) FloatPair {
-    float x;
-    float y;
+namespace atn {
+class ColliBase;
+class CsvTab;
+class Scene;
+}  // namespace atn
+
+// Argument of Slot15, cleared and given a damage value by gmk::LandMine (0x80421048). sizeof 0x30.
+// The name is descriptive.
+struct GimmickDamageParam {
+    int mUnk00;              // +0x00, amount: gmk::FragileObject subtracts it (0x803F3F38)
+    int mUnk04[6];           // +0x04
+    atn::Vector3 mUnk1C;     // +0x1C, direction used by gmk::Brazier (0x80407C68)
+    atn::Task* mUnk28;       // +0x28, read by gmk::FragileObject (0x803F3F0C)
+    int mUnk2C;              // +0x2C
 };
 
-struct FloatVec3 {
-    FloatPair xy;
-    float z;
-};
-
-namespace Event {
-
-class PoseObj {
-public:
-    virtual ~PoseObj();
-
-    unsigned int mField04;  // +0x04
-    int mField08;           // +0x08
-    FloatVec3 mVec0C;     // +0x0C
-    float mFloats18[6];     // +0x18
-    float mVec30[3];        // +0x30
-    int mField3C;           // +0x3C
-    int mField40;           // +0x40
-    int mField44;           // +0x44
-    int mField48;           // +0x48
-    int mField4C;           // +0x4C
-};
-
-} // namespace Event
-
-struct GimmickParam16 {
-    int mField00;
-    int mField04;
-    int mField08;
-    int mField0C;
-    int mField10;
-    float mFloat14;
-    float mFloat18;
-    float mFloat1C;
-};
-
+// Base of every gimmick (the gmk:: classes). Data ends at +0xF4; vtable 0x8078C9D8 with 27 slots.
+//
+// SetTask, Update, ScriptTrigger and GetCurrentModel are RSO names with matching signatures; the RSO also has a
+// Start() whose slot is not proven. The other slots keep neutral names. The slots with a body here are weak in
+// the game: they sit after the last function of GimmickCommon.cpp or in the first file that needs them.
+// The members are public because Item, GimmickManager and the game scenes access them directly.
 class GimmickCommon : public atn::Task {
 public:
-    GimmickCommon(atn::Task* parent, int id, int field4C);
-    virtual ~GimmickCommon();
+    GimmickCommon(atn::Task* parent, int id, int no);  // 0x803EC568
 
-    virtual bool Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual int Slot12();
-    virtual void Slot13();
-    virtual int Slot14(int* arg);
-    virtual int Slot15();
-    virtual void Slot16(GimmickParam16* param);
-    virtual void Slot17();
-    virtual int Slot18();
-    virtual int Slot19();
-    virtual int Slot20();
-    virtual int Slot21();
-    virtual bool Slot22();
-    virtual int Slot23();
-    virtual void Slot24();
-    virtual void Slot25(atn::Task* arg);
-    void UpdateCommonEffect(atn::Task* obj, int flag);
-    virtual void Slot26(int arg);
+    virtual ~GimmickCommon();                                   // slot 0  0x803EC69C
+    virtual bool Query() { return true; }                       // slot 1  0x803EDF74
+    virtual void LoopExecute() {}                               // slot 2  0x803EDF70
+    virtual void Draw() {}                                      // slot 3  0x803EDF6C
+    virtual bool Slot5();                                       // slot 5  0x803ECB7C, are the resources loading
+    virtual void Slot6();                                       // slot 6  0x803ECBCC, parse the gimmick's CSV file
+    virtual void Slot7();                                       // slot 7  0x803ECBD0
+    virtual void Slot8() { Slot9(); }                           // slot 8  0x803EDF5C
+    virtual void Slot9();                                       // slot 9  0x803ECB84
+    virtual void Slot10() {                                     // slot 10 0x803EDF40
+        mUnkA0 = IsFreezeTask();
+        FreezeTask();
+    }
+    virtual void Slot11() {                                     // slot 11 0x803EDF24
+        if (mUnkA0 == 0) {
+            MeltTask();
+        }
+    }
+    virtual atn::Model* GetCurrentModel() { return 0; }         // slot 12 0x80012A14
+    virtual void Slot13(atn::Scene* scene) {}                   // slot 13 0x803EDF20
+    virtual int ScriptTrigger(gmk::ScriptParam* param) { return 0; }  // slot 14 0x80012714
+    virtual int Slot15(GimmickDamageParam* param) { return 0; }  // slot 15 0x800FA4F4
+    virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);  // slot 16 0x803EDE34
+    virtual void Slot17(atn::Task* chara) {}                    // slot 17 0x803EDF1C
+    virtual atn::ColliBase* Slot18() { return 0; }              // slot 18 0x802AEABC
+    virtual atn::Vector3 Slot19() { return mPosition; }         // slot 19 0x800EB488
+    virtual float Slot20() { return 0.0f; }                     // slot 20 0x800FA4EC
+    virtual int Slot21() { return 0; }                          // slot 21 0x80017944
+    virtual bool Slot22() { return false; }                     // slot 22 0x801B7794
+    virtual int Slot23(int arg) { return 0; }                   // slot 23 0x803A04B8
+    virtual void Slot24(int arg0, int arg1) {}                  // slot 24 0x800E2FDC
+    virtual void Slot25(atn::MindowsFolder* folder);           // slot 25 0x803ED92C, add debug-menu entries
+    virtual void Slot26(int state);                             // slot 26 0x803EDAF0, set the state directly
 
-protected:
-    int CheckCommonState();
-    int CheckCommonTask();
-    void MakeNameKey(char* buf);
+    static GimmickCommon* SetTask(atn::Task* parent, int id, int no);  // 0x803EC16C, creates the gimmick class for id
 
-    int mId;             // +0x48
-    int mField4C;        // +0x4C
-    int mField50;        // +0x50
-    int mState;          // +0x54
-    int mField58;        // +0x58
-    int mField5C;        // +0x5C
-    Event::PoseObj mPoseObj; // +0x60
-    unsigned char mSubB0[0x34]; // +0xB0
-    int* mFieldE4;       // +0xE4
-    int mFieldE8;        // +0xE8
-    int mFieldEC;        // +0xEC
-    atn::Task* mFieldF0; // +0xF0
+    void SetPosition(const atn::Vector3& position) { mPosition = position; }
+    int CheckCommonState();                               // 0x803EC91C, loads and parses the CSV file; 0 once done
+    void MakeNameKey(char* buf);                          // 0x803EC758
+    void Update(atn::Model& model, int calcMatrix);       // 0x803ED0D4, writes the gimmick transform to the model
+    void fn_803EC7A0(atn::Model* model, atn::CsvTab* csv);  // reads the model attribute columns
+    void fn_803ED5D0(atn::Model* model);                  // advances the motion and its motion commands
+    void fn_803ED774(atn::Model* model);                  // draws the model if visible
+    void fn_803ED8F4(GimmickCommon* gimmick);             // unlinks gimmick from the list that starts here
+    void fn_803EDB18(atn::Model* model);
+    void fn_803EDCF4();                                   // prints the debug name at the gimmick position
+
+    int mId;                          // +0x48
+    int mNo;                          // +0x4C
+    int mKind;                        // +0x50, mId / 1000
+    int mState;                       // +0x54, debug label "state"
+    int mUnk58;                       // +0x58, initial state chosen by the scene
+    GimmickCommon* mNext;             // +0x5C, list of GimmickManager
+    atn::LH_Binary mFile;             // +0x60, "gm%03d_%03d" CSV file
+    int mLoadState;                   // +0x68, 0 to 3 (0x803EC91C)
+    atn::Vector3 mPosition;           // +0x6C
+    atn::Vector3 mRotation;           // +0x78, radians
+    atn::Vector3 mUnk84;              // +0x84, second rotation, applied before mRotation (0x803ECE18)
+    atn::Vector3 mScale;              // +0x90
+    int mVisible;                     // +0x9C
+    int mUnkA0;                       // +0xA0, was the task already frozen when Slot10 ran
+    int mUnkA4;                       // +0xA4, set by a column of the model line (0x803EC7EC)
+    int mUnkA8;                       // +0xA8, set by 0x803EDB0C
+    int mUnkAC;                       // +0xAC, set by 0x803EDB0C
+    GimmickMotionCommand mMotionCommand;  // +0xB0
+    GimmickStateCommand* mStateCommand;   // +0xE4
+    int mUnkE8;                       // +0xE8, -1
+    int mUnkEC;                       // +0xEC, -1
+    atn::MindowsScopePtr mFolder;     // +0xF0, debug-menu folder
 };
 
-#endif // GIMMICKCOMMON_H
+#endif  // GIMMICKCOMMON_H

@@ -1,5 +1,5 @@
 #include "gmk/CharaObj.h"
-#include "gmk/PlayEffect.h"
+#include "Config.h"
 
 namespace gmk {
 
@@ -7,9 +7,9 @@ CharaObj::~CharaObj() {
 }
 
 void CharaObj::Draw() {
-    if (mPoseObj.mField3C != 0) {
-        if (gPlayEffectDrawGlobal->mField74 != 0) {
-            DrawPlayEffect(this, gPlayEffectDrawGlobal);
+    if (mVisible != 0) {
+        if (Config::instance_->mUnk074 != 0) {
+            fn_803EDCF4();
         }
     }
 }
@@ -18,11 +18,11 @@ bool CharaObj::Slot5() {
     return false;
 }
 
-int CharaObj::Slot14(int* arg) {
-    if (arg == 0) {
+int CharaObj::ScriptTrigger(ScriptParam* param) {
+    if (param == 0) {
         return 0;
     }
-    mState = *arg;
+    mState = param->mState;
     if ((unsigned int)mState > 1) {
         mState = 0;
     }

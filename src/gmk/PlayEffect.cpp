@@ -1,39 +1,34 @@
 #include "gmk/PlayEffect.h"
+#include "Config.h"
+#include "MemoryTag.h"
 #include "atn/Csv.h"
+#include "atn/EffectManager.h"
 
 #include <string.h>
 
-extern "C" const float lbl_80886010;
-extern "C" const float lbl_80886014;
-extern "C" char lbl_807523B0[];
-extern "C" char lbl_8087D710;
-
-extern "C" unsigned int fn_8047059C(Event::PoseObj*);
-extern "C" const char* fn_80470580(Event::PoseObj*);
-extern "C" void fn_8005BCE8(atn::CsvTab*, const char*);
 extern "C" char* fn_8005B9CC(atn::CsvTab*);
 extern "C" int fn_8005BBF8(atn::CsvTab*);
-extern "C" atn::Task* __nw__FUl9MemoryTagPCcPCci(unsigned int, int, const char*, const char*, int);
-extern "C" atn::Task* fn_80096E94(atn::Task*, int, int);
-extern "C" void fn_8008AD4C(atn::Task*, const char*, int);
-extern "C" void fn_803EC7A0(gmk::PlayEffect*, atn::Task*, atn::CsvTab*);
-extern "C" void fn_80232B7C(GimmickCommon*, int);
-extern "C" void fn_8023A680(gmk::PlayEffectGlobal*, gmk::PlayEffectElem*, int, int, atn::Task*,
-                            float*, float*, int, int, int, int, float);
-extern "C" void PlayEfp__Q23atn13EffectManagerFRCQ23atn7EfpFilePCQ23atn9ModelBasePCQ23atn13ModelInstanceRCQ23atn7Vector3RCQ23atn7Vector3fRCQ23atn5Coloriii(gmk::PlayEffectGlobal*, atn::EfpFile*, atn::Task*, int,
-                            float*, float*, float*, int, int, int, float);
-extern "C" void fn_8023A02C(gmk::PlayEffectGlobal*, GimmickCommon*, int, int);
-extern "C" void fn_800C344C(gmk::PlayEffectSub*, const char*, float, float*, int, int);
-extern "C" void fn_800CB440(gmk::PlayEffectSub*, gmk::PlayEffectSub*);
+extern "C" void fn_80232B7C(const atn::Task* key, int group);
+extern "C" atn::SoundHandle fn_800C344C(const char*, float, const atn::Vector3*, int, int);
+
+// SoundHandle::Stop(int, int) in the RSO.
+extern "C" void Reset__Q23gmk13PlayEffectSubFii(atn::SoundHandle* handle, int fade, int arg2);
+extern "C" void fn_800CB440(atn::SoundHandle* handle, const atn::SoundHandle* other);  // assignment
 
 namespace gmk {
 
-PlayEffect::~PlayEffect() {
-    mSub.Reset(0, 0);
-    if (mEffect != 0) {
-        delete mEffect;
+PlayEffect* PlayEffect::SetTask(atn::Task* parent, int id, int no) {
+    if (parent != 0) {
+        return new (MEMORY_TAG_12, "", "", 0) PlayEffect(parent, id, no);
     }
-    DestroyPlayEffectSub(&mSub, -1);
+    return 0;
+}
+
+PlayEffect::~PlayEffect() {
+    Reset__Q23gmk13PlayEffectSubFii(&mSound, 0, 0);
+    if (mModel != 0) {
+        delete mModel;
+    }
 }
 
 bool PlayEffect::Query() {
@@ -42,14 +37,14 @@ bool PlayEffect::Query() {
 
 void PlayEffect::LoopExecute() {
     if (mState == 0) {
-        BeginPlayEffect(gPlayEffectGlobal, this, 0, 1);
-        mSub.Reset(10, 0);
+        atn::EffectManager::instance_->GroupClear(this, 0, 1);
+        Reset__Q23gmk13PlayEffectSubFii(&mSound, 10, 0);
         mFieldF4 = 0;
         Slot8();
     }
 
-    if (mEffect != 0) {
-        UpdateCommonEffect(mEffect, 1);
+    if (mModel != 0) {
+        Update(*mModel, 1);
     }
     switch (mState) {
     case 1:
@@ -69,21 +64,19 @@ void PlayEffect::LoopExecute() {
 }
 
 void PlayEffect::Draw() {
-    if (gPlayEffectDrawGlobal->mField74 != 0) {
-        DrawPlayEffect(this, gPlayEffectDrawGlobal);
+    if (Config::instance_->mUnk074 != 0) {
+        fn_803EDCF4();
     }
 }
 
 bool PlayEffect::Slot5() {
-    int i;
-
-    for (i = 0; i < 2; i++) {
+    for (int i = 0; i < 2; i++) {
         if (mItems[i].mEff.IsLoading() || mItems[i].mEfp.IsLoading()) {
             return true;
         }
     }
-    if (mEffect != 0) {
-        if (CheckEffectActive(mEffect)) {
+    if (mModel != 0) {
+        if (mModel->IsLoading()) {
             return true;
         }
     }
@@ -91,150 +84,99 @@ bool PlayEffect::Slot5() {
 }
 
 void PlayEffect::Slot6() {
-    atn::CsvTab csv(fn_80470580(&mPoseObj), fn_8047059C(&mPoseObj));
-    fn_8005BCE8(&csv, &lbl_8087D710);
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     char* token;
-    int i;
 
     do {
         token = fn_8005B9CC(&csv);
         if (token[0] != ';') {
-        if (strcmp(token, lbl_807523B0 + 1) == 0) {
-            atn::Task* effect = __nw__FUl9MemoryTagPCcPCci(0x3D0, 0xC, lbl_807523B0, lbl_807523B0, 0);
-            if (effect != 0) {
-                effect = fn_80096E94(effect, 8, 0x20);
-            }
-            mEffect = effect;
-            fn_8008AD4C(mEffect, fn_8005B9CC(&csv), 0);
-            fn_803EC7A0(this, mEffect, &csv);
-        } else if (strcmp(token, lbl_807523B0 + 7) == 0) {
-            for (i = 0; i < 2; i++) {
-                if (strlen(fn_8005B9CC(&csv)) != 0) {
-                    mItems[i].mEff.LoadRequest(csv.mBuffer1);
+            if (strcmp(token, "MODEL") == 0) {
+                mModel = new (MEMORY_TAG_12, "", "", 0) atn::Model(8, 0x20);
+                mModel->LoadRequest(fn_8005B9CC(&csv), 0);
+                fn_803EC7A0(mModel, &csv);
+            } else if (strcmp(token, "EFF") == 0) {
+                for (int i = 0; i < 2; i++) {
+                    if (strlen(fn_8005B9CC(&csv)) != 0) {
+                        mItems[i].mEff.LoadRequest(csv.mBuffer1);
+                    }
                 }
-            }
-        } else if (strcmp(token, lbl_807523B0 + 0xB) == 0) {
-            for (i = 0; i < 2; i++) {
-                if (strlen(fn_8005B9CC(&csv)) != 0) {
-                    mItems[i].mEfp.LoadRequest(csv.mBuffer1);
+            } else if (strcmp(token, "EFP") == 0) {
+                for (int i = 0; i < 2; i++) {
+                    if (strlen(fn_8005B9CC(&csv)) != 0) {
+                        mItems[i].mEfp.LoadRequest(csv.mBuffer1);
+                    }
                 }
-            }
-        } else if (strcmp(token, lbl_807523B0 + 0xF) == 0) {
-            for (int j = 0; j < 2; j++) {
-                char* name = fn_8005B9CC(&csv);
-                char* dest = mItems[j].mName;
-                if (name != dest) {
-                    memcpy(dest, name, strlen(name) + 1);
+            } else if (strcmp(token, "SE") == 0) {
+                for (int i = 0; i < 2; i++) {
+                    mItems[i].mName = fn_8005B9CC(&csv);
                 }
-            }
-        } else if (strcmp(token, lbl_807523B0 + 0x12) == 0) {
-            token = fn_8005B9CC(&csv);
-            while (token[0] != 0) {
-                if (strcmp(token, lbl_807523B0 + 0x17) == 0) {
-                    mSub.mField04 |= 1;
-                }
+            } else if (strcmp(token, "FLAG") == 0) {
                 token = fn_8005B9CC(&csv);
+                while (token[0] != 0) {
+                    if (strcmp(token, "EFF_REFLECT") == 0) {
+                        mFlags16C |= 1;
+                    }
+                    token = fn_8005B9CC(&csv);
+                }
+            } else if (strcmp(token, "INIT") == 0) {
+                mField170 = (strcmp(fn_8005B9CC(&csv), "ON") == 0) ? 3 : 1;
             }
-        } else if (strcmp(token, lbl_807523B0 + 0x23) == 0) {
-            mField170 = (strcmp(fn_8005B9CC(&csv), lbl_807523B0 + 0x28) == 0) ? 3 : 1;
-        }
         }
     } while (fn_8005BBF8(&csv));
 }
 
 void PlayEffect::Slot8() {
-    GimmickParam16 param;
-
     Slot9();
-    param.mField00 = 0;
-    param.mField04 = 0;
-    param.mField08 = 0;
-    param.mField0C = 0;
-    param.mField10 = 0;
-    param.mFloat14 = lbl_80886010;
-    param.mFloat18 = lbl_80886010;
-    param.mFloat1C = lbl_80886010;
-    param.mField00 = (mField58 == 0) ? mField170 : 3;
-    Slot14(&param.mField00);
+    ScriptParam param;
+    param.mState = (mUnk58 == 0) ? mField170 : 3;
+    ScriptTrigger(&param);
 }
 
-int PlayEffect::Slot14(int* arg) {
-    if (arg == 0) {
+int PlayEffect::ScriptTrigger(ScriptParam* param) {
+    if (param == 0) {
         return 0;
     }
-    int value = *arg;
+    int value = param->mState;
     mState = value;
     return value;
 }
 
 void PlayEffect::UpdateEffect(int mode) {
-    BeginPlayEffect(gPlayEffectGlobal, this, 0, 1);
-    mSub.Reset(10, 0);
+    atn::EffectManager::instance_->GroupClear(this, 0, 1);
+    Reset__Q23gmk13PlayEffectSubFii(&mSound, 10, 0);
     PlayEffectElem* elem = &mItems[mode];
     if (mode == 0) {
-        gPlayEffectGlobal->mFieldB8 = 1;
+        atn::EffectManager::instance_->mUnkB8 = 1;
     }
     fn_80232B7C(this, 0);
     if (elem->mEff.mField00 != 0) {
-        if (mEffect != 0) {
-            fn_8023A680(gPlayEffectGlobal, elem, -1, 4, mEffect, 0, 0, 0, 0, -1, 1, lbl_80886014);
+        if (mModel != 0) {
+            atn::EffectManager::instance_->PlayEx(&elem->mEff, -1, 4, mModel, 0, 0, 1.0f, 0, 0, -1, 1);
         } else {
-            fn_8023A680(gPlayEffectGlobal, elem, -1, 0, 0, &mPoseObj.mVec0C.xy.x,
-                        &mPoseObj.mFloats18[0], 0, 0, -1, 1, lbl_80886014);
+            atn::EffectManager::instance_->PlayEx(&elem->mEff, -1, 0, 0, &mPosition, &mRotation, 1.0f, 0, 0, -1, 1);
         }
     }
-    atn::Task* effect = mEffect;
-    if (effect != 0) {
-        float v3[4];
-        float v2[3];
-        float v1[3];
-        v2[0] = lbl_80886010;
-        v2[1] = lbl_80886010;
-        v2[2] = lbl_80886010;
-        v1[0] = lbl_80886010;
-        v1[1] = lbl_80886010;
-        v1[2] = lbl_80886010;
-        v3[0] = lbl_80886014;
-        v3[1] = lbl_80886014;
-        v3[2] = lbl_80886014;
-        v3[3] = lbl_80886014;
-        PlayEfp__Q23atn13EffectManagerFRCQ23atn7EfpFilePCQ23atn9ModelBasePCQ23atn13ModelInstanceRCQ23atn7Vector3RCQ23atn7Vector3fRCQ23atn5Coloriii(gPlayEffectGlobal, &elem->mEfp, effect, 0, v1, v2, v3, -1, -1, 1, lbl_80886014);
+    if (mModel != 0) {
+        atn::EffectManager::instance_->PlayEfp(elem->mEfp, mModel, 1.0f);
     } else {
-        float v3[4];
-        v3[0] = lbl_80886014;
-        v3[1] = lbl_80886014;
-        v3[2] = lbl_80886014;
-        v3[3] = lbl_80886014;
-        PlayEfp__Q23atn13EffectManagerFRCQ23atn7EfpFilePCQ23atn9ModelBasePCQ23atn13ModelInstanceRCQ23atn7Vector3RCQ23atn7Vector3fRCQ23atn5Coloriii(gPlayEffectGlobal, &elem->mEfp, 0, 0, &mPoseObj.mVec0C.xy.x,
-                    &mPoseObj.mFloats18[0], v3, -1, -1, 1, lbl_80886014);
+        atn::EffectManager::instance_->PlayEfp(elem->mEfp, mPosition, mRotation, 1.0f);
     }
-    if ((mSub.mField04 & 1) == 1) {
-        fn_8023A02C(gPlayEffectGlobal, this, 0, 8);
+    if ((mFlags16C & 1) == 1) {
+        atn::EffectManager::instance_->GroupSetFlag(this, 0, 8);
     }
     if (mode == 0) {
-        gPlayEffectGlobal->mFieldB8 = 0;
+        atn::EffectManager::instance_->mUnkB8 = 0;
     }
-    PlayEffectSub local;
-    fn_800C344C(&local, elem->mName, lbl_80886014, &mPoseObj.mVec0C.xy.x, 0, -1);
+    atn::SoundHandle sound = fn_800C344C(elem->mName.c_str(), 1.0f, &mPosition, 0, -1);
     if (mode == 0) {
-        fn_800CB440(&mSub, &local);
+        fn_800CB440(&mSound, &sound);
     }
     mFieldF4 = (mode == 0);
-    DestroyPlayEffectSub(&local, -1);
 }
 
-void PlayEffect::Slot26(int arg) {
-    GimmickParam16 param;
-
-    param.mField00 = arg;
-    param.mField04 = 0;
-    param.mField08 = 0;
-    param.mField0C = 0;
-    param.mField10 = 0;
-    param.mFloat14 = lbl_80886010;
-    param.mFloat18 = lbl_80886010;
-    param.mFloat1C = lbl_80886010;
-    Slot14(&param.mField00);
+void PlayEffect::Slot26(int state) {
+    ScriptParam param(state);
+    ScriptTrigger(&param);
 }
 
 } // namespace gmk

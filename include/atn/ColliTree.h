@@ -3,6 +3,7 @@
 #define ATN_COLLITREE_H
 #include "atn/ColliBase.h"
 #include "atn/LH_ColliTree.h"
+#include "atn/Matrix3x4.h"
 
 namespace atn {
 struct ColliTreeData;
@@ -25,7 +26,7 @@ public:
 private:
     LH_ColliTree mHandle;   // +0x3C
     ColliTreeData* mData44; // +0x44
-    ColliMatrix mMatrix;    // +0x48
+    Matrix3x4 mMatrix;    // +0x48
 };
 }  // namespace atn
 #endif  // ATN_COLLITREE_H

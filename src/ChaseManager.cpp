@@ -5,6 +5,7 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "TownTask.h"
+#include "atn/EffectManager.h"
 #include "atn/IRender.h"
 #include "atn/Matrix4x4.h"
 
@@ -13,10 +14,6 @@
 #include <revolution/MTX.h>
 
 class EnvSeManager;
-
-namespace atn {
-class EffectManager;
-}
 
 // Only the member used here is listed.
 struct CharaTask::Unk60 {
@@ -29,10 +26,7 @@ extern atn::RenderParam* lbl_8087EFB4;
 extern EnemyManager* lbl_8087F408;
 extern EnvSeManager* lbl_8087F418;
 extern GameTask* lbl_8087F430;
-extern PlayerManager* lbl_8087F8A0;
 extern TownTask* lbl_8087FA20;
-extern Config* gPlayEffectDrawGlobal__3gmk;
-extern atn::EffectManager* gPlayEffectGlobal__3gmk;
 
 f32 PSVECSquareMag(const Vec* v);
 void fn_805F9750(const Mtx44 mtx, const Vec* src, Vec* dst);
@@ -43,15 +37,7 @@ void fn_801598B4(CharaTask* chara, ChaserGuard* guard, int a, int b);
 void fn_80159E9C(CharaTask* chara);
 void fn_8015A184(CharaTask* chara);
 void fn_80232B7C(const atn::Task* owner, int group);
-int fn_80239D58(atn::EffectManager* manager, const atn::Task* owner, int group);
-// Stops the effects of the owner, despite its name.
-void BeginPlayEffect__3gmkFPQ23gmk16PlayEffectGlobalP13GimmickCommonii(atn::EffectManager* manager,
-                                                                      const atn::Task* owner, int group, int a);
 void fn_8023A098(atn::EffectManager* manager, const atn::Task* owner, int group, unsigned int flags);
-// atn::EffectManager::PlayEx in the RSO.
-int fn_8023A680(atn::EffectManager* manager, const atn::EffFile* eff, int a, int b, const atn::Matrix3x4* matrix,
-                const atn::Vector3* position, const atn::Vector3* rotation, float scale,
-                const atn::Color* color, unsigned int c, unsigned int d, int e);
 void fn_80360780(EnvSeManager* manager, int enable, int flags, int frame);
 int fn_804AABA8(MiniMapTask* miniMap, atn::Vector3 position, const atn::Color& color, float scale);
 void fn_804AAD54(MiniMapTask* miniMap, int iconNo);
@@ -190,11 +176,11 @@ static inline bool IsHidden(CharaTask* chara) {
 }
 
 inline void ChaseManager::StopDirectionEff() {
-    BeginPlayEffect__3gmkFPQ23gmk16PlayEffectGlobalP13GimmickCommonii(gPlayEffectGlobal__3gmk, this, 0, 0);
+    atn::EffectManager::instance_->GroupClear(this, 0, 0);
 }
 
 inline void ChaseManager::PlayDirectionEff(const atn::EffFile& eff, const atn::Matrix3x4& matrix) {
-    fn_8023A680(gPlayEffectGlobal__3gmk, &eff, -1, 5, &matrix, 0, 0, 1.0f, 0, 0, -1, 1);
+    atn::EffectManager::instance_->PlayEx(&eff, -1, 5, &matrix, 0, 0, 1.0f, 0, 0, -1, 1);
 }
 
 inline void ChaseManager::SetDirectionType(int type) {
@@ -204,12 +190,12 @@ inline void ChaseManager::SetDirectionType(int type) {
     mDirectionType = type;
     switch (mDirectionType) {
     case 0:
-        gPlayEffectDrawGlobal__3gmk->mUnk52C.Set(0.0f, 11.5f, 8.0f);
-        gPlayEffectDrawGlobal__3gmk->mUnk538 = 0.0f;
+        Config::instance_->mUnk52C.Set(0.0f, 11.5f, 8.0f);
+        Config::instance_->mUnk538 = 0.0f;
         break;
     case 1:
-        gPlayEffectDrawGlobal__3gmk->mUnk52C.Set(0.0f, 30.0f, 0.0f);
-        gPlayEffectDrawGlobal__3gmk->mUnk538 = 0.0f;
+        Config::instance_->mUnk52C.Set(0.0f, 30.0f, 0.0f);
+        Config::instance_->mUnk538 = 0.0f;
         break;
     }
 }
@@ -251,8 +237,8 @@ ChaseManager::ChaseManager(atn::Task* parent)
 
 ChaseManager::~ChaseManager() {
     sInstance = 0;
-    if (lbl_8087F8A0 != 0 && lbl_8087F8A0->GetHead() != 0) {
-        fn_8014C228(lbl_8087F8A0->GetHead());
+    if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetHead() != 0) {
+        fn_8014C228(PlayerManager::instance_->GetHead());
     }
     if (lbl_8087F418 != 0) {
         fn_80360780(lbl_8087F418, 1, 8, 60);
@@ -263,7 +249,7 @@ void ChaseManager::Start() {
     ResetFound();
     mFrame = 0;
     for (int i = 0; i < mPlayers.size(); i++) {
-        if (mPlayers[i] != lbl_8087F8A0->GetHead()) {
+        if (mPlayers[i] != PlayerManager::instance_->GetHead()) {
             fn_8015A184(mPlayers[i]);
         }
     }
@@ -278,7 +264,7 @@ void ChaseManager::FoundPlayer(ChaserGuard* guard, PlayerTask* player) {
         mFoundFrame = 0;
         mState = STATE_2;
         mFoundPlayer = player;
-        fn_801598B4(player, guard, gPlayEffectDrawGlobal__3gmk->mUnk524, gPlayEffectDrawGlobal__3gmk->mUnk528);
+        fn_801598B4(player, guard, Config::instance_->mUnk524, Config::instance_->mUnk528);
         lbl_8087F430->mUnk5660 = 1;
         for (int i = 0; i < mPlayers.size(); i++) {
             if (mPlayers[i] != mFoundPlayer) {
@@ -307,8 +293,8 @@ void ChaseManager::End() {
     mGuards.clear();
     mFrame = 0;
     mPlayers.clear();
-    if (lbl_8087F8A0 != 0 && lbl_8087F8A0->GetHead() != 0) {
-        fn_8014C228(lbl_8087F8A0->GetHead());
+    if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetHead() != 0) {
+        fn_8014C228(PlayerManager::instance_->GetHead());
     }
     if (lbl_8087F418 != 0) {
         fn_80360780(lbl_8087F418, 1, 8, 60);
@@ -321,12 +307,12 @@ bool ChaseManager::Query() {
 }
 
 void ChaseManager::LoopExecute() {
-    if (mState != STATE_0 && lbl_8087F8A0 != 0 && lbl_8087F8A0->GetHead() != 0) {
+    if (mState != STATE_0 && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetHead() != 0) {
         mFrame++;
         lbl_8087F430->SetUnk8A0(0);
-        if (lbl_8087F8A0->GetHead()->mUnk484[3] != 31) {
-            fn_8014C0B4(lbl_8087F8A0->GetHead(), 3, 31);
-            fn_8014C0B4(lbl_8087F8A0->GetHead(), 2, 25);
+        if (PlayerManager::instance_->GetHead()->mUnk484[3] != 31) {
+            fn_8014C0B4(PlayerManager::instance_->GetHead(), 3, 31);
+            fn_8014C0B4(PlayerManager::instance_->GetHead(), 2, 25);
         }
         mUnk54 = 0;
         mUnk50 = 0;
@@ -354,7 +340,7 @@ void ChaseManager::LoopExecute() {
         lbl_8087F430->SetUnk8A0(mFoundPlayer);
     }
 
-    PlayerTask* player = lbl_8087F8A0->GetHead();
+    PlayerTask* player = PlayerManager::instance_->GetHead();
     if (mDirectionDraw != 0 && lbl_8087F430 != 0 && lbl_8087F430->mUnk54E4 == 0 && mTargetPointId > 0 &&
         !player->mUnk12A7_40 && !IsHidden(player)) {
         atn::Vector3 position = player->mPosition;
@@ -364,7 +350,7 @@ void ChaseManager::LoopExecute() {
         if (mDirectionType == 1) {
             direction.y = 0.0f;
         }
-        atn::Vector3 offset = gPlayEffectDrawGlobal__3gmk->mUnk52C;
+        atn::Vector3 offset = Config::instance_->mUnk52C;
         atn::Vector3 rotation;
         atn::Vector3 axis;
         atn::Vector3 offsetRotation;
@@ -387,7 +373,7 @@ void ChaseManager::LoopExecute() {
         atn::Vector3 view = GetViewDirection(lbl_8087EFB4);
         atn::Vector3 up(0.0f, 1.0f, 0.0f);
         PSVECCrossProduct((const Vec*)&view, (const Vec*)&up, (Vec*)&axis);
-        PSMTXRotAxisRad(axisMatrix.m, (const Vec*)&axis, gPlayEffectDrawGlobal__3gmk->mUnk538);
+        PSMTXRotAxisRad(axisMatrix.m, (const Vec*)&axis, Config::instance_->mUnk538);
         atn::Matrix3x4 matrix144;
         atn::Matrix3x4 transMatrix144;
         PSMTXTrans(transMatrix144.m, position.x, position.y, position.z);
@@ -403,17 +389,17 @@ void ChaseManager::LoopExecute() {
         PSMTXConcat(transMatrix.m, rotationMatrix.m, matrix.m);
         mUnk174 = matrix;
 
-        fn_8023A098(gPlayEffectGlobal__3gmk, this, 0, 2);
+        fn_8023A098(atn::EffectManager::instance_, this, 0, 2);
         if (distance < 15.0f) {
             if (mEffFrame > 0.5f) {
-                if (fn_80239D58(gPlayEffectGlobal__3gmk, this, 0)) {
+                if (atn::EffectManager::instance_->GroupCheck(this, 0)) {
                     StopDirectionEff();
                 }
                 fn_80232B7C(0, 0);
                 PlayDirectionEff(mUnk12C[mDirectionType], mUnk174);
                 mEffFrame = 0.0f;
             }
-        } else if (!fn_80239D58(gPlayEffectGlobal__3gmk, this, 0)) {
+        } else if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
             fn_80232B7C(this, 0);
             if (mDirectionType != 0) {
                 PlayDirectionEff(mUnkFC[mDirectionType], mUnk144);
@@ -423,7 +409,7 @@ void ChaseManager::LoopExecute() {
         } else {
             mEffFrame += 1.0f;
         }
-    } else if (fn_80239D58(gPlayEffectGlobal__3gmk, this, 0)) {
+    } else if (atn::EffectManager::instance_->GroupCheck(this, 0)) {
         StopDirectionEff();
     }
 }
@@ -433,9 +419,9 @@ void ChaseManager::Draw() {}
 // The original appends without testing the capacity, unlike static_vector::push_back.
 void ChaseManager::AddPlayer(int id) {
     if (id == 0) {
-        mPlayers.push_back(lbl_8087F8A0->GetHead());
+        mPlayers.push_back(PlayerManager::instance_->GetHead());
     } else {
-        PlayerTask* player = lbl_8087F8A0->FindByField58(id);
+        PlayerTask* player = PlayerManager::instance_->FindByField58(id);
         mPlayers.push_back(player);
         fn_8015A184(player);
     }

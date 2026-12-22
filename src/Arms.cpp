@@ -30,9 +30,9 @@ struct Global5590Owner {
 };
 
 extern "C" {
-extern PlayEffectGlobal* gPlayEffectGlobal__3gmk;
+extern PlayEffectGlobal* instance___Q23atn13EffectManager;
 extern Global5590Owner* lbl_8087F430;
-void BeginPlayEffect__3gmkFPQ23gmk16PlayEffectGlobalP13GimmickCommonii(
+void GroupClear__Q23atn13EffectManagerFPCviUi(
     PlayEffectGlobal* effect, unsigned char* common, int arg0, int arg1);
 void fn_80570A78(Global5590Thing* arg0, char* arg1);
 extern Pmf lbl_80766768;
@@ -62,7 +62,7 @@ void fn_80044BB0(Arms* arms) {
     if (arms->mField17C == 0) {
         return;
     }
-    fn_8008CD60(&arms->mField10);
+    DrawRegister__Q23atn9ModelBaseFv(&arms->mField10);
 }
 
 ArmsVec3 fn_80044BD4(Arms* arms) {
@@ -128,10 +128,10 @@ void fn_80044CCC(Arms* arms) {
     if (arms->mField2A0 != 0) {
         return;
     }
-    if (gPlayEffectGlobal__3gmk == 0) {
+    if (instance___Q23atn13EffectManager == 0) {
         return;
     }
-    gPlayEffectGlobal__3gmk->mFieldB8 = 2;
+    instance___Q23atn13EffectManager->mFieldB8 = 2;
     fn_80232B7C(&arms->mField10, 0);
     EffectVec4 vec2;
     EffectVec3 vec1;
@@ -149,9 +149,9 @@ void fn_80044CCC(Arms* arms) {
     vec2.mY = one;
     vec2.mZ = one;
     vec2.mW = one;
-    PlayEfp__Q23atn13EffectManagerFRCQ23atn7EfpFilePCQ23atn9ModelBasePCQ23atn13ModelInstanceRCQ23atn7Vector3RCQ23atn7Vector3fRCQ23atn5Coloriii(gPlayEffectGlobal__3gmk, field29C, &arms->mField10, 0,
+    PlayEfp__Q23atn13EffectManagerFRCQ23atn7EfpFilePCQ23atn9ModelBasePCQ23atn13ModelInstanceRCQ23atn7Vector3RCQ23atn7Vector3fRCQ23atn5Coloriii(instance___Q23atn13EffectManager, field29C, &arms->mField10, 0,
                 &vec0, &vec1, &vec2, -1, -1, 1);
-    gPlayEffectGlobal__3gmk->mFieldB8 = 0;
+    instance___Q23atn13EffectManager->mFieldB8 = 0;
     arms->mField2A0 = 1;
 }
 
@@ -159,13 +159,13 @@ void fn_80044E0C(Arms* arms, int arg) {
     if (arms->mField2A0 == 0) {
         return;
     }
-    if (gPlayEffectGlobal__3gmk == 0) {
+    if (instance___Q23atn13EffectManager == 0) {
         return;
     }
-    gPlayEffectGlobal__3gmk->mFieldB8 = 2;
-    BeginPlayEffect__3gmkFPQ23gmk16PlayEffectGlobalP13GimmickCommonii(
-        gPlayEffectGlobal__3gmk, &arms->mField10, 0, arg);
-    gPlayEffectGlobal__3gmk->mFieldB8 = 0;
+    instance___Q23atn13EffectManager->mFieldB8 = 2;
+    GroupClear__Q23atn13EffectManagerFPCviUi(
+        instance___Q23atn13EffectManager, &arms->mField10, 0, arg);
+    instance___Q23atn13EffectManager->mFieldB8 = 0;
     arms->mField2A0 = 0;
     if (lbl_8087F430 != 0) {
         if (lbl_8087F430->mField5590 != 0) {

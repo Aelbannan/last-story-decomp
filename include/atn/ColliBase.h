@@ -12,6 +12,7 @@ struct ColliQuery {
     float mField0C; // +0x0C
 };
 class ColliBase;
+class Task;
 
 // Every live collision object. Member and class names are descriptive, not recovered.
 class ColliList {
@@ -44,12 +45,10 @@ struct ColliPoint {
     float mY;
     float mZ;
 };
+// sizeof 0x10.
 struct ColliShape {
-    float mX;
-    float mY;
-    float mZ;
-    float mW;
-    unsigned char mPad[16];
+    Vector3 mCenter;  // +0x00
+    float mRadius;    // +0x0C
 };
 // Result of a collision query, sizeof 0x50. Layout from 0x8004ED34, which fills one; the
 // constructor is inlined in 0x80184188 and 0x80184548.
@@ -75,24 +74,6 @@ struct ColliVec {
     unsigned char mPad1[12];
     float mW;
 };
-struct ColliMatrix {
-    void SetIdentity() {
-        m[2][3] = 0.0f;
-        m[2][1] = 0.0f;
-        m[2][0] = 0.0f;
-        m[1][3] = 0.0f;
-        m[1][2] = 0.0f;
-        m[1][0] = 0.0f;
-        m[0][3] = 0.0f;
-        m[0][2] = 0.0f;
-        m[0][1] = 0.0f;
-        m[2][2] = 1.0f;
-        m[1][1] = 1.0f;
-        m[0][0] = 1.0f;
-    }
-
-    float m[3][4];
-};
 class ColliBase {
 public:
     ColliBase(int type);
@@ -108,12 +89,14 @@ public:
 
     unsigned int GetFlags() const { return mFlags; }
     void SetFlags(unsigned int flags) { mFlags |= flags; }
+    void SetOwner(Task* owner) { mOwner = owner; }
+    void SetAttribute(int attribute) { mData.mField04 = attribute; }
     void ClearFlags(unsigned int flags) { mFlags &= ~flags; }
 
 protected:
     int mType;                 // +0x04 (3: ColliObject, 4: ColliTree)
     unsigned int mFlags;              // +0x08
-    int mField0C;              // +0x0C
+    Task* mOwner;              // +0x0C
     int mGridX;                // +0x10
     int mGridY;                // +0x14
     int mGridZ;                // +0x18

@@ -1,43 +1,42 @@
-// Auto-generated scaffold for gmk::SkeltonsMirror
-// primary vtable: 0x8078D950  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_SKELTONSMIRROR
-#define SCAFFOLD_GMK_SKELTONSMIRROR
+#ifndef GMK_SKELTONSMIRROR_H
+#define GMK_SKELTONSMIRROR_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "atn/ColliObject.h"
+#include "atn/EfpFile.h"
+#include "gs/GimmickPoint.h"
 
 namespace gmk {
-class SkeltonsMirror : public atn::TaskBase {
+
+// sizeof 0x560 (allocation in 0x80414AC4). Vtable 0x8078D950.
+class SkeltonsMirror : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x80414B84
-    virtual void vfunc1();  // slot 1 0x80414F2C
-    virtual void vfunc2();  // slot 2 0x8041502C
-    virtual void vfunc3();  // slot 3 0x804150BC
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x80414C38
-    virtual void vfunc6();  // slot 6 0x80414C9C
-    virtual void vfunc7();  // slot 7 0x80414E58
-    virtual void vfunc8();  // slot 8 0x80414F54
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80415244
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x804150D4
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x80415214
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803ED92C
-    virtual void vfunc26();  // slot 26 0x803EDAF0
+    SkeltonsMirror(atn::Task* parent, const gs::GimmickPoint* point)
+        : GimmickCommon(parent, point->mGimmickId, point->mNo), mModel(1, 0x20), mPoint(point) {
+        mState = 0;
+    }
+    virtual ~SkeltonsMirror();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual bool Slot5();
+    virtual void Slot6();
+    virtual void Slot7();
+    virtual void Slot8();
+    virtual atn::Model* GetCurrentModel();
+    virtual int ScriptTrigger(ScriptParam* param);
+    virtual bool Slot22();
+
+    static SkeltonsMirror* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80414AC4
+
+private:
+    atn::Model mModel;               // +0xF4
+    atn::ColliObject mColli;         // +0x4C4
+    atn::EfpFile mEfp;               // +0x54C
+    const gs::GimmickPoint* mPoint;  // +0x558
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_SKELTONSMIRROR
+#endif  // GMK_SKELTONSMIRROR_H

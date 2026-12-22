@@ -9,8 +9,8 @@ bool RandomMerchant::Slot5() {
     return false;
 }
 
-int RandomMerchant::Slot12() {
-    return (int)&mFieldF4;
+atn::Model* RandomMerchant::GetCurrentModel() {
+    return &mModel;
 }
 
 } // namespace gmk
