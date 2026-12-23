@@ -38,7 +38,6 @@ extern const SkillOption lbl_807C6B90;  // default options
 void fn_8004D124(atn::ColliList* list);  // collects the active objects again
 void fn_800CB6E4(atn::SoundHandle* handle, const atn::Vector3* position);
 // Shows the numbers of a hit.
-void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
 // Static function of SpecialEnemyBase.
 }
 
@@ -600,7 +599,7 @@ void Em204Mulue::LoopExecute() {
                 StartThrust();
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
                 if (GameUI::instance_ != 0) {
-                    fn_803E3384(GameUI::instance_);
+                    GameUI::instance_->fn_803E3384();
                 }
             }
         }

@@ -42,8 +42,6 @@ extern const SkillOption lbl_807C6B90;                             // default op
 Arms* fn_800457A4(int category, int number, int, CharaTask* owner, int);  // creates a weapon
 // Moves a sphere and finds what it touches.
 // Shows the numbers of a hit.
-void fn_803E3384(GameUI* ui);                      // takes over the button help and clears it
-void fn_803E6850(GameUI* ui, const CharaTask* chara, int value, int max, int);  // draws a gauge
 void fn_8059C330(SkillEffectManager* manager, int);
 }
 
@@ -397,7 +395,7 @@ void Em201ZanGurgFinal::Draw() {
     if (mUnk1634 == 0) {
         PlayerTask* player = PlayerManager::instance_->GetHead();
         if ((player->mPosition - mPosition).GetSquareLength() < 1600.0f) {
-            fn_803E6850(GameUI::instance_, this, mUnk1658, mUnk165C, 0);
+            GameUI::instance_->fn_803E6850(this, mUnk1658, mUnk165C, 0);
         }
     }
 }
@@ -1769,7 +1767,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 player->fn_80161570(492, 0, 0, -1.0f, -1.0f);
                 atn::SE::Play("SE_BTCOM_102", player->mPosition, 1.0f, 0, -1);
                 if (GameUI::instance_ != 0) {
-                    fn_803E3384(GameUI::instance_);
+                    GameUI::instance_->fn_803E3384();
                 }
                 if (mUnk163C == 0) {
                     GameTask::GetInstance()->SetGlobalFlag(918, 1, 0);

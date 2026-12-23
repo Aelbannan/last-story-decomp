@@ -1720,6 +1720,16 @@ GameTimer.cpp:
 	.data       start:0x8078BE08 end:0x8078BE40
 	.sbss       start:0x8087F488 end:0x8087F490
 
+GameUI.cpp:
+	.text       start:0x803CE854 end:0x803E836C
+	.ctors      start:0x8072D364 end:0x8072D368
+	.rodata     start:0x80750558 end:0x80751D08
+	.data       start:0x8078BE40 end:0x8078C690
+	.bss        start:0x807C8628 end:0x807C8728
+	.sdata      start:0x8087DEE8 end:0x8087DEF8
+	.sbss       start:0x8087F490 end:0x8087F498
+	.sdata2     start:0x80885D58 end:0x80885F48
+
 GameVoice.cpp:
 	.text       start:0x803E836C end:0x803EBBCC
 	.rodata     start:0x80751D08 end:0x80751DB0

@@ -20,6 +20,7 @@ public:
     // Inlined, names unknown.
     const Vector3& GetStart() const { return mShape.mStart; }
     const Vector3& GetEnd() const { return mShape.mEnd; }
+    const ColliCapsuleShape& GetShape() const { return mShape; }  // 0x80315644, weak
     float GetRadius() const { return mShape.mRadius; }
     void Set(const Vector3& start, const Vector3& end, float radius) {
         mShape.mStart = start;

@@ -61,7 +61,6 @@ void fn_80276AE4(atn::EffectManager* manager, const atn::EfpFile& efp, const atn
 atn::Keyboard* fn_802A49BC();
 int fn_802A4968(atn::Keyboard* keyboard, int port, int code);  // is the key down since this frame
 
-void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
 void fn_803EAF60(GameVoice* voice, int a);
 // Adds an item to the inventory.
 }
@@ -1276,7 +1275,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
                     GameTask::GetInstance()->SetLocalFlag(111, 1);
                     fn_80351AB8(player, 2);
                     if (GameUI::instance_ != 0) {
-                        fn_803E3384(GameUI::instance_);
+                        GameUI::instance_->fn_803E3384();
                     }
                     if (atn::SoundManager::instance_ != 0) {
                         atn::SoundManager::instance_->StopAll(90, 0);

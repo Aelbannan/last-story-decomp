@@ -8,18 +8,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "std/pair.h"
+
 namespace std {
-
-template <class T1, class T2>
-struct pair {
-    typedef T1 first_type;
-    typedef T2 second_type;
-
-    pair(const T1& a, const T2& b) : first(a), second(b) {}
-
-    T1 first;
-    T2 second;
-};
 
 // Red-black tree of the runtime's C++ library. The names of the classes and of insert_node_at and balance_insert are in
 // LastWorld_tools.rso, the other names are descriptive. Only the parts that existing code needs are written out.

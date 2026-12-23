@@ -31,7 +31,6 @@ extern "C" {
 // Moves a sphere and finds what it hits first.
 // Sets three colors of the material with this name (+0x18, +0x20 and +0x1C).
 void ResetHpMp(CharaStatus* status);
-void fn_803E6850(GameUI* ui, const CharaTask* chara, int count, int max, int a);    // adds a counter to the screen
 }
 
 static inline float DegToRad(float degree) {
@@ -458,7 +457,7 @@ void Em003LesserDaemon::LoopExecute() {
         }
     } else {
         if (!IsAngry()) {
-            fn_803E6850(GameUI::instance_, this, mUnk1624, mBarrierHitCount[mPhase], 0);
+            GameUI::instance_->fn_803E6850(this, mUnk1624, mBarrierHitCount[mPhase], 0);
         }
         if (mCtrlMode == 2) {
             SetControlMode(3);

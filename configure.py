@@ -613,6 +613,7 @@ config.libs.append({
         Object(NonMatching, "GameSaveLoadCommon.cpp"),
         Object(Matching, "GameSaveBackground.cpp"),
         Object(Matching, "GameTimer.cpp"),
+        Object(NonMatching, "GameUI.cpp"),
         Object(NonMatching, "MP/CryptMP.cpp"),
         Object(NonMatching, "MP/Manager2.cpp"),
         Object(NonMatching, "MP/Text.cpp"),

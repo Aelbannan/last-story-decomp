@@ -1894,58 +1894,58 @@ void GameTask::LoopExecute() {
 // The two functions below are inlined in GameTask::Draw; the names are descriptive.
 static void ResetBattleView(GameUI* ui) {
     for (int i = 0; i < 7; i++) {
-        ui->mUnkB08[i]->FreezeTask();
+        ui->mReplay[i]->FreezeTask();
     }
     for (int i = 0; i < 4; i++) {
-        ui->mUnkB08[i]->SetTimer(0.0f);
+        ui->mReplay[i]->SetTimer(0.0f);
     }
 }
 
 static void UpdateBattleView(GameUI* ui) {
-    if (!ui->mUnkB08[6]->IsFreezeTask() && ui->mUnkB08[5]->IsFreezeTask() && ui->mUnkB08[6]->IsFinished()) {
-        ui->mUnkB08[6]->FreezeTask();
-        ui->mUnkB08[5]->MeltTask();
+    if (!ui->mReplay[6]->IsFreezeTask() && ui->mReplay[5]->IsFreezeTask() && ui->mReplay[6]->IsFinished()) {
+        ui->mReplay[6]->FreezeTask();
+        ui->mReplay[5]->MeltTask();
     }
-    if (!ui->mUnkB08[4]->IsFreezeTask() && ui->mUnkB08[4]->IsFinished()) {
-        ui->mUnkB08[4]->FreezeTask();
+    if (!ui->mReplay[4]->IsFreezeTask() && ui->mReplay[4]->IsFinished()) {
+        ui->mReplay[4]->FreezeTask();
     }
 }
 
 // Inlined; the name is descriptive. Shows the layouts 0 and 1, or 2 and 3 with the other setting of the buttons.
 inline void GameTask::DrawBattleViewButton(GameUI* ui, int type) {
     if ((mUnk5594 != 0 && mUnk55A4 > 0) || mUnk55B8 > 0) {
-        if ((type == 0 && ui->mUnkB08[0]->IsFreezeTask() && ui->mUnkB08[1]->IsFreezeTask()) ||
-            (type != 0 && ui->mUnkB08[2]->IsFreezeTask() && ui->mUnkB08[3]->IsFreezeTask())) {
+        if ((type == 0 && ui->mReplay[0]->IsFreezeTask() && ui->mReplay[1]->IsFreezeTask()) ||
+            (type != 0 && ui->mReplay[2]->IsFreezeTask() && ui->mReplay[3]->IsFreezeTask())) {
             atn::SE::Play(s_soundNames[5], 1.0f, 0, -1);
             if (type != 0) {
-                ui->mUnkB08[2]->MeltTask();
+                ui->mReplay[2]->MeltTask();
             } else {
-                ui->mUnkB08[0]->MeltTask();
+                ui->mReplay[0]->MeltTask();
             }
-        } else if ((type == 0 && !ui->mUnkB08[0]->IsFreezeTask() && ui->mUnkB08[1]->IsFreezeTask()) ||
-                   (type != 0 && !ui->mUnkB08[2]->IsFreezeTask() && ui->mUnkB08[3]->IsFreezeTask())) {
+        } else if ((type == 0 && !ui->mReplay[0]->IsFreezeTask() && ui->mReplay[1]->IsFreezeTask()) ||
+                   (type != 0 && !ui->mReplay[2]->IsFreezeTask() && ui->mReplay[3]->IsFreezeTask())) {
             if (type != 0) {
-                ui->mUnkB08[3]->FreezeTask();
-                if (ui->mUnkB08[2]->IsFinished()) {
-                    ui->mUnkB08[3]->MeltTask();
+                ui->mReplay[3]->FreezeTask();
+                if (ui->mReplay[2]->IsFinished()) {
+                    ui->mReplay[3]->MeltTask();
                 }
             } else {
-                ui->mUnkB08[1]->FreezeTask();
-                if (ui->mUnkB08[0]->IsFinished()) {
-                    ui->mUnkB08[1]->MeltTask();
+                ui->mReplay[1]->FreezeTask();
+                if (ui->mReplay[0]->IsFinished()) {
+                    ui->mReplay[1]->MeltTask();
                 }
             }
-        } else if ((type == 0 && !ui->mUnkB08[1]->IsFreezeTask()) ||
-                   (type != 0 && !ui->mUnkB08[3]->IsFreezeTask())) {
+        } else if ((type == 0 && !ui->mReplay[1]->IsFreezeTask()) ||
+                   (type != 0 && !ui->mReplay[3]->IsFreezeTask())) {
             if (type != 0) {
-                ui->mUnkB08[2]->FreezeTask();
+                ui->mReplay[2]->FreezeTask();
             } else {
-                ui->mUnkB08[0]->FreezeTask();
+                ui->mReplay[0]->FreezeTask();
             }
         }
     } else {
-        if ((type == 0 && (!ui->mUnkB08[0]->IsFreezeTask() || !ui->mUnkB08[1]->IsFreezeTask())) ||
-            (type != 0 && (!ui->mUnkB08[2]->IsFreezeTask() || !ui->mUnkB08[3]->IsFreezeTask()))) {
+        if ((type == 0 && (!ui->mReplay[0]->IsFreezeTask() || !ui->mReplay[1]->IsFreezeTask())) ||
+            (type != 0 && (!ui->mReplay[2]->IsFreezeTask() || !ui->mReplay[3]->IsFreezeTask()))) {
             atn::SE::Play(s_soundNames[6], 1.0f, 0, -1);
         }
         ResetBattleView(ui);
@@ -2093,7 +2093,7 @@ void GameTask::Draw() {
         UpdateBattleView(ui);
         fn_8056F2FC(mUnk5590, -mUnk5598);
         if (mUnkD18.mUnk394 != 0 && mUnk5598 == 0) {
-            ui->mUnkB08[5]->mData.mVars.SetVariableFloat("iconOn", 0.0f);
+            ui->mReplay[5]->mData.mVars.SetVariableFloat("iconOn", 0.0f);
             showIcon = true;
         }
         break;
@@ -2102,7 +2102,7 @@ void GameTask::Draw() {
         GameUI* ui = GameUI::instance_;
         UpdateBattleView(ui);
         if (mUnkD18.mUnk394 != 0) {
-            ui->mUnkB08[5]->mData.mVars.SetVariableFloat("iconOn", 0.0f);
+            ui->mReplay[5]->mData.mVars.SetVariableFloat("iconOn", 0.0f);
             showIcon = true;
             if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mUnkA70 == 0) {
                 hide = true;
@@ -4088,13 +4088,13 @@ void GameTask::fn_80373164(CharaTask* chara, const atn::Vector3& position, int a
 // Inlined in 0x803737C0 and 0x803743AC; the name is descriptive.
 static void EndBattleView(GameUI* ui) {
     for (int i = 0; i < 6; i++) {
-        ui->mUnkB08[i]->FreezeTask();
-        ui->mUnkB08[i]->SetTimer(0.0f);
+        ui->mReplay[i]->FreezeTask();
+        ui->mReplay[i]->SetTimer(0.0f);
     }
-    ui->mUnkB08[5]->mData.mVars.SetVariableFloat("iconOn", 1.0f);
+    ui->mReplay[5]->mData.mVars.SetVariableFloat("iconOn", 1.0f);
     for (int i = 6; i < 12; i++) {
-        ui->mUnkB08[i]->FreezeTask();
-        ui->mUnkB08[i]->SetTimer(0.0f);
+        ui->mReplay[i]->FreezeTask();
+        ui->mReplay[i]->SetTimer(0.0f);
     }
 }
 
@@ -4122,18 +4122,18 @@ void GameTask::fn_803731E8() {
     BattleTask::instance_->fn_8010129C();
     GameTimer::instance_->FreezeTask();
     GameUI* ui = GameUI::instance_;
-    ui->mUnkB08[0]->FreezeTask();
-    ui->mUnkB08[1]->FreezeTask();
-    ui->mUnkB08[2]->FreezeTask();
-    ui->mUnkB08[3]->FreezeTask();
-    ui->mUnkB08[4]->MeltTask();
-    ui->mUnkB08[4]->SetTimer(0.0f);
-    ui->mUnkB08[6]->MeltTask();
-    ui->mUnkB08[6]->SetTimer(0.0f);
-    ui->mUnkB08[5]->FreezeTask();
+    ui->mReplay[0]->FreezeTask();
+    ui->mReplay[1]->FreezeTask();
+    ui->mReplay[2]->FreezeTask();
+    ui->mReplay[3]->FreezeTask();
+    ui->mReplay[4]->MeltTask();
+    ui->mReplay[4]->SetTimer(0.0f);
+    ui->mReplay[6]->MeltTask();
+    ui->mReplay[6]->SetTimer(0.0f);
+    ui->mReplay[5]->FreezeTask();
     for (int i = 7; i < 12; i++) {
-        ui->mUnkB08[i]->FreezeTask();
-        ui->mUnkB08[i]->SetTimer(0.0f);
+        ui->mReplay[i]->FreezeTask();
+        ui->mReplay[i]->SetTimer(0.0f);
     }
     atn::EffectManager::instance_->SetTaskPause(1);
     atn::EffectManager::instance_->fn_80373084(1);
@@ -4320,13 +4320,13 @@ void GameTask::fn_80373FC4() {
     fn_80450B28();
     GameTimer::instance_->FreezeTask();
     GameUI* ui = GameUI::instance_;
-    ui->mUnkB08[0]->FreezeTask();
-    ui->mUnkB08[1]->FreezeTask();
-    ui->mUnkB08[2]->FreezeTask();
-    ui->mUnkB08[3]->FreezeTask();
+    ui->mReplay[0]->FreezeTask();
+    ui->mReplay[1]->FreezeTask();
+    ui->mReplay[2]->FreezeTask();
+    ui->mReplay[3]->FreezeTask();
     for (int i = 7; i < 12; i++) {
-        ui->mUnkB08[i]->FreezeTask();
-        ui->mUnkB08[i]->SetTimer(0.0f);
+        ui->mReplay[i]->FreezeTask();
+        ui->mReplay[i]->SetTimer(0.0f);
     }
     atn::EffectManager::instance_->SetTaskPause(1);
     fn_8023A60C(atn::EffectManager::instance_, 5);

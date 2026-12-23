@@ -21,7 +21,7 @@ public:
     void fn_8006F548(std::wstring& dest, const char* text);  // 0x8006F548: converts Shift-JIS text
 
 
-    static Font* GetInstance() { return instance_; }
+    static Font* GetInstance() { return instance_; }  // 0x803D716C, weak
 
     static Font* instance_;  // 0x8087EEC8
 };

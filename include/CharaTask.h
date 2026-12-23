@@ -622,7 +622,7 @@ public:
     void SetUnk574(const atn::Vector3& a) { mUnk574 = a; }  // inlined in chr/ControlDamage.cpp
     void fn_80198514(const atn::Vector3& a) { mUnk6B8 = a; }    // 0x80198514
     atn::static_vector<Arms*, 8>& fn_80266FA4() { return mArms; }  // 0x80266FA4
-    const atn::ColliBase* fn_80198C00() const { return &mColliCapsule; }  // 0x80198C00
+    const atn::ColliCapsule* fn_80198C00() const { return &mColliCapsule; }  // 0x80198C00
 
     // Inlined in 0x8013CB68 and 0x80140588, the name is descriptive: how much of the angle it turns by in one frame.
     float GetTurn(float angle) const {
@@ -693,6 +693,16 @@ public:
     }
     void SetUnkF1C(const atn::Matrix3x4* a) { mUnkF1C = a; }  // the destructor at 0x801993EC
     const atn::Matrix3x4* GetUnkF1C() const { return mUnkF1C; }
+
+    // Weak, called by 0x803D2A6C.
+    const CharaIdTable* GetUnk60() const { return mUnk60; }                                  // 0x803D7100
+    const atn::SimpleVector<DamageSphere>& GetDamageSpheres() const { return mDamageSpheres; }  // 0x803D6EB8
+    bool HasUnk648() const { return mUnk648 != 0; }                                          // 0x803D7028
+    float GetUnkFB8() const { return mUnkFB8; }                                              // 0x803D707C
+    float GetUnkFBC() const { return mUnkFBC; }                                              // 0x803D7074
+    const atn::Vector3& GetUnkF6C() const { return mUnkF6C; }
+    int GetUnk12A4_04() const { return mUnk12A4_04; }                                        // 0x803D6EAC
+    int GetUnk1374_80() const { return (mUnk1374 >> 7) & 1; }                                // 0x803D719C
 
     // Inlined checks, names unknown. The same code is at 0x801AE6D4 and 0x80441F50.
     bool IsVisible() const { return !((mUnk54C & 8) == 8); }  // inlined at 0x80251A30, see fn_8016E4C4

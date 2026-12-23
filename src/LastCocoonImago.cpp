@@ -41,9 +41,6 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_803E3050(GameUI* ui, atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& size,
-                 float distance);
-void fn_803E3384(GameUI* ui);
 }
 
 // Nodes and radius of one damage sphere. The names are descriptive.
@@ -1097,7 +1094,7 @@ void LastCocoonImago::fn_8045DF34() {
                     player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));
                     fn_8045ECC4();
                     if (GameUI::instance_ != 0) {
-                        fn_803E3384(GameUI::instance_);
+                        GameUI::instance_->fn_803E3384();
                     }
                 }
             }
@@ -1229,7 +1226,7 @@ void LastCocoonImago::fn_8045EDEC(int index) {
         if (atn::fn_80051B70(line, sphere) && IsPointVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
             isLockOn = true;
             atn::Vector3 screen(center.x, center.y, screen0.z);
-            fn_803E3050(GameUI::instance_, target.mCenter, screen, size, distance);
+            GameUI::instance_->fn_803E3050(target.mCenter, screen, size, distance);
             int button = Config::instance_->mUnk0B0 != 0 ? Config::instance_->mUnk48C.fn_801240B4(0x24) : 1;
             if (button != 0 && mUnk18D0 == 0 && index < 3) {
                 GameTask::instance_->SetLocalFlag(sDamageSphereNodes[index].mFlag, 1);
@@ -1238,7 +1235,7 @@ void LastCocoonImago::fn_8045EDEC(int index) {
         }
         if (!isLockOn && distance < 800.0f && IsPointVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
             atn::Vector3 screen(center.x, center.y, screen0.z);
-            fn_803E3050(GameUI::instance_, target.mCenter, screen, size, distance);
+            GameUI::instance_->fn_803E3050(target.mCenter, screen, size, distance);
         }
     }
 }

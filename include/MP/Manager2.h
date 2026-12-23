@@ -113,7 +113,7 @@ struct MatchRule {
     int mUnk59C;            // +0x40
     int mUnk5A0;            // +0x44
     int mUnk5A4;            // +0x48
-    int mUnk5A8;            // +0x4C
+    int mUnk5A8;            // +0x4C, its last byte shows the levels on the screen (0x803D022C)
     int mUnk5AC;            // +0x50
     int mUnk5B0;            // +0x54
     unsigned char mUnk5B4;  // +0x58, flags (0x804C08DC)
@@ -703,6 +703,9 @@ public:
         return 0;
     }
 
+    // Weak functions in the game, emitted in GameUI.cpp. The names are unknown.
+    int fn_803D6E1C() const { return mUnk50C; }        // 0x803D6E1C
+    bool fn_803D7060() const { return mState == 30; }  // 0x803D7060
     void ClearResult() { mResult.Clear(); }
     MatchResult* GetResult() { return &mResult; }  // 0x8037308C
 

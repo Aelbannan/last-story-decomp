@@ -164,7 +164,6 @@ static const char* const sSoundNames[10] = {
 // Methods of atn::Model and atn::ModelBase that are not in their headers yet.
 extern "C" {
 void fn_8012AD20(CharaSightControl* sight, atn::MindowsFolder* folder);
-void fn_803E2110(GameUI* ui, int a, const CharaTask* chara);
 // Calculates what a skill does to a character.
 int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                 unsigned int flags, const SkillOption* option, int a, int b);
@@ -5601,7 +5600,7 @@ void CharaTask::fn_8015076C(int a, const atn::Vector3& direction, const atn::Vec
                 mAIData.mUnk2B4 = 30;
             }
         }
-        fn_803E2110(GameUI::instance_, 1, this);
+        GameUI::instance_->fn_803E2110(1, this);
     }
     mDamageInfos.push_back(DamageInfo(a, c));
 }

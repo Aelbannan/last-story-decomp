@@ -53,7 +53,6 @@ void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attack
                  const atn::Vector3* rotation);  // 0x8003EA3C
 void fn_8003F030(DamageResult* result, const db::Skill* skill, CharaTask* attacker, const atn::Vector3& position,
                  const atn::Vector3& rotation, int a);  // 0x8003F030
-void fn_803E2110(GameUI* ui, int a, CharaTask* chara);                                // 0x803E2110
 }
 
 namespace chr {
@@ -124,7 +123,7 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
     if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
         mUnk14 = entry.mUnk04;
     }
-    fn_803E2110(GameUI::instance_, 0, mOwner);
+    GameUI::instance_->fn_803E2110(0, mOwner);
     if (GameVoice::instance_ != 0 && mOwner->mType == 3 && (time > 90 || IsSkillUnkAC_40000(mUnk3C))) {
         GameVoice::instance_->fn_803EA77C(owner, 0x15, 0, 1.0f, 10.0f);
     }
@@ -381,7 +380,7 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
     if ((mOwner->mType == 0 || mOwner->mType == 3) && !mUnk1F) {
         model.SetMotionFrame(0, Config::instance_->mPlayer.mMagicCutFrame);
     }
-    fn_803E2110(GameUI::instance_, 2, mOwner);
+    GameUI::instance_->fn_803E2110(2, mOwner);
     if (mUnk1F) {
         int voice = 0x24;
         if (skill != 0 && (skill->mId == 6042 || skill->mId == 1730)) {

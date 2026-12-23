@@ -9,18 +9,14 @@
 
 class CharaTask;
 
+namespace gs {
+struct CharaTeam;
+}  // namespace gs
+
 // Owner of the teams that enemies and allies act in. sizeof 0x98, created by 0x805B3518 with the constructor
 // inlined, primary vtable 0x80797790.
 class TeamAIManager : public atn::Task {
 public:
-    // Record of the scene file, only the members with an access are listed.
-    struct Unk218 {
-        int mUnk00;                  // +0x00
-        int mUnk04;                  // +0x04, compared by 0x805B38B8
-        unsigned char mUnk08[0x84];  // +0x08, unknown
-        CharaTask* mUnk8C;           // +0x8C, its leader (0x80103600)
-    };
-
     // One team, sizeof 0x37C, constructor 0x805B37FC. Its class name is unknown.
     struct Team {
         Team();
@@ -32,7 +28,7 @@ public:
         unsigned char mUnk010[0x200]; // +0x010
         int mUnk210;                  // +0x210: 0
         int mUnk214;                  // +0x214: 31
-        const Unk218* mUnk218;        // +0x218: 0
+        const gs::CharaTeam* mUnk218;  // +0x218: team of the scene file, its mId is compared by 0x805B38B8
         unsigned char mUnk21C[0x20];  // +0x21C
         unsigned char mUnk23C;        // +0x23C: 0
         unsigned char mSide;          // +0x23D: 0xFF, 2 or 3 after 0x805AE270

@@ -22,8 +22,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_803E2A30(GameUI* ui, int type, int count, atn::Vector3 position, int a, int b);  // draws a countdown
-void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
 }
 
 // Set by the first armor of a frame that looked for the gimmick near the player.
@@ -189,7 +187,7 @@ void Np131LivingArmor::DrawCountDownUI(GameUI* ui) {
             if (count < 0) {
                 count = 0;
             }
-            fn_803E2A30(ui, 2, count, screen, 1, 0);
+            ui->fn_803E2A30(2, count, screen, 1, 0);
         }
     }
 }
@@ -311,7 +309,7 @@ void Np131LivingArmor::fn_8054746C() {
             nearest->Slot26(3);
             atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
             if (GameUI::instance_ != 0) {
-                fn_803E3384(GameUI::instance_);
+                GameUI::instance_->fn_803E3384();
             }
         }
     }

@@ -848,10 +848,10 @@ static void SetMarkedColor(atn::Color* color, atn::Color* optColor) {
             rgb == atn::Color(1.0f, 1.0f, 1.0f, 0.0f).ToArgb() ||
             rgb == atn::Color(215.0f / 255.0f, 224.0f / 255.0f, 234.0f / 255.0f, 0.0f).ToArgb()) {
             if (GameUI::instance_ != 0) {
-                color->Set(alpha | GameUI::instance_->mUnk288C.ToArgb());
+                color->Set(alpha | GameUI::instance_->mOnCursor.ToArgb());
             }
             if (optColor != 0 && GameUI::instance_ != 0) {
-                optColor->Set(GameUI::instance_->mUnk289C.ToArgb());
+                optColor->Set(GameUI::instance_->mOnCursorShadow.ToArgb());
             }
         }
     }

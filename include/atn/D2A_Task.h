@@ -67,9 +67,10 @@ public:
     }
     // Inlined in 0x8051D868 and 0x80521D48; the names are descriptive.
     void SetVariableFloat(const char* name, float value) { mData.mVars.SetVariableFloat(name, value); }
-    d2a::VarFloat* GetVariableFloat(const char* name) { return mData.mVars.fn_801FEB9C(name); }  // inlined in 0x804A473C
+    // Weak at 0x803D6EF0, the name is descriptive.
+    d2a::VarFloat* GetVariableFloat(const char* name) { return mData.mVars.fn_801FEB9C(name); }
     d2a::VarManager& GetVars() { return mData.mVars; }
-    // Inlined in 0x801D19F0; the names are descriptive.
+    // Inlined in 0x801D19F0, the first one is weak at 0x803D70B4; the names are descriptive.
     void SetVariableString(const char* name, const wchar_t* text) { mData.mVars.SetVariableString(name, text); }
     void SetVariableColor(const char* name, float value, int index) { mData.mVars.SetVariableColor(name, value, index); }
     void SetVariableInt(const char* name, int value) { mData.mVars.SetVariableInt(name, value); }
@@ -93,6 +94,8 @@ public:
     void SetLoop(int loop) { mLoop = loop; }
     void SetField108(int value) { mField108 = value; }  // inlined in 0x804A5E40
     float GetLastFrame() const { return mData.mLastFrame; }
+    void fn_803D213C() { mTimer = mData.mLastFrame; }     // 0x803D213C, goes to the end
+    void SetVisible(int visible) { mVisible = visible; }  // inlined in 0x803D022C, the name is descriptive
     bool IsFinished() const {  // inlined in 0x8058D45C, the name is descriptive
         float last = mData.mLastFrame;
         return mTimer >= last;

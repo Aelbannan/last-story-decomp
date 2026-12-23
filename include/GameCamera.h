@@ -414,6 +414,9 @@ public:
         mAttention.mEnable = false;
     }
 
+    int GetMode() const { return mMode; }                        // 0x803D6F70, weak
+    const atn::Camera& GetCamera() const { return mCamera; }  // 0x803D6EEC, weak
+
     // Inlined in 0x802995D4, 0x80259DE8 and 0x80261F58; the names are descriptive.
     void SetTarget(CharaTask* target) { mTarget = target; }
     void StopAttention() { mAttention.mEnable = false; }

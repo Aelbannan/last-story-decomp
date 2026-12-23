@@ -6,15 +6,27 @@
 
 namespace atn {
 
-// Fixed-capacity vector: the count comes first, then N elements in place.
-// Names from LastWorld_tools.rso: atn::static_vector<T, N>.
-template <typename T, int N>
-class static_vector {
+// The part that does not depend on the type: size, empty and clear are one function each for all instances (0x80372574,
+// 0x803D6EDC, 0x803CF734). The name is descriptive, like SimpleVectorBase.
+class static_vectorBase {
 public:
-    static_vector() : mSize(0) {}
+    static_vectorBase() : mSize(0) {}
 
     unsigned int size() const { return mSize; }
     bool empty() const { return mSize == 0; }
+    void clear() { mSize = 0; }
+
+protected:
+    unsigned int mSize;  // +0x00
+};
+
+// Fixed-capacity vector: the count comes first, then N elements in place.
+// Names from LastWorld_tools.rso: atn::static_vector<T, N>.
+template <typename T, int N>
+class static_vector : public static_vectorBase {
+public:
+    static_vector() {}
+
     bool full() const { return mSize >= N; }
     T* begin() { return &mItems[0]; }
     T* end() { return &mItems[mSize]; }
@@ -50,11 +62,9 @@ public:
         mSize--;
     }
     void pop_back() { mSize--; }  // inlined in 0x804E67A0
-    void clear() { mSize = 0; }
     void resize(unsigned int size) { mSize = size; }  // inlined in 0x804E4860, 0x80508DA0 and 0x8050B228
 
 private:
-    unsigned int mSize;  // +0x00
     T mItems[N];         // +0x04
 };
 

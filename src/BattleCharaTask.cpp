@@ -498,7 +498,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                                 if (hit) {
                                     help.mUnk00 = 10;
                                     found = true;
-                                    help.mUnk0C = (int)point.mChara;
+                                    help.mUnk0C = point.mChara;
                                 }
                                 if (hit && a == 10 &&
                                     Config::instance_->mUnk48C.fn_801231D0(SetConfig::instance_->mUnk24.mUnk04 == 0 ? 2 : 4) != 0) {
@@ -676,7 +676,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                                     if (!found) {
                                         help.mUnk00 = 12;
                                         help.mUnk08 = num;
-                                        help.mUnk10 = (int)item;
+                                        help.mUnk10 = item;
                                     }
                                 }
                             }

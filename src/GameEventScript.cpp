@@ -103,23 +103,6 @@ void fn_803B6C88(GameTextMessageWindow* window, int a);
 void fn_803B6E04(GameTextMessageWindow* window, GameMessage* message, int a, float b);
 void fn_803B78B4(GameTextMessageWindow* window, GameMessage* message);
 void fn_803B78E8(GameTextMessageWindow* window);
-void fn_803DF5B4(GameUI* ui);
-void fn_803E0D4C(GameUI* ui);
-void fn_803E3050(GameUI* ui, atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& size, float distance);
-void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
-void fn_803E44C4(GameUI* ui, int a, int b, int frame);
-void fn_803E58CC(GameUI* ui);
-void fn_803E58E4(GameUI* ui);
-bool fn_803E5940(GameUI* ui);
-void fn_803E598C(GameUI* ui, int a, int frame, int b);
-void fn_803E5E64(GameUI* ui, int itemId, int num, int a);
-void fn_803E627C(GameUI* ui, int a);
-void fn_803E63D0(GameUI* ui);
-int fn_803E644C(GameUI* ui);
-void fn_803E64F0(GameUI* ui);
-void fn_803E656C(GameUI* ui);
-void fn_803E65F8(GameUI* ui);
-void fn_803E6ADC(GameUI* ui, const atn::Vector3& a, const atn::Vector3& b);
 bool fn_803EE45C(GimmickManager* manager, CharaTask* chara);
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
 void fn_8046ECDC(atn::Loader* loader, int a);
@@ -184,18 +167,6 @@ enum { TRIGGER_NPC = 1, TRIGGER_ENEMY = 2, TRIGGER_FRIEND = 3, TRIGGER_EVENT_SPH
 
 // The number of a page is its number in the file plus this times the number of the file.
 enum { PAGE_ID_FILE = 10000 };
-
-// What GameUI needs to show the mark of a page, sizeof 0x20 (0x803E3C78). The names are descriptive.
-struct EventMark {
-    EventMark() : mKind(0), mPosition(0.0f, 0.0f, 0.0f), mIsNearest(0), mIsFar(0), mAlpha(0.0f) {}
-
-    int mKind;               // +0x00
-    atn::Vector3 mPosition;  // +0x04
-    CharaTask* mChara;       // +0x10
-    int mIsNearest;          // +0x14, the key of the action starts this page
-    int mIsFar;              // +0x18
-    float mAlpha;            // +0x1C
-};
 
 // Page of a character that the camera points at, sizeof 0x08.
 struct LookPage {
@@ -987,7 +958,6 @@ atn::SoundHandle fn_803935AC(const char* name, float volume);
 atn::SoundHandle fn_803935FC(int sound, float volume);
 // Is there no wall between the point and the surface of the sphere.
 extern "C" bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
-extern "C" void fn_803E3C78(GameUI* ui, const EventMark* mark);
 
 static inline float GetDistance(const atn::Vector3& a, const atn::Vector3& b) {
     return (a - b).fn_8000D3A4();
@@ -1835,7 +1805,7 @@ void GameEventScript::LoopExecute() {
     FindKeyPage(FriendManager::instance_, mScene->mUnk90, mFriends, TRIGGER_FRIEND);
     fn_8039AB10();
     fn_8039AF50();
-    GameUI::instance_->mUnkC38 = 0;
+    GameUI::instance_->mAccessPoints.clear();
     ShowMarks(NpcManager::instance_, mScene->mUnk80, mNpcs, TRIGGER_NPC);
     ShowMarks(EnemyManager::instance_, mScene->mUnk88, mEnemies, TRIGGER_ENEMY);
     ShowMarks(FriendManager::instance_, mScene->mUnk90, mFriends, TRIGGER_FRIEND);
@@ -1934,7 +1904,7 @@ void GameEventScript::fn_80399148() {
                             mUnkE0 = 36;
                             start = true;
                             if (GameUI::instance_ != 0) {
-                                fn_803E3384(GameUI::instance_);
+                                GameUI::instance_->fn_803E3384();
                             }
                         }
                     }
@@ -2056,7 +2026,7 @@ void GameEventScript::fn_80399734() {
                             mUnkE0 = 36;
                             start = true;
                             if (GameUI::instance_ != 0) {
-                                fn_803E3384(GameUI::instance_);
+                                GameUI::instance_->fn_803E3384();
                             }
                         }
                     }
@@ -2166,7 +2136,7 @@ void GameEventScript::fn_80399734() {
                         if (atn::fn_80051B70(line, sphere) &&
                             fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius) && IsLookKey(1)) {
                             isLockOn = true;
-                            fn_803E6ADC(GameUI::instance_, target.mCenter + corner0, target.mCenter + corner1);
+                            GameUI::instance_->fn_803E6ADC(target.mCenter + corner0, target.mCenter + corner1);
                             start = true;
                             camera->fn_8037F690(target.mCenter);
                             fn_803935FC(5, 1.0f);
@@ -2174,7 +2144,7 @@ void GameEventScript::fn_80399734() {
                         if (!isLockOn && distance < 1200.0f) {
                             if (fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius) || (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0)) {
                                 atn::Vector3 screen(center.x, center.y, screen0.z);
-                                fn_803E3050(GameUI::instance_, target.mCenter, screen, size, distance);
+                                GameUI::instance_->fn_803E3050(target.mCenter, screen, size, distance);
                             }
                         }
                     }
@@ -2289,22 +2259,22 @@ void GameEventScript::fn_8039B2BC() {
             if (page != 0 && (mUnk8C == 0 || page->mTrigger != gs::EventScript::TRIGGER_KEY) &&
                 atn::fn_80051CD8(farSphere, bound) && !IsKeyDisabled() &&
                 (CanAct(player) || page->mTrigger != gs::EventScript::TRIGGER_KEY)) {
-                EventMark mark;
+                GameUI::AccessPoint mark;
                 if (page->mUnkC8 <= 0) {
                     if (page->mTrigger != gs::EventScript::TRIGGER_KEY) {
                         continue;
                     }
-                    mark.mKind = 0;
+                    mark.mType = 0;
                 } else {
-                    mark.mKind = page->mUnkC8;
+                    mark.mType = page->mUnkC8;
                 }
                 mark.mPosition = box.mPosition + atn::Vector3(0.0f, 15.0f, 0.0f);
-                mark.mIsNearest = mUnkF4 == &info;
-                mark.mIsFar = !atn::fn_80051CD8(nearSphere, bound);
-                mark.mAlpha = (GetDistance(player->mPosition, mark.mPosition) - 30.0f) / 120.0f;
-                mark.mAlpha = 1.0f - CLAMP_RATE(mark.mAlpha);
+                mark.mUnk14 = mUnkF4 == &info;
+                mark.mUnk18 = !atn::fn_80051CD8(nearSphere, bound);
+                mark.mUnk1C = (GetDistance(player->mPosition, mark.mPosition) - 30.0f) / 120.0f;
+                mark.mUnk1C = 1.0f - CLAMP_RATE(mark.mUnk1C);
                 mark.mChara = 0;
-                fn_803E3C78(GameUI::instance_, &mark);
+                GameUI::instance_->fn_803E3C78(mark);
             }
         }
     }
@@ -2336,22 +2306,22 @@ void GameEventScript::fn_8039B7B0() {
             if (page != 0 && (mUnk8C == 0 || page->mTrigger != gs::EventScript::TRIGGER_KEY) &&
                 atn::fn_80051A88(farSphere, sphere) && !IsKeyDisabled() &&
                 (CanAct(player) || page->mTrigger != gs::EventScript::TRIGGER_KEY)) {
-                EventMark mark;
+                GameUI::AccessPoint mark;
                 if (page->mUnkC8 <= 0) {
                     if (page->mTrigger != gs::EventScript::TRIGGER_KEY) {
                         continue;
                     }
-                    mark.mKind = 0;
+                    mark.mType = 0;
                 } else {
-                    mark.mKind = page->mUnkC8;
+                    mark.mType = page->mUnkC8;
                 }
                 mark.mPosition = place.mPosition + atn::Vector3(0.0f, 15.0f, 0.0f);
-                mark.mIsNearest = mUnkF4 == &info;
-                mark.mIsFar = !atn::fn_80051A88(nearSphere, sphere);
-                mark.mAlpha = (GetDistance(player->mPosition, mark.mPosition) - 30.0f) / 120.0f;
-                mark.mAlpha = 1.0f - CLAMP_RATE(mark.mAlpha);
+                mark.mUnk14 = mUnkF4 == &info;
+                mark.mUnk18 = !atn::fn_80051A88(nearSphere, sphere);
+                mark.mUnk1C = (GetDistance(player->mPosition, mark.mPosition) - 30.0f) / 120.0f;
+                mark.mUnk1C = 1.0f - CLAMP_RATE(mark.mUnk1C);
                 mark.mChara = 0;
-                fn_803E3C78(GameUI::instance_, &mark);
+                GameUI::instance_->fn_803E3C78(mark);
             }
         }
     }
@@ -3769,7 +3739,7 @@ void GameEventScript::fn_803A2378(ExecResult& result, const gs::ScriptCommand* c
 void GameEventScript::fn_803A24A4(ExecResult& result, const gs::ScriptCommand* command) {
     if (GameTask::instance_ != 0 && GameTask::instance_->mUnk5694 != 0) {
         if (GameUI::instance_ != 0) {
-            fn_803E58E4(GameUI::instance_);
+            GameUI::instance_->fn_803E58E4();
             PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
             if (player != 0) {
                 mUnkC0 = player->fn_8017C9A0();
@@ -3793,7 +3763,7 @@ void GameEventScript::fn_803A24A4(ExecResult& result, const gs::ScriptCommand* c
 void GameEventScript::fn_803A2600(ExecResult& result, const gs::ScriptCommand* command) {
     if (GameTask::instance_ != 0 && GameTask::instance_->mUnk5694 != 0) {
         int wait;
-        if (GameUI::instance_ != 0 && fn_803E5940(GameUI::instance_)) {
+        if (GameUI::instance_ != 0 && GameUI::instance_->fn_803E5940()) {
             wait = 1;
         } else {
             wait = 0;
@@ -4294,10 +4264,10 @@ void GameEventScript::fn_803A3FFC(ExecResult& result, const gs::ScriptCommand* c
         Inventory::instance_->fn_804439FC(id, GetValue(com->mValueType, com->mValue), 0, 1, &success, 1, 1);
         if (db::IsWeaponItemId(com->mItemId) && success == 0) {
             BattleTask::instance_->fn_801092C8(2, 0, com->mItemId, GetValue(com->mValueType, com->mValue));
-            fn_803E5E64(GameUI::instance_, id, GetValue(com->mValueType, com->mValue), 0);
+            GameUI::instance_->fn_803E5E64(id, GetValue(com->mValueType, com->mValue), 0);
         } else {
             BattleTask::instance_->fn_801092C8(1, 0, id, GetValue(com->mValueType, com->mValue));
-            fn_803E5E64(GameUI::instance_, id, GetValue(com->mValueType, com->mValue), 1);
+            GameUI::instance_->fn_803E5E64(id, GetValue(com->mValueType, com->mValue), 1);
         }
         atn::SE::Play(sSeNames[4], 1.0f, 0, -1);
     }
@@ -4594,7 +4564,7 @@ void GameEventScript::fn_803A54C0(ExecResult& result, const gs::ScriptCommand* c
         PlayerManager::instance_->SetLeader(static_cast<PlayerTask*>(chara), com->mUnk10);
         fn_8037EF30(&GameTask::instance_->mCamera, 1, 1, -1.0f);
         if (GameUI::instance_ != 0) {
-            fn_803E0D4C(GameUI::instance_);
+            GameUI::instance_->fn_803E0D4C();
         }
     }
     result.mNext = fn_8039CCB4(com);
@@ -5095,7 +5065,7 @@ void GameEventScript::fn_803A6B9C(ExecResult& result, const gs::ScriptCommand* c
         int num;
         int success;
         if (Inventory::instance_->fn_80444020(com->mTreasureId, 1, -1, 0, 0, &itemId, &num, &success)) {
-            fn_803E5E64(GameUI::instance_, itemId, num, success);
+            GameUI::instance_->fn_803E5E64(itemId, num, success);
             atn::SE::Play(sSeNames[4], 1.0f, 0, -1);
         }
     } else if (lbl_8087F040 != 0 && lbl_8087F040->mTreasures.size() < 2) {
@@ -5273,11 +5243,11 @@ void GameEventScript::fn_803A7CC0(ExecResult& result, const gs::ScriptCommand* c
     const Com086* com = static_cast<const Com086*>(command);
     if ((com->mFlags & 2) == 2) {
         if (GameUI::instance_ != 0) {
-            fn_803E627C(GameUI::instance_, com->mUnk14);
+            GameUI::instance_->fn_803E627C(com->mUnk14);
         }
     } else if ((com->mFlags & 4) == 4) {
         if (GameUI::instance_ != 0) {
-            fn_803E65F8(GameUI::instance_);
+            GameUI::instance_->fn_803E65F8();
         }
     } else if (GameTask::instance_ != 0) {
         if (com->mUnk08 == 3) {
@@ -5295,9 +5265,9 @@ void GameEventScript::fn_803A7D94(ExecResult& result, const gs::ScriptCommand* c
     const Com086* com = static_cast<const Com086*>(command);
     int wait = 1;
     if ((com->mFlags & 2) == 2) {
-        if (GameUI::instance_ != 0 && fn_803E644C(GameUI::instance_) == 0) {
-            fn_803E64F0(GameUI::instance_);
-            fn_803E656C(GameUI::instance_);
+        if (GameUI::instance_ != 0 && GameUI::instance_->fn_803E644C() == 0) {
+            GameUI::instance_->fn_803E64F0();
+            GameUI::instance_->fn_803E656C();
             wait = 0;
             if (TownTask::instance_ != 0 && TownTask::instance_->mMiniMap != 0) {
                 TownTask::instance_->mMiniMap->SetEnable(0);
@@ -5305,7 +5275,7 @@ void GameEventScript::fn_803A7D94(ExecResult& result, const gs::ScriptCommand* c
         }
     } else if ((com->mFlags & 4) == 4) {
         if (GameUI::instance_ != 0 && GameUI::instance_->mUnk2638 == 0) {
-            fn_803E63D0(GameUI::instance_);
+            GameUI::instance_->fn_803E63D0();
             wait = 0;
             if (TownTask::instance_ != 0 && TownTask::instance_->mMiniMap != 0) {
                 TownTask::instance_->mMiniMap->SetEnable(1);
@@ -5408,7 +5378,7 @@ void GameEventScript::fn_803A8284(ExecResult& result, const gs::ScriptCommand* c
             } else {
                 BattleTask::instance_->fn_801092C8(4, 0, -money, 0);
             }
-            fn_803E5E64(GameUI::instance_, 10004, money, 1);
+            GameUI::instance_->fn_803E5E64(10004, money, 1);
             atn::SE::Play(sSeNames[4], 1.0f, 0, -1);
         }
         Inventory::instance_->fn_8044D6E0(value);
@@ -5997,7 +5967,7 @@ void GameEventScript::fn_803A9DBC(ExecResult& result, const gs::ScriptCommand* c
             int success;
             found = Inventory::instance_->fn_80444020(com->mTreasureId, 1, -1, 0, 0, &itemId, &num, &success);
             if (found) {
-                fn_803E5E64(GameUI::instance_, itemId, num, success);
+                GameUI::instance_->fn_803E5E64(itemId, num, success);
             }
         } else if (treasure != 0) {
             found = 1;
@@ -6147,7 +6117,7 @@ void GameEventScript::fn_803AAC60(ExecResult& result, const gs::ScriptCommand* c
 // 0x803AAD58: command 104, マップ名表示
 void GameEventScript::fn_803AAD58(ExecResult& result, const gs::ScriptCommand* command) {
     const Com104* com = static_cast<const Com104*>(command);
-    fn_803E44C4(GameUI::instance_, (com->mFlags & 1) != 1, com->mUnk08, 45);
+    GameUI::instance_->fn_803E44C4((com->mFlags & 1) != 1, com->mUnk08, 45);
     result.mNext = fn_8039CCB4(com);
     result.mWait = 0;
 }
@@ -6185,7 +6155,7 @@ void GameEventScript::fn_803AAF74(ExecResult& result, const gs::ScriptCommand* c
     const Com106* com = static_cast<const Com106*>(command);
     int value = GetValue(com->mValueType, com->mValue);
     if (com->mType == 1 && GameUI::instance_ != 0 && value == 0) {
-        fn_803E598C(GameUI::instance_, 0, 30, 0);
+        GameUI::instance_->fn_803E598C(0, 30, 0);
     }
     result.mWait = 0;
     result.mNext = fn_8039CCB4(com);
@@ -6196,19 +6166,19 @@ void GameEventScript::fn_803AB06C(ExecResult& result, const gs::ScriptCommand* c
     const Com107* com = static_cast<const Com107*>(command);
     switch (com->mType) {
     case 0:
-        fn_803E598C(GameUI::instance_, 1, 0, 0);
+        GameUI::instance_->fn_803E598C(1, 0, 0);
         break;
     case 1:
-        fn_803E58CC(GameUI::instance_);
+        GameUI::instance_->fn_803E58CC();
         break;
     case 2:
-        fn_803E598C(GameUI::instance_, 0, 0, 0);
+        GameUI::instance_->fn_803E598C(0, 0, 0);
         break;
     case 3:
-        fn_803E58E4(GameUI::instance_);
+        GameUI::instance_->fn_803E58E4();
         break;
     case 4:
-        fn_803DF5B4(GameUI::instance_);
+        GameUI::instance_->fn_803DF5B4();
         break;
     }
     result.mWait = 0;
@@ -6583,14 +6553,14 @@ void GameEventScript::ShowMarks(Manager* manager, const atn::SimpleArray<gs::Npc
                     bool isNear = distance < 170.0f * 170.0f;
                     if (isNear && !IsKeyDisabled() &&
                         (CanAct(player) || page->mTrigger != gs::EventScript::TRIGGER_KEY)) {
-                        EventMark mark;
+                        GameUI::AccessPoint mark;
                         if (page->mUnkC8 <= 0) {
                             if (page->mTrigger != gs::EventScript::TRIGGER_KEY) {
                                 continue;
                             }
-                            mark.mKind = 0;
+                            mark.mType = 0;
                         } else {
-                            mark.mKind = page->mUnkC8;
+                            mark.mType = page->mUnkC8;
                         }
                         const atn::Model& model = chara->mModel;
                         const atn::Matrix3x4* node = model.GetNodeMatrix("head");
@@ -6600,15 +6570,15 @@ void GameEventScript::ShowMarks(Manager* manager, const atn::SimpleArray<gs::Npc
                             mark.mPosition = chara->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f);
                         }
                         if (page->mUnkC8 == 2) {
-                            mark.mIsNearest = chara->mStatus.mHP == 0.0f;
+                            mark.mUnk14 = chara->mStatus.mHP == 0.0f;
                         } else {
-                            mark.mIsNearest = mUnkF4 == &infos[i];
+                            mark.mUnk14 = mUnkF4 == &infos[i];
                         }
-                        mark.mIsFar = !(distance < 150.0f * 150.0f);
-                        mark.mAlpha = (GetDistance(player->mPosition, mark.mPosition) - 30.0f) / 120.0f;
-                        mark.mAlpha = 1.0f - CLAMP_RATE(mark.mAlpha);
+                        mark.mUnk18 = !(distance < 150.0f * 150.0f);
+                        mark.mUnk1C = (GetDistance(player->mPosition, mark.mPosition) - 30.0f) / 120.0f;
+                        mark.mUnk1C = 1.0f - CLAMP_RATE(mark.mUnk1C);
                         mark.mChara = chara;
-                        fn_803E3C78(GameUI::instance_, &mark);
+                        GameUI::instance_->fn_803E3C78(mark);
                     }
                 }
             }
@@ -6821,7 +6791,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                             mUnkE0 = 36;
                             start = true;
                             if (GameUI::instance_ != 0) {
-                                fn_803E3384(GameUI::instance_);
+                                GameUI::instance_->fn_803E3384();
                             }
                         }
                     }
@@ -6900,7 +6870,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                             size.x += 12.0f;
                             size.y += 12.0f;
                             if (isLockOn) {
-                                fn_803E6ADC(GameUI::instance_, shape.mStart + corner0, shape.mEnd + corner1);
+                                GameUI::instance_->fn_803E6ADC(shape.mStart + corner0, shape.mEnd + corner1);
                                 start = true;
                                 camera->fn_8037F690((shape.mStart + shape.mEnd) * 0.5f);
                                 fn_803935FC(5, 1.0f);
@@ -6908,7 +6878,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                             if (!isLockOn && distance < 1200.0f) {
                                 if (fn_803ABE54(line.mStart, shape.mEnd, shape.mRadius) || (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0)) {
                                     atn::Vector3 screen(center.x, center.y, screen0.z);
-                                    fn_803E3050(GameUI::instance_, (shape.mStart + shape.mEnd) * 0.5f, screen, size,
+                                    GameUI::instance_->fn_803E3050((shape.mStart + shape.mEnd) * 0.5f, screen, size,
                                                 distance);
                                 }
                             }

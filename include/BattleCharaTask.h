@@ -88,6 +88,7 @@ public:
     const atn::Vector3& GetUnk148C() const {                                         // 0x800F7FBC
         return mUnk14A8_80 ? mUnk148C : mColliCapsule.GetEnd();
     }
+    float GetUnk1458() const { return mUnk1458; }      // 0x803D717C, weak
     int GetUnk14A8_02() const { return mUnk14A8_02; }  // 0x802A409C
     void SetUnk1454(int a) { mUnk1454 = a; }                                         // 0x80339F74
     float GetUnk1498() const { return mUnk14A8_80 ? mUnk1498 : mUnk5B0; }            // 0x800F7FF8

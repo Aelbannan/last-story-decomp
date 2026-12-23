@@ -105,7 +105,9 @@ public:
 
     // 0x80064F00: copies the vertices and queues them; the third argument is a GXPrimitive.
     void fn_80064F00(const Vertex* vertices, int num, int primitive, int arg3, const Texture* texture, float depth);
-
+    void fn_80064AC4(const Vector3& position, const Vector3& rotation, const Vector3& scale, const Vector2& uvStart,
+                     const Vector2& uvEnd, unsigned int color, int arg7, float z, const Texture* texture,
+                     int arg10);  // 0x80064AC4: textured rectangle
     static DrawHelper* GetInstance() { return instance_; }  // 0x800F7250, name descriptive
     // 0x80062C8C: the wall of a cylinder around a point. The names are descriptive.
     void fn_80062C8C(float x, float y, float z, float depth, float radius, float height, int num, unsigned int color);

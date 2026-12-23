@@ -33,7 +33,6 @@ extern "C" {
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* position, unsigned int color, float size, float arg4);
 // Sets three colors of a material.
 void ResetHpMp(CharaStatus* status);
-void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
 }
 
 // Colors of the core. The names are descriptive.
@@ -221,7 +220,7 @@ void Em209SmallGolem::LoopExecute() {
                 StartRevive(player);
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
                 if (GameUI::instance_ != 0) {
-                    fn_803E3384(GameUI::instance_);
+                    GameUI::instance_->fn_803E3384();
                 }
             }
         }

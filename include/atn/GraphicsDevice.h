@@ -35,6 +35,7 @@ public:
     static GraphicsDevice* GetInstance() { return instance_; }            // 0x803D71C4
     int GetWidth() const { return mWidth; }                               // 0x804A9E84
     int GetHeight() const { return mHeight; }                             // 0x804A9E8C
+    int fn_803D71BC() const { return mWidth; }                            // 0x803D71BC, the same again
     int fn_803D71CC() const { return mHeight; }                           // 0x803D71CC, the same again
     void fn_804ABF28(int value) { SetRenderState(STATE_TYPE_3, value); }  // 0x804ABF28
 

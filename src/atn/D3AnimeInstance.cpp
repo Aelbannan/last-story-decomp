@@ -88,11 +88,11 @@ void D3AnimeInstance::Draw() {
     }
 
     memcpy(&mMtx.m[0][0], &mRotMtx.m[0][0], sizeof(mMtx.m));
-    mMtx.m[0][3] = mTrans[0];
-    mMtx.m[1][3] = mTrans[1];
-    mMtx.m[2][3] = mTrans[2];
+    mMtx.m[0][3] = mTrans.x;
+    mMtx.m[1][3] = mTrans.y;
+    mMtx.m[2][3] = mTrans.z;
 
-    PSMTXScale(scaleMtx.m, mScale[0], mScale[1], mScale[2]);
+    PSMTXScale(scaleMtx.m, mScale.x, mScale.y, mScale.z);
     PSMTXConcat(mMtx.m, scaleMtx.m, concatMtx.m);
     memcpy(&mMtx.m[0][0], &concatMtx.m[0][0], sizeof(mMtx.m));
 
@@ -103,9 +103,9 @@ void D3AnimeInstance::Draw() {
     if (mWord104.bits.mVisible == 0) {
         return;
     }
-    vec[0] = mTrans[0] + 300.0f;
-    vec[1] = mTrans[1] + 300.0f;
-    vec[2] = mTrans[2] + 0.0f;
+    vec[0] = mTrans.x + 300.0f;
+    vec[1] = mTrans.y + 300.0f;
+    vec[2] = mTrans.z + 0.0f;
     vec4[0] = vec[0];
     vec4[1] = vec[1];
     vec4[2] = vec[2];

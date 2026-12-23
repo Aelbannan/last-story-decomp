@@ -70,7 +70,6 @@ void fn_80228CA0(Event::DialogHead* head, int section, const wchar_t* text, int,
                  float scale, int line);
 void fn_80228AF4(Event::DialogHead* head, int section, const Event::Actor* actor, int, int, int length, int);
 void fn_80228AF8(Event::DialogHead* head, int section, const Event::Actor* actor, int, int, int length, int);
-void fn_803E3BE8(GameUI* ui, GameMessage* text, int length, float);
 
 const atn::Matrix3x4* fn_80012AC4(const Event::Actor* actor, unsigned int nodeId);  // 0 is the actor itself
 
@@ -401,7 +400,7 @@ int ActionMessagePrint::vfunc1(Action* action, int mode) {
         }
         GameMessage* text = sequence->mMessages.Find(id);
         if (place == 0 && param5 == 0 && sequence->mUnk50 == 3 && GameUI::instance_ != 0 && GameUI::instance_->mUnk2640 != 0) {
-            fn_803E3BE8(GameUI::instance_, text, action->fn_8000D3A4(), 0.0f);
+            GameUI::instance_->fn_803E3BE8(text, action->fn_8000D3A4(), 0.0f);
         } else {
             int flags = 1;
             if (param7 != 0) {

@@ -31,7 +31,6 @@
 extern "C" {
 // Draws a cylinder and a fan.
 void fn_8006F2F0(atn::Font* font, wchar_t* result, const char* text, int length);  // converts a text to UTF-16
-void fn_803E3BE8(GameUI* ui, GameMessage* text, int length, float time);
 }
 
 static const char* sStateNames[] = {"START", "CHASE", "DETECT", "CAUGHT", "LOST", "SEARCH", "CLEAR"};
@@ -408,7 +407,7 @@ void ChaserGuard::SetState(int state) {
         }
         GameUI* ui = GameUI::instance_;
         if (ui != 0) {
-            fn_803E3BE8(ui, GameTask::instance_->mUnk10D8->fn_803CC6B4(10004), 0, 10.0f);
+            ui->fn_803E3BE8(GameTask::instance_->mUnk10D8->fn_803CC6B4(10004), 0, 10.0f);
         }
         break;
     }
@@ -421,7 +420,7 @@ void ChaserGuard::SetState(int state) {
         mAIData.mPointMove.fn_801255C8();
         GameUI* ui = GameUI::instance_;
         if (ui != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_0 && mState == 4) {
-            fn_803E3BE8(ui, GameTask::instance_->mUnk10D8->fn_803CC6B4(10005), 0, 10.0f);
+            ui->fn_803E3BE8(GameTask::instance_->mUnk10D8->fn_803CC6B4(10005), 0, 10.0f);
         }
         break;
     }
@@ -433,7 +432,7 @@ void ChaserGuard::SetState(int state) {
             mUnk580 = 0.0f;
             mUnk584 = 0.0f;
             GameUI* ui = GameUI::instance_;
-            fn_803E3BE8(ui, GameTask::instance_->mUnk10D8->fn_803CC6B4(10007), 0, 10.0f);
+            ui->fn_803E3BE8(GameTask::instance_->mUnk10D8->fn_803CC6B4(10007), 0, 10.0f);
         } else {
             mUnk1510 = mPosition;
             mUnk150C = found;
@@ -495,9 +494,9 @@ void ChaserGuard::SetState(int state) {
         GameUI* ui = GameUI::instance_;
         if (ui != 0) {
             if (mState == 3) {
-                fn_803E3BE8(ui, GameTask::instance_->mUnk10D8->fn_803CC6B4(10002), 0, 10.0f);
+                ui->fn_803E3BE8(GameTask::instance_->mUnk10D8->fn_803CC6B4(10002), 0, 10.0f);
             } else {
-                fn_803E3BE8(ui, GameTask::instance_->mUnk10D8->fn_803CC6B4(10001), 0, 10.0f);
+                ui->fn_803E3BE8(GameTask::instance_->mUnk10D8->fn_803CC6B4(10001), 0, 10.0f);
             }
         }
         break;

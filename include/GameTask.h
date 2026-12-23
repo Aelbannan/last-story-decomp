@@ -170,6 +170,7 @@ public:
     // The next scene while it is loading, sizeof 0x50. Named in LastWorld_tools.rso; the member names are descriptive.
     struct NextSceneInfo {
         NextSceneInfo() : mPointId(0), mUnk28(0), mUnk2C(0), mSaveData(0), mUnk34(0) {}
+        bool HasUnk2C() const { return mUnk2C != 0; }  // 0x803D7044, weak
         atn::LH_Binary mFile;            // +0x00, flist/%s.flist
         int mMapType;                    // +0x08
         int mMapId;                      // +0x0C
@@ -318,6 +319,8 @@ public:
     static StageSelectData stageSelectData_;  // 0x807C8458
     // Inline; large functions call the weak copies at 0x80121F00 and 0x8013C504. The names are descriptive.
     static GameTask* GetInstance() { return instance_; }
+    int GetUnk54E4() const { return mUnk54E4; }                               // 0x803D6E24, weak
+    const NextSceneInfo& GetNextSceneInfo() const { return mNextSceneInfo; }  // 0x803D7058, weak
     GameScene* GetScene() { return mUnk10D8; }
     void fn_805BB598(int value) { mUnk563C = value; }  // 0x805BB598
     GameCamera& GetCamera() { return mCamera; }  // 0x80122550

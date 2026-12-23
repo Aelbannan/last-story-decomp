@@ -33,7 +33,6 @@ struct SkillOption;
 
 extern "C" {
 int fn_8012476C(ConfigKeyInput* input, int action);
-void fn_803E3384(GameUI* ui);
 const atn::EfpFile* fn_800EFBC4(int id);
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                  unsigned int flags, const SkillOption* option, int a, int b);
@@ -251,7 +250,7 @@ int ControlThrust::VFunc01() {
                 model.SetMotionSpeed(0, -1.5f);
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
                 if (GameUI::instance_ != 0) {
-                    fn_803E3384(GameUI::instance_);
+                    GameUI::instance_->fn_803E3384();
                 }
             }
         }

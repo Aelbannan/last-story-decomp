@@ -3026,7 +3026,7 @@ bool BattleTask::fn_801004FC(LockOnPoint& point, const CharaTask* chara, const a
 // 0x8010089C
 bool BattleTask::fn_8010089C(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length,
                              float theta) {
-    atn::static_vector<CharaTask*, 28>& targets = GameUI::instance_->mUnk85C;
+    atn::static_vector<EnemyTask*, 4>& targets = GameUI::instance_->mUnk85C;
     float nearest = 2.0f * length;
     CharaTask* result = 0;
     int index = -1;
@@ -4124,7 +4124,7 @@ void BattleTask::fn_801055A8(int a) {
     }
     PlayerTask* player = PlayerManager::instance_->GetHead();
     if (mUnk367B0 > 0 && SetConfig::instance_->mUnk18 != 0) {
-        int mode = SetConfig::instance_->mUnk58;
+        int mode = SetConfig::instance_->mUnk58.mUnk00;
         if (mode == 1) {
             if (player->mUnk12A4_10) {
                 if ((player->mStatus.mUnk0C & 0x100) == 0x100) {

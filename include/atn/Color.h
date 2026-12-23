@@ -13,7 +13,6 @@ public:
     // Copied as four single floats (0x80042108, 0x800BFB70, 0x80482E28), unlike Vector4.
     Color(const Color& other) : r(other.r), g(other.g), b(other.b), a(other.a) {}
     Color(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-
     // From 0xAARRGGBB.
     explicit Color(unsigned int argb)  // 0x800F8014
         : r(1.0f / 255.0f * (argb >> 16 & 0xFF)), g(1.0f / 255.0f * (argb >> 8 & 0xFF)),

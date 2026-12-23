@@ -37,7 +37,6 @@ int fn_8004D314(atn::ColliList* list, atn::Vector3* result, const atn::Vector3* 
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* position, unsigned int color, float size, float arg4);
 void fn_800638B0(atn::DrawHelper* helper, const atn::Vector3* start, const atn::Vector3* end, unsigned int color,
                  float arg4, float arg5);
-void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
 }
 
 // Descriptive name. The register use in 0x802AEB08, 0x802B07F0 and 0x802B17AC shows a function with a reference.
@@ -222,7 +221,7 @@ void Em204BigMulue::LoopExecute() {
                 player->fn_801588A0(mWallSlashID, position);
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
                 if (GameUI::instance_ != 0) {
-                    fn_803E3384(GameUI::instance_);
+                    GameUI::instance_->fn_803E3384();
                 }
             }
         }

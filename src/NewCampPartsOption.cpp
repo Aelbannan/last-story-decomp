@@ -866,8 +866,8 @@ void NewCampPartsOption::fn_805251D0() {
     config->mUnk40.mUnk0C = 0.2f * mUnkF0[PAGE_CAMERA].mItems[0].mValue;
     config->SetFlag(SetConfig::FLAG_4, mUnkF0[PAGE_CAMERA].mItems[1].mValue);
     config->SetFlag(SetConfig::FLAG_8, mUnkF0[PAGE_CAMERA].mItems[2].mValue);
-    config->mUnk58 = mUnkF0[PAGE_SCREEN].mItems[0].mValue;
-    config->mUnk5C = mUnkF0[PAGE_SCREEN].mItems[1].mValue;
+    config->mUnk58.mUnk00 = mUnkF0[PAGE_SCREEN].mItems[0].mValue;
+    config->mUnk58.mUnk04 = mUnkF0[PAGE_SCREEN].mItems[1].mValue;
     config->mUnk60 = mUnkF0[PAGE_SCREEN].mItems[2].mValue;
     config->mUnk64 = mUnkF0[PAGE_SCREEN].mItems[3].mValue;
     config->mUnk78 = mUnkF0[PAGE_SCREEN].mItems[4].mValue;
@@ -896,8 +896,8 @@ void NewCampPartsOption::fn_8052549C() {
     mUnkF0[PAGE_CAMERA].mItems[0].mValue = 5.0f * config->mUnk40.mUnk0C;
     mUnkF0[PAGE_CAMERA].mItems[1].mValue = config->GetFlag(SetConfig::FLAG_4);
     mUnkF0[PAGE_CAMERA].mItems[2].mValue = config->GetFlag(SetConfig::FLAG_8);
-    mUnkF0[PAGE_SCREEN].mItems[0].mValue = config->mUnk58;
-    mUnkF0[PAGE_SCREEN].mItems[1].mValue = config->mUnk5C != 0;
+    mUnkF0[PAGE_SCREEN].mItems[0].mValue = config->mUnk58.mUnk00;
+    mUnkF0[PAGE_SCREEN].mItems[1].mValue = config->mUnk58.mUnk04 != 0;
     mUnkF0[PAGE_SCREEN].mItems[2].mValue = config->mUnk60 != 0;
     mUnkF0[PAGE_SCREEN].mItems[3].mValue = config->mUnk64 != 0;
     mUnkF0[PAGE_SCREEN].mItems[4].mValue = config->mUnk78 != 0;

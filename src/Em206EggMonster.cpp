@@ -64,8 +64,6 @@ struct ColliLineQuery {
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
-void fn_803E3050(GameUI* ui, atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& size, float distance);
-void fn_803E6ADC(GameUI* ui, const atn::Vector3& a, const atn::Vector3& b);
 void fn_805B40F8(TeamAIManager* manager, const TeamOrder& order);
 }
 
@@ -1062,7 +1060,7 @@ void Em206EggMonster::fn_802C5F5C() {
             bool isLockOn = false;
             if (atn::fn_80051B70(line.mSegment, sphere) && fn_803ABE54(line.mSegment.mStart, sphere.mCenter, sphere.mRadius)) {
                 isLockOn = true;
-                fn_803E6ADC(GameUI::instance_, target.mCenter + corner0, target.mCenter + corner1);
+                GameUI::instance_->fn_803E6ADC(target.mCenter + corner0, target.mCenter + corner1);
                 GameTask::instance_->SetLocalFlag(0xFF, 1);
                 mUnk15CC = 45;
                 GameCamera* camera = &GameTask::GetInstance()->mCamera;
@@ -1072,7 +1070,7 @@ void Em206EggMonster::fn_802C5F5C() {
             }
             if (!isLockOn && distance < 800.0f) {
                 atn::Vector3 screen(center.x, center.y, screen0.z);
-                fn_803E3050(GameUI::instance_, target.mCenter, screen, size, distance);
+                GameUI::instance_->fn_803E3050(target.mCenter, screen, size, distance);
             }
         }
     }

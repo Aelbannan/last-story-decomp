@@ -437,6 +437,10 @@ inline float DegreeToRadian(float degree) {  // 0x801125F8
     return (float)M_PI / 180.0f * degree;
 }
 
+inline float fn_803D6E7C(float angle) {  // 0x803D6E7C: the same body as sinf, but another function
+    return (float)sin(angle);
+}
+
 }  // namespace math
 
 // Weak at 0x80243EF8: turns the degrees of a rotation into radians.

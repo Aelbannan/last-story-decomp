@@ -82,7 +82,9 @@ public:
     void SetTimer(float timer) { mTimer = timer; }
     float GetStep() const { return mStep; }
     void SetStep(float step) { mStep = step; }
-    void SetLoop(bool loop) { mLoop = loop; }
+    void SetLoop(int loop) { mLoop = loop != 0; }      // 0x803D2148, weak
+    void fn_803D2A60() { mTimer = 0.0f; }              // 0x803D2A60, weak
+    void fn_803D215C() { mTimer = GetLastFrame(); }    // 0x803D215C, weak: goes to the end
     bool IsFinished() const {  // inlined in 0x805231F4, like D2A_Task::IsFinished
         float last = GetLastFrame();
         return mTimer >= last;
@@ -166,6 +168,22 @@ class D2A_TaskInstance : public D2A_TaskInstanceBase<32, 8> {
 public:
     static D2A_TaskInstance* SetTask(Task* parent, const char* name) {
         return static_cast<D2A_TaskInstance*>(D2A_TaskInstanceBase<32, 8>::SetTask(parent, name));
+    }
+};
+
+// The names of the next two are in LastWorld_tools.rso; the sizes are inferred from them. The loops of 0x803D0B20 show
+// that the calls go through a function.
+class D2A_TaskInstanceLittle : public D2A_TaskInstanceBase<8, 2> {
+public:
+    static D2A_TaskInstanceLittle* SetTask(Task* parent, const char* name) {
+        return static_cast<D2A_TaskInstanceLittle*>(D2A_TaskInstanceBase<8, 2>::SetTask(parent, name));
+    }
+};
+
+class D2A_TaskInstanceFBig : public D2A_TaskInstanceBase<64, 8> {
+public:
+    static D2A_TaskInstanceFBig* SetTask(Task* parent, const char* name) {
+        return static_cast<D2A_TaskInstanceFBig*>(D2A_TaskInstanceBase<64, 8>::SetTask(parent, name));
     }
 };
 

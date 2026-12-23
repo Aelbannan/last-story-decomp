@@ -10,6 +10,7 @@
 #include "std/vector.h"
 
 class CharaTask;
+struct SkillEffect;
 
 namespace db {
 struct Skill;
@@ -22,11 +23,15 @@ public:
     virtual ~AiTarget() {}         // 0x8001482C
 
     void fn_8003E918();
+    atn::Vector3 fn_8003E950() const;  // 0x8003E950: position of the target
 
     // From 0x8003E918, which sets the initial values, and the loop at 0x80257420.
     CharaTask* mOwner;           // +0x04, the character that has the target (0x800185CC)
     int mType;                   // +0x08, 4 at first, 0 while mChara is the target
-    CharaTask* mChara;           // +0x0C
+    union {
+        CharaTask* mChara;     // +0x0C, type 0
+        SkillEffect* mEffect;  // +0x0C, type 2 (0x8003E9D8)
+    };
     unsigned char mUnk10[0x1C];  // +0x10
     int mUnk2C;                  // +0x2C, a number (0x80103FD4)
     int mUnk30;                  // +0x30
@@ -75,7 +80,6 @@ public:
     int GetUnk7D8() const { return mUnk7D8; }
     int GetTargetNum() const { return mUnkE0.size(); }
 
-private:
     int mUnk48;                             // +0x48
     int mUnk4C;                             // +0x4C
     int mUnk50;                             // +0x50, on/off value of the debug menu

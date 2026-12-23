@@ -8,6 +8,7 @@
 
 class BattleCharaTask;
 class CharaTask;
+struct SkillEffect;
 
 namespace db {
 struct Skill;
@@ -90,12 +91,18 @@ public:
 
     // Is there an entry of mUnk1600 with this character and skill (0 is any); state 0 looks for new ones only.
     bool fn_805ADCC4(const CharaTask* chara, const db::Skill* skill, int state) const;
+    int fn_805AA828() const;                      // 0x805AA828: always 0
+    void fn_805AE038(SkillEffect* effect);        // 0x805AE038: marks the area under the cursor, 0 for none
     const db::Skill* fn_805ADD40(const CharaTask* chara) const;  // skill of the entry of this character
     void fn_805ADD84(CharaTask* chara, const db::Skill* skill);
 
     void fn_805AA830(const atn::Vector3& position);  // 0x805AA830
     // Moves the position with the camera of the bird view (0x80390A88).
     void fn_805AA950(const atn::Vector3& position, const atn::Vector3& move, int arg3, int arg4);  // 0x805AA950
+
+    static TacView* GetInstance();                          // 0x803D7184, weak; the name is descriptive
+    int GetUnkA70() const { return mUnkA70; }               // 0x803D718C, weak
+    const Unk15D8& GetUnk15D8() const { return mUnk15D8; }  // 0x803D7194, weak
 
     // Inlined in 0x80390A88, the name is descriptive.
     int IsUnk15A8() const { return mUnk15D8.mUnk00 == 1 && mUnk15A8 > 0; }
@@ -155,5 +162,7 @@ public:
 };
 
 extern TacView* lbl_8087F9F8;  // the running task, null outside of battles
+
+inline TacView* TacView::GetInstance() { return lbl_8087F9F8; }
 
 #endif  // TACVIEW_H

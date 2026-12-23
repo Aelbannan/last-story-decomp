@@ -23,7 +23,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 void fn_800CB6E4(atn::SoundHandle* sound, const atn::Vector3& position);             // moves the sound
-void fn_803E6850(GameUI* ui, const CharaTask* chara, int count, int max, int a);     // adds a counter to the screen
 }
 
 // Rotation around x and y that points along a direction.
@@ -173,7 +172,7 @@ void Em305VampireMp::LoopExecute() {
         vfunc63();
     }
     if (mWeakenType == 0) {
-        fn_803E6850(GameUI::instance_, this, mUnk1604 - mUnk1540, mUnk1604, 0);
+        GameUI::instance_->fn_803E6850(this, mUnk1604 - mUnk1540, mUnk1604, 0);
     }
     if (!IsUnkD()) {
         mUnk15A0.Stop(5, 0);

@@ -16,6 +16,7 @@ public:
     virtual void VFunc14();  // slot 14, 0x801CB24C
 
     void SetUnk4E(bool a) { mUnk4E = a; }  // inlined in 0x80374CE0, name unknown
+    void SetUnk50(CharaTask* target) { mUnk50 = target; }  // 0x803D6FD4, weak
 
 private:
     atn::Vector3 mUnk28;  // +0x28
@@ -26,7 +27,7 @@ private:
     bool mUnk4C;          // +0x4C
     bool mUnk4D;          // +0x4D
     bool mUnk4E;          // +0x4E
-    int mUnk50;           // +0x50
+    CharaTask* mUnk50;    // +0x50, the enemy that the wall slash hits
 };
 
 // Vtable 0x80782390.
