@@ -5,11 +5,24 @@
 // Type names are in LastWorld_tools.rso (db::Skill, db::SkillBase, db::SkillBase::Condition, ...).
 // Member names other than the unknown ones are descriptive. Offsets and types come from the
 // constructor 0x8021A4E0 and the parser 0x80219F84, which reads one column after the other.
+namespace atn {
+class Csv;
+class CsvU;
+}  // namespace atn
+
 namespace db {
 
 // Common part of skill_param.csv and item_param.csv, sizeof 0xBC.
 struct SkillBase {
     SkillBase();  // 0x8021A4E0
+
+    // 0x80219F84: reads the common columns. buffer and text are the memory for the texts of all records, the
+    // last two parameters count what is used of them.
+    void fn_80219F84(atn::Csv& csv, int version, char* buffer, wchar_t* text, int& bufferSize, int& textSize);
+    // 0x80219F1C: adds the space for the two texts of one record.
+    static void fn_80219F1C(atn::CsvU& csv, int& bufferSize, int& textSize);
+    // 0x8021A5F8: reads the two texts.
+    void fn_8021A5F8(atn::CsvU& csv, int version, char* buffer, wchar_t* text, int& bufferSize, int& textSize);
 
     signed char mKind;          // +0x00, 0 in a Skill, 1 in an Item, 2 until one of them sets it
     signed char mType;          // +0x01, column 5; see the tests below
@@ -74,7 +87,9 @@ const Skill* GetSkill(int id);   // 0x80219E6C, 0 if there is none
 // Tests of SkillBase::mType, false for a null pointer. One of them is db::IsMagicSkill
 // (LastWorld_tools.rso), but which one is not proven.
 extern "C" {
-int fn_8021A684(const db::SkillBase* skill);  // 1 (not 0, 1 or 4, not 4 to 6)
+void fn_8021996C();                           // reads skill_param.csv and its texts
+void fn_80219C30();                           // reads the texts alone
+int fn_8021A684(const db::SkillBase* skill);  // 0 or 1
 int fn_8021A77C(const db::SkillBase* skill);  // 0
 int fn_8021A7A0(const db::SkillBase* skill);  // 1 to 6
 int fn_8021A888(const db::SkillBase* skill);  // 1 or 4
@@ -85,6 +100,9 @@ int fn_8021A984(const db::SkillBase* skill);  // 5
 int fn_8021A9A8(const db::SkillBase* skill);  // 6
 int fn_8021A9CC(const db::SkillBase* skill);  // 4 to 6
 int fn_8021AA48(const db::SkillBase* skill);  // 2 or 5, with the flag 0x20 of mUnkAC
+
+// 0x802089C4: copies at most 0x100 characters to buffer + position, stores the address and returns the next position.
+int fn_802089C4(const wchar_t** text, const wchar_t* cell, wchar_t* buffer, int position);
 }
 
 #endif  // DB_SKILL_H

@@ -3,6 +3,7 @@
 #define EVENT_ACTION_H
 
 #include "Event/Node.h"
+#include "atn/Crc.h"
 #include "atn/Matrix3x4.h"
 #include "atn/Vector3.h"
 #include "boost/shared_ptr.h"
@@ -46,11 +47,8 @@ public:
     int mUnk14;                                          // +0x14: 0 if the channels are not run
     std::vector<boost::shared_ptr<Channel> > mChannels;  // +0x18
 
+    int fn_802249E4() const { return mUnk0C; }  // weak at 0x802249E4
     int fn_80224618() const { return mUnk10; }  // weak at 0x80224618
-    int GetChannelNum() const { return mChannels.size(); }
-    Channel* GetChannel(int index) {
-        return index >= 0 && index < (int)mChannels.size() ? mChannels[index].get() : 0;
-    }
 };
 
 // One command of an event sequence, sizeof 0x40 (allocated at 0x8053A514, constructor 0x8053770C).
@@ -67,6 +65,8 @@ public:
         unsigned int fn_80551D8C() const { return mInt; }  // CRC of the name of a node
         int fn_80552028() const { return mInt; }           // number of a path
         int fn_80224610() const { return mInt; }           // a flag
+        float fn_80224600() const { return mFloat; }
+        int fn_80224608() const { return mInt; }           // a frame
         int fn_802245B8() const { return mInt; }           // number of a motion
 
         int mType;  // +0x00
@@ -118,6 +118,7 @@ public:
     void fn_80538FD8(int index);
     int fn_805391E8(unsigned int id);
     Param* fn_805392C0(unsigned int id);
+    Param* fn_802245C0(const char* name) { return fn_805392C0(fn_800DC880(name, 0)); }  // weak at 0x802245C0
     Param* fn_80539334(unsigned int id);
     float fn_805393A8(int frame);
     float fn_8053A2EC(float rate);
@@ -138,6 +139,10 @@ public:
         param->mFloat = value;
     }
     int fn_8000D3A4() const { return mEndFrame - mStartFrame; }
+    int fn_802239F8() const { return mStartFrame; }  // weak at 0x802239F8
+    int fn_80223A00() const { return mEndFrame; }    // weak at 0x80223A00
+    int fn_80223A08() const { return mType; }        // weak at 0x80223A08
+    int fn_80223EC0() const { return mFadeOut; }     // weak at 0x80223EC0
     int fn_80223EB8() const { return mFadeIn; }  // weak at 0x80223EB8
 
 private:

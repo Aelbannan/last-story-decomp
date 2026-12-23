@@ -2,6 +2,7 @@
 #ifndef COSTUMEEDITPARAM_H
 #define COSTUMEEDITPARAM_H
 
+#include "atn/Color.h"
 #include "atn/static_string.h"
 
 // What the player has changed on one piece of armor, sizeof 0x2C8. The names of the three types are in
@@ -10,14 +11,11 @@ struct CostumeEditParam {
     // Colour of one line of db::CostumeEditInfo::mColors, sizeof 0x14.
     struct ColorEditParam {
         // Inlined in 0x804D16FC, like the next one.
-        ColorEditParam() : mUnk00(-1), mUnk02(0), mUnk04(-1.0f), mUnk08(1.0f), mUnk0C(1.0f), mUnk10(-1.0f) {}
+        ColorEditParam() : mColorNo(-1), mEffectNo(0), mColor(-1.0f, 1.0f, 1.0f, -1.0f) {}
 
-        short mUnk00;  // +0x00, -1
-        short mUnk02;  // +0x02, 0
-        float mUnk04;  // +0x04, -1
-        float mUnk08;  // +0x08, 1
-        float mUnk0C;  // +0x0C, 1
-        float mUnk10;  // +0x10, -1
+        short mColorNo;     // +0x00, number of the palette; negative: the colour of the file
+        short mEffectNo;    // +0x02, db::ColorPalette::mNo
+        atn::Color mColor;  // +0x04
     };
 
     CostumeEditParam() : mOptions(-1), mUnk284(0) {}

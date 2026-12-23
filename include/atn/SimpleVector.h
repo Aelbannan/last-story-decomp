@@ -24,6 +24,11 @@ template <typename T>
 class SimpleVector : public SimpleVectorBase {
 public:
     SimpleVector() : mData(0) {}
+    // Inlined in 0x80214BF4 and 0x802137DC.
+    explicit SimpleVector(unsigned int capacity) : mData(0) {
+        resize(capacity);
+        mSize = 0;
+    }
     // Inlined at 0x805553D8.
     SimpleVector(const SimpleVector& other) : mData(0) {
         resize(other.size());

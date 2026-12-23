@@ -1,9 +1,183 @@
 #include "db/CharaParam.h"
 
+#include <std/basic_string.h>
+#include <stdio.h>
+#include <string.h>
+#include <wchar.h>
+
+#include "MemoryTag.h"
+#include "SpecialEnemyBase.h"
+#include "atn/Csv.h"
+#include "atn/File.h"
+#include "atn/Font.h"
+#include "atn/StringUtil.h"
+
 // Reads /boot/chara_id_table_xx.u16 (0x80208BE8). The file name is descriptive.
+static const char* const sFileName = "/boot/chara_id_table_xx.u16";
 
 static CharaIdTable* sCharaIds;
 static unsigned int sCharaIdNum;
+static wchar_t* sTextBuffer;
+static char* sNameBuffer;
+
+extern "C" {
+
+// Kind of an id name, 0 for a player character.
+int fn_80208748(const char* name) {
+    if (strncmp(name, "np", 2) == 0 || strncmp(name, "an", 2) == 0) {
+        return 1;
+    }
+    if (strncmp(name, "em", 2) == 0) {
+        return 2;
+    }
+    if (strncmp(name, "fr", 2) == 0) {
+        return 3;
+    }
+    return strncmp(name, "pc", 2) != 0 ? 5 : 0;
+}
+
+// Is used without the font and converts nothing.
+std::string fn_80208814(const std::wstring& text) { return std::string(""); }
+
+// Converts a cell to Shift-JIS and returns the length.
+int fn_802088A4(char* dest, const wchar_t* text, int size) {
+    if (atn::Font::instance_ != 0) {
+        return atn::Font::instance_->ConvertSjis(dest, text, size);
+    }
+    std::string sjis = fn_80208814(text);
+    strcpy(dest, sjis.c_str());
+    return strlen(dest);
+}
+
+int fn_802089C4(const wchar_t** text, const wchar_t* cell, wchar_t* buffer, int position) {
+    *text = buffer + position;
+    wcsncpy(buffer + position, cell, 0x100);
+    int length = wcslen(*text) + 1;
+    if (length % 2 == 1) {
+        length++;
+    }
+    return position + length;
+}
+
+// The same for a Shift-JIS text of a wide cell.
+int fn_80208A3C(const char** text, const wchar_t* cell, char* buffer, int position) {
+    char* dest = buffer + position;
+    *text = dest;
+    fn_802088A4(dest, cell, 0x100);
+    int length = strlen(*text) + 1;
+    if (length % 2 == 1) {
+        length++;
+    }
+    return position + length;
+}
+
+int fn_80208B70(const char** text, const char* cell, char* buffer, int position) {
+    char* dest = buffer + position;
+    *text = dest;
+    strcpy(dest, cell);
+    int length = strlen(*text) + 1;
+    if (length % 2 == 1) {
+        length++;
+    }
+    return position + length;
+}
+
+void fn_80208BE0() { fn_80208BE8(sFileName); }
+
+void fn_80208BE8(const char* fileName) {
+    unsigned int size = 0;
+    char* data = atn::FileReadBuffer(fileName, size, false);
+    atn::CsvU csv((wchar_t*)data, size / 2);
+    int num = 0;
+    int textSize = 0;
+    int nameSize = 0;
+    char buffer[0x100];
+    while (csv.NextLine()) {
+        if (wcscmp(csv.GetNextCell(), L"") != 0) {
+            continue;
+        }
+        char name[0x20];
+        fn_802088A4(name, csv.GetNextCell(), sizeof(name));
+        if (strcmp(name, "") == 0) {
+            continue;
+        }
+        num++;
+        textSize += wcslen(csv.GetNextCell()) + 2;
+        textSize += wcslen(csv.GetNextCell()) + 2;
+        fn_802088A4(buffer, csv.GetNextCell(), sizeof(buffer));
+        nameSize += strlen(buffer) + 2;
+        fn_802088A4(buffer, csv.GetNextCell(), sizeof(buffer));
+        nameSize += strlen(buffer) + 2;
+        fn_802088A4(buffer, csv.GetNextCell(), sizeof(buffer));
+        nameSize += strlen(buffer) + 2;
+        fn_802088A4(buffer, csv.GetNextCell(), sizeof(buffer));
+        nameSize += strlen(buffer) + 2;
+        fn_802088A4(buffer, csv.GetNextCell(), sizeof(buffer));
+        nameSize += strlen(buffer) + 2;
+        fn_802088A4(buffer, csv.GetNextCell(), sizeof(buffer));
+        nameSize += strlen(buffer) + 2;
+        fn_802088A4(buffer, csv.GetNextCell(), sizeof(buffer));
+        fn_802088A4(buffer, csv.GetNextCell(), sizeof(buffer));
+        nameSize += strlen(buffer) + 2;
+    }
+    sCharaIds = new (MEMORY_TAG_3, "", "", 0) CharaIdTable[num];
+    sCharaIdNum = num;
+    csv.SetData((wchar_t*)data, size / 2);
+    sTextBuffer = new (MEMORY_TAG_3, "", "", 0) wchar_t[textSize];
+    sNameBuffer = new (MEMORY_TAG_3, "", "", 0) char[nameSize];
+
+    textSize = 0;
+    nameSize = 0;
+    int index = 0;
+    while (csv.NextLine()) {
+        if (wcscmp(csv.GetNextCell(), L"") != 0) {
+            continue;
+        }
+        const wchar_t* id = csv.GetNextCell();
+        if (id[0] == 0) {
+            continue;
+        }
+        CharaIdTable& table = sCharaIds[index];
+        table.mCharaId = fn_80209184(id);
+        textSize = fn_802089C4(&table.mName, csv.GetNextCell(), sTextBuffer, textSize);
+        textSize = fn_802089C4(&table.mShortName, csv.GetNextCell(), sTextBuffer, textSize);
+        if (atn::fn_8006BA30() != 0) {
+            table.mShortName = table.mName;
+        }
+        nameSize = fn_80208A3C(&table.mUnk0C, csv.GetNextCell(), sNameBuffer, nameSize);
+        nameSize = fn_80208A3C(&table.mUnk10, csv.GetNextCell(), sNameBuffer, nameSize);
+        nameSize = fn_80208A3C(&table.mParamName, csv.GetNextCell(), sNameBuffer, nameSize);
+        nameSize = fn_80208A3C(&table.mUnk18, csv.GetNextCell(), sNameBuffer, nameSize);
+        nameSize = fn_80208A3C(&table.mUnk1C, csv.GetNextCell(), sNameBuffer, nameSize);
+        nameSize = fn_80208A3C(&table.mUnk20, csv.GetNextCell(), sNameBuffer, nameSize);
+        fn_802088A4(buffer, csv.GetNextCell(), 0x40);
+        table.mUnk24 = SpecialEnemyBase::fn_805A52F8(buffer);
+        nameSize = fn_80208A3C(&table.mUnk28, csv.GetNextCell(), sNameBuffer, nameSize);
+        table.mUnk2C = atn::atoi(csv.GetNextCell());
+        index++;
+    }
+    atn::FileFreeBuffer(data, false);
+}
+
+int fn_80209120(const char* name) {
+    int id = 0;
+    if (name != 0 && strlen(name) > 7) {
+        id = atn::atoi(name + 2) * 100;
+        id += atn::atoi(name + 7);
+    }
+    return id;
+}
+
+int fn_80209184(const wchar_t* name) {
+    int id = 0;
+    if (name != 0 && wcslen(name) > 7) {
+        id = atn::atoi(name + 2) * 100;
+        id += atn::atoi(name + 7);
+    }
+    return id;
+}
+
+}  // extern "C"
 
 const CharaIdTable* fn_802091E8(int playerType) {
     return db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(playerType));
@@ -26,6 +200,15 @@ const CharaIdTable* GetCharaIdTableFromIndex(int index) {
     }
     return &sCharaIds[index];
 }
+
+}  // namespace db
+
+extern "C" bool fn_802092C0(char* path, const char* name) {
+    sprintf(path, "/data/character/%s.chr", name);
+    return true;
+}
+
+namespace db {
 
 int GetCharaIdTableSize() { return sCharaIdNum; }
 

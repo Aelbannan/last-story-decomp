@@ -4,6 +4,7 @@
 
 #include "CostumeEditParam.h"
 #include "Inventory.h"
+#include "atn/Color.h"
 #include "atn/ModelBase.h"
 #include "atn/static_string.h"
 
@@ -12,22 +13,22 @@ namespace db {
 // Part of a model that can be switched off, sizeof 0x44. The names of this type and of CostumeEditInfo with its
 // two types are in LastWorld_tools.rso; the names of the members are descriptive.
 struct OptionInfo {
-    atn::static_string<32, char> mUnk00;  // +0x00
-    atn::static_string<32, char> mParts;  // +0x20, name of the part in the model
-    int mUnk40;                           // +0x40, 0: it can not be shown
+    atn::static_string<32, char> mName;  // +0x00, column 2, its checksum is in option_parts.csv
+    atn::static_string<32, char> mParts;  // +0x20, column 3, name of the part in the model
+    int mVisible;                         // +0x40, column 4; set from pc_set_%c_level.csv by 0x8020DE0C
 };
 
 // Content of a file in /database/cosedit, sizeof 0x10E0 (0x80564344). Read by 0x8020C5D4.
 struct CostumeEditInfo {
     // Line "color" of the file, sizeof 0x54.
     struct ColorInfo {
-        atn::static_string<32, char> mUnk00;  // +0x00
-        atn::static_string<32, char> mUnk20;  // +0x20
-        float mUnk40[4];                      // +0x40
-        signed char mUnk50;                   // +0x50, 0 "R", 1 "G", 2 all others
-        signed char mUnk51;                   // +0x51
-        signed char mUnk52;                   // +0x52
-        signed char mUnk53;                   // +0x53
+        atn::static_string<32, char> mTexture;  // +0x00
+        atn::static_string<32, char> mMask;     // +0x20
+        atn::Color mColor;                      // +0x40
+        signed char mChannel;                   // +0x50, 0 "R", 1 "G", 2 all others
+        signed char mCategory;                  // +0x51, index of one of eight letters, or -1
+        signed char mUnk52;                     // +0x52, 0, 1 or 2
+        bool mEnabled;                          // +0x53
     };
 
     // Material that some of the parts hide, sizeof 0x64.
@@ -48,13 +49,5 @@ struct CostumeEditInfo {
 };
 
 }  // namespace db
-
-// Functions of src/unk/unk_8020C5D4.cpp and of the code before it.
-extern "C" {
-void fn_8020C4C8(const Inventory::UnkD380* colors, const db::CostumeEditInfo* info, CostumeEditParam* param);
-void fn_8020C5D4(db::CostumeEditInfo* info, const char* text, unsigned int size);  // reads the file
-void fn_8020CC64(atn::ModelBase* model, const db::CostumeEditInfo* info, const CostumeEditParam* param);
-void fn_8020DE0C(db::CostumeEditInfo* info, const char* name);  // sets OptionInfo::mUnk40 for a piece of armor
-}
 
 #endif  // DB_COSTUMEEDITINFO_H

@@ -49,7 +49,7 @@ struct CharaParam : public CharaParamBase {
 struct CharaIdTable {
     int mCharaId;               // +0x00, "xxNNN_NN": NNN * 100 + NN (0x80209184)
     const wchar_t* mName;       // +0x04
-    const wchar_t* mShortName;  // +0x08, same as mName if the column is empty
+    const wchar_t* mShortName;  // +0x08, replaced by mName unless the language is Japanese
     const char* mUnk0C;         // +0x0C
     const char* mUnk10;         // +0x10
     const char* mParamName;     // +0x14, name for db::GetCharaParam (0x8020A888)
@@ -77,7 +77,7 @@ struct PlayerSkillParam {
 
 // Record of hate_param.csv, sizeof 0x6C. Parser 0x8020FDEC. The name is descriptive.
 struct HateParam {
-    HateParam() {}
+    HateParam();  // 0x8021021C
 
     int mUnk00;    // +0x00
     int mUnk04;    // +0x04
@@ -155,17 +155,46 @@ struct MotionSpeed {
     float mSpeed;           // +0x04
 };
 
+// Hits of an attack motion, sizeof 0x58. The type name is descriptive.
+struct MotionAttack {
+    unsigned int mNameCrc;  // +0x00
+    int mCount;             // +0x04, number of hits
+    float mStart[4];        // +0x08, first frame of each hit
+    float mEnd[4];          // +0x18, last frame of each hit
+    int mUnk28[4];          // +0x28
+    int mUnk38[4];          // +0x38, motion number of db::GetMotionIdFromMotionName or -1
+    int mUnk48[4];          // +0x48, the same
+};
+
 int GetPlayerTypeFromCharaId(int id);                      // 0x80219558, -1 if it is no player character
 
 }  // namespace db
 
 extern "C" {
+int fn_802089C4(const wchar_t** text, const wchar_t* cell, wchar_t* buffer, int position);  // see db/Skill.h
+void fn_80204958();                                              // reads /boot/ai_table.csv
+void fn_80209300();                                              // reads /boot/chara_motion_param.csv
+const db::MotionAttack* fn_802097C4(const char* motionName);     // 0 if there is none
 const db::MotionSpeed* fn_802096A8(const char* motionName);      // 0 if there is none
+int fn_80208748(const char* name);                               // kind of an id name: 1 "np", "an", 2 "em", 3 "fr", 0 "pc", 5
+int fn_802088A4(char* dest, const wchar_t* text, int size);      // converts to Shift-JIS, returns the length
+int fn_80208A3C(const char** text, const wchar_t* cell, char* buffer, int position);  // like 0x802089C4 of db/Skill.h
+int fn_80208B70(const char** text, const char* cell, char* buffer, int position);     // the same without converting
+void fn_80208BE0();                                              // reads /boot/chara_id_table_xx.u16
+void fn_80208BE8(const char* fileName);
+int fn_80209120(const char* name);                               // id of "xxNNN_NN": NNN * 100 + NN
+int fn_80209184(const wchar_t* name);
+bool fn_802092C0(char* path, const char* name);                  // path of the character file
 const CharaIdTable* fn_802091E8(int playerType);                 // 0 if there is none
+void fn_80209960();                                              // reads /boot/chara_param.csv
 const CharaParam* fn_8020A888(int playerType);                   // 0 if there is none
 const HateParam* fn_80210220(int number);                        // the first record if there is none
 const AiParam* fn_80204E04(int category, int number);            // 0 if there is none
 const PlayerSkillParam* fn_80219160(int playerType, int level);  // 0 if there is none
+const PlayerSkillParam* fn_80219074(const CharaTask* chara);     // the same for the type and level of the character
+int fn_8021921C(const CharaTask* chara, int index);              // id of PlayerSkillParam::mSkills at its level, or 0
+void fn_80218BD4();                                              // reads /boot/player_param.csv
+void fn_8020FDEC();                                              // reads /boot/hate_param.csv
 const db::Skill* fn_80219344(const CharaTask* chara, int index);  // of PlayerSkillParam::mSkills at its level, or 0
 }
 

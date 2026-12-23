@@ -242,7 +242,7 @@ static void fn_8057666C(Event::Sequence* sequence) {
         Event::Cut* cut = sequence->GetCut(i);
         for (int j = 0; j < cut->GetSectionCount(); j++) {
             Event::Section* section = cut->GetSection(j);
-            for (int k = 0; k < section->GetChannelNum(); k++) {
+            for (int k = 0; k < section->GetChannelCount(); k++) {
                 Event::Channel* channel = section->GetChannel(k);
                 for (int l = 0; l < channel->GetActionCount(); l++) {
                     fn_80576404(channel->GetAction(l));

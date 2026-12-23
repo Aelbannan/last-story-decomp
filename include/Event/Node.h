@@ -6,9 +6,6 @@
 
 #include <string.h>
 
-// Empty text for a pointer that is not set. The name is unknown; 0x80220168 uses it too.
-extern "C" char lbl_8087EF00[1];
-
 namespace Event {
 
 class NodeOwnedPtr {
@@ -41,11 +38,12 @@ public:
         }
     }
 
-    // Inlined in 0x8036BAA0; the name is descriptive.
-    const char* GetText() const { return mPtr != 0 ? mPtr : lbl_8087EF00; }
+    const char* c_str() const { return mPtr != 0 ? mPtr : &nullChar_; }
 
 private:
     char* mPtr;
+
+    static const char nullChar_;  // 0x8087EF00
 };
 
 // Common base of Sequence, Cut, Channel, Section, Label and Action, sizeof 0x8 (destructor 0x80537784).
@@ -55,7 +53,7 @@ public:
     virtual ~Node() {}
 
     void SetName(const char* name) { mName.Set(name); }
-    const char* GetName() const { return mName.GetText(); }  // 0x8036BAA0
+    const char* GetName() const { return mName.c_str(); }  // weak at 0x80222A24
 
 private:
     NodeOwnedPtr mName;  // +0x04

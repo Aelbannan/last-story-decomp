@@ -1,11 +1,69 @@
 #include "db/CharaParam.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+#include "CharaTask.h"
+#include "Config.h"
+#include "MemoryTag.h"
+#include "atn/Csv.h"
+#include "atn/Loader.h"
 #include "db/Growth.h"
 
 // Reads /boot/player_param.csv (0x80218BD4). The file name is descriptive.
+static const char* const sFileName = "/boot/player_param.csv";
+static const char* const sDemoFileName = "/boot/player_param_demo.csv";
 
 enum { NUM_PLAYER_TYPES = 7, NUM_LEVELS = 32 };
 
 static PlayerSkillParam* sPlayerParams;
+
+extern "C" void fn_80218BD4() {
+    int size;
+    char* data = atn::Loader::sInstance->ReadFile(Config::instance_->mUnk194 != 0 ? sDemoFileName : sFileName, &size, 0x20);
+    sPlayerParams = new (MEMORY_TAG_3, "", "", 0) PlayerSkillParam[NUM_PLAYER_TYPES * NUM_LEVELS];
+    atn::Csv csv(data, size);
+    while (csv.NextLine()) {
+        if (strcmp(csv.GetNextCell(), "begin") != 0 || strcmp(csv.GetNextCell(), "skill") != 0) {
+            continue;
+        }
+        int playerType = atoi(csv.GetNextCell());
+        int index = 0;
+        while (csv.NextLine() && index < NUM_LEVELS) {
+            const char* cell = csv.GetNextCell();
+            if (strcmp(cell, "end") == 0) {
+                break;
+            }
+            if (cell[0] != '\0') {
+                continue;
+            }
+            int level = atoi(csv.GetNextCell());
+            int growth = atoi(csv.GetNextCell());
+            int slot = atoi(csv.GetNextCell());
+            if (growth <= 0) {
+                continue;
+            }
+            int first = playerType * NUM_LEVELS;
+            if (sPlayerParams[first + index].mLevel < level) {
+                index++;
+            }
+            for (int i = index; i < NUM_LEVELS; i++) {
+                PlayerSkillParam& param = sPlayerParams[first + i];
+                param.mPlayerType = playerType;
+                param.mLevel = level;
+                param.mLearned[growth] = 1;
+                param.mSkills[slot] = growth;
+            }
+        }
+    }
+    atn::Loader::sInstance->FreeFile(data);
+}
+
+const PlayerSkillParam* fn_80219074(const CharaTask* chara) {
+    int playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
+    int level = chara->mStatus.mUnk28.mUnk78;
+    return fn_80219160(playerType, level);
+}
 
 const PlayerSkillParam* fn_80219160(int playerType, int level) {
     if (playerType < 0 || playerType >= NUM_PLAYER_TYPES) {
@@ -22,6 +80,28 @@ const PlayerSkillParam* fn_80219160(int playerType, int level) {
         }
     }
     return result;
+}
+
+int fn_8021921C(const CharaTask* chara, int index) {
+    if (chara == 0) {
+        return 0;
+    }
+    const PlayerSkillParam* param = fn_80219074(chara);
+    if (param != 0) {
+        return fn_8021AF98(param->mSkills[index]);
+    }
+    return 0;
+}
+
+const db::Skill* fn_80219344(const CharaTask* chara, int index) {
+    if (chara == 0) {
+        return 0;
+    }
+    const PlayerSkillParam* param = fn_80219074(chara);
+    if (param != 0) {
+        return fn_8021AFF4(param->mSkills[index]);
+    }
+    return 0;
 }
 
 namespace db {

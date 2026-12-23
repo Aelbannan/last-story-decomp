@@ -49,6 +49,14 @@ public:
     }
 };
 
+// Result of the postfix increment for iterators whose value stays valid after the increment (0x80205BE8).
+template <class I, class V, class R>
+inline I operator++(iterator_facade<I, V, R>& i, int) {
+    I tmp(*static_cast<I*>(&i));
+    ++i;
+    return tmp;
+}
+
 template <class I1, class V1, class R1, class I2, class V2, class R2>
 inline bool operator==(const iterator_facade<I1, V1, R1>& lhs, const iterator_facade<I2, V2, R2>& rhs) {
     return iterator_core_access::equal(*static_cast<const I1*>(&lhs), *static_cast<const I2*>(&rhs));

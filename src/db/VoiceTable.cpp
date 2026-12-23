@@ -1,9 +1,41 @@
 #include "db/VoiceTable.h"
 
+#include <std/basic_string.h>
 #include <stdlib.h>
 #include <string.h>
 
-// Reads /boot/voice_table.csv (0x8021F47C). The file name is descriptive.
+// Reads /boot/voice_table.csv (0x8021F47C, not written: it collects the texts in a std::map from their CRC). The file
+// name is descriptive.
+
+static VoiceTable* sVoiceTables;
+static int sVoiceTableNum;
+
+// Number in the name of a character: all digits without the "_". Inlined in 0x8021F47C and 0x8021FC00, the name is
+// descriptive.
+static int GetNumber(const char* name) {
+    if (name == 0 || strlen(name) <= 2) {
+        return -1;
+    }
+    std::string text(name + 2);
+    while (true) {
+        std::string::size_type position = text.find("_");
+        if (position == std::string::npos) {
+            break;
+        }
+        text.replace(position, 1, 0, 0);  // stands for erase(position, 1), which std/basic_string.h does not have
+    }
+    return atoi(text.c_str());
+}
+
+const VoiceTable* fn_8021FC00(const char* name) {
+    int number = GetNumber(name);
+    for (int i = 0; i < sVoiceTableNum; i++) {
+        if (number == sVoiceTables[i].mId) {
+            return &sVoiceTables[i];
+        }
+    }
+    return 0;
+}
 
 int VoiceTable::fn_8021FFB0(int index) const {
     if (index < 0 || UNK_NUM <= index) {

@@ -29,6 +29,8 @@ public:
         SetData(str, len);
     }
 
+    ~CsvBase() {}  // the name is in LastWorld_tools.rso; inlined in 0x80219C30 and all other users
+
     // <c,9,13,34>: 0x8004476C
     virtual void SetData(const T* str, unsigned int len) {
         mString = str;
@@ -67,13 +69,13 @@ public:
 // GetNextCell 0x8005B710, NextLine 0x8005B8F8, SetTrimStr 0x8005B9AC.
 class CsvU : public CsvBase<wchar_t, ',', '\r', '"'> {
 public:
-    CsvU() { SetTrimStr(L" \t"); }  // inlined in 0x8052293C
+    CsvU() { SetTrimStr(L" \t"); }  // inlined in 0x8021AAB8
     CsvU(const wchar_t* str, unsigned int len)
         : CsvBase<wchar_t, ',', '\r', '"'>(len != 0 ? str + 1 : str, len != 0 ? len - 1 : len) {
         SetTrimStr(L" \t");
     }
 
-    // 0x8011BB90
+    // 0x8011BB90, inlined in 0x80211244 and 0x80219C30
     virtual void SetData(const wchar_t* str, unsigned int len) {
         mString = len != 0 ? str + 1 : str;
         mLength = len != 0 ? len - 1 : len;
@@ -85,6 +87,12 @@ public:
 class CsvTab : public CsvBase<char, '\t', '\r', '"'> {
 public:
     CsvTab(const char* str, unsigned int len) : CsvBase<char, '\t', '\r', '"'>(str, len) { SetTrimStr(" "); }
+};
+
+// Cell with several values between '|', used by 0x802078C4. The name is in the typeinfo of the vtable.
+class CsvPipe : public CsvBase<char, '|', '\r', '"'> {
+public:
+    CsvPipe(const char* str, unsigned int len) : CsvBase<char, '|', '\r', '"'>(str, len) { SetTrimStr(" \t"); }
 };
 
 // Tab-separated UTF-16 text with a byte order mark (inlined at 0x803B93A0).

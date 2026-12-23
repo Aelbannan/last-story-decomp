@@ -1,0 +1,312 @@
+#include "db/MapLink.h"
+
+#include <string.h>
+#include <wchar.h>
+
+#include "MemoryTag.h"
+#include "atn/Csv.h"
+#include "atn/Loader.h"
+#include "atn/SimpleVector.h"
+#include "atn/StringUtil.h"
+#include "db/MapTable.h"
+
+// The file name is descriptive.
+
+namespace db {
+
+// Line of maplink_jump.csv, sizeof 0x78. Constructor 0x80216440.
+struct MapLinkJumpLine {
+    MapLinkJumpLine() : mSceneNo(0), mFlag(0) { memset(mIndices, 0, sizeof(mIndices)); }
+
+    int mSceneNo;        // +0x00, ascending
+    int mFlag;           // +0x04
+    short mIndices[56];  // +0x08, of sJumps for each place
+};
+
+// Line of maplink_disp.csv, sizeof 0x78. Constructor 0x802164A0.
+struct MapLinkDispLine {
+    MapLinkDispLine() : mSceneNo(0), mFlag(0) { memset(mIndices, 0, sizeof(mIndices)); }
+
+    int mSceneNo;        // +0x00, ascending
+    int mFlag;           // +0x04
+    short mIndices[56];  // +0x08, of sDisps for each place
+};
+
+// Line of maplink_name_xx.u16, sizeof 0x88. Constructor 0x80216500.
+struct MapLinkName {
+    MapLinkName() : mId(0) { memset(mName, 0, sizeof(mName)); }
+
+    int mId;            // +0x00
+    wchar_t mName[64];  // +0x04
+    int mUnk84;         // +0x84
+};
+
+}  // namespace db
+
+static const char* const sJumpFileName = "/boot/maplink_jump.csv";
+static const char* const sDispFileName = "/boot/maplink_disp.csv";
+static const char* const sNameFileName = "/boot/maplink_name_xx.u16";
+
+static db::MapLinkJumpLine* sJumpLines;
+static int sJumpLineNum;
+static db::MapLinkDispLine* sDispLines;
+static int sDispLineNum;
+static db::MapLinkName* sNames;
+static int sNameNum;
+
+static atn::SimpleVector<int> sIds;
+static atn::SimpleVector<db::MapLinkJump> sJumps;
+static atn::SimpleVector<db::MapLinkDisp> sDisps;
+
+// Index of an element, or -1.
+template <typename T>
+static inline int FindIndex(const atn::SimpleVector<T>& list, const T& value) {
+    int index = -1;
+    for (unsigned int i = 0; i < list.size(); i++) {
+        if (list[i] == value) {
+            index = i;
+            break;
+        }
+    }
+    return index;
+}
+
+// The last line whose scene is not behind sceneNo; of the lines of the same scene the one with this flag, otherwise the
+// first one.
+template <typename T>
+const T* FindMapLinkLine(int sceneNo, int flag, const T* lines, int num) {
+    int last = -1;
+    int count = 0;
+    for (int i = 1; i < num; i++) {
+        if (sceneNo < lines[i].mSceneNo) {
+            last = i - 1;
+            break;
+        }
+    }
+    if (last < 0) {
+        last = num - 1;
+    }
+    for (int i = last; i >= 0; i--) {
+        if (lines[i].mSceneNo != lines[last].mSceneNo) {
+            break;
+        }
+        count++;
+    }
+    int first = last - (count - 1);
+    if (first >= 0) {
+        for (int i = 0; i < count; i++) {
+            if (lines[first + i].mFlag == flag) {
+                first += i;
+                break;
+            }
+        }
+        return &lines[first];
+    }
+    return 0;
+}
+
+extern "C" {
+
+void fn_802150F0() {
+    atn::Csv csv;
+    int size;
+    if (sJumpLines == 0) {
+        char* data = atn::Loader::GetInstance()->ReadFile(sJumpFileName, &size, 0x20);
+        csv.SetData(data, size);
+        for (int i = 0; i < 3; i++) {
+            csv.NextLine();
+        }
+        csv.GetNextCell();
+        csv.GetNextCell();
+        const char* cell;
+        do {
+            cell = csv.GetNextCell();
+            sIds.push_back(atn::atoi(cell));
+        } while (cell[0] != 0);
+        while (csv.NextLine()) {
+            char c = csv.GetNextCell()[0];
+            if (c != ';' && c != '#' && c != 0) {
+                sJumpLineNum++;
+            }
+        }
+        sJumpLines = new (MEMORY_TAG_1, "", "", 0) db::MapLinkJumpLine[sJumpLineNum];
+
+        csv.SetData(data, size);
+        csv.NextLine();
+        csv.NextLine();
+        csv.NextLine();
+        int index = 0;
+        while (csv.NextLine()) {
+            char c = csv.GetNextCell()[0];
+            if (c != ';' && c != '#' && c != 0) {
+                db::MapLinkJumpLine* line = &sJumpLines[index];
+                line->mSceneNo = atn::atoi(csv.GetCell());
+                line->mFlag = atn::atoi(csv.GetNextCell());
+                for (int i = 0;; i++) {
+                    const char* cell = csv.GetNextCell();
+                    if (cell[0] == 0) {
+                        break;
+                    }
+                    db::MapLinkJump jump;
+                    int mapType;
+                    int mapNo;
+                    int subNo;
+                    if (db::GetMapIdFromName(cell, mapType, mapNo, subNo)) {
+                        jump.mMapType = mapType;
+                        jump.mMapNo = mapNo;
+                        jump.mSubNo = subNo;
+                        const char* point = strchr(cell, ':');
+                        if (point != 0) {
+                            jump.mPoint = atn::atoi(point + 1);
+                        }
+                        int no = FindIndex(sJumps, jump);
+                        if (no < 0) {
+                            no = sJumps.size();
+                            sJumps.push_back(jump);
+                        }
+                        line->mIndices[i] = no;
+                    }
+                }
+                index++;
+            }
+        }
+        atn::Loader::GetInstance()->FreeFile(data);
+    }
+    if (sDispLines == 0) {
+        char* data = atn::Loader::GetInstance()->ReadFile(sDispFileName, &size, 0x20);
+        csv.SetData(data, size);
+        for (int i = 0; i < 3; i++) {
+            csv.NextLine();
+        }
+        while (csv.NextLine()) {
+            char c = csv.GetNextCell()[0];
+            if (c != ';' && c != '#' && c != 0) {
+                sDispLineNum++;
+            }
+        }
+        sDispLines = new (MEMORY_TAG_1, "", "", 0) db::MapLinkDispLine[sDispLineNum];
+
+        csv.SetData(data, size);
+        csv.NextLine();
+        csv.NextLine();
+        csv.NextLine();
+        int index = 0;
+        while (csv.NextLine()) {
+            char c = csv.GetNextCell()[0];
+            if (c != ';' && c != '#' && c != 0) {
+                db::MapLinkDispLine* line = &sDispLines[index];
+                line->mSceneNo = atn::atoi(csv.GetCell());
+                line->mFlag = atn::atoi(csv.GetNextCell());
+                for (int i = 0;; i++) {
+                    const char* cell = csv.GetNextCell();
+                    if (cell[0] == 0) {
+                        break;
+                    }
+                    db::MapLinkDisp disp;
+                    disp.mState = atn::atoi(cell);
+                    disp.mIsBold = strstr(cell, "bold") != 0;
+                    int no = FindIndex(sDisps, disp);
+                    if (no < 0) {
+                        no = sDisps.size();
+                        sDisps.push_back(disp);
+                    }
+                    line->mIndices[i] = no;
+                }
+                index++;
+            }
+        }
+        atn::Loader::GetInstance()->FreeFile(data);
+    }
+    if (sNames == 0) {
+        atn::CsvU csv;
+        wchar_t* data = (wchar_t*)atn::Loader::GetInstance()->ReadFile(sNameFileName, &size, 0x20);
+        csv.SetData(data, size / 2);
+        while (csv.NextLine()) {
+            int c = csv.GetNextCell()[0];
+            if (c != L';' && c != L'#' && c != 0) {
+                sNameNum++;
+            }
+        }
+        sNames = new (MEMORY_TAG_1, "", "", 0) db::MapLinkName[sNameNum];
+
+        csv.SetData(data, size / 2);
+        int index = 0;
+        while (csv.NextLine()) {
+            int c = csv.GetNextCell()[0];
+            if (c != L';' && c != L'#' && c != 0) {
+                db::MapLinkName* name = &sNames[index];
+                name->mId = atn::atoi(csv.GetCell());
+                wcscpy(name->mName, csv.GetNextCell());
+                csv.GetNextCell();
+                name->mUnk84 = atn::atoi(csv.GetNextCell());
+                index++;
+            }
+        }
+        atn::Loader::GetInstance()->FreeFile(data);
+    }
+}
+
+const db::MapLinkJump* fn_80216544(int id, int sceneNo, int flag) {
+    int index = -1;
+    for (int i = 0; i < (int)sIds.size(); i++) {
+        if (id == sIds[i]) {
+            index = i;
+            break;
+        }
+    }
+    if (index >= 0) {
+        const db::MapLinkJumpLine* line = FindMapLinkLine(sceneNo, flag, sJumpLines, sJumpLineNum);
+        if (line != 0) {
+            return &sJumps[line->mIndices[index]];
+        }
+        return &sJumps[sJumpLines[0].mIndices[index]];
+    }
+    return 0;
+}
+
+const db::MapLinkDisp* fn_80216700(int id, int sceneNo, int flag) {
+    int index = -1;
+    for (int i = 0; i < (int)sIds.size(); i++) {
+        if (id == sIds[i]) {
+            index = i;
+            break;
+        }
+    }
+    if (index >= 0) {
+        const db::MapLinkDispLine* line = FindMapLinkLine(sceneNo, flag, sDispLines, sDispLineNum);
+        if (line != 0) {
+            return &sDisps[line->mIndices[index]];
+        }
+        return &sDisps[sDispLines[0].mIndices[index]];
+    }
+    return 0;
+}
+
+const wchar_t* fn_802168BC(int id) {
+    for (int i = 0; i < sNameNum; i++) {
+        if (id == sNames[i].mId) {
+            return sNames[i].mName;
+        }
+    }
+    return 0;
+}
+
+int fn_80216908(int id) {
+    for (int i = 0; i < sNameNum; i++) {
+        if (id == sNames[i].mId) {
+            return sNames[i].mUnk84;
+        }
+    }
+    return 0;
+}
+
+int fn_80216954(int index) {
+    if (index < 0 || (int)sIds.size() <= index) {
+        return -1;
+    }
+    return sIds[index];
+}
+
+int fn_80216988() { return sIds.size(); }
+
+}  // extern "C"

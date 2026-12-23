@@ -26,7 +26,7 @@ public:
     }
 
     // Inlined in 0x80206F44.
-    static_string& operator=(const static_string& other) { return *this = other.mText; }
+    static_string& operator=(const static_string& other) { return *this = other.c_str(); }
 
     // Inlined in 0x80444828.
     bool operator==(const static_string& other) const {
@@ -35,8 +35,14 @@ public:
         return text[length] == 0 && std::equal(mText, mText + length, text);
     }
 
-    // Name from LastWorld_tools.rso; inlined in 0x8047E5DC.
-    void clear() { mText[0] = 0; }
+    void clear() { mText[0] = 0; }  // name from LastWorld_tools.rso; inlined in 0x8047E5DC and 0x80210ACC
+    // Inlined in 0x80210ACC.
+    bool operator==(const C* text) const {
+        size_t length = strlen(mText);
+        return text[length] == 0 && std::equal(mText, mText + length, text);
+    }
+
+
     const C* c_str() const { return mText; }
 
 private:

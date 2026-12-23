@@ -38,6 +38,8 @@ const TreasureTable* GetTreasureTable(int id);  // 0x8021E444
 extern "C" {
 int fn_8021E5A4(const TreasureTable* table, unsigned int flags);  // draws an item
 int fn_8021E48C(int id, unsigned int flags);                      // the same by number, -1 if there is no such table
+int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);  // the same, stores what was drawn; 0 if nothing
+void fn_8021E0B0();                                               // reads /boot/treasure_box_table.csv
 }
 
 #endif  // DB_TREASURETABLE_H

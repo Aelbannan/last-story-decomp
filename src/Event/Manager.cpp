@@ -85,7 +85,6 @@ void fn_80360780(EnvSeManager* manager, int clear, unsigned int bits, int frame)
 void fn_803606CC(EnvSeManager* manager, int clear, unsigned int bits, int frame);
 void fn_800DAA3C(Unk8087F008*, int);
 void fn_8007A154(LightList* list, int index);
-void fn_80221F54(Event::Manager::Unk1DFC* debug, int page);
 void fn_8054FAD8(Event::Sequence* sequence);
 extern const atn::Vector2 lbl_807C7028;  // (0, 0)
 extern Unk8087F008* lbl_8087F008;
@@ -1694,7 +1693,7 @@ void PostSequence::LoopExecute() {
 void Manager::Draw() {
     if (mSequence != 0) {
         if (mDebugInfoDisplay != 0) {
-            fn_80221F54(&mUnk1DFC, mUnk1E74);
+            mUnk1DFC.Draw(mUnk1E74);
         }
         if (mUnk1A48 != mDebugInfoDisplay) {
             if (mUnk1A48 != 0 && mDebugInfoDisplay == 0) {

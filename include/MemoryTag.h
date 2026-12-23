@@ -14,6 +14,7 @@ enum MemoryTag {
     MEMORY_TAG_7 = 7,
     MEMORY_TAG_8 = 8,
     MEMORY_TAG_10 = 10,
+    MEMORY_TAG_11 = 11,
     MEMORY_TAG_12 = 12
 };
 

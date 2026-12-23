@@ -3,8 +3,6 @@
 #define ATN_JOIN(a, b) a##b
 
 extern "C" void ATN_JOIN(__dt, __Q23atn10LoadHandleFv)(MP::TextPose*, int);
-extern "C" void fn_8020C07C(MP::TextSlot*, int);
-extern "C" void __destroy_arr(MP::TextSlot*, void (*)(MP::TextSlot*, int), int, int);
 extern "C" int IsLoading__Q23atn10LoadHandleCFv(MP::TextPose*);
 extern "C" int GetBuffer__Q23atn9LH_BinaryFv(MP::TextPose*);
 extern "C" int GetSize__Q23atn9LH_BinaryCFv(MP::TextPose*);
@@ -24,7 +22,6 @@ Text::~Text() {
     if (&mPose != 0) {
         ATN_JOIN(__dt, __Q23atn10LoadHandleFv)(&mPose, 0);
     }
-    __destroy_arr(&mSlots[0], fn_8020C07C, 8, 313);
 }
 
 bool Text::Query() {

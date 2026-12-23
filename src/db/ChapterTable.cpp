@@ -1,9 +1,104 @@
 #include "db/MapTable.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "MemoryTag.h"
+#include "atn/Csv.h"
+#include "atn/Loader.h"
+
 // Reads /boot/chapter_list.csv (0x80208144). The file name is descriptive.
+static const char* const sFileName = "/boot/chapter_list.csv";
 
 static ChapterTable* sChapters;
 static int sChapterNum;
+
+// Splits a map name: "dgNN__NN" of a dungeon or "twNN" of a town.
+extern "C" void fn_8020805C(const char* name, int* mapType, int* mapNo, int* subNo) {
+    if (name == 0 || strlen(name) < 2 || mapType == 0 || mapNo == 0 || subNo == 0) {
+        return;
+    }
+    *mapType = 7;
+    *mapNo = 0;
+    *subNo = 0;
+    if (strncmp(name, "dg", 2) == 0) {
+        *mapType = 2;
+        *mapNo = atoi(name + 2);
+        *subNo = atoi(name + 6);
+    } else if (strncmp(name, "tw", 2) == 0) {
+        *mapType = 1;
+        *mapNo = atoi(name + 2);
+    }
+}
+
+extern "C" void fn_80208144() {
+    if (sChapters != 0) {
+        return;
+    }
+    int size;
+    char* data = atn::Loader::sInstance->ReadFile(sFileName, &size, 0x20);
+    atn::Csv csv(data, size);
+    for (int i = 0; i < 7; i++) {
+        csv.NextLine();
+    }
+    do {
+        const char* cell = csv.GetNextCell();
+        if (cell[0] != ';' && cell[0] != '#' && strcmp(cell, "") == 0 && strcmp(csv.GetNextCell(), "") != 0) {
+            csv.GetNextCell();
+            csv.GetNextCell();
+            csv.GetNextCell();
+            if (atoi(csv.GetNextCell()) > 0) {
+                sChapterNum++;
+            }
+        }
+    } while (csv.NextLine());
+
+    sChapterNum++;
+    sChapters = new (MEMORY_TAG_1, "", "", 0) ChapterTable[sChapterNum];
+    ChapterTable& debug = sChapters[0];
+    debug.mUnk00 = 0;
+    debug.mChapter = 0;
+    debug.mMapType = 0;
+    debug.mMapNo = 0;
+    debug.mSubNo = 0;
+    sprintf(debug.mName, "debug");
+    debug.mUnk54 = 0x14;
+    debug.mUnk58 = 0x10;
+
+    csv.SetData(data, size);
+    for (int i = 0; i < 7; i++) {
+        csv.NextLine();
+    }
+    int index = 1;
+    do {
+        const char* cell = csv.GetNextCell();
+        if (cell[0] != ';' && cell[0] != '#' && strcmp(cell, "") == 0 && strcmp(csv.GetNextCell(), "") != 0) {
+            ChapterTable table;
+            table.mUnk00 = atoi(csv.GetCell());
+            table.mChapter = atoi(csv.GetNextCell());
+            fn_8020805C(csv.GetNextCell(), &table.mMapType, &table.mMapNo, &table.mSubNo);
+            strncpy(table.mName, csv.GetNextCell(), sizeof(table.mName));
+            table.mUnk54 = atoi(csv.GetNextCell());
+            table.mUnk58 = atoi(csv.GetNextCell());
+            if (table.mUnk54 > 0) {
+                sChapters[index] = table;
+                index++;
+            }
+        }
+    } while (csv.NextLine());
+    atn::Loader::sInstance->FreeFile(data);
+
+    for (int i = 1; i < sChapterNum; i++) {
+        ChapterTable& table = sChapters[i];
+        if (i > 1) {
+            table.mPrev = &sChapters[i - 1];
+        }
+        if (i < sChapterNum - 1) {
+            table.mNext = &sChapters[i + 1];
+        }
+    }
+}
 
 namespace db {
 

@@ -4,6 +4,7 @@
 
 #include "chr/ControlBase.h"
 #include "atn/static_vector.h"
+#include "db/CharaParam.h"
 
 class HomingBullet;
 
@@ -17,17 +18,6 @@ namespace chr {
 // Vtable 0x8077D580.
 class ControlAttackBase : public ControlBase {
 public:
-    // Times of the hits of an attack motion.
-    struct Unk08 {
-        int mUnk00;       // +0x00, not read here
-        int mCount;       // +0x04, number of hits
-        float mStart[4];  // +0x08, first frame of each hit
-        float mEnd[4];    // +0x18, last frame of each hit
-        int mUnk28[4];    // +0x28
-        int mUnk38[4];    // +0x38
-        int mUnk48[4];    // +0x48
-    };
-
     ControlAttackBase(CharaTask* owner, const atn::Vector3& direction)
         : ControlBase(owner), mUnk08(0), mUnk0C(0), mUnk10(direction) {}
     virtual atn::Vector3 VFunc04() const { return mUnk10; }  // slot 4, 0x8018EBB0
@@ -43,7 +33,7 @@ public:
 protected:
     void SetHitTimes();  // inlined in every constructor, the name is descriptive
 
-    const Unk08* mUnk08;  // +0x08, times of the hits, or null
+    const db::MotionAttack* mUnk08;  // +0x08, times of the hits, or null
     int mUnk0C;           // +0x0C, set at the first hit
     atn::Vector3 mUnk10;  // +0x10, direction
 };

@@ -66,6 +66,7 @@ public:
     std::vector<boost::shared_ptr<Section> > mSections;  // +0x3C
     AutoLightFixOff mAutoLightFixOff;                    // +0x48: from the actions 0x10, 0x2F, 0x11, 0x12
 
+    int fn_80221E00() const { return mUnk0C; }  // weak at 0x80221E00
     int GetSectionCount() const { return mSections.size(); }
     Section* GetSection(int index) const { return HasSection(index) ? mSections[index].get() : 0; }
     bool HasSection(int index) const { return index >= 0 && index < (int)mSections.size(); }
@@ -275,7 +276,7 @@ public:
     Cut* FindCut(int id) const {
         for (int i = 0; i < (int)mCuts.size(); i++) {
             Cut* cut = mCuts[i].get();
-            if (id == cut->mUnk0C) {
+            if (id == cut->fn_80221E00()) {
                 return cut;
             }
         }
@@ -291,6 +292,56 @@ public:
     int GetCutNum() const { return mCuts.size(); }
     void fn_8057D5F8(const char* name, unsigned long direct);  // reads the file of the sequence
     bool fn_8057D8C4();                                        // makes the sequence from the loaded file
+    // The texts of the state and the kind, names descriptive.
+    const char* GetStateName() const {
+        switch (mUnk194) {
+        case 0:
+            return "error";
+        case 1:
+            return "created";
+        case 2:
+            return "loading xml";
+        case 3:
+            return "loading bin";
+        case 4:
+            return "loaded";
+        case 5:
+            return "unprepared";
+        case 6:
+            return "preparing";
+        case 7:
+            return "stop";
+        case 8:
+            return "ready";
+        case 9:
+            return "play";
+        case 10:
+            return "playing";
+        case 11:
+            return "pause";
+        case 12:
+            return "paused";
+        case 13:
+            return "finish";
+        case 14:
+            return "finished";
+        }
+        return 0;
+    }
+    const char* GetTypeName() const {
+        switch (mUnk50) {
+        case 1:
+            return "main";
+        case 2:
+            return "background";
+        case 3:
+            return "in_game";
+        }
+        return 0;
+    }
+    DataManager<Actor>* fn_80224620() { return &mActors; }  // weak at 0x80224620
+    atn::Vector3 GetUnk9C() const { return mUnk9C; }
+    atn::Vector3 GetUnkA8() const { return mUnkA8; }
     DataManager<Actor>& fn_80551D24() { return mActors; }  // weak at 0x80551D24
     float fn_80541CF4(float angle) const { return angle + mUnkB4; }  // weak at 0x80541CF4: into the world
     atn::SoundHandle* GetEnvSound(unsigned int index) { return index <= 3 ? &mEnvSounds[index] : 0; }

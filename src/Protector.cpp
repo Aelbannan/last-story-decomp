@@ -1,4 +1,5 @@
 #include "Protector.h"
+#include "db/CostumeEdit.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -299,7 +300,7 @@ inline void Protector::ResetOptions() {
     }
     if (mEditInfo) {
         for (int i = 0; i < mEditInfo->mOptionNum; i++) {
-            if (!mEditInfo->mOptions[i].mUnk40) {
+            if (!mEditInfo->mOptions[i].mVisible) {
                 mOptions &= ~(1 << i);
             }
         }

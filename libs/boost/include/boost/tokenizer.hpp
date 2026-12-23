@@ -17,6 +17,16 @@ public:
     template <typename Container>
     tokenizer(const Container& c, const TokenizerFunc& f) : first_(c.begin()), last_(c.end()), f_(f) {}
 
+    template <typename Container>
+    void assign(const Container& c, const TokenizerFunc& f) {  // 0x8020A5D4
+        assign(c.begin(), c.end(), f);
+    }
+    void assign(Iterator first, Iterator last, const TokenizerFunc& f) {
+        first_ = first;
+        last_ = last;
+        f_ = f;
+    }
+
     iterator begin() const { return iterator(f_, first_, last_); }
     iterator end() const { return iterator(f_, last_, last_); }
 

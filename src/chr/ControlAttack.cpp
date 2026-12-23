@@ -19,7 +19,6 @@ extern int lbl_8087F610;
 // Functions that are not decompiled yet, called through their current symbols.
 extern "C" {
 const char* fn_800EFF04(int id);                                                  // 0x800EFF04, name of a sound
-const chr::ControlAttackBase::Unk08* fn_802097C4(const char* motionName);         // 0x802097C4
 void fn_80441E8C(HomingBullet* bullet, const atn::Vector3& direction, CharaTask* owner, CharaTask* target);
 }
 

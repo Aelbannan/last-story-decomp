@@ -2,27 +2,18 @@
 #ifndef GAMETEXTLIST_H
 #define GAMETEXTLIST_H
 
-extern const wchar_t lbl_808813D0[1];  // L""
-
-struct GameTextEntry {
-    int mUnk00;            // +0x00
-    const wchar_t* mText;  // +0x04
-};
+#include "atn/ptr_string.h"
 
 // Texts of the menus by number, sizeof 0x1018. The class name is descriptive, not recovered.
 class GameTextList {
 public:
+    GameTextList();  // 0x8020C0BC, reads /boot/common_text_xx.u16 and /boot/shop_name_table_xx.u16
+
     // Inlined at every use.
-    const wchar_t* GetText(int index) const {
-        const wchar_t* text = mEntries[index].mText;
-        if (text != 0) {
-            return text;
-        }
-        return lbl_808813D0;
-    }
+    const wchar_t* GetText(int index) const { return mTexts[index].c_str(); }
 
 private:
-    GameTextEntry mEntries[515];  // +0x0000
+    atn::ptr_string_base<wchar_t, 0> mTexts[515];  // +0x0000
 };
 
 extern GameTextList* lbl_8087F1E4;  // the original name is unknown

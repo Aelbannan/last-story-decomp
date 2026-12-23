@@ -1,0 +1,39 @@
+#pragma once
+#ifndef DB_EVENTTABLE_H
+#define DB_EVENTTABLE_H
+
+#include "atn/SimpleArray.h"
+#include "atn/static_string.h"
+
+namespace db {
+namespace Event {
+
+// Record of /boot/event_id_table.csv, sizeof 0x60. Constructor 0x8020F710.
+// db::Event::Table::Entry is a name from LastWorld_tools.rso.
+class Table {
+public:
+    struct Entry {
+        int mId;                              // +0x00, column 1
+        atn::static_string<64, char> mName;   // +0x04, column 3
+        int mUnk44;                           // +0x44, 1 "CAPTURE", 2 "CAMERA", 3 "TV", 0 all others
+        int mUnk48;                           // +0x48, the same words
+        int mUnk4C;                           // +0x4C, bit flags of columns 6 to 9 and 13
+        int mUnk50;                           // +0x50, 1 "CAMERA", 2 "ADD", 0 all others
+        float mUnk54;                         // +0x54
+        float mUnk58;                         // +0x58, 1.0 for an empty cell
+        float mUnk5C;                         // +0x5C, the same
+    };
+
+    static Table* Instance();                     // 0x8020F130, destructor 0x8020F1D0
+    void Load();                                  // 0x8020F248, the name is descriptive
+    Entry* GetEntryById(int id);                  // 0x8020F71C
+    int GetIdByFilename(const char* filename);    // 0x8020F75C, -1 if there is none; the name is descriptive
+
+private:
+    atn::SimpleArray<Entry> mEntries;  // +0x00
+};
+
+}  // namespace Event
+}  // namespace db
+
+#endif  // DB_EVENTTABLE_H

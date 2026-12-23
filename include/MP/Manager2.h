@@ -21,6 +21,7 @@
 #include "atn/SoundHandle.h"
 #include "atn/Task.h"
 #include "atn/net/Manager.h"
+#include "atn/ptr_string.h"
 #include "atn/static_string.h"
 #include "atn/static_vector.h"
 #include "db/CharaParam.h"
@@ -450,10 +451,7 @@ struct WaveTable {
 
 // Voice message of the online game, sizeof 0x1C (0x804C54FC). The names are descriptive.
 struct PlayMessage {
-    ~PlayMessage() {}  // the original has the destructor (0x804D1414 calls it for every element)
-
-    // Null texts are never returned.
-    const wchar_t* GetText() const { return mText != 0 ? mText : lbl_808813D0; }
+    const wchar_t* GetText() const { return mText.c_str(); }
 
     unsigned int mSound;         // +0x00, number for atn::SE::Play (0x804CA200)
     unsigned int mGroups : 24;   // +0x04, one bit for each group of the message menu (0x804CCA7C)
@@ -463,8 +461,7 @@ struct PlayMessage {
     short mTime;                 // +0x0C, how long it is shown (0x804F50E0)
     short mUnk0E;                // +0x0E
     int mCharaId;                // +0x10, 0 for none (0x804CC244)
-    int mUnk14;                  // +0x14
-    const wchar_t* mText;        // +0x18
+    atn::ptr_string_base<wchar_t, 0> mText;  // +0x14
 };
 
 // All messages by category, sizeof 0x100, constructed at 0x804D059C. The names are descriptive.

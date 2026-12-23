@@ -3,6 +3,7 @@
 #define EVENT_MANAGER_H
 
 #include "Event/Actor.h"
+#include "Event/DebugInfo.h"
 #include "Unk800C16C0.h"
 #include "Event/Path.h"
 #include "Event/Sequence.h"
@@ -156,32 +157,6 @@ public:
         int mUnk04;  // +0x04
     };
 
-    // Constructor 0x80221E08, sizeof 0x78.
-    struct Unk1DFC {
-        Unk1DFC();  // 0x80221E08
-
-        struct Line {
-            int mUnk00;                       // +0x00
-            std::vector<std::string> mUnk04;  // +0x04
-            int mUnk10;                       // +0x10
-        };
-        // Filled by 0x80220168 from a table.
-        struct Table {
-            int mUnk00[2];             // +0x00
-            std::vector<Line> mLines;  // +0x08
-            int mUnk14;                // +0x14
-        };
-
-        int mUnk00;              // +0x00: 0
-        float mUnk04[3];         // +0x04: 30, 30, 14
-        int mUnk10;              // +0x10: -1
-        Table mUnk14;            // +0x14
-        Table mUnk2C;            // +0x2C
-        Table mUnk44;            // +0x44
-        void (*mUnk5C[6])();     // +0x5C: 0x80221FA4, 0x80222AD0, 0x8022354C, 0x80223A10, 0x80224184, 0x80224638
-        int mUnk74;              // +0x74: 0
-    };
-
     static Manager* SetTask(atn::Task* parent);  // 0x8047E4BC: creates the instance
 
     Manager(atn::Task* parent);  // 0x8047CF7C
@@ -293,7 +268,8 @@ public:
     void fn_8048DE54(int index);  // frees an element of mUnk2394
 
     static Manager* GetInstance() { return s_Instance; }  // weak at 0x8000DB1C
-    Sequence* fn_80112F54() const { return mSequence; }    // weak at 0x80112F54
+    Sequence* fn_80112F54() const { return mSequence; }   // weak at 0x80112F54
+    std::string fn_80222A38() const { return mUnk1E7C; }  // weak at 0x80222A38
 
     static Manager* s_Instance;  // 0x8087F540
 
@@ -362,7 +338,7 @@ public:
     Sequence* mUnk1DE8;                  // +0x1DE8: 0, sequence that asked for the map
     int mUnk1DEC[3];                     // +0x1DEC: 0, map, sub and point
     unsigned int mUnk1DF8;               // +0x1DF8: 0
-    Unk1DFC mUnk1DFC;                    // +0x1DFC
+    DebugInfo mUnk1DFC;                  // +0x1DFC
     int mUnk1E74;                        // +0x1E74: 0
     int mUnk1E78;                        // +0x1E78: 0, set while other sounds are paused
     std::string mUnk1E7C;                // +0x1E7C

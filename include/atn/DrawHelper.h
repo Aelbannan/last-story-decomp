@@ -45,6 +45,9 @@ public:
 
     void DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color, bool arg7,
                   int arg8, float arg9, bool arg10);  // 0x800616C0
+    void DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color, bool arg7) {
+        DrawFont(x, y, z, w, h, text, color, arg7, 0, 0.0f, false);  // weak at 0x80221CAC
+    }
     void DrawFontU(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color, bool arg7,
                    int arg8, float arg9, bool arg10, int arg11, float arg12, float arg13,
                    unsigned int arg14);  // 0x80061824

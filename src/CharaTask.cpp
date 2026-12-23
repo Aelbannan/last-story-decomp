@@ -209,7 +209,6 @@ int fn_8013539C();
 void fn_8023A098(atn::EffectManager* manager, const atn::Task* owner, int group, unsigned int flags);
 void fn_8011D424(CharaFaceControl* face, atn::Model* model);
 int fn_8020EE8C(const char* text);                                 // category of a piece of equipment
-void fn_80211940(const db::Item* item, int level);                 // creates the upgraded record of an item
 bool fn_802092C0(char* path, const char* name);                     // path of the .chr file, false without a name
 const VoiceTable* fn_8021FC00(const char* name);                   // 0 if there is none
 int fn_80218260(int index);                                        // motion of a mouth shape

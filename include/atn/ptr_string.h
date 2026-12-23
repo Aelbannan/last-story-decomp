@@ -12,19 +12,13 @@ public:
     ptr_string_base() : mText(0) {}   // 0x8020C4B0, 0x8021FB40
     virtual ~ptr_string_base() {}     // 0x8020C07C, 0x8021FB58
 
-    const C* c_str() const { return mText != 0 ? mText : ""; }  // inlined in 0x8021FD7C
+    const C* c_str() const { return mText != 0 ? mText : &nullChar_; }  // inlined in 0x8021FD7C and 0x8021BE98
 
     const C* mText;  // +0x04
-};
 
-// Inlined in 0x801092C8.
-template <>
-inline const wchar_t* ptr_string_base<wchar_t, 0>::c_str() const {
-    if (mText != 0) {
-        return mText;
-    }
-    return L"";
-}
+private:
+    static const C nullChar_;  // <wchar_t, 0>: 0x808813D0; the name is in LastWorld_tools.rso
+};
 
 }  // namespace atn
 

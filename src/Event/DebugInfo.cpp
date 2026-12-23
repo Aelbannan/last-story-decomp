@@ -1,0 +1,574 @@
+#include "Event/DebugInfo.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "Config.h"
+#include "Event/Action.h"
+#include "Event/Actor.h"
+#include "Event/Manager.h"
+#include "Event/Sequence.h"
+#include "MapTask.h"
+#include "atn/DrawHelper.h"
+#include "atn/Model.h"
+#include "db/MotionTable.h"
+
+extern "C" {
+std::string fn_800DC980(const char* format, ...);         // formats a text
+Event::Cut* fn_805411E0(const Event::Sequence* sequence);  // the current cut
+int fn_8053B02C(const Event::Cut* cut);                   // number of the next cut
+const char* fn_8053C128(const Event::Cut* cut, int type);  // name of a kind of skipping
+}
+
+namespace Event {
+
+static const DebugTable::Column sActionColumns[] = {
+    {"Frame", 50.0f}, {"Length", 60.0f}, {"FadeIn", 50.0f}, {"FadeOut", 60.0f}, {"Path", 220.0f}, {"Name", 100.0f},
+};
+static const DebugTable::Column sMotionColumns[] = {
+    {"Frame", 70.0f}, {"Actor", 60.0f}, {"Motion", 180.0f}, {"Speed", 50.0f}, {"St.Frame", 80.0f}, {"Loop", 100.0f},
+};
+static const DebugTable::Column sCharaMotionColumns[] = {
+    {"Actor", 80.0f}, {"Low", 70.0f},  {"Speed", 50.0f}, {"Frame", 40.0f}, {"Upper", 70.0f},
+    {"Speed", 50.0f}, {"Frame", 40.0f}, {"Face", 70.0f},  {"Speed", 50.0f}, {"Frame", 40.0f},
+};
+
+static const int sMotionSets[] = {0, 3, 4};  // lower half, upper half and face
+
+void DebugTable::Init(const Column* columns, int columnNum, int maxLineNum) {
+    mColumns = columns;
+    mColumnNum = columnNum;
+    mLines.clear();
+    mLines.reserve(columnNum);
+    mMaxLineNum = maxLineNum;
+}
+
+int DebugTable::Add(const Line& line) {
+    if (mColumnNum != line.mCells.size()) {
+        return 0;
+    }
+    if (IsFull()) {
+        mLines.back() = line;
+    } else {
+        mLines.push_back(line);
+    }
+    for (int i = mLines.size() - 1; i > 0; i--) {
+        Line previous = mLines[i - 1];
+        mLines[i - 1] = mLines[i];
+        mLines[i] = previous;
+    }
+    return 1;
+}
+
+int DebugTable::Replace(const Line& line) {
+    if (mColumnNum != line.mCells.size()) {
+        return 0;
+    }
+    for (int i = 0; i < (int)mLines.size(); i++) {
+        if (line.mId == mLines[i].mId) {
+            mLines[i] = line;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void DebugTable::Draw(int firstRow, float x, float y, float size) const {
+    float offset = 0.0f;
+    for (int i = 0; i < mColumnNum; i++) {
+        std::string name = mColumns[i].mName;
+        atn::DrawHelper::GetInstance()->DrawFont(offset + (x + size), y + size * firstRow, -1000000.0f, size, size,
+                                                 name.c_str(), 0xFF00EAAF, true);
+        int row = firstRow + 2;
+        for (int j = 0; j < (int)mLines.size(); j++) {
+            std::string cell = mLines[j].mCells[i];
+            atn::DrawHelper::GetInstance()->DrawFont(offset + (x + size), y + size * row++, -1000000.0f, size, size,
+                                                     cell.c_str(), mLines[j].mColor, true);
+        }
+        offset += mColumns[i].mWidth;
+    }
+}
+
+// How many cuts follow until this one, -1 if it does not follow.
+int fn_80221CF8(int id) {
+    Sequence* sequence = Manager::GetInstance()->fn_80112F54();
+    int count = 0;
+    if (id == sequence->mUnk94) {
+        return 0;
+    }
+    Cut* cut = sequence->FindCut(sequence->mUnk94);
+    if (cut == 0) {
+        return -1;
+    }
+    int next = fn_8053B02C(cut);
+    while (next != -1) {
+        count++;
+        if (id == next) {
+            return count;
+        }
+        next = fn_8053B02C(sequence->FindCut(next));
+    }
+    return -1;
+}
+
+DebugInfo::DebugInfo() : mPage(0), mX(30.0f), mY(30.0f), mSize(14.0f), mCutId(-1), mUnk74(0) {
+    mActions.Init(sActionColumns, 6, 25);
+    mMotions.Init(sMotionColumns, 6, 25);
+    mCharaMotions.Init(sCharaMotionColumns, 10, 25);
+    mCutId = -1;
+    mUnk74 = 0;
+    mDraw[0] = DrawFrame;
+    mDraw[1] = DrawSequence;
+    mDraw[2] = DrawCuts;
+    mDraw[3] = DrawActions;
+    mDraw[4] = DrawMotions;
+    mDraw[5] = DrawCharaMotions;
+}
+
+void DebugInfo::Draw(int page) {
+    if (page < 6 && mDraw[page] != 0) {
+        if (mPage != page) {
+            Config::instance_->mDrawSystemInfo = 0;
+        }
+        mPage = page;
+        mDraw[mPage](this);
+    }
+}
+
+static inline void DrawFrameText(const std::string& text, float x, float y) {
+    atn::DrawHelper::GetInstance()->DrawFont(x, y, -1000000.0f, 12.0f, 12.0f, text.c_str(), 0xFFFFFFFF, false, 0, 0.0f,
+                                             false);
+}
+
+void DebugInfo::DrawFrame(DebugInfo* info) {
+    Sequence* sequence = Manager::s_Instance->mSequence;
+    if (sequence == 0) {
+        return;
+    }
+    Cut* cut = fn_805411E0(sequence);
+    if (cut == 0) {
+        return;
+    }
+    float frame = sequence->mUnk198;
+    float x = 40.0f;
+    float y = 246.0f;
+    std::string text = fn_800DC980("Event       : %s\n", sequence->GetName());
+    DrawFrameText(text, x, y);
+    y += 13.0f;
+    text = fn_800DC980("Cut Number  : %d\n", fn_80221CF8(cut->fn_80221E00()));
+    DrawFrameText(text, x, y);
+    y += 13.0f;
+    text = fn_800DC980("Cut Name    : %s\n", cut->GetName());
+    DrawFrameText(text, x, y);
+    y += 13.0f;
+    text = fn_800DC980("Cut Frame   : %.02f / %.02f\n", frame, (float)cut->mUnk2C);
+    DrawFrameText(text, x, y);
+    y += 13.0f;
+
+    sequence = Manager::s_Instance->mSequence;
+    float current = 0.0f;
+    for (int i = 0; i < (int)sequence->mCuts.size(); i++) {
+        Cut* other = sequence->GetCut(i);
+        if (cut->mUnk0C == other->mUnk0C) {
+            current += frame;
+            break;
+        }
+        current += other->mUnk2C;
+    }
+    int total = 0;
+    for (int i = 0; i < (int)sequence->mCuts.size(); i++) {
+        total += sequence->GetCut(i)->mUnk2C;
+    }
+    text = fn_800DC980("Total Frame : %.02f / %.02f\n", current, (float)total);
+    DrawFrameText(text, x, y);
+    y += 13.0f;
+
+    int hasMultiAudio = Manager::s_Instance->mUnk1E78;
+    text = "MA          : ";
+    if (hasMultiAudio) {
+        text += Manager::s_Instance->fn_80222A38();
+    } else {
+        text += "\n";
+    }
+    DrawFrameText(text, x, y);
+    y += 13.0f;
+    text = "MA Delay    : ";
+    if (hasMultiAudio) {
+        text += fn_800DC980("%.02f\n", Manager::s_Instance->mUnk1E8C - Manager::s_Instance->mUnk1E88);
+    }
+    DrawFrameText(text, x, y);
+    y += 13.0f;
+    text = fn_800DC980("Fps         : %.02f\n", Manager::s_Instance->mUnk1EB4);
+    DrawFrameText(text, x, y);
+    Config::instance_->mDrawSystemInfo = 2;
+}
+
+static inline const char* GetCameraName(int index) {
+    const char* name = "error";
+    switch (index) {
+    case 0:
+        name = "main";
+        break;
+    case 1:
+        name = "sub1";
+        break;
+    case 2:
+        name = "sub2";
+        break;
+    case 3:
+        name = "sub3";
+        break;
+    }
+    return name;
+}
+
+void DebugInfo::DrawSequence(DebugInfo* info) {
+    Sequence* sequence = Manager::s_Instance->mSequence;
+    if (sequence == 0) {
+        return;
+    }
+    char text[256];
+    const char* cameraName = GetCameraName(Manager::s_Instance->mActiveCamera);
+    int memory = sequence->mUnk288 / 1024;
+    int row = 1;
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row, -1000000.0f, info->mSize,
+                                             info->mSize, "Event Info:", 0xFFFFFFFF, true);
+    row += 2;
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
+                                             info->mSize, "Manager:", 0xFFFFFFFF, true);
+    sprintf(text, " state=%s, cam=%s, mem=%d KB", Manager::s_Instance->fn_804803A4() ? "Ready" : "Initializing", cameraName,
+            memory);
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
+                                             info->mSize, text, 0xFFFFFFFF, true);
+    const char* skipping = Manager::s_Instance->mSkip ? "1" : "0";
+    sprintf(text, " speed=%.2f, skipping=%s ", Manager::s_Instance->mFrameStep, skipping);
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
+                                             info->mSize, text, 0xFFFFFFFF, true);
+    sprintf(text, " curCamIndex=%d, preCamIndex=%d ", Manager::s_Instance->mActiveCamera, Manager::s_Instance->mUnk1A3C);
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
+                                             info->mSize, text, 0xFFFFFFFF, true);
+    sprintf(text, " charaNum=%d ", Manager::s_Instance->mUnk1A70.size());
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row, -1000000.0f, info->mSize,
+                                             info->mSize, text, 0xFFFFFFFF, true);
+    row += 2;
+
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
+                                             info->mSize, "Seqence:", 0xFFFFFFFF, true);
+    sprintf(text, " state=%s, id=%d ", sequence->GetStateName(), sequence->mUnk190);
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
+                                             info->mSize, text, 0xFFFFFFFF, true);
+    std::string type = sequence->GetTypeName();
+    char mapName[256];
+    MapTask::GetMapNameFromId(mapName, sequence->GetMapNo().mType, sequence->GetMapNo().mId,
+                              sequence->GetMapNo().mSub);
+    sprintf(text, " name=%s, type=%s, waitMode=%d, map=%s ", sequence->GetName(), type.c_str(), sequence->mUnk54,
+            mapName);
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
+                                             info->mSize, text, 0xFFFFFFFF, true);
+    sprintf(text, " messageFile=%s ", sequence->mUnk68.c_str());
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
+                                             info->mSize, text, 0xFFFFFFFF, true);
+    sprintf(text, " startCut=%d, emptyHands=%s, customFov=%s, ", sequence->mUnk94, sequence->mUnk98Bit28 ? "1" : "0",
+            sequence->mUnk98Bit27 ? "1" : "0");
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
+                                             info->mSize, text, 0xFFFFFFFF, true);
+    sprintf(text, " orientation=%f, cutNumber=%d ", 57.29578f * sequence->mUnkB4, sequence->mCuts.size());
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
+                                             info->mSize, text, 0xFFFFFFFF, true);
+    sprintf(text, " Origin: x=%f, y=%f, z=%f ", sequence->GetUnk9C().x, sequence->GetUnk9C().y, sequence->GetUnk9C().z);
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
+                                             info->mSize, text, 0xFFFFFFFF, true);
+    sprintf(text, " Pos   : x=%f, y=%f, z=%f ", sequence->GetUnkA8().x, sequence->GetUnkA8().y, sequence->GetUnkA8().z);
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
+                                             info->mSize, text, 0xFFFFFFFF, true);
+    sprintf(text, " Frame: cur=%.2f ", sequence->mUnk198);
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mX + info->mSize * row++, -1000000.0f, info->mSize,
+                                             info->mSize, text, 0xFFFFFFFF, true);
+    bool isPlaying0 = sequence->mEnvSounds[0].GetCore() != 0;
+    bool isPlaying1 = sequence->mEnvSounds[1].GetCore() != 0;
+    bool isPlaying2 = sequence->mEnvSounds[2].GetCore() != 0;
+    bool isPlaying3 = sequence->mEnvSounds[3].GetCore() != 0;
+    sprintf(text, " sndChannel=[%s][%s][%s][%s]", isPlaying0 ? " " : "X", isPlaying1 ? " " : "X", isPlaying2 ? " " : "X",
+            isPlaying3 ? " " : "X");
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row, -1000000.0f, info->mSize,
+                                             info->mSize, text, 0xFFFFFFFF, true);
+}
+
+void DebugInfo::DrawCuts(DebugInfo* info) {
+    Sequence* sequence = Manager::s_Instance->mSequence;
+    if (sequence == 0) {
+        return;
+    }
+    char text[256];
+    int row = 1;
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row, -1000000.0f, info->mSize,
+                                             info->mSize, "Cut List:", 0xFFFFFFFF, true);
+    row += 2;
+    sprintf(text, "Cut: num=%d", sequence->mCuts.size());
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
+                                             info->mSize, text, 0xFFFFFFFF, true);
+
+    // Ten cuts at a time.
+    int num = sequence->mCuts.size();
+    int pageNum = num / 10 + 1;
+    int first = 0;
+    for (int i = 1; i < pageNum; i++) {
+        if (i * 10 <= sequence->mCurrentCutIndex) {
+            first = i * 10;
+        }
+    }
+    int last = first + 10;
+    if (last >= num) {
+        last = num;
+    }
+    for (int i = first; i < last; i++) {
+        if (i == sequence->mCurrentCutIndex) {
+            sprintf(text, ">");
+            atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mX + info->mSize * row, -1000000.0f, info->mSize,
+                                             info->mSize, text, 0xFFFFFFFF, true);
+        }
+        Cut* cut = sequence->GetCut(i);
+        if (i < 9) {
+            const char* start = cut->mUnk0C == sequence->mUnk94 ? "StartCut" : "";
+            const char* skip = fn_8053C128(cut, cut->mUnk10);
+            sprintf(text, "[%02d]: id=%d, name=%s,  next=%d, len=%d, skip=%s, %s", i, cut->fn_80221E00(), cut->GetName(),
+                    fn_8053B02C(cut), cut->mUnk2C, skip, start);
+        } else {
+            const char* start = cut->mUnk0C == sequence->mUnk94 ? "StartCut" : "";
+            const char* skip = fn_8053C128(cut, cut->mUnk10);
+            sprintf(text, "[%02d]: id=%d, name=%s, next=%d, len=%d, skip=%s, %s", i, cut->fn_80221E00(), cut->GetName(),
+                    fn_8053B02C(cut), cut->mUnk2C, skip, start);
+        }
+        atn::DrawHelper::GetInstance()->DrawFont(info->mX + info->mSize, info->mX + info->mSize * row++, -1000000.0f,
+                                                 info->mSize, info->mSize, text, 0xFFFFFFFF, true);
+    }
+}
+
+bool DebugInfo::IsNewAction(const Action* action, unsigned int id, int page) const {
+    Sequence* sequence = Manager::s_Instance->mSequence;
+    if (sequence == 0) {
+        return false;
+    }
+    int start = action->mStartFrame;
+    int end = action->mEndFrame;
+    int length = end - start;
+    if (start == 0 && length == 0) {
+        end = 1;
+    }
+    if (start <= sequence->mUnk198 && end >= sequence->mUnk198) {
+        switch (page) {
+        case 0:
+            if (mActions.Contains(id)) {
+                return false;
+            }
+            return true;
+        case 1:
+            if (action->mType == 0x21 || action->mType == 0x25 || action->mType == 0x20) {
+                return true;
+            }
+            return false;
+        }
+    }
+    return false;
+}
+
+void DebugInfo::DrawActions(DebugInfo* info) {
+    Sequence* sequence = Manager::GetInstance()->fn_80112F54();
+    if (sequence == 0) {
+        return;
+    }
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize, -1000000.0f, info->mSize, info->mSize,
+                                             "Current Actions List:", 0xFFFFFFFF, true);
+    Cut* cut = fn_805411E0(sequence);
+    if (cut == 0) {
+        return;
+    }
+    int cutId = cut->fn_80221E00();
+    DebugTable::Line line;
+    std::string cell;
+    if (info->mCutId != cutId) {
+        info->mCutId = cutId;
+        char text[256];
+        sprintf(text, "Next Cut [%s]\n", cut->GetName());
+        cell = text;
+        line.mCells.push_back(cell);
+        cell = "";
+        for (int i = 0; i < 5; i++) {
+            line.mCells.push_back(cell);
+        }
+        line.mId = 0;
+        line.mColor = 0xFFC0C0C0;
+        info->mActions.Add(line);
+    }
+    for (int i = 0; i < cut->GetSectionCount(); i++) {
+        Section* section = cut->GetSection(i);
+        for (int j = 0; j < section->GetChannelCount(); j++) {
+            Channel* channel = section->GetChannel(j);
+            for (int k = 0; k < channel->GetActionCount(); k++) {
+                Action* action = channel->GetAction(k);
+                if (info->IsNewAction(action, (unsigned int)action, 0) && sequence->GetState() == 10) {
+                    char text[256];
+                    line.mCells.clear();
+                    sprintf(text, "%d", action->fn_802239F8());
+                    line.mCells.push_back(text);
+                    sprintf(text, "%d", action->fn_80223A00() - action->fn_802239F8());
+                    line.mCells.push_back(text);
+                    sprintf(text, "%d", action->fn_80223EB8());
+                    line.mCells.push_back(text);
+                    sprintf(text, "%d", action->fn_80223EC0());
+                    line.mCells.push_back(text);
+                    sprintf(text, "%s.%s", section->GetName(), channel->GetName());
+                    line.mCells.push_back(text);
+                    sprintf(text, "%s", action->GetName());
+                    line.mCells.push_back(text);
+                    line.mId = (unsigned int)action;
+                    info->mActions.Add(line);
+                }
+            }
+        }
+    }
+    info->mActions.Draw(3, info->mX, info->mY, info->mSize);
+}
+
+void DebugInfo::AddMotion(Action* action, int motionNo, float speed, int startFrame, int isLoop, int isUpper) {
+    unsigned int id = (unsigned int)action + isUpper;
+    unsigned int color = 0xFFFFFFFF;
+    if (1.0f != speed) {
+        if (speed >= 0.8f && speed <= 1.2f) {
+            color = 0xFFFFFF00;
+        } else {
+            color = 0xFFFF0000;
+        }
+    } else if (0.0f != startFrame) {
+        color = 0xFFFF0000;
+    }
+    DebugTable::Line line;
+    line.mCells.push_back(fn_800DC980("%d", action->fn_802239F8()));
+    line.mCells.push_back(action->fn_805381B0()->GetName());
+    line.mCells.push_back(fn_80218218(motionNo));
+    line.mCells.push_back(fn_800DC980("%.2f", speed));
+    line.mCells.push_back(fn_800DC980("%d", startFrame));
+    line.mCells.push_back(isLoop ? "O" : "X");
+    line.mId = id;
+    line.mColor = color;
+    if (mMotions.Contains(id)) {
+        mMotions.Replace(line);
+    } else {
+        mMotions.Add(line);
+    }
+}
+
+void DebugInfo::DrawMotions(DebugInfo* info) {
+    Sequence* sequence = Manager::GetInstance()->fn_80112F54();
+    if (sequence == 0) {
+        return;
+    }
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize, -1000000.0f, info->mSize, info->mSize,
+                                             "Current Motions List:", 0xFFFFFFFF, true);
+    Cut* cut = fn_805411E0(sequence);
+    if (cut == 0) {
+        return;
+    }
+    int cutId = cut->fn_80221E00();
+    if (info->mCutId != cutId) {
+        info->mCutId = cutId;
+        DebugTable::Line line;
+        line.mCells.push_back(fn_800DC980("Next Cut [%s]\n", cut->GetName()));
+        for (int i = 0; i < 5; i++) {
+            line.mCells.push_back("");
+        }
+        line.mId = 0;
+        line.mColor = 0xFFC0C0C0;
+        info->mMotions.Add(line);
+    }
+    for (int i = 0; i < cut->GetSectionCount(); i++) {
+        Section* section = cut->GetSection(i);
+        for (int j = 0; j < section->GetChannelCount(); j++) {
+            Channel* channel = section->GetChannel(j);
+            for (int k = 0; k < channel->GetActionCount(); k++) {
+                Action* action = channel->GetAction(k);
+                if (!info->IsNewAction(action, 0, 1)) {
+                    continue;
+                }
+                switch (action->fn_80223A08()) {
+                case 0x21: {
+                    int motionNo = action->fn_802245C0("motion")->fn_802245B8();
+                    float speed = action->fn_802245C0("speed")->fn_80224600();
+                    int start = action->fn_802245C0("start")->fn_80224608();
+                    int isLoop = action->fn_802245C0("loop")->fn_80224610();
+                    info->AddMotion(action, motionNo, speed, start, isLoop, 0);
+                    if (action->fn_802245C0("part_mot")->fn_80224610()) {
+                        int upperNo = action->fn_802245C0("up_mot")->fn_802245B8();
+                        float upperSpeed = action->fn_802245C0("up_speed")->fn_80224600();
+                        int upperStart = action->fn_802245C0("up_start")->fn_80224608();
+                        int isUpperLoop = action->fn_802245C0("up_loop")->fn_80224610();
+                        info->AddMotion(action, upperNo, upperSpeed, upperStart, isUpperLoop, 1);
+                    }
+                    break;
+                }
+                case 0x25: {
+                    Action::Param* param = action->fn_802245C0("sync_use");
+                    if (param != 0 && param->fn_80224610()) {
+                        Actor* actor = sequence->fn_80224620()->Find(section->fn_80224618());
+                        atn::Model* model = actor != 0 ? static_cast<atn::Model*>(fn_80012A1C(actor)) : 0;
+                        int motionNo = action->fn_802245C0("sync_mot")->fn_802245B8();
+                        info->AddMotion(action, motionNo, model != 0 ? model->GetMotionSpeed(0) : 0.0f, 0, 1, 0);
+                    }
+                    break;
+                }
+                case 0x20: {
+                    int motionNo = action->fn_802245C0("motion")->fn_802245B8();
+                    float speed = action->fn_802245C0("speed")->fn_80224600();
+                    int start = action->fn_802245C0("start")->fn_80224608();
+                    int isLoop = action->fn_802245C0("loop")->fn_80224610();
+                    info->AddMotion(action, motionNo, speed, start, isLoop, 0);
+                    break;
+                }
+                }
+            }
+        }
+    }
+    info->mMotions.Draw(3, info->mX, info->mY, info->mSize);
+}
+
+void DebugInfo::DrawCharaMotions(DebugInfo* info) {
+    Sequence* sequence = Manager::GetInstance()->fn_80112F54();
+    if (sequence == 0) {
+        return;
+    }
+    atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize, -1000000.0f, info->mSize, info->mSize,
+                                             "Character motions List:", 0xFFFFFFFF, true);
+    Cut* cut = fn_805411E0(sequence);
+    if (cut == 0) {
+        return;
+    }
+    info->mCharaMotions.Clear();
+    for (int i = 0; i < cut->GetSectionCount(); i++) {
+        Section* section = cut->GetSection(i);
+        if (section->fn_802249E4() != 3) {
+            continue;
+        }
+        Actor* actor = sequence->fn_80224620()->Find(section->fn_80224618());
+        if (actor == 0) {
+            continue;
+        }
+        atn::Model* model = static_cast<atn::Model*>(fn_80012A1C(actor));
+        if (model == 0) {
+            continue;
+        }
+        DebugTable::Line line;
+        line.mCells.push_back(section->GetName());
+        for (int j = 0; j < 3; j++) {
+            int motionNo = model->GetMotionNo(sMotionSets[j]);
+            float speed = model->GetMotionSpeed(sMotionSets[j]);
+            float frame = model->GetMotionFrame(sMotionSets[j]);
+            line.mCells.push_back(motionNo < 0 ? "" : fn_80218218(motionNo));
+            line.mCells.push_back(motionNo < 0 ? std::string("") : fn_800DC980("%.2f", speed));
+            line.mCells.push_back(motionNo < 0 ? std::string("") : fn_800DC980("%.0f", frame));
+        }
+        info->mCharaMotions.Add(line);
+    }
+    info->mCharaMotions.Draw(3, info->mX, info->mY, info->mSize);
+}
+
+}  // namespace Event

@@ -14,6 +14,7 @@ namespace atn {
 int atoi(const char* str);                                      // 0x800DC12C
 int atoi(const wchar_t* str);                                   // 0x800DC1DC
 float atof(const char* str);                                    // 0x800DC288
+float atof(const wchar_t* str);                                 // 0x800DC3CC
 void swprintf(wchar_t* buffer, const wchar_t* format, ...);     // 0x800DD3FC, no size argument
 std::string Format(const char* format, ...);                    // 0x800DC980
 

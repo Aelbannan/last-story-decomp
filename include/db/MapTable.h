@@ -66,4 +66,11 @@ int GetMotionIdFromMotionName(const char* name);                               /
 
 }  // namespace db
 
+extern "C" {
+void fn_80208144();  // reads /boot/chapter_list.csv
+void fn_8020805C(const char* name, int* mapType, int* mapNo, int* subNo);  // splits a map name like "dg00__00"
+void fn_80216CD0();  // reads /boot/map_id_table_xx.u16 and the other tables of the maps
+void fn_802174F4();  // reads /boot/map_chara_list.csv
+}
+
 #endif  // DB_MAPTABLE_H

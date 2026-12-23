@@ -99,6 +99,14 @@ EquipParam* GetArmorByItemId(int id);                 // 0x8020EFEC, 0 if there 
 
 // Counterparts for weapons that have no name in LastWorld_tools.rso.
 extern "C" {
+void fn_80204E54();                                // reads weapon_param.csv and its texts
+void fn_8020689C();                                // reads the texts alone
+int fn_80206D18(const ArmsParam* weapon, int player, int slot);  // can this player type use it
+void fn_8020DF88();                                // reads equip_param.csv and its texts
+void fn_8020EB0C();                                // reads the texts alone
+int fn_8020EE8C(const char* name);                 // number of a slot "up", "lo", "ga", "wa" or "qs", -1 if there is none
+int fn_8020F064(const char* name);                 // index of its first letter in "ABDFGJLMWXY", -1 if there is none
+int fn_8020F0AC(const EquipParam* armor, int player);  // can this player type wear it
 ArmsParam* fn_80206B14(int category, int number);  // 0 if there is none
 int fn_80206BE4(const ArmsParam* weapon);          // id of its item, 0 without a weapon
 void fn_80206F44();                                // reads weapon_effect.csv
