@@ -4,6 +4,10 @@
 
 namespace atn {
 
+const char* LH_Binary::GetBuffer() const {
+    return mCore != 0 ? mCore->mBuffer : 0;
+}
+
 char* LH_Binary::GetBuffer() {
     return mCore != 0 ? mCore->mBuffer : 0;
 }

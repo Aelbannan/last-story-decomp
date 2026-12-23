@@ -9,11 +9,9 @@
 
 extern "C" {
 
-void fn_8046EC7C();
 void fn_8057F0FC(SetConfig* config);
 void fn_802144A8();
 unsigned int fn_803CE148();
-int fn_8046ECC8(atn::Task* task);
 }
 
 BootTask* BootTask::Create(atn::Task* parent) {
@@ -29,7 +27,7 @@ bool BootTask::Query() {
         if ((atn::Loader::sInstance->GetFlags() & 2) != 2) {
             break;
         }
-        fn_8046EC7C();
+        atn::Loader::sInstance->fn_8046EC7C();
         atn::AudioDevice::GetInstance()->fn_80046EE0("/sound/LastWorld_xx.brsar");
         atn::SoundManager::instance_->mUnk2A10 = atn::AudioDevice::GetInstance()->fn_800499D0();
         if (SetConfig::instance_ != 0) {
@@ -40,7 +38,7 @@ bool BootTask::Query() {
         mState = 1;
         /* fallthrough */
     case 1:
-        if (fn_8046ECC8(atn::Loader::sInstance) == 0) {
+        if (!atn::Loader::sInstance->fn_8046ECC8()) {
             mState = 3;
         }
         break;

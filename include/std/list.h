@@ -6,10 +6,12 @@
 
 namespace std {
 
-// Doubly linked list with the element count first, as laid out by the runtime's C++ library. The name __list_imp is in
-// LastWorld_tools.rso.
+// Doubly linked list with the element count first, as laid out by the runtime's C++ library. The names __list_deleter and
+// __list_imp are in LastWorld_tools.rso. The destructor of 0x8046D9B0 has a test of its address for each of the three
+// classes.
 template <typename T>
-class __list_imp {
+class __list_deleter {
+protected:
     struct NodeBase {
         NodeBase* mPrev;
         NodeBase* mNext;
@@ -19,6 +21,42 @@ class __list_imp {
     };
     typedef allocator<Node> NodeAllocator;
 
+    __list_deleter() : mSize(0) {
+        NodeBase& end = mEnd.second();
+        end.mPrev = end.mNext = &end;
+    }
+    ~__list_deleter() { clear(); }
+
+    void clear() {
+        NodeBase* node = mEnd.second().mNext;
+        NodeBase* end = &mEnd.second();
+        if (node != end) {
+            NodeBase* tail = end->mPrev;
+            node->mPrev->mNext = tail->mNext;
+            tail->mNext->mPrev = node->mPrev;
+            while (node != end) {
+                Node* erased = static_cast<Node*>(node);
+                node = node->mNext;
+                DeleteNode(erased);
+            }
+        }
+    }
+
+    void DeleteNode(Node* node) {
+        node->mValue.~T();
+        mEnd.first().deallocate(node, 1);
+        --mSize;
+    }
+
+    unsigned int mSize;
+    Metrowerks::details::compressed_pair_imp<NodeAllocator, NodeBase, 1> mEnd;
+};
+
+template <typename T>
+class __list_imp : private __list_deleter<T> {
+    typedef typename __list_deleter<T>::NodeBase NodeBase;
+    typedef typename __list_deleter<T>::Node Node;
+    typedef typename __list_deleter<T>::NodeAllocator NodeAllocator;
     typedef Metrowerks::alloc_ptr<Node, NodeAllocator&, Metrowerks::number<unsigned long, 1> > NodeHolder;
 
 public:
@@ -26,25 +64,21 @@ public:
         friend class __list_imp;
 
     public:
+        // The comparisons are friends that take both sides, as in the runtime: the registers of 0x8046F4D4 need it.
         explicit iterator(NodeBase* node) : mNode(node) {}
+        iterator(const iterator& other) : mNode(other.mNode) {}
         T& operator*() const { return static_cast<Node*>(mNode)->mValue; }
         T* operator->() const { return &static_cast<Node*>(mNode)->mValue; }
         iterator& operator++() {
             mNode = mNode->mNext;
             return *this;
         }
-        bool operator==(const iterator& other) const { return mNode == other.mNode; }
-        bool operator!=(const iterator& other) const { return mNode != other.mNode; }
+        friend bool operator==(const iterator& a, const iterator& b) { return a.mNode == b.mNode; }
+        friend bool operator!=(const iterator& a, const iterator& b) { return a.mNode != b.mNode; }
 
     private:
         NodeBase* mNode;
     };
-
-    __list_imp() : mSize(0) {
-        NodeBase& end = mEnd.second();
-        end.mPrev = end.mNext = &end;
-    }
-    ~__list_imp() { clear(); }
 
     iterator begin() { return iterator(mEnd.second().mNext); }
     iterator end() { return iterator(&mEnd.second()); }
@@ -53,6 +87,8 @@ public:
     T& front() { return *begin(); }
 
     void push_back(const T& value) { insert(&mEnd.second(), value); }
+    // Inlined in 0x8046C3FC.
+    void push_front(const T& value) { insert(mEnd.second().mNext, value); }
     // Inlined in Event::Manager (0x8047FCC0).
     void pop_front() { erase(begin()); }
 
@@ -61,8 +97,7 @@ public:
         NodeBase* next = node->mNext;
         node->mPrev->mNext = node->mNext;
         node->mNext->mPrev = node->mPrev;
-        delete static_cast<Node*>(node);
-        --mSize;
+        DeleteNode(static_cast<Node*>(node));
         return iterator(next);
     }
 
@@ -80,8 +115,7 @@ public:
             while (node != end) {
                 Node* erased = static_cast<Node*>(node);
                 node = node->mNext;
-                delete erased;
-                --mSize;
+                DeleteNode(erased);
             }
         }
         return last;
@@ -100,9 +134,6 @@ private:
         ++mSize;
         return node;
     }
-
-    unsigned int mSize;
-    Metrowerks::details::compressed_pair_imp<NodeAllocator, NodeBase, 1> mEnd;
 };
 
 template <typename T>
@@ -116,15 +147,20 @@ class list<T*> : private __list_imp<const void*> {
 
 public:
     class iterator {
+        friend class list;
+
     public:
         iterator(Base::iterator it) : mBase(it) {}
+        // The runtime's iterator is a template with a constructor for the non-const one, which is also its copy
+        // constructor. A returned iterator is in memory because of it (0x8046BEE4).
+        iterator(const iterator& other) : mBase(other.mBase) {}
         T*& operator*() const { return (T*&)*mBase; }
         iterator& operator++() {
             ++mBase;
             return *this;
         }
-        bool operator==(const iterator& other) const { return mBase == other.mBase; }
-        bool operator!=(const iterator& other) const { return mBase != other.mBase; }
+        friend bool operator==(const iterator& a, const iterator& b) { return a.mBase == b.mBase; }
+        friend bool operator!=(const iterator& a, const iterator& b) { return a.mBase != b.mBase; }
 
     private:
         Base::iterator mBase;
@@ -132,6 +168,9 @@ public:
 
     iterator begin() { return Base::begin(); }
     iterator end() { return Base::end(); }
+    bool empty() const { return Base::empty(); }
+    // Inlined in 0x8046BF88 and 0x8046DD60.
+    iterator erase(iterator position) { return Base::erase(position.mBase); }
     void push_back(T* const& value) { Base::push_back(value); }
     void clear() { Base::clear(); }
 };

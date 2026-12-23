@@ -5,9 +5,6 @@
 
 #include <string.h>
 
-extern "C" gmk::RainDropsTask* SetTask__12MapPartsRainFPQ23atn4TaskiRQ23atn6CsvTab(gmk::RainDrops*, int, atn::CsvTab*);
-extern "C" void fn_800B2180(unsigned char*);
-
 namespace gmk {
 
 RainDrops* RainDrops::SetTask(atn::Task* parent, int id, int no) {
@@ -93,11 +90,9 @@ void RainDrops::Slot6() {
                 }
                 mEfps[index].LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "RAINDROPS") == 0) {
-                mTasks[index] = SetTask__12MapPartsRainFPQ23atn4TaskiRQ23atn6CsvTab(this, 8, &csv);
+                mTasks[index] = MapPartsRain::SetTask(this, 8, csv);
                 mTasks[index]->SetTaskPause(1);
-                if (mTasks[index]->mField50 != 0) {
-                    fn_800B2180(mTasks[index]->mField54);
-                }
+                mTasks[index]->fn_804948D8();
             }
         }
     } while (csv.NextLine());

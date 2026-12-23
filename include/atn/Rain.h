@@ -28,6 +28,7 @@ public:
                         AABB* box);               // slot 3, 0x800B2E18
     virtual void VFunc04(RenderManager* render);  // slot 4, 0x800B2E28
     void DebugDraw();                             // 0x800B1C1C
+    void fn_800B2180();                           // 0x800B2180: creates the drops
     // Inlined in 0x8049CDBC and 0x8049DEE4; the name is descriptive.
     void SetCount(int count) { mCount = Clamp(count, 0, 0x1000); }
 

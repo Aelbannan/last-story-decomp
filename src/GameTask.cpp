@@ -145,8 +145,6 @@ void fn_8023AE34(atn::EffectManager* manager, int a, int b, int c);
 void fn_8035E858(EnvSeManager* manager);
 void fn_803606CC(EnvSeManager* manager, int a, int b, int frame);
 void fn_80360780(EnvSeManager* manager, int enable, int flags, int frame);
-void fn_8046F8B8(atn::Loader* loader, const unsigned int* files, int num);
-void fn_8046F96C(atn::Loader* loader, const unsigned int* files, int num);
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* path, int a, int b, int c);
 void fn_80547A24(NpcManager* manager);
 void fn_80547A88(NpcManager* manager);
@@ -225,7 +223,6 @@ void fn_803B6C88(GameTextMessageWindow* window, int now);
 void fn_803CDB64(GameSoundControl* control);
 void fn_80450B28();
 void fn_80450B44();
-void fn_8046ECDC(atn::Loader* loader, int a);
 void fn_8054E520(PopupTask* popup);
 void fn_805A2FD8(SongManager* manager, int a);
 int fn_8006A204(atn::FadeColor* fade);
@@ -655,10 +652,10 @@ GameTask::~GameTask() {
     if (mUnk5628 != 0) {
         delete mUnk5628;
     }
-    const unsigned int* files = (const unsigned int*)mNextSceneInfo.mFile.GetBuffer();
+    unsigned int* files = (unsigned int*)mNextSceneInfo.mFile.GetBuffer();
     unsigned int num = mNextSceneInfo.mFile.GetSize() / 4;
     if (files != 0) {
-        fn_8046F96C(atn::Loader::sInstance, files, num);
+        atn::Loader::sInstance->fn_8046F96C(files, num);
         mNextSceneInfo.mFile.Release();
     }
     fn_800EF8DC();
@@ -725,7 +722,7 @@ bool GameTask::Query() {
         lbl_8087F438 = 1;
         lbl_8087F534->mUnk60.Start();
     }
-    fn_8046ECDC(atn::Loader::sInstance, 1);
+    atn::Loader::sInstance->SetNowLoading(1);
     if (mUnk10DC == 0) {
         if (IsChildTaskAllQueried() && !Inventory::instance_->fn_8044386C() && lbl_8087F470 == 0) {
             mUnk10DC++;
@@ -1087,7 +1084,7 @@ void GameTask::LoopExecute() {
                         std::unique(mNextSceneInfo.mUnk44.begin(), mNextSceneInfo.mUnk44.end()),
                         mNextSceneInfo.mUnk44.end());
                     if (!mNextSceneInfo.mUnk38.empty()) {
-                        fn_8046F8B8(atn::Loader::sInstance, &mNextSceneInfo.mUnk38[0], mNextSceneInfo.mUnk38.size());
+                        atn::Loader::sInstance->fn_8046F8B8(&mNextSceneInfo.mUnk38[0], mNextSceneInfo.mUnk38.size());
                     }
                     for (unsigned int i = 0; i < mNextSceneInfo.mUnk44.size(); i++) {
                         fn_800D8448(mNextSceneInfo.mUnk44[i]);
@@ -1109,10 +1106,10 @@ void GameTask::LoopExecute() {
         case 2:
             if (!mNextSceneInfo.mFile.IsLoading()) {
                 {
-                    const unsigned int* files = (const unsigned int*)mNextSceneInfo.mFile.GetBuffer();
+                    unsigned int* files = (unsigned int*)mNextSceneInfo.mFile.GetBuffer();
                     unsigned int num = mNextSceneInfo.mFile.GetSize() / 4;
                     if (files != 0) {
-                        fn_8046F8B8(atn::Loader::sInstance, files, num);
+                        atn::Loader::sInstance->fn_8046F8B8(files, num);
                     }
                 }
                 mNextSceneInfo.mUnk2C = 3;
@@ -1276,7 +1273,7 @@ void GameTask::LoopExecute() {
                     }
                     mNextSceneInfo.mUnk2C = 6;
                 }
-                fn_8046ECDC(atn::Loader::sInstance, 1);
+                atn::Loader::sInstance->SetNowLoading(1);
             }
             break;
         case 6:
@@ -1289,10 +1286,10 @@ void GameTask::LoopExecute() {
                 GameUI::instance_->fn_803D0B20();
             }
             mNextSceneInfo.mUnk2C = 7;
-            fn_8046ECDC(atn::Loader::sInstance, 1);
+            atn::Loader::sInstance->SetNowLoading(1);
             break;
         case 7:
-            fn_8046ECDC(atn::Loader::sInstance, 1);
+            atn::Loader::sInstance->SetNowLoading(1);
             if (!BattleTask::instance_->fn_800F3490() && !GameUI::instance_->fn_803D1574() &&
                 lbl_8087F8A8->IsChildTaskAllQueried()) {
                 fn_80470528(&mUnk5690);
@@ -1300,7 +1297,7 @@ void GameTask::LoopExecute() {
             }
             break;
         case 8:
-            fn_8046ECDC(atn::Loader::sInstance, 1);
+            atn::Loader::sInstance->SetNowLoading(1);
             if (mNextSceneInfo.mSaveData != 0) {
                 UpdateDungeonFinished();
             }
@@ -1421,7 +1418,7 @@ void GameTask::LoopExecute() {
             }
             mUnk54EC = 0;
             if (!mNextSceneInfo.mUnk38.empty()) {
-                fn_8046F96C(atn::Loader::sInstance, &mNextSceneInfo.mUnk38[0], mNextSceneInfo.mUnk38.size());
+                atn::Loader::sInstance->fn_8046F96C(&mNextSceneInfo.mUnk38[0], mNextSceneInfo.mUnk38.size());
             }
             for (unsigned int i = 0; i < mNextSceneInfo.mUnk44.size(); i++) {
                 fn_800D8458(mNextSceneInfo.mUnk44[i]);
@@ -1429,10 +1426,10 @@ void GameTask::LoopExecute() {
             mNextSceneInfo.mUnk38.clear();
             mNextSceneInfo.mUnk44.clear();
             {
-                const unsigned int* files = (const unsigned int*)mNextSceneInfo.mFile.GetBuffer();
+                unsigned int* files = (unsigned int*)mNextSceneInfo.mFile.GetBuffer();
                 unsigned int num = mNextSceneInfo.mFile.GetSize() / 4;
                 if (files != 0) {
-                    fn_8046F96C(atn::Loader::sInstance, files, num);
+                    atn::Loader::sInstance->fn_8046F96C(files, num);
                     mNextSceneInfo.mFile.Release();
                 }
             }
@@ -2066,7 +2063,7 @@ void GameTask::Draw() {
         }
         break;
     case 12:
-        fn_8046ECDC(atn::Loader::sInstance, 1);
+        atn::Loader::sInstance->SetNowLoading(1);
         mFadeColor->MeltTask();
         if (mUnk56E4 == 0) {
             PlayerTask* head = PlayerManager::instance_->GetHead();
@@ -3225,7 +3222,7 @@ bool GameTask::fn_8036FD4C() {
     if (mFadeCapture->mTime < mFadeCapture->mStart + mFadeCapture->mDuration) {
         loading = true;
     } else if (loading) {
-        fn_8046ECDC(atn::Loader::sInstance, 1);
+        atn::Loader::sInstance->SetNowLoading(1);
     }
     return loading;
 }

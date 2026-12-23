@@ -18,13 +18,13 @@ LoadCore::LoadCore(const char* name) : mState(1), mFlag05(0) {
     mRefCount = 1;
     mBufferSize = 0;
     mBuffer = 0;
-    mFlag58 = 0;
+    mPack = 0;
     mNameCrc = atn::crc32(mName);
 }
 
 LoadCore::~LoadCore() {
     if (mBuffer != 0) {
-        if (mFlag58 == 0) {
+        if (mPack == 0) {
             atn::Loader::sInstance->FreeFile(mBuffer);
         }
     }
@@ -54,7 +54,7 @@ void LoadCore::SetState(int state) {
 
 void LoadCore::Clear() {
     if (mBuffer != 0) {
-        if (mFlag58 == 0) {
+        if (mPack == 0) {
             atn::Loader::sInstance->FreeFile(mBuffer);
         }
     }

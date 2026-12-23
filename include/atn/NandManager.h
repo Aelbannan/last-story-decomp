@@ -21,6 +21,8 @@ public:
     int SaveRequest(const char* name, const signed char* buffer, int size, int offset, int& error);  // 0x800A48B8
     int LoadRequest(const char* name, signed char* buffer, int size, int offset, int& error);        // 0x800A49C4
 
+    bool fn_800A4460() const;  // 0x800A4460: a request is running or a task of it is shown
+
     static NandManager* instance_;  // 0x8087EF68
 
     int mUnk048;                   // +0x048: 2 for a save request to a Wii of type 1, else 3

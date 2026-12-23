@@ -5,12 +5,14 @@ extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 namespace atn {
 
+class PackFile;
+
 // Concrete base of the 12 atn::Load* core loader classes.
 // Layout verified from the base constructor at 0x80472FAC:
 //   +0x04 state byte (init 1), +0x05 flag byte (init 0),
 //   +0x06 inline name buffer (0x42 bytes), +0x48 name CRC,
 //   +0x4C reference count (init 1), +0x50 buffer size,
-//   +0x54 buffer pointer, +0x58 flag word.
+//   +0x54 buffer pointer, +0x58 archive that owns the buffer.
 class LoadCore {
 public:
     explicit LoadCore(const char* name);
@@ -21,16 +23,17 @@ public:
     void AddRef();
     void Release();
     void SetState(int state);
+    int GetState() const { return mState; }  // inlined in 0x8046DD60, the name is that of LoadHandle
     void Clear();
 
     volatile unsigned char mState; // +0x04
     volatile unsigned char mFlag05; // +0x05
     char mName[0x42];          // +0x06..+0x47
     unsigned int mNameCrc;     // +0x48
-    unsigned int mRefCount;    // +0x4C
+    int mRefCount;             // +0x4C
     unsigned int mBufferSize;  // +0x50
     char* mBuffer;             // +0x54
-    unsigned int mFlag58;      // +0x58
+    PackFile* mPack;           // +0x58: the buffer belongs to this archive (0x8046C2D4), null if it is owned
 };
 
 } // namespace atn

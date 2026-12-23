@@ -3,6 +3,7 @@
 #define ATN_RENDERCONFIG_H
 
 #include "atn/Color.h"
+#include "atn/Vector2.h"
 #include "atn/Vector3.h"
 #include "atn/Vector4.h"
 
@@ -80,6 +81,7 @@ public:
         }
 
         void fn_800BBD90(CsvTab& csv);  // 0x800BBD90: reads the values from the map file
+        void fn_800BBEFC(MindowsFolder* folder);  // 0x800BBEFC: adds the values to a debug folder
 
         int mEnabled;        // +0x00
         int mUnk04;          // +0x04
@@ -96,6 +98,7 @@ public:
         }
 
         void fn_800BB6C0(CsvTab& csv);  // 0x800BB6C0: reads the values from the map file
+        void fn_800BB4FC(MindowsFolder* folder);  // 0x800BB4FC: adds the values to a debug folder
 
         int mEnabled;    // +0x00
         int mUnk04;      // +0x04
@@ -122,6 +125,7 @@ public:
         }
 
         void fn_800BBFE8(CsvTab& csv);  // 0x800BBFE8: reads the values from the map file
+        void fn_800BC194(MindowsFolder* folder);  // 0x800BC194: adds the values to a debug folder
 
         int mEnabled;     // +0x00
         Vector4 mRow[4];  // +0x04
@@ -167,14 +171,35 @@ public:
         Color mColor;  // +0x0C
     };
 
-    // The same for this one.
-    struct Unk2AC {
-        Unk2AC() : mUnk00(0), mUnk04(0), mUnk08(1.0f), mUnk0C(0.05f) {}
+    // The names of this one and of the next are in LastWorld_tools.rso; the words of the map file and the debug folders
+    // of MapPartsArea show which is which (0x8049248C, 0x80495788).
+    struct Rain {
+        Rain() : mUnk00(0), mUnk04(0), mUnk08(1.0f), mUnk0C(0.05f) {}
+
+        void fn_800BB994(CsvTab& csv);            // 0x800BB994: reads the values from the map file
+        void fn_800BB8D8(MindowsFolder* folder);  // 0x800BB8D8: adds the values to a debug folder
 
         int mUnk00;    // +0x00
         int mUnk04;    // +0x04
         float mUnk08;  // +0x08
         float mUnk0C;  // +0x0C
+    };
+
+    struct Haze {
+        Haze() : mUnk00(0), mUnk04(0), mUnk08(0.2f), mUnk0C(0.0f, 0.01f), mUnk14(10.0f, 5.0f), mUnk1C(0.0f, 224.0f),
+              mUnk24(640.0f, 224.0f), mUnk2C(0.0f, 0.0f, 1.0f, 1.0f) {}
+
+        void fn_800BBBB0(CsvTab& csv);            // 0x800BBBB0: reads the values from the map file
+        void fn_800BBA64(MindowsFolder* folder);  // 0x800BBA64: adds the values to a debug folder
+
+        int mUnk00;         // +0x00
+        int mUnk04;         // +0x04
+        float mUnk08;       // +0x08
+        Vector2 mUnk0C;     // +0x0C
+        Vector2 mUnk14;     // +0x14
+        Vector2 mUnk1C;     // +0x1C
+        Vector2 mUnk24;     // +0x24
+        Vector4 mUnk2C;     // +0x2C
     };
 
     // Settings of the motion blur. The name is descriptive: RestoreMotionBlur() of Event::Manager copies them.
@@ -288,7 +313,7 @@ public:
     unsigned char mUnk230[0x10];   // +0x230, unknown
     MotionBlur mMotionBlur;                // +0x240
     GodRay mGodRay;                // +0x264
-    Unk2AC mUnk2AC;                // +0x2AC
+    Rain mUnk2AC;                  // +0x2AC
     unsigned char mUnk2BC[0x68];   // +0x2BC, unknown
     ColorMatrix mColorMatrix;      // +0x324
     Unk374 mUnk374;                // +0x374

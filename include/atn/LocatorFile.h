@@ -1,0 +1,54 @@
+#pragma once
+#ifndef ATN_LOCATORFILE_H
+#define ATN_LOCATORFILE_H
+
+#include "atn/Vector2.h"
+#include "atn/Vector3.h"
+
+namespace atn {
+
+// Text and light map of a locator. The names are descriptive.
+struct LocatorParam {
+    const char* mText;        // +0x00: comma-separated values
+    Vector2 mLightMapOffset;  // +0x04
+    float mLightMapScale;     // +0x0C
+};
+
+// One placed object, sizeof 0x30. The names are descriptive.
+struct Locator {
+    const char* mName;      // +0x00: the kind of the object, like "gm010_013_001"
+    Vector3 mPosition;      // +0x04
+    Vector3 mRotation;      // +0x10: degrees
+    Vector3 mScale;         // +0x1C
+    int mUnk28;             // +0x28: unknown
+    LocatorParam* mParam;   // +0x2C
+};
+
+// Element of a file of kind LocatorFile::KIND_LOCS, sizeof 0x3C.
+struct LocatorEx : public Locator {
+    int mUnk30[3];  // +0x30: unknown
+};
+
+// Content of a file with placed objects; it follows 0x10 bytes in the file, and the pointers are valid after
+// 0x804714B0. The names are descriptive.
+struct LocatorFile {
+    enum { KIND_LOCS = 'locs' };
+
+    // 0x80498E7C
+    const Locator* GetLocator(int index) const {
+        if (mKind == KIND_LOCS) {
+            return &static_cast<const LocatorEx*>(mLocators)[index];
+        }
+        return &mLocators[index];
+    }
+
+    unsigned int mKind;        // +0x00
+    int mUnk04[3];             // +0x04: unknown
+    const char* mTextureName;  // +0x10: light map
+    int mCount;                // +0x14
+    const Locator* mLocators;  // +0x18
+};
+
+}  // namespace atn
+
+#endif  // ATN_LOCATORFILE_H

@@ -41,7 +41,7 @@ public:
 
     int GetMapType() const { return mType; }
     void SetMapType(int type) { mType = type; }  // 0x8052ACD4, name descriptive
-    int GetMapId() const { return mId; }
+    int GetMapId() const { return mId; }  // 0x803EFDA4
     int GetMapSubId() const { return mSubId; }
 
     // Area that is in use: during a change the current one, else the one of the debug menu. Descriptive name.

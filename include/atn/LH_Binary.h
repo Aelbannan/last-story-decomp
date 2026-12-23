@@ -9,6 +9,7 @@ class LH_Binary : public LoadHandle {
 public:
     virtual void VFunc01(const char* name);
 
+    const char* GetBuffer() const;  // 0x80470564
     char* GetBuffer();
     unsigned int GetSize() const;
 };

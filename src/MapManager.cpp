@@ -1,5 +1,6 @@
 #include "MapManager.h"
 
+#include "AreaEffConfig.h"
 #include "GameTask.h"
 #include "MP/Manager2.h"
 #include "MapTask.h"
@@ -115,16 +116,16 @@ MapPartsArea::Area* MapManager::FindArea(atn::Sphere sphere) {
 
 atn::Color MapManager::fn_80491D50(const atn::Sphere& sphere) {
     MapPartsArea::Area* area = FindArea(sphere);
-    if (area != 0 && area->mUnk300 != 0) {
-        return *area->mUnk300->fn_80043014(2, 0);
+    if (area != 0 && area->mEffConfig != 0) {
+        return *area->mEffConfig->fn_80043014(2, 0);
     }
     return atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
 }
 
 atn::Color MapManager::fn_80491DF8(const atn::Sphere& sphere) {
     MapPartsArea::Area* area = FindArea(sphere);
-    if (area != 0 && area->mUnk300 != 0) {
-        return *area->mUnk300->fn_80043014(3, 0);
+    if (area != 0 && area->mEffConfig != 0) {
+        return *area->mEffConfig->fn_80043014(3, 0);
     }
     return atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
 }

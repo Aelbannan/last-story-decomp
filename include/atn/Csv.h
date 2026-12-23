@@ -46,6 +46,7 @@ public:
     }
 
     T* GetNextCell();                 // returns mCell; <c,44,13,34>: 0x8005B3CC, <c,9,13,34>: 0x8005B9CC
+    void fn_80499388(int value) { mUnk630 = value; }  // 0x80499388, weak function, name unknown
     T* GetCell() { return mCell; }    // the last cell again, 0x800422CC; the name is descriptive
     int NextLine();                   // 0 at the end; <c,44,13,34>: 0x8005B5F8, <c,9,13,34>: 0x8005BBF8
     void SetTrimStr(const T* str);    // <c,44,13,34>: 0x8005B6E8, <c,9,13,34>: 0x8005BCE8

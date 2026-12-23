@@ -45,6 +45,7 @@ public:
     int fn_800A5920(Port port, int a) const;  // 0x800A5920
     int fn_800A59F0(Port port) const;         // 0x800A59F0
     int fn_800A5AA4(Port port) const;         // 0x800A5AA4
+    int fn_800A5B38() const;                  // 0x800A5B38: level of the batteries, 0x8046ECDC tests it for 1 or less
 
     static Pad* GetInstance() { return instance_; }  // 0x801156BC
     static Pad* instance_;  // 0x8087EF70

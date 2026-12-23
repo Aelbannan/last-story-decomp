@@ -86,7 +86,6 @@ void fn_80512C94(NewCampPartsGmk* page, int pageNo);   // starts the effects of 
 void fn_80513024(NewCampPartsGmk* page, int backType, int pageNo);
 
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b, int c);
-void fn_8046ECDC(atn::Loader* loader, int arg);
 void fn_8036E624(GameTask* game);
 // Starts the fade of the screen.
 void fn_8037529C(GameTask* game, unsigned int colorStart, unsigned int colorEnd, int start, int hold, int duration);
@@ -179,7 +178,7 @@ NewCampTask::NewCampTask(atn::Task* parent)
 NewCampTask::~NewCampTask() {}
 
 bool NewCampTask::Query() {
-    fn_8046ECDC(atn::Loader::GetInstance(), 0);
+    atn::Loader::GetInstance()->SetNowLoading(0);
     if (mUnk60 == 0) {
         mUnk60 = 1;
     } else if (mUnk60 == 1) {

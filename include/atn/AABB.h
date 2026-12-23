@@ -47,6 +47,7 @@ public:
 
     bool fn_800709F4(const Sphere& sphere) const;  // 0x800709F4: whether the sphere touches the box
     AABB fn_80070C98(const AABB& box) const;       // 0x80070C98: box around both
+    void fn_8006FE08(unsigned int color) const;    // 0x8006FE08: draws the edges
     AABB fn_8008F5F8(const Matrix3x4& matrix) const;  // weak at 0x8008F5F8: box around the transformed box
 
     Vector3 mMin;  // +0x00

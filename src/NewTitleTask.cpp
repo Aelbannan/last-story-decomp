@@ -93,7 +93,6 @@ void fn_803B84DC(char* name);             // path of the banner
 void fn_803B854C(char* name, int* size);  // path and size of the save file
 int fn_803B8AC4(const char* name);        // does the file exist
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
-void fn_8046ECDC(atn::Loader* loader, int arg);
 void fn_8047043C(atn::MotionSetRefHolder* holder, const char* name, int a, int b);
 void fn_805715C8(HomeButtonMenuHandle* menu, int a);
 }
@@ -253,7 +252,7 @@ inline void NewTitleTask::Unk6EC::Restore() {
 }
 
 bool NewTitleTask::Query() {
-    fn_8046ECDC(atn::Loader::sInstance, 0);
+    atn::Loader::sInstance->SetNowLoading(0);
     if (mUnk2A8 == 0) {
         if (!mUnk6E0->mUnk154) {
             mUnk2A8++;

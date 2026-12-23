@@ -157,6 +157,7 @@ public:
     Light* fn_804848C4() const;  // 0x804848C4: first light of mScene, weak; the body is in Event/Manager.cpp
 
     static RenderManager* GetInstance() { return instance_; }
+    Scene* fn_804923AC() { return mScene; }  // 0x804923AC, weak in MapPartsArea.cpp
     int GetKind() const { return mKind; }  // 0x8008E2D4, the name is descriptive
 
 private:

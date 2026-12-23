@@ -2,18 +2,12 @@
 #define GMK_RAINDROPS_H
 
 #include "GimmickCommon.h"
+#include "MapPartsRain.h"
 #include "atn/EfpFile.h"
 
 #include <string.h>
 
 namespace gmk {
-
-class RainDropsTask : public atn::Task {
-public:
-    unsigned char mPad48[8];   // +0x48
-    int mField50;              // +0x50
-    unsigned char mField54[0x30]; // +0x54
-};
 
 // sizeof 0x188.
 class RainDrops : public GimmickCommon {
@@ -36,7 +30,7 @@ public:
 private:
     int mPrevState;              // +0xF4
     atn::EfpFile mEfps[9];       // +0xF8
-    RainDropsTask* mTasks[9];    // +0x164
+    MapPartsRain* mTasks[9];     // +0x164
 };
 
 } // namespace gmk

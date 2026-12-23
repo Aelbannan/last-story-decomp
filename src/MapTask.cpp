@@ -27,9 +27,7 @@
 extern "C" int sprintf(char* buffer, const char* format, ...);
 
 extern "C" {
-void fn_8006FE08(const atn::AABB& box, unsigned int color);  // draws the edges of a box
 void fn_8009FE24();                                          // frees the shared models that are not used any more
-void fn_800B2180(atn::Rain* rain);                           // creates the drops of a rain
 int fn_80496A28(const char* cell);                           // part type of the first cell of a line, -1 if unknown
 MapPartsBase* fn_80496B3C(atn::Task* parent, const char* cell, atn::CsvTab& csv);  // creates the part of a line
 }
@@ -293,7 +291,7 @@ bool MapTask::Query() {
             mBox = mBox.fn_80070C98(part->Slot7(0));
             part->Slot5(mFolder);
             if (part->GetType() == 5) {
-                static_cast<MapPartsGimmickLoc*>(part)->fn_8049982C();
+                static_cast<MapPartsGimmickLoc*>(part)->SetAreaEffConfig();
             }
             if (part->Slot10()) {
                 mUnk0EC = 1;
@@ -327,9 +325,7 @@ bool MapTask::Query() {
                 if (area->mRain != 0) {
                     area->mRain->mEnabled = 1;
                     area->mRain->mRain.SetCount(count);
-                    if (area->mRain->mEnabled != 0) {
-                        fn_800B2180(&area->mRain->mRain);
-                    }
+                    area->mRain->fn_804948D8();
                     area->mRain->SetTaskPause(0);
                 }
             }
@@ -409,7 +405,7 @@ void MapTask::LoopExecute() {
 
 void MapTask::Draw() {
     if (Config::instance_->mDrawMapBounds != 0) {
-        fn_8006FE08(mBox, 0xFF00FFFF);
+        mBox.fn_8006FE08(0xFF00FFFF);
     }
 }
 

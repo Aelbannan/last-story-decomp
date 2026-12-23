@@ -14,6 +14,8 @@ namespace atn {
 class ColliBase;
 class CsvTab;
 class Scene;
+class Texture;
+struct Locator;
 }  // namespace atn
 
 namespace db {
@@ -77,7 +79,12 @@ public:
 
     static GimmickCommon* SetTask(atn::Task* parent, int id, int no);  // 0x803EC16C, creates the gimmick class for id
 
-    void SetPosition(const atn::Vector3& position) { mPosition = position; }
+    void SetPosition(const atn::Vector3& position) { mPosition = position; }  // 0x80498EAC
+    // Weak functions in the game, the names are descriptive.
+    void SetRotation(const atn::Vector3& rotation) { mRotation = rotation; }  // 0x80498EC0
+    void SetScale(const atn::Vector3& scale) { mScale = scale; }              // 0x80498ED4
+    void SetUnk58(int state) { mUnk58 = state; }                              // 0x80498EE8
+    void SetUnkA4(int value) { mUnkA4 = value; }                              // 0x80498EF0
     // Weak functions in the game, the names are descriptive.
     int GetId() const { return mId; }                              // 0x804635A4
     int GetNo() const { return mNo; }                              // 0x804635AC
@@ -94,6 +101,7 @@ public:
     void fn_803ED5D0(atn::Model* model);                  // advances the motion and its motion commands
     void fn_803ED774(atn::Model* model);                  // draws the model if visible
     void fn_803ED8F4(GimmickCommon* gimmick);             // unlinks gimmick from the list that starts here
+    void fn_803EDB0C(const atn::Texture* lightMap, const atn::Locator* locator);  // 0x803EDB0C
     void fn_803EDB18(atn::Model* model);
     void fn_803EDCF4();                                   // prints the debug name at the gimmick position
 
@@ -112,8 +120,8 @@ public:
     int mVisible;                     // +0x9C
     int mUnkA0;                       // +0xA0, was the task already frozen when Slot10 ran
     int mUnkA4;                       // +0xA4, set by a column of the model line (0x803EC7EC)
-    int mUnkA8;                       // +0xA8, set by 0x803EDB0C
-    int mUnkAC;                       // +0xAC, set by 0x803EDB0C
+    const atn::Texture* mLightMap;    // +0xA8, set by 0x803EDB0C
+    const atn::Locator* mLocator;     // +0xAC, set by 0x803EDB0C
     GimmickMotionCommand mMotionCommand;  // +0xB0
     GimmickStateCommand* mStateCommand;   // +0xE4
     int mUnkE8;                       // +0xE8, -1

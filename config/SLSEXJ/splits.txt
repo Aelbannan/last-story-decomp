@@ -2256,18 +2256,32 @@ LastCocoonQuadruped.cpp:
 	.sdata2     start:0x80886D60 end:0x80886E88
 
 unk/unk_80468F54.cpp:
-	.text       start:0x80468F54 end:0x8046BB60
+	.text       start:0x80468F54 end:0x8046BBB0
 	.rodata     start:0x807552E0 end:0x80755608
 	.data       start:0x8078FAB0 end:0x8078FB50
 	.sdata      start:0x8087E030 end:0x8087E050
 	.sdata2     start:0x80886E88 end:0x80886EC0
 
-unk/unk_8046FD7C.cpp:
-	.text       start:0x8046FD7C end:0x80470198
+atn/LoaderDVD.cpp:
+	.text       start:0x8046BBB0 end:0x8046CC90
+	.rodata     start:0x80755608 end:0x80755610
+	.data       start:0x8078FB50 end:0x8078FB70
+	.sbss       start:0x8087F510 end:0x8087F518
+
+atn/Loader.cpp:
+	.text       start:0x8046CC90 end:0x8046FA18
+	.rodata     start:0x80755610 end:0x80755B88
+	.data       start:0x8078FB70 end:0x8078FBB0
+	.sdata      start:0x8087E050 end:0x8087E058
+	.sbss       start:0x8087F518 end:0x8087F520
+	.sdata2     start:0x80886EC0 end:0x80886EE0
+
+atn/PackFile.cpp:
+	.text       start:0x8046FA18 end:0x80470364
 	.rodata     start:0x80755B88 end:0x80755BF0
 
 atn/LH_Binary.cpp:
-	.text       start:0x80470580 end:0x804707D4
+	.text       start:0x80470564 end:0x804707D4
 
 atn/LoadColliObject.cpp:
 	.text       start:0x80472344 end:0x80472424
@@ -2360,7 +2374,13 @@ Event/Manager.cpp:
 
 MapManager.cpp:
 	.text       start:0x80490EB8 end:0x80491EA0
-	.data       start:0x807901D8 end:0x80790210
+	.data       start:0x807901D8 end:0x80790218
+
+MapPartsArea.cpp:
+	.text       start:0x80491EA0 end:0x8049638C
+	.rodata     start:0x807566E0 end:0x807569C8
+	.data       start:0x80790218 end:0x807902E8
+	.sdata2     start:0x80887068 end:0x808870D0
 
 MapPartsBase.cpp:
 	.text       start:0x8049638C end:0x80496420
@@ -2380,6 +2400,13 @@ MapPartsFlare.cpp:
 	.rodata     start:0x80756A58 end:0x80756A70
 	.data       start:0x807903F0 end:0x80790448
 	.sdata2     start:0x808870D8 end:0x808870E0
+
+MapPartsGimmickLoc.cpp:
+	.text       start:0x80496EE8 end:0x8049A018
+	.rodata     start:0x80756A70 end:0x80756B70
+	.data       start:0x80790448 end:0x807905D8
+	.sdata      start:0x8087E0B8 end:0x8087E0C8
+	.sdata2     start:0x808870E0 end:0x80887100
 
 MapPartsLocatorSet.cpp:
 	.text       start:0x8049A018 end:0x8049B9B8

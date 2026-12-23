@@ -216,6 +216,7 @@ _RSO_VOID_POINTER_METHODS = {
     ),
     "include/atn/MemoryManager.h": re.compile(r"\bFree\([^()]*\);"),
     "include/atn/Loader.h": re.compile(r"\bFreeFile\([^()]*\);"),
+    "src/atn/Loader.cpp": re.compile(r"^void Loader::FreeFile\(void\* buffer\) \{"),
 }
 
 # One word of Inventory::Candidate holds the address of an ArmsParam (0x80446118), an EquipParam (0x804463F0) or a

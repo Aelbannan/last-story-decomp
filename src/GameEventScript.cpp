@@ -100,7 +100,6 @@ void fn_803B78B4(GameTextMessageWindow* window, GameMessage* message);
 void fn_803B78E8(GameTextMessageWindow* window);
 bool fn_803EE45C(GimmickManager* manager, CharaTask* chara);
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
-void fn_8046ECDC(atn::Loader* loader, int a);
 void fn_805A2FD8(SongManager* song, int value);
 void fn_805A32CC(SongManager* song, int value);
 void fn_805A344C(SongManager* song, const atn::Vector3& position);
@@ -2535,7 +2534,7 @@ void GameEventScript::fn_8039D274(ExecResult& result, const gs::ScriptCommand* c
                 GameBgm::instance_->fn_8037D3E8(0, 4, 30);
             }
         } else {
-            fn_8046ECDC(atn::Loader::sInstance, 0);
+            atn::Loader::sInstance->SetNowLoading(0);
         }
     }
     result.mNext = fn_8039CCB4(com);

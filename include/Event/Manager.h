@@ -109,7 +109,7 @@ public:
         atn::RenderConfig::GodRay mUnk04C;       // +0x04C
         atn::RenderConfig::ShadowParam mUnk094;       // +0x094
         atn::RenderConfig::ColorMatrix mUnk0BC;    // +0x0BC
-        atn::Scene::Unk1F8 mUnk10C;       // +0x10C
+        atn::RenderConfig::Haze mUnk10C;       // +0x10C
         int mUnk148;                      // +0x148
         atn::Light mLight;                // +0x14C
     };
@@ -129,7 +129,7 @@ public:
         atn::RenderConfig::Dof mDof;       // +0x088
         atn::RenderConfig::MotionBlur mMotionBlur;  // +0x0B8
         atn::RenderConfig::Unk374 mUnk0DC;  // +0x0DC
-        atn::RenderConfig::Unk2AC mUnk100;  // +0x100
+        atn::RenderConfig::Rain mUnk100;  // +0x100
         std::vector<AreaBackup> mUnk110;   // +0x110
         Unk800C16C0* mUnk11C;              // +0x11C
         SceneBackup mUnk120;               // +0x120: of the main scene

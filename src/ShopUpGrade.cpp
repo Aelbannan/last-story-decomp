@@ -34,7 +34,6 @@
 extern "C" {
 wchar_t* wcsstr(const wchar_t* text, const wchar_t* part);  // missing in wchar.h
 
-void fn_8046ECDC(atn::Loader* loader, int arg);
 
 // Menus
 void fn_80580D84(atn::D2A_Task* task);
@@ -617,7 +616,7 @@ void ShopUpGrade::fn_8058CA48() {
 
 void ShopUpGrade::fn_8058CF64() {
     if (mUnk260B0.size() != 0) {
-        fn_8046ECDC(atn::Loader::sInstance, 0);
+        atn::Loader::sInstance->SetNowLoading(0);
         bool isLoading = false;
         for (unsigned int i = 0; i < mUnk260B0.size(); i++) {
             if (mUnk260B0[i].mType == 0) {

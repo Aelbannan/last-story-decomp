@@ -24,35 +24,19 @@ class Camera;  // sizeof 0x1F4, destructor 0x8004B338
 // says that nothing is known about these bytes. The RSO also has GetAmbientLight() and GetFog().
 class Scene : public LH_Scene {
 public:
-    // Copied as one block in 0x80532ABC. The name is not known.
-    struct Unk1E4 {
-        int mUnk00;    // +0x00: enables the two values below
-        int mUnk04;    // +0x04: unknown
-        float mUnk08;  // +0x08
-        float mUnk0C;  // +0x0C
-    };
-
-    // Copied as a whole by 0x8047C7FC. The name is not known.
-    struct Unk1F8 {
-        Unk1F8() : mUnk00(0), mUnk04(0), mUnk08(0.2f), mUnk0C(0.0f, 0.01f), mUnk14(10.0f, 5.0f), mUnk1C(0.0f, 224.0f),
-              mUnk24(640.0f, 224.0f), mUnk2C(0.0f, 0.0f, 1.0f, 1.0f) {}
-
-        int mUnk00;         // +0x00
-        int mUnk04;         // +0x04
-        float mUnk08;       // +0x08
-        Vector2 mUnk0C;     // +0x0C
-        Vector2 mUnk14;     // +0x14
-        Vector2 mUnk1C;     // +0x1C
-        Vector2 mUnk24;     // +0x24
-        Vector4 mUnk2C;     // +0x2C
-    };
     Scene();                 // 0x800C1A1C
     virtual ~Scene();        // 0x800C1FB4
     Light* GetLight(int index);              // 0x800C2448: first the lights of the file, then mLights
     const Light* GetLight(int index) const;  // 0x800C24B4: the same
     void fn_800C289C(const char* texture);   // 0x800C289C: loads the texture of mUnk078, null removes it
     void fn_800C2C20(const Plane2& plane);  // 0x800C2C20: sets the plane of the reflection
-    // Inlined at 0x800BCC4C; the name is descriptive.
+    int fn_800C2108();                       // 0x800C2108: is a file of the scene loading
+    int fn_800C23E8() const;                 // 0x800C23E8: number of lights, those of the file included
+    void fn_800C2634(int count);             // 0x800C2634: makes room for the textures of an animated mUnk078
+    // 0x800C2B24: loads the texture of mUnk0D0, which covers the size around the center.
+    void fn_800C2B24(const Vector2& center, const Vector2& size, const char* texture);
+    void fn_800C2D88();                      // 0x800C2D88: draws the lights for the debug menu
+    // 0x80185188, inlined at 0x800BCC4C; the name is descriptive.
     void AddLight(Light light) { mLights.push_back(light); }
 
     void fn_800C2E30(MindowsFolder* folder);  // 0x800C2E30: adds the "Reflection" debug folder
@@ -64,19 +48,27 @@ public:
     }
     // Inlined in 0x8049ECE8 and 0x8049248C.
     Unk800C16C0* GetUnk074() {
-        if (mUnk070 != 0) {
-            if (mUnk074 != 0) {
-                return mUnk074;
-            }
-            return &mUnk078;
+        return mUnk070 != 0 ? (mUnk074 != 0 ? mUnk074 : &mUnk078) : 0;
+    }
+
+    // Inlined in 0x80495788.
+    Unk800C16C0* GetUnk0D0() {
+        if (mUnk0CC != 0) {
+            return &mUnk0D0;
         }
         return 0;
     }
 
     // Both change GetUnk074(). Inlined in 0x8049F4F4, where the argument exists before the object is selected; the
     // names are descriptive.
-    void SetUnk04(const Vector2& value) { GetUnk074()->mUnk04 = value; }
-    void SetUnk0C(const Vector2& value) { GetUnk074()->mUnk0C = value; }
+    void SetUnk04(const Vector2& value) {
+        Unk800C16C0* data = GetUnk074();
+        data->mUnk04 = value;
+    }
+    void SetUnk0C(const Vector2& value) {
+        Unk800C16C0* data = GetUnk074();
+        data->mUnk0C = value;
+    }
 
     // Colour matrix of the scene, or the common one. Inlined in 0x804A0F80; the name is descriptive.
     RenderConfig::ColorMatrix& GetColorMatrix() {  // 0x8047C7DC
@@ -92,7 +84,7 @@ public:
     Color& fn_8047C778() { return mUnk02C; }       // 0x8047C778
     RenderConfig::Fog& GetFog() { return mFog; }                 // 0x8047C770
     RenderConfig::GodRay& GetGodRay() { return mGodRay; }      // 0x8047C780
-    Unk1F8& fn_8047C848() { return mUnk1F8; }      // 0x8047C848
+    RenderConfig::Haze& fn_8047C848() { return mUnk1F8; }      // 0x8047C848
     RenderConfig::ShadowParam& GetShadow() { return mShadow; }      // 0x8047C7D4
     void fn_8047CB6C(int value) { mReflect = value; }  // 0x8047CB6C
     // Inlined in 0x805B739C; the names are descriptive.
@@ -103,6 +95,14 @@ public:
     void SetGodRay(const RenderConfig::GodRay& godRay) {
         mUnk194 = 1;
         mGodRay = godRay;
+    }
+    void SetRain(const RenderConfig::Rain& rain) {
+        mUnk1E0 = 1;
+        mUnk1E4 = rain;
+    }
+    void SetHaze(const RenderConfig::Haze& haze) {
+        mUnk1F4 = 1;
+        mUnk1F8 = haze;
     }
     void SetColorMatrix(const RenderConfig::ColorMatrix& matrix) {
         mUnk260 = 1;
@@ -119,19 +119,19 @@ public:
     int mUnk070;                   // +0x070: 0, set while mUnk074 or mUnk078 is used
     Unk800C16C0* mUnk074;          // +0x074: 0, used instead of mUnk078 if set
     Unk800C16C0 mUnk078;           // +0x078: shadow of the clouds, word CLOUDMAP of the map file
-    int mUnk0C8;                   // +0x0C8: -1
-    int mUnk0CC;                   // +0x0CC: 0
-    Unk800C16C0 mUnk0D0;           // +0x0D0
+    int mUnk0C8;                   // +0x0C8: -1; what the clouds are drawn on: 1 characters, 2 the background, 3 both
+    int mUnk0CC;                   // +0x0CC: 0, set while mUnk0D0 is used (0x800C2B24)
+    Unk800C16C0 mUnk0D0;           // +0x0D0: "Coverage" in the debug menu, word COVERAGEMAP of the map file
     int mReflect;                  // +0x120: word REFLECT of the map file
     Matrix3x4 mUnk124;             // +0x124: matrix of the reflection (0x8008E304); mirrors the effects at the plane of the reflection (0x8022D5D4), copied as a matrix in 0x80532ABC
     Plane2 mUnk154;                // +0x154: plane of the reflection; -distance * y is the height of water effects (0x80184188)
     Texture mUnk164;               // +0x164
     int mUnk194;                          // +0x194: unknown
     RenderConfig::GodRay mGodRay;         // +0x198
-    int mUnk1E0;                          // +0x1E0: unknown
-    Unk1E4 mUnk1E4;                       // +0x1E4
+    int mUnk1E0;                          // +0x1E0: set when mUnk1E4 is copied (0x8049248C)
+    RenderConfig::Rain mUnk1E4;           // +0x1E4
     int mUnk1F4;                          // +0x1F4: set when mUnk1F8 is copied (0x805B739C)
-    Unk1F8 mUnk1F8;                       // +0x1F8
+    RenderConfig::Haze mUnk1F8;           // +0x1F8
     int mUnk234;                          // +0x234: unknown
     RenderConfig::ShadowParam mShadow;    // +0x238
     int mUnk260;                          // +0x260: mColorMatrix is used

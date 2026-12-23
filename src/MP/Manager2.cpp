@@ -171,7 +171,6 @@ void fn_80364E7C(ChannelMenu* menu, int);
 void fn_8036503C(ChannelMenu* menu);
 void fn_80365320(ChannelMenu* menu);
 void fn_80505DD4(atn::Task* parent);
-void fn_8046ECDC(atn::Loader* loader, int);
 void fn_8037EF30(GameCamera* camera, int a, int b, float c);
 void fn_804B50C0(MP::D2AMpMenuCockpit* menu, int state);
 int fn_8050E61C(int type);
@@ -1295,7 +1294,7 @@ void Manager2::LoopExecute() {
         mState = 4;
         break;
     case 4:
-        fn_8046ECDC(atn::Loader::GetInstance(), 0);
+        atn::Loader::GetInstance()->SetNowLoading(0);
         if (fn_804D1698()->GetNetThread()->GetIdle() == 1) {
             mState = 5;
             SetUnk99BC(0);
@@ -1347,7 +1346,7 @@ void Manager2::LoopExecute() {
                 GameBgm::GetInstance()->ChangeBgm(1352, 0.7f, 0, 1, 0);
             }
         }
-        fn_8046ECDC(atn::Loader::GetInstance(), 0);
+        atn::Loader::GetInstance()->SetNowLoading(0);
         break;
     }
     case 7:
@@ -1639,7 +1638,7 @@ void Manager2::LoopExecute() {
             fn_804D5FC4()->GetFade()->SetHold(fn_804D5FC4()->GetFade()->GetHold() + 1);
         }
         if (fn_804DA2D4(0) == 1) {
-            fn_8046ECDC(atn::Loader::GetInstance(), 0);
+            atn::Loader::GetInstance()->SetNowLoading(0);
         }
         fn_804E9364();
         if (mRule.mUnk5AC != 0) {
@@ -1672,7 +1671,7 @@ void Manager2::LoopExecute() {
         break;
     }
     case 19:
-        fn_8046ECDC(atn::Loader::GetInstance(), 0);
+        atn::Loader::GetInstance()->SetNowLoading(0);
         fn_804E9364();
         if (!fn_804DF408()) {
             PlayerInfo* own = fn_804EB874();
@@ -1732,7 +1731,7 @@ void Manager2::LoopExecute() {
         }
         break;
     case 26:
-        fn_8046ECDC(atn::Loader::GetInstance(), 0);
+        atn::Loader::GetInstance()->SetNowLoading(0);
         fn_804D16D0()->fn_804AF520(15);
         fn_804E9364();
         fn_804E651C();
@@ -1751,7 +1750,7 @@ void Manager2::LoopExecute() {
         }
         break;
     case 27: {
-        fn_8046ECDC(atn::Loader::GetInstance(), 0);
+        atn::Loader::GetInstance()->SetNowLoading(0);
         fn_804E9364();
         if (IsUnk99B8Over() == 1) {
             fn_804FB474(158, 9);

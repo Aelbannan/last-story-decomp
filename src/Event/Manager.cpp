@@ -1115,7 +1115,7 @@ static void fn_80481B9C(MapPartsArea::Area* area, void* data) {
     Manager::Unk1AB0* backups = (Manager::Unk1AB0*)data;
     Manager::AreaBackup backup;
     backup.mBackup.Get(&area->mScene);
-    backup.mArea = area->mUnk24;
+    backup.mArea = area->mNameCrc;
     backups->mUnk110.push_back(backup);
 }
 
@@ -1134,7 +1134,7 @@ struct AreaRestore {
 static void fn_804827D8(MapPartsArea::Area* area, void* data) {
     AreaRestore* restore = (AreaRestore*)data;
     for (unsigned int i = 0; i < restore->mBackups->mUnk110.size(); i++) {
-        if (area->mUnk24 == restore->mBackups->mUnk110[i].mArea) {
+        if (area->mNameCrc == restore->mBackups->mUnk110[i].mArea) {
             if (restore->mLerp) {
                 restore->mBackups->mUnk110[i].mBackup.SetLerp(&area->mScene, restore->mRate);
             } else {
@@ -2456,7 +2456,7 @@ static void fn_8048F1DC(MapPartsArea::Area* area, void* data) {
     AreaLightTurn* turn = (AreaLightTurn*)data;
     if (turn->mType == 1) {
         for (unsigned int i = 0; i < turn->mBackups->mUnk110.size(); i++) {
-            if (area->mUnk24 == turn->mBackups->mUnk110[i].mArea) {
+            if (area->mNameCrc == turn->mBackups->mUnk110[i].mArea) {
                 atn::Vector3 direction = fn_8047C1D8(turn->mCamera->GetDirection(),
                                                      turn->mBackups->mUnk110[i].mBackup.mLight.GetDirection(), turn->mRate);
                 area->mScene.GetLight(0)->SetDirection(direction);
@@ -2480,7 +2480,7 @@ struct AreaLightScale {
 static void fn_8048F844(MapPartsArea::Area* area, void* data) {
     AreaLightScale* scale = (AreaLightScale*)data;
     for (unsigned int i = 0; i < scale->mBackups->mUnk110.size(); i++) {
-        if (area->mUnk24 == scale->mBackups->mUnk110[i].mArea) {
+        if (area->mNameCrc == scale->mBackups->mUnk110[i].mArea) {
             if (scale->mOff.mUnk00 == 0 && scale->mOff.mUnk01 == 0 && scale->mOff.mUnk02 == 0) {
                 atn::Color color = scale->mBackups->mUnk110[i].mBackup.mLight.GetColor() * scale->mLight;
                 area->mScene.GetLight(0)->SetColor(color);

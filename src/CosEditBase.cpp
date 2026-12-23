@@ -24,11 +24,6 @@
 #include "db/CharaParam.h"
 #include "db/EquipParam.h"
 
-extern "C" {
-void fn_8046ECDC(atn::Loader* loader, int a);
-float fn_80076FF8(atn::GraphicsDevice* device);  // screen width / height, corrected for 4:3 and 16:9
-}
-
 static const atn::Vector3 lbl_807C7CB8(17.0f, 17.0f, 17.0f);  // scale of a character
 static const atn::Vector3 lbl_807C7CC4(1200.0f, -280.0f, -420.0f);
 static const atn::Vector3 lbl_807C7CD0(-110.0f, -60.0f, 150.0f);
@@ -52,7 +47,7 @@ CosEditBase* CosEditBase::SetTask(NewCampTask* parent) {
 CosEditBase::CosEditBase(NewCampTask* parent)
     : NewCampPartsBase(parent), mUnkD4(0), mUnkD8(0), mUnkDC(0), mUnkE0(0.0f), mUnkE4(0.0f), mUnkE8(0), mUnkEC(0),
       mUnkF0(0), mUnkF4(0), mUnkF8(0.0f), mUnkFC(0), mUnk100(0), mUnk104(0), mUnk1E0(0), mUnk1E4(0), mUnk1E8(0),
-      mUnk1EC(0), mUnk1F0(0), mUnk1F4(0), mUnk414(fn_80076FF8(atn::GraphicsDevice::instance_)),
+      mUnk1EC(0), mUnk1F0(0), mUnk1F4(0), mUnk414(atn::GraphicsDevice::instance_->GetAspect()),
       mUnk418(0.69813168f), mUnk41C(1), mUnk424(0.23f), mUnk430(-90.0f, 210.0f, 450.0f),
       mUnk43C(-90.0f, 210.0f, 400.0f), mUnk448(-110.0f, 190.0f, 450.0f), mUnk454(-110.0f, 190.0f, 350.0f),
       mUnk46C(0.0f, 0.0f, 0.0f), mUnkA8C(-1), mUnkA98(0), mUnkA9C(0.0f), mUnkAA4(0.4f), mCharaUpperOfs(lbl_807C7CD0),
@@ -111,7 +106,7 @@ inline void CosEditBase::ShowCharas() {
 void CosEditBase::LoopExecute() {
     VFunc06();
     if (mUnk484.size() != 0) {
-        fn_8046ECDC(atn::Loader::sInstance, 0);
+        atn::Loader::sInstance->SetNowLoading(0);
         mUnkA88 = 3;
         int isLoading = 0;
         for (unsigned int i = 0; i < mUnk484.size(); i++) {

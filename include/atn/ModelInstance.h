@@ -12,6 +12,8 @@
 
 namespace atn {
 
+class Texture;
+
 // Shared model of all instances of one file, sizeof 0x22C (allocated at 0x8009F788).
 // The class name is in the RSO; that it names this type is inferred.
 class ModelInstanceEntry {
@@ -49,6 +51,13 @@ public:
 
     void fn_8009EE30(const Matrix3x4& matrix);  // 0x8009EE30: sets the matrix and the world bounds
 
+    // Weak at 0x80498F14: the part of the light map that belongs to the object; the name is descriptive.
+    void SetLightMapRect(const Vector2& offset, float scale) {
+        mUnk70 = scale;
+        mUnk74.x = -1.0f * offset.x / scale;
+        mUnk74.y = 1.0f - (offset.y + scale) / scale;
+    }
+
     virtual ~ModelInstance();
     virtual int VFunc01();
     virtual void Render(RenderManager* pParam);
@@ -66,7 +75,7 @@ public:
     unsigned int mAttributes;    // +0x6C: added to the shared model's attributes during Render
     float mUnk70;                // +0x70: 1
     Vector2 mUnk74;              // +0x74
-    int mUnk7C;                  // +0x7C: if set, mUnk70 and mUnk74 are applied (0x8009F4AC)
+    const Texture* mLightMap;    // +0x7C: if set, mUnk70 and mUnk74 are applied (0x8009F4AC)
     int mUnk80;                  // +0x80: tested by 0x8009F4AC
     Flag mFlag;                  // +0x84
 };

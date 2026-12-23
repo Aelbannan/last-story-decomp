@@ -4,12 +4,20 @@
 
 #include "MapPartsBase.h"
 #include "atn/Csv.h"
+#include "atn/Color.h"
 #include "atn/EffFile.h"
+#include "atn/Matrix3x4.h"
+#include "atn/MatrixUtil.h"
 #include "atn/Texture.h"
 #include "atn/LH_Binary.h"
 #include "atn/SimpleArray.h"
 #include "atn/Vector3.h"
 #include "atn/static_string.h"
+#include "gmk/SwingObject.h"
+
+namespace atn {
+class Scene;
+}
 
 class MapPartsArea;
 
@@ -18,20 +26,29 @@ class MapPartsArea;
 class MapPartsGimmickLoc : public MapPartsBase {
 public:
     // Background effect, sizeof 0xA0, constructor 0x804997E4, destructor 0x8049707C.
-    // The name is in the RSO; that it names this type is inferred from the log text "BeInfoList".
+    // The name is in the RSO, also for the elements of an atn::SimpleArray.
     class BeInfo {
     public:
-        atn::EffFile mFile;           // +0x00
-        unsigned char mUnk0C[0x84];   // +0x0C
-        int mInterval;                // +0x90: upper limit of the random start value in mUnk98 (0x80499B9C)
-        int mUnk94;                   // +0x94
-        int mUnk98;                   // +0x98
-        int mUnk9C;                   // +0x9C
-    };
+        // 0x80498354
+        void UpdateMatrix() {
+            mMatrix = atn::TransMatrix(mPosition);
+            mMatrix.Rotate(mRotation);
+        }
 
-    // Swinging object: a ModelInstance with a load handle at +0x88, an array at +0x98 and an EfpFile at
-    // +0x128 (destructor inlined in 0x804970D4).
-    class SwingObject;
+        atn::EffFile mFile;                  // +0x00
+        atn::static_string<0x20, char> mName;  // +0x0C: name of the effect
+        atn::Vector3 mPosition;       // +0x2C
+        atn::Vector3 mRotation;       // +0x38: radians
+        float mScale;                 // +0x44
+        atn::Matrix3x4 mMatrix;       // +0x48
+        atn::Color mColor;            // +0x78: from the AreaEffConfig of its area
+        int mMode;                    // +0x88: 0 starts the effect once, 1 again and again
+        int mFrames;                  // +0x8C: frames until the next start (mode 1)
+        int mInterval;                // +0x90: upper limit of the random start value in mWait (0x80499B9C)
+        float mScaleRange;            // +0x94: the scale changes by up to this
+        int mWait;                    // +0x98: frames left until the effect starts
+        unsigned int mFlags;          // +0x9C: bit 0 sets flag 8 of the effects
+    };
 
     static MapPartsGimmickLoc* SetTask(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x80496EE8
 
@@ -44,22 +61,28 @@ public:
     virtual void Slot8(atn::CsvTab& csv);                               // slot 8, 0x80497248
     virtual void Slot9(unsigned int nameCrc, int visible);              // slot 9, 0x80499E14
 
-    void fn_8049982C();                      // 0x8049982C: gives the effects the colour of their area
+    // 0x8049982C: gives the effects the colour of their area. Named in LastWorld_tools.rso.
+    void SetAreaEffConfig();
+    void fn_804985E4();                      // 0x804985E4: creates the objects of mFile
+    // 0x8049994C: moves the effects, then turns them around the origin.
+    void fn_8049994C(const atn::Vector3& offset, const atn::Vector3& rotation);
+    void Start();                            // 0x80499B9C: starts the effects, name descriptive
+    void Stop();                             // 0x80499C48: removes the effects, name descriptive
     void fn_80499CCC(atn::Scene* scene);     // 0x80499CCC: sets the scene of all children and swings
     void fn_80499D60(MapPartsArea* area);    // 0x80499D60: sets the scene of the area of each swing
 
     const char* GetFileName() const { return mFile.GetName(); }  // inlined in 0x8049E480, name descriptive
 
 private:
-    int mUnk50;                              // +0x050: 0
-    int mActive;                             // +0x054: set by 0x80499B9C, cleared by 0x80499C48
+    int mUnk50;                              // +0x050: 0, step of Query
+    int mActive;                             // +0x054: 1 before the effects start, 2 afterwards, 0 without effects
     atn::LH_Binary mFile;                    // +0x058
     atn::SimpleArray<BeInfo> mBeInfos;       // +0x060
-    atn::SimpleArray<SwingObject*> mSwings;  // +0x068: owned
+    atn::SimpleArray<gmk::SwingObjectInstance*> mSwings;  // +0x068: owned
     atn::static_string<0x80, char> mName;    // +0x070: texture name from the file
     atn::Texture mTexture;         // +0x0F0
-    unsigned char mVisible;                  // +0x120: 1
-    unsigned char mHideBirdView;             // +0x121: option HIDE_BIRDVIEW
+    bool mVisible;                  // +0x120: 1
+    bool mHideBirdView;             // +0x121: option HIDE_BIRDVIEW
     atn::Vector3 mPosition;                  // +0x124: option POSITION
     float mHideY;                            // +0x130: option HIDE_BIRDVIEW_Y, 1e16 by default
 };

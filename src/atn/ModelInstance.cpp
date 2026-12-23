@@ -30,7 +30,7 @@ ModelInstance::ModelInstance(ModelInstanceEntry* entry)
     mUnk70 = 1.0f;
     mUnk74.x = 0.0f;
     mUnk74.y = 0.0f;
-    mUnk7C = 0;
+    mLightMap = 0;
     mUnk80 = 0;
     if (lbl_8087EF40 == 0) {
         lbl_8087EF40 = new (MEMORY_TAG_6, "", "", 0) Matrix3x4[256];

@@ -12,6 +12,8 @@
 template <typename T>
 class CharaManager : public atn::Task {
 public:
+    typedef T Chara;  // the name is descriptive
+
     explicit CharaManager(atn::Task* parent);
     virtual ~CharaManager() {}
     virtual bool Query() { return IsChildTaskAllQueried(); }
