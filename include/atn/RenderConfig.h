@@ -10,7 +10,8 @@ class RenderConfig {
 public:
     static RenderConfig* instance_;  // 0x8087EFA8
 
-    // Inlined at 0x802457B0, 0x80246630 and 0x80333D9C; the name is descriptive.
+    // Inline; large functions call the weak copies at 0x802F0990 and 0x802F0988. The names are descriptive.
+    static RenderConfig* GetInstance() { return instance_; }
     float GetFrameStep() const { return mFrameStep; }
 
     unsigned char mUnk000[0x1D0];  // +0x000, unknown

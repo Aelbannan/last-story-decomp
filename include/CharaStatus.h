@@ -50,6 +50,7 @@ public:
 
     // Weak function in the game, name unknown.
     bool fn_801404E0(unsigned int mask) const { return (mUnk9C & mask) == mask; }  // 0x801404E0
+    void fn_802660FC(unsigned int flags) { mUnk9C |= flags; }  // 0x802660FC
 
     int mUnk78;        // +0x78
     int mUnk7C;        // +0x7C

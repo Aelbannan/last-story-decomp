@@ -18,6 +18,7 @@ public:
         KEY_4 = 4,    // decide
         KEY_5 = 5,    // cancel
         KEY_6 = 6,
+        KEY_9 = 9,
         KEY_12 = 12,
         KEY_17 = 17,  // home button
         KEY_23 = 23,

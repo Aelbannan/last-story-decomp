@@ -38,6 +38,7 @@ inline Matrix3x4 RotMatrix(char axis, float angle) {
     return result;
 }
 
+// Out of line at 0x800F80A8. The name is descriptive.
 inline Matrix3x4 TransMatrix(const Vector3& v) {
     Matrix3x4 result;
     PSMTXTrans(result.m, v.x, v.y, v.z);

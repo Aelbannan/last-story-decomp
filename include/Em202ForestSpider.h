@@ -22,19 +22,15 @@ struct NpcSetPoint;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em202ForestSpider : public EnemyTask {
 public:
-    // Reached only through a pointer; real type unknown.
-    struct Unk14CC;
-
-    // sizeof 0xEC, constructor 0x80272C6C, destructor 0x80272CF0.
+    // A thread of the spider, sizeof 0xEC, constructor 0x80272C6C, destructor 0x80272CF0 (both inline).
     struct Unk1538 {
-        Unk1538();
-        ~Unk1538();
+        Unk1538() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk88(0) {}
 
-        int mUnk00;                   // +0x00, its address is the owner given to the EffectManager
-        int mUnk04;                   // +0x04
-        int mUnk08;                   // +0x08
-        int mUnk0C;                   // +0x0C
-        atn::Vector3 mUnk10;          // +0x10
+        int mUnk00;                   // +0x00, in use; its address is the owner given to the EffectManager
+        int mUnk04;                   // +0x04, has it hit a character
+        int mUnk08;                   // +0x08, time left for the flight
+        int mUnk0C;                   // +0x0C, is the character the target
+        atn::Vector3 mUnk10;          // +0x10, movement of one frame
         unsigned char mUnk1C[0xC];    // +0x1C, unknown
         atn::Matrix3x4 mUnk28;        // +0x28
         atn::Matrix3x4 mUnk58;        // +0x58
@@ -98,7 +94,11 @@ public:
     int fn_80277B84(const CharaTask* chara) const;
     void fn_80277BC0();
     void fn_80278218(atn::Vector3& result);           // middle of the player and the friends that are alive
+    void fn_80277DC4();                               // lets the characters of mUnk14B0 appear again
+    bool fn_8027819C() const;                         // is at most one character of mUnk14B0 alive
     int fn_8027851C(CharaTask* chara);
+    void fn_80278634(CharaTask* chara, int index, int isTarget);  // starts a thread
+    void fn_802790A0(int index);                      // ends a thread
     void fn_80279054();
     void fn_80279280();
     void fn_802797DC();
@@ -106,8 +106,8 @@ public:
     std::vector<CharaTask*> mUnk14B0;  // +0x14B0, destroyed at 0x80272F78
     int mUnk14BC;                      // +0x14BC, "ReinforceCenter" in the file (0x80279E50)
     std::vector<const GameScene::Point*> mUnk14C0;  // +0x14C0, "ThreadPoint" in the file (0x80279ED4)
-    Unk14CC* mUnk14CC;                 // +0x14CC, 0x80277904
-    int mUnk14D0;                      // +0x14D0, 0x80277730
+    const GameScene::Point* mUnk14CC;  // +0x14CC, 0x80277904
+    CharaTask* mUnk14D0;               // +0x14D0, 0x80277730
     CharaTask* mUnk14D4;               // +0x14D4, 0x80272824
     int mUnk14D8;                      // +0x14D8, 0x802754BC
     int mUnk14DC;                      // +0x14DC, 0x80272828

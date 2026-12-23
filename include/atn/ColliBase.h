@@ -112,7 +112,8 @@ public:
 
     unsigned int GetFlags() const { return mFlags; }
     void SetFlags(unsigned int flags) { mFlags |= flags; }
-    Task* GetOwner() const { return mOwner; }
+    int fn_801A03F4() const { return (mFlags >> 1) & 1; }  // 0x801A03F4
+    Task* GetOwner() const { return mOwner; }              // 0x801A0400
     void SetOwner(Task* owner) { mOwner = owner; }
     void SetAttribute(int attribute) { mData.mField04 = attribute; }
     void ClearFlags(unsigned int flags) { mFlags &= ~flags; }

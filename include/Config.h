@@ -329,6 +329,10 @@ public:
     void fn_80187C44();         // turns some debug settings off
     float fn_80187CC0(int levelDifference) const;
 
+    // Inline; large functions call the weak copies at 0x800F52F8 and 0x802F0998. The names are descriptive.
+    static Config* GetInstance() { return instance_; }
+    float GetGravity() const { return -98.1f / (mUnk030 * mUnk030); }  // change of the speed in one frame
+
     atn::MindowsScopePtr mFolder;     // +0x000, debug-menu folder
     int mDrawSystemInfo;              // +0x004
     int mDrawCollision;               // +0x008

@@ -304,6 +304,7 @@ public:
     bool empty() const { return this->mSize == 0; }
     T& operator[](size_type index) { return ((T*)this->mData)[index]; }
     const T& operator[](size_type index) const { return ((const T*)this->mData)[index]; }
+    T& back() { return ((T*)this->mData)[this->mSize - 1]; }  // weak at 0x8031E060
     void push_back(const T& value) { base::push_back(value); }  // 0x8000DE44, 0x8000E18C, 0x800DB3EC, 0x80244CCC
     void reserve(size_type n) { base::reserve(n); }
     // Inlined in 0x802478C4, for elements that can be copied as one block.

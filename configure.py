@@ -793,6 +793,7 @@ config.libs.append({
         Object(NonMatching, "Em101LittleZesya.cpp"),
         Object(NonMatching, "Em101LittleZesyaSecond.cpp"),
         Object(NonMatching, "Em202_01_BSpider.cpp"),
+        Object(NonMatching, "Em202ForestSpider.cpp"),
         Object(NonMatching, "Em202MothersSpider.cpp"),
         Object(NonMatching, "Em202Spider.cpp"),
         Object(NonMatching, "Em202SpiderBase.cpp"),

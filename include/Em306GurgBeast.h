@@ -2,6 +2,7 @@
 #ifndef EM306GURGBEAST_H
 #define EM306GURGBEAST_H
 
+#include "GameScene.h"
 #include "SpecialEnemyBase.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/Vector3.h"
@@ -15,10 +16,6 @@ struct NpcSetPoint;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em306GurgBeast : public SpecialEnemyBase {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk14F8;
-    struct Unk1530;
-
     Em306GurgBeast(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em306GurgBeast();                            // slot 0  0x802EE7B8
@@ -33,20 +30,32 @@ public:
     virtual void vfunc64();                               // slot 64 0x802F0328
     virtual int vfunc65(AttackInfo& info);               // slot 65 0x802EF01C
 
-    int mUnk14D4;                              // +0x14D4, 0x802EE658
-    atn::Vector3 mUnk14D8;                     // +0x14D8, 0x802EF264
+    void fn_802EE9A8(const char* data, unsigned int size);  // reads the file of the enemy
+    // Moves the beast while the player rides it: the wanted rotation and how far the stick is moved, 0 to 1.
+    void fn_802F09D4(const atn::Vector3& rotation, float power);
+    void fn_802F0F60();                   // chooses the motion of the ridden beast
+    void fn_802F1120();                   // places the riding player on the seat
+    void fn_802F1240(CharaTask* player);  // the player gets on
+    void fn_802F1320(int release);        // the player gets off; if release is set, the beast waits for the next ride
+
+    void ControlByPad();                            // inlined in vfunc63; the name is descriptive
+    void SelectHomePoint();                         // inlined in vfunc63; the name is descriptive
+    void UpdateColliCapsule(const char* nodeName);  // inlined in LoopExecute; the name is descriptive
+
+    CharaTask* mUnk14D4;                       // +0x14D4, 0x802EE658, target of the rush (0x802EF7B8)
+    atn::Vector3 mUnk14D8;                     // +0x14D8, 0x802EF264, direction of the rush
     int mUnk14E4;                              // +0x14E4, 0x802EE6C0
-    CharaTask* mUnk14E8;                       // +0x14E8, 0x802EE6BC
-    int mUnk14EC;                              // +0x14EC, 0x802EE668
-    int mUnk14F0;                              // +0x14F0, 0x802EE66C
-    atn::static_vector<Unk14F8*, 8> mUnk14F4;  // +0x14F4, count and items, 0x802EE670; capacity up to the next known member
-    int mUnk1518;                              // +0x1518, 0x802EE674
+    CharaTask* mUnk14E8;                       // +0x14E8, 0x802EE6BC, enemy that rides the beast
+    int mSkillId;                              // +0x14EC, 0x802EE668, "SkillId" in the file
+    int mWaitFrame;                            // +0x14F0, 0x802EE66C, "WaitFrame" in the file
+    atn::static_vector<const GameScene::Point*, 8> mHomePoints;  // +0x14F4, 0x802EE670, "HomePoint" in the file
+    const GameScene::Point* mUnk1518;          // +0x1518, 0x802EE674, home point the beast goes back to
     atn::MindowsScopePtr mUnk151C;             // +0x151C, destroyed at 0x802EE7FC
     int mUnk1520;                              // +0x1520, 0x802EE67C, possibly the folder returned by CreateFolder
     int mUnk1524;                              // +0x1524, 0x802EE680
     int mUnk1528;                              // +0x1528, 0x802EE684
-    CharaTask* mUnk152C;                       // +0x152C, 0x802EE6C4
-    Unk1530* mUnk1530;                         // +0x1530, 0x802EE688
+    CharaTask* mUnk152C;                       // +0x152C, 0x802EE6C4, player that rides the beast
+    const atn::Matrix3x4* mUnk1530;            // +0x1530, 0x802EE688, matrix of the node "seatpoint"
     int mUnk1534;                              // +0x1534, 0x802EE68C
     int mUnk1538;                              // +0x1538, 0x802EE690
     int mUnk153C;                              // +0x153C, 0x802EE694

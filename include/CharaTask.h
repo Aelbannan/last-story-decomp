@@ -442,6 +442,7 @@ public:
     void SetPosition(const atn::Vector3& position) { mPosition = position; }
     void SetRotation(const atn::Vector3& rotation) { mRotation = rotation; }
     void SetUnk560(int a) { mUnk560 = a; }
+    void fn_802657FC(int mode) { mActionMode = mode; }  // 0x802657FC
     void SetUnkF1C(const atn::Matrix3x4* a) { mUnkF1C = a; }  // the destructor at 0x801993EC
 
     // Inlined checks, names unknown. The same code is at 0x801AE6D4 and 0x80441F50.
