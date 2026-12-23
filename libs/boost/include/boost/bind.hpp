@@ -181,6 +181,9 @@ public:
     template <class T>
     T& operator[](_bi::value<T>& v) const { return v.get(); }
 
+    template <class R, class F, class A>
+    R operator()(type<R>, F& f, A& a, long) { return f(a[base_type::a1_]); }
+
     template <class F, class A>
     void operator()(type<void>, F& f, A& a, int) { f(a[base_type::a1_]); }
 };
@@ -199,6 +202,9 @@ public:
 
     template <class T>
     T& operator[](_bi::value<T>& v) const { return v.get(); }
+
+    template <class R, class F, class A>
+    R operator()(type<R>, F& f, A& a, long) { return f(a[base_type::a1_], a[base_type::a2_]); }
 
     template <class F, class A>
     void operator()(type<void>, F& f, A& a, int) { f(a[base_type::a1_], a[base_type::a2_]); }

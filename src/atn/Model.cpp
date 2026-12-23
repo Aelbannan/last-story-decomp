@@ -33,11 +33,6 @@
 
 namespace atn {
 
-// The callback of 0x80080C20 is boost::bind(&ModelBase::fn_80095B08, this, _1) in the game, which gives the materials the
-// textures of mTextureOverrides. Our boost subset cannot call a bound function that returns a value yet, so the two
-// callers pass this empty function until then.
-typedef boost::function<Texture*(const std::string&)> TextureCallback;
-
 // Everything that 0x8009B93C needs to draw a model, sizeof 0x9C. The class name is unknown.
 struct ModelDraw {
     ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matrix3x4* drawMtx, const Matrix3x4* nodeMtx,
@@ -357,7 +352,7 @@ int ModelBase::IsLoading() {
                 std::string path = FileGetBranchPath(GetName());
                 if (mMaterialSet.mMaterials.size() != 0) {
                     for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
-                        mMaterialSet.mMaterials[i]->fn_80080C20(path, TextureCallback());
+                        mMaterialSet.mMaterials[i]->fn_80080C20(path, boost::bind(&ModelBase::fn_80095B08, this, _1));
                     }
                 }
             }
@@ -408,7 +403,7 @@ void ModelBase::fn_8008B978(int skipTextures) {
         std::string path = FileGetBranchPath(GetName());
         if (mMaterialSet.mMaterials.size() != 0) {
             for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
-                mMaterialSet.mMaterials[i]->fn_80080C20(path, TextureCallback());
+                mMaterialSet.mMaterials[i]->fn_80080C20(path, boost::bind(&ModelBase::fn_80095B08, this, _1));
             }
         }
         mLoadStep = 4;
@@ -1562,8 +1557,7 @@ Texture* ModelBase::fn_80095B08(const std::string& name) {
     if (mTextureOverrides.size() != 0) {
         unsigned int crc = crc32(name.c_str());
         for (unsigned int i = 0; i < mTextureOverrides.size(); i++) {
-            if (crc == mTextureOverrides[i]->mNameCrc && mTextureOverrides[i]->mName.size() == name.size() &&
-                mTextureOverrides[i]->mName.compare(0, name.size(), name.data(), name.size()) == 0) {
+            if (crc == mTextureOverrides[i]->mNameCrc && name == mTextureOverrides[i]->mName) {
                 return mTextureOverrides[i]->mHandle.fn_800D8808();
             }
         }
