@@ -72,6 +72,7 @@ public:
     std::vector<boost::shared_ptr<Section> > mSections;  // +0x3C
     AutoLightFixOff mAutoLightFixOff;                    // +0x48: from the actions 0x10, 0x2F, 0x11, 0x12
 
+    int GetUnk2C() const { return mUnk2C; }
     int fn_80221E00() const { return mUnk0C; }  // weak at 0x80221E00
     int GetLabelCount() const { return mLabels.size(); }
     Label* GetLabel(int index) const { return HasLabel(index) ? mLabels[index].get() : 0; }
@@ -478,6 +479,9 @@ public:
     }
     int fn_80116B98() const { return mUnk98Bit18; }  // weak at 0x80116B98
     const DataManager<Actor>* fn_80224620() const { return &mActors; }  // weak at 0x80224620
+    float GetUnk198() const { return mUnk198; }
+    float GetUnkB4() const { return mUnkB4; }
+    int GetUnk54() const { return mUnk54; }
     atn::Vector3 GetUnk9C() const { return mUnk9C; }
     atn::Vector3 GetUnkA8() const { return mUnkA8; }
     DataManager<Actor>& fn_80551D24() { return mActors; }  // weak at 0x80551D24

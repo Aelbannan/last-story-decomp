@@ -364,6 +364,8 @@ public:
     unsigned int GetNameCrc() const { return mNameCrc; }     // 0x804AC3D0, name descriptive
     GXColor GetUnk18() const { return mUnk18; }              // 0x8000DD98
     void SetUnk18(const GXColor& color) { mUnk18 = color; }  // 0x80316F9C
+    GXColor GetUnk1C() const { return mUnk1C; }
+    GXColor GetUnk20() const { return mUnk20; }
     void SetUnk1C(const GXColor& color) { mUnk1C = color; }
     void SetUnk20(const GXColor& color) { mUnk20 = color; }
     int IsAlphaTest() const { return mState.mAlphaTest; }  // name descriptive, like the next one

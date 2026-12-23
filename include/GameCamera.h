@@ -409,6 +409,7 @@ public:
     }
 
     // Always inlined; the name is descriptive.
+    void SetProgramOffset(const ProgramOffset& offset) { mProgramOffset = offset; }
     void ClearProgramOffset() {
         mProgramOffset.mPosition.Set(0.0f, 0.0f, 0.0f);
         mProgramOffset.mTarget.Set(0.0f, 0.0f, 0.0f);

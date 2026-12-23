@@ -250,6 +250,9 @@ public:
     void fn_8048DE54(int index);  // frees an element of mUnk2394
 
     static Manager* GetInstance() { return s_Instance; }  // weak at 0x8000DB1C
+    // Both are inlined in 0x80222AD0.
+    int GetActiveCamera() const { return mActiveCamera; }
+    // Inlined in 0x80221FA4: the times of the multi audio and of the event that its delay is made from.
     Sequence* fn_80112F54() const { return mSequence; }   // weak at 0x80112F54
     int fn_801130F4() const { return mSkip; }             // weak at 0x801130F4
     std::string fn_80222A38() const { return mUnk1E7C; }  // weak at 0x80222A38

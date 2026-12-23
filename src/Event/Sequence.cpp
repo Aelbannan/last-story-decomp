@@ -42,8 +42,6 @@ extern "C" {
 void fn_80575FD0(Event::Sequence* sequence);  // frees the file
 void fn_8057625C(Event::Sequence* sequence);
 
-void fn_80112784(Event::Camera* camera);  // resets it
-
 // Methods of GameMessageTable.
 void fn_803B3AC4(GameMessageTable* table);                    // releases the file
 void fn_803B3C10(GameMessageTable* table, const char* name);  // requests it
@@ -150,7 +148,7 @@ static GameScene* GetGameScene() {
 }
 
 static int GetFreeMemory() {
-    return atn::MemoryManager::Instance()->mUnk150.GetField10() + atn::MemoryManager::Instance()->mUnk138.GetField10();
+    return atn::MemoryManager::Instance()->mUnk138.GetField10() + atn::MemoryManager::Instance()->mUnk150.GetField10();
 }
 
 Sequence::Sequence(atn::Task* parent)
@@ -303,7 +301,7 @@ void Sequence::fn_8053ED50() {
     }
     if (mUnk50 == 1 || mUnk50 == 3) {
         if (Config::instance_->mUnk194 == 0 || mUnk190 != 413) {
-            Manager::s_Instance->fn_80483714(GetUnk98Bit24(), GetUnk98Bit16());
+            Manager::s_Instance->fn_80483714(mUnk98Bit24, GetUnk98Bit16());
         }
         for (int i = 0; i < 4; i++) {
             Manager::s_Instance->mCameras[i].fn_80112784();

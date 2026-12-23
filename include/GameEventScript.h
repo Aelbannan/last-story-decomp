@@ -59,9 +59,6 @@ public:
 
     // Character that the script moves to a point, sizeof 0x14.
     struct PointMoveInfo {
-        PointMoveInfo(CharaTask* chara, const gs::EventScript* page, const gs::ScriptCommand* next, int trigger, int id)
-            : mChara(chara), mPage(page), mNext(next), mTrigger(trigger), mId(id) {}
-
         CharaTask* mChara;               // +0x00
         const gs::EventScript* mPage;    // +0x04
         const gs::ScriptCommand* mNext;  // +0x08, where the script goes on when the character has arrived
@@ -413,6 +410,15 @@ public:
         }
         return fn_8039C7F0(condition->mType, condition->mIndex, condition->mOperator, condition->mValueType,
                            condition->mValue);
+    }
+    // Remembers a page that has a condition for that.
+    void SetPageStarted(const gs::EventScript* page) {
+        for (int i = 0; i < page->mConditionCount; i++) {
+            if (page->mConditions[i].mType < 0) {
+                mUnk138[page->mId] = true;
+                break;
+            }
+        }
     }
 
     atn::LH_Binary mFiles[3];                          // +0x48, script of the map and additional ones

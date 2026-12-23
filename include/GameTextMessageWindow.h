@@ -23,7 +23,7 @@ public:
     virtual void LoopExecute();        // slot 2, 0x803B6324
 
     // Inlined in 0x803A5804, the name is descriptive.
-    bool IsReady(float time) const { return mUnk50 == 0 || IsTimeOver(time); }
+    bool IsReady(float time) const { return mUnk50 == 0 || time <= mUnk60; }
     int GetUnk50() const { return mUnk50; }  // the same
     bool IsTimeOver(float time) const { return time <= mUnk60; }
 

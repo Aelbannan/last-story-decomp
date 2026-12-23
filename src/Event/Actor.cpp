@@ -821,12 +821,12 @@ void Actor::fn_8001122C(const atn::Matrix3x4* parent, int useTranslation, int us
         mCharaPuppeteer->SetParentMatrix(parent, useTranslation, useRotation);
         break;
     case 2:
-        break;
+        return;
     case 3:
         mModelPuppeteer->SetParentMatrix(parent, useTranslation, useRotation);
         break;
     case 4:
-        break;
+        return;
     }
 }
 
@@ -1358,7 +1358,7 @@ void Actor::fn_80013558() {
         unsigned int crc = atn::crc32(chunk->mMaterialNames[i]);
         atn::Material* material = mCharaPuppeteer->mObject->GetModel()->fn_800929C0(crc);
         mCharaPuppeteer->mObject->GetModel()->fn_80094958(chunk->mMaterialNames[i], mUnk158[i],
-                                                         atn::Color(material->mUnk20), atn::Color(material->mUnk1C));
+                                                         material->GetUnk20(), material->GetUnk1C());
     }
 }
 

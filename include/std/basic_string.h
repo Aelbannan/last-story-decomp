@@ -144,15 +144,18 @@ public:
     basic_string& assign(const charT* first, const charT* last) { return replace(0, size(), first, last); }
     basic_string& assign(const_iterator first, const_iterator last) { return assign(first.base(), last.base()); }
     basic_string& append(const basic_string& other) {
-        const charT* p;
-        size_type n;
-        other.get(p, n);
-        return append(p, n);
+        return replace(size(), 0, other);
     }
     basic_string& append(const charT* s, size_type n) {
         return replace(size(), 0, s, s + n);
     }
     basic_string& append(const charT* s) { return replace(size(), 0, s); }
+    basic_string& replace(size_type pos, size_type n, const basic_string& other) {
+        const charT* p;
+        size_type length;
+        other.get(p, length);
+        return do_replace(pos, n, p, p + length, random_access_iterator_tag());
+    }
     basic_string& replace(size_type pos, size_type n, const charT* first, const charT* last) {
         return do_replace(pos, n, first, last, random_access_iterator_tag());
     }
