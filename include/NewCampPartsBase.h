@@ -102,19 +102,19 @@ public:
     virtual bool Query();                                   // slot 1, 0x80510080
     virtual void LoopExecute();                             // slot 2, 0x805100FC
     virtual void Draw();                                    // slot 3, 0x80510CB4
-    virtual void VFunc05(MapTask* map);                     // slot 5, 0x801CFC44
+    virtual void VFunc05(MapTask*) {}                       // slot 5, 0x801CFC44
     virtual void VFunc06();                                 // slot 6, 0x80512028
-    virtual void VFunc07();                                 // slot 7, 0x801CFC40
-    virtual void VFunc08();                                 // slot 8, 0x801CFC3C
+    virtual void VFunc07() {}                               // slot 7, 0x801CFC40
+    virtual void VFunc08() {}                               // slot 8, 0x801CFC3C
     virtual void VFunc09();                                 // slot 9, 0x80512024
-    virtual void VFunc10();                                 // slot 10, 0x801CFC38
+    virtual void VFunc10() {}                               // slot 10, 0x801CFC38
     virtual void VFunc11(int value);                        // slot 11, 0x8051201C
-    virtual int VFunc12();                                  // slot 12, 0x801CFC30
+    virtual int VFunc12() { return mUnk94; }                // slot 12, 0x801CFC30
     virtual void VFunc13(int pause);                        // slot 13, 0x8051120C
     virtual void VFunc14(atn::MindowsFolder* folder);       // slot 14, 0x805112FC
     virtual void VFunc15();                                 // slot 15, 0x80511718
     virtual void VFunc16();                                 // slot 16, 0x805117C0
-    virtual int VFunc17();                                  // slot 17, 0x801CFC28
+    virtual int VFunc17() { return 0; }                     // slot 17, 0x801CFC28
     virtual void VFunc18(LayoutPart* part, atn::ModelBase* model, const char* locator);  // slot 18, 0x80510130
     virtual void VFunc19(LayoutPart* part, const char* locator);  // slot 19, 0x80510100
     virtual void VFunc20(LayoutPart* part, const char* name);  // slot 20, 0x80510724
@@ -144,6 +144,7 @@ public:
     // Move the cursor +0x80 with up and down (0x80510D68) or left and right (0x80510E98) and play a sound.
     void fn_80510D68(int loop, int sound);
     void fn_80510E98(int loop, int sound);
+    void fn_80510FBC(int loop, int sound);  // 0x80510FBC: up and down, left and right by +0x8C
     bool fn_8050FD24();  // true if this is the current page of the NewCampTask
 
     NewCampTask* mUnk48;             // +0x48, the parent

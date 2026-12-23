@@ -795,6 +795,14 @@ CosEditProtector.cpp:
 	.sdata      start:0x8087DA58 end:0x8087DA70
 	.sdata2     start:0x80882A50 end:0x80882AD0
 
+CosEditProtector2.cpp:
+	.text       start:0x801D54C0 end:0x801D80A0
+	.ctors      start:0x8072D2EC end:0x8072D2F0
+	.rodata     start:0x8073CA10 end:0x8073CAA0
+	.data       start:0x80782850 end:0x80782860
+	.bss        start:0x807C7D28 end:0x807C7D38
+	.sdata2     start:0x80882AD0 end:0x80882AF0
+
 CosEditProtector3.cpp:
 	.text       start:0x801D80A0 end:0x801E7FF8
 	.ctors      start:0x8072D2F0 end:0x8072D2F4

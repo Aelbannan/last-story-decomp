@@ -569,10 +569,10 @@ static void SetFaceUv(atn::D2A_Task* task, const CharaIdTable* chara, int column
         y = no / 4;
         uv = atn::Vector4(1.0f / columnNum * x, 1.0f / rowNum * y, 1.0f / columnNum * (x + 1), 1.0f / rowNum * (y + 1));
     }
-    task->fn_801F48C8("faceUV", uv);
-    task->fn_801F48C8("faceMUV", uv);
-    task->fn_801F48C8("faceSubUV", uv);
-    task->fn_801F48C8("faceSubMUV", uv);
+    task->SetVariableUv("faceUV", uv);
+    task->SetVariableUv("faceMUV", uv);
+    task->SetVariableUv("faceSubUV", uv);
+    task->SetVariableUv("faceSubMUV", uv);
 }
 
 void fn_804A4AEC(atn::D2A_Task* task, const CharaIdTable* chara, int columnNum, int rowNum) {
@@ -769,8 +769,8 @@ void MenuCommonTask::fn_804A5E40(int no, atn::Vector3 offset, int isPressed) {
         mUnk1D8[mUnk1CC]->GetVars().SetVariablePos("basePos", y + offset.y, 1);
         mUnk1D8[mUnk1CC]->GetVars().SetVariablePos("basePos", hint.mZ, 4);
         mUnk1D8[mUnk1CC]->GetVars().SetVariableFloat("crossOn", hint.mIsCross);
-        mUnk1D8[mUnk1CC]->fn_801F48C8("btnUv", Config::instance_->mUnk48C.fn_80124C6C(hint.mKey));
-        mUnk1D8[mUnk1CC]->fn_801F48C8("btnUvMask", Config::instance_->mUnk48C.fn_80124C6C(hint.mKey));
+        mUnk1D8[mUnk1CC]->SetVariableUv("btnUv", Config::instance_->mUnk48C.fn_80124C6C(hint.mKey));
+        mUnk1D8[mUnk1CC]->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.fn_80124C6C(hint.mKey));
         mUnk1D8[mUnk1CC]->GetVars().SetVariableString("buttonStr", hint.mButton);
         mUnk1D8[mUnk1CC]->GetVars().SetVariableString("action_name", fn_80116FC0(0, hint.mText));
 
@@ -778,8 +778,8 @@ void MenuCommonTask::fn_804A5E40(int no, atn::Vector3 offset, int isPressed) {
         mUnk1E0[mUnk1CC]->GetVars().SetVariablePos("basePos", y + offset.y, 1);
         mUnk1E0[mUnk1CC]->GetVars().SetVariablePos("basePos", hint.mZ, 4);
         mUnk1E0[mUnk1CC]->GetVars().SetVariableFloat("crossOn", hint.mIsCross);
-        mUnk1E0[mUnk1CC]->fn_801F48C8("btnUv", Config::instance_->mUnk48C.fn_80124C6C(hint.mKey));
-        mUnk1E0[mUnk1CC]->fn_801F48C8("btnUvMask", Config::instance_->mUnk48C.fn_80124C6C(hint.mKey));
+        mUnk1E0[mUnk1CC]->SetVariableUv("btnUv", Config::instance_->mUnk48C.fn_80124C6C(hint.mKey));
+        mUnk1E0[mUnk1CC]->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.fn_80124C6C(hint.mKey));
         mUnk1E0[mUnk1CC]->GetVars().SetVariableString("buttonStr", hint.mButton);
         mUnk1E0[mUnk1CC]->GetVars().SetVariableString("action_name", fn_80116FC0(0, hint.mText));
 

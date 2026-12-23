@@ -1235,10 +1235,10 @@ void NewTitleTask::LoopExecute() {
 }
 
 void NewTitleTask::SetButtonUv() {
-    mUnk54->fn_801F48C8("btnUv", Config::instance_->mUnk48C.fn_80124C6C(0));
-    mUnk54->fn_801F48C8("btnUvMask", Config::instance_->mUnk48C.fn_80124C6C(0));
-    mUnk58->fn_801F48C8("btnUv", Config::instance_->mUnk48C.fn_80124C6C(0));
-    mUnk58->fn_801F48C8("btnUvMask", Config::instance_->mUnk48C.fn_80124C6C(0));
+    mUnk54->SetVariableUv("btnUv", Config::instance_->mUnk48C.fn_80124C6C(0));
+    mUnk54->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.fn_80124C6C(0));
+    mUnk58->SetVariableUv("btnUv", Config::instance_->mUnk48C.fn_80124C6C(0));
+    mUnk58->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.fn_80124C6C(0));
 }
 
 void NewTitleTask::Draw() {

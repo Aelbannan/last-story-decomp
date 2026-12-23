@@ -11,6 +11,8 @@
 
 struct ParamCommon;
 
+extern "C" int fn_80117214(int index);  // index in Inventory::UnkD380 for a place of the palette
+
 namespace atn {
 class D2A_Task;
 template <int VAR_MAX, int TEXT_MAX>
@@ -101,6 +103,7 @@ public:
     void fn_801D6390();  // 0x801D6390
     void fn_801D6560();  // 0x801D6560
     void fn_801D6754();  // 0x801D6754
+    void fn_801D694C(int playerType, CharaTask* chara, int kind);  // 0x801D694C: hides the armor, kind: mUnk1BC0
     void fn_801D80BC();  // 0x801D80BC
     void fn_801D8560();  // 0x801D8560
     void fn_801D8CC4();  // 0x801D8CC4
@@ -114,10 +117,21 @@ public:
     void fn_801D6F84();           // 0x801D6F84
     void fn_801D70EC(atn::D3Anime* anime);  // 0x801D70EC: which colors does the player have
     void fn_801D7354(atn::D3Anime* anime);  // 0x801D7354: which effects does the player have
+    // Inlined in CosEditProtector2.cpp, the names are descriptive.
+    UnkCF8* GetCursorIcon();  // color or effect under the cursor
+    // Dyes the whole armor, the arguments as in mUnk210 to mUnk21C.
+    void SetColor(int playerType, CharaTask* chara, int index, int color, int set, int isOther);
+    void SetEffect(int playerType, CharaTask* chara, unsigned char effect);
     // Icons of the chosen colors.
     void fn_801D7560(int playerType, CharaStatus* status, LayoutPart* part, atn::D3Anime* anime);  // 0x801D7560
     void fn_801D77A0(Inventory::UnkD380* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
                      atn::D3AnimeInstance* anime, int playerType);  // 0x801D77A0
+    // The same for both kinds of layout, 0x801D77A4 and 0x801D7AC0. The name is descriptive.
+    template <class T>
+    void SetColorIcons(Inventory::UnkD380* colors, atn::D3AnimeInstance** icons, LayoutPart* part, T* anime,
+                       int playerType);
+    // 0x801D7DE8: moves a cursor in a table of columns and rows with num places.
+    void fn_801D7DE8(int* column, int* row, int columnNum, int rowNum, int num);
     UnkCF8* fn_801D8040();  // 0x801D8040: color under the cursor
     UnkCF8* fn_801D8060();  // 0x801D8060: effect under the cursor
 

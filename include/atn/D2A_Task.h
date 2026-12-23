@@ -31,7 +31,7 @@ public:
     // Set a variable of the layout.
     void fn_801F4728(const char* name, D2ARect& rect);  // 0x801F4728, all five components of a position
     void fn_801F4818(const char* name, D2ARect& rect);  // 0x801F4818, without the scale (components 2 and 3)
-    void fn_801F48C8(const char* name, Vector4 uv);    // 0x801F48C8, texture coordinates
+    void SetVariableUv(const char* name, Vector4 uv);  // 0x801F48C8, name from D2A_TaskInstanceBase (0x801D7AC0)
     void SetVColor(const char* name, unsigned int argb);                 // 0x801F4998
     void SetVColorRGB(const char* name, float r, float g, float b);      // 0x801F4AA0
     void fn_801F4B4C(const char* name, Color color);            // 0x801F4B4C, 0.0 to 1.0

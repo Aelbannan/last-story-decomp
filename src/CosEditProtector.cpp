@@ -19,26 +19,11 @@
 #include "atn/RenderManager.h"
 #include "atn/SE.h"
 #include "db/CharaParam.h"
+#include "db/ColorPalette.h"
 #include "db/EquipParam.h"
 #include "db/Item.h"
 
-// Name of a color or an effect, sizeof 0x54 (0x8020BCEC). The type name is descriptive.
-struct ColorName {
-    unsigned char mUnk00[0x14];  // +0x00, unknown
-    wchar_t mName[0x20];         // +0x14
-};
-
 extern "C" {
-// Tables of the 64 colors and the 32 effects: name, id by index and index by id.
-const ColorName* fn_8020BCEC(int no);
-const ColorName* fn_8020BD14(int no);
-const char* fn_8020BD78(int no);  // letters in the file name of an effect
-int fn_8020BDE0(int index);
-int fn_8020BE10(int index);
-int fn_8020BE40(int no);
-int fn_8020BF20(int no);
-int fn_80117214(int index);  // index in Inventory::UnkD380 for a place of the palette
-
 // Start an animation. The arguments are visible, first frame, loop and speed.
 void fn_805113EC(atn::D3Anime* anime, int visible, float timer, int loop, float step);
 void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step);
@@ -713,12 +698,12 @@ void CosEditProtector::VFunc23() {
     if (mUnkADC != 0 && mUnkADC->GetModel() != 0) {
         UnkCF8* icon = fn_801D8040();
         if (icon != 0) {
-            const ColorName* color = fn_8020BCEC(icon->mUnk08);
+            const db::ColorPalette* color = fn_8020BCEC(icon->mUnk08);
             int id = Inventory::instance_->fn_80444828(icon->mUnk08);
             const db::Item* item = db::GetItem(id);
             if (color != 0 && item != 0 && Inventory::instance_->GetItemNum(id) > 0) {
-                mUnkADC->GetModel()->SetVariableString("colorName", color->mName);
-                mUnkADC->GetModel()->SetVariableString("colorNameSub", color->mName);
+                mUnkADC->GetModel()->SetVariableString("colorName", color->mName.c_str());
+                mUnkADC->GetModel()->SetVariableString("colorNameSub", color->mName.c_str());
                 mUnkADC->GetModel()->SetVariableString("itemName00", item->mName);
                 mUnkADC->GetModel()->SetVariableString("itemName01", L"");
             } else {
@@ -732,7 +717,7 @@ void CosEditProtector::VFunc23() {
     if (mUnkAE0 != 0 && mUnkAE0->GetModel() != 0) {
         UnkCF8* icon = fn_801D8060();
         if (icon != 0) {
-            const ColorName* color = fn_8020BD14(icon->mUnk08);
+            const db::ColorPalette* color = fn_8020BD14(icon->mUnk08);
             int id = Inventory::instance_->fn_8044493C(icon->mUnk08);
             const db::Item* item = db::GetItem(id);
             if (icon->mUnk08 == 31) {
@@ -741,8 +726,8 @@ void CosEditProtector::VFunc23() {
                 mUnkAE0->GetModel()->SetVariableString("itemName00", L"");
                 mUnkAE0->GetModel()->SetVariableString("itemName01", L"");
             } else if (color != 0 && item != 0 && Inventory::instance_->GetItemNum(id) > 0) {
-                mUnkAE0->GetModel()->SetVariableString("colorName", color->mName);
-                mUnkAE0->GetModel()->SetVariableString("colorNameSub", color->mName);
+                mUnkAE0->GetModel()->SetVariableString("colorName", color->mName.c_str());
+                mUnkAE0->GetModel()->SetVariableString("colorNameSub", color->mName.c_str());
                 mUnkAE0->GetModel()->SetVariableString("itemName00", L"");
                 mUnkAE0->GetModel()->SetVariableString("itemName01", L"");
             } else {
@@ -1443,7 +1428,7 @@ void CosEditProtector::fn_801D4E74(int playerType, atn::D2A_Task* task, int slot
         }
     }
     task->GetVars().SetVariableString("item01", text.c_str());
-    task->fn_801F48C8("iconUv01", uv);
+    task->SetVariableUv("iconUv01", uv);
 }
 
 void CosEditProtector::VFunc25() {

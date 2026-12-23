@@ -588,6 +588,8 @@ config.libs.append({
         Object(NonMatching, "GimmickManager.cpp"),
         Object(NonMatching, "ChaseManager.cpp"),
         Object(NonMatching, "Config.cpp"),
+        Object(NonMatching, "CosEditBase.cpp"),
+        Object(NonMatching, "CosEditProtector2.cpp"),
         Object(NonMatching, "CosEditProtector3.cpp"),
         Object(Matching, "ColliAttrManager.cpp"),
         Object(NonMatching, "MarketTask.cpp"),

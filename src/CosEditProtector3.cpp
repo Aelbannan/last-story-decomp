@@ -1527,11 +1527,11 @@ void CosEditProtector::fn_801E714C(int playerType, atn::D2A_Task* task) {
             int cell = Inventory::instance_->fn_80444BE8(item);
             task->GetVars().SetVariableString("main", item->mName);
             uv = Inventory::instance_->fn_80444C50(cell);
-            task->fn_801F48C8("mainIconUv", uv);
+            task->SetVariableUv("mainIconUv", uv);
         } else {
             task->GetVars().SetVariableString("main", L"――――");
             uv = lbl_807C7040;
-            task->fn_801F48C8("mainIconUv", uv);
+            task->SetVariableUv("mainIconUv", uv);
         }
 
         weapon = fn_801CFA5C(playerType, 1);
@@ -1540,11 +1540,11 @@ void CosEditProtector::fn_801E714C(int playerType, atn::D2A_Task* task) {
             int cell = Inventory::instance_->fn_80444BE8(item);
             task->GetVars().SetVariableString("sub", item->mName);
             uv = Inventory::instance_->fn_80444C50(cell);
-            task->fn_801F48C8("subIconUv", uv);
+            task->SetVariableUv("subIconUv", uv);
         } else {
             task->GetVars().SetVariableString("sub", L"――――");
             uv = lbl_807C7040;
-            task->fn_801F48C8("subIconUv", uv);
+            task->SetVariableUv("subIconUv", uv);
         }
 
         const EquipParam* armor = db::GetEquipParam(0, equipment.mArmor[0].mNumber);
@@ -1554,11 +1554,11 @@ void CosEditProtector::fn_801E714C(int playerType, atn::D2A_Task* task) {
             task->GetVars().SetVariableString("protector01", item->mName);
             int cell = Inventory::instance_->fn_80444B64(id);
             uv = Inventory::instance_->fn_80444C50(cell);
-            task->fn_801F48C8("upIconUv", uv);
+            task->SetVariableUv("upIconUv", uv);
         } else {
             task->GetVars().SetVariableString("protector01", L"――――");
             uv = lbl_807C7040;
-            task->fn_801F48C8("upIconUv", uv);
+            task->SetVariableUv("upIconUv", uv);
         }
 
         armor = db::GetEquipParam(1, equipment.mArmor[1].mNumber);
@@ -1571,11 +1571,11 @@ void CosEditProtector::fn_801E714C(int playerType, atn::D2A_Task* task) {
             task->GetVars().SetVariableString("protector02", item->mName);
             int cell = Inventory::instance_->fn_80444B64(id);
             uv = Inventory::instance_->fn_80444C50(cell);
-            task->fn_801F48C8("lowIconUv", uv);
+            task->SetVariableUv("lowIconUv", uv);
         } else {
             task->GetVars().SetVariableString("protector02", L"――――");
             uv = lbl_807C7040;
-            task->fn_801F48C8("lowIconUv", uv);
+            task->SetVariableUv("lowIconUv", uv);
         }
     }
 }

@@ -192,7 +192,7 @@ void D2A_Task::fn_801F4818(const char* name, D2ARect& rect) {
     mData.mVars.SetVariablePos(name, rect.mField10, 4);
 }
 
-void D2A_Task::fn_801F48C8(const char* name, Vector4 uv) {
+void D2A_Task::SetVariableUv(const char* name, Vector4 uv) {
     mData.mVars.SetVariableUv(name, uv.x, 0);
     mData.mVars.SetVariableUv(name, uv.y, 1);
     mData.mVars.SetVariableUv(name, uv.z, 2);

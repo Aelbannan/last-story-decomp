@@ -26,6 +26,22 @@ public:
     virtual void LoopExecute();   // slot 2, 0x801E8534
     virtual void Draw();          // slot 3, 0x801E8F9C
 
+    // The character with the number of the player at a place of the page; parent 0: none.
+    static CostumeEditChara* fn_801E7FF8(atn::Task* parent, CharaTask* chara, int playerType);  // 0x801E7FF8
+
+    void fn_801E9164();                                              // 0x801E9164: empty, before it is deleted
+    void fn_801E9168(atn::Vector3 position);                         // 0x801E9168: sets mUnk47C
+    void fn_801E917C(atn::Vector3 position);                         // 0x801E917C: sets mUnk47C and mUnk488
+    void fn_801E91A0(atn::Vector3 rotation);                         // 0x801E91A0: sets mUnk8C
+    bool fn_801E91B4();                                              // 0x801E91B4: is it at mUnk488
+    void fn_801E9218(atn::Vector3 rotation, atn::Vector3 scale);     // 0x801E9218: shows it
+    void fn_801E92D4(atn::Vector3 target, atn::Vector3 position);    // 0x801E92D4: lets it walk
+
+    // Inlined in 0x801CE148 and 0x801CD648; the names are descriptive.
+    int GetPlayerType() const { return mUnk4C; }
+    void SetUnk488(atn::Vector3 position) { mUnk488 = position; }
+    void SetUnk4A0(atn::Vector3 offset) { mUnk4A0 = offset; }
+
     CharaTask* mUnk48;                          // +0x48, 0x801E814C, may be 0, passed to 0x801DC42C
     int mUnk4C;                                 // +0x4C, 0x801E8104, type of the player
     atn::Matrix3x4 mUnk50;                      // +0x50, copied at 0x801E82E0

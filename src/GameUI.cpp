@@ -1706,10 +1706,10 @@ void GameUI::fn_803D2A6C() {
         if (mUnk738 != 0) {
             atn::Vector4 uv(0.0f, 0.0f, 0.0f, 0.0f);
             uv = Config::GetInstance()->GetKeyInput().fn_80124C6C(0);
-            mEventButtonLoop->fn_801F48C8("btnUv", uv);
-            mEventButtonLoop->fn_801F48C8("btnUvMask", uv);
-            mEventButton->fn_801F48C8("btnUv", uv);
-            mEventButton->fn_801F48C8("btnUvMask", uv);
+            mEventButtonLoop->SetVariableUv("btnUv", uv);
+            mEventButtonLoop->SetVariableUv("btnUvMask", uv);
+            mEventButton->SetVariableUv("btnUv", uv);
+            mEventButton->SetVariableUv("btnUvMask", uv);
             if (mUnk734 == 0) {
                 mEventButton->fn_803D2A54();
                 mEventButtonLoop->fn_803D2A54();
@@ -1949,10 +1949,10 @@ void GameUI::fn_803D2A6C() {
             mNewMapOpen->SetVariableString("string0002(1)", text);
             mNewMapLoop->SetVariableString("string0001(1)", text);
             mNewMapLoop->SetVariableString("string0002(1)", text);
-            mNewMapOpen->fn_801F48C8("btnUv", uv);
-            mNewMapOpen->fn_801F48C8("btnUvMask", uv);
-            mNewMapLoop->fn_801F48C8("btnUv", uv);
-            mNewMapLoop->fn_801F48C8("btnUvMask", uv);
+            mNewMapOpen->SetVariableUv("btnUv", uv);
+            mNewMapOpen->SetVariableUv("btnUvMask", uv);
+            mNewMapLoop->SetVariableUv("btnUv", uv);
+            mNewMapLoop->SetVariableUv("btnUvMask", uv);
             float last = mNewMapLoop->GetLastFrame() - 1.0f;
             if (mNewMapLoop->GetTimer() >= last) {
                 mNewMapLoop->fn_803D2A54();
@@ -3453,10 +3453,10 @@ void GameUI::fn_803DBD44() {
         }
         mUnk114C = target;
         atn::Vector4 uv = Config::instance_->mUnk48C.fn_80124C6C(48);
-        mWeakpointOpen->fn_801F48C8("btnUv", uv);
-        mWeakpointOpen->fn_801F48C8("btnUvMask", uv);
-        mWeakpointLoop->fn_801F48C8("btnUv", uv);
-        mWeakpointLoop->fn_801F48C8("btnUvMask", uv);
+        mWeakpointOpen->SetVariableUv("btnUv", uv);
+        mWeakpointOpen->SetVariableUv("btnUvMask", uv);
+        mWeakpointLoop->SetVariableUv("btnUv", uv);
+        mWeakpointLoop->SetVariableUv("btnUvMask", uv);
         if (mWeakpointOpen->IsFinished()) {
             mWeakpointLoop->MeltTask();
         } else {
@@ -3613,50 +3613,50 @@ void GameUI::fn_803DD160(atn::D2A_Task* task, const CharaParam* param) {
     fn_803DD90C(task, param->mUnk122);
     if (param->mUnk120 == 2) {
         task->SetVariableFloat("attr01", 1.0f);
-        task->fn_801F48C8("attrUv01ma", atn::Vector4(0.25f, 0.25f, 0.5f, 0.5f));
-        task->fn_801F48C8("attrUv01mb", atn::Vector4(0.25f, 0.25f, 0.5f, 0.5f));
+        task->SetVariableUv("attrUv01ma", atn::Vector4(0.25f, 0.25f, 0.5f, 0.5f));
+        task->SetVariableUv("attrUv01mb", atn::Vector4(0.25f, 0.25f, 0.5f, 0.5f));
         task->fn_801F4B4C("attrCol01a", sAttrFire);
         task->fn_801F4B4C("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
     } else if (param->mUnk120 == 1) {
         task->SetVariableFloat("attr01", 1.0f);
-        task->fn_801F48C8("attrUv01ma", atn::Vector4(0.5f, 0.25f, 0.75f, 0.5f));
-        task->fn_801F48C8("attrUv01mb", atn::Vector4(0.5f, 0.25f, 0.75f, 0.5f));
+        task->SetVariableUv("attrUv01ma", atn::Vector4(0.5f, 0.25f, 0.75f, 0.5f));
+        task->SetVariableUv("attrUv01mb", atn::Vector4(0.5f, 0.25f, 0.75f, 0.5f));
         task->fn_801F4B4C("attrCol01a", sAttrIce);
         task->fn_801F4B4C("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
     } else if (param->mUnk120 == 4) {
         task->SetVariableFloat("attr01", 1.0f);
-        task->fn_801F48C8("attrUv01ma", atn::Vector4(0.75f, 0.25f, 1.0f, 0.5f));
-        task->fn_801F48C8("attrUv01mb", atn::Vector4(0.75f, 0.25f, 1.0f, 0.5f));
+        task->SetVariableUv("attrUv01ma", atn::Vector4(0.75f, 0.25f, 1.0f, 0.5f));
+        task->SetVariableUv("attrUv01mb", atn::Vector4(0.75f, 0.25f, 1.0f, 0.5f));
         task->fn_801F4B4C("attrCol01a", sAttrForest);
         task->fn_801F4B4C("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
     } else if (param->mUnk120 == 3) {
         task->SetVariableFloat("attr01", 1.0f);
-        task->fn_801F48C8("attrUv01ma", atn::Vector4(0.0f, 0.5f, 0.25f, 0.75f));
-        task->fn_801F48C8("attrUv01mb", atn::Vector4(0.0f, 0.5f, 0.25f, 0.75f));
+        task->SetVariableUv("attrUv01ma", atn::Vector4(0.0f, 0.5f, 0.25f, 0.75f));
+        task->SetVariableUv("attrUv01mb", atn::Vector4(0.0f, 0.5f, 0.25f, 0.75f));
         task->fn_801F4B4C("attrCol01a", sAttrWind);
         task->fn_801F4B4C("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
     } else if (param->mUnk120 == 5) {
         task->SetVariableFloat("attr01", 1.0f);
-        task->fn_801F48C8("attrUv01ma", atn::Vector4(0.0f, 0.25f, 0.25f, 0.5f));
-        task->fn_801F48C8("attrUv01mb", atn::Vector4(0.0f, 0.25f, 0.25f, 0.5f));
+        task->SetVariableUv("attrUv01ma", atn::Vector4(0.0f, 0.25f, 0.25f, 0.5f));
+        task->SetVariableUv("attrUv01mb", atn::Vector4(0.0f, 0.25f, 0.25f, 0.5f));
         task->fn_801F4B4C("attrCol01a", sAttrHoly);
         task->fn_801F4B4C("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
     } else if (param->mUnk120 == 6) {
         task->SetVariableFloat("attr01", 1.0f);
-        task->fn_801F48C8("attrUv01ma", atn::Vector4(0.5f, 0.5f, 0.75f, 0.75f));
-        task->fn_801F48C8("attrUv01mb", atn::Vector4(0.5f, 0.5f, 0.75f, 0.75f));
+        task->SetVariableUv("attrUv01ma", atn::Vector4(0.5f, 0.5f, 0.75f, 0.75f));
+        task->SetVariableUv("attrUv01mb", atn::Vector4(0.5f, 0.5f, 0.75f, 0.75f));
         task->fn_801F4B4C("attrCol01a", sAttrDark);
         task->fn_801F4B4C("attrCol01b", sAttrBack2);
         task->SetVariableInt("attrBlend", 3);
     } else if (param->mUnk120 == 7) {
         task->SetVariableFloat("attr01", 1.0f);
-        task->fn_801F48C8("attrUv01ma", atn::Vector4(0.75f, 0.5f, 1.0f, 0.75f));
-        task->fn_801F48C8("attrUv01mb", atn::Vector4(0.75f, 0.5f, 1.0f, 0.75f));
+        task->SetVariableUv("attrUv01ma", atn::Vector4(0.75f, 0.5f, 1.0f, 0.75f));
+        task->SetVariableUv("attrUv01mb", atn::Vector4(0.75f, 0.5f, 1.0f, 0.75f));
         task->fn_801F4B4C("attrCol01a", sAttrStar);
         task->fn_801F4B4C("attrCol01b", sAttrBack2);
         task->SetVariableInt("attrBlend", 3);
@@ -3667,28 +3667,28 @@ void GameUI::fn_803DD160(atn::D2A_Task* task, const CharaParam* param) {
 
 void GameUI::fn_803DD90C(atn::D2A_Task* task, int job) {
     if (job == 4) {
-        task->fn_801F48C8("jobUv01ma", atn::Vector4(0.5f, 0.0f, 0.75f, 0.25f));
-        task->fn_801F48C8("jobUv01mb", atn::Vector4(0.5f, 0.0f, 0.75f, 0.25f));
+        task->SetVariableUv("jobUv01ma", atn::Vector4(0.5f, 0.0f, 0.75f, 0.25f));
+        task->SetVariableUv("jobUv01mb", atn::Vector4(0.5f, 0.0f, 0.75f, 0.25f));
         task->fn_801F4B4C("jobCol01a", sJobArcher);
         task->fn_801F4B4C("jobGradation", sJobArcher);
     } else if (job == 2) {
-        task->fn_801F48C8("jobUv01ma", atn::Vector4(0.0f, 0.0f, 0.25f, 0.25f));
-        task->fn_801F48C8("jobUv01mb", atn::Vector4(0.0f, 0.0f, 0.25f, 0.25f));
+        task->SetVariableUv("jobUv01ma", atn::Vector4(0.0f, 0.0f, 0.25f, 0.25f));
+        task->SetVariableUv("jobUv01mb", atn::Vector4(0.0f, 0.0f, 0.25f, 0.25f));
         task->fn_801F4B4C("jobCol01a", sJobMagic);
         task->fn_801F4B4C("jobGradation", sJobMagic);
     } else if (job == 3) {
-        task->fn_801F48C8("jobUv01ma", atn::Vector4(0.25f, 0.0f, 0.5f, 0.25f));
-        task->fn_801F48C8("jobUv01mb", atn::Vector4(0.25f, 0.0f, 0.5f, 0.25f));
+        task->SetVariableUv("jobUv01ma", atn::Vector4(0.25f, 0.0f, 0.5f, 0.25f));
+        task->SetVariableUv("jobUv01mb", atn::Vector4(0.25f, 0.0f, 0.5f, 0.25f));
         task->fn_801F4B4C("jobCol01a", sJobHealer);
         task->fn_801F4B4C("jobGradation", sJobHealer);
     } else if (job == 1) {
-        task->fn_801F48C8("jobUv01ma", atn::Vector4(0.75f, 0.0f, 1.0f, 0.25f));
-        task->fn_801F48C8("jobUv01mb", atn::Vector4(0.75f, 0.0f, 1.0f, 0.25f));
+        task->SetVariableUv("jobUv01ma", atn::Vector4(0.75f, 0.0f, 1.0f, 0.25f));
+        task->SetVariableUv("jobUv01mb", atn::Vector4(0.75f, 0.0f, 1.0f, 0.25f));
         task->fn_801F4B4C("jobCol01a", sJobSoldier);
         task->fn_801F4B4C("jobGradation", sJobSoldier);
     } else {
-        task->fn_801F48C8("jobUv01ma", atn::Vector4(0.75f, 0.0f, 1.0f, 0.25f));
-        task->fn_801F48C8("jobUv01mb", atn::Vector4(0.75f, 0.0f, 1.0f, 0.25f));
+        task->SetVariableUv("jobUv01ma", atn::Vector4(0.75f, 0.0f, 1.0f, 0.25f));
+        task->SetVariableUv("jobUv01mb", atn::Vector4(0.75f, 0.0f, 1.0f, 0.25f));
         task->fn_801F4B4C("jobCol01a", sJobOthers);
         task->fn_801F4B4C("jobGradation", sJobOthers);
     }
@@ -4922,8 +4922,8 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, const Unk764
         }
     }
 
-    task->fn_801F48C8("btnUv", sButtonIcons[icon].mUv);
-    task->fn_801F48C8("btnUvMask", sButtonIcons[icon].mUv);
+    task->SetVariableUv("btnUv", sButtonIcons[icon].mUv);
+    task->SetVariableUv("btnUvMask", sButtonIcons[icon].mUv);
     task->GetVars().SetVariableFloat("crossOn", 0.0f);
     if (icon >= 8 && icon <= 11) {
         task->GetVars().SetVariableFloat("crossOn", 1.0f);
@@ -4954,14 +4954,14 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, const Unk764
         int text = sGimmickActionIcons[action].mText;
         task->GetVars().SetVariableString("action_name", lbl_8087F1E4->GetText(text));
         task->GetVars().SetVariableString("action_name_sub", lbl_8087F1E4->GetText(text));
-        task->fn_801F48C8("icon_uv", sGimmickActionIcons[action].mUv);
-        task->fn_801F48C8("icon_mk_uv", sGimmickActionIcons[action].mUv);
+        task->SetVariableUv("icon_uv", sGimmickActionIcons[action].mUv);
+        task->SetVariableUv("icon_mk_uv", sGimmickActionIcons[action].mUv);
     } else {
         int text = sActionIcons[type].mText;
         task->GetVars().SetVariableString("action_name", lbl_8087F1E4->GetText(text));
         task->GetVars().SetVariableString("action_name_sub", lbl_8087F1E4->GetText(text));
-        task->fn_801F48C8("icon_uv", sActionIcons[type].mUv);
-        task->fn_801F48C8("icon_mk_uv", sActionIcons[type].mUv);
+        task->SetVariableUv("icon_uv", sActionIcons[type].mUv);
+        task->SetVariableUv("icon_mk_uv", sActionIcons[type].mUv);
     }
 }
 

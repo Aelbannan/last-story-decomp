@@ -20,6 +20,16 @@ struct CostumeEditParam {
 
     CostumeEditParam() : mOptions(-1), mUnk284(0) {}
 
+    // Inlined in 0x801D6560; the name is descriptive.
+    void ToggleOption(int no) {
+        unsigned int mask = 1 << no;
+        if ((mOptions & mask) == mask) {
+            mOptions &= ~mask;
+        } else {
+            mOptions |= mask;
+        }
+    }
+
     unsigned int mOptions;        // +0x000, one bit for every option part that is visible, -1
     ColorEditParam mColors[32];   // +0x004
     int mUnk284;                  // +0x284, 0
