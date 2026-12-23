@@ -14,6 +14,8 @@ public:
     virtual void LoopExecute();
     virtual void Draw();
 
+    bool IsClosed() const { return mUnk4C == 0; }  // 0x804D6000
+
     int mUnk48;                // +0x48
     int mUnk4C;                // +0x4C, 0 while closed, 4 or 5 once answered
     int mUnk50;                // +0x50, layout in use

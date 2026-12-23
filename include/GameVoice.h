@@ -23,10 +23,17 @@ public:
 
     void fn_803EB4A8(int arg1, int arg2);  // 0x803EB4A8: stops the voices
 
+    void fn_803EBAC8(int fadeFrames, int a);  // 0x803EBAC8: stops a voice
+
+    // The numbers after the voice are the same in all calls.
+    atn::SoundHandle fn_803E9608(const char* name, int a, int b, float volume);  // 0x803E9608
+    atn::SoundHandle fn_803E9B7C(int id, int a, int b, float volume);            // 0x803E9B7C
+    bool fn_803EBA54();                    // 0x803EBA54: can a voice be played
+
     static GameVoice* instance_;  // 0x8087F498
 
     unsigned char mUnk48[0xC4];  // +0x48, unknown
-    int mUnk10C;                 // +0x10C, 2 in towns, else 1 (0x803BF774)
+    int mUnk10C;                 // +0x10C, 2 in towns, 3 in the multiplayer (0x804D123C), else 1 (0x803BF774)
 };
 
 #endif  // GAMEVOICE_H

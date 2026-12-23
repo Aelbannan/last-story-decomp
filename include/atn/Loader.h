@@ -57,8 +57,7 @@ public:
     T* Request(const char* name, int share);
     void fn_8046EED8();                                     // 0x8046EED8: freezes the task at +0x3EE0
 
-    static Loader* GetInstance() { return sInstance; }  // 0x8020A3E4, name descriptive
-
+    static Loader* GetInstance() { return sInstance; }  // 0x8020A3E4
     static Loader* sInstance;  // 0x8087F518
 
     CoreList mCores;                 // +0x0048

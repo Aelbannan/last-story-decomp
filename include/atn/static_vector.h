@@ -49,8 +49,9 @@ public:
         }
         mSize--;
     }
-    void pop_back() { mSize--; }  // inlined in 0x80445F44
+    void pop_back() { mSize--; }  // inlined in 0x804E67A0
     void clear() { mSize = 0; }
+    void resize(unsigned int size) { mSize = size; }  // inlined at 0x804E4860
 
 private:
     unsigned int mSize;  // +0x00

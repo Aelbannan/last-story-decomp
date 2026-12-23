@@ -22,6 +22,8 @@ public:
     virtual void Slot5();             // slot 5, 0x804C38B8
     virtual void Slot6();             // slot 6, 0x804C38BC
 
+    bool fn_804D65B0() const { return mUnk94 == 4; }  // 0x804D65B0
+
     atn::D2A_Task* mUnk48;      // +0x48, /data/d2anime/online_message_base2.d2a
     atn::D2A_Task* mUnk4C;      // +0x4C, /data/d2anime/camp_cursor.d2a
     int mUnk50;                 // +0x50, 0x804C309C

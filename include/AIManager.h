@@ -66,6 +66,8 @@ public:
 
     // Is there no SkillEffect that acts on the character (0x80018BAC)?
     int fn_80018BAC(const CharaTask* chara);
+    void fn_800183E0(CharaTask* chara, CharaTask* target, int a, int b);  // 0x800183E0
+    void fn_80018608(CharaTask* chara, const db::Skill* skill);                            // 0x80018608
     // Nearest SkillEffect that acts on the character: its position and its radius. 0 without one.
     int fn_80018240(const CharaTask* chara, atn::Vector3* position, float* radius);
 

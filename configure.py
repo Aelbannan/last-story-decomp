@@ -604,6 +604,7 @@ config.libs.append({
         Object(Matching, "GameSaveBackground.cpp"),
         Object(Matching, "GameTimer.cpp"),
         Object(NonMatching, "MP/CryptMP.cpp"),
+        Object(NonMatching, "MP/Manager2.cpp"),
         Object(NonMatching, "MP/Text.cpp"),
         Object(NonMatching, "MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_FRIEND.cpp"),
         Object(NonMatching, "MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_NEAR.cpp"),

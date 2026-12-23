@@ -2,7 +2,11 @@
 #ifndef MP_CHARA_H
 #define MP_CHARA_H
 
+#include "BattleTask.h"
 #include "EnemyTask.h"
+#include "EventHookList.h"
+
+// Shows or hides the weapon; looks like a method of CharaTask or BattleCharaTask (not written yet).
 
 namespace MP {
 
@@ -11,10 +15,66 @@ namespace MP {
 template <typename T>
 class Chara : public T {
 public:
+    // Inlined in 0x804DE888.
+    Chara(atn::Task* parent, int charaId) : T(parent, charaId), mUnk14B0(0), mUnk14B4(0) {
+        mUnk12A7_04 = 1;
+        if (BattleTask::instance_ != 0) {
+            BattleTask::instance_->fn_801027A4(this);
+        }
+        mStatus.mUnk224 = 0;
+        mPosition = atn::Vector3(10000.0f, 10000.0f, -10000.0f);
+    }
+
     virtual ~Chara() {}          // slot 0, 0x804FC52C
-    virtual bool Query();        // slot 1, 0x804FC584
-    virtual void LoopExecute();  // slot 2, 0x804FC5AC
-    virtual void Draw();         // slot 3, 0x804FC7E0
+    virtual bool Query() { return IsLoading() == 0; }  // slot 1, 0x804FC584
+    virtual void LoopExecute() {                       // slot 2, 0x804FC5AC
+        if (mUnk14B0 == 0) {
+            fn_80176ACC();
+            mUnk14B0 = 1;
+        }
+        if (IsDeletedTask()) {
+            return;
+        }
+        if (IsUnkI() && mActionMode != 2) {
+            mActionMode = 2;
+        }
+        if (!mUnk14A8_02 || mActionMode == 2) {
+            if (mUnk14A8_02 && !GetUnk12A7_04() && mCtrlMode != 6) {
+                mUnk12A7_04 = 1;
+            }
+            if (mActionMode == 2) {
+                if (!fn_8015EB2C() && mUnk14B4 == 0) {
+                    ControlAction();
+                    mUnk1450 = 0;
+                } else if (mUnk1450 == 0) {
+                    EventHookList::Instance().Call(5, this, (AttackInfo*)0);
+                    mColliCapsule.ClearFlags(1);
+                    SetTaskPause(1);
+                    mUnk14B4 = 1;
+                    mUnk1450 = 1;
+                }
+            } else {
+                mUnk14B4 = 0;
+            }
+            fn_8014C540();
+            fn_800EE5AC(mUnk648);
+            if (mUnk64C != 0) {
+                fn_800EE5AC(mUnk64C);
+            }
+            Update();
+        } else {
+            mUnk14B4 = 0;
+            fn_800E2FE0();
+        }
+    }
+    virtual void Draw() { DrawRegister(); }  // slot 3, 0x804FC7E0
+
+    static Chara* SetTask(atn::Task* parent, int charaId) {
+        if (parent != 0) {
+            return new (MEMORY_TAG_3, "", "", 0) Chara(parent, charaId);
+        }
+        return 0;
+    }
 
 private:
     int mUnk14B0;  // +0x14B0: 0, 1 after the first LoopExecute

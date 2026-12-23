@@ -42,7 +42,6 @@ void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3& position, float ra
 void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color* a, const atn::Color* b,
                  const atn::Color* c);  // colours of a material
 void fn_8037D4C0(GameBgm* bgm, int number, int frames, int a, int b, float volume);
-void fn_804DA490(MP::Manager2* manager, int a);
 }
 
 // Nodes and radius of one damage sphere. The names are descriptive.
@@ -199,7 +198,7 @@ void Em206CocoonMp::StartRage() {
     mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.025f, 1);
     ApplyRage();
     if (lbl_8087F610 != 0) {
-        fn_804DA490(lbl_8087F610, 5);
+        lbl_8087F610->fn_804DA490(5);
     }
     if (GameBgm::instance_ != 0) {
         fn_8037D4C0(GameBgm::instance_, 0x8B8, 15, 1, 0, 1.0f);
@@ -216,7 +215,7 @@ void Em206CocoonMp::StartRoll() {
     mModel.SetMotionSpeed(0, -2.0f);
     mModel.mMotionSets[0].mFrame = mModel.GetMotionEndFrame(0);
     if (lbl_8087F610 != 0) {
-        fn_804DA490(lbl_8087F610, 2);
+        lbl_8087F610->fn_804DA490(2);
     }
 }
 
@@ -275,7 +274,7 @@ void Em206CocoonMp::StartRollEnd() {
     mModel.SetMotion(0, 0x165, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
     if (lbl_8087F610 != 0) {
-        fn_804DA490(lbl_8087F610, 2);
+        lbl_8087F610->fn_804DA490(2);
     }
 }
 
@@ -1156,10 +1155,10 @@ void Em206CocoonMp::SetSyncState(const SyncState* state) {
     if (lbl_8087F610 != 0) {
         if ((cocoonState->mActionMode == 12 && mActionMode != 12) ||
             (cocoonState->mActionMode == 17 && mActionMode != 17)) {
-            fn_804DA490(lbl_8087F610, 2);
+            lbl_8087F610->fn_804DA490(2);
         }
         if (cocoonState->mUnk0D != 0 && mUnk1908 == 0) {
-            fn_804DA490(lbl_8087F610, 5);
+            lbl_8087F610->fn_804DA490(5);
             ApplyRage();
             if (GameBgm::instance_ != 0) {
                 fn_8037D4C0(GameBgm::instance_, 0x8B8, 15, 1, 0, 1.0f);

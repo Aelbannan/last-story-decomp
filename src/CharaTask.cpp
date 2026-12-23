@@ -46,7 +46,7 @@
 #include "TacView.h"
 #include "TownTask.h"
 #include "Event/Manager.h"
-#include "MP/ArmorInfo.h"
+#include "MP/Manager2.h"
 #include "MP/Manager2.h"
 #include "atn/ColliUtil.h"
 #include "atn/Csv.h"
@@ -205,13 +205,11 @@ bool fn_8021BE98(wchar_t* text, const db::wp::SP* sp);                   // text
 class Unk80418318* fn_80418318();                                        // the one object of an unknown class, or 0
 atn::Vector3 fn_804188A0(const Unk80418318* object, atn::Vector3 position);
 atn::Sphere fn_80094F98(const atn::ModelBase* model);
-atn::Scene* fn_800C122C(atn::RenderManager* manager, atn::Sphere sphere);
 int fn_8013539C();
 void fn_8023A098(atn::EffectManager* manager, const atn::Task* owner, int group, unsigned int flags);
 void fn_8011D424(CharaFaceControl* face, atn::Model* model);
 int fn_8020EE8C(const char* text);                                 // category of a piece of equipment
 void fn_80211940(const db::Item* item, int level);                 // creates the upgraded record of an item
-int fn_804EB754(MP::Manager2* manager, const CharaTask* chara, int index);
 bool fn_802092C0(char* path, const char* name);                     // path of the .chr file, false without a name
 const VoiceTable* fn_8021FC00(const char* name);                   // 0 if there is none
 int fn_80218260(int index);                                        // motion of a mouth shape
@@ -3313,10 +3311,10 @@ void CharaTask::Update() {
     if (mUnk12A7_04 && lbl_8087F610 != 0) {
         if (!mUnk12A7_02) {
             mPosition += mUnk13D8;
-            mUnk13D8 *= lbl_8087F610->mUnk5C8;
+            mUnk13D8 *= lbl_8087F610->mCharaSpeedInterpK;
             mRotation.y += MIN(MAX(mUnk13E4, -(float)M_PI / 12.0f), (float)M_PI / 12.0f);
             mRotation.y = atn::NormalizeAngle(mRotation.y);
-            mUnk13E4 *= lbl_8087F610->mUnk5C8;
+            mUnk13E4 *= lbl_8087F610->mCharaSpeedInterpK;
             mUnk13E4 = atn::NormalizeAngle(mUnk13E4);
         } else {
             mUnk12A7_02 = 0;
@@ -4772,7 +4770,7 @@ void CharaTask::fn_8014C540() {
         mUnkF20 = atn::TransMatrix(position);
         mUnkF20 *= atn::EulerMatrixYXZ(mRotation);
         atn::RenderManager* render = atn::RenderManager::instance_;
-        atn::Color color = fn_800C122C(render, fn_80094F98(&mModel))->mUnk02C;
+        atn::Color color = render->fn_800C122C(fn_80094F98(&mModel))->mUnk02C;
         const atn::EffFile* eff = ColliAttrManager::instance_->GetEff(mUnk634, 0);
         if (eff != 0) {
             atn::eff::nbEffGroup(&mUnkF20, 0);
@@ -5130,7 +5128,7 @@ void CharaTask::EquipArms(int kind, int id, int a) {
     if (lbl_8087F610 != 0) {
         int player = db::GetPlayerTypeFromCharaId(mCharaId);
         if (0 <= player && player < 7 && mArms.size() < 2 && kind == 0) {
-            int number = fn_804EB754(lbl_8087F610, this, a);
+            int number = lbl_8087F610->fn_804EB754(this, a);
             if (number >= 0) {
                 if (number >= 1000 && fn_80206B14(0, number) == 0) {
                     fn_80211940(db::GetItem(fn_80206BE4(fn_80206B14(0, number % 1000))), number / 1000);
@@ -5309,16 +5307,16 @@ void CharaTask::EquipProtector(int kind, int number, int a) {
     if (kind < 4) {
         if (lbl_8087F610 != 0) {
             int player = db::GetPlayerTypeFromCharaId(mCharaId);
-            if (0 <= player && player < 7 && fn_804EB654(lbl_8087F610, this, kind) != 0) {
-                MP::ArmorInfo* info = fn_804EB654(lbl_8087F610, this, kind);
+            if (0 <= player && player < 7 && lbl_8087F610->fn_804EB654(this, kind) != 0) {
+                MP::Equip* info = lbl_8087F610->fn_804EB654(this, kind);
                 number = info->mNumber;
                 if (number >= 1000 && db::GetEquipParam(kind, number) == 0) {
                     fn_80211940(db::GetItem(db::GetItemIdByArmor(db::GetEquipParam(kind, number % 1000))), number / 1000);
                 }
                 colorNo = 0;
-                if (info->mUnk004_8000) {
+                if (info->mUnk04_8000) {
                     color = &info->mParam;
-                    a = info->mUnk004_4000;
+                    a = info->mUnk04_4000;
                 }
             }
         } else if (Inventory::instance_ != 0) {
@@ -5359,7 +5357,7 @@ void CharaTask::SetComboParam(CharaTask* attacker) {
                 if ((attacker != 0 && attacker->mType == 0) || (mUnkFDC != 0 && mUnkFDC->mType == 0)) {
                     combo = true;
                 }
-            } else if (!fn_804EB818(lbl_8087F610, attacker) && !fn_804EB818(lbl_8087F610, mUnkFDC)) {
+            } else if (!lbl_8087F610->fn_804EB818(attacker) && !lbl_8087F610->fn_804EB818(mUnkFDC)) {
                 if (attacker != 0 && attacker->mUnkF14 > 0 && mUnkFDC != 0 && mUnkFDC->mUnkF14 > 0 &&
                     attacker->mUnkF14 == mUnkFDC->mUnkF14) {
                     combo = true;

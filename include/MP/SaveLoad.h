@@ -10,6 +10,45 @@ class GameSaveBackground;
 
 namespace MP {
 
+// Parts of the save file with the items and with the equipment of the characters. The functions 0x803BAE54 and
+// 0x803BD0FC, 0x803BD22C, 0x803BD2B0 and 0x803BD49C work on them. The names are descriptive, the size of the second is
+// unknown.
+struct ItemStorage {
+    // sizeof 0x240
+    struct Item {
+        unsigned char mUnk00[0xA0];
+        int mUnkA0;  // +0xA0
+        unsigned char mUnkA4[0x19C];
+    };
+
+    // 0x804D6114
+    Item* GetItem(int index) {
+        if ((mValid & (1U << index)) == 1U << index) {
+            return &mItems[index];
+        }
+        return 0;
+    }
+
+    Item mItems[7];              // +0x0000
+    unsigned int mValid;         // +0x0FC0, one bit of each item
+    unsigned char mUnkFC4[0x3B00];
+};
+struct EquipStorage {
+    unsigned char mUnk00[4];
+};
+
+// The save file as far as MP::Manager2 reads it. The names are descriptive.
+struct SaveFile {
+    ItemStorage* GetItems() { return &mItems; }  // 0x804D6140
+    EquipStorage* GetEquipStorage() { return &mEquip; }
+
+    int mUnk00;                      // +0x00
+    int mUnk04;                      // +0x04
+    unsigned char mUnk08[0x5394];    // +0x08
+    ItemStorage mItems;              // +0x539C
+    EquipStorage mEquip;             // +0x9E60, starts here
+};
+
 // sizeof 0x378. Creator 0x80502100, constructor 0x80502154, destructor 0x80502368, vtable 0x80792AA8.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class SaveLoad : public atn::Task {
@@ -26,7 +65,9 @@ public:
     virtual ~SaveLoad();         // slot 0, 0x80502368
     virtual void LoopExecute();  // slot 2, 0x80502460
 
-    int mUnk48;                            // +0x48, 0x80502198
+    SaveFile* GetSaveFile() const { return mUnk48; }  // 0x804D610C
+
+    SaveFile* mUnk48;                      // +0x48, 0x80502198
     int mUnk4C;                            // +0x4C, 0x8050219C
     int mUnk50;                            // +0x50, 0x805021A0
     int mUnk54;                            // +0x54, 0x805021A4

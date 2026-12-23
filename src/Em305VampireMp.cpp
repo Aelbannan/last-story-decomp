@@ -24,8 +24,6 @@
 extern "C" {
 void fn_800CB6E4(atn::SoundHandle* sound, const atn::Vector3& position);             // moves the sound
 void fn_803E6850(GameUI* ui, const CharaTask* chara, int count, int max, int a);     // adds a counter to the screen
-void fn_804DA490(MP::Manager2* manager, int no);                                     // plays a track of the music
-void fn_804DA4A4(MP::Manager2* manager, int a);
 }
 
 static inline GXColor ToGXColor(const atn::Color& color) {
@@ -382,13 +380,13 @@ void Em305VampireMp::SetSyncState(const SyncState* state) {
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mUnk1588, &mModel, 1.0f);
         if (lbl_8087F610 != 0) {
-            fn_804DA490(lbl_8087F610, 4);
-            fn_804DA4A4(lbl_8087F610, 0);
+            lbl_8087F610->fn_804DA490(4);
+            lbl_8087F610->fn_804DA4A4(0);
         }
     }
     if (vampireState->mActionMode == 14 && mActionMode != 14 && lbl_8087F610 != 0) {
-        fn_804DA490(lbl_8087F610, 5);
-        fn_804DA4A4(lbl_8087F610, 1);
+        lbl_8087F610->fn_804DA490(5);
+        lbl_8087F610->fn_804DA4A4(1);
     }
     if (vampireState->mActionMode == 15 && mActionMode != 15) {
         atn::eff::nbEffGroup(this, 100);

@@ -140,6 +140,7 @@ public:
     const gs::MovePoint* fn_8030C190(int no) const { return &mUnk98[no - 1]; }
 
     // Next point on the way from one point to another one, 0 if there is none. The name is descriptive.
+    const atn::SimpleArray<gs::AiArea>& GetUnkF4() const { return mUnkF4; }  // 0x804D64A0
     int GetNextPoint(int from, int to) const;
 
     // The names of the methods below are not known.

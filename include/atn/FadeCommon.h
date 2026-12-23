@@ -24,6 +24,9 @@ public:
     int mStep;                 // +0x50, 1; a negative step runs the fade backwards
     int mDuration;             // +0x54, frames from mColorStart to mColorEnd
     int mStart;                // +0x58, frames before the fade starts
+    void SetHold(int a) { mHold = a; }      // 0x804D6370
+    int GetHold() const { return mHold; }  // 0x804D6380
+
     int mHold;                 // +0x5C, frames to stay after the end
     int mPauseAtEnd;           // +0x60, pauses the task at the end
     int mFlagAtEnd;            // +0x64, sets bit 0x4 of the task flags at the end

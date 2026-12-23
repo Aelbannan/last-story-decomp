@@ -60,7 +60,6 @@ const atn::ColliBase* fn_8001260C(const Event::Actor* actor);  // the collision 
 int fn_803CE160(int, int, int);
 CharaTask* fn_800128FC(const Event::Actor* actor);
 CharaTask* fn_8022960C(Event::DialogHead* head, const Event::Actor* actor);
-atn::SoundHandle fn_803E9608(GameVoice* voice, const char* name, int, int, float volume);
 atn::SoundHandle fn_803EA09C(GameVoice* voice, CharaTask* chara, const char* name, int, int, int, float volume);
 int fn_803EB2A4(GameVoice* voice, const char* name);
 
@@ -663,7 +662,7 @@ int ActionVoicePlay::vfunc1(Action* action, int mode) {
             if (lipSync != 0 && chara != 0) {
                 sound = fn_803EA09C(GameVoice::instance_, chara, name->GetName().c_str(), 0, 1, 0, volume);
             } else {
-                sound = fn_803E9608(GameVoice::instance_, name->GetName().c_str(), 0, 1, volume);
+                sound = GameVoice::instance_->fn_803E9608(name->GetName().c_str(), 0, 1, volume);
             }
         }
         Manager::s_Instance->fn_80489A50(action, 0);

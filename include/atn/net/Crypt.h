@@ -2,11 +2,18 @@
 #ifndef ATN_NET_CRYPT_H
 #define ATN_NET_CRYPT_H
 
+#include "atn/MemoryManager.h"
+
 namespace atn {
 namespace net {
 
 class Crypt {
 public:
+    // Inlined in 0x804D0328, like the constructors of the derived classes.
+    Crypt() : mField04(0x1000) {
+        mBufferA = (char*)MemoryManager::Instance()->fn_800838B8(0x1000, 32, MEMORY_TAG_5, "", "", 0);
+        mBufferB = (char*)MemoryManager::Instance()->fn_800838B8(0x1000, 32, MEMORY_TAG_5, "", "", 0);
+    }
     virtual ~Crypt();
     virtual unsigned char processData() = 0;
     virtual int getBlockSize() = 0;

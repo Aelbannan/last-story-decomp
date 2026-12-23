@@ -13,6 +13,10 @@ enum { FUNC_MESSAGE_COUNT = 65 };
 // Maps the multiplayer message ids to the MP::func_* message objects.
 class PacketPackMP : public atn::net::PacketPack, public atn::SingletonNoStatic<PacketPackMP> {
 public:
+    PacketPackMP() {
+        mCrypt = new (MEMORY_TAG_5, "", "", 0) CryptMP;
+        fn_8050E514(mCrypt);
+    }
     virtual ~PacketPackMP() {
         if (mCrypt != 0) {
             delete mCrypt;

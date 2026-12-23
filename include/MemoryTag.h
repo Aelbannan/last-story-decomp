@@ -9,6 +9,7 @@ enum MemoryTag {
     MEMORY_TAG_3 = 3,
     MEMORY_TAG_2 = 2,
     MEMORY_TAG_4 = 4,
+    MEMORY_TAG_5 = 5,
     MEMORY_TAG_6 = 6,
     MEMORY_TAG_7 = 7,
     MEMORY_TAG_8 = 8,

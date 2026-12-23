@@ -34,6 +34,7 @@ public:
 
     void fn_803FC65C();
     void fn_803FC870();
+    DropItem* GetDropItem() { return mDropItem; }  // inlined in 0x804E9364, name descriptive
 
 private:
     DropItem* mDropItem;             // +0xF4, child task

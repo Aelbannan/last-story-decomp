@@ -27,7 +27,10 @@ public:
     int mUnk190;                   // +0x190
     int mUnk194;                   // +0x194, set by gmk::Item::Slot17
     int mUnk198;                   // +0x198
-    unsigned char mUnk19C[0x10C];  // +0x19C
+    unsigned char mUnk19C[0x100];  // +0x19C
+    unsigned char mUnk29C;         // +0x29C, player that has it, 0xFF for none (0x804EF0F4)
+    int mUnk2A0;                   // +0x2A0, number of the message that waits for its answer (0x804EB938)
+    unsigned char mUnk2A4[0x4];    // +0x2A4
 };
 
 }  // namespace gmk

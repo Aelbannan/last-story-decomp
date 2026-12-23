@@ -9,7 +9,7 @@
 #include "Event/Manager.h"
 #include "GameTask.h"
 #include "Inventory.h"
-#include "MP/ArmorInfo.h"
+#include "MP/Manager2.h"
 #include "MP/Manager2.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
@@ -279,9 +279,9 @@ void Protector::fn_80564344() {
             fn_8020DE0C(mEditInfo.get(), name.c_str());
             if (Inventory::instance_ != 0) {
                 if (lbl_8087F610 != 0) {
-                    MP::ArmorInfo* info = fn_804EB654(lbl_8087F610, mOwner, mKind);
+                    MP::Equip* info = lbl_8087F610->fn_804EB654(mOwner, mKind);
                     mEditParam->mOptions = info->mOptions;
-                    fn_8020C4C8(&info->mUnk00C, mEditInfo.get(), mEditParam);
+                    fn_8020C4C8(&info->mUnk0C, mEditInfo.get(), mEditParam);
                 } else {
                     fn_8020C4C8(&Inventory::instance_->mUnkD380[type], mEditInfo.get(), mEditParam);
                 }

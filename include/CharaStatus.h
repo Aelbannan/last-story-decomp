@@ -188,6 +188,9 @@ public:
     // Weak function in the game, name unknown: are all bits of condition set.
     bool fn_8013A16C(unsigned int condition) const { return (mUnk0C & condition) == condition; }  // 0x8013A16C
 
+    // Inlined in 0x804FB96C, the name is descriptive.
+    bool HasUnk18(unsigned int flags) const { return (mUnk18 & flags) == flags; }
+
     int GetUnk0C_20() const { return (mUnk0C >> 5) & 1; }    // 0x80139F4C
     int GetUnk0C_800() const { return (mUnk0C >> 11) & 1; }  // 0x80151188
 
@@ -233,6 +236,7 @@ public:
     virtual ~CharaStatus();
 
     // Weak functions in the game, names unknown.
+    void SetUnk231(unsigned char a) { mUnk231 = a; }                                // 0x804D6404
     void SetSkillPack(unsigned int index, const SkillPack& pack) { mUnk2CC[index] = pack; }  // 0x803396FC
     void SetOwner(CharaTask* owner) { mOwner = owner; }                             // 0x8052C670
     void ClearUnk380() { mUnk380.clear(); }                                         // 0x8052C678
@@ -279,6 +283,12 @@ public:
     void fn_80133B30(int levelOffset);
     int fn_80133BD8(int a) const;    // the level that is shown
     // A negative argument stands for any value.
+    // Inlined in 0x804EFF78, the name is descriptive.
+    void AddUnk304(const db::wp::SP& sp) {
+        if (!mUnk304.full()) {
+            mUnk304.push_back(sp);
+        }
+    }
     void fn_80133E24(int id, int a);       // removes one entry of mUnk304
     db::wp::SP* fn_80133EE8(int id);       // element of mUnk304 with this id or null
     int fn_80133F18(int id, int a) const;   // sum of mUnk04 in mUnk304

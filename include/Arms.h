@@ -51,6 +51,7 @@ public:
 
     // Weak functions in the game, names unknown.
     const atn::ModelBase* fn_8026615C() const { return &mModel; }  // 0x8026615C
+    void SetParam(ArmsParam* param) { mParam = param; }            // 0x804D63E4
     const ArmsParam* fn_80266FAC() const { return mParam; }        // 0x80266FAC
 
     int mCategory;                         // +0x004, 0: Sword, 1 and 2: Gun; ArmsParam::mCategory

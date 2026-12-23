@@ -43,6 +43,18 @@ public:
         }
     }
 
+    // Inlined in 0x804E4EB4.
+    void SetEnabled(int enabled) { mEnabled = enabled; }
+    int GetEnabled() const { return mEnabled; }  // inlined in 0x804E9364, name descriptive
+    // Inlined in the constructor of MP::Manager2 (0x804D0328).
+    void Clear() { mHooks.clear(); }
+    void Add(int type, Func func) {
+        Hook hook;
+        hook.mType = type;
+        hook.mFunc = func;
+        mHooks.push_back(hook);
+    }
+
 private:
     std::vector<Hook> mHooks;  // +0x00
     int mEnabled;              // +0x0C

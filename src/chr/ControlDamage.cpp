@@ -418,7 +418,7 @@ int ControlGetUp::VFunc01() {
     if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0)) {
         result = 1;
         if (mOwner->mType == 0 && lbl_8087F610 != 0 && lbl_8087F610->mMode540 != 2) {
-            fn_804DA694(lbl_8087F610);
+            lbl_8087F610->fn_804DA694();
         }
     }
     mOwner->fn_8013CB68(0.0f, mOwner->mRotation, mOwner->mMoveSpeed, 0);

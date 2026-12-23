@@ -189,7 +189,7 @@ static inline bool IsMultiMode() {
 // Is a battle of the multiplayer mode going on? Inlined in 0x8010220C; the name is a guess.
 static inline bool IsUnkBattle() {
     bool result = false;
-    if (lbl_8087F610->mUnk4FC == 30 && lbl_8087F610->mUnk50C < 5) {
+    if (lbl_8087F610->mState.mState == 30 && lbl_8087F610->mUnk50C < 5) {
         result = true;
     }
     return result;
@@ -3014,7 +3014,7 @@ bool BattleTask::fn_801004FC(LockOnPoint& point, const CharaTask* chara, const a
     if (index < 0) {
         return false;
     }
-    if (lbl_8087F610 != 0 && lbl_8087F610->mUnk4FC != 30) {
+    if (lbl_8087F610 != 0 && lbl_8087F610->mState.mState != 30) {
         return false;
     }
     point.mChara = target;
@@ -4857,10 +4857,10 @@ void BattleTask::fn_80108C10(const DamageResult& result, const atn::Vector3& pos
                     }
                 }
             } else {
-                if (fn_804EB7C8(lbl_8087F610, target) != 0 && SetConfig::instance_->mUnk64 == 0) {
+                if (lbl_8087F610->fn_804EB7C8(target) != 0 && SetConfig::instance_->mUnk64 == 0) {
                     return;
                 }
-                if (fn_804EB818(lbl_8087F610, target) != 0 && SetConfig::instance_->mUnk60 == 0) {
+                if (lbl_8087F610->fn_804EB818(target) != 0 && SetConfig::instance_->mUnk60 == 0) {
                     return;
                 }
             }

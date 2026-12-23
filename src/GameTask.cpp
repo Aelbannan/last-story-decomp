@@ -259,7 +259,6 @@ void fn_8056F2FC(Unk5590* a, int frame);
 void fn_8037C69C(GameTask::UnkD18* camera);
 void fn_803EE514(GimmickManager* manager);
 void fn_803EE560(GimmickManager* manager);
-void fn_804DA3F8(MP::Manager2* manager);
 void fn_8056D8CC(Unk5590* a, int frame, int b, int c);
 void fn_8056F5B8(Unk5590* a, int b);
 void fn_80570258(Unk5590* a, int frame);
@@ -290,7 +289,6 @@ void fn_803E4434(GameUI* ui, int a, int b);
 void fn_803E4510(GameUI* ui);
 void fn_803E63D0(GameUI* ui);
 void fn_803EAC3C(GameVoice* voice, int a);
-void fn_803EBAC8(GameVoice* voice, int frame, int a);
 void fn_80450B28();
 void fn_80450B44();
 void fn_8046ECDC(atn::Loader* loader, int a);
@@ -3174,7 +3172,7 @@ void GameTask::fn_8036F268(int mapType, int mapId, int mapSubId, int pointId, in
     }
     lbl_8087F4E8->mField04.mField84 = 0;
     if (GameVoice::instance_ != 0) {
-        fn_803EBAC8(GameVoice::instance_, 60, 0);
+        GameVoice::instance_->fn_803EBAC8(60, 0);
         GameVoice::instance_->fn_803EB4A8(0, 0);
     }
     if (GameUI::instance_ != 0 && GameUI::instance_->mUnk2638 != 0) {
@@ -4001,7 +3999,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
     }
 
     std::vector<CharaTask*> charas;
-    atn::static_vector<MP::PlayerInfo, 8>& players = MP::Manager2::Instance()->fn_8037308C().mUnk08;
+    atn::static_vector<MP::PlayerInfo, 8>& players = MP::Manager2::Instance()->GetResult()->mPlayers;
     for (unsigned int i = 0; i < players.size(); i++) {
         if (players[i].mChara != 0) {
             charas.push_back(players[i].mChara);
@@ -4076,7 +4074,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
     atn::RenderConfig::Unk374 param = atn::RenderConfig::GetInstance()->GetUnk374();
     param.mEnabled = 0;
     atn::RenderConfig::GetInstance()->SetUnk374(param);
-    fn_804DA3F8(MP::Manager2::Instance());
+    MP::Manager2::Instance()->fn_804DA3F8();
 }
 
 // 0x80373118

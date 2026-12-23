@@ -84,7 +84,6 @@ void fn_803E2110(GameUI* ui, int type, CharaTask* chara);
 void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
                  const atn::Vector3& position, const atn::Vector3& rotation, float scale,
                  const boost::function<void(SkillEffect*)>& callback);
-int fn_804EB1B0(MP::Manager2* manager);
 void fn_8054D798(PopupTask* task, int type, const wchar_t* text, const atn::Vector3& position, int a,
                  unsigned int flags, int c, bool d, const CharaTask* attacker, const CharaTask* target, int g, int h, int i);
 }
@@ -2510,7 +2509,7 @@ bool BattleCharaTask::fn_800EE180() {
 
 // 0x800EE360
 void BattleCharaTask::fn_800EE360() {
-    if (lbl_8087F610 != 0 && fn_804EB1B0(lbl_8087F610) == 0) {
+    if (lbl_8087F610 != 0 && lbl_8087F610->fn_804EB1B0() == 0) {
         return;
     }
     if (mUnk12A5_40 != 1 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(921) > 0) {

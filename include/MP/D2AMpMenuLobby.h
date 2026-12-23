@@ -52,6 +52,13 @@ public:
     void fn_804C2F98();
     int fn_804C2F9C();
 
+    bool fn_804D62E8() const { return mState == 8; }  // 0x804D62E8
+    void SetMapDecided(int a) { mMapDecided = a; }    // 0x804D62FC
+    int GetState() const { return mState; }           // 0x804D6358
+    atn::FadeColor* GetFade() const { return mFade; }  // 0x804D6378
+
+    void SetUnkF90(int value) { mUnkF90 = value; }  // inlined in Manager2.cpp
+
 private:
     enum {
         SLOT_COUNT = 6,

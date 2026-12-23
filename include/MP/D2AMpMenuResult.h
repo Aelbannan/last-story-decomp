@@ -19,6 +19,10 @@ public:
     virtual void Slot5();        // slot 5, 0x804C66C8
     virtual void Slot6();        // slot 6, 0x804C66CC
 
+    void SetUnk104(bool a) { mUnk104 = a; }              // 0x804D65A8
+    int GetUnkE4() const { return mUnkE4; }              // 0x804D65C4
+    bool fn_804D65CC() const { return mUnk1A4 < 0; }     // 0x804D65CC
+
     atn::D2A_Task* mUnk48;                           // +0x48, /data/d2anime/online_raid_result_base.d2a
     atn::D2A_Task* mUnk4C;                           // +0x4C, /data/d2anime/online_friend_result_base.d2a
     atn::D2A_Task* mUnk50;                           // +0x50, /data/d2anime/online_battlerank_base.d2a

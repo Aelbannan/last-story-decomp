@@ -44,6 +44,7 @@ public:
     void fn_8056640C();                                     // 0x8056640C: shadow
 
     // Inlined in 0x8038B148, the names are descriptive.
+    void SetParam(const EquipParam* param) { mParam = param; }  // 0x804D63FC
     int GetNumber() const { return mNumber; }
     int GetKind() const { return GetNumber() % 1000 / 10; }
 

@@ -38,6 +38,7 @@ struct Arms;
 struct CharaIdTable;
 struct EquipParam;
 struct CharaParam;
+struct EquipParam;
 struct VoiceTable;
 class EquipItemData;
 class GameUI;
@@ -654,6 +655,30 @@ public:
         mUnk12BC = -1;
     }
     void fn_802657FC(int mode) { mActionMode = mode; }  // 0x802657FC
+    int fn_804E6510() const { return mUnk12A6_80; }                              // 0x804E6510
+    void SetUnk12A6_80(int a) { mUnk12A6_80 = a; }                               // 0x804D5F5C
+    void fn_804D63AC(int a) {                                                    // 0x804D63AC
+        if (a) {
+            mUnk54C |= 0x10;
+        } else {
+            mUnk54C &= ~0x10;
+        }
+    }
+    const CharaParam* GetParam() const { return mParam; }                        // 0x804D63DC
+    Protector* GetUnk680(int index) const { return mUnk680[index]; }                // 0x804D63EC
+    void SetIdTable(const CharaIdTable* table) { mUnk60 = table; }               // 0x804D6488
+    const CharaIdTable* GetIdTable() const { return mUnk60; }                    // 0x803D7100
+    void SetUnkF14(int a) {                                                      // 0x804D6490
+        mUnkF18 = mUnkF14;
+        mUnkF14 = a;
+    }
+    atn::ColliBase* GetColliCapsule() { return &mColliCapsule; }                 // 0x80198C00
+    const atn::Vector3& GetUnk13B8(int index) const { return mUnk13B8[index]; }  // 0x804E8094
+    int GetUnkC4C() const { return mUnkC4C; }                                    // 0x804E80A4
+    float GetUnk13D0(int index) const { return mUnk13D0[index]; }                // 0x804E80AC
+    int GetUnk524() const { return mUnk524; }                                    // 0x804E80BC
+    float GetUnk588() const { return mUnk588; }                                  // 0x804E80C4
+    const atn::Vector3& GetUnkFA4() const { return mUnkFA4; }                    // 0x804E81C8
     void AddUnk54C(int flags) { mUnk54C |= flags; }  // 0x803396EC
     void SetUnkJ(int a) {                            // 0x80339F34, see IsUnkJ
         if (a) {

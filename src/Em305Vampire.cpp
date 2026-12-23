@@ -24,8 +24,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 void fn_800CB6E4(atn::SoundHandle* sound, const atn::Vector3& position);    // moves the sound
-void fn_804DA490(MP::Manager2* manager, int no);                            // plays a track of the music
-void fn_804DA4A4(MP::Manager2* manager, int a);
 // Finds what a sphere that moves from position by velocity hits first.
 }
 
@@ -52,8 +50,8 @@ static inline atn::Vector3 Rotate(const atn::Matrix3x4& matrix, const atn::Vecto
 
 static inline void ChangeMusic(int no, int a) {
     if (lbl_8087F610 != 0) {
-        fn_804DA490(lbl_8087F610, no);
-        fn_804DA4A4(lbl_8087F610, a);
+        lbl_8087F610->fn_804DA490(no);
+        lbl_8087F610->fn_804DA4A4(a);
     }
 }
 

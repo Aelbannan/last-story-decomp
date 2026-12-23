@@ -29,10 +29,6 @@
 extern TacView* lbl_8087F9F8;
 
 // Functions that are not decompiled yet, called through their current symbols.
-extern "C" {
-void fn_80018608(AIManager* manager, CharaTask* chara, const db::Skill* skill);             // 0x80018608
-}
-
 namespace chr {
 
 // Rotation around x and y that points along a direction.
@@ -542,7 +538,7 @@ int ControlHighJumpAttack::VFunc01() {
             if ((skill->mUnkAC & 0x40000) == 0x40000) {
                 mOwner->mStatus.mUnk228 = 0.0f;
                 if (lbl_8087EE68 != 0 && lbl_8087EE68->fn_800185B4(mOwner, skill) != 0) {
-                    fn_80018608(lbl_8087EE68, mOwner, skill);
+                    lbl_8087EE68->fn_80018608(mOwner, skill);
                 }
             }
             if (mOwner->mType == 0 && lbl_8087F610 != 0) {
@@ -652,7 +648,7 @@ int ControlQuarkSeirenAttack::VFunc01() {
         if ((skill->mUnkAC & 0x40000) == 0x40000) {
             mOwner->mStatus.mUnk228 = 0.0f;
             if (lbl_8087EE68 != 0 && lbl_8087EE68->fn_800185B4(mOwner, skill) != 0) {
-                fn_80018608(lbl_8087EE68, mOwner, skill);
+                lbl_8087EE68->fn_80018608(mOwner, skill);
             }
         }
     }

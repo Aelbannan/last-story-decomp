@@ -27,7 +27,7 @@ public:
     atn::D2A_Task* mUnk7C;                          // +0x7C, /data/d2anime/online_info_cancel.d2a
     atn::D2A_Task* mUnk80;                          // +0x80, /data/d2anime/scroll_bar.d2a
     atn::D2A_Task* mUnk84;                          // +0x84, /data/d2anime/online_connect_base.d2a
-    atn::Task* mUnk88;                              // +0x88, 0x804B9DD0
+    int mUnk88;                                     // +0x88, 0x804B9DD0, compared with 8 at 0x804FB4B0
     int mUnk8C;                                     // +0x8C, 0x804B9DEC
     unsigned char mUnk90[0x4];                      // +0x90, unknown
     unsigned int mUnk94;                            // +0x94, 0x804B9DF0, bit flags

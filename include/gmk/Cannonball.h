@@ -34,6 +34,8 @@ public:
 
     static Cannonball* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803F9F34
 
+    unsigned char GetUnk520() const { return mUnk520; }  // inlined in 0x804EB938, name unknown
+    void SetUnk524(int a) { mUnk524 = a; }               // inlined in 0x804EB938, name unknown
 
 private:
     atn::Model mModel;               // +0xF4

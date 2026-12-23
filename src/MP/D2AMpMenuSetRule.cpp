@@ -197,7 +197,7 @@ void D2AMpMenuSetRule::LoopExecute() {
 }
 
 inline int D2AMpMenuSetRule::GetPlayerCountMax() {
-    return fn_804FB624(lbl_8087F610, lbl_8087F610->mMode540 == 2 ? 2 : mValues[1] != 0);
+    return lbl_8087F610->fn_804FB624(lbl_8087F610->mMode540 == 2 ? 2 : mValues[1] != 0);
 }
 
 int D2AMpMenuSetRule::fn_804CE2EC(int count) {
@@ -251,7 +251,7 @@ int D2AMpMenuSetRule::fn_804CE2EC(int count) {
 void D2AMpMenuSetRule::fn_804CE61C() {
     atn::Pad* pad = GetMenuPad();
     if (mState == 6) {
-        if (!fn_804EB1B0(lbl_8087F610) || lbl_8087F610->CheckLocalPlayer(0) == 1) {
+        if (!lbl_8087F610->fn_804EB1B0() || lbl_8087F610->CheckLocalPlayer(0) == 1) {
             fn_804CDE1C(4);
         }
     } else {
@@ -264,7 +264,7 @@ void D2AMpMenuSetRule::fn_804CE61C() {
             count = GetPlayerCountMax() + 1;
         }
         if (fn_804CE2EC(count) == 2) {
-            if (fn_804EB1B0(lbl_8087F610) == 1) {
+            if (lbl_8087F610->fn_804EB1B0() == 1) {
                 lbl_8087F610->SendLocalPlayer(0);
             }
             fn_804CDE1C(6);
@@ -339,16 +339,16 @@ void D2AMpMenuSetRule::fn_804CECEC() {
 
     mMode = lbl_8087F610->mMode540;
     mRuleList[0]->mData.mVars.SetVariableString("name(1)", lbl_8087F86C->GetText(219));
-    mValues[0] = lbl_8087F610->mUnk5A4;
+    mValues[0] = lbl_8087F610->mRule.mUnk5A4;
     if (mMode == 2) {
         mRuleList[1]->mData.mVars.SetVariableString("name(1)", lbl_8087F86C->GetText(220));
-        mValues[1] = lbl_8087F610->mUnk5B0 != 0;
+        mValues[1] = lbl_8087F610->mRule.mUnk5B0 != 0;
     } else {
         mRuleList[1]->mData.mVars.SetVariableString("name(1)", lbl_8087F86C->GetText(221));
         mValues[1] = mMode != 0;
         mRuleList[2]->mData.mVars.SetVariableString("name(1)", lbl_8087F86C->GetText(222));
         mValues[2] = 1;
-        int minutes = lbl_8087F610->mUnk564 / 60;
+        int minutes = lbl_8087F610->mRule.mUnk564 / 60;
         for (int i = 0; i < 4; i++) {
             if (minutes == sTimeLimits[i]) {
                 mValues[2] = i;
@@ -364,7 +364,7 @@ void D2AMpMenuSetRule::fn_804CEF84() {
     mValues[0] = 0;
     mValues[1] = 0;
     mValues[2] = 1;
-    int minutes = lbl_8087F610->mUnk564 / 60;
+    int minutes = lbl_8087F610->mRule.mUnk564 / 60;
     for (int i = 0; i < 4; i++) {
         if (minutes == sTimeLimits[i]) {
             mValues[2] = i;
@@ -380,12 +380,12 @@ void D2AMpMenuSetRule::fn_804CF078(int arg) {
     if (mMode == 2) {
         seconds = -1;
     }
-    if (seconds != lbl_8087F610->mUnk564) {
-        fn_804EA60C(lbl_8087F610, seconds, 0);
+    if (seconds != lbl_8087F610->mRule.mUnk564) {
+        lbl_8087F610->fn_804EA60C(seconds, 0);
     }
     lbl_8087F610->SetUnk5A4(mValues[0]);
     if (mMode == 2) {
-        lbl_8087F610->mUnk5B0 = mValues[1] == 1;
+        lbl_8087F610->mRule.mUnk5B0 = mValues[1] == 1;
     } else if (arg == 0) {
         if (mMode == 0 && mValues[1] == 1) {
             lbl_8087F610->mMode540 = 1;

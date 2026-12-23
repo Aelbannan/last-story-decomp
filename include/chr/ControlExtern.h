@@ -20,7 +20,7 @@ class Manager2;
 
 // Functions that are not decompiled yet, called through their current symbols.
 extern "C" {
-void fn_804DA694(MP::Manager2* manager);
+int fn_801231D0(ConfigKeyInput* input, int button);
 }
 
 #endif  // CHR_CONTROL_EXTERN_H

@@ -27,7 +27,6 @@ extern "C" {
 void fn_8004D124(atn::ColliList* list);  // collects the active objects again
 void fn_800CB6E4(atn::SoundHandle* handle, const atn::Vector3* position);
 void fn_8037D4C0(GameBgm* bgm, int number, float volume, int frame, int, int);
-void fn_804DA490(MP::Manager2* manager, int);
 // Static function of SpecialEnemyBase.
 }
 
@@ -145,7 +144,7 @@ inline void Em204MulueMp::StartColorSpin(int mode, int color) {
     StartMotion(320, 1, 1.0f);
     mUnk151C = 0;
     if (mUnk1518 != color && lbl_8087F610 != 0) {
-        fn_804DA490(lbl_8087F610, 3);
+        lbl_8087F610->fn_804DA490(3);
     }
     mUnk1518 = color;
 }
@@ -721,10 +720,10 @@ void Em204MulueMp::fn_802B55B0(int fire, int arg) {
     atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
     if (fire != 0 && lbl_8087F610 != 0) {
         atn::SE::Play("SE_EM204_014", mPosition, 1.0f, 0, -1);
-        int num = lbl_8087F610->mPlayerNum;
+        int num = lbl_8087F610->GetPlayerNum();
         for (int i = 0; i < num; i++) {
             MP::PlayerInfo* player = lbl_8087F610->GetPlayer(i);
-            if (player == 0 || player->mUnk0D0_80 != 1 || player->mChara == 0) {
+            if (player == 0 || player->mValid != 1 || player->mChara == 0) {
                 continue;
             }
             atn::Vector3 target = player->mChara->GetModel()->GetNodeMatrix("hips")->GetTranslation();
@@ -1084,7 +1083,7 @@ void Em204MulueMp::SetSyncState(const SyncState* state) {
     mUnk151C = mulueState->mUnk0A;
     mUnk1608 = mulueState->mUnk0C;
     if (color != mUnk1518 && lbl_8087F610 != 0) {
-        fn_804DA490(lbl_8087F610, 3);
+        lbl_8087F610->fn_804DA490(3);
     }
 }
 
