@@ -283,6 +283,8 @@ enum { FIELD_STATUS, FIELD_MODE, FIELD_NAME, FIELD_NUM, FIELD_MAX, FIELD_KEY, FI
 PacketPackMP* getCryptInstance();  // returns lbl_8087F62C
 
 // What is sent has no padding: PlayerMoveData has 0x35 bytes (0x804E81D0), LobbyData 0x6D (0x804D8250).
+#pragma pack(push, 1)
+
 // State of one motion set of a model as it is sent, sizeof 0x0A. Descriptive name.
 struct MotionPacket {
     unsigned short mMotionNo;     // +0x00
@@ -321,6 +323,8 @@ struct CharaPacket {
     unsigned char mCondition20 : 1;
     unsigned char mCondition80 : 1;
 };
+
+#pragma pack(pop)
 
 // Instances, used by the larger functions through these inline functions.
 inline ManagerMP* fn_804D1698() { return lbl_8087F628; }
@@ -673,6 +677,8 @@ struct FuncPacket : FuncPacketBase {
     T mData;  // +0x04
 };
 
+#pragma pack(push, 1)
+
 // Messages with one number (0x804EA538 to 0x804EA814).
 struct NumberData : atn::net::FuncMessagePayload {
     int mValue;  // +0x00
@@ -702,7 +708,9 @@ struct LobbyData : atn::net::FuncMessagePayload {
     unsigned char mMode;            // +0x6A
     unsigned char mUnk6B;           // +0x6B
     unsigned char mType;            // +0x6C
-} __attribute__((packed));
+};
+
+#pragma pack(pop)
 
 Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     if (lbl_8087F4E8 != 0 && lbl_8087F4E8->mUnk88 == 1) {
@@ -890,6 +898,8 @@ bool Manager2::Query() {
     return false;
 }
 
+#pragma pack(push, 1)
+
 // Message 0x1012: the item that a player has won.
 struct ResultItemData : atn::net::FuncMessagePayload {
     int mId;    // +0x00
@@ -946,7 +956,7 @@ struct EnemyData : atn::net::FuncMessagePayload {
     CharaPacket mChara;        // +0x00
     unsigned char mId;         // +0x14
     unsigned char mSync[16];   // +0x15, written by SpecialEnemyBase::GetSyncState
-} __attribute__((packed));
+};
 
 // Three numbers of 16 bits. Descriptive name.
 struct HalfVector {
@@ -971,7 +981,7 @@ struct CharaMoveData : MoveData {
     int mId;                 // +0x2C, player or index of the enemy
     unsigned char mIsEntry;  // +0x30
     MotionPacket mMotion;    // +0x31
-} __attribute__((packed));
+};
 
 // Messages 0x1030 and 0x103E: a player speaks.
 struct VoiceData : atn::net::FuncMessagePayload {
@@ -999,6 +1009,8 @@ struct TeamData : atn::net::FuncMessagePayload {
 struct SequenceData : atn::net::FuncMessagePayload {
     unsigned char mSequence;
 };
+
+#pragma pack(pop)
 
 void Manager2::fn_804D8250(PlayerInfo* player, int type) {
     if (type == 2 && mUnk999D == 1) {
@@ -1048,11 +1060,15 @@ void Manager2::fn_804D8250(PlayerInfo* player, int type) {
     }
 }
 
+#pragma pack(push, 1)
+
 // Message 0x1043: the points of all players when the match is over.
 struct ScoreData : atn::net::FuncMessagePayload {
     short mScores[8];  // +0x00
     int mResult;       // +0x10
 };
+
+#pragma pack(pop)
 
 void Manager2::LoopExecute() {
     if (mState == STATE_PLAY && !GetUnk50C()) {
@@ -5220,6 +5236,8 @@ PlayerInfo* Manager2::fn_804EB874() {
     return fn_804DD15C(lbl_8087F628->GetMyId());
 }
 
+#pragma pack(push, 1)
+
 struct BulletData : atn::net::FuncMessagePayload {
     int mSkill;               // +0x00
     atn::Vector3 mPosition;   // +0x04
@@ -5270,6 +5288,8 @@ struct EnemyHitData : atn::net::FuncMessagePayload {
     TargetId mTarget;          // +0x0D
 };
 
+#pragma pack(pop)
+
 // What the functions of EventHookList get for the events 5 to 15 besides the gimmicks. Descriptive names.
 struct DefeatEvent {
     CharaTask* mAttacker;   // +0x00
@@ -5295,6 +5315,8 @@ struct SkillEffectEvent {
     atn::Vector3 mDirection;  // +0x10
     int mUnk1C;               // +0x1C
 };
+
+#pragma pack(push, 1)
 
 // Messages 0x1021 and 0x1022: a character is hit by a skill.
 struct HitData : atn::net::FuncMessagePayload {
@@ -5325,7 +5347,7 @@ struct GimmickData : atn::net::FuncMessagePayload {
 struct AnswerData : atn::net::FuncMessagePayload {
     unsigned char mSequence;  // +0x00
     int mValues[2];           // +0x01, the team or the time
-} __attribute__((packed));
+};
 
 struct DamagedData : atn::net::FuncMessagePayload {
     unsigned char mAttacker;  // +0x00
@@ -5337,6 +5359,8 @@ struct ReviveData : atn::net::FuncMessagePayload {
     CharaTask* mUnk00;         // +0x00
     unsigned char mUnk04_80 : 1;  // +0x04
 };
+
+#pragma pack(pop)
 
 // Called when something happens in the game; tells it to the other players.
 void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* param) {
@@ -6011,10 +6035,14 @@ struct LobbySequenceData {
     int mResult;       // +0x04
 };
 
+#pragma pack(push, 1)
+
 struct TimeAnswerData : atn::net::FuncMessagePayload {
     unsigned char mSequence;  // +0x00
     s64 mTime;                // +0x01
-} __attribute__((packed));
+};
+
+#pragma pack(pop)
 
 // Message 0x102C: the state of a player and the characters of all.
 struct LobbyStateData : PlayerStateData {

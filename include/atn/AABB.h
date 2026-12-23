@@ -13,17 +13,31 @@ extern "C" void PSMTXMultVecArray(const Mtx matrix, const Vec* src, Vec* dst, u3
 
 namespace atn {
 
-// Component by component, inlined in 0x8008F5F8 with paired singles. The names are descriptive.
-inline void Maximize(Vector3& max, const Vector3& v) {
-    max.x = v.x - max.x >= 0.0f ? v.x : max.x;
-    max.y = v.y - max.y >= 0.0f ? v.y : max.y;
-    max.z = v.z - max.z >= 0.0f ? v.z : max.z;
-}
-
-inline void Minimize(Vector3& min, const Vector3& v) {
-    min.x = v.x - min.x >= 0.0f ? min.x : v.x;
-    min.y = v.y - min.y >= 0.0f ? min.y : v.y;
-    min.z = v.z - min.z >= 0.0f ? min.z : v.z;
+// Smaller and larger components of v and of a box so far. Inline asm: the seven copies in 0x8008F5F8 use these fixed
+// registers. The name is descriptive.
+inline void MinMax(register Vector3* outMin, register Vector3* outMax,
+                   register const Vector3* src, register const Vector3* min,
+                   register const Vector3* max) {
+    asm {
+        psq_lu f0, 0(src), 0, 0
+        lfs f1, 8(src)
+        psq_lu f2, 0(min), 0, 0
+        lfs f3, 8(min)
+        psq_lu f4, 0(max), 0, 0
+        lfs f5, 8(max)
+        ps_sub f6, f0, f2
+        fsub f7, f1, f3
+        ps_sub f8, f0, f4
+        fsub f9, f1, f5
+        ps_sel f6, f6, f2, f0
+        fsel f7, f7, f3, f1
+        ps_sel f8, f8, f0, f4
+        fsel f9, f9, f1, f5
+        psq_stu f6, 0(outMin), 0, 0
+        stfs f7, 8(outMin)
+        psq_stu f8, 0(outMax), 0, 0
+        stfs f9, 8(outMax)
+    }
 }
 
 // sizeof 0x18 (AABBTree node 0x80045D7C, union 0x80070C98, volume 0x8006FDD8).
@@ -31,13 +45,6 @@ class AABB {
 public:
     AABB() {}
     AABB(const Vector3& min, const Vector3& max) : mMin(min), mMax(max) {}  // inlined in 0x8008F5F8
-    explicit AABB(const Sphere& sphere) { Set(sphere); }  // inlined in 0x8008FA24
-
-    // Box around a sphere. Inlined in 0x8008D78C, the name is descriptive.
-    void Set(const Sphere& sphere) {
-        mMin = sphere.mCenter - Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius);
-        mMax = sphere.mCenter + Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius);
-    }
 
     // Inlined in 0x8008FA24, the name is descriptive.
     void Clear() {
@@ -77,10 +84,13 @@ inline AABB AABB::fn_8008F5F8(const Matrix3x4& matrix) const {
     PSMTXMultVecArray(matrix.m, (const Vec*)corners, (Vec*)corners, 8);
     Vector3 max = corners[0];
     Vector3 min = corners[0];
-    for (int i = 1; i < 8; i++) {
-        Maximize(max, corners[i]);
-        Minimize(min, corners[i]);
-    }
+    MinMax(&min, &max, &corners[1], &min, &max);
+    MinMax(&min, &max, &corners[2], &min, &max);
+    MinMax(&min, &max, &corners[3], &min, &max);
+    MinMax(&min, &max, &corners[4], &min, &max);
+    MinMax(&min, &max, &corners[5], &min, &max);
+    MinMax(&min, &max, &corners[6], &min, &max);
+    MinMax(&min, &max, &corners[7], &min, &max);
     return AABB(min, max);
 }
 

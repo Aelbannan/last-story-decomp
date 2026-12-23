@@ -198,6 +198,21 @@ _RE_VECTOR_COPY_LINE = re.compile(
     r"|register const float\* src = &other\.x;|register float\* dst = &x;)\s*$"
 )
 
+# Lines that one file needs because the original has them too. Both were checked in the game's code and approved.
+_APPROVED_LINES = {
+    # MinMax: the same load, ps_sel and store sequence with the fixed registers f0 to f9 in 0x8008F5F8 (seven copies),
+    # 0x8008EEDC, 0x800B5994, 0x800B7090 and others. Its psq_lu and psq_stu add 0 to the address, which only asm does.
+    "include/atn/AABB.h": re.compile(
+        r"^(?:inline void MinMax\(register Vector3\* outMin, register Vector3\* outMax,"
+        r"|\s+register const Vector3\* src, register const Vector3\* min,"
+        r"|\s+register const Vector3\* max\) \{"
+        r"|    asm \{)\s*$"
+    ),
+    # Network messages have no padding: 0x804F4A48 to 0x804F4A90 read words at +0x09 to +0x25. mwcc ignores
+    # __attribute__((packed)); the pragma sets the layout, it does not steer the code.
+    "src/MP/Manager2.cpp": re.compile(r"^#pragma pack\((?:push, 1|pop)\)\s*$"),
+}
+
 # C++ requires void* in these declarations.
 _RE_ALLOC_OPERATOR = re.compile(
     r"\bvoid\s*\*\s*(?=operator\s+new\b)|(?<=\()\s*void\s*\*\s*\w*(?=[^()]*\))"
@@ -333,8 +348,14 @@ def _is_matrix_array(path: Path, code: str) -> bool:
     return any(path.as_posix().endswith(file) and line.match(code) for file, line in _MATRIX_ARRAY_LINES.items())
 
 
+def _is_approved_line(path: Path, code: str) -> bool:
+    return any(path.as_posix().endswith(file) and line.match(code) for file, line in _APPROVED_LINES.items())
+
+
 def _code_rule_text(path: Path, code: str) -> str:
     """Drop the parts of a line that are exempt from CODE_RULES."""
+    if _is_approved_line(path, code):
+        return ""
     if _RE_VECTOR_COPY_LINE.match(code) and path.as_posix().endswith(tuple(_VECTOR_COPY_HEADERS)):
         return ""
     if re.match(r"^\s*(?:inline\s+)?void\s*\*?\s*operator\s+(?:new|delete)\b[^{}]*[;{]?\s*$", code):
@@ -460,7 +481,7 @@ def lint_file(
 
         # 2. Preprocessor / raw-line rules
         for rule_id, pat, msg in RAW_RULES:
-            if pat.search(raw):
+            if pat.search(raw) and not _is_approved_line(path, raw):
                 emit(rule_id, msg)
 
         code = _strip_line_comment(line)
@@ -573,7 +594,7 @@ def lint_text(
             )
 
         for rule_id, pat, msg in RAW_RULES:
-            if pat.search(raw):
+            if pat.search(raw) and not _is_approved_line(path, raw):
                 emit(rule_id, msg)
 
         code = _strip_line_comment(line)
