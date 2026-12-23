@@ -3,6 +3,7 @@
 #define EM302KRAKEN_H
 
 #include "EnemyTask.h"
+#include "GameScene.h"
 #include "atn/EffFile.h"
 #include "atn/EfpFile.h"
 #include "atn/LH_Binary.h"
@@ -11,21 +12,40 @@
 #include "atn/Vector3.h"
 #include "std/vector.h"
 
+class Em303KrakenFoot;
+class GimmickCommon;
+
+namespace db {
+struct CharaParam;
+}
+
 namespace gs {
 struct NpcSetPoint;
 }
 
+// Order from the kraken to one of its feet, sizeof 0x08. The name is descriptive.
+struct KrakenFootOrder {
+    int mActionMode;  // +0x00
+    int mTime;        // +0x04, frames to wait if the mode is 15
+};
+
 // sizeof 0x16B8 (operator new before 0x805A5A84). Constructor 0x802D7480, destructor 0x802D7A3C, vtable 0x80786E20.
-// A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Members with a real name have the name of the line in db_em302_00_00.csv that sets them (0x802D7E80). The names of
+// the methods without a slot are descriptive or neutral.
 class Em302Kraken : public EnemyTask {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk1554;
-    struct Unk15BC;
-    struct Unk1634;
-    struct Unk163C;
-    struct Unk1654;
-    struct Unk168C;
+    // A foot whose HP are absorbed (0x802DAA38), sizeof 0x1C. The type name is unknown. Nothing in this file adds
+    // an element.
+    struct Unk1554 {
+        CharaTask* mUnk00;    // +0x00
+        atn::Vector3 mUnk04;  // +0x04, moves from mUnk10 to mUnk1518
+        atn::Vector3 mUnk10;  // +0x10, position of the hips at the start
+    };
+
+    // Only cleared and destroyed; the real type is unknown.
+    struct Unk15BC {
+        int mUnk00;
+    };
 
     Em302Kraken(atn::Task* parent, const gs::NpcSetPoint* point);
 
@@ -38,86 +58,128 @@ public:
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802D92CC
     virtual void InitDamageSphere();                      // slot 18 0x802D92E4
     virtual void UpdateDamageSphere();                    // slot 19 0x802D977C
-    virtual float GetConditionEffScale() const;           // slot 34 0x802DDCF4
-    virtual atn::Vector3 GetConditionEffOffset() const;   // slot 35 0x802DDCDC
+    virtual float GetConditionEffScale() const { return 1.3f; }  // slot 34 0x802DDCF4
+    virtual atn::Vector3 GetConditionEffOffset() const {  // slot 35 0x802DDCDC
+        return atn::Vector3(0.0f, 50.0f, 0.0f);
+    }
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x802D9938
     virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x802D99D8
-    virtual atn::Vector3 vfunc48();                       // slot 48 0x802DDC3C
+    virtual atn::Vector3 vfunc48() {                      // slot 48 0x802DDC3C
+        return mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
+    }
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const;  // slot 49 0x802D9D5C
     virtual atn::Vector3 GetMeteorCameraTargetOffset(float a) const;  // slot 50 0x802DA01C
-    virtual float GetMeteorCameraAddScale() const;        // slot 51 0x802DDC34
+    virtual float GetMeteorCameraAddScale() const { return 1.0f; }  // slot 51 0x802DDC34
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52 0x802DA0C8
-    virtual float GetKagenuiCameraAddScale() const;       // slot 53 0x802DDC2C
+    virtual float GetKagenuiCameraAddScale() const { return 0.7f; }  // slot 53 0x802DDC2C
     virtual void vfunc57();                               // slot 57 0x802DBE04
 
-    int mUnk14B0;                      // +0x14B0, 0x802D74C8
-    int mUnk14B4;                      // +0x14B4, 0x802D74CC
-    int mUnk14B8;                      // +0x14B8, 0x802D74D0
-    int mUnk14BC;                      // +0x14BC, 0x802D74D4
-    int mUnk14C0;                      // +0x14C0, 0x802D74D8
-    int mUnk14C4;                      // +0x14C4, 0x802D74DC
-    int mUnk14C8;                      // +0x14C8, 0x802D74E0
-    float mUnk14CC;                    // +0x14CC, 0x802D74E4
-    int mUnk14D0;                      // +0x14D0, 0x802D74E8
-    int mUnk14D4;                      // +0x14D4, 0x802D74EC
-    int mUnk14D8;                      // +0x14D8, 0x802D74F0
-    int mUnk14DC;                      // +0x14DC, 0x802D74F4
-    atn::EfpFile mUnk14E0;             // +0x14E0, constructed at 0x802D74F8
-    atn::EfpFile mUnk14EC;             // +0x14EC, constructed at 0x802D7500
-    int mUnk14F8;                      // +0x14F8, 0x802D7508
-    atn::Vector3 mUnk14FC;             // +0x14FC, 0x802DA7DC
-    atn::EfpFile mUnk1508;             // +0x1508, constructed at 0x802D7510
-    float mUnk1514;                    // +0x1514, 0x802D7520
-    atn::Vector3 mUnk1518;             // +0x1518, 0x802DAAF0
-    atn::EffFile mUnk1524;             // +0x1524, constructed at 0x802D7530
-    atn::EfpFile mUnk1530;             // +0x1530, constructed at 0x802D7538
-    atn::EfpFile mUnk153C;             // +0x153C, constructed at 0x802D7540
-    atn::EfpFile mUnk1548;             // +0x1548, constructed at 0x802D7548
-    std::vector<Unk1554> mUnk1554;     // +0x1554, destroyed at 0x802D7D74, element type unknown (stride 0x1C)
-    int mUnk1560;                      // +0x1560, 0x802D755C
-    atn::EfpFile mUnk1564;             // +0x1564, constructed at 0x802D7560
-    atn::EfpFile mUnk1570;             // +0x1570, constructed at 0x802D7568
-    int mUnk157C;                      // +0x157C, 0x802D7570
-    int mUnk1580;                      // +0x1580, 0x802D7578
-    int mUnk1584;                      // +0x1584, 0x802D757C
-    atn::SoundHandle mUnk1588;         // +0x1588, constructed at 0x802D7580
-    atn::EfpFile mUnk158C;             // +0x158C, constructed at 0x802D7588
-    atn::EfpFile mUnk1598;             // +0x1598, constructed at 0x802D7590
-    atn::EfpFile mUnk15A4;             // +0x15A4, constructed at 0x802D7598
-    atn::EfpFile mUnk15B0;             // +0x15B0, constructed at 0x802D75A0
-    std::vector<Unk15BC> mUnk15BC;     // +0x15BC, destroyed at 0x802D7C7C, element type unknown
-    atn::Vector3 mUnk15C8;             // +0x15C8, 0x802DBF90
-    int mUnk15D4;                      // +0x15D4, 0x802D75D0
-    int mUnk15D8;                      // +0x15D8, 0x802D75D4
-    atn::Vector3 mUnk15DC;             // +0x15DC, 0x802DB710
-    atn::EfpFile mUnk15E8;             // +0x15E8, constructed at 0x802D75E4
-    atn::EfpFile mUnk15F4;             // +0x15F4, constructed at 0x802D75EC
-    int mUnk1600;                      // +0x1600, 0x802D75F4
-    int mUnk1604;                      // +0x1604, 0x802D75FC
-    int mUnk1608;                      // +0x1608, 0x802D7600
-    atn::EfpFile mUnk160C;             // +0x160C, constructed at 0x802D7604
-    atn::EfpFile mUnk1618;             // +0x1618, constructed at 0x802D760C
-    atn::EfpFile mUnk1624;             // +0x1624, constructed at 0x802D7614
-    CharaTask* mUnk1630;               // +0x1630, 0x802D761C
-    Unk1634* mUnk1634;                 // +0x1634, 0x802D7624
-    int mUnk1638;                      // +0x1638, 0x802D7628
-    std::vector<Unk163C*> mUnk163C;    // +0x163C, destroyed at 0x802D7BB0
-    std::vector<int> mUnk1648;         // +0x1648, destroyed at 0x802D7B80, 4-byte elements
-    Unk1654* mUnk1654;                 // +0x1654, 0x802D7644
-    int mUnk1658;                      // +0x1658, 0x802D7648
-    int mUnk165C;                      // +0x165C, 0x802D764C
-    std::vector<int> mUnk1660;         // +0x1660, destroyed at 0x802D7B50, 4-byte elements
-    std::vector<int> mUnk166C;         // +0x166C, destroyed at 0x802D7B20, 4-byte elements
-    std::vector<EnemyTask*> mUnk1678;  // +0x1678, destroyed at 0x802D7AF0
-    atn::LH_Binary mUnk1684;           // +0x1684, constructed at 0x802D7674
-    std::vector<Unk168C> mUnk168C;     // +0x168C, destroyed at 0x802D7AB0, element type unknown
-    int mUnk1698;                      // +0x1698, 0x802D79E0
-    int mUnk169C;                      // +0x169C, 0x802D76B8
-    float mUnk16A0;                    // +0x16A0, 0x802D9108
+    void fn_802DA174();          // carries out mUnk14B8
+    void fn_802DA718();          // action 8: attacks the place of the target
+    void fn_802DAA38();          // action 9: absorbs the characters of mUnk1554
+    void fn_802DB2D0();          // action 10: calls other enemies
+    void fn_802DB534();          // action 12: fires the laser
+    void fn_802DB7C8();          // action 13: charges the thunder
+    void fn_802DBA3C();          // action 14: thunder
+    void fn_802DBC68();          // action 15: is hit by a thrust
+    void fn_802DBE70(int type);  // appears
+    void fn_802DC014();          // disappears
+    void fn_802DC1C0();          // starts action 11, which charges the laser
+    void fn_802DC3D0();          // starts action 12
+    void fn_802DC5B4(Em303KrakenFoot* foot);  // starts action 15
+    void fn_802DC618();          // starts the death
+    const KrakenFootOrder* fn_802DC8B0();     // next order for a foot, 0 if there is none
+    void fn_802DCA34(int type, int count);    // gives a condition to some players
+    void fn_802DD1B4(int phase);  // brings back characters of mReinforceChara
+    void fn_802DDA90();          // brings back the feet
+    void fn_802DDBB0();          // adds the values of this enemy to the debug menu
+
+    // Inlined at every use, names descriptive.
+    void ResetAction();
+    void SetAction(int mode);
+    void StopCharge();
+    void EndAction();
+    void SetState(int state);
+    void SetEnable(int enable);
+    void UpdatePosition();
+    void UpdateWait();
+    void StartReinforce();
+    void StartThunderCharge();
+    void StartThunder();
+    int UpdateFight();
+    int UpdateHidden();
+    int GetFootCount() const;
+    GimmickCommon* BreakPillar(int no);
+    void RepairPillars(int no);
+
+    int mUnk14B0;                      // +0x14B0, step of Query
+    int mUnk14B4;                      // +0x14B4, 0x802D74CC, only cleared
+    int mUnk14B8;                      // +0x14B8, state: 0 = appears, 1 = fights, 2 = calls enemies, 3 = hidden, 4 = laser or thunder
+    int mUnk14BC;                      // +0x14BC, previous state
+    int mUnk14C0;                      // +0x14C0, frames in this state
+    int mUnk14C4;                      // +0x14C4, frames in this action
+    int mUnk14C8;                      // +0x14C8, only cleared
+    float mPosYOffset;                 // +0x14CC
+    int mUnk14D0;                      // +0x14D0, number of times action 8 was started
+    int mUnk14D4;                      // +0x14D4, frames since the last attack
+    int mUnk14D8;                      // +0x14D8, 0x802D74F0, 10
+    int mUnk14DC;                      // +0x14DC, what action 10 does, see 0x802DCA34
+    atn::EfpFile mUnk14E0;             // +0x14E0, ef_bs033a
+    atn::EfpFile mUnk14EC;             // +0x14EC, ef_bs033c
+    int mShadesSkillId;                // +0x14F8
+    atn::Vector3 mUnk14FC;             // +0x14FC, place of the attack of action 8
+    atn::EfpFile mUnk1508;             // +0x1508, ef_bs030c
+    float mAbsorbRate;                 // +0x1514
+    atn::Vector3 mUnk1518;             // +0x1518, position of the head when it starts to absorb
+    atn::EffFile mUnk1524;             // +0x1524, ef_bs034b_01
+    atn::EfpFile mUnk1530;             // +0x1530, ef_bs034c
+    atn::EfpFile mUnk153C;             // +0x153C, ef_bs034a
+    atn::EfpFile mUnk1548;             // +0x1548, ef_bs034e
+    std::vector<Unk1554> mUnk1554;     // +0x1554
+    int mUnk1560;                      // +0x1560, 1 = not drawn
+    atn::EfpFile mUnk1564;             // +0x1564, ef_bu022
+    atn::EfpFile mUnk1570;             // +0x1570, ef_bu023
+    int mUnk157C;                      // +0x157C, how it appears, 0 or 1 (0x802DBE70)
+    int mUnk1580;                      // +0x1580, 1 = the state ends
+    int mLaserSkillId;                 // +0x1584
+    atn::SoundHandle mUnk1588;         // +0x1588, sound of the charge
+    atn::EfpFile mUnk158C;             // +0x158C, ef_bs028
+    atn::EfpFile mUnk1598;             // +0x1598, ef_bs029a
+    atn::EfpFile mUnk15A4;             // +0x15A4, ef_bs029c
+    atn::EfpFile mAngerEfp;            // +0x15B0
+    std::vector<Unk15BC> mUnk15BC;     // +0x15BC
+    atn::Vector3 mUnk15C8;             // +0x15C8, added to mPosition
+    const gs::WarpPoint* mChargePoint;  // +0x15D4
+    int mUnk15D8;                      // +0x15D8, frames until the gimmicks 1092 are turned off
+    atn::Vector3 mExplodeCenter;       // +0x15DC
+    atn::EfpFile mUnk15E8;             // +0x15E8, ef_bd005
+    atn::EfpFile mUnk15F4;             // +0x15F4, ef_bd004
+    Em303KrakenFoot* mUnk1600;         // +0x1600, foot from which the thrust came
+    int mShootThunder;                 // +0x1604
+    int mThunderSkillId;               // +0x1608
+    atn::EfpFile mUnk160C;             // +0x160C, ef_bs081a
+    atn::EfpFile mUnk1618;             // +0x1618, ef_bs081b
+    atn::EfpFile mUnk1624;             // +0x1624, ef_bs049c
+    CharaTask* mUnk1630;               // +0x1630, target
+    const gs::WarpPoint* mUnk1634;     // +0x1634, element of mAppearPoint where it is
+    int mUnk1638;                      // +0x1638, index in mAppearPoint and mPillarId
+    std::vector<const gs::WarpPoint*> mAppearPoint;     // +0x163C
+    std::vector<int> mPillarId;        // +0x1648
+    GimmickCommon* mUnk1654;           // +0x1654, pillar that the laser hits
+    int mUnk1658;                      // +0x1658, frames in which the camera looks at mUnk1654
+    int mUnk165C;                      // +0x165C, 1 while the camera looks at mUnk1654
+    std::vector<const gs::WarpPoint*> mReinforcePoint;  // +0x1660
+    std::vector<CharaTask*> mReinforceChara;            // +0x166C
+    std::vector<Em303KrakenFoot*> mFootChara;           // +0x1678
+    atn::LH_Binary mUnk1684;           // +0x1684, text file with the values
+    std::vector<KrakenFootOrder> mActCommand;  // +0x168C
+    int mUnk1698;                      // +0x1698, index in mActCommand
+    int mUnk169C;                      // +0x169C, frames until a foot may catch a character again
+    float mUnk16A0;                    // +0x16A0, strength of the effect at RenderConfig +0x2AC
     atn::MindowsScopePtr mUnk16A4;     // +0x16A4, destroyed at 0x802D7A84
     int mDebugDisp;                    // +0x16A8, debug label "DebugDisp"
     unsigned char mUnk16AC[0x4];       // +0x16AC, unknown
-    int mUnk16B0;                      // +0x16B0, 0x802D8438
+    const db::CharaParam* mWeekParam;  // +0x16B0
     // +0x16B4: tail padding or an unused member
 };
 

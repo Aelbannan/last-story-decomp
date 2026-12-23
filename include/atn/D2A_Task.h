@@ -92,6 +92,7 @@ public:
     float GetTimerStep() const { return mTimerStep; }
     void SetTimerStep(float step) { mTimerStep = step; }
     void SetLoop(int loop) { mLoop = loop; }
+    void SetPlaying(int playing) { mPlaying = playing; }  // inlined in 0x802C85B0, name descriptive
     void SetField108(int value) { mField108 = value; }  // inlined in 0x804A5E40
     float GetLastFrame() const { return mData.mLastFrame; }
     void fn_803D213C() { mTimer = mData.mLastFrame; }     // 0x803D213C, goes to the end

@@ -20,18 +20,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Order from the kraken to one of its feet, sizeof 0x08. The name is descriptive.
-struct KrakenFootOrder {
-    int mActionMode;  // +0x00
-    int mTime;        // +0x04, frames to wait if the mode is 15
-};
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-void fn_802DC5B4(Em302Kraken* kraken, Em303KrakenFoot* foot);
-const KrakenFootOrder* fn_802DC8B0(Em302Kraken* kraken);
-}
-
 static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
     atn::Vector3 rotation(direction);
     atn::DirectionToRotation(rotation);
@@ -413,7 +401,7 @@ void Em303KrakenFoot::fn_802E3B24() {
     case 0: {
         bool isFree = true;
         if (mUnk1504 != 0) {
-            const KrakenFootOrder* order = fn_802DC8B0(mUnk1504);
+            const KrakenFootOrder* order = mUnk1504->fn_802DC8B0();
             if (order != 0) {
                 if (order->mActionMode == 15) {
                     fn_802E554C(order->mTime);
@@ -577,7 +565,7 @@ void Em303KrakenFoot::fn_802E470C() {
             atn::Vector3 diff = mUnk1504->mPosition - mPosition;
             diff.y = 0.0f;
             if (mUnk1504->mUnk14B8 == 1) {
-                fn_802DC5B4(mUnk1504, this);
+                mUnk1504->fn_802DC5B4(this);
                 mUnk14D0->fn_8016C4D8(mUnk1504, mPosition);
                 StartHoldEnd();
                 return;

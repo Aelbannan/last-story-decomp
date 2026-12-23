@@ -1412,6 +1412,14 @@ Em206EggMonster.cpp:
 	.data       start:0x807866C0 end:0x80786820
 	.sdata2     start:0x808842A8 end:0x808843E8
 
+Em208Queen.cpp:
+	.text       start:0x802C7BE4 end:0x802CCB20
+	.ctors      start:0x8072D33C end:0x8072D340
+	.rodata     start:0x80746DB0 end:0x80746EA8
+	.data       start:0x80786820 end:0x80786990
+	.bss        start:0x807C83B8 end:0x807C83C8
+	.sdata2     start:0x808843E8 end:0x808844C0
+
 Em209SmallGolem.cpp:
 	.text       start:0x802CCFD8 end:0x802D0038
 	.ctors      start:0x8072D340 end:0x8072D344
@@ -1425,6 +1433,22 @@ Em301LShade.cpp:
 	.rodata     start:0x80747080 end:0x807473F8
 	.data       start:0x80786C10 end:0x80786DC0
 	.sdata2     start:0x80884558 end:0x808845E8
+
+Em302Kraken.cpp:
+	.text       start:0x802D73E4 end:0x802DDD1C
+	.ctors      start:0x8072D344 end:0x8072D348
+	.rodata     start:0x807473F8 end:0x807479E8
+	.data       start:0x80786DC0 end:0x80786F90
+	.bss        start:0x807C83F8 end:0x807C8410
+	.sdata2     start:0x808845E8 end:0x80884678
+
+Em302KrakenMp.cpp:
+	.text       start:0x802DDD1C end:0x802E211C
+	.ctors      start:0x8072D348 end:0x8072D34C
+	.rodata     start:0x807479E8 end:0x80747D70
+	.data       start:0x80786F90 end:0x80787120
+	.bss        start:0x807C8410 end:0x807C8420
+	.sdata2     start:0x80884678 end:0x808846E8
 
 Em303KrakenFoot.cpp:
 	.text       start:0x802E211C end:0x802E59E0

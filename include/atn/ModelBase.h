@@ -320,6 +320,7 @@ public:
         mUnk054 = MAX(scale.x, MAX(scale.y, scale.z));
     }
 
+    void fn_802D8540(unsigned int value) { mAttributes &= ~value; }    // 0x802D8540, weak, name unknown
     void fn_804A893C(unsigned int value) { mAttributes |= value; }     // 0x804A893C
     bool IsUnk004_10() const { return (mAttributes & 0x10) == 0x10; }  // 0x804ABF08
     ModelMaterialSet& GetMaterialSet() { return mMaterialSet; }        // 0x804AC3C8

@@ -7,6 +7,8 @@
 #include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
 
+class Em302KrakenMp;
+
 namespace gs {
 struct NpcSetPoint;
 }
@@ -15,9 +17,6 @@ struct NpcSetPoint;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em303KrakenFootMp : public SpecialEnemyBase {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk1504;
-
     Em303KrakenFootMp(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em303KrakenFootMp();                         // slot 0  0x802E84C8
@@ -37,6 +36,9 @@ public:
     virtual void GetSyncState(SyncState* state);          // slot 66 0x802E8438
     virtual void SetSyncState(const SyncState* state);    // slot 67 0x802E8454
 
+    void fn_802E5B30(Em302KrakenMp* kraken);  // 0x802E5B30, sets mUnk1504
+    void fn_802E8084(int type);               // 0x802E8084, starts the death (0x802E177C)
+
     atn::LH_Binary mUnk14D4;        // +0x14D4, constructed at 0x802E5A1C
     int mUnk14DC;                   // +0x14DC, 0x802E5A3C
     int mUnk14E0;                   // +0x14E0, 0x802E5A40
@@ -48,7 +50,7 @@ public:
     const db::Skill* mUnk14F8;      // +0x14F8, 0x802E5A54
     const db::Skill* mUnk14FC;      // +0x14FC, 0x802E5A58
     int mUnk1500;                   // +0x1500, 0x802E5A5C
-    Unk1504* mUnk1504;              // +0x1504, 0x802E5A60
+    Em302KrakenMp* mUnk1504;        // +0x1504, set by 0x802E5B30
     bool mUnk1508;                  // +0x1508, 0x802E5A64
     int mUnk150C;                   // +0x150C, 0x802E5A68
     atn::EfpFile mUnk1510;          // +0x1510, constructed at 0x802E5A6C
