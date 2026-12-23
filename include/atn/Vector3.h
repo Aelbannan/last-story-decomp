@@ -8,6 +8,7 @@ extern "C" void PSVECNormalize(const Vec* src, Vec* dst);
 extern "C" float PSVECSquareMag(const Vec* v);
 extern "C" float PSVECMag(const Vec* v);
 extern "C" float PSVECDotProduct(const Vec* a, const Vec* b);
+extern "C" void PSVECCrossProduct(const Vec* a, const Vec* b, Vec* prod);
 
 namespace atn {
 
@@ -88,6 +89,12 @@ public:
     void fn_800F7FF0() { PSVECNormalize((const Vec*)this, (Vec*)this); }                      // 0x800F7FF0: normalizes
     float fn_801A03E8(const Vector3& other) const {                                           // 0x801A03E8: dot product
         return PSVECDotProduct((const Vec*)this, (const Vec*)&other);
+    }
+
+    Vector3 fn_8013C394(const Vector3& other) const {                                          // 0x8013C394: cross product
+        Vector3 result;
+        PSVECCrossProduct((const Vec*)this, (const Vec*)&other, (Vec*)&result);
+        return result;
     }
 
     float fn_801C3910() const;                  // 0x801C3910: length without y; the body is in atn/MatrixUtil.h

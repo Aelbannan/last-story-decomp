@@ -38,6 +38,21 @@ public:
     void fn_8059D0B0(const CharaTask* chara, int keep);        // group 19
     void fn_8059D16C(const CharaTask* chara);                  // group 20
 
+    void fn_8059C088(CharaTask* chara);  // 0x8059C088: buffers the skills of the effects that apply to the character
+
+    // Each starts one of these groups.
+    void fn_8059C804(CharaTask* chara);  // group 10
+    void fn_8059C8EC(CharaTask* chara);  // group 11
+    void fn_8059C9A0(CharaTask* chara);  // group 12
+    void fn_8059CA88(CharaTask* chara);  // group 13
+    void fn_8059CB40(CharaTask* chara);  // group 14
+    void fn_8059CBF8(CharaTask* chara);  // group 15
+    void fn_8059CF74(CharaTask* chara);  // group 16
+    void fn_8059CFC8(CharaTask* chara);  // group 17
+    void fn_8059D01C(CharaTask* chara);  // group 18
+    void fn_8059D070(CharaTask* chara);  // group 19
+    void fn_8059D0C4(CharaTask* chara);  // group 20
+
     // Inlined in Em205Ogre; the name is descriptive.
     SkillEffect* GetEffect(unsigned int index) { return index >= 32 ? 0 : &mEffects[index]; }
 

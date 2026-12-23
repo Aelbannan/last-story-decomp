@@ -26,7 +26,6 @@ static const float PI = 3.1415927f;
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float distance, float speed);
-void fn_8015C3A8(CharaTask* chara, CharaTask* enemy);
 void fn_805A507C(atn::Vector3 position, atn::Vector3 direction, float radius, float angle, int damage);
 }
 
@@ -479,7 +478,7 @@ void Em202MothersSpider::vfunc81() {
     atn::EffectManager::instance_->GroupClear(&mUnk1538[0], 103, 1);
     mUnk18EC->SetPosition(mPosition + direction * 45.0f);
     mUnk18EC->mRotation = GetRotation(direction);
-    fn_8015C3A8(mUnk18EC, this);
+    mUnk18EC->fn_8015C3A8(this);
     int id;
     if (mUnk18EC->mType == 0) {
         id = -1;

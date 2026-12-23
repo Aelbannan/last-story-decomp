@@ -4,15 +4,26 @@
 
 #include "chr/ControlMoveCursor.h"
 
+namespace gmk {
+class Cannonball;
+}
+
 namespace chr {
 
 // Vtable 0x8077F0D0.
 class ControlCannonLift : public ControlBase {
 public:
+    ControlCannonLift(CharaTask* owner, gmk::Cannonball* ball);  // 0x801A0BA8
     virtual ~ControlCannonLift();  // slot 0, 0x801A21AC
     virtual int VFunc01();  // slot 1, 0x801A0C54
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A10CC
     virtual void VFunc05();  // slot 5, 0x801A1548
+
+private:
+    gmk::Cannonball* mUnk08;  // +0x08
+    bool mUnk0C;              // +0x0C
+    bool mUnk0D;              // +0x0D
+    bool mUnk0E;              // +0x0E
 };
 
 // Vtable 0x8077F058.

@@ -29,10 +29,6 @@
 extern "C" {
 const atn::EfpFile* fn_800EFC64(int id);
 void fn_801561E4(CharaTask* chara, const db::Skill* skill);
-void fn_8015DEC0(CharaTask* chara, const atn::Vector3* direction);
-void fn_801644D4(CharaTask* chara, atn::Vector3 position, CharaTask* target);
-void fn_80179AD0(CharaTask* chara, unsigned int attribute, int a);
-void fn_8059C8EC(SkillEffectManager* manager, CharaTask* chara);
 }
 
 // The mirror of the room: its normal, its center and its left end. The names are descriptive.
@@ -287,7 +283,7 @@ void Em005DoppelGanger::LoopExecute() {
         }
         ChangeState(1);
         ResetAction(0);
-        fn_801644D4(this, mPosition, mUnk1504);
+        fn_801644D4(mPosition, mUnk1504);
         mUnk1504->fn_80161570(473, 0, 0, -1.0f, -1.0f);
     }
     int wasInArea = mUnk154C;
@@ -317,7 +313,7 @@ void Em005DoppelGanger::LoopExecute() {
         }
     }
     if (mUnk154C != 0 && wasInArea == 0) {
-        fn_8059C8EC(SkillEffectManager::instance_, mUnk14FC);
+        SkillEffectManager::instance_->fn_8059C8EC(mUnk14FC);
         atn::EffectManager::instance_->GroupSetFlag(mUnk14FC, 11, 0x10);
         atn::EffectManager::instance_->GroupSetFlag(mUnk14FC, 11, 8);
     } else if (mUnk154C == 0 && wasInArea != 0) {
@@ -326,9 +322,9 @@ void Em005DoppelGanger::LoopExecute() {
     if (mUnk14BC == 0) {
         GameTask::instance_->SetGlobalFlag(905, 1, 0);
         if (mUnk14FC != 0) {
-            fn_80179AD0(mUnk14FC, 0x20, 1);
-            fn_80179AD0(mUnk14FC, 0x10, 1);
-            fn_80179AD0(mUnk14FC, 4, 1);
+            mUnk14FC->fn_80179AD0(0x20, 1);
+            mUnk14FC->fn_80179AD0(0x10, 1);
+            mUnk14FC->fn_80179AD0(4, 1);
             mUnk14FC->StopModelEfp(0);
             mUnk14FC->mUnk14B8 = this;
             if (mActionMode == 9 || mActionMode == 10 || mActionMode == 11 || mActionMode == 5 || mActionMode == 6 ||
@@ -410,9 +406,9 @@ void Em005DoppelGanger::LoopExecute() {
             }
             mUnk14FC->mUnk14B8 = this;
             mUnk14FC->fn_801CCD00(2);
-            fn_80179AD0(mUnk14FC, 0x20, 0);
-            fn_80179AD0(mUnk14FC, 0x10, 0);
-            fn_80179AD0(mUnk14FC, 4, 0);
+            mUnk14FC->fn_80179AD0(0x20, 0);
+            mUnk14FC->fn_80179AD0(0x10, 0);
+            mUnk14FC->fn_80179AD0(4, 0);
             CharaStatus& status = PlayerManager::instance_->GetHead()->mStatus;
             if ((status.mUnk0C & 2) != 2) {
                 status.fn_80133130(0x200000, 999999999, 1);
@@ -613,7 +609,7 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int a) {
         } else if (info.mSkill != 0) {
             if (info.mSkill->mId == 200) {
                 ResetAction(1);
-                fn_8015DEC0(this, &info.mUnk10);
+                fn_8015DEC0(info.mUnk10);
                 static_cast<chr::ControlGuardCounter*>(mControl.get())->SetUnk1C(1);
                 info.mAttacker->StartGuarded(1);
                 info.mUnk90 = 0;

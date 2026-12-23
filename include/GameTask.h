@@ -204,6 +204,8 @@ public:
     bool fn_8036823C() const;             // area 1, or area 2 with map 0x44 and sub number 1
     void fn_80373164(CharaTask* chara, const atn::Vector3& position, int arg2);  // passes a hit to mUnkD18
     void fn_803750E4(int index);          // sets a global flag to 1 if it is 0
+    // Lets the character use what is in front of it (0x8036DBC0).
+    int fn_8036DBC0(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara);
     bool fn_80375184() const;             // mUnk5638 == 0; 28 callers
     void fn_80371320(int value);          // passes the value to the GamePauseTask
     bool fn_8036DAA8(int value);          // sets mUnk56D8 if nothing else is running
@@ -212,6 +214,7 @@ public:
     bool fn_80376150() const;             // the map exists, flag 4 is 0 and the area of the map is not 1
     int fn_80375254() const;              // looks up mUnk5644 and mUnk5640, then 0 and mUnk5640
     void fn_80376194(int value);          // flag 4 = !value
+    int fn_803761A4() const;              // always 1
     bool fn_803761AC() const;             // flag 6 is 0
     bool fn_803761BC() const;             // flag 5 is 0
     bool fn_803761CC() const;             // flag 11 is 0

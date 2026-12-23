@@ -11,6 +11,10 @@
 
 class CharaTask;
 
+namespace db {
+struct Skill;
+}
+
 // Name from RTTI (vtable 0x80775B18). sizeof 0x34: stride of the arrays in AIManager's constructor (0x80014564).
 class AiTarget {
 public:
@@ -50,6 +54,11 @@ public:
     // Looks for a point of the scene around a position; returns its number, 0 or less without one. Name unknown.
     int fn_80018D5C(const atn::Vector3& position, int a, float rotationY, float angle, float minLength, float maxLength,
                     int b, int c, int d, unsigned int colliMask, int e);
+
+    void fn_80017064(CharaTask* chara);  // 0x80017064
+    int GetUnk90() const { return mUnk90; }  // inlined in 0x80171F3C, descriptive name
+    // Target of a character for a skill, 0 without one (0x800185B4).
+    AiTarget* fn_800185B4(const CharaTask* chara, const db::Skill* skill);
 
     // Is there no SkillEffect that acts on the character (0x80018BAC)?
     int fn_80018BAC(const CharaTask* chara);

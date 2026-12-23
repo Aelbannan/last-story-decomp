@@ -22,7 +22,11 @@ private:
 // Vtable 0x80781C70.
 class ControlOneMotionTarget : public ControlBase {
 public:
+    ControlOneMotionTarget(CharaTask* owner, int motionNo, const atn::Matrix3x4* target, int a);  // 0x801C3FB0
     virtual int VFunc01();  // slot 1, 0x801C40A4
+
+private:
+    const atn::Matrix3x4* mUnk08;  // +0x08
 };
 
 // Vtable 0x80781BF8.

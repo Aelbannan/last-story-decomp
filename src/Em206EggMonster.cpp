@@ -67,7 +67,6 @@ void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color* 
                  const atn::Color* c);  // colours of a material
 int fn_800FDB20(BattleTask* battle, CharaTask* attacker, CharaTask* target, int a, const db::Skill* skill, int hitId,
                 float b, const atn::Vector3& position, const atn::Vector3& direction, int c);
-void fn_8016F824(CharaTask* chara, int point, int a);  // walks to a point of the scene
 void fn_8037F6D8(GameCamera* camera, const atn::Vector3& position);
 void fn_8037F724(GameCamera* camera, const atn::Vector3& position);
 bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
@@ -824,7 +823,7 @@ void Em206EggMonster::fn_802C3EDC() {
     } else if (mUnk1594 == 2) {
         SetControlMode(3);
         mPointMove.mUnkA0 = 0;
-        fn_8016F824(this, 172, 0);
+        fn_8016F824(172, 0);
     } else {
         SetControlMode(3);
         fn_80170A20(mUnk1584, -1.0f, 0);

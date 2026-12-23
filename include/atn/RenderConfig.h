@@ -34,7 +34,9 @@ public:
 
     unsigned char mUnk000[0x1D0];  // +0x000, unknown
     int mUnk1D0;                   // +0x1D0, if set, atn::ModelInstance tests its bounding box
-    unsigned char mUnk1D4[0x6C];   // +0x1D4, unknown
+    unsigned char mUnk1D4[0x48];   // +0x1D4, unknown
+    float mUnk21C;                 // +0x21C, characters look at something up to this distance (0x80175D98)
+    unsigned char mUnk220[0x20];   // +0x220, unknown
     // +0x240 to +0x260 are saved, cleared and restored together (0x80376254).
     int mUnk240;                   // +0x240, enables the effect
     int mUnk244;                   // +0x244
@@ -46,7 +48,7 @@ public:
     float mUnk25C;                 // +0x25C
     float mUnk260;                 // +0x260
     unsigned char mUnk264[0xC0];   // +0x264, unknown
-    ColorMatrixParam mUnk324;      // +0x324
+    ColorMatrixParam mColorMatrix;  // +0x324
     unsigned char mUnk374[0x30];   // +0x374, unknown
     float mFrameStep;              // +0x3A4, 1 at normal speed; the name is descriptive
     unsigned char mUnk3A8[0x7C];   // +0x3A8, unknown

@@ -33,7 +33,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 float fn_8010CB2C(BattleTask* battle, const CharaTask* chara, float a);
-void fn_801603CC(CharaTask* chara, int a, float b);
 void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
                  const atn::Vector3& position, const atn::Vector3& rotation, float scale,
                  const boost::function<void()>& callback);
@@ -506,7 +505,7 @@ void Em001Necromancer::fn_80246594() {
         mSkill = mUnk1520[mUnk152C];
         mUnkF7C = mUnk1510;
         mUnkF6C = mUnk1510->mPosition;
-        fn_801603CC(this, 0, 1.0f);
+        fn_801603CC(0, 1.0f);
         if (mUnk152C == 1) {
             mUnk1550 = 900;
         }

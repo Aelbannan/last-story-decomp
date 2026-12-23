@@ -7,6 +7,7 @@
 #include "atn/Vector3.h"
 
 class BattleCharaTask;
+class CharaTask;
 
 namespace db {
 struct Skill;
@@ -51,6 +52,11 @@ public:
     virtual bool Query();        // slot 1, 0x805A76E4
     virtual void LoopExecute();  // slot 2, 0x805A7820
     virtual void Draw();         // slot 3, 0x805A96D4
+
+    // Is there an entry of mUnk1600 with this character and skill (0 is any); state 0 looks for new ones only.
+    bool fn_805ADCC4(const CharaTask* chara, const db::Skill* skill, int state) const;
+    const db::Skill* fn_805ADD40(const CharaTask* chara) const;  // skill of the entry of this character
+    void fn_805ADD84(CharaTask* chara, const db::Skill* skill);
 
     int mUnk48;                                     // +0x48, 0x805A71A4
     BattleCharaTask* mUnk4C;                        // +0x4C, 0x805A71A8
@@ -114,5 +120,7 @@ public:
     atn::SoundHandle mUnk16C0;                      // +0x16C0, constructed at 0x805A73A8
     unsigned char mUnk16C4[0x4];                    // +0x16C4, unknown
 };
+
+extern TacView* lbl_8087F9F8;  // the original name is unknown
 
 #endif  // TACVIEW_H

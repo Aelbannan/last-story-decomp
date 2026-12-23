@@ -45,8 +45,15 @@ public:
 // Vtable 0x8077F408.
 class ControlHighJumpAttack : public ControlChargeAttackBase {
 public:
+    ControlHighJumpAttack(CharaTask* owner, const atn::Vector3& position, float a, int b);  // 0x801A5E90
     virtual int VFunc01();  // slot 1, 0x801A6364
     virtual void VFunc05();  // slot 5, 0x801A6734
+
+private:
+    atn::Vector3 mUnk08;  // +0x08
+    atn::Vector3 mUnk14;  // +0x14
+    int mUnk20[3];        // +0x20, not recovered
+    float mUnk2C;         // +0x2C
 };
 
 // Vtable 0x8077F388.

@@ -24,7 +24,6 @@
 extern "C" {
 void fn_80063484(atn::DrawHelper* helper, int divisions, unsigned int color, float x, float y, float z, float rotation,
                  float a, float radius, float angle);  // draws a fan
-void fn_8016AB0C(CharaTask* chara, GimmickCommon* gimmick, CharaTask* target);
 void fn_8023A184(atn::EffectManager* manager, const atn::EffFile* eff, int group, const atn::Color* color);
 void fn_803E2A30(GameUI* ui, int type, int count, atn::Vector3 position, int a, int b);  // draws a countdown
 void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
@@ -312,7 +311,7 @@ void Np131LivingArmor::fn_8054746C() {
             help.mUnk18 = 0;
         }
         if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-            fn_8016AB0C(player, nearest, this);
+            player->fn_8016AB0C(nearest, this);
             nearest->Slot26(3);
             atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
             if (GameUI::instance_ != 0) {

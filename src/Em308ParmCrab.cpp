@@ -31,7 +31,6 @@ void fn_80040B40(DamageResult& result, const db::Skill* skill, CharaStatus* stat
 int fn_8004D314(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* position, const atn::Vector3* move,
                 unsigned int mask, const atn::ColliBase* ignore, int flag, float radius, float a);
 void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float speed, float a);
-float fn_8016E864(const CharaTask* chara);
 void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
                  const atn::Vector3& position, const atn::Vector3& rotation, float scale,
                  const boost::function<void()>& callback);
@@ -796,7 +795,7 @@ void Em308ParmCrab::fn_802FB6AC(CharaTask* target) {
         mModel.ClearMotion(0, 0.0f);
         mModel.mUnk34C = 1;
         mModel.mMotionSets[0].mUnk20 = 1.0f;
-        mModel.SetMotionSpeed(0, fn_8016E864(this));
+        mModel.SetMotionSpeed(0, fn_8016E864());
         mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
     }
 }

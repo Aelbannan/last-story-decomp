@@ -42,6 +42,8 @@ public:
     virtual void LoopExecute();  // slot 2, 0x80398704
     virtual void Draw();         // slot 3, 0x8039BC6C
 
+    void fn_803AB37C(CharaTask* chara);  // 0x803AB37C
+
     atn::LH_Binary mUnk48[3];          // +0x48, array built at 0x803936F4, 0x8-byte elements
     int mUnk60;                        // +0x60, 0x80393708
     int mUnk64[3];                     // +0x64, indexed at 0x803959B0; length up to the next known member

@@ -34,8 +34,6 @@ void fn_80094958(atn::ModelBase* model, const char* name, const atn::Color& colo
                  const atn::Color& b);
 atn::Material* fn_80094B6C(const atn::ModelBase* model, const char* name);
 void ResetHpMp(CharaStatus* status);
-// Starts a skill against a target.
-void fn_8015F568(CharaTask* chara, const atn::Vector3* position, CharaTask* target, const db::Skill* skill);
 void fn_803E6850(GameUI* ui, const CharaTask* chara, int count, int max, int a);    // adds a counter to the screen
 }
 
@@ -102,7 +100,7 @@ inline void Em003LesserDaemon::StartDash() {
 inline void Em003LesserDaemon::StartHomingLaser() {
     SetAction(7);
     CharaTask* target = mAIData.mTarget;
-    fn_8015F568(this, &target->mPosition, target, mHomingLaser);
+    fn_8015F568(target->mPosition, target, mHomingLaser);
     fn_80232B7C(this, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk1558, &mModel, 1.0f);
 }

@@ -9,10 +9,22 @@ namespace chr {
 // Vtable 0x80782408.
 class ControlWallUp : public ControlMoveCursor {
 public:
+    ControlWallUp(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b);  // 0x801C9F6C
     virtual int VFunc01();  // slot 1, 0x801CA1E0
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801CAAF0
     virtual void VFunc05();  // slot 5, 0x801CB2BC
     virtual void VFunc14();  // slot 14, 0x801CB24C
+
+private:
+    atn::Vector3 mUnk28;  // +0x28
+    atn::Vector3 mUnk34;  // +0x34
+    float mUnk40;         // +0x40
+    float mUnk44;         // +0x44
+    float mUnk48;         // +0x48
+    bool mUnk4C;          // +0x4C
+    bool mUnk4D;          // +0x4D
+    bool mUnk4E;          // +0x4E
+    int mUnk50;           // +0x50
 };
 
 // Vtable 0x80782390.

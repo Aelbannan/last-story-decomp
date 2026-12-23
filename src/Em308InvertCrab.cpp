@@ -35,7 +35,6 @@ int fn_8004D314(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector
                 unsigned int mask, const atn::ColliBase* ignore, int flag, float radius, float a);
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* center, unsigned int color, float radius, float a);
 void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float speed, float a);
-void fn_8016C1E0(CharaTask* player, CharaTask* enemy);  // finishing blow
 void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
                  const atn::Vector3& position, const atn::Vector3& rotation, float scale,
                  const boost::function<void()>& callback);
@@ -373,7 +372,7 @@ void Em308InvertCrab::LoopExecute() {
                 GameUI::instance_->mUnk764 = help;
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                fn_8016C1E0(player, this);
+                player->fn_8016C1E0(this);
                 ChangeActionMode(18);
                 mModel.ClearMotion(0, 0.0f);
                 mModel.mUnk34C = 1;

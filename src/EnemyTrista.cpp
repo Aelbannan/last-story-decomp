@@ -26,7 +26,6 @@ int fn_800FB4B0(BattleTask* battle, CharaTask* attacker, const db::Skill* skill,
 void fn_801562A0(CharaTask* chara, const db::Skill* skill, const atn::Vector3& position, int a, int b, int c, int d,
                  float distance);
 void fn_8015783C(CharaTask* chara, const db::Skill* skill, const atn::Vector3& position, float distance);
-void fn_80161880(CharaTask* chara, int motionNo, const atn::ModelBase::Unk008* target, int a);
 }
 
 static const char* const sShinganSounds[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
@@ -345,7 +344,7 @@ void EnemyTrista::fn_8035C8CC() {
             mUnk12A7_20 = 1;
             if (mAIData.mTarget != 0 && mAIData.mTarget->IsUnkI()) {
                 SetAction(6, 0);
-                fn_80161880(this, 322, &mAIData.mTarget->mModel.mUnk008, 0);
+                fn_80161880(322, &mAIData.mTarget->mModel.mUnk008.mMtx, 0);
                 mUnk12A7_20 = 0;
             } else if (mUnk14BC) {
                 atn::Vector3 side = Cross(fn_8014052C(), atn::Vector3(0.0f, 1.0f, 0.0f));

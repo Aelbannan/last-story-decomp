@@ -10,15 +10,35 @@ namespace chr {
 // Vtable 0x80781840.
 class ControlChant : public ControlMoveCursor {
 public:
+    ControlChant(CharaTask* owner, CharaTask* target, const atn::Vector3& position, float a, int b);  // 0x801BC5B8
     virtual ~ControlChant();  // slot 0, 0x801BC904
     virtual int VFunc01();  // slot 1, 0x801BC97C
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801BDA9C
     virtual void VFunc21();  // slot 21, 0x801C038C
+
+    // Inlined in 0x80160170, names descriptive.
+    void SetTarget(CharaTask* target) { mUnk34 = target; }
+    void SetTime(int time) { mUnk38 = time; }
+
+private:
+    int mUnk28;               // +0x28, not recovered
+    float mUnk2C;             // +0x2C
+    atn::SoundHandle mUnk30;  // +0x30
+    CharaTask* mUnk34;        // +0x34
+    int mUnk38;               // +0x38
+    const db::Skill* mUnk3C;  // +0x3C
+    float mUnk40;             // +0x40
+    bool mUnk44;              // +0x44
+    bool mUnk45;              // +0x45
+    bool mUnk46;              // +0x46
+    bool mUnk47;              // +0x47
+    float mUnk48;             // +0x48
 };
 
 // Vtable 0x807817C8.
 class ControlMagic : public ControlBase {
 public:
+    ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, float a, int b);  // 0x801BE10C
     virtual int VFunc01();  // slot 1, 0x801BE630
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801BFF28
     virtual atn::Vector3 VFunc04() const;  // slot 4, 0x801C0280

@@ -30,7 +30,6 @@ int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacke
 int fn_8003F538(const db::Skill* skill, const CharaStatus* attacker, const CharaStatus* target, unsigned int flags,
                 const SkillOption* option);
 extern const SkillOption lbl_807C6B90;  // default options
-void fn_80161880(CharaTask* chara, int motionNo, const atn::ModelBase::Unk008* target, int a);
 void fn_80357ED8(int* actionState);                         // clears SpecialEnemyBase +0x14BC to +0x14D3
 void fn_8059C2AC(SkillEffectManager* manager, CharaTask* chara, const db::Skill* skill);  // ends the effect of a skill
 }
@@ -585,7 +584,7 @@ void EnemyTasha::vfunc63() {
     mActionTimer++;
     if (mAIData.mTarget != 0 && mAIData.mTarget->IsUnkI() && mActionMode >= 6 && mActionMode <= 8 && mCtrlMode != 6) {
         SetActionMode(6);
-        fn_80161880(this, 321, &mAIData.mTarget->mModel.mUnk008, 0);
+        fn_80161880(321, &mAIData.mTarget->mModel.mUnk008.mMtx, 0);
         mModel.SetMotionSpeed(0, 1.2f);
     }
     if (mAIData.mUnkC0 != 0) {

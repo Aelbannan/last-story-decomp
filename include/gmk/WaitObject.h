@@ -85,6 +85,10 @@ public:
     static WaitObject* SetTask(atn::Task* parent, int id, int no);  // 0x80418EAC
     static WaitObject* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80418F30
 
+    // Inlined at 0x80176070, the names are descriptive.
+    bool IsStateIndex(int state) const { return 0 <= state && state < 7; }
+    int fn_80176070() const { return IsStateIndex(mState) ? (mUnk51C[mState].mUnk10 >> 6) & 1 : 0; }
+
 private:
     atn::Model mModel;               // +0xF4
     atn::ColliObject* mColli;        // +0x4C4, owned

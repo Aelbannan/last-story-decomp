@@ -30,9 +30,6 @@ int fn_80041A28(int a, const CharaTask* chara, const CharaTask* target);  // cho
 void fn_801562A0(CharaTask* chara, const db::Skill* skill, const atn::Vector3& position, int a, int b, int c, int d,
                  float distance);
 void fn_8015783C(CharaTask* chara, const db::Skill* skill, const atn::Vector3& position, float distance);
-void fn_8015802C(CharaTask* chara, const db::Skill* skill, CharaTask* target);
-void fn_8015C988(CharaTask* chara, CharaTask* attacker, const db::Skill* skill);
-int fn_8016ADF4(CharaTask* chara, CharaTask* attacker);
 atn::SoundHandle fn_803EA09C(GameVoice* voice, CharaTask* chara, const char* name, int a, int b, int c, float volume);
 atn::Keyboard* fn_802A49BC();                      // returns its only object
 int fn_802A4968(atn::Keyboard* keyboard, int no, int key);
@@ -94,7 +91,7 @@ EnemyJill::EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point)
 bool EnemyJill::Query() {
     if (!IsLoading() && !mUnk14B0.IsLoading() && !mUnk17A4.IsLoading() && !mUnk17B0.IsLoading()) {
         mActionMode = 6;
-        mUnk1660[0] = atn::RenderConfig::instance_->mUnk324;
+        mUnk1660[0] = atn::RenderConfig::instance_->mColorMatrix;
         mUnk17A0 = &mUnk1660[0];
         fn_8032E3DC();
         mStatus.mUnk18 |= 0x140;
@@ -649,14 +646,14 @@ inline void EnemyJill::TurnToTarget(float rate) {
 inline void EnemyJill::StartNormalAttack() {
     TurnToTarget(1.0f);
     int kind = fn_80041A28(0, this, mAIData.mTarget);
-    if (mUnk17C0 && fn_8016ADF4(mAIData.mTarget, this)) {
+    if (mUnk17C0 && mAIData.mTarget->fn_8016ADF4(this)) {
         kind = 5;
     }
     mUnk17C0 = 0;
     if (kind == 2) {
         fn_8015783C(this, mUnk14D0, mAIData.mTarget->mPosition, 3.0f);
     } else if (kind == 5) {
-        fn_8015802C(this, mUnk14D0, mAIData.mTarget);
+        fn_8015802C(mUnk14D0, mAIData.mTarget);
     } else {
         fn_801562A0(this, mUnk14D0, mAIData.mTarget->mPosition, 0, 0, 0, 0, 3.0f);
     }
@@ -814,13 +811,13 @@ void EnemyJill::fn_80331898() {
     if (mCtrlMode == 6) {
         if (mModel.GetMotionFrame(0) >= 10.0f) {
             atn::RenderConfig* config = atn::RenderConfig::instance_;
-            atn::ColorMatrixParam param = config->mUnk324;
+            atn::ColorMatrixParam param = config->mColorMatrix;
             const atn::ColorMatrixParam& target = mUnk1660[mUnk1574];
             param.mRow[0] = Lerp(param.mRow[0], target.mRow[0], 0.1f);
             param.mRow[1] = Lerp(param.mRow[1], target.mRow[1], 0.1f);
             param.mRow[2] = Lerp(param.mRow[2], target.mRow[2], 0.1f);
             param.mRow[3] = Lerp(param.mRow[3], target.mRow[3], 0.1f);
-            config->mUnk324 = param;
+            config->mColorMatrix = param;
         }
     } else {
         atn::EffectManager::instance_->GroupClear(this, 1000, 1);
@@ -857,7 +854,7 @@ void EnemyJill::fn_80331DAC() {
             float angle = atn::NormalizeDegree(atn::RadToDeg(rotation.y - mRotation.y));
             float distance = difference.fn_8000D3A4();
             if (-25.0f < angle && angle < 25.0f && distance < 40.0f) {
-                fn_8015C988(mAIData.mTarget, this, mUnk14E4);
+                mAIData.mTarget->fn_8015C988(this, mUnk14E4);
             }
         }
     } else if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mUnk560 != 0x82) {

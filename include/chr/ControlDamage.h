@@ -20,17 +20,19 @@ private:
 // Vtable 0x80780008.
 class ControlGuard : public ControlBase {
 public:
+    ControlGuard(CharaTask* owner, const atn::Vector3& direction, CharaTask* attacker, float b);  // 0x801ACB38
     virtual int VFunc01();  // slot 1, 0x801ACE88
 
 private:
     atn::Vector3 mUnk08;  // +0x08, direction
-    int mUnk14;           // +0x14, not recovered
+    CharaTask* mUnk14;    // +0x14, attacker
     float mUnk18;         // +0x18, timer
 };
 
 // Vtable 0x8077FF90.
 class ControlAvoid : public ControlBase {
 public:
+    ControlAvoid(CharaTask* owner, const atn::Vector3& direction);  // 0x801ACF4C
     virtual int VFunc01();  // slot 1, 0x801AD2B4
 
 private:
@@ -83,28 +85,40 @@ private:
 // Vtable 0x8077FDB0.
 class ControlRevivalSkelton : public ControlBase {
 public:
+    ControlRevivalSkelton(CharaTask* owner, int time);  // 0x801AEF7C
     virtual int VFunc01();  // slot 1, 0x801AF020
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801AF084
     virtual void VFunc05();  // slot 5, 0x801AF250
+
+private:
+    int mUnk08;  // +0x08, timer
 };
 
 // Vtable 0x8077FD38.
 class ControlFallDead : public ControlBase {
 public:
+    ControlFallDead(CharaTask* owner, const atn::Vector3& a);  // 0x801AF264
     virtual ~ControlFallDead();  // slot 0, 0x801B0650
     virtual int VFunc01();  // slot 1, 0x801AF484
     
     int fn_801AF81C();  // 0x801AF81C, not virtual, called by 0x8015EB2C
 
 private:
-    int mUnk08;  // +0x08, step
+    int mUnk08;           // +0x08, step
+    int mUnk0C;           // +0x0C, starts at 45
+    atn::Vector3 mUnk10;  // +0x10
+    atn::Vector3 mUnk1C;  // +0x1C
 };
 
 // Vtable 0x8077FCC0.
 class ControlGuarded : public ControlBase {
 public:
+    ControlGuarded(CharaTask* owner, int a);  // 0x801AF888
     virtual ~ControlGuarded();  // slot 0, 0x801B0690
     virtual int VFunc01();  // slot 1, 0x801AF97C
+
+private:
+    int mUnk08;  // +0x08
 };
 
 // Vtable 0x8077FC48.

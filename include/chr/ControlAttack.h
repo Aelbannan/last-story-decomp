@@ -106,6 +106,7 @@ public:
 // Vtable 0x8077D108.
 class ControlGuardCounter : public ControlAttackBase {
 public:
+    ControlGuardCounter(CharaTask* owner, const atn::Vector3& direction);  // 0x8018CEF8
     virtual ~ControlGuardCounter();  // slot 0, 0x8018EDC4
     virtual int VFunc01();  // slot 1, 0x8018D160
     virtual void VFunc05();  // slot 5, 0x8018D49C
@@ -130,9 +131,16 @@ private:
 // Vtable 0x8077D008.
 class ControlSwapAttack : public ControlAttackBase {
 public:
+    ControlSwapAttack(CharaTask* owner, CharaTask* target);  // 0x8018DAE4
     virtual ~ControlSwapAttack();  // slot 0, 0x8018EE44
     virtual int VFunc01();  // slot 1, 0x8018DD34
     virtual void VFunc05();  // slot 5, 0x8018E434
+
+private:
+    CharaTask* mUnk1C;    // +0x1C
+    atn::Vector3 mUnk20;  // +0x20
+    atn::Vector3 mUnk2C;  // +0x2C
+    float mUnk38;         // +0x38
 };
 
 // Vtable 0x8077CF88.

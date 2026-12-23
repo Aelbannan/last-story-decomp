@@ -40,8 +40,6 @@ extern "C" {
 void fn_8004D124(atn::ColliList* list);
 int fn_800C3118(const char* group);  // is a group of sounds loaded
 void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float distance, float speed);
-void fn_8015C0C0(CharaTask* chara, CharaTask* enemy, int a);  // the thread catches the character
-void fn_8015C3A8(CharaTask* chara, CharaTask* enemy);
 void fn_80370C6C(GameTask* gameTask);
 }
 
@@ -590,7 +588,7 @@ void Em202ForestSpider::vfunc66() {
                     fn_80278634(player, index, isTarget);
                     mUnk1538[index].mUnk28.SetTranslation(player->GetModel()->GetNodeMatrix("waist")->GetTranslation());
                     mUnk1538[index].mUnk04 = 1;
-                    fn_8015C0C0(mUnk1538[index].mUnk88, this, mUnk1538[index].mUnk0C);
+                    mUnk1538[index].mUnk88->fn_8015C0C0(this, mUnk1538[index].mUnk0C);
                     atn::SE::Play("SE_EM202_012", mUnk1538[index].mUnk28.GetTranslation(), 1.0f, 0, -1);
                     fn_80232B7C(0, 0);
                     atn::EffectManager::instance_->PlayEfp(mUnk1538[index].mUnkA4, 0,
@@ -862,7 +860,7 @@ void Em202ForestSpider::vfunc81() {
     atn::EffectManager::instance_->GroupClear(&mUnk1538[0], 103, 1);
     mUnk18EC->SetPosition(mPosition + direction * 45.0f);
     mUnk18EC->mRotation = atn::fn_80011034(direction);
-    fn_8015C3A8(mUnk18EC, this);
+    mUnk18EC->fn_8015C3A8(this);
     int id;
     if (mUnk18EC->mType == 0) {
         id = 10;
@@ -1207,7 +1205,7 @@ void Em202ForestSpider::fn_80279280() {
                             thread->mUnk28.SetTranslation(entry.mPosition);
                             atn::EffectManager::GetInstance()->GroupClear(thread, 100, 1);
                             thread->mUnk04 = 1;
-                            fn_8015C0C0(thread->mUnk88, this, thread->mUnk0C);
+                            thread->mUnk88->fn_8015C0C0(this, thread->mUnk0C);
                             atn::SE::Play("SE_EM202_012", thread->mUnk28.GetTranslation(), 1.0f, 0, -1);
                             atn::EffectManager::GetInstance()->fn_800F7FA8(0, 0);
                             atn::EffectManager::GetInstance()->PlayEfp(thread->mUnkA4, 0,

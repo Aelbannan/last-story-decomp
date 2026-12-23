@@ -29,6 +29,8 @@ private:
     void fn_803635E8();  // reads MODEL, COPY_MOTION and MOTION from the file
     void fn_803637D4();  // reads SCALE, CONSTRAIN_NODE and NODE_EDIT from the file
 
+public:
+    // The data is public because CharaTask changes the model directly (0x80179AD0).
     atn::Model mModel;               // +0x004
     const atn::ModelBase* mParent;   // +0x3D4
     int mNodeNo;                     // +0x3D8, CRC of the node name until fn_80363960; -1 if none

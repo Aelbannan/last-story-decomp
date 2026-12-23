@@ -433,6 +433,8 @@ public:
     int mUnk113C;                     // +0x113C
     bool mUnk1140;                    // +0x1140
 
+    int GetUnk098() const { return mUnk098; }  // inlined in 0x8015F568 and 0x80160170, descriptive name
+
     static Config* instance_;  // 0x8087F0A8, name from LastWorld_tools.rso
 };
 

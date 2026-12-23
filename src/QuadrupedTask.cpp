@@ -35,9 +35,7 @@ void fn_800EB270(BattleCharaTask* chara, int skillId);
 void fn_800EB49C(CharaTask* chara);  // calls SetDead
 void fn_800F29D0(atn::Model* model, atn::Model::NodeCallback callback);
 int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk& node);
-int fn_80139F4C(const CharaStatus* status);
 // The list of the characters that attack chara.
-int fn_8016F67C(CharaTask* chara);  // is there a low wall in front of the character
 }
 
 QuadrupedTask::QuadrupedTask(atn::Task* parent, int charaId)
@@ -173,7 +171,7 @@ void QuadrupedTask::fn_80566FB8() {
             if (mUnk570 > 0.1f && atn::fn_80011220(move.x) < 0.1f && atn::fn_80011220(move.y) < 0.1f &&
                 atn::fn_80011220(move.z) < 0.1f) {
                 if (++mAIData.mUnk2B0 > 3) {
-                    if (fn_8016F67C(this)) {
+                    if (fn_8016F67C()) {
                         atn::Vector3 front = fn_8014052C();
                     StartMountle(front);
                     }
@@ -192,7 +190,7 @@ void QuadrupedTask::fn_80566FB8() {
             move -= mPosition;
             if (mUnk570 > 0.1f && atn::fn_80011220(move.x) < 0.1f && atn::fn_80011220(move.y) < 0.1f &&
                 atn::fn_80011220(move.z) < 0.1f) {
-                if (++mAIData.mUnk2B0 > 3 && fn_8016F67C(this)) {
+                if (++mAIData.mUnk2B0 > 3 && fn_8016F67C()) {
                     atn::Vector3 front = fn_8014052C();
                     StartMountle(front);
                     mAIData.mUnk2B0 = 0;
@@ -330,7 +328,7 @@ void QuadrupedTask::fn_80567600() {
             }
         }
     } else if (mCtrlMode == 7) {
-        if (fn_80139F4C(&mStatus)) {
+        if (mStatus.fn_80139F4C()) {
             speed = 0.0f;
             rotation = mRotation;
         } else {

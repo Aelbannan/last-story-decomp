@@ -34,9 +34,6 @@
 extern "C" {
 // Shows the numbers of a hit.
 void ResetHpMp(CharaStatus* status);
-void fn_80160170(CharaTask* chara, const db::Skill* skill, CharaTask* target);
-void fn_80166D3C(CharaTask* chara, int a);
-void fn_8016CDB8(CharaTask* chara, int time, int a);
 void fn_80389838(GameCamera* camera, int mode);    // sets the mode
 }
 
@@ -852,7 +849,7 @@ int Em301LShade::fn_802D404C() {
             player->mAIData.mPrevTarget = 0;
             BattleTask::instance_->fn_80103600(player);
             if (fn_8021A888(player->mSkill)) {
-                fn_80160170(player, player->mSkill, player->mAIData.mTarget);
+                player->fn_80160170(player->mSkill, player->mAIData.mTarget);
             }
         }
     }
@@ -1004,7 +1001,7 @@ void Em301LShade::fn_802D4E9C() {
         GameTask::instance_->SetShake(40, 1.0f, 1.0f);
         for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
             if (!player->IsUnkI() && player->mAIData.mUnkC0 == 1) {
-                fn_8016CDB8(player, 40, 0);
+                player->fn_8016CDB8(40, 0);
             }
         }
         wchar_t text[256];
@@ -1145,7 +1142,7 @@ void Em301LShade::fn_802D5D18(int a) {
             if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == 2) {
                 if ((chara->mStatus.mUnk0C & 0x40) != 0x40 && (chara->mStatus.mUnk0C & 0x100) != 0x100) {
                     chara->mStatus.SetCondition(0x100, 0);
-                    fn_80166D3C(chara, 1);
+                    chara->fn_80166D3C(1);
                     result = 1;
                 }
                 break;
@@ -1170,7 +1167,7 @@ void Em301LShade::fn_802D5D18(int a) {
                 int index = rand() % charas.size();
                 PlayerTask** chara = &charas[index];
                 (*chara)->mStatus.SetCondition(0x100, 0);
-                fn_80166D3C(*chara, 1);
+                (*chara)->fn_80166D3C(1);
                 charas.erase(charas.begin() + index);
                 result = 1;
             }

@@ -37,7 +37,6 @@ int fn_8004D314(atn::ColliList* list, atn::Vector3* result, const atn::Vector3* 
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* position, unsigned int color, float size, float arg4);
 void fn_800638B0(atn::DrawHelper* helper, const atn::Vector3* start, const atn::Vector3* end, unsigned int color,
                  float arg4, float arg5);
-void fn_801588A0(CharaTask* chara, const db::Skill* skill, const atn::Vector3* position);  // starts a wall slash
 void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
 }
 
@@ -220,7 +219,7 @@ void Em204BigMulue::LoopExecute() {
                 command.mUnk08 = 90;
                 command.mUnk0C = mUnk1A48;
                 player->SetNextAction(command);
-                fn_801588A0(player, mWallSlashID, &position);
+                player->fn_801588A0(mWallSlashID, position);
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
                 if (GameUI::instance_ != 0) {
                     fn_803E3384(GameUI::instance_);

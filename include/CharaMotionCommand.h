@@ -10,6 +10,8 @@ public:
     CharaMotionCommand();
     ~CharaMotionCommand();
 
+    void fn_80121E14(int a);             // 0x80121E14
+
     int mUnk00;                         // +0x00, pointer or int
     int mUnk04;                         // +0x04, never written by the constructor
     int mUnk08;                         // +0x08, never written by the constructor

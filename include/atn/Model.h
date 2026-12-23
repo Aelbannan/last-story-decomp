@@ -72,6 +72,13 @@ public:
     int GetMotionNo(int set) const { return mMotionSets[set].mMotionNo; }  // 0x80139F2C
     float GetMotionFrame(int set) const { return mMotionSets[set].mFrame; }
     void SetMotionFrame(int set, float frame) { mMotionSets[set].mFrame = frame; }
+    // Has the motion reached its end; a loop never gets to the last frame. Inlined in 0x8015EB2C, the name is descriptive.
+    bool IsMotionEnd(int set) const {
+        if (!mMotionSets[set].mLoop) {
+            return GetMotionFrame(set) >= GetMotionEndFrame(set);
+        }
+        return GetMotionFrame(set) >= GetMotionEndFrame(set) - GetMotionSpeed(set);
+    }
     void SetUnk34C(int a) { mUnk34C = a; }                                 // 0x80139F24, the name is unknown
     void SetUnk20(int set, float a) { mMotionSets[set].mUnk20 = a; }       // 0x8013C554, the name is unknown
     float GetMotionSpeed(int set) const { return mMotionSets[set].mSpeed; }

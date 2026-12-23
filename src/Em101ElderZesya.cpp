@@ -34,7 +34,6 @@ extern const atn::Vector3 lbl_807C6B90;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-AiTarget* fn_800185B4(AIManager* manager, const CharaTask* chara, int a);  // target of a character, 0 without one
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
 void fn_80102EAC(BattleTask* battle, CharaTask* chara, CharaTask* target, int hate, int a);
@@ -414,7 +413,7 @@ void Em101ElderZesya::LoopExecute() {
     }
     if (mAIData.mUnkC0 != 0 && mAIData.mTarget != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
-            AiTarget* target = lbl_8087EE68 != 0 ? fn_800185B4(lbl_8087EE68, player, 0) : 0;
+            AiTarget* target = lbl_8087EE68 != 0 ? lbl_8087EE68->fn_800185B4(player, 0) : 0;
             if (target != 0 && target->mType == 0 && target->mChara == this) {
                 BattleTask::instance_->fn_801028E4(player, this, 200000);
             } else {

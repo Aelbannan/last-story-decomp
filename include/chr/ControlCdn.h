@@ -74,9 +74,13 @@ public:
 // Vtable 0x8077DA78.
 class ControlCdnParalyzed : public ControlBase {
 public:
+    ControlCdnParalyzed(CharaTask* owner);  // 0x8018F970
     virtual int VFunc01();  // slot 1, 0x8018FAA4
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8018FB0C
     virtual void VFunc05();  // slot 5, 0x8018FAAC
+
+private:
+    int mUnk08;  // +0x08, not set by the constructor
 };
 
 // Vtable 0x8077DA00.
@@ -89,6 +93,7 @@ public:
 // Vtable 0x8077D988.
 class ControlCdnBetray : public ControlBase {
 public:
+    ControlCdnBetray(CharaTask* owner, int a, int b);  // 0x8018FF6C
     virtual ~ControlCdnBetray();  // slot 0, 0x80192478
     virtual int VFunc01();  // slot 1, 0x80190150
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80190270

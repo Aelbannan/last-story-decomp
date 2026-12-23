@@ -30,12 +30,8 @@ extern "C" {
 void fn_80062C8C(atn::DrawHelper* helper, int divisions, float x, float y, float z, float rotation, float radius,
                  float height, unsigned int color);
 void fn_80097E80(atn::Model* model, int a);
-// Shows the damage of a skill that hits without an attack.
-void fn_800FD658(BattleTask* battle, CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, int a,
-                 int b);
 // Plays an effect by its number.
 // Starts chr::ControlCaught.
-void fn_801595BC(CharaTask* chara, const atn::Matrix3x4* point, int a, int motionNo, int b);
 void fn_8044D6AC(Inventory* inventory, int amount);                    // takes money away
 }
 
@@ -536,7 +532,7 @@ void Em314Ivy::vfunc64() {
                 mActionTimer = 0;
                 BattleTask* battle = BattleTask::instance_;
                 if (battle != 0 && mSkillId > 0) {
-                    fn_800FD658(battle, 0, mUnk14E4, db::GetSkill(mSkillId), battle->GetHitId(), 0, 30);
+                    battle->fn_800FD658(0, mUnk14E4, db::GetSkill(mSkillId), battle->GetHitId(), 0, 30);
                     if (mUnk14E4 != 0 && GameVoice::instance_ != 0 && rand() % 2 == 0) {
                         GameVoice::instance_->fn_803EA77C(mUnk14E4, 42, 0, 1.0f, 10.0f);
                     }
@@ -645,7 +641,7 @@ void Em314Ivy::fn_8031319C(CharaTask* chara) {
     }
     mUnk14E8 = mModel.GetNodeMatrix("catch_point");
     if (mUnk14E8 != 0) {
-        fn_801595BC(mUnk14E4, mUnk14E8, 25, 472, -1);
+        mUnk14E4->fn_801595BC(mUnk14E8, 25, 472, -1);
         chr::ControlCaught* control = static_cast<chr::ControlCaught*>(mUnk14E4->mControl.get());
         if (control != 0) {
             control->mUnk18 = false;

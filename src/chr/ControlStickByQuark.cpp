@@ -420,7 +420,7 @@ boost::function<void()> ControlStickZanGurgStand::VFunc02() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner, new (MEMORY_TAG_0, "", "", 0) ControlGetUp(mOwner));
 }
 
-ControlStickZanGurgCliff::ControlStickZanGurgCliff(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
+ControlStickZanGurgCliff::ControlStickZanGurgCliff(CharaTask* owner, const atn::Vector3 a, const atn::Vector3 b)
     : ControlBase(owner), mUnk08(a), mUnk14(b) {
     mOwner->mUnk560 = 0x88;
     atn::Model& model = mOwner->mModel;

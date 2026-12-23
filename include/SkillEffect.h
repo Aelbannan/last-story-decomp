@@ -21,7 +21,13 @@ struct SkillEffect {
     bool IsActive() const { return mSkill != 0 && mState != 3; }
     float GetRadius() const { return mRadius * mScale; }  // inlined in Em205Ogre, name descriptive
     // The skill, or the changed copy of it when there is one. Inlined, the name is descriptive.
-    const db::SkillBase* GetSkill() const { return fn_8059A268() ? &mUnk080 : mSkill; }
+    const db::SkillBase* GetSkill() const {
+        const db::SkillBase* skill = mSkill;
+        if (fn_8059A268()) {
+            skill = &mUnk080;
+        }
+        return skill;
+    }
 
     // Names unknown.
     void fn_805991E4();                                             // ends the effect

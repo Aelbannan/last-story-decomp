@@ -4,14 +4,22 @@
 
 #include "chr/ControlBase.h"
 
+class ChaserGuard;
+
 namespace chr {
 
 // Vtable 0x8077FA48.
 class ControlChaseCaught : public ControlBase {
 public:
+    ControlChaseCaught(CharaTask* owner, CharaTask* chaser, int a, int b);  // 0x801A77BC
     virtual ~ControlChaseCaught();  // slot 0, 0x801AA964
     virtual int VFunc01();  // slot 1, 0x801A7870
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A7A94
+
+private:
+    CharaTask* mUnk08;    // +0x08, who holds it
+    int mUnk0C;           // +0x0C
+    int mUnk10;           // +0x10
 };
 
 // Vtable 0x8077F9D0.
@@ -34,6 +42,7 @@ public:
 // Vtable 0x8077F8E0.
 class ControlChaseCatch : public ControlBase {
 public:
+    ControlChaseCatch(CharaTask* owner, CharaTask* a);  // 0x801A9A94
     virtual ~ControlChaseCatch();  // slot 0, 0x801AAA24
     virtual int VFunc01();  // slot 1, 0x801A9B80
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A9E94

@@ -8,6 +8,7 @@
 #include "atn/Light.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/SoundHandle.h"
+#include "atn/RenderConfig.h"
 #include "atn/Task.h"
 #include "atn/Vector2.h"
 #include "atn/Vector3.h"
@@ -47,15 +48,7 @@ public:
 };
 
 // A colour matrix and the values stored with it, sizeof 0x50.
-struct ColorMatrixParam {
-    ColorMatrixParam() : mUnk44(0), mUnk48(0), mUnk4C(1.0f) {}
-
-    int mUnk00;            // +0x00
-    atn::Vector4 mRow[4];  // +0x04
-    int mUnk44;            // +0x44
-    int mUnk48;            // +0x48
-    float mUnk4C;          // +0x4C
-};
+typedef atn::ColorMatrixParam ColorMatrixParam;
 
 // The folder AutoLightFix of the debug menu.
 struct AutoLightFix {

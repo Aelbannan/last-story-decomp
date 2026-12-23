@@ -8,6 +8,7 @@
 #include "atn/Vector3.h"
 #include "atn/static_vector.h"
 
+class CharaTask;
 class GameEventScript;
 class MapTask;
 struct GameMessage;
@@ -63,6 +64,18 @@ public:
         int mUnk3C;                  // +0x3C, 1 while a character is on the way to it (0x801287C8)
     };
 
+    // Point that characters look at, sizeof 0x40 (0x80175B18). The type name is unknown.
+    struct UnkFC {
+        int mId;                     // +0x00
+        atn::Vector3 mPosition;      // +0x04
+        float mUnk10;                // +0x10
+        float mRadius;               // +0x14
+        int mPriority;               // +0x18, the highest one near the character wins
+        unsigned char mUnk1C[0x1C];  // +0x1C, unknown
+        int mEnable;                 // +0x38
+        int mLinkId;                 // +0x3C, id of the point to look at instead of this one
+    };
+
     // Start point of a character, sizeof 0x148 (0x8011CAE4). The type name is unknown.
     struct Unk80 {
         ~Unk80();  // 0x803BF824
@@ -88,7 +101,6 @@ public:
     struct UnkE4;
     struct UnkEC;
     struct UnkF4;
-    struct UnkFC;
     struct Unk104;
     struct Unk10C;
     struct Unk114;
@@ -139,11 +151,25 @@ public:
         return 0;
     }
 
+    // Inlined at 0x80175F14; the name is descriptive.
+    const UnkFC* FindUnkFC(int id) const {
+        for (unsigned int i = 0; i < mUnkFC.size(); i++) {
+            if (id == mUnkFC[i].mId) {
+                return &mUnkFC[i];
+            }
+        }
+        return 0;
+    }
+
     // GetMap is named in LastWorld_tools.rso.
     MapTask* GetMap() const { return mMap; }
 
     // Point of +0x98 by its number, which starts at 1. Weak at 0x8030C190.
     const Unk98* fn_8030C190(int no) const { return &mUnk98[no - 1]; }
+    // Can the character climb what is in front of position (0x803CC198 with half its radius)?
+    int fn_803CC198(const atn::Vector3& position, const atn::Vector3& direction, const CharaTask* chara);
+    int fn_803CC3BC(const atn::Vector3& position, const atn::Vector3& direction, const CharaTask* chara);
+    int fn_803C1840(int id) const;  // 0x803C1840: the same for the points of +0xAC
     int fn_803C17FC(int id) const;  // 0x803C17FC: number of the point of +0x98 with this id, 0 if there is none
 
     atn::Vector3 fn_803C11A4(int no) const;  // position of a point of +0x98

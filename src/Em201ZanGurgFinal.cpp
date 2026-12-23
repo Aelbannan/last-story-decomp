@@ -47,10 +47,6 @@ void fn_800FDB20(BattleTask* battle, CharaTask* attacker, CharaTask* target, int
 float fn_8010B250(BattleTask* battle, int value, int);
 int fn_801231D0(ConfigKeyInput* input, int button);
 void fn_8014EF48(CharaTask* chara);  // after a change of mArms
-void fn_8015CF98(CharaTask* chara, atn::Vector3 position);
-void fn_8015D2A0(CharaTask* chara, atn::Vector3 position, atn::Vector3 direction);
-void fn_8015D8C0(CharaTask* chara, const atn::Vector3* move, CharaTask* attacker, float);
-void fn_8016D0A0(CharaTask* chara, int);
 Inventory* fn_801D80B4();                          // returns Inventory::instance_
 void fn_803E3384(GameUI* ui);                      // takes over the button help and clears it
 void fn_803E6850(GameUI* ui, const CharaTask* chara, int value, int max, int);  // draws a gauge
@@ -433,7 +429,7 @@ void Em201ZanGurgFinal::Damaged(AttackInfo& info, int a) {
     if ((info.mSkill->mUnkAC & 0x8000) == 0x8000) {
         if ((mUnk54C & 0x1000000) != 0x1000000) {
             fn_8026AF78();
-            fn_8016D0A0(this, 0);
+            fn_8016D0A0(0);
             mUnk14BC = 0;
             if (mUnk14C0 == 1 && mUnk1630 == 0) {
                 fn_8026D0F8(1);
@@ -533,7 +529,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
                     fn_8026C4E8(info.mAttacker);
                     mUnk1504 = 0;
                 } else {
-                    fn_8015D8C0(this, &move, info.mAttacker, 0.1f);
+                    fn_8015D8C0(move, info.mAttacker, 0.1f);
                     fn_80198514(move * 0.9f);
                     fn_802657FC(0);
                     fn_8026AF24();
@@ -1047,7 +1043,7 @@ void Em201ZanGurgFinal::fn_802696F8() {
         if (mUnk150C != 0) {
             atn::Vector3 position = mPosition + fn_8014052C() * 20.0f;
             atn::Vector3 direction = -fn_8014052C();
-            fn_8015D2A0(mUnk150C, position, direction);
+            mUnk150C->fn_8015D2A0(position, direction);
         } else {
             mUnk1508 = 0;
         }
@@ -1090,7 +1086,7 @@ void Em201ZanGurgFinal::fn_80269CBC() {
             atn::Vector3 direction = -fn_8014052C();
             player->fn_8015D5B0(position, direction);
         } else {
-            fn_8015CF98(player, mPosition);
+            player->fn_8015CF98(mPosition);
             mUnk1508 = 0;
         }
     } else if (mModel.GetMotionFrame(0) >= 31.0f && mModel.GetMotionFrame(0) <= 32.0f) {
@@ -1677,7 +1673,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 if (guard != 0) {
                     float power = fn_8010B250(BattleTask::GetInstance(), skill->mUnk3C - chara->mStatus.mUnkE8.mUnk34, 0);
                     atn::Vector3 move = direction * power * 4.0f;
-                    fn_8015D8C0(chara, &move, this, 0.1f);
+                    chara->fn_8015D8C0(move, this, 0.1f);
                     atn::SE::Play("SE_BTCOM_015", hitPosition, 2.0f, 0, -1);
                     mUnk1660 = 1;
                     mUnk1644 = 1;

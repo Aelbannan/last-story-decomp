@@ -29,8 +29,13 @@ public:
 // Vtable 0x80780A20.
 class ControlGmkCoffinGetUp : public ControlBase {
 public:
+    ControlGmkCoffinGetUp(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& rotation);  // 0x801B4394
     virtual ~ControlGmkCoffinGetUp();  // slot 0, 0x801B51DC
     virtual int VFunc01();  // slot 1, 0x801B44E8
+
+private:
+    int mUnk08;  // +0x08, timer, starts at 60
+    int mUnk0C;  // +0x0C
 };
 
 // Vtable 0x807809A8.
@@ -47,6 +52,7 @@ private:
 // Vtable 0x80780930.
 class ControlGmkBreakArmor : public ControlBase {
 public:
+    ControlGmkBreakArmor(CharaTask* owner, GimmickCommon* gimmick, Np131LivingArmor* armor);  // 0x801B4D34
     virtual int VFunc01();  // slot 1, 0x801B507C
 
 private:

@@ -9,7 +9,16 @@ namespace chr {
 // Vtable 0x807821E8.
 class ControlUseSkill : public ControlBase {
 public:
+    ControlUseSkill(CharaTask* owner, const db::Skill* skill, CharaTask* target, int motionNo,
+                    const char* node, float frame);  // 0x801C93C4
     virtual int VFunc01();  // slot 1, 0x801C951C
+
+private:
+    const db::Skill* mUnk08;  // +0x08
+    CharaTask* mUnk0C;        // +0x0C, the owner itself for a skill with mUnk02 4
+    int mUnk10;               // +0x10, motion, 106 without one
+    float mUnk14;             // +0x14, frame, 24 without one
+    int mUnk18;               // +0x18, index of the node
 };
 
 }  // namespace chr

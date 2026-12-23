@@ -9,7 +9,16 @@ namespace chr {
 // Vtable 0x80782260.
 class ControlSitting : public ControlBase {
 public:
+    ControlSitting(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& a,
+                   const atn::Vector3& b);  // 0x801C9B24
     virtual int VFunc01();  // slot 1, 0x801C9C68
+
+private:
+    atn::Vector3 mUnk08;  // +0x08
+    atn::Vector3 mUnk14;  // +0x14
+    atn::Vector3 mUnk20;  // +0x20
+    atn::Vector3 mUnk2C;  // +0x2C
+    int mUnk38;           // +0x38, starts at 8
 };
 
 }  // namespace chr

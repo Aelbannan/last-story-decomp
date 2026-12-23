@@ -36,6 +36,8 @@ public:
 
     static Ocean* SetTask(atn::Task* parent, int id, int no);  // 0x80418198
 
+    static Ocean* GetInstance();                             // 0x80418318, name descriptive
+    atn::Vector3 fn_804188A0(atn::Vector3 position) const;   // 0x804188A0: the point on the waves
     static Ocean* sInstance;  // 0x8087F4B8, set by Query and cleared by the destructor; the name is inferred
 
 private:

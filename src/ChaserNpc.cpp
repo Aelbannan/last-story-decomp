@@ -20,11 +20,6 @@
 #include "gs/NpcSetPoint.h"
 
 // Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-void fn_801598B4(CharaTask* chara, CharaTask* target, int a, int motionNo);
-void fn_80159BA4(CharaTask* chara, CharaTask* target);
-}
-
 static const char* sStateNames[] = {"START", "STAY", "WALK", "RUN", "CAUGHT", "END"};
 
 static inline void PlayMotion(atn::Model& model, int motionNo, int loop, float speed) {
@@ -247,8 +242,8 @@ void ChaserNpc::SetState(int state) {
         mUnk14D4 = ScaleMatrix(mScale);
         PSMTXConcat(atn::EulerMatrix(player->mRotation).m, mUnk14D4.m, mUnk14D4.m);
         mUnk14D4.SetTranslation(player->mPosition - front * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f));
-        fn_801598B4(this, player, -1, 0x96);
-        fn_80159BA4(player, this);
+        fn_801598B4(player, -1, 0x96);
+        player->fn_80159BA4(this);
         break;
     }
     }

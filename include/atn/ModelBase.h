@@ -121,6 +121,9 @@ public:
     }
     // 0x800902C0: calculates the node matrices; a null matrix keeps mUnk008.mMtx
     void fn_800902C0(const Matrix3x4* matrix, const NodeCallback& callback);
+    void fn_80094BD8(int a);                                 // 0x80094BD8: changes the materials, 4 or 1
+    // 0x80096218: adds the CRC of every file of the model
+    void fn_80096218(SimpleVector<int>& models, SimpleVector<int>& textures) const;
     void DrawRegister();                                    // 0x8008CD60: queues the model in the RenderManager
 
     // Also out of line at 0x800132EC; the name is descriptive. Null if the model has no such node.

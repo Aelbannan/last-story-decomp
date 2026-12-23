@@ -197,6 +197,7 @@ public:
     void fn_8012DD70();              // the HP are used up
     void fn_8012DF7C(int a, int b, const db::Skill* skill);
     void fn_8012E244(const db::SkillBase* skill);
+    bool HasUnk2F4() const { return mUnk2F4 > 0.0f; }  // inlined in 0x80179730, the name is unknown
     bool fn_8012E534() const;        // condition 0x1000
     void fn_8012F188(float rate);    // adds to mUnk42C
     int fn_8012F3D8() const;         // stage of mUnk42C, 0 to 3

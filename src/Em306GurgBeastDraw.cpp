@@ -30,8 +30,6 @@ static const float PI = 3.1415927f;
 extern "C" {
 // Moves a sphere and returns what stops it.
 // Looks at a node of a model.
-void fn_80163E70(CharaTask* chara, CharaTask* beast);
-void fn_8017A33C(CharaTask* chara, int a, int b);
 void fn_8037EF30(GameCamera* camera, int a, int b, float c);
 }
 
@@ -347,7 +345,7 @@ void Em306GurgBeast::SetActionMode(int mode) {
         mModel.SetMotion(0, 322, 0.0f, 1, 0, 0.1f, 1);
         break;
     case 15:
-        fn_80163E70(PlayerManager::instance_->GetHead(), this);
+        PlayerManager::instance_->GetHead()->fn_80163E70(this);
         break;
     case 16:
         mUnk152C = PlayerManager::instance_->GetHead();
@@ -843,7 +841,7 @@ void Em306GurgBeast::fn_802F1240(CharaTask* player) {
         player->fn_80155DAC(0);
     }
     if (player->mUnk139C != 0) {
-        fn_8017A33C(player, 0, 1);
+        player->fn_8017A33C(0, 1);
     }
     if (player->mUnk1208 != 0) {
         player->fn_801750FC();

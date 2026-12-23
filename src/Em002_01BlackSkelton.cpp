@@ -13,12 +13,6 @@
 #include "chr/ControlBase.h"
 #include "db/CharaParam.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-void fn_8017547C(CharaTask* chara, CharaTask* target);
-void fn_80175A38(CharaTask* chara);
-}
-
 // Local flag that is set to the id of the character. The names are descriptive.
 struct CharaFlag {
     int mFlag;     // +0x00
@@ -102,7 +96,7 @@ void Em002_01BlackSkelton::LoopExecute() {
         case 1:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) && mUnk14B8 != 0) {
                 ChangeAction(2);
-                fn_8017547C(this, mUnk14B8);
+                fn_8017547C(mUnk14B8);
                 switch (db::GetPlayerTypeFromCharaId(mUnk14B8->mCharaId)) {
                 case 2:
                     GameTask::instance_->SetLocalFlag(240, 1);
@@ -362,7 +356,7 @@ void Em002_01BlackSkelton::fn_80248A4C(int damaged) {
         BattleTask::instance_->fn_801092C8(6, this, 0, 0);
     }
     if (mUnkF54 != 0) {
-        fn_80175A38(this);
+        fn_80175A38();
         if (mUnk14B8 != 0) {
             mUnk14BC.push_back(mUnk14B8);
         }

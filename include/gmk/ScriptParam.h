@@ -4,6 +4,10 @@
 
 #include "atn/Vector3.h"
 
+namespace atn {
+class Task;
+}
+
 namespace gmk {
 
 // Argument of GimmickCommon::ScriptTrigger. sizeof 0x20. The RSO names the type and both constructors.
@@ -15,7 +19,7 @@ struct ScriptParam {
     int mUnk04;           // +0x04
     int mUnk08;           // +0x08
     int mUnk0C;           // +0x0C
-    int mUnk10;           // +0x10
+    atn::Task* mUnk10;    // +0x10, a CharaTask that lets go of a gmk::Cannonball (0x801750FC)
     atn::Vector3 mUnk14;  // +0x14
 };
 

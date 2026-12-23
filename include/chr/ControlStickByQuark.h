@@ -23,14 +23,19 @@ private:
 // Vtable 0x8077E330.
 class ControlThreadCatch : public ControlBase {
 public:
+    ControlThreadCatch(CharaTask* owner, CharaTask* enemy, int a);  // 0x8019B29C
     virtual ~ControlThreadCatch();  // slot 0, 0x8019B630
     virtual int VFunc01();  // slot 1, 0x8019B6A8
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019BA1C
     virtual void VFunc05();  // slot 5, 0x8019BA08
 
 private:
-    int mUnk08[6];             // +0x08, not recovered
+    int mUnk08;                // +0x08
+    CharaTask* mUnk0C;         // +0x0C
+    int mUnk10[3];             // +0x10, not recovered
+    int mUnk1C;                // +0x1C, starts at 90
     atn::SoundHandle mUnk20;  // +0x20
+    int mUnk24;                // +0x24
 };
 
 // Vtable 0x8077DE08.
@@ -43,29 +48,53 @@ public:
 // Vtable 0x8077ED08.
 class ControlStickByQuark : public ControlBase {
 public:
+    ControlStickByQuark(CharaTask* owner, CharaTask* enemy);  // 0x80192908
     virtual ~ControlStickByQuark();  // slot 0, 0x801A0428
     virtual int VFunc01();  // slot 1, 0x80192948
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80193074
     virtual void VFunc05();  // slot 5, 0x8019355C
+
+private:
+    CharaTask* mUnk08;  // +0x08
+    bool mUnk0C;        // +0x0C
+    bool mUnk0D;        // +0x0D
+    bool mUnk0E;        // +0x0E
+    int mUnk10;         // +0x10, starts at 30
 };
 
 // Vtable 0x8077EC90.
 class ControlThrust : public ControlBase {
 public:
+    ControlThrust(CharaTask* owner, CharaTask* enemy, const atn::Vector3 offset, int a);  // 0x8019356C
     virtual ~ControlThrust();  // slot 0, 0x801A0468
     virtual int VFunc01();  // slot 1, 0x801937CC
+
+private:
+    atn::Vector3 mUnk08;  // +0x08
+    float mUnk14;         // +0x14
+    CharaTask* mUnk18;    // +0x18
+    int mUnk1C;           // +0x1C
+    int mUnk20;           // +0x20
+    int mUnk24;           // +0x24
 };
 
 // Vtable 0x8077EC18.
 class ControlThrustForCrab : public ControlBase {
 public:
+    ControlThrustForCrab(CharaTask* owner, CharaTask* enemy);  // 0x80193EF8
     virtual ~ControlThrustForCrab();  // slot 0, 0x801A04A8
     virtual int VFunc01();  // slot 1, 0x80194334
+
+private:
+    atn::Vector3 mUnk08;  // +0x08
+    atn::Vector3 mUnk14;  // +0x14
+    int mUnk20;           // +0x20, not set by the constructor
 };
 
 // Vtable 0x8077EBA0.
 class ControlThrustForKraken : public ControlBase {
 public:
+    ControlThrustForKraken(CharaTask* owner, CharaTask* enemy, const atn::Vector3 offset);  // 0x80194550
     virtual ~ControlThrustForKraken();  // slot 0, 0x801A04E8
     virtual int VFunc01();  // slot 1, 0x80194790
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x80194D5C
@@ -73,6 +102,9 @@ public:
 private:
     atn::Vector3 mUnk08;  // +0x08
     atn::Vector3 mUnk14;  // +0x14
+    atn::Vector3 mUnk20;  // +0x20
+    atn::Vector3 mUnk2C;  // +0x2C
+    atn::Vector3 mUnk38;  // +0x38
 };
 
 // Vtable 0x8077EB28.
@@ -184,15 +216,21 @@ public:
 // Vtable 0x8077E768.
 class ControlMatHold : public ControlBase {
 public:
+    ControlMatHold(CharaTask* owner, const atn::Matrix3x4* node);  // 0x801978C0
     virtual ~ControlMatHold();  // slot 0, 0x801A0728
     virtual int VFunc01();  // slot 1, 0x80197994
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80197A68
     virtual void VFunc05();  // slot 5, 0x80197DC8
+
+private:
+    const atn::Matrix3x4* mUnk08;  // +0x08, node that holds the owner
+    int mUnk0C;                    // +0x0C, starts at 20
 };
 
 // Vtable 0x8077E6F0.
 class ControlMatHoldRelease : public ControlBase {
 public:
+    ControlMatHoldRelease(CharaTask* owner);  // 0x801980B4
     virtual ~ControlMatHoldRelease();  // slot 0, 0x801A0768
     virtual int VFunc01();  // slot 1, 0x80198400
 };
@@ -200,6 +238,7 @@ public:
 // Vtable 0x8077E678.
 class ControlMatHoldDamage : public ControlBase {
 public:
+    ControlMatHoldDamage(CharaTask* owner);  // 0x80198528
     virtual ~ControlMatHoldDamage();  // slot 0, 0x801A07A8
     virtual int VFunc01();  // slot 1, 0x80198874
 };
@@ -207,25 +246,32 @@ public:
 // Vtable 0x8077E600.
 class ControlThrown : public ControlBase {
 public:
+    ControlThrown(CharaTask* owner, const atn::Vector3& target, int a);  // 0x80198C08
     virtual ~ControlThrown();  // slot 0, 0x801A07E8
     virtual int VFunc01();  // slot 1, 0x8019905C
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x80199334
 
 private:
     atn::Vector3 mUnk08;  // +0x08
+    atn::Vector3 mUnk14;  // +0x14
+    int mUnk20;           // +0x20
+    int mUnk24;           // +0x24
+    int mUnk28;           // +0x28, starts at 15
+    int mUnk2C;           // +0x2C
 };
 
 // Vtable 0x8077E510.
 class ControlThrownAvoid : public ControlBase {
 public:
+    ControlThrownAvoid(CharaTask* owner, const atn::Matrix3x4* node, const atn::Vector3& a);  // 0x80199788
     virtual ~ControlThrownAvoid();  // slot 0, 0x801A0828
     virtual int VFunc01();  // slot 1, 0x80199AFC
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019A0C4
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019A020
 
 private:
-    int mUnk08;           // +0x08, not recovered
-    atn::Vector3 mUnk0C;  // +0x0C
+    const atn::Matrix3x4* mUnk08;  // +0x08, node that holds the owner
+    atn::Vector3 mUnk0C;           // +0x0C
 };
 
 // Vtable 0x8077E498.
@@ -268,12 +314,12 @@ private:
 // Vtable 0x8077E2B8.
 class ControlThreadDead : public ControlBase {
 public:
-    ControlThreadDead(CharaTask* owner, int a);  // 0x8019BD48
+    ControlThreadDead(CharaTask* owner, CharaTask* enemy);  // 0x8019BD48
     virtual int VFunc01();  // slot 1, 0x8019BE14
     virtual void VFunc05();  // slot 5, 0x8019BE88
 
 private:
-    int mUnk08;  // +0x08
+    CharaTask* mUnk08;  // +0x08
 };
 
 // Vtable 0x8077E240.
@@ -289,9 +335,17 @@ private:
 // Vtable 0x8077E1C8.
 class ControlBoundShade : public ControlBase {
 public:
+    ControlBoundShade(CharaTask* owner, CharaTask* enemy, int a, int time);  // 0x8019BFF0
     virtual ~ControlBoundShade();  // slot 0, 0x801A09A8
     virtual int VFunc01();  // slot 1, 0x8019C104
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019C234
+
+private:
+    int mUnk08;         // +0x08
+    CharaTask* mUnk0C;  // +0x0C
+    int mUnk10;         // +0x10
+    int mUnk14;         // +0x14, constructor argument time
+    int mUnk18;         // +0x18, constructor argument a
 };
 
 // Vtable 0x8077E150.
@@ -309,13 +363,17 @@ private:
 // Vtable 0x8077E0D8.
 class ControlAbsorbedHP : public ControlBase {
 public:
+    ControlAbsorbedHP(CharaTask* owner, CharaTask* enemy, const db::Skill* skill);  // 0x8019DA50
     virtual ~ControlAbsorbedHP();  // slot 0, 0x801A0A28
     virtual int VFunc01();  // slot 1, 0x8019DBA4
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019DF0C
 
 private:
-    int mUnk08[3];  // +0x08, not recovered
-    int mUnk14;     // +0x14
+    atn::Vector3 mUnk08;  // +0x08
+    int mUnk14;           // +0x14, starts at 30
+    int mUnk18;           // +0x18, starts at 3
+    CharaTask* mUnk1C;    // +0x1C
+    const db::Skill* mUnk20;  // +0x20
 };
 
 // Vtable 0x8077E060.
@@ -328,37 +386,52 @@ public:
 // Vtable 0x8077DFE8.
 class ControlCliffhangZanGurg : public ControlBase {
 public:
+    ControlCliffhangZanGurg(CharaTask* owner, const atn::Vector3 a, const atn::Vector3 b, const atn::Vector3 c);  // 0x8019E4F4
     virtual ~ControlCliffhangZanGurg();  // slot 0, 0x801A0AA8
     virtual int VFunc01();  // slot 1, 0x8019E670
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019EAF0
     virtual int VFunc10() { return mUnk0C; }  // slot 10, 0x801A0410
 
 private:
-    int mUnk08;  // +0x08, not recovered
-    int mUnk0C;  // +0x0C
+    int mUnk08;           // +0x08
+    int mUnk0C;           // +0x0C
+    atn::Vector3 mUnk10;  // +0x10
+    atn::Vector3 mUnk1C;  // +0x1C
+    atn::Vector3 mUnk28;  // +0x28
+    atn::Vector3 mUnk34;  // +0x34
 };
 
 // Vtable 0x8077DF70.
 class ControlEndCliffhangZanGurg : public ControlBase {
 public:
+    ControlEndCliffhangZanGurg(CharaTask* owner, const atn::Vector3 a);  // 0x8019EB7C
     virtual ~ControlEndCliffhangZanGurg();  // slot 0, 0x801A0AE8
     virtual int VFunc01();  // slot 1, 0x8019EC68
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019EF70
+
+private:
+    atn::Vector3 mUnk08;  // +0x08
+    atn::Vector3 mUnk14;  // +0x14
 };
 
 // Vtable 0x8077DEF8.
 class ControlStickZanGurgStand : public ControlBase {
 public:
+    ControlStickZanGurgStand(CharaTask* owner, const atn::Vector3 a, const atn::Vector3 b);  // 0x8019F0A8
     virtual ~ControlStickZanGurgStand();  // slot 0, 0x801A0B28
     virtual int VFunc01();  // slot 1, 0x8019F398
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019F5BC
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019F530
+
+private:
+    atn::Vector3 mUnk08;  // +0x08
+    atn::Vector3 mUnk14;  // +0x14
 };
 
 // Vtable 0x8077DE80.
 class ControlStickZanGurgCliff : public ControlBase {
 public:
-    ControlStickZanGurgCliff(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b);  // 0x8019F8E8
+    ControlStickZanGurgCliff(CharaTask* owner, const atn::Vector3 a, const atn::Vector3 b);  // 0x8019F8E8
     virtual ~ControlStickZanGurgCliff();  // slot 0, 0x801A0B68
     virtual int VFunc01();  // slot 1, 0x8019F998
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019FC6C

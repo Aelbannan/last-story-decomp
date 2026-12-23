@@ -20,10 +20,19 @@ private:
 // Vtable 0x80781EF8.
 class ControlRideBeast : public ControlBase {
 public:
+    ControlRideBeast(CharaTask* owner, CharaTask* beast);  // 0x801C706C
     virtual ~ControlRideBeast();  // slot 0, 0x801C78D8
     virtual int VFunc01();  // slot 1, 0x801C71A8
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801C7390
     virtual void VFunc05();  // slot 5, 0x801C7350
+
+private:
+    CharaTask* mUnk08;    // +0x08, the owner
+    CharaTask* mUnk0C;    // +0x0C, the beast
+    atn::Vector3 mUnk10;  // +0x10
+    atn::Vector3 mUnk1C;  // +0x1C
+    atn::Vector3 mUnk28;  // +0x28
+    atn::Vector3 mUnk34;  // +0x34
 };
 
 }  // namespace chr

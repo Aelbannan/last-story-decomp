@@ -182,6 +182,8 @@ public:
     int Attack(CharaTask* attacker, const db::Skill* skill, int hitId, float arg6, int arg7, int arg8) {  // 0x802F0964
         return Attack(0, 0, attacker, skill, hitId, arg6, arg7, arg8);
     }
+    // Shows the damage of a skill that hits without an attack.
+    void fn_800FD658(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, int a, int b);
     void Explode(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position,
                  const atn::Vector3& rotation, float radius, int arg6, int arg7, int arg8, int arg9,
                  float arg10);  // 0x800FAB80

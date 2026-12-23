@@ -23,7 +23,12 @@ private:
 // Vtable 0x80781DE8.
 class ControlOttotto : public ControlBase {
 public:
+    ControlOttotto(CharaTask* owner, const atn::Vector3& direction, int time, int motionNo);  // 0x801C5A04
     virtual int VFunc01();  // slot 1, 0x801C5C50
+
+private:
+    atn::Vector3 mUnk08;  // +0x08
+    int mUnk14;           // +0x14
 };
 
 // Vtable 0x80781D70.

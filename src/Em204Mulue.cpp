@@ -39,9 +39,6 @@ void fn_8004D124(atn::ColliList* list);  // collects the active objects again
 void fn_800CB6E4(atn::SoundHandle* handle, const atn::Vector3* position);
 // Shows the numbers of a hit.
 void fn_801426A4(CharaTask* chara, const atn::Vector3* rotation, float distance, float speed);
-void fn_801595BC(CharaTask* chara, const atn::Matrix3x4* point, int, int motion, int);  // is caught
-void fn_8015A46C(CharaTask* chara, const atn::Vector3* direction);  // is thrown
-void fn_8016BEDC(CharaTask* chara, CharaTask* target, const atn::Vector3* offset);
 void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
 // Static function of SpecialEnemyBase.
 }
@@ -608,8 +605,7 @@ void Em204Mulue::LoopExecute() {
                 GameUI::instance_->mUnk764 = help;
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                atn::Vector3 offset(0.0f, 24.0f, -20.0f);
-                fn_8016BEDC(player, this, &offset);
+                player->fn_8016BEDC(this, atn::Vector3(0.0f, 24.0f, -20.0f));
                 mUnk14B4 = player;
                 StartThrust();
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
@@ -915,7 +911,7 @@ void Em204Mulue::fn_802A8BBC() {
                 target->mStatus.ClearCondition(0x80);
                 target->fn_80166A54();
             }
-            fn_801595BC(target, &mUnk1614, 20, -1, -1);
+            target->fn_801595BC(&mUnk1614, 20, -1, -1);
             mUnk1644 = target;
             mUnk14B0 = target;
             mUnk14C0 = 0;
@@ -996,7 +992,7 @@ void Em204Mulue::fn_802A94C8() {
             entry.mPosition += entry.mUnk28;
             mUnk1644->SetPosition(entry.mPosition);
         }
-        fn_8015A46C(mUnk1644, &direction);
+        mUnk1644->fn_8015A46C(direction);
         mUnk1644 = 0;
     }
 }

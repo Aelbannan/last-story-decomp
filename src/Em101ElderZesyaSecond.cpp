@@ -27,7 +27,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_801603CC(CharaTask* chara, int a, float b);  // starts the magic of mSkill
 int fn_8059C6E0(SkillEffectManager* manager, const db::Skill* skill, const CharaTask* chara);
 }
 
@@ -430,9 +429,9 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
             SetControlMode(3);
             if (mUnk14CC != 0) {
                 mUnkF6C = mUnk14CC->mPosition;
-                fn_801603CC(this, 1, 1.0f);
+                fn_801603CC(1, 1.0f);
             } else {
-                fn_801603CC(this, 0, 1.0f);
+                fn_801603CC(0, 1.0f);
             }
         }
         atn::EffectManager::instance_->GroupClear(this, 0, 1);

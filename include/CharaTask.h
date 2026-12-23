@@ -28,6 +28,7 @@
 #include "db/Item.h"
 #include <boost/scoped_ptr.hpp>
 
+class ChaserGuard;
 struct AiParam;
 struct Arms;
 struct CharaIdTable;
@@ -35,7 +36,9 @@ struct CharaParam;
 struct VoiceTable;
 class GameScene;
 class GameUI;
-class Protector;
+class GimmickCommon;
+class Np131LivingArmor;
+class EquipItemData;
 struct SkillEffect;
 
 namespace atn {
@@ -53,6 +56,10 @@ namespace db {
 struct MotionSpeed;
 struct Item;
 struct Skill;
+}
+
+namespace gmk {
+class Cannonball;
 }
 
 extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
@@ -112,6 +119,7 @@ public:
     // sizeof 0x08.
     struct SurroundChara {
         SurroundChara() : mUnk00(0.0f), mChara(0) {}
+        SurroundChara(float angle, CharaTask* chara) : mUnk00(angle), mChara(chara) {}
 
         float mUnk00;       // +0x00
         CharaTask* mChara;  // +0x04
@@ -131,13 +139,7 @@ public:
     struct Unk64;
     struct Unk480;
     struct Unk680;
-    struct Unk1208;
     struct Unk1394;
-
-    // sizeof 0x20: eight words copied one by one into mUnk1400.
-    struct Unk1400 {
-        int mUnk00[8];  // +0x00
-    };
 
     CharaTask(atn::Task* parent, int type, int charaId);
 
@@ -245,7 +247,7 @@ public:
     void fn_8015E4B0(const atn::Vector3& a, int b);
     // Bound with boost::bind by the chr controls, whose RTTI gives the signatures; names unknown.
     void fn_8015E7A0(const atn::Vector3& a, int b, int c);
-    bool fn_8015EB2C();
+    int fn_8015EB2C();
     void fn_8015ECC4();
     void fn_8015EFAC(int a);
     void fn_80161570(int motion, int a, int b, float c, float d);  // chr::ControlOneMotion (0x801C3DCC); order inferred
@@ -253,7 +255,6 @@ public:
     void fn_801684A0();
     void fn_80168B1C();
     void StartCharge(const db::Skill* skill, int a, const atn::Vector3* b);  // 0x8016D74C
-    void fn_8016C7D8(CharaTask* target);                 // starts chr::ControlStickByQuark (control 6, 0x53)
     void fn_8016DA4C();
     bool fn_8016E484() const;                            // is the kind of mCharaId (0x80219558) 0 to 6
     void fn_8016E4C4(int visible);                       // clears or sets bit 8 of mUnk54C
@@ -293,7 +294,7 @@ public:
     void fn_8015AC48(int motionNo);                                               // ControlRelease
     void fn_8015BAF0(const atn::Matrix3x4* a, int b);                             // ControlThrownAway
     void fn_8015C6A0();                                                           // ControlThreadRelease
-    void fn_8015D5B0(atn::Vector3 a, atn::Vector3 b);               // ControlStickZanGurgCliff
+    void fn_8015D5B0(const atn::Vector3 a, const atn::Vector3 b);               // ControlStickZanGurgCliff
     void fn_8016624C(int a);                                                      // ControlCdnStone
     void fn_80166A54();                                                           // ControlCdnRestoreParalyzed
     void fn_8016794C();                                                           // ControlCdnSleep
@@ -302,6 +303,107 @@ public:
     void fn_8016A20C(const atn::Vector3& position, float angle, int a);           // ControlGmkCoffinOpen
     void fn_8016A814(float damage);                                               // ControlGmkTrapBat
     void fn_8016CAD0();                                                           // ControlAbsorbed
+    void fn_8015802C(const db::Skill* skill, CharaTask* target);                  // ControlSwapAttack
+    void fn_801591E8(const atn::Vector3& direction);                              // ControlWallUp at a wall
+    void fn_8015A46C(const atn::Vector3& direction);                              // ControlKnockdown
+    void fn_8015F568(const atn::Vector3& position, CharaTask* target, const db::Skill* skill);  // ControlChant
+    void fn_80160170(const db::Skill* skill, CharaTask* target);                  // changes the skill of ControlChant
+    void fn_80164454(int skillId, CharaTask* attacker, CharaTask* target);
+    void fn_80164B00(const AttractHateParam& param);                // starts to draw the hate
+    void fn_80165284(CharaTask* chara);                             // reacts to a character that draws the hate
+    void fn_80166544();                                             // ends condition 6
+    void fn_80167038();                                             // ends condition 0x100
+    void fn_80167640();                                             // ends condition 0x10000
+    void fn_80167F1C();                                             // colors the screen
+    void fn_80168048();                                             // undoes 0x80167F1C
+    void fn_801696E0();                                             // ends mode 6, 0x3A
+    bool fn_8016ADF4(const CharaTask* other) const;                 // can other change places with it
+    bool fn_8016AFE8(const atn::Vector3& direction);                // changes places with the character in front of it
+    int fn_8016DAB0() const;                                        // frames that the chant still takes
+    void fn_8016DC14(CharaTask* chara, int silent);                 // sets the target of the player
+    void fn_8016DF3C(int type);                                     // sets the type
+    void fn_8016E5F0(int visible);                                  // shows or hides it, the weapons stay hidden
+    float fn_8016E864() const;                                      // speed of the motions
+    bool fn_8016F67C();                                             // is there a low wall in front of it
+    void fn_8016F824(int id, int flags);                            // goes to a point of GameScene::mUnk98
+    void fn_8016FDCC(int id, int flags);                            // goes to a point of GameScene::mUnkAC
+    void fn_80171420(CharaTask* target, int flags, float distance);  // goes to a character
+    void fn_801718F8();                                             // starts to move with mPointMove
+    int fn_80171F3C(const atn::Vector3& position, const atn::Vector3& direction);  // uses what is in front of it
+    bool fn_801720AC(const atn::Vector3& position, const atn::Vector3& direction);  // climbs over a low wall or over a guard
+    bool fn_801725EC(const atn::Vector3& position, const atn::Vector3& direction, CharaTask** result);  // climbs over a guard
+    bool fn_80172EFC(const atn::Vector3& position, const atn::Vector3& direction);  // runs up a wall after it pushed against it for some frames
+    bool fn_8017380C(const atn::Vector3& position, const atn::Vector3& direction);  // climbs a wall with the flag for it
+    bool fn_80174104(const atn::Vector3& position, const atn::Vector3& direction);  // sits down at an edge
+    bool fn_801749EC(const atn::Vector3& position, const atn::Vector3& direction);  // jumps where the ground ends
+    void fn_8017547C(CharaTask* chara);                             // drags a character without HP
+    void fn_80175A38();                                             // lets go of the character that it drags
+    bool fn_80176428(int index) const;                              // does the skill with this number act on it, or any skill
+    void fn_80175B18(float distance);                               // chooses what the head looks at; distance is squared
+    void fn_80176E30();                                             // is the character surrounded
+    int fn_801784BC(const SkillEffect* effect, int a);              // buffers the skill of the effect and the one that follows it
+    void fn_80178BFC();                                             // updates mBufferedSkills and their effects
+    void fn_80179AD0(unsigned int attributes, int visible);         // sets or clears attributes of the model, the weapons and the equipment
+    bool fn_80179FA8() const;                                       // can it guard
+    void fn_8017A33C(CharaTask* chara, int a);                      // carries the character on its back, or puts it down
+    void fn_8017A504();                                             // starts to swim
+    void fn_8017A5D8(int enable);                                   // starts or ends condition 0x800
+    bool fn_8017A9A8() const;                                       // does the enemy use the AI for the attract state
+    void fn_8017AD44(atn::SimpleVector<int>& models, atn::SimpleVector<int>& motions);  // adds the CRC of every file of the character
+    void fn_8017B1C4(const atn::SimpleVector<int>& points);         // sets mUnk1400
+    void fn_8017C7F8(int a);                                        // changes the materials of the character and stores mUnk12AB_02
+    atn::Vector3 fn_8017C9AC() const;                               // point on the view ray of the camera nearest to the character
+    void fn_801588A0(const db::Skill* skill, const atn::Vector3& position);       // ControlHighJumpAttack
+    void fn_801595BC(const atn::Matrix3x4* node, int a, int motionNo, int b);     // ControlCaught
+    void fn_801598B4(CharaTask* chaser, int a, int b);                           // ControlChaseCaught
+    void fn_80159BA4(CharaTask* a);                                               // ControlChaseCatch
+    void fn_8015AF40(const atn::Matrix3x4* node);                                 // ControlMatHold
+    void fn_8015B238();                                                           // ControlMatHoldRelease
+    void fn_8015B520();                                                           // ControlMatHoldDamage
+    void fn_8015B808(const atn::Vector3& target, int a);                          // ControlThrown
+    void fn_8015BDD8(const atn::Matrix3x4* node, const atn::Vector3& a);          // ControlThrownAvoid
+    void fn_8015C0C0(CharaTask* enemy, int a);                                    // ControlThreadCatch
+    void fn_8015C3A8(CharaTask* enemy);                                                      // ControlThreadDead
+    void fn_8015C988(CharaTask* enemy, const db::Skill* skill);                                    // ControlAbsorbedHP
+    void fn_8015CC70(const atn::Vector3 a, const atn::Vector3 b, const atn::Vector3 c);  // ControlCliffhangZanGurg
+    void fn_8015CF98(const atn::Vector3 a);                                      // ControlEndCliffhangZanGurg
+    void fn_8015D2A0(const atn::Vector3 a, const atn::Vector3 b);               // ControlStickZanGurgStand
+    void fn_8015D8C0(const atn::Vector3& direction, CharaTask* attacker, float b);              // ControlGuard
+    void fn_8015DEC0(const atn::Vector3& direction);                              // ControlGuardCounter
+    void fn_8015E1B8(const atn::Vector3& direction);                              // ControlAvoid
+    void fn_801603CC(int a, float b);                                             // ControlMagic with mSkill
+    void fn_8016125C(const SkillPack* pack, CharaTask* target, int motionNo, const char* node,
+                     float frame);  // ControlUseSkill
+    void fn_80161880(int motionNo, const atn::Matrix3x4* target, int a);          // ControlOneMotionTarget
+    void fn_80161E58();                                                           // ControlDuckUnderA
+    void fn_80162140(const atn::Vector3& a, const atn::Vector3& b);               // ControlDuckUnderB
+    void fn_80162428(const atn::Vector3& a);                                      // ControlDuckJoist
+    void fn_80162CF0(const atn::Vector3& a, const atn::Vector3& b, float c);      // ControlConstrict
+    void fn_80162FE8(const atn::Vector3& a, const atn::Vector3& b);               // ControlBumpHead
+    void fn_801632D0(const atn::Vector3& a, const atn::Vector3& b);               // ControlStepOn
+    void fn_801635B8(const atn::Vector3& a, const atn::Vector3& b);               // ControlThroughRope
+    void fn_80163B88(const atn::Vector3& a, const atn::Vector3& b);               // ControlDiveIntoWater
+    void fn_80163E70(CharaTask* beast);                                           // ControlRideBeast
+    void fn_80164168(CharaTask* enemy, int a);                                    // ControlBoundShade
+    void fn_801644D4(const atn::Vector3 position, CharaTask* target);            // ControlJumpAt
+    void fn_801647BC();                                                           // ControlAttractHateCharge
+    void fn_80164F54(int time);                                                   // ControlDetect
+    void fn_80165C5C(int skillId, const atn::Vector3& a, const atn::Vector3& b);  // ControlShoot
+    void fn_8016676C();                                                           // ControlCdnParalyzed
+    void fn_80166D3C(int a);                                                      // ControlCdnBetray
+    void fn_80167344(int a);                                                      // the same, for condition 0x10000
+    void fn_8016939C(int a, int flags, float b);                                  // ControlCliffhang
+    void fn_801698E4(const atn::Vector3& a);                                      // ControlFallDead
+    void fn_8016A504(const atn::Vector3& position, const atn::Vector3& rotation);  // ControlGmkCoffinGetUp
+    void fn_8016AB0C(GimmickCommon* gimmick, Np131LivingArmor* armor);            // ControlGmkBreakArmor
+    void fn_8016BBCC(const atn::Vector3& direction, int time, int motionNo);      // ControlOttotto
+    void fn_8016BEDC(CharaTask* enemy, atn::Vector3 offset);               // ControlThrust
+    void fn_8016C1E0(CharaTask* enemy);                                           // ControlThrustForCrab
+    void fn_8016C4D8(CharaTask* enemy, const atn::Vector3 offset);               // ControlThrustForKraken
+    void fn_8016C7D8(CharaTask* enemy);                                           // ControlStickByQuark
+    void fn_8016CDB8(int time, int a);                                            // ControlStagger
+    void fn_8016D0A0(int a);                                                      // ControlSlip
+    void fn_80174E04(gmk::Cannonball* ball);                                      // ControlCannonLift
     void SetProgramControl(chr::ControlBase* control);   // 0x80178208
     const db::Skill* FindBufferedSkill(int id, unsigned int a) const;  // inlined in 0x801789D8, name descriptive
     bool fn_801789D8(int id, unsigned int a) const;      // is there an entry of mBufferedSkills
@@ -478,6 +580,10 @@ public:
 
     // Inlined getters: 0x801953B8 and 0x801C7918 only match when the value comes from a call.
     const db::Skill* GetSkill() const { return mSkill; }
+    void SetSkill(const db::Skill* skill) {
+        mPrevSkill = mSkill;
+        mSkill = skill;
+    }
     int GetUnkFB4() const { return mUnkFB4; }
     bool IsUnkH() const { return mUnk140C >= 0 && mUnk12AA_40; }  // 0x8011CE40 and 0x805A4534
     bool IsUnkD() const { return IsUnkB() && !IsUnkC(); }  // 0x8013C480 where it is not inlined
@@ -491,7 +597,7 @@ public:
     int mUnk58;                             // +0x58, number shown after the name ("%s [%d]")
     const CharaParam* mParam;               // +0x5C, looked up by name (0x8020A81C)
     const CharaIdTable* mUnk60;             // +0x60, record for mCharaId (0x8020924C)
-    Unk64* mUnk64;                            // +0x64
+    const AiParam* mUnk64;                  // +0x64, one of mUnk68 (0x80154C08)
     const AiParam* mUnk68[5];               // +0x68, results of 0x80204E04
     const VoiceTable* mUnk7C;               // +0x7C, result of 0x8021FC00, sizeof 0x17C
     int mUnk80;                             // +0x80
@@ -560,7 +666,7 @@ public:
     Arms* mUnk67C;                          // +0x67C, owned
     Unk680* mUnk680[8];                       // +0x680, owned objects (destructor 0x805638C0)
     int mUnk6A0;                            // +0x6A0
-    atn::static_vector<Protector*, 4> mProtectors;  // +0x6A4
+    atn::static_vector<EquipItemData*, 4> mProtectors;  // +0x6A4, the PROTECTOR and EQUIP lines (0x801371AC)
     atn::Vector3 mUnk6B8;                   // +0x6B8
     int mUnk6C4[3];                         // +0x6C4, never written by the constructor and no access seen; type unknown
     atn::static_vector<DamageInfo, 32> mDamageInfos;  // +0x6D0
@@ -617,9 +723,9 @@ public:
     CharaSightControl mSightControl;        // +0x10D8
     atn::LipSyncControl mLipSyncControl;    // +0x1154, its callback is 0x80218260
     CharaFaceControl mFaceControl;          // +0x1188
-    Unk1208* mUnk1208;                        // +0x1208, polymorphic object, not owned
-    boost::scoped_ptr<atn::EfpFile> mUnk121C;  // +0x121C, 0x80244574 stores an atn::EfpFile
+    gmk::Cannonball* mUnk1208;              // +0x1208, the ball in its hands (chr::ControlCannonLift), not owned
     SkillEffect* mUnk120C[4];               // +0x120C, effects that apply to this character (0x805989A8)
+    boost::scoped_ptr<atn::EfpFile> mUnk121C;  // +0x121C, 0x80244574 stores an atn::EfpFile
     CharaMotionCommand mMotionCommand;      // +0x1220
     int mUnk1254;                           // +0x1254, pointer or int
     float mUnk1258;                         // +0x1258
@@ -727,7 +833,7 @@ public:
     int mUnk13F4;                           // +0x13F4
     int mUnk13F8;                           // +0x13F8, timer
     CharaTask* mUnk13FC;                    // +0x13FC
-    atn::SimpleVector<Unk1400> mUnk1400;    // +0x1400
+    atn::SimpleVector<int> mUnk1400;        // +0x1400, ids of GameScene::Point that the character walks along
     int mUnk140C;                           // +0x140C, index into mUnk1400, or -1
     float mUnk1410;                         // +0x1410
     atn::SoundHandle mUnk1414;              // +0x1414

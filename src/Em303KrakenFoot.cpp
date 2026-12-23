@@ -28,8 +28,6 @@ struct KrakenFootOrder {
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_801595BC(CharaTask* chara, const atn::Matrix3x4* matrix, int a, int motionNo, int b);  // is caught
-void fn_8016C4D8(CharaTask* chara, CharaTask* attacker, const atn::Vector3& position);
 void fn_802DC5B4(Em302Kraken* kraken, Em303KrakenFoot* foot);
 const KrakenFootOrder* fn_802DC8B0(Em302Kraken* kraken);
 }
@@ -535,7 +533,7 @@ void Em303KrakenFoot::fn_802E3EE8() {
             mUnk14D0 = mUnk14CC;
             if (mUnk14D0 != 0) {
                 if (mUnk14D4 != 0) {
-                    fn_801595BC(mUnk14D0, mUnk14D4, 30, 472, -1);
+                    mUnk14D0->fn_801595BC(mUnk14D4, 30, 472, -1);
                 }
                 if (GameTask::instance_ != 0 && !mUnk14D0->IsUnkG()) {
                     int value = mUnk14D0->IsPlayer() ? -1 : mUnk14D0->mUnk58;
@@ -580,7 +578,7 @@ void Em303KrakenFoot::fn_802E470C() {
             diff.y = 0.0f;
             if (mUnk1504->mUnk14B8 == 1) {
                 fn_802DC5B4(mUnk1504, this);
-                fn_8016C4D8(mUnk14D0, mUnk1504, atn::Vector3(mPosition));
+                mUnk14D0->fn_8016C4D8(mUnk1504, mPosition);
                 StartHoldEnd();
                 return;
             }

@@ -34,6 +34,7 @@ public:
         unsigned char mUnk00[0x50];  // +0x00, unknown
         int mUnk50;                  // +0x50
     };
+    void fn_803E6BB4(CharaTask* chara);  // 0x803E6BB4, stores the target of the player
 
     static GameUI* instance_;  // 0x8087F490
 
