@@ -46,7 +46,7 @@ struct EventScript {
 
     // The number of the commands; the name is descriptive.
     unsigned int GetCommandCount() const { return mCommandCount; }
-    const ScriptCommand* GetCommands() const { return (const ScriptCommand*)(this + 1); }
+    const ScriptCommand* GetCommands() const { return (const ScriptCommand*)((const char*)this + sizeof(EventScript)); }
 
     int mId;                         // +0x00
     int mSceneMin;                   // +0x04, first and last number of the chapter the page is for, 0 and 0 for all

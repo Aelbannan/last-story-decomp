@@ -236,6 +236,12 @@ _BYTE_STEP_LINES = {
     "src/GameEventScript.cpp": re.compile(
         r"^\s*return \(const gs::ScriptCommand\*\)\(\(const char\*\)command \+ sCommandSizes\[command->mId\]\);\s*$"
     ),
+    # The commands follow behind the EventScript in the file. 0x8039CCD0, 0x8039DB2C, 0x8039E328 and 0x8039EBB8 match with
+    # the offset in bytes; "this + 1", "&this[1]" and an array of length 0 at the end all give other code.
+    "include/gs/EventScript.h": re.compile(
+        r"^\s*const ScriptCommand\* GetCommands\(\) const \{ "
+        r"return \(const ScriptCommand\*\)\(\(const char\*\)this \+ sizeof\(EventScript\)\); \}\s*$"
+    ),
 }
 
 # Functions for MapManager::fn_80491528, which calls them for every area of all maps and passes the second argument on
