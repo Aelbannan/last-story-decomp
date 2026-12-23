@@ -2,41 +2,58 @@
 #ifndef MP_D2AMPMENUMESSAGELIST_H
 #define MP_D2AMPMENUMESSAGELIST_H
 
-#include "atn/Task.h"
-
-namespace atn {
-class D2A_Task;
-}  // namespace atn
+#include "atn/D2A_Task.h"
+#include "atn/TaskGroup.h"
 
 namespace MP {
 
-// sizeof 0xB8. Creator 0x804C2FF8, constructor 0x804C3060, destructor 0x804C319C, vtable 0x80790DB8.
-// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// List of the voice messages on the buttons, from which one is sent in the lobby or in a match. sizeof 0xB8
+// (0x804C2FF8). The class name is from RTTI; member names are descriptive, method names are unknown and keep their
+// address.
 class D2AMpMenuMessageList : public atn::Task {
 public:
-    explicit D2AMpMenuMessageList(atn::Task* parent);
-    virtual ~D2AMpMenuMessageList();  // slot 0, 0x804C319C
-    virtual bool Query();             // slot 1, 0x804C3220
-    virtual void LoopExecute();       // slot 2, 0x804C3B78
-    virtual void Draw();              // slot 3, 0x804C506C
-    virtual void Slot5();             // slot 5, 0x804C38B8
-    virtual void Slot6();             // slot 6, 0x804C38BC
+    static D2AMpMenuMessageList* fn_804C2FF8(atn::Task* parent);  // 0x804C2FF8: creates the instance when needed
 
-    bool fn_804D65B0() const { return mUnk94 == 4; }  // 0x804D65B0
+    explicit D2AMpMenuMessageList(atn::Task* parent);  // 0x804C3060
+    virtual ~D2AMpMenuMessageList();                   // slot 0, 0x804C319C
+    virtual bool Query();                              // slot 1, 0x804C3220
+    virtual void LoopExecute();                        // slot 2, 0x804C3B78
+    virtual void Draw();                               // slot 3, 0x804C506C
+    virtual void Slot5();                              // slot 5, 0x804C38B8
+    virtual void Slot6();                              // slot 6, 0x804C38BC
 
-    atn::D2A_Task* mUnk48;      // +0x48, /data/d2anime/online_message_base2.d2a
-    atn::D2A_Task* mUnk4C;      // +0x4C, /data/d2anime/camp_cursor.d2a
-    int mUnk50;                 // +0x50, 0x804C309C
-    atn::D2A_Task* mUnk54[16];  // +0x54, /data/d2anime/online_message_base2.d2a, /data/d2anime/camp_cursor.d2a
-    int mUnk94;                 // +0x94, 0x804C30A8
-    int mUnk98;                 // +0x98, 0x804C30AC
-    unsigned char mUnk9C[0x4];  // +0x9C, unknown
-    int mUnkA0;                 // +0xA0, 0x804C30B0
-    int mUnkA4;                 // +0xA4, 0x804C30B4
-    int mUnkA8;                 // +0xA8, 0x804C30B8
-    int mUnkAC;                 // +0xAC, 0x804C30BC
-    float mUnkB0;               // +0xB0, 0x804C30C0
-    unsigned char mUnkB4[0x4];  // +0xB4, unknown
+    // Values of mState. The names are descriptive.
+    enum State {
+        STATE_NONE = 0,
+        STATE_START = 1,
+        STATE_SELECT = 2,
+        STATE_CLOSE = 3,
+        STATE_END = 4
+    };
+
+    void fn_804C35F0(int state);   // 0x804C35F0: next state
+    void fn_804C38C0(int enable);  // 0x804C38C0: shows or hides the help for the buttons
+    int fn_804C4150(int count);    // 0x804C4150: moves the cursor, 1 for the A button, 2 for B
+    void fn_804C4530();            // 0x804C4530: input of the list
+    void fn_804C50C0();            // 0x804C50C0: draws the list
+    void fn_804C5638();            // 0x804C5638
+
+    int GetState() const { return mState; }                 // inlined in 0x804BD9D4, the name is descriptive
+    bool fn_804D65B0() const { return mState == STATE_END; }  // 0x804D65B0
+
+private:
+    atn::D2A_Task* mBase;                             // +0x48, online_message_base2.d2a
+    atn::D2A_Task* mCursorMark;                       // +0x4C, camp_cursor.d2a
+    atn::D2A_TaskGroup<atn::D2A_Task*, 16> mLayouts;  // +0x50
+    int mState;                                       // +0x94
+    int mPrevState;                                   // +0x98
+    int mUnk9C;                                       // +0x9C, never used
+    int mSkip;                                        // +0xA0, skips one LoopExecute
+    int mUnkA4;                                       // +0xA4, only cleared
+    int mUnkA8;                                       // +0xA8, only cleared
+    int mCursor;                                      // +0xAC
+    float mScrollTimer;                               // +0xB0, moves a text that is too long
+    int mUnkB4;                                       // +0xB4, never used
 };
 
 }  // namespace MP

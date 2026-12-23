@@ -48,6 +48,7 @@ public:
     void fn_804C28A0(int count);
     void fn_804C2994(int map);
     int fn_804C2C14();
+    void SkipExecute() { mUnkD98 = 1; }  // inlined in 0x804C3B78, the name is descriptive
     void fn_804C2D5C(const PlayerInfo* player, const wchar_t* text, int time, int type);
     void fn_804C2F98();
     int fn_804C2F9C();

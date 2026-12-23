@@ -148,6 +148,7 @@ public:
 
     void fn_803EBAC8(int fadeFrames, int a);  // 0x803EBAC8: stops a voice
 
+    bool fn_803EBC04(const char* name);  // 0x803EBC04, does the sound exist
     void fn_803EBBCC(CharaTask* chara);  // 0x803EBBCC, called when the character is destroyed
 
     static GameVoice* instance_;  // 0x8087F498

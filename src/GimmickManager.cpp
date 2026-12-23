@@ -1,7 +1,32 @@
 #include "GimmickManager.h"
 #include "GimmickCommon.h"
+#include "MemoryTag.h"
 #include "gmk/DropItem.h"
 #include "gmk/SavePoint.h"
+
+#include <string.h>
+
+GimmickManager* GimmickManager::SetTask(atn::Task* parent) {
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_12, "", "", 0) GimmickManager(parent);
+    }
+    return instance_;
+}
+
+GimmickManager::GimmickManager(atn::Task* parent)
+    : atn::Task(parent),
+      mHead(0),
+      mCount(0),
+      mSeTableArg0(2),
+      mSeTableArg1(0),
+      mSeTableArg2(0),
+      mLoadSeTableTask(0),
+      mSeTableLoading(0),
+      mState(0) {
+    mUnk74 = mFolder.CreateFolder("GimmickManager");
+    mUnk78.Create(68, MEMORY_TAG_1);
+    memset(&mUnk78[0], 0, mUnk78.size() * sizeof(atn::MindowsFolder*));
+}
 
 GimmickManager::~GimmickManager() {
     GimmickManager::instance_ = 0;

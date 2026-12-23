@@ -1527,7 +1527,7 @@ AABB ModelBase::fn_80095300() const {
     return box;
 }
 
-void ModelBase::fn_800954DC(Texture* texture, const Vector2& position, float scale) {
+void ModelBase::fn_800954DC(Texture* texture, Vector2 position, float scale) {
     if (texture == 0) {
         return;
     }

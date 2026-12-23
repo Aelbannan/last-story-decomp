@@ -693,3 +693,7 @@ void GameVoice::fn_803EBBCC(CharaTask* chara) {
         }
     }
 }
+
+bool GameVoice::fn_803EBC04(const char* name) {
+    return atn::AudioDevice::instance_ != 0 ? atn::AudioDevice::instance_->fn_80049B74(name) != 0 : false;
+}

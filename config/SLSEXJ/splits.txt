@@ -1885,17 +1885,23 @@ GameUI.cpp:
 	.sdata2     start:0x80885D58 end:0x80885F48
 
 GameVoice.cpp:
-	.text       start:0x803E836C end:0x803EBC04
+	.text       start:0x803E836C end:0x803EBC44
 	.rodata     start:0x80751D08 end:0x80751DB0
 	.data       start:0x8078C690 end:0x8078C6C8
 	.sbss       start:0x8087F498 end:0x8087F4A0
 	.sdata2     start:0x80885F48 end:0x80885F50
 
-GimmickManager.cpp:
-	.text       start:0x803EE124 end:0x803EE374
+GimmickCommon.cpp:
+	.text       start:0x803EBC44 end:0x803EDF7C
+	.rodata     start:0x80751DB0 end:0x80751EA0
+	.data       start:0x8078C6C8 end:0x8078CA60
+	.sdata2     start:0x80885F50 end:0x80885F88
 
-unk/unk_803EF590.cpp:
-	.text       start:0x803EF590 end:0x803F1A38
+GimmickManager.cpp:
+	.text       start:0x803EDF7C end:0x803EE374
+
+GimmickMotionCommand.cpp:
+	.text       start:0x803EF590 end:0x803F1BB4
 	.rodata     start:0x80751FF0 end:0x80752138
 	.data       start:0x8078CB40 end:0x8078CB98
 	.sdata      start:0x8087DF18 end:0x8087DF38
@@ -2596,7 +2602,7 @@ MP/D2AMpMenuFriend.cpp:
 	.sdata2     start:0x808873A8 end:0x808873D0
 
 MP/D2AMpMenuFriendRoom.cpp:
-	.text       start:0x804B9D44 end:0x804BBB60
+	.text       start:0x804B9D44 end:0x804BBBA0
 	.rodata     start:0x80758600 end:0x80758848
 	.data       start:0x80790C08 end:0x80790C48
 	.sdata      start:0x8087E108 end:0x8087E118
@@ -2614,6 +2620,7 @@ MP/D2AMpMenuMessageList.cpp:
 	.ctors      start:0x8072D394 end:0x8072D398
 	.rodata     start:0x80758D30 end:0x80758E28
 	.data       start:0x80790DB8 end:0x80790E20
+	.sbss       start:0x8087F5D0 end:0x8087F5E0
 	.sdata2     start:0x80887470 end:0x808874B0
 
 MP/D2AMpMenuResult.cpp:

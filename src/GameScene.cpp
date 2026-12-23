@@ -81,7 +81,6 @@ void fn_801EB078(CrowdManager* manager);
 void fn_803B3C10(GameMessageTable* table, const char* name);
 int fn_803B3CA8(GameMessageTable* table);  // is it loading
 int fn_803CE160(int type, int id, int subId);
-void fn_803EC374(atn::Task* parent, const gs::GimmickPoint* point);
 void fn_80043A24(ArenaTask* arena);
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
 int fn_8043A530(GimmickCommon* gimmick);
@@ -1909,7 +1908,7 @@ void GameScene::fn_803CA0F4() {
 void GameScene::fn_803CA530() {
     if (mMap != 0) {
         for (unsigned int i = 0; i < mUnk104.size(); i++) {
-            fn_803EC374(this, &mUnk104[i]);
+            GimmickCommon::fn_803EC374(this, &mUnk104[i]);
         }
         if (mMap->GetMapType() == 1 && GameTask::instance_ != 0) {
             if (mMap->GetMapId() != 3) {

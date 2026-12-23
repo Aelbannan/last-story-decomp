@@ -103,6 +103,8 @@ public:
     int fn_804D634C() const { return mUnkC215; }  // 0x804D634C, the same as int
     int GetUnkC218() const { return mUnkC218; }
     bool IsOnline() const { return mUnk0090; }
+    void SetOnline(bool online) { mUnk0090 = online; }  // inlined in 0x804BA970, the name is descriptive
+    void SetUnkC214(int friendNo) { mUnkC214 = friendNo; }  // inlined in 0x804BA970: the friend whose room is entered
 
     // Number of a connected console, 0xFF if there is none.
     unsigned char GetMemberId(int index) const {

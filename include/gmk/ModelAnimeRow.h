@@ -18,6 +18,7 @@ struct Unk803F3334 {
     Unk803F3334();  // 0x803F3334
 
     void fn_803EBC44(atn::CsvTab* csv, atn::Model* model);  // reads the row
+    void fn_803EBD6C(atn::Model* model, const char* name, int start, int duration, float alpha);
     void fn_803EBE74(atn::Model* model);                    // changes the material for the current frame
 
     atn::Material* mMaterial;  // +0x00, null if the model does not have it
@@ -29,7 +30,7 @@ struct Unk803F3334 {
     int mUnk18;                // +0x18
 };
 
-// "NODEVIS" row: shows a node from a frame on. sizeof 0x08.
+// "NODEVIS" row: shows a node up to a frame. sizeof 0x08.
 struct Unk803F3360 {
     Unk803F3360();  // 0x803F3360
 

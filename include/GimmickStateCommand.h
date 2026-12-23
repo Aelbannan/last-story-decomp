@@ -2,8 +2,13 @@
 #ifndef GIMMICKSTATECOMMAND_H
 #define GIMMICKSTATECOMMAND_H
 
+#include "atn/SoundHandle.h"
 #include "atn/Task.h"
 #include "atn/static_vector.h"
+
+namespace gmk {
+struct SeTable;
+}  // namespace gmk
 
 class GimmickCommon;
 
@@ -11,21 +16,28 @@ class GimmickCommon;
 // which inlines the constructor). Vtable 0x8078CB48, destructor 0x803F1474.
 class GimmickStateCommand : public atn::Task {
 public:
+    // Inlined in 0x803F1310.
+    explicit GimmickStateCommand(GimmickCommon* gimmick);
     virtual ~GimmickStateCommand();  // 0x803F1474
     virtual void LoopExecute();      // 0x803F1508
 
-    // sizeof 0x10, constructor 0x803F13D4, destructor 0x803F1418.
-    struct Command {
-        Command();
-        ~Command();
+    static GimmickStateCommand* fn_803F1310(GimmickCommon* gimmick);  // 0x803F1310, creates the task
+    void fn_803F1A38(int arg);                                        // 0x803F1A38
 
-        int mUnk00[4];  // +0x00, unknown
+    // A sound that belongs to the state, sizeof 0x10. Constructor 0x803F13D4, destructor 0x803F1418.
+    struct Command {
+        Command() : mSeTable(0), mFrame(0), mPlayed(0) {}
+
+        const gmk::SeTable* mSeTable;  // +0x00
+        int mFrame;                    // +0x04, frames since the state began
+        int mPlayed;                   // +0x08
+        atn::SoundHandle mSound;       // +0x0C, only of a loop
     };
 
     GimmickCommon* mGimmick;  // +0x48
-    int mUnk4C;               // +0x4C
-    int mUnk50;               // +0x50, 1
-    int mUnk54;               // +0x54, 1
+    int mState;               // +0x4C, last state of the gimmick
+    int mUnk50;               // +0x50, 1; 0 stops everything
+    int mUnk54;               // +0x54, 1; 0 starts no new sounds
     int mUnk58;               // +0x58, set to 1 when the state of the gimmick is forced
     atn::static_vector<Command, 16> mCommands;  // +0x5C
 };

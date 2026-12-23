@@ -64,6 +64,12 @@ public:
         ++ptr_;
         return *this;
     }
+    // Weak at 0x803F0688.
+    __wrap_iterator operator++(int) {
+        __wrap_iterator old = *this;
+        ++*this;
+        return old;
+    }
     __wrap_iterator& operator--() {
         --ptr_;
         return *this;

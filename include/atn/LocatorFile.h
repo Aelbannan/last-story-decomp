@@ -20,7 +20,7 @@ struct Locator {
     Vector3 mPosition;      // +0x04
     Vector3 mRotation;      // +0x10: degrees
     Vector3 mScale;         // +0x1C
-    int mUnk28;             // +0x28: unknown
+    int mParamNum;          // +0x28: elements of mParam (0x803EDB18)
     LocatorParam* mParam;   // +0x2C
 };
 

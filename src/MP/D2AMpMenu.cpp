@@ -33,7 +33,6 @@
 #include "atn/StringUtil.h"
 
 extern MP::Ranking* lbl_8087F5A4;
-extern MP::D2AMpMenuFriendRoom* lbl_8087F5B8;
 
 int fn_804F7EF4(atn::net::UserData* list, int size);  // writes the user data to the file
 
@@ -53,11 +52,6 @@ void fn_804ACD10(MP::D2ACommonDialog* dialog);
 void fn_804ACDBC(MP::D2ACommonDialog* dialog);
 void fn_804AD000(MP::D2ACommonDialog* dialog, const wchar_t* text, int);
 
-// The other menus and the keyboard; the first three create the instance when needed.
-void fn_804B9D44(atn::Task* parent);
-void fn_804C2FF8(atn::Task* parent);
-void fn_804BA350(MP::D2AMpMenuFriendRoom* menu, int state);
-void fn_804C35F0(MP::D2AMpMenuMessageList* list, int state);
 
 
 // Friends of the matchmaking service.
@@ -154,7 +148,7 @@ D2AMpMenu::D2AMpMenu(atn::Task* parent)
 
     MenuCommonTask::fn_804A29C4(this);
     D2AMpMenuRankMark::Create(this);
-    fn_804B9D44(this);
+    D2AMpMenuFriendRoom::fn_804B9D44(this);
     for (int i = 0; i < RANKING_TAB_NUM; i++) {
         mRankings[i]->Clear();
     }
@@ -391,7 +385,7 @@ void D2AMpMenu::fn_804AF520(int state) {
             mCancelTime = 0;
             break;
         case STATE_FRIEND_ROOM:
-            fn_804BA350(lbl_8087F5B8, 1);
+            lbl_8087F5B8->fn_804BA350(1);
             lbl_8087F610->fn_804DC454(4);
             break;
         case STATE_LOBBY:
@@ -400,7 +394,7 @@ void D2AMpMenu::fn_804AF520(int state) {
             } else {
                 D2AMpMenuLobby::fn_804BBBA0(this, mPrevState != STATE_PLAY, 0);
             }
-            fn_804C2FF8(this);
+            D2AMpMenuMessageList::fn_804C2FF8(this);
             break;
         case STATE_RANKING_LOAD:
             mUnkDC = 0;
@@ -595,7 +589,7 @@ void D2AMpMenu::LoopExecute() {
         if (Config::instance_->GetKeyInput().fn_801231D0(52) && lbl_8087F610->fn_804EA524() && lbl_8087F5D4 != 0 &&
             lbl_8087F5D4->fn_804D65B0() && (lbl_8087F610->mState != MP::STATE_PLAY || lbl_8087F610->GetUnk50C() == 0)) {
             fn_80117228(10);
-            fn_804C35F0(lbl_8087F5D4, 1);
+            lbl_8087F5D4->fn_804C35F0(1);
         }
         break;
     case STATE_RANKING_LOAD:
@@ -608,8 +602,8 @@ void D2AMpMenu::LoopExecute() {
         fn_804B274C();
         break;
     case STATE_FRIEND_ROOM:
-        if (lbl_8087F5B8->mUnk88 == 5 && lbl_8087F5B8->mUnkA0 != 0) {
-            fn_804BA350(lbl_8087F5B8, 6);
+        if (lbl_8087F5B8->GetState() == 5 && lbl_8087F5B8->IsCanceled()) {
+            lbl_8087F5B8->fn_804BA350(6);
             fn_804AF520(STATE_GAME);
         }
         break;

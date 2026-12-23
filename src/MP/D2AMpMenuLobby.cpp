@@ -46,9 +46,6 @@ void fn_804AD000(MP::D2ACommonDialog* dialog, const wchar_t* text, int);
 void fn_804AD1EC(MP::D2ACommonDialog* dialog, const wchar_t* text);
 void fn_804AD738(MP::D2ACommonDialog* dialog);
 
-// MP::D2AMpMenuMessageList
-void fn_804C35F0(MP::D2AMpMenuMessageList* list, int state);
-void fn_804C38C0(MP::D2AMpMenuMessageList* list, int);
 
 // MP::Manager2
 
@@ -462,8 +459,8 @@ void D2AMpMenuLobby::fn_804BD9B8() {
         atn::D2A_Task::Stop(mFaceSelect);
         break;
     case 7:
-        if (lbl_8087F5D4 != 0 && lbl_8087F5D4->mUnk94 >= 0 && lbl_8087F5D4->mUnk94 <= 2) {
-            fn_804C35F0(lbl_8087F5D4, 3);
+        if (lbl_8087F5D4 != 0 && lbl_8087F5D4->GetState() >= 0 && lbl_8087F5D4->GetState() <= 2) {
+            lbl_8087F5D4->fn_804C35F0(3);
         }
         mMapTime = 30;
         break;
@@ -535,8 +532,8 @@ void D2AMpMenuLobby::LoopExecute() {
     }
     case 7:
         lbl_8087F5C8++;
-        if ((unsigned int)lbl_8087F5C8 % 5 == 0 && lbl_8087F5D4 != 0 && lbl_8087F5D4->mUnk94 != 4) {
-            fn_804C35F0(lbl_8087F5D4, 8);
+        if ((unsigned int)lbl_8087F5C8 % 5 == 0 && lbl_8087F5D4 != 0 && lbl_8087F5D4->GetState() != 4) {
+            lbl_8087F5D4->fn_804C35F0(8);
         }
         break;
     case 8:
@@ -576,8 +573,8 @@ int D2AMpMenuLobby::fn_804BE330(int count) {
     if (result == 0 && lbl_8087F5D4 != 0 && (lbl_8087F610->GetUnk508() == -1 || lbl_8087F610->GetUnk508() > 90) &&
         (lbl_8087F588->mUnk4C == 0 || fn_804AC734(lbl_8087F588)) && Config::instance_->mUnk48C.fn_801231D0(0x34) && (mState == 4 || mState == 6)) {
         fn_80117228(10);
-        fn_804C35F0(lbl_8087F5D4, 1);
-        fn_804C38C0(lbl_8087F5D4, 0);
+        lbl_8087F5D4->fn_804C35F0(1);
+        lbl_8087F5D4->fn_804C38C0(0);
     }
     return result;
 }
@@ -625,7 +622,7 @@ inline void D2AMpMenuLobby::LeaveBrokenSession() {
         fn_80117228(6);
         fn_804BC628(10);
         if (lbl_8087F5D4 != 0) {
-            fn_804C35F0(lbl_8087F5D4, 3);
+            lbl_8087F5D4->fn_804C35F0(3);
         }
     }
 }

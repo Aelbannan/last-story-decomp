@@ -13,18 +13,28 @@ namespace gmk {
 // One row of "/database/gimmick/%s_se.csv", filled by 0x803EE7FC. sizeof 0x4C (0x803EEB38).
 struct SeTable {
     SeTable();
-    ~SeTable();  // 0x803EDF7C
+    ~SeTable() {}  // 0x803EDF7C
 
-    int mUnk00;                           // +0x00
-    int mUnk04;                           // +0x04
-    int mUnk08;                           // +0x08
-    int mUnk0C;                           // +0x0C
-    atn::static_string<32, char> mUnk10;  // +0x10
-    atn::Vector3 mUnk30;                  // +0x30
-    float mUnk3C;                         // +0x3C
-    int mUnk40;                           // +0x40, hash
-    int mUnk44;                           // +0x44, flag bits
-    int mUnk48;                           // +0x48
+    // Bits of mFlags, tested in 0x803F1508. The names are descriptive.
+    enum Flag {
+        FLAG_2D = 0x1,          // without a position
+        FLAG_LOOP = 0x2,        // stopped with the state
+        FLAG_FADE_IN = 0x4,
+        FLAG_PITCH_UP = 0x8,
+        FLAG_PITCH_DOWN = 0x10,
+        FLAG_KEEP = 0x20        // goes on in the next state
+    };
+
+    int mGimmickId;                       // +0x00
+    int mOldState;                        // +0x04, only after this state, 0 for all
+    int mState;                           // +0x08
+    int mFrame;                           // +0x0C, frame of the state in which the sound starts
+    atn::static_string<32, char> mName;   // +0x10, sound
+    atn::Vector3 mOffset;                 // +0x30
+    float mVolume;                        // +0x3C
+    unsigned int mNodeCrc;                // +0x40, CRC of the node name
+    unsigned int mFlags;                  // +0x44, Flag
+    unsigned int mDistance;               // +0x48, argument of SoundHandle::fn_800CB6B0
 };
 
 }  // namespace gmk
@@ -42,9 +52,13 @@ public:
 
     static GimmickManager* SetTask(atn::Task* parent);     // 0x803EDFBC, creates and returns instance_
     void Start(const atn::Task* parent);                   // 0x803EE374
+    void fn_803EE3F0(GimmickCommon* gimmick);              // 0x803EE3F0, adds it to the list
+    void fn_803EE41C(GimmickCommon* gimmick);              // 0x803EE41C, removes it from the list
+    atn::MindowsFolder* fn_803EEE44(int kind);             // 0x803EEE44, debug-menu folder of a gimmick kind
     void LoadSeTable(int arg0, int arg1, int arg2);     // 0x803EE5AC
 
     static GimmickManager* GetInstance() { return instance_; }  // 0x80279790, descriptive name
+    const atn::SimpleVector<gmk::SeTable>& GetSeTable() const { return mSeTable; }  // inlined in 0x803F1508, descriptive
     GimmickCommon* GetHead() const { return mHead; }  // 0x80279788, inlined in 0x802EB1F4, name unknown
 
     static GimmickManager* instance_;  // 0x8087F4A0

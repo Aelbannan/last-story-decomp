@@ -250,7 +250,7 @@ public:
     Unk008& fn_8008D784() { return mUnk008; }                  // 0x8008D784
     AABB fn_80095300() const;                                  // 0x80095300: bounding box
     // 0x800954DC: texture that is projected onto the materials
-    void fn_800954DC(Texture* texture, const Vector2& position, float scale);
+    void fn_800954DC(Texture* texture, Vector2 position, float scale);
     void fn_80095750(const char* name, CompositeIntensityTintMulti* compositor);  // 0x80095750: adds a texture
     Texture* fn_80095B08(const std::string& name);             // 0x80095B08: texture from mTextureOverrides
     void fn_80095CD0();                                        // 0x80095CD0: animates the materials

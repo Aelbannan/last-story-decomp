@@ -119,9 +119,6 @@ void fn_8050E098(MP::PacketPackMP* pack, int target, int messageId, const atn::n
                  int reliable);
 void fn_8050DDE0(MP::PacketPackMP* pack, int target, int);
 void fn_8050DE38(MP::PacketPackMP* pack);
-void fn_804BA350(MP::D2AMpMenuFriendRoom* menu, int);
-void fn_804B691C(MP::D2AMpMenuCockpit* menu);
-void fn_804B67E4(MP::D2AMpMenuCockpit* menu, int no);
 int fn_8005C220(atn::Unk8087EEA8* device, int a, int b);
 
 char* fn_800DC97C(int value, char* text, int base);
@@ -136,8 +133,6 @@ void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attack
                  unsigned int flags, const SkillOption* option, int, int);  // applies the damage of a skill
 void fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* attacker, CharaTask* target,
                  unsigned int flags);  // applies the effect of an item
-void fn_804B6204(MP::D2AMpMenuCockpit* menu, int time);
-void fn_804B671C(MP::D2AMpMenuCockpit* menu, int score, int side);
 
 
 MP::D2AMpMenuResult* fn_804C566C(atn::Task* parent);  // creates lbl_8087F5E4
@@ -156,10 +151,7 @@ void fn_804ACE68(MP::D2ACommonDialog* dialog);
 void fn_804ACD10(MP::D2ACommonDialog* dialog);
 void fn_804AD1EC(MP::D2ACommonDialog* dialog, const wchar_t* text);
 void fn_8050DE60(MP::PacketPackMP* pack);
-void fn_804B6944(MP::D2AMpMenuCockpit* menu);
 void fn_804B9D40(atn::Task* menu);
-void fn_804BBB60(MP::D2AMpMenuFriendRoom* menu);
-void fn_804C5638(MP::D2AMpMenuMessageList* menu);
 void fn_804C8740(MP::D2AMpMenuResult* menu);
 int fn_804AC734(const MP::D2ACommonDialog* dialog);
 void fn_80364E7C(ChannelMenu* menu, int);
@@ -167,9 +159,7 @@ void fn_8036503C(ChannelMenu* menu);
 void fn_80365320(ChannelMenu* menu);
 void fn_80505DD4(atn::Task* parent);
 void fn_8037EF30(GameCamera* camera, int a, int b, float c);
-void fn_804B50C0(MP::D2AMpMenuCockpit* menu, int state);
 int fn_8050E61C(int type);
-void fn_804C35F0(MP::D2AMpMenuMessageList* menu, int);
 
 // Functions of this file that are not written yet.
 
@@ -1142,19 +1132,19 @@ void Manager2::LoopExecute() {
         }
         if (mErrorNextState == 22) {
             if (fn_804D16D8() != 0) {
-                fn_804B6944(fn_804D16D8());
+                fn_804D16D8()->fn_804B6944();
             }
             if (fn_804D5FB4() != 0) {
                 fn_804B9D40(fn_804D5FB4());
             }
             if (fn_804D5FBC() != 0) {
-                fn_804BBB60(fn_804D5FBC());
+                fn_804D5FBC()->fn_804BBB60();
             }
             if (fn_804D5FC4() != 0) {
                 fn_804D5FC4()->fn_804C2F98();
             }
             if (fn_804D5FCC() != 0) {
-                fn_804C5638(fn_804D5FCC());
+                fn_804D5FCC()->fn_804C5638();
             }
             if (fn_804D5FD4() != 0) {
                 fn_804C8740(fn_804D5FD4());
@@ -1453,9 +1443,9 @@ void Manager2::LoopExecute() {
         }
         if (leave && fn_804D1698()->GetUnk25C() == 1) {
             if (friends) {
-                fn_804BA350(fn_804D5FBC(), 1);
+                fn_804D5FBC()->fn_804BA350(1);
             } else {
-                fn_804BA350(fn_804D5FBC(), 9);
+                fn_804D5FBC()->fn_804BA350(9);
             }
         }
         break;
@@ -1775,8 +1765,8 @@ void Manager2::LoopExecute() {
                 mState = 29;
                 fn_804D16D0()->fn_804AF520(16);
                 fn_804D16D8()->SetTaskPause(0);
-                fn_804B50C0(fn_804D16D8(), 1);
-                fn_804B6204(fn_804D16D8(), mRule.mUnk564);
+                fn_804D16D8()->fn_804B50C0(1);
+                fn_804D16D8()->fn_804B6204(mRule.mUnk564);
                 fn_804D1698();
                 fn_8050E098(getCryptInstance(), -1, 0x1045, 0, 1);
                 fn_804D1698();
@@ -2040,11 +2030,11 @@ void Manager2::LoopExecute() {
                 SetUnk50C(4);
                 fn_804D5FD4()->SetUnk104(1);
                 mUnk99A0 = 450;
-                fn_804B50C0(fn_804D16D8(), 3);
+                fn_804D16D8()->fn_804B50C0(3);
             }
             fn_804DA39C();
             if (fn_804D5FCC() != 0 && !fn_804D5FCC()->fn_804D65B0()) {
-                fn_804C35F0(fn_804D5FCC(), 3);
+                fn_804D5FCC()->fn_804C35F0(3);
             }
             SetUnk99B8(150);
             break;
@@ -2143,8 +2133,8 @@ void Manager2::LoopExecute() {
     }
     case 31:
         mState = 33;
-        fn_804B50C0(fn_804D16D8(), 4);
-        fn_804B691C(fn_804D16D8());
+        fn_804D16D8()->fn_804B50C0(4);
+        fn_804D16D8()->fn_804B691C();
         fn_804D16D8()->SetTaskPause(1);
         break;
     case 33:
@@ -2531,13 +2521,13 @@ void Manager2::fn_804DA3F8() {
 
 void Manager2::fn_804DA47C() {
     if (lbl_8087F5A8 != 0) {
-        fn_804B691C(lbl_8087F5A8);
+        lbl_8087F5A8->fn_804B691C();
     }
 }
 
 void Manager2::fn_804DA490(int no) {
     if (lbl_8087F5A8 != 0) {
-        fn_804B67E4(lbl_8087F5A8, no);
+        lbl_8087F5A8->fn_804B67E4(no);
     }
 }
 
@@ -4132,7 +4122,7 @@ void Manager2::fn_804E5BC8() {
         }
     }
     if (mGameInfo != 0) {
-        fn_804B6204(lbl_8087F5A8, time);
+        lbl_8087F5A8->fn_804B6204(time);
         if (mMode540 != GAME_MODE_RAID && mUnk50C == 0 && mState.mState != 31) {
             int score2 = 0;
             int score1 = 0;
@@ -4146,8 +4136,8 @@ void Manager2::fn_804E5BC8() {
                     }
                 }
             }
-            fn_804B671C(lbl_8087F5A8, score2, 0);
-            fn_804B671C(lbl_8087F5A8, score1, 1);
+            lbl_8087F5A8->fn_804B671C(score2, 0);
+            lbl_8087F5A8->fn_804B671C(score1, 1);
         }
     }
     fn_804E4EB4();
@@ -4188,7 +4178,7 @@ void Manager2::fn_804E651C() {
     if ((schedule & 8) == 8) {
         fn_804E6DD4();
     }
-    if (lbl_8087F5D4 != 0 && lbl_8087F5D4->mUnk94 == 4) {
+    if (lbl_8087F5D4 != 0 && lbl_8087F5D4->GetState() == 4) {
         CharaTask* chara = player->mChara;
         if (chara != 0 && !chara->mUnk12A7_40) {
             bool hidden = chara->mUnk12A4_80 && chara->mUnkC48 != 0;
@@ -7266,8 +7256,8 @@ void fn_804F4F68() {
     lbl_8087F610->mState = 29;
     lbl_8087F59C->fn_804AF520(16);
     lbl_8087F5A8->SetTaskPause(0);
-    fn_804B50C0(lbl_8087F5A8, 1);
-    fn_804B6204(lbl_8087F5A8, lbl_8087F610->mRule.mUnk564);
+    lbl_8087F5A8->fn_804B50C0(1);
+    lbl_8087F5A8->fn_804B6204(lbl_8087F610->mRule.mUnk564);
 }
 
 // Message 0x1046: a player asks for the time.
@@ -8108,8 +8098,8 @@ void StateMachine::fn_804FB224(int state) {
 
 // Shows an error and goes to another state afterwards.
 void Manager2::fn_804FB474(int message, int nextState) {
-    if (lbl_8087F628->GetUnk25C() == 1 && lbl_8087F5B8 != 0 && lbl_8087F5B8->mUnk88 == 8) {
-        fn_804BA350(lbl_8087F5B8, 9);
+    if (lbl_8087F628->GetUnk25C() == 1 && lbl_8087F5B8 != 0 && lbl_8087F5B8->GetState() == 8) {
+        lbl_8087F5B8->fn_804BA350(9);
     }
     mUnk9750 = -1;
     if (message == -2) {

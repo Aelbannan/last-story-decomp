@@ -8,42 +8,80 @@
 
 namespace MP {
 
-// sizeof 0x110. Creator 0x804B9D44, constructor 0x804B9DAC, destructor 0x804BA088, vtable 0x80790C08.
-// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// List of the rooms of the friends: opens an own room or enters one. sizeof 0x110 (0x804B9D44). The class name is from
+// RTTI; member names are descriptive, method names are unknown and keep their address.
 class D2AMpMenuFriendRoom : public atn::Task {
 public:
-    explicit D2AMpMenuFriendRoom(atn::Task* parent);
-    virtual ~D2AMpMenuFriendRoom();  // slot 0, 0x804BA088
-    virtual bool Query();            // slot 1, 0x804BA138
-    virtual void LoopExecute();      // slot 2, 0x804BA82C
-    virtual void Draw();             // slot 3, 0x804BAFAC
-    virtual void Slot5();            // slot 5, 0x804BA824
-    virtual void Slot6();            // slot 6, 0x804BA828
+    static D2AMpMenuFriendRoom* fn_804B9D44(atn::Task* parent);  // 0x804B9D44: creates the instance when needed
 
-    atn::D2A_Task* mUnk48;                          // +0x48, 0x804B9E24
-    atn::D2A_Task* mUnk4C;                          // +0x4C, /data/d2anime/online_groupselect_base.d2a
-    atn::D2A_Task* mUnk50[10];                      // +0x50, /data/d2anime/online_groupselect_list.d2a
-    atn::D2A_Task* mUnk78;                          // +0x78, /data/d2anime/online_info_back.d2a
-    atn::D2A_Task* mUnk7C;                          // +0x7C, /data/d2anime/online_info_cancel.d2a
-    atn::D2A_Task* mUnk80;                          // +0x80, /data/d2anime/scroll_bar.d2a
-    atn::D2A_Task* mUnk84;                          // +0x84, /data/d2anime/online_connect_base.d2a
-    int mUnk88;                                     // +0x88, 0x804B9DD0, compared with 8 at 0x804FB4B0
-    int mUnk8C;                                     // +0x8C, 0x804B9DEC
-    unsigned char mUnk90[0x4];                      // +0x90, unknown
-    unsigned int mUnk94;                            // +0x94, 0x804B9DF0, bit flags
-    unsigned char mUnk98[0x8];                      // +0x98, unknown
-    int mUnkA0;                                     // +0xA0, 0x804B9DF4
-    int mUnkA4;                                     // +0xA4, 0x804B9DF8
-    int mUnkA8;                                     // +0xA8, 0x804B9DFC
-    int mUnkAC;                                     // +0xAC, 0x804B9E00
-    unsigned char mUnkB0[0x4];                      // +0xB0, unknown
-    int mUnkB4;                                     // +0xB4, 0x804B9E04
-    atn::D2A_TaskGroup<atn::D2A_Task*, 16> mUnkB8;  // +0xB8, capacity checked at 0x804B9FAC
-    std::vector<int> mUnkFC;                        // +0xFC, destroyed at 0x804BA0FC, 4-byte elements
-    int mUnk108;                                    // +0x108, 0x804B9E18
-    unsigned char mUnk10C[0x4];                     // +0x10C, unknown
+    explicit D2AMpMenuFriendRoom(atn::Task* parent);  // 0x804B9DAC
+    virtual ~D2AMpMenuFriendRoom();                   // slot 0, 0x804BA088
+    virtual bool Query();                             // slot 1, 0x804BA138
+    virtual void LoopExecute();                       // slot 2, 0x804BA82C
+    virtual void Draw();                              // slot 3, 0x804BAFAC
+    virtual void Slot5();                             // slot 5, 0x804BA824
+    virtual void Slot6();                             // slot 6, 0x804BA828
+
+    // Values of mState. The names are descriptive.
+    enum State {
+        STATE_NONE = 0,
+        STATE_START = 1,
+        STATE_LIST = 2,
+        STATE_CLOSE = 4,
+        STATE_END = 5,
+        STATE_WAIT = 6,
+        STATE_LOBBY = 7,
+        STATE_CONNECT = 8,  // opens or enters a room
+        STATE_CONNECT_END = 9,
+        STATE_QUIT = 10
+    };
+
+    void fn_804BA350(int state);     // 0x804BA350: next state
+    void fn_804BA970();              // 0x804BA970: input of the list
+    void fn_804BB10C();              // 0x804BB10C: draws the list
+    void fn_804BB2CC(int isUpdate);  // 0x804BB2CC: fills the lines of the list, after it has read the friends again
+    void fn_804BBB60();              // 0x804BBB60: hides everything
+
+    // The names are descriptive.
+    int GetState() const { return mState; }           // inlined in 0x804B0F58 and 0x804FB460
+    int IsCanceled() const { return mCanceled; }      // inlined in 0x804B0F58
+
+private:
+    enum {
+        ROW_NUM = 10
+    };
+
+    int GetInput(int count);
+    void LeaveState();
+    void UpdateStart();
+    void ReadFriends();
+
+    atn::D2A_Task* mLogo;                             // +0x48, online_groupselect_logo.d2a
+    atn::D2A_Task* mBase;                             // +0x4C, online_groupselect_base.d2a
+    atn::D2A_Task* mList[ROW_NUM];                    // +0x50, online_groupselect_list.d2a
+    atn::D2A_Task* mInfoBack;                         // +0x78, online_info_back.d2a
+    atn::D2A_Task* mInfoCancel;                       // +0x7C, online_info_cancel.d2a
+    atn::D2A_Task* mScrollBar;                        // +0x80, scroll_bar.d2a
+    atn::D2A_Task* mConnect;                          // +0x84, online_connect_base.d2a
+    int mState;                                       // +0x88
+    int mPrevState;                                   // +0x8C
+    int mUnk90;                                       // +0x90, never used
+    int mTop;                                         // +0x94, number of friends above the window
+    int mUnk98[2];                                    // +0x98, never used
+    int mCanceled;                                    // +0xA0, the player has left the list
+    int mUnkA4;                                       // +0xA4, only cleared
+    int mUnkA8;                                       // +0xA8, only cleared
+    int mCursor;                                      // +0xAC, 0 for the own room
+    int mUnkB0;                                       // +0xB0, never used
+    int mRoomNum;                                     // +0xB4, number of friends with a state
+    atn::D2A_TaskGroup<atn::D2A_Task*, 16> mLayouts;  // +0xB8
+    std::vector<int> mFriends;                        // +0xFC, numbers for atn::net::UserData
+    int mUpdateTime;                                  // +0x108, frames until the friends are read again
+    int mUnk10C;                                      // +0x10C, never used
 };
 
 }  // namespace MP
+
+extern MP::D2AMpMenuFriendRoom* lbl_8087F5B8;
 
 #endif  // MP_D2AMPMENUFRIENDROOM_H

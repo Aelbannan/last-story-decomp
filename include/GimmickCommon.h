@@ -23,6 +23,10 @@ namespace db {
 struct Skill;
 }  // namespace db
 
+namespace gs {
+struct GimmickPoint;
+}  // namespace gs
+
 // Argument of Slot15, cleared and given a damage value by gmk::LandMine (0x80421048). sizeof 0x30.
 // The name is descriptive.
 struct GimmickDamageParam {
@@ -79,6 +83,7 @@ public:
     virtual void Slot26(int state);                             // slot 26 0x803EDAF0, set the state directly
 
     static GimmickCommon* SetTask(atn::Task* parent, int id, int no);  // 0x803EC16C, creates the gimmick class for id
+    static GimmickCommon* fn_803EC374(atn::Task* parent, const gs::GimmickPoint* point);  // the same for a scene point
 
     void SetPosition(const atn::Vector3& position) { mPosition = position; }  // 0x80498EAC
     // Weak functions in the game, the names are descriptive.
@@ -104,13 +109,14 @@ public:
     int CheckCommonState();                               // 0x803EC91C, loads and parses the CSV file; 0 once done
     void MakeNameKey(char* buf);                          // 0x803EC758
     void Update(atn::Model& model, int calcMatrix);       // 0x803ED0D4, writes the gimmick transform to the model
+    void fn_803ECBD4(atn::ModelBase& model, int calcMatrix);  // the same for a model without motions
     void fn_803EC7A0(atn::Model* model, atn::CsvTab* csv);  // reads the model attribute columns
-    void fn_803ECBD4(atn::ModelBase* model, int calcMatrix);  // the same as Update for a model without motions
-    void fn_803ED610(atn::ModelBase* model);              // the same as 0x803ED774 for a model without motions
     void fn_803ED5D0(atn::Model* model);                  // advances the motion and its motion commands
+    void fn_803ED610(atn::ModelBase* model);              // the same for a model without motions
     void fn_803ED774(atn::Model* model);                  // draws the model if visible
+    void fn_803ED8D8(GimmickCommon* gimmick);             // appends gimmick to the list that starts here
     void fn_803ED8F4(GimmickCommon* gimmick);             // unlinks gimmick from the list that starts here
-    void fn_803EDB0C(const atn::Texture* lightMap, const atn::Locator* locator);  // 0x803EDB0C
+    void fn_803EDB0C(atn::Texture* lightMap, const atn::Locator* locator);  // 0x803EDB0C
     void fn_803EDB18(atn::ModelBase* model);
     void fn_803EDCF4();                                   // prints the debug name at the gimmick position
 
@@ -129,7 +135,7 @@ public:
     int mVisible;                     // +0x9C
     int mUnkA0;                       // +0xA0, was the task already frozen when Slot10 ran
     int mUnkA4;                       // +0xA4, set by a column of the model line (0x803EC7EC)
-    const atn::Texture* mLightMap;    // +0xA8, set by 0x803EDB0C
+    atn::Texture* mLightMap;          // +0xA8, set by 0x803EDB0C
     const atn::Locator* mLocator;     // +0xAC, set by 0x803EDB0C
     GimmickMotionCommand mMotionCommand;  // +0xB0
     GimmickStateCommand* mStateCommand;   // +0xE4

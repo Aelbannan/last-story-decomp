@@ -129,7 +129,7 @@ bool SwingObject::Query() {
         mState = 1;
         mSwing = &mSwings[0];
         fn_803EDB18(&mModel);
-        fn_803ECBD4(&mModel, 1);
+        fn_803ECBD4(mModel, 1);
         return true;
     }
     return false;
@@ -162,7 +162,7 @@ void SwingObject::LoopExecute() {
         (atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength() > 300.0f * 300.0f) {
         mModel.SetLodNo(MAX(0, mModel.GetLodNum() - 1));
         if (!mUnk394) {
-            fn_803ECBD4(&mModel, 1);
+            fn_803ECBD4(mModel, 1);
             mUnk394 = true;
         }
         return;
@@ -172,7 +172,7 @@ void SwingObject::LoopExecute() {
     if (mNodeMatrices[0] == 0 || mNodeMatrices[1] == 0 || mNodeMatrices[2] == 0) {
         return;
     }
-    fn_803ECBD4(&mModel, 0);
+    fn_803ECBD4(mModel, 0);
     if (mModel.mUnk20F_40) {
         mModel.fn_800902C0(0, atn::Model::MotionCallback());
         mUnk394 = true;
