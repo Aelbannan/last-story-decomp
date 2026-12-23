@@ -129,6 +129,12 @@ public:
         SetRenderState(STATE_TYPE_10, write);
     }
 
+    // Factors of the blending. Inlined in 0x80234CD8, the name is descriptive.
+    void SetBlend(int src, int dst) {
+        SetRenderState(STATE_TYPE_4, src);
+        SetRenderState(STATE_TYPE_5, dst);
+    }
+
     // Weak functions in the game: small functions inline them, large ones call them. The names are descriptive.
     static GraphicsDevice* GetInstance() { return instance_; }            // 0x803D71C4
     int GetWidth() const { return mWidth; }                               // 0x804A9E84

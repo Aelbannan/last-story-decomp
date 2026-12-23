@@ -3,6 +3,7 @@
 #define CONFIG_H
 
 #include "atn/MindowsScopePtr.h"
+#include "atn/Scene.h"
 #include "atn/Vector2.h"
 #include "atn/Vector3.h"
 #include "atn/static_string.h"
@@ -330,7 +331,7 @@ public:
         void fn_801856B8(atn::MindowsFolder* parent);  // adds the menu folder
 
         DialogHeadConfig mHeads[3];      // +0x00, left, right and one without a menu folder
-        unsigned char mUnkA8[4][0x2B4];  // +0xA8, four atn::Scene: left, left dark, right, right dark
+        atn::Scene mScenes[2][2];        // +0xA8, left, left dark, right, right dark; two indices in 0x80226B28
         int mUseWaitMotion;              // +0xB78
         int mUseLipSync;                 // +0xB7C
     };
@@ -344,6 +345,7 @@ public:
 
     // Inline; large functions call the weak copies at 0x800F52F8 and 0x802F0998. The names are descriptive.
     static Config* GetInstance() { return instance_; }
+    int GetUnk07C() const { return mUnk07C; }  // weak at 0x8035FBF8
     const UIConfig& GetUI() const { return mUI; }              // 0x803D6F60, weak
     PlayerConfig& GetPlayer() { return mPlayer; }              // 0x801231B0, weak
     ConfigKeyInput& GetKeyInput() { return mUnk48C; }  // 0x80116BAC

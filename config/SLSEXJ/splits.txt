@@ -1335,7 +1335,7 @@ atn/EffSystem.cpp:
 	.sbss       start:0x8087F360 end:0x8087F378
 	.sdata2     start:0x808830D0 end:0x80883118
 
-unk/unk_80234A8C.cpp:
+atn/EffDraw.cpp:
 	.text       start:0x80234A8C end:0x802371BC
 	.ctors      start:0x8072D314 end:0x8072D318
 	.rodata     start:0x80742F98 end:0x80742FD8
@@ -1739,7 +1739,7 @@ EnemyTrista.cpp:
 	.sdata2     start:0x80885600 end:0x80885670
 
 EnvSeManager.cpp:
-	.text       start:0x8035DF48 end:0x80360B00
+	.text       start:0x8035DF48 end:0x80360B40
 	.rodata     start:0x8074B528 end:0x8074B630
 	.data       start:0x80789CB8 end:0x80789CF0
 	.sdata2     start:0x80885670 end:0x80885690
@@ -2353,7 +2353,7 @@ LastCocoonQuadruped.cpp:
 	.bss        start:0x807C8A58 end:0x807C8A60
 	.sdata2     start:0x80886D60 end:0x80886E88
 
-unk/unk_80468F54.cpp:
+LibraryTask.cpp:
 	.text       start:0x80468F54 end:0x8046BBB0
 	.rodata     start:0x807552E0 end:0x80755608
 	.data       start:0x8078FAB0 end:0x8078FB50

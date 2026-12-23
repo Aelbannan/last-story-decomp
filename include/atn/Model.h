@@ -83,7 +83,7 @@ public:
     void fn_8031F2A4(MotionCallback callback) { mUnk35C = callback; }  // weak at 0x8031F2A4, name unknown
 
     int GetMotionNo(int set) const { return mMotionSets[set].mMotionNo; }  // 0x80139F2C
-    const MotionBuffer* GetMotionBuffers() const { return &mMotionBuffers[0]; }  // 0x80147A00, the name is descriptive
+    MotionBuffer* GetMotionBuffers() { return &mMotionBuffers[0]; }  // 0x80147A00, the name is descriptive
     float GetMotionFrame(int set) const { return mMotionSets[set].mFrame; }
     void SetMotionFrame(int set, float frame) { mMotionSets[set].mFrame = frame; }
     // Has the motion reached its end; a loop never gets to the last frame. Inlined in 0x8015EB2C, the name is descriptive.

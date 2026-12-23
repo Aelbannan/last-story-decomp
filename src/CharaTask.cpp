@@ -159,7 +159,6 @@ int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacke
 int fn_80041A28(int a, const CharaTask* chara, const CharaTask* attacker);
 extern const SkillOption lbl_807C6B90;  // default options
 int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk* node);
-void fn_8007A7BC(atn::LipSyncControl* control, atn::ModelBase* model);
 void fn_8012111C(CharaMotionCommand* command);
 bool fn_802185FC(const char* name);
 bool fn_8021BE98(wchar_t* text, const db::wp::SP* sp);                   // text of a special ability
@@ -3243,7 +3242,7 @@ void CharaTask::Update() {
     } else {
         mModel.mUnk008.mColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
     }
-    fn_8007A7BC(&mLipSyncControl, &mModel);
+    mLipSyncControl.fn_8007A7BC(&mModel);
     if (HasUnkF50()) {
         mPosition = mUnkF50->mPosition;
         mRotation = mUnkF50->mRotation;

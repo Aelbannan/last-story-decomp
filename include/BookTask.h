@@ -2,42 +2,76 @@
 #ifndef BOOKTASK_H
 #define BOOKTASK_H
 
+#include "atn/D2A_Task.h"
 #include "atn/LH_Binary.h"
+#include "atn/SimpleArray.h"
 #include "atn/Task.h"
+#include "atn/Texture.h"
 #include "std/basic_string.h"
 
-namespace atn {
-class D2A_Task;
-}  // namespace atn
-
-// sizeof 0xA0. Creator 0x804699A4, constructor 0x8046A370, destructor 0x8046A5A8, vtable 0x8078FAB0.
-// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// A book of the library. Two pages are shown at a time. sizeof 0xA0 (0x804699A4), constructor 0x8046A370, vtable
+// 0x8078FAB0.
 class BookTask : public atn::Task {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk9C;
+    // Values of mState. The names are descriptive.
+    enum State {
+        STATE_FADE_IN = 0,
+        STATE_READ = 1,
+        STATE_FADE_OUT = 2,
+        STATE_NEXT = 3,
+        STATE_PREVIOUS = 4,
+        STATE_END = 5
+    };
 
-    BookTask(atn::Task* parent, int arg1, int arg2);
-    virtual ~BookTask();         // slot 0, 0x8046A5A8
-    virtual bool Query();        // slot 1, 0x8046A690
-    virtual void LoopExecute();  // slot 2, 0x8046A8A4
-    virtual void Draw();         // slot 3, 0x8046A90C
+    // Index into mLeft and mRight. The names are descriptive.
+    enum Layout { LAYOUT_LIST2 = 0, LAYOUT_LIST = 1, LAYOUT_PICTURE = 2, LAYOUT_MAX = 3 };
 
-    atn::LH_Binary mUnk48;           // +0x48, constructed at 0x8046A3A8
-    atn::D2A_Task* mUnk50;           // +0x50, 0x8046A40C
-    atn::D2A_Task* mUnk54[3];        // +0x54, loop to 3 at 0x8046A43C
-    atn::D2A_Task* mUnk60[3];        // +0x60, loop to 3 at 0x8046A458
-    int mUnk6C;                      // +0x6C, 0x8046A3CC
-    int mUnk70;                      // +0x70, 0x8046A3D8
-    int mUnk74;                      // +0x74, 0x8046A3DC
-    float mUnk78;                    // +0x78, 0x8046A3E0
-    float mUnk7C;                    // +0x7C, 0x8046A3E4
-    int mUnk80;                      // +0x80, 0x8046A3E8
-    int mUnk84;                      // +0x84, 0x8046A3EC
-    std::basic_string<char> mUnk88;  // +0x88, destroyed at 0x8046A644
-    int mUnk94;                      // +0x94, 0x8046A3FC
-    int mUnk98;                      // +0x98, 0x8046A400
-    Unk9C* mUnk9C;                   // +0x9C, 0x8046A404
+    // Line of the text file, a pair of pages. sizeof 0x54, constructor 0x8046BB60, destructor 0x8046A514. The names are
+    // descriptive.
+    struct Page {
+        int mNo;                 // +0x00
+        int mLeftLayout;         // +0x04
+        int mRightLayout;        // +0x08
+        atn::Texture mPicture;   // +0x0C
+        std::wstring mTitle;     // +0x3C, not used
+        std::wstring mText;      // +0x48
+    };
+
+    BookTask(atn::Task* parent, const char* file, const wchar_t* name);  // 0x8046A370
+    virtual ~BookTask();                  // slot 0, 0x8046A5A8
+    virtual bool Query();                 // slot 1, 0x8046A690
+    virtual void LoopExecute();           // slot 2, 0x8046A8A4
+    virtual void Draw();                  // slot 3, 0x8046A90C
+    virtual void ChangeState(int state);  // slot 5, 0x8046A980, name descriptive
+
+    // Inlined in 0x80469494, 0x80469650 and 0x80469C64; the names are descriptive.
+    bool IsEnd() const { return mState == STATE_END; }
+    bool IsClosing() const { return mState == STATE_FADE_OUT || mState == STATE_END; }
+    int GetFlashL() const { return mFlashL; }
+    int GetFlashR() const { return mFlashR; }
+    int GetPage() const { return mPage; }
+    int GetPageNum() const { return mPages.size(); }
+
+private:
+    void UpdateState();                                 // 0x8046A9D0, name descriptive
+    void UpdatePad();                                   // 0x8046ACDC, name descriptive
+    void DrawPages();                                   // 0x8046AE7C, name descriptive
+    void LoadPages(const char* data, unsigned int size);  // 0x8046B798, name descriptive
+
+    atn::LH_Binary mFile;               // +0x48, database/library/%s_xx.u16
+    atn::D2A_Task* mBase;               // +0x50, library_book_base.d2a
+    atn::D2A_Task* mLeft[LAYOUT_MAX];   // +0x54
+    atn::D2A_Task* mRight[LAYOUT_MAX];  // +0x60
+    int mPreviousState;                 // +0x6C
+    int mState;                         // +0x70
+    int mLoadState;                     // +0x74, 0: files loading, 1: pictures loading, 2: ready
+    float mFade;                        // +0x78
+    float mTextFade;                    // +0x7C
+    int mFlashL;                        // +0x80, frames the left arrow still flashes
+    int mFlashR;                        // +0x84
+    std::wstring mName;                 // +0x88
+    int mPage;                          // +0x94
+    atn::SimpleArray<Page> mPages;      // +0x98
 };
 
 #endif  // BOOKTASK_H

@@ -157,6 +157,10 @@ public:
     // Out of line at 0x8008B964, for large functions. The name is descriptive.
     Light* fn_804848C4() const;  // 0x804848C4: first light of mScene, weak; the body is in Event/Manager.cpp
 
+    // Inlined in 0x80234CD8, where both read instance_; the names are descriptive.
+    int GetUnk954() const { return mUnk954; }
+    void SetUnk954(int value) { mUnk954 = value; }
+
     static RenderManager* GetInstance() { return instance_; }
     Scene* fn_804923AC() { return mScene; }  // 0x804923AC, weak in MapPartsArea.cpp
     int GetKind() const { return mKind; }  // 0x8008E2D4, the name is descriptive

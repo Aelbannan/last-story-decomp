@@ -7,8 +7,11 @@
 #include "atn/SimpleArray.h"
 #include "atn/Task.h"
 
+class CharaTask;
+
 namespace Event {
 
+class Actor;
 class DialogHead;
 
 // Window with the texts of an event and the heads of the characters. sizeof 0x1A0 (allocation in 0x802288D0),
@@ -22,6 +25,17 @@ public:
     virtual bool Query();        // slot 1, 0x802296BC
     virtual void LoopExecute();  // slot 2, 0x80229DEC, empty
     virtual void Draw();         // slot 3, 0x80229AC0
+
+    // The names of the parameters are descriptive.
+    void fn_80228AF4(int place, const Actor* actor, int expression, int number, int length, int a);  // 0x80228AF4
+    // Shows the head of a character at this place.
+    void fn_80228AF8(int place, const Actor* actor, int expression, int number, int length, int a);  // 0x80228AF8
+    void fn_80228CA0(int section, const wchar_t* text, int, int, int, int, int, float length, float scale,
+                     int line);                    // 0x80228CA0: writes a line of the text
+    void fn_80228FD8();                            // 0x80228FD8
+    void fn_80229240();                            // 0x80229240
+    CharaTask* fn_8022960C(const Actor* actor);    // 0x8022960C: head that shows this actor, 0 if there is none
+    void fn_802297AC();                            // 0x802297AC
 
 private:
     // The names of the nested types are descriptive.

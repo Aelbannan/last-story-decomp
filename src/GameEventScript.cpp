@@ -91,7 +91,6 @@ void fn_801EB8C0(CrowdManager* manager, int enable);
 EventTable* fn_8020F130();
 const EventInfo* fn_8020F71C(const EventTable* table, int id);
 const db::TreasureBoxParam* fn_8021ECD0(int no);
-void fn_8035E858(EnvSeManager* manager);
 void fn_803B6970(GameTextMessageWindow* window, GameMessage* message, int a, float b);
 void fn_803B6C88(GameTextMessageWindow* window, int a);
 void fn_803B6E04(GameTextMessageWindow* window, GameMessage* message, int a, float b);
@@ -5764,7 +5763,7 @@ void GameEventScript::fn_803A98EC(ExecResult& result, const gs::ScriptCommand* c
                     GameBgm::instance_->ChangeBgm(0, 1.0f, 45, 1, 0);
                 }
                 if (EnvSeManager::instance_ != 0) {
-                    fn_8035E858(EnvSeManager::instance_);
+                    EnvSeManager::instance_->fn_8035E858();
                 }
             }
         }

@@ -141,9 +141,6 @@ int fn_80116E7C(Event::Camera* camera);
 void fn_80239C14(atn::EffectManager* manager);
 void fn_8023A5A8(atn::EffectManager* manager, int a);
 void fn_8023AE34(atn::EffectManager* manager, int a, int b, int c);
-void fn_8035E858(EnvSeManager* manager);
-void fn_803606CC(EnvSeManager* manager, int a, int b, int frame);
-void fn_80360780(EnvSeManager* manager, int enable, int flags, int frame);
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* path, int a, int b, int c);
 void fn_80547A24(NpcManager* manager);
 void fn_80547A88(NpcManager* manager);
@@ -167,8 +164,6 @@ void fn_80218268(int mapType, int mapId, int mapSubId);
 void fn_80239798(atn::Task* parent, int a, int b, int c, int d);
 void fn_8023A678(atn::EffectManager* manager, int num);
 EnemyManager* fn_80334B38(atn::Task* parent);
-void fn_8036097C(EnvSeManager* manager, int mapType, int mapId, int mapSubId, int pointId, GameSaveData* data);
-int fn_80360A2C(EnvSeManager* manager);
 void fn_803B3C10(GameMessageTable* table, const char* path);
 int fn_803B3CA8(GameMessageTable* table);
 unsigned int fn_803CE148();
@@ -214,10 +209,7 @@ int fn_8006A204(atn::FadeColor* fade);
 void fn_800E4278(PlayerTask* player, GameTask* game);
 Unk800EFB78* fn_800EFB78(int id);
 const AiNumbers* fn_8021CF08(int id, int no);
-void fn_8035E7CC(EnvSeManager* manager);
-void fn_80360B00(EnvSeManager* manager);
 void fn_803CE070(GameSoundControl* control);
-void fn_80468F54(atn::Task* parent);
 void fn_80584FE8(atn::Task* parent, int shopType, int a, int b);
 void fn_80586DB4(atn::Task* parent, int a, int b);
 void fn_8058ABF8(atn::Task* parent, int a, int b, int c);
@@ -234,7 +226,6 @@ extern BattleResult* lbl_8087F040;
 extern GameOverTask* lbl_8087F440;
 extern GameSoundControl* lbl_8087F480;
 extern HomeButtonMenu* lbl_8087F4E8;
-extern LibraryTask* lbl_8087F508;
 extern MarketTask* lbl_8087F578;
 extern ShopBuySell* lbl_8087F9C8;
 extern ShopColor* lbl_8087F9D0;
@@ -763,12 +754,12 @@ bool GameTask::Query() {
             }
             atn::Font::instance_->fn_8006D0C8(mOption.mMapType == 1);
             if (EnvSeManager::instance_ != 0) {
-                fn_8036097C(EnvSeManager::instance_, mOption.mMapType, mOption.mMapId, mOption.mMapSubId,
+                EnvSeManager::instance_->fn_8036097C(mOption.mMapType, mOption.mMapId, mOption.mMapSubId,
                             mOption.mPointId, mOption.mSaveData);
             }
         }
     } else if (mUnk10DC == 1) {
-        if (EnvSeManager::instance_ == 0 || !fn_80360A2C(EnvSeManager::instance_)) {
+        if (EnvSeManager::instance_ == 0 || !EnvSeManager::instance_->fn_80360A2C()) {
             mUnk10DC++;
         }
     } else if (mUnk10DC == 2) {
@@ -1077,7 +1068,7 @@ void GameTask::LoopExecute() {
                                                 mNextSceneInfo.mMapSubId);
             }
             if (EnvSeManager::instance_ != 0) {
-                fn_8035E858(EnvSeManager::instance_);
+                EnvSeManager::instance_->fn_8035E858();
             }
             break;
         }
@@ -1224,7 +1215,7 @@ void GameTask::LoopExecute() {
                 fn_80547984(NpcManager::instance_);
             }
             if (EnvSeManager::instance_ != 0) {
-                fn_8036097C(EnvSeManager::instance_, mNextSceneInfo.mMapType, mNextSceneInfo.mMapId,
+                EnvSeManager::instance_->fn_8036097C(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId,
                             mNextSceneInfo.mMapSubId, mNextSceneInfo.mPointId, mNextSceneInfo.mSaveData);
             }
             mNextSceneInfo.mUnk2C = 5;
@@ -1232,7 +1223,7 @@ void GameTask::LoopExecute() {
         }
         case 5:
             if (IsFadeEnd(mFadeCapture) || (mFadeState == 1 && IsFadeEnd(mFadeColor))) {
-                if ((EnvSeManager::instance_ == 0 || !fn_80360A2C(EnvSeManager::instance_)) &&
+                if ((EnvSeManager::instance_ == 0 || !EnvSeManager::instance_->fn_80360A2C()) &&
                     PlayerManager::instance_->GetHead()->IsQueriedTask() &&
                     !fn_800EBE84(PlayerManager::instance_->GetHead()) && !fn_80547B58(NpcManager::instance_)) {
                     if (IsFinishedDungeon(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId)) {
@@ -1486,8 +1477,8 @@ void GameTask::LoopExecute() {
                     atn::SoundManager::instance_->fn_800D0240(2, 1.0f, 0);
                 }
                 if (EnvSeManager::instance_ != 0) {
-                    fn_803606CC(EnvSeManager::instance_, 0, 1, 0);
-                    fn_80360780(EnvSeManager::instance_, 0, 1, 0);
+                    EnvSeManager::instance_->fn_803606CC(0, 1, 0);
+                    EnvSeManager::instance_->fn_80360780(0, 1, 0);
                 }
             }
         }
@@ -2123,9 +2114,9 @@ void GameTask::fn_8036CA60(int pointId) {
                 pointId == 100) {
                 EnvSeManager::instance_->mUnk074 = 3;
             }
-            fn_8035E7CC(EnvSeManager::instance_);
+            EnvSeManager::instance_->Start();
         }
-        fn_80360B00(EnvSeManager::instance_);
+        EnvSeManager::instance_->fn_80360B00();
     }
     if (map->mType == 2 && map->mId == 0x28 && map->mSubId == 4) {
         mGlobalFlag[921] = 1;
@@ -2742,7 +2733,7 @@ void GameTask::fn_8036E994(int arg1, int arg2, int arg3) {
 // 0x8036EA04
 void GameTask::fn_8036EA04() {
     fn_8036EA6C(3);
-    fn_80468F54(this);
+    LibraryTask::SetTask(this);
 }
 
 // 0x8036EA3C

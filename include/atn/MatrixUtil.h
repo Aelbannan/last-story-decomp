@@ -169,6 +169,13 @@ inline Matrix3x4 GetInverse(const Matrix3x4& matrix) {
     return result;
 }
 
+// Inlined in 0x80234CD8, the name is descriptive.
+inline Matrix3x4 GetTranspose(const Matrix3x4& matrix) {
+    Matrix3x4 result(matrix);
+    PSMTXTranspose(result.m, result.m);
+    return result;
+}
+
 inline Vector3 operator*(const Vector3& v, const Matrix3x4& matrix) {  // 0x8010F6FC
     Vector3 result = v;
     result.fn_80011410(matrix);

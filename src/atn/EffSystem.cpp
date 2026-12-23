@@ -1,5 +1,6 @@
 #include "atn/EffSystem.h"
 
+#include "atn/EffDraw.h"
 #include "atn/EffectManager.h"
 #include "atn/Frustum.h"
 #include "atn/MatrixUtil.h"
@@ -26,32 +27,6 @@ void fn_80237C88(atn::eff::NB_LINK** from, atn::eff::NB_LINK** to, atn::eff::NB_
 #define EFF_MIN(a, b) ((a) < (b) ? (a) : (b))
 // The larger one of two values. The game computes the arguments again for the result.
 #define EFF_MAX(a, b) ((a) > (b) ? (a) : (b))
-
-namespace atn {
-namespace eff {
-
-// Corner of a rectangle or of a trail, sizeof 0x14. The name is descriptive.
-struct Vertex {
-    Vector3 mPosition;  // +0x00
-    float mU;           // +0x0C
-    float mV;           // +0x10
-};
-
-}  // namespace eff
-}  // namespace atn
-
-// Drawing lists of the effects, in the next source file.
-extern "C" {
-// Reserves vertices, 0 if there are not enough left.
-atn::eff::Vertex* fn_80234C84(int num);
-// Adds a strip of vertices.
-void fn_80236B84(int num, const atn::eff::Vertex* vertices, atn::Texture* texture, atn::Texture* texture2,
-                 const atn::Color* color,
-                 unsigned int flags, float arg6, int billboard, const atn::Matrix3x4* view, const atn::Scene* scene);
-// Adds a model.
-void fn_80236FFC(const atn::Matrix3x4* matrix, atn::ModelBase* model, const atn::Color* color, unsigned int flags,
-                 const float* arg4, const atn::Matrix3x4* view, const atn::Scene* scene);
-}
 
 namespace atn {
 namespace eff {
@@ -168,7 +143,7 @@ int fn_8022D790(Vector4* rect, const EffectEntry* entry, int time, int life, int
 void fn_8022C9C8(const Locator* locator, const Matrix3x4* local, Matrix3x4* matrix, Vector3* position,
                  unsigned int flags);
 void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, const Matrix3x4* inverseView,
-                 const Scene* scene);
+                 Scene* scene);
 int fn_80230780(const EffectSub* sub, Emitter* emitter, const EffectParam* param, NB_PTCL* particle, float time);
 void fn_80230F3C(Emitter* emitter, NB_PTCL* particle);
 void fn_80231508(NB_PTCL* particle);
@@ -530,7 +505,7 @@ void NB_EFF_DIRECTOR::fn_8022D478(int arg1) {
         Sphere sphere;
         sphere.mCenter = emitter->mPosition;
         sphere.mRadius = emitter->mUnkCC;
-        const Scene* scene = RenderManager::instance_->mScene;
+        Scene* scene = RenderManager::instance_->mScene;
         Sphere sceneSphere;
         if (RenderManager::instance_->mKind == 4) {
             scene = RenderManager::instance_->fn_800C122C(sceneSphere);
@@ -658,7 +633,7 @@ int NB_EFF_DIRECTOR::fn_8022DA70(const EffectSub* sub, Emitter* emitter, const E
 
 // 0x8022DD1C: puts a particle into the drawing lists.
 void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, const Matrix3x4* inverseView,
-                 const Scene* scene) {
+                 Scene* scene) {
     const EffectParam* param = emitter->mParam;
     if ((param->mUnk25C & 2) != 0) {
         Vector3 distance = GetTranslation(*inverseView) - particle->mPosition;

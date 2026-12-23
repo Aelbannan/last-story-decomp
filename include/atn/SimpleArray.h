@@ -32,7 +32,19 @@ public:
     }
 
     // Inlined twice in 0x80183D00; the old elements are not kept. The name is descriptive.
-    void Create(unsigned int size, MemoryTag tag = MEMORY_TAG_0) {
+    // The version without a tag is a function of its own at 0x8035FC10.
+    void Create(unsigned int size) {
+        if (mData != 0) {
+            delete[] mData;
+        }
+        mSize = size;
+        if (mSize != 0) {
+            mData = new (MEMORY_TAG_0, "", "", 0) T[mSize];
+        } else {
+            mData = 0;
+        }
+    }
+    void Create(unsigned int size, MemoryTag tag) {
         if (mData != 0) {
             delete[] mData;
         }

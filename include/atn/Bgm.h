@@ -25,6 +25,10 @@ public:
     bool HasFlag(unsigned int flag) const { return (mUnk10 & flag) == flag; }
     void ClearFlag(unsigned int flag) { mUnk10 &= ~flag; }
 
+    // Inlined in 0x8035ECCC; the names are descriptive.
+    void SetVolume(float volume, int frame) { mUnk08.SetVolume(volume, frame); }
+    void SetLpf(float value, int frame) { mUnk08.fn_800CB69C(value, frame); }
+
     int mUnk04;          // +0x04: 1 while the stream is being prepared (0x8004B0E4)
     SoundHandle mUnk08;  // +0x08
     int mUnk0C;          // +0x0C: second argument of 0x800CFDA0

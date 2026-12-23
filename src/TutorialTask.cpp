@@ -33,8 +33,6 @@
 
 extern "C" {
 int fn_80097E80(atn::Model* model, int a);  // updates the motions; have the nodes changed
-void fn_803606CC(EnvSeManager* manager, int, int, int frame);
-void fn_80360780(EnvSeManager* manager, int, int, int frame);
 void fn_8037529C(GameTask* game, int a, int color, int b, int c, int frame);  // starts a fade
 }
 
@@ -187,8 +185,8 @@ void TutorialTask::fn_805BA938() {
         mPages[mPage].mMovieLayout->GetVars().SetVariablePos("basePoint", rect.mField10, 4);
         if (atn::SoundManager::instance_ != 0 && atn::SoundManager::instance_->fn_800D089C(1, 0) > 0 &&
             EnvSeManager::instance_ != 0) {
-            fn_803606CC(EnvSeManager::instance_, 0, 8, 15);
-            fn_80360780(EnvSeManager::instance_, 0, 8, 15);
+            EnvSeManager::instance_->fn_803606CC(0, 8, 15);
+            EnvSeManager::instance_->fn_80360780(0, 8, 15);
         }
         lbl_8087F4E8->mField04.mField84 = 0;
     }
@@ -434,8 +432,8 @@ void TutorialTask::fn_805BBD80() {
             mPages[mPage].mMovieLayout->FreezeTask();
         }
         if (EnvSeManager::instance_ != 0) {
-            fn_803606CC(EnvSeManager::instance_, 1, 8, 15);
-            fn_80360780(EnvSeManager::instance_, 1, 8, 15);
+            EnvSeManager::instance_->fn_803606CC(1, 8, 15);
+            EnvSeManager::instance_->fn_80360780(1, 8, 15);
         }
     }
     mPage++;

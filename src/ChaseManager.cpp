@@ -21,7 +21,6 @@ extern "C" {
 f32 PSVECSquareMag(const Vec* v);
 
 void fn_8023A098(atn::EffectManager* manager, const atn::Task* owner, int group, unsigned int flags);
-void fn_80360780(EnvSeManager* manager, int enable, int flags, int frame);
 }
 
 ChaseManager* ChaseManager::sInstance;
@@ -137,7 +136,7 @@ ChaseManager::~ChaseManager() {
         PlayerManager::instance_->GetHead()->fn_8014C228();
     }
     if (EnvSeManager::instance_ != 0) {
-        fn_80360780(EnvSeManager::instance_, 1, 8, 60);
+        EnvSeManager::instance_->fn_80360780(1, 8, 60);
     }
 }
 
@@ -150,7 +149,7 @@ void ChaseManager::Start() {
         }
     }
     if (EnvSeManager::instance_ != 0) {
-        fn_80360780(EnvSeManager::instance_, 0, 8, 60);
+        EnvSeManager::instance_->fn_80360780(0, 8, 60);
     }
 }
 
@@ -195,7 +194,7 @@ void ChaseManager::End() {
         PlayerManager::instance_->GetHead()->fn_8014C228();
     }
     if (EnvSeManager::instance_ != 0) {
-        fn_80360780(EnvSeManager::instance_, 1, 8, 60);
+        EnvSeManager::instance_->fn_80360780(1, 8, 60);
     }
 }
 

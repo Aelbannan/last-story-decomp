@@ -82,8 +82,6 @@ void fn_8010D98C();
 void fn_800D94F8(atn::Task* task);
 void fn_8059C330(SkillEffectManager* manager, int);
 void fn_8023A60C(atn::EffectManager* manager, int);
-void fn_80360780(EnvSeManager* manager, int clear, unsigned int bits, int frame);
-void fn_803606CC(EnvSeManager* manager, int clear, unsigned int bits, int frame);
 void fn_800DAA3C(Unk8087F008*, int);
 void fn_8007A154(LightList* list, int index);
 void fn_8054FAD8(Event::Sequence* sequence);
@@ -1297,8 +1295,8 @@ void Manager::fn_80483E94(int changeBgm) {
         atn::SoundManager::instance_->StopCategory(3, 60, 0);
     }
     if (EnvSeManager::instance_ != 0) {
-        fn_80360780(EnvSeManager::instance_, 1, 4, 60);
-        fn_803606CC(EnvSeManager::instance_, 1, 4, 60);
+        EnvSeManager::instance_->fn_80360780(1, 4, 60);
+        EnvSeManager::instance_->fn_803606CC(1, 4, 60);
     }
     if (ColliAttrManager::instance_ != 0 && ColliAttrManager::instance_->mEnableSe == 0) {
         ColliAttrManager::instance_->mEnableSe = 1;
@@ -1756,13 +1754,13 @@ void Manager::fn_804881B8(Sequence* sequence, const char* name, float volume, in
     }
     if ((flags & 2) == 0 && envSe != 0) {
         if (EnvSeManager::instance_ != 0) {
-            fn_80360780(EnvSeManager::instance_, 0, 4, frame);
+            EnvSeManager::instance_->fn_80360780(0, 4, frame);
         }
         flags |= 2;
     }
     if ((flags & 4) == 0 && envSe2 != 0) {
         if (EnvSeManager::instance_ != 0) {
-            fn_803606CC(EnvSeManager::instance_, 0, 4, frame);
+            EnvSeManager::instance_->fn_803606CC(0, 4, frame);
         }
         flags |= 4;
     }
@@ -1821,10 +1819,10 @@ void Manager::fn_80488534(Sequence* sequence, int frame) {
         GameBgm::instance_->fn_8037D3E8(0, 4, frame);
     }
     if ((flags & 2) != 0 && EnvSeManager::instance_ != 0) {
-        fn_80360780(EnvSeManager::instance_, 1, 4, frame);
+        EnvSeManager::instance_->fn_80360780(1, 4, frame);
     }
     if ((flags & 4) != 0 && EnvSeManager::instance_ != 0) {
-        fn_803606CC(EnvSeManager::instance_, 1, 4, frame);
+        EnvSeManager::instance_->fn_803606CC(1, 4, frame);
     }
     if ((flags & 8) != 0) {
         if (ColliAttrManager::instance_ != 0) {

@@ -2,6 +2,8 @@
 #ifndef ENVSEMANAGER_H
 #define ENVSEMANAGER_H
 
+#include "atn/Bgm.h"
+#include "atn/ColliBox.h"
 #include "atn/LH_Binary.h"
 #include "atn/Matrix3x4.h"
 #include "atn/MindowsScopePtr.h"
@@ -10,14 +12,21 @@
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 
+#include <string.h>
+
 class EnvSeBase;
+class EnvSePoint;
+struct GameSaveData;
+
+namespace db {
+struct LoadingEnvSe;
+}
 
 namespace atn {
-class Bgm;
 class Csv;
 }
 
-// One sound of the csv file, sizeof 0x58 (constructor inlined in 0x8035FCB4). The names
+// Settings of a sound in the csv file, sizeof 0x54 (constructor inlined in 0x8035FCB4 and 0x8035FDE4). The names
 // EnvSeParam and ENVSE_TYPE are in the RSO; that they name these types is inferred.
 struct EnvSeParam {
     // Set by the constructors of the classes and used as index into the names "Point", "Line", "Sphere",
@@ -31,6 +40,21 @@ struct EnvSeParam {
         ENV_SE_TYPE_AREA = 5,
         ENV_SE_TYPE_NONE = 6
     };
+
+    explicit EnvSeParam(int type)
+        : mType(type),
+          mSoundId(0),
+          mVolume(1.0f),
+          mPosition(0.0f, 0.0f, 0.0f),
+          mDistance(0.0f),
+          mLpf(0.0f),
+          mUnk40(0),
+          mUseFlag(0),
+          mFlagIsGlobal(0),
+          mFlagIndex(0),
+          mFlagValue(0) {
+        memset(mName, 0, sizeof(mName));
+    }
 
     void Load(atn::Csv* csv);  // 0x80360B40, name descriptive
 
@@ -46,17 +70,21 @@ struct EnvSeParam {
     int mFlagIsGlobal;       // +0x48, 1: GameTask::GetGlobalFlag, otherwise GetLocalFlag
     int mFlagIndex;          // +0x4C
     int mFlagValue;          // +0x50, value the flag must have
-    atn::SoundHandle mSound;  // +0x54
 };
 
 // "EnvSeArea" entry of the csv file: a box with its own music, sizeof 0xA8 (constructor 0x8035FDE4, destructor
 // 0x8035E2A0, loaded by 0x80362FA4). It has no RTTI; the name is the tag in the file.
 struct EnvSeArea {
+    EnvSeArea() : mId(0), mSoundId(0), mParam(EnvSeParam::ENV_SE_TYPE_AREA), mActive(0), mReverbParamId(0), mUnkA0(1.0f) {}
+
+    void Load(atn::Csv* csv);                       // 0x80362FA4, name descriptive
+    void CreateMindows(atn::MindowsFolder* parent);  // 0x80363108, name descriptive: folder in the debug menu
+
     int mId;                          // +0x00
-    int mUnk04;                       // +0x04
+    int mSoundId;                     // +0x04, looked up from the name of mParam (0x8035F3D4)
     EnvSeParam mParam;                // +0x08, mType is ENV_SE_TYPE_AREA
-    atn::Vector3 mSize;               // +0x60, half size of the box
-    atn::Matrix3x4 mMatrix;           // +0x6C, rotation about y and centre of the box
+    int mActive;                      // +0x5C, 0 if the game flag of mParam has another value (0x8035EA2C)
+    atn::ColliBoxBound mBox;          // +0x60, half size, rotation about y and centre
     int mReverbParamId;               // +0x9C, "ReverbParamId"
     float mUnkA0;                     // +0xA0, 1.0f
     atn::MindowsScopePtr mMindows;    // +0xA4
@@ -73,15 +101,20 @@ struct EnvSeConnection {
 
 // State of the area music, three copies (0x8035FF94 fills the last one). sizeof 0x40.
 struct EnvSeMusic {
+    EnvSeMusic()
+        : mSoundId(0), mVolume(1.0f), mLpf(0.0f), mUnk2C(0), mReverbParamId(0), mUnk34(1.0f), mFrame(0), mCrossFade(1) {
+        memset(mName, 0, sizeof(mName));
+    }
+
     char mName[0x20];       // +0x00
-    unsigned int mSoundId;  // +0x20
+    int mSoundId;           // +0x20
     float mVolume;          // +0x24
     float mLpf;             // +0x28
     int mUnk2C;             // +0x2C
     int mReverbParamId;     // +0x30
     float mUnk34;           // +0x34, copy of EnvSeArea::mUnkA0
-    int mUnk38;             // +0x38, third argument of 0x8035FF94
-    int mUnk3C;             // +0x3C, fourth argument of 0x8035FF94
+    int mFrame;             // +0x38, frames of the change
+    int mCrossFade;         // +0x3C, start the new music while the old one ends
 };
 
 // Environment sounds, sizeof 0x1B0 (0x8035DF48). Primary vtable 0x80789CB8.
@@ -89,8 +122,11 @@ class EnvSeManager : public atn::Task {
 public:
     // Element of mSounds, sizeof 0x5C (0x8035FCB4). The name is in the RSO; that it names this type is inferred.
     struct EnvSe {
-        EnvSeBase* mTask;   // +0x00
-        EnvSeParam mParam;  // +0x04
+        EnvSe() : mTask(0), mParam(EnvSeParam::ENV_SE_TYPE_NONE) {}
+
+        EnvSeBase* mTask;         // +0x00
+        EnvSeParam mParam;        // +0x04
+        atn::SoundHandle mSound;  // +0x58
     };
 
     explicit EnvSeManager(atn::Task* parent);  // 0x8035DFB8
@@ -100,20 +136,39 @@ public:
     virtual void Draw();                       // slot 3 0x8035E5B8
 
     static EnvSeManager* SetTask(atn::Task* parent);  // 0x8035DF48, creates instance_ when needed
-    bool IsLoading();                                 // 0x8035E730, name descriptive; also parses the file
-    EnvSeBase* FindPoint(int number);                  // 0x8035FF44, name descriptive: counts only the points
-    void SetMusic(int areaId, int arg1, int arg2);   // 0x8035FF94, name descriptive
+    bool IsLoading();                                 // 0x8035E730, also parses the file
+    void Start();                                     // 0x8035E7CC
+    void fn_8035E858();                               // 0x8035E858: fades all sounds and the music out
+    void LoadRequest(const char* name);               // 0x8035F33C, deletes the old sounds
+    EnvSePoint* FindPoint(int number);                  // 0x8035FF44, name descriptive: counts only the points
+    void SetMusic(int areaId, int frame, int crossFade);  // 0x8035FF94, name descriptive
+    void fn_803601E4(int reverbParamId, float arg1);  // 0x803601E4: changes the reverb, the second argument is not used
     int Play(int index);                              // 0x80360230, name descriptive
     void Stop(int index, int fadeFrames);             // 0x80360504, name descriptive
     void UpdatePosition(int index);                   // 0x8036055C, name descriptive
     void UpdateSound(int index);                      // 0x80360574, name descriptive
     void fn_803605EC(float volume, int frame);        // 0x803605EC, sets mUnk188 and mUnk184
+    void fn_803606CC(int clear, unsigned int bits, int frame);  // 0x803606CC, changes mUnk078 and stops the sounds
+    void fn_80360780(int clear, unsigned int bits, int frame);  // 0x80360780, changes mUnk07C and stops or starts the music
     void fn_80360848(int clear, unsigned int bits, int frame);  // 0x80360848, changes mUnk080 and stops or starts the music
+    void fn_803608A4();                               // 0x803608A4, empty; called after a game is loaded
+    void fn_803608A8();                               // 0x803608A8: saves the number of the sound in the global flags
+    // 0x8036097C: chooses the sound of the loading screen and loads its group
+    void fn_8036097C(int mapType, int mapId, int mapSubId, int pointId, GameSaveData* data);
+    int fn_80360A2C();                                // 0x80360A2C: starts that sound; 1 while its group is loading
+    void fn_80360B00();                               // 0x80360B00: stops that sound
 
     // Inlined in 0x8036E494 and 0x8036E624; the name is descriptive.
     void SetUnk06C(int a) {
         mUnk070 = mUnk06C;
         mUnk06C = a;
+    }
+
+    // Inlined in 0x8035FF94; the names are descriptive.
+    int GetAreaId() const { return mAreaId; }
+    void SetAreaId(int areaId) {
+        mUnk088 = mAreaId;
+        mAreaId = areaId;
     }
 
     // Inlined in 0x8037CB38; the names are descriptive.
@@ -129,6 +184,7 @@ public:
             fn_803605EC(mUnk188, frame);
         }
     }
+    bool IsMusicIdle() const { return mUnk180 == 0; }  // inlined in 0x8035EA2C
     bool IsMusicChanging() const {
         bool changing = false;
         if (mUnk180 == 1 || mUnk180 == 2) {
@@ -137,6 +193,36 @@ public:
         return changing;
     }
 
+private:
+    // Whether the sound may start now; inlined in 0x80360230. The name is descriptive.
+    int CanPlay(EnvSe& slot);
+
+    // Inlined in 0x8035FF94; the name is descriptive.
+    EnvSeArea* FindArea(int id) {
+        for (unsigned int i = 0; i < mAreas.size(); i++) {
+            EnvSeArea& area = mAreas[i];
+            if (area.mId == id) {
+                return &area;
+            }
+        }
+        return 0;
+    }
+
+    // Inlined in 0x8035F33C; the name is descriptive.
+    void DeleteSounds();
+
+    // Inlined in the constructor and in 0x8035ECCC; the name is descriptive.
+    void SwapPlayers() {
+        mUnk0B4 = &mPlayers[mUnk0BC];
+        mUnk0BC = (mUnk0BC + 1) % 2;
+        mUnk0B8 = &mPlayers[mUnk0BC];
+    }
+
+    void fn_8035EA2C();  // 0x8035EA2C: looks for the area of the listener and changes the music
+    void fn_8035ECCC();  // 0x8035ECCC: runs the change of the music
+    void fn_8035F3D4();  // 0x8035F3D4: reads the csv file and creates the sounds
+
+public:
     static EnvSeManager* instance_;  // 0x8087F418
 
     atn::LH_Binary mFile;                         // +0x048, csv file
@@ -152,11 +238,13 @@ public:
     int mUnk080;                                  // +0x080
     int mAreaId;                                  // +0x084, EnvSeArea::mId of the current music
     int mUnk088;                                  // +0x088, previous value of mAreaId
-    unsigned char mUnk08C[0x28];                  // +0x08C, two music players of 0x14 bytes, see atn/Bgm.h
+    atn::Bgm mPlayers[2];                         // +0x08C
     atn::Bgm* mUnk0B4;                            // +0x0B4, one of the two players
     atn::Bgm* mUnk0B8;                            // +0x0B8, the other one
     int mUnk0BC;                                  // +0x0BC, index 0 or 1 of the player in mUnk0B8
-    EnvSeMusic mMusic[3];                         // +0x0C0
+    EnvSeMusic mPrevious;                         // +0x0C0
+    EnvSeMusic mCurrent;                          // +0x100
+    EnvSeMusic mNext;                             // +0x140
     int mUnk180;                                  // +0x180, state of the music change
     float mUnk184;                                // +0x184, 1.0f
     float mUnk188;                                // +0x188, 1.0f
@@ -165,7 +253,7 @@ public:
     atn::SoundHandle mUnk194;                     // +0x194
     int mUnk198;                                  // +0x198
     int mUnk19C;                                  // +0x19C, set when mUnk194 is stopped (0x80360B00)
-    int mUnk1A0;                                  // +0x1A0
+    const db::LoadingEnvSe* mUnk1A0;              // +0x1A0, sound of the loading screen, 0 if there is none
     int mDebugLevel;                              // +0x1A4, "DebugLevel"; the sounds are drawn from 1 on
     atn::MindowsScopePtr mMindows;                // +0x1A8
     atn::MindowsFolder* mFolder;                  // +0x1AC, folder "EnvSE", parent of the folders of the sounds

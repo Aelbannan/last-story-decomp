@@ -21,7 +21,6 @@
 
 extern "C" {
 
-void fn_8011EE58(CharaFaceControl* control, float, float, float, float, float);
 
 // Methods of atn::ModelBase.
 // Sets three colors of the material with this name (+0x18, +0x20 and +0x1C).
@@ -1185,16 +1184,16 @@ int ActionActorSetting::vfunc1(Action* action, int mode) {
                     float fadeOut = action->mFadeOut;
                     float frames = length;
                     if ((fadeIn >= 1.0f || fadeOut >= 1.0f) && frames >= 1.0f) {
-                        fn_8011EE58(&chara->mFaceControl, param4, 1.0f, frames, fadeIn, fadeOut);
+                        chara->mFaceControl.StartBlink(param4, 1.0f, frames, fadeIn, fadeOut);
                         chara->mFaceControl.mUnk78 = 1;
                     } else if ((atn::fn_80011220(fadeIn) < FLT_EPSILON && atn::fn_80011220(fadeOut) < FLT_EPSILON) ||
                                0.0f == frames) {
-                        fn_8011EE58(&chara->mFaceControl, param4, 1.0f, frames, 3.0f, 4.0f);
+                        chara->mFaceControl.StartBlink(param4, 1.0f, frames, 3.0f, 4.0f);
                         if (frames >= 1.0f) {
                             chara->mFaceControl.mUnk78 = 1;
                         }
                     } else {
-                        fn_8011EE58(&chara->mFaceControl, param4, 1.0f, 0.0f, 0.0f, 0.0f);
+                        chara->mFaceControl.StartBlink(param4, 1.0f, 0.0f, 0.0f, 0.0f);
                     }
                 }
             }
@@ -1318,16 +1317,16 @@ int ActionActorSetting::vfunc0(Action* action) {
                 float fadeOut = action->mFadeOut;
                 float frames = length;
                 if ((fadeIn >= 1.0f || fadeOut >= 1.0f) && frames >= 1.0f) {
-                    fn_8011EE58(&chara->mFaceControl, param4, 1.0f, frames, fadeIn, fadeOut);
+                    chara->mFaceControl.StartBlink(param4, 1.0f, frames, fadeIn, fadeOut);
                     chara->mFaceControl.mUnk78 = 1;
                 } else if ((atn::fn_80011220(fadeIn) < FLT_EPSILON && atn::fn_80011220(fadeOut) < FLT_EPSILON) ||
                            0.0f == frames) {
-                    fn_8011EE58(&chara->mFaceControl, param4, frames, 0.0f, 3.0f, 4.0f);
+                    chara->mFaceControl.StartBlink(param4, frames, 0.0f, 3.0f, 4.0f);
                     if (frames >= 1.0f) {
                         chara->mFaceControl.mUnk78 = 1;
                     }
                 } else {
-                    fn_8011EE58(&chara->mFaceControl, param4, 1.0f, 0.0f, 0.0f, 0.0f);
+                    chara->mFaceControl.StartBlink(param4, 1.0f, 0.0f, 0.0f, 0.0f);
                 }
             }
         }

@@ -34,7 +34,6 @@
 
 extern "C" {
 // Methods of CharaFaceControl.
-void fn_8011E81C(CharaFaceControl* face, int motionNo, float a, int b, float c, int d, int e);
 void fn_8011EDE0(CharaFaceControl* face, int a);
 
 int fn_804768D0(const atn::Motion* motion);  // kind of the motion; 4 moves single nodes only
@@ -960,7 +959,7 @@ void Actor::fn_80011E98(int motionNo, Sequence* sequence, int a, int b, int c, f
             }
             model->CopyMotion(motionNo, *data->GetMotion());
         }
-        fn_8011E81C(&chara->mFaceControl, motionNo, d, a != 0, 0.0f, b != 0, c != 0);
+        chara->mFaceControl.SetMotion(motionNo, a != 0, b != 0, c != 0, d, 0.0f);
     }
 }
 

@@ -32,8 +32,6 @@
 // Functions whose class has no declaration for them yet.
 extern "C" {
 unsigned int fn_800DC500(const unsigned char* data, unsigned int size);  // checksum
-void fn_803608A4(EnvSeManager* manager);                        // empty
-void fn_803608A8(EnvSeManager* manager);                        // saves the music in the global flags
 }
 
 // Instances of other classes. The original names are unknown.
@@ -934,7 +932,7 @@ void GameSaveData::fn_803BDEE4() {
         GameTask::instance_->GetCurrentMap()->fn_804A1D2C();
     }
     if (EnvSeManager::instance_ != 0) {
-        fn_803608A8(EnvSeManager::instance_);
+        EnvSeManager::instance_->fn_803608A8();
     }
     mMap.fn_803B9804();
     mUnk4F5C.fn_803BA408();
@@ -978,7 +976,7 @@ void GameSaveData::fn_803BE590() {
         GameTimer::instance_->fn_803CE768();
     }
     if (EnvSeManager::instance_ != 0) {
-        fn_803608A4(EnvSeManager::instance_);
+        EnvSeManager::instance_->fn_803608A4();
     }
 }
 

@@ -1,14 +1,342 @@
 #include "Event/DialogHead.h"
 
+#include "EquipItemData.h"
+#include "GameCamera.h"
 #include "MemoryTag.h"
+#include "Protector.h"
+#include "atn/DrawHelper.h"
+#include "atn/File.h"
+#include "atn/GraphicsDevice.h"
+#include "atn/MatrixUtil.h"
+#include "atn/ModelChunk.h"
+#include "atn/ModelNodeVariation.h"
+#include "atn/RenderManager.h"
+#include "atn/StringUtil.h"
+#include "db/CharaParam.h"
+#include "db/MapTable.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 namespace Event {
 
+static float sFadeFrame = 30.0f;
+
+// 0x802251F8
 DialogHead* DialogHead::SetTask(atn::Task* parent, const CharaTask* chara) {
     if (parent != 0) {
         return new (MEMORY_TAG_4, "", "", 0) DialogHead(parent, chara);
     }
     return 0;
 }
+
+// 0x8022526C
+DialogHead::DialogHead(atn::Task* parent, const CharaTask* chara)
+    : CharaTask(parent, chara->mType == 5 ? 5 : 1, chara->GetCharaId()), mChara(chara), mSettings(0), mFadeRate(0.0f),
+      mHeadNodeNo(-1), mCameraOffset(0.0f, 0.0f, 0.0f), mBlinkTime(0), mUnk1A14(0) {
+    mUnk12A9_80 = 1;
+    if (chara->mType == 5) {
+        fn_80136544(chara->mUnk84.GetName());
+    }
+    mCamera.SetPosition(0.0f, 0.0f, 40.0f);
+    mCamera.CalcMatrix();
+    mFadeParam.mUnk00 = 1;
+    mFadeParam.mUnk04 = &atn::DrawHelper::instance_->mUnk70;
+    memset(mFaces, 0, sizeof(mFaces));
+    mModel.mScene = &Config::instance_->mDialog.mScenes[0][0];
+}
+
+// 0x802254B0
+void DialogHead::fn_802254B0(float top, float bottom) {
+    atn::Camera camera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_1);
+    camera.SetUpVector(0.0f, 1.0f, 0.0f);
+    camera.SetPosition(0.0f, (bottom + top) * 0.5f, -100.0f);
+    camera.SetTarget(0.0f, (bottom + top) * 0.5f, 0.0f);
+    camera.SetTop(top - bottom);
+    camera.SetBottom(0.0f);
+    camera.SetLeft(-10.0f);
+    camera.SetRight(10.0f);
+    camera.CalcMatrix();
+    mFadeParam.mCamera = camera;
+    mModel.fn_80095F10(mFadeParam);
+    for (unsigned int i = 0; i < 8; i++) {
+        Protector*& part = mUnk680[i];
+        if (part != 0 && part->mKind < 4) {
+            part->mModel.fn_80095F10(mFadeParam);
+        }
+    }
+    for (unsigned int i = 0; i < mProtectors.size(); i++) {
+        if (mProtectors[i]->GetUnk3DC_80()) {
+            mProtectors[i]->GetModel()->fn_80095F10(mFadeParam);
+        }
+    }
+}
+
+// 0x8022589C
+bool DialogHead::Query() {
+    bool loading = false;
+    for (int i = 0; i < 7; i++) {
+        for (int j = 0; j < 8; j++) {
+            for (int k = 0; k < 2; k++) {
+                if (mFaces[i][j][k] && mFaces[i][j][k]->IsLoading()) {
+                    loading = true;
+                }
+            }
+        }
+    }
+    if (!IsLoading() && !loading) {
+        mModel.fn_801368A8();
+        mModel.SetMotion(0, 238, 1.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotionSpeed(0, Config::instance_->mDialog.mUseWaitMotion ? 1.0f : 0.0f);
+        mModel.UpdateMotion(1);
+        mModel.fn_8000D430(atn::Model::MotionCallback());
+        for (unsigned int i = 0; i < mProtectors.size(); i++) {
+            mProtectors[i]->SetUnk3DC_80(mChara->GetProtector(i)->GetUnk3DC_80());
+        }
+        mModel.fn_80094BD8(4);
+        for (unsigned int i = 0; i < 8; i++) {
+            Protector*& part = mUnk680[i];
+            if (part != 0 && part->mKind < 4) {
+                part->mModel.fn_80094BD8(4);
+            }
+        }
+        for (unsigned int i = 0; i < mProtectors.size(); i++) {
+            if (mProtectors[i]->GetUnk3DC_80()) {
+                mProtectors[i]->GetModel()->fn_80094BD8(4);
+            }
+        }
+        mHeadNodeNo = mModel.GetNodeNoByName("head", 0);
+        mHeadPosition = atn::GetTranslation(*mModel.GetNodeMatrix(mHeadNodeNo));
+        mCameraOffset.y = MIN(1.6f, -(mHeadPosition.y - 15.771023f) * 0.3f);
+        fn_80225C80(0);
+        mBlinkTime = rand() % 90;
+        mFaceControl.mUnk7C = 0.5f;
+        return true;
+    }
+    return false;
+}
+
+// 0x80225C80
+void DialogHead::fn_80225C80(int isRight) {
+    const Config::DialogConfig& config = Config::instance_->mDialog;
+    int playerType = db::GetPlayerTypeFromCharaId(mChara->mCharaId);
+    SetSettings(isRight ? config.mHeads[1] : config.mHeads[0]);
+    if (strstr(mModel.GetName(), "pc107_") != 0) {
+        SetSettings(isRight ? config.mHeads[2] : config.mHeads[0]);
+    } else if (strstr(mModel.GetName(), "pc011_") != 0) {
+        mCameraOffset.x = 0.3f;
+        mCameraOffset.z = 0.0f;
+    } else {
+        if (playerType < 0 || playerType == 11) {
+            mCameraOffset.x = isRight ? 0.9f : -0.9f;
+            mCameraOffset.z = 1.1f;
+        } else if (playerType == 3) {
+            mCameraOffset.x = isRight ? 0.7f : -0.7f;
+            mCameraOffset.z = 0.7f;
+        } else if (playerType == 5) {
+            mCameraOffset.x = isRight ? 0.3f : -0.3f;
+            mCameraOffset.z = 0.4f;
+        }
+    }
+}
+
+// 0x80225DDC
+void DialogHead::LoopExecute() {
+    mModel.SetMotionSpeed(0, Config::instance_->mDialog.mUseWaitMotion ? 1.0f : 0.0f);
+    mModel.fn_80316E38(atn::TransMatrix(GetSettings().mPos));
+    for (int i = 0; i < mModel.fn_8000DD04()->mNodeCount; i++) {
+        mModel.GetMotionBuffers()[i].mUnk00 = 0;
+    }
+    mLipSyncControl.fn_8007A7BC(&mModel);
+    if (--mBlinkTime <= 0) {
+        mFaceControl.StartBlink(1.0f, 1.0f, 0.0f, 3.0f, 4.0f);
+        mBlinkTime = rand() % 90 + 30;
+    }
+    mModel.UpdateMotion(1);
+    mModel.fn_8000D430(atn::Model::MotionCallback());
+    fn_80148B38(1.0f);
+    mModel.GetNodeMatrix(mUnk524);
+    mCamera.SetAspectRate(atn::GraphicsDevice::instance_->GetAspect());
+    mCamera.SetAngleOfView(GetSettings().mCamAngleOfView);
+    mCamera.SetTarget(mHeadPosition + mCameraOffset + GetSettings().mCamTarget);
+    mCamera.SetPosition(mHeadPosition + mCameraOffset + GetSettings().mCamPos);
+    mCamera.CalcMatrix();
+    mFadeRate = MAX(mFadeRate, 0.01f);
+    float height = 50.0f * mFadeRate;
+    float bottom = GetSettings().mPos.y;
+    fn_802254B0(bottom + height, bottom);
+    mFadeRate += 1.0f / sFadeFrame;
+    int kind = mFadeRate >= 0.9f ? 1 : 4;
+    mModel.fn_80094BD8(kind);
+    for (unsigned int i = 0; i < 8; i++) {
+        Protector*& part = mUnk680[i];
+        if (part != 0 && part->mKind < 4) {
+            part->mModel.fn_80094BD8(kind);
+        }
+    }
+    for (unsigned int i = 0; i < mProtectors.size(); i++) {
+        if (mProtectors[i]->GetUnk3DC_80()) {
+            mProtectors[i]->GetModel()->fn_80094BD8(kind);
+        }
+    }
+}
+
+// 0x802262B8
+void DialogHead::Draw() {
+    atn::RenderManager::instance_->AddRender(this, 2, 10.0f);
+    atn::RenderManager::instance_->AddRender(this, 16, 10.0f);
+}
+
+// 0x80226320
+void DialogHead::VFunc04(atn::RenderManager* pParam) {
+    atn::Camera camera = pParam->GetCamera();
+    pParam->SetCamera(mCamera);
+    GetModel()->VFunc04(pParam);
+    for (unsigned int i = 0; i < 8; i++) {
+        Protector*& part = mUnk680[i];
+        if (part != 0 && IsPartVisible(i) && part->mKind < 4) {
+            part->GetModel()->VFunc04(pParam);
+        }
+    }
+    for (unsigned int i = 0; i < mProtectors.size(); i++) {
+        if (mProtectors[i]->GetUnk3DC_80()) {
+            mProtectors[i]->GetModel()->VFunc04(pParam);
+        }
+    }
+    pParam->SetCamera(camera);
+}
+
+// 0x80226B28
+void DialogHead::fn_80226B28(int a, int b) {
+    mModel.mScene = &Config::instance_->mDialog.mScenes[a][b];
+}
+
+// 0x80226B48
+void DialogHead::Render(atn::RenderManager* pParam) {
+    mCamera.CalcMatrix();
+    atn::GraphicsDevice::instance_->fn_8007642C(0, 0);
+    atn::Camera camera = pParam->GetCamera();
+    pParam->SetCamera(mCamera);
+    atn::GraphicsDevice::instance_->SetProjectionMatrixPerspective(mCamera.GetProjectionMtx());
+    atn::GraphicsDevice::instance_->fn_800760BC(GetSettings().mViewPos.x, GetSettings().mViewPos.y,
+                                                GetSettings().mViewSize.x, GetSettings().mViewSize.y);
+    GetModel()->Render(pParam);
+    for (unsigned int i = 0; i < 8; i++) {
+        Protector*& part = mUnk680[i];
+        if (part != 0 && IsPartVisible(i) && part->mKind < 4) {
+            part->GetModel()->Render(pParam);
+        }
+    }
+    for (unsigned int i = 0; i < mProtectors.size(); i++) {
+        if (mProtectors[i]->GetUnk3DC_80()) {
+            mProtectors[i]->GetModel()->Render(pParam);
+        }
+    }
+    atn::GraphicsDevice::instance_->fn_800760D0();
+    pParam->SetCamera(camera);
+    atn::GraphicsDevice::instance_->SetProjectionMatrixPerspective(camera.GetProjectionMtx());
+}
+
+// Inlined in 0x80227434, where the text is destroyed before the number is used. The name is descriptive.
+static int GetFaceMotionNo(int expression, int number) {
+    std::string name = "CH_FACE_";
+    switch (expression) {
+        case 0:
+            name += "DFN";
+            break;
+        case 1:
+            name += "ANG";
+            break;
+        case 2:
+            name += "SAD";
+            break;
+        case 3:
+            name += "SML";
+            break;
+    }
+    name.append(atn::Format("%02d", number));
+    return db::GetMotionIdFromMotionName(name.c_str());
+}
+
+// 0x80227434
+void DialogHead::fn_80227434(int expression, int number, int isRight) {
+    float frame = Config::instance_->mDialog.mUseWaitMotion ? 0.0f : 1.0f;
+    if (mFaces[expression][number][isRight]) {
+        mFaceControl.SetMotionParts(mFaces[expression][number][isRight]->GetMotionParts(), true, true, 1.0f, frame);
+        mFaceControl.SetNodeVariationList(mFaces[expression][number][isRight]->GetNodeVariationList());
+    } else {
+        int motionNo = GetFaceMotionNo(expression, number);
+        if (motionNo < 0 || mModel.GetMotion(motionNo) == 0) {
+            motionNo = 180;
+        }
+        if (mChara->mCharaId == 1 && motionNo == 163) {
+            motionNo = 166;
+        }
+        mFaceControl.SetMotion(motionNo, true, true, true, 1.0f, frame);
+    }
+    fn_80225C80(isRight);
+}
+
+// 0x80227A94
+bool DialogHead::fn_80227A94(char* path, int expression, int number, int isRight) const {
+    std::string chara = "";
+    if (mChara != 0 && mChara->GetModel()->fn_8000DD04() != 0) {
+        chara = atn::FileGetLeaf(mChara->GetModel()->GetName()).substr(0, 5);
+    }
+    const char* expressionName = "";
+    switch (expression) {
+        case 0:
+            expressionName = "dfn";
+            break;
+        case 1:
+            expressionName = "ang";
+            break;
+        case 2:
+            expressionName = "sad";
+            break;
+        case 3:
+            expressionName = "sml";
+            break;
+    }
+    sprintf(path, "/database/chara/face/ce_%s_%s%02d_%s.face", chara.c_str(), expressionName, number,
+            isRight ? "r" : "l");
+    return atn::FileExist(path);
+}
+
+// 0x80227D2C
+void DialogHead::fn_80227D2C(int expression, int number) {
+    if (!mFaces[expression][number][0] && !mFaces[expression][number][1]) {
+        char path[256];
+        if (fn_80227A94(path, expression, number, 0)) {
+            mFaces[expression][number][0].reset(new (MEMORY_TAG_4, "", "", 0) CharaFaceData);
+            mFaces[expression][number][0]->LoadRequest(path);
+        }
+        if (fn_80227A94(path, expression, number, 1)) {
+            mFaces[expression][number][1].reset(new (MEMORY_TAG_4, "", "", 0) CharaFaceData);
+            mFaces[expression][number][1]->LoadRequest(path);
+        }
+    }
+}
+
+// 0x80227F78
+void DialogHead::fn_80227F78(const atn::LipSyncData* data) {
+    if (Config::instance_->mDialog.mUseLipSync) {
+        mLipSyncControl.SetData(data);
+    }
+}
+
+// 0x80227F98
+int DialogHead::VFunc01() {
+    return GetModel()->VFunc01();
+}
+
+// 0x80227FA8
+void DialogHead::VFunc05() {
+    GetModel()->VFunc05();
+}
+
+// 0x80227FC0
+DialogHead::~DialogHead() {}
 
 }  // namespace Event

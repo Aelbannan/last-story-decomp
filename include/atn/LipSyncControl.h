@@ -6,6 +6,8 @@
 
 namespace atn {
 
+class ModelBase;
+
 // Read by LipSyncControl's update (0x8007A7BC): a counted array of 8-byte keys, one per time step. sizeof 0x0C.
 class LipSyncData {
 public:
@@ -29,6 +31,7 @@ public:
 class LipSyncControl {
 public:
     LipSyncControl();
+    void fn_8007A7BC(ModelBase* model);  // 0x8007A7BC: moves the key position on and sets the motions
 
     // Inlined in 0x803E8A50.
     void SetData(const LipSyncData* data) {

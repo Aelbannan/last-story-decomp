@@ -66,7 +66,6 @@ extern const SkillOption lbl_807C6B90;  // default options
 void fn_8037EF30(GameCamera* camera, int a, int b, float c);
 int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                 unsigned int flags, const SkillOption* option, int, int);
-int fn_8011E81C(CharaFaceControl* face, int motionNo, float a, int b, float c, int d, int e);
 int fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* user, CharaTask* target, int a);
 int fn_80041A28(int a, const CharaTask* attacker, const CharaTask* target);  // kind of an attack from behind
 void fn_801E97DC(CrossbowMenuTask* menu);
@@ -815,7 +814,7 @@ void BattleCharaTask::fn_800E589C() {
     switch (mActionMode) {
     case 0:
         if (GetCtrlMode() == 1 && mModel.GetMotion(200) != 0) {
-            fn_8011E81C(&mFaceControl, 200, 1.0f, 0, 0.0f, 0, 0);
+            mFaceControl.SetMotion(200, false, false, false, 1.0f, 0.0f);
         }
         ControlAction();
         if (wasC && !(mCtrlMode == 6 && mUnk560 == 28) && GameTask::instance_ != 0 && GameTask::instance_->mCamera.mMode == 6) {

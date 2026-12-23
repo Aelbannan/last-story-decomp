@@ -12,6 +12,7 @@
 #include "GameVoice.h"
 #include "MapManager.h"
 #include "MapTask.h"
+#include "Event/Dialog.h"
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
 #include "atn/ColliBase.h"
@@ -56,20 +57,12 @@ extern const atn::Vector3 lbl_807C7030;  // zero vector
 // Sound. The functions that take an atn::SoundHandle are its methods; the comments give their real names.
 void fn_805A2FD8(Singleton8087F9F0* object, int);
 int fn_805A38F4(const char* name, int, int);
-void fn_803601E4(EnvSeManager* manager, int, float);
-void fn_803606CC(EnvSeManager* manager, int, int, int frame);
-void fn_80360780(EnvSeManager* manager, int, int, int frame);
 
 int fn_803CE160(int, int, int);
-CharaTask* fn_8022960C(Event::Dialog* dialog, const Event::Actor* actor);
 
 // Messages
 wchar_t* fn_800DC3C8(wchar_t* str, const wchar_t* separators, wchar_t** next);  // wcstok
 void fn_800DBC1C(TextLog* log);
-void fn_80228CA0(Event::Dialog* dialog, int section, const wchar_t* text, int, int, int, int, int, float length,
-                 float scale, int line);
-void fn_80228AF4(Event::Dialog* dialog, int section, const Event::Actor* actor, int, int, int length, int);
-void fn_80228AF8(Event::Dialog* dialog, int section, const Event::Actor* actor, int, int, int length, int);
 
 
 // Event::Sequence
@@ -619,12 +612,12 @@ int ActionEnvSound::vfunc1(Action* action, int mode) {
         } else if (type == 2) {
             int id = action->GetParamInt(1);
             if (EnvSeManager::instance_ != 0) {
-                fn_80360780(EnvSeManager::instance_, id, 4, action->mFadeIn + action->mFadeOut);
+                EnvSeManager::instance_->fn_80360780(id, 4, action->mFadeIn + action->mFadeOut);
             }
         } else if (type == 3) {
             int id = action->GetParamInt(1);
             if (EnvSeManager::instance_ != 0) {
-                fn_803606CC(EnvSeManager::instance_, id, 4, action->mFadeIn + action->mFadeOut);
+                EnvSeManager::instance_->fn_803606CC(id, 4, action->mFadeIn + action->mFadeOut);
             }
         } else if (type == 4) {
             int value = action->GetParamInt(1);
@@ -772,7 +765,7 @@ int ActionAudioEffect::vfunc1(Action* action, int mode) {
         action->fn_805381CC();
         int number = action->GetParamInt(0);
         if (EnvSeManager::instance_ != 0) {
-            fn_803601E4(EnvSeManager::instance_, number, 1.0f);
+            EnvSeManager::instance_->fn_803601E4(number, 1.0f);
         }
     }
     return 0;
@@ -834,7 +827,7 @@ int ActionVoicePlay::vfunc1(Action* action, int mode) {
         Actor* actor = sequence->mActors.Find(action->GetParamInt(2));
         CharaTask* chara = actor != 0 ? actor->GetChara() : 0;
         if (sequence->mUnk98Bit23 == 1) {
-            chara = fn_8022960C(sequence->mDialog, actor);
+            chara = sequence->mDialog->fn_8022960C(actor);
         }
         if (name != 0) {
             if (lipSync != 0 && chara != 0) {
@@ -1431,9 +1424,9 @@ int ActionDialogSpeaker::vfunc1(Action* action, int mode) {
             if (actor != 0) {
                 int param4 = action->GetParamInt(4);
                 if (animated != 0) {
-                    fn_80228AF8(dialog, section->mUnk10, actor, param1, param3, action->fn_8000D3A4(), param4);
+                    dialog->fn_80228AF8(section->mUnk10, actor, param1, param3, action->fn_8000D3A4(), param4);
                 } else {
-                    fn_80228AF4(dialog, section->mUnk10, actor, param1, param3, action->fn_8000D3A4(), param4);
+                    dialog->fn_80228AF4(section->mUnk10, actor, param1, param3, action->fn_8000D3A4(), param4);
                 }
             }
         }
@@ -1469,7 +1462,7 @@ int ActionDialogText::vfunc1(Action* action, int mode) {
                 int number = 0;
                 wchar_t* line = fn_800DC3C8(text, L"\n", &next);
                 while (line != 0) {
-                    fn_80228CA0(dialog, section->mUnk10, line, param1, param2, param3, param4, param5,
+                    dialog->fn_80228CA0(section->mUnk10, line, param1, param2, param3, param4, param5,
                                 action->fn_8000D3A4(), scale, number);
                     param5 = 0;
                     wchar_t copy[256];

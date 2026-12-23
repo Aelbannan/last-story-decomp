@@ -77,9 +77,6 @@ int fn_800C3118(const char* group);   // is it loaded
 void fn_800C317C();
 void fn_800C31EC();
 void fn_801EB078(CrowdManager* manager);
-int fn_8035E7CC(EnvSeManager* manager);
-void fn_8035E858(EnvSeManager* manager);
-void fn_8035F33C(EnvSeManager* manager, const char* name);
 void fn_803B3C10(GameMessageTable* table, const char* name);
 int fn_803B3CA8(GameMessageTable* table);  // is it loading
 int fn_803CE160(int type, int id, int subId);
@@ -215,7 +212,7 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
         std::string sound(path);
         atn::FileChangeExtension(sound, "envse");
         if (atn::FileExist(sound.c_str()) && EnvSeManager::instance_ != 0) {
-            fn_8035F33C(EnvSeManager::instance_, sound.c_str());
+            EnvSeManager::instance_->LoadRequest(sound.c_str());
         }
     }
     if (GetMessageFileName(path, map, sub, point)) {
@@ -266,7 +263,7 @@ GameScene::~GameScene() {
     mUnkA0.Destroy();
     mUnkAC.Destroy();
     if (EnvSeManager::instance_ != 0) {
-        fn_8035E858(EnvSeManager::instance_);
+        EnvSeManager::instance_->fn_8035E858();
     }
     int release = 1;
     if (IsQueriedTask() && mUnk144 != 0 && GameTask::instance_ != 0 && GameTask::instance_->mNextSceneInfo.mUnk2C != 0) {
@@ -353,7 +350,7 @@ bool GameScene::Query() {
             fn_803CA530();
             fn_803CA604();
             if (Config::instance_->mUnk158 != 0) {
-                fn_8035E7CC(EnvSeManager::instance_);
+                EnvSeManager::instance_->Start();
             }
             atn::Vector3 listenerPosition = position;
             atn::Vector3 listenerRotation = rotation;

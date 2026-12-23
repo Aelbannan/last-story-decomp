@@ -17,6 +17,8 @@ public:
 
     static EnvSePoint* SetTask(atn::Task* parent, int index);  // 0x8036111C, name descriptive
 
+    void SetIsLinePoint(int isLinePoint) { mIsLinePoint = isLinePoint; }  // weak at 0x8035FC08, name descriptive
+
     int mIsLinePoint;  // +0x64, not played and not drawn when set
 };
 

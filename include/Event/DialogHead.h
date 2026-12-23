@@ -2,9 +2,15 @@
 #ifndef EVENT_DIALOGHEAD_H
 #define EVENT_DIALOGHEAD_H
 
+#include "CharaFaceControl.h"
 #include "CharaTask.h"
+#include "Config.h"
+#include "atn/Camera.h"
 #include "atn/IRender.h"
-#include "atn/SimpleArray.h"
+#include "atn/LipSyncControl.h"
+#include "atn/ModelBase.h"
+#include "atn/Vector3.h"
+#include <boost/scoped_ptr.hpp>
 
 namespace Event {
 
@@ -13,7 +19,7 @@ namespace Event {
 // with the vtable 0x80783984.
 class DialogHead : public CharaTask, public atn::IRender {
 public:
-    // 0x802251F8, the name is in LastWorld_tools.rso, which also has SetSettings(const Config::DialogHeadConfig&).
+    // 0x802251F8, the names of this function and of SetSettings are in LastWorld_tools.rso.
     static DialogHead* SetTask(atn::Task* parent, const CharaTask* chara);
 
     DialogHead(atn::Task* parent, const CharaTask* chara);
@@ -27,26 +33,36 @@ public:
     virtual void VFunc04(atn::RenderManager* pParam); // IRender slot 4, 0x80226320
     virtual void VFunc05();                           // IRender slot 5, 0x80227FA8, that of the model
 
+    void SetSettings(const Config::DialogHeadConfig& settings) { mSettings = &settings; }
+    // Loads the two files with an expression of the face, one for each side.
+    void fn_80227D2C(int expression, int number);
+    void fn_80227434(int expression, int number, int isRight);  // 0x80227434: shows an expression
+    void fn_80226B28(int a, int b);                             // 0x80226B28: selects the scene of the configuration
+    void fn_80227F78(const atn::LipSyncData* data);             // 0x80227F78: starts to move the lips
+
 private:
-    const CharaTask* mChara;         // +0x1428: the character that speaks
-    atn::Camera mUnk142C;            // +0x142C
-    int mUnk1620;                    // +0x1620: 0
-    int mUnk1624;                    // +0x1624: 1
-    float* mUnk1628;                 // +0x1628: DrawHelper +0x70
-    atn::Camera mUnk162C;            // +0x162C
-    float mUnk1820;                  // +0x1820: 0
-    int mUnk1824;                    // +0x1824: -1
-    atn::Vector3 mUnk1828;           // +0x1828: set by Query
-    float mUnk1834;                  // +0x1834: 0
-    float mUnk1838;                  // +0x1838: 0
-    float mUnk183C;                  // +0x183C: 0
-    // Four elements of 0x70 bytes, constructor 0x802253D8, destructor 0x802253E4; each owns a loaded file.
-    unsigned char mUnk1840[4][0x70];
-    atn::SimpleArray<int> mUnk1A00;  // +0x1A00: the element type is unknown
-    int mUnk1A08;                    // +0x1A08: 30
-    int mUnk1A0C;                    // +0x1A0C
-    int mUnk1A10;                    // +0x1A10: 0
-    int mUnk1A14;                    // +0x1A14: 0
+    // Inlined everywhere, the name is descriptive.
+    const Config::DialogHeadConfig& GetSettings() const {
+        return mSettings != 0 ? *mSettings : Config::instance_->mDialog.mHeads[0];
+    }
+    void fn_802254B0(float top, float bottom);  // 0x802254B0: gives the camera of the fading to all models
+    void fn_80225C80(int isRight);              // 0x80225C80: position and camera for this side
+    // Makes the name of a file with an expression; tells whether it exists.
+    bool fn_80227A94(char* path, int expression, int number, int isRight) const;
+
+    const CharaTask* mChara;                      // +0x1428: the character that speaks
+    atn::Camera mCamera;                          // +0x142C
+    const Config::DialogHeadConfig* mSettings;    // +0x1620
+    atn::ModelBase::Unk208 mFadeParam;            // +0x1624: with the texture of DrawHelper +0x70
+    float mFadeRate;                              // +0x1820: from 0 up
+    int mHeadNodeNo;                              // +0x1824: node "head"
+    atn::Vector3 mHeadPosition;                   // +0x1828: set by Query
+    atn::Vector3 mCameraOffset;                   // +0x1834
+    boost::scoped_ptr<CharaFaceData> mFaces[7][8][2];  // +0x1840: expression, number, left and right
+    atn::LipSyncData mLipSyncData;                // +0x1A00
+    int mUnk1A0C;                                 // +0x1A0C
+    int mBlinkTime;                               // +0x1A10: frames until the eyes blink
+    int mUnk1A14;                                 // +0x1A14: 0
 };
 
 }  // namespace Event

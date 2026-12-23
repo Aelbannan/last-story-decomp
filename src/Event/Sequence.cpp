@@ -38,11 +38,6 @@
 #include "db/EventTable.h"
 
 extern "C" {
-// Methods of Event::Dialog.
-void fn_80228FD8(Event::Dialog* dialog);
-void fn_80229240(Event::Dialog* dialog);
-void fn_802297AC(Event::Dialog* dialog);
-
 // Methods of Event::Sequence in other files.
 void fn_805501E0(Event::Sequence* sequence, int);
 void fn_80550258(Event::Sequence* sequence);  // runs the actions of the current frame
@@ -289,7 +284,7 @@ void Sequence::fn_8053E8D4() {
         }
         Manager::s_Instance->mActiveCamera = 0;
         if (mDialog != 0) {
-            fn_80228FD8(mDialog);
+            mDialog->fn_80228FD8();
         }
         if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 && PlayerManager::instance_ != 0) {
             PlayerTask* player = PlayerManager::instance_->GetHead();
@@ -327,7 +322,7 @@ void Sequence::fn_8053ED50() {
         Manager::s_Instance->fn_8048F184(1);
     }
     if (mDialog != 0) {
-        fn_80229240(mDialog);
+        mDialog->fn_80229240();
     }
     for (int i = 0; i < 4; i++) {
         mTexts[i].Clear();
@@ -376,7 +371,7 @@ void Sequence::LoopExecute() {
         mActors[i].fn_8000EE8C();
     }
     if (mDialog != 0 && GetState() >= STATE_UNPREPARED && !IsState11Or12()) {
-        fn_802297AC(mDialog);
+        mDialog->fn_802297AC();
     }
 }
 

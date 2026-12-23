@@ -1,0 +1,106 @@
+#pragma once
+#ifndef ATN_EFFDRAW_H
+#define ATN_EFFDRAW_H
+
+#include "atn/Color.h"
+#include "atn/Matrix3x4.h"
+#include "atn/Vector3.h"
+
+namespace atn {
+
+class ModelBase;
+class Scene;
+class Texture;
+
+namespace eff {
+
+class NB_EFF_DIRECTOR;
+
+// Corner of a rectangle or of a trail, sizeof 0x14. The name is descriptive.
+struct Vertex {
+    Vector3 mPosition;  // +0x00
+    float mU;           // +0x0C
+    float mV;           // +0x10
+};
+
+// What the flags of the strips and the models mean. The names are descriptive.
+enum DrawFlag {
+    DRAW_NO_LIGHT = 0x4,
+    DRAW_NO_DEPTH_WRITE = 0x8,
+    DRAW_FOG = 0x10,
+    DRAW_NO_DEPTH_TEST = 0x80,
+    DRAW_BLEND_MASK = 0x1F00,  // 0x100, 0x200, 0x400, 0x800 or 0x1000
+    DRAW_FIRST = 0x10000,      // drawn before all the others
+    DRAW_LAST = 0x20000,       // drawn after all the others
+    DRAW_WARP = 0x40000,       // moves the picture behind it
+    DRAW_BLUR = 0x80000,       // blurs the picture behind it, away from its center
+    DRAW_TEXTURE2 = 0x200000,
+    DRAW_FADE_NEAR = 0x400000,  // fades out close to the camera
+    DRAW_FADE_FAR = 0x800000    // begins to do so six times as far away
+};
+
+// Common part of the strips and the models: both use the same lists. The name is descriptive.
+struct DrawItem {
+    DrawItem() : mDepth(0.0f), mNext(0), mFlags(0) {}
+
+    float mDepth;         // +0x00: z in the space of the camera
+    DrawItem* mNext;      // +0x04
+    unsigned int mFlags;  // +0x08: DrawFlag
+};
+
+// Strip of triangles that waits to be drawn, sizeof 0x70, constructor 0x80234C24. The name is descriptive.
+struct DrawStrip : DrawItem {
+    DrawStrip() : mTexture(0), mTexture2(0), mVertices(0), mVertexNum(0), mUnk38(0.0f), mScene(0) {}
+
+    const Texture* mTexture;  // +0x0C
+    const Texture* mTexture2;  // +0x10
+    const Vertex* mVertices;  // +0x14
+    int mVertexNum;           // +0x18
+    Color mColor;             // +0x1C
+    Vector3 mCenter;          // +0x2C
+    float mUnk38;             // +0x38
+    Matrix3x4 mView;          // +0x3C
+    const Scene* mScene;      // +0x6C
+};
+
+// Model that waits to be drawn, sizeof 0x5C, constructor 0x80234C54. The name is descriptive.
+struct DrawModel : DrawItem {
+    DrawModel() : mModel(0), mColor(0.0f, 0.0f, 0.0f, 0.0f), mScene(0) {}
+
+    ModelBase* mModel;    // +0x0C
+    Matrix3x4 mMatrix;    // +0x10
+    Color mColor;         // +0x40
+    float mUnk50[2];      // +0x50: arguments of ModelBase::fn_80094F14
+    Scene* mScene;        // +0x58
+};
+
+}  // namespace eff
+}  // namespace atn
+
+// Drawing lists of the effects. The names are unknown.
+extern "C" {
+// Creates the lists. The number of the vertices is eight for every strip if it is negative.
+void fn_80234A8C(int stripNum, int modelNum, int screenNum, int vertexNum);
+// Reserves vertices, 0 if there are not enough left.
+atn::eff::Vertex* fn_80234C84(int num);
+// Draws the models and the strips.
+void fn_80234CD8();
+// Draws the strips that change the picture behind them.
+void fn_80235BF8();
+// Advances the effects.
+void fn_8023686C(atn::eff::NB_EFF_DIRECTOR* director, float step);
+// Draws the effects.
+void fn_802368B0(atn::eff::NB_EFF_DIRECTOR* director, int arg1);
+// Sends a strip to GX. A normal, if wanted, lies between the direction to the camera and the one away from the center.
+void fn_80236938(int num, const atn::eff::Vertex* vertices, const atn::Color* color, const atn::Vector3* center,
+                 int hasNormal);
+// Adds a strip of vertices.
+void fn_80236B84(int num, const atn::eff::Vertex* vertices, const atn::Texture* texture, const atn::Texture* texture2,
+                 const atn::Color* color, unsigned int flags, float arg6, int billboard, const atn::Matrix3x4* view,
+                 const atn::Scene* scene);
+// Adds a model.
+void fn_80236FFC(const atn::Matrix3x4* matrix, atn::ModelBase* model, const atn::Color* color, unsigned int flags,
+                 const float* arg4, const atn::Matrix3x4* view, atn::Scene* scene);
+}
+
+#endif  // ATN_EFFDRAW_H
