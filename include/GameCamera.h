@@ -79,6 +79,15 @@ public:
             : mEnable(false), mPrevEnable(false), mTime(0), mDuration(15), mPosition(0.0f, 0.0f, 0.0f),
               mUnk18(0.0f, 0.0f, 0.0f) {}
 
+        // Inlined where enemies start a special attack (0x8026210C); the name is descriptive.
+        void Start(const atn::Vector3& position, bool immediate = false) {
+            mPrevEnable = mEnable;
+            mEnable = true;
+            mPosition = position;
+            mUnk24 = 0.0f;
+            mTime = immediate ? mDuration : 0;
+        }
+
         bool mEnable;            // +0x00
         bool mPrevEnable;        // +0x01
         int mTime;               // +0x04, 0 to mDuration
@@ -116,6 +125,23 @@ public:
         float mUnk28;  // +0x28
         float mUnk2C;  // +0x2C
     };
+
+    // Inlined at 0x80257934; the name is descriptive.
+    void StartAttention(const atn::Vector3& position) {
+        Attention& attention = mAttention;
+        attention.Start(position);
+    }
+
+    // Inlined where enemies start a special attack (0x802620A4); the name is descriptive.
+    void StartParamChange(const Param& param, float step) {
+        ParamChangeSet& set = mUnk46C;
+        if (set.mState != 4) {
+            set.mState = 4;
+            set.mParam = param;
+            set.mStep = step;
+            set.mRate = 1.0f;
+        }
+    }
 
     GameCamera();   // 0x8037D8B8
     ~GameCamera();  // 0x8037DC68

@@ -8,6 +8,8 @@
 #include "atn/static_vector.h"
 #include "std/vector.h"
 
+class CharaTask;
+
 // Name from RTTI (vtable 0x80775B18). sizeof 0x34: stride of the arrays in AIManager's constructor (0x80014564).
 class AiTarget {
 public:
@@ -16,8 +18,11 @@ public:
 
     void fn_8003E918();
 
-private:
-    unsigned char mUnk04[0x30];  // +0x04
+    // From 0x8003E918, which sets the initial values, and the loop at 0x80257420.
+    CharaTask* mOwner;           // +0x04, the character that has the target (0x800185CC)
+    int mType;                   // +0x08, 4 at first, 0 while mChara is the target
+    CharaTask* mChara;           // +0x0C
+    unsigned char mUnk10[0x24];  // +0x10
 };
 
 // Layout from the constructor 0x80014564 and the destructor 0x8001486C.

@@ -93,13 +93,18 @@ inline Matrix4x4 ToMatrix4x4(const Matrix3x4& matrix) {
     return result;
 }
 
+// Takes floats: at 0x8025F07C the argument is rounded once for this call and the fabs before it.
+inline float Atan2(float y, float x) {
+    return atan2(y, x);
+}
+
 // Turns a direction into the rotation around x and y that points along it.
 inline void DirectionToRotation(Vector3& v) {
     Vector3 rotation;
     if ((float)__fabs(v.z) < FLT_EPSILON) {
         rotation.y = v.x > 0.0f ? M_PI / 2 : -M_PI / 2;
     } else {
-        rotation.y = atan2(v.x, v.z);
+        rotation.y = Atan2(v.x, v.z);
     }
     Matrix4x4 matrix = ToMatrix4x4(RotMatrix('y', -rotation.y));
     Vector3 direction = v;
@@ -107,7 +112,7 @@ inline void DirectionToRotation(Vector3& v) {
     if ((float)__fabs(direction.z) < FLT_EPSILON) {
         rotation.x = -(direction.y > 0.0f ? M_PI / 2 : -M_PI / 2);
     } else {
-        rotation.x = -(float)atan2(direction.y, direction.z);
+        rotation.x = -Atan2(direction.y, direction.z);
     }
     rotation.z = 0.0f;
     v = rotation;

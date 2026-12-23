@@ -65,6 +65,7 @@ private:
 // Vtable 0x80780338.
 class ControlWarp : public ControlBase {
 public:
+    ControlWarp(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& rotation);  // 0x801B2480
     virtual int VFunc01();  // slot 1, 0x801B2560
     virtual void VFunc05();  // slot 5, 0x801B26A4
 

@@ -1,5 +1,7 @@
 namespace std {
 
+struct random_access_iterator_tag {};
+
 class locale {
 public:
     class facet {
@@ -35,14 +37,14 @@ struct _NPString {
             mHeap.length = 0;
             mHeap.data = 0;
             _M_reserve(other.mHeap.length);
-            unsigned char copied;
-            _M_construct(0, 0, other.mHeap.data, other.mHeap.data + other.mHeap.length, &copied);
+            std::random_access_iterator_tag tag;
+            _M_construct(0, 0, other.mHeap.data, other.mHeap.data + other.mHeap.length, tag);
         }
     }
 
     void _M_reserve(int count);
     void _M_construct(int first, int second, const char* begin, const char* end,
-                      unsigned char* flag);
+                      std::random_access_iterator_tag tag);
 
     ~_NPString() {
         if (((unsigned int)mHeap.flags >> 31) != 0) {
@@ -113,9 +115,9 @@ extern "C" void fn_80241C20(_NPString* out, _NPString* unused, const _NPString* 
         out->mHeap.length = 0;
         out->mHeap.data = 0;
         out->_M_reserve(src->mHeap.length);
-        unsigned char copied;
+        std::random_access_iterator_tag tag;
         out->_M_construct(0, 0, src->mHeap.data, src->mHeap.data + src->mHeap.length,
-                          &copied);
+                          tag);
     }
 }
 
@@ -125,8 +127,8 @@ extern "C" void fn_80243514(_NPString* out, const char* str, _NPString* unused) 
     out->mHeap.data = 0;
     int len = strlen(str);
     out->_M_reserve(len);
-    unsigned char copied;
-    out->_M_construct(0, 0, str, str + len, &copied);
+    std::random_access_iterator_tag tag;
+    out->_M_construct(0, 0, str, str + len, tag);
 }
 
 extern "C" _NPString fn_802435A8(NumpunctBase* obj) {

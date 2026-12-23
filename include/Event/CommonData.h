@@ -9,6 +9,7 @@ inline T* operator new(unsigned long, T* p) {
     return p;
 }
 
+#include <iterator>
 #include <string.h>
 
 namespace std {
@@ -38,8 +39,8 @@ struct _NPString {
             mHeap.length = 0;
             mHeap.data = 0;
             _M_reserve(other.mHeap.length);
-            unsigned char copied = 0;
-            _M_construct(0, 0, other.mHeap.data, other.mHeap.data + other.mHeap.length, &copied);
+            std::random_access_iterator_tag tag;
+            _M_construct(0, 0, other.mHeap.data, other.mHeap.data + other.mHeap.length, tag);
         }
     }
 
@@ -53,8 +54,8 @@ struct _NPString {
             mHeap.length = 0;
             mHeap.data = 0;
             _M_reserve(other.mHeap.length);
-            unsigned char copied = 0;
-            _M_construct(0, 0, other.mHeap.data, other.mHeap.data + other.mHeap.length, &copied);
+            std::random_access_iterator_tag tag;
+            _M_construct(0, 0, other.mHeap.data, other.mHeap.data + other.mHeap.length, tag);
         }
         return *this;
     }
@@ -65,15 +66,15 @@ struct _NPString {
         mHeap.data = 0;
         int len = strlen(str);
         _M_reserve(len);
-        unsigned char copied = 0;
-        _M_construct(0, 0, str, str + len, &copied);
+        std::random_access_iterator_tag tag;
+        _M_construct(0, 0, str, str + len, tag);
     }
 
     // Inlined at 0x80293A80.
     _NPString& operator=(const char* str) {
         int oldLength = length();
-        unsigned char copied = 0;
-        _M_construct(0, oldLength, str, str + strlen(str), &copied);
+        std::random_access_iterator_tag tag;
+        _M_construct(0, oldLength, str, str + strlen(str), tag);
         return *this;
     }
 
@@ -91,8 +92,9 @@ struct _NPString {
     bool operator==(const char* other) const;
 
     void _M_reserve(int count);
+    // 0x80013F78, do_replace of std::basic_string in LastWorld_tools.rso; the tag is an empty class passed by value.
     void _M_construct(int first, int second, const char* begin, const char* end,
-                      unsigned char* flag);
+                      std::random_access_iterator_tag tag);
 
     ~_NPString() {
         if (((unsigned int)mHeap.flags >> 31) != 0) {

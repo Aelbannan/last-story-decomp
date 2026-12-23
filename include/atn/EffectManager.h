@@ -44,6 +44,10 @@ public:
     void PlayEfp(const EfpFile& efp, const Vector3& position, const Vector3& rotation, float scale) {
         PlayEfp(efp, 0, 0, position, rotation, scale, Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1);
     }
+    // Inlined at 0x80259D2C, where the manager is loaded before the color.
+    void PlayEfp(const EfpFile& efp, const Vector3& position, const Vector3& rotation, float scale, const Color& color) {
+        PlayEfp(efp, 0, 0, position, rotation, scale, color, -1, -1, 1);
+    }
     void PlayEfp(const EfpFile& efp, const ModelBase* model, const Vector3& position, const Vector3& rotation,
                  float scale) {
         PlayEfp(efp, model, 0, position, rotation, scale, Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1);

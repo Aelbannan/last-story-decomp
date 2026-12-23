@@ -57,7 +57,7 @@ public:
     float mUnk90;      // +0x90
     int mUnk94;        // +0x94
     int mUnk98;        // +0x98
-    int mUnk9C;        // +0x9C
+    unsigned int mUnk9C;  // +0x9C
     int mUnkA0[8];     // +0xA0, copied but never written by the constructor; type unknown
 };
 
@@ -107,6 +107,9 @@ public:
 
     // Inlined at 0x80246D30 and 0x80251570. The name is descriptive.
     float GetHPRate() const { return mUnkE8.mUnk84 > 0 ? mHP / mUnkE8.mUnk84 : 0.0f; }
+    // Weak functions in the game, names unknown: is one of two conditions set.
+    bool fn_80267B30() const { return (mUnk0C & 0x80000) == 0x80000 || (mUnk0C & 0x1000000) == 0x1000000; }  // 0x80267B30
+    bool fn_80316F74() const { return (mUnk0C & 8) == 8 || (mUnk0C & 0x200) == 0x200; }                      // 0x80316F74
 
     float mHP;                 // +0x04, debug label "HP"
     float mUnk08;              // +0x08

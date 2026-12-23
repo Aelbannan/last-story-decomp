@@ -27,6 +27,21 @@ public:
     virtual int VFunc16();  // slot 16, 0x801C0358
     virtual atn::Vector3 VFunc17();  // slot 17, 0x801C0344
     virtual bool VFunc18();  // slot 18, 0x801C01E0
+
+    bool IsUnk1D() const { return mUnk1D; }  // inlined at 0x8025B254
+    void SetUnk1D(bool a) { mUnk1D = a; }  // inlined at 0x80258B3C
+    CharaTask* GetUnk14() const { return mUnk14; }  // inlined at 0x80258CC8
+
+private:
+    // sizeof 0x24, constructor 0x801BE10C.
+    atn::Vector3 mUnk08;  // +0x08
+    CharaTask* mUnk14;    // +0x14
+    float mUnk18;         // +0x18
+    bool mUnk1C;          // +0x1C
+    bool mUnk1D;          // +0x1D
+    bool mUnk1E;          // +0x1E
+    bool mUnk1F;          // +0x1F
+    float mUnk20;         // +0x20
 };
 
 // Vtable 0x80781748.

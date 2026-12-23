@@ -109,10 +109,10 @@ public:
     virtual int VFunc01();  // slot 1, 0x8018D160
     virtual void VFunc05();  // slot 5, 0x8018D49C
 
-    void SetUnk1C(int a) { mUnk1C = a; }  // inlined at 0x80252BA8
+    void SetUnk1C(int a) { mUnk1C = a; }  // inlined in 0x80261948; the name is descriptive
 
 private:
-    int mUnk1C;  // +0x1C
+    int mUnk1C;  // +0x1C, set by the constructor 0x8018CEF8
 };
 
 // Vtable 0x8077D088.
