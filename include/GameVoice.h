@@ -2,17 +2,128 @@
 #ifndef GAMEVOICE_H
 #define GAMEVOICE_H
 
+#include "atn/LH_Binary.h"
+#include "atn/LipSyncControl.h"
+#include "atn/SoundHandle.h"
 #include "atn/Task.h"
+#include "atn/Vector3.h"
+#include "atn/static_string.h"
+#include "atn/static_vector.h"
 
 class CharaTask;
 
-// Character voices, sizeof 0x1F98. Primary vtable 0x8078C698. No member is known yet.
+// Character voices, sizeof 0x1F98. Primary vtable 0x8078C690. SetTask and the names of the nested classes are in
+// LastWorld_tools.rso; the names of the inlined functions are descriptive.
 class GameVoice : public atn::Task {
 public:
+    enum { VOICE_MAX = 4 };
+
+    // One sound with the data for the lips of the speaker, sizeof 0x30.
+    class Voice {
+    public:
+        Voice() { Reset(); }  // 0x803E8698
+
+        // Stops the sound. Without keepOwner the lips of the speaker stop as well.
+        void Reset(int fadeFrames = 0, int keepOwner = 0);
+
+        atn::SoundHandle mHandle;   // +0x00
+        atn::LipSyncData mLipSync;  // +0x04
+        atn::LH_Binary mBinary;     // +0x10, file of the lip data
+        CharaTask* mOwner;          // +0x18
+        atn::Vector3 mPosition;     // +0x1C
+        int mFrame;                 // +0x28, frames since the start
+        bool mIsPrepared;           // +0x2C, set by 0x803EB038, cleared when the sound is used
+        bool mIsLipSyncRequested;   // +0x2D
+    };
+
+    // Voice of a battle that waits for its turn, sizeof 0x28.
+    class BattleVoice {
+    public:
+        BattleVoice()
+            : mChara(0), mUnk04(0), mVoice(-1), mName(0), mVolume(1.0f), mUnk14(0.0f), mUnk18(1), mUnk1C(0), mDelay(0),
+              mFrame(0) {}
+
+        CharaTask* mChara;  // +0x00
+        int mUnk04;         // +0x04
+        int mVoice;         // +0x08, number in the VoiceTable
+        const char* mName;  // +0x0C
+        float mVolume;      // +0x10
+        float mUnk14;       // +0x14
+        int mUnk18;         // +0x18, the sound has the position of the character
+        int mUnk1C;         // +0x1C, may replace the oldest voice
+        int mDelay;         // +0x20, in frames
+        int mFrame;         // +0x24
+    };
+
+    // Work for a Voice, sizeof 0xE0.
+    class Command {
+    public:
+        enum STATE {
+            STATE_NONE,
+            STATE_LOAD,
+            STATE_RELEASE,
+            STATE_PLAY
+        };
+
+        // Not used in the game, sizeof 0x38. The type is unknown.
+        struct Unk28 {
+            Unk28() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk30(0), mUnk34(0) {}
+
+            int mUnk00;                           // +0x00
+            int mUnk04;                           // +0x04
+            int mUnk08;                           // +0x08
+            int mUnk0C;                           // +0x0C
+            atn::static_string<32, char> mUnk10;  // +0x10
+            int mUnk30;                           // +0x30
+            int mUnk34;                           // +0x34
+        };
+
+        Command() : mUnk00(0), mVoice(0) { Reset(); }  // 0x803E8820
+
+        void Reset() {
+            mState = STATE_NONE;
+            mChara = 0;
+            mUnk0C = 0;
+            mUnk10 = -1;
+            mUnk14 = 0.0f;
+            mUnk18 = 1;
+            mLength = 0;
+            mFrame = 0;
+            if (mVoice != 0) {
+                mVoice->Reset();
+                mVoice = 0;
+            }
+        }
+
+        int mUnk00;         // +0x00
+        STATE mState;       // +0x04
+        CharaTask* mChara;  // +0x08
+        int mUnk0C;         // +0x0C
+        int mUnk10;         // +0x10
+        float mUnk14;       // +0x14
+        int mUnk18;         // +0x18
+        int mLength;        // +0x1C, in frames, 0: until the sound ends
+        int mFrame;         // +0x20
+        Voice* mVoice;      // +0x24
+        Unk28 mUnk28;       // +0x28
+        int mUnk60[32];     // +0x60
+    };
+
+    explicit GameVoice(atn::Task* parent) : atn::Task(parent), mUnk10C(1) {}
     virtual ~GameVoice();        // slot 0 0x803E8948
     virtual bool Query();        // slot 1 0x803E8A24
     virtual void LoopExecute();  // slot 2 0x803E8A50
-    virtual void Draw();         // slot 3 0x80043128
+
+    static GameVoice* SetTask(atn::Task* parent);  // 0x803E836C, creates instance_
+
+    // The numbers after the voice are the same in most calls.
+    // 0x803E907C: sound at a position
+    atn::SoundHandle fn_803E907C(const char* name, const atn::Vector3& position, int startOffset, int replace,
+                                 float volume);
+    atn::SoundHandle fn_803E9608(const char* name, int startOffset, int replace, float volume);  // 0x803E9608
+    atn::SoundHandle fn_803E9B7C(int id, int startOffset, int replace, float volume);            // 0x803E9B7C
+    // 0x803EA09C: voice of a character with moving lips
+    atn::SoundHandle fn_803EA09C(CharaTask* chara, const char* name, int is3D, int replace, int arg4, float volume);
 
     // Plays a voice of a character. The name is unknown.
     void fn_803EA77C(CharaTask* chara, int voice, int arg2, float arg3, float arg4);  // 0x803EA77C
@@ -20,22 +131,32 @@ public:
     CharaTask* fn_803EAC20();  // 0x803EAC20: the character that speaks a voice of fn_803EAA7C
 
     void fn_803EAC3C(CharaTask* chara);  // 0x803EAC3C, called when a TownTpcLoader deletes the character
+    void fn_803EAF60(CharaTask* chara);  // 0x803EAF60: removes the waiting voices of the character, 0 for all
 
-    void fn_803EBBCC(CharaTask* chara);  // 0x803EBBCC, called when the character is destroyed
+    int fn_803EB038(const char* name, int startOffset);  // 0x803EB038: prepares a voice
+    int fn_803EB234();                                   // 0x803EB234: is a voice loading
+    int fn_803EB2A4(const char* name);                   // 0x803EB2A4: is the voice prepared
+    int fn_803EB338();                                   // 0x803EB338: is any voice prepared
+    void fn_803EB394(const char* name);                  // 0x803EB394: stops the prepared voice
 
     void fn_803EB4A8(int arg1, int arg2);  // 0x803EB4A8: stops the voices
 
+    Voice* fn_803EB668(CharaTask* chara, const char* name, int replace);  // 0x803EB668
+    Voice* fn_803EB7E4(unsigned int id, int replace);  // 0x803EB7E4: a voice that is free or has this sound
+
+    bool fn_803EBA54();                    // 0x803EBA54: can a voice be played
+
     void fn_803EBAC8(int fadeFrames, int a);  // 0x803EBAC8: stops a voice
 
-    // The numbers after the voice are the same in all calls.
-    atn::SoundHandle fn_803E9608(const char* name, int a, int b, float volume);  // 0x803E9608
-    atn::SoundHandle fn_803E9B7C(int id, int a, int b, float volume);            // 0x803E9B7C
-    bool fn_803EBA54();                    // 0x803EBA54: can a voice be played
+    void fn_803EBBCC(CharaTask* chara);  // 0x803EBBCC, called when the character is destroyed
 
     static GameVoice* instance_;  // 0x8087F498
 
-    unsigned char mUnk48[0xC4];  // +0x48, unknown
-    int mUnk10C;                 // +0x10C, 2 in towns, 3 in the multiplayer (0x804D123C), else 1 (0x803BF774)
+    Voice mVoices[VOICE_MAX];                          // +0x48
+    int mUnk108;                                       // +0x108, not set by the constructor
+    int mUnk10C;                                       // +0x10C, 2 in towns, 3 in the multiplayer (0x804D123C), else 1
+    atn::static_vector<BattleVoice, 16> mBattleVoices;  // +0x110
+    atn::static_vector<Command, 32> mCommands;         // +0x394
 };
 
 #endif  // GAMEVOICE_H

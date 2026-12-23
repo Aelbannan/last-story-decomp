@@ -149,7 +149,6 @@ void fn_800C3124(const char* name);  // and releases them
 void fn_804B4C50(atn::Task* parent);  // creates lbl_8087F5A8
 void fn_804AC430(atn::Task* parent);  // creates lbl_8087F588
 void fn_80239798(atn::Task* parent, int, int, int, int);
-void fn_803E836C(atn::Task* parent);  // creates the GameVoice
 int fn_800C310C();
 
 int fn_80624D40();                                         // is the parental control on
@@ -828,7 +827,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
         GameBgm::SetTask(this);
     }
     if (GameVoice::instance_ == 0) {
-        fn_803E836C(this);
+        GameVoice::SetTask(this);
         GameVoice::instance_->mUnk10C = 3;
     }
     mCamera.mPosition = atn::Vector3(0.0f, -99500.0f, 0.0f);

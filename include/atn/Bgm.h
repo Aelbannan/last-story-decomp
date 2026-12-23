@@ -7,6 +7,8 @@
 namespace atn {
 
 // Loader and player of a music stream, sizeof 0x14 (array element in GameBgm). Vtable 0x80777570.
+class Vector3;
+
 class Bgm {
 public:
     Bgm();           // 0x8004AD9C
@@ -14,7 +16,7 @@ public:
 
     // The names below are descriptive. Both load functions return whether the stream is being prepared.
     bool Load(const char* name, int startTime);  // 0x8004AE84, startTime in ms
-    bool fn_8004AFAC(const char* name, int arg1, int startTime);  // 0x8004AFAC
+    bool fn_8004AFAC(const char* name, const Vector3& position, int startTime);  // 0x8004AFAC
     bool fn_8004B0E4();                         // 0x8004B0E4: 1 while the stream is being prepared
     bool Start(float volume, int frame);         // 0x8004B158: fades the prepared stream in
     void Stop(int frame);                       // 0x8004B1EC

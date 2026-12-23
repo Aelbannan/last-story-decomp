@@ -594,6 +594,7 @@ config.libs.append({
         Object(Matching, "ColliAttrManager.cpp"),
         Object(NonMatching, "MarketTask.cpp"),
         Object(NonMatching, "GameTask.cpp"),
+        Object(NonMatching, "GameVoice.cpp"),
         Object(NonMatching, "GameCamera.cpp"),
         Object(NonMatching, "GameEventScript.cpp"),
         Object(NonMatching, "BattleTask.cpp"),
@@ -1013,6 +1014,16 @@ config.libs.append({
     ],
 })
 config.libs.append({
+    "lib": "rvl_sdk_exi",  # built without scheduling: all 19 functions of the file have the plain order of -O3
+    "src_dir": "libs/RVL_SDK/src",
+    "mw_version": "Wii/1.1",
+    "cflags": ["-O3,p" if flag == "-O4,p" else flag for flag in cflags_rvl_sdk_decomp],
+    "progress_category": "sdk",
+    "objects": [
+        Object(Matching, "revolution/exi/EXIBios.c"),
+    ],
+})
+config.libs.append({
     "lib": "rvl_sdk_vendored",
     "src_dir": "libs/RVL_SDK/src",
     "mw_version": "Wii/1.1",
@@ -1020,6 +1031,8 @@ config.libs.append({
     "progress_category": "sdk",
     "objects": [
         Object(Matching, "revolution/esp/esp.c"),
+        Object(NonMatching, "revolution/thp/THPDec.c"),
+        Object(NonMatching, "revolution/thp/THPAudio.c"),
         Object(Matching, "revolution/exi/EXIUart.c"),
         Object(Matching, "revolution/os/OSAlloc.c"),
         Object(Matching, "revolution/os/OSAudioSystem.c"),

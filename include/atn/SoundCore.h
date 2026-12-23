@@ -36,7 +36,8 @@ public:
     void fn_800C82A0(bool release);                  // 0x800C82A0
     void fn_800C82FC();                              // 0x800C82FC: each frame
     void PrepareSound(const char* name);             // 0x800C93D4
-    void fn_800C97F8(const char* name, int arg1);    // 0x800C97F8
+    void fn_800C97F8(const char* name, const Vector3& position);  // 0x800C97F8
+    void fn_800C9C64(unsigned int sound);            // 0x800C9C64: PrepareSound by the number
     int fn_800CA028();                               // 0x800CA028: 1 while the sound is being prepared
     void fn_800CA098();                              // 0x800CA098: starts the prepared sound
     void SetVolume(float volume, int frame);         // 0x800CA0AC

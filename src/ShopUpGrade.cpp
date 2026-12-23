@@ -28,31 +28,11 @@
 #include "db/CharaParam.h"
 #include "db/EquipParam.h"
 #include "db/Item.h"
-
-// Members of the party by chapter, sizeof 0x14. The names are descriptive.
-struct PartyMemberTable {
-    int mChapter;               // +0x00
-    int mUnk04;                 // +0x04
-    int mUnk08;                 // +0x08
-    unsigned char mMembers[8];  // +0x0C, by player type
-};
+#include "db/MemberTable.h"
+#include "db/SpText.h"
 
 extern "C" {
 wchar_t* wcsstr(const wchar_t* text, const wchar_t* part);  // missing in wchar.h
-
-const PartyMemberTable* fn_80217D9C(int chapter);
-
-// db::Item
-const wchar_t* fn_80211770(int id, int arg);     // makes the name of an upgraded item
-int fn_80211940(const db::Item* item, int num);  // makes the record of an upgraded item, returns its id
-int fn_802124B4(const db::Item* item, int num);  // is there room for one
-void fn_80212840(ArmsParam* result, const ArmsParam* weapon, int num);
-void fn_80212C34(EquipParam* result, const EquipParam* armor, int num);
-int fn_8021C6A4(wchar_t* text, const db::wp::SP* skill);  // text of a skill, 0 if there is none
-
-// Inventory
-
-// Characters
 
 void fn_8046ECDC(atn::Loader* loader, int arg);
 
@@ -62,7 +42,6 @@ void fn_80580DB4(ShopUpGrade::Layout* layout);
 void fn_8058AAC0();  // deletes the records of upgraded items that nobody has
 }
 
-extern ShopUpGrade* lbl_8087F9E0;    // the instance, the original name is unknown
 extern const atn::Color lbl_807C7898;  // better
 extern const atn::Color lbl_807C78A8;  // worse
 extern const atn::Color lbl_807C78C8;  // the same
@@ -89,6 +68,8 @@ static const struct {
     const int* mLines;
     int mNum;
 } sMenus[4] = {{sMenuNormal, 4}, {sMenuCrossbow, 5}, {sMenuArmor, 3}, {sMenuArmor, 3}};
+
+ShopUpGrade* lbl_8087F9E0;  // the instance, the original name is unknown
 
 ShopUpGrade* ShopUpGrade::fn_8058ABF8(atn::Task* parent, int arg1, int arg2, int arg3) {
     if (lbl_8087F9E0 == 0) {
@@ -705,18 +686,18 @@ void ShopUpGrade::fn_8058D170() {
     rect.mField08 = rect.mField0C = 1.0f;
     mUnk25BEC->fn_801F4728("basePos", rect);
     if (mUnk26088 == CATEGORY_ARMOR) {
-        mUnk25BEC->mData.mVars.SetVariableString("sortMainName", fn_80116FC0(0, 402));
-        mUnk25BEC->mData.mVars.SetVariableString("sortSubName", fn_80116FC0(0, 406));
+        mUnk25BEC->GetVars().SetVariableString("sortMainName", fn_80116FC0(0, 402));
+        mUnk25BEC->GetVars().SetVariableString("sortSubName", fn_80116FC0(0, 406));
     } else {
-        mUnk25BEC->mData.mVars.SetVariableString("sortMainName", fn_80116FC0(0, 401));
-        mUnk25BEC->mData.mVars.SetVariableString("sortSubName", fn_80116FC0(0, 406));
+        mUnk25BEC->GetVars().SetVariableString("sortMainName", fn_80116FC0(0, 401));
+        mUnk25BEC->GetVars().SetVariableString("sortSubName", fn_80116FC0(0, 406));
     }
     if (mUnk26084 == 0) {
-        mUnk25BEC->mData.mVars.SetVariableFloat("sortID", 1.0f);
-        mUnk25BEC->mData.mVars.SetVariableFloat("sortSub", 0.0f);
+        mUnk25BEC->GetVars().SetVariableFloat("sortID", 1.0f);
+        mUnk25BEC->GetVars().SetVariableFloat("sortSub", 0.0f);
     } else if (mUnk26084 == 1) {
-        mUnk25BEC->mData.mVars.SetVariableFloat("sortID", 0.0f);
-        mUnk25BEC->mData.mVars.SetVariableFloat("sortSub", 1.0f);
+        mUnk25BEC->GetVars().SetVariableFloat("sortID", 0.0f);
+        mUnk25BEC->GetVars().SetVariableFloat("sortSub", 1.0f);
     }
 }
 
@@ -738,11 +719,11 @@ void ShopUpGrade::fn_8058D45C() {
             sprintf(name, "list_cursor%d", mUnk2608C[mUnk26088] - mUnk26098[mUnk26088] + 1);
             atn::D2ARect rect = mUnk25B78->GetRect(name);
             mUnk25BE8->MeltTask();
-            mUnk25BE8->mData.mVars.SetVariablePos("cursor_pos", rect.mField00, 0);
-            mUnk25BE8->mData.mVars.SetVariablePos("cursor_pos", rect.mField04, 1);
-            mUnk25BE8->mData.mVars.SetVariablePos("cursor_pos", rect.mField10, 4);
-            mUnk25BE8->mData.mVars.SetVariableFloat("wRate", rect.mField08);
-            mUnk25BE8->mData.mVars.SetVariableFloat("hRate", rect.mField0C);
+            mUnk25BE8->GetVars().SetVariablePos("cursor_pos", rect.mField00, 0);
+            mUnk25BE8->GetVars().SetVariablePos("cursor_pos", rect.mField04, 1);
+            mUnk25BE8->GetVars().SetVariablePos("cursor_pos", rect.mField10, 4);
+            mUnk25BE8->GetVars().SetVariableFloat("wRate", rect.mField08);
+            mUnk25BE8->GetVars().SetVariableFloat("hRate", rect.mField0C);
             if (mUnk25BE8->IsFinished()) {
                 mUnk26080 = -1;
             }
@@ -854,7 +835,7 @@ int ShopUpGrade::fn_8058D998(Entry* entry, int addItem) {
 
 // Name of an item without the "+1" at its end.
 static void GetBaseName(wchar_t* text, const db::Item* item) {
-    atn::swprintf(text, L"%s", item->mName);
+    atn::swprintf(text, L"%s\0", item->mName);
     wchar_t* plus = wcschr(text, L'+');
     if (plus != 0) {
         *plus = 0;
@@ -1022,10 +1003,10 @@ void ShopUpGrade::fn_8058DB14() {
 
     atn::static_vector<int, 8> members;
     members.push_back(0);
-    const PartyMemberTable* party = fn_80217D9C(GameTask::instance_->mSceneNo);
+    const db::MemberTable* party = fn_80217D9C(GameTask::instance_->mSceneNo);
     if (party != 0) {
         for (int i = 1; i < Inventory::PARTY_MAX; i++) {
-            if (party->mMembers[i]) {
+            if (party->mCampMembers[i]) {
                 members.push_back(i);
             }
         }
@@ -1215,7 +1196,7 @@ void ShopUpGrade::fn_8059726C(int showItems) {
 
     Inventory* inventory = Inventory::instance_;
     mUnk25B78->MeltTask();
-    mUnk25B78->mData.mVars.SetVariableFloat("ofsOn", 1.0f);
+    mUnk25B78->GetVars().SetVariableFloat("ofsOn", 1.0f);
     mUnk25B70->MeltTask();
     mUnk25B70->fn_801F4CB4("myMoney", Inventory::instance_->mMoney, 0);
     fn_80584754(mUnk25B78, mUnk25B0C, mUnk260A4.size(), ROW_MAX);
@@ -1383,9 +1364,9 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
         newParam = newWeapon;
         if (weapon != 0) {
             if (entry->mIsKnown != 0) {
-                lbl_8087F580->fn_804A3C24(weapon->mHelp, 0);
+                MenuCommonTask::GetInstance()->fn_804A3C24(weapon->mHelp, 0);
             } else {
-                lbl_8087F580->fn_804A3C24(fn_80116FC0(1, 347), 0);
+                MenuCommonTask::GetInstance()->fn_804A3C24(fn_80116FC0(1, 347), 0);
             }
         }
     } else if (db::IsArmorItemId(item->mId)) {
@@ -1399,9 +1380,9 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
         }
         if (armor != 0) {
             if (entry->mIsKnown != 0) {
-                lbl_8087F580->fn_804A3C24(armor->mHelp, 0);
+                MenuCommonTask::GetInstance()->fn_804A3C24(armor->mHelp, 0);
             } else {
-                lbl_8087F580->fn_804A3C24(fn_80116FC0(1, 347), 0);
+                MenuCommonTask::GetInstance()->fn_804A3C24(fn_80116FC0(1, 347), 0);
             }
         }
     }
@@ -1451,7 +1432,7 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
             index = sArmorParams[i];
         }
         sprintf(name, "param%02d", i);
-        mUnk25B70->mData.mVars.SetVariableString(name, fn_80116FC0(0, sParamTexts[index]));
+        mUnk25B70->GetVars().SetVariableString(name, fn_80116FC0(0, sParamTexts[index]));
         if (entry->mIsKnown != 0) {
             sprintf(name, "param%02d_color", i);
             if (change[index] > 0) {
@@ -1469,15 +1450,15 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
             if (newParam != 0) {
                 mUnk25B70->fn_801F4CB4(name, after[index], 0);
             } else {
-                mUnk25B70->mData.mVars.SetVariableString(name, L"");
+                mUnk25B70->GetVars().SetVariableString(name, L"");
             }
         } else {
             sprintf(name, "param%02d_color", i);
             mUnk25B70->SetVColorRGB(name, lbl_807C78C8.r, lbl_807C78C8.g, lbl_807C78C8.b);
             sprintf(name, "param%02d_before", i);
-            mUnk25B70->mData.mVars.SetVariableString(name, L"???");
+            mUnk25B70->GetVars().SetVariableString(name, L"???");
             sprintf(name, "param%02d_after", i);
-            mUnk25B70->mData.mVars.SetVariableString(name, L"???");
+            mUnk25B70->GetVars().SetVariableString(name, L"???");
         }
         if (arrow != 0) {
             char arrowName[64];
@@ -1499,8 +1480,7 @@ void ShopUpGrade::fn_80598534(Layout* layout, const db::Item* item, int price, i
         if (isKnown == 0) {
             const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
             if (weapon != 0) {
-                const wchar_t* name = lbl_8087F1E4->GetText(weapon->mUnkB8 + 235);
-                layout->SetVariableString("itemName", name);
+                layout->SetVariableString("itemName", lbl_8087F1E4->GetText(weapon->mUnkB8 + 235));
             } else {
                 layout->SetVariableString("itemName", L"--");
             }

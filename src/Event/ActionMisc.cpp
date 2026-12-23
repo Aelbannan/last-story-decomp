@@ -60,8 +60,6 @@ const atn::ColliBase* fn_8001260C(const Event::Actor* actor);  // the collision 
 int fn_803CE160(int, int, int);
 CharaTask* fn_800128FC(const Event::Actor* actor);
 CharaTask* fn_8022960C(Event::Dialog* dialog, const Event::Actor* actor);
-atn::SoundHandle fn_803EA09C(GameVoice* voice, CharaTask* chara, const char* name, int, int, int, float volume);
-int fn_803EB2A4(GameVoice* voice, const char* name);
 
 // Messages
 wchar_t* fn_800DC3C8(wchar_t* str, const wchar_t* separators, wchar_t** next);  // wcstok
@@ -636,7 +634,7 @@ int ActionVoicePlay::vfunc1(Action* action, int mode) {
         float pitch = action->GetParamFloat(9);
         int keep = action->GetParamInt(10);
         int lipSync = action->GetParamInt(11);
-        if (fn_803EB2A4(GameVoice::instance_, name->GetName().c_str()) == 0) {
+        if (GameVoice::instance_->fn_803EB2A4(name->GetName().c_str()) == 0) {
             Manager::s_Instance->fn_80489A2C();
         }
         if (Config::instance_->mUnk174 >= 3) {
@@ -650,7 +648,7 @@ int ActionVoicePlay::vfunc1(Action* action, int mode) {
         }
         if (name != 0) {
             if (lipSync != 0 && chara != 0) {
-                sound = fn_803EA09C(GameVoice::instance_, chara, name->GetName().c_str(), 0, 1, 0, volume);
+                sound = GameVoice::instance_->fn_803EA09C(chara, name->GetName().c_str(), 0, 1, 0, volume);
             } else {
                 sound = GameVoice::instance_->fn_803E9608(name->GetName().c_str(), 0, 1, volume);
             }

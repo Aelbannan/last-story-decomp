@@ -30,7 +30,6 @@ class Keyboard;  // the name is descriptive
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 int fn_80041A28(int a, const CharaTask* chara, const CharaTask* target);  // chooses the kind of an attack
-atn::SoundHandle fn_803EA09C(GameVoice* voice, CharaTask* chara, const char* name, int a, int b, int c, float volume);
 atn::Keyboard* fn_802A49BC();                      // returns its only object
 int fn_802A4968(atn::Keyboard* keyboard, int no, int key);
 }
@@ -463,7 +462,7 @@ void EnemyJill::fn_8032F6A8() {
         }
     }
     if (play && (mUnk15B0.GetCore() == 0 || !mUnk15B0.fn_800CB58C())) {
-        mUnk15B0 = fn_803EA09C(GameVoice::instance_, this, mUnk1614[mUnk15B4[0]].c_str(), 0, 1, 0, 1.0f);
+        mUnk15B0 = GameVoice::instance_->fn_803EA09C(this, mUnk1614[mUnk15B4[0]].c_str(), 0, 1, 0, 1.0f);
         mUnk15B4.pop_front();
     }
 }

@@ -1778,9 +1778,10 @@ GameUI.cpp:
 	.sdata2     start:0x80885D58 end:0x80885F48
 
 GameVoice.cpp:
-	.text       start:0x803E836C end:0x803EBBCC
+	.text       start:0x803E836C end:0x803EBC04
 	.rodata     start:0x80751D08 end:0x80751DB0
 	.data       start:0x8078C690 end:0x8078C6C8
+	.sbss       start:0x8087F498 end:0x8087F4A0
 	.sdata2     start:0x80885F48 end:0x80885F50
 
 GimmickManager.cpp:
@@ -2825,6 +2826,8 @@ ShopUpGrade.cpp:
 	.text       start:0x8058ABF8 end:0x80598878
 	.rodata     start:0x80761C90 end:0x80762118
 	.data       start:0x80796A20 end:0x80796AF0
+	.sdata      start:0x8087E6A8 end:0x8087E6D0
+	.sbss       start:0x8087F9E0 end:0x8087F9E8
 	.sdata2     start:0x80888150 end:0x80888178
 
 SkillEffect.cpp:
@@ -3099,6 +3102,25 @@ revolution/hbm/seq.c:
 	.rodata     start:0x80764680 end:0x807646A8
 	.data       start:0x8079BC48 end:0x8079BCC8
 	.bss        start:0x807CADF8 end:0x807CAE00
+
+revolution/thp/THPDec.c:
+	.text       start:0x805E4090 end:0x805E7520
+	.rodata     start:0x807646A8 end:0x80764738
+	.data       start:0x8079BCC8 end:0x8079BD10
+	.bss        start:0x807CAE00 end:0x807CAF50
+	.sdata      start:0x8087E718 end:0x8087E720
+	.sbss       start:0x8087FA40 end:0x8087FB68
+	.sdata2     start:0x808884C8 end:0x808884E8
+
+revolution/thp/THPAudio.c:
+	.text       start:0x805E7520 end:0x805E7A90
+
+revolution/exi/EXIBios.c:
+	.text       start:0x805E7A90 end:0x805E9390
+	.data       start:0x8079BD10 end:0x8079BD58
+	.bss        start:0x807CAF50 end:0x807CB010
+	.sdata      start:0x8087E720 end:0x8087E728
+	.sbss       start:0x8087FB68 end:0x8087FB70
 
 revolution/exi/EXIUart.c:
 	.text       start:0x805E9390 end:0x805E96CC

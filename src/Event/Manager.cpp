@@ -97,12 +97,9 @@ int fn_805A38F4(const char* name, int, int);
 void fn_8049D52C(char* name, int type, int id, int sub);  // name of a map
 void fn_803C3894(GameScene* scene, char* file, unsigned int size, int kind);
 void fn_800C3094(const char* name);
-void fn_803E836C(atn::Task* parent);  // creates GameVoice::instance_
 void fn_805477CC(atn::Task* parent);  // creates NpcManager::instance_
 void fn_80334B38(atn::Task* parent);  // creates EnemyManager::instance_
 void fn_80549F18(PlayerManager* manager, int type);
-int fn_803EB338(GameVoice* voice);
-int fn_803EB038(GameVoice* voice, const char* name, int);
 
 // Methods of Event::Sequence.
 Event::Cut* fn_8047B768(const Event::Sequence* sequence, const Event::Cut* cut);  // the cut after it
@@ -914,7 +911,7 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
             GameBgm::SetTask(this);
         }
         if (GameVoice::instance_ == 0) {
-            fn_803E836C(this);
+            GameVoice::SetTask(this);
         }
     }
     if (flags & 0x4000) {
@@ -2020,7 +2017,7 @@ void Manager::fn_80489A50(Action* action, int now) {
         return;
     }
     if (GameVoice::instance_ != 0 &&
-        (fn_803EB338(GameVoice::instance_) != 0 || GameVoice::instance_->fn_803EBA54() == 0)) {
+        (GameVoice::instance_->fn_803EB338() != 0 || GameVoice::instance_->fn_803EBA54() == 0)) {
         return;
     }
     if (mSequence == 0) {
@@ -2053,8 +2050,8 @@ void Manager::fn_80489A50(Action* action, int now) {
         int id = next->GetParamInt(0);
         StringData* name = next->fn_805381E0()->mSounds.Find(id);
         if (name != 0 && fn_805A38F4(name->GetName().c_str(), 8, 0) != 0 && GameVoice::instance_ != 0 &&
-            fn_803EB338(GameVoice::instance_) == 0 &&
-            fn_803EB038(GameVoice::instance_, name->GetName().c_str(), 0) != 0) {
+            GameVoice::instance_->fn_803EB338() == 0 &&
+            GameVoice::instance_->fn_803EB038(name->GetName().c_str(), 0) != 0) {
             mUnk2378++;
             if (mUnk237C == 0) {
                 mUnk237C = 1;

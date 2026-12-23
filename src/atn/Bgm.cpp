@@ -34,7 +34,7 @@ bool Bgm::Load(const char* name, int startTime) {
     return mUnk04 == 1;
 }
 
-bool Bgm::fn_8004AFAC(const char* name, int arg1, int startTime) {
+bool Bgm::fn_8004AFAC(const char* name, const Vector3& position, int startTime) {
     mUnk08.Release();
     if (!AudioDevice::GetInstance()->IsOpen() || SoundManager::instance_ == 0 || !IsNotEmpty(name)) {
         return false;
@@ -46,7 +46,7 @@ bool Bgm::fn_8004AFAC(const char* name, int arg1, int startTime) {
     core->mUnkA8 = SoundManager::instance_->fn_800CFDA0(mUnk0C);
     core->SetStartOffset(startTime);
     if (SoundManager::instance_->mUnk34A0 != 0) {
-        core->fn_800C97F8(name, arg1);
+        core->fn_800C97F8(name, position);
     } else {
         core->PrepareSound(name);
     }

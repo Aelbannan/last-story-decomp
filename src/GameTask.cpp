@@ -180,7 +180,6 @@ unsigned int fn_803CE148();
 unsigned int fn_803CE154();
 int fn_803CE160(int mapType, int mapId, int mapSubId);
 GameUI* fn_803CE910(atn::Task* parent);
-GameVoice* fn_803E836C(atn::Task* parent);
 void fn_8047043C(atn::MotionSetRefHolder* holder, const char* path, int a, int b);
 void fn_804A1DDC(atn::Task* parent);
 NpcManager* fn_805477CC(atn::Task* parent);
@@ -558,7 +557,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     Inventory::fn_80442F10();
     EnvSeManager::SetTask(this);
     GameBgm::SetTask(this);
-    fn_803E836C(this);
+    GameVoice::SetTask(this);
     GameTimer::SetTask(this);
     GameSoundControl::SetTask(this);
     TacView::SetTask(this);

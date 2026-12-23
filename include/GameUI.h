@@ -534,7 +534,7 @@ public:
     int mUnk264C;                                             // +0x264C
     int mUnk2650;                                             // +0x2650
     atn::D2A_Task* mMapName;                                  // +0x2654
-    int mUnk2658;                                             // +0x2658
+    CharaTask* mUnk2658;                                      // +0x2658, speaker of the text of GameVoice::fn_803EAA7C
     int mUnk265C;                                             // +0x265C
     unsigned int mUnk2660;                                    // +0x2660, sounds to play, one bit for each
     atn::MindowsScopePtr mMindowsFolder;                      // +0x2664

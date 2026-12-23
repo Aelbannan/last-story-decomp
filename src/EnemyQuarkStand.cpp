@@ -61,7 +61,6 @@ void fn_80276AE4(atn::EffectManager* manager, const atn::EfpFile& efp, const atn
 atn::Keyboard* fn_802A49BC();
 int fn_802A4968(atn::Keyboard* keyboard, int port, int code);  // is the key down since this frame
 
-void fn_803EAF60(GameVoice* voice, int a);
 // Adds an item to the inventory.
 }
 
@@ -1282,7 +1281,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
                     }
                     if (GameVoice::instance_ != 0) {
                         GameVoice::instance_->fn_803EBAC8(15, 0);
-                        fn_803EAF60(GameVoice::instance_, 0);
+                        GameVoice::instance_->fn_803EAF60(0);
                     }
                     atn::SE::Play("SE_DG040_107", 1.0f, 0, -1);
                     mAIData.mUnkC0 = 0;
