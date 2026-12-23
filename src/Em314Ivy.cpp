@@ -32,7 +32,6 @@ void fn_80062C8C(atn::DrawHelper* helper, int divisions, float x, float y, float
 void fn_80097E80(atn::Model* model, int a);
 // Plays an effect by its number.
 // Starts chr::ControlCaught.
-void fn_8044D6AC(Inventory* inventory, int amount);                    // takes money away
 }
 
 // Rotation around x and y that points along a direction.
@@ -537,7 +536,7 @@ void Em314Ivy::vfunc64() {
                         GameVoice::instance_->fn_803EA77C(mUnk14E4, 42, 0, 1.0f, 10.0f);
                     }
                     if (mUnk14E4 != 0 && mUnk14E4->mType == 0 && mStrong && Inventory::instance_ != 0) {
-                        fn_8044D6AC(Inventory::instance_, 10);
+                        Inventory::instance_->fn_8044D6AC(10);
                         BattleTask::GetInstance()->fn_80107168(9005, 0, 0, 0, mUnk14E4->fn_801781B0(), lbl_807C7030, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                         BattleTask::instance_->fn_801092C8(4, 0, 10, 0);
                     }
@@ -666,7 +665,7 @@ void Em314Ivy::fn_803132D0() {
     }
     if (mUnk14E4->mType == 0 && mStrong && BattleTask::instance_ != 0 && Inventory::instance_ != 0) {
         int amount = Inventory::instance_->mMoney / 3;
-        fn_8044D6AC(Inventory::instance_, amount);
+        Inventory::instance_->fn_8044D6AC(amount);
         for (int i = 0; i < 5; i++) {
             BattleTask::GetInstance()->fn_80107168(9005, 0, 0, 0, mUnk14E4->fn_801781B0(), lbl_807C7030, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         }

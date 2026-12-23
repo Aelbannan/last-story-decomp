@@ -12,6 +12,9 @@ namespace atn {
 template <typename T, int N>
 class TaskGroup : public static_vector<T, N> {
 public:
+    // The loops of 0x804CEAA0 convert their unsigned index to int, those of a static_vector (0x80445130) do not.
+    T& operator[](int index) { return static_vector<T, N>::operator[](index); }
+
     // Unlike the base, this one ignores tasks that do not fit (0x804CD9E4).
     void push_back(const T& task) {
         T item = task;

@@ -14,6 +14,7 @@ public:
     static_vector() : mSize(0) {}
 
     unsigned int size() const { return mSize; }
+    bool empty() const { return mSize == 0; }
     bool full() const { return mSize >= N; }
     T* begin() { return &mItems[0]; }
     T* end() { return &mItems[mSize]; }
@@ -21,6 +22,9 @@ public:
     const T* end() const { return &mItems[mSize]; }
     T& operator[](int index) { return mItems[index]; }
     const T& operator[](int index) const { return mItems[index]; }
+    // The one in LastWorld_tools.rso (static_vector<int, 10>). Loops with an unsigned index need it: 0x80445130.
+    T& operator[](unsigned int index) { return mItems[index]; }
+    const T& operator[](unsigned int index) const { return mItems[index]; }
 
     // Does not check the capacity (0x8018374C); the version in LastWorld_tools.rso reports an overflow.
     void push_back(const T& value) {
@@ -34,6 +38,7 @@ public:
         }
         mSize--;
     }
+    void pop_back() { mSize--; }  // inlined in 0x80445F44
     void clear() { mSize = 0; }
 
 private:

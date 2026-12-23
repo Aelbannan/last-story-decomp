@@ -212,6 +212,17 @@ _RSO_VOID_POINTER_METHODS = {
     "include/atn/Loader.h": re.compile(r"\bFreeFile\([^()]*\);"),
 }
 
+# One word of Inventory::Candidate holds the address of an ArmsParam (0x80446118), an EquipParam (0x804463F0) or a
+# db::Item (0x80446604), stored without an adjustment. They cannot have a base class with members in common: the first
+# two start with the floats of ParamCommon, the last with the bytes of db::SkillBase. With a union in its place the
+# std::sort functions of the list do not match.
+_RECORD_VOID_POINTERS = {
+    "include/Inventory.h": re.compile(
+        r"^\s*(?:const void\* mParam;|Candidate\(int id = 0, short num = 1, short rate = 10, const void\* param = 0\))"
+    ),
+    "src/Inventory.cpp": re.compile(r"^static inline void AddCandidate\([^()]*, const void\* param\) \{"),
+}
+
 
 def _code_rule_text(path: Path, code: str) -> str:
     """Drop the parts of a line that are exempt from CODE_RULES."""
@@ -219,6 +230,9 @@ def _code_rule_text(path: Path, code: str) -> str:
         return ""
     if re.match(r"^\s*(?:inline\s+)?void\s*\*?\s*operator\s+(?:new|delete)\b[^{}]*[;{]?\s*$", code):
         return _RE_ALLOC_OPERATOR.sub("", code)
+    for file, line in _RECORD_VOID_POINTERS.items():
+        if path.as_posix().endswith(file) and line.match(code):
+            return code.replace("const void*", "")
     for header, method in _RSO_VOID_POINTER_METHODS.items():
         if path.as_posix().endswith(header) and method.search(code):
             return re.sub(r"(?<=[(,])(\s*)(?:const )?void\s*\*\s*\w+", r"\1", code)

@@ -50,7 +50,6 @@ void fn_8014EF48(CharaTask* chara);  // after a change of mArms
 Inventory* fn_801D80B4();                          // returns Inventory::instance_
 void fn_803E3384(GameUI* ui);                      // takes over the button help and clears it
 void fn_803E6850(GameUI* ui, const CharaTask* chara, int value, int max, int);  // draws a gauge
-void fn_8044D104(Inventory* inventory, int category, int number, int, int charaId);
 void fn_8059C330(SkillEffectManager* manager, int);
 }
 
@@ -1759,7 +1758,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 mUnk1660 = 3;
                 PlayerTask* leader = PlayerManager::instance_->GetHead();
                 const ArmsParam* param = mUnk1624->mParam;
-                fn_8044D104(Inventory::instance_, param->mCategory, param->mNumber, 0, leader->mCharaId);
+                Inventory::instance_->fn_8044D104(param->mCategory, param->mNumber, 0, leader->mCharaId);
                 Arms* arms = leader->mArms[0];
                 arms->fn_80044E0C(1);
                 leader->mArms[0] = mUnk1624;
@@ -1796,7 +1795,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         PlayerTask* player = PlayerManager::instance_->GetHead();
         if (player->mCtrlMode == 6 && (player->mUnk560 == 0x17 || player->mUnk560 == 0x63)) {
             const ArmsParam* param = mUnk1624->mParam;
-            fn_8044D104(Inventory::instance_, param->mCategory, param->mNumber, 0, player->mCharaId);
+            Inventory::instance_->fn_8044D104(param->mCategory, param->mNumber, 0, player->mCharaId);
             Arms* arms = player->mArms[0];
             arms->fn_80044E0C(1);
             player->mArms[0] = mUnk1624;

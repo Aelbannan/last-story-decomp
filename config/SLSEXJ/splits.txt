@@ -1964,9 +1964,10 @@ HomingBullet.cpp:
 	.sdata2     start:0x80886A80 end:0x80886AE8
 
 Inventory.cpp:
-	.text       start:0x80442F10 end:0x8044A1D8
+	.text       start:0x80442F10 end:0x8044D710
 	.rodata     start:0x80754628 end:0x80754770
 	.data       start:0x8078F2F8 end:0x8078F348
+	.sdata      start:0x8087DFF0 end:0x8087E008
 	.sdata2     start:0x80886AE8 end:0x80886B30
 
 gmk/ItemSlotAnime.cpp:
