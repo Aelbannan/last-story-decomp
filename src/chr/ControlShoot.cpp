@@ -13,8 +13,6 @@ extern Singleton8087F120* lbl_8087F120;
 
 int fn_80134168(const CharaStatus* status, int effect, int);
 void fn_801EA0B4(Singleton8087F120*);
-void fn_800F8574(BattleTask* battle, CharaTask* owner, const db::Skill* skill, const atn::Vector3* position,
-                 const atn::Vector3* direction, float, int, float, int flags, int);
 }
 
 namespace chr {
@@ -93,29 +91,29 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         }
     }
     if (mSkill->mId >= 0x148 && mSkill->mId <= 0x14A) {
-        fn_800F8574(BattleTask::instance_, mOwner, mSkill, &mUnk0C, &mUnk18, 0.0f, 0, 1.0f, 0xA00000, 0);
+        BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, mUnk18, 0, 0xA00000, 0, 0.0f, 1.0f);
         GameTask* game = GameTask::instance_;
         game->SetGlobalFlag(0xCF7, game->GetGlobalFlag(0xCF7) + 1, 0);
     } else if (mSkill->mId == 0x144) {
-        fn_800F8574(BattleTask::instance_, mOwner, mSkill, &mUnk0C, &mUnk18, 0.0f, 0, 1.0f, 0x40, 0);
+        BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, mUnk18, 0, 0x40, 0, 0.0f, 1.0f);
     } else if (mOwner->mCharaId == 700023) {
-        fn_800F8574(BattleTask::instance_, mOwner, mSkill, &mUnk0C, &mUnk18, 0.0f, 0, 1.0f, 0, 0);
+        BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, mUnk18, 0, 0, 0, 0.0f, 1.0f);
         {
             atn::Matrix3x4 matrix;
             PSMTXRotRad(matrix.m, 'y', 0.471239f);
             atn::Vector3 direction(mUnk18);
             PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
-            fn_800F8574(BattleTask::instance_, mOwner, mSkill, &mUnk0C, &direction, 0.0f, 0, 1.0f, 0, 0);
+            BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, direction, 0, 0, 0, 0.0f, 1.0f);
         }
         {
             atn::Matrix3x4 matrix;
             PSMTXRotRad(matrix.m, 'y', -0.471239f);
             atn::Vector3 direction(mUnk18);
             PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
-            fn_800F8574(BattleTask::instance_, mOwner, mSkill, &mUnk0C, &direction, 0.0f, 0, 1.0f, 0, 0);
+            BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, direction, 0, 0, 0, 0.0f, 1.0f);
         }
     } else {
-        fn_800F8574(BattleTask::instance_, mOwner, mSkill, &mUnk0C, &mUnk18, 0.0f, 0, 1.0f, 0, 0);
+        BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, mUnk18, 0, 0, 0, 0.0f, 1.0f);
     }
     CharaStatus& status = mOwner->mStatus;
     int value = status.mUnkE8.mUnk94;

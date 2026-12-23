@@ -138,7 +138,7 @@ int ControlThrustForCocoon::VFunc01() {
     } else {
         position = mUnk08;
         rotation.y = mUnk20;
-        GameTask::instance_->mUnk9C4 = 1.0f;
+        GameTask::instance_->mCamera.mUnk958 = 1.0f;
         if (!mUnk2C && model.GetMotionFrame(0) > 140.0f) {
             mUnk2C = true;
             Hit(model.GetNodeMatrix("rightwepoint")->GetTranslation(), mOwner->mRotation);

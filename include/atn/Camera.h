@@ -1,0 +1,69 @@
+#pragma once
+#ifndef ATN_CAMERA_H
+#define ATN_CAMERA_H
+
+#include "atn/Frustum.h"
+#include "atn/Matrix3x4.h"
+#include "atn/Matrix4x4.h"
+#include "atn/Vector3.h"
+
+namespace atn {
+
+// sizeof 0x1F4 (GameCamera holds them at +0x000, +0x1F4 and +0xA20).
+// The method names and the two enum names are in LastWorld_tools.rso; the enumerators are not.
+class Camera {
+public:
+    enum CAM_TYPE {
+        CAM_TYPE_0 = 0,
+        CAM_TYPE_MAX = 0x7FFFFFFF
+    };
+    enum CAM_PROJECTION {
+        CAM_PROJECTION_0 = 0,  // perspective (0x8004BD54)
+        CAM_PROJECTION_MAX = 0x7FFFFFFF
+    };
+
+    Camera(CAM_TYPE type, CAM_PROJECTION projection);  // 0x8004B290
+    ~Camera();                                         // 0x8004B338
+
+    void CalcMatrix();  // 0x8004B378, matrices and frustum from the values above them
+
+    // Inlined in the game, out of line in the RSO.
+    const Vector3& GetPosition() const { return mPosition; }
+    const Vector3& GetTarget() const { return mTarget; }
+    const Vector3& GetUpVector() const { return mUpVector; }
+    float GetAngleOfView() const { return mAngleOfView; }
+    float GetNearClip() const { return mNearClip; }
+    float GetFarClip() const { return mFarClip; }
+    void SetPosition(const Vector3& position) { mPosition = position; }
+    void SetTarget(const Vector3& target) { mTarget = target; }
+    void SetUpVector(const Vector3& up) { mUpVector = up; }
+    void SetAngleOfView(float angle) { mAngleOfView = angle; }
+    void SetAspectRate(float aspect) { mAspectRate = aspect; }
+    void SetNearClip(float nearClip) { mNearClip = nearClip; }
+    void SetFarClip(float farClip) { mFarClip = farClip; }
+
+    CAM_TYPE mType;              // +0x000
+    CAM_PROJECTION mProjection;  // +0x004
+    Vector3 mPosition;           // +0x008
+    Vector3 mTarget;             // +0x014
+    Vector3 mUpVector;           // +0x020, (0, 1, 0)
+    Vector3 mUnk2C;              // +0x02C, (pi/4, pi/4, 0)
+    float mUnk38;                // +0x038
+    float mTop;                  // +0x03C, the next four are arguments of C_MTXOrtho (0x8004BDF0)
+    float mBottom;               // +0x040
+    float mLeft;                 // +0x044
+    float mRight;                // +0x048
+    float mUnk4C;                // +0x04C, 1
+    float mAngleOfView;          // +0x050, radians, pi/6
+    float mAspectRate;           // +0x054
+    Matrix3x4 mViewMtx;          // +0x058
+    Matrix4x4 mProjectionMtx;    // +0x088
+    float mNearClip;             // +0x0C8, 1
+    float mFarClip;              // +0x0CC, 10000
+    Matrix3x4 mInverseViewMtx;   // +0x0D0 (0x8004BE74)
+    Frustum mFrustum;            // +0x100
+};
+
+}  // namespace atn
+
+#endif  // ATN_CAMERA_H

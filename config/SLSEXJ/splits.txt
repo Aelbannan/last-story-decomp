@@ -1480,6 +1480,16 @@ FriendArganan.cpp:
 FriendManager.cpp:
 	.text       start:0x80365464 end:0x8036555C
 
+GameTask.cpp:
+	.text       start:0x8036555C end:0x80376B68
+	.ctors      start:0x8072D354 end:0x8072D358
+	.rodata     start:0x8074DA10 end:0x8074DDF8
+	.data       start:0x8078A070 end:0x8078A4B8
+	.bss        start:0x807C8458 end:0x807C84F0
+	.sdata      start:0x8087DCD0 end:0x8087DCE0
+	.sbss       start:0x8087F430 end:0x8087F440
+	.sdata2     start:0x80885708 end:0x808857F8
+
 unk/unk_80376B68.cpp:
 	.text       start:0x80376B68 end:0x80378474
 	.rodata     start:0x8074DDF8 end:0x8074DF88
