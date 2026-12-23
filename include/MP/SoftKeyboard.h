@@ -1,21 +1,40 @@
-// Auto-generated scaffold for MP::SoftKeyboard
-// primary vtable: 0x80792D40  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_MP_SOFTKEYBOARD
-#define SCAFFOLD_MP_SOFTKEYBOARD
+#ifndef MP_SOFTKEYBOARD_H
+#define MP_SOFTKEYBOARD_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
+
+namespace atn {
+class D2A_Task;
+}  // namespace atn
 
 namespace MP {
-class SoftKeyboard : public atn::TaskBase {
+
+// sizeof 0x25C0. Creator 0x80502978, constructor 0x805029E0, destructor 0x80504A44, vtable 0x80792D38.
+// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class SoftKeyboard : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x80504A44
-    virtual void vfunc1();  // slot 1 0x80504AB8
-    virtual void vfunc2();  // slot 2 0x80504D50
-    virtual void vfunc3();  // slot 3 0x80505084
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    explicit SoftKeyboard(atn::Task* parent);
+    virtual ~SoftKeyboard();     // slot 0, 0x80504A44
+    virtual bool Query();        // slot 1, 0x80504AB8
+    virtual void LoopExecute();  // slot 2, 0x80504D50
+    virtual void Draw();         // slot 3, 0x80505084
+
+    atn::D2A_Task* mUnk48;          // +0x48, /data/d2anime/online_name_logo.d2a
+    atn::D2A_Task* mUnk4C;          // +0x4C, /data/d2anime/online_name_base.d2a
+    atn::D2A_Task* mUnk50[38];      // +0x50, /data/d2anime/online_name_key1.d2a
+    atn::D2A_Task* mUnkE8[4];       // +0xE8, loop to 4 at 0x805051C0
+    int mUnkF8;                     // +0xF8, 0x80505004
+    int mUnkFC;                     // +0xFC, 0x80504C6C
+    int mUnk100;                    // +0x100, 0x80504C70
+    unsigned char mUnk104[0x24A8];  // +0x104, unknown
+    int mUnk25AC;                   // +0x25AC, 0x80502A58
+    int mUnk25B0;                   // +0x25B0, 0x80502A64
+    int mUnk25B4;                   // +0x25B4, 0x80502A6C
+    int mUnk25B8;                   // +0x25B8, 0x80502A74
+    unsigned char mUnk25BC[0x4];    // +0x25BC, unknown
 };
+
 }  // namespace MP
 
-#endif  // SCAFFOLD_MP_SOFTKEYBOARD
+#endif  // MP_SOFTKEYBOARD_H

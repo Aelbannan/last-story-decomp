@@ -1,22 +1,20 @@
-// Auto-generated scaffold for MenuLoadTask
-// primary vtable: 0x80779FA8  (7 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_MENULOADTASK
-#define SCAFFOLD_MENULOADTASK
+#ifndef MENULOADTASK_H
+#define MENULOADTASK_H
 
-#include "atn/TaskBase.h"
+#include "CampSaveLoad.h"
 
-class MenuLoadTask : public atn::TaskBase {
+class GameLoadBackground;
+class GameLoadTask;
+
+// sizeof 0x4D0. Creator 0x80117914 with the constructor inlined in it, destructor 0x80117A48, vtable 0x80779FA0.
+// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class MenuLoadTask : public CampSaveLoad {
 public:
-    // candidate method names: SetTask
-    virtual void vfunc0();  // slot 0 0x80117A48
-    virtual void vfunc1();  // slot 1 0x80117FE4
-    virtual void vfunc2();  // slot 2 0x801185E0
-    virtual void vfunc3();  // slot 3 0x801189B4
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x801191A0
-    virtual void vfunc6();  // slot 6 0x801191A4
+    MenuLoadTask(atn::Task* parent, GameLoadTask* loadTask, GameLoadBackground* background);
+    virtual ~MenuLoadTask();  // slot 0, 0x80117A48
+
+    static MenuLoadTask* SetTask(atn::Task* parent, GameLoadTask* loadTask, GameLoadBackground* background);  // 0x80117914
 };
 
-#endif  // SCAFFOLD_MENULOADTASK
+#endif  // MENULOADTASK_H

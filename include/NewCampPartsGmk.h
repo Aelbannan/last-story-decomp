@@ -1,37 +1,28 @@
-// Auto-generated scaffold for NewCampPartsGmk
-// primary vtable: 0x80793328  (23 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_NEWCAMPPARTSGMK
-#define SCAFFOLD_NEWCAMPPARTSGMK
+#ifndef NEWCAMPPARTSGMK_H
+#define NEWCAMPPARTSGMK_H
 
-#include "atn/TaskBase.h"
+#include "NewCampPartsBase.h"
+#include "atn/EfpFile.h"
 
-class NewCampPartsGmk : public atn::TaskBase {
+// sizeof 0x138. Creator 0x805128C4 with the constructor inlined in it, destructor 0x80512A88, vtable 0x80793320.
+// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class NewCampPartsGmk : public NewCampPartsBase {
 public:
-    virtual void vfunc0();  // slot 0 0x80512A88
-    virtual void vfunc1();  // slot 1 0x80510080
-    virtual void vfunc2();  // slot 2 0x80512C74
-    virtual void vfunc3();  // slot 3 0x80512C78
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x80512B48
-    virtual void vfunc6();  // slot 6 0x80512028
-    virtual void vfunc7();  // slot 7 0x80512C7C
-    virtual void vfunc8();  // slot 8 0x80512C80
-    virtual void vfunc9();  // slot 9 0x80512024
-    virtual void vfunc10();  // slot 10 0x801CFC38
-    virtual void vfunc11();  // slot 11 0x8051201C
-    virtual void vfunc12();  // slot 12 0x801CFC30
-    virtual void vfunc13();  // slot 13 0x8051120C
-    virtual void vfunc14();  // slot 14 0x805112FC
-    virtual void vfunc15();  // slot 15 0x80511718
-    virtual void vfunc16();  // slot 16 0x805117C0
-    virtual void vfunc17();  // slot 17 0x80512B18
-    virtual void vfunc18();  // slot 18 0x80510130
-    virtual void vfunc19();  // slot 19 0x80510100
-    virtual void vfunc20();  // slot 20 0x80510724
-    virtual void vfunc21();  // slot 21 0x80510568
-    virtual void vfunc22();  // slot 22 0x805109D0
+    explicit NewCampPartsGmk(NewCampTask* parent);
+    virtual ~NewCampPartsGmk();          // slot 0, 0x80512A88
+    virtual void LoopExecute();          // slot 2, 0x80512C74
+    virtual void Draw();                 // slot 3, 0x80512C78
+    virtual void VFunc05(MapTask* map);  // slot 5, 0x80512B48
+    virtual void VFunc07();              // slot 7, 0x80512C7C
+    virtual void VFunc08();              // slot 8, 0x80512C80
+    virtual int VFunc17();               // slot 17, 0x80512B18
+
+    // 0x805128C4. Named like the creators in LastWorld_tools.rso.
+    static NewCampPartsGmk* SetTask(NewCampTask* parent);
+
+    int mUnkD4;              // +0xD4, 0x80512930
+    atn::EfpFile mUnkD8[8];  // +0xD8, array built at 0x80512948
 };
 
-#endif  // SCAFFOLD_NEWCAMPPARTSGMK
+#endif  // NEWCAMPPARTSGMK_H

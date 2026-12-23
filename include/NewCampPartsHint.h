@@ -1,37 +1,64 @@
-// Auto-generated scaffold for NewCampPartsHint
-// primary vtable: 0x807933D0  (23 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_NEWCAMPPARTSHINT
-#define SCAFFOLD_NEWCAMPPARTSHINT
+#ifndef NEWCAMPPARTSHINT_H
+#define NEWCAMPPARTSHINT_H
 
-#include "atn/TaskBase.h"
+#include "NewCampPartsBase.h"
+#include "atn/Color.h"
+#include "std/vector.h"
 
-class NewCampPartsHint : public atn::TaskBase {
+class TutorialTask;
+
+namespace atn {
+class D3Anime;
+class D3AnimeInstance;
+}  // namespace atn
+
+// sizeof 0x1A0. Creator 0x80514724, constructor 0x80514788, destructor 0x80514AB0, vtable 0x807933C8.
+// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class NewCampPartsHint : public NewCampPartsBase {
 public:
-    virtual void vfunc0();  // slot 0 0x80514AB0
-    virtual void vfunc1();  // slot 1 0x80510080
-    virtual void vfunc2();  // slot 2 0x80514C14
-    virtual void vfunc3();  // slot 3 0x80514C90
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x80514B44
-    virtual void vfunc6();  // slot 6 0x8051531C
-    virtual void vfunc7();  // slot 7 0x805159CC
-    virtual void vfunc8();  // slot 8 0x80515A3C
-    virtual void vfunc9();  // slot 9 0x80515E48
-    virtual void vfunc10();  // slot 10 0x80515ACC
-    virtual void vfunc11();  // slot 11 0x8051201C
-    virtual void vfunc12();  // slot 12 0x801CFC30
-    virtual void vfunc13();  // slot 13 0x80515958
-    virtual void vfunc14();  // slot 14 0x80516740
-    virtual void vfunc15();  // slot 15 0x80511718
-    virtual void vfunc16();  // slot 16 0x80516908
-    virtual void vfunc17();  // slot 17 0x80514B3C
-    virtual void vfunc18();  // slot 18 0x80510130
-    virtual void vfunc19();  // slot 19 0x80510100
-    virtual void vfunc20();  // slot 20 0x80510724
-    virtual void vfunc21();  // slot 21 0x80510568
-    virtual void vfunc22();  // slot 22 0x805109D0
+    // Reached only through a pointer or stored in a list; real types unknown.
+    struct Unk12C;
+
+    explicit NewCampPartsHint(NewCampTask* parent);
+    virtual ~NewCampPartsHint();                       // slot 0, 0x80514AB0
+    virtual void LoopExecute();                        // slot 2, 0x80514C14
+    virtual void Draw();                               // slot 3, 0x80514C90
+    virtual void VFunc05(MapTask* map);                // slot 5, 0x80514B44
+    virtual void VFunc06();                            // slot 6, 0x8051531C
+    virtual void VFunc07();                            // slot 7, 0x805159CC
+    virtual void VFunc08();                            // slot 8, 0x80515A3C
+    virtual void VFunc09();                            // slot 9, 0x80515E48
+    virtual void VFunc10();                            // slot 10, 0x80515ACC
+    virtual void VFunc13(int pause);                   // slot 13, 0x80515958
+    virtual void VFunc14(atn::MindowsFolder* folder);  // slot 14, 0x80516740
+    virtual void VFunc16();                            // slot 16, 0x80516908
+    virtual int VFunc17();                             // slot 17, 0x80514B3C
+
+    atn::Task* mUnkD4;                 // +0xD4, 0x805147EC
+    int mUnkD8;                        // +0xD8, 0x805147F0
+    unsigned char mUnkDC[0x4];         // +0xDC, unknown
+    int mUnkE0;                        // +0xE0, 0x805147F4
+    unsigned char mUnkE4[0x4];         // +0xE4, unknown
+    int mUnkE8;                        // +0xE8, 0x805147F8
+    int mUnkEC;                        // +0xEC, 0x805147FC
+    int mUnkF0;                        // +0xF0, 0x80514800
+    atn::D3AnimeInstance* mUnkF4[10];  // +0xF4, /data/d2anime/hint_tutorial_list.d2a
+    atn::D3Anime* mUnk11C;             // +0x11C, /data/d2anime/item_list_base.d2a
+    atn::D3Anime* mUnk120;             // +0x120, /data/d2anime/shop_text_noitem.d2a
+    atn::D3AnimeInstance* mUnk124;     // +0x124, scroll_bar.d2a
+    int mUnk128;                       // +0x128, 0x80514810
+    std::vector<Unk12C*> mUnk12C;      // +0x12C, destroyed at 0x80514B00
+    TutorialTask* mUnk138;             // +0x138, 0x80514A50
+    int mUnk13C;                       // +0x13C, 0x80514A54
+    float mUnk140;                     // +0x140, 0x80514820
+    atn::Vector3 mMoveOffset;          // +0x144, debug label "MoveOffset"
+    atn::Vector3 mOpenOffset;          // +0x150, debug label "OpenOffset"
+    atn::Color mTutorial;              // +0x15C, debug label "Tutorial"
+    atn::Color mTutorialShadow;        // +0x16C, debug label "TutorialShadow"
+    atn::Color mTips;                  // +0x17C, debug label "Tips"
+    atn::Color mTipsShadow;            // +0x18C, debug label "TipsShadow"
+    unsigned char mUnk19C[0x4];        // +0x19C, unknown
 };
 
-#endif  // SCAFFOLD_NEWCAMPPARTSHINT
+#endif  // NEWCAMPPARTSHINT_H

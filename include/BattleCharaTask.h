@@ -81,7 +81,7 @@ public:
     float mUnk1458;                        // +0x1458, initially 1.0
     int mUnk145C;                          // +0x145C, index in CharaStatus::mUnk2CC
     int mUnk1460;                          // +0x1460
-    const GameTask::Unk10D8Point* mUnk1464;  // +0x1464, result of the inlined search 0x800EC204
+    const GameScene::Point* mUnk1464;  // +0x1464, result of the inlined search 0x800EC204
     int mUnk1468;                          // +0x1468, not set by the constructor and no access seen; type unknown
     int mUnk146C;                          // +0x146C, id
     NextActionCommand mNextAction;         // +0x1470

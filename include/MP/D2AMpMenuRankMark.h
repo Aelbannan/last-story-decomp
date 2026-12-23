@@ -1,21 +1,42 @@
-// Auto-generated scaffold for MP::D2AMpMenuRankMark
-// primary vtable: 0x80790A80  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_MP_D2AMPMENURANKMARK
-#define SCAFFOLD_MP_D2AMPMENURANKMARK
+#ifndef MP_D2AMPMENURANKMARK_H
+#define MP_D2AMPMENURANKMARK_H
 
-#include "atn/TaskBase.h"
+#include "atn/LH_Binary.h"
+#include "atn/SimpleArray.h"
+#include "atn/Task.h"
+
+namespace atn {
+class D2A_Task;
+}  // namespace atn
 
 namespace MP {
-class D2AMpMenuRankMark : public atn::TaskBase {
+
+// sizeof 0xC8. Constructor 0x804AE888, destructor 0x804B4304, vtable 0x80790A78.
+// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class D2AMpMenuRankMark : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x804B4304
-    virtual void vfunc1();  // slot 1 0x804B43A8
-    virtual void vfunc2();  // slot 2 0x8004312C
-    virtual void vfunc3();  // slot 3 0x80043128
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    // Reached only through a pointer or stored in a list; real types unknown.
+    struct UnkB0;
+
+    // sizeof 0xC.
+    struct Unk50 {
+        unsigned int mUnk00;  // +0x00, 0x804B4510, bit flags
+        unsigned int mUnk04;  // +0x04, 0x804B4538, bit flags
+        unsigned int mUnk08;  // +0x08, 0x804B4564, bit flags
+    };
+
+    explicit D2AMpMenuRankMark(atn::Task* parent);
+    virtual ~D2AMpMenuRankMark();  // slot 0, 0x804B4304
+    virtual bool Query();          // slot 1, 0x804B43A8
+
+    atn::LH_Binary mUnk48;           // +0x48, constructed at 0x804AF020
+    Unk50 mUnk50[8];                 // +0x50, elements of 0xC bytes
+    atn::SimpleArray<UnkB0> mUnkB0;  // +0xB0, freed at 0x804B4344
+    atn::D2A_Task* mUnkB8[3];        // +0xB8, /data/d2anime/online_rank_mark.d2a
+    unsigned char mUnkC4[0x4];       // +0xC4, unknown
 };
+
 }  // namespace MP
 
-#endif  // SCAFFOLD_MP_D2AMPMENURANKMARK
+#endif  // MP_D2AMPMENURANKMARK_H

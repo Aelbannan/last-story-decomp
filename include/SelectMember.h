@@ -1,19 +1,46 @@
-// Auto-generated scaffold for SelectMember
-// primary vtable: 0x80795858  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_SELECTMEMBER
-#define SCAFFOLD_SELECTMEMBER
+#ifndef SELECTMEMBER_H
+#define SELECTMEMBER_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
+#include "atn/static_vector.h"
 
-class SelectMember : public atn::TaskBase {
+namespace atn {
+class D2A_Task;
+class D2A_TaskInstanceBase_32__8_;
+}  // namespace atn
+
+// sizeof 0xD0. Creator 0x80571630, constructor 0x805716B4, destructor 0x80571804, vtable 0x80795850.
+// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class SelectMember : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x80571804
-    virtual void vfunc1();  // slot 1 0x8057185C
-    virtual void vfunc2();  // slot 2 0x80571980
-    virtual void vfunc3();  // slot 3 0x80571A2C
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    // sizeof 0x8.
+    struct Unk70 {
+        int mUnk00;            // +0x00, 0x80571724
+        unsigned char mUnk04;  // +0x04, 0x80571704
+        unsigned char mUnk05;  // +0x05, 0x80571708
+    };
+
+    SelectMember(atn::Task* parent, int arg1, bool arg2);
+    virtual ~SelectMember();     // slot 0, 0x80571804
+    virtual bool Query();        // slot 1, 0x8057185C
+    virtual void LoopExecute();  // slot 2, 0x80571980
+    virtual void Draw();         // slot 3, 0x80571A2C
+
+    atn::D2A_Task* mUnk48;                        // +0x48, /data/d2anime/member_select_base.d2a
+    atn::D2A_TaskInstanceBase_32__8_* mUnk4C[7];  // +0x4C, loop to 7 at 0x80571798
+    atn::D2A_Task* mUnk68;                        // +0x68, /data/d2anime/member_select_info.d2a
+    atn::static_vector<Unk70, 7> mUnk6C;          // +0x6C, count and elements of 0x8 bytes
+    atn::D2A_Task* mUnkA8;                        // +0xA8, 0x805717D8
+    int mUnkAC;                                   // +0xAC, 0x80571744
+    int mUnkB0;                                   // +0xB0, 0x80571750
+    unsigned char mUnkB4;                         // +0xB4, 0x80571758
+    int mUnkB8;                                   // +0xB8, 0x8057175C
+    int mUnkBC;                                   // +0xBC, 0x805717E0
+    int mUnkC0;                                   // +0xC0, 0x80571C88
+    int mUnkC4;                                   // +0xC4, 0x80571760
+    int mUnkC8;                                   // +0xC8, 0x80571764
+    unsigned char mUnkCC[0x4];                    // +0xCC, unknown
 };
 
-#endif  // SCAFFOLD_SELECTMEMBER
+#endif  // SELECTMEMBER_H

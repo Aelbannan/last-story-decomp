@@ -4,9 +4,6 @@
 #include "GameTask.h"
 #include "chr/ControlExtern.h"
 
-
-extern "C" int fn_803C1560(GameTask::Unk10D8* scene, const atn::Vector3& position, int a, int b, int c, float d, int e);
-
 namespace chr {
 
 void ControlDive::VFunc05() { mOwner->mStatus.mUnk18 &= ~0x20000; }
@@ -47,9 +44,9 @@ int ControlWarp::VFunc01() {
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             CharaTask* owner = mOwner;
             if (owner->mPrevCtrlMode == 2) {
-                GameTask::Unk10D8* scene = GameTask::instance_->mUnk10D8;
+                GameScene* scene = GameTask::instance_->mUnk10D8;
                 mOwner->mAIData.mPointMove.mUnk00 =
-                    fn_803C1560(scene, owner->mPosition, owner->fn_80179D44(), owner->mAIData.mUnkB4,
+                    scene->fn_803C1560(owner->mPosition, owner->fn_80179D44(), owner->mAIData.mUnkB4,
                                 owner->mAIData.mPointMove.mUnkA0, -1.0f, 1);
             }
             if (BattleTask::instance_ != 0) {

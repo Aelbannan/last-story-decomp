@@ -1,19 +1,33 @@
-// Auto-generated scaffold for GamePauseTask
-// primary vtable: 0x8078A39C  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GAMEPAUSETASK
-#define SCAFFOLD_GAMEPAUSETASK
+#ifndef GAMEPAUSETASK_H
+#define GAMEPAUSETASK_H
 
-#include "atn/TaskBase.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/Task.h"
 
-class GamePauseTask : public atn::TaskBase {
+class GameCamera;
+class GameTask;
+
+// sizeof 0x78. Constructor 0x803658B8, destructor 0x80376A0C, vtable 0x8078A394.
+// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class GamePauseTask : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x80376A0C
-    virtual void vfunc1();  // slot 1 0x800D2860
-    virtual void vfunc2();  // slot 2 0x80376804
-    virtual void vfunc3();  // slot 3 0x80043128
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    // Reached only through a pointer or stored in a list; real types unknown.
+    struct Unk5C;
+
+    GamePauseTask(GameTask* parent, GameCamera* camera);  // inlined at 0x80365E54
+    virtual ~GamePauseTask();    // slot 0, 0x80376A0C
+    virtual void LoopExecute();  // slot 2, 0x80376804
+
+    GameTask* mUnk48;             // +0x48, 0x80365E68
+    GameCamera* mUnk4C;           // +0x4C, 0x80365E6C
+    int mUnk50;                   // +0x50, 0x80365E70
+    int mUnk54;                   // +0x54, 0x80365E74
+    int mUnk58;                   // +0x58, 0x80365E78
+    Unk5C* mUnk5C;                // +0x5C, 0x80365E7C
+    unsigned char mUnk60[0x10];   // +0x60, unknown; +0x60: address passed to virt at 0x803769C4
+    atn::MindowsScopePtr mUnk70;  // +0x70, destroyed at 0x80376A54
+    unsigned char mUnk74[0x4];    // +0x74, unknown
 };
 
-#endif  // SCAFFOLD_GAMEPAUSETASK
+#endif  // GAMEPAUSETASK_H

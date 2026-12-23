@@ -3,6 +3,7 @@
 #define GAMETASK_H
 
 #include "GameCamera.h"
+#include "GameScene.h"
 #include "atn/Camera.h"
 #include "atn/LH_Binary.h"
 #include "atn/LH_Xsca.h"
@@ -35,15 +36,6 @@ class FadeColor;
 // users touch are marked unknown.
 class GameTask : public atn::Task {
 public:
-    // sizeof 0x28.
-    struct Unk10D8Point {
-        int mId;                   // +0x00
-        atn::Vector3 mPosition;    // +0x04
-        float mUnk10;              // +0x10
-        float mRotationY;          // +0x14, y of the start rotation (0x8036FF8C)
-        unsigned char mUnk18[16];  // +0x18, unknown
-    };
-
     class Unk5590;  // argument of 0x80570A78
     class Unk558C;  // sizeof 0x494, constructor 0x8056B38C, destructor 0x8056B398
     class Unk5628;  // sizeof 0xFC4, constructor 0x803BAA90; starts with seven records of 0x240
@@ -109,30 +101,6 @@ public:
         Unk38 mUnk38[8];  // +0x38
     };
 
-    // Object behind mUnk10D8, a GameScene (vtable 0x8078BC50). GameScene.h has no members yet.
-    struct Unk10D8 {
-        const Unk10D8Point* FindPoint(int id) const {
-            for (unsigned int i = 0; i < mPoints.size(); i++) {
-                if (id == mPoints[i].mId) {
-                    return &mPoints[i];
-                }
-            }
-            return 0;
-        }
-
-        // GetMap is named in LastWorld_tools.rso.
-        MapTask* GetMap() const { return mMap; }
-
-        unsigned char mUnk00[0x64];              // +0x00, unknown
-        MapTask* mMap;                           // +0x64
-        unsigned char mUnk68[8];                 // +0x68, unknown
-        int mDefaultPointId;                     // +0x70 (0x8036FF30)
-        int mUnk74;                              // +0x74
-        atn::SimpleArray<Unk10D8Point> mPoints;  // +0x78
-        unsigned char mUnk80[0xB4];              // +0x80, unknown
-        GameEventScript* mEventScript;           // +0x134, told about changed flags (0x803AB96C)
-    };
-
     // Camera after the last hit of a battle, sizeof 0x3B8, constructor 0x80378474. The type name is unknown; its debug
     // folder is "FinishCamera", which also names mLength, mTargetRatio, mOffsetY and mAngleOfView.
     struct UnkD18 {
@@ -194,7 +162,7 @@ public:
         int mUnk1C;                      // +0x1C
         int mUnk20;                      // +0x20
         int mUnk24;                      // +0x24
-        Unk10D8* mUnk28;                 // +0x28, the new scene
+        GameScene* mUnk28;                 // +0x28, the new scene
         int mUnk2C;                      // +0x2C
         SaveData* mSaveData;             // +0x30
         int mUnk34;                      // +0x34
@@ -227,7 +195,7 @@ public:
     static GameTask* SetTask(atn::Task* parent, const Option& option);  // 0x80365708
 
     // Inlined in 0x80183618. The name is descriptive.
-    const Unk10D8Point* FindPoint(int id) { return mUnk10D8->FindPoint(id); }
+    const GameScene::Point* FindPoint(int id) { return mUnk10D8->FindPoint(id); }
 
     void SetShake(int frame, float x, float y) { mCamera.SetShake(frame, x, y); }
 
@@ -282,7 +250,7 @@ public:
     UnkD18 mUnkD18;                         // +0x0D18
     int mSceneNo;                           // +0x10D0, chapter number; may only grow (0x80366190)
     Unk10D4* mUnk10D4;                      // +0x10D4
-    Unk10D8* mUnk10D8;                      // +0x10D8, current scene
+    GameScene* mUnk10D8;                      // +0x10D8, current scene
     int mUnk10DC;                           // +0x10DC
     GamePauseTask* mGamePauseTask;          // +0x10E0, null in area 3 and 4
     int mGlobalFlag[GLOBAL_FLAG_LAST + 1];      // +0x10E4

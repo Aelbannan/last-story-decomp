@@ -1,19 +1,24 @@
-// Auto-generated scaffold for StrapTask
-// primary vtable: 0x807975B8  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_STRAPTASK
-#define SCAFFOLD_STRAPTASK
+#ifndef STRAPTASK_H
+#define STRAPTASK_H
 
-#include "atn/TaskBase.h"
+#include "atn/FadeCapture.h"
 
-class StrapTask : public atn::TaskBase {
+// sizeof 0xB8. Creator 0x805A620C, constructor 0x805A6270, destructor 0x805A6370, vtable 0x807975B0.
+// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class StrapTask : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x805A6370
-    virtual void vfunc1();  // slot 1 0x805A6404
-    virtual void vfunc2();  // slot 2 0x805A646C
-    virtual void vfunc3();  // slot 3 0x805A6614
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    explicit StrapTask(atn::Task* parent);
+    virtual ~StrapTask();        // slot 0, 0x805A6370
+    virtual bool Query();        // slot 1, 0x805A6404
+    virtual void LoopExecute();  // slot 2, 0x805A646C
+    virtual void Draw();         // slot 3, 0x805A6614
+
+    int mUnk48;                        // +0x48, 0x805A62B0
+    atn::Task* mUnk4C;                 // +0x4C, 0x805A62BC
+    int mUnk50;                        // +0x50, 0x805A62C0
+    atn::FadeCaptureMember mUnk54[2];  // +0x54, array built at 0x805A62C4, 0x30-byte elements
+    unsigned char mUnkB4[0x4];         // +0xB4, unknown
 };
 
-#endif  // SCAFFOLD_STRAPTASK
+#endif  // STRAPTASK_H

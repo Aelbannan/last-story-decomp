@@ -1,15 +1,20 @@
 #include "GameLoadBackground.h"
 
+#include "MemoryTag.h"
 #include "atn/NandManager.h"
 
+#include <string.h>
+
 extern "C" {
-char* strcpy(char* dst, const char* src);
-void fn_803B8200(GameLoadBackground* background, int flag);
-void fn_803B8270(GameLoadBackground* background);
 void fn_800A49C4(atn::NandManager* manager, const char* name, signed char* buffer, unsigned int size, int a, int* out);
 }
 
-GameLoadBackground::~GameLoadBackground() {}
+GameLoadBackground* GameLoadBackground::SetTask(atn::Task* parent) {
+    if (parent) {
+        return new (MEMORY_TAG_1, "", "", 0) GameLoadBackground(parent);
+    }
+    return 0;
+}
 
 void GameLoadBackground::LoopExecute() {
     int value;
@@ -22,7 +27,7 @@ void GameLoadBackground::LoopExecute() {
         return;
     }
 
-    fn_803B8270(this);
+    fn_803B8270();
 }
 
 void GameLoadBackground::Start(const char* name, signed char* buffer, unsigned int size, int a) {
@@ -31,6 +36,8 @@ void GameLoadBackground::Start(const char* name, signed char* buffer, unsigned i
     mBuffer = buffer;
     mSize = size;
     strcpy(mName, name);
-    fn_803B8200(this, 0);
+    fn_803B8200(0);
     fn_800A49C4(atn::NandManager::instance_, name, buffer, size, a, &value);
 }
+
+GameLoadBackground::~GameLoadBackground() {}

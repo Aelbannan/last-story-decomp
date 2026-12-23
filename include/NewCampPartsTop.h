@@ -1,37 +1,55 @@
-// Auto-generated scaffold for NewCampPartsTop
-// primary vtable: 0x80793748  (23 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_NEWCAMPPARTSTOP
-#define SCAFFOLD_NEWCAMPPARTSTOP
+#ifndef NEWCAMPPARTSTOP_H
+#define NEWCAMPPARTSTOP_H
 
-#include "atn/TaskBase.h"
+#include "NewCampPartsBase.h"
+#include "atn/static_vector.h"
 
-class NewCampPartsTop : public atn::TaskBase {
+class GameLoadTask;
+
+namespace atn {
+class D2A_Task;
+class D3AnimeInstance;
+}  // namespace atn
+
+// sizeof 0x1D8. Creator 0x8052911C, constructor 0x80529180, destructor 0x80529374, vtable 0x80793740.
+// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class NewCampPartsTop : public NewCampPartsBase {
 public:
-    virtual void vfunc0();  // slot 0 0x80529374
-    virtual void vfunc1();  // slot 1 0x80510080
-    virtual void vfunc2();  // slot 2 0x805294FC
-    virtual void vfunc3();  // slot 3 0x80529528
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x805293CC
-    virtual void vfunc6();  // slot 6 0x80529B48
-    virtual void vfunc7();  // slot 7 0x80529B4C
-    virtual void vfunc8();  // slot 8 0x80529C14
-    virtual void vfunc9();  // slot 9 0x80529C74
-    virtual void vfunc10();  // slot 10 0x8052A66C
-    virtual void vfunc11();  // slot 11 0x8051201C
-    virtual void vfunc12();  // slot 12 0x801CFC30
-    virtual void vfunc13();  // slot 13 0x8051120C
-    virtual void vfunc14();  // slot 14 0x805112FC
-    virtual void vfunc15();  // slot 15 0x80511718
-    virtual void vfunc16();  // slot 16 0x805117C0
-    virtual void vfunc17();  // slot 17 0x801CFC28
-    virtual void vfunc18();  // slot 18 0x80510130
-    virtual void vfunc19();  // slot 19 0x80510100
-    virtual void vfunc20();  // slot 20 0x80510724
-    virtual void vfunc21();  // slot 21 0x80510568
-    virtual void vfunc22();  // slot 22 0x805109D0
+    // Reached only through a pointer or stored in a list; real types unknown.
+    struct Unk198;
+
+    // sizeof 0x18.
+    struct UnkD4 {
+        int mUnk00;                    // +0x00, 0x80529308
+        int mUnk04;                    // +0x04, 0x80529318
+        int mUnk08;                    // +0x08, 0x80529324
+        int mUnk0C;                    // +0x0C, 0x80529330
+        atn::D3AnimeInstance* mUnk10;  // +0x10, 0x805292E0
+        atn::D3AnimeInstance* mUnk14;  // +0x14, 0x805292FC
+    };
+
+    explicit NewCampPartsTop(NewCampTask* parent);
+    virtual ~NewCampPartsTop();          // slot 0, 0x80529374
+    virtual void LoopExecute();          // slot 2, 0x805294FC
+    virtual void Draw();                 // slot 3, 0x80529528
+    virtual void VFunc05(MapTask* map);  // slot 5, 0x805293CC
+    virtual void VFunc06();              // slot 6, 0x80529B48
+    virtual void VFunc07();              // slot 7, 0x80529B4C
+    virtual void VFunc08();              // slot 8, 0x80529C14
+    virtual void VFunc09();              // slot 9, 0x80529C74
+    virtual void VFunc10();              // slot 10, 0x8052A66C
+
+    UnkD4 mUnkD4[8];                         // +0xD4, elements of 0x18 bytes
+    atn::static_vector<Unk198*, 8> mUnk194;  // +0x194, count and items, 0x805291AC; capacity up to the next known member
+    atn::D2A_Task* mUnk1B8;                  // +0x1B8, /data/d2anime/camp_info3.d2b
+    int mUnk1BC;                             // +0x1BC, 0x8052922C
+    int mUnk1C0;                             // +0x1C0, 0x805291C4
+    unsigned char mUnk1C4[0x4];              // +0x1C4, unknown
+    GameLoadTask* mUnk1C8;                   // +0x1C8, 0x805291C8
+    int mUnk1CC;                             // +0x1CC, 0x805291CC
+    int mUnk1D0;                             // +0x1D0, 0x805291D0
+    unsigned char mUnk1D4[0x4];              // +0x1D4, unknown
 };
 
-#endif  // SCAFFOLD_NEWCAMPPARTSTOP
+#endif  // NEWCAMPPARTSTOP_H

@@ -1,42 +1,117 @@
-// Auto-generated scaffold for CosEditBase
-// primary vtable: 0x80782610  (28 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_COSEDITBASE
-#define SCAFFOLD_COSEDITBASE
+#ifndef COSEDITBASE_H
+#define COSEDITBASE_H
 
-#include "atn/TaskBase.h"
+#include "NewCampPartsBase.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/static_vector.h"
 
-class CosEditBase : public atn::TaskBase {
+class CostumeEditChara;
+
+namespace atn {
+class D3Anime;
+class D3AnimeInstance;
+}  // namespace atn
+
+// Own members end at 0xACC. Constructor 0x801CCE50, destructor 0x801CD184, vtable 0x80782608.
+// Costume editor page of the camp menu.
+// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class CosEditBase : public NewCampPartsBase {
 public:
-    virtual void vfunc0();  // slot 0 0x801CD184
-    virtual void vfunc1();  // slot 1 0x80510080
-    virtual void vfunc2();  // slot 2 0x801CD210
-    virtual void vfunc3();  // slot 3 0x801CDD2C
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x801CFC44
-    virtual void vfunc6();  // slot 6 0x801CD5A4
-    virtual void vfunc7();  // slot 7 0x801CFC40
-    virtual void vfunc8();  // slot 8 0x801CFC3C
-    virtual void vfunc9();  // slot 9 0x801CFC54
-    virtual void vfunc10();  // slot 10 0x801CFC38
-    virtual void vfunc11();  // slot 11 0x801CFC4C
-    virtual void vfunc12();  // slot 12 0x801CFC30
-    virtual void vfunc13();  // slot 13 0x8051120C
-    virtual void vfunc14();  // slot 14 0x801CFACC
-    virtual void vfunc15();  // slot 15 0x80511718
-    virtual void vfunc16();  // slot 16 0x805117C0
-    virtual void vfunc17();  // slot 17 0x801CFC28
-    virtual void vfunc18();  // slot 18 0x80510130
-    virtual void vfunc19();  // slot 19 0x80510100
-    virtual void vfunc20();  // slot 20 0x80510724
-    virtual void vfunc21();  // slot 21 0x80510568
-    virtual void vfunc22();  // slot 22 0x805109D0
-    virtual void vfunc23();  // slot 23 0x801CDD98
-    virtual void vfunc24();  // slot 24 0x801CD644
-    virtual void vfunc25();  // slot 25 0x801CE144
-    virtual void vfunc26();  // slot 26 0x801CFC48
-    virtual void vfunc27();  // slot 27 0x801CE634
+    // sizeof 0x48.
+    struct Unk108 {
+        atn::D3AnimeInstance* mUnk00[13];  // +0x00, loop to 13 at 0x801CD090
+        atn::D3Anime* mUnk34;              // +0x34, 0x801CCED0
+        atn::D3AnimeInstance* mUnk38;      // +0x38, 0x801CCED4
+        int mUnk3C;                        // +0x3C, 0x801CCED8
+        int mUnk40;                        // +0x40, 0x801CCEDC
+        int mUnk44;                        // +0x44, 0x801CCEE0
+    };
+
+    // sizeof 0xC.
+    struct Unk488 {
+        struct Unk4;
+        struct Unk8;
+        int mUnk00;    // +0x00, 0x801CD270
+        Unk4* mUnk04;  // +0x04, 0x801CD27C
+        Unk8* mUnk08;  // +0x08, 0x801CD29C
+    };
+
+    explicit CosEditBase(NewCampTask* parent);
+    virtual ~CosEditBase();                            // slot 0, 0x801CD184
+    virtual void LoopExecute();                        // slot 2, 0x801CD210
+    virtual void Draw();                               // slot 3, 0x801CDD2C
+    virtual void VFunc06();                            // slot 6, 0x801CD5A4
+    virtual void VFunc09();                            // slot 9, 0x801CFC54
+    virtual void VFunc11(int value);                   // slot 11, 0x801CFC4C
+    virtual void VFunc14(atn::MindowsFolder* folder);  // slot 14, 0x801CFACC
+    virtual void VFunc23();                            // slot 23, 0x801CDD98
+    virtual void VFunc24();                            // slot 24, 0x801CD644
+    virtual void VFunc25();                            // slot 25, 0x801CE144
+    virtual void VFunc26();                            // slot 26, 0x801CFC48
+    virtual int VFunc27(int arg1, int arg2);           // slot 27, 0x801CE634
+
+    CostumeEditChara* mUnkD4;                 // +0xD4, 0x801CCE9C
+    CostumeEditChara* mUnkD8;                 // +0xD8, 0x801CCEA0
+    CostumeEditChara* mUnkDC;                 // +0xDC, 0x801CCEA4
+    float mUnkE0;                             // +0xE0, 0x801CCEA8
+    float mUnkE4;                             // +0xE4, 0x801CCEAC
+    int mUnkE8;                               // +0xE8, 0x801CCEB0
+    int mUnkEC;                               // +0xEC, 0x801CCEB4
+    int mUnkF0;                               // +0xF0, 0x801CCEB8
+    int mUnkF4;                               // +0xF4, 0x801CCEBC
+    float mUnkF8;                             // +0xF8, 0x801CCEC0
+    int mUnkFC;                               // +0xFC, 0x801CCEC4
+    int mUnk100;                              // +0x100, 0x801CCEC8
+    int mUnk104;                              // +0x104, 0x801CCECC
+    Unk108 mUnk108[3];                        // +0x108, elements of 0x48 bytes
+    int mUnk1E0;                              // +0x1E0, 0x801CCF20
+    int mUnk1E4;                              // +0x1E4, 0x801CCF2C
+    int mUnk1E8;                              // +0x1E8, 0x801CCF34
+    int mUnk1EC;                              // +0x1EC, 0x801CCF38
+    int mUnk1F0;                              // +0x1F0, 0x801CCF3C
+    int mUnk1F4;                              // +0x1F4, 0x801CCF40
+    int mUnk1F8;                              // +0x1F8, 0x801CD050
+    int mUnk1FC;                              // +0x1FC, 0x801CD054
+    int mUnk200;                              // +0x200, 0x801CD058
+    int mUnk204;                              // +0x204, 0x801CD05C
+    unsigned char mUnk208[0x18];              // +0x208, unknown
+    unsigned char mUnk220[0x1F4];             // +0x220, an atn::Camera (0x1F4 bytes, set up like the one of 0x8004B290 at 0x801CCE50)
+    float mUnk414;                            // +0x414, 0x801CCFA8
+    float mUnk418;                            // +0x418, 0x801CCFB0
+    int mUnk41C;                              // +0x41C, 0x801CCFB4
+    unsigned char mUnk420[0x4];               // +0x420, unknown
+    float mUnk424;                            // +0x424, 0x801CCFB8
+    unsigned char mUnk428[0x8];               // +0x428, unknown
+    float mUnk430;                            // +0x430, 0x801CCFBC
+    float mUnk434;                            // +0x434, 0x801CCFC0
+    float mUnk438;                            // +0x438, 0x801CCFC4
+    float mUnk43C;                            // +0x43C, 0x801CCFC8
+    float mUnk440;                            // +0x440, 0x801CCFCC
+    float mUnk444;                            // +0x444, 0x801CCFD0
+    float mUnk448;                            // +0x448, 0x801CCFD4
+    float mUnk44C;                            // +0x44C, 0x801CCFD8
+    float mUnk450;                            // +0x450, 0x801CCFDC
+    float mUnk454;                            // +0x454, 0x801CCFE0
+    float mUnk458;                            // +0x458, 0x801CCFE4
+    float mUnk45C;                            // +0x45C, 0x801CCFE8
+    unsigned char mUnk460[0xC];               // +0x460, unknown
+    float mUnk46C;                            // +0x46C, 0x801CCFEC
+    float mUnk470;                            // +0x470, 0x801CCFF0
+    float mUnk474;                            // +0x474, 0x801CCFF4
+    atn::Vector3 mUnk478;                     // +0x478, 0x801CD944
+    atn::static_vector<Unk488, 128> mUnk484;  // +0x484, count and elements of 0xC bytes
+    int mUnkA88;                              // +0xA88, 0x801CD044
+    int mUnkA8C;                              // +0xA8C, 0x801CCFFC
+    int mUnkA90;                              // +0xA90, 0x801CD048
+    int mUnkA94;                              // +0xA94, 0x801CD04C
+    int mUnkA98;                              // +0xA98, 0x801CD000
+    float mUnkA9C;                            // +0xA9C, 0x801CD004
+    atn::MindowsScopePtr mUnkAA0;             // +0xAA0, destroyed at 0x801CD1C8
+    float mUnkAA4;                            // +0xAA4, 0x801CD00C
+    atn::Vector3 mCharaUpperOfs;              // +0xAA8, debug label "CharaUpperOfs"
+    atn::Vector3 mCharaLowerOfs;              // +0xAB4, debug label "CharaLowerOfs"
+    atn::Vector3 mCharaZoomOfs;               // +0xAC0, debug label "CharaZoomOfs"
 };
 
-#endif  // SCAFFOLD_COSEDITBASE
+#endif  // COSEDITBASE_H

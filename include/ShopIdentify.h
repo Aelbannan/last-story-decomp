@@ -1,29 +1,45 @@
-// Auto-generated scaffold for ShopIdentify
-// primary vtable: 0x8079699C  (15 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_SHOPIDENTIFY
-#define SCAFFOLD_SHOPIDENTIFY
+#ifndef SHOPIDENTIFY_H
+#define SHOPIDENTIFY_H
 
-#include "atn/TaskBase.h"
+#include "ShopBase.h"
+#include "std/vector.h"
 
-class ShopIdentify : public atn::TaskBase {
+namespace atn {
+class D2A_Task;
+}  // namespace atn
+
+// sizeof 0x25C38. Creator 0x80588688, constructor 0x80588714, destructor 0x80588868, vtable 0x80796994.
+// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class ShopIdentify : public ShopBase {
 public:
-    virtual void vfunc0();  // slot 0 0x80588868
-    virtual void vfunc1();  // slot 1 0x80588908
-    virtual void vfunc2();  // slot 2 0x80588B1C
-    virtual void vfunc3();  // slot 3 0x80588BE4
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x80588E28
-    virtual void vfunc6();  // slot 6 0x8058910C
-    virtual void vfunc7();  // slot 7 0x80589274
-    virtual void vfunc8();  // slot 8 0x8057FB6C
-    virtual void vfunc9();  // slot 9 0x8057FC28
-    virtual void vfunc10();  // slot 10 0x8057FD00
-    virtual void vfunc11();  // slot 11 0x8057FDE8
-    virtual void vfunc12();  // slot 12 0x80581A58
-    virtual void vfunc13();  // slot 13 0x8058A3A8
-    virtual void vfunc14();  // slot 14 0x8058A394
+    // Reached only through a pointer or stored in a list; real types unknown.
+    struct Unk25B74;
+    struct Unk25C28;
+
+    ShopIdentify(atn::Task* parent, int arg1, int arg2);
+    virtual ~ShopIdentify();          // slot 0, 0x80588868
+    virtual bool Query();             // slot 1, 0x80588908
+    virtual void LoopExecute();       // slot 2, 0x80588B1C
+    virtual void Draw();              // slot 3, 0x80588BE4
+    virtual void VFunc05(int state);  // slot 5, 0x80588E28
+    virtual void VFunc06(int state);  // slot 6, 0x8058910C
+    virtual void VFunc07(int state);  // slot 7, 0x80589274
+    virtual int GetShopType();        // slot 13, 0x8058A3A8
+    virtual void VFunc14();           // slot 14, 0x8058A394
+
+    atn::D2A_Task* mUnk25B68;         // +0x25B68, /data/d2anime/shop_identify_top_base.d2a
+    atn::D2A_Task* mUnk25B6C;         // +0x25B6C, /data/d2anime/shop_identify_content.d2a
+    atn::D2A_Task* mUnk25B70;         // +0x25B70, /data/d2anime/shop_material_list_base.d2a
+    Unk25B74* mUnk25B74[10];          // +0x25B74, indexed at 0x80588D98; length up to the next known member
+    atn::D2A_Task* mUnk25B9C;         // +0x25B9C, /data/d2anime/shop_identify.d2a
+    unsigned char mUnk25BA0[0x78];    // +0x25BA0, unknown
+    int mUnk25C18;                    // +0x25C18, 0x80588764
+    int mUnk25C1C;                    // +0x25C1C, 0x80588770
+    int mUnk25C20;                    // +0x25C20, 0x80588778
+    int mUnk25C24;                    // +0x25C24, 0x8058877C
+    std::vector<Unk25C28> mUnk25C28;  // +0x25C28, destroyed at 0x805888CC, element type unknown (stride 0x10)
+    unsigned char mUnk25C34[0x4];     // +0x25C34, unknown
 };
 
-#endif  // SCAFFOLD_SHOPIDENTIFY
+#endif  // SHOPIDENTIFY_H

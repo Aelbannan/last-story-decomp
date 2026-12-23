@@ -1,19 +1,21 @@
-// Auto-generated scaffold for LoadSeTableTask
-// primary vtable: 0x8078CA80  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_LOADSETABLETASK
-#define SCAFFOLD_LOADSETABLETASK
+#ifndef LOADSETABLETASK_H
+#define LOADSETABLETASK_H
 
-#include "atn/TaskBase.h"
+#include "atn/LH_Binary.h"
+#include "atn/Task.h"
 
-class LoadSeTableTask : public atn::TaskBase {
+// sizeof 0x68. Creator 0x803EEB78, constructor 0x803EEC64, destructor 0x803EF4DC, vtable 0x8078CA78.
+// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class LoadSeTableTask : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x803EF4DC
-    virtual void vfunc1();  // slot 1 0x803EEEDC
-    virtual void vfunc2();  // slot 2 0x8004312C
-    virtual void vfunc3();  // slot 3 0x80043128
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    // The second argument is a callback that is copied to +0x50; its type is unknown.
+    virtual ~LoadSeTableTask();  // slot 0, 0x803EF4DC
+    virtual bool Query();        // slot 1, 0x803EEEDC
+
+    atn::LH_Binary mUnk48;     // +0x48, constructed at 0x803EECA4
+    unsigned char mUnk50[20];  // +0x50, callback copied from the constructor argument (0x803EECDC)
+    int mUnk64;                // +0x64, 0x803EECEC
 };
 
-#endif  // SCAFFOLD_LOADSETABLETASK
+#endif  // LOADSETABLETASK_H

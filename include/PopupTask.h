@@ -1,19 +1,77 @@
-// Auto-generated scaffold for PopupTask
-// primary vtable: 0x80794A8C  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_POPUPTASK
-#define SCAFFOLD_POPUPTASK
+#ifndef POPUPTASK_H
+#define POPUPTASK_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
+#include "atn/Vector3.h"
+#include "atn/static_vector.h"
 
-class PopupTask : public atn::TaskBase {
+namespace atn {
+class D2A_Task;
+}  // namespace atn
+
+// sizeof 0x17D8. Creator 0x8054A6EC, constructor 0x8054A754, destructor 0x8054A924, vtable 0x80794A84.
+// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class PopupTask : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x8054A924
-    virtual void vfunc1();  // slot 1 0x8054B048
-    virtual void vfunc2();  // slot 2 0x8054B0A0
-    virtual void vfunc3();  // slot 3 0x8054B328
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    // sizeof 0xB4, constructor 0x8054A858, destructor 0x8054A8E4.
+    struct Unk50 {
+        struct Unk88;
+        struct Unk90;
+        struct Unk94;
+        struct Unk98;
+        struct Unk9C;
+        struct UnkA0;
+        struct UnkA4;
+        struct UnkA8;
+        struct UnkAC;
+        struct UnkB0;
+        int mUnk00;           // +0x00, 0x8054B0F4
+        float mUnk04;         // +0x04, 0x8054B1E0
+        float mUnk08;         // +0x08, 0x8054B1E8
+        int mUnk0C;           // +0x0C, 0x8054B1F0
+        int mUnk10;           // +0x10, 0x8054B1F8
+        int mUnk14;           // +0x14, 0x8054B200
+        int mUnk18;           // +0x18, 0x8054B208
+        int mUnk1C;           // +0x1C, 0x8054B210
+        wchar_t mUnk20[32];   // +0x20, text, the constructor clears the first character
+        atn::Vector3 mUnk60;  // +0x60, 0x8054B23C
+        atn::Vector3 mUnk6C;  // +0x6C, 0x8054B250
+        int mUnk78;           // +0x78, 0x8054B260
+        int mUnk7C;           // +0x7C, 0x8054B268
+        int mUnk80;           // +0x80, 0x8054B270
+        int mUnk84;           // +0x84, 0x8054B278
+        Unk88* mUnk88;        // +0x88, 0x8054B280
+        int mUnk8C;           // +0x8C, 0x8054B288
+        Unk90* mUnk90;        // +0x90, 0x8054B128
+        Unk94* mUnk94;        // +0x94, 0x8054B118
+        Unk98* mUnk98;        // +0x98, 0x8054B138
+        Unk9C* mUnk9C;        // +0x9C, 0x8054B148
+        UnkA0* mUnkA0;        // +0xA0, 0x8054B158
+        UnkA4* mUnkA4;        // +0xA4, 0x8054B168
+        UnkA8* mUnkA8;        // +0xA8, 0x8054B178
+        UnkAC* mUnkAC;        // +0xAC, 0x8054B188
+        UnkB0* mUnkB0;        // +0xB0, 0x8054B2D0
+    };
+
+    // sizeof 0xC.
+    struct Unk16D8 {
+        unsigned char mUnk00[0x8];  // +0x00, unknown
+        int mUnk08;                 // +0x08, 0x8054A7E8
+    };
+
+    explicit PopupTask(atn::Task* parent);
+    virtual ~PopupTask();        // slot 0, 0x8054A924
+    virtual bool Query();        // slot 1, 0x8054B048
+    virtual void LoopExecute();  // slot 2, 0x8054B0A0
+    virtual void Draw();         // slot 3, 0x8054B328
+
+    int mUnk48;                            // +0x48, 0x8054A790
+    atn::static_vector<Unk50, 32> mUnk4C;  // +0x4C, count and elements of 0xB4 bytes
+    unsigned char mUnk16D0[0x4];           // +0x16D0, unknown
+    atn::D2A_Task* mUnk16D4;               // +0x16D4, data/d2anime/ui_combo.d2a
+    Unk16D8 mUnk16D8[21];                  // +0x16D8, elements of 0xC bytes
+    unsigned char mUnk17D4[0x4];           // +0x17D4, unknown
 };
 
-#endif  // SCAFFOLD_POPUPTASK
+#endif  // POPUPTASK_H

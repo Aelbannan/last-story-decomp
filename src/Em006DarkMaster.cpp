@@ -17,9 +17,6 @@
 #include "db/Database.h"
 #include "gs/NpcSetPoint.h"
 
-// A method of the scene; its class has no declaration yet.
-extern "C" atn::Vector3 fn_803C11A4(const GameTask::Unk10D8* scene, int no);
-
 // Rotation around x and y that points along a direction.
 static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
     atn::Vector3 rotation(direction);
@@ -192,7 +189,7 @@ void Em006DarkMaster::SetActionMode(int mode) {
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->fn_8010653C(this, &mModel);
         }
-        const GameTask::Unk10D8* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
+        const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
         int no = AIManager::Instance()->fn_80018D5C(mPosition, mAIData.mUnkB4, (float)M_PI + mRotation.y, 240.0f, 100.0f,
                                                     200.0f, 0, -1, 0, fn_80179D44(), 1);
         if (no <= 0) {
@@ -204,7 +201,7 @@ void Em006DarkMaster::SetActionMode(int mode) {
                                                     100.0f, 0, -1, 0, fn_80179D44(), 1);
         }
         if (no > 0) {
-            mUnk14FC = fn_803C11A4(scene, no);
+            mUnk14FC = scene->fn_803C11A4(no);
         } else {
             mUnk14FC = mPosition;
         }

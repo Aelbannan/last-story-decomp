@@ -1,37 +1,92 @@
-// Auto-generated scaffold for NewCampPartsBase
-// primary vtable: 0x807932C0  (23 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_NEWCAMPPARTSBASE
-#define SCAFFOLD_NEWCAMPPARTSBASE
+#ifndef NEWCAMPPARTSBASE_H
+#define NEWCAMPPARTSBASE_H
 
-#include "atn/TaskBase.h"
+#include "atn/LH_Xsca.h"
+#include "atn/Matrix3x4.h"
+#include "atn/Task.h"
+#include "atn/Vector3.h"
+#include "std/basic_string.h"
 
-class NewCampPartsBase : public atn::TaskBase {
+class MapTask;
+class NewCampTask;
+
+namespace atn {
+class MindowsFolder;
+class ModelBase;
+class ModelInstance;
+}  // namespace atn
+
+// Own members end at 0xD4. Constructor 0x8050F940, destructor 0x8050FA80, vtable 0x807932B8.
+// One page of the camp menu; NewCampTask owns the pages. The method names are unknown and numbered by slot.
+// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class NewCampPartsBase : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x8050FA80
-    virtual void vfunc1();  // slot 1 0x80510080
-    virtual void vfunc2();  // slot 2 0x805100FC
-    virtual void vfunc3();  // slot 3 0x80510CB4
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x801CFC44
-    virtual void vfunc6();  // slot 6 0x80512028
-    virtual void vfunc7();  // slot 7 0x801CFC40
-    virtual void vfunc8();  // slot 8 0x801CFC3C
-    virtual void vfunc9();  // slot 9 0x80512024
-    virtual void vfunc10();  // slot 10 0x801CFC38
-    virtual void vfunc11();  // slot 11 0x8051201C
-    virtual void vfunc12();  // slot 12 0x801CFC30
-    virtual void vfunc13();  // slot 13 0x8051120C
-    virtual void vfunc14();  // slot 14 0x805112FC
-    virtual void vfunc15();  // slot 15 0x80511718
-    virtual void vfunc16();  // slot 16 0x805117C0
-    virtual void vfunc17();  // slot 17 0x801CFC28
-    virtual void vfunc18();  // slot 18 0x80510130
-    virtual void vfunc19();  // slot 19 0x80510100
-    virtual void vfunc20();  // slot 20 0x80510724
-    virtual void vfunc21();  // slot 21 0x80510568
-    virtual void vfunc22();  // slot 22 0x805109D0
+    // One layout of the screen, sizeof 0x40.
+    struct LayoutPart {
+        // An atn::D3AnimeInstance if +0x04 is 1, otherwise an atn::D3Anime (0x80510568).
+        atn::Task* mUnk00;           // +0x00
+        short mUnk04;                // +0x04
+        atn::ModelInstance* mUnk08;  // +0x08
+        atn::Matrix3x4 mUnk0C;       // +0x0C
+        bool mUnk3C;                 // +0x3C
+    };
+
+    // Reached only through a pointer or stored in a list; real types unknown.
+    struct Unk54;
+
+    explicit NewCampPartsBase(NewCampTask* parent);
+    virtual ~NewCampPartsBase();                            // slot 0, 0x8050FA80
+    virtual bool Query();                                   // slot 1, 0x80510080
+    virtual void LoopExecute();                             // slot 2, 0x805100FC
+    virtual void Draw();                                    // slot 3, 0x80510CB4
+    virtual void VFunc05(MapTask* map);                     // slot 5, 0x801CFC44
+    virtual void VFunc06();                                 // slot 6, 0x80512028
+    virtual void VFunc07();                                 // slot 7, 0x801CFC40
+    virtual void VFunc08();                                 // slot 8, 0x801CFC3C
+    virtual void VFunc09();                                 // slot 9, 0x80512024
+    virtual void VFunc10();                                 // slot 10, 0x801CFC38
+    virtual void VFunc11(int value);                        // slot 11, 0x8051201C
+    virtual unsigned char VFunc12();                        // slot 12, 0x801CFC30
+    virtual void VFunc13(int pause);                        // slot 13, 0x8051120C
+    virtual void VFunc14(atn::MindowsFolder* folder);       // slot 14, 0x805112FC
+    virtual void VFunc15();                                 // slot 15, 0x80511718
+    virtual void VFunc16();                                 // slot 16, 0x805117C0
+    virtual int VFunc17();                                  // slot 17, 0x801CFC28
+    virtual void VFunc18(LayoutPart* part, atn::ModelBase* model, const char* locator);  // slot 18, 0x80510130
+    virtual void VFunc19(LayoutPart* part, const char* locator);  // slot 19, 0x80510100
+    virtual void VFunc20(LayoutPart* part, const char* name);  // slot 20, 0x80510724
+    virtual void VFunc21(LayoutPart* part);                 // slot 21, 0x80510568
+    virtual void VFunc22(LayoutPart* part, int arg1, int arg2, float arg3);  // slot 22, 0x805109D0
+
+    bool fn_8050FD24();  // true if this is the current page of the NewCampTask
+
+    NewCampTask* mUnk48;             // +0x48, the parent
+    int mUnk4C;                      // +0x4C, number of parts in +0x50 and handles in +0x54
+    LayoutPart* mUnk50;              // +0x50, owned, new[], elements constructed by 0x801D082C
+    Unk54* mUnk54;                   // +0x54, owned, new[], 0x54-byte elements with destructor 0x801D0960
+    float mUnk58;                    // +0x58, 0x8050F994
+    atn::LH_Xsca mUnk5C;             // +0x5C, constructed at 0x8050F998
+    float mUnk64;                    // +0x64, 0x8050F9BC
+    float mUnk68;                    // +0x68, 0x8050F9C0
+    float mUnk6C;                    // +0x6C, 0x8050F9C4
+    float mUnk70;                    // +0x70, 0x8050F9C8
+    float mUnk74;                    // +0x74, 0x8050F9CC
+    float mUnk78;                    // +0x78, 0x8050F9D0
+    int mUnk7C;                      // +0x7C, 0x8050F9D4
+    int mUnk80;                      // +0x80, cursor
+    int mUnk84;                      // +0x84, number of items, the cursor wraps around it (0x80510D68)
+    int mUnk88;                      // +0x88, 0x8050F9E0
+    int mUnk8C;                      // +0x8C, 0x8050F9E4
+    int mUnk90;                      // +0x90, 0x8050F9E8
+    bool mUnk94;                     // +0x94, returned by slot 12
+    bool mUnk95;                     // +0x95, 0x8050F9F0
+    bool mUnk96;                     // +0x96, 0x8050F9F4
+    std::basic_string<char> mUnk98;  // +0x98, name of the debug folder
+    atn::Vector3 mOffsetPos;         // +0xA4, debug label "OffsetPos"
+    atn::Vector3 mOffsetScl;         // +0xB0, debug label "OffsetScl"
+    atn::Vector3 mLocatorScl;        // +0xBC, debug label "LocatorScl"
+    atn::Vector3 mBasePos;           // +0xC8, debug label "BasePos"
 };
 
-#endif  // SCAFFOLD_NEWCAMPPARTSBASE
+#endif  // NEWCAMPPARTSBASE_H

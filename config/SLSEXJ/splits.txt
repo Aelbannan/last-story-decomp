@@ -1500,11 +1500,10 @@ GameLoadTask.cpp:
 	.data       start:0x8078B3A0 end:0x8078B400
 	.sdata2     start:0x80885C00 end:0x80885C18
 
-GameSaveLoadBackgroundCommon.cpp:
-	.text       start:0x803B3480 end:0x803B34D8
-
 GameLoadBackground.cpp:
-	.text       start:0x803B34D8 end:0x803B35FC
+	.text       start:0x803B33F8 end:0x803B35FC
+	.rodata     start:0x8074FC08 end:0x8074FC40
+	.data       start:0x8078B400 end:0x8078B460
 
 atn/GameMessageWindow.cpp:
 	.text       start:0x803B5564 end:0x803B5774
@@ -1515,7 +1514,7 @@ GameSaveTask.cpp:
 	.sdata2     start:0x80885C58 end:0x80885C78
 
 GameSaveLoadCommon.cpp:
-	.text       start:0x803B834C end:0x803B83A4
+	.text       start:0x803B80F4 end:0x803B83A4
 
 GameScene.cpp:
 	.text       start:0x803BEBAC end:0x803CCF64
@@ -1525,6 +1524,12 @@ GameScene.cpp:
 	.bss        start:0x807C8600 end:0x807C8628
 	.sdata      start:0x8087DDA8 end:0x8087DEE8
 	.sdata2     start:0x80885CB8 end:0x80885D48
+
+GameTimer.cpp:
+	.text       start:0x803CE4B0 end:0x803CE854
+	.rodata     start:0x80750548 end:0x80750558
+	.data       start:0x8078BE08 end:0x8078BE40
+	.sbss       start:0x8087F488 end:0x8087F490
 
 GameVoice.cpp:
 	.text       start:0x803E836C end:0x803EBBCC

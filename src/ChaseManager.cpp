@@ -331,7 +331,7 @@ void ChaseManager::AddPlayer(int id) {
 
 void ChaseManager::SetTarget(int pointId) {
     RemoveMiniMapIcon();
-    const GameTask::Unk10D8Point* point = GameTask::instance_->FindPoint(pointId);
+    const GameScene::Point* point = GameTask::instance_->FindPoint(pointId);
     if (point != 0) {
         mTargetPointId = pointId;
         mTargetPosition = point->mPosition;

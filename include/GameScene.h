@@ -1,20 +1,143 @@
-// Auto-generated scaffold for GameScene
-// primary vtable: 0x8078BC50  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GAMESCENE
-#define SCAFFOLD_GAMESCENE
+#ifndef GAMESCENE_H
+#define GAMESCENE_H
 
-#include "atn/TaskBase.h"
+#include "atn/LH_Binary.h"
+#include "atn/SimpleArray.h"
+#include "atn/Task.h"
+#include "atn/Vector3.h"
+#include "atn/static_vector.h"
 
-class GameScene : public atn::TaskBase {
+class GameEventScript;
+class MapTask;
+
+// sizeof 0x9B8. Creator 0x803BEBAC, constructor 0x803BEC40, destructor 0x803BF9D4, vtable 0x8078BC48.
+// The method and nested type names are from LastWorld_tools.rso, except Point.
+// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class GameScene : public atn::Task {
 public:
-    // candidate method names: GetEnemySetPointList, GetEventBoxList, GetMap, LoadScene, SetTask
-    virtual void vfunc0();  // slot 0 0x803BF9D4
-    virtual void vfunc1();  // slot 1 0x803C01C0
-    virtual void vfunc2();  // slot 2 0x803C1950
-    virtual void vfunc3();  // slot 3 0x803C221C
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    // sizeof 0x28.
+    struct Point {
+        int mId;                     // +0x00
+        atn::Vector3 mPosition;      // +0x04
+        float mUnk10;                // +0x10
+        float mRotationY;            // +0x14, y of the start rotation (0x8036FF8C)
+        unsigned char mUnk18[0x10];  // +0x18, unknown
+    };
+
+    // Reached only through a pointer or stored in a list; real types unknown.
+    struct Unk80;
+    struct Unk88;
+    struct Unk90;
+    struct Unk98;
+    struct UnkA0;
+    struct UnkAC;
+    struct UnkB4;
+    struct UnkBC;
+    struct UnkC4;
+    struct UnkCC;
+    struct UnkD4;
+    struct UnkDC;
+    struct UnkE4;
+    struct UnkEC;
+    struct UnkF4;
+    struct UnkFC;
+    struct Unk104;
+    struct Unk10C;
+    struct Unk114;
+    struct Unk11C;
+    struct Unk124;
+    struct Unk140;
+    struct Unk144;
+    struct Unk148;
+    struct Unk150;
+    struct Unk158;
+    struct Unk160;
+    struct Unk168;
+    struct Unk170;
+    struct Unk178;
+    struct Unk180;
+    struct Unk188;
+    struct Unk994;
+
+    // sizeof 0x08.
+    struct ComEvFreezeParam {
+        unsigned char mUnk00[8];  // +0x00, unknown
+    };
+
+    GameScene(atn::Task* parent, int map, int sub, int point);
+    virtual ~GameScene();        // slot 0, 0x803BF9D4
+    virtual bool Query();        // slot 1, 0x803C01C0
+    virtual void LoopExecute();  // slot 2, 0x803C1950
+    virtual void Draw();         // slot 3, 0x803C221C
+
+    static GameScene* SetTask(atn::Task* parent, int map, int sub, int point);  // 0x803BEBAC
+    // Inlined in 0x80183618. The name is descriptive.
+    const Point* FindPoint(int id) const {
+        for (unsigned int i = 0; i < mPoints.size(); i++) {
+            if (id == mPoints[i].mId) {
+                return &mPoints[i];
+            }
+        }
+        return 0;
+    }
+
+    // GetMap is named in LastWorld_tools.rso.
+    MapTask* GetMap() const { return mMap; }
+
+    atn::Vector3 fn_803C11A4(int no) const;  // position of a point of +0x98
+    int fn_803C1560(const atn::Vector3& position, int a, int b, int c, float d, int e);  // nearest point of +0x98
+
+    int mUnk48;                                         // +0x48, 0x803BEC88
+    atn::LH_Binary mUnk4C[3];                           // +0x4C, array built at 0x803BEC98, 0x8-byte elements
+    MapTask* mMap;                                      // +0x64, 0x803BF634
+    int mUnk68;                                         // +0x68, 0x803BECA0
+    int mUnk6C;                                         // +0x6C, 0x803BECA8
+    int mDefaultPointId;                                // +0x70, default point id
+    int mUnk74;                                         // +0x74, 0x803BECB0
+    atn::SimpleArray<Point> mPoints;                    // +0x78, destroyed at 0x803C013C
+    atn::SimpleArray<Unk80> mUnk80;                     // +0x80, freed at 0x803C0110, elements destroyed by 0x803BF824
+    atn::SimpleArray<Unk88> mUnk88;                     // +0x88, freed at 0x803C00E4, elements destroyed by 0x803BF824
+    atn::SimpleArray<Unk90> mUnk90;                     // +0x90, freed at 0x803C00B8, elements destroyed by 0x803BF824
+    atn::SimpleArray<Unk98> mUnk98;                     // +0x98, freed at 0x803C008C
+    atn::SimpleArray<UnkA0> mUnkA0;                     // +0xA0, freed at 0x803C0060, elements destroyed by 0x803BF898
+    int mUnkA8;                                         // +0xA8, 0x803BECE4
+    atn::SimpleArray<UnkAC> mUnkAC;                     // +0xAC, freed at 0x803C0034
+    atn::SimpleArray<UnkB4> mUnkB4;                     // +0xB4, freed at 0x803C0008
+    atn::SimpleArray<UnkBC> mUnkBC;                     // +0xBC, freed at 0x803BFFE4
+    atn::SimpleArray<UnkC4> mUnkC4;                     // +0xC4, freed at 0x803BFFB8
+    atn::SimpleArray<UnkCC> mUnkCC;                     // +0xCC, freed at 0x803BFF94
+    atn::SimpleArray<UnkD4> mUnkD4;                     // +0xD4, freed at 0x803BFF68
+    atn::SimpleArray<UnkDC> mUnkDC;                     // +0xDC, freed at 0x803BFF3C
+    atn::SimpleArray<UnkE4> mUnkE4;                     // +0xE4, freed at 0x803BFF10, elements destroyed by 0x803BF8EC
+    atn::SimpleArray<UnkEC> mUnkEC;                     // +0xEC, freed at 0x803BFEE4, elements destroyed by 0x803BF960
+    atn::SimpleArray<UnkF4> mUnkF4;                     // +0xF4, freed at 0x803BFEB8
+    atn::SimpleArray<UnkFC> mUnkFC;                     // +0xFC, freed at 0x803BFE8C
+    atn::SimpleArray<Unk104> mUnk104;                   // +0x104, freed at 0x803BFE60
+    atn::SimpleArray<Unk10C> mUnk10C;                   // +0x10C, freed at 0x803BFE34
+    atn::SimpleArray<Unk114> mUnk114;                   // +0x114, freed at 0x803BFE08
+    atn::SimpleArray<Unk11C> mUnk11C;                   // +0x11C, freed at 0x803BFDE4
+    atn::SimpleArray<Unk124> mUnk124;                   // +0x124, freed at 0x803BFDB8, elements destroyed by 0x80366364
+    atn::LH_Binary mUnk12C;                             // +0x12C, constructed at 0x803BED68
+    GameEventScript* mEventScript;                      // +0x134, 0x803BF47C
+    int mUnk138;                                        // +0x138, 0x803BED94
+    float mUnk13C;                                      // +0x13C, 0x803BEDA0
+    Unk140* mUnk140;                                    // +0x140, 0x803BEDA4
+    Unk144* mUnk144;                                    // +0x144, 0x803BEDA8
+    atn::SimpleArray<Unk148> mUnk148;                   // +0x148, freed at 0x803BFD7C
+    atn::SimpleArray<Unk150> mUnk150;                   // +0x150, freed at 0x803BFD58
+    atn::SimpleArray<Unk158> mUnk158;                   // +0x158, freed at 0x803BFD2C
+    atn::SimpleArray<Unk160> mUnk160;                   // +0x160, freed at 0x803BFD00
+    atn::SimpleArray<Unk168> mUnk168;                   // +0x168, freed at 0x803BFCD4
+    atn::SimpleArray<Unk170> mUnk170;                   // +0x170, freed at 0x803BFCA8
+    atn::SimpleArray<Unk178> mUnk178;                   // +0x178, freed at 0x803BFC7C
+    atn::SimpleArray<Unk180> mUnk180;                   // +0x180, freed at 0x803BFC58
+    atn::SimpleArray<Unk188> mUnk188;                   // +0x188, freed at 0x803BFC34
+    atn::static_vector<ComEvFreezeParam, 256> mUnk190;  // +0x190, count cleared at 0x803BEDF4; element type from LastWorld_tools.rso
+    Unk994* mUnk994;                                    // +0x994, counted reference to a loaded file, released by 0x80470528
+    Unk994* mUnk998[6];                                 // +0x998, counted references, elements destroyed by 0x80117E34
+    int mUnk9B0;                                        // +0x9B0, 0x803BEE00
+    unsigned char mUnk9B4[0x4];                         // +0x9B4, unknown
 };
 
-#endif  // SCAFFOLD_GAMESCENE
+#endif  // GAMESCENE_H

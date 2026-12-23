@@ -1,19 +1,29 @@
-// Auto-generated scaffold for TownTpcLoader
-// primary vtable: 0x80797930  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_TOWNTPCLOADER
-#define SCAFFOLD_TOWNTPCLOADER
+#ifndef TOWNTPCLOADER_H
+#define TOWNTPCLOADER_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
+#include "atn/static_vector.h"
 
-class TownTpcLoader : public atn::TaskBase {
+class CharaTask;
+
+// sizeof 0x160. Creator 0x805B9B0C with the constructor inlined in it, destructor 0x805B9E74, vtable 0x80797928.
+// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class TownTpcLoader : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x805B9E74
-    virtual void vfunc1();  // slot 1 0x805B9BA8
-    virtual void vfunc2();  // slot 2 0x8004312C
-    virtual void vfunc3();  // slot 3 0x80043128
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    // Reached only through a pointer or stored in a list; real types unknown.
+    struct Unk158;
+
+    TownTpcLoader(atn::Task* parent, int arg1, int arg2, Unk158* arg3);
+    virtual ~TownTpcLoader();  // slot 0, 0x805B9E74
+    virtual bool Query();      // slot 1, 0x805B9BA8
+
+    atn::static_vector<CharaTask*, 64> mUnk48;  // +0x48, count and items, 0x805B9B74; capacity up to the next known member
+    int mUnk14C;                                // +0x14C, 0x805B9B78
+    int mUnk150;                                // +0x150, 0x805B9B7C
+    int mUnk154;                                // +0x154, 0x805B9B80
+    Unk158* mUnk158;                            // +0x158, 0x805B9B84
+    unsigned char mUnk15C[0x4];                 // +0x15C, unknown
 };
 
-#endif  // SCAFFOLD_TOWNTPCLOADER
+#endif  // TOWNTPCLOADER_H
