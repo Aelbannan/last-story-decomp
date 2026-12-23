@@ -463,11 +463,11 @@ void LastCocoonQuadruped::UpdateDamageSphere() {
 }
 
 void LastCocoonQuadruped::UpdateCollision() {
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk620 = 1.5f * mUnk5B0;
-    mUnk614.y += mUnk620;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mRadius = 1.5f * mUnk5B0;
+    mUnk614.mCenter.y += mUnk614.mRadius;
     float radius = mUnk5B0;
-    atn::Vector3 start = mUnk614;
+    atn::Vector3 start = mUnk614.mCenter;
     atn::Vector3 end = start;
     end.y += MAX(mUnk5B4 - 2.0f * radius, 1.0f);
     mColliCapsule.Set(start, end, radius);
@@ -1321,14 +1321,14 @@ void LastCocoonQuadruped::fn_80468534(atn::Vector3* position, float* rotationY, 
     atn::ColliEntry entry;
     atn::Vector3 move(0.0f, 0.0f, length);
     atn::Vector3 start = center;
-    start.y += mUnk620;
+    start.y += mUnk614.mRadius;
     atn::Vector3 farthest;
     float maxDistance = 0.0f;
     float farthestRotation = mRotation.y;
     for (int i = 0; i < 2; i++) {
         float side = (float)M_PI * i + angle - (float)M_PI / 2;
         atn::Vector3 end = atn::RotMatrixY(side) * move;
-        lbl_8087EE98->fn_8004D388(&entry, start, end, mUnk620, 0x80000000, &mColliCapsule, 0);
+        lbl_8087EE98->fn_8004D388(&entry, start, end, mUnk614.mRadius, 0x80000000, &mColliCapsule, 0);
         end = entry.mPosition;
         float distance = (end - start).GetSquareLength();
         if (distance > maxDistance) {

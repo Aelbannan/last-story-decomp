@@ -572,15 +572,15 @@ void EnemyQuarkSecond::fn_8033A7A0() {
 
 void EnemyQuarkSecond::fn_8033AB88() {
     atn::ColliCapsuleShape shape = mColliCapsule.mShape;
-    shape.mStart = mUnk614 + fn_8014052C() * 10.0f;
+    shape.mStart = mUnk614.mCenter + fn_8014052C() * 10.0f;
     shape.mStart.y -= 10.0f;
     mColliCapsule.mShape = shape;
 }
 
 void EnemyQuarkSecond::InitDamageSphere() {
     DamageSphere sphere;
-    sphere.mPosition = mUnk614 + fn_8014052C() * 10.0f;
-    sphere.mRadius = mUnk620;
+    sphere.mPosition = mUnk614.mCenter + fn_8014052C() * 10.0f;
+    sphere.mRadius = mUnk614.mRadius;
     sphere.mPosition.y -= 10.0f;
     mDamageSpheres.push_back(sphere);
     sphere.mRadius = 10.0f;
@@ -600,8 +600,8 @@ void EnemyQuarkSecond::UpdateDamageSphere() {
         return;
     }
     int i = 0;
-    mDamageSpheres[i].mRadius = mUnk620;
-    mDamageSpheres[i].mPosition = mUnk614 + fn_8014052C() * 10.0f;
+    mDamageSpheres[i].mRadius = mUnk614.mRadius;
+    mDamageSpheres[i].mPosition = mUnk614.mCenter + fn_8014052C() * 10.0f;
     mDamageSpheres[i].mPosition.y -= 10.0f;
     i++;
     mDamageSpheres[i].mRadius = 10.0f;

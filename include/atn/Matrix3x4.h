@@ -98,6 +98,8 @@ public:
     void fn_8010F67C(const Vector3& translation);  // 0x8010F67C: translation from the right
     void fn_80372754(const Vector3& scale);  // 0x80372754: scaling from the right
     void Scale(float x, float y, float z);
+    // Inlined in CharaTask::Update (0x80146508); the offset is copied, so it is passed by value. The name is descriptive.
+    void AddTranslation(Vector3 offset) { SetTranslation(GetTranslation() + offset); }
     void Translate(float x, float y, float z);
     Matrix3x4& operator*=(const Matrix3x4& other);
     void fn_80149624(float angle);  // 0x80149624: turns it around the y axis

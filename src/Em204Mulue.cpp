@@ -744,16 +744,16 @@ void Em204Mulue::fn_802A74A4() {
 }
 
 void Em204Mulue::fn_802A7970() {
-    mUnk620 = mUnk5B0;
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk614.y += mUnk620;
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mCenter.y += mUnk614.mRadius;
     float radius;
     atn::Vector3 start;
     atn::Vector3 end;
-    start = mUnk614;
+    start = mUnk614.mCenter;
     end = mModel.GetNodeMatrix("head")->GetTranslation();
     end.y -= 1.0f;
-    mColliCapsule.Set(start, end, mUnk620);
+    mColliCapsule.Set(start, end, mUnk614.mRadius);
     radius = 7.0f;
     start = mModel.GetNodeMatrix("leftforearm")->GetTranslation();
     end = mModel.GetNodeMatrix("leftmiddle1")->GetTranslation();

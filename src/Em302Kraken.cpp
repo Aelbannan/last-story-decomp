@@ -543,12 +543,12 @@ void Em302Kraken::UpdateDamageSphere() {
 }
 
 void Em302Kraken::UpdateCollision() {
-    mUnk620 = mUnk5B0;
-    mUnk614 = mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
-    atn::Vector3 start = mUnk614;
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mCenter = mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
+    atn::Vector3 start = mUnk614.mCenter;
     atn::Vector3 end = start;
     end.y += mUnk5B4;
-    mColliCapsule.Set(start, end, mUnk620);
+    mColliCapsule.Set(start, end, mUnk614.mRadius);
 }
 
 bool Em302Kraken::GetWallSlashTarget(atn::Vector3& target) const {
@@ -594,7 +594,7 @@ int Em302Kraken::UpdateFight() {
     }
     if (mUnk14D4 > 0) {
         SetAction(8);
-        atn::SE::Play("SE_EM302_013", mUnk614, 1.0f, 0, -1);
+        atn::SE::Play("SE_EM302_013", mUnk614.mCenter, 1.0f, 0, -1);
         mUnk14D4 = 0;
         mUnk14D0++;
     }
@@ -929,7 +929,7 @@ void Em302Kraken::fn_802DBA3C() {
 void Em302Kraken::fn_802DBC68() {
     if (mUnk14C4 == 50) {
         GameTask::instance_->SetLocalFlag(92, 1);
-        atn::SE::Play("SE_EM302_019", mUnk614, 1.0f, 0, -1);
+        atn::SE::Play("SE_EM302_019", mUnk614.mCenter, 1.0f, 0, -1);
     }
     if (mModel.GetMotionNo(0) == 0x14D) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -988,7 +988,7 @@ void Em302Kraken::fn_802DC014() {
     mModel.SetMotionSpeed(0, -1.0f);
     mModel.SetMotion(0, 0x2D, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
-    atn::SE::Play("SE_EM302_014", mUnk614, 1.0f, 0, -1);
+    atn::SE::Play("SE_EM302_014", mUnk614.mCenter, 1.0f, 0, -1);
     atn::Vector3 position = mPosition + atn::Vector3(0.0f, 70.0f, 0.0f);
     atn::eff::nbEffGroup(this, 21);
     atn::EffectManager::instance_->PlayEfp(mUnk1570, position, lbl_807C7030, 1.0f);
@@ -1007,7 +1007,7 @@ void Em302Kraken::fn_802DC1C0() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
-    mUnk1588 = atn::SE::Play("SE_EM302_011", mUnk614, 1.0f, 0, -1);
+    mUnk1588 = atn::SE::Play("SE_EM302_011", mUnk614.mCenter, 1.0f, 0, -1);
     atn::eff::nbEffGroup(this, 100);
     atn::EffectManager::instance_->PlayEfp(mUnk158C, &mModel, 1.0f);
     atn::eff::nbEffGroup(this, 101);
@@ -1028,7 +1028,7 @@ void Em302Kraken::fn_802DC3D0() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x147, 0.0f, 0, 0, 0.1f, 1);
-    atn::SE::Play("SE_EM302_012", mUnk614, 1.0f, 0, -1);
+    atn::SE::Play("SE_EM302_012", mUnk614.mCenter, 1.0f, 0, -1);
     mUnk1588.Stop(0, 0);
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
     atn::eff::nbEffGroup(0, 0);

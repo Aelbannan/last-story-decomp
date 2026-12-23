@@ -216,16 +216,12 @@ static inline bool IsGuardSphere(int flags, const db::Skill* skill) {
 
 // Is it a battle of the multiplayer mode 0 or 1? Inlined in 0x801004FC; descriptive name.
 static inline bool IsMultiMode() {
-    return lbl_8087F610 != 0 && lbl_8087F610->IsUnkMode();
+    return lbl_8087F610 != 0 && (lbl_8087F610->GetMode540() == 0 || lbl_8087F610->GetMode540() == 1);
 }
 
 // Is a battle of the multiplayer mode going on? Inlined in 0x8010220C; the name is a guess.
 static inline bool IsUnkBattle() {
-    bool result = false;
-    if (lbl_8087F610->mState.mState == 30 && lbl_8087F610->mUnk50C < 5) {
-        result = true;
-    }
-    return result;
+    return lbl_8087F610->mState.GetState() == 30 && lbl_8087F610->GetUnk50C() < 5;
 }
 
 // Weapon that the character attacks with, the second one in every other step of a combo. Descriptive name.
@@ -370,9 +366,6 @@ static inline float GetFalloff(float value, float start, float end) {
     }
     return 1.0f - value;
 }
-
-// Inlined in 0x80103FD4; descriptive name.
-static inline bool HasUnkC48(const CharaTask* chara) { return chara->mUnk12A4_80 && chara->mUnkC48 != 0; }
 
 // Is there an enemy that can fight? Inlined in 0x800F3EF4; descriptive name.
 static inline bool HasActiveEnemy() {
@@ -1084,9 +1077,7 @@ void BattleTask::Draw() {
     mUnkCB64 = atn::Lerp(mUnkCB64, direction, 0.15f);
     float angle = 0.0f;
     if (!mUnkCB64.IsZero()) {
-        atn::Vector3 rotation = mUnkCB64;
-        atn::DirectionToRotation(rotation);
-        angle = atn::RadToDeg(rotation.y);
+        angle = atn::RadToDeg(atn::fn_80011034(mUnkCB64).y);
     }
     mUnkCB30->GetVars().SetVariableFloat("arrowRot", angle);
     mUnkCB60->GetVars().SetVariableFloat("arrowRot", angle);
@@ -1137,7 +1128,7 @@ void BattleTask::Draw() {
                 if (hate.mChara == 0 || !hate.mChara->IsUnkA()) {
                     continue;
                 }
-                if ((atn::RenderManager::instance_->mCamera.GetPosition() - hate.mChara->mPosition).GetSquareLength() >
+                if ((atn::RenderManager::instance_->mCamera.GetPosition() - hate.mChara->GetPosition()).GetSquareLength() >
                     300.0f * 300.0f) {
                     continue;
                 }
@@ -1325,8 +1316,7 @@ void BattleTask::Draw() {
             } else if (it->mType == 1) {
                 atn::DrawHelper::instance_->DrawLineSphere(it->mPosition, it->mUnk20, 0.0f, alpha | 0xFFFF);
             }
-            atn::Vector3 position;
-            position = atn::RenderManager::instance_->GetScreenPosition(it->mPosition);
+            atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(it->mPosition);
             if (0.0f <= position.z && position.z <= 1.0f) {
                 wchar_t text[256];
                 atn::swprintf(text, L"%d: %s", it->mSkill->mId, it->mSkill->mName);
@@ -2310,7 +2300,7 @@ void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* target, int no, con
         mAttackInfo.mUnk10 = -target->fn_8014052C();
     }
     mAttackInfo.mUnk10 *= force;
-    if (attacker != 0 && target->mUnk12A4_80 && mAttackInfo.mSkill->mId == 313) {
+    if (attacker != 0 && target->GetUnk12A4_80() && mAttackInfo.mSkill->mId == 313) {
         mAttackInfo.mUnk10 *= 0.0f;
     }
     if (mAttackInfo.mSkill != 0 && mAttackInfo.mSkill->mId == 213) {
@@ -2437,8 +2427,9 @@ int BattleTask::fn_800FDF14(AttackInfo& info) {
     if (info.mUnk44 == 1 && attacker != 0 && attacker->mType == 0) {
         const atn::Matrix3x4* head = target->GetModel()->GetNodeMatrix("head");
         if (head != 0 && target->mUnk12A5_40 != 1 && !IsNoHeadChara(target)) {
-            float radius = target->mUnk5B4 * 0.25f;
-            if ((atn::GetTranslation(*head) - info.mUnk1C).GetSquareLength() < radius * radius) {
+            float radius = target->mUnk5B4;
+            radius *= 0.25f;
+            if ((head->GetTranslation() - info.mUnk1C).GetSquareLength() < radius * radius) {
                 info.mUnk0C |= 0x80000000;
                 info.mUnk94 |= 0x80000000;
             }
@@ -2471,15 +2462,15 @@ int BattleTask::fn_800FDF14(AttackInfo& info) {
                         int itemId = 0;
                         int num = 0;
                         int upgrade = 0;
-                        Inventory::instance_->mUnkDB10 = 0;
-                        if (Inventory::instance_->fn_80444020(treasureId, 0, index, 0, 0, &itemId, &num, &upgrade)) {
+                        Inventory::GetInstance()->mUnkDB10 = 0;
+                        if (Inventory::GetInstance()->fn_80444020(treasureId, 0, index, 0, 0, &itemId, &num, &upgrade)) {
                             const db::Item* item = db::GetItem(itemId > 0 ? itemId : -1);
                             if (itemId > 0 && num > 0 && item != 0) {
                                 hate->mUnk92E = true;
                                 fn_80109864(attacker->mStatus.fn_80133EE8(60), attacker);
                                 wchar_t text[256];
-                                const wchar_t* name = attacker->mUnk60->mName;
-                                atn::swprintf(text, lbl_8087F1E4->GetText(15), name, item->mName, num);
+                                const CharaIdTable* data = attacker->mUnk60;
+                                atn::swprintf(text, lbl_8087F1E4->GetText(15), data->mName, item->mName, num);
                                 if (Config::instance_->mUnk06C > 0 && LogMessageTask::instance_ != 0) {
                                     LogMessageTask::instance_->fn_8047961C(text, 0xFFFFCCFF, 0, 0);
                                 }
@@ -2491,7 +2482,7 @@ int BattleTask::fn_800FDF14(AttackInfo& info) {
                                 info.mUnk94 |= 0x2000000 | 0x200;
                             }
                         }
-                        Inventory::instance_->mUnkDB10 = 1;
+                        Inventory::GetInstance()->mUnkDB10 = 1;
                     }
                 }
             }
@@ -2885,7 +2876,7 @@ int BattleTask::fn_800FDF14(AttackInfo& info) {
         AddFriendMorale(mUnk38A24 * (target->mUnk12A4_10 ? mUnk38A38 : 1.0f));
     }
     if (attacker != 0 && !info.mUnk64.mUnk1C_80 && info.mUnk44 == 0 && (target->mParam->mUnk9C & 0x8000) == 0x8000) {
-        attacker->mStatus.SetConditionChange(0x400000, 0, 0, 0, 0, 0, 0);
+        attacker->mStatus.SetConditionChange(0x400000, 0, 0, 0, 0, 0, 1);
     }
     if (lbl_8087F610 != 0 && attacker != 0 && attacker->mUnk648 != 0 && info.mUnk44 == 0 &&
         attacker->mUnk648->mUnk28C != 0) {
@@ -3505,8 +3496,8 @@ void BattleTask::fn_8010220C(int a) {
     if (lbl_8087F610 != 0 && !IsUnkBattle()) {
         return;
     }
-    float centerX = 0.5f * atn::GraphicsDevice::instance_->mWidth;
-    float centerY = 0.5f * atn::GraphicsDevice::instance_->mHeight;
+    float centerX = 0.5f * atn::GraphicsDevice::instance_->GetWidth();
+    float centerY = 0.5f * atn::GraphicsDevice::instance_->GetHeight();
     float r;
     float g;
     float b;
@@ -3555,7 +3546,7 @@ void BattleTask::fn_8010220C(int a) {
     } else {
         mUnkCB50 = stick * -mUnk3E3A8;
     }
-    mUnkCB48 = (mUnkCB50 - mUnkCB48) * mUnk3E3A4 + mUnkCB48;
+    mUnkCB48 = atn::Lerp(mUnkCB48, mUnkCB50, mUnk3E3A4);
     mUnkCB30->GetVars().SetVariablePos("centerPos", mUnkCB48.x, 0);
     mUnkCB30->GetVars().SetVariablePos("centerPos", mUnkCB48.y, 1);
     mUnkCB60->GetVars().SetVariablePos("centerPos", 320.0f + mUnkCB48.x, 0);
@@ -3583,7 +3574,7 @@ int BattleTask::GetCharaIndex(const CharaTask* chara) {
     if (chara == 0) {
         return -1;
     }
-    for (int i = 0; i < mCharaNum; i++) {
+    for (int i = 0; i < GetCharaNum(); i++) {
         if (mHate[i].mChara == chara) {
             return i;
         }
@@ -3995,20 +3986,22 @@ void BattleTask::fn_80103FD4() {
                 } else {
                     hate.mUnk36C[j] = 0;
                 }
-                if (target->mUnk12A9_01 && hate.mUnk24C[j] < 1.5f * mHateAttRange && hate.mUnk930 < target->mUnk138C) {
+                if (target->mUnk12A9_01 && hate.mUnk24C[j] < 1.5f * mHateAttRange && hate.mUnk930 < target->GetUnk138C()) {
                     attracted2 = target;
                 }
                 const CharaTask* leader = hate.mChara->mAIData.GetLeader();
                 if (leader != 0 && leader->IsUnkD() && leader->mUnk12A4_10 &&
                     (hate.mChara->mAIData.mUnk114 == 3 || hate.mChara->mAIData.mUnk114 == 1)) {
+                    atn::Vector3 position;
                     atn::Vector3 direction(0.0f, 0.0f, 25.0f);
-                    atn::Vector3 position = leader->mPosition;
+                    position = leader->mPosition;
                     direction.fn_80011410(atn::RotMatrix('y', leader->mRotation.y));
                     position += direction;
                     float rate = GetFalloff((position - target->mPosition).fn_8000D3A4(), 50.0f, 150.0f);
                     if (rate > 0.0f) {
                         int value = (int)(100.0f * rate + 50.0f) + hate.mUnk6CC;
-                        hate.mUnk36C[j] += (int)(value * 1.0f);
+                        float valueRate = 1.0f;
+                        hate.mUnk36C[j] += (int)(value * valueRate);
                     }
                 }
                 if (target->mUnkFB8 > 10.0f) {
@@ -4043,7 +4036,7 @@ void BattleTask::fn_80103FD4() {
                     hate.mUnk48C[j] = 0;
                     hate.mUnk5AC[j] = 0;
                 }
-                if (target->mType == 0 && target->mUnk12A4_80 && !HasUnkC48(target)) {
+                if (target->mType == 0 && target->GetUnk12A4_80() && !target->IsUnkM()) {
                     hate.mUnk48C[j] = 0.8f * hate.mUnk48C[j];
                     for (int k = 0; k < hate.mUnk6D8; k++) {
                         if (hate.mUnk6D0[k] > 0 && j == hate.mUnk6D4[k]) {
@@ -4100,7 +4093,7 @@ void BattleTask::fn_80103FD4() {
                 }
             }
             if (attracted != 0 && attracted2 != 0 && hate.mChara->mType == 2) {
-                if (attracted->mAttractHateParam.mUnk10 < attracted2->mUnk138C) {
+                if (attracted->mAttractHateParam.mUnk10 < attracted2->GetUnk138C()) {
                     hate.mUnk36C[GetCharaIndex(attracted)] = 0;
                     attracted = 0;
                 } else {
@@ -4131,9 +4124,9 @@ void BattleTask::fn_80103FD4() {
                 hate.mUnk930 = attracted->mAttractHateParam.mUnk10;
             }
         }
-        if (hate.mChara->mType != 2 && hate.mChara->mUnk12A4_80 && !HasUnkC48(hate.mChara)) {
+        if (hate.mChara->mType != 2 && hate.mChara->GetUnk12A4_80() && !hate.mChara->IsUnkM()) {
             hate.mUnk248 = MIN(MAX(hate.mUnk248 - 1.0f / 15.0f, 0.0f), 1.0f);
-        } else if (hate.mChara->mType == 0 && hate.mChara->mCtrlMode == 5) {
+        } else if (hate.mChara->GetType() == 0 && hate.mChara->mCtrlMode == 5) {
             hate.mUnk248 = MIN(MAX(hate.mUnk248 - 1.0f / 75.0f, 0.0f), 1.0f);
         } else {
             hate.mUnk248 = MIN(MAX(hate.mUnk248 + 1.0f / 15.0f, 0.0f), 1.0f);
@@ -4739,10 +4732,10 @@ int BattleTask::HateStruct::fn_80108378(const CharaTask* chara) {
 int BattleTask::HateStruct::fn_801083D8(int index) {
     int result = -1;
     if (index >= 0) {
-        const Config* config;
+        const Config::HateConfig* config;
         int hate = mHate[index];
         fn_80210220(Config::instance_->mAttractHate.mParamIndex);
-        config = Config::GetInstance();
+        config = &Config::GetInstance()->mHate;
         const CharaTask* target = BattleTask::instance_ != 0 ? BattleTask::instance_->GetChara(index) : 0;
         const CharaTask* center = mChara->mAIData.mUnk114 == 6 ? mChara->mAIData.GetLeader() : mChara;
         if (mChara != 0 && (mChara->mStatus.mUnk0C & 0x800) != 0x800 && mChara->mAIData.mUnk118 == 1 && center != 0 &&
@@ -4758,7 +4751,7 @@ int BattleTask::HateStruct::fn_801083D8(int index) {
                 }
             }
             if (target->mType == 0) {
-                hate = MAX(hate - config->mHate.mPlayerMinusHate, 0);
+                hate = MAX(hate - config->mPlayerMinusHate, 0);
             }
             if (BattleTask::instance_ != 0) {
                 hate *= BattleTask::instance_->mHate[index].mUnk248 * (1.0f - mUnk6E4[index]);
@@ -4788,7 +4781,7 @@ int BattleTask::HateStruct::fn_801083D8(int index) {
             hate += mUnk48C[index];
         }
         if (target->mType == 0 && lbl_8087F610 == 0 && db::GetPlayerTypeFromCharaId(target->mCharaId) != 2) {
-            hate = MAX(hate - config->mHate.mPlayerMinusHate, 0);
+            hate = MAX(hate - config->mPlayerMinusHate, 0);
         }
         hate = MAX(hate + target->mStatus.fn_80134168(51, -1), 0);
         result = hate * mUnk128[index] + 0.1f;
@@ -4878,12 +4871,9 @@ void BattleTask::fn_80108A5C(CharaTask* chara, const atn::Vector3& rotation) {
 }
 
 // 0x80108C10
-void BattleTask::fn_80108C10(const DamageResult& result, const atn::Vector3& position, const CharaTask* attacker,
+void BattleTask::fn_80108C10(DamageResult& result, const atn::Vector3& position, const CharaTask* attacker,
                              const CharaTask* target, unsigned int flags, int skipZero) {
-    if (!result.IsDamage()) {
-        return;
-    }
-    if (skipZero && result.mAmount == 0 && result.mUnk0C == 0) {
+    if (!result.IsDamage() || (skipZero && result.mAmount == 0 && result.mUnk0C == 0)) {
         return;
     }
     if (lbl_8087F610 == 0) {
@@ -6011,10 +6001,7 @@ void BattleTask::fn_8010CF28(int condition, CharaTask* chara, CharaTask* target)
         break;
     case 5:
         if (chara != 0) {
-            atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-            direction.fn_80011410(atn::RotMatrix('y', chara->mRotation.y));
-            atn::Vector3 back = -direction;
-            chara->fn_8015E1B8(back * 0.2f);
+            chara->fn_8015E1B8(-chara->fn_8014052C() * 0.2f);
             const atn::Model* model = chara->GetModel();
             fn_801070C8(9009, 0, 0, model, lbl_807C7030, lbl_807C7030, 1.0f,
                         atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
@@ -6029,9 +6016,7 @@ void BattleTask::fn_8010CF28(int condition, CharaTask* chara, CharaTask* target)
 void BattleTask::fn_8010D320(atn::Vector3 position) {
     mUnkCB58 = 1;
     const atn::Camera& camera = atn::RenderManager::instance_->mCamera;
-    atn::Vector3 direction;
-    direction = camera.mTarget - camera.mPosition;
-    direction.fn_800F7FF0();
+    atn::Vector3 direction = camera.GetDirection();
     atn::Vector3 offset = position - camera.mPosition;
     if (offset.IsZero()) {
         offset.Set(0.0f, 0.0f, 1.0f);

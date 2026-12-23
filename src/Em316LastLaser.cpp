@@ -109,9 +109,9 @@ inline float Em316LastLaser::GetDistance(CharaTask* chara, const char* nodeName)
 }
 
 inline void Em316LastLaser::UpdateColliCapsule() {
-    mUnk620 = mUnk5B0;
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk614.y += mUnk620;
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mCenter.y += mUnk614.mRadius;
     atn::Vector3 end(mPosition);
     end.y += 0.1f;
     mColliCapsule.Set(atn::Vector3(mPosition), end, mUnk5B0);

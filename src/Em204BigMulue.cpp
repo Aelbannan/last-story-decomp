@@ -298,10 +298,10 @@ void Em204BigMulue::UpdateDamageSphere() {
 }
 
 void Em204BigMulue::UpdateCollision() {
-    mUnk620 = mUnk5B0;
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk614.y += mUnk620;
-    float radius = 0.1f * mUnk620;
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mCenter.y += mUnk614.mRadius;
+    float radius = 0.1f * mUnk614.mRadius;
     atn::Vector3 start;
     atn::Vector3 end;
     start = mModel.GetNodeMatrix("spine1")->GetTranslation();

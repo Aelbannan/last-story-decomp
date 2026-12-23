@@ -551,21 +551,21 @@ void Em315Coffin::vfunc64() {
 }
 
 void Em315Coffin::fn_80315654() {
-    mUnk620 = mUnk5B0;
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk614.y += mUnk620;
-    atn::Vector3 start(mPosition.x, mPosition.y + mUnk620, mPosition.z);
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mCenter.y += mUnk614.mRadius;
+    atn::Vector3 start(mPosition.x, mPosition.y + mUnk614.mRadius, mPosition.z);
     const atn::Matrix3x4* hips = mModel.GetNodeMatrix("hips");
     if (hips != 0) {
         start = hips->GetTranslation();
     }
     atn::Vector3 end;
     end = start;
-    atn::Vector3 offset(0.0f, mUnk5B4 - 2.0f * mUnk620, 0.0f);
+    atn::Vector3 offset(0.0f, mUnk5B4 - 2.0f * mUnk614.mRadius, 0.0f);
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     offset.fn_80011410(matrix);
     end += offset;
-    mColliCapsule.Set(start, end, mUnk620);
+    mColliCapsule.Set(start, end, mUnk614.mRadius);
     mColliCapsule.SetAttribute(0x80);
 }
 

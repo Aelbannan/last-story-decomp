@@ -4,6 +4,7 @@
 
 #include "atn/FrameAllocator.h"
 #include "atn/Matrix3x4.h"
+#include "atn/Sphere.h"
 #include "atn/Texture.h"
 #include "atn/Vector2.h"
 #include "atn/Vector3.h"
@@ -178,6 +179,7 @@ public:
     // 0x800638B0: line with an arrow head at its end; a length of 0 or less gives a part of that of the line.
     void fn_800638B0(const Vector3& start, const Vector3& end, float depth, float headLength, unsigned int color);
     void DrawLineSphere(const Vector3& center, float radius, float z, unsigned int color);  // 0x80063D3C
+    void DrawLineSphere(const Sphere& sphere, float z, unsigned int color) { DrawLineSphere(sphere.mCenter, sphere.mRadius, z, color); }
     // 0x800641CC: cone around a direction, the angle is in degrees.
     void fn_800641CC(const Vector3& position, const Vector3& direction, float length, float angle, float depth,
                      unsigned int color);

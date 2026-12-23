@@ -620,20 +620,20 @@ void Em310Gargoyle::fn_8030D0D8() {
 }
 
 void Em310Gargoyle::UpdateCollision() {
-    mUnk620 = mUnk5B0;
-    mUnk614 = mModel.GetNodeMatrix("hips")->GetTranslation();
-    atn::Vector3 start = mUnk614;
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mCenter = mModel.GetNodeMatrix("hips")->GetTranslation();
+    atn::Vector3 start = mUnk614.mCenter;
     atn::Vector3 end(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 matrix = atn::EulerMatrixYXZ(mRotation);
     end.fn_80011410(matrix);
     end += start;
-    mColliCapsule.Set(start, end, mUnk620);
+    mColliCapsule.Set(start, end, mUnk614.mRadius);
 }
 
 void Em310Gargoyle::InitDamageSphere() {
     DamageSphere sphere;
-    sphere.mPosition = mUnk614;
-    sphere.mRadius = mUnk620;
+    sphere.mPosition = mUnk614.mCenter;
+    sphere.mRadius = mUnk614.mRadius;
     mDamageSpheres.push_back(sphere);
     mUnk12A8_20 = 0;
 }
@@ -641,7 +641,7 @@ void Em310Gargoyle::InitDamageSphere() {
 void Em310Gargoyle::UpdateDamageSphere() {
     if (mDamageSpheres.size() != 0) {
         DamageSphere& sphere = mDamageSpheres[0];
-        sphere.mPosition = mUnk614;
-        sphere.mRadius = mUnk620;
+        sphere.mPosition = mUnk614.mCenter;
+        sphere.mRadius = mUnk614.mRadius;
     }
 }

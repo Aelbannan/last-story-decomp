@@ -704,12 +704,12 @@ void Em403WarLion::fn_803258D4(atn::Matrix3x4* matrix, const atn::NodeChunk& nod
 }
 
 void Em403WarLion::UpdateCollision() {
-    mUnk620 = mUnk5B0 * 2.0f;
+    mUnk614.mRadius = mUnk5B0 * 2.0f;
     atn::Vector3 offset(0.0f, 0.0f, -10.0f);
     offset.fn_80011410(atn::EulerMatrix(mRotation));
-    mUnk614 = mPosition + mUnk5A4 + offset;
-    mUnk614.y += mUnk620;
-    atn::Vector3 start(mPosition.x, mPosition.y + mUnk620, mPosition.z);
+    mUnk614.mCenter = mPosition + mUnk5A4 + offset;
+    mUnk614.mCenter.y += mUnk614.mRadius;
+    atn::Vector3 start(mPosition.x, mPosition.y + mUnk614.mRadius, mPosition.z);
     atn::Vector3 end;
     int nodeNo = mModel.GetNodeNoByName("tale", 0);
     if (nodeNo > -1) {
@@ -717,9 +717,9 @@ void Em403WarLion::UpdateCollision() {
         end.y -= 1.0f;
     } else {
         end = start;
-        end.y += mUnk5B4 - 2.0f * mUnk620;
+        end.y += mUnk5B4 - 2.0f * mUnk614.mRadius;
     }
-    mColliCapsule.Set(start, end, mUnk620);
+    mColliCapsule.Set(start, end, mUnk614.mRadius);
     mColliCapsule.ClearFlags(0x80000000);
     mUnk148C = atn::GetTranslation(*mModel.GetNodeMatrix("neck"));
     mUnk1498 = 5.0f;
@@ -773,7 +773,7 @@ void Em403WarLion::fn_803267E8() {
                         start.y += 10.0f;
                         atn::Vector3 end = start + difference.GetNormalize() * 500.0f;
                         if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
-                            entry.mUnk04 -= difference.GetNormalize() * mUnk620;
+                            entry.mUnk04 -= difference.GetNormalize() * mUnk614.mRadius;
                             if ((entry.mUnk04 - start).fn_8000D3A4() > 80.0f) {
                                 mUnk1500 = entry.mUnk04;
                                 mUnk1500.y = mPosition.y;
@@ -793,7 +793,7 @@ void Em403WarLion::fn_803267E8() {
                         start.y += 10.0f;
                         atn::Vector3 end = start + difference.GetNormalize() * 500.0f;
                         if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
-                            entry.mUnk04 -= difference.GetNormalize() * mUnk620;
+                            entry.mUnk04 -= difference.GetNormalize() * mUnk614.mRadius;
                             if ((entry.mUnk04 - start).fn_8000D3A4() > 60.0f) {
                                 mUnk1500 = entry.mUnk04;
                                 mUnk1500.y = mPosition.y;
@@ -1309,14 +1309,14 @@ void Em403WarLion::fn_8032A3D4(atn::Vector3* position, float* rotationY, const a
     atn::ColliEntry entry;
     atn::Vector3 move(0.0f, 0.0f, length);
     atn::Vector3 start = center;
-    start.y += mUnk620;
+    start.y += mUnk614.mRadius;
     atn::Vector3 farthest;
     float maxDistance = 0.0f;
     float farthestRotation = mRotation.y;
     for (int i = 0; i < 2; i++) {
         float side = (float)M_PI * i + angle - (float)M_PI / 2;
         atn::Vector3 end = atn::RotMatrixY(side) * move;
-        lbl_8087EE98->fn_8004D388(&entry, start, end, mUnk620, 0x80000000, &mColliCapsule, 0);
+        lbl_8087EE98->fn_8004D388(&entry, start, end, mUnk614.mRadius, 0x80000000, &mColliCapsule, 0);
         end = entry.mPosition;
         float distance = (end - start).GetSquareLength();
         if (distance > maxDistance) {

@@ -470,14 +470,14 @@ void Em203GreaterDaemonRedMp::DamagedSub(AttackInfo& info) {
 }
 
 void Em203GreaterDaemonRedMp::vfunc69() {
-    mUnk620 = mUnk5B0;
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk614.y += mUnk620;
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mCenter.y += mUnk614.mRadius;
     atn::Vector3 start;
     atn::Vector3 end;
     start = (mModel.GetNodeMatrix("leftfoot")->GetTranslation() + mModel.GetNodeMatrix("rightfoot")->GetTranslation()) * 0.5f;
     end = mModel.GetNodeMatrix("head")->GetTranslation();
-    mColliCapsule.Set(start, end, mUnk620);
+    mColliCapsule.Set(start, end, mUnk614.mRadius);
 }
 
 void Em203GreaterDaemonRedMp::InitDamageSphere() {

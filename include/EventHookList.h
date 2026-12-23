@@ -36,7 +36,7 @@ public:
         if (mEnabled != 0) {
             for (int i = 0; i < (int)mHooks.size(); i++) {
                 Hook& hook = mHooks[i];
-                if (hook.mType == -1 || hook.mType == type) {
+                if (hook.mType == -1 || type == hook.mType) {
                     ((TypedFunc)hook.mFunc)(type, target, param);
                 }
             }

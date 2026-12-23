@@ -20,12 +20,10 @@ public:
             return *this;
         }
         iterator operator++(int) {
-            iterator old = *this;
-            ++*this;
-            return old;
+            return iterator(mDeque, mIndex++);
         }
         bool operator==(const iterator& other) const { return mIndex == other.mIndex; }
-        bool operator!=(const iterator& other) const { return mIndex != other.mIndex; }
+        bool operator!=(const iterator& other) const { return !(*this == other); }
 
     private:
         friend class static_deque;

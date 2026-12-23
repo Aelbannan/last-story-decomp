@@ -62,7 +62,7 @@ int ControlMountle::VFunc01() {
     }
     if (model->GetMotionFrame(0) <= mUnk24) {
         atn::ColliEntry entry;
-        float radius = mOwner->mUnk620;
+        float radius = mOwner->mUnk614.mRadius;
         atn::Vector3 start(mOwner->GetPosition());
         atn::Vector3 position(mOwner->GetPosition());
         position += mUnk08 * 1.0f * atn::RenderConfig::instance_->GetFrameStep();
@@ -159,7 +159,7 @@ int ControlGuardMountle::VFunc01() {
     if (model->GetMotionFrame(0) < model->GetMotionEndFrame(0)) {
         atn::ColliEntry entry;
         if (model->GetMotionFrame(0) < 19.0f) {
-            float radius = mOwner->mUnk620;
+            float radius = mOwner->mUnk614.mRadius;
             atn::Vector3 start(mOwner->GetPosition());
             atn::Vector3 position(mOwner->GetPosition());
             position += mUnk08 * mUnk20 * atn::RenderConfig::instance_->GetFrameStep() * model->GetMotionSpeed(0);

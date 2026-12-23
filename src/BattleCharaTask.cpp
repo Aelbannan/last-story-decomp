@@ -224,8 +224,8 @@ void BattleCharaTask::fn_800E2FE0() {
             }
             case 7:
                 if (SkillEffectManager::instance_ != 0) {
-                    fn_8059B670(SkillEffectManager::instance_, db::GetSkill(mNextAction.mUnk18), this, this, lbl_807C7030,
-                                mRotation, 1.0f, boost::function<void(SkillEffect*)>());
+                    const db::Skill* skill = db::GetSkill(mNextAction.mUnk18);
+                    fn_8059B670(SkillEffectManager::instance_, skill, this, this, lbl_807C7030, mRotation, 1.0f, 0);
                 }
                 mNextAction.mUnk00 = 0;
                 break;
@@ -263,9 +263,9 @@ void BattleCharaTask::fn_800E2FE0() {
                     const db::Skill* skill = fn_80219344(this, 5);
                     mPrevSkill = mSkill;
                     mSkill = skill;
-                    mUnkF60.mUnk0C = mNextAction.mUnk0C;
-                    mUnkF7C = this;
                     mPosition.y += 18.0f;
+                    mUnkF7C = this;
+                    mUnkF60.mUnk0C = mNextAction.mUnk0C;
                     if ((mUnkF60.mUnk0C - mPosition).GetSquareLengthXZ() > 0.01f) {
                         mRotation.y = atn::fn_80011034(mUnkF60.mUnk0C - mPosition).y;
                     }
@@ -349,7 +349,8 @@ void BattleCharaTask::fn_800E2FE0() {
     if (mType == 2 && IsUnkD() && !IsUnkJ() && mAIData.mUnkC0 != 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
         if (player != 0) {
-            if (fabsf((mPosition - player->mPosition).y) >= 400.0f) {
+            atn::Vector3 diff = mPosition - player->mPosition;
+            if (fabsf(diff.y) >= 400.0f) {
                 SetDead();
                 fn_8015E7A0(-fn_8014052C(), -1, 0);
             }
@@ -836,7 +837,7 @@ void BattleCharaTask::fn_800E589C() {
             }
         } else if (mUnk560 == 4 || mUnk560 == 5) {
             float limit = 12.0f;
-            if (mCharaId == 700022 || mCharaId == 700023) {
+            if (GetCharaId() == 700022 || GetCharaId() == 700023) {
                 limit = mModel.GetMotionEndFrame(0) - 5.0f;
             }
             if (mUnk1424 > 0 && mModel.GetMotionFrame(0) >= limit) {
@@ -1132,19 +1133,19 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
                         if (lbl_8087F610 == 0) {
                             StartCharge(fn_80219344(this, 1), 0, 0);
                         } else {
-                            StartCharge(db::GetSkill(mStatus.mUnk2CC[mUnk145C].mUnk00[0]), 0, 0);
+                            StartCharge(db::GetSkill(mStatus.GetUnk2CC()[mUnk145C].mUnk00[0]), 0, 0);
                         }
                     }
                     break;
                 case 2:
                 case 3:
-                    if (lbl_8087F610 != 0 && mStatus.mUnk2CC[mUnk145C].mUnk00[0] > 0 && mStatus.GetUnk08Rate() >= 0.25f &&
+                    if (lbl_8087F610 != 0 && mStatus.GetUnk2CC()[mUnk145C].mUnk00[0] > 0 && mStatus.GetUnk08Rate() >= 0.25f &&
                         !mStatus.fn_8013A16C(4)) {
-                        StartCharge(db::GetSkill(mStatus.mUnk2CC[mUnk145C].mUnk00[0]), 0, 0);
+                        StartCharge(db::GetSkill(mStatus.GetUnk2CC()[mUnk145C].mUnk00[0]), 0, 0);
                     }
                     break;
                 case 6:
-                    if (mStatus.mUnk2CC[mUnk145C].mUnk00[0] != fn_8021921C(this, 4)) {
+                    if (mStatus.GetUnk2CC()[mUnk145C].mUnk00[0] != fn_8021921C(this, 4)) {
                         fn_800E9110();
                     }
                     break;
@@ -1154,7 +1155,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
                     fn_800E9110();
                     break;
                 default:
-                    if (mStatus.mUnk2CC[mUnk145C].mUnk00[0] > 0) {
+                    if (mStatus.GetUnk2CC()[mUnk145C].mUnk00[0] > 0) {
                         switch (mParam->mUnk11C) {
                         case 0:
                         case 1:
@@ -1166,7 +1167,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
                             } else if (mCharaId == 700022 || mCharaId == 700023) {
                                 SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlZanTackle(this));
                             } else if (mStatus.GetUnk08Rate() >= 0.25f && !mStatus.fn_8013A16C(4)) {
-                                StartCharge(db::GetSkill(mStatus.mUnk2CC[mUnk145C].mUnk00[0]), 0, 0);
+                                StartCharge(db::GetSkill(mStatus.GetUnk2CC()[mUnk145C].mUnk00[0]), 0, 0);
                             }
                             break;
                         default:
@@ -1642,10 +1643,10 @@ void BattleCharaTask::fn_800E8688(int skillId, int a, CharaTask* target, const a
     if (!found) {
         CharaTask* chara = mUnkFC4 != 0 ? mUnkFC4 : mUnkFC0;
         if (chara != 0) {
-            goal = chara->mUnk614;
+            goal = chara->mUnk614.mCenter;
             found = true;
             goal.y = chara->mPosition.y;
-            radius = chara->mUnk620;
+            radius = chara->mUnk614.mRadius;
         }
     }
     if (!found && mUnk12A4_80) {
@@ -1757,7 +1758,7 @@ void BattleCharaTask::fn_800E8FB8() {
     }
     if (lbl_8087F610 != 0 && lbl_8087F120->mItemIds[lbl_8087F120->mUnk150] == 101) {
         if (mParam->mUnk11C == 3 || mCharaId == 700018) {
-            const db::Skill* skill = db::GetSkill(mStatus.mUnk2CC[mUnk145C].mUnk00[0]);
+            const db::Skill* skill = db::GetSkill(mStatus.GetUnk2CC()[mUnk145C].mUnk00[0]);
             if (skill != 0 && skill->mUnkC8 > 0) {
                 skillId = skill->mUnkC8;
             }
@@ -1772,8 +1773,7 @@ void BattleCharaTask::fn_800E8FB8() {
 
 // 0x800E9110
 void BattleCharaTask::fn_800E9110() {
-    const SkillPack& pack = mStatus.mUnk2CC[mUnk145C];
-    const db::Skill* skill = db::GetSkill(pack.mUnk00[0]);
+    const db::Skill* skill = db::GetSkill(mStatus.GetUnk2CC()[mUnk145C].mUnk00[0]);
     atn::Vector3 position = mPosition;
     atn::Vector3 offset(0.0f, 0.0f, 50.0f);
     if (mUnk12A4_80 && mUnkC48 != 0) {
@@ -1839,7 +1839,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3& position, atn::Vector3& directio
                 position.z += -offset * sinf(mRotation.y);
             }
         } else {
-            atn::Camera& camera = GameTask::instance_->mCamera.mUnk1F4;
+            atn::Camera& camera = GameTask::GetInstance()->mCamera.mUnk1F4;
             direction = camera.GetDirection();
             position = fn_8017C9AC();
             if (mUnk648 != 0 && mUnk648->mCategory != 0) {
@@ -1989,12 +1989,7 @@ void BattleCharaTask::fn_800E9ED8() {
                         mAIData.mUnk2B0 = 0;
                     } else if (!mUnk14A8_02 && fn_801725EC(mPosition, mUnk574, &guard)) {
                         if (mAIData.mUnkE2 == 5 && mAIData.mUnkE6 == 1 && mAIData.mUnkD0 == 0 && mAIData.mTarget != 0) {
-                            atn::Vector3 up(0.0f, 1.0f, 0.0f);
-                            atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-                            direction.fn_80011410(atn::RotMatrixY(mRotation.y));
-                            atn::Vector3 side;
-                            PSVECCrossProduct((const Vec*)&direction, (const Vec*)&up, (Vec*)&side);
-                            mUnkC14 = side;
+                            mUnkC14 = fn_8014052C().CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
                             mActionMode = 1;
                             if (BattleTask::instance_ != 0) {
                                 mUnk590 = BattleTask::instance_->GetHitId();
@@ -2251,9 +2246,9 @@ void BattleCharaTask::fn_800EB270(int skillId) {
     } else if (mAIData.mTarget != 0) {
         position = mAIData.mTarget->mPosition;
         if (fn_80041A28(0, this, mAIData.mTarget) == 2 && mModel.GetMotion(353) != 0) {
-            fn_8015783C(db::GetSkill(skillId), position, mAIData.mTarget->mUnk620);
+            fn_8015783C(db::GetSkill(skillId), position, mAIData.mTarget->mUnk614.mRadius);
         } else {
-            fn_801562A0(db::GetSkill(skillId), position, 0, mAIData.mTarget->mUnk620, 0, 0, 0);
+            fn_801562A0(db::GetSkill(skillId), position, 0, mAIData.mTarget->mUnk614.mRadius, 0, 0, 0);
         }
     } else {
         fn_801561E4(db::GetSkill(skillId));

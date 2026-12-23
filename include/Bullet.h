@@ -90,11 +90,11 @@ public:
 
     // Inlined in 0x80101340, the names are descriptive.
     void ClearUnk2000000() {  // inlined in 0x800F3EF4
-        if ((mFlags & 0x2000000) == 0x2000000) {
+        if (IsUnk2000000()) {
             mFlags &= ~0x2000000;
         }
     }
-    // Inlined in 0x804096D4, the names are descriptive.
+    // Inlined in 0x804096D4 and 0x800F3EF4, the names are descriptive.
     bool IsUnk2000000() const { return (mFlags & 0x2000000) == 0x2000000; }
     bool IsUnk200000() const { return (mFlags & 0x200000) == 0x200000; }
     bool IsHit() const { return (mFlags & 0x20000) == 0x20000; }

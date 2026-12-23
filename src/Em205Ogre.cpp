@@ -513,16 +513,16 @@ void Em205Ogre::fn_802B98B0() {
     if (reference != 0) {
         position = reference->GetTranslation();
     }
-    mUnk620 = mUnk5B0;
-    mUnk614 = position + mUnk5A4;
-    mUnk614.y += mUnk620;
-    atn::Vector3 start = mUnk614;
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mCenter = position + mUnk5A4;
+    mUnk614.mCenter.y += mUnk614.mRadius;
+    atn::Vector3 start = mUnk614.mCenter;
     if (mActionMode == 9 && mActionState >= 2) {
         const atn::Matrix3x4* left = mModel.GetNodeMatrix("leftfoot");
         const atn::Matrix3x4* right = mModel.GetNodeMatrix("rightfoot");
         if (left != 0 && right != 0) {
             start = (left->GetTranslation() + right->GetTranslation()) / 2.0f;
-            start.y = mUnk614.y;
+            start.y = mUnk614.mCenter.y;
         }
     }
     atn::Vector3 end;
@@ -532,10 +532,10 @@ void Em205Ogre::fn_802B98B0() {
         end.y -= 1.0f;
     } else {
         end = start;
-        end.y += mUnk5B4 - 2.0f * mUnk620;
+        end.y += mUnk5B4 - 2.0f * mUnk614.mRadius;
     }
-    mColliCapsule.Set(start, end, mUnk620);
-    mUnk1420 = 1.2f * (end.y - start.y + 2.0f * mUnk620);
+    mColliCapsule.Set(start, end, mUnk614.mRadius);
+    mUnk1420 = 1.2f * (end.y - start.y + 2.0f * mUnk614.mRadius);
 }
 
 void Em205Ogre::SetMindows(atn::MindowsFolder* folder) {

@@ -599,9 +599,9 @@ void LastCocoonEgg::fn_80455F2C() {
 
 void LastCocoonEgg::fn_804560A4() {
     float radius = mUnk5B0 * mUnk14D0;
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk620 = radius;
-    atn::Vector3 start = mUnk614;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mRadius = radius;
+    atn::Vector3 start = mUnk614.mCenter;
     atn::Vector3 end = start;
     end.y += MAX(mUnk14D0 * mUnk5B4 - 2.0f * radius, 1.0f);
     mColliCapsule.Set(start, end, radius);

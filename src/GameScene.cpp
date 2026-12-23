@@ -2074,13 +2074,13 @@ int GameScene::fn_803CB044(HideWall* wall, const CharaTask* chara, int c, int d)
         if (d >= 0 && connect.mFrom != d && connect.mTo != d) {
             continue;
         }
-        if ((connect.mCenter - chara->mUnk614).GetSquareLength() > 10000.0f) {
+        if ((connect.mCenter - chara->mUnk614.mCenter).GetSquareLength() > 10000.0f) {
             continue;
         }
         atn::ColliSegment segment;
         segment.mStart = from.mPosition;
         segment.mEnd = to.mPosition;
-        float height = chara->mUnk5A4.y + chara->mUnk620;
+        float height = chara->mUnk5A4.y + chara->mUnk614.mRadius;
         segment.mStart.y += height;
         segment.mEnd.y += height;
         atn::Vector3 direction = segment.mEnd - segment.mStart;
@@ -2091,14 +2091,13 @@ int GameScene::fn_803CB044(HideWall* wall, const CharaTask* chara, int c, int d)
             continue;
         }
         atn::Sphere sphere;
-        sphere.mCenter = chara->mUnk614;
-        sphere.mRadius = chara->mUnk620;
+        sphere = chara->mUnk614;
         sphere.mRadius = MAX(sphere.mRadius, 16.0f);
         sphere.mRadius += dot * reach;
         atn::Vector3 nearest;
         float length = atn::fn_80050A1C(sphere.mCenter, segment, &nearest);
         if (length < sphere.mRadius * sphere.mRadius && length < min) {
-            atn::Vector3 difference = nearest - chara->mUnk614;
+            atn::Vector3 difference = nearest - chara->mUnk614.mCenter;
             difference.y = 0.0f;
             if (!(difference.GetSquareLength() < 4.0f) && !(difference.GetNormalize().fn_801A03E8(front) > 0.5f)) {
                 continue;
@@ -2343,7 +2342,7 @@ int GameScene::fn_803CB820(const atn::Vector3& position, const atn::Vector3& dir
 }
 
 int GameScene::fn_803CC198(const atn::Vector3& position, const atn::Vector3& direction, const CharaTask* chara) const {
-    return fn_803CC1A4(position, direction, chara->mUnk620, 0.5f);
+    return fn_803CC1A4(position, direction, chara->mUnk614.mRadius, 0.5f);
 }
 
 int GameScene::fn_803CC1A4(const atn::Vector3& position, const atn::Vector3& direction, float radius, float dot) const {
@@ -2372,7 +2371,7 @@ int GameScene::fn_803CC1A4(const atn::Vector3& position, const atn::Vector3& dir
 
 int GameScene::fn_803CC3BC(const atn::Vector3& position, const atn::Vector3& direction, const CharaTask* chara) const {
     float dot = cosf((float)M_PI / 3.0f);
-    float radius = chara->mUnk620;
+    float radius = chara->mUnk614.mRadius;
     for (unsigned int i = 0; i < mUnkB4.size(); i++) {
         const gs::HidePointConnectCenter& connect = mUnkB4[i];
         if (connect.mUnk08 == 0 || mUnkAC[connect.mFrom].mUnk14 != 0 ||

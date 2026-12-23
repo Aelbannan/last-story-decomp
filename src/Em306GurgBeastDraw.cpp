@@ -64,10 +64,10 @@ inline void Em306GurgBeast::SelectHomePoint() {
 
 // The capsule reaches from the body to the tail.
 inline void Em306GurgBeast::UpdateColliCapsule(const char* nodeName) {
-    mUnk620 = mUnk5B0;
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk614.y += mUnk620;
-    atn::Vector3 start(mPosition.x, mPosition.y + mUnk620, mPosition.z);
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mCenter.y += mUnk614.mRadius;
+    atn::Vector3 start(mPosition.x, mPosition.y + mUnk614.mRadius, mPosition.z);
     atn::Vector3 end;
     int nodeNo = mModel.GetNodeNoByName(nodeName, 0);
     if (nodeNo > -1) {
@@ -75,9 +75,9 @@ inline void Em306GurgBeast::UpdateColliCapsule(const char* nodeName) {
         end.y -= 1.0f;
     } else {
         end = start;
-        end.y += mUnk5B4 - 2.0f * mUnk620;
+        end.y += mUnk5B4 - 2.0f * mUnk614.mRadius;
     }
-    mColliCapsule.Set(start, end, mUnk620);
+    mColliCapsule.Set(start, end, mUnk614.mRadius);
 }
 
 Em306GurgBeast::Em306GurgBeast(atn::Task* parent, const gs::NpcSetPoint* point)
@@ -664,10 +664,10 @@ void Em306GurgBeast::vfunc64() {
                 atn::Vector3 move = mUnk14D8 * distance;
                 move *= step;
                 atn::ColliEntry entry;
-                fn_801404F8()->fn_8004D388(&entry, mUnk614, move, mUnk620, 0x80, &mColliCapsule, 0);
+                fn_801404F8()->fn_8004D388(&entry, mUnk614.mCenter, move, mUnk614.mRadius, 0x80, &mColliCapsule, 0);
                 mPosition = entry.mPosition;
                 mPosition -= mUnk5A4;
-                mPosition.y -= mUnk620;
+                mPosition.y -= mUnk614.mRadius;
                 if ((entry.mUnk3C & 1) != 1) {
                     mUnk14D8.y += Config::GetInstance()->GetGravity();
                 } else {

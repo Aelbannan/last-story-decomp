@@ -237,6 +237,7 @@ public:
 
     // Weak functions in the game, names unknown.
     void SetUnk231(unsigned char a) { mUnk231 = a; }                                // 0x804D6404
+    const atn::static_vector<SkillPack, 4>& GetUnk2CC() const { return mUnk2CC; }  // inlined in 0x800E9110 and 0x800E62AC
     void SetSkillPack(unsigned int index, const SkillPack& pack) { mUnk2CC[index] = pack; }  // 0x803396FC
     void SetOwner(CharaTask* owner) { mOwner = owner; }                             // 0x8052C670
     void ClearUnk380() { mUnk380.clear(); }                                         // 0x8052C678
@@ -276,6 +277,7 @@ public:
     bool fn_8012E534() const;        // condition 0x1000
     void fn_8012E540();              // one frame: HP and MP, timers of the conditions and the buffs
     void fn_8012F188(float rate);    // adds to mUnk42C
+    float GetUnk42C() const { return mUnk42C; }  // inlined in 0x80149A30
     int fn_8012F3D8() const;         // stage of mUnk42C, 0 to 3
     void fn_80133130(unsigned int condition, int time, int a);
     int fn_801333A4(unsigned int condition) const;  // mUnk24C of the condition, -1 if there is none

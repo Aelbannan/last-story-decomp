@@ -1136,10 +1136,10 @@ bool Em003LesserDaemon::fn_8024F9B8() {
         if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0) &&
             fabsf(entry.mUnk04.y - mPosition.y) < 5.0f) {
             start = entry.mUnk04;
-            start.y += 0.5f + mUnk620;
-            int isHit = atn::ColliList::GetInstance()->fn_8004D388(&entry, start, atn::Vector3(0.0f, 0.0f, 0.0f), mUnk620, fn_80179D44() | 0x80000000, 0, 0);
+            start.y += 0.5f + mUnk614.mRadius;
+            int isHit = atn::ColliList::GetInstance()->fn_8004D388(&entry, start, atn::Vector3(0.0f, 0.0f, 0.0f), mUnk614.mRadius, fn_80179D44() | 0x80000000, 0, 0);
             atn::Vector3 position = entry.mPosition;
-            position.y -= 0.5f + mUnk620;
+            position.y -= 0.5f + mUnk614.mRadius;
             if (!isHit) {
                 mUnk15F4 = position;
                 return true;

@@ -201,9 +201,9 @@ void Em002_02SkeltonKing::Damaged(AttackInfo& info, int a) {
 }
 
 void Em002_02SkeltonKing::UpdateCollision() {
-    mUnk620 = mUnk5B0;
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk614.y += mUnk620;
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mCenter.y += mUnk614.mRadius;
     const atn::Matrix3x4* leftLeg = mModel.GetNodeMatrix("leftleg");
     const atn::Matrix3x4* rightLeg = mModel.GetNodeMatrix("rightleg");
     atn::Vector3 start;
@@ -212,7 +212,7 @@ void Em002_02SkeltonKing::UpdateCollision() {
     const atn::Matrix3x4* neck = mModel.GetNodeMatrix("neck");
     end = neck->GetTranslation();
     end.y -= 10.0f;
-    mColliCapsule.Set(start, end, mUnk620);
+    mColliCapsule.Set(start, end, mUnk614.mRadius);
     mColliCapsule.ClearFlags(0x80000000);
     atn::Vector3 position = neck != 0 ? neck->GetTranslation() : end;
     mUnk14B0.Set(position, 4.8f);

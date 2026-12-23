@@ -233,8 +233,7 @@ void RandomItem::fn_8043465C() {
     }
     PlayerTask* player = PlayerManager::instance_->GetHead();
     atn::Sphere sphere;
-    sphere.mCenter = player->mUnk614;
-    sphere.mRadius = player->mUnk620;
+    sphere = player->mUnk614;
     Unk138* prevArea = mUnk144;
     mUnk144 = 0;
     for (unsigned int i = 0; i < mUnk138.size(); i++) {

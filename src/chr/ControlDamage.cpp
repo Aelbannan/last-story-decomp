@@ -246,8 +246,8 @@ int ControlKnockdown::VFunc01() {
         }
         if (mUnk38 != 0 && model.GetMotion(0x3D) != 0) {
             atn::Vector3 start(mOwner->mPosition);
-            start.y += mOwner->mUnk620;
-            atn::Vector3 end(0.0f, 0.0f, 2.0f + mOwner->mUnk620);
+            start.y += mOwner->mUnk614.mRadius;
+            atn::Vector3 end(0.0f, 0.0f, 2.0f + mOwner->mUnk614.mRadius);
             atn::Matrix3x4 matrix;
             PSMTXRotRad(matrix.m, 'y', 3.1415927f + mUnk08.y);
             PSMTXMultVec(matrix.m, (const Vec*)&end, (Vec*)&end);

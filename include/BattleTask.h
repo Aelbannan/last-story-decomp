@@ -296,7 +296,7 @@ public:
     void fn_80107574();
     // Pops up the amount of a damage or a recovery at a position. flags go to the PopupTask; with skipZero an empty
     // damage shows nothing.
-    void fn_80108C10(const DamageResult& result, const atn::Vector3& position, const CharaTask* attacker,
+    void fn_80108C10(DamageResult& result, const atn::Vector3& position, const CharaTask* attacker,
                      const CharaTask* target, unsigned int flags, int skipZero);
     // Adds the line of an event of the battle to the LogMessageTask. The kind selects the text and its arguments: a
     // number of an item, a weapon, a skill or a text, or plain numbers.
@@ -433,6 +433,7 @@ public:
     void fn_8010D320(atn::Vector3 position);  // 0x8010D320
 
     // Character by index, inlined at every use (0x80108424). The name is descriptive.
+    int GetCharaNum() const { return mCharaNum; }
     BattleCharaTask* GetChara(int index) {
         if (index < 0 || mCharaNum <= index) {
             return 0;

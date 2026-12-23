@@ -540,9 +540,9 @@ void Em309Ghoul::SetDead() {
 }
 
 void Em309Ghoul::UpdateCollision() {
-    mUnk620 = mUnk5B0;
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk614.y += mUnk620;
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mCenter.y += mUnk614.mRadius;
     atn::Vector3 start(mPosition.x, mPosition.y, mPosition.z);
     atn::Vector3 end;
     end = start;

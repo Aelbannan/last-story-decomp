@@ -67,8 +67,7 @@ static inline atn::Sphere GetPlayerSphere() {
     atn::Sphere sphere;
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
     if (player != 0) {
-        sphere.mCenter = player->mUnk614;
-        sphere.mRadius = player->mUnk620;
+        sphere = player->mUnk614;
     } else {
         sphere.mCenter = atn::RenderManager::instance_->mCamera.GetPosition();
         sphere.mRadius = 5.0f;

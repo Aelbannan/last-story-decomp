@@ -364,9 +364,9 @@ void Em316LaserSphere::fn_80317EF8() {
 }
 
 void Em316LaserSphere::fn_80318594() {
-    mUnk620 = mUnk5B0;
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk614.y += mUnk620;
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mCenter.y += mUnk614.mRadius;
     atn::Vector3 start;
     atn::Vector3 end;
     start = end = mPosition;

@@ -317,7 +317,7 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
                 count++;
             } else {
                 atn::Vector3 way(entry.mUnk04 - from);
-                goal = start + direction * (way.fn_8000D3A4() - owner->mUnk620);
+                goal = start + direction * (way.fn_8000D3A4() - owner->mUnk614.mRadius);
                 break;
             }
         }
@@ -341,7 +341,7 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
             atn::Vector3 way(entry.mUnk04 - from);
             float distance = way.fn_8000D3A4();
             if (distance < length) {
-                length = distance - owner->mUnk620;
+                length = distance - owner->mUnk614.mRadius;
             }
         }
     }
@@ -349,11 +349,11 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
         goal = start + direction * length;
     }
     from = goal;
-    from.y += owner->mUnk620;
-    if (fn_801404F8()->fn_8004D388(&entry, from, lbl_807C7030, owner->mUnk620, mask, 0, 0) != 0) {
+    from.y += owner->mUnk614.mRadius;
+    if (fn_801404F8()->fn_8004D388(&entry, from, lbl_807C7030, owner->mUnk614.mRadius, mask, 0, 0) != 0) {
         goal.x = entry.mPosition.x;
         goal.z = entry.mPosition.z;
-        goal.y = MAX(goal.y, entry.mPosition.y - owner->mUnk620);
+        goal.y = MAX(goal.y, entry.mPosition.y - owner->mUnk614.mRadius);
     }
     float height = goal.y;
     float depth = lbl_8087F610 != 0 ? 50.0f : 30.0f;

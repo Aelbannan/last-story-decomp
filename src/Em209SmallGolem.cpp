@@ -412,9 +412,9 @@ void Em209SmallGolem::StartAppearEnd(int a, float b) {
 }
 
 void Em209SmallGolem::UpdateCollision() {
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk620 = mUnk5B0 / 2.0f;
-    mUnk614.y += mUnk620;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mRadius = mUnk5B0 / 2.0f;
+    mUnk614.mCenter.y += mUnk614.mRadius;
     float radius = mUnk5B0;
     atn::Vector3 start;
     atn::Vector3 end;

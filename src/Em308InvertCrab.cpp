@@ -392,12 +392,12 @@ void Em308InvertCrab::UpdateCollision() {
         offset = fn_8014052C() * 10.0f;
     }
     position += offset;
-    mUnk614 = position;
-    mUnk620 = 0.7f * mUnk5B0;
-    mUnk614.y -= 0.7f * mUnk5B0;
+    mUnk614.mCenter = position;
+    mUnk614.mRadius = 0.7f * mUnk5B0;
+    mUnk614.mCenter.y -= 0.7f * mUnk5B0;
     atn::Vector3 end = position;
     end.y = mPosition.y - 0.7f * mUnk5B0;
-    mColliCapsule.Set(position, end, mUnk620);
+    mColliCapsule.Set(position, end, mUnk614.mRadius);
 }
 
 bool Em308InvertCrab::fn_802F2C50() {

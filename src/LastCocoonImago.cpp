@@ -676,8 +676,7 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& rotation, float power, flo
     atn::ColliEntry entry;
     atn::Vector3 oldPosition = position;
     atn::Sphere shape;
-    shape.mCenter = mUnk614;
-    shape.mRadius = mUnk620;
+    shape = mUnk614;
     unsigned int mask = 0x80000000;
     mask |= fn_80179D44();
     lbl_8087EE98->fn_8004D388(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
@@ -717,11 +716,11 @@ void LastCocoonImago::ControlMotion() {
 }
 
 void LastCocoonImago::UpdateCollision() {
-    mUnk620 = mUnk5B0;
+    mUnk614.mRadius = mUnk5B0;
     float radius = mUnk5B0;
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk614.y += radius;
-    atn::Vector3 start = mUnk614;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mCenter.y += radius;
+    atn::Vector3 start = mUnk614.mCenter;
     atn::Vector3 end = start;
     end.y += mUnk5B4 - 2.0f * radius;
     mColliCapsule.Set(start, end, radius);

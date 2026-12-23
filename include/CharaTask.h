@@ -98,6 +98,12 @@ public:
     struct DamageSphere {
         DamageSphere() : mUnk00(0), mPosition(atn::Vector3(0.0f, 0.0f, 0.0f)), mRadius(5.0f) {}
 
+        atn::Sphere GetSphere() const {
+            atn::Sphere sphere;
+            sphere.mCenter = mPosition;
+            sphere.mRadius = mRadius;
+            return sphere;
+        }
         int mUnk00;              // +0x00
         atn::Vector3 mPosition;  // +0x04
         float mRadius;           // +0x10
@@ -456,6 +462,15 @@ public:
     void fn_8016AB0C(GimmickCommon* gimmick, Np131LivingArmor* armor);            // ControlGmkBreakArmor
     void StartPushedAvoid(const atn::Vector3& direction, CharaTask* other);
     void fn_8016BBCC(const atn::Vector3& direction, int time, int motionNo);      // ControlOttotto
+    // Inlined in 0x8013CB68, where the direction is a temporary that is calculated before the tests; the name is descriptive.
+    void AddPush(const atn::Vector3& direction, CharaTask* other) {
+        if (mCtrlMode != 6 || mUnk560 == 0x68) {
+            mUnk13F8 += 2;
+            if (mUnk13F8 > 6) {
+                StartPushedAvoid(direction, other);
+            }
+        }
+    }
     void StartStool();
     void fn_8016BEDC(CharaTask* enemy, atn::Vector3 offset);               // ControlThrust
     void fn_8016C1E0(CharaTask* enemy);                                           // ControlThrustForCrab
@@ -605,6 +620,7 @@ public:
     bool IsUnkG() const { return mType == 2; }                  // 0x8013A158
     CharaTask* GetUnkFC0() const { return mUnkFC0; }            // 0x8013C478
     int GetUnk12A4_80() const { return mUnk12A4_80; }           // 0x8013C3A8
+    unsigned int GetUnk138C() const { return mUnk138C; }        // inlined in 0x80103FD4
     int GetUnk12A5_01() const { return mUnk12A5_01; }           // descriptive
     int GetUnk12A7_40() const { return mUnk12A7_40; }           // 0x801479D8
     bool IsUnkE() const;                                        // 0x80160324
@@ -635,7 +651,13 @@ public:
     void SetUnkFC0(CharaTask* a) { mUnkFC0 = a; }                      // 0x8013C470
     bool IsUnkM() const { return mUnk12A4_80 && mUnkC48 != 0; }        // inlined in 0x80151448 and 0x801829B4
     bool IsUnkL() const { return mType == 3; }                         // 0x80140518
-    bool IsUnkN() const { return mType == 0 || mUnk12A5_40 == 1; }      // inlined in 0x80149A30
+    bool IsUnkN() const {
+        bool result = true;
+        if (mType != 0 && mUnk12A5_40 != 1) {
+            result = false;
+        }
+        return result;
+    }      // inlined in 0x80149A30
     // Inlined in 0x80145334, which compares the two ids one by one; the names are unknown.
     bool IsUnkO() const { return mCharaId == 700022; }
     bool IsUnkP() const { return mCharaId == 700023; }
@@ -824,8 +846,7 @@ public:
     // Inside it: +0x5C0 flags, +0x5C4 owner (this), +0x5F4 start, +0x600 end, +0x60C radius.
     atn::ColliCapsule mColliCapsule;        // +0x5B8
     int mUnk610;                            // +0x610, counter
-    atn::Vector3 mUnk614;                   // +0x614
-    float mUnk620;                          // +0x620
+    atn::Sphere mUnk614;                    // +0x614, sphere at the lower end of mColliCapsule (0x8014DC28 passes it as a Sphere)
     atn::SimpleVector<DamageSphere> mDamageSpheres;  // +0x624
     int mUnk630;                            // +0x630, counter
     int mUnk634;                            // +0x634
@@ -988,7 +1009,7 @@ public:
     int mUnk1384;                           // +0x1384
     short mUnk1388;                         // +0x1388, timer
     short mUnk138A;                         // +0x138A, timer
-    int mUnk138C;                           // +0x138C
+    unsigned int mUnk138C;                           // +0x138C
     int mUnk1390;                           // +0x1390, counter, starts at a random value
     Unk1394* mUnk1394;                        // +0x1394, owned 0x90-byte object (constructor 0x80135284(this))
     int mUnk1398;                           // +0x1398, timer

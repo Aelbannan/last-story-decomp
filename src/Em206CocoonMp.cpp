@@ -613,8 +613,7 @@ void Em206CocoonMp::fn_802BC4EC(float power, const atn::Vector3& rotation, float
     atn::ColliEntry entry;
     atn::Vector3 oldPosition = position;
     atn::Sphere shape;
-    shape.mCenter = mUnk614;
-    shape.mRadius = mUnk620;
+    shape = mUnk614;
     unsigned int mask = 0x80000000;
     mask |= fn_80179D44();
     lbl_8087EE98->fn_8004D388(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
@@ -660,10 +659,10 @@ void Em206CocoonMp::ControlMotion() {
 void Em206CocoonMp::UpdateCollision() {
     int attribute = mUnk14F0 != 0 ? 0xE0 : 0;
     float radius = mUnk5B0;
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk614.y += radius;
-    mUnk620 = radius;
-    atn::Vector3 start = mUnk614;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mCenter.y += radius;
+    mUnk614.mRadius = radius;
+    atn::Vector3 start = mUnk614.mCenter;
     atn::Vector3 end = start;
     end.y += 15.0f;
     mColliCapsule.Set(start, end, radius);

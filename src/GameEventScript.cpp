@@ -957,8 +957,7 @@ static inline float NormalizeIfNotZero(atn::Vector3& v) {
 // The sphere that starts the pages of the areas. On a ladder it is on the ground below.
 static inline atn::Sphere GetEventSphere(const PlayerTask* player) {
     atn::Sphere sphere;
-    sphere.mCenter = player->mUnk614;
-    sphere.mRadius = player->mUnk620;
+    sphere = player->mUnk614;
     if (player->mCtrlMode == 6 && player->mUnk560 == 0xB) {
         atn::ColliEntry entry;
         if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, sphere.mCenter,
@@ -2186,12 +2185,11 @@ void GameEventScript::fn_8039AF50() {
 void GameEventScript::fn_8039B2BC() {
     PlayerTask* player = PlayerManager::instance_->GetHead();
     atn::Sphere playerSphere;
-    playerSphere.mCenter = player->mUnk614;
-    playerSphere.mRadius = player->mUnk620;
+    playerSphere = player->mUnk614;
     atn::Sphere nearSphere = playerSphere;
     nearSphere.mRadius = 150.0f;
     atn::Sphere actionSphere;
-    actionSphere.mCenter = player->mUnk614;
+    actionSphere.mCenter = player->mUnk614.mCenter;
     actionSphere.mRadius = 30.0f;
     atn::Sphere farSphere = actionSphere;
     farSphere.mRadius = 170.0f;
@@ -2234,12 +2232,11 @@ void GameEventScript::fn_8039B2BC() {
 void GameEventScript::fn_8039B7B0() {
     PlayerTask* player = PlayerManager::instance_->GetHead();
     atn::Sphere playerSphere;
-    playerSphere.mCenter = player->mUnk614;
-    playerSphere.mRadius = player->mUnk620;
+    playerSphere = player->mUnk614;
     atn::Sphere nearSphere = playerSphere;
     nearSphere.mRadius = 150.0f;
     atn::Sphere actionSphere;
-    actionSphere.mCenter = player->mUnk614;
+    actionSphere.mCenter = player->mUnk614.mCenter;
     actionSphere.mRadius = 30.0f;
     atn::Sphere farSphere = actionSphere;
     farSphere.mRadius = 170.0f;

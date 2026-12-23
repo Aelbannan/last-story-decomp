@@ -641,19 +641,19 @@ void Em309GhoulSimple::vfunc64() {
 }
 
 void Em309GhoulSimple::UpdateCollision() {
-    mUnk620 = mUnk5B0;
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk614.y += mUnk620;
-    atn::Vector3 start(mUnk614);
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mCenter.y += mUnk614.mRadius;
+    atn::Vector3 start(mUnk614.mCenter);
     atn::Vector3 end;
     int spine = mModel.GetNodeNoByName("spine1", 0);
     if (spine > -1) {
         end = mModel.mUnk008.mNodeMtx[spine].GetTranslation();
     } else {
         end = start;
-        end.y += mUnk5B4 - 2.0f * mUnk620;
+        end.y += mUnk5B4 - 2.0f * mUnk614.mRadius;
     }
-    mColliCapsule.Set(start, end, mUnk620);
+    mColliCapsule.Set(start, end, mUnk614.mRadius);
 }
 
 void Em309GhoulSimple::InitDamageSphere() {

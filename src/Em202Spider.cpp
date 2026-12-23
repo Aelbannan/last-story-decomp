@@ -426,9 +426,9 @@ void Em202Spider::LoopExecute() {
     if (mActionMode == 5) {
         atn::Vector3 offset = fn_8014052C() * 20.0f;
         start += offset;
-        mUnk620 = mUnk5B0;
-        mUnk614 = start;
-        mUnk614.y += mUnk620;
+        mUnk614.mRadius = mUnk5B0;
+        mUnk614.mCenter = start;
+        mUnk614.mCenter.y += mUnk614.mRadius;
     }
     atn::Vector3 end;
     end = start;

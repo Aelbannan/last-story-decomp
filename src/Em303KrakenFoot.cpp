@@ -185,13 +185,13 @@ void Em303KrakenFoot::MoveCollision() {
     if (reference != 0) {
         position = reference->GetTranslation();
     }
-    mUnk620 = mUnk5B0;
-    mUnk614 = position + mUnk5A4;
-    mUnk614.y += mUnk620;
-    atn::Vector3 start = mUnk614;
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mCenter = position + mUnk5A4;
+    mUnk614.mCenter.y += mUnk614.mRadius;
+    atn::Vector3 start = mUnk614.mCenter;
     atn::Vector3 end = start;
-    end.y += mUnk5B4 - 2.0f * mUnk620;
-    mColliCapsule.Set(start, end, mUnk620);
+    end.y += mUnk5B4 - 2.0f * mUnk614.mRadius;
+    mColliCapsule.Set(start, end, mUnk614.mRadius);
 }
 
 void Em303KrakenFoot::LoopExecute() {

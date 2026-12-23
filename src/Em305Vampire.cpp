@@ -376,9 +376,9 @@ void Em305Vampire::DamagedSub(AttackInfo& info) {
 void Em305Vampire::UpdateCollision() {
     mUnk5A4.y = 3.0f;
     mUnk5B0 = 10.0f;
-    mUnk620 = mUnk5B0 * 0.5f;
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk614.y += mUnk620;
+    mUnk614.mRadius = mUnk5B0 * 0.5f;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mCenter.y += mUnk614.mRadius;
     atn::Matrix3x4 center(*mModel.GetNodeMatrix("center_chara"));
     atn::Matrix3x4* matrix = &center;
     if (matrix != 0) {
@@ -513,7 +513,7 @@ void Em305Vampire::fn_802EAF68() {
     } else if (mUnk14F8 == 1) {
         bool isHit = false;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->fn_8004D388(&entry, mUnk614, mUnk1518, mUnk620, 0x80000000, &mColliCapsule, 0)) {
+        if (lbl_8087EE98->fn_8004D388(&entry, mUnk614.mCenter, mUnk1518, mUnk614.mRadius, 0x80000000, &mColliCapsule, 0)) {
             isHit = true;
         }
         fn_80144710();

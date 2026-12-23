@@ -690,20 +690,20 @@ void Em401_01_WhiteLeoPard::fn_80321900(atn::Matrix3x4* matrix, const atn::NodeC
 }
 
 void Em401_01_WhiteLeoPard::UpdateCollision() {
-    mUnk620 = mUnk5B0;
+    mUnk614.mRadius = mUnk5B0;
     if (mUnk12A6_20) {
         if (mUnk648 != 0) {
             if (!GetUnk12A4_80()) {
-                mUnk620 += 2.0f;
+                mUnk614.mRadius += 2.0f;
             }
         } else if (mUnk570 > 2.0f * mUnk500.x && mUnk500.z > 2.005f * mUnk500.x) {
-            mUnk620 += 2.0f * ((mUnk570 - 2.0f * mUnk500.x) / (mUnk500.z - 2.0f * mUnk500.x));
+            mUnk614.mRadius += 2.0f * ((mUnk570 - 2.0f * mUnk500.x) / (mUnk500.z - 2.0f * mUnk500.x));
         }
     }
-    mUnk620 *= 1.5f;
-    mUnk614 = mPosition + mUnk5A4;
-    mUnk614.y += mUnk620;
-    atn::Vector3 start(mPosition.x, mPosition.y + mUnk620, mPosition.z);
+    mUnk614.mRadius *= 1.5f;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mCenter.y += mUnk614.mRadius;
+    atn::Vector3 start(mPosition.x, mPosition.y + mUnk614.mRadius, mPosition.z);
     atn::Vector3 end;
     int nodeNo = mModel.GetNodeNoByName("tale", 0);
     if (nodeNo > -1) {
@@ -711,9 +711,9 @@ void Em401_01_WhiteLeoPard::UpdateCollision() {
         end.y -= 1.0f;
     } else {
         end = start;
-        end.y += mUnk5B4 - 2.0f * mUnk620;
+        end.y += mUnk5B4 - 2.0f * mUnk614.mRadius;
     }
-    mColliCapsule.Set(start, end, mUnk620);
+    mColliCapsule.Set(start, end, mUnk614.mRadius);
     mUnk148C = atn::GetTranslation(*mModel.GetNodeMatrix("neck"));
     mUnk1498 = 3.0f;
 }

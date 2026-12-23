@@ -375,18 +375,18 @@ void Em208Queen::UpdateDamageSphere() {
 }
 
 void Em208Queen::UpdateCollision() {
-    mUnk620 = mUnk5B0;
+    mUnk614.mRadius = mUnk5B0;
     atn::Vector3 offset(0.0f, 0.0f, -10.0f);
     offset.fn_80011410(atn::EulerMatrix(mRotation));
-    mUnk614 = mPosition + mUnk5A4 + offset;
-    mUnk614.y += mUnk620;
+    mUnk614.mCenter = mPosition + mUnk5A4 + offset;
+    mUnk614.mCenter.y += mUnk614.mRadius;
     atn::Vector3 start;
     atn::Vector3 end;
     const atn::Matrix3x4* left = mModel.GetNodeMatrix("leftleg");
     const atn::Matrix3x4* right = mModel.GetNodeMatrix("rightleg");
     start = (left->GetTranslation() + right->GetTranslation()) * 0.5f;
     end = mModel.GetNodeMatrix("neck")->GetTranslation();
-    mColliCapsule.Set(start, end, 2.0f * mUnk620);
+    mColliCapsule.Set(start, end, 2.0f * mUnk614.mRadius);
     mColliCapsule.SetEnable(0);
 }
 
