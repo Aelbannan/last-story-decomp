@@ -15,7 +15,7 @@ struct PostFxManagerGroup {
 
 class PostFxManager : public Task {
 public:
-    static PostFxManager* GetInstance();
+    static PostFxManager* GetInstance();  // 0x804ABF20, name descriptive
 
     virtual ~PostFxManager();
     virtual bool Query();
@@ -28,7 +28,11 @@ public:
     };
     Unk118* GetUnk118() { return &mUnk118; }
 
-    unsigned char mPad48[0xD0];
+    void fn_804ABF14() { mUnk54 = 0; }    // 0x804ABF14: frees the temporary buffers of 0x800A96AC
+
+    unsigned char mPad48[0xC];
+    int mUnk54;  // +0x54
+    unsigned char mPad58[0xC0];
     Unk118 mUnk118;  // +0x118
     PostFxManagerGroup mGroup1C8;
     PostFxGodRay mGodRay;

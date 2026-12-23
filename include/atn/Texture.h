@@ -21,6 +21,7 @@ public:
 
     // Frees the file and the buffer; the destructor has the same code. The name is unknown.
     void fn_800D58A4();             // 0x800D58A4
+    GXTexObj* fn_804ABF40() { return &mTexObj; }  // 0x804ABF40
 
     GXTexObj mTexObj;               // +0x00
     LH_Texture mHandle;             // +0x20

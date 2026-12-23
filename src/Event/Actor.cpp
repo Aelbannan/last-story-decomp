@@ -6,6 +6,7 @@
 
 #include "CharaTask.h"
 #include "PlayerManager.h"
+#include "atn/Material.h"
 #include "atn/ModelChunk.h"
 
 #include <stdlib.h>
@@ -13,16 +14,10 @@
 
 class PlayerTask;
 
-namespace atn {
-class Material;
-}
-
 extern "C" {
 Event::ActorPuppeteerView* fn_8000DDA0(Event::Sequence* owner, PlayerTask* player);
 CharaTask* fn_8000DE3C(Event::ActorPuppeteerView* puppeteer);
 atn::Model* fn_8000DD0C(CharaTask* chara);
-unsigned int fn_8000DD98(atn::Material* material);
-void fn_8000DD14(atn::Color* color, const unsigned int* rgba);
 void fn_8000DB24(Event::Actor* actor, Event::Sequence* owner, int type, int id);
 void fn_8000E474(Event::Actor* actor, Event::Sequence* owner, int type, int id);
 void fn_8000E5D0(Event::Actor* actor, int id, int subId);
@@ -48,9 +43,7 @@ void Actor::vfunc0() {
         }
         for (int i = 0; i < resource->mMaterialCount; i++) {
             unsigned int hash = atn::crc32(resource->mMaterialNames[i]);
-            unsigned int rgba = fn_8000DD98(fn_8000DD0C(fn_8000DE3C(mObject))->fn_800929C0(hash));
-            atn::Color color;
-            fn_8000DD14(&color, &rgba);
+            atn::Color color(fn_8000DD0C(fn_8000DE3C(mObject))->fn_800929C0(hash)->GetUnk18());
             mUnk158.push_back(color);
             mUnk170.push_back(color);
             int value = fn_8000DD0C(fn_8000DE3C(mObject))->fn_80093E90(hash);

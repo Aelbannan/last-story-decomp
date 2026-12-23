@@ -13,6 +13,7 @@
 #include "GameTask.h"
 #include "GameMessage.h"
 #include "GameUI.h"
+#include "MiniMapTask.h"
 #include "PlayerManager.h"
 #include "TownTask.h"
 #include "atn/ColliBase.h"
@@ -31,8 +32,6 @@ extern "C" {
 // Draws a cylinder and a fan.
 void fn_8006F2F0(atn::Font* font, wchar_t* result, const char* text, int length);  // converts a text to UTF-16
 void fn_803E3BE8(GameUI* ui, GameMessage* text, int length, float time);
-void fn_804AAD68(MiniMapTask* miniMap, ChaserGuard* guard, const atn::Color& color);
-void fn_804AAFCC(MiniMapTask* miniMap, ChaserGuard* guard);
 }
 
 static const char* sStateNames[] = {"START", "CHASE", "DETECT", "CAUGHT", "LOST", "SEARCH", "CLEAR"};
@@ -119,7 +118,7 @@ ChaserGuard::ChaserGuard(atn::Task* parent, const gs::NpcSetPoint* point)
 
 ChaserGuard::~ChaserGuard() {
     if (TownTask::instance_ != 0) {
-        fn_804AAFCC(TownTask::instance_->mMiniMap, this);
+        TownTask::instance_->mMiniMap->fn_804AAFCC(this);
     }
 }
 
@@ -478,7 +477,7 @@ void ChaserGuard::SetState(int state) {
         }
         PlayMotion(mModel, 2, 1, 1.0f);
         mUnk1508 = 0;
-        fn_804AAD68(TownTask::instance_->mMiniMap, this, atn::Color(1.0f, 0.0f, 0.0f, 1.0f));
+        TownTask::instance_->mMiniMap->fn_804AAD68(this, atn::Color(1.0f, 0.0f, 0.0f, 1.0f));
         break;
     }
     case 1: {

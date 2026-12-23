@@ -32,17 +32,80 @@ public:
         int mUnk20;                      // +0x20: 0
     };
 
+    // Message of a button page: category and number in MP::PlayMessageTable, -1 for none.
+    struct MessageSlot {
+        short mCategory;  // +0x00
+        short mIndex;     // +0x02
+    };
+
+    // Block that the constructor of UserData clears, sizeof 0x1E0.
+    struct UserSetting {
+        enum {
+            PAGE_COUNT = 4,
+            PAGE_SIZE = 10
+        };
+
+        // The messages of a new player: two pages of the last category (0x804C97F0).
+        void ResetMessages() {
+            int firstPage[PAGE_SIZE] = {0, 14, 15, 12, 17, 24, 29, 27, 16, 23};
+            for (int i = 0; i < PAGE_SIZE; i++) {
+                mMessages[i].mCategory = 20;
+                mMessages[i].mIndex = firstPage[i];
+            }
+            int secondPage[PAGE_SIZE] = {24, 25, 26, 27, 28, 30, 41, 42, 16, 23};
+            for (int i = 0; i < PAGE_SIZE; i++) {
+                mMessages[PAGE_SIZE + i].mCategory = 20;
+                mMessages[PAGE_SIZE + i].mIndex = secondPage[i];
+            }
+            for (int i = PAGE_SIZE * 2; i < PAGE_COUNT * PAGE_SIZE; i++) {
+                mMessages[i].mCategory = -1;
+                mMessages[i].mIndex = 0;
+            }
+            mUnkB8[0] = 0;
+            mUnkB8[2] = 1;
+            mUnkB8[1] = 2;
+            mUnkB8[3] = 8;
+            mUnkB8[4] = 9;
+        }
+
+        unsigned char mUnk00[0x18];                      // +0x00
+        MessageSlot mMessages[PAGE_COUNT * PAGE_SIZE];   // +0x18: four pages of ten messages (0x804C9828)
+        signed char mUnkB8[5];                           // +0xB8: reset together with them
+        unsigned char mUnkBD[0x123];                     // +0xBD
+    };
+
+    // Saved data of the player, sizeof 0xA08, constructor 0x8050E8CC. The first 0x9F0 bytes are written to the file.
+    struct UserData {
+        int fn_8050EAEC();  // 0x8050EAEC: sets mUnk1E0 and the checksum, returns 1
+
+        unsigned char mUnk000[0x1E0];  // +0x000
+        int mUnk1E0;                   // +0x1E0: 1
+        unsigned char mUnk1E4[0x60C];  // +0x1E4
+        UserSetting mSetting;          // +0x7F0
+        unsigned int mCheckSum;        // +0x9D0: of everything before it
+        unsigned char mUnk9D4[0x34];   // +0x9D4
+    };
+
     Manager();
     virtual ~Manager();     // slot 0, 0x80508CF0
     virtual int VFunc01();  // slot 1, 0x80508F0C: starts the thread again, returns 1
 
     // Two slots with the same code, 0 if the index is too large. The names are descriptive.
     virtual Player* GetPlayer(unsigned int index) {  // slot 2, 0x8050D3C8
-        return index < mPlayerNum ? &mPlayers[index] : 0;
+        if (index >= mPlayerNum) {
+            return 0;
+        }
+        return &mPlayers[index];
     }
     virtual const Player* GetPlayer(unsigned int index) const {  // slot 3, 0x804C134C
-        return index < mPlayerNum ? &mPlayers[index] : 0;
+        if (index >= mPlayerNum) {
+            return 0;
+        }
+        return &mPlayers[index];
     }
+
+    const Player* GetMember(unsigned char id) const { return GetPlayer(id); }  // name descriptive
+    UserData* GetUserData() { return &mUserData; }  // name descriptive
 
 protected:
     int mUnk0004;                           // +0x0004: 0
@@ -64,7 +127,7 @@ protected:
     unsigned int mPlayerNum;                // +0x0270: 0
     Player mPlayers[8];                     // +0x0274
     unsigned char mUnk0414[0x1C];           // +0x0414
-    unsigned char mUnk0430[0xA08];          // +0x0430: object with the constructor 0x8050E8CC
+    UserData mUserData;                     // +0x0430
     int mUnk0E38;                           // +0x0E38: -1
     unsigned char mUnk0E3C[0xB044];         // +0x0E3C
     int mUnkBE80;                           // +0xBE80: 0

@@ -32,7 +32,6 @@ void fn_80059240(int arg3, int arg4, int arg5, int arg6);
 namespace atn {
 
 DrawHelper::ComDrawTexture::~ComDrawTexture() {}
-DrawHelper::ComDrawTextureMask::~ComDrawTextureMask() {}
 DrawHelper::ComDrawFont::~ComDrawFont() {}
 DrawHelper::ComDrawTextureAdd::~ComDrawTextureAdd() {}
 DrawHelper::ComDrawTextureMono::~ComDrawTextureMono() {}

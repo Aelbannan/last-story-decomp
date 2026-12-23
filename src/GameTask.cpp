@@ -1695,7 +1695,7 @@ void GameTask::LoopExecute() {
                     fn_8036CC90();
                 }
                 if (TownTask::instance_ != 0 && Config::instance_->mUnk48C.fn_801231D0(45) != 0 && mTutorialPopup == 0) {
-                    TownTask::instance_->mMiniMap->ToggleUnk160C();
+                    TownTask::instance_->mMiniMap->ToggleDrawAll();
                 }
             }
         }

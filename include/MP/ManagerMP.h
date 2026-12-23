@@ -8,6 +8,9 @@
 extern "C" unsigned char fn_806B0E30();  // 0xFF while not connected
 extern "C" unsigned char fn_806B1250();  // 0xFF while not connected
 extern "C" int fn_806A8E40();            // -1 while not connected
+extern "C" int fn_806B0DE0();
+extern "C" int fn_806A8E70();
+extern "C" int fn_8050BA6C(unsigned char** ids);  // numbers of the connected consoles, returns how many
 
 namespace MP {
 
@@ -36,6 +39,45 @@ public:
         }
         return 0;
     }
+
+    // Number of connected consoles.
+    int GetMemberNum() const {
+        if (mUnkC215 == 0) {
+            return mOffline ? 1 : fn_806B0DE0();
+        }
+        return mOffline ? 1 : fn_806A8E70();
+    }
+
+    // Number of a connected console, 0xFF if there is none.
+    unsigned char GetMemberId(int index) const {
+        if (mOffline) {
+            return 0;
+        }
+        unsigned char* ids;
+        if (fn_8050BA6C(&ids) > index) {
+            return ids[index];
+        }
+        return 0xFF;
+    }
+
+    // Position of a console among the connected ones, -1 if it is not connected.
+    int GetMemberIndex(unsigned char id) const {
+        if (mOffline) {
+            return 0;
+        }
+        unsigned char* ids;
+        int count = fn_8050BA6C(&ids);
+        for (int i = 0; i < count; i++) {
+            if (id == ids[i]) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    bool IsOffline() const { return mOffline; }
+    int GetUnk25C() const { return mUnk0250[3]; }
+    unsigned char GetUnkC215() const { return mUnkC215; }
 };
 
 }  // namespace MP

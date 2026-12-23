@@ -3,7 +3,7 @@
 #include "atn/DrawHelper.h"
 
 extern "C" void fn_8005E3E4(atn::DrawHelper* helper, unsigned int color,
-                            unsigned char* globalSub, float x, float y, float z, float w,
+                            atn::Texture* globalSub, float x, float y, float z, float w,
                             float h, float field0, float field1, float field2, float field3,
                             int paramInt, int one);
 
@@ -23,7 +23,7 @@ void D2A_Frame::Draw() {
     D2AParam param;
     unsigned int packedColor;
     unsigned int packedCopy;
-    unsigned char* globalSub;
+    atn::Texture* globalSub;
 
     fn_801ED928(&rect, &color, &param, &outTransform);
 
@@ -36,7 +36,7 @@ void D2A_Frame::Draw() {
     copyColor.a = outTransform.mField14 * color.a;
     packedColor = color.ToArgb();
     packedCopy = copyColor.ToArgb();
-    globalSub = atn::DrawHelper::instance_->mUnk10;
+    globalSub = &atn::DrawHelper::instance_->mUnk10;
 
     fn_8005E3E4(atn::DrawHelper::instance_, packedColor, globalSub, rect.mField00, rect.mField04,
                 rect.mField10, rect.mField08, rect.mField0C, 0.0f, 0.0f, 1.0f, 1.0f,

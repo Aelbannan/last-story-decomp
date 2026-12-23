@@ -5,6 +5,7 @@
 #include "atn/Camera.h"
 #include "atn/Matrix3x4.h"
 #include "atn/Sphere.h"
+#include "atn/Texture.h"
 #include "atn/Vector3.h"
 
 #include <boost/function.hpp>
@@ -26,8 +27,11 @@ public:
     void AddRender(IRender* render, int layer, float depth);  // 0x800BDB58
     Vector3 GetScreenPosition(const Vector3& position) const;  // 0x800BFAC8
 
-    void SetCamera(const Camera& camera) { mCamera = camera; }  // inlined at 0x80301B58; the name is descriptive
-    const Camera& GetCamera() const { return mCamera; }        // 0x800F7258, the name is descriptive
+    // Also out of line at 0x80116BD4, inlined at 0x80301B58; the name is descriptive.
+    void SetCamera(const Camera& camera) { mCamera = camera; }
+    const Camera& GetCamera() const { return mCamera; }                 // 0x800F7258, name descriptive
+    IRenderLayer* GetLayer(int index) const { return mLayers[index]; }  // 0x804ABEEC, name descriptive
+    Texture& fn_804ABF44() { return mUnk74C; }                          // 0x804ABF44
     void fn_8052C6C4() { mUnk554 = 1; }  // 0x8052C6C4
     void SetUnk558(const Camera& camera) { mUnk558 = camera; }  // 0x8052C6D0; the name is descriptive
     Scene* fn_800C16B4() const;  // 0x800C16B4: returns the main scene (lbl_8087EFB8)
@@ -56,7 +60,8 @@ public:
     unsigned char mUnk50C[0x48];   // +0x50C: unknown
     int mUnk554;                   // +0x554: mUnk558 is used, 1 while the camp menu is open
     Camera mUnk558;                // +0x558
-    unsigned char mUnk74C[0x208];  // +0x74C: unknown
+    Texture mUnk74C;               // +0x74C: copy of the frame buffer (0x800C0508)
+    unsigned char mUnk77C[0x1D8];  // +0x77C: unknown
     int mUnk954;                   // +0x954: cleared after the 3D and the depth layer
     unsigned char mUnk958[0x5400C];  // +0x958: unknown
     int mUnk54964;                 // +0x54964: set while the player hides (0x8036A158)

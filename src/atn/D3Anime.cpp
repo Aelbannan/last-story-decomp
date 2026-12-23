@@ -2,11 +2,6 @@
 
 #include <string.h>
 
-extern "C" {
-void PSMTXScale(float mtx[3][4], float x, float y, float z);
-void PSMTXConcat(float a[3][4], float b[3][4], float c[3][4]);
-}
-
 namespace atn {
 
 extern int* gD3AnimeGlobal;

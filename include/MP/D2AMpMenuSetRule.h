@@ -29,6 +29,7 @@ public:
     void fn_804CEF84();
     void fn_804CF078(int arg);
     void fn_804CF190();
+    int GetState() const { return mState; }
 
 private:
     enum {

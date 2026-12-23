@@ -172,6 +172,10 @@ public:
         mUnk054 = MAX(scale.x, MAX(scale.y, scale.z));
     }
 
+    void fn_804A893C(unsigned int value) { mAttributes |= value; }     // 0x804A893C
+    bool IsUnk004_10() const { return (mAttributes & 0x10) == 0x10; }  // 0x804ABF08
+    ModelMaterialSet& GetMaterialSet() { return mMaterialSet; }        // 0x804AC3C8
+
     // Inlined in 0x80454D4C and 0x80454F08; the name is descriptive.
     void ResetLodNo() {
         mUnk20E = mLodNo;

@@ -11,9 +11,12 @@ class Material {
 public:
     ~Material();  // 0x8007C3F8
 
-    void SetUnk18(const GXColor& color) { mUnk18 = color; }
+    unsigned int GetCrc() const { return mCrc; }             // 0x804AC3D0, name descriptive
+    GXColor GetUnk18() const { return mUnk18; }              // 0x8000DD98
+    void SetUnk18(const GXColor& color) { mUnk18 = color; }  // 0x80316F9C
 
-    unsigned char mUnk00[0x18];  // +0x00, unknown
+    unsigned int mCrc;           // +0x00, of the name (0x80093D98)
+    unsigned char mUnk04[0x14];  // +0x04, unknown
     GXColor mUnk18;              // +0x18
     GXColor mUnk1C;              // +0x1C, third color of 0x80094958
     GXColor mUnk20;              // +0x20, second color of 0x80094958

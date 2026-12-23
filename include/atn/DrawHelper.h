@@ -5,6 +5,7 @@
 #include "atn/Texture.h"
 #include "atn/Vector2.h"
 #include "atn/Vector3.h"
+#include "atn/Vector4.h"
 
 namespace atn {
 
@@ -27,11 +28,30 @@ public:
     class ComDrawTextureMono;
     class ComDrawWindow;
 
+    // Corner of a texture, sizeof 0x20. The name is descriptive.
+    struct TextureVertex {
+        TextureVertex() {}  // 0x8005ED68
+        void Set(const Vector3& position, unsigned int color, const Vector4& uv) {  // 0x804ABF4C
+            mPosition = position;
+            mColor = color;
+            mUv = uv;
+        }
+
+        Vector3 mPosition;    // +0x00
+        unsigned int mColor;  // +0x0C
+        Vector4 mUv;          // +0x10
+    };
+
     void DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color, bool arg7,
                   int arg8, float arg9, bool arg10);  // 0x800616C0
     void DrawFontU(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color, bool arg7,
                    int arg8, float arg9, bool arg10, int arg11, float arg12, float arg13,
                    unsigned int arg14);  // 0x80061824
+    // 0x80061AE4: the same with soft edges on the left and right. The last three are the left edge of the visible area,
+    // its width and the part of the width that fades.
+    void fn_80061AE4(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color, bool arg7,
+                     int arg8, float arg9, bool arg10, int arg11, float arg12, float arg13, unsigned int arg14,
+                     float left, float width, float fade);
 
     void DrawD2Rect(float x, float y, float z, float w, float h, unsigned int color);  // 0x80060D58
     void DrawLine(const Vector3& start, const Vector3& end, float arg2, unsigned int color);  // 0x80063764
@@ -67,7 +87,8 @@ public:
     static DrawHelper* instance_;  // 0x8087EEB0
 
     unsigned char mUnk00[0x10];  // +0x00: unknown
-    unsigned char mUnk10[0x60];  // +0x10: starts with an object passed to 0x8005E3E4
+    Texture mUnk10;              // +0x10: drawn for plain areas (0x801EFB90, 0x804A894C)
+    unsigned char mUnk40[0x30];  // +0x40: unknown
     Texture mUnk70;              // +0x70
     int mUnkA0;                  // +0xA0: set by atn::D2A_Task::Draw while it draws
 };

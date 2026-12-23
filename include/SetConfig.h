@@ -62,7 +62,7 @@ public:
     int mUnk24;  // +0x24
     int mUnk28;  // +0x28, no protection from damage in mode 6, 5 (0x801533C8)
     int mUnk2C;                  // +0x2C, first setting of the page "option_controller_b" (0x80521E84)
-    int mUnk30;                  // +0x30, swaps the commands 8 and 9 of the controller page (0x80522DDC)
+    int mUnk30;                  // +0x30, swaps the commands 8 and 9 of the controller page (0x80522DDC), selects the texture of a button (0x804CB2F0)
     int mUnk34;                  // +0x34, swaps the commands 6 and 7
     unsigned char mUnk38[0x8];   // +0x38, cleared (0x8057EF44)
     Unk40 mUnk40;                // +0x40

@@ -4,6 +4,7 @@
 #include "EnvSeManager.h"
 #include "GameTask.h"
 #include "MemoryTag.h"
+#include "MiniMapTask.h"
 #include "PlayerManager.h"
 #include "TownTask.h"
 #include "atn/EffectManager.h"
@@ -21,8 +22,6 @@ f32 PSVECSquareMag(const Vec* v);
 
 void fn_8023A098(atn::EffectManager* manager, const atn::Task* owner, int group, unsigned int flags);
 void fn_80360780(EnvSeManager* manager, int enable, int flags, int frame);
-int fn_804AABA8(MiniMapTask* miniMap, atn::Vector3 position, const atn::Color& color, float scale);
-void fn_804AAD54(MiniMapTask* miniMap, int iconNo);
 }
 
 ChaseManager* ChaseManager::sInstance;
@@ -100,14 +99,14 @@ inline void ChaseManager::SetDirectionType(int type) {
 inline void ChaseManager::AddMiniMapIcon() {
     MiniMapTask* miniMap = GetMiniMap();
     if (miniMap != 0 && mTargetPointId > 0) {
-        mMiniMapIconNo = fn_804AABA8(miniMap, mTargetPosition, atn::Color(1.0f, 0.7843138f, 0.0f, 1.0f), 1.0f);
+        mMiniMapIconNo = miniMap->fn_804AABA8(mTargetPosition, atn::Color(1.0f, 0.7843138f, 0.0f, 1.0f), 1.0f);
     }
 }
 
 inline void ChaseManager::RemoveMiniMapIcon() {
     MiniMapTask* miniMap = GetMiniMap();
     if (miniMap != 0 && mMiniMapIconNo >= 0) {
-        fn_804AAD54(miniMap, mMiniMapIconNo);
+        miniMap->fn_804AAD54(mMiniMapIconNo);
     }
     mMiniMapIconNo = -1;
 }

@@ -44,6 +44,17 @@ public:
     void SetPosition(const Vector3& position) { mPosition = position; }
     void SetTarget(const Vector3& target) { mTarget = target; }
     void SetUpVector(const Vector3& up) { mUpVector = up; }
+    // The setters with three floats and the ones of the orthographic projection are not in the RSO; the names are
+    // descriptive (0x804A9E4C to 0x804A9EAC).
+    void SetProjection(CAM_PROJECTION projection) { mProjection = projection; }
+    void SetPosition(float x, float y, float z) { mPosition.Set(x, y, z); }
+    void SetTarget(float x, float y, float z) { mTarget.Set(x, y, z); }
+    void SetUpVector(float x, float y, float z) { mUpVector.Set(x, y, z); }
+    void SetTop(float top) { mTop = top; }
+    void SetBottom(float bottom) { mBottom = bottom; }
+    void SetLeft(float left) { mLeft = left; }
+    void SetRight(float right) { mRight = right; }
+    const Matrix4x4& GetProjectionMtx() const { return mProjectionMtx; }  // 0x804ABEE4
     void SetAngleOfView(float angle) { mAngleOfView = angle; }
     void SetAspectRate(float aspect) { mAspectRate = aspect; }
     void SetNearClip(float nearClip) { mNearClip = nearClip; }

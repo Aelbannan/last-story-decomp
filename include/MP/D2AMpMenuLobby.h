@@ -2,97 +2,165 @@
 #ifndef MP_D2AMPMENULOBBY_H
 #define MP_D2AMPMENULOBBY_H
 
+#include "MP/Manager2.h"
 #include "atn/D2A_Task.h"
+#include "atn/FadeColor.h"
 #include "atn/TaskGroup.h"
 #include "std/vector.h"
 
-namespace atn {
-class FadeColor;
-}  // namespace atn
-
 namespace MP {
 
-// sizeof 0xF98. Creator 0x804BBBA0, constructor 0x804BBC28, destructor 0x804BC390, vtable 0x80790CCC.
-// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// Online lobby: the six players, their characters and the choice of the map, sizeof 0xF98. The class name is from RTTI.
+// Member names are descriptive; method names are unknown and keep their address.
 class D2AMpMenuLobby : public atn::Task {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct UnkF84;
+    static D2AMpMenuLobby* fn_804BBBA0(atn::Task* parent, int arg1, int mode);
 
-    // sizeof 0x22C, constructor 0x804BC30C, destructor 0x804BC330.
-    struct Unk80 {
-        atn::D2A_Task* mUnk00;  // +0x00, 0x804BC00C
-        atn::D2A_Task* mUnk04;  // +0x04, 0x804BC054
-        atn::D2A_Task* mUnk08;  // +0x08, 0x804BC09C
-        atn::D2A_Task* mUnk0C;  // +0x0C, 0x804BC0E4
-        atn::D2A_Task* mUnk10;  // +0x10, 0x804BC12C
-        atn::D2A_Task* mUnk14;  // +0x14, 0x804BC174
-        int mUnk18;             // +0x18, 0x804BD5E4
-        int mUnk1C;             // +0x1C, 0x804C19F8
-        int mUnk20;             // +0x20, 0x804BFE20
-        int mUnk24;             // +0x24, 0x804BFE2C
-        int mUnk28;             // +0x28, 0x804BDC30
-        wchar_t mUnk2C[256];    // +0x2C, text, the constructor clears the first character
+    D2AMpMenuLobby(atn::Task* parent, int arg1, int mode);
+    virtual ~D2AMpMenuLobby();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual void Slot5();
+    virtual void Slot6();
+
+    void fn_804BC628(int state);
+    void fn_804BD9B8();
+    int fn_804BE330(int count);
+    void fn_804BE4A4();
+    void fn_804BE610();
+    void fn_804BEDB8();
+    void fn_804BF550();
+    void fn_804BF9AC();
+    void fn_804BFB54();
+    void fn_804C0094();
+    void fn_804C0430();
+    void fn_804C0548();
+    void fn_804C0A40();
+    void fn_804C0EA4();
+    void fn_804C0F88();
+    void fn_804C1370();
+    void fn_804C1634();
+    void fn_804C18A8();
+    void fn_804C2260(int time);
+    void fn_804C2268(int seconds);
+    void fn_804C23E4();
+    void fn_804C28A0(int count);
+    void fn_804C2994(int map);
+    int fn_804C2C14();
+    void fn_804C2D5C(const PlayerInfo* player, const wchar_t* text, int time, int type);
+    void fn_804C2F98();
+    int fn_804C2F9C();
+
+private:
+    enum {
+        SLOT_COUNT = 6,
+        MAP_COUNT = 16,
+        ARROW_COUNT = 4
     };
 
-    D2AMpMenuLobby(atn::Task* parent, int arg1, int arg2);
-    virtual ~D2AMpMenuLobby();   // slot 0, 0x804BC390
-    virtual bool Query();        // slot 1, 0x804BC458
-    virtual void LoopExecute();  // slot 2, 0x804BDD68
-    virtual void Draw();         // slot 3, 0x804C06C8
-    virtual void Slot5();        // slot 5, 0x804BD9B0
-    virtual void Slot6();        // slot 6, 0x804BD9B4
+    // What the lobby shows of one player, sizeof 0x22C.
+    struct Slot {
+        Slot() { Clear(); }    // 0x804BC30C
+        ~Slot() { Clear(); }   // 0x804BC330
+        void Clear() {
+            mEmpty = 1;
+            mTeam = 0;
+            mTextTime = 0;
+            mScrollTime = 0;
+            mTextType = 0;
+            mText[0] = 0;
+        }
+        // Moves the layouts to the place of the slot.
+        void SetPosition(const atn::D2ARect& position) {
+            atn::D2ARect rect = position;
+            if (mEmpty) {
+                mWait->fn_801F4728("pos0111(1)", rect);
+            } else {
+                mProfile->fn_801F4728("pos0001(1)(1)", rect);
+                rect = mProfile->GetRect("rank_null");
+                mFace->fn_801F4728("pos0026(1)", rect);
+                rect = mProfile->GetRect("fukidasi_null");
+                mBalloon->fn_801F4728("basePos", rect);
+                mBalloon2->fn_801F4728("basePos", rect);
+                rect = position;
+                mReady->fn_801F4728("pos0001(1)(1)", rect);
+            }
+        }
 
-    unsigned char mUnk48[0x4];                       // +0x48, unknown
-    atn::D2A_Task* mUnk4C;                           // +0x4C, 0x804BBD0C
-    atn::D2A_Task* mUnk50;                           // +0x50, /data/d2anime/online_raid_time.d2a
-    atn::D2A_Task* mUnk54;                           // +0x54, /data/d2anime/online_raid_logo.d2a
-    atn::D2A_Task* mUnk58;                           // +0x58, /data/d2anime/online_versus_logo.d2a
-    atn::D2A_Task* mUnk5C;                           // +0x5C, /data/d2anime/online_face_select.d2a
-    unsigned char mUnk60[0x4];                       // +0x60, unknown
-    atn::D2A_Task* mUnk64;                           // +0x64, /data/d2anime/online_info_start.d2a
-    atn::D2A_Task* mUnk68;                           // +0x68, /data/d2anime/online_connect_base.d2a
-    atn::D2A_Task* mUnk6C;                           // +0x6C, /data/d2anime/online_map_logo.d2a
-    atn::D2A_Task* mUnk70;                           // +0x70, /data/d2anime/online_map_base.d2a
-    atn::D2A_Task* mUnk74;                           // +0x74, /data/d2anime/online_map_list9_base.d2a
-    atn::D2A_Task* mUnk78;                           // +0x78, /data/d2anime/online_map_list5_base.d2a
-    atn::FadeColor* mUnk7C;                          // +0x7C, 0x804BC2E4
-    Unk80 mUnk80[6];                                 // +0x80, elements of 0x22C bytes
-    int mUnkD88;                                     // +0xD88, 0x804BBC90
-    int mUnkD8C;                                     // +0xD8C, 0x804BBCA0
-    int mUnkD90;                                     // +0xD90, 0x804BBCA4
-    unsigned char mUnkD94[0x4];                      // +0xD94, unknown
-    int mUnkD98;                                     // +0xD98, 0x804BBCA8
-    int mUnkD9C;                                     // +0xD9C, 0x804BBCAC
-    int mUnkDA0;                                     // +0xDA0, 0x804BBCB0
-    int mUnkDA4;                                     // +0xDA4, 0x804BBCB4
-    int mUnkDA8;                                     // +0xDA8, 0x804BBCB8
-    int mUnkDAC;                                     // +0xDAC, 0x804BBCBC
-    int mUnkDB0;                                     // +0xDB0, 0x804BBCC0
-    unsigned int mUnkDB4;                            // +0xDB4, 0x804BBCC4, bit flags
-    int mUnkDB8;                                     // +0xDB8, 0x804BD1DC
-    int mUnkDBC[4];                                  // +0xDBC, loop to 4 at 0x804BF9F4
-    int mUnkDCC;                                     // +0xDCC, 0x804BBCC8
-    unsigned int mUnkDD0;                            // +0xDD0, 0x804BBCCC, bit flags
-    int mUnkDD4[16];                                 // +0xDD4, loop to 16 at 0x804C1518
-    int mUnkE14[16];                                 // +0xE14, loop to 16 at 0x804C1584
-    int mUnkE54;                                     // +0xE54, 0x804C25D0
-    int mUnkE58;                                     // +0xE58, 0x804BBCD0
-    unsigned int mUnkE5C;                            // +0xE5C, 0x804BBCD4, bit flags
-    int mUnkE60;                                     // +0xE60, 0x804BBCD8
-    int mUnkE64;                                     // +0xE64, 0x804BBCDC
-    int mUnkE68;                                     // +0xE68, 0x804BBCE0
-    int mUnkE6C;                                     // +0xE6C, 0x804BC278
-    int mUnkE70;                                     // +0xE70, 0x804BC27C
-    int mUnkE74;                                     // +0xE74, 0x804BBD00
-    int mUnkE78;                                     // +0xE78, 0x804BBCE4
-    int mUnkE7C;                                     // +0xE7C, 0x804BBCE8
-    atn::D2A_TaskGroup<atn::D2A_Task*, 64> mUnkE80;  // +0xE80, capacity checked at 0x804BC010
-    std::vector<UnkF84> mUnkF84;                     // +0xF84, destroyed at 0x804BC404, element type unknown
-    int mUnkF90;                                     // +0xF90, 0x804BBCFC
-    unsigned char mUnkF94[0x4];                      // +0xF94, unknown
+        atn::D2A_Task* mProfile;   // +0x00, online_match_profile.d2a
+        atn::D2A_Task* mFace;      // +0x04, online_face_mark.d2a
+        atn::D2A_Task* mWait;      // +0x08, online_match_wait.d2a
+        atn::D2A_Task* mBalloon;   // +0x0C, online_fukidasi.d2a
+        atn::D2A_Task* mBalloon2;  // +0x10, online_fukidasi2.d2a
+        atn::D2A_Task* mReady;     // +0x14, online_player_ok.d2a
+        int mEmpty;                // +0x18
+        int mTeam;                 // +0x1C
+        int mTextTime;             // +0x20, frames until the balloon closes
+        int mScrollTime;           // +0x24
+        int mTextType;             // +0x28, 0 for mBalloon, otherwise mBalloon2
+        wchar_t mText[256];        // +0x2C
+    };
+
+    void ShowStartNotice();
+    void LeaveBrokenSession();
+    bool StartGame();
+    void ShowRule();
+    void ShowModeButton(int mode);
+
+    atn::D2A_Task* mUnk48;                            // +0x48
+    atn::D2A_Task* mRaidBase;                         // +0x4C, online_raid_base.d2a
+    atn::D2A_Task* mRaidTime;                         // +0x50, online_raid_time.d2a
+    atn::D2A_Task* mRaidLogo;                         // +0x54, online_raid_logo.d2a
+    atn::D2A_Task* mVersusLogo;                       // +0x58, online_versus_logo.d2a
+    atn::D2A_Task* mFaceSelect;                       // +0x5C, online_face_select.d2a
+    atn::D2A_Task* mUnk60;                            // +0x60
+    atn::D2A_Task* mInfoStart;                        // +0x64, online_info_start.d2a
+    atn::D2A_Task* mConnect;                          // +0x68, online_connect_base.d2a
+    atn::D2A_Task* mMapLogo;                          // +0x6C, online_map_logo.d2a
+    atn::D2A_Task* mMapBase;                          // +0x70, online_map_base.d2a
+    atn::D2A_Task* mMapList9;                         // +0x74, online_map_list9_base.d2a
+    atn::D2A_Task* mMapList5;                         // +0x78, online_map_list5_base.d2a
+    atn::FadeColor* mFade;                            // +0x7C
+    Slot mSlots[SLOT_COUNT];                          // +0x80
+    int mState;                                       // +0xD88
+    int mPrevState;                                   // +0xD8C
+    int mNextState;                                   // +0xD90
+    int mUnkD94;                                      // +0xD94
+    int mUnkD98;                                      // +0xD98, skips one LoopExecute
+    int mUnkD9C;                                      // +0xD9C
+    int mUnkDA0;                                      // +0xDA0
+    int mMapDecided;                                  // +0xDA4
+    int mNoVotes;                                     // +0xDA8
+    int mNoticeShown;                                 // +0xDAC, the start notice took the place of mInfoStart
+    int mWaitTime;                                    // +0xDB0
+    int mMapCursor;                                   // +0xDB4
+    int mConnectTime;                                 // +0xDB8
+    int mArrowTimes[ARROW_COUNT];                     // +0xDBC, flashing of the four arrows, -1 for none
+    int mMapTime;                                     // +0xDCC
+    int mHelpTime;                                    // +0xDD0
+    int mMaps[MAP_COUNT];                             // +0xDD4, -1 for none
+    int mMapVoted[MAP_COUNT];                         // +0xE14
+    int mMapTimeEnd;                                  // +0xE54
+    int mMapPicture;                                  // +0xE58
+    int mMapVote;                                     // +0xE5C, choice of the local player, the last one is any map
+    int mMySlot;                                      // +0xE60
+    int mTeamRequest;                                 // +0xE64, number of the request to change the team, -1 for none
+    int mCharaRequest;                                // +0xE68, character asked for, -1 for none
+    int mChara;                                       // +0xE6C
+    int mUnkE70;                                      // +0xE70, first value of mChara
+    int mMode;                                        // +0xE74, copy of Manager2::mMode540
+    int mLastTime;                                    // +0xE78, last value of Manager2::mUnk508
+    int mTimer;                                       // +0xE7C, frames since the lobby opened
+    atn::D2A_TaskGroup<atn::D2A_Task*, 64> mLayouts;  // +0xE80
+    std::vector<int> mUnkF84;                         // +0xF84, never filled, the element type is unknown
+    int mUnkF90;                                      // +0xF90
+    int mUnkF94;                                      // +0xF94
 };
 
 }  // namespace MP
+
+extern MP::D2AMpMenuLobby* lbl_8087F5C4;
+extern int lbl_8087F5C8;  // counts the frames of the map choice
 
 #endif  // MP_D2AMPMENULOBBY_H

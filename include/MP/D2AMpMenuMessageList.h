@@ -39,4 +39,6 @@ public:
 
 }  // namespace MP
 
+extern MP::D2AMpMenuMessageList* lbl_8087F5D4;
+
 #endif  // MP_D2AMPMENUMESSAGELIST_H

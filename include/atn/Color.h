@@ -2,6 +2,8 @@
 #ifndef ATN_COLOR_H
 #define ATN_COLOR_H
 
+#include <revolution/GX.h>
+
 namespace atn {
 
 // sizeof 0x10. The copies come from the compiler: four floats alone (0x80042108), four words inside of a struct
@@ -16,6 +18,18 @@ public:
     explicit Color(unsigned int argb)  // 0x800F8014
         : r(1.0f / 255.0f * (argb >> 16 & 0xFF)), g(1.0f / 255.0f * (argb >> 8 & 0xFF)),
           b(1.0f / 255.0f * (argb & 0xFF)), a(1.0f / 255.0f * (argb >> 24)) {}
+
+    Color(const GXColor& color)  // 0x8000DD14
+        : r(color.r / 255.0f), g(color.g / 255.0f), b(color.b / 255.0f), a(color.a / 255.0f) {}
+
+    GXColor ToGXColor() const {  // 0x804A88C8, name descriptive
+        GXColor color;
+        color.r = 255.0f * r;
+        color.g = 255.0f * g;
+        color.b = 255.0f * b;
+        color.a = 255.0f * a;
+        return color;
+    }
 
     // Weak function in the game, name descriptive.
     void Set(float r_, float g_, float b_, float a_) {  // 0x8030B408

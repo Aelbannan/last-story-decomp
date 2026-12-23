@@ -56,6 +56,15 @@ public:
             task->mLoop = loop;
         }
     }
+    // Stops a layout at a frame, usually the first one; the counterpart of Play, inlined in 0x804ACAF8, 0x804C9360 and
+    // 0x804C21E4. The name is descriptive.
+    static void Stop(D2A_Task* task, float timer = 0.0f) {
+        if (task != 0) {
+            task->SetTaskPause(1);
+            task->mTimerStep = -1.0f;
+            task->mTimer = timer;
+        }
+    }
     // Inlined in 0x8051D868 and 0x80521D48; the names are descriptive.
     void SetVariableFloat(const char* name, float value) { mData.mVars.SetVariableFloat(name, value); }
     d2a::VarFloat* GetVariableFloat(const char* name) { return mData.mVars.fn_801FEB9C(name); }  // inlined in 0x804A473C
@@ -69,6 +78,7 @@ public:
     void GetPlacement(const char* name, D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* transform) {
         fn_801F4F84(atn::crc32(name), rect, color, param, transform);
     }
+    Color GetColor(const char* name) { return fn_801F4F08(atn::crc32(name)); }
     void SetFlag4() { mFlags |= 4; }
     void ClearFlag4() { mFlags &= ~4; }
     // Weak at 0x803D6EF8 and 0x803D6F78; the names are those of D2A_TaskInstance.

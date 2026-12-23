@@ -4,41 +4,19 @@
 #include "atn/TextureComposite.h"
 #include "atn/TextureCompositeCopyAlpha.h"
 #include "atn/TextureCompositeMaskIntensitySingle.h"
-struct TexColor {
-    unsigned char r;
-    unsigned char g;
-    unsigned char b;
-    unsigned char a;
-};
+
+#include <revolution/GX.h>
 
 extern "C" {
 extern float lbl_8088120C;
 extern float lbl_80881210;  // 0.25f  // 255.0f
-void GXSetNumTexGens(unsigned int num);
-void GXSetNumChans(unsigned int num);
-void GXSetNumTevStages(unsigned int num);
-void GXSetNumIndStages(unsigned int num);
-void GXSetTevSwapModeTable(unsigned int table, unsigned int r, unsigned int g, unsigned int b, unsigned int a);
-void GXSetTexCoordGen2(unsigned int coord, unsigned int type, unsigned int src, unsigned int mtx, unsigned int normalize, unsigned int postMtx);
-void GXSetTevKColor(unsigned int reg, TexColor color);
-void GXSetTevKColorSel(unsigned int stage, unsigned int sel);
-void GXSetTevKAlphaSel(unsigned int stage, unsigned int sel);
-void GXSetTevSwapMode(unsigned int stage, unsigned int rasSel, unsigned int texSel);
-void GXSetTevColorIn(unsigned int stage, unsigned int a, unsigned int b, unsigned int c, unsigned int d);
-void GXSetTevColorOp(unsigned int stage, unsigned int bias, unsigned int comp, unsigned int clamp, unsigned int reg, unsigned int op);
-void GXSetTevAlphaIn(unsigned int stage, unsigned int a, unsigned int b, unsigned int c, unsigned int d);
-void GXSetTevAlphaOp(unsigned int stage, unsigned int bias, unsigned int comp, unsigned int clamp, unsigned int reg, unsigned int op);
-void GXSetTevOrder(unsigned int stage, unsigned int texCoordGen, unsigned int texMap, unsigned int colorChan);
-void GXSetTevDirect(unsigned int stage);
-void GXSetZMode(unsigned int enable, unsigned int func, unsigned int update);
-void GXSetBlendMode(unsigned int type, unsigned int srcFactor, unsigned int dstFactor, unsigned int op);
 void fn_800BFB70(atn::RenderManager* manager);
 }
 
 namespace atn {
-static inline TexColor MakeTexColor(unsigned char a, unsigned char b, unsigned char g,
-                                    unsigned char r) {
-    TexColor color;
+static inline GXColor MakeColor(unsigned char a, unsigned char b, unsigned char g,
+                                unsigned char r) {
+    GXColor color;
     color.r = r;
     color.g = g;
     color.b = b;
@@ -46,9 +24,9 @@ static inline TexColor MakeTexColor(unsigned char a, unsigned char b, unsigned c
     return color;
 }
 
-static inline TexColor MakeTexColorARGB(unsigned char a, unsigned char r, unsigned char g,
-                                        unsigned char b) {
-    TexColor color;
+static inline GXColor MakeColorARGB(unsigned char a, unsigned char r, unsigned char g,
+                                    unsigned char b) {
+    GXColor color;
     color.r = r;
     color.g = g;
     color.b = b;
@@ -64,27 +42,27 @@ void TextureCompositeCopy::Execute() {
     GXSetNumChans(0);
     GXSetNumTevStages(1);
     GXSetNumIndStages(0);
-    GXSetTevSwapModeTable(0, 0, 1, 2, 3);
-    GXSetTevSwapModeTable(1, 0, 1, 2, 3);
-    GXSetTevSwapModeTable(2, 0, 1, 2, 3);
-    GXSetTevSwapModeTable(3, 0, 1, 2, 3);
+    GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
+    GXSetTevSwapModeTable(GX_TEV_SWAP1, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
+    GXSetTevSwapModeTable(GX_TEV_SWAP2, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
+    GXSetTevSwapModeTable(GX_TEV_SWAP3, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     atn::GraphicsDevice::instance_->fn_800763FC(mTexture, 0);
-    GXSetTexCoordGen2(0, 1, 4, 60, 0, 125);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTevKColor(
-        0, MakeTexColor((unsigned char)(int)(lbl_8088120C * mColorA),
+        GX_KCOLOR0, MakeColor((unsigned char)(int)(lbl_8088120C * mColorA),
                         (unsigned char)(int)(lbl_8088120C * mColorB),
                         (unsigned char)(int)(lbl_8088120C * mColorG),
                         (unsigned char)(int)(lbl_8088120C * mColorR)));
-    GXSetTevKColorSel(0, 12);
-    GXSetTevSwapMode(0, 0, 0);
-    GXSetTevColorIn(0, 15, 8, 14, 15);
-    GXSetTevColorOp(0, 0, 0, 0, 1, 0);
-    GXSetTevAlphaIn(0, 7, 4, 6, 7);
-    GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
-    GXSetTevOrder(0, 0, 0, 255);
-    GXSetTevDirect(0);
-    GXSetZMode(0, 3, 0);
-    GXSetBlendMode(0, 4, 5, 3);
+    GXSetTevKColorSel(GX_TEVSTAGE0, GX_TEV_KCSEL_K0);
+    GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_KONST, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_KONST, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevDirect(GX_TEVSTAGE0);
+    GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
     fn_800BFB70(atn::RenderManager::instance_);
 }
 TextureCompositeCopyAlpha::~TextureCompositeCopyAlpha() {}
@@ -94,26 +72,26 @@ void TextureCompositeCopyAlpha::Execute() {
     GXSetNumChans(0);
     GXSetNumTevStages(1);
     GXSetNumIndStages(0);
-    GXSetTevSwapModeTable(0, 3, 3, 3, 3);
+    GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_ALPHA, GX_CH_ALPHA, GX_CH_ALPHA, GX_CH_ALPHA);
     atn::GraphicsDevice::instance_->fn_800763FC(mTexture, 0);
-    GXSetTexCoordGen2(0, 1, 4, 60, 0, 125);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTevKColor(
-        0, MakeTexColor((unsigned char)(int)(lbl_8088120C * mColorA),
+        GX_KCOLOR0, MakeColor((unsigned char)(int)(lbl_8088120C * mColorA),
                         (unsigned char)(int)(lbl_8088120C * mColorB),
                         (unsigned char)(int)(lbl_8088120C * mColorG),
                         (unsigned char)(int)(lbl_8088120C * mColorR)));
-    GXSetTevKColorSel(0, 12);
-    GXSetTevSwapMode(0, 0, 0);
-    GXSetTevColorIn(0, 15, 8, 14, 15);
-    GXSetTevColorOp(0, 0, 0, 0, 1, 0);
-    GXSetTevAlphaIn(0, 7, 4, 6, 7);
-    GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
-    GXSetTevOrder(0, 0, 0, 255);
-    GXSetTevDirect(0);
-    GXSetZMode(0, 3, 0);
-    GXSetBlendMode(0, 4, 5, 3);
+    GXSetTevKColorSel(GX_TEVSTAGE0, GX_TEV_KCSEL_K0);
+    GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_KONST, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_KONST, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevDirect(GX_TEVSTAGE0);
+    GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
     fn_800BFB70(atn::RenderManager::instance_);
-    GXSetTevSwapModeTable(0, 0, 1, 2, 3);
+    GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
 }
 TextureCompositeMaskIntensitySingle::~TextureCompositeMaskIntensitySingle() {}
 
@@ -123,75 +101,75 @@ void TextureCompositeMaskIntensitySingle::Execute() {
     GXSetNumTevStages(5);
     GXSetNumIndStages(0);
     atn::GraphicsDevice::instance_->fn_800763FC(mMaskTexture, 0);
-    GXSetTexCoordGen2(0, 1, 4, 60, 0, 125);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     atn::GraphicsDevice::instance_->fn_800763FC(mTexture, 1);
-    GXSetTexCoordGen2(1, 1, 4, 60, 0, 125);
+    GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     atn::GraphicsDevice::instance_->fn_800763FC(mIntensityTexture, 2);
-    GXSetTexCoordGen2(2, 1, 4, 60, 0, 125);
+    GXSetTexCoordGen2(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     float maskColor[4];
     maskColor[3] = mMaskColorA * lbl_80881210;
     maskColor[2] = mMaskColorB * lbl_80881210;
     maskColor[1] = mMaskColorG * lbl_80881210;
     maskColor[0] = mMaskColorR * lbl_80881210;
     GXSetTevKColor(
-        0, MakeTexColorARGB(
+        GX_KCOLOR0, MakeColorARGB(
                (unsigned char)(int)(lbl_8088120C * maskColor[3]),
                (unsigned char)(int)(lbl_8088120C * maskColor[0]),
                (unsigned char)(int)(lbl_8088120C * maskColor[1]),
                (unsigned char)(int)(lbl_8088120C * maskColor[2])));
     GXSetTevKColor(
-        1, MakeTexColor((unsigned char)(int)(lbl_8088120C * mIntensityColorA),
+        GX_KCOLOR1, MakeColor((unsigned char)(int)(lbl_8088120C * mIntensityColorA),
                         (unsigned char)(int)(lbl_8088120C * mIntensityColorB),
                         (unsigned char)(int)(lbl_8088120C * mIntensityColorG),
                         (unsigned char)(int)(lbl_8088120C * mIntensityColorR)));
-    GXSetTevSwapModeTable(0, 0, 1, 2, 3);
-    GXSetTevSwapModeTable(1, 0, 0, 0, 0);
-    GXSetTevSwapModeTable(2, 1, 1, 1, 1);
-    GXSetTevSwapModeTable(3, 2, 2, 2, 2);
-    GXSetTevSwapMode(0, 1, 1);
-    GXSetTevKColorSel(0, 17);
-    GXSetTevColorIn(0, 15, 14, 8, 15);
-    GXSetTevColorOp(0, 0, 0, 0, 1, 0);
-    GXSetTevOrder(0, 0, 0, 255);
-    GXSetTevDirect(0);
-    GXSetTevKAlphaSel(0, 17);
-    GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
-    GXSetTevAlphaIn(0, 7, 6, 4, 7);
-    GXSetTevSwapMode(1, 2, 2);
-    GXSetTevKColorSel(1, 21);
-    GXSetTevColorIn(1, 15, 14, 8, 0);
-    GXSetTevColorOp(1, 0, 0, 0, 1, 0);
-    GXSetTevOrder(1, 0, 0, 255);
-    GXSetTevDirect(1);
-    GXSetTevKAlphaSel(1, 21);
-    GXSetTevAlphaOp(1, 0, 0, 0, 1, 0);
-    GXSetTevAlphaIn(1, 7, 6, 4, 0);
-    GXSetTevSwapMode(2, 3, 3);
-    GXSetTevKColorSel(2, 25);
-    GXSetTevColorIn(2, 15, 14, 8, 0);
-    GXSetTevColorOp(2, 0, 0, 0, 1, 0);
-    GXSetTevOrder(2, 0, 0, 255);
-    GXSetTevDirect(2);
-    GXSetTevKAlphaSel(2, 25);
-    GXSetTevAlphaOp(2, 0, 0, 0, 1, 0);
-    GXSetTevAlphaIn(2, 7, 6, 4, 0);
-    GXSetTevSwapMode(3, 0, 0);
-    GXSetTevColorIn(3, 15, 8, 0, 15);
-    GXSetTevColorOp(3, 0, 0, 0, 1, 0);
-    GXSetTevOrder(3, 2, 2, 255);
-    GXSetTevAlphaOp(3, 0, 0, 0, 1, 0);
-    GXSetTevAlphaIn(3, 7, 7, 7, 0);
-    GXSetTevDirect(3);
-    GXSetTevSwapMode(4, 0, 0);
-    GXSetTevKColorSel(4, 12);
-    GXSetTevColorIn(4, 15, 14, 0, 15);
-    GXSetTevColorOp(4, 0, 0, 2, 1, 0);
-    GXSetTevOrder(4, 255, 255, 255);
-    GXSetTevAlphaOp(4, 0, 0, 0, 1, 0);
-    GXSetTevAlphaIn(4, 7, 7, 7, 0);
-    GXSetTevDirect(4);
-    GXSetZMode(0, 3, 0);
-    GXSetBlendMode(1, 4, 5, 3);
+    GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
+    GXSetTevSwapModeTable(GX_TEV_SWAP1, GX_CH_RED, GX_CH_RED, GX_CH_RED, GX_CH_RED);
+    GXSetTevSwapModeTable(GX_TEV_SWAP2, GX_CH_GREEN, GX_CH_GREEN, GX_CH_GREEN, GX_CH_GREEN);
+    GXSetTevSwapModeTable(GX_TEV_SWAP3, GX_CH_BLUE, GX_CH_BLUE, GX_CH_BLUE, GX_CH_BLUE);
+    GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP1, GX_TEV_SWAP1);
+    GXSetTevKColorSel(GX_TEVSTAGE0, GX_TEV_KCSEL_K1_R);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_KONST, GX_CC_TEXC, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevDirect(GX_TEVSTAGE0);
+    GXSetTevKAlphaSel(GX_TEVSTAGE0, GX_TEV_KASEL_K1_R);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_KONST, GX_CA_TEXA, GX_CA_ZERO);
+    GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP2, GX_TEV_SWAP2);
+    GXSetTevKColorSel(GX_TEVSTAGE1, GX_TEV_KCSEL_K1_G);
+    GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_KONST, GX_CC_TEXC, GX_CC_CPREV);
+    GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevDirect(GX_TEVSTAGE1);
+    GXSetTevKAlphaSel(GX_TEVSTAGE1, GX_TEV_KASEL_K1_G);
+    GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_KONST, GX_CA_TEXA, GX_CA_APREV);
+    GXSetTevSwapMode(GX_TEVSTAGE2, GX_TEV_SWAP3, GX_TEV_SWAP3);
+    GXSetTevKColorSel(GX_TEVSTAGE2, GX_TEV_KCSEL_K1_B);
+    GXSetTevColorIn(GX_TEVSTAGE2, GX_CC_ZERO, GX_CC_KONST, GX_CC_TEXC, GX_CC_CPREV);
+    GXSetTevColorOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevDirect(GX_TEVSTAGE2);
+    GXSetTevKAlphaSel(GX_TEVSTAGE2, GX_TEV_KASEL_K1_B);
+    GXSetTevAlphaOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE2, GX_CA_ZERO, GX_CA_KONST, GX_CA_TEXA, GX_CA_APREV);
+    GXSetTevSwapMode(GX_TEVSTAGE3, GX_TEV_SWAP0, GX_TEV_SWAP0);
+    GXSetTevColorIn(GX_TEVSTAGE3, GX_CC_ZERO, GX_CC_TEXC, GX_CC_CPREV, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevOrder(GX_TEVSTAGE3, GX_TEXCOORD2, GX_TEXMAP2, GX_COLOR_NULL);
+    GXSetTevAlphaOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE3, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
+    GXSetTevDirect(GX_TEVSTAGE3);
+    GXSetTevSwapMode(GX_TEVSTAGE4, GX_TEV_SWAP0, GX_TEV_SWAP0);
+    GXSetTevKColorSel(GX_TEVSTAGE4, GX_TEV_KCSEL_K0);
+    GXSetTevColorIn(GX_TEVSTAGE4, GX_CC_ZERO, GX_CC_KONST, GX_CC_CPREV, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE4, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_4, GX_TRUE, GX_TEVPREV);
+    GXSetTevOrder(GX_TEVSTAGE4, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
+    GXSetTevAlphaOp(GX_TEVSTAGE4, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE4, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
+    GXSetTevDirect(GX_TEVSTAGE4);
+    GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
     fn_800BFB70(atn::RenderManager::instance_);
 }
 

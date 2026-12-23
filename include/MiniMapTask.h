@@ -2,57 +2,144 @@
 #ifndef MINIMAPTASK_H
 #define MINIMAPTASK_H
 
+#include "atn/Camera.h"
+#include "atn/Color.h"
 #include "atn/D2A_Task.h"
 #include "atn/IRender.h"
 #include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/Model.h"
-#include "atn/Texture.h"
 #include "atn/Task.h"
+#include "atn/Texture.h"
+#include "atn/Vector3.h"
+#include "atn/Vector4.h"
+#include "atn/static_vector.h"
 
-// The constructor (0x8004B290) and the destructor (0x8004B338) are in another file; the class name is unknown.
-struct MiniMapTaskUnk640 {
-    MiniMapTaskUnk640();
-    ~MiniMapTaskUnk640();
+class CharaTask;
 
-    unsigned char mUnk00[0x1F4];
-};
-
-// sizeof 0x1610 (operator new in 0x804A7EA4); layout from the constructor 0x804A7F18 and the destructor.
+// The radar in the corner of the screen, or the whole map of a town. sizeof 0x1610 (operator new in 0x804A7EA4),
+// constructor 0x804A7F18, vtable 0x80790818. The names of the members and of the nested types are descriptive.
 class MiniMapTask : public atn::Task, public atn::IRender {
 public:
-    virtual ~MiniMapTask();
-    virtual bool Query();
-    virtual void LoopExecute();
-    virtual void Draw();
-    virtual int VFunc01();                               // 0x804AC3E8, calls the same method of mModel
-    virtual void Render(atn::RenderManager* pParam);     // 0x804ABA2C
-    virtual void VFunc04(atn::RenderManager* pParam);    // 0x804AB060
-    virtual void VFunc05();                              // 0x804AC3F8, calls the same method of mModel
+    MiniMapTask(atn::Task* parent, const char* name);  // 0x804A7F18
+    virtual ~MiniMapTask();                            // 0x804A83E4
+    virtual bool Query();                              // 0x804A8504
+    virtual void LoopExecute();                        // 0x804A8644
+    virtual void Draw();                               // 0x804A894C
+    virtual int VFunc01();                             // 0x804AC3E8, calls the same method of mModel
+    virtual void Render(atn::RenderManager* pParam);   // 0x804ABA2C
+    virtual void VFunc04(atn::RenderManager* pParam);  // 0x804AB060
+    virtual void VFunc05();                            // 0x804AC3F8, calls the same method of mModel
 
-    // Inlined in 0x8036A8C0; the name is descriptive.
-    void ToggleUnk160C() { mUnk160C = !mUnk160C; }
-    int mUnk4C;                      // +0x4C, set to 1
-    atn::LH_Binary mUnk50;           // +0x50
-    atn::Texture mUnk58;         // +0x58
-    atn::Texture mUnk88;         // +0x88
-    atn::Texture mUnkB8;         // +0xB8
-    atn::Texture mUnkE8;         // +0xE8
-    atn::Texture mUnk118;        // +0x118
-    atn::Texture mUnk148;        // +0x148
-    atn::Texture mUnk178;        // +0x178
-    atn::Texture mUnk1A8;        // +0x1A8
-    atn::Texture mUnk1D8;        // +0x1D8
-    atn::Model mModel;               // +0x208
-    atn::D2A_Task* mLayout;          // +0x5D8
-    float mUnk5DC[25];               // +0x5DC
-    MiniMapTaskUnk640 mUnk640;       // +0x640
-    unsigned char mUnk834[0xD88];    // +0x834
-    atn::MindowsScopePtr mFolder;    // +0x15BC
-    float mUnk15C0;                  // +0x15C0, set to 3000.0f
-    atn::Texture mUnk15C4;       // +0x15C4
-    unsigned char mUnk15F4[0x18];    // +0x15F4
-    int mUnk160C;                    // +0x160C, changed with a button (0x8036A8C0)
+    static MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* name);  // creates the task, 0 without a parent
+
+    int fn_804AABA8(atn::Vector3 position, atn::Color color, float scale);  // adds an icon, returns its number or -1
+    void fn_804AAD54(int iconNo);                                           // removes an icon
+    void fn_804AAD68(CharaTask* chara, const atn::Color& color);                   // adds an icon that follows a character
+    void fn_804AAFCC(CharaTask* chara);                                     // removes it
+
+    // Inlined in 0x8036A8C0 and by the event scripts; the names are descriptive.
+    void SetEnable(int enable) { mEnable = enable; }
+    void ToggleDrawAll() { mDrawAll = !mDrawAll; }
+
+private:
+    enum {
+        ICON_MAX = 64,
+        OFF_AREA_MAX = 8
+    };
+
+    // sizeof 0x2C
+    struct Icon {
+        Icon() : mVisible(-1), mGlobalFlag(-1), mShowOutside(1) {}
+        Icon(atn::Vector3 position, atn::Color color, float scale)
+            : mVisible(1), mGlobalFlag(-1), mColor(color), mPosition(position), mShowOutside(1), mScale(scale) {}
+
+        int mVisible;            // +0x00, -1 if the entry is free
+        int mGlobalFlag;         // +0x04, the icon needs this flag; -1 if none
+        atn::Color mColor;       // +0x08
+        atn::Vector3 mPosition;  // +0x18
+        int mShowOutside;        // +0x24, draws an arrow at the edge while the position is outside of the radar
+        float mScale;            // +0x28
+    };
+
+    // Icon of a character, sizeof 8.
+    struct CharaIcon {
+        CharaIcon() : mChara(0), mIconNo(-1) {}
+        CharaIcon(CharaTask* chara, int iconNo) : mChara(chara), mIconNo(iconNo) {}
+
+        CharaTask* mChara;  // +0x0
+        int mIconNo;        // +0x4
+    };
+
+    // Values of the table that belongs to the map (0x804AA490). sizeof 0x64
+    struct Param {
+        Param()
+            : mX(0.0f), mY(0.0f), mWidth(0.0f), mHeight(0.0f), mUnk10(0.0f), mUnk14(0.0f), mUnk18(0.0f),
+              mUnk1C(0.0f), mRange(500.0f), mColor(1.0f, 1.0f, 1.0f, 0.0f), mArrowColor(1.0f, 1.0f, 1.0f, 1.0f),
+              mPointColor(1.0f, 1.0f, 1.0f, 1.0f), mArrowSize(16.0f), mArrowShineSize(20.0f), mPointSize(8.0f),
+              mPointShineSize(12.0f) {}
+
+        float mX;                // +0x00, the radar on the screen
+        float mY;                // +0x04
+        float mWidth;            // +0x08
+        float mHeight;           // +0x0C
+        float mUnk10;            // +0x10
+        float mUnk14;            // +0x14
+        float mUnk18;            // +0x18, radius of the radar for a width of 128
+        float mUnk1C;            // +0x1C
+        float mRange;            // +0x20
+        atn::Color mColor;       // +0x24
+        atn::Color mArrowColor;  // +0x34, of the shine around the arrow at the edge
+        atn::Color mPointColor;  // +0x44, of the shine around the point
+        float mArrowSize;        // +0x54
+        float mArrowShineSize;   // +0x58
+        float mPointSize;        // +0x5C
+        float mPointShineSize;   // +0x60
+    };
+
+    // Part of the map with a lower floor. sizeof 0x18
+    struct LowerLayer {
+        bool IsInside(const atn::Vector3& position) const {
+            return position.y <= mTop && position.x > mX && position.x < mX + mWidth && position.z > mZ &&
+                   position.z < mZ + mDepth;
+        }
+
+        float mX;      // +0x00
+        float mZ;      // +0x04
+        float mWidth;  // +0x08
+        float mDepth;  // +0x0C
+        float mTop;    // +0x10
+        float mAlpha;  // +0x14, of the parts of the upper floor
+    };
+
+    int GetDrawAll() const { return mDrawAll; }  // 0x804A9E44
+    void fn_804A9EB4();                             // Draw for the whole map
+    void fn_804AA490();                             // reads the table
+    void fn_804ABF84(atn::RenderManager* manager);  // Render for the whole map
+
+    int mEnable;                                               // +0x004C
+    atn::LH_Binary mTable;                                     // +0x0050
+    atn::Texture mUnk58;                                       // +0x0058
+    atn::Texture mArrowTexture;                                // +0x0088, mmap_triangle01
+    atn::Texture mPointTexture;                                // +0x00B8, mmap_circle01
+    atn::Texture mBaseMask;                                    // +0x00E8, mmap_base_mask
+    atn::Texture mArrowMask;                                   // +0x0118, mmap_triangle01_mask
+    atn::Texture mPointMask;                                   // +0x0148, mmap_circle01_mask
+    atn::Texture mArrowShine;                                  // +0x0178, mmap_shine_triangle
+    atn::Texture mPointShine;                                  // +0x01A8, mmap_shine_circle
+    atn::Texture mPlayerTexture;                               // +0x01D8, mmap_arrow
+    atn::Model mModel;                                         // +0x0208
+    atn::D2A_Task* mLayout;                                    // +0x05D8
+    Param mParam;                                              // +0x05DC
+    atn::Camera mCamera;                                       // +0x0640
+    Icon mIcons[ICON_MAX];                                     // +0x0834
+    atn::static_vector<CharaIcon, ICON_MAX> mCharaIcons;       // +0x1334
+    atn::static_vector<atn::Vector4, OFF_AREA_MAX> mOffAreas;  // +0x1538, no radar in these (x, z, width, depth)
+    atn::MindowsScopePtr mFolder;                              // +0x15BC
+    float mCameraLength;                                       // +0x15C0
+    atn::Texture mUnk15C4;                                     // +0x15C4
+    LowerLayer mLowerLayer;                                    // +0x15F4
+    int mDrawAll;                                              // +0x160C, changed with a button (0x8036A8C0)
 };
 
 #endif  // MINIMAPTASK_H

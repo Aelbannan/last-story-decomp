@@ -606,6 +606,8 @@ config.libs.append({
         Object(NonMatching, "MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_FRIEND.cpp"),
         Object(NonMatching, "MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_NEAR.cpp"),
         Object(NonMatching, "MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_TOP.cpp"),
+        Object(NonMatching, "MP/D2AMpMenuLobby.cpp"),
+        Object(NonMatching, "MP/D2AMpMenuSetMessage.cpp"),
         Object(NonMatching, "MP/D2AMpMenuSetRule.cpp"),
         Object(Matching, "MP/PacketPackMP.cpp"),
         Object(NonMatching, "atn/AABBTree.cpp"),

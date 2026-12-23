@@ -5306,7 +5306,7 @@ void GameEventScript::fn_803A7D94(ExecResult& result, const gs::ScriptCommand* c
             fn_803E656C(GameUI::instance_);
             wait = 0;
             if (TownTask::instance_ != 0 && TownTask::instance_->mMiniMap != 0) {
-                TownTask::instance_->mMiniMap->mUnk4C = 0;
+                TownTask::instance_->mMiniMap->SetEnable(0);
             }
         }
     } else if ((com->mFlags & 4) == 4) {
@@ -5314,7 +5314,7 @@ void GameEventScript::fn_803A7D94(ExecResult& result, const gs::ScriptCommand* c
             fn_803E63D0(GameUI::instance_);
             wait = 0;
             if (TownTask::instance_ != 0 && TownTask::instance_->mMiniMap != 0) {
-                TownTask::instance_->mMiniMap->mUnk4C = 1;
+                TownTask::instance_->mMiniMap->SetEnable(1);
             }
         }
     } else if (GameTask::instance_->mUnk54E4 != 3) {
