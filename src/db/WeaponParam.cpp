@@ -19,15 +19,6 @@ static unsigned int sWeaponEffectNum;
 // Item ids are 100000 + 1000000 * (number / 1000) + 1000 * category + number % 1000.
 enum { WEAPON_ITEM_ID = 100000 };
 
-ArmsParam::ArmsParam()
-    : mCategory(3), mNumber(0), mUnkBC(0), mUnkC0(0), mUnkEC(0), mUnkF0(0), mUnk114(0), mUnk118(0), mUnk11C(0),
-      mUnk120(0), mUnk124(0), mUnk128(0), mUnk12C(0) {
-    mUnk20 = 1;
-    memset(mUnkAC, 0, sizeof(mUnkAC));
-    mName = 0;
-    mHelp = 0;
-}
-
 ArmsParam* fn_80206B14(int category, int number) {
     for (unsigned int i = 0; i < sWeaponNum; i++) {
         if (category == sWeapons[i].mCategory && number == sWeapons[i].mNumber) {

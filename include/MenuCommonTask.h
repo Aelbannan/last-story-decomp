@@ -12,7 +12,9 @@ public:
     virtual void LoopExecute();
     virtual void Draw();
 
-    unsigned char mPad48[0x1B8];
+    unsigned char mUnk48[0x20];   // +0x48
+    int mUnk68;                   // +0x68, 0 once the dialog is answered with yes (0x8051F7D4)
+    unsigned char mUnk6C[0x194];  // +0x6C
 };
 
 extern MenuCommonTask* lbl_8087F580;

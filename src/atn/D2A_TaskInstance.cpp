@@ -41,7 +41,7 @@ D2A_TaskList* D2A_TaskList::GetInstance() {
 
 D2A_Task* D2A_TaskList::Get(Task* parent, const char* name) {
     unsigned int crc = crc32(name);
-    for (int i = 0; i < mEntries.size(); i++) {
+    for (unsigned int i = 0; i < mEntries.size(); i++) {
         if (crc == mEntries[i].mCrc) {
             mEntries[i].mRefCount++;
             return mEntries[i].mTask;
@@ -57,7 +57,7 @@ D2A_Task* D2A_TaskList::Get(Task* parent, const char* name) {
 }
 
 void D2A_TaskList::Release(D2A_Task* task) {
-    for (int i = 0; i < mEntries.size(); i++) {
+    for (unsigned int i = 0; i < mEntries.size(); i++) {
         if (mEntries[i].mTask == task) {
             Entry* entry = &mEntries[i];
             entry->mRefCount--;
@@ -155,7 +155,7 @@ void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::DrawTask() {
 template <int VAR_MAX, int TEXT_MAX>
 void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::Apply() {
     mTask->SetTimer(mTimer);
-    for (int i = 0; i < mVars.size(); i++) {
+    for (unsigned int i = 0; i < mVars.size(); i++) {
         const Var& var = mVars[i];
         switch (var.mType) {
             case VAR_FLOAT:
@@ -175,7 +175,7 @@ void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::Apply() {
                 break;
         }
     }
-    for (int i = 0; i < mTexts.size(); i++) {
+    for (unsigned int i = 0; i < mTexts.size(); i++) {
         mTask->mData.mVars.SetVariableStringCrc(mTexts[i].mCrc, mTexts[i].mText.c_str());
     }
 }

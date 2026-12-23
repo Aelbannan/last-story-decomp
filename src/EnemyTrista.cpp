@@ -184,7 +184,7 @@ inline void EnemyTrista::EndCamera(GameCamera* camera) {
 }
 
 inline void EnemyTrista::StartEvent() {
-    for (int i = 0; i < mUnk1540.size(); i++) {
+    for (unsigned int i = 0; i < mUnk1540.size(); i++) {
         const Unk1544& event = mUnk1540[i];
         if (GameTask::instance_->GetLocalFlag(event.mUnk00) == 0) {
             GameTask::instance_->SetLocalFlag(event.mUnk00, 1);
@@ -549,7 +549,7 @@ int EnemyTrista::GetOverrideAttackBonus(int a, const CharaTask* b) const {
 }
 
 inline bool EnemyTrista::IsInvalidSkill(const db::Skill* skill) {
-    for (int i = 0; i < mUnk151C.size(); i++) {
+    for (unsigned int i = 0; i < mUnk151C.size(); i++) {
         if (mUnk151C[i] == skill) {
             return true;
         }
@@ -628,7 +628,7 @@ bool EnemyTrista::fn_8035DA94() {
         return false;
     }
     float rate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
-    for (int i = 0; i < mUnk1540.size(); i++) {
+    for (unsigned int i = 0; i < mUnk1540.size(); i++) {
         const Unk1544& event = mUnk1540[i];
         if (GameTask::instance_->GetLocalFlag(event.mUnk00) == 0 && rate <= event.mUnk08) {
             return true;

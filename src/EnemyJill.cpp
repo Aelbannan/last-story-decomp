@@ -534,7 +534,7 @@ bool EnemyJill::fn_8032FBF4() {
 }
 
 void EnemyJill::fn_8032FD30() {
-    for (int i = 0; i < mUnk14EC.size(); i++) {
+    for (unsigned int i = 0; i < mUnk14EC.size(); i++) {
         const Unk14F0& event = mUnk14EC[i];
         if (GameTask::instance_->GetLocalFlag(event.mUnk00) == 0) {
             GameTask::instance_->SetLocalFlag(event.mUnk00, 1);

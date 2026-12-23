@@ -41,7 +41,10 @@ public:
     struct Unk3300 {
         int mUnk00;                  // +0x00, 0x8057F38C
         int mUnk04;                  // +0x04, 0x8057F39C
-        unsigned char mUnk08[0x54];  // +0x08, unknown
+        unsigned char mUnk08[0x40];  // +0x08, unknown
+        int mUnk48;                  // +0x48, 1: the item is in the inventory
+        int mUnk4C;                  // +0x4C
+        unsigned char mUnk50[0xC];   // +0x50, unknown
     };
 
     ShopBase(atn::Task* parent, int shopType, int arg2, int arg3);
@@ -53,9 +56,32 @@ public:
     virtual void VFunc09();                    // slot 9, 0x8057FC28
     virtual void VFunc10();                    // slot 10, 0x8057FD00
     virtual void VFunc11();                    // slot 11, 0x8057FDE8
-    virtual void VFunc12(int arg1, int arg2);  // slot 12, 0x80581A58
+    virtual void VFunc12(const char* text, unsigned int size);  // slot 12, 0x80581A58, reads the .csv of the shop
     virtual int GetShopType();                 // slot 13, 0x8058057C
     virtual void VFunc14();                    // slot 14, 0x80584FD4
+
+    int fn_8057F884();                               // 0x8057F884: 1 while something loads
+    void fn_8057F8FC();                              // 0x8057F8FC
+    void fn_8057FB24();                              // 0x8057FB24
+    void fn_8057FF3C();                              // 0x8057FF3C: state 5
+    void fn_80580100();                              // 0x80580100: state 6
+    void fn_80580268();                              // 0x80580268
+    void fn_80580584();                              // 0x80580584
+    void fn_80580694();                              // 0x80580694
+    void fn_805807A8();                              // 0x805807A8
+    void fn_80580DE4();                              // 0x80580DE4
+    void fn_8058100C(int id);                        // 0x8058100C
+    void fn_805811E0(int id);                        // 0x805811E0
+    void fn_80581574(int id, int isKnown);           // 0x80581574: help text
+    // 0x80581820 and 0x80581968: show or hide a message and a question; no: number of the text
+    void fn_80581820(int show, int no, const wchar_t* name);
+    void fn_80581968(int show, int no, int cancel);
+    void fn_80581FDC();                              // 0x80581FDC
+    void fn_805846C4(atn::D2A_Task* base, atn::D2A_TaskInstanceBase<32, 8>* list, int cursor, int scroll, int arg);
+    void fn_80584754(atn::D2A_Task* base, int scroll, int num, int rowNum);  // 0x80584754: scroll bar
+    void fn_805847F0(int loop);                      // 0x805847F0: moves mUnk25B04
+    void fn_8058480C(int loop);                      // 0x8058480C: the same with scrolling
+    void fn_80584D7C(const Unk3300* item, int num);  // 0x80584D7C: sells
 
     atn::Task* mUnk48;                             // +0x48, the parent
     int mUnk4C;                                    // +0x4C, shop type, the second constructor argument
@@ -84,8 +110,8 @@ public:
     atn::D2A_Task* mUnkD8;                         // +0xD8, /data/d2anime/shop_material_noitem.d2a
     int mUnkDC;                                    // +0xDC, 0x8057F324
     int mUnkE0;                                    // +0xE0, 0x8057F328
-    int mUnkE4;                                    // +0xE4, 0x8057F32C
-    unsigned char mUnkE8[0x4];                     // +0xE8, unknown
+    int mUnkE4;                                    // +0xE4, 0x8057F32C, the state
+    int mUnkE8;                                    // +0xE8, 0x8058BBD0, the state before
     int mUnkEC;                                    // +0xEC, 0x8057F330
     int mUnkF0;                                    // +0xF0, 0x8057F334
     unsigned char mUnkF4[0x4];                     // +0xF4, unknown

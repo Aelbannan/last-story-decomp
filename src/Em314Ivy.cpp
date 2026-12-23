@@ -53,7 +53,7 @@ inline int Em314Ivy::GetReleaseMode() const {
 inline void Em314Ivy::StoreDamageSpheres() {
     if (!mDamageSpheres.empty()) {
         mUnk1510.clear();
-        for (int i = 0; i < mDamageSpheres.size(); i++) {
+        for (unsigned int i = 0; i < mDamageSpheres.size(); i++) {
             mUnk1510.push_back(mDamageSpheres[i]);
         }
         mDamageSpheres.clear();
@@ -63,7 +63,7 @@ inline void Em314Ivy::StoreDamageSpheres() {
 inline void Em314Ivy::RestoreDamageSpheres() {
     if (!mUnk1510.empty()) {
         mDamageSpheres.clear();
-        for (int i = 0; i < mUnk1510.size(); i++) {
+        for (unsigned int i = 0; i < mUnk1510.size(); i++) {
             mDamageSpheres.push_back(mUnk1510[i]);
         }
         mUnk1510.clear();
@@ -156,7 +156,7 @@ bool Em314Ivy::Query() {
                 }
             }
             atn::static_vector<const gs::MovePoint*, 32> neighbors;
-            for (int i = 0; i < mUnk151C.size(); i++) {
+            for (unsigned int i = 0; i < mUnk151C.size(); i++) {
                 const gs::MovePoint* from = mUnk151C[i];
                 for (int j = 1; j < count; j++) {
                     if (neighbors.full()) {
@@ -164,7 +164,7 @@ bool Em314Ivy::Query() {
                     }
                     const gs::MovePoint* point = &scene->mUnk98[j - 1];
                     int found = 0;
-                    for (int k = 0; k < mUnk151C.size(); k++) {
+                    for (unsigned int k = 0; k < mUnk151C.size(); k++) {
                         if (mUnk151C[k] == point) {
                             found = 1;
                             break;
@@ -175,7 +175,7 @@ bool Em314Ivy::Query() {
                     }
                 }
             }
-            for (int i = 0; i < neighbors.size(); i++) {
+            for (unsigned int i = 0; i < neighbors.size(); i++) {
                 if (mUnk151C.full()) {
                     break;
                 }
@@ -236,7 +236,7 @@ void Em314Ivy::LoopExecute() {
 void Em314Ivy::Draw() {
     DrawRegister();
     if (mDebugDisp) {
-        for (int i = 0; i < mUnk151C.size(); i++) {
+        for (unsigned int i = 0; i < mUnk151C.size(); i++) {
             const gs::MovePoint* point = mUnk151C[i];
             fn_80062C8C(atn::DrawHelper::instance_, 16, point->mPosition.x, point->mPosition.y, point->mPosition.z, 0.0f,
                         point->mRadius, 5.0f, i == 0 ? 0xFFFFAA00 : 0xFFFFFF00);

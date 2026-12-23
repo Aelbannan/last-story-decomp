@@ -398,7 +398,7 @@ void Em001Necromancer::DamagedSub(AttackInfo& info) {
             StartDead();
         }
     } else {
-        for (int i = 0; i < mUnk14E8.size(); i++) {
+        for (unsigned int i = 0; i < mUnk14E8.size(); i++) {
             Em001Necromancer* chara = mUnk14E8[i];
             if (chara != 0 && (chara->mStatus.mUnk0C & 0x20) != 0x20 && chara->mAIData.mUnkC0 != 0) {
                 chara->StartDead();

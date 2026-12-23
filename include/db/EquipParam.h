@@ -2,6 +2,8 @@
 #ifndef DB_EQUIPPARAM_H
 #define DB_EQUIPPARAM_H
 
+#include <string.h>
+
 #include "CharaStatus.h"
 #include "atn/static_string.h"
 
@@ -12,7 +14,14 @@
 // and 0x8020A3EC set them in the same way and stop at the same place. The name is descriptive.
 // Record of weapon_param.csv, sizeof 0x130. Parser 0x80204E54, constructor 0x80205A78.
 struct ArmsParam : public ParamCommon {
-    ArmsParam();  // 0x80205A78
+    ArmsParam()  // 0x80205A78
+        : mCategory(3), mNumber(0), mUnkBC(0), mUnkC0(0), mUnkEC(0), mUnkF0(0), mUnk114(0), mUnk118(0), mUnk11C(0),
+          mUnk120(0), mUnk124(0), mUnk128(0), mUnk12C(0) {
+        mUnk20 = 1;
+        memset(mUnkAC, 0, sizeof(mUnkAC));
+        mName = 0;
+        mHelp = 0;
+    }
 
     int mCategory;            // +0x78, first two letters of column 1: 0, 1 or 2; 3 if there is none
     int mUnk7C;               // +0x7C, the constructor leaves it out
@@ -51,7 +60,11 @@ struct WeaponEffect {
 
 // Record of equip_param.csv, sizeof 0x10C. Parser 0x8020DF88, constructor 0x8020E990.
 struct EquipParam : public ParamCommon {
-    EquipParam();  // 0x8020E990
+    EquipParam() : mCategory(5), mNumber(0), mUnkBC(0), mUnkE0(0) {  // 0x8020E990
+        memset(mUnkAC, 0, sizeof(mUnkAC));
+        mName = 0;
+        mHelp = 0;
+    }
 
     int mCategory;            // +0x78, first two letters of column 1: 0 "qu", 1 "ql", 2 "qg", 3 "qw", 4 "qs"; 5 if there is none
     int mNumber;              // +0x7C, digits of column 1; -1: free entry (0x80212714)

@@ -22,6 +22,7 @@ class NewCampPartsTop;
 
 namespace atn {
 class FadeColor;
+class ModelBase;
 }  // namespace atn
 
 // sizeof 0x1380. Creator 0x8052A88C, constructor 0x8052A8F0, destructor 0x8052B014, vtable 0x80793830.
@@ -56,6 +57,19 @@ public:
     virtual bool Query();        // slot 1, 0x8052B190
     virtual void LoopExecute();  // slot 2, 0x8052BD00
     virtual void Draw();         // slot 3, 0x8052C0F4
+
+    void fn_8052C9C8();
+    void fn_8052CA70();
+    void fn_8052DEF0(int page);  // changes the current page
+    void fn_80530178();
+    void fn_80530330(atn::Vector3 a, atn::Vector3 b);  // sets mUnk12D4 and mUnk12E0 at once
+    void fn_80530CD4(int frame);  // starts the fade mUnk64
+    void fn_80530D34(int arg0);
+    void fn_80530D8C(int no, atn::ModelBase* model);
+
+    // Inlined in 0x8051D868; the names are descriptive.
+    void SetUnk12D4(atn::Vector3 value) { mUnk12D4 = value; }
+    void SetUnk12E0(atn::Vector3 value) { mUnk12E0 = value; }
 
     OpenOption mUnk48;                // +0x48, constructed at 0x8052A920
     int mUnk5C;                       // +0x5C, 0x8052A928

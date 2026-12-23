@@ -1150,7 +1150,7 @@ void EnemyQuarkSecond::fn_803405C0() {
                 targets.push_back(player);
             }
             atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation();
-            for (int i = 0; i < mUnk16D4.size(); i++) {
+            for (unsigned int i = 0; i < mUnk16D4.size(); i++) {
                 const db::Skill* skill = mUnk16D4[i];
                 atn::Vector3 direction = targets[rand() % targets.size()]->mPosition - position;
                 direction += atn::Vector3(RandF(-5.0f, 5.0f), RandF(-5.0f, 5.0f), RandF(-5.0f, 5.0f));

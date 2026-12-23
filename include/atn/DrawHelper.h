@@ -32,6 +32,8 @@ public:
     void DrawD2Rect(float x, float y, float z, float w, float h, unsigned int color);  // 0x80060D58
     void DrawLine(const Vector3& start, const Vector3& end, float arg2, unsigned int color);  // 0x80063764
 
+    void fn_800629F0(const Vector3& center, const Vector3& size, unsigned int color, int arg3,
+                     float arg4);  // 0x800629F0: box
     static DrawHelper* GetInstance() { return instance_; }  // 0x800F7250, name descriptive
     void DrawLineSphere(const Vector3& center, float radius, float z, unsigned int color);  // 0x80063D3C
 

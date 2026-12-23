@@ -718,7 +718,7 @@ int ControlHitBackBullet::VFunc01() {
     atn::Model& model = mOwner->mModel;
     if (VFunc07() != 0) {
         atn::Vector3 forward(mOwner->fn_8014052C());
-        for (int i = 0; i < mUnk1C.size(); i++) {
+        for (unsigned int i = 0; i < mUnk1C.size(); i++) {
             HomingBullet* bullet = mUnk1C[i];
             CharaTask* target = bullet->GetOwner();
             atn::Vector3 center((target->mColliCapsule.GetStart() + target->mColliCapsule.GetEnd()) * 0.5f);
@@ -744,7 +744,7 @@ int ControlHitBackBullet::VFunc01() {
 }
 
 void ControlHitBackBullet::VFunc05() {
-    for (int i = 0; i < mUnk1C.size(); i++) {
+    for (unsigned int i = 0; i < mUnk1C.size(); i++) {
         mUnk1C[i]->vfunc1(1, 0);
     }
 }

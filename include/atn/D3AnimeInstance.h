@@ -1,16 +1,11 @@
 #ifndef ATN_D3ANIMEINSTANCE_H
 #define ATN_D3ANIMEINSTANCE_H
 
+#include "atn/D2A_TaskInstance.h"
+#include "atn/Matrix3x4.h"
 #include "atn/Task.h"
 
 namespace atn {
-
-class D3AnimeInstanceTask : public Task {
-    friend class D3AnimeInstance;
-
-    unsigned char mPad48[6];
-    unsigned char mField4E;
-};
 
 struct __declspec(align(8)) D3InstanceMtx {
     float m[3][4];
@@ -18,14 +13,16 @@ struct __declspec(align(8)) D3InstanceMtx {
 
 struct D3AnimeInstanceFlags {
     int mState : 8;
-    unsigned int mFieldA : 2;
-    unsigned int mFieldX : 1;
-    unsigned int mFieldB : 2;
-    unsigned int mRest : 19;
+    int mVisible : 1;  // tested in Draw before DrawSub, set by the camp menu (0x8051D868)
+    int mFlag9 : 1;
+    int mFlag10 : 1;
+    int mFlag11 : 1;
+    unsigned int mRest : 20;
 };
 
 class D3AnimeInstance : public Task {
 public:
+    static D3AnimeInstance* SetTask(Task* parent, const char* name, int noWait);  // 0x80202A6C
     D3AnimeInstance(Task* parent, const char* name, int flag);
     virtual ~D3AnimeInstance();
     virtual bool Query();
@@ -33,14 +30,17 @@ public:
     virtual void Draw();
     void DrawSub();
     int Start();
-    D3AnimeInstanceTask* GetModel();
+    D2A_TaskInstanceBase<32, 8>* GetModel();
+    // Inlined in 0x8051D868; the names are descriptive.
+    void SetVisible(int visible) { mWord104.bits.mVisible = visible; }
+    const Matrix3x4& GetMatrix() const { return mMtx; }
 
 private:
     int CheckState();
 
-    D3AnimeInstanceTask* mModel;    // +0x48
+    D2A_TaskInstanceBase<32, 8>* mModel;    // +0x48
     char mName[0x40];       // +0x4C
-    D3InstanceMtx mMtx;             // +0x8C
+    Matrix3x4 mMtx;             // +0x8C
     float mTrans[3];        // +0xBC
     D3InstanceMtx mRotMtx;          // +0xC8
     float mScale[3];        // +0xF8
@@ -50,8 +50,7 @@ private:
     } mWord104;             // +0x104
 };
 
-void D3InstanceApplyMatrix(D3AnimeInstanceTask* task, float* mtx);
-D3AnimeInstanceTask* D3InstanceCreateModel(D3AnimeInstance* self, char* name);
+void D3InstanceApplyMatrix(D2A_TaskInstanceBase<32, 8>* task, float* mtx);
 double D3CalcAngle(double value, int* global, float* vec);
 int D3CheckVisible(int* global, float* vec);
 

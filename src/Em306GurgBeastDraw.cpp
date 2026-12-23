@@ -53,7 +53,7 @@ inline void Em306GurgBeast::ControlByPad() {
 // The nearest one.
 inline void Em306GurgBeast::SelectHomePoint() {
     float nearest = 1e16f;
-    for (int i = 0; i < mHomePoints.size(); i++) {
+    for (unsigned int i = 0; i < mHomePoints.size(); i++) {
         const gs::WarpPoint* point = mHomePoints[i];
         float distance = (point->mPosition - mPosition).GetSquareLength();
         if (distance < nearest) {

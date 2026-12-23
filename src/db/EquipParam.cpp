@@ -10,12 +10,6 @@ static unsigned int sArmorNum;
 // Item ids are 200000 + 1000000 * (number / 1000) + 1000 * category + number % 1000.
 enum { ARMOR_ITEM_ID = 200000 };
 
-EquipParam::EquipParam() : mCategory(5), mNumber(0), mUnkBC(0), mUnkE0(0) {
-    memset(mUnkAC, 0, sizeof(mUnkAC));
-    mName = 0;
-    mHelp = 0;
-}
-
 namespace db {
 
 EquipParam* GetEquipParam(int category, int number) {

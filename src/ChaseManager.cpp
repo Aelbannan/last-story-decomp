@@ -145,7 +145,7 @@ ChaseManager::~ChaseManager() {
 void ChaseManager::Start() {
     ResetFound();
     mFrame = 0;
-    for (int i = 0; i < mPlayers.size(); i++) {
+    for (unsigned int i = 0; i < mPlayers.size(); i++) {
         if (mPlayers[i] != PlayerManager::instance_->GetHead()) {
             mPlayers[i]->fn_8015A184();
         }
@@ -163,7 +163,7 @@ void ChaseManager::FoundPlayer(ChaserGuard* guard, PlayerTask* player) {
         mFoundPlayer = player;
         player->fn_801598B4(guard, Config::instance_->mChase.mReleaseSwingCount, Config::instance_->mChase.mCapturedTime);
         GameTask::instance_->mUnk5660 = 1;
-        for (int i = 0; i < mPlayers.size(); i++) {
+        for (unsigned int i = 0; i < mPlayers.size(); i++) {
             if (mPlayers[i] != mFoundPlayer) {
                 mPlayers[i]->fn_80159E9C();
             }
@@ -354,7 +354,7 @@ PlayerTask* ChaseManager::GetTargetPlayer(const atn::Vector3& position) {
     }
     PlayerTask* nearest = 0;
     float minDistance = 10000000000.0f;
-    for (int i = 0; i < mPlayers.size(); i++) {
+    for (unsigned int i = 0; i < mPlayers.size(); i++) {
         PlayerTask* player = mPlayers[i];
         float distance = LengthSquare(position - player->mPosition);
         if (distance < minDistance) {

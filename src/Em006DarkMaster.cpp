@@ -90,7 +90,7 @@ void Em006DarkMaster::fn_802549C8() {
     if (IsUnkD()) {
         mUnk14D4 = 0;
         if (EnemyManager::instance_ != 0) {
-            for (int i = 0; i < mUnk14D8.size(); i++) {
+            for (unsigned int i = 0; i < mUnk14D8.size(); i++) {
                 Em312DarkServant* servant = mUnk14D8[i];
                 if (servant->mUnk14D4 == this && servant->IsUnkD() && !servant->fn_8030E490()) {
                     mUnk14D4++;
@@ -133,7 +133,7 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
     } else if (mActionMode != 9 ||
                (info.mAttacker != 0 && db::GetPlayerTypeFromCharaId(info.mAttacker->mCharaId) == 0)) {
         if (mActionMode == 9) {
-            for (int i = 0; i < mUnk14D8.size(); i++) {
+            for (unsigned int i = 0; i < mUnk14D8.size(); i++) {
                 Em312DarkServant* servant = mUnk14D8[i];
                 if (servant->mUnk14D4 == this && servant->IsUnkD() && servant->fn_8030E490()) {
                     servant->fn_8030E530();
@@ -142,7 +142,7 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
             mStatus.SetConditionChange(4, 0, 1, 0, 0, 0, 1);
         }
         if ((mStatus.mUnk0C & 4) == 4) {
-            for (int i = 0; i < mUnk14D8.size(); i++) {
+            for (unsigned int i = 0; i < mUnk14D8.size(); i++) {
                 Em312DarkServant* servant = mUnk14D8[i];
                 if (servant->mUnk14D4 == this && servant->IsUnkD()) {
                     servant->fn_8030E4AC();

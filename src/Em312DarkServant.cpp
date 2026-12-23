@@ -223,7 +223,7 @@ void Em312DarkServant::fn_8030E5C8() {
         mUnk14DC = 0;
         if (mUnk14D4 != 0) {
             atn::static_vector<Em312DarkServant*, 8>& servants = mUnk14D4->GetServants();
-            for (int i = 0; i < servants.size(); i++) {
+            for (unsigned int i = 0; i < servants.size(); i++) {
                 servants[i]->fn_8030E5C8();
             }
         }

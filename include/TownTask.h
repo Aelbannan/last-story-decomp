@@ -16,6 +16,8 @@ public:
     virtual void LoopExecute();                                // 0x805B739C
     virtual void Draw();                                       // 0x805B7B24
 
+    void fn_805B8114(const atn::Vector3& position, int* x, int* y);  // 0x805B8114: cell of the map at a position
+
     static TownTask* instance_;  // 0x8087FA20, name from LastWorld_tools.rso
 
     unsigned char mUnk11C[0x0C];  // +0x11C, unknown

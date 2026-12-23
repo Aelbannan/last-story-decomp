@@ -20,6 +20,7 @@ public:
         KEY_6 = 6,
         KEY_9 = 9,
         KEY_12 = 12,
+        KEY_13 = 13,
         KEY_17 = 17,  // home button
         KEY_23 = 23,
         KEY_24 = 24,

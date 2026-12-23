@@ -1,7 +1,8 @@
 #include "atn/D3AnimeInstance.h"
 
+#include <string.h>
+
 extern "C" {
-void memcpy(float* dst, float* src, unsigned int size);
 void PSMTXScale(float mtx[3][4], float x, float y, float z);
 void PSMTXConcat(float a[3][4], float b[3][4], float c[3][4]);
 }
@@ -33,13 +34,13 @@ int D3AnimeInstance::CheckState() {
 
 int D3AnimeInstance::Start() {
     mWord104.bits.mState = 1;
-    mModel = D3InstanceCreateModel(this, mName);
-    mModel->mField4E = 0;
+    mModel = D2A_TaskInstanceBase<32, 8>::SetTask(this, mName);
+    mModel->mVisible = 0;
     mModel->SetTaskPause(1);
     return 1;
 }
 
-D3AnimeInstanceTask* D3AnimeInstance::GetModel() {
+D2A_TaskInstanceBase<32, 8>* D3AnimeInstance::GetModel() {
     if (mWord104.bits.mState == 1) {
         return 0;
     }
@@ -104,7 +105,7 @@ void D3AnimeInstance::Draw() {
         D3InstanceApplyMatrix(mModel, &concatMtx.m[0][0]);
     }
 
-    if (mWord104.bits.mFieldA == 0) {
+    if (mWord104.bits.mVisible == 0) {
         return;
     }
     vec[0] = mTrans[0] + 300.0f;

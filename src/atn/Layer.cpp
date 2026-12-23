@@ -35,7 +35,7 @@ void Layer3D::vfunc3(RenderNode* list) {
 
 void Layer3D::vfunc4(RenderNode* list) {
     RenderManager* manager = RenderManager::instance_;
-    for (int i = 0; i < mDeferred.size(); i++) {
+    for (unsigned int i = 0; i < mDeferred.size(); i++) {
         mDeferred[i]->mRender->Render(manager);
     }
 }

@@ -120,7 +120,7 @@ inline void Em003LesserDaemon::StartPenetrateLaser() {
 inline int Em003LesserDaemon::GetFarthestPoint() {
     float max = 0.0f;
     int result = -1;
-    for (int i = 0; i < mWarpPoint.size(); i++) {
+    for (unsigned int i = 0; i < mWarpPoint.size(); i++) {
         float distance = (mPosition - mWarpPoint[i]).GetSquareLength();
         if (distance > max) {
             result = i;
@@ -146,7 +146,7 @@ inline void Em003LesserDaemon::ThrowPenetrateLaser(const atn::Vector3& position,
 inline void Em003LesserDaemon::StartDashToFarthestPoint() {
     int index = -1;
     float max = 0.0f;
-    for (int i = 0; i < mWarpPoint.size(); i++) {
+    for (unsigned int i = 0; i < mWarpPoint.size(); i++) {
         float distance = (mPosition - mWarpPoint[i]).GetSquareLength();
         if (distance > max) {
             index = i;
@@ -604,7 +604,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
                 bool isStrong = false;
                 if (info.mAttacker != 0 && info.mAttacker->mStatus.fn_80133EE8(63) != 0) {
                     db::wp::SP* skills = info.mAttacker->mStatus.mUnk304.begin();
-                    for (int i = 0; i < info.mAttacker->mStatus.mUnk304.size(); i++) {
+                    for (unsigned int i = 0; i < info.mAttacker->mStatus.mUnk304.size(); i++) {
                         if (skills[i].mUnk00 == 63 && skills[i].mUnk04 == 7) {
                             isStrong = true;
                         }
@@ -633,7 +633,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
             if (mBarrierBreakFlag > 0) {
                 GameTask::instance_->SetLocalFlag(mBarrierBreakFlag, 1);
             }
-            for (int i = 0; i < mChildren.size(); i++) {
+            for (unsigned int i = 0; i < mChildren.size(); i++) {
                 if (mChildren[i]->mActionMode != 2) {
                     mChildren[i]->fn_8024FE18(0);
                 }
@@ -1177,7 +1177,7 @@ void Em003LesserDaemon::fn_8024FCDC() {
     fn_8016DA4C();
     atn::EffectManager::instance_->GroupClear(&mUnk1504, 0, 0);
     fn_800EB7A0();
-    for (int i = 0; i < mChildren.size(); i++) {
+    for (unsigned int i = 0; i < mChildren.size(); i++) {
         if (mChildren[i]->mActionMode != 2) {
             mChildren[i]->fn_8024FE18(0);
         }
@@ -1214,7 +1214,7 @@ void Em003LesserDaemon::fn_8024FE18(int explode) {
 int Em003LesserDaemon::GetNearestPoint() {
     int result = -1;
     float min = 1e16f;
-    for (int i = 0; i < mWarpPoint.size(); i++) {
+    for (unsigned int i = 0; i < mWarpPoint.size(); i++) {
         float distance = (mUnk1600 - mWarpPoint[i]).GetSquareLength();
         if (distance < min) {
             result = i;
@@ -1267,7 +1267,7 @@ void Em003LesserDaemon::fn_8024FFE8() {
     mUnk1610 = goal[0];
     mUnk1654 = 11;
     mUnk1658 = rand() % 2 ? action : -1;
-    for (int i = 0; i < mChildren.size(); i++) {
+    for (unsigned int i = 0; i < mChildren.size(); i++) {
         mChildren[i]->fn_80176ACC();
         ResetHpMp(&mChildren[i]->mStatus);
         mChildren[i]->mStatus.mHP = mStatus.mHP;
@@ -1297,7 +1297,7 @@ void Em003LesserDaemon::fn_802506AC() {
     float max = 0.0f;
     int farthest = 0;
     if (mUnk14B0 != 0) {
-        for (int i = 0; i < mWarpPoint.size(); i++) {
+        for (unsigned int i = 0; i < mWarpPoint.size(); i++) {
             float distance = (mWarpPoint[i] - mUnk14B0->mPosition).fn_8000D3A4();
             if (distance > max) {
                 farthest = i;
@@ -1307,7 +1307,7 @@ void Em003LesserDaemon::fn_802506AC() {
     } else {
         farthest = 0;
     }
-    for (int i = 0; i < mChildren.size(); i++) {
+    for (unsigned int i = 0; i < mChildren.size(); i++) {
         if (mChildren[i]->mActionMode != 2) {
             mChildren[i]->fn_8024FE18(0);
         }

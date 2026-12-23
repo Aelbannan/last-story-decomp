@@ -31,6 +31,8 @@ public:
 
     static FadeCapture* SetTask(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd,
                                 int arg4);  // 0x8006A5A8
+    void fn_8006A900();                                        // 0x8006A900: captures the screen
+    void SetUnk78(int value) { mUnk78 = value; }               // inlined in 0x8051F7D4, name descriptive
 
 private:
     int mUnk78;           // +0x78, 0xE

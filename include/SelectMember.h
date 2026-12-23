@@ -22,6 +22,7 @@ public:
         unsigned char mUnk05;  // +0x05, 0x80571708
     };
 
+    static SelectMember* SetTask(atn::Task* parent, int arg1, bool arg2);  // 0x80571630, name descriptive
     SelectMember(atn::Task* parent, int arg1, bool arg2);
     virtual ~SelectMember();     // slot 0, 0x80571804
     virtual bool Query();        // slot 1, 0x8057185C

@@ -36,17 +36,17 @@ template <typename T, int N>
 class D2A_TaskGroup : public TaskGroup<T, N> {
 public:
     void SetTimerStep(float step) {
-        for (unsigned int i = 0; i < this->size(); i++) {
+        for (int i = 0; i < this->size(); i++) {
             (*this)[i]->SetTimerStep(step);
         }
     }
     void SetFlag4() {
-        for (unsigned int i = 0; i < this->size(); i++) {
+        for (int i = 0; i < this->size(); i++) {
             (*this)[i]->SetFlag4();
         }
     }
     void ClearFlag4() {
-        for (unsigned int i = 0; i < this->size(); i++) {
+        for (int i = 0; i < this->size(); i++) {
             (*this)[i]->ClearFlag4();
         }
     }

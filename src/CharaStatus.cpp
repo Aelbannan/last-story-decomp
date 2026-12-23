@@ -197,7 +197,7 @@ void CharaStatus::fn_80133E24(int id, int a) {
 
 // 0x80133EE8
 db::wp::SP* CharaStatus::fn_80133EE8(int id) {
-    for (int i = 0; i < mUnk304.size(); i++) {
+    for (unsigned int i = 0; i < mUnk304.size(); i++) {
         db::wp::SP& sp = mUnk304[i];
         if (sp.mUnk00 == id) {
             return &sp;
@@ -209,7 +209,7 @@ db::wp::SP* CharaStatus::fn_80133EE8(int id) {
 // 0x80133F18
 int CharaStatus::fn_80133F18(int id, int a) const {
     int sum = 0;
-    for (int i = 0; i < mUnk304.size(); i++) {
+    for (unsigned int i = 0; i < mUnk304.size(); i++) {
         const db::wp::SP& sp = mUnk304[i];
         if ((id < 0 || sp.mUnk00 == id) && (a < 0 || sp.mUnk08 == a)) {
             sum += sp.mUnk04;
@@ -221,7 +221,7 @@ int CharaStatus::fn_80133F18(int id, int a) const {
 // 0x80133F6C
 int CharaStatus::fn_80133F6C(int id, int a) const {
     int count = 0;
-    for (int i = 0; i < mUnk304.size(); i++) {
+    for (unsigned int i = 0; i < mUnk304.size(); i++) {
         const db::wp::SP& sp = mUnk304[i];
         if ((id < 0 || sp.mUnk00 == id) && (a < 0 || sp.mUnk08 == a)) {
             count++;
@@ -232,7 +232,7 @@ int CharaStatus::fn_80133F6C(int id, int a) const {
 
 // Element of mUnk380 with this id and mUnk04 or null (inlined, the name is descriptive).
 inline db::wp::BuffSP* CharaStatus::FindBuff(int id, unsigned int a) {
-    for (int i = 0; i < mUnk380.size(); i++) {
+    for (unsigned int i = 0; i < mUnk380.size(); i++) {
         db::wp::BuffSP& buff = mUnk380[i];
         if (buff.mUnk00->mUnk00 == id && buff.mUnk04 == a) {
             return &buff;
@@ -272,7 +272,7 @@ void CharaStatus::fn_8013407C() {
 
 // 0x80134134
 const db::wp::BuffSP* CharaStatus::fn_80134134(int id) const {
-    for (int i = 0; i < mUnk380.size(); i++) {
+    for (unsigned int i = 0; i < mUnk380.size(); i++) {
         const db::wp::BuffSP& buff = mUnk380[i];
         if (buff.mUnk00->mUnk00 == id) {
             return &buff;
@@ -284,7 +284,7 @@ const db::wp::BuffSP* CharaStatus::fn_80134134(int id) const {
 // 0x80134168
 int CharaStatus::fn_80134168(int id, int a) const {
     int sum = 0;
-    for (int i = 0; i < mUnk380.size(); i++) {
+    for (unsigned int i = 0; i < mUnk380.size(); i++) {
         const db::wp::BuffSP& buff = mUnk380[i];
         if (buff.mUnk00->mUnk00 == id && (a < 0 || buff.mUnk00->mUnk08 == a)) {
             sum += buff.mUnk00->mUnk04;
@@ -296,7 +296,7 @@ int CharaStatus::fn_80134168(int id, int a) const {
 // 0x801341B8
 int CharaStatus::fn_801341B8(int id, int a) const {
     int sum = 0;
-    for (int i = 0; i < mUnk380.size(); i++) {
+    for (unsigned int i = 0; i < mUnk380.size(); i++) {
         const db::wp::BuffSP& buff = mUnk380[i];
         if (buff.mUnk00->mUnk00 == id && (a < 0 || buff.mUnk00->mUnk08 == a)) {
             sum += buff.mUnk00->mUnk10;

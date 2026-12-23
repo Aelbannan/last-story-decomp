@@ -42,6 +42,7 @@ public:
     void SetVariableColor(const char* name, float value, int index) {
         SetVariableColorCrc(atn::crc32(name), value, index);
     }
+    void SetVariableInt(const char* name, int value) { SetVariableIntCrc(atn::crc32(name), value); }
     void SetVariableString(const char* name, const wchar_t* text) {
         SetVariableStringCrc(atn::crc32(name), text);
     }

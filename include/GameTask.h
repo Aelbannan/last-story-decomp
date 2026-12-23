@@ -207,6 +207,11 @@ public:
     // Lets the character use what is in front of it (0x8036DBC0).
     int fn_8036DBC0(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara);
     bool fn_80375184() const;             // mUnk5638 == 0; 28 callers
+    void fn_8036F268(int mapType, int mapNo, int subNo, int point, int arg4, int arg5, int arg6,
+                     int arg7);           // goes to another map
+    void fn_8036FB4C(int point);          // goes to a point of the current map
+    void fn_803743AC();
+    bool fn_8037587C(int mapType, int mapNo, int subNo) const;
     void fn_80371320(int value);          // passes the value to the GamePauseTask
     bool fn_8036DAA8(CharaTask* chara);   // sets mUnk56D8 if nothing else is running
     void fn_8037177C();                   // clears mUnk5768, mUnk5774 and mUnk5770

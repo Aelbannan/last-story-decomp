@@ -930,7 +930,7 @@ void Em301LShade::fn_802D4628() {
     if (mUnk14E8 == 10) {
         mUnk1570 = GetModel()->GetNodeMatrix("head")->GetTranslation();
         fn_80232B7C(this, 12);
-        for (int i = 0; i < mUnk15AC.size(); i++) {
+        for (unsigned int i = 0; i < mUnk15AC.size(); i++) {
             mUnk15AC[i].mUnk10 = mUnk15AC[i].mUnk00->GetModel()->GetNodeMatrix("hips")->GetTranslation();
             mUnk15AC[i].mUnk04 = mUnk15AC[i].mUnk10;
             atn::EffectManager::instance_->PlayEx(&mUnk157C, -1, 6, &mUnk15AC[i].mUnk04, 0, 0, 1.0f, 0, 0, -1, 1);
@@ -943,7 +943,7 @@ void Em301LShade::fn_802D4628() {
     }
     if (mUnk14E8 > 20 && mUnk14E8 <= 90) {
         float rate = (mUnk14E8 - 20) / 70.0f;
-            for (int i = 0; i < mUnk15AC.size(); i++) {
+            for (unsigned int i = 0; i < mUnk15AC.size(); i++) {
                 mUnk15AC[i].mUnk04 = mUnk1570 * (rate * rate) + mUnk15AC[i].mUnk10 * (1.0f - rate * rate);
                 mUnk15AC[i].mUnk04.y = mUnk1570.y * rate + (1.0f - rate) * mUnk15AC[i].mUnk10.y;
             }
@@ -953,7 +953,7 @@ void Em301LShade::fn_802D4628() {
         int total = 0;
         DamageResult result;
         result.mKind = 1;
-        for (int i = 0; i < mUnk15AC.size(); i++) {
+        for (unsigned int i = 0; i < mUnk15AC.size(); i++) {
             CharaTask* chara = mUnk15AC[i].mUnk00;
             float rate = MAX(mAbsorbMinRate, mAbsorbRate - mAbsorbSubtractRate * mUnk1560);
             total -= (int)(chara->mStatus.mHP * rate) + 1;
@@ -1192,7 +1192,7 @@ int Em301LShade::fn_802D6004() {
             player->fn_8016CAD0();
         }
     }
-    for (int i = 0; i < mReinforceChara.size(); i++) {
+    for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
         if (!chara->IsUnkI() && chara->mAIData.mUnkC0 != 0) {
             element.mUnk00 = chara;
@@ -1233,7 +1233,7 @@ void Em301LShade::fn_802D67F8(int phase) {
         }
         points.push_back(mReinforcePoint[i]);
     }
-    for (int i = 0; i < charas.size(); i++) {
+    for (unsigned int i = 0; i < charas.size(); i++) {
         if (points.size() <= i) {
             break;
         }

@@ -12,6 +12,8 @@ namespace atn {
 
 // Plays one 2D layout file (.d2b). sizeof 0x110, constructor 0x801F407C, vtable 0x80782C08.
 class D2A_Task : public Task {
+    friend class D3Anime;  // Start clears mVisible, CheckState reads mFlags (0x802020B4, 0x80202138)
+
 public:
     // Creates a layout task; the name is that of the layout file.
     static D2A_Task* SetTask(Task* parent, const char* name, int noWait);  // 0x801F3FF8
@@ -54,6 +56,10 @@ public:
             task->mLoop = loop;
         }
     }
+    // Inlined in 0x8051D868 and 0x80521D48; the names are descriptive.
+    void SetVariableFloat(const char* name, float value) { mData.mVars.SetVariableFloat(name, value); }
+    d2a::VarManager& GetVars() { return mData.mVars; }
+    void SetVariableInt(const char* name, int value) { mData.mVars.SetVariableInt(name, value); }
     D2ARect GetRect(const char* name) { return fn_801F4E8C(atn::crc32(name)); }
     void SetFlag4() { mFlags |= 4; }
     void ClearFlag4() { mFlags &= ~4; }
@@ -62,6 +68,10 @@ public:
     void SetTimerStep(float step) { mTimerStep = step; }
     void SetLoop(int loop) { mLoop = loop; }
     float GetLastFrame() const { return mData.mLastFrame; }
+    bool IsFinished() const {  // inlined in 0x8058D45C, the name is descriptive
+        float last = mData.mLastFrame;
+        return mTimer >= last;
+    }
 
     D2A_Data mData;              // +0x48
 

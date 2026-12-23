@@ -2,6 +2,7 @@
 #ifndef NEWCAMPPARTSBASE_H
 #define NEWCAMPPARTSBASE_H
 
+#include "MapPartsLocatorSet.h"
 #include "atn/LH_Xsca.h"
 #include "atn/Matrix3x4.h"
 #include "atn/Task.h"
@@ -13,8 +14,9 @@ class NewCampTask;
 
 namespace atn {
 class MindowsFolder;
+class D3Anime;
+class D3AnimeInstance;
 class ModelBase;
-class ModelInstance;
 }  // namespace atn
 
 // Own members end at 0xD4. Constructor 0x8050F940, destructor 0x8050FA80, vtable 0x807932B8.
@@ -24,12 +26,51 @@ class NewCampPartsBase : public atn::Task {
 public:
     // One layout of the screen, sizeof 0x40.
     struct LayoutPart {
-        // An atn::D3AnimeInstance if +0x04 is 1, otherwise an atn::D3Anime (0x80510568).
-        atn::Task* mUnk00;           // +0x00
-        short mUnk04;                // +0x04
-        atn::ModelInstance* mUnk08;  // +0x08
-        atn::Matrix3x4 mUnk0C;       // +0x0C
-        bool mUnk3C;                 // +0x3C
+        // Weak at 0x801D082C.
+        LayoutPart() : mAnime(0), mUnk08(0), mUnk3C(false) {
+            mUnk0C.SetIdentity();
+            mUnk04 = 0;
+        }
+
+        // Inlined everywhere; the names are descriptive.
+        atn::ModelInstance* GetInstance() { return mUnk08 != 0 ? &mUnk08->mInstance : 0; }
+        atn::ModelBase* GetModel() { return mUnk08 != 0 ? &mUnk08->mInstance.mEntry->mModel : 0; }
+
+        // The second one if +0x04 is 1 (0x80510568).
+        union {
+            atn::D3Anime* mAnime;
+            atn::D3AnimeInstance* mAnimeInstance;
+        };                                     // +0x00
+        short mUnk04;                          // +0x04
+        MapPartsLocatorSet::Building* mUnk08;  // +0x08, found by its name in the map (0x8050FE48)
+        atn::Matrix3x4 mUnk0C;                 // +0x0C
+        bool mUnk3C;                           // +0x3C
+    };
+
+    // Names of one LayoutPart, sizeof 0xC (0x8050FB3C, 0x8050FE48).
+    struct PartName {
+        const char* mUnk00;  // +0x00, name of the building
+        const char* mUnk04;  // +0x04, file of the layout, may be ""
+        bool mUnk08;         // +0x08, copied to LayoutPart::mUnk3C
+    };
+
+    // Owned array, sizeof 4. The new array is stored before the old one is freed, like in boost::scoped_array; the
+    // name is descriptive.
+    class LayoutPartArray {
+    public:
+        LayoutPartArray() : mParts(0) {}
+        ~LayoutPartArray() { delete[] mParts; }
+
+        void Reset(LayoutPart* parts = 0) {
+            LayoutPart* old = mParts;
+            mParts = parts;
+            delete[] old;
+        }
+        LayoutPart* Get() const { return mParts; }
+        LayoutPart& operator[](int index) const { return mParts[index]; }
+
+    private:
+        LayoutPart* mParts;  // +0x00
     };
 
     // Reached only through a pointer or stored in a list; real types unknown.
@@ -59,11 +100,17 @@ public:
     virtual void VFunc21(LayoutPart* part);                 // slot 21, 0x80510568
     virtual void VFunc22(LayoutPart* part, int arg1, int arg2, float arg3);  // slot 22, 0x805109D0
 
+    // Creates the layouts of the parts; an instance is a D3AnimeInstance.
+    void fn_8050FB3C(int num, LayoutPart* parts, const PartName* names, int noWait, int isInstance);
+    // Looks for the parts in the locator sets of a map whose name contains the last argument.
+    void fn_8050FD3C(MapTask* map, LayoutPart* parts, const PartName* names, int num, const char* locatorSet);
+    void fn_8051125C(LayoutPart* part, atn::D3Anime* anime, const atn::Vector3& offset, const atn::Vector3& scale,
+                     const char* locator);
     bool fn_8050FD24();  // true if this is the current page of the NewCampTask
 
     NewCampTask* mUnk48;             // +0x48, the parent
     int mUnk4C;                      // +0x4C, number of parts in +0x50 and handles in +0x54
-    LayoutPart* mUnk50;              // +0x50, owned, new[], elements constructed by 0x801D082C
+    LayoutPartArray mUnk50;          // +0x50, elements constructed by 0x801D082C
     Unk54* mUnk54;                   // +0x54, owned, new[], 0x54-byte elements with destructor 0x801D0960
     float mUnk58;                    // +0x58, 0x8050F994
     atn::LH_Xsca mUnk5C;             // +0x5C, constructed at 0x8050F998

@@ -286,7 +286,7 @@ void EnemyTasha::LoopExecute() {
         Update();
     }
     if (fn_8035AB78()) {
-        for (int i = 0; i < mUnk1588.size(); i++) {
+        for (unsigned int i = 0; i < mUnk1588.size(); i++) {
             const Unk158C& event = mUnk1588[i];
             if (fn_805A49E8(event.mUnk00) == 0) {
                 fn_805A4A20(event.mUnk00, 1);

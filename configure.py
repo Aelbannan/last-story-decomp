@@ -517,6 +517,8 @@ config.libs.append({
         Object(NonMatching, "TeamAIManager.cpp"),
         Object(NonMatching, "ArenaTask.cpp"),
         Object(NonMatching, "SkillEffect.cpp"),
+        Object(NonMatching, "ShopUpGrade.cpp"),
+        Object(NonMatching, "NewCampPartsMapSelect.cpp"),
         Object(NonMatching, "SkillEffectManager.cpp"),
         Object(NonMatching, "LastCocoonChrysalis.cpp"),
         Object(NonMatching, "LastCocoonEgg.cpp"),

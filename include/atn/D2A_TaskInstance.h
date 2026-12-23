@@ -19,6 +19,8 @@ public:
 // descriptive. sizeof of <32, 8> is 0x260.
 template <int VAR_MAX, int TEXT_MAX>
 class D2A_TaskInstanceBase : public ID2A_TaskInstance {
+    friend class D3AnimeInstance;  // Start clears mVisible, CheckState reads mFlags (0x80202CA4, 0x80202D20)
+
 public:
     // Creates an instance. 0x801F4FF4 <64, 8>, 0x801F64D0 <32, 8>, 0x801F8994 <8, 2>
     static D2A_TaskInstanceBase* SetTask(Task* parent, const char* name);
@@ -106,11 +108,11 @@ private:
     class VarList {
     public:
         unsigned int size() const { return mItems.size(); }
-        const Var& operator[](int index) const { return mItems[index]; }
+        const Var& operator[](unsigned int index) const { return mItems[index]; }
 
         // Replaces the value of the same variable or adds a new one.
         void Set(const Var& var) {
-            for (int i = 0; i < mItems.size(); i++) {
+            for (unsigned int i = 0; i < mItems.size(); i++) {
                 if (var.mType == mItems[i].mType && var.mIndex == mItems[i].mIndex && var.mCrc == mItems[i].mCrc) {
                     mItems[i].mValue.mInt = var.mValue.mInt;
                     return;
@@ -126,10 +128,10 @@ private:
     class TextList {
     public:
         unsigned int size() const { return mItems.size(); }
-        const Text& operator[](int index) const { return mItems[index]; }
+        const Text& operator[](unsigned int index) const { return mItems[index]; }
 
         void Set(const Text& text) {
-            for (int i = 0; i < mItems.size(); i++) {
+            for (unsigned int i = 0; i < mItems.size(); i++) {
                 if (text.mCrc == mItems[i].mCrc) {
                     mItems[i].mText = text.mText;
                     return;
@@ -150,6 +152,15 @@ private:
     float mStep;                           // +0x54
     VarList mVars;                         // +0x58
     TextList mTexts;                       // +0x1DC for <32, 8>
+};
+
+// The usual size. The name is in LastWorld_tools.rso; there is no type information of its own because SetTask creates
+// the base class.
+class D2A_TaskInstance : public D2A_TaskInstanceBase<32, 8> {
+public:
+    static D2A_TaskInstance* SetTask(Task* parent, const char* name) {
+        return static_cast<D2A_TaskInstance*>(D2A_TaskInstanceBase<32, 8>::SetTask(parent, name));
+    }
 };
 
 }  // namespace atn

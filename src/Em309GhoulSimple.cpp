@@ -146,7 +146,7 @@ void Em309GhoulSimple::fn_80306078(const char* text, unsigned int size) {
                 mUnk1574.push_back(enemy);
             }
         } else if (strcmp(cell, "SummonWarpPoint") == 0) {
-            for (int i = 0; i < mUnk1574.size(); i++) {
+            for (unsigned int i = 0; i < mUnk1574.size(); i++) {
                 Unk1578& enemy = mUnk1574[i];
                 enemy.mUnk04 = atoi(csv.GetNextCell());
             }
@@ -595,7 +595,7 @@ void Em309GhoulSimple::vfunc64() {
                 float frame = mModel.GetMotionFrame(0);
                 if (mActionState == 0) {
                     if (frame >= 40.0f) {
-                        for (int i = 0; i < mUnk1574.size(); i++) {
+                        for (unsigned int i = 0; i < mUnk1574.size(); i++) {
                             const Unk1578& summon = mUnk1574[i];
                             EnemyTask* enemy = EnemyManager::instance_ != 0
                                                    ? EnemyManager::instance_->FindByField58(summon.mUnk00)

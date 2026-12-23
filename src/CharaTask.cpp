@@ -3287,7 +3287,7 @@ void CharaTask::fn_80179AD0(unsigned int attributes, int visible) {
                 (*equipment)->mModel.mAttributes &= ~attributes;
             }
         }
-        for (int i = 0; i < mProtectors.size(); i++) {
+        for (unsigned int i = 0; i < mProtectors.size(); i++) {
             mProtectors[i]->mModel.mAttributes &= ~attributes;
         }
     } else {
@@ -3304,7 +3304,7 @@ void CharaTask::fn_80179AD0(unsigned int attributes, int visible) {
                 (*equipment)->mModel.mAttributes |= attributes;
             }
         }
-        for (int i = 0; i < mProtectors.size(); i++) {
+        for (unsigned int i = 0; i < mProtectors.size(); i++) {
             mProtectors[i]->mModel.mAttributes |= attributes;
         }
     }
@@ -3611,7 +3611,7 @@ void CharaTask::fn_8017AC44(int clear) {
 // 0x8017AD44
 void CharaTask::fn_8017AD44(atn::SimpleVector<int>& models, atn::SimpleVector<int>& motions) {
     mModel.fn_80096218(models, motions);
-    for (int i = 0; i < mArms.size(); i++) {
+    for (unsigned int i = 0; i < mArms.size(); i++) {
         mArms[i]->mModel.fn_80096218(models, motions);
     }
     for (unsigned int i = 0; i < 8; i++) {
@@ -3619,7 +3619,7 @@ void CharaTask::fn_8017AD44(atn::SimpleVector<int>& models, atn::SimpleVector<in
             mUnk680[i]->fn_80563A64(models, motions);
         }
     }
-    for (int i = 0; i < mProtectors.size(); i++) {
+    for (unsigned int i = 0; i < mProtectors.size(); i++) {
         mProtectors[i]->mModel.fn_80096218(models, motions);
     }
     models.push_back(mUnk98.fn_80473F34());
@@ -3798,7 +3798,7 @@ void CharaTask::fn_8017C7F8(int a) {
     mUnk12AB_02 = a;
     int kind = mUnk12AB_02 ? 4 : 1;
     mModel.fn_80094BD8(kind);
-    for (int i = 0; i < mArms.size(); i++) {
+    for (unsigned int i = 0; i < mArms.size(); i++) {
         if (mArms[i] != 0) {
             mArms[i]->mModel.fn_80094BD8(kind);
         }
@@ -3808,7 +3808,7 @@ void CharaTask::fn_8017C7F8(int a) {
             mUnk680[i]->mModel.fn_80094BD8(kind);
         }
     }
-    for (int i = 0; i < mProtectors.size(); i++) {
+    for (unsigned int i = 0; i < mProtectors.size(); i++) {
         mProtectors[i]->mModel.fn_80094BD8(kind);
     }
 }
