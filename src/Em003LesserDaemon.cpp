@@ -83,7 +83,7 @@ inline void Em003LesserDaemon::StartAttack() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x156, 0.0f, 0, 0, 0.1f, 1);
-    fn_80232B7C(0, 0);
+    atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk1564, &mModel, 1.0f);
     mUnk14C4++;
 }
@@ -101,7 +101,7 @@ inline void Em003LesserDaemon::StartHomingLaser() {
     SetAction(7);
     CharaTask* target = mAIData.mTarget;
     fn_8015F568(target->mPosition, target, mHomingLaser);
-    fn_80232B7C(this, 0);
+    atn::eff::nbEffGroup(this, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk1558, &mModel, 1.0f);
 }
 
@@ -111,7 +111,7 @@ inline void Em003LesserDaemon::StartPenetrateLaser() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
-    fn_80232B7C(0, 0);
+    atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk154C, &mModel, 1.0f);
     mUnk164C = IsAngry() ? 3 : 1;
     mUnk1650 = -1;
@@ -374,7 +374,7 @@ void Em003LesserDaemon::UpdateAttack() {
 
 void Em003LesserDaemon::UpdateBarrier() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        fn_80232B7C(&mUnk1504, 0);
+        atn::eff::nbEffGroup(&mUnk1504, 0);
         atn::EffectManager::instance_->PlayEfp(mUnk1504, &mModel, 1.0f);
         StartWait();
         if (mUnk12A5_40 == 1 && mUnk1640 >= 2 && mBarrierLocalFlag >= 0 &&
@@ -446,7 +446,7 @@ void Em003LesserDaemon::LoopExecute() {
         } else {
             if (mUnk1624 != 0) {
                 atn::EffectManager::instance_->GroupClear(&mUnk1504, 0, 0);
-                fn_80232B7C(&mUnk1504, 0);
+                atn::eff::nbEffGroup(&mUnk1504, 0);
                 atn::EffectManager::instance_->PlayEfp(mUnk1504, &mModel, 1.0f);
             }
             fn_8016DA4C();
@@ -626,7 +626,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
             damageInfo.mUnk04 = info.mUnk38;
             mDamageInfos.push_back(damageInfo);
             atn::EffectManager::instance_->GroupClear(&mUnk1504, 0, 0);
-            fn_80232B7C(0, 0);
+            atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEfp(mUnk1540, &mModel, 1.0f);
             atn::SE::Play("SE_SP007_003", mPosition, 1.0f, 0, -1);
             mUnk1640++;
@@ -650,11 +650,11 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
             switch (info.mUnk44) {
             case 0:
             case 1:
-                fn_80232B7C(0, 0);
+                atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUnk1510, mPosition, mRotation, 1.0f);
                 break;
             case 2:
-                fn_80232B7C(0, 0);
+                atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUnk151C, mPosition, mRotation, 1.0f);
                 break;
             }
@@ -931,7 +931,7 @@ void Em003LesserDaemon::vfunc57() {
         if (mUnk1434 > 0) {
             mUnk1434--;
             if (mUnk1434 == 29) {
-                fn_80232B7C(0, 0);
+                atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUnk14EC, &mModel, 1.0f);
             }
         } else {
@@ -959,7 +959,7 @@ void Em003LesserDaemon::fn_8024E7E4() {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetMotion(0, 0x14B, 1.0f, 1, 0, 0.1f, 1);
             mUnk14B8 = 1;
-            fn_80232B7C(0, 0);
+            atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEfp(mUnk1570, &mModel, 1.0f);
         }
         break;
@@ -1204,7 +1204,7 @@ void Em003LesserDaemon::fn_8024FE18(int explode) {
         position.y += 10.0f;
         BattleTask::instance_->Explode(this, mDeadExplodeSkill, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     } else {
-        fn_80232B7C(0, 0);
+        atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mUnk14EC, &mModel, 1.0f);
     }
     mUnk14DC = 0;
@@ -1230,7 +1230,7 @@ void Em003LesserDaemon::fn_8024FFE8() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
-    fn_80232B7C(&mUnk1504, 0);
+    atn::eff::nbEffGroup(&mUnk1504, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk14F8, &mModel, 1.0f);
     mUnk1624 = mBarrierHitCount[mPhase];
     mUnk1600 = mPosition;

@@ -95,7 +95,7 @@ inline void Em101ElderZesya::StartWarp() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
-    fn_80232B7C(this, 0x65);
+    atn::eff::nbEffGroup(this, 0x65);
     atn::EffectManager::instance_->PlayEfp(mUnk15F8, &mModel, 1.0f);
 }
 
@@ -743,11 +743,11 @@ void Em101ElderZesya::fn_80258F1C() {
             mUnk1674 = entry.mPosition;
         }
         mUnk1674 += atn::Vector3(0.0f, 0.0f, 1.0f);
-        fn_80232B7C(this, 1000);
+        atn::eff::nbEffGroup(this, 1000);
         atn::EffectManager::instance_->PlayEfp(mUnk1604, mUnk1674, mRotation, 1.0f);
         atn::SE::Play("SE_SP016_001_2", 1.0f, 0, -1);
     } else if ((float)__fabs(mModel.GetMotionFrame(0) - 62.0f) < FLT_EPSILON) {
-        fn_80232B7C(this, 1000);
+        atn::eff::nbEffGroup(this, 1000);
         atn::EffectManager::instance_->PlayEfp(mUnk1610, mUnk1674, mRotation, 1.0f);
         BattleTask::instance_->Explode(this, mSkill, mUnk590, mUnk1674, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
@@ -800,7 +800,7 @@ void Em101ElderZesya::fn_8025941C() {
         mPosition = entry.mPosition;
     }
     mRotation.y = mUnk1690;
-    fn_80232B7C(this, 0x65);
+    atn::eff::nbEffGroup(this, 0x65);
     atn::EffectManager::instance_->PlayEfp(mUnk15F8, &mModel, 1.0f);
 }
 
@@ -896,7 +896,7 @@ void Em101ElderZesya::fn_80259AB4(int index, int state) {
     atn::Vector3 rightRotation(0.0f, barrier.mPoint->mRotationY + (float)M_PI / 2.0f, 0.0f);
     atn::EffectManager::instance_->GroupClear(&barrier, 0, 1);
     // The key can be any object; a barrier is not a Task, only the shared declaration says so.
-    fn_80232B7C(&barrier, 0);
+    atn::eff::nbEffGroup(&barrier, 0);
     switch (state) {
         case 0:
             if (oldState == 1) {

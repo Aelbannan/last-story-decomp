@@ -102,11 +102,11 @@ int SkeltonsMirror::ScriptTrigger(ScriptParam* param) {
         atn::EffectManager::instance_->GroupClear(this, 1, 0);
         break;
     case 3:
-        fn_80232B7C(this, 1);
+        atn::eff::nbEffGroup(this, 1);
         mColli.SetFlags(1);
         break;
     case 4:
-        fn_80232B7C(this, 1);
+        atn::eff::nbEffGroup(this, 1);
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
         break;
     }

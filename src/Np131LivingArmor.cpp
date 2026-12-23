@@ -79,7 +79,7 @@ bool Np131LivingArmor::Query() {
 
 inline void Np131LivingArmor::PlayStartEffect() {
     atn::Color color(0.8f, 0.8f, 0.8f, 0.5f);
-    fn_80232B7C(&mUnk14B8, 0);
+    atn::eff::nbEffGroup(&mUnk14B8, 0);
     atn::EffectManager::instance_->PlayEx(&mUnk14B8, -1, 5, &mModel.mUnk008, 0, 0, 1.0f, &color, 0, -1, 1);
 }
 
@@ -228,7 +228,7 @@ void Np131LivingArmor::fn_80546B88() {
         fn_8016E4C4(1);
         mUnk12A4_02 = 0;
         Update();
-        fn_80232B7C(0, 0);
+        atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEx(&mUnk14C4, &mPosition, &mRotation, 1.0f);
         mUnk14E4++;
         Update();
@@ -322,7 +322,7 @@ void Np131LivingArmor::fn_8054746C() {
 void Np131LivingArmor::fn_8054770C(const GimmickCommon* gimmick) {
     if (gimmick != 0) {
         atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
-        fn_80232B7C(0, 0);
+        atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mUnk14D0, gimmick->mPosition, gimmick->mRotation, 1.0f, color);
         atn::SE::Play("SE_NP132_002", 1.0f, 0, -1);
     }

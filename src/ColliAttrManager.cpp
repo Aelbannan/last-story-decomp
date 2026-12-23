@@ -46,7 +46,7 @@ static inline atn::Color FromArgb(unsigned int argb) {
 
 static inline void PlayEffFile(const atn::Task* owner, const atn::EffFile& eff, const atn::Vector3& position,
                                const atn::Vector3& rotation, float scale, const atn::Color& color) {
-    fn_80232B7C(owner, 0);
+    atn::eff::nbEffGroup(owner, 0);
     atn::EffectManager::instance_->PlayEx(&eff, -1, 0, 0, &position, &rotation, scale, &color, 0, -1, 1);
 }
 

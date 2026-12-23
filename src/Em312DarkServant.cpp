@@ -318,7 +318,7 @@ void Em312DarkServant::vfunc63() {
         }
         fn_8030F380();
         if (mUnk14D8 == 0 && atn::EffectManager::instance_->GroupCheck(this, 0) == 0) {
-            fn_80232B7C(this, 0);
+            atn::eff::nbEffGroup(this, 0);
             float scale = 0.75f + (float)(rand() % 1001) / 1000.0f;
             atn::EffectManager::instance_->PlayEfp(
                 mUnk1580, &mModel,
@@ -444,7 +444,7 @@ void Em312DarkServant::fn_8030F380() {
             mUnk14A8_04 = 1;
             mUnk54C &= ~0x2000;
         }
-        fn_80232B7C(this, 0);
+        atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mUnk1580, &mModel, 1.0f);
         atn::SE::Play("SE_DG020_008", mPosition, 1.0f, 0, -1);
     } else if (!visible && mUnk14D8 != 0) {
@@ -679,7 +679,7 @@ int Em312DarkServant::fn_8030FEAC(float radius) {
 }
 
 void Em312DarkServant::fn_8030FFF0() {
-    fn_80232B7C(this, 1);
+    atn::eff::nbEffGroup(this, 1);
     atn::EffectManager::instance_->PlayEfp(mUnk158C, &mModel, 1.0f);
 }
 

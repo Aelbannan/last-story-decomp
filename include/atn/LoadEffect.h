@@ -1,8 +1,10 @@
 #ifndef ATN_LOADEFFECT_H
 #define ATN_LOADEFFECT_H
 
+#include "atn/Color.h"
 #include "atn/LoadCore.h"
 #include "atn/Texture.h"
+#include "atn/Vector3.h"
 
 #include <string.h>
 
@@ -15,7 +17,14 @@ struct EffectEntry {
     char mName[0x80];            // +0x00: model or texture file
     char mName80[0x84];          // +0x80: second file: material of the model or second texture
     unsigned int mType104;       // +0x104: 1 model, 2 two textures, otherwise one texture
-    unsigned char mUnk108[0x30]; // +0x108
+    int mFrameNum;               // +0x108: frames of the texture animation (0x8022D790)
+    float mUnk10C;               // +0x10C: mFrameNum * mTexSize.x (0x8022D754)
+    float mCenter[2];            // +0x110: center of the rectangle, 0 to 1 (0x8022DF04)
+    float mTexRect[4];           // +0x118: position and size of the first frame
+    unsigned int mRandomFrame;   // +0x128: 1 to begin with a random frame (0x80230808)
+    int mAnimeType;              // +0x12C: 0 to 6, see 0x8022D790
+    float mUnk130;               // +0x130: number of loops, 0 for no end
+    float mRadius;               // +0x134: size without the scale (0x80230FF4)
 };
 
 // Resource of an effect of type 2, sizeof 0x60 (allocated at 0x80473634).
@@ -31,12 +40,113 @@ union EffectResource {
     Texture* mTexture;
 };
 
+// Values of one element, sizeof 0x26C (0x8022FBBC). The name is descriptive. The members ending in Random are the
+// largest difference in both directions (0x80233D74); the Add and Scale members are applied every frame (0x8023193C).
+struct EffectParam {
+    unsigned char mUnk00[0x40];   // +0x000
+    int mEntry;                   // +0x040: index into EffectSub::mEntries
+    unsigned char mUnk44[4];      // +0x044
+    unsigned int mDelay;          // +0x048: frames before the first particle
+    unsigned int mFlags;          // +0x04C
+    unsigned int mLife;           // +0x050: of a particle in frames, 0 for the length of the texture animation
+    int mDuration;                // +0x054: frames in which particles are made, 0 for no end
+    int mInterval;                // +0x058
+    int mNum;                     // +0x05C: particles at a time
+    float mUnk60;                 // +0x060: moved towards the camera when it is drawn (0x8022DF6C)
+    float mScale;                 // +0x064
+    float mUnk68;                 // +0x068: passed on when it is drawn (0x8022F868)
+    unsigned int mPositionMul;    // +0x06C: bit 0: the random value is a factor
+    unsigned int mPositionLock;   // +0x070: y and z keep their ratio to x
+    unsigned int mRotationMul;    // +0x074
+    unsigned int mRotationLock;   // +0x078
+    unsigned int mSizeMul;        // +0x07C
+    unsigned int mSizeLock;       // +0x080
+    unsigned int mVelocityMul;    // +0x084
+    unsigned int mVelocityLock;   // +0x088
+    unsigned int mColorMul;       // +0x08C
+    unsigned int mColorLock;      // +0x090
+    unsigned char mUnk94[8];      // +0x094
+    unsigned int mUnk9C;          // +0x09C
+    unsigned int mUnkA0;          // +0x0A0
+    Vector3 mPosition;            // +0x0A4
+    unsigned char mUnkB0[0xC];    // +0x0B0
+    Vector3 mEmitterSpeed;        // +0x0BC
+    Vector3 mEmitterSpeedScale;   // +0x0C8
+    Vector3 mPositionRandom;      // +0x0D4
+    Vector3 mRotation;            // +0x0E0
+    unsigned char mUnkEC[0xC];    // +0x0EC
+    Vector3 mRotationAdd;         // +0x0F8
+    unsigned char mUnk104[0xC];   // +0x104
+    Vector3 mRotationRandom;      // +0x110
+    Vector3 mSize;                // +0x11C
+    unsigned char mUnk128[0xC];   // +0x128
+    Vector3 mSizeAdd;             // +0x134
+    Vector3 mSizeScale;           // +0x140
+    Vector3 mSizeRandom;          // +0x14C
+    Vector3 mVelocity;            // +0x158
+    unsigned char mUnk164[0xC];   // +0x164
+    Vector3 mVelocityAdd;         // +0x170
+    Vector3 mVelocityScale;       // +0x17C
+    Vector3 mVelocityRandom;      // +0x188
+    Color mColor;                 // +0x194
+    unsigned char mUnk1A4[0x10];  // +0x1A4
+    Color mColorAdd;              // +0x1B4
+    Color mColorScale;            // +0x1C4
+    Color mColorRandom;           // +0x1D4
+    float mUnk1E4;                // +0x1E4: for Particle::mUnkCC
+    unsigned char mUnk1E8[4];     // +0x1E8
+    float mUnk1EC;                // +0x1EC
+    float mUnk1F0;                // +0x1F0
+    float mUnk1F4;                // +0x1F4
+    Vector3 mUnk1F8;              // +0x1F8: for Particle::mUnkD0
+    unsigned char mUnk204[0xC];   // +0x204
+    Vector3 mUnk210;              // +0x210
+    Vector3 mUnk21C;              // +0x21C
+    Vector3 mUnk228;              // +0x228
+    unsigned int mBlendType;      // +0x234: 1 to 5
+    int mUnk238;                  // +0x238: frames in which the particle follows the locator, negative for no end
+    float mAnimeSpeed;            // +0x23C: of the texture animation
+    int mGround;                  // +0x240: the particle falls to a ground
+    float mGravity;               // +0x244
+    float mGroundRadius;          // +0x248: of the particle
+    float mBounce;                // +0x24C
+    float mFriction;              // +0x250
+    float mRollSpeed;             // +0x254
+    float mGroundHeight;          // +0x258
+    unsigned int mUnk25C;         // +0x25C: 1: fewer particles in the distance (0x80230034)
+    float mUnk260;                // +0x260
+    float mUnk264;                // +0x264
+    float mUnk268;                // +0x268
+};
+
+// Curve of one value over the life of a particle (0x8023329C). The names are descriptive.
+struct EffectCurveKey {
+    float mTime;   // +0x00
+    float mValue;  // +0x04
+};
+struct EffectCurve {
+    unsigned int mNum;      // +0x00
+    EffectCurveKey* mKeys;  // +0x04
+};
+struct EffectCurves {
+    EffectCurve mCurves[22];
+};
+
 // Contents of the file, sizeof 0x44: cleared with memset by the constructor of LoadEffect. The name is descriptive.
 struct EffectSub {
-    unsigned int mUnk00[2];      // +0x00
+    unsigned int mParamNum;      // +0x00
+    EffectParam* mParams;        // +0x04
     unsigned int mCount;         // +0x08
     EffectEntry* mEntries;       // +0x0C
-    unsigned char mUnk10[0x24];  // +0x10
+    unsigned int mEfpNum;        // +0x10
+    unsigned int mUnk14;         // +0x14: pointer to elements of 0x110 bytes (0x802383D8)
+    unsigned int* mCurveFlags;   // +0x18: for each element, which values have a curve
+    EffectCurves* mCurves;       // +0x1C
+    unsigned int mUnk20;         // +0x20
+    unsigned int mUnk24;         // +0x24: pointer to elements of 0x68 bytes (0x80237CF0)
+    int* mParamEnabled;          // +0x28
+    int* mEfpEnabled;            // +0x2C
+    unsigned int* mFixedFlags;   // +0x30: for each element, which values do not change; 0 if there are none
     EffectResource* mResults;    // +0x34
     unsigned char mUnk38[0xC];   // +0x38
 };

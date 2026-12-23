@@ -427,7 +427,7 @@ void Em205Ogre::vfunc64() {
                                 atn::Vector3 position = gimmick->Slot19();
                                 position.y = gimmick->mPosition.y;
                                 atn::EffectManager::instance_->GroupClear(this, 0, 1);
-                                fn_80232B7C(this, 0);
+                                atn::eff::nbEffGroup(this, 0);
                                 atn::EffectManager::instance_->PlayEx(mUnk1514.get(), -1, 0, 0, &position, 0, 1.0f, 0,
                                                                       0, -1, 1);
                                 atn::SoundHandle sound =

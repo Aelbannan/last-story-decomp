@@ -65,6 +65,7 @@ public:
     Vector3 operator+(const Vector3& other) const { return Vector3(x + other.x, y + other.y, z + other.z); }
     Vector3 operator-(const Vector3& other) const { return Vector3(x - other.x, y - other.y, z - other.z); }
     bool operator==(const Vector3& other) const { return x == other.x && y == other.y && z == other.z; }
+    bool operator!=(const Vector3& other) const { return !(*this == other); }  // inlined in 0x8023193C
     Vector3 operator*(float scale) const { return Vector3(x * scale, y * scale, z * scale); }
     Vector3 operator/(float divisor) const {
         float scale = 1.0f / divisor;

@@ -53,7 +53,7 @@ inline void Em101LittleZesyaSecond::UpdateDash() {
     atn::Vector3 position = mPosition + fn_8014052C() * 120.0f * rate;
     BattleTask::instance_->Explode(this, skill, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     if (mUnk14C4 == 0) {
-        fn_80232B7C(0, 0);
+        atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mUnk1538, position, mRotation, 1.0f);
         mUnk14C4 = 1;
     }
@@ -75,7 +75,7 @@ inline void Em101LittleZesyaSecond::StartAttack() {
 }
 
 inline void Em101LittleZesyaSecond::PlayEfp(const atn::EfpFile& efp, int group) {
-    fn_80232B7C(this, group);
+    atn::eff::nbEffGroup(this, group);
     atn::EffectManager::instance_->PlayEfp(efp, &mModel, 1.0f);
 }
 

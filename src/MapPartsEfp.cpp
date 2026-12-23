@@ -41,7 +41,7 @@ void MapPartsEfp::LoopExecute() {
         if (mPlayed != 0) {
             return;
         }
-        fn_80232B7C(this, 0);
+        atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->mUnkB8 = 1;
         atn::EffectManager::instance_->PlayEfp(mEfp, mModel, 1.0f);
         atn::EffectManager::instance_->mUnkB8 = 0;
@@ -51,14 +51,14 @@ void MapPartsEfp::LoopExecute() {
         if (rand() % mRandomRange != 0) {
             return;
         }
-        fn_80232B7C(this, 0);
+        atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mEfp, mModel, 1.0f);
         break;
     case 2:
         if (atn::EffectManager::instance_->GroupCheck(this, 0) != 0) {
             return;
         }
-        fn_80232B7C(this, 0);
+        atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mEfp, mModel, 1.0f);
         break;
     default:

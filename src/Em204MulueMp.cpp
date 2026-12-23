@@ -513,7 +513,7 @@ void Em204MulueMp::vfunc63() {
                             StartMotion(320, 1, 1.0f);
                             atn::EffectManager::instance_->mUnkC4 = 1;
                             atn::EffectManager::instance_->mUnkC8 = 1;
-                            fn_80232B7C(this, 102);
+                            atn::eff::nbEffGroup(this, 102);
                             atn::EffectManager::instance_->PlayEfp(mUnk1530, &mModel, 1.0f);
                             atn::EffectManager::instance_->mUnkC4 = 0;
                             atn::EffectManager::instance_->mUnkC8 = 0;
@@ -900,7 +900,7 @@ void Em204MulueMp::vfunc57() {
         if (mUnk1434 > 0) {
             mUnk1434--;
             if (mUnk1434 == 30) {
-                fn_80232B7C(0, 0);
+                atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUnk153C, &mModel, 1.0f);
                 StopModelEfp(1);
             }
@@ -957,7 +957,7 @@ void Em204MulueMp::fn_802B6AF8(int arg) {
     StartMotion(320, 1, 1.0f);
     atn::EffectManager::instance_->mUnkC4 = 1;
     atn::EffectManager::instance_->mUnkC8 = 1;
-    fn_80232B7C(this, 102);
+    atn::eff::nbEffGroup(this, 102);
     atn::EffectManager::instance_->PlayEfp(mUnk1530, &mModel, 1.0f);
     atn::EffectManager::instance_->mUnkC4 = 0;
     atn::EffectManager::instance_->mUnkC8 = 0;

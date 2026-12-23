@@ -311,7 +311,7 @@ void Em310Gargoyle::DamagedSub(AttackInfo& info) {
             GameTask::instance_->SetLocalFlag(102, GameTask::instance_->GetLocalFlag(102) + 1);
             mModel.SetMotion(0, 51, 0.0f, 0, 0, 0.1f, 1);
             if (GameTask::instance_->GetLocalFlag(102) <= 3) {
-                fn_80232B7C(this, 100);
+                atn::eff::nbEffGroup(this, 100);
                 atn::EffectManager::instance_->PlayEfp(mUnk15D4, &mModel, 1.0f);
             }
         }

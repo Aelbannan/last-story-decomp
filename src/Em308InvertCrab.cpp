@@ -577,7 +577,7 @@ void Em308InvertCrab::fn_802F3BE8() {
     case 0:
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mUnk1590 = 1;
-            fn_80232B7C(this, 0);
+            atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mUnk1518, &mModel, 1.0f);
             mUnk1514 = atn::SE::Play(mNeedleChargeSE, mPosition, 1.0f, 0, -1);
             mModel.mUnk34C = 1;
@@ -799,7 +799,7 @@ void Em308InvertCrab::fn_802F58A0() {
         if (mUnk1434 > 0) {
             mUnk1434--;
             if (mUnk1434 == 29) {
-                fn_80232B7C(0, 0);
+                atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUnk15AC, &mModel, 1.0f);
                 StopModelEfp(1);
                 fn_800EB7A0();
@@ -820,7 +820,7 @@ void Em308InvertCrab::vfunc57() {
         if (mUnk1434 > 0) {
             mUnk1434--;
             if (mUnk1434 == 29) {
-                fn_80232B7C(0, 0);
+                atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUnk15AC, &mModel, 1.0f);
                 StopModelEfp(1);
                 fn_800EB7A0();
@@ -942,7 +942,7 @@ void Em308InvertCrab::fn_802F66CC() {
         position = mPosition;
         position.y -= 5.0f;
     }
-    fn_80232B7C(this, 0);
+    atn::eff::nbEffGroup(this, 0);
     atn::EffectManager::instance_->PlayEx(&mUnk15B8, &position, &player->mRotation, 1.0f);
     mUnk6B8 = lbl_807C7030;
 }

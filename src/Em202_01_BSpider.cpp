@@ -79,7 +79,7 @@ inline void Em202_01_BSpider::StartStun() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
-    fn_80232B7C(this, 200);
+    atn::eff::nbEffGroup(this, 200);
     atn::EffectManager::instance_->PlayEfp(mUnk1530, &mModel, 1.0f);
     BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
 }
@@ -334,7 +334,7 @@ void Em202_01_BSpider::fn_80271104() {
         case 0:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mUnk14D0 = 1;
-                fn_80232B7C(this, 0);
+                atn::eff::nbEffGroup(this, 0);
                 atn::EffectManager::instance_->PlayEfp(mUnk1518, &mModel, 1.0f);
                 mUnk153C = atn::SE::Play(NEEDLE_SE[0], mPosition, 1.0f, 0, -1);
                 mModel.mUnk34C = 1;
@@ -409,7 +409,7 @@ void Em202_01_BSpider::vfunc57() {
         if (mUnk1434 > 0) {
             mUnk1434--;
             if (mUnk1434 == 29) {
-                fn_80232B7C(0, 0);
+                atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUnk150C, &mModel, 1.0f);
                 StopModelEfp(1);
             }

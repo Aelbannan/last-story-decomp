@@ -110,7 +110,7 @@ inline void LastCocoonEgg::ReleaseChara() {
 }
 
 inline void LastCocoonEgg::PlayGuardEffect() {
-    fn_80232B7C(0, 0);
+    atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk1934, &mModel, 1.0f);
 }
 
@@ -531,7 +531,7 @@ void LastCocoonEgg::fn_80455638() {
                     effect->mMatrix.SetIdentity();
                     effect->mMatrix.SetTranslation(effect->mPosition);
                     effect->mUsed = 1;
-                    fn_80232B7C(effect, 0);
+                    atn::eff::nbEffGroup(effect, 0);
                     atn::EffectManager::instance_->PlayEx(&mUnk1994, -1, 5, &effect->mMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
                     atn::SE::Play("SE_EM206_024", mPosition, 1.0f, 0, -1);
                 }
@@ -571,7 +571,7 @@ void LastCocoonEgg::fn_80455638() {
 }
 
 void LastCocoonEgg::fn_80455D80() {
-    fn_80232B7C(this, 1000);
+    atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mUnk1928, &mModel, 1.0f);
     mUnk1920 = 1;
 }
@@ -650,7 +650,7 @@ void LastCocoonEgg::fn_804562E4() {
             mUnk14C0 = 0;
             mUnk14BC = 1;
             mUnk14CC = 0;
-            fn_80232B7C(this, 1001);
+            atn::eff::nbEffGroup(this, 1001);
             atn::EffectManager::instance_->PlayEfp(mUnk252C, &mModel, 1.0f);
         }
     } else if (mUnk14BC == 1) {
@@ -735,7 +735,7 @@ void LastCocoonEgg::fn_80456F04() {
 void LastCocoonEgg::fn_80456F94() {
     ResetAction(8);
     atn::EffectManager::instance_->GroupClear(this, 1000, 0);
-    fn_80232B7C(0, 0);
+    atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk1940, &mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
                                                atn::Vector3(0.0f, 0.0f, 0.0f), 1.0f);
     mUnk1980 = 1;

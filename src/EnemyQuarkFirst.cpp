@@ -89,7 +89,7 @@ inline bool EnemyQuarkFirst::FindWarpPosition() {
 
 inline void EnemyQuarkFirst::StartWarpEffect() {
     if (mActionMode == 10) {
-        fn_80232B7C(this, 0);
+        atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mUnk1528, &mModel, 1.0f);
     }
 }
@@ -711,7 +711,7 @@ void EnemyQuarkFirst::vfunc64() {
                     mSecond->fn_80344DF4();
                     mSecond->mPosition = mPosition;
                     mSecond->mRotation = mRotation;
-                    fn_80232B7C(&mUnk1534, 0);
+                    atn::eff::nbEffGroup(&mUnk1534, 0);
                     atn::EffectManager::instance_->PlayEfp(mUnk1534, &mModel, 1.0f);
                     atn::EffectManager::instance_->fn_8023A108(&mUnk1534, 0, 10);
                     atn::SE::Play("SE_DG040_105", 1.0f, 0, -1);

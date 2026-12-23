@@ -8,8 +8,12 @@
 #include "atn/Vector3.h"
 
 // Sets the key and group of the effects that the next Play calls create. The key can be any address: it is
-// only stored here and compared by EffectManager::GroupCheck and GroupClear. The name is unknown.
-extern "C" void fn_80232B7C(const void* key, int group);
+// only stored here and compared by EffectManager::GroupCheck and GroupClear.
+namespace atn {
+namespace eff {
+void nbEffGroup(const void* key, int group);  // 0x80232B7C
+}
+}  // namespace atn
 
 class Unk5590;
 
@@ -89,7 +93,7 @@ public:
 
     static EffectManager* GetInstance() { return instance_; }                // 0x800F7FA0
     void fn_80373084(int a) { mUnkE8 = a; }  // 0x80373084, weak function, name unknown
-    void fn_800F7FA8(const void* key, int group) { fn_80232B7C(key, group); }  // 0x800F7FA8
+    void fn_800F7FA8(const void* key, int group) { eff::nbEffGroup(key, group); }  // 0x800F7FA8
     // Weak functions in the game, the names are descriptive.
     void SetUnkD0(int a) { mUnkD0 = a; }  // 0x800F7F98
     void SetUnkB8(int a) { mUnkB8 = a; }  // 0x800F84D0

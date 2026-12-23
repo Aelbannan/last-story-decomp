@@ -515,7 +515,7 @@ void Protector::fn_805660E0() {
     }
     mEffect = 1;
     atn::EffectManager::instance_->GroupClear(this, 0, 1);
-    fn_80232B7C(this, 0);
+    atn::eff::nbEffGroup(this, 0);
     if (BattleTask::instance_ != 0) {
         atn::EffectManager::instance_->PlayEfp(BattleTask::instance_->mUnk3663C[no], &mOwner->mModel, lbl_807C7030,
                                                lbl_807C7030, 1.0f);

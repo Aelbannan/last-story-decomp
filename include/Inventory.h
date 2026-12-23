@@ -85,6 +85,9 @@ public:
 
     static void fn_80442F10();  // 0x80442F10: creates instance_
     static void fn_80442F68();  // 0x80442F68: deletes it
+    // Weak functions, the names are descriptive.
+    static Inventory* GetInstance() { return instance_; }              // 0x801D80B4
+    Equipment& GetEquipment(int no) { return mEquipment[no]; }         // 0x801D80A0
 
     int fn_8044386C();           // 0x8044386C: is mFile still loading
     void fn_804438E0(int id);    // 0x804438E0: makes the item the newest one
@@ -172,7 +175,6 @@ public:
 
     CharaStatus& GetStatus(int playerType) { return mStatus[playerType]; }  // 0x805282AC, name descriptive
 
-    static Inventory* GetInstance() { return instance_; }  // 0x801D80B4, name descriptive
     static Inventory* instance_;  // 0x8087F4F0
 
     ItemStruct mItems[ITEM_MAX];                  // +0x0000

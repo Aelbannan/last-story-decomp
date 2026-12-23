@@ -109,7 +109,7 @@ inline void LastCocoonQuadruped::StartAction13() {
     ResetAction(13);
     SetMotion(0x146, 0.0f, 1);
     mUnk15A8 = 0;
-    fn_80232B7C(this, 1000);
+    atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mUnk179C, &mModel, 1.0f);
 }
 
@@ -1212,7 +1212,7 @@ void LastCocoonQuadruped::fn_80466AE4() {
 void LastCocoonQuadruped::fn_80466B8C() {
     ResetAction(8);
     SetMotion(0x13F, 0.0f, 0);
-    fn_80232B7C(this, 101);
+    atn::eff::nbEffGroup(this, 101);
     atn::EffectManager::instance_->PlayEfp(mUnk1790, &mModel, 1.0f);
 }
 

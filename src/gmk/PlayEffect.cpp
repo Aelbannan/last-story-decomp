@@ -142,7 +142,7 @@ void PlayEffect::UpdateEffect(int mode) {
     if (mode == 0) {
         atn::EffectManager::instance_->mUnkB8 = 1;
     }
-    fn_80232B7C(this, 0);
+    atn::eff::nbEffGroup(this, 0);
     if (elem->mEff.mField00 != 0) {
         if (mModel != 0) {
             atn::EffectManager::instance_->PlayEx(&elem->mEff, -1, 4, mModel, 0, 0, 1.0f, 0, 0, -1, 1);

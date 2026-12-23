@@ -130,7 +130,7 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
         atn::EffectManager::instance_->mUnkB8 = 4;
         if (effect->GetType() == 2) {
             const atn::EffFile* eff = effect->GetEff();
-            fn_80232B7C(sequence, (int)action);
+            atn::eff::nbEffGroup(sequence, (int)action);
             if (matrix != 0) {
                 atn::EffectManager::instance_->PlayEx(eff, -1, 5, matrix, &offset, &rotation, scale, 0, param7 != 0, -1,
                                                       1);
@@ -139,7 +139,7 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
             }
         } else {
             const atn::EfpFile* efp = effect->GetEfp();
-            fn_80232B7C(sequence, (int)action);
+            atn::eff::nbEffGroup(sequence, (int)action);
             atn::EffectManager::instance_->PlayEfp(*efp, model, offset, rotation, scale);
         }
         atn::EffectManager::instance_->mUnkB8 = 0;

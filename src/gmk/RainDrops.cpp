@@ -50,7 +50,7 @@ void RainDrops::LoopExecute() {
     atn::EffectManager::instance_->GroupClear(this, mPrevState, 1);
     if (mEfps[mState].mField00 != 0) {
         atn::EffectManager::instance_->mUnkB8 = 1;
-        fn_80232B7C(this, mState);
+        atn::eff::nbEffGroup(this, mState);
         atn::EffectManager::instance_->PlayEfp(mEfps[mState], mPosition, mRotation, mScale.x);
         atn::EffectManager::instance_->mUnkB8 = 0;
     }

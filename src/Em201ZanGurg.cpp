@@ -55,7 +55,7 @@ inline void Em201ZanGurg::StartChant() {
     mUnk590 = BattleTask::instance_->GetHitId();
     StartMotion(325, 1);
     mUnkFB8 = 0.0f;
-    fn_80232B7C(this, 0);
+    atn::eff::nbEffGroup(this, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk16F8, &mModel, 1.0f);
 }
 

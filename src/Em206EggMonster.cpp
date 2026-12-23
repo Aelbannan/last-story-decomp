@@ -152,7 +152,7 @@ inline void Em206EggMonster::StartWeakPoint() {
     }
     mUnk1594 = 1;
     mUnk16BC = 1;
-    fn_80232B7C(this, 200);
+    atn::eff::nbEffGroup(this, 200);
     atn::EffectManager* manager = atn::EffectManager::instance_;
     manager->PlayEx(&mUnk16F4, -1, 5, &mUnk16C4, 0, 0, 1.0f, 0, 0, -1, 1);
 }
@@ -288,7 +288,7 @@ void Em206EggMonster::LoopExecute() {
                 Rotate(mUnk14F4, GetDirectionRotation(mUnk14DC));
                 Scale(mUnk14F4, sWebScale);
                 SetTranslation(mUnk14F4, start);
-                fn_80232B7C(this, 101);
+                atn::eff::nbEffGroup(this, 101);
                 atn::EffectManager::instance_->PlayEx(&mUnk156C, -1, 5, &mUnk14F4, 0, 0, 1.0f, 0, 0, -1, 1);
             }
             break;
@@ -932,7 +932,7 @@ void Em206EggMonster::fn_802C4858() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.025f, 1);
-    fn_80232B7C(this, 1000);
+    atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mUnk1578, &mModel, 1.0f);
     mUnk1528 = mUnk1584;
     atn::Vector3 direction = mUnk1528->mPosition - mPosition;
@@ -955,7 +955,7 @@ void Em206EggMonster::fn_802C4B70() {
     mUnk15B4 = 1;
     mUnk16BC = 0;
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
-    fn_80232B7C(0, 0);
+    atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk16A4, &mModel, 1.0f);
     GameCamera* camera = &GameTask::GetInstance()->mCamera;
     atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();

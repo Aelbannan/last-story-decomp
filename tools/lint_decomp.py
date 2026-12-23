@@ -202,13 +202,13 @@ _RE_ALLOC_OPERATOR = re.compile(
 
 # These methods take void*: their names in LastWorld_tools.rso contain it
 # (e.g. GroupClear__Q23atn13EffectManagerFPCviUi).
-# fn_80232B7C and fn_800F7FA8 have no known name. fn_80232B7C only stores its key, which is the key that GroupClear and
-# its siblings compare, and callers pass addresses of different types; fn_800F7FA8 forwards its key to fn_80232B7C.
+# fn_800F7FA8 has no known name. nbEffGroup only stores its key, which is the key that GroupClear and
+# its siblings compare, and callers pass addresses of different types; fn_800F7FA8 forwards its key to nbEffGroup.
 # fn_8023A184, fn_8023A108 and fn_8023A254 have no known name either; they compare the key with the same member (+0x08) as
 # GroupCheck and GroupClear, and set the color, the count and the speed of the effects found.
 _RSO_VOID_POINTER_METHODS = {
     "include/atn/EffectManager.h": re.compile(
-        r"\b(?:GroupCheck|GroupClear|GroupSetFlag|PlayEx|fn_80232B7C|fn_800F7FA8|"
+        r"\b(?:GroupCheck|GroupClear|GroupSetFlag|PlayEx|nbEffGroup|fn_800F7FA8|"
         r"fn_8023A184|fn_8023A108|fn_8023A254)\([^()]*(?:\)|,\s*$)"
     ),
     "include/atn/MemoryManager.h": re.compile(r"\bFree\([^()]*\);"),
@@ -242,6 +242,18 @@ _AREA_CALLBACK_LINES = {
     "src/Event/Manager.cpp": re.compile(r"^static void fn_80\w{6}\(MapPartsArea::Area\* area, void\* data\) \{\s*$"),
 }
 
+# The effect system under atn::EffectManager. LastWorld_tools.rso has the argument types of its interface:
+# nbEffGroup(const void*, int), EffectManager::GroupCheck(const void*, int) and PlayEx(const EffFile*, int, int,
+# const void*, ...). The first two take the key that marks the effects of one object and is only stored and compared.
+# PlayEx passes its argument unchanged to 0x8022FAC4, which stores it as the source of a Locator: a matrix, a vector or
+# a node, chosen by the type (0x8022D9D8).
+_EFFECT_POINTER_LINE = re.compile(
+    r"^(?:.*\b(?:Locator|SetKey|IsGroup|fn_8022FAC4|nbEffGroup|fn_80232B98|fn_80232BEC|fn_80232D04|fn_80232FF4|"
+    r"fn_802330A4|fn_80233158|fn_802331B0|fn_80233260)\([^()]*const void\* (?:key|source),.*|"
+    r"    const void\* (?:mKey|mSource);\s*|static const void\* sKey;\s*|extern \"C\" const void\* fn_80232B88\(\) \{\s*)$"
+)
+_EFFECT_POINTER_FILES = ("include/atn/EffSystem.h", "src/atn/EffSystem.cpp")
+
 
 def _code_rule_text(path: Path, code: str) -> str:
     """Drop the parts of a line that are exempt from CODE_RULES."""
@@ -258,6 +270,8 @@ def _code_rule_text(path: Path, code: str) -> str:
     for file, line in _RECORD_VOID_POINTERS.items():
         if path.as_posix().endswith(file) and line.match(code):
             return code.replace("const void*", "")
+    if path.as_posix().endswith(_EFFECT_POINTER_FILES) and _EFFECT_POINTER_LINE.match(code):
+        return code.replace("const void*", "", 1)
     for header, method in _RSO_VOID_POINTER_METHODS.items():
         if path.as_posix().endswith(header) and method.search(code):
             return re.sub(r"(?<=[(,])(\s*)(?:const )?void\s*\*\s*\w+", r"\1", code)

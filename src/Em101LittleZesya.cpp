@@ -105,7 +105,7 @@ inline void Em101LittleZesya::StartWarp() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
-    fn_80232B7C(this, 0x65);
+    atn::eff::nbEffGroup(this, 0x65);
     atn::EffectManager::instance_->PlayEfp(mUnk156C, &mModel, 1.0f);
 }
 
@@ -124,7 +124,7 @@ inline void Em101LittleZesya::StartAppear() {
         mPosition = mWaitPoint->mPosition;
         mRotation.y = mWaitPoint->mRotationY;
     }
-    fn_80232B7C(this, 0x65);
+    atn::eff::nbEffGroup(this, 0x65);
     atn::EffectManager::instance_->PlayEfp(mUnk156C, &mModel, 1.0f);
 }
 
@@ -134,7 +134,7 @@ inline void Em101LittleZesya::StartRecover() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
-    fn_80232B7C(this, 500);
+    atn::eff::nbEffGroup(this, 500);
     atn::EffectManager::instance_->PlayEfp(mUnk1578, &mModel, 1.0f);
 }
 
@@ -147,7 +147,7 @@ inline void Em101LittleZesya::StartShot() {
     if (mShootPoint != 0) {
         mPosition = mShootPoint->mPosition;
     }
-    fn_80232B7C(this, 0x66);
+    atn::eff::nbEffGroup(this, 0x66);
     atn::EffectManager::instance_->PlayEfp(mUnk1584, &mModel, 1.0f);
 }
 

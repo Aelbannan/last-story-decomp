@@ -379,7 +379,7 @@ void Em305VampireMp::GetSyncState(SyncState* state) {
 void Em305VampireMp::SetSyncState(const SyncState* state) {
     const VampireSyncState* vampireState = static_cast<const VampireSyncState*>(state);
     if (vampireState->mActionMode == 13 && mActionMode != 13) {
-        fn_80232B7C(0, 0);
+        atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mUnk1588, &mModel, 1.0f);
         if (lbl_8087F610 != 0) {
             fn_804DA490(lbl_8087F610, 4);
@@ -391,7 +391,7 @@ void Em305VampireMp::SetSyncState(const SyncState* state) {
         fn_804DA4A4(lbl_8087F610, 1);
     }
     if (vampireState->mActionMode == 15 && mActionMode != 15) {
-        fn_80232B7C(this, 100);
+        atn::eff::nbEffGroup(this, 100);
         atn::EffectManager::instance_->PlayEfp(mUnk1594, &mModel, 1.0f);
         BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
     }

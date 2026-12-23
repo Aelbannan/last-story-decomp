@@ -4,6 +4,8 @@
 
 #include "CosEditBase.h"
 #include "Inventory.h"
+#include "NewCampTask.h"
+#include "atn/Vector3.h"
 #include "atn/static_vector.h"
 #include "std/vector.h"
 
@@ -17,25 +19,32 @@ class D3Anime;
 class D3AnimeInstance;
 }  // namespace atn
 
+// Order in which the best equipment for a player is chosen, sizeof 0xF4 (0x80218BB4, 0x80218BC4). The first entry with
+// a difference decides. The names are descriptive.
+struct EquipPriority {
+    struct Entry {
+        int mKind;   // +0x00, 0: end of the list, 1 to 4: a value of ParamCommon, 6: a special effect
+        int mValue;  // +0x04, db::wp::SP::mUnk00
+    };
+
+    int mUnk00;          // +0x00
+    Entry mEntries[30];  // +0x04
+};
+
 // sizeof 0x1CA8. Creator 0x801CFD68, constructor 0x801CFDCC, destructor 0x801D09C0, vtable 0x807827A8.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class CosEditProtector : public CosEditBase {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk1C10;
-    struct Unk1C34;
-    struct Unk1C58;
-    struct Unk1C78 {
-        int mUnk00;  // no use found, size unknown
-    };
-    struct Unk1C84 {
-        int mUnk00;  // no use found, size unknown
-    };
-    struct Unk1C90 {
-        int mUnk00;  // no use found, size unknown
-    };
-    struct Unk1C9C {
-        int mUnk00;  // no use found, size unknown
+    // One line of the list of armor, sizeof 0x18, constructor 0x801D8C90. The names are descriptive.
+    struct ArmorItem {
+        ArmorItem() : mArmor(0), mNumber(-1), mCharaId(-1), mCanEquip(0) {}
+
+        const EquipParam* mArmor;  // +0x00
+        int mCategory;             // +0x04, EquipParam::mCategory
+        int mNumber;               // +0x08, EquipParam::mNumber
+        int mCharaId;              // +0x0C, the character that has it equipped, -1: nobody
+        int mCanEquip;             // +0x10
+        int mItemId;               // +0x14
     };
 
     // sizeof 0x08.
@@ -44,17 +53,7 @@ public:
         int mUnk04;  // +0x04
     };
 
-    // One item of a list, sizeof 0x18 (0x801E6EF0, 0x801E6FC8, 0x801E07A4).
-    struct UnkB4C {
-        const ParamCommon* mUnk00;  // +0x00, an ArmsParam in mUnkB4C (0x801E0830), an EquipParam in mUnkB34 (0x801DD26C)
-        int mUnk04;          // +0x04, id of the item
-        int mUnk08;          // +0x08
-        int mCharaId;        // +0x0C
-        int mUnk10;          // +0x10
-        int mUnk14;          // +0x14, slot of the equipment
-    };
-
-    // Icon of a color or an effect, sizeof 0x10.
+    // sizeof 0x10.
     struct UnkCF8 {
         UnkCF8() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0) {}
 
@@ -91,7 +90,7 @@ public:
     void fn_801D463C(LayoutPart* part, Unk108* boards, int kind, int no, int motion);  // 0x801D463C: layout of a board
     // 0x801D4E74: name and icon of an equipped item. slot: 0 and 1 weapons, 2 and 3 armor, less than 0 nothing.
     void fn_801D4E74(int playerType, atn::D2A_Task* task, int slot);
-    int fn_801D5420(int arg0, int arg1);  // 0x801D5420
+    int fn_801D5420(int playerType, int slot);  // 0x801D5420: can the weapon be changed
 
     // One step of the page, by mUnk7C.
     void fn_801D54C0();  // 0x801D54C0
@@ -126,11 +125,29 @@ public:
     void fn_801E07A4(int playerType, int slot);  // 0x801E07A4: fills mUnkB4C and mUnkB58
     void fn_801E6714();                          // 0x801E6714
     void fn_801E6B10();                          // 0x801E6B10
-    // Place the cursor on the equipped item.
-    void fn_801E6EF0(int playerType, int slot, int* cursor, int* scroll, int reset);  // 0x801E6EF0
-    void fn_801E6FC8(int playerType, int slot, int* cursor, int* scroll, int reset);  // 0x801E6FC8
     void fn_801E714C(int playerType, atn::D2A_Task* task);  // 0x801E714C: names and icons of the equipment
-    void fn_801E75F8(int playerType, CharaStatus* status, int arg2, LayoutPart* part);  // 0x801E75F8
+    void fn_801E75F8(int playerType, CharaStatus* status, int arg2, LayoutPart* part);  // 0x801E75F8: shows the values
+
+
+    // CosEditProtector3.cpp
+    // 0x801DC42C: equips an armor; returns 0 if nothing changed. The last two as for fn_801CF3C0.
+    int fn_801DC42C(int playerType, CharaTask* chara, const ArmorItem* item, int giveBack, int take);
+    void fn_801DC8C8(int playerType, int category, int number);
+    // Return the better one of two.
+    const EquipParam* fn_801DC9A4(const EquipPriority* priority, const EquipParam* a, const EquipParam* b);
+    const ArmsParam* fn_801DCBA8(const EquipPriority* priority, const ArmsParam* a, const ArmsParam* b);
+    // Return the best line that nobody has equipped, 0 if there is none (or nothing better than the current one).
+    WeaponItem* fn_801DCDAC(int playerType, int slot, int useCurrent);
+    ArmorItem* fn_801DCE88(int playerType, int category, int useCurrent);
+    void fn_801DCF60(int playerType, CharaTask* chara, int slot, int useCurrent);  // 0x801DCF60: best weapon
+    WeaponItem* fn_801DD12C(const NewCampTask::Member* member, int slot);  // 0x801DD12C: swaps with another member
+    // Move the cursor to the line of an equipped item, the second to a given line.
+    void fn_801E6EF0(int playerType, int category, int& cursor, int& top, int reset);
+    void fn_801E6FC8(int playerType, int slot, int& cursor, int& top, int reset);
+    void fn_801E7098(const WeaponItem& item, int slot, int& cursor, int& top);
+    // Show the skills of a weapon or an armor.
+    static void fn_801E7D78(atn::D3Anime* anime, const ArmsParam* weapon, int known);
+    static void fn_801E7EA8(atn::D3Anime* anime, const EquipParam* armor, int known);
 
     atn::D3Anime* mUnkACC;                         // +0xACC, data/d2anime/equip_select.d2a
     atn::D3Anime* mUnkAD0;                         // +0xAD0, data/d2anime/protector_list_parts.d2a
@@ -150,17 +167,12 @@ public:
     float mUnkB28;                                 // +0xB28, 0x801D0790
     atn::D2A_Task* mUnkB2C;                        // +0xB2C, /data/d2anime/equip_best.d2a
     atn::D2A_Task* mUnkB30;                        // +0xB30, /data/d2anime/equip_naked.d2a
-    std::vector<UnkB4C> mUnkB34[2];                // +0xB34, armor for the two slots
-    std::vector<UnkB4C> mUnkB4C;                   // +0xB4C, weapons
-    std::vector<UnkB4C> mUnkB58;                   // +0xB58, the same type (cleared together at 0x801E07C4)
-    int mUnkB64;                                   // +0xB64, 0x801DD1C8
-    int mUnkB68;                                   // +0xB68, 0x801DD1D8
-    int mUnkB6C;                                   // +0xB6C, 0x801DD1E4
-    int mUnkB70;                                   // +0xB70, 0x801DD1F4
-    int mUnkB74;                                   // +0xB74, 0x801DD1FC
-    int mUnkB78;                                   // +0xB78, 0x801DD200
-    int mUnkB7C;                                   // +0xB7C, 0x801CFE3C
-    int mUnkB80;                                   // +0xB80, 0x801CFE40
+    std::vector<ArmorItem> mUnkB34[2];             // +0xB34, array built at 0x801CFE10, armor by category
+    std::vector<WeaponItem> mUnkB4C;               // +0xB4C, destroyed at 0x801D0AE8, weapons
+    std::vector<WeaponItem> mUnkB58;               // +0xB58, destroyed at 0x801D0ABC, equipped weapons
+    WeaponItem mUnkB64;                            // +0xB64, 0x801DD1C8
+    int mUnkB7C;                                   // +0xB7C, order of the armor, 0: by value, 1: by name
+    int mUnkB80;                                   // +0xB80, order of the weapons
     atn::D2A_Task* mUnkB84;                        // +0xB84, /data/d2anime/camp_sort.d2a
     atn::D2A_TaskInstanceBase<32, 8>* mUnkB88;     // +0xB88, data/d2anime/equip_face.d2a
     int mUnkB8C;                                   // +0xB8C, 0x801D1C30
@@ -190,13 +202,13 @@ public:
     int mUnk1BC8;                                  // +0x1BC8, 0x801D015C
     int mUnk1BCC;                                  // +0x1BCC, 0x801D0160
     atn::static_vector<Unk1BD4, 7> mUnk1BD0;       // +0x1BD0, count and elements of 0x8 bytes
-    atn::static_vector<Unk1C10*, 8> mUnk1C0C;      // +0x1C0C, count and items, 0x801D0168; capacity up to the next known member
-    atn::static_vector<Unk1C34*, 8> mUnk1C30;      // +0x1C30, count and items, 0x801D016C; the capacity is inferred from the space up to +0x1C54
-    atn::static_vector<Unk1C58*, 8> mUnk1C54;      // +0x1C54, count and items, 0x801D0170; capacity up to the next known member
-    std::vector<Unk1C78> mUnk1C78;                 // +0x1C78, destroyed at 0x801D0A90, element type unknown
-    std::vector<Unk1C84> mUnk1C84;                 // +0x1C84, destroyed at 0x801D0A64, element type unknown
-    std::vector<Unk1C90> mUnk1C90;                 // +0x1C90, destroyed at 0x801D0A38, element type unknown
-    std::vector<Unk1C9C> mUnk1C9C;                 // +0x1C9C, destroyed at 0x801D0A0C, element type unknown
+    atn::static_vector<const NewCampTask::Member*, 8> mUnk1C0C;  // +0x1C0C, count and items, 0x801D0168; capacity up to the next known member
+    atn::static_vector<const NewCampTask::Member*, 8> mUnk1C30;  // +0x1C30, count and items, 0x801D016C; the capacity is inferred from the space up to +0x1C54
+    atn::static_vector<const NewCampTask::Member*, 8> mUnk1C54;  // +0x1C54, count and items, 0x801D0170; capacity up to the next known member
+    std::vector<ArmorItem> mUnk1C78;                // +0x1C78, destroyed at 0x801D0A90, armor (0x801D94D0)
+    std::vector<ArmorItem> mUnk1C84;                // +0x1C84, destroyed at 0x801D0A64, armor (0x801D94D0)
+    std::vector<ArmorItem> mUnk1C90;                // +0x1C90, destroyed at 0x801D0A38, armor (0x801D94D0)
+    std::vector<ArmorItem> mUnk1C9C;                // +0x1C9C, destroyed at 0x801D0A0C, armor (0x801D94D0)
 };
 
 #endif  // COSEDITPROTECTOR_H

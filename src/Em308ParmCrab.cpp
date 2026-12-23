@@ -138,7 +138,7 @@ void Em308ParmCrab::StartFreeze() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
-    fn_80232B7C(this, 200);
+    atn::eff::nbEffGroup(this, 200);
     atn::EffectManager::instance_->PlayEfp(mUnk1600, &mModel, 1.0f);
     BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
 }
@@ -559,7 +559,7 @@ void Em308ParmCrab::fn_802F97B8() {
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mUnk15CC = 1;
-            fn_80232B7C(this, 0);
+            atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mUnk1520, &mModel, 1.0f);
             mUnk151C = atn::SE::Play(mNeedleChargeSE, mPosition, 1.0f, 0, -1);
             mModel.mUnk34C = 1;
@@ -760,7 +760,7 @@ void Em308ParmCrab::vfunc57() {
         if (mUnk1434 > 0) {
             mUnk1434--;
             if (mUnk1434 == 29) {
-                fn_80232B7C(0, 0);
+                atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUnk15F4, &mModel, 1.0f);
                 StopModelEfp(1);
             }

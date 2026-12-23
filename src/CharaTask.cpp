@@ -4775,7 +4775,7 @@ void CharaTask::fn_8014C540() {
         atn::Color color = fn_800C122C(render, fn_80094F98(&mModel))->mUnk02C;
         const atn::EffFile* eff = ColliAttrManager::instance_->GetEff(mUnk634, 0);
         if (eff != 0) {
-            fn_80232B7C(&mUnkF20, 0);
+            atn::eff::nbEffGroup(&mUnkF20, 0);
             atn::EffectManager::instance_->PlayEx(eff, -1, 5, &mUnkF20, 0, 0, 1.0f, &color, 0, -1, 1);
             mUnk12A8_10 = 1;
         }
@@ -8988,7 +8988,7 @@ void CharaTask::PlayModelEfp() {
         play = play && mUnk12A7_20;
     }
     if (play) {
-        fn_80232B7C(mUnk121C.get(), 0);
+        atn::eff::nbEffGroup(mUnk121C.get(), 0);
         atn::EffectManager::instance_->mUnkB8 = 2;
         atn::EffectManager::instance_->PlayEfp(*mUnk121C, &mModel, 1.0f);
         atn::EffectManager::instance_->mUnkB8 = 0;

@@ -87,7 +87,7 @@ inline float Em301LShade::GetNearPlayerRate() const {
 }
 
 inline void Em301LShade::StartShades() {
-    fn_80232B7C(this, 11);
+    atn::eff::nbEffGroup(this, 11);
     atn::EffectManager::instance_->PlayEfp(mUnk1548, &mModel, 1.0f);
     SetAction(8);
     StartMotion(0x142, 0);
@@ -96,14 +96,14 @@ inline void Em301LShade::StartShades() {
 }
 
 inline void Em301LShade::StartDisappear() {
-    fn_80232B7C(this, 21);
+    atn::eff::nbEffGroup(this, 21);
     atn::EffectManager::instance_->PlayEfp(mUnk15D8, &mModel, 1.0f);
     SetAction(7);
 }
 
 inline void Em301LShade::StartAbsorb() {
     if (fn_802D6004()) {
-        fn_80232B7C(this, 13);
+        atn::eff::nbEffGroup(this, 13);
         atn::EffectManager::instance_->PlayEfp(mUnk1588, &mModel, 1.0f);
         SetAction(9);
         StartMotion(0x33, 1);
@@ -508,7 +508,7 @@ void Em301LShade::Damaged(AttackInfo& info, int a) {
             mUnk15E4 = 0;
             StopModelEfp(1);
             atn::EffectManager::instance_->GroupClear(mUnk15F0, 0, 1);
-            fn_80232B7C(mUnk15F0, 0);
+            atn::eff::nbEffGroup(mUnk15F0, 0);
             atn::EffectManager::instance_->PlayEfp(mUnk15F0[mUnk15E4], &mModel, 1.0f);
             mUnk15EC = 300;
             if (mHitMagicNotifyFlag.mUnk00 >= 0 && fn_805A49E8(mHitMagicNotifyFlag) == 0) {
@@ -521,7 +521,7 @@ void Em301LShade::Damaged(AttackInfo& info, int a) {
             mUnk15E4 = 1;
             StopModelEfp(1);
             atn::EffectManager::instance_->GroupClear(mUnk15F0, 0, 1);
-            fn_80232B7C(mUnk15F0, 0);
+            atn::eff::nbEffGroup(mUnk15F0, 0);
             atn::EffectManager::instance_->PlayEfp(mUnk15F0[mUnk15E4], &mModel, 1.0f);
             mUnk15EC = 300;
             if (mHitMagicNotifyFlag.mUnk00 >= 0 && fn_805A49E8(mHitMagicNotifyFlag) == 0) {
@@ -886,7 +886,7 @@ void Em301LShade::fn_802D4378() {
             mUnk153C = entry.mPosition;
         }
         mUnk153C += mUnk1620->fn_8014052C();
-        fn_80232B7C(this, 10);
+        atn::eff::nbEffGroup(this, 10);
         atn::EffectManager::instance_->PlayEfp(mUnk1554, mUnk153C, lbl_807C7030, 1.0f);
     }
     if (mUnk14E8 == 65) {
@@ -901,7 +901,7 @@ void Em301LShade::fn_802D4378() {
 void Em301LShade::fn_802D4628() {
     if (mUnk14E8 == 10) {
         mUnk1570 = GetModel()->GetNodeMatrix("head")->GetTranslation();
-        fn_80232B7C(this, 12);
+        atn::eff::nbEffGroup(this, 12);
         for (unsigned int i = 0; i < mUnk15AC.size(); i++) {
             mUnk15AC[i].mUnk10 = mUnk15AC[i].mUnk00->GetModel()->GetNodeMatrix("hips")->GetTranslation();
             mUnk15AC[i].mUnk04 = mUnk15AC[i].mUnk10;
@@ -910,7 +910,7 @@ void Em301LShade::fn_802D4628() {
         }
     }
     if (mUnk14E8 == 25) {
-        fn_80232B7C(this, 15);
+        atn::eff::nbEffGroup(this, 15);
         atn::EffectManager::instance_->PlayEfp(mUnk1594, &mModel, 1.0f);
     }
     if (mUnk14E8 > 20 && mUnk14E8 <= 90) {
@@ -987,7 +987,7 @@ void Em301LShade::fn_802D4E9C() {
 void Em301LShade::fn_802D5020() {
     if (mUnk14E8 == 55) {
         atn::Vector3 offset(0.0f, 13.0f * mScale.x, 0.0f);
-        fn_80232B7C(this, 101);
+        atn::eff::nbEffGroup(this, 101);
         atn::EffectManager::instance_->PlayEfp(mUnk1514, &mModel, offset, lbl_807C7030, 1.0f);
         wchar_t text[256];
         memset(text, 0, sizeof(text));
@@ -997,7 +997,7 @@ void Em301LShade::fn_802D5020() {
     }
     if (mUnk14E8 == 80) {
         for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
-            fn_80232B7C(player, 1000);
+            atn::eff::nbEffGroup(player, 1000);
             atn::EffectManager::instance_->PlayEfp(mUnk1520, &player->mModel, 1.0f);
         }
     }
@@ -1042,7 +1042,7 @@ void Em301LShade::vfunc57() {
 }
 
 void Em301LShade::fn_802D5674(int no) {
-    fn_80232B7C(this, 20);
+    atn::eff::nbEffGroup(this, 20);
     atn::EffectManager::instance_->PlayEfp(mUnk15CC, &mModel, 1.0f);
     SetAction(6);
     if (no >= (int)mAppearPoint.size()) {
@@ -1073,7 +1073,7 @@ void Em301LShade::fn_802D57B8() {
     SetControlMode(3);
     mModel.ClearMotion(0, 0.0f);
     StartMotion(0x2E, 0);
-    fn_80232B7C(this, 1000);
+    atn::eff::nbEffGroup(this, 1000);
     if (mBigShade != 0) {
         atn::EffectManager::instance_->PlayEfp(mUnk1614, &mModel, 1.0f);
     } else {
@@ -1211,7 +1211,7 @@ void Em301LShade::fn_802D67F8(int phase) {
         CharaTask* chara = charas[i];
         BattleTask::instance_->fn_80107850(&chara->mModel);
         BattleTask::instance_->fn_801077A8(&chara->mModel, &chara->mModel);
-        fn_80232B7C(chara, 1000);
+        atn::eff::nbEffGroup(chara, 1000);
         atn::EffectManager::instance_->PlayEfp(mUnk1520, &chara->mModel, 1.0f);
         chara->mUnk12A6_80 = 0;
         chara->fn_80176ACC();

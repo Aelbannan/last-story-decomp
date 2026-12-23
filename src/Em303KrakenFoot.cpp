@@ -662,7 +662,7 @@ void Em303KrakenFoot::fn_802E55B0(int type) {
     switch (type) {
     case 1:
         mModel.SetMotion(0, 47, 0.0f, 0, 0, 0.1f, 1);
-        fn_80232B7C(0, 0);
+        atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mUnk14F8, &mModel, 1.0f);
         break;
     case 2:

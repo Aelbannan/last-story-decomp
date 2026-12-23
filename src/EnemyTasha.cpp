@@ -1026,18 +1026,18 @@ void EnemyTasha::fn_8035ACF0(int actionMode) {
     case 11: {
         atn::Vector3 offset(0.0f, 0.0f, 10.0f);
         offset.fn_80011410(atn::EulerMatrix(mRotation));
-        fn_80232B7C(this, 1000);
+        atn::eff::nbEffGroup(this, 1000);
         atn::EffectManager::instance_->PlayEfp(mUnk164C, mPosition + offset, mRotation, 1.5f);
         break;
     }
     case 14:
-        fn_80232B7C(this, 5);
+        atn::eff::nbEffGroup(this, 5);
         atn::EffectManager::instance_->mUnkB8 = 2;
         atn::EffectManager::instance_->PlayEfp(mUnk1640, &mModel, 1.0f);
         atn::EffectManager::instance_->mUnkB8 = 0;
         break;
     case 17:
-        fn_80232B7C(this, 0);
+        atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mUnk1634, &mModel, 1.0f);
         break;
     }

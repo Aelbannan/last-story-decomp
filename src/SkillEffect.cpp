@@ -88,7 +88,7 @@ void SkillEffect::fn_8059A000(const atn::Vector3& position) {
     }
     const atn::EfpFile* effect = fn_800EFC64(mSkill->mUnkB0);
     if (effect != 0) {
-        fn_80232B7C(this, mSkill->mId);
+        atn::eff::nbEffGroup(this, mSkill->mId);
         atn::EffectManager::instance_->PlayEfp(*effect, position, lbl_807C7030, 1.0f);
     }
 }

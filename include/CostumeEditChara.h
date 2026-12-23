@@ -7,6 +7,8 @@
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 
+class CharaTask;
+
 namespace atn {
 template <int VAR_MAX, int TEXT_MAX>
 class D2A_TaskInstanceBase;
@@ -24,7 +26,7 @@ public:
     virtual void LoopExecute();   // slot 2, 0x801E8534
     virtual void Draw();          // slot 3, 0x801E8F9C
 
-    CharaTask* mUnk48;                          // +0x48, 0x801E814C, may be 0
+    CharaTask* mUnk48;                          // +0x48, 0x801E814C, may be 0, passed to 0x801DC42C
     int mUnk4C;                                 // +0x4C, 0x801E8104, type of the player
     atn::Matrix3x4 mUnk50;                      // +0x50, copied at 0x801E82E0
     atn::Vector3 mUnk80;                        // +0x80, 0x801E86D8

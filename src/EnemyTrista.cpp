@@ -53,7 +53,7 @@ ControlShingan::ControlShingan(CharaTask* owner, int time) : chr::ControlBase(ow
     mOwner->fn_801446F0();
     atn::SE::Play(sShinganSounds[0], mOwner->mPosition, 1.0f, 0, -1);
     EnemyTrista* trista = static_cast<EnemyTrista*>(mOwner);
-    fn_80232B7C(0, 0);
+    atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(trista->mUnk14F8, &trista->mModel, 1.0f);
 }
 
@@ -638,7 +638,7 @@ void EnemyTrista::fn_8035DC58(int enable, float time) {
     mUnk14E4 = time;
     if (enable) {
         if (!prev) {
-            fn_80232B7C(this, 5);
+            atn::eff::nbEffGroup(this, 5);
             atn::EffectManager::instance_->mUnkB8 = 2;
             atn::EffectManager::instance_->PlayEfp(mUnk1504, &mModel, 1.0f);
             atn::EffectManager::instance_->mUnkB8 = 0;
@@ -646,7 +646,7 @@ void EnemyTrista::fn_8035DC58(int enable, float time) {
         }
     } else if (prev) {
         atn::EffectManager::instance_->GroupClear(this, 5, 1);
-        fn_80232B7C(0, 0);
+        atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mUnk1510, &mModel, 1.0f);
         atn::SE::Play("SE_PC006_003", mPosition, 1.0f, 0, -1);
     }

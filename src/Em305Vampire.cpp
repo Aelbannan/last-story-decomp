@@ -509,7 +509,7 @@ void Em305Vampire::fn_802EAF68() {
             mModel.SetMotion(0, 0x140, 0.0f, 1, 0, 0.1f, 1);
             mUnk14F8 = 1;
             mUnk14FC = 0;
-            fn_80232B7C(this, 101);
+            atn::eff::nbEffGroup(this, 101);
             atn::EffectManager::instance_->PlayEfp(mUnk157C, &mModel, 1.0f);
         }
     } else if (mUnk14F8 == 1) {
@@ -707,7 +707,7 @@ void Em305Vampire::fn_802EBF40() {
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
     atn::EffectManager::instance_->GroupClear(this, 101, 1);
     StopModelEfp(0);
-    fn_80232B7C(0, 0);
+    atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk1588, &mModel, 1.0f);
     ChangeMusic(4, 0);
 }
@@ -738,7 +738,7 @@ void Em305Vampire::fn_802EC160() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
-    fn_80232B7C(this, 100);
+    atn::eff::nbEffGroup(this, 100);
     atn::EffectManager::instance_->PlayEfp(mUnk1594, &mModel, 1.0f);
     BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
 }

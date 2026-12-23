@@ -557,7 +557,7 @@ void Em202MothersSpider::vfunc95() {
         case 0:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mUnk14D8++;
-                fn_80232B7C(this, 100);
+                atn::eff::nbEffGroup(this, 100);
                 atn::EffectManager::instance_->PlayEfp(mUnk19B4, &mModel, 1.0f);
                 mUnk19C0 = atn::SE::Play("SE_EM202_008", mPosition, 1.0f, 0, -1);
                 mModel.mUnk34C = 1;

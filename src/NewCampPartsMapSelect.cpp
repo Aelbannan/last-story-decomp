@@ -1383,7 +1383,7 @@ void NewCampPartsMapSelect::fn_80521A04(int board) {
             if (param != 0 && param->mUnk18 != 0) {
                 atn::EffectManager::instance_->mUnkBC = 1;
                 atn::EffectManager::instance_->mUnkB8 = 6;
-                fn_80232B7C(this, 1);
+                atn::eff::nbEffGroup(this, 1);
                 atn::Vector3 rotation = mEffectRot[i];
                 atn::Vector3 position = param->mUnk18->GetInstance()->mMtx.GetTranslation();
                 if (i == 4) {

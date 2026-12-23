@@ -211,7 +211,7 @@ inline void LastCocoonImago::StartThrow() {
     ResetAction(11);
     SetControlMode(3);
     SetMotion(0x13F, 0, 1, 0.025f);
-    fn_80232B7C(this, 1000);
+    atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mUnk14F0, &mModel, 1.0f);
     SetAttribute(4);
     mUnk14FC = mUnk14B8;
@@ -519,7 +519,7 @@ void LastCocoonImago::Damaged(AttackInfo& info, int a) {
     if (info.mUnk40 == 1) {
         info.mUnk0C |= 0x80000000;
         info.mUnk0C &= ~8;
-        fn_80232B7C(0, 0);
+        atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mUnk196C, &mModel, 1.0f);
     }
     fn_80151448(info);
@@ -1013,7 +1013,7 @@ void LastCocoonImago::fn_8045D3A4() {
         (mUnk14BC == 4 && mModel.GetMotionFrame(0) > 170.0f) || (mUnk14BC == 5 && mModel.GetMotionFrame(0) > 190.0f) ||
         (mUnk14BC == 6 && mModel.GetMotionFrame(0) > 220.0f)) {
         mUnk14BC++;
-        fn_80232B7C(0, 0);
+        atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mUnk196C, &mModel, 1.0f);
         if (mUnk14BC % 2 == 0) {
             atn::SE::Play("SE_EM206_011", mPosition, 1.0f, 0, -1);

@@ -1009,7 +1009,7 @@ void Em203GreaterDaemonRedMp::fn_802A2070() {
             if (mActionMode == 2) {
                 mUnk14D8 = 2;
                 mPosition.y = 0.0f;
-                fn_80232B7C(0, 0);
+                atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUnk1668, mPosition, mRotation, 2.5f);
             } else {
                 mUnk14D8 = 1;

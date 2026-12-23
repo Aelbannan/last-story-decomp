@@ -475,7 +475,7 @@ void Em309GhoulSimple::vfunc64() {
                 } else if (mActionState == 1) {
                     if (mActionTimer > 30) {
                         mModel.SetMotion(0, 327, 0.0f, 0, 0, 0.1f, 1);
-                        fn_80232B7C(&mUnk152C, 0);
+                        atn::eff::nbEffGroup(&mUnk152C, 0);
                         atn::EffectManager::instance_->PlayEfp(mUnk152C, &mModel, 1.0f);
                         mActionState++;
                     }
@@ -615,7 +615,7 @@ void Em309GhoulSimple::vfunc64() {
                                 enemy->mAIData.mUnkC0 = 1;
                                 enemy->mUnk54C &= ~0x2000;
                                 enemy->StartAppear(position, direction);
-                                fn_80232B7C(&summon, i);
+                                atn::eff::nbEffGroup(&summon, i);
                                 atn::EffectManager::instance_->PlayEfp(mUnk163C, &enemy->mModel, 1.0f);
                             }
                         }

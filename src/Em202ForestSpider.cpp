@@ -588,17 +588,17 @@ void Em202ForestSpider::vfunc66() {
                     mUnk1538[index].mUnk04 = 1;
                     mUnk1538[index].mUnk88->fn_8015C0C0(this, mUnk1538[index].mUnk0C);
                     atn::SE::Play("SE_EM202_012", mUnk1538[index].mUnk28.GetTranslation(), 1.0f, 0, -1);
-                    fn_80232B7C(0, 0);
+                    atn::eff::nbEffGroup(0, 0);
                     atn::EffectManager::instance_->PlayEfp(mUnk1538[index].mUnkA4, 0,
                                                            mUnk1538[index].mUnk28.GetTranslation(),
                                                            atn::fn_80011034(mUnk1538[index].mUnk10), 1.0f);
-                    fn_80232B7C(&mUnk1538[index], 102);
+                    atn::eff::nbEffGroup(&mUnk1538[index], 102);
                     atn::EffectManager::instance_->PlayEfp(mUnk1538[index].mUnkC8, &mUnk1538[index].mUnk88->mModel, 1.0f);
-                    fn_80232B7C(&mUnk1538[index], 103);
+                    atn::eff::nbEffGroup(&mUnk1538[index], 103);
                     atn::EffectManager::instance_->PlayEfp(mUnk1538[index].mUnkD4, &mUnk1538[index].mUnk88->mModel, 1.0f);
                 } else {
                     fn_80278634(player, index, isTarget);
-                    fn_80232B7C(&mUnk1538[index], 100);
+                    atn::eff::nbEffGroup(&mUnk1538[index], 100);
                     atn::EffectManager::instance_->PlayEx(&mUnk1538[index].mUnk98, -1, 5, &mUnk1538[index].mUnk28, 0, 0,
                                                           1.0f, 0, 0, -1, 1);
                 }
@@ -773,7 +773,7 @@ void Em202ForestSpider::vfunc87() {
         mUnk18EC = 0;
         fn_80279054();
     }
-    fn_80232B7C(0, 0);
+    atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk1914, &mModel, 1.0f);
     StopModelEfp(1);
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
@@ -942,7 +942,7 @@ void Em202ForestSpider::vfunc89() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
-    fn_80232B7C(this, 200);
+    atn::eff::nbEffGroup(this, 200);
     atn::EffectManager::instance_->PlayEfp(mUnk192C, &mModel, 1.0f);
     BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
 }
@@ -989,7 +989,7 @@ void Em202ForestSpider::fn_80277BC0() {
                 atn::SE::Play(LEG_SE, entry.mPosition, 1.0f, 0, -1);
                 played = true;
             }
-            fn_80232B7C(0, 0);
+            atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEfp(mUnk1920, entry.mPosition, lbl_807C7030, 1.0f);
         }
     }
@@ -1106,7 +1106,7 @@ void Em202ForestSpider::fn_80278634(CharaTask* chara, int index, int isTarget) {
     thread->mUnk58.SetTranslation(start);
     thread->mUnk58.Rotate(rotation);
     thread->mUnk58.Scale(1.0f, 1.0f, scale);
-    fn_80232B7C(thread, 101);
+    atn::eff::nbEffGroup(thread, 101);
     atn::EffectManager::instance_->PlayEx(&thread->mUnkB0, -1, 5, &thread->mUnk58, 0, 0, 1.0f, 0, 0, -1, 1);
 }
 
@@ -1134,9 +1134,9 @@ void Em202ForestSpider::fn_802790A0(int index) {
             thread->mUnk88->fn_8015C6A0();
         }
         if (!thread->mUnk88->mUnk12AA_02) {
-            fn_80232B7C(0, 0);
+            atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEfp(thread->mUnkE0, &thread->mUnk88->mModel, 1.0f);
-            fn_80232B7C(0, 0);
+            atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEx(&thread->mUnkBC, -1, 5, &thread->mUnk58, 0, 0, 1.0f, 0, 0, -1, 1);
         }
     }

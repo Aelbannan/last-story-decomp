@@ -359,7 +359,7 @@ void Em005DoppelGanger::LoopExecute() {
                             mUnk1530.x -= mUnk153C;
                         }
                     }
-                    fn_80232B7C(&mUnk1530, 0);
+                    atn::eff::nbEffGroup(&mUnk1530, 0);
                     atn::EffectManager::instance_->PlayEfp(*efp, mUnk1530, lbl_807C7030, mUnk153C / 15.0f);
                     atn::EffectManager::instance_->GroupSetFlag(&mUnk1530, 0, 0x10);
                     atn::EffectManager::instance_->GroupSetFlag(&mUnk1530, 0, 8);
@@ -433,7 +433,7 @@ void Em005DoppelGanger::LoopExecute() {
                     ChangeAction(8);
                     StartMotion(490, 1, 1.0f);
                     if (mUnk14FC != 0) {
-                        fn_80232B7C(0, 0);
+                        atn::eff::nbEffGroup(0, 0);
                         atn::EffectManager::instance_->PlayEfp(mUnk14EC, &mUnk14FC->mModel, 1.0f);
                     }
                     mNextAction.mUnk00 = 0;
@@ -695,7 +695,7 @@ void Em005DoppelGanger::fn_80252E6C() {
                     ChangeAction(9);
                     StartMotion(322, 1, 1.0f);
                     if (mUnk14FC != 0) {
-                        fn_80232B7C(this, 100);
+                        atn::eff::nbEffGroup(this, 100);
                         atn::EffectManager::instance_->PlayEfp(mUnk14E0, &mUnk14FC->mModel, 1.0f);
                         atn::EffectManager::instance_->GroupSetFlag(this, 100, 0x10);
                         atn::EffectManager::instance_->GroupSetFlag(this, 100, 8);
@@ -755,7 +755,7 @@ void Em005DoppelGanger::vfunc58() {
         if (mUnk1434 > 0) {
             mUnk1434--;
             if (mUnk1434 == 29) {
-                fn_80232B7C(0, 0);
+                atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUnk14D4, &mModel, 1.0f);
             }
         } else {

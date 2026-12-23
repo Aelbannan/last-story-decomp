@@ -1290,14 +1290,14 @@ void CosEditProtector::VFunc11(int value) {
             fn_801CE5B0(2, 1);
             mUnkFC = 0;
             fn_801DD26C(fn_801CF334()->mUnk4C);
-            fn_801E6EF0(fn_801CF334()->mUnk4C, mUnk1E4, &mUnk80, &mUnk88, 1);
+            fn_801E6EF0(fn_801CF334()->mUnk4C, mUnk1E4, mUnk80, mUnk88, 1);
             fn_801E6714();
             break;
         case 3:
             fn_801CE5B0(3, 1);
             mUnkFC = 0;
             fn_801E07A4(fn_801CF334()->mUnk4C, mUnk1E4);
-            fn_801E6FC8(fn_801CF334()->mUnk4C, mUnk1E4, &mUnk80, &mUnk88, 1);
+            fn_801E6FC8(fn_801CF334()->mUnk4C, mUnk1E4, mUnk80, mUnk88, 1);
             fn_801E6B10();
             break;
         case 4:
@@ -1450,12 +1450,12 @@ void CosEditProtector::VFunc25() {
     switch (mUnk7C) {
         case 2:
             fn_801DD26C(fn_801CF334()->mUnk4C);
-            fn_801E6EF0(fn_801CF334()->mUnk4C, mUnk1E4, &mUnk80, &mUnk88, 1);
+            fn_801E6EF0(fn_801CF334()->mUnk4C, mUnk1E4, mUnk80, mUnk88, 1);
             fn_801E6714();
             break;
         case 3:
             fn_801E07A4(fn_801CF334()->mUnk4C, mUnk1E4);
-            fn_801E6FC8(fn_801CF334()->mUnk4C, mUnk1E4, &mUnk80, &mUnk88, 1);
+            fn_801E6FC8(fn_801CF334()->mUnk4C, mUnk1E4, mUnk80, mUnk88, 1);
             fn_801E6B10();
             break;
         case 5:
@@ -1484,8 +1484,8 @@ void CosEditProtector::VFunc27(int arg1, int arg2) {
     mUnk1E8 = arg2;
 }
 
-int CosEditProtector::fn_801D5420(int arg0, int arg1) {
-    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(917) && arg0 == 0 && arg1 == 0 &&
+int CosEditProtector::fn_801D5420(int playerType, int slot) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(917) && playerType == 0 && slot == 0 &&
         GameTask::instance_->GetGlobalFlag(918)) {
         return 0;
     }

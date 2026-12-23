@@ -105,6 +105,9 @@ public:
     void SetUnk12D4(atn::Vector3 value) { mUnk12D4 = value; }
     void SetUnk12E0(atn::Vector3 value) { mUnk12E0 = value; }
     bool fn_8052DED8() const { return mUnk11F8 != 1; }  // 0x8052DED8
+    // Weak functions, the names are descriptive.
+    int GetMemberNum() const { return mUnk1224.size(); }           // 0x801DA2F0
+    Member& GetMember(int index) { return mUnk1224[index]; }       // 0x801DA2F8
 
     OpenOption mUnk48;                // +0x48, constructed at 0x8052A920
     int mUnk5C;                       // +0x5C, 0x8052A928

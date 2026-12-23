@@ -822,7 +822,7 @@ void Em204Mulue::fn_802A820C() {
     if (mUnk14B8 == 0) {
         if (mUnk15E8 < 0.0f) {
             mUnk14B8 = 1;
-            fn_80232B7C(this, 101);
+            atn::eff::nbEffGroup(this, 101);
             atn::EffectManager::instance_->PlayEfp(mUnk14FC, &mModel, 1.0f);
             mUnk14C0 = 0;
         } else {
@@ -1172,7 +1172,7 @@ void Em204Mulue::vfunc57() {
         if (mUnk1434 > 0) {
             mUnk1434--;
             if (mUnk1434 == 30) {
-                fn_80232B7C(0, 0);
+                atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUnk1520, &mModel, 1.0f);
                 atn::SoundHandle sound = atn::SE::Play("SE_BTCOM_023", mPosition, 1.2f, 0, -1);
                 sound.SetPitch(0.5f, 0);
@@ -1306,7 +1306,7 @@ void Em204Mulue::fn_802AB5E8() {
     if (mUnk1648 > 0) {
         atn::EffectManager::instance_->mUnkC4 = 1;
         atn::EffectManager::instance_->mUnkC8 = 1;
-        fn_80232B7C(this, 102);
+        atn::eff::nbEffGroup(this, 102);
         atn::EffectManager::instance_->PlayEfp(mUnk1514, &mModel, 1.0f);
         atn::EffectManager::instance_->mUnkC4 = 0;
         atn::EffectManager::instance_->mUnkC8 = 0;
@@ -1327,7 +1327,7 @@ void Em204Mulue::fn_802AB794(int arg) {
     if (mUnk1648 > 0) {
         atn::EffectManager::instance_->mUnkC4 = 1;
         atn::EffectManager::instance_->mUnkC8 = 1;
-        fn_80232B7C(this, 102);
+        atn::eff::nbEffGroup(this, 102);
         atn::EffectManager::instance_->PlayEfp(mUnk1514, &mModel, 1.0f);
         atn::EffectManager::instance_->mUnkC4 = 0;
         atn::EffectManager::instance_->mUnkC8 = 0;
@@ -1350,7 +1350,7 @@ void Em204Mulue::fn_802AB97C() {
     mUnk590 = BattleTask::instance_->GetHitId();
     atn::EffectManager::instance_->GroupClear(this, 101, 0);
     atn::EffectManager::instance_->GroupClear(this, 102, 0);
-    fn_80232B7C(this, 103);
+    atn::eff::nbEffGroup(this, 103);
     atn::EffectManager::instance_->PlayEfp(mUnk1654, &mModel, atn::Vector3(0.0f, -8.0f, 0.0f), lbl_807C7030, 10.0f);
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -1358,7 +1358,7 @@ void Em204Mulue::fn_802AB97C() {
     mModel.SetMotion(0, 53, 0.0f, 0, 0, 0.03f, 1);
     mUnk14B8 = 0;
     GameTask::instance_->SetLocalFlag(80, 2);
-    fn_80232B7C(0, 0);
+    atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk152C, &mModel, 1.0f);
     wchar_t text[256];
     memset(text, 0, sizeof(text));

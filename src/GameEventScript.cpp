@@ -4484,7 +4484,7 @@ void GameEventScript::fn_803A4A7C(ExecResult& result, const gs::ScriptCommand* c
                 CharaTask** member = team->mUnk250;
                 for (int i = 0; i < team->mUnk24C; i++, member++) {
                     CharaTask* chara = *member;
-                    fn_80232B7C(chara, 9997);
+                    atn::eff::nbEffGroup(chara, 9997);
                     if (efp1 != 0) {
                         atn::EffectManager::instance_->PlayEfp(*efp1, &chara->mModel, 1.0f);
                     }
@@ -4510,7 +4510,7 @@ void GameEventScript::fn_803A4A7C(ExecResult& result, const gs::ScriptCommand* c
         if (chara != 0) {
             const atn::EfpFile* efp = fn_800EFBC4(com->mSkillId);
             if (efp != 0) {
-                fn_80232B7C(chara, 999);
+                atn::eff::nbEffGroup(chara, 999);
                 atn::EffectManager::instance_->PlayEfp(*efp, &chara->mModel, 1.0f);
             } else {
                 atn::EffectManager::instance_->GroupClear(chara, 999, 1);

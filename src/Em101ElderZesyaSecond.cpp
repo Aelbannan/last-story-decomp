@@ -214,7 +214,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
                     mUnk1554 = 1;
                     mUnk1558 = 0;
                     atn::EffectManager::instance_->mUnkB8 = 2;
-                    fn_80232B7C(this, 1001);
+                    atn::eff::nbEffGroup(this, 1001);
                     atn::EffectManager::instance_->PlayEfp(
                         mUnk155C, &mModel, 0, lbl_807C7030, lbl_807C7030, 1.0f,
                         atn::Color(mUnk15D4 == 0 ? atn::Color(0.0f, 1.0f, 0.35f, 1.0f)
@@ -259,7 +259,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
                         mModel.mMotionSets[0].mUnk20 = 1.0f;
                         mModel.SetMotionSpeed(0, 1.0f);
                         mModel.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
-                        fn_80232B7C(this, 0x65);
+                        atn::eff::nbEffGroup(this, 0x65);
                         atn::EffectManager::instance_->PlayEfp(mUnk1530, &mModel, 1.0f);
                     } else if (mUnk14D0 != 0) {
                         int index = 1;
@@ -456,7 +456,7 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
             mUnk14E4 = entry.mPosition;
         }
         mUnk14E4 += atn::Vector3(0.0f, 0.0f, 1.0f);
-        fn_80232B7C(this, 1000);
+        atn::eff::nbEffGroup(this, 1000);
         atn::EffectManager::instance_->PlayEfp(mUnk153C, mUnk14E4, mRotation, 1.0f);
         atn::SE::Play("SE_SP016_001_2", 1.0f, 0, -1);
     } else if ((float)__fabs(mModel.GetMotionFrame(0) - 62.0f) < FLT_EPSILON) {
@@ -481,7 +481,7 @@ void Em101ElderZesyaSecond::fn_8025C29C(int index) {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
     mUnkFB8 = 0.0f;
-    fn_80232B7C(this, 0);
+    atn::eff::nbEffGroup(this, 0);
     if (mUnk14E0 == 0) {
         atn::EffectManager::instance_->PlayEfp(mUnk1524, &mModel, 1.0f);
     } else {
@@ -505,7 +505,7 @@ void Em101ElderZesyaSecond::fn_8025C460() {
         mPosition = entry.mPosition;
     }
     mRotation.y = mUnk1514;
-    fn_80232B7C(this, 0x65);
+    atn::eff::nbEffGroup(this, 0x65);
     atn::EffectManager::instance_->PlayEfp(mUnk1530, &mModel, 1.0f);
 }
 
@@ -513,7 +513,7 @@ void Em101ElderZesyaSecond::fn_8025C624() {
     mUnk1554 = 0;
     atn::EffectManager::instance_->GroupClear(this, 1001, 0);
     atn::EffectManager::instance_->GroupClear(this, 1002, 0);
-    fn_80232B7C(0, 0);
+    atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk1574, &mModel, 1.0f);
     atn::SE::Play(sBarrierSounds[1], mPosition, 1.0f, 0, -1);
     GameTask::instance_->SetShake(5, 1.0f, 2.0f);

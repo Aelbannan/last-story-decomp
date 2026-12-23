@@ -978,7 +978,7 @@ void Em203GreaterDaemon::fn_8028CFE0() {
         }
         if (mModel.GetMotionFrame(0) >= 32.0f && mModel.GetMotionFrame(0) < 33.0f) {
             atn::Vector3 offset(0.0f, 0.0f, 30.0f);
-            fn_80232B7C(this, 0);
+            atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::GetInstance()->PlayEfp(mUnk15B8, &mModel, offset, lbl_807C7030, 2.0f);
         }
         if (mModel.GetMotionFrame(0) >= 212.0f && mModel.GetMotionFrame(0) < 213.0f) {
@@ -1041,7 +1041,7 @@ void Em203GreaterDaemon::fn_8028D5C8() {
             param.mUnk14 = mLaserID->mUnk5C;
             param.mUnk10 = atn::math::DegreeToRadian(mLimitAngle);
             BattleTask::GetInstance()->Throw(mArganan, mAbsorbSkill, position, direction, &param, 4, 0, 0.0f, 1.0f);
-            fn_80232B7C(0, 0);
+            atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::GetInstance()->PlayEfp(mUnk1634, &mArganan->mModel, 1.0f);
             mUnk162C++;
         }
@@ -1220,7 +1220,7 @@ void Em203GreaterDaemon::fn_8028F1D0() {
             mModel.SetUnk20(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x14F, 0.0f, 0, 0, 0.1f, 1);
-            fn_80232B7C(this, 1000);
+            atn::eff::nbEffGroup(this, 1000);
             atn::EffectManager::GetInstance()->PlayEfp(mUnk155C, &mModel, 1.0f);
         }
     } else {
@@ -1407,7 +1407,7 @@ void Em203GreaterDaemon::fn_8029055C() {
     mModel.SetUnk20(0, 1.0f);
     mModel.SetMotionSpeed(0, 0.8f);
     mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
-    fn_80232B7C(0, 0);
+    atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::GetInstance()->PlayEfp(mUnk1574, mPosition, mRotation, 1.0f);
 }
 
@@ -1524,7 +1524,7 @@ void Em203GreaterDaemon::fn_802915F4(CharaTask* chara, int no, bool attack) {
     mUnk1674[no].mUnk3C.Rotate(rotation);
     mUnk1674[no].mUnk3C.Scale(1.0f, 1.0f, length);
     // The key is not a task here, any address is taken.
-    fn_80232B7C(mUnk1674, 0);
+    atn::eff::nbEffGroup(mUnk1674, 0);
     if (attack) {
         atn::EffectManager::GetInstance()->PlayEx(&mUnk1944.mUnk0C, -1, 5, &mUnk1674[no].mUnk0C, 0, 0, 1.0f, 0, 0, -1, 1);
     } else {
@@ -1572,7 +1572,7 @@ void Em203GreaterDaemon::fn_802921F8() {
         if (vfunc55()) {
             if (mUnk1674[i].mUnk6C == 0) {
                 atn::EffectManager::GetInstance()->mUnkD0 = 1;
-                fn_80232B7C(&mUnk1674[i], 0);
+                atn::eff::nbEffGroup(&mUnk1674[i], 0);
                 atn::EffectManager::GetInstance()->PlayEx(&mUnk195C.mUnk00, -1, 5, &mUnk1674[i].mUnk3C, 0, 0, 1.0f, 0, 0, -1,
                                                       1);
                 atn::EffectManager::GetInstance()->PlayEx(&mUnk195C.mUnk0C, -1, 5, &mUnk1674[i].mUnk0C, 0, 0, 2.0f, 0, 0, -1,

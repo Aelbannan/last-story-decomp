@@ -225,7 +225,7 @@ inline void Em316LastLaser::StartFall() {
     mUnk14FC = Config::instance_->GetGravity() * atn::RenderConfig::instance_->GetFrameStep() * 1.5f;
     fn_800EB7A0();
     atn::EffectManager::instance_->GroupClear(this, 101, 0);
-    fn_80232B7C(this, 102);
+    atn::eff::nbEffGroup(this, 102);
     atn::EffectManager::instance_->PlayEfp(mUnk15A4, &mModel, 1.0f);
     mLaserTrace.mActive = 0;
 }
@@ -265,7 +265,7 @@ inline void Em316LastLaser::EndLaser() {
     fn_8031D27C();
     mActionMode = 9;
     SetControlMode(3);
-    fn_80232B7C(this, 102);
+    atn::eff::nbEffGroup(this, 102);
     atn::EffectManager::instance_->PlayEfp(mUnk15A4, &mModel, 1.0f);
     mLaserTrace.mActive = 0;
     mUnk1530 = rand() % 90 + 15;
@@ -384,7 +384,7 @@ void LaserTrace::fn_8031E078(const atn::Vector3& position) {
     line->mMatrix.Scale(1.0f, 1.0f, line->mLength / 10.0f);
     mLines.push_back(line);
     if (mLineEffect != 0) {
-        fn_80232B7C(line, 0);
+        atn::eff::nbEffGroup(line, 0);
         atn::EffectManager::instance_->PlayEx(mLineEffect, -1, 5, &line->mMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
     }
 }

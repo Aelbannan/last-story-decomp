@@ -7,6 +7,7 @@
 #include "atn/MindowsScopePtr.h"
 #include "atn/static_vector.h"
 
+class CharaTask;
 class CostumeEditChara;
 struct ArmsParam;
 struct EquipParam;
@@ -40,6 +41,16 @@ public:
         Unk8* mUnk08;  // +0x08, 0x801CD29C
     };
 
+    // One line of the list of weapons, sizeof 0x18 (0x801E07A4). The names are descriptive.
+    struct WeaponItem {
+        const ArmsParam* mWeapon;  // +0x00
+        int mItemId;               // +0x04
+        int mLostIndex;            // +0x08, for Inventory::fn_8044D490, -1: it is no lost item (0x801CF5B4)
+        int mCharaId;              // +0x0C, the character that has it equipped, -1: nobody
+        int mCanEquip;             // +0x10
+        int mSlot;                 // +0x14, where it is equipped
+    };
+
     explicit CosEditBase(NewCampTask* parent);
     virtual ~CosEditBase();                            // slot 0, 0x801CD184
     virtual void LoopExecute();                        // slot 2, 0x801CD210
@@ -61,8 +72,15 @@ public:
     void fn_801CE518();                                       // 0x801CE518: deletes the characters
     void fn_801CE5B0(int kind, int isMove);                   // 0x801CE5B0: changes mUnk1E8
     CostumeEditChara* fn_801CF334();                          // 0x801CF334: the one that belongs to mUnk104
-    ArmsParam* fn_801CFA5C(int playerType, int slot);         // 0x801CFA5C: weapon of a member
-    EquipParam* fn_801CFAA8(int playerType, int slot);        // 0x801CFAA8: armor of a member
+
+    // Dresses the character: number of an armor, kind of the motion. The other arguments are unknown.
+    void fn_801CEA98(int playerType, CharaTask* chara, int category, int number, int arg5, int arg6, int hide,
+                     int arg8);                                   // 0x801CEA98
+    // Equips a weapon. giveBack: the old one goes back to the inventory; take: the new one comes from it.
+    int fn_801CF3C0(int playerType, CharaTask* chara, const WeaponItem* item, int slot, int giveBack,
+                    int take);                                    // 0x801CF3C0
+    const ArmsParam* fn_801CFA5C(int playerType, int slot);       // 0x801CFA5C, the equipped weapon or 0
+    const EquipParam* fn_801CFAA8(int playerType, int category);  // 0x801CFAA8, the equipped armor or 0
 
     CostumeEditChara* mUnkD4;                 // +0xD4, 0x801CCE9C
     CostumeEditChara* mUnkD8;                 // +0xD8, 0x801CCEA0

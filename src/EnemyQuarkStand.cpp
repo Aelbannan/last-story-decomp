@@ -714,7 +714,7 @@ void EnemyQuarkStand::fn_803494AC() {
         if (mModel.GetMotionNo(0) == 321) {
             mUnk14B4++;
             fn_803524AC(363, 0, 1.0f);
-            fn_80232B7C(this, 1002);
+            atn::eff::nbEffGroup(this, 1002);
             atn::EffectManager::instance_->PlayEfp(mUnk16C0, &mModel, 1.0f);
             mUnk14B8 = 0;
         }
@@ -723,7 +723,7 @@ void EnemyQuarkStand::fn_803494AC() {
             mUnk14B4++;
             mModel.SetMotion(0, 365, 0.0f, 0, 0, 0.1f, 1);
             atn::EffectManager::instance_->GroupClear(this, 1002, 0);
-            fn_80232B7C(this, 1001);
+            atn::eff::nbEffGroup(this, 1001);
             atn::EffectManager::instance_->PlayEfp(mUnk16CC, &mModel, 1.0f);
         }
         mPosition.y = MIN(90.0f, 5.0f + mPosition.y);
@@ -1007,7 +1007,7 @@ void EnemyQuarkStand::fn_8034C714() {
             position.y += 30.0f;
             mUnk1660 = atn::TransMatrix(position);
             mUnk1660.Scale(0.1f, 0.1f, 0.1f);
-            fn_80232B7C(this, 1007);
+            atn::eff::nbEffGroup(this, 1007);
             atn::EffectManager::instance_->PlayEx(&mUnk17D8, -1, 5, &mUnk1660, 0, 0, 1.0f, 0, 0, -1, 1);
             atn::SE::Play("SE_EM211_028", 1.0f, 0, -1);
         }
@@ -1227,7 +1227,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
             mUnk14B4++;
             mUnk14B8 = 0;
             mModel.SetMotionSpeed(0, 0.2f);
-            fn_80232B7C(this, 1006);
+            atn::eff::nbEffGroup(this, 1006);
             atn::EffectManager::instance_->PlayEfp(mUnk1690, &mModel, 1.0f);
             PlayerTask* player = PlayerManager::GetInstance()->fn_8000DCF4();
             BattleTask::GetInstance()->Explode(player, db::GetSkill(1920), BattleTask::GetInstance()->GetHitId(),
@@ -1329,7 +1329,7 @@ void EnemyQuarkStand::fn_8034F53C() {
     fn_8034F384();
     SetControlMode(3);
     mActionMode = 6;
-    fn_80232B7C(this, 1000);
+    atn::eff::nbEffGroup(this, 1000);
     fn_803524AC(327, 0, 1.0f);
     atn::EffectManager::instance_->PlayEfp(mUnk1630, &mModel, lbl_807C7030, lbl_807C7030, 1.0f);
     atn::Vector3 target = mUnk14B0->mModel.GetNodeMatrix("spine")->GetTranslation();
@@ -1435,7 +1435,7 @@ void EnemyQuarkStand::fn_80350BF0() {
     if (atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, 0x80000000, 0, 0)) {
         mUnk17F0 = !mUnk17F0;
     }
-    fn_80232B7C(&mUnk16A8, 0);
+    atn::eff::nbEffGroup(&mUnk16A8, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk16A8, &mModel, 1.0f);
     atn::EffectManager::instance_->fn_8023A108(&mUnk16A8, 0, 5);
 }
@@ -1471,7 +1471,7 @@ void EnemyQuarkStand::fn_80351480(int isShort) {
     atn::Vector3 target = mUnk14B0->GetPosition() + direction * distance;
     target.y = mUnk160C.y;
     SetWay(target);
-    fn_80232B7C(&mUnk16B4, 0);
+    atn::eff::nbEffGroup(&mUnk16B4, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk16B4, &mModel, 1.0f);
     atn::EffectManager::instance_->fn_8023A254(&mUnk16B4, 0, mModel.GetMotionSpeed(0));
 }
@@ -1597,7 +1597,7 @@ void EnemyQuarkStand::fn_803526A8() {
             thunder->mUnk0C -= atn::RenderConfig::instance_->GetFrameStep();
             if (thunder->mUnk0C <= 20.0f && !thunder->mUnk10) {
                 thunder->mUnk10 = 1;
-                fn_80232B7C(&mUnk1CAC, thunder->mUnk11);
+                atn::eff::nbEffGroup(&mUnk1CAC, thunder->mUnk11);
                 atn::EffectManager::instance_->PlayEfp(mUnk1CAC, thunder->mUnk00, lbl_807C7030, 1.0f);
             }
             if (thunder->mUnk0C <= 0.0f) {
@@ -1813,7 +1813,7 @@ void EnemyQuarkStand::PlayModelEfp() {
     mModel.fn_8009373C("op_01_horn_l", 0);
     mModel.fn_8009373C("op_01_hornlight_l", 0);
     atn::EffectManager::instance_->mUnkB8 = 2;
-    fn_80232B7C(mUnk121C.get(), 0);
+    atn::eff::nbEffGroup(mUnk121C.get(), 0);
     atn::EffectManager::instance_->PlayEfp(*mUnk121C, &mModel, 1.0f);
     atn::EffectManager::instance_->PlayEfp(mUnk1618, &mModel, 1.0f);
     atn::EffectManager::instance_->mUnkB8 = 0;

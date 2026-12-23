@@ -855,7 +855,7 @@ void Em309Ghoul::fn_80300AD8() {
     if (mUnk12A5_40) {
         GameTask::instance_->SetLocalFlag(0xA7, 1);
     }
-    fn_80232B7C(this, 0x190);
+    atn::eff::nbEffGroup(this, 0x190);
     atn::EffectManager::instance_->PlayEfp(mUnk15A0, &mModel, 1.0f);
 }
 
@@ -878,7 +878,7 @@ void Em309Ghoul::fn_80300DF4() {
     mUnk15C4 = false;
     GameTask::instance_->SetLocalFlag(0xA4, 1);
     GameTask::instance_->SetLocalFlag(0xA5, 1);
-    fn_80232B7C(this, 0x190);
+    atn::eff::nbEffGroup(this, 0x190);
     atn::EffectManager::instance_->PlayEfp(mUnk15A0, &mModel, 1.0f);
 }
 
@@ -928,7 +928,7 @@ void Em309Ghoul::vfunc57() {
             if (mUnk1434 == 60) {
                 atn::EffectManager::instance_->GroupClear(this, 0x12C, 1);
                 if (db::GetSkill(4002) != 0) {
-                    fn_80232B7C(0, 0);
+                    atn::eff::nbEffGroup(0, 0);
                     atn::EffectManager::instance_->PlayEfp(mUnk1534, &mModel, 1.0f);
                     atn::SE::Play("SE_EM309_001", mPosition, 1.0f, 0, -1);
                     BattleTask::instance_->GetHitId();
@@ -948,13 +948,13 @@ void Em309Ghoul::vfunc57() {
         if (mUnk15B0 > 0) {
             mUnk15B0--;
             if (mUnk15B0 == 0) {
-                fn_80232B7C(this, 0x12C);
+                atn::eff::nbEffGroup(this, 0x12C);
                 atn::EffectManager::instance_->PlayEfp(mUnk1528, &mModel, 1.0f);
             }
         }
         if (mUnk1684) {
             if (mModel.GetMotionFrame(0) >= 16.0f && mModel.GetMotionFrame(0) < 17.0f) {
-                fn_80232B7C(this, 0x12D);
+                atn::eff::nbEffGroup(this, 0x12D);
                 atn::EffectManager::instance_->PlayEfp(mUnk157C, mPosition, lbl_807C7030, 1.0f);
             }
         } else {
@@ -1026,9 +1026,9 @@ void Em309Ghoul::fn_80301DDC() {
             mModel.SetUnk20(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 327, 0.0f, 0, 0, 0.1f, 1);
-            fn_80232B7C(this, 0x12E);
+            atn::eff::nbEffGroup(this, 0x12E);
             atn::EffectManager::instance_->PlayEfp(mUnk1540, &mModel, 1.0f);
-            fn_80232B7C(this, 0x140);
+            atn::eff::nbEffGroup(this, 0x140);
             atn::EffectManager::instance_->PlayEfp(mUnk1558, &mModel, 1.0f);
             wchar_t text[0x100];
             memset(text, 0, sizeof(text));
@@ -1105,7 +1105,7 @@ void Em309Ghoul::fn_803026F0() {
             battle->Explode(this, db::GetSkill(1612), battle->GetHitId(), mPosition + direction * mUnk14F4, mRotation,
                             0.0f, 0, 30, -1, -1, 1.0f);
             atn::EffectManager::instance_->GroupClear(this, mUnk15B4, 0);
-            fn_80232B7C(this, ++mUnk15B4);
+            atn::eff::nbEffGroup(this, ++mUnk15B4);
             atn::EffectManager::instance_->PlayEfp(mUnk1558, mPosition + direction * mUnk14F4, mRotation, 1.0f);
         }
     }
@@ -1316,7 +1316,7 @@ void Em309Ghoul::fn_80302F94() {
         mPosition.y += 16.0f;
         fn_803010BC();
         atn::EffectManager::instance_->GroupClear(this, 0x190, 1);
-        fn_80232B7C(this, 0x130);
+        atn::eff::nbEffGroup(this, 0x130);
         atn::EffectManager::instance_->PlayEfp(mUnk1564, mUnk1614->GetCurrentModel(), 1.0f);
         GameTask::instance_->SetLocalFlag(0xA4, 0);
     }
@@ -1427,7 +1427,7 @@ void Em309Ghoul::fn_80304718() {
                 mModel.SetUnk20(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 334, 0.0f, 1, 0, 0.1f, 1);
-                fn_80232B7C(this, 0x131);
+                atn::eff::nbEffGroup(this, 0x131);
                 atn::EffectManager::instance_->PlayEfp(mUnk1570, mUnk1614->GetCurrentModel(), 1.0f);
                 return;
             }
@@ -1456,7 +1456,7 @@ void Em309Ghoul::fn_80304718() {
         }
         if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) < 20.0f) {
             atn::EffectManager::instance_->GroupClear(this, 0x131, 1);
-            fn_80232B7C(this, 0x132);
+            atn::eff::nbEffGroup(this, 0x132);
             atn::EffectManager::instance_->PlayEfp(mUnk157C, mUnk1614->GetCurrentModel(), 1.0f);
             fn_8017A300(db::GetCharaParam("em_dg010Boss"));
             fn_8014C540();

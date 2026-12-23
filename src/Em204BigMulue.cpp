@@ -1019,11 +1019,11 @@ void Em204BigMulue::fn_802B17AC(float distance, float frame, float speed) {
 void Em204BigMulue::fn_802B19EC(int mode) {
     switch (mode) {
         case 12:
-            fn_80232B7C(this, 1000);
+            atn::eff::nbEffGroup(this, 1000);
             atn::EffectManager::instance_->PlayEfp(mUnk1A54, &mModel, 1.0f);
             break;
         case 2:
-            fn_80232B7C(0, 0);
+            atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEfp(mUnk1A78, &mModel, 1.0f);
             break;
     }

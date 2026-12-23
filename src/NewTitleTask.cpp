@@ -481,7 +481,7 @@ void NewTitleTask::fn_80533BE0(int state) {
     switch (state) {
         case STATE_LOGO:
             mUnk3E8 = &mUnk348;
-            fn_80232B7C(this, 0);
+            atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mUnk290, 0, 1.0f);
             mUnk2C0 = 0;
             mUnk48->SetTimer(0.0f);
@@ -668,7 +668,7 @@ void NewTitleTask::LoopExecute() {
                 mUnk258->MeltTask();
                 mUnk6EC.Restore();
                 atn::EffectManager::instance_->GroupClear(this, 0, 0);
-                fn_80232B7C(this, 1);
+                atn::eff::nbEffGroup(this, 1);
                 atn::EffectManager::instance_->PlayEfp(mUnk29C, 0, 1.0f);
             } else {
                 mUnk4C->MeltTask();

@@ -292,12 +292,12 @@ void ChaseManager::LoopExecute() {
                 if (atn::EffectManager::instance_->GroupCheck(this, 0)) {
                     StopDirectionEff();
                 }
-                fn_80232B7C(0, 0);
+                atn::eff::nbEffGroup(0, 0);
                 PlayDirectionEff(mUnk12C[mDirectionType], mUnk174);
                 mEffFrame = 0.0f;
             }
         } else if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
-            fn_80232B7C(this, 0);
+            atn::eff::nbEffGroup(this, 0);
             if (mDirectionType != 0) {
                 PlayDirectionEff(mUnkFC[mDirectionType], mUnk144);
             }

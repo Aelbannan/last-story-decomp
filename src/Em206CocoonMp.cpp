@@ -120,7 +120,7 @@ void Em206CocoonMp::StartDead() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 0.5f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.025f, 1);
-    fn_80232B7C(0, 0);
+    atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk191C, &mModel, 1.0f);
     mUnk574 = lbl_807C7030;
     GameTask::instance_->SetLocalFlag(0x65, 1);

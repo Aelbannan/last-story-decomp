@@ -138,7 +138,7 @@ int LandMine::ScriptTrigger(ScriptParam* param) {
         if (mHasModel != 0 && mWaitEfp.mField00 != 0 && atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
             atn::EffectManager::instance_->mUnkB8 = 1;
-            fn_80232B7C(this, 0);
+            atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mWaitEfp, &mModel, 1.0f);
             atn::EffectManager::instance_->mUnkB8 = 0;
         }

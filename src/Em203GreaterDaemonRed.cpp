@@ -897,7 +897,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
                 GameTask::instance_->SetLocalFlag(151, 1);
             }
         } else if (mModel.GetMotionFrame(0) >= 32.0f && mModel.GetMotionFrame(0) < 33.0f) {
-            fn_80232B7C(this, 1002);
+            atn::eff::nbEffGroup(this, 1002);
             atn::EffectManager::instance_->PlayEfp(mUnk15BC, &mModel, atn::Vector3(0.0f, 0.0f, 30.0f), lbl_807C7030, 2.0f);
         } else if (mModel.GetMotionFrame(0) >= 47.0f && mModel.GetMotionFrame(0) < 48.0f) {
             wchar_t text[256];
@@ -905,7 +905,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
             atn::swprintf(text, lbl_8087F1E4->GetText(108), mUnk60->mName);
             BattleTask::instance_->fn_80109828(text);
             atn::EffectManager::instance_->GroupClear(this, 1002, 1);
-            fn_80232B7C(this, 1002);
+            atn::eff::nbEffGroup(this, 1002);
             atn::EffectManager::instance_->PlayEfp(mUnk15C8, &mModel, 1.0f);
             fn_8029BE7C();
             for (int i = 0; i < 32; i++) {
@@ -969,7 +969,7 @@ void Em203GreaterDaemonRed::fn_8029795C() {
                     pos.z += step * z;
                     bolt.mPosition = pos;
                     bolt.mTime = mUnk15E0;
-                    fn_80232B7C(this, 1000 + mUnk15D4.size() - 1);
+                    atn::eff::nbEffGroup(this, 1000 + mUnk15D4.size() - 1);
                     atn::EffectManager::instance_->PlayEfp(mUnk15E4, mUnk15D4[mUnk15D4.size() - 1].mPosition, mRotation, 1.0f);
                     atn::SE::Play("SE_SP016_001", 1.0f, 0, -1);
                 }

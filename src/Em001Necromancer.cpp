@@ -528,7 +528,7 @@ void Em001Necromancer::fn_8024675C(int skillNo) {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 102, 0.0f, 1, 0, 0.1f, 1);
     mUnkFB8 = 0.0f;
-    fn_80232B7C(this, 0);
+    atn::eff::nbEffGroup(this, 0);
     if (mUnk152C == 2) {
         atn::EffectManager::instance_->PlayEfp(mUnk1584, &mModel, 1.0f);
     } else {
@@ -557,7 +557,7 @@ void Em001Necromancer::fn_80246914(atn::Vector3 direction) {
 void Em001Necromancer::fn_80246C30(int a) {
     ChangeAction(10);
     StartMotion(490, 0, 0.1f);
-    fn_80232B7C(this, 101);
+    atn::eff::nbEffGroup(this, 101);
     atn::EffectManager::instance_->PlayEfp(mUnk1590, &mModel, 1.0f);
     if (mStatus.GetHPRate() < 0.5f) {
         for (unsigned int i = 0; i < mUnk14E8.size(); i++) {
@@ -605,7 +605,7 @@ void Em001Necromancer::fn_80246E48() {
         mPosition = entry.mPosition;
     }
     mRotation.y = mUnk1568;
-    fn_80232B7C(this, 101);
+    atn::eff::nbEffGroup(this, 101);
     atn::EffectManager::instance_->PlayEfp(mUnk1590, &mModel, 1.0f);
 }
 
@@ -674,7 +674,7 @@ void Em001Necromancer::fn_80247258() {
             chara->Update();
             chara->mAIData.mUnkC0 = 1;
             chara->StartAppear(position, rotation);
-            fn_80232B7C(0, 0);
+            atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEfp(mUnk159C, &chara->mModel, 1.0f);
             if (first == 0) {
                 first = chara;

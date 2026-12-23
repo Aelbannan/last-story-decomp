@@ -824,7 +824,7 @@ inline void EnemyJill::StartAbsorb() {
     SetAction(16);
     mUnk12A7_20 = 0;
     fn_80161570(0x143, 1, 0, -1.0f, -1.0f);
-    fn_80232B7C(this, 1000);
+    atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mUnk17A4, &mModel, 1.0f);
 }
 
@@ -927,7 +927,7 @@ void EnemyJill::fn_803333BC() {
     SetAction(18);
     mUnk12A7_20 = 0;
     fn_80161570(0x140, 0, 0, -1.0f, -1.0f);
-    fn_80232B7C(this, 1000);
+    atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mUnk17A4, &mModel, 1.0f);
 }
 

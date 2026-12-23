@@ -356,13 +356,13 @@ void Em209SmallGolem::DamagedSub(AttackInfo& info) {
 void Em209SmallGolem::PlayModelEfp() {
     if (!mUnk12A5_04) {
         if (mUnk121C) {
-            fn_80232B7C(mUnk121C.get(), 0);
+            atn::eff::nbEffGroup(mUnk121C.get(), 0);
             atn::EffectManager::instance_->mUnkB8 = 2;
             atn::EffectManager::instance_->PlayEfp(*mUnk121C, &mModel, 1.0f);
             atn::EffectManager::instance_->mUnkB8 = 0;
         }
         if (mUnk648 != 0) {
-            fn_80232B7C(&mUnk1534, 0);
+            atn::eff::nbEffGroup(&mUnk1534, 0);
             atn::EffectManager::instance_->mUnkB8 = 2;
             atn::EffectManager::instance_->PlayEfp(mUnk1534, &mUnk648->mModel, 1.0f);
             atn::EffectManager::instance_->mUnkB8 = 0;

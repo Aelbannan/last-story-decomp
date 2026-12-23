@@ -44,6 +44,13 @@ public:
         m[2][3] = translation.z;
     }
 
+    // Inlined in 0x802301EC, where all three values are read before the first is written; the name is descriptive.
+    void SetTranslation(float x, float y, float z) {
+        m[0][3] = x;
+        m[1][3] = y;
+        m[2][3] = z;
+    }
+
     void SetIdentity() {
         m[2][3] = 0.0f;
         m[2][1] = 0.0f;
