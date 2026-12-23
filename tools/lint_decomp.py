@@ -363,6 +363,23 @@ _LIBRARY_OVERRIDE_LINES = {
     "include/boost/detail/sp_counted_base.h": re.compile(r"^\s*virtual void\* get_deleter\("),
 }
 
+# Nintendo's Wi-Fi libraries DWC and NHTTP and the network library below them, C code of the SDK ("RVL_SDK - DWC" at
+# 0x807BCDA0). Their allocators, thread function, send buffers and the user parameters of their callbacks are void*, and
+# GameSpy's own headers (gp.h, gt2.h, qr2.h, sb_serverbrowsing.h) fix the types of the callbacks that DWC passes to them.
+_WIFI_LIBRARY_FILES = re.compile(
+    r"(?:^|/)(?:src|include)/(?:dwc/\w+|dwc_lanmatch|revoex/(?:NHTTP\w*|d_nhttp|net_\w+))\.[ch]$"
+)
+_RE_VOID_POINTER = re.compile(r"\bvoid\s*\*")
+# Single lines of them.
+_WIFI_LIBRARY_LINES = {
+    # The bus clock among the OS globals (OS_BUS_CLOCK of the SDK, whose header conflicts with the types of GameSpy).
+    "include/dwc/dwc_common.h": re.compile(r"^#define DWC_BUS_CLOCK \(\*\(const u32\*\)0x800000F8\)\s*$"),
+    # No arithmetic: an index passed as the user parameter, and the results of allocators.
+    "src/dwc/dwc_friend.c": re.compile(r"^\s*\(GPCallback\)fn_806AD8F0, \(void\*\)sControl->mIndex\);\s*$"),
+    "src/revoex/NHTTP_bgnend.c": re.compile(r"^\s*stack = \(u8\*\)libContext->bgnEndInfo\.alloc\(0x2000, 8\);\s*$"),
+    "src/revoex/NHTTP_request.c": re.compile(r"^\s*fn_8069C7BC\(\(char\*\)request->response, sizeof\(NHTTPResponse\)\);\s*$"),
+}
+
 
 # These fill an array of matrices, one per bone or vertex group: the count is a parameter and the loop stores to each
 # element (0x8009A0F8, 0x8009A490, 0x8009A504, 0x80090834, 0x800908FC, 0x800909B0). Nothing is returned through the pointer.
@@ -390,6 +407,11 @@ def _code_rule_text(path: Path, code: str) -> str:
         return ""
     if re.match(r"^\s*(?:inline\s+)?void\s*\*?\s*operator\s+(?:new|delete)\b[^{}]*[;{]?\s*$", code):
         return _RE_ALLOC_OPERATOR.sub("", code)
+    for file, line in _WIFI_LIBRARY_LINES.items():
+        if path.as_posix().endswith(file) and line.match(code):
+            return ""
+    if _WIFI_LIBRARY_FILES.search(path.as_posix()):
+        return _RE_VOID_POINTER.sub("", code)
     for file, line in _BYTE_STEP_LINES.items():
         if path.as_posix().endswith(file) and line.match(code):
             return ""

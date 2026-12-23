@@ -999,11 +999,28 @@ config.libs.append({
 })
 config.libs.append({
     "lib": "dwc",
-    "mw_version": "Wii/1.5",
-    "cflags": cflags_base,
+    "mw_version": "Wii/1.3",  # "<< RVL_SDK - DWC \\trelease build: ... (0x4302_172) >>" in the game
+    "cflags": [*cflags_gamespy, "-func_align 16"],
     "progress_category": "sdk",
     "objects": [
         Object(NonMatching, "dwc_lanmatch.c"),
+        Object(NonMatching, "dwc/dwc_memfunc.c"),
+        Object(Matching, "dwc/dwc_console.c"),
+        Object(NonMatching, "dwc/dwc_hash.c"),
+        Object(NonMatching, "dwc/dwc_common.c"),
+        Object(NonMatching, "dwc/dwc_friend.c"),
+        Object(NonMatching, "dwc/dwc_login.c"),
+        Object(NonMatching, "dwc/dwc_main.c"),
+        Object(NonMatching, "dwc/dwc_match.c"),
+        Object(Matching, "dwc/dwc_queue.c"),
+        Object(NonMatching, "dwc/dwc_transport.c"),
+        Object(Matching, "dwc/unk_806CF030.c"),
+        Object(NonMatching, "dwc/dwc_account.c"),
+        Object(NonMatching, "dwc/dwc_auth_interface.c"),
+        Object(NonMatching, "dwc/dwc_gamestats.c"),
+        Object(Matching, "dwc/dwc_prof.c"),
+        Object(Matching, "dwc/dwc_ranksession.c"),
+        Object(NonMatching, "dwc/dwc_ranking.c"),
     ],
 })
 config.libs.append({
@@ -1013,6 +1030,38 @@ config.libs.append({
     "progress_category": "sdk",
     "objects": [
         Object(NonMatching, "ncdsystem.c"),
+    ],
+})
+config.libs.append({
+    "lib": "revoex_net",
+    "mw_version": "GC/3.0a5.2",
+    "cflags": [*cflags_rvl_sdk, "-lang=c99", "-ipa file", "-inline noauto"],
+    "progress_category": "sdk",
+    "objects": [
+        Object(NonMatching, "revoex/net_startup.c"),
+        Object(NonMatching, "revoex/net_mem.c"),
+        Object(NonMatching, "revoex/net_md5.c"),
+        Object(NonMatching, "revoex/net_aes.c"),
+    ],
+})
+config.libs.append({
+    "lib": "revoex_nhttp",
+    "mw_version": "GC/3.0a5.2",
+    "cflags": [*cflags_rvl_sdk, "-lang=c99"],
+    "progress_category": "sdk",
+    "objects": [
+        Object(NonMatching, "revoex/NHTTP_bgnend.c"),
+        Object(NonMatching, "revoex/NHTTP_field.c"),
+        Object(NonMatching, "revoex/NHTTP_list.c"),
+        Object(NonMatching, "revoex/NHTTP_os_RVL.c"),
+        Object(NonMatching, "revoex/NHTTP_request.c"),
+        Object(NonMatching, "revoex/NHTTP_string.c"),
+        Object(NonMatching, "revoex/NHTTP_send.c"),
+        Object(NonMatching, "revoex/NHTTP_session.c"),
+        Object(NonMatching, "revoex/NHTTP_thread.c"),
+        Object(NonMatching, "revoex/d_nhttp.c"),
+        Object(NonMatching, "revoex/NHTTP_connection.c"),
+        Object(NonMatching, "revoex/NWC24UserId.c"),
     ],
 })
 config.libs.append({

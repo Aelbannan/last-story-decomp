@@ -1,0 +1,190 @@
+#include "dwc/dwc_prof.h"
+
+#include "dwc/dwc_auth_interface.h"
+#include "dwc/dwc_common.h"
+
+#include <revolution/OS.h>
+#include <string.h>
+#include <wchar.h>
+
+#define WORD_MAX 50
+#define CHARACTER_MAX 500
+#define DEFAULT_TIMEOUT 30000 // ms
+
+// Codes of the authentication server and of this check
+#define RESULT_NETWORK_ERROR -20100
+#define RESULT_NO_RETURN_CODE -20101
+#define ERROR_BASE -33000
+#define ERROR_TIMEOUT -33010
+#define ERROR_SERVER -33020
+#define ERROR_CONSOLE -33030
+
+#define MSEC_TO_TICKS(msec) ((msec) * (DWC_BUS_CLOCK / 4 / 1000))
+
+typedef struct ProfControl {
+    /* 0x00 */ int mWordNum;
+    /* 0x04 */ wchar_t* mText; // the words, with a tab between them
+    /* 0x08 */ u8* mResults;
+    /* 0x0C */ int* mBadWordNum;
+    /* 0x10 */ s64 mEndTime;
+    /* 0x18 */ BOOL mIsAborted;
+    /* 0x20 */ u64 mWordMask; // one bit for each word that is not empty
+    /* 0x28 */ int mEmptyWordNum;
+} ProfControl;
+
+static ProfControl sControl;
+
+BOOL fn_806D42F0(const wchar_t** words, int wordNum, const void* unused, int timeout, u8* results, int* badWordNum,
+                 char region) {
+    int length;
+    int position;
+    int i;
+    int j;
+    wchar_t* text;
+    BOOL result;
+
+    memset(&sControl, 0, sizeof(sControl));
+    sControl.mIsAborted = FALSE;
+    sControl.mWordNum = wordNum;
+    sControl.mResults = results;
+    sControl.mBadWordNum = badWordNum;
+
+    if (words == NULL || wordNum <= 0 || wordNum > WORD_MAX || results == NULL || badWordNum == NULL) {
+        return FALSE;
+    }
+
+    length = 0;
+    for (i = 0; i < wordNum; i++) {
+        if (wcslen(words[i]) != 0) {
+            length += wcslen(words[i]) + 1;
+            sControl.mWordMask |= 1ULL << i;
+        } else {
+            sControl.mEmptyWordNum++;
+        }
+    }
+    if (length > 0) {
+        length--;
+    }
+
+    if (length > CHARACTER_MAX) {
+        fn_806A76B0(DWC_AUTH, "too many characters %d(> 500)\n", length);
+        return FALSE;
+    }
+    if (sControl.mWordMask == 0) {
+        return TRUE;
+    }
+
+    text = sControl.mText = fn_806A72E0(0, (length + 1) * sizeof(wchar_t));
+    if (text == NULL) {
+        return FALSE;
+    }
+
+    position = 0;
+    for (j = 0; j < wordNum; j++) {
+        if (sControl.mWordMask & (1ULL << j)) {
+            wcscpy(&text[position], words[j]);
+            position += wcslen(words[j]);
+            if (position >= length) {
+                break;
+            }
+            text[position++] = L'\t';
+        }
+    }
+
+    result = fn_806D0B40(sControl.mText, length * sizeof(wchar_t), region, fn_806A72E0, fn_806A7400);
+    if (result == TRUE) {
+        if (timeout <= 0) {
+            sControl.mEndTime = OSGetTime() + MSEC_TO_TICKS(DEFAULT_TIMEOUT);
+        } else {
+            sControl.mEndTime = OSGetTime() + MSEC_TO_TICKS(timeout);
+        }
+    } else {
+        fn_806A7400(0, sControl.mText, 0);
+        sControl.mText = NULL;
+    }
+
+    return result;
+}
+
+int fn_806D45D0(void) {
+    int state;
+
+    if (sControl.mText == NULL) {
+        return DWC_PROF_STATE_IDLE;
+    }
+
+    if (sControl.mWordMask == 0) {
+        int i;
+
+        fn_806A76B0(DWC_AUTH, " all words are empty. profcheck successed unconditionally\n");
+        memset(sControl.mResults, 0, sControl.mWordNum);
+        *sControl.mBadWordNum = 0;
+        for (i = 0; i < sControl.mWordNum; i++) {
+            sControl.mResults[i] = 0;
+        }
+        state = DWC_PROF_STATE_SUCCESS;
+    } else if (fn_806D1590()) {
+        DWCProfResult* answer;
+
+        fn_806A76B0(DWC_AUTH, " Auth completed\n");
+        answer = fn_806D16B0();
+        if (fn_806D15E0()) {
+            fn_806A76B0(DWC_AUTH, " profcheck successed\n");
+            memset(sControl.mResults, 0, sControl.mWordNum);
+            *sControl.mBadWordNum = 0;
+            if (sControl.mWordNum - sControl.mEmptyWordNum != strlen(answer->mWords)) {
+                fn_806A7130(17, ERROR_SERVER);
+                state = DWC_PROF_STATE_ERROR;
+            } else {
+                int emptyNum = 0;
+                int i;
+
+                for (i = 0; i < sControl.mWordNum; i++) {
+                    if (!(sControl.mWordMask & (1ULL << i))) {
+                        sControl.mResults[i] = 0;
+                        emptyNum++;
+                    } else if (answer->mWords[i - emptyNum] == '0') {
+                        sControl.mResults[i] = 0;
+                    } else {
+                        sControl.mResults[i] = 1;
+                        (*sControl.mBadWordNum)++;
+                    }
+                }
+                state = DWC_PROF_STATE_SUCCESS;
+            }
+        } else {
+            int code = fn_806D1600();
+
+            fn_806A76B0(DWC_AUTH, " profcheck failed (%d)\n", code);
+            if (answer->mError == TRUE) {
+                fn_806A7130(18, ERROR_TIMEOUT);
+            } else if ((code >= -23999 && code <= -23000) || code == RESULT_NO_RETURN_CODE) {
+                fn_806A7130(18, ERROR_SERVER);
+            } else if ((code >= -29999 && code <= -29000) || code == RESULT_NETWORK_ERROR) {
+                fn_806A7130(18, ERROR_CONSOLE);
+            } else {
+                fn_806A7130(17, code % 1000 + ERROR_BASE);
+            }
+            state = DWC_PROF_STATE_ERROR;
+        }
+    } else if (sControl.mEndTime > 0 && OSGetTime() > sControl.mEndTime && !sControl.mIsAborted) {
+        fn_806A76B0(DWC_AUTH, "timeout hit\n");
+        sControl.mIsAborted = TRUE;
+        fn_806D0C30();
+        fn_806A7130(18, ERROR_TIMEOUT);
+        state = DWC_PROF_STATE_ERROR;
+    } else {
+        fn_806D0EA0();
+        return DWC_PROF_STATE_BUSY;
+    }
+
+    if (sControl.mText != NULL) {
+        fn_806A7400(0, sControl.mText, 0);
+    }
+    sControl.mText = NULL;
+    return state;
+}
+
+BOOL fn_806D4950(const wchar_t** words, int wordNum, const void* unused, int timeout, u8* results, int* badWordNum) {
+    return fn_806D42F0(words, wordNum, unused, timeout, results, badWordNum, OSGetAppGamename()[3]);
+}

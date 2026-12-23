@@ -1,0 +1,914 @@
+#include "revoex/NHTTPPrivate.h"
+
+// Requests, the received header and the sockets of the NHTTP library. The name of the file is descriptive;
+// no border between the parts is proven.
+
+// Socket library, no names are known.
+int fn_806A37F4(int domain, int type, int protocol);
+int fn_806A39B8(int socket);
+int fn_806A3B44(int socket, const NHTTPSocketAddress* address);
+int fn_806A3D50(int socket, char* buffer, int size, int flags);
+int fn_806A3D9C(int socket, const char* data, int size, int flags);
+int fn_806A3EF0(int socket, int how);
+int fn_806A4914(const char* host, const char* service, const NHTTPAddressInfo* hints, NHTTPAddressInfo** result);
+void fn_806A4BF8(NHTTPAddressInfo* info);
+int fn_806A4C5C(int socket, int level, int option, const int* value, int size);
+u16 SOHtoNs(u16 value);
+
+int SSLNew(u32 verifyOption, const char* host);
+int SSLConnect(int ssl, int socket);
+int SSLDoHandshake(int ssl);
+int SSLRead(int ssl, char* buffer, int size);
+int SSLWrite(int ssl, const char* data, int size);
+int SSLShutdown(int ssl);
+int fn_806A5844(int ssl, const u8* certificate, int certificateSize, const u8* key, int keySize);
+int fn_806A59B0(int ssl, const u8* rootCa, int size);
+int SSLSetBuiltinRootCA(int ssl, int id);
+int SSLSetBuiltinClientCert(int ssl, int id);
+
+#define HEADER_SIZE 0x400
+#define BLOCK_SIZE 0x200
+
+// Sets block and offset to a position of the received header.
+#define SEEK_HEADER(response, pos)                             \
+    if ((pos) < HEADER_SIZE) {                                 \
+        offset = (pos);                                        \
+        block = NULL;                                          \
+    } else {                                                   \
+        int count = ((pos) - HEADER_SIZE) >> 9;                \
+                                                               \
+        block = (response)->blocks;                            \
+        for (; count != 0; count--) {                          \
+            block = block->next;                               \
+        }                                                      \
+        offset = ((pos) - HEADER_SIZE) & (BLOCK_SIZE - 1);     \
+    }
+
+// Reads the next character of the received header.
+static inline char ReadHeader(NHTTPResponse* response, NHTTPHeaderBlock** block, int* offset) {
+    if (*block == NULL) {
+        if (*offset < HEADER_SIZE) {
+            return response->header[(*offset)++];
+        }
+        *block = response->blocks;
+        *offset = 0;
+    } else if (*offset == BLOCK_SIZE) {
+        *offset = 0;
+        *block = (*block)->next;
+    }
+    return (*block)->data[(*offset)++];
+}
+
+#define TO_LOWER(c) (((c) >= 'A') & ((c) <= 'Z') ? (c) + ('a' - 'A') : (c))
+
+// 0x8069ABDC: start of the next line, 0 at the end and -1 if the line has no end
+int fn_8069ABDC(NHTTPResponse* response, int pos, int end, int* colon, int* newlineLength) {
+    NHTTPHeaderBlock* block;
+    int offset;
+    int next;
+    BOOL hasReturn;
+    char c;
+
+    if (colon != NULL) {
+        *colon = -1;
+    }
+    if (pos < end) {
+        next = -1;
+        hasReturn = FALSE;
+        SEEK_HEADER(response, pos);
+        for (; pos < end; pos++) {
+            c = ReadHeader(response, &block, &offset);
+            if (c == ':' && colon != NULL && *colon < 0) {
+                *colon = pos;
+            }
+            if (hasReturn) {
+                if (c == '\n') {
+                    next = pos == end - 1 ? 0 : pos + 1;
+                    if (newlineLength != NULL) {
+                        *newlineLength = 2;
+                    }
+                }
+                return next;
+            }
+            if (c == '\r') {
+                hasReturn = TRUE;
+                next = pos == end - 1 ? 0 : pos + 1;
+                if (newlineLength != NULL) {
+                    *newlineLength = 1;
+                }
+            }
+            if (c == '\n') {
+                next = pos == end - 1 ? 0 : pos + 1;
+                if (newlineLength != NULL) {
+                    *newlineLength = 1;
+                }
+                return next;
+            }
+        }
+    }
+    return -1;
+}
+
+// 0x8069ADD4: first character that is not a space
+int fn_8069ADD4(NHTTPResponse* response, int pos, int end) {
+    int offset;
+    NHTTPHeaderBlock* block;
+    char c;
+
+    if (pos < end) {
+        SEEK_HEADER(response, pos);
+        for (; pos < end; pos++) {
+            c = ReadHeader(response, &block, &offset);
+            if (c != ' ') {
+                return pos;
+            }
+        }
+    }
+    return -1;
+}
+
+// 0x8069AECC: 0 if the header has the text at the position, without case
+int fn_8069AECC(NHTTPResponse* response, int pos, int end, const char* text, char delimiter) {
+    NHTTPHeaderBlock* block;
+    int offset;
+    char c;
+
+    if (pos < end) {
+        SEEK_HEADER(response, pos);
+        c = ReadHeader(response, &block, &offset);
+        while (TO_LOWER(c) == TO_LOWER(*text)) {
+            if (*text == 0 || *text == ' ' || *text == delimiter || pos == end - 1) {
+                return 0;
+            }
+            c = ReadHeader(response, &block, &offset);
+            pos++;
+            text++;
+        }
+    }
+    return -1;
+}
+
+// 0x8069B0BC: copies a part of the header
+BOOL fn_8069B0BC(NHTTPResponse* response, char* dst, int pos, int size) {
+    if (pos + size <= response->headerLength) {
+        if (size != 0) {
+            int length;
+
+            if (pos < HEADER_SIZE) {
+                length = size;
+                if (length > HEADER_SIZE - pos) {
+                    length = HEADER_SIZE - pos;
+                }
+                fn_8069C7B0(dst, (char*)&response->header[pos], length);
+                pos += length;
+                size -= length;
+                dst += length;
+            }
+            if (size != 0) {
+                NHTTPHeaderBlock* block = response->blocks;
+                int count;
+
+                pos -= HEADER_SIZE;
+                count = pos >> 9;
+                pos &= BLOCK_SIZE - 1;
+                for (; count != 0; count--) {
+                    block = block->next;
+                }
+                while (size != 0) {
+                    length = size;
+                    if (length > BLOCK_SIZE - pos) {
+                        length = BLOCK_SIZE - pos;
+                    }
+                    fn_8069C7B0(dst, &block->data[pos], length);
+                    block = block->next;
+                    pos += length;
+                    pos &= BLOCK_SIZE - 1;
+                    size -= length;
+                    dst += length;
+                }
+            }
+        }
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// 0x8069B200
+BOOL fn_8069B200(NHTTPResponse* response, u32 length) {
+    return response->bufferSize <= length;
+}
+
+// 0x8069B21C: receives into the rest of the buffer
+int fn_8069B21C(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket, int offset, int flags) {
+    NHTTPResponse* response = request->response;
+
+    return fn_8069C3C8(mutexInfo, request, socket, response->buffer + offset, response->bufferSize - offset, flags);
+}
+
+// 0x8069B23C: receives at most size bytes into the buffer
+int fn_8069B23C(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket, u32 offset, int size, int flags) {
+    NHTTPResponse* response = request->response;
+    char* buffer;
+    int rest;
+
+    if (response->bufferSize <= offset) {
+        return -1003;
+    }
+    rest = response->bufferSize - offset;
+    buffer = response->buffer + offset;
+    if (size > rest) {
+        size = rest;
+    }
+    return fn_8069C3C8(mutexInfo, request, socket, buffer, size, flags);
+}
+
+// 0x8069B278
+void fn_8069B278(NHTTPCurrentInfo* info) {
+    info->item = NULL;
+}
+
+// 0x8069B284
+NHTTPRequest* fn_8069B284(NHTTPBgnEndInfo* info, const char* url, int method, char* buffer, u32 bufferSize,
+                          void* userParam, NHTTPBufferFullCallback bufferFullCallback,
+                          NHTTPFreeBufferCallback freeBufferCallback) {
+    char localUrl[0x100];
+    int source;
+    int escapeState;
+    int schemeLength;
+    int restLength;
+    int escapes;
+    int written;
+    int i;
+    BOOL isInPath;
+    int size;
+    char* path;
+    int length;
+    char* text = localUrl;
+    char* rest;
+    NHTTPRequest* request = NULL;
+
+    if (method >= 3 || method < 0) {
+        fn_8069A1A0(info, NHTTP_ERROR_REQUEST);
+        goto fail;
+    }
+    request = (NHTTPRequest*)fn_8069A100(sizeof(NHTTPRequest), 4);
+    if (request == NULL) {
+        fn_8069A1A0(info, NHTTP_ERROR_ALLOC);
+        goto fail;
+    }
+    fn_8069C7BC((char*)request, sizeof(NHTTPRequest));
+    request->response = (NHTTPResponse*)fn_8069A100(sizeof(NHTTPResponse), 4);
+    if (request->response == NULL) {
+        fn_8069A1A0(info, NHTTP_ERROR_ALLOC);
+        goto fail;
+    }
+    fn_8069C7BC((char*)request->response, sizeof(NHTTPResponse));
+    request->response->buffer = buffer;
+    request->response->bufferSize = bufferSize;
+    request->response->bufferFullCallback = bufferFullCallback;
+    request->response->freeBufferCallback = freeBufferCallback;
+
+    length = fn_8069C7B4(url);
+    if (length <= 7) {
+        fn_8069A1A0(info, NHTTP_ERROR_ADDRESS);
+        goto fail;
+    }
+    if (length + 1 > (int)sizeof(localUrl)) {
+        text = (char*)fn_8069A100(length + 1, 4);
+        if (text == NULL) {
+            fn_8069A1A0(info, NHTTP_ERROR_ADDRESS);
+            goto fail;
+        }
+    }
+    fn_8069C7BC(text, length);
+    fn_8069C7B0(text, url, length);
+
+    request->port = 80;
+    schemeLength = 7;
+    if (fn_8069C7C8(text, "http://", 7) != 0) {
+        if (fn_8069C7C8(text, "https://", 8) != 0) {
+            fn_8069A1A0(info, NHTTP_ERROR_ADDRESS);
+            goto fail;
+        }
+        request->isHttps = TRUE;
+        request->port = 443;
+        schemeLength = 8;
+    }
+    restLength = length - schemeLength;
+    rest = text + schemeLength;
+    if (restLength <= 0) {
+        fn_8069A1A0(info, NHTTP_ERROR_ADDRESS);
+        goto fail;
+    }
+
+    // Count the escaped characters of the host name.
+    escapeState = 0;
+    escapes = 0;
+    i = 0;
+    for (; i < restLength && rest[i] != '/'; i++) {
+        if (escapeState == 2) {
+            escapeState--;
+        } else if (escapeState == 1) {
+            char c = fn_8069CA18(&rest[i - 1], 2);
+
+            escapeState--;
+            if (c < 0) {
+                fn_8069A1A0(info, NHTTP_ERROR_ADDRESS);
+                goto fail;
+            }
+            if (c == '/') {
+                escapes--;
+                break;
+            }
+        } else if (rest[i] == '%') {
+            escapeState = 2;
+            escapes++;
+        }
+    }
+    if (escapeState != 0) {
+        fn_8069A1A0(info, NHTTP_ERROR_ADDRESS);
+        goto fail;
+    }
+
+    size = schemeLength + restLength - escapes * 2 + 1;
+    request->url = (char*)fn_8069A100(size, 4);
+    if (request->url == NULL) {
+        fn_8069A1A0(info, NHTTP_ERROR_ALLOC);
+        goto fail;
+    }
+    fn_8069C7BC(request->url, size);
+    fn_8069C7B0(request->url, text, schemeLength);
+    escapeState = 0;
+    written = 0;
+    source = 0;
+    isInPath = FALSE;
+    for (; source < restLength; source++) {
+        if (escapeState == 2) {
+            escapeState--;
+        } else if (escapeState == 1) {
+            char c = fn_8069CA18(&rest[source - 1], 2);
+
+            escapeState--;
+            request->url[schemeLength + written - 1] = c;
+            if (c == '/') {
+                isInPath = TRUE;
+            }
+        } else {
+            if (rest[source] == '/') {
+                isInPath = TRUE;
+            }
+            if (!isInPath & (rest[source] == '%')) {
+                escapeState = 2;
+            } else {
+                request->url[schemeLength + written] = rest[source];
+            }
+            written++;
+        }
+    }
+    request->url[schemeLength + written] = 0;
+
+    // Find the end of the host name and of the port.
+    path = request->url + schemeLength;
+    for (i = 0; i < written; i++) {
+        if (path[i] == '/' || path[i] == ':') {
+            request->hostEnd = i + schemeLength;
+            break;
+        }
+    }
+    if (i == written) {
+        request->hostEnd = i + schemeLength;
+        request->portEnd = i + schemeLength;
+    } else if (path[i] == '/') {
+        request->portEnd = request->hostEnd;
+    } else if (path[i] == ':') {
+        for (; i < written; i++) {
+            if (path[i] == '/') {
+                request->portEnd = i + schemeLength;
+                break;
+            }
+        }
+        if (i == written) {
+            request->portEnd = i + schemeLength;
+        } else {
+            int port = fn_8069CE0C(&request->url[request->hostEnd + 1], request->portEnd - (request->hostEnd + 1));
+
+            if (port < 0) {
+                port = request->port;
+            } else if (port > 0xFFFF) {
+                fn_8069A1A0(info, NHTTP_ERROR_ADDRESS);
+                goto fail;
+            }
+            request->port = (u16)port;
+        }
+    }
+
+    size = request->hostEnd - (request->isHttps ? 8 : 7);
+    request->host = (char*)fn_8069A100(size + 1, 4);
+    if (request->host == NULL) {
+        fn_8069A1A0(info, NHTTP_ERROR_ALLOC);
+        goto fail;
+    }
+    fn_8069C7BC(request->host, size + 1);
+    fn_8069C7B0(request->host, request->url + (request->isHttps ? 8 : 7), size);
+    fn_8069C7B0(request->boundary, lbl_80767260, 20);
+    request->method = method;
+    request->ssl = 0;
+    request->clientCert = NULL;
+    request->clientCertSize = 0;
+    request->clientKey = NULL;
+    request->clientKeySize = 0;
+    request->rootCa = NULL;
+    request->rootCaSize = 0;
+    request->useBuiltinClientCert = 0;
+    request->verifyOption = 0;
+    request->mUnkD4 = 0;
+    request->response->userParam = userParam;
+    request->useProxy = FALSE;
+    request->receiveBufferSize = 0;
+    request->sendBufferSize = 0;
+    if (text != NULL && text != localUrl) {
+        fn_8069A15C(text);
+    }
+    return request;
+
+fail:
+    if (request != NULL) {
+        if (request->url != NULL) {
+            fn_8069A15C(request->url);
+        }
+        if (request->host != NULL) {
+            fn_8069A15C(request->host);
+        }
+        if (request->response != NULL) {
+            fn_8069A15C(request->response);
+        }
+        fn_8069A15C(request);
+    }
+    if (text != NULL && text != localUrl) {
+        fn_8069A15C(text);
+    }
+    return NULL;
+}
+
+// Frees a ring, the first element last.
+static inline void FreeFields(NHTTPField* first) {
+    while (first != NULL) {
+        if (first != first->prev) {
+            NHTTPField* prev = first->prev->prev;
+
+            fn_8069A15C(first->prev);
+            first->prev = prev;
+        } else {
+            fn_8069A15C(first);
+            first = NULL;
+        }
+    }
+}
+
+static inline void DeleteRequest(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request) {
+    NHTTPConnection* connection = fn_806A0DA4(mutexInfo, request);
+
+    if (connection != NULL) {
+        connection->request = NULL;
+    }
+    FreeFields(request->headers);
+    FreeFields(request->postData);
+    fn_8069A15C(request->url);
+    fn_8069A15C(request->host);
+    fn_8069A15C(request);
+}
+
+// 0x8069B8AC: deletes a request that was not sent
+void fn_8069B8AC(NHTTPContext* context, NHTTPRequest* request) {
+    NHTTPMutexInfo* mutexInfo = fn_806A1258(context);
+    NHTTPConnection* connection = fn_806A0DA4(mutexInfo, request);
+
+    if (connection != NULL) {
+        connection->response = NULL;
+    }
+    fn_8069A15C(request->response);
+    DeleteRequest(mutexInfo, request);
+}
+
+// 0x8069B9B0
+BOOL fn_8069B9B0(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request) {
+    DeleteRequest(mutexInfo, request);
+    return TRUE;
+}
+
+// 0x8069BA88: adds a request to the queue
+int fn_8069BA88(NHTTPContext* context, NHTTPRequest* request) {
+    NHTTPBgnEndInfo* info = fn_806A123C(context);
+    NHTTPThreadInfo* threadInfo = fn_806A1250(context);
+    NHTTPMutexInfo* mutexInfo = fn_806A1258(context);
+    int id;
+
+    if (request->isStarted) {
+        fn_8069A1A0(info, NHTTP_ERROR_REQUEST);
+        return -1;
+    }
+    fn_8069AA08(mutexInfo);
+    id = fn_8069A778(fn_806A1240(context), request);
+    if (id >= 0) {
+        request->isStarted = TRUE;
+        fn_8069AB14(threadInfo);
+    } else {
+        fn_8069A1A0(info, NHTTP_ERROR_ALLOC);
+    }
+    fn_8069AA0C(mutexInfo);
+    return id;
+}
+
+// 0x8069BB48: cancels the request with the id
+BOOL fn_8069BB48(NHTTPContext* context, int id) {
+    BOOL result = FALSE;
+    NHTTPCurrentInfo* currentInfo = fn_806A1248(context);
+    NHTTPMutexInfo* mutexInfo = fn_806A1258(context);
+    NHTTPQueueItem* item = currentInfo->item;
+
+    fn_8069AA08(mutexInfo);
+    if (item != NULL && item->id == id && !item->request->isCanceled) {
+        item->request->isCanceled = TRUE;
+        fn_8069C6E8(mutexInfo, item->request, item->socket);
+        result = TRUE;
+    }
+    if (!result) {
+        result = fn_8069A844(fn_806A1240(context), mutexInfo, id);
+    }
+    fn_8069AA0C(mutexInfo);
+    return result;
+}
+
+// 0x8069BC0C: cancels all requests
+void fn_8069BC0C(NHTTPContext* context) {
+    NHTTPCurrentInfo* currentInfo = fn_806A1248(context);
+    NHTTPListInfo* listInfo = fn_806A1240(context);
+    NHTTPMutexInfo* mutexInfo = fn_806A1258(context);
+    NHTTPQueueItem* item = currentInfo->item;
+
+    fn_8069AA08(mutexInfo);
+    if (item != NULL && !item->request->isCanceled) {
+        item->request->isCanceled = TRUE;
+        fn_8069C6E8(mutexInfo, item->request, item->socket);
+    }
+    fn_8069A960(listInfo, mutexInfo);
+    fn_8069AA0C(mutexInfo);
+}
+
+// 0x8069BCB4
+void fn_8069BCB4(NHTTPMutexInfo* mutexInfo, NHTTPResponse* response) {
+    NHTTPConnection* connection;
+
+    while (response->blocks != NULL) {
+        NHTTPHeaderBlock* next = response->blocks->next;
+
+        fn_8069A15C(response->blocks);
+        response->blocks = next;
+    }
+    if (response->mUnk20 != NULL) {
+        fn_8069A15C(response->mUnk20);
+    }
+    if (response->mUnk24 != NULL) {
+        fn_8069A15C(response->mUnk24);
+    }
+    if (response->freeBufferCallback != NULL) {
+        response->freeBufferCallback(response->buffer, fn_8069A15C, response->userParam);
+        response->buffer = NULL;
+        response->bufferSize = 0;
+    }
+    connection = fn_806A0DAC(mutexInfo, response);
+    if (connection != NULL) {
+        connection->response = NULL;
+    }
+    fn_8069A15C(response);
+}
+
+// 0x8069BD80: finds the value of a header field, returns its length or -1
+int fn_8069BD80(NHTTPResponse* response, const char* name, int* start) {
+    int colon;
+    int newlineLength = 0;
+    int pos = fn_8069ABDC(response, 12, response->headerLength, &colon, &newlineLength);
+
+    while (pos > 0) {
+        int next = fn_8069ABDC(response, pos, response->headerLength, &colon, &newlineLength);
+
+        if (colon > 0 && fn_8069AECC(response, pos, colon, name, 0) == 0) {
+            if (colon + 1 < response->headerLength) {
+                int end = fn_8069ABDC(response, colon + 1, response->headerLength, NULL, &newlineLength);
+                int first;
+
+                if (end <= 0) {
+                    end = response->headerLength;
+                } else if (end < newlineLength) {
+                    return -1;
+                } else {
+                    end -= newlineLength;
+                }
+                first = fn_8069ADD4(response, colon + 1, end);
+                if (first < 0) {
+                    first = end;
+                }
+                *start = first;
+                return end - first;
+            }
+            return 0;
+        }
+        pos = next;
+    }
+    return -1;
+}
+
+// 0x8069BEB4: 0 if the socket is still connected
+int fn_8069BEB4(int socket) {
+    int result = 0;
+    char c;
+
+    if (socket == -1) {
+        result = -1;
+    } else if (fn_806A3D50(socket, &c, 1, 4) != -6) {
+        result = -1;
+    }
+    return result;
+}
+
+// 0x8069BF0C: makes a socket
+int fn_8069BF0C(NHTTPRequest* request) {
+    int socket = fn_806A37F4(2, 1, 0);
+    int receiveSize = 0;
+    int sendSize = 0;
+
+    if (request != NULL) {
+        receiveSize = request->receiveBufferSize;
+    }
+    if (socket >= 0 && receiveSize != 0) {
+        fn_806A4C5C(socket, 0xFFFF, 0x1002, &receiveSize, sizeof(receiveSize));
+    }
+    if (request != NULL) {
+        sendSize = request->sendBufferSize;
+    }
+    if (socket >= 0 && sendSize != 0) {
+        fn_806A4C5C(socket, 0xFFFF, 0x1001, &sendSize, sizeof(sendSize));
+    }
+    return socket;
+}
+
+// 0x8069BFE0
+int fn_8069BFE0(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket) {
+    fn_8069AA08(mutexInfo);
+    if (request->ssl > 0) {
+        SSLShutdown(request->ssl);
+        request->ssl = -1;
+    }
+    fn_8069AA0C(mutexInfo);
+    return fn_806A39B8(socket);
+}
+
+// 0x8069C04C
+int fn_8069C04C(NHTTPBgnEndInfo* info, NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket, u32 address,
+                int port) {
+    NHTTPSocketAddress socketAddress;
+
+    socketAddress.length = sizeof(socketAddress);
+    socketAddress.family = 2;
+    socketAddress.port = SOHtoNs(port);
+    socketAddress.address = address;
+    if (fn_806A3B44(socket, &socketAddress) < 0) {
+        int result = -1001;
+
+        if (request->isCanceled) {
+            result = -1002;
+        }
+        return result;
+    }
+    if (request->isHttps && !request->useProxy) {
+        return fn_8069C10C(info, mutexInfo, request, socket);
+    }
+    return 0;
+}
+
+// 0x8069C10C: starts the SSL connection
+int fn_8069C10C(NHTTPBgnEndInfo* info, NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket) {
+    BOOL isDone = FALSE;
+
+    request->ssl = SSLNew(request->verifyOption, request->host);
+    if (info->sslCallback != NULL && request->mUnkD4 != 0) {
+        info->sslCallback(request->ssl, request->mUnkD4);
+    }
+    if (request->useBuiltinClientCert == 1) {
+        if (SSLSetBuiltinClientCert(request->ssl, request->builtinClientCert) != 0) {
+            return -1005;
+        }
+    } else if (request->clientCert != NULL && request->clientKey != NULL) {
+        if (fn_806A5844(request->ssl, request->clientCert, request->clientCertSize, request->clientKey,
+                        request->clientKeySize) != 0) {
+            return -1005;
+        }
+    }
+    if (request->rootCa != NULL) {
+        if (fn_806A59B0(request->ssl, request->rootCa, request->rootCaSize) != 0) {
+            return -1004;
+        }
+    } else {
+        if (SSLSetBuiltinRootCA(request->ssl, request->builtinRootCa) != 0) {
+            return -1004;
+        }
+    }
+    if (SSLConnect(request->ssl, socket) < -1) {
+        return -1001;
+    }
+    while (!isDone) {
+        NHTTPConnection* connection = fn_806A0DA4(mutexInfo, request);
+        int result = SSLDoHandshake(request->ssl);
+
+        fn_8069A1A8(info, result);
+        if (connection != NULL) {
+            connection->sslError = result;
+        }
+        switch (result) {
+            case 0:
+                isDone = TRUE;
+                break;
+            case -2:
+            case -3:
+            case -7:
+                break;
+            default:
+                return -1001;
+        }
+    }
+    return 0;
+}
+
+// 0x8069C2BC: receives through the buffer of the connection
+int fn_8069C2BC(NHTTPConnection* connection, int socket, char* dst, int size, int flags) {
+    char* buffer = connection->receiveBuffer;
+    int result = 0;
+
+    if (size > 0) {
+        if (connection->receivedSize == 0) {
+            int received = fn_806A3D50(socket, buffer, sizeof(connection->receiveBuffer), flags);
+
+            if (received > 0) {
+                connection->receivedSize = received;
+                connection->receivedPos = 0;
+            } else {
+                return received;
+            }
+        }
+        if (connection->receivedSize != 0) {
+            if (size > connection->receivedSize) {
+                size = connection->receivedSize;
+            }
+            fn_8069C7B0(dst, buffer + connection->receivedPos, size);
+            connection->receivedSize -= size;
+            if (connection->receivedSize == 0) {
+                fn_8069C7BC(buffer, sizeof(connection->receiveBuffer));
+                connection->receivedPos = 0;
+            } else {
+                connection->receivedPos += size;
+            }
+            result = size;
+        }
+    }
+    return result;
+}
+
+// 0x8069C3C8: receives
+int fn_8069C3C8(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket, char* buffer, int size, int flags) {
+    int result;
+
+    if (request->ssl > 0) {
+        result = SSLRead(request->ssl, buffer, size);
+    } else {
+        NHTTPConnection* connection = fn_806A0DA4(mutexInfo, request);
+
+        if (connection != NULL) {
+            result = fn_8069C2BC(connection, socket, buffer, size, flags);
+        } else {
+            return -1001;
+        }
+    }
+    if (result < 0) {
+        if (request->isCanceled) {
+            return -1002;
+        }
+        if (request->ssl > 0) {
+            if (result == -7 || result == -6) {
+                return 0;
+            }
+        } else if (result == -56) {
+            return 0;
+        }
+        return -1001;
+    }
+    return result;
+}
+
+// 0x8069C4A4: sends, the data of each call is aligned to 32 bytes
+int fn_8069C4A4(int socket, const char* data, u32 size, int flags) {
+    char block[32] ALIGN(32);
+    u32 length = (u32)data % 32 != 0 ? 32 - (u32)data % 32 : 0;
+    int sent = 0;
+    int result;
+
+    fn_8069C7BC(block, sizeof(block));
+    if (length != 0) {
+        if (length > size) {
+            length = size;
+        }
+        fn_8069C7B0(block, data, length);
+        result = fn_806A3D9C(socket, block, length, flags);
+        if (result > 0) {
+            sent = result;
+            if (result < length) {
+                return result;
+            }
+            data += result;
+            size -= result;
+        } else {
+            return result;
+        }
+    }
+    if ((int)size > 0) {
+        length = size & ~31;
+        if (length != 0) {
+            result = fn_806A3D9C(socket, data, length, flags);
+            if (result > 0) {
+                sent += result;
+                if (result < length) {
+                    return sent;
+                }
+                data += result;
+                size -= result;
+            } else if (sent > 0) {
+                return sent;
+            } else {
+                return result;
+            }
+        }
+    }
+    if ((int)size > 0) {
+        length = size & 31;
+        if (length != 0) {
+            fn_8069C7BC(block, sizeof(block));
+            fn_8069C7B0(block, data, length);
+            result = fn_806A3D9C(socket, block, length, flags);
+            if (result > 0) {
+                sent += result;
+            } else if (sent > 0) {
+                return sent;
+            } else {
+                return result;
+            }
+        }
+    }
+    return sent;
+}
+
+// 0x8069C63C: sends
+int fn_8069C63C(NHTTPRequest* request, int socket, const char* data, int size, int flags) {
+    int result;
+
+    if (request->ssl > 0) {
+        result = SSLWrite(request->ssl, data, size);
+    } else {
+        result = fn_8069C4A4(socket, data, size, flags);
+    }
+    if (result < 0) {
+        if (request->isCanceled) {
+            return -1002;
+        }
+        if (request->ssl > 0) {
+            if (result == -7 || result == -6) {
+                return 0;
+            }
+        } else if (result == -56) {
+            return 0;
+        }
+        return -1001;
+    }
+    return result;
+}
+
+// 0x8069C6E8: ends the traffic of a socket
+void fn_8069C6E8(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket) {
+    fn_8069AA08(mutexInfo);
+    if (socket >= 0) {
+        fn_806A3EF0(socket, 2);
+    }
+    fn_8069AA0C(mutexInfo);
+}
+
+// 0x8069C73C: address of a host, 0 if it is not found
+u32 fn_8069C73C(NHTTPRequest* request, const char* host) {
+    u32 address = 0;
+    NHTTPAddressInfo* info;
+
+    if (fn_806A4914(host, NULL, NULL, &info) == 0) {
+        fn_8069C7B0((char*)&address, (char*)&info->address->address, sizeof(address));
+        fn_806A4BF8(info);
+    } else {
+        address = 0;
+    }
+    return address;
+}

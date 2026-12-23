@@ -4361,6 +4361,79 @@ std/bad_exception.cpp:
 ncdsystem.c:
 	.text       start:0x806984C0 end:0x806985B0
 
+revoex/net_startup.c:
+	.text       start:0x806985B0 end:0x80698A2C
+	.data       start:0x807BC100 end:0x807BC158
+	.sdata      start:0x8087ED40 end:0x8087ED48
+
+revoex/net_mem.c:
+	.text       start:0x80698A2C end:0x80698EF0
+
+revoex/net_md5.c:
+	.text       start:0x80698EF0 end:0x80699610
+	.data       start:0x807BC158 end:0x807BC318
+	.sdata      start:0x8087ED48 end:0x8087ED50
+
+revoex/net_aes.c:
+	.text       start:0x80699610 end:0x8069A0D0
+	.rodata     start:0x80766840 end:0x80767260
+	.data       start:0x807BC318 end:0x807BC3E0
+	.sdata2     start:0x80889000 end:0x80889008
+
+revoex/NHTTP_bgnend.c:
+	.text       start:0x8069A0D0 end:0x8069A438
+	.data       start:0x807BC3E0 end:0x807BC468
+
+revoex/NHTTP_field.c:
+	.text       start:0x8069A438 end:0x8069A768
+	.rodata     start:0x80767260 end:0x80767278
+	.data       start:0x807BC468 end:0x807BC4C0
+
+revoex/NHTTP_list.c:
+	.text       start:0x8069A768 end:0x8069A9B8
+
+revoex/NHTTP_os_RVL.c:
+	.text       start:0x8069A9B8 end:0x8069ABDC
+	.data       start:0x807BC4C0 end:0x807BC500
+	.sdata      start:0x8087ED50 end:0x8087ED58
+
+revoex/NHTTP_request.c:
+	.text       start:0x8069ABDC end:0x8069C7B0
+	.data       start:0x807BC500 end:0x807BC510
+	.sdata      start:0x8087ED58 end:0x8087ED60
+
+revoex/NHTTP_string.c:
+	.text       start:0x8069C7B0 end:0x8069D124
+	.rodata     start:0x80767278 end:0x807672A0
+	.data       start:0x807BC510 end:0x807BC558
+
+revoex/NHTTP_send.c:
+	.text       start:0x8069D124 end:0x8069D6F8
+
+revoex/NHTTP_session.c:
+	.text       start:0x8069D6F8 end:0x8069FAC4
+	.rodata     start:0x807672A0 end:0x80767378
+	.data       start:0x807BC558 end:0x807BC628
+	.sdata      start:0x8087ED60 end:0x8087EDC0
+
+revoex/NHTTP_thread.c:
+	.text       start:0x8069FAC4 end:0x8069FFF8
+
+revoex/d_nhttp.c:
+	.text       start:0x8069FFF8 end:0x806A0B48
+	.data       start:0x807BC628 end:0x807BC920
+	.sdata      start:0x8087EDC0 end:0x8087EDD0
+	.sbss       start:0x808803E8 end:0x808803F0
+
+revoex/NHTTP_connection.c:
+	.text       start:0x806A0B48 end:0x806A12E8
+	.data       start:0x807BC920 end:0x807BC960
+	.bss        start:0x80833140 end:0x80833E20
+	.sbss       start:0x808803F0 end:0x808803F8
+
+revoex/NWC24UserId.c:
+	.text       start:0x806A12E8 end:0x806A1450
+
 revolution/NWC24/NWC24Manage.c:
 	.text       start:0x806A1450 end:0x806A1564
 	.data       start:0x807BC960 end:0x807BC9B0
@@ -4378,10 +4451,94 @@ revolution/NWC24/NWC24Ipc.c:
 	.sbss       start:0x80880420 end:0x80880428
 
 dwc_lanmatch.c:
-	.text       start:0x806A8F20 end:0x806A8F3C
+	.text       start:0x806A8F20 end:0x806A9CA0
+	.data       start:0x807BD140 end:0x807BD1F0
+	.bss        start:0x8085FF40 end:0x8085FF50
+
+dwc/dwc_memfunc.c:
+	.text       start:0x806A9CA0 end:0x806AA690 align:16
+	.data       start:0x807BD1F0 end:0x807BD230
+
+dwc/dwc_console.c:
+	.text       start:0x806AA690 end:0x806AA7E0 align:16
+	.data       start:0x807BD230 end:0x807BD280
+	.bss        start:0x8085FF50 end:0x8085FF60
+
+dwc/dwc_hash.c:
+	.text       start:0x806AA7E0 end:0x806AB920 align:16
+
+dwc/dwc_common.c:
+	.text       start:0x806AB920 end:0x806ABCF0 align:16
+	.data       start:0x807BD280 end:0x807BD290
+	.bss        start:0x8085FF60 end:0x8085FF78
+
+dwc/dwc_friend.c:
+	.text       start:0x806ABCF0 end:0x806AE750 align:16
+	.data       start:0x807BD290 end:0x807BD858
+	.bss        start:0x8085FF78 end:0x8085FF90
+
+dwc/dwc_login.c:
+	.text       start:0x806AE750 end:0x806AF6A0 align:16
+	.data       start:0x807BD858 end:0x807BDCD0
+	.bss        start:0x8085FF90 end:0x8085FF98
+
+dwc/dwc_main.c:
+	.text       start:0x806AF6A0 end:0x806B3160 align:16
+	.rodata     start:0x8076B608 end:0x8076B620
+	.data       start:0x807BDCD0 end:0x807BE9D0
+	.bss        start:0x8085FF98 end:0x80860140
+
+dwc/dwc_match.c:
+	.text       start:0x806B3160 end:0x806CD540 align:16
+	.rodata     start:0x8076B620 end:0x8076B638
+	.data       start:0x807BE9D0 end:0x807C1750
+	.bss        start:0x80860140 end:0x808608A0
+
+dwc/dwc_queue.c:
+	.text       start:0x806CD540 end:0x806CD870 align:16
+	.data       start:0x807C1750 end:0x807C1788
+	.bss        start:0x808608A0 end:0x808608A8
+
+dwc/dwc_transport.c:
+	.text       start:0x806CD870 end:0x806CF030 align:16
+	.data       start:0x807C1788 end:0x807C1CB8
+	.bss        start:0x808608A8 end:0x808608B0
+
+dwc/unk_806CF030.c:
+	.text       start:0x806CF030 end:0x806CF090 align:16
+	.bss        start:0x808608B0 end:0x808608C0
+
+dwc/dwc_account.c:
+	.text       start:0x806CF090 end:0x806D08E0 align:16
+	.data       start:0x807C1CB8 end:0x807C1DD8
+
+dwc/dwc_auth_interface.c:
+	.text       start:0x806D08E0 end:0x806D2D80 align:16
+	.data       start:0x807C1DD8 end:0x807C2710
+	.bss        start:0x808608C0 end:0x80860D88 align:32
+
+dwc/dwc_gamestats.c:
+	.text       start:0x806D2D80 end:0x806D42F0 align:16
+	.rodata     start:0x8076B638 end:0x8076B660
+	.data       start:0x807C2710 end:0x807C2908
+	.bss        start:0x80860D88 end:0x80860D90
+
+dwc/dwc_prof.c:
+	.text       start:0x806D42F0 end:0x806D49C0 align:16
+	.data       start:0x807C2908 end:0x807C29B8
+	.bss        start:0x80860D90 end:0x80860DC0
+
+dwc/dwc_ranksession.c:
+	.text       start:0x806D49C0 end:0x806D52B0 align:16
+	.data       start:0x807C29B8 end:0x807C29E8
+	.bss        start:0x80860DC0 end:0x80860DD0
+
+dwc/dwc_ranking.c:
+	.text       start:0x806D52B0 end:0x806D57A0 align:16
+	.data       start:0x807C29E8 end:0x807C2A48
 
 darray.c:
-	.text       start:0x806D5900 end:0x806D6250
+	.text       start:0x806D57A0 end:0x806D6250
 
 hashtable.c:
 	.text       start:0x806D62F0 end:0x806D67A0
