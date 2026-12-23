@@ -131,8 +131,8 @@ extern "C" void fn_80210ACC() {
             item.mUnkEC[i].mUnk0C = atoi(csv.GetNextCell());
             item.mUnkEC[i].mUnk10 = atoi(csv.GetNextCell());
         }
-        item.mUnkB4 = atoi(csv.GetNextCell());
-        item.mUnkB8 = atn::atof(csv.GetNextCell());
+        item.mDoping.mUnk00 = atoi(csv.GetNextCell());
+        item.mDoping.mUnk04 = atn::atof(csv.GetNextCell());
         item.mUnk114 = csv.GetNextCell();
         item.mUnk130 = atoi(csv.GetNextCell());
         for (int i = 0; i < 4; i++) {
@@ -229,7 +229,7 @@ Item::Item()
     mUnk134 = 0;
     mKind = 1;
     mType = 2;
-    mUnk64 = 0;
+    mEffect.mUnk50 = 0;
     memset(mUnk11C, 0, sizeof(mUnk11C));
     memset(mUnk12C, 0, sizeof(mUnk12C));
 }

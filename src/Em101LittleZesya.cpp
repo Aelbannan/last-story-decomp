@@ -365,7 +365,7 @@ void Em101LittleZesya::fn_8025D90C() {
     if (mNormalAttack == 0) {
         return;
     }
-    float range = mNormalAttack->mUnk40 + mStatus.mUnkE8.mUnk28;
+    float range = mNormalAttack->mEffect.mUnk2C + mStatus.mUnkE8.mUnk28;
     mUnk1538 = mStatus.fn_80316F74() ? 150 : 50;
     mUnk153C = mStatus.fn_80316F74() ? 240 : 80;
     if (mUnk1530->IsUnk16AC() == false) {
@@ -497,7 +497,7 @@ void Em101LittleZesya::fn_8025EAE4() {
         param.mUnk04 = 0.3f;
         param.mUnk0C = 2.5f;
         param.mUnk10 = (float)M_PI / 6.0f;
-        param.mUnk14 = mLightSword->mUnk5C;
+        param.mUnk14 = mLightSword->mEffect.mUnk48;
         BattleTask::instance_->Throw(this, mLightSword, position, direction, &param, 0x24, 30, 0.0f, 1.0f);
         no++;
     }

@@ -1000,7 +1000,7 @@ void Em201ZanGurgFinal::fn_802692B4() {
                 homing.mUnk18 = 0.0f;
                 homing.mHitId = hitId;
                 battle = BattleTask::GetInstance();
-                battle->Throw(this, db::GetSkill(skill->mUnk6C), fn_801781B0(), direction, &homing, 0x2006, 0,
+                battle->Throw(this, db::GetSkill(skill->mEffect.mUnk58), fn_801781B0(), direction, &homing, 0x2006, 0,
                               0.0f, 1.0f);
             }
         }
@@ -1662,7 +1662,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     guard = 2;
                 }
                 if (guard != 0) {
-                    float power = BattleTask::GetInstance()->fn_8010B250(skill->mUnk3C - chara->mStatus.mUnkE8.mUnk34, 0);
+                    float power = BattleTask::GetInstance()->fn_8010B250(skill->mEffect.mUnk28 - chara->mStatus.mUnkE8.mUnk34, 0);
                     atn::Vector3 move = direction * power * 4.0f;
                     chara->fn_8015D8C0(move, this, 0.1f);
                     atn::SE::Play("SE_BTCOM_015", hitPosition, 2.0f, 0, -1);
@@ -1692,7 +1692,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     mUnk1678.y = mPosition.y;
                     mUnk1678.y += 11.0f;
                 } else {
-                    float damage = BattleTask::GetInstance()->fn_8010B250(skill->mUnk3C, 0);
+                    float damage = BattleTask::GetInstance()->fn_8010B250(skill->mEffect.mUnk28, 0);
                     atn::Vector3 hitDirection = difference.GetNormalize();
                     BattleTask::GetInstance()->fn_800FDB20(this, chara, 0, skill, mUnk1684, hitPosition, hitDirection, damage, 0);
                     BattleTask::GetInstance()->fn_80101434(hitPosition, rotation, 0, 0);

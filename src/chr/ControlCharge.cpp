@@ -80,7 +80,7 @@ ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* b, int
         skill = mUnk40;
     }
     mOwner->SetSkill(skill);
-    mUnk28 = skill->mUnk58;
+    mUnk28 = skill->mEffect.mUnk44;
     mUnk14 = mOwner->GetPosition();
     if (b != 0) {
         mUnk08 = *b;
@@ -144,7 +144,7 @@ int ControlCharge::VFunc01() {
         }
         const db::Skill* fullSkill = mUnk40;
         mOwner->SetSkill(mUnk2C >= fullSkill->mUnkC0 ? fullSkill : skill);
-        mUnk28 = mOwner->mSkill->mUnk58;
+        mUnk28 = mOwner->mSkill->mEffect.mUnk44;
         if (model.GetMotionFrame(0) > model.GetMotionEndFrame(0)) {
             model.SetMotion(0, 0x174, 0.0f, 1, 0, 0.1f, 1);
         }
@@ -215,7 +215,7 @@ int ControlCharge::VFunc01() {
             mUnk2C = 0.0f;
             result = 1;
         } else {
-            mUnk28 = skill->mUnk58;
+            mUnk28 = skill->mEffect.mUnk44;
             if (mUnk38 == 0) {
                 if (skill->mId == 6024 || skill->mId == 6033) {
                     AiTarget* aiTarget = lbl_8087EE68->fn_800185B4(mOwner, skill);

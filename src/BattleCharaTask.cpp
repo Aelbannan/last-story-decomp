@@ -690,7 +690,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                                     BattleTask::instance_->fn_801092C8(22, target, 0, 0);
                                     const db::Skill* effect = db::GetSkill(20415);
                                     if (effect != 0) {
-                                        target->fn_80178668(effect, 0, effect->mUnk5C, this, 0);
+                                        target->fn_80178668(effect, 0, effect->mEffect.mUnk48, this, 0);
                                         if ((target->mType == 0 || target->mType == 3) && lbl_8087F8A8 != 0) {
                                             wchar_t text[2] = {0};
                                             atn::Vector3 position(0.0f, 2.0f, 0.0f);
@@ -851,7 +851,7 @@ void BattleCharaTask::fn_800E589C() {
                 mUnk1424--;
                 float frame = GetAttackEndFrame();
                 if (mUnk560 == 4 && config->mPlayer.mAttackEndWait != 0 && mModel.GetMotionFrame(0) >= frame) {
-                    float speed = 4.0f / mSkill->mUnk68;
+                    float speed = 4.0f / mSkill->mEffect.mUnk54;
                     if ((mStatus.mUnk14 & 0x2000) == 0x2000) {
                         speed *= BattleTask::instance_->fn_8010CA34();
                     }
@@ -1493,7 +1493,7 @@ void BattleCharaTask::fn_800E7F04() {
                 BattleTask::instance_->fn_80107168(skill->mId, 0, 0, mUnk1428->GetModel(), lbl_807C7030, lbl_807C7030, 1.0f,
                                                    atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                 BattleTask::instance_->fn_80107208(skill->mId, mUnk1428->GetPosition(), 1.0f);
-                const db::Skill* bullet = skill->mUnk6C > 0 ? db::GetSkill(skill->mUnk6C) : 0;
+                const db::Skill* bullet = skill->mEffect.mUnk58 > 0 ? db::GetSkill(skill->mEffect.mUnk58) : 0;
                 if (bullet != 0) {
                     atn::static_vector<CharaTask*, 32> targets;
                     for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
@@ -1745,7 +1745,7 @@ void BattleCharaTask::fn_800E8688(int skillId, int a, CharaTask* target, const a
     }
     mUnk14A8_40 = 0;
     mUnk14A8_20 = 0;
-    mUnk1424 = skill != 0 ? skill->mUnk68 : db::GetSkill(200)->mUnk68;
+    mUnk1424 = skill != 0 ? skill->mEffect.mUnk54 : db::GetSkill(200)->mEffect.mUnk54;
 }
 
 // 0x800E8FB8

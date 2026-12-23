@@ -582,7 +582,7 @@ void Em202Spider::fn_8027EB14() {
         if (mUnk151C != 0) {
             rate *= 2.0f;
             if (mUnk1514 != 0) {
-                fn_805A507C(mPosition, fn_8014052C(), mUnk1514->mUnk58, mUnk1514->mUnk50, 20);
+                fn_805A507C(mPosition, fn_8014052C(), mUnk1514->mEffect.mUnk44, mUnk1514->mEffect.mUnk3C, 20);
                 BattleTask::instance_->Attack(0, 0, this, mUnk1514, mUnk590, rotation.y - mRotation.y, 30, -1);
             }
         }

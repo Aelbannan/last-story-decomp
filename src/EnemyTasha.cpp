@@ -316,7 +316,7 @@ int EnemyTasha::vfunc65(AttackInfo& info) {
     }
     switch (mUnk14E0) {
     case 1:
-        if ((info.mSkill->mUnk90 & 0x80000) == 0x80000) {
+        if ((info.mSkill->mCondition.mUnk00 & 0x80000) == 0x80000) {
             mUnk14E0 = 3;
             mUnk14E8 = 300.0f;
             SkillEffectManager::GetInstance()->fn_8059C2AC(this, mUnk1578[1]);
@@ -334,8 +334,8 @@ int EnemyTasha::vfunc65(AttackInfo& info) {
         if (info.mSkill != 0 && info.mSkill->mId >= 503 && info.mSkill->mId <= 505) {
             return 0;
         }
-        if ((info.mSkill->mUnk90 & 8u) == 8 || (info.mSkill->mUnk90 & 0x200u) == 0x200 ||
-            (info.mSkill->mUnk90 & 0x800000) == 0x800000) {
+        if ((info.mSkill->mCondition.mUnk00 & 8u) == 8 || (info.mSkill->mCondition.mUnk00 & 0x200u) == 0x200 ||
+            (info.mSkill->mCondition.mUnk00 & 0x800000) == 0x800000) {
             mUnk14E0 = 3;
             mUnk14E8 = 300.0f;
             SkillEffectManager::GetInstance()->fn_8059C2AC(this, mUnk1578[2]);

@@ -341,7 +341,7 @@ void Em403WarLion::Damaged(AttackInfo& info, int a) {
         return;
     }
     info.mUnk10 *= 0.0f;
-    if (mActionMode == 11 && (info.mSkill->mUnk90 & 0x4000u) == 0x4000) {
+    if (mActionMode == 11 && (info.mSkill->mCondition.mUnk00 & 0x4000u) == 0x4000) {
         info.mUnk64.mAmount = 0;
         info.mUnk90 = 1;
         return;
@@ -381,12 +381,12 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
     if (mCtrlMode == 6 && mUnk560 == 0x17) {
         fn_8015E4B0(mUnk6B8, -1);
     }
-    if ((info.mSkill->mUnk90 & 0x1000000) == 0x1000000) {
+    if ((info.mSkill->mCondition.mUnk00 & 0x1000000) == 0x1000000) {
         mStatus.fn_80133130(0x4000, 10, 0);
         mStatus.ClearCondition(0x1000000);
     }
     if ((mStatus.mUnk0C & 0x4000) == 0x4000 &&
-        ((info.mSkill->mUnk90 & 0x4000u) == 0x4000 || (info.mSkill->mUnk90 & 0x1000000) == 0x1000000 ||
+        ((info.mSkill->mCondition.mUnk00 & 0x4000u) == 0x4000 || (info.mSkill->mCondition.mUnk00 & 0x1000000) == 0x1000000 ||
          (info.mAttacker != 0 && info.mAttacker->mStatus.fn_80133EE8(24) != 0))) {
         ResetAction(20);
         mStatus.ClearCondition(0x4000);

@@ -618,7 +618,7 @@ bool EnemyTrista::fn_8035DA94() {
     }
     float distance = (mAIData.mTarget->mPosition - mPosition).fn_8000D3A4();
     float range =
-        mAIData.mTarget->mUnk560 == 14 ? skill->mUnk58 : skill->mUnk40 + mAIData.mTarget->mStatus.mUnkE8.mUnk28;
+        mAIData.mTarget->mUnk560 == 14 ? skill->mEffect.mUnk44 : skill->mEffect.mUnk2C + mAIData.mTarget->mStatus.mUnkE8.mUnk28;
     if (distance > 8.0f + range) {
         return false;
     }

@@ -5454,10 +5454,10 @@ void GameUI::fn_803E5E64(int itemId, int num, int a) {
     }
 
     wchar_t text[256];
-    int isUnk64 = item->mUnk64 == 2;
-    if (item->mUnkB4 != 0) {
-        int value = item->mUnkB8;
-        switch (item->mUnkB4) {
+    int isUnk64 = item->mEffect.mUnk50 == 2;
+    if (item->mDoping.mUnk00 != 0) {
+        int value = item->mDoping.mUnk04;
+        switch (item->mDoping.mUnk00) {
         case 0:
             break;
         case 1:

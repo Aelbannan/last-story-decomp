@@ -969,7 +969,7 @@ void LastCocoonQuadruped::fn_80463F20() {
     const db::Skill* skill = db::GetSkill(0x5B4);
     BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
     if (mDebugDisp != 0) {
-        atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mUnkE8.mUnk28 + skill->mUnk40, 0.0f, 0xFFFF0000);
+        atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C, 0.0f, 0xFFFF0000);
     }
 }
 
@@ -985,7 +985,7 @@ void LastCocoonQuadruped::fn_80464608() {
     const db::Skill* skill = db::GetSkill(0x5B4);
     BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
     if (mDebugDisp != 0) {
-        atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mUnkE8.mUnk28 + skill->mUnk40, 0.0f, 0xFFFF0000);
+        atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C, 0.0f, 0xFFFF0000);
     }
 }
 
@@ -1109,7 +1109,7 @@ void LastCocoonQuadruped::fn_80465B88() {
             homing.mTarget = mUnk14B8;
             homing.mUnk10 = (float)M_PI / 25;
             homing.mUnk18 = 0.0f;
-            homing.mUnk14 = distance / skill->mUnk4C;
+            homing.mUnk14 = distance / skill->mEffect.mUnk38;
             BattleTask::instance_->Throw(this, skill, position, direction, &homing, 0x100, 0, 0.0f, 1.0f);
         }
     } else if (mUnk14BC == 2) {

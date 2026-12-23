@@ -551,7 +551,7 @@ void Em208Queen::fn_802CA490() {
     }
     if (mDebugDisp != 0) {
         const db::Skill* skill = db::GetSkill(1660);
-        atn::DrawHelper::instance_->DrawLineSphere(mPosition, skill->mUnk58, 0.0f, 0xFFFF0000);
+        atn::DrawHelper::instance_->DrawLineSphere(mPosition, skill->mEffect.mUnk44, 0.0f, 0xFFFF0000);
     }
 }
 

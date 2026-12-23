@@ -167,15 +167,15 @@ void EnemySeaLizerd::fn_80354EE4() {
             direction.y += 8.0f;
             // Speed upwards that makes the object fall onto the target.
             float distance = sqrt(direction.x * direction.x + direction.z * direction.z);
-            float time = distance / skill->mUnk4C;
+            float time = distance / skill->mEffect.mUnk38;
             float height = direction.y;
             direction.y = 0.0f;
             int fps = Config::instance_->mUnk030;
             float speed = -0.5f * time * (-98.1f / (fps * fps)) + height / time;
             direction.fn_800F7FF0();
-            direction *= skill->mUnk4C;
+            direction *= skill->mEffect.mUnk38;
             direction.y = speed;
-            direction *= 1.0f / skill->mUnk4C;
+            direction *= 1.0f / skill->mEffect.mUnk38;
             BattleTask::instance_->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
         }
     }

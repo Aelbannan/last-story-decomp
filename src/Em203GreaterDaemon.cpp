@@ -471,7 +471,7 @@ void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
         }
     }
     if ((unsigned int)(mActionMode - 6) <= 6 && info.mSkill != 0 && info.mUnk44 == 2) {
-        const db::Skill* skill = db::GetSkill(info.mSkill->mUnk6C);
+        const db::Skill* skill = db::GetSkill(info.mSkill->mEffect.mUnk58);
         if (info.mAttacker != 0 && skill != 0 && skill->mId != 0 && skill->mUnk02 != 7) {
             info.mUnk94 |= 0x20000000;
             atn::Vector3 position(mPosition + (info.mAttacker->mPosition - mPosition) * 0.5f);
@@ -798,7 +798,7 @@ void Em203GreaterDaemon::fn_8028B75C(int force) {
     float limit = -0.5f;
     atn::Vector3 front(fn_8014052C());
     if (direction.fn_801A03E8(front) > limit) {
-        if (length <= 45.0f + mClawID->mUnk40) {
+        if (length <= 45.0f + mClawID->mEffect.mUnk2C) {
             if (force == 0 || mUnk14B8 > mGrandAttackTime) {
                 fn_8028FDB0();
             }
@@ -1038,7 +1038,7 @@ void Em203GreaterDaemon::fn_8028D5C8() {
             param.mUnk18 = 5.0f;
             param.mUnk04 = 0.3f;
             param.mUnk0C = mBulletSpeed;
-            param.mUnk14 = mLaserID->mUnk5C;
+            param.mUnk14 = mLaserID->mEffect.mUnk48;
             param.mUnk10 = atn::math::DegreeToRadian(mLimitAngle);
             BattleTask::GetInstance()->Throw(mArganan, mAbsorbSkill, position, direction, &param, 4, 0, 0.0f, 1.0f);
             atn::eff::nbEffGroup(0, 0);
@@ -1446,7 +1446,7 @@ void Em203GreaterDaemon::fn_80290AB4() {
         param.mUnk18 = 10.0f;
         param.mUnk04 = 0.3f;
         param.mUnk0C = mBulletSpeed;
-        param.mUnk14 = mLaserID->mUnk5C;
+        param.mUnk14 = mLaserID->mEffect.mUnk48;
         param.mUnk10 = atn::math::DegreeToRadian(mLimitAngle);
         BattleTask::GetInstance()->Throw(this, mLaserID, position, direction, &param, 0x504, 0, 0.0f, 1.0f);
         no++;
@@ -1467,7 +1467,7 @@ void Em203GreaterDaemon::fn_8029101C(CharaTask* target, float angle) {
     param.mUnk18 = 10.0f;
     param.mUnk04 = 0.6f;
     param.mUnk0C = mBulletSpeed;
-    param.mUnk14 = mLaserID->mUnk5C;
+    param.mUnk14 = mLaserID->mEffect.mUnk48;
     param.mUnk10 = atn::math::DegreeToRadian(mLimitAngle);
     BattleTask::GetInstance()->Throw(this, mSpecialBreathID, position, direction, &param, 4, 0, 0.0f, 1.0f);
 }

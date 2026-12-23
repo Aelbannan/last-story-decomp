@@ -1298,21 +1298,21 @@ void BattleTask::Draw() {
                 top.y += it->mUnk20;
                 bottom.y -= it->mUnk20;
                 atn::DrawHelper::instance_->fn_80063484(top.x, top.y, top.z, it->mRotation.y, 0.0f, it->mUnk20,
-                                                        it->mSkill->mUnk50, 16, color);
+                                                        it->mSkill->mEffect.mUnk3C, 16, color);
                 atn::DrawHelper::instance_->fn_80063484(bottom.x, bottom.y, bottom.z, it->mRotation.y, 0.0f, it->mUnk20,
-                                                        it->mSkill->mUnk50, 16, color);
+                                                        it->mSkill->mEffect.mUnk3C, 16, color);
                 atn::DrawHelper::instance_->DrawLine(top, bottom, 0.0f, color);
                 atn::Vector3 side(0.0f, 0.0f, it->mUnk20);
-                side.fn_80011410(atn::RotMatrix('y', it->mRotation.y - it->mSkill->mUnk50 * 0.5f));
+                side.fn_80011410(atn::RotMatrix('y', it->mRotation.y - it->mSkill->mEffect.mUnk3C * 0.5f));
                 atn::DrawHelper::instance_->DrawLine(top + side, bottom + side, 0.0f, color);
-                side.fn_80011410(atn::RotMatrix('y', it->mSkill->mUnk50));
+                side.fn_80011410(atn::RotMatrix('y', it->mSkill->mEffect.mUnk3C));
                 atn::DrawHelper::instance_->DrawLine(top + side, bottom + side, 0.0f, color);
-                if (it->mSkill->mUnk54 > 0.0f && it->mSkill->mUnk50 > 0.0f &&
-                    it->mUnk20 * (float)sin(it->mSkill->mUnk50 * 0.5f) > it->mSkill->mUnk54) {
-                    float length = it->mSkill->mUnk54 / (float)sin(it->mSkill->mUnk50 * 0.5f);
-                    float sideAngle = asin(it->mSkill->mUnk54 / it->mUnk20);
+                if (it->mSkill->mEffect.mUnk40 > 0.0f && it->mSkill->mEffect.mUnk3C > 0.0f &&
+                    it->mUnk20 * (float)sin(it->mSkill->mEffect.mUnk3C * 0.5f) > it->mSkill->mEffect.mUnk40) {
+                    float length = it->mSkill->mEffect.mUnk40 / (float)sin(it->mSkill->mEffect.mUnk3C * 0.5f);
+                    float sideAngle = asin(it->mSkill->mEffect.mUnk40 / it->mUnk20);
                     side.Set(0.0f, 0.0f, length);
-                    side.fn_80011410(atn::RotMatrix('y', it->mRotation.y - it->mSkill->mUnk50 * 0.5f));
+                    side.fn_80011410(atn::RotMatrix('y', it->mRotation.y - it->mSkill->mEffect.mUnk3C * 0.5f));
                     atn::Vector3 nearSide = side;
                     side.Set(0.0f, 0.0f, it->mUnk20);
                     side.fn_80011410(atn::RotMatrix('y', it->mRotation.y - sideAngle));
@@ -1321,7 +1321,7 @@ void BattleTask::Draw() {
                     atn::DrawHelper::instance_->DrawLine(nearSide + bottom, farSide + bottom, 0.0f, color);
                     atn::DrawHelper::instance_->DrawLine(nearSide + top, nearSide + bottom, 0.0f, color);
                     atn::DrawHelper::instance_->DrawLine(farSide + top, farSide + bottom, 0.0f, color);
-                    nearSide.fn_80011410(atn::RotMatrix('y', it->mSkill->mUnk50));
+                    nearSide.fn_80011410(atn::RotMatrix('y', it->mSkill->mEffect.mUnk3C));
                     farSide.fn_80011410(atn::RotMatrix('y', sideAngle * 2.0f));
                     atn::DrawHelper::instance_->DrawLine(nearSide + top, farSide + top, 0.0f, color);
                     atn::DrawHelper::instance_->DrawLine(nearSide + bottom, farSide + bottom, 0.0f, color);
@@ -1569,7 +1569,7 @@ int BattleTask::Throw(CharaTask* owner, const db::Skill* skill, const atn::Vecto
         atn::SE::Play(se, position, volume, 0, -1);
     }
     atn::Matrix3x4 matrix = atn::EulerMatrix(atn::fn_80011034(direction));
-    for (int i = 0; i < skill->mUnk48; i++) {
+    for (int i = 0; i < skill->mEffect.mUnk34; i++) {
         atn::Vector3 velocity(0.0f, 0.0f, 1.0f);
         float spread = owner->mStatus.mUnkE8.mUnk2C;
         spread *= 1.0f - owner->mUnk12CC;
@@ -1578,7 +1578,7 @@ int BattleTask::Throw(CharaTask* owner, const db::Skill* skill, const atn::Vecto
         velocity.fn_80011410(atn::RotMatrix('z', 2.0f * (float)M_PI * (rand() % 1001 / 1000.0f)));
         velocity.fn_80011410(matrix);
         BulletParam param;
-        param.mUnk00 = fn_8010B250(skill->mUnk3C, 0);
+        param.mUnk00 = fn_8010B250(skill->mEffect.mUnk28, 0);
         param.mEff = fn_800EFD04(skill->mUnkB0);
         param.mUnk08 = fn_800EFDA0(skill->mUnkB0);
         param.mSkill = skill;
@@ -1718,12 +1718,12 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
         }
         hit++;
     }
-    int damage = skill->mUnk14;
+    int damage = skill->mEffect.mUnk00;
     if (attacker != 0) {
-        damage += (int)(skill->mUnk28 * attacker->mStatus.mUnkE8.mUnk00);
+        damage += (int)(skill->mEffect.mUnk14 * attacker->mStatus.mUnkE8.mUnk00);
     }
-    float range = skill->mUnk40 + attacker->mStatus.mUnkE8.mUnk28;
-    int power = skill->mUnk3C + attacker->mStatus.mUnkE8.mUnk30;
+    float range = skill->mEffect.mUnk2C + attacker->mStatus.mUnkE8.mUnk28;
+    int power = skill->mEffect.mUnk28 + attacker->mStatus.mUnkE8.mUnk30;
     if (damage > 0) {
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
             atn::Vector3 center = gimmick->Slot19();
@@ -1739,13 +1739,13 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
             atn::Vector3 front(0.0f, 0.0f, 1.0f);
             front.fn_80011410(atn::RotMatrix('y', angle + attacker->mRotation.y));
             float dot = flat.fn_801A03E8(front);
-            if (!(distance <= range) || !(dot >= (float)cos(0.5f * skill->mUnk50))) {
+            if (!(distance <= range) || !(dot >= (float)cos(0.5f * skill->mEffect.mUnk3C))) {
                 continue;
             }
-            if (skill->mUnk54 > 0.0f) {
+            if (skill->mEffect.mUnk40 > 0.0f) {
                 float sine = sqrt(1.0f - dot * dot);
                 distance = sqrt(length);
-                if (distance * sine > skill->mUnk54 + gimmick->Slot20()) {
+                if (distance * sine > skill->mEffect.mUnk40 + gimmick->Slot20()) {
                     continue;
                 }
             }
@@ -1780,7 +1780,7 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
         log.mPosition = attacker->mPosition;
         log.mRotation = attacker->mRotation;
         log.mRotation.y += angle;
-        log.mUnk20 = skill->mUnk40 + attacker->mStatus.mUnkE8.mUnk28;
+        log.mUnk20 = skill->mEffect.mUnk2C + attacker->mStatus.mUnkE8.mUnk28;
         if (mAttackLog.full()) {
             mAttackLog.pop_front();
         }
@@ -1820,12 +1820,12 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
         scale = attacker->fn_8017AC24();
     }
     if (IsGimmickSkill(skill)) {
-        float range = skill->mUnk58 * scale;
-        int damage = skill->mUnk1C;
+        float range = skill->mEffect.mUnk44 * scale;
+        int damage = skill->mEffect.mUnk08;
         if (attacker != 0) {
-            damage += (int)(skill->mUnk2C * attacker->mStatus.mUnkE8.mUnk04);
+            damage += (int)(skill->mEffect.mUnk18 * attacker->mStatus.mUnkE8.mUnk04);
         }
-        int power = skill->mUnk3C;
+        int power = skill->mEffect.mUnk28;
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
             if (!gimmick->IsQueriedTask() || gimmick->IsDeleteRequestedTask()) {
                 continue;
@@ -1877,7 +1877,7 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
         log.mSkill = skill;
         log.mPosition = position;
         log.mRotation = rotation;
-        log.mUnk20 = skill->mUnk58;
+        log.mUnk20 = skill->mEffect.mUnk44;
         if (mAttackLog.full()) {
             mAttackLog.pop_front();
         }
@@ -1921,7 +1921,7 @@ void BattleTask::fn_800FB1BC(CharaTask* attacker, const db::Skill* skill, const 
         }
     }
     if ((flags & 0x20000000) != 0x20000000) {
-        const db::Skill* effectSkill = a != 0 ? skill : db::GetSkill(skill->mUnk6C);
+        const db::Skill* effectSkill = a != 0 ? skill : db::GetSkill(skill->mEffect.mUnk58);
         if (effectSkill != 0 && effectSkill->mId != 0) {
             fn_8059B670(SkillEffectManager::instance_, effectSkill, attacker, 0, &position, &rotation,
                         boost::function<void()>(), scale);
@@ -1942,23 +1942,23 @@ bool BattleTask::fn_800FB4B0(CharaTask* attacker, const db::Skill* skill, int hi
         return false;
     }
     bool hit = false;
-    float radius = skill->mUnk44;
+    float radius = skill->mEffect.mUnk30;
     for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
         if (player->fn_801533C8(hitId, skill) && !fn_8021AA48(skill)) {
             continue;
         }
-        if (skill->mUnk64 == 4 && attacker->fn_8016F3D0(player, 1)) {
+        if (skill->mEffect.mUnk50 == 4 && attacker->fn_8016F3D0(player, 1)) {
             continue;
         }
-        if (skill->mUnk64 == 2 && !attacker->fn_8016F3D0(player, 0)) {
+        if (skill->mEffect.mUnk50 == 2 && !attacker->fn_8016F3D0(player, 0)) {
             continue;
         }
-        if (skill->mUnk64 == 0 && attacker != player) {
+        if (skill->mEffect.mUnk50 == 0 && attacker != player) {
             continue;
         }
         if ((position - player->mPosition).GetSquareLength() < radius * radius) {
             if (fn_8021A9CC(skill)) {
-                if (player->fn_80178668(skill, 0, skill->mUnk5C, attacker, 0)) {
+                if (player->fn_80178668(skill, 0, skill->mEffect.mUnk48, attacker, 0)) {
                     hit = true;
                 }
             } else {
@@ -1975,18 +1975,18 @@ bool BattleTask::fn_800FB4B0(CharaTask* attacker, const db::Skill* skill, int hi
         if (enemy->fn_801533C8(hitId, skill) && !fn_8021AA48(skill)) {
             continue;
         }
-        if (skill->mUnk64 == 4 && attacker->fn_8016F3D0(enemy, 1)) {
+        if (skill->mEffect.mUnk50 == 4 && attacker->fn_8016F3D0(enemy, 1)) {
             continue;
         }
-        if (skill->mUnk64 == 2 && !attacker->fn_8016F3D0(enemy, 1)) {
+        if (skill->mEffect.mUnk50 == 2 && !attacker->fn_8016F3D0(enemy, 1)) {
             continue;
         }
-        if (skill->mUnk64 == 0 && attacker != enemy) {
+        if (skill->mEffect.mUnk50 == 0 && attacker != enemy) {
             continue;
         }
         if ((position - enemy->mPosition).GetSquareLength() < radius * radius) {
             if (fn_8021A9CC(skill)) {
-                if (enemy->fn_80178668(skill, 0, skill->mUnk5C, attacker, 0)) {
+                if (enemy->fn_80178668(skill, 0, skill->mEffect.mUnk48, attacker, 0)) {
                     hit = true;
                 }
             } else {
@@ -2027,10 +2027,10 @@ int BattleTask::fn_800FBA9C(CharaTask* attacker, CharaTask* target, const db::Sk
         return -1;
     }
     if (attacker != 0 && skill != 0) {
-        if (skill->mUnk64 == 4 && attacker->fn_8016F3D0(target, 1) && !attacker->fn_80154E38(target)) {
+        if (skill->mEffect.mUnk50 == 4 && attacker->fn_8016F3D0(target, 1) && !attacker->fn_80154E38(target)) {
             return -1;
         }
-        if (skill->mUnk64 == 2 && !attacker->fn_8016F3D0(target, 1)) {
+        if (skill->mEffect.mUnk50 == 2 && !attacker->fn_8016F3D0(target, 1)) {
             return -1;
         }
     }
@@ -2039,9 +2039,9 @@ int BattleTask::fn_800FBA9C(CharaTask* attacker, CharaTask* target, const db::Sk
     }
     int result = -1;
     float nearest = 1e16f;
-    float theta = skill->mUnk50;
-    float width = skill->mUnk54;
-    float length = skill->mUnk40 + attacker->mStatus.mUnkE8.mUnk28;
+    float theta = skill->mEffect.mUnk3C;
+    float width = skill->mEffect.mUnk40;
+    float length = skill->mEffect.mUnk2C + attacker->mStatus.mUnkE8.mUnk28;
     for (unsigned int i = 0; i < target->mDamageSpheres.size(); i++) {
         const CharaTask::DamageSphere* sphere = target->fn_80148B0C(i);
         if (sphere == 0 || IsGuardSphere(sphere->mUnk00, skill)) {
@@ -2089,20 +2089,20 @@ int BattleTask::fn_800FBE70(CharaTask* attacker, CharaTask* target, const db::Sk
     }
     if (a == 0) {
         if (attacker != 0) {
-            if (skill->mUnk64 == 4 && attacker->fn_8016F3D0(target, 1) && !attacker->fn_80154E38(target)) {
+            if (skill->mEffect.mUnk50 == 4 && attacker->fn_8016F3D0(target, 1) && !attacker->fn_80154E38(target)) {
                 return -1;
             }
-            if (skill->mUnk64 == 2 && !attacker->fn_8016F3D0(target, 1)) {
+            if (skill->mEffect.mUnk50 == 2 && !attacker->fn_8016F3D0(target, 1)) {
                 return -1;
             }
-            if (skill->mUnk64 == 0 && attacker != target) {
+            if (skill->mEffect.mUnk50 == 0 && attacker != target) {
                 return -1;
             }
         } else {
-            if (skill->mUnk64 == 4 && target->fn_8016F368(type)) {
+            if (skill->mEffect.mUnk50 == 4 && target->fn_8016F368(type)) {
                 return -1;
             }
-            if (skill->mUnk64 == 2 && !target->fn_8016F368(type)) {
+            if (skill->mEffect.mUnk50 == 2 && !target->fn_8016F368(type)) {
                 return -1;
             }
         }
@@ -2125,14 +2125,14 @@ int BattleTask::fn_800FBE70(CharaTask* attacker, CharaTask* target, const db::Sk
             atn::ColliCapsuleShape capsule = target->mColliCapsule.mShape;
             atn::Sphere explosion;
             explosion.mCenter = position;
-            explosion.mRadius = skill->mUnk58 * scale;
+            explosion.mRadius = skill->mEffect.mUnk44 * scale;
             atn::ColliEntry entry;
             if (fn_800551BC(&entry, capsule, explosion)) {
                 nearest = 0.0f;
                 result = i;
             }
         } else if (sphere != 0) {
-            float reach = skill->mUnk58 * scale + sphere->mRadius;
+            float reach = skill->mEffect.mUnk44 * scale + sphere->mRadius;
             float distance = (position - sphere->mPosition).GetSquareLength();
             if (distance < reach * reach && distance < nearest) {
                 result = i;
@@ -2151,20 +2151,20 @@ int BattleTask::fn_800FC1D0(CharaTask* attacker, CharaTask* target, const db::Sk
     }
     if (a == 0) {
         if (attacker != 0) {
-            if (skill->mUnk64 == 4 && attacker->fn_8016F3D0(target, 1) && !attacker->fn_80154E38(target)) {
+            if (skill->mEffect.mUnk50 == 4 && attacker->fn_8016F3D0(target, 1) && !attacker->fn_80154E38(target)) {
                 return -1;
             }
-            if (skill->mUnk64 == 2 && !attacker->fn_8016F3D0(target, 1)) {
+            if (skill->mEffect.mUnk50 == 2 && !attacker->fn_8016F3D0(target, 1)) {
                 return -1;
             }
-            if (skill->mUnk64 == 0 && attacker != target) {
+            if (skill->mEffect.mUnk50 == 0 && attacker != target) {
                 return -1;
             }
         } else {
-            if (skill->mUnk64 == 4 && target->fn_8016F368(type)) {
+            if (skill->mEffect.mUnk50 == 4 && target->fn_8016F368(type)) {
                 return -1;
             }
-            if (skill->mUnk64 == 2 && !target->fn_8016F368(type)) {
+            if (skill->mEffect.mUnk50 == 2 && !target->fn_8016F368(type)) {
                 return -1;
             }
         }
@@ -2209,7 +2209,7 @@ int BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* target, int no, cons
         mAttackInfo.mUnk3C = attacker->mUnk648->mCategory;
     }
     mAttackInfo.mUnk44 = 0;
-    int power = attacker->mStatus.mUnkE8.mUnk30 + skill->mUnk3C - target->mStatus.mUnkE8.mUnk34;
+    int power = attacker->mStatus.mUnkE8.mUnk30 + skill->mEffect.mUnk28 - target->mStatus.mUnkE8.mUnk34;
     mAttackInfo.mUnk54 = attacker->fn_8017A228(0);
     mAttackInfo.mUnk58 = attacker->fn_8017A228(1);
     bool weak = false;
@@ -2250,7 +2250,7 @@ int BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* target, int no, cons
     }
     power = GetReducedPower(attacker, target, power);
     if (skill != 0 && (skill->mUnkAC & 0x400000) == 0x400000) {
-        power = skill->mUnk3C;
+        power = skill->mEffect.mUnk28;
     }
     mAttackInfo.mUnk5C = attacker->mUnk5A0;
     float force = fn_8010B250(power, &mAttackInfo);
@@ -2306,7 +2306,7 @@ void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* target, int no, con
     }
     mAttackInfo.mUnk44 = 2;
     mAttackInfo.mUnk48 = 0;
-    int power = skill->mUnk3C - target->mStatus.mUnkE8.mUnk34;
+    int power = skill->mEffect.mUnk28 - target->mStatus.mUnkE8.mUnk34;
     power = GetReducedPower(attacker, target, power);
     float force = fn_8010B250(power, &mAttackInfo);
     mAttackInfo.mUnk10 = target->mPosition - position;
@@ -2388,7 +2388,7 @@ int BattleTask::fn_800FDB20(CharaTask* attacker, CharaTask* target, int no, cons
     mAttackInfo.mUnk3C = 1;
     mAttackInfo.mUnk44 = 1;
     mAttackInfo.mUnk48 = 0;
-    int power = skill->mUnk3C - target->mStatus.mUnkE8.mUnk34;
+    int power = skill->mEffect.mUnk28 - target->mStatus.mUnkE8.mUnk34;
     power = GetReducedPower(attacker, target, power);
     if (attacker != 0 && attacker->mStatus.fn_80134168(67, -1) > 15) {
         power /= (attacker->mStatus.fn_80134168(67, -1) + 10) / 10;
@@ -3480,7 +3480,7 @@ void BattleTask::fn_80101CDC(const AttackInfo& info) {
             if (info.mUnk84 == 1) {
                 atn::SE::Play(SE_NAME[20], info.mUnk1C, 1.0f, 0, -1);
             } else if (info.mUnk84 == 0) {
-                if (info.mSkill->mUnk58 < 10.0f) {
+                if (info.mSkill->mEffect.mUnk44 < 10.0f) {
                     atn::SE::Play(SE_NAME[5], info.mUnk1C, 1.0f, 0, -1);
                 } else {
                     atn::SE::Play(SE_NAME[6], info.mUnk1C, 1.0f, 0, -1);
@@ -5598,7 +5598,7 @@ bool BattleTask::fn_8010B398(const AttackInfo& info) {
     if (mUnk3E39C != 0) {
         return false;
     }
-    if (info.mSkill != 0 && (info.mSkill->mUnkAC & 0x8000) == 0x8000 && (info.mSkill->mUnk90 & 0x2000000) != 0x2000000) {
+    if (info.mSkill != 0 && (info.mSkill->mUnkAC & 0x8000) == 0x8000 && (info.mSkill->mCondition.mUnk00 & 0x2000000) != 0x2000000) {
         return false;
     }
     if (TownTask::instance_ != 0) {

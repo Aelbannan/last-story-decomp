@@ -228,7 +228,7 @@ void Em309Ghoul::LoopExecute() {
                 if (mDebugDisp != 0) {
                     const db::Skill* skill = db::GetSkill(1610);
                     fn_80063D3C(atn::DrawHelper::instance_, &mPosition, 0xFFFF0000,
-                                mStatus.mUnkE8.mUnk28 + skill->mUnk40, 0.0f);
+                                mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C, 0.0f);
                 }
                 break;
             case 7:
@@ -249,7 +249,7 @@ void Em309Ghoul::LoopExecute() {
                 if (mDebugDisp != 0) {
                     const db::Skill* skill = db::GetSkill(1611);
                     fn_80063D3C(atn::DrawHelper::instance_, &mPosition, 0xFFFF0000,
-                                mStatus.mUnkE8.mUnk28 + skill->mUnk40, 0.0f);
+                                mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C, 0.0f);
                 }
                 break;
             case 2:
@@ -719,7 +719,7 @@ void Em309Ghoul::fn_802FFFF8() {
     int attack = 0;
     if (mUnk14F8 == 0) {
         if (mUnk14F4 > mWaitTime && pointDistance < 20.0f) {
-            if (targetDistance < 0.7f * db::GetSkill(1610)->mUnk58) {
+            if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mUnk44) {
                 attack = 1;
             } else if (atn::fn_80013404(targetAngle)) {
                 attack = 3;
@@ -733,8 +733,8 @@ void Em309Ghoul::fn_802FFFF8() {
         } else if (leaderDistance < 50.0f && atn::fn_80013404(leaderAngle) < atn::math::DegreeToRadian(60.0f)) {
             attack = 2;
         } else if (targetPointDistance < mBaseRadius) {
-            if (targetDistance < 0.7f * db::GetSkill(1610)->mUnk58 &&
-                atn::fn_80013404(targetAngle) < db::GetSkill(1610)->mUnk50) {
+            if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mUnk44 &&
+                atn::fn_80013404(targetAngle) < db::GetSkill(1610)->mEffect.mUnk3C) {
                 attack = 1;
             }
         } else if (atn::fn_80013404(targetAngle) < atn::math::DegreeToRadian(30.0f)) {
@@ -742,8 +742,8 @@ void Em309Ghoul::fn_802FFFF8() {
         }
     } else if (mUnk14F4 > mWaitTime) {
         if (targetPointDistance < mBaseRadius) {
-            if (targetDistance < 0.7f * db::GetSkill(1610)->mUnk58 &&
-                atn::fn_80013404(targetAngle) < db::GetSkill(1610)->mUnk50) {
+            if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mUnk44 &&
+                atn::fn_80013404(targetAngle) < db::GetSkill(1610)->mEffect.mUnk3C) {
                 attack = 1;
             }
         } else if (atn::fn_80013404(targetAngle) < atn::math::DegreeToRadian(30.0f)) {

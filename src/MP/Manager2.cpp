@@ -5535,7 +5535,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
         const db::Skill* skill = db::GetSkill(event->mSkill);
         if (skill != 0) {
             // A skill that heals or helps has to arrive.
-            if ((skill->mType != 1 && skill->mType != 0) || skill->mUnk6C > 0 || skill->mUnk70 > 0) {
+            if ((skill->mType != 1 && skill->mType != 0) || skill->mEffect.mUnk58 > 0 || skill->mEffect.mUnk5C > 0) {
                 reliable = 1;
             }
         }
@@ -6897,7 +6897,7 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
                     }
                 }
             }
-            if ((skill->mUnk90 & 0x4000) == 0x4000 && target->mStatus.fn_8013A16C(0x4000)) {
+            if ((skill->mCondition.mUnk00 & 0x4000) == 0x4000 && target->mStatus.fn_8013A16C(0x4000)) {
                 atn::Vector3 direction(0.0f, 0.0f, 1.0f);
                 direction.fn_80011410(atn::RotMatrixY(target->mRotation.y));
                 target->fn_801681B0(-direction, 0, (skill->mUnkAC >> 9) & 1);

@@ -555,7 +555,7 @@ void CharaStatus::fn_8012DF7C(int a, unsigned int b, const db::Skill* skill) {
     int time = 0;
     if (skill != 0) {
         recover = skill->mType == 2;
-        time = skill->mUnk94;
+        time = skill->mCondition.mUnk04;
         flag8 = (skill->mUnkAC & 0x100) == 0x100;
         flag9 = (skill->mUnkAC & 0x200) == 0x200;
         show = (skill->mUnkAC & 0x200000) != 0x200000;
@@ -630,7 +630,7 @@ void CharaStatus::fn_8012E244(const db::SkillBase* skill) {
     if (fn_8021A8D0(skill)) {
         recover = 1;
     }
-    SetConditionChange(skill->mUnk90, skill->mUnk94, recover, 0, (skill->mUnkAC & 0x100) == 0x100,
+    SetConditionChange(skill->mCondition.mUnk00, skill->mCondition.mUnk04, recover, 0, (skill->mUnkAC & 0x100) == 0x100,
                        (skill->mUnkAC & 0x200) == 0x200, (skill->mUnkAC & 0x200000) != 0x200000);
 }
 
@@ -1519,8 +1519,8 @@ bool CharaStatus::fn_801342B0() const {
 // 0x801342D0
 void CharaStatus::fn_801342D0(const db::Item* item, int a) {
     float value = 0.0f;
-    int kind = item->mUnkB4;
-    float add = item->mUnkB8;
+    int kind = item->mDoping.mUnk00;
+    float add = item->mDoping.mUnk04;
     if (1 <= kind && kind <= 7) {
         value = add;
         kind = a;

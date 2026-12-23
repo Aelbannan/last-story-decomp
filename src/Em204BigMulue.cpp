@@ -273,7 +273,7 @@ void Em204BigMulue::DamagedSub(AttackInfo& info) {
         if (mUnk1550 > 5.0f) {
             mUnk14DC = 3;
             SetActionMode(14);
-        } else if (info.mSkill != 0 && (info.mSkill->mUnk90 & 0x2000000) == 0x2000000) {
+        } else if (info.mSkill != 0 && (info.mSkill->mCondition.mUnk00 & 0x2000000) == 0x2000000) {
             mUnk14DC = 3;
             SetActionMode(14);
         }

@@ -4793,9 +4793,9 @@ void CharaTask::fn_8014C540() {
             atn::ColliEntry entry;
             atn::Sphere sphere;
             sphere.mCenter = mPosition;
-            sphere.mRadius = skill->mUnk58;
-            int id = skill->mUnk70 + 100000;
-            const db::Skill* attack = db::GetSkill(skill->mUnk70);
+            sphere.mRadius = skill->mEffect.mUnk44;
+            int id = skill->mEffect.mUnk5C + 100000;
+            const db::Skill* attack = db::GetSkill(skill->mEffect.mUnk5C);
             for (PlayerTask* chara = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0; chara != 0;
                  chara = chara->GetNext()) {
                 if (chara->IsUnkD() && chara->fn_8015EB2C() && !chara->IsUnkC() &&
@@ -5461,7 +5461,7 @@ void CharaTask::fn_8015076C(int a, const atn::Vector3& direction, const atn::Vec
             }
             fn_8016DA4C();
             fn_801698E4(rotation);
-        } else if (info != 0 && fn_80151168(info->mSkill->mUnk90, 0x4000) && mStatus.fn_8013A16C(0x4000)) {
+        } else if (info != 0 && fn_80151168(info->mSkill->mCondition.mUnk00, 0x4000) && mStatus.fn_8013A16C(0x4000)) {
             fn_801681B0(direction, 0, (info->mSkill->mUnkAC >> 9) & 1);
         } else if (info != 0 && info->mAttacker != 0 && info->mAttacker->GetStatus()->fn_80133EE8(24) != 0 &&
                    mStatus.fn_8013A16C(0x4000)) {
@@ -5483,7 +5483,7 @@ void CharaTask::fn_8015076C(int a, const atn::Vector3& direction, const atn::Vec
                         fn_8015D8C0(direction, info != 0 ? info->mAttacker : 0, speed);
                     }
                 }
-            } else if (info != 0 && fn_80151168(info->mSkill->mUnk90, 0x20000) && mStatus.fn_8013A16C(0x20000)) {
+            } else if (info != 0 && fn_80151168(info->mSkill->mCondition.mUnk00, 0x20000) && mStatus.fn_8013A16C(0x20000)) {
                 fn_80168824((info->mSkill->mUnkAC >> 9) & 1);
             } else if (power > limit * limit || (flags & 0x10000) == 0x10000) {
                 fn_8016DA4C();
@@ -7075,7 +7075,7 @@ void CharaTask::fn_8015F568(const atn::Vector3& position, CharaTask* target, con
     mUnkF60 = mPosition;
     mUnkF7C = target;
     mUnkF6C = position;
-    mUnkF78 = mSkill->mUnk58;
+    mUnkF78 = mSkill->mEffect.mUnk44;
     if (mSkill->mUnk02 == 4) {
         mUnkF7C = this;
         mUnkF6C = mPosition;
@@ -7102,7 +7102,7 @@ void CharaTask::fn_80160170(const db::Skill* skill, CharaTask* target) {
     }
     SetSkill(skill);
     mUnkFBC = skill->mUnkC0;
-    mUnkF78 = skill->mUnk58;
+    mUnkF78 = skill->mEffect.mUnk44;
     if (fn_8021A888(skill)) {
         mUnkF7C = 0;
     } else {
@@ -9145,9 +9145,9 @@ void CharaTask::SetProgramControl(chr::ControlBase* control) {
 int CharaTask::fn_801784BC(const SkillEffect* effect, int a) {
     int result = 0;
     const db::SkillBase* skill = effect->GetSkill();
-    const db::Skill* next = skill->mUnk6C > 0 ? db::GetSkill(skill->mUnk6C) : 0;
+    const db::Skill* next = skill->mEffect.mUnk58 > 0 ? db::GetSkill(skill->mEffect.mUnk58) : 0;
     if (skill != 0) {
-        int time = next != 0 ? 2 : skill->mUnk5C;
+        int time = next != 0 ? 2 : skill->mEffect.mUnk48;
         unsigned int flags = fn_80179730(static_cast<const db::Skill*>(skill), a);
         if ((flags & 2) == 2 || (flags & 8) == 8 || (flags & 0x100) == 0x100) {
             time = 2;
@@ -9158,7 +9158,7 @@ int CharaTask::fn_801784BC(const SkillEffect* effect, int a) {
         result = fn_80178668(static_cast<const db::Skill*>(skill), 0, time, effect->mOwner, a);
     }
     if (next != 0) {
-        int time = next->mUnk5C;
+        int time = next->mEffect.mUnk48;
         unsigned int flags = fn_80179730(next, a);
         if ((flags & 2) == 2 || (flags & 8) == 8 || (flags & 0x100) == 0x100) {
             time = 2;
@@ -9213,7 +9213,7 @@ bool CharaTask::fn_80178668(const db::Skill* skill, const db::SkillBase* a, int 
 // 0x80178864
 bool CharaTask::fn_80178864(const db::Skill* skill, const CharaTask* chara) {
     bool removed = false;
-    const db::Skill* base = skill->mUnk6C > 0 ? db::GetSkill(skill->mUnk6C) : 0;
+    const db::Skill* base = skill->mEffect.mUnk58 > 0 ? db::GetSkill(skill->mEffect.mUnk58) : 0;
     BufferedSkill* buffered = mBufferedSkills.begin();
     while (buffered != mBufferedSkills.end()) {
         if ((buffered->mSkill == skill || (base != 0 && buffered->mSkill == base)) && buffered->mChara == chara) {
@@ -9298,7 +9298,7 @@ void CharaTask::fn_80178BFC() {
     bool b = false;
     for (BufferedSkill* skill = mBufferedSkills.begin(); skill != mBufferedSkills.end(); skill++) {
         groups |= skill->mUnk0C;
-        if (skill->mSkill->mUnk6C == 2 || skill->mSkill->mUnk6C == 5) {
+        if (skill->mSkill->mEffect.mUnk58 == 2 || skill->mSkill->mEffect.mUnk58 == 5) {
             b = true;
         }
         if ((skill->mSkill->mUnkAC & 0x2000) == 0x2000) {
@@ -9317,7 +9317,7 @@ void CharaTask::fn_80178BFC() {
             !((skill->mUnk0C & 0x100) == 0x100 && (skill->mChara == 0 || skill->mChara == this))) {
             mStatus.fn_8012E244(skill->mSkill);
             if (skill->mSkill->mType != 1 && skill->mSkill->mType != 4) {
-                elements |= skill->mSkill->mUnk90;
+                elements |= skill->mSkill->mCondition.mUnk00;
             }
         }
         if ((skill->mUnk0C & 0x100) == 0x100 && skill->mChara == this) {

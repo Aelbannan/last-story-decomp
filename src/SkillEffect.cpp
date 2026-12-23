@@ -25,15 +25,15 @@ SkillEffect::~SkillEffect() {}
 // 0x80599C94
 bool SkillEffect::fn_80599C94(const CharaTask* chara) const {
     const db::SkillBase* skill = GetSkill();
-    if (skill->mUnk64 == 0) {
+    if (skill->mEffect.mUnk50 == 0) {
         if (chara != mOwner) {
             return false;
         }
-    } else if (skill->mUnk64 >= 1 && skill->mUnk64 <= 2) {
+    } else if (skill->mEffect.mUnk50 >= 1 && skill->mEffect.mUnk50 <= 2) {
         if (!chara->fn_8016F3D0(mOwner, 0)) {
             return false;
         }
-    } else if (skill->mUnk64 >= 3 && skill->mUnk64 <= 4) {
+    } else if (skill->mEffect.mUnk50 >= 3 && skill->mEffect.mUnk50 <= 4) {
         if (chara->fn_8016F3D0(mOwner, 1)) {
             return false;
         }

@@ -498,21 +498,21 @@ void Em309GhoulSimple::vfunc64() {
                         const db::Skill* skill = db::GetSkill(mAttackLong.mSkillId);
                         for (int i = 0; i < 5; i++) {
                             atn::Vector3 target = position + offset;
-                            position.y += 2.0f * (i * skill->mUnk58);
+                            position.y += 2.0f * (i * skill->mEffect.mUnk44);
                             BattleTask::instance_->Explode(this, skill, mUnk14C8, target, mRotation, 0.0f, 0, 30, -1,
                                                            -1, 1.0f);
                         }
                         offset.fn_80011410(atn::RotMatrix('y', -(float)M_PI / 12.0f));
                         for (int i = 0; i < 5; i++) {
                             atn::Vector3 target = position + offset;
-                            position.y += 2.0f * (i * skill->mUnk58);
+                            position.y += 2.0f * (i * skill->mEffect.mUnk44);
                             BattleTask::instance_->Explode(this, skill, mUnk14C8, target, mRotation, 0.0f, 0, 30, -1,
                                                            -1, 1.0f);
                         }
                         offset.fn_80011410(atn::RotMatrix('y', (float)M_PI / 6.0f));
                         for (int i = 0; i < 5; i++) {
                             atn::Vector3 target = position + offset;
-                            position.y += 2.0f * (i * skill->mUnk58);
+                            position.y += 2.0f * (i * skill->mEffect.mUnk44);
                             BattleTask::instance_->Explode(this, skill, mUnk14C8, target, mRotation, 0.0f, 0, 30, -1,
                                                            -1, 1.0f);
                         }

@@ -61,7 +61,7 @@ static inline float GetXZLength(const atn::Vector3& v) {
 }
 
 int Em308InvertCrab::GetWaitTime() const {
-    return mNeedleSkill != 0 ? mNeedleSkill->mUnk68 : 90;
+    return mNeedleSkill != 0 ? mNeedleSkill->mEffect.mUnk54 : 90;
 }
 
 void Em308InvertCrab::ResetAction() {
@@ -100,7 +100,7 @@ void Em308InvertCrab::StartKeepDistance(CharaTask* target) {
         mModel.mMotionSets[0].mUnk20 = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
-        mUnk159C = mTackleSkill != 0 ? mTackleSkill->mUnk68 : 60;
+        mUnk159C = mTackleSkill != 0 ? mTackleSkill->mEffect.mUnk54 : 60;
         mUnk1584 = mUnk1580;
     }
 }
@@ -559,7 +559,7 @@ void Em308InvertCrab::fn_802F389C() {
         if (fn_8004D314(lbl_8087EE98, 0, &mPosition, &move, 0x80000000, 0, 0, 3.0f, 0.0f)) {
             float range = 30.0f;
             if (mTackleSkill != 0) {
-                range = mTackleSkill->mUnk40;
+                range = mTackleSkill->mEffect.mUnk2C;
             }
             if (distance < range) {
                 SetControlMode(3);
@@ -664,7 +664,7 @@ void Em308InvertCrab::fn_802F469C() {
     rotation = GetRotation(diff);
     float range = 30.0f;
     if (mTackleSkill != 0) {
-        range = mTackleSkill->mUnk40;
+        range = mTackleSkill->mEffect.mUnk2C;
     }
     if (mUnk1554 >= mEscapeCount && mBasePoints.size() != 0) {
         fn_802F693C(mUnk1580);
@@ -717,7 +717,7 @@ void Em308InvertCrab::fn_802F4A98() {
     } else {
         float range = 30.0f;
         if (mTackleSkill != 0) {
-            range = mTackleSkill->mUnk40;
+            range = mTackleSkill->mEffect.mUnk2C;
         }
         if (distance >= 0.8f * range && distance <= 1.2f * range) {
             mUnk1590 = 1;

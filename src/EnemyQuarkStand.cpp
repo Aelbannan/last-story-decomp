@@ -667,7 +667,7 @@ void EnemyQuarkStand::fn_80348FF4() {
             Bullet* bullet = BattleTask::GetInstance()->fn_801010A0();
             if (bullet != 0) {
                 BulletParam param;
-                param.mUnk00 = BattleTask::GetInstance()->fn_8010B250(mLaserSkill->mUnk3C, 0);
+                param.mUnk00 = BattleTask::GetInstance()->fn_8010B250(mLaserSkill->mEffect.mUnk28, 0);
                 param.mEff = fn_800EFD04(mLaserSkill->mUnkB0);
                 param.mUnk08 = fn_800EFDA0(mLaserSkill->mUnkB0);
                 param.mSkill = mLaserSkill;
@@ -1539,7 +1539,7 @@ void EnemyQuarkStand::fn_8035223C() {
         BattleTask::GetInstance()->Explode(this, mSonicSkill, mUnk16EC, mUnk16E0 + offset,
                                        atn::Vector3(0.0f, angle, 0.0f), 3.0f, 0, 30, -1, -1, 1.0f);
         if (mDebugDisp) {
-            fn_80063D3C(atn::DrawHelper::instance_, mUnk16E0 + offset, 0xFF000000, mSonicSkill->mUnk58, 1000.0f);
+            fn_80063D3C(atn::DrawHelper::instance_, mUnk16E0 + offset, 0xFF000000, mSonicSkill->mEffect.mUnk44, 1000.0f);
         }
     }
     if (mUnk16DC >= mUnk1CCC) {

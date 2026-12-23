@@ -678,7 +678,7 @@ void LastCocoonEgg::fn_804562E4() {
             front.fn_80011410(atn::RotMatrixY(angle));
             atn::Matrix3x4 matrix = atn::EulerMatrix(atn::fn_80011034(front));
             const db::Skill* skill = db::GetSkill(0x5AC);
-            for (int j = 0; j < skill->mUnk48; j++) {
+            for (int j = 0; j < skill->mEffect.mUnk34; j++) {
                 atn::Vector3 direction(0.0f, 0.0f, 1.0f);
                 direction.fn_80011410(
                     atn::RotMatrixY(atn::math::DegreeToRadian(mStatus.mUnkE8.mUnk2C) * RANDOM_RATE()));

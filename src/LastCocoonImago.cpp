@@ -247,7 +247,7 @@ inline void LastCocoonImago::ControlAction9() {
         BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
         if (mDebugDisp != 0) {
             atn::DrawHelper::instance_->DrawLineSphere(
-                mPosition, mStatus.mUnkE8.mUnk28 + skill->mUnk40, 0.0f, 0xFFFF0000);
+                mPosition, mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C, 0.0f, 0xFFFF0000);
         }
     }
 }
@@ -503,7 +503,7 @@ void LastCocoonImago::Damaged(AttackInfo& info, int a) {
     info.mUnk10 *= 0.0f;
     if (mActionMode == 14 || mActionMode == 12) {
         info.mUnk0C |= 0x80;
-    } else if (!mStatus.fn_80267B30() && (info.mSkill->mUnk90 & 0x80000) != 0x80000) {
+    } else if (!mStatus.fn_80267B30() && (info.mSkill->mCondition.mUnk00 & 0x80000) != 0x80000) {
         info.mUnk0C |= 8;
     }
     if (info.mUnk40 == 1) {
@@ -543,7 +543,7 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
             StartAction7(direction);
         }
     } else if (info.mUnk40 == 1) {
-        if (info.mSkill->mUnk3C >= 3 && mActionMode != 7) {
+        if (info.mSkill->mEffect.mUnk28 >= 3 && mActionMode != 7) {
             atn::Vector3 direction = info.mUnk28 * 5.0f;
             direction.y = 0.0f;
             if (mUnk18EC != 0) {

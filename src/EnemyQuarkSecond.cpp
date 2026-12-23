@@ -813,7 +813,7 @@ void EnemyQuarkSecond::fn_8033DB8C() {
                     param.mUnk10 = 1.2566371f;
                     param.mUnk18 = 0.0f;
                     param.mHitId = hitId;
-                    BattleTask::GetInstance()->Throw(this, db::GetSkill(mBurstSkill->mUnk6C), fn_801781B0(), direction,
+                    BattleTask::GetInstance()->Throw(this, db::GetSkill(mBurstSkill->mEffect.mUnk58), fn_801781B0(), direction,
                                                      &param, 0x2006, 0, 0.0f, 1.0f);
                 }
             }
@@ -1438,7 +1438,7 @@ void EnemyQuarkSecond::fn_803441AC() {
         BattleTask::GetInstance()->Explode(this, mSonicSkill, mUnk1658, mUnk164C + offset,
                                            atn::Vector3(0.0f, angle, 0.0f), 3.0f, 0, 30, -1, -1, 1.0f);
         if (mDebugDisp) {
-            atn::DrawHelper::instance_->DrawLineSphere(mUnk164C + offset, mSonicSkill->mUnk58, 1000.0f, 0xFF000000);
+            atn::DrawHelper::instance_->DrawLineSphere(mUnk164C + offset, mSonicSkill->mEffect.mUnk44, 1000.0f, 0xFF000000);
         }
     }
     if (mUnk1648 >= mUnk1768) {

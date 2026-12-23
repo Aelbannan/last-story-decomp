@@ -298,7 +298,7 @@ int EnemyQuarkFirst::vfunc65(AttackInfo& info) {
     }
     int isGuard = 0;
     if (mUnk14D8 == 1) {
-        if ((info.mSkill->mUnk90 & 0x80000) == 0x80000) {
+        if ((info.mSkill->mCondition.mUnk00 & 0x80000) == 0x80000) {
             mUnk14D8 = 2;
             mUnk14E0 = 300.0f;
             SkillEffectManager::instance_->fn_8059C2AC(this, mStanceSkill[1]);

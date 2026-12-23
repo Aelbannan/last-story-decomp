@@ -1049,7 +1049,7 @@ void Em204Mulue::fn_802A9ADC(int aimed, int arg) {
             bullet->fn_8010EE78(param, position, direction, this, -1, 0, -1.0f);
         }
     } else {
-        for (int i = 0; i < mStingID->mUnk48; i++) {
+        for (int i = 0; i < mStingID->mEffect.mUnk34; i++) {
             Bullet* bullet = BattleTask::instance_->fn_801010A0();
             if (bullet == 0) {
                 break;

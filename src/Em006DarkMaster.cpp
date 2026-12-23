@@ -112,7 +112,7 @@ int Em006DarkMaster::vfunc65(AttackInfo& info) {
         return true;
     }
     if (info.mSkill != 0) {
-        if ((info.mSkill->mUnk90 & 4u) == 4 ||
+        if ((info.mSkill->mCondition.mUnk00 & 4u) == 4 ||
             (info.mAttacker != 0 && info.mAttacker->mStatus.fn_80133EE8(25) != 0)) {
             mStatus.fn_8012DF7C(0, 4, info.mSkill);
         }

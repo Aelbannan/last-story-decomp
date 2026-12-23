@@ -132,7 +132,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         speed *= mOwner->mStatus.fn_80134168(0x43, -1) / 10.0f;
     }
     model.SetMotionSpeed(0, speed);
-    int wait = MAX(0, (int)(mSkill->mUnk68 * rate));
+    int wait = MAX(0, (int)(mSkill->mEffect.mUnk54 * rate));
     if (mOwner->mType == 0) {
         wait = MIN(40, wait);
     }
@@ -146,7 +146,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         fn_801EA0B4(lbl_8087F120);
     }
     mOwner->mUnkFB0 = 0;
-    mOwner->mUnkFB4 = mSkill->mUnk48 + mOwner->GetUnkFB4();
+    mOwner->mUnkFB4 = mSkill->mEffect.mUnk34 + mOwner->GetUnkFB4();
     if (mOwner->mUnkFB4 >= mOwner->mStatus.mUnkE8.mUnk20) {
         mOwner->mUnkFB0 = rate * mOwner->mStatus.mUnkE8.mUnk24;
         mOwner->mUnkFB4 = 0;

@@ -241,7 +241,7 @@ inline void Em316LaserSphere::StartStagger() {
 void Em316LaserSphere::DamagedSub(AttackInfo& info) {
     if (IsUnkI()) {
         fn_8031A484();
-    } else if (info.mSkill != 0 && (info.mSkill->mUnk90 & 0x800000) == 0x800000) {
+    } else if (info.mSkill != 0 && (info.mSkill->mCondition.mUnk00 & 0x800000) == 0x800000) {
         StartStagger();
     } else {
         fn_80319C10();

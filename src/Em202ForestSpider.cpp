@@ -183,7 +183,7 @@ void Em202ForestSpider::LoopExecute() {
                     bool hit = false;
                     for (int i = 0; i < 4; i++) {
                         if (mUnk1538[i].mUnk00 != 0) {
-                            float radius = 0.7f * player->mSkill->mUnk58;
+                            float radius = 0.7f * player->mSkill->mEffect.mUnk44;
                             atn::ColliSegment segment;
                             atn::Vector3 start = mUnk1538[i].mUnk88->mModel.GetNodeMatrix("spine")->GetTranslation();
                             atn::Vector3 end = mModel.GetNodeMatrix("head")->GetTranslation();

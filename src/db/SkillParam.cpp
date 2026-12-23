@@ -59,8 +59,8 @@ extern "C" void fn_8021996C() {
         }
         skill.mUnkC8 = atoi(csv.GetNextCell());
         skill.mUnkCC = atoi(csv.GetNextCell());
-        skill.mUnk70 = atoi(csv.GetNextCell());
-        skill.mUnk60 = atoi(csv.GetNextCell());
+        skill.mEffect.mUnk5C = atoi(csv.GetNextCell());
+        skill.mEffect.mUnk4C = atoi(csv.GetNextCell());
         csv.GetNextCell();
         index++;
     }
@@ -126,7 +126,7 @@ Skill::Skill() {
     mUnkCC = 0;
     mKind = 0;
     mType = 0;
-    mUnk64 = 4;
+    mEffect.mUnk50 = 4;
 }
 
 }  // namespace db

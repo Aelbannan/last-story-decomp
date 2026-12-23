@@ -163,7 +163,7 @@ TacView::TacView(atn::Task* parent)
     mUnk15B0.mArrows[2]->SetTaskPause(1);
     for (int i = 0; i < COMMON_SKILL_NUM; i++) {
         sCommonSkill[i].mId = COMMON_SKILL_ID[i];
-        sCommonSkill[i].mUnk64 = 0;
+        sCommonSkill[i].mEffect.mUnk50 = 0;
         if (COMMON_SKILL_NAME2[i] < 0) {
             sCommonSkill[i].mName = lbl_8087F1E4->GetText(COMMON_SKILL_NAME[i]);
         } else {
@@ -535,7 +535,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
     mUnk54.mUnk00 = chara;
     const db::Skill* skill = mUnk54.mUnk54[direction];
     if (skill != 0) {
-        if (skill->mUnk64 == 0) {
+        if (skill->mEffect.mUnk50 == 0) {
             mUnk54.mUnk04 = chara;
         } else if (fn_8021A77C(skill) || fn_8021A888(skill)) {
             mUnk54.mUnk04 = chara->mAIData.mTarget;
@@ -565,7 +565,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
             case 2:
             case 3:
                 if (kind == 4) {
-                    time = skill->mUnk5C + 30;
+                    time = skill->mEffect.mUnk48 + 30;
                 }
                 break;
             case 1:
@@ -644,8 +644,8 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
         fn_805AA018(owner, kind);
     }
     owner->mStatus.fn_8012D180();
-    if (skill->mUnk70 > 0) {
-        if (db::GetSkill(skill->mUnk70)->mUnk02 == 7) {
+    if (skill->mEffect.mUnk5C > 0) {
+        if (db::GetSkill(skill->mEffect.mUnk5C)->mUnk02 == 7) {
             Unk15D8 area;
             area.mUnk00 = 1;
             area.mUnk04 = chara->mPosition;
@@ -660,7 +660,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
                 Unk15D8 area;
                 area.mUnk00 = 1;
                 area.mUnk04 = chara->mPosition;
-                area.mUnk10 = skill->mUnk58;
+                area.mUnk10 = skill->mEffect.mUnk44;
                 area.mUnk14 = true;
                 mUnk15D8 = area;
                 break;
@@ -671,7 +671,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
                 Unk15D8 area;
                 area.mUnk00 = 1;
                 area.mUnk04 = chara->mPosition;
-                area.mUnk10 = skill->mUnk58;
+                area.mUnk10 = skill->mEffect.mUnk44;
                 area.mUnk14 = true;
                 area.mUnk15 = true;
                 mUnk15D8 = area;
@@ -682,7 +682,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
                 Unk15D8 area;
                 area.mUnk00 = 1;
                 area.mUnk04 = chara->mPosition;
-                area.mUnk10 = skill->mUnk58;
+                area.mUnk10 = skill->mEffect.mUnk44;
                 area.mUnk14 = true;
                 mUnk15D8 = area;
                 break;
@@ -692,7 +692,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
         Unk15D8 area;
         area.mUnk00 = 1;
         area.mUnk04 = chara->mPosition;
-        area.mUnk10 = skill->mUnk58;
+        area.mUnk10 = skill->mEffect.mUnk44;
         area.mUnk14 = true;
         mUnk15D8 = area;
     } else if (fn_8021A888(skill) || skill->mId == 6024 || skill->mId == 6033) {

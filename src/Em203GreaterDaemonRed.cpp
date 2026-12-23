@@ -782,7 +782,7 @@ void Em203GreaterDaemonRed::fn_80296B8C(int force) {
         float limit = mActionMode == 15 ? 0.0f : 0.5f;
         atn::Vector3 front(fn_8014052C());
         if (direction.fn_801A03E8(front) > limit) {
-            if (length <= 40.0f + mClawID[mUnk14C8]->mUnk40) {
+            if (length <= 40.0f + mClawID[mUnk14C8]->mEffect.mUnk2C) {
                 if (force == 0 || mUnk14B8 > mGrandAttackTime) {
                     fn_8029A928();
                     started = true;
@@ -1485,7 +1485,7 @@ void Em203GreaterDaemonRed::fn_8029BE7C() {
         param.mUnk18 = 10.0f;
         param.mUnk04 = 0.3f;
         param.mUnk0C = mBulletSpeed;
-        param.mUnk14 = mLaserID[mUnk14C8]->mUnk5C;
+        param.mUnk14 = mLaserID[mUnk14C8]->mEffect.mUnk48;
         param.mUnk10 = atn::math::DegreeToRadian(mLimitAngle);
         BattleTask::instance_->Throw(this, mLaserID[mUnk14C8], position, direction, &param, 0x504, 0, 0.0f, 1.0f);
         no++;

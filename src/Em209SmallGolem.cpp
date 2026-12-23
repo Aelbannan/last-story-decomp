@@ -259,7 +259,7 @@ void Em209SmallGolem::LoopExecute() {
             }
             if (mDebugDisp) {
                 const db::Skill* skill = db::GetSkill(mUnk1510);
-                float radius = mStatus.mUnkE8.mUnk28 + skill->mUnk40;
+                float radius = mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C;
                 fn_80063D3C(atn::DrawHelper::instance_, &mPosition, 0xFFFF0000, radius, 0.0f);
             }
             break;

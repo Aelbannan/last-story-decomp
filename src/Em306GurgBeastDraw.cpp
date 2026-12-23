@@ -636,7 +636,7 @@ void Em306GurgBeast::vfunc64() {
                         mUnk14C4 = 8;
                     } else {
                         const db::Skill* skill = db::GetSkill(mSkillId);
-                        BattleTask::GetInstance()->Attack(this, skill, mUnk14C8, 0.0f, skill->mUnk5C, -1);
+                        BattleTask::GetInstance()->Attack(this, skill, mUnk14C8, 0.0f, skill->mEffect.mUnk48, -1);
                     }
                 } else {
                     if (mUnk14D8.fn_801A03E8(direction) < -0.25881904f) {
@@ -647,7 +647,7 @@ void Em306GurgBeast::vfunc64() {
                         mUnk14C4 = 12;
                     } else {
                         const db::Skill* skill = db::GetSkill(mSkillId);
-                        BattleTask::GetInstance()->Attack(this, skill, mUnk14C8, 0.0f, skill->mUnk5C, -1);
+                        BattleTask::GetInstance()->Attack(this, skill, mUnk14C8, 0.0f, skill->mEffect.mUnk48, -1);
                     }
                 }
             }
@@ -768,7 +768,7 @@ void Em306GurgBeast::fn_802F09D4(const atn::Vector3& targetRotation, float power
     mUnk1560 = move.fn_801C3910();
     if (mUnk1560 >= 2.0f) {
         const db::Skill* skill = db::GetSkill(mSkillId);
-        BattleTask::instance_->Attack(this, skill, mUnk1540, 0.0f, skill->mUnk5C, -1);
+        BattleTask::instance_->Attack(this, skill, mUnk1540, 0.0f, skill->mEffect.mUnk48, -1);
     }
     mPosition = position;
     if (rotate) {

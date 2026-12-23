@@ -342,7 +342,7 @@ void Em206CocoonMp::LoopExecute() {
 
 void Em206CocoonMp::Damaged(AttackInfo& info, int a) {
     info.mUnk10 *= 0.0f;
-    if (!mStatus.fn_80267B30() && (info.mSkill->mUnk90 & 0x80000) != 0x80000) {
+    if (!mStatus.fn_80267B30() && (info.mSkill->mCondition.mUnk00 & 0x80000) != 0x80000) {
         info.mUnk0C |= 8;
     }
     if (info.mUnk40 == 1) {
@@ -369,7 +369,7 @@ void Em206CocoonMp::DamagedSub(AttackInfo& info) {
         if (mUnk1914 == 0) {
             StartDead();
         }
-    } else if (mUnk14F0 != 0 && (mActionMode == 13 || mActionMode == 14) && (info.mSkill->mUnk90 & 0x4000u) == 0x4000) {
+    } else if (mUnk14F0 != 0 && (mActionMode == 13 || mActionMode == 14) && (info.mSkill->mCondition.mUnk00 & 0x4000u) == 0x4000) {
         StartDown();
     }
 }
@@ -862,7 +862,7 @@ void Em206CocoonMp::fn_802BE180() {
         fn_80144710();
         BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
         if (mDebugDisp != 0) {
-            fn_80063D3C(atn::DrawHelper::instance_, mPosition, mStatus.mUnkE8.mUnk28 + skill->mUnk40, 0xFFFF0000, 0.0f);
+            fn_80063D3C(atn::DrawHelper::instance_, mPosition, mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C, 0xFFFF0000, 0.0f);
         }
     }
 }

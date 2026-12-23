@@ -221,7 +221,7 @@ int Inventory::fn_804439FC(int id, int num, int force, int upgrade, int* success
             }
         }
     } else if (item->mUnkBC == 6) {
-        if (item->mUnk64 == 2) {
+        if (item->mEffect.mUnk50 == 2) {
             for (int i = 0; i < PARTY_MAX; i++) {
                 fn_804490E0(item, i);
             }
@@ -259,7 +259,7 @@ int Inventory::fn_804439FC(int id, int num, int force, int upgrade, int* success
         if ((db::IsWeaponItemId(id) || db::IsArmorItemId(id)) && GameTask::instance_->mSceneNo >= 108000) {
             GameTask::instance_->fn_803750E4(328);
         }
-        if (item->mUnkBC == 6 && item->mUnkB4 == 5) {
+        if (item->mUnkBC == 6 && item->mDoping.mUnk00 == 5) {
             GameTask::instance_->fn_803750E4(326);
         }
         if (db::IsWeaponItemId(id) && db::GetWeaponByItemId(id)->mUnkF0 != 0 &&
@@ -923,7 +923,7 @@ int Inventory::fn_80445F44(CandidateList& list, int id, int num, int a) {
                     if (item->mUnkBC == 6 || item->mUnkBC == 9) {
                         continue;
                     }
-                } else if (mUnkDB10 == 0 || item->mUnkBC != 6 || item->mUnkB4 > 7) {
+                } else if (mUnkDB10 == 0 || item->mUnkBC != 6 || item->mDoping.mUnk00 > 7) {
                     continue;
                 }
                 if (fn_80448B80(item->mUnkCC.c_str(), item->mUnkDC.c_str())) {
@@ -1107,7 +1107,7 @@ void Inventory::fn_804490E0(const db::Item* item, int no) {
     if (PlayerManager::instance_ == 0) {
         return;
     }
-    int type = item->mUnkB4;
+    int type = item->mDoping.mUnk00;
     int isSummon = IsSummonType(type);
     int kind = -1;
     if (type == 11) {

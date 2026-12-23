@@ -44,17 +44,17 @@ static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
 }
 
 inline int Em202SpiderBase::GetNeedleWaitFrame() const {
-    return mNeedle != 0 ? mNeedle->mUnk68 : 90;
+    return mNeedle != 0 ? mNeedle->mEffect.mUnk54 : 90;
 }
 
 inline int Em202SpiderBase::GetTackleWaitFrame() const {
-    return mTackle != 0 ? mTackle->mUnk68 : 60;
+    return mTackle != 0 ? mTackle->mEffect.mUnk54 : 60;
 }
 
 inline float Em202SpiderBase::GetTackleDistance() const {
     float distance = 30.0f;
     if (mTackle != 0) {
-        distance = mTackle->mUnk40;
+        distance = mTackle->mEffect.mUnk2C;
     }
     return distance;
 }

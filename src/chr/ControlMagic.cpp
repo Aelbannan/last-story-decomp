@@ -157,7 +157,7 @@ int ControlChant::VFunc01() {
         }
         skill = mOwner->mSkill;
         if (skill != 0) {
-            mUnk28 = skill->mUnk58;
+            mUnk28 = skill->mEffect.mUnk44;
             if (skill->mUnk02 == 4) {
                 mUnk34 = mOwner;
                 mUnk08 = mOwner->GetPosition() + mOwner->fn_8014052C() * 0.1f;
@@ -171,7 +171,7 @@ int ControlChant::VFunc01() {
         if (Config::instance_->GetKeyInput().fn_801240B4(5) != 0) {
             float speed = mOwner->mModel.mUnk350;
             mUnk2C += rate * atn::RenderConfig::instance_->mFrameStep * speed;
-            fn_801C3458(0, baseSkill->mUnk58, 1000.0f, 2.0f * (float)M_PI);
+            fn_801C3458(0, baseSkill->mEffect.mUnk44, 1000.0f, 2.0f * (float)M_PI);
             if (mUnk34 != 0) {
                 mUnk08 = mUnk34->GetPosition();
             }
@@ -194,7 +194,7 @@ int ControlChant::VFunc01() {
         }
     } else {
         skill = mOwner->mSkill;
-        mUnk28 = skill != 0 ? skill->mUnk58 : 1.0f;
+        mUnk28 = skill != 0 ? skill->mEffect.mUnk44 : 1.0f;
         if (!mUnk47) {
             if (mUnk34 == 0 || !mUnk34->IsUnkD()) {
                 mUnk08 = mOwner->mAIData.fn_8011BF3C(2);
@@ -224,7 +224,7 @@ int ControlChant::VFunc01() {
                     float length = direction.fn_8000D3A4();
                     direction.fn_800F7FF0();
                     unsigned int mask = 0x80000002;
-                    float range = skill != 0 ? skill->mUnk58 : 1.0f;
+                    float range = skill != 0 ? skill->mEffect.mUnk44 : 1.0f;
                     end -= direction * range * 0.8f;
                     if (length > range && fn_801404F8()->fn_8004ECC0(0, start, end, 0x80000002, 0, 0) != 0) {
                         atn::Vector3 side(direction.fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f)));
@@ -517,7 +517,7 @@ int ControlMagic::VFunc01() {
                         homing.mTarget = mUnk14;
                         homing.mUnk10 = 0.04f * (float)M_PI;
                         homing.mUnk18 = 0.0f;
-                        homing.mUnk14 = length / skill->mUnk4C;
+                        homing.mUnk14 = length / skill->mEffect.mUnk38;
                         BattleTask::instance_->Throw(mOwner, skill, start, direction, &homing, 0x100, 0, 0.0f, 1.0f);
                     } else {
                         BattleTask::instance_->Throw(mOwner, skill, start, direction, 0, 0, 0, 0.0f, mUnk20);

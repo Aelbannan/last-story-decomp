@@ -61,7 +61,7 @@ static inline bool IsHelpless(const CharaStatus& status) {
 }
 
 int Em308ParmCrab::GetWaitTime() const {
-    return mNeedleSkill != 0 ? mNeedleSkill->mUnk68 : 90;
+    return mNeedleSkill != 0 ? mNeedleSkill->mEffect.mUnk54 : 90;
 }
 
 void Em308ParmCrab::ResetAction() {
@@ -102,7 +102,7 @@ void Em308ParmCrab::StartKeepDistance(CharaTask* target) {
         mModel.mMotionSets[0].mUnk20 = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
-        mUnk15D0 = mTackleSkill != 0 ? mTackleSkill->mUnk68 : 60;
+        mUnk15D0 = mTackleSkill != 0 ? mTackleSkill->mEffect.mUnk54 : 60;
     }
 }
 
@@ -528,7 +528,7 @@ void Em308ParmCrab::fn_802F93F0() {
         if (fn_8004D314(lbl_8087EE98, 0, &mPosition, &move, 0x80000000, 0, 0, 3.0f, 0.0f)) {
             float range = 30.0f;
             if (mTackleSkill != 0) {
-                range = mTackleSkill->mUnk40;
+                range = mTackleSkill->mEffect.mUnk2C;
             }
             if (distance < range) {
                 SetControlMode(3);
@@ -641,7 +641,7 @@ void Em308ParmCrab::fn_802FA2F4() {
     rotation = GetRotation(diff);
     float range = 30.0f;
     if (mTackleSkill != 0) {
-        range = mTackleSkill->mUnk40;
+        range = mTackleSkill->mEffect.mUnk2C;
     }
     if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mUnkE8.mUnk84 < mEscapeHpRate && mUnk15BC != 0 &&
         !mUnk15BC->GetUnk12A4_10()) {
@@ -695,7 +695,7 @@ void Em308ParmCrab::fn_802FA764() {
     } else {
         float range = 30.0f;
         if (mTackleSkill != 0) {
-            range = mTackleSkill->mUnk40;
+            range = mTackleSkill->mEffect.mUnk2C;
         }
         if (distance >= 0.8f * range && distance <= 1.2f * range) {
             mUnk15CC = 1;

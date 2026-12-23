@@ -14,6 +14,43 @@ namespace db {
 
 // Common part of skill_param.csv and item_param.csv, sizeof 0xBC.
 struct SkillBase {
+    struct Effect {  // sizeof 0x60, copied as a block at 0x80597880
+        int mUnk00;                 // +0x00
+        int mUnk04;                 // +0x04
+        int mUnk08;                 // +0x08
+        int mUnk0C;                 // +0x0C
+        int mUnk10;                 // +0x10, last column of the common part
+        float mUnk14;               // +0x14
+        float mUnk18;               // +0x18
+        float mUnk1C;               // +0x1C
+        float mUnk20;               // +0x20
+        float mUnk24;               // +0x24
+        int mUnk28;                 // +0x28
+        float mUnk2C;               // +0x2C
+        float mUnk30;               // +0x30
+        int mUnk34;                 // +0x34, added to CharaTask +0xFB4 for every shot
+        float mUnk38;               // +0x38
+        float mUnk3C;               // +0x3C, converted from degrees by 0x801125F8
+        float mUnk40;               // +0x40
+        float mUnk44;               // +0x44
+        int mUnk48;                 // +0x48, 100 by default
+        int mUnk4C;                 // +0x4C, only Skill has a column for it
+        int mUnk50;                 // +0x50, 6 by default, 4 in a Skill, 0 in an Item
+        int mUnk54;                 // +0x54, frames chr::ControlShoot waits after the shot
+        int mUnk58;                 // +0x58
+        int mUnk5C;                 // +0x5C, only Skill has a column for it
+    };
+
+    struct Condition {  // one column "a:b"
+        int mUnk00;                 // +0x00, one column "a:b" together with mUnk04
+        int mUnk04;                 // +0x04
+    };
+
+    struct Doping {
+        int mUnk00;                 // +0x00, only Item has a column for it
+        float mUnk04;               // +0x04, only Item has a column for it
+    };
+
     SkillBase();  // 0x8021A4E0
 
     // 0x80219F84: reads the common columns. buffer and text are the memory for the texts of all records, the
@@ -32,39 +69,14 @@ struct SkillBase {
     const wchar_t* mName;       // +0x08, first column of the text file; menus show it as the name
     const wchar_t* mHelp;       // +0x0C, second column; shown in the help line (0x801D80BC)
     int mUnk10;                 // +0x10
-    int mUnk14;                 // +0x14
-    int mUnk18;                 // +0x18
-    int mUnk1C;                 // +0x1C
-    int mUnk20;                 // +0x20
-    int mUnk24;                 // +0x24, last column of the common part
-    float mUnk28;               // +0x28
-    float mUnk2C;               // +0x2C
-    float mUnk30;               // +0x30
-    float mUnk34;               // +0x34
-    float mUnk38;               // +0x38
-    int mUnk3C;                 // +0x3C
-    float mUnk40;               // +0x40
-    float mUnk44;               // +0x44
-    int mUnk48;                 // +0x48, added to CharaTask +0xFB4 for every shot
-    float mUnk4C;               // +0x4C
-    float mUnk50;               // +0x50, converted from degrees by 0x801125F8
-    float mUnk54;               // +0x54
-    float mUnk58;               // +0x58
-    int mUnk5C;                 // +0x5C, 100 by default
-    int mUnk60;                 // +0x60, only Skill has a column for it
-    int mUnk64;                 // +0x64, 6 by default, 4 in a Skill, 0 in an Item
-    int mUnk68;                 // +0x68, frames chr::ControlShoot waits after the shot
-    int mUnk6C;                 // +0x6C
-    int mUnk70;                 // +0x70, only Skill has a column for it
+    Effect mEffect;             // +0x14
     float mUnk74[7];            // +0x74, one column, separated
-    int mUnk90;                 // +0x90, one column "a:b" together with mUnk94
-    int mUnk94;                 // +0x94
+    Condition mCondition;       // +0x90
     int mUnk98[4];              // +0x98, one column, separated
     int mUnkA8;                 // +0xA8
     int mUnkAC;                 // +0xAC, bit flags; 0x20: shakes the screen when a shot starts
     int mUnkB0;                 // +0xB0
-    int mUnkB4;                 // +0xB4, only Item has a column for it
-    float mUnkB8;               // +0xB8, only Item has a column for it
+    Doping mDoping;             // +0xB4
 };
 
 // Record of skill_param.csv, sizeof 0xD0.

@@ -30,27 +30,27 @@ void SkillBase::fn_80219F84(atn::Csv& csv, int version, char* buffer, wchar_t* t
     mUnk10 = atoi(csv.GetNextCell());
     mUnk03 = atoi(csv.GetNextCell());
     mUnk02 = atoi(csv.GetNextCell());
-    mUnk14 = atoi(csv.GetNextCell());
-    mUnk18 = atoi(csv.GetNextCell());
-    mUnk1C = atoi(csv.GetNextCell());
-    mUnk20 = atoi(csv.GetNextCell());
-    mUnk28 = atn::atof(csv.GetNextCell());
-    mUnk2C = atn::atof(csv.GetNextCell());
-    mUnk30 = atn::atof(csv.GetNextCell());
-    mUnk34 = atn::atof(csv.GetNextCell());
-    mUnk38 = atn::atof(csv.GetNextCell());
-    mUnk3C = atoi(csv.GetNextCell());
-    mUnk40 = atn::atof(csv.GetNextCell());
-    mUnk44 = atn::atof(csv.GetNextCell());
-    mUnk48 = atoi(csv.GetNextCell());
-    mUnk4C = atn::atof(csv.GetNextCell());
-    mUnk50 = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
-    mUnk54 = atn::atof(csv.GetNextCell());
-    mUnk58 = atn::atof(csv.GetNextCell());
-    mUnk5C = atoi(csv.GetNextCell());
-    mUnk64 = atoi(csv.GetNextCell());
-    mUnk68 = atoi(csv.GetNextCell());
-    mUnk6C = atoi(csv.GetNextCell());
+    mEffect.mUnk00 = atoi(csv.GetNextCell());
+    mEffect.mUnk04 = atoi(csv.GetNextCell());
+    mEffect.mUnk08 = atoi(csv.GetNextCell());
+    mEffect.mUnk0C = atoi(csv.GetNextCell());
+    mEffect.mUnk14 = atn::atof(csv.GetNextCell());
+    mEffect.mUnk18 = atn::atof(csv.GetNextCell());
+    mEffect.mUnk1C = atn::atof(csv.GetNextCell());
+    mEffect.mUnk20 = atn::atof(csv.GetNextCell());
+    mEffect.mUnk24 = atn::atof(csv.GetNextCell());
+    mEffect.mUnk28 = atoi(csv.GetNextCell());
+    mEffect.mUnk2C = atn::atof(csv.GetNextCell());
+    mEffect.mUnk30 = atn::atof(csv.GetNextCell());
+    mEffect.mUnk34 = atoi(csv.GetNextCell());
+    mEffect.mUnk38 = atn::atof(csv.GetNextCell());
+    mEffect.mUnk3C = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
+    mEffect.mUnk40 = atn::atof(csv.GetNextCell());
+    mEffect.mUnk44 = atn::atof(csv.GetNextCell());
+    mEffect.mUnk48 = atoi(csv.GetNextCell());
+    mEffect.mUnk50 = atoi(csv.GetNextCell());
+    mEffect.mUnk54 = atoi(csv.GetNextCell());
+    mEffect.mUnk58 = atoi(csv.GetNextCell());
 
     std::string cell;
     cell = csv.GetNextCell();
@@ -63,10 +63,10 @@ void SkillBase::fn_80219F84(atn::Csv& csv, int version, char* buffer, wchar_t* t
     }
 
     cell = csv.GetNextCell();
-    mUnk90 = atoi(cell.c_str());
+    mCondition.mUnk00 = atoi(cell.c_str());
     const char* value = strchr(cell.c_str(), ':');
     if (value != 0) {
-        mUnk94 = atoi(value + 1);
+        mCondition.mUnk04 = atoi(value + 1);
     }
 
     memset(mUnk98, 0, sizeof(mUnk98));
@@ -90,7 +90,7 @@ void SkillBase::fn_80219F84(atn::Csv& csv, int version, char* buffer, wchar_t* t
     csv.GetNextCell();
     mUnkAC = atoi(csv.GetNextCell());
     mUnkB0 = atoi(csv.GetNextCell());
-    mUnk24 = atoi(csv.GetNextCell());
+    mEffect.mUnk10 = atoi(csv.GetNextCell());
 }
 
 SkillBase::SkillBase() {
@@ -103,35 +103,35 @@ SkillBase::SkillBase() {
     mUnkA8 = 0;
     mUnkAC = 0;
     mUnkB0 = 0;
-    mUnkB4 = 0;
-    mUnkB8 = 0.0f;
-    mUnk14 = 0;
-    mUnk18 = 0;
-    mUnk1C = 0;
-    mUnk20 = 0;
-    mUnk24 = 0;
-    mUnk28 = 1.0f;
-    mUnk2C = 1.0f;
-    mUnk30 = 1.0f;
-    mUnk34 = 1.0f;
-    mUnk38 = 1.0f;
-    mUnk3C = 0;
-    mUnk40 = 1.0f;
-    mUnk44 = 0.0f;
-    mUnk48 = 0;
-    mUnk4C = 1.0f;
-    mUnk50 = 1.5707964f;
-    mUnk54 = 0.0f;
-    mUnk58 = 30.0f;
-    mUnk5C = 100;
-    mUnk60 = 0;
-    mUnk64 = 6;
-    mUnk68 = 0;
-    mUnk6C = 0;
-    mUnk70 = 0;
+    mDoping.mUnk00 = 0;
+    mDoping.mUnk04 = 0.0f;
+    mEffect.mUnk00 = 0;
+    mEffect.mUnk04 = 0;
+    mEffect.mUnk08 = 0;
+    mEffect.mUnk0C = 0;
+    mEffect.mUnk10 = 0;
+    mEffect.mUnk14 = 1.0f;
+    mEffect.mUnk18 = 1.0f;
+    mEffect.mUnk1C = 1.0f;
+    mEffect.mUnk20 = 1.0f;
+    mEffect.mUnk24 = 1.0f;
+    mEffect.mUnk28 = 0;
+    mEffect.mUnk2C = 1.0f;
+    mEffect.mUnk30 = 0.0f;
+    mEffect.mUnk34 = 0;
+    mEffect.mUnk38 = 1.0f;
+    mEffect.mUnk3C = 1.5707964f;
+    mEffect.mUnk40 = 0.0f;
+    mEffect.mUnk44 = 30.0f;
+    mEffect.mUnk48 = 100;
+    mEffect.mUnk4C = 0;
+    mEffect.mUnk50 = 6;
+    mEffect.mUnk54 = 0;
+    mEffect.mUnk58 = 0;
+    mEffect.mUnk5C = 0;
     memset(mUnk74, 0, sizeof(mUnk74));
-    mUnk90 = 0;
-    mUnk94 = 0;
+    mCondition.mUnk00 = 0;
+    mCondition.mUnk04 = 0;
     memset(mUnk98, 0, sizeof(mUnk98));
     mName = 0;
     mHelp = 0;
