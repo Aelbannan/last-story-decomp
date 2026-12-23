@@ -70,7 +70,7 @@ public:
 };
 
 // 0x8009BF3C: sets the colors, the textures and the pixel engine. Without a material it only forgets the last one.
-void fn_8009BF3C(const MeshChunk* mesh, const Material* material, Scene* scene, const Color& color);
+void fn_8009BF3C(const MeshChunk* mesh, const Material* material, const Scene* scene, const Color& color);
 // 0x8009DE60: draws an element; the distance to the camera is needed for the shadow.
 void fn_8009DE60(const RenderElement* element, float distance);
 

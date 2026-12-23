@@ -215,10 +215,49 @@ void fn_8009C688(const Material* material);
 void fn_8009C84C(const Material* material);
 void fn_8009DCE0(const Material* material);
 
-// Colors that depend on the scene and on the model. The original multiplies them with paired singles.
-static inline void SetSceneColors(const Material* material, Scene* scene, const Color& color) {
-    GXColor matColor = (Color(material->mUnk18) * color).ToGXColor();
-    GXColor ambColor = (scene->mAmbient * Color(material->mUnk1C)).ToGXColor();
+// Multiplies matColor by color, and the ambient light by matAmbient into outAmbient. Inline asm: the original reads and
+// writes the bytes of the colors through GQR6, the same in both copies (0x8009C05C, 0x8009C2F8). The name is descriptive.
+static inline void MultiplyColors(register const Color* matAmbient, register GXColor* matColor,
+                                  register GXColor* outAmbient, register const Color* color,
+                                  register const Color* ambient) {
+    register u32 gqr = 0x00040004;  // bytes, without a scale
+    asm {
+        mtspr GQR6, gqr
+    }
+    register float toFloat = 1.0f / 255.0f;
+    register float toByte = 255.0f;
+    asm {
+        psq_l f2, 0(matColor), 0, 6
+        psq_l f3, 2(matColor), 0, 6
+        ps_muls0 f2, f2, toFloat
+        psq_l f4, 0(color), 0, 0
+        ps_muls0 f3, f3, toFloat
+        psq_l f5, 8(color), 0, 0
+        psq_l f6, 0(ambient), 0, 0
+        ps_mul f2, f2, f4
+        psq_l f8, 0(matAmbient), 0, 0
+        ps_mul f3, f3, f5
+        psq_l f7, 8(ambient), 0, 0
+        psq_l f9, 8(matAmbient), 0, 0
+        ps_mul f6, f6, f8
+        ps_muls0 f2, f2, toByte
+        ps_mul f7, f7, f9
+        ps_muls0 f3, f3, toByte
+        ps_muls0 f6, f6, toByte
+        ps_muls0 f7, f7, toByte
+        psq_st f2, 0(matColor), 0, 6
+        psq_st f3, 2(matColor), 0, 6
+        psq_st f6, 0(outAmbient), 0, 6
+        psq_st f7, 2(outAmbient), 0, 6
+    }
+}
+
+// Colors that depend on the scene and on the model.
+static inline void SetSceneColors(const Material* material, const Scene* scene, const Color& color) {
+    GXColor matColor = material->GetUnk18();
+    GXColor ambColor;
+    Color matAmbient(material->GetUnk1C());
+    MultiplyColors(&matAmbient, &matColor, &ambColor, &color, &scene->mAmbient);
     GXSetChanMatColor(GX_COLOR0A0, matColor);
     if (material->mMatSrc == 1) {
         GXSetTevKColor(GX_KCOLOR1, matColor);
@@ -229,11 +268,30 @@ static inline void SetSceneColors(const Material* material, Scene* scene, const 
     GXSetTevKColor(GX_KCOLOR2, scene->mUnk01C.ToGXColor());
     GXSetChanAmbColor(GX_COLOR0A0, ambColor);
     if (material->mLighting != 0) {
-        GraphicsDevice::instance_->fn_8007642C(0, scene->GetLight(0));
+        GraphicsDevice* device = GraphicsDevice::instance_;
+        device->fn_8007642C(0, scene->GetLight(0));
     }
 }
 
-void fn_8009BF3C(const MeshChunk* mesh, const Material* material, Scene* scene, const Color& color) {
+// Colors that depend on the material alone. An inline function of the original: its locals lie between those of the two
+// uses of SetSceneColors on the stack (0x8009C1C4). The name is descriptive.
+static inline void SetMaterialColors(const Material* material) {
+    const MaterialChunk* chunk = material->mShader->mChunk;
+    sMaterial = material;
+    GXSetChanMatColor(GX_COLOR1A1, material->mUnk20);
+    GXSetChanAmbColor(GX_COLOR1A1, chunk->mAmbColor);
+    GXColor konst = material->mShader->mChunk->mUnk054;
+    u8 red = material->mReflectivity;
+    u8 green = material->mUnk40;
+    konst.r = red;
+    konst.g = green;
+    GXSetTevKColor(GX_KCOLOR0, konst);
+    GXSetTevColor(GX_TEVREG0, material->mRegColor[0]);
+    GXSetTevColor(GX_TEVREG1, material->mRegColor[1]);
+    GXSetTevColor(GX_TEVREG2, material->mRegColor[2]);
+}
+
+void fn_8009BF3C(const MeshChunk* mesh, const Material* material, const Scene* scene, const Color& color) {
     if (material == 0) {
         sMaterial = 0;
         return;
@@ -248,17 +306,7 @@ void fn_8009BF3C(const MeshChunk* mesh, const Material* material, Scene* scene, 
         SetSceneColors(material, scene, color);
         return;
     }
-    const MaterialChunk* chunk = material->mShader->mChunk;
-    sMaterial = material;
-    GXSetChanMatColor(GX_COLOR1A1, material->mUnk20);
-    GXSetChanAmbColor(GX_COLOR1A1, chunk->mAmbColor);
-    GXColor konst = material->mShader->mChunk->mUnk054;
-    konst.r = material->mReflectivity;
-    konst.g = material->mUnk40;
-    GXSetTevKColor(GX_KCOLOR0, konst);
-    GXSetTevColor(GX_TEVREG0, material->mRegColor[0]);
-    GXSetTevColor(GX_TEVREG1, material->mRegColor[1]);
-    GXSetTevColor(GX_TEVREG2, material->mRegColor[2]);
+    SetMaterialColors(material);
     SetSceneColors(material, scene, color);
     fn_8009C508(material);
     fn_8009C688(material);

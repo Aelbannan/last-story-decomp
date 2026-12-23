@@ -11,9 +11,31 @@ namespace boost {
 
 namespace detail {
 
-// Boost has these two in PowerPC assembly for this compiler (lwarx and stwcx., with sync and isync in the second).
-inline void atomic_increment(long* pw) { ++*pw; }
-inline long atomic_decrement(long* pw) { return --*pw; }
+// Boost 1.34 has these two in PowerPC assembly for this compiler (sp_counted_base_cw_ppc.hpp), and the game has the same
+// instructions: 0x80540B64 increments, 0x8053D540 decrements between sync and isync.
+inline void atomic_increment(register long* pw) {
+    register int a;
+    asm {
+loop:
+        lwarx a, 0, pw
+        addi a, a, 1
+        stwcx. a, 0, pw
+        bne- loop
+    }
+}
+inline long atomic_decrement(register long* pw) {
+    register int a;
+    asm {
+        sync
+loop:
+        lwarx a, 0, pw
+        addi a, a, -1
+        stwcx. a, 0, pw
+        bne- loop
+        isync
+    }
+    return a;
+}
 
 // The data stand before the first virtual function, so the vtable pointer is behind them (0x80540AAC).
 class sp_counted_base {

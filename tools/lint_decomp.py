@@ -211,6 +211,21 @@ _APPROVED_LINES = {
     # Network messages have no padding: 0x804F4A48 to 0x804F4A90 read words at +0x09 to +0x25. mwcc ignores
     # __attribute__((packed)); the pragma sets the layout, it does not steer the code.
     "src/MP/Manager2.cpp": re.compile(r"^#pragma pack\((?:push, 1|pop)\)\s*$"),
+    # Boost 1.34 (sp_counted_base_cw_ppc.hpp) counts with lwarx and stwcx., which no C++ makes. The game has the loops at
+    # 0x80540B64 and 0x80540C4C (increment) and between sync and isync at 0x8053D540 and 0x8053D57C (decrement).
+    "include/boost/detail/sp_counted_base.h": re.compile(
+        r"^(?:inline (?:void atomic_increment|long atomic_decrement)\(register long\* pw\) \{"
+        r"|    register int a;|    asm \{)\s*$"
+    ),
+    # MultiplyColors: the same paired singles with the same registers at 0x8009C05C and 0x8009C2F8. They set GQR6 and use
+    # it to read and write bytes, which no C++ makes.
+    "src/atn/ModelDraw.cpp": re.compile(
+        r"^(?:static inline void MultiplyColors\(register const Color\* matAmbient, register GXColor\* matColor,"
+        r"|\s+register GXColor\* outAmbient, register const Color\* color,"
+        r"|\s+register const Color\* ambient\) \{"
+        r"|    register (?:u32 gqr|float toFloat|float toByte) = [^;]+;.*"
+        r"|    asm \{)\s*$"
+    ),
 }
 
 # C++ requires void* in these declarations.
