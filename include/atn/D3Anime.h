@@ -4,6 +4,7 @@
 #include "atn/D2A_Task.h"
 #include "atn/Matrix3x4.h"
 #include "atn/Task.h"
+#include "atn/Vector3.h"
 
 namespace atn {
 
@@ -35,6 +36,10 @@ public:
     void SetVisible(int visible) { mWord104.bits.mVisible = visible; }
     bool IsLoading() const { return mWord104.bits.mState == 1; }  // inlined in 0x80517660
     const Matrix3x4& GetMatrix() const { return mMtx; }
+    // Inlined in 0x80510724 and 0x80512478; the names are those of D3AnimeInstance.
+    void SetPosition(const Vector3& position) { mTrans = position; }
+    void SetRotation(const Matrix3x4& rotation) { mRotMtx = rotation; }
+    void SetScale(const Vector3& scale) { mScale = scale; }
 
 private:
     int CheckState();
@@ -42,9 +47,9 @@ private:
     D2A_Task* mModel;    // +0x48
     char mName[0x40];       // +0x4C
     Matrix3x4 mMtx;             // +0x8C
-    float mTrans[3];        // +0xBC
-    D3Mtx mRotMtx;          // +0xC8
-    float mScale[3];        // +0xF8
+    Vector3 mTrans;         // +0xBC
+    Matrix3x4 mRotMtx;      // +0xC8
+    Vector3 mScale;         // +0xF8
     union {
         int raw;
         D3AnimeFlags bits;

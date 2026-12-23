@@ -46,10 +46,6 @@ extern "C" const MapPoint* fn_80216544(int id, int sceneNo, int flag);      // w
 extern "C" const char* fn_80216700(int id, int sceneNo, int flag);          // state of a place
 extern "C" int fn_80216954(int index);                                      // number of a place
 extern "C" int fn_80216988();                                               // number of places
-// Start an animation. The arguments are visible, first frame, loop and speed.
-extern "C" void fn_805113EC(atn::D3Anime* anime, int visible, float timer, int loop, float step);
-extern "C" void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step);
-extern "C" void fn_805115D4(atn::D2A_Task* task, int visible, float timer, int loop, float step);
 
 // The scene numbers in which a board is used.
 struct BoardRange {

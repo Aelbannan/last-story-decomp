@@ -13,12 +13,27 @@ class D3Anime;
 class D3AnimeInstance;
 }  // namespace atn
 
+namespace db {
+struct TutorialInfo;
+}  // namespace db
+
 // sizeof 0x1A0. Creator 0x80514724, constructor 0x80514788, destructor 0x80514AB0, vtable 0x807933C8.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class NewCampPartsHint : public NewCampPartsBase {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk12C;
+    enum { PART_NUM = 12, CATEGORY_NUM = 7, ROW_NUM = 10 };
+
+    // Indices of mUnk50 that are used by number.
+    enum { PART_LIST = 1, PART_CATEGORY = 5 };
+
+    // Values of mUnkD4.
+    enum State {
+        STATE_CATEGORY = 0,  // a category is chosen
+        STATE_LIST = 1,      // a tutorial is chosen
+        STATE_TUTORIAL = 2   // the tutorial is shown
+    };
+
+    static NewCampPartsHint* SetTask(NewCampTask* parent);  // 0x80514724
 
     explicit NewCampPartsHint(NewCampTask* parent);
     virtual ~NewCampPartsHint();                       // slot 0, 0x80514AB0
@@ -35,23 +50,29 @@ public:
     virtual void VFunc16();                            // slot 16, 0x80516908
     virtual int VFunc17();                             // slot 17, 0x80514B3C
 
-    atn::Task* mUnkD4;                 // +0xD4, 0x805147EC
+    void SetState(int state);  // 0x80515F2C, name descriptive
+    void fn_80516008();        // STATE_CATEGORY
+    void fn_80516410();        // STATE_LIST
+    void fn_80516548();        // sets the texts of the rows
+    void MakeList();           // inlined in 0x8051531C, 0x80515ACC and 0x80516008, name descriptive
+
+    int mUnkD4;                        // +0xD4, State
     int mUnkD8;                        // +0xD8, 0x805147F0
     unsigned char mUnkDC[0x4];         // +0xDC, unknown
     int mUnkE0;                        // +0xE0, 0x805147F4
     unsigned char mUnkE4[0x4];         // +0xE4, unknown
-    int mUnkE8;                        // +0xE8, 0x805147F8
-    int mUnkEC;                        // +0xEC, 0x805147FC
-    int mUnkF0;                        // +0xF0, 0x80514800
-    atn::D3AnimeInstance* mUnkF4[10];  // +0xF4, /data/d2anime/hint_tutorial_list.d2a
+    int mUnkE8;                        // +0xE8, chosen category
+    int mUnkEC;                        // +0xEC, chosen tutorial
+    int mUnkF0;                        // +0xF0, first tutorial that is shown
+    atn::D3AnimeInstance* mUnkF4[ROW_NUM];  // +0xF4, /data/d2anime/hint_tutorial_list.d2a
     atn::D3Anime* mUnk11C;             // +0x11C, /data/d2anime/item_list_base.d2a
     atn::D3Anime* mUnk120;             // +0x120, /data/d2anime/shop_text_noitem.d2a
     atn::D3AnimeInstance* mUnk124;     // +0x124, scroll_bar.d2a
-    int mUnk128;                       // +0x128, 0x80514810
-    std::vector<Unk12C*> mUnk12C;      // +0x12C, destroyed at 0x80514B00
+    int mUnk128;                       // +0x128, 1 while a popup of this page may be open
+    std::vector<const db::TutorialInfo*> mUnk12C;  // +0x12C, the tutorials of the category that the player knows
     TutorialTask* mUnk138;             // +0x138, 0x80514A50
-    int mUnk13C;                       // +0x13C, 0x80514A54
-    float mUnk140;                     // +0x140, 0x80514820
+    int mUnk13C;                       // +0x13C, frames until the state changes after the tutorial
+    float mUnk140;                     // +0x140, 0 if this is the current page, else 1
     atn::Vector3 mMoveOffset;          // +0x144, debug label "MoveOffset"
     atn::Vector3 mOpenOffset;          // +0x150, debug label "OpenOffset"
     atn::Color mTutorial;              // +0x15C, debug label "Tutorial"

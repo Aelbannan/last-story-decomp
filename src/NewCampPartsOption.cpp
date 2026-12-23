@@ -31,13 +31,6 @@ extern "C" {
 int wcsncmp(const wchar_t* s1, const wchar_t* s2, size_t n);  // not declared in wchar.h
 
 const wchar_t* fn_80116EB8(const MenuTextId* text);  // the text of a reference
-
-// Start an animation. The arguments are visible, first frame, loop and speed.
-void fn_805113EC(atn::D3Anime* anime, int visible, float timer, int loop, float step);
-void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step);
-void fn_805115D4(atn::D2A_Task* task, int visible, float timer, int loop, float step);
-
-// Shows the cursor at a place of a layout.
 }
 
 static const NewCampPartsBase::PartName sPartNames[NewCampPartsOption::PART_NUM] = {

@@ -2,6 +2,9 @@
 #ifndef CHR_CONTROL_WALL_H
 #define CHR_CONTROL_WALL_H
 
+#include <math.h>
+
+#include "atn/MatrixUtil.h"
 #include "chr/ControlMoveCursor.h"
 
 namespace chr {
@@ -33,8 +36,25 @@ private:
 // Vtable 0x80782390.
 class ControlWallDown : public ControlBase {
 public:
+    // Only inlined in the game.
+    ControlWallDown(CharaTask* owner, const atn::Vector3& goal) : ControlBase(owner), mUnk14(goal) {
+        mOwner->SetUnk560(0x10);
+        mUnk08 = mOwner->GetPosition();
+        atn::Model* model = mOwner->GetModel();
+        atn::Vector3 rotation(mOwner->GetDirection());
+        rotation.y = atn::NormalizeAngle((float)M_PI + rotation.y);
+        mOwner->SetRotation(rotation);
+        model->SetUnk34C(1);
+        model->SetUnk20(0, 1.0f);
+        model->SetMotion(0, 0x16D, 0.4f, 0, 0, 0.1f, 1);
+        model->SetMotionSpeed(0, 1.0f);
+    }
     virtual int VFunc01();  // slot 1, 0x801CB2D4
     virtual void VFunc05();  // slot 5, 0x801CB41C
+
+private:
+    atn::Vector3 mUnk08;  // +0x08, position of the owner at the start
+    atn::Vector3 mUnk14;  // +0x14, goal
 };
 
 // Vtable 0x80782318.

@@ -17,21 +17,42 @@ class D3AnimeInstance;
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class NewCampPartsStatus : public NewCampPartsBase {
 public:
-    // sizeof 0x8.
-    struct UnkD4 {
-        atn::D3Anime* mUnk00;          // +0x00, 0x80526988
-        atn::D3AnimeInstance* mUnk04;  // +0x04, 0x8052696C
+    enum { PART_NUM = 8, MEMBER_NUM = 7, SKILL_NUM = 10 };
+
+    // Indices of mUnk50 that are used by number.
+    enum { PART_NEXT = 3, PART_PAGE = 4, PART_PREVIOUS = 5 };
+
+    // Values of mUnk7C.
+    enum State {
+        STATE_MEMBER = 0,   // a member is chosen
+        STATE_SKILL = 1,    // a skill is chosen
+        STATE_TUTORIAL = 2  // the tutorial of the skill is shown
     };
 
-    // sizeof 0xAC.
-    struct Unk120 {
-        int mUnk00;                  // +0x00, 0x80527678
-        int mUnk04;                  // +0x04, 0x80527688
-        int mUnk08;                  // +0x08, 0x805269B8
-        int mUnk0C;                  // +0x0C, 0x805276A0
-        int mUnk10;                  // +0x10, 0x805276A4
-        unsigned char mUnk14[0x98];  // +0x14, unknown
+    // Layouts of one member, sizeof 0x8. The name is descriptive.
+    struct Page {
+        Page() : mAnime(0), mAnimeInstance(0) {}
+
+        atn::D3Anime* mAnime;                  // +0x00, /data/d2anime/status_base.d2a
+        atn::D3AnimeInstance* mAnimeInstance;  // +0x04, /data/d2anime/camp_status.d2a
     };
+
+    // One line of the list, sizeof 0x10. The name is descriptive.
+    struct SkillLine {
+        int mNo;               // +0x00, number of the line
+        int mTutorial;         // +0x04, for db::GetTutorialInfo, -1 if there is none
+        int mIsTension;        // +0x08, 1 for the skill of the tension, which has its own place in the layout
+        const wchar_t* mHelp;  // +0x0C
+    };
+
+    // One member of the party, sizeof 0xAC. The name is descriptive.
+    struct Member {
+        int mNo;                                        // +0x00
+        int mPlayerType;                                // +0x04
+        atn::static_vector<SkillLine, SKILL_NUM> mSkills;  // +0x08
+    };
+
+    static NewCampPartsStatus* SetTask(NewCampTask* parent);  // 0x805268CC
 
     explicit NewCampPartsStatus(NewCampTask* parent);
     virtual ~NewCampPartsStatus();                     // slot 0, 0x80526BC0
@@ -48,19 +69,31 @@ public:
     virtual void VFunc16();                            // slot 16, 0x80528FEC
     virtual int VFunc17();                             // slot 17, 0x80526C18
 
-    UnkD4 mUnkD4[7];                        // +0xD4, elements of 0x8 bytes
-    atn::D2A_Task* mUnk10C;                 // +0x10C, /data/d2anime/status_select.d2a
-    float mUnk110;                          // +0x110, 0x805269AC
-    int mUnk114;                            // +0x114, 0x805288E0
-    int mUnk118;                            // +0x118, 0x805269B0
-    atn::static_vector<Unk120, 7> mUnk11C;  // +0x11C, count and elements of 0xAC bytes
-    float mUnk5D4;                          // +0x5D4, 0x80526A00
-    int mUnk5D8;                            // +0x5D8, 0x80526A08
-    TutorialTask* mUnk5DC;                  // +0x5DC, 0x80526B9C
-    int mUnk5E0;                            // +0x5E0, 0x80526BA8
-    atn::Vector3 mUnk5E4;                   // +0x5E4, 0x80526EF0
-    atn::Vector3 mMoveOffset;               // +0x5F0, debug label "MoveOffset"
-    unsigned char mUnk5FC[0x4];             // +0x5FC, unknown
+    void fn_8052793C();  // sets the texts and the skills of all members
+    // Adds a skill to the list of a member if the character has learned it.
+    void fn_80528314(atn::D2A_Task* task, CharaStatus* status, int skill, int* num, Member* member, int tutorial);
+    // Add the lines that the skill 9 of the leader gives to two of the members.
+    void fn_80528458(atn::D2A_Task* task, int* num, Member* member);
+    void fn_80528578(atn::D2A_Task* task, int* num, Member* member);
+    void fn_80528698();         // chooses another member
+    void SetState(int state);   // 0x805288C0, name descriptive
+    void fn_805289AC();         // STATE_MEMBER
+    void fn_80528A94();         // STATE_SKILL
+    void fn_80528BF4();         // places the layouts of the members
+
+    Page mUnkD4[MEMBER_NUM];                      // +0xD4
+    atn::D2A_Task* mUnk10C;                       // +0x10C, /data/d2anime/status_select.d2a
+    float mUnk110;                                // +0x110, the arrows after a change of the member
+    int mUnk114;                                  // +0x114, State before the last change
+    int mUnk118;                                  // +0x118, chosen member
+    atn::static_vector<Member, MEMBER_NUM> mUnk11C;  // +0x11C
+    float mUnk5D4;                                // +0x5D4, moves the parts after a change of the member
+    int mUnk5D8;                                  // +0x5D8, chosen skill
+    TutorialTask* mUnk5DC;                        // +0x5DC, 0x80526B9C
+    int mUnk5E0;                                  // +0x5E0, frames until the state changes after the tutorial
+    atn::Vector3 mUnk5E4;                         // +0x5E4, offset of all parts, approaches sHintOffset
+    atn::Vector3 mMoveOffset;                     // +0x5F0, debug label "MoveOffset"
+    unsigned char mUnk5FC[0x4];                   // +0x5FC, unknown
 };
 
 #endif  // NEWCAMPPARTSSTATUS_H

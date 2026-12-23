@@ -9,6 +9,7 @@
 #include "GameTextList.h"
 #include "GameUI.h"
 #include "MemoryTag.h"
+#include "NewCampPartsBase.h"
 #include "atn/Color.h"
 #include "atn/D2A_Manager.h"
 #include "atn/D2A_Message.h"
@@ -30,9 +31,6 @@ extern "C" {
 // Breaks a text into lines that are not wider than the given width.
 void fn_800E0000(std::vector<std::wstring>& lines, const wchar_t* text, float width, bool arg3, float size, bool arg5,
                  bool arg6, float arg7);
-// Start an animation. The arguments are visible, first frame, loop and speed.
-void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step);
-void fn_805115D4(atn::D2A_Task* task, int visible, float timer, int loop, float step);
 }
 
 MenuCommonTask* MenuCommonTask::fn_804A29C4(atn::Task* parent) {

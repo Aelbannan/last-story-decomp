@@ -55,7 +55,11 @@ public:
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801C1DB4
 
 private:
-    int mUnk08[13];  // +0x08, not recovered
+    atn::Vector3 mUnk08;  // +0x08, direction to the wall
+    atn::Vector3 mUnk14;  // +0x14, start
+    atn::Vector3 mUnk20;  // +0x20, foot of the wall
+    atn::Vector3 mUnk2C;  // +0x2C, goal on the wall
+    float mUnk38;         // +0x38, time
 };
 
 // Vtable 0x80781918.
@@ -67,9 +71,16 @@ public:
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801C2CA8
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    atn::Vector3 mUnk14;  // +0x14
-    int mUnk20[7];        // +0x20, float at +0x34, not recovered
+    bool fn_801C2198(atn::Vector3& move, const atn::Vector3& direction);  // looks for a wall to climb
+
+    atn::Vector3 mUnk08;  // +0x08, direction
+    atn::Vector3 mUnk14;  // +0x14, start
+    atn::Vector3 mUnk20;  // +0x20, goal
+    float mUnk2C;         // +0x2C, speed
+    bool mUnk30;          // +0x30, there is a wall to jump at
+    bool mUnk31;          // +0x31, the owner climbs the wall after the jump
+    float mUnk34;         // +0x34, time
+    float mUnk38;         // +0x38
 };
 
 }  // namespace chr

@@ -23,14 +23,6 @@
 #include "db/EquipParam.h"
 #include "db/Item.h"
 
-extern "C" {
-// Start an animation. The arguments are visible, first frame, loop and speed.
-void fn_805113EC(atn::D3Anime* anime, int visible, float timer, int loop, float step);
-void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step);
-void fn_805115D4(atn::D2A_Task* task, int visible, float timer, int loop, float step);
-void fn_80511AE0(atn::D2A_Task* task, CharaStatus* status, int playerType, int arg3);  // values of a character
-}
-
 enum { BOARD_NUM = 11, BOARD_MOTION_NUM = 13 };
 
 static const NewCampPartsBase::PartName sBoardNames[BOARD_NUM] = {

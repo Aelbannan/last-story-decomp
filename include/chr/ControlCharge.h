@@ -93,6 +93,9 @@ private:
     float mUnk0C;  // +0x0C, mUnk56C of the owner
 };
 
+// Moves the goal of an attack to a place that the owner can reach from the start (0x801A4E08).
+void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal);
+
 }  // namespace chr
 
 #endif  // CHR_CONTROL_CHARGE_H

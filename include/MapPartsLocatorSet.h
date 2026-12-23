@@ -23,6 +23,8 @@ public:
     // vtable of its own: the owner calls ~ModelInstance and frees it. The name is descriptive.
     class Building {
     public:
+        unsigned int GetNameCrc() const { return mNameCrc; }  // inlined in 0x8050FE48, name descriptive
+
         atn::ModelInstance mInstance;    // +0x00
         unsigned int mUnk88_31 : 1;      // +0x88
         unsigned int mDrawCount : 15;    //         counted up by each draw (0x80490E38)

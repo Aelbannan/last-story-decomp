@@ -7,39 +7,62 @@
 
 namespace atn {
 class D2A_Task;
+class D2A_TaskInstance;
 }  // namespace atn
 
-// sizeof 0x25C38. Creator 0x80588688, constructor 0x80588714, destructor 0x80588868, vtable 0x80796994.
-// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// Identifies items for money, sizeof 0x25C38. Vtable 0x80796994. The method names are unknown; the names of the members
+// and helpers are descriptive.
 class ShopIdentify : public ShopBase {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk25B74;
-    struct Unk25C28;
+    typedef atn::D2A_TaskInstance Layout;
+
+    enum { ROW_MAX = 10 };
+
+    // Item that is not identified yet, one line of the list. sizeof 0x10.
+    struct Entry {
+        int mIndex;         // +0x00, for Inventory::fn_8044D500
+        int mItemId;        // +0x04
+        int mPrice;         // +0x08
+        int mIsIdentified;  // +0x0C, 1 after the player has paid
+    };
+
+    static ShopIdentify* fn_80588688(atn::Task* parent, int arg1, int arg2);  // 0x80588688, creates lbl_8087F9D8
 
     ShopIdentify(atn::Task* parent, int arg1, int arg2);
     virtual ~ShopIdentify();          // slot 0, 0x80588868
     virtual bool Query();             // slot 1, 0x80588908
     virtual void LoopExecute();       // slot 2, 0x80588B1C
     virtual void Draw();              // slot 3, 0x80588BE4
-    virtual void VFunc05(int state);  // slot 5, 0x80588E28
-    virtual void VFunc06(int state);  // slot 6, 0x8058910C
-    virtual void VFunc07(int state);  // slot 7, 0x80589274
+    virtual void VFunc05(int state);  // slot 5, 0x80588E28: changes the state
+    virtual void VFunc06(int state);  // slot 6, 0x8058910C: the player answered yes
+    virtual void VFunc07(int no);     // slot 7, 0x80589274: the message was closed
     virtual int GetShopType();        // slot 13, 0x8058A3A8
-    virtual void VFunc14();           // slot 14, 0x8058A394
+    virtual void VFunc14();           // slot 14, 0x8058A394: makes the list again
 
-    atn::D2A_Task* mUnk25B68;         // +0x25B68, /data/d2anime/shop_identify_top_base.d2a
-    atn::D2A_Task* mUnk25B6C;         // +0x25B6C, /data/d2anime/shop_identify_content.d2a
-    atn::D2A_Task* mUnk25B70;         // +0x25B70, /data/d2anime/shop_material_list_base.d2a
-    Unk25B74* mUnk25B74[10];          // +0x25B74, indexed at 0x80588D98; length up to the next known member
-    atn::D2A_Task* mUnk25B9C;         // +0x25B9C, /data/d2anime/shop_identify.d2a
-    unsigned char mUnk25BA0[0x78];    // +0x25BA0, unknown
-    int mUnk25C18;                    // +0x25C18, 0x80588764
-    int mUnk25C1C;                    // +0x25C1C, 0x80588770
-    int mUnk25C20;                    // +0x25C20, 0x80588778
-    int mUnk25C24;                    // +0x25C24, 0x8058877C
-    std::vector<Unk25C28> mUnk25C28;  // +0x25C28, destroyed at 0x805888CC, element type unknown (stride 0x10)
-    unsigned char mUnk25C34[0x4];     // +0x25C34, unknown
+private:
+    void MakeList();                                 // inlined in 0x80588908 and 0x80588E28
+    int GetMessage(Entry* entry);              // inlined in 0x805895B8: message why it is not possible, or 0
+    int fn_805892D0(int& index, int takeItem);       // 0x805892D0: sells an identified item, returns the next state
+    void fn_80589450();                              // 0x80589450: state 4, choice of the category
+    void fn_805895B8();                              // 0x805895B8: state 7, choice of the item
+    void fn_805897D8();                              // 0x805897D8: state 8, shows the identified item
+    void fn_8058995C();                              // 0x8058995C: draws the states 2 and 3
+    void fn_80589AF8();                              // 0x80589AF8: draws the list
+    void fn_80589DE4(Entry* entry, int showHelp);  // 0x80589DE4: draws the details
+    void fn_8058A0F4(Entry* entry);            // 0x8058A0F4: draws the names before and after
+
+    atn::D2A_Task* mUnk25B68;       // +0x25B68, /data/d2anime/shop_identify_top_base.d2a
+    atn::D2A_Task* mUnk25B6C;       // +0x25B6C, /data/d2anime/shop_identify_content.d2a
+    atn::D2A_Task* mUnk25B70;       // +0x25B70, /data/d2anime/shop_material_list_base.d2a
+    Layout* mUnk25B74[ROW_MAX];     // +0x25B74, /data/d2anime/shop_material_list.d2a
+    atn::D2A_Task* mUnk25B9C;       // +0x25B9C, /data/d2anime/shop_identify.d2a
+    unsigned char mUnk25BA0[0x78];  // +0x25BA0, unknown
+    int mUnk25C18;                  // +0x25C18, 1 when everything is loaded
+    int mUnk25C1C;                  // +0x25C1C, cursor in the menu
+    int mUnk25C20;                  // +0x25C20, cursor in the list
+    int mUnk25C24;                  // +0x25C24, first visible line
+    std::vector<Entry> mUnk25C28;   // +0x25C28
+    unsigned char mUnk25C34[0x4];   // +0x25C34, unknown
 };
 
 #endif  // SHOPIDENTIFY_H

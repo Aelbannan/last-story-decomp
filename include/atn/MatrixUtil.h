@@ -449,6 +449,10 @@ inline float DegreeToRadian(float degree) {  // 0x801125F8
     return (float)M_PI / 180.0f * degree;
 }
 
+inline float fn_801C1060(float angle) {  // 0x801C1060: the same body as cosf, but another function
+    return (float)cos(angle);
+}
+
 inline float fn_803D6E7C(float angle) {  // 0x803D6E7C: the same body as sinf, but another function
     return (float)sin(angle);
 }

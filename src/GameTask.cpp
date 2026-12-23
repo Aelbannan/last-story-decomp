@@ -220,7 +220,6 @@ void fn_803CE070(GameSoundControl* control);
 void fn_80468F54(atn::Task* parent);
 void fn_80584FE8(atn::Task* parent, int shopType, int a, int b);
 void fn_80586DB4(atn::Task* parent, int a, int b);
-void fn_80588688(atn::Task* parent, int a, int b);
 void fn_8058ABF8(atn::Task* parent, int a, int b, int c);
 }
 
@@ -2677,7 +2676,7 @@ void GameTask::fn_8036E6D4(int shopType, int arg2, int arg3) {
             break;
         case 2:
             if (arg2 == 0) {
-                fn_80588688(this, arg2, arg3);
+                ShopIdentify::fn_80588688(this, arg2, arg3);
             } else if (arg2 == 1) {
                 fn_8058ABF8(this, arg2, arg3, 0);
             } else if (arg2 == 2) {
@@ -2689,7 +2688,7 @@ void GameTask::fn_8036E6D4(int shopType, int arg2, int arg3) {
             } else if (arg2 == 5) {
                 fn_8058ABF8(this, arg2, arg3, 3);
             } else {
-                fn_80588688(this, arg2, arg3);
+                ShopIdentify::fn_80588688(this, arg2, arg3);
             }
             break;
     }

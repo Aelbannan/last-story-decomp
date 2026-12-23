@@ -783,6 +783,7 @@ chr/ControlGmk.cpp:
 
 chr/ControlGrapple.cpp:
 	.text       start:0x801B529C end:0x801B73F0
+	.rodata     start:0x8073AEE0 end:0x8073B190
 	.data       start:0x80780BA0 end:0x80780ED0
 	.bss        start:0x807C7C50 end:0x807C7C68
 	.sbss       start:0x8087F0F8 end:0x8087F100
@@ -878,6 +879,11 @@ chr/ControlSitting.cpp:
 
 chr/ControlWall.cpp:
 	.text       start:0x801C9F6C end:0x801CC0AC
+	.rodata     start:0x8073B9A8 end:0x8073BC20
+	.data       start:0x807822D0 end:0x807824D8
+	.bss        start:0x807C7C88 end:0x807C7CA0
+	.sbss       start:0x8087F118 end:0x8087F120
+	.sdata2     start:0x80882920 end:0x80882998
 
 CosEditBase.cpp:
 	.text       start:0x801CCE50 end:0x801CFD68
@@ -2721,18 +2727,21 @@ atn/net/PPDATAR.cpp:
 NewCampPartsBase.cpp:
 	.text       start:0x8050F940 end:0x805128C4
 	.rodata     start:0x8075B2A8 end:0x8075B320
+	.data       start:0x807932B8 end:0x80793320
 	.sdata2     start:0x808877C8 end:0x808877E0
 
 NewCampPartsGmk.cpp:
 	.text       start:0x805128C4 end:0x80514724
 	.ctors      start:0x8072D3AC end:0x8072D3B0
 	.rodata     start:0x8075B320 end:0x8075B580
+	.data       start:0x80793320 end:0x807933C8
 	.bss        start:0x807C8FF0 end:0x807C90F0
 	.sdata2     start:0x808877E0 end:0x80887838
 
 NewCampPartsHint.cpp:
 	.text       start:0x80514724 end:0x805169FC
 	.rodata     start:0x8075B580 end:0x8075B988
+	.data       start:0x807933C8 end:0x80793450
 	.sdata      start:0x8087E480 end:0x8087E488
 	.sdata2     start:0x80887838 end:0x808878B0
 
@@ -2970,6 +2979,7 @@ ShopIdentify.cpp:
 	.rodata     start:0x80761AA0 end:0x80761C90
 	.data       start:0x80796970 end:0x80796A20
 	.sdata      start:0x8087E690 end:0x8087E6A8
+	.sbss       start:0x8087F9D8 end:0x8087F9E0
 	.sdata2     start:0x80888130 end:0x80888150
 
 ShopUpGrade.cpp:

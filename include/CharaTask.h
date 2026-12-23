@@ -564,6 +564,7 @@ public:
     CharaAIData* GetAIData() { return &mAIData; }                   // 0x800F530C
     const atn::Vector3& GetUnkF6C() const { return mUnkF6C; }  // inlined in 0x80387548; the name is descriptive
     float GetUnk570() const { return mUnk570; }  // inlined in 0x803CB044; the name is descriptive
+    void SetUnk570(float a) { mUnk570 = a; }     // inlined in 0x801A90E4; the name is descriptive
     float GetMoveSpeed() const { return mMoveSpeed; }  // inlined in 0x8039F9A4; the name is descriptive
     void fn_8000DCFC(int no) { mUnk58 = no; }                      // 0x8000DCFC
     int GetCharaId() const { return mCharaId; }                     // 0x8000D9F8
@@ -620,6 +621,7 @@ public:
     bool fn_8013C444() const { return mUnk640 <= 0; }                  // 0x8013C444
     Arms* GetUnk648() const { return mUnk648; }                        // 0x8013C458
     void SetUnk12A7_20(int a) { mUnk12A7_20 = a; }                     // 0x8013C460
+    void SetUnk12A7_10(int a) { mUnk12A7_10 = a; }                     // 0x801C1050
     void SetUnkFC0(CharaTask* a) { mUnkFC0 = a; }                      // 0x8013C470
     bool IsUnkM() const { return mUnk12A4_80 && mUnkC48 != 0; }        // inlined in 0x80151448 and 0x801829B4
     bool IsUnkL() const { return mType == 3; }                         // 0x80140518

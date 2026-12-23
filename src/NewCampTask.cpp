@@ -77,9 +77,7 @@ const PartyMemberTable* fn_80217D9C(int chapter);
 
 // Creators of the pages.
 NewCampPartsTop* fn_8052911C(NewCampTask* parent);
-NewCampPartsStatus* fn_805268CC(NewCampTask* parent);
 CosEditProtector* fn_801CFD68(NewCampTask* parent);
-NewCampPartsHint* fn_80514724(NewCampTask* parent);
 
 int fn_805294E8(NewCampPartsTop* page);                // is a dialog open
 void fn_80512C94(NewCampPartsGmk* page, int pageNo);   // starts the effects of a page
@@ -155,7 +153,7 @@ NewCampTask::NewCampTask(atn::Task* parent)
     mUnk460->SetTaskPause(1);
     mUnk11D0 = fn_8052911C(this);
     mUnk11D0->SetTaskPause(1);
-    mUnk11D4 = fn_805268CC(this);
+    mUnk11D4 = NewCampPartsStatus::SetTask(this);
     mUnk11D4->SetTaskPause(1);
     mUnk11D8 = NewCampPartsMapSelect::SetTask(this);
     mUnk11D8->SetTaskPause(1);
@@ -167,7 +165,7 @@ NewCampTask::NewCampTask(atn::Task* parent)
     mUnk11E4->SetTaskPause(1);
     mUnk11EC = NewCampPartsGmk::SetTask(this);
     mUnk11EC->SetTaskPause(1);
-    mUnk11E8 = fn_80514724(this);
+    mUnk11E8 = NewCampPartsHint::SetTask(this);
     mUnk11E8->SetTaskPause(1);
     mUnk1334.VFunc01("database/camp/camp_config.csv");
     mUnk64 = atn::FadeColor::fn_8006A250(this, 0, 0, 0);

@@ -12,7 +12,6 @@ namespace chr {
 class ControlChaseCaught : public ControlBase {
 public:
     ControlChaseCaught(CharaTask* owner, CharaTask* chaser, int a, int b);  // 0x801A77BC
-    virtual ~ControlChaseCaught();  // slot 0, 0x801AA964
     virtual int VFunc01();  // slot 1, 0x801A7870
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A7A94
 
@@ -25,16 +24,32 @@ private:
 // Vtable 0x8077F9D0.
 class ControlChaseHeld : public ControlBase {
 public:
-    virtual ~ControlChaseHeld();  // slot 0, 0x801AA9A4
+    ControlChaseHeld(CharaTask* owner, CharaTask* chaser, int a, int b);  // 0x801A7DC8
     virtual int VFunc01();  // slot 1, 0x801A7E8C
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A8080
+
+private:
+    CharaTask* mUnk08;  // +0x08, who holds it
+    int mUnk0C;         // +0x0C, how often the stick has to be moved to get free, 0 if it does not help
+    int mUnk10;         // +0x10, frames until it is let go
+    int mUnk14;         // +0x14, how often the stick was moved
+    int mUnk18;         // +0x18, 30, not used here
+    int mUnk1C;         // +0x1C, 90, not used here
 };
 
 // Vtable 0x8077F958.
 class ControlChaseRelease : public ControlBase {
 public:
-    ControlChaseRelease(CharaTask* owner);  // inlined in ControlChaseHeld::VFunc02
-    virtual ~ControlChaseRelease();  // slot 0, 0x801AA9E4
+    // Only inlined in the game.
+    ControlChaseRelease(CharaTask* owner) : ControlBase(owner) {
+        mOwner->SetUnk560(0x66);
+        mOwner->SetUnkF1C(0);
+        atn::Model* model = mOwner->GetModel();
+        model->SetUnk34C(1);
+        model->SetUnk20(0, 1.0f);
+        model->SetMotion(0, 0x86, 0.0f, 0, 0, 0.1f, 1);
+        model->SetMotionSpeed(0, 1.0f);
+    }
     virtual int VFunc01();  // slot 1, 0x801A8420
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A84AC
 };
@@ -43,7 +58,6 @@ public:
 class ControlChaseCatch : public ControlBase {
 public:
     ControlChaseCatch(CharaTask* owner, CharaTask* a);  // 0x801A9A94
-    virtual ~ControlChaseCatch();  // slot 0, 0x801AAA24
     virtual int VFunc01();  // slot 1, 0x801A9B80
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A9E94
 
@@ -54,8 +68,15 @@ private:
 // Vtable 0x8077F868.
 class ControlChaseHold : public ControlBase {
 public:
-    ControlChaseHold(CharaTask* owner, CharaTask* a);  // inlined in ControlChaseCatch::VFunc02
-    virtual ~ControlChaseHold();  // slot 0, 0x801AAA64
+    // Only inlined in the game.
+    ControlChaseHold(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a) {
+        mOwner->SetUnk560(0x69);
+        atn::Model* model = mOwner->GetModel();
+        model->SetUnk34C(1);
+        model->SetUnk20(0, 1.0f);
+        model->SetMotion(0, 0x88, 0.0f, 1, 0, 0.1f, 1);
+        model->SetMotionSpeed(0, 1.0f);
+    }
     virtual int VFunc01();  // slot 1, 0x801AA230
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801AA550
 
@@ -66,7 +87,15 @@ private:
 // Vtable 0x8077F7F0.
 class ControlChaseReleased : public ControlBase {
 public:
-    ControlChaseReleased(CharaTask* owner, CharaTask* a);  // inlined in ControlChaseHold::VFunc02
+    // Only inlined in the game.
+    ControlChaseReleased(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a) {
+        mOwner->SetUnk560(0x69);
+        atn::Model* model = mOwner->GetModel();
+        model->SetUnk34C(1);
+        model->SetUnk20(0, 1.0f);
+        model->SetMotion(0, 0x89, 0.0f, 0, 0, 0.1f, 1);
+        model->SetMotionSpeed(0, 1.0f);
+    }
     virtual int VFunc01();  // slot 1, 0x801AA8EC
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801AA94C
 
@@ -78,7 +107,6 @@ private:
 class ControlChaseAssist : public ControlBase {
 public:
     ControlChaseAssist(CharaTask* owner);  // 0x801A880C
-    virtual ~ControlChaseAssist();  // slot 0, 0x801AAAE4
     virtual int VFunc01();  // slot 1, 0x801A8880
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A8E68
 
@@ -91,7 +119,6 @@ private:
 class ControlChaseFollow : public ControlBase {
 public:
     ControlChaseFollow(CharaTask* owner);  // 0x801A90BC
-    virtual ~ControlChaseFollow();  // slot 0, 0x801AAB24
     virtual int VFunc01();  // slot 1, 0x801A90E4
     virtual bool VFunc13() { return true; }  // slot 13, 0x801AA95C
 

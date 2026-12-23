@@ -59,9 +59,6 @@ inline bool ControlCharge::IsTacViewWind() const {
     return IsTacViewWindMode() && mOwner->mCharaId == 1;
 }
 
-// Moves the goal of an attack to a place that the owner can reach from the start.
-void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal);
-
 ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* b, int c)
     : ControlMoveCursor(owner), mUnk2C(0.0f), mUnk30(0), mUnk34(0), mUnk3C(c) {
     mOwner->SetUnk560(0xD);

@@ -13,6 +13,7 @@
 #include "std/basic_string.h"
 #include <string.h>
 
+class CharaStatus;
 class MapTask;
 class NewCampTask;
 
@@ -49,7 +50,19 @@ public:
             }
             return &mUnk08->mInstance;
         }
-        atn::ModelBase* GetModel() { return mUnk08 != 0 ? &mUnk08->mInstance.mEntry->mModel : 0; }
+        atn::ModelBase* GetModel() {
+            if (mUnk08 != 0) {
+                return &mUnk08->mInstance.mEntry->mModel;
+            }
+            return 0;
+        }
+        // The same in 0x80510724 and 0x80512478, where null comes first.
+        atn::ModelBase* FindModel() {
+            if (mUnk08 == 0) {
+                return 0;
+            }
+            return &mUnk08->mInstance.mEntry->mModel;
+        }
 
         // The second one if +0x04 is 1 (0x80510568).
         union {
@@ -87,7 +100,7 @@ public:
         atn::Motion mUnk00;        // +0x00
         unsigned int mUnk0C;       // +0x0C, CRC of MotionName::mUnk00
         atn::MotionBuffer mUnk10;  // +0x10, pose
-        signed char mUnk3C[0x12];  // +0x3C, passed to 0x800A0548
+        short mUnk3C[9];           // +0x3C, last frames, passed to 0x800A0548
         float mUnk50;              // +0x50, frame
     };
 
@@ -96,6 +109,8 @@ public:
         const char* mUnk00;  // +0x00, name of the node
         const char* mUnk04;  // +0x04, file of the motion, may be ""
     };
+
+    static NewCampPartsBase* SetTask(NewCampTask* parent);  // removed by the linker
 
     explicit NewCampPartsBase(NewCampTask* parent);
     virtual ~NewCampPartsBase();                            // slot 0, 0x8050FA80
@@ -119,7 +134,7 @@ public:
     virtual void VFunc19(LayoutPart* part, const char* locator);  // slot 19, 0x80510100
     virtual void VFunc20(LayoutPart* part, const char* name);  // slot 20, 0x80510724
     virtual void VFunc21(LayoutPart* part);                 // slot 21, 0x80510568
-    virtual void VFunc22(LayoutPart* part, Unk54* motion, int arg2, float step);  // slot 22, 0x805109D0
+    virtual void VFunc22(LayoutPart* part, Unk54* motion, unsigned int flags, float step);  // slot 22, 0x805109D0
 
     // Weak functions, used by NewCampTask. The names are descriptive.
     atn::XSCAObject* GetXsca() { return mUnk5C.GetXsca(); }  // 0x8052C684
@@ -132,11 +147,16 @@ public:
     void fn_8050FC8C(int num, LayoutPart* parts, int arg3);
     // Looks for the parts in the locator sets of a map whose name contains the last argument.
     void fn_8050FD3C(MapTask* map, LayoutPart* parts, const PartName* names, int num, const char* locatorSet);
+    // Puts one part on its building of a locator set.
+    void fn_8050FE48(MapPartsLocatorSet* set, LayoutPart* part, const PartName* name);
     void fn_8050FC08(int num, Unk54* motions, const MotionName* names);  // requests the files of the motions
-    void fn_8051125C(LayoutPart* part, atn::D3Anime* anime, const atn::Vector3& offset, const atn::Vector3& scale,
+    void fn_8051125C(LayoutPart* part, atn::D3Anime* anime, atn::Vector3 offset, atn::Vector3 scale,
                      const char* locator);
-    void fn_805112AC(LayoutPart* part, atn::D3AnimeInstance* anime, const atn::Vector3& offset,
-                     const atn::Vector3& scale, const char* locator);
+    void fn_805112AC(LayoutPart* part, atn::D3AnimeInstance* anime, atn::Vector3 offset, atn::Vector3 scale,
+                     const char* locator);
+    // Puts a layout on a node of the building of a part. T is D3AnimeInstance at 0x8051202C and D3Anime at 0x80512478.
+    template <class T>
+    void SetAnimePlace(LayoutPart* part, T* anime, atn::Vector3 offset, atn::Vector3 scale, const char* locator);
     // Show the cursor on a place of a layout.
     void fn_805118B8(atn::D2A_Task* task, const char* name, LayoutPart* part, const atn::D2ARect* rect, int isDecided);
     void fn_805119CC(atn::D2A_TaskInstanceBase<32, 8>* task, const char* name, LayoutPart* part,
@@ -170,5 +190,16 @@ public:
     atn::Vector3 mLocatorScl;        // +0xBC, debug label "LocatorScl"
     atn::Vector3 mBasePos;           // +0xC8, debug label "BasePos"
 };
+
+// Helpers of the camp menu. Whether they are static members is unknown.
+extern "C" {
+// Start a layout. The arguments are visible, first frame, loop and speed.
+void fn_805113EC(atn::D3Anime* anime, int visible, float timer, int loop, float step);
+void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step);
+void fn_805115D4(atn::D2A_Task* task, int visible, float timer, int loop, float step);
+// Show level, HP, experience and tension of a character; isFull: the HP are those of the level.
+void fn_80511AE0(atn::D2A_Task* task, CharaStatus* status, int playerType, int isFull);
+void fn_80511DA0(atn::D2A_TaskInstanceBase<32, 8>* task, CharaStatus* status, int playerType, int isFull);
+}
 
 #endif  // NEWCAMPPARTSBASE_H

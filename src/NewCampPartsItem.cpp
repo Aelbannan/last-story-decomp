@@ -29,13 +29,6 @@ int fn_8021175C(const db::Item* item);                // is it item 101
 int fn_8011728C(int category, const db::Item* item);  // is the item in a category of the menu
 int fn_801173A8(const db::Item* item);                // place of the category of an item
 const wchar_t* fn_8011745C(int category);             // name of a category
-
-// Start an animation. The arguments are visible, first frame, loop and speed.
-void fn_805113EC(atn::D3Anime* anime, int visible, float timer, int loop, float step);
-void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step);
-void fn_805115D4(atn::D2A_Task* task, int visible, float timer, int loop, float step);
-
-// Move a cursor with the pad and play a sound.
 }
 
 static const NewCampPartsBase::PartName sPartNames[NewCampPartsItem::PART_NUM] = {
