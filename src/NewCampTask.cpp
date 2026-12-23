@@ -81,7 +81,6 @@ NewCampPartsStatus* fn_805268CC(NewCampTask* parent);
 CosEditProtector* fn_801CFD68(NewCampTask* parent);
 NewCampPartsHint* fn_80514724(NewCampTask* parent);
 
-int fn_801D0BAC(CosEditProtector* page);               // is a dialog or a list open
 int fn_805294E8(NewCampPartsTop* page);                // is a dialog open
 void fn_80512C94(NewCampPartsGmk* page, int pageNo);   // starts the effects of a page
 void fn_80513024(NewCampPartsGmk* page, int backType, int pageNo);
@@ -323,7 +322,7 @@ void NewCampTask::LoopExecute() {
         }
     }
 
-    if (Config::instance_->mUnk48C.fn_801231D0(0x10) && mUnk11F0->VFunc12() && !fn_801D0BAC(mUnk11E4) &&
+    if (Config::instance_->mUnk48C.fn_801231D0(0x10) && mUnk11F0->VFunc12() && !mUnk11E4->fn_801D0BAC() &&
         !fn_805294E8(mUnk11D0) && mUnk11D8->mUnk1998 != NewCampPartsMapSelect::STATE_LEAVE && mUnk11D4->mUnk5DC == 0 &&
         mUnk11E8->mUnk138 == 0) {
         fn_80530178();

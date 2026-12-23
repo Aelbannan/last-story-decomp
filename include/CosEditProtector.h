@@ -3,8 +3,11 @@
 #define COSEDITPROTECTOR_H
 
 #include "CosEditBase.h"
+#include "Inventory.h"
 #include "atn/static_vector.h"
 #include "std/vector.h"
+
+struct ParamCommon;
 
 namespace atn {
 class D2A_Task;
@@ -19,15 +22,21 @@ class D3AnimeInstance;
 class CosEditProtector : public CosEditBase {
 public:
     // Reached only through a pointer or stored in a list; real types unknown.
-    struct UnkB4C;
-    struct UnkB58;
     struct Unk1C10;
     struct Unk1C34;
     struct Unk1C58;
-    struct Unk1C78;
-    struct Unk1C84;
-    struct Unk1C90;
-    struct Unk1C9C;
+    struct Unk1C78 {
+        int mUnk00;  // no use found, size unknown
+    };
+    struct Unk1C84 {
+        int mUnk00;  // no use found, size unknown
+    };
+    struct Unk1C90 {
+        int mUnk00;  // no use found, size unknown
+    };
+    struct Unk1C9C {
+        int mUnk00;  // no use found, size unknown
+    };
 
     // sizeof 0x08.
     struct Unk1380 {
@@ -35,32 +44,33 @@ public:
         int mUnk04;  // +0x04
     };
 
-    // sizeof 0xC, constructor 0x801D08D4, destructor 0x801D08E8.
-    struct UnkB34 {
-        unsigned char mUnk00[0xC];  // +0x00, unknown
+    // One item of a list, sizeof 0x18 (0x801E6EF0, 0x801E6FC8, 0x801E07A4).
+    struct UnkB4C {
+        const ParamCommon* mUnk00;  // +0x00, an ArmsParam in mUnkB4C (0x801E0830), an EquipParam in mUnkB34 (0x801DD26C)
+        int mUnk04;          // +0x04, id of the item
+        int mUnk08;          // +0x08
+        int mCharaId;        // +0x0C
+        int mUnk10;          // +0x10
+        int mUnk14;          // +0x14, slot of the equipment
     };
 
-    // sizeof 0x10.
+    // Icon of a color or an effect, sizeof 0x10.
     struct UnkCF8 {
-        atn::D2A_Task* mUnk00;  // +0x00, 0x801CFEA8
-        atn::D2A_Task* mUnk04;  // +0x04, 0x801CFE4C
-        int mUnk08;             // +0x08, 0x801CFE50
-        int mUnk0C;             // +0x0C, 0x801CFE54
-    };
+        UnkCF8() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0) {}
 
-    // sizeof 0x10.
-    struct Unk10F8 {
-        atn::D2A_Task* mUnk00;  // +0x00, 0x801CFF78
-        atn::D2A_Task* mUnk04;  // +0x04, 0x801CFF7C
-        int mUnk08;             // +0x08, 0x801CFF80
-        int mUnk0C;             // +0x0C, 0x801CFF84
+        atn::D3AnimeInstance* mUnk00;  // +0x00, 0x801CFEA8
+        atn::D3AnimeInstance* mUnk04;  // +0x04, 0x801CFE4C, data/d2anime/equip_color_icon_none.d2a
+        int mUnk08;                    // +0x08, number for 0x8020BCEC or 0x8020BD14
+        int mUnk0C;                    // +0x0C, 1 if the player has it (0x801D70EC)
     };
 
     // sizeof 0x8.
     struct Unk1BD4 {
-        int mUnk00;  // +0x00, indexed at 0x801D96C0; length up to the next known member
-        int mUnk04;  // +0x04, indexed at 0x801D96B8; length up to the next known member
+        int mUnk00;  // +0x00, index in Inventory::mUnkD940
+        int mUnk04;  // +0x04, type of the player
     };
+
+    static CosEditProtector* SetTask(NewCampTask* parent);  // 0x801CFD68
 
     explicit CosEditProtector(NewCampTask* parent);
     virtual ~CosEditProtector();              // slot 0, 0x801D09C0
@@ -74,7 +84,53 @@ public:
     virtual int VFunc17();                    // slot 17, 0x801D0B3C
     virtual void VFunc23();                   // slot 23, 0x801D19F0
     virtual void VFunc25();                   // slot 25, 0x801D52F8
-    virtual int VFunc27(int arg1, int arg2);  // slot 27, 0x801D5410
+    virtual void VFunc27(int arg1, int arg2);  // slot 27, 0x801D5410
+
+    int fn_801D0BAC();  // 0x801D0BAC: is it waiting for data
+    void fn_801D3DF4();  // 0x801D3DF4: draws the cursor
+    void fn_801D463C(LayoutPart* part, Unk108* boards, int kind, int no, int motion);  // 0x801D463C: layout of a board
+    // 0x801D4E74: name and icon of an equipped item. slot: 0 and 1 weapons, 2 and 3 armor, less than 0 nothing.
+    void fn_801D4E74(int playerType, atn::D2A_Task* task, int slot);
+    int fn_801D5420(int arg0, int arg1);  // 0x801D5420
+
+    // One step of the page, by mUnk7C.
+    void fn_801D54C0();  // 0x801D54C0
+    void fn_801D59A8();  // 0x801D59A8
+    void fn_801D5AB0();  // 0x801D5AB0
+    void fn_801D5F04();  // 0x801D5F04
+    void fn_801D6188();  // 0x801D6188
+    void fn_801D6390();  // 0x801D6390
+    void fn_801D6560();  // 0x801D6560
+    void fn_801D6754();  // 0x801D6754
+    void fn_801D80BC();  // 0x801D80BC
+    void fn_801D8560();  // 0x801D8560
+    void fn_801D8CC4();  // 0x801D8CC4
+    void fn_801D924C();  // 0x801D924C
+    void fn_801D9388();  // 0x801D9388
+    void fn_801D94D0();  // 0x801D94D0
+
+    int fn_801D6A88();   // 0x801D6A88: is it one of the pages for colors
+    void fn_801D6AB0();  // 0x801D6AB0
+    void fn_801D6C1C(int index);  // 0x801D6C1C
+    void fn_801D6F84();           // 0x801D6F84
+    void fn_801D70EC(atn::D3Anime* anime);  // 0x801D70EC: which colors does the player have
+    void fn_801D7354(atn::D3Anime* anime);  // 0x801D7354: which effects does the player have
+    // Icons of the chosen colors.
+    void fn_801D7560(int playerType, CharaStatus* status, LayoutPart* part, atn::D3Anime* anime);  // 0x801D7560
+    void fn_801D77A0(Inventory::UnkD380* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
+                     atn::D3AnimeInstance* anime, int playerType);  // 0x801D77A0
+    UnkCF8* fn_801D8040();  // 0x801D8040: color under the cursor
+    UnkCF8* fn_801D8060();  // 0x801D8060: effect under the cursor
+
+    void fn_801DD26C(int playerType);            // 0x801DD26C: fills mUnkB34
+    void fn_801E07A4(int playerType, int slot);  // 0x801E07A4: fills mUnkB4C and mUnkB58
+    void fn_801E6714();                          // 0x801E6714
+    void fn_801E6B10();                          // 0x801E6B10
+    // Place the cursor on the equipped item.
+    void fn_801E6EF0(int playerType, int slot, int* cursor, int* scroll, int reset);  // 0x801E6EF0
+    void fn_801E6FC8(int playerType, int slot, int* cursor, int* scroll, int reset);  // 0x801E6FC8
+    void fn_801E714C(int playerType, atn::D2A_Task* task);  // 0x801E714C: names and icons of the equipment
+    void fn_801E75F8(int playerType, CharaStatus* status, int arg2, LayoutPart* part);  // 0x801E75F8
 
     atn::D3Anime* mUnkACC;                         // +0xACC, data/d2anime/equip_select.d2a
     atn::D3Anime* mUnkAD0;                         // +0xAD0, data/d2anime/protector_list_parts.d2a
@@ -94,9 +150,9 @@ public:
     float mUnkB28;                                 // +0xB28, 0x801D0790
     atn::D2A_Task* mUnkB2C;                        // +0xB2C, /data/d2anime/equip_best.d2a
     atn::D2A_Task* mUnkB30;                        // +0xB30, /data/d2anime/equip_naked.d2a
-    UnkB34 mUnkB34[2];                             // +0xB34, array built at 0x801CFE10, 0xC-byte elements
-    std::vector<UnkB4C> mUnkB4C;                   // +0xB4C, destroyed at 0x801D0AE8, element type unknown (stride 0x18)
-    std::vector<UnkB58> mUnkB58;                   // +0xB58, destroyed at 0x801D0ABC, element type unknown
+    std::vector<UnkB4C> mUnkB34[2];                // +0xB34, armor for the two slots
+    std::vector<UnkB4C> mUnkB4C;                   // +0xB4C, weapons
+    std::vector<UnkB4C> mUnkB58;                   // +0xB58, the same type (cleared together at 0x801E07C4)
     int mUnkB64;                                   // +0xB64, 0x801DD1C8
     int mUnkB68;                                   // +0xB68, 0x801DD1D8
     int mUnkB6C;                                   // +0xB6C, 0x801DD1E4
@@ -110,10 +166,10 @@ public:
     int mUnkB8C;                                   // +0xB8C, 0x801D1C30
     atn::D3Anime* mUnkB90;                         // +0xB90, data/d2anime/equip_color_icon_cursor.d2a
     atn::D3AnimeInstance* mUnkB94[9];              // +0xB94, data/d2anime/equip_color_icon.d2a
-    atn::D2A_Task* mUnkBB8[5][16];                 // +0xBB8, loop to 8 at 0x801D0DD0, stride 0x40 at 0x801D3148
-    UnkCF8 mUnkCF8[64];                            // +0xCF8, elements of 0x10 bytes
-    Unk10F8 mUnk10F8[32];                          // +0x10F8, elements of 0x10 bytes
-    atn::D3AnimeInstance* mUnk12F8[2][16];         // +0x12F8, loop to 32 at 0x801D0EB4
+    atn::D3AnimeInstance* mUnkBB8[10][8];          // +0xBB8, data/d2anime/equip_color_icon.d2a
+    UnkCF8 mUnkCF8[8][8];                          // +0xCF8, colors, by column and row
+    UnkCF8 mUnk10F8[8][4];                         // +0x10F8, effects, by column and row
+    atn::D3AnimeInstance* mUnk12F8[32];            // +0x12F8, icons of the effects by number
     atn::D3AnimeInstance* mUnk1378;                // +0x1378, data/d2anime/equip_color_icon_none.d2a
     atn::static_vector<Unk1380, 128> mUnk137C[2];  // +0x137C, counts +0x137C and +0x1780, cleared by 0x801D00A8
     atn::Vector3 mUnk1B84;                         // +0x1B84, 0x801D150C

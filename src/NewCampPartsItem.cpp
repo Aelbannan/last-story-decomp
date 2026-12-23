@@ -35,13 +35,7 @@ void fn_805113EC(atn::D3Anime* anime, int visible, float timer, int loop, float 
 void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step);
 void fn_805115D4(atn::D2A_Task* task, int visible, float timer, int loop, float step);
 
-void fn_804A3C24(MenuCommonTask* menu, const wchar_t* text, int arg);  // text of the help line
-float fn_804A4264(MenuCommonTask* menu);                               // place of the help line
 // Move a cursor with the pad and play a sound.
-void fn_804A436C(int* cursor, int num, int width, int loop, int sound);
-void fn_804A4494(int* cursor, int* top, int num, int rowNum, int loop, int sound);
-void fn_804A4930(atn::D2A_TaskInstanceBase<32, 8>* model, int top, int num, int rowNum);  // sets a scroll bar
-void fn_804A7DD4(MenuCommonTask* menu, int itemId);
 }
 
 static const NewCampPartsBase::PartName sPartNames[NewCampPartsItem::PART_NUM] = {
@@ -155,9 +149,9 @@ NewCampPartsItem::NewCampPartsItem(NewCampTask* parent)
     mUnkE8 = 0;
     mUnk4C = PART_NUM;
     if (mUnk4C > 0) {
-        mUnk50.Reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mUnk4C]);
-        fn_8050FB3C(mUnk4C, mUnk50.Get(), sPartNames, 0, 0);
-        fn_8050FC8C(mUnk4C, mUnk50.Get(), 1);
+        mUnk50.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mUnk4C]);
+        fn_8050FB3C(mUnk4C, mUnk50.get(), sPartNames, 0, 0);
+        fn_8050FC8C(mUnk4C, mUnk50.get(), 1);
     }
     mUnk5C.VFunc01("camera/ui/item_camera.xsca");
     mUnkD4.clear();
@@ -182,7 +176,7 @@ int NewCampPartsItem::VFunc17() {
 }
 
 void NewCampPartsItem::VFunc05(MapTask* map) {
-    fn_8050FD3C(map, mUnk50.Get(), sPartNames, mUnk4C, sLocatorSetName);
+    fn_8050FD3C(map, mUnk50.get(), sPartNames, mUnk4C, sLocatorSetName);
     mUnk80 = 0;
     mUnk84 = CATEGORY_NUM;
     mUnk88 = 0;
@@ -236,7 +230,7 @@ void NewCampPartsItem::Draw() {
                     int isList = mUnk7C != STATE_CATEGORY;
                     sprintf(name, "cursor_point");
                     rect = cursor->mAnime->GetModel()->GetRect(name);
-                    fn_805118B8(cursor->mAnime->GetModel(), 0, cursor, rect, isList);
+                    fn_805118B8(cursor->mAnime->GetModel(), 0, cursor, &rect, isList);
                 }
             } else {
                 part->mAnime->GetModel()->SetTimer(10.0f);
@@ -264,7 +258,7 @@ void NewCampPartsItem::Draw() {
             int row = mUnkE4 - mUnkE8;
             sprintf(name, "item_cursor%d", row + 1);
             rect = mUnk11C->GetModel()->GetRect(name);
-            fn_805119CC(mUnkF4[row]->GetModel(), 0, &mUnk50[PART_ALL], rect, 0);
+            fn_805119CC(mUnkF4[row]->GetModel(), 0, &mUnk50[PART_ALL], &rect, 0);
         }
         if (mUnk124->GetModel() != 0) {
             sprintf(name, "scroll_point");
@@ -277,7 +271,7 @@ void NewCampPartsItem::Draw() {
 
     if (mUnkF0 != 0) {
         mUnkF0->FreezeTask();
-        if (mUnk7C == STATE_LIST && fn_804A4264(lbl_8087F580) >= -5.0f) {
+        if (mUnk7C == STATE_LIST && lbl_8087F580->fn_804A4264() >= -5.0f) {
             mUnkF0->MeltTask();
             rect.mField00 = 515.0f;
             rect.mField04 = 360.0f;
@@ -566,13 +560,13 @@ void NewCampPartsItem::fn_8051B548() {
         if (entry.mIsOwned != 0) {
             const db::Item* item = db::GetItem(entry.mItemId);
             if (item != 0) {
-                fn_804A3C24(lbl_8087F580, item->mHelp, 0);
+                lbl_8087F580->fn_804A3C24(item->mHelp, 0);
             }
         } else {
-            fn_804A3C24(MenuCommonTask::GetInstance(), fn_80116FC0(1, 347), 0);
+            MenuCommonTask::GetInstance()->fn_804A3C24(fn_80116FC0(1, 347), 0);
         }
         if (Config::instance_->mUI.mUnk18 != 0) {
-            fn_804A7DD4(lbl_8087F580, entry.mItemId);
+            lbl_8087F580->fn_804A7DD4(entry.mItemId);
         }
     }
 }

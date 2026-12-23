@@ -46,8 +46,6 @@ extern "C" const MapPoint* fn_80216544(int id, int sceneNo, int flag);      // w
 extern "C" const char* fn_80216700(int id, int sceneNo, int flag);          // state of a place
 extern "C" int fn_80216954(int index);                                      // number of a place
 extern "C" int fn_80216988();                                               // number of places
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int no, atn::Vector3 position, int arg3);
-extern "C" void fn_804A62C8(MenuCommonTask* menu, int no, int arg2);        // opens a dialog
 // Start an animation. The arguments are visible, first frame, loop and speed.
 extern "C" void fn_805113EC(atn::D3Anime* anime, int visible, float timer, int loop, float step);
 extern "C" void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step);
@@ -143,7 +141,7 @@ NewCampPartsMapSelect::NewCampPartsMapSelect(NewCampTask* parent)
       mCursorDebug(0),
       mCursorMin(-200.0f, -150.0f),
       mCursorMax(170.0f, 180.0f) {
-    mUnk1910.Reset();
+    mUnk1910.reset();
     mBasePos = atn::Vector3(-1820.0f, 0.0f, -1432.0f);
     mLocatorScl = atn::Vector3(1.0f, 1.0f, 1.0f);
     mEffectRot[0] = atn::Vector3(0.0f, 100.0f, 0.0f);
@@ -163,8 +161,8 @@ NewCampPartsMapSelect::NewCampPartsMapSelect(NewCampTask* parent)
     mUnk19C4.VFunc01("database/camp/mapSelect/map_param.csv");
     mUnk190C = 6;
     if (mUnk190C > 0) {
-        mUnk1910.Reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mUnk190C]);
-        fn_8050FB3C(mUnk190C, mUnk1910.Get(), sBackNames, 1, 0);
+        mUnk1910.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mUnk190C]);
+        fn_8050FB3C(mUnk190C, mUnk1910.get(), sBackNames, 1, 0);
     }
 
     mUnk1994 = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_cursor.d2a", 0);
@@ -249,7 +247,7 @@ int NewCampPartsMapSelect::VFunc17() {
         int num = mUnk19CC.size();
         mUnk4C = num;
         if (num > 0) {
-            mUnk50.Reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[num]);
+            mUnk50.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[num]);
             mUnk198C = new (MEMORY_TAG_1, "", "", 0) PartName[mUnk4C];
             mUnk1990 = new (MEMORY_TAG_1, "", "", 0) char[mUnk4C * (NAME_SIZE * 2)];
             memset(mUnk198C, 0, mUnk4C * sizeof(PartName));
@@ -296,8 +294,8 @@ int NewCampPartsMapSelect::VFunc17() {
 }
 
 void NewCampPartsMapSelect::VFunc05(MapTask* map) {
-    fn_8050FD3C(map, mUnk1910.Get(), sBackNames, mUnk190C, sLocatorSetName);
-    fn_8050FD3C(map, mUnk50.Get(), mUnk198C, mUnk4C, sLocatorSetName);
+    fn_8050FD3C(map, mUnk1910.get(), sBackNames, mUnk190C, sLocatorSetName);
+    fn_8050FD3C(map, mUnk50.get(), mUnk198C, mUnk4C, sLocatorSetName);
     mUnk80 = 0;
     ResetUnkE0();
     ResetUnk8E0();
@@ -456,9 +454,9 @@ void NewCampPartsMapSelect::LoopExecute() {
 
     if (mUnk1998 == STATE_NORMAL) {
         if (mUnkDC == 1) {
-            fn_804A5E40(lbl_8087F580, 2, lbl_807C7030, 0);
+            lbl_8087F580->fn_804A5E40(2, lbl_807C7030, 0);
         } else {
-            fn_804A5E40(lbl_8087F580, 1, lbl_807C7030, 0);
+            lbl_8087F580->fn_804A5E40(1, lbl_807C7030, 0);
         }
         mUnk1994->SetTimerStep(1.0f);
         if (mUnk1994->GetTimer() >= 5.0f) {
@@ -892,7 +890,7 @@ void NewCampPartsMapSelect::fn_8051FB80(int state) {
             break;
         }
         case STATE_CONFIRM:
-            fn_804A62C8(lbl_8087F580, 0, 1);
+            lbl_8087F580->fn_804A62C8(0, 1);
             break;
         case STATE_LEAVE: {
             mUnkDC = 2;

@@ -3,6 +3,7 @@
 #define GAMEUI_H
 
 #include "atn/D2A_Task.h"
+#include "atn/Color.h"
 #include "atn/Task.h"
 #include "atn/static_vector.h"
 
@@ -10,6 +11,8 @@ class CharaTask;
 
 class GameMessageWindow;
 class GameTextMessageWindow;
+
+class CharaTask;
 
 // Battle screen task. Primary vtable 0x8078C58C (5 slots). Sizeof 0x28B0 (0x803CE910).
 // Only the members used so far are listed.
@@ -71,7 +74,10 @@ public:
     int mUnk2638;                 // +0x2638 (0x803A7D94), tested before 0x803E63D0 (0x8036F9E4)
     GameMessageWindow* mUnk263C;  // +0x263C, 0x8037135C calls its Close
     GameTextMessageWindow* mUnk2640;  // +0x2640, if set, event texts also go to 0x803E3BE8
-    unsigned char mUnk2644[0x26C];  // +0x2644
+    unsigned char mUnk2644[0x248];  // +0x2644
+    atn::Color mUnk288C;          // +0x288C, color of a selected text (0x804A660C)
+    atn::Color mUnk289C;          // +0x289C, the same for the second color of the text
+    unsigned char mUnk28AC[0x4];  // +0x28AC
 };
 
 #endif  // GAMEUI_H

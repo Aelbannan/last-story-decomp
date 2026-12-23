@@ -57,13 +57,6 @@ int fn_8021C6A4(wchar_t* text, const db::wp::SP* skill);  // text of a skill, 0 
 void fn_8046ECDC(atn::Loader* loader, int arg);
 
 // Menus
-void fn_804A39EC(atn::D2A_Task* task, float timer, int arg, float step, int loop);
-void fn_804A3C24(MenuCommonTask* menu, const wchar_t* text, int arg);
-void fn_804A3A68(ShopUpGrade::Layout* task, float timer, int arg, float step, int loop);
-void fn_804A4CE4(ShopUpGrade::Layout* layout, int playerType, int arg2, int arg3);  // face of a member
-void fn_804A55FC(MenuCommonTask* menu, ShopUpGrade::Layout* layout, int arg, const atn::D2ARect* rect, int arg4);
-void fn_804A5824(MenuCommonTask* menu, atn::D2A_Task* task, const char* name, int arg);
-void fn_804A7DD4(MenuCommonTask* menu, int itemId);
 void fn_80580D84(atn::D2A_Task* task);
 void fn_80580DB4(ShopUpGrade::Layout* layout);
 void fn_8058AAC0();  // deletes the records of upgraded items that nobody has
@@ -310,7 +303,7 @@ void ShopUpGrade::Draw() {
     case 4:
         mUnk25B6C->MeltTask();
         sprintf(name, "lw_list_text_select%02d", mUnk26074);
-        fn_804A5824(lbl_8087F580, mUnk25B6C, name, 0);
+        lbl_8087F580->fn_804A5824(mUnk25B6C, name, 0);
         break;
     case 7:
         fn_8058D170();
@@ -703,7 +696,7 @@ void ShopUpGrade::fn_8058D170() {
         int row = mUnk2608C[mUnk26088] - mUnk26098[mUnk26088];
         sprintf(name, "list_cursor%d", row + 1);
         atn::D2ARect rect = mUnk25B78->GetRect(name);
-        fn_804A55FC(lbl_8087F580, mUnk25B7C[row], 0, &rect, 0);
+        lbl_8087F580->fn_804A55FC(mUnk25B7C[row], 0, &rect, 0);
     }
     mUnk25BEC->MeltTask();
     atn::D2ARect rect;
@@ -1390,9 +1383,9 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
         newParam = newWeapon;
         if (weapon != 0) {
             if (entry->mIsKnown != 0) {
-                fn_804A3C24(lbl_8087F580, weapon->mHelp, 0);
+                lbl_8087F580->fn_804A3C24(weapon->mHelp, 0);
             } else {
-                fn_804A3C24(lbl_8087F580, fn_80116FC0(1, 347), 0);
+                lbl_8087F580->fn_804A3C24(fn_80116FC0(1, 347), 0);
             }
         }
     } else if (db::IsArmorItemId(item->mId)) {
@@ -1406,9 +1399,9 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
         }
         if (armor != 0) {
             if (entry->mIsKnown != 0) {
-                fn_804A3C24(lbl_8087F580, armor->mHelp, 0);
+                lbl_8087F580->fn_804A3C24(armor->mHelp, 0);
             } else {
-                fn_804A3C24(lbl_8087F580, fn_80116FC0(1, 347), 0);
+                lbl_8087F580->fn_804A3C24(fn_80116FC0(1, 347), 0);
             }
         }
     }
@@ -1495,7 +1488,7 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
         }
     }
     if (Config::instance_->mUI.mUnk18 != 0) {
-        fn_804A7DD4(lbl_8087F580, entry->mItemId);
+        lbl_8087F580->fn_804A7DD4(entry->mItemId);
     }
 }
 

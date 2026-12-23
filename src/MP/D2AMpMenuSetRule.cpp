@@ -38,9 +38,6 @@ std::wstring fn_800A4450(atn::d2a::VarString* var, int frame, int index);
 // Input (repeat and press) and menu sounds
 
 // MenuCommonTask
-void fn_804A3C24(MenuCommonTask* menu, const wchar_t* text, int);
-void fn_804A53D4(MenuCommonTask* menu, int, int, const atn::D2ARect* rect, int);
-void fn_804A5CD8(MenuCommonTask* menu, float offset);
 
 // MP::D2ACommonDialog
 int fn_804AC79C(MP::D2ACommonDialog* dialog);
@@ -135,7 +132,7 @@ void D2AMpMenuSetRule::fn_804CDE1C(int state) {
             mCursor = 0;
             mInfoBack->mData.mVars.SetVariablePos("pos0007", -200.0f, 4);
             mInfoBack->mData.mVars.SetVariablePos("pos0017", -200.0f, 4);
-            fn_804A5CD8(lbl_8087F580, -100.0f);
+            lbl_8087F580->fn_804A5CD8(-100.0f);
             break;
         case 2:
             mCursor = cursor;
@@ -321,12 +318,12 @@ void D2AMpMenuSetRule::Draw() {
             atn::D2ARect rect;
             rect = mRuleList[mCursor]->GetRect("cursor_point(1)");
             rect.mField10 = -10.0f;
-            fn_804A53D4(lbl_8087F580, 0, 0, &rect, 0);
+            lbl_8087F580->fn_804A53D4(0, 0, &rect, 0);
         }
         if (mMode == 2) {
-            fn_804A3C24(lbl_8087F580, lbl_8087F86C->GetText(mCursor + 214), 0);
+            lbl_8087F580->fn_804A3C24(lbl_8087F86C->GetText(mCursor + 214), 0);
         } else {
-            fn_804A3C24(lbl_8087F580, lbl_8087F86C->GetText(mCursor + 211), 0);
+            lbl_8087F580->fn_804A3C24(lbl_8087F86C->GetText(mCursor + 211), 0);
         }
         break;
     case 4:

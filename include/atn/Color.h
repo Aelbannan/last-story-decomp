@@ -24,6 +24,13 @@ public:
         b = b_;
         a = a_;
     }
+    // From 0xAARRGGBB, inlined in 0x804A660C.
+    void Set(unsigned int argb) {
+        r = 1.0f / 255.0f * (argb >> 16 & 0xFF);
+        g = 1.0f / 255.0f * (argb >> 8 & 0xFF);
+        b = 1.0f / 255.0f * (argb & 0xFF);
+        a = 1.0f / 255.0f * (argb >> 24);
+    }
 
     // Inlined in 0x802B3248.
     Color operator+(const Color& other) const { return Color(r + other.r, g + other.g, b + other.b, a + other.a); }
@@ -35,7 +42,7 @@ public:
         unsigned int green = ToByte(g);
         unsigned int blue = ToByte(b);
         unsigned int alpha = ToByte(a);
-        return (blue | green << 8) | (alpha << 24 | red << 16);
+        return alpha << 24 | red << 16 | green << 8 | blue;
     }
 
     static unsigned int ToByte(float value) {

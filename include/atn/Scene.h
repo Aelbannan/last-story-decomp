@@ -24,6 +24,15 @@ class Camera;  // sizeof 0x1F4, destructor 0x8004B338
 // says that nothing is known about these bytes. The RSO also has GetAmbientLight() and GetFog().
 class Scene : public LH_Scene {
 public:
+    // Copied as one block in 0x80532ABC. The name is not known.
+    struct Unk1E4 {
+        int mUnk00;    // +0x00: enables the two values below
+        int mUnk04;    // +0x04: unknown
+        float mUnk08;  // +0x08
+        float mUnk0C;  // +0x0C
+        int mUnk10;    // +0x10: unknown
+    };
+
     // Copied as a whole by 0x8047C7FC. The name is not known.
     struct Unk1F8 {
         Unk1F8() : mUnk00(0), mUnk04(0), mUnk08(0.2f), mUnk0C(0.0f, 0.01f), mUnk14(10.0f, 5.0f), mUnk1C(0.0f, 224.0f),
@@ -98,17 +107,13 @@ public:
     int mUnk0CC;                   // +0x0CC: 0
     Unk800C16C0 mUnk0D0;           // +0x0D0
     int mReflect;                  // +0x120: word REFLECT of the map file
-    Matrix3x4 mUnk124;             // +0x124: unknown, copied as a matrix at 0x8052FA48
+    Matrix3x4 mUnk124;             // +0x124: copied as a matrix in 0x80532ABC, the use is unknown
     Plane2 mUnk154;                // +0x154: plane of the reflection; -distance * y is the height of water effects (0x80184188)
     Texture mUnk164;               // +0x164
     int mUnk194;                          // +0x194: unknown
     RenderConfig::GodRay mGodRay;         // +0x198
     int mUnk1E0;                          // +0x1E0: unknown
-    int mUnk1E4;                          // +0x1E4: enables the two values below
-    int mUnk1E8;                          // +0x1E8: unknown
-    float mUnk1EC;                        // +0x1EC
-    float mUnk1F0;                        // +0x1F0
-    int mUnk1F4;                          // +0x1F4: unknown
+    Unk1E4 mUnk1E4;                       // +0x1E4
     Unk1F8 mUnk1F8;                       // +0x1F8
     int mUnk234;                          // +0x234: unknown
     RenderConfig::ShadowParam mShadow;    // +0x238

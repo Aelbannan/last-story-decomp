@@ -27,6 +27,7 @@ public:
     unsigned char mUnk00[0x3C];  // +0x00: unknown
     int mWidth;                  // +0x3C: size of the frame buffer (0x8049D974)
     int mHeight;                 // +0x40
+    int mUnk44;                  // +0x44, not 0 on a 16:9 screen (0x804A5E40)
 };
 
 }  // namespace atn

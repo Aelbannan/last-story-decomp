@@ -2,32 +2,158 @@
 #ifndef MENUCOMMONTASK_H
 #define MENUCOMMONTASK_H
 
-#include "atn/Task.h"
+#include <string.h>
 
-// Partial layout, sizeof 0x200 (0x804A29C4).
+#include "atn/D2ARect.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/Task.h"
+#include "atn/Vector2.h"
+#include "atn/Vector3.h"
+#include "atn/static_vector.h"
+
+struct CharaIdTable;
+
+namespace atn {
+class Color;
+class D2A_Common;
+class D2A_Task;
+class D3AnimeInstance;
+class Matrix3x4;
+template <int VAR_MAX, int TEXT_MAX>
+class D2A_TaskInstanceBase;
+}  // namespace atn
+
+// Warnings, dialogs, cursors, the help line and the button hints that all menus share. sizeof 0x200 (0x804A29C4),
+// constructor 0x804A2A34, vtable 0x807907E0.
 class MenuCommonTask : public atn::Task {
 public:
-    virtual ~MenuCommonTask();
-    virtual bool Query();
-    virtual void LoopExecute();
-    virtual void Draw();
+    typedef atn::D2A_TaskInstanceBase<32, 8> Layout;
+
+    enum { CURSOR_MAX = 4, BUTTON_MAX = 2, HELP_LINE_MAX = 3, DIALOG_MAX = 11 };
+
+    // Text of a layout that a cursor stands on, sizeof 0x48. It is drawn in the colors of GameUI.
+    struct Target {
+        Target() : mTask(0), mInstance(0) { memset(mName, 0, sizeof(mName)); }
+
+        atn::D2A_Task* mTask;  // +0x00, only one of the two is set
+        Layout* mInstance;     // +0x04
+        char mName[0x40];      // +0x08, name of the part, empty for all parts with bit 1 of their flags
+    };
+
+    static MenuCommonTask* fn_804A29C4(atn::Task* parent);  // 0x804A29C4: creates the instance when needed
 
     static MenuCommonTask* GetInstance();  // the instance is loaded before the arguments of a call (0x8051B774)
 
     // Is one of its windows open. Inlined in 0x8052BD00; the name is descriptive.
     bool IsOpen() const { return mUnk4C != 0 || mUnk54 != 0 || mUnk64 != 0; }
 
-    unsigned char mUnk48[0x4];    // +0x48
-    int mUnk4C;                   // +0x4C
-    unsigned char mUnk50[0x4];    // +0x50
-    int mUnk54;                   // +0x54
-    unsigned char mUnk58[0xC];    // +0x58
-    int mUnk64;                   // +0x64
-    int mUnk68;                   // +0x68, 0 once the dialog is answered with yes (0x8051F7D4)
-    unsigned char mUnk6C[0x194];  // +0x6C
+    explicit MenuCommonTask(atn::Task* parent);  // 0x804A2A34
+    virtual ~MenuCommonTask();                   // slot 0, 0x804A2C98
+    virtual bool Query();                        // slot 1, 0x804A2D2C
+    virtual void LoopExecute();                  // slot 2, 0x804A3228
+    virtual void Draw();                         // slot 3, 0x804A3438
+
+    void fn_804A2F98();  // 0x804A2F98: shows the task without a message
+    void fn_804A2FBC();  // 0x804A2FBC: hides everything
+    void fn_804A313C();  // 0x804A313C: the same without the cursors
+
+    // Help line.
+    void fn_804A3C24(const wchar_t* text, int keepOpen);  // 0x804A3C24: breaks the text into lines
+    float fn_804A4264();                                  // 0x804A4264: how far the line is below its place
+    float fn_804A4280();                                  // 0x804A4280: how far it has opened, 0 to 1
+    void fn_804A5CD8(float offset);                       // 0x804A5CD8
+    void fn_804A5D34(int id, const wchar_t* line0, const wchar_t* line1, const wchar_t* line2);  // 0x804A5D34
+
+    // Messages, closed by a button.
+    void fn_804A4294(const wchar_t* text);  // 0x804A4294: camp_info.d2a
+    void fn_804A4300(const wchar_t* text);  // 0x804A4300: camp_info6.d2a
+    void fn_804A65A0(const wchar_t* text);  // 0x804A65A0: camp_info.d2a, shown for one frame
+    void fn_804A62C8(int no, int isYes);    // 0x804A62C8: question; isYes: the cursor starts on yes
+
+    // Show a cursor for this frame and mark a text of the layout. isDecided stops the animation of the cursor.
+    void fn_804A4EEC(atn::D2A_Task* task, const char* name, const atn::Matrix3x4& matrix, float x, float y, float width,
+                     float height, float z, int isDecided);  // 0x804A4EEC, in the 3D camp menu
+    void fn_804A5160(Layout* task, const char* name, const atn::Matrix3x4& matrix, float x, float y, float width,
+                     float height, float z, int isDecided);  // 0x804A5160
+    void fn_804A53D4(atn::D2A_Task* task, const char* name, const atn::D2ARect* rect, int isDecided);  // 0x804A53D4
+    void fn_804A55FC(Layout* task, const char* name, const atn::D2ARect* rect, int isDecided);         // 0x804A55FC
+    void fn_804A5824(atn::D2A_Task* task, const char* name, int isDecided);  // 0x804A5824: as wide as the text
+    void fn_804A5B9C(atn::D2A_Task* task, const char* name);                 // 0x804A5B9C: only marks the text
+    void fn_804A5B9C(Layout* task, const char* name) {                       // inlined in 0x804A5160 and 0x804A55FC
+        if (task == 0 || mUnk9C.full()) {
+            return;
+        }
+        Target target;
+        target.mInstance = task;
+        if (name != 0) {
+            strcpy(target.mName, name);
+        }
+        mUnk9C.push_back(target);
+    }
+
+    void fn_804A5E40(int no, atn::Vector3 offset, int isPressed);  // 0x804A5E40: button hint for this frame
+
+    // Color of the marked texts, called by fn_804A3BD4 while a layout is drawn.
+    void fn_804A660C(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
+    void fn_804A71F0(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
+
+    void fn_804A7DD4(int itemId);  // 0x804A7DD4: draws the name of an item with the text around it
+
+    int mUnk48;                                           // +0x048, 1 when a button closes the message
+    int mUnk4C;                                           // +0x04C, not 0 while mUnk50 is shown
+    atn::D2A_Task* mUnk50;                                // +0x050, camp_info.d2a
+    int mUnk54;                                           // +0x054, not 0 while mUnk58 is shown
+    atn::D2A_Task* mUnk58;                                // +0x058, camp_info6.d2a
+    int mUnk5C;                                           // +0x05C, 1 if mUnk60 is shown in this frame
+    atn::D2A_Task* mUnk60;                                // +0x060, camp_info.d2a
+    int mUnk64;                                           // +0x064, not 0 while the question mUnk6C is shown
+    int mUnk68;                                           // +0x068, 0 once the dialog is answered with yes (0x8051F7D4)
+    atn::D2A_Task* mUnk6C;                                // +0x06C, camp_info2.d2a
+    atn::D2A_Task* mUnk70;                                // +0x070, camp_cursor.d2a, the cursor of the question
+    int mUnk74;                                           // +0x074, last cursor of mUnk78 in this frame, -1 for none
+    atn::D3AnimeInstance* mUnk78[CURSOR_MAX];             // +0x078, camp_cursor.d2a
+    int mUnk88;                                           // +0x088, last cursor of mUnk8C in this frame, -1 for none
+    Layout* mUnk8C[CURSOR_MAX];                           // +0x08C, camp_cursor.d2a
+    atn::static_vector<Target, 4> mUnk9C;                 // +0x09C, the marked texts of this frame
+    int mUnk1C0;                                          // +0x1C0, help line of this frame, -1 for none
+    int mUnk1C4;                                          // +0x1C4, 1: the help line stops at frame 9
+    atn::D2A_Task* mUnk1C8;                               // +0x1C8, camp_info_bar.d2a, the help line
+    int mUnk1CC;                                          // +0x1CC, number of button hints in this frame
+    int mUnk1D0[BUTTON_MAX];                              // +0x1D0
+    atn::D2A_Task* mUnk1D8[BUTTON_MAX];                   // +0x1D8, ui_abtn_reaction_opcl.d2a
+    atn::D2A_Task* mUnk1E0[BUTTON_MAX];                   // +0x1E0, ui_abtn_reaction_loop.d2a
+    atn::MindowsScopePtr mUnk1E8;                         // +0x1E8, debug menu "MenuCommon"
+    atn::Vector2 mEquipFaceOfs;                           // +0x1EC, debug label "EquipFace Ofs"
+    atn::Vector2 mEquipFaceScl;                           // +0x1F4, debug label "EquipFace Scl"
+    float mDescOfs;                                       // +0x1FC, debug label "4:3 Desc Ofs"
 };
 
-extern MenuCommonTask* lbl_8087F580;
+extern MenuCommonTask* lbl_8087F580;  // the instance, the original name is unknown
+
+// Helpers of the menus. Whether they are static members is unknown.
+extern "C" {
+// Start a layout; the second argument is not used. The first two also color the marked texts.
+void fn_804A39EC(atn::D2A_Task* task, float timer, int arg, float step, int loop);
+void fn_804A3A68(MenuCommonTask::Layout* task, float timer, int arg, float step, int loop);
+void fn_804A3AF0(atn::D2A_Task* task, float timer, int arg, float step, int loop);
+void fn_804A3B60(MenuCommonTask::Layout* task, float timer, int arg, float step, int loop);
+void fn_804A3BD4(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
+
+// Move a cursor with the cross and the stick; the sound is played when it moves. The third argument of the first and
+// the fifth of the second are not used.
+void fn_804A436C(int* cursor, int num, int rowNum, int isLoop, int sound);
+void fn_804A4494(int* cursor, int* scroll, int num, int rowNum, int isLoop, int sound);
+
+// Place the scroll bar.
+void fn_804A4738(atn::D2A_Task* task, int index, int num, int rowNum);
+void fn_804A473C(atn::D2A_Task* task, int index, int num, int rowNum);
+void fn_804A4930(MenuCommonTask::Layout* task, int index, int num, int rowNum);
+void fn_804A4934(MenuCommonTask::Layout* task, int index, int num, int rowNum);
+
+// Choose the face of a character from a texture with so many columns and rows.
+void fn_804A4AEC(atn::D2A_Task* task, const CharaIdTable* chara, int columnNum, int rowNum);
+void fn_804A4CE4(MenuCommonTask::Layout* task, int playerType, int columnNum, int rowNum);
+}
 
 inline MenuCommonTask* MenuCommonTask::GetInstance() {
     return lbl_8087F580;

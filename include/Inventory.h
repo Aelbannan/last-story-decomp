@@ -111,6 +111,8 @@ public:
     int fn_80444828(int no) const;                 // 0x80444828: id of the item with the name db 0x8020BD3C gives
     int fn_8044493C(int no) const;                 // 0x8044493C: the same with 0x8020BD78
     int fn_80444A50(int no) const;                 // 0x80444A50: the same with 0x8020BDAC
+    // Inlined in 0x801D19F0; the name is descriptive.
+    int GetUnk80444A50Num(int no) const { return GetItemNum(fn_80444A50(no)); }
     int fn_80444B64(int id) const;                 // 0x80444B64: cell of the item in the icon texture
     int fn_80444BE8(const db::Item* item) const;   // 0x80444BE8: the same
     int fn_80444C48() const;                       // 0x80444C48: cell of an unknown item

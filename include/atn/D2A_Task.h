@@ -58,10 +58,17 @@ public:
     }
     // Inlined in 0x8051D868 and 0x80521D48; the names are descriptive.
     void SetVariableFloat(const char* name, float value) { mData.mVars.SetVariableFloat(name, value); }
+    d2a::VarFloat* GetVariableFloat(const char* name) { return mData.mVars.fn_801FEB9C(name); }  // inlined in 0x804A473C
     d2a::VarManager& GetVars() { return mData.mVars; }
+    // Inlined in 0x801D19F0; the names are descriptive.
     void SetVariableString(const char* name, const wchar_t* text) { mData.mVars.SetVariableString(name, text); }
+    void SetVariableColor(const char* name, float value, int index) { mData.mVars.SetVariableColor(name, value, index); }
     void SetVariableInt(const char* name, int value) { mData.mVars.SetVariableInt(name, value); }
     D2ARect GetRect(const char* name) { return fn_801F4E8C(atn::crc32(name)); }
+    // The same as 0x801F4F84 for a name. Inlined in 0x805363F8, the name is descriptive.
+    void GetPlacement(const char* name, D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* transform) {
+        fn_801F4F84(atn::crc32(name), rect, color, param, transform);
+    }
     void SetFlag4() { mFlags |= 4; }
     void ClearFlag4() { mFlags &= ~4; }
     // Weak at 0x803D6EF8 and 0x803D6F78; the names are those of D2A_TaskInstance.
@@ -74,6 +81,7 @@ public:
     float GetTimerStep() const { return mTimerStep; }
     void SetTimerStep(float step) { mTimerStep = step; }
     void SetLoop(int loop) { mLoop = loop; }
+    void SetField108(int value) { mField108 = value; }  // inlined in 0x804A5E40
     float GetLastFrame() const { return mData.mLastFrame; }
     bool IsFinished() const {  // inlined in 0x8058D45C, the name is descriptive
         float last = mData.mLastFrame;

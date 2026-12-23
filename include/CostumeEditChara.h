@@ -14,19 +14,18 @@ class D2A_TaskInstanceBase;
 
 // sizeof 0x4B0. Creator 0x801E7FF8, constructor 0x801E807C, destructor 0x801E81DC, vtable 0x807828C8.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+class CharaTask;
+
 class CostumeEditChara : public atn::Task {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk48;
-
     CostumeEditChara(atn::Task* parent, int arg1, int arg2);
     virtual ~CostumeEditChara();  // slot 0, 0x801E81DC
     virtual bool Query();         // slot 1, 0x801E8244
     virtual void LoopExecute();   // slot 2, 0x801E8534
     virtual void Draw();          // slot 3, 0x801E8F9C
 
-    Unk48* mUnk48;                              // +0x48, 0x801E814C
-    int mUnk4C;                                 // +0x4C, 0x801E8104
+    CharaTask* mUnk48;                          // +0x48, 0x801E814C, may be 0
+    int mUnk4C;                                 // +0x4C, 0x801E8104, type of the player
     atn::Matrix3x4 mUnk50;                      // +0x50, copied at 0x801E82E0
     atn::Vector3 mUnk80;                        // +0x80, 0x801E86D8
     float mUnk8C;                               // +0x8C, 0x801E80D0

@@ -28,7 +28,8 @@ public:
     virtual void Slot3();
     virtual void Draw();
 
-    unsigned int mField12C;              // +0x12C
+    unsigned short mField12C;            // +0x12C, passed to Font::GetFontSizeUnicode (0x804A5824)
+    unsigned short mField12E;            // +0x12E, 1: the text is centered, 2: right-aligned
     float mField130;                     // +0x130, set by D2A_Task::fn_801F4DDC
     D2AMessageHolder mHolder;         // +0x134
 };

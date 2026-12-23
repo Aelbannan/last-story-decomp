@@ -817,9 +817,9 @@ void MapTask::fn_804A0F80() {
                                   to->mScene.GetColorMatrix().mRow[j], mAreaBlend);
                 }
 
-                area->mScene.mUnk1E4 = to->mScene.mUnk1E4 || from->mScene.mUnk1E4;
-                area->mScene.mUnk1F0 = atn::Lerp(from->mScene.mUnk1F0, to->mScene.mUnk1F0, mAreaBlend);
-                area->mScene.mUnk1EC = atn::Lerp(from->mScene.mUnk1EC, to->mScene.mUnk1EC, mAreaBlend);
+                area->mScene.mUnk1E4.mUnk00 = to->mScene.mUnk1E4.mUnk00 || from->mScene.mUnk1E4.mUnk00;
+                area->mScene.mUnk1E4.mUnk0C = atn::Lerp(from->mScene.mUnk1E4.mUnk0C, to->mScene.mUnk1E4.mUnk0C, mAreaBlend);
+                area->mScene.mUnk1E4.mUnk08 = atn::Lerp(from->mScene.mUnk1E4.mUnk08, to->mScene.mUnk1E4.mUnk08, mAreaBlend);
 
                 area->mScene.mUnk1F8.mUnk00 = to->mScene.mUnk1F8.mUnk00 || from->mScene.mUnk1F8.mUnk00;
                 area->mScene.mUnk1F8.mUnk08 = atn::Lerp(from->mScene.mUnk1F8.mUnk08, to->mScene.mUnk1F8.mUnk08, mAreaBlend);

@@ -37,11 +37,7 @@ void fn_805113EC(atn::D3Anime* anime, int visible, float timer, int loop, float 
 void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step);
 void fn_805115D4(atn::D2A_Task* task, int visible, float timer, int loop, float step);
 
-void fn_804A3C24(MenuCommonTask* menu, const wchar_t* text, int arg);  // text of the help line
 // Shows the cursor at a place of a layout.
-void fn_804A53D4(MenuCommonTask* menu, atn::D2A_Task* task, const char* name, atn::D2ARect& rect, int arg4);
-void fn_804A5E40(MenuCommonTask* menu, int no, atn::Vector3 position, int arg3);  // shows the help of a button
-void fn_804A62C8(MenuCommonTask* menu, int message, int isYes);                   // opens a yes or no dialog
 }
 
 static const NewCampPartsBase::PartName sPartNames[NewCampPartsOption::PART_NUM] = {
@@ -210,26 +206,26 @@ NewCampPartsOption::NewCampPartsOption(NewCampTask* parent)
     mUnk98 = "option_board";
     mUnk4C = PART_NUM;
     if (mUnk4C > 0) {
-        mUnk50.Reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mUnk4C]);
-        fn_8050FB3C(mUnk4C, mUnk50.Get(), sPartNames, 0, 0);
-        fn_8050FC8C(mUnk4C, mUnk50.Get(), 1);
+        mUnk50.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mUnk4C]);
+        fn_8050FB3C(mUnk4C, mUnk50.get(), sPartNames, 0, 0);
+        fn_8050FC8C(mUnk4C, mUnk50.get(), 1);
     }
     mUnk5C.VFunc01("camera/ui/option_camera.xsca");
     mUnkF0[PAGE_COMMAND].mAnime = atn::D3Anime::SetTask(this, "/data/d2anime/option_controller.d2a", 1);
     mUnkF0[PAGE_COMMAND].mAnime->SetTaskPause(1);
     mUnkF0[PAGE_COMMAND].mNum = 1;
-    mUnkF0[PAGE_COMMAND].mItems.Reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_COMMAND].mNum]);
+    mUnkF0[PAGE_COMMAND].mItems.reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_COMMAND].mNum]);
     mUnkF0[PAGE_COMMAND].SetItem(0, ITEM_SELECT4, this);
     mUnkF0[PAGE_CONTROLLER].mAnime = atn::D3Anime::SetTask(this, "/data/d2anime/option_controller_b.d2a", 1);
     mUnkF0[PAGE_CONTROLLER].mAnime->SetTaskPause(1);
     mUnkF0[PAGE_CONTROLLER].mNum = 2;
-    mUnkF0[PAGE_CONTROLLER].mItems.Reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_CONTROLLER].mNum]);
+    mUnkF0[PAGE_CONTROLLER].mItems.reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_CONTROLLER].mNum]);
     mUnkF0[PAGE_CONTROLLER].SetItem(0, ITEM_SELECT7, this);
     mUnkF0[PAGE_CONTROLLER].SetItem(1, ITEM_SELECT9, this);
     mUnkF0[PAGE_CONTROLLER2].mAnime = atn::D3Anime::SetTask(this, "/data/d2anime/option_controller_c.d2a", 1);
     mUnkF0[PAGE_CONTROLLER2].mAnime->SetTaskPause(1);
     mUnkF0[PAGE_CONTROLLER2].mNum = 6;
-    mUnkF0[PAGE_CONTROLLER2].mItems.Reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_CONTROLLER2].mNum]);
+    mUnkF0[PAGE_CONTROLLER2].mItems.reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_CONTROLLER2].mNum]);
     mUnkF0[PAGE_CONTROLLER2].SetItem(0, ITEM_BAR2, this);
     mUnkF0[PAGE_CONTROLLER2].SetItem(1, ITEM_BAR2, this);
     mUnkF0[PAGE_CONTROLLER2].SetItem(2, ITEM_BAR2, this);
@@ -239,14 +235,14 @@ NewCampPartsOption::NewCampPartsOption(NewCampTask* parent)
     mUnkF0[PAGE_CAMERA].mAnime = atn::D3Anime::SetTask(this, "/data/d2anime/option_camera.d2a", 1);
     mUnkF0[PAGE_CAMERA].mAnime->SetTaskPause(1);
     mUnkF0[PAGE_CAMERA].mNum = 3;
-    mUnkF0[PAGE_CAMERA].mItems.Reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_CAMERA].mNum]);
+    mUnkF0[PAGE_CAMERA].mItems.reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_CAMERA].mNum]);
     mUnkF0[PAGE_CAMERA].SetItem(0, ITEM_BAR2, this);
     mUnkF0[PAGE_CAMERA].SetItem(1, ITEM_SELECT5, this);
     mUnkF0[PAGE_CAMERA].SetItem(2, ITEM_SELECT5, this);
     mUnkF0[PAGE_SCREEN].mAnime = atn::D3Anime::SetTask(this, "/data/d2anime/option_screen.d2a", 1);
     mUnkF0[PAGE_SCREEN].mAnime->SetTaskPause(1);
     mUnkF0[PAGE_SCREEN].mNum = 8;
-    mUnkF0[PAGE_SCREEN].mItems.Reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_SCREEN].mNum]);
+    mUnkF0[PAGE_SCREEN].mItems.reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_SCREEN].mNum]);
     mUnkF0[PAGE_SCREEN].SetItem(0, ITEM_SELECT6, this);
     mUnkF0[PAGE_SCREEN].SetItem(1, ITEM_SELECT3, this);
     mUnkF0[PAGE_SCREEN].SetItem(2, ITEM_SELECT3, this);
@@ -258,7 +254,7 @@ NewCampPartsOption::NewCampPartsOption(NewCampTask* parent)
     mUnkF0[PAGE_SOUND].mAnime = atn::D3Anime::SetTask(this, "/data/d2anime/option_sound.d2a", 1);
     mUnkF0[PAGE_SOUND].mAnime->SetTaskPause(1);
     mUnkF0[PAGE_SOUND].mNum = 5;
-    mUnkF0[PAGE_SOUND].mItems.Reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_SOUND].mNum]);
+    mUnkF0[PAGE_SOUND].mItems.reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_SOUND].mNum]);
     mUnkF0[PAGE_SOUND].SetItem(0, ITEM_BAR2, this);
     mUnkF0[PAGE_SOUND].SetItem(1, ITEM_BAR2, this);
     mUnkF0[PAGE_SOUND].SetItem(2, ITEM_BAR2, this);
@@ -314,7 +310,7 @@ int NewCampPartsOption::VFunc17() {
 }
 
 void NewCampPartsOption::VFunc05(MapTask* map) {
-    fn_8050FD3C(map, mUnk50.Get(), sPartNames, mUnk4C, sLocatorSetName);
+    fn_8050FD3C(map, mUnk50.get(), sPartNames, mUnk4C, sLocatorSetName);
     mUnk58 = -1.0f;
     for (int i = 0; i < PAGE_NUM; i++) {
         mUnkF0[i].SetTaskPause(0);
@@ -529,7 +525,7 @@ void NewCampPartsOption::Draw() {
         char name[0x40];
         sprintf(name, "cursor_point");
         rect = mUnkF0[mUnkE8].mAnime->GetModel()->GetRect(name);
-        fn_805118B8(0, 0, &mUnk50[PART_PAGE], rect, mUnkD8 != STATE_PAGE);
+        fn_805118B8(0, 0, &mUnk50[PART_PAGE], &rect, mUnkD8 != STATE_PAGE);
         if (mUnkD8 == STATE_BRIGHTNESS) {
             if (mUnk178 != 0) {
                 sprintf(name, "null_0053(1)");
@@ -539,7 +535,7 @@ void NewCampPartsOption::Draw() {
                 rect.mField08 = 2.1f;
                 rect.mField0C = 0.2f;
                 rect.mField10 = 0.0f;
-                fn_804A53D4(lbl_8087F580, mUnk178, 0, rect, 0);
+                lbl_8087F580->fn_804A53D4(mUnk178, 0, &rect, 0);
             }
         } else if (mUnkD8 == STATE_COMMAND) {
             if (mUnk154 == 0) {
@@ -578,9 +574,9 @@ void NewCampPartsOption::Draw() {
                     sprintf(name, "cursor_point");
                     rect = item->mAnime->GetModel()->GetRect(name);
                     if (item->mIsEnabled == 0 || item->mIsShown == 0) {
-                        fn_805119CC(item->mAnime->GetModel(), "dummy", &mUnk50[PART_PAGE], rect, 0);
+                        fn_805119CC(item->mAnime->GetModel(), "dummy", &mUnk50[PART_PAGE], &rect, 0);
                     } else {
-                        fn_805119CC(item->mAnime->GetModel(), 0, &mUnk50[PART_PAGE], rect, 0);
+                        fn_805119CC(item->mAnime->GetModel(), 0, &mUnk50[PART_PAGE], &rect, 0);
                     }
                     break;
                 case ITEM_BAR:
@@ -591,9 +587,9 @@ void NewCampPartsOption::Draw() {
                     rect.mField0C = 0.2f;
                     rect.mField10 = 0.0f;
                     if (item->mIsEnabled == 0 || item->mIsShown == 0) {
-                        fn_805119CC(item->mAnime->GetModel(), "dummy", &mUnk50[PART_PAGE], rect, 0);
+                        fn_805119CC(item->mAnime->GetModel(), "dummy", &mUnk50[PART_PAGE], &rect, 0);
                     } else {
-                        fn_805119CC(item->mAnime->GetModel(), 0, &mUnk50[PART_PAGE], rect, 0);
+                        fn_805119CC(item->mAnime->GetModel(), 0, &mUnk50[PART_PAGE], &rect, 0);
                     }
                     break;
             }
@@ -635,10 +631,10 @@ void NewCampPartsOption::Draw() {
 
     if (isActive) {
         if (mUnkD8 == STATE_PAGE) {
-            fn_804A5E40(lbl_8087F580, 4, lbl_807C7030, 0);
-            fn_804A5E40(lbl_8087F580, 3, lbl_807C7030, 0);
+            lbl_8087F580->fn_804A5E40(4, lbl_807C7030, 0);
+            lbl_8087F580->fn_804A5E40(3, lbl_807C7030, 0);
         } else if (mUnkD8 != STATE_BRIGHTNESS && mUnkD8 != STATE_DEFAULT) {
-            fn_804A5E40(lbl_8087F580, 5, lbl_807C7030, 0);
+            lbl_8087F580->fn_804A5E40(5, lbl_807C7030, 0);
         }
     }
 }
@@ -955,7 +951,7 @@ void NewCampPartsOption::SetState(int state, int isLast) {
             isItems = 1;
             break;
         case STATE_DEFAULT:
-            fn_804A62C8(lbl_8087F580, 8, 1);
+            lbl_8087F580->fn_804A62C8(8, 1);
             break;
     }
     if (isItems) {
@@ -1056,12 +1052,12 @@ void NewCampPartsOption::fn_80525A0C(int num, int first) {
         if (text->mHelp.mIndex >= 0) {
             if (text->mHelp.mIndex == 1000001) {
                 if (atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0)) {
-                    fn_804A3C24(MenuCommonTask::GetInstance(), fn_80116FC0(0, 1000024), 1);
+                    MenuCommonTask::GetInstance()->fn_804A3C24(fn_80116FC0(0, 1000024), 1);
                 } else {
-                    fn_804A3C24(MenuCommonTask::GetInstance(), fn_80116EB8(&text->mHelp), 1);
+                    MenuCommonTask::GetInstance()->fn_804A3C24(fn_80116EB8(&text->mHelp), 1);
                 }
             } else {
-                fn_804A3C24(MenuCommonTask::GetInstance(), fn_80116EB8(&text->mHelp), 1);
+                MenuCommonTask::GetInstance()->fn_804A3C24(fn_80116EB8(&text->mHelp), 1);
             }
         }
     }
@@ -1106,7 +1102,7 @@ void NewCampPartsOption::fn_80525F0C() {
             fn_80117228(2);
         }
     }
-    fn_804A3C24(MenuCommonTask::GetInstance(), fn_80116EB8(&sCommandHelp[mUnkE4]), 1);
+    MenuCommonTask::GetInstance()->fn_804A3C24(fn_80116EB8(&sCommandHelp[mUnkE4]), 1);
 }
 
 void NewCampPartsOption::VFunc14(atn::MindowsFolder* parent) {

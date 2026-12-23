@@ -11,12 +11,19 @@ namespace d2a {
 
 // Animated variables of a layout. The class names, the six lists and their order come from
 // LastWorld_tools.rso (the last VarBase<...> template argument is the list number).
+struct VarCurve;  // values by frame, read by 0x801F0544
 struct VarFloat;
 struct VarPos;
 struct VarColor;
 struct VarUv;
 struct VarString;
 struct VarInt;
+
+struct VarFloat {
+    unsigned int mCrc;  // +0x00, of the name
+    VarCurve* mKeys;    // +0x04
+    int mKeyNum;        // +0x08
+};
 
 // sizeof 0x48. Names inside a layout are stored as the CRC-32 of the text.
 class VarManager {
@@ -95,7 +102,8 @@ public:
     unsigned int mField90;        // +0x90
     unsigned int mField94;        // +0x94
     unsigned int mField98;        // +0x98
-    unsigned int mField9C[3];     // +0x9C
+    D2ADrawCallback mCallback9C;  // +0x9C, changes the color of a text before it is drawn (0x804A39EC)
+    unsigned int mFieldA0[2];     // +0xA0
 };
 
 } // namespace atn

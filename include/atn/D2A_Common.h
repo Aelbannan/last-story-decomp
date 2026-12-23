@@ -85,7 +85,9 @@ public:
     // Adds the parts of this object to the lists of mData; called by the Slot1 overrides. The name is unknown.
     void fn_801EC784();  // 0x801EC784
 
-    unsigned int mField04;       // +0x04
+    unsigned int GetCrc() const { return mField04; }  // inlined in 0x804A660C, name descriptive
+
+    unsigned int mField04;       // +0x04, CRC-32 of the name (0x801EFA78)
     unsigned short mField08;     // +0x08
     unsigned short mField0A;     // +0x0A
     unsigned short mField0C;     // +0x0C

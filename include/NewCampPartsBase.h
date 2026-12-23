@@ -3,11 +3,15 @@
 #define NEWCAMPPARTSBASE_H
 
 #include "MapPartsLocatorSet.h"
+#include "boost/scoped_array.hpp"
 #include "atn/LH_Xsca.h"
 #include "atn/Matrix3x4.h"
+#include "atn/Motion.h"
+#include "atn/MotionBuffer.h"
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 #include "std/basic_string.h"
+#include <string.h>
 
 class MapTask;
 class NewCampTask;
@@ -38,6 +42,13 @@ public:
 
         // Inlined everywhere; the names are descriptive.
         atn::ModelInstance* GetInstance() { return mUnk08 != 0 ? &mUnk08->mInstance : 0; }
+        // The same in 0x801D19F0 and 0x805109D0, where null comes first.
+        atn::ModelInstance* FindInstance() {
+            if (mUnk08 == 0) {
+                return 0;
+            }
+            return &mUnk08->mInstance;
+        }
         atn::ModelBase* GetModel() { return mUnk08 != 0 ? &mUnk08->mInstance.mEntry->mModel : 0; }
 
         // The second one if +0x04 is 1 (0x80510568).
@@ -58,28 +69,33 @@ public:
         bool mUnk08;         // +0x08, copied to LayoutPart::mUnk3C
     };
 
-    // Owned array, sizeof 4. The new array is stored before the old one is freed, like in boost::scoped_array; the
-    // name is descriptive.
-    template <typename T>
-    class OwnedArray {
-    public:
-        OwnedArray() : mItems(0) {}
-        ~OwnedArray() { delete[] mItems; }
-
-        void Reset(T* items = 0) {
-            T* old = mItems;
-            mItems = items;
-            delete[] old;
+    // Motion of the building of a part, sizeof 0x54, constructor 0x801D087C.
+    struct Unk54 {
+        Unk54() : mUnk50(-1.0f) {
+            memset(mUnk3C, 0, sizeof(mUnk3C));
+            mUnk0C = 0;
         }
-        T* Get() const { return mItems; }
-        T& operator[](int index) const { return mItems[index]; }
 
-    private:
-        T* mItems;  // +0x00
+        // Inlined in 0x801D19F0; the name is descriptive.
+        bool IsFinished() const {
+            if (mUnk00.mChunk != 0 && mUnk50 < mUnk00.fn_800A08D4()) {
+                return false;
+            }
+            return true;
+        }
+
+        atn::Motion mUnk00;        // +0x00
+        unsigned int mUnk0C;       // +0x0C, CRC of MotionName::mUnk00
+        atn::MotionBuffer mUnk10;  // +0x10, pose
+        signed char mUnk3C[0x12];  // +0x3C, passed to 0x800A0548
+        float mUnk50;              // +0x50, frame
     };
 
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk54;
+    // Names of one Unk54, sizeof 0x8 (0x8050FC08).
+    struct MotionName {
+        const char* mUnk00;  // +0x00, name of the node
+        const char* mUnk04;  // +0x04, file of the motion, may be ""
+    };
 
     explicit NewCampPartsBase(NewCampTask* parent);
     virtual ~NewCampPartsBase();                            // slot 0, 0x8050FA80
@@ -103,7 +119,7 @@ public:
     virtual void VFunc19(LayoutPart* part, const char* locator);  // slot 19, 0x80510100
     virtual void VFunc20(LayoutPart* part, const char* name);  // slot 20, 0x80510724
     virtual void VFunc21(LayoutPart* part);                 // slot 21, 0x80510568
-    virtual void VFunc22(LayoutPart* part, int arg1, int arg2, float arg3);  // slot 22, 0x805109D0
+    virtual void VFunc22(LayoutPart* part, Unk54* motion, int arg2, float step);  // slot 22, 0x805109D0
 
     // Weak functions, used by NewCampTask. The names are descriptive.
     atn::XscaData* GetXsca() { return mUnk5C.GetXsca(); }  // 0x8052C684
@@ -116,14 +132,15 @@ public:
     void fn_8050FC8C(int num, LayoutPart* parts, int arg3);
     // Looks for the parts in the locator sets of a map whose name contains the last argument.
     void fn_8050FD3C(MapTask* map, LayoutPart* parts, const PartName* names, int num, const char* locatorSet);
+    void fn_8050FC08(int num, Unk54* motions, const MotionName* names);  // requests the files of the motions
     void fn_8051125C(LayoutPart* part, atn::D3Anime* anime, const atn::Vector3& offset, const atn::Vector3& scale,
                      const char* locator);
     void fn_805112AC(LayoutPart* part, atn::D3AnimeInstance* anime, const atn::Vector3& offset,
                      const atn::Vector3& scale, const char* locator);
-    // Show the cursor of the menu at a place of a layout.
-    void fn_805118B8(atn::D2A_Task* model, const char* arg2, LayoutPart* part, atn::D2ARect& rect, int arg5);
-    void fn_805119CC(atn::D2A_TaskInstanceBase<32, 8>* model, const char* arg2, LayoutPart* part, atn::D2ARect& rect,
-                     int arg5);
+    // Show the cursor on a place of a layout.
+    void fn_805118B8(atn::D2A_Task* task, const char* name, LayoutPart* part, const atn::D2ARect* rect, int isDecided);
+    void fn_805119CC(atn::D2A_TaskInstanceBase<32, 8>* task, const char* name, LayoutPart* part,
+                     const atn::D2ARect* rect, int isDecided);
     // Move the cursor +0x80 with up and down (0x80510D68) or left and right (0x80510E98) and play a sound.
     void fn_80510D68(int loop, int sound);
     void fn_80510E98(int loop, int sound);
@@ -131,8 +148,8 @@ public:
 
     NewCampTask* mUnk48;             // +0x48, the parent
     int mUnk4C;                      // +0x4C, number of parts in +0x50 and handles in +0x54
-    OwnedArray<LayoutPart> mUnk50;   // +0x50, elements constructed by 0x801D082C
-    Unk54* mUnk54;                   // +0x54, owned, new[], 0x54-byte elements with destructor 0x801D0960
+    boost::scoped_array<LayoutPart> mUnk50;   // +0x50, elements constructed by 0x801D082C
+    boost::scoped_array<Unk54> mUnk54;        // +0x54, elements constructed by 0x801D087C, destructor 0x801D0960
     float mUnk58;                    // +0x58, 0x8050F994
     atn::LH_Xsca mUnk5C;             // +0x5C, constructed at 0x8050F998
     atn::Vector3 mUnk64;             // +0x64, moves the camera while this is the current page (4:3 screens)

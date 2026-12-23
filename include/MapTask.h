@@ -83,6 +83,7 @@ public:
     void fn_804A0E90(unsigned int nameCrc, int visible);                              // 0x804A0E90
     void fn_804A0EFC(MapPartsArea* area);                                             // 0x804A0EFC
     void fn_804A0F58(int index, float blend, float speed);                            // 0x804A0F58
+    bool IsAreaBlendEnd() const { return mAreaBlend >= 1.0f; }  // inlined in 0x805363F8, the name is descriptive
     void fn_804A0F80();                                                               // 0x804A0F80: mixes two areas
     void fn_804A1C4C();                                                               // 0x804A1C4C: from the flags
     void fn_804A1D2C();                                                               // 0x804A1D2C: to the flags

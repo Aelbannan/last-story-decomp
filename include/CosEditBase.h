@@ -3,10 +3,13 @@
 #define COSEDITBASE_H
 
 #include "NewCampPartsBase.h"
+#include "NewCampTask.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/static_vector.h"
 
 class CostumeEditChara;
+struct ArmsParam;
+struct EquipParam;
 
 namespace atn {
 class D3Anime;
@@ -49,21 +52,31 @@ public:
     virtual void VFunc24();                            // slot 24, 0x801CD644
     virtual void VFunc25();                            // slot 25, 0x801CE144
     virtual void VFunc26();                            // slot 26, 0x801CFC48
-    virtual int VFunc27(int arg1, int arg2);           // slot 27, 0x801CE634
+    virtual void VFunc27(int arg1, int arg2);           // slot 27, 0x801CE634
+
+    NewCampTask::Member* fn_801CDD9C(int move);              // 0x801CDD9C: another character of the list
+    void fn_801CDE14(NewCampTask::Member* chara, int move);  // 0x801CDE14: changes to it
+    void fn_801CE148(NewCampTask::Member* chara);            // 0x801CE148: creates the characters
+    int fn_801CE4CC();                                        // 0x801CE4CC: does the character still load its equipment
+    void fn_801CE518();                                       // 0x801CE518: deletes the characters
+    void fn_801CE5B0(int kind, int isMove);                   // 0x801CE5B0: changes mUnk1E8
+    CostumeEditChara* fn_801CF334();                          // 0x801CF334: the one that belongs to mUnk104
+    ArmsParam* fn_801CFA5C(int playerType, int slot);         // 0x801CFA5C: weapon of a member
+    EquipParam* fn_801CFAA8(int playerType, int slot);        // 0x801CFAA8: armor of a member
 
     CostumeEditChara* mUnkD4;                 // +0xD4, 0x801CCE9C
     CostumeEditChara* mUnkD8;                 // +0xD8, 0x801CCEA0
     CostumeEditChara* mUnkDC;                 // +0xDC, 0x801CCEA4
     float mUnkE0;                             // +0xE0, 0x801CCEA8
     float mUnkE4;                             // +0xE4, 0x801CCEAC
-    int mUnkE8;                               // +0xE8, 0x801CCEB0
-    int mUnkEC;                               // +0xEC, 0x801CCEB4
+    Unk54* mUnkE8;                            // +0xE8, 0x801CCEB0, motion of the board that appears
+    Unk54* mUnkEC;                            // +0xEC, 0x801CCEB4, motion of the board that disappears
     int mUnkF0;                               // +0xF0, 0x801CCEB8
     int mUnkF4;                               // +0xF4, 0x801CCEBC
     float mUnkF8;                             // +0xF8, 0x801CCEC0
     int mUnkFC;                               // +0xFC, 0x801CCEC4
     int mUnk100;                              // +0x100, 0x801CCEC8
-    int mUnk104;                              // +0x104, 0x801CCECC
+    NewCampTask::Member* mUnk104;            // +0x104, 0x801CCECC
     Unk108 mUnk108[3];                        // +0x108, elements of 0x48 bytes
     int mUnk1E0;                              // +0x1E0, 0x801CCF20
     int mUnk1E4;                              // +0x1E4, 0x801CCF2C
@@ -96,9 +109,7 @@ public:
     float mUnk458;                            // +0x458, 0x801CCFE4
     float mUnk45C;                            // +0x45C, 0x801CCFE8
     unsigned char mUnk460[0xC];               // +0x460, unknown
-    float mUnk46C;                            // +0x46C, 0x801CCFEC
-    float mUnk470;                            // +0x470, 0x801CCFF0
-    float mUnk474;                            // +0x474, 0x801CCFF4
+    atn::Vector3 mUnk46C;                     // +0x46C, 0x801CCFEC, copied at 0x801D07F0
     atn::Vector3 mUnk478;                     // +0x478, 0x801CD944
     atn::static_vector<Unk488, 128> mUnk484;  // +0x484, count and elements of 0xC bytes
     int mUnkA88;                              // +0xA88, 0x801CD044

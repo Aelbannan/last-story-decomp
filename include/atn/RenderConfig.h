@@ -206,6 +206,10 @@ public:
     void SetGodRay(const GodRay& godRay) { mGodRay = godRay; }
     void SetColorMatrix(const ColorMatrix& matrix) { mColorMatrix = matrix; }  // 0x80366D40
     const Bloom& GetBloom() const { return mBloom; }  // 0x80453DB4, the name is descriptive
+    // Inlined in 0x80532ABC, where the order of the instructions shows them; the names are descriptive.
+    const Color& GetClearColor() const { return mClearColor; }
+    const Dof& GetDof() const { return mDof; }
+    const ShadowParam& GetShadowParams() const { return mShadow; }
     // Weak functions of NewCampTask.cpp; the names are descriptive.
     GammaSettings& GetGamma() { return mGamma; }               // 0x8052B7F4
     void SetGamma(const GammaSettings& gamma) { mGamma = gamma; }
@@ -230,7 +234,6 @@ public:
     ColorMatrix& GetColorMatrix() { return mColorMatrix; }  // 0x80373100, the name is descriptive
     MotionBlur& GetMotionBlur() { return mMotionBlur; }
     void SetMotionBlur(const MotionBlur& param) { mMotionBlur = param; }
-    const Dof& GetDof() const { return mDof; }
 
     unsigned char mUnk000[0x2C];   // +0x000, unknown
     int mUnk02C;                   // +0x02C

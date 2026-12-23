@@ -91,7 +91,7 @@ public:
 
     // sizeof 0xC, constructor 0x80526660, destructor 0x805226A8.
     struct Page {
-        Page() : mAnime(0), mNum(0) { mItems.Reset(); }
+        Page() : mAnime(0), mNum(0) { mItems.reset(); }
 
         // Inlined everywhere; the names are descriptive.
         int IsLoading() const;
@@ -104,7 +104,7 @@ public:
 
         atn::D3Anime* mAnime;     // +0x00
         int mNum;                 // +0x04, number of items
-        OwnedArray<Item> mItems;  // +0x08
+        boost::scoped_array<Item> mItems;  // +0x08
     };
 
     // Names of one command for the pictures of the controller, sizeof 0x110, constructor 0x80522714, destructor

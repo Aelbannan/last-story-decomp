@@ -87,6 +87,7 @@ public:
         float last = GetLastFrame();
         return mTimer >= last;
     }
+    void SetVisible(bool visible) { mVisible = visible; }  // inlined in 0x801D1324, name descriptive
 
 private:
     enum { VAR_FLOAT = 0, VAR_POS = 1, VAR_UV = 2, VAR_COLOR = 3, VAR_INT = 5 };

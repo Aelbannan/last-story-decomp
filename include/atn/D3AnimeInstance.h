@@ -31,6 +31,8 @@ public:
     void DrawSub();
     int Start(int arg);  // the argument is not used; 0x80521E84 passes 1
     D2A_TaskInstanceBase<32, 8>* GetModel();
+    void fn_8020303C(const Matrix3x4& matrix);  // 0x8020303C: takes scale, rotation and position from a matrix
+    void fn_80203260();                         // 0x80203260
     // Inlined in 0x8051D868; the names are descriptive.
     void SetVisible(int visible) { mWord104.bits.mVisible = visible; }
     bool IsLoading() const { return mWord104.bits.mState == 1; }  // inlined in 0x80517660

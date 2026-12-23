@@ -19,8 +19,11 @@ public:
         KEY_5 = 5,    // cancel
         KEY_6 = 6,
         KEY_9 = 9,
+        KEY_10 = 10,
+        KEY_11 = 11,
         KEY_12 = 12,
         KEY_13 = 13,
+        KEY_14 = 14,
         KEY_17 = 17,  // home button
         KEY_23 = 23,
         KEY_24 = 24,
