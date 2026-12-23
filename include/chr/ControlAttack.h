@@ -50,6 +50,8 @@ class ControlAttackSetup : public ControlBase {
 public:
     virtual int VFunc01();  // slot 1, 0x8018B610
 
+    bool IsEnd() const { return mUnk08 <= 0.0f; }  // inlined at 0x802522D8, the name is descriptive
+
 private:
     float mUnk08;  // +0x08, timer
 };
@@ -106,6 +108,11 @@ public:
     virtual ~ControlGuardCounter();  // slot 0, 0x8018EDC4
     virtual int VFunc01();  // slot 1, 0x8018D160
     virtual void VFunc05();  // slot 5, 0x8018D49C
+
+    void SetUnk1C(int a) { mUnk1C = a; }  // inlined at 0x80252BA8
+
+private:
+    int mUnk1C;  // +0x1C
 };
 
 // Vtable 0x8077D088.

@@ -12,8 +12,8 @@
 // The method names are descriptive.
 class ChaserGuard : public EnemyTask {
 public:
-    // The constructor takes (parent, scene record); the class of the record is not declared yet. It
-    // reads +0x04 position, +0x14 rotation y, +0x20 character id and +0x2C point list as text.
+    ChaserGuard(atn::Task* parent, const gs::NpcSetPoint* point);  // 0x8017CB9C
+
     virtual ~ChaserGuard();      // slot 0, 0x8017D000
     virtual void LoopExecute();  // slot 2, 0x8017D0B0
     virtual void Draw();         // slot 3, 0x8017D138

@@ -3,6 +3,7 @@
 #define EM001NECROMANCER_H
 
 #include "EnemyTask.h"
+#include "GameScene.h"
 #include "atn/EfpFile.h"
 #include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
@@ -22,10 +23,6 @@ class D2A_Task;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em001Necromancer : public EnemyTask {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk14C4;
-    struct Unk14D0;
-
     Em001Necromancer(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em001Necromancer();                          // slot 0  0x802446F0
@@ -38,25 +35,40 @@ public:
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x80246478
     virtual void vfunc57();                               // slot 57 0x80246508
 
+    void fn_80245F14();
+    void fn_80246244();
+    void fn_80246594();
+    void fn_8024675C(int skillNo);
+    void fn_80246914(atn::Vector3 direction);
+    void fn_80246C30(int a);
+    void fn_80246E48();
+    bool fn_802470CC(int* pointNo, atn::Vector3* position, float* rotationY);
+    void fn_80247258();
+
+    // Inlined at every use; the names are descriptive.
+    void ChangeAction(int action);
+    void StartMotion(int motionNo, int loop, float blend);
+    void StartDead();
+    int CountNearPlayers(float distance) const;
+    bool IsEnableReinforce();
+
     atn::LH_Binary mUnk14B0;                     // +0x14B0, constructed at 0x80244260
-    int mUnk14B8;                                // +0x14B8, 0x8024427C
-    int mUnk14BC;                                // +0x14BC, 0x80244360
-    float mUnk14C0;                              // +0x14C0, 0x80244344
-    std::vector<Unk14C4> mUnk14C4;               // +0x14C4, destroyed at 0x80244848, element type unknown (stride 0x4)
-    std::vector<Unk14D0> mUnk14D0;               // +0x14D0, destroyed at 0x80244818, element type unknown
-    std::vector<CharaTask*> mUnk14DC;            // +0x14DC, destroyed at 0x802447E8
-    atn::static_vector<EnemyTask*, 8> mUnk14E8;  // +0x14E8, count and items, 0x802442A4; capacity up to the next known member
-    int mUnk150C;                                // +0x150C, 0x802442A8
+    int mUnk14B8;                                // +0x14B8, "necro_type" (0x80244ADC)
+    int mUnk14BC;                                // +0x14BC, "warp_count" (0x80244960)
+    float mUnk14C0;                              // +0x14C0, "warp_count_dist" (0x80244988)
+    std::vector<const GameScene::Point*> mUnk14C4;  // +0x14C4, points from "warp_point" (0x802449A4)
+    std::vector<const GameScene::Point*> mUnk14D0;  // +0x14D0, points from "reinforce_point" (0x802449FC)
+    std::vector<CharaTask*> mUnk14DC;            // +0x14DC, from "reinforce_chara" (0x80244A54)
+    atn::static_vector<Em001Necromancer*, 8> mUnk14E8;  // +0x14E8, from "alter" (0x80244B10), used as this class at 0x80246E10
+    Em001Necromancer* mUnk150C;                  // +0x150C, 0x80246E10
     CharaTask* mUnk1510;                         // +0x1510, 0x802442AC
     int mUnk1514;                                // +0x1514, 0x802442B0
     int mUnk1518;                                // +0x1518, 0x802442B4
     int mUnk151C;                                // +0x151C, 0x802442B8
-    const db::Skill* mUnk1520;                   // +0x1520, 0x80244600
-    const db::Skill* mUnk1524;                   // +0x1524, 0x8024460C
-    const db::Skill* mUnk1528;                   // +0x1528, 0x80244618
-    int mUnk152C;                                // +0x152C, 0x802442BC
+    const db::Skill* mUnk1520[3];                // +0x1520, "magic_skill" (0x80244B6C)
+    int mUnk152C;                                // +0x152C, index into mUnk1520 (0x802467C8)
     int mUnk1530;                                // +0x1530, 0x802442C0
-    unsigned char mUnk1534[0xC];                 // +0x1534, unknown; +0x1534: address passed to fn_8059B670 at 0x802455E0
+    atn::Vector3 mUnk1534;                       // +0x1534, position passed to 0x8059B670 at 0x802455E0; no store found
     atn::Vector3 mUnk1540;                       // +0x1540, 0x802467EC
     int mUnk154C;                                // +0x154C, 0x802442C4
     int mUnk1550;                                // +0x1550, 0x802442C8
@@ -66,7 +78,7 @@ public:
     float mUnk1568;                              // +0x1568, 0x8024703C
     float mUnk156C;                              // +0x156C, 0x802457C4
     int mUnk1570;                                // +0x1570, 0x802442D0
-    int mUnk1574;                                // +0x1574, 0x802456F0
+    int mUnk1574;                                // +0x1574, 0x802456F0, 1 after the reinforcement was called
     atn::EfpFile mUnk1578;                       // +0x1578, constructed at 0x802442D4
     atn::EfpFile mUnk1584;                       // +0x1584, constructed at 0x802442DC
     atn::EfpFile mUnk1590;                       // +0x1590, constructed at 0x802442E4

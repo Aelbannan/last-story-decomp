@@ -12,7 +12,8 @@
 // The method names are descriptive.
 class ChaserNpc : public EnemyTask {
 public:
-    // The constructor takes the same arguments as the one of ChaserGuard and sets sInstance last.
+    ChaserNpc(atn::Task* parent, const gs::NpcSetPoint* point);  // 0x801805A4
+
     virtual ~ChaserNpc();        // slot 0, 0x80180960
     virtual void LoopExecute();  // slot 2, 0x801809F4
     virtual void Draw();         // slot 3, 0x80180ADC

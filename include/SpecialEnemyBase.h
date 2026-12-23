@@ -28,6 +28,94 @@ public:
         int mActionState;  // +0x04
     };
 
+    // Point of a big enemy that the player can aim at with the camera. sizeof 0x20, passed to 0x805A4A58 by
+    // Em301LShade (+0x1658). The name is descriptive.
+    struct TargetPoint {
+        const atn::Matrix3x4* mMatrix;  // +0x00, matrix of a node, 0 if there is none
+        atn::Vector3 mOffset;           // +0x04, from the position of the matrix
+        float mRadius;                  // +0x10
+        int mUnk14;                     // +0x14
+        int mUnk18;                     // +0x18
+        bool mEnable;                   // +0x1C
+    };
+
+    // Values of db::CharaIdTable +0x24, numbers of the names in the table 0x807636B8.
+    enum TYPE {
+        TYPE_NONE,
+        TYPE_NECROMANCER,
+        TYPE_EM002,
+        TYPE_EM002_01,
+        TYPE_EM003,
+        TYPE_EM005,
+        TYPE_EM006,
+        TYPE_EM101_ELDER,
+        TYPE_EM101_ELDER_SECOND,
+        TYPE_EM101_LITTLE,
+        TYPE_EM101_LITTLE_SECOND,
+        TYPE_EM201,
+        TYPE_EM202,
+        TYPE_EM202_01,
+        TYPE_EM202_BASE,
+        TYPE_EM202FOREST,
+        TYPE_EM202MOTHERS,
+        TYPE_EM203,
+        TYPE_EM203_RED,
+        TYPE_EM203_RED_MP,
+        TYPE_EM204,
+        TYPE_EM204_BIG,
+        TYPE_EM204_MP,
+        TYPE_EM205,
+        TYPE_EM206,
+        TYPE_EM206_MP,
+        TYPE_EM208,
+        TYPE_EM209_SMALL,
+        TYPE_EM209_BIG,
+        TYPE_EM301,
+        TYPE_EM302,
+        TYPE_EM303,
+        TYPE_EM302_MP,
+        TYPE_EM303_MP,
+        TYPE_EM305,
+        TYPE_EM305_MP,
+        TYPE_EM306,
+        TYPE_EM308,
+        TYPE_EM308_INVERT,
+        TYPE_EM309,
+        TYPE_EM309_SIMPLE,
+        TYPE_EM310,
+        TYPE_EM312,
+        TYPE_EM314,
+        TYPE_EM315,
+        TYPE_EM316,
+        TYPE_EM316_LAST,
+        TYPE_EM401_01,
+        TYPE_EM403,
+        TYPE_EM601_BIT,
+        TYPE_QUADRUPED,
+        TYPE_COPYROBOT,
+        TYPE_LIVING_ARMOR,
+        TYPE_CHASER,
+        TYPE_CHASER_NPC,
+        TYPE_EM_TRISTA,
+        TYPE_LAST_COCOON_EGG,
+        TYPE_LAST_COCOON_CHRYSALIS,
+        TYPE_LAST_COCOON_QUADRUPED,
+        TYPE_LAST_COCOON_IMAGO,
+        TYPE_LAST_COCOON_IMAGO_FINAL,
+        TYPE_EM_QUARK,
+        TYPE_EM_QUARK_STAND,
+        TYPE_EM_JILL,
+        TYPE_EM_TASHA,
+        TYPE_ZANGURG_FINAL,
+        TYPE_FR_ARGANAN,
+        TYPE_EM_FIELD_MAGICIAN,
+        TYPE_EM002_02_SKELTON_KING,
+        TYPE_EM_SEA_LIZERD,
+        TYPE_EM_QUARK_1ST,
+        TYPE_EM_QUARK_2ND,
+        TYPE_EM_LIZERD_BLADE,
+    };
+
     SpecialEnemyBase(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~SpecialEnemyBase();                         // slot 0  0x805A3D00
@@ -56,11 +144,20 @@ public:
     void fn_805A40BC();
     void fn_805A418C(AttackInfo& info);
     void fn_805A4258();
+    // Counts the opponents that stand in front of this character: distance, angle on each side in degrees, and
+    // rotation of the direction around y.
+    int fn_805A45FC(float distance, float angle, float rotation);
     void fn_805A4984(EventFlag& flag, atn::CsvBase<char, ',', '\r', '"'>& csv);
     int fn_805A49E8(const EventFlag& flag);
     void fn_805A4A20(const EventFlag& flag, int value);
+    // Shows the mark of the point on the screen. Returns true, with a sound, while the camera points at it.
+    bool fn_805A4A58(const TargetPoint& point);
     // Starts a motion. The order of the float among the int arguments cannot be seen in the code.
     void fn_805A4F20(int motionNo, float speed, float frame, int loop, int force);
+    // Damages the gimmicks with id 1000 to 1999 in front of a position. The angle is in radians.
+    static void fn_805A507C(atn::Vector3 position, atn::Vector3 direction, int damage, float distance, float angle);
+    // Number of the type with this name, 0 if there is none.
+    static int fn_805A52F8(const char* name);
     // Adds the position, rotation, scale and speed to a debug folder.
     void fn_805A5224(atn::MindowsFolder* folder);
 

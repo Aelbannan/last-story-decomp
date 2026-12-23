@@ -17,8 +17,13 @@ public:
     virtual void Update();
     virtual void GetGridPos(ColliVec* vec);
 
+    void Set(const Vector3& center, float radius) {  // inlined in 0x80248F08
+        mShape.mCenter = center;
+        mShape.mRadius = radius;
+    }
     void SetShape(const ColliShape& shape) { mShape = shape; }
     const Vector3& GetCenter() const { return mShape.mCenter; }
+    float GetRadius() const { return mShape.mRadius; }  // 0x805A5150
 
 private:
     ColliShape mShape;  // +0x3C

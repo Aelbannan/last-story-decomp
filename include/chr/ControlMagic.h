@@ -32,6 +32,7 @@ public:
 // Vtable 0x80781748.
 class ControlMagicEnd : public ControlDropDown {
 public:
+    explicit ControlMagicEnd(CharaTask* owner);  // 0x801C02F4
 };
 
 }  // namespace chr

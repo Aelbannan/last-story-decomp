@@ -24,18 +24,28 @@ public:
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x80334A64
     virtual bool IsEnableKyoro() const;             // slot 47 0x80334AB0
 
-    atn::LH_Binary mUnk14B0;  // +0x14B0, constructed at 0x803335FC
-    int mUnk14B8;             // +0x14B8, 0x8033363C
-    int mUnk14BC;             // +0x14BC, 0x80333640
-    int mUnk14C0;             // +0x14C0, 0x80333628
-    int mUnk14C4;             // +0x14C4, 0x80333630
-    int mUnk14C8;             // +0x14C8, 0x80333644
-    int mUnk14CC;             // +0x14CC, 0x80333634
-    int mUnk14D0;             // +0x14D0, 0x80333648
-    float mUnk14D4;           // +0x14D4, 0x80334060
-    CharaTask* mUnk14D8;      // +0x14D8, 0x8033364C
-    atn::Vector3 mUnk14DC;    // +0x14DC, 0x80334774
-    atn::Vector3 mUnk14E8;    // +0x14E8, 0x803347D8
+    // Names unknown.
+    void fn_803338D8();  // 0x803338D8, reads mUnk14B0
+    void fn_80333C40();  // 0x80333C40, starts the tackle
+    void fn_80333D68();  // 0x80333D68, the tackle
+    void fn_803342EC();  // 0x803342EC, starts the press
+    void fn_80334460();  // 0x80334460, the press: a jump onto the target
+
+    // Inlined where an action ends; the name is descriptive.
+    void FinishAction();
+
+    atn::LH_Binary mUnk14B0;  // +0x14B0, constructed at 0x803335FC, "database/chara/special" CSV file
+    int mUnk14B8;             // +0x14B8, step of the action (0x80333DAC)
+    int mUnk14BC;             // +0x14BC, frames since the last press (0x80333BB0)
+    int mPressWaitTime;       // +0x14C0, CSV name
+    int mPressSkillId;        // +0x14C4, CSV name
+    int mUnk14C8;             // +0x14C8, frames since the last tackle (0x80333BB8)
+    int mTackleWaitTime;      // +0x14CC, CSV name
+    int mTackleSkillId;       // +0x14D0, CSV name
+    float mUnk14D4;           // +0x14D4, time since the tackle started (0x80334090)
+    CharaTask* mUnk14D8;      // +0x14D8, target of the action (0x80333D40)
+    atn::Vector3 mUnk14DC;    // +0x14DC, start of the jump (0x80334774)
+    atn::Vector3 mUnk14E8;    // +0x14E8, end of the jump (0x803347D8)
     // +0x14F4: tail padding or an unused member
 };
 

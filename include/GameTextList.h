@@ -2,7 +2,7 @@
 #ifndef GAMETEXTLIST_H
 #define GAMETEXTLIST_H
 
-extern const wchar_t lbl_808813D0[];  // L""
+extern const wchar_t lbl_808813D0[1];  // L""
 
 struct GameTextEntry {
     int mUnk00;            // +0x00

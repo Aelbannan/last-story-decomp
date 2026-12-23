@@ -607,7 +607,7 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int a) {
     bool down = condition == 4;
     info.mUnk10 = lbl_807C7030;
     info.mUnk50 |= 0x10;
-    fn_80151448(info, a);
+    fn_80151448(info);
     DamagedSub(info);
     if (info.mSkill != 0 && mUnk14C8 == 0) {
         if ((info.mSkill->mUnkAC & 0x40000) == 0x40000) {

@@ -25,18 +25,27 @@ public:
     virtual bool IsEnableKyoro() const;             // slot 47 0x80355938
     virtual bool vfunc55();                         // slot 55 0x80355954
 
-    atn::LH_Binary mUnk14B0;  // +0x14B0, constructed at 0x80354618
-    int mUnk14B8;             // +0x14B8, 0x8035465C
-    int mUnk14BC;             // +0x14BC, 0x80354644
-    CharaTask* mUnk14C0;      // +0x14C0, 0x80354660
-    int mUnk14C4;             // +0x14C4, 0x80354664
-    int mUnk14C8;             // +0x14C8, 0x8035464C
-    int mUnk14CC;             // +0x14CC, 0x80354668
-    int mUnk14D0;             // +0x14D0, 0x8035466C
-    int mUnk14D4;             // +0x14D4, 0x80354670
-    atn::Vector3 mUnk14D8;    // +0x14D8, 0x803554B0
-    atn::Vector3 mUnk14E4;    // +0x14E4, 0x80355428
-    int mUnk14F0;             // +0x14F0, 0x80354674
+    // Names unknown.
+    void fn_80354910();  // 0x80354910, reads mUnk14B0
+    void fn_80354DA4();  // 0x80354DA4, starts to throw at the target
+    void fn_80354EE4();  // 0x80354EE4, the throw
+    void fn_80355390();  // 0x80355390, starts to jump behind the target
+
+    // Inlined where an action ends; the name is descriptive.
+    void FinishAction();
+
+    atn::LH_Binary mUnk14B0;  // +0x14B0, constructed at 0x80354618, "database/chara/special" CSV file
+    int mUnk14B8;             // +0x14B8, frames since the last throw (0x80354CEC)
+    int mThrowWaitTime;       // +0x14BC, CSV name
+    CharaTask* mUnk14C0;      // +0x14C0, target of the throw (0x80354EC4)
+    int mUnk14C4;             // +0x14C4, damage counter (0x803558FC)
+    int mSwimDamageCount;     // +0x14C8, CSV name
+    int mUnk14CC;             // +0x14CC, frames until the next action (0x80354CDC)
+    int mUnk14D0;             // +0x14D0, has the object been thrown (0x8035517C)
+    int mThrowSkillId;        // +0x14D4, CSV name
+    atn::Vector3 mUnk14D8;    // +0x14D8, end of the jump (0x803554B0)
+    atn::Vector3 mUnk14E4;    // +0x14E4, start of the jump (0x80355428)
+    int mAppearSkillId;       // +0x14F0, CSV name
     // +0x14F4: tail padding or an unused member
 };
 

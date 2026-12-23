@@ -228,19 +228,27 @@ private:
 // Vtable 0x8077E498.
 class ControlCaughtSkelton : public ControlBase {
 public:
+    ControlCaughtSkelton(CharaTask* owner, CharaTask* holder);  // 0x8019A3F4
     virtual int VFunc01();  // slot 1, 0x8019A524
 
 private:
     CharaTask* mUnk08;             // +0x08
     const atn::Matrix3x4* mUnk0C;  // +0x0C, node of mUnk08 that holds the owner
+    int mUnk10[3];                 // +0x10, no access seen; sizeof 0x1C (operator new before 0x80249720)
 };
 
 // Vtable 0x8077E420.
 class ControlThrownSkelton : public ControlBase {
 public:
+    ControlThrownSkelton(CharaTask* owner, const atn::Vector3& target, const db::Skill* skill);  // 0x8019A580
     virtual ~ControlThrownSkelton();  // slot 0, 0x801A08A8
     virtual int VFunc01();  // slot 1, 0x8019A8A8
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019AC60
+
+private:
+    const db::Skill* mUnk08;  // +0x08
+    atn::Vector3 mUnk0C;      // +0x0C, target
+    atn::Vector3 mUnk18;      // +0x18; sizeof 0x24 (operator new before 0x80249AFC)
 };
 
 // Vtable 0x8077E3A8.
@@ -249,6 +257,9 @@ public:
     ControlThrownBreakSkelton(CharaTask* owner);  // 0x8019AFE8
     virtual int VFunc01();  // slot 1, 0x8019B068
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019B0F0
+
+private:
+    int mUnk08[6];  // +0x08, no access seen; sizeof 0x20 (operator new before 0x802491E0)
 };
 
 // Vtable 0x8077E2B8.

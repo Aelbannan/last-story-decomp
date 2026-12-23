@@ -2551,7 +2551,17 @@ SongManager.cpp:
 	.text       start:0x805A2244 end:0x805A2FD8
 
 SpecialEnemyBase.cpp:
-	.text       start:0x805A3C58 end:0x805A620C
+	.text       start:0x805A3C58 end:0x805A52F8
+	.rodata     start:0x80763290 end:0x80763330
+	.data       start:0x80797368 end:0x80797488
+	.bss        start:0x807C95A0 end:0x807C95B0
+	.sdata2     start:0x80888248 end:0x80888298
+
+SpecialEnemyFactory.cpp:
+	.text       start:0x805A52F8 end:0x805A620C
+	.rodata     start:0x80763330 end:0x807637E0
+	.data       start:0x80797488 end:0x807975B0
+	.sdata2     start:0x80888298 end:0x808882A0
 
 TeamAIManager.cpp:
 	.text       start:0x805B3424 end:0x805B4DF4

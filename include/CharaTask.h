@@ -10,6 +10,7 @@
 #include "CharaSightControl.h"
 #include "CharaStatus.h"
 #include "atn/ColliCapsule.h"
+#include "atn/EfpFile.h"
 #include "atn/LH_Binary.h"
 #include "atn/LH_MotionSet.h"
 #include "atn/LipSyncControl.h"
@@ -28,7 +29,6 @@ struct Arms;
 struct CharaIdTable;
 struct CharaParam;
 struct VoiceTable;
-class CharaFaceData;
 class GameScene;
 class GameUI;
 class Protector;
@@ -204,7 +204,7 @@ public:
     void ChangeArms(int index, int a, int b);            // 0x8014DEE4, index in mArms
     void fn_8014EEC4(int a);
     void EquipArms(int kind, int id, int a);             // 0x8014F2B4
-    void fn_80151448(AttackInfo& info, int a);           // the second argument is not used
+    void fn_80151448(AttackInfo& info);
     void fn_801539E0();
     void fn_80154344();
     void fn_80154654(int a, int b);                      // stores mUnkC50 and mUnkC54 and looks up mUnk68
@@ -230,7 +230,7 @@ public:
     void fn_8016EB48(int a, int b, int c);
     int fn_8016F3D0(const CharaTask* other, int a) const;  // are both on the same side
     void fn_8017039C(int a, int b);
-    void fn_80170A20(int a, float speed, int b);         // order inferred
+    void fn_80170A20(CharaTask* target, float distance, int a);  // follows a character with mPointMove
     void fn_80171DB0();
     void fn_801750FC();
     void fn_801765D8();
@@ -260,14 +260,14 @@ public:
     // Weak functions in the game, names unknown.
     atn::Vector3 fn_8014052C() const {  // 0x8014052C: direction that the character looks in
         atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-        atn::Matrix3x4 matrix;
-        PSMTXRotRad(matrix.m, 'y', mRotation.y);
+        atn::Matrix3x4 matrix = atn::RotMatrix('y', mRotation.y);
         PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
         return direction;
     }
     int GetType() const { return mType; }                       // 0x8000DE3C
     bool IsUnkF() const { return mType == 1 || mType == 4; }    // 0x800F7F60
     int GetUnk12A4_10() const { return mUnk12A4_10; }           // 0x800F5300
+    int GetUnk12A4_02() const { return mUnk12A4_02; }           // inlined at 0x80246DA4 and 0x802474D8
     int GetCtrlMode() const { return mCtrlMode; }               // 0x80267B20
     int GetUnk560() const { return mUnk560; }                   // 0x80267B28
     bool IsUnkG() const { return mType == 2; }                  // 0x8013A158
@@ -283,6 +283,7 @@ public:
     void SetUnkF1C(const atn::Matrix3x4* a) { mUnkF1C = a; }  // the destructor at 0x801993EC
 
     // Inlined checks, names unknown. The same code is at 0x801AE6D4 and 0x80441F50.
+    bool IsVisible() const { return !((mUnk54C & 8) == 8); }  // inlined at 0x80251A30, see fn_8016E4C4
     bool IsUnkA() const { return (mFlags & 4) != 4 && (mFlags & 1) != 1; }
     bool IsUnkB() const { return IsUnkA() && (mStatus.mUnk0C & 0x20) != 0x20; }
     bool IsUnkC() const { return mCtrlMode == 6 && mUnk560 == 0x1C; }
@@ -290,6 +291,7 @@ public:
     // Inlined getters: 0x801953B8 and 0x801C7918 only match when the value comes from a call.
     const db::Skill* GetSkill() const { return mSkill; }
     int GetUnkFB4() const { return mUnkFB4; }
+    bool IsUnkH() const { return mUnk140C >= 0 && mUnk12AA_40; }  // 0x8011CE40 and 0x805A4534
     bool IsUnkD() const { return IsUnkB() && !IsUnkC(); }  // 0x8013C480 where it is not inlined
 
     // The members are public because code outside the class hierarchy (the chr controls,
@@ -431,7 +433,7 @@ public:
     CharaFaceControl mFaceControl;          // +0x1188
     Unk1208* mUnk1208;                        // +0x1208, polymorphic object, not owned
     int mUnk120C[4];                        // +0x120C, zeroed as one 0x10-byte block; ints or pointers
-    CharaFaceData* mFaceData;               // +0x121C, owned
+    boost::scoped_ptr<atn::EfpFile> mUnk121C;  // +0x121C, 0x80244574 stores an atn::EfpFile
     CharaMotionCommand mMotionCommand;      // +0x1220
     int mUnk1254;                           // +0x1254, pointer or int
     float mUnk1258;                         // +0x1258

@@ -21,10 +21,15 @@ public:
     virtual void UpdateCollision();                 // slot 6  0x80249D40
     virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x80249C14
 
+    // Names unknown.
+    CharaTask* fn_80249224();  // looks for the nearest enemy that can be thrown
+    void fn_80249394();        // action mode 6, walks to mUnk14FC
+    void fn_80249588();        // action mode 7, throws mUnk14FC at the target
+
     atn::ColliSphere mUnk14B0;  // +0x14B0, constructed at 0x80248EC0
-    CharaTask* mUnk14FC;        // +0x14FC, 0x80248ED0
-    int mUnk1500;               // +0x1500, 0x80248EE4
-    int mUnk1504;               // +0x1504, 0x80248EE8
+    CharaTask* mUnk14FC;        // +0x14FC, enemy to throw
+    CharaTask* mUnk1500;        // +0x1500, enemy that was not reached in time (0x80249500)
+    int mUnk1504;               // +0x1504, frames spent in action mode 6
 };
 
 #endif  // EM002_02SKELTONKING_H

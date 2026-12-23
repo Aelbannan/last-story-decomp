@@ -16,7 +16,8 @@ class BattleCharaTask : public CharaTask {
 public:
     // Name from LastWorld_tools.rso (the undefined symbols of its battle_chara_task functions). sizeof 0x1C.
     struct NextActionCommand {
-        NextActionCommand() : mUnk00(0), mUnk02(0), mUnk04(0), mUnk08(150), mUnk0C(0.0f, 0.0f, 0.0f), mUnk18(0) {}
+        NextActionCommand(int command = 0)  // with a command at 0x80252D6C and 0x802541A4
+            : mUnk00(command), mUnk02(0), mUnk04(0), mUnk08(150), mUnk0C(0.0f, 0.0f, 0.0f), mUnk18(0) {}
 
         short mUnk00;         // +0x00, command, 0 to 14
         short mUnk02;         // +0x02, command that follows

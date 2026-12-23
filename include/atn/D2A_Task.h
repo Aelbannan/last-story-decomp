@@ -50,14 +50,14 @@ public:
     VarString* GetVariableString(const char* name) { return fn_801FEC74(this, name); }
     // The index selects a component: x or y, or r, g, b, a. Unknown names are ignored.
     void SetVariableFloatCrc(unsigned int crc, float value);             // 0x801FECE0
-    void SetVariablePosCrc(unsigned int crc, int index, float value);    // 0x801FED24
+    void SetVariablePosCrc(unsigned int crc, float value, int index);    // 0x801FED24
     void SetVariableColorCrc(unsigned int crc, int index, float value);  // 0x801FEDBC
     void SetVariableStringCrc(unsigned int crc, const wchar_t* text);    // 0x801FEE08
 
     // Inlined everywhere; the names are descriptive.
     void SetVariableFloat(const char* name, float value) { SetVariableFloatCrc(atn::crc32(name), value); }
     void SetVariablePos(const char* name, float value, int index) {
-        SetVariablePosCrc(atn::crc32(name), index, value);
+        SetVariablePosCrc(atn::crc32(name), value, index);
     }
     void SetVariableString(const char* name, const wchar_t* text) {
         SetVariableStringCrc(atn::crc32(name), text);

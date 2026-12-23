@@ -6,14 +6,6 @@
 
 #include <string.h>
 
-// Numbers of two skills (one column "a:b" of chara_param.csv). The name is descriptive.
-struct CharaParamPair {
-    CharaParamPair() { memset(this, 0, sizeof(*this)); }  // 0x8020A59C
-
-    int mUnk00;  // +0x00
-    int mUnk04;  // +0x04
-};
-
 // Record of chara_param.csv, sizeof 0x13C. Constructor 0x8020A3EC, parser 0x80209960. The class
 // name is inferred from db::GetCharaParam. The first 0xC0 bytes are the block that
 // 0x8012C6D4 copies into CharaStatusBase.
@@ -27,7 +19,7 @@ struct CharaParam : public CharaParamBase {
     int mUnkD0;                  // +0xD0
     signed char mUnkD4[4];       // +0xD4, category of a weapon (0, 1 or 2), 3 if the column is empty
     int mUnkD8[4];               // +0xD8, number of that weapon
-    CharaParamPair mUnkE8[4];    // +0xE8
+    SkillPack mUnkE8[4];         // +0xE8, numbers of two skills (one column "a:b"), constructed at 0x8020A59C
     int mUnk108[5];              // +0x108, digits after two letters
     int mUnk11C;                 // +0x11C
     signed char mUnk120;         // +0x120, index in the first list of words of 0x8073EBC0

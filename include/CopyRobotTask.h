@@ -14,10 +14,6 @@ struct NpcSetPoint;
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class CopyRobotTask : public EnemyTask {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk14B4;
-    struct Unk14B8;
-
     CopyRobotTask(atn::Task* parent, const gs::NpcSetPoint* point);
     virtual ~CopyRobotTask();                       // slot 0, 0x801CC3AC
     virtual bool Query();                           // slot 1, 0x801CC460
@@ -25,9 +21,11 @@ public:
     virtual void Draw();                            // slot 3, 0x801CCC8C
     virtual void Damaged(AttackInfo& info, int a);  // slot 13, 0x801CCCFC
 
+    void fn_801CCD00(int mode);  // stores mUnk14B0 and starts its effect
+
     int mUnk14B0;                // +0x14B0, 0x801CC1C4
-    Unk14B4* mUnk14B4;           // +0x14B4, 0x801CC1C8
-    Unk14B8* mUnk14B8;           // +0x14B8, 0x801CC1CC
+    CharaTask* mUnk14B4;         // +0x14B4, the character it copies (0x802511C4)
+    EnemyTask* mUnk14B8;         // +0x14B8, the Em005DoppelGanger (0x80251734)
     atn::EfpFile mUnk14BC;       // +0x14BC, constructed at 0x801CC1D0
     atn::EfpFile mUnk14C8;       // +0x14C8, constructed at 0x801CC1D8
     atn::LH_MotionSet mUnk14D4;  // +0x14D4, constructed at 0x801CC1E4

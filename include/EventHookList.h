@@ -13,8 +13,9 @@ struct ScriptParam;
 // destructor 0x8003EFB0. No symbol names this class: every name here is descriptive.
 class EventHookList {
 public:
-    // Typed for event 11, a gimmick state change. Other events pass other objects (for example type 9 at
-    // 0x8014F960 and type 15 at 0x800FB1BC), so the real parameter types are more general.
+    // Typed for event 11, a gimmick state change. Other events pass other objects (type 8 a character and its
+    // AttackInfo at 0x805A4F84, type 9 at 0x8014F960, type 15 at 0x800FB1BC), so the real parameter types are more
+    // general.
     typedef void (*Func)(int type, GimmickCommon* gimmick, gmk::ScriptParam* param);
 
     struct Hook {
@@ -29,12 +30,14 @@ public:
         return sInstance;
     }
 
-    void Call(int type, GimmickCommon* gimmick, gmk::ScriptParam* param) {
+    template <typename Target, typename Param>
+    void Call(int type, Target* target, Param* param) {
+        typedef void (*TypedFunc)(int type, Target* target, Param* param);
         if (mEnabled != 0) {
             for (int i = 0; i < (int)mHooks.size(); i++) {
                 Hook& hook = mHooks[i];
                 if (hook.mType == -1 || hook.mType == type) {
-                    hook.mFunc(type, gimmick, param);
+                    ((TypedFunc)hook.mFunc)(type, target, param);
                 }
             }
         }

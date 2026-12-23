@@ -53,6 +53,8 @@ public:
         PlayEfp(efp, model, Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f), scale);
     }
 
+    void ClearUnkEC(int flags) { mUnkEC &= ~flags; }  // inlined at 0x80250DCC, the name is descriptive
+
     static EffectManager* instance_;  // 0x8087F3C0
 
     EffectManagerMember4C mField4C;

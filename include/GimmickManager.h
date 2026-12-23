@@ -44,6 +44,8 @@ public:
     void Start(const atn::Task* parent);                   // 0x803EE374
     void LoadSeTable(int arg0, int arg1, int arg2);     // 0x803EE5AC
 
+    GimmickCommon* GetHead() { return mHead; }  // inlined in 0x805A507C
+
     static GimmickManager* instance_;  // 0x8087F4A0
 
 private:
