@@ -226,6 +226,14 @@ _APPROVED_LINES = {
         r"|    register (?:u32 gqr|float toFloat|float toByte) = [^;]+;.*"
         r"|    asm \{)\s*$"
     ),
+    # Copy and fill of the network library: the counted loops load the counter (mtctr, bdnz) without a test for zero, e.g.
+    # 0x80698B4C and 0x80698E68. No loop in C gave that with this compiler; with asm loops both functions match.
+    "src/revoex/net_mem.c": re.compile(
+        r"^(?:\s+asm \{"
+        r"|\s+register (?:u32|u8\*|const u8\*) \w+(?: = [^;]+)?;"
+        r"|static inline void FillSmall\(u8\* dst, register u32 value, u32 size\) \{"
+        r"|u8\* fn_80698DEC\(u8\* to, register u32 value, u32 size\) \{)\s*$"
+    ),
 }
 
 # C++ requires void* in these declarations.

@@ -1,117 +1,116 @@
 #include <revolution/OS.h>
 
 // Copies and fills memory with whole cache blocks. The name of the file is descriptive.
+//
+// The counted loops are inline assembly like in the game: they load the counter without a test for zero (0x80698B4C,
+// 0x80698E68), which no loop in C does with this compiler.
 
 u8* fn_80698A2C(u8* dst, const u8* src, u32 size);
-u8* fn_80698DEC(u8* dst, int value, u32 size);
+u8* fn_80698DEC(u8* to, u32 value, u32 size);
 
-// Block copy from a source that is n bytes behind a word.
-#define COPY_UNALIGNED(n)                                   \
-    {                                                       \
-        u32 last = *(const u32*)(from - (n)) << ((n) * 8);  \
-        const u32* s = (const u32*)(from + (4 - (n)));      \
-                                                            \
-        do {                                                \
-            u32 a;                                          \
-            u32 b;                                          \
-                                                            \
-            __dcbz(d, 0);                                   \
-            a = s[0];                                       \
-            b = s[1];                                       \
-            d[0] = last | (a >> (32 - (n) * 8));            \
-            d[1] = (a << ((n) * 8)) | (b >> (32 - (n) * 8)); \
-            last = b << ((n) * 8);                          \
-            a = s[2];                                       \
-            b = s[3];                                       \
-            d[2] = last | (a >> (32 - (n) * 8));            \
-            d[3] = (a << ((n) * 8)) | (b >> (32 - (n) * 8)); \
-            last = b << ((n) * 8);                          \
-            a = s[4];                                       \
-            b = s[5];                                       \
-            d[4] = last | (a >> (32 - (n) * 8));            \
-            d[5] = (a << ((n) * 8)) | (b >> (32 - (n) * 8)); \
-            last = b << ((n) * 8);                          \
-            a = s[6];                                       \
-            b = s[7];                                       \
-            d[6] = last | (a >> (32 - (n) * 8));            \
-            d[7] = (a << ((n) * 8)) | (b >> (32 - (n) * 8)); \
-            last = b << ((n) * 8);                          \
-            s += 8;                                         \
-            d += 8;                                         \
-        } while (--blocks != 0);                            \
-    }
-
-static inline void CopySmall(u8* to, const u8* from, u32 size) {
-    u32 words = size >> 2;
-    u32 bytes = size & 3;
+static inline void CopySmall(u8* dst, const u8* src, u32 size) {
+    register u32 value;
+    register u32 bytes = size & 3;
+    register const u8* from = src;
+    register u8* to = dst;
+    register u32 words = size >> 2;
 
     if (words != 0) {
-        do {
-            *(u32*)to = *(const u32*)from;
-            from += 4;
-            to += 4;
-        } while (--words != 0);
+        asm {
+            mtctr words
+        copyWord:
+            lwz value, 0(from)
+            addi from, from, 4
+            stw value, 0(to)
+            addi to, to, 4
+            bdnz copyWord
+        }
     }
     if (bytes != 0) {
-        do {
-            *to = *from;
-            from++;
-            to++;
-        } while (--bytes != 0);
+        asm {
+            mtctr bytes
+        copyByte:
+            lbz value, 0(from)
+            addi from, from, 1
+            stb value, 0(to)
+            addi to, to, 1
+            bdnz copyByte
+        }
     }
 }
 
-static inline void FillSmall(u8* to, u32 value, u32 size) {
-    u32 words = size >> 2;
-    u32 bytes = size & 3;
+static inline void FillSmall(u8* dst, register u32 value, u32 size) {
+    register u8* to = dst;
+    register u32 words = size >> 2;
+    register u32 bytes = size & 3;
 
     if (words != 0) {
-        do {
-            *(u32*)to = value;
-            to += 4;
-        } while (--words != 0);
+        asm {
+            mtctr words
+        fillWord:
+            stw value, 0(to)
+            addi to, to, 4
+            bdnz fillWord
+        }
     }
     if (bytes != 0) {
-        do {
-            *to = value;
-            to++;
-        } while (--bytes != 0);
+        asm {
+            mtctr bytes
+        fillByte:
+            stb value, 0(to)
+            addi to, to, 1
+            bdnz fillByte
+        }
     }
 }
 
-// 0x80698A2C: like memmove
-u8* fn_80698A2C(u8* dst, const u8* src, u32 size) {
-    u8* to = dst;
-    const u8* from = src;
+static inline u8* CopyMemory(u8* to, const u8* from, u32 size) {
+    u8* start = to;
 
     if (to == from) {
-        return dst;
+        return to;
     }
     if (to > from && to < from + size) {
-        const u8* s = from + size;
-        u8* d = to + size;
-        u32 bytes = size & 3;
-        u32 words = size >> 2;
+        // The end of the source would be overwritten: copy backwards.
+        register u8* d = to + size;
+        register const u8* s = from + size;
+        register u32 words = size >> 2;
+        register u32 bytes = size & 3;
+        register u32 value;
 
         if (bytes != 0) {
-            do {
-                *--d = *--s;
-            } while (--bytes != 0);
+            asm {
+                mtctr bytes
+            backByte:
+                lbzu value, -1(s)
+                stbu value, -1(d)
+                bdnz backByte
+            }
         }
         if (words != 0) {
-            do {
-                s -= 4;
-                d -= 4;
-                *(u32*)d = *(const u32*)s;
-            } while (--words != 0);
+            asm {
+                mtctr words
+            backWord:
+                lwzu value, -4(s)
+                stwu value, -4(d)
+                bdnz backWord
+            }
         }
     } else {
         if ((to <= from - 32 || to >= from) && size >= 64) {
-            u32 offset = (u32)to & 31;
             u32 blockSize;
-            u32 blocks;
-            u32* d;
+            register u32 a;
+            u32 offset;
+            register u32 b;
+            register u32 last;
+            register u32 next;
+            register u32 value;
+            register u32 blocks;
+            u32 alignment;
+            register const u8* s;
+            register u8* d;
 
+            offset = (u32)to & 31;
             if (offset != 0) {
                 offset = 32 - offset;
                 CopySmall(to, from, offset);
@@ -119,47 +118,173 @@ u8* fn_80698A2C(u8* dst, const u8* src, u32 size) {
                 from += offset;
                 size -= offset;
             }
-            d = (u32*)to;
+            s = from;
+            d = to;
             blockSize = size & ~31;
             blocks = size >> 5;
-            switch ((u32)from & 3) {
-                case 0: {
-                    const u32* s = (const u32*)from;
-
-                    do {
-                        u32 a;
-                        u32 b;
-
-                        __dcbz(d, 0);
-                        a = s[0];
-                        b = s[1];
-                        d[0] = a;
-                        d[1] = b;
-                        a = s[2];
-                        b = s[3];
-                        d[2] = a;
-                        d[3] = b;
-                        a = s[4];
-                        b = s[5];
-                        d[4] = a;
-                        d[5] = b;
-                        a = s[6];
-                        b = s[7];
-                        s += 8;
-                        d[6] = a;
-                        d[7] = b;
-                        d += 8;
-                    } while (--blocks != 0);
+            alignment = (u32)from & 3;
+            switch (alignment) {
+                case 0:
+                    asm {
+                        mtctr blocks
+                    copyBlock:
+                        dcbz 0, d
+                        lwz a, 0(s)
+                        lwz b, 4(s)
+                        stw a, 0(d)
+                        stw b, 4(d)
+                        lwz a, 8(s)
+                        lwz b, 12(s)
+                        stw a, 8(d)
+                        stw b, 12(d)
+                        lwz a, 16(s)
+                        lwz b, 20(s)
+                        stw a, 16(d)
+                        stw b, 20(d)
+                        lwz a, 24(s)
+                        lwz b, 28(s)
+                        addi s, s, 32
+                        stw a, 24(d)
+                        stw b, 28(d)
+                        addi d, d, 32
+                        bdnz copyBlock
+                    }
                     break;
-                }
                 case 1:
-                    COPY_UNALIGNED(1);
+                    // The source is 1 byte behind a word: every word comes from two of them.
+                    last = *(const u32*)(from - 1);
+                    asm {
+                        mtctr blocks
+                        addi s, s, 3
+                        slwi last, last, 8
+                    copyBlock1:
+                        dcbz 0, d
+                        lwz a, 0(s)
+                        lwz b, 4(s)
+                        rlwimi last, a, 8, 24, 31
+                        slwi value, a, 8
+                        stw last, 0(d)
+                        rlwimi value, b, 8, 24, 31
+                        slwi next, b, 8
+                        lwz a, 8(s)
+                        stw value, 4(d)
+                        rlwimi next, a, 8, 24, 31
+                        slwi value, a, 8
+                        lwz b, 12(s)
+                        stw next, 8(d)
+                        rlwimi value, b, 8, 24, 31
+                        slwi last, b, 8
+                        lwz a, 16(s)
+                        stw value, 12(d)
+                        rlwimi last, a, 8, 24, 31
+                        slwi value, a, 8
+                        lwz b, 20(s)
+                        stw last, 16(d)
+                        rlwimi value, b, 8, 24, 31
+                        slwi next, b, 8
+                        lwz a, 24(s)
+                        stw value, 20(d)
+                        rlwimi next, a, 8, 24, 31
+                        slwi value, a, 8
+                        lwz b, 28(s)
+                        addi s, s, 32
+                        stw next, 24(d)
+                        rlwimi value, b, 8, 24, 31
+                        slwi last, b, 8
+                        stw value, 28(d)
+                        addi d, d, 32
+                        bdnz copyBlock1
+                    }
                     break;
                 case 2:
-                    COPY_UNALIGNED(2);
+                    last = *(const u32*)(from - 2);
+                    asm {
+                        mtctr blocks
+                        addi s, s, 2
+                        slwi last, last, 16
+                    copyBlock2:
+                        dcbz 0, d
+                        lwz a, 0(s)
+                        lwz b, 4(s)
+                        rlwimi last, a, 16, 16, 31
+                        slwi value, a, 16
+                        stw last, 0(d)
+                        rlwimi value, b, 16, 16, 31
+                        slwi next, b, 16
+                        lwz a, 8(s)
+                        stw value, 4(d)
+                        rlwimi next, a, 16, 16, 31
+                        slwi value, a, 16
+                        lwz b, 12(s)
+                        stw next, 8(d)
+                        rlwimi value, b, 16, 16, 31
+                        slwi last, b, 16
+                        lwz a, 16(s)
+                        stw value, 12(d)
+                        rlwimi last, a, 16, 16, 31
+                        slwi value, a, 16
+                        lwz b, 20(s)
+                        stw last, 16(d)
+                        rlwimi value, b, 16, 16, 31
+                        slwi next, b, 16
+                        lwz a, 24(s)
+                        stw value, 20(d)
+                        rlwimi next, a, 16, 16, 31
+                        slwi value, a, 16
+                        lwz b, 28(s)
+                        addi s, s, 32
+                        stw next, 24(d)
+                        rlwimi value, b, 16, 16, 31
+                        slwi last, b, 16
+                        stw value, 28(d)
+                        addi d, d, 32
+                        bdnz copyBlock2
+                    }
                     break;
                 case 3:
-                    COPY_UNALIGNED(3);
+                    last = *(const u32*)(from - 3);
+                    asm {
+                        mtctr blocks
+                        addi s, s, 1
+                        slwi last, last, 24
+                    copyBlock3:
+                        dcbz 0, d
+                        lwz a, 0(s)
+                        lwz b, 4(s)
+                        rlwimi last, a, 24, 8, 31
+                        slwi value, a, 24
+                        stw last, 0(d)
+                        rlwimi value, b, 24, 8, 31
+                        slwi next, b, 24
+                        lwz a, 8(s)
+                        stw value, 4(d)
+                        rlwimi next, a, 24, 8, 31
+                        slwi value, a, 24
+                        lwz b, 12(s)
+                        stw next, 8(d)
+                        rlwimi value, b, 24, 8, 31
+                        slwi last, b, 24
+                        lwz a, 16(s)
+                        stw value, 12(d)
+                        rlwimi last, a, 24, 8, 31
+                        slwi value, a, 24
+                        lwz b, 20(s)
+                        stw last, 16(d)
+                        rlwimi value, b, 24, 8, 31
+                        slwi next, b, 24
+                        lwz a, 24(s)
+                        stw value, 20(d)
+                        rlwimi next, a, 24, 8, 31
+                        slwi value, a, 24
+                        lwz b, 28(s)
+                        addi s, s, 32
+                        stw next, 24(d)
+                        rlwimi value, b, 24, 8, 31
+                        slwi last, b, 24
+                        stw value, 28(d)
+                        addi d, d, 32
+                        bdnz copyBlock3
+                    }
                     break;
             }
             to += blockSize;
@@ -168,56 +293,66 @@ u8* fn_80698A2C(u8* dst, const u8* src, u32 size) {
         }
         CopySmall(to, from, size);
     }
-    return dst;
+    return start;
+}
+
+// 0x80698A2C: like memmove
+u8* fn_80698A2C(u8* dst, const u8* src, u32 size) {
+    return CopyMemory(dst, src, size);
 }
 
 // 0x80698DEC: like memset
-u8* fn_80698DEC(u8* dst, int value, u32 size) {
-    u8* to = dst;
-    u32 word = value;
+u8* fn_80698DEC(u8* to, register u32 value, u32 size) {
+    u32 offset;
+    u8* start = to;
+    register u32 blocks;
+    register u8* d;
+    u32 blockSize;
 
     if (size == 0) {
-        return dst;
+        return start;
     }
-    word = __rlwimi(word, word, 8, 16, 23);
-    word = __rlwimi(word, word, 16, 0, 15);
+    value = __rlwimi(value, value, 8, 16, 23);
+    value = __rlwimi(value, value, 16, 0, 15);
     if (size >= 64) {
-        u32 offset = (u32)to & 31;
-        u32 blockSize;
-        u32 blocks;
-        u32* d;
-
+        offset = (u32)to & 31;
         if (offset != 0) {
             offset = 32 - offset;
-            FillSmall(to, word, offset);
+            FillSmall(to, value, offset);
             to += offset;
             size -= offset;
         }
-        d = (u32*)to;
+        d = to;
         blockSize = size & ~31;
         blocks = size >> 5;
-        if (word == 0) {
-            do {
-                __dcbz(d, 0);
-                d += 8;
-            } while (--blocks != 0);
+        if (value == 0) {
+            asm {
+                mtctr blocks
+            clearBlock:
+                dcbz 0, d
+                addi d, d, 32
+                bdnz clearBlock
+            }
         } else {
-            do {
-                __dcbz(d, 0);
-                d[0] = word;
-                d[1] = word;
-                d[2] = word;
-                d[3] = word;
-                d[4] = word;
-                d[5] = word;
-                d[6] = word;
-                d[7] = word;
-                d += 8;
-            } while (--blocks != 0);
+            asm {
+                mtctr blocks
+            fillBlock:
+                dcbz 0, d
+                stw value, 0(d)
+                stw value, 4(d)
+                stw value, 8(d)
+                stw value, 12(d)
+                stw value, 16(d)
+                stw value, 20(d)
+                stw value, 24(d)
+                stw value, 28(d)
+                addi d, d, 32
+                bdnz fillBlock
+            }
         }
         to += blockSize;
         size -= blockSize;
     }
-    FillSmall(to, word, size);
-    return dst;
+    FillSmall(to, value, size);
+    return start;
 }

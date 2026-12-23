@@ -1039,7 +1039,7 @@ config.libs.append({
     "progress_category": "sdk",
     "objects": [
         Object(NonMatching, "revoex/net_startup.c"),
-        Object(NonMatching, "revoex/net_mem.c"),
+        Object(Matching, "revoex/net_mem.c"),
         Object(NonMatching, "revoex/net_md5.c"),
         Object(NonMatching, "revoex/net_aes.c"),
     ],
