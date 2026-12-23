@@ -87,7 +87,6 @@ void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attack
 void fn_80043B34(ArenaTask* arena);
 void fn_8008B978(atn::ModelBase* model, int a);
 void fn_80093B88(atn::ModelBase* model, const char* name);
-void fn_800CFD18(atn::SoundManager* manager, const atn::Task* owner, int frame);
 const atn::EfpFile* fn_800EFBC4(int skillId);
 const atn::EfpFile* fn_800EFC64(int skillId);
 const atn::EfpFile* fn_800EFDA0(int skillId);
@@ -131,8 +130,6 @@ void fn_8047EA34(Event::Manager* manager, int id, atn::Vector3 position, int a, 
 void fn_8047EFD8(Event::Manager* manager, int id, int a);
 int fn_8047F268(Event::Manager* manager, int id);
 bool fn_8047F364(Event::Manager* manager, int id);
-void fn_804AAD68(MiniMapTask* miniMap, CharaTask* chara, const atn::Color& color);
-void fn_804AAFCC(MiniMapTask* miniMap, CharaTask* chara);
 void fn_8059C2AC(SkillEffectManager* manager, CharaTask* chara, int a);
 void fn_805A2FD8(SongManager* song, int value);
 void fn_805A32CC(SongManager* song, int value);
@@ -4380,13 +4377,13 @@ void GameEventScript::fn_803A47A4(ExecResult& result, const gs::ScriptCommand* c
     if (atn::SoundManager::instance_ != 0) {
         if ((com->mFlags & 1) != 1) {
             if (strncmp(com->mName, "SE_VOTWN_041", 12) == 0) {
-                fn_800CFD18(atn::SoundManager::instance_, GameTask::instance_, 15);
+                atn::SoundManager::instance_->fn_800CFD18(GameTask::instance_, 15);
             }
             atn::SoundManager::instance_->mUnk34D8 = GameTask::instance_;
             fn_803935AC(name, com->mVolume);
             atn::SoundManager::instance_->mUnk34D8 = 0;
         } else {
-            fn_800CFD18(atn::SoundManager::instance_, GameTask::instance_, 15);
+            atn::SoundManager::instance_->fn_800CFD18(GameTask::instance_, 15);
         }
     }
     result.mNext = fn_8039CCB4(com);
@@ -5035,10 +5032,10 @@ void GameEventScript::fn_803A6744(ExecResult& result, const gs::ScriptCommand* c
         CharaTask* chara = fn_803AD05C(com->mCharaType, com->mCharaId);
         switch (com->mType) {
         case 0:
-            fn_804AAD68(miniMap, chara, atn::Color(208.0f * (1.0f / 255.0f), 0.0f, 0.0f, 1.0f));
+            miniMap->fn_804AAD68(chara, atn::Color(208.0f * (1.0f / 255.0f), 0.0f, 0.0f, 1.0f));
             break;
         case 1:
-            fn_804AAFCC(miniMap, chara);
+            miniMap->fn_804AAFCC(chara);
             break;
         }
     }

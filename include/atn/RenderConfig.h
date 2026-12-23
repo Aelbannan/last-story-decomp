@@ -9,6 +9,7 @@
 namespace atn {
 
 class CsvTab;
+class MindowsFolder;
 
 // Settings of the "Render" debug folder, sizeof 0x424 (0x800B95C4), constructor 0x800B9618.
 // The names of the nested types and of the Set functions are in LastWorld_tools.rso; which function belongs to which
@@ -158,7 +159,7 @@ public:
 
     // Fog of a scene, sizeof 0x1C.
     struct Fog {
-        Fog() : mMode(0), mStart(150.0f), mEnd(500.0f), mColor(0.5f, 0.5f, 0.5f, 1.0f) {}
+        Fog() : mMode(0), mStart(150.0f), mEnd(500.0f), mColor(0.5f, 0.5f, 0.5f, 1.0f) {}  // inlined at 0x800BC8FC
 
         int mMode;     // +0x00: 0 is off
         float mStart;  // +0x04
@@ -235,13 +236,19 @@ public:
     MotionBlur& GetMotionBlur() { return mMotionBlur; }
     void SetMotionBlur(const MotionBlur& param) { mMotionBlur = param; }
 
-    unsigned char mUnk000[0x2C];   // +0x000, unknown
-    int mUnk02C;                   // +0x02C
+    int mUnk000;                   // +0x000, unknown
+    int mUnk004;                   // +0x004, calls 0x8007A4CC every frame (0x800BE530)
+    unsigned char mUnk008[0x10];   // +0x008, unknown
+    int mUnk018;                   // +0x018, draws the safe areas of a television (0x800BE120)
+    int mUnk01C;                   // +0x01C, draws the borders of a 4:3 picture on a wide screen (0x800BE090)
+    unsigned char mUnk020[0xC];    // +0x020, unknown
+    int mUnk02C;                   // +0x02C, turns all fog off (0x800C06B0)
     unsigned char mUnk030[4];      // +0x030, unknown
     int mUnk034;                   // +0x034, raised during some movies (0x8048E9E0)
     unsigned char mUnk038[4];      // +0x038, unknown
     Color mClearColor;             // +0x03C
-    unsigned char mUnk04C[8];      // +0x04C, unknown
+    MindowsFolder* mFolder;        // +0x04C, the "Render" debug folder; RenderManager adds to it (0x800BD104)
+    unsigned char mUnk050[4];      // +0x050, unknown
     Bloom mBloom;                  // +0x054
     Dof mDof;                      // +0x0D4
     ShadowParam mShadow;           // +0x104
@@ -249,7 +256,9 @@ public:
     int mUnk134;                   // +0x134, set for some maps (0x8049D2E4)
     unsigned char mUnk138[0xC];    // +0x138, unknown
     int mUnk144;                   // +0x144, the script switches it off in one scene (0x803A0D70)
-    unsigned char mUnk148[0x78];   // +0x148, unknown
+    unsigned char mUnk148[0xC];    // +0x148, unknown
+    int mUnk154;                   // +0x154, added to the depth ramp of the RenderManager (0x800BD9C0)
+    unsigned char mUnk158[0x68];   // +0x158, unknown
     float mCameraNearClip;         // +0x1C0, word CAMERA_CLIP
     float mCameraFarClip;          // +0x1C4
     unsigned char mUnk1C8[8];      // +0x1C8, unknown
@@ -266,11 +275,13 @@ public:
     ColorMatrix mColorMatrix;      // +0x324
     Unk374 mUnk374;                // +0x374
     int mUnk398;                   // +0x398, set for all maps but the towns and dungeon 18-1 (0x8049ED90)
-    unsigned char mUnk39C[8];      // +0x39C, unknown
+    int mUnk39C;                   // +0x39C, sorts the elements of a layer by material (0x800BE8B4)
+    unsigned char mUnk3A0[4];      // +0x3A0, unknown
     float mFrameStep;              // +0x3A4, 1 at normal speed; the name is descriptive
     unsigned char mUnk3A8[4];      // +0x3A8, unknown
-    int mUnk3AC;                   // +0x3AC, saved and restored around a movie (0x8048E9E0, 0x8048EC7C)
-    unsigned char mUnk3B0[0x2C];   // +0x3B0, unknown
+    int mUnk3AC;                   // +0x3AC, 0 for a progressive picture (0x800BC798), saved and restored around a movie (0x8048E9E0)
+    int mVerticalFilter[7];        // +0x3B0, the name is descriptive
+    unsigned char mUnk3CC[0x10];   // +0x3CC, unknown
     GammaSettings mGamma;          // +0x3DC
     int mUnk410;                   // +0x410, enables mUnk20F_10 of the characters (0x80145334)
     int mUnk414;                   // +0x414

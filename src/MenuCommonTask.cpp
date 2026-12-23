@@ -28,11 +28,9 @@
 
 extern "C" {
 float fn_80076FF8(atn::GraphicsDevice* device);  // screen width / height, corrected for 4:3 and 16:9
-std::wstring fn_800A4450(const atn::D2AMessageHolder* message, int frame, int index);  // text of a layout part
 // Breaks a text into lines that are not wider than the given width.
 void fn_800E0000(std::vector<std::wstring>& lines, const wchar_t* text, float width, bool arg3, float size, bool arg5,
                  bool arg6, float arg7);
-float fn_801F0544(atn::d2a::VarCurve* const* curve, int frame);
 // Start an animation. The arguments are visible, first frame, loop and speed.
 void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step);
 void fn_805115D4(atn::D2A_Task* task, int visible, float timer, int loop, float step);
@@ -516,7 +514,7 @@ void fn_804A473C(atn::D2A_Task* task, int index, int num, int rowNum) {
             task->GetVars().SetVariableColor("col0001", 255.0f, 0);
             atn::d2a::VarFloat* var = task->GetVariableFloat("s_hightMax");
             if (var != 0) {
-                float heightMax = fn_801F0544(&var->mKeys, 0);
+                float heightMax = var->mKeys[0].GetKeyValue(0);
                 float unit = heightMax / num;
                 float pages = MIN(heightMax, (float)num / rowNum);
                 float height = MIN(heightMax, heightMax / pages);
@@ -544,7 +542,7 @@ void fn_804A4934(MenuCommonTask::Layout* task, int index, int num, int rowNum) {
             task->SetVariableColor("col0001", 255.0f, 0);
             atn::d2a::VarFloat* var = task->GetVariableFloat("s_hightMax");
             if (var != 0) {
-                float heightMax = fn_801F0544(&var->mKeys, 0);
+                float heightMax = var->mKeys[0].GetKeyValue(0);
                 float unit = heightMax / num;
                 float pages = MIN(heightMax, (float)num / rowNum);
                 float height = MIN(heightMax, heightMax / pages);
@@ -684,7 +682,7 @@ void MenuCommonTask::fn_804A5824(atn::D2A_Task* task, const char* name, int isDe
     }
     atn::D2A_Message* message = static_cast<atn::D2A_Message*>(part);
     atn::D2ARect rect = task->GetRect(name);
-    float width = atn::Font::instance_->GetFontSizeUnicode(rect.mField08, fn_800A4450(&message->mHolder, 0, 0).c_str(),
+    float width = atn::Font::instance_->GetFontSizeUnicode(rect.mField08, message->mText.GetValue(0, 0).c_str(),
                                                            true, message->mField12C, 0.0f);
     if (message->mField12E == 1) {
         rect.mField00 -= width * 0.5f + 1.0f;
@@ -761,7 +759,7 @@ void MenuCommonTask::fn_804A5E40(int no, atn::Vector3 offset, int isPressed) {
         return;
     }
     if (mUnk1CC < BUTTON_MAX) {
-        int isWide = atn::GraphicsDevice::instance_->mUnk44;
+        int isWide = atn::GraphicsDevice::instance_->mIsWide;
         const ButtonHint& hint = sButtonHints[no];
         float x = isWide != 0 ? hint.mWideX : hint.mX;
         float y = isWide != 0 ? hint.mWideY : hint.mY;

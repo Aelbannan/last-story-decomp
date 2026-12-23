@@ -77,7 +77,6 @@ extern "C" {
 void fn_8004829C(atn::AudioDevice* device, const char* const* groups, int num);
 void fn_8004895C(atn::AudioDevice* device);
 void fn_8004BF64(atn::Camera* camera, float a, float b);  // moves the camera with the pad
-void fn_8006144C(atn::DrawHelper* helper, unsigned int color, float x0, float y0, float x1, float y1, float z);
 int fn_8006A204(atn::FadeCommon* fade);  // is it over
 float fn_80076FF8(atn::GraphicsDevice* device);
 int fn_800A45D0(atn::NandManager* nand, const char* name, int* error, int a, int b);  // does the file exist
@@ -88,10 +87,7 @@ void fn_800A4BE4(atn::NandManager* nand, const char* name, int* error);         
 void fn_800A4E08(atn::NandManager* nand, int* error);                                 // closes it
 void fn_800A4F0C(atn::NandManager* nand, const char* name, int* error);               // deletes a file
 int fn_800C310C(int a);
-void fn_800CDF84(atn::SoundManager* manager);
-void fn_800CE368(atn::SoundManager* manager);
 void fn_800CF45C(atn::SoundManager* manager, int frame, int a);
-float fn_801F0544(atn::d2a::VarCurve* const* curve, int frame);
 void fn_80239798(atn::Task* parent, int a, int b, int c, int d);  // creates the EffectManager
 void fn_80364E7C(Unk8087F420* message, int no);
 void fn_8036503C(Unk8087F420* message);
@@ -162,7 +158,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
     mUnk2CC = atn::FadeCapture::SetTask(this, 10, 0xFFFFFFFF, 0x00FFFFFF, 1);
     mUnk2CC->SetTaskPause(1);
     mUnk2CC->SetUnk78(18);
-    fn_800CDF84(atn::SoundManager::instance_);
+    atn::SoundManager::instance_->fn_800CDF84();
     const char* groups[] = {"GROUP_SYSTEM"};
     fn_8004829C(atn::AudioDevice::GetInstance(), groups, 1);
     fn_80239798(parent, 0x240, 0x480, 8, 0x180);
@@ -219,7 +215,7 @@ NewTitleTask::~NewTitleTask() {
     effect.mEnabled = 0;
     atn::RenderConfig::GetInstance()->SetUnk374(effect);
     fn_8004895C(atn::AudioDevice::GetInstance());
-    fn_800CE368(atn::SoundManager::instance_);
+    atn::SoundManager::instance_->fn_800CE368();
     if (atn::EffectManager::instance_ != 0) {
         atn::EffectManager::instance_->DeleteTask();
     }
@@ -366,12 +362,12 @@ bool NewTitleTask::Query() {
             mUnk25C->SetTaskPause(0);
             fn_80470528(&mUnk6A0);
             fn_80533BE0(STATE_LOGO);
-            mUnk2F0 = fn_801F0544(&mUnk5C->GetVariableFloat("first")->mKeys, 0);
-            mUnk2F4 = fn_801F0544(&mUnk5C->GetVariableFloat("second")->mKeys, 0);
-            mUnk2F8 = fn_801F0544(&mUnk5C->GetVariableFloat("opSelect")->mKeys, 0);
-            mUnk2FC = fn_801F0544(&mUnk5C->GetVariableFloat("opCursor")->mKeys, 0);
-            mUnk300 = fn_801F0544(&mUnk60->GetVariableFloat("inFrame")->mKeys, 0);
-            mUnk304 = fn_801F0544(&mUnk60->GetVariableFloat("selectFrame")->mKeys, 0);
+            mUnk2F0 = mUnk5C->GetVariableFloat("first")->mKeys[0].GetKeyValue(0);
+            mUnk2F4 = mUnk5C->GetVariableFloat("second")->mKeys[0].GetKeyValue(0);
+            mUnk2F8 = mUnk5C->GetVariableFloat("opSelect")->mKeys[0].GetKeyValue(0);
+            mUnk2FC = mUnk5C->GetVariableFloat("opCursor")->mKeys[0].GetKeyValue(0);
+            mUnk300 = mUnk60->GetVariableFloat("inFrame")->mKeys[0].GetKeyValue(0);
+            mUnk304 = mUnk60->GetVariableFloat("selectFrame")->mKeys[0].GetKeyValue(0);
             mUnk5C->SetLoop(0);
             mUnk5C->SetTaskPause(0);
             mUnk60->SetLoop(0);
@@ -1282,7 +1278,7 @@ void NewTitleTask::Draw() {
             mUnk258->fn_804A0F58(mUnk2E4[mUnk2E0].mUnk00, 0.0f, mUnk2E4[mUnk2E0].mUnk04);
         }
 
-        int isWide = atn::GraphicsDevice::instance_->mUnk44;
+        int isWide = atn::GraphicsDevice::instance_->mIsWide;
         mUnk48->GetVars().SetVariableFloat("aspectSD", isWide ? 0.0f : mAspectOfs);
         mUnk4C->GetVars().SetVariableFloat("aspectSD", isWide ? 0.0f : mAspectOfs);
         mUnk50->GetVars().SetVariableFloat("aspectSD", 0.0f);
@@ -1310,7 +1306,7 @@ void NewTitleTask::Draw() {
                 helper->DrawFontU(x, y, z, size, size, text, 0x96FFFA96, true, 1, 0.0f, false, 0, 0.0f, 0.0f,
                                   0xFF000000);
                 if (i == mUnk2B8) {
-                    fn_8006144C(helper, 0x96FFFA96, x, y + size, x + width, y + size, z);
+                    helper->fn_8006144C(x, y + size, x + width, y + size, z, 0x96FFFA96);
                 }
             }
         }

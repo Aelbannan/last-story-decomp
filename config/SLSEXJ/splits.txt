@@ -328,8 +328,8 @@ unk/unk_800B95C4.cpp:
 	.rodata     start:0x80732F00 end:0x807336A8
 	.sdata2     start:0x80880FB8 end:0x80881088
 
-unk/unk_800BC468.cpp:
-	.text       start:0x800BC468 end:0x800C16C0
+atn/RenderManager.cpp:
+	.text       start:0x800BC438 end:0x800C16C0
 	.rodata     start:0x807336A8 end:0x807337A8
 	.data       start:0x807791E0 end:0x807792C0
 	.sdata2     start:0x80881088 end:0x808810D0
@@ -369,8 +369,12 @@ atn/Sound3dEngine.cpp:
 atn/SoundHandle.cpp:
 	.text       start:0x800CB360 end:0x800CB714
 
-unk/unk_800CB800.cpp:
-	.text       start:0x800CB800 end:0x800D1C60
+atn/SoundManager.cpp:
+	.text       start:0x800CB714 end:0x800D1C60
+	.rodata     start:0x80734208 end:0x80734628
+	.data       start:0x80779678 end:0x807796B0
+	.bss        start:0x807C75B0 end:0x807C75D0
+	.sbss       start:0x8087EFE8 end:0x8087EFF0
 	.sdata2     start:0x80881188 end:0x808811D8
 
 atn/TaskSetPause.cpp:
@@ -859,10 +863,13 @@ atn/D2A_TaskInstance.cpp:
 	.sdata2     start:0x80882C90 end:0x80882CA0
 
 atn/D2A_Texture.cpp:
-	.text       start:0x801F94F4 end:0x801FE89C
+	.text       start:0x801F94F4 end:0x801FDE94
 	.rodata     start:0x8073E568 end:0x8073E618
 	.data       start:0x80782D80 end:0x80782DB8
 	.sdata2     start:0x80882CA0 end:0x80882CB8
+
+atn/D2A_VarManager.cpp:
+	.text       start:0x801FDE94 end:0x801FF1B8
 
 atn/D2A_Window.cpp:
 	.text       start:0x801FF1B8 end:0x801FF8EC

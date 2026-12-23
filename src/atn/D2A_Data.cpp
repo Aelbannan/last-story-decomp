@@ -1,25 +1,28 @@
 #include "atn/D2A_Data.h"
 
-extern "C" float fn_801F0544(float* anim, int flag);
-
 namespace atn {
 
 D2A_Data::~D2A_Data() {
+    Release();
+    for (unsigned int i = 0; i < mAnims.size(); i++) {
+        mVars.fn_801FE89C(&mAnims[i]);
+    }
+    mAnims.Destroy();
+    mPartMemory.Destroy();
 }
 
 void D2A_Data::Update() {
-    for (unsigned int i = 0; i < mCount88; ++i) {
-        D2A_DataAnim* anim = &mAnims[i];
-        anim->mField0C = fn_801F0544(&anim->mField04, 0);
+    for (unsigned int i = 0; i < mAnims.size(); ++i) {
+        mAnims[i].Update(0);
     }
-    for (unsigned int i = 0; i < mChildren.mCount; ++i) {
-        mChildren.mPtr[i]->Slot3();
+    for (unsigned int i = 0; i < mChildren.size(); ++i) {
+        mChildren[i]->Slot3();
     }
 }
 
 void D2A_Data::Draw() {
-    for (unsigned int i = 0; i < mChildren.mCount; ++i) {
-        mChildren.mPtr[i]->Draw();
+    for (unsigned int i = 0; i < mChildren.size(); ++i) {
+        mChildren[i]->Draw();
     }
 }
 

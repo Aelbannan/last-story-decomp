@@ -6,13 +6,13 @@
 
 namespace atn {
 
-// sizeof 0x10. The copies come from the compiler: four floats alone (0x80042108), four words inside of a struct
-// (0x8047C850).
+// sizeof 0x10. The assignment comes from the compiler: four words inside of a struct (0x8047C850).
 class Color {
 public:
     Color() {}
-    Color(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
+    // Copied as four single floats (0x80042108, 0x800BFB70, 0x80482E28), unlike Vector4.
     Color(const Color& other) : r(other.r), g(other.g), b(other.b), a(other.a) {}
+    Color(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
 
     // From 0xAARRGGBB.
     explicit Color(unsigned int argb)  // 0x800F8014

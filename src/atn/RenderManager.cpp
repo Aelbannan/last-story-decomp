@@ -1,0 +1,769 @@
+#include "atn/RenderManager.h"
+
+#include "MemoryTag.h"
+#include "atn/DrawHelper.h"
+#include "atn/GraphicsDevice.h"
+#include "atn/IRender.h"
+#include "atn/IRenderLayer.h"
+#include "atn/Layer2D.h"
+#include "atn/Layer2D3D.h"
+#include "atn/Layer2DBlur.h"
+#include "atn/Layer3D.h"
+#include "atn/LayerOcclusionCPU.h"
+#include "atn/LayerPost3D.h"
+#include "atn/LayerPostFx.h"
+#include "atn/LayerPrerender.h"
+#include "atn/LayerReflect.h"
+#include "atn/LayerShadow.h"
+#include "atn/LayerZPrePass.h"
+#include "atn/Light.h"
+#include "atn/Material.h"
+#include "atn/MathUtil.h"
+#include "atn/MatrixUtil.h"
+#include "atn/MemoryManager.h"
+#include "atn/MindowsFolder.h"
+#include "atn/PostFxManager.h"
+#include "atn/RenderConfig.h"
+#include "atn/Scene.h"
+#include "atn/SimpleVector.h"
+
+#include <algorithm>
+#include <revolution/GX.h>
+#include <revolution/MTX.h>
+#include <revolution/OS.h>
+#include <revolution/SC.h>
+#include <revolution/VI.h>
+#include <string.h>
+
+extern "C" {
+
+struct Unk8087EEF8;  // unknown class, created by 0x8007A100
+extern Unk8087EEF8* lbl_8087EEF8;
+
+void fn_8007A4CC(Unk8087EEF8* arg0);
+void fn_800B95C4();
+void fn_800C5644();
+void fn_8007A100();
+void fn_8009DE60(atn::RenderElement* element, float arg1);
+}
+
+namespace atn {
+
+// 0x800D5F68: texture matrix for one kind of coordinates
+Matrix3x4 fn_800D5F68(int kind, int arg1, int arg2, int arg3);
+
+RenderManager* RenderManager::instance_;
+Scene* RenderManager::sMainScene;
+
+void RenderElement::fn_800BC438() {
+    mKey = (((unsigned int)mMaterial << 2) & 0x1FFFFFC0) | (mFlags & 0x3F);
+    if (mMaterial != 0) {
+        mKey |= mMaterial->mUnk44 << 28;
+    }
+}
+
+void RenderManager::fn_800BC468(GXTexObj* texture) {
+    u32 size = GXGetTexBufferSize(256, 1, GX_TF_I8, GX_FALSE, 0);
+    unsigned char* buffer = mUnk550 == 0 ? MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0)
+                                         : mUnk550;
+    for (int i = 0; i < 256; i++) {
+        int block = (i >> 3) * 32;
+        int x = i & 7;
+        int value = Clamp((i - 128) * 4, 0, 255);
+        buffer[block + x] = value;
+        buffer[block + x + 8] = value;
+        buffer[block + x + 16] = value;
+        buffer[block + x + 24] = value;
+    }
+    GXInitTexObj(texture, buffer, 256, 1, GX_TF_I8, GX_CLAMP, GX_REPEAT, GX_FALSE);
+    GXInitTexObjLOD(texture, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    DCFlushRange(buffer, size);
+}
+
+void RenderManager::fn_800BC618(GXTexObj* texture, int bias) {
+    unsigned short* buffer;
+    u32 size = GXGetTexBufferSize(256, 256, GX_TF_IA8, GX_FALSE, 0);
+    buffer = mDepthRampBuffer;
+    if (buffer == 0) {
+        buffer = (unsigned short*)MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0);
+    }
+    for (int i = 0; i < 0x10000; i++) {
+        int depth = i + bias;
+        if (depth < 0) {
+            depth = 0;
+        }
+        if (depth > 0xFFFF) {
+            depth = 0xFFFF;
+        }
+        // The high byte is the column and the low byte the row, in blocks of 4 x 4 pixels.
+        int x = (depth >> 8) & 0xFF;
+        int y = depth & 0xFF;
+        buffer[((y >> 2) * 256 + (y & 3)) * 4 + (x >> 2) * 16 + (x & 3)] = i;
+    }
+    GXInitTexObj(texture, buffer, 256, 256, GX_TF_IA8, GX_CLAMP, GX_REPEAT, GX_FALSE);
+    GXInitTexObjLOD(texture, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    DCFlushRange(buffer, size);
+    mDepthRampBuffer = buffer;
+}
+
+void RenderManager::fn_800BC798() {
+    fn_800B95C4();
+    if (SCGetProgressiveMode() == 1 && VIGetDTVStatus() == 1) {
+        RenderConfig::instance_->mVerticalFilter[0] = 6;
+        RenderConfig::instance_->mVerticalFilter[1] = 8;
+        RenderConfig::instance_->mVerticalFilter[2] = 10;
+        RenderConfig::instance_->mVerticalFilter[3] = 16;
+        RenderConfig::instance_->mVerticalFilter[4] = 10;
+        RenderConfig::instance_->mVerticalFilter[5] = 8;
+        RenderConfig::instance_->mVerticalFilter[6] = 6;
+        RenderConfig::instance_->mUnk3AC = 0;
+    } else {
+        RenderConfig::instance_->mUnk3AC = 1;
+    }
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_6, "", "", 0) RenderManager;
+    }
+}
+
+RenderManager::RenderManager()
+    : mUnk0FC(0.0f, 0.0f), mKind(-1), mUnk314(0),
+      mDepthRampBuffer(0), mUnk550(0), mUnk554(0), mIsFogSet(0) {
+    mUnk54960 = 0;
+    mUnk54964 = 0;
+    memset(mLists, 0, sizeof(mLists));
+    memset(mListSizes, 0, sizeof(mListSizes));
+    memset(mLayers, 0, sizeof(mLayers));
+
+    sMainScene = new (MEMORY_TAG_6, "", "", 0) Scene;
+    mScene = sMainScene;
+    Light light;
+    light.fn_800790D0(Vector3(-2.0f, -3.0f, 4.0f).GetNormalize(), Color(1.0f, 1.0f, 1.0f, 1.0f));
+    mScene->AddLight(light);
+
+    mScene->fn_800C2E30(RenderConfig::instance_->mFolder->AddFolder("Reflection"));
+    MindowsFolder* folder = RenderConfig::instance_->mFolder->AddFolder("Fog");
+    folder->AddInt("Fog Mode", &mScene->mFog.mMode, 0, 6, 1, 0, 0);
+    folder->AddFloat("Fog Start", &mScene->mFog.mStart, 0.0f, 10000.0f, 1.0f, 0, 0);
+    folder->AddFloat("Fog End", &mScene->mFog.mEnd, 0.0f, 10000.0f, 1.0f, 0, 0);
+    folder->AddFloat("Fog R", &mScene->mFog.mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("Fog G", &mScene->mFog.mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("Fog B", &mScene->mFog.mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder = RenderConfig::instance_->mFolder->AddFolder("KeyLight");
+    mScene->GetLight(0)->fn_80079BC8(folder);
+    folder = RenderConfig::instance_->mFolder->AddFolder("Ambient");
+    folder->AddFloat("Ambient R", &mScene->mAmbient.r, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("Ambient G", &mScene->mAmbient.g, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("Ambient B", &mScene->mAmbient.b, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("LS R", &mScene->mUnk01C.r, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("LS G", &mScene->mUnk01C.g, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("LS B", &mScene->mUnk01C.b, 0.0f, 1.0f, 0.01f, 0, 0);
+
+    mLayers[2] = new (MEMORY_TAG_6, "", "", 0) LayerPrerender;
+    mLayers[3] = new (MEMORY_TAG_6, "", "", 0) LayerShadow;
+    mLayers[0] = new (MEMORY_TAG_6, "", "", 0) LayerOcclusionCPU;
+    mLayers[4] = new (MEMORY_TAG_6, "", "", 0) LayerReflect;
+    mLayers[5] = 0;
+    mLayers[1] = new (MEMORY_TAG_6, "", "", 0) Layer2D("Composite");
+    mLayers[10] = new (MEMORY_TAG_6, "", "", 0) Layer3D("3D Outline", -1, 1, 0);
+    mLayers[6] = new (MEMORY_TAG_6, "", "", 0) Layer3D("3D Object", 9, -1, 1);
+    mLayers[7] = new (MEMORY_TAG_6, "", "", 0) LayerZPrePass;
+    mLayers[8] = new (MEMORY_TAG_6, "", "", 0) Layer3D("3D Alpha", 10, -1, 0);
+    mLayers[9] = new (MEMORY_TAG_6, "", "", 0) LayerPost3D;
+    mLayers[11] = new (MEMORY_TAG_6, "", "", 0) Layer3D("Effect", -1, -1, 0);
+    mLayers[12] = new (MEMORY_TAG_6, "", "", 0) Layer2D("2D Effect");
+    mLayers[13] = new (MEMORY_TAG_6, "", "", 0) Layer3D("3D Debug", -1, -1, 0);
+    mLayers[14] = new (MEMORY_TAG_6, "", "", 0) LayerPostFx;
+    mLayers[15] = new (MEMORY_TAG_6, "", "", 0) Layer2DBlur;
+    mLayers[18] = new (MEMORY_TAG_6, "", "", 0) Layer2D("2D Object");
+    mLayers[16] = new (MEMORY_TAG_6, "", "", 0) Layer2D3D;
+    mLayers[17] = new (MEMORY_TAG_6, "", "", 0) LayerPostFx;
+    mLayers[19] = new (MEMORY_TAG_6, "", "", 0) Layer2D("Debug");
+
+    folder = RenderConfig::instance_->mFolder->AddFolder("Layers");
+    for (int i = 0; i < 20; i++) {
+        if (mLayers[i] != 0) {
+            mLayers[i]->AddMindows(folder);
+        }
+    }
+}
+
+RenderManager::FrameCallback::FrameCallback(Function function, int arg) : mFunction(function), mArg(arg) {}
+
+void RenderManager::fn_800BD9C0(int nodeSize, int arg1) {
+    mNodes.Create(nodeSize);
+    fn_800C5644();
+    fn_8007A100();
+    int width = GraphicsDevice::instance_->mWidth;
+    int height = GraphicsDevice::instance_->mHeight;
+    u32 size = GXGetTexBufferSize(width, height, GX_TF_Z16, GX_FALSE, 0);
+    mDepthBuffer = MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0);
+    mFrameBuffer.fn_800D5B58(width, height, GX_TF_RGBA8, 1, "FrameBuffer");
+    GXInitTexObjLOD(&mFrameBuffer.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    fn_800BC468(&mUnk530);
+    fn_800BC618(&mDepthRamp, RenderConfig::instance_->mUnk154);
+    GXInitTexObj(&mDepthTexture, mDepthBuffer, width, height, GX_TF_IA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObjLOD(&mDepthTexture, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+}
+
+void RenderManager::fn_800BDB40(Scene* scene) {
+    mScene = scene;
+    if (scene == 0) {
+        mScene = sMainScene;
+    }
+}
+
+void RenderManager::AddRender(IRender* render, int layer, float depth) {
+    if (mLayers[layer] == 0) {
+        return;
+    }
+    RenderNode* node = (RenderNode*)mNodes.Alloc(sizeof(RenderNode));
+    if (node != 0) {
+        node->mRender = render;
+        node->mDepth = depth;
+        node->mNext = 0;
+        node->mNext = mLists[layer];
+        mLists[layer] = node;
+        mListSizes[layer]++;
+    }
+}
+
+// Order of the objects of a layer: the depth first, the address for equal depths.
+struct CompareDepth {
+    bool operator()(const RenderNode* a, const RenderNode* b) const {
+        return a->mDepth > b->mDepth || (a->mDepth == b->mDepth && a < b);
+    }
+};
+
+// Rectangle that is smaller than the screen by the given part on every side.
+static inline void DrawSafeArea(float rateX, float rateY, unsigned int color) {
+    float width = 640.0f;
+    float height = 448.0f;
+    float left = width * rateX;
+    float top = height * rateY;
+    float right = width * (1.0f - rateX);
+    float bottom = height * (1.0f - rateY);
+    DrawHelper::instance_->mUnkA0 = 19;
+    DrawHelper::instance_->fn_8006144C(left, top, right, top, 0.0f, color);
+    DrawHelper::instance_->fn_8006144C(right, top, right, bottom, 0.0f, color);
+    DrawHelper::instance_->fn_8006144C(right, bottom, left, bottom, 0.0f, color);
+    DrawHelper::instance_->fn_8006144C(left, bottom, left, top, 0.0f, color);
+    DrawHelper::instance_->mUnkA0 = 18;
+}
+
+inline void RenderManager::SortLists() {
+    SimpleVector<RenderNode*> nodes;
+    for (int i = 0; i < 20; i++) {
+        nodes.reserve(mListSizes[i]);
+        if (mLists[i] != 0) {
+            nodes.erase_all();
+            for (RenderNode* node = mLists[i]; node != 0; node = node->mNext) {
+                nodes.push_back(node);
+            }
+            std::sort(nodes.begin(), nodes.end(), CompareDepth());
+            for (unsigned int j = 0; j < nodes.size(); j++) {
+                if (j == nodes.size() - 1) {
+                    nodes[j]->mNext = 0;
+                } else {
+                    nodes[j]->mNext = nodes[j + 1];
+                }
+            }
+            mLists[i] = nodes[0];
+        }
+    }
+}
+
+void RenderManager::fn_800BDBC8() {
+    GraphicsDevice* device = GraphicsDevice::instance_;
+
+    SortLists();
+
+    if (RenderConfig::instance_->mUnk01C != 0 && device->mIsWide != 0) {
+        float width = 640.0f;
+        float top = 0.0f;
+        float bottom = 448.0f;
+        float border = width - 514.2857f;
+        float right = width - border * 0.5f;
+        float left = border * 0.5f;
+        DrawHelper::instance_->mUnkA0 = 19;
+        DrawHelper::instance_->fn_8006144C(right, top, right, bottom, 0.0f, 0xFFFF0000);
+        DrawHelper::instance_->fn_8006144C(left, bottom, left, top, 0.0f, 0xFFFF0000);
+        DrawHelper::instance_->mUnkA0 = 18;
+    }
+    if (RenderConfig::instance_->mUnk018 != 0) {
+        float rateX = 0.078f;
+        float rateY = 0.096f;
+        DrawSafeArea(rateX, rateY, 0xFFFFFF00);
+        float rate = 0.065f;
+        DrawSafeArea(rate, rate, 0xFFFFFFFF);
+    }
+
+    lbl_8087EF8C->mUnk54 = 0;
+    device->mClearColor = RenderConfig::instance_->mClearColor.ToArgb();
+    device->fn_8007192C();
+    fn_800BDB40(0);
+    if (!mUnk8B0.mFunction.empty()) {
+        mUnk8B0.mFunction(mUnk8B0.mArg);
+    }
+    mUnk0FC = Vector2(0.0f, 0.0f);
+    GraphicsDevice::instance_->fn_80075DEC();
+    if (RenderConfig::instance_->mUnk004 != 0) {
+        fn_8007A4CC(lbl_8087EEF8);
+    }
+
+    for (int i = 0; i < 20; i++) {
+        if (i == 3 && RenderConfig::instance_->mShadow.mEnabled == 0) {
+            continue;
+        }
+        if (i == 4 && mUnk54960 == 0) {
+            continue;
+        }
+        mKind = i;
+        if (mLayers[i] != 0 && mLayers[i]->IsEnabled()) {
+            mLayers[i]->vfunc2(mLists[i]);
+        }
+    }
+
+    mUnk800 = fn_800D5F68(1, -1, -1, 0);
+    if (mUnk554 != 0) {
+        Matrix3x4 inverse = mCamera.mInverseViewMtx;
+        inverse.fn_8010F668();
+        Matrix3x4 view = mUnk558.mViewMtx;
+        view.fn_8010F668();
+        mUnk800 = mUnk800 * (view * inverse);
+    }
+    mUnk7A0 = fn_800D5F68(2, -1, -1, 0);
+    mUnk7D0 = fn_800D5F68(3, -1, -1, 0);
+    mUnk830 = fn_800D5F68(4, -1, -1, 0);
+    mUnk860.SetIdentity();
+
+    LCEnable();
+    for (int i = 0; i < 20; i++) {
+        mIsFogSet = 0;
+        if (i == 3 && RenderConfig::instance_->mShadow.mEnabled == 0) {
+            continue;
+        }
+        if (i == 4 && mUnk54960 == 0) {
+            continue;
+        }
+        mKind = i;
+        if (mLayers[i] != 0 && mLayers[i]->IsEnabled() && mLists[i] != 0) {
+            mKeys.clear();
+            mElements.clear();
+            mLayers[i]->vfunc5();
+            mLayers[i]->vfunc3(mLists[i]);
+            if (RenderConfig::instance_->mUnk39C != 0 && !mElements.empty()) {
+                fn_800BECF0(mKeys.begin(), mKeys.size());
+            }
+            for (unsigned int j = 0; j < mElements.size(); j++) {
+                fn_8009DE60(&mElements[mKeys[j].mIndex], 0.0f);
+            }
+            mLayers[i]->vfunc4(mLists[i]);
+            mLayers[i]->vfunc6();
+        }
+        for (unsigned int j = 0; j < mResolveTextures.size(); j++) {
+            if (i == mResolveTextures[j].mLayer) {
+                device->fn_80071D80(mResolveTextures[j].mTexture);
+            }
+        }
+    }
+    LCDisable();
+
+    mUnk8C8();
+    memset(mLists, 0, sizeof(mLists));
+    memset(mListSizes, 0, sizeof(mListSizes));
+    mNodes.Clear();
+    DrawHelper::instance_->mCommands.Clear();
+    mResolveTextures.clear();
+    mUnk54960 = 0;
+    mUnk8E0();
+    device->fn_80071AFC();
+    mUnk8F8();
+}
+
+void RenderManager::fn_800BECF0(RenderKey* keys, unsigned int count) {
+    RenderKey buffer[4096];
+    fn_800BEDA8(0, keys, buffer, count);
+    fn_800BEDA8(8, buffer, keys, count);
+    fn_800BEDA8(16, keys, buffer, count);
+    fn_800BEDA8(24, buffer, keys, count);
+}
+
+void RenderManager::fn_800BEDA8(int shift, const RenderKey* source, RenderKey* destination, unsigned int count) {
+    int positions[256];
+    memset(positions, 0, sizeof(positions));
+    const RenderKey* key = source;
+    for (unsigned int i = count; i != 0; i--) {
+        positions[(key->mKey >> shift) & 0xFF]++;
+        key++;
+    }
+    int position = 0;
+    for (int i = 0; i < 256; i++) {
+        int size = positions[i];
+        positions[i] = position;
+        position += size;
+    }
+    for (unsigned int i = count; i != 0; i--) {
+        destination[positions[(source->mKey >> shift) & 0xFF]++] = *source;
+        source++;
+    }
+}
+
+void RenderManager::fn_800BFAC4() {}
+
+Vector3 RenderManager::GetScreenPosition(const Vector3& position) const {
+    float projection[7];
+    projection[0] = 0.0f;
+    projection[1] = mCamera.mProjectionMtx.m[0][0];
+    projection[2] = mCamera.mProjectionMtx.m[0][2];
+    projection[3] = mCamera.mProjectionMtx.m[1][1];
+    projection[4] = mCamera.mProjectionMtx.m[1][2];
+    projection[5] = mCamera.mProjectionMtx.m[2][2];
+    projection[6] = mCamera.mProjectionMtx.m[2][3];
+    float viewport[6];
+    GXGetViewportv(viewport);
+    Vector3 result;
+    GXProject(position.x, position.y, position.z, const_cast<float(*)[4]>(mCamera.mViewMtx.m), projection, viewport, &result.x, &result.y,
+              &result.z);
+    return result;
+}
+
+void RenderManager::fn_800BFB70() {
+    fn_800BFC18(0.0f, 0.0f, Color(1.0f, 1.0f, 1.0f, 1.0f));
+}
+
+void RenderManager::fn_800BFC18(float x, float y, Color color) {
+    fn_800BFCB4(x, y, color, GraphicsDevice::instance_->GetWidth(), GraphicsDevice::instance_->GetHeight());
+}
+
+float sScreenFar = -16777215.0f;
+float sScreenDepth = 1.0f;
+
+static inline GXColor ToGXColor(const Color& color) {
+    unsigned int argb = color.ToArgb();
+    GXColor result;
+    result.r = argb >> 16;
+    result.g = argb >> 8;
+    result.b = argb;
+    result.a = argb >> 24;
+    return result;
+}
+
+void RenderManager::fn_800BFCB4(float x, float y, Color topLeft, Color topRight, Color bottomLeft, Color bottomRight,
+                                int width, int height) {
+    GraphicsDevice* device = GraphicsDevice::instance_;
+    unsigned int zMode = device->mZMode;
+    device->SetRenderState((StateType)8, 1);
+    device->SetRenderState((StateType)9, GX_ALWAYS);
+    device->SetRenderState((StateType)10, 0);
+    GraphicsDevice::instance_->fn_800761A8();
+
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXColor color0 = ToGXColor(topLeft);
+    GXColor color1 = ToGXColor(topRight);
+    GXColor color2 = ToGXColor(bottomLeft);
+    GXColor color3 = ToGXColor(bottomRight);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+
+    Mtx44 projection;
+    C_MTXOrtho(projection, 0.0f, (float)height, 0.0f, (float)width, 0.0f, sScreenFar);
+    GXSetProjection(projection, GX_ORTHOGRAPHIC);
+    Mtx view;
+    PSMTXIdentity(view);
+    GXLoadPosMtxImm(view, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    float z = sScreenDepth;
+    GXPosition3f32(x, y, z);
+    GXColor4u8(color0.r, color0.g, color0.b, color0.a);
+    GXTexCoord2f32(0.0f, 0.0f);
+    GXPosition3f32(width + x, y, z);
+    GXColor4u8(color1.r, color1.g, color1.b, color1.a);
+    GXTexCoord2f32(1.0f, 0.0f);
+    GXPosition3f32(width + x, height + y, z);
+    GXColor4u8(color3.r, color3.g, color3.b, color3.a);
+    GXTexCoord2f32(1.0f, 1.0f);
+    GXPosition3f32(x, height + y, z);
+    GXColor4u8(color2.r, color2.g, color2.b, color2.a);
+    GXTexCoord2f32(0.0f, 1.0f);
+    GXEnd();
+    GraphicsDevice::instance_->fn_80076A28(zMode);
+}
+
+void RenderManager::fn_800C0508(int clear) {
+    int width = GraphicsDevice::instance_->mWidth;
+    int height = GraphicsDevice::instance_->mHeight;
+    GXSetTexCopySrc(0, 0, width, height);
+    GXSetTexCopyDst(width, height, GX_TF_RGBA8, GX_FALSE);
+    GXCopyTex(mFrameBuffer.mBuffer, clear);
+    GXPixModeSync();
+}
+
+void RenderManager::fn_800C0590(int clear, int format) {
+    int width = GraphicsDevice::instance_->mWidth;
+    int height = GraphicsDevice::instance_->mHeight;
+    GXSetTexCopySrc(0, 0, width, height);
+    GXSetTexCopyDst(width, height, (GXTexFmt)format, GX_FALSE);
+    GXCopyTex(mDepthBuffer, clear);
+    GXPixModeSync();
+    if (format != GX_TF_Z24X8) {
+        GXInitTexObj(&mDepthTexture, mDepthBuffer, width, height, GX_TF_IA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+        GXInitTexObjLOD(&mDepthTexture, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    } else {
+        GXInitTexObj(&mDepthTexture, mDepthBuffer, width, height, GX_TF_Z24X8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+        GXInitTexObjLOD(&mDepthTexture, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    }
+}
+
+void RenderManager::fn_800C06B0(const RenderConfig::Fog& fog) {
+    if (RenderConfig::instance_->mUnk02C != 0) {
+        fn_800C08B0();
+        return;
+    }
+    if (mIsFogSet != 0 && fog.mMode == mFog.mMode && fog.mStart == mFog.mStart && fog.mEnd == mFog.mEnd &&
+        fog.mColor.r == mFog.mColor.r && fog.mColor.g == mFog.mColor.g && fog.mColor.b == mFog.mColor.b) {
+        return;
+    }
+    mFog = fog;
+    mIsFogSet = 1;
+    GXFogType type = GX_FOG_NONE;
+    switch (mFog.mMode) {
+    case 0:
+        type = GX_FOG_NONE;
+        break;
+    case 1:
+        type = GX_FOG_PERSP_LIN;
+        break;
+    case 2:
+        type = GX_FOG_PERSP_EXP;
+        break;
+    case 3:
+        type = GX_FOG_PERSP_EXP2;
+        break;
+    case 4:
+        type = GX_FOG_PERSP_REVEXP;
+        break;
+    case 5:
+        type = GX_FOG_PERSP_REVEXP2;
+        break;
+    }
+    GXColor color = {255.0f * mFog.mColor.r, 255.0f * mFog.mColor.g, 255.0f * mFog.mColor.b, 255.0f * mFog.mColor.a};
+    GXSetFog(type, color, mFog.mStart, mFog.mEnd, mCamera.mNearClip, mCamera.mFarClip);
+}
+
+void RenderManager::fn_800C08B0() {
+    if (mIsFogSet != 0) {
+        mIsFogSet = 0;
+        GXColor color = {0};
+        GXSetFog(GX_FOG_NONE, color, 0.0f, 0.0f, mCamera.GetNearClip(), mCamera.GetFarClip());
+    }
+}
+
+Matrix3x4 RenderManager::fn_800C0900(int kind, int arg1, int arg2, int arg3) const {
+    switch (kind) {
+    case 1:
+        return mUnk800;
+    case 2:
+        return mUnk7A0;
+    case 3:
+        return mUnk7D0;
+    case 4:
+        if (arg1 <= 0) {
+            return mUnk830;
+        }
+        return fn_800D5F68(4, arg1, arg2, arg3);
+    }
+    return mUnk860;
+}
+
+int RenderManager::fn_800C0A50(const AABB& box) const {
+    if (mLayers[0] != 0) {
+        return !static_cast<LayerOcclusionCPU*>(mLayers[0])->fn_800B5994(box);
+    }
+    return 1;
+}
+
+Texture& RenderManager::fn_800C0A8C() {
+    return static_cast<LayerReflect*>(mLayers[4])->GetTexture();
+}
+
+Texture& RenderManager::fn_800C0A98() {
+    return static_cast<LayerReflect*>(mLayers[5])->GetTexture();
+}
+
+// Changes one texture from lines to blocks. The sizes of the blocks are given as shifts, the widths in bytes.
+static void fn_800C0AA4(unsigned char* data, unsigned int width, unsigned int height, int blockWidth, int blockHeight,
+                        unsigned int blockSize, unsigned int lineSize, unsigned char* buffer) {
+    unsigned char* destination = data;
+    unsigned int columns = width >> blockWidth;
+    unsigned int rows = height >> blockHeight;
+    for (unsigned int y = 0; y < rows; y++) {
+        memcpy(buffer, destination, lineSize << blockHeight);
+        for (unsigned int x = 0; x < columns; x++) {
+            unsigned char* source = &buffer[x * blockSize];
+            for (unsigned int line = 0; line < 1 << blockHeight; line++) {
+                for (unsigned int i = 0; i < blockSize; i++) {
+                    destination[i] = source[i];
+                }
+                destination += blockSize;
+                source += lineSize;
+            }
+        }
+    }
+}
+
+// The opposite of 0x800C0AA4.
+static void fn_800C0BF8(unsigned char* data, unsigned int width, unsigned int height, int blockWidth, int blockHeight,
+                        unsigned int blockSize, unsigned int lineSize, unsigned char* buffer) {
+    unsigned char* source = data;
+    unsigned int columns = width >> blockWidth;
+    unsigned int rows = height >> blockHeight;
+    for (unsigned int y = 0; y < rows; y++) {
+        unsigned char* start = source;
+        for (unsigned int x = 0; x < columns; x++) {
+            unsigned char* destination = &buffer[x * blockSize];
+            for (unsigned int line = 0; line < 1 << blockHeight; line++) {
+                for (unsigned int i = 0; i < blockSize; i++) {
+                    destination[i] = source[i];
+                }
+                destination += lineSize;
+                source += blockSize;
+            }
+        }
+        memcpy(start, buffer, lineSize << blockHeight);
+    }
+}
+
+int fn_800C0D4C(unsigned char* data, int format, unsigned int width, unsigned int height) {
+    unsigned char buffer[0x2000];
+    switch (format) {
+    case GX_TF_I4:
+    case GX_TF_C4:
+        fn_800C0AA4(data, width, height, 3, 3, 4, width >> 1, buffer);
+        DCFlushRange(data, width * height >> 1);
+        break;
+    case GX_TF_I8:
+    case GX_TF_IA4:
+    case GX_TF_C8:
+        fn_800C0AA4(data, width, height, 3, 2, 8, width, buffer);
+        DCFlushRange(data, width * height);
+        break;
+    case GX_TF_IA8:
+    case GX_TF_RGB565:
+    case GX_TF_RGB5A3:
+        fn_800C0AA4(data, width, height, 2, 2, 8, width << 1, buffer);
+        DCFlushRange(data, width * height << 1);
+        break;
+    case GX_TF_RGBA8: {
+        unsigned char* pixels = data;
+        for (unsigned int y = 0; y < height >> 2; y++) {
+            memcpy(buffer, pixels, width << 4);
+            for (unsigned int x = 0; x < width >> 2; x++) {
+                unsigned char* source = &buffer[x * 16];
+                for (int line = 0; line < 4; line++) {
+                    for (int i = 0; i < 4; i++) {
+                        pixels[i * 2] = source[i * 4];
+                        pixels[i * 2 + 1] = source[i * 4 + 1];
+                        pixels[i * 2 + 32] = source[i * 4 + 2];
+                        pixels[i * 2 + 33] = source[i * 4 + 3];
+                    }
+                    pixels += 8;
+                    source += width * 4;
+                }
+                pixels += 32;
+            }
+        }
+        DCFlushRange(data, width * height << 2);
+        break;
+    }
+    }
+    return 1;
+}
+
+int fn_800C0FBC(unsigned char* data, int format, unsigned int width, unsigned int height) {
+    unsigned char buffer[0x2000];
+    switch (format) {
+    case GX_TF_I4:
+    case GX_TF_C4:
+        fn_800C0BF8(data, width, height, 3, 3, 4, width >> 1, buffer);
+        DCFlushRange(data, width * height >> 1);
+        break;
+    case GX_TF_I8:
+    case GX_TF_IA4:
+    case GX_TF_C8:
+        fn_800C0BF8(data, width, height, 3, 2, 8, width, buffer);
+        DCFlushRange(data, width * height);
+        break;
+    case GX_TF_IA8:
+    case GX_TF_RGB565:
+    case GX_TF_RGB5A3:
+        fn_800C0BF8(data, width, height, 2, 2, 8, width << 1, buffer);
+        DCFlushRange(data, width * height << 1);
+        break;
+    case GX_TF_RGBA8:
+    case GX_TF_Z24X8: {
+        unsigned char* pixels = data;
+        for (unsigned int y = 0; y < height >> 2; y++) {
+            unsigned char* start = pixels;
+            for (unsigned int x = 0; x < width >> 2; x++) {
+                unsigned char* destination = &buffer[x * 16];
+                for (int line = 0; line < 4; line++) {
+                    for (int i = 0; i < 4; i++) {
+                        destination[i * 4] = pixels[i * 2];
+                        destination[i * 4 + 1] = pixels[i * 2 + 1];
+                        destination[i * 4 + 2] = pixels[i * 2 + 32];
+                        destination[i * 4 + 3] = pixels[i * 2 + 33];
+                    }
+                    pixels += 8;
+                    destination += width * 4;
+                }
+                pixels += 32;
+            }
+            memcpy(start, buffer, width << 4);
+        }
+        DCFlushRange(data, width * height << 2);
+        break;
+    }
+    }
+    return 1;
+}
+
+Scene* RenderManager::fn_800C122C(Sphere sphere) const {
+    if (mSceneCallback) {
+        Scene* scene = mSceneCallback(sphere, mUnk314);
+        if (scene != 0) {
+            return scene;
+        }
+    }
+    return mScene;
+}
+
+Scene* RenderManager::fn_800C1424() const {
+    Sphere sphere(mUnk54964 != 0 ? mCamera.mPosition : mCamera.mTarget, 1.0f);
+    return fn_800C122C(sphere);
+}
+
+void RenderManager::AddResolveTexture(Texture* texture, int layer) {
+    ResolveTexture resolve = {texture, layer};
+    mResolveTextures.push_back(resolve);
+}
+
+float RenderManager::fn_800C169C(const Vector3& position) const {
+    if (mLayers[0] != 0) {
+        return static_cast<LayerOcclusionCPU*>(mLayers[0])->fn_800B6218(position);
+    }
+    return 0.0f;
+}
+
+Scene* RenderManager::fn_800C16B4() const {
+    return sMainScene;
+}
+
+void RenderManager::fn_800C16BC() {}
+
+}  // namespace atn

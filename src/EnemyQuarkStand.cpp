@@ -66,7 +66,6 @@ void fn_80276AE4(atn::EffectManager* manager, const atn::EfpFile& efp, const atn
 atn::Keyboard* fn_802A49BC();
 int fn_802A4968(atn::Keyboard* keyboard, int port, int code);  // is the key down since this frame
 
-void fn_800CF45C(atn::SoundManager* manager, int frame, int a);
 void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
 void fn_803EAF60(GameVoice* voice, int a);
 void fn_803EBAC8(GameVoice* voice, int a, int b);
@@ -1289,7 +1288,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
                         fn_803E3384(GameUI::instance_);
                     }
                     if (atn::SoundManager::instance_ != 0) {
-                        fn_800CF45C(atn::SoundManager::instance_, 90, 0);
+                        atn::SoundManager::instance_->StopAll(90, 0);
                     }
                     if (GameVoice::instance_ != 0) {
                         fn_803EBAC8(GameVoice::instance_, 15, 0);
@@ -1688,7 +1687,7 @@ boost::function<void()> EnemyQuarkStand::GetSpecialWallSlashFunc(CharaTask* char
         chara->mPrevSkill = chara->mSkill;
         chara->mSkill = skill;
         if (atn::SoundManager::instance_ != 0) {
-            fn_800CF45C(atn::SoundManager::instance_, 90, 0);
+            atn::SoundManager::instance_->StopAll(90, 0);
         }
         if (GameVoice::instance_ != 0) {
             fn_803EBAC8(GameVoice::instance_, 15, 0);

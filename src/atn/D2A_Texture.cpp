@@ -1,16 +1,45 @@
 #include "atn/D2A_Texture.h"
-#include "atn/ParseFormula.h"
 
-extern "C" void fn_801FE99C(atn::D2ADataList* list, atn::D2ATexturePart* part);
+#include "atn/D2A_Data.h"
+#include "atn/DrawHelper.h"
+#include "atn/File.h"
+#include "atn/ParseFormula.h"
+#include "std/basic_string.h"
+
+#include <stdio.h>
+#include <string.h>
+
+extern "C" char* strrchr(const char* str, int ch);
 
 namespace atn {
 
+D2A_Texture::D2A_Texture(D2A_Data* data, int index) : D2A_Common(data, index) {
+    char name[32];
+    mField08 = 0;
+
+    sprintf(name, "uv%04d\0", index);
+    mUv.mCrc = crc32(name);
+    mUv.mKeys[0].SetKeyValue(0, 0.0f, 1);
+    mUv.mKeys[1].SetKeyValue(0, 0.0f, 1);
+    mUv.mKeys[2].SetKeyValue(0, 1.0f, 1);
+    mUv.mKeys[3].SetKeyValue(0, 1.0f, 1);
+    mUv.Update(0);
+
+    sprintf(name, "mask_uv%04d\0", index);
+    mMaskUv.mCrc = crc32(name);
+    mMaskUv.mKeys[0].SetKeyValue(0, 0.0f, 1);
+    mMaskUv.mKeys[1].SetKeyValue(0, 0.0f, 1);
+    mMaskUv.mKeys[2].SetKeyValue(0, 1.0f, 1);
+    mMaskUv.mKeys[3].SetKeyValue(0, 1.0f, 1);
+    mMaskUv.Update(0);
+}
+
 D2A_Texture::~D2A_Texture() {
-    mMaterial194.fn_800D58A4();
-    mMaterial1C4.fn_800D58A4();
+    mTexture.fn_800D58A4();
+    mMask.fn_800D58A4();
     if (mData != 0) {
-        fn_801FE99C(&mData->mList10, &mPart12C);
-        fn_801FE99C(&mData->mList10, &mPart160);
+        mData->mVars.fn_801FE99C(&mUv);
+        mData->mVars.fn_801FE99C(&mMaskUv);
     }
 }
 
@@ -19,52 +48,642 @@ void D2A_Texture::Slot1() {
     if (mData == 0) {
         return;
     }
-    mData->mVec28.push_back(&mPart12C);
-    mData->mVec28.push_back(&mPart160);
+    mData->mVars.AddVariable(&mUv);
+    mData->mVars.AddVariable(&mMaskUv);
 }
 
-void D2A_Texture::Slot2() {
-}
+void D2A_Texture::Slot3() {}
 
-void D2A_Texture::Slot3() {
+void D2A_Texture::GetRect(Vector4* uv, Vector4* maskUv) {
+    uv->x = mUv.mValues[0];
+    uv->y = mUv.mValues[1];
+    uv->z = mUv.mValues[2];
+    uv->w = mUv.mValues[3];
+    maskUv->x = mMaskUv.mValues[0];
+    maskUv->y = mMaskUv.mValues[1];
+    maskUv->z = mMaskUv.mValues[2];
+    maskUv->w = mMaskUv.mValues[3];
+    if (mUvFormulas[0].mCode != 0) uv->x = ParseFormula::Calculate(mUvFormulas[0].mCode, uv->x);
+    if (mUvFormulas[1].mCode != 0) uv->y = ParseFormula::Calculate(mUvFormulas[1].mCode, uv->y);
+    if (mUvFormulas[2].mCode != 0) uv->z = ParseFormula::Calculate(mUvFormulas[2].mCode, uv->z);
+    if (mUvFormulas[3].mCode != 0) uv->w = ParseFormula::Calculate(mUvFormulas[3].mCode, uv->w);
+    if (mMaskUvFormulas[0].mCode != 0) maskUv->x = ParseFormula::Calculate(mMaskUvFormulas[0].mCode, maskUv->x);
+    if (mMaskUvFormulas[1].mCode != 0) maskUv->y = ParseFormula::Calculate(mMaskUvFormulas[1].mCode, maskUv->y);
+    if (mMaskUvFormulas[2].mCode != 0) maskUv->z = ParseFormula::Calculate(mMaskUvFormulas[2].mCode, maskUv->z);
+    if (mMaskUvFormulas[3].mCode != 0) maskUv->w = ParseFormula::Calculate(mMaskUvFormulas[3].mCode, maskUv->w);
 }
 
 void D2A_Texture::Draw() {
+    if (!CheckRange()) {
+        return;
+    }
+    if (mTexture.IsLoading() != 0) {
+        return;
+    }
+    if ((mField10 & 8) == 8 && mMask.IsLoading() != 0) {
+        return;
+    }
+
+    D2ARect rect;
+    D2AOutTransform transform;
+    Color color;
+    Vector4 uv;
+    Vector4 maskUv;
+    D2AParam param;
+    fn_801ED928(&rect, &color, &param, &transform);
+    GetRect(&uv, &maskUv);
+    Color shadowColor = transform.mColor;
+    if (mData->mTextureCallback != 0) {
+        if (mMode0E == 0) {
+            mData->mTextureCallback(this, &color, 0);
+        } else {
+            mData->mTextureCallback(this, &color, &shadowColor);
+        }
+    }
+    if (color.a <= 0.0f) {
+        return;
+    }
+    shadowColor.a = shadowColor.a * color.a;
+    unsigned int argb = color.ToArgb();
+    unsigned int shadowArgb = shadowColor.ToArgb();
+    Texture* white = &DrawHelper::instance_->mWhite;
+
+    if ((mField10 & 1) != 1) {
+        if ((mField10 & 8) != 8) {
+            if (param.mField04 >= 0) {
+                DrawHelper::instance_->fn_8005E3E4(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
+                                                   rect.mField0C, uv.x, uv.y, uv.z, uv.w, argb, &mTexture, param.mField04,
+                                                   1);
+                if (mMode0E == 1) {
+                    DrawHelper::instance_->fn_8005E3E4(rect.mField00 + transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white,
+                                                       param.mField04, 1);
+                } else if (mMode0E == 2) {
+                    DrawHelper::instance_->fn_8005E3E4(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       shadowArgb, white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005E3E4(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       shadowArgb, white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005E3E4(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       shadowArgb, white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005E3E4(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       shadowArgb, white, param.mField04, 1);
+                } else if (mMode0E == 3) {
+                    DrawHelper::instance_->fn_8005E3E4(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       shadowArgb, white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005E3E4(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       shadowArgb, white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005E3E4(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       shadowArgb, white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005E3E4(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       shadowArgb, white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005E3E4(rect.mField00 + transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white,
+                                                       param.mField04, 1);
+                    DrawHelper::instance_->fn_8005E3E4(rect.mField00 + transform.mField00, rect.mField04 -
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white,
+                                                       param.mField04, 1);
+                    DrawHelper::instance_->fn_8005E3E4(rect.mField00 - transform.mField00, rect.mField04 -
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white,
+                                                       param.mField04, 1);
+                    DrawHelper::instance_->fn_8005E3E4(rect.mField00 - transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white,
+                                                       param.mField04, 1);
+                }
+            } else {
+                DrawHelper::instance_->DrawD2MonoUV(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
+                                                    rect.mField0C, uv.x, uv.y, uv.z, uv.w, argb, &mTexture);
+                if (mMode0E == 1) {
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 + transform.mField00, rect.mField04 +
+                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                        rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
+                } else if (mMode0E == 2) {
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
+                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                        shadowArgb, white);
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
+                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                        shadowArgb, white);
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
+                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                        shadowArgb, white);
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
+                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                        shadowArgb, white);
+                } else if (mMode0E == 3) {
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
+                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                        shadowArgb, white);
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
+                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                        shadowArgb, white);
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
+                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                        shadowArgb, white);
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
+                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                        shadowArgb, white);
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 + transform.mField00, rect.mField04 +
+                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                        rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 + transform.mField00, rect.mField04 -
+                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                        rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 - transform.mField00, rect.mField04 -
+                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                        rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 - transform.mField00, rect.mField04 +
+                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                        rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
+                }
+            }
+        } else {
+            if (param.mField04 >= 0) {
+                DrawHelper::instance_->fn_8005E838(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
+                                                   rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                   maskUv.w, argb, &mTexture, &mMask, param.mField04);
+                if (mMode0E == 1) {
+                    DrawHelper::instance_->fn_8005E838(rect.mField00 + transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                       maskUv.w, shadowArgb, white, &mMask, param.mField04);
+                } else if (mMode0E == 2) {
+                    DrawHelper::instance_->fn_8005E838(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
+                                                       param.mField04);
+                    DrawHelper::instance_->fn_8005E838(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
+                                                       param.mField04);
+                    DrawHelper::instance_->fn_8005E838(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
+                                                       param.mField04);
+                    DrawHelper::instance_->fn_8005E838(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
+                                                       param.mField04);
+                } else if (mMode0E == 3) {
+                    DrawHelper::instance_->fn_8005E838(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
+                                                       param.mField04);
+                    DrawHelper::instance_->fn_8005E838(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
+                                                       param.mField04);
+                    DrawHelper::instance_->fn_8005E838(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
+                                                       param.mField04);
+                    DrawHelper::instance_->fn_8005E838(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
+                                                       param.mField04);
+                    DrawHelper::instance_->fn_8005E838(rect.mField00 + transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                       maskUv.w, shadowArgb, white, &mMask, param.mField04);
+                    DrawHelper::instance_->fn_8005E838(rect.mField00 + transform.mField00, rect.mField04 -
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                       maskUv.w, shadowArgb, white, &mMask, param.mField04);
+                    DrawHelper::instance_->fn_8005E838(rect.mField00 - transform.mField00, rect.mField04 -
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                       maskUv.w, shadowArgb, white, &mMask, param.mField04);
+                    DrawHelper::instance_->fn_8005E838(rect.mField00 - transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                       maskUv.w, shadowArgb, white, &mMask, param.mField04);
+                }
+            } else {
+                DrawHelper::instance_->fn_8005FD80(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
+                                                   rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                   maskUv.w, argb, &mTexture, &mMask);
+                if (mMode0E == 1) {
+                    DrawHelper::instance_->fn_8005FD80(rect.mField00 + transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                       maskUv.w, shadowArgb, white, &mMask);
+                } else if (mMode0E == 2) {
+                    DrawHelper::instance_->fn_8005FD80(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_8005FD80(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_8005FD80(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_8005FD80(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
+                } else if (mMode0E == 3) {
+                    DrawHelper::instance_->fn_8005FD80(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_8005FD80(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_8005FD80(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_8005FD80(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                       maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_8005FD80(rect.mField00 + transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                       maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_8005FD80(rect.mField00 + transform.mField00, rect.mField04 -
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                       maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_8005FD80(rect.mField00 - transform.mField00, rect.mField04 -
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                       maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_8005FD80(rect.mField00 - transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                       maskUv.w, shadowArgb, white, &mMask);
+                }
+            }
+        }
+    } else {
+        if ((mField10 & 8) != 8) {
+            if (param.mField04 >= 0) {
+                DrawHelper::instance_->fn_8005EEA0(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
+                                                   rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00, uv.x,
+                                                   uv.y, uv.z, uv.w, argb, &mTexture, param.mField04, 1);
+                if (mMode0E == 1) {
+                    DrawHelper::instance_->fn_8005EEA0(rect.mField00 + transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mField04, 1);
+                } else if (mMode0E == 2) {
+                    DrawHelper::instance_->fn_8005EEA0(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005EEA0(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005EEA0(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005EEA0(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       white, param.mField04, 1);
+                } else if (mMode0E == 3) {
+                    DrawHelper::instance_->fn_8005EEA0(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005EEA0(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005EEA0(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005EEA0(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005EEA0(rect.mField00 + transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005EEA0(rect.mField00 + transform.mField00, rect.mField04 -
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005EEA0(rect.mField00 - transform.mField00, rect.mField04 -
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mField04, 1);
+                    DrawHelper::instance_->fn_8005EEA0(rect.mField00 - transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mField04, 1);
+                }
+            } else {
+                DrawHelper::instance_->fn_800602E8(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
+                                                   rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00, uv.x,
+                                                   uv.y, uv.z, uv.w, argb, &mTexture);
+                if (mMode0E == 1) {
+                    DrawHelper::instance_->fn_800602E8(rect.mField00 + transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
+                } else if (mMode0E == 2) {
+                    DrawHelper::instance_->fn_800602E8(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       white);
+                    DrawHelper::instance_->fn_800602E8(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       white);
+                    DrawHelper::instance_->fn_800602E8(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       white);
+                    DrawHelper::instance_->fn_800602E8(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       white);
+                } else if (mMode0E == 3) {
+                    DrawHelper::instance_->fn_800602E8(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       white);
+                    DrawHelper::instance_->fn_800602E8(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       white);
+                    DrawHelper::instance_->fn_800602E8(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       white);
+                    DrawHelper::instance_->fn_800602E8(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       white);
+                    DrawHelper::instance_->fn_800602E8(rect.mField00 + transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
+                    DrawHelper::instance_->fn_800602E8(rect.mField00 + transform.mField00, rect.mField04 -
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
+                    DrawHelper::instance_->fn_800602E8(rect.mField00 - transform.mField00, rect.mField04 -
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
+                    DrawHelper::instance_->fn_800602E8(rect.mField00 - transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
+                }
+            }
+        } else {
+            if (param.mField04 >= 0) {
+                DrawHelper::instance_->fn_8005F36C(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
+                                                   rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00, uv.x,
+                                                   uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w, argb,
+                                                   &mTexture, &mMask, param.mField04);
+                if (mMode0E == 1) {
+                    DrawHelper::instance_->fn_8005F36C(rect.mField00 + transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
+                                                       shadowArgb, white, &mMask, param.mField04);
+                } else if (mMode0E == 2) {
+                    DrawHelper::instance_->fn_8005F36C(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
+                                                       param.mField04);
+                    DrawHelper::instance_->fn_8005F36C(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
+                                                       param.mField04);
+                    DrawHelper::instance_->fn_8005F36C(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
+                                                       param.mField04);
+                    DrawHelper::instance_->fn_8005F36C(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
+                                                       param.mField04);
+                } else if (mMode0E == 3) {
+                    DrawHelper::instance_->fn_8005F36C(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
+                                                       param.mField04);
+                    DrawHelper::instance_->fn_8005F36C(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
+                                                       param.mField04);
+                    DrawHelper::instance_->fn_8005F36C(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
+                                                       param.mField04);
+                    DrawHelper::instance_->fn_8005F36C(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
+                                                       param.mField04);
+                    DrawHelper::instance_->fn_8005F36C(rect.mField00 + transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
+                                                       shadowArgb, white, &mMask, param.mField04);
+                    DrawHelper::instance_->fn_8005F36C(rect.mField00 + transform.mField00, rect.mField04 -
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
+                                                       shadowArgb, white, &mMask, param.mField04);
+                    DrawHelper::instance_->fn_8005F36C(rect.mField00 - transform.mField00, rect.mField04 -
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
+                                                       shadowArgb, white, &mMask, param.mField04);
+                    DrawHelper::instance_->fn_8005F36C(rect.mField00 - transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
+                                                       shadowArgb, white, &mMask, param.mField04);
+                }
+            } else {
+                DrawHelper::instance_->fn_800607C0(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
+                                                   rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00, uv.x,
+                                                   uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w, argb,
+                                                   &mTexture, &mMask);
+                if (mMode0E == 1) {
+                    DrawHelper::instance_->fn_800607C0(rect.mField00 + transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
+                                                       shadowArgb, white, &mMask);
+                } else if (mMode0E == 2) {
+                    DrawHelper::instance_->fn_800607C0(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_800607C0(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_800607C0(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_800607C0(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
+                } else if (mMode0E == 3) {
+                    DrawHelper::instance_->fn_800607C0(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_800607C0(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_800607C0(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_800607C0(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
+                                                       rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
+                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_800607C0(rect.mField00 + transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
+                                                       shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_800607C0(rect.mField00 + transform.mField00, rect.mField04 -
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
+                                                       shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_800607C0(rect.mField00 - transform.mField00, rect.mField04 -
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
+                                                       shadowArgb, white, &mMask);
+                    DrawHelper::instance_->fn_800607C0(rect.mField00 - transform.mField00, rect.mField04 +
+                                                       transform.mField04, 0.001f + rect.mField10, rect.mField08,
+                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
+                                                       shadowArgb, white, &mMask);
+                }
+            }
+        }
+    }
 }
 
-void D2A_Texture::GetRect(D2ARect* rect, Vector4* uv) {
-    rect->mField00 = mPart12C.mField24;
-    rect->mField04 = mPart12C.mField28;
-    rect->mField08 = mPart12C.mField2C;
-    rect->mField0C = mPart12C.mField30;
-    uv->x = mPart160.mField24;
-    uv->y = mPart160.mField28;
-    uv->z = mPart160.mField2C;
-    uv->w = mPart160.mField30;
-    if (mFormulas[0] != 0) rect->mField00 = ParseFormula::Calculate(mFormulas[0], rect->mField00);
-    if (mFormulas[1] != 0) rect->mField04 = ParseFormula::Calculate(mFormulas[1], rect->mField04);
-    if (mFormulas[2] != 0) rect->mField08 = ParseFormula::Calculate(mFormulas[2], rect->mField08);
-    if (mFormulas[3] != 0) rect->mField0C = ParseFormula::Calculate(mFormulas[3], rect->mField0C);
-    if (mFormulas[4] != 0) uv->x = ParseFormula::Calculate(mFormulas[4], uv->x);
-    if (mFormulas[5] != 0) uv->y = ParseFormula::Calculate(mFormulas[5], uv->y);
-    if (mFormulas[6] != 0) uv->z = ParseFormula::Calculate(mFormulas[6], uv->z);
-    if (mFormulas[7] != 0) uv->w = ParseFormula::Calculate(mFormulas[7], uv->w);
-}
+void D2A_Texture::Slot2() {}
 
 int D2A_Texture::Slot5() {
-    if (mMaterial194.IsLoading() != 0) {
+    if (mTexture.IsLoading() != 0) {
         return 1;
     }
     if ((mField10 & 8) == 8) {
-        if (mMaterial1C4.IsLoading() != 0) {
+        if (mMask.IsLoading() != 0) {
             return 1;
         }
     }
     return 0;
 }
 
+int D2A_Texture::fn_801FD5A0(const char* file, int load) {
+    char path[256];
+    char directory[256];
+    char name[64];
+    strcpy(path, file);
+    char* separator = strrchr(path, '\\');
+    if (separator == 0) {
+        separator = strrchr(path, '/');
+    }
+    if (separator != 0) {
+        strcpy(name, separator + 1);
+        separator[1] = '\0';
+        strcpy(directory, path);
+
+        std::string text(name);
+        text = FileGetLeaf(text);
+        text = FileGetNameWithoutExtension(text);
+        int length = text.size();
+        if (length >= 3 && text.substr(length - 3, length) == "_jp") {
+            text.replace(length - 3, length - 1, "_xx");
+        }
+        text += ".texture";
+        strcpy(name, text.c_str());
+    }
+    if (load == 0) {
+        return 1;
+    }
+    mTexture.fn_800D58A4();
+    if (name[0] == '\0') {
+        mTexture.LoadRequest("/common/sys_white.texture");
+    } else {
+        mTexture.LoadRequest(name);
+    }
+    mTexture.mUnk2D = 1;
+    mTexture.mUnk2E = 1;
+    return 1;
+}
+
+int D2A_Texture::fn_801FDA20(const char* file, int load) {
+    if (file[0] == '\0') {
+        return 0;
+    }
+    char path[256];
+    char directory[256];
+    char name[64];
+    strcpy(path, file);
+    char* separator = strrchr(path, '\\');
+    if (separator == 0) {
+        separator = strrchr(path, '/');
+    }
+    if (separator != 0) {
+        strcpy(name, separator + 1);
+        separator[1] = '\0';
+        strcpy(directory, path);
+
+        std::string text(name);
+        text = FileGetLeaf(text);
+        text = FileGetNameWithoutExtension(text);
+        int length = text.size();
+        if (length >= 3 && text.substr(length - 3, length) == "_jp") {
+            text.replace(length - 3, length - 1, "_xx");
+        }
+        text += ".texture";
+        strcpy(name, text.c_str());
+    }
+    if (load == 0) {
+        return 1;
+    }
+    mMask.fn_800D58A4();
+    mMask.LoadRequest(name);
+    mMask.mUnk2D = 1;
+    mMask.mUnk2E = 1;
+    return 1;
+}
+
 void D2A_Texture::Slot6() {
     Noop();
 }
 
-} // namespace atn
+}  // namespace atn

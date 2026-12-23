@@ -99,7 +99,6 @@ void fn_800638B0(atn::DrawHelper* helper, const atn::Vector3& end, const atn::Ve
                  unsigned int color);
 int fn_80435CBC(GimmickCommon* gimmick);
 int fn_8043A530(GimmickCommon* gimmick);
-void fn_800C7F08(atn::SoundManager::Listener* listener, const atn::Vector3& position, const atn::Vector3& rotation);
 const db::TreasureBoxParam* fn_8021ECD0(int no);
 void fn_8047E5DC(Event::Manager* manager, int no);
 int fn_8047F268(Event::Manager* manager, int no);
@@ -372,7 +371,7 @@ bool GameScene::Query() {
             atn::Vector3 listenerPosition = position;
             atn::Vector3 listenerRotation = rotation;
             listenerPosition.y += 1.0f;
-            fn_800C7F08(&atn::SoundManager::instance_->mListener, listenerPosition, listenerRotation);
+            atn::SoundManager::instance_->mListener.fn_800C7F08(listenerPosition, listenerRotation);
             if (TownTask::instance_ != 0) {
                 fn_80470528(&mUnk998[5]);
             }

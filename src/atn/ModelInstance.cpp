@@ -5,8 +5,6 @@
 
 extern "C" {
 extern atn::Matrix3x4* lbl_8087EF40;
-int fn_800C0A50(atn::RenderManager* pParam, atn::AABB* pBox);
-atn::Scene* fn_800C122C(atn::RenderManager* pParam, atn::Sphere sphere);
 void fn_8009F4AC(atn::ModelInstance* pInstance, atn::ModelBase* pModel);
 }  // extern "C"
 
@@ -59,7 +57,7 @@ void ModelInstance::VFunc04(RenderManager* pParam) {
     if (mEntry->mModel.mLoadStep == 8) {
         if (mFlag.mBit7 != 0) {
             if (atn::RenderConfig::instance_->mUnk1D0 != 0) {
-                mFlag.mBit7 = fn_800C0A50(pParam, &mAABB) & 1;
+                mFlag.mBit7 = pParam->fn_800C0A50(mAABB) & 1;
             }
         }
     }
@@ -103,7 +101,7 @@ void ModelInstance::Render(RenderManager* pParam) {
             }
             mPrevScene = pScene;
             if (mScene == 0) {
-                mScene = fn_800C122C(atn::RenderManager::instance_, mSphere);
+                mScene = atn::RenderManager::instance_->fn_800C122C(mSphere);
             }
             pModel->mScene = mScene;
         }

@@ -6,6 +6,8 @@ struct _GXTexObj;
 
 namespace atn {
 
+class Texture;
+
 // First argument of SetRenderState. The type name is in LastWorld_tools.rso; the enumerators are not known.
 enum StateType {
     STATE_TYPE_3 = 3,
@@ -23,6 +25,12 @@ public:
     // Loads a texture unless it is already in that map. The name is unknown.
     void fn_800763FC(_GXTexObj* texture, int map);   // 0x800763FC
 
+    void fn_800761A8();                              // 0x800761A8: applies the states that have changed
+    void fn_80076A28(const unsigned int& zMode);     // 0x80076A28: sets the states 8 to 10 at once
+    void fn_8007192C();                              // 0x8007192C: begins a frame, clears it with mClearColor
+    void fn_80071D80(Texture* texture);              // 0x80071D80: copies the frame buffer to a texture
+    void fn_80071AFC();                              // 0x80071AFC: ends a frame
+
     // Weak functions in the game: small functions inline them, large ones call them. The names are descriptive.
     static GraphicsDevice* GetInstance() { return instance_; }            // 0x803D71C4
     int GetWidth() const { return mWidth; }                               // 0x804A9E84
@@ -33,9 +41,13 @@ public:
     static GraphicsDevice* instance_;  // 0x8087EEE0
 
     unsigned char mUnk00[0x3C];  // +0x00: unknown
+
     int mWidth;                  // +0x3C: size of the frame buffer (0x8049D974)
     int mHeight;                 // +0x40
-    int mUnk44;                  // +0x44, not 0 on a 16:9 screen (0x804A5E40)
+    int mIsWide;                 // +0x44: 16:9 picture (0x800BE0A0, 0x804A5E40), the name is descriptive
+    unsigned int mClearColor;    // +0x48: 0xAARRGGBB (0x800BE3E0)
+    unsigned char mUnk4C[0x84];  // +0x4C: unknown
+    unsigned int mZMode;         // +0xD0: render states 8 to 10 (0x800BFCB4)
 };
 
 }  // namespace atn

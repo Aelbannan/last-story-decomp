@@ -45,6 +45,13 @@ public:
     DLAllocator mUnk168;           // +0x168, "MEMDBG", the spare heap
 };
 
+// Sets the two values for the time it exists. Used in 0x800BD9C0; the name is descriptive.
+class MemoryScope {
+public:
+    MemoryScope(int a, int align);  // 0x80083F50
+    ~MemoryScope();                 // 0x80084110
+};
+
 }  // namespace atn
 
 #endif  // ATN_MEMORYMANAGER_H

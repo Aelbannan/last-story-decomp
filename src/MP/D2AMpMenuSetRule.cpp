@@ -32,7 +32,6 @@ inline atn::Pad* GetMenuPad() {
 
 extern "C" {
 // Task and layout helpers
-std::wstring fn_800A4450(atn::d2a::VarString* var, int frame, int index);
 // GetFontSizeUnicode__Q23atn4FontFfPCwbif
 
 // Input (repeat and press) and menu sounds
@@ -102,7 +101,7 @@ bool D2AMpMenuSetRule::Query() {
         PlaceRuleLists();
         atn::d2a::VarString* var = mInfoBack->mData.mVars.GetVariableString("string0007(1)");
         if (var != 0) {
-            float width = atn::Font::instance_->GetFontSizeUnicode(16.0f, fn_800A4450(var, 0, 0).c_str(), true, 1, 0.0f);
+            float width = atn::Font::instance_->GetFontSizeUnicode(16.0f, var->GetValue(0, 0).c_str(), true, 1, 0.0f);
             mInfoBack->mData.mVars.SetVariablePos("pos0017", 590.0f - width, 0);
         }
         mState = 5;

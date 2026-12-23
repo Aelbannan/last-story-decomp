@@ -10,12 +10,11 @@
 extern "C" {
 extern float lbl_8088120C;
 extern float lbl_80881210;  // 0.25f  // 255.0f
-void fn_800BFB70(atn::RenderManager* manager);
 }
 
 namespace atn {
-static inline GXColor MakeColor(unsigned char a, unsigned char b, unsigned char g,
-                                unsigned char r) {
+static inline GXColor MakeGXColor(unsigned char a, unsigned char b, unsigned char g,
+                                  unsigned char r) {
     GXColor color;
     color.r = r;
     color.g = g;
@@ -24,8 +23,8 @@ static inline GXColor MakeColor(unsigned char a, unsigned char b, unsigned char 
     return color;
 }
 
-static inline GXColor MakeColorARGB(unsigned char a, unsigned char r, unsigned char g,
-                                    unsigned char b) {
+static inline GXColor MakeGXColorARGB(unsigned char a, unsigned char r, unsigned char g,
+                                      unsigned char b) {
     GXColor color;
     color.r = r;
     color.g = g;
@@ -49,7 +48,7 @@ void TextureCompositeCopy::Execute() {
     atn::GraphicsDevice::instance_->fn_800763FC(mTexture, 0);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTevKColor(
-        GX_KCOLOR0, MakeColor((unsigned char)(int)(lbl_8088120C * mColorA),
+        GX_KCOLOR0, MakeGXColor((unsigned char)(int)(lbl_8088120C * mColorA),
                         (unsigned char)(int)(lbl_8088120C * mColorB),
                         (unsigned char)(int)(lbl_8088120C * mColorG),
                         (unsigned char)(int)(lbl_8088120C * mColorR)));
@@ -63,7 +62,7 @@ void TextureCompositeCopy::Execute() {
     GXSetTevDirect(GX_TEVSTAGE0);
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
-    fn_800BFB70(atn::RenderManager::instance_);
+    atn::RenderManager::instance_->fn_800BFB70();
 }
 TextureCompositeCopyAlpha::~TextureCompositeCopyAlpha() {}
 
@@ -76,7 +75,7 @@ void TextureCompositeCopyAlpha::Execute() {
     atn::GraphicsDevice::instance_->fn_800763FC(mTexture, 0);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTevKColor(
-        GX_KCOLOR0, MakeColor((unsigned char)(int)(lbl_8088120C * mColorA),
+        GX_KCOLOR0, MakeGXColor((unsigned char)(int)(lbl_8088120C * mColorA),
                         (unsigned char)(int)(lbl_8088120C * mColorB),
                         (unsigned char)(int)(lbl_8088120C * mColorG),
                         (unsigned char)(int)(lbl_8088120C * mColorR)));
@@ -90,7 +89,7 @@ void TextureCompositeCopyAlpha::Execute() {
     GXSetTevDirect(GX_TEVSTAGE0);
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
-    fn_800BFB70(atn::RenderManager::instance_);
+    atn::RenderManager::instance_->fn_800BFB70();
     GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
 }
 TextureCompositeMaskIntensitySingle::~TextureCompositeMaskIntensitySingle() {}
@@ -112,13 +111,13 @@ void TextureCompositeMaskIntensitySingle::Execute() {
     maskColor[1] = mMaskColorG * lbl_80881210;
     maskColor[0] = mMaskColorR * lbl_80881210;
     GXSetTevKColor(
-        GX_KCOLOR0, MakeColorARGB(
+        GX_KCOLOR0, MakeGXColorARGB(
                (unsigned char)(int)(lbl_8088120C * maskColor[3]),
                (unsigned char)(int)(lbl_8088120C * maskColor[0]),
                (unsigned char)(int)(lbl_8088120C * maskColor[1]),
                (unsigned char)(int)(lbl_8088120C * maskColor[2])));
     GXSetTevKColor(
-        GX_KCOLOR1, MakeColor((unsigned char)(int)(lbl_8088120C * mIntensityColorA),
+        GX_KCOLOR1, MakeGXColor((unsigned char)(int)(lbl_8088120C * mIntensityColorA),
                         (unsigned char)(int)(lbl_8088120C * mIntensityColorB),
                         (unsigned char)(int)(lbl_8088120C * mIntensityColorG),
                         (unsigned char)(int)(lbl_8088120C * mIntensityColorR)));
@@ -170,7 +169,7 @@ void TextureCompositeMaskIntensitySingle::Execute() {
     GXSetTevDirect(GX_TEVSTAGE4);
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
-    fn_800BFB70(atn::RenderManager::instance_);
+    atn::RenderManager::instance_->fn_800BFB70();
 }
 
 int TextureComposite::VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum,

@@ -15,7 +15,6 @@ struct HomeButtonMenuHandle {
 extern "C" void fn_804410C0(HomeButtonMenuSub*, HomeButtonMenuField*, HomeButtonMenuField*);
 extern "C" void fn_804413D4(HomeButtonMenu*);
 extern "C" void fn_80440994(HomeButtonMenu*);
-extern "C" void fn_800CF7DC(atn::SoundManager*, int, int, int);
 extern "C" void fn_8004A2CC(atn::AudioDevice*, int, int, int);
 extern "C" void fn_80441170(int*);
 extern "C" int fn_804411DC(int*);
@@ -49,7 +48,7 @@ extern "C" void fn_8044073C(HomeButtonMenu* menu) {
                 }
                 if (ready == 0) {
                     menu->mField04.mField80 = 1;
-                    fn_800CF7DC(atn::SoundManager::instance_, 1, 1, 9);
+                    atn::SoundManager::instance_->SetPauseAll(1, 1, 9);
                     fn_8004A2CC(atn::AudioDevice::GetInstance(), 1, 1, 8);
                     fn_80441170(&menu->mField04.mField40);
                     fn_800DF0F0(atn::WiiPad::instance_, 1);
@@ -83,7 +82,7 @@ extern "C" void fn_8044073C(HomeButtonMenu* menu) {
                 menu->mField04.mField80 = 2;
                 break;
             default:
-                fn_800CF7DC(atn::SoundManager::instance_, 0, 1, 9);
+                atn::SoundManager::instance_->SetPauseAll(0, 1, 9);
                 fn_8004A2CC(atn::AudioDevice::GetInstance(), 0, 1, 0);
                 fn_800DF0F0(atn::WiiPad::instance_, 0);
                 atn::WiiPad::instance_->mUnk40E0 = 1;

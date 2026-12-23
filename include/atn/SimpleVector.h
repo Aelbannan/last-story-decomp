@@ -38,9 +38,9 @@ public:
     }
 
     // Both are inlined in atn::D2A_Texture and atn::D2A_Message (0x801F9F00); the names follow the standard library.
-    void reserve(unsigned int capacity) {
+    void reserve(unsigned int capacity, MemoryTag tag = MEMORY_TAG_0) {
         if (mCapacity <= capacity) {
-            T* data = new (MEMORY_TAG_0, "", "", 0) T[capacity];
+            T* data = new (tag, "", "", 0) T[capacity];
             if (mData != 0) {
                 unsigned int count = capacity > mSize ? mSize : capacity;
                 for (unsigned int i = 0; i < count; ++i) {
@@ -108,6 +108,27 @@ public:
             mSize -= count;
         }
     }
+    // Both are inlined in atn::d2a::VarManager (0x801FE89C); remove is descriptive, erase follows the standard library.
+    void erase(T* position) {
+        if (position == end()) {
+            return;
+        }
+        for (unsigned int i = position - begin(); i < mSize - 1; i++) {
+            mData[i] = mData[i + 1];
+        }
+        mSize--;
+    }
+    void remove(const T& value) {
+        for (T* it = begin(); it != end(); ++it) {
+            if (*it == value) {
+                erase(it);
+                return;
+            }
+        }
+    }
+
+    // Keeps the memory. Inlined in 0x800BDBC8; the name is descriptive.
+    void erase_all() { mSize = 0; }
 
     T& operator[](int index) { return mData[index]; }
     const T& operator[](int index) const { return mData[index]; }

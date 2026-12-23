@@ -20,6 +20,8 @@ public:
     GXColor mUnk18;              // +0x18
     GXColor mUnk1C;              // +0x1C, third color of 0x80094958
     GXColor mUnk20;              // +0x20, second color of 0x80094958
+    unsigned char mUnk24[0x20];  // +0x24, unknown
+    int mUnk44;                  // +0x44, highest bits of the sort key (0x800BC438)
 };
 
 }  // namespace atn

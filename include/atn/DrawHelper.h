@@ -2,6 +2,7 @@
 #ifndef ATN_DRAWHELPER_H
 #define ATN_DRAWHELPER_H
 
+#include "atn/FrameAllocator.h"
 #include "atn/Texture.h"
 #include "atn/Vector2.h"
 #include "atn/Vector3.h"
@@ -56,6 +57,32 @@ public:
     void DrawD2Rect(float x, float y, float z, float w, float h, unsigned int color);  // 0x80060D58
     void DrawLine(const Vector3& start, const Vector3& end, float arg2, unsigned int color);  // 0x80063764
 
+    // All of these draw a part of a texture: position and size, then the place and size of the part. The command they
+    // queue tells them apart: ComDrawTextureMono has no colors, ComDrawTextureMask a second texture. The three values before the part are the center and the angle of a rotation, blend is the blend mode.
+    void fn_8005E3E4(float x, float y, float z, float w, float h, float u, float v, float uw, float vh,
+                     unsigned int color, Texture* texture, int blend, int arg12);  // 0x8005E3E4
+    void fn_8005E838(float x, float y, float z, float w, float h, float u, float v, float uw, float vh, float maskU,
+                     float maskV, float maskW, float maskH, unsigned int color, Texture* texture, Texture* mask,
+                     int blend);  // 0x8005E838
+    void fn_8005EEA0(float x, float y, float z, float w, float h, float centerX, float centerY, float angle, float u,
+                     float v, float uw, float vh, unsigned int color, Texture* texture, int blend,
+                     int arg15);  // 0x8005EEA0
+    void fn_8005F36C(float x, float y, float z, float w, float h, float centerX, float centerY, float angle, float u,
+                     float v, float uw, float vh, float maskU, float maskV, float maskW, float maskH,
+                     unsigned int color, Texture* texture, Texture* mask, int blend);  // 0x8005F36C
+    void DrawD2MonoUV(float x, float y, float z, float w, float h, float u, float v, float uw, float vh,
+                      unsigned int color, Texture* texture);  // 0x8005F90C
+    void fn_8005FD80(float x, float y, float z, float w, float h, float u, float v, float uw, float vh, float maskU,
+                     float maskV, float maskW, float maskH, unsigned int color, Texture* texture,
+                     Texture* mask);  // 0x8005FD80
+    void fn_800602E8(float x, float y, float z, float w, float h, float centerX, float centerY, float angle, float u,
+                     float v, float uw, float vh, unsigned int color, Texture* texture);  // 0x800602E8
+    void fn_800607C0(float x, float y, float z, float w, float h, float centerX, float centerY, float angle, float u,
+                     float v, float uw, float vh, float maskU, float maskV, float maskW, float maskH,
+                     unsigned int color, Texture* texture, Texture* mask);  // 0x800607C0
+
+    void fn_8006144C(float startX, float startY, float endX, float endY, float z, unsigned int color);  // 0x8006144C: line
+
     void fn_800629F0(const Vector3& center, const Vector3& size, float arg2, unsigned int color,
                      const Matrix3x4* matrix);  // 0x800629F0: box, turned by the matrix if there is one
 
@@ -86,8 +113,9 @@ public:
 
     static DrawHelper* instance_;  // 0x8087EEB0
 
-    unsigned char mUnk00[0x10];  // +0x00: unknown
-    Texture mUnk10;              // +0x10: drawn for plain areas (0x801EFB90, 0x804A894C)
+    unsigned char mUnk00[4];     // +0x00: unknown
+    FrameAllocator mCommands;    // +0x04: memory for the commands of one frame (0x8005DED8)
+    Texture mWhite;              // +0x10: name descriptive; used for shapes without a texture (0x801EFB90, 0x804A894C)
     unsigned char mUnk40[0x30];  // +0x40: unknown
     Texture mUnk70;              // +0x70
     int mUnkA0;                  // +0xA0: set by atn::D2A_Task::Draw while it draws

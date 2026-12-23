@@ -25,8 +25,6 @@ extern "C" {
 extern atn::Matrix3x4 lbl_807C7060;  // identity
 
 // Draw a texture, one with a mask, and the same two rotated around the center.
-void fn_8005E3E4(atn::DrawHelper* helper, unsigned int color, atn::Texture* texture, float x, float y, float z,
-                 float w, float h, float u, float v, float uWidth, float vHeight, int arg12, int arg13);
 void fn_8005E7F4(atn::DrawHelper* helper, unsigned int color, atn::Texture* texture, atn::Texture* mask, float x,
                  float y, float z, float w, float h, float u, float v, float uWidth, float vHeight);
 void fn_8005EDF0(atn::DrawHelper* helper, unsigned int color, atn::Texture* texture, float x, float y, float z,
@@ -41,8 +39,6 @@ void fn_80071D74(atn::GraphicsDevice* device, const atn::Matrix4x4& matrix);  //
 void fn_80071E04(atn::GraphicsDevice* device);                                // resets the render states
 void fn_800760BC(atn::GraphicsDevice* device, int x, int y, int width, int height);  // sets the scissor box
 void fn_800760D0(atn::GraphicsDevice* device);                                       // back to its default
-void fn_800BFB70(atn::RenderManager* manager);
-void fn_800C0508(atn::RenderManager* manager, int clear);  // copies the frame buffer into a texture
 unsigned char* fn_800A96AC(atn::PostFxManager* manager, int width, int height, int format);  // temporary buffer
 void fn_80093D98(atn::ModelBase* model, const char* materialName, int visible);
 void fn_80093E30(atn::ModelBase* model, unsigned int crc, int visible);
@@ -180,7 +176,7 @@ void MiniMapTask::Draw() {
     atn::Vector3 rotation(front.x, 0.0f, -front.z);
     atn::DirectionToRotation(rotation);
 
-    fn_8005EE38(atn::DrawHelper::instance_, 0xFF395A83, &atn::DrawHelper::instance_->mUnk10, &mPlayerTexture,
+    fn_8005EE38(atn::DrawHelper::instance_, 0xFF395A83, &atn::DrawHelper::instance_->mWhite, &mPlayerTexture,
                 mParam.mX + 0.5f * mParam.mWidth, mParam.mY + 0.5f * mParam.mHeight, 10.0f, 12.0f, 12.0f,
                 -(PlayerManager::instance_->GetHead()->mRotation.y - M_PI), 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f,
                 1.0f, 0);
@@ -216,11 +212,11 @@ void MiniMapTask::Draw() {
                             center.x + point.x, center.y + point.z, 10.0f, arrowSize * mIcons[i].mScale,
                             arrowSize * mIcons[i].mScale, arrowAngle, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0);
             } else {
-                fn_8005E3E4(atn::DrawHelper::instance_, mParam.mPointColor.ToArgb(), &mPointShine,
-                            center.x + point.x - 0.5f * pointShineSize * mIcons[i].mScale,
-                            center.y + point.z - 0.5f * pointShineSize * mIcons[i].mScale, 10.0f,
-                            pointShineSize * mIcons[i].mScale, pointShineSize * mIcons[i].mScale, 0.0f, 0.0f, 1.0f,
-                            1.0f, 1, 1);
+                atn::DrawHelper::instance_->fn_8005E3E4(center.x + point.x - 0.5f * pointShineSize * mIcons[i].mScale,
+                                                        center.y + point.z - 0.5f * pointShineSize * mIcons[i].mScale,
+                                                        10.0f, pointShineSize * mIcons[i].mScale,
+                                                        pointShineSize * mIcons[i].mScale, 0.0f, 0.0f, 1.0f, 1.0f,
+                                                        mParam.mPointColor.ToArgb(), &mPointShine, 1, 1);
                 fn_8005E7F4(atn::DrawHelper::instance_, mIcons[i].mColor.ToArgb(), &mPointTexture, &mPointMask,
                             center.x + point.x - 0.5f * pointSize * mIcons[i].mScale,
                             center.y + point.z - 0.5f * pointSize * mIcons[i].mScale, 10.0f,
@@ -282,11 +278,11 @@ void MiniMapTask::fn_804A9EB4() {
             point.z = (icon.mPosition.z + 70.0f) * scale;
             point.x = 0.5f * atn::GraphicsDevice::instance_->mWidth + point.x;
             point.z = 0.5f * atn::GraphicsDevice::instance_->mHeight + point.z;
-            fn_8005E3E4(atn::DrawHelper::instance_, mParam.mPointColor.ToArgb(), &mPointShine,
-                        point.x - 0.5f * mParam.mPointShineSize * icon.mScale,
-                        point.z - 0.5f * mParam.mPointShineSize * icon.mScale, 10.0f,
-                        mParam.mPointShineSize * icon.mScale, mParam.mPointShineSize * icon.mScale, 0.0f,
-                        0.0f, 1.0f, 1.0f, 1, 1);
+            atn::DrawHelper::instance_->fn_8005E3E4(point.x - 0.5f * mParam.mPointShineSize * icon.mScale,
+                                                    point.z - 0.5f * mParam.mPointShineSize * icon.mScale, 10.0f,
+                                                    mParam.mPointShineSize * icon.mScale,
+                                                    mParam.mPointShineSize * icon.mScale, 0.0f, 0.0f, 1.0f, 1.0f,
+                                                    mParam.mPointColor.ToArgb(), &mPointShine, 1, 1);
             fn_8005E7F4(atn::DrawHelper::instance_, icon.mColor.ToArgb(), &mPointTexture, &mPointMask,
                         point.x - 0.5f * mParam.mPointSize * icon.mScale,
                         point.z - 0.5f * mParam.mPointSize * icon.mScale, 10.0f,
@@ -432,7 +428,7 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
     int height = atn::GraphicsDevice::GetInstance()->GetHeight();
     atn::IRenderLayer* layer = atn::RenderManager::GetInstance()->GetLayer(0x10);
     int flags = layer->GetUnk0C();
-    fn_800C0508(pParam, 1);
+    pParam->fn_800C0508(1);
     fn_800760BC(atn::GraphicsDevice::GetInstance(), (width - 0x100) / 2, (height - 0x100) / 2, 0x100, 0x100);
     layer->SetUnk0C(flags & ~2);
     mModel.Render(pParam);
@@ -463,7 +459,7 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
     GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
     atn::GraphicsDevice::GetInstance()->fn_800763FC(pParam->fn_804ABF44().fn_804ABF40(), 0);
-    fn_800BFB70(pParam);
+    pParam->fn_800BFB70();
 
     atn::DrawHelper::TextureVertex vertices[4];
     float min = 0.0f;

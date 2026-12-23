@@ -53,6 +53,10 @@ public:
     const Light* GetLight(int index) const;  // 0x800C24B4: the same
     void fn_800C289C(const char* texture);   // 0x800C289C: loads the texture of mUnk078, null removes it
     void fn_800C2C20(const Plane2& plane);  // 0x800C2C20: sets the plane of the reflection
+    // Inlined at 0x800BCC4C; the name is descriptive.
+    void AddLight(Light light) { mLights.push_back(light); }
+
+    void fn_800C2E30(MindowsFolder* folder);  // 0x800C2E30: adds the "Reflection" debug folder
 
     // Replaces mUnk078; null puts it back. Inlined in 0x8041CF94, 0x803665D4 and 0x8049ED90.
     void SetUnk074(Unk800C16C0* data) {

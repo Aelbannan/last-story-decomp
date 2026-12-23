@@ -4,46 +4,169 @@
 
 #include <stdlib.h>
 
+#include <boost/function.hpp>
+
+#include "atn/MindowsScopePtr.h"
+#include "atn/Sound3dListener.h"
+#include "atn/SoundCore.h"
+#include "atn/static_string.h"
+#include "atn/static_vector.h"
+
 namespace atn {
 
-class SoundCore;
-class SoundCategory;
-class Task;
-
-// Allocated size 0x46E8. Only the members used so far are listed.
+// All sounds that are playing, sizeof 0x46E8. The names of SetPauseAll, StopAll, StopCategory, StopSoundStream,
+// SetPlayerMute, SetCategoryMute and SoundLog are in LastWorld_tools.rso with these parameters; the inline setters
+// without an address are named like them.
 class SoundManager {
 public:
+    typedef boost::function<void(SoundCore&)> Function;
+
+    enum {
+        PLAYER_MAX = 8,
+        CATEGORY_MAX = 32,
+        SCOPE_MAX = 16,
+        SOUND_MAX = 32
+    };
+
+    // One line of the debug output: a sound that was started not long ago.
+    class SoundLog {
+    public:
+        SoundLog() {}
+
+        static_string<128, char> mText;  // +0x00
+        unsigned int mSoundId;           // +0x80
+        int mFrame;                      // +0x84: frames since the start
+        float mVolume;                   // +0x88
+        SoundCore* mCore;                // +0x8C
+    };
+
+    static void Create();     // 0x800CCBA4, name descriptive
+    SoundManager();           // 0x800CCBF8
+    virtual ~SoundManager();  // 0x800CDD8C
+
+    void fn_800CDF84();  // 0x800CDF84: stops all sounds and keeps the parameters
+    void fn_800CE368();  // 0x800CE368: stops all sounds and restores the parameters
+    void fn_800CE6E0();  // 0x800CE6E0: each frame
+    void fn_800CECF0();  // 0x800CECF0: draws the debug output
+
+    void StopAll(int fadeFrames, int keep);                               // 0x800CF45C
+    void StopCategory(int category, int fadeFrames, int keep);            // 0x800CF680
+    void SetPauseAll(int pause, unsigned int flags, int fadeFrames);      // 0x800CF7DC
+    void fn_800CFA28(int player, int pause, unsigned int flags, int fadeFrames);    // 0x800CFA28
+    void fn_800CFBA0(int category, int pause, unsigned int flags, int fadeFrames);  // 0x800CFBA0
+    void fn_800CFD18(const Task* owner, int fadeFrames);                  // 0x800CFD18: stops the sounds of one owner
+
+    const SoundParam* fn_800CFDA0(int player) const;  // 0x800CFDA0; GetPlayerParam in the RSO has these parameters
+    const SoundParam* fn_800CFDC8(int category) const;  // 0x800CFDC8
+    void fn_800CFDF0(const SoundParam& param);        // 0x800CFDF0: sets the parameters of the category param.mId
+    void fn_800CFFB8(const SoundParam& param);        // 0x800CFFB8: the same for a scope
+    void fn_800D0240(int player, float volume, int fadeFrames);    // 0x800D0240
+    void fn_800D03AC(int category, float volume, int fadeFrames);  // 0x800D03AC
+    void fn_800D0518(int scope, float volume, int fadeFrames);     // 0x800D0518
+    void fn_800D0684(int player, float fxSend);                    // 0x800D0684
+
+    int fn_800D089C(int category, int active) const;           // 0x800D089C: number of stream sounds
+    void StopSoundStream(int category, int fadeFrames);        // 0x800D0974
+    SoundCore* fn_800D0AB0(unsigned int sound);                // 0x800D0AB0: new core for AudioDevice::fn_80049B74
+    int fn_800D0C1C(SoundCore* core, float volume);            // 0x800D0C1C: 0 if the sound shall not start
+    void fn_800D19FC(SoundCore* core, float volume);           // 0x800D19FC: adds it to the log
+
     // Inlined in 0x80184548; the name is descriptive.
     float GetRandomPitch() const { return 1.0f + (mUnk34CC * ((rand() % 1001) / 1000.0f) - 0.5f * mUnk34CC); }
-
-    SoundCategory* fn_800CFDA0(int index);              // 0x800CFDA0: stored in +0xA8 of a SoundCore
-    SoundCore* fn_800D0AB0(unsigned int sound);        // 0x800D0AB0: new core for a sound of AudioDevice::fn_80049B74
-    void fn_800D19FC(SoundCore* core, float volume);   // 0x800D19FC
-
-    int fn_800D089C(int category, int arg2);           // 0x800D089C: number of its sounds
 
     static SoundManager* GetInstance() { return instance_; }  // weak at 0x80116E64
 
     static SoundManager* instance_;  // 0x8087EFE8
 
-    // Object whose method 0x800C7F08 gets a position and a rotation. The size is not known, the name is descriptive.
-    struct Listener {
-        unsigned char mUnk00[0x8C];  // +0x00: unknown
-    };
+private:
+    static void OnChangePlayerParam(MindowsListener* listener, int** value);    // 0x800CB800, name descriptive
+    static void OnChangeCategoryParam(MindowsListener* listener, int** value);  // 0x800CBE8C, name descriptive
+    static void OnChangeScopeParam(MindowsListener* listener, int** value);     // 0x800CC518, name descriptive
 
-    unsigned char mUnk0000[0x2984];  // +0x0000: unknown
-    Listener mListener;              // +0x2984
-    unsigned int mUnk2A10;           // +0x2A10: value of 0x800499D0, set by BootTask
-    unsigned char mUnk2A14[0xA8C];   // +0x2A14: unknown
-    int mUnk34A0;                    // +0x34A0: selects 0x800C97F8 in 0x8004AFAC
-    unsigned char mUnk34A4[0x10];     // +0x34A4: unknown
-    int mUnk34B4;                     // +0x34B4: 1 while the field menu is open (0x8036E494)
-    unsigned char mUnk34B8[0x10];     // +0x34B8: unknown
-    int mUnk34C8;                    // +0x34C8
-    float mUnk34CC;                  // +0x34CC: width of the random spread applied to effect sounds (0x80184548)
-    int mUnk34D0;                    // +0x34D0: category of the next sound
-    int mUnk34D4;                    // +0x34D4: saved and set to 1 while GameBgm loads music (0x8037D274)
-    const Task* mUnk34D8;            // +0x34D8: owner of the next sound (0x803A47A4)
+    SoundParam* GetPlayerParam(int player) {
+        if (player < 0 || PLAYER_MAX <= player) {
+            return 0;
+        }
+        return &mPlayerParam[player];
+    }
+    const SoundParam* GetPlayerParam(int player) const {
+        if (player < 0 || PLAYER_MAX <= player) {
+            return 0;
+        }
+        return &mPlayerParam[player];
+    }
+    SoundParam* GetCategoryParam(int category) {
+        if (category < 0 || CATEGORY_MAX <= category) {
+            return 0;
+        }
+        return &mCategoryParam[category];
+    }
+    const SoundParam* GetCategoryParam(int category) const {
+        if (category < 0 || CATEGORY_MAX <= category) {
+            return 0;
+        }
+        return &mCategoryParam[category];
+    }
+    SoundParam* GetScopeParam(int scope) {
+        if (scope < 0 || SCOPE_MAX <= scope) {
+            return 0;
+        }
+        return &mScopeParam[scope];
+    }
+
+    void SetPlayerParam(const SoundParam& param);
+    void SetPlayerMute(int player, int mute);
+    void SetPlayerPitch(int player, float pitch);
+    void SetPlayerLpf(int player, float lpf);
+    void SetCategoryMute(int category, int mute);
+    void SetCategoryPitch(int category, float pitch);
+    void SetCategoryLpf(int category, float lpf);
+    void SetCategoryFxSend(int category, float fxSend);
+    void SetScopeMute(int scope, int mute);
+    void SetScopePitch(int scope, float pitch);
+    void SetScopeLpf(int scope, float lpf);
+    void SetScopeFxSend(int scope, float fxSend);
+
+    // Call the function for each sound with these parameters; -1 stands for all.
+    void fn_800D0DB0(Function function, int player);                            // 0x800D0DB0
+    void fn_800D0F34(Function function, int category);                          // 0x800D0F34
+    void fn_800D10B8(Function function, int scope);                             // 0x800D10B8
+    void fn_800D123C(Function function, int player, int category, int scope);   // 0x800D123C
+
+    void fn_800D1430();  // 0x800D1430: adds the folder "Sound" to the debug menu
+
+public:
+    SoundCore mSounds[SOUND_MAX];                  // +0x0004
+    Sound3dListener mListener;                     // +0x2984
+    int mUnk2A0C;                                  // +0x2A0C: index of the core used last
+    int mUnk2A10;                                  // +0x2A10: "OutputMode", also set by BootTask
+    float mUnk2A14;                                // +0x2A14: "MasterVolume"
+    SoundParam mPlayerParam[PLAYER_MAX];           // +0x2A18
+    SoundParam mPlayerParamSave[PLAYER_MAX];       // +0x2AD8
+    SoundParam mCategoryParam[CATEGORY_MAX];       // +0x2B98
+    SoundParam mCategoryParamSave[CATEGORY_MAX];   // +0x2E98
+    SoundParam mScopeParam[SCOPE_MAX];             // +0x3198
+    SoundParam mScopeParamSave[SCOPE_MAX];         // +0x3318
+    int mUnk3498;                                  // +0x3498: "Enabled"
+    int mUnk349C;                                  // +0x349C: "StreamEnabled"
+    int mUnk34A0;                                  // +0x34A0: "Enabled" of "3DSound", selects 0x800C97F8 in 0x8004AFAC
+    float mUnk34A4;                                // +0x34A4: "MaxVolumeDistance"
+    float mUnk34A8;                                // +0x34A8: "UnitDistance"
+    float mUnk34AC;                                // +0x34AC: "InteriorSize"
+    int mUnk34B0;                                  // +0x34B0: "Enabled" of "SoundFx"
+    int mUnk34B4;                                  // +0x34B4: "2D Enabled", 1 while the field menu is open (0x8036E494)
+    int mUnk34B8;                                  // +0x34B8
+    int mUnk34BC;                                  // +0x34BC: "Compressor"
+    int mUnk34C0;                                  // +0x34C0: "DupLimitFrame"
+    float mUnk34C4;                                // +0x34C4: "MinimumVolume"
+    int mUnk34C8;                                  // +0x34C8: refuse sounds that are too quiet
+    float mUnk34CC;                                // +0x34CC: "RandomPitch", width of the random spread (0x80184548)
+    int mUnk34D0;                                  // +0x34D0: category of the next sound
+    int mUnk34D4;                                  // +0x34D4: scope of the next sound, 1 while GameBgm loads music (0x8037D274)
+    const Task* mUnk34D8;                          // +0x34D8: owner of the next sound (0x803A47A4)
+    int mUnk34DC;                                  // +0x34DC: "DebugLevel"
+    static_vector<SoundLog, 32> mUnk34E0;          // +0x34E0
+    MindowsScopePtr mMindows;                      // +0x46E4
 };
 
 }  // namespace atn

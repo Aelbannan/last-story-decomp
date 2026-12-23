@@ -1,7 +1,7 @@
 #include "atn/D2A_Window.h"
 
 extern "C" void fn_800D8BB4(atn::Color* dst, float* src);
-extern "C" atn::D2ADrawCallback fn_801FF770(atn::D2ACommonData* data);
+extern "C" atn::D2ADrawCallback fn_801FF770(atn::D2A_Data* data);
 extern "C" unsigned int fn_801FF778(atn::Color* color);
 extern "C" unsigned int fn_800F8348(atn::Color* color);
 extern "C" void fn_801FF8F0(atn::D2A_Window* window, atn::D2AWindowResource* resource,
@@ -26,7 +26,7 @@ void D2A_Window::Draw() {
 
     fn_801ED928(&rect, &color, &param, &outTransform);
 
-    fn_800D8BB4(&copyColor, &outTransform.mField08);
+    fn_800D8BB4(&copyColor, &outTransform.mColor.r);
 
     if (fn_801FF770(mData) != 0) {
         if (mMode0E == 0) {

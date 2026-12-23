@@ -31,7 +31,7 @@ public:
     void fn_804ABF14() { mUnk54 = 0; }    // 0x804ABF14: frees the temporary buffers of 0x800A96AC
 
     unsigned char mPad48[0xC];
-    int mUnk54;  // +0x54
+    int mUnk54;  // +0x54: cleared before a frame is drawn (0x800BE2B0)
     unsigned char mPad58[0xC0];
     Unk118 mUnk118;  // +0x118
     PostFxManagerGroup mGroup1C8;

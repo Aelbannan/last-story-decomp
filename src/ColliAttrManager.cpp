@@ -27,7 +27,6 @@ const ColliAttrParam* fn_8020B1E0(int attrId);
 int fn_8020B208(const char* seType);
 int fn_8020B27C(const char* effType);
 atn::Sphere fn_80094F98(const atn::ModelBase* model);
-atn::Scene* fn_800C122C(atn::RenderManager* param, atn::Sphere sphere);
 int fn_800928B0(const atn::ModelBase* model, unsigned int nodeCrc, int lodNo);
 }
 
@@ -162,7 +161,7 @@ void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, u
     atn::Vector3 position;
     atn::Vector3 rotation = chara->mRotation;
     atn::RenderManager* render = atn::RenderManager::instance_;
-    const atn::Scene* scene = fn_800C122C(render, fn_80094F98(&chara->mModel));
+    const atn::Scene* scene = render->fn_800C122C(fn_80094F98(&chara->mModel));
     unsigned int argb = scene->mUnk02C.ToArgb();
 
     atn::ColliEntry result;

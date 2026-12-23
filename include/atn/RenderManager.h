@@ -2,11 +2,19 @@
 #ifndef ATN_RENDERMANAGER_H
 #define ATN_RENDERMANAGER_H
 
+#include "atn/AABB.h"
 #include "atn/Camera.h"
+#include "atn/FrameAllocator.h"
+#include "atn/Color.h"
 #include "atn/Matrix3x4.h"
+#include "atn/RenderConfig.h"
 #include "atn/Sphere.h"
 #include "atn/Texture.h"
+#include "atn/Vector2.h"
 #include "atn/Vector3.h"
+#include "atn/static_vector.h"
+
+#include <revolution/GX.h>
 
 #include <boost/function.hpp>
 
@@ -17,38 +25,160 @@ namespace atn {
 class IRender;
 class IRenderLayer;
 class Light;
+class Material;
 class Scene;
+struct RenderNode;
 
-// Sizeof 0x54968 (allocated at 0x800BC798). Also the argument of IRender::Render and VFunc04.
-// Only the members used so far are listed.
+// One piece of a model that waits to be drawn, sizeof 0x4C. The LayerZPrePass and Layer3D passes collect them in the
+// RenderManager (0x8009D648) and 0x8009DE60 draws them. The names are descriptive.
+struct RenderElement {
+    struct Mesh;         // unknown class
+    struct VertexArray;  // 0xC bytes, the last one is 0xFF
+
+    // Called before the element is drawn (0x8009DEB0). The types of the arguments are unknown.
+    struct Callback {
+        Callback() : mFunction(0), mUnk04(0), mArg0(0), mArg1(0) {}
+
+        void (*mFunction)(int, int);  // +0x00
+        void (*mUnk04)(int, int);     // +0x04: unknown
+        int mArg0;                    // +0x08
+        int mArg1;                    // +0x0C
+    };
+
+    RenderElement(unsigned int flags = 0, const Material* material = 0, const Mesh* mesh = 0, Scene* scene = 0,
+                  int arg4 = 0, int arg5 = 0, const VertexArray* arrays = 0, const Light* light = 0,
+                  Color color = Color(1.0f, 1.0f, 1.0f, 1.0f), int arg9 = 0,
+                  Callback callback = Callback())
+        : mFlags(flags), mMaterial(material), mMesh(mesh), mScene(scene), mUnk14(arg4), mUnk18(arg5),
+          mArrays(arrays), mLight(light), mColor(color), mUnk34(arg9), mName(""), mCallback(callback) {
+        fn_800BC438();
+    }
+
+    void fn_800BC438();  // 0x800BC438: makes the sort key
+
+    unsigned int mKey;          // +0x00: order of the material, material, flags
+    unsigned int mFlags;        // +0x04
+    const Material* mMaterial;  // +0x08
+    const Mesh* mMesh;          // +0x0C
+    Scene* mScene;              // +0x10
+    int mUnk14;                 // +0x14: unknown
+    int mUnk18;                 // +0x18: passed to 0x80076BE4
+    const VertexArray* mArrays; // +0x1C
+    const Light* mLight;        // +0x20
+    Color mColor;               // +0x24
+    int mUnk34;                 // +0x34: unknown
+    const char* mName;          // +0x38
+    Callback mCallback;         // +0x3C
+};
+
+// Entry of the list that is sorted instead of the elements. The name is descriptive.
+struct RenderKey {
+    unsigned int mKey;    // +0x00: RenderElement::mKey
+    unsigned int mIndex;  // +0x04: number of the element
+};
+
+// Lights, layers and queues of the renderer, sizeof 0x54968 (allocated at 0x800BC798). Also the argument of
+// IRender::Render and VFunc04.
 class RenderManager {
 public:
+    // Function that is called at one point of a frame. The name is descriptive, the type of the argument is unknown.
+    struct FrameCallback {
+        typedef boost::function<void(int)> Function;
+
+        FrameCallback(Function function = Function(), int arg = 0);  // 0x800BD94C
+
+        void operator()() const {
+            if (!mFunction.empty()) {
+                mFunction(mArg);
+            }
+        }
+
+        Function mFunction;  // +0x00
+        int mArg;            // +0x14
+    };
+
+    // Texture that gets a copy of the frame buffer after a layer. The name is descriptive.
+    struct ResolveTexture {
+        Texture* mTexture;  // +0x00
+        int mLayer;         // +0x04
+    };
+
+    static void fn_800BC798();     // 0x800BC798: creates the RenderConfig and this class
+    RenderManager();               // 0x800BC874
+    // 0x800BD9C0: allocates the memory for the nodes of the lists and the textures of the screen size. The second
+    // argument is not used.
+    void fn_800BD9C0(int nodeSize, int arg1);
+
+    void fn_800BDB40(Scene* scene);  // 0x800BDB40: sets mScene, null for the main scene
     // Queues an object for the given layer; the float is its sort depth.
     void AddRender(IRender* render, int layer, float depth);  // 0x800BDB58
+    void fn_800BDBC8();                                       // 0x800BDBC8: draws one frame
+    void fn_800BFAC4();                                       // 0x800BFAC4: empty
     Vector3 GetScreenPosition(const Vector3& position) const;  // 0x800BFAC8
+
+    // Rectangles in pixels with the texture and the TEV stages that are set.
+    void fn_800BFB70();                                        // 0x800BFB70: the whole screen
+    void fn_800BFC18(float x, float y, Color color);  // 0x800BFC18: of the size of the screen
+    // 0x800BFCB4: the colours belong to the top left, top right, bottom left and bottom right corner.
+    // One color for the four corners. Inlined in 0x800BFC18 and 0x800B089C.
+    void fn_800BFCB4(float x, float y, Color color, int width, int height) {
+        fn_800BFCB4(x, y, color, color, color, color, width, height);
+    }
+    void fn_800BFCB4(float x, float y, Color topLeft, Color topRight, Color bottomLeft, Color bottomRight, int width,
+                     int height);
+
+    void fn_800C0508(int clear);              // 0x800C0508: copies the frame buffer to mFrameBuffer
+    void fn_800C0590(int clear, int format);  // 0x800C0590: copies the depth buffer to mDepthTexture
+
+    void fn_800C06B0(const RenderConfig::Fog& fog);  // 0x800C06B0: sets the fog unless it is set already
+    void fn_800C08B0();                              // 0x800C08B0: turns it off
+    // 0x800C0900: texture matrix for one kind of coordinates; the last three belong to kind 4.
+    Matrix3x4 fn_800C0900(int kind, int arg1, int arg2, int arg3) const;
+
+    int fn_800C0A50(const AABB& box) const;           // 0x800C0A50: 0 if the box is hidden by an occluder
+    Texture& fn_800C0A8C();                           // 0x800C0A8C: picture of the first LayerReflect
+    Texture& fn_800C0A98();                           // 0x800C0A98: the same of layer 5
+    Scene* fn_800C122C(Sphere sphere) const;          // 0x800C122C: scene of an object
+    Scene* fn_800C1424() const;                       // 0x800C1424: scene of the camera
+    void AddResolveTexture(Texture* texture, int layer);  // 0x800C1660
+    float fn_800C169C(const Vector3& position) const;  // 0x800C169C: how much of a point is visible
+    Scene* fn_800C16B4() const;                       // 0x800C16B4: returns the main scene
+    void fn_800C16BC();                               // 0x800C16BC: empty
 
     // Also out of line at 0x80116BD4, inlined at 0x80301B58; the name is descriptive.
     void SetCamera(const Camera& camera) { mCamera = camera; }
     const Camera& GetCamera() const { return mCamera; }                 // 0x800F7258, name descriptive
     IRenderLayer* GetLayer(int index) const { return mLayers[index]; }  // 0x804ABEEC, name descriptive
-    Texture& fn_804ABF44() { return mUnk74C; }                          // 0x804ABF44
+    Texture& fn_804ABF44() { return mFrameBuffer; }                          // 0x804ABF44
     void fn_8052C6C4() { mUnk554 = 1; }  // 0x8052C6C4
     void SetUnk558(const Camera& camera) { mUnk558 = camera; }  // 0x8052C6D0; the name is descriptive
-    Scene* fn_800C16B4() const;  // 0x800C16B4: returns the main scene (lbl_8087EFB8)
-    void fn_800BDB40(Scene* scene);  // 0x800BDB40: sets mScene, null for the main scene
 
     // Out of line at 0x8008B964, for large functions. The name is descriptive.
     Light* fn_804848C4() const;  // 0x804848C4: first light of mScene, weak; the body is in Event/Manager.cpp
 
     static RenderManager* GetInstance() { return instance_; }
+private:
+    void fn_800BC468(GXTexObj* texture);            // 0x800BC468
+    void fn_800BC618(GXTexObj* texture, int bias);  // 0x800BC618
+    // Sort the keys of a layer, one byte after the other.
+    static void fn_800BECF0(RenderKey* keys, unsigned int count);  // 0x800BECF0
+    static void fn_800BEDA8(int shift, const RenderKey* source, RenderKey* destination, unsigned int count);  // 0x800BEDA8
+
+    void SortLists();  // inlined in 0x800BDBC8, the name is descriptive
+
+public:
     // Finds the scene of an object; the second argument is mUnk314. The name is descriptive.
     typedef boost::function<Scene*(Sphere, void*)> SceneCallback;
     void fn_8049103C(const SceneCallback& callback, void*);  // 0x8049103C: sets mSceneCallback and mUnk314
 
     static RenderManager* instance_;  // 0x8087EFB4
+    static Scene* sMainScene;         // 0x8087EFB8, the name is descriptive
 
     IRenderLayer* mLayers[20];     // +0x000: created by the constructor (0x800BC874)
-    unsigned char mUnk050[0xB4];   // +0x050: unknown
+    RenderNode* mLists[20];        // +0x050: objects of each layer
+    int mListSizes[20];            // +0x0A0
+    FrameAllocator mNodes;         // +0x0F0: memory for the nodes of one frame
+    Vector2 mUnk0FC;               // +0x0FC
     // +0x104, copied member by member at 0x80301B58; the camera that is drawn. Its view matrix (+0x15C) is passed to
     // GXLoadPosMtxImm, its frustum (+0x204) is tested by 0x8004FF58.
     Camera mCamera;
@@ -57,15 +187,38 @@ public:
     SceneCallback mSceneCallback;  // +0x300
     MapManager* mUnk314;           // +0x314: second argument for mSceneCallback
     Camera mUnk318;                // +0x318: LayerShadow copies its second camera here
-    unsigned char mUnk50C[0x48];   // +0x50C: unknown
+    GXTexObj mDepthRamp;           // +0x50C: depth to brightness (0x800BC618)
+    unsigned short* mDepthRampBuffer;  // +0x52C
+    GXTexObj mUnk530;              // +0x530: ramp of 256 x 1 pixels (0x800BC468)
+    unsigned char* mUnk550;        // +0x550: pixels of mUnk530 if it is set, 0 otherwise
     int mUnk554;                   // +0x554: mUnk558 is used, 1 while the camp menu is open
     Camera mUnk558;                // +0x558
-    Texture mUnk74C;               // +0x74C: copy of the frame buffer (0x800C0508)
-    unsigned char mUnk77C[0x1D8];  // +0x77C: unknown
-    int mUnk954;                   // +0x954: cleared after the 3D and the depth layer
-    unsigned char mUnk958[0x5400C];  // +0x958: unknown
-    int mUnk54964;                 // +0x54964: set while the player hides (0x8036A158)
+    Texture mFrameBuffer;          // +0x74C: name from its string, "FrameBuffer"
+    GXTexObj mDepthTexture;        // +0x77C
+    unsigned char* mDepthBuffer;   // +0x79C
+    Matrix3x4 mUnk7A0;             // +0x7A0: texture matrices, kinds 2, 3, 1, 4 and others of 0x800C0900
+    Matrix3x4 mUnk7D0;             // +0x7D0
+    Matrix3x4 mUnk800;             // +0x800
+    Matrix3x4 mUnk830;             // +0x830
+    Matrix3x4 mUnk860;             // +0x860
+    int mIsFogSet;                 // +0x890
+    RenderConfig::Fog mFog;        // +0x894: fog that is set
+    FrameCallback mUnk8B0;         // +0x8B0: called when a frame begins
+    FrameCallback mUnk8C8;         // +0x8C8: called after the last layer
+    FrameCallback mUnk8E0;         // +0x8E0: called before the frame is shown
+    FrameCallback mUnk8F8;         // +0x8F8: called after that
+    static_vector<ResolveTexture, 8> mResolveTextures;  // +0x910
+    int mUnk954;                               // +0x954: cleared after the 3D and the depth layer
+    static_vector<RenderKey, 4096> mKeys;          // +0x00958
+    static_vector<RenderElement, 4096> mElements;  // +0x0895C
+    int mUnk54960;                                 // +0x54960: enables layer 4, the reflection
+    int mUnk54964;                                 // +0x54964: selects the point of the camera for 0x800C1424, set while the player hides (0x8036A158)
 };
+
+// Textures of the Wii are stored in blocks. These change the order of the pixels in place: from lines to blocks and
+// from blocks to lines. Both return 1.
+int fn_800C0D4C(unsigned char* data, int format, unsigned int width, unsigned int height);  // 0x800C0D4C
+int fn_800C0FBC(unsigned char* data, int format, unsigned int width, unsigned int height);  // 0x800C0FBC
 
 }  // namespace atn
 

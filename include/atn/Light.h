@@ -7,6 +7,8 @@
 
 namespace atn {
 
+class MindowsFolder;
+
 // Light of a scene, sizeof 0x44. The class, the constructor and the four accessors are in LastWorld_tools.rso.
 class Light {
 public:
@@ -22,13 +24,14 @@ public:
     void SetDirection(const Vector3& direction) { mDirection = direction; }       // 0x8047CDE8
     const Color& GetColor() const { return mColor; }                              // 0x8047CE28
     void SetColor(const Color& color) { mColor = color; }                         // 0x8047CE04
+    void fn_80079BC8(MindowsFolder* folder);  // 0x80079BC8: adds the values to a debug folder
 
     int mUnk00;          // +0x00
     int mType;           // +0x04: 1 to 4
     Vector3 mPosition;   // +0x08
     Vector3 mDirection;  // +0x14
     int mUnk20;          // +0x20
-    float mUnk24;        // +0x24: the next three are not set by the constructor
+    float mUnk24;        // +0x24: set by the constructor
     float mUnk28;        // +0x28: copied one by one at 0x8052E984
     float mUnk2C;        // +0x2C
     float mUnk30;        // +0x30
