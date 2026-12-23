@@ -30,13 +30,6 @@
 #include "gs/NpcSetPoint.h"
 #include "std/vector.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// The insert of std::vector for pointers, which std/vector.h does not have. It is weak and first used in this file.
-Em316LaserSphere** fn_8031ACC0(std::vector<Em316LaserSphere*>* vector, Em316LaserSphere** position,
-                               Em316LaserSphere* const& value, std::__vec_bool<true>);
-}
-
 float Em316LaserSphere::mTurnAngle = atn::math::DegreeToRadian(70.0f);
 int Em316LaserSphere::mIsCountUpdated;
 
@@ -273,7 +266,7 @@ void Em316LaserSphere::fn_803176D0() {
             bool isInserted = false;
             for (std::vector<Em316LaserSphere*>::iterator it = spheres.begin(); it != spheres.end(); ++it) {
                 if ((*it)->GetOwnerPlayer()->GetCharaId() >= sphere->GetOwnerPlayer()->GetCharaId()) {
-                    fn_8031ACC0(&spheres, &*it, sphere, std::__vec_bool<true>());
+                    spheres.insert(it, sphere);
                     isInserted = true;
                     break;
                 }

@@ -67,6 +67,14 @@ template <typename T> inline T* copy(const T* first, const T* last, T* result) {
     return result + (last - first);
 }
 
+// The same from the end, for a result that overlaps the elements (inlined in 0x8031ACC0).
+template <typename T> inline T* copy_backward(const T* first, const T* last, T* result) {
+    size_t n = last - first;
+    result -= n;
+    memmove(result, first, n * sizeof(T));
+    return result;
+}
+
 template <typename T> inline T& move(T& x) { return x; }
 
 template <typename T> inline void swap(T& a, T& b) {
