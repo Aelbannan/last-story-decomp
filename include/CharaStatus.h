@@ -248,7 +248,8 @@ public:
     // The names of the next functions are those of LastWorld_tools.rso whose signature and
     // purpose fit; the condition functions follow each other there in this order.
     int SetConditionChange(unsigned int condition, int a, int b, int c, int d, int e, int f);  // 0x8012F440
-    bool HasUnk2F4() const { return mUnk2F4 > 0.0f; }  // inlined at 0x801A5D3C
+    float GetUnk2F4() const { return mUnk2F4; }
+    bool HasUnk2F4() const { return GetUnk2F4() > 0.0f; }  // inlined at 0x801A5D3C
     void AddTension(float rate);     // 0x8012F034, adds to mUnk228
     void CalcNakedParam();           // 0x8012B3E8, mUnk28 from the level
     void CalcBaseParam();            // 0x8012B988, mUnkE8 from mUnk28 and the equipment

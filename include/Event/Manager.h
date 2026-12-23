@@ -189,6 +189,10 @@ public:
     void fn_80483714(int changeBgm, int keep);  // 0x80483714: restores them
     void fn_80483E94(int changeBgm);          // 0x80483E94: restores the sounds
     atn::RenderConfig::ColorMatrix* fn_80483F70();         // 0x80483F70: color matrix at the target of the camera
+    int GetUnk1A3C() const { return mUnk1A3C; }  // inlined at 0x80222D24, descriptive
+    float GetUnk1EB4() const { return mUnk1EB4; }  // inlined at 0x802228CC, descriptive
+    float GetUnk1E8C() const { return mUnk1E8C; }  // inlined at 0x802227F4, descriptive
+    float GetUnk1E88() const { return mUnk1E88; }  // inlined at 0x802227F4, descriptive
     Camera* fn_80484074() { return &mCameras[mActiveCamera]; }  // 0x80484074
     void fn_80484088(atn::RenderConfig::ColorMatrix& param, float rate);  // 0x80484088: mixes it into all areas
     void fn_804846FC(const atn::Vector3& direction, unsigned int argb);  // 0x804846FC: sets the first light

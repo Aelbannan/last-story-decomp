@@ -39,8 +39,12 @@ public:
             mUnk04 = 0;
             mUnk08 = 0;
         }
-        void fn_805AB1B4(BattleCharaTask* chara);  // targets a character
-        bool fn_805AB1C4() const;                  // is there a target
+        // Both are weak in the game, emitted behind their first user 0x805AA950.
+        void fn_805AB1B4(BattleCharaTask* chara) {  // targets a character
+            mUnk00 = 0;
+            mUnk04 = chara;
+        }
+        bool fn_805AB1C4() const { return mUnk00 != 2; }                  // is there a target
         atn::Vector3 fn_805AE13C() const;          // its position
         // Inlined in 0x805AA950.
         bool operator==(const Unk48& other) const {
@@ -177,6 +181,8 @@ public:
     void fn_805AE038(SkillEffect* effect);  // stores the area below the pointer
 
     static TacView* GetInstance();                          // 0x803D7184, weak; the name is descriptive
+    const Unk48& GetUnk48() const { return mUnk48; }
+    bool IsUnk1598() const { return mUnk1598 != 0 || mUnk15D8.mUnk14; }  // inlined in 0x803DAB4C, descriptive
     int GetUnkA70() const { return mUnkA70; }               // 0x803D718C, weak
     const Unk15D8& GetUnk15D8() const { return mUnk15D8; }  // 0x803D7194, weak
 

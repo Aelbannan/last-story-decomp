@@ -84,6 +84,7 @@ struct Trail {
         mStart = 0;
         mCount = 0;
     }
+    unsigned int GetCount() const { return mCount; }
     void PopFront() {
         mStart = (mStart + 1) % mCapacity;
         mCount = mCount - 1 > 0 ? mCount - 1 : 0;
@@ -107,19 +108,13 @@ struct Trail {
 class EffTraceInfoAllocator {
 public:
     void Create(unsigned int length, unsigned int num) {
-        if (mLength == length && mNum == num) {
+        if (mLength == length && num == mNum) {
             return;
         }
         mLength = length;
         mNum = num;
         mPoints.Create(length * num, MEMORY_TAG_7, "");
-        // The game calls vector::resize here (0x8022B9B4, 0x8022BF5C), which std/vector.h does not have yet.
-        if (mUsed.size() > num) {
-            mUsed.clear();
-        }
-        while (mUsed.size() < num) {
-            mUsed.push_back(0);
-        }
+        mUsed.resize(num);
     }
     EffTraceInfo* Alloc() {
         for (unsigned int i = 0; i < mNum; i++) {

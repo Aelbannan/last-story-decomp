@@ -232,8 +232,7 @@ CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
       mUnk610(0), mUnk630(0), mUnk634(-1), mSkill(0), mPrevSkill(0), mUnk640(0), mUnk644(1), mUnk648(0), mUnk64C(0),
       mUnk674(-1), mUnk678(0), mUnk67C(0), mUnk6A0(-1), mUnk6B8(0.0f, 0.0f, 0.0f), mUnkC10(0),
       mUnkC14(0.0f, 0.0f, 0.0f), mUnkC38(0), mUnkC3C(0), mUnkC40(4), mUnkC48(0), mUnkC4C(0), mUnkC50(type), mUnkC54(1),
-      mUnkF14(-1), mUnkF18(-1), mUnkF1C(0), mUnkF50(0), mUnkF54(0), mUnkF58(0), mUnkF5C(10000), mUnkF60(0.0f, 0.0f, 0.0f),
-      mUnkF6C(0.0f, 0.0f, 0.0f), mUnkF78(0.0f), mUnkF7C(0), mUnkF84(0), mUnkF88(0.0f, 0.0f, 0.0f), mUnkF94(-1),
+      mUnkF14(-1), mUnkF18(-1), mUnkF1C(0), mUnkF50(0), mUnkF54(0), mUnkF58(0), mUnkF5C(10000), mUnkF60(), mUnkF7C(0), mUnkF84(0), mUnkF88(0.0f, 0.0f, 0.0f), mUnkF94(-1),
       mUnkF98(300), mUnkF9C(0), mUnkFA0(0), mUnkFA4(0.0f, 0.0f, 0.0f), mUnkFB0(0), mUnkFB4(0), mUnkFB8(0.0f),
       mUnkFBC(0.0f), mUnkFC0(0), mUnkFC4(0), mUnkFDC(0), mUnkFE0(0), mUnkFE4(0), mAttackedMax(1), mUnk102C(0),
       mUnk1208(0), mUnk1254(0), mUnk1258(1.0f), mUnk12A0(0), mUnk12A4_80(0), mUnk12A4_40(0), mUnk12A4_20(1),
@@ -3500,7 +3499,7 @@ void CharaTask::Update() {
                 case 29:
                     if (mControl && !mControl->VFunc20()) {
                         BattleTask::instance_->mUnk3E304 = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
-                        BattleTask::instance_->fn_8010743C(&mUnkF6C, mSkill != mPrevSkill, mUnkF78);
+                        BattleTask::instance_->fn_8010743C(&mUnkF60.mUnk0C, mSkill != mPrevSkill, mUnkF60.mUnk18);
                         aiming = 1;
                     }
                     break;
@@ -3511,7 +3510,7 @@ void CharaTask::Update() {
                 case 33:
                     BattleTask::instance_->mUnk3E304 = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
                 case 15:
-                    BattleTask::instance_->fn_8010743C(&mUnkF6C, mSkill != mPrevSkill, mUnkF78);
+                    BattleTask::instance_->fn_8010743C(&mUnkF60.mUnk0C, mSkill != mPrevSkill, mUnkF60.mUnk18);
                     aiming = 1;
                     break;
             }
@@ -7068,20 +7067,20 @@ void CharaTask::fn_8015F568(const atn::Vector3& position, CharaTask* target, con
         }
         lbl_8087F9F8->fn_805ADD84(this, mSkill);
     }
-    mUnkF60 = mPosition;
+    mUnkF60.mUnk00 = mPosition;
     mUnkF7C = target;
-    mUnkF6C = position;
-    mUnkF78 = mSkill->mEffect.mUnk44;
+    mUnkF60.mUnk0C = position;
+    mUnkF60.mUnk18 = mSkill->mEffect.mUnk44;
     if (mSkill->mUnk02 == 4) {
         mUnkF7C = this;
-        mUnkF6C = mPosition;
+        mUnkF60.mUnk0C = mPosition;
     }
     if (mUnkFBC <= 0.0f) {
         mPrevSkill = mSkill;
         fn_801603CC(0, 1.0f);
     } else {
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0)
-                              chr::ControlChant(this, mUnkF7C, mUnkF6C, mUnkF78, (int)mUnkFBC));
+                              chr::ControlChant(this, mUnkF7C, mUnkF60.mUnk0C, mUnkF60.mUnk18, (int)mUnkFBC));
     }
 }
 
@@ -7098,7 +7097,7 @@ void CharaTask::fn_80160170(const db::Skill* skill, CharaTask* target) {
     }
     SetSkill(skill);
     mUnkFBC = skill->mUnkC0;
-    mUnkF78 = skill->mEffect.mUnk44;
+    mUnkF60.mUnk18 = skill->mEffect.mUnk44;
     if (fn_8021A888(skill)) {
         mUnkF7C = 0;
     } else {
@@ -7106,7 +7105,7 @@ void CharaTask::fn_80160170(const db::Skill* skill, CharaTask* target) {
     }
     if (mSkill->mUnk02 == 4) {
         mUnkF7C = this;
-        mUnkF6C = mPosition;
+        mUnkF60.mUnk0C = mPosition;
     }
     chr::ControlChant* control = static_cast<chr::ControlChant*>(mControl.get());
     control->SetTime((int)mUnkFBC);
@@ -7126,7 +7125,7 @@ void CharaTask::fn_8016034C() {
 
 // 0x801603CC
 void CharaTask::fn_801603CC(int a, float b) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagic(this, mUnkF7C, mUnkF6C, a, b));
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagic(this, mUnkF7C, mUnkF60.mUnk0C, a, b));
 }
 
 // 0x801606DC
@@ -8666,7 +8665,7 @@ void CharaTask::fn_801750FC() {
 
 // 0x8017518C
 void CharaTask::fn_8017518C() {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCannonThrow(this, mUnkF6C, mUnkF78));
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCannonThrow(this, mUnkF60.mUnk0C, mUnkF60.mUnk18));
 }
 
 // 0x8017547C

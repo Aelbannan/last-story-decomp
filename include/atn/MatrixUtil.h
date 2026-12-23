@@ -227,10 +227,7 @@ inline void Matrix3x4::Translate(float x, float y, float z) {
 
 // Multiplies with a scaling from the right. The name is descriptive, seen in 0x802915F4 and 0x802921F8.
 inline void Matrix3x4::Scale(float x, float y, float z) {
-    Vector3 scale(x, y, z);
-    Matrix3x4 matrix;
-    PSMTXScale(matrix.m, scale.x, scale.y, scale.z);
-    *this = *this * matrix;
+    fn_80372754(Vector3(x, y, z));
 }
 
 inline void Matrix3x4::fn_8010F67C(const Vector3& translation) {

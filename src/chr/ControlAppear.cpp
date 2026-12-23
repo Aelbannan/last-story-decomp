@@ -40,7 +40,7 @@ ControlAppearSkelton::ControlAppearSkelton(CharaTask* owner, const atn::Vector3&
     mOwner->mColliCapsule.ClearFlags(1);
     mOwner->fn_8016E4C4(0);
     mOwner->mPosition = position;
-    mOwner->mUnkF60 = position;
+    mOwner->mUnkF60.mUnk00 = position;
 }
 
 int ControlAppearSkelton::VFunc01() {
@@ -85,7 +85,7 @@ ControlAppearCoffin::ControlAppearCoffin(CharaTask* owner, const atn::Vector3& p
     mOwner->mColliCapsule.ClearFlags(1);
     mOwner->fn_8016E4C4(0);
     mOwner->mPosition = position;
-    mOwner->mUnkF60 = position;
+    mOwner->mUnkF60.mUnk00 = position;
 }
 
 int ControlAppearCoffin::VFunc01() {

@@ -334,7 +334,9 @@ int ModelBase::IsLoading() {
                     return 1;
                 }
                 for (unsigned int i = 0; i < mTextureOverrides.size(); i++) {
-                    delete mTextureOverrides[i]->mCompositor;
+                    if (mTextureOverrides[i]->mCompositor != 0) {
+                        delete mTextureOverrides[i]->mCompositor;
+                    }
                     mTextureOverrides[i]->mCompositor = 0;
                 }
             }
@@ -346,12 +348,7 @@ int ModelBase::IsLoading() {
             fn_8008BD10();
             fn_8008C850(&mMaterialSet);
             if (!mUnk20F_08) {
-                std::string path = FileGetBranchPath(GetName());
-                if (mMaterialSet.mMaterials.size() != 0) {
-                    for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
-                        mMaterialSet.mMaterials[i]->fn_80080C20(path, boost::bind(&ModelBase::fn_80095B08, this, _1));
-                    }
-                }
+                LoadTextures();
             }
             mLoadStep = 4;
         case 4: {
@@ -394,15 +391,17 @@ int ModelBase::VFunc06() {
 
 void ModelBase::VFunc07() {}
 
+inline void ModelBase::LoadTextures() {
+    std::string path = FileGetBranchPath(GetName());
+    for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
+        mMaterialSet.mMaterials[i]->fn_80080C20(path, boost::bind(&ModelBase::fn_80095B08, this, _1));
+    }
+}
+
 void ModelBase::fn_8008B978(int skipTextures) {
     mUnk20F_08 = skipTextures;
     if (!mUnk20F_08) {
-        std::string path = FileGetBranchPath(GetName());
-        if (mMaterialSet.mMaterials.size() != 0) {
-            for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
-                mMaterialSet.mMaterials[i]->fn_80080C20(path, boost::bind(&ModelBase::fn_80095B08, this, _1));
-            }
-        }
+        LoadTextures();
         mLoadStep = 4;
         mUnk20F_04 = 1;
     }
@@ -718,8 +717,9 @@ void ModelBase::fn_8008D78C(RenderManager* pParam) {
     if (mUnk20F_40 && !IsOccluderOrInverted()) {
         if (RenderConfig::instance_->mUnk1D0 != 0 && pParam->mKind != 0 && !TestAttribute(ATTRIBUTE_2000000)) {
             AABB box;
-            if (!TestAttribute(ATTRIBUTE_1)) {
-                box.Set(sphere);
+            if (IsNotUnk1()) {
+                box.mMin = sphere.mCenter - Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius);
+                box.mMax = sphere.mCenter + Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius);
             } else {
                 box = fn_80095300();
             }
@@ -740,7 +740,7 @@ void ModelBase::fn_8008D78C(RenderManager* pParam) {
     }
     if (!mUnk20F_40 && IsReflected() && TestAttribute(ATTRIBUTE_400)) {
         Sphere reflected;
-        reflected.mCenter = GetScene()->mUnk124 * sphere.mCenter;
+        reflected.mCenter = sphere.mCenter * GetScene()->mUnk124;
         reflected.mRadius = sphere.mRadius;
         if (pParam->mCamera.mFrustum.fn_8004FF58(reflected)) {
             mUnk20F_40 = 1;
@@ -891,7 +891,10 @@ int ModelBase::VFunc03(const Matrix3x4* matrix, const Vector3* position, const F
     }
     if (box != 0) {
         if (sphere.mRadius < 15.0f * mUnk0AC) {
-            *box = AABB(sphere);
+            AABB sphereBox;
+            sphereBox.mMin = sphere.mCenter - Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius);
+            sphereBox.mMax = sphere.mCenter + Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius);
+            *box = sphereBox;
         } else {
             const NodeChunk* root = lod->mChunk->mNodes[0];
             box->Clear();
@@ -963,7 +966,10 @@ void fn_800908FC(Matrix3x4* out, const Matrix3x4* inverseBind, const Matrix3x4* 
 void fn_800909B0(Matrix3x4* out, const Matrix3x4* matrices, const MatrixBlend<2>* blends, int count) {
     for (int i = 0; i < count; i++) {
         *out = matrices[blends->mWeights[0].mNodeNo] * blends->mWeights[0].mWeight;
-        *out += matrices[blends->mWeights[1].mNodeNo] * blends->mWeights[1].mWeight;
+        // The game reads the second weight after the copy, unlike in the next two functions: there was a loop here.
+        for (int j = 1; j < 2; j++) {
+            *out += matrices[blends->mWeights[j].mNodeNo] * blends->mWeights[j].mWeight;
+        }
         out++;
         blends++;
     }
@@ -1107,12 +1113,11 @@ int ModelBase::GetNodeNoByName(const char* name, int lodNo) const {
 }
 
 int ModelBase::fn_800928B0(unsigned int crc, int lodNo) const {
-    const Lod& lod = mLod[lodNo];
-    if (lod.mChunk == 0) {
+    if (mLod[lodNo].mChunk == 0) {
         return -1;
     }
-    for (int i = 0; i < lod.mChunk->mNodeCount; i++) {
-        if (crc == lod.mChunk->mNodes[i]->mNameCrc) {
+    for (int i = 0; i < mLod[lodNo].mChunk->mNodeCount; i++) {
+        if (crc == mLod[lodNo].mChunk->mNodes[i]->mNameCrc) {
             return i;
         }
     }
@@ -1631,7 +1636,7 @@ Model::Model(unsigned int attributes, unsigned int motionNum)
         mMotionSets[i].mPrevFrame = 0.0f;
         mMotionSets[i].mPrevBlend = 0.0f;
     }
-    if (!TestAttribute(ATTRIBUTE_1)) {
+    if (IsNotUnk1()) {
         mMotions.Create(motionNum, MEMORY_TAG_11);
     }
 }
@@ -1686,11 +1691,11 @@ void Model::SetPBoneForce(Vector3& direction, float a, float b, int time) {
 
 void Model::VFunc07() {
     if (mLod[0].mChunk != 0) {
-        if (!TestAttribute(ATTRIBUTE_1)) {
+        if (IsNotUnk1()) {
             mNodeLastFrames.Create(mLod[0].mChunk->mNodeCount, MEMORY_TAG_11);
             mMotionBuffers.Create(mLod[0].mChunk->mNodeCount, MEMORY_TAG_11);
         }
-        if (!TestAttribute(ATTRIBUTE_1)) {
+        if (IsNotUnk1()) {
             mMotionDBHandles.Create(mMotions.size(), MEMORY_TAG_6);
             for (unsigned int i = 0; i < mMotions.size(); i++) {
                 mMotionDBHandles[i].fn_800A0A68(this, mMotions[i]);

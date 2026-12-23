@@ -463,7 +463,7 @@ void Em101ElderZesya::LoopExecute() {
                 if (mUnkFB8 >= mSkill->mUnkC0) {
                     mUnkFB8 = 0.0f;
                     mUnkF7C = mAIData.mTarget;
-                    mUnkF6C = mAIData.mTarget->mPosition;
+                    mUnkF60.mUnk0C = mAIData.mTarget->mPosition;
                     ResetAction();
                     mActionMode = 11;
                     SetControlMode(3);

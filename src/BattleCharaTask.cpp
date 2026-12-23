@@ -264,11 +264,11 @@ void BattleCharaTask::fn_800E2FE0() {
                     const db::Skill* skill = fn_80219344(this, 5);
                     mPrevSkill = mSkill;
                     mSkill = skill;
-                    mUnkF6C = mNextAction.mUnk0C;
+                    mUnkF60.mUnk0C = mNextAction.mUnk0C;
                     mUnkF7C = this;
                     mPosition.y += 18.0f;
-                    if ((mUnkF6C - mPosition).GetSquareLengthXZ() > 0.01f) {
-                        mRotation.y = atn::fn_80011034(mUnkF6C - mPosition).y;
+                    if ((mUnkF60.mUnk0C - mPosition).GetSquareLengthXZ() > 0.01f) {
+                        mRotation.y = atn::fn_80011034(mUnkF60.mUnk0C - mPosition).y;
                     }
                     fn_801603CC(1, 1.0f);
                     mNextAction.mUnk00 = 0;
@@ -1447,9 +1447,9 @@ void BattleCharaTask::fn_800E7BB0() {
                 mPrevSkill = mSkill;
                 mSkill = skill;
                 mUnkF7C = this;
-                mUnkF6C = mPosition;
+                mUnkF60.mUnk0C = mPosition;
                 if (mType != 0) {
-                    fn_8015F568(mUnkF6C, this, skill);
+                    fn_8015F568(mUnkF60.mUnk0C, this, skill);
                 }
             }
             break;

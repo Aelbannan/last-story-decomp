@@ -2513,7 +2513,7 @@ void Manager2::fn_804DA3F8() {
     mUnk2B78.FadeIn(45);
 }
 
-void fn_804DA47C() {
+void Manager2::fn_804DA47C() {
     if (lbl_8087F5A8 != 0) {
         fn_804B691C(lbl_8087F5A8);
     }

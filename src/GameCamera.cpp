@@ -1774,9 +1774,9 @@ void GameCamera::fn_80387548(const CharaTask* player) {
     atn::Vector3 position = mCamera.GetPosition();
     atn::Vector3 target = mCamera.GetTarget();
     atn::Vector3 up = mCamera.GetUpVector();
-    atn::Vector3 aim = player->mUnkF6C;
+    atn::Vector3 aim = player->mUnkF60.mUnk0C;
     if (!Config::instance_->mUnk040) {
-        aim = (player->GetUnkF6C() + player->mPosition) * 0.5f;
+        aim = (player->GetUnkF60().mUnk0C + player->mPosition) * 0.5f;
     }
     if (player->mCtrlMode == 6 && player->mUnk560 == 14) {
         aim += player->fn_8014052C() * 10.0f;
@@ -1959,7 +1959,7 @@ void GameCamera::fn_803884B8(const CharaTask* player) {
     switch (player->mUnk560) {
         case 15:
             front = -front;
-            offset = (player->mUnkF6C - mUnk890) * 0.3f;
+            offset = (player->mUnkF60.mUnk0C - mUnk890) * 0.3f;
             break;
         case 11: {
             offsetX *= 1.0f - MIN(0.9f, 2.5f * player->mModel.GetMotionFrame(0) / player->mModel.GetMotionEndFrame(0));
@@ -2556,9 +2556,9 @@ void GameCamera::fn_8038BD78(const CharaTask* player) {
     }
 
     const atn::Vector3& up = mCamera.GetUpVector();
-    atn::Vector3 center = player->mUnkF6C;
+    atn::Vector3 center = player->mUnkF60.mUnk0C;
     if (!Config::instance_->mUnk040) {
-        center = (player->GetUnkF6C() + player->mPosition) * 0.5f;
+        center = (player->GetUnkF60().mUnk0C + player->mPosition) * 0.5f;
     }
     atn::Vector3 target = center;
     atn::Vector3 direction = target - player->mPosition;
@@ -2629,7 +2629,7 @@ void GameCamera::fn_8038C5B0(const CharaTask* player) {
         mBackupParam.mPosition = mCamera.GetPosition();
         mBackupParam.mTarget = mCamera.GetTarget();
         mBackupParam.mUnk24 = mCamera.GetAngleOfView();
-        mUnk890 = player->mUnkF6C;
+        mUnk890 = player->mUnkF60.mUnk0C;
     }
 
     atn::Vector3 position = mCamera.mPosition;

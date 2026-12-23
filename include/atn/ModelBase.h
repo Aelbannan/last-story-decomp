@@ -172,6 +172,7 @@ public:
     void fn_800902C0(MotionBuffer* buffer, boost::function<void(MotionBuffer*, int)> callback);  // 0x800902C0
     int IsLoading();                                        // 0x8008B140
     int GetNodeNoByName(const char* name, int lodNo) const;  // 0x80092814, -1 if there is none
+    void LoadTextures();  // inlined in 0x8008B978, the name is descriptive
     int fn_800928B0(unsigned int crc, int lodNo) const;      // 0x800928B0: the same by CRC
     void SetNodeVisible(const char* name, int visible);      // 0x8009373C
     void fn_800937E8(unsigned int crc, int visible);         // 0x800937E8: the same by CRC
@@ -275,6 +276,7 @@ public:
     Matrix3x4 GetBoundMatrix() const { return CalcBoundMatrix(); }
 
     // Inlined in 0x8008CD60 and 0x8008D78C; the names are descriptive.
+    bool IsNotUnk1() const { return !TestAttribute(ATTRIBUTE_1); }  // inlined in 0x8008D78C, descriptive
     bool IsOccluder() const { return TestAttribute(ATTRIBUTE_2) || mLod[0].mHandle.fn_80476194(); }
     bool IsOccluderOrInverted() const { return IsOccluder() || mLod[0].mHandle.fn_804761B0(); }
     // Bounding sphere of the model for the shadow. Inlined in 0x8008D78C and 0x8008FA24; the name is descriptive.
@@ -282,7 +284,8 @@ public:
         Sphere sphere;
         sphere.mCenter = (mUnk1C4.mChunk->GetMax() + mUnk1C4.mChunk->GetMin()) * 0.5f;
         sphere.mRadius = 0.5f * (mUnk1C4.mChunk->GetMax() - mUnk1C4.mChunk->GetMin()).fn_8000D3A4();
-        sphere.mCenter = GetBoundMatrix() * sphere.mCenter;
+        Matrix3x4 matrix = GetBoundMatrix();
+        sphere.mCenter = matrix * sphere.mCenter;
         return sphere;
     }
     bool IsSceneAutomatic() const { return !TestAttribute(ATTRIBUTE_10000); }

@@ -249,6 +249,10 @@ public:
 
     static BattleTask* SetTask(atn::Task* parent);  // 0x800F13BC, creates and returns instance_
 
+    // Inlined in 0x803DBD44, descriptive.
+    int GetUnk3E2F0() const { return mUnk3E2F0; }
+    atn::Task* GetUnk3E2E0() const { return mUnk3E2E0; }
+    atn::ColliBase* GetUnk3E2E8() const { return mUnk3E2E8; }
     static BattleTask* GetInstance() { return instance_; }  // 0x8013A194, descriptive name
 
     void fn_8013A19C(int a) { mUnk3E39C = a; }  // weak function in the game, name unknown
@@ -426,7 +430,7 @@ public:
     float fn_8010CB2C(const CharaTask* chara, float a);  // 0x8010CB2C
     bool fn_8010CD3C(int condition, const CharaTask* chara, const CharaTask* target);  // 0x8010CD3C
     void fn_8010CF28(int condition, CharaTask* chara, CharaTask* target);  // 0x8010CF28
-    void fn_8010D320(const atn::Vector3& position);  // 0x8010D320
+    void fn_8010D320(atn::Vector3 position);  // 0x8010D320
 
     // Character by index, inlined at every use (0x80108424). The name is descriptive.
     BattleCharaTask* GetChara(int index) {

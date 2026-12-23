@@ -455,7 +455,7 @@ public:
         return 0;
     }
     int fn_80116B98() const { return mUnk98Bit18; }  // weak at 0x80116B98
-    DataManager<Actor>* fn_80224620() { return &mActors; }  // weak at 0x80224620
+    const DataManager<Actor>* fn_80224620() const { return &mActors; }  // weak at 0x80224620
     atn::Vector3 GetUnk9C() const { return mUnk9C; }
     atn::Vector3 GetUnkA8() const { return mUnkA8; }
     DataManager<Actor>& fn_80551D24() { return mActors; }  // weak at 0x80551D24

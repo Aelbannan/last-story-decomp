@@ -454,7 +454,7 @@ void Em315Coffin::vfunc64() {
                 }
                 if (frame >= 39.0f) {
                     BattleTask::GetInstance()->Explode(this, db::GetSkill(mWideAttack.mSkillId), mUnk14C8,
-                                                       mColliCapsule.GetStart(), lbl_807C7030, 0.0f, 0, 30, -1, -1, 1.0f);
+                                                       mColliCapsule.GetShape().mStart, lbl_807C7030, 0.0f, 0, 30, -1, -1, 1.0f);
                     mActionState++;
                 }
                 if (mModel.GetMotionNo(0) != 322) {

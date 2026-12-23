@@ -201,8 +201,8 @@ int ControlCharge::VFunc01() {
             GameTask::instance_->fn_80373FC4();
             result = 1;
         }
-        mOwner->mUnkF6C = mUnk08;
-        mOwner->mUnkF78 = mUnk28;
+        mOwner->mUnkF60.mUnk0C = mUnk08;
+        mOwner->mUnkF60.mUnk18 = mUnk28;
         mOwner->mUnkFB8 = mUnk2C;
     } else {
         const db::Skill* skill = mOwner->mSkill;

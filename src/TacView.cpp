@@ -1076,15 +1076,6 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
     }
 }
 
-void TacView::Unk48::fn_805AB1B4(BattleCharaTask* chara) {
-    mUnk00 = 0;
-    mUnk04 = chara;
-}
-
-bool TacView::Unk48::fn_805AB1C4() const {
-    return mUnk00 != 2;
-}
-
 // Adds a player that exists and is not the leader.
 static void fn_805AB1DC(atn::SimpleVector<BattleCharaTask*>& list, BattleCharaTask* chara) {
     if (chara != 0 && chara->mType != 0) {

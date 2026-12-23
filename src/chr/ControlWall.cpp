@@ -43,8 +43,8 @@ ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& a, const atn:
     model->SetMotion(0, 0x16B, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.3f);
     mOwner->SetSkill(db::GetSkill(205));
-    mOwner->mUnkF6C = mUnk08;
-    mOwner->mUnkF78 = mOwner->mSkill->mEffect.mUnk44;
+    mOwner->mUnkF60.mUnk0C = mUnk08;
+    mOwner->mUnkF60.mUnk18 = mOwner->mSkill->mEffect.mUnk44;
     mUnk48 = mUnk14.y;
 }
 
@@ -88,8 +88,8 @@ int ControlWallUp::VFunc01() {
                 result = 1;
             }
         }
-        mOwner->mUnkF6C = mUnk08;
-        mOwner->mUnkF78 = mOwner->mSkill->mEffect.mUnk44;
+        mOwner->mUnkF60.mUnk0C = mUnk08;
+        mOwner->mUnkF60.mUnk18 = mOwner->mSkill->mEffect.mUnk44;
         atn::Vector3 start(mOwner->GetPosition());
         start.y = 10.0f + mUnk14.y;
         atn::Vector3 end(mUnk08);

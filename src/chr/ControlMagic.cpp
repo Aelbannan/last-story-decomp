@@ -292,8 +292,8 @@ int ControlChant::VFunc01() {
         mOwner->fn_8016F3D0(mUnk34, 1) == 0) {
         mUnk34 = mOwner->mAIData.mTarget;
     }
-    mOwner->mUnkF6C = mUnk08;
-    mOwner->mUnkF78 = mUnk28;
+    mOwner->mUnkF60.mUnk0C = mUnk08;
+    mOwner->mUnkF60.mUnk18 = mUnk28;
     mOwner->mUnkF7C = mUnk34;
     mOwner->mUnkFB8 = mUnk2C;
     mOwner->mUnk12AA_01 = mUnk45;

@@ -2341,9 +2341,9 @@ void GameTask::fn_8036D2D0() {
                                 0.4f * (chara->mPosition - chara->mAIData.mTarget->mPosition).fn_8000D3A4();
                         }
                     } else {
-                        mUnkD18.SetUnk2FC(chara->mUnkF6C);
+                        mUnkD18.SetUnk2FC(chara->mUnkF60.mUnk0C);
                         if (data->mUnk3C.GetXsca() != 0) {
-                            mUnkD18.mUnk3B0 = 0.4f * (chara->mPosition - chara->mUnkF6C).fn_8000D3A4();
+                            mUnkD18.mUnk3B0 = 0.4f * (chara->mPosition - chara->mUnkF60.mUnk0C).fn_8000D3A4();
                         }
                     }
                     if (type == 1 || type == 5) {

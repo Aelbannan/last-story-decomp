@@ -407,6 +407,7 @@ public:
     void fn_804DA350();
     void fn_804DA39C();
     void fn_804DA3F8();
+    void fn_804DA47C();
     void fn_804DA490(int no);  // plays a track of the music
     void fn_804DA4A4(int a);
     void fn_804DB1C8(CharaTask* chara, int score);
@@ -520,7 +521,7 @@ public:
     void fn_804FB66C();
 
     // Inlined in 0x80149A30, name unknown.
-    bool IsUnkA() const { return mState.mState == STATE_PLAY && mUnk50C < 5; }
+    bool IsUnkA() const { return fn_803D7060() && fn_803D6E1C() < 5; }
     // Inlined in 0x801004FC. Descriptive name.
     bool IsUnkMode() const { return mMode540 == GAME_MODE_PLAYER || mMode540 == GAME_MODE_TEAM; }
     PlayMessageTable& GetMessages() { return mMessages; }

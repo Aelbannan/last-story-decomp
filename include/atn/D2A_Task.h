@@ -89,7 +89,7 @@ public:
     void SetVariablePos(const char* name, float value, int index) {
         mData.mVars.SetVariablePos(name, value, index);
     }
-    void fn_803D2A54() { mTimer = 0.0f; }  // 0x803D2A54, back to the first frame
+    void fn_803D2A54() { SetTimer(0.0f); }  // 0x803D2A54, back to the first frame
     float GetTimer() const { return mTimer; }  // 0x803CFC64
     void SetTimer(float timer) { mTimer = timer; }
     float GetTimerStep() const { return mTimerStep; }
@@ -98,7 +98,7 @@ public:
     void SetPlaying(int playing) { mPlaying = playing; }  // inlined in 0x802C85B0, name descriptive
     void SetField108(int value) { mField108 = value; }  // inlined in 0x804A5E40
     float GetLastFrame() const { return mData.mLastFrame; }
-    void fn_803D213C() { mTimer = mData.mLastFrame; }     // 0x803D213C, goes to the end
+    void fn_803D213C() { SetTimer(GetLastFrame()); }   // 0x803D213C, goes to the end
     void SetVisible(int visible) { mVisible = visible; }  // inlined in 0x803D022C, the name is descriptive
     bool IsFinished() const {  // inlined in 0x8058D45C, the name is descriptive
         float last = mData.mLastFrame;

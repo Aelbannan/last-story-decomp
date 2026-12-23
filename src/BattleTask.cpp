@@ -6026,7 +6026,7 @@ void BattleTask::fn_8010CF28(int condition, CharaTask* chara, CharaTask* target)
 }
 
 // 0x8010D320
-void BattleTask::fn_8010D320(const atn::Vector3& position) {
+void BattleTask::fn_8010D320(atn::Vector3 position) {
     mUnkCB58 = 1;
     const atn::Camera& camera = atn::RenderManager::instance_->mCamera;
     atn::Vector3 direction;

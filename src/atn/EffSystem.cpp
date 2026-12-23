@@ -274,7 +274,7 @@ extern "C" void fn_8022C3F0(NB_EFF_DIRECTOR* director) {
                         if (particle->mTrail.mPoints != 0) {
                             particle->mTrail.PushBack(particle->mPoint);
                         }
-                        while (particle->mTrail.mCount > (particle->mScale.y > 0.0f ? particle->mScale.y : 0.0f)) {
+                        while (particle->mTrail.GetCount() > (particle->mScale.y > 0.0f ? particle->mScale.y : 0.0f)) {
                             particle->mTrail.PopFront();
                         }
                     }
@@ -371,8 +371,9 @@ void fn_8022C9C8(const Locator* locator, const Matrix3x4* local, Matrix3x4* matr
         }
         case Locator::TYPE_NODE: {
             if ((locator->mFlags & 1) != 0) {
-                *matrix =
-                    TransMatrix(GetTranslation(static_cast<const LocatorNode*>(locator->mSource)->mMatrix)) * *local;
+                Matrix3x4 base =
+                    TransMatrix(GetTranslation(static_cast<const LocatorNode*>(locator->mSource)->mMatrix));
+                *matrix = base * *local;
             } else {
                 *matrix = static_cast<const LocatorNode*>(locator->mSource)->mMatrix * *local;
             }
@@ -386,7 +387,7 @@ void fn_8022C9C8(const Locator* locator, const Matrix3x4* local, Matrix3x4* matr
                 if ((flags & 0x40) != 0) {
                     Vector3 scale = GetScale(*static_cast<const Matrix3x4*>(locator->mSource));
                     float maxScale = EFF_MAX(scale.x, EFF_MAX(scale.y, scale.z));
-                    base = base * ScaleMatrix(Vector3(maxScale, maxScale, maxScale));
+                    base.Scale(maxScale, maxScale, maxScale);
                 }
                 *matrix = base * *local;
             } else {
@@ -395,7 +396,8 @@ void fn_8022C9C8(const Locator* locator, const Matrix3x4* local, Matrix3x4* matr
             break;
         }
         case Locator::TYPE_POSITION: {
-            *matrix = TransMatrix(*static_cast<const Vector3*>(locator->mSource)) * *local;
+            Matrix3x4 base = TransMatrix(*static_cast<const Vector3*>(locator->mSource));
+            *matrix = base * *local;
             break;
         }
         default:
@@ -713,37 +715,33 @@ void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, con
             rotation = EulerMatrixYXZ(particle->mRotation);
         }
         if ((param->mFlags & 0x800) != 0) {
-            Vector3 direction = particle->mDirection;
-            DirectionToRotation(direction);
+            Vector3 direction = fn_80011034(particle->mDirection);
             Matrix3x4 directionMatrix = EulerMatrixYXZ(direction);
-            PSMTXConcat(directionMatrix.m, rotation.m, rotation.m);
+            rotation.fn_801495E8(directionMatrix);
         }
         if (param->mGround != 0) {
-            Matrix3x4 roll;
-            PSMTXRotAxisRad(roll.m, (const Vec*)&particle->mRollAxis, particle->mRollAngle);
-            PSMTXConcat(roll.m, rotation.m, rotation.m);
+            Matrix3x4 roll = RotMatrix(particle->mRollAxis, particle->mRollAngle);
+            rotation.fn_801495E8(roll);
         }
         matrix = particle->mMatrix * rotation;
-        matrix.SetTranslation(position);
+        matrix.SetTranslation(position.x, position.y, position.z);
         centerX = 1.0f - centerX;
     } else if ((param->mFlags & 0x200) != 0) {
-        matrix = EulerMatrixYXZ(
-            Vector3(0.0f, RenderManager::instance_->mCamera.mUnk2C.y, -particle->mRotation.z));
+        matrix = EulerMatrixYXZ(0.0f, RenderManager::instance_->mCamera.mUnk2C.y, -particle->mRotation.z);
         rect.x += rect.z;
         rect.z = -rect.z;
-        matrix.SetTranslation(position);
+        matrix.SetTranslation(position.x, position.y, position.z);
         if ((param->mFlags & 0x40) != 0) {
             Vector3 scale = GetScale(particle->mMatrix);
             float maxScale = EFF_MAX(scale.x, EFF_MAX(scale.y, scale.z));
             matrix.Scale(maxScale, maxScale, maxScale);
         }
     } else if ((param->mFlags & 0x400) != 0) {
-        Matrix3x4 rotation = EulerMatrixYXZ(
-            Vector3(0.0f, RenderManager::instance_->mCamera.mUnk2C.y, -particle->mRotation.z));
+        Matrix3x4 rotation = EulerMatrixYXZ(0.0f, RenderManager::instance_->mCamera.mUnk2C.y, -particle->mRotation.z);
         rect.x += rect.z;
         rect.z = -rect.z;
         matrix = particle->mMatrix * rotation;
-        matrix.SetTranslation(position);
+        matrix.SetTranslation(position.x, position.y, position.z);
     } else if ((param->mFlags & 0x20000) == 0) {
         matrix = *inverseView;
         if ((param->mFlags & 0x40) != 0) {
@@ -751,10 +749,9 @@ void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, con
             float maxScale = EFF_MAX(scale.x, EFF_MAX(scale.y, scale.z));
             matrix.Scale(maxScale, maxScale, maxScale);
         }
-        matrix.SetTranslation(position);
+        matrix.SetTranslation(position.x, position.y, position.z);
         if (0.0f != particle->mRotation.z) {
-            Matrix3x4 rotation;
-            PSMTXRotRad(rotation.m, 'z', particle->mRotation.z);
+            Matrix3x4 rotation = RotMatrix('z', particle->mRotation.z);
             matrix = matrix * rotation;
         }
         centerX = 1.0f - centerX;
@@ -762,8 +759,8 @@ void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, con
     }
     if (entry->mType104 == 1) {
         matrix.fn_8010F668();
-        matrix = matrix * ScaleMatrix(particle->mScale * entry->mRadius);
-        matrix.SetTranslation(position);
+        matrix.fn_80372754(particle->mScale * entry->mRadius);
+        matrix.SetTranslation(position.x, position.y, position.z);
         fn_80236FFC(&matrix, particle->mModel, &color, particle->mUnk10, &particle->mUnkDC, view, scene);
     } else if ((param->mFlags & 0x20000) == 0x20000) {
         if (particle->mTrail.mCount > 1) {
@@ -1288,9 +1285,7 @@ void fn_80231508(NB_PTCL* particle) {
         if (0.0f != particle->mUnkD0.x || 0.0f != particle->mUnkD0.y || 0.0f != particle->mUnkD0.z) {
             if (0.0f != particle->mUnkD0.x || 0.0f != particle->mUnkD0.y) {
                 if (0.0f != particle->mUnkD0.x) {
-                    Matrix3x4 rotationY = RotMatrix('y', particle->mUnkD0.y);
-                    Matrix3x4 rotationX = RotMatrix('x', particle->mUnkD0.x);
-                    matrix = rotationY * rotationX;
+                    matrix = fn_8008CD50(RotMatrix('x', particle->mUnkD0.x), RotMatrix('y', particle->mUnkD0.y));
                 } else {
                     matrix = RotMatrix('y', particle->mUnkD0.y);
                 }
@@ -1298,9 +1293,7 @@ void fn_80231508(NB_PTCL* particle) {
                 SetIdentity(matrix);
             }
             if (0.0f != particle->mUnkD0.z) {
-                Matrix3x4 rotation;
-                PSMTXRotRad(rotation.m, 'z', particle->mUnkD0.z);
-                PSMTXConcat(rotation.m, matrix.m, matrix.m);
+                matrix.fn_801495E8(RotMatrix('z', particle->mUnkD0.z));
             }
             PSMTXConcat(particle->mMatrix.m, matrix.m, matrix.m);
         } else {
@@ -1353,9 +1346,9 @@ int fn_8023193C(Emitter* emitter, const EffectParam* param, NB_PTCL* particle, c
     if (isNew) {
         return 0;
     }
+    int index = GetIndex(emitter->mSub, param);
     const EffectSub* sub = emitter->mSub;
     float rate = particle->mTime / particle->mLife;
-    int index = GetIndex(sub, param);
 
     if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & CURVE_FLAG_ROTATION) != CURVE_FLAG_ROTATION) {
         if (HasCurve(sub, index, CURVE_FLAG_ROTATION)) {
@@ -1383,10 +1376,10 @@ int fn_8023193C(Emitter* emitter, const EffectParam* param, NB_PTCL* particle, c
     if (0.0f != particle->mVelocity.x || 0.0f != particle->mVelocity.y || 0.0f != particle->mVelocity.z) {
         move = particle->mVelocity * particle->mMatrix;
     } else {
-        move.z = move.y = move.x = 0.0f;
+        move.x = move.y = move.z = 0.0f;
     }
     move += emitter->mSpeed;
-    particle->mUnk8C += move * sStep;
+    particle->mUnk8C += sStep * move;
     particle->mPosition = particle->mUnk74;
     particle->mPosition += particle->mUnk8C;
     fn_80231508(particle);

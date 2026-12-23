@@ -86,6 +86,15 @@ extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 class CharaTask : public atn::Task {
 public:
     // One sphere of mDamageSpheres. sizeof 0x14, constructor 0x80148990.
+    // Place of the current skill, sizeof 0x1C. 0x803D2A6C reads it through a getter that returns the whole. Name unknown.
+    struct UnkF60 {
+        UnkF60() : mUnk00(0.0f, 0.0f, 0.0f), mUnk0C(0.0f, 0.0f, 0.0f), mUnk18(0.0f) {}
+
+        atn::Vector3 mUnk00;  // +0x00, own position when it starts
+        atn::Vector3 mUnk0C;  // +0x0C, target
+        float mUnk18;         // +0x18, radius (mEffect.mUnk44 of the skill)
+    };
+
     struct DamageSphere {
         DamageSphere() : mUnk00(0), mPosition(atn::Vector3(0.0f, 0.0f, 0.0f)), mRadius(5.0f) {}
 
@@ -562,7 +571,7 @@ public:
     const atn::Model* GetModel() const { return &mModel; }          // 0x800F84C8
     CharaStatus* GetStatus() { return &mStatus; }                   // 0x800F52F0
     CharaAIData* GetAIData() { return &mAIData; }                   // 0x800F530C
-    const atn::Vector3& GetUnkF6C() const { return mUnkF6C; }  // inlined in 0x80387548; the name is descriptive
+    const UnkF60& GetUnkF60() const { return mUnkF60; }  // 0x803D6FDC, weak; also inlined in 0x80387548
     float GetUnk570() const { return mUnk570; }  // inlined in 0x803CB044; the name is descriptive
     void SetUnk570(float a) { mUnk570 = a; }     // inlined in 0x801A90E4; the name is descriptive
     float GetMoveSpeed() const { return mMoveSpeed; }  // inlined in 0x8039F9A4; the name is descriptive
@@ -620,6 +629,7 @@ public:
     float GetUnk5B0() const { return mUnk5B0; }                        // 0x8013C42C
     bool fn_8013C444() const { return mUnk640 <= 0; }                  // 0x8013C444
     Arms* GetUnk648() const { return mUnk648; }                        // 0x8013C458
+    Arms* fn_803D71D4() const { return mUnk648; }                      // 0x803D71D4, weak, the same code
     void SetUnk12A7_20(int a) { mUnk12A7_20 = a; }                     // 0x8013C460
     void SetUnk12A7_10(int a) { mUnk12A7_10 = a; }                     // 0x801C1050
     void SetUnkFC0(CharaTask* a) { mUnkFC0 = a; }                      // 0x8013C470
@@ -858,9 +868,7 @@ public:
     CharaTask* mUnkF54;                     // +0xF54
     int mUnkF58;                            // +0xF58, counter
     int mUnkF5C;                            // +0xF5C, counter
-    atn::Vector3 mUnkF60;                   // +0xF60
-    atn::Vector3 mUnkF6C;                   // +0xF6C
-    float mUnkF78;                          // +0xF78
+    UnkF60 mUnkF60;                         // +0xF60
     CharaTask* mUnkF7C;                     // +0xF7C
     boost::scoped_ptr<chr::ControlBase> mControl;  // +0xF80. 0x800EE4D8 and 0x80158CA4 test it through a pointer to
                                             //        member, as the boost class does; get is 0x800E6104

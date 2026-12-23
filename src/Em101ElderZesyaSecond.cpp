@@ -414,7 +414,7 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
     if (isEnd) {
         mUnkFB8 = 0.0f;
         mUnkF7C = mUnk14D0;
-        mUnkF6C = mUnk14D0->mPosition;
+        mUnkF60.mUnk0C = mUnk14D0->mPosition;
         if (mUnk14E0 == 0) {
             ResetAction();
             mActionMode = 8;
@@ -428,7 +428,7 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
             mActionMode = 0;
             SetControlMode(3);
             if (mUnk14CC != 0) {
-                mUnkF6C = mUnk14CC->mPosition;
+                mUnkF60.mUnk0C = mUnk14CC->mPosition;
                 fn_801603CC(1, 1.0f);
             } else {
                 fn_801603CC(0, 1.0f);

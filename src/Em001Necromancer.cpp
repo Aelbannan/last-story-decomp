@@ -503,7 +503,7 @@ void Em001Necromancer::fn_80246594() {
         mUnkFB8 = 0.0f;
         mSkill = mUnk1520[mUnk152C];
         mUnkF7C = mUnk1510;
-        mUnkF6C = mUnk1510->mPosition;
+        mUnkF60.mUnk0C = mUnk1510->mPosition;
         fn_801603CC(0, 1.0f);
         if (mUnk152C == 1) {
             mUnk1550 = 900;
