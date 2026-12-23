@@ -5207,7 +5207,7 @@ void GameUI::fn_803E4978(const wchar_t* text) {
     }
 }
 
-void GameUI::fn_803E4A20(const db::Item* item, const db::Skill* skill) {
+void GameUI::fn_803E4A20(const db::SkillBase* item, const db::SkillBase* skill) {
     if (item != 0) {
         mInfo.mUnk00 = 1;
         mInfo.mUnk04 = 1;

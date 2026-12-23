@@ -50,7 +50,6 @@ extern "C" int fn_80216988();                                               // n
 extern "C" void fn_805113EC(atn::D3Anime* anime, int visible, float timer, int loop, float step);
 extern "C" void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step);
 extern "C" void fn_805115D4(atn::D2A_Task* task, int visible, float timer, int loop, float step);
-extern "C" void fn_805AA738(TacView* view);
 
 // The scene numbers in which a board is used.
 struct BoardRange {
@@ -980,7 +979,7 @@ void NewCampPartsMapSelect::fn_8052009C() {
         GameTask::instance_->fn_8036FB4C(place->mUnk18);
     } else {
         if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mUnkA70 != 0) {
-            fn_805AA738(lbl_8087F9F8);
+            lbl_8087F9F8->fn_805AA738();
             GameTask::instance_->fn_803743AC();
         }
         GameTask::instance_->fn_8036F268(place->mUnk0C, place->mUnk10, place->mUnk14, place->mUnk18, 1, 0, 18, 1);

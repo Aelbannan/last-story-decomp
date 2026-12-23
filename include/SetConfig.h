@@ -74,7 +74,7 @@ public:
     int mUnk08;  // +0x08, selects the button shown for the view of the battlefield (0x8036C010)
     int mUnk0C;  // +0x0C, shows the HP of the player (0x803D2A6C)
     int mUnk10;  // +0x10, the script asks for a save (0x803A3CA8)
-    unsigned char mPad14[4];
+    int mUnk14;  // +0x14, shows the help of the commands in the TacView (0x805AA99C, 0x805AD120)
     int mUnk18;  // +0x18, shows the lines of the hate (0x801055A8)
     int mUnk1C;  // +0x1C, set to 1 when the right stick is moved in the camp menu (0x8052BD90)
     int mUnk20;  // +0x20, 0..2: button that ends a charge (0x801A37DC)

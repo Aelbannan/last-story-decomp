@@ -31,7 +31,6 @@ int fn_8003F538(const db::Skill* skill, const CharaStatus* attacker, const Chara
                 const SkillOption* option);
 extern const SkillOption lbl_807C6B90;  // default options
 void fn_80357ED8(int* actionState);                         // clears SpecialEnemyBase +0x14BC to +0x14D3
-void fn_8059C2AC(SkillEffectManager* manager, CharaTask* chara, const db::Skill* skill);  // ends the effect of a skill
 }
 
 static inline float LerpAngle(float to, float from, float rate) {
@@ -320,7 +319,7 @@ int EnemyTasha::vfunc65(AttackInfo& info) {
         if ((info.mSkill->mUnk90 & 0x80000) == 0x80000) {
             mUnk14E0 = 3;
             mUnk14E8 = 300.0f;
-            fn_8059C2AC(SkillEffectManager::GetInstance(), this, mUnk1578[1]);
+            SkillEffectManager::GetInstance()->fn_8059C2AC(this, mUnk1578[1]);
             if (fn_805A49E8(mUnk167C) == 0) {
                 fn_805A4A20(mUnk167C, 1);
             }
@@ -339,7 +338,7 @@ int EnemyTasha::vfunc65(AttackInfo& info) {
             (info.mSkill->mUnk90 & 0x800000) == 0x800000) {
             mUnk14E0 = 3;
             mUnk14E8 = 300.0f;
-            fn_8059C2AC(SkillEffectManager::GetInstance(), this, mUnk1578[2]);
+            SkillEffectManager::GetInstance()->fn_8059C2AC(this, mUnk1578[2]);
             if (fn_805A49E8(mUnk1694) == 0) {
                 fn_805A4A20(mUnk1694, 1);
             }
@@ -513,9 +512,9 @@ void EnemyTasha::SetActionMode(int mode) {
         mUnk14E0 = mUnk14E4;
         mUnk14E8 = 600.0f;
         mUnk14E4 = (mUnk14E4 + 1) % 3;
-        fn_8059C2AC(SkillEffectManager::GetInstance(), this, mUnk1578[0]);
-        fn_8059C2AC(SkillEffectManager::GetInstance(), this, mUnk1578[1]);
-        fn_8059C2AC(SkillEffectManager::GetInstance(), this, mUnk1578[2]);
+        SkillEffectManager::GetInstance()->fn_8059C2AC(this, mUnk1578[0]);
+        SkillEffectManager::GetInstance()->fn_8059C2AC(this, mUnk1578[1]);
+        SkillEffectManager::GetInstance()->fn_8059C2AC(this, mUnk1578[2]);
         DamageResult result;
         fn_8003EA3C(&result, mUnk1578[mUnk14E0], this, this, 0, &lbl_807C6B90, 0, 0);
         if (mUnk14E0 == 0) {

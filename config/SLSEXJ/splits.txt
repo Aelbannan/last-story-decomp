@@ -2841,6 +2841,28 @@ Sword.cpp:
 	.rodata     start:0x80763838 end:0x80763840
 	.data       start:0x807975E8 end:0x80797618
 
+unk/unk_805A6B58.cpp:
+	.text       start:0x805A6B58 end:0x805A6D24
+	.rodata     start:0x80763840 end:0x80763848
+	.sdata2     start:0x808882E0 end:0x808882E8
+
+TacView.cpp:
+	.text       start:0x805A6D24 end:0x805AE270
+	.ctors      start:0x8072D3E4 end:0x8072D3E8
+	.rodata     start:0x80763848 end:0x80763C28
+	.data       start:0x80797618 end:0x80797740
+	.bss        start:0x807C95B0 end:0x807C9AA0
+	.sdata      start:0x8087E6E0 end:0x8087E6E8
+	.sbss       start:0x8087F9F8 end:0x8087FA00
+	.sdata2     start:0x808882E8 end:0x80888368
+
+TeamAI.cpp:
+	.text       start:0x805AE270 end:0x805B3424
+	.rodata     start:0x80763C28 end:0x80763C98
+	.data       start:0x80797740 end:0x80797790
+	.sdata      start:0x8087E6E8 end:0x8087E6F0
+	.sdata2     start:0x80888368 end:0x80888390
+
 TeamAIManager.cpp:
 	.text       start:0x805B3424 end:0x805B4DF4
 

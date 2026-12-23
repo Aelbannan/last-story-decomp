@@ -1,0 +1,189 @@
+#pragma once
+#ifndef TEAMAI_H
+#define TEAMAI_H
+
+#include "gs/ScenePoint.h"
+
+class BattleCharaTask;
+class CharaTask;
+
+// Characters of a scene that act together: runs the team commands of the event scripts one after the other. sizeof
+// 0x37C, constructor 0x805B37FC. The class name is in LastWorld_tools.rso (TeamAI::TeamAI) and in the error text of
+// 0x805B1C88; the names of the members and of the nested types are descriptive.
+class TeamAI {
+public:
+    // Queue in an array that is used in a circle: elements are added at one end or at the other one, the last one is
+    // the next to be read.
+    template <typename T, int SIZE>
+    struct RingBuffer {
+        RingBuffer() : mBack(0), mFront(SIZE - 1) {}
+
+        void clear() {
+            mBack = 0;
+            mFront = SIZE - 1;
+        }
+        bool full() const { return mBack == mFront; }
+        void push_back(T value) {
+            if (!full()) {
+                mData[mBack] = value;
+                mBack++;
+                if (mBack >= SIZE) {
+                    mBack -= SIZE;
+                }
+            }
+        }
+        void push_front(const T& value) {
+            mData[mFront] = value;
+            mFront--;
+            if (mFront < 0) {
+                mFront += SIZE;
+            }
+        }
+        bool empty() const {
+            int last = mBack - 1;
+            if (last < 0) {
+                last += SIZE;
+            }
+            return last == mFront;
+        }
+        T& back() {
+            int last = mBack - 1;
+            if (last < 0) {
+                last += SIZE;
+            }
+            return mData[last];
+        }
+        T* GetNext() { return empty() ? 0 : &back(); }
+        void pop_back() {
+            mBack--;
+            if (mBack < 0) {
+                mBack += SIZE;
+            }
+        }
+
+        T mData[SIZE];  // +0x00
+        int mBack;      // behind the last element
+        int mFront;     // before the first element
+    };
+
+    // Commands of the event scripts, 0x805B38B8 to 0x805B40F8 make them.
+    enum {
+        COMMAND_MOVE = 28,         // 0x805AED78
+        COMMAND_HIDE = 29,         // 0x805B191C
+        COMMAND_FLAG = 32,         // 0x805B1AA0
+        COMMAND_AIM_GIMMICK = 33,  // 0x805B1C88
+        COMMAND_AIM_CHARA = 34,    // 0x805B1E60
+        COMMAND_GET_INFO = 35,     // 0x805B2290
+        COMMAND_SET_INFO = 36      // 0x805B202C
+    };
+    // The members go to the points of a group.
+    struct MoveCommand {
+        union {                    // +0x00, a group of the type mPointType
+            const gs::PointGroup<gs::MovePoint>* mMovePoints;
+            const gs::PointGroup<gs::HidePoint>* mHidePoints;
+            const gs::PointGroup<gs::WarpPoint>* mWarpPoints;
+        };
+        unsigned int mFlags;       // +0x04, bit 2: without the leader
+        unsigned char mPointType;  // +0x08, 0 MovePoint, 1 HidePoint, 2 WarpPoint
+        unsigned char mWait;       // +0x09, see 0x805AEB38
+        unsigned char mSelect;     // +0x0A, how the points are given to the members
+    };
+    struct FlagCommand {
+        int mIndex;                // +0x00
+        int mValue;                // +0x04
+        unsigned char mFlagType;   // +0x08, 0 local, 1 global
+        unsigned char mValueType;  // +0x09, 0 number, 1 local flag, 2 global flag, 3 random
+        unsigned char mOperator;   // +0x0A
+    };
+    struct AimGimmickCommand {
+        int mGimmickId;  // +0x00
+        int mNo;         // +0x04
+        int mType;       // +0x08, 0 all members, 1 all that can act, 2 one of them
+    };
+    struct AimCharaCommand {
+        CharaTask* mTarget;   // +0x00
+        unsigned char mType;  // +0x04, 0 all members, 1 all that can act, 2 the nearest one
+    };
+    struct InfoCommand {
+        int mValue;           // +0x00, or the index of the flag
+        unsigned char mType;  // +0x04, type of the value or of the flag
+        unsigned char mInfo;  // +0x05, 0 HP of the team, 1 members, 2 HP of the leader, 3 to 5 numbers
+    };
+    struct Command {
+        unsigned short mType;   // +0x00
+        unsigned short mUnk02;  // +0x02
+        union Data {
+            MoveCommand mMove;
+            FlagCommand mFlag;
+            AimGimmickCommand mAimGimmick;
+            AimCharaCommand mAimChara;
+            InfoCommand mInfo;
+        } mData;  // +0x04
+    };
+
+    TeamAI();
+
+    void fn_805AE270(int side, const gs::CharaTeam* team);
+    void fn_805AE3C8();                         // finds the members again
+    float fn_805AE458();                  // HP of the members, 0 to 100
+    float fn_805AE5EC();                  // members that are left, 0 to 100
+    float fn_805AE750();                  // HP of the leader, 0 to 100
+    int fn_805AE7B8() const;                    // number of members that can act
+    void fn_805AE868(int value);                // sets the HP of the members
+    void fn_805AE9BC(unsigned int value);
+    void fn_805AE9D4(int value);
+    void fn_805AEA0C(int value);
+    void fn_805AEA44(int value);
+    void fn_805AEA74(Command& command);   // adds a command
+    void fn_805AEAC4();                         // removes the commands
+    int fn_805AEB38(int wait) const;            // is the movement over
+    int fn_805AEC50(CharaTask** list, int count) const;  // adds the members to a list, returns their number
+    void fn_805AED78(MoveCommand& command);
+    void fn_805B191C(MoveCommand& command);
+    void fn_805B1AA0(FlagCommand& command);
+    void fn_805B1C88(AimGimmickCommand& command);
+    void fn_805B1E60(AimCharaCommand& command);
+    void fn_805B202C(InfoCommand& command);
+    void fn_805B2290(InfoCommand& command);
+    void fn_805B2564();                         // every frame
+    void fn_805B27A4();                         // what the members think of the characters of the other teams
+
+    // The next functions are always inlined.
+    CharaTask* GetLeader() const { return mUnk218 != 0 ? mUnk218->mLeader : 0; }
+    unsigned int GetUnk218_08() const { return mUnk218 != 0 ? mUnk218->mUnk08 : 0; }
+    CharaTask* GetMagician() const;  // the first member with magic, or the first one
+    int GetSide() const { return mSide; }
+
+    TeamAI** mUnk00;                    // +0x000: list that it is linked into (0x805B3658)
+    TeamAI* mUnk04;                     // +0x004: another team whose members count too (0x805AEC50)
+    TeamAI* mPrev;                      // +0x008
+    TeamAI* mNext;                      // +0x00C
+    RingBuffer<Command, 32> mCommands;  // +0x010
+    const gs::CharaTeam* mUnk218;       // +0x218: 0
+    unsigned char mUnk21C[32];          // +0x21C: number of members at every point of a group
+    unsigned char mUnk23C;              // +0x23C: sum of mUnk21C
+    unsigned char mSide;                // +0x23D: 0xFF, 2 or 3 after 0x805AE270
+    unsigned char mUnk23E;              // +0x23E: 0; bit 0: waits until a movement is over
+    unsigned char mUnk23F;              // +0x23F: 0, up to 2
+    unsigned char mUnk240;              // +0x240: 0, CharaAIData::mUnkC0 of the members
+    unsigned char mUnk241;              // +0x241: 0, CharaAIData::mUnkB4 of the members
+    unsigned char mUnk242;              // +0x242: CharaAIData::mUnkB8 of the members
+    unsigned char mUnk243;              // +0x243: 0, selects mUnk245
+    unsigned char mUnk244;              // +0x244: 0, characters that are attacked first (0x805B27A4)
+    unsigned char mUnk245;              // +0x245: 2
+    int mUnk248;                        // +0x248: 0
+    unsigned char mUnk24C;              // +0x24C: 0, number of the members
+    CharaTask* mUnk250[32];             // +0x250: members (0x803A48A8)
+    CharaTask* mUnk2D0[32];             // +0x2D0
+    RingBuffer<unsigned char, 32> mUnk350;  // +0x350
+    int mUnk378;                        // +0x378: something for 0x805B27A4 has changed
+
+private:
+    // One instance for every type of point.
+    template <typename T>
+    int SelectPoint(int index, T* const* points, int select);
+    template <typename T>
+    void MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigned int flags, int select);
+};
+
+#endif  // TEAMAI_H

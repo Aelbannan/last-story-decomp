@@ -579,11 +579,12 @@ public:
     chr::ControlBase* GetControl() const { return mControl.get(); }  // 0x80387540
     int GetCtrlMode() const { return mCtrlMode; }               // 0x80267B20
     int GetUnk560() const { return mUnk560; }                   // 0x80267B28
+    int GetUnkF94() const { return mUnkF94; }                   // 0x805ABD70
     bool IsUnkG() const { return mType == 2; }                  // 0x8013A158
     CharaTask* GetUnkFC0() const { return mUnkFC0; }            // 0x8013C478
     int GetUnk12A4_80() const { return mUnk12A4_80; }           // 0x8013C3A8
     int GetUnk12A7_40() const { return mUnk12A7_40; }           // 0x801479D8
-    bool IsUnkE() const { return mCtrlMode == 6 && mUnk560 == 0x1D; }  // 0x80160324
+    bool IsUnkE() const;                                        // 0x80160324
 
     int GetUnk484(int index) const { return mUnk484[index]; }          // 0x801370B8
     int GetUnk12A4_08() const { return mUnk12A4_08; }                  // 0x80139E90
@@ -595,6 +596,7 @@ public:
     int GetUnk12A7_20() const { return mUnk12A7_20; }                  // 0x80139ED0
     int GetUnk12A7_10() const { return mUnk12A7_10; }                  // 0x80139EDC
     int GetUnk54C_40() const { return (mUnk54C >> 6) & 1; }            // 0x80139EE8
+    int GetUnk54C_2000() const { return (mUnk54C >> 13) & 1; }         // 0x803D6EA0
     bool fn_80139F04() const { return mUnk1400.size() >= 2; }          // 0x80139F04
     int GetUnkC54() const { return mUnkC54; }                          // 0x80139EFC
     int GetPrevCtrlMode() const { return mPrevCtrlMode; }              // 0x8013A150

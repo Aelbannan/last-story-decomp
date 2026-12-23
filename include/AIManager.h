@@ -32,7 +32,9 @@ public:
         CharaTask* mChara;     // +0x0C, type 0
         SkillEffect* mEffect;  // +0x0C, type 2 (0x8003E9D8)
     };
-    unsigned char mUnk10[0x1C];  // +0x10
+    atn::Vector3 mUnk10;         // +0x10
+    atn::Vector3 mUnk1C;         // +0x1C
+    const db::Skill* mUnk28;     // +0x28, 0x80018428 and 0x805A9B18
     int mUnk2C;                  // +0x2C, a number (0x80103FD4)
     int mUnk30;                  // +0x30
 };
@@ -71,7 +73,9 @@ public:
 
     // Is there no SkillEffect that acts on the character (0x80018BAC)?
     int fn_80018BAC(const CharaTask* chara);
-    void fn_800183E0(CharaTask* chara, CharaTask* target, int a, int b);  // 0x800183E0
+    // Adds a target; without a time it gets mUnk7D0.
+    void fn_800183E0(CharaTask* chara, CharaTask* target, const db::Skill* skill, int time);  // 0x800183E0
+    void fn_800184F4(const AiTarget& target);                                                 // 0x800184F4
     void fn_80018608(CharaTask* chara, const db::Skill* skill);                            // 0x80018608
     // Nearest SkillEffect that acts on the character: its position and its radius. 0 without one.
     int fn_80018240(const CharaTask* chara, atn::Vector3* position, float* radius);

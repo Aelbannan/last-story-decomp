@@ -14,6 +14,7 @@
 #include "PlayerManager.h"
 #include "Random.h"
 #include "SetConfig.h"
+#include "SkillEffect.h"
 #include "TacView.h"
 #include "TownTask.h"
 #include "atn/ColliBase.h"
@@ -108,7 +109,7 @@ static inline bool HasTacViewUnk15AC() {
 }
 
 static inline bool HasUnk15AC() {
-    return HasTacViewUnk15AC() && !lbl_8087F9F8->mUnk15AC->IsUnk48();
+    return HasTacViewUnk15AC() && !lbl_8087F9F8->mUnk15AC->IsPlayer();
 }
 
 // Attribute of the floor below a position, inlined in 0x80387DE4. The name is descriptive.
@@ -3590,7 +3591,7 @@ void GameCamera::fn_80390A88() {
         }
         turn = stick * -atn::math::DegreeToRadian(5.0f);
     }
-    if (!lbl_8087F9F8 || !lbl_8087F9F8->mUnkA70 || lbl_8087F9F8->mUnkA78) {
+    if (!lbl_8087F9F8 || !lbl_8087F9F8->mUnkA70 || lbl_8087F9F8->mMode) {
         if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
             turn -= atn::math::DegreeToRadian(5.0f);
         }

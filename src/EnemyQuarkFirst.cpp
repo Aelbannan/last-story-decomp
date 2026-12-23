@@ -37,7 +37,6 @@ extern "C" {
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
 // Looks at a node of a model.
-void fn_8059C2AC(SkillEffectManager* manager, const CharaTask* target, const db::Skill* skill);  // ends an effect
 }
 
 // Angle between two angles, the short way round.
@@ -302,7 +301,7 @@ int EnemyQuarkFirst::vfunc65(AttackInfo& info) {
         if ((info.mSkill->mUnk90 & 0x80000) == 0x80000) {
             mUnk14D8 = 2;
             mUnk14E0 = 300.0f;
-            fn_8059C2AC(SkillEffectManager::instance_, this, mStanceSkill[1]);
+            SkillEffectManager::instance_->fn_8059C2AC(this, mStanceSkill[1]);
             NotifyEvent(mFullGuardBreakNotifyFlag);
             isGuard = 1;
         } else {
@@ -428,8 +427,8 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         if (mUnk14D8 == 1) {
             mUnk14E0 = 300.0f;
         }
-        fn_8059C2AC(SkillEffectManager::instance_, this, mStanceSkill[0]);
-        fn_8059C2AC(SkillEffectManager::instance_, this, mStanceSkill[1]);
+        SkillEffectManager::instance_->fn_8059C2AC(this, mStanceSkill[0]);
+        SkillEffectManager::instance_->fn_8059C2AC(this, mStanceSkill[1]);
         DamageResult damage;
         fn_8003EA3C(&damage, mStanceSkill[mUnk14D8], this, this, 0, lbl_807C6B90, 0, 0);
         if (mUnk14D8 == 0) {

@@ -110,7 +110,6 @@ void fn_8047EA34(Event::Manager* manager, int id, atn::Vector3 position, int a, 
 void fn_8047EFD8(Event::Manager* manager, int id, int a);
 int fn_8047F268(Event::Manager* manager, int id);
 bool fn_8047F364(Event::Manager* manager, int id);
-void fn_8059C2AC(SkillEffectManager* manager, CharaTask* chara, int a);
 void fn_805A2FD8(SongManager* song, int value);
 void fn_805A32CC(SongManager* song, int value);
 void fn_805A344C(SongManager* song, const atn::Vector3& position);
@@ -118,16 +117,6 @@ void fn_805A3590(SongManager* song, float value);
 void fn_805A3664(SongManager* song, float value);
 void fn_805A3738(SongManager* song, float value);
 void fn_805A380C(SongManager* song, int value);
-void fn_805AA4E8(TacView* tacView);
-void fn_805AA738(TacView* tacView);
-float fn_805AE458(TeamAIManager::Team* team);
-float fn_805AE5EC(TeamAIManager::Team* team);
-float fn_805AE750(TeamAIManager::Team* team);
-void fn_805AE868(TeamAIManager::Team* team, int value);
-void fn_805AE9BC(TeamAIManager::Team* team, int value);
-void fn_805AE9D4(TeamAIManager::Team* team, int value);
-void fn_805AEA0C(TeamAIManager::Team* team, int value);
-void fn_805AEA44(TeamAIManager::Team* team, int value);
 void fn_805B38B8(TeamAIManager* manager, const gs::ScriptCommand* command);
 void fn_805B3A6C(TeamAIManager* manager, const gs::ScriptCommand* command);
 void fn_805B3C20(TeamAIManager* manager, const gs::ScriptCommand* command);
@@ -135,7 +124,7 @@ void fn_805B3CE0(TeamAIManager* manager, const gs::ScriptCommand* command);
 void fn_805B3E68(TeamAIManager* manager, const gs::ScriptCommand* command);
 void fn_805B3F24(TeamAIManager* manager, const gs::ScriptCommand* command);
 void fn_805B3FD4(TeamAIManager* manager, const gs::ScriptCommand* command);
-TeamAIManager::Team* fn_805B4D94(TeamAIManager* manager, int a, int teamId);
+TeamAI* fn_805B4D94(TeamAIManager* manager, int a, int teamId);
 }
 
 extern "C" std::string fn_80393BEC(int value);  // boost::lexical_cast<std::string>(int)
@@ -3368,21 +3357,21 @@ void GameEventScript::fn_803A0D74(ExecResult& result, const gs::ScriptCommand* c
             }
         }
     } else {
-        TeamAIManager::Team* team = fn_805B4D94(TeamAIManager::instance_, com->mUnk08, com->mTeamId);
+        TeamAI* team = fn_805B4D94(TeamAIManager::instance_, com->mUnk08, com->mTeamId);
         if (team != 0) {
             int value;
             switch (com->mInfo) {
             case 0:
-                value = fn_805AE458(team);
-                if (value == 0 && fn_805AE458(team) > 0.0f) {
+                value = team->fn_805AE458();
+                if (value == 0 && team->fn_805AE458() > 0.0f) {
                     value = 1;
                 }
                 break;
             case 1:
-                value = fn_805AE5EC(team);
+                value = team->fn_805AE5EC();
                 break;
             case 2:
-                value = fn_805AE750(team);
+                value = team->fn_805AE750();
                 break;
             case 3:
                 value = team->mUnk23F;
@@ -3422,24 +3411,24 @@ void GameEventScript::fn_803A0F4C(ExecResult& result, const gs::ScriptCommand* c
             }
         }
     } else {
-        TeamAIManager::Team* team = fn_805B4D94(TeamAIManager::instance_, com->mUnk08, com->mTeamId);
+        TeamAI* team = fn_805B4D94(TeamAIManager::instance_, com->mUnk08, com->mTeamId);
         if (team != 0) {
             int value = GetValue(com->mValueType, com->mValue);
             switch (com->mInfo) {
             case 0:
-                fn_805AE868(team, value);
+                team->fn_805AE868(value);
                 break;
             case 3:
-                fn_805AE9BC(team, value);
+                team->fn_805AE9BC(value);
                 break;
             case 4:
-                fn_805AE9D4(team, value);
+                team->fn_805AE9D4(value);
                 break;
             case 5:
-                fn_805AEA0C(team, value);
+                team->fn_805AEA0C(value);
                 break;
             case 6:
-                fn_805AEA44(team, value);
+                team->fn_805AEA44(value);
                 break;
             default:
                 return;
@@ -4126,7 +4115,7 @@ void GameEventScript::fn_803A39F8(ExecResult& result, const gs::ScriptCommand* c
             GameTask::instance_->fn_80374710(com->mUnk0C);
         } else if (GameTask::instance_->mCamera.mMode == 6) {
             if (com->mType == 2) {
-                fn_805AA4E8(lbl_8087F9F8);
+                lbl_8087F9F8->fn_805AA4E8();
             }
             wait = 1;
         }
@@ -4142,7 +4131,7 @@ void GameEventScript::fn_803A3AB4(ExecResult& result, const gs::ScriptCommand* c
     if (GameTask::instance_ != 0) {
         if (com->mType == 2) {
             if (lbl_8087F9F8->mUnkA70 == 0) {
-                fn_805AA738(lbl_8087F9F8);
+                lbl_8087F9F8->fn_805AA738();
                 GameTask::instance_->fn_803748E0(1);
                 wait = 0;
             } else {
@@ -4363,7 +4352,7 @@ void GameEventScript::fn_803A48A8(ExecResult& result, const gs::ScriptCommand* c
     int wait = 0;
     if (com->mUnk08 == 2) {
         PlayerTask* player = PlayerManager::instance_->GetHead();
-        TeamAIManager::Team* team = fn_805B4D94(TeamAIManager::instance_, com->mUnk08, com->mTeamId);
+        TeamAI* team = fn_805B4D94(TeamAIManager::instance_, com->mUnk08, com->mTeamId);
         if (team != 0) {
             CharaTask* farthest = 0;
             float maxLength = 0.0f;
@@ -4395,7 +4384,7 @@ void GameEventScript::fn_803A49F4(ExecResult& result, const gs::ScriptCommand* c
     int wait = 1;
     mUnkB4++;
     if (mUnkB4 >= 30) {
-        fn_805AE9D4(fn_805B4D94(TeamAIManager::instance_, com->mUnk08, com->mTeamId), 1);
+        fn_805B4D94(TeamAIManager::instance_, com->mUnk08, com->mTeamId)->fn_805AE9D4(1);
         wait = 0;
     }
     result.mNext = fn_8039CCB4(com);
@@ -4405,7 +4394,7 @@ void GameEventScript::fn_803A49F4(ExecResult& result, const gs::ScriptCommand* c
 // 0x803A4A7C: command 57, スキル発動
 void GameEventScript::fn_803A4A7C(ExecResult& result, const gs::ScriptCommand* command) {
     const Com057* com = static_cast<const Com057*>(command);
-    TeamAIManager::Team* team = fn_805B4D94(TeamAIManager::instance_, com->mUnk10, com->mTeamId);
+    TeamAI* team = fn_805B4D94(TeamAIManager::instance_, com->mUnk10, com->mTeamId);
     const db::Skill* skill = db::GetSkill(com->mSkillId);
     if (team != 0) {
         switch (com->mType) {
@@ -4438,7 +4427,7 @@ void GameEventScript::fn_803A4A7C(ExecResult& result, const gs::ScriptCommand* c
                 for (int i = 0; i < team->mUnk24C; i++, member++) {
                     CharaTask* chara = *member;
                     if (chara->IsUnkD() && SkillEffectManager::instance_ != 0) {
-                        fn_8059C2AC(SkillEffectManager::instance_, chara, 0);
+                        SkillEffectManager::instance_->fn_8059C2AC(chara, 0);
                     }
                 }
             }
@@ -4524,7 +4513,7 @@ void GameEventScript::fn_803A5118(ExecResult& result, const gs::ScriptCommand* c
 // 0x803A5384: command 59, バトル勢力設定
 void GameEventScript::fn_803A5384(ExecResult& result, const gs::ScriptCommand* command) {
     const Com059* com = static_cast<const Com059*>(command);
-    TeamAIManager::Team* team = fn_805B4D94(TeamAIManager::instance_, com->mUnk08, com->mTeamId0);
+    TeamAI* team = fn_805B4D94(TeamAIManager::instance_, com->mUnk08, com->mTeamId0);
     if (team != 0) {
         for (int i = 0; i < team->mUnk24C; i++) {
             CharaTask* chara = team->mUnk250[i];
@@ -4574,7 +4563,7 @@ void GameEventScript::fn_803A54C0(ExecResult& result, const gs::ScriptCommand* c
 // 0x803A5650: command 61, チームついていく
 void GameEventScript::fn_803A5650(ExecResult& result, const gs::ScriptCommand* command) {
     const Com061* com = static_cast<const Com061*>(command);
-    TeamAIManager::Team* team = fn_805B4D94(TeamAIManager::instance_, com->mUnk08, com->mTeamId);
+    TeamAI* team = fn_805B4D94(TeamAIManager::instance_, com->mUnk08, com->mTeamId);
     CharaTask* target = fn_803AD05C(com->mTargetType, com->mTargetId);
     if (team != 0 && target != 0) {
         for (int i = 0; i < team->mUnk24C; i++) {

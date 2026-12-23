@@ -199,6 +199,16 @@ public:
     typedef typename base::node node;
     typedef typename base::node_base node_base;
 
+    // Position in the tree, a map converts it to its own type.
+    class iterator {
+    public:
+        explicit iterator(node_base* node) : mNode(node) {}
+        iterator(const iterator& other) : mNode(other.mNode) {}
+
+    private:
+        node_base* mNode;
+    };
+
     ~__tree() {}
 
     template <class Key>
@@ -225,7 +235,7 @@ public:
         node_base* result = this->end_node();
         node* position = this->root();
         while (position != 0) {
-            if (!(position->mValue.first < key)) {
+            if (!key_less(position->mValue.first, key)) {
                 result = position;
                 position = static_cast<node*>(position->mLeft);
             } else {
@@ -237,7 +247,7 @@ public:
     template <class Key>
     node_base* find(const Key& key) {
         node_base* result = lower_bound(key);
-        if (result == this->end_node() || key < static_cast<node*>(result)->mValue.first) {
+        if (result == this->end_node() || key_less(key, static_cast<node*>(result)->mValue.first)) {
             result = this->end_node();
         }
         return result;
@@ -298,18 +308,34 @@ typename __tree<T, Compare, Allocator>::node_base* __tree<T, Compare, Allocator>
     return parent;
 }
 
+// The type of the values in the tree of a map with numbers. Maps with pointers and maps with int share their functions
+// (0x805B3124, 0x805B325C and 0x805B33BC for both maps of 0x805AF618), so a pointer is stored as a number. The name is
+// descriptive.
+template <class T>
+struct __map_number {
+    typedef T type;
+};
+template <class T>
+struct __map_number<T*> {
+    typedef int type;
+};
+
 // How a map compares its elements. The last argument is 1 if the values are numbers and 0 if they are classes; then
 // value_compare is an object of its own. The names and the arguments are in LastWorld_tools.rso:
 // __map_do_transform<i,Q28TownTask10VisibleSet,...,0>::value_compare and __map_do_transform<i,b,...,1>.
 template <class Key, class T, class Compare, class Allocator, bool Transform>
 struct __map_do_transform {
     typedef Compare value_compare;
+    typedef pair<const Key, typename __map_number<T>::type> value_type;
+    typedef allocator<value_type> allocator_type;
 };
 template <class Key, class T, class Compare, class Allocator>
 struct __map_do_transform<Key, T, Compare, Allocator, false> {
     class value_compare {
         Compare mCompare;  // +0x00
     };
+    typedef pair<const Key, T> value_type;
+    typedef Allocator allocator_type;
 };
 template <class T>
 struct __is_map_number {
@@ -328,13 +354,38 @@ struct __is_map_number<int> {
     enum { value = 1 };
 };
 
-template <class Key, class T, class Compare, class Allocator>
+template <class Key, class T, class Compare, class Allocator, bool Transform = __is_map_number<T>::value>
 class __map_imp
-    : public __tree<pair<const Key, T>,
-                    typename __map_do_transform<Key, T, Compare, Allocator, __is_map_number<T>::value>::value_compare,
-                    Allocator> {
+    : public __tree<typename __map_do_transform<Key, T, Compare, Allocator, Transform>::value_type,
+                    typename __map_do_transform<Key, T, Compare, Allocator, Transform>::value_compare,
+                    typename __map_do_transform<Key, T, Compare, Allocator, Transform>::allocator_type> {
 public:
+    typedef pair<const Key, T> value_type;
+
     ~__map_imp() {}
+};
+template <class Key, class T, class Compare, class Allocator>
+class __map_imp<Key, T, Compare, Allocator, true>
+    : public __tree<typename __map_do_transform<Key, T, Compare, Allocator, true>::value_type,
+                    typename __map_do_transform<Key, T, Compare, Allocator, true>::value_compare,
+                    typename __map_do_transform<Key, T, Compare, Allocator, true>::allocator_type> {
+    typedef __tree<typename __map_do_transform<Key, T, Compare, Allocator, true>::value_type,
+                   typename __map_do_transform<Key, T, Compare, Allocator, true>::value_compare,
+                   typename __map_do_transform<Key, T, Compare, Allocator, true>::allocator_type>
+        base;
+
+public:
+    typedef typename __map_do_transform<Key, T, Compare, Allocator, true>::value_type value_type;
+
+    ~__map_imp() {}
+
+    // The result is made for the type of the tree and then converted: 0x805B07B8 and 0x805B0960 store it.
+    template <class Result>
+    Result insert(const pair<const Key, T>& value) {
+        typedef pair<typename base::iterator, bool> tree_result;
+        tree_result result = base::template insert<tree_result>((const value_type&)value);
+        return (const Result&)result;
+    }
 };
 
 template <class Key, class T, class Compare = less<Key>, class Allocator = allocator<pair<const Key, T> > >
@@ -344,13 +395,17 @@ class map : private __map_imp<Key, T, Compare, Allocator> {
 public:
     typedef pair<const Key, T> value_type;
 
+private:
+    typedef typename __tree_deleter<value_type, Compare, Allocator>::node value_node;
+
+public:
     class const_iterator;
     class iterator {
     public:
         explicit iterator(__tree_node_base* node) : mNode(node) {}
         iterator(const iterator& other) : mNode(other.mNode) {}  // user-defined: 0x805BF4B8 copies a pair by its members
-        value_type& operator*() const { return static_cast<typename base::node*>(mNode)->mValue; }
-        value_type* operator->() const { return &static_cast<typename base::node*>(mNode)->mValue; }
+        value_type& operator*() const { return static_cast<value_node*>(mNode)->mValue; }
+        value_type* operator->() const { return &static_cast<value_node*>(mNode)->mValue; }
         bool operator==(const iterator& other) const { return mNode == other.mNode; }
         bool operator!=(const iterator& other) const { return mNode != other.mNode; }
 
@@ -364,8 +419,8 @@ public:
     public:
         explicit const_iterator(const __tree_node_base* node) : mNode(node) {}
         const_iterator(const iterator& other) : mNode(other.mNode) {}
-        const value_type& operator*() const { return static_cast<const typename base::node*>(mNode)->mValue; }
-        const value_type* operator->() const { return &static_cast<const typename base::node*>(mNode)->mValue; }
+        const value_type& operator*() const { return static_cast<const value_node*>(mNode)->mValue; }
+        const value_type* operator->() const { return &static_cast<const value_node*>(mNode)->mValue; }
         bool operator==(const const_iterator& other) const { return mNode == other.mNode; }
         bool operator!=(const const_iterator& other) const { return mNode != other.mNode; }
         const_iterator& operator++() {
@@ -397,7 +452,7 @@ public:
     iterator end() { return iterator(base::end_node()); }
     iterator find(const Key& key) { return iterator(base::find(key)); }
     T& operator[](const Key& key) {
-        return base::template find_or_insert<value_type>(key).second;
+        return (T&)base::template find_or_insert<typename base::value_type>(key).second;
     }
 };
 

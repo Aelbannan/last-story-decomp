@@ -117,7 +117,7 @@ public:
     CharaTask* mPrevTarget;      // +0xC8, previous mTarget
     CharaTask* mUnkCC;           // +0xCC, its position is read
     GimmickCommon* mUnkD0;       // +0xD0, found by its id in the list of GimmickManager (0x80017EB0)
-    TeamAIManager::Team* mUnkD4;  // +0xD4, its team (0x805AE270)
+    TeamAI* mUnkD4;               // +0xD4, team that it belongs to
     unsigned int mUnkD8;         // +0xD8, bit flags
     SkillPack* mUnkDC;           // +0xDC, element of CharaStatus::mUnk2CC
     unsigned short mUnkE0_8000 : 1;  // +0xE0

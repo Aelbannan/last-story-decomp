@@ -47,6 +47,8 @@ public:
     void fn_8059CA88(CharaTask* chara);  // group 13
     void fn_8059CB40(CharaTask* chara);  // group 14
     void fn_8059CBF8(CharaTask* chara);  // group 15
+    void fn_8059C2AC(const CharaTask* chara, const db::Skill* skill);  // ends the effect of a skill
+    int fn_8059D310(const CharaTask* chara) const;  // number of effects of the skill type 5 on its side
     void fn_8059CF74(CharaTask* chara);  // group 16
     void fn_8059CFC8(CharaTask* chara);  // group 17
     void fn_8059D01C(CharaTask* chara);  // group 18

@@ -7137,6 +7137,11 @@ void CharaTask::fn_80160170(const db::Skill* skill, CharaTask* target) {
     control->SetTarget(mUnkF7C);
 }
 
+// 0x80160324
+bool CharaTask::IsUnkE() const {
+    return mCtrlMode == 6 && mUnk560 == 0x1D;
+}
+
 // 0x8016034C
 void CharaTask::fn_8016034C() {
     fn_8016DA4C();

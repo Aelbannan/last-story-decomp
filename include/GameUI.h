@@ -198,8 +198,8 @@ public:
         int mUnk00;              // +0x00
         int mUnk04;              // +0x04, 1: mItem, mSkill and mChara are used, 0: mText
         std::wstring mText;      // +0x08
-        const db::Item* mItem;   // +0x14
-        const db::Skill* mSkill;  // +0x18
+        const db::SkillBase* mItem;   // +0x14, a skill or an item
+        const db::SkillBase* mSkill;  // +0x18, its help is shown
         CharaTask* mChara;       // +0x1C
     };
 
@@ -334,7 +334,7 @@ public:
     void fn_803E454C();                                                  // 0x803E454C, clears everything
     void fn_803E4950();                                                  // 0x803E4950, hides the message of an item
     void fn_803E4978(const wchar_t* text);                               // 0x803E4978, shows a message
-    void fn_803E4A20(const db::Item* item, const db::Skill* skill);      // 0x803E4A20, shows a message for them
+    void fn_803E4A20(const db::SkillBase* item, const db::SkillBase* skill);      // 0x803E4A20, shows a message for them
     float fn_803E4A48() const;                                           // 0x803E4A48
     // 0x803E4A5C: the enemies sorted by their distance to the player.
     void fn_803E4A5C(atn::static_vector<CharaSortParam, 32>* list, bool (*filter)(CharaTask*));

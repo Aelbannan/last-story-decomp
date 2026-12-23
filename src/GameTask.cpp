@@ -63,6 +63,7 @@
 #include "TownTask.h"
 #include "TutorialPopup.h"
 #include "TutorialTask.h"
+#include "Unk8087F534.h"
 #include "atn/AudioDevice.h"
 #include "atn/EffectManager.h"
 #include "atn/ErrorMessage.h"
@@ -115,20 +116,6 @@ struct Unk80216544 {
     unsigned char mMapId;     // +0x01
     unsigned char mMapSubId;  // +0x02
     int mPointId;             // +0x04
-};
-
-// Times of the start of the game (0x80366E54). The type name is unknown.
-struct Unk8087F534 {
-    void Start() { mUnk60 = OSGetTime(); }
-    void End() {
-        mUnk68 = OSGetTime();
-        s64 time = mUnk68 - mUnk60;
-        mUnk70 = time;
-    }
-    unsigned char mUnk00[0x60];  // +0x00, unknown
-    s64 mUnk60;               // +0x60, start
-    s64 mUnk68;               // +0x68, end
-    s64 mUnk70;               // +0x70, difference
 };
 
 // Object of 0x80363CE4. The type name is unknown.
@@ -216,7 +203,6 @@ void fn_80547984(NpcManager* manager);
 int fn_80547B58(NpcManager* manager);
 void fn_80549F18(PlayerManager* manager, int mapType);
 void fn_8054A9AC(PopupTask* popup);
-TacView* fn_805A70F4(atn::Task* parent);
 void fn_80016FB4(AIManager* manager);
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
@@ -255,9 +241,6 @@ int fn_80570A50(Unk5590* a);
 void fn_8059C330(SkillEffectManager* manager, int a);
 void fn_8059D17C(SkillEffectManager* manager);
 void fn_8059D26C(SkillEffectManager* manager, int a);
-void fn_805AA4E8(TacView* view);
-void fn_805ADC04(TacView* view);
-void fn_805ADC14(TacView* view);
 int fn_8006D3F8(atn::Font* font);
 void fn_800A5B30(atn::Pad* pad, int frame);
 void fn_800F1378(BattleResult* result);
@@ -281,7 +264,6 @@ void fn_8046ECDC(atn::Loader* loader, int a);
 void fn_8054E520(PopupTask* popup);
 void fn_80570A68(Unk5590* a);
 void fn_805A2FD8(SongManager* manager, int a);
-void fn_805AA738(TacView* view);
 int fn_8006A204(atn::FadeColor* fade);
 void fn_800E4278(PlayerTask* player, GameTask* game);
 Unk800EFB78* fn_800EFB78(int id);
@@ -317,7 +299,6 @@ extern Unk8087F420* lbl_8087F420;
 extern int lbl_8087F438;  // the time of the start is stored
 extern GameSaveData* lbl_8087F460;  // save data for the next GameTask
 extern int lbl_8087F470;
-extern Unk8087F534* lbl_8087F534;
 extern BattleResult* lbl_8087F040;
 extern MenuSaveTask* lbl_8087F068;
 extern GameOverTask* lbl_8087F440;
@@ -624,7 +605,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     fn_803E836C(this);
     GameTimer::SetTask(this);
     GameSoundControl::SetTask(this);
-    fn_805A70F4(this);
+    TacView::SetTask(this);
     fn_804A1DDC(this);
     db::MotionCommandCommon::SetTask(this);
     atn::SoundManager::instance_->fn_800CDF84();
@@ -787,7 +768,7 @@ static const CharaParam* GetPlayerParam(int playerType) {
 bool GameTask::Query() {
     if (lbl_8087F438 == 0) {
         lbl_8087F438 = 1;
-        lbl_8087F534->Start();
+        lbl_8087F534->mUnk60.Start();
     }
     fn_8046ECDC(atn::Loader::sInstance, 1);
     if (mUnk10DC == 0) {
@@ -935,7 +916,7 @@ bool GameTask::Query() {
             mFadeColor->mActive = 1;
             mFadeState = 2;
             mUnk5760 = 4;
-            lbl_8087F534->End();
+            lbl_8087F534->mUnk60.End();
             lbl_8087F438 = 0;
             if (stageSelectData_.mEnable != 0) {
                 stageSelectData_.mEnable = 0;
@@ -1099,7 +1080,7 @@ void GameTask::LoopExecute() {
             if (mFadeCapture->mActive == 0) {
                 mFadeCapture->mActive = 1;
             }
-            lbl_8087F534->Start();
+            lbl_8087F534->mUnk60.Start();
             char name[0x100];
             fn_8049D52C(name, mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId);
             char path[0x100];
@@ -1182,7 +1163,7 @@ void GameTask::LoopExecute() {
                 break;
             }
             if (mUnk54E4 == 14) {
-                fn_805AA738(lbl_8087F9F8);
+                lbl_8087F9F8->fn_805AA738();
                 instance_->fn_803743AC();
                 mCamera.mUnk8E4 = 0;
                 mCamera.SetMode(0);
@@ -1499,7 +1480,7 @@ void GameTask::LoopExecute() {
                 GameBgm::instance_->fn_8037D3E8(0, 16, 45);
             }
             lbl_8087F4E8->mField04.mField84 = 1;
-            lbl_8087F534->End();
+            lbl_8087F534->mUnk60.End();
             break;
         }
         }
@@ -3627,7 +3608,7 @@ void GameTask::fn_80370F8C(int retry, GameSaveData* saveData, int arg3) {
     GameUI::instance_->mUnk263C->Close(1);
     fn_803B6C88(GameUI::instance_->mUnk2640, 1);
     if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mUnkA70 != 0) {
-        fn_805AA738(lbl_8087F9F8);
+        lbl_8087F9F8->fn_805AA738();
         instance_->fn_803743AC();
     }
     Event::Manager::s_Instance->MeltTask();
@@ -4353,7 +4334,7 @@ void GameTask::fn_80373FC4() {
     atn::EffectManager::instance_->fn_80373084(0);
     atn::EffectManager::instance_->SetTaskPause(1);
     if (mUnkD18.mUnk394 != 0) {
-        fn_805AA4E8(lbl_8087F9F8);
+        lbl_8087F9F8->fn_805AA4E8();
     }
     atn::SE::Play("SE_UICOM_022", 1.0f, 0, -1);
     GameUI::instance_->mUnk263C->FreezeTask();
@@ -4458,7 +4439,7 @@ void GameTask::fn_80374964(int state) {
             fn_803CDB68(lbl_8087F480);
         }
         if (lbl_8087F9F8 != 0) {
-            fn_805ADC04(lbl_8087F9F8);
+            lbl_8087F9F8->fn_805ADC04();
         }
         return;
     }
@@ -4476,7 +4457,7 @@ void GameTask::fn_80374964(int state) {
         }
     }
     if (lbl_8087F9F8 != 0) {
-        fn_805ADC14(lbl_8087F9F8);
+        lbl_8087F9F8->fn_805ADC14();
     }
     if (mUnk5638 != 2) {
         fn_80374D64();
