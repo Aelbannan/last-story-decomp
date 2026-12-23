@@ -13,6 +13,8 @@ class Unk8032AF90 {
 public:
     // Cubic polynomial of one coordinate for one piece of the curve, sizeof 0x10 (0x804640E4). The names are descriptive.
     struct Polynomial {
+        Polynomial() {}  // 0x8032B314 copies one that has no value
+
         float Calc(float t) const { return ((mUnk0C * t + mUnk08) * t + mUnk04) * t + mUnk00; }
 
         float mUnk00;  // +0x00
@@ -24,7 +26,36 @@ public:
     // Inlined by the classes that own one.
     Unk8032AF90() : mUnk00(0), mUnk04(0.0f) {}
 
-    void fn_8032AF90(const std::vector<atn::Vector3>& points);  // builds the curve
+    // Builds the curve. Inlined twice in 0x80552464.
+    void fn_8032AF90(const std::vector<atn::Vector3>& points) { fn_8032AF90(&points[0], points.size()); }
+    void fn_8032AF90(const atn::Vector3* point, int count) {
+        mUnk00 = count;
+        mUnk20.resize(count - 1);
+        mUnk2C.resize(count - 1);
+        mUnk38.resize(count - 1);
+        std::vector<float> x(count);
+        std::vector<float> y(count);
+        std::vector<float> z(count);
+        for (int i = 0; i < count; i++) {
+            x[i] = point[i].x;
+            y[i] = point[i].y;
+            z[i] = point[i].z;
+        }
+        fn_8032B7F0(&x[0], &mUnk20[0]);
+        fn_8032B7F0(&y[0], &mUnk2C[0]);
+        fn_8032B7F0(&z[0], &mUnk38[0]);
+        mUnk08 = point[0];
+        mUnk14 = point[count - 1];
+        mUnk04 = 0.0f;
+        mUnk44.resize(count - 1);
+        for (int i = 0; i < count - 1; i++) {
+            mUnk44[i] = fn_8032C1EC(i);
+            mUnk04 += mUnk44[i];
+        }
+    }
+    // Fills the polynomials of one coordinate.
+    void fn_8032B7F0(const float* values, Polynomial* polynomials) const;
+    float fn_8032C1EC(int index) const;  // length of a piece, measured in 64 steps
 
     // The next two are inlined at 0x80463FD4 and in three more functions; the names are descriptive.
     // Point of one piece, t from 0 to 1.

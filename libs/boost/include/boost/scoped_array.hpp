@@ -21,6 +21,10 @@ public:
     T& operator[](ptrdiff_t i) const { return px[i]; }
     T* get() const { return px; }
 
+    typedef T* (scoped_array<T>::*unspecified_bool_type)() const;
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &scoped_array<T>::get; }
+    bool operator!() const { return px == 0; }
+
     void swap(scoped_array<T>& b) {
         T* tmp = b.px;
         b.px = px;

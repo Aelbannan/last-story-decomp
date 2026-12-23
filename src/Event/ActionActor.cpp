@@ -353,9 +353,9 @@ namespace Event {
 
 // Gives the points of a path to the actor. The name is descriptive.
 static inline void SetPath(Actor* actor, const Path* path) {
-    std::vector<atn::Vector3> points;
+    std::vector<atn::Vector3> points(path->mPoints.size());
     for (int i = 0; i < (int)path->mPoints.size(); i++) {
-        points.push_back(path->mPoints[i].mPosition);
+        points[i] = path->mPoints[i].mPosition;
     }
     actor->mPath.fn_8032AF90(points);
 }
@@ -1159,19 +1159,19 @@ void ActionActorSetting::fn_80557F88(Actor* actor, int hair, int earring, int wa
     std::string name = atn::FileGetLeaf(chara->mModel.fn_8008B130());
     name = name.substr(0, 5);
     int player = -1;
-    if (name == "pc101") {
+    if (name.compare("pc101") == 0) {
         player = 0;
-    } else if (name == "pc102") {
+    } else if (name.compare("pc102") == 0) {
         player = 1;
-    } else if (name == "pc103") {
+    } else if (name.compare("pc103") == 0) {
         player = 2;
-    } else if (name == "pc104") {
+    } else if (name.compare("pc104") == 0) {
         player = 3;
-    } else if (name == "pc105") {
+    } else if (name.compare("pc105") == 0) {
         player = 4;
-    } else if (name == "pc106") {
+    } else if (name.compare("pc106") == 0) {
         player = 5;
-    } else if (name == "pc107") {
+    } else if (name.compare("pc107") == 0) {
         player = 6;
     }
     int isHair = 0;

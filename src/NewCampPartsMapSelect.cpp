@@ -1074,6 +1074,7 @@ void NewCampPartsMapSelect::fn_80520638() {
         sprintf(param.mThumbnail, "%s", csv.GetNextCell());
         std::string cell;
         for (int i = 0; i < 5; i++) {
+            cell.clear();
             cell = csv.GetNextCell();
             if (cell.size() >= 3) {
                 param.mCells[i].mX = atn::atoi(cell.c_str());

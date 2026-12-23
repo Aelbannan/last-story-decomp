@@ -168,47 +168,42 @@ void sort(TIt first, TIt last, TCompare compare) {
         m = first;
         i1 = j;
         while (compare(*m, *j)) {
-            m++;
+            ++m;
         }
 
-        do {
-            i1--;
-
-            if (m == i1) {
-                break;
-            }
-        } while (!compare(*i1, *j));
+        while (m != --i1 && !compare(*i1, *j)) {
+            ;
+        }
 
         if (m < i1) {
             swap(*m, *i1);
-            m++;
+            ++m;
 
             while (true) {
                 while (compare(*m, *j)) {
-                    m++;
+                    ++m;
                 }
 
                 while (!compare(*--i1, *j)) {
                     ;
                 }
 
-                if (m < i1) {
-                    swap(*m, *i1);
-                    m++;
-                } else {
+                if (m >= i1) {
                     break;
                 }
+                swap(*m, *i1);
+                ++m;
             }
         }
 
         if (m == first) {
             swap(*m, *j);
-            m++;
+            ++m;
 
             i1 = last;
             if (!compare(*first, *--i1)) {
                 while (m != last && !compare(*first, *m)) {
-                    m++;
+                    ++m;
                 }
 
                 if (m < i1) {
@@ -219,19 +214,18 @@ void sort(TIt first, TIt last, TCompare compare) {
             if (m < i1) {
                 while (true) {
                     while (!compare(*first, *m)) {
-                        m++;
+                        ++m;
                     }
 
                     while (compare(*first, *--i1)) {
                         ;
                     }
 
-                    if (m < i1) {
-                        swap(*m, *i1);
-                        m++;
-                    } else {
+                    if (m >= i1) {
                         break;
                     }
+                    swap(*m, *i1);
+                    ++m;
                 }
             }
 

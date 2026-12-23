@@ -66,11 +66,12 @@ public:
         mSize = size;
         mCapacity = size;
     }
+    // Inlined at 0x8017B1C4.
     SimpleVector& operator=(const SimpleVector& other) {
         clear();
-        resize(other.mSize);
+        resize(other.size());
         for (unsigned int i = 0; i < mSize; i++) {
-            mData[i] = other.mData[i];
+            mData[i] = other[i];
         }
         return *this;
     }

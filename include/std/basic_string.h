@@ -44,18 +44,32 @@ static inline void __string_reserve_error() { __string_error("basic_string::rese
 static inline void __string_range_error() { __string_error("basic_string: out_of_range"); }
 static inline void __string_length_error() { __string_error("basic_string: length_error"); }
 
-// Iterator class of the MSL library, a pointer in a class of its own: 0x800EC654 passes it by address.
+// Iterator class of the MSL library, a pointer in a class of its own: 0x800EC654 passes it by address. Out of line in
+// std::sort at 0x8058FE90 to 0x8058FF0C and 0x8058ECD8 to 0x8058EEF0; names from LastWorld_tools.rso.
 template <class Container, class Iterator>
 class __wrap_iterator {
 public:
+    typedef typename iterator_traits<Iterator>::reference reference;
+
     __wrap_iterator() {}
     explicit __wrap_iterator(Iterator it) : ptr_(it) {}
+    __wrap_iterator& operator=(const __wrap_iterator& other) {
+        ptr_ = other.ptr_;
+        return *this;
+    }
 
-    const char& operator*() const { return *ptr_; }
+    reference operator*() const { return *ptr_; }
+    Iterator operator->() const { return ptr_; }
     __wrap_iterator& operator++() {
         ++ptr_;
         return *this;
     }
+    __wrap_iterator& operator--() {
+        --ptr_;
+        return *this;
+    }
+    __wrap_iterator operator+(long n) const { return __wrap_iterator(ptr_ + n); }
+    __wrap_iterator operator-(long n) const { return __wrap_iterator(ptr_ + -n); }
     Iterator base() const { return ptr_; }
 
 private:
@@ -69,6 +83,18 @@ inline bool operator==(const __wrap_iterator<Container, Iterator>& a, const __wr
 template <class Container, class Iterator>
 inline bool operator!=(const __wrap_iterator<Container, Iterator>& a, const __wrap_iterator<Container, Iterator>& b) {
     return a.base() != b.base();
+}
+template <class Container, class Iterator>
+inline bool operator<(const __wrap_iterator<Container, Iterator>& a, const __wrap_iterator<Container, Iterator>& b) {
+    return a.base() < b.base();
+}
+template <class Container, class Iterator>
+inline bool operator>=(const __wrap_iterator<Container, Iterator>& a, const __wrap_iterator<Container, Iterator>& b) {
+    return !(a < b);
+}
+template <class Container, class Iterator>
+inline long operator-(const __wrap_iterator<Container, Iterator>& a, const __wrap_iterator<Container, Iterator>& b) {
+    return a.base() - b.base();
 }
 
 // MSL basic_string, sizeof 0xC. The names of the methods and of rep_s are in LastWorld_tools.rso. Short strings are
@@ -142,6 +168,16 @@ public:
     size_type capacity() const { return is_long() ? rep().l.capacity - 1 : short_capacity - 1; }
     bool empty() const { return size() == 0; }
     void reserve(size_type n);
+    // Inlined at 0x80520874. The memory stays.
+    void clear() {
+        if (!is_long()) {
+            rep().s.data[0] = 0;
+            rep().s.size = 0;
+        } else {
+            rep().l.data[0] = 0;
+            rep().l.size = 0;
+        }
+    }
 
     const charT& operator[](size_type pos) const { return data()[pos]; }
     charT& operator[](size_type pos) { return data()[pos]; }
@@ -174,6 +210,12 @@ public:
     }
     size_type rfind(charT c, size_type pos = npos) const;
     basic_string substr(size_type pos = 0, size_type n = npos) const;
+    int compare(const basic_string& other) const {
+        const charT* p;
+        size_type n;
+        other.get(p, n);
+        return compare(0, size(), p, n);
+    }
     int compare(const charT* s) const { return compare(0, size(), s, traits::length(s)); }
     int compare(size_type pos, size_type n1, const charT* s, size_type n2) const;
 
@@ -488,14 +530,20 @@ inline int basic_string<charT, traits, Allocator>::compare(size_type pos, size_t
     int result = traits::compare(p + pos, s, min(len, n2));
     if (result == 0) {
         if (len < n2) {
-            result = -1;
-        } else if (len == n2) {
-            result = 0;
-        } else {
-            result = 1;
+            return -1;
         }
+        if (len == n2) {
+            return 0;
+        }
+        return 1;
     }
     return result;
+}
+
+template <typename charT, typename traits, typename Allocator>
+inline bool operator==(const basic_string<charT, traits, Allocator>& a,
+                       const basic_string<charT, traits, Allocator>& b) {
+    return a.size() == b.size() && a.compare(b) == 0;
 }
 
 template <typename charT, typename traits, typename Allocator>

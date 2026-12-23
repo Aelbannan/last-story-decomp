@@ -5,7 +5,7 @@
 namespace atn {
 
 LoadMaterial::~LoadMaterial() {
-    for (Material** material = mMaterials.begin(); material != mMaterials.end(); material++) {
+    for (std::vector<Material*>::iterator material = mMaterials.begin(); material != mMaterials.end(); ++material) {
         delete *material;
     }
 }

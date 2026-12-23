@@ -25,6 +25,22 @@ T* addressof(T& v) {
     return reinterpret_cast<T*>(&const_cast<char&>(reinterpret_cast<const volatile char&>(v)));
 }
 
+template <bool B, class T = void>
+struct enable_if_c {
+    typedef T type;
+};
+template <class T>
+struct enable_if_c<false, T> {};
+
+template <typename T>
+struct is_integral {
+    enum { value = false };
+};
+template <>
+struct is_integral<int> {
+    enum { value = true };
+};
+
 namespace mpl {
 template <bool C>
 struct bool_ {};
@@ -556,6 +572,8 @@ private:
     typedef detail::function::basic_vtable0<R, Allocator> vtable_type;
     typedef function0 self_type;
 
+    struct clear_type {};
+
     struct dummy {
         void nonnull() {}
     };
@@ -567,9 +585,13 @@ public:
     function0() : function_base() {}
 
     template <typename Functor>
-    function0(Functor f) : function_base() {
+    function0(Functor f, typename enable_if_c<!is_integral<Functor>::value, int>::type = 0)
+        : function_base() {
         this->assign_to(f);
     }
+
+    // For a literal 0 (0x80317034).
+    function0(clear_type*) : function_base() {}
 
     function0(const function0& f) : function_base() { this->assign_to_own(f); }
 
@@ -630,6 +652,8 @@ private:
     typedef detail::function::basic_vtable1<R, T0, Allocator> vtable_type;
     typedef function1 self_type;
 
+    struct clear_type {};
+
     struct dummy {
         void nonnull() {}
     };
@@ -641,9 +665,12 @@ public:
     function1() : function_base() {}
 
     template <typename Functor>
-    function1(Functor f) : function_base() {
+    function1(Functor f, typename enable_if_c<!is_integral<Functor>::value, int>::type = 0)
+        : function_base() {
         this->assign_to(f);
     }
+
+    function1(clear_type*) : function_base() {}
 
     function1(const function1& f) : function_base() { this->assign_to_own(f); }
 
@@ -704,6 +731,8 @@ private:
     typedef detail::function::basic_vtable2<R, T0, T1, Allocator> vtable_type;
     typedef function2 self_type;
 
+    struct clear_type {};
+
     struct dummy {
         void nonnull() {}
     };
@@ -715,9 +744,12 @@ public:
     function2() : function_base() {}
 
     template <typename Functor>
-    function2(Functor f) : function_base() {
+    function2(Functor f, typename enable_if_c<!is_integral<Functor>::value, int>::type = 0)
+        : function_base() {
         this->assign_to(f);
     }
+
+    function2(clear_type*) : function_base() {}
 
     function2(const function2& f) : function_base() { this->assign_to_own(f); }
 
@@ -778,6 +810,8 @@ private:
     typedef detail::function::basic_vtable3<R, T0, T1, T2, Allocator> vtable_type;
     typedef function3 self_type;
 
+    struct clear_type {};
+
     struct dummy {
         void nonnull() {}
     };
@@ -789,9 +823,12 @@ public:
     function3() : function_base() {}
 
     template <typename Functor>
-    function3(Functor f) : function_base() {
+    function3(Functor f, typename enable_if_c<!is_integral<Functor>::value, int>::type = 0)
+        : function_base() {
         this->assign_to(f);
     }
+
+    function3(clear_type*) : function_base() {}
 
     function3(const function3& f) : function_base() { this->assign_to_own(f); }
 
@@ -861,11 +898,16 @@ class function<R(), Allocator> : public function0<R, Allocator> {
     typedef function0<R, Allocator> base_type;
     typedef function self_type;
 
+    struct clear_type {};
+
 public:
     function() : base_type() {}
 
     template <typename Functor>
-    function(Functor f) : base_type(f) {}
+    function(Functor f, typename enable_if_c<!is_integral<Functor>::value, int>::type = 0)
+        : base_type(f) {}
+
+    function(clear_type*) : base_type() {}
 
     function(const self_type& f) : base_type(static_cast<const base_type&>(f)) {}
 
@@ -882,11 +924,16 @@ class function<R(T0), Allocator> : public function1<R, T0, Allocator> {
     typedef function1<R, T0, Allocator> base_type;
     typedef function self_type;
 
+    struct clear_type {};
+
 public:
     function() : base_type() {}
 
     template <typename Functor>
-    function(Functor f) : base_type(f) {}
+    function(Functor f, typename enable_if_c<!is_integral<Functor>::value, int>::type = 0)
+        : base_type(f) {}
+
+    function(clear_type*) : base_type() {}
 
     function(const self_type& f) : base_type(static_cast<const base_type&>(f)) {}
 
@@ -903,11 +950,16 @@ class function<R(T0, T1), Allocator> : public function2<R, T0, T1, Allocator> {
     typedef function2<R, T0, T1, Allocator> base_type;
     typedef function self_type;
 
+    struct clear_type {};
+
 public:
     function() : base_type() {}
 
     template <typename Functor>
-    function(Functor f) : base_type(f) {}
+    function(Functor f, typename enable_if_c<!is_integral<Functor>::value, int>::type = 0)
+        : base_type(f) {}
+
+    function(clear_type*) : base_type() {}
 
     function(const self_type& f) : base_type(static_cast<const base_type&>(f)) {}
 
@@ -924,11 +976,16 @@ class function<R(T0, T1, T2), Allocator> : public function3<R, T0, T1, T2, Alloc
     typedef function3<R, T0, T1, T2, Allocator> base_type;
     typedef function self_type;
 
+    struct clear_type {};
+
 public:
     function() : base_type() {}
 
     template <typename Functor>
-    function(Functor f) : base_type(f) {}
+    function(Functor f, typename enable_if_c<!is_integral<Functor>::value, int>::type = 0)
+        : base_type(f) {}
+
+    function(clear_type*) : base_type() {}
 
     function(const self_type& f) : base_type(static_cast<const base_type&>(f)) {}
 

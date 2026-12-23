@@ -340,11 +340,6 @@ bool MapTask::Query() {
     return false;
 }
 
-// Stands for std::operator== of two strings, which std/basic_string.h does not have.
-static bool IsEqual(const std::string& a, const std::string& b) {
-    return a.size() == b.size() && a.compare(0, a.size(), b.data(), b.size()) == 0;
-}
-
 void MapTask::fn_8049E480() {
     MapPartsArea* areas = GetCurrentArea();
     if (areas == 0) {
@@ -367,19 +362,19 @@ void MapTask::fn_8049E480() {
                     MapPartsModel* model = static_cast<MapPartsModel*>(part);
                     std::string name =
                         atn::FileGetNameWithoutExtension(atn::FileGetLeaf(model->GetModel().fn_8008B130()));
-                    if (IsEqual(areaName, name)) {
+                    if (areaName == name) {
                         model->GetModel().SetScene(&area->mScene);
                     }
                 } else if (part->GetType() == 4) {
                     MapPartsLocatorSet* locators = static_cast<MapPartsLocatorSet*>(part);
                     std::string name = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(locators->GetName()));
-                    if (IsEqual(areaName, name)) {
+                    if (areaName == name) {
                         locators->SetScene(&area->mScene);
                     }
                 } else if (part->GetType() == 5) {
                     MapPartsGimmickLoc* gimmicks = static_cast<MapPartsGimmickLoc*>(part);
                     std::string name = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(gimmicks->GetFileName()));
-                    if (IsEqual(areaName, name)) {
+                    if (areaName == name) {
                         gimmicks->fn_80499CCC(&area->mScene);
                     }
                 }
@@ -704,13 +699,13 @@ MapPartsBase* MapTask::fn_804A06B4(int type, const char* fileName) {
             if (type == 0) {
                 std::string name = atn::FileGetNameWithoutExtension(
                     atn::FileGetLeaf(static_cast<MapPartsModel*>(part)->GetModel().fn_8008B130()));
-                if (IsEqual(name, title)) {
+                if (name == title) {
                     return part;
                 }
             } else if (type == 4) {
                 std::string name = atn::FileGetNameWithoutExtension(
                     atn::FileGetLeaf(static_cast<MapPartsLocatorSet*>(part)->GetName()));
-                if (IsEqual(name, title)) {
+                if (name == title) {
                     return part;
                 }
             }

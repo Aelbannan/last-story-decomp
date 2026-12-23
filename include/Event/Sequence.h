@@ -28,9 +28,6 @@ class GameMessageWindow;
 
 extern "C" {
 extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
-// std::vector::resize, which std/vector.h does not have yet.
-void fn_8048A584(std::vector<atn::Vector3>* vector, unsigned int size);
-void fn_8032BE88(std::vector<float>* vector, unsigned int size);
 }
 
 namespace Event {
@@ -149,14 +146,14 @@ public:
         }
         void SetPoints(const atn::Vector3* points, int count) {
             Clear();
-            fn_8048A584(&mPoints, count);
+            mPoints.resize(count);
             for (int i = 0; i < count; i++) {
                 mPoints[i] = points[i];
             }
             if (IsValid()) {
                 mLength = 0.0f;
                 mSegmentCount = (mPoints.size() - 1) / 3;
-                fn_8032BE88(&mLengths, mSegmentCount);
+                mLengths.resize(mSegmentCount);
                 for (int i = 0; i < mSegmentCount; i++) {
                     mLengths[i] = GetSegmentLength(i);
                     mLength += mLengths[i];

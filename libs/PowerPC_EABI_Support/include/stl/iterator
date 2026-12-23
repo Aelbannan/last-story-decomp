@@ -3,6 +3,15 @@
 
 namespace std {
 
+template <typename TIt> struct iterator_traits;
+template <typename T> struct iterator_traits<T*> {
+    typedef long difference_type;
+    typedef T value_type;
+    typedef T* pointer;
+    typedef T& reference;
+};
+
+
     struct input_iterator_tag {};
     struct output_iterator_tag {};
     struct forward_iterator_tag : public input_iterator_tag {};

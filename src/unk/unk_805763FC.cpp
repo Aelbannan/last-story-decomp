@@ -581,7 +581,7 @@ static int fn_8057C478(unsigned int id, unsigned int size, const char* data, Seq
     for (int i = 0; i < (int)curve->mPoints.size(); i++) {
         points.push_back(curve->mPoints[i]);
     }
-    curve->SetPoints(points.begin(), points.size());
+    curve->SetPoints(&points[0], points.size());
     return sizeof(chunk);
 }
 
