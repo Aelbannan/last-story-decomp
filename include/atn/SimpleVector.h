@@ -45,7 +45,7 @@ public:
             mCapacity = capacity;
         }
     }
-    void push_back(T value) {
+    void push_back(const T& value) {
         if (mData == 0 || mCapacity == 0) {
             reserve(8);
         } else if (mSize >= mCapacity) {
@@ -55,7 +55,18 @@ public:
         mSize++;
     }
 
+    // Inlined at 0x802B9E0C; the name follows the standard library.
+    void clear() {
+        mSize = 0;
+        mCapacity = 0;
+        if (mData != 0) {
+            delete[] mData;
+            mData = 0;
+        }
+    }
+
     T& operator[](int index) { return mData[index]; }
+    const T& operator[](int index) const { return mData[index]; }
 
 private:
     T* mData;  // +0x08

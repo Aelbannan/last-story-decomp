@@ -3,8 +3,12 @@
 #define EM205OGRE_H
 
 #include "SpecialEnemyBase.h"
+#include "atn/EffFile.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/Vector3.h"
+#include "boost/scoped_ptr.h"
+
+struct SkillEffect;
 
 namespace gs {
 struct NpcSetPoint;
@@ -14,9 +18,6 @@ struct NpcSetPoint;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em205Ogre : public SpecialEnemyBase {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk14F8;
-
     Em205Ogre(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em205Ogre();                                 // slot 0  0x802BA898
@@ -36,21 +37,31 @@ public:
     virtual void vfunc64();                               // slot 64 0x802B8AA4
     virtual bool vfunc65(AttackInfo& info);               // slot 65 0x802B7DEC
 
-    CharaTask* mUnk14D4;            // +0x14D4, 0x802B8048
-    atn::Vector3 mUnk14D8;          // +0x14D8, 0x802B80F4
-    float mUnk14E4;                 // +0x14E4, 0x802B7818
-    int mUnk14E8;                   // +0x14E8, 0x802B781C
-    int mUnk14EC;                   // +0x14EC, 0x802B7820
-    int mUnk14F0;                   // +0x14F0, 0x802B7824
-    int mUnk14F4;                   // +0x14F4, 0x802B7828
-    Unk14F8* mUnk14F8;              // +0x14F8, 0x802B782C
-    int mUnk14FC;                   // +0x14FC, 0x802B7830
-    int mUnk1500;                   // +0x1500, 0x802B7834
-    int mUnk1504;                   // +0x1504, 0x802B7838
+    void fn_802B7AF8(const char* text, unsigned int size);  // reads the special parameter file
+    // The next three are always inlined; their names are descriptive.
+    void SetAttackDirection();
+    int GetHpPercent() const;
+    bool IsHealCircleMove() const;
+
+    void fn_802B98B0();
+    void fn_802B9C5C();
+
+    // The members with a label are read from the parameter file under that name.
+    CharaTask* mUnk14D4;            // +0x14D4, target of the current action
+    atn::Vector3 mUnk14D8;          // +0x14D8, direction of the attack
+    float mAttackDistance;          // +0x14E4, label "AttackDistance"
+    int mSkillId;                   // +0x14E8, label "SkillId"
+    int mSwingSkillId;              // +0x14EC, label "SwingSkillId"
+    int mSpitSkillId;               // +0x14F0, label "SpitSkillId"
+    int mWaitFrame;                 // +0x14F4, label "WaitFrame"
+    SkillEffect* mHealCircle;       // +0x14F8, nearest healing circle, the name is descriptive
+    int mUnk14FC;                   // +0x14FC, 1 while the ogre goes to a healing circle
+    int mHealCircleMoveHpMin;       // +0x1500, label "HealCircleMoveHpMin", percent
+    int mHealCircleMoveHpMax;       // +0x1504, label "HealCircleMoveHpMax", percent
     atn::MindowsScopePtr mUnk1508;  // +0x1508, destroyed at 0x802BA8F0
     int mUnk150C;                   // +0x150C, 0x802B7840, possibly the folder returned by CreateFolder
-    int mUnk1510;                   // +0x1510, 0x802B7DF0
-    int mUnk1514;                   // +0x1514, 0x802B7844
+    int mUnk1510;                   // +0x1510, 1 if AttackInfo::mUnk40 of the last hit was 1
+    boost::scoped_ptr<atn::EffFile> mUnk1514;  // +0x1514, only in map dg010_02
 };
 
 #endif  // EM205OGRE_H

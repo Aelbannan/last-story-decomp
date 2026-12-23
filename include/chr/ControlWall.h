@@ -25,6 +25,7 @@ public:
 // Vtable 0x80782318.
 class ControlWallSlash : public ControlBase {
 public:
+    ControlWallSlash(CharaTask* owner, const atn::Vector3& target, const atn::Vector3* a);  // 0x801CB434
     virtual int VFunc01();  // slot 1, 0x801CB76C
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801CBB34
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801CBAD8
@@ -32,6 +33,15 @@ public:
     virtual void VFunc05();  // slot 5, 0x801CBAEC
     virtual bool VFunc08();  // slot 8, 0x801CBAC0
     virtual int VFunc19();  // slot 19, 0x801CBFE4
+
+private:
+    atn::Vector3 mUnk08;  // +0x08, not set by the constructor
+    atn::Vector3 mUnk14;  // +0x14, target
+    atn::Vector3 mUnk20;  // +0x20, position of the owner at the start
+    float mUnk2C;         // +0x2C
+    int mUnk30;           // +0x30
+    int mUnk34;           // +0x34, 1 if mUnk38 is set
+    atn::Vector3 mUnk38;  // +0x38
 };
 
 }  // namespace chr

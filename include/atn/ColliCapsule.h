@@ -27,8 +27,13 @@ public:
     const Vector3& GetStart() const { return mShape.mStart; }
     const Vector3& GetEnd() const { return mShape.mEnd; }
     float GetRadius() const { return mShape.mRadius; }
+    void Set(const Vector3& start, const Vector3& end, float radius) {
+        mShape.mStart = start;
+        mShape.mEnd = end;
+        mShape.mRadius = radius;
+    }
 
-private:
+    // Public: the code of 0x802BA5E0 is only the same with a direct access.
     ColliCapsuleShape mShape;  // +0x3C
 };
 }  // namespace atn

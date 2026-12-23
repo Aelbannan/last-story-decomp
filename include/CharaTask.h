@@ -62,7 +62,7 @@ class CharaTask : public atn::Task {
 public:
     // One sphere of mDamageSpheres. sizeof 0x14, constructor 0x80148990.
     struct DamageSphere {
-        DamageSphere();
+        DamageSphere() : mUnk00(0), mPosition(atn::Vector3(0.0f, 0.0f, 0.0f)), mRadius(5.0f) {}
 
         int mUnk00;              // +0x00
         atn::Vector3 mPosition;  // +0x04
@@ -504,7 +504,7 @@ public:
     int mUnk12C8;                           // +0x12C8, timer
     float mUnk12CC;                         // +0x12CC
     atn::static_vector<BufferedSkill, 8> mBufferedSkills;  // +0x12D0
-    int mUnk1374;                           // +0x1374
+    unsigned int mUnk1374;                      // +0x1374
     int mUnk1378;                           // +0x1378, never written by the constructor and no access seen; type unknown
     unsigned int mUnk137C;                         // +0x137C, bit flags
     int mUnk1380;                           // +0x1380, timer
