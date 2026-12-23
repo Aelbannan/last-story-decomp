@@ -3,6 +3,8 @@
 #define EM308PARMCRAB_H
 
 #include "EnemyTask.h"
+#include "GameScene.h"
+#include "atn/Color.h"
 #include "atn/EfpFile.h"
 #include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
@@ -18,12 +20,6 @@ struct NpcSetPoint;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em308ParmCrab : public EnemyTask {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk1558;
-    struct Unk1564;
-    struct Unk159C;
-    struct Unk15AC;
-
     Em308ParmCrab(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em308ParmCrab();                             // slot 0  0x802F726C
@@ -38,59 +34,81 @@ public:
     virtual float GetConditionEffScale() const;           // slot 34 0x802FC840
     virtual void vfunc57();                               // slot 57 0x802FB39C
 
+    // Names unknown.
+    void fn_802F8EBC();                                  // moves
+    void fn_802F93F0();                                  // selects the next action
+    void fn_802F97B8();                                  // shoots needles
+    void fn_802F9F3C();                                  // turns, then starts the action it turned for
+    void fn_802FA2F4();                                  // comes near
+    void fn_802FA764();                                  // keeps the distance of a tackle
+    void fn_802FB0C4();                                  // flees to a base point
+    void fn_802FB6AC(CharaTask* target);                 // starts to tackle
+    void fn_802FBA30(CharaTask* target);                 // starts to shoot needles
+    bool fn_802FBE00(CharaTask* target, int nextMode);   // starts to turn; false if it faces the target already
+    void fn_802FC188();                                  // dies
+    void fn_802FC2E0(CharaTask* target);                 // starts to flee
+
+    // Inlined in the game; the names are descriptive.
+    int GetWaitTime() const;
+    void ResetAction();
+    void ChangeActionMode(int mode);
+    void StartWait();
+    void StartApproach(CharaTask* target);
+    void StartKeepDistance(CharaTask* target);
+    void UpdateJump();
+    void StartFreeze();
+    void StartJump(const atn::Vector3& a, const atn::Vector3& b);
+
     int mUnk14B0;                    // +0x14B0, 0x802F6E9C
     int mUnk14B4;                    // +0x14B4, 0x802F6EA0
-    unsigned char mUnk14B8[0x20];    // +0x14B8, unknown; +0x14B8: address passed to sprintf at 0x802F7CC0
+    char mMoveSE[0x20];              // +0x14B8, "MoveSE" in the csv file
     atn::SoundHandle mUnk14D8;       // +0x14D8, constructed at 0x802F6EA4
     atn::EfpFile mUnk14DC;           // +0x14DC, constructed at 0x802F6EAC
-    int mUnk14E8;                    // +0x14E8, 0x802F6EC0
-    int mUnk14EC;                    // +0x14EC, 0x802F6EC8
-    float mUnk14F0;                  // +0x14F0, 0x802F6ECC
-    const db::Skill* mUnk14F4;       // +0x14F4, 0x802F71CC
-    float mUnk14F8;                  // +0x14F8, 0x802F6ED0
-    unsigned char mUnk14FC[0x20];    // +0x14FC, unknown; +0x14FC: address passed to sprintf at 0x802F7C8C
+    int mNeedleChargeTime;           // +0x14E8, "NeedleChargeTime"
+    int mNeedleChargeTime2;          // +0x14EC, "NeedleChargeTime2"
+    float mNeedleDist;               // +0x14F0, "NeedleDist"
+    const db::Skill* mNeedleSkill;   // +0x14F4, "NeedleID"
+    float mNeedleTheta;              // +0x14F8, "NeedleTheta"
+    char mNeedleChargeSE[0x20];      // +0x14FC, "NeedleChargeSE"
     atn::SoundHandle mUnk151C;       // +0x151C, constructed at 0x802F6ED4
     atn::EfpFile mUnk1520;           // +0x1520, constructed at 0x802F6EDC
-    float mUnk152C;                  // +0x152C, 0x802F6F10
-    const db::Skill* mUnk1530;       // +0x1530, 0x802F71C0
-    float mUnk1534;                  // +0x1534, 0x802F6F14
+    float mAttackDist;               // +0x152C, "AttackDist"
+    const db::Skill* mTackleSkill;   // +0x1530, "TackleID"
+    float mGuardTheta;               // +0x1534, "GuardTheta"
     int mUnk1538;                    // +0x1538, 0x802F6F18
-    int mUnk153C;                    // +0x153C, 0x802FC0AC
-    int mUnk1540;                    // +0x1540, 0x802F6F1C
-    float mUnk1544;                  // +0x1544, 0x802F6F20
-    float mUnk1548;                  // +0x1548, 0x802F6F24
-    atn::Vector3 mUnk154C;           // +0x154C, 0x802F8E54
-    std::vector<Unk1558> mUnk1558;   // +0x1558, destroyed at 0x802F7364, element type unknown
-    Unk1564* mUnk1564;               // +0x1564, 0x802F81D0
+    int mUnk153C;                    // +0x153C, 0x802FC0AC, action mode after the turn
+    int mUnk1540;                    // +0x1540, 0x802F6F1C, frames of the turn
+    float mUnk1544;                  // +0x1544, 0x802F6F20, angle before the turn
+    float mUnk1548;                  // +0x1548, 0x802F6F24, angle after the turn
+    atn::Vector3 mUnk154C;           // +0x154C, 0x802F8E54, speed of StartAppear
+    std::vector<const GameScene::Point*> mUnk1558;// +0x1558, destroyed at 0x802F7364, element type unknown
+    const GameScene::Point* mUnk1564;// +0x1564, 0x802F81D0, point that it flees to
     unsigned char mUnk1568[0xC];     // +0x1568, unknown
-    int mUnk1574;                    // +0x1574, 0x802F6F34
-    const db::Skill* mUnk1578;       // +0x1578, 0x802F71DC
-    int mUnk157C;                    // +0x157C, 0x802F6F38
+    int mBuildUpTime;                // +0x1574, "BuildUpTime"
+    const db::Skill* mBuildUpSkill;  // +0x1578, "BuildUpSkillId"
+    int mRecoverInterval;            // +0x157C, "RecoverInterval"
     int mUnk1580;                    // +0x1580, 0x802F6F3C
-    float mUnk1584;                  // +0x1584, 0x802F6F40
-    float mUnk1588;                  // +0x1588, 0x802F6F44
-    float mUnk158C;                  // +0x158C, 0x802F6F48
+    float mRecoverRate;              // +0x1584, "RecoverRate"
+    float mRecoverStartRate;         // +0x1588, "RecoverStartRate"
+    float mRecoverEndRate;           // +0x158C, "RecoverEndRate"
     int mUnk1590;                    // +0x1590, 0x802F6F4C
-    float mUnk1594;                  // +0x1594, 0x802F6F50
-    float mUnk1598;                  // +0x1598, 0x802F7A98
-    Unk159C* mUnk159C;               // +0x159C, 0x802FC428
-    atn::Vector3 mUnk15A0;           // +0x15A0, 0x802FC70C
-    std::vector<Unk15AC*> mUnk15AC;  // +0x15AC, destroyed at 0x802F7334
-    unsigned int mUnk15B8;           // +0x15B8, 0x802F6F60, bit flags
+    float mEscapeHpRate;             // +0x1594, "EscapeHpRate"
+    float mEscapeSpeed;              // +0x1598, "EscapeSpeed"
+    const GameScene::Point* mUnk159C;// +0x159C, 0x802FC428, point that it flees to
+    atn::Vector3 mUnk15A0;           // +0x15A0, 0x802FC70C, position of that point
+    std::vector<const GameScene::Point*> mBasePoints;// +0x15AC, "BasePoints"
+    int mUnk15B8;                    // +0x15B8, 0x802F6F60, bit flags: 1 "Move", 2 "NormalAttack", 4 "Needle", 8 "Recover", 0x10 "RecoverMove"
     CharaTask* mUnk15BC;             // +0x15BC, 0x802F6F64
     unsigned char mUnk15C0[0x4];     // +0x15C0, unknown
-    int mUnk15C4;                    // +0x15C4, 0x802FC0B0
+    CharaTask* mUnk15C4;             // +0x15C4, 0x802FC0B0
     int mUnk15C8;                    // +0x15C8, 0x802F6F68
-    int mUnk15CC;                    // +0x15CC, 0x802F6F6C
+    int mUnk15CC;                    // +0x15CC, 0x802F6F6C, step of the action
     int mUnk15D0;                    // +0x15D0, 0x802F6F70
-    int mUnk15D4;                    // +0x15D4, 0x802F6F74
+    int mUnk15D4;                    // +0x15D4, 0x802F6F74, frames until the next needles
     int mUnk15D8;                    // +0x15D8, 0x802F9948
     int mUnk15DC;                    // +0x15DC, 0x802F6F78
-    float mUnk15E0;                  // +0x15E0, 0x802F6F7C
-    float mUnk15E4;                  // +0x15E4, 0x802F6F80
-    float mUnk15E8;                  // +0x15E8, 0x802F6F84
-    float mUnk15EC;                  // +0x15EC, 0x802F6F88
-    float mUnk15F0;                  // +0x15F0, 0x802F6F8C
+    float mEffectCharaScale;         // +0x15E0, "EffectCharaScale"
+    atn::Color mUnk15E4;             // +0x15E4, 0x802F6F80, color of the materials set by Draw
     atn::EfpFile mUnk15F4;           // +0x15F4, constructed at 0x802F6F90
     atn::EfpFile mUnk1600;           // +0x1600, constructed at 0x802F6F98
     atn::LH_Binary mUnk160C;         // +0x160C, constructed at 0x802F6FA4

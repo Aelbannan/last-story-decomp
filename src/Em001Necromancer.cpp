@@ -36,7 +36,6 @@ Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // o
 void fn_80105BD8(BattleTask* battle, atn::Model* model);
 float fn_8010CB2C(BattleTask* battle, const CharaTask* chara, float a);
 void fn_80126214(CharaPointMove* pointMove);
-void fn_8012D8B8(CharaStatus* status);
 void fn_801603CC(CharaTask* chara, int a, float b);
 void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
                  const atn::Vector3& position, const atn::Vector3& rotation, float scale,
@@ -574,7 +573,7 @@ void Em001Necromancer::fn_80246C30(int a) {
             if (chara->GetUnk12A4_02()) {
                 chara->mUnk12A4_02 = 0;
             }
-            fn_8012D8B8(&chara->mStatus);
+            chara->mStatus.fn_8012D8B8();
             chara->mActionMode = 0;
             chara->fn_8015495C(0, 1, 1, 1);
             chara->mPosition = mPosition;
@@ -671,7 +670,7 @@ void Em001Necromancer::fn_80247258() {
             if (chara->GetUnk12A4_02()) {
                 chara->mUnk12A4_02 = 0;
             }
-            fn_8012D8B8(&chara->mStatus);
+            chara->mStatus.fn_8012D8B8();
             chara->mStatus.mUnk224 = 0;
             chara->mActionMode = 0;
             chara->fn_8015495C(0, 1, 1, 1);

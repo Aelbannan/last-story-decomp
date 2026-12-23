@@ -3,21 +3,22 @@
 #define EM303KRAKENFOOT_H
 
 #include "EnemyTask.h"
+#include "GameScene.h"
 #include "atn/EfpFile.h"
 #include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
+
+class Em302Kraken;
+class PlayerTask;
 
 namespace gs {
 struct NpcSetPoint;
 }
 
-// sizeof 0x1510 (operator new before 0x805A5AB8). Constructor 0x802E211C, destructor 0x802E2270, vtable 0x80787160.
+// One foot of the kraken. sizeof 0x1510 (operator new before 0x805A5AB8). Constructor 0x802E211C, destructor 0x802E2270, vtable 0x80787160.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em303KrakenFoot : public EnemyTask {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk14E8;
-
     Em303KrakenFoot(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em303KrakenFoot();                     // slot 0  0x802E2270
@@ -30,25 +31,54 @@ public:
     virtual void UpdateDamageSphere();              // slot 19 0x802E315C
     virtual void vfunc57();                         // slot 57 0x802E58C8
 
+    // Names unknown.
+    bool fn_802E2328() const;               // is it dead or not taking part in an attack of the kraken
+    float fn_802E2360();                    // shake of the camera, by the distance to the player
+    void fn_802E2468(Em302Kraken* kraken);  // stores mUnk1504
+    void fn_802E2640(const char* str, unsigned int len);  // reads the csv file
+    void fn_802E3604();                     // selects the target
+    void fn_802E37DC();                     // moves
+    void fn_802E3B24();                     // selects the next action
+    void fn_802E3D60();                     // appears at the base point
+    void fn_802E3E38(CharaTask* target);    // starts to catch the target
+    void fn_802E3EE8();                     // catches the target
+    void fn_802E470C();                     // brings the target to the kraken
+    void fn_802E4D6C();                     // starts mode 12
+    void fn_802E500C();                     // starts mode 13
+    void fn_802E52AC();                     // starts mode 14
+    void fn_802E554C(int time);             // waits
+    void fn_802E55B0(int type);             // dies
+
+    // Inlined in the game; the names are descriptive.
+    void ResetAction();
+    void ChangeActionMode(int mode);
+    void StartMotion(int motionNo, float frame, int loop, int force);
+    void StartStagger();
+    void StartHoldEnd();
+    void ReleaseTarget();
+    void MoveCollision();
+    PlayerTask* GetNearestPlayer();
+    bool CanCatch(CharaTask* target);
+
     atn::LH_Binary mUnk14B0;        // +0x14B0, constructed at 0x802E215C
     int mUnk14B8;                   // +0x14B8, 0x802E2180
-    int mUnk14BC;                   // +0x14BC, 0x802E2184
-    int mUnk14C0;                   // +0x14C0, 0x802E2188
-    int mUnk14C4;                   // +0x14C4, 0x802E3BA8
-    float mUnk14C8;                 // +0x14C8, 0x802E218C
+    int mUnk14BC;                   // +0x14BC, 0x802E2184, frames in this mode
+    int mUnk14C0;                   // +0x14C0, 0x802E2188, step of an attack that the kraken orders (0x802E3B24)
+    int mUnk14C4;                   // +0x14C4, 0x802E3BA8, mode that the kraken orders
+    float mYOffset;                 // +0x14C8, "YOffset" in the csv file
     CharaTask* mUnk14CC;            // +0x14CC, 0x802E2190
-    CharaTask* mUnk14D0;            // +0x14D0, 0x802E2194
-    int mUnk14D4;                   // +0x14D4, 0x802E25EC
-    const db::Skill* mUnk14D8;      // +0x14D8, 0x802E2198
-    const db::Skill* mUnk14DC;      // +0x14DC, 0x802E219C
-    int mUnk14E0;                   // +0x14E0, 0x802E21A0
-    float mUnk14E4;                 // +0x14E4, 0x802E21A4
-    Unk14E8* mUnk14E8;              // +0x14E8, 0x802E21A8
-    int mUnk14EC;                   // +0x14EC, 0x802E21AC
-    int mUnk14F0;                   // +0x14F0, 0x802E21B0
-    int mUnk14F4;                   // +0x14F4, 0x802E21B4
+    CharaTask* mUnk14D0;            // +0x14D0, 0x802E2194, caught character
+    const atn::Matrix3x4* mUnk14D4; // +0x14D4, 0x802E25EC, matrix of "catch_point"
+    const db::Skill* mSwingSkill;   // +0x14D8, "SwingSkillId"
+    const db::Skill* mPoundSkill;   // +0x14DC, "PoundSkillId"
+    int mHoldDamageInterval;        // +0x14E0, "HoldDamageInterval"
+    float mCatchDistance;           // +0x14E4, "CatchDistance"
+    const GameScene::Point* mBasePoint;  // +0x14E8, "BasePoint"
+    int mUnk14EC;                   // +0x14EC, 0x802E21AC, frames of mode 15
+    int mCatchNotifyFlagKind;       // +0x14F0, "CatchNotifyFlag": 1 for a global flag, 0 for a local flag
+    int mCatchNotifyFlag;           // +0x14F4, number of the flag
     atn::EfpFile mUnk14F8;          // +0x14F8, constructed at 0x802E21B8
-    EnemyTask* mUnk1504;            // +0x1504, 0x802E21C4; a subclass: its +0x14B8 is used
+    Em302Kraken* mUnk1504;          // +0x1504, stored by 0x802E2468
     atn::MindowsScopePtr mUnk1508;  // +0x1508, destroyed at 0x802E22B8
     int mDebugDisp;                 // +0x150C, debug label "DebugDisp"
 };

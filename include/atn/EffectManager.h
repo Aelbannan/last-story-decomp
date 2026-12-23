@@ -60,6 +60,11 @@ public:
         PlayEfp(efp, model, Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f), scale);
     }
 
+    // The order of the arguments at 0x802F68C8 shows an inline function here too.
+    void PlayEx(const EffFile* eff, const Vector3* position, const Vector3* rotation, float scale) {
+        PlayEx(eff, -1, 0, 0, position, rotation, scale, 0, 0, -1, 1);
+    }
+
     void ClearUnkEC(int flags) { mUnkEC &= ~flags; }  // inlined at 0x80250DCC, the name is descriptive
     // 0x8026607C; the last argument of the call above is given by the caller.
     void PlayEfp(const EfpFile& efp, const ModelBase* model, int arg3) {

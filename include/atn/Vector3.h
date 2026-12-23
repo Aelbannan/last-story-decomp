@@ -58,9 +58,9 @@ public:
         return *this;
     }
 
+    Vector3 operator-() const { return Vector3(-x, -y, -z); }
     Vector3 operator+(const Vector3& other) const { return Vector3(x + other.x, y + other.y, z + other.z); }
     Vector3 operator-(const Vector3& other) const { return Vector3(x - other.x, y - other.y, z - other.z); }
-    Vector3 operator-() const { return Vector3(-x, -y, -z); }  // 0x8013C3B4 where it is not inlined
     Vector3 operator*(float scale) const { return Vector3(x * scale, y * scale, z * scale); }
     Vector3 operator/(float divisor) const {
         float scale = 1.0f / divisor;

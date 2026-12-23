@@ -31,7 +31,6 @@ Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // o
 int fn_8004D388(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* start, const atn::Vector3* move,
                 float radius, unsigned int mask, const atn::ColliBase* ignore, int flag);
 const atn::EfpFile* fn_800EFC64(int id);
-int fn_80108378(BattleTask::HateStruct* hate, const CharaTask* chara);
 void fn_80126214(CharaPointMove* pointMove);
 void fn_8012B3E8(CharaStatus* status);
 void fn_8012B988(CharaStatus* status);
@@ -565,7 +564,7 @@ void Em005DoppelGanger::LoopExecute() {
     BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
     if (hate != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
-            int index = fn_80108378(hate, player);
+            int index = hate->fn_80108378(player);
             if (index >= 0) {
                 if (mUnk14BC == 0) {
                     hate->mUnk128[index] = player == mUnk1504 ? 1.0f : 0.0f;

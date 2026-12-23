@@ -37,14 +37,12 @@ void fn_800FD658(BattleTask* battle, CharaTask* attacker, CharaTask* target, con
 void fn_80107168(BattleTask* battle, int effect, int a, int b, const atn::ModelBase* model, const atn::Vector3& position,
                  const atn::Vector3& rotation, const atn::Color& color, float scale);
 void fn_801092C8(BattleTask* battle, int message, int a, int amount, int b);  // adds a line to the LogMessageTask
-void fn_8012D8B8(CharaStatus* status);
 float fn_8012DB04(const CharaStatus* status);  // factor of the speed
 void fn_8012DD70(CharaStatus* status);
 // Starts chr::ControlCaught.
 void fn_801595BC(CharaTask* chara, const atn::Matrix3x4* point, int a, int motionNo, int b);
 void fn_8015AC48(CharaTask* chara, int a);         // starts chr::ControlRelease
 atn::Vector3 fn_801781B0(const CharaTask* chara);  // middle of the collision capsule
-unsigned short fn_803CD958(const GameScene::UnkA0* route, int index);  // number at an index of the runs
 void fn_8044D6AC(Inventory* inventory, int amount);                    // takes money away
 }
 
@@ -280,7 +278,7 @@ void Em314Ivy::DamagedSub(AttackInfo& info) {
         }
     }
     if ((mStatus.mUnk0C & 0x20) == 0x20) {
-        fn_8012D8B8(&mStatus);
+        mStatus.fn_8012D8B8();
         mUnk54C |= 0x2000;
     }
 }

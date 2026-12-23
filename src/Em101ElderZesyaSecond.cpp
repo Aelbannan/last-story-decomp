@@ -28,7 +28,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // operator+
-int fn_80108378(const BattleTask::HateStruct* hate, const CharaTask* chara);  // index of a character
 void fn_80126214(CharaPointMove* pointMove);
 void fn_801603CC(CharaTask* chara, int a, float b);  // starts the magic of mSkill
 int fn_8059C6E0(SkillEffectManager* manager, const db::Skill* skill, const CharaTask* chara);
@@ -283,7 +282,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
         if (player->mType != 0 && player->IsUnkD()) {
             BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(player);
             if (hate != 0) {
-                int index = fn_80108378(hate, this);
+                int index = hate->fn_80108378(this);
                 if (index >= 0) {
                     hate->mUnk128[index] = 100.0f;
                 }

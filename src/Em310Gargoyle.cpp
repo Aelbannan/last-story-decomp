@@ -24,8 +24,6 @@
 extern "C" {
 // Dust or spray where a character crosses the ground between two positions.
 void fn_8010A308(BattleTask* battle, const atn::Vector3& from, const atn::Vector3& to, float radius);
-void fn_8012D8B8(CharaStatus* status);
-unsigned short fn_803CD958(const GameScene::UnkA0* route, int index);  // number at an index of the runs
 }
 
 static Em310Gargoyle::Unk1510 sBattles[3] = {
@@ -409,7 +407,7 @@ void Em310Gargoyle::fn_8030C1A4(CharaTask* rider, const atn::Vector3& direction)
     rider->fn_80176ACC();
     rider->ResumeTask();
     rider->mUnk570 = 2.0f;
-    fn_8012D8B8(&rider->mStatus);
+    rider->mStatus.fn_8012D8B8();
     rider->mActionMode = 0;
     rider->fn_8015495C(0, 1, 1, 1);
     rider->mRotation = atn::Vector3(0.0f, atn::fn_80011034(direction.GetNormalize()).y, 0.0f);
@@ -573,7 +571,7 @@ void Em310Gargoyle::fn_8030CBC0() {
             mUnk14EC = 0;
             mUnk15F0 = false;
             mUnk14E8 = -1;
-            fn_8012D8B8(&mStatus);
+            mStatus.fn_8012D8B8();
             GameTask::instance_->SetLocalFlag(mUnk1510.mUnk04, 0);
             atn::EffectManager::instance_->GroupClear(this, 100, 0);
             mColliCapsule.ClearFlags(1);

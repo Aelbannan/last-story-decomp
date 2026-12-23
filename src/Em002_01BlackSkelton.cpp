@@ -18,7 +18,6 @@ extern "C" {
 void fn_80105BD8(BattleTask* battle, atn::Model* model);
 void fn_801092C8(BattleTask* battle, int message, CharaTask* chara, int a, int b);
 void fn_80126214(CharaPointMove* pointMove);
-void fn_8012D8B8(CharaStatus* status);
 void fn_80170F20(CharaTask* chara, const atn::Vector3* position, int a, float b, float c);
 void fn_8017547C(CharaTask* chara, CharaTask* target);
 void fn_80175A38(CharaTask* chara);
@@ -309,7 +308,7 @@ void Em002_01BlackSkelton::fn_8024845C() {
         mRotation = GetRotation(move.GetNormalize());
         mRotation.y += M_PI;
     } else {
-        fn_8012D8B8(&mUnkF54->mStatus);
+        mUnkF54->mStatus.fn_8012D8B8();
         switch (db::GetPlayerTypeFromCharaId(mUnkF54->mCharaId)) {
         case 2:
             GameTask::instance_->SetLocalFlag(30, 1);
@@ -339,7 +338,7 @@ void Em002_01BlackSkelton::fn_80248854(PlayerTask* chara, GimmickCommon* gimmick
     mColliCapsule.SetFlags(1);
     mUnk12A6_80 = 0;
     mUnk12A4_02 = 0;
-    fn_8012D8B8(&mStatus);
+    mStatus.fn_8012D8B8();
     atn::Vector3 offset(0.0f, 0.0f, 12.0f);
     RotateY(offset, chara->mRotation.y);
     mRotation = chara->mRotation;
