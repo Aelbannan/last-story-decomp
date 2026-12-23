@@ -29,7 +29,6 @@ struct SceneParseResult {
 
 } // namespace atn
 
-extern "C" void fn_80473104(atn::LoadCore* core, int state);
 extern "C" void fn_804714A4(atn::SceneParseResult* result);
 extern "C" void fn_804714B0(atn::SceneParseResult* result, char* buffer, unsigned int size, atn::SceneParseFnHolder** out, int flag);
 extern "C" void fn_804778DC(atn::LoadScene* scene, char* buffer);
@@ -40,7 +39,7 @@ LoadScene::~LoadScene() {}
 
 void LoadScene::VFunc01() {
     if (mState == 2) {
-        fn_80473104(this, 3);
+        SetState(3);
         {
             SceneParseResult result;
             fn_804714A4(&result);

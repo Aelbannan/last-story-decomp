@@ -8,7 +8,7 @@ namespace atn {
 
 class LH_MotionCommandData : public LoadHandle {
 public:
-    virtual ~LH_MotionCommandData();
+    virtual ~LH_MotionCommandData() {}
     virtual void VFunc01(const char* name);
 
     void SetHoldBuffer(int holdBuffer);

@@ -1,14 +1,10 @@
 #ifndef ATN_FADECAPTURE_H
 #define ATN_FADECAPTURE_H
 
-#include "atn/Task.h"
+#include "atn/FadeCommon.h"
+#include "atn/Texture.h"
 
 namespace atn {
-
-struct FadeCaptureMember {
-    ~FadeCaptureMember();
-    unsigned char mPad00[0x30];
-};
 
 struct FadeGlobal {
     unsigned char mPad00[0xA0];
@@ -21,37 +17,25 @@ struct FadeGlobal2 {
     unsigned int mField40;
 };
 
-void FadeCaptureDraw(FadeGlobal* global, unsigned int color, FadeCaptureMember* member, float value);
+void FadeCaptureDraw(FadeGlobal* global, unsigned int color, Texture* texture, float value);
 extern FadeGlobal* gFadeGlobal;
 extern FadeGlobal2* gFadeGlobal2;
 
-class FadeCaptureBase : public Task {
-public:
-    virtual ~FadeCaptureBase() {
-    }
-
-protected:
-    Task* mTask48;                  // +0x48
-    int mTime4C;                    // +0x4C
-    int mPad50;                     // +0x50
-    int mDuration54;                // +0x54
-    int mStart58;                   // +0x58
-    unsigned char mPad5C[0x10];
-    unsigned int mColorStart6C;     // +0x6C
-    unsigned int mColorEnd70;       // +0x70
-    float mFloat74;                 // +0x74
-    int* mPtr78;                    // +0x78
-};
-
-class FadeCapture : public FadeCaptureBase {
+// sizeof 0xB0 (0x8006A5DC). SetTask is in LastWorld_tools.rso.
+class FadeCapture : public FadeCommon {
 public:
     virtual ~FadeCapture();
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
 
+    static FadeCapture* SetTask(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd,
+                                int arg4);  // 0x8006A5A8
+
 private:
-    FadeCaptureMember mMember7C;    // +0x7C
+    int mUnk78;           // +0x78, 0xE
+    Texture mMember7C;    // +0x7C
+    int mUnkAC;           // +0xAC, 0
 };
 
 } // namespace atn

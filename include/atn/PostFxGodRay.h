@@ -2,7 +2,7 @@
 #ifndef ATN_POSTFXGODRAY_H
 #define ATN_POSTFXGODRAY_H
 
-#include "atn/PostFxChild.h"
+#include "atn/Texture.h"
 
 namespace atn {
 
@@ -17,7 +17,7 @@ public:
 
 private:
     char mPad00[0x34];
-    PostFxChild mChild38;
+    Texture mChild38;
 };
 
 }  // namespace atn

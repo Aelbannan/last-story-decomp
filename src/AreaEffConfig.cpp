@@ -16,9 +16,9 @@ AreaEffConfig::InfoArray::~InfoArray() {
 AreaEffConfig::~AreaEffConfig() {}
 
 bool AreaEffConfig::Query() {
-    if (mPoseObj.IsLoading() == 0) {
+    if (mFile.IsLoading() == 0) {
         fn_80041D44(this);
-        mPoseObj.Release();
+        mFile.Release();
         mFlags |= 4;
         return true;
     }

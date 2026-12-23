@@ -2,6 +2,8 @@
 #ifndef ATN_GRAPHICSDEVICE_H
 #define ATN_GRAPHICSDEVICE_H
 
+struct _GXTexObj;
+
 namespace atn {
 
 // First argument of SetRenderState. The type name is in LastWorld_tools.rso; the enumerators are not known.
@@ -14,6 +16,8 @@ enum StateType {
 class GraphicsDevice {
 public:
     void SetRenderState(StateType type, int value);  // 0x80076760
+    // Loads a texture unless it is already in that map. The name is unknown.
+    void fn_800763FC(_GXTexObj* texture, int map);   // 0x800763FC
 
     static GraphicsDevice* instance_;  // 0x8087EEE0
 };

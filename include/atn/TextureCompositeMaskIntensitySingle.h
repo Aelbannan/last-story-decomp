@@ -9,9 +9,9 @@ public:
     virtual ~TextureCompositeMaskIntensitySingle();
     virtual void Execute();
 private:
-    TextureObject* mTexture;
-    TextureObject* mMaskTexture;
-    TextureObject* mIntensityTexture;
+    _GXTexObj* mTexture;
+    _GXTexObj* mMaskTexture;
+    _GXTexObj* mIntensityTexture;
     float mMaskColorR;
     float mMaskColorG;
     float mMaskColorB;

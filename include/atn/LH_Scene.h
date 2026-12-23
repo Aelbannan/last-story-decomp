@@ -7,7 +7,7 @@ namespace atn {
 
 class LH_Scene : public LoadHandle {
 public:
-    virtual ~LH_Scene();
+    virtual ~LH_Scene() {}
     virtual void VFunc01(const char* name);
 };
 

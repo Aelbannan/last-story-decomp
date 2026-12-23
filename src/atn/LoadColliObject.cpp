@@ -15,7 +15,6 @@ struct ColliObjectBuilder {
 
 } // namespace atn
 
-extern "C" void fn_80473104(atn::LoadCore* core, int state);
 extern "C" void fn_8043F5C4(atn::ColliObjectBuilder* builder, char* buffer);
 extern "C" void fn_8043F63C(atn::ColliObjectBuilder* builder, int flag);
 extern "C" void fn_80472424(atn::LoadColliObject* core, unsigned int field, float* dest, float* scale);
@@ -36,7 +35,7 @@ void LoadColliObject::VFunc01() {
         scale[1] = lbl_80886EEC;
         scale[2] = lbl_80886EEC;
         fn_80472424(this, builder.mObjectData->mField0C, lbl_807C7060, scale);
-        fn_80473104(this, 3);
+        SetState(3);
         fn_8043F63C(&builder, -1);
     }
 }

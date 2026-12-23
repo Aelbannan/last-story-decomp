@@ -7,7 +7,7 @@ namespace atn {
 
 class LH_Effect : public LoadHandle {
 public:
-    virtual ~LH_Effect();
+    virtual ~LH_Effect() {}
     virtual void VFunc01(const char* name);
 };
 

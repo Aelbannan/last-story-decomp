@@ -2,15 +2,10 @@
 #define EVENT_POSEDATA_H
 
 #include "Event/CommonDataW4.h"
+#include "atn/LH_Binary.h"
 #include "atn/SimpleVector.h"
 
 namespace Event {
-
-struct PoseObj : ResourceBase {
-    PoseObj() {}
-    virtual void Load(const char* name);
-};
-
 
 // Element of the list a PoseData owns. It has a constructor, which shows in the array header; its size is unknown.
 struct PoseElement {
@@ -26,7 +21,7 @@ public:
     virtual int IsLoaded();
 
 private:
-    PoseObj* mPose;
+    atn::LH_Binary* mPose;  // vtable 0x8078FBB0
     atn::SimpleVector<PoseElement>* mField1C;
 };
 

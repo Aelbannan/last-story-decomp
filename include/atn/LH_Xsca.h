@@ -9,7 +9,7 @@ class XscaData;
 
 class LH_Xsca : public LoadHandle {
 public:
-    virtual ~LH_Xsca();
+    virtual ~LH_Xsca() {}
     virtual void VFunc01(const char* name);
 
     XscaData* GetXsca();

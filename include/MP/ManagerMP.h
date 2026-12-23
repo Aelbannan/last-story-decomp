@@ -44,5 +44,6 @@ public:
 }  // namespace MP
 
 extern "C" MP::ManagerMP* lbl_8087F628;
+extern "C" MP::ManagerMP* fn_804D1698();  // returns it
 
 #endif  // MP_MANAGERMP_H

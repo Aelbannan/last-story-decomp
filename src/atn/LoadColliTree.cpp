@@ -10,7 +10,6 @@ struct ColliTreeBuilder {
 
 } // namespace atn
 
-extern "C" void fn_80473104(atn::LoadCore* core, int state);
 extern "C" void fn_8043FA08(atn::ColliTreeBuilder* builder, char* buffer);
 extern "C" void fn_8043FE90(atn::ColliTreeBuilder* builder, int flag);
 
@@ -23,7 +22,7 @@ void LoadColliTree::VFunc01() {
         ColliTreeBuilder builder;
         fn_8043FA08(&builder, mBuffer);
         mTreeData = builder.mTreeData;
-        fn_80473104(this, 3);
+        SetState(3);
         fn_8043FE90(&builder, -1);
     }
 }

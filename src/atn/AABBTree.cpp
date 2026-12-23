@@ -1,30 +1,17 @@
 #include "atn/AABBTree.h"
 
-struct AABBTreeView {
-    char* mField00;  // +0x00
-    char* mField04;  // +0x04
-};
+extern "C" atn::AABBTree::Node* fn_80045D7C(atn::AABBTree::Node* node, int arg, int mode);
 
-struct AABBTreePair {
-    atn::AABBTree* mFirst;  // +0x00
-    char* mSecond;          // +0x04
-};
-
-extern "C" char* fn_80045D7C(char* base, int arg, int mode);
-
-extern "C" AABBTreePair fn_80045A24(atn::AABBTree* tree, int arg) {
-    AABBTreeView* view = (AABBTreeView*)tree;
-    AABBTreePair result;
-    result.mSecond = fn_80045D7C(view->mField04, arg, 0);
-    result.mFirst = tree;
-    return result;
+extern "C" atn::AABBTree::Handle fn_80045A24(atn::AABBTree* tree, int arg) {
+    atn::AABBTree::Handle handle;
+    handle.mNode = fn_80045D7C(tree->mRoot.get(), arg, 0);
+    handle.mTree = tree;
+    return handle;
 }
 
 namespace atn {
 
-void AABBTree::Destroy(int flag) {
-    (void)flag;
-}
+AABBTree::~AABBTree() {}
 
 int AABBTree::GetObjectType() {
     return 2;

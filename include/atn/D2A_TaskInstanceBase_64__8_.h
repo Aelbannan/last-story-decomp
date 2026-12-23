@@ -52,6 +52,8 @@ public:
     virtual void LoopExecute();
     virtual void Draw();
 
+    void fn_801F54CC();  // passes the stored variables to the task; the name is unknown
+
 private:
     D2A_Task* volatile mTask;                                // +0x48
     unsigned char mField4C;                         // +0x4C

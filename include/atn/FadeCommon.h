@@ -1,21 +1,33 @@
-// Auto-generated scaffold for atn::FadeCommon
-// primary vtable: 0x80777B90  (5 virtuals)
-// base:    atn::TaskBase
-#pragma once
-#ifndef SCAFFOLD_ATN_FADECOMMON
-#define SCAFFOLD_ATN_FADECOMMON
+#ifndef ATN_FADECOMMON_H
+#define ATN_FADECOMMON_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
 namespace atn {
-class FadeCommon : public atn::TaskBase {
-public:
-    virtual void vfunc0();  // slot 0 0x8006A09C
-    virtual void vfunc1();  // slot 1 0x8006A944
-    virtual void vfunc2();  // slot 2 0x8006A940
-    virtual void vfunc3();  // slot 3 0x8006A94C
-    virtual void vfunc4();  // slot 4 0x80013CAC
-};
-}  // namespace atn
 
-#endif  // SCAFFOLD_ATN_FADECOMMON
+// Common base of the screen fades, sizeof 0x78. The class name is in the RTTI at 0x80777BB8; the constructor is
+// inline (0x8006A250, 0x8006A5A8). Per-frame update at 0x8006A0F4. The member names are descriptive.
+class FadeCommon : public Task {
+public:
+    virtual ~FadeCommon() {
+    }
+
+    void fn_8006A0F4();  // 0x8006A0F4, advances the time; the name is unknown
+
+    int mActive;               // +0x48, 0 = finished or not started: nothing is drawn
+    int mTime;                 // +0x4C, frames since the start, plus mStep per frame
+    int mStep;                 // +0x50, 1; a negative step runs the fade backwards
+    int mDuration;             // +0x54, frames from mColorStart to mColorEnd
+    int mStart;                // +0x58, frames before the fade starts
+    int mHold;                 // +0x5C, frames to stay after the end
+    int mPauseAtEnd;           // +0x60, pauses the task at the end
+    int mFlagAtEnd;            // +0x64, sets bit 0x4 of the task flags at the end
+    int mDeleteAtEnd;          // +0x68, deletes the task at the end
+    unsigned int mColorStart;  // +0x6C, RGBA
+    unsigned int mColorEnd;    // +0x70, RGBA
+    float mDepth;              // +0x74, z of the rectangle
+};
+
+} // namespace atn
+
+#endif // ATN_FADECOMMON_H

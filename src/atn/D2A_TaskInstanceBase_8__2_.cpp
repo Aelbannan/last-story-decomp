@@ -7,8 +7,6 @@ extern D2A_InstanceListGlobal_8__2* lbl_8087F148;
 extern char lbl_8073E508[];
 
 D2A_InstanceListGlobal_8__2* __nw__FUl9MemoryTagPCcPCci(int size, int flags, char* name, char* name2, int value);
-void fn_801F8E6C(atn::D2A_TaskInstanceBase_8__2_* instance);
-void fn_801F465C(atn::D2A_Task* task, int flag);
 }
 
 namespace atn {
@@ -68,8 +66,8 @@ void D2A_TaskInstanceBase_8__2_::Draw() {
         if (lbl_8087F138 != 0) {
             lbl_8087F138->mTask1AC = this;
         }
-        fn_801F8E6C(this);
-        fn_801F465C(mTask, 1);
+        fn_801F8E6C();
+        mTask->fn_801F465C(1);
         if (lbl_8087F138 != 0) {
             lbl_8087F138->mTask1AC = 0;
         }

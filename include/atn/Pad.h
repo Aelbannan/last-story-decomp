@@ -26,9 +26,15 @@ public:
         KEY_26 = 26
     };
 
+    // The enumerators are named by value.
+    enum AnalogStick { ANALOG_STICK_0, ANALOG_STICK_1, ANALOG_STICK_2, ANALOG_STICK_3 };
+
     int Press(Port port, Key key) const;   // 0x800A555C, down since this frame
     int Repeat(Port port, Key key) const;  // 0x800A55AC, down since this frame or repeating
     int On(Port port, Key key) const;      // 0x800A55D4, held
+    float Analog(Port port, AnalogStick stick, int axis) const;  // 0x800A56A8; the last argument is 0 or 1
+    // 0x800A58D0: bit 0 of WiiPad +0x3C00; the callers pick the classic controller buttons if it is set.
+    int fn_800A58D0(Port port) const;
 
     static Pad* instance_;  // 0x8087EF70
 };

@@ -9,6 +9,8 @@ extern "C" float PSVECSquareMag(const Vec* v);
 
 namespace atn {
 
+class Matrix3x4;
+
 // sizeof 0x0C, 4-byte aligned (0x2C-byte node pose holds one at +0x04 and +0x20).
 class Vector3 {
 public:
@@ -53,6 +55,11 @@ public:
     }
 
     float GetSquareLength() const { return PSVECSquareMag((const Vec*)this); }
+
+    // Out of line in the game; the names are unknown.
+    float fn_8000D3A4() const;  // 0x8000D3A4: length (PSVECMag)
+    void fn_800F7FF0();         // 0x800F7FF0: normalizes in place (PSVECNormalize)
+    void fn_80011410(const Matrix3x4& matrix);  // 0x80011410: transforms in place as a point (PSMTXMultVec)
 
     float x;  // +0x00
     float y;  // +0x04

@@ -7,7 +7,7 @@ namespace atn {
 
 class LH_MotionSet : public LoadHandle {
 public:
-    virtual ~LH_MotionSet();
+    virtual ~LH_MotionSet() {}
     virtual void VFunc01(const char* name);
 
 protected:

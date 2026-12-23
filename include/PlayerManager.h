@@ -17,6 +17,8 @@ public:
     static PlayerManager* SetTask(atn::Task* parent);  // 0x80549D90, creates and returns instance_
     void SetLeader(PlayerTask* player, int arg1);  // 0x8054A0A0
 
+    PlayerTask* fn_8000D9F0() const;  // 0x8000D9F0: returns mUnk54
+
     static PlayerManager* instance_;  // 0x8087F8A0
 
 private:
@@ -24,5 +26,8 @@ private:
     atn::MindowsScopePtr mFolder;    // +0x58
     atn::MindowsFolder* mUnk5C;      // +0x5C, folder returned by CreateFolder("PlayerManager")
 };
+
+// Returns PlayerManager::instance_. The name is unknown.
+extern "C" PlayerManager* fn_8000D9E8();
 
 #endif  // PLAYERMANAGER_H

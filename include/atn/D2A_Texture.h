@@ -2,7 +2,7 @@
 #define ATN_D2A_TEXTURE_H
 
 #include "atn/D2A_Common.h"
-#include "atn/FadeCapture.h"
+#include "atn/Texture.h"
 
 namespace atn {
 
@@ -13,8 +13,6 @@ struct D2ATexturePart : public D2APartNode {
     float mField2C;             // +0x2C
     float mField30;             // +0x30
 };
-
-typedef FadeCaptureMember D2ATextureMaterial;
 
 class D2A_Texture : public D2A_Common {
 public:
@@ -30,8 +28,8 @@ public:
 
     D2ATexturePart mPart12C;       // +0x12C
     D2ATexturePart mPart160;       // +0x160
-    D2ATextureMaterial mMaterial194; // +0x194
-    D2ATextureMaterial mMaterial1C4; // +0x1C4
+    Texture mMaterial194; // +0x194
+    Texture mMaterial1C4; // +0x1C4
     D2ACurve* mCurves[8];          // +0x1F4
 };
 

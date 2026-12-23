@@ -18,8 +18,11 @@ struct EffectManagerMember4C {
     char mPad[0x64];
 };
 
+// sizeof 0xF8 (0x802397D4), constructor 0x80239828.
 class EffectManager : public atn::Task, public IRender {
 public:
+    struct UnkE0;  // sizeof 0x64, copied member by member at 0x802399A8
+
     virtual ~EffectManager();
     virtual int GetObjectType();
     virtual void LoopExecute();
@@ -58,10 +61,25 @@ public:
     int mUnkB8;               // +0xB8, set around some GroupClear and PlayEfp calls
     int mUnkBC;               // +0xBC
     unsigned int mFieldC0;
+    int mUnkC4;               // +0xC4
+    int mUnkC8;               // +0xC8
+    int mUnkCC;               // +0xCC
+    int mUnkD0;               // +0xD0, set around one PlayEx call (0x8010743C)
+    unsigned int mUnkD4;      // +0xD4, capacity passed to the constructor
+    unsigned int mUnkD8;      // +0xD8, elements used in the array at +0xE0
+    unsigned int mUnkDC;      // +0xDC, elements allocated in it
+    UnkE0* mUnkE0;            // +0xE0, owned array
+    int mUnkE4;               // +0xE4, 1
+    int mUnkE8;               // +0xE8
+    int mUnkEC;               // +0xEC
+    int mUnkF0;               // +0xF0
+    int mUnkF4;               // +0xF4
 };
 
 }  // namespace atn
 
+// Returns EffectManager::instance_. The name is unknown.
+extern "C" atn::EffectManager* fn_800F7FA0();
 // Sets the key and group of the effects that the next Play calls create. Its name is unknown.
 extern "C" void fn_80232B7C(const atn::Task* key, int group);
 

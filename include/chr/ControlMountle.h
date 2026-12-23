@@ -9,6 +9,8 @@ namespace chr {
 // Vtable 0x80781B00.
 class ControlMountle : public ControlBase {
 public:
+    // 0x801C041C. The vector and the number are copied to mUnk08 and mUnk20.
+    ControlMountle(CharaTask* owner, const atn::Vector3& a, float b);
     virtual int VFunc01();  // slot 1, 0x801C074C
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801C0C08
     virtual void VFunc22();  // slot 22, 0x801C0C04
@@ -16,11 +18,17 @@ public:
 protected:
     atn::Vector3 mUnk08;  // +0x08
     atn::Vector3 mUnk14;  // +0x14
+    float mUnk20;         // +0x20
+    float mUnk24;         // +0x24
+    float mUnk28;         // +0x28
+    float mUnk2C;         // +0x2C
 };
 
-// Vtable 0x80781A80.
+// Vtable 0x80781A80. sizeof 0x30 (0x80568E24).
 class ControlMountleQuadruped : public ControlMountle {
 public:
+    // 0x801C0C70, b is 2.5f at its only call. Replaces mUnk24, mUnk28 and mUnk2C with 5.0f, -1.0f and 26.0f.
+    ControlMountleQuadruped(CharaTask* owner, const atn::Vector3& a, float b);
     virtual void VFunc22();  // slot 22, 0x801C0D04
 };
 

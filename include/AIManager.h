@@ -1,71 +1,64 @@
 #ifndef AIMANAGER_H
 #define AIMANAGER_H
 
-#include "atn/LoadHandle.h"
+#include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/Task.h"
+#include "atn/static_vector.h"
+#include "std/vector.h"
 
+// Name from RTTI (vtable 0x80775B18). sizeof 0x34: stride of the arrays in AIManager's constructor (0x80014564).
+class AiTarget {
+public:
+    AiTarget() { fn_8003E918(); }  // 0x800147F0
+    virtual ~AiTarget() {}         // 0x8001482C
+
+    void fn_8003E918();
+
+private:
+    unsigned char mUnk04[0x30];  // +0x04
+};
+
+// Layout from the constructor 0x80014564 and the destructor 0x8001486C.
 class AIManager : public atn::Task {
 public:
+    struct Unk6C;  // element of mUnk6C, not known
+
+    static AIManager* SetTask(atn::Task* parent);  // 0x800144FC; the name follows ChaseManager
+
+    explicit AIManager(atn::Task* parent);
     virtual ~AIManager();
     virtual bool Query();
     virtual void Draw();
 
-    struct Handle : public atn::LoadHandle {
-        virtual void VFunc01(const char* name);
-    };
-
-    struct BufferCore {
-        char* mData;      // +0x00
-        int mCount;       // +0x04
-
-        ~BufferCore() {
-            if (mData != 0) {
-                mCount = mCount - (int)(mCount - mCount + mCount);
-                delete mData;
-            }
-        }
-    };
-
-    struct BufferMid {
-        BufferCore mCore;
-    };
-
-    struct Buffer {
-        BufferMid mMid;
-    };
-
-    struct Entry {
-        unsigned char mReserved[0x34];
-
-        ~Entry();
-    };
-
-    struct EntryArrayCore {
-        unsigned int mReserved;  // +0x00
-        Entry mEntries[16];      // +0x04
-    };
-
-    struct EntryArray {
-        EntryArrayCore mCore;
-    };
-
 private:
-    unsigned char mReserved48[0x14];  // +0x48
-    Handle mHandle5C;                 // +0x5C
-    Handle mHandle64;                 // +0x64
-    Buffer mBuffer6C;                 // +0x6C
-    unsigned char mReserved74[0x1C];  // +0x74
-    int mField90;                     // +0x90
-    float mField94;                   // +0x94
-    int mField98;                     // +0x98
-    unsigned char mReserved9C[0x40];  // +0x9C
-    int mFieldDC;                     // +0xDC
-    EntryArray mArrayE0;              // +0xE0
-    unsigned char mReserved424[0x68]; // +0x424
-    EntryArray mArray48C;             // +0x48C
-    unsigned char mReserved7D0[0xC];  // +0x7D0
-    atn::MindowsScopePtr mFolder;     // +0x7DC
+    int mUnk48;                             // +0x48
+    int mUnk4C;                             // +0x4C
+    int mUnk50;                             // +0x50, on/off value of the debug menu
+    int mUnk54;                             // +0x54, on/off value of the debug menu
+    int mUnk58;                             // +0x58
+    atn::LH_Binary mUnk5C;                  // +0x5C
+    atn::LH_Binary mUnk64;                  // +0x64
+    std::vector<Unk6C> mUnk6C;              // +0x6C, a struct: numbers and pointers have one more base (std/vector.h)
+    int mUnk78;                             // +0x78
+    int mUnk7C;                             // +0x7C
+    int mUnk80;                             // +0x80
+    int mUnk84;                             // +0x84
+    int mUnk88;                             // +0x88
+    int mUnk8C;                             // +0x8C
+    int mUnk90;                             // +0x90
+    float mUnk94;                           // +0x94
+    int mUnk98;                             // +0x98
+    unsigned char mUnk9C[0x40];             // +0x9C, cleared with memset
+    int mUnkDC;                             // +0xDC
+    atn::static_vector<AiTarget, 16> mUnkE0;   // +0xE0
+    AiTarget mUnk424;                       // +0x424
+    AiTarget mUnk458;                       // +0x458
+    atn::static_vector<AiTarget, 16> mUnk48C;  // +0x48C
+    int mUnk7D0;                            // +0x7D0, debug menu number from -1 to 9999
+    int mUnk7D4;                            // +0x7D4, debug menu number from -1 to 9999
+    int mUnk7D8;                            // +0x7D8, on/off value of the debug menu
+    atn::MindowsScopePtr mFolder;           // +0x7DC
 };
 
 extern AIManager* lbl_8087EE68;  // the original name is unknown

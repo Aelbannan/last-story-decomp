@@ -9,13 +9,6 @@ operator new(unsigned long, T* p) {
 
 namespace Event {
 
-class ResourceBase {
-public:
-    ResourceBase();
-    virtual ~ResourceBase();
-    int mField04;
-};
-
 union NameField {
     unsigned int mFlags;
     struct {

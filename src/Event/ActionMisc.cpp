@@ -81,7 +81,6 @@ void fn_8037D4C0(GameBgm* bgm, int number, float volume, int frame, int, int);
 // Game
 int fn_8004ECC0(atn::ColliList* list, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to, int, int, int);
 int fn_8001260C(const Event::Actor* actor);
-int fn_800A58D0(atn::Pad* pad, int player);
 void fn_80370B78(GameTask* task, int, float, int, int);
 int fn_803CE160(int, int, int);
 CharaTask* fn_800128FC(const Event::Actor* actor);
@@ -252,7 +251,7 @@ int ActionAnimationPlay::vfunc0(Action* action) {
     if (data->GetType() == 1) {
         atn::D2A_Task* object = data->GetObject();
         if (atn::Pad::instance_ != 0) {
-            int classic = fn_800A58D0(atn::Pad::instance_, 0);
+            int classic = atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0);
             const char* name = "contorolClassic";
             atn::d2a::VarManager* vars = &object->mData.mVars;
             float value = classic != 0 ? 1.0f : 0.0f;

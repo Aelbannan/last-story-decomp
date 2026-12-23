@@ -7,6 +7,7 @@ struct DLHeap;
 
 class DLAllocator {
 public:
+    DLAllocator();  // 0x80084E50
     virtual ~DLAllocator();
     virtual char* Alloc(int size, int align);
     virtual DLHeap* GetFreeSize();

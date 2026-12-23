@@ -13,8 +13,17 @@ public:
     unsigned char mUnk000[0x1D0];  // +0x000, unknown
     int mUnk1D0;                   // +0x1D0, if set, atn::ModelInstance tests its bounding box
     unsigned char mUnk1D4[0x6C];   // +0x1D4, unknown
-    int mUnk240;                   // +0x240
-    unsigned char mUnk244[0xE0];   // +0x244, unknown
+    // +0x240 to +0x260 are saved, cleared and restored together (0x80376254).
+    int mUnk240;                   // +0x240, enables the effect
+    int mUnk244;                   // +0x244
+    int mUnk248;                   // +0x248
+    float mUnk24C;                 // +0x24C
+    float mUnk250;                 // +0x250
+    int mUnk254;                   // +0x254
+    int mUnk258;                   // +0x258
+    float mUnk25C;                 // +0x25C
+    float mUnk260;                 // +0x260
+    unsigned char mUnk264[0xC0];   // +0x264, unknown
     float mUnk324[20];             // +0x324, color matrix parameters (0x50 bytes, see Event::ColorMatrixParam)
     unsigned char mUnk374[0x30];   // +0x374, unknown
     float mFrameStep;              // +0x3A4, 1 at normal speed; the name is descriptive

@@ -5,7 +5,7 @@
 #include "EnemyTask.h"
 #include "atn/EffFile.h"
 #include "atn/EfpFile.h"
-#include "atn/FadeCapture.h"
+#include "atn/Texture.h"
 #include "atn/LH_Binary.h"
 #include "atn/Matrix3x4.h"
 #include "atn/MindowsScopePtr.h"
@@ -115,7 +115,7 @@ public:
     CharaTask* mUnk1630;               // +0x1630, 0x802889C4
     atn::EfpFile mUnk1634;             // +0x1634, constructed at 0x80287F78
     int mUnk1640;                      // +0x1640, 0x80287F7C
-    atn::FadeCaptureMember mUnk1644;   // +0x1644, constructed at 0x80287F84
+    atn::Texture mUnk1644;   // +0x1644, constructed at 0x80287F84
     Unk1674 mUnk1674[6];               // +0x1674, indexed with stride 0x74, fills the space up to +0x192C
     atn::EffFile mUnk192C;             // +0x192C, constructed at 0x80287FD0
     atn::EffFile mUnk1938;             // +0x1938, constructed at 0x80287FD8

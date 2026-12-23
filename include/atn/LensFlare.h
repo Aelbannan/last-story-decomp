@@ -4,7 +4,7 @@
 
 #include "atn/IRender.h"
 #include "atn/MindowsScopePtr.h"
-#include "atn/PostFxChild.h"
+#include "atn/Texture.h"
 #include "atn/SimpleArray.h"
 
 namespace atn {
@@ -31,7 +31,7 @@ public:
 private:
     char mUnk04[0x14];          // +0x04
     SimpleArray<Unk18> mUnk18;  // +0x18
-    PostFxChild mChild20[6];    // +0x20
+    Texture mChild20[6];    // +0x20
     MindowsScopePtr mMindows;   // +0x140
 };
 

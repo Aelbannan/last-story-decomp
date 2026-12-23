@@ -1,6 +1,27 @@
 #include "PlayerTask.h"
 
+#include "FriendArganan.h"
+#include "MemoryTag.h"
 #include "PlayerManager.h"
+#include "db/CharaParam.h"
+
+PlayerTask* PlayerTask::SetTask(atn::Task* parent, int type, int charaId) {
+    if (parent != 0) {
+        const CharaIdTable* record = db::GetCharaIdTableFromCharaId(charaId);
+        if (record != 0 && record->mUnk24 == 0x42) {
+            return new (MEMORY_TAG_3, "", "", 0) FriendArganan(parent, type, charaId);
+        }
+        return new (MEMORY_TAG_3, "", "", 0) PlayerTask(parent, type, charaId);
+    }
+    return 0;
+}
+
+PlayerTask::PlayerTask(atn::Task* parent, int type, int charaId) : BattleCharaTask(parent, type, charaId), mNext(0) {
+    mUnk80 = PlayerManager::instance_->GetNewId();
+    PlayerManager::instance_->AddChara(this);
+    mUnkF18 = mUnkF14;
+    mUnkF14 = 0;
+}
 
 PlayerTask::~PlayerTask() {
     if (PlayerManager::instance_ != 0) {

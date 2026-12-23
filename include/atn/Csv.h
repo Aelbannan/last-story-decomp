@@ -10,13 +10,22 @@ namespace atn {
 template <typename T, T Separator, T CarriageReturn, T Quote>
 class CsvBase {
 public:
+    CsvBase() {
+        mString = 0;
+        mLength = 0;
+        mPosition = 0;
+        mUnk630 = 0;
+        memset(mCell, 0, 0x400 * sizeof(T));
+        memset(mTrimStr, 0, sizeof(mTrimStr));
+    }
+
     CsvBase(const T* str, unsigned int len) {
         mString = 0;
         mLength = 0;
         mPosition = 0;
         mUnk630 = 0;
-        memset(mCell, 0, 0x400);
-        memset(mTrimStr, 0, 0x20);
+        memset(mCell, 0, 0x400 * sizeof(T));
+        memset(mTrimStr, 0, sizeof(mTrimStr));
         SetData(str, len);
     }
 
@@ -39,16 +48,36 @@ public:
     int mUnk630;             // +0x630
 };
 
-// Comma-separated file, used by the db tables. The class name is in the RSO; that it is this instance is inferred.
+// Comma-separated file, used by the db tables. The constructors set the characters to trim.
 class Csv : public CsvBase<char, ',', '\r', '"'> {
 public:
-    Csv(const char* str, unsigned int len) : CsvBase<char, ',', '\r', '"'>(str, len) {}
+    Csv() { SetTrimStr(" \t"); }  // out of line at 0x8020A360
+    Csv(const char* str, unsigned int len) : CsvBase<char, ',', '\r', '"'>(str, len) { SetTrimStr(" \t"); }
+};
+
+// The same for UTF-16 text with a byte order mark, constructor 0x80209048.
+// GetNextCell 0x8005B710, NextLine 0x8005B8F8, SetTrimStr 0x8005B9AC.
+class CsvU : public CsvBase<wchar_t, ',', '\r', '"'> {
+public:
+    CsvU(const wchar_t* str, unsigned int len)
+        : CsvBase<wchar_t, ',', '\r', '"'>(len != 0 ? str + 1 : str, len != 0 ? len - 1 : len) {
+        SetTrimStr(L" \t");
+    }
 };
 
 // Tab-separated file, used by the gimmicks and the map parts.
 class CsvTab : public CsvBase<char, '\t', '\r', '"'> {
 public:
-    CsvTab(const char* str, unsigned int len) : CsvBase<char, '\t', '\r', '"'>(str, len) { SetTrimStr("\t"); }
+    CsvTab(const char* str, unsigned int len) : CsvBase<char, '\t', '\r', '"'>(str, len) { SetTrimStr(" "); }
+};
+
+// Tab-separated UTF-16 text with a byte order mark (inlined at 0x803B93A0).
+class CsvTabU : public CsvBase<wchar_t, '\t', '\r', '"'> {
+public:
+    CsvTabU(const wchar_t* str, unsigned int len)
+        : CsvBase<wchar_t, '\t', '\r', '"'>(len != 0 ? str + 1 : str, len != 0 ? len - 1 : len) {
+        SetTrimStr(L" ");
+    }
 };
 
 }  // namespace atn

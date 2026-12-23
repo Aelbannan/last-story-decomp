@@ -9,7 +9,7 @@ public:
     virtual ~TextureCompositeCopyAlpha();
     virtual void Execute();
 private:
-    TextureObject* mTexture;
+    _GXTexObj* mTexture;
     float mColorR;
     float mColorG;
     float mColorB;

@@ -41,7 +41,6 @@ void D2A_Common::Noop() {
 extern "C" float lbl_80882BE0;
 extern "C" float lbl_80882BF8;
 extern "C" float lbl_80882BF0;
-extern "C" float fn_800A6BD4(atn::D2ACurve* curve, float value);
 extern "C" void PSMTXRotRad(float* mtx, int axis, float rad);
 extern "C" void PSMTXMultVec(float* mtx, float* src, float* dst);
 

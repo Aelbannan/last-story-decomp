@@ -4,6 +4,8 @@
 
 namespace atn {
 
+class Vector3;
+
 // Draws text and simple shapes, sizeof 0x504. The nested classes are the queued commands (see atn/DrawHelper/).
 // Only the members used so far are listed.
 class DrawHelper {
@@ -26,6 +28,8 @@ public:
     void DrawFontU(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color, bool arg7,
                    int arg8, float arg9, bool arg10, int arg11, float arg12, float arg13,
                    unsigned int arg14);  // 0x80061824
+
+    void DrawLine(const Vector3& start, const Vector3& end, float arg2, unsigned int color);  // 0x80063764
 
     static DrawHelper* instance_;  // 0x8087EEB0
 

@@ -1,7 +1,7 @@
 #include "Event/MovieData.h"
 
 extern "C" Event::MovieTask* __nw__FUl9MemoryTagPCcPCci(unsigned int, int, const char*, const char*, int);
-extern "C" void fn_8006B174(Event::String*, Event::String*);
+extern "C" Event::String fn_8006B174(const Event::String& path);  // the part after the last slash
 extern "C" int fn_8006AA20(const char*);
 extern "C" int fn_8006A004(Event::String*, const char*, int, int);
 extern const char lbl_8073E780[];
@@ -20,8 +20,7 @@ void MovieData::load() {
         obj = new (__nw__FUl9MemoryTagPCcPCci(0x70, 1, lbl_8073E780, lbl_8073E780, 0)) MovieTask(owner);
         if (obj != 0) {
             {
-                String temp;
-                fn_8006B174(&temp, &mName);
+                String temp(fn_8006B174(mName));
                 const char* str = temp.c_str();
                 if (str != obj->mBuffer) {
                     memcpy(obj->mBuffer, str, strlen(str) + 1);

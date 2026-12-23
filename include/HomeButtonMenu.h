@@ -3,7 +3,7 @@
 #define HOMEBUTTONMENU_H
 
 #include "atn/IRender.h"
-#include "atn/PostFxChild.h"
+#include "atn/Texture.h"
 
 struct HomeButtonMenuSub {
     char mPad00[0x40];
@@ -28,7 +28,7 @@ public:
     HomeButtonMenuSub mField04;
     HomeButtonMenuField mField98;
     HomeButtonMenuField mField9C;
-    atn::PostFxChild mChildA0;
+    atn::Texture mChildA0;
     int mFieldD0;
 };
 

@@ -14,6 +14,9 @@ public:
     virtual void LoopExecute();  // slot 2 0x800A2DE0
     virtual void Draw();         // slot 3 0x80043128
 
+    // Whether a request is running (+0x15C); the argument gets the result code (+0x168). The name is unknown.
+    int fn_800A4228(int* result);  // 0x800A4228
+
     static NandManager* instance_;  // 0x8087EF68
 
     unsigned char mUnk048[0x12C];  // +0x048: unknown

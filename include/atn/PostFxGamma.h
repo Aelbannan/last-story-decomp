@@ -2,7 +2,7 @@
 #ifndef ATN_POSTFXGAMMA_H
 #define ATN_POSTFXGAMMA_H
 
-#include "atn/PostFxChild.h"
+#include "atn/Texture.h"
 
 namespace atn {
 
@@ -17,11 +17,11 @@ public:
 
 private:
     char mPad00[0x134];
-    PostFxChild mChild138;
+    Texture mChild138;
     char mPad168[0x8];
-    PostFxChild mChild170[8];
-    PostFxChild mChild2F0;
-    PostFxChild mChild320;
+    Texture mChild170[8];
+    Texture mChild2F0;
+    Texture mChild320;
 };
 
 }  // namespace atn

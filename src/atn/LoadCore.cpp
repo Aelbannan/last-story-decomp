@@ -6,7 +6,6 @@
 
 extern "C" unsigned int strlen(const char* str);
 extern "C" char* memcpy(char* dst, const char* src, unsigned int size);
-extern "C" void fn_800698DC(atn::ErrorMessage* message, const char* name);
 
 
 namespace atn {
@@ -49,7 +48,7 @@ void LoadCore::SetState(int state) {
     mState = state;
     if (mState == 4) {
         if (atn::ErrorMessage::instance_ != 0) {
-            fn_800698DC(atn::ErrorMessage::instance_, mName);
+            atn::ErrorMessage::instance_->AddLoadError(mName);
         }
     }
 }

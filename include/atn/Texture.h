@@ -1,0 +1,35 @@
+#pragma once
+#ifndef ATN_TEXTURE_H
+#define ATN_TEXTURE_H
+
+#include "atn/LH_Texture.h"
+#include <revolution/GX.h>
+
+namespace atn {
+
+// A texture file or a render target, sizeof 0x30 (stride in PostFxGamma and LensFlare).
+// The class and method names are in LastWorld_tools.rso, which also lists IsValid(), GetName() const and
+// operator=(const Texture&); their out-of-line copies are not identified yet.
+class Texture {
+public:
+    Texture();                      // 0x800D5738
+    ~Texture();                     // 0x800D5808
+    void LoadRequest(const char* name);  // 0x800D5908
+    int IsLoading();                // 0x800D59B8: builds the texture object once the file is there
+    int CreateResolveTexture();     // 0x800D5A3C: allocates a buffer of the screen size, returns 1
+
+    // Frees the file and the buffer; the destructor has the same code. The name is unknown.
+    void fn_800D58A4();             // 0x800D58A4
+
+    GXTexObj mTexObj;               // +0x00
+    LH_Texture mHandle;             // +0x20
+    unsigned char* mBuffer;         // +0x28: owned buffer of a render target
+    unsigned char mIsCreated;       // +0x2C: mTexObj is ready; the member name is descriptive
+    signed char mUnk2D;             // +0x2D: passed to 0x80478158, probably the wrap modes
+    signed char mUnk2E;             // +0x2E
+    unsigned char mUnk2F;           // +0x2F: cleared by the constructor
+};
+
+}  // namespace atn
+
+#endif  // ATN_TEXTURE_H

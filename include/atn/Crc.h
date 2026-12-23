@@ -9,4 +9,8 @@ unsigned int crc32(const char* text);
 
 }  // namespace atn
 
+// CRC-32 with polynomial 0x04C11DB7, most significant bit first, no final inversion. All 939 callers pass 0 as the
+// second argument, which is not read.
+extern "C" unsigned int fn_800DC880(const char* text, int unused);
+
 #endif  // ATN_CRC_H

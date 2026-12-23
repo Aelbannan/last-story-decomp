@@ -21,7 +21,7 @@ public:
     virtual void DeleteCallBack(Task* task);
 
     void DeleteTask();
-    void FreezeTask() { mFlags |= 4; }
+    void FreezeTask() { mFlags |= 4; }  // out of line at 0x80244CAC
     void MeltTask() { mFlags &= ~4; }
     bool IsFreezeTask() const { return (mFlags & 4) == 4; }
     bool IsQueriedTask() const { return (mFlags & 2) == 2; }
@@ -44,5 +44,13 @@ protected:
 };
 
 } // namespace atn
+
+// The names are unknown, and so is whether these are members: they take a task that may be null.
+// 1 if the reference is not null and points to a living task (see TaskBase::mKey).
+extern "C" int fn_800D56C4(const atn::TaskBase* task);
+// Runs the delete callback of a task and destroys it.
+extern "C" void fn_800D2398(atn::Task* task);
+// The same for all children and siblings.
+extern "C" void fn_800D3B74(atn::Task* task);
 
 #endif // ATN_TASK_H

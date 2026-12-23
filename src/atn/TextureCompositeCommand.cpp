@@ -32,7 +32,6 @@ void GXSetTevOrder(unsigned int stage, unsigned int texCoordGen, unsigned int te
 void GXSetTevDirect(unsigned int stage);
 void GXSetZMode(unsigned int enable, unsigned int func, unsigned int update);
 void GXSetBlendMode(unsigned int type, unsigned int srcFactor, unsigned int dstFactor, unsigned int op);
-void fn_800763FC(atn::GraphicsDevice* device, atn::TextureObject* texture, int mode);
 void fn_800BFB70(atn::RenderManager* manager);
 }
 
@@ -69,7 +68,7 @@ void TextureCompositeCopy::Execute() {
     GXSetTevSwapModeTable(1, 0, 1, 2, 3);
     GXSetTevSwapModeTable(2, 0, 1, 2, 3);
     GXSetTevSwapModeTable(3, 0, 1, 2, 3);
-    fn_800763FC(atn::GraphicsDevice::instance_, mTexture, 0);
+    atn::GraphicsDevice::instance_->fn_800763FC(mTexture, 0);
     GXSetTexCoordGen2(0, 1, 4, 60, 0, 125);
     GXSetTevKColor(
         0, MakeTexColor((unsigned char)(int)(lbl_8088120C * mColorA),
@@ -96,7 +95,7 @@ void TextureCompositeCopyAlpha::Execute() {
     GXSetNumTevStages(1);
     GXSetNumIndStages(0);
     GXSetTevSwapModeTable(0, 3, 3, 3, 3);
-    fn_800763FC(atn::GraphicsDevice::instance_, mTexture, 0);
+    atn::GraphicsDevice::instance_->fn_800763FC(mTexture, 0);
     GXSetTexCoordGen2(0, 1, 4, 60, 0, 125);
     GXSetTevKColor(
         0, MakeTexColor((unsigned char)(int)(lbl_8088120C * mColorA),
@@ -123,11 +122,11 @@ void TextureCompositeMaskIntensitySingle::Execute() {
     GXSetNumChans(0);
     GXSetNumTevStages(5);
     GXSetNumIndStages(0);
-    fn_800763FC(atn::GraphicsDevice::instance_, mMaskTexture, 0);
+    atn::GraphicsDevice::instance_->fn_800763FC(mMaskTexture, 0);
     GXSetTexCoordGen2(0, 1, 4, 60, 0, 125);
-    fn_800763FC(atn::GraphicsDevice::instance_, mTexture, 1);
+    atn::GraphicsDevice::instance_->fn_800763FC(mTexture, 1);
     GXSetTexCoordGen2(1, 1, 4, 60, 0, 125);
-    fn_800763FC(atn::GraphicsDevice::instance_, mIntensityTexture, 2);
+    atn::GraphicsDevice::instance_->fn_800763FC(mIntensityTexture, 2);
     GXSetTexCoordGen2(2, 1, 4, 60, 0, 125);
     float maskColor[4];
     maskColor[3] = mMaskColorA * lbl_80881210;

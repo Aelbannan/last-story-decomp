@@ -6,6 +6,7 @@
 #include "atn/SimpleVector.h"
 #include "atn/Task.h"
 #include "atn/Crc.h"
+#include "atn/Vector4.h"
 
 // crc32__3atnFPCc: names inside a layout are stored as the CRC-32 of the text.
 
@@ -34,6 +35,8 @@ atn::D2ARect fn_801F4E8C(atn::D2A_Task* task, unsigned int crc);
 // Sets the five components of a position variable.
 void fn_801F4728(atn::D2A_Task* task, const char* name, const atn::D2ARect* rect);
 // Sets a string variable to a number. A positive width pads it with spaces, a negative one with zeros.
+// Sets the four components of a texture coordinate variable (0x801FED70 with index 0 to 3).
+void fn_801F48C8(atn::D2A_Task* task, const char* name, const atn::Vector4* uv);
 void fn_801F4CB4(atn::D2A_Task* task, const char* name, int value, int width);
 atn::d2a::VarString* fn_801FEC74(atn::d2a::VarManager* vars, const char* name);
 }
@@ -118,6 +121,8 @@ public:
     virtual void LoopExecute();
     virtual void Draw();
     void AdvanceTimer();
+    // Draws the layout; the argument is 1 when an instance draws a shared layout. The name is unknown.
+    void fn_801F465C(int arg0);                                          // 0x801F465C
 
     // Creates a layout task; the name is that of the layout file.
     static D2A_Task* SetTask(Task* parent, const char* name, int flag);  // 0x801F3FF8

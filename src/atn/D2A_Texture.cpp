@@ -1,17 +1,12 @@
 #include "atn/D2A_Texture.h"
 
-extern "C" void fn_800D58A4(atn::D2ATextureMaterial* material);
-extern "C" int fn_800D59B8(atn::D2ATextureMaterial* material);
 extern "C" void fn_801FE99C(atn::D2ADataList* list, atn::D2ATexturePart* part);
-extern "C" float fn_800A6BD4(atn::D2ACurve* curve, float value);
-
-extern "C" void fn_801EC784(atn::D2A_Common* common);
 
 namespace atn {
 
 D2A_Texture::~D2A_Texture() {
-    fn_800D58A4(&mMaterial194);
-    fn_800D58A4(&mMaterial1C4);
+    mMaterial194.fn_800D58A4();
+    mMaterial1C4.fn_800D58A4();
     if (mData != 0) {
         fn_801FE99C(&mData->mList10, &mPart12C);
         fn_801FE99C(&mData->mList10, &mPart160);
@@ -19,7 +14,7 @@ D2A_Texture::~D2A_Texture() {
 }
 
 void D2A_Texture::Slot1() {
-    fn_801EC784(this);
+    fn_801EC784();
     if (mData == 0) {
         return;
     }
@@ -56,11 +51,11 @@ void D2A_Texture::GetRect(D2ARect* rect, D2AColor* color) {
 }
 
 int D2A_Texture::Slot5() {
-    if (fn_800D59B8(&mMaterial194) != 0) {
+    if (mMaterial194.IsLoading() != 0) {
         return 1;
     }
     if ((mField10 & 8) == 8) {
-        if (fn_800D59B8(&mMaterial1C4) != 0) {
+        if (mMaterial1C4.IsLoading() != 0) {
             return 1;
         }
     }

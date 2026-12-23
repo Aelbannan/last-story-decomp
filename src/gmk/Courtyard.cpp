@@ -8,7 +8,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern "C" void fn_80092F1C(atn::ModelBase* model, const char* name, const char* arg2, float distance);  // add a LOD
 
 namespace gmk {
 
@@ -125,7 +124,7 @@ void Courtyard::Slot6() {
             } else if (strcmp(token, "MODEL_LOD") == 0) {
                 strcpy(name, csv.GetNextCell());
                 float distance = atn::atof(csv.GetNextCell());
-                fn_80092F1C(&mModel, name, 0, distance);
+                mModel.fn_80092F1C(name, 0, distance);
             } else if (strcmp(token, "MOTION") == 0) {
                 strcpy(name, csv.GetNextCell());
                 int motionNo = db::GetMotionIdFromMotionName(csv.GetNextCell());

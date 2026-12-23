@@ -1,7 +1,6 @@
 #include "atn/D2A_Message.h"
 
 extern "C" void fn_801FEA9C(atn::D2ADataList* list, atn::D2AMessagePart* part);
-extern "C" void fn_801EC784(atn::D2A_Common* common);
 
 namespace atn {
 
@@ -12,7 +11,7 @@ D2A_Message::~D2A_Message() {
 }
 
 void D2A_Message::Slot1() {
-    fn_801EC784(this);
+    fn_801EC784();
     if (mData == 0) {
         return;
     }

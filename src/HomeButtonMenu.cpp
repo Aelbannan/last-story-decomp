@@ -15,7 +15,6 @@ struct HomeButtonMenuHandle {
 extern "C" void fn_804410C0(HomeButtonMenuSub*, HomeButtonMenuField*, HomeButtonMenuField*);
 extern "C" void fn_804413D4(HomeButtonMenu*);
 extern "C" void fn_80440994(HomeButtonMenu*);
-extern "C" int fn_800A4228(atn::NandManager*, unsigned int*);
 extern "C" void fn_800CF7DC(atn::SoundManager*, int, int, int);
 extern "C" void fn_8004A2CC(atn::AudioDevice*, int, int, int);
 extern "C" void fn_80441170(int*);
@@ -43,9 +42,9 @@ extern "C" void fn_8044073C(HomeButtonMenu* menu) {
             atn::Pad::instance_->Press(atn::Pad::PORT_3, atn::Pad::KEY_17) != 0) {
             if (menu->mField04.mField84 != 0) {
                 atn::NandManager* script = atn::NandManager::instance_;
-                unsigned int value;
+                int value;
                 int ready = 1;
-                if (fn_800A4228(script, &value) == 0 && script->mUnk174 <= 0) {
+                if (script->fn_800A4228(&value) == 0 && script->mUnk174 <= 0) {
                     ready = 0;
                 }
                 if (ready == 0) {

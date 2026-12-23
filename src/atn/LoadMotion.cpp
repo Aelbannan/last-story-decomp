@@ -29,7 +29,6 @@ struct MotionParseResult {
 
 } // namespace atn
 
-extern "C" void fn_80473104(atn::LoadCore* core, int state);
 extern "C" void fn_804714A4(atn::MotionParseResult* result);
 extern "C" void fn_804714B0(atn::MotionParseResult* result, char* buffer, unsigned int size, atn::MotionParseFnHolder** out, int flag);
 
@@ -39,7 +38,7 @@ LoadMotion::~LoadMotion() {}
 
 void LoadMotion::VFunc01() {
     if (mState == 2) {
-        fn_80473104(this, 3);
+        SetState(3);
         {
             MotionParseResult result;
             fn_804714A4(&result);

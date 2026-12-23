@@ -7,7 +7,7 @@ namespace atn {
 
 class LH_Binary : public LoadHandle {
 public:
-    virtual ~LH_Binary();
+    virtual ~LH_Binary() {}
     virtual void VFunc01(const char* name);
 
     char* GetBuffer();

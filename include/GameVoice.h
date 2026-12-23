@@ -4,6 +4,8 @@
 
 #include "atn/Task.h"
 
+class CharaTask;
+
 // Character voices, sizeof 0x1F98. Primary vtable 0x8078C698. No member is known yet.
 class GameVoice : public atn::Task {
 public:
@@ -11,6 +13,9 @@ public:
     virtual bool Query();        // slot 1 0x803E8A24
     virtual void LoopExecute();  // slot 2 0x803E8A50
     virtual void Draw();         // slot 3 0x80043128
+
+    // Plays a voice of a character. The name is unknown.
+    void fn_803EA77C(CharaTask* chara, int voice, int arg2, float arg3, float arg4);  // 0x803EA77C
 
     static GameVoice* instance_;  // 0x8087F498
 };

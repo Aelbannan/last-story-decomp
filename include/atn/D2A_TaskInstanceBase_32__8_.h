@@ -52,6 +52,12 @@ public:
     virtual void LoopExecute();
     virtual void Draw();
 
+    // Store a variable for the task by the CRC of its name. The names of these methods are unknown.
+    void fn_801F6C80(const char* name, float value);             // 0x801F6C80, float (entry type 0)
+    void fn_801F6D7C(const char* name, float value, int index);  // 0x801F6D7C, one component of a position (type 1)
+    void fn_801F837C(const char* name, const wchar_t* text);     // 0x801F837C, text
+    void fn_801F6A98();                                          // 0x801F6A98, passes them on to the task
+
 private:
     D2A_Task* volatile mTask;                                // +0x48
     unsigned char mField4C;                         // +0x4C

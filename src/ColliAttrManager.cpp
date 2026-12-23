@@ -40,18 +40,6 @@ static inline const atn::Scene* GetModelScene(const atn::ModelBase& model) {
     return model.mScene == 0 ? atn::RenderManager::instance_->mScene : model.mScene;
 }
 
-static inline unsigned int ToByte(float value) {
-    return value >= 1.0f ? 255 : value <= 0.0f ? 0 : (unsigned int)(value * 255.0f + 0.5f);
-}
-
-static inline unsigned int ToArgb(const atn::Color& color) {
-    unsigned int r = ToByte(color.r);
-    unsigned int g = ToByte(color.g);
-    unsigned int b = ToByte(color.b);
-    unsigned int a = ToByte(color.a);
-    return (b | g << 8) | (a << 24 | r << 16);
-}
-
 static inline atn::Color FromArgb(unsigned int argb) {
     return atn::Color((argb >> 16 & 0xFF) * (1.0f / 255.0f), (argb >> 8 & 0xFF) * (1.0f / 255.0f),
                       (argb & 0xFF) * (1.0f / 255.0f), (argb >> 24) * (1.0f / 255.0f));
@@ -175,7 +163,7 @@ void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, u
     atn::Vector3 rotation = chara->mRotation;
     atn::RenderManager* render = atn::RenderManager::instance_;
     const atn::Scene* scene = fn_800C122C(render, fn_80094F98(&chara->mModel));
-    unsigned int argb = ToArgb(scene->mUnk02C);
+    unsigned int argb = scene->mUnk02C.ToArgb();
 
     atn::ColliEntry result;
     int attrId = CheckAttr(&result, chara, useNode, nodeCrc);

@@ -2,6 +2,7 @@
 #define ATN_LOADSCENE_H
 
 #include "atn/LoadCore.h"
+#include "atn/Light.h"
 #include "atn/SimpleArray.h"
 
 namespace gmk {
@@ -29,18 +30,11 @@ struct SceneEntryHolder {
 
 class LoadScene : public LoadCore {
 public:
-    // Element of mUnk60, sizeof 0x44, constructor 0x80079044 (called at 0x804778DC).
-    struct Unk60 {
-        Unk60() {}
-
-        unsigned char mUnk00[0x44];  // +0x00
-    };
-
     virtual ~LoadScene();
     virtual void VFunc01();
 
     unsigned int mPad5C;              // +0x5C
-    SimpleArray<Unk60> mUnk60;        // +0x60
+    SimpleArray<Light> mLights;       // +0x60, filled by 0x804778DC
     SceneEntryHolder mEntryHolder;    // +0x68
 };
 

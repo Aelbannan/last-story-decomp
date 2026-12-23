@@ -2,7 +2,7 @@
 #ifndef ATN_POSTFXRAIN_H
 #define ATN_POSTFXRAIN_H
 
-#include "atn/PostFxChild.h"
+#include "atn/Texture.h"
 #include "atn/SimpleArray.h"
 
 namespace atn {
@@ -26,8 +26,8 @@ public:
 private:
     char mPad00[0x7C];
     SimpleArray<Unk80> mUnk80;
-    PostFxChild mChild88;
-    PostFxChild mChildB8;
+    Texture mChild88;
+    Texture mChildB8;
 };
 
 }  // namespace atn

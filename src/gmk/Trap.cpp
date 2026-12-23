@@ -7,7 +7,6 @@
 #include "atn/StringUtil.h"
 #include "db/MapTable.h"
 
-extern "C" void fn_80092F1C(atn::ModelBase* model, const char* name, const char* arg2, float distance);  // add a LOD
 extern "C" int fn_8012476C(ConfigKeyInput* input, int action);
 extern "C" void fn_8016A814(CharaTask* chara, float damageRate);
 
@@ -43,7 +42,7 @@ void Trap::Slot6() {
             } else if (strcmp(token, "MODEL_LOD") == 0) {
                 strcpy(name, csv.GetNextCell());
                 float distance = atn::atof(csv.GetNextCell());
-                fn_80092F1C(&mModel, name, 0, distance);
+                mModel.fn_80092F1C(name, 0, distance);
             } else if (strcmp(token, "MOTION") == 0) {
                 strcpy(name, csv.GetNextCell());
                 int motionNo = db::GetMotionIdFromMotionName(csv.GetNextCell());

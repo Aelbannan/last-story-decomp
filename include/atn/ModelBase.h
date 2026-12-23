@@ -16,6 +16,7 @@
 
 namespace atn {
 
+class Material;
 class ModelChunk;
 class ModelInstance;
 class NodeChunk;
@@ -97,9 +98,17 @@ public:
     void LoadRequest(const char* name, const char* arg1);  // 0x8008AD4C
     int IsLoading();                                        // 0x8008B140
     int GetNodeNoByName(const char* name, int lodNo) const;  // 0x80092814, -1 if there is none
+    // Material whose name has this CRC in mMaterialSet, null if there is none. The name is unknown.
+    Material* fn_80092954(const char* name) const;     // 0x80092954
+    // The same by CRC.
+    Material* fn_800929C0(unsigned int crc) const;          // 0x800929C0
+    int fn_80093E90(unsigned int crc) const;                // 0x80093E90: is the material with this CRC visible
+    ModelChunk* fn_8000DD04() const;                        // 0x8000DD04: returns mLod[0].mChunk
+    // Adds a level of detail that is used from this distance on.
+    void fn_80092F1C(const char* name, const char* arg1, float distance);  // 0x80092F1C
     void DrawRegister();                                    // 0x8008CD60: queues the model in the RenderManager
 
-    // Inlined at every use; the name is descriptive. Null if the model has no such node.
+    // Also out of line at 0x800132EC; the name is descriptive. Null if the model has no such node.
     const Matrix3x4* GetNodeMatrix(const char* name) const {
         int nodeNo = GetNodeNoByName(name, 0);
         return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo];

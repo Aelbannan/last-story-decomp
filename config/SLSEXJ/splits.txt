@@ -27,11 +27,8 @@ unk/unk_800142D4.cpp:
 	.text       start:0x800142D4 end:0x800144FC
 	.sdata2     start:0x808806A0 end:0x808806B8
 
-atn/LH_BinaryDtor.cpp:
-	.text       start:0x80014798 end:0x800147F0
-
 AIManager.cpp:
-	.text       start:0x8001482C end:0x800149E4
+	.text       start:0x800144FC end:0x800149E4
 
 std/runtime_error.cpp:
 	.text       start:0x8001A268 end:0x8001A2DC
@@ -181,15 +178,6 @@ atn/DLAllocator.cpp:
 atn/MindowsCommon.cpp:
 	.text       start:0x80084FD8 end:0x800899DC
 
-atn/LH_ModelDtor.cpp:
-	.text       start:0x80089C8C end:0x80089CE4
-
-atn/LH_MaterialDtor.cpp:
-	.text       start:0x8008A714 end:0x8008A76C
-
-atn/LH_MotionDtor.cpp:
-	.text       start:0x80097128 end:0x80097180
-
 unk/unk_8009A5CC.cpp:
 	.text       start:0x8009A5CC end:0x8009B93C
 	.sdata2     start:0x80880C38 end:0x80880C48
@@ -328,9 +316,6 @@ unk/unk_800BC468.cpp:
 	.data       start:0x807791E0 end:0x807792C0
 	.sdata2     start:0x80881088 end:0x808810D0
 
-atn/LH_SceneDtor.cpp:
-	.text       start:0x800C1F5C end:0x800C1FB4
-
 atn/SequenceControl.cpp:
 	.text       start:0x800C36B8 end:0x800C37FC
 
@@ -368,9 +353,6 @@ atn/TaskQuery.cpp:
 
 atn/TaskBase.cpp:
 	.text       start:0x800D5618 end:0x800D56C4
-
-atn/LH_TextureDtor.cpp:
-	.text       start:0x800D57B0 end:0x800D5808
 
 unk/unk_800D5A3C.cpp:
 	.text       start:0x800D5A3C end:0x800D5C84
@@ -416,9 +398,6 @@ BattleCharaTask.cpp:
 	.data       start:0x80779AD8 end:0x80779CA8
 	.bss        start:0x807C7828 end:0x807C7840
 	.sdata2     start:0x808812D8 end:0x808813B8
-
-atn/LH_XscaDtor.cpp:
-	.text       start:0x800EF7A0 end:0x800EF7F8
 
 BattleResult.cpp:
 	.text       start:0x800F015C end:0x800F01BC
@@ -476,9 +455,6 @@ CharaManager.cpp:
 	.text       start:0x8011F6B0 end:0x8011FF78
 	.rodata     start:0x80737068 end:0x807370B8
 	.data       start:0x8077A168 end:0x8077A228
-
-atn/LH_MotionCommandDataDtor.cpp:
-	.text       start:0x80120FF0 end:0x80121048
 
 unk/unk_801222D4.cpp:
 	.text       start:0x801222D4 end:0x80125320
@@ -1073,9 +1049,6 @@ unk/unk_80234A8C.cpp:
 	.sdata      start:0x8087DBF8 end:0x8087DC10
 	.sbss       start:0x8087F378 end:0x8087F3B8
 	.sdata2     start:0x80883118 end:0x80883140
-
-atn/LH_EffectDtor.cpp:
-	.text       start:0x8023756C end:0x802375C4
 
 unk/unk_80237CF0.cpp:
 	.text       start:0x80237CF0 end:0x802386FC

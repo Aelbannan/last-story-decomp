@@ -6,7 +6,7 @@
 #include "atn/Color.h"
 #include "atn/EffFile.h"
 #include "atn/EfpFile.h"
-#include "atn/FadeCapture.h"
+#include "atn/Texture.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/ModelBase.h"
 #include "atn/Task.h"
@@ -244,7 +244,7 @@ public:
     atn::D2A_Task* mUnkCB60;                               // +0x0CB60
     atn::Vector3 mUnkCB64;                                 // +0x0CB64, 0, 0, 1
     atn::Vector3 mUnkCB70;                                 // +0x0CB70, 0, 0, 1
-    atn::FadeCaptureMember mIconDamage;                    // +0x0CB7C, icon_damage.texture
+    atn::Texture mIconDamage;                    // +0x0CB7C, icon_damage.texture
     int mUnkCBAC;                                          // +0x0CBAC
     UnkCBB0 mUnkCBB0[8];                                   // +0x0CBB0
     HateStruct mHate[CHARA_MAX];                           // +0x0CBF0
@@ -276,7 +276,7 @@ public:
     HateLineEff mUnk38990;                                 // +0x38990, 03a and 03b
     HateLineEff mUnk389A8;                                 // +0x389A8, 07a and 07b
     int mUnk389C0;                                         // +0x389C0, 1
-    atn::FadeCaptureMember mHateMove;                      // +0x389C4, hatemove.texture
+    atn::Texture mHateMove;                      // +0x389C4, hatemove.texture
     atn::EffFile mUnk389F4;                                // +0x389F4, ef_ui001; also the key of its effect (0x8010743C)
     int mUnk38A00;                                         // +0x38A00
     float mMorale;                                         // +0x38A04, 0 to mMoraleMax

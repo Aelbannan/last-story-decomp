@@ -3,44 +3,26 @@
 #include "atn/Crc.h"
 
 #include "CharaTask.h"
+#include "PlayerManager.h"
+#include "atn/ModelChunk.h"
 
 #include <stdlib.h>
 #include <string.h>
 
-class PlayerManager;
 class PlayerTask;
 
 namespace atn {
 class Material;
 }
 
-namespace Event {
-
-// The model resource fields read here: +0x16C of atn::Model points to it.
-struct ActorModelResourceView {
-    unsigned char mUnk00[0x30];
-    int mMaterialCount;                    // +0x30
-    unsigned char mUnk34[0x1C];            // +0x34
-    const char* mMaterialNames[1];         // +0x50, mMaterialCount entries
-};
-
-}  // namespace Event
-
 extern "C" {
 void fn_8014F4FC(CharaTask* chara, int arg0, int arg1);
 int fn_8014FAD0(CharaTask* chara);
-PlayerManager* fn_8000D9E8();
-PlayerTask* fn_8000D9F0(PlayerManager* manager);
 Event::ActorPuppeteerView* fn_8000DDA0(Event::CommonOwner* owner, PlayerTask* player);
 CharaTask* fn_8000DE3C(Event::ActorPuppeteerView* puppeteer);
 atn::Model* fn_8000DD0C(CharaTask* chara);
-Event::ActorModelResourceView* fn_8000DD04(atn::Model* model);
-atn::Material* fn_800929C0(atn::Model* model, int hash);
 unsigned int fn_8000DD98(atn::Material* material);
 void fn_8000DD14(atn::Color* color, const unsigned int* rgba);
-void fn_8000DE44(std::vector<atn::Color>* colors, const atn::Color* value);
-int fn_80093E90(atn::Model* model, int hash);
-void fn_8000E18C(std::vector<int>* values, const int* value);
 void fn_8000DB24(Event::Actor* actor, Event::CommonOwner* owner, int type, int id);
 void fn_8000E474(Event::Actor* actor, Event::CommonOwner* owner, int type, int id);
 void fn_8000E5D0(Event::Actor* actor, int id, int subId);
@@ -59,21 +41,21 @@ void Actor::vfunc0() {
     }
     if (mName == lbl_8072F924 + 0x40) {
         mState = 7;
-        mObject = fn_8000DDA0(owner, fn_8000D9F0(fn_8000D9E8()));
-        ActorModelResourceView* resource = fn_8000DD04(fn_8000DD0C(fn_8000DE3C(mObject)));
+        mObject = fn_8000DDA0(owner, fn_8000D9E8()->fn_8000D9F0());
+        atn::ModelChunk* resource = fn_8000DD0C(fn_8000DE3C(mObject))->fn_8000DD04();
         if (resource == 0) {
             return;
         }
         for (int i = 0; i < resource->mMaterialCount; i++) {
-            int hash = atn::crc32(resource->mMaterialNames[i]);
-            unsigned int rgba = fn_8000DD98(fn_800929C0(fn_8000DD0C(fn_8000DE3C(mObject)), hash));
+            unsigned int hash = atn::crc32(resource->mMaterialNames[i]);
+            unsigned int rgba = fn_8000DD98(fn_8000DD0C(fn_8000DE3C(mObject))->fn_800929C0(hash));
             atn::Color color;
             fn_8000DD14(&color, &rgba);
-            fn_8000DE44(&mUnk158, &color);
-            fn_8000DE44(&mUnk170, &color);
-            int value = fn_80093E90(fn_8000DD0C(fn_8000DE3C(mObject)), hash);
-            fn_8000E18C(&mUnk164, &value);
-            fn_8000E18C(&mUnk17C, &value);
+            mUnk158.push_back(color);
+            mUnk170.push_back(color);
+            int value = fn_8000DD0C(fn_8000DE3C(mObject))->fn_80093E90(hash);
+            mUnk164.push_back(value);
+            mUnk17C.push_back(value);
         }
         return;
     }

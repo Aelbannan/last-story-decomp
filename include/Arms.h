@@ -96,6 +96,7 @@ struct Arms {
 extern "C" {
 char* fn_80044394(Arms* arms);
 void fn_80044BB0(Arms* arms);
+void fn_80044E0C(Arms* arms, int arg);  // stops the effects of the weapon; the argument goes to GroupClear
 ArmsVec3 fn_80044BD4(Arms* arms);
 char* fn_80044C30(Arms* arms, int index);
 int fn_80044C50(Arms* arms, ArmsContext* context);

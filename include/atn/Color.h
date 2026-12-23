@@ -18,6 +18,19 @@ public:
         return *this;
     }
 
+    // 0xAARRGGBB, each component rounded and clamped. Inlined in 0x80184188 and 0x80185B2C; the names are descriptive.
+    unsigned int ToArgb() const {
+        unsigned int red = ToByte(r);
+        unsigned int green = ToByte(g);
+        unsigned int blue = ToByte(b);
+        unsigned int alpha = ToByte(a);
+        return (blue | green << 8) | (alpha << 24 | red << 16);
+    }
+
+    static unsigned int ToByte(float value) {
+        return value >= 1.0f ? 255 : value <= 0.0f ? 0 : (unsigned int)(value * 255.0f + 0.5f);
+    }
+
     float r;  // +0x00
     float g;  // +0x04
     float b;  // +0x08

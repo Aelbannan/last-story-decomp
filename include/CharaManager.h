@@ -30,10 +30,20 @@ public:
 
     T* GetHead() { return mHead; }
 
+    // Number for a new character, from 1 to 100000. Inlined in the constructors and SetTask functions
+    // (0x8054A54C player, 0x80547CB0 npc, 0x8035B5D4 and 0x8035B6D8 enemy); the name is descriptive.
+    int GetNewId() {
+        mField50++;
+        if (mField50 > 100000) {
+            mField50 -= 100000;
+        }
+        return mField50;
+    }
+
 protected:
     T* mHead;                // +0x48
     unsigned int mCount;     // +0x4C
-    int mField50;            // +0x50
+    int mField50;            // +0x50, last number given by GetNewId
 };
 
 #endif  // CHARAMANAGER_H

@@ -2,8 +2,9 @@
 #ifndef ATN_TEXTURECOMPOSITECOMMAND_H
 #define ATN_TEXTURECOMPOSITECOMMAND_H
 
+struct _GXTexObj;
+
 namespace atn {
-struct TextureObject;
 class TextureCompositeCommand {
 public:
     virtual ~TextureCompositeCommand() {}

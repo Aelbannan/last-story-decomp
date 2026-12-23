@@ -17,6 +17,7 @@ template <int N, typename C, typename Traits = std::char_traits<C> >
 class static_string {
 public:
     static_string() { mText[0] = 0; }
+    static_string(const C* text) { *this = text; }  // 0x80185B2C
     ~static_string() {}
 
     // Inlined in 0x80183FFC: skips the copy when the source is this string itself.

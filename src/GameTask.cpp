@@ -5,7 +5,6 @@
 #include "atn/ErrorMessage.h"
 
 extern "C" {
-void fn_800697D8(atn::ErrorMessage* message, const char* text);
 int fn_8021CF08(int id, int no);
 void fn_803AB96C(GameEventScript* script, int isGlobal, int index, int oldValue, int newValue);
 }
@@ -30,7 +29,7 @@ int GameTask::GetGlobalFlag(int index) const {
         if (atn::ErrorMessage::instance_ != 0) {
             char text[0x100];
             sprintf(text, "GetGlobalFlag:Index Out Of Bounds! %d", index);
-            fn_800697D8(atn::ErrorMessage::instance_, text);
+            atn::ErrorMessage::instance_->AddError(text);
         }
         return 0;
     }
@@ -43,7 +42,7 @@ int GameTask::GetLocalFlag(int index) const {
         if (atn::ErrorMessage::instance_ != 0) {
             char text[0x100];
             sprintf(text, "GetLocalFlag:Index Out Of Bounds! %d", index);
-            fn_800697D8(atn::ErrorMessage::instance_, text);
+            atn::ErrorMessage::instance_->AddError(text);
         }
         return 0;
     }
@@ -56,7 +55,7 @@ void GameTask::SetLocalFlag(int index, int value) {
         if (atn::ErrorMessage::instance_ != 0) {
             char text[0x100];
             sprintf(text, "SetLocalFlag:Index Out Of Bounds! %d", index);
-            fn_800697D8(atn::ErrorMessage::instance_, text);
+            atn::ErrorMessage::instance_->AddError(text);
         }
     } else {
         int oldValue = mLocalFlag[index];

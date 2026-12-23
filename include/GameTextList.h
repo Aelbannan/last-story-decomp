@@ -27,4 +27,8 @@ private:
 
 extern GameTextList* lbl_8087F1E4;  // the original name is unknown
 
+// Menu text by number: list 1 is lbl_8087F1E4, list 0 the texts of the D2A_Common object (0x801F3E20). The name is
+// unknown.
+extern "C" const wchar_t* fn_80116FC0(int list, int index);
+
 #endif  // GAMETEXTLIST_H

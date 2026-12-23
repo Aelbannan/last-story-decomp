@@ -1,8 +1,6 @@
 #include "atn/LensFlare.h"
 #include "atn/RenderManager.h"
 
-extern "C" int fn_800D59B8(atn::PostFxChild*);
-
 namespace atn {
 
 LensFlare::~LensFlare() {}
@@ -10,7 +8,7 @@ LensFlare::~LensFlare() {}
 int LensFlare::CheckChildren() {
     int result = 0;
     for (int i = 0; i < 6; i++) {
-        result |= fn_800D59B8(&mChild20[i]);
+        result |= mChild20[i].IsLoading();
     }
     return result;
 }

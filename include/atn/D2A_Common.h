@@ -28,6 +28,13 @@ struct D2AOutTransform {
 };
 struct D2ACurve;
 
+}  // namespace atn
+
+// Value of an animation curve; the second argument is kept in 0x8087EF80 while it is evaluated.
+extern "C" float fn_800A6BD4(atn::D2ACurve* curve, float value);
+
+namespace atn {
+
 struct D2APartNode {
     unsigned int mField00;   // +0x00
     unsigned int mField04;   // +0x04
@@ -70,6 +77,8 @@ public:
     void SetParent(D2A_Common* parent);
     int CheckRange() const;
     void Noop();
+    // Adds the parts of this object to the lists of mData; called by the Slot1 overrides. The name is unknown.
+    void fn_801EC784();  // 0x801EC784
 
     unsigned int mField04;       // +0x04
     unsigned short mField08;     // +0x08

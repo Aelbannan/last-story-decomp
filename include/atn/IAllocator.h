@@ -6,7 +6,7 @@ namespace atn {
 
 class IAllocator {
 public:
-    virtual IAllocator* Destroy(int flag) = 0;
+    virtual ~IAllocator() {}
     virtual unsigned char* Alloc(unsigned long size, unsigned long align) = 0;
     virtual void Reset() = 0;
     virtual unsigned char* GetEnd() const = 0;

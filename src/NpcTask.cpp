@@ -1,11 +1,40 @@
 #include "NpcTask.h"
 
+#include "MemoryTag.h"
 #include "NpcManager.h"
+
+inline NpcTask::NpcTask(atn::Task* parent, int charaId)
+    : CharaTask(parent, 1, charaId), mNext(0), mUnk1428(0), mUnk142C(-1) {
+    if (NpcManager::instance_ != 0) {
+        mUnk80 = NpcManager::instance_->GetNewId();
+        NpcManager::instance_->AddChara(this);
+    }
+}
+
+NpcTask* NpcTask::SetTask(atn::Task* parent, int charaId) {
+    if (parent != 0) {
+        return new (MEMORY_TAG_3, "", "", 0) NpcTask(parent, charaId);
+    }
+    return 0;
+}
 
 NpcTask::~NpcTask() {
     if (NpcManager::instance_ != 0) {
         NpcManager::instance_->RemoveChara(this);
     }
+}
+
+bool NpcTask::Query() {
+    return !fn_8013655C();
+}
+
+void NpcTask::LoopExecute() {
+    fn_80139560();
+    fn_80145334();
+}
+
+void NpcTask::Draw() {
+    fn_80149A30();
 }
 
 void NpcTask::LinkTail(NpcTask* task) {

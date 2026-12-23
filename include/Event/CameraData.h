@@ -2,14 +2,9 @@
 #define EVENT_CAMERADATA_H
 
 #include "Event/CommonDataW4.h"
+#include "atn/LH_Xsca.h"
 
 namespace Event {
-
-struct CameraObj : ResourceBase {
-    CameraObj() {}
-    virtual void Load(const char* name);
-};
-
 
 class CameraData : public CommonData {
 public:
@@ -18,7 +13,7 @@ public:
     virtual int IsLoaded() const;
 
 private:
-    CameraObj* mCamera;
+    atn::LH_Xsca* mCamera;  // vtable 0x80790000
 };
 
 }  // namespace Event

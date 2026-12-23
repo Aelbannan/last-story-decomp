@@ -7,7 +7,7 @@ namespace atn {
 
 class LH_Model : public LoadHandle {
 public:
-    virtual ~LH_Model();
+    virtual ~LH_Model() {}
     virtual void VFunc01(const char* name);
 };
 

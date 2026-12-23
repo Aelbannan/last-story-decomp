@@ -33,7 +33,7 @@ public:
         return *this;
     }
 
-    // Inlined, name unknown: reads the y, x and z of the last column in this order at
+    // Also out of line at 0x8000D0F8; the name is descriptive. Reads the y, x and z of the last column in this order at
     // 0x8019A524, 0x8019EAF0, 0x8019F530 and 0x8019FBE0.
     Vector3 GetTranslation() const { return Vector3(m[0][3], m[1][3], m[2][3]); }
 
