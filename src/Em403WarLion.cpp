@@ -1,15 +1,12 @@
 #include "Em403WarLion.h"
 
-extern "C" const float lbl_80885038;
-extern "C" const float lbl_8088503C;
-
 bool Em403WarLion::vfunc55() {
-    if (mField58C == 16 && mField2E4 < lbl_80885038) {
+    if (mActionMode == 16 && mModel.GetMotionFrame(0) < 42.0f) {
         return true;
     }
     return false;
 }
 
-float Em403WarLion::vfunc34() {
-    return lbl_8088503C;
+float Em403WarLion::GetConditionEffScale() const {
+    return 3.6f;
 }

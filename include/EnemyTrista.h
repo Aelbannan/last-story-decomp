@@ -1,74 +1,64 @@
-// Auto-generated scaffold for EnemyTrista
-// primary vtable: 0x80789B90  (60 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_ENEMYTRISTA
-#define SCAFFOLD_ENEMYTRISTA
+#ifndef ENEMYTRISTA_H
+#define ENEMYTRISTA_H
 
-#include "atn/TaskBase.h"
+#include "EnemyTask.h"
+#include "atn/EfpFile.h"
+#include "atn/LH_Binary.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/Vector3.h"
+#include "atn/static_vector.h"
 
-class EnemyTrista : public atn::TaskBase {
+namespace gs {
+struct NpcSetPoint;
+}
+
+// sizeof 0x15B8 (operator new before 0x805A5C8C). Constructor 0x8035BEA4, destructor 0x8035DE10, vtable 0x80789B88.
+// A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+class EnemyTrista : public EnemyTask {
 public:
-    virtual void vfunc0();  // slot 0 0x8035DE10
-    virtual void vfunc1();  // slot 1 0x8035C0E4
-    virtual void vfunc2();  // slot 2 0x8035C47C
-    virtual void vfunc3();  // slot 3 0x800E41FC
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x800EF3E0
-    virtual void vfunc6();  // slot 6 0x80147B04
-    virtual void vfunc7();  // slot 7 0x801437D0
-    virtual void vfunc8();  // slot 8 0x800EF3DC
-    virtual void vfunc9();  // slot 9 0x800EBF1C
-    virtual void vfunc10();  // slot 10 0x8014BDB0
-    virtual void vfunc11();  // slot 11 0x8013C564
-    virtual void vfunc12();  // slot 12 0x800EF3D8
-    virtual void vfunc13();  // slot 13 0x8035D7D4
-    virtual void vfunc14();  // slot 14 0x800E854C
-    virtual void vfunc15();  // slot 15 0x8035DA0C
-    virtual void vfunc16();  // slot 16 0x80153004
-    virtual void vfunc17();  // slot 17 0x80152A24
-    virtual void vfunc18();  // slot 18 0x80148340
-    virtual void vfunc19();  // slot 19 0x801489CC
-    virtual void vfunc20();  // slot 20 0x800EF394
-    virtual void vfunc21();  // slot 21 0x801501F0
-    virtual void vfunc22();  // slot 22 0x800EF38C
-    virtual void vfunc23();  // slot 23 0x80138D70
-    virtual void vfunc24();  // slot 24 0x8035B8B0
-    virtual void vfunc25();  // slot 25 0x8035BBCC
-    virtual void vfunc26();  // slot 26 0x800E8FA4
-    virtual void vfunc27();  // slot 27 0x80155494
-    virtual void vfunc28();  // slot 28 0x80158D60
-    virtual void vfunc29();  // slot 29 0x8015DBC8
-    virtual void vfunc30();  // slot 30 0x801606DC
-    virtual void vfunc31();  // slot 31 0x80160F54
-    virtual void vfunc32();  // slot 32 0x80168FCC
-    virtual void vfunc33();  // slot 33 0x80169C0C
-    virtual void vfunc34();  // slot 34 0x800EF2AC
-    virtual void vfunc35();  // slot 35 0x800EF370
-    virtual void vfunc36();  // slot 36 0x80176B68
-    virtual void vfunc37();  // slot 37 0x80176D2C
-    virtual void vfunc38();  // slot 38 0x800EF368
-    virtual void vfunc39();  // slot 39 0x800EE494
-    virtual void vfunc40();  // slot 40 0x8035D6B8
-    virtual void vfunc41();  // slot 41 0x800EF324
-    virtual void vfunc42();  // slot 42 0x800EF31C
-    virtual void vfunc43();  // slot 43 0x800EF310
-    virtual void vfunc44();  // slot 44 0x8017B0F8
-    virtual void vfunc45();  // slot 45 0x800EF308
-    virtual void vfunc46();  // slot 46 0x800EF304
-    virtual void vfunc47();  // slot 47 0x8017BC58
-    virtual void vfunc48();  // slot 48 0x800EF2F0
-    virtual void vfunc49();  // slot 49 0x8017BDDC
-    virtual void vfunc50();  // slot 50 0x8017C4C4
-    virtual void vfunc51();  // slot 51 0x800EF2B4
-    virtual void vfunc52();  // slot 52 0x8017C52C
-    virtual void vfunc53();  // slot 53 0x800EF270
-    virtual void vfunc54();  // slot 54 0x800EF080
-    virtual void vfunc55();  // slot 55 0x800EE4D8
-    virtual void vfunc56();  // slot 56 0x800EAFD4
-    virtual void vfunc57();  // slot 57 0x800EA9D4
-    virtual void vfunc58();  // slot 58 0x800EACEC
-    virtual void vfunc59();  // slot 59 0x80180594
+    // sizeof 0x0C, filled from a text file at 0x8035C424.
+    struct Unk1544 {
+        int mUnk00;    // +0x00, local flag number
+        int mUnk04;    // +0x04, local flag number
+        float mUnk08;  // +0x08
+    };
+
+    EnemyTrista(atn::Task* parent, const gs::NpcSetPoint* point);
+
+    virtual ~EnemyTrista();                               // slot 0  0x8035DE10
+    virtual bool Query();                                 // slot 1  0x8035C0E4
+    virtual void LoopExecute();                           // slot 2  0x8035C47C
+    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x8035D7D4
+    virtual void SetDead();                               // slot 15 0x8035DA0C
+    virtual int GetOverrideAttackBonus(int a, const CharaTask* b) const;  // slot 40 0x8035D6B8
+
+    atn::LH_Binary mUnk14B0;                  // +0x14B0, constructed at 0x8035BEE0
+    int mUnk14B8;                             // +0x14B8, 0x8035BF00
+    int mUnk14BC;                             // +0x14BC, 0x8035BF04
+    int mUnk14C0;                             // +0x14C0, 0x8035BF08
+    atn::Vector3 mUnk14C4;                    // +0x14C4, 0x8035D5F0
+    int mUnk14D0;                             // +0x14D0, 0x8035BF0C
+    int mUnk14D4;                             // +0x14D4, 0x8035BF10
+    int mUnk14D8;                             // +0x14D8, 0x8035BF14
+    int mUnk14DC;                             // +0x14DC, 0x8035BF18
+    int mUnk14E0;                             // +0x14E0, 0x8035BF1C
+    float mUnk14E4;                           // +0x14E4, 0x8035BF20
+    const db::Skill* mUnk14E8;                // +0x14E8, 0x8035BF24
+    const db::Skill* mUnk14EC;                // +0x14EC, 0x8035BF28
+    const db::Skill* mUnk14F0;                // +0x14F0, 0x8035BF2C
+    const db::Skill* mUnk14F4;                // +0x14F4, 0x8035BF30
+    atn::EfpFile mUnk14F8;                    // +0x14F8, constructed at 0x8035BF34
+    atn::EfpFile mUnk1504;                    // +0x1504, constructed at 0x8035BF3C
+    atn::EfpFile mUnk1510;                    // +0x1510, constructed at 0x8035BF44
+    int mUnk151C;                             // +0x151C, 0x8035BF64
+    const db::Skill* mUnk1520[8];             // +0x1520, indexed at 0x8035C0B0; length up to the next known member
+    atn::static_vector<Unk1544, 8> mUnk1540;  // +0x1540, count and items, 0x8035BF6C
+    int mWaitFrame;                           // +0x15A4, debug label "WaitFrame"
+    int mDamageSubtractWait;                  // +0x15A8, debug label "DamageSubtractWait"
+    float mAttackChanceFrame;                 // +0x15AC, debug label "AttackChanceFrame"
+    int mChaseCancelFrame;                    // +0x15B0, debug label "ChaseCancelFrame"
+    atn::MindowsScopePtr mUnk15B4;            // +0x15B4, destroyed at 0x8035DE58
 };
 
-#endif  // SCAFFOLD_ENEMYTRISTA
+#endif  // ENEMYTRISTA_H

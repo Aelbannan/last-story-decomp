@@ -1,74 +1,63 @@
-// Auto-generated scaffold for QuadrupedTask
-// primary vtable: 0x807956F8  (60 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_QUADRUPEDTASK
-#define SCAFFOLD_QUADRUPEDTASK
+#ifndef QUADRUPEDTASK_H
+#define QUADRUPEDTASK_H
 
-#include "atn/TaskBase.h"
+#include "CharaManager.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/Vector3.h"
 
-class QuadrupedTask : public atn::TaskBase {
+// Enemy on four legs. sizeof 0x1568 (operator new(0x1568) at 0x805A5410). Constructor 0x80566424,
+// destructor 0x805664E0, vtable 0x807956F8 (60 slots, none added). Base list: EnemyTask. Nothing
+// derives from it: LastCocoonQuadruped is an EnemyTask of its own.
+class QuadrupedTask : public EnemyTask {
 public:
-    virtual void vfunc0();  // slot 0 0x805664E0
-    virtual void vfunc1();  // slot 1 0x80566560
-    virtual void vfunc2();  // slot 2 0x80566CF8
-    virtual void vfunc3();  // slot 3 0x80566E94
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x800EF3E0
-    virtual void vfunc6();  // slot 6 0x80568B9C
-    virtual void vfunc7();  // slot 7 0x805682DC
-    virtual void vfunc8();  // slot 8 0x800EF3DC
-    virtual void vfunc9();  // slot 9 0x800EBF1C
-    virtual void vfunc10();  // slot 10 0x8014BDB0
-    virtual void vfunc11();  // slot 11 0x8056795C
-    virtual void vfunc12();  // slot 12 0x800EF3D8
-    virtual void vfunc13();  // slot 13 0x80566F04
-    virtual void vfunc14();  // slot 14 0x800E854C
-    virtual void vfunc15();  // slot 15 0x800E8630
-    virtual void vfunc16();  // slot 16 0x80153004
-    virtual void vfunc17();  // slot 17 0x80152A24
-    virtual void vfunc18();  // slot 18 0x80148340
-    virtual void vfunc19();  // slot 19 0x801489CC
-    virtual void vfunc20();  // slot 20 0x800EF394
-    virtual void vfunc21();  // slot 21 0x801501F0
-    virtual void vfunc22();  // slot 22 0x800EF38C
-    virtual void vfunc23();  // slot 23 0x80138D70
-    virtual void vfunc24();  // slot 24 0x8035B8B0
-    virtual void vfunc25();  // slot 25 0x8035BBCC
-    virtual void vfunc26();  // slot 26 0x800E8FA4
-    virtual void vfunc27();  // slot 27 0x80568DF0
-    virtual void vfunc28();  // slot 28 0x80158D60
-    virtual void vfunc29();  // slot 29 0x8015DBC8
-    virtual void vfunc30();  // slot 30 0x801606DC
-    virtual void vfunc31();  // slot 31 0x80160F54
-    virtual void vfunc32();  // slot 32 0x80168FCC
-    virtual void vfunc33();  // slot 33 0x80568E6C
-    virtual void vfunc34();  // slot 34 0x800EF2AC
-    virtual void vfunc35();  // slot 35 0x800EF370
-    virtual void vfunc36();  // slot 36 0x80176B68
-    virtual void vfunc37();  // slot 37 0x80176D2C
-    virtual void vfunc38();  // slot 38 0x800EF368
-    virtual void vfunc39();  // slot 39 0x800EE494
-    virtual void vfunc40();  // slot 40 0x80041A20
-    virtual void vfunc41();  // slot 41 0x800EF324
-    virtual void vfunc42();  // slot 42 0x800EF31C
-    virtual void vfunc43();  // slot 43 0x800EF310
-    virtual void vfunc44();  // slot 44 0x8017B0F8
-    virtual void vfunc45();  // slot 45 0x800EF308
-    virtual void vfunc46();  // slot 46 0x800EF304
-    virtual void vfunc47();  // slot 47 0x8017BC58
-    virtual void vfunc48();  // slot 48 0x800EF2F0
-    virtual void vfunc49();  // slot 49 0x8017BDDC
-    virtual void vfunc50();  // slot 50 0x8017C4C4
-    virtual void vfunc51();  // slot 51 0x800EF2B4
-    virtual void vfunc52();  // slot 52 0x8017C52C
-    virtual void vfunc53();  // slot 53 0x800EF270
-    virtual void vfunc54();  // slot 54 0x800EF080
-    virtual void vfunc55();  // slot 55 0x800EE4D8
-    virtual void vfunc56();  // slot 56 0x800EAFD4
-    virtual void vfunc57();  // slot 57 0x800EA9D4
-    virtual void vfunc58();  // slot 58 0x800EACEC
-    virtual void vfunc59();  // slot 59 0x80180594
+    QuadrupedTask(atn::Task* parent, int charaId);  // 0x80566424
+    virtual ~QuadrupedTask();                       // slot 0, 0x805664E0
+    virtual bool Query();                           // slot 1, 0x80566560
+    virtual void LoopExecute();                     // slot 2, 0x80566CF8
+    virtual void Draw();                            // slot 3, 0x80566E94
+    virtual void UpdateCollision();                 // slot 6, 0x80568B9C
+    virtual void ControlMotion();                   // slot 7, 0x805682DC
+    virtual void ControlActionSub(float a, const atn::Vector3& b, float c, int d);  // slot 11, 0x8056795C
+    virtual void Damaged(AttackInfo& info, int a);  // slot 13, 0x80566F04
+    virtual void StartMountle(const atn::Vector3& a);   // slot 27, 0x80568DF0
+    virtual void StartDropDown(const atn::Vector3& a);  // slot 33, 0x80568E6C
+
+private:
+    // Names unknown. fn_80567600 calls fn_80567428, then one of the five functions behind it by the
+    // AI state at +0xD3A.
+    bool fn_80567428(CharaTask* chara);
+    void fn_80567600();
+    void fn_80568EE4(float* speed, atn::Vector3* rotation);
+    void fn_80568F14(float* speed, atn::Vector3* rotation);
+    void fn_805693D0(float* speed, atn::Vector3* rotation);
+    void fn_80569664(float* speed, atn::Vector3* rotation);
+    void fn_8056A040(float* speed, atn::Vector3* rotation);
+
+    float mUnk14B0;                  // +0x14B0
+    float mUnk14B4;                  // +0x14B4, turn of the waist about y, limited per frame (0x80566CF8, 0x805688D0)
+    float mUnk14B8;                  // +0x14B8
+    int mUnk14BC[4];                 // +0x14BC, never written by the constructor and no access seen
+    float mUnk14CC;                  // +0x14CC, height of a hand node above node mUnk524 (0x80566560)
+    int mUnk14D0[10];                // +0x14D0, never written by the constructor and no access seen
+    float mUnk14F8;                  // +0x14F8
+    float mUnk14FC;                  // +0x14FC
+    float mUnk1500;                  // +0x1500, distance kept from the target (0x80569664)
+    float mUnk1504;                  // +0x1504
+    float mUnk1508;                  // +0x1508
+    int mUnk150C;                    // +0x150C, least frames of a wait (0x80567428)
+    int mUnk1510;                    // +0x1510, the wait is longer by rand() % this (0x80567428)
+    int mUnk1514;                    // +0x1514
+    int mUnk1518;                    // +0x1518
+    float mUnk151C;                  // +0x151C
+    float mUnk1520;                  // +0x1520
+    float mUnk1524;                  // +0x1524
+    float mUnk1528;                  // +0x1528
+    float mUnk152C;                  // +0x152C
+    float mUnk1530;                  // +0x1530
+    int mUnk1534[11];                // +0x1534, never written by the constructor and no access seen
+    atn::MindowsScopePtr mFolder;    // +0x1560, debug folder; its texts "Quadruped" and "DebugDisp." are at 0x8075FE44
+    atn::MindowsFolder* mUnk1564;    // +0x1564, set to 0 by the constructor and no other access seen
 };
 
-#endif  // SCAFFOLD_QUADRUPEDTASK
+#endif  // QUADRUPEDTASK_H

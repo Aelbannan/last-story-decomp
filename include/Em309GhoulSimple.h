@@ -1,83 +1,92 @@
-// Auto-generated scaffold for Em309GhoulSimple
-// primary vtable: 0x80787DF8  (69 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_EM309GHOULSIMPLE
-#define SCAFFOLD_EM309GHOULSIMPLE
+#ifndef EM309GHOULSIMPLE_H
+#define EM309GHOULSIMPLE_H
 
-#include "atn/TaskBase.h"
+#include "SpecialEnemyBase.h"
+#include "atn/EfpFile.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/Vector3.h"
+#include "atn/static_vector.h"
 
-class Em309GhoulSimple : public atn::TaskBase {
+namespace gs {
+struct NpcSetPoint;
+}
+
+// sizeof 0x1658 (operator new before 0x805A5744). Constructor 0x80305C74, destructor 0x8030A07C, vtable 0x80787DF0.
+// A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+class Em309GhoulSimple : public SpecialEnemyBase {
 public:
-    virtual void vfunc0();  // slot 0 0x8030A07C
-    virtual void vfunc1();  // slot 1 0x80305EDC
-    virtual void vfunc2();  // slot 2 0x8030646C
-    virtual void vfunc3();  // slot 3 0x803066F0
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x800EF3E0
-    virtual void vfunc6();  // slot 6 0x80308D14
-    virtual void vfunc7();  // slot 7 0x8025589C
-    virtual void vfunc8();  // slot 8 0x800EF3DC
-    virtual void vfunc9();  // slot 9 0x800EBF1C
-    virtual void vfunc10();  // slot 10 0x80309E6C
-    virtual void vfunc11();  // slot 11 0x8013C564
-    virtual void vfunc12();  // slot 12 0x800EF3D8
-    virtual void vfunc13();  // slot 13 0x805A4018
-    virtual void vfunc14();  // slot 14 0x803067E0
-    virtual void vfunc15();  // slot 15 0x800E8630
-    virtual void vfunc16();  // slot 16 0x80153004
-    virtual void vfunc17();  // slot 17 0x80152A24
-    virtual void vfunc18();  // slot 18 0x80308E6C
-    virtual void vfunc19();  // slot 19 0x80309698
-    virtual void vfunc20();  // slot 20 0x800EF394
-    virtual void vfunc21();  // slot 21 0x801501F0
-    virtual void vfunc22();  // slot 22 0x800EF38C
-    virtual void vfunc23();  // slot 23 0x80309704
-    virtual void vfunc24();  // slot 24 0x8035B8B0
-    virtual void vfunc25();  // slot 25 0x8035BBCC
-    virtual void vfunc26();  // slot 26 0x800E8FA4
-    virtual void vfunc27();  // slot 27 0x80155494
-    virtual void vfunc28();  // slot 28 0x80158D60
-    virtual void vfunc29();  // slot 29 0x8015DBC8
-    virtual void vfunc30();  // slot 30 0x801606DC
-    virtual void vfunc31();  // slot 31 0x80160F54
-    virtual void vfunc32();  // slot 32 0x80168FCC
-    virtual void vfunc33();  // slot 33 0x80169C0C
-    virtual float vfunc34();  // slot 34 0x8030A074
-    virtual void vfunc35();  // slot 35 0x800EF370
-    virtual void vfunc36();  // slot 36 0x80176B68
-    virtual void vfunc37();  // slot 37 0x80176D2C
-    virtual void vfunc38();  // slot 38 0x800EF368
-    virtual void vfunc39();  // slot 39 0x800EE494
-    virtual void vfunc40();  // slot 40 0x80041A20
-    virtual void vfunc41();  // slot 41 0x800EF324
-    virtual void vfunc42();  // slot 42 0x803097AC
-    virtual void vfunc43();  // slot 43 0x803098D0
-    virtual void vfunc44();  // slot 44 0x8017B0F8
-    virtual void vfunc45();  // slot 45 0x800EF308
-    virtual void vfunc46();  // slot 46 0x800EF304
-    virtual void vfunc47();  // slot 47 0x8017BC58
-    virtual void vfunc48();  // slot 48 0x800EF2F0
-    virtual void vfunc49();  // slot 49 0x8017BDDC
-    virtual void vfunc50();  // slot 50 0x8017C4C4
-    virtual void vfunc51();  // slot 51 0x800EF2B4
-    virtual void vfunc52();  // slot 52 0x8017C52C
-    virtual void vfunc53();  // slot 53 0x800EF270
-    virtual void vfunc54();  // slot 54 0x800EF080
-    virtual void vfunc55();  // slot 55 0x800EE4D8
-    virtual void vfunc56();  // slot 56 0x800EAFD4
-    virtual void vfunc57();  // slot 57 0x800EA9D4
-    virtual void vfunc58();  // slot 58 0x800EACEC
-    virtual void vfunc59();  // slot 59 0x80180594
-    virtual void vfunc60();  // slot 60 0x805A3F5C
-    virtual void vfunc61();  // slot 61 0x80306AF8
-    virtual void vfunc62();  // slot 62 0x80306B40
-    virtual void vfunc63();  // slot 63 0x80306EB0
-    virtual void vfunc64();  // slot 64 0x803073C4
-    virtual void vfunc65();  // slot 65 0x803066F4
-    virtual void vfunc66();  // slot 66 0x805A4F5C
-    virtual void vfunc67();  // slot 67 0x805A4F70
-    virtual void vfunc68();  // slot 68 0x805A4F84
+    // sizeof 0x08.
+    struct Unk1578 {
+        Unk1578() : mUnk00(0), mUnk04(0) {}
+
+        int mUnk00;  // +0x00, argument of CharaManager<EnemyTask>::FindByField58
+        int mUnk04;  // +0x04
+    };
+
+    Em309GhoulSimple(atn::Task* parent, const gs::NpcSetPoint* point);
+
+    virtual ~Em309GhoulSimple();                          // slot 0  0x8030A07C
+    virtual bool Query();                                 // slot 1  0x80305EDC
+    virtual void LoopExecute();                           // slot 2  0x8030646C
+    virtual void Draw();                                  // slot 3  0x803066F0
+    virtual void UpdateCollision();                       // slot 6  0x80308D14
+    virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x80309E6C
+    virtual void DamagedSub(AttackInfo& info);            // slot 14 0x803067E0
+    virtual void InitDamageSphere();                      // slot 18 0x80308E6C
+    virtual void UpdateDamageSphere();                    // slot 19 0x80309698
+    virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x80309704
+    virtual float GetConditionEffScale() const;           // slot 34 0x8030A074
+    virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x803097AC
+    virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x803098D0
+    virtual void vfunc61();                               // slot 61 0x80306AF8
+    virtual void SetActionMode(int mode);                 // slot 62 0x80306B40
+    virtual void vfunc63();                               // slot 63 0x80306EB0
+    virtual void vfunc64();                               // slot 64 0x803073C4
+    virtual bool vfunc65(AttackInfo& info);               // slot 65 0x803066F4
+
+    CharaTask* mUnk14D4;                      // +0x14D4, 0x80306BD0
+    atn::Vector3 mUnk14D8;                    // +0x14D8, 0x80306C88
+    float mAttackDistance;                    // +0x14E4, debug label "AttackDistance"
+    int mSkillID;                             // +0x14E8, debug label "SkillID"
+    int mChargeTime;                          // +0x14EC, debug label "ChargeTime"
+    int mCoolTime;                            // +0x14F0, debug label "CoolTime"
+    int mUnk14F4;                             // +0x14F4, 0x80305CD4
+    int mUnk14F8;                             // +0x14F8, 0x80305CD8
+    int mUnk14FC;                             // +0x14FC, 0x80305CDC
+    int mUnk1500;                             // +0x1500, 0x80305CE0
+    int mUnk1504;                             // +0x1504, 0x80305CE4
+    int mUnk1508;                             // +0x1508, 0x80305CE8
+    int mUnk150C;                             // +0x150C, 0x80305CEC
+    int mUnk1510;                             // +0x1510, 0x80305CF0
+    int mUnk1514;                             // +0x1514, 0x80305CF4
+    int mUnk1518;                             // +0x1518, 0x80305CF8
+    int mUnk151C;                             // +0x151C, 0x80305CFC
+    int mUnk1520;                             // +0x1520, 0x80305D00
+    int mUnk1524;                             // +0x1524, 0x80305D04
+    int mWaitFrame;                           // +0x1528, debug label "WaitFrame"
+    atn::EfpFile mUnk152C;                    // +0x152C, constructed at 0x80305D0C
+    int mSometimeAttackLong;                  // +0x1538, debug label "SometimeAttackLong"
+    float mUnk153C;                           // +0x153C, 0x80305D30
+    atn::Vector3 mUnk1540;                    // +0x1540, 0x80306DD4
+    float mUnk154C;                           // +0x154C, 0x80305D40
+    float mUnk1550;                           // +0x1550, 0x80305D44
+    float mUnk1554;                           // +0x1554, 0x80305D48
+    int mUnk1558;                             // +0x1558, 0x80305D4C
+    int mUnk155C;                             // +0x155C, 0x80305D50
+    int mUnk1560;                             // +0x1560, 0x80305D54
+    int mUnk1564;                             // +0x1564, 0x80305D58
+    int mUnk1568;                             // +0x1568, 0x80305D5C
+    int mUnk156C;                             // +0x156C, 0x80305D60
+    int mUnk1570;                             // +0x1570, 0x80305D64
+    atn::static_vector<Unk1578, 8> mUnk1574;  // +0x1574, count and items, 0x80305D68
+    float mUnk15B8;                           // +0x15B8, 0x80305DA4
+    char mUnk15BC[128];                       // +0x15BC, text buffer for effect names, up to the next known member
+    atn::EfpFile mUnk163C;                    // +0x163C, constructed at 0x80305DB0
+    int mUnk1648;                             // +0x1648, 0x80305DB4
+    int mUnk164C;                             // +0x164C, 0x80305DC4
+    atn::MindowsScopePtr mUnk1650;            // +0x1650, destroyed at 0x8030A0C4
+    int mUnk1654;                             // +0x1654, 0x80305DCC, possibly the folder returned by CreateFolder
 };
 
-#endif  // SCAFFOLD_EM309GHOULSIMPLE
+#endif  // EM309GHOULSIMPLE_H

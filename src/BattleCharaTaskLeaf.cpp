@@ -12,7 +12,7 @@ float BattleCharaTask::vfunc34() {
 }
 
 float BattleCharaTask::vfunc51() {
-    return (vfunc34() - lbl_808812D8) * lbl_808813A4;
+    return (GetConditionEffScale() - lbl_808812D8) * lbl_808813A4;
 }
 
 float BattleCharaTask::vfunc38() {
@@ -20,7 +20,7 @@ float BattleCharaTask::vfunc38() {
 }
 
 float BattleCharaTask::vfunc53() {
-    return (vfunc34() - lbl_808812D8) * lbl_80881368;
+    return (GetConditionEffScale() - lbl_808812D8) * lbl_80881368;
 }
 
 int BattleCharaTask::vfunc45() {

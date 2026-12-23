@@ -1,74 +1,65 @@
-// Auto-generated scaffold for Em208Queen
-// primary vtable: 0x80786868  (60 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_EM208QUEEN
-#define SCAFFOLD_EM208QUEEN
+#ifndef EM208QUEEN_H
+#define EM208QUEEN_H
 
-#include "atn/TaskBase.h"
+#include "EnemyTask.h"
+#include "atn/Matrix3x4.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/Vector3.h"
 
-class Em208Queen : public atn::TaskBase {
+namespace atn {
+class D2A_Task;
+}  // namespace atn
+
+// sizeof 0x1558 (operator new before 0x805A5848). Constructor 0x802C7BE4, destructor 0x802C7CBC, vtable 0x80786860.
+// A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+class Em208Queen : public EnemyTask {
 public:
-    virtual void vfunc0();  // slot 0 0x802C7CBC
-    virtual void vfunc1();  // slot 1 0x802C7D3C
-    virtual void vfunc2();  // slot 2 0x802C7F10
-    virtual void vfunc3();  // slot 3 0x802C85B0
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x800EF3E0
-    virtual void vfunc6();  // slot 6 0x802C9388
-    virtual void vfunc7();  // slot 7 0x802C9750
-    virtual void vfunc8();  // slot 8 0x800EF3DC
-    virtual void vfunc9();  // slot 9 0x800EBF1C
-    virtual void vfunc10();  // slot 10 0x8014BDB0
-    virtual void vfunc11();  // slot 11 0x8013C564
-    virtual void vfunc12();  // slot 12 0x800EF3D8
-    virtual void vfunc13();  // slot 13 0x802C881C
-    virtual void vfunc14();  // slot 14 0x802C8930
-    virtual void vfunc15();  // slot 15 0x800E8630
-    virtual void vfunc16();  // slot 16 0x80153004
-    virtual void vfunc17();  // slot 17 0x80152A24
-    virtual void vfunc18();  // slot 18 0x802C8A68
-    virtual void vfunc19();  // slot 19 0x802C92D4
-    virtual void vfunc20();  // slot 20 0x800EF394
-    virtual void vfunc21();  // slot 21 0x801501F0
-    virtual void vfunc22();  // slot 22 0x800EF38C
-    virtual void vfunc23();  // slot 23 0x802CCAAC
-    virtual void vfunc24();  // slot 24 0x8035B8B0
-    virtual void vfunc25();  // slot 25 0x8035BBCC
-    virtual void vfunc26();  // slot 26 0x800E8FA4
-    virtual void vfunc27();  // slot 27 0x80155494
-    virtual void vfunc28();  // slot 28 0x80158D60
-    virtual void vfunc29();  // slot 29 0x8015DBC8
-    virtual void vfunc30();  // slot 30 0x801606DC
-    virtual void vfunc31();  // slot 31 0x80160F54
-    virtual void vfunc32();  // slot 32 0x80168FCC
-    virtual void vfunc33();  // slot 33 0x80169C0C
-    virtual void vfunc34();  // slot 34 0x800EF2AC
-    virtual void vfunc35();  // slot 35 0x800EF370
-    virtual void vfunc36();  // slot 36 0x80176B68
-    virtual void vfunc37();  // slot 37 0x80176D2C
-    virtual void vfunc38();  // slot 38 0x800EF368
-    virtual void vfunc39();  // slot 39 0x800EE494
-    virtual void vfunc40();  // slot 40 0x80041A20
-    virtual void vfunc41();  // slot 41 0x800EF324
-    virtual void vfunc42();  // slot 42 0x800EF31C
-    virtual void vfunc43();  // slot 43 0x800EF310
-    virtual void vfunc44();  // slot 44 0x8017B0F8
-    virtual void vfunc45();  // slot 45 0x800EF308
-    virtual void vfunc46();  // slot 46 0x800EF304
-    virtual void vfunc47();  // slot 47 0x8017BC58
-    virtual void vfunc48();  // slot 48 0x800EF2F0
-    virtual void vfunc49();  // slot 49 0x8017BDDC
-    virtual void vfunc50();  // slot 50 0x8017C4C4
-    virtual void vfunc51();  // slot 51 0x800EF2B4
-    virtual void vfunc52();  // slot 52 0x8017C52C
-    virtual void vfunc53();  // slot 53 0x800EF270
-    virtual void vfunc54();  // slot 54 0x800EF080
-    virtual void vfunc55();  // slot 55 0x800EE4D8
-    virtual void vfunc56();  // slot 56 0x800EAFD4
-    virtual void vfunc57();  // slot 57 0x802CC0F4
-    virtual void vfunc58();  // slot 58 0x800EACEC
-    virtual void vfunc59();  // slot 59 0x80180594
+    // Reached only through a pointer or stored in a list; real types unknown.
+    struct Unk14D8;
+
+    Em208Queen(atn::Task* parent, int charaId);
+
+    virtual ~Em208Queen();                                // slot 0  0x802C7CBC
+    virtual bool Query();                                 // slot 1  0x802C7D3C
+    virtual void LoopExecute();                           // slot 2  0x802C7F10
+    virtual void Draw();                                  // slot 3  0x802C85B0
+    virtual void UpdateCollision();                       // slot 6  0x802C9388
+    virtual void ControlMotion();                         // slot 7  0x802C9750
+    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802C881C
+    virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802C8930
+    virtual void InitDamageSphere();                      // slot 18 0x802C8A68
+    virtual void UpdateDamageSphere();                    // slot 19 0x802C92D4
+    virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x802CCAAC
+    virtual void vfunc57();                               // slot 57 0x802CC0F4
+
+    CharaTask* mUnk14B0;            // +0x14B0, 0x802C7F64
+    int mUnk14B4;                   // +0x14B4, 0x802C7F60
+    int mUnk14B8;                   // +0x14B8, 0x802C7C34
+    int mUnk14BC;                   // +0x14BC, 0x802C7C3C
+    int mUnk14C0;                   // +0x14C0, 0x802C7C40
+    int mUnk14C4;                   // +0x14C4, 0x802C7C44
+    int mUnk14C8;                   // +0x14C8, 0x802C7C48
+    float mNowHungryRate;           // +0x14CC, debug label "NowHungryRate"
+    CharaTask* mUnk14D0;            // +0x14D0, 0x802C7C50
+    int mUnk14D4;                   // +0x14D4, 0x802C7C54
+    Unk14D8* mUnk14D8;              // +0x14D8, 0x802C7C58
+    atn::Matrix3x4 mUnk14DC;        // +0x14DC, copied at 0x802C8434
+    int mUnk150C;                   // +0x150C, 0x802C7C5C
+    int mUnk1510;                   // +0x1510, 0x802C7C60
+    int mUnk1514;                   // +0x1514, 0x802C7C64
+    int mUnk1518;                   // +0x1518, 0x802CC520
+    atn::Vector3 mUnk151C;          // +0x151C, 0x802CC048
+    int mUnk1528;                   // +0x1528, 0x802C7C68
+    int mUnk152C;                   // +0x152C, 0x802C7C6C
+    atn::Vector3 mUnk1530;          // +0x1530, 0x802CA594
+    int mUnk153C;                   // +0x153C, 0x802C7C7C
+    atn::D2A_Task* mUnk1540;        // +0x1540, 0x802C7C98
+    int mUnk1544;                   // +0x1544, 0x802C87F0
+    atn::MindowsScopePtr mUnk1548;  // +0x1548, destroyed at 0x802C7D00
+    int mDebugDisp;                 // +0x154C, debug label "DebugDisp"
+    float mHungryJump;              // +0x1550, debug label "Hungry_Jump"
+    float mHungryTackle;            // +0x1554, debug label "Hungry_Tackle"
 };
 
-#endif  // SCAFFOLD_EM208QUEEN
+#endif  // EM208QUEEN_H

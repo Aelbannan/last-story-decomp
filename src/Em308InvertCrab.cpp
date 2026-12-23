@@ -1,18 +1,18 @@
 #include "Em308InvertCrab.h"
 
-extern "C" void fn_80149A30(Em308InvertCrab* obj);
+extern "C" void fn_80149A30(CharaTask* chara);
 
-void Em308InvertCrab::vfunc3() {
+void Em308InvertCrab::Draw() {
     fn_80149A30(this);
 }
 
-bool Em308InvertCrab::vfunc24() {
+int Em308InvertCrab::GetAttackedSpecialType(CharaTask* attacker) {
     return false;
 }
 
-void Em308InvertCrab::vfunc25() {}
+void Em308InvertCrab::StartAttackedSpecialType(int type, CharaTask* attacker) {}
 
-float Em308InvertCrab::vfunc34() {
+float Em308InvertCrab::GetConditionEffScale() const {
     return 3.5f;
 }
 

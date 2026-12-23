@@ -1,83 +1,75 @@
-// Auto-generated scaffold for EnemyQuarkFirst
-// primary vtable: 0x807891DC  (69 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_ENEMYQUARKFIRST
-#define SCAFFOLD_ENEMYQUARKFIRST
+#ifndef ENEMYQUARKFIRST_H
+#define ENEMYQUARKFIRST_H
 
-#include "atn/TaskBase.h"
+#include "SpecialEnemyBase.h"
+#include "atn/EfpFile.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/Vector3.h"
 
-class EnemyQuarkFirst : public atn::TaskBase {
+namespace gs {
+struct NpcSetPoint;
+}
+
+// sizeof 0x1588 (operator new before 0x805A5F64). Constructor 0x80334CD8, destructor 0x803387DC, vtable 0x807891D4.
+// A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+class EnemyQuarkFirst : public SpecialEnemyBase {
 public:
-    virtual void vfunc0();  // slot 0 0x803387DC
-    virtual void vfunc1();  // slot 1 0x80334E74
-    virtual void vfunc2();  // slot 2 0x80335374
-    virtual void vfunc3();  // slot 3 0x800E41FC
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x800EF3E0
-    virtual void vfunc6();  // slot 6 0x80147B04
-    virtual void vfunc7();  // slot 7 0x8025589C
-    virtual void vfunc8();  // slot 8 0x800EF3DC
-    virtual void vfunc9();  // slot 9 0x800EBF1C
-    virtual void vfunc10();  // slot 10 0x80338568
-    virtual void vfunc11();  // slot 11 0x8013C564
-    virtual void vfunc12();  // slot 12 0x800EF3D8
-    virtual void vfunc13();  // slot 13 0x805A4018
-    virtual void vfunc14();  // slot 14 0x80335788
-    virtual void vfunc15();  // slot 15 0x800E8630
-    virtual void vfunc16();  // slot 16 0x80153004
-    virtual void vfunc17();  // slot 17 0x803386FC
-    virtual void vfunc18();  // slot 18 0x80148340
-    virtual void vfunc19();  // slot 19 0x801489CC
-    virtual void vfunc20();  // slot 20 0x800EF394
-    virtual void vfunc21();  // slot 21 0x801501F0
-    virtual void vfunc22();  // slot 22 0x800EF38C
-    virtual void vfunc23();  // slot 23 0x80138D70
-    virtual void vfunc24();  // slot 24 0x8035B8B0
-    virtual void vfunc25();  // slot 25 0x8035BBCC
-    virtual void vfunc26();  // slot 26 0x800E8FA4
-    virtual void vfunc27();  // slot 27 0x80155494
-    virtual void vfunc28();  // slot 28 0x80158D60
-    virtual void vfunc29();  // slot 29 0x8015DBC8
-    virtual void vfunc30();  // slot 30 0x801606DC
-    virtual void vfunc31();  // slot 31 0x80160F54
-    virtual void vfunc32();  // slot 32 0x80168FCC
-    virtual void vfunc33();  // slot 33 0x80169C0C
-    virtual void vfunc34();  // slot 34 0x800EF2AC
-    virtual void vfunc35();  // slot 35 0x800EF370
-    virtual void vfunc36();  // slot 36 0x80176B68
-    virtual void vfunc37();  // slot 37 0x80176D2C
-    virtual void vfunc38();  // slot 38 0x800EF368
-    virtual void vfunc39();  // slot 39 0x800EE494
-    virtual void vfunc40();  // slot 40 0x80338770
-    virtual void vfunc41();  // slot 41 0x800EF324
-    virtual void vfunc42();  // slot 42 0x800EF31C
-    virtual void vfunc43();  // slot 43 0x800EF310
-    virtual void vfunc44();  // slot 44 0x8017B0F8
-    virtual void vfunc45();  // slot 45 0x800EF308
-    virtual void vfunc46();  // slot 46 0x800EF304
-    virtual void vfunc47();  // slot 47 0x8017BC58
-    virtual void vfunc48();  // slot 48 0x800EF2F0
-    virtual void vfunc49();  // slot 49 0x8017BDDC
-    virtual void vfunc50();  // slot 50 0x8017C4C4
-    virtual void vfunc51();  // slot 51 0x800EF2B4
-    virtual void vfunc52();  // slot 52 0x8017C52C
-    virtual void vfunc53();  // slot 53 0x800EF270
-    virtual void vfunc54();  // slot 54 0x800EF080
-    virtual void vfunc55();  // slot 55 0x800EE4D8
-    virtual void vfunc56();  // slot 56 0x800EAFD4
-    virtual void vfunc57();  // slot 57 0x800EA9D4
-    virtual void vfunc58();  // slot 58 0x800EACEC
-    virtual void vfunc59();  // slot 59 0x80180594
-    virtual void vfunc60();  // slot 60 0x805A3F5C
-    virtual void vfunc61();  // slot 61 0x80335940
-    virtual void vfunc62();  // slot 62 0x80335988
-    virtual void vfunc63();  // slot 63 0x80336518
-    virtual void vfunc64();  // slot 64 0x80336C8C
-    virtual void vfunc65();  // slot 65 0x80335600
-    virtual void vfunc66();  // slot 66 0x805A4F5C
-    virtual void vfunc67();  // slot 67 0x805A4F70
-    virtual void vfunc68();  // slot 68 0x805A4F84
+    EnemyQuarkFirst(atn::Task* parent, const gs::NpcSetPoint* point);
+
+    virtual ~EnemyQuarkFirst();                           // slot 0  0x803387DC
+    virtual bool Query();                                 // slot 1  0x80334E74
+    virtual void LoopExecute();                           // slot 2  0x80335374
+    virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x80338568
+    virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80335788
+    virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
+                                  const atn::Vector3& a, const atn::Vector3& b) const;  // slot 17 0x803386FC
+    virtual int GetOverrideAttackBonus(int a, const CharaTask* b) const;  // slot 40 0x80338770
+    virtual void vfunc61();                               // slot 61 0x80335940
+    virtual void SetActionMode(int mode);                 // slot 62 0x80335988
+    virtual void vfunc63();                               // slot 63 0x80336518
+    virtual void vfunc64();                               // slot 64 0x80336C8C
+    virtual bool vfunc65(AttackInfo& info);               // slot 65 0x80335600
+
+    int mPhase;                     // +0x14D4, debug label "Phase"
+    int mUnk14D8;                   // +0x14D8, 0x80334D30
+    int mUnk14DC;                   // +0x14DC, 0x80334D34
+    float mUnk14E0;                 // +0x14E0, 0x80334D38
+    CharaTask* mUnk14E4;            // +0x14E4, 0x80335890
+    float mAttackDistance;          // +0x14E8, debug label "AttackDistance"
+    float mUnk14EC;                 // +0x14EC, 0x803366C4
+    float mUnk14F0;                 // +0x14F0, 0x803366D0
+    float mUnk14F4;                 // +0x14F4, 0x803366D4
+    atn::Vector3 mUnk14F8;          // +0x14F8, 0x80337420
+    int mWaitFrame;                 // +0x1504, debug label "WaitFrame"
+    int mChaseCancelFrame;          // +0x1508, debug label "ChaseCancelFrame"
+    int mUnk150C;                   // +0x150C, 0x80334D48
+    const db::Skill* mUnk1510;      // +0x1510, 0x80334D4C
+    const db::Skill* mUnk1514;      // +0x1514, 0x8033510C
+    const db::Skill* mUnk1518;      // +0x1518, 0x80334D50
+    const db::Skill* mUnk151C;      // +0x151C, 0x80334D54
+    const db::Skill* mUnk1520;      // +0x1520, 0x80335190
+    const db::Skill* mUnk1524;      // +0x1524, 0x803351A4
+    atn::EfpFile mUnk1528;          // +0x1528, constructed at 0x80334D58
+    atn::EfpFile mUnk1534;          // +0x1534, constructed at 0x80334D60
+    CharaTask* mUnk1540;            // +0x1540, 0x80334D6C
+    int mUnk1544;                   // +0x1544, 0x80334D7C
+    int mUnk1548;                   // +0x1548, 0x80334D84
+    int mUnk154C;                   // +0x154C, 0x80334D88
+    int mUnk1550;                   // +0x1550, 0x80334D8C
+    int mUnk1554;                   // +0x1554, 0x80334D90
+    int mUnk1558;                   // +0x1558, 0x80334D94
+    int mUnk155C;                   // +0x155C, 0x80334D98
+    int mUnk1560;                   // +0x1560, 0x80334D9C
+    int mUnk1564;                   // +0x1564, 0x80334DA0
+    int mUnk1568;                   // +0x1568, 0x80334DA4
+    atn::MindowsScopePtr mUnk156C;  // +0x156C, destroyed at 0x80338824
+    int mDebugDisp;                 // +0x1570, debug label "DebugDisp"
+    int mDebugLog;                  // +0x1574, debug label "DebugLog"
+    int mUnk1578;                   // +0x1578, 0x80334DB4
+    int mUnk157C;                   // +0x157C, 0x80334DB8
+    CharaTask* mUnk1580;            // +0x1580, 0x80334DBC
+    // +0x1584: tail padding or an unused member
 };
 
-#endif  // SCAFFOLD_ENEMYQUARKFIRST
+#endif  // ENEMYQUARKFIRST_H

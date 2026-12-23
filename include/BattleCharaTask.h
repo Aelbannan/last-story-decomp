@@ -1,81 +1,49 @@
+#pragma once
 #ifndef BATTLE_CHARA_TASK_H
 #define BATTLE_CHARA_TASK_H
 
-#include "atn/Task.h"
+#include "CharaTask.h"
+#include "GimmickCommon.h"
 
-struct __declspec(align(8)) BattleVec3 {
-    float x;
-    float y;
-    float z;
-};
-
-class BattleCharaTask {
+// sizeof 0x14B0; the last member ends at 0x14AC, where the first member of PlayerTask and
+// EnemyTask starts. Constructor 0x800E2AF8, destructor 0x800E2D4C, vtable 0x80779B70 (59 slots).
+class BattleCharaTask : public CharaTask {
 public:
-    virtual ~BattleCharaTask();  // slot 0 0x800E2D4C
-    virtual bool Query();        // slot 1 0x800E2DD4
-    virtual void LoopExecute();  // slot 2 0x800EF3E8
-    virtual void Draw();         // slot 3 0x800E41FC
-    virtual void DeleteCallBack(atn::Task* task);  // slot 4 0x80013CAC
-    virtual int vfunc5();        // slot 5 0x800EF3E0
-    virtual void vfunc6();       // slot 6 0x80147B04
-    virtual void vfunc7();       // slot 7 0x801437D0
-    virtual void vfunc8();       // slot 8 0x800EF3DC
-    virtual void vfunc9();       // slot 9 0x800EBF1C
-    virtual void vfunc10();      // slot 10 0x8014BDB0
-    virtual void vfunc11();      // slot 11 0x8013C564
-    virtual void vfunc12();      // slot 12 0x800EF3D8
-    virtual void vfunc13();      // slot 13 0x801513D0
-    virtual void vfunc14();      // slot 14 0x800E854C
-    virtual void vfunc15();      // slot 15 0x800E8630
-    virtual void vfunc16();      // slot 16 0x80153004
-    virtual void vfunc17();      // slot 17 0x80152A24
-    virtual void vfunc18();      // slot 18 0x80148340
-    virtual void vfunc19();      // slot 19 0x801489CC
-    virtual BattleVec3 vfunc20();  // slot 20 0x800EF394
-    virtual void vfunc21();      // slot 21 0x801501F0
-    virtual float vfunc22();     // slot 22 0x800EF38C
-    virtual void vfunc23();      // slot 23 0x80138D70
-    virtual int vfunc24();       // slot 24 0x800E8FAC
-    virtual void vfunc25();      // slot 25 0x800E8FB4
-    virtual float vfunc26();     // slot 26 0x800E8FA4
-    virtual void vfunc27();      // slot 27 0x80155494
-    virtual void vfunc28();      // slot 28 0x80158D60
-    virtual void vfunc29();      // slot 29 0x8015DBC8
-    virtual void vfunc30();      // slot 30 0x801606DC
-    virtual void vfunc31();      // slot 31 0x80160F54
-    virtual void vfunc32();      // slot 32 0x80168FCC
-    virtual void vfunc33();      // slot 33 0x80169C0C
-    virtual float vfunc34();     // slot 34 0x800EF2AC
-    virtual BattleVec3 vfunc35();  // slot 35 0x800EF370
-    virtual void vfunc36();      // slot 36 0x80176B68
-    virtual void vfunc37();      // slot 37 0x80176D2C
-    virtual float vfunc38();     // slot 38 0x800EF368
-    virtual void vfunc39();      // slot 39 0x800EE494
-    virtual void vfunc40();      // slot 40 0x80041A20
-    virtual BattleVec3 vfunc41();  // slot 41 0x800EF324
-    virtual int vfunc42();       // slot 42 0x800EF31C
-    virtual void vfunc43();      // slot 43 0x800EF310
-    virtual void vfunc44();      // slot 44 0x8017B0F8
-    virtual int vfunc45();       // slot 45 0x800EF308
-    virtual void vfunc46();      // slot 46 0x800EF304
-    virtual void vfunc47();      // slot 47 0x8017BC58
-    virtual BattleVec3 vfunc48();  // slot 48 0x800EF2F0
-    virtual void vfunc49();      // slot 49 0x8017BDDC
-    virtual void vfunc50();      // slot 50 0x8017C4C4
-    virtual float vfunc51();     // slot 51 0x800EF2B4
-    virtual void vfunc52();      // slot 52 0x8017C52C
-    virtual float vfunc53();     // slot 53 0x800EF270
-    virtual void vfunc54();      // slot 54 0x800EF080
-    virtual void vfunc55();      // slot 55 0x800EE4D8
-    virtual void vfunc56();      // slot 56 0x800EAFD4
-    virtual void vfunc57();      // slot 57 0x800EA9D4
-    virtual void vfunc58();      // slot 58 0x800EACEC
+    BattleCharaTask(atn::Task* parent, int type, int charaId);
 
-protected:
-    unsigned char mPad04[0x524];
-    BattleVec3 mVec528;
-    unsigned char mPad534[0xF04];
-    atn::Task* mField1438;
+    virtual ~BattleCharaTask();                                                   // slot 0  0x800E2D4C
+    virtual bool Query();                                                         // slot 1  0x800E2DD4
+    virtual void LoopExecute();                                                   // slot 2  0x800EF3E8
+    virtual void Draw();                                                          // slot 3  0x800E41FC
+    virtual void AnalyzePointUserData(const char* data, const GameScene* scene);  // slot 9  0x800EBF1C
+    virtual void DamagedSub(AttackInfo& info);                                    // slot 14 0x800E854C
+    virtual void SetDead();                                                       // slot 15 0x800E8630
+    virtual bool GetMagicApplyPosRot(atn::Vector3& position, atn::Vector3& rotation);  // slot 39 0x800EE494
+    virtual bool vfunc55();                                                       // slot 55 0x800EE4D8, new
+    virtual void vfunc56(AttackInfo& info);                                       // slot 56 0x800EAFD4, new
+    virtual void vfunc57();                                                       // slot 57 0x800EA9D4, new
+    virtual void vfunc58();                                                       // slot 58 0x800EACEC, new
+
+    // Inline virtual functions of CharaTask emitted in BattleCharaTask.cpp. The fragments
+    // BattleCharaTaskLeaf, LeafB and Misc still define them under these names.
+    int vfunc5();
+    void vfunc8();
+    void vfunc12();
+    float vfunc22();
+    int vfunc24();
+    void vfunc25();
+    float vfunc26();
+    float vfunc34();
+    float vfunc38();
+    int vfunc42();
+    int vfunc45();
+    void vfunc46();
+    float vfunc51();
+    float vfunc53();
+
+    int mUnk1424[5];            // +0x1424, unknown
+    GimmickCommon* mUnk1438;    // +0x1438, set by EnemyTask (0x8035B648)
+    int mUnk143C[28];           // +0x143C, unknown
 };
 
 #endif  // BATTLE_CHARA_TASK_H

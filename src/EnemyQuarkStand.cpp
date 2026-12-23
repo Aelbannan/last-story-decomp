@@ -1,17 +1,13 @@
 #include "EnemyQuarkStand.h"
 
-extern "C" const float lbl_808853DC;
-extern "C" const float lbl_808853A8;
-extern "C" const float lbl_80885398;
-
-float EnemyQuarkStand::vfunc54() {
-    return lbl_808853DC + mField538;
+float EnemyQuarkStand::GetKagenuiTargetRotate(const atn::Vector3& a) const {
+    return 1.5707964f + mRotation.y;
 }
 
-float EnemyQuarkStand::vfunc53() {
-    return lbl_808853A8;
+float EnemyQuarkStand::GetKagenuiCameraAddScale() const {
+    return 0.7f;
 }
 
-float EnemyQuarkStand::vfunc51() {
-    return lbl_80885398;
+float EnemyQuarkStand::GetMeteorCameraAddScale() const {
+    return 1.0f;
 }

@@ -1,74 +1,68 @@
-// Auto-generated scaffold for Em005DoppelGanger
-// primary vtable: 0x807843C0  (60 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_EM005DOPPELGANGER
-#define SCAFFOLD_EM005DOPPELGANGER
+#ifndef EM005DOPPELGANGER_H
+#define EM005DOPPELGANGER_H
 
-#include "atn/TaskBase.h"
+#include "EnemyTask.h"
+#include "atn/EfpFile.h"
+#include "atn/LH_Binary.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/Vector3.h"
 
-class Em005DoppelGanger : public atn::TaskBase {
+namespace gs {
+struct NpcSetPoint;
+}
+
+// sizeof 0x1558 (operator new before 0x805A5A50). Constructor 0x80250A24, destructor 0x80250D90, vtable 0x807843B8.
+// A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+class Em005DoppelGanger : public EnemyTask {
 public:
-    virtual void vfunc0();  // slot 0 0x80250D90
-    virtual void vfunc1();  // slot 1 0x80250ECC
-    virtual void vfunc2();  // slot 2 0x80251344
-    virtual void vfunc3();  // slot 3 0x80252A84
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x800EF3E0
-    virtual void vfunc6();  // slot 6 0x80147B04
-    virtual void vfunc7();  // slot 7 0x801437D0
-    virtual void vfunc8();  // slot 8 0x800EF3DC
-    virtual void vfunc9();  // slot 9 0x800EBF1C
-    virtual void vfunc10();  // slot 10 0x8014BDB0
-    virtual void vfunc11();  // slot 11 0x8013C564
-    virtual void vfunc12();  // slot 12 0x800EF3D8
-    virtual void vfunc13();  // slot 13 0x80252A90
-    virtual void vfunc14();  // slot 14 0x80252C40
-    virtual void vfunc15();  // slot 15 0x80252E48
-    virtual void vfunc16();  // slot 16 0x80153004
-    virtual void vfunc17();  // slot 17 0x80152A24
-    virtual void vfunc18();  // slot 18 0x80148340
-    virtual void vfunc19();  // slot 19 0x802529CC
-    virtual void vfunc20();  // slot 20 0x800EF394
-    virtual void vfunc21();  // slot 21 0x801501F0
-    virtual void vfunc22();  // slot 22 0x800EF38C
-    virtual void vfunc23();  // slot 23 0x80138D70
-    virtual void vfunc24();  // slot 24 0x8035B8B0
-    virtual void vfunc25();  // slot 25 0x8035BBCC
-    virtual void vfunc26();  // slot 26 0x800E8FA4
-    virtual void vfunc27();  // slot 27 0x80155494
-    virtual void vfunc28();  // slot 28 0x80158D60
-    virtual void vfunc29();  // slot 29 0x8015DBC8
-    virtual void vfunc30();  // slot 30 0x801606DC
-    virtual void vfunc31();  // slot 31 0x80160F54
-    virtual void vfunc32();  // slot 32 0x80168FCC
-    virtual void vfunc33();  // slot 33 0x80169C0C
-    virtual void vfunc34();  // slot 34 0x800EF2AC
-    virtual void vfunc35();  // slot 35 0x800EF370
-    virtual void vfunc36();  // slot 36 0x80176B68
-    virtual void vfunc37();  // slot 37 0x80176D2C
-    virtual void vfunc38();  // slot 38 0x800EF368
-    virtual void vfunc39();  // slot 39 0x800EE494
-    virtual void vfunc40();  // slot 40 0x80041A20
-    virtual void vfunc41();  // slot 41 0x800EF324
-    virtual void vfunc42();  // slot 42 0x800EF31C
-    virtual void vfunc43();  // slot 43 0x800EF310
-    virtual void vfunc44();  // slot 44 0x8017B0F8
-    virtual void vfunc45();  // slot 45 0x800EF308
-    virtual void vfunc46();  // slot 46 0x800EF304
-    virtual void vfunc47();  // slot 47 0x8017BC58
-    virtual void vfunc48();  // slot 48 0x800EF2F0
-    virtual void vfunc49();  // slot 49 0x8017BDDC
-    virtual void vfunc50();  // slot 50 0x8017C4C4
-    virtual void vfunc51();  // slot 51 0x800EF2B4
-    virtual void vfunc52();  // slot 52 0x8017C52C
-    virtual void vfunc53();  // slot 53 0x800EF270
-    virtual void vfunc54();  // slot 54 0x800EF080
-    virtual void vfunc55();  // slot 55 0x800EE4D8
-    virtual void vfunc56();  // slot 56 0x800EAFD4
-    virtual void vfunc57();  // slot 57 0x800EA9D4
-    virtual void vfunc58();  // slot 58 0x80253684
-    virtual void vfunc59();  // slot 59 0x80180594
+    // Reached only through a pointer or stored in a list; real types unknown.
+    struct Unk1528;
+    struct Unk152C;
+
+    Em005DoppelGanger(atn::Task* parent, const gs::NpcSetPoint* point);
+
+    virtual ~Em005DoppelGanger();                   // slot 0  0x80250D90
+    virtual bool Query();                           // slot 1  0x80250ECC
+    virtual void LoopExecute();                     // slot 2  0x80251344
+    virtual void Draw();                            // slot 3  0x80252A84
+    virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x80252A90
+    virtual void DamagedSub(AttackInfo& info);      // slot 14 0x80252C40
+    virtual void SetDead();                         // slot 15 0x80252E48
+    virtual void UpdateDamageSphere();              // slot 19 0x802529CC
+    virtual void vfunc58();                         // slot 58 0x80253684
+
+    int mUnk14B0;                   // +0x14B0, 0x80250A5C
+    int mUnk14B4;                   // +0x14B4, 0x80250A60
+    int mUnk14B8;                   // +0x14B8, 0x80250A64
+    int mUnk14BC;                   // +0x14BC, 0x80250A68
+    int mUnk14C0;                   // +0x14C0, 0x80250A6C
+    int mUnk14C4;                   // +0x14C4, 0x80250A70
+    atn::EfpFile mUnk14C8;          // +0x14C8, constructed at 0x80250A74
+    atn::EfpFile mUnk14D4;          // +0x14D4, constructed at 0x80250A7C
+    atn::EfpFile mUnk14E0;          // +0x14E0, constructed at 0x80250A84
+    atn::EfpFile mUnk14EC;          // +0x14EC, constructed at 0x80250A8C
+    int mUnk14F8;                   // +0x14F8, 0x80250A94
+    EnemyTask* mUnk14FC;            // +0x14FC, 0x80250A9C; a subclass: its +0x14B8 is used
+    int mUnk1500;                   // +0x1500, 0x80250AA0
+    CharaTask* mUnk1504;            // +0x1504, 0x80250AA4
+    atn::LH_Binary mUnk1508;        // +0x1508, constructed at 0x80250AA8
+    int mUnk1510;                   // +0x1510, 0x80250AF0
+    int mUnk1514;                   // +0x1514, 0x80250AF4
+    int mUnk1518;                   // +0x1518, 0x80250AF8
+    int mUnk151C;                   // +0x151C, 0x80250ADC
+    int mUnk1520;                   // +0x1520, 0x80250AFC
+    int mUnk1524;                   // +0x1524, 0x80250AE4
+    Unk1528* mUnk1528;              // +0x1528, 0x80250B00
+    Unk152C* mUnk152C;              // +0x152C, 0x80250B04
+    atn::Vector3 mUnk1530;          // +0x1530, 0x80251880
+    float mUnk153C;                 // +0x153C, 0x80251870
+    int mUnk1540;                   // +0x1540, 0x80250B08
+    int mUnk1544;                   // +0x1544, 0x80250B0C
+    int mUnk1548;                   // +0x1548, 0x80250B10
+    int mUnk154C;                   // +0x154C, 0x80250B14
+    atn::MindowsScopePtr mUnk1550;  // +0x1550, destroyed at 0x80250DFC
+    int mUnk1554;                   // +0x1554, 0x80250B1C, possibly the folder returned by CreateFolder
 };
 
-#endif  // SCAFFOLD_EM005DOPPELGANGER
+#endif  // EM005DOPPELGANGER_H

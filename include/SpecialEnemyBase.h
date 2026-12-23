@@ -1,75 +1,83 @@
-// Auto-generated scaffold for SpecialEnemyBase
-// primary vtable: 0x80797370  (61 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_SPECIALENEMYBASE
-#define SCAFFOLD_SPECIALENEMYBASE
+#ifndef SPECIALENEMYBASE_H
+#define SPECIALENEMYBASE_H
 
-#include "atn/TaskBase.h"
+#include "EnemyTask.h"
+#include "atn/Csv.h"
+#include "atn/LH_Binary.h"
 
-class SpecialEnemyBase : public atn::TaskBase {
+// Abstract base of 17 enemies (Em006DarkMaster to EnemyTasha). The members end at 0x14D4, where those of a
+// derived class start; no object of this class is allocated. Constructor 0x805A3C58, destructor 0x805A3D00,
+// vtable 0x80797368 with 69 slots; slots 61 to 64 are null there, so they are pure.
+//
+// Slots 62, 66 and 67 have descriptive names. The names of mActionState and mActionTimer are the debug labels
+// that Em204BigMulue gives them.
+class SpecialEnemyBase : public EnemyTask {
 public:
-    virtual void vfunc0();  // slot 0 0x805A3D00
-    virtual void vfunc1();  // slot 1 0x800E2DD4
-    virtual void vfunc2();  // slot 2 0x800EF3E8
-    virtual void vfunc3();  // slot 3 0x800E41FC
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x800EF3E0
-    virtual void vfunc6();  // slot 6 0x80147B04
-    virtual void vfunc7();  // slot 7 0x8025589C
-    virtual void vfunc8();  // slot 8 0x800EF3DC
-    virtual void vfunc9();  // slot 9 0x800EBF1C
-    virtual void vfunc10();  // slot 10 0x8014BDB0
-    virtual void vfunc11();  // slot 11 0x8013C564
-    virtual void vfunc12();  // slot 12 0x800EF3D8
-    virtual void vfunc13();  // slot 13 0x805A4018
-    virtual void vfunc14();  // slot 14 0x804F2C44
-    virtual void vfunc15();  // slot 15 0x800E8630
-    virtual void vfunc16();  // slot 16 0x80153004
-    virtual void vfunc17();  // slot 17 0x80152A24
-    virtual void vfunc18();  // slot 18 0x80148340
-    virtual void vfunc19();  // slot 19 0x801489CC
-    virtual void vfunc20();  // slot 20 0x800EF394
-    virtual void vfunc21();  // slot 21 0x801501F0
-    virtual void vfunc22();  // slot 22 0x800EF38C
-    virtual void vfunc23();  // slot 23 0x80138D70
-    virtual void vfunc24();  // slot 24 0x8035B8B0
-    virtual void vfunc25();  // slot 25 0x8035BBCC
-    virtual void vfunc26();  // slot 26 0x800E8FA4
-    virtual void vfunc27();  // slot 27 0x80155494
-    virtual void vfunc28();  // slot 28 0x80158D60
-    virtual void vfunc29();  // slot 29 0x8015DBC8
-    virtual void vfunc30();  // slot 30 0x801606DC
-    virtual void vfunc31();  // slot 31 0x80160F54
-    virtual void vfunc32();  // slot 32 0x80168FCC
-    virtual void vfunc33();  // slot 33 0x80169C0C
-    virtual void vfunc34();  // slot 34 0x800EF2AC
-    virtual void vfunc35();  // slot 35 0x800EF370
-    virtual void vfunc36();  // slot 36 0x80176B68
-    virtual void vfunc37();  // slot 37 0x80176D2C
-    virtual void vfunc38();  // slot 38 0x800EF368
-    virtual void vfunc39();  // slot 39 0x800EE494
-    virtual void vfunc40();  // slot 40 0x80041A20
-    virtual void vfunc41();  // slot 41 0x800EF324
-    virtual void vfunc42();  // slot 42 0x800EF31C
-    virtual void vfunc43();  // slot 43 0x800EF310
-    virtual void vfunc44();  // slot 44 0x8017B0F8
-    virtual void vfunc45();  // slot 45 0x800EF308
-    virtual void vfunc46();  // slot 46 0x800EF304
-    virtual void vfunc47();  // slot 47 0x8017BC58
-    virtual void vfunc48();  // slot 48 0x800EF2F0
-    virtual void vfunc49();  // slot 49 0x8017BDDC
-    virtual void vfunc50();  // slot 50 0x8017C4C4
-    virtual void vfunc51();  // slot 51 0x800EF2B4
-    virtual void vfunc52();  // slot 52 0x8017C52C
-    virtual void vfunc53();  // slot 53 0x800EF270
-    virtual void vfunc54();  // slot 54 0x800EF080
-    virtual void vfunc55();  // slot 55 0x800EE4D8
-    virtual void vfunc56();  // slot 56 0x800EAFD4
-    virtual void vfunc57();  // slot 57 0x800EA9D4
-    virtual void vfunc58();  // slot 58 0x800EACEC
-    virtual void vfunc59();  // slot 59 0x80180594
-    virtual void vfunc60();  // slot 60 0x805A3F5C
+    // sizeof 0x08, read from a text file by 0x805A4984. The name is descriptive.
+    struct EventFlag {
+        EventFlag() : mUnk00(-1), mUnk04(-1) {}
+
+        int mUnk00;  // +0x00, 1 for a global flag, 0 for a local flag
+        int mUnk04;  // +0x04, flag number
+    };
+
+    // sizeof 0x08, written by slot 66 and read by slot 67. The name is descriptive.
+    struct SyncState {
+        int mActionMode;   // +0x00
+        int mActionState;  // +0x04
+    };
+
+    SpecialEnemyBase(atn::Task* parent, const gs::NpcSetPoint* point);
+
+    virtual ~SpecialEnemyBase();                         // slot 0  0x805A3D00
+    virtual void ControlMotion() {                       // slot 7  0x8025589C
+        if (!mUnk14CC_40) {
+            EnemyTask::ControlMotion();
+        }
+    }
+    virtual void Damaged(AttackInfo& info, int a);       // slot 13 0x805A4018
+    virtual void DamagedSub(AttackInfo& info) {}         // slot 14 0x804F2C44
+    virtual bool vfunc60();                              // slot 60 0x805A3F5C, new
+    virtual void vfunc61() = 0;                          // slot 61, new
+    virtual void SetActionMode(int mode) = 0;            // slot 62, new
+    virtual void vfunc63() = 0;                          // slot 63, new
+    virtual void vfunc64() = 0;                          // slot 64, new
+    virtual bool vfunc65(AttackInfo& info);              // slot 65 0x805A3FCC, new
+    virtual void GetSyncState(SyncState* state);         // slot 66 0x805A4F5C, new
+    virtual void SetSyncState(const SyncState* state);   // slot 67 0x805A4F70, new
+    virtual void vfunc68(AttackInfo& info);              // slot 68 0x805A4F84, new
+
+    // Creates the enemy class for the character id of the point; 0 if there is none.
+    static EnemyTask* fn_805A5378(atn::Task* parent, const gs::NpcSetPoint* point);
+
+    // Writes the "db_name=" entry of the text to name.
+    int fn_805A3D6C(char* name, const char* userData);
+    void fn_805A40BC();
+    void fn_805A418C(AttackInfo& info);
+    void fn_805A4258();
+    void fn_805A4984(EventFlag& flag, atn::CsvBase<char, ',', '\r', '"'>& csv);
+    int fn_805A49E8(const EventFlag& flag);
+    void fn_805A4A20(const EventFlag& flag, int value);
+    // Starts a motion. The order of the float among the int arguments cannot be seen in the code.
+    void fn_805A4F20(int motionNo, float speed, float frame, int loop, int force);
+    // Adds the position, rotation, scale and speed to a debug folder.
+    void fn_805A5224(atn::MindowsFolder* folder);
+
+    const gs::NpcSetPoint* mSetPoint;  // +0x14B0
+    atn::LH_Binary mUnk14B4;           // +0x14B4
+    int mActionState;                  // +0x14BC
+    int mActionTimer;                  // +0x14C0
+    int mUnk14C4;                      // +0x14C4
+    int mUnk14C8;                      // +0x14C8, hit id returned by GetHitId
+    // The constructor clears the first four fields and sets the fifth, one word operation for all of them.
+    unsigned int mUnk14CC_80 : 1;      // +0x14CC, unknown
+    unsigned int mUnk14CC_40 : 1;      //          stops ControlMotion
+    unsigned int mUnk14CC_20 : 1;      //          unknown
+    unsigned int mUnk14CC_10 : 1;      //          vfunc65 returns false
+    unsigned int mUnk14CC_08 : 1;      //          vfunc65 clears the knock back vector of the attack
+    unsigned int mUnk14CC_07 : 27;     //          unknown
+    int mUnk14D0;                      // +0x14D0
 };
 
-#endif  // SCAFFOLD_SPECIALENEMYBASE
+#endif  // SPECIALENEMYBASE_H

@@ -1,7 +1,7 @@
 #include "Em204Mulue.h"
 
-void Em204Mulue::vfunc29() {}
+void Em204Mulue::StartGuarded(int a) {}
 
-bool Em204Mulue::vfunc24() {
+int Em204Mulue::GetAttackedSpecialType(CharaTask* attacker) {
     return false;
 }

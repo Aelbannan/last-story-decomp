@@ -1,20 +1,15 @@
 #include "EnemySeaLizerd.h"
 
-extern "C" const float lbl_808854E0;
-extern "C" const float lbl_8088550C;
-extern "C" bool fn_8017BC58(EnemySeaLizerd* obj);
-extern "C" bool fn_800EE4D8(EnemySeaLizerd* obj);
-
-bool EnemySeaLizerd::vfunc47() {
-    if (mField58C >= 6) {
+bool EnemySeaLizerd::IsEnableKyoro() const {
+    if (mActionMode >= 6) {
         return false;
     }
-    return fn_8017BC58(this);
+    return EnemyTask::IsEnableKyoro();
 }
 
 bool EnemySeaLizerd::vfunc55() {
-    if (mField58C == 7 && mField2E4 > lbl_808854E0 && mField2E4 < lbl_8088550C) {
+    if (mActionMode == 7 && mModel.GetMotionFrame(0) > 5.0f && mModel.GetMotionFrame(0) < 21.0f) {
         return true;
     }
-    return fn_800EE4D8(this);
+    return EnemyTask::vfunc55();
 }

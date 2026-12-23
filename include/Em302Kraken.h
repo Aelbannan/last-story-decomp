@@ -1,74 +1,124 @@
-// Auto-generated scaffold for Em302Kraken
-// primary vtable: 0x80786E28  (60 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_EM302KRAKEN
-#define SCAFFOLD_EM302KRAKEN
+#ifndef EM302KRAKEN_H
+#define EM302KRAKEN_H
 
-#include "atn/TaskBase.h"
+#include "EnemyTask.h"
+#include "atn/EffFile.h"
+#include "atn/EfpFile.h"
+#include "atn/LH_Binary.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/SoundHandle.h"
+#include "atn/Vector3.h"
+#include "std/vector.h"
 
-class Em302Kraken : public atn::TaskBase {
+namespace gs {
+struct NpcSetPoint;
+}
+
+// sizeof 0x16B8 (operator new before 0x805A5A84). Constructor 0x802D7480, destructor 0x802D7A3C, vtable 0x80786E20.
+// A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+class Em302Kraken : public EnemyTask {
 public:
-    virtual void vfunc0();  // slot 0 0x802D7A3C
-    virtual void vfunc1();  // slot 1 0x802D7E80
-    virtual void vfunc2();  // slot 2 0x802D8B7C
-    virtual void vfunc3();  // slot 3 0x802D9234
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x800EF3E0
-    virtual void vfunc6();  // slot 6 0x802D9834
-    virtual void vfunc7();  // slot 7 0x801437D0
-    virtual void vfunc8();  // slot 8 0x800EF3DC
-    virtual void vfunc9();  // slot 9 0x800EBF1C
-    virtual void vfunc10();  // slot 10 0x8014BDB0
-    virtual void vfunc11();  // slot 11 0x8013C564
-    virtual void vfunc12();  // slot 12 0x800EF3D8
-    virtual void vfunc13();  // slot 13 0x802D9248
-    virtual void vfunc14();  // slot 14 0x802D92CC
-    virtual void vfunc15();  // slot 15 0x800E8630
-    virtual void vfunc16();  // slot 16 0x80153004
-    virtual void vfunc17();  // slot 17 0x80152A24
-    virtual void vfunc18();  // slot 18 0x802D92E4
-    virtual void vfunc19();  // slot 19 0x802D977C
-    virtual void vfunc20();  // slot 20 0x800EF394
-    virtual void vfunc21();  // slot 21 0x801501F0
-    virtual void vfunc22();  // slot 22 0x800EF38C
-    virtual void vfunc23();  // slot 23 0x80138D70
-    virtual void vfunc24();  // slot 24 0x8035B8B0
-    virtual void vfunc25();  // slot 25 0x8035BBCC
-    virtual void vfunc26();  // slot 26 0x800E8FA4
-    virtual void vfunc27();  // slot 27 0x80155494
-    virtual void vfunc28();  // slot 28 0x80158D60
-    virtual void vfunc29();  // slot 29 0x8015DBC8
-    virtual void vfunc30();  // slot 30 0x801606DC
-    virtual void vfunc31();  // slot 31 0x80160F54
-    virtual void vfunc32();  // slot 32 0x80168FCC
-    virtual void vfunc33();  // slot 33 0x80169C0C
-    virtual void vfunc34();  // slot 34 0x802DDCF4
-    virtual void vfunc35();  // slot 35 0x802DDCDC
-    virtual void vfunc36();  // slot 36 0x80176B68
-    virtual void vfunc37();  // slot 37 0x80176D2C
-    virtual void vfunc38();  // slot 38 0x800EF368
-    virtual void vfunc39();  // slot 39 0x800EE494
-    virtual void vfunc40();  // slot 40 0x80041A20
-    virtual void vfunc41();  // slot 41 0x800EF324
-    virtual void vfunc42();  // slot 42 0x802D9938
-    virtual void vfunc43();  // slot 43 0x802D99D8
-    virtual void vfunc44();  // slot 44 0x8017B0F8
-    virtual void vfunc45();  // slot 45 0x800EF308
-    virtual void vfunc46();  // slot 46 0x800EF304
-    virtual void vfunc47();  // slot 47 0x8017BC58
-    virtual void vfunc48();  // slot 48 0x802DDC3C
-    virtual void vfunc49();  // slot 49 0x802D9D5C
-    virtual void vfunc50();  // slot 50 0x802DA01C
-    virtual void vfunc51();  // slot 51 0x802DDC34
-    virtual void vfunc52();  // slot 52 0x802DA0C8
-    virtual void vfunc53();  // slot 53 0x802DDC2C
-    virtual void vfunc54();  // slot 54 0x800EF080
-    virtual void vfunc55();  // slot 55 0x800EE4D8
-    virtual void vfunc56();  // slot 56 0x800EAFD4
-    virtual void vfunc57();  // slot 57 0x802DBE04
-    virtual void vfunc58();  // slot 58 0x800EACEC
-    virtual void vfunc59();  // slot 59 0x80180594
+    // Reached only through a pointer or stored in a list; real types unknown.
+    struct Unk1554;
+    struct Unk15BC;
+    struct Unk1634;
+    struct Unk163C;
+    struct Unk1654;
+    struct Unk168C;
+
+    Em302Kraken(atn::Task* parent, const gs::NpcSetPoint* point);
+
+    virtual ~Em302Kraken();                               // slot 0  0x802D7A3C
+    virtual bool Query();                                 // slot 1  0x802D7E80
+    virtual void LoopExecute();                           // slot 2  0x802D8B7C
+    virtual void Draw();                                  // slot 3  0x802D9234
+    virtual void UpdateCollision();                       // slot 6  0x802D9834
+    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802D9248
+    virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802D92CC
+    virtual void InitDamageSphere();                      // slot 18 0x802D92E4
+    virtual void UpdateDamageSphere();                    // slot 19 0x802D977C
+    virtual float GetConditionEffScale() const;           // slot 34 0x802DDCF4
+    virtual atn::Vector3 GetConditionEffOffset() const;   // slot 35 0x802DDCDC
+    virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x802D9938
+    virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x802D99D8
+    virtual atn::Vector3 vfunc48();                       // slot 48 0x802DDC3C
+    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const;  // slot 49 0x802D9D5C
+    virtual atn::Vector3 GetMeteorCameraTargetOffset(float a) const;  // slot 50 0x802DA01C
+    virtual float GetMeteorCameraAddScale() const;        // slot 51 0x802DDC34
+    virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52 0x802DA0C8
+    virtual float GetKagenuiCameraAddScale() const;       // slot 53 0x802DDC2C
+    virtual void vfunc57();                               // slot 57 0x802DBE04
+
+    int mUnk14B0;                      // +0x14B0, 0x802D74C8
+    int mUnk14B4;                      // +0x14B4, 0x802D74CC
+    int mUnk14B8;                      // +0x14B8, 0x802D74D0
+    int mUnk14BC;                      // +0x14BC, 0x802D74D4
+    int mUnk14C0;                      // +0x14C0, 0x802D74D8
+    int mUnk14C4;                      // +0x14C4, 0x802D74DC
+    int mUnk14C8;                      // +0x14C8, 0x802D74E0
+    float mUnk14CC;                    // +0x14CC, 0x802D74E4
+    int mUnk14D0;                      // +0x14D0, 0x802D74E8
+    int mUnk14D4;                      // +0x14D4, 0x802D74EC
+    int mUnk14D8;                      // +0x14D8, 0x802D74F0
+    int mUnk14DC;                      // +0x14DC, 0x802D74F4
+    atn::EfpFile mUnk14E0;             // +0x14E0, constructed at 0x802D74F8
+    atn::EfpFile mUnk14EC;             // +0x14EC, constructed at 0x802D7500
+    int mUnk14F8;                      // +0x14F8, 0x802D7508
+    atn::Vector3 mUnk14FC;             // +0x14FC, 0x802DA7DC
+    atn::EfpFile mUnk1508;             // +0x1508, constructed at 0x802D7510
+    float mUnk1514;                    // +0x1514, 0x802D7520
+    atn::Vector3 mUnk1518;             // +0x1518, 0x802DAAF0
+    atn::EffFile mUnk1524;             // +0x1524, constructed at 0x802D7530
+    atn::EfpFile mUnk1530;             // +0x1530, constructed at 0x802D7538
+    atn::EfpFile mUnk153C;             // +0x153C, constructed at 0x802D7540
+    atn::EfpFile mUnk1548;             // +0x1548, constructed at 0x802D7548
+    std::vector<Unk1554> mUnk1554;     // +0x1554, destroyed at 0x802D7D74, element type unknown (stride 0x1C)
+    int mUnk1560;                      // +0x1560, 0x802D755C
+    atn::EfpFile mUnk1564;             // +0x1564, constructed at 0x802D7560
+    atn::EfpFile mUnk1570;             // +0x1570, constructed at 0x802D7568
+    int mUnk157C;                      // +0x157C, 0x802D7570
+    int mUnk1580;                      // +0x1580, 0x802D7578
+    int mUnk1584;                      // +0x1584, 0x802D757C
+    atn::SoundHandle mUnk1588;         // +0x1588, constructed at 0x802D7580
+    atn::EfpFile mUnk158C;             // +0x158C, constructed at 0x802D7588
+    atn::EfpFile mUnk1598;             // +0x1598, constructed at 0x802D7590
+    atn::EfpFile mUnk15A4;             // +0x15A4, constructed at 0x802D7598
+    atn::EfpFile mUnk15B0;             // +0x15B0, constructed at 0x802D75A0
+    std::vector<Unk15BC> mUnk15BC;     // +0x15BC, destroyed at 0x802D7C7C, element type unknown
+    atn::Vector3 mUnk15C8;             // +0x15C8, 0x802DBF90
+    int mUnk15D4;                      // +0x15D4, 0x802D75D0
+    int mUnk15D8;                      // +0x15D8, 0x802D75D4
+    atn::Vector3 mUnk15DC;             // +0x15DC, 0x802DB710
+    atn::EfpFile mUnk15E8;             // +0x15E8, constructed at 0x802D75E4
+    atn::EfpFile mUnk15F4;             // +0x15F4, constructed at 0x802D75EC
+    int mUnk1600;                      // +0x1600, 0x802D75F4
+    int mUnk1604;                      // +0x1604, 0x802D75FC
+    int mUnk1608;                      // +0x1608, 0x802D7600
+    atn::EfpFile mUnk160C;             // +0x160C, constructed at 0x802D7604
+    atn::EfpFile mUnk1618;             // +0x1618, constructed at 0x802D760C
+    atn::EfpFile mUnk1624;             // +0x1624, constructed at 0x802D7614
+    CharaTask* mUnk1630;               // +0x1630, 0x802D761C
+    Unk1634* mUnk1634;                 // +0x1634, 0x802D7624
+    int mUnk1638;                      // +0x1638, 0x802D7628
+    std::vector<Unk163C*> mUnk163C;    // +0x163C, destroyed at 0x802D7BB0
+    std::vector<int> mUnk1648;         // +0x1648, destroyed at 0x802D7B80, 4-byte elements
+    Unk1654* mUnk1654;                 // +0x1654, 0x802D7644
+    int mUnk1658;                      // +0x1658, 0x802D7648
+    int mUnk165C;                      // +0x165C, 0x802D764C
+    std::vector<int> mUnk1660;         // +0x1660, destroyed at 0x802D7B50, 4-byte elements
+    std::vector<int> mUnk166C;         // +0x166C, destroyed at 0x802D7B20, 4-byte elements
+    std::vector<EnemyTask*> mUnk1678;  // +0x1678, destroyed at 0x802D7AF0
+    atn::LH_Binary mUnk1684;           // +0x1684, constructed at 0x802D7674
+    std::vector<Unk168C> mUnk168C;     // +0x168C, destroyed at 0x802D7AB0, element type unknown
+    int mUnk1698;                      // +0x1698, 0x802D79E0
+    int mUnk169C;                      // +0x169C, 0x802D76B8
+    float mUnk16A0;                    // +0x16A0, 0x802D9108
+    atn::MindowsScopePtr mUnk16A4;     // +0x16A4, destroyed at 0x802D7A84
+    int mDebugDisp;                    // +0x16A8, debug label "DebugDisp"
+    unsigned char mUnk16AC[0x4];       // +0x16AC, unknown
+    int mUnk16B0;                      // +0x16B0, 0x802D8438
+    // +0x16B4: tail padding or an unused member
 };
 
-#endif  // SCAFFOLD_EM302KRAKEN
+#endif  // EM302KRAKEN_H

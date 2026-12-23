@@ -1,5 +1,5 @@
 #include "EnemyFieldMagician.h"
 
-bool EnemyFieldMagician::vfunc47() {
+bool EnemyFieldMagician::IsEnableKyoro() const {
     return false;
 }

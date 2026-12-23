@@ -1,74 +1,54 @@
-// Auto-generated scaffold for EnemyFieldMagician
-// primary vtable: 0x80788D28  (60 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_ENEMYFIELDMAGICIAN
-#define SCAFFOLD_ENEMYFIELDMAGICIAN
+#ifndef ENEMYFIELDMAGICIAN_H
+#define ENEMYFIELDMAGICIAN_H
 
-#include "atn/TaskBase.h"
+#include "EnemyTask.h"
+#include "atn/ColliObject.h"
+#include "atn/EffFile.h"
+#include "atn/EfpFile.h"
+#include "atn/LH_Binary.h"
+#include "atn/static_vector.h"
 
-class EnemyFieldMagician : public atn::TaskBase {
+namespace gs {
+struct NpcSetPoint;
+}
+
+// sizeof 0x1668 (operator new before 0x805A60D0). Constructor 0x8032C52C, destructor 0x8032DDD0, vtable 0x80788D20.
+// A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+class EnemyFieldMagician : public EnemyTask {
 public:
-    virtual void vfunc0();  // slot 0 0x8032DDD0
-    virtual void vfunc1();  // slot 1 0x8032C850
-    virtual void vfunc2();  // slot 2 0x8032CBFC
-    virtual void vfunc3();  // slot 3 0x800E41FC
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x800EF3E0
-    virtual void vfunc6();  // slot 6 0x80147B04
-    virtual void vfunc7();  // slot 7 0x801437D0
-    virtual void vfunc8();  // slot 8 0x800EF3DC
-    virtual void vfunc9();  // slot 9 0x800EBF1C
-    virtual void vfunc10();  // slot 10 0x8014BDB0
-    virtual void vfunc11();  // slot 11 0x8013C564
-    virtual void vfunc12();  // slot 12 0x800EF3D8
-    virtual void vfunc13();  // slot 13 0x8032D5EC
-    virtual void vfunc14();  // slot 14 0x8032DAA0
-    virtual void vfunc15();  // slot 15 0x800E8630
-    virtual void vfunc16();  // slot 16 0x80153004
-    virtual void vfunc17();  // slot 17 0x80152A24
-    virtual void vfunc18();  // slot 18 0x80148340
-    virtual void vfunc19();  // slot 19 0x801489CC
-    virtual void vfunc20();  // slot 20 0x800EF394
-    virtual void vfunc21();  // slot 21 0x801501F0
-    virtual void vfunc22();  // slot 22 0x800EF38C
-    virtual void vfunc23();  // slot 23 0x80138D70
-    virtual void vfunc24();  // slot 24 0x8035B8B0
-    virtual void vfunc25();  // slot 25 0x8035BBCC
-    virtual void vfunc26();  // slot 26 0x800E8FA4
-    virtual void vfunc27();  // slot 27 0x80155494
-    virtual void vfunc28();  // slot 28 0x80158D60
-    virtual void vfunc29();  // slot 29 0x8015DBC8
-    virtual void vfunc30();  // slot 30 0x801606DC
-    virtual void vfunc31();  // slot 31 0x80160F54
-    virtual void vfunc32();  // slot 32 0x80168FCC
-    virtual void vfunc33();  // slot 33 0x80169C0C
-    virtual void vfunc34();  // slot 34 0x800EF2AC
-    virtual void vfunc35();  // slot 35 0x800EF370
-    virtual void vfunc36();  // slot 36 0x80176B68
-    virtual void vfunc37();  // slot 37 0x80176D2C
-    virtual void vfunc38();  // slot 38 0x800EF368
-    virtual void vfunc39();  // slot 39 0x800EE494
-    virtual void vfunc40();  // slot 40 0x80041A20
-    virtual void vfunc41();  // slot 41 0x800EF324
-    virtual void vfunc42();  // slot 42 0x800EF31C
-    virtual void vfunc43();  // slot 43 0x800EF310
-    virtual void vfunc44();  // slot 44 0x8017B0F8
-    virtual void vfunc45();  // slot 45 0x800EF308
-    virtual void vfunc46();  // slot 46 0x800EF304
-    virtual bool vfunc47();  // slot 47 0x8032DDC8
-    virtual void vfunc48();  // slot 48 0x800EF2F0
-    virtual void vfunc49();  // slot 49 0x8017BDDC
-    virtual void vfunc50();  // slot 50 0x8017C4C4
-    virtual void vfunc51();  // slot 51 0x800EF2B4
-    virtual void vfunc52();  // slot 52 0x8017C52C
-    virtual void vfunc53();  // slot 53 0x800EF270
-    virtual void vfunc54();  // slot 54 0x800EF080
-    virtual void vfunc55();  // slot 55 0x800EE4D8
-    virtual void vfunc56();  // slot 56 0x800EAFD4
-    virtual void vfunc57();  // slot 57 0x800EA9D4
-    virtual void vfunc58();  // slot 58 0x800EACEC
-    virtual void vfunc59();  // slot 59 0x80180594
+    // Reached only through a pointer or stored in a list; real types unknown.
+    struct Unk1624;
+    struct Unk1630;
+
+    EnemyFieldMagician(atn::Task* parent, const gs::NpcSetPoint* point);
+
+    virtual ~EnemyFieldMagician();                  // slot 0  0x8032DDD0
+    virtual bool Query();                           // slot 1  0x8032C850
+    virtual void LoopExecute();                     // slot 2  0x8032CBFC
+    virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x8032D5EC
+    virtual void DamagedSub(AttackInfo& info);      // slot 14 0x8032DAA0
+    virtual bool IsEnableKyoro() const;             // slot 47 0x8032DDC8
+
+    atn::ColliObject mUnk14B0[2];              // +0x14B0, array built at 0x8032C574
+    atn::EfpFile mUnk15C0[4];                  // +0x15C0, array built at 0x8032C594
+    atn::EfpFile mUnk15F0;                     // +0x15F0, constructed at 0x8032C59C
+    atn::EffFile mUnk15FC;                     // +0x15FC, constructed at 0x8032C5A4
+    int mUnk1608;                              // +0x1608, 0x8032C5B0
+    int mUnk160C;                              // +0x160C, 0x8032C5B8
+    int mUnk1610;                              // +0x1610, 0x8032C5BC
+    int mUnk1614;                              // +0x1614, 0x8032C5C0
+    int mUnk1618;                              // +0x1618, 0x8032C5C4
+    atn::LH_Binary mUnk161C;                   // +0x161C, constructed at 0x8032C5C8
+    Unk1624* mUnk1624;                         // +0x1624, 0x8032C5F0
+    int mUnk1628;                              // +0x1628, 0x8032C5F8
+    atn::static_vector<Unk1630*, 8> mUnk162C;  // +0x162C, count and items, 0x8032C5FC; capacity up to the next known member
+    int mUnk1650;                              // +0x1650, 0x8032C600
+    int mUnk1654;                              // +0x1654, 0x8032C604
+    int mUnk1658;                              // +0x1658, 0x8032C608
+    int mUnk165C;                              // +0x165C, 0x8032C60C
+    int mUnk1660;                              // +0x1660, 0x8032C610
+    // +0x1664: tail padding or an unused member
 };
 
-#endif  // SCAFFOLD_ENEMYFIELDMAGICIAN
+#endif  // ENEMYFIELDMAGICIAN_H

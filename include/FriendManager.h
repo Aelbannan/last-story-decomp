@@ -1,19 +1,25 @@
-// Auto-generated scaffold for FriendManager
-// primary vtable: 0x8078A040  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_FRIENDMANAGER
-#define SCAFFOLD_FRIENDMANAGER
+#ifndef FRIENDMANAGER_H
+#define FRIENDMANAGER_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
-class FriendManager : public atn::TaskBase {
+class PlayerTask;
+
+// sizeof 0x48 (operator new(0x48) at 0x80365490), no members of its own. Vtable 0x8078A040 (5 slots),
+// destructor 0x803654EC. Base list 0x8078A054: atn::Task, not CharaManager<T>; the friends are the
+// players behind the first one in PlayerManager.
+// The method names are descriptive.
+class FriendManager : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x803654EC
-    virtual void vfunc1();  // slot 1 0x800D2860
-    virtual void vfunc2();  // slot 2 0x8004312C
-    virtual void vfunc3();  // slot 3 0x80043128
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    explicit FriendManager(atn::Task* parent) : atn::Task(parent) {}
+    virtual ~FriendManager();  // slot 0, 0x803654EC
+
+    static FriendManager* SetTask(atn::Task* parent);  // 0x80365464, creates and returns instance_
+    // First friend; the others follow with PlayerTask::GetNext (0x8000D8C0, 0x800F4504).
+    PlayerTask* GetFriendTop();  // 0x8036554C
+
+    static FriendManager* instance_;  // 0x8087F428
 };
 
-#endif  // SCAFFOLD_FRIENDMANAGER
+#endif  // FRIENDMANAGER_H

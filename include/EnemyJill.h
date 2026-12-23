@@ -1,79 +1,101 @@
-// Auto-generated scaffold for EnemyJill
-// primary vtable: 0x80788E98  (60 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_ENEMYJILL
-#define SCAFFOLD_ENEMYJILL
+#ifndef ENEMYJILL_H
+#define ENEMYJILL_H
 
-#include "CharaStatus.h"
-#include "atn/TaskBase.h"
+#include "EnemyTask.h"
+#include "Event/CommonData.h"
+#include "atn/EffFile.h"
+#include "atn/EfpFile.h"
+#include "atn/LH_Binary.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/SoundHandle.h"
+#include "atn/Vector3.h"
+#include "atn/Vector4.h"
+#include "atn/static_vector.h"
 
-class EnemyJill : public atn::TaskBase {
+namespace gs {
+struct NpcSetPoint;
+}
+
+// sizeof 0x17C8 (operator new before 0x805A5E2C). Constructor 0x8032DEA0, destructor 0x803334D0, vtable 0x80788E90.
+// A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+class EnemyJill : public EnemyTask {
 public:
-    virtual void vfunc0();  // slot 0 0x803334D0
-    virtual void vfunc1();  // slot 1 0x8032E2D4
-    virtual void vfunc2();  // slot 2 0x8032E938
-    virtual void vfunc3();  // slot 3 0x8032ECB8
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x800EF3E0
-    virtual void vfunc6();  // slot 6 0x80147B04
-    virtual void vfunc7();  // slot 7 0x801437D0
-    virtual void vfunc8();  // slot 8 0x800EF3DC
-    virtual void vfunc9();  // slot 9 0x800EBF1C
-    virtual void vfunc10();  // slot 10 0x8014BDB0
-    virtual void vfunc11();  // slot 11 0x8013C564
-    virtual void vfunc12();  // slot 12 0x800EF3D8
-    virtual void vfunc13();  // slot 13 0x8032EDC4
-    virtual void vfunc14();  // slot 14 0x800E854C
-    virtual void vfunc15();  // slot 15 0x8032EF2C
-    virtual void vfunc16();  // slot 16 0x80153004
-    virtual void vfunc17();  // slot 17 0x80152A24
-    virtual void vfunc18();  // slot 18 0x80148340
-    virtual void vfunc19();  // slot 19 0x801489CC
-    virtual void vfunc20();  // slot 20 0x800EF394
-    virtual void vfunc21();  // slot 21 0x801501F0
-    virtual void vfunc22();  // slot 22 0x800EF38C
-    virtual void vfunc23();  // slot 23 0x80138D70
-    virtual void vfunc24();  // slot 24 0x8035B8B0
-    virtual void vfunc25();  // slot 25 0x8035BBCC
-    virtual void vfunc26();  // slot 26 0x800E8FA4
-    virtual void vfunc27();  // slot 27 0x80155494
-    virtual void vfunc28();  // slot 28 0x80158D60
-    virtual void vfunc29();  // slot 29 0x8015DBC8
-    virtual void vfunc30();  // slot 30 0x801606DC
-    virtual void vfunc31();  // slot 31 0x80160F54
-    virtual void vfunc32();  // slot 32 0x80168FCC
-    virtual void vfunc33();  // slot 33 0x80169C0C
-    virtual void vfunc34();  // slot 34 0x800EF2AC
-    virtual void vfunc35();  // slot 35 0x800EF370
-    virtual void vfunc36();  // slot 36 0x80176B68
-    virtual void vfunc37();  // slot 37 0x80176D2C
-    virtual void vfunc38();  // slot 38 0x800EF368
-    virtual void vfunc39();  // slot 39 0x800EE494
-    virtual void vfunc40();  // slot 40 0x8032ECBC
-    virtual void vfunc41();  // slot 41 0x800EF324
-    virtual void vfunc42();  // slot 42 0x800EF31C
-    virtual void vfunc43();  // slot 43 0x800EF310
-    virtual void vfunc44();  // slot 44 0x8017B0F8
-    virtual void vfunc45();  // slot 45 0x800EF308
-    virtual void vfunc46();  // slot 46 0x800EF304
-    virtual void vfunc47();  // slot 47 0x8017BC58
-    virtual void vfunc48();  // slot 48 0x800EF2F0
-    virtual void vfunc49();  // slot 49 0x8017BDDC
-    virtual void vfunc50();  // slot 50 0x8017C4C4
-    virtual void vfunc51();  // slot 51 0x800EF2B4
-    virtual void vfunc52();  // slot 52 0x8017C52C
-    virtual void vfunc53();  // slot 53 0x800EF270
-    virtual void vfunc54();  // slot 54 0x800EF080
-    virtual void vfunc55();  // slot 55 0x800EE4D8
-    virtual void vfunc56();  // slot 56 0x800EAFD4
-    virtual void vfunc57();  // slot 57 0x800EA9D4
-    virtual void vfunc58();  // slot 58 0x800EACEC
-    virtual void vfunc59();  // slot 59 0x80180594
+    // sizeof 0x10, filled from a text file at 0x8032E6E0.
+    struct Unk14F0 {
+        int mUnk00;    // +0x00, local flag number
+        int mUnk04;    // +0x04
+        float mUnk08;  // +0x08
+        int mUnk0C;    // +0x0C
+    };
 
-private:
-    unsigned char mPad18[0x7D4 - 0x18];
-    CharaStatus mStatus;  // +0x7D4, like CharaTask
+    // sizeof 0x50.
+    struct Unk1660 {
+        int mUnk00;              // +0x00
+        atn::Vector4 mUnk04[4];  // +0x04
+        int mUnk44;              // +0x44
+        int mUnk48;              // +0x48
+        float mUnk4C;            // +0x4C
+    };
+
+    EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point);
+
+    virtual ~EnemyJill();                                 // slot 0  0x803334D0
+    virtual bool Query();                                 // slot 1  0x8032E2D4
+    virtual void LoopExecute();                           // slot 2  0x8032E938
+    virtual void Draw();                                  // slot 3  0x8032ECB8
+    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x8032EDC4
+    virtual void SetDead();                               // slot 15 0x8032EF2C
+    virtual int GetOverrideAttackBonus(int a, const CharaTask* b) const;  // slot 40 0x8032ECBC
+
+    atn::LH_Binary mUnk14B0;                  // +0x14B0, constructed at 0x8032DED8
+    int mUnk14B8;                             // +0x14B8, 0x8032DF08
+    int mUnk14BC;                             // +0x14BC, 0x8032DF0C
+    atn::Vector3 mUnk14C0;                    // +0x14C0, 0x8032F580
+    int mUnk14CC;                             // +0x14CC, 0x8032DF10
+    const db::Skill* mUnk14D0;                // +0x14D0, 0x8032DF14
+    const db::Skill* mUnk14D4;                // +0x14D4, 0x8032DF18
+    const db::Skill* mUnk14D8;                // +0x14D8, 0x8032DF1C
+    const db::Skill* mUnk14DC;                // +0x14DC, 0x8032DF20
+    const db::Skill* mUnk14E0;                // +0x14E0, 0x8032E580
+    const db::Skill* mUnk14E4;                // +0x14E4, 0x8032E5AC
+    const db::Skill* mUnk14E8;                // +0x14E8, 0x8032DF24
+    atn::static_vector<Unk14F0, 8> mUnk14EC;  // +0x14EC, count and items, 0x8032DF28
+    int mEventPlayIndex;                      // +0x1570, debug label "EventPlayIndex"
+    int mUnk1574;                             // +0x1574, 0x8032EA4C
+    int mUnk1578;                             // +0x1578, 0x8032DF30
+    int mWaitFrame;                           // +0x157C, debug label "WaitFrame"
+    float mAttackChanceFrame;                 // +0x1580, debug label "AttackChanceFrame"
+    float mAttackBonusRate;                   // +0x1584, debug label "AttackBonusRate"
+    float mGuardBonusRate;                    // +0x1588, debug label "GuardBonusRate"
+    atn::MindowsScopePtr mUnk158C;            // +0x158C, destroyed at 0x80333574
+    int mUnk1590;                             // +0x1590, 0x8032DF48
+    int mUnk1594;                             // +0x1594, 0x8032DF4C
+    int mUnk1598;                             // +0x1598, 0x8032DF50
+    int mUnk159C;                             // +0x159C, 0x8032DF54
+    int mUnk15A0;                             // +0x15A0, 0x8032DF58
+    int mUnk15A4;                             // +0x15A4, 0x8032DF5C
+    int mUnk15A8;                             // +0x15A8, 0x8032DF60
+    int mStopTalking;                         // +0x15AC, debug label "StopTalking"
+    atn::SoundHandle mUnk15B0;                // +0x15B0, constructed at 0x8032DF68
+    int mUnk15B4;                             // +0x15B4, 0x8032DF74
+    int mUnk15B8[10];                         // +0x15B8, indexed at 0x8032F794; length up to the next known member
+    int mUnk15E0;                             // +0x15E0, 0x8032DF84
+    int mUnk15E4;                             // +0x15E4, 0x8032DF90
+    int mUnk15E8[10];                         // +0x15E8, indexed at 0x8032FA40; length up to the next known member
+    int mUnk1610;                             // +0x1610, 0x8032DF94
+    int mUnk1614;                             // +0x1614, 0x8032DF98
+    Event::String mUnk1618[5];                // +0x1618, array built at 0x8032DF9C
+    int mDebugDisp;                           // +0x1654, debug label "DebugDisp"
+    int mDebugLog;                            // +0x1658, debug label "DebugLog"
+    int mAttackTest;                          // +0x165C, debug label "AttackTest"
+    Unk1660 mUnk1660[4];                      // +0x1660, initialised with stride 0x50 at 0x8032DFF0
+    int mUnk17A0;                             // +0x17A0, 0x8032E06C
+    atn::EfpFile mUnk17A4;                    // +0x17A4, constructed at 0x8032E074
+    atn::EffFile mUnk17B0;                    // +0x17B0, constructed at 0x8032E07C
+    int mUnk17BC;                             // +0x17BC, 0x8032E08C
+    int mUnk17C0;                             // +0x17C0, 0x8032E098
+    int mUnk17C4;                             // +0x17C4, 0x8032E0A0
 };
 
-#endif  // SCAFFOLD_ENEMYJILL
+#endif  // ENEMYJILL_H

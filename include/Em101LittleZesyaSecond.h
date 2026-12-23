@@ -1,74 +1,57 @@
-// Auto-generated scaffold for Em101LittleZesyaSecond
-// primary vtable: 0x80784AD0  (60 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_EM101LITTLEZESYASECOND
-#define SCAFFOLD_EM101LITTLEZESYASECOND
+#ifndef EM101LITTLEZESYASECOND_H
+#define EM101LITTLEZESYASECOND_H
 
-#include "atn/TaskBase.h"
+#include "EnemyTask.h"
+#include "atn/EfpFile.h"
+#include "atn/LH_Binary.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/Vector3.h"
 
-class Em101LittleZesyaSecond : public atn::TaskBase {
+namespace gs {
+struct NpcSetPoint;
+}
+
+// sizeof 0x1558 (operator new before 0x805A6034). Constructor 0x8025FE60, destructor 0x80262840, vtable 0x80784AC8.
+// A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+class Em101LittleZesyaSecond : public EnemyTask {
 public:
-    virtual void vfunc0();  // slot 0 0x80262840
-    virtual void vfunc1();  // slot 1 0x80260218
-    virtual void vfunc2();  // slot 2 0x802604E0
-    virtual void vfunc3();  // slot 3 0x800E41FC
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x800EF3E0
-    virtual void vfunc6();  // slot 6 0x80147B04
-    virtual void vfunc7();  // slot 7 0x801437D0
-    virtual void vfunc8();  // slot 8 0x800EF3DC
-    virtual void vfunc9();  // slot 9 0x800EBF1C
-    virtual void vfunc10();  // slot 10 0x8014BDB0
-    virtual void vfunc11();  // slot 11 0x8013C564
-    virtual void vfunc12();  // slot 12 0x800EF3D8
-    virtual void vfunc13();  // slot 13 0x80260EBC
-    virtual void vfunc14();  // slot 14 0x80260F88
-    virtual void vfunc15();  // slot 15 0x800E8630
-    virtual void vfunc16();  // slot 16 0x80153004
-    virtual void vfunc17();  // slot 17 0x802626E4
-    virtual void vfunc18();  // slot 18 0x80148340
-    virtual void vfunc19();  // slot 19 0x801489CC
-    virtual void vfunc20();  // slot 20 0x800EF394
-    virtual void vfunc21();  // slot 21 0x801501F0
-    virtual void vfunc22();  // slot 22 0x800EF38C
-    virtual void vfunc23();  // slot 23 0x80138D70
-    virtual void vfunc24();  // slot 24 0x8035B8B0
-    virtual void vfunc25();  // slot 25 0x8035BBCC
-    virtual void vfunc26();  // slot 26 0x800E8FA4
-    virtual void vfunc27();  // slot 27 0x80155494
-    virtual void vfunc28();  // slot 28 0x80158D60
-    virtual void vfunc29();  // slot 29 0x8015DBC8
-    virtual void vfunc30();  // slot 30 0x801606DC
-    virtual void vfunc31();  // slot 31 0x80160F54
-    virtual void vfunc32();  // slot 32 0x80168FCC
-    virtual void vfunc33();  // slot 33 0x80169C0C
-    virtual void vfunc34();  // slot 34 0x800EF2AC
-    virtual void vfunc35();  // slot 35 0x800EF370
-    virtual void vfunc36();  // slot 36 0x80176B68
-    virtual void vfunc37();  // slot 37 0x80176D2C
-    virtual void vfunc38();  // slot 38 0x800EF368
-    virtual void vfunc39();  // slot 39 0x800EE494
-    virtual void vfunc40();  // slot 40 0x802627E8
-    virtual void vfunc41();  // slot 41 0x800EF324
-    virtual void vfunc42();  // slot 42 0x800EF31C
-    virtual void vfunc43();  // slot 43 0x800EF310
-    virtual void vfunc44();  // slot 44 0x8017B0F8
-    virtual void vfunc45();  // slot 45 0x800EF308
-    virtual void vfunc46();  // slot 46 0x800EF304
-    virtual void vfunc47();  // slot 47 0x8017BC58
-    virtual void vfunc48();  // slot 48 0x800EF2F0
-    virtual void vfunc49();  // slot 49 0x8017BDDC
-    virtual void vfunc50();  // slot 50 0x8017C4C4
-    virtual void vfunc51();  // slot 51 0x800EF2B4
-    virtual void vfunc52();  // slot 52 0x8017C52C
-    virtual void vfunc53();  // slot 53 0x800EF270
-    virtual void vfunc54();  // slot 54 0x800EF080
-    virtual void vfunc55();  // slot 55 0x800EE4D8
-    virtual void vfunc56();  // slot 56 0x800EAFD4
-    virtual void vfunc57();  // slot 57 0x800EA9D4
-    virtual void vfunc58();  // slot 58 0x800EACEC
-    virtual void vfunc59();  // slot 59 0x80180594
+    Em101LittleZesyaSecond(atn::Task* parent, const gs::NpcSetPoint* point);
+
+    virtual ~Em101LittleZesyaSecond();                    // slot 0  0x80262840
+    virtual bool Query();                                 // slot 1  0x80260218
+    virtual void LoopExecute();                           // slot 2  0x802604E0
+    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x80260EBC
+    virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80260F88
+    virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
+                                  const atn::Vector3& a, const atn::Vector3& b) const;  // slot 17 0x802626E4
+    virtual int GetOverrideAttackBonus(int a, const CharaTask* b) const;  // slot 40 0x802627E8
+
+    atn::LH_Binary mUnk14B0;        // +0x14B0, constructed at 0x8025FE98
+    CharaTask* mUnk14B8;            // +0x14B8, 0x80260514
+    int mUnk14BC;                   // +0x14BC, 0x8025FEC0
+    int mUnk14C0;                   // +0x14C0, 0x8025FEC4
+    int mUnk14C4;                   // +0x14C4, 0x8025FEC8
+    const db::Skill* mUnk14C8;      // +0x14C8, 0x8025FECC
+    int mUnk14CC;                   // +0x14CC, 0x8025FED0
+    int mUnk14D0;                   // +0x14D0, 0x8025FED4
+    int mUnk14D4;                   // +0x14D4, 0x8025FED8
+    int mUnk14D8;                   // +0x14D8, 0x8025FEDC
+    unsigned char mUnk14DC[0xC];    // +0x14DC, unknown
+    int mUnk14E8;                   // +0x14E8, 0x8025FEE0
+    atn::Vector3 mUnk14EC;          // +0x14EC, 0x80260B48
+    atn::Vector3 mUnk14F8;          // +0x14F8, 0x80260B3C
+    float mUnk1504;                 // +0x1504, 0x8025FEFC
+    atn::Vector3 mUnk1508;          // +0x1508, 0x80261384
+    atn::Vector3 mUnk1514;          // +0x1514, 0x802605D4
+    atn::EfpFile mUnk1520;          // +0x1520, constructed at 0x8025FF18
+    atn::EfpFile mUnk152C;          // +0x152C, constructed at 0x8025FF20
+    atn::EfpFile mUnk1538;          // +0x1538, constructed at 0x8025FF28
+    float mUnk1544;                 // +0x1544, 0x80260B60
+    int mUnk1548;                   // +0x1548, 0x8025FF38
+    int mUnk154C;                   // +0x154C, 0x8025FF4C
+    atn::MindowsScopePtr mUnk1550;  // +0x1550, destroyed at 0x80262888
+    int mDebugDisp;                 // +0x1554, debug label "DebugDisp"
 };
 
-#endif  // SCAFFOLD_EM101LITTLEZESYASECOND
+#endif  // EM101LITTLEZESYASECOND_H
