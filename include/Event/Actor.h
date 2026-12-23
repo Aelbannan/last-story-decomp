@@ -3,6 +3,7 @@
 #define EVENT_ACTOR_H
 
 #include "Event/CommonData.h"
+#include "Unk8032AF90.h"
 #include "atn/Color.h"
 #include "atn/SimpleVector.h"
 #include "atn/Task.h"
@@ -26,12 +27,16 @@ struct ActorPuppeteerView : public atn::Task {
     };
 };
 
+class Action;
+
 // sizeof 0x1C0, constructor 0x8000D528. The RTTI base is Event::CommonData (owner, name and mUnk14).
 class Actor {
 public:
     // 0x2C-byte element (nested type name from the RSO).
     struct NodeVar {
-        int mUnk00;            // +0x00
+        NodeVar() {}  // 0x8000FAE4
+
+        unsigned int mUnk00;   // +0x00: CRC of the name of the node
         int mUnk04;            // +0x04
         atn::Vector3 mUnk08;   // +0x08
         atn::Vector3 mUnk14;   // +0x14
@@ -44,6 +49,14 @@ public:
         int mUnk04;  // +0x04
     };
 
+    // Vector of a node, sizeof 0x10. The name is not known.
+    struct NodeVector {
+        NodeVector() {}  // 0x80544294
+
+        int mNodeNo;          // +0x00
+        atn::Vector3 mValue;  // +0x04
+    };
+
     virtual void vfunc0();
     virtual void vfunc1();
     virtual int vfunc2();
@@ -52,7 +65,57 @@ public:
     int GetUnk14() const { return mUnk14; }
     int GetState() const { return mState; }
 
-private:
+    // Weak functions of ActionActor.cpp; the names are unknown.
+    int fn_80551D78() const { return mState == 6; }  // is it no real actor, but the origin of the event
+    int fn_80551DFC() const { return mUnk130; }
+    atn::Vector3 fn_80551E04() const { return mUnkD0; }
+    atn::Vector3 fn_80551E18() const { return mUnkC4; }
+    void fn_80551E2C(const atn::Vector3& rotation) { mUnkC4 = rotation; }
+    void fn_80551E40(const atn::Vector3& position) { mUnkD0 = position; }
+    int fn_80551E90() const { return mState; }
+    atn::Vector3 fn_80552030(float rate) const { return mPath.GetPosition(rate); }
+    void fn_805521DC(const atn::Vector3& direction);  // turns it into the direction
+
+    // Inlined in ActionActor.cpp; the names are descriptive.
+    int AddMotion(Action* action) {
+        for (int i = 0; i < 3; i++) {
+            if (mMotionActions[i] == 0) {
+                mMotionActions[i] = action;
+                return i;
+            }
+        }
+        return -1;
+    }
+    void RemoveMotion(Action* action) {
+        for (int i = 0; i < 3; i++) {
+            if (mMotionActions[i] == action) {
+                mMotionActions[i] = 0;
+            }
+        }
+    }
+    atn::Color GetFirstColor(int materialNo) const { return mUnk158[materialNo]; }
+    atn::Color GetLastColor(int materialNo) const { return mUnk170[materialNo]; }
+    static atn::Vector3 GetNodeVector(const atn::SimpleVector<NodeVector>& vectors, int nodeNo) {
+        for (unsigned int i = 0; i < vectors.size(); i++) {
+            if (nodeNo == vectors[i].mNodeNo) {
+                return vectors[i].mValue;
+            }
+        }
+        return lbl_807C7030;
+    }
+    static void SetNodeVector(atn::SimpleVector<NodeVector>& vectors, int nodeNo, const atn::Vector3& value) {
+        for (unsigned int i = 0; i < vectors.size(); i++) {
+            if (nodeNo == vectors[i].mNodeNo) {
+                vectors[i].mValue = value;
+                return;
+            }
+        }
+        NodeVector vector;
+        vector.mNodeNo = nodeNo;
+        vector.mValue = value;
+        vectors.push_back(vector);
+    }
+
     CommonOwner* mOwner;                    // +0x004, the owning Event::Sequence
     String mName;                           // +0x008
     int mUnk14;                             // +0x014
@@ -65,22 +128,26 @@ private:
     atn::Vector3 mUnk40;                    // +0x040, saved rotation
     std::vector<unsigned int> mUnk4C;       // +0x04C, 4-byte elements
     int mUnk58;                             // +0x058
-    int mUnk5C;                             // +0x05C
-    float mUnk60;                           // +0x060
-    unsigned char mUnk64[0x18];             // +0x064, unknown: not initialised
-    int mUnk7C[12];                         // +0x07C
+    Unk8032AF90 mPath;                      // +0x05C, way of ActionActorPosition
     std::vector<Equipment> mEquipment;      // +0x0AC
-    int mUnkB8;                             // +0x0B8
-    int mUnkBC;                             // +0x0BC
-    int mUnkC0;                             // +0x0C0
-    atn::Vector3 mUnkC4[7];                 // +0x0C4
-    int mUnk118[6];                         // +0x118
-    int mUnk130;                            // +0x130
-    int mUnk134;                            // +0x134
-    unsigned char mUnk138[0xC];             // +0x138, unknown: not initialised
-    unsigned char mUnk144;                  // +0x144
-    unsigned char mUnk145;                  // +0x145
-    unsigned char mUnk146;                  // +0x146
+    Action* mMotionActions[3];              // +0x0B8, the actions that play a motion
+    atn::Vector3 mUnkC4;                    // +0x0C4, rotation of ActionActorPosition
+    atn::Vector3 mUnkD0;                    // +0x0D0, position of ActionActorPosition
+    atn::Vector3 mUnkDC;                    // +0x0DC, rotation of ActionActorHeading
+    atn::Vector3 mUnkE8;                    // +0x0E8, position that ActionActorHeading looks at
+    atn::Vector3 mUnkF4;                    // +0x0F4, rotation of ActionActorEyes
+    atn::Vector3 mUnk100;                   // +0x100, position that ActionActorEyes looks at
+    atn::Vector3 mUnk10C;                   // +0x10C
+    atn::SimpleVector<NodeVector> mUnk118;  // +0x118, translations of ActionActorNode
+    atn::SimpleVector<NodeVector> mUnk124;  // +0x124, rotations of ActionActorNode
+    int mUnk130;                            // +0x130, number of the curve of ActionActorPosition
+    int mUnk134;                            // +0x134, the same for ActionActorHeading
+    int mUnk138;                            // +0x138, the same for ActionActorEyes
+    int mUnk13C;                            // +0x13C, the same for ActionActorNode
+    int mUnk140;                            // +0x140, the same for ActionActorMaterial
+    unsigned char mUnk144;                  // +0x144, ActionActorHeading starts from the present direction
+    unsigned char mUnk145;                  // +0x145, the same for ActionActorEyes
+    unsigned char mUnk146;                  // +0x146, ActionActorNode drops its vectors
     std::vector<unsigned int> mUnk148;      // +0x148, 4-byte elements, used as pointers
     int mUnk154;                            // +0x154
     std::vector<atn::Color> mUnk158;        // +0x158, one colour per material
@@ -88,7 +155,11 @@ private:
     std::vector<atn::Color> mUnk170;        // +0x170, same contents as mUnk158 at first
     std::vector<int> mUnk17C;               // +0x17C, same contents as mUnk164 at first
     unsigned char mUnk188;                  // +0x188
-    int mUnk18C[13];                        // +0x18C, cleared with one memset
+    int mUnk18C;                            // +0x18C, frames until the eyes move again; cleared with the next ones
+    atn::Vector3 mUnk190;                   // +0x190, random direction of the eyes
+    atn::Vector3 mUnk19C;                   // +0x19C, present value of it
+    atn::Vector3 mUnk1A8;                   // +0x1A8
+    atn::Vector3 mUnk1B4;                   // +0x1B4
 };
 
 }  // namespace Event

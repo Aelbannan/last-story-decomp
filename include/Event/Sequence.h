@@ -57,6 +57,11 @@ private:
 // The members follow the constructor 0x8053D0F8 and the destructor; sizeof 0x2C0.
 class Sequence : public atn::Task, public Node {
 public:
+    // Point of a path, sizeof 0x10.
+    struct Point {
+        atn::Vector3 mPosition;  // +0x00
+        int mUnk0C;              // +0x0C
+    };
     // Element of +0x154, sizeof 0x84. The members follow the destructor (0x8053DE6C); the name is not known.
     struct Unk154 {
         int mUnk00[2];        // +0x00
@@ -64,12 +69,14 @@ public:
         int mUnk14;           // +0x14
         int mUnk18;           // +0x18
         std::string mUnk1C;   // +0x1C
-        std::vector<int> mUnk28;  // +0x28
+        std::vector<Point> mUnk28;  // +0x28
         int mUnk34[8];        // +0x34
         std::vector<int> mUnk54;  // +0x54
         std::vector<int> mUnk60;  // +0x60
         std::vector<int> mUnk6C;  // +0x6C
         std::vector<int> mUnk78;  // +0x78
+
+        int GetUnk14() const { return mUnk14; }
     };
     // Element of +0x184, sizeof 0x24. The members follow the destructor (0x8053E58C); the name is not known.
     struct Unk184 {
@@ -114,6 +121,8 @@ public:
         }
         return 0;
     }
+    DataManager<Actor>& fn_80551D24() { return mActors; }  // weak at 0x80551D24
+    float fn_80541CF4(float angle) const { return angle + mUnkB4; }  // weak at 0x80541CF4: into the world
     atn::SoundHandle* GetEnvSound(unsigned int index) { return index <= 3 ? &mEnvSounds[index] : 0; }
 
     int mUnk50;                                  // +0x050

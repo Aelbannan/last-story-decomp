@@ -26,6 +26,10 @@ inline void Vector3::fn_80011410(const Matrix3x4& matrix) {
     PSMTXMultVec(matrix.m, (const Vec*)this, (Vec*)this);
 }
 
+inline void Matrix3x4::fn_80551E98() {
+    PSMTXTranspose(m, m);
+}
+
 inline Matrix3x4 ScaleMatrix(const Vector3& scale) {
     Matrix3x4 result;
     PSMTXScale(result.m, scale.x, scale.y, scale.z);
@@ -287,6 +291,13 @@ inline float DegreeToRadian(float degree) {  // 0x801125F8
 }
 
 }  // namespace math
+
+// Weak at 0x80243EF8: turns the degrees of a rotation into radians.
+inline void fn_80243EF8(Vector3& rotation) {
+    rotation.x = math::DegreeToRadian(rotation.x);
+    rotation.y = math::DegreeToRadian(rotation.y);
+    rotation.z = math::DegreeToRadian(rotation.z);
+}
 
 // Brings an angle into -pi..pi. Inlined in 0x80196548, also out of line at 0x800133B0.
 inline float NormalizeAngle(float angle) {

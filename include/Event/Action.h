@@ -24,6 +24,8 @@ public:
     Cut* mCut;   // +0x08
     int mUnk0C;  // +0x0C
     int mUnk10;  // +0x10
+
+    int fn_80224618() const { return mUnk10; }  // weak at 0x80224618
 };
 
 // One command of an event sequence, sizeof 0x40 (allocated at 0x8053A514, constructor 0x8053770C).
@@ -34,10 +36,19 @@ public:
     struct Param {
         Param() : mType(40), mInt(0) {}
 
+        // Weak functions with the same code, one for each kind of value. The names are unknown.
+        int fn_80551D2C() const { return mInt; }           // a selection
+        int fn_80551D70() const { return mInt; }           // number of an actor
+        unsigned int fn_80551D8C() const { return mInt; }  // CRC of the name of a node
+        int fn_80552028() const { return mInt; }           // number of a path
+        int fn_80224610() const { return mInt; }           // a flag
+        int fn_802245B8() const { return mInt; }           // number of a motion
+
         int mType;  // +0x00
         union {
             int mInt;      // +0x04
             float mFloat;  // +0x04
+            short mShort[2];  // +0x04
         };
     };
 
@@ -90,6 +101,10 @@ public:
     Param* GetParam(int index) {
         return HasParam(index) ? &mParams[index] : 0;
     }
+    // The same out of line, for large functions.
+    Param* fn_80551D34(int index) {
+        return HasParam(index) ? &mParams[index] : 0;
+    }
     int GetParamInt(int index) { return GetParam(index)->mInt; }
     float GetParamFloat(int index) { return GetParam(index)->mFloat; }
     void SetParam(int index, int type, float value) {
@@ -98,6 +113,7 @@ public:
         param->mFloat = value;
     }
     int fn_8000D3A4() const { return mEndFrame - mStartFrame; }
+    int fn_80223EB8() const { return mFadeIn; }  // weak at 0x80223EB8
 
 private:
     void fn_805377F4(int type, int index);

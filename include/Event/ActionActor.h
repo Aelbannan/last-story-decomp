@@ -4,6 +4,7 @@
 #define EVENT_ACTIONACTOR_H
 
 #include "Event/ActionProcessor.h"
+#include "Event/Actor.h"
 
 namespace Event {
 
@@ -53,6 +54,10 @@ class ActionActorSetting : public ActionProcessor, public atn::SingletonNoStatic
 public:
     virtual int vfunc0(Action* action);
     virtual int vfunc1(Action* action, int mode);
+
+private:
+    int fn_80557E04(int player, const char* name);
+    void fn_80557F88(Actor* actor, int hair, int earring, int waistcloth, int bust);
 };
 
 class ActionActorWind : public ActionProcessor, public atn::SingletonNoStatic<ActionActorWind> {

@@ -71,6 +71,10 @@ public:
         m[2][3] = 0.0f;
     }
 
+    // Weak functions in ActionActor.cpp, names unknown. The body of the first is in atn/MatrixUtil.h.
+    void fn_80551E98();                                                                  // transposes it
+    Vector3 fn_80551DE0() const { return Vector3(m[2][0], m[2][1], m[2][2]); }  // 0x80551DE0: the last row
+
     float m[3][4];  // +0x00
 };
 

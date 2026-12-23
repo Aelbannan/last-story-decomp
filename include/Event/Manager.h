@@ -115,6 +115,13 @@ public:
     void fn_8048D3A4(int index);  // frees an element of mUnk23A0
     void fn_8048DE54(int index);  // frees an element of mUnk2394
 
+    // Curves that move something from 0 to 1.
+    int fn_8048B3B8(int id);               // 0x8048B3B8: starts to use the curve and returns its number
+    float fn_8048BD04(int id, float rate);  // 0x8048BD04: value of the curve
+    void fn_8048C884(int id);              // 0x8048C884: stops to use it
+
+    static Manager* GetInstance() { return s_Instance; }  // weak at 0x8000DB1C
+
     static Manager* s_Instance;  // 0x8087F540
 
     void SetActiveCamera(int index) { mActiveCamera = index < 0 ? 0 : index; }

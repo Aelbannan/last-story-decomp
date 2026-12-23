@@ -104,9 +104,9 @@ void Actor::vfunc0() {
         fn_8000E7B8(this, owner, id);
         break;
     }
-    mUnkB8 = 0;
-    mUnkBC = 0;
-    mUnkC0 = 0;
+    mMotionActions[0] = 0;
+    mMotionActions[1] = 0;
+    mMotionActions[2] = 0;
 }
 
 CommonOwner* Actor::GetChara() {

@@ -105,6 +105,11 @@ public:
     float z;  // +0x08
 };
 
+// Out of line at 0x803FAE8C.
+inline Vector3 operator*(float scale, const Vector3& v) {
+    return v * scale;
+}
+
 }  // namespace atn
 
 #endif  // ATN_VECTOR3_H

@@ -163,8 +163,8 @@ int PoseData::check() const {
 
 void PoseData::fn_80204230() {
     if (mField1C == 0) {
-        mField1C = new (MEMORY_TAG_4, "", "", 0) atn::SimpleVector<PoseElement>;
-        atn::SimpleVector<PoseElement> elements;
+        mField1C = new (MEMORY_TAG_4, "", "", 0) atn::SimpleVector<Actor::NodeVar>;
+        atn::SimpleVector<Actor::NodeVar> elements;
         unsigned int size = mPose->GetSize();
         fn_8008A00C(&elements, mPose->GetBuffer(), size);
         *mField1C = elements;

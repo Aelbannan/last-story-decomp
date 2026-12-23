@@ -24,6 +24,13 @@ template <typename T>
 class SimpleVector : public SimpleVectorBase {
 public:
     SimpleVector() : mData(0) {}
+    // Inlined at 0x805553D8.
+    SimpleVector(const SimpleVector& other) : mData(0) {
+        resize(other.size());
+        for (unsigned int i = 0; i < mSize; i++) {
+            mData[i] = other[i];
+        }
+    }
     ~SimpleVector() {
         if (mData != 0) {
             delete[] mData;

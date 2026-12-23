@@ -4,7 +4,7 @@
 #include "atn/ModelBase.h"
 #include "revolution/MTX.h"
 
-extern "C" const atn::Vector3 lbl_807C7030;
+extern const atn::Vector3 lbl_807C7030;
 
 // Description of one type of action, sizeof 0x28 (table 0x80775208). The name is not known.
 struct ActionType {
