@@ -1276,11 +1276,11 @@ void Inventory::fn_8044D028() {
     mUnk601C.clear();
 }
 
-Inventory::Unk8450::Unk00C* Inventory::fn_8044D034(int index) {
+CostumeEditParam* Inventory::GetProtectorEditParam(int index) {
     if (index < 0 || 28 <= index) {
         return 0;
     }
-    return &mUnk8450[index].mUnk00C;
+    return &mUnk8450[index].mParam;
 }
 
 void Inventory::fn_8044D060(int slot, int number, int a, int charaId) {

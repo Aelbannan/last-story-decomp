@@ -8,6 +8,8 @@ namespace Event {
 
 class MotionData : public CommonData {
 public:
+    MotionData(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), mMotion(0) {}
+
     virtual void load();
     virtual void release();
     virtual int check() const;

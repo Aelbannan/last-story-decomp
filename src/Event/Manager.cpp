@@ -114,7 +114,7 @@ int fn_803EB038(GameVoice* voice, const char* name, int);
 Event::Cut* fn_8047B768(const Event::Sequence* sequence, const Event::Cut* cut);  // the cut after it
 int fn_8047BBBC(const Event::Sequence* sequence, const Event::Cut* cut);          // its length in frames
 Event::Action* fn_8047BFF4(Event::Sequence* sequence);                            // its first ActionMultiAudio
-Unk8048A264* fn_80543064(Event::Sequence* sequence, int id);
+Event::Sequence::BezierCurve* fn_80543064(Event::Sequence* sequence, int id);
 Event::Sequence* fn_8053E870(Event::SequenceRoot* parent);
 void fn_8053E8CC(Event::Sequence* sequence, int state);
 void fn_8053F6F0(Event::Sequence* sequence);
@@ -1966,14 +1966,14 @@ void Manager::CreateVoiceList(const Sequence* sequence) {
     const Cut* cut = sequence->FindCut(sequence->mUnk94);
     int start = 0;
     while (cut != 0) {
-        for (int i = 0; i < cut->GetChannelCount(); i++) {
-            Channel* channel = cut->GetChannel(i);
-            if (channel->mUnk14 != 0 && channel->mUnk0C == 1) {
-                for (int j = 0; j < channel->GetSectionCount(); j++) {
-                    Section* section = channel->GetSection(j);
-                    if (section->mUnk10 != 0 && section->mUnk0C == 5 && section->GetActionCount() > 0) {
-                        for (int k = 0; k < section->GetActionCount(); k++) {
-                            Action* action = section->GetAction(k);
+        for (int i = 0; i < cut->GetSectionCount(); i++) {
+            Section* section = cut->GetSection(i);
+            if (section->mUnk14 != 0 && section->mUnk0C == 1) {
+                for (int j = 0; j < section->GetChannelCount(); j++) {
+                    Channel* channel = section->GetChannel(j);
+                    if (channel->mUnk10 != 0 && channel->mUnk0C == 5 && channel->GetActionCount() > 0) {
+                        for (int k = 0; k < channel->GetActionCount(); k++) {
+                            Action* action = channel->GetAction(k);
                             const StringData* name = sequence->mSounds.Find(action->GetParamInt(0));
                             if (name == 0 || name->GetName().size() == 0) {
                                 continue;
@@ -2112,7 +2112,7 @@ void Manager::MoveCurve::fn_80489D08(int type) {
         break;
     default:
         if (type >= 8) {
-            mPoints = new (MEMORY_TAG_1, "", "", 0) Unk8048A264;
+            mPoints = new (MEMORY_TAG_1, "", "", 0) Event::Sequence::BezierCurve;
         }
         break;
     }
@@ -2128,7 +2128,7 @@ void Manager::MoveCurve::fn_80489D08(int type) {
     } else if (mPoints != 0) {
         Sequence* sequence;
         if (Manager::GetInstance() != 0 && (sequence = Manager::GetInstance()->fn_80112F54()) != 0) {
-            Unk8048A264* source = fn_80543064(sequence, type - 8);
+            Event::Sequence::BezierCurve* source = fn_80543064(sequence, type - 8);
             if (source != 0) {
                 std::vector<atn::Vector3> points;
                 for (int i = 0; i < source->GetCount(); i++) {

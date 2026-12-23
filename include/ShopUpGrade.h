@@ -41,7 +41,7 @@ public:
     // Equipment that loads after an upgrade, sizeof 0xC.
     struct Loading {
         int mType;                      // +0x00, 0: mProtector, 1: the weapons of mChara
-        CharaTask::Unk680* mProtector;  // +0x04
+        Protector* mProtector;          // +0x04
         CharaTask* mChara;              // +0x08
     };
 

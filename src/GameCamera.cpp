@@ -6,7 +6,7 @@
 #include "BattleTask.h"
 #include "CharaTask.h"
 #include "ChaseManager.h"
-#include "CharaTaskUnk680.h"
+#include "Protector.h"
 #include "Config.h"
 #include "GameScene.h"
 #include "GameTask.h"

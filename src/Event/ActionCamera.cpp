@@ -18,7 +18,7 @@ namespace Event {
 
 int ActionCameraMode::vfunc0(Action* action) {
     Sequence* sequence = action->fn_805381CC();
-    Channel* channel = action->fn_805381A4();
+    Section* section = action->fn_805381A4();
     float frame = sequence->mUnk198;
     int start = action->mStartFrame;
     int type = action->GetParamInt(0);
@@ -28,13 +28,13 @@ int ActionCameraMode::vfunc0(Action* action) {
         if (length <= 0) {
             return 0;
         }
-        fn_801129C0(&Manager::s_Instance->mCameras[channel->mUnk10], (frame - start) / length);
+        fn_801129C0(&Manager::s_Instance->mCameras[section->mUnk10], (frame - start) / length);
     } else if (type == 4) {
         length = action->mEndFrame - start;
         if (length <= 0) {
             return 0;
         }
-        fn_801129C0(&Manager::s_Instance->mCameras[channel->mUnk10], (frame - start) / length);
+        fn_801129C0(&Manager::s_Instance->mCameras[section->mUnk10], (frame - start) / length);
     }
     return 0;
 }
@@ -43,7 +43,7 @@ int ActionCameraShake::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
         Manager::s_Instance->fn_80481818();
-        Channel* channel = action->fn_805381A4();
+        Section* section = action->fn_805381A4();
         action->fn_805381CC();
         atn::Vector3 position;
         position.x = action->GetParamFloat(0);
@@ -55,13 +55,13 @@ int ActionCameraShake::vfunc1(Action* action, int mode) {
         rotation.y = action->GetParamFloat(5);
         rotation.z = action->GetParamFloat(6);
         float param7 = action->GetParamFloat(7);
-        fn_8011462C(&Manager::s_Instance->mCameras[channel->mUnk10], 1, position, rotation, param3, param7);
+        fn_8011462C(&Manager::s_Instance->mCameras[section->mUnk10], 1, position, rotation, param3, param7);
         break;
     }
     case MODE_END:
     case MODE_STOP: {
-        Channel* channel = action->fn_805381A4();
-        fn_8011462C(&Manager::s_Instance->mCameras[channel->mUnk10], 0, lbl_807C7030, lbl_807C7030, 0.0f, 0.0f);
+        Section* section = action->fn_805381A4();
+        fn_8011462C(&Manager::s_Instance->mCameras[section->mUnk10], 0, lbl_807C7030, lbl_807C7030, 0.0f, 0.0f);
         break;
     }
     }
@@ -71,16 +71,16 @@ int ActionCameraShake::vfunc1(Action* action, int mode) {
 int ActionCameraSetting::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
         Manager::s_Instance->fn_80481818();
-        Channel* channel = action->fn_805381A4();
+        Section* section = action->fn_805381A4();
         if (action->GetParamInt(0) != 0) {
-            fn_80112840(&Manager::s_Instance->mCameras[channel->mUnk10]);
+            fn_80112840(&Manager::s_Instance->mCameras[section->mUnk10]);
         }
     }
     return 0;
 }
 
 int ActionCameraSetting::vfunc0(Action* action) {
-    Channel* channel = action->fn_805381A4();
+    Section* section = action->fn_805381A4();
     Sequence* sequence = action->fn_805381CC();
     float frame = sequence->mUnk198;
     float remaining = action->mStartFrame + action->mFadeIn - frame;
@@ -93,7 +93,7 @@ int ActionCameraSetting::vfunc0(Action* action) {
     } else {
         rate = 1.0f;
     }
-    Camera* camera = &Manager::s_Instance->mCameras[channel->mUnk10];
+    Camera* camera = &Manager::s_Instance->mCameras[section->mUnk10];
     float angle = action->GetParamFloat(1);
     if (0.0f != angle) {
         float current = camera->mAngleOfView;
@@ -129,17 +129,17 @@ static FocusType sFocusTypes[5] = {
 int ActionCameraFocus::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
         Manager::s_Instance->fn_80481818();
-        Channel* channel = action->fn_805381A4();
+        Section* section = action->fn_805381A4();
         if (action->GetParamInt(0) != 0) {
             float param1 = action->GetParamFloat(1);
             float param2 = action->GetParamFloat(2);
             float param3 = action->GetParamFloat(3);
             float param4 = action->GetParamFloat(4);
             int type = action->GetParamInt(5);
-            fn_8011447C(&Manager::s_Instance->mCameras[channel->mUnk10], action->mFadeIn, action->GetParamInt(6), param1,
+            fn_8011447C(&Manager::s_Instance->mCameras[section->mUnk10], action->mFadeIn, action->GetParamInt(6), param1,
                         param2, param3, param4, sFocusTypes[type].mUnk04, sFocusTypes[type].mUnk00);
         } else {
-            fn_80114468(&Manager::s_Instance->mCameras[channel->mUnk10]);
+            fn_80114468(&Manager::s_Instance->mCameras[section->mUnk10]);
         }
     }
     return 0;
@@ -149,16 +149,16 @@ int ActionCameraInertia::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
         Manager::s_Instance->fn_80481818();
-        Channel* channel = action->fn_805381A4();
+        Section* section = action->fn_805381A4();
         float param0 = action->GetParamFloat(0);
         float param1 = action->GetParamFloat(1);
-        fn_80112974(&Manager::s_Instance->mCameras[channel->mUnk10], param0, param1, 1);
+        fn_80112974(&Manager::s_Instance->mCameras[section->mUnk10], param0, param1, 1);
         break;
     }
     case MODE_END:
     case MODE_STOP: {
-        Channel* channel = action->fn_805381A4();
-        fn_80112974(&Manager::s_Instance->mCameras[channel->mUnk10], 1.0f, 1.0f, 0);
+        Section* section = action->fn_805381A4();
+        fn_80112974(&Manager::s_Instance->mCameras[section->mUnk10], 1.0f, 1.0f, 0);
         break;
     }
     }

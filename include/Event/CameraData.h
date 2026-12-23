@@ -8,6 +8,8 @@ namespace Event {
 
 class CameraData : public CommonData {
 public:
+    CameraData(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), mCamera(0) {}
+
     virtual void load();
     virtual void release();
     virtual int check() const;

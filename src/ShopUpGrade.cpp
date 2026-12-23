@@ -7,7 +7,7 @@
 #include <string.h>
 #include <wchar.h>
 
-#include "CharaTaskUnk680.h"
+#include "Protector.h"
 #include "BattleTask.h"
 #include "Config.h"
 #include "GameTask.h"
@@ -415,10 +415,10 @@ void ShopUpGrade::ChangeProtector(int playerType, const EquipParam* armor, int n
     int slot = armor->mCategory + playerType * 4;
     PlayerTask* player = PlayerManager::instance_->fn_8054A340(playerType);
     if (player != 0) {
-        Inventory::Unk8450::Unk00C* color = Inventory::instance_->fn_8044D034(slot);
+        CostumeEditParam* color = Inventory::instance_->GetProtectorEditParam(slot);
         bool hidden = Inventory::instance_->mStatus[playerType].fn_801347C8(armor->mCategory);
-        CharaTask::Unk680* protector = new (MEMORY_TAG_6, "", "", 0)
-            CharaTask::Unk680(armor->mCategory, number, slot, player, color, 0, hidden, 1, 1);
+        Protector* protector = new (MEMORY_TAG_6, "", "", 0)
+            Protector(armor->mCategory, number, slot, player, color, 0, hidden, 1, 1);
         Loading loading;
         loading.mType = 0;
         loading.mProtector = protector;
@@ -647,7 +647,7 @@ void ShopUpGrade::fn_8058CF64() {
         bool isLoading = false;
         for (unsigned int i = 0; i < mUnk260B0.size(); i++) {
             if (mUnk260B0[i].mType == 0) {
-                if (mUnk260B0[i].mProtector->fn_80564060()) {
+                if (mUnk260B0[i].mProtector->IsLoading()) {
                     isLoading = true;
                     break;
                 }
@@ -661,8 +661,8 @@ void ShopUpGrade::fn_8058CF64() {
         if (!isLoading) {
             for (unsigned int i = 0; i < mUnk260B0.size(); i++) {
                 if (mUnk260B0[i].mType == 0) {
-                    mUnk260B0[i].mProtector->fn_80566014();
-                    mUnk260B0[i].mChara->fn_80150178(mUnk260B0[i].mProtector->mKind, mUnk260B0[i].mProtector);
+                    mUnk260B0[i].mProtector->CreateMatrixMap();
+                    mUnk260B0[i].mChara->SetProtector(mUnk260B0[i].mProtector->mKind, mUnk260B0[i].mProtector);
                     mUnk260B0[i].mProtector->fn_805659B8();
                     if (BattleTask::instance_ != 0) {
                         mUnk260B0[i].mChara->mStatus.fn_8013407C();

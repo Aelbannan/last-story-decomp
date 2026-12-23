@@ -6,51 +6,31 @@
 
 extern const atn::Vector3 lbl_807C7030;
 
-// Description of one type of action, sizeof 0x28 (table 0x80775208). The name is not known.
-struct ActionType {
-    // One parameter, sizeof 0x18.
-    struct Param {
-        int mUnk00;            // +0x00
-        unsigned int mId;      // +0x04
-        int mUnk08[4];         // +0x08
-    };
-
-    int mType;           // +0x00
-    int mUnk04[4];       // +0x04
-    int mParamCount;     // +0x14
-    Param* mParams;      // +0x18
-    int mSelector;       // +0x1C: parameter that selects the variant, negative if there is none
-    int mUnk20;          // +0x20
-    Param** mVariants;   // +0x24: descriptions of the parameters from mSelector on
-};
-
-extern "C" ActionType* fn_800081C0(int type);
-
 namespace Event {
 
-Action::Action(Section* section, int index)
-    : mSection(section), mType(0), mStartFrame(0), mEndFrame(0), mFadeIn(0), mFadeOut(0) {
-    fn_805377F4(section->mUnk0C, index);
+Action::Action(Channel* channel, int index)
+    : mChannel(channel), mType(0), mStartFrame(0), mEndFrame(0), mFadeIn(0), mFadeOut(0) {
+    fn_805377F4(channel->mUnk0C, index);
 }
 
-Channel* Action::fn_805381A4() {
-    return mSection->mChannel;
+Section* Action::fn_805381A4() {
+    return mChannel->mSection;
 }
 
-Channel* Action::fn_805381B0() {
-    return mSection->mChannel;
+Section* Action::fn_805381B0() {
+    return mChannel->mSection;
 }
 
 Cut* Action::fn_805381BC() {
-    return mSection->mChannel->mCut;
+    return mChannel->mSection->mCut;
 }
 
 Sequence* Action::fn_805381CC() {
-    return mSection->mChannel->mCut->mSequence;
+    return mChannel->mSection->mCut->mSequence;
 }
 
 Sequence* Action::fn_805381E0() {
-    return mSection->mChannel->mCut->mSequence;
+    return mChannel->mSection->mCut->mSequence;
 }
 
 // Three parameters as a vector.

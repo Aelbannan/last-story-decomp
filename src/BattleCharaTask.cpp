@@ -4,7 +4,7 @@
 #include "Arms.h"
 #include "BattleResult.h"
 #include "BattleTask.h"
-#include "CharaTaskUnk680.h"
+#include "Protector.h"
 #include "Config.h"
 #include "CrossbowMenuTask.h"
 #include "GameTask.h"

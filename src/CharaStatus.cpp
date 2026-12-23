@@ -3,7 +3,7 @@
 #include "AIManager.h"
 #include "Arms.h"
 #include "BattleTask.h"
-#include "CharaTaskUnk680.h"
+#include "Protector.h"
 #include "CharaTask.h"
 #include "Config.h"
 #include "GameTask.h"
@@ -183,7 +183,7 @@ void CharaStatus::CalcBaseParam() {
     }
     if (!IsMode0Or1()) {
         for (int i = 0; i < 5; i++) {
-            const CharaTask::Unk680* equipment = mOwner->mUnk680[i];
+            const Protector* equipment = mOwner->mUnk680[i];
             if (equipment != 0) {
                 fn_8012D628(&mUnkE8, equipment->mParam);
             }

@@ -2475,7 +2475,7 @@ Event/ActionMisc.cpp:
 	.sbss       start:0x8087F988 end:0x8087F990
 	.sdata2     start:0x80887EB0 end:0x80887F30
 
-unk/unk_805634D4.cpp:
+Protector.cpp:
 	.text       start:0x805634D4 end:0x80566424
 	.rodata     start:0x8075FB48 end:0x8075FCA0
 	.data       start:0x80795660 end:0x807956B8
@@ -2517,6 +2517,7 @@ unk/unk_80576034.cpp:
 unk/unk_805763FC.cpp:
 	.text       start:0x805763FC end:0x8057E840
 	.rodata     start:0x80760DE8 end:0x80761050
+	.sbss       start:0x8087F9B8 end:0x8087F9C0
 	.sdata2     start:0x80888088 end:0x80888098
 
 unk/unk_8057E840.cpp:

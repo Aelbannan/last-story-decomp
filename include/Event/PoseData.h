@@ -10,6 +10,8 @@ namespace Event {
 
 class PoseData : public CommonData {
 public:
+    PoseData(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), mPose(0), mField1C(0) {}
+
     virtual void load();
     virtual void release();
     virtual int check() const;

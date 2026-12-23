@@ -15,42 +15,46 @@ class SoundCore;
 namespace Event {
 
 class Action;
-class Channel;
+class Section;
 class Cut;
 class Sequence;
 
-// Owner of actions, inside a Channel.
-class Section : public Node {
+// Owner of actions, inside a Section.
+class Channel : public Node {
 public:
-    // Inlined everywhere, like the ones of Channel and Cut; the names are descriptive.
+    // Inlined everywhere, like the ones of Section and Cut; the names are descriptive.
     int GetActionCount() const { return mActions.size(); }
     Action* GetAction(int index) const { return HasAction(index) ? mActions[index].get() : 0; }
     bool HasAction(int index) const { return index >= 0 && index < (int)mActions.size(); }
 
-    Channel* mChannel;                                 // +0x08
+    Section* mSection;                                 // +0x08
     int mUnk0C;                                        // +0x0C: type of the actions
     int mUnk10;                                        // +0x10: 0 if the actions are not run
     std::vector<boost::shared_ptr<Action> > mActions;  // +0x14
 };
 
 // Part of a Cut. The class name is in the RTTI; mUnk10 names the actor or the camera its actions work on.
-class Channel : public Node {
+class Section : public Node {
 public:
-    int GetSectionCount() const { return mSections.size(); }
-    Section* GetSection(int index) const { return HasSection(index) ? mSections[index].get() : 0; }
-    bool HasSection(int index) const { return index >= 0 && index < (int)mSections.size(); }
+    int GetChannelCount() const { return mChannels.size(); }
+    Channel* GetChannel(int index) const { return HasChannel(index) ? mChannels[index].get() : 0; }
+    bool HasChannel(int index) const { return index >= 0 && index < (int)mChannels.size(); }
 
     Cut* mCut;                                           // +0x08
     int mUnk0C;                                          // +0x0C
     int mUnk10;                                          // +0x10
-    int mUnk14;                                          // +0x14: 0 if the sections are not run
-    std::vector<boost::shared_ptr<Section> > mSections;  // +0x18
+    int mUnk14;                                          // +0x14: 0 if the channels are not run
+    std::vector<boost::shared_ptr<Channel> > mChannels;  // +0x18
 
     int fn_80224618() const { return mUnk10; }  // weak at 0x80224618
+    int GetChannelNum() const { return mChannels.size(); }
+    Channel* GetChannel(int index) {
+        return index >= 0 && index < (int)mChannels.size() ? mChannels[index].get() : 0;
+    }
 };
 
 // One command of an event sequence, sizeof 0x40 (allocated at 0x8053A514, constructor 0x8053770C).
-// The chain of owners is Section, Channel, Cut, Sequence.
+// The chain of owners is Channel, Section, Cut, Sequence.
 class Action : public Node {
 public:
     // Type of a parameter: the constructor of an empty one sets 40.
@@ -94,12 +98,12 @@ public:
         CheckState mCheck;
     };
 
-    Action(Section* section, int index);
+    Action(Channel* channel, int index);
     virtual ~Action();
     virtual void vfunc1(int index, int value);
 
-    Channel* fn_805381A4();
-    Channel* fn_805381B0();
+    Section* fn_805381A4();
+    Section* fn_805381B0();
     Cut* fn_805381BC();
     Sequence* fn_805381CC();
     Sequence* fn_805381E0();
@@ -140,7 +144,7 @@ private:
     void fn_805377F4(int type, int index);
 
 public:
-    Section* mSection;                     // +0x08
+    Channel* mChannel;                     // +0x08
     int mType;                             // +0x0C: key of the table that 0x800081C0 searches
     int mStartFrame;                       // +0x10
     int mEndFrame;                         // +0x14
@@ -153,5 +157,25 @@ public:
 };
 
 }  // namespace Event
+
+// Description of one type of action, sizeof 0x28 (table 0x80775208). The name is not known.
+struct ActionType {
+    // One parameter, sizeof 0x18.
+    struct Param {
+        int mUnk00;            // +0x00
+        unsigned int mId;      // +0x04
+        int mUnk08[4];         // +0x08
+    };
+
+    int mType;           // +0x00
+    int mUnk04[4];       // +0x04
+    int mParamCount;     // +0x14
+    Param* mParams;      // +0x18
+    int mSelector;       // +0x1C: parameter that selects the variant, negative if there is none
+    int mUnk20;          // +0x20
+    Param** mVariants;   // +0x24: descriptions of the parameters from mSelector on
+};
+
+extern "C" ActionType* fn_800081C0(int type);
 
 #endif  // EVENT_ACTION_H

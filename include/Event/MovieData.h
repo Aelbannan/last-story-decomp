@@ -24,6 +24,8 @@ public:
 
 class MovieData : public CommonData {
 public:
+    MovieData(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), mObject(0) {}
+
     virtual void load();
     virtual void release();
     virtual int check() const;

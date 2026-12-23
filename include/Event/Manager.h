@@ -5,7 +5,7 @@
 #include "Event/Actor.h"
 #include "Unk800C16C0.h"
 #include "Event/Path.h"
-#include "Unk8048A264.h"
+#include "Event/Sequence.h"
 #include "atn/Bgm.h"
 #include "atn/Camera.h"
 #include "atn/Curve.h"
@@ -92,7 +92,7 @@ public:
         int mId;               // +0x00
         atn::Curve* mCurve;    // +0x04: speed
         atn::Curve* mCurve2;   // +0x08: added to it
-        Unk8048A264* mPoints;  // +0x0C: used without mCurve
+        Event::Sequence::BezierCurve* mPoints;  // +0x0C: used without mCurve
     };
 
     // Values of a scene, sizeof 0x190. The name is in LastWorld_tools.rso.

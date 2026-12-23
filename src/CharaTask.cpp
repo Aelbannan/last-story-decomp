@@ -8,12 +8,12 @@
 #include <string.h>
 #include <wchar.h>
 
-#include "CharaTaskUnk680.h"
+#include "Protector.h"
 #include "AIManager.h"
 #include "Arms.h"
 #include "BattleCharaTask.h"
 #include "BattleTask.h"
-#include "CharaTaskUnk680.h"
+#include "Protector.h"
 #include "ChaseManager.h"
 #include "ChaserNpc.h"
 #include "ColliAttrManager.h"
@@ -46,6 +46,7 @@
 #include "TacView.h"
 #include "TownTask.h"
 #include "Event/Manager.h"
+#include "MP/ArmorInfo.h"
 #include "MP/Manager2.h"
 #include "atn/ColliUtil.h"
 #include "atn/Csv.h"
@@ -153,20 +154,6 @@ struct DamageEvent {
     unsigned int mFlags;      // +0x20
 };
 
-namespace MP {
-
-// Piece of armor of a player, sizeof 0x314 (0x804EB654). The name is descriptive.
-struct ArmorInfo {
-    int mNumber;                      // +0x000, EquipParam::mNumber, or -1
-    unsigned short mUnk004_8000 : 1;  // +0x004, has it colours
-    unsigned short mUnk004_4000 : 1;
-    unsigned short mUnk004_Rest : 14;
-    unsigned char mUnk006[0x46];      // +0x006, unknown
-    Inventory::Unk8450::Unk00C mUnk04C;  // +0x04C, colours
-};
-
-}  // namespace MP
-
 extern const atn::Matrix3x4 lbl_807C7060;  // identity
 
 static const char* const sSoundNames[10] = {
@@ -224,7 +211,6 @@ void fn_8023A098(atn::EffectManager* manager, const atn::Task* owner, int group,
 void fn_8011D424(CharaFaceControl* face, atn::Model* model);
 int fn_8020EE8C(const char* text);                                 // category of a piece of equipment
 void fn_80211940(const db::Item* item, int level);                 // creates the upgraded record of an item
-const MP::ArmorInfo* fn_804EB654(MP::Manager2* manager, const CharaTask* chara, int kind);  // 0 if there is none
 int fn_804EB754(MP::Manager2* manager, const CharaTask* chara, int index);
 bool fn_802092C0(char* path, const char* name);                     // path of the .chr file, false without a name
 const VoiceTable* fn_8021FC00(const char* name);                   // 0 if there is none
@@ -420,7 +406,7 @@ int CharaTask::IsLoading() {
             if (mParam != 0) {
                 for (int i = 0; i < 5; i++) {
                     if (mParam->mUnk108[i] > 0) {
-                        fn_8014FF9C(i, mParam->mUnk108[i], 0);
+                        EquipProtector(i, mParam->mUnk108[i], 0);
                     }
                 }
                 for (int i = 0; i < 4; i++) {
@@ -445,8 +431,8 @@ int CharaTask::IsLoading() {
             }
             int loadingParts = 0;
             for (unsigned int i = 0; i < 8; i++) {
-                Unk680*& part = mUnk680[i];
-                if (part != 0 && part->fn_80564060()) {
+                Protector*& part = mUnk680[i];
+                if (part != 0 && part->IsLoading()) {
                     loadingParts = 1;
                 }
             }
@@ -475,9 +461,9 @@ int CharaTask::IsLoading() {
                 mModel.fn_801368A8();
             }
             for (unsigned int i = 0; i < 8; i++) {
-                Unk680*& part = mUnk680[i];
+                Protector*& part = mUnk680[i];
                 if (part != 0) {
-                    part->fn_80566014();
+                    part->CreateMatrixMap();
                 }
             }
             fn_80137FC0();
@@ -527,7 +513,7 @@ int CharaTask::IsLoading() {
             if (mModel.mUnk20F_20) {
                 mModel.mUnk20F_10 = 1;
                 for (unsigned int i = 0; i < 8; i++) {
-                    Unk680*& part = mUnk680[i];
+                    Protector*& part = mUnk680[i];
                     if (part != 0) {
                         part->fn_805663FC();
                     }
@@ -679,12 +665,12 @@ void CharaTask::fn_801371AC() {
                     const CharaStatus& status = Inventory::instance_->mStatus[db::GetPlayerTypeFromCharaId(mCharaId)];
                     flag = (status.mUnk230 & (1 << kind)) == (1 << kind);
                 }
-                fn_8014FF9C(kind, Inventory::instance_->fn_8044D208(kind, mCharaId), flag);
+                EquipProtector(kind, Inventory::instance_->fn_8044D208(kind, mCharaId), flag);
             } else {
-                Unk680* parts = new (MEMORY_TAG_0, "", "", 0) Unk680(kind, -1, 0, this, 0, 0, 0, 1, 1);
+                Protector* parts = new (MEMORY_TAG_0, "", "", 0) Protector(kind, -1, 0, this, 0, 0, 0, 1, 1);
                 std::string name(model.c_str());
-                parts->fn_80563A20(name.c_str());
-                fn_80150178(kind, parts);
+                parts->LoadRequest(name.c_str());
+                SetProtector(kind, parts);
             }
         }
     } while (csv.NextLine());
@@ -3105,7 +3091,7 @@ void CharaTask::fn_80144F4C(float top, float bottom, int a, const atn::Texture* 
     param.mUnk04 = b;
     fn_80095F10(&mModel, &param);
     for (unsigned int i = 0; i < 8; i++) {
-        Unk680*& part = mUnk680[i];
+        Protector*& part = mUnk680[i];
         if (part != 0) {
             fn_80095F10(&part->mModel, &param);
         }
@@ -3238,7 +3224,7 @@ void CharaTask::Update() {
         if (mModel.GetUnk20F_20()) {
             mModel.mUnk20F_10 = 1;
             for (unsigned int i = 0; i < 8; i++) {
-                Unk680*& part = mUnk680[i];
+                Protector*& part = mUnk680[i];
                 if (part != 0) {
                     part->fn_805663FC();
                 }
@@ -3248,7 +3234,7 @@ void CharaTask::Update() {
         if (mModel.GetUnk20F_20()) {
             mModel.mUnk20F_10 = 0;
             for (unsigned int i = 0; i < 8; i++) {
-                Unk680*& part = mUnk680[i];
+                Protector*& part = mUnk680[i];
                 if (part != 0) {
                     part->fn_8056640C();
                 }
@@ -3286,7 +3272,7 @@ void CharaTask::Update() {
     } else {
         mModel.mAttributes &= ~0x80000;
         for (unsigned int i = 0; i < 8; i++) {
-            Unk680* part = mUnk680[i];
+            Protector* part = mUnk680[i];
             if (part != 0) {
                 part->mModel.mAttributes &= ~0x80000;
             }
@@ -3653,7 +3639,7 @@ void CharaTask::fn_80147A18(int a) {
         }
     }
     for (unsigned int i = 0; i < 8; i++) {
-        Unk680*& part = mUnk680[i];
+        Protector*& part = mUnk680[i];
         if (part != 0) {
             fn_80094E2C(&part->mModel, a);
         }
@@ -3843,7 +3829,7 @@ void CharaTask::fn_80148B38(float a) {
         }
     }
     for (unsigned int i = 0; i < 8; i++) {
-        Unk680*& part = mUnk680[i];
+        Protector*& part = mUnk680[i];
         if (part != 0) {
             part->fn_80565B9C();
         }
@@ -4201,7 +4187,7 @@ void CharaTask::DrawRegister() {
                 }
             }
             for (unsigned int i = 0; i < 8; i++) {
-                Unk680*& part = mUnk680[i];
+                Protector*& part = mUnk680[i];
                 if (part != 0 && IsPartVisible(i)) {
                     part->mModel.mAttributes |= 0x400;
                 }
@@ -4220,7 +4206,7 @@ void CharaTask::DrawRegister() {
                 }
             }
             for (unsigned int i = 0; i < 8; i++) {
-                Unk680*& part = mUnk680[i];
+                Protector*& part = mUnk680[i];
                 if (part != 0 && IsPartVisible(i)) {
                     part->mModel.mAttributes &= ~0x400;
                 }
@@ -4287,7 +4273,7 @@ void CharaTask::DrawRegister() {
 
     int shield = !HasUnk1208() && !(108 <= mModel.GetMotionNo(0) && mModel.GetMotionNo(0) <= 112) && !fn_8014FCE8();
     for (unsigned int i = 0; i < 8; i++) {
-        Unk680*& part = mUnk680[i];
+        Protector*& part = mUnk680[i];
         if (part != 0 && IsPartVisible(i)) {
             if (part->mKind == 4 && mStatus.fn_8013A16C(0x80000)) {
                 continue;
@@ -5313,43 +5299,43 @@ void CharaTask::fn_8014FD30() {
 }
 
 // 0x8014FF9C
-void CharaTask::fn_8014FF9C(int kind, int number, int a) {
+void CharaTask::EquipProtector(int kind, int number, int a) {
     if (mUnk680[kind] != 0) {
         delete mUnk680[kind];
         mUnk680[kind] = 0;
     }
-    const Inventory::Unk8450::Unk00C* color = 0;
+    CostumeEditParam* color = 0;
     int colorNo = 0;
     if (kind < 4) {
         if (lbl_8087F610 != 0) {
             int player = db::GetPlayerTypeFromCharaId(mCharaId);
             if (0 <= player && player < 7 && fn_804EB654(lbl_8087F610, this, kind) != 0) {
-                const MP::ArmorInfo* info = fn_804EB654(lbl_8087F610, this, kind);
+                MP::ArmorInfo* info = fn_804EB654(lbl_8087F610, this, kind);
                 number = info->mNumber;
                 if (number >= 1000 && db::GetEquipParam(kind, number) == 0) {
                     fn_80211940(db::GetItem(db::GetItemIdByArmor(db::GetEquipParam(kind, number % 1000))), number / 1000);
                 }
                 colorNo = 0;
                 if (info->mUnk004_8000) {
-                    color = &info->mUnk04C;
+                    color = &info->mParam;
                     a = info->mUnk004_4000;
                 }
             }
         } else if (Inventory::instance_ != 0) {
             colorNo = Inventory::instance_->fn_8044D1A4(kind, mCharaId);
             if (colorNo >= 0) {
-                color = Inventory::instance_->fn_8044D034(colorNo);
+                color = Inventory::instance_->GetProtectorEditParam(colorNo);
             }
         }
     }
-    mUnk680[kind] = new (MEMORY_TAG_0, "", "", 0) Unk680(kind, number, colorNo, this, color, 0, a, 1, 1);
+    mUnk680[kind] = new (MEMORY_TAG_0, "", "", 0) Protector(kind, number, colorNo, this, color, 0, a, 1, 1);
     if (kind == 0) {
         fn_8014FD30();
     }
 }
 
 // 0x80150178
-void CharaTask::fn_80150178(int kind, Unk680* a) {
+void CharaTask::SetProtector(int kind, Protector* a) {
     if (mUnk680[kind] != 0) {
         delete mUnk680[kind];
     }
@@ -8042,7 +8028,7 @@ void CharaTask::fn_8016E4C4(int visible) {
         if (mUnk64C != 0) {
             mUnk64C->fn_80044E0C(1);
         }
-        Unk680** a = mUnk680.begin();
+        Protector** a = mUnk680.begin();
         for (unsigned int i = 0; i < 8; i++, a++) {
             if (*a != 0) {
                 (*a)->fn_8056639C(0);
@@ -8090,7 +8076,7 @@ void CharaTask::fn_8016E71C(int visible, int a) {
 
 // 0x8016E800
 void CharaTask::fn_8016E800(int a) {
-    Unk680** p = mUnk680.begin();
+    Protector** p = mUnk680.begin();
     for (unsigned int i = 0; i < 8; i++, p++) {
         if (*p != 0) {
             (*p)->fn_8056639C(a);
@@ -9575,7 +9561,7 @@ void CharaTask::fn_80179AD0(unsigned int attributes, int visible) {
                 mUnk64C->mModel.mAttributes &= ~attributes;
             }
         }
-        Unk680** equipment = mUnk680.begin();
+        Protector** equipment = mUnk680.begin();
         for (int i = 0; i < 8; i++, equipment++) {
             if (*equipment != 0) {
                 (*equipment)->mModel.mAttributes &= ~attributes;
@@ -9592,7 +9578,7 @@ void CharaTask::fn_80179AD0(unsigned int attributes, int visible) {
                 mUnk64C->mModel.mAttributes |= attributes;
             }
         }
-        Unk680** equipment = mUnk680.begin();
+        Protector** equipment = mUnk680.begin();
         for (int i = 0; i < 8; i++, equipment++) {
             if (*equipment != 0) {
                 (*equipment)->mModel.mAttributes |= attributes;

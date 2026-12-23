@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "CharaStatus.h"
+#include "CostumeEditParam.h"
 #include "atn/LH_Binary.h"
 #include "atn/Vector4.h"
 #include "atn/static_vector.h"
@@ -80,37 +81,6 @@ public:
         int mUnk20[8];
     };
 
-    // State of a scene, sizeof 0x2D4.
-    class Unk8450 {
-    public:
-        Unk8450();   // 0x803BB3C0
-        ~Unk8450();  // 0x80119ECC
-
-    private:
-        // sizeof 0x14
-        struct Entry {
-            short mUnk00;  // +0x00, -1
-            short mUnk02;  // +0x02, 0
-            float mUnk04;  // +0x04, -1
-            float mUnk08;  // +0x08, 1
-            float mUnk0C;  // +0x0C, 1
-            float mUnk10;  // +0x10, -1
-        };
-
-    public:
-        // sizeof 0x2C8, 0x8044D034 returns a pointer to it.
-        struct Unk00C {
-            int mUnk000;                  // +0x000, -1
-            Entry mUnk004[32];            // +0x004
-            int mUnk284;                  // +0x284, 0
-            short mUnk288;                // +0x288, 0
-            unsigned char mUnk28A[0x3E];  // +0x28A, not written by the constructor
-        };
-
-        int mUnk000[3];  // +0x000, -1
-        Unk00C mUnk00C;  // +0x00C
-    };
-
     Inventory();  // 0x80442FF4
 
     static void fn_80442F10();  // 0x80442F10: creates instance_
@@ -175,7 +145,7 @@ public:
     void fn_80449ABC(const CharaTask* attacker, int level);  // 0x80449ABC: gives them to the players
 
     void fn_8044D028();                       // 0x8044D028: clears mUnk601C
-    Unk8450::Unk00C* fn_8044D034(int index);  // 0x8044D034: from mUnk8450, 0 if there is none
+    CostumeEditParam* GetProtectorEditParam(int index);  // 0x8044D034: from mUnk8450, 0 if there is none
     // The equipment of a member, by the id of the character or by the number no of the member.
     void fn_8044D060(int slot, int number, int a, int charaId);      // 0x8044D060: sets an armor
     void fn_8044D0DC(int slot, int number, int a, int no);           // 0x8044D0DC: the same
@@ -210,7 +180,7 @@ public:
     int mUnk64A0[19];                             // +0x64A0, 0 to 18
     CharaStatus mStatus[PARTY_MAX];               // +0x64EC
     Equipment mEquipment[PARTY_MAX];              // +0x8290
-    Unk8450 mUnk8450[28];                         // +0x8450
+    CostumeEditParamSet mUnk8450[28];             // +0x8450
     UnkD380 mUnkD380[PARTY_MAX];                  // +0xD380
     UnkD380 mUnkD540[16];                         // +0xD540
     UnkD380 mUnkD940[PARTY_MAX];                  // +0xD940

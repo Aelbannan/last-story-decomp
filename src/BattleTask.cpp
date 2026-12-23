@@ -11,7 +11,7 @@
 #include "Arms.h"
 #include "BattleCharaTask.h"
 #include "CharaTask.h"
-#include "CharaTaskUnk680.h"
+#include "Protector.h"
 #include "Config.h"
 #include "CrossbowMenuTask.h"
 #include "EnemyManager.h"
@@ -5746,7 +5746,7 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
             }
         }
         for (int i = 0; i < 4; i++) {
-            const CharaTask::Unk680* equip = chara->mUnk680[i];
+            const Protector* equip = chara->mUnk680[i];
             if (equip == 0 || equip->mParam == 0) {
                 continue;
             }

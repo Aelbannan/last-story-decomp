@@ -10,6 +10,8 @@ namespace Event {
 
 class EffectData : public CommonData {
 public:
+    EffectData(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), mType(0) { mEfp = 0; }
+
     virtual void load();
     virtual void release();
     virtual int check() const;

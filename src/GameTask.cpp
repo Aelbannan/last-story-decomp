@@ -2018,7 +2018,7 @@ void GameTask::Draw() {
             if (mUnk54E4 == 8) {
                 Event::Sequence* sequence = Event::Manager::s_Instance->mSequence;
                 if (sequence != 0) {
-                    atn::Font::instance_->ConvertUnicode(name, sequence->GetUnk04(), 0x100);
+                    atn::Font::instance_->ConvertUnicode(name, sequence->GetName(), 0x100);
                     if (fn_80541214(sequence) != 0) {
                         atn::swprintf(text, L"Event: %s  cut %d", name, fn_80541214(sequence)->mUnk0C);
                     } else {

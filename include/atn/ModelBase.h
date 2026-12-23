@@ -20,6 +20,8 @@
 #include "boost/function.h"
 #include <boost/scoped_ptr.hpp>
 
+class Unk800C16C0;
+
 namespace atn {
 
 class Material;
@@ -134,6 +136,8 @@ public:
         mScene = scene;
         mAttributes |= 0x10000;
     }
+    // The scene it is drawn in. Inlined in 0x80565F38 and 0x80147240, for example; the name is descriptive.
+    Scene* GetScene() const { return mScene == 0 ? RenderManager::instance_->mScene : mScene; }
     // 0x800902C0: calculates the node matrices; a null matrix keeps mUnk008.mMtx
     void fn_800902C0(const Matrix3x4* matrix, const NodeCallback& callback);
     void fn_80094BD8(int a);                                 // 0x80094BD8: changes the materials, 4 or 1
@@ -211,7 +215,7 @@ public:
     Lod mLod[4];                          // +0x164
     Lod mUnk1C4;                          // +0x1C4
     Scene* mScene;                        // +0x1DC: the RenderManager's scene is used if null
-    int mUnk1E0;                          // +0x1E0: 0
+    Unk800C16C0* mUnk1E0;                 // +0x1E0: 0, result of 0x800C258C (0x80565F38)
     SimpleVector<TextureOverride*> mTextureOverrides; // +0x1E4
     SwapParamPack mSwapParamPack;         // +0x1F0
     Unk200* mUnk200;                      // +0x200

@@ -1,5 +1,7 @@
 #include "Event/Actor.h"
 
+#include "Event/Sequence.h"
+
 #include "atn/Crc.h"
 
 #include "CharaTask.h"
@@ -16,23 +18,23 @@ class Material;
 }
 
 extern "C" {
-Event::ActorPuppeteerView* fn_8000DDA0(Event::CommonOwner* owner, PlayerTask* player);
+Event::ActorPuppeteerView* fn_8000DDA0(Event::Sequence* owner, PlayerTask* player);
 CharaTask* fn_8000DE3C(Event::ActorPuppeteerView* puppeteer);
 atn::Model* fn_8000DD0C(CharaTask* chara);
 unsigned int fn_8000DD98(atn::Material* material);
 void fn_8000DD14(atn::Color* color, const unsigned int* rgba);
-void fn_8000DB24(Event::Actor* actor, Event::CommonOwner* owner, int type, int id);
-void fn_8000E474(Event::Actor* actor, Event::CommonOwner* owner, int type, int id);
+void fn_8000DB24(Event::Actor* actor, Event::Sequence* owner, int type, int id);
+void fn_8000E474(Event::Actor* actor, Event::Sequence* owner, int type, int id);
 void fn_8000E5D0(Event::Actor* actor, int id, int subId);
-void fn_8000E6B0(Event::Actor* actor, Event::CommonOwner* owner, int id);
-void fn_8000E7B8(Event::Actor* actor, Event::CommonOwner* owner, int id);
+void fn_8000E6B0(Event::Actor* actor, Event::Sequence* owner, int id);
+void fn_8000E7B8(Event::Actor* actor, Event::Sequence* owner, int id);
 
 extern char lbl_8072F924[];
 }
 
 namespace Event {
 void Actor::vfunc0() {
-    CommonOwner* owner = GetChara();
+    Sequence* owner = GetChara();
     if (mName.length() == 0 || mName == lbl_8072F924 + 0x39) {
         mState = 6;
         return;
@@ -108,12 +110,12 @@ void Actor::vfunc0() {
     mMotionActions[2] = 0;
 }
 
-CommonOwner* Actor::GetChara() {
+Sequence* Actor::GetChara() {
     return mOwner;
 }
 
 void Actor::vfunc1() {
-    int flag = (mOwner->mFlags >> 26) & 1;
+    int flag = mOwner->mUnk98Bit26;
     switch (mState) {
     case 7:
     case 1:

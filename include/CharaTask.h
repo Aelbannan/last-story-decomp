@@ -43,6 +43,7 @@ class EquipItemData;
 class GameUI;
 class GimmickCommon;
 class Np131LivingArmor;
+class Protector;
 struct SkillEffect;
 
 namespace atn {
@@ -146,7 +147,6 @@ public:
     };
 
     // Types of objects reached only through a pointer; their real names are not known.
-    struct Unk680;   // sizeof 0x43C, one piece of equipment with its model
     struct Unk1394;  // sizeof 0x90
 
     CharaTask(atn::Task* parent, int type, int charaId);
@@ -471,8 +471,8 @@ public:
     void fn_8014F698(int kind, int id, int notify);      // creates mUnk678, and mUnk67C for the other hand
     void fn_8014F960(int notify);                        // drops mUnk678 and mUnk67C
     bool fn_8014FB60();
-    void fn_8014FF9C(int kind, int number, int a);       // creates an element of mUnk680
-    void fn_80150178(int kind, Unk680* a);               // replaces an element of mUnk680
+    void EquipProtector(int kind, int number, int a);    // creates an element of mUnk680
+    void SetProtector(int kind, Protector* protector);   // replaces an element of mUnk680
     int IsLoadingArms();                                 // 0x8014FAD0
     const char* GetCharaIdName() const;                  // 0x8017C904, "ch%04d_%02d" in a static buffer
     // Is mUnk648 a weapon of category 0, 1 or 2 (Arms +0x04).
@@ -770,7 +770,7 @@ public:
     int mUnk674;                            // +0x674, index, initially -1
     Arms* mUnk678;                          // +0x678, owned
     Arms* mUnk67C;                          // +0x67C, owned
-    boost::array<Unk680*, 8> mUnk680;         // +0x680, owned objects (destructor 0x805638C0)
+    boost::array<Protector*, 8> mUnk680;    // +0x680, owned objects (destructor 0x805638C0)
     int mUnk6A0;                            // +0x6A0
     atn::static_vector<EquipItemData*, 4> mProtectors;  // +0x6A4, the PROTECTOR and EQUIP lines (0x801371AC)
     atn::Vector3 mUnk6B8;                   // +0x6B8

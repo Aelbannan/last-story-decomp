@@ -67,10 +67,10 @@ int fn_803EB2A4(GameVoice* voice, const char* name);
 // Messages
 wchar_t* fn_800DC3C8(wchar_t* str, const wchar_t* separators, wchar_t** next);  // wcstok
 void fn_800DBC1C(TextLog* log);
-void fn_80228CA0(Event::DialogHead* head, int channel, const wchar_t* text, int, int, int, int, int, float length,
+void fn_80228CA0(Event::DialogHead* head, int section, const wchar_t* text, int, int, int, int, int, float length,
                  float scale, int line);
-void fn_80228AF4(Event::DialogHead* head, int channel, const Event::Actor* actor, int, int, int length, int);
-void fn_80228AF8(Event::DialogHead* head, int channel, const Event::Actor* actor, int, int, int length, int);
+void fn_80228AF4(Event::DialogHead* head, int section, const Event::Actor* actor, int, int, int length, int);
+void fn_80228AF8(Event::DialogHead* head, int section, const Event::Actor* actor, int, int, int length, int);
 void fn_803E3BE8(GameUI* ui, GameMessage* text, int length, float);
 
 const atn::Matrix3x4* fn_80012AC4(const Event::Actor* actor, unsigned int nodeId);  // 0 is the actor itself
@@ -1147,7 +1147,7 @@ int ActionGameSetting::vfunc1(Action* action, int mode) {
 
 int ActionDialogSpeaker::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
-        Channel* channel = action->fn_805381A4();
+        Section* section = action->fn_805381A4();
         Sequence* sequence = action->fn_805381CC();
         DialogHead* head = sequence->mDialogHead;
         if (head != 0) {
@@ -1159,9 +1159,9 @@ int ActionDialogSpeaker::vfunc1(Action* action, int mode) {
             if (actor != 0) {
                 int param4 = action->GetParamInt(4);
                 if (animated != 0) {
-                    fn_80228AF8(head, channel->mUnk10, actor, param1, param3, action->fn_8000D3A4(), param4);
+                    fn_80228AF8(head, section->mUnk10, actor, param1, param3, action->fn_8000D3A4(), param4);
                 } else {
-                    fn_80228AF4(head, channel->mUnk10, actor, param1, param3, action->fn_8000D3A4(), param4);
+                    fn_80228AF4(head, section->mUnk10, actor, param1, param3, action->fn_8000D3A4(), param4);
                 }
             }
         }
@@ -1171,7 +1171,7 @@ int ActionDialogSpeaker::vfunc1(Action* action, int mode) {
 
 int ActionDialogText::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
-        Channel* channel = action->fn_805381A4();
+        Section* section = action->fn_805381A4();
         Sequence* sequence = action->fn_805381CC();
         DialogHead* head = sequence->mDialogHead;
         if (head != 0) {
@@ -1197,7 +1197,7 @@ int ActionDialogText::vfunc1(Action* action, int mode) {
                 int number = 0;
                 wchar_t* line = fn_800DC3C8(text, L"\n", &next);
                 while (line != 0) {
-                    fn_80228CA0(head, channel->mUnk10, line, param1, param2, param3, param4, param5,
+                    fn_80228CA0(head, section->mUnk10, line, param1, param2, param3, param4, param5,
                                 action->fn_8000D3A4(), scale, number);
                     param5 = 0;
                     wchar_t copy[256];

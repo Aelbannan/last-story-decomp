@@ -34,7 +34,7 @@ struct GameSaveData {
     // sizeof is at least 0x6134, saved by 0x803BC2D4.
     struct Unk9E60 {
         unsigned char mUnk0000[0x11C4];     // +0x0000, unknown
-        Inventory::Unk8450 mUnk11C4[28];  // +0x11C4
+        CostumeEditParamSet mUnk11C4[28];  // +0x11C4
     };
     int mUnk0000;                    // +0x0000
     MapInfo mMap;                    // +0x0004

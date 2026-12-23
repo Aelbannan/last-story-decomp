@@ -57,12 +57,15 @@ public:
         atn::Vector3 mValue;  // +0x04
     };
 
+    Actor(Sequence* owner, const char* name, int id);  // 0x8000D528
+
     virtual void vfunc0();
     virtual void vfunc1();
     virtual int vfunc2();
-    CommonOwner* GetChara();  // returns the owning Event::Sequence
+    Sequence* GetChara();  // returns the owning Event::Sequence
 
     int GetUnk14() const { return mUnk14; }
+    void SetName(const String& name) { mName = name; }  // inlined at 0x8057BAC0
     int GetState() const { return mState; }
     // Its object is a CharaTask. Inlined in 0x804881B8 and 0x80488534; the name is descriptive.
     bool IsChara() const { return mState == 1 || mState == 7; }
@@ -118,7 +121,7 @@ public:
         vectors.push_back(vector);
     }
 
-    CommonOwner* mOwner;                    // +0x004, the owning Event::Sequence
+    Sequence* mOwner;                       // +0x004, the owning Event::Sequence
     String mName;                           // +0x008
     int mUnk14;                             // +0x014
     unsigned int mUnk18;                    // +0x018, flag bits

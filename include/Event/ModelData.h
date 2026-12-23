@@ -11,15 +11,17 @@ namespace Event {
 
 class ModelData : public CommonData {
 public:
+    ModelData(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), mModel(0) {}
+
     virtual void load();
     virtual void release();
     virtual int check() const;
 
+    void SetUnk18(const String& text) { mUnk18 = text; }  // inlined at 0x80578E1C
+
 private:
-    int mField18;
-    int mField1C;
-    int mField20;
-    atn::Model* mModel;
+    String mUnk18;       // +0x18: string of the chunk MDMA
+    atn::Model* mModel;  // +0x24
 };
 
 }  // namespace Event

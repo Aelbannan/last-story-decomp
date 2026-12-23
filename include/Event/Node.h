@@ -2,6 +2,10 @@
 #ifndef EVENT_NODE_H
 #define EVENT_NODE_H
 
+#include "MemoryTag.h"
+
+#include <string.h>
+
 // Empty text for a pointer that is not set. The name is unknown; 0x80220168 uses it too.
 extern "C" char lbl_8087EF00[1];
 
@@ -11,6 +15,26 @@ class NodeOwnedPtr {
 public:
     NodeOwnedPtr() : mPtr(0) {}
     ~NodeOwnedPtr() {
+        if (mPtr != 0) {
+            delete[] mPtr;
+            mPtr = 0;
+        }
+    }
+
+    // Inlined at 0x80576B08.
+    void Set(const char* text) {
+        int length = text != 0 ? strlen(text) : 0;
+        if (text != 0 && length != 0) {
+            char* copy = new (MEMORY_TAG_1, "", "", 0) char[length + 1];
+            memcpy(copy, text, length);
+            copy[length] = 0;
+            Clear();
+            mPtr = copy;
+        } else {
+            Clear();
+        }
+    }
+    void Clear() {
         if (mPtr != 0) {
             delete[] mPtr;
             mPtr = 0;
@@ -30,10 +54,11 @@ public:
     Node() {}
     virtual ~Node() {}
 
-    const char* GetUnk04() const { return mUnk04.GetText(); }  // name of a Sequence (0x8036BAA0)
+    void SetName(const char* name) { mName.Set(name); }
+    const char* GetName() const { return mName.GetText(); }  // 0x8036BAA0
 
 private:
-    NodeOwnedPtr mUnk04;  // +0x04
+    NodeOwnedPtr mName;  // +0x04
 };
 
 }  // namespace Event

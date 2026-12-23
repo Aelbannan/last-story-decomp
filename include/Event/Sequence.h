@@ -3,6 +3,7 @@
 #ifndef EVENT_SEQUENCE_H
 #define EVENT_SEQUENCE_H
 
+#include "Event/Action.h"
 #include "Event/Actor.h"
 #include "Event/AnimationData.h"
 #include "Event/CameraData.h"
@@ -12,10 +13,10 @@
 #include "Event/MotionData.h"
 #include "Event/MovieData.h"
 #include "Event/Node.h"
+#include "Event/Path.h"
 #include "Event/PoseData.h"
 #include "Event/StringData.h"
 #include "GameMessage.h"
-#include "Unk8048A264.h"
 #include "atn/SoundHandle.h"
 #include "atn/Task.h"
 #include "atn/Vector3.h"
@@ -25,12 +26,21 @@
 
 class GameMessageWindow;
 
+extern "C" {
+extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
+// std::vector::resize, which std/vector.h does not have yet.
+void fn_8048A584(std::vector<atn::Vector3>* vector, unsigned int size);
+void fn_8032BE88(std::vector<float>* vector, unsigned int size);
+}
+
 namespace Event {
 
 class DialogHead;
+class Label;
 
-class Channel;
+class Section;
 
+// sizeof 0x4C (0x8053AFBC).
 class Cut : public Node {
 public:
     // Turns off parts of the automatic light (0x8048F9B0). The name is descriptive.
@@ -49,15 +59,27 @@ public:
     int mUnk0C;              // +0x0C
     int mUnk10;              // +0x10: 0 to 3, what a skip does (0x8047FCC0)
     int mUnk14;              // +0x14: hides the black mask (0x804814F8)
-    unsigned char mUnk18[0x14];  // +0x18
+    int mUnk18;              // +0x18
+    int mUnk1C;              // +0x1C
+    int mUnk20;              // +0x20
+    int mUnk24;              // +0x24
+    int mUnk28;              // +0x28
     int mUnk2C;              // +0x2C: length in frames
-    unsigned char mUnk30[0xC];                           // +0x30
-    std::vector<boost::shared_ptr<Channel> > mChannels;  // +0x3C
-    AutoLightFixOff mAutoLightFixOff;                    // +0x48
+    std::vector<boost::shared_ptr<Label> > mLabels;      // +0x30
+    std::vector<boost::shared_ptr<Section> > mSections;  // +0x3C
+    AutoLightFixOff mAutoLightFixOff;                    // +0x48: from the actions 0x10, 0x2F, 0x11, 0x12
 
-    int GetChannelCount() const { return mChannels.size(); }
-    Channel* GetChannel(int index) const { return HasChannel(index) ? mChannels[index].get() : 0; }
-    bool HasChannel(int index) const { return index >= 0 && index < (int)mChannels.size(); }
+    int GetSectionCount() const { return mSections.size(); }
+    Section* GetSection(int index) const { return HasSection(index) ? mSections[index].get() : 0; }
+    bool HasSection(int index) const { return index >= 0 && index < (int)mSections.size(); }
+};
+
+// Named place of a Cut, sizeof 0x14 (0x8053C6A8).
+class Label : public Node {
+public:
+    Cut* mCut;   // +0x08
+    int mUnk0C;  // +0x0C
+    int mUnk10;  // +0x10
 };
 
 // The resources of one kind in a sequence, sizeof 0x10. The class name is in LastWorld_tools.rso.
@@ -73,6 +95,11 @@ public:
             }
         }
         return 0;
+    }
+    // Inlined at 0x80576F74.
+    T* Add(int id, const char* name) {
+        mData.push_back(T(mSequence, name, id));
+        return &mData.back();
     }
 
     const T* Find(int id) const {
@@ -96,35 +123,113 @@ private:
 // The members follow the constructor 0x8053D0F8 and the destructor; sizeof 0x2C0.
 class Sequence : public atn::Task, public Node {
 public:
-    // Point of a path, sizeof 0x10.
-    struct Point {
-        atn::Vector3 mPosition;  // +0x00
-        int mUnk0C;              // +0x0C
-    };
-    // Element of +0x154, sizeof 0x84. The members follow the destructor (0x8053DE6C); the name is not known.
-    struct Unk154 {
-        int mUnk00[2];        // +0x00
-        std::string mUnk08;   // +0x08
-        int mUnk14;           // +0x14
-        int mUnk18;           // +0x18
-        std::string mUnk1C;   // +0x1C
-        std::vector<Point> mUnk28;  // +0x28
-        int mUnk34[8];        // +0x34
-        std::vector<int> mUnk54;  // +0x54
-        std::vector<int> mUnk60;  // +0x60
-        std::vector<int> mUnk6C;  // +0x6C
-        std::vector<int> mUnk78;  // +0x78
+    // Curve through points: cubic Bezier segments that share their end points, so 3 * n + 1 points. The class name is
+    // in LastWorld_tools.rso; all functions are weak and their names are descriptive. sizeof 0x20.
+    class BezierCurve {
+    public:
+        BezierCurve() { Clear(); }
 
-        int GetUnk14() const { return mUnk14; }
+        int GetCount() const { return mPoints.size(); }  // 0x8048A3A0
+        atn::Vector3 GetPoint(int index) const {         // 0x8048A350
+            if (index >= 0 && index < (int)mPoints.size()) {
+                return mPoints[index];
+            }
+            return lbl_807C7030;
+        }
+
+        void Clear() {  // 0x8048A290
+            mPoints.clear();
+            mLength = 0.0f;
+            mLengths.clear();
+            mSegmentCount = 0;
+        }
+
+        void SetPoints(const std::vector<atn::Vector3>& points) {  // 0x8048A3A8
+            SetPoints(&points[0], points.size());
+        }
+        void SetPoints(const atn::Vector3* points, int count) {
+            Clear();
+            fn_8048A584(&mPoints, count);
+            for (int i = 0; i < count; i++) {
+                mPoints[i] = points[i];
+            }
+            if (IsValid()) {
+                mLength = 0.0f;
+                mSegmentCount = (mPoints.size() - 1) / 3;
+                fn_8032BE88(&mLengths, mSegmentCount);
+                for (int i = 0; i < mSegmentCount; i++) {
+                    mLengths[i] = GetSegmentLength(i);
+                    mLength += mLengths[i];
+                }
+            }
+        }
+
+        bool IsValid() const {
+            int count = mPoints.size();
+            if (count < 4) {
+                return false;
+            }
+            return (count - 1) % 3 == 0;
+        }
+
+        // Point of a segment, rate 0 to 1.
+        atn::Vector3 GetSegmentPoint(int segment, float rate) const {
+            float rest = 1.0f - rate;
+            int index = segment * 3;
+            atn::Vector3 point;
+            point = mPoints[index] * rest * rest * rest + mPoints[index + 1] * 3.0f * rate * rest * rest +
+                   mPoints[index + 2] * 3.0f * rate * rate * rest + mPoints[index + 3] * rate * rate * rate;
+            return point;
+        }
+
+        float GetSegmentLength(int segment) const {  // 0x8048A968
+            float length = 0.0f;
+            atn::Vector3 last;
+            atn::Vector3 point;
+            last = GetSegmentPoint(segment, 0.0f);
+            for (int i = 0; i < 64; i++) {
+                float rate = (i + 1) * (1.0f / 64.0f);
+                point = GetSegmentPoint(segment, rate);
+                length += (point - last).fn_8000D3A4();
+                last = point;
+            }
+            return length;
+        }
+
+        // Point of the whole curve, rate 0 to 1. Inlined in 0x8048B720.
+        atn::Vector3 GetPointAt(float rate) const {
+            if (rate <= 0.0f) {
+                return mPoints[0];
+            }
+            if (rate >= 1.0f) {
+                return mPoints[mPoints.size() - 1];
+            }
+            float length = mLength * rate;
+            for (int i = 0; i < mSegmentCount; i++) {
+                if (length <= mLengths[i]) {
+                    return GetSegmentPoint(i, length == 0.0f ? 0.0f : length / mLengths[i]);
+                }
+                length -= mLengths[i];
+            }
+            return lbl_807C7030;
+        }
+
+        // 0x8057C478 adds points to the list itself.
+        std::vector<atn::Vector3> mPoints;  // +0x00
+        float mLength;                      // +0x0C: of all segments
+        std::vector<float> mLengths;        // +0x10: of each segment
+        int mSegmentCount;                  // +0x1C
     };
     // Element of +0x184, sizeof 0x24. The name is not known.
     struct Unk184 {
         int mId;             // +0x00
-        Unk8048A264 mCurve;  // +0x04
+        BezierCurve mCurve;  // +0x04
     };
 
     // Map of the event, sizeof 4.
     struct MapNo {
+        MapNo(unsigned short id, unsigned char type, unsigned char sub) : mId(id), mType(type), mSub(sub) {}
+
         unsigned short mId;    // +0x00
         unsigned char mType;   // +0x02
         unsigned char mSub;    // +0x03
@@ -163,10 +268,10 @@ public:
     // Inlined in 0x80487C3C; the name is descriptive.
     bool IsState11Or12() const { return GetState() == 11 || GetState() == 12; }
 
-    // Inlined in 0x8047EA34; null outside of the list.
     // The first cut of a sequence that may be missing. Inlined in 0x8047BFF4, 0x8048871C and 0x80488B5C; the name is
     // descriptive.
     static Cut* GetFirstCut(Sequence* sequence) { return sequence != 0 ? sequence->FindCut(sequence->mUnk94) : 0; }
+    // Inlined in 0x8047EA34; null outside of the list.
     Cut* GetCut(int index) {
         return 0 <= index && index < (int)mCuts.size() ? mCuts[index].get() : 0;
     }
@@ -179,6 +284,16 @@ public:
         }
         return 0;
     }
+    // The next six are inlined at 0x8057683C and 0x80576BD0.
+    void SetUnk68(const char* text) { mUnk68 = text; }
+    void SetUnk98Bit22(bool on) { mUnk98Bit22 = on; }
+    void SetUnk98Bit23(bool on) { mUnk98Bit23 = on; }
+    void SetUnk98Bit24(bool on) { mUnk98Bit24 = on; }
+    void SetUnk98Bit27(bool on) { mUnk98Bit27 = on; }
+    void SetUnk98Bit28(bool on) { mUnk98Bit28 = on; }
+    int GetCutNum() const { return mCuts.size(); }
+    void fn_8057D5F8(const char* name, unsigned long direct);  // reads the file of the sequence
+    bool fn_8057D8C4();                                        // makes the sequence from the loaded file
     DataManager<Actor>& fn_80551D24() { return mActors; }  // weak at 0x80551D24
     float fn_80541CF4(float angle) const { return angle + mUnkB4; }  // weak at 0x80541CF4: into the world
     atn::SoundHandle* GetEnvSound(unsigned int index) { return index <= 3 ? &mEnvSounds[index] : 0; }
@@ -190,11 +305,13 @@ public:
     std::string mUnk68;                          // +0x068
     char mUnk74[0x20];                           // +0x074: a name, the constructor copies the string 0x8075E148
     int mUnk94;                                  // +0x094: 0
-    unsigned int mUnk98Rest0 : 2;                // +0x098: flag bits
+    unsigned int mUnk98Bit31 : 1;                // +0x098: the file is read at once into mFileBuffer
+    unsigned int mUnk98Rest0 : 1;
     unsigned int mUnk98Bit29 : 1;                // 0x8054FAD8 has to be called (0x80487C3C)
     unsigned int mUnk98Bit28 : 1;                // starts as 1
     unsigned int mUnk98Bit27 : 1;                // starts as 1
-    unsigned int mUnk98Rest3 : 2;
+    unsigned int mUnk98Bit26 : 1;                // the resources delete their tasks
+    unsigned int mUnk98Rest3 : 1;
     unsigned int mUnk98Bit24 : 1;
     unsigned int mUnk98Bit23 : 1;                // the speaking actor is taken from mDialogHead
     unsigned int mUnk98Bit22 : 1;
@@ -215,7 +332,7 @@ public:
     DataManager<CameraData> mCameras;            // +0x124
     DataManager<PoseData> mPoses;                // +0x134
     DataManager<MovieData> mMovies;                // +0x144
-    DataManager<Unk154> mUnk154;                 // +0x154
+    DataManager<Path> mPaths;                    // +0x154
     DataManager<Actor> mActors;                    // +0x164
     atn::SoundHandle mEnvSounds[4];              // +0x174
     std::vector<Unk184> mUnk184;                 // +0x184
@@ -232,9 +349,9 @@ public:
     int mUnk1B8;                                 // +0x1B8
     int mUnk1BC;                                 // +0x1BC: 0
     int mUnk1C0;                                 // +0x1C0: 0
-    atn::LH_Binary mUnk1C4;                      // +0x1C4
-    int mUnk1CC;                                 // +0x1CC: 0
-    int mUnk1D0;                                 // +0x1D0: 0
+    atn::LH_Binary mFile;                        // +0x1C4
+    unsigned int mFileSize;                      // +0x1CC: 0
+    char* mFileBuffer;                           // +0x1D0: 0
     GameMessageTable mMessages;                      // +0x1D4
     GameMessageWindow* mMessageWindow;           // +0x1EC
     Unk1F0 mUnk1F0[4];                           // +0x1F0

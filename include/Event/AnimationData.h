@@ -9,6 +9,8 @@ namespace Event {
 
 class AnimationData : public CommonData {
 public:
+    AnimationData(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), mType(0) { mObject = 0; }
+
     virtual void load();
     virtual void release();
     virtual int check() const;

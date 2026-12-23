@@ -6,6 +6,7 @@
 #include "Event/MotionData.h"
 #include "Event/MovieData.h"
 #include "Event/PoseData.h"
+#include "Event/Sequence.h"
 
 #include "MemoryTag.h"
 #include "atn/D2A_Task.h"
@@ -36,7 +37,7 @@ int MotionData::check() const {
 }
 
 void AnimationData::load() {
-    CommonOwner* owner = mOwner;
+    Sequence* owner = mOwner;
     String name = mName;
     atn::FileChangeExtension(name, "d2a");
     mObject = atn::D2A_Task::SetTask(owner, name.c_str(), 0);
@@ -45,7 +46,7 @@ void AnimationData::load() {
 }
 
 void AnimationData::release() {
-    bool flag = ((mOwner->mFlags >> 26) & 1) != 0;
+    bool flag = mOwner->mUnk98Bit26;
     if (mObject != 0) {
         if (flag && mType == 1) {
             mObject->DeleteTask();
@@ -211,12 +212,12 @@ void MovieData::load() {
             mName[i] = '/';
         }
     }
-    CommonOwner* owner = mOwner;
+    Sequence* owner = mOwner;
     mObject = owner != 0 ? new (MEMORY_TAG_1, "", "", 0) MovieTask(owner, mName) : 0;
 }
 
 void MovieData::release() {
-    bool flag = ((mOwner->mFlags >> 26) & 1) != 0;
+    bool flag = mOwner->mUnk98Bit26;
     if (mObject != 0) {
         if (flag) {
             mObject->DeleteTask();
