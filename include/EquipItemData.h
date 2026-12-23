@@ -24,6 +24,7 @@ public:
 
     int fn_8036354C();                                // continues loading; 0 once ready
     void fn_80363960(const atn::ModelBase* parent);  // finds the node to follow
+    void SetUnk3DC_80(int a) { mUnk3DC_80 = a; }     // 0x80339F14, the name is unknown
 
 private:
     void fn_803635E8();  // reads MODEL, COPY_MOTION and MOTION from the file

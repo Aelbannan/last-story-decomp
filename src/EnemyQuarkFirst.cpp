@@ -40,7 +40,6 @@ int fn_800FBA9C(BattleTask* battle, CharaTask* attacker, CharaTask* target, cons
 // Looks at a node of a model.
 void fn_8015783C(CharaTask* chara, const db::Skill* skill, const atn::Vector3* target, float a);  // starts an attack
 void fn_8023A108(atn::EffectManager* manager, const atn::EfpFile* key, int group, int num);
-void fn_80344DF4(EnemyQuarkSecond* enemy);  // starts the entry of EnemyQuarkSecond
 void fn_80370BD0(GameTask* game, int a, int b, float c);  // ends a fade
 void fn_8059C2AC(SkillEffectManager* manager, const CharaTask* target, const db::Skill* skill);  // ends an effect
 }
@@ -713,7 +712,7 @@ void EnemyQuarkFirst::vfunc64() {
                     mUnk14E4 = PlayerManager::instance_->GetHead();
                     TurnToTarget(1.0f, 0.0f);
                     GameTask::instance_->SetLocalFlag(206, 1);
-                    fn_80344DF4(mSecond);
+                    mSecond->fn_80344DF4();
                     mSecond->mPosition = mPosition;
                     mSecond->mRotation = mRotation;
                     fn_80232B7C(&mUnk1534, 0);

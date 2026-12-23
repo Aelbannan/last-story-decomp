@@ -191,6 +191,7 @@ public:
     void ResetHpMp();                // 0x8012D8B8, also clears the conditions
     int GetNextLevelExp(int level);  // 0x801334CC
     // Names unknown.
+    void fn_8012D180();              // 0x4A8 bytes, called when the status is filled again
     void fn_8012D628(ParamCommon* param, const ParamCommon* add);
     void fn_8012D714(ParamCommon* param, const ParamCommon* a, const ParamCommon* b);  // adds the mean of two
     float fn_8012DB04() const;       // speed of the motions, 1.0f is normal

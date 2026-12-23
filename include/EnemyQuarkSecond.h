@@ -12,14 +12,32 @@
 #include "atn/static_vector.h"
 #include "std/vector.h"
 
+class Bullet;
+class EnemyQuarkStand;
+class PlayerTask;
+
 namespace gs {
 struct NpcSetPoint;
+}
+
+namespace atn {
+class Csv;
 }
 
 // sizeof 0x1788 (operator new before 0x805A5F98). Constructor 0x803388A4, destructor 0x8034515C, vtable 0x80789388.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class EnemyQuarkSecond : public EnemyTask {
 public:
+    // Way of an attack that moves, sizeof 0x30, constructor 0x80338D04. The names of the members are descriptive.
+    struct Unk1568 {
+        Unk1568() {}
+
+        atn::Vector3 mTarget;     // +0x00
+        atn::Vector3 mRotation;   // +0x0C, rotation towards mTarget
+        atn::Vector3 mDirection;  // +0x18, unit vector towards mTarget
+        atn::Vector3 mStart;      // +0x24
+    };
+
     EnemyQuarkSecond(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~EnemyQuarkSecond();                          // slot 0  0x8034515C
@@ -39,29 +57,76 @@ public:
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52 0x80344E88
     virtual float GetKagenuiCameraAddScale() const;       // slot 53 0x80345154
 
-    CharaTask* mUnk14B0;                   // +0x14B0, 0x803388E8
-    CharaTask* mUnk14B4;                   // +0x14B4, 0x803388F8
-    CharaTask* mUnk14B8;                   // +0x14B8, 0x803388FC
-    int mUnk14BC;                          // +0x14BC, 0x80338900
-    int mUnk14C0;                          // +0x14C0, 0x80338904
-    int mUnk14C4;                          // +0x14C4, 0x80338908
+    static void fn_80338D14(std::vector<int>& table, atn::Csv& csv);  // reads numbers up to the first 0
+    void fn_8033A7A0();                            // chooses the next action
+    void fn_8033AB88();                            // moves the collision capsule in front of the character
+    void fn_8033C000();                            // walks
+    void fn_8033C3D8();                            // follows the target
+    void fn_8033C490();                            // laser
+    void fn_8033D040();                            // shock wave
+    void fn_8033D750();                            // attack with the sword
+    void fn_8033DB8C();                            // burst
+    void fn_8033E058();                            // pierce
+    void fn_8033E8D4(int isHorizontal, const atn::Vector3& target, float height);  // jumps to a position
+    void fn_8033EF90();                            // homing swords
+    void fn_8033F7FC();                            // rain of bullets
+    void fn_803402C0(Bullet* bullet, const atn::Vector3& position);  // draws a bullet in
+    void fn_803405C0();                            // takes the bullets of the players and throws them back
+    void fn_80340E54();
+    void fn_8034100C();                            // is down
+    void fn_803412AC();                            // end of the battle
+    void fn_80341BEC();                            // barrier
+    void fn_80341E14();                            // clears the state of the action
+    void fn_80341EE4();                            // waits for the next action
+    void fn_80342004();                            // these start the actions 6 to 10 and 14 to 16 and 11
+    void fn_8034228C();
+    void fn_80342674();
+    void fn_80342BC8();
+    void fn_80342FB4();
+    void fn_8034315C();
+    void fn_803435B8();
+    void fn_80343B0C();
+    void fn_80344060();
+    void fn_803441AC();                            // the shock wave grows
+    void fn_8034441C(int motionNo, int loop, float speed);
+    void fn_80344454(int damage, float range, float angle, int isBreak);  // damages the gimmicks near this character
+    bool fn_803446BC(const atn::Vector3& position) const;  // is the position far from the middle of the room
+    void fn_8034472C(int flag, int value);         // sets a local flag that is not set
+    void fn_80344780();                            // debug menu
+    void fn_803449AC();                            // hate of the players
+    void fn_80344BB4();                            // gives the camera back
+    void fn_80344DF4();                            // starts the appearance
+
+    // Inlined, the names are descriptive.
+    bool IsMotionFrame(float frame) const;
+    bool IsMotionFrame(float start, float end) const;
+    void Turn(const atn::Vector3& target);
+    void Turn(const CharaTask* target);
+    void SetWay(atn::Vector3 target);
+    void Fall();
+    void StartDown();
+
+    CharaTask* mUnk14B0;                   // +0x14B0, 0x803388E8, the target
+    int mUnk14B4;                          // +0x14B4, 0x803388F8, step of the action
+    int mUnk14B8;                          // +0x14B8, 0x803388FC, frames of the action or of the step
+    int mUnk14BC;                          // +0x14BC, 0x80338900, 1 = has a barrier, 2 = the HP are used up
+    int mUnk14C0;                          // +0x14C0, 0x80338904, frames since the last action
+    PlayerTask* mUnk14C4;                  // +0x14C4, 0x80338908, player with the number 4
     bool mUnk14C8;                         // +0x14C8, 0x8033890C
-    const db::Skill* mUnk14CC;             // +0x14CC, 0x803395F8
-    const db::Skill* mUnk14D0;             // +0x14D0, 0x8033951C
-    const db::Skill* mUnk14D4;             // +0x14D4, 0x80339548
-    const db::Skill* mUnk14D8;             // +0x14D8, 0x80338910
-    const db::Skill* mUnk14DC;             // +0x14DC, 0x803395A0
-    const db::Skill* mUnk14E0;             // +0x14E0, 0x803395CC
-    const db::Skill* mUnk14E4[2];          // +0x14E4, indexed at 0x80339668; length up to the next known member
-    std::vector<int> mUnk14EC[3][3];       // +0x14EC, constructed at 0x80338914; indexed with stride 0x24, 4-byte elements
-    int mUnk1558;                          // +0x1558, 0x80338918
+    // The skills and the tables come from the file of mUnk16B8; the names are the keys there (0x80338FD0).
+    const db::Skill* mBurstSkill;          // +0x14CC, 0x803395F8
+    const db::Skill* mLaserSkill;          // +0x14D0, 0x8033951C
+    const db::Skill* mPierceSkill;         // +0x14D4, 0x80339548
+    const db::Skill* mSonicSkill;          // +0x14D8, 0x80338910
+    const db::Skill* mSwordSkill;          // +0x14DC, 0x803395A0
+    const db::Skill* mAttackSkill;         // +0x14E0, 0x803395CC
+    const db::Skill* mRainSkill[2];        // +0x14E4, indexed at 0x80339668; length up to the next known member
+    std::vector<int> mRangeTable[3][3];    // +0x14EC, numbers of the next actions by mode and range (0x8033A8FC)
+    int mMode;                             // +0x1558, 0x80338918, 0 to 2, by the HP left (0x80339B04)
     int mUnk155C;                          // +0x155C, 0x80338920
     int mUnk1560;                          // +0x1560, 0x80338924
     int mUnk1564;                          // +0x1564, 0x80338928
-    atn::Vector3 mUnk1568;                 // +0x1568, 0x8033E5DC
-    atn::Vector3 mUnk1574;                 // +0x1574, 0x8033E7C8
-    atn::Vector3 mUnk1580;                 // +0x1580, 0x8033E7D0
-    atn::Vector3 mUnk158C;                 // +0x158C, 0x8033E800
+    Unk1568 mUnk1568;                      // +0x1568, constructed at 0x8033892C
     atn::Vector3 mUnk1598;                 // +0x1598, constructed at 0x80338934
     atn::EfpFile mUnk15A4;                 // +0x15A4, constructed at 0x8033893C
     atn::EfpFile mUnk15B0;                 // +0x15B0, constructed at 0x80338944
@@ -95,13 +160,13 @@ public:
     bool mUnk16B3;                         // +0x16B3, 0x803389FC
     bool mUnk16B4;                         // +0x16B4, 0x80338A00
     atn::LH_Binary mUnk16B8;               // +0x16B8, constructed at 0x80338A04
-    int mUnk16C0;                          // +0x16C0, 0x80339688
-    int mUnk16C4;                          // +0x16C4, 0x80339164
+    int mBarrierHp;                        // +0x16C0, 0x80339688, left of mBarrierHpMax
+    int mBarrierHpMax;                     // +0x16C4, 0x80339164, key "BarrierHp" of the file, 1/5 of the HP without it
     int mUnk16C8;                          // +0x16C8, 0x80338A10
     int mGatheringBurstCount;              // +0x16CC, debug label "GatheringBurstCount"
     int mUnk16D0;                          // +0x16D0, 0x80338A1C
-    atn::static_vector<int, 32> mUnk16D4;  // +0x16D4, count and items, 0x803403AC
-    CharaTask* mUnk1758;                   // +0x1758, 0x80338A24
+    atn::static_vector<const db::Skill*, 32> mUnk16D4;  // +0x16D4, skills of the bullets that were taken, 0x803403AC
+    EnemyQuarkStand* mThird;               // +0x1758, 0x80338A24, enemy with the script id "ThirdScriptId"
     atn::MindowsScopePtr mUnk175C;         // +0x175C, constructed at 0x80338A2C
     int mDebugDisp;                        // +0x1760, debug label "DebugDisp"
     float mShockExpandSonicWave;           // +0x1764, debug label "ShockExpandSonicWave"

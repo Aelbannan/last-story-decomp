@@ -52,6 +52,14 @@ public:
 
     bool IsUsed() const { return (mFlags & 0x10000) == 0x10000; }  // inlined at 0x801010A0, the name is descriptive
 
+    // Inlined at 0x803402C0, the names are descriptive.
+    void AddFlags(unsigned int flags) { mFlags |= flags; }
+    atn::Vector3 GetPosition() const { return mPosition; }
+    atn::Vector3 GetVelocity() const { return mVelocity; }
+    void SetVelocity(const atn::Vector3& velocity) { mVelocity = velocity; }
+    BulletParam GetParam() const { return mParam; }
+    float GetUnk78() const { return mUnk78; }
+
 protected:
     // The part shared with HomingBullet. A new hit id is taken if hitId is negative.
     void fn_8010F018(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction, int hitId,

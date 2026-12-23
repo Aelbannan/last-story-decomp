@@ -289,8 +289,8 @@ Em206CocoonMp::Em206CocoonMp(atn::Task* parent, const gs::NpcSetPoint* point)
     Event::String text(point->mUserData);
     Tokenizer tokens(text, boost::char_separator<char>(";"));
     for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); ++it) {
-        if (strncmp((*it).c_str(), "db_name=", 8) == 0) {
-            name = (*it).c_str() + 8;
+        if (strncmp(it->c_str(), "db_name=", 8) == 0) {
+            name = it->c_str() + 8;
         }
     }
     Event::String fileName(path + name);

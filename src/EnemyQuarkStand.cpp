@@ -111,10 +111,11 @@ EnemyQuarkStand::EnemyQuarkStand(atn::Task* parent, const gs::NpcSetPoint* point
     mUnk12A5_40 = 1;
     Event::String path("database/chara/special/");
     Event::String name("db_enemy_quark_stand.csv");
-    boost::tokenizer<boost::char_separator<char> > tokens(Event::String(point->mUserData), boost::char_separator<char>(";"));
+    Event::String userData(point->mUserData);
+    boost::tokenizer<boost::char_separator<char> > tokens(userData, boost::char_separator<char>(";"));
     for (boost::tokenizer<boost::char_separator<char> >::iterator it = tokens.begin(); it != tokens.end(); ++it) {
-        if (strncmp((*it).c_str(), "db_name=", 8) == 0) {
-            name = (*it).c_str() + 8;
+        if (strncmp(it->c_str(), "db_name=", 8) == 0) {
+            name = it->c_str() + 8;
         }
     }
     Event::String fileName(path + name);
@@ -738,6 +739,7 @@ void EnemyQuarkStand::fn_803494AC() {
         mPosition.y = atn::Lerp(90.0f, 0.0f, MIN(1.0f, MAX(0.0f, (mModel.GetMotionFrame(0) - 45.0f) / 4.0f)));
         GameTask* task = GameTask::instance_;
         if (mModel.GetMotionFrame(0) >= 49.0f) {
+            atn::Vector3 start(0.0f, 0.0f, 90.0f);  // not used
             mUnk14B4++;
             task->SetShake(10, 7.0f, 8.0f);
             atn::Vector3 offset(0.0f, 0.0f, 65.0f);
@@ -916,7 +918,8 @@ void EnemyQuarkStand::fn_8034B8CC() {
                 param.mOffsetY = 10.0f;
                 camera->mTarget = this;
                 camera->StartParamChange(param, 0.05f);
-                game->mCamera.StartAttention(mModel.GetNodeMatrix("rightarm")->GetTranslation());
+                atn::Vector3 position = mModel.GetNodeMatrix("rightarm")->GetTranslation();
+                game->mCamera.fn_8026610C(position, false, 0.0f);
                 mUnk180B = true;
             } else {
                 camera->mTarget = this;
@@ -1245,7 +1248,8 @@ void EnemyQuarkStand::fn_8034ECE8() {
             param.mLength = 15.0f;
             param.mOffsetY = 8.0f;
             camera->StartParamChange(param, 0.05f);
-            game->mCamera.StartAttention(mModel.GetNodeMatrix("spine1")->GetTranslation());
+            atn::Vector3 position = mModel.GetNodeMatrix("spine1")->GetTranslation();
+            game->mCamera.fn_8026610C(position, false, 0.0f);
             mUnk180B = true;
         } else {
             camera->mTarget = this;
