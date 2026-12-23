@@ -26,6 +26,7 @@
 #include "atn/SE.h"
 #include "atn/Sphere.h"
 #include "atn/StringUtil.h"
+#include "atn/XSCameraAnimation.h"
 #include "db/CharaParam.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
@@ -33,8 +34,6 @@
 namespace atn {
 class XscaData;
 }
-
-struct XscaCamera;  // camera animation inside an xsca file; the real type is unknown
 
 extern "C" {
 void fn_80376254(GameTask* game, int a, int b);
@@ -47,10 +46,9 @@ void fn_800638B0(atn::DrawHelper* helper, const atn::Vector3* start, const atn::
                  unsigned int color);
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* position, unsigned int color, float radius, float height);
 
-// Camera animation: the object of a file by its number and the values of its curves at a frame.
-XscaCamera* fn_805BDCC0(atn::XscaData* data, unsigned int index);
-void fn_805BF414(XscaCamera* anim, atn::Vector3* result, int x, int y, int z, float frame);
-float fn_805BF208(XscaCamera* anim, int curve, float frame);
+// Camera animation: the object of a file by its number and the value of a curve at a frame.
+const atn::XSCameraAnimation* fn_805BDCC0(const atn::XscaData* data, unsigned int index);
+float fn_805BF208(const atn::XSCameraAnimation* anim, int curve, float frame);
 }
 
 static inline float Cross(const atn::Vector2& a, const atn::Vector2& b) {
@@ -980,13 +978,15 @@ void Em309Ghoul::vfunc57() {
     }
 
     // Camera of the scene, relative to the model.
-    XscaCamera* anim = fn_805BDCC0(mUnk1674[mUnk1684].GetXsca(), 0);
+    const atn::XSCameraAnimation* anim = fn_805BDCC0(mUnk1674[mUnk1684].GetXsca(), 0);
     atn::Camera camera(GameTask::GetInstance()->mCamera.mUnk1F4);
     atn::Matrix3x4 matrix;
     atn::Vector3 position;
     atn::Vector3 target;
-    fn_805BF414(anim, &position, 1, 2, 3, mUnk1688);
-    fn_805BF414(anim, &target, 7, 8, 9, mUnk1688);
+    anim->GetKeyAnimVectorValue(position, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_X, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Y,
+                                atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Z, mUnk1688);
+    anim->GetKeyAnimVectorValue(target, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_X, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
+                                atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mUnk1688);
     matrix = mModel.mUnk008.mMtx;
     if (mUnk1684) {
         matrix = matrix * atn::RotMatrix('y', (float)M_PI);
@@ -1010,7 +1010,8 @@ void Em309Ghoul::vfunc57() {
     camera.SetAngleOfView(2.0f * (float)atan((float)tan(0.5f * angle) / aspectRate));
     atn::Vector3 rotation;
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
-    fn_805BF414(anim, &rotation, 4, 5, 6, mUnk1688);
+    anim->GetKeyAnimVectorValue(rotation, atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_X, atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_Y,
+                                atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_Z, mUnk1688);
     up.fn_80011410(atn::RotMatrix('z', atn::math::DegreeToRadian(rotation.z)));
     camera.SetUpVector(up);
     camera.CalcMatrix();

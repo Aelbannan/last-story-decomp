@@ -17,6 +17,10 @@
 #include "db/MapTable.h"
 #include "std/basic_string.h"
 
+namespace gs {
+struct CameraBox;
+}
+
 // One loaded map. sizeof 0x120 (allocations in 0x8049D68C and 0x8049D704), primary vtable 0x80790740.
 // 0x8049D704 creates a TownTask instead for maps of type 1.
 class MapTask : public atn::Task {
@@ -65,7 +69,7 @@ public:
     void fn_8049E480();  // 0x8049E480: gives the parts the scenes of the current area
     void fn_8049ED90();  // 0x8049ED90: sets the render settings back and reads the map file
     // Loads the camera settings of a level; a negative second argument keeps the last one.
-    void fn_804A04AC(int level, int a, int b, int c);
+    void fn_804A04AC(int level, int a, int b, const gs::CameraBox* box);
     // Freezes the parts that hide the view from the position, or melts all of them.
     void fn_804A0580(int show, const atn::Vector3& position);                        // 0x804A0580
     MapPartsLocatorSet::Building* fn_804A0614(const std::string& name);               // 0x804A0614, 0 if there is none

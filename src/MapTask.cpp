@@ -647,7 +647,7 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
     } while (csv.NextLine());
 }
 
-void MapTask::fn_804A04AC(int level, int a, int b, int c) {
+void MapTask::fn_804A04AC(int level, int a, int b, const gs::CameraBox* box) {
     mUnk0E0 = level;
     if (a >= 0) {
         mUnk0E4 = a;
@@ -658,7 +658,7 @@ void MapTask::fn_804A04AC(int level, int a, int b, int c) {
     if (mCameraFile.GetBuffer() != 0) {
         camera.fn_8037E12C((const char*)mCameraFile.GetBuffer(), mCameraFile.GetSize(), level, a);
     }
-    camera.mUnkC20 = c;
+    camera.mUnkC20 = box;
     if (b == 1) {
         camera.fn_80389884(10);
     } else if (b == 2) {

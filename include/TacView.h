@@ -24,8 +24,29 @@ class D2A_TaskInstanceBase;
 class TacView : public atn::Task {
 public:
     // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk50;
     struct Unk54;
+
+    // Target that is not a character, partial.
+    struct Unk50 {
+        unsigned char mUnk00[0x10];  // +0x00, unknown
+        atn::Vector3 mPosition;      // +0x10, 0x80391728
+    };
+
+    // Selected target, copied as a whole at 0x80390C74, sizeof 0xC. The type name is unknown.
+    struct Unk48 {
+        int mUnk00;               // +0x00, 0x805A71A4, 0 = character, 1 = mUnk08
+        BattleCharaTask* mUnk04;  // +0x04, 0x805A71A8
+        Unk50* mUnk08;            // +0x08, 0x805A71AC
+    };
+
+    // Task that mUnk15AC points to, partial.
+    struct Unk15AC {
+        // Inlined in 0x80390A88, the name is descriptive.
+        int IsUnk48() const { return mUnk48 == 0; }
+
+        unsigned char mUnk00[0x48];  // +0x00, unknown
+        int mUnk48;                  // +0x48, 0x80391338
+    };
 
     // sizeof 0x98, constructor 0x805A7580, destructor 0x805A75C4.
     struct UnkF0 {
@@ -72,9 +93,14 @@ public:
     const db::Skill* fn_805ADD40(const CharaTask* chara) const;  // skill of the entry of this character
     void fn_805ADD84(CharaTask* chara, const db::Skill* skill);
 
-    int mUnk48;                                     // +0x48, 0x805A71A4
-    BattleCharaTask* mUnk4C;                        // +0x4C, 0x805A71A8
-    Unk50* mUnk50;                                  // +0x50, 0x805A71AC
+    void fn_805AA830(const atn::Vector3& position);  // 0x805AA830
+    // Moves the position with the camera of the bird view (0x80390A88).
+    void fn_805AA950(const atn::Vector3& position, const atn::Vector3& move, int arg3, int arg4);  // 0x805AA950
+
+    // Inlined in 0x80390A88, the name is descriptive.
+    int IsUnk15A8() const { return mUnk15D8.mUnk00 == 1 && mUnk15A8 > 0; }
+
+    Unk48 mUnk48;                                   // +0x48
     Unk54* mUnk54;                                  // +0x54, 0x805A96FC
     int mUnk58;                                     // +0x58, 0x805A971C
     int mUnk5C;                                     // +0x5C, 0x805ABF18
@@ -113,7 +139,7 @@ public:
     int mUnk1598;                                   // +0x1598, 0x805A7250
     atn::Vector3 mUnk159C;                          // +0x159C, 0x805A7A48
     int mUnk15A8;                                   // +0x15A8, 0x805A7254
-    int mUnk15AC;                                   // +0x15AC, 0x805A7258
+    Unk15AC* mUnk15AC;                              // +0x15AC, 0x805A7258
     atn::D2A_Task* mUnk15B0;                        // +0x15B0, /data/d2anime/ui_command_select.d2a
     atn::D2A_Task* mUnk15B4;                        // +0x15B4, /data/d2anime/ui_command_face.d2a
     atn::D2A_Task* mUnk15B8;                        // +0x15B8, /data/d2anime/ui_command_hp_flash.d2a
@@ -128,6 +154,6 @@ public:
     unsigned char mUnk16C4[0x4];                    // +0x16C4, unknown
 };
 
-extern TacView* lbl_8087F9F8;  // the original name is unknown
+extern TacView* lbl_8087F9F8;  // the running task, null outside of battles
 
 #endif  // TACVIEW_H

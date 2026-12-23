@@ -16,6 +16,9 @@ public:
     virtual void LoopExecute();                                // 0x805B739C
     virtual void Draw();                                       // 0x805B7B24
 
+    static TownTask* GetInstance() { return instance_; }  // 0x803830A0
+
+    atn::Vector3 fn_805B81F4(int x, int y) const;  // 0x805B81F4: position of a cell of the grid at +0x134
     void fn_805B8114(const atn::Vector3& position, int* x, int* y);  // 0x805B8114: cell of the map at a position
 
     static TownTask* instance_;  // 0x8087FA20, name from LastWorld_tools.rso

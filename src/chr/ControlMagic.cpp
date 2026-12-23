@@ -57,7 +57,6 @@ void fn_8003F030(DamageResult* result, const db::Skill* skill, CharaTask* attack
 void fn_800FB4B0(BattleTask* task, CharaTask* attacker, const db::Skill* skill, int hitId,
                  const atn::Vector3& position, int a, int b, int c, int d);           // 0x800FB4B0
 float fn_8010CB2C(BattleTask* task, const CharaTask* chara, float a);                 // 0x8010CB2C
-int fn_801240B4(ConfigKeyInput* input, int button);                                   // 0x801240B4
 void fn_803E2110(GameUI* ui, int a, CharaTask* chara);                                // 0x803E2110
 }
 
@@ -174,7 +173,7 @@ int ControlChant::VFunc01() {
             mUnk28 = 1.0f;
             mUnk34 = 0;
         }
-        if (fn_801240B4(&Config::instance_->GetUnk48C(), 5) != 0) {
+        if (Config::instance_->GetKeyInput().fn_801240B4(5) != 0) {
             float speed = mOwner->mModel.mUnk350;
             mUnk2C += rate * atn::RenderConfig::instance_->mFrameStep * speed;
             fn_801C3458(0, baseSkill->mUnk58, 1000.0f, 2.0f * (float)M_PI);

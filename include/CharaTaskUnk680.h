@@ -24,6 +24,9 @@ struct CharaTask::Unk680 {
     void fn_805663FC();                  // 0x805663FC
     void fn_8056640C();                  // 0x8056640C
 
+    int GetNumber() const { return mNumber; }  // inlined in 0x8038B148, the name is descriptive
+    int GetKind() const { return GetNumber() % 1000 / 10; }  // inlined in 0x8038B148, the name is descriptive
+
     int mKind;                    // +0x000, EquipParam::mCategory, index in CharaTask::mUnk680
     int mNumber;                  // +0x004, EquipParam::mNumber, or -1
     unsigned char mUnk008[0x1C];  // +0x008, unknown

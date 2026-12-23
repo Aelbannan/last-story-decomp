@@ -36,6 +36,8 @@ public:
     float GetAngleOfView() const { return mAngleOfView; }
     float GetNearClip() const { return mNearClip; }
     float GetFarClip() const { return mFarClip; }
+    Vector3 fn_80383728() const { return (mTarget - mPosition).GetNormalize(); }  // weak at 0x80383728: view direction
+    float fn_80385B40() const { return mUnk4C; }                                   // weak at 0x80385B40
     void SetPosition(const Vector3& position) { mPosition = position; }
     void SetTarget(const Vector3& target) { mTarget = target; }
     void SetUpVector(const Vector3& up) { mUpVector = up; }

@@ -67,8 +67,6 @@ void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color* 
                  const atn::Color* c);  // colours of a material
 int fn_800FDB20(BattleTask* battle, CharaTask* attacker, CharaTask* target, int a, const db::Skill* skill, int hitId,
                 float b, const atn::Vector3& position, const atn::Vector3& direction, int c);
-void fn_8037F6D8(GameCamera* camera, const atn::Vector3& position);
-void fn_8037F724(GameCamera* camera, const atn::Vector3& position);
 bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
 void fn_803E3050(GameUI* ui, atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& size, float distance);
 void fn_803E6ADC(GameUI* ui, const atn::Vector3& a, const atn::Vector3& b);
@@ -1073,7 +1071,7 @@ void Em206EggMonster::fn_802C5F5C() {
                 mUnk15CC = 45;
                 GameCamera* camera = &GameTask::GetInstance()->mCamera;
                 atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();
-                fn_8037F6D8(camera, position);
+                camera->fn_8037F6D8(position);
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
             }
             if (!isLockOn && distance < 800.0f) {
@@ -1090,7 +1088,7 @@ void Em206EggMonster::fn_802C5F5C() {
             camera->mUnk838 = 0;
         } else {
             atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();
-            fn_8037F724(camera, position);
+            camera->fn_8037F724(position);
         }
     }
 }

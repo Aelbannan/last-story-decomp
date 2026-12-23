@@ -34,7 +34,6 @@
 extern "C" {
 // Shows the numbers of a hit.
 void ResetHpMp(CharaStatus* status);
-void fn_80389838(GameCamera* camera, int mode);    // sets the mode
 }
 
 static inline atn::Color ToColor(GXColor color) {
@@ -1060,7 +1059,7 @@ void Em301LShade::vfunc57() {
         mUnk12A6_80 = 1;
         fn_801765D8();
         GameCamera& camera = GameTask::instance_->mCamera;
-        fn_80389838(&camera, camera.mUnk804);
+        camera.SetMode(camera.mUnk804);
         GameTask::Unk56A8 effect;
         GetRenderEffect(effect);
         effect.mUnk00 = 0;
@@ -1121,7 +1120,7 @@ void Em301LShade::fn_802D57B8() {
     param.mAngleOfView = 55.0f * (float)M_PI / 180.0f;
     param.mPlayerOffset = 0;
     GameTask::GetInstance()->mCamera.mFixProgramParam = param;
-    fn_80389838(&GameTask::instance_->mCamera, 19);
+    GameTask::instance_->mCamera.SetMode(19);
     GameTask::Unk56A8 effect;
     GetRenderEffect(effect);
     effect.mUnk00 = 1;

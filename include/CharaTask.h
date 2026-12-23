@@ -286,7 +286,7 @@ public:
     void fn_8015E4B0(const atn::Vector3& a, int b);
     // Bound with boost::bind by the chr controls, whose RTTI gives the signatures; names unknown.
     void fn_8015E7A0(const atn::Vector3& a, int b, int c);
-    int fn_8015EB2C();
+    int fn_8015EB2C() const;
     void fn_8015ECC4();
     void fn_8015DEC0(const atn::Vector3& direction);     // starts a ControlBase made by 0x8018CEF8
     void fn_8015EFAC(int a);
@@ -527,7 +527,7 @@ public:
     bool fn_801763E0(const SkillEffect* effect);         // takes it out of mUnk120C
     atn::Vector3 fn_80178018();                          // rotation of the stick, mRotation if it is hardly moved
     float fn_80178078();                                 // how far the stick is moved
-    atn::Vector3 fn_80178088();                          // slot 3 of mControl, mPosition without one
+    atn::Vector3 fn_80178088() const;                    // slot 3 of mControl, mPosition without one
     atn::Vector3 fn_80178164() const;
     atn::Vector3 fn_801781B0() const;                    // centre of mColliCapsule
     int fn_80179730(const db::Skill* skill, int a);
@@ -549,6 +549,7 @@ public:
     // Weak functions in the game: small functions inline them, large ones call them. The names are in the RSO;
     // the member behind each is inferred.
     atn::Model* GetModel() { return &mModel; }                      // 0x8000DD0C
+    const atn::Model* GetModel() const { return &mModel; }          // 0x800F84C8
     CharaStatus* GetStatus() { return &mStatus; }                   // 0x800F52F0
     CharaAIData* GetAIData() { return &mAIData; }                   // 0x800F530C
     int GetCharaId() const { return mCharaId; }                     // 0x8000D9F8
@@ -567,6 +568,9 @@ public:
     bool IsUnkF() const { return mType == 1 || mType == 4; }    // 0x800F7F60
     int GetUnk12A4_10() const { return mUnk12A4_10; }           // 0x800F5300
     int GetUnk12A4_02() const { return mUnk12A4_02; }           // inlined at 0x80246DA4 and 0x802474D8
+    int GetActionMode() const { return mActionMode; }           // 0x80382A00
+    int GetUnkC48() const { return mUnkC48; }                   // 0x8038B648
+    chr::ControlBase* GetControl() const { return mControl.get(); }  // 0x80387540
     int GetCtrlMode() const { return mCtrlMode; }               // 0x80267B20
     int GetUnk560() const { return mUnk560; }                   // 0x80267B28
     bool IsUnkG() const { return mType == 2; }                  // 0x8013A158

@@ -13,7 +13,9 @@ struct ConfigKeyInput {
     ConfigKeyInput();  // 0x801222D4
     // 0x801248DC: how far the stick is moved; the rotation that it points to is stored if the pointer is not null.
     float fn_801248DC(atn::Vector3* rotation) const;
-    int fn_801231D0(int button) const;       // 0x801231D0: is it pressed
+    int fn_801231D0(int id) const;  // 0x801231D0: button pressed since this frame
+    int fn_801240B4(int id) const;  // 0x801240B4: button held down
+    void fn_80124BE4();  // 0x80124BE4: takes over a float of the RenderManager and clears mUnk10
     atn::Vector4 fn_80124C6C(int id) const;  // 0x80124C6C: place of a button in the texture, depends on the controller
 
     int mUnk00;                   // +0x00
@@ -332,8 +334,8 @@ public:
 
     // Inline; large functions call the weak copies at 0x800F52F8 and 0x802F0998. The names are descriptive.
     static Config* GetInstance() { return instance_; }
+    ConfigKeyInput& GetKeyInput() { return mUnk48C; }  // 0x80116BAC
     float GetGravity() const { return -98.1f / (mUnk030 * mUnk030); }  // change of the speed in one frame
-    ConfigKeyInput& GetUnk48C() { return mUnk48C; }                // 0x80116BAC
     int GetUnk418() const { return mSteering.mUnk00; }             // 0x8013C41C
     const SurroundConfig& GetSurround() const { return mSurround; }  // 0x8013C434
     float GetUnk048() const { return mUnk048; }                    // 0x8013C50C

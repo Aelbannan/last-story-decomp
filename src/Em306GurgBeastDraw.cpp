@@ -30,7 +30,6 @@ static const float PI = 3.1415927f;
 extern "C" {
 // Moves a sphere and returns what stops it.
 // Looks at a node of a model.
-void fn_8037EF30(GameCamera* camera, int a, int b, float c);
 }
 
 // The left stick gives the direction seen from the camera.
@@ -499,7 +498,7 @@ void Em306GurgBeast::vfunc63() {
             fn_802F1320(1);
         } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_9)) {
             if (GameTask::instance_ != 0) {
-                fn_8037EF30(&GameTask::instance_->mCamera, 0, 0, -1.0f);
+                GameTask::instance_->mCamera.StartRollBack(0, 0, -1.0f);
             }
         } else if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
             mUnk154C = 1;

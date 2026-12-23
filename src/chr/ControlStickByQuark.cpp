@@ -41,7 +41,6 @@ void fn_8054D798(PopupTask* task, int type, const wchar_t* text, const atn::Vect
                  unsigned int flags, int c, bool d, const CharaTask* attacker, const CharaTask* target, int g, int h, int i);
 }
 
-int fn_801240B4(ConfigKeyInput* input, int action);
 
 extern const SkillOption lbl_807C6B90;
 extern PopupTask* lbl_8087F8A8;
@@ -1755,7 +1754,7 @@ int ControlReflectLaser::VFunc01() {
             }
         }
     }
-    if (mOwner->IsPlayer() && !fn_801240B4(&Config::GetInstance()->GetUnk48C(), 7)) {
+    if (mOwner->IsPlayer() && !Config::GetInstance()->GetKeyInput().fn_801240B4(7)) {
         result = 1;
     }
     float length = 0.1f + mUnk48;

@@ -188,6 +188,9 @@ public:
     int fn_800FDF14(AttackInfo& info);             // carries out one hit
     void fn_80103600(CharaTask* chara);
     void fn_80103FD4();
+    // Character near the line that starts at the position. The angle is the largest one between them.
+    CharaTask* fn_801002DC(const CharaTask* owner, const atn::Vector3& position, const atn::Vector3& direction,
+                           float distance, float angle, int arg5);
     int fn_80100BB8();                             // returns 0
     Bullet* fn_801010A0();                         // first unused bullet or null
     HomingBullet* fn_801010E8();                   // first unused homing bullet or null

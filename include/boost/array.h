@@ -12,6 +12,7 @@ public:
 
     T* begin() { return elems; }
     T& operator[](unsigned int index) { return elems[index]; }
+    const T& operator[](unsigned int index) const { return elems[index]; }
     static unsigned int size() { return N; }
 };
 

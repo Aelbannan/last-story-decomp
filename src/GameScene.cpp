@@ -744,7 +744,7 @@ void GameScene::fn_803C1CAC() {
     const gs::CameraBox* box = fn_803C2090(mUnk10C, player);
     if (box != 0) {
         if (box->mUnk24 != mMap->mUnk0E0) {
-            mMap->fn_804A04AC(box->mUnk24, box->mUnk28, box->mUnk2C, (int)box);
+            mMap->fn_804A04AC(box->mUnk24, box->mUnk28, box->mUnk2C, box);
         }
     } else if (mMap->mUnk0E0 != mMap->mUnk0E8) {
         mMap->fn_804A04AC(mMap->mUnk0E8, -1, -1, 0);

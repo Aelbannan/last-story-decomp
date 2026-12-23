@@ -39,6 +39,12 @@ inline void Matrix3x4::fn_80551E98() {
     PSMTXTranspose(m, m);
 }
 
+inline Vector3 Vector3::fn_8010F6FC(const Matrix3x4& matrix) const {
+    Vector3 result(*this);
+    PSMTXMultVec(matrix.m, (const Vec*)&result, (Vec*)&result);
+    return result;
+}
+
 inline Matrix3x4 ScaleMatrix(const Vector3& scale) {
     Matrix3x4 result;
     PSMTXScale(result.m, scale.x, scale.y, scale.z);
@@ -157,6 +163,11 @@ inline Matrix3x4 EulerMatrix(const Vector3& rotation) {
         result = result * RotMatrix('x', rotation.x);
     }
     return result;
+}
+
+// The overload is seen in 0x8037EF48, 0x8038C070 and 0x803918EC.
+inline Matrix3x4 EulerMatrix(float x, float y, float z) {
+    return EulerMatrix(Vector3(x, y, z));
 }
 
 // Multiplies with a scaling from the right. The name is descriptive, seen in 0x802915F4 and 0x802921F8.

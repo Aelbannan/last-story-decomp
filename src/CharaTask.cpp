@@ -928,9 +928,9 @@ void CharaTask::ControlAction() {
             }
             if (HasUnk1208()) {
                 speed = 1.0f;
-                if (Config::GetInstance()->GetUnk48C().fn_801231D0(0x1F)) {
+                if (Config::GetInstance()->GetKeyInput().fn_801231D0(0x1F)) {
                     fn_801750FC();
-                } else if (Config::GetInstance()->GetUnk48C().fn_801231D0(0x20)) {
+                } else if (Config::GetInstance()->GetKeyInput().fn_801231D0(0x20)) {
                     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCannonTarget(this));
                     return;
                 }
@@ -7043,7 +7043,7 @@ void CharaTask::fn_8015E7A0(const atn::Vector3& a, int b, int c) {
 }
 
 // 0x8015EB2C
-int CharaTask::fn_8015EB2C() {
+int CharaTask::fn_8015EB2C() const {
     if (mCtrlMode != 6) {
         return 1;
     }
@@ -9164,7 +9164,7 @@ float CharaTask::fn_80178078() {
 }
 
 // 0x80178088
-atn::Vector3 CharaTask::fn_80178088() {
+atn::Vector3 CharaTask::fn_80178088() const {
     if (mCtrlMode == 6 && mControl) {
         return mControl->VFunc03();
     }

@@ -2,6 +2,8 @@
 #ifndef ATN_VECTOR2_H
 #define ATN_VECTOR2_H
 
+#include <math.h>
+
 namespace atn {
 
 // sizeof 0x08.
@@ -31,6 +33,17 @@ public:
     Vector2 operator+(const Vector2& other) const { return Vector2(x + other.x, y + other.y); }
     Vector2 operator-(const Vector2& other) const { return Vector2(x - other.x, y - other.y); }
     Vector2 operator*(float scale) const { return Vector2(x * scale, y * scale); }
+
+    // The next three are inlined in 0x8037F9AC; the names are descriptive.
+    float Dot(const Vector2& other) const { return x * other.x + y * other.y; }
+    float GetLength() const { return sqrt(x * x + y * y); }
+    void Normalize() {
+        if (0.0f != GetLength()) {
+            float scale = 1.0f / GetLength();
+            x *= scale;
+            y *= scale;
+        }
+    }
 
     float x;  // +0x00
     float y;  // +0x04

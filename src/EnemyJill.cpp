@@ -167,7 +167,7 @@ void EnemyJill::fn_8032E3DC() {
 inline void EnemyJill::EndCamera(GameCamera* camera) {
     if (mUnk14CC) {
         camera->fn_8026616C(0);
-        camera->fn_8032ECA0()->fn_8032EC94();
+        camera->fn_8032ECA0()->End();
         camera->fn_80266174(0);
         mUnk14CC = 0;
     }
@@ -220,7 +220,7 @@ void EnemyJill::LoopExecute() {
                 GameCamera* camera = &GameTask::GetInstance()->GetCamera();
                 if (mUnk14CC) {
                     camera->fn_8026616C(0);
-                    camera->fn_8032ECA0()->fn_8032EC94();
+                    camera->fn_8032ECA0()->End();
                     camera->fn_80266174(0);
                     mUnk14CC = 0;
                 }

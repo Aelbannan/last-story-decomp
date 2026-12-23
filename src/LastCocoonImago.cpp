@@ -43,7 +43,6 @@ struct XscaCamera;  // camera animation inside an xsca file; the real type is un
 extern "C" {
 void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color* a, const atn::Color* b,
                  const atn::Color* c);  // colours of a material
-int fn_801240B4(ConfigKeyInput* input, int button);
 void fn_80392D2C(GameCamera* camera, const atn::Camera* start, float speed);      // goes back from another camera
 void fn_803E3050(GameUI* ui, atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& size,
                  float distance);
@@ -1237,7 +1236,7 @@ void LastCocoonImago::fn_8045EDEC(int index) {
             isLockOn = true;
             atn::Vector3 screen(center.x, center.y, screen0.z);
             fn_803E3050(GameUI::instance_, target.mCenter, screen, size, distance);
-            int button = Config::instance_->mUnk0B0 != 0 ? fn_801240B4(&Config::instance_->mUnk48C, 0x24) : 1;
+            int button = Config::instance_->mUnk0B0 != 0 ? Config::instance_->mUnk48C.fn_801240B4(0x24) : 1;
             if (button != 0 && mUnk18D0 == 0 && index < 3) {
                 GameTask::instance_->SetLocalFlag(sDamageSphereNodes[index].mFlag, 1);
                 mUnk18D0 = 1;
