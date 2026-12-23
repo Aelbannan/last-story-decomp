@@ -218,7 +218,7 @@ public:
     void fn_801446F0();
     void fn_80144710();
     void Update();                                       // 0x80145334, per-frame part of every LoopExecute, 118 calls
-    void fn_80148B38();
+    void fn_80148B38(float a);  // a is not used
     DamageSphere* fn_80148B0C(int index);                // one of mDamageSpheres, 0 out of range
     void DrawRegister();                                 // 0x80149A30, the common part of every Draw, 59 calls
     void fn_8014C0B4(int index, int motionNo);           // sets an entry of mUnk484 and its speed
@@ -253,6 +253,7 @@ public:
     void fn_801684A0();
     void fn_80168B1C();
     void StartCharge(const db::Skill* skill, int a, const atn::Vector3* b);  // 0x8016D74C
+    void fn_8016C7D8(CharaTask* target);                 // starts chr::ControlStickByQuark (control 6, 0x53)
     void fn_8016DA4C();
     bool fn_8016E484() const;                            // is the kind of mCharaId (0x80219558) 0 to 6
     void fn_8016E4C4(int visible);                       // clears or sets bit 8 of mUnk54C
@@ -448,6 +449,14 @@ public:
     void SetRotation(const atn::Vector3& rotation) { mRotation = rotation; }
     void SetUnk560(int a) { mUnk560 = a; }
     void fn_802657FC(int mode) { mActionMode = mode; }  // 0x802657FC
+    void AddUnk54C(int flags) { mUnk54C |= flags; }  // 0x803396EC
+    void SetUnkJ(int a) {                            // 0x80339F34, see IsUnkJ
+        if (a) {
+            mUnk54C |= 0x2000;
+        } else {
+            mUnk54C &= ~0x2000;
+        }
+    }
     void SetUnkF1C(const atn::Matrix3x4* a) { mUnkF1C = a; }  // the destructor at 0x801993EC
 
     // Inlined checks, names unknown. The same code is at 0x801AE6D4 and 0x80441F50.

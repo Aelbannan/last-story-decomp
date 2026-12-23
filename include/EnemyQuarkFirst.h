@@ -13,6 +13,8 @@ struct NpcSetPoint;
 
 // sizeof 0x1588 (operator new before 0x805A5F64). Constructor 0x80334CD8, destructor 0x803387DC, vtable 0x807891D4.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+class EnemyQuarkSecond;
+
 class EnemyQuarkFirst : public SpecialEnemyBase {
 public:
     EnemyQuarkFirst(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -31,44 +33,51 @@ public:
     virtual void vfunc64();                               // slot 64 0x80336C8C
     virtual int vfunc65(AttackInfo& info);               // slot 65 0x80335600
 
+    void fn_80334FDC(const char* text, unsigned int size);  // reads the parameters
+    bool fn_803383E4();                                     // sets the start and the end of the dash attack
+
+private:
+    // Inlined, the names are descriptive.
+    bool TurnToTarget(float rate, float limit);
+    bool FindWarpPosition();
+    void StartWarpEffect();
+    void EndWarpEffect();
+    void EndCamera(GameCamera* camera);
+    bool IsHit(CharaTask* target, const db::Skill* skill);
+    void NotifyEvent(const EventFlag& flag);
+
+public:
+
     int mPhase;                     // +0x14D4, debug label "Phase"
-    int mUnk14D8;                   // +0x14D8, 0x80334D30
-    int mUnk14DC;                   // +0x14DC, 0x80334D34
-    float mUnk14E0;                 // +0x14E0, 0x80334D38
+    int mUnk14D8;                   // +0x14D8, index in mStanceSkill; 1 = full guard, 0 = power hit, 2 = none
+    int mUnk14DC;                   // +0x14DC, next value of mUnk14D8
+    float mUnk14E0;                 // +0x14E0, time until the stance changes
     CharaTask* mUnk14E4;            // +0x14E4, 0x80335890
     float mAttackDistance;          // +0x14E8, debug label "AttackDistance"
-    float mUnk14EC;                 // +0x14EC, 0x803366C4
-    float mUnk14F0;                 // +0x14F0, 0x803366D0
-    float mUnk14F4;                 // +0x14F4, 0x803366D4
-    atn::Vector3 mUnk14F8;          // +0x14F8, 0x80337420
+    atn::Vector3 mUnk14EC;          // +0x14EC, end of the dash attack or of the warp
+    atn::Vector3 mUnk14F8;          // +0x14F8, start of the dash attack
     int mWaitFrame;                 // +0x1504, debug label "WaitFrame"
     int mChaseCancelFrame;          // +0x1508, debug label "ChaseCancelFrame"
-    int mUnk150C;                   // +0x150C, 0x80334D48
-    const db::Skill* mUnk1510;      // +0x1510, 0x80334D4C
-    const db::Skill* mUnk1514;      // +0x1514, 0x8033510C
-    const db::Skill* mUnk1518;      // +0x1518, 0x80334D50
-    const db::Skill* mUnk151C;      // +0x151C, 0x80334D54
-    const db::Skill* mUnk1520;      // +0x1520, 0x80335190
-    const db::Skill* mUnk1524;      // +0x1524, 0x803351A4
-    atn::EfpFile mUnk1528;          // +0x1528, constructed at 0x80334D58
-    atn::EfpFile mUnk1534;          // +0x1534, constructed at 0x80334D60
-    CharaTask* mUnk1540;            // +0x1540, 0x80334D6C
-    int mUnk1544;                   // +0x1544, 0x80334D7C
-    int mUnk1548;                   // +0x1548, 0x80334D84
-    int mUnk154C;                   // +0x154C, 0x80334D88
-    int mUnk1550;                   // +0x1550, 0x80334D8C
-    int mUnk1554;                   // +0x1554, 0x80334D90
-    int mUnk1558;                   // +0x1558, 0x80334D94
-    int mUnk155C;                   // +0x155C, 0x80334D98
-    int mUnk1560;                   // +0x1560, 0x80334D9C
-    int mUnk1564;                   // +0x1564, 0x80334DA0
-    int mUnk1568;                   // +0x1568, 0x80334DA4
+    int mCounterWaitFrame;          // +0x150C, this and the next ones have the names of the CSV file (0x80334FDC)
+    const db::Skill* mNormalAttack;   // +0x1510
+    const db::Skill* mCounterAttack;  // +0x1514
+    const db::Skill* mPikeSkill;      // +0x1518
+    const db::Skill* mJumpAttack;     // +0x151C
+    const db::Skill* mStanceSkill[2];  // +0x1520
+    atn::EfpFile mUnk1528;          // +0x1528, ef_mc002a
+    atn::EfpFile mUnk1534;          // +0x1534
+    EnemyQuarkSecond* mSecond;      // +0x1540, enemy with the script id "SecondScriptId"
+    EventFlag mFullGuardActNotifyFlag;    // +0x1544
+    EventFlag mFullGuardHitNotifyFlag;    // +0x154C
+    EventFlag mFullGuardBreakNotifyFlag;  // +0x1554
+    EventFlag mPowerHitActNotifyFlag;     // +0x155C
+    EventFlag mPowerHitHitNotifyFlag;     // +0x1564
     atn::MindowsScopePtr mUnk156C;  // +0x156C, destroyed at 0x80338824
     int mDebugDisp;                 // +0x1570, debug label "DebugDisp"
     int mDebugLog;                  // +0x1574, debug label "DebugLog"
-    int mUnk1578;                   // +0x1578, 0x80334DB4
-    int mUnk157C;                   // +0x157C, 0x80334DB8
-    CharaTask* mUnk1580;            // +0x1580, 0x80334DBC
+    int mUnk1578;                   // +0x1578, action mode after the warp
+    int mUnk157C;                   // +0x157C, the camera looks at this enemy
+    CharaTask* mManamia;            // +0x1580, player with the script id "Manamia"
     // +0x1584: tail padding or an unused member
 };
 

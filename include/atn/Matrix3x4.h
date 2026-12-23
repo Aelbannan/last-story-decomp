@@ -44,10 +44,6 @@ public:
         m[2][3] = translation.z;
     }
 
-    // The bodies are in atn/MatrixUtil.h.
-    void Rotate(const Vector3& rotation);
-    void Scale(float x, float y, float z);
-
     void SetIdentity() {
         m[2][3] = 0.0f;
         m[2][1] = 0.0f;
@@ -64,6 +60,10 @@ public:
     }
 
     // Weak functions in the game, names unknown. The body of the first is in atn/MatrixUtil.h.
+    // The bodies are in atn/MatrixUtil.h.
+    void Rotate(const Vector3& rotation);
+    void RotateYXZ(const Vector3& rotation);
+    void Scale(float x, float y, float z);
     void fn_80149624(float angle);  // 0x80149624: turns it around the y axis
     void fn_8010F668() {            // 0x8010F668: clears the translation
         m[0][3] = 0.0f;

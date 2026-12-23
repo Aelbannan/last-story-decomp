@@ -117,6 +117,13 @@ public:
     void SetOwner(Task* owner) { mOwner = owner; }
     void SetAttribute(int attribute) { mData.mField04 = attribute; }
     void ClearFlags(unsigned int flags) { mFlags &= ~flags; }
+    void SetEnable(int enable) {  // 0x80338CDC, the name is descriptive
+        if (enable) {
+            mFlags |= 0x80000000;
+        } else {
+            mFlags &= ~0x80000000;
+        }
+    }
 
 protected:
     int mType;                 // +0x04 (3: ColliObject, 4: ColliTree)

@@ -51,6 +51,10 @@ public:
 
     void fn_804A04AC(int level, int a, int b, int c);
 
+    // Weak functions in the game, names unknown.
+    int GetUnk0E0() const { return mUnk0E0; }  // 0x80339F7C
+    void SetUnk0E8(int a) { mUnk0E8 = a; }     // 0x80339F84
+
     int mType;                                       // +0x048: 0 wd, 1 tw, 2 dg, 3 and 4 mp
     int mId;                                         // +0x04C
     int mSubId;                                      // +0x050

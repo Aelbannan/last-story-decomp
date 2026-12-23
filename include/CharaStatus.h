@@ -68,6 +68,10 @@ public:
 
 struct SkillPack {
     SkillPack() { memset(this, 0, sizeof(*this)); }  // inlined in 0x800E2F20
+    SkillPack(int id) {                              // 0x80339718
+        memset(this, 0, sizeof(*this));
+        mUnk00 = id;
+    }
 
     int mUnk00;  // +0x00
     int mUnk04;  // +0x04
@@ -171,6 +175,10 @@ public:
     CharaStatus();
     virtual ~CharaStatus();
 
+    // Weak functions in the game, names unknown.
+    void SetSkillPack(int index, const SkillPack& pack) { mUnk2CC[index] = pack; }  // 0x803396FC
+    void SetUnk2FC(float a) { mUnk2FC = a; }                                        // 0x80265804
+
     // The condition is a bit number tested in mUnk0C; the time is in frames.
     void SetCondition(unsigned int condition, int a);     // 0x8013310C
     void ClearCondition(unsigned int condition);          // 0x8013322C
@@ -223,7 +231,6 @@ public:
     void fn_80134774(int no, int on);     // stores a bit of mUnk230
     bool fn_801347C8(int no) const;       // tests a bit of mUnk230
 
-    void fn_80265804(float a) { mUnk2FC = a; }  // 0x80265804, weak, name unknown
 
     int mUnk240;                                 // +0x240
     float mUnk244;                               // +0x244, copy of mHP

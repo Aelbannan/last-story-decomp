@@ -133,7 +133,7 @@ void QuadrupedTask::LoopExecute() {
         Update();
     } else {
         float distance = (atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength();
-        fn_80148B38();
+        fn_80148B38(distance);
     }
 }
 

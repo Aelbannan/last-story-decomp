@@ -71,13 +71,6 @@ static inline atn::Vector3 Cross(const atn::Vector3& a, const atn::Vector3& b) {
     return result;
 }
 
-static inline atn::Vector3 operator*(const atn::Vector3& v, const atn::Matrix3x4& matrix) {
-    atn::Vector3 result;
-    result = v;
-    result.fn_80011410(matrix);
-    return result;
-}
-
 static inline float GetMaxScale(const atn::Matrix3x4& matrix) {
     atn::Vector3 scale = GetScale(matrix);
     return MAX(scale.x, MAX(scale.y, scale.z));
@@ -276,9 +269,9 @@ void Em201ZanGurgFinal::LoopExecute() {
             GameTask::GetInstance()->SetLocalFlag(233, 3);
         }
         if (mUnk1634 != 0) {
-            mStatus.fn_80265804(1.0f);
+            mStatus.SetUnk2FC(1.0f);
         } else {
-            mStatus.fn_80265804(0.0f);
+            mStatus.SetUnk2FC(0.0f);
         }
     }
     GameTask::GetInstance()->SetGlobalFlag(918, 0, 0);

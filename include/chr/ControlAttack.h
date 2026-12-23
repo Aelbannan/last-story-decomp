@@ -138,14 +138,22 @@ public:
 // Vtable 0x8077CF88.
 class ControlAttackLastOne : public ControlAttackBase {
 public:
+    // a: 9 to 12, selects the motion
+    ControlAttackLastOne(CharaTask* owner, const atn::Vector3& direction, CharaTask* target, int a,
+                         const db::Skill* skill);  // 0x8018E438
     virtual ~ControlAttackLastOne();  // slot 0, 0x8018EE84
     virtual int VFunc01();  // slot 1, 0x8018E5BC
     virtual void VFunc05();  // slot 5, 0x8018EB70
 
 private:
-    int mUnk1C[2];  // +0x1C, not recovered
-    bool mUnk24;  // +0x24
-    bool mUnk25;  // +0x25
+    int mUnk1C;               // +0x1C, hit id
+    int mUnk20;               // +0x20
+    bool mUnk24;              // +0x24
+    bool mUnk25;              // +0x25
+    int mUnk28;               // +0x28
+    int mUnk2C;               // +0x2C
+    const db::Skill* mUnk30;  // +0x30
+    CharaTask* mUnk34;        // +0x34
 };
 
 }  // namespace chr

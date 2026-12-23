@@ -18,6 +18,7 @@ struct NpcSetPoint;
 }
 
 namespace atn {
+class Csv;
 class D2A_Task;
 }  // namespace atn
 
@@ -43,14 +44,36 @@ public:
         int mUnk48[6];              // +0x48
     };
 
+    // Way of an attack that moves, sizeof 0x30, constructor 0x803458CC. The names of the members are descriptive.
+    struct Unk15DC {
+        Unk15DC() {}
+
+        atn::Vector3 mTarget;     // +0x00
+        atn::Vector3 mRotation;   // +0x0C, rotation towards mTarget
+        atn::Vector3 mDirection;  // +0x18, unit vector towards mTarget
+        atn::Vector3 mStart;      // +0x24
+    };
+
+    // sizeof 0x18, constructor 0x803458C0.
+    struct Unk1718 {
+        Unk1718() : mUnk14(false) {}
+
+        int mUnk00[5];  // +0x00, unknown
+        bool mUnk14;    // +0x14
+    };
+
     // sizeof 0x10.
     struct Unk1820 {
+        Unk1820() {}  // 0x803458DC
+
         float mUnk00;               // +0x00
         atn::Vector3 mUnk04;        // +0x04, passed to BattleTask::Explode at 0x80352588
     };
 
     // sizeof 0x14.
     struct Unk1A2C {
+        Unk1A2C() {}
+
         atn::Vector3 mUnk00;  // +0x00
         float mUnk0C;         // +0x0C
         unsigned char mUnk10;  // +0x10
@@ -78,35 +101,86 @@ public:
     virtual float GetKagenuiCameraAddScale() const;       // slot 53 0x80354388
     virtual float GetKagenuiTargetRotate(const atn::Vector3& a) const;  // slot 54 0x80354378
 
+    static void fn_803458EC(std::vector<int>& table, atn::Csv& csv);
+    void fn_80346D8C();
+    void fn_8034701C(int action);
+    void fn_803470F0();
+    void fn_80348568();
+    void fn_803489F4(const atn::Vector3& position);
+    void fn_80348FF4();
+    void fn_803494AC();
+    void fn_80349BA0();
+    void fn_8034A194();
+    void fn_8034A644();
+    void fn_8034AE48();
+    void fn_8034B8CC();
+    void fn_8034C060(int isHorizontal);
+    void fn_8034C714();
+    void fn_8034CF48();
+    void fn_8034D450();
+    void fn_8034DA0C();
+    void fn_8034DE90();
+    void fn_8034E898();
+    void fn_8034EA50();
+    void fn_8034ECE8();
+    void fn_8034F384();
+    void fn_8034F41C();
+    void fn_8034F53C();
+    void fn_8034F788();
+    void fn_8034FB50();
+    void fn_80350070();
+    void fn_80350464();
+    void fn_8035083C();
+    void fn_80350BF0();
+    void fn_80350F64();
+    void fn_80351480(int isShort);
+    void fn_803519C4();
+    void fn_80351AB8(CharaTask* chara, int kind);
+    void fn_803520D8();
+    void fn_8035223C();
+    void fn_803524AC(int motionNo, int loop, float speed);
+    void fn_803524E4();
+    void fn_803526A8();
+    void fn_80352938(float rate);
+    void fn_80352C3C(int damage, float range, float angle, int isBreak);
+    void fn_80352EA4();
+    void fn_80353370();
+    void fn_8035359C();
+    void fn_80353EE4();
+    void fn_80353F0C();
+    void fn_80354110();
+
+    // Inlined, the names are descriptive.
+    bool IsMotionFrame(float frame) const;
+    float GetCenterDistance(const atn::Vector3& position) const;  // in 0x80346D8C and 0x8035359C
+    void Fall();
+    void SetWay(atn::Vector3 target);
+
     CharaTask* mUnk14B0;                       // +0x14B0, 0x803453BC
     int mUnk14B4;                              // +0x14B4, 0x803453C0
     int mUnk14B8;                              // +0x14B8, 0x803453C4
     int mUnk14BC;                              // +0x14BC, 0x803453C8
     int mUnk14C0;                              // +0x14C0, 0x803453CC
-    CharaTask* mUnk14C4;                       // +0x14C4, 0x803453D0
+    CharaTask* mManamia;                       // +0x14C4, 0x803453D0
     Unk14C8 mUnk14C8;                          // +0x14C8, constructed at 0x803453D4
-    const db::Skill* mUnk1528;                 // +0x1528, 0x803462B4
-    const db::Skill* mUnk152C;                 // +0x152C, 0x8034612C
-    const db::Skill* mUnk1530;                 // +0x1530, 0x80346158
-    const db::Skill* mUnk1534;                 // +0x1534, 0x80346184
-    const db::Skill* mUnk1538;                 // +0x1538, 0x80346198
-    const db::Skill* mUnk153C;                 // +0x153C, 0x803453E0
-    const db::Skill* mUnk1540;                 // +0x1540, 0x803461F0
-    const db::Skill* mUnk1544;                 // +0x1544, 0x8034621C
-    const db::Skill* mUnk1548;                 // +0x1548, 0x80346230
-    const db::Skill* mUnk154C;                 // +0x154C, 0x8034625C
-    const db::Skill* mUnk1550;                 // +0x1550, 0x803453F0
-    const db::Skill* mUnk1554[2];              // +0x1554, indexed at 0x80346318; length up to the next known member
-    const db::Skill* mUnk155C;                 // +0x155C, 0x803462E0
-    std::vector<int> mUnk1560[9];              // +0x1560, array built at 0x803453FC, 4-byte elements
-    int mUnk15CC;                              // +0x15CC, 0x80345400
+    // The skills and the tables come from the file of mUnk180C; the names are the keys there (0x80345BA8).
+    const db::Skill* mBurstSkill;              // +0x1528, 0x803462B4
+    const db::Skill* mLaserSkill;              // +0x152C, 0x8034612C
+    const db::Skill* mLaserExplodeSkill;       // +0x1530, 0x80346158
+    const db::Skill* mTackleSkill[2];          // +0x1534, 0x80346184 and 0x80346198
+    const db::Skill* mSonicSkill;              // +0x153C, 0x803453E0
+    const db::Skill* mHomingSkill;             // +0x1540, 0x803461F0
+    const db::Skill* mAttackSkill[2];          // +0x1544, 0x8034621C and 0x80346230
+    const db::Skill* mStickSkill;              // +0x154C, 0x8034625C
+    const db::Skill* mHoneSlashSkill;          // +0x1550, 0x803453F0
+    const db::Skill* mRainSkill[2];            // +0x1554, indexed at 0x80346318; length up to the next known member
+    const db::Skill* mThunderSkill;            // +0x155C, 0x803462E0
+    std::vector<int> mRangeTable[3][3];        // +0x1560, numbers of the next actions by mode and range (0x80346EC0)
+    int mMode;                                 // +0x15CC, 0 to 2, by the HP left (0x803465A4)
     int mUnk15D0;                              // +0x15D0, 0x80345408
     int mUnk15D4;                              // +0x15D4, 0x8034540C
     int mUnk15D8;                              // +0x15D8, 0x80345410
-    atn::Vector3 mUnk15DC;                     // +0x15DC, 0x8034B1B0
-    atn::Vector3 mUnk15E8;                     // +0x15E8, 0x8034B39C
-    atn::Vector3 mUnk15F4;                     // +0x15F4, 0x8034B3A4
-    atn::Vector3 mUnk1600;                     // +0x1600, 0x8034B3D4
+    Unk15DC mUnk15DC;                          // +0x15DC, constructed at 0x80345414
     atn::Vector3 mUnk160C;                     // +0x160C, constructed at 0x8034541C
     atn::EfpFile mUnk1618;                     // +0x1618, constructed at 0x80345424
     atn::EfpFile mUnk1624;                     // +0x1624, constructed at 0x8034542C
@@ -131,7 +205,7 @@ public:
     atn::LH_Xsca mUnk1704;                     // +0x1704, constructed at 0x803454A8
     atn::LH_Xsca mUnk170C;                     // +0x170C, constructed at 0x803454B0
     bool mUnk1714;                             // +0x1714, 0x8034E6F0
-    unsigned char mUnk1715[0xC3];              // +0x1715, unknown; +0x1718: address passed to fn_803458C0 at 0x803454C0
+    Unk1718 mUnk1718[8];                       // +0x1718, constructed at 0x803454C0
     atn::EffFile mUnk17D8;                     // +0x17D8, constructed at 0x803454D4
     CharaTask* mUnk17E4;                       // +0x17E4, 0x803454E4
     int mUnk17E8;                              // +0x17E8, 0x803454EC
@@ -144,7 +218,7 @@ public:
     int mUnk1804;                              // +0x1804, 0x803454FC
     bool mUnk1808;                             // +0x1808, 0x80345500
     bool mUnk1809;                             // +0x1809, 0x80345504
-    unsigned char mUnk180A;                    // +0x180A, 0x80345508
+    bool mUnk180A;                             // +0x180A, 0x80345508
     bool mUnk180B;                             // +0x180B, 0x8034550C
     atn::LH_Binary mUnk180C;                   // +0x180C, constructed at 0x80345510
     int mUnk1814;                              // +0x1814, 0x80345518

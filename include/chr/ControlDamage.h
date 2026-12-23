@@ -47,6 +47,7 @@ public:
     virtual void VFunc05();  // slot 5, 0x801AE6D4
     
     int fn_801AE41C();  // 0x801AE41C, not virtual, called by 0x8015EB2C
+    void SetUnk24(const boost::function<void()>& function) { mUnk24 = function; }  // inlined at 0x80353908
 
 private:
     atn::Vector3 mUnk08;             // +0x08, direction

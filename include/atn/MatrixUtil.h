@@ -100,6 +100,12 @@ inline Matrix3x4 GetInverse(const Matrix3x4& matrix) {
     return result;
 }
 
+inline Vector3 operator*(const Vector3& v, const Matrix3x4& matrix) {  // 0x8010F6FC
+    Vector3 result = v;
+    result.fn_80011410(matrix);
+    return result;
+}
+
 inline void SetIdentity(Matrix3x4& matrix) {
     matrix.m[0][1] = matrix.m[0][2] = matrix.m[0][3] = matrix.m[1][0] = matrix.m[1][2] = matrix.m[1][3] =
         matrix.m[2][0] = matrix.m[2][1] = matrix.m[2][3] = 0.0f;
@@ -247,6 +253,12 @@ inline Matrix3x4 EulerMatrixYXZ(const Vector3& rotation) {
     return result;
 }
 
+inline void Matrix3x4::RotateYXZ(const Vector3& rotation) {
+    Matrix3x4 result;
+    PSMTXConcat(m, EulerMatrixYXZ(rotation).m, result.m);
+    *this = result;
+}
+
 // 0x802A7964 and 0x802A7910.
 inline float RadToDeg(float angle) {
     return 180.0f / (float)M_PI * angle;
@@ -278,14 +290,14 @@ inline float DegreeToRadian(float degree) {  // 0x801125F8
 
 // Brings an angle into -pi..pi. Inlined in 0x80196548, also out of line at 0x800133B0.
 inline float NormalizeAngle(float angle) {
-    float result = fmod(angle, 2 * M_PI);
-    if (result > (float)M_PI) {
-        result -= 2 * (float)M_PI;
+    angle = fmod(angle, 2 * M_PI);
+    if (angle > (float)M_PI) {
+        angle -= 2 * (float)M_PI;
     }
-    if (result < -(float)M_PI) {
-        result += 2 * (float)M_PI;
+    if (angle < -(float)M_PI) {
+        angle += 2 * (float)M_PI;
     }
-    return result;
+    return angle;
 }
 
 // Inlined in 0x80196548.

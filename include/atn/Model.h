@@ -76,6 +76,7 @@ public:
     void SetUnk20(int set, float a) { mMotionSets[set].mUnk20 = a; }       // 0x8013C554, the name is unknown
     float GetMotionSpeed(int set) const { return mMotionSets[set].mSpeed; }
     void SetMotionSpeed(int set, float motionSpeed) { mMotionSets[set].mSpeed = motionSpeed; }  // 0x80139F3C
+    void SetMotionBlend(int set, float blend) { mMotionSets[set].mBlend = blend; }              // 0x80339F5C
 
     SimpleArray<MotionNodeLastFrame> mNodeLastFrames; // +0x214
     SimpleArray<MotionBuffer> mMotionBuffers;         // +0x21C

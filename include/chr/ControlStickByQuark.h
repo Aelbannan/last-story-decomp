@@ -78,6 +78,7 @@ private:
 // Vtable 0x8077EB28.
 class ControlThrustForQuarkStand : public ControlBase {
 public:
+    ControlThrustForQuarkStand(CharaTask* owner, CharaTask* target, int a);  // 0x80194E2C
     virtual ~ControlThrustForQuarkStand();  // slot 0, 0x801A0528
     virtual int VFunc01();  // slot 1, 0x801953B8
     virtual void VFunc05();  // slot 5, 0x801957D4
