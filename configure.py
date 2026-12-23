@@ -555,7 +555,7 @@ config.libs.append({
         Object(NonMatching, "BattleResult.cpp"),
         Object(NonMatching, "ChaserGuard.cpp"),
         Object(NonMatching, "ChaserNpc.cpp"),
-        Object(NonMatching, "FriendArganan.cpp"),
+        Object(Matching, "FriendArganan.cpp"),
         Object(NonMatching, "FriendManager.cpp"),
         Object(NonMatching, "NpcTask.cpp"),
         Object(NonMatching, "PlayerTask.cpp"),
