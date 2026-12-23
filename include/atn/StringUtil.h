@@ -14,12 +14,6 @@ float atof(const char* str);                                    // 0x800DC288
 void swprintf(wchar_t* buffer, const wchar_t* format, ...);     // 0x800DD3FC, no size argument
 char* FileReadBuffer(const char* name, unsigned int& size, bool arg2);  // 0x8006BA8C
 
-namespace math {
-
-float DegreeToRadian(float degree);  // 0x801125F8
-
-}  // namespace math
-
 }  // namespace atn
 
 // First token of text: skips the characters in delimiters, returns the start and stores the length, null at the end

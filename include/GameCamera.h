@@ -157,6 +157,17 @@ public:
         mShake.mY = y;
     }
 
+    // Turns the camera to a point near a character. Always inlined; the names of the two are descriptive.
+    void StartAttention(CharaTask* chara, const atn::Vector3& position, bool immediate = false) {
+        mTarget = chara;
+        mAttention.Start(position, immediate);
+    }
+
+    void EndAttention() {
+        mTarget = 0;
+        mAttention.mEnable = false;
+    }
+
     atn::Camera mCamera;               // +0x000, the camera that is drawn
     atn::Camera mUnk1F4;               // +0x1F4
     Param mUnk3E8;                     // +0x3E8

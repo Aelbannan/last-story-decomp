@@ -7,6 +7,9 @@
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 
+// Sets the key and group of the effects that the next Play calls create. Its name is unknown.
+extern "C" void fn_80232B7C(const atn::Task* key, int group);
+
 namespace atn {
 
 class EffFile;
@@ -58,6 +61,14 @@ public:
     }
 
     void ClearUnkEC(int flags) { mUnkEC &= ~flags; }  // inlined at 0x80250DCC, the name is descriptive
+    // 0x8026607C; the last argument of the call above is given by the caller.
+    void PlayEfp(const EfpFile& efp, const ModelBase* model, int arg3) {
+        PlayEfp(efp, model, 0, Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f), 1.0f,
+                Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, arg3);
+    }
+
+    static EffectManager* GetInstance() { return instance_; }                // 0x800F7FA0
+    void fn_800F7FA8(const Task* key, int group) { fn_80232B7C(key, group); }  // 0x800F7FA8
 
     static EffectManager* instance_;  // 0x8087F3C0
 
@@ -86,7 +97,4 @@ public:
 
 // Returns EffectManager::instance_. The name is unknown.
 extern "C" atn::EffectManager* fn_800F7FA0();
-// Sets the key and group of the effects that the next Play calls create. Its name is unknown.
-extern "C" void fn_80232B7C(const atn::Task* key, int group);
-
 #endif  // ATN_EFFECTMANAGER_H

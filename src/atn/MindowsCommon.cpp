@@ -12,6 +12,7 @@
 #include "atn/StringUtil.h"
 #include "atn/Vector2.h"
 #include "atn/Vector3.h"
+#include "atn/Keyboard.h"
 #include "atn/Vector4.h"
 
 template <typename T>
@@ -26,16 +27,8 @@ extern "C" int sscanf(const char* str, const char* fmt, ...);
 namespace atn {
 
 
-struct MindowsKeyGlobal {
-    char mPad0[0x9C];                  // +0x00
-    int mKeyTable[0x33D];              // +0x9C
-    int mActive;                       // +0xD90
-};
-
 }  // namespace atn
 
-extern "C" atn::MindowsKeyGlobal* lbl_8087EEF0;
-extern "C" int fn_8007708C(atn::MindowsKeyGlobal* global, int* keyTable, unsigned short code);
 extern "C" char* __nw__FUl9MemoryTagPCcPCci(unsigned int size, int type, const char* file, const char* file2, int flag);
 extern "C" void fn_80060D58(atn::DrawHelper* helper, int color, float x, float y, float z, float width);
 extern "C" float lbl_80880BD0;
@@ -65,8 +58,8 @@ inline Mindows::Mindows(Task* task)
 namespace {
 inline bool KeyPressed(unsigned short code) {
     bool result = false;
-    if (lbl_8087EEF0->mActive != 0) {
-        if (fn_8007708C(lbl_8087EEF0, lbl_8087EEF0->mKeyTable, code) != 0) {
+    if (atn::Keyboard::instance_->mActive != 0) {
+        if (atn::Keyboard::instance_->CheckKeyState(atn::Keyboard::instance_->mUnk09C[0], code) != 0) {
             result = true;
         }
     }

@@ -15,21 +15,13 @@
 #include "atn/MatrixUtil.h"
 #include "atn/Mindows.h"
 #include "atn/MindowsFolder.h"
+#include "atn/Keyboard.h"
 #include "atn/StringUtil.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Keyboard of the debug build, also declared in atn/MindowsCommon.cpp. The type name is unknown.
-struct Unk8087EEF0 {
-    unsigned char mUnk00[0x34];  // +0x00, unknown
-    int mUnk34[0x357];           // +0x34, one table of keys; its real length is unknown
-    int mUnkD90;                 // +0xD90, 0 without a keyboard
-};
-
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-extern Unk8087EEF0* lbl_8087EEF0;
-int fn_8007708C(Unk8087EEF0* keyboard, int* keys, unsigned short code);
 // Dust or spray where a character crosses the ground between two positions.
 void fn_8010A308(BattleTask* battle, const atn::Vector3& from, const atn::Vector3& to, float radius);
 void fn_8012D8B8(CharaStatus* status);
@@ -41,14 +33,6 @@ static Em310Gargoyle::Unk1510 sBattles[3] = {
     {902, 202, 205, 203, 210, 1101, 1102, 1103, 1104, 1105, {{1111, 1112}, {1121, 1122}, {1131, 1132}, {1141, 1142}}},
     {903, 203, 206, 201, 211, 1201, 1202, 1203, 1204, 1205, {{1211, 1212}, {1221, 1222}, {1231, 1232}, {1241, 1242}}},
 };
-
-static inline bool IsKeyPressed(unsigned short code) {
-    bool result = false;
-    if (lbl_8087EEF0->mUnkD90 != 0 && fn_8007708C(lbl_8087EEF0, lbl_8087EEF0->mUnk34, code) != 0) {
-        result = true;
-    }
-    return result;
-}
 
 Em310Gargoyle::Em310Gargoyle(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),
@@ -222,13 +206,13 @@ void Em310Gargoyle::LoopExecute() {
     }
 
     if (mDebugDisp) {
-        if (IsKeyPressed('K')) {
+        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'K')) {
             fn_8030CF84(1);
         }
-        if (IsKeyPressed('L')) {
+        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'L')) {
             fn_8030D0D8();
         }
-        if (IsKeyPressed('M')) {
+        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'M')) {
             GameTask::instance_->SetLocalFlag(102, 4);
         }
     }

@@ -27,12 +27,16 @@ public:
 
     // Element that 0x803C1560 searches, sizeof 0x30. The type name is unknown.
     struct Unk98 {
+        const atn::Vector3& GetPosition() const { return mPosition; }
+        int GetUnk10() const { return mUnk10; }
+
         int mUnk00;                  // +0x00
         atn::Vector3 mPosition;      // +0x04
         int mUnk10;                  // +0x10
         float mUnk14;                // +0x14, passed to the DrawHelper at 0x803110E8
         unsigned char mUnk18[0x18];  // +0x18, unknown
     };
+
 
     // Reached only through a pointer or stored in a list; real types unknown.
     struct Unk80;
@@ -119,6 +123,8 @@ public:
 
     atn::Vector3 fn_803C11A4(int no) const;  // position of a point of +0x98
     int fn_803C1560(const atn::Vector3& position, int a, int b, int c, float d, int e);  // nearest point of +0x98
+    // Next point on the way from one point to another one, 0 if there is none. The name is descriptive.
+    int GetNextPoint(int from, int to) const;
 
     int mUnk48;                                         // +0x48, 0x803BEC88
     atn::LH_Binary mUnk4C[3];                           // +0x4C, array built at 0x803BEC98, 0x8-byte elements
@@ -171,5 +177,12 @@ public:
     int mUnk9B0;                                        // +0x9B0, 0x803BEE00
     unsigned char mUnk9B4[0x4];                         // +0x9B4, unknown
 };
+
+extern "C" unsigned short fn_803CD958(const GameScene::UnkA0* route, int point);
+
+// Inlined in 0x8028AFD8.
+inline int GameScene::GetNextPoint(int from, int to) const {
+    return fn_803CD958(&mUnkA0[from - 1], to - 1);
+}
 
 #endif  // GAMESCENE_H

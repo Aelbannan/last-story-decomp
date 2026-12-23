@@ -50,6 +50,36 @@ inline Matrix3x4 RotMatrix(const Vector3& axis, float angle) {
     return result;
 }
 
+// 0x8013A13C
+inline Matrix3x4 RotMatrixY(float angle) {
+    Matrix3x4 result;
+    PSMTXRotRad(result.m, 'y', angle);
+    return result;
+}
+
+// 0x8028CFB0
+inline Matrix3x4 RotMatrixX(float angle) {
+    Matrix3x4 result;
+    PSMTXRotRad(result.m, 'x', angle);
+    return result;
+}
+
+// 0x802A3D64
+inline Matrix3x4 RotMatrixZ(float angle) {
+    Matrix3x4 result;
+    PSMTXRotRad(result.m, 'z', angle);
+    return result;
+}
+
+// 0x8001336C: the matrix without its translation.
+inline Matrix3x4 GetRotationMatrix(const Matrix3x4& matrix) {
+    Matrix3x4 result(matrix);
+    result.m[0][3] = 0.0f;
+    result.m[1][3] = 0.0f;
+    result.m[2][3] = 0.0f;
+    return result;
+}
+
 inline Matrix3x4 operator*(const Matrix3x4& a, const Matrix3x4& b) {
     Matrix3x4 result;
     PSMTXConcat(a.m, b.m, result.m);
@@ -80,6 +110,21 @@ inline Matrix3x4 EulerMatrix(const Vector3& rotation) {
         result = result * RotMatrix('x', rotation.x);
     }
     return result;
+}
+
+// Multiplies with a scaling from the right. The name is descriptive, seen in 0x802915F4 and 0x802921F8.
+inline void Matrix3x4::Scale(float x, float y, float z) {
+    Vector3 scale(x, y, z);
+    Matrix3x4 matrix;
+    PSMTXScale(matrix.m, scale.x, scale.y, scale.z);
+    *this = *this * matrix;
+}
+
+// Multiplies with a rotation from the right. The name is descriptive, seen in 0x802915F4 and 0x802921F8.
+inline void Matrix3x4::Rotate(const Vector3& rotation) {
+    Matrix3x4 result;
+    PSMTXConcat(m, EulerMatrix(rotation).m, result.m);
+    *this = result;
 }
 
 inline Vector3 GetRow(const Matrix3x4& matrix, int row) {
@@ -115,10 +160,14 @@ inline Matrix4x4 ToMatrix4x4(const Matrix3x4& matrix) {
     return result;
 }
 
+inline float fn_80011220(float value) {  // 0x80011220: absolute value
+    return (float)__fabs(value);
+}
+
 // Turns a direction into the rotation around x and y that points along it.
 inline void DirectionToRotation(Vector3& v) {
     Vector3 rotation;
-    if ((float)__fabs(v.z) < FLT_EPSILON) {
+    if (fn_80011220(v.z) < FLT_EPSILON) {
         rotation.y = v.x > 0.0f ? M_PI / 2 : -M_PI / 2;
     } else {
         rotation.y = atan2f(v.x, v.z);
@@ -126,7 +175,7 @@ inline void DirectionToRotation(Vector3& v) {
     Matrix4x4 matrix = ToMatrix4x4(RotMatrix('y', -rotation.y));
     Vector3 direction = v;
     PSMTX44MultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
-    if ((float)__fabs(direction.z) < FLT_EPSILON) {
+    if (fn_80011220(direction.z) < FLT_EPSILON) {
         rotation.x = -(direction.y > 0.0f ? M_PI / 2 : -M_PI / 2);
     } else {
         rotation.x = -atan2f(direction.y, direction.z);
@@ -191,12 +240,8 @@ inline float NormalizeDegree(float angle) {
     return result;
 }
 
-inline float fn_80011220(float value) {  // 0x80011220: absolute value
-    return __fabs(value);
-}
-
 inline float fn_80013404(float value) {  // 0x80013404: the same body as fn_80011220
-    return __fabs(value);
+    return (float)__fabs(value);
 }
 
 namespace math {

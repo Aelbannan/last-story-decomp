@@ -265,8 +265,7 @@ public:
     // Weak functions in the game, names unknown.
     atn::Vector3 fn_8014052C() const {  // 0x8014052C: direction that the character looks in
         atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-        atn::Matrix3x4 matrix = atn::RotMatrix('y', mRotation.y);
-        PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+        direction.fn_80011410(atn::RotMatrixY(mRotation.y));
         return direction;
     }
     int GetType() const { return mType; }                       // 0x8000DE3C

@@ -13,4 +13,9 @@ inline float GetRandom(float min, float max) {
     return min + (max - min) * RANDOM_RATE();
 }
 
+// 0x802A40A8; the name is descriptive.
+inline float GetRandomFloat(float min, float max) {
+    return min + (max - min) * (rand() / 32767.0f);
+}
+
 #endif  // RANDOM_H

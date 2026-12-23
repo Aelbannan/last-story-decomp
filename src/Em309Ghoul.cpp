@@ -314,13 +314,13 @@ void Em309Ghoul::LoopExecute() {
     }
     if (mDebugDisp != 0) {
         fn_80063D3C(atn::DrawHelper::instance_, &mPosition, 0xFFFFFF00, mBaseRadius, 0.0f);
-        if (lbl_8087EEF0->IsTrigger('P')) {
+        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'P')) {
             fn_803010BC();
         }
-        if (lbl_8087EEF0->IsTrigger('M')) {
+        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'M')) {
             fn_8030073C();
         }
-        if (lbl_8087EEF0->IsTrigger('L')) {
+        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'L')) {
             mUnk14F0 = 0;
             mUnk14F4 = 0;
             mUnk590 = BattleTask::instance_->GetHitId();
@@ -337,7 +337,7 @@ void Em309Ghoul::LoopExecute() {
             atn::swprintf(text, format, mUnk60->mName);
             BattleTask::instance_->fn_80109828((const char*)text);
         }
-        if (lbl_8087EEF0->IsTrigger('J')) {
+        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'J')) {
             mUnk14F0 = 0;
             mUnk14F4 = 0;
             mUnk590 = BattleTask::instance_->GetHitId();
@@ -354,7 +354,7 @@ void Em309Ghoul::LoopExecute() {
             atn::swprintf(text, format, mUnk60->mName);
             BattleTask::instance_->fn_80109828((const char*)text);
         }
-        if (lbl_8087EEF0->IsTrigger('H')) {
+        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'H')) {
             const GameScene::Point* point = mUnk150C[0];
             mPosition = point->mPosition;
             mRotation.y = point->mRotationY;
@@ -655,7 +655,7 @@ void Em309Ghoul::fn_802FFFF8() {
         return;
     }
     GameTask::GetInstance()->GetScene();  // the result is not used
-    PlayerTask* leader = fn_8000D9E8()->GetHead();
+    PlayerTask* leader = PlayerManager::GetInstance()->GetHead();
     float targetPointDistance = 1e16f;
     float pointDistance = 1e16f;
     float targetDistance = 1e16f;

@@ -41,7 +41,7 @@ void Actor::vfunc0() {
     }
     if (mName == lbl_8072F924 + 0x40) {
         mState = 7;
-        mObject = fn_8000DDA0(owner, fn_8000D9E8()->fn_8000D9F0());
+        mObject = fn_8000DDA0(owner, PlayerManager::GetInstance()->fn_8000D9F0());
         atn::ModelChunk* resource = fn_8000DD0C(fn_8000DE3C(mObject))->fn_8000DD04();
         if (resource == 0) {
             return;

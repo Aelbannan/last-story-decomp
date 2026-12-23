@@ -37,6 +37,17 @@ public:
     // 0x8019A524, 0x8019EAF0, 0x8019F530 and 0x8019FBE0.
     Vector3 GetTranslation() const { return Vector3(m[0][3], m[1][3], m[2][3]); }
 
+    // 0x801479E4; the name is descriptive.
+    void SetTranslation(const Vector3& translation) {
+        m[0][3] = translation.x;
+        m[1][3] = translation.y;
+        m[2][3] = translation.z;
+    }
+
+    // The bodies are in atn/MatrixUtil.h.
+    void Rotate(const Vector3& rotation);
+    void Scale(float x, float y, float z);
+
     void SetIdentity() {
         m[2][3] = 0.0f;
         m[2][1] = 0.0f;

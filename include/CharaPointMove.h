@@ -17,6 +17,7 @@ public:
     // Weak functions in the game, names unknown.
     const atn::Vector3& GetUnk58() const { return mUnk58; }  // 0x80139F58
     int GetUnk2C() const { return mUnk2C; }                  // 0x8013C3F4
+    void SetUnkA0(int a) { mUnkA0 = a; }  // 0x800EC24C, the name is unknown
 
     int mUnk00;               // +0x00
     int mUnk04;               // +0x04

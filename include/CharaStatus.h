@@ -102,6 +102,8 @@ public:
     CharaStatusBase();
     virtual ~CharaStatusBase();
 
+    // 0x8029F3AC: mHP as a part of its maximum.
+    float fn_8029F3AC() const { return mUnkE8.mUnk84 > 0 ? mHP / mUnkE8.mUnk84 : 0.0f; }
     // Weak function in the game, name unknown: is condition 4 set.
     bool fn_8029597C() const { return (mUnk0C >> 2) & 1; }  // 0x8029597C
 
@@ -127,14 +129,24 @@ public:
     CharaParamBase mUnk28;     // +0x28
     CharaParamBase mUnkE8;     // +0xE8, starts as a copy of mUnk28, then has modifiers applied
     // +0x1A8..+0x224 is cleared as one 0x7C-byte block of its own.
-    int mUnk1A8[2];            // +0x1A8, no typed access seen
-    float mUnk1B0[6];          // +0x1B0
+    // The types up to +0x1C4 and after +0x22C are those of the member copy in 0x8028D5C8.
+    int mUnk1A8;               // +0x1A8
+    int mUnk1AC;               // +0x1AC
+    float mUnk1B0;             // +0x1B0
+    float mUnk1B4;             // +0x1B4
+    float mUnk1B8;             // +0x1B8
+    float mUnk1BC;             // +0x1BC
+    float mUnk1C0;             // +0x1C0
+    float mUnk1C4;             // +0x1C4
     int mUnk1C8;               // +0x1C8
     int mUnk1CC[8];            // +0x1CC, no typed access seen
     int mUnk1EC[14];           // +0x1EC, indexed ints; the array's own end is not proven
     int mUnk224;               // +0x224
     float mUnk228;             // +0x228
-    int mUnk22C[5];            // +0x22C, no typed access seen
+    int mUnk22C;               // +0x22C
+    unsigned char mUnk230;     // +0x230
+    unsigned char mUnk231;     // +0x231
+    unsigned char mUnk232[14]; // +0x232
 };
 
 // sizeof 0x43C (CharaTask +0x7D4 up to +0xC10); vtable 0x8077A6F0,

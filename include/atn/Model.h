@@ -66,10 +66,10 @@ public:
     int GetMotionNo(int set) const { return mMotionSets[set].mMotionNo; }  // 0x80139F2C
     float GetMotionFrame(int set) const { return mMotionSets[set].mFrame; }
     void SetMotionFrame(int set, float frame) { mMotionSets[set].mFrame = frame; }
+    void SetUnk34C(int a) { mUnk34C = a; }                                 // 0x80139F24, the name is unknown
+    void SetUnk20(int set, float a) { mMotionSets[set].mUnk20 = a; }       // 0x8013C554, the name is unknown
     float GetMotionSpeed(int set) const { return mMotionSets[set].mSpeed; }
     void SetMotionSpeed(int set, float motionSpeed) { mMotionSets[set].mSpeed = motionSpeed; }  // 0x80139F3C
-    void SetUnk20(int set, float a) { mMotionSets[set].mUnk20 = a; }                            // 0x8013C554
-    void SetUnk34C(int num) { mUnk34C = num; }                                                  // 0x80139F24
 
     SimpleArray<MotionNodeLastFrame> mNodeLastFrames; // +0x214
     SimpleArray<MotionBuffer> mMotionBuffers;         // +0x21C
