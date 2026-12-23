@@ -411,16 +411,11 @@ unk/unk_800E2A24.cpp:
 	.sdata2     start:0x808812D0 end:0x808812D8
 
 BattleCharaTask.cpp:
-	.text       start:0x800E2D4C end:0x800E2DD4
-
-BattleCharaTaskMisc.cpp:
-	.text       start:0x800E8FA4 end:0x800E8FB8
-
-BattleCharaTaskLeaf.cpp:
-	.text       start:0x800EF270 end:0x800EF310
-
-BattleCharaTaskLeafB.cpp:
-	.text       start:0x800EF31C end:0x800EF3EC
+	.text       start:0x800E2AF8 end:0x800EF3EC
+	.rodata     start:0x80735238 end:0x80735428
+	.data       start:0x80779AD8 end:0x80779CA8
+	.bss        start:0x807C7828 end:0x807C7840
+	.sdata2     start:0x808812D8 end:0x808813B8
 
 atn/LH_XscaDtor.cpp:
 	.text       start:0x800EF7A0 end:0x800EF7F8

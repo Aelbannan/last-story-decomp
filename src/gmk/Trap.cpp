@@ -10,7 +10,6 @@
 extern "C" void fn_80092F1C(atn::ModelBase* model, const char* name, const char* arg2, float distance);  // add a LOD
 extern "C" int fn_8012476C(ConfigKeyInput* input, int action);
 extern "C" void fn_8016A814(CharaTask* chara, float damageRate);
-extern "C" void fn_8016EB48(CharaTask* chara, int arg1, int arg2, int arg3);
 
 namespace gmk {
 
@@ -150,7 +149,7 @@ int Trap::ScriptTrigger(ScriptParam* param) {
         break;
     case 4:
         if (mPlayer != 0) {
-            fn_8016EB48(mPlayer, 0, 0, 0);
+            mPlayer->fn_8016EB48(0, 0, 0);
         }
         mModel.SetMotion(0, 2, 0.0f, 0, 0, 0.1f, 1);
         mModel.mMotionSets[0].mSpeed = 1.0f;

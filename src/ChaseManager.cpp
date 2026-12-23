@@ -10,22 +10,15 @@
 #include "atn/IRender.h"
 #include "atn/MatrixUtil.h"
 #include "atn/RenderManager.h"
+#include "db/CharaParam.h"
 
 #include <float.h>
 #include <math.h>
 #include <revolution/MTX.h>
 
-// Only the member used here is listed.
-struct CharaTask::Unk60 {
-    unsigned char mUnk00[0x24];  // +0x00, unknown
-    int mUnk24;                  // +0x24, 0x35 for the guards of the chase
-};
-
 extern "C" {
 f32 PSVECSquareMag(const Vec* v);
 
-void fn_8014C0B4(CharaTask* chara, int index, int motionNo);
-void fn_8014C228(CharaTask* chara);
 void fn_801598B4(CharaTask* chara, ChaserGuard* guard, int a, int b);
 void fn_80159E9C(CharaTask* chara);
 void fn_8015A184(CharaTask* chara);
@@ -145,7 +138,7 @@ ChaseManager::ChaseManager(atn::Task* parent)
 ChaseManager::~ChaseManager() {
     sInstance = 0;
     if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetHead() != 0) {
-        fn_8014C228(PlayerManager::instance_->GetHead());
+        PlayerManager::instance_->GetHead()->fn_8014C228();
     }
     if (EnvSeManager::instance_ != 0) {
         fn_80360780(EnvSeManager::instance_, 1, 8, 60);
@@ -171,8 +164,7 @@ void ChaseManager::FoundPlayer(ChaserGuard* guard, PlayerTask* player) {
         mFoundFrame = 0;
         mState = STATE_2;
         mFoundPlayer = player;
-        fn_801598B4(player, guard, Config::instance_->mChase.mReleaseSwingCount,
-                    Config::instance_->mChase.mCapturedTime);
+        fn_801598B4(player, guard, Config::instance_->mChase.mReleaseSwingCount, Config::instance_->mChase.mCapturedTime);
         GameTask::instance_->mUnk5660 = 1;
         for (int i = 0; i < mPlayers.size(); i++) {
             if (mPlayers[i] != mFoundPlayer) {
@@ -204,7 +196,7 @@ void ChaseManager::End() {
     mFrame = 0;
     mPlayers.clear();
     if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetHead() != 0) {
-        fn_8014C228(PlayerManager::instance_->GetHead());
+        PlayerManager::instance_->GetHead()->fn_8014C228();
     }
     if (EnvSeManager::instance_ != 0) {
         fn_80360780(EnvSeManager::instance_, 1, 8, 60);
@@ -221,8 +213,8 @@ void ChaseManager::LoopExecute() {
         mFrame++;
         GameTask::instance_->SetUnk8A0(0);
         if (PlayerManager::instance_->GetHead()->mUnk484[3] != 31) {
-            fn_8014C0B4(PlayerManager::instance_->GetHead(), 3, 31);
-            fn_8014C0B4(PlayerManager::instance_->GetHead(), 2, 25);
+            PlayerManager::instance_->GetHead()->fn_8014C0B4(3, 31);
+            PlayerManager::instance_->GetHead()->fn_8014C0B4(2, 25);
         }
         mUnk54 = 0;
         mUnk50 = 0;

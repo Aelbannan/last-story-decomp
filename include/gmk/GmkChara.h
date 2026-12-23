@@ -1,11 +1,11 @@
 #ifndef GMK_GMKCHARA_H
 #define GMK_GMKCHARA_H
 
-#include "atn/Task.h"
+#include "CharaTask.h"
 
 namespace gmk {
 
-class GmkChara : public atn::Task {
+class GmkChara : public CharaTask {
 public:
     virtual bool Query();
     virtual void LoopExecute();

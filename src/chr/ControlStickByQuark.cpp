@@ -83,7 +83,7 @@ int ControlThrustForQuarkStand::VFunc01() {
         atn::RenderConfig::instance_->mFrameStep = 1.0f;
         if (mUnk28 == 0 && model.GetMotionFrame(0) > 55.0f) {
             mUnk28 = 1;
-            fn_8016DA4C(mOwner);
+            mOwner->fn_8016DA4C();
             const db::Skill* skill = mOwner->GetSkill();
             atn::Vector3 position(model.GetNodeMatrix("rightwepoint")->GetTranslation());
             Hit(skill, position, mOwner->mRotation);
@@ -161,7 +161,7 @@ int ControlThrustForCocoon::VFunc01() {
 ControlAbsorbed::ControlAbsorbed(CharaTask* owner) : ControlBase(owner) {
     mOwner->mActionMode = 0;
     mOwner->mUnk560 = 0x41;
-    fn_8016DA4C(mOwner);
+    mOwner->fn_8016DA4C();
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;

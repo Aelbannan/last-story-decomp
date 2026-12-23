@@ -1,9 +1,7 @@
 #include "Em204BigMulue.h"
 
-extern "C" void fn_80149A30(CharaTask* chara);
-
 void Em204BigMulue::Draw() {
-    fn_80149A30(this);
+    fn_80149A30();
 }
 
 bool Em204BigMulue::GetWallSlashTarget(atn::Vector3& target) const {

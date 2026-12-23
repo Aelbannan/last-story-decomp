@@ -39,7 +39,7 @@ int ControlDamage::VFunc01() {
     if ((model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) && mOwner->mUnk574.y > -0.01f) || mUnk14 <= 0.0f) {
         result = 1;
     }
-    fn_8013CB68(mOwner, 0.0f, mUnk08, mOwner->mMoveSpeed, 0);
+    mOwner->fn_8013CB68(0.0f, mUnk08, mOwner->mMoveSpeed, 0);
     return result;
 }
 
@@ -51,7 +51,7 @@ int ControlGuard::VFunc01() {
     if ((model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) && mOwner->mUnk574.y > -0.01f) || mUnk18 <= 0.0f) {
         result = 1;
     }
-    fn_8013CB68(mOwner, 0.0f, mUnk08, mOwner->mMoveSpeed, 0);
+    mOwner->fn_8013CB68(0.0f, mUnk08, mOwner->mMoveSpeed, 0);
     return result;
 }
 
@@ -60,7 +60,7 @@ int ControlAvoid::VFunc01() {
     if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0) && mOwner->mUnk574.y > -0.01f) {
         result = 1;
     }
-    fn_8013CB68(mOwner, 0.0f, mUnk08, mOwner->mMoveSpeed, 0);
+    mOwner->fn_8013CB68(0.0f, mUnk08, mOwner->mMoveSpeed, 0);
     return result;
 }
 
@@ -68,7 +68,7 @@ int ControlKnockdown::VFunc01() {
     int result = 0;
     atn::Model& model = mOwner->mModel;
     if (fn_801AE41C()) {
-        fn_80176DFC(mOwner, 0, 0, 0);
+        mOwner->fn_80176DFC(0, 0, 0);
         result = 1;
     }
     switch (mUnk18) {
@@ -87,7 +87,7 @@ int ControlKnockdown::VFunc01() {
             end += start;
             atn::ColliEntry entry;
             atn::ColliList* list = lbl_8087EE98;
-            if (fn_8004ED34(list, &entry, &start, &end, fn_80179D44(mOwner) | 0x80000000, 0, 0)) {
+            if (fn_8004ED34(list, &entry, &start, &end, mOwner->fn_80179D44() | 0x80000000, 0, 0)) {
                 if ((entry.mOwner->GetFlags() & 8) == 8 && mUnk20 != 0) {
                     GimmickCommon* gimmick = static_cast<GimmickCommon*>(entry.mOwner->GetOwner());
                     if (gimmick->mKind == 1 && gimmick->Slot21() != 0) {
@@ -129,7 +129,7 @@ int ControlKnockdown::VFunc01() {
             start.y += 3.0f;
             end.y -= 3.0f;
             atn::ColliList* list = lbl_8087EE98;
-            if (fn_8004ED34(list, 0, &start, &end, fn_80179D44(mOwner) | 0x80000000, 0, 0)) {
+            if (fn_8004ED34(list, 0, &start, &end, mOwner->fn_80179D44() | 0x80000000, 0, 0)) {
                 model.SetMotion(0, 0x3D, 0.0f, 1, 0, 0.1f, 1);
                 mUnk14 = 0;
                 mUnk18 = 3;
@@ -176,7 +176,7 @@ int ControlKnockdown::VFunc01() {
             }
             atn::ColliEntry entry;
             atn::ColliList* list = lbl_8087EE98;
-            if (fn_8004ED34(list, &entry, &start, &end, fn_80179D44(mOwner) | 0x80000000, 0, 0) &&
+            if (fn_8004ED34(list, &entry, &start, &end, mOwner->fn_80179D44() | 0x80000000, 0, 0) &&
                 entry.mTransform != 0) {
                 int attrId = entry.mTransform->mField00;
                 if ((attrId >= 20 && attrId <= 21) || (attrId >= 28 && attrId <= 29)) {
@@ -192,7 +192,7 @@ int ControlKnockdown::VFunc01() {
             }
         }
     }
-    fn_8013CB68(mOwner, 0.0f, mUnk08, mOwner->mMoveSpeed, 0);
+    mOwner->fn_8013CB68(0.0f, mUnk08, mOwner->mMoveSpeed, 0);
     return result;
 }
 
@@ -226,7 +226,7 @@ void ControlKnockdown::VFunc05() {
     if (mOwner->IsUnkD()) {
         mOwner->mColliCapsule.SetFlags(1);
     }
-    fn_80176DFC(mOwner, 0, 0, 0);
+    mOwner->fn_80176DFC(0, 0, 0);
 }
 
 int ControlGetUp::VFunc01() {
@@ -237,7 +237,7 @@ int ControlGetUp::VFunc01() {
             fn_804DA694(lbl_8087F610);
         }
     }
-    fn_8013CB68(mOwner, 0.0f, mOwner->mRotation, mOwner->mMoveSpeed, 0);
+    mOwner->fn_8013CB68(0.0f, mOwner->mRotation, mOwner->mMoveSpeed, 0);
     return result;
 }
 
@@ -250,7 +250,7 @@ int ControlRevival::VFunc01() {
     int result = 0;
     if (--mUnk08 < 0) {
         mOwner->mColliCapsule.SetFlags(1);
-        fn_8015495C(mOwner, 0, 1, 1, 1);
+        mOwner->fn_8015495C(0, 1, 1, 1);
         result = 1;
     }
     return result;
@@ -266,7 +266,7 @@ int ControlRevivalSkelton::VFunc01() {
     int result = 0;
     if (mOwner->mModel.GetMotionFrame(0) <= 0.0f) {
         mOwner->mColliCapsule.SetFlags(1);
-        fn_8015495C(mOwner, 0, 1, 1, 1);
+        mOwner->fn_8015495C(0, 1, 1, 1);
         result = 1;
     }
     return result;

@@ -2,8 +2,6 @@
 
 #include "PlayerManager.h"
 
-extern "C" void fn_8014C0B4(CharaTask* chara, int index, int motionNo);
-
 ChaserNpc* ChaserNpc::sInstance;
 
 ChaserNpc* ChaserNpc::GetInstance() {
@@ -16,10 +14,10 @@ ChaserNpc::~ChaserNpc() {
 
 void ChaserNpc::Start() {
     SetState(1);
-    fn_8014C0B4(PlayerManager::instance_->GetHead(), 3, 31);
-    fn_8014C0B4(PlayerManager::instance_->GetHead(), 2, 25);
-    fn_8014C0B4(this, 3, 31);
-    fn_8014C0B4(this, 2, 25);
+    PlayerManager::instance_->GetHead()->fn_8014C0B4(3, 31);
+    PlayerManager::instance_->GetHead()->fn_8014C0B4(2, 25);
+    fn_8014C0B4(3, 31);
+    fn_8014C0B4(2, 25);
 }
 
 void ChaserNpc::Move() {

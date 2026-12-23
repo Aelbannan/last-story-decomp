@@ -1,9 +1,7 @@
 #include "Em308InvertCrab.h"
 
-extern "C" void fn_80149A30(CharaTask* chara);
-
 void Em308InvertCrab::Draw() {
-    fn_80149A30(this);
+    fn_80149A30();
 }
 
 int Em308InvertCrab::GetAttackedSpecialType(CharaTask* attacker) {

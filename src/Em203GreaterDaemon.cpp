@@ -1,9 +1,7 @@
 #include "Em203GreaterDaemon.h"
 
-extern "C" void fn_80149A30(CharaTask* chara);
-
 void Em203GreaterDaemon::Draw() {
-    fn_80149A30(this);
+    fn_80149A30();
 }
 
 float Em203GreaterDaemon::GetKagenuiTargetRotate(const atn::Vector3& a) const {

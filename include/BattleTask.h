@@ -2,7 +2,7 @@
 #ifndef BATTLETASK_H
 #define BATTLETASK_H
 
-#include "AttackResult.h"
+#include "AttackInfo.h"
 #include "atn/Color.h"
 #include "atn/EffFile.h"
 #include "atn/EfpFile.h"
@@ -14,6 +14,7 @@
 #include "atn/static_deque.h"
 
 class Bullet;
+class AttackResult;  // list of the characters hit, filled by BattleTask::Attack; layout unknown
 class CharaTask;
 class HomingBullet;
 class HomingParam;
@@ -299,7 +300,7 @@ public:
     float mUnk38A50;                                       // +0x38A50, 0.012
     float mUnk38A54;                                       // +0x38A54, 0.005
     atn::MindowsScopePtr mMindows;                         // +0x38A58, folder "Battle"
-    AttackResult mAttackResult;                            // +0x38A5C
+    AttackInfo mAttackInfo;                                // +0x38A5C
     atn::EfpFile mUnk38AF4;                                // +0x38AF4, ef_sp002a
     atn::EfpFile mUnk38B00;                                // +0x38B00, ef_bu044a
     atn::EfpFile mUnk38B0C[3];                             // +0x38B0C, ef_sp010a, ef_sp011a, ef_sp012a

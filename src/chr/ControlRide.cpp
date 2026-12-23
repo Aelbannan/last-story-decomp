@@ -15,7 +15,7 @@ int ControlRide::VFunc01() {
         break;
     }
     if (mUnk08 != 0 && mUnk08->mType == 0 && mUnk08->mAIData.mUnkC0 == 0) {
-        fn_8017AC3C(mOwner, 0);
+        mOwner->fn_8017AC3C(0);
         mOwner->mUnkF1C = 0;
         return 1;
     }
@@ -23,12 +23,12 @@ int ControlRide::VFunc01() {
 }
 
 void ControlRide::VFunc05() {
-    fn_8017AC3C(mOwner, 0);
+    mOwner->fn_8017AC3C(0);
     mOwner->mUnkF1C = 0;
 }
 
 void ControlRideBeast::VFunc05() {
-    fn_8017AC3C(mOwner, 0);
+    mOwner->fn_8017AC3C(0);
     mOwner->mUnkF1C = 0;
 }
 

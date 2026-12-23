@@ -46,7 +46,7 @@ int ControlRelease::VFunc01() {
     } else if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         result = 1;
     }
-    fn_8013CB68(mOwner, 0.0f, mOwner->mRotation, 1.0f, 0);
+    mOwner->fn_8013CB68(0.0f, mOwner->mRotation, 1.0f, 0);
     return result;
 }
 

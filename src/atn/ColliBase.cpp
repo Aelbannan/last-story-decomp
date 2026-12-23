@@ -36,9 +36,9 @@ int fn_8005AD74(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::
 int fn_8005B05C(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::ColliTreeData* data);
 void fn_80063D3C(atn::DrawHelper* helper, atn::ColliShape* shape, unsigned int color,
                  float radius, float zero, atn::ColliBase* owner);
-void fn_8006471C(atn::DrawHelper* helper, atn::ColliPoint* start, atn::ColliPoint* end,
+void fn_8006471C(atn::DrawHelper* helper, const atn::Vector3* start, const atn::Vector3* end,
                  unsigned int color, float radius, float zero);
-float PSVECMag(const atn::ColliPoint* vec);
+float PSVECMag(const Vec* v);
 atn::ColliObjectData* fn_80472A34(atn::LH_ColliObject* handle);
 atn::ColliTreeData* fn_80472D64(atn::LH_ColliTree* handle);
 }
@@ -133,13 +133,13 @@ int ColliCapsule::Collide1(ColliEntry* entry, int count, ColliQuery* query, unsi
         }
         ColliCapsuleShape shape = mShape;
         if ((mFlags & 0x80000000) == 0x80000000) {
-            ColliPoint diff;
-            diff.mX = shape.mEnd.mX - shape.mStart.mX;
-            diff.mY = shape.mEnd.mY - shape.mStart.mY;
-            diff.mZ = shape.mEnd.mZ - shape.mStart.mZ;
-            float length = PSVECMag(&diff);
+            Vector3 diff = shape.mEnd - shape.mStart;
+            float length = PSVECMag((const Vec*)&diff);
             shape.mEnd = shape.mStart;
-            shape.mEnd.mY += length < 0.0001f ? 0.0001f : length;
+            if (length < 0.0001f) {
+                length = 0.0001f;
+            }
+            shape.mEnd.y += length;
         }
         if (fn_8005256C(entry, query, &shape) != 0) {
             entry->mTransform = &mData;

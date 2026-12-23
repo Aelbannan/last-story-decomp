@@ -2,6 +2,7 @@
 #ifndef CHARATASK_H
 #define CHARATASK_H
 
+#include "AttackInfo.h"
 #include "CharaAIData.h"
 #include "CharaFaceControl.h"
 #include "CharaMotionCommand.h"
@@ -18,11 +19,15 @@
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 #include "atn/static_vector.h"
+#include "boost/function.h"
+#include "boost/scoped_ptr.h"
 
+struct AiParam;
 struct Arms;
-struct AttackInfo;
+struct CharaIdTable;
+struct CharaParam;
+struct VoiceTable;
 class CharaFaceData;
-class CharaParam;
 class GameScene;
 class GameUI;
 class Protector;
@@ -34,11 +39,6 @@ struct ModelNodeCallbackContext;
 struct NodeChunk;
 }  // namespace atn
 
-namespace boost {
-template <typename Signature, typename Allocator>
-class function;
-}
-
 namespace chr {
 class ControlBase;
 }
@@ -47,10 +47,7 @@ namespace db {
 struct Skill;
 }
 
-namespace std {
-template <typename T>
-class allocator;
-}
+extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 // sizeof 0x1428 (operator new(0x1428) at 0x8042D140, 0x80431458 and 0x8043E134); the last
 // member ends at 0x1424. Constructor 0x801354B4, destructor 0x80136138, vtable 0x8077C468.
@@ -58,7 +55,9 @@ class allocator;
 //
 // Virtual names come from LastWorld_tools.rso. Its 28 undefined CharaTask symbols between
 // __dt and UpdateCollision are the 28 out-of-line slots in exact reverse vtable order.
-// Inline slots are named only where the signature and use identify one method.
+// Inline slots keep neutral names; a name in brackets is the RSO method that fits the signature and the callers.
+// The slots with a body here are weak in the game and sit in the first file that needs them (most of them in
+// BattleCharaTask.cpp).
 class CharaTask : public atn::Task {
 public:
     // One sphere of mDamageSpheres. sizeof 0x14, constructor 0x80148990.
@@ -107,10 +106,7 @@ public:
     };
 
     // Types of objects reached only through a pointer; their real names are not known.
-    struct Unk60;
     struct Unk64;
-    struct Unk68;
-    struct Unk7C;
     struct Unk480;
     struct Unk680;
     struct Unk1208;
@@ -124,19 +120,19 @@ public:
     CharaTask(atn::Task* parent, int type, int charaId);
 
     virtual ~CharaTask();                                                   // slot 0  0x80136138
-    virtual bool Query();                                                   // slot 1  0x8017CB74
-    virtual void LoopExecute();                                             // slot 2  0x8004312C
-    virtual void Draw();                                                    // slot 3  0x80043128
-    virtual void DeleteCallBack(atn::Task* task);                           // slot 4  0x80013CAC
+    virtual bool Query() { return fn_8013655C() == 0; }  // slot 1 0x8017CB74
+    // Slots 2 to 4 (LoopExecute, Draw and DeleteCallBack) are the empty functions of atn::Task.
     virtual int CalcMatrixStackCallbackSub(atn::Matrix3x4* matrix, const atn::NodeChunk& node,
-                                           const atn::ModelNodeCallbackContext& context);  // slot 5  0x800EF3E0
+                                           const atn::ModelNodeCallbackContext& context) {  // slot 5 0x800EF3E0
+        return 0;
+    }
     virtual void UpdateCollision();                                         // slot 6  0x80147B04
     virtual void ControlMotion();                                           // slot 7  0x801437D0
-    virtual void vfunc8();                                                  // slot 8  0x800EF3DC
+    virtual void vfunc8() {}  // slot 8 0x800EF3DC (UpdateMotionCallback)
     virtual void AnalyzePointUserData(const char* data, const GameScene* scene);  // slot 9  0x801388B8
     virtual void SetMindows(atn::MindowsFolder* folder);                    // slot 10 0x8014BDB0
     virtual void ControlActionSub(float a, const atn::Vector3& b, float c, int d);  // slot 11 0x8013C564
-    virtual void SetEnableExtraColli(int enable);                           // slot 12 0x800EF3D8
+    virtual void SetEnableExtraColli(int enable) {}  // slot 12 0x800EF3D8
     virtual void Damaged(AttackInfo& info, int a);                          // slot 13 0x801513D0
     virtual void DamagedSub(AttackInfo& info);                              // slot 14 0x80152A20
     virtual void SetDead();                                                 // slot 15 0x80152D10
@@ -145,13 +141,13 @@ public:
                                   const atn::Vector3& b) const;             // slot 17 0x80152A24
     virtual void InitDamageSphere();                                        // slot 18 0x80148340
     virtual void UpdateDamageSphere();                                      // slot 19 0x801489CC
-    virtual atn::Vector3 vfunc20();                                         // slot 20 0x800EF394
+    virtual atn::Vector3 vfunc20() { return mPosition + atn::Vector3(0.0f, 20.0f, 0.0f); }  // slot 20 0x800EF394 (GetPopupDefaultPos)
     virtual void SetComboParam(CharaTask* attacker);                        // slot 21 0x801501F0
-    virtual float vfunc22();                                                // slot 22 0x800EF38C
+    virtual float vfunc22() { return 1.0f; }  // slot 22 0x800EF38C (GetBetobetoScale)
     virtual atn::Vector3 GetTargetPosition(int a) const;                    // slot 23 0x80138D70
-    virtual int GetAttackedSpecialType(CharaTask* attacker);                // slot 24 0x800E8FAC
-    virtual void StartAttackedSpecialType(int type, CharaTask* attacker);   // slot 25 0x800E8FB4
-    virtual float GetSpecialAttackLimit();                                  // slot 26 0x800E8FA4
+    virtual int GetAttackedSpecialType(CharaTask* attacker) { return 0; }  // slot 24 0x800E8FAC
+    virtual void StartAttackedSpecialType(int type, CharaTask* attacker) {}  // slot 25 0x800E8FB4
+    virtual float GetSpecialAttackLimit() { return 25.0f; }  // slot 26 0x800E8FA4
     virtual void StartMountle(const atn::Vector3& a);                       // slot 27 0x80155494
     virtual bool IsAttackingFrame() const;                                  // slot 28 0x80158D60
     virtual void StartGuarded(int a);                                       // slot 29 0x8015DBC8
@@ -159,42 +155,116 @@ public:
     virtual void StartAppearEnd(int a, float b);                            // slot 31 0x80160F54
     virtual void StartBombDead();                                           // slot 32 0x80168FCC
     virtual void StartDropDown(const atn::Vector3& a);                      // slot 33 0x80169C0C
-    virtual float GetConditionEffScale() const;                             // slot 34 0x800EF2AC
-    virtual atn::Vector3 GetConditionEffOffset() const;                     // slot 35 0x800EF370
+    virtual float GetConditionEffScale() const { return 1.0f; }  // slot 34 0x800EF2AC
+    virtual atn::Vector3 GetConditionEffOffset() const { return lbl_807C7030; }  // slot 35 0x800EF370
     virtual void PlayModelEfp();                                            // slot 36 0x80176B68
     virtual void StopModelEfp(unsigned int a);                              // slot 37 0x80176D2C
-    virtual float vfunc38();                                                // slot 38 0x800EF368
-    virtual bool GetMagicApplyPosRot(atn::Vector3& position, atn::Vector3& rotation);  // slot 39 0x8017CB6C
-    virtual int GetOverrideAttackBonus(int a, const CharaTask* b) const;    // slot 40 0x80041A20
-    virtual atn::Vector3 vfunc41();                                         // slot 41 0x800EF324
-    virtual bool GetWallSlashTarget(atn::Vector3& target) const;            // slot 42 0x800EF31C
-    virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(
-        CharaTask* chara);                                                  // slot 43 0x800EF310
+    virtual float vfunc38() { return 2.443461f; }  // slot 38 0x800EF368, 140 degrees (GetSurroundZocAngle)
+    virtual bool GetMagicApplyPosRot(atn::Vector3& position, atn::Vector3& rotation) {  // slot 39 0x8017CB6C
+        return false;
+    }
+    virtual int GetOverrideAttackBonus(int a, const CharaTask* b) const { return -1; }  // slot 40 0x80041A20
+    virtual atn::Vector3 vfunc41() { return mPosition + atn::Vector3(0.0f, 15.0f, 0.0f); }  // slot 41 0x800EF324 (GetChantCountPos)
+    virtual bool GetWallSlashTarget(atn::Vector3& target) const { return false; }  // slot 42 0x800EF31C
+    virtual boost::function<void()> GetSpecialWallSlashFunc(CharaTask* chara) {  // slot 43 0x800EF310
+        return boost::function<void()>();
+    }
     virtual bool HasWeakPoint(wchar_t* name) const;                         // slot 44 0x8017B0F8
-    virtual bool EnableCharaInfo(atn::ColliBase* colli) const;              // slot 45 0x800EF308
-    virtual void DrawCountDownUI(GameUI* ui);                               // slot 46 0x800EF304
+    virtual bool EnableCharaInfo(atn::ColliBase* colli) const { return true; }  // slot 45 0x800EF308
+    virtual void DrawCountDownUI(GameUI* ui) {}  // slot 46 0x800EF304
     virtual bool IsEnableKyoro() const;                                     // slot 47 0x8017BC58
-    virtual atn::Vector3 vfunc48();                                         // slot 48 0x800EF2F0
+    virtual atn::Vector3 vfunc48() { return mPosition; }  // slot 48 0x800EF2F0 (GetTacViewPosition)
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const;  // slot 49 0x8017BDDC
     virtual atn::Vector3 GetMeteorCameraTargetOffset(float a) const;        // slot 50 0x8017C4C4
-    virtual float GetMeteorCameraAddScale() const;                          // slot 51 0x800EF2B4
+    virtual float GetMeteorCameraAddScale() const { return (GetConditionEffScale() - 1.0f) * 0.7f; }  // slot 51 0x800EF2B4
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52 0x8017C52C
-    virtual float GetKagenuiCameraAddScale() const;                         // slot 53 0x800EF270
+    virtual float GetKagenuiCameraAddScale() const { return (GetConditionEffScale() - 1.0f) * 0.5f; }  // slot 53 0x800EF270
     virtual float GetKagenuiTargetRotate(const atn::Vector3& a) const;      // slot 54 0x800EF080
 
     // Name and scope from the RTTI at 0x80190728 (boost::_bi::value<CharaTask::CONTROL_MODE>);
     // the enumerator names are unknown.
     enum CONTROL_MODE { CONTROL_MODE_2 = 2 };
 
-    void SetControlMode(int mode);                      // 0x8016E970
-    void SetProgramControl(chr::ControlBase* control);  // 0x80178208
+    // Methods of CharaTask.cpp, by address; const only where the body shows it is possible. A real name is given where the RSO has one; the names of EquipArms,
+    // ChangeArms and StartCharge are inferred from their signatures and bodies. Counts are callers in the game.
+    void fn_80139560();                                  // moves the character
+    void fn_8013A258();
+    int fn_8013655C();                                   // not 0 while loading; Query is its negation (IsLoading?)
+    void fn_8013CB68(float a, const atn::Vector3& direction, float moveSpeed, int b);  // called by ControlActionSub
+    void fn_801446F0();
+    void fn_80144710();
+    void fn_80145334();                                  // per-frame part of every LoopExecute, 118 calls
+    void fn_80148B38();
+    DamageSphere* fn_80148B0C(int index);                // one of mDamageSpheres, 0 out of range
+    void fn_80149A30();                                  // the common part of every Draw, 59 calls
+    void fn_8014C0B4(int motion, int id);                // 207 calls; motion is the index for mUnk484
+    void fn_8014C228();                                  // sets the common motions with fn_8014C0B4
+    void fn_8014C540();
+    void ChangeArms(int index, int a, int b);            // 0x8014DEE4, index in mArms
+    void fn_8014EEC4(int a);
+    void EquipArms(int kind, int id, int a);             // 0x8014F2B4
+    void fn_80151448(AttackInfo& info, int a);           // the second argument is not used
+    void fn_801539E0();
+    void fn_80154344();
+    void fn_80154654(int a, int b);                      // stores mUnkC50 and mUnkC54 and looks up mUnk68
+    void fn_8015495C(int a, int b, int c, int d);        // all four go to 0x8011BEB8 of mAIData
+    void fn_80155DAC(int enable);                        // stores mUnk12A7_40
+    bool fn_80158BB4();                                  // has the current motion reached its end
+    int fn_80158CA4();                                   // slot 7 of mControl, 0 without one
+    void fn_8015E4B0(const atn::Vector3& a, int b);
     // Bound with boost::bind by the chr controls, whose RTTI gives the signatures; names unknown.
     void fn_8015E7A0(const atn::Vector3& a, int b, int c);
+    bool fn_8015EB2C();
     void fn_8015ECC4();
     void fn_8015EFAC(int a);
+    void fn_80161570(int motion, int a, int b, float c, float d);  // chr::ControlOneMotion (0x801C3DCC); order inferred
+    void fn_80164DCC(int a);
     void fn_801684A0();
     void fn_80168B1C();
+    void StartCharge(const db::Skill* skill, int a, const atn::Vector3* b);  // 0x8016D74C
+    void fn_8016DA4C();
+    bool fn_8016E484() const;                            // is the kind of mCharaId (0x80219558) 0 to 6
+    void fn_8016E4C4(int visible);                       // clears or sets bit 8 of mUnk54C
+    void SetControlMode(int mode);                       // 0x8016E970
     void fn_8016EB48(int a, int b, int c);
+    int fn_8016F3D0(const CharaTask* other, int a) const;  // are both on the same side
+    void fn_8017039C(int a, int b);
+    void fn_80170A20(int a, float speed, int b);         // order inferred
+    void fn_80171DB0();
+    void fn_801750FC();
+    void fn_801765D8();
+    void fn_80176ACC();
+    void fn_80176DFC(int a, int b, int c);               // stores bits 1, 2 and 4 of mMotionCommand's first word
+    void SetProgramControl(chr::ControlBase* control);   // 0x80178208
+    bool fn_801789D8(int a, unsigned int b) const;       // is there an entry of mBufferedSkills
+    void fn_80178A6C();
+    int fn_80179A34() const;                             // number read from the id name of mUnk60
+    int fn_80179AB4() const;                             // kind of the id name of mUnk60 (0x80208748)
+    unsigned int fn_80179D44() const;                    // collision mask for mType
+    void fn_8017A300(const CharaParam* param);           // stores mParam and initialises mStatus again
+    void fn_8017AC3C(CharaTask* chara);                  // stores mUnk13FC
+    bool fn_8017C974() const;
+
+    // Weak functions in the game: small functions inline them, large ones call them. The names are in the RSO;
+    // the member behind each is inferred.
+    atn::Model* GetModel() { return &mModel; }                      // 0x8000DD0C
+    CharaStatus* GetStatus() { return &mStatus; }                   // 0x800F52F0
+    CharaAIData* GetAIData() { return &mAIData; }                   // 0x800F530C
+    int GetCharaId() const { return mCharaId; }                     // 0x8000D9F8
+    const atn::Vector3& GetPosition() const { return mPosition; }   // 0x8013C38C
+    const atn::Vector3& GetDirection() const { return mRotation; }  // 0x8012A1B8
+    bool IsPlayer() const { return mType == 0; }                    // 0x800F7F80
+
+    // Weak functions in the game, names unknown.
+    int GetType() const { return mType; }                       // 0x8000DE3C
+    bool IsUnkF() const { return mType == 1 || mType == 4; }    // 0x800F7F60
+    int GetUnk12A4_10() const { return mUnk12A4_10; }           // 0x800F5300
+    int GetCtrlMode() const { return mCtrlMode; }               // 0x80267B20
+    int GetUnk560() const { return mUnk560; }                   // 0x80267B28
+    bool IsUnkG() const { return mType == 2; }                  // 0x8013A158
+    int GetUnk12A4_80() const { return mUnk12A4_80; }           // 0x8013C3A8
+    int GetUnk12A7_40() const { return mUnk12A7_40; }           // 0x801479D8
+    bool IsUnkE() const { return mCtrlMode == 6 && mUnk560 == 0x1D; }  // 0x80160324
 
     // Inlined setters, names unknown. The constructors at 0x801B409C and 0x801B4238 and
     // 0x8019A524 load the owner after the argument, as a call to an inline function does.
@@ -211,7 +281,7 @@ public:
     // Inlined getters: 0x801953B8 and 0x801C7918 only match when the value comes from a call.
     const db::Skill* GetSkill() const { return mSkill; }
     int GetUnkFB4() const { return mUnkFB4; }
-    bool IsUnkD() const { return IsUnkB() && !IsUnkC(); }
+    bool IsUnkD() const { return IsUnkB() && !IsUnkC(); }  // 0x8013C480 where it is not inlined
 
     // The members are public because code outside the class hierarchy (the chr controls,
     // the managers, Event::Actor, the camera) loads and stores them directly.
@@ -221,10 +291,10 @@ public:
     atn::MindowsFolder* mMindowsFolder;     // +0x54, debug folder
     int mUnk58;                             // +0x58, number shown after the name ("%s [%d]")
     const CharaParam* mParam;               // +0x5C, looked up by name (0x8020A81C)
-    Unk60* mUnk60;                            // +0x60, table record for mCharaId (0x8020924C)
+    const CharaIdTable* mUnk60;             // +0x60, record for mCharaId (0x8020924C)
     Unk64* mUnk64;                            // +0x64
-    Unk68* mUnk68[5];                         // +0x68, results of 0x80204E04
-    Unk7C* mUnk7C;                            // +0x7C, result of 0x8021FC00
+    const AiParam* mUnk68[5];               // +0x68, results of 0x80204E04
+    const VoiceTable* mUnk7C;               // +0x7C, result of 0x8021FC00, sizeof 0x17C
     int mUnk80;                             // +0x80
     atn::LH_Binary mUnk84;                  // +0x84
     atn::LH_MotionSet mUnk8C;               // +0x8C
@@ -324,7 +394,8 @@ public:
     atn::Vector3 mUnkF6C;                   // +0xF6C
     float mUnkF78;                          // +0xF78
     CharaTask* mUnkF7C;                     // +0xF7C
-    chr::ControlBase* mControl;             // +0xF80, owned
+    boost::scoped_ptr<chr::ControlBase> mControl;  // +0xF80. 0x800EE4D8 and 0x80158CA4 test it through a pointer to
+                                            //        member, as the boost class does; get is 0x800E6104
     int mUnkF84;                            // +0xF84, timer
     atn::Vector3 mUnkF88;                   // +0xF88
     int mUnkF94;                            // +0xF94, timer reset from mUnkF98
@@ -357,19 +428,71 @@ public:
     float mUnk1258;                         // +0x1258
     atn::static_vector<SurroundChara, 8> mSurroundCharas;  // +0x125C
     int mUnk12A0;                           // +0x12A0, timer
-    // Both words are written one bit field at a time; only the fields used so far are separated.
-    unsigned int mUnk12A4_80 : 1;           // +0x12A4, 0x801829B4 also tests mUnkC48 when set
-    unsigned int mUnk12A4_7F : 24;          //          unknown
-    unsigned int mUnk12A7_40 : 1;           // +0x12A7, tested by 0x801829B4
-    unsigned int mUnk12A7_20 : 1;           //          cleared by chr::ControlLookAround
-    unsigned int mUnk12A7_10 : 1;           //          unknown
-    unsigned int mUnk12A7_08 : 1;           //          tested by 0x801829B4
-    unsigned int mUnk12A7_07 : 3;           //          unknown
-    unsigned int mUnk12A8_FF : 9;           // +0x12A8, unknown
-    unsigned int mUnk12A9_40 : 1;           // +0x12A9, cleared by CharaManager::Draw
-    unsigned int mUnk12A9_3F : 13;          //          unknown
-    unsigned int mUnk12AA_01 : 1;           // +0x12AA, cleared by the constructor of chr::ControlShoot
-    unsigned int mUnk12AB_FF : 8;           // +0x12AB, unknown
+    // Both words are written one bit at a time (0x801354B4 clears or sets each bit with its own instruction).
+    unsigned int mUnk12A4_80 : 1;  // +0x12A4, 0x801829B4 also tests mUnkC48 when set
+    unsigned int mUnk12A4_40 : 1;  // cleared by 0x8015495C and 0x80170A20
+    unsigned int mUnk12A4_20 : 1;
+    unsigned int mUnk12A4_10 : 1;  // getter 0x800F5300
+    unsigned int mUnk12A4_08 : 1;
+    unsigned int mUnk12A4_04 : 1;
+    unsigned int mUnk12A4_02 : 1;
+    unsigned int mUnk12A4_01 : 1;
+    unsigned int mUnk12A5_80 : 1;  // +0x12A5
+    unsigned int mUnk12A5_40 : 1;
+    unsigned int mUnk12A5_20 : 1;
+    unsigned int mUnk12A5_10 : 1;
+    unsigned int mUnk12A5_08 : 1;
+    unsigned int mUnk12A5_04 : 1;
+    unsigned int mUnk12A5_02 : 1;
+    unsigned int mUnk12A5_01 : 1;
+    unsigned int mUnk12A6_80 : 1;  // +0x12A6
+    unsigned int mUnk12A6_40 : 1;
+    unsigned int mUnk12A6_20 : 1;
+    unsigned int mUnk12A6_10 : 1;
+    unsigned int mUnk12A6_08 : 1;
+    unsigned int mUnk12A6_04 : 1;
+    unsigned int mUnk12A6_02 : 1;
+    unsigned int mUnk12A6_01 : 1;
+    unsigned int mUnk12A7_80 : 1;  // +0x12A7
+    unsigned int mUnk12A7_40 : 1;  // stored by fn_80155DAC, getter 0x801479D8
+    unsigned int mUnk12A7_20 : 1;  // cleared by chr::ControlLookAround
+    unsigned int mUnk12A7_10 : 1;
+    unsigned int mUnk12A7_08 : 1;  // tested by 0x801829B4
+    unsigned int mUnk12A7_04 : 1;
+    unsigned int mUnk12A7_02 : 1;
+    unsigned int mUnk12A7_01 : 1;
+    unsigned int mUnk12A8_80 : 1;  // +0x12A8
+    unsigned int mUnk12A8_40 : 1;
+    unsigned int mUnk12A8_20 : 1;
+    unsigned int mUnk12A8_10 : 1;
+    unsigned int mUnk12A8_08 : 1;
+    unsigned int mUnk12A8_04 : 1;
+    unsigned int mUnk12A8_02 : 1;
+    unsigned int mUnk12A8_01 : 1;
+    unsigned int mUnk12A9_80 : 1;  // +0x12A9
+    unsigned int mUnk12A9_40 : 1;  // cleared by CharaManager::Draw
+    unsigned int mUnk12A9_20 : 1;
+    unsigned int mUnk12A9_10 : 1;
+    unsigned int mUnk12A9_08 : 1;
+    unsigned int mUnk12A9_04 : 1;
+    unsigned int mUnk12A9_02 : 1;  // set by the constructor of BattleCharaTask with a second weapon
+    unsigned int mUnk12A9_01 : 1;
+    unsigned int mUnk12AA_80 : 1;  // +0x12AA
+    unsigned int mUnk12AA_40 : 1;
+    unsigned int mUnk12AA_20 : 1;  // no access seen
+    unsigned int mUnk12AA_10 : 1;
+    unsigned int mUnk12AA_08 : 1;
+    unsigned int mUnk12AA_04 : 1;
+    unsigned int mUnk12AA_02 : 1;
+    unsigned int mUnk12AA_01 : 1;  // bit 0x100 of the word: cleared by fn_8016DA4C and the constructor of chr::ControlShoot
+    unsigned int mUnk12AB_80 : 1;  // +0x12AB
+    unsigned int mUnk12AB_40 : 1;
+    unsigned int mUnk12AB_20 : 1;  // set by the constructor of BattleCharaTask for ids 700017 and 700018
+    unsigned int mUnk12AB_10 : 1;
+    unsigned int mUnk12AB_08 : 1;
+    unsigned int mUnk12AB_04 : 1;
+    unsigned int mUnk12AB_02 : 1;
+    unsigned int mUnk12AB_01 : 1;
     // +0x12AC, +0x12B4 and +0x12B8 are read from a "RANDOM_MOTION" line, +0x12C0 from "WAIT_OFFSET".
     int mUnk12AC;                           // +0x12AC
     int mUnk12B0;                           // +0x12B0, counter
@@ -383,7 +506,7 @@ public:
     atn::static_vector<BufferedSkill, 8> mBufferedSkills;  // +0x12D0
     int mUnk1374;                           // +0x1374
     int mUnk1378;                           // +0x1378, never written by the constructor and no access seen; type unknown
-    int mUnk137C;                           // +0x137C
+    unsigned int mUnk137C;                         // +0x137C, bit flags
     int mUnk1380;                           // +0x1380, timer
     int mUnk1384;                           // +0x1384
     short mUnk1388;                         // +0x1388, timer

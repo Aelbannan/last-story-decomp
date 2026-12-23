@@ -1,21 +1,18 @@
 #include "gmk/GmkChara.h"
 
-extern "C" int fn_8013655C(atn::Task* task);
-extern "C" void fn_80145334(atn::Task* task);
-extern "C" void fn_80149A30(atn::Task* task);
 
 namespace gmk {
 
 bool GmkChara::Query() {
-    return !fn_8013655C(this);
+    return !fn_8013655C();
 }
 
 void GmkChara::LoopExecute() {
-    fn_80145334(this);
+    fn_80145334();
 }
 
 void GmkChara::Draw() {
-    fn_80149A30(this);
+    fn_80149A30();
 }
 
 } // namespace gmk

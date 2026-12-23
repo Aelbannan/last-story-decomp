@@ -10,36 +10,6 @@
 
 // First 0x78 bytes of ArmsParam, EquipParam and CharaParamBase: the constructors 0x80205A78, 0x8020E990
 // and 0x8020A3EC set them in the same way and stop at the same place. The name is descriptive.
-struct ParamCommon {
-    ParamCommon()
-        : mUnk00(0.0f), mUnk04(0.0f), mUnk08(0.0f), mUnk0C(0.0f), mUnk10(1.0f), mUnk14(1.0f),
-          mUnk18(0.0f), mUnk1C(0.0f), mUnk20(0), mUnk24(0), mUnk28(0.0f), mUnk2C(0.0f),
-          mUnk30(0), mUnk34(0) {
-        for (int i = 0; i < 7; i++) {
-            mUnk38[i] = 0.0f;
-            mUnk54[i] = 0.0f;
-        }
-    }
-
-    float mUnk00;     // +0x00
-    float mUnk04;     // +0x04
-    float mUnk08;     // +0x08
-    float mUnk0C;     // +0x0C
-    float mUnk10;     // +0x10
-    float mUnk14;     // +0x14
-    float mUnk18;     // +0x18
-    float mUnk1C;     // +0x1C
-    int mUnk20;       // +0x20, no column in equip_param.csv
-    int mUnk24;       // +0x24, no column in equip_param.csv
-    float mUnk28;     // +0x28
-    float mUnk2C;     // +0x2C
-    int mUnk30;       // +0x30
-    int mUnk34;       // +0x34
-    float mUnk38[7];  // +0x38, one column, separated
-    float mUnk54[7];  // +0x54, only chara_param.csv has a column for it
-    int mUnk70[2];    // +0x70, copied, but neither the constructors nor the parsers write it
-};
-
 // Record of weapon_param.csv, sizeof 0x130. Parser 0x80204E54, constructor 0x80205A78.
 struct ArmsParam : public ParamCommon {
     ArmsParam();  // 0x80205A78
@@ -72,8 +42,7 @@ struct ArmsParam : public ParamCommon {
 struct EquipParam : public ParamCommon {
     EquipParam();  // 0x8020E990
 
-    // +0x78, first two letters of column 1: 0 "qu", 1 "ql", 2 "qg", 3 "qw", 4 "qs"; 5 if there is none
-    int mCategory;
+    int mCategory;            // +0x78, first two letters of column 1: 0 "qu", 1 "ql", 2 "qg", 3 "qw", 4 "qs"; 5 if there is none
     int mNumber;              // +0x7C, digits of column 1; -1: free entry (0x80212714)
     const wchar_t* mName;     // +0x80, first column of the text file
     const wchar_t* mHelp;     // +0x84, second column of the text file

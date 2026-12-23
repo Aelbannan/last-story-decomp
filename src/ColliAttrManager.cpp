@@ -29,7 +29,6 @@ int fn_8020B27C(const char* effType);
 atn::Sphere fn_80094F98(const atn::ModelBase* model);
 atn::Scene* fn_800C122C(atn::RenderManager* param, atn::Sphere sphere);
 int fn_800928B0(const atn::ModelBase* model, unsigned int nodeCrc, int lodNo);
-unsigned int fn_80179D44(const CharaTask* chara);
 }
 
 // Appended to the sound name, indexed by the side argument of PlaySe.
@@ -265,7 +264,7 @@ int ColliAttrManager::CheckAttr(atn::ColliEntry* result, const CharaTask* chara,
         return mForceAttrId;
     }
     atn::ColliList* colliList = lbl_8087EE98;
-    if (fn_8004ED34(colliList, result, &start, &end, fn_80179D44(chara), &chara->mColliCapsule, 0)) {
+    if (fn_8004ED34(colliList, result, &start, &end, chara->fn_80179D44(), &chara->mColliCapsule, 0)) {
         if (result->mTransform != 0) {
             return result->mTransform->mField00;
         }

@@ -49,7 +49,7 @@ int ControlWarp::VFunc01() {
             if (owner->mPrevCtrlMode == 2) {
                 GameTask::Unk10D8* scene = GameTask::instance_->mUnk10D8;
                 mOwner->mAIData.mPointMove.mUnk00 =
-                    fn_803C1560(scene, owner->mPosition, fn_80179D44(owner), owner->mAIData.mUnkB4,
+                    fn_803C1560(scene, owner->mPosition, owner->fn_80179D44(), owner->mAIData.mUnkB4,
                                 owner->mAIData.mPointMove.mUnkA0, -1.0f, 1);
             }
             if (BattleTask::instance_ != 0) {

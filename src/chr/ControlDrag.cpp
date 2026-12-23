@@ -14,7 +14,7 @@ ControlDraggingStart::ControlDraggingStart(CharaTask* owner, CharaTask* target) 
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotion(0, 0x218, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    fn_801446F0(mOwner);
+    mOwner->fn_801446F0();
     mOwner->mUnkF54 = target;
 }
 
@@ -30,7 +30,7 @@ ControlDraggedStart::ControlDraggedStart(CharaTask* owner, CharaTask* target) : 
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotion(0, 0x21A, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    fn_801446F0(mOwner);
+    mOwner->fn_801446F0();
     mOwner->mUnkF50 = target;
 }
 

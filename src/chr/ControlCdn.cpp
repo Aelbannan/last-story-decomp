@@ -11,7 +11,6 @@
 
 extern "C" void fn_80101524(BattleTask* effects, const atn::Vector3& position, const atn::Vector3& rotation,
                             unsigned int condition, unsigned int oldCondition, CharaTask* chara);
-extern "C" void fn_80164DCC(CharaTask* chara, int a);
 
 namespace chr {
 
@@ -25,17 +24,17 @@ ControlCdnStone::ControlCdnStone(CharaTask* owner, int a)
     mOwner->mStatus.SetCondition(0x40, 0);
     mOwner->mUnkF94 = 0;
     mOwner->mUnk12A7_20 = 0;
-    fn_8016DA4C(mOwner);
+    mOwner->fn_8016DA4C();
     if (mOwner->mUnk12A4_80) {
-        fn_801539E0(mOwner);
+        mOwner->fn_801539E0();
     }
     if (HasUnkC48(mOwner)) {
-        fn_80154344(mOwner);
+        mOwner->fn_80154344();
     }
     if (mOwner->mUnk12A7_40) {
-        fn_80155DAC(mOwner, 0);
+        mOwner->fn_80155DAC(0);
     }
-    fn_80164DCC(mOwner, 1);
+    mOwner->fn_80164DCC(1);
     atn::Matrix3x4 matrix;
     PSMTXRotRad(matrix.m, 'y', mOwner->mRotation.y - 1.5707964f);
     atn::Vector3 direction;
@@ -112,7 +111,7 @@ void ControlCdnBetray::VFunc05() {
     if (mOwner == 0) {
         return;
     }
-    fn_8015495C(mOwner, 0, 1, 1, 1);
+    mOwner->fn_8015495C(0, 1, 1, 1);
     const CharaStatus& status = mOwner->mStatus;
     if ((status.mUnk0C & 0x20) != 0x20 && ((mUnk0C != 0 && (status.mUnk0C & 0x10000) == 0x10000) ||
                                            (mUnk0C == 0 && (status.mUnk0C & 0x100) == 0x100))) {

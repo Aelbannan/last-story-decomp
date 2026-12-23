@@ -38,7 +38,7 @@ ControlAppearSkelton::ControlAppearSkelton(CharaTask* owner, const atn::Vector3&
     : ControlBase(owner), mUnk08(0), mUnk0C(0x37) {
     mOwner->mUnk560 = 0x23;
     mOwner->mColliCapsule.ClearFlags(1);
-    fn_8016E4C4(mOwner, 0);
+    mOwner->fn_8016E4C4(0);
     mOwner->mPosition = position;
     mOwner->mUnkF60 = position;
 }
@@ -46,7 +46,7 @@ ControlAppearSkelton::ControlAppearSkelton(CharaTask* owner, const atn::Vector3&
 int ControlAppearSkelton::VFunc01() {
     if (mUnk08 == 0) {
         if (mUnk0C <= 0) {
-            fn_8016E4C4(mOwner, 1);
+            mOwner->fn_8016E4C4(1);
             atn::Model& model = mOwner->mModel;
             model.mUnk34C = 1;
             model.mMotionSets[0].mUnk20 = 1.0f;
@@ -66,7 +66,7 @@ int ControlAppearSkelton::VFunc01() {
 
 boost::function<void()> ControlAppearSkelton::VFunc02() const {
     if (mOwner != 0) {
-        fn_8016E4C4(mOwner, 1);
+        mOwner->fn_8016E4C4(1);
         mOwner->mColliCapsule.SetFlags(1);
     }
     return boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false);
@@ -74,7 +74,7 @@ boost::function<void()> ControlAppearSkelton::VFunc02() const {
 
 void ControlAppearSkelton::VFunc05() {
     if (mOwner != 0) {
-        fn_8016E4C4(mOwner, 1);
+        mOwner->fn_8016E4C4(1);
         mOwner->mColliCapsule.SetFlags(1);
     }
 }
@@ -83,7 +83,7 @@ ControlAppearCoffin::ControlAppearCoffin(CharaTask* owner, const atn::Vector3& p
     : ControlBase(owner), mUnk08(0x3C) {
     mOwner->mUnk560 = 0x23;
     mOwner->mColliCapsule.ClearFlags(1);
-    fn_8016E4C4(mOwner, 0);
+    mOwner->fn_8016E4C4(0);
     mOwner->mPosition = position;
     mOwner->mUnkF60 = position;
 }
@@ -91,7 +91,7 @@ ControlAppearCoffin::ControlAppearCoffin(CharaTask* owner, const atn::Vector3& p
 int ControlAppearCoffin::VFunc01() {
     if (mUnk08 <= 0) {
         mOwner->mColliCapsule.SetFlags(1);
-        fn_8016E4C4(mOwner, 1);
+        mOwner->fn_8016E4C4(1);
         return 1;
     }
     mUnk08--;

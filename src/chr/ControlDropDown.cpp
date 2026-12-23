@@ -16,7 +16,7 @@ int ControlDropDownQuadruped::VFunc01() {
         if (owner->mType == 2 || owner->mType == 3) {
             owner->mPrevSkill = owner->mSkill;
             owner->mSkill = 0;
-            fn_8015495C(mOwner, 0, 1, 1, 1);
+            mOwner->fn_8015495C(0, 1, 1, 1);
         }
         return 1;
     }
