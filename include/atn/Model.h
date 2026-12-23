@@ -106,6 +106,7 @@ public:
     SimpleArray<Motion> mMotions;                     // +0x224
     MotionSet mMotionSets[6];                         // +0x22C
     int mUnk34C;                                      // +0x34C: 1, number of leading sets that are updated
+    float GetUnk350() const { return mUnk350; }       // inlined in 0x80140588
     float mUnk350;                                    // +0x350: 1, multiplies the frame step (0x80098698)
     SimpleArray<MotionDBHandle> mMotionDBHandles;     // +0x354
     MotionCallback mUnk35C;                           // +0x35C: called by 0x80097E80

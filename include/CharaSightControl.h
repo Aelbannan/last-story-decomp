@@ -16,7 +16,7 @@ class ModelBase;
 class CharaSightControl {
 public:
     CharaSightControl();
-    ~CharaSightControl() {}  // 0x801298AC
+    ~CharaSightControl();
 
     // The names SetEyeTargetPoint and ClearEyeTarget are in LastWorld_tools.rso; the names of the others are unknown.
     void fn_801298EC(CharaTask* owner);

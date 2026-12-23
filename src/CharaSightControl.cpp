@@ -29,6 +29,9 @@ CharaSightControl::CharaSightControl()
     }
 }
 
+// 0x801298AC
+CharaSightControl::~CharaSightControl() {}
+
 // 0x801298EC
 void CharaSightControl::fn_801298EC(CharaTask* owner) {
     mOwner = owner;

@@ -445,6 +445,9 @@ public:
 
     static BattleTask* instance_;  // 0x8087F048
 
+    // Inlined in 0x80176E30, the name is descriptive.
+    HateStruct* GetHate() { return mHate; }
+
     // Public: 0x803748E0 (GameTask), 0x80108424 (HateStruct) and other classes use the members directly.
     atn::static_vector<CharaTask*, 64> mUnk48;              // +0x00048, the characters that can be aimed at
     int mHitId;                                            // +0x0014C, last number given out by GetHitId

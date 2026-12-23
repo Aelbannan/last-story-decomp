@@ -313,6 +313,7 @@ public:
     void fn_803E0D84();                                                  // 0x803E0D84, stops the icons
     static void fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index);  // 0x803E0E10, writes the status of a character
     void fn_803E2110(int type, CharaTask* chara);                        // 0x803E2110, plays an icon next to a character
+    void fn_80151204(CharaTask* chara) { fn_803E2110(1, chara); }        // 0x80151204, weak in the game
     void fn_803E2410(CharaTask* chara);                                  // 0x803E2410, frames until a skill of an enemy
     void fn_803E2A30(int type, int time, atn::Vector3 position, int count, int a);  // 0x803E2A30, draws them
     // 0x803E3050: adds a mark for a target.

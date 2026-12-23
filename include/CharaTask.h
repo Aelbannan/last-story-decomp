@@ -106,8 +106,8 @@ public:
     // sizeof 0x14.
     struct BufferedSkill {
         BufferedSkill() : mSkill(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk0E(0), mChara(0) {}
-        BufferedSkill(const db::Skill* skill, const db::SkillBase* a, int b, unsigned short c, int d, const CharaTask* chara)
-            : mSkill(skill), mUnk04(a), mUnk08(b), mUnk0C(c), mUnk0E(d != 0), mChara(chara) {}
+        BufferedSkill(const db::Skill* skill, const db::SkillBase* a, int b, unsigned short c, bool d, const CharaTask* chara)
+            : mSkill(skill), mUnk04(a), mUnk08(b), mUnk0C(c), mUnk0E(d), mChara(chara) {}
 
         // Inlined in 0x80045510; the name is unknown.
         const db::SkillBase* GetSkillBase() const {
@@ -273,6 +273,7 @@ public:
                      const CharaTask* chara);
     int fn_80153B44();                                   // 0 to 3, which side of the hide point it is at
     void fn_80153FA0();
+    void StartGuardMountle(const atn::Vector3& direction);
     void fn_80155790(const atn::Vector3& direction);     // starts a ControlBase made by 0x801B0D88
     void fn_80154344();
     // Each attacks in the direction of a point; without a skill it takes the skill 200.
@@ -283,6 +284,7 @@ public:
     void fn_8015495C(int a, int b, int c, int d);        // all four go to 0x8011BEB8 of mAIData
     void fn_80155DAC(int enable);                        // stores mUnk12A7_40
     bool fn_80158BB4();                                  // has the current motion reached its end
+    float GetControlVFunc06();
     int fn_80158CA4();                                   // slot 7 of mControl, 0 without one
     void fn_8015E4B0(const atn::Vector3& a, int b);
     // Bound with boost::bind by the chr controls, whose RTTI gives the signatures; names unknown.
@@ -315,12 +317,14 @@ public:
     void fn_8017B434();                                  // takes the nearest point of mUnk1400
     void fn_801750FC();
     atn::Sphere fn_80176548(const atn::Vector3& position) const;  // collision sphere of the character at a position
+    void StartDragged(CharaTask* chara);
     void fn_801765D8();
     void fn_80176ACC();
     void fn_80176DFC(int a, int b, int c);               // stores bits 1, 2 and 4 of mMotionCommand's first word
     // Each starts a chr control, given in the comment.
     void fn_80162A08(const atn::Vector3& a, const atn::Vector3& b);               // ControlLadder
     void fn_80165F54(const atn::Vector3& a);                                      // ControlClimbDeck
+    void StartSwapped();
     void fn_8016B8D4(const atn::Vector3& direction, int a, int b, int c);         // ControlPushedDown
     void fn_80154EC4(const atn::Vector3& a, int b);                               // ControlSwatTurn
     void fn_801551AC();                                                           // ControlCoverSlip
@@ -355,6 +359,7 @@ public:
     void fn_80164B00(const AttractHateParam& param);                // starts to draw the hate
     void fn_80165284(CharaTask* chara);                             // reacts to a character that draws the hate
     void fn_80166544();                                             // ends condition 6
+    // Inlined; without it 0x80167038 and 0x80167640 are too long to be inlined in 0x8014C540. The name is descriptive.
     void fn_80167038();                                             // ends condition 0x100
     void fn_80167640();                                             // ends condition 0x10000
     void fn_80167F1C();                                             // colors the screen
@@ -398,6 +403,7 @@ public:
     void fn_8017C7F8(int a);                                        // changes the materials of the character and stores mUnk12AB_02
     atn::Vector3 fn_8017C9AC() const;                               // point on the view ray of the camera nearest to the character
     void fn_801588A0(const db::Skill* skill, const atn::Vector3& position);       // ControlHighJumpAttack
+    void StartWallUp(const atn::Vector3& position, const atn::Vector3& direction);
     void fn_801595BC(const atn::Matrix3x4* node, int a, int motionNo, int b);     // ControlCaught
     void fn_801598B4(CharaTask* chaser, int a, int b);                           // ControlChaseCaught
     void fn_80159BA4(CharaTask* a);                                               // ControlChaseCatch
@@ -439,7 +445,9 @@ public:
     void fn_801698E4(const atn::Vector3& a);                                      // ControlFallDead
     void fn_8016A504(const atn::Vector3& position, const atn::Vector3& rotation);  // ControlGmkCoffinGetUp
     void fn_8016AB0C(GimmickCommon* gimmick, Np131LivingArmor* armor);            // ControlGmkBreakArmor
+    void StartPushedAvoid(const atn::Vector3& direction, CharaTask* other);
     void fn_8016BBCC(const atn::Vector3& direction, int time, int motionNo);      // ControlOttotto
+    void StartStool();
     void fn_8016BEDC(CharaTask* enemy, atn::Vector3 offset);               // ControlThrust
     void fn_8016C1E0(CharaTask* enemy);                                           // ControlThrustForCrab
     void fn_8016C4D8(Em302Kraken* kraken, const atn::Vector3 position);               // ControlThrustForKraken
@@ -590,6 +598,7 @@ public:
     int GetUnk484(int index) const { return mUnk484[index]; }          // 0x801370B8
     int GetUnk12A4_08() const { return mUnk12A4_08; }                  // 0x80139E90
     bool HasUnk1208() const { return mUnk1208 != 0; }                  // 0x80139E9C
+    int GetUnk12A6_08() const { return mUnk12A6_08; }
     int GetUnk12A7_08() const { return mUnk12A7_08; }                  // 0x80139EB0
     bool HasUnkF50() const { return mUnkF50 != 0; }                    // inlined in 0x80145334
     bool HasArms() const { return mUnk674 >= 0; }                      // inlined in 0x80149A30, name descriptive
@@ -633,9 +642,11 @@ public:
         if (mUnk12A7_08 && fn_8013C404(0x200000)) {
             rate *= 0.1f;
         }
-        float scale = 0.75f * atn::fn_80011220(angle / (float)M_PI);
+        float scale = atn::fn_80011220(angle / (float)M_PI);
+        scale *= 0.75f;
         rate *= 1.0f + scale;
-        return angle * rate;
+        angle *= rate;
+        return angle;
     }
 
     // Inlined in 0x80157444 and its two neighbours, the name is descriptive.

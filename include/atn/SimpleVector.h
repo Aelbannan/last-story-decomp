@@ -43,7 +43,8 @@ public:
     }
 
     // Both are inlined in atn::D2A_Texture and atn::D2A_Message (0x801F9F00); the names follow the standard library.
-    void reserve(unsigned int capacity, MemoryTag tag = MEMORY_TAG_0) {
+    // The name is not used in the game; the text of the call at 0x80148340 is in its string pool.
+    void reserve(unsigned int capacity, MemoryTag tag = MEMORY_TAG_0, const char* = 0) {
         if (mCapacity <= capacity) {
             T* data = new (tag, "", "", 0) T[capacity];
             if (mData != 0) {

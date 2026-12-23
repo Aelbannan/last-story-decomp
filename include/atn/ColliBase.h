@@ -46,6 +46,8 @@ struct ColliTransform {
         memset(mField0C, 0, sizeof(mField0C));
     }
 
+    unsigned int GetAttributeId() const { return mField00; }  // inlined in 0x80140588
+
     unsigned int mField00;      // +0x00, attribute id, compared without a sign at 0x80320F58
     int mField04;               // +0x04
     int mField08;               // +0x08
@@ -76,8 +78,8 @@ struct ColliEntry {
     ColliEntry() : mTransform(0), mOwner(0), mUnk3C(0), mUnk40(0) {}
 
     // Inlined in 0x80140588 and 0x801426A4, the names are descriptive.
-    bool IsAttribute(unsigned int attribute) const { return mTransform != 0 && mTransform->mField00 == attribute; }
-    int GetAttribute() const { return mTransform != 0 ? mTransform->mField00 : -1; }
+    bool IsAttribute(unsigned int attribute) const { return mTransform != 0 && mTransform->GetAttributeId() == attribute; }
+    int GetAttribute() const { return mTransform != 0 ? mTransform->GetAttributeId() : -1; }
 
     int mUnk00;                  // +0x00
     Vector3 mUnk04;              // +0x04

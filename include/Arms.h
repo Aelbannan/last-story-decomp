@@ -49,6 +49,10 @@ public:
         return fn_80045694(condition, conditionArg, kind, kindArg) != 0;
     }
 
+    // Inlined in 0x8014EF48, the names are descriptive.
+    void SetParentMtx(const atn::Matrix3x4* mtx) { mParentMtx = mtx; }
+    void SetMtx(const atn::Matrix3x4& mtx) { mMtx = mtx; }
+
     // Weak functions in the game, names unknown.
     const atn::ModelBase* fn_8026615C() const { return &mModel; }  // 0x8026615C
     void SetParam(ArmsParam* param) { mParam = param; }            // 0x804D63E4

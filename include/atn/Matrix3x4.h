@@ -96,6 +96,7 @@ public:
     void RotateYXZ(const Vector3& rotation);
     void fn_80372754(const Vector3& scale);  // 0x80372754: scaling from the right
     void Scale(float x, float y, float z);
+    void Translate(float x, float y, float z);
     Matrix3x4& operator*=(const Matrix3x4& other);
     void fn_80149624(float angle);  // 0x80149624: turns it around the y axis
     void fn_8010F668() {            // 0x8010F668: clears the translation

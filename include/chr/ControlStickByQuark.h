@@ -105,6 +105,7 @@ private:
 
     atn::Vector3 mUnk08;  // +0x08, movement per frame to the target
     atn::Vector3 mUnk14;  // +0x14, movement per frame back
+    int mUnk20;           // +0x20, not used (size from 0x8016C1E0)
 };
 
 // Vtable 0x8077EBA0.

@@ -220,6 +220,11 @@ inline Matrix3x4 EulerMatrix(float x, float y, float z) {
     return EulerMatrix(Vector3(x, y, z));
 }
 
+// The name is descriptive, inlined in 0x8014EF48.
+inline void Matrix3x4::Translate(float x, float y, float z) {
+    *this *= TransMatrix(Vector3(x, y, z));
+}
+
 // Multiplies with a scaling from the right. The name is descriptive, seen in 0x802915F4 and 0x802921F8.
 inline void Matrix3x4::Scale(float x, float y, float z) {
     Vector3 scale(x, y, z);
@@ -240,7 +245,9 @@ inline void Matrix3x4::Rotate(const Vector3& rotation) {
 }
 
 inline void Matrix3x4::fn_801496A8(float x, float y, float z) {
-    *this *= EulerMatrix(Vector3(x, y, z));
+    Matrix3x4 result;
+    PSMTXConcat(m, EulerMatrix(x, y, z).m, result.m);
+    *this = result;
 }
 
 // 0x801498D8: the inverse.
@@ -258,14 +265,15 @@ inline Matrix3x4 fn_80147A08(const Quaternion& rotation) {
 }
 
 inline void Quaternion::SetRotation(float angleX, float angleY, float angleZ) {
-    float sinX, cosX;
-    float sinY, cosY;
-    float sinZ, cosZ;
-    nw4r::math::SinCosFIdx(&sinX, &cosX, 256.0f / (2.0f * (float)M_PI) * (angleX * 0.5f));
-    nw4r::math::SinCosFIdx(&sinY, &cosY, 256.0f / (2.0f * (float)M_PI) * (angleY * 0.5f));
-    nw4r::math::SinCosFIdx(&sinZ, &cosZ, 256.0f / (2.0f * (float)M_PI) * (angleZ * 0.5f));
-    w = cosX * (cosY * cosZ) + sinX * (sinY * sinZ);
-    x = sinX * (cosY * cosZ) - cosX * (sinY * sinZ);
+    float sinZ, sinY, sinX;
+    float cosZ, cosY, cosX;
+    nw4r::math::SinCosFIdx(&sinX, &cosX, 256.0f / (2.0f * (float)M_PI) * (angleX / 2.0f));
+    nw4r::math::SinCosFIdx(&sinY, &cosY, 256.0f / (2.0f * (float)M_PI) * (angleY / 2.0f));
+    nw4r::math::SinCosFIdx(&sinZ, &cosZ, 256.0f / (2.0f * (float)M_PI) * (angleZ / 2.0f));
+    float cosYZ = cosY * cosZ;
+    float sinYZ = sinY * sinZ;
+    w = cosX * cosYZ + sinX * sinYZ;
+    x = sinX * cosYZ - cosX * sinYZ;
     y = cosZ * (cosX * sinY) + sinZ * (sinX * cosY);
     z = sinZ * (cosX * cosY) - cosZ * (sinX * sinY);
 }
