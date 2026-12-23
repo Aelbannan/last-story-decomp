@@ -14,6 +14,7 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
+#include "PopupTask.h"
 #include "Random.h"
 #include "atn/ColliBase.h"
 #include "atn/ColliUtil.h"
@@ -28,18 +29,10 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-class PopupTask;
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 // Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-void fn_8054D798(PopupTask* task, int type, const wchar_t* text, const atn::Vector3& position, int a,
-                 unsigned int flags, int c, bool d, const CharaTask* attacker, const CharaTask* target, int g, int h,
-                 int i);
-}
-
-extern PopupTask* lbl_8087F8A8;  // the instance (0x8054A6EC)
 
 static atn::Color sLightColor(0.8f, 0.8f, 0.8f, 1.0f);
 
@@ -411,7 +404,7 @@ void LastCocoonEgg::DamagedSub(AttackInfo& info) {
         fn_80456F94();
         atn::Vector3 position = fn_80148B0C(0)->mPosition;
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
-        fn_8054D798(lbl_8087F8A8, 0, L"Shield Break!!", position, 0, 0, 1, 0, 0, 0, 1, -1, -1);
+        lbl_8087F8A8->fn_8054D798(0, L"Shield Break!!", position, 0, 0, 1, 0, 0, 0, 1, -1, -1);
     } else {
         PlayGuardEffect();
         info.mUnk64.mAmount = 0;

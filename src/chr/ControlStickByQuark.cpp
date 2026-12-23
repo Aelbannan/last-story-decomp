@@ -15,6 +15,7 @@
 #include "GameUI.h"
 #include "GameVoice.h"
 #include "MemoryTag.h"
+#include "PopupTask.h"
 #include "atn/ColliBase.h"
 #include "atn/EffectManager.h"
 #include "atn/MatrixUtil.h"
@@ -28,20 +29,15 @@
 #include "chr/ControlExtern.h"
 #include "db/Database.h"
 
-class PopupTask;
 struct SkillOption;
 
 extern "C" {
 const atn::EfpFile* fn_800EFBC4(int id);
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                  unsigned int flags, const SkillOption* option, int a, int b);
-void fn_8054D798(PopupTask* task, int type, const wchar_t* text, const atn::Vector3& position, int a,
-                 unsigned int flags, int c, bool d, const CharaTask* attacker, const CharaTask* target, int g, int h, int i);
 }
 
-
 extern const SkillOption lbl_807C6B90;
-extern PopupTask* lbl_8087F8A8;
 
 namespace chr {
 
@@ -1416,7 +1412,7 @@ int ControlAbsorbedHP::VFunc01() {
             position += atn::Vector3(0.0f, 15.0f, 0.0f);
             wchar_t text[32];
             swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", result.mAmount);
-            fn_8054D798(lbl_8087F8A8, 1, text, position, 0, 0, 1, false, 0, 0, 1, -1, -1);
+            lbl_8087F8A8->fn_8054D798(1, text, position, 0, 0, 1, false, 0, 0, 1, -1, -1);
         }
         if (mOwner->mType == 0) {
             GameUI::instance_->mUnk728 = 1;

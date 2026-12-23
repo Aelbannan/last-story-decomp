@@ -240,6 +240,13 @@ _RECORD_VOID_POINTERS = {
     "src/atn/WiiPad.cpp": re.compile(
         r"^static (?:void\* AllocCallback\(u32 size\)|BOOL FreeCallback\(void\* block\)) \{"
     ),
+    # Buffer of a request to load or save. The same member takes a net::UserData (0x804F7ECC, 0x804F7EF4) and a
+    # GameSaveWriteBuffer (0x80502730), which have no common class; it only goes to memcpy or Start, together with a size.
+    "include/MP/SaveLoad.h": re.compile(
+        r"^\s*(?:void\* mBuffer;|Request\(RequestType type, void\* buffer, int size\) :|"
+        r"int fn_80502874\(RequestType type, void\* buffer, int size\);)"
+    ),
+    "src/MP/SaveLoad.cpp": re.compile(r"^int SaveLoad::fn_80502874\(RequestType type, void\* buffer, int size\) \{"),
     # Pointers into the FIFO of the graphics chip, whose type the library gives: GXGetFifoPtrs(const GXFifoObj*, void**,
     # void**) and GXEnableBreakPt(void*). They are only read, kept in the queue and passed on (0x80071AFC, 0x80072BDC).
     "src/atn/GraphicsDevice.cpp": re.compile(

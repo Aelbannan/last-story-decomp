@@ -182,7 +182,6 @@ void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask*
 const char* fn_800EFF04(int id);            // sound of the shot of an entry of that table
 const atn::EffFile* fn_800EFD04(int id);    // effect of the bullet
 int fn_8021E48C(int id, unsigned int flags);  // draws an entry of a treasure table
-void fn_8054E100(PopupTask* task, const PopupTask::Unk50& param);
 void fn_80043BF4(ArenaTask* task, int a, CharaTask* attacker, CharaTask* target);  // counts a kill
 int fn_800EF91C();                  // are the files of the table at 0x8087F030 loading
 const char* fn_8020BD78(int no);  // name of a state of a weapon (?)
@@ -192,12 +191,8 @@ const atn::EfpFile* fn_800EFBC4(int id);
 const atn::EfpFile* fn_800EFDA0(int id);
 const char* fn_800EFE3C(int id);
 int fn_8021BE98(wchar_t* name, const db::wp::SP* sp);  // text of a special effect of a weapon; 0 without one
-void fn_8054D798(PopupTask* task, int type, const wchar_t* text, const atn::Vector3& position, int a,
-                 unsigned int flags, int c, bool d, const CharaTask* attacker, const CharaTask* target, int g, int h, int i);
 }
 
-extern "C" PopupTask* fn_8054A6EC(atn::Task* parent);  // creates the PopupTask
-extern PopupTask* lbl_8087F8A8;  // the instance (0x8054A6EC)
 
 BattleTask* BattleTask::instance_;
 
@@ -421,7 +416,7 @@ BattleTask::BattleTask(atn::Task* parent)
       mUnk38C78(0.0f), mUnk38C7C(0.0f), mUnk38C80(0.0f), mUnk38C84(0.0f), mUnk38C88(0.0f), mUnk38C8C(1.0f), mUnk391DC(0), mUnk3E2E0(0), mUnk3E2E4(0), mUnk3E2E8(0), mUnk3E2EC(0), mUnk3E2F8(0),
       mUnk3E2FC(0.1f), mUnk3E300(0), mUnk3E390(0), mUnk3E394(0), mUnk3E398(0), mUnk3E39C(0), mUnk3E3A0(4.0f), mUnk3E3A4(0.1f), mUnk3E3A8(6.0f) {
     SkillEffectManager::SetTask(this);
-    fn_8054A6EC(this);
+    PopupTask::SetTask(this);
     LogMessageTask::SetTask(this);
     PickTask::SetTask(this);
     fn_800F39A4();
@@ -4349,7 +4344,7 @@ void BattleTask::fn_801061BC(const CharaTask* chara, const atn::ModelBase* model
         if (model != 0 && model->GetNodeMatrix("neck") != 0) {
             position += atn::GetTranslation(*model->GetNodeMatrix("neck"));
         }
-        fn_8054D798(lbl_8087F8A8, 6, text, position, a == 2, 0, 1, false, 0, 0, 1, -1, -1);
+        lbl_8087F8A8->fn_8054D798(6, text, position, a == 2, 0, 1, false, 0, 0, 1, -1, -1);
     }
 }
 
@@ -4946,7 +4941,7 @@ void BattleTask::fn_80108C10(const DamageResult& result, const atn::Vector3& pos
     wchar_t text[32];
     memset(text, 0, sizeof(text));
     swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", amount);
-    fn_8054D798(lbl_8087F8A8, type, text, position, 0, flags, result.mUnk10, result.mUnk0C != 0, attacker, target, g,
+    lbl_8087F8A8->fn_8054D798(type, text, position, 0, flags, result.mUnk10, result.mUnk0C != 0, attacker, target, g,
                 result.mUnk14, result.mUnk18);
 }
 
@@ -5016,7 +5011,7 @@ void BattleTask::fn_80108F38(const atn::Vector3& position, unsigned int conditio
             break;
     }
     if (text != 0) {
-        fn_8054D798(lbl_8087F8A8, type, text, position, -188, 0, 1, 0, 0, 0, 1, -1, -1);
+        lbl_8087F8A8->fn_8054D798(type, text, position, -188, 0, 1, 0, 0, 0, 1, -1, -1);
     }
 }
 
@@ -5409,7 +5404,7 @@ void BattleTask::fn_8010A4A8(CharaTask* chara) {
     param.mUnk04 = 40.0f;
     param.mUnk78 = enemy ? 0xFF6496E6 : 0xFFFF2020;
     param.mUnk1C = 2;
-    fn_8054E100(lbl_8087F8A8, param);
+    lbl_8087F8A8->fn_8054E100(param);
     if (chara->mType == 0 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0x442) >= 7) {
         GameTask::instance_->fn_803750E4(180);
     }

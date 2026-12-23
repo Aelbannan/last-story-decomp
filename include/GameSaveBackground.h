@@ -39,6 +39,8 @@ public:
     void Start(const GameSaveWriteBuffer& buffer, int slot, int a);                         // 0x803B8E60
     void Start(const char* name, const signed char* buffer, unsigned int size, int offset, int a);  // 0x803B8F50
 
+    void SetWriteInfo(bool write) { mWriteInfo = write; }  // inlined in 0x80502460, the name is descriptive
+
 private:
     const signed char* mBuffer;   // +0x158, data to write
     int mSlot;                    // +0x15C, slot that is written, -1 for none

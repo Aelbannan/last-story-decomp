@@ -2,46 +2,65 @@
 #ifndef MP_SAVELOAD_H
 #define MP_SAVELOAD_H
 
+#include <boost/scoped_array.hpp>
+#include <boost/scoped_ptr.hpp>
+
 #include "GameSaveData.h"
 #include "atn/Task.h"
-#include "atn/static_vector.h"
+#include "atn/static_deque.h"
 
 class GameLoadBackground;
 class GameSaveBackground;
-struct GameSaveData;
+struct GameSaveWriteBuffer;
 
 namespace MP {
 
-// sizeof 0x378. Creator 0x80502100, constructor 0x80502154, destructor 0x80502368, vtable 0x80792AA8.
-// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// Loads and saves files one after the other in the background, for the multiplayer mode. sizeof 0x378, constructor
+// 0x80502154, vtable 0x80792AA8. The names of the members and of the requests are descriptive.
 class SaveLoad : public atn::Task {
 public:
+    enum RequestType {
+        REQUEST_LOAD = 0,       // reads the system file into the buffer
+        REQUEST_SAVE = 1,       // writes the buffer to the system file
+        REQUEST_SAVE_SLOT = 2,  // writes a GameSaveWriteBuffer to a slot
+        REQUEST_NONE = 3
+    };
+    enum State { STATE_IDLE = 0, STATE_LOAD = 1, STATE_SAVE = 2, STATE_ERROR = 3 };
+
     // sizeof 0x10.
-    struct Unk68 {
-        int mUnk00;  // +0x00, 0x8050221C
-        int mUnk04;  // +0x04, 0x805021BC
-        int mUnk08;  // +0x08, 0x805021C0
-        int mUnk0C;  // +0x0C, 0x805021C4
+    struct Request {
+        Request() : mType(REQUEST_NONE), mUnk04(REQUEST_NONE), mBuffer(0), mSize(0) {}
+        Request(RequestType type, void* buffer, int size) : mType(type), mUnk04(type), mBuffer(buffer), mSize(size) {}
+
+        RequestType mType;   // +0x00
+        RequestType mUnk04;  // +0x04, set to the same value as the type, never read here
+        void* mBuffer;       // +0x08
+        int mSize;           // +0x0C, the slot for REQUEST_SAVE_SLOT
     };
 
     explicit SaveLoad(atn::Task* parent);
     virtual ~SaveLoad();         // slot 0, 0x80502368
     virtual void LoopExecute();  // slot 2, 0x80502460
 
+    static SaveLoad* SetTask(atn::Task* parent);        // 0x80502100, the name follows the other tasks
+    void fn_8050270C();                                 // 0x8050270C: takes over the save data for the next GameTask
+    void fn_80502730();                                 // 0x80502730: writes the save data back to its slot
+    int fn_8050284C() const;                            // 0x8050284C: is something being loaded or saved
+    int fn_80502874(RequestType type, void* buffer, int size);  // 0x80502874: adds a request
+
     GameSaveData* GetSaveData() const { return mUnk48; }  // 0x804D610C
 
-    GameSaveData* mUnk48;                  // +0x48, 0x80502198
-    int mUnk4C;                            // +0x4C, 0x8050219C
-    int mUnk50;                            // +0x50, 0x805021A0
-    int mUnk54;                            // +0x54, 0x805021A4
-    GameLoadBackground* mUnk58;            // +0x58, 0x805021A8
-    GameSaveBackground* mUnk5C;            // +0x5C, 0x805021AC
-    int mUnk60;                            // +0x60, 0x805021B0
-    atn::static_vector<Unk68, 48> mUnk64;  // +0x64, count and elements of 0x10 bytes
-    int mUnk368;                           // +0x368, 0x805022EC
-    int mUnk36C;                           // +0x36C, 0x805022FC
-    int mUnk370;                           // +0x370, 0x80502304
-    unsigned char mUnk374[0x4];            // +0x374, unknown
+    GameSaveData* mUnk48;                             // +0x48, deleted by the destructor
+    int mSlot;                                        // +0x4C, -1 for none
+    int mVersion;                                     // +0x50, -1 for none
+    boost::scoped_ptr<GameSaveWriteBuffer> mUnk54;    // +0x54, 0x13560 bytes
+    GameLoadBackground* mLoad;                        // +0x58
+    GameSaveBackground* mSave;                        // +0x5C
+    boost::scoped_array<signed char> mTransferBuffer;  // +0x60, copy of the data of the current request
+    atn::static_deque<Request, 48> mRequests;         // +0x64
+    int mState;                                       // +0x36C, State
+    int mUnk370;                                      // +0x370, last error, 0 for none
+    unsigned char mUnk374[0x4];                       // +0x374, unknown
 };
 
 }  // namespace MP

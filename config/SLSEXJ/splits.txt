@@ -2631,6 +2631,20 @@ MP/Popup.cpp:
 	.sdata      start:0x8087E430 end:0x8087E440
 	.sdata2     start:0x80887680 end:0x808876B8
 
+MP/SaveLoad.cpp:
+	.text       start:0x80502100 end:0x805028DC
+	.rodata     start:0x8075A970 end:0x8075A988
+	.data       start:0x80792AA8 end:0x80792AE0
+
+MP/SoftKeyboard.cpp:
+	.text       start:0x805028DC end:0x80505DD4
+	.rodata     start:0x8075A988 end:0x8075B000
+	.data       start:0x80792AE0 end:0x80792DC0
+	.bss        start:0x807C8FA8 end:0x807C8FC8
+	.sdata      start:0x8087E440 end:0x8087E458
+	.sbss       start:0x8087F848 end:0x8087F868
+	.sdata2     start:0x808876B8 end:0x80887790
+
 MP/Text.cpp:
 	.text       start:0x80505DD4 end:0x805061CC
 	.rodata     start:0x8075B000 end:0x8075B038
@@ -2800,6 +2814,13 @@ NpcTask.cpp:
 
 PlayerTask.cpp:
 	.text       start:0x8054A3E0 end:0x8054A6EC
+
+PopupTask.cpp:
+	.text       start:0x8054A6EC end:0x8054E578
+	.rodata     start:0x8075E480 end:0x8075E7F8
+	.data       start:0x80794A60 end:0x80794AE0
+	.sbss       start:0x8087F8A8 end:0x8087F8B0
+	.sdata2     start:0x80887D60 end:0x80887E20
 
 unk/unk_8054E578.cpp:
 	.text       start:0x8054E578 end:0x805510FC

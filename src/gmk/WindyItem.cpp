@@ -33,8 +33,6 @@
 // Functions that are not decompiled yet, called through their current symbols.
 extern "C" {
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);           // finds a gimmick
-PopupTask::Unk94* fn_8054E52C(PopupTask* task, CharaTask* chara);              // the popup with an animation, stops it
-void fn_8054E100(PopupTask* task, const PopupTask::Unk50& param);
 int fn_80450B60(int itemId);
 }
 
@@ -275,14 +273,14 @@ void WindyItem::LoopExecute() {
             if (lbl_8087F8A8 != 0) {
                 PopupTask::Unk50 param;
                 param.mUnk10 = 9;
-                param.mUnk94 = fn_8054E52C(lbl_8087F8A8, player);
+                param.mUnk94 = lbl_8087F8A8->fn_8054E52C(player);
                 if (mUnkEE4 >= 5) {
                     param.mUnk84 = 100;
                 }
-                param.mUnk04 = param.mUnk94->mUnk04->GetLastFrame();
+                param.mUnk04 = param.mUnk94->mTask->GetLastFrame();
                 param.mUnk60 = unit.mPath.GetPosition(unit.mUnk84);
                 param.mUnk84 = mUnkEE4;
-                fn_8054E100(lbl_8087F8A8, param);
+                lbl_8087F8A8->fn_8054E100(param);
             }
             const WindyItemTable* table = fn_8021D990(GameTask::instance_->mSceneNo);
             char name[16];

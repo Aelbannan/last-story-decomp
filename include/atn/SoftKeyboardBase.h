@@ -4,7 +4,6 @@
 
 #include "atn/Vector2.h"
 #include "atn/static_string.h"
-#include "boost/function.h"
 #include <boost/function.hpp>
 
 namespace atn {
@@ -28,12 +27,12 @@ public:
         int mUnk18;    // +0x18
     };
 
-    // Rows, columns and keys before and after the cursor has moved.
-    typedef boost::function<void(int, int, Key*, int, int, Key*)> MoveCallback;
-    typedef boost::function<void(int, int, Key*)> KeyCallback;
+    // The bound functions are in the type information of the functors (0x8075AAA8). Rows, columns and keys before and after the cursor has moved.
+    typedef boost::function<void(int, int, const Key&, int, int, const Key&)> MoveCallback;
+    typedef boost::function<void(int, int, const Key&)> KeyCallback;
     typedef boost::function<void()> Callback;
     // The last argument is true for the key under the cursor.
-    typedef boost::function<void(int, int, Key*, int)> DrawCallback;
+    typedef boost::function<void(int, int, const Key&, int)> DrawCallback;
 
     SoftKeyboardBase();
     virtual ~SoftKeyboardBase();  // slot 0, 0x800C63D8
@@ -43,6 +42,52 @@ public:
     // Inlined in 0x804AF520 and 0x804B0A78; the names are descriptive.
     void SetText(const T* text) { mText = text; }
     const T* GetText() const { return mText.c_str(); }
+    const static_string<0x400, T>& GetString() const { return mText; }  // copied in 0x80504C04 and 0x80505974
+
+    // Weak at 0x80503ABC and 0x80503B08; the names are descriptive.
+    void SetKey(int row, int column, const Key& key) {
+        mKeys[row][column] = key;
+        mKeys[row][column].mEnabled = 1;
+    }
+    void SetMaxLength(int length) { mMaxLength = length; }
+    const Key* GetPressedKey() const { return mPressedKey; }  // inlined in 0x80505C20
+
+    // Weak from 0x80503B10 on. Each one returns the function that was set before; the names are descriptive.
+    MoveCallback SetOnMove(MoveCallback callback) {
+        MoveCallback old = mOnMove;
+        mOnMove = callback;
+        return old;
+    }
+    KeyCallback SetUnk243C(KeyCallback callback) {
+        KeyCallback old = mUnk243C;
+        mUnk243C = callback;
+        return old;
+    }
+    KeyCallback SetUnk2450(KeyCallback callback) {
+        KeyCallback old = mUnk2450;
+        mUnk2450 = callback;
+        return old;
+    }
+    Callback SetUnk2464(Callback callback) {
+        Callback old = mUnk2464;
+        mUnk2464 = callback;
+        return old;
+    }
+    Callback SetUnk2478(Callback callback) {
+        Callback old = mUnk2478;
+        mUnk2478 = callback;
+        return old;
+    }
+    Callback SetUnk248C(Callback callback) {
+        Callback old = mUnk248C;
+        mUnk248C = callback;
+        return old;
+    }
+    DrawCallback SetOnDraw(DrawCallback callback) {
+        DrawCallback old = mOnDraw;
+        mOnDraw = callback;
+        return old;
+    }
 
     void fn_800C6E60(T code);  // adds a character to the text
     void fn_800C6ED8();        // deletes the last character

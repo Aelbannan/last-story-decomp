@@ -57,10 +57,8 @@ void fn_804AD000(MP::D2ACommonDialog* dialog, const wchar_t* text, int);
 void fn_804B6988(atn::Task* parent);
 void fn_804B9D44(atn::Task* parent);
 void fn_804C2FF8(atn::Task* parent);
-void fn_80502978(atn::Task* parent);
 void fn_804BA350(MP::D2AMpMenuFriendRoom* menu, int state);
 void fn_804C35F0(MP::D2AMpMenuMessageList* list, int state);
-void fn_805053FC(MP::SoftKeyboard* keyboard);
 
 
 // Friends of the matchmaking service.
@@ -198,11 +196,11 @@ bool D2AMpMenu::Query() {
 
 void D2AMpMenu::StartKeyboard() {
     if (lbl_8087F860 == 0) {
-        fn_80502978(this);
+        MP::SoftKeyboard::SetTask(this);
     }
     const wchar_t* name = lbl_8087F628->GetUserData()->GetName();
     lbl_8087F860->SetText(name);
-    fn_805053FC(lbl_8087F860);
+    lbl_8087F860->fn_805053FC();
 }
 
 // Copies the received ranking to the list of the tab and shows it.
@@ -962,7 +960,7 @@ void D2AMpMenu::fn_804B2934() {
         }
         break;
     case 3:
-        if (lbl_8087F860->mUnk25AC == 0) {
+        if (lbl_8087F860->mState == MP::SoftKeyboard::STATE_CLOSED) {
             mNameState = 1;
             fn_804AF520(STATE_TITLE);
         }
@@ -1033,7 +1031,7 @@ void D2AMpMenu::Draw() {
     case STATE_NAME:
         lbl_8087F588->MeltTask();
         if (mNameState == 3) {
-            if (lbl_8087F860->mUnk25AC == 1) {
+            if (lbl_8087F860->mState == MP::SoftKeyboard::STATE_OPEN) {
                 DrawScreen(100.0f, 0x80000000);
             }
         } else {

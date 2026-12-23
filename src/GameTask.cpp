@@ -148,7 +148,6 @@ void fn_80470364(atn::MotionSetRefHolder* holder, const char* path, int a, int b
 void fn_80547A24(NpcManager* manager);
 void fn_80547A88(NpcManager* manager);
 void fn_8054A39C(PlayerManager* manager);
-void fn_8054AF0C(PopupTask* popup);
 void fn_800D2494(atn::Task* task);
 void fn_800D8448(atn::CompositeIntensityTintMulti::Result* result);
 void fn_800D8458(atn::CompositeIntensityTintMulti::Result* result);
@@ -183,7 +182,6 @@ NpcManager* fn_805477CC(atn::Task* parent);
 void fn_80547984(NpcManager* manager);
 int fn_80547B58(NpcManager* manager);
 void fn_80549F18(PlayerManager* manager, int mapType);
-void fn_8054A9AC(PopupTask* popup);
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
 void fn_80043D58(ArenaTask* arena, int a);
@@ -219,7 +217,6 @@ const Unk80216544* fn_80216544(int id, int no);
 void fn_80376B68(atn::Task* parent, int a);
 void fn_803B6C88(GameTextMessageWindow* window, int now);
 void fn_803CDB64(GameSoundControl* control);
-void fn_8054E520(PopupTask* popup);
 void fn_805A2FD8(SongManager* manager, int a);
 int fn_8006A204(atn::FadeColor* fade);
 void fn_800E4278(PlayerTask* player, GameTask* game);
@@ -252,7 +249,6 @@ extern GameSoundControl* lbl_8087F480;
 extern HomeButtonMenu* lbl_8087F4E8;
 extern LibraryTask* lbl_8087F508;
 extern MarketTask* lbl_8087F578;
-extern PopupTask* lbl_8087F8A8;
 extern ShopBuySell* lbl_8087F9C8;
 extern ShopColor* lbl_8087F9D0;
 extern ShopIdentify* lbl_8087F9D8;
@@ -573,7 +569,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     }
     if (!fn_8036555C(option.mMapType, option.mMapId, option.mMapSubId)) {
         BattleTask::instance_->fn_800F2C9C();
-        fn_8054A9AC(lbl_8087F8A8);
+        lbl_8087F8A8->fn_8054A9AC();
     }
     fn_800AFEBC(lbl_8087EF8C->GetUnk118(), IsTown(option.mMapType, option.mMapId, option.mMapSubId) ? 4 : 2);
     fn_800EF588(option.mMapType, option.mMapId);
@@ -1139,7 +1135,7 @@ void GameTask::LoopExecute() {
             SkillEffectManager::instance_->FreezeTask();
             BattleTask::instance_->fn_800F3D28();
             fn_800F13B0(lbl_8087F040);
-            fn_8054E520(lbl_8087F8A8);
+            lbl_8087F8A8->fn_8054E520();
             LogMessageTask::instance_->mUnk48.clear();
             if (mNextSceneInfo.mSaveData != 0) {
                 PlayerManager::instance_->DeleteAll();
@@ -1179,7 +1175,7 @@ void GameTask::LoopExecute() {
             mUnk56D8 = 0;
             if (fn_8036555C(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId)) {
                 BattleTask::instance_->fn_800F3170();
-                fn_8054AF0C(lbl_8087F8A8);
+                lbl_8087F8A8->fn_8054AF0C();
                 GameUI::instance_->fn_803D11B4();
             }
             GameUI::instance_->fn_803E454C();
@@ -1277,7 +1273,7 @@ void GameTask::LoopExecute() {
             fn_800EFA18(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId);
             if (!fn_8036555C(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId)) {
                 BattleTask::instance_->fn_800F2C9C();
-                fn_8054A9AC(lbl_8087F8A8);
+                lbl_8087F8A8->fn_8054A9AC();
                 GameUI::instance_->fn_803D0B20();
             }
             mNextSceneInfo.mUnk2C = 7;
@@ -3639,7 +3635,7 @@ void GameTask::StartEvent() {
     mUnk565C = 0;
     lbl_8087F580->fn_804A2F98();
     BattleTask::instance_->fn_80371664();
-    fn_8054E520(lbl_8087F8A8);
+    lbl_8087F8A8->fn_8054E520();
     if (mTutorialPopup != 0) {
         mTutorialPopup->DeleteTask();
         mTutorialPopup = 0;
@@ -3830,7 +3826,7 @@ void GameTask::fn_80371790() {
     fn_803B6C88(GameUI::instance_->mUnk2640, 1);
     lbl_8087F580->fn_804A2F98();
     BattleTask::instance_->fn_80371664();
-    fn_8054E520(lbl_8087F8A8);
+    lbl_8087F8A8->fn_8054E520();
     atn::RenderConfig::Unk374 param = atn::RenderConfig::instance_->GetUnk374();
     param.mEnabled = 0;
     atn::RenderConfig::instance_->SetUnk374(param);
@@ -3982,7 +3978,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
     GameUI::GetInstance()->fn_8036E428()->Close(1);
     fn_803B6C88(GameUI::GetInstance()->fn_8036EE04(), 1);
     BattleTask::GetInstance()->fn_80371664();
-    fn_8054E520(fn_8036635C());
+    fn_8036635C()->fn_8054E520();
     atn::RenderConfig::GetInstance()->fn_80366DF8(0);
     atn::RenderConfig::ColorMatrix color = atn::RenderConfig::GetInstance()->GetColorMatrix();
     color.mEnabled = 0;

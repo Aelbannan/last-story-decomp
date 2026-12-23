@@ -43,9 +43,10 @@ public:
     }
 
 
-    C& operator[](int index) { return mText[index]; }  // inlined in 0x800C6E60
+    C& operator[](unsigned int index) { return mText[index]; }  // inlined in 0x800C6E60
 
     const C* c_str() const { return mText; }
+    C operator[](unsigned int index) const { return mText[index]; }  // inlined in 0x80504C04
     size_t size() const { return strlen(mText); }  // inlined in 0x80097E80; the name follows the standard library
 
 private:

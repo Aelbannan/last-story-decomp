@@ -58,7 +58,6 @@
 
 struct SkillOption;
 
-extern PopupTask* lbl_8087F8A8;  // the instance (0x8054A6EC)
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
@@ -80,8 +79,6 @@ int fn_8021921C(const CharaTask* chara, int index);  // id of a skill
 void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
                  const atn::Vector3& position, const atn::Vector3& rotation, float scale,
                  const boost::function<void(SkillEffect*)>& callback);
-void fn_8054D798(PopupTask* task, int type, const wchar_t* text, const atn::Vector3& position, int a,
-                 unsigned int flags, int c, bool d, const CharaTask* attacker, const CharaTask* target, int g, int h, int i);
 }
 
 // Covers 0x800E2AF8-0x800EF3EC.
@@ -694,7 +691,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                                             if (target->GetModel()->GetNodeMatrix("hips") != 0) {
                                                 position += target->GetModel()->GetNodeMatrix("hips")->GetTranslation();
                                             }
-                                            fn_8054D798(lbl_8087F8A8, 7, text, position, 0, 0, 1, false, 0, 0, 1, -1,
+                                            lbl_8087F8A8->fn_8054D798(7, text, position, 0, 0, 1, false, 0, 0, 1, -1,
                                                         -1);
                                         }
                                     }
@@ -2335,7 +2332,7 @@ void BattleCharaTask::fn_800EB7A0() {
         if (lbl_8087F8A8 != 0) {
             wchar_t text[64];
             swprintf(text, 32, L"%d", first);
-            fn_8054D798(lbl_8087F8A8, 2, text, position, color, 0, 1, false, 0, 0, 1, -1, -1);
+            lbl_8087F8A8->fn_8054D798(2, text, position, color, 0, 1, false, 0, 0, 1, -1, -1);
         }
         Inventory::instance_->fn_80449A18(mUnk13B0, level, exp, 0, rate);
     }

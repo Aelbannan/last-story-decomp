@@ -66,8 +66,8 @@ void SoftKeyboardBase<T, N>::Execute() {
         } while (mKeys[mCursorRow][mCursorColumn].mEnabled == 0 || mKeys[mCursorRow][mCursorColumn].mCode == 0 ||
                  code == mKeys[mCursorRow][mCursorColumn].mCode);
         if (mOnMove) {
-            mOnMove(row, mCursorColumn, &mKeys[row][mCursorColumn], mCursorRow, mCursorColumn,
-                    &mKeys[mCursorRow][mCursorColumn]);
+            mOnMove(row, mCursorColumn, mKeys[row][mCursorColumn], mCursorRow, mCursorColumn,
+                    mKeys[mCursorRow][mCursorColumn]);
         }
     }
     if (fn_800C6FB4()) {
@@ -84,8 +84,8 @@ void SoftKeyboardBase<T, N>::Execute() {
         } while (mKeys[mCursorRow][mCursorColumn].mEnabled == 0 || mKeys[mCursorRow][mCursorColumn].mCode == 0 ||
                  code == mKeys[mCursorRow][mCursorColumn].mCode);
         if (mOnMove) {
-            mOnMove(row, mCursorColumn, &mKeys[row][mCursorColumn], mCursorRow, mCursorColumn,
-                    &mKeys[mCursorRow][mCursorColumn]);
+            mOnMove(row, mCursorColumn, mKeys[row][mCursorColumn], mCursorRow, mCursorColumn,
+                    mKeys[mCursorRow][mCursorColumn]);
         }
     }
     if (fn_800C7040()) {
@@ -102,8 +102,8 @@ void SoftKeyboardBase<T, N>::Execute() {
         } while (mKeys[mCursorRow][mCursorColumn].mEnabled == 0 || mKeys[mCursorRow][mCursorColumn].mCode == 0 ||
                  code == mKeys[mCursorRow][mCursorColumn].mCode);
         if (mOnMove) {
-            mOnMove(mCursorRow, column, &mKeys[mCursorRow][column], mCursorRow, mCursorColumn,
-                    &mKeys[mCursorRow][mCursorColumn]);
+            mOnMove(mCursorRow, column, mKeys[mCursorRow][column], mCursorRow, mCursorColumn,
+                    mKeys[mCursorRow][mCursorColumn]);
         }
     }
     if (fn_800C70CC()) {
@@ -120,8 +120,8 @@ void SoftKeyboardBase<T, N>::Execute() {
         } while (mKeys[mCursorRow][mCursorColumn].mEnabled == 0 || mKeys[mCursorRow][mCursorColumn].mCode == 0 ||
                  code == mKeys[mCursorRow][mCursorColumn].mCode);
         if (mOnMove) {
-            mOnMove(mCursorRow, column, &mKeys[mCursorRow][column], mCursorRow, mCursorColumn,
-                    &mKeys[mCursorRow][mCursorColumn]);
+            mOnMove(mCursorRow, column, mKeys[mCursorRow][column], mCursorRow, mCursorColumn,
+                    mKeys[mCursorRow][mCursorColumn]);
         }
     }
 
@@ -132,7 +132,7 @@ void SoftKeyboardBase<T, N>::Execute() {
                 Key* key = &mKeys[row][column];
                 if (key->mEnabled != 0 && key->mCode != 0 && fn_800C6128(key->mCode)) {
                     if (mOnMove) {
-                        mOnMove(mCursorRow, mCursorColumn, &mKeys[mCursorRow][mCursorColumn], row, column, key);
+                        mOnMove(mCursorRow, mCursorColumn, mKeys[mCursorRow][mCursorColumn], row, column, *key);
                     }
                     mCursorRow = row;
                     mCursorColumn = column;
@@ -154,8 +154,8 @@ void SoftKeyboardBase<T, N>::Execute() {
                 if (key->mEnabled != 0 && key->mCode != 0 && key->fn_800C79DC(position)) {
                     if (mCursorRow != row || mCursorColumn != column) {
                         if (mOnMove) {
-                            mOnMove(mCursorRow, mCursorColumn, &mKeys[mCursorRow][mCursorColumn], row, column,
-                                    &mKeys[row][column]);
+                            mOnMove(mCursorRow, mCursorColumn, mKeys[mCursorRow][mCursorColumn], row, column,
+                                    mKeys[row][column]);
                         }
                         mCursorRow = row;
                         mCursorColumn = column;
@@ -173,13 +173,13 @@ void SoftKeyboardBase<T, N>::Execute() {
     if (fn_800C7158()) {
         T code = mKeys[mCursorRow][mCursorColumn].mCode;
         if (mUnk243C) {
-            mUnk243C(mCursorRow, mCursorColumn, &mKeys[mCursorRow][mCursorColumn]);
+            mUnk243C(mCursorRow, mCursorColumn, mKeys[mCursorRow][mCursorColumn]);
         } else {
             fn_800C6E60(code);
         }
     } else if (fn_800C71D0()) {
         if (mUnk2450) {
-            mUnk2450(mCursorRow, mCursorColumn, &mKeys[mCursorRow][mCursorColumn]);
+            mUnk2450(mCursorRow, mCursorColumn, mKeys[mCursorRow][mCursorColumn]);
         }
     } else if (fn_800C7248()) {
         if (mUnk2464) {
@@ -208,7 +208,7 @@ void SoftKeyboardBase<T, N>::Draw() {
         for (int column = 0; column < 32; column++) {
             Key* key = &mKeys[row][column];
             if (key->mEnabled != 0 && key->mCode != 0) {
-                mOnDraw(row, column, key, mPressedKey == key);
+                mOnDraw(row, column, *key, mPressedKey == key);
             }
         }
     }
@@ -373,8 +373,8 @@ void SoftKeyboardBase<T, N>::fn_800C7568(int row, int column) {
         mCursorRow = row;
         mCursorColumn = column;
         if (mOnMove) {
-            mOnMove(oldRow, oldColumn, &mKeys[oldRow][oldColumn], mCursorRow, mCursorColumn,
-                    &mKeys[mCursorRow][mCursorColumn]);
+            mOnMove(oldRow, oldColumn, mKeys[oldRow][oldColumn], mCursorRow, mCursorColumn,
+                    mKeys[mCursorRow][mCursorColumn]);
         }
     }
 }

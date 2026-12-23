@@ -135,11 +135,7 @@ void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attack
 void fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* attacker, CharaTask* target,
                  unsigned int flags);  // applies the effect of an item
 void fn_804B6204(MP::D2AMpMenuCockpit* menu, int time);
-void fn_8054D798(PopupTask* task, int type, const wchar_t* text, const atn::Vector3& position, int a,
-                 unsigned int flags, int c, bool d, const CharaTask* attacker, const CharaTask* target, int g, int h, int i);
 void fn_804B671C(MP::D2AMpMenuCockpit* menu, int score, int side);
-void fn_80502730(MP::SaveLoad* saveLoad);
-int fn_80502874(MP::SaveLoad* saveLoad, int a, const atn::net::UserData* list, int size);
 
 
 MP::D2AMpMenuResult* fn_804C566C(atn::Task* parent);  // creates lbl_8087F5E4
@@ -158,15 +154,12 @@ void fn_804ACE68(MP::D2ACommonDialog* dialog);
 void fn_804ACD10(MP::D2ACommonDialog* dialog);
 void fn_804AD1EC(MP::D2ACommonDialog* dialog, const wchar_t* text);
 void fn_8050DE60(MP::PacketPackMP* pack);
-int fn_8050284C(const MP::SaveLoad* saveLoad);
 void fn_804B6944(MP::D2AMpMenuCockpit* menu);
 void fn_804B9D40(atn::Task* menu);
 void fn_804BBB60(MP::D2AMpMenuFriendRoom* menu);
 void fn_804C5638(MP::D2AMpMenuMessageList* menu);
 void fn_804C8740(MP::D2AMpMenuResult* menu);
 int fn_804AC734(const MP::D2ACommonDialog* dialog);
-MP::SaveLoad* fn_80502100(atn::Task* parent);
-void fn_8050270C(MP::SaveLoad* saveLoad);
 void fn_80364E7C(ChannelMenu* menu, int);
 void fn_8036503C(ChannelMenu* menu);
 void fn_80365320(ChannelMenu* menu);
@@ -224,7 +217,6 @@ extern const char* const lbl_808875AC;
 extern const char* const lbl_807910A8[2];
 extern MP::D2AMpMenuCockpit* lbl_8087F5A8;
 extern MP::D2AMpMenuMessageList* lbl_8087F5D4;
-extern PopupTask* lbl_8087F8A8;
 extern int lbl_8087F5D8;  // page of the voices
 extern MP::D2AMpMenuResult* lbl_8087F5E4;
 extern const SkillOption lbl_807C6B90;  // the default options
@@ -334,7 +326,6 @@ inline D2AMpMenuSetRule* fn_804D5FDC() { return lbl_8087F5F0; }
 inline Popup* fn_804D640C() { return lbl_8087F840; }
 inline Ranking* fn_804D6684() { return lbl_8087F5A4; }
 inline Manager2* fn_800F7F90() { return lbl_8087F610; }
-inline PopupTask* fn_8036635C() { return lbl_8087F8A8; }
 
 enum { FRIEND_LIST_SAVE_SIZE = 0x9F0 };  // the part of UserData that is saved
 
@@ -1113,7 +1104,7 @@ void Manager2::LoopExecute() {
     }
     mUnk4F8 = 0;
     if (mState == STATE_LOBBY && mSaveLoad != 0) {
-        fn_8050284C(mSaveLoad);
+        mSaveLoad->fn_8050284C();
     }
     if (mGameTask == 0) {
         fn_804D0164();
@@ -1220,8 +1211,8 @@ void Manager2::LoopExecute() {
         }
         break;
     case STATE_INIT:
-        mSaveLoad = fn_80502100(this);
-        fn_8050270C(mSaveLoad);
+        mSaveLoad = SaveLoad::SetTask(this);
+        mSaveLoad->fn_8050270C();
         fn_804F7ECC(fn_804D1698()->GetUserData()->fn_804D6024(), FRIEND_LIST_SAVE_SIZE);
         SetState(1);
         break;
@@ -2117,7 +2108,7 @@ void Manager2::LoopExecute() {
             }
             break;
         case 7:
-            if (!fn_8050284C(mSaveLoad)) {
+            if (!mSaveLoad->fn_8050284C()) {
                 int screen = fn_804D5FD4()->GetUnkE4();
                 if (screen == 9) {
                     fn_804C5E9C(fn_804D5FD4(), 10);
@@ -2618,7 +2609,7 @@ void Manager2::fn_804DB1C8(CharaTask* chara, int score) {
             if (old.mScore != now.mScore) {
                 PopupTask* popup = lbl_8087F8A8;
                 if (popup != 0) {
-                    fn_8054D798(popup, 8, L"", player->mChara->vfunc20(), now.mScore - old.mScore, 0, 1, 0, 0, 0, 1, -1,
+                    popup->fn_8054D798(8, L"", player->mChara->vfunc20(), now.mScore - old.mScore, 0, 1, 0, 0, 0, 1, -1,
                                 -1);
                 }
             }
@@ -2900,7 +2891,7 @@ void Manager2::fn_804DC85C() {
     if (changed) {
         lbl_8087F628->GetUserData()->fn_8050EAEC();
         if (lbl_8087F610->mSaveLoad != 0) {
-            fn_80502874(lbl_8087F610->mSaveLoad, 1, list, 0x9F0);
+            lbl_8087F610->mSaveLoad->fn_80502874(SaveLoad::REQUEST_SAVE, list, 0x9F0);
         }
     }
 }
@@ -3703,7 +3694,7 @@ void Manager2::fn_804E4490() {
     list->mExp = list->mSetting.mExp;
     lbl_8087F628->GetUserData()->fn_8050EAEC();
     if (lbl_8087F610->mSaveLoad != 0) {
-        fn_80502874(lbl_8087F610->mSaveLoad, 1, list, 0x9F0);
+        lbl_8087F610->mSaveLoad->fn_80502874(SaveLoad::REQUEST_SAVE, list, 0x9F0);
     }
     mResult.mUnk9674 = mItemTable.fn_80506560(mMode540, mRule.mUnk560, place);
     mResult.mUnk9678 = 1;
@@ -3749,7 +3740,7 @@ void Manager2::fn_804E49A8() {
     if (mResult.mUnk9674 > 0 && db::GetItem(mResult.mUnk9674) != 0) {
         if (mSaveLoad->mUnk48 != 0) {
             if (mSaveLoad->mUnk48->GetUnk9E60()->fn_803BD2B0(mResult.mUnk9674, mResult.mUnk9678)) {
-                fn_80502730(mSaveLoad);
+                mSaveLoad->fn_80502730();
             }
         }
     }
@@ -8231,21 +8222,21 @@ void Manager2::fn_804F8468() {
 
 int fn_804F7ECC(atn::net::UserData* list, int size) {
     if (lbl_8087F610->mSaveLoad != 0) {
-        return fn_80502874(lbl_8087F610->mSaveLoad, 0, list, size);
+        return lbl_8087F610->mSaveLoad->fn_80502874(MP::SaveLoad::REQUEST_LOAD, list, size);
     }
     return 0;
 }
 
 int fn_804F7EF4(atn::net::UserData* list, int size) {
     if (lbl_8087F610->mSaveLoad != 0) {
-        return fn_80502874(lbl_8087F610->mSaveLoad, 1, list, size);
+        return lbl_8087F610->mSaveLoad->fn_80502874(MP::SaveLoad::REQUEST_SAVE, list, size);
     }
     return 0;
 }
 
 int fn_804F7F1C() {
     if (lbl_8087F610->mSaveLoad != 0) {
-        return fn_8050284C(lbl_8087F610->mSaveLoad);
+        return lbl_8087F610->mSaveLoad->fn_8050284C();
     }
     return 0;
 }

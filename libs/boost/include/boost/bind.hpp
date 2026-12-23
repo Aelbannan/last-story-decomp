@@ -11,15 +11,12 @@
 //  (See http://www.boost.org/LICENSE_1_0.txt)
 //
 //  Subset of Boost.Bind and Boost.Mem_fn as used by the game: functions and member functions with
-//  up to four arguments, bound to values or to the arguments _1 to _3 of the call.
+//  up to six arguments, bound to values or to the arguments _1 to _6 of the call.
 
 namespace boost {
 
 template <int I>
-class arg {
-public:
-    arg() {}
-};
+class arg {};
 
 namespace _mfi {
 
@@ -96,6 +93,21 @@ public:
     explicit mf4(F f) : f_(f) {}
 
     R operator()(T* p, A1 a1, A2 a2, A3 a3, A4 a4) const { return (p->*f_)(a1, a2, a3, a4); }
+};
+
+template <class R, class T, class A1, class A2, class A3, class A4, class A5, class A6>
+class mf6 {
+public:
+    typedef R result_type;
+
+private:
+    typedef R (T::*F)(A1, A2, A3, A4, A5, A6);
+    F f_;
+
+public:
+    explicit mf6(F f) : f_(f) {}
+
+    R operator()(T* p, A1 a1, A2 a2, A3 a3, A4 a4, A5 a5, A6 a6) const { return (p->*f_)(a1, a2, a3, a4, a5, a6); }
 };
 
 }  // namespace _mfi
@@ -282,6 +294,18 @@ class list4 : private storage4<A1, A2, A3, A4> {
 public:
     list4(A1 a1, A2 a2, A3 a3, A4 a4) : base_type(a1, a2, a3, a4) {}
 
+    A1 operator[](boost::arg<1>) const { return base_type::a1_; }
+    A1 operator[](boost::arg<1> (*)()) const { return base_type::a1_; }
+    A2 operator[](boost::arg<2>) const { return base_type::a2_; }
+    A2 operator[](boost::arg<2> (*)()) const { return base_type::a2_; }
+    A3 operator[](boost::arg<3>) const { return base_type::a3_; }
+    A3 operator[](boost::arg<3> (*)()) const { return base_type::a3_; }
+    A4 operator[](boost::arg<4>) const { return base_type::a4_; }
+    A4 operator[](boost::arg<4> (*)()) const { return base_type::a4_; }
+
+    template <class T>
+    T& operator[](_bi::value<T>& v) const { return v.get(); }
+
     template <class F, class A>
     void operator()(type<void>, F& f, A& a, int) {
         f(a[base_type::a1_], a[base_type::a2_], a[base_type::a3_], a[base_type::a4_]);
@@ -322,6 +346,71 @@ public:
     }
 };
 
+template <class A1, class A2, class A3, class A4, class A5, class A6>
+struct storage6 : public storage5<A1, A2, A3, A4, A5> {
+    storage6(A1 a1, A2 a2, A3 a3, A4 a4, A5 a5, A6 a6) : storage5<A1, A2, A3, A4, A5>(a1, a2, a3, a4, a5), a6_(a6) {}
+
+    A6 a6_;
+};
+
+template <class A1, class A2, class A3, class A4, class A5, int I>
+struct storage6<A1, A2, A3, A4, A5, boost::arg<I> > : public storage5<A1, A2, A3, A4, A5> {
+    storage6(A1 a1, A2 a2, A3 a3, A4 a4, A5 a5, boost::arg<I>) : storage5<A1, A2, A3, A4, A5>(a1, a2, a3, a4, a5) {}
+
+    static boost::arg<I> a6_() { return boost::arg<I>(); }
+};
+
+template <class A1, class A2, class A3, class A4, class A5, class A6>
+class list6 : private storage6<A1, A2, A3, A4, A5, A6> {
+    typedef storage6<A1, A2, A3, A4, A5, A6> base_type;
+
+public:
+    list6(A1 a1, A2 a2, A3 a3, A4 a4, A5 a5, A6 a6) : base_type(a1, a2, a3, a4, a5, a6) {}
+
+    A1 operator[](boost::arg<1>) const { return base_type::a1_; }
+    A1 operator[](boost::arg<1> (*)()) const { return base_type::a1_; }
+    A2 operator[](boost::arg<2>) const { return base_type::a2_; }
+    A2 operator[](boost::arg<2> (*)()) const { return base_type::a2_; }
+    A3 operator[](boost::arg<3>) const { return base_type::a3_; }
+    A3 operator[](boost::arg<3> (*)()) const { return base_type::a3_; }
+    A4 operator[](boost::arg<4>) const { return base_type::a4_; }
+    A4 operator[](boost::arg<4> (*)()) const { return base_type::a4_; }
+    A5 operator[](boost::arg<5>) const { return base_type::a5_; }
+    A5 operator[](boost::arg<5> (*)()) const { return base_type::a5_; }
+    A6 operator[](boost::arg<6>) const { return base_type::a6_; }
+    A6 operator[](boost::arg<6> (*)()) const { return base_type::a6_; }
+
+    template <class T>
+    T& operator[](_bi::value<T>& v) const { return v.get(); }
+};
+
+template <class A1, class A2, class A3, class A4, class A5, class A6, class A7>
+struct storage7 : public storage6<A1, A2, A3, A4, A5, A6> {
+    storage7(A1 a1, A2 a2, A3 a3, A4 a4, A5 a5, A6 a6, A7 a7) : storage6<A1, A2, A3, A4, A5, A6>(a1, a2, a3, a4, a5, a6), a7_(a7) {}
+
+    A7 a7_;
+};
+
+template <class A1, class A2, class A3, class A4, class A5, class A6, int I>
+struct storage7<A1, A2, A3, A4, A5, A6, boost::arg<I> > : public storage6<A1, A2, A3, A4, A5, A6> {
+    storage7(A1 a1, A2 a2, A3 a3, A4 a4, A5 a5, A6 a6, boost::arg<I>) : storage6<A1, A2, A3, A4, A5, A6>(a1, a2, a3, a4, a5, a6) {}
+
+    static boost::arg<I> a7_() { return boost::arg<I>(); }
+};
+
+template <class A1, class A2, class A3, class A4, class A5, class A6, class A7>
+class list7 : private storage7<A1, A2, A3, A4, A5, A6, A7> {
+    typedef storage7<A1, A2, A3, A4, A5, A6, A7> base_type;
+
+public:
+    list7(A1 a1, A2 a2, A3 a3, A4 a4, A5 a5, A6 a6, A7 a7) : base_type(a1, a2, a3, a4, a5, a6, a7) {}
+
+    template <class F, class A>
+    void operator()(type<void>, F& f, A& a, int) {
+        f(a[base_type::a1_], a[base_type::a2_], a[base_type::a3_], a[base_type::a4_], a[base_type::a5_], a[base_type::a6_], a[base_type::a7_]);
+    }
+};
+
 template <class R, class F, class L>
 class bind_t {
 public:
@@ -349,6 +438,18 @@ public:
     template <class A1, class A2, class A3>
     result_type operator()(A1& a1, A2& a2, A3& a3) {
         list3<A1&, A2&, A3&> a(a1, a2, a3);
+        return l_(type<result_type>(), f_, a, 0);
+    }
+
+    template <class A1, class A2, class A3, class A4>
+    result_type operator()(A1& a1, A2& a2, A3& a3, A4& a4) {
+        list4<A1&, A2&, A3&, A4&> a(a1, a2, a3, a4);
+        return l_(type<result_type>(), f_, a, 0);
+    }
+
+    template <class A1, class A2, class A3, class A4, class A5, class A6>
+    result_type operator()(A1& a1, A2& a2, A3& a3, A4& a4, A5& a5, A6& a6) {
+        list6<A1&, A2&, A3&, A4&, A5&, A6&> a(a1, a2, a3, a4, a5, a6);
         return l_(type<result_type>(), f_, a, 0);
     }
 
@@ -398,6 +499,12 @@ template <class A1, class A2, class A3, class A4, class A5>
 struct list_av_5 {
     typedef list5<typename add_value<A1>::type, typename add_value<A2>::type, typename add_value<A3>::type,
                   typename add_value<A4>::type, typename add_value<A5>::type>
+        type;
+};
+
+template <class A1, class A2, class A3, class A4, class A5, class A6, class A7>
+struct list_av_7 {
+    typedef list7<typename add_value<A1>::type, typename add_value<A2>::type, typename add_value<A3>::type, typename add_value<A4>::type, typename add_value<A5>::type, typename add_value<A6>::type, typename add_value<A7>::type>
         type;
 };
 
@@ -472,13 +579,24 @@ _bi::bind_t<R, _mfi::mf4<R, T, B1, B2, B3, B4>, typename _bi::list_av_5<A1, A2, 
     return _bi::bind_t<R, F, list_type>(F(f), list_type(a1, a2, a3, a4, a5));
 }
 
+template <class R, class T, class B1, class B2, class B3, class B4, class B5, class B6, class A1, class A2, class A3, class A4, class A5, class A6, class A7>
+_bi::bind_t<R, _mfi::mf6<R, T, B1, B2, B3, B4, B5, B6>, typename _bi::list_av_7<A1, A2, A3, A4, A5, A6, A7>::type> bind(
+    R (T::*f)(B1, B2, B3, B4, B5, B6), A1 a1, A2 a2, A3 a3, A4 a4, A5 a5, A6 a6, A7 a7) {
+    typedef _mfi::mf6<R, T, B1, B2, B3, B4, B5, B6> F;
+    typedef typename _bi::list_av_7<A1, A2, A3, A4, A5, A6, A7>::type list_type;
+    return _bi::bind_t<R, F, list_type>(F(f), list_type(a1, a2, a3, a4, a5, a6, a7));
+}
+
 }  // namespace boost
 
 namespace {
 
-static inline boost::arg<1> _1() { return boost::arg<1>(); }
-static inline boost::arg<2> _2() { return boost::arg<2>(); }
-static inline boost::arg<3> _3() { return boost::arg<3>(); }
+static boost::arg<1> _1;
+static boost::arg<2> _2;
+static boost::arg<3> _3;
+static boost::arg<4> _4;
+static boost::arg<5> _5;
+static boost::arg<6> _6;
 
 }  // namespace
 
