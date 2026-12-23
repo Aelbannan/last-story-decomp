@@ -165,22 +165,54 @@ public:
 
 // Description of one type of action, sizeof 0x28 (table 0x80775208). The name is not known.
 struct ActionType {
+    // One text of a parameter that is a selection.
+    struct Selection {
+        const char* mName;   // +0x00
+        const char* mLabel;  // +0x04
+    };
+
     // One parameter, sizeof 0x18.
     struct Param {
-        int mUnk00;            // +0x00
-        unsigned int mId;      // +0x04
-        int mUnk08[4];         // +0x08
+        union Value {
+            Value() {}
+            Value(int value) : mInt(value) {}
+            Value(unsigned int value) : mInt(value) {}
+            // The start-up code copies the bits through the stack (0x800084D8).
+            Value(float value) {
+                union {
+                    float mFloat;
+                    int mInt;
+                } bits;
+                bits.mFloat = value;
+                mInt = bits.mInt;
+            }
+
+            int mInt;
+            float mFloat;
+        };
+
+        const char* mName;            // +0x00
+        unsigned int mId;             // +0x04: CRC of the name
+        int mType;                    // +0x08: as in Event::Action::Param
+        Value mDefault;               // +0x0C
+        int mSelectionCount;          // +0x10
+        const Selection* mSelection;  // +0x14
     };
 
     int mType;           // +0x00
-    int mUnk04[4];       // +0x04
+    const char* mTitle;  // +0x04: text for the editor
+    const char* mName;   // +0x08
+    unsigned int mId;    // +0x0C: CRC of the name
+    int mCategory;       // +0x10: 1 general, 2 camera, 3 actor, 4 dialog
     int mParamCount;     // +0x14
     Param* mParams;      // +0x18
     int mSelector;       // +0x1C: parameter that selects the variant, negative if there is none
-    int mUnk20;          // +0x20
+    int mVariantCount;   // +0x20
     Param** mVariants;   // +0x24: descriptions of the parameters from mSelector on
 };
 
 extern "C" ActionType* fn_800081C0(int type);
+// Parameters of a type of action, or of one of its variants if that is not negative.
+extern "C" ActionType::Param* fn_80008210(int type, int* paramCount, int variant);
 
 #endif  // EVENT_ACTION_H

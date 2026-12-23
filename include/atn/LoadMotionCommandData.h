@@ -22,6 +22,8 @@ struct MotionCommandSub {
         int mUnk00;  // +0x00
     };
 
+    int fn_800A091C();  // 0x800A091C: 1 while one of the effects is loading
+
     SimpleVector<Unk00> mUnk00;                    // +0x00
     SimpleVector<EffFile> mEffs;                   // +0x0C
     SimpleVector<EfpFile> mEfps;                   // +0x18

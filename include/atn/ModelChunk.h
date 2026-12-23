@@ -49,6 +49,12 @@ public:
     Vector3 GetCenter() const { return (GetMax() + GetMin()) * 0.5f; }
     float GetRadius() const { return 0.5f * (GetMax() - GetMin()).fn_8000D3A4(); }
 
+    // Node with the CRC of its name.
+    struct NodeName {
+        int mNodeNo;         // +0x00
+        unsigned int mCrc;   // +0x04
+    };
+
     unsigned char mUnk00[0x10];     // +0x00
     Vector3 mMin;                   // +0x10: bounding box
     Vector3 mMax;                   // +0x1C
@@ -59,7 +65,7 @@ public:
     unsigned char mUnk3C[8];        // +0x3C
     int mNodeCount;                 // +0x44 (0x80091CEC)
     NodeChunk** mNodes;             // +0x48: one per node (0x805686F4)
-    unsigned char mUnk4C[0x4];      // +0x4C
+    NodeName* mNodeNames;           // +0x4C: one per node, in the order of the CRCs (0x800A09D0)
     const char* mMaterialNames[1];  // +0x50: mMaterialCount entries
 };
 

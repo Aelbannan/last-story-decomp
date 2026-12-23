@@ -8,6 +8,7 @@ namespace atn {
 
 class MotionBuffer;
 class MotionChunk;
+struct MotionNode;
 
 // One loaded motion of a Model, sizeof 0xC (element stride in 0x80096E94, constructor 0x800A03A0).
 class Motion {
@@ -34,6 +35,9 @@ public:
     // the node (0x800A0548: 0 if there is none).
     void fn_800A05FC(MotionBuffer* buffer, int curveNo, short* lastFrame, float frame) const;
     int fn_800A0548(MotionBuffer* buffer, unsigned int nameCrc, short* lastFrame, float frame) const;
+    int fn_800A04A0(MotionBuffer* buffer, const char* name, short* lastFrame, float frame) const;  // by the name
+    int fn_800A05AC(unsigned int nameCrc, int firstNo) const;  // 0x800A05AC: number of the curve, -1 if there is none
+    void fn_800A0610(MotionBuffer* buffer, const MotionNode* node, short* lastFrame, float frame) const;  // 0x800A0610
 
     LH_Motion mHandle;    // +0x00
     MotionChunk* mChunk;  // +0x08: null until the file is loaded (0x80097D40)

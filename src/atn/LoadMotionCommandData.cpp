@@ -1,7 +1,5 @@
 #include "atn/LoadMotionCommandData.h"
 
-extern "C" int fn_800A091C(atn::MotionCommandSub* sub);
-
 namespace atn {
 
 LoadMotionCommandData::~LoadMotionCommandData() {}
@@ -16,7 +14,7 @@ void LoadMotionCommandData::VFunc01() {
                 Clear();
             }
             mCount = 0;
-        } else if (fn_800A091C(&mSub) == 0) {
+        } else if (mSub.fn_800A091C() == 0) {
             SetState(3);
         }
     }

@@ -2,27 +2,107 @@
 #ifndef ATN_WIIPAD_H
 #define ATN_WIIPAD_H
 
+#include <revolution/KPAD.h>
+
 #include "atn/Vector2.h"
 
 namespace atn {
 
-// Controller state, sizeof 0x40F8. Only the members used so far are listed.
+// Controller state, sizeof 0x40F8. Only the names of the class and of the instance are known, the other names are
+// descriptive.
 class WiiPad {
 public:
-    static WiiPad* GetInstance() { return instance_; }
-    Vector2 fn_800DF154(int port) const;  // 0x800DF154, place of the pointer on the screen
+    enum { CHANNEL_MAX = 4, SAMPLE_MAX = 16, KEY_MAX = 25, ANALOG_MAX = 11, PRESSURE_MAX = 20 };
 
+    // Bits of the channels.
+    enum { FLAG_CLASSIC = 1 << 0, FLAG_UNK2 = 1 << 1 };
+
+    // Bits that the update adds to those of the SDK, so that sticks can be used like buttons.
+    enum {
+        KEY_FS_C = 14,
+        KEY_HOME = 15,
+        KEY_16 = 16,  // like KEY_FS_C
+        KEY_17 = 17,
+        KEY_18 = 18,
+        KEY_19 = 19,
+        KEY_LEFT_STICK_20 = 20,  // negative and positive half of the two axes
+        KEY_LEFT_STICK_21 = 21,
+        KEY_LEFT_STICK_22 = 22,
+        KEY_LEFT_STICK_23 = 23
+    };
+
+    // The library of the game has the values of the Wii MotionPlus at the end, sizeof 0xF0 (0x800DDD18); the
+    // KPADStatus of the SDK headers here ends before them.
+    struct Status : public KPADStatus {
+        float mMotionPlus[15];  // +0xB0
+    };
+
+    static WiiPad* GetInstance() { return instance_; }
     static WiiPad* instance_;  // 0x8087F018
 
-    unsigned char mUnk0000[0x3C18];  // +0x0000: unknown
-    unsigned int mHold[4];           // +0x3C18: buttons down, per controller; the member names are descriptive
-    unsigned int mTrigger[4];        // +0x3C28: buttons down since this frame
-    unsigned int mRelease[4];        // +0x3C38: buttons up since this frame
-    unsigned int mRepeat[4];         // +0x3C48
-    unsigned char mUnk3C58[0x450];   // +0x3C58: unknown
-    int mUnk40A8;                    // +0x40A8: set while the pointer can be used (0x800C6190)
-    unsigned char mUnk40AC[0x34];    // +0x40AC: unknown
-    int mUnk40E0;                    // +0x40E0: 0 while the home button menu is open
+    static void fn_800DDA70();  // creates the instance
+
+    WiiPad();
+    void fn_800DDD18();                                                         // reads the controllers
+    void fn_800DEB04(int channel, int axis, int negativeKey, int positiveKey);  // makes buttons of an axis
+    int fn_800DEEDC(int channel, int key) const;                                // is it down since this frame
+    int fn_800DEF04(int channel, int key) const;                                // is it up since this frame
+    int fn_800DEF2C(int channel, int key) const;                                // the first one, or repeating
+    int fn_800DEF54(int channel, int key) const;                                // is it down
+    float fn_800DEF7C(int channel, int key) const;                              // how far it is down, 0 to 1
+    float fn_800DEF94(int channel, int axis) const;
+    int fn_800DEFAC(int channel, int axis, float limit) const;  // did the axis move by more than the limit
+    void fn_800DF0F0(int enable);                               // turns the pointer on or off
+    Vector2 fn_800DF154(int channel) const;                     // position of the pointer
+    void fn_800DF16C(int minutes);                              // sets the time until the controllers turn off
+    int fn_800DF1D0() const;                                    // charge of the battery of the first one, 0 to 4
+
+    Status mStatus[CHANNEL_MAX][SAMPLE_MAX];       // +0x0000: the first one is the newest
+    unsigned int mFlags[CHANNEL_MAX];              // +0x3C00
+    int mRepeatDelay;                              // +0x3C10
+    int mRepeatInterval;                           // +0x3C14
+    unsigned int mHold[CHANNEL_MAX];               // +0x3C18: buttons down, per controller
+    unsigned int mTrigger[CHANNEL_MAX];            // +0x3C28: buttons down since this frame
+    unsigned int mRelease[CHANNEL_MAX];            // +0x3C38: buttons up since this frame
+    unsigned int mRepeat[CHANNEL_MAX];             // +0x3C48
+    int mHoldTime[CHANNEL_MAX][KEY_MAX];           // +0x3C58: -1 if the button is up
+    float mAnalog[CHANNEL_MAX][ANALOG_MAX];        // +0x3DE8: two sticks, then the acceleration of both parts
+    float mPrevAnalog[CHANNEL_MAX][ANALOG_MAX];    // +0x3E98
+    float mPressure[CHANNEL_MAX][PRESSURE_MAX];    // +0x3F48
+    Vector2 mPointer[CHANNEL_MAX];                 // +0x4088
+    int mPointerEnabled;                           // +0x40A8
+    int mMotorTime[CHANNEL_MAX];                   // +0x40AC: frames until the motor stops
+    int mUnk40BC;                                  // +0x40BC
+    int mConnected[CHANNEL_MAX];                   // +0x40C0
+    int mUnk40D0[CHANNEL_MAX];                     // +0x40D0: a controller is disconnected if it is 0
+    int mUnk40E0[CHANNEL_MAX];                     // +0x40E0: 0 while the home button menu is open
+    int mAutoSleepTime;                            // +0x40F0: minutes
+
+private:
+    // Inlined in the constructor, the second one also in 0x800DDD18.
+    void EnableAimingMode();
+    void Read();
+    void Press(int channel, int key) {
+        unsigned int bit = 1 << key;
+        if ((mHold[channel] & bit) != bit) {
+            mTrigger[channel] |= bit;
+            mRepeat[channel] |= bit;
+            mHoldTime[channel][key] = 0;
+        }
+        if (mHoldTime[channel][key] > mRepeatDelay && mHoldTime[channel][key] % mRepeatInterval == 0) {
+            mRepeat[channel] |= bit;
+        }
+        mHoldTime[channel][key]++;
+        mHold[channel] |= bit;
+    }
+    void Release(int channel, int key) {
+        unsigned int bit = 1 << key;
+        if ((mHold[channel] & bit) == bit) {
+            mRelease[channel] |= bit;
+        }
+        mHoldTime[channel][key] = -1;
+        mHold[channel] &= ~bit;
+    }
 };
 
 }  // namespace atn

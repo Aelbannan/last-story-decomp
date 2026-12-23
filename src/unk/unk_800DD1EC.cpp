@@ -1,0 +1,264 @@
+#include "atn/StringUtil.h"
+
+#include <math.h>
+#include <stdarg.h>
+#include <string.h>
+#include <wchar.h>
+
+#include "atn/File.h"
+
+extern "C" {
+// The number as text, returns text. Library function, the name is unknown.
+wchar_t* fn_8068B2A0(int value, wchar_t* text, int radix);
+
+wchar_t* fn_800DD1EC(wchar_t* spec, wchar_t* text);
+wchar_t* fn_800DD2A8(wchar_t* spec, wchar_t* text);
+}
+
+namespace {
+
+// The languages 2 to 5 write a comma. Inlined in 0x800DD2A8 and 0x800DD3FC, the name is descriptive.
+inline int GetDecimalPoint() {
+    int language = atn::fn_8006BA30();
+    if (language >= 2 && language <= 5) {
+        return L',';
+    }
+    return L'.';
+}
+
+}  // namespace
+
+// Fills a number up to the width that the format gives. The result replaces the text of the width.
+wchar_t* fn_800DD1EC(wchar_t* spec, wchar_t* text) {
+    int length = wcslen(text);
+    int width = atn::atoi(spec);
+    if (width > length) {
+        bool isZero = spec[0] == L'0';
+        int count = width - length;
+        for (int i = 0; i < count; i++) {
+            if (isZero) {
+                spec[i] = L'0';
+            } else {
+                spec[i] = L' ';
+            }
+        }
+        spec[count] = 0;
+        wcscat(spec, text);
+        text = spec;
+    }
+    return text;
+}
+
+// The same for a number with a decimal point: the format gives the width in front of the point and the number of
+// digits behind it.
+wchar_t* fn_800DD2A8(wchar_t* spec, wchar_t* text) {
+    int point = GetDecimalPoint();
+    int wholeLength = wcslen(text);
+    wchar_t* value = wcschr(text, point);
+    if (value != 0) {
+        wholeLength -= wcslen(value);
+    }
+    int valueLength = value != 0 ? wcslen(value + 1) : 0;
+    wchar_t* precisionText = wcschr(spec, L'.');
+    int precision = precisionText != 0 ? atn::atoi(precisionText + 1) : 5;
+    int width = spec[0] != L'.' ? atn::atoi(spec) : wholeLength;
+    if (precision < valueLength) {
+        bool isZero = spec[0] == L'0';
+        int count = width - wholeLength;
+        for (int i = 0; i < count; i++) {
+            if (isZero) {
+                spec[i] = L'0';
+            } else {
+                spec[i] = L' ';
+            }
+        }
+        spec[count] = 0;
+        wcscat(spec, text);
+        spec[wcslen(text) - (valueLength - precision)] = 0;
+        text = spec;
+    }
+    return text;
+}
+
+int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
+    va_list args;
+    va_start(args, format);
+    wchar_t number[64];
+    wchar_t spec[64];
+    wchar_t* digits;
+    int value;
+    wchar_t* text;
+    const wchar_t* in = format;
+    wchar_t* out = buffer;
+    int hasPlus;
+    int hasSpace;
+    int specLength;
+    while (*in != 0) {
+        if (*in != L'%') {
+            *out++ = *in++;
+            continue;
+        }
+        text = 0;
+        hasPlus = 0;
+        hasSpace = 0;
+        specLength = 0;
+        in++;
+        while (text == 0) {
+            wchar_t c = *in;
+            switch (c) {
+                case L'%':
+                    number[0] = L'%';
+                    number[1] = 0;
+                    text = number;
+                    break;
+                case L's':
+                    text = va_arg(args, wchar_t*);
+                    break;
+                case L'c':
+                    number[0] = va_arg(args, wchar_t);
+                    number[1] = 0;
+                    text = number;
+                    break;
+                case L'b': {
+                    digits = fn_8068B2A0(va_arg(args, int), number, 2);
+                    text = digits;
+                    if (specLength > 0) {
+                        text = fn_800DD1EC(spec, digits);
+                    }
+                    break;
+                }
+                case L'o': {
+                    digits = fn_8068B2A0(va_arg(args, int), number, 8);
+                    text = digits;
+                    if (specLength > 0) {
+                        text = fn_800DD1EC(spec, digits);
+                    }
+                    break;
+                }
+                case L'x': {
+                    digits = fn_8068B2A0(va_arg(args, int), number, 16);
+                    text = digits;
+                    if (specLength > 0) {
+                        text = fn_800DD1EC(spec, digits);
+                    }
+                    break;
+                }
+                case L'd': {
+                    value = va_arg(args, int);
+                    digits = fn_8068B2A0(value, number, 10);
+                    text = digits;
+                    if (specLength > 0) {
+                        memcpy(number, fn_800DD1EC(spec, digits), sizeof(number));
+                        text = number;
+                    }
+                    if ((hasPlus || hasSpace) && value >= 0) {
+                        memmove(&number[1], &number[0], sizeof(number) - sizeof(number[0]));
+                        number[0] = hasPlus ? L'+' : L' ';
+                        hasPlus = 0;
+                        hasSpace = 0;
+                    }
+                    break;
+                }
+                case L'f': {
+                    float real = va_arg(args, double);
+                    int whole = real;
+                    value = fabsf((real - whole) * 100000.0f);
+                    if (value > 0) {
+                        value += 5;
+                    }
+                    text = fn_8068B2A0(whole, number, 10);
+                    int length = wcslen(text);
+                    text[length] = GetDecimalPoint();
+                    fn_8068B2A0(value, &text[length + 1], 10);
+                    digits = number;
+                    text = digits;
+                    if (specLength > 0) {
+                        text = fn_800DD2A8(spec, digits);
+                    }
+                    break;
+                }
+                case L'0':
+                case L'1':
+                case L'2':
+                case L'3':
+                case L'4':
+                case L'5':
+                case L'6':
+                case L'7':
+                case L'8':
+                case L'9':
+                case L'.':
+                    spec[specLength++] = c;
+                    in++;
+                    spec[specLength] = 0;
+                    break;
+                case L'+':
+                    if (in[-1] == L'%') {
+                        hasPlus = 1;
+                    }
+                    in++;
+                    break;
+                case L' ':
+                    if (in[-1] == L'%') {
+                        hasSpace = 1;
+                    }
+                    in++;
+                    break;
+                default:
+                    number[0] = 0;
+                    text = number;
+                    break;
+            }
+        }
+        in++;
+        while (*text != 0) {
+            *out++ = *text++;
+        }
+    }
+    *out = 0;
+    va_end(args);
+    return out - buffer;
+}
+
+int atn::fn_800DD8A8(wchar_t* buffer, const wchar_t* format, int count, ...) {
+    va_list args;
+    va_start(args, count);
+    wchar_t special[64];
+    const wchar_t* strings[32];
+    for (int i = 0; i < count; i++) {
+        strings[i] = va_arg(args, const wchar_t*);
+    }
+    va_end(args);
+    wchar_t* out = buffer;
+    while (*format != 0) {
+        if (*format != L'%') {
+            *out++ = *format++;
+            continue;
+        }
+        const wchar_t* text = 0;
+        format++;
+        while (text == 0) {
+            switch (*format) {
+                case L'%':
+                    special[0] = L'%';
+                    special[1] = 0;
+                    text = special;
+                    break;
+                case L's':
+                    format++;
+                    text = strings[*format - L'0'];
+                    break;
+                default:
+                    special[0] = 0;
+                    text = special;
+                    break;
+            }
+        }
+        format++;
+        while (*text != 0) {
+            *out++ = *text++;
+        }
+    }
+    *out = 0;
+    return out - buffer;
+}

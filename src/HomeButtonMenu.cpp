@@ -17,8 +17,6 @@ extern "C" void fn_804413D4(HomeButtonMenu*);
 extern "C" void fn_80440994(HomeButtonMenu*);
 extern "C" void fn_80441170(int*);
 extern "C" int fn_804411DC(int*);
-extern "C" void fn_800DF0F0(atn::WiiPad*, int);
-extern "C" void fn_80658240(int);
 extern "C" void fn_80571560(HomeButtonMenuHandle*, int);
 extern "C" void fn_805714E0(HomeButtonMenuHandle*, int);
 extern "C" HomeButtonMenuHandle* lbl_8087F9A0;
@@ -50,10 +48,10 @@ extern "C" void fn_8044073C(HomeButtonMenu* menu) {
                     atn::SoundManager::instance_->SetPauseAll(1, 1, 9);
                     atn::AudioDevice::GetInstance()->fn_8004A2CC(1, 1, 8);
                     fn_80441170(&menu->mField04.mField40);
-                    fn_800DF0F0(atn::WiiPad::instance_, 1);
-                    atn::WiiPad::instance_->mUnk40E0 = 0;
+                    atn::WiiPad::instance_->fn_800DF0F0(1);
+                    atn::WiiPad::instance_->mUnk40E0[0] = 0;
                     for (int i = 0; i < 4; i++) {
-                        fn_80658240(i);
+                        KPADEnableDPD(i);
                     }
                     menu->mField04.mField88 = 0;
                     goto renderCheck;
@@ -83,8 +81,8 @@ extern "C" void fn_8044073C(HomeButtonMenu* menu) {
             default:
                 atn::SoundManager::instance_->SetPauseAll(0, 1, 9);
                 atn::AudioDevice::GetInstance()->fn_8004A2CC(0, 1, 0);
-                fn_800DF0F0(atn::WiiPad::instance_, 0);
-                atn::WiiPad::instance_->mUnk40E0 = 1;
+                atn::WiiPad::instance_->fn_800DF0F0(0);
+                atn::WiiPad::instance_->mUnk40E0[0] = 1;
                 menu->mField04.mField80 = 0;
                 break;
             }

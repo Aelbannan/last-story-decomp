@@ -622,7 +622,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     if (lbl_8087F610 == 0) {
         lbl_8087F420->mUnk0C = 1;
         if (atn::WiiPad::instance_ != 0) {
-            atn::WiiPad::instance_->mUnk40E0 = 1;
+            atn::WiiPad::instance_->mUnk40E0[0] = 1;
         }
     }
     fn_8037177C();
@@ -696,7 +696,7 @@ GameTask::~GameTask() {
         SetConfig::instance_->fn_8057EF44();
         lbl_8087F420->mUnk0C = 0;
         if (atn::WiiPad::instance_ != 0) {
-            atn::WiiPad::instance_->mUnk40E0 = 0;
+            atn::WiiPad::instance_->mUnk40E0[0] = 0;
         }
     }
     fn_800AFEBC(lbl_8087EF8C->GetUnk118(), 2);

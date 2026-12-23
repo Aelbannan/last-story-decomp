@@ -191,7 +191,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
         lbl_8087F420->mUnk0C = 1;
     }
     if (atn::WiiPad::instance_ != 0) {
-        atn::WiiPad::instance_->mUnk40E0 = 1;
+        atn::WiiPad::instance_->mUnk40E0[0] = 1;
     }
 }
 
@@ -215,7 +215,7 @@ NewTitleTask::~NewTitleTask() {
         lbl_8087F420->mUnk0C = 0;
     }
     if (atn::WiiPad::instance_ != 0) {
-        atn::WiiPad::instance_->mUnk40E0 = 0;
+        atn::WiiPad::instance_->mUnk40E0[0] = 0;
     }
     if (lbl_8087F9A0 != 0 && lbl_8087F9A0->mUnk24 != 0) {
         lbl_8087F9A0->mUnk24 = 0;

@@ -13,9 +13,13 @@ Sections:
 	.sdata2     type:rodata align:32
 	.sbss2      type:bss align:8
 
-unk/unk_800081C0.cpp:
+Event/ActionType.cpp:
 	.text       start:0x800081C0 end:0x8000CBD0
 	.ctors      start:0x8072D2A4 end:0x8072D2A8
+	.rodata     start:0x8072D480 end:0x8072F890
+	.data       start:0x807704A0 end:0x807759B0
+	.sdata      start:0x8087D6C0 end:0x8087D6C8
+	.sdata2     start:0x808805A0 end:0x80880668
 
 Event/Actor.cpp:
 	.text       start:0x8000CBD0 end:0x800142C4
@@ -224,6 +228,27 @@ atn/ModelInstance.cpp:
 	.data       start:0x80778958 end:0x80778990
 	.sbss       start:0x8087EF40 end:0x8087EF48
 	.sdata2     start:0x80880C78 end:0x80880C88
+
+atn/ModelInstanceEntry.cpp:
+	.text       start:0x8009F70C end:0x800A03A0
+	.rodata     start:0x807326D0 end:0x80732768
+	.bss        start:0x807C73A0 end:0x807C73B8
+	.sbss       start:0x8087EF48 end:0x8087EF50
+	.sdata2     start:0x80880C88 end:0x80880C90
+
+atn/Motion.cpp:
+	.text       start:0x800A03A0 end:0x800A091C
+	.sdata2     start:0x80880C90 end:0x80880CA0
+
+atn/MotionCommandSub.cpp:
+	.text       start:0x800A091C end:0x800A09D0
+
+atn/MotionDBHandle.cpp:
+	.text       start:0x800A09D0 end:0x800A2664
+	.rodata     start:0x80732768 end:0x80732788
+	.data       start:0x80778990 end:0x807789C8
+	.bss        start:0x807C73B8 end:0x807C73E8
+	.sbss       start:0x8087EF50 end:0x8087EF58
 
 unk/unk_800A2664.cpp:
 	.text       start:0x800A2664 end:0x800A2978
@@ -439,14 +464,33 @@ atn/CompositeIntensityTintMulti.cpp:
 atn/TextAnimation.cpp:
 	.text       start:0x800DBD58 end:0x800DBF68
 
-unk/unk_800DD3FC.cpp:
-	.text       start:0x800DD3FC end:0x800DD8A8
+unk/unk_800DD1EC.cpp:
+	.text       start:0x800DD1EC end:0x800DDA34
 	.rodata     start:0x80734DC0 end:0x80734DC8
 	.sdata2     start:0x80881290 end:0x80881298
 
+atn/WiiPad.cpp:
+	.text       start:0x800DDA34 end:0x800DF22C
+	.rodata     start:0x80734DC8 end:0x80734DD8
+	.data       start:0x80779950 end:0x807799A0
+	.sbss       start:0x8087F018 end:0x8087F020
+	.sdata2     start:0x80881298 end:0x808812C8
+
+atn/LineBreak.cpp:
+	.text       start:0x800DF22C end:0x800DFB40
+	.rodata     start:0x80734DD8 end:0x80735000
+
+atn/WordWrap.cpp:
+	.text       start:0x800DFB40 end:0x800E0A64
+	.rodata     start:0x80735000 end:0x80735070
+	.data       start:0x807799A0 end:0x807799C0
+	.sdata2     start:0x808812C8 end:0x808812D0
+
 unk/unk_800E0B90.cpp:
-	.text       start:0x800E0B90 end:0x800E2A10
+	.text       start:0x800E0A64 end:0x800E2A24
 	.ctors      start:0x8072D2C8 end:0x8072D2CC
+	.rodata     start:0x80735070 end:0x80735238
+	.data       start:0x807799C0 end:0x80779AD8
 	.bss        start:0x807C7810 end:0x807C7828
 	.sdata      start:0x8087D960 end:0x8087D968
 

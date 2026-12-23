@@ -1,0 +1,45 @@
+#pragma once
+#ifndef ATN_MOTIONCHUNK_H
+#define ATN_MOTIONCHUNK_H
+
+namespace atn {
+
+// One value of a node over the time, sizeof 0xC (element stride in 0x800A0610).
+struct MotionCurve {
+    unsigned short mUnk00;  // +0x00
+    unsigned short mType;   // +0x02: 0 constant, 3 linear keys, 4 one value for each frame, others with tangents
+    unsigned short mCount;  // +0x04
+    unsigned short mUnk06;  // +0x06: scale of the quantised values
+    float* mValues;         // +0x08: only the first one is a float if the values are quantised
+};
+
+// What a motion says about one node.
+struct MotionNode {
+    // Values that the node has curves for, three each.
+    enum {
+        HAS_TRANSLATION = 0x1,
+        HAS_ROTATION = 0x2,
+        HAS_SCALE = 0x4,
+    };
+
+    unsigned char mUnk00[0x14];  // +0x00
+    unsigned int mNameCrc;       // +0x14
+    int mFlags;                  // +0x18
+    MotionCurve* mCurves;        // +0x1C: scale, rotation, translation
+};
+
+// Content of a motion file, returned by LH_Motion (0x80476884). Only the members used so far are listed.
+class MotionChunk {
+public:
+    unsigned char mUnk00[0x10];  // +0x00
+    float mLastFrame;            // +0x10
+    int mNodeCount;              // +0x14
+    MotionNode** mNodes;         // +0x18
+};
+
+}  // namespace atn
+
+// The value at a frame. lastKey keeps the key that was found for the next search.
+extern "C" float fn_8047202C(const atn::MotionCurve* curve, short* lastKey, float frame);
+
+#endif  // ATN_MOTIONCHUNK_H

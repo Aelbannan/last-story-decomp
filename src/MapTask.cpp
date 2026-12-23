@@ -27,7 +27,6 @@
 extern "C" int sprintf(char* buffer, const char* format, ...);
 
 extern "C" {
-void fn_8009FE24();                                          // frees the shared models that are not used any more
 int fn_80496A28(const char* cell);                           // part type of the first cell of a line, -1 if unknown
 MapPartsBase* fn_80496B3C(atn::Task* parent, const char* cell, atn::CsvTab& csv);  // creates the part of a line
 }
@@ -250,7 +249,7 @@ MapTask::~MapTask() {
         MapManager::instance_->RemoveMap(this);
     }
     atn::RenderManager::instance_->fn_800BDB40(0);
-    fn_8009FE24();
+    atn::ModelInstanceEntry::fn_8009FE24();
     mCameraFile.Release();
 }
 
@@ -394,7 +393,7 @@ void MapTask::LoopExecute() {
         }
     }
     if (mUnk0F4 == 0) {
-        fn_8009FE24();
+        atn::ModelInstanceEntry::fn_8009FE24();
     }
     if (TownTask::instance_ == 0 && atn::RenderManager::instance_->mScene->mUnk074 == 0) {
         if (atn::RenderManager::instance_->fn_800C16B4()->GetUnk074() != 0) {

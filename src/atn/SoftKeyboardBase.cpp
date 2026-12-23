@@ -17,7 +17,7 @@ static bool fn_800C6128(wchar_t code) {
 // Place of the pointer, outside of all keys if there is none.
 static Vector2 fn_800C6190() {
     WiiPad* pad = WiiPad::GetInstance();
-    if (pad != 0 && pad->mUnk40A8 != 0) {
+    if (pad != 0 && pad->mPointerEnabled != 0) {
         return pad->fn_800DF154(0);
     }
     return Vector2(-1.0f, -1.0f);

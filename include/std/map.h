@@ -17,14 +17,203 @@ namespace std {
 struct __tree_node_base {
     __tree_node_base* mLeft;   // +0x00
     __tree_node_base* mRight;  // +0x04
+    enum { black = 0, red = 1 };
     // The parent and the color in its lowest bit.
     struct __pointer_plus_bit {
         explicit __pointer_plus_bit(__tree_node_base* pointer) : mValue((unsigned long)pointer) {}
         __tree_node_base* pointer() const { return (__tree_node_base*)(mValue & ~1); }
+        void set_pointer(__tree_node_base* pointer) { mValue = (unsigned long)pointer | (mValue & 1); }
+        unsigned long color() const { return mValue & 1; }
+        void set_color(unsigned long color) {
+            if (color) {
+                mValue |= 1;
+            } else {
+                mValue &= ~1;
+            }
+        }
 
         unsigned long mValue;
     };
 };
+
+// Every node has this link behind its base. The name is descriptive.
+struct __tree_link : __tree_node_base {
+    __tree_node_base::__pointer_plus_bit mParent;  // +0x08
+
+    __tree_link* left() const { return static_cast<__tree_link*>(mLeft); }
+    __tree_link* right() const { return static_cast<__tree_link*>(mRight); }
+    __tree_link* parent() const { return static_cast<__tree_link*>(mParent.pointer()); }
+};
+
+// The class name is in LastWorld_tools.rso, which has balance_insert only; the other names are descriptive.
+template <class NodePtr>
+class __red_black_tree {
+public:
+    static void rotate_left(NodePtr node, NodePtr& root) {
+        NodePtr top = node->right();
+        if (root == node) {
+            root = top;
+        }
+        node->mRight = top->mLeft;
+        if (top->mLeft != 0) {
+            top->left()->mParent.set_pointer(node);
+        }
+        top->mParent.set_pointer(node->parent());
+        if (node == node->parent()->mLeft) {
+            node->parent()->mLeft = top;
+        } else {
+            node->parent()->mRight = top;
+        }
+        top->mLeft = node;
+        node->mParent.set_pointer(top);
+    }
+    static void rotate_right(NodePtr node, NodePtr& root) {
+        NodePtr top = node->left();
+        if (root == node) {
+            root = top;
+        }
+        node->mLeft = top->mRight;
+        if (top->mRight != 0) {
+            top->right()->mParent.set_pointer(node);
+        }
+        top->mParent.set_pointer(node->parent());
+        if (node == node->parent()->mLeft) {
+            node->parent()->mLeft = top;
+        } else {
+            node->parent()->mRight = top;
+        }
+        top->mRight = node;
+        node->mParent.set_pointer(top);
+    }
+    static NodePtr next(NodePtr node) {
+        if (node->mRight != 0) {
+            NodePtr other = node->right();
+            while (other->mLeft != 0) {
+                other = other->left();
+            }
+            return other;
+        }
+        while (node != node->parent()->mLeft) {
+            node = node->parent();
+        }
+        return node->parent();
+    }
+
+    static NodePtr balance_erase(NodePtr node, NodePtr root);
+};
+
+// Takes the node out of the tree and returns the one behind it (0x800A1F84).
+template <class NodePtr>
+NodePtr __red_black_tree<NodePtr>::balance_erase(NodePtr node, NodePtr root) {
+    NodePtr following = next(node);
+    NodePtr removed = node;
+    if (node->mLeft != 0 && node->mRight != 0) {
+        removed = following;
+    }
+    NodePtr child = removed->mLeft != 0 ? removed->left() : removed->right();
+    NodePtr parent = removed->parent();
+    if (child != 0) {
+        child->mParent.set_pointer(parent);
+    }
+    bool isLeft;
+    if (removed == removed->parent()->mLeft) {
+        removed->parent()->mLeft = child;
+        isLeft = true;
+    } else {
+        removed->parent()->mRight = child;
+        isLeft = false;
+    }
+    bool isUnbalanced = removed->mParent.color() != __tree_node_base::red;
+    if (removed != node) {
+        removed->mParent.set_pointer(node->parent());
+        if (node == removed->parent()->mLeft) {
+            removed->parent()->mLeft = removed;
+        } else {
+            removed->parent()->mRight = removed;
+        }
+        removed->mLeft = node->mLeft;
+        if (removed->mLeft != 0) {
+            removed->left()->mParent.set_pointer(removed);
+        } else {
+            parent = removed;
+        }
+        removed->mRight = node->mRight;
+        if (removed->mRight != 0) {
+            removed->right()->mParent.set_pointer(removed);
+        } else {
+            parent = removed;
+        }
+        removed->mParent.set_color(node->mParent.color());
+        if (root == node) {
+            root = removed;
+        }
+    } else if (child == 0 && node == root) {
+        isUnbalanced = false;
+    }
+    if (isUnbalanced) {
+        while (child != root && (child == 0 || child->mParent.color() == __tree_node_base::black)) {
+            if (isLeft) {
+                NodePtr sibling = parent->right();
+                if (sibling->mParent.color() == __tree_node_base::red) {
+                    sibling->mParent.set_color(__tree_node_base::black);
+                    parent->mParent.set_color(__tree_node_base::red);
+                    rotate_left(parent, root);
+                    sibling = parent->right();
+                }
+                if ((sibling->mLeft == 0 || sibling->left()->mParent.color() == __tree_node_base::black) &&
+                    (sibling->mRight == 0 || sibling->right()->mParent.color() == __tree_node_base::black)) {
+                    sibling->mParent.set_color(__tree_node_base::red);
+                    child = parent;
+                    parent = child->parent();
+                    isLeft = child == parent->mLeft;
+                } else {
+                    if (sibling->mRight == 0 || sibling->right()->mParent.color() == __tree_node_base::black) {
+                        sibling->left()->mParent.set_color(__tree_node_base::black);
+                        sibling->mParent.set_color(__tree_node_base::red);
+                        rotate_right(sibling, root);
+                        sibling = parent->right();
+                    }
+                    sibling->mParent.set_color(parent->mParent.color());
+                    parent->mParent.set_color(__tree_node_base::black);
+                    sibling->right()->mParent.set_color(__tree_node_base::black);
+                    rotate_left(parent, root);
+                    child = root;
+                }
+            } else {
+                NodePtr sibling = parent->left();
+                if (sibling->mParent.color() == __tree_node_base::red) {
+                    sibling->mParent.set_color(__tree_node_base::black);
+                    parent->mParent.set_color(__tree_node_base::red);
+                    rotate_right(parent, root);
+                    sibling = parent->left();
+                }
+                if ((sibling->mLeft == 0 || sibling->left()->mParent.color() == __tree_node_base::black) &&
+                    (sibling->mRight == 0 || sibling->right()->mParent.color() == __tree_node_base::black)) {
+                    sibling->mParent.set_color(__tree_node_base::red);
+                    child = parent;
+                    parent = child->parent();
+                    isLeft = child == parent->mLeft;
+                } else {
+                    if (sibling->mLeft == 0 || sibling->left()->mParent.color() == __tree_node_base::black) {
+                        sibling->right()->mParent.set_color(__tree_node_base::black);
+                        sibling->mParent.set_color(__tree_node_base::red);
+                        rotate_left(sibling, root);
+                        sibling = parent->left();
+                    }
+                    sibling->mParent.set_color(parent->mParent.color());
+                    parent->mParent.set_color(__tree_node_base::black);
+                    sibling->left()->mParent.set_color(__tree_node_base::black);
+                    rotate_right(parent, root);
+                    child = root;
+                }
+            }
+        }
+        if (child != 0) {
+            child->mParent.set_color(__tree_node_base::black);
+        }
+    }
+    return following;
+}
 
 extern "C" void fn_8003E120(__tree_node_base* node, __tree_node_base* root);  // __red_black_tree::balance_insert
 
@@ -68,9 +257,8 @@ template <class T, class Compare, class Allocator>
 class __tree_deleter {
 public:
     typedef __tree_node_base node_base;
-    struct node : node_base {
-        node_base::__pointer_plus_bit mParent;  // +0x08
-        T mValue;                               // +0x0C
+    struct node : __tree_link {
+        T mValue;  // +0x0C
 
         // Go to the neighbour in the order of the keys.
         static void next(const node_base*& position) {
@@ -204,12 +392,31 @@ public:
     public:
         explicit iterator(node_base* node) : mNode(node) {}
         iterator(const iterator& other) : mNode(other.mNode) {}
+        iterator& operator++() {
+            node::next((const node_base*&)mNode);
+            return *this;
+        }
 
     private:
+        friend class __tree;
+
         node_base* mNode;
     };
 
     ~__tree() {}
+
+    // Inlined in 0x800A1060.
+    void erase(iterator position) {
+        node* erased = static_cast<node*>(position.mNode);
+        if (erased == this->mFirst.first()) {
+            ++position;
+            this->mFirst.first() = position.mNode;
+        }
+        __red_black_tree<__tree_link*>::balance_erase(erased, this->root());
+        erased->mValue.~T();
+        this->mAnchor.first().deallocate(erased, 1);
+        --this->mSize;
+    }
 
     template <class Key>
     static bool key_less(const Key& a, const Key& b) {
@@ -411,6 +618,7 @@ public:
 
     private:
         friend class const_iterator;
+        friend class map;
 
         __tree_node_base* mNode;
     };
@@ -451,6 +659,8 @@ public:
     iterator begin() { return iterator(base::first_node()); }
     iterator end() { return iterator(base::end_node()); }
     iterator find(const Key& key) { return iterator(base::find(key)); }
+    // Inlined in 0x800A1060.
+    void erase(iterator position) { base::erase(typename base::iterator(position.mNode)); }
     T& operator[](const Key& key) {
         return (T&)base::template find_or_insert<typename base::value_type>(key).second;
     }

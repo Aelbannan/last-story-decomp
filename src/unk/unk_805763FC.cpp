@@ -766,7 +766,7 @@ static int fn_8057D41C(unsigned int id, unsigned int size, const char* data, Seq
         if (type->mSelector >= 0) {
             int variant = action->GetParamInt(type->mSelector);
             int index = action->fn_805391E8(chunk.mId);
-            param->mType = type->mVariants[variant][index].mUnk08[0];
+            param->mType = type->mVariants[variant][index].mType;
         }
     }
     s_Reader->mParam = param;

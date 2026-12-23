@@ -235,6 +235,11 @@ _RECORD_VOID_POINTERS = {
     ),
     "include/atn/SoundCore.h": re.compile(r"^\s*const void\* mUnkB4;"),
     "src/atn/SoundManager.cpp": re.compile(r"^void SoundManager::fn_800CFD18\(const void\* owner, int fadeFrames\) \{"),
+    # Callbacks for WPADRegisterAllocator, whose types the library gives: WUDAllocFunc is void* (*)(u32) and WUDFreeFunc is
+    # BOOL (*)(void*) (0x800DDA70 and the constructor of atn::WiiPad).
+    "src/atn/WiiPad.cpp": re.compile(
+        r"^static (?:void\* AllocCallback\(u32 size\)|BOOL FreeCallback\(void\* block\)) \{"
+    ),
     # Pointers into the FIFO of the graphics chip, whose type the library gives: GXGetFifoPtrs(const GXFifoObj*, void**,
     # void**) and GXEnableBreakPt(void*). They are only read, kept in the queue and passed on (0x80071AFC, 0x80072BDC).
     "src/atn/GraphicsDevice.cpp": re.compile(

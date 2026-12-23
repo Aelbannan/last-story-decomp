@@ -841,7 +841,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     lbl_8087F628->GetNetThread()->fn_8050CDD4((OSThreadFunc)atn::net::Manager::fn_8050CFCC, 17);
     lbl_8087F420->mUnk0C = 1;
     if (atn::WiiPad::instance_ != 0) {
-        atn::WiiPad::instance_->mUnk40E0 = 1;
+        atn::WiiPad::instance_->mUnk40E0[0] = 1;
     }
     mFadeColor = atn::FadeColor::fn_8006A250(this, 15, 0xFF000000, 0);
     mFadeColor->mDeleteAtEnd = 1;
@@ -882,7 +882,7 @@ Manager2::~Manager2() {
     }
     lbl_8087F420->mUnk0C = 0;
     if (atn::WiiPad::instance_ != 0) {
-        atn::WiiPad::instance_->mUnk40E0 = 0;
+        atn::WiiPad::instance_->mUnk40E0[0] = 0;
     }
     if (lbl_8087F4E8 != 0 && lbl_8087F4E8->mUnk88 == 0) {
         lbl_8087F4E8->mUnk88 = 1;

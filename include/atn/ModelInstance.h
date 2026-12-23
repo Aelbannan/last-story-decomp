@@ -18,6 +18,15 @@ class Texture;
 // The class name is in the RSO; that it names this type is inferred.
 class ModelInstanceEntry {
 public:
+    explicit ModelInstanceEntry(const char* name);
+
+    // The entry of this file, a new one if there is none.
+    static ModelInstanceEntry* fn_8009F788(const char* name);  // 0x8009F788
+    // Frees the entries that are not used any more and moves the others on.
+    static void fn_8009FE24();  // 0x8009FE24
+    int fn_8009FFCC();          // 0x8009FFCC: 1 while the list file or the model is loading
+    void fn_800A005C();         // 0x800A005C: reads the list file and requests the files of the model
+
     // The constructor of ModelInstance shows an inlined call here; the member name is unknown.
     void AddRef() { mRefCount++; }
     // The destructor of ModelInstance shows an inlined call here; the member name is unknown.
