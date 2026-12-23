@@ -2,6 +2,7 @@
 
 #include "atn/ColliBox.h"
 #include "atn/ColliCapsule.h"
+#include "atn/ColliData.h"
 #include "atn/ColliObject.h"
 #include "atn/ColliSphere.h"
 #include "atn/ColliTree.h"
@@ -12,18 +13,6 @@
 // Starts at the constructor of ColliBase (0x80056DB8). The classes share one source file: their dtors are
 // emitted together at the end (0x800593F4-0x80059660) and their vtables sit in reverse class
 // order at 0x80777588-0x807776C8. Functions that are not written yet are left out.
-extern "C" {
-int fn_80059B5C(atn::ColliEntry* entry, int count, atn::Sphere* query, atn::ColliObjectData* data,
-                atn::Matrix3x4* matrix, unsigned int mask, unsigned int arg4);
-int fn_8005A084(atn::ColliEntry* entry, int count, atn::ColliSegment* query, atn::ColliObjectData* data,
-                atn::Matrix3x4* matrix, unsigned int mask, unsigned int arg4);
-int fn_8005A5AC(atn::ColliEntry* entry, int count, atn::ColliCapsuleShape* query, atn::ColliObjectData* data,
-                atn::Matrix3x4* matrix, unsigned int mask, unsigned int arg4);
-int fn_8005AAD4(atn::ColliEntry* entry, int count, atn::Sphere* query, atn::ColliTreeData* data);
-int fn_8005AD74(atn::ColliEntry* entry, int count, atn::ColliSegment* query, atn::ColliTreeData* data);
-int fn_8005B05C(atn::ColliEntry* entry, int count, atn::ColliCapsuleShape* query, atn::ColliTreeData* data);
-}
-
 namespace atn {
 
 ColliBase::ColliBase(int type)
@@ -304,7 +293,7 @@ int ColliObject::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned 
     if (!fn_80051A88(*query, mBound)) {
         return 0;
     }
-    int hits = fn_80059B5C(entry, count, query, mData44, &mMatrix, mask, arg4);
+    int hits = fn_80059B5C(entry, count, *query, mData44, mMatrix, mask, arg4);
     for (int i = 0; i < hits; i++) {
         entry[i].mOwner = this;
     }
@@ -316,7 +305,7 @@ int ColliObject::Collide2(ColliEntry* entry, int count, ColliSegment* query, uns
     if (!fn_80051B70(*query, mBound)) {
         return 0;
     }
-    int hits = fn_8005A084(entry, count, query, mData44, &mMatrix, mask, arg4);
+    int hits = fn_8005A084(entry, count, *query, mData44, mMatrix, mask, arg4);
     for (int i = 0; i < hits; i++) {
         entry[i].mOwner = this;
     }
@@ -328,7 +317,7 @@ int ColliObject::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query
     if (!fn_80051C10(*query, mBound)) {
         return 0;
     }
-    int hits = fn_8005A5AC(entry, count, query, mData44, &mMatrix, mask, arg4);
+    int hits = fn_8005A5AC(entry, count, *query, mData44, mMatrix, mask, arg4);
     for (int i = 0; i < hits; i++) {
         entry[i].mOwner = this;
     }
@@ -389,7 +378,7 @@ int ColliTree::IsLoading() {
 
 int ColliTree::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned int mask,
                         unsigned int arg4) {
-    int hits = fn_8005AAD4(entry, count, query, mData44);
+    int hits = fn_8005AAD4(entry, count, *query, mData44, mask, arg4);
     for (int i = 0; i < hits; i++) {
         entry[i].mOwner = this;
     }
@@ -398,7 +387,7 @@ int ColliTree::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned in
 
 int ColliTree::Collide2(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask,
                         unsigned int arg4) {
-    int hits = fn_8005AD74(entry, count, query, mData44);
+    int hits = fn_8005AD74(entry, count, *query, mData44, mask, arg4);
     for (int i = 0; i < hits; i++) {
         entry[i].mOwner = this;
     }
@@ -407,7 +396,7 @@ int ColliTree::Collide2(ColliEntry* entry, int count, ColliSegment* query, unsig
 
 int ColliTree::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query, unsigned int mask,
                         unsigned int arg4) {
-    int hits = fn_8005B05C(entry, count, query, mData44);
+    int hits = fn_8005B05C(entry, count, *query, mData44, mask, arg4);
     for (int i = 0; i < hits; i++) {
         entry[i].mOwner = this;
     }

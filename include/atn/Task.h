@@ -16,8 +16,8 @@ public:
     explicit Task(Task* parent);
     virtual ~Task();
     virtual bool Query();
-    virtual void LoopExecute();
-    virtual void Draw();
+    virtual void LoopExecute() {}  // 0x8004312C
+    virtual void Draw() {}         // 0x80043128
     virtual void DeleteCallBack(Task* task) {}  // 0x80013CAC
 
     void DeleteTask();
@@ -32,33 +32,78 @@ public:
     bool IsDeleteRequestedTask() const { return (mFlags & 0xDEAD0000) == 0xDEAD0000; }
     bool IsChildTaskAllQueried();
     void SetTaskPause(int pause);
+
+    // The names of these are unknown.
+    void fn_800D2494();            // runs Query() and LoopExecute() of all tasks below the root
+    void fn_800D2AD8();            // runs Draw() of all tasks below the root
+    void fn_800D2D7C();            // destroys the tasks that got DeleteTask() below the root
+    void fn_800D3F28(Task* task);  // this gets DeleteCallBack(task); with 0 this forgets its own receiver
+    void fn_800D4558();            // FreezeTask() for all tasks below this one
+    void fn_800D4DB8();            // MeltTask() for all tasks below this one
     unsigned int GetFlags() const { return mFlags; }
     Task* GetRoot() const { return mRoot; }  // inlined in 0x801F64D0, name descriptive
+    Task* GetFirstChild() const { return mFirstChild; }
     Task* GetNextSibling() const { return mNextSibling; }  // inlined in 0x80499CCC, name descriptive
     Task* GetParent() const { return mParent; }  // inlined in 0x80424AD4, name descriptive
 
 protected:
+    // 0x800D1DDC and 0x800D2248, both inlined; the names are descriptive.
+    void AddChild(Task* child) {
+        if (child != 0) {
+            child->mParent = this;
+            Task** link = &mFirstChild;
+            if (mFirstChild != 0) {
+                do {
+                    link = &(*link)->mNextSibling;
+                } while (*link != 0);
+            }
+            *link = child;
+        }
+    }
+    void RemoveChild(Task* child) {
+        Task** link = &mFirstChild;
+        if (child != 0) {
+            if (*link == 0) {
+                return;
+            }
+            while (child != *link) {
+                link = &(*link)->mNextSibling;
+                if (*link == 0) {
+                    return;
+                }
+            }
+            *link = (*link)->mNextSibling;
+            child->mParent = 0;
+        } else {
+            *link = 0;
+        }
+    }
+
+    void fn_800D1D94(Task* parent);  // initialization
+    void fn_800D2398();              // runs the delete callback and destroys this task
+    void fn_800D26A4();              // Query() for the tasks below a paused task
+    void fn_800D2868();              // Query() and LoopExecute() for the tasks below
+    void fn_800D2C50();              // Draw() for the tasks below
+    void fn_800D32B8();              // destroys the tasks below that got DeleteTask()
+    void fn_800D37B8();              // destroys all tasks below
+    void fn_800D3B74();              // destroys this task, the next ones and all below them
+    bool fn_800D4280();              // are this task, the next ones and all below them queried
+    void fn_800D498C();              // FreezeTask() for the same tasks
+    void fn_800D51EC();              // MeltTask() for the same tasks
+
     Task* mFirstChild;   // +0x18
     Task* mNextSibling;  // +0x1C
     Task* mParent;       // +0x20
     Task* mRoot;         // +0x24
-    TaskBase* mDeleteCallBackTask;       // +0x28, gets DeleteCallBack(this) when this task is destroyed (0x800D2398)
+    Task* mDeleteCallBackTask;           // +0x28, gets DeleteCallBack(this) when this task is destroyed (0x800D2398)
     // +0x2C is alignment padding; nothing writes it.
     unsigned long long mDeleteCallBackId;  // +0x30, mId of that task; the call is skipped if it changed
     unsigned int mFlags;                 // +0x38 (root init = 0x52; high half 0xDEAD = delete requested)
     unsigned int mChildCount;            // +0x3C
-    unsigned int mUnk40;                 // +0x40, set to 1 by a delete request (0x800D2338)
+    int mUnk40;                          // +0x40, set to 1 by a delete request (0x800D2338), destroyed at 0
     void (*mUnk44)(Task* task);          // +0x44, called instead of the virtual destructor when set (0x800D2398)
 };
 
 } // namespace atn
-
-// The names are unknown, and so is whether these are members: they take a task that may be null.
-// 1 if the reference is not null and points to a living task (see TaskBase::mKey).
-extern "C" int fn_800D56C4(const atn::TaskBase* task);
-// Runs the delete callback of a task and destroys it.
-extern "C" void fn_800D2398(atn::Task* task);
-// The same for all children and siblings.
-extern "C" void fn_800D3B74(atn::Task* task);
 
 #endif // ATN_TASK_H

@@ -10,6 +10,7 @@ class ActionActorBehavior : public ActionProcessor, public atn::SingletonNoStati
 public:
     virtual int vfunc0(Action* action);            // 0x80551104
     virtual int vfunc1(Action* action, int mode);  // 0x805510FC
+    static ActionActorBehavior* instance_;
 };
 
 }  // namespace Event

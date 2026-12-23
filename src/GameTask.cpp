@@ -142,7 +142,6 @@ void fn_80470364(atn::MotionSetRefHolder* holder, const char* path, int a, int b
 void fn_80547A24(NpcManager* manager);
 void fn_80547A88(NpcManager* manager);
 void fn_8054A39C(PlayerManager* manager);
-void fn_800D2494(atn::Task* task);
 void fn_800D8448(atn::CompositeIntensityTintMulti::Result* result);
 void fn_800D8458(atn::CompositeIntensityTintMulti::Result* result);
 void fn_800EBD00(PlayerTask* player, int mapType, int oldMapType);
@@ -1682,7 +1681,7 @@ void GameTask::LoopExecute() {
                     int pause = mFlags & 1;
                     SetTaskPause(0);
                     for (int i = num; i > 0; i--) {
-                        fn_800D2494(this);
+                        fn_800D2494();
                         atn::EffectManager::instance_->UpdateEfpInfo(0, 0, -1);
                         atn::EffectManager::instance_->UpdateEff();
                     }

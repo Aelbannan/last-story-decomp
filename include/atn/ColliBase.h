@@ -11,6 +11,7 @@
 namespace atn {
 class ColliBase;
 struct ColliEntry;
+struct ColliTriangle;
 class Task;
 
 struct ColliTransform {
@@ -64,7 +65,7 @@ struct ColliEntry {
     ColliTransform* mTransform;  // +0x34, its first word is the attribute id (0x80184864)
     ColliBase* mOwner;           // +0x38
     unsigned int mUnk3C;         // +0x3C, bit flags (0x803084DC)
-    unsigned int mUnk40;         // +0x40, compared without a sign (0x8004DC84)
+    const ColliTriangle* mUnk40; // +0x40, the triangle of the hit in 0x80059660 and 0x8005AADC, else null
     Vector3 mUnk44;              // +0x44
 };
 // Position in the collision grid, sizeof 0x0C.

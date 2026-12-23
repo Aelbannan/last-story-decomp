@@ -19,6 +19,7 @@
 #include <boost/function.hpp>
 
 class MapManager;
+class Unk800C16C0;
 
 namespace atn {
 
@@ -26,49 +27,59 @@ class IRender;
 class IRenderLayer;
 class Light;
 class Material;
+class ModelBase;
+class ModelInstance;
+class ModelProjection;
 class Scene;
+class VertexDescriptor;
+struct MeshChunk;
 struct RenderNode;
+struct VertexArray;
+
+// Two functions that are called before and after an element is drawn (0x8009DE60). ModelInstance uses them to change the
+// matrices. sizeof 0x10, the name is descriptive.
+class SwapParamPack {
+public:
+    typedef void (*Func)(ModelInstance* pInstance, ModelBase* pModel);
+
+    SwapParamPack() : mFunc0(0), mFunc1(0), mInstance(0), mModel(0) {}
+    SwapParamPack(Func func0, Func func1, ModelInstance* pInstance, ModelBase* pModel)
+        : mFunc0(func0), mFunc1(func1), mInstance(pInstance), mModel(pModel) {}
+
+    Func mFunc0;               // +0x00
+    Func mFunc1;               // +0x04
+    ModelInstance* mInstance;  // +0x08
+    ModelBase* mModel;         // +0x0C
+};
 
 // One piece of a model that waits to be drawn, sizeof 0x4C. The LayerZPrePass and Layer3D passes collect them in the
 // RenderManager (0x8009D648) and 0x8009DE60 draws them. The names are descriptive.
 struct RenderElement {
-    struct Mesh;         // unknown class
-    struct VertexArray;  // 0xC bytes, the last one is 0xFF
-
-    // Called before the element is drawn (0x8009DEB0). The types of the arguments are unknown.
-    struct Callback {
-        Callback() : mFunction(0), mUnk04(0), mArg0(0), mArg1(0) {}
-
-        void (*mFunction)(int, int);  // +0x00
-        void (*mUnk04)(int, int);     // +0x04: unknown
-        int mArg0;                    // +0x08
-        int mArg1;                    // +0x0C
-    };
-
-    RenderElement(unsigned int flags = 0, const Material* material = 0, const Mesh* mesh = 0, Scene* scene = 0,
-                  int arg4 = 0, int arg5 = 0, const VertexArray* arrays = 0, const Light* light = 0,
-                  Color color = Color(1.0f, 1.0f, 1.0f, 1.0f), int arg9 = 0,
-                  Callback callback = Callback())
-        : mFlags(flags), mMaterial(material), mMesh(mesh), mScene(scene), mUnk14(arg4), mUnk18(arg5),
-          mArrays(arrays), mLight(light), mColor(color), mUnk34(arg9), mName(""), mCallback(callback) {
+    RenderElement(int flags = 0, const Material* material = 0, const MeshChunk* mesh = 0, const Matrix3x4* matrices = 0,
+                  Scene* scene = 0, const VertexDescriptor* descriptor = 0,
+                  const VertexArray* arrays = 0, Unk800C16C0* light = 0,
+                  Color color = Color(1.0f, 1.0f, 1.0f, 1.0f), const ModelProjection* projection = 0,
+                  SwapParamPack swapParamPack = SwapParamPack())
+        : mFlags(flags), mMaterial(material), mMesh(mesh), mScene(scene), mMatrices(matrices),
+          mDescriptor(descriptor), mArrays(arrays), mLight(light), mColor(color), mProjection(projection), mName(""), mSwapParamPack(swapParamPack) {
         fn_800BC438();
     }
 
     void fn_800BC438();  // 0x800BC438: makes the sort key
 
     unsigned int mKey;          // +0x00: order of the material, material, flags
-    unsigned int mFlags;        // +0x04
+    int mFlags;                 // +0x04
     const Material* mMaterial;  // +0x08
-    const Mesh* mMesh;          // +0x0C
+    const MeshChunk* mMesh;     // +0x0C
     Scene* mScene;              // +0x10
-    int mUnk14;                 // +0x14: unknown
-    int mUnk18;                 // +0x18: passed to 0x80076BE4
+    const Matrix3x4* mMatrices;           // +0x14: ModelDraw::mDrawMtx
+    const VertexDescriptor* mDescriptor;  // +0x18
     const VertexArray* mArrays; // +0x1C
-    const Light* mLight;        // +0x20
+    Unk800C16C0* mLight;        // +0x20: texture of a light, for the flag 4
     Color mColor;               // +0x24
-    int mUnk34;                 // +0x34: unknown
+    const ModelProjection* mProjection;  // +0x34: for the flag 0x20
     const char* mName;          // +0x38
-    Callback mCallback;         // +0x3C
+    SwapParamPack mSwapParamPack;  // +0x3C
 };
 
 // Entry of the list that is sorted instead of the elements. The name is descriptive.
@@ -160,6 +171,17 @@ public:
     // Inlined in 0x80234CD8, where both read instance_; the names are descriptive.
     int GetUnk954() const { return mUnk954; }
     void SetUnk954(int value) { mUnk954 = value; }
+
+    // Inlined twice in 0x8009D58C, the name is descriptive.
+    void AddElement(const RenderElement& element) {
+        RenderKey key = {element.mKey, mElements.size()};
+        mKeys.push_back(key);
+        mElements.push_back(element);
+    }
+
+    // Inlined in 0x8009D58C, the name is descriptive.
+    bool IsFull() const { return mElements.full() ? true : false; }
+    bool HasQueue() const { return mUnk954 && !IsFull(); }
 
     static RenderManager* GetInstance() { return instance_; }
     Scene* fn_804923AC() { return mScene; }  // 0x804923AC, weak in MapPartsArea.cpp

@@ -190,7 +190,7 @@ void LayerOcclusionCPU::fn_800B4694(const ModelBase* model, const OccluderChunk*
         bool isIdentity = matrix == lbl_807C7060;
         int count = part->mIndexCount;
         const unsigned short* indices = part->mIndices;
-        const MeshChunk* mesh = model->mLod[0].mChunk->mMeshes[part->mMeshNo];
+        const VertexChunk* mesh = model->mLod[0].mChunk->mVertices[part->mMeshNo];
         const VertexFormat* format = mesh->mLayout->mPosition;
         const unsigned char* positions = mesh->mPositions;
         int type = format->mType;

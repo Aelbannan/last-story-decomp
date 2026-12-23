@@ -40,6 +40,16 @@ class Scene;
 class Vector2;
 struct ModelNodeCallbackContext;
 
+// Texture that is projected onto a model. Copied by 0x80095F10, sizeof 0x1FC (0x801368A8). The name is descriptive.
+class ModelProjection {
+public:
+    ModelProjection() : mUnk00(0) {}
+
+    int mUnk00;      // +0x00
+    const Texture* mUnk04;  // +0x04, not set by the constructor
+    Camera mCamera;  // +0x08
+};
+
 // Drawable model without motions, sizeof 0x214 (allocated at 0x8043F028).
 // Vtable 0x807788D0, constructor 0x8008A4E0, destructor 0x8008A76C.
 class ModelBase : public IRender {
@@ -51,20 +61,25 @@ public:
         ATTRIBUTE_1 = 0x1,
         ATTRIBUTE_2 = 0x2,
         ATTRIBUTE_4 = 0x4,
+        ATTRIBUTE_8 = 0x8,
         ATTRIBUTE_10 = 0x10,
         ATTRIBUTE_20 = 0x20,
         ATTRIBUTE_40 = 0x40,
         ATTRIBUTE_80 = 0x80,
+        ATTRIBUTE_100 = 0x100,
         ATTRIBUTE_200 = 0x200,
         ATTRIBUTE_400 = 0x400,
         ATTRIBUTE_800 = 0x800,
         ATTRIBUTE_1000 = 0x1000,
         ATTRIBUTE_2000 = 0x2000,
         ATTRIBUTE_4000 = 0x4000,
+        ATTRIBUTE_8000 = 0x8000,
         ATTRIBUTE_10000 = 0x10000,
         ATTRIBUTE_20000 = 0x20000,
         ATTRIBUTE_40000 = 0x40000,
         ATTRIBUTE_80000 = 0x80000,
+        ATTRIBUTE_100000 = 0x100000,
+        ATTRIBUTE_200000 = 0x200000,
         ATTRIBUTE_400000 = 0x400000,
         ATTRIBUTE_800000 = 0x800000,
         ATTRIBUTE_1000000 = 0x1000000,
@@ -98,20 +113,7 @@ public:
         CompositedTextureHandle mHandle;           // +0x14
     };
 
-    // Lets a ModelInstance replace two steps of Render. sizeof 0x10.
-    class SwapParamPack {
-    public:
-        typedef void (*Func)(ModelInstance* pInstance, ModelBase* pModel);
-
-        SwapParamPack() : mFunc0(0), mFunc1(0), mInstance(0), mModel(0) {}
-        SwapParamPack(Func func0, Func func1, ModelInstance* pInstance, ModelBase* pModel)
-            : mFunc0(func0), mFunc1(func1), mInstance(pInstance), mModel(pModel) {}
-
-        Func mFunc0;               // +0x00
-        Func mFunc1;               // +0x04
-        ModelInstance* mInstance;  // +0x08
-        ModelBase* mModel;         // +0x0C
-    };
+    typedef atn::SwapParamPack SwapParamPack;
 
     // Built by its own inline constructor, which sets the matrix to identity. The name is unknown. 0x80091684 reads the
     // number of the level of detail through a pointer to it.
@@ -133,15 +135,7 @@ public:
         unsigned char mUnk00[0xC];  // +0x00
         int* mVisible;              // +0x0C
     };
-    // Copied by 0x80095F10, sizeof 0x1FC (0x801368A8).
-    class Unk208 {
-    public:
-        Unk208() : mUnk00(0) {}
-
-        int mUnk00;      // +0x00
-        const Texture* mUnk04;  // +0x04, not set by the constructor
-        Camera mCamera;  // +0x08
-    };
+    typedef ModelProjection Unk208;
 
     ModelBase(unsigned int attributes = 9);  // the default argument is seen at 0x803165E4, which constructs an array
     virtual ~ModelBase();                          // slot 0, 0x8008A76C

@@ -39,8 +39,6 @@
 
 extern "C" {
 // Methods of Event::Sequence in other files.
-void fn_805501E0(Event::Sequence* sequence, int);
-void fn_80550258(Event::Sequence* sequence);  // runs the actions of the current frame
 void fn_80575FD0(Event::Sequence* sequence);  // frees the file
 void fn_8057625C(Event::Sequence* sequence);
 
@@ -249,7 +247,7 @@ void Sequence::fn_8053E8D4() {
             npc->fn_8016E71C(0, 0);
         }
     }
-    fn_805501E0(this, 0);
+    fn_805501E0(0);
     for (int i = 0; i < mActors.GetCount(); i++) {
         mActors[i].fn_8000F1EC();
     }
@@ -431,7 +429,7 @@ void Sequence::fn_8053F1B8() {
         }
         // fall through
     case STATE_PLAYING:
-        fn_80550258(this);
+        fn_80550258();
         break;
     case STATE_PAUSE:
         mUnk194 = STATE_PAUSED;

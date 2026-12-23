@@ -20,9 +20,14 @@ public:
         MODE_IMPORT = 6,  // the positions of the action are converted once
     };
 
+    ~ActionProcessor() {}  // not virtual, but 0x8054F384 tests the pointer again before it frees an object
+
     virtual int vfunc0(Action* action) = 0;            // every frame of the action
     virtual int vfunc1(Action* action, int mode) = 0;
 };
+
+void fn_8054E578();  // 0x8054E578: creates one object of every class
+void fn_8054F384();  // 0x8054F384: deletes them
 
 }  // namespace Event
 

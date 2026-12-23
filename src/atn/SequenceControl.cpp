@@ -2,9 +2,6 @@
 
 #include "MemoryTag.h"
 
-// Makes the first task the one that gets DeleteCallBack when the second one ends.
-extern "C" void fn_800D3F28(atn::Task* task, atn::Task* child);
-
 namespace atn {
 
 SequenceControl* SequenceControl::m_pSequenceControl;
@@ -42,7 +39,7 @@ void SequenceControl::LoopExecute() {
     }
     mCurrent = unit->Create(this);
     mCurrentName = unit->GetName();
-    fn_800D3F28(this, mCurrent);
+    fn_800D3F28(mCurrent);
 }
 
 void SequenceControl::Draw() {}

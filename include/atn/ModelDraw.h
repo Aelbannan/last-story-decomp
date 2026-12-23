@@ -1,0 +1,79 @@
+#pragma once
+#ifndef ATN_MODELDRAW_H
+#define ATN_MODELDRAW_H
+
+#include "atn/Color.h"
+#include "atn/Matrix3x4.h"
+#include "atn/ModelBase.h"
+#include "atn/RenderManager.h"
+#include "atn/SimpleArray.h"
+#include "atn/Sphere.h"
+
+namespace atn {
+
+class LH_Model;
+class Light;
+class Material;
+class ModelChunk;
+class ModelMaterialSet;
+class NodeChunk;
+class Scene;
+
+// The lights that are used for an object, sizeof 0x24. The name is descriptive.
+struct NearLights {
+    NearLights();  // 0x80079ECC
+
+    int mCount;               // +0x00
+    const Light* mLights[4];  // +0x04
+    float mUnk14[4];          // +0x14
+};
+
+// Everything that 0x8009B93C needs to draw a model, sizeof 0x9C. The class name is unknown.
+class ModelDraw {
+public:
+    ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matrix3x4* drawMtx, const Matrix3x4* nodeMtx,
+              const Color* color, const ModelMaterialSet* materialSet, const SimpleArray<int>* materialNo, Sphere sphere,
+              const int* remap, unsigned int attributes, Scene* scene, const ModelProjection* projection,
+              SwapParamPack swapParamPack);  // 0x8009E1E4
+    void fn_8009B93C();                                 // 0x8009B93C: draws it
+    // 0x8009D58C: draws one mesh or puts it into the queue of the RenderManager
+    void fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* mesh, int hasShadow);
+    void fn_8009E448(const NodeChunk* node);  // 0x8009E448: draws the visible nodes
+
+    bool TestAttribute(ModelBase::ATTRIBUTE_FLAG flag) const { return (mAttributes & flag) == flag; }
+
+    int mMode;                              // +0x00: -1, or depends on the layer
+    int mAttributes;                        // +0x04: ModelBase::ATTRIBUTE_FLAG
+    const LH_Model* mModel;                 // +0x08
+    const ModelChunk* mChunk;               // +0x0C: content of mModel
+    const Matrix3x4* mMtx;                  // +0x10
+    const Matrix3x4* mDrawMtx;              // +0x14: matrices of the meshes
+    const Matrix3x4* mNodeMtx;              // +0x18
+    const Color* mColor;                    // +0x1C
+    const ModelMaterialSet* mMaterialSet;   // +0x20
+    const SimpleArray<int>* mMaterialNo;    // +0x24: number in mMaterialSet for each material of the file
+    int mUnk28;                             // +0x28: set for small models (0x8009E1E4)
+    float mMaxScale;                        // +0x2C: largest scale of mMtx
+    Sphere mSphere;                         // +0x30: bounding sphere
+    const int* mRemap;                      // +0x40: number of the nodes in LOD 0
+    const bool* mNodeVisible;               // +0x44
+    int mUnk48;                             // +0x48: draws only the nodes whose names begin with "op_"
+    const bool* mMaterialVisible;           // +0x4C
+    const short* mUnk50;                    // +0x50: numbers of the nodes that have meshes
+    unsigned int mUnk54;                    // +0x54: number of elements of mUnk50
+    int mIsUnk1C4;                          // +0x58
+    Unk800C16C0* mUnk5C;                    // +0x5C: texture of a light that replaces the one of the scene
+    NearLights mLights;                     // +0x60
+    Scene* mScene;                          // +0x84
+    SwapParamPack mSwapParamPack;  // +0x88
+    const ModelProjection* mProjection;     // +0x98
+};
+
+// 0x8009BF3C: sets the colors, the textures and the pixel engine. Without a material it only forgets the last one.
+void fn_8009BF3C(const MeshChunk* mesh, const Material* material, Scene* scene, const Color& color);
+// 0x8009DE60: draws an element; the distance to the camera is needed for the shadow.
+void fn_8009DE60(const RenderElement* element, float distance);
+
+}  // namespace atn
+
+#endif  // ATN_MODELDRAW_H

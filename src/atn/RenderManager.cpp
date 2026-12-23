@@ -21,6 +21,7 @@
 #include "atn/MathUtil.h"
 #include "atn/MatrixUtil.h"
 #include "atn/MemoryManager.h"
+#include "atn/ModelDraw.h"
 #include "atn/MindowsFolder.h"
 #include "atn/PostFxManager.h"
 #include "atn/RenderConfig.h"
@@ -43,7 +44,6 @@ extern Unk8087EEF8* lbl_8087EEF8;
 void fn_8007A4CC(Unk8087EEF8* arg0);
 void fn_800C5644();
 void fn_8007A100();
-void fn_8009DE60(atn::RenderElement* element, float arg1);
 }
 
 namespace atn {

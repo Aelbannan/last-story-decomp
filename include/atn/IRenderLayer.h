@@ -36,6 +36,7 @@ public:
     int IsEnabled() const { return mEnabled; }
     int GetUnk0C() const { return mUnk0C; }       // 0x804ABEF8
     void SetUnk0C(int value) { mUnk0C = value; }  // 0x804ABF00
+    int GetUnk10() const { return mUnk10; }       // inlined in 0x8009D58C
 
 protected:
     int mEnabled;       // +0x04

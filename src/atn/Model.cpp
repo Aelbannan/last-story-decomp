@@ -20,6 +20,7 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/MathUtil.h"
 #include "atn/MemoryManager.h"
+#include "atn/ModelDraw.h"
 #include "atn/PBoneBasic.h"
 #include "atn/PBoneOutForce.h"
 #include "atn/RenderConfig.h"
@@ -32,26 +33,6 @@
 #include "std/map.h"
 
 namespace atn {
-
-// Everything that 0x8009B93C needs to draw a model, sizeof 0x9C. The class name is unknown.
-struct ModelDraw {
-    ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matrix3x4* drawMtx, const Matrix3x4* nodeMtx,
-              const Color* color, const ModelMaterialSet* materialSet, const SimpleArray<int>* materialNo, Sphere sphere,
-              const int* remap, unsigned int attributes, const Scene* scene, const ModelBase::Unk208* projection,
-              ModelBase::SwapParamPack swapParamPack);  // 0x8009E1E4
-    void fn_8009B93C();                                 // 0x8009B93C: draws it
-
-    int mMode;                     // +0x00: -1, or depends on the layer
-    unsigned char mUnk04[0x40];    // +0x04
-    const bool* mNodeVisible;      // +0x44
-    int mUnk48;                    // +0x48
-    const bool* mMaterialVisible;  // +0x4C
-    const int* mUnk50;             // +0x50
-    unsigned int mUnk54;           // +0x54: number of elements of mUnk50
-    int mIsUnk1C4;                 // +0x58
-    Unk800C16C0* mUnk5C;                    // +0x5C
-    unsigned char mUnk60[0x3C];    // +0x60
-};
 
 // Arguments of the functions that calculate the node matrices, sizeof 0x4C. The class name is unknown.
 struct NodeMatrixParam {

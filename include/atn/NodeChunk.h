@@ -9,6 +9,13 @@ namespace atn {
 // One node of a model file; ModelBase::NodeCallback gets it as well. Only the members used so far are listed.
 class NodeChunk {
 public:
+    // Mesh that belongs to the node, sizeof 0xC. The names are descriptive.
+    struct Mesh {
+        int mMaterialNo;  // +0x00
+        int mMeshNo;      // +0x04: index of ModelChunk::mMeshes
+        int mUnk08;       // +0x08
+    };
+
     // Copies like those of ModelChunk, inlined in 0x8008EEDC and 0x80099010; the names are descriptive.
     Vector3 GetMin() const { return mMin; }
     Vector3 GetMax() const { return mMax; }
@@ -40,7 +47,8 @@ public:
     Vector3 mTranslation;        // +0x4C
     Vector3 mMin;                // +0x58: bounding box (0x8008EEDC)
     Vector3 mMax;                // +0x64
-    int mUnk70;                  // +0x70: 0 if there is nothing to draw (0x8008EEDC)
+    int mUnk70;                  // +0x70: number of meshes, 0 if there is nothing to draw (0x8008EEDC)
+    Mesh* mMeshes;               // +0x74 (0x8009E448)
 };
 
 }  // namespace atn

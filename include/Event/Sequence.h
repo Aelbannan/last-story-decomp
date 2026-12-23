@@ -371,6 +371,28 @@ public:
     void SetContinueEffect(unsigned int index, int effectId, int group);  // 0x805430A4
     int GetContinueEffect(unsigned int index, int effectId);              // 0x805430C0: -1 if it has another effect
 
+    // In the file that runs the actions (0x8054E578).
+    void fn_8054F9E0();                     // 0x8054F9E0: plays
+    void fn_8054FAD8();                     // 0x8054FAD8: pauses
+    void fn_8054FB14(int keepActors);       // 0x8054FB14: stops
+    void fn_8054FBCC();                     // 0x8054FBCC: lets the kept actors go on
+    void fn_8054FBE4(int stopActions);      // 0x8054FBE4: makes the jump of mTransition
+    void fn_8054FFE4();                     // 0x8054FFE4: fades of the current cut
+    void fn_805501E0(Action* action);       // 0x805501E0: sets the action that stops the time, or null
+    void fn_80550258();                     // 0x80550258: runs the actions of the current frame
+    void fn_80550A7C();                     // 0x80550A7C: stops the actions of the current frame
+    void fn_80550CE4();                     // 0x80550CE4: skips to the end
+    int RunWaitingAction();
+    void RunAction(Action* action);
+    // Inlined there, the name is descriptive.
+    void SetSectionActor(const Section* section) {
+        if (section->mUnk0C == 3) {
+            mUnk1BC = mActors.Find(section->mUnk10);
+        } else {
+            mUnk1BC = 0;
+        }
+    }
+
     MapNo GetMapNo() const { return mUnk58; }
     int GetState() const { return mUnk194; }  // inlined; the name is descriptive
     int fn_8047E5D4() const { return mUnk190; }  // 0x8047E5D4
@@ -517,8 +539,8 @@ public:
     int mUnk1A8;                                 // +0x1A8: 0
     int mUnk1AC;                                 // +0x1AC
     Transition mTransition;                      // +0x1B0
-    int mUnk1BC;                                 // +0x1BC: 0
-    int mUnk1C0;                                 // +0x1C0: 0
+    Actor* mUnk1BC;                              // +0x1BC: 0, actor of the section whose actions run
+    Action* mUnk1C0;                             // +0x1C0: 0, action that stops the time (0x805501E0)
     atn::LH_Binary mFile;                        // +0x1C4
     unsigned int mFileSize;                      // +0x1CC: 0
     char* mFileBuffer;                           // +0x1D0: 0

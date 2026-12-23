@@ -2,13 +2,15 @@
 #ifndef ATN_MODELCHUNK_H
 #define ATN_MODELCHUNK_H
 
+#include <revolution/GX.h>
+
 #include "atn/NodeChunk.h"
 #include "atn/Vector3.h"
 
 namespace atn {
 
 class MaterialChunk;
-class MeshChunk;
+class VertexChunk;
 
 // One matrix of a skinned mesh made from the matrices of up to Num nodes (0x800910D4).
 template <int Num>
@@ -41,6 +43,41 @@ struct MatrixPalette {
     MatrixBlend<4>* mBlend4s;    // +0x30
 };
 
+// Vertex array for GX, sizeof 0xC. The last one of a list is 0xFF. The names are descriptive.
+struct VertexArray {
+    GXAttr mAttr;          // +0x00
+    const unsigned char* mData;  // +0x04
+    unsigned int mStride;  // +0x08
+};
+
+// Commands for the GPU. The names are descriptive.
+struct DisplayList {
+    unsigned char mUnk00[0x10];  // +0x00
+    unsigned int mSize;          // +0x10
+    unsigned char* mData;        // +0x14
+};
+
+// Part of a mesh that needs ten matrices or less. The names are descriptive.
+struct SubMeshChunk {
+    unsigned char mUnk00[0x10];  // +0x00
+    int mMatrixNo[10];           // +0x10: -1 after the last one (0x8009B9E8)
+    DisplayList* mDisplayList;   // +0x38
+};
+
+// One mesh of a model file. The names are descriptive; only the members used so far are listed.
+struct MeshChunk {
+    unsigned char mUnk00[4];        // +0x00
+    unsigned int mType;             // +0x04: from 2 on it has its own vertex arrays (0x8009D58C)
+    unsigned char mUnk08[0xC];      // +0x08
+    int mMatrixNo;                  // +0x14: -1 if the parts have their own matrices (0x8009B9E8)
+    unsigned char mUnk18[8];        // +0x18
+    int mUnk20;                     // +0x20: -1 selects the simple kind of shadow (0x8009DE60)
+    unsigned char mUnk24[0x28];     // +0x24
+    int mSubMeshNum;                // +0x4C
+    SubMeshChunk** mSubMeshes;      // +0x50
+    const VertexArray* mArrays;     // +0x54
+};
+
 // Content of a model file, returned by LH_Model. Only the members used so far are listed.
 class ModelChunk {
 public:
@@ -60,11 +97,12 @@ public:
     Vector3 mMin;                   // +0x10: bounding box
     Vector3 mMax;                   // +0x1C
     unsigned char mUnk28[4];        // +0x28
-    MeshChunk** mMeshes;            // +0x2C (0x800B4694)
+    VertexChunk** mVertices;        // +0x2C (0x800B4694)
     int mMaterialCount;             // +0x30
     MaterialChunk** mMaterials;     // +0x34: may be null
     MatrixPalette* mPalette;        // +0x38
-    unsigned char mUnk3C[8];        // +0x3C
+    unsigned char mUnk3C[4];        // +0x3C
+    MeshChunk** mMeshes;            // +0x40 (0x8009D58C)
     int mNodeCount;                 // +0x44 (0x80091CEC)
     NodeChunk** mNodes;             // +0x48: one per node (0x805686F4)
     NodeName* mNodeNames;           // +0x4C: one per node, in the order of the CRCs (0x800A09D0)

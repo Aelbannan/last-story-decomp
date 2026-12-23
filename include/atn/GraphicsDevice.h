@@ -4,6 +4,7 @@
 
 #include "Unk800C16C0.h"
 #include "atn/ModelBase.h"
+#include "atn/RenderState.h"
 #include "atn/Texture.h"
 
 #include <revolution/GX.h>
@@ -33,23 +34,6 @@ enum StateType {
     STATE_TYPE_11 = 11,
     STATE_TYPE_NUM = 12,
     STATE_TYPE_MAX = 0x7FFFFFFF
-};
-
-// Settings of the pixel engine, one member for every StateType (0x80076760). The name is descriptive.
-struct RenderState {
-    unsigned int mAlphaTest : 1;   // 0
-    unsigned int mAlphaFunc : 3;   // 1: index of a table of GXCompare values
-    unsigned int mAlphaRef : 8;    // 2
-    unsigned int mBlend : 1;       // 3
-    unsigned int mBlendSrc : 3;    // 4: index of a table of GXBlendFactor values
-    unsigned int mBlendDst : 3;    // 5
-    unsigned int mCullBack : 1;    // 6
-    unsigned int mFog : 1;         // 7: not used by 0x800761A8
-    unsigned int mDepthTest : 1;   // 8
-    unsigned int mDepthFunc : 3;   // 9
-    unsigned int mDepthWrite : 1;  // 10
-    unsigned int mUpdate : 2;      // 11: writes color (2) and alpha (1)
-    unsigned int mUnused : 4;
 };
 
 // One bit for every StateType whose value has changed. The name is descriptive.

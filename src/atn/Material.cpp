@@ -381,11 +381,10 @@ Material::Material(Shader* shader)
     mState.mAlphaFunc = GX_ALWAYS;
     mState.mAlphaRef = 0;
     SetBlend(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-    mState.mCullFront = 1;
+    mState.mCullBack = 1;
     mState.mFog = 0;
     SetDepth(1, 2, 1);
-    mState.mUnk14_26 = 1;
-    mState.mUnk14_27 = 1;
+    mState.mUpdate = 3;
     fn_80081D00();
 }
 
@@ -584,7 +583,7 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                         break;
                     case 10:
                         p = fn_8007A994(p + length, SEPARATORS, &length);
-                        SetCullFront(GetText(p, length) == "front");
+                        SetCullBack(GetText(p, length) == "front");
                         break;
                     case 11:
                         p = fn_8007A994(p + length, SEPARATORS, &length);

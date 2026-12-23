@@ -118,6 +118,18 @@ atn/ColliUtil.cpp:
 atn/ColliBase.cpp:
 	.text       start:0x80056DB8 end:0x80059660
 
+atn/ColliData.cpp:
+	.text       start:0x80059660 end:0x8005B3CC
+	.bss        start:0x807C6BC8 end:0x807C6C08
+	.sbss       start:0x8087EEA0 end:0x8087EEA8
+	.sdata2     start:0x80880980 end:0x80880998
+
+atn/Csv.cpp:
+	.text       start:0x8005B3CC end:0x8005C220
+
+unk/unk_8005C220.cpp:
+	.text       start:0x8005C220 end:0x8005C248
+
 atn/SinusCurve.cpp:
 	.text       start:0x8005C248 end:0x8005CC98
 
@@ -233,6 +245,14 @@ atn/Model.cpp:
 unk/unk_8009A5CC.cpp:
 	.text       start:0x8009A5CC end:0x8009B93C
 	.sdata2     start:0x80880C38 end:0x80880C48
+
+atn/ModelDraw.cpp:
+	.text       start:0x8009B93C end:0x8009E5A0
+	.rodata     start:0x80732638 end:0x807326B8
+	.bss        start:0x807C7270 end:0x807C73A0
+	.sdata      start:0x8087D818 end:0x8087D820
+	.sbss       start:0x8087EF28 end:0x8087EF40
+	.sdata2     start:0x80880C48 end:0x80880C78
 
 atn/ModelInstance.cpp:
 	.text       start:0x8009E5A0 end:0x8009F70C
@@ -465,14 +485,21 @@ atn/SoundManager.cpp:
 	.sbss       start:0x8087EFE8 end:0x8087EFF0
 	.sdata2     start:0x80881188 end:0x808811D8
 
-atn/TaskSetPause.cpp:
-	.text       start:0x800D246C end:0x800D2494
+unk/unk_800D1C60.cpp:
+	.text       start:0x800D1C60 end:0x800D1D3C
+	.data       start:0x807796B0 end:0x807796D0
 
-atn/TaskQuery.cpp:
-	.text       start:0x800D2860 end:0x800D2868
+atn/Task.cpp:
+	.text       start:0x800D1D3C end:0x800D5618
+	.data       start:0x807796D0 end:0x807796F0
+	.sbss       start:0x8087EFF0 end:0x8087EFF8
 
 atn/TaskBase.cpp:
-	.text       start:0x800D5618 end:0x800D56C4
+	.text       start:0x800D5618 end:0x800D5738
+	.ctors      start:0x8072D2C4 end:0x8072D2C8
+	.rodata     start:0x80734628 end:0x80734638
+	.data       start:0x807796F0 end:0x80779700
+	.bss        start:0x807C75D0 end:0x807C75E8
 
 unk/unk_800D5A3C.cpp:
 	.text       start:0x800D5A3C end:0x800D5C84
@@ -2888,8 +2915,10 @@ PopupTask.cpp:
 
 unk/unk_8054E578.cpp:
 	.text       start:0x8054E578 end:0x805510FC
+	.rodata     start:0x8075E7F8 end:0x8075E800
 	.bss        start:0x807C9140 end:0x807C9220
 	.sdata      start:0x8087E4E8 end:0x8087E670
+	.sbss       start:0x8087F8B0 end:0x8087F978
 	.sdata2     start:0x80887E20 end:0x80887E30
 
 Event/ActionActorBehavior.cpp:

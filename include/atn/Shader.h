@@ -2,6 +2,7 @@
 #ifndef ATN_SHADER_H
 #define ATN_SHADER_H
 
+#include "atn/SimpleArray.h"
 #include "std/vector.h"
 
 namespace atn {
@@ -9,6 +10,7 @@ namespace atn {
 class LH_Model;
 class Material;
 class MaterialChunk;
+class MaterialTexture;
 
 // sizeof 0x14 (allocated in 0x8008BD10). The name is in LastWorld_tools.rso.
 class Shader {
@@ -16,8 +18,17 @@ public:
     Shader(LH_Model* model, MaterialChunk* chunk);  // 0x800C41D0
     ~Shader();                                      // 0x800C49F0
 
-    MaterialChunk* mUnk00;       // +0x00
-    unsigned char mUnk04[0xC];   // +0x04
+    // Texture that the shader reads, sizeof 0xC. The names are descriptive.
+    struct Slot {
+        Slot() {}  // 0x800C442C
+
+        int mType;                  // +0x00: of the texture (MaterialTexture::mType)
+        int mMap;                   // +0x04: number of the texture in the chunk
+        MaterialTexture* mDefault;  // +0x08: used if the material has none
+    };
+
+    SimpleArray<Slot> mSlots;    // +0x00: sorted by type (0x800C4444)
+    SimpleArray<int> mSlotNo;    // +0x08: slot of each texture of the chunk
     MaterialChunk* mChunk;       // +0x10
 };
 
@@ -44,6 +55,8 @@ class Unk8087EFE0 {
 public:
     ShaderLod* fn_800C5F5C(const char* name);  // 0x800C5F5C
     ShaderLod* fn_800C5FF0(unsigned int crc);  // 0x800C5FF0
+    // 0x800C607C: material that replaces a missing one, for a negative material number.
+    Material* fn_800C607C(int materialNo);
 };
 
 }  // namespace atn

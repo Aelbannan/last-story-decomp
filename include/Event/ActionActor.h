@@ -12,48 +12,56 @@ class ActionActorPosition : public ActionProcessor, public atn::SingletonNoStati
 public:
     virtual int vfunc0(Action* action);
     virtual int vfunc1(Action* action, int mode);
+    static ActionActorPosition* instance_;
 };
 
 class ActionActorMotion : public ActionProcessor, public atn::SingletonNoStatic<ActionActorMotion> {
 public:
     virtual int vfunc0(Action* action) { return 0; }
     virtual int vfunc1(Action* action, int mode);
+    static ActionActorMotion* instance_;
 };
 
 class ActionActorFacial : public ActionProcessor, public atn::SingletonNoStatic<ActionActorFacial> {
 public:
     virtual int vfunc0(Action* action) { return 0; }
     virtual int vfunc1(Action* action, int mode);
+    static ActionActorFacial* instance_;
 };
 
 class ActionActorEyes : public ActionProcessor, public atn::SingletonNoStatic<ActionActorEyes> {
 public:
     virtual int vfunc0(Action* action);
     virtual int vfunc1(Action* action, int mode);
+    static ActionActorEyes* instance_;
 };
 
 class ActionActorPose : public ActionProcessor, public atn::SingletonNoStatic<ActionActorPose> {
 public:
     virtual int vfunc0(Action* action) { return 0; }
     virtual int vfunc1(Action* action, int mode);
+    static ActionActorPose* instance_;
 };
 
 class ActionActorHeading : public ActionProcessor, public atn::SingletonNoStatic<ActionActorHeading> {
 public:
     virtual int vfunc0(Action* action);
     virtual int vfunc1(Action* action, int mode);
+    static ActionActorHeading* instance_;
 };
 
 class ActionActorNode : public ActionProcessor, public atn::SingletonNoStatic<ActionActorNode> {
 public:
     virtual int vfunc0(Action* action);
     virtual int vfunc1(Action* action, int mode);
+    static ActionActorNode* instance_;
 };
 
 class ActionActorSetting : public ActionProcessor, public atn::SingletonNoStatic<ActionActorSetting> {
 public:
     virtual int vfunc0(Action* action);
     virtual int vfunc1(Action* action, int mode);
+    static ActionActorSetting* instance_;
 
 private:
     int fn_80557E04(int player, const char* name);
@@ -64,12 +72,14 @@ class ActionActorWind : public ActionProcessor, public atn::SingletonNoStatic<Ac
 public:
     virtual int vfunc0(Action* action) { return 0; }
     virtual int vfunc1(Action* action, int mode);
+    static ActionActorWind* instance_;
 };
 
 class ActionActorMaterial : public ActionProcessor, public atn::SingletonNoStatic<ActionActorMaterial> {
 public:
     virtual int vfunc0(Action* action);
     virtual int vfunc1(Action* action, int mode);
+    static ActionActorMaterial* instance_;
 };
 
 }  // namespace Event

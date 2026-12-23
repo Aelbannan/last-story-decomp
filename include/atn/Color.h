@@ -49,6 +49,8 @@ public:
     Color operator+(const Color& other) const { return Color(r + other.r, g + other.g, b + other.b, a + other.a); }
     Color operator-(const Color& other) const { return Color(r - other.r, g - other.g, b - other.b, a - other.a); }
     Color operator*(float scale) const { return Color(r * scale, g * scale, b * scale, a * scale); }
+    // 0x8009BF3C has it as paired singles, together with ToGXColor.
+    Color operator*(const Color& other) const { return Color(r * other.r, g * other.g, b * other.b, a * other.a); }
     // 0xAARRGGBB, each component rounded and clamped. Inlined in 0x80184188 and 0x80185B2C; the names are descriptive.
     unsigned int ToArgb() const {
         unsigned int red = ToByte(r);

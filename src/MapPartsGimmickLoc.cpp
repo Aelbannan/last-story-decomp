@@ -26,8 +26,6 @@ void fn_804714B0(int* file, char* buffer, unsigned int size, boost::function<voi
                  int flags);
 
 // Both work on all children of the task: show them again, and hide them.
-void fn_800D4DB8(atn::Task* task);
-void fn_800D4558(atn::Task* task);
 }
 
 MapPartsGimmickLoc* MapPartsGimmickLoc::SetTask(atn::Task* parent, int type, atn::CsvTab& csv) {
@@ -429,10 +427,10 @@ void MapPartsGimmickLoc::Slot9(unsigned int nameCrc, int visible) {
         mVisible = visible != 0;
         if (mVisible) {
             Start();
-            fn_800D4DB8(this);
+            fn_800D4DB8();
         } else {
             Stop();
-            fn_800D4558(this);
+            fn_800D4558();
         }
     }
 }

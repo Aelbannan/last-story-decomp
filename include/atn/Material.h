@@ -7,6 +7,7 @@
 #include <revolution/GX.h>
 
 #include "atn/MindowsFolder.h"
+#include "atn/RenderState.h"
 #include "atn/SimpleString.h"
 #include "atn/Texture.h"
 #include "atn/Vector3.h"
@@ -66,6 +67,15 @@ struct TEVStage {
 // descriptive; only the members used so far are listed.
 class MaterialChunk {
 public:
+    // Arguments of GXSetChanCtrl.
+    struct Channel {
+        GXChannelID mChannel;     // +0x00
+        int mIsLit;              // +0x04
+        unsigned char mUnk08[8];  // +0x08
+        int mDiffuse;            // +0x10: GXDiffuseFn
+        int mAttenuation;        // +0x14: 0 if the light does not attenuate
+    };
+
     struct Sampler {
         unsigned char mUnk00[0x1C];  // +0x00
         int mWrapS;                  // +0x1C
@@ -117,20 +127,24 @@ public:
 
     unsigned char mUnk000[0x10];   // +0x000
     const char* mName;             // +0x010
-    unsigned char mUnk014[0x4C];   // +0x014
+    unsigned char mUnk014[0xC];    // +0x014
+    GXColor mAmbColor;             // +0x020: of the second channel (0x8009BF3C)
+    unsigned char mUnk024[0x30];   // +0x024
+    GXColor mUnk054;               // +0x054: first constant color, r and g come from the material (0x8009BF3C)
+    unsigned char mUnk058[8];      // +0x058
     GXColor mKonstColor;           // +0x060
     unsigned char mUnk064[0x10];   // +0x064
     int mUnk074;                   // +0x074
     unsigned char mUnk078[8];      // +0x078
     int mChannelNum;               // +0x080: twice the number that GX gets
-    unsigned char mUnk084[0x60];   // +0x084
+    Channel mChannels[4];          // +0x084 (0x8009C508)
     int mTexMapNum;                // +0x0E4
     Sampler** mSamplers;           // +0x0E8: one per texture
     int mTexCoordNum;              // +0x0EC
     TexCoordGen** mTexCoordGens;   // +0x0F0
     unsigned char mUnk0F4[4];      // +0x0F4
     TexMatrix** mTexMatrices;      // +0x0F8: one per texture
-    unsigned char mUnk0FC[4];      // +0x0FC
+    int mIndMatrixNum;             // +0x0FC (0x8009C84C)
     IndMatrix mIndMatrices[3];     // +0x100
     int mIndCount;                 // +0x13C
     IndStage mIndStages[4];        // +0x140
@@ -209,10 +223,12 @@ public:
 
     float GetScaleX() const { return mMatrix != 0 ? mMatrix->mScaleX : SCALE_X; }
     float GetScaleY() const { return mMatrix != 0 ? mMatrix->mScaleY : SCALE_Y; }
+    float GetRotate() const { return mMatrix != 0 ? mMatrix->mRotate : ROTATE; }
     float GetTransX() const { return mMatrix != 0 ? mMatrix->mTransX : TRANS_X; }
     float GetTransY() const { return mMatrix != 0 ? mMatrix->mTransY : TRANS_Y; }
     float GetIndScaleX() const { return mIndMatrix != 0 ? mIndMatrix->mScaleX : SCALE_X; }
     float GetIndScaleY() const { return mIndMatrix != 0 ? mIndMatrix->mScaleY : SCALE_Y; }
+    float GetIndRotate() const { return mIndMatrix != 0 ? mIndMatrix->mRotate : ROTATE; }
     float GetIndTransX() const { return mIndMatrix != 0 ? mIndMatrix->mTransX : TRANS_X; }
     float GetIndTransY() const { return mIndMatrix != 0 ? mIndMatrix->mTransY : TRANS_Y; }
 
@@ -342,24 +358,6 @@ inline GXColor ToGXColor(const Color& color) {
 // member names are descriptive.
 class Material {
 public:
-    // Settings of the pixel engine. The name is descriptive.
-    struct State {
-        unsigned int mAlphaTest : 1;
-        unsigned int mAlphaFunc : 3;
-        unsigned int mAlphaRef : 8;
-        unsigned int mBlend : 1;
-        unsigned int mBlendSrc : 3;
-        unsigned int mBlendDst : 3;
-        unsigned int mCullFront : 1;
-        unsigned int mFog : 1;
-        unsigned int mDepthTest : 1;
-        unsigned int mDepthFunc : 3;
-        unsigned int mDepthWrite : 1;
-        unsigned int mUnk14_26 : 1;
-        unsigned int mUnk14_27 : 1;
-        unsigned int mUnk14_28 : 4;
-    };
-
     explicit Material(Shader* shader);  // 0x8007C144
     ~Material();                                // 0x8007C3F8
 
@@ -419,7 +417,7 @@ private:
         mState.mBlendSrc = src;
         mState.mBlendDst = dst;
     }
-    void SetCullFront(int cull) { mState.mCullFront = cull != 0; }
+    void SetCullBack(int cull) { mState.mCullBack = cull != 0; }
     void SetDepth(int test, int func, int write) {
         mState.mDepthTest = test;
         mState.mDepthFunc = func;
@@ -432,7 +430,7 @@ public:
     Shader* mShader;              // +0x08
     MaterialTexture* mTextures;   // +0x0C: owned, sorted by type
     MaterialAnimation* mAnimations;  // +0x10: owned
-    State mState;                 // +0x14
+    RenderState mState;             // +0x14
     GXColor mUnk18;               // +0x18
     GXColor mUnk1C;               // +0x1C, third color of 0x80094958
     GXColor mUnk20;               // +0x20, second color of 0x80094958

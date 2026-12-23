@@ -14,6 +14,7 @@
 #include "EnemyManager.h"
 #include "EnvSeManager.h"
 #include "Event/Action.h"
+#include "Event/ActionProcessor.h"
 #include "Event/PostSequence.h"
 #include "Event/Sequence.h"
 #include "Event/SequenceRoot.h"
@@ -76,12 +77,9 @@ struct LightList {
 extern "C" {
 EventTable* fn_8020F130();
 EventTableEntry* fn_8020F71C(EventTable* table, int id);
-void fn_8054E578();
-void fn_8054F384();
 void fn_8010D98C();
 void fn_8059C330(SkillEffectManager* manager, int);
 void fn_8007A154(LightList* list, int index);
-void fn_8054FAD8(Event::Sequence* sequence);
 extern const atn::Vector2 lbl_807C7028;  // (0, 0)
 extern LightList* lbl_8087EEF8;
 int fn_8006A204(atn::FadeCapture* fade);
@@ -98,10 +96,6 @@ void fn_80549F18(PlayerManager* manager, int type);
 Event::Cut* fn_8047B768(const Event::Sequence* sequence, const Event::Cut* cut);  // the cut after it
 int fn_8047BBBC(const Event::Sequence* sequence, const Event::Cut* cut);          // its length in frames
 Event::Action* fn_8047BFF4(Event::Sequence* sequence);                            // its first ActionMultiAudio
-void fn_8054F9E0(Event::Sequence* sequence);
-void fn_8054FB14(Event::Sequence* sequence, int);
-void fn_8054FBCC(Event::Sequence* sequence);
-void fn_80550CE4(Event::Sequence* sequence);
 void fn_80576034(Event::Sequence* sequence, const char* fileName, int);
 }
 
@@ -430,7 +424,7 @@ int Manager::Play(int id, atn::Vector3 position, float rotation, int arg4) {
     }
     sequence->SetCurrentCut(sequence->GetCutIndex(sequence->FindCut(sequence->mUnk94)));
     sequence->mUnk1AC = arg4;
-    fn_8054F9E0(sequence);
+    sequence->fn_8054F9E0();
     for (atn::static_deque<Request23B8, 8>::iterator it = mUnk23B8.begin(); it != mUnk23B8.end(); ++it) {
         if (id == it->mId) {
             mUnk23B8.erase(it);
@@ -478,7 +472,7 @@ int Manager::Stop(int id, int skip) {
             mUnk2380 = id;
         }
     }
-    fn_8054FB14(sequence, skip);
+    sequence->fn_8054FB14(skip);
     sequence->LoopExecute();
     sequence->fn_80540668(skip);
     return 1;
@@ -546,7 +540,7 @@ int Manager::fn_8047F580() {
             }
             mMultiAudio.Stop(60);
             mMultiAudio.mUnk08.Release();
-            fn_8054FBCC(sequence);
+            sequence->fn_8054FBCC();
             sequence->fn_805406A4();
             if (sequence == mSequence) {
                 mSequence = 0;
@@ -645,7 +639,7 @@ void Manager::fn_8047F8C0(int pause) {
 void Manager::fn_8047F91C() {
     Sequence* sequence = mSequence;
     if (sequence != 0) {
-        fn_80550CE4(sequence);
+        sequence->fn_80550CE4();
         Stop(sequence->mUnk190, 0);
         sequence->SetState(14);
         fn_8048EC7C();
@@ -1676,7 +1670,7 @@ void PostSequence::LoopExecute() {
             Manager::s_Instance->mCameras[i].fn_801162A4(i == Manager::s_Instance->mActiveCamera);
         }
         if (sequence->mUnk98Bit29 == 1) {
-            fn_8054FAD8(sequence);
+            sequence->fn_8054FAD8();
             sequence->mUnk98Bit29 = 0;
         }
     }

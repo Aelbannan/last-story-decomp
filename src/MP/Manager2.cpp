@@ -67,6 +67,7 @@
 #include "atn/SE.h"
 #include "atn/SoundManager.h"
 #include "atn/StringUtil.h"
+#include "atn/Unk8087EEA8.h"
 #include "atn/WiiPad.h"
 #include "boost/array.h"
 #include "db/EquipParam.h"
@@ -77,10 +78,6 @@
 #include "gmk/Item.h"
 #include "std/ios_base/Init.h"
 
-
-namespace atn {
-class Unk8087EEA8;  // class of the singleton lbl_8087EEA8, name unknown
-}
 
 namespace MP {
 
@@ -119,7 +116,6 @@ void fn_8050E098(MP::PacketPackMP* pack, int target, int messageId, const atn::n
                  int reliable);
 void fn_8050DDE0(MP::PacketPackMP* pack, int target, int);
 void fn_8050DE38(MP::PacketPackMP* pack);
-int fn_8005C220(atn::Unk8087EEA8* device, int a, int b);
 
 char* fn_800DC97C(int value, char* text, int base);
 int fn_806ABE70(const char* text);  // sets the own status text that the friends see
@@ -190,7 +186,6 @@ int fn_804F7EF4(atn::net::UserData* list, int size);
 int fn_804F7F1C();
 int fn_804F7F38();
 
-extern atn::Unk8087EEA8* lbl_8087EEA8;
 extern atn::Task* lbl_8087F5B0;  // another menu, class unknown
 extern const char* const lbl_80887594;  // names of the tables
 extern const char* const lbl_80887598;
@@ -598,7 +593,7 @@ bool fn_804D00DC(unsigned short key) {
 
 int fn_804D0140(int button) {
     if (lbl_8087EEA8 != 0) {
-        return fn_8005C220(lbl_8087EEA8, 0, button);
+        return lbl_8087EEA8->fn_8005C220(0, button);
     }
     return 0;
 }

@@ -12,6 +12,7 @@
 #include "atn/Matrix4x4.h"
 #include "atn/MatrixUtil.h"
 #include "atn/MemoryManager.h"
+#include "atn/ModelDraw.h"
 #include "atn/RenderConfig.h"
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
@@ -35,9 +36,6 @@ void fn_800D5C84(atn::Matrix3x4& matrix, float scaleX, float scaleY, float sine,
 // 0x800D5E18: the same as C_MTXLightOrtho.
 void fn_800D5E18(atn::Matrix3x4& matrix, float top, float bottom, float left, float right, float scaleS, float scaleT,
                  float transS, float transT);
-// 0x8009BF3C: sets the color channels.
-void fn_8009BF3C(const atn::Material* material, const atn::RenderElement::Mesh* mesh, atn::Scene* scene,
-                 const atn::Color& color);
 // 0x80079994: makes the light object of GX.
 void fn_80079994(const atn::Light* light, GXLightObj* object, const atn::Matrix3x4& view);
 }

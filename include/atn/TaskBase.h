@@ -3,30 +3,29 @@
 
 namespace atn {
 
-class Task;
+// Counters of all tasks (0x807C75D8); the names are descriptive.
+struct TaskInfo {
+    unsigned long long mCount;   // +0x00, number of living tasks (0x800D1D94, 0x800D1E9C)
+    unsigned long long mLastId;  // +0x08, last number given to TaskBase::mId (0x800D5618)
+};
+
+extern TaskInfo gTaskInfo;
 
 // sizeof 0x18 (constructor 0x800D5618, destructor 0x800D5670).
-// Base class of atn::Task and 280+ RTTI task/entity classes.
-// Vtable has 5 slots (verified from build/SLSEXJ/rtti.json + LastWorld_tools.rso):
-//   slot 0: virtual ~TaskBase()
-//   slot 1: virtual bool Query()
-//   slot 2: virtual void LoopExecute()
-//   slot 3: virtual void Draw()
-//   slot 4: virtual void DeleteCallBack(Task* task)
+// Base class of atn::Task. The vtable at 0x807796F0 has the destructor only; Query() and the
+// others start with atn::Task (0x807796D0).
 class TaskBase {
 public:
-    TaskBase();
+    explicit TaskBase(int a);  // not used; atn::Task gives 0 (0x800D1D54)
     virtual ~TaskBase();
-    virtual bool Query();
-    virtual void LoopExecute();
-    virtual void Draw();
-    virtual void DeleteCallBack(Task* task);
+    // 1 if the reference is not null and points to a living task (see mKey). The name is unknown.
+    static int fn_800D56C4(const TaskBase* task);
 
 protected:
     // +0x04 is alignment padding for the 64-bit members; nothing writes it.
     // A task reference is valid (0x800D56C4) when mKey matches the global key at
     // 0x807C75D0 and mId is not zero. The destructor clears both.
-    unsigned long long mKey;  // +0x08, copy of the global key
+    unsigned long long mKey;  // +0x08, copy of the global key, "XTASKTAG"
     unsigned long long mId;   // +0x10, unique number from the counter at 0x807C75E0
 };
 

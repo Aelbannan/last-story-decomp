@@ -27,8 +27,8 @@ struct VertexLayout {
     const VertexFormat* mPosition;  // +0x1C
 };
 
-// Element of ModelChunk::mMeshes.
-class MeshChunk {
+// Vertices of a mesh, element of ModelChunk::mVertices.
+class VertexChunk {
 public:
     unsigned char mUnk00[0x14];       // +0x00
     const VertexLayout* mLayout;      // +0x14

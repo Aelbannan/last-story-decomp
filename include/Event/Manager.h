@@ -274,6 +274,18 @@ public:
     }
 
     void SetUnk004C(atn::Vector3 center) { mUnk004C = center; }  // inlined in 0x8055E720
+    // The next two are inlined in 0x8054FBE4, the names are descriptive.
+    void ClearCommands() { mUnk00B8.clear(); }
+    void ResumeMultiAudio() {
+        if (strlen(mUnk1F38.c_str()) != 0) {
+            if (mUnk1F5C != 0) {
+                mUnk1F5C = 0;
+            } else if ((s_Instance->mUnk1F1C & 0x80000000) == 0x80000000) {
+                fn_80488D6C();
+            }
+        }
+    }
+
     bool IsMovieWaiting() const { return mUnk1F6C > 0.0f; }
     bool IsMultiAudioLoading() { return mUnk1F34 != 0 && mMultiAudio.fn_8004B0E4(); }
 

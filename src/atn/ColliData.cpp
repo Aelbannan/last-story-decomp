@@ -1,0 +1,566 @@
+#include "atn/ColliData.h"
+
+#include "atn/ColliUtil.h"
+#include "atn/MatrixUtil.h"
+
+// The tests of a sphere, a segment and a capsule against the data of ColliObject (a tree of nodes with meshes) and
+// ColliTree (an octree). ColliBase.cpp calls them. The name of the file is descriptive.
+namespace atn {
+
+int fn_80059660(ColliEntry* entry, int count, const Sphere& query, ColliMesh* mesh, const Matrix3x4& matrix,
+                const Sphere& bound, unsigned int mask, int attribute, float scale) {
+    if (mesh->mTriangles == 0) {
+        return fn_800523A0(entry, query, bound) != 0;
+    }
+    if (!fn_80051A88(query, bound)) {
+        return 0;
+    }
+    int hits = 0;
+    for (unsigned int i = 0; i < mesh->mTriangleNum; i++) {
+        const ColliMeshTriangle* triangle = &mesh->mTriangles[i];
+        ColliTransform* transform = triangle->mTransform;
+        if (mask & transform->mField04) {
+            continue;
+        }
+        if (attribute >= 0 && attribute != transform->mField00) {
+            continue;
+        }
+        if (fn_8005339C(entry, query, *triangle, matrix, scale)) {
+            entry->mTransform = transform;
+            entry->mUnk40 = triangle;
+            hits++;
+            if (hits >= count) {
+                return hits;
+            }
+            entry++;
+        }
+    }
+    return hits;
+}
+
+// Moves the triangle by the matrix, which scales it too. Inlined below, the name is descriptive.
+static inline const ColliTriangle& TransformTriangle(const ColliTriangle& triangle, const Matrix3x4& matrix,
+                                                     float scale) {
+    static ColliTriangle result;
+    result.mVertex[0] = triangle.mVertex[0] * matrix;
+    result.mVertex[1] = triangle.mVertex[1] * matrix;
+    result.mVertex[2] = triangle.mVertex[2] * matrix;
+    result.mCenter = triangle.mCenter * matrix;
+    Vector3 normal = triangle.mNormal * GetRotationMatrix(matrix);
+    normal.fn_800F7FF0();
+    result.mNormal = normal;
+    result.mRadius = triangle.mRadius * scale;
+    return result;
+}
+
+int fn_80059784(ColliEntry* entry, int count, const ColliSegment& query, ColliMesh* mesh, const Matrix3x4& matrix,
+                const Sphere& bound, unsigned int mask, int attribute, float scale) {
+    if (mesh->mTriangles == 0) {
+        return fn_8005361C(entry, query, bound) != 0;
+    }
+    if (!fn_80051B70(query, bound)) {
+        return 0;
+    }
+    int hits = 0;
+    for (unsigned int i = 0; i < mesh->mTriangleNum; i++) {
+        const ColliTriangle& triangle = TransformTriangle(mesh->mTriangles[i], matrix, scale);
+        ColliTransform* transform = mesh->mTriangles[i].mTransform;
+        if (mask & transform->mField04) {
+            continue;
+        }
+        if (attribute >= 0 && attribute != transform->mField00) {
+            continue;
+        }
+        if (fn_80054038(entry, query, triangle)) {
+            entry->mTransform = transform;
+            hits++;
+            if (hits >= count) {
+                return hits;
+            }
+            entry++;
+        }
+    }
+    return hits;
+}
+
+int fn_80059A40(ColliEntry* entry, int count, const ColliCapsuleShape& query, ColliMesh* mesh, const Matrix3x4& matrix,
+                const Sphere& bound, unsigned int mask, int attribute, float scale) {
+    if (mesh->mTriangles == 0) {
+        return fn_800551BC(entry, query, bound) != 0;
+    }
+    if (!fn_80051C10(query, bound)) {
+        return 0;
+    }
+    int hits = 0;
+    for (unsigned int i = 0; i < mesh->mTriangleNum; i++) {
+        const ColliMeshTriangle* triangle = &mesh->mTriangles[i];
+        ColliTransform* transform = triangle->mTransform;
+        if (mask & transform->mField04) {
+            continue;
+        }
+        if (attribute >= 0 && attribute != transform->mField00) {
+            continue;
+        }
+        if (fn_80056AE8(entry, query, *triangle, matrix, scale)) {
+            entry->mTransform = transform;
+            hits++;
+            if (hits >= count) {
+                return hits;
+            }
+            entry++;
+        }
+    }
+    return hits;
+}
+
+// Moves the sphere of the mesh into the world. Inlined below, the name is descriptive.
+static inline int CollideMesh(ColliEntry* entry, int count, const Sphere& query, ColliMesh* mesh, const Matrix3x4& matrix,
+                              float scale, unsigned int mask, int attribute) {
+    Sphere bound;
+    Vector3 center;
+    center.x = mesh->mCenter.x;
+    center.y = mesh->mCenter.y;
+    center.z = mesh->mCenter.z;
+    center.fn_80011410(matrix);
+    bound.mCenter = center;
+    bound.mRadius = mesh->mRadius * scale;
+    return fn_80059660(entry, count, query, mesh, matrix, bound, mask, attribute, scale);
+}
+
+int fn_80059B5C(ColliEntry* entry, int count, const Sphere& query, ColliObjectData* data,
+                const Matrix3x4& matrix, unsigned int mask, int attribute) {
+    if (data == 0) {
+        return 0;
+    }
+    return fn_80059BAC(entry, count, query, data->mNodes, matrix, Vector3(1.0f, 1.0f, 1.0f), mask, attribute);
+}
+
+int fn_80059BAC(ColliEntry* entry, int count, const Sphere& query, const ColliNode* node, const Matrix3x4& matrix,
+                const Vector3& scale, unsigned int mask, int attribute) {
+    int hits = 0;
+    for (; node != 0; node = node->mNext) {
+        if (hits >= count) {
+            return hits;
+        }
+        Vector3 nodeScale = scale;
+        Matrix3x4 nodeMatrix = matrix;
+        if (node->mFlags & ColliNode::FLAG_TRANSLATE) {
+            nodeMatrix.Translate(node->mTranslation.x, node->mTranslation.y, node->mTranslation.z);
+        }
+        if (node->mFlags & ColliNode::FLAG_ROTATE) {
+            nodeMatrix.fn_801496A8(node->mRotation.x, node->mRotation.y, node->mRotation.z);
+        }
+        if (node->mFlags & ColliNode::FLAG_SCALE) {
+            nodeMatrix.Scale(node->mScale.x, node->mScale.y, node->mScale.z);
+            nodeScale *= node->mScale;
+        }
+        if (node->mMesh != 0) {
+            // The length of (1, 1, 1) is the square root of 3; the sphere is a little larger than needed.
+            float size = 1.01f * (0.57735027f * nodeScale.fn_8000D3A4());
+            int num = CollideMesh(entry, count - hits, query, node->mMesh, nodeMatrix, size, mask, attribute);
+            hits += num;
+            if (hits >= count) {
+                return hits;
+            }
+            entry += num;
+        }
+        if (node->mChild != 0) {
+            int num = fn_80059BAC(entry, count - hits, query, node->mChild, nodeMatrix, nodeScale, mask, attribute);
+            hits += num;
+            if (hits >= count) {
+                return hits;
+            }
+            entry += num;
+        }
+    }
+    return hits;
+}
+
+static inline int CollideMesh(ColliEntry* entry, int count, const ColliSegment& query, ColliMesh* mesh, const Matrix3x4& matrix,
+                              float scale, unsigned int mask, int attribute) {
+    Sphere bound;
+    Vector3 center;
+    center.x = mesh->mCenter.x;
+    center.y = mesh->mCenter.y;
+    center.z = mesh->mCenter.z;
+    center.fn_80011410(matrix);
+    bound.mCenter = center;
+    bound.mRadius = mesh->mRadius * scale;
+    return fn_80059784(entry, count, query, mesh, matrix, bound, mask, attribute, scale);
+}
+
+int fn_8005A084(ColliEntry* entry, int count, const ColliSegment& query, ColliObjectData* data,
+                const Matrix3x4& matrix, unsigned int mask, int attribute) {
+    if (data == 0) {
+        return 0;
+    }
+    return fn_8005A0D4(entry, count, query, data->mNodes, matrix, Vector3(1.0f, 1.0f, 1.0f), mask, attribute);
+}
+
+int fn_8005A0D4(ColliEntry* entry, int count, const ColliSegment& query, const ColliNode* node, const Matrix3x4& matrix,
+                const Vector3& scale, unsigned int mask, int attribute) {
+    int hits = 0;
+    for (; node != 0; node = node->mNext) {
+        if (hits >= count) {
+            return hits;
+        }
+        Vector3 nodeScale = scale;
+        Matrix3x4 nodeMatrix = matrix;
+        if (node->mFlags & ColliNode::FLAG_TRANSLATE) {
+            nodeMatrix.Translate(node->mTranslation.x, node->mTranslation.y, node->mTranslation.z);
+        }
+        if (node->mFlags & ColliNode::FLAG_ROTATE) {
+            nodeMatrix.fn_801496A8(node->mRotation.x, node->mRotation.y, node->mRotation.z);
+        }
+        if (node->mFlags & ColliNode::FLAG_SCALE) {
+            nodeMatrix.Scale(node->mScale.x, node->mScale.y, node->mScale.z);
+            nodeScale *= node->mScale;
+        }
+        if (node->mMesh != 0) {
+            // The length of (1, 1, 1) is the square root of 3; the sphere is a little larger than needed.
+            float size = 1.01f * (0.57735027f * nodeScale.fn_8000D3A4());
+            int num = CollideMesh(entry, count - hits, query, node->mMesh, nodeMatrix, size, mask, attribute);
+            hits += num;
+            if (hits >= count) {
+                return hits;
+            }
+            entry += num;
+        }
+        if (node->mChild != 0) {
+            int num = fn_8005A0D4(entry, count - hits, query, node->mChild, nodeMatrix, nodeScale, mask, attribute);
+            hits += num;
+            if (hits >= count) {
+                return hits;
+            }
+            entry += num;
+        }
+    }
+    return hits;
+}
+
+static inline int CollideMesh(ColliEntry* entry, int count, const ColliCapsuleShape& query, ColliMesh* mesh, const Matrix3x4& matrix,
+                              float scale, unsigned int mask, int attribute) {
+    Sphere bound;
+    Vector3 center;
+    center.x = mesh->mCenter.x;
+    center.y = mesh->mCenter.y;
+    center.z = mesh->mCenter.z;
+    center.fn_80011410(matrix);
+    bound.mCenter = center;
+    bound.mRadius = mesh->mRadius * scale;
+    return fn_80059A40(entry, count, query, mesh, matrix, bound, mask, attribute, scale);
+}
+
+int fn_8005A5AC(ColliEntry* entry, int count, const ColliCapsuleShape& query, ColliObjectData* data,
+                const Matrix3x4& matrix, unsigned int mask, int attribute) {
+    if (data == 0) {
+        return 0;
+    }
+    return fn_8005A5FC(entry, count, query, data->mNodes, matrix, Vector3(1.0f, 1.0f, 1.0f), mask, attribute);
+}
+
+int fn_8005A5FC(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliNode* node, const Matrix3x4& matrix,
+                const Vector3& scale, unsigned int mask, int attribute) {
+    int hits = 0;
+    for (; node != 0; node = node->mNext) {
+        if (hits >= count) {
+            return hits;
+        }
+        Vector3 nodeScale = scale;
+        Matrix3x4 nodeMatrix = matrix;
+        if (node->mFlags & ColliNode::FLAG_TRANSLATE) {
+            nodeMatrix.Translate(node->mTranslation.x, node->mTranslation.y, node->mTranslation.z);
+        }
+        if (node->mFlags & ColliNode::FLAG_ROTATE) {
+            nodeMatrix.fn_801496A8(node->mRotation.x, node->mRotation.y, node->mRotation.z);
+        }
+        if (node->mFlags & ColliNode::FLAG_SCALE) {
+            nodeMatrix.Scale(node->mScale.x, node->mScale.y, node->mScale.z);
+            nodeScale *= node->mScale;
+        }
+        if (node->mMesh != 0) {
+            // The length of (1, 1, 1) is the square root of 3; the sphere is a little larger than needed.
+            float size = 1.01f * (0.57735027f * nodeScale.fn_8000D3A4());
+            int num = CollideMesh(entry, count - hits, query, node->mMesh, nodeMatrix, size, mask, attribute);
+            hits += num;
+            if (hits >= count) {
+                return hits;
+            }
+            entry += num;
+        }
+        if (node->mChild != 0) {
+            int num = fn_8005A5FC(entry, count - hits, query, node->mChild, nodeMatrix, nodeScale, mask, attribute);
+            hits += num;
+            if (hits >= count) {
+                return hits;
+            }
+            entry += num;
+        }
+    }
+    return hits;
+}
+
+// Does the box of the node touch the shape, or the range between two heights. Inlined below, names descriptive.
+static inline bool IsInBox(const ColliTreeNode* node, const Sphere& query) {
+    if (node->mMin.x > query.mCenter.x + query.mRadius) {
+        return false;
+    }
+    if (node->mMin.y > query.mCenter.y + query.mRadius) {
+        return false;
+    }
+    if (node->mMin.z > query.mCenter.z + query.mRadius) {
+        return false;
+    }
+    if (node->mMax.x < query.mCenter.x - query.mRadius) {
+        return false;
+    }
+    if (node->mMax.y < query.mCenter.y - query.mRadius) {
+        return false;
+    }
+    if (node->mMax.z < query.mCenter.z - query.mRadius) {
+        return false;
+    }
+    return true;
+}
+
+static inline bool IsInRangeZ(float min, float max, const Sphere& query) {
+    float z = query.mCenter.z;
+    float radius = query.mRadius;
+    if (min > z + radius) {
+        return false;
+    }
+    if (max < z - radius) {
+        return false;
+    }
+    return true;
+}
+
+int fn_8005AAD4(ColliEntry* entry, int count, const Sphere& query, const ColliTreeData* data,
+                unsigned int mask, int attribute) {
+    return fn_8005AADC(entry, count, query, data->mRoot, mask, attribute);
+}
+
+int fn_8005AADC(ColliEntry* entry, int count, const Sphere& query, const ColliTreeNode* node, unsigned int mask,
+                int attribute) {
+    int hits = 0;
+    if (IsInBox(node, query)) {
+        ColliTreeItem** items = node->mItems;
+        for (int i = 0; i < node->mItemNum; i++) {
+            ColliTreeItem* item = items[i];
+            if (hits >= count) {
+                return hits;
+            }
+            ColliTransform* transform = item->mTransform;
+            if (mask & transform->mField04) {
+                continue;
+            }
+            if (attribute >= 0 && attribute != transform->mField00) {
+                continue;
+            }
+            if (fn_80053254(entry, query, item->mTriangle)) {
+                entry->mTransform = transform;
+                entry->mUnk40 = &item->mTriangle;
+                hits++;
+                if (hits >= count) {
+                    return hits;
+                }
+                entry++;
+            }
+        }
+        float middle = 0.5f * (node->mMin.z + node->mMax.z);
+        int i = 0;
+        if (!IsInRangeZ(node->mMin.z, middle, query)) {
+            i = 4;
+        }
+        for (; i < 8; i++) {
+            if (node->mChildren[i] != 0) {
+                int num = fn_8005AADC(entry, count - hits, query, node->mChildren[i], mask, attribute);
+                hits += num;
+                if (hits >= count) {
+                    return hits;
+                }
+                entry += num;
+            }
+            if (i == 3 && !IsInRangeZ(middle, node->mMax.z, query)) {
+                break;
+            }
+        }
+    }
+    return hits;
+}
+
+static inline bool IsInBox(const ColliTreeNode* node, const ColliSegment& query) {
+    if (node->mMin.x > query.mStart.x && node->mMin.x > query.mEnd.x) {
+        return false;
+    }
+    if (node->mMin.y > query.mStart.y && node->mMin.y > query.mEnd.y) {
+        return false;
+    }
+    if (node->mMin.z > query.mStart.z && node->mMin.z > query.mEnd.z) {
+        return false;
+    }
+    if (node->mMax.x < query.mStart.x && node->mMax.x < query.mEnd.x) {
+        return false;
+    }
+    if (node->mMax.y < query.mStart.y && node->mMax.y < query.mEnd.y) {
+        return false;
+    }
+    if (node->mMax.z < query.mStart.z && node->mMax.z < query.mEnd.z) {
+        return false;
+    }
+    return true;
+}
+
+static inline bool IsInRangeZ(float min, float max, const ColliSegment& query) {
+    float end = query.mEnd.z;
+    float start = query.mStart.z;
+    if (min > start && min > end) {
+        return false;
+    }
+    if (max < start && max < end) {
+        return false;
+    }
+    return true;
+}
+
+int fn_8005AD74(ColliEntry* entry, int count, const ColliSegment& query, const ColliTreeData* data,
+                unsigned int mask, int attribute) {
+    return fn_8005AD7C(entry, count, query, data->mRoot, mask, attribute);
+}
+
+int fn_8005AD7C(ColliEntry* entry, int count, const ColliSegment& query, const ColliTreeNode* node, unsigned int mask,
+                int attribute) {
+    int hits = 0;
+    if (IsInBox(node, query)) {
+        ColliTreeItem** items = node->mItems;
+        for (int i = 0; i < node->mItemNum; i++) {
+            ColliTreeItem* item = items[i];
+            if (hits >= count) {
+                return hits;
+            }
+            ColliTransform* transform = item->mTransform;
+            if (mask & transform->mField04) {
+                continue;
+            }
+            if (attribute >= 0 && attribute != transform->mField00) {
+                continue;
+            }
+            if (fn_80054038(entry, query, item->mTriangle)) {
+                entry->mTransform = transform;
+                entry->mUnk40 = &item->mTriangle;
+                hits++;
+                if (hits >= count) {
+                    return hits;
+                }
+                entry++;
+            }
+        }
+        float middle = 0.5f * (node->mMin.z + node->mMax.z);
+        int i = 0;
+        if (!IsInRangeZ(node->mMin.z, middle, query)) {
+            i = 4;
+        }
+        for (; i < 8; i++) {
+            if (node->mChildren[i] != 0) {
+                int num = fn_8005AD7C(entry, count - hits, query, node->mChildren[i], mask, attribute);
+                hits += num;
+                if (hits >= count) {
+                    return hits;
+                }
+                entry += num;
+            }
+            if (i == 3 && !IsInRangeZ(middle, node->mMax.z, query)) {
+                break;
+            }
+        }
+    }
+    return hits;
+}
+
+static inline bool IsInBox(const ColliTreeNode* node, const ColliCapsuleShape& query) {
+    if (node->mMin.x > query.mStart.x + query.mRadius && node->mMin.x > query.mEnd.x + query.mRadius) {
+        return false;
+    }
+    if (node->mMin.y > query.mStart.y + query.mRadius && node->mMin.y > query.mEnd.y + query.mRadius) {
+        return false;
+    }
+    if (node->mMin.z > query.mStart.z + query.mRadius && node->mMin.z > query.mEnd.z + query.mRadius) {
+        return false;
+    }
+    if (node->mMax.x < query.mStart.x - query.mRadius && node->mMax.x < query.mEnd.x - query.mRadius) {
+        return false;
+    }
+    if (node->mMax.y < query.mStart.y - query.mRadius && node->mMax.y < query.mEnd.y - query.mRadius) {
+        return false;
+    }
+    if (node->mMax.z < query.mStart.z - query.mRadius && node->mMax.z < query.mEnd.z - query.mRadius) {
+        return false;
+    }
+    return true;
+}
+
+static inline bool IsInRangeZ(float min, float max, const ColliCapsuleShape& query) {
+    if (min > query.mStart.z + query.mRadius && min > query.mEnd.z + query.mRadius) {
+        return false;
+    }
+    if (max < query.mStart.z - query.mRadius && max < query.mEnd.z - query.mRadius) {
+        return false;
+    }
+    return true;
+}
+
+int fn_8005B05C(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliTreeData* data,
+                unsigned int mask, int attribute) {
+    return fn_8005B064(entry, count, query, data->mRoot, mask, attribute);
+}
+
+int fn_8005B064(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliTreeNode* node, unsigned int mask,
+                int attribute) {
+    int hits = 0;
+    if (IsInBox(node, query)) {
+        ColliTreeItem** items = node->mItems;
+        for (int i = 0; i < node->mItemNum; i++) {
+            ColliTreeItem* item = items[i];
+            if (hits >= count) {
+                return hits;
+            }
+            ColliTransform* transform = item->mTransform;
+            if (mask & transform->mField04) {
+                continue;
+            }
+            if (attribute >= 0 && attribute != transform->mField00) {
+                continue;
+            }
+            if (fn_8005691C(entry, query, item->mTriangle)) {
+                entry->mTransform = transform;
+                entry->mUnk40 = &item->mTriangle;
+                hits++;
+                if (hits >= count) {
+                    return hits;
+                }
+                entry++;
+            }
+        }
+        float middle = 0.5f * (node->mMin.z + node->mMax.z);
+        int i = 0;
+        if (!IsInRangeZ(node->mMin.z, middle, query)) {
+            i = 4;
+        }
+        for (; i < 8; i++) {
+            if (node->mChildren[i] != 0) {
+                int num = fn_8005B064(entry, count - hits, query, node->mChildren[i], mask, attribute);
+                hits += num;
+                if (hits >= count) {
+                    return hits;
+                }
+                entry += num;
+            }
+            if (i == 3 && !IsInRangeZ(middle, node->mMax.z, query)) {
+                break;
+            }
+        }
+    }
+    return hits;
+}
+
+}  // namespace atn

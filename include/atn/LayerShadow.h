@@ -24,6 +24,7 @@ public:
     GXTexObj* GetShadowTexture() { return &mUnk460; }
     GXTexObj* GetDepthTexture() { return &mUnk480; }
     const Matrix3x4& GetRampMatrix() const { return mUnk4A0; }
+    const Camera& GetCamera() const { return mUnk074; }  // inlined in 0x8009D58C
     const Matrix3x4& GetDepthMatrix() const { return mUnk4D0; }
 
 private:
