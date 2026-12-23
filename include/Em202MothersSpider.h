@@ -15,9 +15,6 @@ struct NpcSetPoint;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em202MothersSpider : public Em202ForestSpider {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk1968;
-
     Em202MothersSpider(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em202MothersSpider();                        // slot 0  0x80279930
@@ -32,24 +29,28 @@ public:
     virtual void vfunc62();                               // slot 62 0x8027B748
     virtual void vfunc68();                               // slot 68 0x8027BE3C
     virtual void vfunc81();                               // slot 81 0x8027B8C8
-    virtual Unk14C0* vfunc90();                           // slot 90 0x8027C80C
+    virtual const GameScene::Point* vfunc90();            // slot 90 0x8027C80C
     virtual CharaTask* vfunc91();                         // slot 91 0x8027C8E4
     virtual void vfunc92();                               // slot 92 0x8027C1D4, new
     virtual void vfunc93();                               // slot 93 0x8027C244, new
     virtual void vfunc94();                               // slot 94 0x8027C2E0, new
     virtual void vfunc95();                               // slot 95 0x8027C38C, new
 
-    Unk1968* mUnk1968;          // +0x1968, 0x8027989C
+    const GameScene::Point* mUnk1968;  // +0x1968, "SpitOutPoint" in the file (0x80279EC4)
     atn::Matrix3x4 mUnk196C;    // +0x196C, copied at 0x8027AB90
     int mUnk199C;               // +0x199C, 0x802798DC
     int mUnk19A0;               // +0x19A0, 0x8027C364
     int mUnk19A4;               // +0x19A4, 0x802798E8
-    float mUnk19A8;             // +0x19A8, 0x802798A0
-    int mUnk19AC;               // +0x19AC, 0x802798A4
-    int mUnk19B0;               // +0x19B0, 0x802798A8
+    float mUnk19A8;             // +0x19A8, "DamageRate" (0x80279DB0)
+    int mUnk19AC;               // +0x19AC, "SpitOutNum" (0x80279DD8)
+    int mUnk19B0;               // +0x19B0, "SpitOutTime" (0x80279E00)
     atn::EfpFile mUnk19B4;      // +0x19B4, constructed at 0x802798AC
     atn::SoundHandle mUnk19C0;  // +0x19C0, constructed at 0x802798B4
     // +0x19C4: tail padding or an unused member
+
+private:
+    // Inlined; the name is descriptive.
+    inline bool IsGuardDisabled() const;
 };
 
 #endif  // EM202MOTHERSSPIDER_H

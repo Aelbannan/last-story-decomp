@@ -100,6 +100,15 @@ public:
         }
         return 0;
     }
+    // Inlined at 0x8026FCC8, compares the first member; the name is descriptive.
+    const Unk98* FindUnk98(int id) const {
+        for (unsigned int i = 0; i < mUnk98.size(); i++) {
+            if (id == mUnk98[i].mUnk00) {
+                return &mUnk98[i];
+            }
+        }
+        return 0;
+    }
 
     // GetMap is named in LastWorld_tools.rso.
     MapTask* GetMap() const { return mMap; }

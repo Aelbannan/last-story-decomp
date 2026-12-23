@@ -230,7 +230,7 @@ public:
     void fn_8016EB48(int a, int b, int c);
     int fn_8016F3D0(const CharaTask* other, int a) const;  // are both on the same side
     void fn_8017039C(int a, int b);
-    void fn_80170A20(CharaTask* target, float distance, int a);  // follows a character with mPointMove
+    void fn_80170A20(CharaTask* target, float distance, int a);  // moves to the target; a distance below 0 keeps the default
     void fn_80171DB0();
     void fn_801750FC();
     void fn_801765D8();
@@ -327,9 +327,7 @@ public:
     atn::Model mModel;                      // +0xB0
     Unk480* mUnk480;                          // +0x480, owned object (destroyed through 0x800899DC)
     int mUnk484[31];                        // +0x484, motion ids
-    float mUnk500;                          // +0x500
-    float mUnk504;                          // +0x504
-    float mUnk508;                          // +0x508
+    atn::Vector3 mUnk500;                   // +0x500, scaled as a vector at 0x8026FF60
     float mUnk50C;                          // +0x50C
     int mUnk510;                            // +0x510
     float mUnk514;                          // +0x514

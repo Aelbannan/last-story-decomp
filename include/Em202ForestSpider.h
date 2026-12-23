@@ -3,6 +3,8 @@
 #define EM202FORESTSPIDER_H
 
 #include "EnemyTask.h"
+#include "GameScene.h"
+#include "atn/Color.h"
 #include "atn/EffFile.h"
 #include "atn/EfpFile.h"
 #include "atn/LH_Binary.h"
@@ -20,8 +22,7 @@ struct NpcSetPoint;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em202ForestSpider : public EnemyTask {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk14C0;
+    // Reached only through a pointer; real type unknown.
     struct Unk14CC;
 
     // sizeof 0xEC, constructor 0x80272C6C, destructor 0x80272CF0.
@@ -37,7 +38,7 @@ public:
         unsigned char mUnk1C[0xC];    // +0x1C, unknown
         atn::Matrix3x4 mUnk28;        // +0x28
         atn::Matrix3x4 mUnk58;        // +0x58
-        int mUnk88;                   // +0x88
+        CharaTask* mUnk88;            // +0x88, 0x8027A634
         atn::EfpFile mUnk8C;          // +0x8C
         atn::EffFile mUnk98;          // +0x98
         atn::EfpFile mUnkA4;          // +0xA4
@@ -90,12 +91,21 @@ public:
     virtual void vfunc87();                         // slot 87 0x80276944, new
     virtual void vfunc88();                         // slot 88 0x80277AF0, new
     virtual void vfunc89();                         // slot 89 0x80277968, new
-    virtual Unk14C0* vfunc90();                     // slot 90 0x80278330, new
+    virtual const GameScene::Point* vfunc90();      // slot 90 0x80278330, new
     virtual CharaTask* vfunc91();                   // slot 91 0x80276D58, new
 
+    void fn_8027688C();                                // starts an action: clears two counters, takes a hit id
+    int fn_80277B84(const CharaTask* chara) const;
+    void fn_80277BC0();
+    void fn_80278218(atn::Vector3& result);           // middle of the player and the friends that are alive
+    int fn_8027851C(CharaTask* chara);
+    void fn_80279054();
+    void fn_80279280();
+    void fn_802797DC();
+
     std::vector<CharaTask*> mUnk14B0;  // +0x14B0, destroyed at 0x80272F78
-    int mUnk14BC;                      // +0x14BC, 0x80272814
-    std::vector<Unk14C0*> mUnk14C0;    // +0x14C0, destroyed at 0x80272F48
+    int mUnk14BC;                      // +0x14BC, "ReinforceCenter" in the file (0x80279E50)
+    std::vector<const GameScene::Point*> mUnk14C0;  // +0x14C0, "ThreadPoint" in the file (0x80279ED4)
     Unk14CC* mUnk14CC;                 // +0x14CC, 0x80277904
     int mUnk14D0;                      // +0x14D0, 0x80277730
     CharaTask* mUnk14D4;               // +0x14D4, 0x80272824
@@ -110,17 +120,17 @@ public:
     int mUnk14F8;                      // +0x14F8, 0x80272844
     int mUnk14FC;                      // +0x14FC, 0x80272848
     int mUnk1500;                      // +0x1500, 0x8027284C
-    float mUnk1504;                    // +0x1504, 0x80272850
-    int mUnk1508;                      // +0x1508, 0x80272854
-    int mUnk150C;                      // +0x150C, 0x80272858
-    float mUnk1510;                    // +0x1510, 0x8027285C
-    float mUnk1514;                    // +0x1514, 0x80272860
-    int mUnk1518;                      // +0x1518, 0x80272864
+    float mUnk1504;                    // +0x1504, "AttackDist"
+    int mUnk1508;                      // +0x1508, "AttackID"
+    int mUnk150C;                      // +0x150C, "TackleID"
+    float mUnk1510;                    // +0x1510, "StopDist"
+    float mUnk1514;                    // +0x1514, "GuardTheta"
+    int mUnk1518;                      // +0x1518, "AttackNum"
     int mUnk151C;                      // +0x151C, 0x80272868
-    int mUnk1520;                      // +0x1520, 0x8027286C
-    int mUnk1524;                      // +0x1524, 0x80272870
+    int mUnk1520;                      // +0x1520, "TackleNum"
+    int mUnk1524;                      // +0x1524, "WaitTime"
     int mUnk1528;                      // +0x1528, 0x80272874
-    int mUnk152C;                      // +0x152C, 0x80272878
+    int mUnk152C;                      // +0x152C, "ReinforceCount"
     int mUnk1530;                      // +0x1530, 0x8027287C
     int mUnk1534;                      // +0x1534, 0x80272880
     Unk1538 mUnk1538[4];               // +0x1538, constructed at 0x80272884
@@ -137,14 +147,8 @@ public:
     atn::EfpFile mUnk1920;             // +0x1920, constructed at 0x802728C0
     atn::EfpFile mUnk192C;             // +0x192C, constructed at 0x802728C8
     atn::LH_Binary mUnk1938;           // +0x1938, constructed at 0x802728D4
-    float mUnk1940;                    // +0x1940, 0x8027290C
-    float mUnk1944;                    // +0x1944, 0x80272914
-    float mUnk1948;                    // +0x1948, 0x80272918
-    float mUnk194C;                    // +0x194C, 0x8027291C
-    float mUnk1950;                    // +0x1950, 0x80272920
-    float mUnk1954;                    // +0x1954, 0x80272924
-    float mUnk1958;                    // +0x1958, 0x80272928
-    float mUnk195C;                    // +0x195C, 0x8027292C
+    atn::Color mUnk1940;               // +0x1940, 0x8027290C
+    atn::Color mUnk1950;               // +0x1950, set as one at 0x802798EC
     atn::MindowsScopePtr mUnk1960;     // +0x1960, destroyed at 0x80272E54
     int mDebugDisp;                    // +0x1964, debug label "DebugDisp"
 };

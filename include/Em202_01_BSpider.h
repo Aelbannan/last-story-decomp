@@ -3,6 +3,7 @@
 #define EM202_01_BSPIDER_H
 
 #include "EnemyTask.h"
+#include "atn/Color.h"
 #include "atn/EffFile.h"
 #include "atn/EfpFile.h"
 #include "atn/SoundHandle.h"
@@ -22,26 +23,41 @@ public:
     virtual void StartGuarded(int a);               // slot 29 0x80271074
     virtual void vfunc57();                         // slot 57 0x80271654
 
+    void fn_80270B8C();                            // moves the spider
+    void fn_80271104();                            // mode 10, needle
+    void fn_802714B0();                            // mode 11, turn
+    void fn_8027179C(CharaTask* target);           // starts mode 6
+    void fn_80271AA4(CharaTask* target);           // starts mode 8
+    void fn_80271DAC(CharaTask* target);           // starts mode 10
+    void fn_802721A0();                            // starts mode 12, moves to a point
+    int fn_8027232C(CharaTask* target, int mode);  // starts mode 11 unless the target is in front; returns whether
+    void fn_80272660();                            // starts mode 2, dead
+
+    // Always inlined; the names are descriptive.
+    bool IsGuardDisabled() const;
+    float GetDistance(const CharaTask* target) const;
+    void ResetAction();
+    void StopEffects();
+    void StartWait();
+    void StartStun();
+
     CharaTask* mUnk14B0;          // +0x14B0, 0x8026FC44
-    CharaTask* mUnk14B4;          // +0x14B4, 0x8026FC48
+    int mUnk14B4;                 // +0x14B4, frames in the current action
     int mUnk14B8;                 // +0x14B8, 0x8026FC4C
-    int mUnk14BC;                 // +0x14BC, 0x8026FC50
+    int mUnk14BC;                 // +0x14BC, index of the point it moves to
     int mUnk14C0;                 // +0x14C0, 0x8026FC54
-    int mUnk14C4;                 // +0x14C4, 0x8027124C
-    int mUnk14C8;                 // +0x14C8, 0x8026FC58
+    int mUnk14C4;                 // +0x14C4, frames of the needle charge
+    int mUnk14C8;                 // +0x14C8, attacks since the last move to a point
     unsigned char mUnk14CC[0x4];  // +0x14CC, unknown
-    int mUnk14D0;                 // +0x14D0, 0x80271164
+    int mUnk14D0;                 // +0x14D0, state of the needle attack
     unsigned char mUnk14D4[0x4];  // +0x14D4, unknown
-    int mUnk14D8;                 // +0x14D8, 0x8026FC5C
-    int mUnk14DC;                 // +0x14DC, 0x8026FC60
-    float mUnk14E0;               // +0x14E0, 0x8026FC64
-    float mUnk14E4;               // +0x14E4, 0x8026FC68
-    int mUnk14E8;                 // +0x14E8, 0x802725E4
+    int mUnk14D8;                 // +0x14D8, action after the turn
+    int mUnk14DC;                 // +0x14DC, progress of the turn
+    float mUnk14E0;               // +0x14E0, rotation at the start of the turn
+    float mUnk14E4;               // +0x14E4, rotation at the end of the turn
+    CharaTask* mUnk14E8;          // +0x14E8, target of the turn
     int mUnk14EC;                 // +0x14EC, 0x8026FC6C
-    float mUnk14F0;               // +0x14F0, 0x8026FC70
-    float mUnk14F4;               // +0x14F4, 0x8026FC74
-    float mUnk14F8;               // +0x14F8, 0x8026FC78
-    float mUnk14FC;               // +0x14FC, 0x8026FC7C
+    atn::Color mUnk14F0;          // +0x14F0, color of the body
     atn::EffFile mUnk1500;        // +0x1500, constructed at 0x8026FC80
     atn::EfpFile mUnk150C;        // +0x150C, constructed at 0x8026FC88
     atn::EfpFile mUnk1518;        // +0x1518, constructed at 0x8026FC90

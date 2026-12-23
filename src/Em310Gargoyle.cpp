@@ -153,9 +153,9 @@ void Em310Gargoyle::LoopExecute() {
         mStatus.mUnkE8.mUnk9C |= 0x10;
         break;
     }
-    mUnk500 = 1.0f;
-    mUnk504 = 1.0f;
-    mUnk508 = 1.0f;
+    mUnk500.x = 1.0f;
+    mUnk500.y = 1.0f;
+    mUnk500.z = 1.0f;
     mUnk14B4++;
     mStatus.ClearCondition(0x20);
     if (mUnk150D) {
