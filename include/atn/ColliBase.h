@@ -43,7 +43,7 @@ struct ColliTransform {
         memset(mField0C, 0, sizeof(mField0C));
     }
 
-    int mField00;               // +0x00
+    unsigned int mField00;      // +0x00, attribute id, compared without a sign at 0x80320F58
     int mField04;               // +0x04
     int mField08;               // +0x08
     unsigned char mField0C[20]; // +0x0C

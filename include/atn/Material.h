@@ -6,7 +6,7 @@
 
 namespace atn {
 
-// Only the member used so far is listed.
+// Only the members used so far are listed.
 class Material {
 public:
     ~Material();  // 0x8007C3F8

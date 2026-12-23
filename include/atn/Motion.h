@@ -20,6 +20,7 @@ public:
         mChunk = 0;
     }
     int IsLoading();  // 0x800A0448: sets mChunk once the file is loaded
+    float fn_800A08D4() const;  // 0x800A08D4: last frame
 
     LH_Motion mHandle;    // +0x00
     MotionChunk* mChunk;  // +0x08: null until the file is loaded (0x80097D40)

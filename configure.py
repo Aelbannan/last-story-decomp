@@ -827,10 +827,13 @@ config.libs.append({
         Object(NonMatching, "Em303KrakenFootMpDraw.cpp"),
         Object(NonMatching, "Em306GurgBeastDraw.cpp"),
         Object(NonMatching, "Em316LastLaser.cpp"),
+        Object(NonMatching, "Em401_01_WhiteLeoPard.cpp"),
         Object(NonMatching, "EnemyJill.cpp"),
         Object(NonMatching, "EnemyLizerdBlade.cpp"),
         Object(NonMatching, "EnemyQuarkSecond.cpp"),
         Object(NonMatching, "EnemySeaLizerd.cpp"),
+        Object(NonMatching, "EnemyTasha.cpp"),
+        Object(NonMatching, "EnemyTrista.cpp"),
     ],
 })
 config.libs.append({

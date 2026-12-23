@@ -2,6 +2,7 @@
 #ifndef EM401_01_WHITELEOPARD_H
 #define EM401_01_WHITELEOPARD_H
 
+#include "BattleTask.h"
 #include "EnemyTask.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/Vector3.h"
@@ -26,6 +27,31 @@ public:
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x8031FBFC
     virtual void InitDamageSphere();                      // slot 18 0x80321E20
     virtual void UpdateDamageSphere();                    // slot 19 0x8032268C
+
+    void fn_8031FAA4();                       // 0x8031FAA4: looks for a target
+    void fn_8031FD34(AttackInfo& info);       // 0x8031FD34: called by Damaged
+    void fn_8031FE4C();                       // 0x8031FE4C: per-frame part of mActionMode
+    void fn_803202E0();                       // 0x803202E0: moves the character
+    void fn_803209E0(float speed, const atn::Vector3& direction, float moveSpeed, int a);  // 0x803209E0
+    void fn_80321724(atn::MotionBuffer* buffers, int count);                     // 0x80321724: motion callback
+    void fn_80321900(atn::Matrix3x4* matrix, const atn::NodeChunk& node);        // 0x80321900: node callback
+    void fn_803227A0();                       // 0x803227A0: starts mActionMode 7
+    void fn_80322AD4();                       // 0x80322AD4: mActionMode 7
+
+
+    // Inlined at 0x80320888; the name is descriptive.
+    void StartRush(CharaTask* target) {
+        mActionMode = 6;
+        SetControlMode(6);
+        mUnk560 = 4;
+        mUnk590 = BattleTask::instance_->GetHitId();
+        mModel.mUnk34C = 1;
+        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.SetMotionSpeed(0, 1.0f);
+        mModel.SetMotion(0, 0x13F, 0.0f, 1, 0, 0.1f, 1);
+        mUnk1570 = 30;
+        mUnk1574 = target;
+    }
 
     unsigned char mUnk14B0[0x10];   // +0x14B0, unknown
     float mUnk14C0;                 // +0x14C0, 0x8031EBC0
@@ -59,12 +85,13 @@ public:
     atn::Vector3 mUnk157C;          // +0x157C, 0x80322870
     float mUnk1588;                 // +0x1588, 0x803228FC
     atn::MindowsScopePtr mUnk158C;  // +0x158C, destroyed at 0x8031ECA0
-    int mUnk1590;                   // +0x1590, 0x8031EBE4, possibly the folder returned by CreateFolder
-    int mUnk1594;                   // +0x1594, 0x8031EBE8
-    float mUnk1598;                 // +0x1598, 0x8031EBEC
-    int mUnk159C;                   // +0x159C, 0x8031EBF0
-    int mUnk15A0;                   // +0x15A0, 0x8031EBF4
-    int mUnk15A4;                   // +0x15A4, 0x8031EBF8
+    // The names are the strings from 0x80749A99 on, which nothing uses: labels of a debug folder.
+    int mDebugDisp;                 // +0x1590, 0x8031EBE4
+    int mDamageIgnore;              // +0x1594, 0x8031EBE8
+    float mReturnEndLength;         // +0x1598, 0x8031EBEC
+    int mUpPhysicalAttack;          // +0x159C, 0x8031EBF0
+    int mInterval;                  // +0x15A0, 0x8031EBF4, frames between attacks
+    int mAttackTime;                // +0x15A4, 0x8031EBF8, attacks until the character walks to a point
 };
 
 #endif  // EM401_01_WHITELEOPARD_H

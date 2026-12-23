@@ -79,6 +79,9 @@ public:
 
     // sizeof 0x08, filled from AttackInfo +0x34 and +0x38 when damage is taken.
     struct DamageInfo {
+        DamageInfo() {}
+        DamageInfo(int a, int b) : mUnk00(a), mUnk04(b) {}  // inlined at 0x8035D8D0
+
         int mUnk00;  // +0x00
         int mUnk04;  // +0x04, timer
     };

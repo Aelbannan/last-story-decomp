@@ -54,8 +54,8 @@ void CharaTask::fn_801446F0() {
 
 // Record for the speed of a motion of the model, 0 without one.
 const db::MotionSpeed* CharaTask::GetMotionSpeed(int motionNo) const {
-    atn::LoadHandle* motion = mModel.GetMotion(motionNo);
-    return motion != 0 ? fn_802096A8(motion->GetName()) : 0;
+    atn::Motion* motion = mModel.GetMotion(motionNo);
+    return motion != 0 ? fn_802096A8(motion->mHandle.GetName()) : 0;
 }
 
 // 0x8014C0B4

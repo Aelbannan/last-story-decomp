@@ -41,6 +41,7 @@ public:
     // Inlined in Em205Ogre; the name is descriptive.
     SkillEffect* GetEffect(unsigned int index) { return index >= 32 ? 0 : &mEffects[index]; }
 
+    static SkillEffectManager* GetInstance() { return instance_; }  // 0x80356FFC
     static SkillEffectManager* instance_;  // 0x8087F9E8
 
 private:

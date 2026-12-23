@@ -581,20 +581,19 @@ public:
     }
 
     function0& operator=(const function0& f) {
-        self_type(f).swap(*this);
+        if (&f == this) return *this;
+
+        this->clear();
+        this->assign_to_own(f);
         return *this;
     }
 
     void swap(function0& other) {
         if (&other == this) return;
 
-        detail::function::vtable_base* tmp_vtable = this->vtable;
-        this->vtable = other.vtable;
-        other.vtable = tmp_vtable;
-
-        detail::function::function_buffer tmp_functor = this->functor;
-        this->functor = other.functor;
-        other.functor = tmp_functor;
+        self_type tmp = *this;
+        *this = other;
+        other = tmp;
     }
 
     operator safe_bool() const { return (this->empty()) ? 0 : &dummy::nonnull; }
@@ -656,20 +655,19 @@ public:
     }
 
     function1& operator=(const function1& f) {
-        self_type(f).swap(*this);
+        if (&f == this) return *this;
+
+        this->clear();
+        this->assign_to_own(f);
         return *this;
     }
 
     void swap(function1& other) {
         if (&other == this) return;
 
-        detail::function::vtable_base* tmp_vtable = this->vtable;
-        this->vtable = other.vtable;
-        other.vtable = tmp_vtable;
-
-        detail::function::function_buffer tmp_functor = this->functor;
-        this->functor = other.functor;
-        other.functor = tmp_functor;
+        self_type tmp = *this;
+        *this = other;
+        other = tmp;
     }
 
     operator safe_bool() const { return (this->empty()) ? 0 : &dummy::nonnull; }
@@ -731,20 +729,19 @@ public:
     }
 
     function2& operator=(const function2& f) {
-        self_type(f).swap(*this);
+        if (&f == this) return *this;
+
+        this->clear();
+        this->assign_to_own(f);
         return *this;
     }
 
     void swap(function2& other) {
         if (&other == this) return;
 
-        detail::function::vtable_base* tmp_vtable = this->vtable;
-        this->vtable = other.vtable;
-        other.vtable = tmp_vtable;
-
-        detail::function::function_buffer tmp_functor = this->functor;
-        this->functor = other.functor;
-        other.functor = tmp_functor;
+        self_type tmp = *this;
+        *this = other;
+        other = tmp;
     }
 
     operator safe_bool() const { return (this->empty()) ? 0 : &dummy::nonnull; }
@@ -806,20 +803,19 @@ public:
     }
 
     function3& operator=(const function3& f) {
-        self_type(f).swap(*this);
+        if (&f == this) return *this;
+
+        this->clear();
+        this->assign_to_own(f);
         return *this;
     }
 
     void swap(function3& other) {
         if (&other == this) return;
 
-        detail::function::vtable_base* tmp_vtable = this->vtable;
-        this->vtable = other.vtable;
-        other.vtable = tmp_vtable;
-
-        detail::function::function_buffer tmp_functor = this->functor;
-        this->functor = other.functor;
-        other.functor = tmp_functor;
+        self_type tmp = *this;
+        *this = other;
+        other = tmp;
     }
 
     operator safe_bool() const { return (this->empty()) ? 0 : &dummy::nonnull; }

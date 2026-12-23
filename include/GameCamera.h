@@ -40,6 +40,8 @@ public:
     struct ParamChangeSet {
         ParamChangeSet() : mState(0) {}
 
+        void fn_8032EC94() { mState = 0; }  // weak in the game
+
         int mState;    // +0x00, 0 = off, 4 while a special attack changes the parameters (0x80261DC0)
         float mRate;   // +0x04
         float mStep;   // +0x08
@@ -142,6 +144,16 @@ public:
             set.mRate = 1.0f;
         }
     }
+
+    // Weak functions in the game: small functions inline them, large ones call them. The names are unknown.
+    void fn_8026616C(CharaTask* chara) { mTarget = chara; }
+    void fn_80266174(int resetTime) {
+        mAttention.mEnable = false;
+        if (resetTime) {
+            mAttention.mTime = 0;
+        }
+    }
+    ParamChangeSet* fn_8032ECA0() { return &mUnk46C; }
 
     GameCamera();   // 0x8037D8B8
     ~GameCamera();  // 0x8037DC68

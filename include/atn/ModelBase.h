@@ -129,6 +129,8 @@ public:
         return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo];
     }
 
+    void fn_800F29D0(NodeCallback callback) { mUnk0B8 = callback; }  // weak at 0x800F29D0, name unknown
+
     const Matrix3x4& fn_80266154() const { return mUnk008.mMtx; }  // weak at 0x80266154, name unknown
     // Sets the matrix and the scale that belongs to it. Weak at 0x80316E38, inlined in about 60 functions.
     void fn_80316E38(const Matrix3x4& matrix) {

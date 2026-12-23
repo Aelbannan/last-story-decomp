@@ -22,6 +22,13 @@ public:
         mSize++;
     }
 
+    // Inlined at 0x8032F764; does not check the size.
+    void pop_front() {
+        mHead = (mHead + 1) % N;
+        mSize--;
+    }
+    T& operator[](int index) { return mItems[(mHead + index) % N]; }
+
 private:
     unsigned int mSize;  // +0x00
     T mItems[N];         // +0x04

@@ -109,6 +109,7 @@ public:
 // Vtable 0x8077FC48.
 class ControlDamageLastOne : public ControlBase {
 public:
+    ControlDamageLastOne(CharaTask* owner, const atn::Vector3& direction, int type);  // 0x801AFAC0
     virtual ~ControlDamageLastOne();  // slot 0, 0x801B06D0
     virtual int VFunc01();  // slot 1, 0x801AFF1C
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B0300

@@ -24,6 +24,15 @@ public:
         return *this;
     }
 
+    // Inlined at 0x80331A14.
+    Vector4 operator+(const Vector4& other) const {
+        return Vector4(x + other.x, y + other.y, z + other.z, w + other.w);
+    }
+    Vector4 operator-(const Vector4& other) const {
+        return Vector4(x - other.x, y - other.y, z - other.z, w - other.w);
+    }
+    Vector4 operator*(float scale) const { return Vector4(x * scale, y * scale, z * scale, w * scale); }
+
     float x;  // +0x00
     float y;  // +0x04
     float z;  // +0x08

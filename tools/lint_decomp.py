@@ -186,11 +186,13 @@ _VECTOR_COPY_HEADERS = {
     "include/atn/Vector2.h",
     "include/atn/Vector3.h",
     "include/atn/Vector4.h",
+    # Copied with the fixed registers f1 and f2 like a Vector4; 0x80321724 only matches with its own operator=.
+    "include/atn/Quaternion.h",
     "include/atn/Matrix3x4.h",
     "include/atn/Matrix4x4.h",
 }
 _RE_VECTOR_COPY_LINE = re.compile(
-    r"^\s*(?:asm \{|register (?:const )?(?:Vector[234]|Matrix[34]x4)\* (?:src = &other|dst = this);)\s*$"
+    r"^\s*(?:asm \{|register (?:const )?(?:Vector[234]|Matrix[34]x4|Quaternion)\* (?:src = &other|dst = this);)\s*$"
 )
 
 # C++ requires void* in these declarations.
