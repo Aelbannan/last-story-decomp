@@ -200,8 +200,12 @@ _RE_ALLOC_OPERATOR = re.compile(
 
 # These methods take void*: their names in LastWorld_tools.rso contain it
 # (e.g. GroupClear__Q23atn13EffectManagerFPCviUi).
+# fn_80232B7C and fn_800F7FA8 have no known name. fn_80232B7C only stores its key, which is the key that GroupClear and
+# its siblings compare, and callers pass addresses of different types; fn_800F7FA8 forwards its key to fn_80232B7C.
 _RSO_VOID_POINTER_METHODS = {
-    "include/atn/EffectManager.h": re.compile(r"\b(?:GroupCheck|GroupClear|GroupSetFlag|PlayEx)\([^()]*(?:\)|,\s*$)"),
+    "include/atn/EffectManager.h": re.compile(
+        r"\b(?:GroupCheck|GroupClear|GroupSetFlag|PlayEx|fn_80232B7C|fn_800F7FA8)\([^()]*(?:\)|,\s*$)"
+    ),
     "include/atn/MemoryManager.h": re.compile(r"\bFree\([^()]*\);"),
     "include/atn/Loader.h": re.compile(r"\bFreeFile\([^()]*\);"),
 }

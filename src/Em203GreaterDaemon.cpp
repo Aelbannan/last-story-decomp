@@ -1529,7 +1529,7 @@ void Em203GreaterDaemon::fn_802915F4(CharaTask* chara, int no, bool attack) {
     mUnk1674[no].mUnk3C.Rotate(rotation);
     mUnk1674[no].mUnk3C.Scale(1.0f, 1.0f, length);
     // The key is not a task here, any address is taken.
-    fn_80232B7C((const atn::Task*)mUnk1674, 0);
+    fn_80232B7C(mUnk1674, 0);
     if (attack) {
         atn::EffectManager::GetInstance()->PlayEx(&mUnk1944.mUnk0C, -1, 5, &mUnk1674[no].mUnk0C, 0, 0, 1.0f, 0, 0, -1, 1);
     } else {
@@ -1577,7 +1577,7 @@ void Em203GreaterDaemon::fn_802921F8() {
         if (vfunc55()) {
             if (mUnk1674[i].mUnk6C == 0) {
                 atn::EffectManager::GetInstance()->mUnkD0 = 1;
-                fn_80232B7C((const atn::Task*)&mUnk1674[i], 0);
+                fn_80232B7C(&mUnk1674[i], 0);
                 atn::EffectManager::GetInstance()->PlayEx(&mUnk195C.mUnk00, -1, 5, &mUnk1674[i].mUnk3C, 0, 0, 1.0f, 0, 0, -1,
                                                       1);
                 atn::EffectManager::GetInstance()->PlayEx(&mUnk195C.mUnk0C, -1, 5, &mUnk1674[i].mUnk0C, 0, 0, 2.0f, 0, 0, -1,

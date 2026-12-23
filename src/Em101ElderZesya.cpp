@@ -900,7 +900,7 @@ void Em101ElderZesya::fn_80259AB4(int index, int state) {
     atn::Vector3 rightRotation(0.0f, barrier.mPoint->mRotationY + (float)M_PI / 2.0f, 0.0f);
     atn::EffectManager::instance_->GroupClear(&barrier, 0, 1);
     // The key can be any object; a barrier is not a Task, only the shared declaration says so.
-    fn_80232B7C((const atn::Task*)&barrier, 0);
+    fn_80232B7C(&barrier, 0);
     switch (state) {
         case 0:
             if (oldState == 1) {

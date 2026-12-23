@@ -376,7 +376,7 @@ void Em005DoppelGanger::LoopExecute() {
                             mUnk1530.x -= mUnk153C;
                         }
                     }
-                    fn_80232B7C((const atn::Task*)&mUnk1530, 0);
+                    fn_80232B7C(&mUnk1530, 0);
                     atn::EffectManager::instance_->PlayEfp(*efp, mUnk1530, lbl_807C7030, mUnk153C / 15.0f);
                     atn::EffectManager::instance_->GroupSetFlag(&mUnk1530, 0, 0x10);
                     atn::EffectManager::instance_->GroupSetFlag(&mUnk1530, 0, 8);

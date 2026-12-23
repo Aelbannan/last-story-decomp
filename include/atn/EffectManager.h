@@ -7,8 +7,9 @@
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 
-// Sets the key and group of the effects that the next Play calls create. Its name is unknown.
-extern "C" void fn_80232B7C(const atn::Task* key, int group);
+// Sets the key and group of the effects that the next Play calls create. The key can be any address: it is
+// only stored here and compared by EffectManager::GroupCheck and GroupClear. The name is unknown.
+extern "C" void fn_80232B7C(const void* key, int group);
 
 namespace atn {
 
@@ -73,7 +74,7 @@ public:
     }
 
     static EffectManager* GetInstance() { return instance_; }                // 0x800F7FA0
-    void fn_800F7FA8(const Task* key, int group) { fn_80232B7C(key, group); }  // 0x800F7FA8
+    void fn_800F7FA8(const void* key, int group) { fn_80232B7C(key, group); }  // 0x800F7FA8
 
     static EffectManager* instance_;  // 0x8087F3C0
 
