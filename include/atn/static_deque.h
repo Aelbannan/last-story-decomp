@@ -27,8 +27,36 @@ public:
         mHead = (mHead + 1) % N;
         mSize--;
     }
-    T& front() { return mItems[mHead]; }  // inlined in 0x80372964, no modulo
+    T& front() { return mItems[mHead]; }  // weak at 0x80487C08, inlined in 0x80372964; no modulo
     T& operator[](int index) { return mItems[(mHead + index) % N]; }
+
+    // Inlined in 0x8047EA34.
+    class iterator {
+    public:
+        iterator(static_deque* deque, unsigned int index) : mDeque(deque), mIndex(index) {}
+        T& operator*() const { return (*mDeque)[mIndex]; }
+        T* operator->() const { return &(*mDeque)[mIndex]; }
+        iterator& operator++() {
+            ++mIndex;
+            return *this;
+        }
+        bool operator==(const iterator& other) const { return mIndex == other.mIndex; }
+        bool operator!=(const iterator& other) const { return mIndex != other.mIndex; }
+
+    private:
+        friend class static_deque;
+        static_deque* mDeque;
+        unsigned int mIndex;
+    };
+
+    iterator begin() { return iterator(this, 0); }
+    iterator end() { return iterator(this, mSize); }
+    void erase(iterator position) {
+        for (unsigned int i = position.mIndex; i < mSize - 1; i++) {
+            (*this)[i] = (*this)[i + 1];
+        }
+        mSize--;
+    }
 
 private:
     unsigned int mSize;  // +0x00

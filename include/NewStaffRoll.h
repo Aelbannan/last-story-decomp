@@ -18,6 +18,11 @@ public:
     // Reached only through a pointer or stored in a list; real types unknown.
     struct Unk6C;
 
+    // Inlined at 0x8048FE88; the name is descriptive.
+    static NewStaffRoll* SetTask(atn::Task* parent) {
+        return new (MEMORY_TAG_1, "", "", 0) NewStaffRoll(parent);
+    }
+
     explicit NewStaffRoll(atn::Task* parent);
     virtual ~NewStaffRoll();     // slot 0, 0x8053121C
     virtual bool Query();        // slot 1, 0x8053133C

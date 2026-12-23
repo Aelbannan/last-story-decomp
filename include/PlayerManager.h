@@ -19,7 +19,7 @@ public:
 
     PlayerTask* fn_8000DCF4() { return mHead; }  // 0x8000DCF4, another function than GetHead
 
-    PlayerTask* fn_8000D9F0() const;  // 0x8000D9F0: returns mUnk54
+    PlayerTask* fn_8000D9F0() const { return mUnk54; }  // 0x8000D9F0
 
     PlayerTask* GetUnk54() const { return mUnk54; }  // inlined in 0x80370320, another function than fn_8000D9F0
     // Inlined in 0x80366E54; the name is descriptive.

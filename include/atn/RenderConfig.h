@@ -143,15 +143,27 @@ public:
 
     // Fog of a scene, sizeof 0x1C.
     struct Fog {
+        Fog() : mMode(0), mStart(150.0f), mEnd(500.0f), mColor(0.5f, 0.5f, 0.5f, 1.0f) {}
+
         int mMode;     // +0x00: 0 is off
         float mStart;  // +0x04
         float mEnd;    // +0x08
         Color mColor;  // +0x0C
     };
 
-    // Settings of an effect, sizeof 0x24. Saved, changed and restored as one value (0x80376254).
-    struct Unk240 {
-        Unk240()
+    // The same for this one.
+    struct Unk2AC {
+        Unk2AC() : mUnk00(0), mUnk04(0), mUnk08(1.0f), mUnk0C(0.05f) {}
+
+        int mUnk00;    // +0x00
+        int mUnk04;    // +0x04
+        float mUnk08;  // +0x08
+        float mUnk0C;  // +0x0C
+    };
+
+    // Settings of the motion blur. The name is descriptive: RestoreMotionBlur() of Event::Manager copies them.
+    struct MotionBlur {
+        MotionBlur()
             : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(1.0f), mUnk10(0.0f), mUnk14(0), mUnk18(0), mUnk1C(0.02f),
               mUnk20(0.02f) {}
 
@@ -166,23 +178,13 @@ public:
         float mUnk20;  // +0x20
     };
 
-    // Two values, copied as one block (0x80366DAC). The type name is unknown.
-    struct Unk37C {
-        Unk37C() : mUnk00(1.0f), mUnk04(1.0f) {}
-        Unk37C(const Unk37C& other) : mUnk00(other.mUnk00), mUnk04(other.mUnk04) {}
-
-        float mUnk00;  // +0x00
-        float mUnk04;  // +0x04
-    };
-
     // sizeof 0x24, copy constructor 0x80366E08.
     struct Unk374 {
-        Unk374() : mUnk00(0), mUnk04(0), mUnk18(0.0f), mUnk1C(0.0f), mUnk20(0.0f) {}  // inlined at 0x800B9B1C
+        Unk374() : mUnk00(0), mUnk04(0), mUnk08(1.0f, 1.0f, 1.0f, 1.0f), mUnk18(0.0f), mUnk1C(0.0f), mUnk20(0.0f) {}  // inlined at 0x800B9B1C
 
         int mUnk00;     // +0x00
         int mUnk04;     // +0x04
-        Unk37C mUnk08;  // +0x08
-        Unk37C mUnk10;  // +0x10
+        Color mUnk08;   // +0x08
         float mUnk18;   // +0x18
         float mUnk1C;   // +0x1C
         float mUnk20;   // +0x20
@@ -215,18 +217,20 @@ public:
     void SetCameraFarClip(float clip) { mCameraFarClip = clip; }
 
     // Weak functions in the game, emitted in GameTask.cpp. The names are unknown.
-    const Unk374& fn_80366DA4() const { return mUnk374; }                  // 0x80366DA4
-    void fn_80366DAC(Unk374 param) { mUnk374 = param; }                    // 0x80366DAC
-    void fn_80366DF8(int enable) { mUnk240.mUnk00 = enable; }                  // 0x80366DF8
+    const Unk374& GetUnk374() const { return mUnk374; }                  // 0x80366DA4
+    void SetUnk374(Unk374 param) { mUnk374 = param; }                    // 0x80366DAC
+    void fn_80366DF8(int enable) { mMotionBlur.mUnk00 = enable; }                  // 0x80366DF8
     void fn_80366E00(float frameStep) { mFrameStep = frameStep; }          // 0x80366E00
     ColorMatrix& GetColorMatrix() { return mColorMatrix; }  // 0x80373100, the name is descriptive
-    Unk240& GetUnk240() { return mUnk240; }
-    void SetUnk240(const Unk240& param) { mUnk240 = param; }
+    MotionBlur& GetMotionBlur() { return mMotionBlur; }
+    void SetMotionBlur(const MotionBlur& param) { mMotionBlur = param; }
     const Dof& GetDof() const { return mDof; }
 
     unsigned char mUnk000[0x2C];   // +0x000, unknown
     int mUnk02C;                   // +0x02C
-    unsigned char mUnk030[0xC];    // +0x030, unknown
+    unsigned char mUnk030[4];      // +0x030, unknown
+    int mUnk034;                   // +0x034, raised during some movies (0x8048E9E0)
+    unsigned char mUnk038[4];      // +0x038, unknown
     Color mClearColor;             // +0x03C
     unsigned char mUnk04C[8];      // +0x04C, unknown
     Bloom mBloom;                  // +0x054
@@ -246,15 +250,18 @@ public:
     float mUnk21C;                 // +0x21C, distance from which CharaTask::ControlMotion plays only one motion
     int mUnk220;                   // +0x220, beyond mUnk21C only one of so many frames is calculated (0x80145334)
     unsigned char mUnk224[0x1C];   // +0x224, unknown
-    Unk240 mUnk240;                // +0x240
+    MotionBlur mMotionBlur;                // +0x240
     GodRay mGodRay;                // +0x264
-    unsigned char mUnk2AC[0x78];   // +0x2AC, unknown
+    Unk2AC mUnk2AC;                // +0x2AC
+    unsigned char mUnk2BC[0x68];   // +0x2BC, unknown
     ColorMatrix mColorMatrix;      // +0x324
     Unk374 mUnk374;                // +0x374
     int mUnk398;                   // +0x398, set for all maps but the towns and dungeon 18-1 (0x8049ED90)
     unsigned char mUnk39C[8];      // +0x39C, unknown
     float mFrameStep;              // +0x3A4, 1 at normal speed; the name is descriptive
-    unsigned char mUnk3A8[0x34];   // +0x3A8, unknown
+    unsigned char mUnk3A8[4];      // +0x3A8, unknown
+    int mUnk3AC;                   // +0x3AC, saved and restored around a movie (0x8048E9E0, 0x8048EC7C)
+    unsigned char mUnk3B0[0x2C];   // +0x3B0, unknown
     GammaSettings mGamma;          // +0x3DC
     int mUnk410;                   // +0x410, enables mUnk20F_10 of the characters (0x80145334)
     int mUnk414;                   // +0x414

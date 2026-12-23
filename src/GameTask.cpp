@@ -799,9 +799,9 @@ GameTask::~GameTask() {
 
     atn::RenderConfig::GetInstance()->ResetEffects();
     atn::RenderConfig::GetInstance()->ResetShadow();
-    atn::RenderConfig::Unk374 param = atn::RenderConfig::instance_->fn_80366DA4();
+    atn::RenderConfig::Unk374 param = atn::RenderConfig::instance_->GetUnk374();
     param.mUnk00 = 0;
-    atn::RenderConfig::instance_->fn_80366DAC(param);
+    atn::RenderConfig::instance_->SetUnk374(param);
     atn::RenderConfig::instance_->fn_80366DF8(0);
     atn::RenderConfig::instance_->fn_80366E00(1.0f);
 
@@ -1669,15 +1669,15 @@ void GameTask::LoopExecute() {
         if (mUnk56A4 > 0) {
             if (mUnk569C > 0) {
                 if (--mUnk569C <= 0) {
-                    atn::RenderConfig::Unk240 param = atn::RenderConfig::instance_->GetUnk240();
+                    atn::RenderConfig::MotionBlur param = atn::RenderConfig::instance_->GetMotionBlur();
                     mUnk56A8 = param;
                     param.mUnk00 = 1;
-                    atn::RenderConfig::instance_->SetUnk240(param);
+                    atn::RenderConfig::instance_->SetMotionBlur(param);
                     mUnk56CC = atn::RenderConfig::instance_->mFrameStep;
                     atn::RenderConfig::instance_->mFrameStep = 0.2f;
                 }
             } else if (--mUnk56A4 <= 0) {
-                atn::RenderConfig::instance_->SetUnk240(mUnk56A8);
+                atn::RenderConfig::instance_->SetMotionBlur(mUnk56A8);
                 atn::RenderConfig::instance_->mFrameStep = mUnk56CC;
             }
         }
@@ -1754,7 +1754,7 @@ void GameTask::LoopExecute() {
         break;
     case 14:
         if (mCamera.mMode == mCamera.mPrevMode) {
-            atn::RenderConfig::instance_->mUnk240.mUnk00 = 0;
+            atn::RenderConfig::instance_->mMotionBlur.mUnk00 = 0;
         }
         fn_8023A614(atn::EffectManager::instance_, 5);
         fn_8023A614(atn::EffectManager::instance_, 7);
@@ -1820,8 +1820,8 @@ void GameTask::LoopExecute() {
                 int time = now - mUnk5770;
                 mUnk5770 = now;
                 mUnk5658 += time / 1000.0f - 1.0f / 30.0f;
-                if (Event::Manager::s_Instance->mUnk1E74[1] != 0) {
-                    Event::Manager::s_Instance->mUnk1E88[0] += 1.0f;
+                if (Event::Manager::s_Instance->mUnk1E78 != 0) {
+                    Event::Manager::s_Instance->mUnk1E88 += 1.0f;
                 }
                 if (mUnk5658 >= 1.0f / 30.0f) {
                     int num = (float)floor(30.0f * mUnk5658);
@@ -1836,15 +1836,15 @@ void GameTask::LoopExecute() {
                     mFlags &= ~0x10;
                     SetTaskPause(pause);
                     mUnk5658 -= 1.0f / 30.0f * num;
-                    if (Event::Manager::s_Instance->mUnk1E74[1] != 0) {
+                    if (Event::Manager::s_Instance->mUnk1E78 != 0) {
                         for (int i = 0; i < num; i++) {
-                            Event::Manager::s_Instance->mUnk1E88[0] += 1.0f;
+                            Event::Manager::s_Instance->mUnk1E88 += 1.0f;
                         }
                     }
                 }
             }
-            if (Event::Manager::s_Instance->mUnk1E74[1] != 0) {
-                Event::Manager::s_Instance->mUnk1E88[1] += 1.0f;
+            if (Event::Manager::s_Instance->mUnk1E78 != 0) {
+                Event::Manager::s_Instance->mUnk1E8C += 1.0f;
             }
         }
         break;
@@ -1862,9 +1862,9 @@ void GameTask::LoopExecute() {
         fn_803792F0(&mUnkD18);
         if (mUnkD18.mUnk358 > 150 && mUnk54E4 == 10) {
             mUnk54E4 = 11;
-            atn::RenderConfig::Unk240 param = atn::RenderConfig::instance_->GetUnk240();
+            atn::RenderConfig::MotionBlur param = atn::RenderConfig::instance_->GetMotionBlur();
             param.mUnk00 = 0;
-            atn::RenderConfig::instance_->SetUnk240(param);
+            atn::RenderConfig::instance_->SetMotionBlur(param);
         }
         break;
     case 12:
@@ -3763,9 +3763,9 @@ void GameTask::StartEvent() {
     fn_80450B28();
     fn_800F1378(lbl_8087F040);
 
-    atn::RenderConfig::Unk374 param = atn::RenderConfig::GetInstance()->fn_80366DA4();
+    atn::RenderConfig::Unk374 param = atn::RenderConfig::GetInstance()->GetUnk374();
     param.mUnk00 = 0;
-    atn::RenderConfig::GetInstance()->fn_80366DAC(param);
+    atn::RenderConfig::GetInstance()->SetUnk374(param);
     atn::RenderConfig::Dof render = atn::RenderConfig::instance_->GetDof();
     render.mUnk1C = GetCurrentMap()->mUnk0F0;
     atn::RenderConfig::instance_->SetDof(render);
@@ -3946,9 +3946,9 @@ void GameTask::fn_80371790() {
     fn_804A2F98(lbl_8087F580);
     BattleTask::instance_->fn_80371664();
     fn_8054E520(lbl_8087F8A8);
-    atn::RenderConfig::Unk374 param = atn::RenderConfig::instance_->fn_80366DA4();
+    atn::RenderConfig::Unk374 param = atn::RenderConfig::instance_->GetUnk374();
     param.mUnk00 = 0;
-    atn::RenderConfig::instance_->fn_80366DAC(param);
+    atn::RenderConfig::instance_->SetUnk374(param);
     if (Config::instance_->mUnk0D0 == 1) {
         PlayerManager::instance_->SetTaskPause(1);
     } else {
@@ -3969,9 +3969,9 @@ void GameTask::fn_803727DC() {
     if (Config::instance_->mUnk0D0 != 1) {
         fn_8056BD38(mUnk558C.get());
     }
-    atn::RenderConfig::Unk240 param = atn::RenderConfig::instance_->mUnk240;
+    atn::RenderConfig::MotionBlur param = atn::RenderConfig::instance_->mMotionBlur;
     param.mUnk00 = 0;
-    atn::RenderConfig::instance_->mUnk240 = param;
+    atn::RenderConfig::instance_->mMotionBlur = param;
     if (Config::instance_->mUnk0D0 == 1) {
         PlayerManager::instance_->SetTaskPause(0);
     } else {
@@ -4103,9 +4103,9 @@ void GameTask::fn_803729B4(CharaTask* chara) {
     color.mEnabled = 0;
     atn::RenderConfig::GetInstance()->SetColorMatrix(color);
     atn::RenderConfig::GetInstance()->fn_80366E00(1.0f);
-    atn::RenderConfig::Unk374 param = atn::RenderConfig::GetInstance()->fn_80366DA4();
+    atn::RenderConfig::Unk374 param = atn::RenderConfig::GetInstance()->GetUnk374();
     param.mUnk00 = 0;
-    atn::RenderConfig::GetInstance()->fn_80366DAC(param);
+    atn::RenderConfig::GetInstance()->SetUnk374(param);
     fn_804DA3F8(MP::Manager2::Instance());
 }
 
@@ -4894,10 +4894,10 @@ void GameTask::fn_80376254(int arg1, int arg2) {
     mUnk569C = arg1;
     mUnk56A4 = arg2;
     if (arg1 <= 0) {
-        atn::RenderConfig::Unk240 param = atn::RenderConfig::instance_->GetUnk240();
+        atn::RenderConfig::MotionBlur param = atn::RenderConfig::instance_->GetMotionBlur();
         mUnk56A8 = param;
         param.mUnk00 = 1;
-        atn::RenderConfig::instance_->SetUnk240(param);
+        atn::RenderConfig::instance_->SetMotionBlur(param);
         mUnk56CC = atn::RenderConfig::instance_->GetFrameStep();
         atn::RenderConfig::instance_->fn_80366E00(0.2f);
     }

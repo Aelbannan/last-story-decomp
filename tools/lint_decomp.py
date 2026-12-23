@@ -232,6 +232,13 @@ _BYTE_STEP_LINES = {
     ),
 }
 
+# Functions for MapManager::fn_80491528, which calls them for every area of all maps and passes the second argument on
+# unchanged. The eleven functions of Event::Manager get objects of nine types that have nothing in common (Unk1AB0,
+# AreaRestore, ColorMatrixBlend, atn::Light, GodRay, atn::Color, Unk800C16C0, ...).
+_AREA_CALLBACK_LINES = {
+    "src/Event/Manager.cpp": re.compile(r"^static void fn_80\w{6}\(MapPartsArea::Area\* area, void\* data\) \{\s*$"),
+}
+
 
 def _code_rule_text(path: Path, code: str) -> str:
     """Drop the parts of a line that are exempt from CODE_RULES."""
@@ -242,6 +249,9 @@ def _code_rule_text(path: Path, code: str) -> str:
     for file, line in _BYTE_STEP_LINES.items():
         if path.as_posix().endswith(file) and line.match(code):
             return ""
+    for file, line in _AREA_CALLBACK_LINES.items():
+        if path.as_posix().endswith(file) and line.match(code):
+            return code.replace("void* data", "")
     for file, line in _RECORD_VOID_POINTERS.items():
         if path.as_posix().endswith(file) and line.match(code):
             return code.replace("const void*", "")

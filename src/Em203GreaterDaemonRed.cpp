@@ -68,10 +68,10 @@ static inline GXColor ToGXColor(const atn::Color& color) {
 }
 
 // Switches the effect that uses +0x240 to +0x260 of atn::RenderConfig and keeps its other settings.
-static inline void SetRenderEffect(atn::RenderConfig::Unk240& param, int enable) {
-    param = atn::RenderConfig::instance_->mUnk240;
+static inline void SetRenderEffect(atn::RenderConfig::MotionBlur& param, int enable) {
+    param = atn::RenderConfig::instance_->mMotionBlur;
     param.mUnk00 = enable;
-    atn::RenderConfig::instance_->mUnk240 = param;
+    atn::RenderConfig::instance_->mMotionBlur = param;
 }
 
 inline void Em203GreaterDaemonRed::ResetAction() {
@@ -1258,7 +1258,7 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
         return;
     }
     float step = 1.0f;
-    atn::RenderConfig::Unk240 param;
+    atn::RenderConfig::MotionBlur param;
     SetRenderEffect(param, 1);
     if (mUnk14B4 == 0) {
         if (mUnk14B8 >= 55) {

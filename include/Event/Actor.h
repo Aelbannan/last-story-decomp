@@ -64,6 +64,8 @@ public:
 
     int GetUnk14() const { return mUnk14; }
     int GetState() const { return mState; }
+    // Its object is a CharaTask. Inlined in 0x804881B8 and 0x80488534; the name is descriptive.
+    bool IsChara() const { return mState == 1 || mState == 7; }
 
     // Weak functions of ActionActor.cpp; the names are unknown.
     int fn_80551D78() const { return mState == 6; }  // is it no real actor, but the origin of the event

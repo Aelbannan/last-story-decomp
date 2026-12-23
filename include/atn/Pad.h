@@ -38,6 +38,8 @@ public:
     // 0x800A58D0: bit 0 of WiiPad +0x3C00; the callers pick the classic controller buttons if it is set.
     int fn_800A58D0(Port port) const;
 
+    static Pad* GetInstance() { return instance_; }  // weak at 0x801156BC
+
     static Pad* instance_;  // 0x8087EF70
 };
 

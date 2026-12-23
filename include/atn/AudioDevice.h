@@ -13,6 +13,10 @@ public:
     // One more than the number of a sound, or 0 if there is none with this name. The name is unknown.
     unsigned int fn_80049B74(const char* name);
 
+    // Inlined in 0x80488E00; the names are descriptive.
+    int GetSoundId(const char* name) { return fn_80049B74(name) - 1; }
+    bool HasSound(const char* name) { return GetSoundId(name) != -1; }
+
     // Inlined in 0x8004AE84; the name is descriptive.
     bool IsOpen() const { return mIsOpen != 0; }
 

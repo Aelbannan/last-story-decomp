@@ -73,35 +73,6 @@ void fn_80228AF4(Event::DialogHead* head, int channel, const Event::Actor* actor
 void fn_80228AF8(Event::DialogHead* head, int channel, const Event::Actor* actor, int, int, int length, int);
 void fn_803E3BE8(GameUI* ui, GameMessage* text, int length, float);
 
-// Event::Manager
-MapTask* fn_80480438(Event::Manager* manager);
-void fn_804817D4(Event::Manager* manager);
-Event::ColorMatrixParam* fn_80483F70(Event::Manager* manager);
-void fn_804846FC(Event::Manager* manager, const atn::Vector3& direction, int);
-void fn_80484A78(Event::Manager* manager, int);
-void fn_80484BF4(Event::Manager* manager);
-void fn_80484D40(Event::Manager* manager, atn::Vector2 size, atn::Vector2 position, float rate);
-void fn_80484D64(Event::Manager* manager, atn::Vector2 size, atn::Vector2 position);
-void fn_80484E88(Event::Manager* manager);
-void fn_80485028(Event::Manager* manager, int index, const atn::Vector3& position, float radius, int);
-void fn_80485964(Event::Manager* manager, const atn::Vector3& position, const atn::Vector3& direction, float, float,
-                 int);
-void fn_80486BEC(Event::Manager* manager, int, float);
-void fn_80486DAC(Event::Manager* manager, int);
-void fn_80487064(Event::Manager* manager, int);
-void fn_80488050(Event::Manager* manager, Event::Sequence* sequence, Event::Action* action);
-void fn_804881B8(Event::Manager* manager, Event::Sequence* sequence, const char* name, float volume, int frame, int, int,
-                 int, int, int, int);
-void fn_80488A74(Event::Manager* manager, const char* name, int frame, float volume);
-void fn_80488D80(Event::Manager* manager, int frame);
-int fn_80489A2C(Event::Manager* manager);
-void fn_80489A50(Event::Manager* manager, Event::Action* action, int);
-void fn_8048E9A4(Event::Manager* manager, atn::VideoTHP* player, int);
-void fn_8048E9E0(Event::Manager* manager);
-void fn_8048EC7C(Event::Manager* manager);
-void fn_8048EE78(Event::Manager* manager, int index, int, float, float, float, float, float, float);
-void fn_8048F184(Event::Manager* manager, int index);
-
 const atn::Matrix3x4* fn_80012AC4(const Event::Actor* actor, unsigned int nodeId);  // 0 is the actor itself
 
 // Event::Sequence
@@ -294,7 +265,7 @@ int ActionCheck::vfunc1(Action* action, int mode) {
             }
         }
         if (type == 1) {
-            fn_804817D4(Manager::s_Instance);
+            Manager::s_Instance->fn_804817D4();
             Manager::s_Instance->mUnk1EB0 = 1;
         }
         break;
@@ -635,17 +606,17 @@ int ActionMultiAudio::vfunc1(Action* action, int mode) {
             float volume = action->GetParamFloat(2);
             StringData* name = sequence->mSounds.Find(id);
             if (name != 0) {
-                fn_80488050(Manager::s_Instance, sequence, action);
+                Manager::s_Instance->fn_80488050(sequence, action);
                 int frame = action->mFadeIn > 0 ? action->mFadeIn : 60;
                 if (Manager::s_Instance->mSkip == 0) {
-                    fn_80488A74(Manager::s_Instance, name->GetName().c_str(), frame, volume);
+                    Manager::s_Instance->fn_80488A74(name->GetName().c_str(), frame, volume);
                 }
             }
         }
         break;
     case MODE_END:
         if (action->GetParamInt(0) != 0) {
-            fn_80488D80(Manager::s_Instance, action->mFadeOut);
+            Manager::s_Instance->StopMultiAudio(action->mFadeOut);
         }
         break;
     }
@@ -677,7 +648,7 @@ int ActionVoicePlay::vfunc1(Action* action, int mode) {
         int keep = action->GetParamInt(10);
         int lipSync = action->GetParamInt(11);
         if (fn_803EB2A4(GameVoice::instance_, name->GetName().c_str()) == 0) {
-            fn_80489A2C(Manager::s_Instance);
+            Manager::s_Instance->fn_80489A2C();
         }
         if (Config::instance_->mUnk174 >= 3) {
             volume = 0.0f;
@@ -695,7 +666,7 @@ int ActionVoicePlay::vfunc1(Action* action, int mode) {
                 sound = fn_803E9608(GameVoice::instance_, name->GetName().c_str(), 0, 1, volume);
             }
         }
-        fn_80489A50(Manager::s_Instance, action, 0);
+        Manager::s_Instance->fn_80489A50(action, 0);
         if (action->mFadeIn > 0) {
             sound.FadeIn(action->mFadeIn);
         }
@@ -767,7 +738,7 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
             if (sequence->mUnk190 == 0x151F) {
                 stopBgm = 0;
             }
-            fn_804881B8(Manager::s_Instance, sequence, "", 1.0f, 10, stopBgm, 1, 1, 1, 1, 0x400000);
+            Manager::s_Instance->fn_804881B8(sequence, "", 1.0f, 10, stopBgm, 1, 1, 1, 1, 0x400000);
             if (sequence->mUnk190 == 0x5E6 && GameBgm::instance_ != 0) {
                 if (GameBgm::instance_->mUnk74[0] != 0) {
                     GameBgm::instance_->mUnk74[0]->Stop(0);
@@ -777,7 +748,7 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
                 }
             }
         }
-        fn_8048E9A4(Manager::s_Instance, player, 10);
+        Manager::s_Instance->fn_8048E9A4(player, 10);
         break;
     }
     case MODE_FADE_OUT:
@@ -803,7 +774,7 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
                 player->mUnk08 = 1;
             }
         }
-        fn_8048EC7C(Manager::s_Instance);
+        Manager::s_Instance->fn_8048EC7C();
         if (Config::instance_->mUnk194 != 0 && sequence->mUnk190 == 0x19D) {
             GameTask::instance_->fn_80370B78(-1, 0, 0, 0.0f);
             fn_8053E8CC(sequence, 11);
@@ -822,7 +793,7 @@ int ActionMoviePlay::vfunc0(Action* action) {
     MovieData* data = sequence->mMovies.Find(id);
     if (!Manager::s_Instance->mUnk2404Bit7) {
         if (!Manager::s_Instance->IsMovieWaiting()) {
-            fn_8048E9E0(Manager::s_Instance);
+            Manager::s_Instance->fn_8048E9E0();
         } else {
             return 3;
         }
@@ -839,7 +810,7 @@ int ActionGodRay::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
         int param0 = action->GetParamInt(0);
         float param1 = action->GetParamFloat(1);
-        fn_80486BEC(Manager::s_Instance, param0, param1);
+        Manager::s_Instance->fn_80486BEC(param0, param1);
     }
     return 0;
 }
@@ -849,7 +820,7 @@ int ActionSunLight::vfunc1(Action* action, int mode) {
     case MODE_START: {
         action->fn_805381CC();
         atn::Vector3 direction = action->fn_80538B1C(2);
-        fn_804846FC(Manager::s_Instance, direction, action->GetParamInt(5));
+        Manager::s_Instance->fn_804846FC(direction, action->GetParamInt(5));
         break;
     }
     case MODE_IMPORT:
@@ -861,7 +832,7 @@ int ActionSunLight::vfunc1(Action* action, int mode) {
 
 int ActionAmbientLight::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
-        fn_80484A78(Manager::s_Instance, action->GetParamInt(1));
+        Manager::s_Instance->fn_80484A78(action->GetParamInt(1));
     }
     return 0;
 }
@@ -897,7 +868,7 @@ int ActionCloudMap::vfunc0(Action* action) {
     float scale = action->GetParamFloat(5);
     atn::Vector2 position = fn_80560FEC(action);
     atn::Vector2 size(scale, scale);
-    fn_80484D64(Manager::s_Instance, size, position);
+    Manager::s_Instance->fn_80484D64(size, position);
     return 0;
 }
 
@@ -910,9 +881,9 @@ int ActionCloudMap::vfunc1(Action* action, int mode) {
         float rate = action->mFadeIn > 0 ? 1.0f / action->mFadeIn : 1.0f;
         size.x *= rate;
         size.y *= rate;
-        fn_80484BF4(Manager::s_Instance);
+        Manager::s_Instance->fn_80484BF4();
         Manager::s_Instance->mUnk1F0C = 1;
-        fn_80484D40(Manager::s_Instance, size, position, rate);
+        Manager::s_Instance->fn_80484D40(size, position, rate);
         break;
     }
     case MODE_FADE_OUT:
@@ -922,11 +893,11 @@ int ActionCloudMap::vfunc1(Action* action, int mode) {
             atn::Vector2 size(scale, scale);
             float rate = action->mFadeOut > 0 ? 1.0f / action->mFadeOut : 1.0f;
             Manager::s_Instance->mUnk1F0C = 0;
-            fn_80484D40(Manager::s_Instance, size, position, rate);
+            Manager::s_Instance->fn_80484D40(size, position, rate);
         }
         break;
     case MODE_END:
-        fn_80484E88(Manager::s_Instance);
+        Manager::s_Instance->fn_80484E88();
         break;
     }
     return 0;
@@ -938,7 +909,7 @@ int ActionPointLight::vfunc1(Action* action, int mode) {
         int index = action->GetParamInt(0);
         atn::Vector3 position = action->fn_805384D0(1);
         float radius = action->GetParamFloat(6);
-        fn_80485028(Manager::s_Instance, index, position, radius, action->GetParamInt(7));
+        Manager::s_Instance->fn_80485028(index, position, radius, action->GetParamInt(7));
         break;
     }
     case MODE_IMPORT: {
@@ -961,7 +932,7 @@ int ActionSpotLight::vfunc1(Action* action, int mode) {
         atn::Vector3 direction = action->fn_80538B1C(5);
         float param8 = action->GetParamFloat(8);
         float param9 = action->GetParamFloat(9);
-        fn_80485964(Manager::s_Instance, position, direction, param8, param9, action->GetParamInt(10));
+        Manager::s_Instance->fn_80485964(position, direction, param8, param9, action->GetParamInt(10));
         break;
     }
     case MODE_IMPORT: {
@@ -979,14 +950,14 @@ int ActionSpotLight::vfunc1(Action* action, int mode) {
 
 int ActionLightSurround::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
-        fn_80486DAC(Manager::s_Instance, action->GetParamInt(0));
+        Manager::s_Instance->fn_80486DAC(action->GetParamInt(0));
     }
     return 0;
 }
 
 int ActionBrightness::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
-        fn_80487064(Manager::s_Instance, action->GetParamInt(0));
+        Manager::s_Instance->fn_80487064(action->GetParamInt(0));
     }
     return 0;
 }
@@ -1089,7 +1060,7 @@ int ActionCameraChange::vfunc1(Action* action, int mode) {
 
 int ActionColorMatrix::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
-        ColorMatrixParam param = *fn_80483F70(Manager::s_Instance);
+        atn::RenderConfig::ColorMatrix param = *Manager::s_Instance->fn_80483F70();
         param.mEnabled = 1;
         Manager::s_Instance->mColorMatrix = param;
     }
@@ -1108,9 +1079,9 @@ int ActionColorGradation::vfunc1(Action* action, int mode) {
         int param7 = action->GetParamInt(7);
         float param8 = action->GetParamFloat(8);
         if (enable != 0) {
-            fn_8048EE78(Manager::s_Instance, index, param7, param2, param3, param4, param5, param6, param8);
+            Manager::s_Instance->fn_8048EE78(index, param7, param2, param3, param4, param5, param6, param8);
         } else {
-            fn_8048F184(Manager::s_Instance, index);
+            Manager::s_Instance->fn_8048F184(index);
         }
     }
     return 0;
@@ -1120,7 +1091,7 @@ int ActionLocatorHide::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
         Sequence* sequence = action->fn_805381CC();
-        MapTask* map = fn_80480438(Manager::s_Instance);
+        MapTask* map = Manager::s_Instance->fn_80480438();
         for (int i = 0; i < 12; i++) {
             StringData* name = sequence->mSounds.Find(action->GetParamInt(i));
             if (name != 0) {
@@ -1135,7 +1106,7 @@ int ActionLocatorHide::vfunc1(Action* action, int mode) {
     case MODE_END:
     case MODE_STOP: {
         Sequence* sequence = action->fn_805381CC();
-        MapTask* map = fn_80480438(Manager::s_Instance);
+        MapTask* map = Manager::s_Instance->fn_80480438();
         for (int i = 0; i < 12; i++) {
             StringData* name = sequence->mSounds.Find(action->GetParamInt(i));
             if (name != 0) {

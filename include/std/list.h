@@ -46,23 +46,42 @@ public:
     iterator begin() { return iterator(mEnd.second().mNext); }
     iterator end() { return iterator(&mEnd.second()); }
 
+    bool empty() const { return mSize == 0; }
+    T& front() { return *begin(); }
+
     void push_back(const T& value) { insert(&mEnd.second(), value); }
+    // Inlined in Event::Manager (0x8047FCC0).
+    void pop_front() { erase(begin()); }
+
+    iterator erase(iterator position) {
+        NodeBase* node = position.mNode;
+        NodeBase* next = node->mNext;
+        node->mPrev->mNext = node->mNext;
+        node->mNext->mPrev = node->mPrev;
+        delete static_cast<Node*>(node);
+        --mSize;
+        return iterator(next);
+    }
 
     iterator insert(iterator position, const T& value) { return iterator(insert(position.mNode, value)); }
 
-    void clear() {
-        NodeBase* node = mEnd.second().mNext;
-        if (node != &mEnd.second()) {
-            NodeBase* last = mEnd.second().mPrev;
-            node->mPrev->mNext = last->mNext;
-            last->mNext->mPrev = node->mPrev;
-            do {
+    void clear() { erase(begin(), end()); }
+
+    iterator erase(iterator first, iterator last) {
+        NodeBase* node = first.mNode;
+        NodeBase* end = last.mNode;
+        if (node != end) {
+            NodeBase* tail = end->mPrev;
+            node->mPrev->mNext = tail->mNext;
+            tail->mNext->mPrev = node->mPrev;
+            while (node != end) {
                 Node* erased = static_cast<Node*>(node);
                 node = node->mNext;
                 delete erased;
                 --mSize;
-            } while (node != &mEnd.second());
+            }
         }
+        return last;
     }
 
 private:

@@ -16,6 +16,12 @@ public:
     virtual void LoopExecute();             // slot 2, 0x80487C3C
     virtual void Draw();                    // slot 3, 0x8048FFC0, empty
 
+    static void Create(atn::Task* parent) {  // inlined in the constructor of Event::Manager
+        if (instance_ == 0) {
+            instance_ = new (MEMORY_TAG_3, "", "", 0) PostSequence(parent);
+        }
+    }
+
     static PostSequence* instance_;  // 0x8087F548
 };
 

@@ -21,6 +21,8 @@ public:
 
     void fn_803EBBCC(CharaTask* chara);  // 0x803EBBCC, called when the character is destroyed
 
+    void fn_803EB4A8(int arg1, int arg2);  // 0x803EB4A8: stops the voices
+
     static GameVoice* instance_;  // 0x8087F498
 
     unsigned char mUnk48[0xC4];  // +0x48, unknown

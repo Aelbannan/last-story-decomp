@@ -821,13 +821,13 @@ void MapTask::fn_804A0F80() {
                 area->mScene.mUnk1F0 = atn::Lerp(from->mScene.mUnk1F0, to->mScene.mUnk1F0, mAreaBlend);
                 area->mScene.mUnk1EC = atn::Lerp(from->mScene.mUnk1EC, to->mScene.mUnk1EC, mAreaBlend);
 
-                area->mScene.mUnk1F8 = to->mScene.mUnk1F8 || from->mScene.mUnk1F8;
-                area->mScene.mUnk200 = atn::Lerp(from->mScene.mUnk200, to->mScene.mUnk200, mAreaBlend);
-                area->mScene.mUnk204 = atn::Lerp(from->mScene.mUnk204, to->mScene.mUnk204, mAreaBlend);
-                area->mScene.mUnk20C = atn::Lerp(from->mScene.mUnk20C, to->mScene.mUnk20C, mAreaBlend);
-                area->mScene.mUnk214 = atn::Lerp(from->mScene.mUnk214, to->mScene.mUnk214, mAreaBlend);
-                area->mScene.mUnk21C = atn::Lerp(from->mScene.mUnk21C, to->mScene.mUnk21C, mAreaBlend);
-                area->mScene.mUnk224 = atn::Lerp(from->mScene.mUnk224, to->mScene.mUnk224, mAreaBlend);
+                area->mScene.mUnk1F8.mUnk00 = to->mScene.mUnk1F8.mUnk00 || from->mScene.mUnk1F8.mUnk00;
+                area->mScene.mUnk1F8.mUnk08 = atn::Lerp(from->mScene.mUnk1F8.mUnk08, to->mScene.mUnk1F8.mUnk08, mAreaBlend);
+                area->mScene.mUnk1F8.mUnk0C = atn::Lerp(from->mScene.mUnk1F8.mUnk0C, to->mScene.mUnk1F8.mUnk0C, mAreaBlend);
+                area->mScene.mUnk1F8.mUnk14 = atn::Lerp(from->mScene.mUnk1F8.mUnk14, to->mScene.mUnk1F8.mUnk14, mAreaBlend);
+                area->mScene.mUnk1F8.mUnk1C = atn::Lerp(from->mScene.mUnk1F8.mUnk1C, to->mScene.mUnk1F8.mUnk1C, mAreaBlend);
+                area->mScene.mUnk1F8.mUnk24 = atn::Lerp(from->mScene.mUnk1F8.mUnk24, to->mScene.mUnk1F8.mUnk24, mAreaBlend);
+                area->mScene.mUnk1F8.mUnk2C = atn::Lerp(from->mScene.mUnk1F8.mUnk2C, to->mScene.mUnk1F8.mUnk2C, mAreaBlend);
 
                 for (unsigned int j = 0; j < area->mModelColors.size(); j++) {
                     area->mModelColors[j].mColor =

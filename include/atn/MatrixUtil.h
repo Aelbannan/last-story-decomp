@@ -5,7 +5,9 @@
 #include "atn/Matrix3x4.h"
 #include "atn/Matrix4x4.h"
 #include "atn/Quaternion.h"
+#include "atn/Vector2.h"
 #include "atn/Vector3.h"
+#include "atn/Vector4.h"
 
 #include <float.h>
 #include <math.h>

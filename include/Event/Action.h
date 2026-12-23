@@ -5,6 +5,7 @@
 #include "Event/Node.h"
 #include "atn/Matrix3x4.h"
 #include "atn/Vector3.h"
+#include "boost/shared_ptr.h"
 #include "std/vector.h"
 
 namespace atn {
@@ -13,17 +14,37 @@ class SoundCore;
 
 namespace Event {
 
+class Action;
 class Channel;
 class Cut;
-class Section;
 class Sequence;
+
+// Owner of actions, inside a Channel.
+class Section : public Node {
+public:
+    // Inlined everywhere, like the ones of Channel and Cut; the names are descriptive.
+    int GetActionCount() const { return mActions.size(); }
+    Action* GetAction(int index) const { return HasAction(index) ? mActions[index].get() : 0; }
+    bool HasAction(int index) const { return index >= 0 && index < (int)mActions.size(); }
+
+    Channel* mChannel;                                 // +0x08
+    int mUnk0C;                                        // +0x0C: type of the actions
+    int mUnk10;                                        // +0x10: 0 if the actions are not run
+    std::vector<boost::shared_ptr<Action> > mActions;  // +0x14
+};
 
 // Part of a Cut. The class name is in the RTTI; mUnk10 names the actor or the camera its actions work on.
 class Channel : public Node {
 public:
-    Cut* mCut;   // +0x08
-    int mUnk0C;  // +0x0C
-    int mUnk10;  // +0x10
+    int GetSectionCount() const { return mSections.size(); }
+    Section* GetSection(int index) const { return HasSection(index) ? mSections[index].get() : 0; }
+    bool HasSection(int index) const { return index >= 0 && index < (int)mSections.size(); }
+
+    Cut* mCut;                                           // +0x08
+    int mUnk0C;                                          // +0x0C
+    int mUnk10;                                          // +0x10
+    int mUnk14;                                          // +0x14: 0 if the sections are not run
+    std::vector<boost::shared_ptr<Section> > mSections;  // +0x18
 
     int fn_80224618() const { return mUnk10; }  // weak at 0x80224618
 };
@@ -129,13 +150,6 @@ public:
     std::vector<Param> mParams;            // +0x2C
     Work mWork;                            // +0x38
     int mUnk3C;                            // +0x3C: not set by the constructor
-};
-
-// Owner of actions, inside a Channel.
-class Section : public Node {
-public:
-    Channel* mChannel;  // +0x08
-    int mUnk0C;         // +0x0C: type of the actions
 };
 
 }  // namespace Event

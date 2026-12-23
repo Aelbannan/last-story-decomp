@@ -12,7 +12,6 @@ void fn_801129C0(Event::Camera* camera, float rate);
 void fn_8011462C(Event::Camera* camera, int, const atn::Vector3& position, const atn::Vector3& rotation, float, float);
 void fn_80114468(Event::Camera* camera);
 void fn_8011447C(Event::Camera* camera, int frame, int, float, float, float, float, float, float);
-void fn_80481818(Event::Manager* manager);
 }
 
 namespace Event {
@@ -43,7 +42,7 @@ int ActionCameraMode::vfunc0(Action* action) {
 int ActionCameraShake::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
-        fn_80481818(Manager::s_Instance);
+        Manager::s_Instance->fn_80481818();
         Channel* channel = action->fn_805381A4();
         action->fn_805381CC();
         atn::Vector3 position;
@@ -71,7 +70,7 @@ int ActionCameraShake::vfunc1(Action* action, int mode) {
 
 int ActionCameraSetting::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
-        fn_80481818(Manager::s_Instance);
+        Manager::s_Instance->fn_80481818();
         Channel* channel = action->fn_805381A4();
         if (action->GetParamInt(0) != 0) {
             fn_80112840(&Manager::s_Instance->mCameras[channel->mUnk10]);
@@ -129,7 +128,7 @@ static FocusType sFocusTypes[5] = {
 
 int ActionCameraFocus::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
-        fn_80481818(Manager::s_Instance);
+        Manager::s_Instance->fn_80481818();
         Channel* channel = action->fn_805381A4();
         if (action->GetParamInt(0) != 0) {
             float param1 = action->GetParamFloat(1);
@@ -149,7 +148,7 @@ int ActionCameraFocus::vfunc1(Action* action, int mode) {
 int ActionCameraInertia::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
-        fn_80481818(Manager::s_Instance);
+        Manager::s_Instance->fn_80481818();
         Channel* channel = action->fn_805381A4();
         float param0 = action->GetParamFloat(0);
         float param1 = action->GetParamFloat(1);

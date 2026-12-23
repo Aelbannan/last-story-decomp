@@ -15,6 +15,7 @@
 #include "Event/PoseData.h"
 #include "Event/StringData.h"
 #include "GameMessage.h"
+#include "Unk8048A264.h"
 #include "atn/SoundHandle.h"
 #include "atn/Task.h"
 #include "atn/Vector3.h"
@@ -28,11 +29,35 @@ namespace Event {
 
 class DialogHead;
 
+class Channel;
+
 class Cut : public Node {
 public:
-    Sequence* mSequence;  // +0x08
-    int mUnk0C;           // +0x0C
-    int mUnk10;           // +0x10, how the event can be skipped, 1 to 3 (0x8036AB50)
+    // Turns off parts of the automatic light (0x8048F9B0). The name is descriptive.
+    struct AutoLightFixOff {
+        AutoLightFixOff(unsigned char a, unsigned char b, unsigned char c, unsigned char d)
+            : mUnk00(a), mUnk01(b), mUnk02(c), mUnk03(d) {}
+
+        unsigned char mUnk00;  // +0x00: the first three belong to the first light
+        unsigned char mUnk01;  // +0x01
+        unsigned char mUnk02;  // +0x02
+        unsigned char mUnk03;  // +0x03: ambient light
+    };
+    const AutoLightFixOff& fn_8048FC30() const { return mAutoLightFixOff; }  // 0x8048FC30
+
+    Sequence* mSequence;     // +0x08
+    int mUnk0C;              // +0x0C
+    int mUnk10;              // +0x10: 0 to 3, what a skip does (0x8047FCC0)
+    int mUnk14;              // +0x14: hides the black mask (0x804814F8)
+    unsigned char mUnk18[0x14];  // +0x18
+    int mUnk2C;              // +0x2C: length in frames
+    unsigned char mUnk30[0xC];                           // +0x30
+    std::vector<boost::shared_ptr<Channel> > mChannels;  // +0x3C
+    AutoLightFixOff mAutoLightFixOff;                    // +0x48
+
+    int GetChannelCount() const { return mChannels.size(); }
+    Channel* GetChannel(int index) const { return HasChannel(index) ? mChannels[index].get() : 0; }
+    bool HasChannel(int index) const { return index >= 0 && index < (int)mChannels.size(); }
 };
 
 // The resources of one kind in a sequence, sizeof 0x10. The class name is in LastWorld_tools.rso.
@@ -49,6 +74,19 @@ public:
         }
         return 0;
     }
+
+    const T* Find(int id) const {
+        for (int i = 0; i < (int)mData.size(); i++) {
+            const T* data = &mData[i];
+            if (id == data->GetUnk14()) {
+                return data;
+            }
+        }
+        return 0;
+    }
+
+    int GetCount() const { return mData.size(); }
+    T& operator[](int index) { return mData[index]; }
 
 private:
     std::vector<T> mData;  // +0x00
@@ -79,13 +117,17 @@ public:
 
         int GetUnk14() const { return mUnk14; }
     };
-    // Element of +0x184, sizeof 0x24. The members follow the destructor (0x8053E58C); the name is not known.
+    // Element of +0x184, sizeof 0x24. The name is not known.
     struct Unk184 {
-        int mUnk00;               // +0x00
-        std::vector<int> mUnk04;  // +0x04
-        int mUnk10;               // +0x10
-        std::vector<int> mUnk14;  // +0x14
-        int mUnk20;               // +0x20
+        int mId;             // +0x00
+        Unk8048A264 mCurve;  // +0x04
+    };
+
+    // Map of the event, sizeof 4.
+    struct MapNo {
+        unsigned short mId;    // +0x00
+        unsigned char mType;   // +0x02
+        unsigned char mSub;    // +0x03
     };
 
     struct Unk298;  // sizeof 8
@@ -113,7 +155,22 @@ public:
     virtual void LoopExecute();                      // 0x8053F114
     virtual void Draw();                             // 0x8053F4F4
 
-    Cut* FindCut(int id) {
+    MapNo GetMapNo() const { return mUnk58; }
+    int GetState() const { return mUnk194; }  // inlined; the name is descriptive
+    int fn_8047E5D4() const { return mUnk190; }  // 0x8047E5D4
+    bool fn_8047F400() const { return GetState() == 13 || GetState() == 14; }  // 0x8047F400: has it ended
+
+    // Inlined in 0x80487C3C; the name is descriptive.
+    bool IsState11Or12() const { return GetState() == 11 || GetState() == 12; }
+
+    // Inlined in 0x8047EA34; null outside of the list.
+    // The first cut of a sequence that may be missing. Inlined in 0x8047BFF4, 0x8048871C and 0x80488B5C; the name is
+    // descriptive.
+    static Cut* GetFirstCut(Sequence* sequence) { return sequence != 0 ? sequence->FindCut(sequence->mUnk94) : 0; }
+    Cut* GetCut(int index) {
+        return 0 <= index && index < (int)mCuts.size() ? mCuts[index].get() : 0;
+    }
+    Cut* FindCut(int id) const {
         for (int i = 0; i < (int)mCuts.size(); i++) {
             Cut* cut = mCuts[i].get();
             if (id == cut->mUnk0C) {
@@ -128,13 +185,13 @@ public:
 
     int mUnk50;                                  // +0x050
     int mUnk54;                                  // +0x054: 0
-    unsigned short mUnk58;                       // +0x058: 0
-    unsigned char mUnk5A[2];                     // +0x05A: 0
-    std::vector<int> mUnk5C;                     // +0x05C: numbers or pointers
+    MapNo mUnk58;                                // +0x058: 0
+    std::vector<int> mUnk5C;                     // +0x05C: pairs of numbers of town blocks (0x804805F0)
     std::string mUnk68;                          // +0x068
     char mUnk74[0x20];                           // +0x074: a name, the constructor copies the string 0x8075E148
     int mUnk94;                                  // +0x094: 0
-    unsigned int mUnk98Rest0 : 3;                // +0x098: flag bits
+    unsigned int mUnk98Rest0 : 2;                // +0x098: flag bits
+    unsigned int mUnk98Bit29 : 1;                // 0x8054FAD8 has to be called (0x80487C3C)
     unsigned int mUnk98Bit28 : 1;                // starts as 1
     unsigned int mUnk98Bit27 : 1;                // starts as 1
     unsigned int mUnk98Rest3 : 2;
@@ -143,7 +200,8 @@ public:
     unsigned int mUnk98Bit22 : 1;
     unsigned int mUnk98Rest1 : 3;
     unsigned int mUnk98Bit18 : 1;                // cleared while ActionCheck waits
-    unsigned int mUnk98Rest2 : 18;
+    unsigned int mUnk98Bit17 : 1;                // the sounds are prepared (0x8047EA34)
+    unsigned int mUnk98Rest2 : 17;
     atn::Vector3 mUnk9C;                         // +0x09C: subtracted from positions of the event data
     atn::Vector3 mUnkA8;                         // +0x0A8: added after the rotation
     float mUnkB4;                                // +0x0B4: rotation about Y

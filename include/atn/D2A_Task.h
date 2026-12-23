@@ -63,8 +63,14 @@ public:
     D2ARect GetRect(const char* name) { return fn_801F4E8C(atn::crc32(name)); }
     void SetFlag4() { mFlags |= 4; }
     void ClearFlag4() { mFlags &= ~4; }
+    // Weak at 0x803D6EF8 and 0x803D6F78; the names are those of D2A_TaskInstance.
+    void SetVariablePos(const char* name, float value, int index) {
+        mData.mVars.SetVariablePos(name, value, index);
+    }
+    void fn_803D2A54() { mTimer = 0.0f; }  // 0x803D2A54, back to the first frame
     float GetTimer() const { return mTimer; }
     void SetTimer(float timer) { mTimer = timer; }
+    float GetTimerStep() const { return mTimerStep; }
     void SetTimerStep(float step) { mTimerStep = step; }
     void SetLoop(int loop) { mLoop = loop; }
     float GetLastFrame() const { return mData.mLastFrame; }

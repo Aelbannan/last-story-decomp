@@ -15,6 +15,7 @@ namespace atn {
 
 class IRender;
 class IRenderLayer;
+class Light;
 class Scene;
 
 // Sizeof 0x54968 (allocated at 0x800BC798). Also the argument of IRender::Render and VFunc04.
@@ -30,6 +31,9 @@ public:
     void fn_800BDB40(Scene* scene);  // 0x800BDB40: sets mScene, null for the main scene
 
     // Out of line at 0x8008B964, for large functions. The name is descriptive.
+    Light* fn_804848C4() const;  // 0x804848C4: first light of mScene, weak; the body is in Event/Manager.cpp
+
+    const Camera& GetCamera() const { return mCamera; }  // weak at 0x800F7258, name descriptive
     static RenderManager* GetInstance() { return instance_; }
     // Finds the scene of an object; the second argument is mUnk314. The name is descriptive.
     typedef boost::function<Scene*(Sphere, void*)> SceneCallback;

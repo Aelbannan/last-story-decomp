@@ -4,6 +4,7 @@
 
 #include "atn/Vector3.h"
 
+#include <nw4r/math/math_triangular.h>
 #include <revolution/MTX.h>
 
 // Not in the SDK header.
@@ -50,6 +51,32 @@ inline Quaternion RotQuaternionX(float angle) {
     Quaternion result;
     Vector3 axis(1.0f, 0.0f, 0.0f);
     C_QUATRotAxisRad((::Quaternion*)&result, (const Vec*)&axis, angle);
+    return result;
+}
+
+// The same rotation as EulerMatrix (inlined twice at 0x8047C1D8). The name is descriptive.
+inline Quaternion EulerQuaternion(float x, float y, float z) {
+    float sinZ, sinY, sinX;
+    float cosZ, cosY, cosX;
+    nw4r::math::SinCosRad(&sinX, &cosX, x / 2.0f);
+    nw4r::math::SinCosRad(&sinY, &cosY, y / 2.0f);
+    nw4r::math::SinCosRad(&sinZ, &cosZ, z / 2.0f);
+    Quaternion result;
+    result.w = cosX * (cosY * cosZ) + sinX * (sinY * sinZ);
+    result.x = sinX * (cosY * cosZ) - cosX * (sinY * sinZ);
+    result.y = cosZ * (cosX * sinY) + sinZ * (sinX * cosY);
+    result.z = sinZ * (cosX * cosY) - cosZ * (sinX * sinY);
+    return result;
+}
+
+inline Quaternion EulerQuaternion(const Vector3& rotation) {
+    return EulerQuaternion(rotation.x, rotation.y, rotation.z);
+}
+
+// Inlined at 0x8047C1D8. The name is descriptive.
+inline Quaternion Slerp(const Quaternion& from, const Quaternion& to, float rate) {
+    Quaternion result;
+    C_QUATSlerp((const ::Quaternion*)&from, (const ::Quaternion*)&to, (::Quaternion*)&result, rate);
     return result;
 }
 

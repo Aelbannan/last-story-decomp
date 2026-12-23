@@ -90,7 +90,10 @@ private:
         return 0;
     }
 
+public:
     int mEnableSe;                           // +0x48, PlaySe does nothing while this is 0
+
+private:
     int mLoading;                            // +0x4C, set while any effect below is still loading
     atn::SimpleArray<ColliAttrData> mAttrs;  // +0x50
     int mForceAttrId;                        // +0x58, CheckAttr returns this if it is not negative

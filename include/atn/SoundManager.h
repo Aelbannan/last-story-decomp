@@ -20,6 +20,10 @@ public:
     SoundCore* fn_800D0AB0(unsigned int sound);        // 0x800D0AB0: new core for a sound of AudioDevice::fn_80049B74
     void fn_800D19FC(SoundCore* core, float volume);   // 0x800D19FC
 
+    int fn_800D089C(int category, int arg2);           // 0x800D089C: number of its sounds
+
+    static SoundManager* GetInstance() { return instance_; }  // weak at 0x80116E64
+
     static SoundManager* instance_;  // 0x8087EFE8
 
     // Object whose method 0x800C7F08 gets a position and a rotation. The size is not known, the name is descriptive.

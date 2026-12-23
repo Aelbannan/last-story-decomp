@@ -32,7 +32,19 @@ public:
 
     Vector2 operator+(const Vector2& other) const { return Vector2(x + other.x, y + other.y); }
     Vector2 operator-(const Vector2& other) const { return Vector2(x - other.x, y - other.y); }
-    Vector2 operator*(float scale) const { return Vector2(x * scale, y * scale); }
+    Vector2 operator*(float scale) const { return Vector2(x * scale, y * scale); }  // 0x80484E6C
+
+    // Inlined in 0x80484D64.
+    Vector2& operator+=(const Vector2& other) {
+        x += other.x;
+        y += other.y;
+        return *this;
+    }
+    Vector2& operator-=(const Vector2& other) {
+        x -= other.x;
+        y -= other.y;
+        return *this;
+    }
 
     // The next three are inlined in 0x8037F9AC; the names are descriptive.
     float Dot(const Vector2& other) const { return x * other.x + y * other.y; }

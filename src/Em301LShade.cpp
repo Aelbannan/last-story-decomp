@@ -1033,9 +1033,9 @@ void Em301LShade::vfunc57() {
         fn_801765D8();
         GameCamera& camera = GameTask::instance_->mCamera;
         camera.SetMode(camera.mUnk804);
-        atn::RenderConfig::Unk240 effect = atn::RenderConfig::instance_->mUnk240;
+        atn::RenderConfig::MotionBlur effect = atn::RenderConfig::instance_->mMotionBlur;
         effect.mUnk00 = 0;
-        atn::RenderConfig::instance_->mUnk240 = effect;
+        atn::RenderConfig::instance_->mMotionBlur = effect;
         atn::RenderConfig* config = atn::RenderConfig::instance_;
         config->mFrameStep = 1.0f;
     }
@@ -1093,9 +1093,9 @@ void Em301LShade::fn_802D57B8() {
     param.mPlayerOffset = 0;
     GameTask::GetInstance()->mCamera.mFixProgramParam = param;
     GameTask::instance_->mCamera.SetMode(19);
-    atn::RenderConfig::Unk240 effect = atn::RenderConfig::instance_->mUnk240;
+    atn::RenderConfig::MotionBlur effect = atn::RenderConfig::instance_->mMotionBlur;
     effect.mUnk00 = 1;
-    atn::RenderConfig::instance_->mUnk240 = effect;
+    atn::RenderConfig::instance_->mMotionBlur = effect;
     atn::RenderConfig* config = atn::RenderConfig::instance_;
     config->mFrameStep = 0.5f;
     GameTask::instance_->SetGlobalFlag(208, 1, 0);

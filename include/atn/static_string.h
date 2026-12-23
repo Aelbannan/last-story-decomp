@@ -38,6 +38,8 @@ public:
         return other.mText[length] == 0 && std::equal(mText, mText + length, other.mText);
     }
 
+    // Name from LastWorld_tools.rso; inlined in 0x8047E5DC.
+    void clear() { mText[0] = 0; }
     const C* c_str() const { return mText; }
 
 private:

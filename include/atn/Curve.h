@@ -2,32 +2,33 @@
 #ifndef ATN_CURVE_H
 #define ATN_CURVE_H
 
-template <typename T>
-inline void*
-operator new(unsigned long, T* p) {
-    return p;
-}
+#include "boost/scoped_ptr.hpp"
 
 namespace atn {
 
+// Function of one variable. The members come before the vtable pointer (+0x08); the destructor (0x8005C594) is not
+// virtual.
 class Curve {
 public:
-    Curve() : m_pIntegral(0), m_pDerivative(0) {}
-    ~Curve() {
-        if (m_pDerivative != 0) {
-            delete m_pDerivative->m_pDerivative;
-            delete m_pDerivative->m_pIntegral;
-            ::operator delete(m_pDerivative);
-        }
-        if (m_pIntegral != 0) {
-            delete m_pIntegral->m_pDerivative;
-            delete m_pIntegral->m_pIntegral;
-            ::operator delete(m_pIntegral);
-        }
-    }
+    Curve() {}
 
-    Curve* m_pIntegral;
-    Curve* m_pDerivative;
+protected:
+    // Both keep the last result of the function with the same name.
+    boost::scoped_ptr<Curve> mIntegral;    // +0x00
+    boost::scoped_ptr<Curve> mDerivative;  // +0x04
+
+public:
+    virtual Curve* Integral() = 0;
+    virtual Curve* Derivative() = 0;
+    virtual float Eval(float t) const = 0;
+    virtual void Scale(float scale) = 0;
+
+    // Integral between two values (0x8048A2BC). The name is descriptive.
+    float GetArea(float from, float to) {
+        Curve* integral = Integral();
+        float start = integral->Eval(from);
+        return integral->Eval(to) - start;
+    }
 };
 
 }  // namespace atn

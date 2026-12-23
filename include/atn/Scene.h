@@ -2,6 +2,7 @@
 #ifndef ATN_SCENE_H
 #define ATN_SCENE_H
 
+#include "Unk800C16C0.h"
 #include "atn/Color.h"
 #include "atn/Frustum.h"
 #include "atn/LH_Scene.h"
@@ -22,6 +23,20 @@ class Camera;  // sizeof 0x1F4, destructor 0x8004B338
 // says that nothing is known about these bytes. The RSO also has GetAmbientLight() and GetFog().
 class Scene : public LH_Scene {
 public:
+    // Copied as a whole by 0x8047C7FC. The name is not known.
+    struct Unk1F8 {
+        Unk1F8() : mUnk00(0), mUnk04(0), mUnk08(0.2f), mUnk0C(0.0f, 0.01f), mUnk14(10.0f, 5.0f), mUnk1C(0.0f, 224.0f),
+              mUnk24(640.0f, 224.0f), mUnk2C(0.0f, 0.0f, 1.0f, 1.0f) {}
+
+        int mUnk00;         // +0x00
+        int mUnk04;         // +0x04
+        float mUnk08;       // +0x08
+        Vector2 mUnk0C;     // +0x0C
+        Vector2 mUnk14;     // +0x14
+        Vector2 mUnk1C;     // +0x1C
+        Vector2 mUnk24;     // +0x24
+        Vector4 mUnk2C;     // +0x2C
+    };
     Scene();                 // 0x800C1A1C
     virtual ~Scene();        // 0x800C1FB4
     Light* GetLight(int index);              // 0x800C2448: first the lights of the file, then mLights
@@ -51,12 +66,22 @@ public:
     void SetUnk0C(const Vector2& value) { GetUnk074()->mUnk0C = value; }
 
     // Colour matrix of the scene, or the common one. Inlined in 0x804A0F80; the name is descriptive.
-    RenderConfig::ColorMatrix& GetColorMatrix() {
+    RenderConfig::ColorMatrix& GetColorMatrix() {  // 0x8047C7DC
         return mUnk260 != 0 ? mColorMatrix : RenderConfig::instance_->GetColorMatrix();
     }
     const RenderConfig::ColorMatrix& GetColorMatrix() const {
         return mUnk260 != 0 ? mColorMatrix : RenderConfig::instance_->GetColorMatrix();
     }
+
+    // Weak functions of Event::Manager, called by large functions.
+    Color& GetAmbientLight() { return mAmbient; }  // 0x801856A4
+    Color& fn_801856AC() { return mUnk01C; }       // 0x801856AC
+    Color& fn_8047C778() { return mUnk02C; }       // 0x8047C778
+    RenderConfig::Fog& GetFog() { return mFog; }                 // 0x8047C770
+    RenderConfig::GodRay& GetGodRay() { return mGodRay; }      // 0x8047C780
+    Unk1F8& fn_8047C848() { return mUnk1F8; }      // 0x8047C848
+    RenderConfig::ShadowParam& GetShadow() { return mShadow; }      // 0x8047C7D4
+    void fn_8047CB6C(int value) { mReflect = value; }  // 0x8047CB6C
 
     int mUnk008;                   // +0x008: 0
     Color mAmbient;                // +0x00C: "Ambient" in the debug menu (0x801856A4)
@@ -83,14 +108,7 @@ public:
     float mUnk1EC;                        // +0x1EC
     float mUnk1F0;                        // +0x1F0
     int mUnk1F4;                          // +0x1F4: unknown
-    int mUnk1F8;                          // +0x1F8: enables the values below
-    int mUnk1FC;                          // +0x1FC: unknown
-    float mUnk200;                        // +0x200
-    Vector2 mUnk204;                      // +0x204
-    Vector2 mUnk20C;                      // +0x20C
-    Vector2 mUnk214;                      // +0x214
-    Vector2 mUnk21C;                      // +0x21C
-    Vector4 mUnk224;                      // +0x224
+    Unk1F8 mUnk1F8;                       // +0x1F8
     int mUnk234;                          // +0x234: unknown
     RenderConfig::ShadowParam mShadow;    // +0x238
     int mUnk260;                          // +0x260: mColorMatrix is used
