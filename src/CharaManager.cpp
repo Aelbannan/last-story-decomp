@@ -1,8 +1,8 @@
 #include "CharaManager.h"
+#include "db/CharaParam.h"
 
 extern "C" {
 void fn_80089AD4(atn::ModelMaterialSet* set);
-int fn_80219544(int key);
 }
 
 template <>
@@ -132,7 +132,7 @@ PlayerTask* CharaManager<PlayerTask>::GetIndexChara(int index) {
 
 template <>
 PlayerTask* CharaManager<PlayerTask>::FindByKey(int key) {
-    int value = fn_80219544(key);
+    int value = db::GetCharaIdFromPlayerType(key);
     PlayerTask* task = mHead;
     while (task != 0) {
         if (value == task->mCharaId) {

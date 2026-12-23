@@ -2,36 +2,429 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
+#include "atn/MindowsScopePtr.h"
+#include "atn/Vector2.h"
 #include "atn/Vector3.h"
+#include "atn/static_string.h"
 
 // Object inside Config that 0x8012476C, 0x801231D0 and 0x80124C6C read the controller from.
-// Name and size are unknown.
+// Its class name is unknown. sizeof 0x50 (constructor 0x801222D4).
 struct ConfigKeyInput {
-    int mUnk00;  // +0x00
+    ConfigKeyInput();  // 0x801222D4
+
+    int mUnk00;                   // +0x00
+    int mUnk04;                   // +0x04
+    int mUnk08;                   // +0x08
+    float mUnk0C;                 // +0x0C
+    int mUnk10;                   // +0x10
+    unsigned char mUnk14[0x36];   // +0x14, cleared by the constructor
+    int mUnk4C;                   // +0x4C
 };
 
-// Game settings and debug switches. sizeof 0x1144. The layout is only partly known.
+// Game settings and debug switches. sizeof 0x1144 (allocated by 0x80185AD4).
+// The constructor 0x80185B2C writes every member. The debug menu 0x80186520 gives most of them a
+// label and a type; those are named after their label. Switches are ints there, not bools.
+// The names of the nested structs come from the constructors listed in LastWorld_tools.rso.
 class Config {
 public:
-    unsigned char mUnk000[0x18];   // +0x000
-    int mUnk018;                   // +0x018, gimmicks draw their models while it is set
-    unsigned char mUnk01C[0x14];   // +0x01C
-    int mUnk030;                   // +0x030, frame rate: times in seconds are multiplied by it
-    unsigned char mUnk034[0x40];   // +0x034
-    int mUnk074;                   // +0x074, gimmicks print their debug name while it is set
-    unsigned char mUnk078[0xFC];   // +0x078
-    int mUnk174;                   // +0x174, 0x805602B0 changes a volume while it is 3 or more
-    unsigned char mUnk178[0x1C];   // +0x178
-    int mUnk194;                   // +0x194
-    unsigned char mUnk198[0x1C];   // +0x198
-    char mUnk1B4[4];               // +0x1B4, sequence unit name (real length unknown)
-    unsigned char mUnk1B8[0x2D4];  // +0x1B8
-    ConfigKeyInput mUnk48C;        // +0x48C
-    unsigned char mUnk490[0x94];   // +0x490
-    int mUnk524;                   // +0x524, given to 0x801598B4 with mUnk528 (0x80182788)
-    int mUnk528;                   // +0x528
-    atn::Vector3 mUnk52C;          // +0x52C, offset of the chase direction effect from the player
-    float mUnk538;                 // +0x538, its angle around the view axis
+    // Menu folders "Easy", "Normal", "Hard" and "VeryHard".
+    struct DifficultyInfo {
+        void AddMenu(atn::MindowsFolder* folder);
+
+        float mLevelMul;      // +0x00
+        int mLevelAdd;        // +0x04
+        float mLevelMulBoss;  // +0x08
+        int mLevelAddBoss;    // +0x0C
+        float mHPMul;         // +0x10
+        int mHPAdd;           // +0x14
+        float mAttack;        // +0x18
+        int mAttackAdd;       // +0x1C
+    };
+
+    // Menu folder "DebugCamera".
+    struct DebugCameraParam {
+        float mNearClip;     // +0x00
+        float mFarClip;      // +0x04
+        float mAngleOfView;  // +0x08
+        float mMoveSpeed;    // +0x0C
+        float mZRot;         // +0x10
+    };
+
+    // Menu folder "SceneDebug": what the scene debug display draws.
+    struct SceneConfig {
+        int mEnabled;           // +0x00
+        int mMovePoint;         // +0x04
+        int mHidePoint;         // +0x08
+        int mWarpPoint;         // +0x0C
+        int mInteractionPoint;  // +0x10
+        int mAttentionPoint;    // +0x14
+        int mEventBox;          // +0x18
+        int mEventSphere;       // +0x1C
+        int mAIArea;            // +0x20
+        int mGimmick;           // +0x24
+        int mCameraBox;         // +0x28
+        int mBgmBox;            // +0x2C
+    };
+
+    // Menu folder "Player".
+    struct PlayerConfig {
+        int mUnk00;                   // +0x00
+        float mUnk04;                 // +0x04
+        float mUnk08;                 // +0x08
+        int mHateAttackedNum;         // +0x0C
+        int mHateAttackedDelayFrame;  // +0x10
+        float mHateAbsorbHpRate;      // +0x14
+        int mUnk18;                   // +0x18
+        int mUnk1C;                   // +0x1C
+        float mLockOnLen;             // +0x20
+        float mLockOnReleaseLen;      // +0x24
+        float mLockOnTheta;           // +0x28
+        int mUnk2C;                   // +0x2C
+        int mUnk30;                   // +0x30
+        int mUnk34;                   // +0x34
+        int mUnk38;                   // +0x38
+        int mAddExpImmediately;       // +0x3C
+        int mUnk40;                   // +0x40
+        int mLevelCap;                // +0x44
+        int mUnk48;                   // +0x48
+        int mAlwaysBirdview;          // +0x4C
+        int mCircleComboType;         // +0x50
+        int mExpKillBounus;           // +0x54
+        int mCounterBonus;            // +0x58
+        int mUnk5C;                   // +0x5C
+        float mBtnAtkCorrectRadius;   // +0x60
+        float mBtnAtkCorrectTheta;    // +0x64
+        float mBtnAtkCutFrame;        // +0x68
+        int mAttackEndWait;           // +0x6C
+        float mAttackGuardWait;       // +0x70
+        float mBtnAtkChargeStart;     // +0x74
+        float mMagicCutFrame;         // +0x78
+        int mWallMountleTest;         // +0x7C
+        int mFlickMagic;              // +0x80
+        float mAttackMinDamage;       // +0x84
+        int mLvBonusEnemyRandOfs;     // +0x88
+        int mLvBonusType;             // +0x8C
+        float mLvBonusDamage[11];     // +0x90, by level difference, -5 to 5 (0x80187CC0)
+        int mUnkBC;                   // +0xBC
+        int mOverdriveExplosion;      // +0xC0
+        int mPlayableVoice;           // +0xC4
+        float mPickSucceedBounus;     // +0xC8
+        float mSummonExpBounus;       // +0xCC
+        int mTacViewWind;             // +0xD0
+        int mUnkD4;                   // +0xD4
+        float mManualPower;           // +0xD8
+        int mTouchHelp;               // +0xDC
+        float mHeadShootDamage;       // +0xE0
+        float mHeadShootSubDamage;    // +0xE4
+        int mNewDiveMode;             // +0xE8
+        int mUnkEC;                   // +0xEC
+    };
+
+    // Menu folder "Guard".
+    struct GuardConfig {
+        float mTheta;              // +0x00
+        int mGuardDamage;          // +0x04
+        int mGuardHide;            // +0x08
+        float mMagicNormalGuard;   // +0x0C
+        float mMagicPerfectGuard;  // +0x10
+        float mAvoidRate;          // +0x14
+        float mDiveDamageRatio;    // +0x18
+    };
+
+    // Menu folder "Hate". The line colours are 0xAARRGGBB.
+    struct HateConfig {
+        int mTargetedNumDefault;        // +0x00
+        int mHideDown;                  // +0x04
+        int mTargetSightDown;           // +0x08
+        int mHateRatioDown;             // +0x0C
+        int mHateLineFadeout;           // +0x10
+        unsigned int mLineColorNormal;  // +0x14
+        unsigned int mLineColorSword;   // +0x18
+        unsigned int mLineColorArcher;  // +0x1C
+        unsigned int mLineColorMagic;   // +0x20
+        int mPlayerMinusHate;           // +0x24
+        int mIgnoreLongHateEnabled;     // +0x28
+        int mIgnoreLongHateValue[10];   // +0x2C, by area: SP, HM, GG, LZ, UD, GI, BS, RN, MN, DM
+        int mIgnoreLongHateRand[10];    // +0x54
+    };
+
+    // Menu folder "AttractHate".
+    struct AttractHateConfig {
+        int mParamIndex;          // +0x00
+        int mTimeReset;           // +0x04
+        int mButtonReset;         // +0x08
+        int mHideReset;           // +0x0C
+        int mBattleEndReset;      // +0x10
+        int mButtonRetry;         // +0x14
+        int mNoCharge;            // +0x18
+        int mNoGauge;             // +0x1C
+        int mFriendAttract;       // +0x20
+        int mFriendAttractFrame;  // +0x24
+        int mTransfer;            // +0x28
+        int mCoolDownFrame;       // +0x2C
+        int mHairColor;           // +0x30
+        int mHairScale;           // +0x34
+        int mEnemyAIChange;       // +0x38
+        int mExplosion;           // +0x3C
+        float mExplsnAddHateAtt;  // +0x40
+        float mExplsnAddDamage;   // +0x44
+        float mExplsnAddTime;     // +0x48
+    };
+
+    // The only constructor name left for 0x80184A64; not in the menu and no user seen.
+    struct SteeringConfig {
+        SteeringConfig();  // 0x80184A64
+
+        int mUnk00;    // +0x00
+        int mUnk04;    // +0x04
+        int mUnk08;    // +0x08
+        float mUnk0C;  // +0x0C
+        float mUnk10;  // +0x10
+        float mUnk14;  // +0x14
+        float mUnk18;  // +0x18
+        float mUnk1C;  // +0x1C
+        float mUnk20;  // +0x20
+        float mUnk24;  // +0x24
+        float mUnk28;  // +0x28
+        float mUnk2C;  // +0x2C
+        float mUnk30;  // +0x30
+        int mUnk34;    // +0x34
+        int mUnk38;    // +0x38
+    };
+
+    // Menu folder "Surround".
+    struct SurroundConfig {
+        int mEnabled;              // +0x00
+        int mMode;                 // +0x04
+        float mPlayerDamageRatio;  // +0x08
+        float mEnemyDamageRatio;   // +0x0C
+        float mForceRatio;         // +0x10
+        float mBattleWaitRatio;    // +0x14
+        float mMoveSpeedRatio;     // +0x18
+    };
+
+    // Menu folder "UI".
+    struct UIConfig {
+        int mShowPlayerUI;       // +0x00
+        int mShowActionIcon;     // +0x04
+        int mShowBattleCommand;  // +0x08
+        int mShowReleadBar;      // +0x0C
+        int mShowDownIcon;       // +0x10
+        float mTipsYOffset;      // +0x14
+        int mUnk18;              // +0x18, also labelled "ShowReleadBar"
+    };
+
+    // Guards of the chase (ChaserGuard.cpp). 0x8020A90C reads it from /boot/chase_param.csv; members are
+    // named after their column.
+    struct ChaseConfig {
+        ChaseConfig();  // 0x80184B4C
+
+        int mUnk00;                // +0x00
+        float mVisChaseDistance;   // +0x04
+        float mVisSearchDistance;  // +0x08
+        float mVisAngle;           // +0x0C
+        float mHearWalk;           // +0x10
+        float mHearRun;            // +0x14
+        float mCatchDistance;      // +0x18
+        float mScanRate;           // +0x1C
+        float mWalkSpeed;          // +0x20
+        float mRunSpeed;           // +0x24
+        float mLostSpeed;          // +0x28
+        float mReturnSpeed;        // +0x2C
+        int mLoseTime;             // +0x30
+        int mFindTime;             // +0x34
+        int mChaseDelay;           // +0x38
+        int mCatchDelay;           // +0x3C
+        int mWaitTime;             // +0x40
+        float mCatchDamage;        // +0x44
+        int mReleaseSwingCount;    // +0x48
+        int mCapturedTime;         // +0x4C
+        atn::Vector3 mUnk50;       // +0x50, offset of the chase direction effect from the player
+        float mUnk5C;              // +0x5C, its angle around the view axis
+    };
+
+    // People who run in the chase (ChaserNpc.cpp), from the "ch" columns of the same file.
+    struct ChaseNpcConfig {
+        ChaseNpcConfig();  // 0x80184AD4
+
+        int mUnk00;                // +0x00
+        float mWalkSpeed;          // +0x04
+        float mMinSpeed;           // +0x08
+        float mMaxSpeed;           // +0x0C
+        float mAcceleration;       // +0x10
+        int mRunToWalkFrames;      // +0x14
+        float mRunToWalkDistance;  // +0x18
+        float mSeeRunDistance;     // +0x1C
+        float mMinRunDistance;     // +0x20
+        float mRunStopDistance;    // +0x24
+        float mCatchDistance;      // +0x28
+        int mCatchRest;            // +0x2C
+        float mUnk30;              // +0x30
+        float mUnk34;              // +0x34
+        float mDeceleration;       // +0x38
+        int mDecelerationFrames;   // +0x3C
+        int mRunnerHit;            // +0x40
+        int mPlayerHit;            // +0x44
+    };
+
+    // Menu folder "Title".
+    struct TitleConfig {
+        TitleConfig()
+            : mBgmStart(0),
+              mBgmFadeTime(20),
+              mMaskFadeTime(90),
+              mTitleFadeStart(255),
+              mCompanyFadeStart(300),
+              mPushAFadeStart(740) {}
+
+        void AddMenu(atn::MindowsFolder* folder);
+
+        int mBgmStart;          // +0x00
+        int mBgmFadeTime;       // +0x04
+        int mMaskFadeTime;      // +0x08
+        int mTitleFadeStart;    // +0x0C
+        int mCompanyFadeStart;  // +0x10
+        int mPushAFadeStart;    // +0x14
+    };
+
+    // Menu folder "GameOver".
+    struct GameOverConfig {
+        GameOverConfig() : mLogoFadeStart(45) { mEasyModeType = 1; }
+
+        void AddMenu(atn::MindowsFolder* folder);
+
+        int mEasyModeType;   // +0x00
+        int mLogoFadeStart;  // +0x04
+    };
+
+    // Where a speaking head of the dialog stands. Menu folders "Left" and "Right".
+    struct DialogHeadConfig {
+        atn::Vector2 mViewPos;    // +0x00
+        atn::Vector2 mViewSize;   // +0x08
+        atn::Vector3 mPos;        // +0x10
+        atn::Vector3 mCamPos;     // +0x1C
+        atn::Vector3 mCamTarget;  // +0x28
+        float mCamAngleOfView;    // +0x34
+    };
+
+    // Menu folder "Dialog".
+    struct DialogConfig {
+        DialogConfig();  // 0x80184C30
+
+        void fn_801856B8(atn::MindowsFolder* parent);  // adds the menu folder
+
+        DialogHeadConfig mHeads[3];      // +0x00, left, right and one without a menu folder
+        unsigned char mUnkA8[4][0x2B4];  // +0xA8, four atn::Scene: left, left dark, right, right dark
+        int mUseWaitMotion;              // +0xB78
+        int mUseLipSync;                 // +0xB7C
+    };
+
+    Config();  // 0x80185B2C
+
+    static void fn_80185AD4();  // creates instance_
+    void fn_80186520();         // builds the debug menu
+    void fn_80187C44();         // turns some debug settings off
+    float fn_80187CC0(int levelDifference) const;
+
+    atn::MindowsScopePtr mFolder;     // +0x000, debug-menu folder
+    int mDrawSystemInfo;              // +0x004
+    int mDrawCollision;               // +0x008
+    int mDrawColliWire;               // +0x00C
+    int mDrawColliAttrColor;          // +0x010
+    int mDrawBirdViewColli;           // +0x014
+    int mUnk018;                      // +0x018, "DrawMap": gimmicks draw their models while it is set
+    int mDrawMapBounds;               // +0x01C
+    int mDrawChara;                   // +0x020
+    int mUnk024;                      // +0x024
+    int mFileListCache;               // +0x028
+    int mUnk02C;                      // +0x02C
+    int mUnk030;                      // +0x030, frame rate: times in seconds are multiplied by it
+    int mDrawCharaColli;              // +0x034
+    int mDrawDamageSphere;            // +0x038
+    int mDebugSceneFlag;              // +0x03C
+    int mUnk040;                      // +0x040
+    float mUnk044;                    // +0x044
+    float mUnk048;                    // +0x048
+    int mDrawErrorMessage;            // +0x04C
+    int mUnk050;                      // +0x050
+    int mDrawCharaStatus;             // +0x054
+    int mDrawCharaArea;               // +0x058
+    int mDrawHateInfo;                // +0x05C
+    int mUnk060;                      // +0x060
+    float mUnk064;                    // +0x064
+    int mUnk068;                      // +0x068
+    int mUnk06C;                      // +0x06C
+    int mLogMessageLimitLevel;        // +0x070
+    int mUnk074;                      // +0x074, "DrawGimmickName": gimmicks print their debug name while it is set
+    int mPauseScriptExecute;          // +0x078
+    int mUnk07C;                      // +0x07C
+    int mUnk080;                      // +0x080
+    int mUnk084;                      // +0x084
+    int mUnk088;                      // +0x088
+    float mUnk08C;                    // +0x08C
+    int mUnk090;                      // +0x090
+    int mUnk094;                      // +0x094
+    int mUnk098;                      // +0x098
+    int mUnk09C;                      // +0x09C
+    float mUnk0A0;                    // +0x0A0
+    int mUnk0A4;                      // +0x0A4
+    float mUnk0A8;                    // +0x0A8
+    float mUnk0AC;                    // +0x0AC
+    int mUnk0B0;                      // +0x0B0
+    int mUnk0B4;                      // +0x0B4
+    int mUnk0B8;                      // +0x0B8
+    int mUnk0BC;                      // +0x0BC
+    float mUnk0C0;                    // +0x0C0
+    int mBootLoad;                    // +0x0C4
+    int mUnk0C8;                      // +0x0C8
+    int mUnk0CC;                      // +0x0CC
+    int mUnk0D0;                      // +0x0D0
+    int mCurrentLevel;                // +0x0D4, difficulty
+    DifficultyInfo mDifficulty[4];    // +0x0D8
+    int mUnk158;                      // +0x158
+    int mUnk15C;                      // +0x15C
+    int mUnk160;                      // +0x160
+    int mTownAllLoad;                 // +0x164
+    int mDrawHateAttInfo;             // +0x168
+    int mAutoTensionSkillFriend;      // +0x16C
+    int mDropItemType;                // +0x170
+    int mUnk174;                      // +0x174, "VoiceLimitLevel": 0x805602B0 changes a volume while it is 3 or more
+    int mPreloadEventVoice;           // +0x178
+    int mPreloadEventMA;              // +0x17C
+    int mProcessSuccessiveEvent;      // +0x180
+    int mDrawGameInfo;                // +0x184
+    int mUnk188;                      // +0x188
+    int mUnk18C;                      // +0x18C
+    int mLoadTownSubScript;           // +0x190
+    int mUnk194;                      // +0x194
+    int mUnk198;                      // +0x198
+    DebugCameraParam mDebugCamera;    // +0x19C
+    int mUnk1B0;                      // +0x1B0
+    atn::static_string<32, char> mUnk1B4;  // +0x1B4, sequence unit name
+    atn::static_string<32, char> mUnk1D4;  // +0x1D4, "--/--/-- --:--" at first
+    atn::static_string<32, char> mUnk1F4;  // +0x1F4
+    SceneConfig mScene;               // +0x214
+    PlayerConfig mPlayer;             // +0x244
+    GuardConfig mGuard;               // +0x334
+    HateConfig mHate;                 // +0x350
+    AttractHateConfig mAttractHate;   // +0x3CC
+    SteeringConfig mSteering;         // +0x418
+    SurroundConfig mSurround;         // +0x454
+    UIConfig mUI;                     // +0x470
+    ConfigKeyInput mUnk48C;           // +0x48C
+    ChaseConfig mChase;               // +0x4DC
+    ChaseNpcConfig mChaseNpc;         // +0x53C
+    TitleConfig mTitle;               // +0x584
+    int mUnk59C;                      // +0x59C, not written by the constructor
+    GameOverConfig mGameOver;         // +0x5A0
+    int mUnk5A8;                      // +0x5A8
+    int mUnk5AC;                      // +0x5AC
+    int mUnk5B0;                      // +0x5B0
+    int mUnk5B4;                      // +0x5B4
+    int mUnk5B8;                      // +0x5B8
+    DialogConfig mDialog;             // +0x5BC
+    int mUnk113C;                     // +0x113C
+    bool mUnk1140;                    // +0x1140
 
     static Config* instance_;  // 0x8087F0A8, name from LastWorld_tools.rso
 };

@@ -1,4 +1,5 @@
 #include "Event/BehaviorFollow.h"
+#include "atn/MatrixUtil.h"
 #include "atn/Vector3.h"
 
 using atn::Vector3;
@@ -71,84 +72,14 @@ extern "C" void fn_801255C8(CharaMotion* motion);
 extern "C" void fn_80010374(Vector3* out, ActorEntry* entry);
 extern "C" void fn_80126214(CharaMotion* motion);
 extern "C" void fn_8013CB68(CharaObject* chara, Vector3* vec, int mode, float scale);
-extern "C" float fn_805F9920(Vector3* vec);
-extern "C" float fn_805F9940(Vector3* vec);
-extern "C" void fn_805F98D0(Vector3* dst, Vector3* src);
-extern "C" void fn_805F8E70(float* mtx, int axis, float angle);
-extern "C" void PSMTX44MultVec(float* mtx, Vector3* src, Vector3* dst);
-extern "C" float fn_8068AEA4(float y, float x);
 
-struct Mat34 {
-    Vector3 axis[3];
-    Vector3 position;
-};
-
-struct Mat44 {
-    float m[4][4];
-};
-
-inline float SafeAtan2(float y, float x) {
-    float angle;
-    if (__fabsf(x) < 1.1920928955078125e-07f) {
-        angle = (y > 0.0f) ? 1.5707963705062866f : -1.5707963705062866f;
-    } else {
-        angle = fn_8068AEA4(y, x);
-    }
-    return angle;
+// Rotation around x and y that points along a direction.
+inline Vector3 GetHeading(const Vector3& direction) {
+    Vector3 rotation = direction;
+    PSVECNormalize((const Vec*)&rotation, (Vec*)&rotation);
+    atn::DirectionToRotation(rotation);
+    return rotation;
 }
-
-struct HeadingWork {
-    Mat34 mat;
-    Vector3 vec;
-    float angle2;
-    float angle1;
-};
-
-#define CALC_HEADING_ANGLES(dir, out) \
-    do { \
-        Vector3 normalized = *(dir); \
-        fn_805F98D0(&normalized, &normalized); \
-        Vector3 workVec = normalized; \
-        HeadingWork work; \
-        float rot[12]; \
-        work.angle1 = SafeAtan2(workVec.x, workVec.z); \
-        fn_805F8E70(rot, 0x79, -work.angle1); \
-        work.mat.axis[0].x = rot[0]; \
-        work.mat.axis[0].y = rot[1]; \
-        work.mat.axis[0].z = rot[2]; \
-        work.mat.axis[1].x = rot[4]; \
-        work.mat.axis[1].y = rot[5]; \
-        work.mat.axis[1].z = rot[6]; \
-        work.mat.axis[2].x = rot[8]; \
-        work.mat.axis[2].y = rot[9]; \
-        work.mat.axis[2].z = rot[10]; \
-        work.mat.position.x = rot[3]; \
-        work.mat.position.y = rot[7]; \
-        work.mat.position.z = rot[11]; \
-        work.vec = workVec; \
-        Mat44 mat44; \
-        mat44.m[0][0] = rot[0]; \
-        mat44.m[0][1] = rot[1]; \
-        mat44.m[0][2] = rot[2]; \
-        mat44.m[0][3] = rot[3]; \
-        mat44.m[1][0] = rot[4]; \
-        mat44.m[1][1] = rot[5]; \
-        mat44.m[1][2] = rot[6]; \
-        mat44.m[1][3] = rot[7]; \
-        mat44.m[2][0] = rot[8]; \
-        mat44.m[2][1] = rot[9]; \
-        mat44.m[2][2] = rot[10]; \
-        mat44.m[2][3] = rot[11]; \
-        mat44.m[3][0] = 0.0f; \
-        mat44.m[3][1] = 0.0f; \
-        mat44.m[3][2] = 0.0f; \
-        mat44.m[3][3] = 1.0f; \
-        PSMTX44MultVec(&mat44.m[0][0], &work.vec, &work.vec); \
-        work.angle2 = -SafeAtan2(work.vec.x, work.vec.z); \
-        (out)->x = work.angle2; \
-        (out)->y = work.angle1; \
-        (out)->z = 0.0f; \
-    } while (0)
 
 inline int GetParamInt(BehaviorParam* param, int index) {
     BehaviorParamEntry* entry = (index < param->entryCount) ? &param->entries[index] : (BehaviorParamEntry*)0;
@@ -237,7 +168,7 @@ int BehaviorFollow::vfunc0(BehaviorParam* param) {
         diff.x = vec.x - actorPos.x;
         diff.y = vec.y - actorPos.y;
         diff.z = vec.z - actorPos.z;
-        if (fn_805F9920(&diff) > dist * dist) {
+        if (PSVECSquareMag((const Vec*)&diff) > dist * dist) {
             fn_80128A30(motion, &vec, 0.0f, &vec, 8);
             motion->velocity = dist;
             fn_801255C8(motion);
@@ -255,21 +186,21 @@ int BehaviorFollow::vfunc0(BehaviorParam* param) {
         motion->targetPosition = targetVec;
         fn_80126214(motion);
         Vector3 cur = motion->currentPosition;
-        scale = fn_805F9940(&cur);
+        scale = PSVECMag((const Vec*)&cur);
         if (scale > 1.0f) {
             scale = 1.0f;
         }
         if (scale > 0.10000000149011612f) {
-            CALC_HEADING_ANGLES(&cur, &localVec);
+            localVec = GetHeading(cur);
         }
     } else {
         Vector3 diff;
         diff.x = motion->targetPosition.x - chara->position.x;
         diff.y = motion->targetPosition.y - chara->position.y;
         diff.z = motion->targetPosition.z - chara->position.z;
-        float diffSq = fn_805F9920(&diff);
+        float diffSq = PSVECSquareMag((const Vec*)&diff);
         if (__fabsf(diffSq) >= 1.1920928955078125e-07f) {
-            CALC_HEADING_ANGLES(&diff, &localVec);
+            localVec = GetHeading(diff);
         }
     }
     float factor = (GetParamInt(param, 6) == 0) ? 0.5f : 1.0f;

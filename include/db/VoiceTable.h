@@ -1,0 +1,20 @@
+#pragma once
+#ifndef DB_VOICETABLE_H
+#define DB_VOICETABLE_H
+
+#include "atn/ptr_string.h"
+
+// Voices of one character (/boot/voice_table.csv, parser 0x8021F47C). sizeof 0x17C. A character keeps its
+// record at +0x7C. The type name is descriptive.
+struct VoiceTable {
+    enum { VOICE_NUM = 43, UNK_NUM = 8 };
+
+    const char* fn_8021FD7C(int voice) const;  // file of a voice, 0 if none; chooses at random among variants
+    int fn_8021FFB0(int index) const;
+
+    int mId;                                           // +0x000, number in the name of the character
+    atn::ptr_string_base<char, 0> mVoices[VOICE_NUM];  // +0x004
+    int mUnk15C[UNK_NUM];                              // +0x15C
+};
+
+#endif  // DB_VOICETABLE_H

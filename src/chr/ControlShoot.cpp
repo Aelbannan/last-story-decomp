@@ -29,7 +29,7 @@ static float sSpeedMax = 1.5f;
 enum { MOTION_SHOOT_FROM_25 = 0x17D, MOTION_SHOOT_FROM_26 = 0x17E };
 
 // Inlined, name descriptive.
-static inline int HasPushBack(const db::Skill* skill) { return skill != 0 ? skill->mUnkAF_20 : 0; }
+static inline int HasPushBack(const db::Skill* skill) { return skill != 0 ? (skill->mUnkAC & 0x20) != 0 : 0; }
 
 ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& position, const atn::Vector3& direction)
     : ControlBase(owner), mSkill(db::GetSkill(skillId)), mUnk0C(position), mUnk18(direction), mUnk28(1) {
@@ -92,11 +92,11 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
             break;
         }
     }
-    if (mSkill->mUnk04 >= 0x148 && mSkill->mUnk04 <= 0x14A) {
+    if (mSkill->mId >= 0x148 && mSkill->mId <= 0x14A) {
         fn_800F8574(BattleTask::instance_, mOwner, mSkill, &mUnk0C, &mUnk18, 0.0f, 0, 1.0f, 0xA00000, 0);
         GameTask* game = GameTask::instance_;
         game->SetGlobalFlag(0xCF7, game->GetGlobalFlag(0xCF7) + 1, 0);
-    } else if (mSkill->mUnk04 == 0x144) {
+    } else if (mSkill->mId == 0x144) {
         fn_800F8574(BattleTask::instance_, mOwner, mSkill, &mUnk0C, &mUnk18, 0.0f, 0, 1.0f, 0x40, 0);
     } else if (mOwner->mCharaId == 700023) {
         fn_800F8574(BattleTask::instance_, mOwner, mSkill, &mUnk0C, &mUnk18, 0.0f, 0, 1.0f, 0, 0);

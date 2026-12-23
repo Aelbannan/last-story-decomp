@@ -915,13 +915,13 @@ Event/PoseData.cpp:
 Event/MovieData.cpp:
 	.text       start:0x80204690 end:0x80204954
 
-unk/unk_80204958.cpp:
+db/AiParam.cpp:
 	.text       start:0x80204958 end:0x80204E54
 	.rodata     start:0x8073E800 end:0x8073E880
 	.sbss       start:0x8087F158 end:0x8087F160
 	.sdata2     start:0x80882D28 end:0x80882D30
 
-unk/unk_80204E54.cpp:
+db/WeaponParam.cpp:
 	.text       start:0x80204E54 end:0x80207310
 	.rodata     start:0x8073E880 end:0x8073E9C8
 	.sbss       start:0x8087F160 end:0x8087F178
@@ -933,7 +933,12 @@ unk/unk_80207310.cpp:
 	.sbss       start:0x8087F178 end:0x8087F180
 	.sdata2     start:0x80882D60 end:0x80882D68
 
-unk/unk_80208748.cpp:
+db/ChapterTable.cpp:
+	.text       start:0x8020805C end:0x80208748
+	.rodata     start:0x8073EA70 end:0x8073EA98
+	.sdata2     start:0x80882D80 end:0x80882D88
+
+db/CharaIdTable.cpp:
 	.text       start:0x80208748 end:0x80209300
 	.rodata     start:0x8073EA98 end:0x8073EB38
 	.sdata      start:0x8087DB28 end:0x8087DB30
@@ -946,7 +951,7 @@ unk/unk_80209300.cpp:
 	.sbss       start:0x8087F1A8 end:0x8087F1B8
 	.sdata2     start:0x80882D90 end:0x80882D98
 
-unk/unk_80209960.cpp:
+db/CharaParam.cpp:
 	.text       start:0x80209960 end:0x8020A90C
 	.rodata     start:0x8073EBC0 end:0x8073ECD8
 	.sbss       start:0x8087F1B8 end:0x8087F1C0
@@ -966,7 +971,7 @@ unk/unk_8020C5D4.cpp:
 	.rodata     start:0x8073F600 end:0x8073F7A8
 	.sdata2     start:0x80882E30 end:0x80882E68
 
-unk/unk_8020DF88.cpp:
+db/EquipParam.cpp:
 	.text       start:0x8020DF88 end:0x8020F0AC
 	.rodata     start:0x8073F7A8 end:0x8073F870
 	.sdata2     start:0x80882E68 end:0x80882EA0
@@ -982,7 +987,11 @@ db/GrowthParseGlobal.cpp:
 	.rodata     start:0x8073F900 end:0x8073F950
 	.sdata2     start:0x80882EA8 end:0x80882EB0
 
-unk/unk_80210ACC.cpp:
+db/HateParam.cpp:
+	.text       start:0x8020FDEC end:0x80210244
+	.rodata     start:0x8073F950 end:0x8073F970
+
+db/ItemParam.cpp:
 	.text       start:0x80210ACC end:0x80212F68
 	.rodata     start:0x8073F9E0 end:0x8073FA88
 	.sdata      start:0x8087DB40 end:0x8087DB60
@@ -997,19 +1006,35 @@ unk/unk_802150F0.cpp:
 	.sbss       start:0x8087F258 end:0x8087F270
 	.sdata2     start:0x80882F08 end:0x80882F18
 
-unk/unk_80218BD4.cpp:
+db/MapIdTable.cpp:
+	.text       start:0x80216AFC end:0x80217778
+
+db/PlayerParam.cpp:
 	.text       start:0x80218BD4 end:0x80219544
 	.rodata     start:0x807423D0 end:0x80742418
 	.sbss       start:0x8087F2B8 end:0x8087F2C0
 	.sdata2     start:0x80882F50 end:0x80882F58
 
-unk/unk_8021E0B0.cpp:
+db/PlayerType.cpp:
+	.text       start:0x80219544 end:0x802196D0
+	.rodata     start:0x80742418 end:0x807424A8
+
+db/SkillParam.cpp:
+	.text       start:0x8021996C end:0x8021AAB8
+	.rodata     start:0x80742520 end:0x807425C0
+	.sdata2     start:0x80882F60 end:0x80882F78
+
+db/SkillGrowth.cpp:
+	.text       start:0x8021AAB8 end:0x8021B060
+	.rodata     start:0x807425C0 end:0x80742600
+
+db/TreasureTable.cpp:
 	.text       start:0x8021E0B0 end:0x8021EB04
 	.rodata     start:0x80742708 end:0x80742740
 	.sbss       start:0x8087F328 end:0x8087F338
 	.sdata2     start:0x80882FB0 end:0x80882FD0
 
-unk/unk_8021F47C.cpp:
+db/VoiceTable.cpp:
 	.text       start:0x8021F47C end:0x80220108
 	.rodata     start:0x80742828 end:0x807428E0
 	.data       start:0x80783510 end:0x807835F0

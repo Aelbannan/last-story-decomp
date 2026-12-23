@@ -55,5 +55,5 @@ bool BootTask::Query() {
 void BootTask::LoopExecute() {
     DeleteTask();
     gSequenceControl->SetField50(
-        fn_800C37FC(gSequenceControl, Config::instance_->mUnk1B4));
+        fn_800C37FC(gSequenceControl, Config::instance_->mUnk1B4.c_str()));
 }

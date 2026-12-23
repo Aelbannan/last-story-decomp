@@ -97,12 +97,12 @@ inline void ChaseManager::SetDirectionType(int type) {
     mDirectionType = type;
     switch (mDirectionType) {
     case 0:
-        Config::instance_->mUnk52C.Set(0.0f, 11.5f, 8.0f);
-        Config::instance_->mUnk538 = 0.0f;
+        Config::instance_->mChase.mUnk50.Set(0.0f, 11.5f, 8.0f);
+        Config::instance_->mChase.mUnk5C = 0.0f;
         break;
     case 1:
-        Config::instance_->mUnk52C.Set(0.0f, 30.0f, 0.0f);
-        Config::instance_->mUnk538 = 0.0f;
+        Config::instance_->mChase.mUnk50.Set(0.0f, 30.0f, 0.0f);
+        Config::instance_->mChase.mUnk5C = 0.0f;
         break;
     }
 }
@@ -171,7 +171,8 @@ void ChaseManager::FoundPlayer(ChaserGuard* guard, PlayerTask* player) {
         mFoundFrame = 0;
         mState = STATE_2;
         mFoundPlayer = player;
-        fn_801598B4(player, guard, Config::instance_->mUnk524, Config::instance_->mUnk528);
+        fn_801598B4(player, guard, Config::instance_->mChase.mReleaseSwingCount,
+                    Config::instance_->mChase.mCapturedTime);
         GameTask::instance_->mUnk5660 = 1;
         for (int i = 0; i < mPlayers.size(); i++) {
             if (mPlayers[i] != mFoundPlayer) {
@@ -259,7 +260,7 @@ void ChaseManager::LoopExecute() {
         if (mDirectionType == 1) {
             direction.y = 0.0f;
         }
-        atn::Vector3 offset = Config::instance_->mUnk52C;
+        atn::Vector3 offset = Config::instance_->mChase.mUnk50;
         atn::Vector3 rotation;
         atn::Vector3 axis;
         atn::Vector3 offsetRotation;
@@ -282,7 +283,7 @@ void ChaseManager::LoopExecute() {
         atn::Vector3 view = GetViewDirection(atn::RenderManager::instance_);
         atn::Vector3 up(0.0f, 1.0f, 0.0f);
         PSVECCrossProduct((const Vec*)&view, (const Vec*)&up, (Vec*)&axis);
-        PSMTXRotAxisRad(axisMatrix.m, (const Vec*)&axis, Config::instance_->mUnk538);
+        PSMTXRotAxisRad(axisMatrix.m, (const Vec*)&axis, Config::instance_->mChase.mUnk5C);
         atn::Matrix3x4 matrix144;
         atn::Matrix3x4 transMatrix144;
         PSMTXTrans(transMatrix144.m, position.x, position.y, position.z);

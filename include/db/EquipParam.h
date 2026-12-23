@@ -1,0 +1,113 @@
+#pragma once
+#ifndef DB_EQUIPPARAM_H
+#define DB_EQUIPPARAM_H
+
+#include "CharaStatus.h"
+#include "atn/static_string.h"
+
+// ArmsParam and EquipParam are names from LastWorld_tools.rso
+// (GetValueIntPtrWeapon<9ArmsParam>, GetItemIdByArmor__2dbFPC10EquipParam); they are not in a namespace.
+
+// First 0x78 bytes of ArmsParam, EquipParam and CharaParamBase: the constructors 0x80205A78, 0x8020E990
+// and 0x8020A3EC set them in the same way and stop at the same place. The name is descriptive.
+struct ParamCommon {
+    ParamCommon()
+        : mUnk00(0.0f), mUnk04(0.0f), mUnk08(0.0f), mUnk0C(0.0f), mUnk10(1.0f), mUnk14(1.0f),
+          mUnk18(0.0f), mUnk1C(0.0f), mUnk20(0), mUnk24(0), mUnk28(0.0f), mUnk2C(0.0f),
+          mUnk30(0), mUnk34(0) {
+        for (int i = 0; i < 7; i++) {
+            mUnk38[i] = 0.0f;
+            mUnk54[i] = 0.0f;
+        }
+    }
+
+    float mUnk00;     // +0x00
+    float mUnk04;     // +0x04
+    float mUnk08;     // +0x08
+    float mUnk0C;     // +0x0C
+    float mUnk10;     // +0x10
+    float mUnk14;     // +0x14
+    float mUnk18;     // +0x18
+    float mUnk1C;     // +0x1C
+    int mUnk20;       // +0x20, no column in equip_param.csv
+    int mUnk24;       // +0x24, no column in equip_param.csv
+    float mUnk28;     // +0x28
+    float mUnk2C;     // +0x2C
+    int mUnk30;       // +0x30
+    int mUnk34;       // +0x34
+    float mUnk38[7];  // +0x38, one column, separated
+    float mUnk54[7];  // +0x54, only chara_param.csv has a column for it
+    int mUnk70[2];    // +0x70, copied, but neither the constructors nor the parsers write it
+};
+
+// Record of weapon_param.csv, sizeof 0x130. Parser 0x80204E54, constructor 0x80205A78.
+struct ArmsParam : public ParamCommon {
+    ArmsParam();  // 0x80205A78
+
+    int mCategory;            // +0x78, first two letters of column 1: 0, 1 or 2; 3 if there is none
+    int mUnk7C;               // +0x7C, the constructor leaves it out
+    int mNumber;              // +0x80, digits of column 1; -1: free entry (0x80212714)
+    const wchar_t* mName;     // +0x84, first column of the text file
+    const wchar_t* mHelp;     // +0x88, second column of the text file
+    atn::static_string<32, char> mUnk8C;   // +0x8C, file name
+    int mUnkAC[3];            // +0xAC
+    int mUnkB8;               // +0xB8, 1 "DAGGER", 2 "SWORD", 3 "S.SWORD", 4 "G.SWORD", 5 "AXE", 6 "HAMMER", 7 "X-BOLT"
+    unsigned int mUnkBC;      // +0xBC, bit flags of the characters that can use it (0x80206D18)
+    int mUnkC0;               // +0xC0
+    db::wp::SP mUnkC4[2];     // +0xC4
+    int mUnkEC;               // +0xEC
+    int mUnkF0;               // +0xF0
+    atn::static_string<16, char> mUnkF4;  // +0xF4
+    atn::static_string<16, char> mUnk104;  // +0x104
+    int mUnk114;              // +0x114
+    int mUnk118;              // +0x118, index of one of five words
+    int mUnk11C;              // +0x11C, category of another weapon
+    int mUnk120;              // +0x120, number of that weapon
+    int mUnk124;              // +0x124
+    int mUnk128;              // +0x128
+    unsigned int mUnk12C;     // +0x12C, bit flags; 0x2: refused by 0x80211648
+};
+
+// Record of equip_param.csv, sizeof 0x10C. Parser 0x8020DF88, constructor 0x8020E990.
+struct EquipParam : public ParamCommon {
+    EquipParam();  // 0x8020E990
+
+    // +0x78, first two letters of column 1: 0 "qu", 1 "ql", 2 "qg", 3 "qw", 4 "qs"; 5 if there is none
+    int mCategory;
+    int mNumber;              // +0x7C, digits of column 1; -1: free entry (0x80212714)
+    const wchar_t* mName;     // +0x80, first column of the text file
+    const wchar_t* mHelp;     // +0x84, second column of the text file
+    atn::static_string<32, char> mUnk88;   // +0x88, file name; its tenth letter gives mUnkA8
+    int mUnkA8;               // +0xA8, 0..10; 8..10: db::IsArmorDress
+    int mUnkAC[4];            // +0xAC
+    int mUnkBC;               // +0xBC
+    atn::static_string<16, char> mUnkC0;  // +0xC0
+    atn::static_string<16, char> mUnkD0;  // +0xD0
+    int mUnkE0;               // +0xE0
+    db::wp::SP mUnkE4[2];     // +0xE4
+};
+
+namespace db {
+
+int GetArmsParamNumber();                             // 0x80206B68
+ArmsParam* GetArmsParamByIndex(int index);            // 0x80206B70
+int IsWeaponItemId(int id);                           // 0x80206B9C
+ArmsParam* GetWeaponByItemId(int id);                 // 0x80206C50, 0 if there is none
+
+int GetEquipParamNumber();                            // 0x8020EE58
+EquipParam* GetEquipParam(int category, int number);  // 0x8020ED84, 0 if there is none
+EquipParam* GetEquipParamByIndex(int index);          // 0x8020EE60
+int IsArmorItemId(int id);                            // 0x8020EF04
+int IsArmorDress(const EquipParam* armor);            // 0x8020EF4C
+int GetItemIdByArmor(const EquipParam* armor);        // 0x8020EF80
+EquipParam* GetArmorByItemId(int id);                 // 0x8020EFEC, 0 if there is none
+
+}  // namespace db
+
+// Counterparts for weapons that have no name in LastWorld_tools.rso.
+extern "C" {
+ArmsParam* fn_80206B14(int category, int number);  // 0 if there is none
+int fn_80206BE4(const ArmsParam* weapon);          // id of its item, 0 without a weapon
+}
+
+#endif  // DB_EQUIPPARAM_H

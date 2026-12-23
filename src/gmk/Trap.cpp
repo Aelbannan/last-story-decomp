@@ -5,8 +5,8 @@
 #include "PlayerManager.h"
 #include "atn/Csv.h"
 #include "atn/StringUtil.h"
+#include "db/MapTable.h"
 
-extern "C" int fn_802180A8(const char* name);       // motion number of a motion name
 extern "C" void fn_80092F1C(atn::ModelBase* model, const char* name, const char* arg2, float distance);  // add a LOD
 extern "C" int fn_8012476C(ConfigKeyInput* input, int action);
 extern "C" void fn_8016A814(CharaTask* chara, float damageRate);
@@ -47,7 +47,7 @@ void Trap::Slot6() {
                 fn_80092F1C(&mModel, name, 0, distance);
             } else if (strcmp(token, "MOTION") == 0) {
                 strcpy(name, csv.GetNextCell());
-                int motionNo = fn_802180A8(csv.GetNextCell());
+                int motionNo = db::GetMotionIdFromMotionName(csv.GetNextCell());
                 mModel.LoadMotion(motionNo, name);
             } else if (strcmp(token, "PARENT_NODE") == 0) {
                 strcpy(mParentNode, csv.GetNextCell());

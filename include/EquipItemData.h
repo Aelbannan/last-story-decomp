@@ -2,42 +2,41 @@
 #ifndef EQUIPITEMDATA_H
 #define EQUIPITEMDATA_H
 
-struct EquipMatrix {
-    float mElements[12];
-};
+#include "atn/Csv.h"
+#include "atn/LH_Binary.h"
+#include "atn/Model.h"
+#include "atn/Vector3.h"
 
-struct EquipEntry {
-    EquipMatrix mMatrix;
-};
-
-struct EquipEntryHolder {
-    char mPadding[0x3C];
-    EquipEntry* mArray;
-};
-
-struct EquipPart {
-    char mPadding[8];
-};
-
+// Model of a weapon or a piece of armour that follows one node of a character's model. sizeof 0x3F8
+// (allocated by 0x801371AC). The class name is in the RTTI at 0x8074B770; the method names are descriptive.
 class EquipItemData {
 public:
-    virtual void applyMatrix();
-    virtual void refresh();
+    enum State {
+        STATE_FILE = 0,   // the "chr" file loads
+        STATE_MODEL = 1,  // the model and its motions load
+        STATE_READY = 2
+    };
+
+    explicit EquipItemData(atn::CsvTab* csv);  // 0x80363284, reads one line of the character file
+
+    virtual void applyMatrix();  // slot 0, 0x803639A0
+    virtual void refresh();      // slot 1, 0x80363C10
+
+    int fn_8036354C();                                // continues loading; 0 once ready
+    void fn_80363960(const atn::ModelBase* parent);  // finds the node to follow
 
 private:
-    EquipPart mPart;
-    EquipMatrix mMatrix;
-    char mPadding3C[0x1C];
-    float mMaxScale;
-    char mPadding5C[0x1C8];
-    int* mTable;
-    char mPadding228[0x1AC];
-    EquipEntryHolder* mHolder;
-    int mIndex;
-    int mFlags;
-    float mScaleX;
-    float mScaleY;
-    float mScaleZ;
+    void fn_803635E8();  // reads MODEL, COPY_MOTION and MOTION from the file
+    void fn_803637D4();  // reads SCALE, CONSTRAIN_NODE and NODE_EDIT from the file
+
+    atn::Model mModel;               // +0x004
+    const atn::ModelBase* mParent;   // +0x3D4
+    int mNodeNo;                     // +0x3D8, CRC of the node name until fn_80363960; -1 if none
+    signed int mUnk3DC_80 : 1;       // +0x3DC, last cell of the line
+    signed int mCopyMotion : 1;      //         COPY_MOTION: the motion of the parent is copied
+    atn::Vector3 mScale;             // +0x3E0
+    atn::LH_Binary mFile;            // +0x3EC
+    int mState;                      // +0x3F4
 };
 
 #endif  // EQUIPITEMDATA_H

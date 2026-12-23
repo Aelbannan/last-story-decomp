@@ -3,11 +3,11 @@
 #include "MemoryTag.h"
 #include "atn/Csv.h"
 #include "atn/StringUtil.h"
+#include "db/MapTable.h"
 
 #include <stdlib.h>
 #include <string.h>
 
-extern "C" int fn_802180A8(const char* name);       // motion number of a motion name
 extern "C" void fn_80092F1C(atn::ModelBase* model, const char* name, const char* arg2, float distance);  // add a LOD
 
 namespace gmk {
@@ -128,7 +128,7 @@ void Courtyard::Slot6() {
                 fn_80092F1C(&mModel, name, 0, distance);
             } else if (strcmp(token, "MOTION") == 0) {
                 strcpy(name, csv.GetNextCell());
-                int motionNo = fn_802180A8(csv.GetNextCell());
+                int motionNo = db::GetMotionIdFromMotionName(csv.GetNextCell());
                 mModel.LoadMotion(motionNo, name);
             }
             if (strcmp(token, "COLLI_OBJECT") == 0) {

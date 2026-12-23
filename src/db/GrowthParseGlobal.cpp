@@ -1,6 +1,7 @@
 // Auto-generated scaffold for db::GrowthParseGlobal
 // vtable: 0x80783098
 #include "db/GrowthParseGlobal.h"
+#include "db/Growth.h"
 
 #include "atn/StringUtil.h"
 
@@ -25,6 +26,18 @@ GrowthParseNode* GrowthParseGlobal::vfunc1(const char* name) {
     GrowthParseNode* node = fn_800A686C(this);
     node->floatValue = atn::atof(name);
     return node;
+}
+
+static GrowthCurve* sGrowthCurves;
+static int sGrowthCurveNum;
+
+GrowthCurve* GetGrowthCurve(int id) {
+    for (int i = 0; i < sGrowthCurveNum; i++) {
+        if (id == sGrowthCurves[i].mId) {
+            return &sGrowthCurves[i];
+        }
+    }
+    return 0;
 }
 
 }  // namespace db

@@ -10,6 +10,7 @@
 #include "atn/SoundHandle.h"
 #include "atn/SoundManager.h"
 #include "atn/Sphere.h"
+#include "db/MapTable.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -20,20 +21,11 @@ struct ColliAttrParam {
     char mEffNames[ColliAttrManager::EFF_NUM][32];  // +0x60
 };
 
-// Record of the map table, sizeof 0xCC (0x8021771C). Only the members used here are listed.
-struct MapAttrParam {
-    unsigned char mUnk00[0x6C];  // +0x00, unknown
-    const char* mEfpName;        // +0x6C
-    unsigned char mUnk70[4];     // +0x70, unknown
-    int mAttrIds[16];            // +0x74
-};
-
 extern "C" {
 
 const ColliAttrParam* fn_8020B1E0(int attrId);
 int fn_8020B208(const char* seType);
 int fn_8020B27C(const char* effType);
-const MapAttrParam* fn_8021771C(int mapId, int b, int c);
 atn::Sphere fn_80094F98(const atn::ModelBase* model);
 atn::Scene* fn_800C122C(atn::RenderManager* param, atn::Sphere sphere);
 int fn_800928B0(const atn::ModelBase* model, unsigned int nodeCrc, int lodNo);
@@ -129,7 +121,7 @@ void ColliAttrManager::CreateColliAttrListFromMapID(int mapId, int b, int c) {
         DestroyAttrs();
         mEfp.Destroy();
         mAttrs.Create(16);
-        const MapAttrParam* param = fn_8021771C(mapId, b, c);
+        const MapIdTable* param = db::GetMapIdTableFromId(mapId, b, c);
         if (param != 0) {
             for (unsigned int i = 0; i < mAttrs.size(); i++) {
                 LoadAttr(i, param->mAttrIds[i]);
