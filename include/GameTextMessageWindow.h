@@ -6,7 +6,8 @@
 #include "atn/Task.h"
 
 namespace atn {
-class D2A_TaskInstanceBase_32__8_;
+template <int VAR_MAX, int TEXT_MAX>
+class D2A_TaskInstanceBase;
 }  // namespace atn
 
 // sizeof 0x1C0. Creator 0x803B612C, constructor 0x803B6190, destructor 0x803B6260, vtable 0x8078B460.
@@ -21,7 +22,7 @@ public:
     virtual bool Query();              // slot 1, 0x803B62C8
     virtual void LoopExecute();        // slot 2, 0x803B6324
 
-    atn::D2A_TaskInstanceBase_32__8_* mUnk48;  // +0x48, 0x803B61C8
+    atn::D2A_TaskInstanceBase<32, 8>* mUnk48;  // +0x48, 0x803B61C8
     Unk4C* mUnk4C;                             // +0x4C, 0x803B61CC
     int mUnk50;                                // +0x50, 0x803B61D0
     int mUnk54;                                // +0x54, 0x803B61D4

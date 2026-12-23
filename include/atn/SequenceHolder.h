@@ -1,0 +1,89 @@
+#pragma once
+#ifndef ATN_SEQUENCEHOLDER_H
+#define ATN_SEQUENCEHOLDER_H
+
+#include <boost/function.hpp>
+
+#include "MemoryTag.h"
+#include "atn/static_string.h"
+#include "std/vector.h"
+
+namespace atn {
+
+class Task;
+
+// The sequences (title, game, load menu, ...) that a SequenceControl can start, sizeof 0x10 (0x805728C0).
+// The class names are in the RTTI; the member names are descriptive.
+class SequenceHolder {
+public:
+    // One sequence, sizeof 0x48. Vtable 0x80779330.
+    class SequenceUnitBase {
+    public:
+        explicit SequenceUnitBase(const char* name) : mId(-1), mName(name) {}
+        virtual ~SequenceUnitBase() {}                        // 0x800C3950
+        virtual Task* Create(Task* parent) { return 0; }      // 0x800C37D8
+
+        int GetId() const { return mId; }                     // 0x800C3D6C
+        void SetId(int id) { mId = id; }
+        const char* GetName() const { return mName.c_str(); }
+
+    private:
+        int mId;                        // +0x04: number in the holder, -1 before it is added
+        static_string<64, char> mName;  // +0x08
+    };
+
+    // A sequence whose creator takes only the parent, sizeof 0x5C. Vtable 0x80779308.
+    class SequenceUnit : public SequenceUnitBase {
+    public:
+        template <typename F>
+        SequenceUnit(const char* name, F creator) : SequenceUnitBase(name), mCreator(creator) {}
+        virtual Task* Create(Task* parent);  // 0x800C3FF0
+
+    private:
+        boost::function<Task*(Task*)> mCreator;  // +0x48
+    };
+
+    // A sequence whose creator takes one more argument. T is const int, const GameTask::Option or
+    // const GameLoadTask::Option.
+    template <typename T>
+    class SequenceUnitParam1 : public SequenceUnitBase {
+    public:
+        template <typename F>
+        SequenceUnitParam1(const char* name, F creator, T param)
+            : SequenceUnitBase(name), mCreator(creator), mParam(param) {}
+        virtual Task* Create(Task* parent) { return mCreator(parent, mParam); }
+
+    private:
+        boost::function<Task*(Task*, T)> mCreator;  // +0x48
+        T mParam;                                   // +0x5C
+    };
+
+    SequenceHolder();  // 0x800C3834
+
+    // Add a copy of the sequence and return its number.
+    int Add(const SequenceUnit& unit) { return AddUnit(unit); }
+    template <typename T>
+    int Add(const SequenceUnitParam1<T>& unit);
+
+    SequenceUnitBase* Find(const char* name) const;  // 0x800C3D74
+    SequenceUnitBase* Find(int id) const;            // 0x800C3E84
+    SequenceUnitBase* GetAt(int index) const;        // 0x800C3FB0
+
+private:
+    int AddUnit(const SequenceUnit& unit);  // 0x800C3990
+
+    int mLastId;                            // +0x00
+    std::vector<SequenceUnitBase*> mUnits;  // +0x04
+};
+
+template <typename T>
+int SequenceHolder::Add(const SequenceUnitParam1<T>& unit) {
+    SequenceUnitBase* copy = new (MEMORY_TAG_1, "", "", 0) SequenceUnitParam1<T>(unit);
+    copy->SetId(++mLastId);
+    mUnits.push_back(copy);
+    return copy->GetId();
+}
+
+}  // namespace atn
+
+#endif  // ATN_SEQUENCEHOLDER_H

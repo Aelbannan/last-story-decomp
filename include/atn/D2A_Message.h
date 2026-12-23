@@ -29,7 +29,7 @@ public:
     virtual void Draw();
 
     unsigned int mField12C;              // +0x12C
-    unsigned int mField130;              // +0x130
+    float mField130;                     // +0x130, set by D2A_Task::fn_801F4DDC
     D2AMessageHolder mHolder;         // +0x134
 };
 

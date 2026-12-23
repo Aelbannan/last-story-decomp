@@ -9,7 +9,8 @@
 
 namespace atn {
 class D2A_Task;
-class D2A_TaskInstanceBase_32__8_;
+template <int VAR_MAX, int TEXT_MAX>
+class D2A_TaskInstanceBase;
 }  // namespace atn
 
 // sizeof 0xB0. Creator 0x80468F54, constructor 0x80468FBC, destructor 0x80469144, vtable 0x8078FAF0.
@@ -28,8 +29,8 @@ public:
     atn::LH_Binary mUnk48;                         // +0x48, constructed at 0x80468FF4
     atn::D2A_Task* mUnk50;                         // +0x50, /data/d2anime/library_logo.d2a
     atn::D2A_Task* mUnk54;                         // +0x54, /data/d2anime/library_list_base.d2a
-    atn::D2A_TaskInstanceBase_32__8_* mUnk58[10];  // +0x58, loop to 10 at 0x80469090
-    atn::D2A_TaskInstanceBase_32__8_* mUnk80;      // +0x80, scroll_bar.d2a
+    atn::D2A_TaskInstanceBase<32, 8>* mUnk58[10];  // +0x58, loop to 10 at 0x80469090
+    atn::D2A_TaskInstanceBase<32, 8>* mUnk80;      // +0x80, scroll_bar.d2a
     atn::D2A_Task* mUnk84;                         // +0x84, /data/d2anime/library_arrow_l.d2a
     atn::D2A_Task* mUnk88;                         // +0x88, /data/d2anime/library_arrow_r.d2a
     int mUnk8C;                                    // +0x8C, 0x80469020

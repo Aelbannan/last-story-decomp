@@ -7,9 +7,13 @@ namespace atn {
 
 class ValueNode : public BaseNode {
 public:
+    ValueNode() : mValue(0.0f) {}
     virtual ~ValueNode();
     virtual float Eval();
     virtual int GetType();
+
+    const float& GetValue() const { return mValue; }
+    void SetValue(float value) { mValue = value; }
 
 private:
     float mValue;

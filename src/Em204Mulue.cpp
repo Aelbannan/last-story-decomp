@@ -74,14 +74,8 @@ static inline void Rotate(atn::Vector3& v, char axis, float angle) {
     Transform(matrix, v);
 }
 
-static inline atn::Matrix3x4 ScaleMatrix(const atn::Vector3& scale) {
-    atn::Matrix3x4 result;
-    PSMTXScale(result.m, scale.x, scale.y, scale.z);
-    return result;
-}
-
 static inline void Scale(atn::Matrix3x4& matrix, const atn::Vector3& scale) {
-    matrix = matrix * ScaleMatrix(scale);
+    matrix = matrix * atn::ScaleMatrix(scale);
 }
 
 static inline void SetTranslation(atn::Matrix3x4& matrix, const atn::Vector3& v) {

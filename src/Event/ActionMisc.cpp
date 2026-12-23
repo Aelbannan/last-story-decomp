@@ -78,14 +78,7 @@ void fn_80228CA0(Event::DialogHead* head, int channel, const wchar_t* text, int,
                  float scale, int line);
 void fn_80228AF4(Event::DialogHead* head, int channel, const Event::Actor* actor, int, int, int length, int);
 void fn_80228AF8(Event::DialogHead* head, int channel, const Event::Actor* actor, int, int, int length, int);
-Event::MessageTable::Entry* fn_803B3B38(Event::MessageTable* table, int id);
-int fn_803B4C24(const GameMessageChoice* choice);
-void fn_803B5774(GameMessageWindow* window, Event::MessageTable::Entry* text, int);
-void fn_803B57B0(GameMessageWindow* window, int);
-void fn_803B57EC(GameMessageWindow* window);
-void fn_803B5830(GameMessageWindow* window, Event::MessageTable::Entry* text, int);
-void fn_803B58D8(GameMessageWindow* window, Event::MessageTable::Entry* text);
-void fn_803E3BE8(GameUI* ui, Event::MessageTable::Entry* text, int length, float);
+void fn_803E3BE8(GameUI* ui, GameMessage* text, int length, float);
 
 // Event::Manager
 MapScene* fn_80480438(Event::Manager* manager);
@@ -129,7 +122,7 @@ int fn_8054119C(Event::Sequence* sequence, Event::Cut* cut);
 Event::Cut* fn_80541214(Event::Sequence* sequence);
 void fn_80541370(Event::Sequence* sequence, int cut);
 void fn_80541524(Event::Sequence* sequence, int index, int);
-void fn_8054154C(Event::Sequence* sequence, int, Event::MessageTable::Entry* text, int, int, int, int flags, float start,
+void fn_8054154C(Event::Sequence* sequence, int, GameMessage* text, int, int, int, int flags, float start,
                  float length, float x, float y);
 }
 
@@ -358,11 +351,11 @@ int ActionNotify::vfunc1(Action* action, int mode) {
 int ActionMessageChoice::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START:
-        if (Manager::s_Instance->mUnk238C <= 0) {
+        if (Manager::s_Instance->mDraw2DMode <= 0) {
             action->fn_805381A4();
             Sequence* sequence = action->fn_805381CC();
-            MessageTable::Entry* text = fn_803B3B38(&sequence->mMessages, action->GetParamInt(0));
-            fn_803B58D8(sequence->mMessageWindow, text);
+            GameMessage* text = sequence->mMessages.Find(action->GetParamInt(0));
+            sequence->mMessageWindow->OpenChoice(text);
         }
         break;
     case MODE_END:
@@ -370,7 +363,7 @@ int ActionMessageChoice::vfunc1(Action* action, int mode) {
         action->fn_805381A4();
         Sequence* sequence = action->fn_805381CC();
         fn_80541370(sequence, action->GetParamInt(4));
-        fn_803B57EC(sequence->mMessageWindow);
+        sequence->mMessageWindow->CloseChoice();
         break;
     }
     }
@@ -382,16 +375,16 @@ int ActionMessageChoice::vfunc0(Action* action) {
     GameMessageWindow* window;
     Sequence* sequence = action->fn_805381CC();
     window = sequence->mMessageWindow;
-    if (fn_803B4C24(window->GetChoice())) {
+    if (window->GetChoice()->IsAnswered()) {
         int cuts[3];
         cuts[0] = action->GetParamInt(1);
         cuts[1] = action->GetParamInt(2);
         cuts[2] = action->GetParamInt(3);
-        int answer = window->GetChoice()->mUnk7C;
+        int answer = window->GetChoice()->GetAnswer();
         if (answer >= 0 && answer < 3) {
             fn_80541370(sequence, cuts[answer]);
         }
-        fn_803B57EC(window);
+        window->CloseChoice();
     }
     return 0;
 }
@@ -399,15 +392,15 @@ int ActionMessageChoice::vfunc0(Action* action) {
 int ActionMessageWindow::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START:
-        if (Manager::s_Instance->mUnk238C <= 0) {
+        if (Manager::s_Instance->mDraw2DMode <= 0) {
             action->fn_805381A4();
             Sequence* sequence = action->fn_805381CC();
-            MessageTable::Entry* text = fn_803B3B38(&sequence->mMessages, action->GetParamInt(0));
+            GameMessage* text = sequence->mMessages.Find(action->GetParamInt(0));
             GameMessageWindow* window = sequence->mMessageWindow;
             if (window->IsOpen()) {
-                fn_803B5830(window, text, 0);
+                window->ChangeMessage(text, 0);
             } else {
-                fn_803B5774(window, text, 0);
+                window->Open(text, 0);
             }
         }
         break;
@@ -416,7 +409,7 @@ int ActionMessageWindow::vfunc1(Action* action, int mode) {
         action->fn_805381A4();
         GameMessageWindow* window = action->fn_805381CC()->mMessageWindow;
         if (action->GetParamInt(1) == 0 && window->IsOpen()) {
-            fn_803B57B0(window, 0);
+            window->Close(0);
         }
         break;
     }
@@ -429,7 +422,7 @@ int ActionMessagePrint::vfunc0(Action* action) {
 }
 
 int ActionMessagePrint::vfunc1(Action* action, int mode) {
-    if (mode == MODE_START && Manager::s_Instance->mUnk238C <= 0) {
+    if (mode == MODE_START && Manager::s_Instance->mDraw2DMode <= 0) {
         action->fn_805381A4();
         Sequence* sequence = action->fn_805381CC();
         int param0 = action->GetParamInt(0);
@@ -444,7 +437,7 @@ int ActionMessagePrint::vfunc1(Action* action, int mode) {
             x = lbl_807C8AB0[place].x;
             y = lbl_807C8AB0[place].y;
         }
-        MessageTable::Entry* text = fn_803B3B38(&sequence->mMessages, id);
+        GameMessage* text = sequence->mMessages.Find(id);
         if (place == 0 && param5 == 0 && sequence->mUnk50 == 3 && GameUI::instance_ != 0 && GameUI::instance_->mUnk2640 != 0) {
             fn_803E3BE8(GameUI::instance_, text, action->fn_8000D3A4(), 0.0f);
         } else {
@@ -1226,7 +1219,7 @@ int ActionDialogText::vfunc1(Action* action, int mode) {
             int param4 = action->GetParamInt(4);
             int param5 = action->GetParamInt(5);
             float scale = 1.2f * action->GetParamFloat(6);
-            MessageTable::Entry* message = fn_803B3B38(&sequence->mMessages, id);
+            GameMessage* message = sequence->mMessages.Find(id);
             if (message != 0) {
                 wchar_t text[256];
                 wcscpy(text, message->mText);

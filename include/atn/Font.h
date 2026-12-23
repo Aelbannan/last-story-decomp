@@ -2,6 +2,8 @@
 #ifndef ATN_FONT_H
 #define ATN_FONT_H
 
+#include "std/basic_string.h"
+
 namespace atn {
 
 // Allocated size 0x34AA4. No member is known yet.
@@ -13,6 +15,7 @@ public:
     // Converts Shift-JIS text; the size is the number of characters that fit. Returns the length with the
     // terminator, 0 without text or buffer.
     unsigned int ConvertUnicode(wchar_t* dest, const char* text, unsigned int size);  // 0x8006F2F0
+    void fn_8006F548(std::wstring& dest, const char* text);  // 0x8006F548: converts Shift-JIS text
 
     static Font* instance_;  // 0x8087EEC8
 };

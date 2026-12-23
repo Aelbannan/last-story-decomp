@@ -7,7 +7,8 @@
 
 namespace atn {
 class D2A_Task;
-class D2A_TaskInstanceBase_32__8_;
+template <int VAR_MAX, int TEXT_MAX>
+class D2A_TaskInstanceBase;
 }  // namespace atn
 
 // sizeof 0xD0. Creator 0x80571630, constructor 0x805716B4, destructor 0x80571804, vtable 0x80795850.
@@ -28,7 +29,7 @@ public:
     virtual void Draw();         // slot 3, 0x80571A2C
 
     atn::D2A_Task* mUnk48;                        // +0x48, /data/d2anime/member_select_base.d2a
-    atn::D2A_TaskInstanceBase_32__8_* mUnk4C[7];  // +0x4C, loop to 7 at 0x80571798
+    atn::D2A_TaskInstanceBase<32, 8>* mUnk4C[7];  // +0x4C, loop to 7 at 0x80571798
     atn::D2A_Task* mUnk68;                        // +0x68, /data/d2anime/member_select_info.d2a
     atn::static_vector<Unk70, 7> mUnk6C;          // +0x6C, count and elements of 0x8 bytes
     atn::D2A_Task* mUnkA8;                        // +0xA8, 0x805717D8

@@ -2,6 +2,7 @@
 #ifndef ATN_STATIC_STRING_H
 #define ATN_STATIC_STRING_H
 
+#include <algorithm>
 #include <string.h>
 
 namespace std {
@@ -26,6 +27,15 @@ public:
             memcpy(mText, text, (strlen(text) + 1) * sizeof(C));
         }
         return *this;
+    }
+
+    // Inlined in 0x80206F44.
+    static_string& operator=(const static_string& other) { return *this = other.mText; }
+
+    // Inlined in 0x80444828.
+    bool operator==(const static_string& other) const {
+        size_t length = strlen(mText);
+        return other.mText[length] == 0 && std::equal(mText, mText + length, other.mText);
     }
 
     const C* c_str() const { return mText; }

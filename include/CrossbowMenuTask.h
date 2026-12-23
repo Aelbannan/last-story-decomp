@@ -3,6 +3,7 @@
 #define CROSSBOWMENUTASK_H
 
 #include "atn/Task.h"
+#include "atn/static_vector.h"
 
 namespace atn {
 class D2A_Task;
@@ -22,15 +23,15 @@ public:
     static CrossbowMenuTask* SetTask(atn::Task* parent);
 
     atn::D2A_Task* mUnk48;       // +0x48, /data/d2anime/ui_bowgun_select.d2a
-    int mUnk4C;                  // +0x4C, indexed at 0x801E96E4; length up to the next known member
-    int mUnk50;                  // +0x50, indexed at 0x801E95DC; length up to the next known member
-    int mUnk54[63];              // +0x54, indexed at 0x801E9830; length up to the next known member
-    int mUnk150;                 // +0x150, 0x801E9418
+    atn::static_vector<int, 64> mItemIds;  // +0x4C, one per entry, 0: none (0x801EA0B4)
+    int mUnk150;                 // +0x150, index of the selected entry (0x801EA0B4)
     int mUnk154;                 // +0x154, 0x801E9420
     int mUnk158;                 // +0x158, 0x801E9424
     int mUnk15C;                 // +0x15C, 0x801E9428
     int mUnk160;                 // +0x160, 0x801E942C
     unsigned char mUnk164[0x4];  // +0x164, unknown
 };
+
+extern "C" CrossbowMenuTask* lbl_8087F120;  // set by SetTask, cleared by the destructor
 
 #endif  // CROSSBOWMENUTASK_H

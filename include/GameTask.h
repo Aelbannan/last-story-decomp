@@ -4,6 +4,7 @@
 
 #include "GameCamera.h"
 #include "GameScene.h"
+#include "GameMessage.h"
 #include "atn/Camera.h"
 #include "atn/LH_Binary.h"
 #include "atn/LH_Xsca.h"
@@ -17,6 +18,7 @@
 #include "atn/static_deque.h"
 
 class CharaTask;
+struct ChapterTable;
 class GameEventScript;
 class GamePauseTask;
 class GameSaveBackground;
@@ -31,6 +33,26 @@ class FadeCapture;
 class FadeColor;
 }  // namespace atn
 
+// Save data that is loaded at the start. The name is from LastWorld_tools.rso, sizeof 0x134A8 (memcpy 0x80365D14).
+struct GameSaveData {
+    int mUnk0000;                    // +0x0000
+    int mSceneNo;                    // +0x0004
+    unsigned char mUnk0008[0x4D08];  // +0x0008, unknown
+    unsigned char mMapType;          // +0x4D10
+    unsigned char mMapSubId;         // +0x4D11
+    unsigned short mMapId;           // +0x4D12
+    unsigned char mUnk4D14[0x250];   // +0x4D14, unknown
+    atn::Vector3 mPosition;          // +0x4F64, player (0x8036FEA8)
+    atn::Vector3 mRotation;          // +0x4F70
+    unsigned char mUnk4F7C[0xE52C];  // +0x4F7C, unknown
+};
+
+// sizeof 0x13560 (0x80365CC8). The name is from LastWorld_tools.rso.
+struct GameSaveWriteBuffer {
+    unsigned char mUnk00[0xB8];  // +0x00, header
+    GameSaveData mData;          // +0xB8
+};
+
 // Vtable 0x8078A3D0, constructor 0x803658B8, sizeof 0x5778 (0x80365708), instance pointer 0x8087F430 (cleared by the
 // destructor 0x80366454). The layout follows the constructor and the destructor; ranges that neither they nor the
 // users touch are marked unknown.
@@ -39,33 +61,16 @@ public:
     class Unk5590;  // argument of 0x80570A78
     class Unk558C;  // sizeof 0x494, constructor 0x8056B38C, destructor 0x8056B398
     class Unk5628;  // sizeof 0xFC4, constructor 0x803BAA90; starts with seven records of 0x240
-    class Unk10D4;  // sizeof 0x64, entry of the table 0x8087F190 found by area and map (0x802085E0)
-
-    // Save data that is loaded at the start. GameSaveData in LastWorld_tools.rso, sizeof 0x134A8 (memcpy 0x80365D14).
-    struct SaveData {
-        int mUnk0000;                    // +0x0000
-        int mSceneNo;                    // +0x0004
-        unsigned char mUnk0008[0x4D08];  // +0x0008, unknown
-        unsigned char mMapType;          // +0x4D10
-        unsigned char mMapSubId;         // +0x4D11
-        unsigned short mMapId;           // +0x4D12
-        unsigned char mUnk4D14[0x250];   // +0x4D14, unknown
-        atn::Vector3 mPosition;          // +0x4F64, player (0x8036FEA8)
-        atn::Vector3 mRotation;          // +0x4F70
-        unsigned char mUnk4F7C[0xE52C];  // +0x4F7C, unknown
-    };
-
-    // sizeof 0x13560 (0x80365CC8). GameSaveWriteBuffer in LastWorld_tools.rso.
-    struct SaveBuffer {
-        unsigned char mUnk00[0xB8];  // +0x00, header
-        SaveData mData;              // +0xB8
-    };
 
     // Second argument of SetTask, copied to mOption. Named in LastWorld_tools.rso; the member names are descriptive.
     struct Option {
         Option()
             : mMapType(0), mMapId(0), mMapSubId(0), mSceneNo(0), mPointId(-1), mUnk14(0), mUnk18(0), mSaveData(0),
               mCallBack(0) {}
+        Option(int mapType, int mapId, int mapSubId, int sceneNo = 0, int pointId = -1, int loaded = 0,
+               void (*callBack)(GameTask*) = 0)  // 0x80572F48
+            : mMapType(mapType), mMapId(mapId), mMapSubId(mapSubId), mSceneNo(sceneNo), mPointId(pointId),
+              mUnk14(loaded), mUnk18(0), mSaveData(0), mCallBack(callBack) {}
 
         int mMapType;                   // +0x00
         int mMapId;                     // +0x04
@@ -74,7 +79,7 @@ public:
         int mPointId;                   // +0x10, start point in the scene
         int mUnk14;                     // +0x14, set to 1 when a save is loaded
         int mUnk18;                     // +0x18
-        SaveData* mSaveData;            // +0x1C
+        GameSaveData* mSaveData;            // +0x1C
         void (*mCallBack)(GameTask*);   // +0x20, called at the end of the constructor
     };
 
@@ -135,24 +140,6 @@ public:
         int mUnk3B4;                      // +0x3B4
     };
 
-    // Records of preload/game_start_dg.pk, sizeof 0x18, loaded by 0x803B3C10. The type name is unknown.
-    struct Unk54F4 {
-        // sizeof 0x38, found by its first word (0x803B3B38).
-        struct Entry {
-            ~Entry() {}  // 0x80366364
-
-            int mId;                     // +0x00
-            int mUnk04;                  // +0x04
-            const wchar_t* mText;        // +0x08 (0x802C2B40)
-            unsigned char mUnk0C[0x2C];  // +0x0C, unknown
-        };
-
-        int mUnk00;                      // +0x00, with the next word an array that is freed with delete[]
-        int mUnk04;                      // +0x04
-        atn::SimpleArray<Entry> mUnk08;  // +0x08
-        atn::LH_Binary mFile;            // +0x10
-    };
-
     // The next scene while it is loading, sizeof 0x50. Named in LastWorld_tools.rso; the member names are descriptive.
     struct NextSceneInfo {
         atn::LH_Binary mFile;            // +0x00, flist/%s.flist
@@ -166,7 +153,7 @@ public:
         int mUnk24;                      // +0x24
         GameScene* mUnk28;                 // +0x28, the new scene
         int mUnk2C;                      // +0x2C
-        SaveData* mSaveData;             // +0x30
+        GameSaveData* mSaveData;             // +0x30
         int mUnk34;                      // +0x34
         atn::SimpleVector<int> mUnk38;   // +0x38, one word per element, kept without duplicates (0x80368584)
         atn::SimpleVector<int> mUnk44;   // +0x44
@@ -258,7 +245,7 @@ public:
     GameCamera mCamera;                     // +0x006C
     UnkD18 mUnkD18;                         // +0x0D18
     int mSceneNo;                           // +0x10D0, chapter number; may only grow (0x80366190)
-    Unk10D4* mUnk10D4;                      // +0x10D4
+    const ChapterTable* mChapter;           // +0x10D4, entry found by area and map (0x802085E0)
     GameScene* mUnk10D8;                      // +0x10D8, current scene
     int mUnk10DC;                           // +0x10DC
     GamePauseTask* mGamePauseTask;          // +0x10E0, null in area 3 and 4
@@ -268,7 +255,7 @@ public:
     int mUnk54E8;                           // +0x54E8, 15
     int mUnk54EC;                           // +0x54EC
     int mFadeState;                         // +0x54F0, 1 = fading out (0x80370B78), 2 = fading in (0x80370BD0)
-    Unk54F4 mUnk54F4;                       // +0x54F4
+    GameMessageTable mUnk54F4;              // +0x54F4
     NextSceneInfo mNextSceneInfo;           // +0x550C
     int mUnk555C;                           // +0x555C
     int mUnk5560;                           // +0x5560
@@ -300,7 +287,7 @@ public:
     atn::FadeColor* mFadeColor;             // +0x5620, created by 0x8006A250
     atn::FadeCapture* mFadeCapture;         // +0x5624, created by 0x8006A5A8
     Unk5628* mUnk5628;                      // +0x5628, owned
-    SaveBuffer* mSaveBuffer;                // +0x562C, owned
+    GameSaveWriteBuffer* mSaveBuffer;                // +0x562C, owned
     int mUnk5630;                           // +0x5630, 0 after a save was loaded, else 1
     GameSaveBackground* mGameSaveBackground;  // +0x5634
     int mUnk5638;                           // +0x5638, 1

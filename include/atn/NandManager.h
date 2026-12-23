@@ -14,12 +14,26 @@ public:
     virtual void LoopExecute();  // slot 2 0x800A2DE0
     virtual void Draw();         // slot 3 0x80043128
 
-    // Whether a request is running (+0x15C); the argument gets the result code (+0x168). The name is unknown.
-    int fn_800A4228(int* result);  // 0x800A4228
+    // The names of the three are from LastWorld_tools.rso, matched by their parameters.
+    // Whether a request is running; the argument gets the last error.
+    bool IsProcessing(int& error) const;  // 0x800A4228
+    // Both start a request and return 1. The last argument is not used.
+    int SaveRequest(const char* name, const signed char* buffer, int size, int offset, int& error);  // 0x800A48B8
+    int LoadRequest(const char* name, signed char* buffer, int size, int offset, int& error);        // 0x800A49C4
 
     static NandManager* instance_;  // 0x8087EF68
 
-    unsigned char mUnk048[0x12C];  // +0x048: unknown
+    int mUnk048;                   // +0x048: 2 for a save request to a Wii of type 1, else 3
+    char mName[0x100];             // +0x04C: file name of the request
+    const signed char* mBuffer;    // +0x14C
+    int mSize;                     // +0x150
+    int mOffset;                   // +0x154
+    int mUnk158;                   // +0x158: result of 0x800A4494 if the type of the console is not known
+    int mProcessing;               // +0x15C: 1 while a request is running
+    unsigned char mUnk160[8];      // +0x160: unknown
+    int mLastError;                // +0x168
+    unsigned char mUnk16C[4];      // +0x16C: unknown
+    int mUnk170;                   // +0x170: 5 for a save request
     int mUnk174;                   // +0x174: the home button menu stays closed while this is positive
 };
 

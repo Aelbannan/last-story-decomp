@@ -1,19 +1,17 @@
-// Auto-generated scaffold for Sword
-// primary vtable: 0x807975F0  (5 virtuals)
-// base:    Arms
 #pragma once
-#ifndef SCAFFOLD_SWORD
-#define SCAFFOLD_SWORD
+#ifndef SWORD_H
+#define SWORD_H
 
 #include "Arms.h"
 
+// All other weapons, sizeof 0x2A8. Vtable 0x807975E8.
 class Sword : public Arms {
 public:
-    virtual void vfunc0();  // slot 0 0x805A6AC0
-    virtual void vfunc1();  // slot 1 0x805A6B18
-    virtual void vfunc2();  // slot 2 0x80044780
-    virtual void vfunc3();  // slot 3 0x80044BB0
-    virtual void vfunc4();  // slot 4 0x805A6B54
+    Sword(int category, int number, int c, CharaTask* owner, int e);  // 0x805A6A84
+
+    virtual ~Sword();        // slot 0, 0x805A6AC0
+    virtual int VFunc01();   // slot 1, 0x805A6B18
+    virtual void VFunc04(const atn::Vector3& a, const atn::Vector3& b, int c, int skillId);  // slot 4, 0x805A6B54
 };
 
-#endif  // SCAFFOLD_SWORD
+#endif  // SWORD_H

@@ -1,57 +1,64 @@
 #include "atn/SequenceControl.h"
 
-extern "C" atn::SequenceUnitHandle* fn_800C3E84(atn::SequenceUnitList*, atn::SequenceUnitHandle*);
-extern "C" atn::SequenceUnitHandle* fn_800C3FB0(atn::SequenceUnitList*, int);
-extern "C" void fn_800D3F28(atn::SequenceControl*, atn::SequenceHolder::SequenceUnitBase*);
+#include "MemoryTag.h"
 
-atn::SequenceControl* gSequenceControl;
+// Makes the first task the one that gets DeleteCallBack when the second one ends.
+extern "C" void fn_800D3F28(atn::Task* task, atn::Task* child);
 
 namespace atn {
 
+SequenceControl* SequenceControl::m_pSequenceControl;
+
+SequenceControl* SequenceControl::SetTask(Task* parent, SequenceHolder* holder) {
+    if (m_pSequenceControl == 0) {
+        return new (MEMORY_TAG_1, "", "", 0) SequenceControl(parent, holder);
+    }
+    return m_pSequenceControl;
+}
+
 SequenceControl::~SequenceControl() {
-    gSequenceControl = 0;
+    m_pSequenceControl = 0;
 }
 
-int SequenceControl::IsEnabled() {
-    return 1;
+bool SequenceControl::Query() {
+    return true;
 }
 
-void SequenceControl::Update() {
-    SequenceUnitHandle* handle;
+void SequenceControl::LoopExecute() {
     if (mCurrent != 0) {
         return;
     }
-    handle = mField54;
-    if (handle == 0) {
-        SequenceUnitHandle* found = fn_800C3E84(mList, mField50);
+    SequenceHolder::SequenceUnitBase* unit = mNext;
+    if (unit == 0) {
+        SequenceHolder::SequenceUnitBase* found = mHolder->Find(mNextId);
         if (found != 0) {
-            mField50 = 0;
-            handle = found;
+            mNextId = 0;
+            unit = found;
         } else {
-            handle = fn_800C3FB0(mList, 0);
+            unit = mHolder->GetAt(0);
         }
     } else {
-        mField54 = 0;
+        mNext = 0;
     }
-    mCurrent = handle->GetUnit(this);
-    mField58 = &handle->mField08;
+    mCurrent = unit->Create(this);
+    mCurrentName = unit->GetName();
     fn_800D3F28(this, mCurrent);
 }
 
-void SequenceControl::Release() {}
+void SequenceControl::Draw() {}
 
-void SequenceControl::ClearCurrent(SequenceHolder::SequenceUnitBase* unit) {
-    if (mCurrent == unit) {
+void SequenceControl::DeleteCallBack(Task* task) {
+    if (mCurrent == task) {
         mCurrent = 0;
     }
 }
 
-namespace SequenceHolder {
-
-int SequenceUnitBase::GetPriority() {
+int SequenceControl::GetSequenceId(const char* name) const {
+    SequenceHolder::SequenceUnitBase* unit = mHolder->Find(name);
+    if (unit != 0) {
+        return unit->GetId();
+    }
     return 0;
 }
-
-}  // namespace SequenceHolder
 
 }  // namespace atn

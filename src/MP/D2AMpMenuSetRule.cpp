@@ -93,7 +93,7 @@ void D2AMpMenuSetRule::PlaceRuleLists() {
         atn::D2A_Task* base = mRuleBase;
         rect = base->GetRect(name);
         rect.mField10 = -5.0f;
-        fn_801F4728(mRuleList[i], "base_pos(1)", &rect);
+        mRuleList[i]->fn_801F4728("base_pos(1)", rect);
     }
 }
 

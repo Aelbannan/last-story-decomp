@@ -44,7 +44,7 @@ extern "C" void fn_8044073C(HomeButtonMenu* menu) {
                 atn::NandManager* script = atn::NandManager::instance_;
                 int value;
                 int ready = 1;
-                if (script->fn_800A4228(&value) == 0 && script->mUnk174 <= 0) {
+                if (!script->IsProcessing(value) && script->mUnk174 <= 0) {
                     ready = 0;
                 }
                 if (ready == 0) {

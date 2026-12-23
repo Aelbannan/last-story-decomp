@@ -2,113 +2,74 @@
 #ifndef ARMS_H
 #define ARMS_H
 
-struct ArmsVec3 {
-    float mX;
-    float mY;
-    float mZ;
-    ArmsVec3(float x, float y, float z) : mX(x), mY(y), mZ(z) {}
-};
+#include "atn/EfpFile.h"
+#include "atn/LH_Binary.h"
+#include "atn/Matrix3x4.h"
+#include "atn/ModelBase.h"
+#include "atn/Vector3.h"
+#include "db/EquipParam.h"
+#include <boost/scoped_ptr.hpp>
 
-struct ArmsCollisionEntry {
-    unsigned char mPad0[0x0C];
-    float mX;
-    unsigned char mPad1[0x0C];
-    float mY;
-    unsigned char mPad2[0x0C];
-    float mZ;
-};
+class CharaTask;
 
-struct ArmsCheckable {
-    int mField0;
-    int mField4;
-    int mKind;
-    int mFieldC;
-    int mField10;
-};
-
-struct ArmsContext;
-
-struct ArmsOwner {
-    unsigned char mPad0[0x55C];
-    int mField55C;
-    int mField560;
-    unsigned char mPad1[0x7E0 - 0x564];
-    unsigned int mField7E0;
-    unsigned char mPad2[0xFDC - 0x7E4];
-    unsigned int* mFieldFDC;
-    int mFieldFE0;
-    unsigned char mPad3[0x12A4 - 0xFE4];
-    unsigned int mField12A4;
-};
-
-struct ArmsOther {
-    unsigned char mPad0[0x7EC];
-    unsigned int mField7EC;
-    unsigned char mPad1[0x12A4 - 0x7F0];
-    unsigned int mField12A4;
-};
-
-struct ArmsParam {
-    unsigned char mPad0[4];
-    int mField04;
-};
-
-struct ArmsPart {
-    unsigned char mPad0[0xC4];
-    ArmsCheckable mEntries[2];
-};
-
-struct ArmsSource {
-    unsigned char mPad0[8];
-    unsigned int mField08;
-    unsigned int mField0C;
-    unsigned int mField10;
-};
-
-struct Arms {
-    char* mVtable;
-    int mField04;
-    int mField08;
-    int mField0C;
-    unsigned char mField10;
-    unsigned char mPad14[0x24 - 0x11];
-    float mField24;
-    unsigned char mPad28[0x34 - 0x28];
-    float mField34;
-    unsigned char mPad38[0x44 - 0x38];
-    float mField44;
-    unsigned char mPad48[4];
-    ArmsCollisionEntry* mEntries4C;
-    unsigned char mPad50[0x17C - 0x50];
-    int mField17C;
-    unsigned char mPad180[0x274 - 0x180];
-    ArmsPart* mPart274;
-    int mIndex278;
-    unsigned char mPad27C[8];
-    int mState284;
-    unsigned char mPad288[8];
-    char* mArray290[3];
-    char* mField29C;
-    int mField2A0;
-    ArmsSource* mSource2A4;
-};
-
-extern "C" {
-char* fn_80044394(Arms* arms);
-void fn_80044BB0(Arms* arms);
-void fn_80044E0C(Arms* arms, int arg);  // stops the effects of the weapon; the argument goes to GroupClear
-ArmsVec3 fn_80044BD4(Arms* arms);
-char* fn_80044C30(Arms* arms, int index);
-int fn_80044C50(Arms* arms, ArmsContext* context);
-int fn_80044E98(Arms* arms, int index, int arg0, int arg1, int arg2,
-                ArmsOwner* owner, ArmsOther* other, ArmsParam* param);
-int fn_80044F54(Arms* arms, int index, ArmsContext* context);
-void fn_800457A0();
-void DrawRegister__Q23atn9ModelBaseFv(unsigned char* task);
-int fn_80044FBC(ArmsCheckable* entry, int arg0, int arg1, int arg2,
-                ArmsOwner* owner, ArmsOther* other, ArmsParam* param);
-int fn_80045510(ArmsCheckable* entry, ArmsContext* context);
-ArmsCheckable* fn_80045694(Arms* arms, int kind, int param, int id, int sub);
+namespace db {
+struct Skill;
 }
 
-#endif
+// Weapon in the hand of a character, sizeof 0x2A4. Vtable 0x80777494. Bases of Sword and Gun, which 0x800457A4 creates.
+// The class name comes from the RTTI; no method name is recovered.
+class Arms {
+public:
+    // The last argument is not used.
+    Arms(int category, int number, int c, CharaTask* owner, int e);  // 0x80043EAC
+
+    virtual ~Arms();                  // slot 0, 0x80044134
+    virtual int VFunc01();            // slot 1, 0x8004424C: loads the weapon, returns 0 once it is ready
+    virtual void VFunc02();           // slot 2, 0x80044780: puts the model at the node of the hand
+    virtual void VFunc03();           // slot 3, 0x80044BB0: draws the model
+    // Called by the shot controls (0x801562A0); Gun looks the skill up.
+    virtual void VFunc04(const atn::Vector3& a, const atn::Vector3& b, int c, int skillId);  // slot 4, 0x800457A0
+
+    void fn_8004439C();                    // 0x8004439C: reads the .chr file
+    atn::Vector3 fn_80044BD4() const;      // 0x80044BD4: position of the node "shot", else of the weapon
+    const db::Skill* fn_80044C30(int index) const;  // 0x80044C30: one of mSkills, 0 for a negative index
+    int fn_80044C50(const CharaTask* chara) const;  // 0x80044C50: does the character meet the condition of mEffect
+    void fn_80044CCC();                    // 0x80044CCC: starts the effect of the weapon
+    void fn_80044E0C(unsigned int a);      // 0x80044E0C: stops it; the argument goes to GroupClear
+    // Is the condition of the special ability met when attacker hits target.
+    int fn_80044E98(int index, int a, const atn::Vector3& b, unsigned int flags, const CharaTask* attacker,
+                    const CharaTask* target, const db::Skill* skill) const;  // 0x80044E98
+    int fn_80044F54(int index, const CharaTask* chara) const;                // 0x80044F54: the same for one character
+    // Special ability with this condition (mUnk08, mUnk0C) or this kind (mUnk00, mUnk04); -1 means any.
+    const db::wp::SP* fn_80045694(int condition, int conditionArg, int kind, int kindArg) const;  // 0x80045694
+
+    int mCategory;                         // +0x004, 0: Sword, 1 and 2: Gun; ArmsParam::mCategory
+    int mNumber;                           // +0x008, ArmsParam::mNumber
+    int mUnk00C;                           // +0x00C, third argument of the constructor
+    atn::ModelBase mModel;                 // +0x010
+    const atn::Matrix3x4* mParentMtx;      // +0x224, matrix of the node that holds the weapon, or 0
+    atn::Matrix3x4 mMtx;                   // +0x228, relative to it
+    atn::Vector3 mRotation;                // +0x258, "ROTATION" of the .chr file
+    atn::Vector3 mScale;                   // +0x264, "SCALE" of the .chr file
+    CharaTask* mOwner;                     // +0x270
+    ArmsParam* mParam;                     // +0x274
+    int mShotNodeNo;                       // +0x278, node "shot", -1 if there is none
+    atn::LH_Binary mFile;                  // +0x27C, /database/equipment/%s.chr
+    int mState;                            // +0x284, 0 file, 1 parse, 2 model, 3 ready
+    int mUnk288;                           // +0x288, -1
+    int mUnk28C;                           // +0x28C
+    const db::Skill* mSkills[3];           // +0x290, ArmsParam::mUnkAC
+    boost::scoped_ptr<atn::EfpFile> mEfp;  // +0x29C
+    int mEfpPlaying;                       // +0x2A0
+    WeaponEffect* mEffect;                 // +0x2A4, 0 if the weapon has none
+};
+
+// Conditions of the special abilities; the parameters are those of the methods of Arms.
+extern "C" int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int flags,
+                           const CharaTask* attacker, const CharaTask* target, const db::Skill* skill);
+extern "C" int fn_80045510(const db::wp::SP& sp, const CharaTask* chara);
+
+// Creates the Sword or Gun of a category, 0 if there is no such weapon.
+extern "C" Arms* fn_800457A4(int category, int number, int c, CharaTask* owner, int e);
+
+#endif  // ARMS_H

@@ -31,6 +31,7 @@ public:
     bool IsChildTaskAllQueried();
     void SetTaskPause(int pause);
     unsigned int GetFlags() const { return mFlags; }
+    Task* GetRoot() const { return mRoot; }  // inlined in 0x801F64D0, name descriptive
 
 protected:
     Task* mFirstChild;   // +0x18

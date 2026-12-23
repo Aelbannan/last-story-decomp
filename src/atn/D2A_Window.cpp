@@ -1,14 +1,9 @@
 #include "atn/D2A_Window.h"
 
-extern "C" void fn_801ED928(atn::D2A_Common* common, atn::D2ARect* rect, atn::D2AColor* color,
-                            atn::D2AParam* param, atn::D2AOutTransform* outTransform);
-extern "C" void fn_80041B8C(atn::D2AColor* color);
-extern "C" void fn_801FF75C(atn::D2AParam* param);
-extern "C" void fn_801FF8EC(atn::D2AOutTransform* outTransform);
-extern "C" void fn_800D8BB4(atn::D2AColor* dst, float* src);
+extern "C" void fn_800D8BB4(atn::Color* dst, float* src);
 extern "C" atn::D2ADrawCallback fn_801FF770(atn::D2ACommonData* data);
-extern "C" unsigned int fn_801FF778(atn::D2AColor* color);
-extern "C" unsigned int fn_800F8348(atn::D2AColor* color);
+extern "C" unsigned int fn_801FF778(atn::Color* color);
+extern "C" unsigned int fn_800F8348(atn::Color* color);
 extern "C" void fn_801FF8F0(atn::D2A_Window* window, atn::D2AWindowResource* resource,
                             unsigned int color, float x, float y, float z, float w, float h,
                             int paramInt);
@@ -25,15 +20,11 @@ void D2A_Window::Draw() {
 
     D2ARect rect;
     D2AOutTransform outTransform;
-    D2AColor color;
-    D2AColor copyColor;
+    Color color;
+    Color copyColor;
     D2AParam param;
 
-    fn_80041B8C(&color);
-    fn_801FF75C(&param);
-    fn_801FF8EC(&outTransform);
-
-    fn_801ED928(this, &rect, &color, &param, &outTransform);
+    fn_801ED928(&rect, &color, &param, &outTransform);
 
     fn_800D8BB4(&copyColor, &outTransform.mField08);
 
@@ -45,11 +36,11 @@ void D2A_Window::Draw() {
         }
     }
 
-    if (color.mField0C <= 0.0f) {
+    if (color.a <= 0.0f) {
         return;
     }
 
-    copyColor.mField0C = copyColor.mField0C * color.mField0C;
+    copyColor.a = copyColor.a * color.a;
 
     fn_801FF8F0(this, mResource, fn_801FF778(&color), rect.mField00, rect.mField04,
                 rect.mField10, rect.mField08, rect.mField0C, param.mField04);

@@ -3,6 +3,7 @@
 #define GAMELOADTASK_H
 
 #include "GameSaveLoadCommon.h"
+#include "atn/static_string.h"
 
 class GameLoadBackground;
 
@@ -12,9 +13,13 @@ class GameLoadTask : public GameSaveLoadCommon {
 public:
     // sizeof 0x44, copied word by word to +0xD6C. The name is from LastWorld_tools.rso.
     struct Option {
-        char mUnk00[0x40];  // +0x00, a name; if it is empty +0x40 decides (0x803B295C)
-        int mUnk40;         // +0x40
+        Option(const char* sequence, int mode) : mSequence(sequence), mUnk40(mode) {}  // 0x80572E70
+
+        atn::static_string<64, char> mSequence;  // +0x00, if it is empty +0x40 decides (0x803B295C)
+        int mUnk40;                              // +0x40
     };
+
+    static GameLoadTask* SetTask(atn::Task* parent, const Option& option);  // 0x803B27F8
 
     GameLoadTask(atn::Task* parent, const Option& option);
     virtual ~GameLoadTask();     // slot 0, 0x803B29E8

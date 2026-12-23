@@ -1,0 +1,234 @@
+// The seven kinds of event data share one string pool (0x8073E780), so they are one file. The file name is descriptive.
+#include "Event/AnimationData.h"
+#include "Event/CameraData.h"
+#include "Event/EffectData.h"
+#include "Event/ModelData.h"
+#include "Event/MotionData.h"
+#include "Event/MovieData.h"
+#include "Event/PoseData.h"
+
+#include "MemoryTag.h"
+#include "atn/D2A_Task.h"
+#include "atn/DrawHelper.h"
+#include "atn/File.h"
+#include "atn/Model.h"
+
+#include <stdio.h>
+#include <string.h>
+
+namespace Event {
+
+void MotionData::load() {
+    mMotion = new (MEMORY_TAG_4, "", "", 0) atn::Motion;
+    mMotion->LoadRequest(GetName().c_str());
+}
+
+void MotionData::release() {
+    if (mMotion != 0) {
+        mMotion->Release();
+        delete mMotion;
+        mMotion = 0;
+    }
+}
+
+int MotionData::check() const {
+    return mMotion->IsLoading() == 0;
+}
+
+void AnimationData::load() {
+    CommonOwner* owner = mOwner;
+    String name = mName;
+    atn::FileChangeExtension(name, "d2a");
+    mObject = atn::D2A_Task::SetTask(owner, name.c_str(), 0);
+    mType = 1;
+    mObject->SetTaskPause(1);
+}
+
+void AnimationData::release() {
+    bool flag = ((mOwner->mFlags >> 26) & 1) != 0;
+    if (mObject != 0) {
+        if (flag && mType == 1) {
+            mObject->DeleteTask();
+            mObject = 0;
+        }
+        mObject = 0;
+    }
+}
+
+int AnimationData::check() const {
+    if (mType == 1 && mObject->IsQueriedTask()) {
+        mObject->SetTaskPause(0);
+        mObject->FreezeTask();
+        return 1;
+    }
+    return 0;
+}
+
+void ModelData::load() {
+    mModel = new (MEMORY_TAG_4, "", "", 0) atn::Model(0x100, 0x28);
+    mModel->LoadRequest(GetName().c_str(), 0);
+}
+
+void ModelData::release() {
+    if (mModel != 0) {
+        delete mModel;
+        mModel = 0;
+    }
+}
+
+int ModelData::check() const {
+    return mModel->IsLoading() == 0;
+}
+
+void EffectData::load() {
+    const char* name = mName.c_str();
+    char* efp = strstr(name, ".efp");
+    char* eff = strstr(name, ".eff");
+    if (efp > eff) {
+        mEfp = new (MEMORY_TAG_4, "", "", 0) atn::EfpFile;
+        mEfp->LoadRequest(name);
+        mType = 1;
+    } else if (efp < eff) {
+        mEff = new (MEMORY_TAG_4, "", "", 0) atn::EffFile;
+        mEff->LoadRequest(name);
+        mType = 2;
+    }
+}
+
+void EffectData::release() {
+    if (mEfp != 0) {
+        if (mType == 1) {
+            mEfp->Destroy();
+            delete mEfp;
+        } else if (mType == 2) {
+            mEff->Destroy();
+            delete mEff;
+        }
+        mEfp = 0;
+    }
+}
+
+int EffectData::check() const {
+    if (mType == 1) {
+        if (mEfp->IsLoading() != 0) {
+            return 0;
+        }
+    }
+    if (mType == 2) {
+        if (mEff->IsLoading() != 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+void CameraData::load() {
+    mCamera = new (MEMORY_TAG_4, "", "", 0) atn::LH_Xsca;
+    mCamera->VFunc01(GetName().c_str());
+}
+
+void CameraData::release() {
+    if (mCamera != 0) {
+        mCamera->Release();
+        delete mCamera;
+        mCamera = 0;
+    }
+}
+
+int CameraData::check() const {
+    return mCamera->IsLoading() == 0;
+}
+
+void PoseData::load() {
+    mPose = new (MEMORY_TAG_4, "", "", 0) atn::LH_Binary;
+    mPose->VFunc01(GetName().c_str());
+}
+
+void PoseData::release() {
+    if (mPose != 0) {
+        mPose->Release();
+        delete mPose;
+        mPose = 0;
+        delete mField1C;
+        mField1C = 0;
+    }
+}
+
+int PoseData::check() const {
+    if (mField1C != 0) {
+        return 1;
+    }
+    return mPose->IsLoading() == 0;
+}
+
+void PoseData::fn_80204230() {
+    if (mField1C == 0) {
+        mField1C = new (MEMORY_TAG_4, "", "", 0) atn::SimpleVector<PoseElement>;
+        atn::SimpleVector<PoseElement> elements;
+        unsigned int size = mPose->GetSize();
+        fn_8008A00C(&elements, mPose->GetBuffer(), size);
+        *mField1C = elements;
+    }
+}
+
+MovieTask::MovieTask(atn::Task* parent, const String& name) : atn::Task(parent), mType(2), mSubObj(0) {
+    mName = atn::FileGetLeaf(name).c_str();
+    if (atn::FileExist(name.c_str())) {
+        mSubObj = new (MEMORY_TAG_6, "", "", 0) atn::VideoTHP(name.c_str());
+        if (name.find("RTMV") != std::string::npos) {
+            mSubObj->mUnk04 = name.find("ev5407") == std::string::npos ? 2 : 3;
+        } else {
+            mSubObj->mUnk04 = 0;
+        }
+    }
+}
+
+MovieTask::~MovieTask() {
+    if (mSubObj != 0) {
+        delete mSubObj;
+    }
+}
+
+bool MovieTask::Query() {
+    return --mType <= 0;
+}
+
+void MovieTask::Draw() {
+    if (mSubObj != 0) {
+        if (mSubObj->mUnk08 != 0) {
+            mSubObj->VFunc08();
+        }
+    } else {
+        char text[0x100];
+        sprintf(text, "Movie : %s", mName.c_str());
+        atn::DrawHelper::instance_->DrawFont(100.0f, 200.0f, 0.0f, 20.0f, 20.0f, text, 0xFFFFFFFF, 1, 1, 0.0f, 0);
+    }
+}
+
+void MovieData::load() {
+    for (int i = 0; i < (int)mName.length(); i++) {
+        if (mName[i] == '\\') {
+            mName[i] = '/';
+        }
+    }
+    CommonOwner* owner = mOwner;
+    mObject = owner != 0 ? new (MEMORY_TAG_1, "", "", 0) MovieTask(owner, mName) : 0;
+}
+
+void MovieData::release() {
+    bool flag = ((mOwner->mFlags >> 26) & 1) != 0;
+    if (mObject != 0) {
+        if (flag) {
+            mObject->DeleteTask();
+        }
+        mObject = 0;
+    }
+}
+
+int MovieData::check() const {
+    return 1;
+}
+
+void MovieTask::LoopExecute() {}
+
+}  // namespace Event

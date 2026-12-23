@@ -10,7 +10,8 @@
 
 namespace atn {
 class D2A_Task;
-class D2A_TaskInstanceBase_32__8_;
+template <int VAR_MAX, int TEXT_MAX>
+class D2A_TaskInstanceBase;
 }  // namespace atn
 
 // Own members end at 0x25B68. Constructor 0x8057F284, destructor 0x8057F7AC, vtable 0x807967A8.
@@ -63,7 +64,7 @@ public:
     atn::LH_Binary mUnk58;                         // +0x58, constructed at 0x8057F2DC
     int mUnk60;                                    // +0x60, 0x8057F300
     int mUnk64;                                    // +0x64, 0x8057F30C
-    atn::D2A_TaskInstanceBase_32__8_* mUnk68;      // +0x68, scroll_bar.d2a
+    atn::D2A_TaskInstanceBase<32, 8>* mUnk68;      // +0x68, scroll_bar.d2a
     int mUnk6C;                                    // +0x6C, 0x8057F310
     atn::D2A_Task* mUnk70;                         // +0x70, /data/d2anime/shop_logo.d2a
     atn::D2A_Task* mUnk74;                         // +0x74, /data/d2anime/camp_info.d2a
@@ -75,10 +76,10 @@ public:
     int mUnk8C;                                    // +0x8C, 0x8057F320
     atn::D2A_Task* mUnk90;                         // +0x90, /data/d2anime/shop_material_content2.d2a
     atn::D2A_Task* mUnk94;                         // +0x94, /data/d2anime/shop_material_content3.d2a
-    atn::D2A_TaskInstanceBase_32__8_* mUnk98[2];   // +0x98, loop to 2 at 0x8057F558
+    atn::D2A_TaskInstanceBase<32, 8>* mUnk98[2];   // +0x98, loop to 2 at 0x8057F558
     unsigned char mUnkA0[0x8];                     // +0xA0, unknown
     atn::D2A_Task* mUnkA8;                         // +0xA8, /data/d2anime/shop_material_list_base.d2a
-    atn::D2A_TaskInstanceBase_32__8_* mUnkAC[10];  // +0xAC, loop to 10 at 0x8057F5B4
+    atn::D2A_TaskInstanceBase<32, 8>* mUnkAC[10];  // +0xAC, loop to 10 at 0x8057F5B4
     atn::D2A_Task* mUnkD4;                         // +0xD4, /data/d2anime/shop_material_content.d2a
     atn::D2A_Task* mUnkD8;                         // +0xD8, /data/d2anime/shop_material_noitem.d2a
     int mUnkDC;                                    // +0xDC, 0x8057F324

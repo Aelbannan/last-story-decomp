@@ -14,7 +14,8 @@ struct Skill;
 
 namespace atn {
 class D2A_Task;
-class D2A_TaskInstanceBase_32__8_;
+template <int VAR_MAX, int TEXT_MAX>
+class D2A_TaskInstanceBase;
 }  // namespace atn
 
 // sizeof 0x16C8. Creator 0x805A70F4, constructor 0x805A715C, destructor 0x805A7650, vtable 0x807976EC.
@@ -96,7 +97,7 @@ public:
     atn::D2A_Task* mUnk15B0;                        // +0x15B0, /data/d2anime/ui_command_select.d2a
     atn::D2A_Task* mUnk15B4;                        // +0x15B4, /data/d2anime/ui_command_face.d2a
     atn::D2A_Task* mUnk15B8;                        // +0x15B8, /data/d2anime/ui_command_hp_flash.d2a
-    atn::D2A_TaskInstanceBase_32__8_* mUnk15BC[4];  // +0x15BC, /data/d2anime/ui_select_4_u.d2a
+    atn::D2A_TaskInstanceBase<32, 8>* mUnk15BC[4];  // +0x15BC, /data/d2anime/ui_select_4_u.d2a
     int mUnk15CC;                                   // +0x15CC, 0x805A79B0
     int mUnk15D0;                                   // +0x15D0, 0x805A79B8
     bool mUnk15D4;                                  // +0x15D4, 0x805A7278

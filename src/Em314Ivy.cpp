@@ -669,7 +669,7 @@ void Em314Ivy::fn_803132D0() {
         return;
     }
     if (mUnk14E4->mType == 0 && mStrong && BattleTask::instance_ != 0 && Inventory::instance_ != 0) {
-        int amount = Inventory::instance_->mUnk6000 / 3;
+        int amount = Inventory::instance_->mMoney / 3;
         fn_8044D6AC(Inventory::instance_, amount);
         for (int i = 0; i < 5; i++) {
             BattleTask::GetInstance()->fn_80107168(9005, 0, 0, 0, mUnk14E4->fn_801781B0(), lbl_807C7030, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));

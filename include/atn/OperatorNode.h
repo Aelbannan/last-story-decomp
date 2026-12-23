@@ -11,6 +11,10 @@ public:
     virtual float Eval();
     virtual int GetType();
 
+    char GetOperator() const { return mOp; }
+    BaseNode* GetLeft() const { return mLeft; }
+    BaseNode* GetRight() const { return mRight; }
+
 private:
     char mOp;
     BaseNode* mLeft;

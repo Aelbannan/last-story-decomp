@@ -11,6 +11,9 @@
 // Its class name is unknown. sizeof 0x50 (constructor 0x801222D4).
 struct ConfigKeyInput {
     ConfigKeyInput();  // 0x801222D4
+    // 0x801248DC: how far the stick is moved; the rotation that it points to is stored if the pointer is not null.
+    float fn_801248DC(atn::Vector3* rotation) const;
+    atn::Vector4 fn_80124C6C(int id) const;  // 0x80124C6C: place of a button in the texture, depends on the controller
 
     int mUnk00;                   // +0x00
     int mUnk04;                   // +0x04

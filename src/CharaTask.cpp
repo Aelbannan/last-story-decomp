@@ -38,9 +38,7 @@
 #include <stdlib.h>
 
 extern "C" {
-float fn_801248DC(ConfigKeyInput* input, atn::Vector3* rotation);  // how far the stick is moved
 int fn_80208748(const char* name);                                 // kind of an id name
-void fn_80044CCC(Arms* arms);  // 0x80044CCC, in Arms.cpp
 void fn_8056639C(CharaTask::Unk680* a, int b);
 }
 
@@ -134,10 +132,10 @@ void CharaTask::fn_8014C228() {
 // 0x8014EEC4
 void CharaTask::fn_8014EEC4(int a) {
     if (mUnk648 != 0) {
-        fn_80044E0C(mUnk648, 1);
+        mUnk648->fn_80044E0C(1);
     }
     if (mUnk64C != 0) {
-        fn_80044E0C(mUnk64C, 1);
+        mUnk64C->fn_80044E0C(1);
     }
     mUnk674 = -1;
     mUnk648 = 0;
@@ -149,17 +147,17 @@ void CharaTask::fn_8014EEC4(int a) {
 
 // 0x8014FCC4
 bool CharaTask::fn_8014FCC4() const {
-    return mUnk648 != 0 && mUnk648->mField04 == 0;
+    return mUnk648 != 0 && mUnk648->mCategory == 0;
 }
 
 // 0x8014FCE8
 bool CharaTask::fn_8014FCE8() const {
-    return mUnk648 != 0 && mUnk648->mField04 == 1;
+    return mUnk648 != 0 && mUnk648->mCategory == 1;
 }
 
 // 0x8014FD0C
 bool CharaTask::fn_8014FD0C() const {
-    return mUnk648 != 0 && mUnk648->mField04 == 2;
+    return mUnk648 != 0 && mUnk648->mCategory == 2;
 }
 
 // 0x801513D0
@@ -836,15 +834,15 @@ void CharaTask::fn_8016E4C4(int visible) {
         StopModelEfp(0);
     }
     if (visible) {
-        if (mUnk648 != 0 && fn_80044C50(mUnk648, (ArmsContext*)this)) {
-            fn_80044CCC(mUnk648);
+        if (mUnk648 != 0 && mUnk648->fn_80044C50(this)) {
+            mUnk648->fn_80044CCC();
         }
     } else {
         if (mUnk648 != 0) {
-            fn_80044E0C(mUnk648, 1);
+            mUnk648->fn_80044E0C(1);
         }
         if (mUnk64C != 0) {
-            fn_80044E0C(mUnk64C, 1);
+            mUnk64C->fn_80044E0C(1);
         }
         Unk680** a = mUnk680;
         for (unsigned int i = 0; i < 8; i++, a++) {
@@ -1014,7 +1012,7 @@ void CharaTask::fn_80176DFC(int a, int b, int c) {
 // 0x80178018
 atn::Vector3 CharaTask::fn_80178018() {
     atn::Vector3 rotation;
-    if (fn_801248DC(&Config::instance_->mUnk48C, &rotation) < 0.4f) {
+    if (Config::instance_->mUnk48C.fn_801248DC(&rotation) < 0.4f) {
         rotation = mRotation;
     }
     return rotation;
@@ -1022,7 +1020,7 @@ atn::Vector3 CharaTask::fn_80178018() {
 
 // 0x80178078
 float CharaTask::fn_80178078() {
-    return fn_801248DC(&Config::instance_->mUnk48C, 0);
+    return Config::instance_->mUnk48C.fn_801248DC(0);
 }
 
 // 0x80178088
@@ -1067,7 +1065,7 @@ const db::Skill* CharaTask::FindBufferedSkill(int id, unsigned int a) const {
 bool CharaTask::fn_801789D8(int id, unsigned int a) const { return FindBufferedSkill(id, a) != 0; }
 
 // 0x80178668
-bool CharaTask::fn_80178668(const db::Skill* skill, const db::Skill* a, int b, const CharaTask* chara, int c) {
+bool CharaTask::fn_80178668(const db::Skill* skill, const db::SkillBase* a, int b, const CharaTask* chara, int c) {
     for (BufferedSkill* buffered = mBufferedSkills.begin(); buffered != mBufferedSkills.end(); buffered++) {
         if (buffered->mSkill == skill &&
             (buffered->mChara == 0 || chara == 0 || buffered->mChara->fn_8016F3D0(chara, 1))) {

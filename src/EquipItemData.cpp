@@ -94,27 +94,14 @@ static inline const atn::Matrix3x4* GetNodeMatrix(const atn::ModelBase& model, i
     return nodeNo < 0 ? 0 : &model.mUnk008.mNodeMtx[nodeNo];
 }
 
-static inline atn::Matrix3x4 ScaleMatrix(const atn::Vector3& scale) {
-    atn::Matrix3x4 result;
-    PSMTXScale(result.m, scale.x, scale.y, scale.z);
-    return result;
-}
-
-static inline float Length(const atn::Vector3& v) {
-    return PSVECMag((const Vec*)&v);
-}
-
 void EquipItemData::applyMatrix() {
     if (mNodeNo < 0) {
         return;
     }
     atn::Matrix3x4 matrix = *GetNodeMatrix(*mParent, mNodeNo);
-    atn::Matrix3x4 scaleMatrix = ScaleMatrix(mScale);
+    atn::Matrix3x4 scaleMatrix = atn::ScaleMatrix(mScale);
     matrix = matrix * scaleMatrix;
-    mModel.mUnk008.mMtx = matrix;
-
-    atn::Vector3 scale(Length(GetColumn(matrix, 0)), Length(GetColumn(matrix, 1)), Length(GetColumn(matrix, 2)));
-    mModel.mUnk054 = MAX(scale.x, MAX(scale.y, scale.z));
+    mModel.fn_80316E38(matrix);
     if (mCopyMotion) {
         fn_80097D9C(&mModel, mParent);
         atn::MotionBuffer* buffers = &mModel.mMotionBuffers[0];

@@ -8,7 +8,8 @@
 #include "atn/Vector3.h"
 
 namespace atn {
-class D2A_TaskInstanceBase_32__8_;
+template <int VAR_MAX, int TEXT_MAX>
+class D2A_TaskInstanceBase;
 }  // namespace atn
 
 // sizeof 0x4B0. Creator 0x801E7FF8, constructor 0x801E807C, destructor 0x801E81DC, vtable 0x807828C8.
@@ -35,7 +36,7 @@ public:
     float mUnk9C;                               // +0x9C, 0x801E80E0
     float mUnkA0;                               // +0xA0, 0x801E80E4
     atn::Model mUnkA4;                          // +0xA4, constructed at 0x801E80E8
-    atn::D2A_TaskInstanceBase_32__8_* mUnk474;  // +0x474, data/d2anime/equip_face.d2a
+    atn::D2A_TaskInstanceBase<32, 8>* mUnk474;  // +0x474, data/d2anime/equip_face.d2a
     int mUnk478;                                // +0x478, 0x801E8C5C
     atn::Vector3 mUnk47C;                       // +0x47C, 0x801E8128
     atn::Vector3 mUnk488;                       // +0x488, 0x801E813C

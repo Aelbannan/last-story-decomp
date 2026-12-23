@@ -4,13 +4,17 @@
 
 #include "GameSaveLoadBackgroundCommon.h"
 
+struct GameSaveWriteBuffer;
+
 // sizeof 0x1A0. Constructor 0x803B8C6C, destructor 0x803B8FE8, vtable 0x8078B5A8.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-class GameSaveWriteBuffer;
 
 // First 0x20 bytes of the save file. Constructor 0x803CE3B8, filled by 0x803CE408, checked by 0x803CE44C.
 struct GameSaveFileInfo {
     GameSaveFileInfo();
+    void fn_803CE408();  // copies the values of GameTask and Config
+    void fn_803CE448();  // empty
+    int fn_803CE44C();   // 1 if a value is not valid
 
     int mUnk00;                 // +0x00, GameTask +0x10D0, valid from 0 to 999999
     int mUnk04;                 // +0x04, valid from 0 to 999
@@ -21,20 +25,26 @@ struct GameSaveFileInfo {
 
 class GameSaveBackground : public GameSaveLoadBackgroundCommon {
 public:
-    explicit GameSaveBackground(atn::Task* parent);  // inlined in the creator
+    explicit GameSaveBackground(atn::Task* parent)
+        : GameSaveLoadBackgroundCommon(parent), mBuffer(0), mSlot(-1), mWriteInfo(false) {
+        mUnk148 = true;
+    }
     virtual ~GameSaveBackground();  // slot 0, 0x803B8FE8
     virtual bool Query();           // slot 1, 0x803B8D10
     virtual void LoopExecute();     // slot 2, 0x803B8D3C
 
-    // Both names are from LastWorld_tools.rso, matched by their parameters.
-    void Start(const GameSaveWriteBuffer& buffer, int slot, int);                         // 0x803B8E60
-    void Start(const char* name, const signed char* buffer, unsigned int size, int offset, int);  // 0x803B8F50
+    static GameSaveBackground* SetTask(atn::Task* parent);  // 0x803B8C6C
 
-    unsigned char* mUnk158;       // +0x158, transfer buffer, +0x180 at 0x803B8DDC
-    int mUnk15C;                  // +0x15C, 0x803B8CD8
-    bool mUnk160;                 // +0x160, 0x803B8CDC
+    // Both names are from LastWorld_tools.rso, matched by their parameters.
+    void Start(const GameSaveWriteBuffer& buffer, int slot, int a);                         // 0x803B8E60
+    void Start(const char* name, const signed char* buffer, unsigned int size, int offset, int a);  // 0x803B8F50
+
+private:
+    const signed char* mBuffer;   // +0x158, data to write
+    int mSlot;                    // +0x15C, slot that is written, -1 for none
+    bool mWriteInfo;              // +0x160, the file information follows after the slot
     unsigned char mUnk161[0x1F];  // +0x161, unknown
-    GameSaveFileInfo mUnk180;     // +0x180, written to the start of the save file (0x803B8E04)
+    GameSaveFileInfo mInfo;       // +0x180, start of the save file, 32 byte aligned
 };
 
 #endif  // GAMESAVEBACKGROUND_H

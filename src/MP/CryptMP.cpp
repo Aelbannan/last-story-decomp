@@ -4,7 +4,8 @@
 
 #include "atn/MemoryManager.h"
 
-extern "C" char* memcpy(char* dest, const char* src, unsigned int size);
+#include <string.h>
+
 extern "C" unsigned short fn_805F8430(const char* data, int length);
 extern "C" unsigned char fn_8050E414(MP::CryptMP* instance, char** cursor, int flag);
 

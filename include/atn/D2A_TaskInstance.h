@@ -1,0 +1,157 @@
+#ifndef ATN_D2A_TASKINSTANCE_H
+#define ATN_D2A_TASKINSTANCE_H
+
+#include "atn/D2A_Task.h"
+#include "atn/static_vector.h"
+#include "std/basic_string.h"
+
+namespace atn {
+
+// Base of the instances; the name is in the type information.
+class ID2A_TaskInstance : public Task {
+public:
+    explicit ID2A_TaskInstance(Task* parent) : Task(parent) {}
+};
+
+// The methods are defined in D2A_TaskInstance.cpp, which instantiates the three classes.
+// Draws a shared layout with its own time and its own values for VAR_MAX variables and TEXT_MAX texts. The class
+// names are in the type information (<8, 2>, <32, 8> and <64, 8>); the names of the methods and members are
+// descriptive. sizeof of <32, 8> is 0x260.
+template <int VAR_MAX, int TEXT_MAX>
+class D2A_TaskInstanceBase : public ID2A_TaskInstance {
+public:
+    // Creates an instance. 0x801F4FF4 <64, 8>, 0x801F64D0 <32, 8>, 0x801F8994 <8, 2>
+    static D2A_TaskInstanceBase* SetTask(Task* parent, const char* name);
+
+    D2A_TaskInstanceBase(Task* parent, const char* name);
+    virtual ~D2A_TaskInstanceBase();
+
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+
+    // 0x801F69A8 <32, 8>
+    void AdvanceTimer();
+
+    // 0x801F6A38 <32, 8>
+    void DrawTask();
+
+    // Passes time and variables on to the layout. 0x801F54CC <64, 8>, 0x801F6A98 <32, 8>, 0x801F8E6C <8, 2>
+    void Apply();
+
+    // 0x801F6C10 <32, 8>
+    D2A_Data* GetData();
+    // 0x801F6C2C <32, 8>
+    float GetLastFrame() const;
+    // 0x801F6C38 <32, 8>
+    d2a::VarFloat* GetVariableFloat(const char* name);
+
+    // Keep a value until the layout is drawn.
+    // 0x801F5644 <64, 8>, 0x801F6C80 <32, 8>, 0x801F8FE4 <8, 2>
+    void SetVariableFloat(const char* name, float value);
+    // 0x801F5740 <64, 8>, 0x801F6D7C <32, 8>, 0x801F90E0 <8, 2>
+    void SetVariablePos(const char* name, float value, int index);
+    // 0x801F6E78 <32, 8>
+    void SetVariableRect(const char* name, D2ARect& rect);
+    // 0x801F72D4 <32, 8>: without the scale
+    void SetVariablePosNoScale(const char* name, D2ARect& rect);
+    void SetVariableUv(const char* name, float value, int index);
+    // 0x801F583C <64, 8>, 0x801F7590 <32, 8>
+    void SetVariableUv(const char* name, Vector4 uv);
+    // 0x801F791C <32, 8>: component 0 is alpha, 1 to 3 are the colors; 0.0 to 255.0
+    void SetVariableColor(const char* name, float value, int index);
+    // 0x801F7A18 <32, 8>
+    void SetVariableColor(const char* name, unsigned int argb);
+    // 0x801F7DF0 <32, 8>
+    void SetVariableColor(const char* name, float r, float g, float b);
+    // 0x801F5BC8 <64, 8>, 0x801F80A8 <32, 8>: 0.0 to 1.0
+    void SetVariableColor(const char* name, Color color);
+    // 0x801F5E9C <64, 8>, 0x801F837C <32, 8>
+    void SetVariableString(const char* name, const wchar_t* text);
+    // 0x801F60B8 <64, 8>, 0x801F8598 <32, 8>, 0x801F91DC <8, 2>: the same as D2A_Task::fn_801F4CB4
+    void SetVariableNumber(const char* name, int value, int width);
+    // 0x801F6350 <64, 8>
+    void SetVariableInt(const char* name, int value);
+
+    // 0x801F8830 <32, 8>: placement of a part of the layout
+    D2ARect GetRect(const char* name);
+
+    float GetTimer() const { return mTimer; }
+    void SetTimer(float timer) { mTimer = timer; }
+    void SetStep(float step) { mStep = step; }
+    void SetLoop(bool loop) { mLoop = loop; }
+
+private:
+    enum { VAR_FLOAT = 0, VAR_POS = 1, VAR_UV = 2, VAR_COLOR = 3, VAR_INT = 5 };
+
+    union Value {
+        float mFloat;
+        int mInt;
+    };
+
+    struct Var {
+        signed char mType;   // +0x00
+        signed char mIndex;  // +0x01
+        float GetFloat() const { return mValue.mFloat; }
+        unsigned int mCrc;   // +0x04, of the name
+        Value mValue;        // +0x08
+    };
+
+    struct Text {
+        unsigned int mCrc;   // +0x00
+        std::wstring mText;  // +0x04
+    };
+
+    // Lists without duplicates. The two classes explain the second test for null in 0x801F66A4.
+    class VarList {
+    public:
+        unsigned int size() const { return mItems.size(); }
+        const Var& operator[](int index) const { return mItems[index]; }
+
+        // Replaces the value of the same variable or adds a new one.
+        void Set(const Var& var) {
+            for (int i = 0; i < mItems.size(); i++) {
+                if (var.mType == mItems[i].mType && var.mIndex == mItems[i].mIndex && var.mCrc == mItems[i].mCrc) {
+                    mItems[i].mValue.mInt = var.mValue.mInt;
+                    return;
+                }
+            }
+            mItems.push_back(var);
+        }
+
+    private:
+        static_vector<Var, VAR_MAX> mItems;  // +0x00
+    };
+
+    class TextList {
+    public:
+        unsigned int size() const { return mItems.size(); }
+        const Text& operator[](int index) const { return mItems[index]; }
+
+        void Set(const Text& text) {
+            for (int i = 0; i < mItems.size(); i++) {
+                if (text.mCrc == mItems[i].mCrc) {
+                    mItems[i].mText = text.mText;
+                    return;
+                }
+            }
+            mItems.push_back(text);
+        }
+
+    private:
+        static_vector<Text, TEXT_MAX> mItems;  // +0x00
+    };
+
+    D2A_Task* mTask;                       // +0x48
+    unsigned char mPlaying;                // +0x4C
+    unsigned char mLoop;                   // +0x4D
+    unsigned char mVisible;                // +0x4E
+    float mTimer;                          // +0x50
+    float mStep;                           // +0x54
+    VarList mVars;                         // +0x58
+    TextList mTexts;                       // +0x1DC for <32, 8>
+};
+
+}  // namespace atn
+
+#endif  // ATN_D2A_TASKINSTANCE_H

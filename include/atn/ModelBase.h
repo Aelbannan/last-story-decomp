@@ -7,6 +7,7 @@
 #include "atn/LH_Material.h"
 #include "atn/LH_Model.h"
 #include "atn/Matrix3x4.h"
+#include "atn/MatrixUtil.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/ModelMaterialSet.h"
 #include "atn/ModelNodeVariation.h"
@@ -118,6 +119,8 @@ public:
         mScene = scene;
         mAttributes |= 0x10000;
     }
+    // 0x800902C0: calculates the node matrices; a null matrix keeps mUnk008.mMtx
+    void fn_800902C0(const Matrix3x4* matrix, const NodeCallback& callback);
     void DrawRegister();                                    // 0x8008CD60: queues the model in the RenderManager
 
     // Also out of line at 0x800132EC; the name is descriptive. Null if the model has no such node.
@@ -127,6 +130,12 @@ public:
     }
 
     const Matrix3x4& fn_80266154() const { return mUnk008.mMtx; }  // weak at 0x80266154, name unknown
+    // Sets the matrix and the scale that belongs to it. Weak at 0x80316E38, inlined in about 60 functions.
+    void fn_80316E38(const Matrix3x4& matrix) {
+        mUnk008.mMtx = matrix;
+        Vector3 scale = GetScale(matrix);
+        mUnk054 = MAX(scale.x, MAX(scale.y, scale.z));
+    }
 
     unsigned int mAttributes;             // +0x004: ATTRIBUTE_FLAG bits
     Unk008 mUnk008;                       // +0x008

@@ -11,7 +11,8 @@ class TutorialPopup;
 
 namespace atn {
 class D2A_Task;
-class D2A_TaskInstanceBase_32__8_;
+template <int VAR_MAX, int TEXT_MAX>
+class D2A_TaskInstanceBase;
 }  // namespace atn
 
 // sizeof 0x4D0. Constructor 0x80117B54, destructor 0x80117EF4, vtable 0x8077A030.
@@ -59,7 +60,7 @@ public:
     atn::D2A_Task* mUnk94[8];                     // +0x94, /data/d2anime/save_select_icon.d2a
     atn::D2A_Task* mUnkB4[8];                     // +0xB4, /data/d2anime/save_select_nodata.d2a
     int mUnkD4[8];                                // +0xD4, loop to 8 at 0x80117DC4
-    atn::D2A_TaskInstanceBase_32__8_* mUnkF4[8];  // +0xF4, loop to 8 at 0x80117DB4
+    atn::D2A_TaskInstanceBase<32, 8>* mUnkF4[8];  // +0xF4, loop to 8 at 0x80117DB4
     atn::D2A_Task* mUnk114;                       // +0x114, /data/d2anime/save_select_icon2.d2a
     ArrowAnime mUnk118[2];                        // +0x118, elements of 0x8 bytes
     int mUnk128;                                  // +0x128, 0x80117BAC

@@ -16,7 +16,6 @@ void fn_8057F0FC(SetConfig* config);
 void fn_802144A8();
 unsigned int fn_803CE148();
 int fn_8046ECC8(atn::Task* task);
-atn::SequenceUnitHandle* fn_800C37FC(atn::SequenceControl* control, const char* name);
 }
 
 BootTask* BootTask::Create(atn::Task* parent) {
@@ -54,6 +53,5 @@ bool BootTask::Query() {
 
 void BootTask::LoopExecute() {
     DeleteTask();
-    gSequenceControl->SetField50(
-        fn_800C37FC(gSequenceControl, Config::instance_->mUnk1B4.c_str()));
+    atn::SequenceControl::m_pSequenceControl->SetNextId(atn::SequenceControl::m_pSequenceControl->GetSequenceId(Config::instance_->mUnk1B4.c_str()));
 }

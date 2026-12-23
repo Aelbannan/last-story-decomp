@@ -2,28 +2,40 @@
 #ifndef MAPMANAGER_H
 #define MAPMANAGER_H
 
+#include "MapPartsArea.h"
+#include "atn/Color.h"
+#include "atn/Sphere.h"
 #include "atn/Task.h"
 #include "atn/static_vector.h"
 #include "std/vector.h"
 
-class MapPartsArea;
-class MapTask;
+#include <boost/function.hpp>
 
-namespace atn {
-class Sphere;
-}
+class MapTask;
 
 // sizeof 0x160 (allocation in 0x80490EB8). Primary vtable 0x807901E8, instance pointer 0x8087F558.
 class MapManager : public atn::Task {
 public:
-    explicit MapManager(atn::Task* parent);
+    explicit MapManager(atn::Task* parent);  // inlined in SetTask
     virtual ~MapManager();       // 0x80491324
     virtual bool Query();        // 0x80491414
     virtual void LoopExecute();  // 0x8004312C, shared empty function
     virtual void Draw();         // 0x80043128, shared empty function
 
     static MapManager* SetTask(atn::Task* parent);  // 0x80490EB8, creates and returns instance_
-    MapPartsArea* FindArea(atn::Sphere sphere);  // 0x804918A4
+    void AddMap(MapTask* map);                      // 0x80491418
+    void RemoveMap(MapTask* map);                   // 0x80491440
+
+    // Scene of the area that the sphere touches, for atn::RenderManager.
+    static atn::Scene* fn_804914BC(atn::Sphere sphere, void*);  // 0x804914BC
+
+    // Calls a function for every area; its second argument is the second one here.
+    typedef boost::function<void(MapPartsArea::Area*, void*)> AreaCallback;
+    void fn_80491528(const AreaCallback& callback, void*);  // 0x80491528
+
+    MapPartsArea::Area* FindArea(atn::Sphere sphere);  // 0x804918A4
+    atn::Color fn_80491D50(const atn::Sphere& sphere);        // 0x80491D50: value 2 of the area, or ones
+    atn::Color fn_80491DF8(const atn::Sphere& sphere);        // 0x80491DF8: value 3 of the area, or ones
 
     static MapManager* instance_;  // 0x8087F558
 

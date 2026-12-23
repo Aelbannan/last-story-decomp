@@ -5,17 +5,23 @@ public:
     exception() {}
 };
 
+namespace tr1 {
 namespace detail {
 
-struct _MsgRep {
-    int field0;
-    int refcount;
+// The counters of a shared_ptr, see <stdexcept>.
+class shared_ptr_deleter_common {
+public:
     void release();
 };
 
+}  // namespace detail
+}  // namespace tr1
+
+namespace detail {
+
 struct _MsgString {
     const char* data;
-    _MsgRep* rep;
+    tr1::detail::shared_ptr_deleter_common* rep;
 
     ~_MsgString() {
         _MsgString* self = this;

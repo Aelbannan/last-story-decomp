@@ -7,9 +7,13 @@ namespace atn {
 
 class VariableNode : public BaseNode {
 public:
+    VariableNode() : mValuePtr(0) {}
     virtual ~VariableNode();
     virtual float Eval();
     virtual int GetType();
+
+    float* GetVariable() const { return mValuePtr; }
+    void SetVariable(float* variable) { mValuePtr = variable; }
 
 private:
     float* mValuePtr;

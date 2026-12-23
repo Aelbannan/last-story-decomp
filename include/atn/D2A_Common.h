@@ -1,24 +1,31 @@
 #ifndef ATN_D2A_COMMON_H
 #define ATN_D2A_COMMON_H
 
+#include "atn/Color.h"
 #include "atn/D2ARect.h"
 #include "atn/SimpleVector.h"
 
 namespace atn {
 
-struct D2AColor {
-    float mField00; // +0x00
-    float mField04; // +0x04
-    float mField08; // +0x08
-    float mField0C; // +0x0C
+// Color variable of a layout; alpha comes first, 0.0 to 255.0. The name is descriptive.
+struct D2AVarColor {
+    float mAlpha;  // +0x00
+    float mRed;    // +0x04
+    float mGreen;  // +0x08
+    float mBlue;   // +0x0C
 };
 
 struct D2AParam {
+    // 0x801FF75C
+    D2AParam() : mField00(0.0f), mField04(0) {}
+
     float mField00; // +0x00
     int mField04;   // +0x04
 };
 
 struct D2AOutTransform {
+    D2AOutTransform() {}  // 0x801FF8EC
+
     float mField00; // +0x00
     float mField04; // +0x04
     float mField08; // +0x08
@@ -26,12 +33,8 @@ struct D2AOutTransform {
     float mField10; // +0x10
     float mField14; // +0x14
 };
-struct D2ACurve;
 
 }  // namespace atn
-
-// Value of an animation curve; the second argument is kept in 0x8087EF80 while it is evaluated.
-extern "C" float fn_800A6BD4(atn::D2ACurve* curve, float value);
 
 namespace atn {
 
@@ -50,7 +53,7 @@ struct D2ADataList {
 
 class D2A_Common;
 
-typedef void (*D2ADrawCallback)(D2A_Common* common, D2AColor* color, D2AColor* optColor);
+typedef void (*D2ADrawCallback)(D2A_Common* common, Color* color, Color* optColor);
 
 struct D2ACommonData {
     unsigned char mPad00[0x10];    // +0x00
@@ -77,6 +80,8 @@ public:
     void SetParent(D2A_Common* parent);
     int CheckRange() const;
     void Noop();
+    // 0x801ED928: placement and color of the part on the screen, with those of its parents
+    void fn_801ED928(D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* transform);
     // Adds the parts of this object to the lists of mData; called by the Slot1 overrides. The name is unknown.
     void fn_801EC784();  // 0x801EC784
 
@@ -93,7 +98,7 @@ public:
     D2ARect mRect48;             // +0x48
     D2APartNode mPart5C;         // +0x5C
     unsigned char mPad68[0x18];  // +0x68
-    D2AColor mColor80;           // +0x80
+    D2AVarColor mColor80;         // +0x80
     D2APartNode mPart90;         // +0x90
     float mField9C;              // +0x9C
     D2APartNode mPartA0;         // +0xA0
@@ -109,7 +114,7 @@ public:
     float mFieldF8;              // +0xF8
     D2ACommonData* mData;        // +0xFC
     D2A_Common* mParent;         // +0x100
-    D2ACurve* mCurves[10];       // +0x104
+    unsigned char* mFormulas[10];       // +0x104
 };
 
 } // namespace atn

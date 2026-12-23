@@ -1,21 +1,40 @@
 #include "atn/D2A_Task.h"
 
+#include "MemoryTag.h"
+#include "atn/D2A_Manager.h"
+#include "atn/D2A_Message.h"
+#include "atn/D2A_Texture.h"
 #include "atn/DrawHelper.h"
-
-extern "C" {
-extern atn::D2A_TaskGlobal* lbl_8087F138;
-extern float lbl_80882C80;
-
-int IsLoading__Q33atn11D2A_Manager9TextTableFv(int* field);
-int fn_801EFB00(atn::D2A_Data* data);
-int fn_801EF9B4(atn::D2A_Data* data);
-atn::LoadHandle* GetBuffer__Q23atn9LH_BinaryFv(atn::LoadHandle* handle);
-atn::LoadHandle* GetSize__Q23atn9LH_BinaryCFv(atn::LoadHandle* handle);
-void fn_801FFA04(atn::LoadHandle* handle, atn::LoadHandle* other, atn::D2A_Data* data, int* field, int flag);
-void fn_801FEF40(atn::d2a::VarManager* vars, int value);
-}
+#include "atn/File.h"
+#include "atn/Font.h"
+#include "atn/StringUtil.h"
 
 namespace atn {
+
+D2A_Task* D2A_Task::SetTask(Task* parent, const char* name, int noWait) {
+    if (parent != 0) {
+        return new (MEMORY_TAG_8, "", "", 0) D2A_Task(parent, name, noWait);
+    }
+    return 0;
+}
+
+D2A_Task::D2A_Task(Task* parent, const char* name, int noWait)
+    : Task(parent),
+      mState(1),
+      mNoWait(noWait),
+      mVisible(1),
+      mPlaying(1),
+      mLoop(1),
+      mLoaded(0),
+      mRequested(0),
+      mTimer(0.0f),
+      mTimerStep(1.0f),
+      mField108(18) {
+    std::string path = name;
+    FileChangeExtension(path, "d2b");
+    mRequested = 1;
+    mHandle.VFunc01(path.c_str());
+}
 
 D2A_Task::~D2A_Task() {
 }
@@ -29,19 +48,15 @@ bool D2A_Task::Query() {
         if (mHandle.IsLoading() != 0) {
             break;
         }
-        if (IsLoading__Q33atn11D2A_Manager9TextTableFv(&lbl_8087F138->mField168) != 0) {
+        if (D2A_Manager::instance_->mTexts.IsLoading() != 0) {
             break;
         }
-        if (GetBuffer__Q23atn9LH_BinaryFv(&mHandle) != 0) {
-            mFieldFC.mRaw |= 0x08000000;
-            {
-                atn::LoadHandle* other = GetSize__Q23atn9LH_BinaryCFv(&mHandle);
-                atn::LoadHandle* handle = GetBuffer__Q23atn9LH_BinaryFv(&mHandle);
-                fn_801FFA04(handle, other, &mData, &lbl_8087F138->mField168, 1);
-            }
-            fn_801EFB00(&mData);
+        if (mHandle.GetBuffer() != 0) {
+            mLoaded = 1;
+            fn_801FFA04(mHandle.GetBuffer(), mHandle.GetSize(), &mData, &D2A_Manager::instance_->mTexts, 1);
+            mData.fn_801EFB00();
             mHandle.Release();
-            if (mFieldFC.mBits.mFlag31 != 0) {
+            if (mNoWait != 0) {
                 mState = 3;
             } else {
                 mState = 2;
@@ -52,7 +67,7 @@ bool D2A_Task::Query() {
         }
         break;
     case 2:
-        if (fn_801EF9B4(&mData) != 0) {
+        if (mData.fn_801EF9B4() != 0) {
             break;
         }
         mState = 3;
@@ -66,79 +81,214 @@ bool D2A_Task::Query() {
 }
 
 void D2A_Task::LoopExecute() {
-    if (mFieldFC.mBits.mFlag30 == 0) {
+    if (mVisible == 0) {
         return;
     }
-    if (mFieldFC.mBits.mFlag27 == 0) {
+    if (mLoaded == 0) {
         return;
     }
-    if (mFieldFC.mBits.mFlag29 == 0) {
+    if (mPlaying == 0) {
         return;
     }
-    float maxValue = mData.mField58;
+    float maxValue = mData.mLastFrame;
     mTimer = mTimer + mTimerStep;
     if (mTimer >= maxValue) {
-        if (mFieldFC.mBits.mFlag28 != 0) {
+        if (mLoop != 0) {
             mTimer = mTimer - maxValue;
         } else {
             mTimer = maxValue;
         }
     }
-    if (mTimer < lbl_80882C80) {
-        if (mFieldFC.mBits.mFlag28 != 0) {
-            mTimer = mTimer + mData.mField58;
+    if (mTimer < 0.0f) {
+        if (mLoop != 0) {
+            mTimer = mTimer + mData.mLastFrame;
         } else {
-            mTimer = lbl_80882C80;
+            mTimer = 0.0f;
         }
     }
 }
 
 void D2A_Task::AdvanceTimer() {
-    if (mFieldFC.mBits.mFlag27 == 0) {
+    if (mLoaded == 0) {
         return;
     }
-    if (mFieldFC.mBits.mFlag29 == 0) {
+    if (mPlaying == 0) {
         return;
     }
-    float maxValue = mData.mField58;
+    float maxValue = mData.mLastFrame;
     mTimer = mTimer + mTimerStep;
     if (mTimer >= maxValue) {
-        if (mFieldFC.mBits.mFlag28 != 0) {
+        if (mLoop != 0) {
             mTimer = mTimer - maxValue;
         } else {
             mTimer = maxValue;
         }
     }
-    if (mTimer < lbl_80882C80) {
-        if (mFieldFC.mBits.mFlag28 != 0) {
-            mTimer = mTimer + mData.mField58;
+    if (mTimer < 0.0f) {
+        if (mLoop != 0) {
+            mTimer = mTimer + mData.mLastFrame;
         } else {
-            mTimer = lbl_80882C80;
+            mTimer = 0.0f;
         }
     }
 }
 
 void D2A_Task::Draw() {
-    if (mFieldFC.mBits.mFlag30 == 0) {
+    if (mVisible == 0) {
         return;
     }
-    int saved = atn::DrawHelper::instance_->mUnkA0;
-    atn::DrawHelper::instance_->mUnkA0 = mField108;
-    if (mFieldFC.mBits.mFlag27 != 0) {
-        if (lbl_8087F138 != 0) {
-            lbl_8087F138->mTask1A8 = this;
+    int saved = DrawHelper::instance_->mUnkA0;
+    DrawHelper::instance_->mUnkA0 = mField108;
+    if (mLoaded != 0) {
+        if (D2A_Manager::instance_ != 0) {
+            D2A_Manager::instance_->mUnk1A8 = this;
         }
-        if (mFieldFC.mBits.mFlag27 != 0) {
-            mData.mField5C = mTimer;
-            fn_801FEF40(&mData.mVars, (int)mTimer);
-            mData.Slot1();
+        if (mLoaded != 0) {
+            mData.mFrame = mTimer;
+            mData.mVars.fn_801FEF40(mTimer);
+            mData.Update();
         }
-        mData.Slot2();
-        if (lbl_8087F138 != 0) {
-            lbl_8087F138->mTask1A8 = 0;
+        mData.Draw();
+        if (D2A_Manager::instance_ != 0) {
+            D2A_Manager::instance_->mUnk1A8 = 0;
         }
     }
-    atn::DrawHelper::instance_->mUnkA0 = saved;
+    DrawHelper::instance_->mUnkA0 = saved;
+}
+
+void D2A_Task::fn_801F45F4() {
+    if (mLoaded != 0) {
+        mData.mFrame = mTimer;
+        mData.mVars.fn_801FEF40(mTimer);
+        mData.Update();
+    }
+}
+
+void D2A_Task::fn_801F465C(int isInstance) {
+    if (mLoaded == 0) {
+        return;
+    }
+    if (D2A_Manager::instance_ != 0 && isInstance != 0) {
+        D2A_Manager::instance_->mUnk1A8 = this;
+    }
+    fn_801F45F4();
+    mData.Draw();
+    if (D2A_Manager::instance_ != 0 && isInstance != 0) {
+        D2A_Manager::instance_->mUnk1A8 = 0;
+    }
+}
+
+void D2A_Task::fn_801F4728(const char* name, D2ARect& rect) {
+    mData.mVars.SetVariablePos(name, rect.mField00, 0);
+    mData.mVars.SetVariablePos(name, rect.mField04, 1);
+    mData.mVars.SetVariablePos(name, rect.mField08, 2);
+    mData.mVars.SetVariablePos(name, rect.mField0C, 3);
+    mData.mVars.SetVariablePos(name, rect.mField10, 4);
+}
+
+void D2A_Task::fn_801F4818(const char* name, D2ARect& rect) {
+    mData.mVars.SetVariablePos(name, rect.mField00, 0);
+    mData.mVars.SetVariablePos(name, rect.mField04, 1);
+    mData.mVars.SetVariablePos(name, rect.mField10, 4);
+}
+
+void D2A_Task::fn_801F48C8(const char* name, Vector4 uv) {
+    mData.mVars.SetVariableUv(name, uv.x, 0);
+    mData.mVars.SetVariableUv(name, uv.y, 1);
+    mData.mVars.SetVariableUv(name, uv.z, 2);
+    mData.mVars.SetVariableUv(name, uv.w, 3);
+}
+
+void D2A_Task::SetVColor(const char* name, unsigned int argb) {
+    mData.mVars.SetVariableColor(name, argb >> 24, 0);
+    mData.mVars.SetVariableColor(name, (argb >> 16) & 0xFF, 1);
+    mData.mVars.SetVariableColor(name, (argb >> 8) & 0xFF, 2);
+    mData.mVars.SetVariableColor(name, argb & 0xFF, 3);
+}
+
+void D2A_Task::SetVColorRGB(const char* name, float r, float g, float b) {
+    mData.mVars.SetVariableColor(name, r, 1);
+    mData.mVars.SetVariableColor(name, g, 2);
+    mData.mVars.SetVariableColor(name, b, 3);
+}
+
+void D2A_Task::fn_801F4B4C(const char* name, Color color) {
+    mData.mVars.SetVariableColor(name, 255.0f * color.r, 1);
+    mData.mVars.SetVariableColor(name, 255.0f * color.g, 2);
+    mData.mVars.SetVariableColor(name, 255.0f * color.b, 3);
+}
+
+void D2A_Task::SetVString(const char* name, const char* text) {
+    std::wstring wide;
+    Font::instance_->fn_8006F548(wide, text);
+    mData.mVars.SetVariableString(name, wide.c_str());
+}
+
+void D2A_Task::fn_801F4CB4(const char* name, int value, int width) {
+    wchar_t format[32];
+    wchar_t text[256];
+    if (width > 0) {
+        swprintf(format, L"%%%dd", width);
+    } else if (width < 0) {
+        swprintf(format, L"%%0%dd", -width);
+    } else {
+        swprintf(format, L"%%d");
+    }
+    swprintf(text, format, value);
+    mData.mVars.SetVariableString(name, text);
+}
+
+void D2A_Task::fn_801F4D80(const char* name, const char* texture) {
+    D2A_Texture* part = static_cast<D2A_Texture*>(mData.GetPart(crc32(name)));
+    if (part != 0) {
+        part->fn_801FD5A0(texture, 1);
+    }
+}
+
+void D2A_Task::fn_801F4DDC(const char* name, float value) {
+    D2A_Message* part = static_cast<D2A_Message*>(mData.GetPart(crc32(name)));
+    if (part != 0) {
+        part->mField130 = value;
+    }
+}
+
+void D2A_Task::fn_801F4E30(const char* name, const char* texture) {
+    D2A_Texture* part = static_cast<D2A_Texture*>(mData.GetPart(crc32(name)));
+    if (part != 0) {
+        part->fn_801FDA20(texture, 1);
+    }
+}
+
+D2ARect D2A_Task::fn_801F4E8C(unsigned int crc) {
+    D2ARect rect;
+    D2A_Common* part = mData.GetPart(crc);
+    if (part != 0) {
+        Color color;
+        D2AParam param;
+        D2AOutTransform transform;
+        part->fn_801ED928(&rect, &color, &param, &transform);
+    }
+    return rect;
+}
+
+Color D2A_Task::fn_801F4F08(unsigned int crc) {
+    D2ARect rect;
+    Color color;
+    D2A_Common* part = mData.GetPart(crc);
+    if (part != 0) {
+        D2AParam param;
+        D2AOutTransform transform;
+        part->fn_801ED928(&rect, &color, &param, &transform);
+    }
+    return color;
+}
+
+void D2A_Task::fn_801F4F84(unsigned int crc, D2ARect* rect, Color* color, D2AParam* param,
+                           D2AOutTransform* transform) {
+    D2A_Common* part = mData.GetPart(crc);
+    if (part != 0) {
+        part->fn_801ED928(rect, color, param, transform);
+    }
 }
 
 }  // namespace atn

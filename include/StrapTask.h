@@ -8,6 +8,8 @@
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class StrapTask : public atn::Task {
 public:
+    static StrapTask* SetTask(atn::Task* parent);  // 0x805A620C
+
     explicit StrapTask(atn::Task* parent);
     virtual ~StrapTask();        // slot 0, 0x805A6370
     virtual bool Query();        // slot 1, 0x805A6404

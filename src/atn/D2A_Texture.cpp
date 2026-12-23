@@ -1,4 +1,5 @@
 #include "atn/D2A_Texture.h"
+#include "atn/ParseFormula.h"
 
 extern "C" void fn_801FE99C(atn::D2ADataList* list, atn::D2ATexturePart* part);
 
@@ -31,23 +32,23 @@ void D2A_Texture::Slot3() {
 void D2A_Texture::Draw() {
 }
 
-void D2A_Texture::GetRect(D2ARect* rect, D2AColor* color) {
+void D2A_Texture::GetRect(D2ARect* rect, Vector4* uv) {
     rect->mField00 = mPart12C.mField24;
     rect->mField04 = mPart12C.mField28;
     rect->mField08 = mPart12C.mField2C;
     rect->mField0C = mPart12C.mField30;
-    color->mField00 = mPart160.mField24;
-    color->mField04 = mPart160.mField28;
-    color->mField08 = mPart160.mField2C;
-    color->mField0C = mPart160.mField30;
-    if (mCurves[0] != 0) rect->mField00 = fn_800A6BD4(mCurves[0], rect->mField00);
-    if (mCurves[1] != 0) rect->mField04 = fn_800A6BD4(mCurves[1], rect->mField04);
-    if (mCurves[2] != 0) rect->mField08 = fn_800A6BD4(mCurves[2], rect->mField08);
-    if (mCurves[3] != 0) rect->mField0C = fn_800A6BD4(mCurves[3], rect->mField0C);
-    if (mCurves[4] != 0) color->mField00 = fn_800A6BD4(mCurves[4], color->mField00);
-    if (mCurves[5] != 0) color->mField04 = fn_800A6BD4(mCurves[5], color->mField04);
-    if (mCurves[6] != 0) color->mField08 = fn_800A6BD4(mCurves[6], color->mField08);
-    if (mCurves[7] != 0) color->mField0C = fn_800A6BD4(mCurves[7], color->mField0C);
+    uv->x = mPart160.mField24;
+    uv->y = mPart160.mField28;
+    uv->z = mPart160.mField2C;
+    uv->w = mPart160.mField30;
+    if (mFormulas[0] != 0) rect->mField00 = ParseFormula::Calculate(mFormulas[0], rect->mField00);
+    if (mFormulas[1] != 0) rect->mField04 = ParseFormula::Calculate(mFormulas[1], rect->mField04);
+    if (mFormulas[2] != 0) rect->mField08 = ParseFormula::Calculate(mFormulas[2], rect->mField08);
+    if (mFormulas[3] != 0) rect->mField0C = ParseFormula::Calculate(mFormulas[3], rect->mField0C);
+    if (mFormulas[4] != 0) uv->x = ParseFormula::Calculate(mFormulas[4], uv->x);
+    if (mFormulas[5] != 0) uv->y = ParseFormula::Calculate(mFormulas[5], uv->y);
+    if (mFormulas[6] != 0) uv->z = ParseFormula::Calculate(mFormulas[6], uv->z);
+    if (mFormulas[7] != 0) uv->w = ParseFormula::Calculate(mFormulas[7], uv->w);
 }
 
 int D2A_Texture::Slot5() {

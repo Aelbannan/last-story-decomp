@@ -4,7 +4,12 @@
 
 #include "atn/Camera.h"
 #include "atn/Matrix3x4.h"
+#include "atn/Sphere.h"
 #include "atn/Vector3.h"
+
+#include <boost/function.hpp>
+
+class MapManager;
 
 namespace atn {
 
@@ -24,6 +29,9 @@ public:
 
     // Out of line at 0x8008B964, for large functions. The name is descriptive.
     static RenderManager* GetInstance() { return instance_; }
+    // Finds the scene of an object; the second argument is mUnk314. The name is descriptive.
+    typedef boost::function<Scene*(Sphere, void*)> SceneCallback;
+    void fn_8049103C(const SceneCallback& callback, void*);  // 0x8049103C: sets mSceneCallback and mUnk314
 
     static RenderManager* instance_;  // 0x8087EFB4
 
@@ -33,7 +41,8 @@ public:
     Camera mCamera;
     int mKind;                     // +0x2F8: index of the layer being drawn
     Scene* mScene;                 // +0x2FC: scene used when the model has none
-    unsigned char mUnk300[0x18];   // +0x300: unknown
+    SceneCallback mSceneCallback;  // +0x300
+    MapManager* mUnk314;           // +0x314: second argument for mSceneCallback
     Camera mUnk318;                // +0x318: LayerShadow copies its second camera here
     unsigned char mUnk50C[0x4C];   // +0x50C: unknown
     Camera mUnk558;                // +0x558

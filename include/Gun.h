@@ -1,19 +1,20 @@
-// Auto-generated scaffold for Gun
-// primary vtable: 0x8078F230  (5 virtuals)
-// base:    Arms
 #pragma once
-#ifndef SCAFFOLD_GUN
-#define SCAFFOLD_GUN
+#ifndef GUN_H
+#define GUN_H
 
 #include "Arms.h"
 
+// Crossbow, sizeof 0x2AC. Vtable 0x8078F228.
 class Gun : public Arms {
 public:
-    virtual void vfunc0();  // slot 0 0x8043F0F4
-    virtual void vfunc1();  // slot 1 0x8043F178
-    virtual void vfunc2();  // slot 2 0x80044780
-    virtual void vfunc3();  // slot 3 0x8043F24C
-    virtual void vfunc4();  // slot 4 0x8043F244
+    Gun(int category, int number, int c, CharaTask* owner, int e);  // 0x8043F028
+
+    virtual ~Gun();          // slot 0, 0x8043F0F4
+    virtual int VFunc01();   // slot 1, 0x8043F178
+    virtual void VFunc03();  // slot 3, 0x8043F24C: draws the bolt of the selected kind, too
+    virtual void VFunc04(const atn::Vector3& a, const atn::Vector3& b, int c, int skillId);  // slot 4, 0x8043F244
+
+    boost::scoped_ptr<atn::ModelBase> mUnk2A8;  // +0x2A8, "it090_00.model"; only for the player and character 1
 };
 
-#endif  // SCAFFOLD_GUN
+#endif  // GUN_H

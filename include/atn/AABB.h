@@ -2,6 +2,7 @@
 #ifndef ATN_AABB_H
 #define ATN_AABB_H
 
+#include "atn/Sphere.h"
 #include "atn/Vector3.h"
 
 namespace atn {
@@ -10,6 +11,8 @@ namespace atn {
 class AABB {
 public:
     AABB() {}
+
+    bool fn_800709F4(const Sphere& sphere) const;  // 0x800709F4: whether the sphere touches the box
 
     Vector3 mMin;  // +0x00
     Vector3 mMax;  // +0x0C

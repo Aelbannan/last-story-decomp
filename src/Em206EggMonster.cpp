@@ -71,7 +71,6 @@ void fn_8016F824(CharaTask* chara, int point, int a);  // walks to a point of th
 void fn_8037F6D8(GameCamera* camera, const atn::Vector3& position);
 void fn_8037F724(GameCamera* camera, const atn::Vector3& position);
 bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
-GameTask::Unk54F4::Entry* fn_803B3B38(GameTask::Unk54F4* table, int id);
 void fn_803E3050(GameUI* ui, atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& size, float distance);
 void fn_803E6ADC(GameUI* ui, const atn::Vector3& a, const atn::Vector3& b);
 void fn_805B40F8(TeamAIManager* manager, const TeamOrder& order);
@@ -113,18 +112,12 @@ static inline float GetRate(float value, float max) {
     return value / max;
 }
 
-static inline atn::Matrix3x4 ScaleMatrix(const atn::Vector3& scale) {
-    atn::Matrix3x4 matrix;
-    PSMTXScale(matrix.m, scale.x, scale.y, scale.z);
-    return matrix;
-}
-
 static inline void RotateY(atn::Matrix3x4& matrix, float angle) {
     matrix = matrix * atn::RotMatrix('y', angle);
 }
 
 static inline void Scale(atn::Matrix3x4& matrix, const atn::Vector3& scale) {
-    matrix = matrix * ScaleMatrix(scale);
+    matrix = matrix * atn::ScaleMatrix(scale);
 }
 
 static inline void Rotate(atn::Matrix3x4& matrix, const atn::Vector3& rotation) {
@@ -578,7 +571,7 @@ void Em206EggMonster::DamagedSub(AttackInfo& info) {
 
 bool Em206EggMonster::HasWeakPoint(wchar_t* name) const {
     if (GameTask::instance_->mUnk5694 == 0 && mParam != 0 && mParam->mUnkC4 > 0 && GameTask::instance_ != 0) {
-        GameTask::Unk54F4::Entry* entry = fn_803B3B38(&GameTask::instance_->mUnk54F4, mParam->mUnkC4);
+        GameMessage* entry = GameTask::instance_->mUnk54F4.Find(mParam->mUnkC4);
         if (entry != 0) {
             wcscpy(name, entry->mText);
             return true;

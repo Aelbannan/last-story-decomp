@@ -2,6 +2,7 @@
 #ifndef MP_MANAGER2_H
 #define MP_MANAGER2_H
 
+#include "MemoryTag.h"
 #include "atn/Task.h"
 
 class CharaTask;
@@ -39,6 +40,9 @@ namespace MP {
 // Partial layout: only the fields read by other files are declared.
 class Manager2 : public atn::Task {
 public:
+    static Manager2* SetTask(atn::Task* parent);  // 0x80572EDC, inline (it is among the weak functions there)
+
+    explicit Manager2(atn::Task* parent);
     virtual ~Manager2();
     virtual bool Query();
     virtual void LoopExecute();
@@ -72,10 +76,18 @@ public:
     unsigned char mPad5B4[0x30];
     PlayerInfo* mPlayers;         // +0x5E4
     int mPlayerNum;               // +0x5E8
+    unsigned char mPad5EC[0x949C];
 };
 
 }  // namespace MP
 
 extern MP::Manager2* lbl_8087F610;
+
+inline MP::Manager2* MP::Manager2::SetTask(atn::Task* parent) {
+    if (lbl_8087F610 == 0) {
+        lbl_8087F610 = new (MEMORY_TAG_1, "", "", 0) Manager2(parent);
+    }
+    return lbl_8087F610;
+}
 
 #endif  // MP_MANAGER2_H

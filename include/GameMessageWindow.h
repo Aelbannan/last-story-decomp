@@ -2,47 +2,49 @@
 #ifndef GAMEMESSAGEWINDOW_H
 #define GAMEMESSAGEWINDOW_H
 
+#include "GameChoiceWindow.h"
+#include "GameMessage.h"
+#include "atn/D2A_TaskInstance.h"
 #include "atn/Task.h"
 
-class GameMessageWindowOwner;
-
-// Task that holds the parameters of the message window owned by
-// GameMessageWindow. Only the fields touched here are recovered.
-class GameMessageWindowTask : public atn::Task {
-    friend class GameMessageWindow;
-
-public:
-    GameMessageWindowOwner* mOwner;  // +0x48
-    unsigned int mUnk4C;  // +0x4C
-    float mUnk50;   // +0x50
-    float mUnk54;   // +0x54
-    int mUnk58;     // +0x58
-};
-
-// vtable: 0x8078B4A0 (5 slots: ~GameMessageWindow, Query, LoopExecute,
-// inherited atn::Task::Draw and atn::Task::DeleteCallBack)
-// Choice of one of several answers. The name is not known.
-struct GameMessageChoice {
-    unsigned char mUnk00[0x78];  // +0x00
-    int mUnk78;                  // +0x78: state, 3 once an answer is chosen
-    int mUnk7C;                  // +0x7C: number of the answer
-};
-
+// Window with a message of a character. sizeof 0x60, vtable 0x8078B4A0. The method names are descriptive.
 class GameMessageWindow : public atn::Task {
 public:
+    enum State {
+        STATE_CLOSED = 0,
+        STATE_OPENING = 1,
+        STATE_OPEN = 2,
+        STATE_CLOSING = 3,
+        STATE_CHOICE = 4
+    };
+
+    explicit GameMessageWindow(atn::Task* parent);  // inlined in SetTask
     virtual ~GameMessageWindow();
     virtual bool Query();
     virtual void LoopExecute();
 
-    bool IsOpen() const { return mState == 2 || mState == 4; }
-    GameMessageChoice* GetChoice() const { return mChoice; }
+    static GameMessageWindow* SetTask(atn::Task* parent);  // 0x803B5470
+
+    void Open(GameMessage* message, int time);        // 0x803B5774
+    void Close(int now);                              // 0x803B57B0: at once if the argument is set
+    void CloseChoice();                               // 0x803B57EC
+    void ChangeMessage(GameMessage* message, int time);  // 0x803B5830
+    void OpenChoice(int id);                          // 0x803B583C: with a message of the scene
+    void OpenChoice(GameMessage* message);            // 0x803B58D8
+    int IsDecided() const;                           // 0x803B5950: open and the key to go on is pressed
+
+    bool IsOpen() const { return mState == STATE_OPEN || mState == STATE_CHOICE; }
+    GameChoiceWindow* GetChoice() const { return mChoice; }
 
 private:
-    GameMessageWindowTask* mMsg;  // +0x48
-    unsigned int mUnk4C;          // +0x4C
-    int mState;                   // +0x50
-    GameMessageChoice* mChoice;   // +0x54
-    int mCounter;                 // +0x58
+    void SetMessage();  // 0x803B5974: writes mMessage to the layout
+
+    atn::D2A_TaskInstanceBase<32, 8>* mWindow;  // +0x48, /data/d2anime/ui_talk.d2a
+    GameMessage* mMessage;                      // +0x4C
+    int mState;                                 // +0x50
+    GameChoiceWindow* mChoice;                  // +0x54
+    int mTime;                                  // +0x58, frames until the window closes, 0 for no limit
+    int mUnk5C;                                 // +0x5C, unknown: not initialised
 };
 
 #endif  // GAMEMESSAGEWINDOW_H

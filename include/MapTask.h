@@ -33,6 +33,18 @@ public:
     int GetMapId() const { return mId; }
     int GetMapSubId() const { return mSubId; }
 
+    // Area that is in use: during a change the current one, else the one of the debug menu. Descriptive name.
+    MapPartsArea* GetCurrentArea() const {
+        if (mCurrentArea != 0 && mAreaIndex != mUnk10C) {
+            return mCurrentArea;
+        }
+        if (IsAreaIndex(mAreaIndex)) {
+            return mAreas[mAreaIndex];
+        }
+        return 0;
+    }
+    bool IsAreaIndex(int index) const { return 0 <= index && index < (int)mAreas.size(); }
+
     // Writes the name without the sub id: "wd%03d", "tw%02d", "dg%03d" or "mp%03d". Returns 0 for an
     // unknown type. The name of the function is descriptive.
     static int GetMapGroupName(char* name, int type, int id);  // 0x8049D5DC

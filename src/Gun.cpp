@@ -1,0 +1,70 @@
+#include "Gun.h"
+
+#include "CharaTask.h"
+#include "CrossbowMenuTask.h"
+#include "Inventory.h"
+#include "MemoryTag.h"
+#include "atn/MatrixUtil.h"
+#include "db/Skill.h"
+
+// Item ids of the bolts. Only the silver bolts need an item to be drawn; the names are descriptive.
+enum { ITEM_BOLT_6F = 0x6F, ITEM_BOLT_70 = 0x70, ITEM_BOLT_71 = 0x71 };
+
+Gun::Gun(int category, int number, int c, CharaTask* owner, int e) : Arms(category, number, c, owner, e) {
+    if (mOwner->mType == 0 || mOwner->mCharaId == 1) {
+        mUnk2A8.reset(new (MEMORY_TAG_3, "", "", 0) atn::ModelBase(0x505));
+        mUnk2A8->LoadRequest("it090_00.model", 0);
+    }
+}
+
+Gun::~Gun() {}
+
+int Gun::VFunc01() {
+    int result = 0;
+    if (Arms::VFunc01()) {
+        result = 1;
+    }
+    if (mUnk2A8 && mUnk2A8->IsLoading()) {
+        result = 1;
+    }
+    return result;
+}
+
+void Gun::VFunc04(const atn::Vector3& a, const atn::Vector3& b, int c, int skillId) {
+    db::GetSkill(skillId);
+}
+
+void Gun::VFunc03() {
+    if (mState != 3) {
+        return;
+    }
+    int arrowVisible = 1;
+    int boltVisible = 0;
+    if (lbl_8087F120 != 0) {
+        switch (lbl_8087F120->mItemIds[lbl_8087F120->mUnk150]) {
+        case ITEM_BOLT_70:
+            boltVisible = Inventory::instance_ != 0 && Inventory::instance_->GetItemNum(ITEM_BOLT_70) > 0;
+            arrowVisible = 0;
+            break;
+        case ITEM_BOLT_71:
+            arrowVisible = 0;
+            break;
+        case ITEM_BOLT_6F:
+            arrowVisible = 0;
+            break;
+        }
+    }
+    if (mOwner->mCtrlMode == 6 && mOwner->mUnk560 == 0x62) {
+        boltVisible = 0;
+        arrowVisible = 0;
+    }
+    mModel.fn_8009373C("op_01_arrow", arrowVisible);
+    if (boltVisible && mUnk2A8 && mUnk2A8->mLod[0].mChunk != 0) {
+        atn::Matrix3x4 matrix = mModel.mUnk008.mMtx;
+        matrix = matrix * atn::TransMatrix(atn::Vector3(0.0f, 0.5f, 3.7f));
+        mUnk2A8->fn_80316E38(matrix);
+        mUnk2A8->fn_800902C0(0, atn::ModelBase::NodeCallback());
+        mUnk2A8->DrawRegister();
+    }
+    Arms::VFunc03();
+}

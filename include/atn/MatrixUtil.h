@@ -26,9 +26,21 @@ inline void Vector3::fn_80011410(const Matrix3x4& matrix) {
     PSMTXMultVec(matrix.m, (const Vec*)this, (Vec*)this);
 }
 
+inline Matrix3x4 ScaleMatrix(const Vector3& scale) {
+    Matrix3x4 result;
+    PSMTXScale(result.m, scale.x, scale.y, scale.z);
+    return result;
+}
+
 inline Matrix3x4 RotMatrix(char axis, float angle) {
     Matrix3x4 result;
     PSMTXRotRad(result.m, axis, angle);
+    return result;
+}
+
+inline Matrix3x4 TransMatrix(const Vector3& v) {
+    Matrix3x4 result;
+    PSMTXTrans(result.m, v.x, v.y, v.z);
     return result;
 }
 

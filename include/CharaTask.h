@@ -25,6 +25,7 @@
 #include "atn/Vector3.h"
 #include "atn/static_vector.h"
 #include "boost/function.h"
+#include "db/Item.h"
 #include <boost/scoped_ptr.hpp>
 
 struct AiParam;
@@ -50,6 +51,7 @@ class ControlBase;
 
 namespace db {
 struct MotionSpeed;
+struct Item;
 struct Skill;
 }
 
@@ -84,11 +86,20 @@ public:
     // sizeof 0x14.
     struct BufferedSkill {
         BufferedSkill() : mSkill(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk0E(0), mChara(0) {}
-        BufferedSkill(const db::Skill* skill, const db::Skill* a, int b, unsigned short c, int d, const CharaTask* chara)
+        BufferedSkill(const db::Skill* skill, const db::SkillBase* a, int b, unsigned short c, int d, const CharaTask* chara)
             : mSkill(skill), mUnk04(a), mUnk08(b), mUnk0C(c), mUnk0E(d != 0), mChara(chara) {}
 
+        // Inlined in 0x80045510; the name is unknown.
+        const db::SkillBase* GetSkillBase() const {
+            const db::SkillBase* skill = mSkill;
+            if (mUnk04 != 0) {
+                skill = mUnk04;
+            }
+            return skill;
+        }
+
         const db::Skill* mSkill;  // +0x00
-        const db::Skill* mUnk04;  // +0x04, skill of another entry
+        const db::SkillBase* mUnk04;  // +0x04, an item or a skill, used instead of mSkill if set (0x80045648)
         int mUnk08;               // +0x08
         unsigned short mUnk0C;    // +0x0C
         bool mUnk0E;              // +0x0E
@@ -291,7 +302,7 @@ public:
     const db::Skill* FindBufferedSkill(int id, unsigned int a) const;  // inlined in 0x801789D8, name descriptive
     bool fn_801789D8(int id, unsigned int a) const;      // is there an entry of mBufferedSkills
     // Adds an entry to mBufferedSkills, or changes the one with the same skill whose user is on the side of chara.
-    bool fn_80178668(const db::Skill* skill, const db::Skill* a, int b, const CharaTask* chara, int c);
+    bool fn_80178668(const db::Skill* skill, const db::SkillBase* a, int b, const CharaTask* chara, int c);
     bool fn_80178864(const db::Skill* skill, const CharaTask* chara);  // removes an entry of mBufferedSkills
     void fn_80178A6C();
     int fn_80179A34() const;                             // number read from the id name of mUnk60

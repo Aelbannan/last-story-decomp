@@ -9,7 +9,8 @@
 
 namespace atn {
 class D2A_Task;
-class D2A_TaskInstanceBase_32__8_;
+template <int VAR_MAX, int TEXT_MAX>
+class D2A_TaskInstanceBase;
 }  // namespace atn
 
 // sizeof 0x26118. Creator 0x8058ABF8, constructor 0x8058AC94, destructor 0x8058B408, vtable 0x80796A44.
@@ -47,12 +48,12 @@ public:
     atn::D2A_Task* mUnk25B74;                     // +0x25B74, /data/d2anime/shop_material_noitem.d2a
     atn::D2A_Task* mUnk25B78;                     // +0x25B78, /data/d2anime/shop_material_list_base.d2a
     Unk25B7C* mUnk25B7C[10];                      // +0x25B7C, indexed at 0x8058D240; length up to the next known member
-    atn::D2A_TaskInstanceBase_32__8_* mUnk25BA4;  // +0x25BA4, /data/d2anime/shop_color_list.d2a
+    atn::D2A_TaskInstanceBase<32, 8>* mUnk25BA4;  // +0x25BA4, /data/d2anime/shop_color_list.d2a
     atn::Task* mUnk25BA8;                         // +0x25BA8, 0x8058B678
     unsigned char mUnk25BAC[0x4];                 // +0x25BAC, unknown
     atn::Task* mUnk25BB0;                         // +0x25BB0, 0x8058B6A0
     unsigned char mUnk25BB4[0x4];                 // +0x25BB4, unknown
-    atn::D2A_TaskInstanceBase_32__8_* mUnk25BB8;  // +0x25BB8, /data/d2anime/shop_color_list_noitem.d2a
+    atn::D2A_TaskInstanceBase<32, 8>* mUnk25BB8;  // +0x25BB8, /data/d2anime/shop_color_list_noitem.d2a
     atn::Task* mUnk25BBC;                         // +0x25BBC, 0x8058B6E8
     unsigned char mUnk25BC0[0x8];                 // +0x25BC0, unknown
     atn::Task* mUnk25BC8;                         // +0x25BC8, 0x8058B72C

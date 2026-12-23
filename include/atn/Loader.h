@@ -55,6 +55,7 @@ public:
     // that is already loaded or loading is used again. The name is descriptive.
     template <class T>
     T* Request(const char* name, int share);
+    void fn_8046EED8();                                     // 0x8046EED8: freezes the task at +0x3EE0
 
     static Loader* sInstance;  // 0x8087F518
 
@@ -62,6 +63,8 @@ public:
     std::list<LoadCore*> mRequests;  // +0x3ECC: files that are being read
     int mUnk3ED8;                    // +0x3ED8
     int mUnk3EDC;                    // +0x3EDC: set when a core file is no longer referenced
+    unsigned char mUnk3EE0[0x14];    // +0x3EE0: unknown
+    int mUnk3EF4;                    // +0x3EF4: tested before fn_8046EED8
 };
 
 template <class T>

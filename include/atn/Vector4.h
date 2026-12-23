@@ -8,6 +8,7 @@ namespace atn {
 class Vector4 {
 public:
     Vector4() {}
+    Vector4(float x, float y, float z, float w) : x(x), y(y), z(z), w(w) {}
     Vector4(const Vector4& other) { *this = other; }
 
     // Inline asm: copies in the game use these fixed registers whatever code surrounds them.

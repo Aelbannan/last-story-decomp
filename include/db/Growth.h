@@ -2,30 +2,21 @@
 #ifndef DB_GROWTH_H
 #define DB_GROWTH_H
 
+#include "atn/Csv.h"
+#include "atn/ParseFormula.h"
 #include "atn/ptr_string.h"
 #include "db/Skill.h"
 
-namespace atn {
-
-// Formula in the form that 0x800A6BDC calculates; 0x800A6FF0 makes it from a parsed text. The class name
-// is descriptive.
-class ParseFormula {
-public:
-    ParseFormula();   // 0x800A6F7C
-    ~ParseFormula();  // 0x800A6F88
-
-private:
-    unsigned char* mCode;  // +0x00, operations with their operands, ended by 0xFF (0x800A6BDC, 0x800A6FF0)
-};
-
-}  // namespace atn
-
 namespace db {
+
+class GrowthParseGlobal;
 
 // One formula of growth_curve.csv, sizeof 0xC. The type name is in the typeinfo of its vtable 0x80783078.
 struct GrowthParse {
     GrowthParse() : mLevel(0.0f) {}
-    virtual ~GrowthParse() {}  // 0x8020FC8C
+    virtual ~GrowthParse();  // 0x8020FC8C
+
+    void Read(atn::Csv& csv, GrowthParseGlobal& tree);  // reads the formula from the next cell
 
     atn::ParseFormula mFormula;  // +0x04
     float mLevel;                // +0x08, value of "Level" in the formula
@@ -34,7 +25,8 @@ struct GrowthParse {
 // Record of growth_curve.csv, sizeof 0x4C. Constructor 0x8020FD30, destructor 0x8020FBC4, parser
 // 0x8020F84C. The type name is in LastWorld_tools.rso.
 struct GrowthCurve {
-    GrowthCurve() : mId(0) {}
+    GrowthCurve();
+    ~GrowthCurve();
 
     int mId;              // +0x00
     GrowthParse mUnk04;   // +0x04, column 3
@@ -54,6 +46,8 @@ struct SkillGrowth {
     atn::ptr_string_base<wchar_t, 0> mHelp;  // +0x10, second column of the text file
 };
 
+void LoadGrowthCurve();                                              // 0x8020F84C, /boot/growth_curve.csv
+void LoadGrowthCurve();                                              // 0x8020F84C, /boot/growth_curve.csv
 GrowthCurve* GetGrowthCurve(int id);                                 // 0x8020FCE8, 0 if there is none
 const SkillGrowth* GetSkillGrowth(int id);                           // 0x8021AF50, 0 if there is none
 const Skill* GetPlayerSkill(int playerType, int level, int index);   // 0x8021946C, 0 if there is none

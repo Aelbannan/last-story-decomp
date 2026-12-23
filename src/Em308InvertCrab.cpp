@@ -932,7 +932,7 @@ void Em308InvertCrab::fn_802F66CC() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
     PlayerTask* player = PlayerManager::instance_->GetHead();
-    const atn::ModelBase* model = (const atn::ModelBase*)&player->mUnk648->mField10;
+    const atn::ModelBase* model = &player->mUnk648->mModel;
     const atn::Matrix3x4* node = model->GetNodeMatrix("hit_top");
     atn::Vector3 position(0.0f, 0.0f, 0.0f);
     if (node != 0) {

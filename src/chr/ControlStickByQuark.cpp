@@ -32,12 +32,6 @@ static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
     return rotation;
 }
 
-static inline atn::Matrix3x4 TransMatrix(const atn::Vector3& v) {
-    atn::Matrix3x4 result;
-    PSMTXTrans(result.m, v.x, v.y, v.z);
-    return result;
-}
-
 }  // namespace chr
 
 // Current symbols of the atn::EffectManager singleton at 0x8087F3C0 and of 0x80239DAC, one of its

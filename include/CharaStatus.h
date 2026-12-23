@@ -72,6 +72,7 @@ struct SkillPack {
 };
 
 namespace db {
+struct Item;
 struct Skill;
 struct SkillBase;
 
@@ -150,9 +151,7 @@ public:
     int mUnk1C8;               // +0x1C8
     int mUnk1CC[8];            // +0x1CC, no typed access seen
     unsigned int mUnk1EC[4];            // +0x1EC, 128 bits, one for every number of a db::SkillGrowth
-    unsigned int mUnk1FC;      // +0x1FC, growth effect 8
-    int mUnk200;               // +0x200, growth effect 9
-    int mUnk204[8];            // +0x204, no typed access seen
+    unsigned int mUnk1FC[10];  // +0x1FC, values of the growth effects from number 8 on
     int mUnk224;               // +0x224
     float mUnk228;             // +0x228
     int mUnk22C;               // +0x22C, no typed access seen
@@ -212,7 +211,7 @@ public:
     bool fn_80134270() const;  // 2
     bool fn_80134290() const;  // 3
     bool fn_801342B0() const;  // 3 as well
-    void fn_801342D0(const db::Skill* item, int a);
+    void fn_801342D0(const db::Item* item, int a);
     void fn_8013459C();
     void fn_80134674(int no);             // sets a bit of mUnk1EC
     bool fn_801346C8(int no, int a) const;  // tests a bit of mUnk1EC; all callers pass 0 for a

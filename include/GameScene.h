@@ -10,6 +10,7 @@
 
 class GameEventScript;
 class MapTask;
+struct GameMessage;
 
 // sizeof 0x9B8. Creator 0x803BEBAC, constructor 0x803BEC40, destructor 0x803BF9D4, vtable 0x8078BC48.
 // The method and nested type names are from LastWorld_tools.rso, except Point.
@@ -119,6 +120,7 @@ public:
 
     static GameScene* SetTask(atn::Task* parent, int map, int sub, int point);  // 0x803BEBAC
     // Inlined in 0x80183618. The name is descriptive.
+    GameMessage* fn_803CC6B4(int id);  // 0x803CC6B4: text of the scene, from the number 10000 of the game
     const Point* FindPoint(int id) const {
         for (unsigned int i = 0; i < mPoints.size(); i++) {
             if (id == mPoints[i].mId) {

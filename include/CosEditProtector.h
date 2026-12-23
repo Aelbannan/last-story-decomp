@@ -8,7 +8,8 @@
 
 namespace atn {
 class D2A_Task;
-class D2A_TaskInstanceBase_32__8_;
+template <int VAR_MAX, int TEXT_MAX>
+class D2A_TaskInstanceBase;
 class D3Anime;
 class D3AnimeInstance;
 }  // namespace atn
@@ -105,7 +106,7 @@ public:
     int mUnkB7C;                                   // +0xB7C, 0x801CFE3C
     int mUnkB80;                                   // +0xB80, 0x801CFE40
     atn::D2A_Task* mUnkB84;                        // +0xB84, /data/d2anime/camp_sort.d2a
-    atn::D2A_TaskInstanceBase_32__8_* mUnkB88;     // +0xB88, data/d2anime/equip_face.d2a
+    atn::D2A_TaskInstanceBase<32, 8>* mUnkB88;     // +0xB88, data/d2anime/equip_face.d2a
     int mUnkB8C;                                   // +0xB8C, 0x801D1C30
     atn::D3Anime* mUnkB90;                         // +0xB90, data/d2anime/equip_color_icon_cursor.d2a
     atn::D3AnimeInstance* mUnkB94[9];              // +0xB94, data/d2anime/equip_color_icon.d2a

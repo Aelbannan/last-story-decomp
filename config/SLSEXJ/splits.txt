@@ -75,6 +75,10 @@ Arms.cpp:
 	.data       start:0x807773A8 end:0x807774F0
 	.sdata2     start:0x80880858 end:0x80880868
 
+ArmsFactory.cpp:
+	.text       start:0x800457A4 end:0x800458D4
+	.rodata     start:0x80730F08 end:0x80730F10
+
 atn/AABBTree.cpp:
 	.text       start:0x800458F4 end:0x80046214
 
@@ -221,6 +225,9 @@ unk/unk_800A5508.cpp:
 atn/ParseTree.cpp:
 	.text       start:0x800A5D14 end:0x800A693C
 
+atn/ParseFormula.cpp:
+	.text       start:0x800A693C end:0x800A70EC
+
 atn/OperatorNode.cpp:
 	.text       start:0x800A70EC end:0x800A72F0
 
@@ -328,10 +335,17 @@ unk/unk_800BC468.cpp:
 	.sdata2     start:0x80881088 end:0x808810D0
 
 atn/SequenceControl.cpp:
-	.text       start:0x800C36B8 end:0x800C37FC
+	.text       start:0x800C3610 end:0x800C3834
+	.rodata     start:0x807337F0 end:0x80733810
+	.data       start:0x807792C0 end:0x807792F8
+	.sbss       start:0x8087EFC0 end:0x8087EFC8
 
-atn/SequenceHolder/SequenceUnit.cpp:
-	.text       start:0x800C3FF0 end:0x800C41B4
+atn/SequenceHolder.cpp:
+	.text       start:0x800C3834 end:0x800C41D0
+	.ctors      start:0x8072D2C0 end:0x8072D2C4
+	.rodata     start:0x80733810 end:0x80733878
+	.data       start:0x807792F8 end:0x80779348
+	.sbss       start:0x8087EFC8 end:0x8087EFE0
 
 unk/unk_800C41D0.cpp:
 	.text       start:0x800C41D0 end:0x800C5644
@@ -834,18 +848,15 @@ atn/D2A_Reference.cpp:
 	.text       start:0x801F3F74 end:0x801F3FF8
 
 atn/D2A_Task.cpp:
-	.text       start:0x801F3FF8 end:0x801F4F84
+	.text       start:0x801F3FF8 end:0x801F4FF4
 	.rodata     start:0x8073E3F0 end:0x8073E480
 	.sdata2     start:0x80882C80 end:0x80882C90
 
-atn/D2A_TaskInstanceBase_64__8_.cpp:
-	.text       start:0x801F51C8 end:0x801F54CC
-
-atn/D2A_TaskInstanceBase_32__8_.cpp:
-	.text       start:0x801F66A4 end:0x801F69A8
-
-atn/D2A_TaskInstanceBase_8__2_.cpp:
-	.text       start:0x801F8B68 end:0x801F8E6C
+atn/D2A_TaskInstance.cpp:
+	.text       start:0x801F4FF4 end:0x801F94F4
+	.rodata     start:0x8073E480 end:0x8073E568
+	.data       start:0x80782C70 end:0x80782D80
+	.sdata2     start:0x80882C90 end:0x80882CA0
 
 atn/D2A_Texture.cpp:
 	.text       start:0x801F94F4 end:0x801FE89C
@@ -879,26 +890,10 @@ atn/D3AnimeInstance.cpp:
 	.data       start:0x80782E28 end:0x80782E60
 	.sdata2     start:0x80882CF8 end:0x80882D18
 
-Event/MotionData.cpp:
-	.text       start:0x80203930 end:0x80203A44
-
-Event/AnimationData.cpp:
-	.text       start:0x80203A44 end:0x80203C7C
-
-Event/ModelData.cpp:
-	.text       start:0x80203C7C end:0x80203D7C
-
-Event/EffectData.cpp:
-	.text       start:0x80203D7C end:0x80203F90
-
-Event/CameraData.cpp:
-	.text       start:0x80203F90 end:0x802040B8
-
-Event/PoseData.cpp:
-	.text       start:0x802040B8 end:0x80204230
-
-Event/MovieData.cpp:
-	.text       start:0x80204544 end:0x80204958
+Event/CommonData.cpp:
+	.text       start:0x80203930 end:0x80204958
+	.rodata     start:0x8073E6E0 end:0x8073E800
+	.data       start:0x80782E60 end:0x80782FB0
 
 db/AiParam.cpp:
 	.text       start:0x80204958 end:0x80204E54
@@ -970,6 +965,8 @@ unk/unk_8020F248.cpp:
 db/GrowthParseGlobal.cpp:
 	.text       start:0x8020F7D0 end:0x8020FDEC
 	.rodata     start:0x8073F900 end:0x8073F950
+	.data       start:0x80783078 end:0x807830B8
+	.sbss       start:0x8087F208 end:0x8087F210
 	.sdata2     start:0x80882EA8 end:0x80882EB0
 
 db/HateParam.cpp:
@@ -1508,7 +1505,7 @@ GameLoadBackground.cpp:
 	.data       start:0x8078B400 end:0x8078B460
 
 atn/GameMessageWindow.cpp:
-	.text       start:0x803B5564 end:0x803B5774
+	.text       start:0x803B434C end:0x803B5974
 
 GameSaveTask.cpp:
 	.text       start:0x803B7944 end:0x803B7FC8
@@ -1517,6 +1514,11 @@ GameSaveTask.cpp:
 
 GameSaveLoadCommon.cpp:
 	.text       start:0x803B80F4 end:0x803B83A4
+
+GameSaveBackground.cpp:
+	.text       start:0x803B8C6C end:0x803B9044
+	.rodata     start:0x80750020 end:0x80750038
+	.data       start:0x8078B5A8 end:0x8078B5E8
 
 GameScene.cpp:
 	.text       start:0x803BEBAC end:0x803CCF64
@@ -1961,7 +1963,7 @@ HomingBullet.cpp:
 	.bss        start:0x807C8A38 end:0x807C8A48
 	.sdata2     start:0x80886A80 end:0x80886AE8
 
-unk/unk_80442F10.cpp:
+Inventory.cpp:
 	.text       start:0x80442F10 end:0x8044A1D8
 	.rodata     start:0x80754628 end:0x80754770
 	.data       start:0x8078F2F8 end:0x8078F348
@@ -2097,12 +2099,16 @@ unk/unk_8047A4C8.cpp:
 	.data       start:0x80790060 end:0x807900A0
 	.sdata2     start:0x80886F70 end:0x80886F80
 
-unk/unk_8047C1D8.cpp:
+Event/Manager.cpp:
 	.text       start:0x8047C1D8 end:0x80490884
 	.ctors      start:0x8072D380 end:0x8072D384
 	.rodata     start:0x80756310 end:0x80756690
 	.data       start:0x807900A0 end:0x807901D8
 	.sdata2     start:0x80886F80 end:0x80887050
+
+MapManager.cpp:
+	.text       start:0x80490EB8 end:0x80491EA0
+	.data       start:0x807901D8 end:0x80790210
 
 MapPartsBase.cpp:
 	.text       start:0x8049638C end:0x80496420
@@ -2495,8 +2501,13 @@ SelectMember.cpp:
 	.data       start:0x80795850 end:0x80795888
 	.sdata2     start:0x80888060 end:0x80888088
 
-atn/SequenceHolder/SequenceUnitParam1_const_GameLoad_bd6428fb.cpp:
-	.text       start:0x80574884 end:0x80574D20
+SequenceRegister.cpp:
+	.text       start:0x805727A8 end:0x80575F10
+	.ctors      start:0x8072D3E0 end:0x8072D3E4
+	.rodata     start:0x807600C8 end:0x80760D70
+	.data       start:0x80795888 end:0x80796790
+	.bss        start:0x807C9570 end:0x807C95A0
+	.sbss       start:0x8087F9A8 end:0x8087F9B8
 
 unk/unk_80576034.cpp:
 	.text       start:0x80576034 end:0x8057625C
@@ -2576,6 +2587,11 @@ SpecialEnemyFactory.cpp:
 	.rodata     start:0x80763330 end:0x807637E0
 	.data       start:0x80797488 end:0x807975B0
 	.sdata2     start:0x80888298 end:0x808882A0
+
+Sword.cpp:
+	.text       start:0x805A6A84 end:0x805A6B58
+	.rodata     start:0x80763838 end:0x80763840
+	.data       start:0x807975E8 end:0x80797618
 
 TeamAIManager.cpp:
 	.text       start:0x805B3424 end:0x805B4DF4

@@ -36,7 +36,7 @@ BattleCharaTask::BattleCharaTask(atn::Task* parent, int type, int charaId)
     if (lbl_8087F610 != 0) {
         bool none = true;
         for (unsigned int i = 0; i < mArms.size(); i++) {
-            if (mArms[i]->mField04 == 1) {
+            if (mArms[i]->mCategory == 1) {
                 none = false;
             }
         }

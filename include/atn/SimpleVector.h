@@ -45,6 +45,28 @@ public:
             mCapacity = capacity;
         }
     }
+    // Both are inlined at 0x80204230; the name resize follows the standard library.
+    void resize(unsigned int size) {
+        T* data = size != 0 ? new (MEMORY_TAG_0, "", "", 0) T[size] : 0;
+        if (mData != 0) {
+            unsigned int count = size > mSize ? mSize : size;
+            for (unsigned int i = 0; i < count; ++i) {
+                data[i] = mData[i];
+            }
+            delete[] mData;
+        }
+        mData = data;
+        mSize = size;
+        mCapacity = size;
+    }
+    SimpleVector& operator=(const SimpleVector& other) {
+        clear();
+        resize(other.mSize);
+        for (unsigned int i = 0; i < mSize; i++) {
+            mData[i] = other.mData[i];
+        }
+        return *this;
+    }
     void push_back(const T& value) {
         if (mData == 0 || mCapacity == 0) {
             reserve(8);

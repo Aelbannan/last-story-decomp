@@ -48,6 +48,8 @@ public:
         float mUnk1C;         // +0x1C, 0x805321B0
     };
 
+    static NewTitleTask* SetTask(atn::Task* parent, int arg1);  // 0x80531ED4
+
     NewTitleTask(atn::Task* parent, int arg1);
     virtual ~NewTitleTask();     // slot 0, 0x805327B4
     virtual bool Query();        // slot 1, 0x80532ABC

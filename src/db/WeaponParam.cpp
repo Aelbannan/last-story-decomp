@@ -1,11 +1,20 @@
 #include "db/EquipParam.h"
 
+#include <stdlib.h>
 #include <string.h>
+
+#include "MemoryTag.h"
+#include "atn/Csv.h"
+#include "atn/Loader.h"
 
 // Reads /boot/weapon_param.csv (0x80204E54) and its texts (0x8020689C). The file name is descriptive.
 
+static const char* const sWeaponEffectFile = "/boot/weapon_effect.csv";
+
 static ArmsParam* sWeapons;
 static unsigned int sWeaponNum;
+static WeaponEffect* sWeaponEffects;
+static unsigned int sWeaponEffectNum;
 
 // Item ids are 100000 + 1000000 * (number / 1000) + 1000 * category + number % 1000.
 enum { WEAPON_ITEM_ID = 100000 };
@@ -62,3 +71,67 @@ ArmsParam* GetWeaponByItemId(int id) {
 }
 
 }  // namespace db
+
+// Splits a name like "ws001". The name of the function is descriptive.
+static inline void ParseWeaponName(const char* name, int& category, int& number) {
+    if (name != 0 && strlen(name) > 2) {
+        if (strncmp(name, "ws", 2) == 0) {
+            category = 0;
+        } else if (strncmp(name, "wg", 2) == 0) {
+            category = 1;
+        } else {
+            category = 2;
+        }
+        number = atoi(name + 2);
+    }
+}
+
+void fn_80206F44() {
+    if (sWeaponEffects != 0) {
+        return;
+    }
+    int size = 0;
+    char* text = atn::Loader::sInstance->ReadFile(sWeaponEffectFile, &size, 0x20);
+    atn::Csv csv(text, size);
+    int num = 0;
+    while (csv.NextLine()) {
+        if (*csv.GetNextCell() == 0) {
+            csv.GetNextCell();
+            csv.GetNextCell();
+            if (atoi(csv.GetNextCell()) > 0 && *csv.GetNextCell() != 0) {
+                num++;
+            }
+        }
+    }
+    sWeaponEffects = new (MEMORY_TAG_3, "", "", 0) WeaponEffect[num];
+    sWeaponEffectNum = num;
+    csv.SetData(text, size);
+    int i = 0;
+    while (csv.NextLine()) {
+        if (*csv.GetNextCell() != 0) {
+            continue;
+        }
+        WeaponEffect effect;
+        ParseWeaponName(csv.GetNextCell(), effect.mCategory, effect.mNumber);
+        csv.GetNextCell();
+        effect.mUnk08 = atoi(csv.GetNextCell());
+        if (effect.mUnk08 > 0) {
+            effect.mName = csv.GetNextCell();
+            if ((int)strlen(effect.mName.c_str()) != 0) {
+                sWeaponEffects[i++] = effect;
+            }
+        }
+    }
+    atn::Loader::sInstance->FreeFile(text);
+}
+
+WeaponEffect* fn_802072AC(int category, int number) {
+    number %= 1000;
+    for (unsigned int i = 0; i < sWeaponEffectNum; i++) {
+        WeaponEffect& effect = sWeaponEffects[i];
+        if (effect.mCategory == category && effect.mNumber == number) {
+            return &effect;
+        }
+    }
+    return 0;
+}

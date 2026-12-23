@@ -9,8 +9,8 @@
 namespace atn {
 namespace net {
 
-// Owner of the network session and of its thread; MP::ManagerMP derives from it. sizeof 0xC220 (0x804D0328
-// allocates that for MP::ManagerMP), constructor 0x80508B78, primary vtable 0x807930F0.
+// Owner of the network session and of its thread; MP::ManagerMP derives from it. sizeof 0xC21C (the offset
+// of the second base of MP::ManagerMP), constructor 0x80508B78, primary vtable 0x807930F0.
 class Manager {
 public:
     // One console of the session, sizeof 0x34. The names of the nested types are descriptive.
@@ -37,10 +37,14 @@ public:
     virtual int VFunc01();  // slot 1, 0x80508F0C: starts the thread again, returns 1
 
     // Two slots with the same code, 0 if the index is too large. The names are descriptive.
-    virtual Player* GetPlayer(unsigned int index);              // slot 2, 0x8050D3C8
-    virtual const Player* GetPlayer(unsigned int index) const;  // slot 3, 0x804C134C
+    virtual Player* GetPlayer(unsigned int index) {  // slot 2, 0x8050D3C8
+        return index < mPlayerNum ? &mPlayers[index] : 0;
+    }
+    virtual const Player* GetPlayer(unsigned int index) const {  // slot 3, 0x804C134C
+        return index < mPlayerNum ? &mPlayers[index] : 0;
+    }
 
-private:
+protected:
     int mUnk0004;                           // +0x0004: 0
     int mUnk0008;                           // +0x0008: 0
     unsigned char mUnk000C[0x8C];           // +0x000C
@@ -51,7 +55,9 @@ private:
     int mUnk00D0;                           // +0x00D0
     int mUnk00D4;                           // +0x00D4
     UnkD8 mUnk00D8[8];                      // +0x00D8
-    unsigned int mUnk01F8;                  // +0x01F8: flags, see MP::ManagerMP
+    unsigned int mUnk01F8_0 : 12;           // +0x01F8: flags
+    unsigned int mOffline : 1;              // all numbers of consoles are 0; the name is descriptive
+    unsigned int mUnk01F8_13 : 19;
     int mUnk01FC;                           // +0x01FC
     unsigned char mUnk0200[0x50];           // +0x0200: object with the constructor 0x8050E680
     int mUnk0250[8];                        // +0x0250

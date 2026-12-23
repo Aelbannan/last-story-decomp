@@ -204,6 +204,8 @@ class __vec_constructor : public __vec_deleter<T, Allocator> {
     typedef __vec_deleter<T, Allocator> base;
 
 public:
+    typedef typename base::size_type size_type;
+
     __vec_constructor() {}
     ~__vec_constructor() {}
 
@@ -226,7 +228,33 @@ public:
         }
     }
 
+    // Inlined in 0x800C3834.
+    void reserve(size_type n) {
+        if (this->capacity() < n) {
+            __vec_constructor buffer;
+            buffer.allocate(n);
+            buffer.append(this->mData, this->mData + this->mSize, __vec_bool<__vec_is_scalar<T>::value>());
+            swap(this->cap(), buffer.cap());
+            swap(this->mData, buffer.mData);
+            this->mSize = buffer.mSize;
+            buffer.mSize = 0;
+        }
+    }
+
 private:
+    // Moves the elements from first to last behind the last one.
+    void append(T* first, T* last, __vec_bool<true>) {
+        size_type count = last - first;
+        memcpy(this->mData + this->mSize, first, count * sizeof(T));
+        memset(first, 0, count * sizeof(T));
+        this->mSize += count;
+    }
+    void append(T* first, T* last, __vec_bool<false>) {
+        for (; first < last; ++first) {
+            this->alloc().construct(this->mData + this->mSize, *first);
+            ++this->mSize;
+        }
+    }
     void append(const T& value, __vec_bool<true>) {
         ++this->mSize;
         this->back() = value;
@@ -252,6 +280,7 @@ public:
     ~__vec_constructor() {}
 
     void push_back(const T& value) { base::push_back((const storage&)value); }
+    void reserve(typename base::size_type n) { base::reserve(n); }
 };
 
 template <typename T, typename Allocator = allocator<T> >
@@ -276,6 +305,7 @@ public:
     T& operator[](size_type index) { return ((T*)this->mData)[index]; }
     const T& operator[](size_type index) const { return ((const T*)this->mData)[index]; }
     void push_back(const T& value) { base::push_back(value); }  // 0x8000DE44, 0x8000E18C, 0x800DB3EC, 0x80244CCC
+    void reserve(size_type n) { base::reserve(n); }
     // Inlined in 0x802478C4, for elements that can be copied as one block.
     iterator erase(iterator position) {
         memmove(position, position + 1, (end() - position - 1) * sizeof(T));

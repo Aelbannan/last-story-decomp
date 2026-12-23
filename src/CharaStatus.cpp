@@ -105,7 +105,7 @@ void CharaStatus::AddTension(float rate) {
     rate *= mUnk2FC;
     rate *= 1.0f + fn_80134168(0x35, -1) / 100.0f;
     if (mOwner != 0 && mOwner->mCharaId == 1) {
-        rate *= sRates[MIN(4, mUnk1FC)];
+        rate *= sRates[MIN(4, mUnk1FC[0])];
     }
     mUnk228 += rate;
     if (before < 1.0f && mUnk228 >= 1.0f) {
