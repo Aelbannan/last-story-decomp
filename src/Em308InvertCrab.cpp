@@ -29,12 +29,11 @@ struct Unk807C6B90;  // type unknown
 
 // Functions and data without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80040B40(AttackInfo::Unk64& result, const db::Skill* skill, CharaStatus* status, CharaStatus* target, int a,
+void fn_80040B40(DamageResult& result, const db::Skill* skill, CharaStatus* status, CharaStatus* target, int a,
                  const Unk807C6B90& b);  // empty in this version
 int fn_8004D314(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* position, const atn::Vector3* move,
                 unsigned int mask, const atn::ColliBase* ignore, int flag, float radius, float a);
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* center, unsigned int color, float radius, float a);
-void fn_80126214(CharaPointMove* pointMove);
 void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float speed, float a);
 void fn_8016C1E0(CharaTask* player, CharaTask* enemy);  // finishing blow
 void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
@@ -181,7 +180,7 @@ Em308InvertCrab::Em308InvertCrab(atn::Task* parent, const gs::NpcSetPoint* point
 Em308InvertCrab::~Em308InvertCrab() {}
 
 bool Em308InvertCrab::Query() {
-    if (!fn_8013655C() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk15AC.IsLoading() &&
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk15AC.IsLoading() &&
         !mUnk1518.IsLoading() && !mUnk14D8.IsLoading() && !mUnk15B8.IsLoading() && !mUnk15C4.IsLoading()) {
         if (mUnk15C4.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
             unsigned int size = mUnk15C4.GetSize();
@@ -358,12 +357,12 @@ void Em308InvertCrab::LoopExecute() {
         if (mBuildUpSkill->mType >= 4 && mBuildUpSkill->mType <= 6) {
             PlaySkill(SkillEffectManager::instance_, mBuildUpSkill, this, this, mPosition, mRotation, 1.0f);
         } else {
-            AttackInfo::Unk64 result;
+            DamageResult result;
             fn_80040B40(result, mBuildUpSkill, &mStatus, &mStatus, 0, lbl_807C6B90);
         }
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
     if (mActionMode == 17) {
         PlayerTask* player = PlayerManager::instance_->GetHead();
         if ((mPosition - player->mPosition).fn_8000D3A4() < 40.0f && !player->GetUnk12A7_40() &&
@@ -386,7 +385,7 @@ void Em308InvertCrab::LoopExecute() {
 }
 
 void Em308InvertCrab::Draw() {
-    fn_80149A30();
+    DrawRegister();
 }
 
 void Em308InvertCrab::UpdateCollision() {
@@ -424,7 +423,7 @@ bool Em308InvertCrab::fn_802F2C50() {
 
 void Em308InvertCrab::Damaged(AttackInfo& info, int a) {
     if (info.mSkill->mId != 209 && mActionMode >= 14 && mActionMode <= 18) {
-        info.mUnk64.mUnk04 = 0;
+        info.mUnk64.mAmount = 0;
         info.mUnk8C = 0;
         info.mUnk84 = 1;
         info.mUnk90 = 0;
@@ -508,7 +507,7 @@ void Em308InvertCrab::fn_802F33A0() {
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == 7) {
-        fn_80126214(&mPointMove);
+        mPointMove.fn_80126214();
         atn::Vector3 move = mPointMove.mUnk58;
         power = move.fn_8000D3A4();
         if (power > 0.0001f) {

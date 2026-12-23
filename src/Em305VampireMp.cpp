@@ -23,7 +23,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 void fn_800CB6E4(atn::SoundHandle* sound, const atn::Vector3& position);             // moves the sound
-atn::Vector3 fn_801781B0(const CharaTask* chara);                                    // middle of the collision capsule
 void fn_803E6850(GameUI* ui, const CharaTask* chara, int count, int max, int a);     // adds a counter to the screen
 void fn_804DA490(MP::Manager2* manager, int no);                                     // plays a track of the music
 void fn_804DA4A4(MP::Manager2* manager, int a);
@@ -76,7 +75,7 @@ Em305VampireMp::~Em305VampireMp() {}
 
 bool Em305VampireMp::Query() {
     if (!mUnk1564.IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1570.IsLoading() &&
-        !mUnk157C.IsLoading() && !mUnk1588.IsLoading() && !mUnk14D4.IsLoading() && !fn_8013655C()) {
+        !mUnk157C.IsLoading() && !mUnk1588.IsLoading() && !mUnk14D4.IsLoading() && !IsLoading()) {
         fn_802EC38C();
         if (mUnk14D4.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
             atn::Csv csv((const char*)mUnk14D4.GetBuffer(), mUnk14D4.GetSize());
@@ -206,7 +205,7 @@ void Em305VampireMp::LoopExecute() {
         fn_800CB6E4(&mUnk15A4, mPosition);
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
 }
 
 void Em305VampireMp::vfunc61() {
@@ -320,12 +319,12 @@ void Em305VampireMp::Draw() {
             }
         }
     }
-    fn_80149A30();
+    DrawRegister();
 }
 
 void Em305VampireMp::Damaged(AttackInfo& info, int a) {
     if (mUnk1524 <= 0 && info.mSkill->mId != 308) {
-        info.mUnk64.mUnk04 = 0;
+        info.mUnk64.mAmount = 0;
         info.mUnk88 = info.mSkill->mUnkC4;
         info.mUnk84 = 1;
         info.mUnk90 = 1;
@@ -394,7 +393,7 @@ void Em305VampireMp::SetSyncState(const SyncState* state) {
     if (vampireState->mActionMode == 15 && mActionMode != 15) {
         fn_80232B7C(this, 100);
         atn::EffectManager::instance_->PlayEfp(mUnk1594, &mModel, 1.0f);
-        BattleTask::GetInstance()->fn_80108F38(fn_801781B0(this), 0x80);
+        BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
     }
     if (vampireState->mActionMode != 15 && mActionMode == 15) {
         atn::EffectManager::instance_->GroupClear(this, 100, 0);

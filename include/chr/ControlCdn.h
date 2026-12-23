@@ -22,9 +22,17 @@ private:
 // Vtable 0x8077D820.
 class ControlCdnPiyo : public ControlBase {
 public:
+    ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, int a, int b);  // 0x80191170
     virtual ~ControlCdnPiyo();  // slot 0, 0x801915B8
     virtual int VFunc01();  // slot 1, 0x8019163C
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80191828
+
+private:
+    int mUnk08;           // +0x08
+    float mUnk0C;         // +0x0C
+    int mUnk10;           // +0x10
+    atn::Vector3 mUnk14;  // +0x14
+    atn::Vector3 mUnk20;  // +0x20
 };
 
 // Vtable 0x8077D730.

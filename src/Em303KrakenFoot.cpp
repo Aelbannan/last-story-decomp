@@ -28,9 +28,7 @@ struct KrakenFootOrder {
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80126214(CharaPointMove* pointMove);
 void fn_801595BC(CharaTask* chara, const atn::Matrix3x4* matrix, int a, int motionNo, int b);  // is caught
-void fn_8015AC48(CharaTask* chara, int a);                                                    // is released
 void fn_8016C4D8(CharaTask* chara, CharaTask* attacker, const atn::Vector3& position);
 void fn_802DC5B4(Em302Kraken* kraken, Em303KrakenFoot* foot);
 const KrakenFootOrder* fn_802DC8B0(Em302Kraken* kraken);
@@ -82,7 +80,7 @@ void Em303KrakenFoot::StartStagger() {
     StartMotion(51, 0.0f, 0, 1);
     if (mUnk14D0 != 0) {
         if (mUnk14D0->IsUnkD()) {
-            fn_8015AC48(mUnk14D0, -1);
+            mUnk14D0->fn_8015AC48(-1);
         }
         ReleaseTarget();
     }
@@ -139,7 +137,7 @@ void Em303KrakenFoot::fn_802E2468(Em302Kraken* kraken) {
 }
 
 bool Em303KrakenFoot::Query() {
-    if (fn_8013655C()) {
+    if (IsLoading()) {
         return false;
     }
     if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
@@ -302,12 +300,12 @@ void Em303KrakenFoot::LoopExecute() {
     }
     mPosition.y = mYOffset;
     fn_8014C540();
-    fn_80145334();
+    Update();
     MoveCollision();
 }
 
 void Em303KrakenFoot::Draw() {
-    fn_80149A30();
+    DrawRegister();
 }
 
 void Em303KrakenFoot::Damaged(AttackInfo& info, int a) {
@@ -390,7 +388,7 @@ void Em303KrakenFoot::fn_802E37DC() {
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == 7) {
-        fn_80126214(&mPointMove);
+        mPointMove.fn_80126214();
         atn::Vector3 move = mPointMove.mUnk58;
         power = move.fn_8000D3A4();
         if (power > 0.0001f) {
@@ -679,7 +677,7 @@ void Em303KrakenFoot::fn_802E55B0(int type) {
     }
     if (mUnk14D0 != 0) {
         if (mUnk14D0->IsUnkD()) {
-            fn_8015AC48(mUnk14D0, -1);
+            mUnk14D0->fn_8015AC48(-1);
         }
         ReleaseTarget();
     }

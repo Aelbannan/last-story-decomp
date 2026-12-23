@@ -24,6 +24,20 @@ public:
     void Release();      // 0x8059B0F4
     int IsLoading();     // 0x8059B1B8
 
+    // Each stops one group of the effects of a character: the bits 1 to 0x800 of CharaTask::mUnk1374. With keep the
+    // particles that are there stay.
+    void fn_8059C8DC(const CharaTask* chara);                  // group 10
+    void fn_8059C990(const CharaTask* chara);                  // group 11
+    void fn_8059CA78(const CharaTask* chara);                  // group 12
+    void fn_8059CB30(const CharaTask* chara);                  // group 13
+    void fn_8059CBE8(const CharaTask* chara);                  // group 14
+    void fn_8059CCA0(const CharaTask* chara);                  // group 15
+    void fn_8059CFB4(const CharaTask* chara, int keep);        // group 16
+    void fn_8059D008(const CharaTask* chara, int keep);        // group 17
+    void fn_8059D05C(const CharaTask* chara, int keep);        // group 18
+    void fn_8059D0B0(const CharaTask* chara, int keep);        // group 19
+    void fn_8059D16C(const CharaTask* chara);                  // group 20
+
     // Inlined in Em205Ogre; the name is descriptive.
     SkillEffect* GetEffect(unsigned int index) { return index >= 32 ? 0 : &mEffects[index]; }
 

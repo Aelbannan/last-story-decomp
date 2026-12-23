@@ -26,15 +26,12 @@ struct Unk807C6B90;  // type unknown
 
 // Functions and data without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80040B40(AttackInfo::Unk64& result, const db::Skill* skill, CharaStatus* status, CharaStatus* target, int a,
+void fn_80040B40(DamageResult& result, const db::Skill* skill, CharaStatus* status, CharaStatus* target, int a,
                  const Unk807C6B90& b);  // empty in this version
 int fn_8004D314(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* position, const atn::Vector3* move,
                 unsigned int mask, const atn::ColliBase* ignore, int flag, float radius, float a);
-void fn_80126214(CharaPointMove* pointMove);
-float fn_8012DB04(const CharaStatus* status);
 void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float speed, float a);
 float fn_8016E864(const CharaTask* chara);
-atn::Vector3 fn_801781B0(const CharaTask* chara);  // center of the capsule
 void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
                  const atn::Vector3& position, const atn::Vector3& rotation, float scale,
                  const boost::function<void()>& callback);
@@ -145,7 +142,7 @@ void Em308ParmCrab::StartFreeze() {
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     fn_80232B7C(this, 200);
     atn::EffectManager::instance_->PlayEfp(mUnk1600, &mModel, 1.0f);
-    BattleTask::GetInstance()->fn_80108F38(fn_801781B0(this), 0x80);
+    BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
 }
 
 Em308ParmCrab::Em308ParmCrab(atn::Task* parent, const gs::NpcSetPoint* point)
@@ -182,7 +179,7 @@ Em308ParmCrab::Em308ParmCrab(atn::Task* parent, const gs::NpcSetPoint* point)
 Em308ParmCrab::~Em308ParmCrab() {}
 
 bool Em308ParmCrab::Query() {
-    if (!fn_8013655C() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk15F4.IsLoading() &&
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk15F4.IsLoading() &&
         !mUnk1520.IsLoading() && !mUnk14DC.IsLoading() && !mUnk1600.IsLoading() && !mUnk160C.IsLoading()) {
         if (mUnk160C.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
             unsigned int size = mUnk160C.GetSize();
@@ -369,7 +366,7 @@ void Em308ParmCrab::LoopExecute() {
             }
         }
         if (isOverWater) {
-            AttackInfo::Unk64 result;
+            DamageResult result;
             if (mBuildUpSkill->mType >= 4 && mBuildUpSkill->mType <= 6) {
                 PlaySkill(SkillEffectManager::instance_, mBuildUpSkill, this, this, mPosition, mRotation, 1.0f);
             } else {
@@ -378,7 +375,7 @@ void Em308ParmCrab::LoopExecute() {
         }
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
 }
 
 void Em308ParmCrab::Draw() {
@@ -391,7 +388,7 @@ void Em308ParmCrab::Draw() {
         mModel.fn_80092954("em202_body")->SetUnk18(ToGXColor(mUnk15E4));
         mModel.fn_80092954("em202_tail")->SetUnk18(ToGXColor(mUnk15E4));
     }
-    fn_80149A30();
+    DrawRegister();
 }
 
 void Em308ParmCrab::UpdateCollision() {
@@ -485,10 +482,10 @@ void Em308ParmCrab::fn_802F8EBC() {
     if ((mStatus.mUnk0C & 0x8000) == 0x8000) {
         speed *= 0.5f;
     }
-    speed *= fn_8012DB04(&mStatus);
+    speed *= mStatus.fn_8012DB04();
     atn::Vector3 rotation;
     if (mCtrlMode == 7) {
-        fn_80126214(&mPointMove);
+        mPointMove.fn_80126214();
         atn::Vector3 move = mPointMove.mUnk58;
         power = move.fn_8000D3A4();
         if (power > 0.0001f) {
@@ -502,7 +499,7 @@ void Em308ParmCrab::fn_802F8EBC() {
         if (mActionMode == 12) {
             speed *= mEscapeSpeed;
         }
-        speed *= fn_8012DB04(&mStatus);
+        speed *= mStatus.fn_8012DB04();
         fn_801426A4(this, rotation, power, mMoveSpeed * speed);
         return;
     }
@@ -732,7 +729,7 @@ void Em308ParmCrab::fn_802FA764() {
         if ((mStatus.mUnk0C & 0x2000000) == 0x2000000 || (mStatus.mUnk0C & 0x8000) == 0x8000) {
             speed *= 0.5f;
         }
-        speed *= fn_8012DB04(&mStatus);
+        speed *= mStatus.fn_8012DB04();
         fn_801426A4(this, rotation, distance, mMoveSpeed * speed);
         mUnk15D0--;
     }

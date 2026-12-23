@@ -27,9 +27,6 @@
 #include "gs/NpcSetPoint.h"
 
 extern "C" {
-void fn_80128930(CharaPointMove* pointMove, const CharaTask* target, const atn::Vector3* position, int a);
-void fn_801255C8(CharaPointMove* pointMove);
-void fn_80126214(CharaPointMove* pointMove);
 void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float speed, float a);
 // Moves a sphere through the collision objects; the entry gets the position where it stops.
 }
@@ -74,7 +71,7 @@ bool Em309GhoulSimple::Query() {
         }
         mUnk164C++;
     } else {
-        if (fn_8013655C()) {
+        if (IsLoading()) {
             return false;
         }
         if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
@@ -192,7 +189,7 @@ void Em309GhoulSimple::LoopExecute() {
         }
     }
     if ((mFlags & 1) != 1 && !mUnk12A4_02) {
-        fn_80145334();
+        Update();
     }
     if (mActionMode == 12) {
         mPosition = position;
@@ -208,7 +205,7 @@ void Em309GhoulSimple::LoopExecute() {
 }
 
 void Em309GhoulSimple::Draw() {
-    fn_80149A30();
+    DrawRegister();
 }
 
 int Em309GhoulSimple::vfunc65(AttackInfo& info) {
@@ -282,9 +279,9 @@ void Em309GhoulSimple::SetActionMode(int mode) {
             break;
         case 8:
             mUnk14D4 = mAIData.mTarget;
-            fn_80128930(&mAIData.mPointMove, mUnk14D4, &mPosition, 0);
+            mAIData.mPointMove.fn_80128930(mUnk14D4, mPosition, 0);
             mAIData.mPointMove.mUnk28 = 0.9f * mAttackDistance;
-            fn_801255C8(&mAIData.mPointMove);
+            mAIData.mPointMove.fn_801255C8();
             mUnk14CC_40 = 1;
             break;
         case 9:
@@ -437,7 +434,7 @@ void Em309GhoulSimple::vfunc64() {
                 }
                 break;
             case 8: {
-                fn_80126214(&mAIData.mPointMove);
+                mAIData.mPointMove.fn_80126214();
                 if (mAIData.mPointMove.GetUnk2C()) {
                     mUnk14CC_80 = 1;
                 }
@@ -614,7 +611,7 @@ void Em309GhoulSimple::vfunc64() {
                                 enemy->fn_80176ACC();
                                 enemy->SetTaskPause(0);
                                 enemy->mActionMode = 0;
-                                enemy->mStatus.fn_8012D8B8();
+                                enemy->mStatus.ResetHpMp();
                                 enemy->fn_8015495C(0, 1, 1, 1);
                                 enemy->mAIData.mUnkC0 = 1;
                                 enemy->mUnk54C &= ~0x2000;

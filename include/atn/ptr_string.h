@@ -17,6 +17,15 @@ public:
     const C* mText;  // +0x04
 };
 
+// Inlined in 0x801092C8.
+template <>
+inline const wchar_t* ptr_string_base<wchar_t, 0>::c_str() const {
+    if (mText != 0) {
+        return mText;
+    }
+    return L"";
+}
+
 }  // namespace atn
 
 #endif  // ATN_PTR_STRING_H

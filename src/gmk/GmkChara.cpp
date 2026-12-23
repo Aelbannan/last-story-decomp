@@ -4,15 +4,15 @@
 namespace gmk {
 
 bool GmkChara::Query() {
-    return !fn_8013655C();
+    return !IsLoading();
 }
 
 void GmkChara::LoopExecute() {
-    fn_80145334();
+    Update();
 }
 
 void GmkChara::Draw() {
-    fn_80149A30();
+    DrawRegister();
 }
 
 } // namespace gmk

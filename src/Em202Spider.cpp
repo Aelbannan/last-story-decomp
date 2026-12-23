@@ -29,9 +29,7 @@ extern const atn::Color lbl_807C8398;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80126214(CharaPointMove* pointMove);
 void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float distance, float speed);
-atn::Vector3 fn_801781B0(const CharaTask* chara);  // middle of the collision capsule
 void fn_805A507C(atn::Vector3 position, atn::Vector3 direction, float radius, float angle, int damage);
 int fn_800C3118(const char* group);  // is a group of sounds loaded
 }
@@ -132,7 +130,7 @@ inline void Em202Spider::StartStun() {
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     fn_80232B7C(this, 200);
     atn::EffectManager::instance_->PlayEfp(mUnk158C, &mModel, 1.0f);
-    BattleTask::GetInstance()->fn_80108F38(fn_801781B0(this), 0x80);
+    BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
 }
 
 inline void Em202Spider::StartRun(int pointId) {
@@ -255,7 +253,7 @@ Em202Spider::Em202Spider(atn::Task* parent, const gs::NpcSetPoint* point)
 Em202Spider::~Em202Spider() {}
 
 bool Em202Spider::Query() {
-    if (!fn_8013655C() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1550.IsLoading() &&
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1550.IsLoading() &&
         !mUnk155C.IsLoading() && !mUnk1568.IsLoading() && !mUnk1574.IsLoading() && !mUnk1580.IsLoading() &&
         !mUnk158C.IsLoading() && !mUnk14B0.IsLoading()) {
         if (mUnk14B0.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
@@ -432,7 +430,7 @@ void Em202Spider::LoopExecute() {
     }
     mUnk5B0 = mUnk14E0;
     fn_8014C540();
-    fn_80145334();
+    Update();
     atn::Vector3 start(mPosition);
     start.y -= 7.0f;
     if (mActionMode == 5) {
@@ -464,7 +462,7 @@ void Em202Spider::Draw() {
     mUnk1598 = Lerp(mUnk1598, color, 0.15f);
     mModel.fn_80092954("em202_body")->SetUnk18(ToGXColor(mUnk1598));
     mModel.fn_80092954("em202_tail")->SetUnk18(ToGXColor(mUnk1598));
-    fn_80149A30();
+    DrawRegister();
 }
 
 void Em202Spider::Damaged(AttackInfo& info, int a) {
@@ -502,7 +500,7 @@ void Em202Spider::Damaged(AttackInfo& info, int a) {
 }
 
 void Em202Spider::DamagedSub(AttackInfo& info) {
-    mUnk14FC += info.mUnk64.mUnk04;
+    mUnk14FC += info.mUnk64.mAmount;
     if (mCtrlMode == 6 && (mUnk560 == 0x16 || mUnk560 == 0x17)) {
         mActionMode = 0;
         ResetAction();
@@ -565,7 +563,7 @@ void Em202Spider::fn_8027EB14() {
     atn::Vector3 rotation(mRotation);
     bool pointMove = false;
     if (mCtrlMode == 7) {
-        fn_80126214(&mPointMove);
+        mPointMove.fn_80126214();
         atn::Vector3 move(mPointMove.mUnk58);
         distance = move.fn_8000D3A4();
         if (distance > 0.0001f) {

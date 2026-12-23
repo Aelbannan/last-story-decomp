@@ -15,6 +15,7 @@
 #include "atn/Vector3.h"
 #include "atn/static_deque.h"
 
+
 class AttackResult;  // list of the characters hit, filled by BattleTask::Attack; layout unknown
 class CharaTask;
 class HomingParam;
@@ -25,7 +26,11 @@ class D2A_Task;
 
 namespace db {
 struct Skill;
+
+namespace wp {
+struct SP;
 }
+}  // namespace db
 
 // sizeof 0x3E3B0 (0x800F13BC), vtable 0x80779DA0, constructor 0x800F1430. The layout follows the constructor and the
 // destructor; ranges that neither they nor the users touch are marked unknown. LastWorld_tools.rso names the nested
@@ -44,11 +49,11 @@ public:
 
     // sizeof 0x21C, constructor 0x8010D808, destructor 0x800F1F38 (both inline). The model is ef_neb01o.model.
     struct BetoModel {
-        BetoModel() : mUnk000(0), mModel(0x505), mUnk218(0) {}
+        BetoModel() : mUnk000(0), mModel(0x505), mChara(0) {}
 
-        int mUnk000;            // +0x000
+        int mUnk000;            // +0x000, is the model in use
         atn::ModelBase mModel;  // +0x004
-        int mUnk218;            // +0x218
+        const CharaTask* mChara;  // +0x218, character that uses the model (0x80107274)
     };
 
     // What one enemy thinks of every character, sizeof 0x934. The name is inferred from the size of the array.
@@ -56,8 +61,8 @@ public:
         HateStruct();   // 0x80108090
         ~HateStruct();  // 0x80108150
         void Reset();   // 0x801081D8, descriptive name
-        int fn_80108378(const CharaTask* chara);  // index of a character, -1 if there is none
-        void fn_801083D8(int index);
+        int fn_80108378(const CharaTask* chara);  // number of the character in the BattleTask, -1 if there is none
+        int fn_801083D8(int index);               // hate of that character with the modifiers applied
 
         CharaTask* mChara;             // +0x000
         int mUnk004;                   // +0x004
@@ -169,7 +174,6 @@ public:
     static BattleTask* GetInstance() { return instance_; }  // 0x8013A194, descriptive name
 
     int GetHitId();  // 0x800F8548
-    void fn_80108F38(const atn::Vector3& position, int condition);  // shows the text of a condition
     // Fires db::Skill::mUnk48 bullets, homing ones if homing is set. Returns 0 only without a skill.
     int Throw(CharaTask* owner, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& direction,
               const HomingParam* homing, unsigned int flags, int arg7, float arg8, float arg9);  // 0x800F8574
@@ -182,20 +186,47 @@ public:
                  const atn::Vector3& rotation, float radius, int arg6, int arg7, int arg8, int arg9,
                  float arg10);  // 0x800FAB80
 
+    // Hits the target with the skill 10000 (0x800FDF14).
+    int fn_800FDE60(CharaTask* attacker, CharaTask* target, const atn::Vector3& direction);
+    int fn_800FDF14(AttackInfo& info);             // carries out one hit
+    void fn_80103600(CharaTask* chara);
+    void fn_80103FD4();
     int fn_80100BB8();                             // returns 0
     Bullet* fn_801010A0();                         // first unused bullet or null
     HomingBullet* fn_801010E8();                   // first unused homing bullet or null
+    void fn_80101138();                            // moves the bullets that are in use
+    void fn_801011B8();                            // ends all bullets
+    void fn_8010129C();                            // slot 4 of every bullet
+    // Effect of a hit; type counts from 1.
+    void fn_80101434(const atn::Vector3& position, const atn::Vector3& rotation, int type, int size);
+    // Effects and sounds for the condition flags that have started or ended.
+    void fn_80101524(const atn::Vector3& position, const atn::Vector3& rotation, unsigned int condition,
+                     unsigned int oldCondition, const CharaTask* chara);
     void fn_801021B4(Unk3E2E8* arg1, int arg2, int arg3);
+    void fn_801027A4(CharaTask* chara);            // adds the character to mHate
+    void fn_80102824(const CharaTask* chara, CharaTask* newChara);  // replaces a character
     int GetCharaIndex(const CharaTask* chara);     // 0x80102890, descriptive name; -1 if there is none
     // Hate of one character towards another, or of all of them towards it if chara is null.
     void fn_801028E4(const CharaTask* chara, const CharaTask* target, int hate);
     void fn_8010337C(const CharaTask* chara, const CharaTask* target);
+    int fn_80103484(const CharaTask* chara, const CharaTask* target);  // HateStruct::fn_801083D8, or the mean of all
     HateStruct* GetHateStruct(const CharaTask* chara);  // 0x80103F60, descriptive name; null if there is none
     void SetHateAttRange(int range);               // 0x80105510, name inferred from LastWorld_tools.rso
     void fn_8010743C(const atn::Vector3* position, int restart, float scale);
     void fn_8010653C(const CharaTask* chara, const atn::ModelBase* model);
     void fn_80107574();
-    void fn_80109828(const char* text);            // adds a line to the LogMessageTask
+    // Pops up the amount of a damage or a recovery at a position. flags go to the PopupTask; with skipZero an empty
+    // damage shows nothing.
+    void fn_80108C10(const DamageResult& result, const atn::Vector3& position, const CharaTask* attacker,
+                     const CharaTask* target, unsigned int flags, int skipZero);
+    // Adds the line of an event of the battle to the LogMessageTask. The kind selects the text and its arguments: a
+    // number of an item, a weapon, a skill or a text, or plain numbers.
+    void fn_801092C8(int kind, const CharaTask* chara, int a, int b);
+    void fn_80109828(const wchar_t* text);           // adds a line to the LogMessageTask
+    void fn_80109864(const db::wp::SP* sp, const CharaTask* chara);  // line about a special effect of a weapon
+    void fn_80108F38(const atn::Vector3& position, unsigned int condition);  // pops up the text of a condition flag
+    CharaTask* fn_8010C948(const CharaTask* chara);  // the character with the highest value in its row of mUnk391E0
+    float fn_8010CCD8(const CharaTask* chara);
     void fn_8010AB34();
     void fn_8010AB94();
     void fn_8010ABF4();  // starts the measurement of the battle power
@@ -225,6 +256,47 @@ public:
     void fn_80107F10(const atn::ModelBase* model);
     void fn_80107FC8(const atn::ModelBase* model);
 
+    // Start one effect on the model; the key and the number of the group are for the GroupClear function that ends it.
+    void fn_80105950(const CharaTask* chara, const atn::ModelBase* model);
+    void fn_80105A08(const CharaTask* chara, const atn::ModelBase* model);
+    void fn_80105AB0(const CharaTask* chara, const atn::ModelBase* model, const atn::Color& color);
+    void fn_80105B4C(const CharaTask* chara, const atn::ModelBase* model, const atn::Color& color);
+    void fn_80105BD8(const atn::ModelBase* model);
+    void fn_80105C9C(const CharaTask* chara, const atn::ModelBase* model);
+    void fn_80105F4C(const CharaTask* chara, const atn::ModelBase* model);
+    void fn_8010608C(const CharaTask* chara, const atn::ModelBase* model);
+    void fn_80105DCC(const CharaTask* chara, const atn::ModelBase* model, int no);
+    void fn_801065E4(const CharaTask* chara);
+    void fn_801065F4(const CharaTask* chara, const atn::ModelBase* model, const atn::Color& color);
+    void fn_80106680(const CharaTask* chara, const atn::ModelBase* model);
+    void fn_80106728(const atn::ModelBase* key, const atn::ModelBase* model);
+    void fn_801067D0(const atn::ModelBase* key, const atn::ModelBase* model);
+    void fn_801070C8(int id, const CharaTask* key, int group, const atn::ModelBase* model,
+                     const atn::Vector3& position, const atn::Vector3& rotation, float scale, const atn::Color& color);
+    void fn_80107168(int id, const CharaTask* key, int group, const atn::ModelBase* model,
+                     const atn::Vector3& position, const atn::Vector3& rotation, float scale, const atn::Color& color);
+    void fn_80107208(int id, const atn::Vector3& position, float volume);
+    bool fn_80107274(const CharaTask* chara);
+    void fn_80107380(const CharaTask* chara);
+    void fn_801076D0(const atn::ModelBase* key, const atn::ModelBase* model);
+    void fn_80107798(const atn::ModelBase* key, unsigned int arg2);
+    void fn_801077A8(const atn::ModelBase* key, const atn::ModelBase* model);
+    void fn_80107860(const atn::ModelBase* key, const atn::ModelBase* model);
+    void fn_80107908(const atn::ModelBase* key, const atn::ModelBase* model);
+    void fn_801079C0(const atn::ModelBase* key, const atn::ModelBase* model);
+    void fn_80107A68(const atn::ModelBase* key);
+    void fn_80107A78(const atn::ModelBase* key, const atn::ModelBase* model);
+    void fn_80107B30(const atn::ModelBase* key, const atn::ModelBase* model);
+    void fn_80107BE8(const CharaTask* chara, const atn::ModelBase* model);
+    void fn_80107CEC(const atn::ModelBase* key, const atn::ModelBase* model, float scale);
+    void fn_80107DA4(const atn::ModelBase* key, const atn::ModelBase* model, const atn::Vector3& position, float scale);
+    void fn_80107E68(const atn::ModelBase* key, const atn::ModelBase* model);
+    void fn_80107F20(const atn::ModelBase* key, const atn::ModelBase* model, float scale);
+    void fn_80107FD8(const atn::ModelBase* key, const atn::ModelBase* model);
+    void fn_80108080(const atn::ModelBase* key);
+    void fn_80103E60(CharaTask* target);
+    void fn_801058F8();
+
     // Character by index, inlined at every use (0x80108424). The name is descriptive.
     CharaTask* GetChara(int index) { return index < 0 || index >= mCharaNum ? 0 : mHate[index].mChara; }
     // Inlined in 0x8010AB34 and 0x8010AB94; name and argument from LastWorld_tools.rso.
@@ -234,7 +306,6 @@ public:
                       : (mMorale + value < mMoraleMax ? mMorale + value : mMoraleMax);
     }
     void fn_80371664() { mUnkCBAC = 0; }  // 0x80371664, emitted in GameTask.cpp
-
 
     static BattleTask* instance_;  // 0x8087F048
 
@@ -266,7 +337,7 @@ public:
     atn::EfpFile mUnk363CC;                                // +0x363CC, ef_sp004d2
     atn::EfpFile mUnk363D8;                                // +0x363D8, ef_sp019a
     atn::EfpFile mUnk363E4;                                // +0x363E4, ef_sp019b
-    atn::EffFile mUnk363F0[21];                            // +0x363F0
+    atn::EffFile mUnk363F0[3][7];                          // +0x363F0, by type and size of the hit (0x80101434)
     atn::EfpFile mUnk364EC;                                // +0x364EC, ef_cm007
     atn::EfpFile mUnk364F8[3];                             // +0x364F8
     atn::EffFile mUnk3651C[5];                             // +0x3651C

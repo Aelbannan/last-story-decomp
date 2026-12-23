@@ -97,7 +97,7 @@ public:
         param->mType = type;
         param->mFloat = value;
     }
-    int GetLength() const { return mEndFrame - mStartFrame; }
+    int fn_8000D3A4() const { return mEndFrame - mStartFrame; }
 
 private:
     void fn_805377F4(int type, int index);

@@ -27,7 +27,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80126214(CharaPointMove* pointMove);
 void fn_801603CC(CharaTask* chara, int a, float b);  // starts the magic of mSkill
 int fn_8059C6E0(SkillEffectManager* manager, const db::Skill* skill, const CharaTask* chara);
 }
@@ -111,7 +110,7 @@ Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, const gs::NpcSet
 Em101ElderZesyaSecond::~Em101ElderZesyaSecond() {}
 
 bool Em101ElderZesyaSecond::Query() {
-    if (!fn_8013655C() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk14B0.IsLoading() &&
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk14B0.IsLoading() &&
         !mUnk1518.IsLoading() && !mUnk153C.IsLoading() && !mUnk155C.IsLoading() && !mUnk1568.IsLoading() &&
         !mUnk1574.IsLoading() && !mUnk1530.IsLoading()) {
         if (mUnk14B0.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
@@ -232,7 +231,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
                     memset(text, 0, sizeof(text));
                     const wchar_t* format = lbl_8087F1E4->GetText(82);
                     atn::swprintf(text, format, mUnk60->mName);
-                    BattleTask::instance_->fn_80109828((const char*)text);
+                    BattleTask::instance_->fn_80109828(text);
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {
                     mUnkFB8 = 0.0f;
                     ResetAction();
@@ -276,7 +275,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
         }
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
     for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
         if (player->mType != 0 && player->IsUnkD()) {
             BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(player);
@@ -299,14 +298,14 @@ void Em101ElderZesyaSecond::LoopExecute() {
 }
 
 void Em101ElderZesyaSecond::Draw() {
-    fn_80149A30();
+    DrawRegister();
 }
 
 void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 10 || mActionMode == 11) {
         info.mUnk90 = 1;
         info.mUnk84 = 2;
-        info.mUnk64.mUnk04 = 0;
+        info.mUnk64.mAmount = 0;
         info.mUnk8C = 0;
     } else if (mUnk1554 != 0) {
         if (info.mAttacker != 0 && info.mSkill != 0 && IsBarrierBroken(info.mSkill)) {
@@ -322,10 +321,10 @@ void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int a) {
                 GameTask::instance_->SetLocalFlag(231, 1);
                 mUnk15CC = 0;
             }
-            info.mUnk64.mUnk00 = 1;
+            info.mUnk64.mKind = 1;
             info.mUnk90 = 1;
             info.mUnk84 = 1;
-            info.mUnk64.mUnk04 = 0;
+            info.mUnk64.mAmount = 0;
             info.mUnk8C = 0;
             if (info.mAttacker != 0 && info.mUnk44 == 0 && info.mAttacker->mCtrlMode == 6 &&
                 (info.mAttacker->mUnk560 == 4 || info.mAttacker->mUnk560 == 5)) {
@@ -384,7 +383,7 @@ void Em101ElderZesyaSecond::fn_8025B9EC() {
     atn::Vector3 distance = target - mPosition;
     distance.fn_8000D3A4();
     if (mCtrlMode == 7) {
-        fn_80126214(&mPointMove);
+        mPointMove.fn_80126214();
         atn::Vector3 move(mPointMove.mUnk58);
         power = move.fn_8000D3A4();
         if (power > 0.0001f) {
@@ -465,7 +464,7 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
         wchar_t text[256];
                     memset(text, 0, sizeof(text));
         atn::swprintf(text, lbl_8087F1E4->GetText(81), mUnk60->mName);
-        BattleTask::instance_->fn_80109828((const char*)text);
+        BattleTask::instance_->fn_80109828(text);
         BattleTask::instance_->Explode(this, mSkill, mUnk590, mUnk14E4, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
 }

@@ -64,7 +64,7 @@ public:
     // Starts a motion in one of the sets.
     void SetMotion(int set, int motionNo, float frame, int loop, int force, float blendSpeed, int arg6);  // 0x80097C08
     void ClearMotion(int set, float blendSpeed);      // 0x80097CCC
-    int GetMotion(int motionNo) const;                // 0x80097D40, 0 if the motion is not loaded
+    LoadHandle* GetMotion(int motionNo) const;        // 0x80097D40, 0 if the motion is not loaded
     float GetMotionEndFrame(int set) const;           // 0x80097D7C
 
     int GetMotionNo(int set) const { return mMotionSets[set].mMotionNo; }  // 0x80139F2C

@@ -11,5 +11,5 @@ void FriendArganan::Damaged(AttackInfo& info, int a) {
     info.mUnk10.x *= 0.0f;
     info.mUnk10.y *= 0.0f;
     info.mUnk10.z *= 0.0f;
-    info.mUnk64.mUnk04 = 0;
+    info.mUnk64.mAmount = 0;
 }

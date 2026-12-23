@@ -44,6 +44,33 @@ static inline void __string_reserve_error() { __string_error("basic_string::rese
 static inline void __string_range_error() { __string_error("basic_string: out_of_range"); }
 static inline void __string_length_error() { __string_error("basic_string: length_error"); }
 
+// Iterator class of the MSL library, a pointer in a class of its own: 0x800EC654 passes it by address.
+template <class Container, class Iterator>
+class __wrap_iterator {
+public:
+    __wrap_iterator() {}
+    explicit __wrap_iterator(Iterator it) : ptr_(it) {}
+
+    const char& operator*() const { return *ptr_; }
+    __wrap_iterator& operator++() {
+        ++ptr_;
+        return *this;
+    }
+    Iterator base() const { return ptr_; }
+
+private:
+    Iterator ptr_;  // +0x00
+};
+
+template <class Container, class Iterator>
+inline bool operator==(const __wrap_iterator<Container, Iterator>& a, const __wrap_iterator<Container, Iterator>& b) {
+    return a.base() == b.base();
+}
+template <class Container, class Iterator>
+inline bool operator!=(const __wrap_iterator<Container, Iterator>& a, const __wrap_iterator<Container, Iterator>& b) {
+    return a.base() != b.base();
+}
+
 // MSL basic_string, sizeof 0xC. The names of the methods and of rep_s are in LastWorld_tools.rso. Short strings are
 // stored in place; the top bit of the first word selects the heap form. Only the parts that existing code needs are
 // written out.
@@ -51,6 +78,7 @@ template <typename charT, typename traits = char_traits<charT>, typename Allocat
 class basic_string {
 public:
     typedef unsigned long size_type;
+    typedef __wrap_iterator<basic_string, const charT*> const_iterator;
 
     static const size_type npos = (size_type)-1;
 
@@ -82,6 +110,7 @@ public:
 
     basic_string& assign(const charT* s) { return replace(0, size(), s); }
     basic_string& assign(const charT* first, const charT* last) { return replace(0, size(), first, last); }
+    basic_string& assign(const_iterator first, const_iterator last) { return assign(first.base(), last.base()); }
     basic_string& append(const basic_string& other) {
         const charT* p;
         size_type n;
@@ -97,6 +126,14 @@ public:
     }
     basic_string& replace(size_type pos, size_type n, const charT* s) {
         return do_replace(pos, n, s, s + traits::length(s), random_access_iterator_tag());
+    }
+
+    const_iterator begin() const { return const_iterator(data()); }
+    const_iterator end() const {
+        const charT* p;
+        size_type n;
+        get(p, n);
+        return const_iterator(p + n);
     }
 
     size_type size() const { return !is_long() ? rep().s.size : rep().l.size; }
@@ -120,6 +157,21 @@ public:
     }
     size_type find(const charT* s, size_type pos = 0) const { return find(s, pos, traits::length(s)); }
     size_type find(const charT* s, size_type pos, size_type n) const;
+    // Inlined in boost::char_separator (0x800ED4E0).
+    size_type find(charT c, size_type pos = 0) const {
+        const charT* p;
+        size_type n;
+        get(p, n);
+        if (pos < n) {
+            const charT* last = p + n;
+            for (const charT* s = p + pos; s < last; ++s) {
+                if (traits::eq(c, *s)) {
+                    return s - p;
+                }
+            }
+        }
+        return npos;
+    }
     size_type rfind(charT c, size_type pos = npos) const;
     basic_string substr(size_type pos = 0, size_type n = npos) const;
     int compare(const charT* s) const { return compare(0, size(), s, traits::length(s)); }

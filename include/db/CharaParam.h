@@ -132,16 +132,24 @@ const CharaIdTable* GetCharaIdTableFromIndex(int index);   // 0x80209294
 int GetCharaIdTableSize();                                 // 0x802092F8
 
 int GetCharaIdFromPlayerType(int type);                    // 0x80219544
+// Playing speed of a motion, sizeof 0x8. The type name is descriptive.
+struct MotionSpeed {
+    unsigned int mNameCrc;  // +0x00
+    float mSpeed;           // +0x04
+};
+
 int GetPlayerTypeFromCharaId(int id);                      // 0x80219558, -1 if it is no player character
 
 }  // namespace db
 
 extern "C" {
+const db::MotionSpeed* fn_802096A8(const char* motionName);      // 0 if there is none
 const CharaIdTable* fn_802091E8(int playerType);                 // 0 if there is none
 const CharaParam* fn_8020A888(int playerType);                   // 0 if there is none
 const HateParam* fn_80210220(int number);                        // the first record if there is none
 const AiParam* fn_80204E04(int category, int number);            // 0 if there is none
 const PlayerSkillParam* fn_80219160(int playerType, int level);  // 0 if there is none
+const db::Skill* fn_80219344(const CharaTask* chara, int index);  // of PlayerSkillParam::mSkills at its level, or 0
 }
 
 #endif  // DB_CHARAPARAM_H

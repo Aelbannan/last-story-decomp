@@ -65,7 +65,7 @@ int ActionActorWind::vfunc1(Action* action, int mode) {
             direction = action->fn_80538B1C(0);
             float param3 = action->GetParamFloat(3);
             float param4 = action->GetParamFloat(4);
-            fn_80097750(model, direction, action->GetLength(), param4, param3);
+            fn_80097750(model, direction, action->fn_8000D3A4(), param4, param3);
         }
         break;
     }

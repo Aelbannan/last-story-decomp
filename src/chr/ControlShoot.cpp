@@ -11,7 +11,6 @@ class Singleton8087F120;
 extern "C" {
 extern Singleton8087F120* lbl_8087F120;
 
-int fn_80134168(const CharaStatus* status, int effect, int);
 void fn_801EA0B4(Singleton8087F120*);
 }
 
@@ -129,16 +128,16 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
             speed = sSpeedMin + (1.0f - rate) * (sSpeedMax - sSpeedMin);
         }
     }
-    if (fn_80134168(&status, 0x43, -1) > 0) {
-        speed *= fn_80134168(&mOwner->mStatus, 0x43, -1) / 10.0f;
+    if (status.fn_80134168(0x43, -1) > 0) {
+        speed *= mOwner->mStatus.fn_80134168(0x43, -1) / 10.0f;
     }
     model.SetMotionSpeed(0, speed);
     int wait = MAX(0, (int)(mSkill->mUnk68 * rate));
     if (mOwner->mType == 0) {
         wait = MIN(40, wait);
     }
-    if (fn_80134168(&mOwner->mStatus, 0x43, -1) > 0) {
-        wait = wait / (fn_80134168(&mOwner->mStatus, 0x43, -1) / 10.0f);
+    if (mOwner->mStatus.fn_80134168(0x43, -1) > 0) {
+        wait = wait / (mOwner->mStatus.fn_80134168(0x43, -1) / 10.0f);
     }
     CharaTask* chara = mOwner;
     chara->mUnk640 = chara->mUnk644 = wait;

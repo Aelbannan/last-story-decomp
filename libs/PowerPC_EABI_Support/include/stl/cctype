@@ -4,6 +4,8 @@
 #ifdef __cplusplus
 
 namespace std {
+using ::ispunct;
+using ::isspace;
 using ::tolower;
 using ::toupper;
 } // namespace std

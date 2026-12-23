@@ -23,7 +23,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80134674(CharaStatus* status, int a);
 void fn_801561E4(CharaTask* chara, const db::Skill* skill);  // attacks straight ahead
 }
 
@@ -120,7 +119,7 @@ Em101LittleZesyaSecond::Em101LittleZesyaSecond(atn::Task* parent, const gs::NpcS
 }
 
 bool Em101LittleZesyaSecond::Query() {
-    if (!fn_8013655C() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1520.IsLoading() &&
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1520.IsLoading() &&
         !mUnk152C.IsLoading() && !mUnk1538.IsLoading() && !mUnk14B0.IsLoading()) {
         mActionMode = 0;
         SetControlMode(2);
@@ -133,8 +132,8 @@ bool Em101LittleZesyaSecond::Query() {
         mStatus.mUnk18 |= 0x10000;
         mStatus.mUnk18 |= 0xC21D;
         mStatus.mUnk18 |= 0x3800000;
-        fn_80134674(&mStatus, 2);
-        fn_80134674(&mStatus, 3);
+        mStatus.fn_80134674(2);
+        mStatus.fn_80134674(3);
         return true;
     }
     return false;
@@ -186,7 +185,7 @@ void Em101LittleZesyaSecond::LoopExecute() {
                     mActionMode = 0;
                     SetControlMode(3);
                 } else {
-                    fn_80139560();
+                    ControlAction();
                     if (BattleTask::instance_ != 0 && fn_80158CA4()) {
                         if (mControl && mControl->VFunc10() > mUnk598) {
                             mUnk598 = mControl->VFunc10();
@@ -299,7 +298,7 @@ void Em101LittleZesyaSecond::LoopExecute() {
         }
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
 }
 
 void Em101LittleZesyaSecond::Damaged(AttackInfo& info, int a) {
@@ -313,8 +312,8 @@ void Em101LittleZesyaSecond::Damaged(AttackInfo& info, int a) {
         case 8:
             return;
     }
-    fn_80134674(&mStatus, 2);
-    fn_80134674(&mStatus, 3);
+    mStatus.fn_80134674(2);
+    mStatus.fn_80134674(3);
     fn_80151448(info);
     DamagedSub(info);
 }
@@ -440,7 +439,7 @@ void Em101LittleZesyaSecond::fn_80261948() {
             mUnkFC0 = mUnk14B8;
             break;
     }
-    fn_80139560();
+    ControlAction();
 }
 
 void Em101LittleZesyaSecond::fn_80261A50() {
@@ -478,10 +477,10 @@ void Em101LittleZesyaSecond::fn_80261DC0() {
     if (mCtrlMode == 6) {
         switch (mUnk560) {
             case 13:
-                fn_80139560();
+                ControlAction();
                 break;
             case 14: {
-                fn_80139560();
+                ControlAction();
                 atn::Vector3 position = mPosition;
                 position.y += 15.0f;
                 if (mUnk154C == 0) {

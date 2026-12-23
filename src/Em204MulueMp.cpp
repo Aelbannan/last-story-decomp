@@ -26,7 +26,6 @@
 extern "C" {
 void fn_8004D124(atn::ColliList* list);  // collects the active objects again
 void fn_800CB6E4(atn::SoundHandle* handle, const atn::Vector3* position);
-atn::Vector3 fn_801781B0(const CharaTask* chara);  // center of mColliCapsule
 void fn_8037D4C0(GameBgm* bgm, int number, float volume, int frame, int, int);
 void fn_804DA490(MP::Manager2* manager, int);
 // Static function of SpecialEnemyBase.
@@ -233,7 +232,7 @@ Em204MulueMp::Em204MulueMp(atn::Task* parent, const gs::NpcSetPoint* point)
 }
 
 bool Em204MulueMp::Query() {
-    if (!fn_8013655C() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1524.IsLoading() &&
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1524.IsLoading() &&
         !mUnk1530.IsLoading() && !mUnk153C.IsLoading() && !mUnk1850.IsLoading()) {
         mColliCapsule.ClearFlags(0x80000000);
         mUnk1698.SetFlags(3);
@@ -336,7 +335,7 @@ void Em204MulueMp::LoopExecute() {
         vfunc57();
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
     fn_802B4B08();
     for (int i = 0; i < 7; i++) {
         mStatus.mUnkE8.mUnk54[i] = 0.0f;
@@ -372,7 +371,7 @@ void Em204MulueMp::Draw() {
             mModel.fn_80092954(sMaterialColors[i].mName)->SetUnk18(ToGXColor(mColor[i]));
         }
     }
-    fn_80149A30();
+    DrawRegister();
 }
 
 void Em204MulueMp::Damaged(AttackInfo& info, int a) {
@@ -387,8 +386,8 @@ void Em204MulueMp::Damaged(AttackInfo& info, int a) {
 }
 
 void Em204MulueMp::DamagedSub(AttackInfo& info) {
-    if (info.mUnk64.mUnk04 != 0) {
-        mUnk14EC += info.mUnk64.mUnk04;
+    if (info.mUnk64.mAmount != 0) {
+        mUnk14EC += info.mUnk64.mAmount;
         if (mUnk14EC >= mStatus.mUnkE8.mUnk84 / 2 && mUnk14E4 == 1) {
             mUnk14E4 = 3;
             mUnk14E8 = 0;
@@ -440,7 +439,7 @@ void Em204MulueMp::Move() {
     }
     fn_802B43C8();
     atn::Vector3 center;
-    center = fn_801781B0(this);
+    center = fn_801781B0();
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
     Rotate(direction, 'y', mRotation.y);
     fn_805A507C(center, direction, 100, 1.2f * mUnk5B0, (float)M_PI);

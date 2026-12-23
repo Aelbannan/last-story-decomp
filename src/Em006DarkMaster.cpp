@@ -41,7 +41,7 @@ Em006DarkMaster::Em006DarkMaster(atn::Task* parent, const gs::NpcSetPoint* point
 Em006DarkMaster::~Em006DarkMaster() {}
 
 bool Em006DarkMaster::Query() {
-    if (fn_8013655C()) {
+    if (IsLoading()) {
         return false;
     }
     if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
@@ -82,7 +82,7 @@ void Em006DarkMaster::LoopExecute() {
     }
     fn_8014C540();
     if ((mFlags & 1) != 1 && !mUnk12A4_02) {
-        fn_80145334();
+        Update();
     }
 }
 
@@ -104,7 +104,7 @@ void Em006DarkMaster::fn_802549C8() {
 }
 
 void Em006DarkMaster::Draw() {
-    fn_80149A30();
+    DrawRegister();
 }
 
 int Em006DarkMaster::vfunc65(AttackInfo& info) {
@@ -120,7 +120,7 @@ int Em006DarkMaster::vfunc65(AttackInfo& info) {
     info.mUnk10 = lbl_807C7030;
     info.mUnk48 = 0;
     info.mUnk90 = 0;
-    info.mUnk64.mUnk04 = 0;
+    info.mUnk64.mAmount = 0;
     info.mUnk8C = 0;
     info.mUnk84 = 2;
     DamagedSub(info);
@@ -139,7 +139,7 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
                     servant->fn_8030E530();
                 }
             }
-            mStatus.fn_8012F440(4, 0, 1, 0, 0, 0, 1);
+            mStatus.SetConditionChange(4, 0, 1, 0, 0, 0, 1);
         }
         if ((mStatus.mUnk0C & 4) == 4) {
             for (int i = 0; i < mUnk14D8.size(); i++) {

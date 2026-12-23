@@ -33,16 +33,12 @@ public:
         int mUnk00;                  // +0x00
         atn::Vector3 mPosition;      // +0x04
         int mUnk10;                  // +0x10
-        float mUnk14;                // +0x14, passed to the DrawHelper at 0x803110E8
-        unsigned char mUnk18[0x18];  // +0x18, unknown
+        float mRadius;               // +0x14, 0x801285E4
+        unsigned char mUnk18[0x14];  // +0x18, unknown
+        int mUnk2C;                  // +0x2C, 0 if the point cannot be used (0x801254D4)
     };
 
-
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk80;
-    struct Unk88;
-    struct Unk90;
-    // sizeof 0x08 (0x803CD958 and the index at 0x80310654): for one point, the next point on the way to every other
+    // sizeof 0x08 (0x80128588 and the index at 0x80310654): for one point, the next point on the way to every other
     // point, as runs of the same number. The names are descriptive.
     struct UnkA0 {
         struct Run {
@@ -50,11 +46,38 @@ public:
             unsigned short mNo;      // +0x02
         };
 
+        unsigned short fn_803CD958(int no) const;  // next point on the way to the point no
+
         unsigned short mUnk00;  // +0x00
         unsigned short mCount;  // +0x02
         Run* mRuns;             // +0x04
     };
-    struct UnkAC;
+
+    // Point to hide at, sizeof 0x40 (0x801253F4). The type name is unknown.
+    struct UnkAC {
+        int mUnk00;                  // +0x00
+        atn::Vector3 mPosition;      // +0x04
+        unsigned char mUnk10[0x28];  // +0x10, unknown
+        int mUnk38;                  // +0x38, 0 if the point cannot be used (0x80125540)
+        int mUnk3C;                  // +0x3C, 1 while a character is on the way to it (0x801287C8)
+    };
+
+    // Start point of a character, sizeof 0x148 (0x8011CAE4). The type name is unknown.
+    struct Unk80 {
+        ~Unk80();  // 0x803BF824
+
+        int mId;                       // +0x000, compared with CharaTask::mUnk58
+        atn::Vector3 mPosition;        // +0x004
+        float mUnk10;                  // +0x010
+        float mRotationY;              // +0x014
+        unsigned char mUnk18[0x128];   // +0x018, unknown
+        atn::LH_Binary mUnk140;        // +0x140, the size and the pointer that the destructor frees
+    };
+
+
+    // Reached only through a pointer or stored in a list; real types unknown.
+    struct Unk88;
+    struct Unk90;
     struct UnkB4;
     struct UnkBC;
     struct UnkC4;
@@ -126,6 +149,8 @@ public:
     // Next point on the way from one point to another one, 0 if there is none. The name is descriptive.
     int GetNextPoint(int from, int to) const;
 
+    void fn_803CC718(const atn::Task* chara, int a);  // stores a in the entry of mUnkDC with that character
+
     int mUnk48;                                         // +0x48, 0x803BEC88
     atn::LH_Binary mUnk4C[3];                           // +0x4C, array built at 0x803BEC98, 0x8-byte elements
     MapTask* mMap;                                      // +0x64, 0x803BF634
@@ -135,8 +160,8 @@ public:
     int mUnk74;                                         // +0x74, 0x803BECB0
     atn::SimpleArray<Point> mPoints;                    // +0x78, destroyed at 0x803C013C
     atn::SimpleArray<Unk80> mUnk80;                     // +0x80, freed at 0x803C0110, elements destroyed by 0x803BF824
-    atn::SimpleArray<Unk88> mUnk88;                     // +0x88, freed at 0x803C00E4, elements destroyed by 0x803BF824
-    atn::SimpleArray<Unk90> mUnk90;                     // +0x90, freed at 0x803C00B8, elements destroyed by 0x803BF824
+    atn::SimpleArray<Unk80> mUnk88;                     // +0x88, freed at 0x803C00E4, elements destroyed by 0x803BF824
+    atn::SimpleArray<Unk80> mUnk90;                     // +0x90, freed at 0x803C00B8, elements destroyed by 0x803BF824
     atn::SimpleArray<Unk98> mUnk98;                     // +0x98, freed at 0x803C008C
     atn::SimpleArray<UnkA0> mUnkA0;                     // +0xA0, freed at 0x803C0060, elements destroyed by 0x803BF898
     int mUnkA8;                                         // +0xA8, 0x803BECE4

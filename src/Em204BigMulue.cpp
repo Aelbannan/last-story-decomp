@@ -66,7 +66,7 @@ Em204BigMulue::Em204BigMulue(atn::Task* parent, const gs::NpcSetPoint* point)
 }
 
 bool Em204BigMulue::Query() {
-    if (fn_8013655C()) {
+    if (IsLoading()) {
         return false;
     }
     if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
@@ -197,7 +197,7 @@ void Em204BigMulue::LoopExecute() {
     }
     fn_8014C540();
     if ((mFlags & 1) != 1 && !mUnk12A4_02) {
-        fn_80145334();
+        Update();
     }
     if (mActionMode == 14 && mActionState == 4) {
         PlayerTask* player = PlayerManager::instance_->GetHead();
@@ -229,7 +229,7 @@ void Em204BigMulue::LoopExecute() {
 }
 
 void Em204BigMulue::Draw() {
-    fn_80149A30();
+    DrawRegister();
 }
 
 int Em204BigMulue::vfunc65(AttackInfo& info) {

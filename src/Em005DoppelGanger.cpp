@@ -28,20 +28,11 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 const atn::EfpFile* fn_800EFC64(int id);
-void fn_80126214(CharaPointMove* pointMove);
-void fn_8012B3E8(CharaStatus* status);
-void fn_8012B988(CharaStatus* status);
-void fn_80155A88(CharaTask* chara, const atn::Vector3* position, int a);
 void fn_801561E4(CharaTask* chara, const db::Skill* skill);
-void fn_80158EF0(CharaTask* chara, int time);
 void fn_8015DEC0(CharaTask* chara, const atn::Vector3* direction);
 void fn_801644D4(CharaTask* chara, atn::Vector3 position, CharaTask* target);
-void fn_801656A4(CharaTask* chara, int time);
 void fn_80179AD0(CharaTask* chara, unsigned int attribute, int a);
-void fn_805991E4(SkillEffect* effect);
-bool fn_8059A268(const SkillEffect* effect);
 void fn_8059C8EC(SkillEffectManager* manager, CharaTask* chara);
-void fn_8059C990(SkillEffectManager* manager, CharaTask* chara);
 }
 
 // The mirror of the room: its normal, its center and its left end. The names are descriptive.
@@ -144,7 +135,7 @@ inline void Em005DoppelGanger::ControlMove() {
     atn::Vector3 rotation = mRotation;
     float speed = 0.0f;
     if (mCtrlMode == 7) {
-        fn_80126214(&mPointMove);
+        mPointMove.fn_80126214();
         atn::Vector3 move = mPointMove.mUnk58;
         speed = move.fn_8000D3A4();
         if (speed > 0.0001f) {
@@ -191,7 +182,7 @@ Em005DoppelGanger::~Em005DoppelGanger() {
 }
 
 bool Em005DoppelGanger::Query() {
-    if (!fn_8013655C() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1508.IsLoading() &&
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1508.IsLoading() &&
         !mUnk14C8.IsLoading() && !mUnk14E0.IsLoading() && !mUnk14EC.IsLoading() && !mUnk14D4.IsLoading()) {
         mStatus.mUnk18 |= 0x40;
         mStatus.mUnk18 |= 0x80;
@@ -255,8 +246,8 @@ bool Em005DoppelGanger::Query() {
             mParam = db::GetCharaParam("ch2017_56");
             break;
         }
-        fn_8012B3E8(&mStatus);
-        fn_8012B988(&mStatus);
+        mStatus.CalcNakedParam();
+        mStatus.CalcBaseParam();
         for (int i = 0; i < 4; i++) {
             mStatus.mUnk2CC[i] = mParam->mUnkE8[i];
         }
@@ -330,7 +321,7 @@ void Em005DoppelGanger::LoopExecute() {
         atn::EffectManager::instance_->GroupSetFlag(mUnk14FC, 11, 0x10);
         atn::EffectManager::instance_->GroupSetFlag(mUnk14FC, 11, 8);
     } else if (mUnk154C == 0 && wasInArea != 0) {
-        fn_8059C990(SkillEffectManager::instance_, mUnk14FC);
+        SkillEffectManager::instance_->fn_8059C990(mUnk14FC);
     }
     if (mUnk14BC == 0) {
         GameTask::instance_->SetGlobalFlag(905, 1, 0);
@@ -382,7 +373,7 @@ void Em005DoppelGanger::LoopExecute() {
                     }
                 }
             }
-            fn_805991E4(effect);
+            effect->fn_805991E4();
         }
     } else if (mUnk14BC == 1) {
         atn::EffectManager::instance_->GroupClear(&mUnk1530, 0, 0);
@@ -435,7 +426,7 @@ void Em005DoppelGanger::LoopExecute() {
                     mNextAction.mUnk00 = 0;
                     break;
                 case 1:
-                    fn_80155A88(this, &mNextAction.mUnk0C, 0);
+                    fn_80155A88(mNextAction.mUnk0C, 0);
                     mNextAction.mUnk00 = 2;
                     mNextAction.mUnk08 = 60;
                     break;
@@ -490,7 +481,7 @@ void Em005DoppelGanger::LoopExecute() {
         case 5:
             if (mModel.mMotionSets[0].mMotionNo == 325) {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    fn_80158EF0(this, Config::instance_->mUnk080);
+                    fn_80158EF0(Config::instance_->mUnk080);
                 }
             } else {
                 ControlMove();
@@ -552,7 +543,7 @@ void Em005DoppelGanger::LoopExecute() {
         }
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
     if ((mUnk14BC == 2 || mUnk14BC == 3) && mUnk14FC != 0) {
         mColliCapsule.Set(mUnk14FC->mColliCapsule.GetStart(), mUnk14FC->mColliCapsule.GetEnd(),
                           mUnk14FC->mColliCapsule.GetRadius());
@@ -576,7 +567,7 @@ void Em005DoppelGanger::LoopExecute() {
         if (GameTask::instance_->GetLocalFlag(234) == 0) {
             for (unsigned int i = 0; i < 32; i++) {
                 SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
-                if (effect != 0 && effect->IsActive() && fn_8059A268(effect)) {
+                if (effect != 0 && effect->IsActive() && effect->fn_8059A268()) {
                     GameTask::instance_->SetLocalFlag(234, 1);
                     break;
                 }
@@ -603,7 +594,7 @@ void Em005DoppelGanger::UpdateDamageSphere() {
 
 void Em005DoppelGanger::Draw() {
     lbl_8087F3D8 = 0;
-    fn_80149A30();
+    DrawRegister();
 }
 
 void Em005DoppelGanger::Damaged(AttackInfo& info, int a) {
@@ -840,7 +831,7 @@ void Em005DoppelGanger::fn_80253C9C() {
             atn::Vector3 rotation = target->mRotation;
             target->mPosition = mPosition;
             target->mRotation = mRotation;
-            fn_801656A4(target, 90);
+            target->fn_801656A4(90);
             mPosition = position;
             mRotation = rotation;
         }

@@ -18,12 +18,15 @@ struct PlayerInfo {
     unsigned int mUnk0D0_7F : 31;
     unsigned char mPad0D4[0xC88];
 };
+struct ListEntry;   // descriptive name, the real one is unknown; sizeof 0xB4
 
 }  // namespace MP
 
 extern "C" {
 int fn_804EB1B0(MP::Manager2* manager);
 MP::PlayerInfo* fn_804EB874(MP::Manager2* manager);
+MP::PlayerInfo* fn_804EB7C8(MP::Manager2* manager, const CharaTask* chara);  // player of a character, 0 if none
+MP::ListEntry* fn_804EB818(MP::Manager2* manager, const CharaTask* chara);   // entry of the second list, 0 if none
 unsigned int fn_804D9C18(MP::Manager2* manager, MP::PlayerInfo* player, int);
 void fn_804D8250(MP::Manager2* manager, MP::PlayerInfo* player, int);
 void fn_804EA60C(MP::Manager2* manager, int seconds, int send);

@@ -27,12 +27,6 @@ static const char* const SE_LOCK_ON = "SE_UICOM_011";
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-bool fn_8011D21C(const signed char* order);
-void fn_8011CD84(signed char* order, BattleCharaTask* chara, int a);
-void fn_80126214(CharaPointMove* pointMove);
-bool fn_8017B3C0(CharaTask* chara);
-void fn_8017B434(CharaTask* chara);
-void fn_8017BC4C(CharaTask* chara);
 bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
 void fn_803E3050(GameUI* ui, atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& size, float distance);
 void fn_803E6ADC(GameUI* ui, const atn::Vector3& a, const atn::Vector3& b);
@@ -89,7 +83,7 @@ int SpecialEnemyBase::fn_805A3D6C(char* name, const char* userData) {
 
 bool SpecialEnemyBase::vfunc60() {
     bool result = false;
-    if (mAIData.mUnkC0 != 0 && fn_8011D21C(&mAIData.mUnk11C) && mAIData.mTarget != 0 &&
+    if (mAIData.mUnkC0 != 0 && mAIData.mPick.fn_8011D21C() && mAIData.mTarget != 0 &&
         mAIData.mTarget->mAIData.mUnkC0 != 0) {
         result = true;
     }
@@ -132,14 +126,14 @@ void SpecialEnemyBase::fn_805A40BC() {
 }
 
 void SpecialEnemyBase::fn_805A418C(AttackInfo& info) {
-    if ((mStatus.mUnk0C & 0x40) != 0x40 && !fn_8011D21C(&mAIData.mUnk11C)) {
+    if ((mStatus.mUnk0C & 0x40) != 0x40 && !mAIData.mPick.fn_8011D21C()) {
         if (info.mAttacker != 0 && info.mAttacker->mUnk12A4_10) {
-            fn_8011CD84(&mAIData.mUnk11C, this, 1);
-        } else if (mAIData.mWarpPointId >= 0 && mAIData.mUnk11C >= 2) {
+            mAIData.mPick.fn_8011CD84(this, 1);
+        } else if (mAIData.mPick.mWarpPointId >= 0 && mAIData.mPick.mState >= 2) {
             if (info.mUnk44 == 1) {
-                fn_8011CD84(&mAIData.mUnk11C, this, 4);
+                mAIData.mPick.fn_8011CD84(this, 4);
             } else {
-                fn_8011CD84(&mAIData.mUnk11C, this, 1);
+                mAIData.mPick.fn_8011CD84(this, 1);
             }
         }
     }
@@ -150,11 +144,11 @@ void SpecialEnemyBase::fn_805A4258() {
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == 2) {
-        if (mUnk1400.size() >= 2 && fn_8017B3C0(this)) {
-            fn_8017B434(this);
+        if (mUnk1400.size() >= 2 && fn_8017B3C0()) {
+            fn_8017B434();
         }
     } else if (mCtrlMode == 7) {
-        fn_80126214(&mPointMove);
+        mPointMove.fn_80126214();
         atn::Vector3 move = mPointMove.mUnk58;
         power = move.fn_8000D3A4();
         if (power > 0.0001f) {
@@ -162,15 +156,15 @@ void SpecialEnemyBase::fn_805A4258() {
         } else {
             rotation = mRotation;
         }
-        if ((mAIData.mUnk13C & 1u) == 1) {
+        if ((mAIData.mPick.mFlags & 1u) == 1) {
             speed *= 0.3f;
         }
         if (mUnk1400.size() >= 2 && IsUnkH()) {
             if (mPointMove.mUnk2C != 0) {
-                fn_8017B434(this);
-            } else if (!fn_8017B3C0(this)) {
+                fn_8017B434();
+            } else if (!fn_8017B3C0()) {
                 fn_80171DB0();
-                fn_8017BC4C(this);
+                fn_8017BC4C();
             }
         }
     } else if (mCtrlMode == 6) {

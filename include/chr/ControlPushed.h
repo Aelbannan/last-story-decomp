@@ -9,7 +9,15 @@ namespace chr {
 // Vtable 0x80781E60.
 class ControlPushedDown : public ControlBase {
 public:
+    ControlPushedDown(CharaTask* owner, const atn::Vector3& direction, int a, int b, int c);  // 0x801C48B4
     virtual int VFunc01();  // slot 1, 0x801C4F54
+
+private:
+    unsigned char mPad08[0x24];
+    int mUnk2C;  // +0x2C, constructor argument b
+    int mUnk30;  // +0x30, constructor argument a
+    int mUnk34;  // +0x34, constructor argument c
+    int mUnk38;  // +0x38
 };
 
 // Vtable 0x80781DE8.

@@ -4,11 +4,48 @@
 
 #include "CharaPointMove.h"
 
+class BattleCharaTask;
 class CharaTask;
+class GimmickCommon;
+struct SkillPack;
+
+// What a character does around an item that is lying on the ground, sizeof 0x24. The name follows the option "pick="
+// that sets it (0x800EBF1C); the area and radius names are the debug labels the menu code gives these fields.
+struct CharaPickData {
+    CharaPickData()
+        : mState(0),
+          mFirstState(0),
+          mUnk02(0),
+          mUnk04(0),
+          mUnk06(0),
+          mWarpPointId(0),
+          mSafeAreaId(0),
+          mUnsafeAreaId(0),
+          mDetectRadius(0.0f),
+          mWarnRadius(0.0f),
+          mSightRadius(0.0f),
+          mFlags(0) {}
+
+    void fn_8011CD84(BattleCharaTask* chara, int state);  // starts a state
+    bool fn_8011D1FC() const;
+    bool fn_8011D21C() const;  // is it in state 1, or in none
+
+    signed char mState;       // +0x00, 0 to 6
+    signed char mFirstState;  // +0x01, the state that was set by state 0
+    short mUnk02;             // +0x02
+    short mUnk04;             // +0x04
+    short mUnk06;             // +0x06, counts the times that state 4 has started
+    int mWarpPointId;         // +0x08
+    int mSafeAreaId;          // +0x0C
+    int mUnsafeAreaId;        // +0x10
+    float mDetectRadius;      // +0x14
+    float mWarnRadius;        // +0x18
+    float mSightRadius;       // +0x1C
+    unsigned int mFlags;      // +0x20
+};
 
 // sizeof 0x2BC (CharaTask +0xC58 up to +0xF14), constructor 0x8011BD14.
-// The class name is in LastWorld_tools.rso with CharaTask::GetAIData(). The area
-// and radius names are the debug labels the menu code gives these fields.
+// The class name is in LastWorld_tools.rso with CharaTask::GetAIData().
 class CharaAIData {
 public:
     CharaAIData();
@@ -21,6 +58,37 @@ public:
         }
         return result;
     }
+    void fn_8011BE54();        // clears the tables from +0x140
+    void fn_8011BEB8(int a);   // no action and no destination; a also drops the gimmick
+    atn::Vector3 fn_8011BF3C(int a) const;  // position of the gimmick or the target, (0, 0, 0) without one
+    void fn_8011BF94();        // drops everything
+    void fn_8011C044(int action);
+
+    // Starts an action: the first one is common to all, the others are the commands of the AI script (0x8001AEDC).
+    void fn_8011C074(CharaTask* chara, int action);
+    void fn_8011C2D4(CharaTask* chara, int time);                  // action 0
+    void fn_8011C314(CharaTask* chara, int no);                    // action 1, goes to a point of GameScene::mUnk98
+    void fn_8011C378(CharaTask* chara, int no);                    // action 2, goes to a point of GameScene::mUnkAC
+    void fn_8011C3F4(CharaTask* chara, CharaTask* target, float distance);  // action 3, goes to a character
+    void fn_8011C46C(CharaTask* chara, int time);                  // action 4
+    void fn_8011C4AC(CharaTask* chara);                            // action 5, or 7 with skill pack 3
+    void fn_8011C610(CharaTask* chara, int a);                     // action 6
+    void fn_8011C650(CharaTask* chara, unsigned int no, CharaTask* target);  // action 7, uses a skill pack
+    void fn_8011C6C4(CharaTask* chara, int pointId, float distance);  // action 8, a point of GameScene::mPoints
+    void fn_8011C7C0(CharaTask* chara, CharaTask* target, float distance);  // action 9
+    void fn_8011C850(CharaTask* chara);                            // action 15, about the nearest SkillEffect
+    void fn_8011C8E4(CharaTask* chara);                            // action 10
+    void fn_8011C8EC(CharaTask* chara, int a);                     // action 11
+    void fn_8011C92C(CharaTask* chara, int a, float distance);     // action 12
+    void fn_8011C97C(CharaTask* chara, CharaTask* target, float distance);  // action 13, goes to a character
+    void fn_8011C9F8(CharaTask* chara);                            // action 14
+    void fn_8011CA00(CharaTask* chara);                            // action 16
+    void fn_8011CA08(CharaTask* chara, CharaTask* target, float distance);  // action 17
+    void fn_8011CA5C(CharaTask* chara, CharaTask* target, float distance, float a);  // action 18
+    void fn_8011CAE4(CharaTask* chara, float distance);            // action 19, back to the start point
+    void fn_8011CC30(CharaTask* chara, int motion, int a);         // action 20, one motion
+    void fn_8011CCA0(CharaTask* chara, int motion0, int motion1, int a);               // action 21, two motions
+    void fn_8011CD1C(CharaTask* chara, int motion0, int motion1, int motion2, int a);  // action 22, three motions
 
     int mUnk00;                  // +0x00
     int mUnk04;                  // +0x04
@@ -33,36 +101,31 @@ public:
     CharaTask* mTarget;          // +0xC4
     CharaTask* mPrevTarget;      // +0xC8, previous mTarget
     CharaTask* mUnkCC;           // +0xCC, its position is read
-    int mUnkD0;                  // +0xD0, pointer or int; +0x00 of it is read
+    GimmickCommon* mUnkD0;       // +0xD0, found by its id in the list of GimmickManager (0x80017EB0)
     int mUnkD4;                  // +0xD4
-    int mUnkD8;                  // +0xD8
-    int mUnkDC;                  // +0xDC
-    unsigned short mUnkE0;       // +0xE0, bit flags
-    short mUnkE2;                // +0xE2
+    unsigned int mUnkD8;         // +0xD8, bit flags
+    SkillPack* mUnkDC;           // +0xDC, element of CharaStatus::mUnk2CC
+    unsigned short mUnkE0_8000 : 1;  // +0xE0
+    unsigned short mUnkE0_4000 : 1;  // the action has failed or is over
+    unsigned short mUnkE0_2000 : 1;  // last argument of the actions 20 to 22
+    unsigned short mUnkE0_1000 : 1;
+    unsigned short mUnkE0_0800 : 1;
+    unsigned short mUnkE0_0400 : 1;
+    unsigned short mUnkE0_Rest : 10;  // not touched by the constructor
+    short mUnkE2;                // +0xE2, action
     short mUnkE4;                // +0xE4, previous mUnkE2
     short mUnkE6;                // +0xE6
     int mUnkE8;                  // +0xE8
-    int mUnkEC;                  // +0xEC
-    int mUnkF0[2];               // +0xF0, zeroed as one 8-byte block; element type unknown
-    atn::Vector3 mUnkF8;         // +0xF8, a position (0x8030F864)
+    int mUnkEC;                  // +0xEC, number of motions in mUnkF0
+    short mUnkF0[4];             // +0xF0, ids of motions, -1 for none
+    atn::Vector3 mUnkF8;         // +0xF8, position to go to
     int mUnk104;                 // +0x104, never written by the constructor; type unknown
-    float mUnk108;               // +0x108
-    int mUnk10C;                 // +0x10C
+    float mUnk108;               // +0x108, distance
+    CharaTask* mUnk10C;          // +0x10C
     int mUnk110;                 // +0x110
     int mUnk114;                 // +0x114
     int mUnk118;                 // +0x118
-    signed char mUnk11C;         // +0x11C
-    signed char mUnk11D;         // +0x11D
-    short mUnk11E;               // +0x11E
-    short mUnk120;               // +0x120
-    short mUnk122;               // +0x122
-    int mWarpPointId;            // +0x124
-    int mSafeAreaId;             // +0x128
-    int mUnsafeAreaId;           // +0x12C
-    float mDetectRadius;         // +0x130
-    float mWarnRadius;           // +0x134
-    float mSightRadius;          // +0x138
-    int mUnk13C;                 // +0x13C
+    CharaPickData mPick;         // +0x11C
     float mUnk140[24];           // +0x140, zeroed as one 0x60-byte block, indexed floats
     int mUnk1A0[4];              // +0x1A0
     int mUnk1B0[64];             // +0x1B0, zeroed as one 0x100-byte block; element type unknown

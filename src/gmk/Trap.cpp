@@ -8,7 +8,6 @@
 #include "db/MapTable.h"
 
 extern "C" int fn_8012476C(ConfigKeyInput* input, int action);
-extern "C" void fn_8016A814(CharaTask* chara, float damageRate);
 
 namespace gmk {
 
@@ -136,7 +135,7 @@ int Trap::ScriptTrigger(ScriptParam* param) {
     case 2:
         mPlayer = PlayerManager::instance_->GetHead();
         if (mPlayer != 0) {
-            fn_8016A814(mPlayer, mDamageRate);
+            mPlayer->fn_8016A814(mDamageRate);
         }
         mModel.SetMotion(0, 0, 0.0f, 0, 0, 0.1f, 1);
         mModel.mMotionSets[0].mSpeed = 1.0f;

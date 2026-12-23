@@ -1,6 +1,7 @@
 #ifndef AIMANAGER_H
 #define AIMANAGER_H
 
+#include "GameScene.h"
 #include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/Task.h"
@@ -43,9 +44,17 @@ public:
     // Returns the instance; a call to it is visible in the load order of 0x80254F6C.
     static AIManager* Instance();
 
+    // Position in front of the point no of GameScene::mUnkAC (0x80128744); b is the edge of the point,
+    // or 0 to look for the first one. position and a may be 0.
+    int fn_80019E88(atn::Vector3* position, int* a, int no, const GameScene::UnkB4* b);
     // Looks for a point of the scene around a position; returns its number, 0 or less without one. Name unknown.
     int fn_80018D5C(const atn::Vector3& position, int a, float rotationY, float angle, float minLength, float maxLength,
                     int b, int c, int d, unsigned int colliMask, int e);
+
+    // Is there no SkillEffect that acts on the character (0x80018BAC)?
+    int fn_80018BAC(const CharaTask* chara);
+    // Nearest SkillEffect that acts on the character: its position and its radius. 0 without one.
+    int fn_80018240(const CharaTask* chara, atn::Vector3* position, float* radius);
 
 private:
     int mUnk48;                             // +0x48

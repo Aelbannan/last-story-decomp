@@ -32,9 +32,7 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80105BD8(BattleTask* battle, atn::Model* model);
 float fn_8010CB2C(BattleTask* battle, const CharaTask* chara, float a);
-void fn_80126214(CharaPointMove* pointMove);
 void fn_801603CC(CharaTask* chara, int a, float b);
 void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
                  const atn::Vector3& position, const atn::Vector3& rotation, float scale,
@@ -231,7 +229,7 @@ bool Em001Necromancer::Query() {
             mUnk159C.LoadRequest(effectName.c_str());
         }
     } else if (mUnk15A8 == 1) {
-        if (!fn_8013655C() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1578.IsLoading() &&
+        if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1578.IsLoading() &&
             !mUnk1590.IsLoading() && !mUnk159C.IsLoading() && mUnk15BC->IsQueriedTask()) {
             mUnk15BC->SetTaskPause(0);
             mUnk15BC->FreezeTask();
@@ -271,7 +269,7 @@ void Em001Necromancer::LoopExecute() {
                 if (mUnk1434 > 0) {
                     mUnk1434--;
                     if (mUnk1434 == 40) {
-                        fn_80105BD8(BattleTask::instance_, &mModel);
+                        BattleTask::instance_->fn_80105BD8(&mModel);
                     }
                 } else {
                     SetDead();
@@ -342,11 +340,11 @@ void Em001Necromancer::LoopExecute() {
         }
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
 }
 
 void Em001Necromancer::Draw() {
-    fn_80149A30();
+    DrawRegister();
     if (mUnk15BC->IsFreezeTask()) {
         mUnk15BC->SetTimer(0.0f);
     }
@@ -373,7 +371,7 @@ void Em001Necromancer::Damaged(AttackInfo& info, int a) {
     if (mUnk15AC != 0 || (mActionMode >= 9 && mActionMode <= 12)) {
         info.mUnk90 = 0;
         info.mUnk84 = 0;
-        info.mUnk64.mUnk04 = 0;
+        info.mUnk64.mAmount = 0;
         info.mUnk8C = 0;
         return;
     }
@@ -422,7 +420,7 @@ void Em001Necromancer::fn_80245F14() {
     atn::Vector3 target = mUnk1510->mPosition;
     float distance = (target - mPosition).fn_8000D3A4();
     if (mCtrlMode == 7) {
-        fn_80126214(&mPointMove);
+        mPointMove.fn_80126214();
         atn::Vector3 move = mPointMove.mUnk58;
         speed = move.fn_8000D3A4();
         if (speed > 0.0001f) {
@@ -572,12 +570,12 @@ void Em001Necromancer::fn_80246C30(int a) {
             if (chara->GetUnk12A4_02()) {
                 chara->mUnk12A4_02 = 0;
             }
-            chara->mStatus.fn_8012D8B8();
+            chara->mStatus.ResetHpMp();
             chara->mActionMode = 0;
             chara->fn_8015495C(0, 1, 1, 1);
             chara->mPosition = mPosition;
             chara->mRotation = mRotation;
-            chara->fn_80145334();
+            chara->Update();
             chara->mAIData.mUnkC0 = 1;
             chara->mUnk150C = this;
             chara->fn_80246C30(0);
@@ -669,13 +667,13 @@ void Em001Necromancer::fn_80247258() {
             if (chara->GetUnk12A4_02()) {
                 chara->mUnk12A4_02 = 0;
             }
-            chara->mStatus.fn_8012D8B8();
+            chara->mStatus.ResetHpMp();
             chara->mStatus.mUnk224 = 0;
             chara->mActionMode = 0;
             chara->fn_8015495C(0, 1, 1, 1);
             chara->mPosition = position;
             chara->mRotation = rotation;
-            chara->fn_80145334();
+            chara->Update();
             chara->mAIData.mUnkC0 = 1;
             chara->StartAppear(position, rotation);
             fn_80232B7C(0, 0);
@@ -690,6 +688,6 @@ void Em001Necromancer::fn_80247258() {
         wchar_t text[32];
         const CharaIdTable* firstTable = first->mUnk60;
         atn::swprintf(text, lbl_8087F1E4->GetText(73), mUnk60->mName, firstTable->mName);
-        BattleTask::instance_->fn_80109828((const char*)text);
+        BattleTask::instance_->fn_80109828(text);
     }
 }

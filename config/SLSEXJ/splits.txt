@@ -402,7 +402,7 @@ unk/unk_800E0B90.cpp:
 	.bss        start:0x807C7810 end:0x807C7828
 	.sdata      start:0x8087D960 end:0x8087D968
 
-unk/unk_800E2A24.cpp:
+AttackInfo.cpp:
 	.text       start:0x800E2A24 end:0x800E2AF8
 	.sdata2     start:0x808812D0 end:0x808812D8
 
@@ -455,8 +455,8 @@ unk/unk_8011770C.cpp:
 	.text       start:0x8011770C end:0x8011BB7C
 	.sdata2     start:0x80881748 end:0x80881798
 
-unk/unk_8011BD14.cpp:
-	.text       start:0x8011BD14 end:0x8011D1FC
+CharaAIData.cpp:
+	.text       start:0x8011BD14 end:0x8011D24C
 	.sdata2     start:0x80881798 end:0x808817C0
 
 unk/unk_8011D24C.cpp:
@@ -476,18 +476,18 @@ unk/unk_801222D4.cpp:
 	.data       start:0x8077A228 end:0x8077A678
 	.sdata2     start:0x80881818 end:0x80881858
 
-unk/unk_80125320.cpp:
+CharaPointMove.cpp:
 	.text       start:0x80125320 end:0x80129144
 	.rodata     start:0x807371F8 end:0x80737200
 	.data       start:0x8077A678 end:0x8077A6B8
 	.sdata2     start:0x80881858 end:0x808818A8
 
-unk/unk_8012980C.cpp:
+CharaSightControl.cpp:
 	.text       start:0x8012980C end:0x8012AE50
 	.rodata     start:0x80737200 end:0x80737258
 	.sdata2     start:0x808818A8 end:0x80881900
 
-unk/unk_8012AE50.cpp:
+CharaStatus.cpp:
 	.text       start:0x8012AE50 end:0x80135284
 	.rodata     start:0x80737258 end:0x80737390
 	.data       start:0x8077A6B8 end:0x8077A720
@@ -2544,7 +2544,7 @@ ShopUpGrade.cpp:
 	.data       start:0x80796A20 end:0x80796AF0
 	.sdata2     start:0x80888150 end:0x80888178
 
-unk/unk_80598878.cpp:
+SkillEffect.cpp:
 	.text       start:0x80598878 end:0x8059AB9C
 	.data       start:0x80796AF0 end:0x80796B28
 	.sdata2     start:0x80888178 end:0x808881C0

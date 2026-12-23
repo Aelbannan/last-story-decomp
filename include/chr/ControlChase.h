@@ -68,17 +68,26 @@ private:
 // Vtable 0x8077F778.
 class ControlChaseAssist : public ControlBase {
 public:
+    ControlChaseAssist(CharaTask* owner);  // 0x801A880C
     virtual ~ControlChaseAssist();  // slot 0, 0x801AAAE4
     virtual int VFunc01();  // slot 1, 0x801A8880
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A8E68
+
+private:
+    bool mUnk08;  // +0x08
+    int mUnk0C;   // +0x0C
 };
 
 // Vtable 0x8077F700.
 class ControlChaseFollow : public ControlBase {
 public:
+    ControlChaseFollow(CharaTask* owner);  // 0x801A90BC
     virtual ~ControlChaseFollow();  // slot 0, 0x801AAB24
     virtual int VFunc01();  // slot 1, 0x801A90E4
     virtual bool VFunc13() { return true; }  // slot 13, 0x801AA95C
+
+private:
+    int mUnk08;  // +0x08, not set by the constructor
 };
 
 }  // namespace chr

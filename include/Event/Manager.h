@@ -10,6 +10,8 @@
 #include "atn/Vector3.h"
 #include "atn/Vector4.h"
 
+class GameScene;
+
 namespace Event {
 
 class Sequence;
@@ -63,7 +65,9 @@ public:
     int mSkip;                       // +0x00C4: set while the event is skipped
     Camera mCameras[4];              // +0x00C8
     int mActiveCamera;               // +0x1A38
-    unsigned char mUnk1A3C[0x334];   // +0x1A3C
+    unsigned char mUnk1A3C[0x30];    // +0x1A3C
+    GameScene* mScene;               // +0x1A6C: 0x801253CC
+    unsigned char mUnk1A70[0x300];   // +0x1A70
     ColorMatrixParam mColorMatrix;   // +0x1D70
     unsigned char mUnk1DC0[0xF0];    // +0x1DC0
     int mUnk1EB0;                    // +0x1EB0

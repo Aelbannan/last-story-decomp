@@ -40,6 +40,6 @@ void QuadrupedTask::fn_80568EE4(float* speed, atn::Vector3* rotation) {
         mAIData.mUnkBC--;
     }
     if (mAIData.mUnkBC <= 0) {
-        mAIData.mUnkE0 |= 0x4000;
+        mAIData.mUnkE0_4000 = 1;
     }
 }

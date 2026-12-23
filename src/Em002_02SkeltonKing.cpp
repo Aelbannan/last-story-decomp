@@ -54,12 +54,12 @@ void Em002_02SkeltonKing::LoopExecute() {
     switch (mActionMode) {
     case 6:
         fn_80249394();
-        fn_80145334();
+        Update();
         fn_8014C540();
         break;
     case 7:
         fn_80249588();
-        fn_80145334();
+        Update();
         fn_8014C540();
         break;
     default: {
@@ -76,7 +76,7 @@ void Em002_02SkeltonKing::LoopExecute() {
                         fn_80170A20(mUnk14FC, -1.0f, 0);
                         mUnk1504 = 0;
                         mUnk1500 = 0;
-                        fn_80145334();
+                        Update();
                         fn_8014C540();
                         update = false;
                     }
@@ -120,7 +120,7 @@ void Em002_02SkeltonKing::fn_80249394() {
             mModel.SetMotionSpeed(0, 1.0f);
         } else {
             mUnk1504++;
-            fn_80139560();
+            ControlAction();
         }
     } else {
         if (mUnk1504 >= 300) {

@@ -5,8 +5,13 @@
 #include "GimmickCommon.h"
 #include "GimmickManager.h"
 #include "MP/Manager2.h"
+#include "atn/Csv.h"
+#include "atn/StringUtil.h"
 #include "chr/ControlBase.h"
 #include "db/CharaParam.h"
+
+#include <boost/tokenizer.hpp>
+#include <stdlib.h>
 
 extern "C" int fn_8021446C(int a);
 
@@ -57,7 +62,7 @@ BattleCharaTask::~BattleCharaTask() {
 
 bool BattleCharaTask::Query() {
     bool result = true;
-    if (fn_8013655C()) {
+    if (IsLoading()) {
         result = false;
     }
     if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
@@ -113,6 +118,36 @@ void BattleCharaTask::SetDead() {
         GameTask::instance_->fn_80375184();
     }
     mNextAction.mUnk00 = 0;
+}
+
+void BattleCharaTask::AnalyzePointUserData(const char* data, const GameScene* scene) {
+    CharaTask::AnalyzePointUserData(data, scene);
+
+    typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
+    std::string text(data);
+    Tokenizer tokens(text, boost::char_separator<char>(";"));
+    for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); ++it) {
+        if (strncmp(it->c_str(), "pick=", 5) == 0) {
+            std::string option(it->c_str());
+            atn::Csv csv(option.c_str() + 5, option.length());
+            mAIData.mPick.mState = 2;
+            mAIData.mPick.mDetectRadius = atn::atof(csv.GetNextCell());
+            mAIData.mPick.mWarnRadius = atn::atof(csv.GetNextCell());
+            mAIData.mPick.mWarpPointId = atoi(csv.GetNextCell());
+            mAIData.mPick.mSafeAreaId = atoi(csv.GetNextCell());
+            mAIData.mPick.mSightRadius = atn::atof(csv.GetNextCell());
+            mAIData.mPick.mUnsafeAreaId = atoi(csv.GetNextCell());
+            SetUnk14A8_04(0);
+        } else if (strncmp(it->c_str(), "magicPointId=", 13) == 0) {
+            std::string option(it->c_str());
+            atn::Csv csv(option.c_str() + 13, option.length());
+            mUnk1464 = scene->FindPoint(atoi(csv.GetNextCell()));
+        } else if (strncmp(it->c_str(), "movePointType=", 14) == 0) {
+            std::string option(it->c_str());
+            atn::Csv csv(option.c_str() + 14, option.length());
+            mPointMove.SetUnkA0(atoi(csv.GetNextCell()));
+        }
+    }
 }
 
 bool BattleCharaTask::vfunc55() {

@@ -19,12 +19,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-extern "C" {
-void fn_80128930(CharaPointMove* pointMove, const CharaTask* target, const atn::Vector3* position, int a);
-void fn_801255C8(CharaPointMove* pointMove);
-void fn_80126214(CharaPointMove* pointMove);
-}
-
 Em312DarkServant::Em312DarkServant(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mUnk14D4(0), mUnk14D8(1), mUnk14DC(0), mUnk14E0(0), mMoveRadius(50.0f),
       mAttackLength(40.0f), mBreathIntervalInit(900), mBreathInterval(1200), mAttackCountMax(3), mDamageCountMax(3) {
@@ -70,7 +64,7 @@ Em312DarkServant::Em312DarkServant(atn::Task* parent, const gs::NpcSetPoint* poi
 Em312DarkServant::~Em312DarkServant() {}
 
 bool Em312DarkServant::Query() {
-    if (fn_8013655C()) {
+    if (IsLoading()) {
         return false;
     }
     if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
@@ -149,13 +143,13 @@ void Em312DarkServant::LoopExecute() {
     }
     fn_8014C540();
     if ((mFlags & 1) != 1 && !mUnk12A4_02) {
-        fn_80145334();
+        Update();
     }
 }
 
 void Em312DarkServant::Draw() {
     if (mUnk14D8 != 0) {
-        fn_80149A30();
+        DrawRegister();
     }
 }
 
@@ -216,7 +210,7 @@ void Em312DarkServant::fn_8030E4AC() {
 void Em312DarkServant::fn_8030E530() {
     mUnk14E0 = 0;
     if ((mStatus.mUnk0C & 0x4000) == 0x4000) {
-        mStatus.fn_8012F440(0x4000, 0, 1, 0, 0, 0, 1);
+        mStatus.SetConditionChange(0x4000, 0, 1, 0, 0, 0, 1);
     }
     if (mUnk14D8 != 0 && IsUnkJ()) {
         mUnk14A8_04 = 1;
@@ -266,8 +260,8 @@ void Em312DarkServant::SetActionMode(int mode) {
             mUnk14CC_40 = 1;
             break;
         case 8:
-            fn_80128930(&mAIData.mPointMove, mAIData.mTarget, &mPosition, 0);
-            fn_801255C8(&mAIData.mPointMove);
+            mAIData.mPointMove.fn_80128930(mAIData.mTarget, mPosition, 0);
+            mAIData.mPointMove.fn_801255C8();
             mUnk14CC_40 = 1;
             break;
         case 9:
@@ -514,11 +508,11 @@ void Em312DarkServant::vfunc64() {
                         moveRate = 3.0f;
                     } else {
                         mActionState = 1;
-                        fn_80128930(&mAIData.mPointMove, mUnk14D4, &mPosition, 0);
-                        fn_801255C8(&mAIData.mPointMove);
+                        mAIData.mPointMove.fn_80128930(mUnk14D4, mPosition, 0);
+                        mAIData.mPointMove.fn_801255C8();
                     }
                 } else if (mActionState == 1) {
-                    fn_80126214(&mAIData.mPointMove);
+                    mAIData.mPointMove.fn_80126214();
                     atn::Vector3 move(mAIData.mPointMove.GetUnk58());
                     if (move.GetSquareLength() > 0.0f) {
                         distance = move.fn_8000D3A4();
@@ -538,7 +532,7 @@ void Em312DarkServant::vfunc64() {
                 break;
             }
             case 8: {
-                fn_80126214(&mAIData.mPointMove);
+                mAIData.mPointMove.fn_80126214();
                 atn::Vector3 move(mAIData.mPointMove.GetUnk58());
                 distance = move.fn_8000D3A4();
                 if (distance > 0.0001f) {

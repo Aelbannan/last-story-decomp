@@ -15,10 +15,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80105BD8(BattleTask* battle, atn::Model* model);
-void fn_801092C8(BattleTask* battle, int message, CharaTask* chara, int a, int b);
-void fn_80126214(CharaPointMove* pointMove);
-void fn_80170F20(CharaTask* chara, const atn::Vector3* position, int a, float b, float c);
 void fn_8017547C(CharaTask* chara, CharaTask* target);
 void fn_80175A38(CharaTask* chara);
 }
@@ -70,7 +66,7 @@ Em002_01BlackSkelton::Em002_01BlackSkelton(atn::Task* parent, int charaId)
 Em002_01BlackSkelton::~Em002_01BlackSkelton() {}
 
 bool Em002_01BlackSkelton::Query() {
-    if (!fn_8013655C() && !mUnk14D0.IsLoading()) {
+    if (!IsLoading() && !mUnk14D0.IsLoading()) {
         StartWait();
         mUnk14A8_04 = 0;
         mUnk14BC.clear();
@@ -138,7 +134,7 @@ void Em002_01BlackSkelton::LoopExecute() {
                 if (mUnk1434 > 0) {
                     mUnk1434--;
                     if (mUnk1434 == 15) {
-                        fn_80105BD8(BattleTask::instance_, &mModel);
+                        BattleTask::instance_->fn_80105BD8(&mModel);
                         StopModelEfp(1);
                     }
                 } else {
@@ -164,12 +160,12 @@ void Em002_01BlackSkelton::LoopExecute() {
             ++it;
         }
     }
-    fn_80145334();
+    Update();
 }
 
 void Em002_01BlackSkelton::Draw() {
     if (mActionMode != 0) {
-        fn_80149A30();
+        DrawRegister();
     }
 }
 
@@ -271,14 +267,14 @@ void Em002_01BlackSkelton::fn_80247FB0() {
                 atn::Vector3 position(0.0f, 0.0f, 5.0f);
                 RotateY(position, mUnk14C8->mRotation.y);
                 position += mUnk14C8->mPosition;
-                fn_80170F20(this, &position, 0, -1.0f * mUnk14C8->mRotation.y, -1.0f);
+                fn_80170F20(position, 0, -1.0f * mUnk14C8->mRotation.y, -1.0f);
             } else {
                 fn_80248A4C(0);
             }
         }
     } else if (mUnk14B0 == 1) {
         atn::Vector3 rotation = mRotation;
-        fn_80126214(&mPointMove);
+        mPointMove.fn_80126214();
         atn::Vector3 velocity = mPointMove.mUnk58;
         float speed = velocity.fn_8000D3A4();
         if (speed > 1.0f) {
@@ -308,7 +304,7 @@ void Em002_01BlackSkelton::fn_8024845C() {
         mRotation = GetRotation(move.GetNormalize());
         mRotation.y += M_PI;
     } else {
-        mUnkF54->mStatus.fn_8012D8B8();
+        mUnkF54->mStatus.ResetHpMp();
         switch (db::GetPlayerTypeFromCharaId(mUnkF54->mCharaId)) {
         case 2:
             GameTask::instance_->SetLocalFlag(30, 1);
@@ -338,13 +334,13 @@ void Em002_01BlackSkelton::fn_80248854(PlayerTask* chara, GimmickCommon* gimmick
     mColliCapsule.SetFlags(1);
     mUnk12A6_80 = 0;
     mUnk12A4_02 = 0;
-    mStatus.fn_8012D8B8();
+    mStatus.ResetHpMp();
     atn::Vector3 offset(0.0f, 0.0f, 12.0f);
     RotateY(offset, chara->mRotation.y);
     mRotation = chara->mRotation;
     mRotation.y += M_PI;
     mPosition = chara->mPosition + offset;
-    fn_80145334();
+    Update();
     gmk::ScriptParam param(3);
     mUnk14C8->ScriptTrigger(&param);
     mModel.mUnk34C = 1;
@@ -363,7 +359,7 @@ void Em002_01BlackSkelton::fn_80248A4C(int damaged) {
     mUnkFC0 = 0;
     mUnk1434 = 30;
     if (damaged && GameTask::instance_ != 0 && GameTask::instance_->fn_80375184()) {
-        fn_801092C8(BattleTask::instance_, 6, this, 0, 0);
+        BattleTask::instance_->fn_801092C8(6, this, 0, 0);
     }
     if (mUnkF54 != 0) {
         fn_80175A38(this);

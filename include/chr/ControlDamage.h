@@ -9,6 +9,7 @@ namespace chr {
 // Vtable 0x80780080.
 class ControlDamage : public ControlBase {
 public:
+    ControlDamage(CharaTask* owner, const atn::Vector3& direction, int a);  // 0x801AC434
     virtual int VFunc01();  // slot 1, 0x801ACA74
 
 private:

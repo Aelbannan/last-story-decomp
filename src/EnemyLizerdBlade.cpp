@@ -16,7 +16,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 Event::String fn_8006AF38(const char* a, const Event::String& b);  // operator+
-bool fn_8011D21C(const signed char* order);
 }
 
 static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
@@ -85,18 +84,18 @@ void EnemyLizerdBlade::LoopExecute() {
     switch (mActionMode) {
     case 6:
         fn_80334460();
-        fn_80145334();
+        Update();
         fn_8014C540();
         break;
     case 7:
         fn_80333D68();
-        fn_80145334();
+        Update();
         fn_8014C540();
         break;
     default:
         if (IsUnkD() && mCtrlMode == 2) {
             bool active = false;
-            if (mAIData.mUnkC0 != 0 && fn_8011D21C(&mAIData.mUnk11C) && mAIData.mTarget != 0 &&
+            if (mAIData.mUnkC0 != 0 && mAIData.mPick.fn_8011D21C() && mAIData.mTarget != 0 &&
                 mAIData.mTarget->mAIData.mUnkC0 != 0) {
                 active = true;
             }
@@ -113,7 +112,7 @@ void EnemyLizerdBlade::LoopExecute() {
         if (mActionMode < 6) {
             fn_800E2FE0();
         } else {
-            fn_80145334();
+            Update();
             fn_8014C540();
         }
         break;

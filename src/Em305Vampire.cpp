@@ -24,9 +24,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 void fn_800CB6E4(atn::SoundHandle* sound, const atn::Vector3& position);    // moves the sound
-void fn_80126214(CharaPointMove* pointMove);                                // finds the next direction
-float fn_8012DB04(const CharaStatus* status);                               // factor of the speed
-atn::Vector3 fn_801781B0(const CharaTask* chara);                           // middle of the collision capsule
 void fn_804DA490(MP::Manager2* manager, int no);                            // plays a track of the music
 void fn_804DA4A4(MP::Manager2* manager, int a);
 // Finds what a sphere that moves from position by velocity hits first.
@@ -162,7 +159,7 @@ Em305Vampire::~Em305Vampire() {
 bool Em305Vampire::Query() {
     if (!mUnk1564.IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1570.IsLoading() &&
         !mUnk157C.IsLoading() && !mUnk1588.IsLoading() && !mUnk1594.IsLoading() &&
-        !mUnk14D4.IsLoading() && !fn_8013655C()) {
+        !mUnk14D4.IsLoading() && !IsLoading()) {
         fn_802EC38C();
         if (mUnk14D4.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
             atn::Csv csv((const char*)mUnk14D4.GetBuffer(), mUnk14D4.GetSize());
@@ -308,7 +305,7 @@ void Em305Vampire::LoopExecute() {
     }
     mUnk14FC++;
     fn_8014C540();
-    fn_80145334();
+    Update();
 }
 
 void Em305Vampire::Draw() {
@@ -319,7 +316,7 @@ void Em305Vampire::Draw() {
         mModel.mUnk040 = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
         mModel.fn_8009373C("op_02_cloud", 1);
     }
-    fn_80149A30();
+    DrawRegister();
 }
 
 void Em305Vampire::Damaged(AttackInfo& info, int a) {
@@ -327,7 +324,7 @@ void Em305Vampire::Damaged(AttackInfo& info, int a) {
         fn_80151448(info);
         DamagedSub(info);
     } else if (mUnk1524 <= 0 && info.mSkill->mId != 308) {
-        info.mUnk64.mUnk04 = 0;
+        info.mUnk64.mAmount = 0;
         info.mUnk88 = info.mSkill->mUnkC4;
         info.mUnk84 = 1;
         info.mUnk90 = 1;
@@ -409,7 +406,7 @@ void Em305Vampire::fn_802EA490() {
     float speed = 1.0f;
     atn::Vector3 rotation(mRotation);
     if (mCtrlMode == 7) {
-        fn_80126214(&mPointMove);
+        mPointMove.fn_80126214();
         atn::Vector3 direction(mPointMove.mUnk58);
         if (GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0 && mPointMove.mUnk00 > 0 &&
             mPointMove.mUnk04 > 0) {
@@ -438,7 +435,7 @@ void Em305Vampire::fn_802EA490() {
             speed *= mUnk15D4;
         }
         if (mWeakenType != 0) {
-            speed *= fn_8012DB04(&mStatus);
+            speed *= mStatus.fn_8012DB04();
         }
     } else if (mCtrlMode == 6) {
         fn_8013A258();
@@ -743,7 +740,7 @@ void Em305Vampire::fn_802EC160() {
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     fn_80232B7C(this, 100);
     atn::EffectManager::instance_->PlayEfp(mUnk1594, &mModel, 1.0f);
-    BattleTask::GetInstance()->fn_80108F38(fn_801781B0(this), 0x80);
+    BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
 }
 
 void Em305Vampire::fn_802EC280() {

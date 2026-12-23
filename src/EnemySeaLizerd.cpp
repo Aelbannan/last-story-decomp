@@ -96,12 +96,12 @@ void EnemySeaLizerd::LoopExecute() {
             BattleTask* battle = BattleTask::instance_;
             battle->Explode(this, skill, battle->GetHitId(), position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         }
-        fn_80145334();
+        Update();
         fn_8014C540();
         break;
     case 7:
         fn_80354EE4();
-        fn_80145334();
+        Update();
         fn_8014C540();
         break;
     default:
@@ -124,7 +124,7 @@ void EnemySeaLizerd::LoopExecute() {
             }
             fn_800E2FE0();
         } else {
-            fn_80145334();
+            Update();
         }
         break;
     }

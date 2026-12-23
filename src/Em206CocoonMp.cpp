@@ -23,7 +23,7 @@
 #include "atn/Mindows.h"
 #include "atn/MindowsFolder.h"
 #include "atn/RenderConfig.h"
-#include "boost/tokenizer.h"
+#include <boost/tokenizer.hpp>
 #include "chr/ControlBase.h"
 #include "chr/ControlExtern.h"
 #include "db/Skill.h"
@@ -36,12 +36,11 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_8003EA3C(AttackInfo::Unk64* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
+void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3& position, float radius, unsigned int color, float a);
 void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color* a, const atn::Color* b,
                  const atn::Color* c);  // colours of a material
-float fn_8012DB04(const CharaStatus* status);  // speed of the motions
 void fn_8037D4C0(GameBgm* bgm, int number, int frames, int a, int b, float volume);
 void fn_804DA490(MP::Manager2* manager, int a);
 }
@@ -187,7 +186,7 @@ void Em206CocoonMp::StartCall() {
 }
 
 void Em206CocoonMp::ApplyRage() {
-    AttackInfo::Unk64 damage;
+    DamageResult damage;
     fn_8003EA3C(&damage, db::GetSkill(0x5C2), this, this, 0, lbl_807C6B90, 0, 0);
 }
 
@@ -301,7 +300,7 @@ Em206CocoonMp::Em206CocoonMp(atn::Task* parent, const gs::NpcSetPoint* point)
 }
 
 bool Em206CocoonMp::Query() {
-    if (!fn_8013655C() && !mUnk14D4.IsLoading() && !mUnk191C.IsLoading()) {
+    if (!IsLoading() && !mUnk14D4.IsLoading() && !mUnk191C.IsLoading()) {
         mStatus.mUnk18 |= 0xC1D1;
         mStatus.mUnk18 |= 0x1010000;
         mStatus.mUnk18 |= 0x208;
@@ -340,7 +339,7 @@ void Em206CocoonMp::LoopExecute() {
         vfunc63();
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
     fn_802BDA04();
 }
 
@@ -859,7 +858,7 @@ void Em206CocoonMp::fn_802BE0FC() {
 }
 
 void Em206CocoonMp::fn_802BE180() {
-    mModel.SetMotionSpeed(0, fn_8012DB04(&mStatus));
+    mModel.SetMotionSpeed(0, mStatus.fn_8012DB04());
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
     } else if (mModel.GetMotionFrame(0) >= 57.0f && mModel.GetMotionFrame(0) <= 65.0f) {
@@ -873,7 +872,7 @@ void Em206CocoonMp::fn_802BE180() {
 }
 
 void Em206CocoonMp::fn_802BE2A0() {
-    mModel.SetMotionSpeed(0, fn_8012DB04(&mStatus));
+    mModel.SetMotionSpeed(0, mStatus.fn_8012DB04());
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
     }
@@ -1096,7 +1095,7 @@ void Em206CocoonMp::fn_802BF5C0() {
 void Em206CocoonMp::fn_802C0058() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mStatus.ClearCondition(0x4000);
-        fn_80107A68(BattleTask::instance_, &mModel);
+        BattleTask::instance_->fn_80107A68(&mModel);
         if (mUnk14F4 > 1200) {
             StartJump();
         } else {

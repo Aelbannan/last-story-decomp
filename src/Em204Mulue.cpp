@@ -32,21 +32,16 @@ struct SkillOption;
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 // Calculates what a skill does to a character.
-int fn_8003EA3C(AttackInfo::Unk64* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
+int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                 unsigned int flags, const SkillOption* option, int, int);
 extern const SkillOption lbl_807C6B90;  // default options
 void fn_8004D124(atn::ColliList* list);  // collects the active objects again
 void fn_800CB6E4(atn::SoundHandle* handle, const atn::Vector3* position);
 // Shows the numbers of a hit.
-void fn_80108C10(BattleTask* battle, const AttackInfo::Unk64* result, const atn::Vector3* position,
-                 CharaTask* attacker, CharaTask* target, int, int);
 void fn_801426A4(CharaTask* chara, const atn::Vector3* rotation, float distance, float speed);
 void fn_801595BC(CharaTask* chara, const atn::Matrix3x4* point, int, int motion, int);  // is caught
 void fn_8015A46C(CharaTask* chara, const atn::Vector3* direction);  // is thrown
-void fn_8015AC48(CharaTask* chara, int);  // is released
-void fn_80166A54(CharaTask* chara);
 void fn_8016BEDC(CharaTask* chara, CharaTask* target, const atn::Vector3* offset);
-atn::Vector3 fn_801781B0(const CharaTask* chara);  // center of mColliCapsule
 void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
 // Static function of SpecialEnemyBase.
 }
@@ -158,7 +153,7 @@ inline void Em204Mulue::ResetAction() {
 
 inline void Em204Mulue::ReleaseTarget() {
     if (mUnk1644 != 0) {
-        fn_8015AC48(mUnk1644, -1);
+        mUnk1644->fn_8015AC48(-1);
         mUnk1644 = 0;
     }
 }
@@ -166,7 +161,7 @@ inline void Em204Mulue::ReleaseTarget() {
 // Ends the catch when the caught player is free again.
 inline void Em204Mulue::UpdateRelease() {
     if (mUnk1644 != 0 && mUnk1644->mUnk560 != 17 && mUnk1644->mCtrlMode == 6) {
-        fn_8015AC48(mUnk1644, -1);
+        mUnk1644->fn_8015AC48(-1);
         mUnk1644 = 0;
         mModel.ClearMotion(0, 0.0f);
         mUnk14C8 = 0;
@@ -305,7 +300,7 @@ Em204Mulue::Em204Mulue(atn::Task* parent, const gs::NpcSetPoint* point)
 Em204Mulue::~Em204Mulue() {}
 
 bool Em204Mulue::Query() {
-    if (!fn_8013655C() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk14FC.IsLoading() &&
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk14FC.IsLoading() &&
         !mUnk1508.IsLoading() && !mUnk1514.IsLoading() && !mUnk1520.IsLoading() && !mUnk152C.IsLoading() &&
         !mUnk1654.IsLoading() && !mUnk1844.IsLoading()) {
         mColliCapsule.ClearFlags(0x80000000);
@@ -420,7 +415,7 @@ void Em204Mulue::Move() {
             break;
     }
     fn_802A711C();
-    const atn::Vector3& colliCenter = fn_801781B0(this);
+    const atn::Vector3& colliCenter = fn_801781B0();
     atn::Vector3 center(colliCenter);
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
     Rotate(direction, 'y', mRotation.y);
@@ -554,7 +549,7 @@ void Em204Mulue::LoopExecute() {
                     memset(text, 0, sizeof(text));
                     const wchar_t* format = lbl_8087F1E4->GetText(119);
                     atn::swprintf(text, format, mUnk60->mName);
-                    BattleTask::instance_->fn_80109828((const char*)text);
+                    BattleTask::instance_->fn_80109828(text);
                 }
                 break;
             case 23:
@@ -595,7 +590,7 @@ void Em204Mulue::LoopExecute() {
     }
     mUnk15E4++;
     fn_8014C540();
-    fn_80145334();
+    Update();
     fn_802A7970();
     if (mActionMode == 11 || mActionMode == 12 || mActionMode == 13) {
         atn::Matrix3x4 matrix(*mModel.GetNodeMatrix("catchpoint"));
@@ -639,7 +634,7 @@ void Em204Mulue::Draw() {
         mUnk1604 = atn::Lerp(mUnk1604, color, 0.1f);
         mModel.fn_80092954("em204_koura")->SetUnk18(ToGXColor(mUnk1604));
     }
-    fn_80149A30();
+    DrawRegister();
 }
 
 void Em204Mulue::Damaged(AttackInfo& info, int a) {
@@ -662,17 +657,17 @@ void Em204Mulue::Damaged(AttackInfo& info, int a) {
 }
 
 void Em204Mulue::DamagedSub(AttackInfo& info) {
-    if (info.mUnk64.mUnk04 != 0) {
-        mUnk14D0 += info.mUnk64.mUnk04;
+    if (info.mUnk64.mAmount != 0) {
+        mUnk14D0 += info.mUnk64.mAmount;
         if (mActionMode == 21) {
             if (info.mAttacker != 0 && info.mAttacker->mType == 0) {
                 StartDamage();
                 mUnk1648++;
             }
         } else if (mActionMode == 11 || mActionMode == 12) {
-            mUnk14C8 += info.mUnk64.mUnk04;
+            mUnk14C8 += info.mUnk64.mAmount;
             if (mUnk14C8 > mReleaseDamage && mUnk1644 != 0) {
-                fn_8015AC48(mUnk1644, -1);
+                mUnk1644->fn_8015AC48(-1);
                 mUnk1644 = 0;
                 mUnk14C8 = 0;
                 mModel.ClearMotion(0, 0.0f);
@@ -684,7 +679,7 @@ void Em204Mulue::DamagedSub(AttackInfo& info) {
             mUnk14CC = 0;
         }
         if (mStatus.mHP <= 0.0f && (mActionMode == 12 || mActionMode == 10) && mUnk1644 != 0) {
-            fn_8015AC48(mUnk1644, -1);
+            mUnk1644->fn_8015AC48(-1);
             mUnk1644 = 0;
             mUnk14C8 = 0;
         }
@@ -922,7 +917,7 @@ void Em204Mulue::fn_802A8BBC() {
         if (target != 0) {
             if ((target->mStatus.mUnk0C & 0x80) == 0x80) {
                 target->mStatus.ClearCondition(0x80);
-                fn_80166A54(target);
+                target->fn_80166A54();
             }
             fn_801595BC(target, &mUnk1614, 20, -1, -1);
             mUnk1644 = target;
@@ -937,10 +932,10 @@ void Em204Mulue::fn_802A8BBC() {
             memset(text, 0, sizeof(text));
             if (PlayerManager::instance_->GetHead()->mUnk560 != 17) {
                 atn::swprintf(text, lbl_8087F1E4->GetText(114), mUnk60->mName);
-                BattleTask::instance_->fn_80109828((const char*)text);
+                BattleTask::instance_->fn_80109828(text);
             } else {
                 atn::swprintf(text, lbl_8087F1E4->GetText(115), mUnk60->mName);
-                BattleTask::instance_->fn_80109828((const char*)text);
+                BattleTask::instance_->fn_80109828(text);
             }
         } else {
             mUnk14C0 = 0;
@@ -972,10 +967,10 @@ void Em204Mulue::fn_802A91D0() {
         status.fn_8012DF7C(damage, 0, 0);
         atn::Vector3 position = mUnk1644->fn_80148B0C(0)->mPosition;
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
-        AttackInfo::Unk64 result;
-        result.mUnk00 = 1;
-        result.mUnk04 = damage;
-        fn_80108C10(BattleTask::instance_, &result, &position, this, mUnk1644, 0, 0);
+        DamageResult result;
+        result.mKind = 1;
+        result.mAmount = damage;
+        BattleTask::instance_->fn_80108C10(result, position, this, mUnk1644, 0, 0);
     }
     UpdateRelease();
 }
@@ -985,14 +980,14 @@ void Em204Mulue::fn_802A94C8() {
         ResetAction();
     }
     if (mUnk1644 != 0 && mModel.GetMotionFrame(0) > 31.0f && mModel.GetMotionFrame(0) <= 32.0f) {
-        AttackInfo::Unk64 result;
-        result.mUnk00 = 1;
+        DamageResult result;
+        result.mKind = 1;
         const db::Skill* skill = db::GetSkill(1204);
         fn_80144710();
         fn_8003EA3C(&result, skill, this, mUnk14B0, 0, &lbl_807C6B90, 0, 0);
         atn::Vector3 position = mUnk14B0->fn_80148B0C(0)->mPosition;
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
-        fn_80108C10(BattleTask::instance_, &result, &position, this, mUnk1644, 0, 0);
+        BattleTask::instance_->fn_80108C10(result, position, this, mUnk1644, 0, 0);
         atn::Vector3 direction(0.0f, 0.0f, 10.0f);
         Rotate(direction, 'y', mRotation.y);
         atn::Vector3 start = mPosition;
@@ -1283,7 +1278,7 @@ void Em204Mulue::fn_802AB354() {
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     atn::swprintf(text, lbl_8087F1E4->GetText(113), mUnk60->mName);
-    BattleTask::instance_->fn_80109828((const char*)text);
+    BattleTask::instance_->fn_80109828(text);
 }
 
 void Em204Mulue::fn_802AB42C() {
@@ -1297,7 +1292,7 @@ void Em204Mulue::fn_802AB42C() {
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     atn::swprintf(text, lbl_8087F1E4->GetText(116), mUnk60->mName);
-    BattleTask::instance_->fn_80109828((const char*)text);
+    BattleTask::instance_->fn_80109828(text);
 }
 
 void Em204Mulue::fn_802AB510(int next) {
@@ -1328,7 +1323,7 @@ void Em204Mulue::fn_802AB5E8() {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
         atn::swprintf(text, lbl_8087F1E4->GetText(117), mUnk60->mName);
-        BattleTask::instance_->fn_80109828((const char*)text);
+        BattleTask::instance_->fn_80109828(text);
     }
 }
 
@@ -1350,7 +1345,7 @@ void Em204Mulue::fn_802AB794(int arg) {
         memset(text, 0, sizeof(text));
         const wchar_t* format = lbl_8087F1E4->GetText(117);
         atn::swprintf(text, format, mUnk60->mName);
-        BattleTask::instance_->fn_80109828((const char*)text);
+        BattleTask::instance_->fn_80109828(text);
     }
     mUnk15D4 = mSpinPoint[rand() % mSpinPoint.size()]->mPosition;
     mUnk15E0 = 0;
@@ -1377,7 +1372,7 @@ void Em204Mulue::fn_802AB97C() {
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     atn::swprintf(text, lbl_8087F1E4->GetText(118), mUnk60->mName);
-    BattleTask::instance_->fn_80109828((const char*)text);
+    BattleTask::instance_->fn_80109828(text);
     if (mCommentary) {
         GameTask::instance_->SetLocalFlag(mStunFlag, 1);
     }

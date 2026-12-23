@@ -9,7 +9,14 @@ namespace chr {
 // Vtable 0x80781CE8.
 class ControlOneMotion : public ControlBase {
 public:
+    ControlOneMotion(CharaTask* owner, int motionNo, int a, int b, float c, float d);  // 0x801C3DCC
     virtual int VFunc01();  // slot 1, 0x801C3F54
+
+private:
+    float mUnk08;  // +0x08
+    int mUnk0C;    // +0x0C
+    int mUnk10;    // +0x10
+    int mUnk14;    // +0x14
 };
 
 // Vtable 0x80781C70.
@@ -21,7 +28,12 @@ public:
 // Vtable 0x80781BF8.
 class ControlOneMotionTransition : public ControlBase {
 public:
+    ControlOneMotionTransition(CharaTask* owner, int motionNo, const atn::Vector3& a);  // 0x801C43F0
     virtual int VFunc01();  // slot 1, 0x801C4500
+
+private:
+    atn::Vector3 mUnk08;  // +0x08
+    atn::Vector3 mUnk14;  // +0x14
 };
 
 }  // namespace chr

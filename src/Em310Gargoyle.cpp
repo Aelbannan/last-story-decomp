@@ -95,7 +95,7 @@ Em310Gargoyle::Em310Gargoyle(atn::Task* parent, const gs::NpcSetPoint* point)
 Em310Gargoyle::~Em310Gargoyle() {}
 
 bool Em310Gargoyle::Query() {
-    if (!fn_8013655C() && !mUnk15D4.IsLoading() && !mUnk15F4.IsLoading()) {
+    if (!IsLoading() && !mUnk15D4.IsLoading() && !mUnk15F4.IsLoading()) {
         for (int i = 0; i < 3; i++) {
             mUnk1500[i] = EnemyManager::instance_->FindByField58(mUnk14F4[i]);
         }
@@ -170,7 +170,7 @@ void Em310Gargoyle::LoopExecute() {
             break;
         }
     }
-    fn_80145334();
+    Update();
 
     int riders = GameTask::instance_->GetLocalFlag(mUnk1510.mUnk08);
     if (riders == 1) {
@@ -187,7 +187,7 @@ void Em310Gargoyle::LoopExecute() {
                 mUnk1500[i]->mModel.mUnk34C = 1;
                 mUnk1500[i]->mModel.mMotionSets[0].mUnk20 = 1.0f;
                 mUnk1500[i]->mUnk12A7_08 = 1;
-                mUnk1500[i]->fn_80145334();
+                mUnk1500[i]->Update();
             }
         }
     } else if (riders == 2) {
@@ -199,7 +199,7 @@ void Em310Gargoyle::LoopExecute() {
             mUnk1500[0]->mModel.SetMotionSpeed(0, 0.0f);
             mUnk1500[0]->mModel.mUnk34C = 1;
             mUnk1500[0]->mModel.mMotionSets[0].mUnk20 = 1.0f;
-            mUnk1500[0]->fn_80145334();
+            mUnk1500[0]->Update();
         }
     }
 
@@ -220,16 +220,16 @@ void Em310Gargoyle::Draw() {
     if (!GameTask::GetInstance()->GetLocalFlag(mUnk1510.mUnk04)) {
         return;
     }
-    fn_80149A30();
+    DrawRegister();
     int riders = GameTask::GetInstance()->GetLocalFlag(mUnk1510.mUnk08);
     if (riders == 1) {
         if (!mUnk150C && mUnk1500[1] != 0 && mUnk1500[2] != 0) {
-            mUnk1500[1]->fn_80149A30();
-            mUnk1500[2]->fn_80149A30();
+            mUnk1500[1]->DrawRegister();
+            mUnk1500[2]->DrawRegister();
         }
     } else if (riders == 2) {
         if (!mUnk150C && mUnk1500[0] != 0) {
-            mUnk1500[0]->fn_80149A30();
+            mUnk1500[0]->DrawRegister();
         }
     }
     if (mDebugDisp) {
@@ -293,7 +293,7 @@ void Em310Gargoyle::Damaged(AttackInfo& info, int a) {
         if (info.mSkill != 0 && (info.mSkill->mId == 316 || info.mSkill->mId == 9004)) {
             info.mUnk0C |= 0x800;
         } else {
-            info.mUnk64.mUnk04 = 0;
+            info.mUnk64.mAmount = 0;
             info.mUnk90 = 1;
             break;
         }
@@ -321,7 +321,7 @@ void Em310Gargoyle::DamagedSub(AttackInfo& info) {
                 atn::EffectManager::instance_->PlayEfp(mUnk15D4, &mModel, 1.0f);
             }
         }
-    } else if (info.mUnk64.mUnk04 > mStatus.mUnkE8.mUnk84 * 0.05f) {
+    } else if (info.mUnk64.mAmount > mStatus.mUnkE8.mUnk84 * 0.05f) {
         mModel.SetMotion(0, 51, 0.0f, 0, 0, 0.1f, 1);
     }
 }
@@ -407,11 +407,11 @@ void Em310Gargoyle::fn_8030C1A4(CharaTask* rider, const atn::Vector3& direction)
     rider->fn_80176ACC();
     rider->ResumeTask();
     rider->mUnk570 = 2.0f;
-    rider->mStatus.fn_8012D8B8();
+    rider->mStatus.ResetHpMp();
     rider->mActionMode = 0;
     rider->fn_8015495C(0, 1, 1, 1);
     rider->mRotation = atn::Vector3(0.0f, atn::fn_80011034(direction.GetNormalize()).y, 0.0f);
-    rider->fn_80145334();
+    rider->Update();
     rider->mAIData.mUnkC0 = 1;
     rider->mUnk12A7_08 = 0;
     rider->StartDropDown(lbl_807C7030);
@@ -571,7 +571,7 @@ void Em310Gargoyle::fn_8030CBC0() {
             mUnk14EC = 0;
             mUnk15F0 = false;
             mUnk14E8 = -1;
-            mStatus.fn_8012D8B8();
+            mStatus.ResetHpMp();
             GameTask::instance_->SetLocalFlag(mUnk1510.mUnk04, 0);
             atn::EffectManager::instance_->GroupClear(this, 100, 0);
             mColliCapsule.ClearFlags(1);

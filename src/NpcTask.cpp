@@ -25,16 +25,16 @@ NpcTask::~NpcTask() {
 }
 
 bool NpcTask::Query() {
-    return !fn_8013655C();
+    return !IsLoading();
 }
 
 void NpcTask::LoopExecute() {
-    fn_80139560();
-    fn_80145334();
+    ControlAction();
+    Update();
 }
 
 void NpcTask::Draw() {
-    fn_80149A30();
+    DrawRegister();
 }
 
 void NpcTask::LinkTail(NpcTask* task) {

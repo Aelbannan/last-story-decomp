@@ -205,7 +205,7 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
                 break;
             }
         }
-        if ((action->GetLength() > 0 && useSlot == 0) || (useSlot != 0 && param13 == 1)) {
+        if ((action->fn_8000D3A4() > 0 && useSlot == 0) || (useSlot != 0 && param13 == 1)) {
             int param11 = action->GetParamInt(11);
             atn::EffectManager::instance_->mUnkB8 = 4;
             atn::EffectManager::instance_->GroupClear(sequence, group, param11 == 0);
@@ -446,14 +446,14 @@ int ActionMessagePrint::vfunc1(Action* action, int mode) {
         }
         MessageTable::Entry* text = fn_803B3B38(&sequence->mMessages, id);
         if (place == 0 && param5 == 0 && sequence->mUnk50 == 3 && GameUI::instance_ != 0 && GameUI::instance_->mUnk2640 != 0) {
-            fn_803E3BE8(GameUI::instance_, text, action->GetLength(), 0.0f);
+            fn_803E3BE8(GameUI::instance_, text, action->fn_8000D3A4(), 0.0f);
         } else {
             int flags = 1;
             if (param7 != 0) {
                 flags |= 0x1000000;
             }
             float start = action->mStartFrame;
-            float length = action->GetLength();
+            float length = action->fn_8000D3A4();
             fn_8054154C(sequence, param0, text, place, param5, param6, flags, start, length, x, y);
         }
     }
@@ -1203,9 +1203,9 @@ int ActionDialogSpeaker::vfunc1(Action* action, int mode) {
             if (actor != 0) {
                 int param4 = action->GetParamInt(4);
                 if (animated != 0) {
-                    fn_80228AF8(head, channel->mUnk10, actor, param1, param3, action->GetLength(), param4);
+                    fn_80228AF8(head, channel->mUnk10, actor, param1, param3, action->fn_8000D3A4(), param4);
                 } else {
-                    fn_80228AF4(head, channel->mUnk10, actor, param1, param3, action->GetLength(), param4);
+                    fn_80228AF4(head, channel->mUnk10, actor, param1, param3, action->fn_8000D3A4(), param4);
                 }
             }
         }
@@ -1242,7 +1242,7 @@ int ActionDialogText::vfunc1(Action* action, int mode) {
                 wchar_t* line = fn_800DC3C8(text, L"\n", &next);
                 while (line != 0) {
                     fn_80228CA0(head, channel->mUnk10, line, param1, param2, param3, param4, param5,
-                                action->GetLength(), scale, number);
+                                action->fn_8000D3A4(), scale, number);
                     param5 = 0;
                     wchar_t copy[256];
                     wcscpy(copy, line);

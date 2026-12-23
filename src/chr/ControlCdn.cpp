@@ -9,9 +9,6 @@
 #include "chr/ControlExtern.h"
 #include "revolution/mtx.h"
 
-extern "C" void fn_80101524(BattleTask* effects, const atn::Vector3& position, const atn::Vector3& rotation,
-                            unsigned int condition, unsigned int oldCondition, CharaTask* chara);
-
 namespace chr {
 
 // Inlined, name unknown: the same test as in ChaseManager.cpp.
@@ -72,7 +69,7 @@ inline ControlCdnRestoreStone::ControlCdnRestoreStone(CharaTask* owner) : Contro
     mOwner->mUnkF94 = -1;
     mOwner->mModel.SetMotionSpeed(0, 0.0f);
     if (BattleTask::instance_ != 0) {
-        fn_80101524(BattleTask::instance_, mOwner->mPosition, mOwner->mRotation, 0x40, 0, mOwner);
+        BattleTask::instance_->fn_80101524(mOwner->mPosition, mOwner->mRotation, 0x40, 0, mOwner);
     }
 }
 
@@ -81,7 +78,7 @@ int ControlCdnParalyzed::VFunc01() { return 0; }
 void ControlCdnParalyzed::VFunc05() {
     if (mOwner != 0 && BattleTask::instance_ != 0) {
         mOwner->mStatus.ClearCondition(0x80);
-        fn_80107798(BattleTask::instance_, &mOwner->mModel, 1);
+        BattleTask::instance_->fn_80107798(&mOwner->mModel, 1);
     }
 }
 
@@ -94,7 +91,7 @@ ControlCdnRestoreParalyzed::ControlCdnRestoreParalyzed(CharaTask* owner) : Contr
     mOwner->mActionMode = 0;
     mOwner->mUnk560 = 0x33;
     mOwner->mStatus.ClearCondition(0x80);
-    fn_80107798(BattleTask::instance_, &mOwner->mModel, 1);
+    BattleTask::instance_->fn_80107798(&mOwner->mModel, 1);
     atn::SE::Play("SE_BTCOM_074", mOwner->mPosition, 1.0f, 0, -1);
 }
 
@@ -125,7 +122,7 @@ void ControlCdnBetray::VFunc05() {
 ControlCdnSleep::~ControlCdnSleep() {
     mOwner->mStatus.ClearCondition(0x10);
     if (BattleTask::instance_ != 0) {
-        fn_80108080(BattleTask::instance_, &mOwner->mModel);
+        BattleTask::instance_->fn_80108080(&mOwner->mModel);
     }
 }
 
@@ -146,7 +143,7 @@ ControlCdnRestoreSleep::ControlCdnRestoreSleep(CharaTask* owner) : ControlBase(o
     model.SetMotion(0, 8, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (BattleTask::instance_ != 0) {
-        fn_80108080(BattleTask::instance_, &model);
+        BattleTask::instance_->fn_80108080(&model);
     }
 }
 
@@ -167,7 +164,7 @@ ControlCdnPiyo::~ControlCdnPiyo() {
     BattleTask* effect = BattleTask::instance_;
     atn::Model* model = &mOwner->mModel;
     if (effect != 0) {
-        fn_80107A68(effect, model);
+        effect->fn_80107A68(model);
     }
 }
 

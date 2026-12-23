@@ -18,6 +18,8 @@ public:
     struct NextActionCommand {
         NextActionCommand(int command = 0)  // with a command at 0x80252D6C and 0x802541A4
             : mUnk00(command), mUnk02(0), mUnk04(0), mUnk08(150), mUnk0C(0.0f, 0.0f, 0.0f), mUnk18(0) {}
+        NextActionCommand(int command, int a)  // inlined in 0x8011CD84
+            : mUnk00(command), mUnk02(0), mUnk04(0), mUnk08(150), mUnk0C(0.0f, 0.0f, 0.0f), mUnk18(a) {}
 
         short mUnk00;         // +0x00, command, 0 to 14
         short mUnk02;         // +0x02, command that follows
@@ -62,6 +64,7 @@ public:
 
     // Weak functions in the game, names unknown.
     void SetNextAction(const NextActionCommand& command) { mNextAction = command; }  // 0x801511C4
+    void SetUnk14A8_04(int a) { mUnk14A8_04 = a; }                                   // 0x800EC1F4
     int GetUnk146C() const { return mUnk146C; }                                      // 0x800F7FB4
     const atn::Vector3& GetUnk148C() const {                                         // 0x800F7FBC
         return mUnk14A8_80 ? mUnk148C : mColliCapsule.GetEnd();

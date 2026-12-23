@@ -31,9 +31,7 @@ extern const atn::Color lbl_807C8398(0.7f, 0.2f, 0.2f, 1.0f);
 extern "C" {
 int fn_8004D314(atn::ColliList* list, atn::Vector3* result, const atn::Vector3* position, const atn::Vector3* move,
                 float radius, unsigned int mask, int a, int b, float c);  // is there ground
-void fn_80126214(CharaPointMove* pointMove);
 void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float distance, float speed);
-atn::Vector3 fn_801781B0(const CharaTask* chara);  // middle of the collision capsule
 }
 
 static inline float LengthXZ(const atn::Vector3& v) {
@@ -124,7 +122,7 @@ inline void Em202SpiderBase::StartStun() {
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     fn_80232B7C(this, 200);
     atn::EffectManager::instance_->PlayEfp(mUnk15B0, &mModel, 1.0f);
-    BattleTask::GetInstance()->fn_80108F38(fn_801781B0(this), 0x80);
+    BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
 }
 
 inline void Em202SpiderBase::StartJump(const atn::Vector3& a, const atn::Vector3& b) {
@@ -187,7 +185,7 @@ Em202SpiderBase::Em202SpiderBase(atn::Task* parent, const gs::NpcSetPoint* point
 Em202SpiderBase::~Em202SpiderBase() {}
 
 bool Em202SpiderBase::Query() {
-    if (!fn_8013655C() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk15A4.IsLoading() &&
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk15A4.IsLoading() &&
         !mUnk1520.IsLoading() && !mUnk14DC.IsLoading() && !mUnk15BC.IsLoading()) {
         if (mUnk15BC.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
             atn::Csv csv(mUnk15BC.GetBuffer(), mUnk15BC.GetSize());
@@ -337,7 +335,7 @@ void Em202SpiderBase::LoopExecute() {
         }
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
     atn::Vector3 start(mPosition);
     start.y -= 2.0f;
     if (mActionMode == 8) {
@@ -361,7 +359,7 @@ void Em202SpiderBase::Draw() {
     mUnk15C4 = Lerp(mUnk15C4, color, 0.15f);
     mModel.fn_80092954("em202_body")->SetUnk18(ToGXColor(mUnk15C4));
     mModel.fn_80092954("em202_tail")->SetUnk18(ToGXColor(mUnk15C4));
-    fn_80149A30();
+    DrawRegister();
 }
 
 void Em202SpiderBase::Damaged(AttackInfo& info, int a) {
@@ -436,7 +434,7 @@ void Em202SpiderBase::fn_802847CC() {
     float rate = 1.0f;
     atn::Vector3 rotation;
     if (mCtrlMode == 7) {
-        fn_80126214(&mPointMove);
+        mPointMove.fn_80126214();
         atn::Vector3 move(mPointMove.mUnk58);
         distance = move.fn_8000D3A4();
         if (distance > 0.0001f) {

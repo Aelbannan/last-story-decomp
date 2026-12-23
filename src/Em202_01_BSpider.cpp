@@ -24,10 +24,8 @@ extern const atn::Color lbl_807C8398;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80126214(CharaPointMove* pointMove);
 void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float distance, float speed);
 void fn_8016F824(CharaTask* chara, int pointId, int a);  // moves to a point of the scene
-atn::Vector3 fn_801781B0(const CharaTask* chara);        // middle of the collision capsule
 }
 
 // The points that the spider moves between, which of them it has used, and their positions. The names are descriptive.
@@ -85,7 +83,7 @@ inline void Em202_01_BSpider::StartStun() {
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     fn_80232B7C(this, 200);
     atn::EffectManager::instance_->PlayEfp(mUnk1530, &mModel, 1.0f);
-    BattleTask::GetInstance()->fn_80108F38(fn_801781B0(this), 0x80);
+    BattleTask::GetInstance()->fn_80108F38(fn_801781B0(), 0x80);
 }
 
 inline float Em202_01_BSpider::GetDistance(const CharaTask* target) const {
@@ -115,7 +113,7 @@ Em202_01_BSpider::Em202_01_BSpider(atn::Task* parent, int charaId)
 Em202_01_BSpider::~Em202_01_BSpider() {}
 
 bool Em202_01_BSpider::Query() {
-    if (!fn_8013655C() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1500.IsLoading() &&
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1500.IsLoading() &&
         !mUnk150C.IsLoading() && !mUnk1518.IsLoading() && !mUnk1524.IsLoading() && !mUnk1530.IsLoading()) {
         mStatus.mUnk18 |= 0x1C0;
         mStatus.mUnk18 |= 0x10000;
@@ -238,7 +236,7 @@ void Em202_01_BSpider::LoopExecute() {
         }
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
 }
 
 void Em202_01_BSpider::Draw() {
@@ -249,7 +247,7 @@ void Em202_01_BSpider::Draw() {
     mUnk14F0 = Lerp(mUnk14F0, color, 0.15f);
     mModel.fn_80092954("em202_body")->SetUnk18(ToGXColor(mUnk14F0));
     mModel.fn_80092954("em202_tail")->SetUnk18(ToGXColor(mUnk14F0));
-    fn_80149A30();
+    DrawRegister();
 }
 
 void Em202_01_BSpider::Damaged(AttackInfo& info, int a) {
@@ -302,7 +300,7 @@ void Em202_01_BSpider::fn_80270B8C() {
     float rate = 1.0f;
     atn::Vector3 rotation(mRotation);
     if (mCtrlMode == 7) {
-        fn_80126214(&mPointMove);
+        mPointMove.fn_80126214();
         atn::Vector3 move(mPointMove.mUnk58);
         distance = move.fn_8000D3A4();
         if (distance > 0.0001f) {

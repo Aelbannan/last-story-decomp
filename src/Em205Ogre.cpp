@@ -28,14 +28,8 @@
 
 extern "C" {
 float PSVECMag(const Vec* v);
-void fn_80128930(CharaPointMove* pointMove, const CharaTask* target, const atn::Vector3* position, int a);
-void fn_80128A30(CharaPointMove* pointMove, const atn::Vector3* target, const atn::Vector3* position, int a, float b);
-void fn_801255C8(CharaPointMove* pointMove);
-void fn_80126214(CharaPointMove* pointMove);
-float fn_8012DB04(const CharaStatus* status);                         // speed of the motions
 int fn_80093C8C(const atn::ModelBase* model, const char* material);   // is the material visible
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);  // finds a gimmick
-int fn_80599C94(const SkillEffect* effect, const CharaTask* chara);   // does the effect apply to the character
 }
 
 static inline float Length(const atn::Vector3& v) {
@@ -75,7 +69,7 @@ Em205Ogre::Em205Ogre(atn::Task* parent, const gs::NpcSetPoint* point)
 }
 
 bool Em205Ogre::Query() {
-    if (fn_8013655C()) {
+    if (IsLoading()) {
         return false;
     }
     if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
@@ -132,12 +126,12 @@ void Em205Ogre::LoopExecute() {
     }
     fn_8014C540();
     if ((mFlags & 1) != 1 && !mUnk12A4_02) {
-        fn_80145334();
+        Update();
     }
     fn_802B98B0();
 }
 
-void Em205Ogre::Draw() { fn_80149A30(); }
+void Em205Ogre::Draw() { DrawRegister(); }
 
 int Em205Ogre::vfunc65(AttackInfo& info) {
     mUnk1510 = 0;
@@ -213,10 +207,10 @@ void Em205Ogre::SetActionMode(int mode) {
             break;
         case 8: {
             mUnk14D4 = mAIData.mTarget;
-            fn_80128930(&mAIData.mPointMove, mUnk14D4, &mPosition, 0);
+            mAIData.mPointMove.fn_80128930(mUnk14D4, mPosition, 0);
             float distance = MAX(3.0f * mUnk5B0, mAttackDistance);
             mAIData.mPointMove.mUnk28 = 0.8f * distance;
-            fn_801255C8(&mAIData.mPointMove);
+            mAIData.mPointMove.fn_801255C8();
             mUnk14CC_40 = 1;
             SetControlMode(2);
             break;
@@ -237,9 +231,9 @@ void Em205Ogre::SetActionMode(int mode) {
             break;
         case 11:
             if (mHealCircle != 0) {
-                fn_80128A30(&mAIData.mPointMove, &mHealCircle->mPosition, &mPosition, 8, 0.0f);
+                mAIData.mPointMove.fn_80128A30(mHealCircle->mPosition, mPosition, 8, 0.0f);
                 mAIData.mPointMove.mUnk28 = 0.75f * mHealCircle->GetRadius();
-                fn_801255C8(&mAIData.mPointMove);
+                mAIData.mPointMove.fn_801255C8();
                 mUnk14FC = 1;
             } else {
                 SetActionMode(6);
@@ -373,7 +367,7 @@ void Em205Ogre::vfunc64() {
     atn::Vector3 rotation = mRotation;
     float distance = 0.0f;
     float moveRate = 1.0f;
-    float speed = MAX(fn_8012DB04(&mStatus), 0.5f);
+    float speed = MAX(mStatus.fn_8012DB04(), 0.5f);
     if (mCtrlMode == 2) {
         switch (mActionMode) {
             case 6:
@@ -386,7 +380,7 @@ void Em205Ogre::vfunc64() {
                 break;
             case 8:
             case 11: {
-                fn_80126214(&mAIData.mPointMove);
+                mAIData.mPointMove.fn_80126214();
                 if (mAIData.mPointMove.mUnk2C != 0) {
                     mUnk14CC_80 = 1;
                 }
@@ -400,7 +394,7 @@ void Em205Ogre::vfunc64() {
                 if (mActionMode == 11) {
                     moveRate = 1.25f;
                 }
-                moveRate *= fn_8012DB04(&mStatus);
+                moveRate *= mStatus.fn_8012DB04();
                 break;
             }
         }
@@ -558,7 +552,7 @@ void Em205Ogre::fn_802B9C5C() {
     if (SkillEffectManager::instance_ != 0) {
         for (unsigned int i = 0; i < 32; i++) {
             SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
-            if (effect != 0 && effect->IsActive() && fn_8021A984(effect->mSkill) && fn_80599C94(effect, this)) {
+            if (effect != 0 && effect->IsActive() && fn_8021A984(effect->mSkill) && effect->fn_80599C94(this)) {
                 float distance = Length(effect->mPosition - mPosition) - 0.75f * effect->GetRadius();
                 if (distance < nearest) {
                     mHealCircle = effect;

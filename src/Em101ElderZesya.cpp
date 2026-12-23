@@ -35,10 +35,9 @@ extern const atn::Vector3 lbl_807C6B90;
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 AiTarget* fn_800185B4(AIManager* manager, const CharaTask* chara, int a);  // target of a character, 0 without one
-void fn_8003EA3C(AttackInfo::Unk64* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
+void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
 void fn_80102EAC(BattleTask* battle, CharaTask* chara, CharaTask* target, int hate, int a);
-void fn_80166A54(CharaTask* chara);
 }
 
 static const int sBarrierElement[4] = {3, 0, 1, 4};
@@ -200,7 +199,7 @@ Em101ElderZesya::~Em101ElderZesya() {}
 
 bool Em101ElderZesya::Query() {
     if (mUnk14B0 == 0) {
-        if (!fn_8013655C() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk14B4.IsLoading() &&
+        if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk14B4.IsLoading() &&
             !mUnk15F8.IsLoading() && !mUnk1604.IsLoading() && !mUnk1610.IsLoading() && !mUnk161C.IsLoading() &&
             !mUnk1628.IsLoading() && !mUnk1634.IsLoading()) {
             mStatus.mUnk18 |= 0x1C0;
@@ -431,8 +430,8 @@ void Em101ElderZesya::LoopExecute() {
             mUnk14C8 = mWaitFrame;
             mUnk16A0->fn_8025D704();
             PlayerTask* player = PlayerManager::instance_->GetHead();
-            fn_80166A54(player);
-            AttackInfo::Unk64 damage;
+            player->fn_80166A54();
+            DamageResult damage;
             fn_8003EA3C(&damage, db::GetSkill(4010), this, player, 0, lbl_807C6B90, 0, 0);
             if ((player->mStatus.mUnk0C & 0x20) != 0x20) {
                 player->fn_8015ECC4();
@@ -511,7 +510,7 @@ void Em101ElderZesya::LoopExecute() {
                 break;
             case 16:
                 if (mAIData.mTarget != 0) {
-                    fn_80139560();
+                    ControlAction();
                 }
                 break;
             default:
@@ -523,13 +522,13 @@ void Em101ElderZesya::LoopExecute() {
                     }
                 }
                 if (mCtrlMode != 3) {
-                    fn_80139560();
+                    ControlAction();
                 }
                 break;
         }
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
     GameTask* game = GameTask::instance_;
     GameCamera* camera = &game->mCamera;
     if (mUnk1650 != 0) {
@@ -649,7 +648,7 @@ void Em101ElderZesya::fn_80258574() {
             memset(text, 0, sizeof(text));
             const wchar_t* format = lbl_8087F1E4->GetText(79);
             atn::swprintf(text, format, mUnk60->mName);
-            BattleTask::instance_->fn_80109828((const char*)text);
+            BattleTask::instance_->fn_80109828(text);
             fn_802598DC();
             StartCharge(mHighJumpAttack, 0, &mUnk1694);
             Em101LittleZesya::Reservation reservation;
@@ -726,7 +725,7 @@ void Em101ElderZesya::fn_80258A50() {
         mActionMode = 6;
         mUnk14C8 = 0;
     }
-    fn_80139560();
+    ControlAction();
 }
 
 void Em101ElderZesya::fn_80258F1C() {
@@ -784,7 +783,7 @@ void Em101ElderZesya::fn_8025922C() {
         mActionMode = 6;
         mUnk14C8 = 0;
     }
-    fn_80139560();
+    ControlAction();
 }
 
 void Em101ElderZesya::fn_8025941C() {
@@ -810,11 +809,11 @@ void Em101ElderZesya::fn_8025941C() {
 void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 12 || mActionMode == 13 || mActionMode == 9) {
         info.mUnk10 *= 0.0f;
-        info.mUnk64.mUnk00 = 3;
+        info.mUnk64.mKind = 3;
         info.mUnk90 = 0;
         info.mUnk84 = 2;
         info.mUnk88 = info.mSkill->mUnkC4;
-        info.mUnk64.mUnk04 = 0;
+        info.mUnk64.mAmount = 0;
         return;
     }
     if (info.mUnk40 != 0) {
@@ -822,9 +821,9 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
         if (barrier.mState == 0) {
             if (info.mUnk44 == 0) {
                 info.mAttacker->StartGuarded(1);
-                info.mUnk64.mUnk00 = 4;
+                info.mUnk64.mKind = 4;
                 info.mUnk90 = 0;
-                info.mUnk64.mUnk04 = 0;
+                info.mUnk64.mAmount = 0;
             } else if (info.mUnk44 == 2 && info.mSkill->mUnk74[barrier.mElement] > 0.5f) {
                 fn_80259AB4(mUnk1680, 2);
                 mUnk15F4 = 1;
@@ -838,7 +837,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
     }
     CharaTask::Damaged(info, a);
     mUnk14C8 += 30;
-    mUnk14F0 += info.mUnk64.mUnk04;
+    mUnk14F0 += info.mUnk64.mAmount;
     if ((float)mUnk14F0 / mStatus.mUnkE8.mUnk84 > 0.1f) {
         mUnk14F8 = 1;
         mUnk14F0 = 0;
@@ -849,7 +848,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
             fn_80259AB4(i, 2);
         }
     }
-    if (info.mUnk64.mUnk04 > 0) {
+    if (info.mUnk64.mAmount > 0) {
         fn_80102EAC(BattleTask::instance_, mUnk16A0, info.mAttacker, 100, -1);
     }
     if (mCtrlMode == 6) {

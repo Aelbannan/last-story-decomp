@@ -13,12 +13,6 @@
 #include "gmk/ScriptParam.h"
 #include "revolution/mtx.h"
 
-extern "C" {
-void fn_801070C8(BattleTask* battle, int effect, int, int, int, const atn::Vector3* position,
-                 const atn::Vector3* rotation, float scale, const atn::Color& color);
-void fn_80107208(BattleTask* battle, int sound, const atn::Vector3* position, float volume);
-}
-
 namespace chr {
 
 static const char* const sHitSeNames[] = {"SE_BTCOM_016", "SE_BTCOM_017", "SE_BTCOM_018", 0};
@@ -185,9 +179,9 @@ int ControlKnockdown::VFunc01() {
                         position.y = -GetModelScene(mOwner->mModel)->mUnk154.w *
                                          GetModelScene(mOwner->mModel)->mUnk154.y + 0.01f;
                     }
-                    fn_801070C8(BattleTask::instance_, 0x7D7, 0, 0, 0, &entry.mPosition, &mOwner->mRotation, 1.0f,
-                                atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
-                    fn_80107208(BattleTask::instance_, 0x7D7, &entry.mPosition, 1.0f);
+                    BattleTask::instance_->fn_801070C8(0x7D7, 0, 0, 0, entry.mPosition, mOwner->mRotation, 1.0f,
+                                                       atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                    BattleTask::instance_->fn_80107208(0x7D7, entry.mPosition, 1.0f);
                 }
             }
         }

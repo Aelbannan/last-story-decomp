@@ -25,10 +25,8 @@ static const float PI = 3.1415927f;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80126214(CharaPointMove* pointMove);
 void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float distance, float speed);
 void fn_8015C3A8(CharaTask* chara, CharaTask* enemy);
-void fn_8015C6A0(CharaTask* chara);
 void fn_805A507C(atn::Vector3 position, atn::Vector3 direction, float radius, float angle, int damage);
 }
 
@@ -86,7 +84,7 @@ bool Em202MothersSpider::Query() {
             break;
         }
     }
-    if (!fn_8013655C() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1914.IsLoading() &&
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1914.IsLoading() &&
         !mUnk1920.IsLoading() && !mUnk19B4.IsLoading() && !mUnk1938.IsLoading() && !loading) {
         if (mUnk1938.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
             atn::Csv csv(mUnk1938.GetBuffer(), mUnk1938.GetSize());
@@ -198,7 +196,7 @@ void Em202MothersSpider::LoopExecute() {
                     if (hit) {
                         mUnk18F0 = 0;
                         if (mUnk18EC != 0) {
-                            fn_8015C6A0(mUnk18EC);
+                            mUnk18EC->fn_8015C6A0();
                         }
                         mUnk18EC = 0;
                         mUnk14E0 = 450;
@@ -281,7 +279,7 @@ void Em202MothersSpider::LoopExecute() {
         }
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
     fn_80279280();
     mUnk14DC++;
     if (mUnk14E0 > 0) {
@@ -311,7 +309,7 @@ void Em202MothersSpider::LoopExecute() {
 void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
     if (fn_8021A888(info.mSkill) && info.mAttacker->mType == 3 && !fn_80277B84(info.mAttacker) &&
         info.mSkill->mUnk74[4] > 0.0f) {
-        info.mUnk64.mUnk04 = 0;
+        info.mUnk64.mAmount = 0;
         info.mUnk88 = info.mSkill->mUnkC4;
         info.mUnk84 = 1;
         info.mUnk90 = 0;
@@ -417,7 +415,7 @@ void Em202MothersSpider::vfunc61() {
     float rate = 1.0f;
     atn::Vector3 rotation(mRotation);
     if (mCtrlMode == 7) {
-        fn_80126214(&mPointMove);
+        mPointMove.fn_80126214();
         atn::Vector3 move(mPointMove.mUnk58);
         distance = move.fn_8000D3A4();
         if (distance > 0.0001f) {
@@ -593,7 +591,7 @@ void Em202MothersSpider::vfunc95() {
                         mUnk1908[i]->mUnk12AA_02 = 0;
                         mUnk1908[i]->SetUnkF1C(0);
                         mUnk1908[i]->SetPosition(position);
-                        mUnk1908[i]->mStatus.fn_8012F440(0x8000, 300, 0, 0, 0, 0, 1);
+                        mUnk1908[i]->mStatus.SetConditionChange(0x8000, 300, 0, 0, 0, 0, 1);
                         mUnk1908[i]->fn_8016EB48(0, 0, 0);
                         mUnk1908[i]->fn_8015E7A0(direction * 25.0f, -1, 0);
                         if (mUnk1908[i]->mType == 0) {

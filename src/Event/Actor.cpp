@@ -17,7 +17,6 @@ class Material;
 
 extern "C" {
 void fn_8014F4FC(CharaTask* chara, int arg0, int arg1);
-int fn_8014FAD0(CharaTask* chara);
 Event::ActorPuppeteerView* fn_8000DDA0(Event::CommonOwner* owner, PlayerTask* player);
 CharaTask* fn_8000DE3C(Event::ActorPuppeteerView* puppeteer);
 atn::Model* fn_8000DD0C(CharaTask* chara);
@@ -153,7 +152,7 @@ int Actor::vfunc2() {
         if ((mObject->mChara->GetFlags() & 2) != 2) {
             return 0;
         }
-        if (fn_8014FAD0(mObject->mChara) != 0) {
+        if (mObject->mChara->IsLoadingArms() != 0) {
             return 0;
         }
         if (mObject->mChara->mUnkAC != 3) {

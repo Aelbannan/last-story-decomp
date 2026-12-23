@@ -21,11 +21,6 @@ class Manager2;
 
 // Functions that are not decompiled yet, called through their current symbols.
 extern "C" {
-void fn_801065E4(BattleTask* effects, CharaTask* chara);
-void fn_80107798(BattleTask* effects, const atn::ModelBase* model, int a);
-void fn_80107A68(BattleTask* effects, const atn::ModelBase* model);
-void fn_80107FD8(BattleTask* effects, const atn::ModelBase* a, const atn::ModelBase* b);
-void fn_80108080(BattleTask* effects, const atn::ModelBase* model);
 int fn_801231D0(ConfigKeyInput* input, int button);
 void fn_804DA694(MP::Manager2* manager);
 void fn_8054770C(Np131LivingArmor* armor, GimmickCommon* gimmick);

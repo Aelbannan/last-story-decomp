@@ -216,7 +216,7 @@ Em101LittleZesya::Em101LittleZesya(atn::Task* parent, const gs::NpcSetPoint* poi
 Em101LittleZesya::~Em101LittleZesya() {}
 
 bool Em101LittleZesya::Query() {
-    if (!fn_8013655C() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk156C.IsLoading() &&
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk156C.IsLoading() &&
         !mUnk1578.IsLoading() && !mUnk1584.IsLoading() && !mUnk14B0.IsLoading()) {
         mStatus.mUnk18 |= 0x1C0;
         mStatus.mUnk18 |= 0x10000;
@@ -286,7 +286,7 @@ void Em101LittleZesya::LoopExecute() {
     }
     mUnk14F0 = mUnk14EC;
     fn_8014C540();
-    fn_80145334();
+    Update();
 }
 
 void Em101LittleZesya::fn_8025D6D0() {
@@ -392,14 +392,14 @@ void Em101LittleZesya::fn_8025DE54() {
             mUnkFC0 = mUnk14B8;
             break;
     }
-    fn_80139560();
+    ControlAction();
 }
 
 void Em101LittleZesya::fn_8025DE7C() {
     if (fn_80158BB4()) {
         EndAction();
     } else {
-        fn_80139560();
+        ControlAction();
         if (BattleTask::instance_ != 0 && fn_80158CA4()) {
             if (mControl && mControl->VFunc10() > mUnk598) {
                 mUnk598 = mControl->VFunc10();
@@ -512,7 +512,7 @@ void Em101LittleZesya::fn_8025F07C() {
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(84);
     atn::swprintf(text, format, mUnk60->mName);
-    BattleTask::instance_->fn_80109828((const char*)text);
+    BattleTask::instance_->fn_80109828(text);
     atn::Vector3 rotation(0.0f, GetRotation(mPosition - mUnk1590).y, 0.0f);
     SetProgramControl(new (MEMORY_TAG_1, "", "", 0) chr::ControlWarp(this, mUnk1590, rotation));
 }
@@ -532,7 +532,7 @@ void Em101LittleZesya::fn_8025F35C() {
             mUnk14D0 = mWaitFrame / 2;
             break;
     }
-    fn_80139560();
+    ControlAction();
 }
 
 void Em101LittleZesya::fn_8025F45C() {
@@ -543,7 +543,7 @@ void Em101LittleZesya::fn_8025F45C() {
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(85);
     atn::swprintf(text, format, mUnk60->mName);
-    BattleTask::instance_->fn_80109828((const char*)text);
+    BattleTask::instance_->fn_80109828(text);
     SetJumpPoint();
     StartCharge(mHighJumpAttack, 0, &mUnk1590);
 }
@@ -552,18 +552,18 @@ void Em101LittleZesya::fn_8025F754() {
     if (mCtrlMode != 6) {
         EndAction();
     }
-    fn_80139560();
+    ControlAction();
 }
 
 void Em101LittleZesya::Damaged(AttackInfo& info, int a) {
     switch (mActionMode) {
         case 10:
             info.mUnk10 *= 0.0f;
-            info.mUnk64.mUnk00 = 3;
+            info.mUnk64.mKind = 3;
             info.mUnk90 = 0;
             info.mUnk84 = 2;
             info.mUnk88 = info.mSkill->mUnkC4;
-            info.mUnk64.mUnk04 = 0;
+            info.mUnk64.mAmount = 0;
             return;
         case 11:
         case 12:

@@ -37,10 +37,6 @@ class XscaData;
 struct XscaCamera;  // camera animation inside an xsca file; the real type is unknown
 
 extern "C" {
-void fn_80126214(CharaPointMove* pointMove);
-void fn_80127D8C(CharaPointMove* pointMove, int a, int b, int c);
-void fn_8012DD70(CharaStatus* status);
-void fn_801092C8(BattleTask* battle, int a, const CharaTask* chara, int b, int c);
 void fn_80376254(GameTask* game, int a, int b);
 
 // Moves a sphere through the collision objects; the entry gets the position where it stops.
@@ -167,7 +163,7 @@ Em309Ghoul::~Em309Ghoul() {}
 
 bool Em309Ghoul::Query() {
     bool result = true;
-    if (fn_8013655C()) {
+    if (IsLoading()) {
         result = false;
     }
     if (mUnk1528.IsLoading() || mUnk1534.IsLoading() || mUnk1588.IsLoading() || mUnk1540.IsLoading() ||
@@ -306,7 +302,7 @@ void Em309Ghoul::LoopExecute() {
         }
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
     if (mUnk15B8) {
         fn_80304FC0();
     }
@@ -333,7 +329,7 @@ void Em309Ghoul::LoopExecute() {
             memset(text, 0, sizeof(text));
             const wchar_t* format = lbl_8087F1E4->GetText(161);
             atn::swprintf(text, format, mUnk60->mName);
-            BattleTask::instance_->fn_80109828((const char*)text);
+            BattleTask::instance_->fn_80109828(text);
         }
         if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'J')) {
             mUnk14F0 = 0;
@@ -350,7 +346,7 @@ void Em309Ghoul::LoopExecute() {
             memset(text, 0, sizeof(text));
             const wchar_t* format = lbl_8087F1E4->GetText(162);
             atn::swprintf(text, format, mUnk60->mName);
-            BattleTask::instance_->fn_80109828((const char*)text);
+            BattleTask::instance_->fn_80109828(text);
         }
         if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'H')) {
             const GameScene::Point* point = mUnk150C[0];
@@ -446,7 +442,7 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
 }
 
 void Em309Ghoul::DamagedSub(AttackInfo& info) {
-    mUnk14FC += info.mUnk64.mUnk04;
+    mUnk14FC += info.mUnk64.mAmount;
     if (mCtrlMode == 6 && mUnk560 == 22 && (mActionMode == 1 || mActionMode == 6 || mActionMode == 8)) {
         mActionMode = 0;
         mUnk14F0 = 0;
@@ -546,14 +542,14 @@ atn::Vector3 Em309Ghoul::GetTargetPosition(int a) const {
 
 void Em309Ghoul::SetDead() {
     ClearConditionEffect();
-    fn_8012DD70(&mStatus);
+    mStatus.fn_8012DD70();
     fn_8015495C(0, 1, 1, 1);
     fn_8016DA4C();
     mUnkFC0 = 0;
     mUnk1434 = 80;
     mUnk15B0 = 30;
     if (GameTask::instance_ != 0 && GameTask::instance_->fn_80375184() && mType == 2) {
-        fn_801092C8(BattleTask::instance_, 6, this, 0, 0);
+        BattleTask::instance_->fn_801092C8(6, this, 0, 0);
     }
 }
 
@@ -608,7 +604,7 @@ void Em309Ghoul::fn_802FF800() {
     atn::Vector3 difference = target - mPosition;
     float distance = difference.fn_8000D3A4();
     if (mCtrlMode == 7) {
-        fn_80126214(&mPointMove);
+        mPointMove.fn_80126214();
         atn::Vector3 move(mPointMove.GetUnk58());
         speed = move.fn_8000D3A4();
         if (speed > 0.0001f) {
@@ -619,7 +615,7 @@ void Em309Ghoul::fn_802FF800() {
             if (distance < limit) {
                 speed = 0.0f;
                 rotation = atn::fn_80011034(difference.GetNormalize());
-                fn_80127D8C(&mPointMove, 0, 0, 0);
+                mPointMove.fn_80127D8C(0, 0, 0);
             } else {
                 rotation = atn::fn_80011034(move.GetNormalize());
                 if (atn::fn_80011220(rotation.y - mRotation.y) > (float)M_PI / 10.0f && speed < 0.0001f) {
@@ -767,7 +763,7 @@ void Em309Ghoul::fn_802FFFF8() {
 
     if (attack == 0 && (mCtrlMode < 6 || mCtrlMode > 7)) {
         if (move == 0) {
-            fn_80127D8C(&mPointMove, 0, 0, 0);
+            mPointMove.fn_80127D8C(0, 0, 0);
         } else if (move == 1) {
             fn_80170A20(mUnk14EC, -1.0f, 0);
         } else if (move == 2) {
@@ -802,7 +798,7 @@ void Em309Ghoul::fn_80300654() {
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
     atn::swprintf(text, lbl_8087F1E4->GetText(160), mUnk60->mName);
-    BattleTask::instance_->fn_80109828((const char*)text);
+    BattleTask::instance_->fn_80109828(text);
 }
 
 void Em309Ghoul::fn_8030073C() {
@@ -835,7 +831,7 @@ void Em309Ghoul::fn_803009F4() {
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
     atn::swprintf(text, lbl_8087F1E4->GetText(162), mUnk60->mName);
-    BattleTask::instance_->fn_80109828((const char*)text);
+    BattleTask::instance_->fn_80109828(text);
 }
 
 void Em309Ghoul::fn_80300AD8() {
@@ -858,7 +854,7 @@ void Em309Ghoul::fn_80300AD8() {
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
     atn::swprintf(text, lbl_8087F1E4->GetText(163), mUnk60->mName);
-    BattleTask::instance_->fn_80109828((const char*)text);
+    BattleTask::instance_->fn_80109828(text);
     if (mUnk12A5_40) {
         GameTask::instance_->SetLocalFlag(0xA7, 1);
     }
@@ -904,9 +900,9 @@ void Em309Ghoul::fn_803010BC() {
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
     atn::swprintf(text, lbl_8087F1E4->GetText(164), mUnk60->mName);
-    BattleTask::instance_->fn_80109828((const char*)text);
+    BattleTask::instance_->fn_80109828(text);
     atn::swprintf(text, lbl_8087F1E4->GetText(165), mUnk60->mName);
-    BattleTask::instance_->fn_80109828((const char*)text);
+    BattleTask::instance_->fn_80109828(text);
     if (mUnk12A5_40) {
         GameTask::instance_->SetLocalFlag(0xA8, 1);
     }
@@ -1037,7 +1033,7 @@ void Em309Ghoul::fn_80301DDC() {
             wchar_t text[0x100];
             memset(text, 0, sizeof(text));
             atn::swprintf(text, lbl_8087F1E4->GetText(166), mUnk60->mName);
-            BattleTask::instance_->fn_80109828((const char*)text);
+            BattleTask::instance_->fn_80109828(text);
         }
         if (mModel.mMotionSets[0].mMotionNo == 325 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetUnk34C(1);

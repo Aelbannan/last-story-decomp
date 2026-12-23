@@ -22,8 +22,18 @@ public:
 // Vtable 0x8077F580.
 class ControlCharge : public ControlMoveCursor {
 public:
+    ControlCharge(CharaTask* owner, int a, const atn::Vector3* b, int c);  // 0x801A2CEC
     virtual int VFunc01();  // slot 1, 0x801A34D4
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A3DFC
+
+private:
+    float mUnk28;  // +0x28
+    float mUnk2C;  // +0x2C
+    int mUnk30;    // +0x30
+    int mUnk34;    // +0x34
+    int mUnk38;    // +0x38
+    int mUnk3C;    // +0x3C, constructor argument c
+    int mUnk40;    // +0x40
 };
 
 // Vtable 0x8077F488.

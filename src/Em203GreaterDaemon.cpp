@@ -32,9 +32,6 @@ extern "C" {
 // Draws a point.
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* position, unsigned int color, float size, float arg4);
 // Gives a character the result of an attack without a skill.
-void fn_80108C10(BattleTask* battle, const AttackInfo::Unk64& result, const atn::Vector3& position, CharaTask* attacker,
-                 CharaTask* target, int, int);
-void fn_80168E60(CharaTask* chara);
 void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
                  const atn::Vector3* position, const atn::Vector3* rotation, const boost::function<void()>& callback,
                  float scale);
@@ -180,7 +177,7 @@ Em203GreaterDaemon::Em203GreaterDaemon(atn::Task* parent, const gs::NpcSetPoint*
 Em203GreaterDaemon::~Em203GreaterDaemon() {}
 
 bool Em203GreaterDaemon::Query() {
-    if (!fn_8013655C() && !mUnk1984.IsLoading() && !mUnk15B8.IsLoading() && !mUnk155C.IsLoading() &&
+    if (!IsLoading() && !mUnk1984.IsLoading() && !mUnk15B8.IsLoading() && !mUnk155C.IsLoading() &&
         !mUnk1568.IsLoading() && !mUnk1574.IsLoading() && !mUnk1944.IsLoading() && !mUnk192C.IsLoading() &&
         !mUnk195C.IsLoading() && !mUnk15D8.IsLoading() && !mUnk1634.IsLoading()) {
         mPointMove.SetUnkA0(2);
@@ -311,7 +308,7 @@ void Em203GreaterDaemon::LoopExecute() {
     } else {
         if (mArganan != 0) {
             mArganan->SetTaskPause(1);
-            mArganan->fn_80145334();
+            mArganan->Update();
             mArganan->mColliCapsule.ClearFlags(1);
         }
         mUnk14B8++;
@@ -409,18 +406,18 @@ void Em203GreaterDaemon::LoopExecute() {
         }
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
 }
 
 void Em203GreaterDaemon::Draw() {
-    fn_80149A30();
+    DrawRegister();
 }
 
 void Em203GreaterDaemon::Damaged(AttackInfo& info, int a) {
     bool down = mStatus.fn_8029597C();
     info.mUnk10 *= 0.0f;
     if (mUnk14C8 != 0 || info.mSkill == mAbsorbSkill) {
-        info.mUnk64.mUnk04 = 0;
+        info.mUnk64.mAmount = 0;
         info.mUnk4C = 0;
         return;
     }
@@ -470,7 +467,7 @@ void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
         mUnk14C8 = 1;
         if ((mStatus.mUnk0C & 4) == 4) {
             mStatus.ClearCondition(4);
-            fn_80168E60(this);
+            fn_80168E60();
         }
     }
     if ((unsigned int)(mActionMode - 6) <= 6 && info.mSkill != 0 && info.mUnk44 == 2) {
@@ -888,7 +885,7 @@ void Em203GreaterDaemon::fn_8028C834() {
             const wchar_t* format = lbl_8087F1E4->GetText(94);
             wchar_t text[256];
             atn::swprintf(text, format, mUnk60->mName);
-            BattleTask::GetInstance()->fn_80109828((const char*)text);
+            BattleTask::GetInstance()->fn_80109828(text);
             atn::Vector3 position(mModel.GetNodeMatrix("chin")->GetTranslation());
             atn::Vector3 direction(mUnk14B0->GetPosition() - position);
             direction.GetNormalize();
@@ -1025,14 +1022,13 @@ void Em203GreaterDaemon::fn_8028D5C8() {
         end = false;
         if (mUnk14B8 > mAbsorbTime * 30) {
             mUnk14B8 = 0;
-            AttackInfo::Unk64 result;
-            result.mUnk04 = mAbsorbValue;
-            result.mUnk00 = 1;
+            DamageResult result;
+            result.mAmount = mAbsorbValue;
+            result.mKind = 1;
             CharaStatusBase status(mArganan->mStatus);
             status.mHP = status.mHP - mAbsorbValue;
             memcpy(&mArganan->mStatus, &status, sizeof(status));
-            fn_80108C10(BattleTask::GetInstance(), result, mArganan->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this,
-                        mArganan, 0, 0);
+            BattleTask::instance_->fn_80108C10(result, mArganan->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this, mArganan, 0, 0);
             atn::Vector3 position(mArganan->GetModel()->GetNodeMatrix("spine")->GetTranslation());
             atn::Vector3 target(GetModel()->GetNodeMatrix("spine")->GetTranslation());
             atn::Vector3 direction(target - position);
@@ -1338,7 +1334,7 @@ void Em203GreaterDaemon::fn_8028FB30() {
         mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
         wchar_t text[256];
         atn::swprintf(text, lbl_8087F1E4->GetText(102), mUnk60->mName);
-        BattleTask::GetInstance()->fn_80109828((const char*)text);
+        BattleTask::GetInstance()->fn_80109828(text);
     }
 }
 

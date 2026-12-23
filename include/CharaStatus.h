@@ -48,6 +48,9 @@ public:
         : mUnk78(1), mUnk7C(0), mUnk80(0), mUnk84(0), mUnk88(0),
           mUnk8C(0.0f), mUnk90(0.0f), mUnk94(0), mUnk98(0), mUnk9C(0) {}
 
+    // Weak function in the game, name unknown.
+    bool fn_801404E0(unsigned int mask) const { return (mUnk9C & mask) == mask; }  // 0x801404E0
+
     int mUnk78;        // +0x78
     int mUnk7C;        // +0x7C
     int mUnk80;        // +0x80
@@ -70,6 +73,7 @@ struct SkillPack {
 
 namespace db {
 struct Skill;
+struct SkillBase;
 
 namespace wp {
 
@@ -86,10 +90,10 @@ struct SP {
 struct BuffSP {
     BuffSP() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(-1), mUnk10(0) {}
 
-    int mUnk00;  // +0x00
-    int mUnk04;  // +0x04
-    int mUnk08;  // +0x08
-    int mUnk0C;  // +0x0C, initially -1
+    const SP* mUnk00;          // +0x00
+    unsigned int mUnk04;       // +0x04
+    const CharaTask* mUnk08;   // +0x08, 0x8013407C removes the entries of the owner itself
+    int mUnk0C;                // +0x0C, initially -1
     int mUnk10;  // +0x10
 };
 
@@ -106,6 +110,11 @@ public:
     float fn_8029F3AC() const { return mUnkE8.mUnk84 > 0 ? mHP / mUnkE8.mUnk84 : 0.0f; }
     // Weak function in the game, name unknown: is condition 4 set.
     bool fn_8029597C() const { return (mUnk0C >> 2) & 1; }  // 0x8029597C
+    // Weak function in the game, name unknown: are all bits of condition set.
+    bool fn_8013A16C(unsigned int condition) const { return (mUnk0C & condition) == condition; }  // 0x8013A16C
+
+    int GetUnk0C_20() const { return (mUnk0C >> 5) & 1; }    // 0x80139F4C
+    int GetUnk0C_800() const { return (mUnk0C >> 11) & 1; }  // 0x80151188
 
     // Inlined at 0x80246D30 and 0x80251570. The name is descriptive.
     float GetHPRate() const { return mUnkE8.mUnk84 > 0 ? mHP / mUnkE8.mUnk84 : 0.0f; }
@@ -140,12 +149,15 @@ public:
     float mUnk1C4;             // +0x1C4
     int mUnk1C8;               // +0x1C8
     int mUnk1CC[8];            // +0x1CC, no typed access seen
-    int mUnk1EC[14];           // +0x1EC, indexed ints; the array's own end is not proven
+    unsigned int mUnk1EC[4];            // +0x1EC, 128 bits, one for every number of a db::SkillGrowth
+    unsigned int mUnk1FC;      // +0x1FC, growth effect 8
+    int mUnk200;               // +0x200, growth effect 9
+    int mUnk204[8];            // +0x204, no typed access seen
     int mUnk224;               // +0x224
     float mUnk228;             // +0x228
-    int mUnk22C;               // +0x22C
-    unsigned char mUnk230;     // +0x230
-    unsigned char mUnk231;     // +0x231
+    int mUnk22C;               // +0x22C, no typed access seen
+    unsigned char mUnk230;     // +0x230, 4 bits, set by 0x80134774
+    unsigned char mUnk231;     // +0x231, copied with the class at 0x8028D5C8, like the next one
     unsigned char mUnk232[14]; // +0x232
 };
 
@@ -157,16 +169,56 @@ public:
     virtual ~CharaStatus();
 
     // The condition is a bit number tested in mUnk0C; the time is in frames.
-    void SetCondition(unsigned int condition, int time);  // 0x8013310C
+    void SetCondition(unsigned int condition, int a);     // 0x8013310C
     void ClearCondition(unsigned int condition);          // 0x8013322C
-    // Names unknown; the argument types are those of the callers.
-    void fn_8012F034(float rate);
-    void fn_80133130(unsigned int condition, int time, int a);
-    void fn_80133B30(int levelOffset);
-    void fn_8012D8B8();
+    // The names of the next functions are those of LastWorld_tools.rso whose signature and
+    // purpose fit; the condition functions follow each other there in this order.
+    int SetConditionChange(unsigned int condition, int a, int b, int c, int d, int e, int f);  // 0x8012F440
+    void AddTension(float rate);     // 0x8012F034, adds to mUnk228
+    void CalcNakedParam();           // 0x8012B3E8, mUnk28 from the level
+    void CalcBaseParam();            // 0x8012B988, mUnkE8 from mUnk28 and the equipment
+    void ResetHpMp();                // 0x8012D8B8, also clears the conditions
+    int GetNextLevelExp(int level);  // 0x801334CC
+    // Names unknown.
+    void fn_8012D628(ParamCommon* param, const ParamCommon* add);
+    void fn_8012D714(ParamCommon* param, const ParamCommon* a, const ParamCommon* b);  // adds the mean of two
+    float fn_8012DB04() const;       // speed of the motions, 1.0f is normal
+    void fn_8012DD70();              // the HP are used up
     void fn_8012DF7C(int a, int b, const db::Skill* skill);
-    void fn_8012F440(unsigned int condition, int a, int b, int c, int d, int e, int f);
-    db::wp::SP* fn_80133EE8(int id);  // element of mUnk304 with this id or null
+    void fn_8012E244(const db::SkillBase* skill);
+    bool fn_8012E534() const;        // condition 0x1000
+    void fn_8012F188(float rate);    // adds to mUnk42C
+    int fn_8012F3D8() const;         // stage of mUnk42C, 0 to 3
+    void fn_80133130(unsigned int condition, int time, int a);
+    int fn_801333A4(unsigned int condition) const;  // mUnk24C of the condition, -1 if there is none
+    void fn_801333E4();              // keeps HP and MP between 0 and the maximum
+    void fn_80133B30(int levelOffset);
+    int fn_80133BD8(int a) const;    // the level that is shown
+    // A negative argument stands for any value.
+    void fn_80133E24(int id, int a);       // removes one entry of mUnk304
+    db::wp::SP* fn_80133EE8(int id);       // element of mUnk304 with this id or null
+    int fn_80133F18(int id, int a) const;   // sum of mUnk04 in mUnk304
+    int fn_80133F6C(int id, int a) const;   // number of entries in mUnk304
+    db::wp::BuffSP* FindBuff(int id, unsigned int a);
+    void fn_80133FBC(const db::wp::BuffSP& buff, int merge);
+    void fn_8013407C();                    // removes the buffs of the owner
+    const db::wp::BuffSP* fn_80134134(int id) const;   // element of mUnk380 with this id or null
+    int fn_80134168(int id, int a) const;   // sum of mUnk04 in mUnk380
+    int fn_801341B8(int id, int a) const;   // sum of mUnk10 in mUnk380
+    // Tests of CharaParam::mUnk122 and mUnk11C of the owner.
+    bool fn_80134208() const;  // 0 or 1
+    bool fn_80134234() const;  // mUnk11C is 2
+    bool fn_80134250() const;  // 4
+    bool fn_80134270() const;  // 2
+    bool fn_80134290() const;  // 3
+    bool fn_801342B0() const;  // 3 as well
+    void fn_801342D0(const db::Skill* item, int a);
+    void fn_8013459C();
+    void fn_80134674(int no);             // sets a bit of mUnk1EC
+    bool fn_801346C8(int no, int a) const;  // tests a bit of mUnk1EC; all callers pass 0 for a
+    void fn_80134724(int add);
+    void fn_80134774(int no, int on);     // stores a bit of mUnk230
+    bool fn_801347C8(int no) const;       // tests a bit of mUnk230
 
     int mUnk240;                                 // +0x240
     float mUnk244;                               // +0x244, copy of mHP

@@ -67,8 +67,6 @@ void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color* 
                  const atn::Color* c);  // colours of a material
 int fn_800FDB20(BattleTask* battle, CharaTask* attacker, CharaTask* target, int a, const db::Skill* skill, int hitId,
                 float b, const atn::Vector3& position, const atn::Vector3& direction, int c);
-void fn_80101434(BattleTask* battle, const atn::Vector3& position, const atn::Vector3& rotation, int type, int size);
-void fn_80126214(CharaPointMove* pointMove);
 void fn_8016F824(CharaTask* chara, int point, int a);  // walks to a point of the scene
 void fn_8037F6D8(GameCamera* camera, const atn::Vector3& position);
 void fn_8037F724(GameCamera* camera, const atn::Vector3& position);
@@ -216,7 +214,7 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, int charaId)
 }
 
 bool Em206EggMonster::Query() {
-    if (!fn_8013655C() && !mUnk156C.IsLoading() && !mUnk1578.IsLoading() && !mUnk16B0.IsLoading() &&
+    if (!IsLoading() && !mUnk156C.IsLoading() && !mUnk1578.IsLoading() && !mUnk16B0.IsLoading() &&
         !mUnk16A4.IsLoading() && !mUnk16F4.IsLoading()) {
         atn::MindowsFolder* folder = mUnk170C.CreateFolder("em305");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
@@ -396,7 +394,7 @@ void Em206EggMonster::LoopExecute() {
         fn_802C4E80(100, distance, angle);
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
     fn_802C1FEC();
     UpdateParts();
     fn_802C6DF4();
@@ -501,7 +499,7 @@ void Em206EggMonster::Damaged(AttackInfo& info, int a) {
     if (info.mAttacker == this) {
         info.mUnk90 = 0;
         info.mUnk84 = 2;
-        info.mUnk64.mUnk04 = 0;
+        info.mUnk64.mAmount = 0;
         info.mUnk8C = 1;
         return;
     }
@@ -603,7 +601,7 @@ void Em206EggMonster::fn_802C2BCC() {
     float speed = 0.0f;
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == 7) {
-        fn_80126214(&mPointMove);
+        mPointMove.fn_80126214();
         atn::Vector3 velocity = mPointMove.mUnk58;
         speed = velocity.fn_8000D3A4();
         if (speed > 0.0001f) {
@@ -1152,13 +1150,13 @@ void Em206EggMonster::fn_802C6878(CharaTask* chara, const atn::Vector3& position
         if (chara->GetUnk12A4_02()) {
             chara->mUnk12A4_02 = 0;
         }
-        chara->mStatus.fn_8012D8B8();
+        chara->mStatus.ResetHpMp();
         chara->mActionMode = 0;
         chara->fn_8015495C(0, 1, 1, 1);
         chara->SetPosition(position);
         chara->SetRotation(atn::Vector3(0.0f, 0.0f, 0.0f));
         chara->mUnk574 = atn::Vector3(0.0f, -0.1f, 0.0f);
-        chara->fn_80145334();
+        chara->Update();
         chara->mAIData.mUnkC0 = 1;
         chara->StartDropDown(lbl_807C7030);
     }
@@ -1256,7 +1254,7 @@ void Em206EggMonster::fn_802C6DF4() {
                 mUnk1524 = 0;
                 mUnk14E8 = entry.mPosition;
                 atn::Vector3 rotation = GetDirectionRotation(-mUnk14DC);
-                fn_80101434(BattleTask::instance_, entry.mPosition, rotation, 1, 2);
+                BattleTask::instance_->fn_80101434(entry.mPosition, rotation, 1, 2);
             }
         } else {
             SetTranslation(mUnk14F4, end);

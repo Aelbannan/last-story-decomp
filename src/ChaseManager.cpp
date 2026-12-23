@@ -20,8 +20,6 @@ extern "C" {
 f32 PSVECSquareMag(const Vec* v);
 
 void fn_801598B4(CharaTask* chara, ChaserGuard* guard, int a, int b);
-void fn_80159E9C(CharaTask* chara);
-void fn_8015A184(CharaTask* chara);
 void fn_8023A098(atn::EffectManager* manager, const atn::Task* owner, int group, unsigned int flags);
 void fn_80360780(EnvSeManager* manager, int enable, int flags, int frame);
 int fn_804AABA8(MiniMapTask* miniMap, atn::Vector3 position, const atn::Color& color, float scale);
@@ -150,7 +148,7 @@ void ChaseManager::Start() {
     mFrame = 0;
     for (int i = 0; i < mPlayers.size(); i++) {
         if (mPlayers[i] != PlayerManager::instance_->GetHead()) {
-            fn_8015A184(mPlayers[i]);
+            mPlayers[i]->fn_8015A184();
         }
     }
     if (EnvSeManager::instance_ != 0) {
@@ -168,7 +166,7 @@ void ChaseManager::FoundPlayer(ChaserGuard* guard, PlayerTask* player) {
         GameTask::instance_->mUnk5660 = 1;
         for (int i = 0; i < mPlayers.size(); i++) {
             if (mPlayers[i] != mFoundPlayer) {
-                fn_80159E9C(mPlayers[i]);
+                mPlayers[i]->fn_80159E9C();
             }
         }
     }
@@ -324,7 +322,7 @@ void ChaseManager::AddPlayer(int id) {
     } else {
         PlayerTask* player = PlayerManager::instance_->FindByField58(id);
         mPlayers.push_back(player);
-        fn_8015A184(player);
+        player->fn_8015A184();
     }
 }
 

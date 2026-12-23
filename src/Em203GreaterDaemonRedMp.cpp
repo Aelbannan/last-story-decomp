@@ -185,7 +185,7 @@ Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, const gs::Np
 }
 
 bool Em203GreaterDaemonRedMp::Query() {
-    if (!fn_8013655C() && !mUnk167C.IsLoading() && !mUnk1668.IsLoading()) {
+    if (!IsLoading() && !mUnk167C.IsLoading() && !mUnk1668.IsLoading()) {
         fn_80288E30(1.0f);
         mStatus.mUnk18 |= 0x10000;
         mStatus.mUnk18 |= 0x2C9;
@@ -406,7 +406,7 @@ void Em203GreaterDaemonRedMp::LoopExecute() {
         }
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
     vfunc69();
     MapTask* map = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentMap() : 0;
     if (map != 0 && mUnk1644 == 0) {

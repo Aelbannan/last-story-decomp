@@ -258,7 +258,7 @@ Em203GreaterDaemonRed::Em203GreaterDaemonRed(atn::Task* parent, const gs::NpcSet
 Em203GreaterDaemonRed::~Em203GreaterDaemonRed() {}
 
 bool Em203GreaterDaemonRed::Query() {
-    if (!fn_8013655C() && !mUnk1660.IsLoading() && !mUnk15BC.IsLoading() && !mUnk15C8.IsLoading() &&
+    if (!IsLoading() && !mUnk1660.IsLoading() && !mUnk15BC.IsLoading() && !mUnk15C8.IsLoading() &&
         !mUnk162C.IsLoading() && !mUnk15E4.IsLoading()) {
         fn_80288E30(1.0f);
         mStatus.mUnk18 |= 0x1C0;
@@ -439,7 +439,7 @@ void Em203GreaterDaemonRed::LoopExecute() {
             if ((mStatus.mUnk0C & 0x20) == 0x20) {
                 player->mStatus.mUnk2FC = 1.0f;
             } else {
-                player->mStatus.fn_8012F034(0.0002f);
+                player->mStatus.AddTension(0.0002f);
                 player->mStatus.mUnk2FC = 3.0f;
             }
         }
@@ -536,7 +536,7 @@ void Em203GreaterDaemonRed::LoopExecute() {
         }
     }
     fn_8014C540();
-    fn_80145334();
+    Update();
     vfunc60();
     MapTask* map = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentMap() : 0;
     if (map != 0) {
@@ -565,7 +565,7 @@ void Em203GreaterDaemonRed::Draw() {
     if (mUnk14C8 != 0) {
         StopModelEfp(1);
     }
-    fn_80149A30();
+    DrawRegister();
 }
 
 void Em203GreaterDaemonRed::fn_802953C8() {
@@ -876,7 +876,7 @@ void Em203GreaterDaemonRed::fn_80297114() {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
             atn::swprintf(text, lbl_8087F1E4->GetText(106), mUnk60->mName);
-            BattleTask::instance_->fn_80109828((const char*)text);
+            BattleTask::instance_->fn_80109828(text);
             atn::Vector3 position(mModel.GetNodeMatrix("chin")->GetTranslation());
             atn::Vector3 target(mUnk14B0->GetPosition());
             atn::Vector3 direction(target - position);
@@ -920,7 +920,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
             atn::swprintf(text, lbl_8087F1E4->GetText(108), mUnk60->mName);
-            BattleTask::instance_->fn_80109828((const char*)text);
+            BattleTask::instance_->fn_80109828(text);
             atn::EffectManager::instance_->GroupClear(this, 1002, 1);
             fn_80232B7C(this, 1002);
             atn::EffectManager::instance_->PlayEfp(mUnk15C8, &mModel, 1.0f);

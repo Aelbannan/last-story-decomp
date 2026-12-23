@@ -34,15 +34,8 @@ void fn_80097E80(atn::Model* model, int a);
 void fn_800FD658(BattleTask* battle, CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, int a,
                  int b);
 // Plays an effect by its number.
-void fn_80107168(BattleTask* battle, int effect, int a, int b, const atn::ModelBase* model, const atn::Vector3& position,
-                 const atn::Vector3& rotation, const atn::Color& color, float scale);
-void fn_801092C8(BattleTask* battle, int message, int a, int amount, int b);  // adds a line to the LogMessageTask
-float fn_8012DB04(const CharaStatus* status);  // factor of the speed
-void fn_8012DD70(CharaStatus* status);
 // Starts chr::ControlCaught.
 void fn_801595BC(CharaTask* chara, const atn::Matrix3x4* point, int a, int motionNo, int b);
-void fn_8015AC48(CharaTask* chara, int a);         // starts chr::ControlRelease
-atn::Vector3 fn_801781B0(const CharaTask* chara);  // middle of the collision capsule
 void fn_8044D6AC(Inventory* inventory, int amount);                    // takes money away
 }
 
@@ -135,7 +128,7 @@ Em314Ivy::Em314Ivy(atn::Task* parent, const gs::NpcSetPoint* point)
 Em314Ivy::~Em314Ivy() {}
 
 bool Em314Ivy::Query() {
-    if (fn_8013655C()) {
+    if (IsLoading()) {
         return false;
     }
     if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
@@ -240,18 +233,18 @@ void Em314Ivy::LoopExecute() {
     vfunc63();
     fn_8014C540();
     if ((mFlags & 1) != 1 && !mUnk12A4_02) {
-        fn_80145334();
+        Update();
     }
     UpdateColliCapsule("reference");
 }
 
 void Em314Ivy::Draw() {
-    fn_80149A30();
+    DrawRegister();
     if (mDebugDisp) {
         for (int i = 0; i < mUnk151C.size(); i++) {
             const GameScene::Unk98* point = mUnk151C[i];
             fn_80062C8C(atn::DrawHelper::instance_, 16, point->mPosition.x, point->mPosition.y, point->mPosition.z, 0.0f,
-                        point->mUnk14, 5.0f, i == 0 ? 0xFFFFAA00 : 0xFFFFFF00);
+                        point->mRadius, 5.0f, i == 0 ? 0xFFFFAA00 : 0xFFFFFF00);
         }
     }
 }
@@ -278,7 +271,7 @@ void Em314Ivy::DamagedSub(AttackInfo& info) {
         }
     }
     if ((mStatus.mUnk0C & 0x20) == 0x20) {
-        mStatus.fn_8012D8B8();
+        mStatus.ResetHpMp();
         mUnk54C |= 0x2000;
     }
 }
@@ -317,7 +310,7 @@ void Em314Ivy::SetActionMode(int mode) {
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
         if (mUnk14E4 != 0) {
             if (mUnk14E4->IsUnkD()) {
-                fn_8015AC48(mUnk14E4, -1);
+                mUnk14E4->fn_8015AC48(-1);
                 mUnk14E4 = 0;
             } else {
                 fn_803132D0();
@@ -438,7 +431,7 @@ void Em314Ivy::vfunc63() {
                 SetActionMode(9);
                 mUnk150C = mReleaseWaitFrame;
             } else {
-                fn_8012DD70(&mStatus);
+                mStatus.fn_8012DD70();
                 SetActionMode(8);
             }
         }
@@ -457,7 +450,7 @@ void Em314Ivy::vfunc64() {
     float distance = 0.0f;
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
-    float motionSpeed = fn_8012DB04(&mStatus) > 0.5f ? fn_8012DB04(&mStatus) : 0.5f;
+    float motionSpeed = mStatus.fn_8012DB04() > 0.5f ? mStatus.fn_8012DB04() : 0.5f;
     int enable = 0;
     if (mCtrlMode == 2) {
         switch (mActionMode) {
@@ -539,7 +532,7 @@ void Em314Ivy::vfunc64() {
             if (mStrong && mUnk14E4 != 0 && mUnk14E4->mType == 0 && GameTask::instance_ != 0) {
                 GameTask::instance_->mUnk55B8 = 2;
             }
-            if (mActionTimer > (int)(mHoldDamageInterval / fn_8012DB04(&mStatus))) {
+            if (mActionTimer > (int)(mHoldDamageInterval / mStatus.fn_8012DB04())) {
                 mActionTimer = 0;
                 BattleTask* battle = BattleTask::instance_;
                 if (battle != 0 && mSkillId > 0) {
@@ -549,9 +542,8 @@ void Em314Ivy::vfunc64() {
                     }
                     if (mUnk14E4 != 0 && mUnk14E4->mType == 0 && mStrong && Inventory::instance_ != 0) {
                         fn_8044D6AC(Inventory::instance_, 10);
-                        fn_80107168(BattleTask::GetInstance(), 9005, 0, 0, 0, fn_801781B0(mUnk14E4), lbl_807C7030,
-                                    atn::Color(1.0f, 1.0f, 1.0f, 1.0f), 1.0f);
-                        fn_801092C8(BattleTask::instance_, 4, 0, 10, 0);
+                        BattleTask::GetInstance()->fn_80107168(9005, 0, 0, 0, mUnk14E4->fn_801781B0(), lbl_807C7030, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                        BattleTask::instance_->fn_801092C8(4, 0, 10, 0);
                     }
                 }
             }
@@ -680,10 +672,9 @@ void Em314Ivy::fn_803132D0() {
         int amount = Inventory::instance_->mUnk6000 / 3;
         fn_8044D6AC(Inventory::instance_, amount);
         for (int i = 0; i < 5; i++) {
-            fn_80107168(BattleTask::GetInstance(), 9005, 0, 0, 0, fn_801781B0(mUnk14E4), lbl_807C7030,
-                        atn::Color(1.0f, 1.0f, 1.0f, 1.0f), 1.0f);
+            BattleTask::GetInstance()->fn_80107168(9005, 0, 0, 0, mUnk14E4->fn_801781B0(), lbl_807C7030, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         }
-        fn_801092C8(BattleTask::instance_, 4, 0, amount, 0);
+        BattleTask::instance_->fn_801092C8(4, 0, amount, 0);
     }
     atn::Vector3 force = fn_8014052C();
     force *= mReleaseForce;

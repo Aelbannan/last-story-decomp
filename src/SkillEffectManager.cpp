@@ -1,6 +1,7 @@
 #include "SkillEffectManager.h"
 
 #include "MemoryTag.h"
+#include "atn/EffectManager.h"
 
 SkillEffectManager* SkillEffectManager::instance_;
 
@@ -71,3 +72,36 @@ int SkillEffectManager::IsLoading() {
     }
     return loading;
 }
+
+// 0x8059C8DC
+void SkillEffectManager::fn_8059C8DC(const CharaTask* chara) { atn::EffectManager::instance_->GroupClear(chara, 10, 1); }
+
+// 0x8059C990
+void SkillEffectManager::fn_8059C990(const CharaTask* chara) { atn::EffectManager::instance_->GroupClear(chara, 11, 1); }
+
+// 0x8059CA78
+void SkillEffectManager::fn_8059CA78(const CharaTask* chara) { atn::EffectManager::instance_->GroupClear(chara, 12, 1); }
+
+// 0x8059CB30
+void SkillEffectManager::fn_8059CB30(const CharaTask* chara) { atn::EffectManager::instance_->GroupClear(chara, 13, 1); }
+
+// 0x8059CBE8
+void SkillEffectManager::fn_8059CBE8(const CharaTask* chara) { atn::EffectManager::instance_->GroupClear(chara, 14, 1); }
+
+// 0x8059CCA0
+void SkillEffectManager::fn_8059CCA0(const CharaTask* chara) { atn::EffectManager::instance_->GroupClear(chara, 15, 1); }
+
+// 0x8059CFB4
+void SkillEffectManager::fn_8059CFB4(const CharaTask* chara, int keep) { atn::EffectManager::instance_->GroupClear(chara, 16, !keep); }
+
+// 0x8059D008
+void SkillEffectManager::fn_8059D008(const CharaTask* chara, int keep) { atn::EffectManager::instance_->GroupClear(chara, 17, !keep); }
+
+// 0x8059D05C
+void SkillEffectManager::fn_8059D05C(const CharaTask* chara, int keep) { atn::EffectManager::instance_->GroupClear(chara, 18, !keep); }
+
+// 0x8059D0B0
+void SkillEffectManager::fn_8059D0B0(const CharaTask* chara, int keep) { atn::EffectManager::instance_->GroupClear(chara, 19, !keep); }
+
+// 0x8059D16C
+void SkillEffectManager::fn_8059D16C(const CharaTask* chara) { atn::EffectManager::instance_->GroupClear(chara, 20, 1); }

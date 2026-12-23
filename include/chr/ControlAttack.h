@@ -48,6 +48,7 @@ public:
 // Vtable 0x8077D408.
 class ControlAttackSetup : public ControlBase {
 public:
+    ControlAttackSetup(CharaTask* owner, int time);  // 0x8018B48C
     virtual int VFunc01();  // slot 1, 0x8018B610
 
     bool IsEnd() const { return mUnk08 <= 0.0f; }  // inlined at 0x802522D8, the name is descriptive

@@ -23,7 +23,7 @@ int ControlStool::VFunc01() { return --mUnk08 <= 0; }
 
 void ControlBackStep::VFunc05() {
     if (BattleTask::instance_ != 0) {
-        fn_801065E4(BattleTask::instance_, mOwner);
+        BattleTask::instance_->fn_801065E4(mOwner);
         mOwner->mPosition = mUnk08;
     }
 }
@@ -50,7 +50,7 @@ int ControlWarp::VFunc01() {
                                 owner->mAIData.mPointMove.mUnkA0, -1.0f, 1);
             }
             if (BattleTask::instance_ != 0) {
-                fn_801065E4(BattleTask::instance_, mOwner);
+                BattleTask::instance_->fn_801065E4(mOwner);
             }
             result = 1;
         }
@@ -61,7 +61,7 @@ int ControlWarp::VFunc01() {
 
 void ControlWarp::VFunc05() {
     if (BattleTask::instance_ != 0) {
-        fn_801065E4(BattleTask::instance_, mOwner);
+        BattleTask::instance_->fn_801065E4(mOwner);
     }
 }
 

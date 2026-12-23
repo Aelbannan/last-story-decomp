@@ -37,7 +37,7 @@ public:
     virtual void vfunc1(int arg0, int arg1);        // slot 1 0x8010F30C, ends the bullet
     virtual void vfunc2();                          // slot 2 0x8010F720, checks what the bullet hits
     // Moves the bullet. Only the version of HomingBullet reads the matrix.
-    virtual void vfunc3(const atn::Matrix3x4& matrix);  // slot 3 0x8010FF74
+    virtual void vfunc3(const atn::Matrix3x4* matrix);  // slot 3 0x8010FF74
     virtual void vfunc4() { mFlags &= ~0x10000; }   // slot 4 0x80101330, clears the in-use flag
 
     // Called at 0x80110990 with the character that is hit. Does the bullet go on after it?
@@ -49,6 +49,8 @@ public:
     // Fires the bullet. The speed is taken from the skill if it is not above 0.
     void fn_8010EE78(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
                      CharaTask* owner, int hitId, unsigned int flags, float speed);  // 0x8010EE78
+
+    bool IsUsed() const { return (mFlags & 0x10000) == 0x10000; }  // inlined at 0x801010A0, the name is descriptive
 
 protected:
     // The part shared with HomingBullet. A new hit id is taken if hitId is negative.
