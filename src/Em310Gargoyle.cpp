@@ -20,12 +20,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Dust or spray where a character crosses the ground between two positions.
-void fn_8010A308(BattleTask* battle, const atn::Vector3& from, const atn::Vector3& to, float radius);
-}
-
 static Em310Gargoyle::Unk1510 sBattles[3] = {
     {901, 201, 204, 202, 209, 1001, 1002, 1003, 1004, 1005, {{1011, 1012}, {1021, 1022}, {1031, 1032}, {1041, 1042}}},
     {902, 202, 205, 203, 210, 1101, 1102, 1103, 1104, 1105, {{1111, 1112}, {1121, 1122}, {1131, 1132}, {1141, 1142}}},
@@ -578,7 +572,7 @@ void Em310Gargoyle::fn_8030CBC0() {
         }
     }
     atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();
-    fn_8010A308(BattleTask::instance_, mUnk15E4, position, mUnk5B0);
+    BattleTask::instance_->fn_8010A308(mUnk15E4, position, mUnk5B0);
     mUnk15E4 = position;
 }
 

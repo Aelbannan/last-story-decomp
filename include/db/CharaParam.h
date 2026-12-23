@@ -10,7 +10,17 @@
 // name is inferred from db::GetCharaParam. The first 0xC0 bytes are the block that
 // 0x8012C6D4 copies into CharaStatusBase.
 struct CharaParam : public CharaParamBase {
-    CharaParam();  // 0x8020A3EC
+    // 0x8020A3EC, inlined in 0x8013354C.
+    CharaParam()
+        : mNameCrc(0), mUnkC4(0), mUnkC8(6), mUnkCC(0), mUnkD0(0), mUnk120(0), mUnk121(0), mUnk122(0), mUnk123(0),
+          mUnk124(100.0f), mUnk128(100), mUnk12C(0), mUnk130(0), mUnk134(1.0f), mUnk138(1.0f) {
+        memset(mUnkD4, 0, sizeof(mUnkD4));
+        memset(mUnkD8, 0, sizeof(mUnkD8));
+        memset(mUnk108, 0, sizeof(mUnk108));
+        for (int i = 0; i < 4; i++) {
+            memset(&mUnkE8[i], 0, sizeof(mUnkE8[i]));
+        }
+    }
 
     unsigned int mNameCrc;       // +0xC0, atn::crc32 of column 1
     int mUnkC4;                  // +0xC4, last column
@@ -61,7 +71,7 @@ struct PlayerSkillParam {
 
     signed char mPlayerType;     // +0x00
     signed char mLevel;          // +0x01, the entry counts from this level on
-    bool mLearned[0x80];         // +0x02, set for every number of a SkillGrowth
+    unsigned char mLearned[0x80];  // +0x02, 1 for every number of a SkillGrowth
     signed char mSkills[6];      // +0x82, numbers of SkillGrowth
 };
 

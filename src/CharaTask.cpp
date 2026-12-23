@@ -13,6 +13,7 @@
 #include "Arms.h"
 #include "BattleCharaTask.h"
 #include "BattleTask.h"
+#include "CharaTaskUnk680.h"
 #include "ChaseManager.h"
 #include "ChaserNpc.h"
 #include "ColliAttrManager.h"
@@ -1325,7 +1326,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
         case 7:
             if (mAIData.mUnk2B4 <= 0) {
                 if (mAIData.mUnkDC != 0 && fn_8003F440(this, mAIData.mUnkDC)) {
-                    const db::Skill* skill = db::GetSkill(mAIData.mUnkDC->mUnk00);
+                    const db::Skill* skill = db::GetSkill(mAIData.mUnkDC->mUnk00[0]);
                     if (skill != 0 && skill->mId == 315) {
                         fn_8016125C(mAIData.mUnkDC, mAIData.mUnk10C, 106, "righthand", 122.0f);
                     } else if (skill != 0 && skill->mId == 116) {
@@ -6474,10 +6475,10 @@ int CharaTask::fn_8015487C() const {
         case 2:
             kind = 2;
             if (mStatus.mUnk2CC.size() != 0) {
-                if (mStatus.mUnk2CC[0].mUnk00 > 0 && fn_8021A8D0(db::GetSkill(mStatus.mUnk2CC[0].mUnk00))) {
+                if (mStatus.mUnk2CC[0].mUnk00[0] > 0 && fn_8021A8D0(db::GetSkill(mStatus.mUnk2CC[0].mUnk00[0]))) {
                     kind = 5;
-                } else if (mStatus.mUnk2CC.size() >= 2 && mStatus.mUnk2CC[1].mUnk00 > 0 &&
-                           fn_8021A8D0(db::GetSkill(mStatus.mUnk2CC[1].mUnk00))) {
+                } else if (mStatus.mUnk2CC.size() >= 2 && mStatus.mUnk2CC[1].mUnk00[0] > 0 &&
+                           fn_8021A8D0(db::GetSkill(mStatus.mUnk2CC[1].mUnk00[0]))) {
                     kind = 5;
                 }
             }
@@ -7217,7 +7218,7 @@ void CharaTask::StartAppearEnd(int a, float b) {
 
 // 0x8016125C
 void CharaTask::fn_8016125C(const SkillPack* pack, CharaTask* target, int motionNo, const char* node, float frame) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlUseSkill(this, db::GetSkill(pack->mUnk00), target,
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlUseSkill(this, db::GetSkill(pack->mUnk00[0]), target,
         motionNo, node, frame));
 }
 
@@ -8931,7 +8932,7 @@ bool CharaTask::fn_80176428(int index) const {
         }
         return count > 0;
     }
-    const db::Skill* skill = db::GetSkill(mStatus.mUnk2CC[index].mUnk00);
+    const db::Skill* skill = db::GetSkill(mStatus.mUnk2CC[index].mUnk00[0]);
     for (int i = 0; i < 4; i++) {
         if (mUnk120C[i] != 0 && mUnk120C[i]->mSkill == skill) {
             return true;
@@ -9834,7 +9835,7 @@ bool CharaTask::fn_8017A9A8() const {
                         change = true;
                     }
                     const db::Skill* skill =
-                        mStatus.mUnk2CC[0].mUnk00 > 0 ? db::GetSkill(mStatus.mUnk2CC[0].mUnk00) : 0;
+                        mStatus.mUnk2CC[0].mUnk00[0] > 0 ? db::GetSkill(mStatus.mUnk2CC[0].mUnk00[0]) : 0;
                     if (skill != 0 && fn_8021A960(skill) && (skill->mUnkAC & 0x20) == 0x20) {
                         change = false;
                     }

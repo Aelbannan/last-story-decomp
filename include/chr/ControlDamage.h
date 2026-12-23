@@ -9,7 +9,7 @@ namespace chr {
 // Vtable 0x80780080.
 class ControlDamage : public ControlBase {
 public:
-    ControlDamage(CharaTask* owner, const atn::Vector3& direction, int a);  // 0x801AC434
+    ControlDamage(CharaTask* owner, const atn::Vector3& direction, int motionNo);  // 0x801AC434
     virtual int VFunc01();  // slot 1, 0x801ACA74
 
 private:
@@ -42,13 +42,12 @@ private:
 // Vtable 0x8077FF18. sizeof 0x40 (operator new in 0x8018F254).
 class ControlKnockdown : public ControlBase {
 public:
-    ControlKnockdown(CharaTask* owner, const atn::Vector3& direction, int a, int b);  // 0x801AD34C
-    virtual ~ControlKnockdown();  // slot 0, 0x801B04F8
+    ControlKnockdown(CharaTask* owner, const atn::Vector3& direction, int motionNo, int b);  // 0x801AD34C
     virtual int VFunc01();  // slot 1, 0x801ADC14
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801AE4E8
     virtual void VFunc05();  // slot 5, 0x801AE6D4
     
-    int fn_801AE41C();  // 0x801AE41C, not virtual, called by 0x8015EB2C
+    int fn_801AE41C() const;  // 0x801AE41C, not virtual, called by 0x8015EB2C
     void SetUnk24(const boost::function<void()>& function) { mUnk24 = function; }  // inlined at 0x80353908
 
 private:
@@ -98,10 +97,9 @@ private:
 class ControlFallDead : public ControlBase {
 public:
     ControlFallDead(CharaTask* owner, const atn::Vector3& a);  // 0x801AF264
-    virtual ~ControlFallDead();  // slot 0, 0x801B0650
     virtual int VFunc01();  // slot 1, 0x801AF484
     
-    int fn_801AF81C();  // 0x801AF81C, not virtual, called by 0x8015EB2C
+    int fn_801AF81C() const;  // 0x801AF81C, not virtual, called by 0x8015EB2C
 
 private:
     int mUnk08;           // +0x08, step
@@ -114,7 +112,6 @@ private:
 class ControlGuarded : public ControlBase {
 public:
     ControlGuarded(CharaTask* owner, int a);  // 0x801AF888
-    virtual ~ControlGuarded();  // slot 0, 0x801B0690
     virtual int VFunc01();  // slot 1, 0x801AF97C
 
 private:
@@ -125,15 +122,15 @@ private:
 class ControlDamageLastOne : public ControlBase {
 public:
     ControlDamageLastOne(CharaTask* owner, const atn::Vector3& direction, int type);  // 0x801AFAC0
-    virtual ~ControlDamageLastOne();  // slot 0, 0x801B06D0
     virtual int VFunc01();  // slot 1, 0x801AFF1C
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B0300
     
-    int fn_801B0260();  // 0x801B0260, not virtual, called by 0x8015EB2C
+    int fn_801B0260() const;  // 0x801B0260, not virtual, called by 0x8015EB2C
 
 private:
-    int mUnk08[6];  // +0x08, not recovered
-    int mUnk20;     // +0x20
+    atn::Vector3 mUnk08;  // +0x08, only set if the type is 11: moves the owner from motion frame 30 to 54
+    atn::Vector3 mUnk14;  // +0x14, direction
+    int mUnk20;           // +0x20, type, 9 to 12
 };
 
 }  // namespace chr

@@ -3173,7 +3173,7 @@ void GameEventScript::fn_8039FBFC(CharaTask* chara, const gs::ScriptCommand* com
         }
         break;
     case 11:
-        chara->mStatus.mUnk1A8.mUnk08 += value - chara->mStatus.mUnk28.mUnk78;
+        chara->mStatus.mGrowth.mUnk08 += value - chara->mStatus.mUnk28.mUnk78;
         chara->mStatus.CalcNakedParam();
         chara->mStatus.CalcBaseParam();
         chara->mStatus.ResetHpMp();

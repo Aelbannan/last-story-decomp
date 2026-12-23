@@ -17,8 +17,8 @@ struct GrowthParse {
     virtual ~GrowthParse();  // 0x8020FC8C
 
     void Read(atn::Csv& csv, GrowthParseGlobal& tree);  // reads the formula from the next cell
-    // Inlined in 0x80367A40; the name is descriptive.
-    float Calculate(int level) {
+    // Inlined in 0x8012C6D4 and 0x80367A40, the name is descriptive.
+    float Calculate(float level) {
         mLevel = level;
         return mFormula.Calculate();
     }

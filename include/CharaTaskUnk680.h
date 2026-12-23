@@ -31,7 +31,9 @@ struct CharaTask::Unk680 {
     int mNumber;                  // +0x004, EquipParam::mNumber, or -1
     unsigned char mUnk008[0x1C];  // +0x008, unknown
     atn::Model mModel;            // +0x024
-    unsigned char mUnk3F4[0x48];  // +0x3F4, unknown
+    unsigned char mUnk3F4[0x20];  // +0x3F4, unknown
+    const EquipParam* mParam;     // +0x414, added to the status by 0x8012B988
+    unsigned char mUnk418[0x24];  // +0x418, unknown
 };
 
 #endif  // CHARATASKUNK680_H

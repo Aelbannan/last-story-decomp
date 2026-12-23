@@ -81,7 +81,7 @@ bool BattleCharaTask::Query() {
         }
         if (mCharaId == 100701 || mCharaId == 100801 || mCharaId == 201353) {
             SkillPack skill;
-            skill.mUnk00 = 6021;
+            skill.mUnk00[0] = 6021;
             mStatus.mUnk2CC[3] = skill;
             mStatus.mUnk2FC = 2.0f;
         }

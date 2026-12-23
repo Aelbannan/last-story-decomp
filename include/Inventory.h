@@ -37,7 +37,7 @@ public:
         Unk6020() : mPlayer(0), mUnk80(0), mUnk84(0), mUnk88(0), mUnk8C(0) {}
 
         PlayerTask* mPlayer;  // +0x00
-        CharaStatusBase::Unk1A8 mGrowth;  // +0x04, filled by 0x8013354C
+        CharaGrowth mGrowth;  // +0x04, filled by 0x8013354C
         int mUnk80;           // +0x80, share of mUnk6014
         int mUnk84;           // +0x84, share of mUnk6018
         int mUnk88;           // +0x88, sum of both

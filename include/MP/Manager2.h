@@ -97,7 +97,9 @@ public:
     int mPlayerNum;               // +0x5E8
     unsigned char mPad5EC[0x2594];
     Unk2B80 mUnk2B80;             // +0x2B80
-    unsigned char mPad966C[0x41C];  // +0x966C
+    unsigned char mPad966C[0x350];
+    unsigned char mUnk99BC;       // +0x99BC, set during BattleTask::fn_800FDE60 for lost HP (0x8012E540)
+    unsigned char mPad99BD[0xCB];
 };
 
 }  // namespace MP

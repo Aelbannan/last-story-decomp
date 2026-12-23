@@ -19,6 +19,7 @@ public:
         mHandle.Release();
         mChunk = 0;
     }
+    const char* GetName() const { return mHandle.GetName(); }  // inlined in 0x801AD34C
     int IsLoading();  // 0x800A0448: sets mChunk once the file is loaded
     float fn_800A08D4() const;  // 0x800A08D4: last frame
 

@@ -11,14 +11,17 @@ class ControlPushedDown : public ControlBase {
 public:
     ControlPushedDown(CharaTask* owner, const atn::Vector3& direction, int a, int b, int c);  // 0x801C48B4
     virtual int VFunc01();  // slot 1, 0x801C4F54
-    bool fn_801C59D4() const;  // 0x801C59D4: is it late in its motion, with b 0
+    int fn_801C59D4() const;  // 0x801C59D4: is it late in its motion, with b 0
+
 
 private:
-    unsigned char mPad08[0x24];
-    int mUnk2C;  // +0x2C, constructor argument b
-    int mUnk30;  // +0x30, constructor argument a
-    int mUnk34;  // +0x34, constructor argument c
-    int mUnk38;  // +0x38
+    atn::Vector3 mUnk08;  // +0x08, rotation of the owner
+    atn::Vector3 mUnk14;  // +0x14, position at the start, the owner walks back to it
+    atn::Vector3 mUnk20;  // +0x20, rotation at the start
+    int mUnk2C;           // +0x2C, constructor argument b: goes back to the start in the end
+    int mUnk30;           // +0x30, constructor argument a: the fall ends after 30 frames
+    int mUnk34;           // +0x34, constructor argument c: says something
+    int mUnk38;           // +0x38, step: 0 falls, 1 turns to the player, 2 is angry, 3 goes back
 };
 
 // Vtable 0x80781DE8.
@@ -28,26 +31,26 @@ public:
     virtual int VFunc01();  // slot 1, 0x801C5C50
 
 private:
-    atn::Vector3 mUnk08;  // +0x08
-    int mUnk14;           // +0x14
+    atn::Vector3 mUnk08;  // +0x08, direction
+    int mUnk14;           // +0x14, frames left
 };
 
-// Vtable 0x80781D70.
+// Vtable 0x80781D70. Steps out of the way of another character and back.
 class ControlPushedAvoid : public ControlBase {
 public:
-    ControlPushedAvoid(CharaTask* owner, const atn::Vector3& direction, CharaTask* target);  // 0x801C61EC
+    ControlPushedAvoid(CharaTask* owner, const atn::Vector3& direction, CharaTask* chara);  // 0x801C61EC
     virtual int VFunc01();  // slot 1, 0x801C6464
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801C6CDC
     virtual void VFunc05();  // slot 5, 0x801C6CC8
 
 private:
-    atn::Vector3 mUnk08;  // +0x08, direction to the side
-    atn::Vector3 mUnk14;  // +0x14, position of the owner
-    atn::Vector3 mUnk20;  // +0x20, rotation of the owner
-    int mUnk2C;           // +0x2C
-    float mUnk30;         // +0x30
-    CharaTask* mUnk34;    // +0x34, constructor argument target
-    int mUnk38;           // +0x38, was the owner in the mode 0x68
+    atn::Vector3 mUnk08;  // +0x08, direction
+    atn::Vector3 mUnk14;  // +0x14, position at the start
+    atn::Vector3 mUnk20;  // +0x20, rotation at the start
+    int mUnk2C;           // +0x2C, step: 0 steps aside, 1 waits, 2 goes back
+    float mUnk30;         // +0x30, time
+    CharaTask* mUnk34;    // +0x34, the character that comes past
+    int mUnk38;           // +0x38, was the owner following somebody (mUnk560 0x68)
 };
 
 }  // namespace chr

@@ -16,6 +16,8 @@ public:
 
     // Plays a voice of a character. The name is unknown.
     void fn_803EA77C(CharaTask* chara, int voice, int arg2, float arg3, float arg4);  // 0x803EA77C
+    void fn_803EAA7C(CharaTask* chara, int voice, float arg2);                        // 0x803EAA7C: another table of voices
+    CharaTask* fn_803EAC20();  // 0x803EAC20: the character that speaks a voice of fn_803EAA7C
 
     void fn_803EBBCC(CharaTask* chara);  // 0x803EBBCC, called when the character is destroyed
 

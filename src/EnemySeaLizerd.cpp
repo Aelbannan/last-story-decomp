@@ -17,7 +17,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 Event::String fn_8006AF38(const char* a, const Event::String& b);  // operator+
-void fn_8010A308(BattleTask* battle, const atn::Vector3* start, const atn::Vector3* end, float a);
 }
 
 inline void EnemySeaLizerd::FinishAction() {
@@ -212,7 +211,7 @@ void EnemySeaLizerd::fn_80355390() {
     start = mPosition;
     end = mPosition;
     start.y += 30.0f;
-    fn_8010A308(BattleTask::instance_, &start, &end, 5.0f);
+    BattleTask::instance_->fn_8010A308(start, end, 5.0f);
 }
 
 void EnemySeaLizerd::vfunc8() {

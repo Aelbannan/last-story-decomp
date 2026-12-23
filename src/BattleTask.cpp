@@ -481,7 +481,7 @@ void BattleTask::fn_80106728(const atn::ModelBase* key, const atn::ModelBase* mo
 }
 
 // 0x801067D0
-void BattleTask::fn_801067D0(const atn::ModelBase* key, const atn::ModelBase* model) {
+void BattleTask::fn_801067D0(const CharaTask* chara, const atn::ModelBase* model) {
     fn_80232B7C(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk365DC, model, 1.0f);
 }

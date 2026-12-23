@@ -184,7 +184,7 @@ bool EnemyQuarkFirst::Query() {
     mStatus.fn_80134674(3);
     int skillId = mJumpAttack->mId;
     SkillPack skill;
-    skill.mUnk00 = skillId;
+    skill.mUnk00[0] = skillId;
     mStatus.mUnk2CC[3] = skill;
     mStatus.mUnk2FC = 2.0f;
     return true;

@@ -178,7 +178,7 @@ bool Em201ZanGurgFinal::Query() {
             mUnk14C8 = 2.0f;
             mStatus.mUnk228 = 0.5f;
             SkillPack skill;
-            skill.mUnk00 = 0x616;
+            skill.mUnk00[0] = 0x616;
             mStatus.mUnk2CC[3] = skill;
         } else if (mUnk14C0 == 0) {
             mUnk1634 = 1;

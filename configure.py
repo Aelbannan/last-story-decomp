@@ -715,6 +715,7 @@ config.libs.append({
         Object(NonMatching, "chr/ControlGmk.cpp"),
         Object(NonMatching, "chr/ControlInteraction.cpp"),
         Object(NonMatching, "chr/ControlLadder.cpp"),
+        Object(NonMatching, "chr/ControlPushed.cpp"),
         Object(NonMatching, "chr/ControlLookAround.cpp"),
         Object(NonMatching, "chr/ControlMagic.cpp"),
         Object(NonMatching, "chr/ControlRide.cpp"),

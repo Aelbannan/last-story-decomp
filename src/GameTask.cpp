@@ -1024,16 +1024,16 @@ void GameTask::fn_80367A40(int arg1) {
         if (Config::instance_->mPlayer.mUnk40 != 0 && mOption.mSaveData == 0 && mChapter != 0) {
             for (int i = 0; i < 7; i++) {
                 db::GetCharaParam(db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(i))->mParamName);
-                Inventory::instance_->mStatus[i].mUnk1A8.mUnk08 = mChapter->mUnk54 - 4;
+                Inventory::instance_->mStatus[i].mGrowth.mUnk08 = mChapter->mUnk54 - 4;
             }
             if (stageSelectData_.mEnable != 0) {
                 for (int i = 0; i < 7; i++) {
                     db::GetCharaParam(db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(i))->mParamName);
-                    Inventory::instance_->mStatus[i].mUnk1A8.mUnk08 += stageSelectData_.mUnk28;
+                    Inventory::instance_->mStatus[i].mGrowth.mUnk08 += stageSelectData_.mUnk28;
                 }
                 for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
                     if (db::GetGrowthCurve(enemy->mParam->mUnkC8) != 0) {
-                        enemy->mStatus.mUnk1A8.mUnk08 += stageSelectData_.mUnk2C;
+                        enemy->mStatus.mGrowth.mUnk08 += stageSelectData_.mUnk2C;
                         enemy->mStatus.CalcNakedParam();
                         enemy->mStatus.CalcBaseParam();
                         enemy->mStatus.ResetHpMp();
@@ -1053,7 +1053,7 @@ void GameTask::fn_80367A40(int arg1) {
             for (int i = 0; i < 7; i++) {
                 const CharaParam* param =
                     db::GetCharaParam(db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(i))->mParamName);
-                CharaStatusBase::Unk1A8& growth = Inventory::instance_->mStatus[i].mUnk1A8;
+                CharaGrowth& growth = Inventory::instance_->mStatus[i].mGrowth;
                 int level = (int)growth.mUnk08 + param->mUnk78;
                 db::GrowthCurve* curve = db::GetGrowthCurve(100);
                 if (curve != 0) {
@@ -1068,7 +1068,7 @@ void GameTask::fn_80367A40(int arg1) {
         for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
             int type = db::GetPlayerTypeFromCharaId(player->mCharaId);
             if (0 <= type && type < 7) {
-                player->mStatus.mUnk1A8 = Inventory::instance_->mStatus[type].mUnk1A8;
+                player->mStatus.mGrowth = Inventory::instance_->mStatus[type].mGrowth;
                 player->mStatus.CalcNakedParam();
                 player->mStatus.CalcBaseParam();
                 player->mStatus.ResetHpMp();
@@ -1087,9 +1087,9 @@ void GameTask::fn_80367A40(int arg1) {
                         Config::instance_->mDifficulty[Config::instance_->mCurrentLevel];
                     int level = (int)(mChapter->mUnk58 * difficulty.mLevelMul + 0.2f);
                     level += difficulty.mLevelAdd;
-                    player->mStatus.mUnk1A8.mUnk08 += (level + 4 < 60 ? 60 : level + 4) - 4;
+                    player->mStatus.mGrowth.mUnk08 += (level + 4 < 60 ? 60 : level + 4) - 4;
                 } else {
-                    player->mStatus.mUnk1A8.mUnk08 += mChapter->mUnk54 - 4;
+                    player->mStatus.mGrowth.mUnk08 += mChapter->mUnk54 - 4;
                 }
             }
             player->mStatus.CalcNakedParam();
@@ -3072,7 +3072,7 @@ void GameTask::fn_8036EE0C() {
 inline void GameTask::ShowLearnedSkill(PlayerTask* player, int no) {
     Inventory::Unk6020& info = Inventory::instance_->mUnkDF30;
     info.mPlayer = player;
-    info.mGrowth = player->mStatus.mUnk1A8;
+    info.mGrowth = player->mStatus.mGrowth;
     info.mGrowth.mUnk08 = 0.0f;
     info.mUnk8C = 0;
     info.mUnk80 = 0;
@@ -3412,7 +3412,7 @@ static void fn_803701E0(PlayerTask* player, int no, int enable) {
     if (!(0 <= type && type < Inventory::PARTY_MAX)) {
         return;
     }
-    CharaStatusBase::Unk1A8& skills = Inventory::instance_->mStatus[type].mUnk1A8;
+    CharaGrowth& skills = Inventory::instance_->mStatus[type].mGrowth;
     if (enable) {
         skills.Learn(no);
         if (BattleTask::instance_ != 0) {
@@ -3423,9 +3423,9 @@ static void fn_803701E0(PlayerTask* player, int no, int enable) {
     }
     if (player != 0) {
         if (skills.IsLearned(no)) {
-            player->mStatus.mUnk1A8.Learn(no);
+            player->mStatus.mGrowth.Learn(no);
         } else {
-            player->mStatus.mUnk1A8.Forget(no);
+            player->mStatus.mGrowth.Forget(no);
         }
     }
 }
@@ -3467,19 +3467,19 @@ void GameTask::SetGlobalFlag(int index, int value, int arg2) {
         }
         if (index == 136) {
             fn_803701E0(player, 9, value == 0);
-            if (player != 0 && player->mStatus.mUnk1A8.IsLearned(9)) {
+            if (player != 0 && player->mStatus.mGrowth.IsLearned(9)) {
                 ShowLearnedSkill(player, 9);
             }
         }
         if (index == 286) {
             fn_803701E0(player, 61, value == 0);
-            if (player != 0 && player->mStatus.mUnk1A8.IsLearned(61)) {
+            if (player != 0 && player->mStatus.mGrowth.IsLearned(61)) {
                 ShowLearnedSkill(player, 61);
             }
         }
         if (index == 287) {
             fn_803701E0(player, 2, value == 0);
-            if (player != 0 && player->mStatus.mUnk1A8.IsLearned(2)) {
+            if (player != 0 && player->mStatus.mGrowth.IsLearned(2)) {
                 ShowLearnedSkill(player, 2);
             }
         }

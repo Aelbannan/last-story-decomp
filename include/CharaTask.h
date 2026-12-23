@@ -571,6 +571,7 @@ public:
     bool HasPoint() const { return mUnk140C >= 0 && mUnk12AA_40; }  // descriptive name, inlined in 0x8011CD84
     bool IsUnkF() const { return mType == 1 || mType == 4; }    // 0x800F7F60
     int GetUnk12A4_10() const { return mUnk12A4_10; }           // 0x800F5300
+    unsigned int GetUnk12A5_40() const { return mUnk12A5_40; }           // 0x803D70A8
     int GetUnk12A4_02() const { return mUnk12A4_02; }           // inlined at 0x80246DA4 and 0x802474D8
     int GetActionMode() const { return mActionMode; }           // 0x80382A00
     int GetUnkC48() const { return mUnkC48; }                   // 0x8038B648
@@ -616,6 +617,8 @@ public:
     }
     int GetUnk12A7_04() const { return mUnk12A7_04; }                  // 0x80148334
     int GetUnk12A4_40() const { return mUnk12A4_40; }                  // 0x8014969C
+    const atn::Vector3& GetUnk574() const { return mUnk574; }
+    void SetUnk574(const atn::Vector3& a) { mUnk574 = a; }  // inlined in chr/ControlDamage.cpp
     void fn_80198514(const atn::Vector3& a) { mUnk6B8 = a; }    // 0x80198514
     atn::static_vector<Arms*, 8>& fn_80266FA4() { return mArms; }  // 0x80266FA4
     const atn::ColliBase* fn_80198C00() const { return &mColliCapsule; }  // 0x80198C00
@@ -642,6 +645,14 @@ public:
     void SetPosition(const atn::Vector3& position) { mPosition = position; }
     void SetRotation(const atn::Vector3& rotation) { mRotation = rotation; }
     void SetUnk560(int a) { mUnk560 = a; }
+    void ClearUnk580() {  // inlined in chr/ControlPushed.cpp, name descriptive
+        mUnk580 = 0.0f;
+        mUnk584 = 0.0f;
+    }
+    void ClearUnk12BC() {  // inlined in chr/ControlPushed.cpp, name descriptive
+        mModel.ClearMotion(3, 0.0f);
+        mUnk12BC = -1;
+    }
     void fn_802657FC(int mode) { mActionMode = mode; }  // 0x802657FC
     void AddUnk54C(int flags) { mUnk54C |= flags; }  // 0x803396EC
     void SetUnkJ(int a) {                            // 0x80339F34, see IsUnkJ

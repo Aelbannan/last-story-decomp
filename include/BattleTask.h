@@ -267,16 +267,19 @@ public:
     void fn_80105F4C(const CharaTask* chara, const atn::ModelBase* model);
     void fn_8010608C(const CharaTask* chara, const atn::ModelBase* model);
     void fn_80105DCC(const CharaTask* chara, const atn::ModelBase* model, int no);
+    void fn_801061BC(const CharaTask* chara, const atn::ModelBase* model, int a);
     void fn_801065E4(const CharaTask* chara);
     void fn_801065F4(const CharaTask* chara, const atn::ModelBase* model, const atn::Color& color);
     void fn_80106680(const CharaTask* chara, const atn::ModelBase* model);
     void fn_80106728(const atn::ModelBase* key, const atn::ModelBase* model);
-    void fn_801067D0(const atn::ModelBase* key, const atn::ModelBase* model);
+    void fn_801067D0(const CharaTask* chara, const atn::ModelBase* model);
     void fn_801070C8(int id, const CharaTask* key, int group, const atn::ModelBase* model,
                      const atn::Vector3& position, const atn::Vector3& rotation, float scale, const atn::Color& color);
     void fn_80107168(int id, const CharaTask* key, int group, const atn::ModelBase* model,
                      const atn::Vector3& position, const atn::Vector3& rotation, float scale, const atn::Color& color);
     void fn_80107208(int id, const atn::Vector3& position, float volume);
+    // Dust or spray where a character crosses the ground between two positions.
+    void fn_8010A308(const atn::Vector3& from, const atn::Vector3& to, float radius);  // 0x8010A308
     bool fn_80107274(const CharaTask* chara);
     void fn_80107380(const CharaTask* chara);
     void fn_801076D0(const atn::ModelBase* key, const atn::ModelBase* model);

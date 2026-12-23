@@ -189,7 +189,7 @@ void CharaAIData::fn_8011C46C(CharaTask* chara, int time) {
 // 0x8011C4AC
 void CharaAIData::fn_8011C4AC(CharaTask* chara) {
     if (chara->mType == 3 && !chara->fn_8016E484() && chara->mStatus.mUnk228 >= 1.0f &&
-        chara->mStatus.mUnk2CC[3].mUnk00 > 0) {
+        chara->mStatus.mUnk2CC[3].mUnk00[0] > 0) {
         if (mTarget != 0 && mTarget->fn_8016F4D8(chara)) {
             mTarget->fn_8016F5EC(chara);
         }

@@ -44,10 +44,8 @@ int fn_80213B78(int id, int mapType, int mapNo, int subNo);
 int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                 unsigned int flags, const SkillOption* option, int, int);
 extern const SkillOption lbl_807C6B90;  // default options
-int fn_8013354C(CharaStatus* status, int exp, CharaStatusBase::Unk1A8* growth);
 int fn_803752F4(GameTask* game, const char* mapName);
 int fn_803754F0(GameTask* game);
-int fn_80375B78(GameTask* game, int a);
 int fn_80375D0C(GameTask* game);  // a level
 const char* fn_8020BD3C(int no);
 const char* fn_8020BD78(int no);
@@ -1138,7 +1136,7 @@ void Inventory::fn_804490E0(const db::Item* item, int no) {
 
 void Inventory::fn_804491F4(int& first, int& second, int level, int num, int base, float rate) {
     if (GameTask::instance_ != 0 && !fn_803754F0(GameTask::instance_)) {
-        level -= fn_80375B78(GameTask::instance_, 0);
+        level -= GameTask::instance_->fn_80375B78(false);
         level = MAX(1, level);
     }
     if (1.0f < rate && rate <= 3.5f && GameTask::instance_ != 0) {
@@ -1242,7 +1240,7 @@ void Inventory::fn_80449ABC(const CharaTask* attacker, int level) {
     for (unsigned int i = 0; i < members.size(); i++) {
         fn_80449448(members[i].mUnk80, members[i].mUnk84, members[i].mPlayer->mStatus.mUnk28.mUnk78, gameLevel);
         members[i].mUnk88 = members[i].mUnk80 + members[i].mUnk84;
-        members[i].mUnk8C = fn_8013354C(&members[i].mPlayer->mStatus, members[i].mUnk88, &members[i].mGrowth);
+        members[i].mUnk8C = members[i].mPlayer->mStatus.fn_8013354C(members[i].mUnk88, &members[i].mGrowth);
     }
 
     unsigned int memberNum = mUnk601C.size();
