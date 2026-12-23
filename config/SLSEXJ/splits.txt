@@ -1217,13 +1217,13 @@ Em204MulueMp.cpp:
 
 Em205Ogre.cpp:
 	.text       start:0x802B77AC end:0x802BA92C
-	.rodata     start:0x80746808 end:0x80746938
+	.rodata     start:0x80746808 end:0x80746930
 	.data       start:0x80786360 end:0x80786510
 	.sdata2     start:0x80884100 end:0x80884178
 
 Em206CocoonMp.cpp:
 	.text       start:0x802BA92C end:0x802C0C38
-	.rodata     start:0x80746938 end:0x80746C38
+	.rodata     start:0x80746930 end:0x80746C38
 	.data       start:0x80786510 end:0x807866C0
 	.sdata2     start:0x80884178 end:0x808842A8
 
@@ -3714,6 +3714,7 @@ Runtime/NMWException.cp:
 
 Runtime/ptmf.c:
 	.text       start:0x80695AD0 end:0x80695B28
+	.rodata     start:0x80766768 end:0x80766778
 
 Runtime/MWRTTI.cp:
 	extab       start:0x80007BDC end:0x80007BE4

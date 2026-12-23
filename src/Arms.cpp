@@ -29,7 +29,7 @@ extern PlayEffectGlobal* instance___Q23atn13EffectManager;
 void GroupClear__Q23atn13EffectManagerFPCviUi(
     PlayEffectGlobal* effect, unsigned char* common, int arg0, int arg1);
 void fn_80570A78(GameTask::Unk5590* arg0, char* arg1);
-extern Pmf lbl_80766768;
+extern Pmf __ptmf_null;
 extern Pmf lbl_807773B4;
 extern float lbl_80880858;
 extern float lbl_8088085C;
@@ -109,7 +109,7 @@ int fn_80044E98(Arms* arms, int index, int arg0, int arg1, int arg2,
 }
 
 void fn_80044CCC(Arms* arms) {
-    Pmf method = (arms->mField29C == 0) ? lbl_80766768 : lbl_807773B4;
+    Pmf method = (arms->mField29C == 0) ? __ptmf_null : lbl_807773B4;
     if (__ptmf_test(&method) == 0) {
         return;
     }
