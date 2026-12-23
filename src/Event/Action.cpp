@@ -1,7 +1,7 @@
 #include "Event/Action.h"
 
 #include "Event/Sequence.h"
-#include "atn/ModelBase.h"
+#include "atn/Model.h"
 #include "revolution/MTX.h"
 
 extern const atn::Vector3 lbl_807C7030;
@@ -53,23 +53,23 @@ atn::Vector3 Action::fn_805382C0(int index) {
     if (actor->GetState() == 6) {
         return sequence->fn_80541BDC(offset);
     }
-    float rotation = fn_80011964(actor);
+    float rotation = actor->fn_80011964();
     atn::Matrix3x4 matrix;
     PSMTXRotRad(matrix.m, 'y', rotation);
     PSMTXMultVec(matrix.m, (const Vec*)&offset, (Vec*)&offset);
-    offset += fn_80010374(actor);
+    offset += actor->fn_80010374();
     return offset;
 }
 
 // Matrix of a node of an actor: the actor, then the node.
-atn::Matrix3x4* Action::fn_805389BC(int index) {
+const atn::Matrix3x4* Action::fn_805389BC(int index) {
     Sequence* sequence = fn_805381CC();
     Actor* actor = sequence->mActors.Find(GetParamInt(index));
-    atn::Matrix3x4* result = 0;
+    const atn::Matrix3x4* result = 0;
     atn::Vector3 position = lbl_807C7030;
-    atn::ModelBase* model = fn_80012A1C(actor);
+    const atn::ModelBase* model = actor->fn_80012A1C();
     if (model != 0) {
-        result = model->GetNodeMtx(GetParamInt(index + 1));
+        result = model->fn_80012C3C(GetParamInt(index + 1));
     }
     return result;
 }

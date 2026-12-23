@@ -685,7 +685,7 @@ unsigned int AudioDevice::fn_80049D74(const char* name) {
 }
 
 // 0x80049E3C
-int AudioDevice::fn_80049E3C() {
+int AudioDevice::fn_80049E3C(unsigned int sound) {
     return 1;
 }
 

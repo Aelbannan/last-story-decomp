@@ -1,54 +1,345 @@
 #include "Event/Actor.h"
 
-#include "Event/Sequence.h"
-
-#include "atn/Crc.h"
-
+#include "Arms.h"
 #include "CharaTask.h"
+#include "EnemyManager.h"
+#include "EnemyTask.h"
+#include "Event/Action.h"
+#include "Event/Manager.h"
+#include "Event/Puppeteer.h"
+#include "Event/Sequence.h"
+#include "FriendManager.h"
+#include "GameScene.h"
+#include "GameTask.h"
+#include "GimmickCommon.h"
+#include "GimmickManager.h"
+#include "GimmickStateCommand.h"
+#include "NpcManager.h"
+#include "NpcTask.h"
 #include "PlayerManager.h"
+#include "PlayerTask.h"
+#include "Protector.h"
+#include "atn/Crc.h"
+#include "atn/ErrorMessage.h"
 #include "atn/Material.h"
+#include "atn/MatrixUtil.h"
 #include "atn/ModelChunk.h"
+#include "atn/PBoneInterface.h"
+#include "db/CharaParam.h"
 
+#include <float.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-class PlayerTask;
-
 extern "C" {
-Event::ActorPuppeteerView* fn_8000DDA0(Event::Sequence* owner, PlayerTask* player);
-CharaTask* fn_8000DE3C(Event::ActorPuppeteerView* puppeteer);
-atn::Model* fn_8000DD0C(CharaTask* chara);
-void fn_8000DB24(Event::Actor* actor, Event::Sequence* owner, int type, int id);
-void fn_8000E474(Event::Actor* actor, Event::Sequence* owner, int type, int id);
-void fn_8000E5D0(Event::Actor* actor, int id, int subId);
-void fn_8000E6B0(Event::Actor* actor, Event::Sequence* owner, int id);
-void fn_8000E7B8(Event::Actor* actor, Event::Sequence* owner, int id);
+// Methods of CharaFaceControl.
+void fn_8011E81C(CharaFaceControl* face, int motionNo, float a, int b, float c, int d, int e);
+void fn_8011EDE0(CharaFaceControl* face, int a);
 
-extern char lbl_8072F924[];
+int fn_804768D0(const atn::Motion* motion);  // kind of the motion; 4 moves single nodes only
 }
 
+// Numbers of the motions that a sequence brings along (Sequence::mMotions). A model that is no character has slots for
+// them from 0 on, a gimmick from 10 on.
+static const int MOTION_EVENT_FIRST = 0xEF;
+static const int MOTION_EVENT_LAST = 0x13E;
+
 namespace Event {
+
+template <>
+bool Puppeteer<CharaTask>::Query() {
+    return true;
+}
+
+template <>
+void Puppeteer<CharaTask>::LoopExecute() {
+    Sequence* sequence = mSequence;
+    if (sequence != 0 && (sequence->GetState() == 10 || sequence->IsState11Or12()) && mObject != 0 &&
+        mObject->mCtrlMode == 8 && mObject->IsFreezeTask()) {
+        if (mParentMatrix != 0) {
+            atn::Matrix3x4 matrix(*mParentMatrix);
+            if (!mUseTranslation) {
+                matrix.SetTranslation(mObject->mPosition);
+                mLocalMatrix.fn_8010F668();
+            }
+            if (!mUseRotation) {
+                atn::Vector3 translation = matrix.GetTranslation();
+                matrix = atn::EulerMatrixYXZ(mObject->mRotation);
+                matrix.SetTranslation(translation);
+                translation = mLocalMatrix.GetTranslation();
+                mLocalMatrix = atn::EulerMatrixYXZ(lbl_807C7030);
+                mLocalMatrix.SetTranslation(translation);
+            }
+            mMatrix = matrix * mLocalMatrix;
+            mObject->SetUnkF1C(&mMatrix);
+        }
+        mObject->Update();
+        if (mParentMatrix != 0) {
+            mObject->SetUnkF1C(0);
+        }
+    }
+}
+
+template <>
+void Puppeteer<CharaTask>::Draw() {
+    Sequence* sequence = mSequence;
+    if (sequence != 0 && (sequence->GetState() == 10 || sequence->IsState11Or12()) && mObject != 0 &&
+        mObject->mCtrlMode == 8 && mObject->IsFreezeTask()) {
+        mObject->DrawRegister();
+    }
+}
+
+template <>
+bool Puppeteer<atn::Model>::Query() {
+    return true;
+}
+
+template <>
+void Puppeteer<atn::Model>::LoopExecute() {
+    Sequence* sequence = mSequence;
+    if (sequence != 0 && (sequence->GetState() == 10 || sequence->IsState11Or12())) {
+        if (mParentMatrix != 0) {
+            mObject->fn_80316E38(*mParentMatrix * mObject->fn_80266154());
+        }
+        mObject->UpdateMotion(1);
+        mObject->fn_8000D430(atn::Model::MotionCallback());
+        mParentMatrix = 0;
+    }
+}
+
+template <>
+void Puppeteer<atn::Model>::Draw() {
+    if (mVisible == 1) {
+        Sequence* sequence = mSequence;
+        if (sequence != 0 && (sequence->GetState() == 10 || sequence->IsState11Or12())) {
+            mObject->DrawRegister();
+        }
+    }
+}
+
+Actor::Actor(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), mState(0), mUnk58(-1) {
+    memset(&mEyeMotion, 0, sizeof(mEyeMotion));
+    mCharaPuppeteer = 0;
+    mUnk18 = 0;
+    mMotionActions[0] = 0;
+    mMotionActions[1] = 0;
+    mMotionActions[2] = 0;
+    mUnkC4 = lbl_807C7030;
+    mUnkD0 = lbl_807C7030;
+    mUnkDC = lbl_807C7030;
+    mUnkE8 = lbl_807C7030;
+    mUnkF4 = lbl_807C7030;
+    mUnk100 = lbl_807C7030;
+    mUnk10C = lbl_807C7030;
+    mUnk130 = -1;
+    mUnk134 = -1;
+    mUnk144 = 1;
+    mUnk145 = 1;
+    mUnk146 = 1;
+    mUnk188 = 1;
+    mUnk154 = 0;
+}
+
+// Finds a character by its kind and its model.
+CharaTask* fn_8000D8C0(int type, int charaId) {
+    if (PlayerManager::instance_ != 0) {
+        CharaTask* player = PlayerManager::instance_->GetUnk54();
+        if (player != 0 && type == player->GetType() && charaId == player->GetCharaId()) {
+            return player;
+        }
+    }
+    if (NpcManager::instance_ != 0) {
+        for (NpcTask* npc = NpcManager::instance_->GetHead(); npc != 0; npc = npc->GetNext()) {
+            if (type == npc->GetType() && charaId == npc->GetCharaId()) {
+                return npc;
+            }
+        }
+    }
+    if (FriendManager::instance_ != 0) {
+        for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
+            if (type == chara->GetType() && charaId == chara->GetCharaId()) {
+                return chara;
+            }
+        }
+    }
+    if (EnemyManager::instance_ != 0) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+            if (type == enemy->GetType() && charaId == enemy->GetCharaId()) {
+                return enemy;
+            }
+        }
+    }
+    return 0;
+}
+
+// Finds a character of the map by its kind and its number.
+CharaTask* fn_8000DA00(int type, int no) {
+    if (NpcManager::instance_ != 0) {
+        for (NpcTask* npc = NpcManager::instance_->GetHead(); npc != 0; npc = npc->GetNext()) {
+            if (type == npc->GetType() && no == npc->mUnk58) {
+                return npc;
+            }
+        }
+    }
+    if (FriendManager::instance_ != 0) {
+        for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
+            if (type == chara->GetType() && no == chara->mUnk58) {
+                return chara;
+            }
+        }
+    }
+    if (EnemyManager::instance_ != 0) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+            if (type == enemy->GetType() && no == enemy->mUnk58) {
+                return enemy;
+            }
+        }
+    }
+    return 0;
+}
+
+// Model of the character with this kind and number in the scene, -1 if there is none.
+int fn_8000DAF0(int type, int no) {
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : Manager::s_Instance->mScene;
+    return scene->fn_803CC5E4(type, no);
+}
+
+void Actor::fn_8000DB24(Sequence* owner, int type, int no) {
+    int charaId = fn_8000DAF0(type, no);
+    if (charaId == -1) {
+        mState = 0;
+        return;
+    }
+    mState = 1;
+    mUnk18Bit25 = 1;
+    CharaTask* chara = fn_8000DA00(type, no);
+    if (chara == 0) {
+        CharaTask* player = PlayerManager::GetInstance() != 0 ? PlayerManager::GetInstance()->fn_8000DCF4() : 0;
+        if (player != 0 && charaId == player->GetCharaId()) {
+            chara = player;
+        } else {
+            chara = Manager::GetInstance()->fn_8047FF70(type, charaId, lbl_807C7030, 0.0f);
+            if (chara != 0) {
+                chara->fn_8000DCFC(no);
+            }
+        }
+    }
+    if (chara == 0) {
+        mState = 0;
+        return;
+    }
+    mCharaPuppeteer = Puppeteer<CharaTask>::SetTask(owner, chara);
+    atn::ModelChunk* chunk = mCharaPuppeteer->GetObject()->GetModel()->fn_8000DD04();
+    if (chunk == 0) {
+        return;
+    }
+    for (int i = 0; i < chunk->mMaterialCount; i++) {
+        unsigned int crc = atn::crc32(chunk->mMaterialNames[i]);
+        atn::Color color(mCharaPuppeteer->GetObject()->GetModel()->fn_800929C0(crc)->GetUnk18());
+        mUnk158.push_back(color);
+        mUnk170.push_back(color);
+        int visible = mCharaPuppeteer->GetObject()->GetModel()->IsMaterialVisible(crc);
+        mUnk164.push_back(visible);
+        mUnk17C.push_back(visible);
+    }
+}
+
+void Actor::fn_8000E474(Sequence* owner, int type, int charaId) {
+    mUnk18Bit25 = 0;
+    mState = 1;
+    CharaTask* chara = fn_8000D8C0(type, charaId);
+    if (chara == 0) {
+        chara = Manager::GetInstance()->fn_8047FF70(type, charaId, lbl_807C7030, 0.0f);
+    }
+    if (chara == 0) {
+        mState = 0;
+        return;
+    }
+    mCharaPuppeteer = Puppeteer<CharaTask>::SetTask(owner, chara);
+    atn::ModelChunk* chunk = mCharaPuppeteer->GetObject()->GetModel()->fn_8000DD04();
+    if (chunk == 0) {
+        return;
+    }
+    for (int i = 0; i < chunk->mMaterialCount; i++) {
+        unsigned int crc = atn::crc32(chunk->mMaterialNames[i]);
+        atn::Color color(mCharaPuppeteer->GetObject()->GetModel()->fn_800929C0(crc)->GetUnk18());
+        mUnk158.push_back(color);
+        mUnk170.push_back(color);
+        int visible = mCharaPuppeteer->GetObject()->GetModel()->IsMaterialVisible(crc);
+        mUnk164.push_back(visible);
+        mUnk17C.push_back(visible);
+    }
+}
+
+void Actor::fn_8000E5D0(int id, int no) {
+    if (GimmickManager::instance_ == 0) {
+        mState = 0;
+        return;
+    }
+    mUnk18Bit25 = 1;
+    mState = 2;
+    mGimmick = 0;
+    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
+        if (id == gimmick->mId && no == gimmick->mNo) {
+            mGimmick = gimmick;
+            break;
+        }
+    }
+    if (mGimmick == 0) {
+        if (atn::ErrorMessage::instance_ != 0) {
+            char text[256];
+            sprintf(text, "Gimmick not found! (id=%d, usbId=%d)", id, no);
+            atn::ErrorMessage::instance_->AddError(text);
+        }
+        mState = 0;
+    }
+}
+
+void Actor::fn_8000E6B0(Sequence* owner, int id) {
+    ModelData* data = owner->mModels.Find(id);
+    if (data == 0) {
+        mState = 0;
+        return;
+    }
+    mUnk18Bit25 = 0;
+    mState = 3;
+    mModelPuppeteer = Puppeteer<atn::Model>::SetTask(owner, data->GetModel());
+}
+
+void Actor::fn_8000E7B8(Sequence* owner, int id) {
+    DummyData* data = owner->mDummies.Find(id);
+    if (data == 0) {
+        mState = 0;
+        return;
+    }
+    mUnk18Bit25 = 0;
+    mState = 4;
+    mDummy = data;
+}
+
+// The name tells what the actor is: two letters for the kind and one or two numbers.
 void Actor::load() {
-    Sequence* owner = GetChara();
-    if (mName.length() == 0 || mName == lbl_8072F924 + 0x39) {
+    Sequence* owner = GetOwner();
+    if (mName.length() == 0 || mName == "!world") {
         mState = 6;
         return;
     }
-    if (mName == lbl_8072F924 + 0x40) {
+    if (mName == "!player") {
         mState = 7;
-        mObject = fn_8000DDA0(owner, PlayerManager::GetInstance()->fn_8000D9F0());
-        atn::ModelChunk* resource = fn_8000DD0C(fn_8000DE3C(mObject))->fn_8000DD04();
-        if (resource == 0) {
+        mCharaPuppeteer = Puppeteer<CharaTask>::SetTask(owner, PlayerManager::GetInstance()->fn_8000D9F0());
+        atn::ModelChunk* chunk = mCharaPuppeteer->GetObject()->GetModel()->fn_8000DD04();
+        if (chunk == 0) {
             return;
         }
-        for (int i = 0; i < resource->mMaterialCount; i++) {
-            unsigned int hash = atn::crc32(resource->mMaterialNames[i]);
-            atn::Color color(fn_8000DD0C(fn_8000DE3C(mObject))->fn_800929C0(hash)->GetUnk18());
+        for (int i = 0; i < chunk->mMaterialCount; i++) {
+            unsigned int crc = atn::crc32(chunk->mMaterialNames[i]);
+            atn::Color color(mCharaPuppeteer->GetObject()->GetModel()->fn_800929C0(crc)->GetUnk18());
             mUnk158.push_back(color);
             mUnk170.push_back(color);
-            int value = fn_8000DD0C(fn_8000DE3C(mObject))->IsMaterialVisible(hash);
-            mUnk164.push_back(value);
-            mUnk17C.push_back(value);
+            int visible = mCharaPuppeteer->GetObject()->GetModel()->IsMaterialVisible(crc);
+            mUnk164.push_back(visible);
+            mUnk17C.push_back(visible);
         }
         return;
     }
@@ -61,7 +352,7 @@ void Actor::load() {
     memset(subIdText, 0, 0x20);
     char* dst = idText;
     int dstIndex = 0;
-    for (int i = 2; i < mName.length(); i++) {
+    for (int i = 2; i < (int)mName.length(); i++) {
         if (mName[i] >= '0' && mName[i] <= '9') {
             dst[dstIndex++] = mName[i];
         } else if (mName[i] == '.') {
@@ -77,34 +368,30 @@ void Actor::load() {
     int subId = atoi(subIdText);
     switch (prefix) {
     case 'em':
-        fn_8000DB24(this, owner, 2, id);
+        fn_8000DB24(owner, 2, id);
         break;
     case 'fr':
-        fn_8000DB24(this, owner, 3, id);
+        fn_8000DB24(owner, 3, id);
         break;
     case 'np':
-        fn_8000DB24(this, owner, 1, id);
+        fn_8000DB24(owner, 1, id);
         break;
     case 'ev':
-        fn_8000E474(this, owner, 4, id);
+        fn_8000E474(owner, 4, id);
         break;
     case 'gm':
-        fn_8000E5D0(this, id, subId);
+        fn_8000E5D0(id, subId);
         break;
     case 'md':
-        fn_8000E6B0(this, owner, id);
+        fn_8000E6B0(owner, id);
         break;
     case 'dm':
-        fn_8000E7B8(this, owner, id);
+        fn_8000E7B8(owner, id);
         break;
     }
     mMotionActions[0] = 0;
     mMotionActions[1] = 0;
     mMotionActions[2] = 0;
-}
-
-Sequence* Actor::GetChara() {
-    return mOwner;
 }
 
 void Actor::release() {
@@ -114,22 +401,22 @@ void Actor::release() {
     case 1:
         if (flag != 0) {
             for (int i = 0; i < (int)mEquipment.size(); i++) {
-                mObject->mChara->fn_8014F4FC(mEquipment[i].mUnk00, mEquipment[i].mUnk04);
+                mCharaPuppeteer->mObject->fn_8014F4FC(mEquipment[i].mUnk00, mEquipment[i].mUnk04);
             }
-            mObject->DeleteTask();
-            mObject = 0;
+            mCharaPuppeteer->DeleteTask();
+            mCharaPuppeteer = 0;
         }
         break;
     case 3:
         if (flag != 0) {
-            mObject->DeleteTask();
-            mObject = 0;
+            mModelPuppeteer->DeleteTask();
+            mModelPuppeteer = 0;
         }
         break;
     default:
         break;
     }
-    mObject = 0;
+    mCharaPuppeteer = 0;
     mState = 0;
 }
 
@@ -137,24 +424,24 @@ int Actor::check() const {
     if (mState == 6) {
         return 1;
     }
-    if (mObject == 0) {
+    if (mCharaPuppeteer == 0) {
         return 1;
     }
     switch (mState) {
     case 7:
     case 1:
-        if ((mObject->mChara->GetFlags() & 2) != 2) {
+        if (!mCharaPuppeteer->mObject->IsQueriedTask()) {
             return 0;
         }
-        if (mObject->mChara->IsLoadingArms() != 0) {
+        if (mCharaPuppeteer->mObject->IsLoadingArms() != 0) {
             return 0;
         }
-        if (mObject->mChara->mUnkAC != 3) {
+        if (mCharaPuppeteer->mObject->mUnkAC != 3) {
             return 0;
         }
         break;
     case 3:
-        if (mObject->mModel->IsLoading() != 0) {
+        if (mModelPuppeteer->mObject->IsLoading() != 0) {
             return 0;
         }
         break;
@@ -163,4 +450,917 @@ int Actor::check() const {
     }
     return 1;
 }
+
+inline int Actor::IsLoadingProtector() const {
+    for (unsigned int i = 0; i < mUnk148.size(); i++) {
+        if (mUnk148[i]->IsLoading()) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void Actor::fn_8000EE8C() {
+    if (mCharaPuppeteer == 0 || mState == 6 || mUnk18Bit24 == 1) {
+        return;
+    }
+    CharaTask* chara = GetChara();
+    if (chara != 0 && mOwner->GetState() == 10) {
+        int frame = mOwner->mUnk198;
+        float sum = 0.0f;
+        int count = 0;
+        for (int i = 0; i < 3; i++) {
+            if (mMotionActions[i] != 0) {
+                sum += mMotionActions[i]->fn_8053A2EC(mMotionActions[i]->fn_805393A8(frame));
+                count++;
+            }
+        }
+        if (count >= 2) {
+            atn::Model* model = fn_8001296C();
+            model->SetUnk34C(3);
+            for (int i = 0; i < 3; i++) {
+                if (mMotionActions[i] == 0) {
+                    model->SetUnk20(i, 0.0f);
+                } else {
+                    model->SetUnk20(i, mMotionActions[i]->fn_8053A2EC(mMotionActions[i]->fn_805393A8(frame)) / sum);
+                }
+            }
+        }
+    }
+    if (GameTask::instance_ == 0 && chara != 0) {
+        if (Manager::s_Instance->mSimulateWave) {
+            if (mOwner->GetState() == 10) {
+                if (!chara->fn_8013C404(0x200000)) {
+                    chara->mUnk54C |= 0x200000;
+                }
+            } else if (chara->fn_8013C404(0x200000)) {
+                chara->mUnk54C &= ~0x200000;
+            }
+        } else if (chara->fn_8013C404(0x200000)) {
+            chara->mUnk54C &= ~0x200000;
+        }
+    }
+    if (mUnk148.size() != 0 && !IsLoadingProtector()) {
+        CharaTask* owner = mCharaPuppeteer->mObject;
+        for (unsigned int i = 0; i < mUnk148.size(); i++) {
+            owner->SetProtector(mUnk148[i]->mKind, mUnk148[i]);
+            mUnk148[i]->CreateMatrixMap();
+        }
+        mUnk148.clear();
+    }
+}
+
+void Actor::fn_8000F1EC() {
+    if (mIsSaved == 1) {
+        return;
+    }
+    mMotionActions[0] = 0;
+    mMotionActions[1] = 0;
+    mMotionActions[2] = 0;
+    mUnkC4 = lbl_807C7030;
+    mUnkDC = lbl_807C7030;
+    mUnkE8 = lbl_807C7030;
+    mUnkF4 = lbl_807C7030;
+    mUnk100 = lbl_807C7030;
+    switch (mState) {
+    case 7:
+    case 1: {
+        if (mUnk18Bit24 == 1) {
+            break;
+        }
+        mSavedCtrlMode = mCharaPuppeteer->mObject->mCtrlMode;
+        if (mSavedCtrlMode == 6) {
+            mCharaPuppeteer->mObject->SetProgramControl(0);
+        }
+        mSavedFreeze = mCharaPuppeteer->mObject->IsFreezeTask();
+        mSavedPause = (mCharaPuppeteer->mObject->GetFlags() & 1) == 1;
+        mSavedVisible = mCharaPuppeteer->mObject->IsVisible() ? 1 : 0;
+        mSavedColli = !mCharaPuppeteer->mObject->IsFreezeTask() &&
+                      (mCharaPuppeteer->mObject->mColliCapsule.GetFlags() & 1);
+        mUnk18Bit11 = mCharaPuppeteer->mObject->mStatus.mUnkE8.fn_801404E0(1);
+        mUnk18Bit10 = mCharaPuppeteer->mObject->mUnk12A5_04 != 0;
+        mUnk18Bit9 = mCharaPuppeteer->mObject->mMotionCommand.mUnk10 != 0;
+        mUnk24.mNodeVars = mCharaPuppeteer->mObject->mModel.mNodeVariations;
+        mUnk24.mUnk0C = mCharaPuppeteer->mObject->mUnk674;
+        mUnk24.mUnk10 = mCharaPuppeteer->mObject->mPosition;
+        mUnk24.mUnk1C = mCharaPuppeteer->mObject->mRotation;
+        mUnk24.mUnk28.clear();
+        atn::static_vector<atn::PBoneInterface*, 8>& bones = mCharaPuppeteer->mObject->mModel.mPBones;
+        for (int i = 0; i < (int)bones.size(); i++) {
+            mUnk24.mUnk28.push_back(bones[i]->IsEnabled());
+        }
+        mCharaPuppeteer->mObject->SetControlMode(8);
+        mCharaPuppeteer->mObject->FreezeTask();
+        mCharaPuppeteer->mObject->SetTaskPause(1);
+        mCharaPuppeteer->mObject->fn_8016E5F0(1);
+        mCharaPuppeteer->mObject->mColliCapsule.SetFlags(1);
+        mCharaPuppeteer->mObject->mStatus.mUnkE8.fn_802660EC(1);
+        mCharaPuppeteer->mObject->fn_801446F0();
+        mCharaPuppeteer->mObject->mSightControl.fn_80129A48(0.3f);
+        fn_8011EDE0(&mCharaPuppeteer->mObject->mFaceControl, 0);
+        if (mCharaPuppeteer->mObject->mUnk12A7_08) {
+            mCharaPuppeteer->mObject->mUnk12A7_08 = 0;
+        }
+        if (mCharaPuppeteer->mObject->mUnk12A7_20) {
+            mCharaPuppeteer->mObject->mUnk12A7_20 = 0;
+        }
+        mCharaPuppeteer->mObject->SetUnkFC0(0);
+        if (mCharaPuppeteer->mObject->mUnk12A4_80) {
+            mCharaPuppeteer->mObject->fn_801539E0();
+            if (mCharaPuppeteer->mObject->mType == 0) {
+                mUnk24.mUnk0C = mCharaPuppeteer->mObject->mUnk674;
+            }
+        }
+        if (mCharaPuppeteer->mObject->mUnk12A7_40) {
+            mCharaPuppeteer->mObject->fn_80155DAC(0);
+            if (mCharaPuppeteer->mObject->mType == 0) {
+                mUnk24.mUnk0C = mCharaPuppeteer->mObject->mUnk674;
+            }
+        }
+        if (mCharaPuppeteer->mObject->mUnk139C != 0) {
+            mCharaPuppeteer->mObject->fn_8017A33C(0, 1);
+        }
+        mCharaPuppeteer->mObject->fn_80164DCC(0);
+        if (mCharaPuppeteer->mObject->mUnk1208 != 0) {
+            mCharaPuppeteer->mObject->fn_801750FC();
+        }
+        CharaTask* chara = mCharaPuppeteer->mObject;
+        if (chara->mUnk13FC != 0) {
+            chara->fn_8017AC44(0);
+            chara->mUnk13FC->fn_801765D8();
+        }
+        mUnk58 = -1;
+        break;
+    }
+    case 2:
+        mSavedFreeze = mGimmick->IsFreezeTask();
+        mSavedPause = (mGimmick->GetFlags() & 1) == 1;
+        mSavedVisible = mGimmick->mVisible != 0;
+        break;
+    }
+    mIsSaved = 1;
+}
+
+void Actor::fn_8000FAE8() {
+    if (!mIsSaved) {
+        return;
+    }
+    switch (mState) {
+    case 7:
+    case 1: {
+        if (mUnk18Bit24 == 1) {
+            break;
+        }
+        atn::Task* task = mCharaPuppeteer->mObject;
+        if (mSavedFreeze == 1) {
+            task->FreezeTask();
+        } else {
+            task->MeltTask();
+        }
+        mCharaPuppeteer->mObject->SetTaskPause(mSavedPause);
+        mCharaPuppeteer->mObject->fn_8016E4C4(mSavedVisible);
+        mCharaPuppeteer->mObject->mColliCapsule.SetFlag(1, mSavedColli == 1);
+        if (mUnk18Bit11 == 1) {
+            mCharaPuppeteer->mObject->mStatus.mUnkE8.fn_802660FC(1);
+        } else {
+            mCharaPuppeteer->mObject->mStatus.mUnkE8.fn_802660EC(1);
+        }
+        if (mUnk18Bit10 == 1) {
+            mCharaPuppeteer->mObject->PlayModelEfp();
+        } else {
+            mCharaPuppeteer->mObject->StopModelEfp(0);
+        }
+        mCharaPuppeteer->mObject->mMotionCommand.mUnk10 = mUnk18Bit9 == 1;
+        if (mSavedCtrlMode == 6) {
+            mCharaPuppeteer->mObject->SetControlMode(mSavedCtrlMode);
+            mCharaPuppeteer->mObject->fn_8016EB48(1, 1, 1);
+        } else {
+            mCharaPuppeteer->mObject->SetControlMode(mSavedCtrlMode);
+        }
+
+        atn::Model* model = mCharaPuppeteer->mObject->GetModel();
+        for (int i = 0; i < 6; i++) {
+            if (model->GetMotionNo(i) >= MOTION_EVENT_FIRST && model->GetMotionNo(i) <= MOTION_EVENT_LAST) {
+                model->SetMotion(i, mCharaPuppeteer->mObject->mUnk484[0], 1.0f, 1, 0, 0.1f, 1);
+            }
+            model->mMotionSets[i].mBlendSpeed = 0.1f;
+        }
+        if ((mCharaPuppeteer->mObject->mType == 0 || mCharaPuppeteer->mObject->mType == 3) &&
+            mCharaPuppeteer->mObject->IsUnkI()) {
+            model->SetMotion(0, 0x2E, 1.0f, 0, 0, 0.1f, 1);
+            model->SetMotionFrame(0, model->GetMotionEndFrame(0));
+        }
+        model->ClearMotion(4, 0.0f);
+        model->ClearMotion(3, 0.0f);
+        fn_8011EDE0(&mCharaPuppeteer->mObject->mFaceControl, 1);
+        model->fn_80094420(mUnk24.mNodeVars);
+        mCharaPuppeteer->mObject->fn_80176DFC(0, 0, 0);
+        for (int i = MOTION_EVENT_FIRST; i <= MOTION_EVENT_LAST; i++) {
+            model->fn_80097A20(i);
+        }
+        model->SetNodeVisible("op_hand_line", 0);
+        fn_80012D0C(0.3f);
+        fn_80013530(0.3f);
+        mCharaPuppeteer->mObject->mFaceControl.mUnk78 = 0;
+        atn::LipSyncControl* lipSync = &mCharaPuppeteer->mObject->mLipSyncControl;
+        lipSync->mData = 0;
+        lipSync->mUnk04 = 0.0f;
+        if (mUnk24.mUnk0C == -1) {
+            mCharaPuppeteer->mObject->fn_8014EEC4(0);
+        } else {
+            mCharaPuppeteer->mObject->ChangeArms(mUnk24.mUnk0C, 0, 0);
+        }
+        if (mOwner->mUnk98Bit22) {
+            mCharaPuppeteer->mObject->mPosition = mUnk24.mUnk10;
+            mCharaPuppeteer->mObject->mRotation = mUnk24.mUnk1C;
+            mCharaPuppeteer->mObject->fn_80144710();
+            mCharaPuppeteer->mObject->GetModel()->fn_8000D430(atn::Model::MotionCallback());
+            mCharaPuppeteer->mObject->fn_80148B38(0.0f);
+        }
+        mCharaPuppeteer->mObject->mUnk12A7_80 = 1;
+        atn::static_vector<atn::PBoneInterface*, 8>& bones = mCharaPuppeteer->mObject->mModel.mPBones;
+        for (int i = 0; i < (int)bones.size(); i++) {
+            bones[i]->SetEnabled(mUnk24.mUnk28[i]);
+        }
+        CharaTask* chara = mCharaPuppeteer->mObject;
+        if (chara->mUnk13FC != 0) {
+            chara->mUnk13FC->fn_80176ACC();
+            const atn::Matrix3x4* seat = chara->mUnk13FC->GetModel()->GetNodeMatrix("seatpoint");
+            if (seat != 0) {
+                chara->SetUnkF1C(seat);
+            }
+            GameCamera::ProgramOffset offset;
+            offset.mPosition.Set(0.0f, 10.0f, 0.0f);
+            GameTask::instance_->mCamera.mProgramOffset = offset;
+        }
+        mUnk144 = 1;
+        mUnk145 = 1;
+        mUnk146 = 1;
+        mUnk188 = 1;
+        break;
+    }
+    case 2:
+        {
+            atn::Task* task = mGimmick;
+            if (mSavedFreeze == 1) {
+                task->FreezeTask();
+            } else {
+                task->MeltTask();
+            }
+        }
+        mGimmick->SetTaskPause(mSavedPause);
+        mGimmick->mVisible = mSavedVisible;
+        break;
+    }
+    mIsSaved = 0;
+}
+
+void Actor::fn_8001011C(const atn::Vector3& position) {
+    switch (mState) {
+    case 7:
+    case 1:
+        mCharaPuppeteer->mObject->SetPosition(position);
+        break;
+    case 2:
+        mGimmick->mPosition = position;
+        break;
+    case 3: {
+        atn::Matrix3x4 matrix(mModelPuppeteer->mObject->fn_80266154());
+        matrix.SetTranslation(position);
+        mModelPuppeteer->mObject->fn_80316E38(matrix);
+        mModelPuppeteer->mObject->fn_8000D430(atn::Model::MotionCallback());
+        break;
+    }
+    case 4:
+        mDummy->SetPosition(position);
+        break;
+    }
+}
+
+atn::Vector3 Actor::fn_80010374() const {
+    switch (mState) {
+    case 6:
+        return lbl_807C7030;
+    case 7:
+    case 1:
+        if (mCharaPuppeteer != 0) {
+            return mCharaPuppeteer->mObject->mPosition;
+        }
+    case 2:
+        if (mGimmick != 0) {
+            return mGimmick->mPosition;
+        }
+    case 3:
+        if (mModelPuppeteer != 0) {
+            return mModelPuppeteer->mObject->fn_80266154().GetTranslation();
+        }
+    case 4:
+        if (mDummy != 0) {
+            return mDummy->GetPosition();
+        }
+    }
+    return lbl_807C7030;
+}
+
+void Actor::fn_80010490(const atn::Vector3& rotation) {
+    switch (mState) {
+    case 7:
+    case 1:
+        mCharaPuppeteer->mObject->SetRotation(rotation);
+        break;
+    case 2:
+        mGimmick->mRotation = rotation;
+        break;
+    case 3: {
+        atn::Matrix3x4 matrix = atn::EulerMatrix(rotation);
+        matrix.SetTranslation(mModelPuppeteer->mObject->fn_80266154().GetTranslation());
+        mModelPuppeteer->mObject->fn_80316E38(matrix);
+        mModelPuppeteer->mObject->fn_8000D430(atn::Model::MotionCallback());
+        break;
+    }
+    case 4:
+        mDummy->SetRotation(rotation);
+        break;
+    }
+}
+
+atn::Vector3 Actor::fn_80010B68() const {
+    switch (mState) {
+    case 6:
+        return lbl_807C7030;
+    case 7:
+    case 1:
+        if (mCharaPuppeteer != 0) {
+            return mCharaPuppeteer->mObject->mRotation;
+        }
+        break;
+    case 2:
+        if (mGimmick != 0) {
+            return mGimmick->mRotation;
+        }
+        break;
+    case 3:
+        if (mModelPuppeteer != 0) {
+            return -atn::fn_80011034(mModelPuppeteer->mObject->fn_80266154().fn_80551DE0());
+        }
+        break;
+    case 4:
+        if (mDummy != 0) {
+            return mDummy->GetRotation();
+        }
+        break;
+    }
+    return lbl_807C7030;
+}
+
+void Actor::fn_8001122C(const atn::Matrix3x4* parent, int useTranslation, int useRotation,
+                        const atn::Matrix3x4& local) {
+    switch (mState) {
+    case 7:
+    case 1:
+        mCharaPuppeteer->SetLocalMatrix(local);
+        mCharaPuppeteer->SetParentMatrix(parent, useTranslation, useRotation);
+        break;
+    case 2:
+        break;
+    case 3:
+        mModelPuppeteer->SetParentMatrix(parent, useTranslation, useRotation);
+        break;
+    case 4:
+        break;
+    }
+}
+
+atn::Vector3 Actor::fn_800112E0() const {
+    switch (mState) {
+    case 7:
+    case 1:
+        return mCharaPuppeteer->mObject->fn_8014052C();
+    case 2:
+        return mGimmick->GetDirection();
+    case 3:
+        return mModelPuppeteer->mObject->fn_80266154().fn_80551DE0();
+    case 4:
+        return mDummy->GetDirection();
+    }
+    return lbl_807C7030;
+}
+
+void Actor::fn_80011420(float angle) {
+    atn::Vector3 rotation(0.0f, 0.0f, 0.0f);
+    rotation.y = angle;
+    fn_80010490(rotation);
+}
+
+float Actor::fn_80011964() const {
+    switch (mState) {
+    case 6:
+        return 0.0f;
+    case 7:
+    case 1:
+        return mCharaPuppeteer->mObject->mRotation.y;
+    case 2:
+        return mGimmick->mRotation.y;
+    }
+    return 0.0f;
+}
+
+unsigned int Actor::fn_800119B8() {
+    return 8;
+}
+
+// The set of the model that plays the motion, set if the part does not tell it.
+static int GetMotionSet(atn::Model* model, int part, int motionNo, int set) {
+    switch (part) {
+    case 0: {
+        atn::Motion* motion = model->GetMotion(motionNo);
+        if (motion != 0) {
+            if (fn_804768D0(motion) == 4) {
+                return 4;
+            }
+            return set;
+        }
+        break;
+    }
+    case 1:
+        return set;
+    case 2:
+        return 3;
+    case 3:
+        return 4;
+    }
+    return set;
+}
+
+void Actor::fn_800119C0(int part, int motionNo, int loop, int blend, Sequence* sequence, int set, int a, float speed,
+                        float frame) {
+    switch (mState) {
+    case 7:
+    case 1: {
+        atn::Model* model = mCharaPuppeteer != 0 ? mCharaPuppeteer->mObject->GetModel() : 0;
+        if (motionNo >= MOTION_EVENT_FIRST && motionNo <= MOTION_EVENT_LAST) {
+            MotionData* data = sequence->mMotions.Find(motionNo);
+            if (data == 0) {
+                return;
+            }
+            model->CopyMotion(motionNo, *data->GetMotion());
+        }
+        set = GetMotionSet(model, part, motionNo, set);
+        model->SetUnk34C(1);
+        model->SetUnk20(set, 1.0f);
+        model->SetMotion(set, motionNo, 0.0f, loop, 1, 0.1f, a);
+        model->SetMotionSpeed(set, speed);
+        model->mMotionSets[set].mBlendSpeed = blend == 0 ? 1.0f : 1.0f / blend;
+        model->SetMotionFrame(set, frame);
+        break;
+    }
+    case 2: {
+        if (motionNo < MOTION_EVENT_FIRST) {
+            break;
+        }
+        atn::Model* model = fn_8001296C();
+        MotionData* data = sequence->mMotions.Find(motionNo);
+        model->CopyMotion(motionNo - MOTION_EVENT_FIRST + 10, *data->GetMotion());
+        model->SetUnk34C(1);
+        model->SetUnk20(0, 1.0f);
+        model->SetMotion(0, motionNo - MOTION_EVENT_FIRST + 10, 0.0f, loop, 1, 0.1f, 1);
+        model->SetMotionSpeed(0, speed);
+        model->mMotionSets[0].mBlendSpeed = 1.0f / blend;
+        model->SetMotionFrame(0, frame);
+        break;
+    }
+    case 3: {
+        if (motionNo < MOTION_EVENT_FIRST) {
+            break;
+        }
+        int index = motionNo - MOTION_EVENT_FIRST;
+        atn::Model* model = fn_8001296C();
+        MotionData* data = sequence->mMotions.Find(motionNo);
+        model->CopyMotion(index, *data->GetMotion());
+        mUnk58 = model->GetMotionNo(0);
+        model->SetUnk34C(1);
+        model->SetUnk20(0, 1.0f);
+        model->SetMotion(0, index, 0.0f, loop, 1, 0.1f, a);
+        model->SetMotionSpeed(0, speed);
+        model->mMotionSets[0].mBlendSpeed = blend == 0 ? 1.0f : 1.0f / blend;
+        model->SetMotionFrame(0, frame);
+        break;
+    }
+    }
+}
+
+void Actor::fn_80011E98(int motionNo, Sequence* sequence, int a, int b, int c, float d) {
+    CharaTask* chara = GetChara();
+    if (chara != 0) {
+        atn::Model* model = fn_8001296C();
+        if (motionNo >= MOTION_EVENT_FIRST && motionNo <= MOTION_EVENT_LAST) {
+            MotionData* data = sequence->mMotions.Find(motionNo);
+            if (data == 0) {
+                return;
+            }
+            model->CopyMotion(motionNo, *data->GetMotion());
+        }
+        fn_8011E81C(&chara->mFaceControl, motionNo, d, a != 0, 0.0f, b != 0, c != 0);
+    }
+}
+
+void Actor::fn_80012054(int index, int loop, int blend, float speed, float frame) {
+    if (mState != 7 && mState != 1) {
+        return;
+    }
+    int motionNo = mCharaPuppeteer->mObject->mUnk484[index];
+    atn::Model* model = fn_8001296C();
+    mUnk58 = model->GetMotionNo(0);
+    model->SetUnk34C(1);
+    model->SetUnk20(0, 1.0f);
+    model->SetMotion(0, motionNo, 0.0f, loop, 1, 0.1f, 1);
+    model->SetMotionSpeed(0, speed);
+    model->mMotionSets[0].mBlendSpeed = blend == 0 ? 1.0f : 1.0f / blend;
+    model->SetMotionFrame(0, frame);
+}
+
+void Actor::fn_800121F0(float speed, int motionNo) {
+    if (mState != 7 && mState != 1) {
+        return;
+    }
+    atn::Model* model = mCharaPuppeteer != 0 ? mCharaPuppeteer->mObject->GetModel() : 0;
+    atn::Motion* motion = model->GetMotion(motionNo);
+    const db::MotionSpeed* motionSpeed = motion != 0 ? fn_802096A8(motion->mHandle.GetName()) : 0;
+    model->SetMotionSpeed(0, motionSpeed != 0 ? speed / motionSpeed->mSpeed : 0.0f);
+}
+
+void Actor::fn_80012294(int part, int motionNo, int blend) {
+    switch (mState) {
+    case 7:
+    case 1: {
+        atn::Model* model = mCharaPuppeteer != 0 ? mCharaPuppeteer->mObject->GetModel() : 0;
+        int set = GetMotionSet(model, part, motionNo, 0);
+        if (set == 3 || set == 4) {
+            model->ClearMotion(set, 1.0f / blend);
+        } else {
+            model->SetUnk34C(1);
+            model->SetUnk20(0, 1.0f);
+            model->SetMotionSpeed(0, 1.0f);
+            model->mMotionSets[0].mBlendSpeed = 1.0f / blend;
+            int nextNo = 2;
+            if (mUnk58 != -1) {
+                nextNo = mUnk58;
+            }
+            model->SetMotion(0, nextNo, 0.0f, 1, 1, 0.1f, 1);
+        }
+        break;
+    }
+    case 3: {
+        if (part != 0) {
+            break;
+        }
+        atn::Model* model = fn_8001296C();
+        model->SetUnk34C(1);
+        model->SetUnk20(0, 1.0f);
+        model->SetMotionSpeed(0, 1.0f);
+        model->mMotionSets[0].mBlendSpeed = 1.0f / blend;
+        model->SetMotion(0, mUnk58 == -1 ? 0 : mUnk58, 0.0f, 1, 1, 0.1f, 1);
+        break;
+    }
+    }
+}
+
+void Actor::fn_80012540(int a) {
+    if (mState == 7 || mState == 1) {
+        mCharaPuppeteer->mObject->fn_80176DFC(a, a, 0);
+    }
+}
+
+void Actor::fn_8001256C(int visible) {
+    switch (mState) {
+    case 7:
+    case 1:
+        mCharaPuppeteer->mObject->fn_8016E5F0(visible);
+        break;
+    case 2:
+        mGimmick->mVisible = visible;
+        break;
+    case 3:
+        mModelPuppeteer->mVisible = visible != 0;
+        break;
+    }
+}
+
+void Actor::fn_800125C8(int enable) {
+    if (mState == 7 || mState == 1) {
+        mCharaPuppeteer->mObject->mColliCapsule.SetFlag(1, enable);
+    }
+}
+
+const atn::ColliBase* Actor::fn_8001260C() const {
+    if (mState == 7 || mState == 1) {
+        return &mCharaPuppeteer->mObject->mColliCapsule;
+    }
+    return 0;
+}
+
+void Actor::fn_80012638(int play) {
+    if (mState == 7 || mState == 1) {
+        if (play) {
+            mCharaPuppeteer->mObject->PlayModelEfp();
+        } else {
+            mCharaPuppeteer->mObject->StopModelEfp(0);
+        }
+    }
+}
+
+void Actor::fn_8001268C(int state, int force) {
+    if (mState != 2) {
+        return;
+    }
+    if (force) {
+        mGimmick->Slot26(state);
+    } else {
+        gmk::ScriptParam param(state);
+        mGimmick->ScriptTrigger(&param);
+    }
+}
+
+void Actor::fn_8001271C(int enable) {
+    switch (mState) {
+    case 7:
+    case 1:
+        mCharaPuppeteer->mObject->mMotionCommand.mUnk10 = enable != 0;
+        break;
+    case 2: {
+        GimmickCommon* gimmick = mGimmick;
+        gimmick->mMotionCommand.mUnk2C = enable;
+        if (gimmick->mStateCommand != 0) {
+            gimmick->mStateCommand->mUnk50 = enable;
+        }
+        break;
+    }
+    }
+}
+
+void Actor::fn_80012774(int enable) {
+    switch (mState) {
+    case 7:
+    case 1:
+        mCharaPuppeteer->mObject->mMotionCommand.mUnk11 = enable != 0;
+        break;
+    case 2: {
+        GimmickCommon* gimmick = mGimmick;
+        gimmick->mMotionCommand.mUnk30 = enable;
+        if (gimmick->mStateCommand != 0) {
+            gimmick->mStateCommand->mUnk54 = enable;
+        }
+        break;
+    }
+    }
+}
+
+int Actor::fn_800127CC(int category, int number) const {
+    if (category == -1 || number == -1) {
+        return 0;
+    }
+    atn::static_vector<Arms*, 8>& arms = mCharaPuppeteer->mObject->mArms;
+    for (int i = 0; i < (int)arms.size(); i++) {
+        if (category == arms[i]->GetCategory()) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void Actor::fn_8001282C(int category, int number) {
+    if (mState != 7 && mState != 1) {
+        return;
+    }
+    if (category == -1) {
+        if (mCharaPuppeteer->mObject->mUnk648 != 0) {
+            mCharaPuppeteer->mObject->fn_8014EEC4(0);
+        }
+    } else {
+        fn_800127CC(category, number);
+        atn::static_vector<Arms*, 8>& arms = mCharaPuppeteer->mObject->mArms;
+        for (int i = 0; i < (int)arms.size(); i++) {
+            if (category == arms[i]->GetCategory()) {
+                mCharaPuppeteer->mObject->ChangeArms(i, 0, 0);
+                return;
+            }
+        }
+    }
+}
+
+CharaTask* Actor::GetChara() {
+    if (mState == 7 || mState == 1) {
+        return mCharaPuppeteer != 0 ? mCharaPuppeteer->mObject : 0;
+    }
+    return 0;
+}
+
+const CharaTask* Actor::fn_80012934() const {
+    if (mState == 7 || mState == 1) {
+        return mCharaPuppeteer != 0 ? mCharaPuppeteer->mObject : 0;
+    }
+    return 0;
+}
+
+atn::Model* Actor::fn_8001296C() {
+    switch (mState) {
+    case 7:
+    case 1:
+        return mCharaPuppeteer != 0 ? mCharaPuppeteer->mObject->GetModel() : 0;
+    case 2:
+        return mGimmick != 0 ? mGimmick->GetCurrentModel() : 0;
+    case 3:
+        return mModelPuppeteer != 0 ? mModelPuppeteer->mObject : 0;
+    case 4:
+    case 6:
+        return 0;
+    }
+    return 0;
+}
+
+const atn::Model* Actor::fn_80012A1C() const {
+    switch (mState) {
+    case 7:
+    case 1:
+        return mCharaPuppeteer != 0 ? mCharaPuppeteer->mObject->GetModel() : 0;
+    case 2:
+        return mGimmick != 0 ? mGimmick->GetCurrentModel() : 0;
+    case 3:
+        return mModelPuppeteer != 0 ? mModelPuppeteer->mObject : 0;
+    case 4:
+    case 6:
+        return 0;
+    }
+    return 0;
+}
+
+const atn::Matrix3x4* Actor::fn_80012AC4(unsigned int nodeId) const {
+    switch (mState) {
+    case 7:
+    case 1:
+        if (nodeId != 0) {
+            return mCharaPuppeteer->mObject->GetModel()->fn_80012C3C(nodeId);
+        }
+        return &mCharaPuppeteer->mObject->GetModel()->fn_80266154();
+    case 2:
+        if (nodeId != 0) {
+            return mGimmick->GetCurrentModel()->fn_80012C3C(nodeId);
+        }
+        return &mGimmick->GetCurrentModel()->fn_80266154();
+    case 3:
+        if (nodeId != 0) {
+            return mModelPuppeteer->mObject->fn_80012C3C(nodeId);
+        }
+        return &mModelPuppeteer->mObject->fn_80266154();
+    case 4:
+        return &mDummy->GetMatrix();
+    }
+    return 0;
+}
+
+void Actor::fn_80012CBC(const atn::Vector3& rotation, float speed) {
+    if (mState == 7 || mState == 1) {
+        mCharaPuppeteer->mObject->mSightControl.fn_80129954(rotation, speed);
+    }
+}
+
+void Actor::fn_80012CE4(const atn::Vector3& position, float speed) {
+    if (mState == 7 || mState == 1) {
+        mCharaPuppeteer->mObject->mSightControl.fn_80129930(position, speed);
+    }
+}
+
+void Actor::fn_80012D0C(float speed) {
+    if (mState == 7 || mState == 1) {
+        mCharaPuppeteer->mObject->mSightControl.fn_80129A48(speed);
+    }
+}
+
+void Actor::fn_80012D34(const Actor* target, unsigned int nodeId, const atn::Vector3& position, int isAngle,
+                        const atn::Vector3& offset, int hasLimit, float speed, float limit) {
+    if (mState != 7 && mState != 1) {
+        return;
+    }
+    if (hasLimit) {
+        atn::Vector3 goal(position);
+        const atn::Matrix3x4* eye = GetChara()->GetModel()->GetNodeMatrix("eye_R");
+        atn::Vector3 way = goal - eye->GetTranslation();
+        atn::Vector3 direction(0.0f, 0.0f, way.fn_8000D3A4());
+        direction.fn_80011410(atn::GetRotationMatrix(*eye));
+        atn::Vector3 goalRotation = atn::fn_80011034(position - eye->GetTranslation());
+        float angleX = atn::NormalizeAngle(goalRotation.x - atn::fn_80011034(direction).x);
+        float angleY = atn::NormalizeAngle(goalRotation.y - atn::fn_80011034(direction).y);
+        if ((atn::fn_80013404(angleX) <= limit && atn::fn_80013404(angleY) <= limit) ||
+            atn::fn_80011220(limit) < FLT_EPSILON) {
+            goal = position;
+        } else {
+            atn::Vector3 rotation(limit, limit, 0.0f);
+            if (atn::fn_80013404(angleX) <= limit) {
+                rotation.x = angleX;
+            } else if (angleX <= 0.0f) {
+                rotation.x *= -1.0f;
+            }
+            if (atn::fn_80013404(angleY) <= limit) {
+                rotation.y = angleY;
+            } else if (angleY <= 0.0f) {
+                rotation.y *= -1.0f;
+            }
+            direction.fn_80011410(atn::EulerMatrix(rotation));
+            goal = eye->GetTranslation() + direction;
+        }
+        if (offset != lbl_807C7030) {
+            atn::Vector3 origin = fn_80010374();
+            atn::Vector3 way = goal - origin;
+            way.fn_80011410(atn::EulerMatrix(offset));
+            goal = origin + way;
+        }
+        fn_800134E0(goal, speed);
+    } else if (target->fn_80012A1C() != 0) {
+        const atn::Matrix3x4* matrix = target->fn_80012A1C()->fn_80012C3C(nodeId);
+        if (matrix == 0) {
+            return;
+        }
+        atn::Vector3 point(0.0f, 0.0f, 0.0f);
+        if (isAngle) {
+            atn::Vector3 way(0.0f, 0.0f, 0.0f);
+            if (position != lbl_807C7030) {
+                atn::Vector3 origin = fn_80010374();
+                way = matrix->GetTranslation() - origin;
+                way.fn_80011410(atn::EulerMatrix(position));
+                way += origin;
+                way -= matrix->GetTranslation();
+                point = way;
+            }
+        } else {
+            point += position;
+        }
+        if (offset != lbl_807C7030) {
+            atn::Vector3 way(0.0f, 0.0f, 0.0f);
+            atn::Vector3 origin = fn_80010374();
+            way = matrix->GetTranslation() + point - origin;
+            way.fn_80011410(atn::EulerMatrix(offset));
+            way += origin;
+            way -= matrix->GetTranslation();
+            point = way;
+        }
+        fn_80013508(matrix, point, speed);
+    } else {
+        atn::Vector3 origin = fn_80010374();
+        atn::Vector3 goal = target->fn_80010374();
+        if (isAngle) {
+            goal = position + offset;
+            fn_800134B8(goal, speed);
+        } else {
+            goal += position;
+            if (offset != lbl_807C7030) {
+                atn::Vector3 way = goal - origin;
+                way.fn_80011410(atn::EulerMatrix(offset));
+                goal = origin + way;
+            }
+            fn_800134E0(goal, speed);
+        }
+    }
+}
+
+void Actor::fn_800134B8(const atn::Vector3& rotation, float speed) {
+    if (mState == 7 || mState == 1) {
+        mCharaPuppeteer->mObject->mSightControl.fn_8012ABD0(rotation, speed);
+    }
+}
+
+void Actor::fn_800134E0(const atn::Vector3& position, float speed) {
+    if (mState == 7 || mState == 1) {
+        mCharaPuppeteer->mObject->mSightControl.SetEyeTargetPoint(position, speed);
+    }
+}
+
+void Actor::fn_80013508(const atn::Matrix3x4* matrix, const atn::Vector3& offset, float speed) {
+    if (mState == 7 || mState == 1) {
+        mCharaPuppeteer->mObject->mSightControl.fn_8012AC18(matrix, offset, speed);
+    }
+}
+
+void Actor::fn_80013530(float speed) {
+    if (mState == 7 || mState == 1) {
+        mCharaPuppeteer->mObject->mSightControl.ClearEyeTarget(speed);
+    }
+}
+
+void Actor::fn_80013558() {
+    mUnk170.clear();
+    mUnk17C.clear();
+    atn::ModelChunk* chunk = mCharaPuppeteer->mObject->GetModel()->fn_8000DD04();
+    if (chunk == 0) {
+        return;
+    }
+    for (int i = 0; i < chunk->mMaterialCount; i++) {
+        mUnk170.push_back(mUnk158[i]);
+        mUnk17C.push_back(mUnk164[i]);
+        unsigned int crc = atn::crc32(chunk->mMaterialNames[i]);
+        atn::Material* material = mCharaPuppeteer->mObject->GetModel()->fn_800929C0(crc);
+        mCharaPuppeteer->mObject->GetModel()->fn_80094958(chunk->mMaterialNames[i], mUnk158[i],
+                                                         atn::Color(material->mUnk20), atn::Color(material->mUnk1C));
+    }
+}
+
 }  // namespace Event

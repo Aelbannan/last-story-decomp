@@ -2754,7 +2754,7 @@ void GameUI::fn_803D83A8() {
         AiTarget* area = &lbl_8087EE68->mUnk458;
         SkillEffect* effect = 0;
         if (area->mType != 4) {
-            effect = area->mEffect;
+            effect = area->mSkillEffect;
         }
         if (effect != 0) {
             if (mUnk1170 != effect) {

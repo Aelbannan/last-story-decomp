@@ -18,7 +18,7 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual void DeleteCallBack(Task* task);
+    virtual void DeleteCallBack(Task* task) {}  // 0x80013CAC
 
     void DeleteTask();
     void FreezeTask() { mFlags |= 4; }  // out of line at 0x80244CAC

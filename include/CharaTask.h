@@ -565,6 +565,7 @@ public:
     const atn::Vector3& GetUnkF6C() const { return mUnkF6C; }  // inlined in 0x80387548; the name is descriptive
     float GetUnk570() const { return mUnk570; }  // inlined in 0x803CB044; the name is descriptive
     float GetMoveSpeed() const { return mMoveSpeed; }  // inlined in 0x8039F9A4; the name is descriptive
+    void fn_8000DCFC(int no) { mUnk58 = no; }                      // 0x8000DCFC
     int GetCharaId() const { return mCharaId; }                     // 0x8000D9F8
     const atn::Vector3& GetPosition() const { return mPosition; }   // 0x8013C38C
     const atn::Vector3& fn_803727D4() const { return mScale; }      // 0x803727D4
@@ -579,7 +580,7 @@ public:
         direction.fn_80011410(atn::RotMatrixY(mRotation.y));
         return direction;
     }
-    int GetType() const { return mType; }                       // 0x8000DE3C
+    int GetType() const { return mType; }
     bool HasPoint() const { return mUnk140C >= 0 && mUnk12AA_40; }  // descriptive name, inlined in 0x8011CD84
     bool IsUnkF() const { return mType == 1 || mType == 4; }    // 0x800F7F60
     int GetUnk12A4_10() const { return mUnk12A4_10; }           // 0x800F5300

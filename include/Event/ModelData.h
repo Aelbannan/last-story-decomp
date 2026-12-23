@@ -17,6 +17,7 @@ public:
     virtual void release();
     virtual int check() const;
 
+    atn::Model* GetModel() const { return mModel; }  // inlined at 0x8000E6B0, the name is descriptive
     void SetUnk18(const String& text) { mUnk18 = text; }  // inlined at 0x80578E1C
 
 private:

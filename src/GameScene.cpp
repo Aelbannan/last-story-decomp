@@ -72,7 +72,6 @@ extern Unk8087F420* lbl_8087F420;
 
 // Functions that are not decompiled yet. Methods get the object as first argument.
 extern "C" {
-void fn_80016888(AIManager* manager);
 void fn_800C3094(const char* group);  // loads a sound group
 int fn_800C3118(const char* group);   // is it loaded
 void fn_800C317C();
@@ -562,7 +561,7 @@ void GameScene::fn_803C0F48(int pointId) {
     BattleTask::instance_->SetTaskPause(0);
     EnemyManager::instance_->VFunc05();
     NpcManager::instance_->VFunc05();
-    fn_80016888(lbl_8087EE68);
+    lbl_8087EE68->fn_80016888();
     PlayerManager::instance_->VFunc05();
     GimmickManager::instance_->Start(0);
     mEventScript->SetTaskPause(0);

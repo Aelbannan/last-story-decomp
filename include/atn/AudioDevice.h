@@ -3,6 +3,7 @@
 
 #include "atn/SimpleVector.h"
 #include "atn/Sound3dEngine.h"
+#include "atn/Sound3dListener.h"
 #include "std/basic_string.h"
 #include "std/map.h"
 
@@ -12,7 +13,6 @@
 #include <nw4r/snd/snd_FxChorusDpl2.h>
 #include <nw4r/snd/snd_FxDelayDpl2.h>
 #include <nw4r/snd/snd_FxReverbStdDpl2.h>
-#include <nw4r/snd/snd_Sound3DListener.h>
 #include <nw4r/snd/snd_SoundArchivePlayer.h>
 #include <nw4r/snd/snd_SoundHeap.h>
 #include <nw4r/ut/ut_LinkList.h>
@@ -22,37 +22,47 @@ namespace db {
 struct ReverbPresetParam;
 }
 
-namespace atn {
+namespace nw4r {
+namespace snd {
 
-class SoundCore;
-
-// nw4r::snd::Sound3DManager of the library version in the game, sizeof 0x2C; the header of the library describes an
-// older one. The class name is descriptive.
-class Sound3dManager : public nw4r::snd::detail::BasicSound::AmbientParamUpdateCallback,
-                       public nw4r::snd::detail::BasicSound::AmbientArgAllocaterCallback {
+// Manager of the library version in the game, sizeof 0x2C; the header of the library (snd_Sound3DManager.h) describes an
+// older one.
+class Sound3DManager : public detail::BasicSound::AmbientParamUpdateCallback,
+                       public detail::BasicSound::AmbientArgAllocaterCallback {
 public:
-    Sound3dManager();  // 0x80715D90
+    Sound3DManager();  // 0x80715D90
 
-    virtual void detail_Update(void*, u32 id, u32 voiceOutCount, nw4r::snd::SoundAmbientParam* param);
+    virtual void detail_Update(void*, u32 id, u32 voiceOutCount, SoundAmbientParam* param);
     virtual u32 GetPriority(void*, u32 param);
     virtual u32 GetVoiceOutCount(void*, u32 param);
     virtual void* detail_AllocAmbientArg(u32 size);
-    virtual void detail_FreeAmbientArg(void*, const nw4r::snd::detail::BasicSound* sound);
+    virtual void detail_FreeAmbientArg(void*, const detail::BasicSound* sound);
 
-    u32 GetRequiredMemSize(const nw4r::snd::SoundArchive* archive);                 // 0x80715DF0
-    bool Setup(const nw4r::snd::SoundArchive* archive, unsigned char* buffer, u32 size);  // 0x80715E50
-    void SetEngine(nw4r::snd::Sound3DEngine* engine);                               // 0x80715E90
+    u32 GetRequiredMemSize(const SoundArchive* archive);                 // 0x80715DF0
+    bool Setup(const SoundArchive* archive, unsigned char* buffer, u32 size);  // 0x80715E50
+    void SetEngine(Sound3DEngine* engine);                               // 0x80715E90
     void SetMaxPriorityReduction(int max) { mMaxPriorityReduction = max; }
+
+    // Inlined in 0x800C7DC4 and 0x800C7E70; the names are descriptive.
+    void AddListener(Sound3DListener* listener) { mListeners.PushBack(listener); }
+    void RemoveListener(Sound3DListener* listener) { mListeners.Erase(listener); }
 
 private:
     int mUnk08;                              // +0x08: pool of the parameters
-    nw4r::ut::LinkList<nw4r::snd::Sound3DListener, 0> mListeners;  // +0x0C
-    nw4r::snd::Sound3DEngine* mEngine;       // +0x18
+    Sound3DListenerList mListeners;          // +0x0C
+    Sound3DEngine* mEngine;       // +0x18
     int mMaxPriorityReduction;               // +0x1C
     float mUnk20;                            // +0x20
     float mUnk24;                            // +0x24
     int mUnk28;                              // +0x28
 };
+
+}  // namespace snd
+}  // namespace nw4r
+
+namespace atn {
+
+class SoundCore;
 
 // Sound archive, its player and the effects, sizeof 0x92C. SetSoundHeap__Q23atn11AudioDeviceFUi and
 // instance___Q23atn11AudioDevice are listed in LastWorld_tools.rso. Vtable 0x80777520.
@@ -127,7 +137,7 @@ public:
     int fn_80049C3C(const char* name);              // 0x80049C3C: last column of the table
     const char* fn_80049CDC(unsigned int sound);    // 0x80049CDC: name of a sound
     unsigned int fn_80049D74(const char* name);     // 0x80049D74: like 0x80049B74 for a group
-    int fn_80049E3C();                              // 0x80049E3C: always 1
+    int fn_80049E3C(unsigned int sound);            // 0x80049E3C: always 1
     float fn_80049E44(SoundCore* core);             // 0x80049E44
 
     void fn_80049E54(const db::ReverbPresetParam* info);  // 0x80049E54: adds settings of the reverb
@@ -189,7 +199,7 @@ public:
     nw4r::snd::SoundHeap mExtraHeap;              // +0x330
     unsigned char* mExtraHeapBuffer;              // +0x35C
     unsigned int mExtraHeapSize;                  // +0x360
-    Sound3dManager m3dManager;                    // +0x364
+    nw4r::snd::Sound3DManager m3dManager;         // +0x364
     unsigned char* m3dManagerBuffer;              // +0x390
     SimpleVector<Group> mGroups;                  // +0x394
     SimpleVector<Group> mCommonGroups;            // +0x3A0

@@ -1,4 +1,7 @@
 #include "Event/BehaviorFollow.h"
+#include "Event/Action.h"
+#include "Event/Actor.h"
+#include "Event/Sequence.h"
 
 #include "CharaTask.h"
 #include "atn/MatrixUtil.h"
@@ -6,145 +9,63 @@
 
 using atn::Vector3;
 
-struct BehaviorParamEntry {
-    int type;
-    union {
-        int intValue;
-        float floatValue;
-    };
-};
-
-struct BehaviorParam {
-    unsigned char reserved0[8];
-    BehaviorParam* nextParam;
-    unsigned char reserved1[0x20];
-    BehaviorParamEntry* entries;
-    int entryCount;
-};
-
-struct ActorEntry;
-
-struct ActorList {
-    unsigned char reserved0[0x164];
-    ActorEntry* entries;
-    int entryCount;
-};
-
-struct ActorInner {
-    unsigned char reserved0[0x48];
-    CharaTask* chara;
-};
-
-struct ActorEntry {
-    unsigned char reserved0[0x10];
-    int handleId;
-    int entryId;
-    unsigned int flagsTopPad : 2;
-    unsigned int raisedFlag : 1;
-    unsigned int flagsBottomPad : 29;
-    ActorInner* inner;
-    int kind;
-    unsigned char reserved1[0x1C0 - 0x24];
-};
-
-extern "C" ActorEntry* fn_805381A4__Q25Event6ActionFv(BehaviorParam* param);
-extern "C" ActorList* fn_805381CC__Q25Event6ActionFv(BehaviorParam* param);
-extern "C" CharaTask* fn_800128FC(ActorEntry* entry);
-extern "C" void fn_805382C0__Q25Event6ActionFi(Vector3* out, BehaviorParam* param, int index);
-extern "C" void fn_80538DC8__Q25Event6ActionFi(BehaviorParam* param, int index);
-extern "C" void fn_80010374(Vector3* out, ActorEntry* entry);
-
 // Rotation around x and y that points along a direction.
 inline Vector3 GetHeading(const Vector3& direction) {
-    Vector3 rotation = direction;
-    PSVECNormalize((const Vec*)&rotation, (Vec*)&rotation);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
-inline int GetParamInt(BehaviorParam* param, int index) {
-    BehaviorParamEntry* entry = (index < param->entryCount) ? &param->entries[index] : (BehaviorParamEntry*)0;
-    return entry->intValue;
-}
-
-inline float GetParamFloat(BehaviorParam* param, int index) {
-    BehaviorParamEntry* entry = (index < param->entryCount) ? &param->entries[index] : (BehaviorParamEntry*)0;
-    return entry->floatValue;
-}
-
-inline ActorEntry* SearchActorList(ActorList* list, int key) {
-    ActorEntry* found = (ActorEntry*)0;
-    for (int i = 0; i < list->entryCount; i++) {
-        found = &list->entries[i];
-        if (found->entryId == key) {
-            break;
-        }
-        found = (ActorEntry*)0;
-    }
-    return found;
-}
-
-inline ActorEntry* FindActorEntry(BehaviorParam* param) {
-    ActorEntry* found = (ActorEntry*)fn_805381A4__Q25Event6ActionFv(param);
-    ActorList* list = fn_805381CC__Q25Event6ActionFv(param);
-    int key = found->handleId;
-    for (int i = 0; i < list->entryCount; i++) {
-        found = &list->entries[i];
-        if (found->entryId == key) {
-            break;
-        }
-        found = (ActorEntry*)0;
-    }
-    return found;
+    Vector3 normal = direction;
+    PSVECNormalize((const Vec*)&normal, (Vec*)&normal);
+    return atn::fn_80011034(normal);
 }
 
 namespace Event {
 
-int BehaviorFollow::vfunc1(BehaviorParam* param, int mode) {
+// The actor whose section runs the action.
+inline Actor* FindActor(Action* action) {
+    Section* section = action->fn_805381A4();
+    Sequence* sequence = action->fn_805381CC();
+    return sequence->mActors.Find(section->fn_80224618());
+}
+
+int BehaviorFollow::vfunc1(Action* action, int mode) {
     switch (mode) {
     case 0: {
-        ActorEntry* found = FindActorEntry(param);
-        if (fn_800128FC(found) != (CharaTask*)0) {
-        Vector3 vec;
-        fn_805382C0__Q25Event6ActionFi(&vec, param, 1);
-        float velocity = GetParamFloat(param, 5);
-        CharaPointMove* pointMove = &fn_800128FC(found)->mAIData.mPointMove;
-        pointMove->fn_80128A30(vec, vec, 8, 0.0f);
-        pointMove->mUnk28 = velocity;
-        pointMove->fn_801255C8();
-        found->raisedFlag = 0;
+        Actor* actor = FindActor(action);
+        if (actor->GetChara() != 0) {
+            Vector3 vec = action->fn_805382C0(1);
+            float velocity = action->GetParamFloat(5);
+            CharaPointMove* pointMove = &actor->GetChara()->mAIData.mPointMove;
+            pointMove->fn_80128A30(vec, vec, 8, 0.0f);
+            pointMove->mUnk28 = velocity;
+            pointMove->fn_801255C8();
+            actor->mUnk18Bit29 = 0;
         }
-    break;
+        break;
     }
     case 6: {
-        ActorList* list = fn_805381CC__Q25Event6ActionFv(param);
-        int key = GetParamInt(param, 1);
-        ActorEntry* found = SearchActorList(list, key);
-        if (found->kind == 6) {
-            fn_80538DC8__Q25Event6ActionFi(param, 2);
+        Sequence* sequence = action->fn_805381CC();
+        Actor* actor = sequence->mActors.Find(action->GetParamInt(1));
+        if (actor->GetState() == 6) {
+            action->fn_80538DC8(2);
         }
-    break;
+        break;
     }
     }
     return 0;
 }
 
-int BehaviorFollow::vfunc0(BehaviorParam* param) {
-    ActorEntry* found = FindActorEntry(param);
-    CharaTask* chara = fn_800128FC(found);
-    if (chara == (CharaTask*)0) {
-        if (found->raisedFlag != 1) {
-            found->raisedFlag = 1;
+int BehaviorFollow::vfunc0(Action* action) {
+    Actor* actor = FindActor(action);
+    CharaTask* chara = actor->GetChara();
+    if (chara == 0) {
+        if (actor->mUnk18Bit29 != 1) {
+            actor->mUnk18Bit29 = 1;
         }
         return 0;
     }
     CharaPointMove* pointMove = &chara->mAIData.mPointMove;
-    if (found->raisedFlag != 1) {
-        Vector3 vec;
-        fn_805382C0__Q25Event6ActionFi(&vec, param, 1);
-        float dist = GetParamFloat(param, 5);
-        Vector3 actorPos;
-        fn_80010374(&actorPos, found);
+    if (actor->mUnk18Bit29 != 1) {
+        Vector3 vec = action->fn_805382C0(1);
+        float dist = action->GetParamFloat(5);
+        Vector3 actorPos = actor->fn_80010374();
         Vector3 diff;
         diff.x = vec.x - actorPos.x;
         diff.y = vec.y - actorPos.y;
@@ -153,17 +74,16 @@ int BehaviorFollow::vfunc0(BehaviorParam* param) {
             pointMove->fn_80128A30(vec, vec, 8, 0.0f);
             pointMove->mUnk28 = dist;
             pointMove->fn_801255C8();
-            found->raisedFlag = 0;
+            actor->mUnk18Bit29 = 0;
         }
     }
     Vector3 localVec = chara->mRotation;
     float scale = 0.0f;
-    if (found->raisedFlag != 1) {
+    if (actor->mUnk18Bit29 != 1) {
         if (pointMove->mUnk2C != 0) {
-            found->raisedFlag = 1;
+            actor->mUnk18Bit29 = 1;
         }
-        Vector3 targetVec;
-        fn_805382C0__Q25Event6ActionFi(&targetVec, param, 1);
+        Vector3 targetVec = action->fn_805382C0(1);
         pointMove->mUnk30 = targetVec;
         pointMove->fn_80126214();
         Vector3 cur = pointMove->mUnk58;
@@ -184,7 +104,7 @@ int BehaviorFollow::vfunc0(BehaviorParam* param) {
             localVec = GetHeading(diff);
         }
     }
-    float factor = (GetParamInt(param, 6) == 0) ? 0.5f : 1.0f;
+    float factor = (action->GetParamInt(6) == 0) ? 0.5f : 1.0f;
     scale *= factor;
     chara->fn_8013CB68(scale, localVec, 1.0f, 0);
     return 0;

@@ -627,7 +627,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
             chara->mNextAction = command;
         } else if (no == 2) {
             AiTarget* aiTarget = AIManager::Instance() != 0 ? AIManager::Instance()->fn_800185B4(owner, 0) : 0;
-            if (aiTarget != 0 && aiTarget->mUnk28 != 0 && aiTarget->mUnk28->mId == 20413) {
+            if (aiTarget != 0 && aiTarget->mSkill != 0 && aiTarget->mSkill->mId == 20413) {
                 mUnk54.mUnk94 = 0;
             }
         } else if (no == 3) {
@@ -716,7 +716,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
     }
 }
 
-void TacView::fn_805AA018(BattleCharaTask* chara, int kind) {
+void TacView::fn_805AA018(CharaTask* chara, int kind) {
     switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
         case 1:
         case 5:

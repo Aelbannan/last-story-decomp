@@ -190,14 +190,14 @@ void Em006DarkMaster::SetActionMode(int mode) {
             BattleTask::instance_->fn_8010653C(this, &mModel);
         }
         const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
-        int no = AIManager::Instance()->fn_80018D5C(mPosition, mAIData.mUnkB4, (float)M_PI + mRotation.y, 240.0f, 100.0f,
+        int no = AIManager::Instance()->fn_80018D5C(mPosition, (float)M_PI + mRotation.y, mAIData.mUnkB4, 240.0f, 100.0f,
                                                     200.0f, 0, -1, 0, fn_80179D44(), 1);
         if (no <= 0) {
-            no = AIManager::Instance()->fn_80018D5C(mPosition, mAIData.mUnkB4, (float)M_PI + mRotation.y, 240.0f, 30.0f,
+            no = AIManager::Instance()->fn_80018D5C(mPosition, (float)M_PI + mRotation.y, mAIData.mUnkB4, 240.0f, 30.0f,
                                                     200.0f, 0, -1, 0, fn_80179D44(), 1);
         }
         if (no <= 0) {
-            no = AIManager::Instance()->fn_80018D5C(mPosition, mAIData.mUnkB4, (float)M_PI + mRotation.y, 360.0f, 30.0f,
+            no = AIManager::Instance()->fn_80018D5C(mPosition, (float)M_PI + mRotation.y, mAIData.mUnkB4, 360.0f, 30.0f,
                                                     100.0f, 0, -1, 0, fn_80179D44(), 1);
         }
         if (no > 0) {

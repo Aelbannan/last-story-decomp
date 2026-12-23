@@ -92,7 +92,6 @@ extern Unk8087F008* lbl_8087F008;
 extern LightList* lbl_8087EEF8;
 int fn_8006A204(atn::FadeCapture* fade);
 
-void fn_80012774(Event::Actor* actor, int enable);  // the voices of its character
 int fn_805A38F4(const char* name, int, int);
 void fn_8049D52C(char* name, int type, int id, int sub);  // name of a map
 void fn_803C3894(GameScene* scene, char* file, unsigned int size, int kind);
@@ -1779,7 +1778,7 @@ void Manager::fn_804881B8(Sequence* sequence, const char* name, float volume, in
             for (int i = 0; i < sequence->mActors.GetCount(); i++) {
                 Actor& actor = sequence->mActors[i];
                 if (actor.IsChara()) {
-                    fn_80012774(&actor, 0);
+                    actor.fn_80012774(0);
                 }
             }
             if (ColliAttrManager::instance_ != 0) {
@@ -1834,7 +1833,7 @@ void Manager::fn_80488534(Sequence* sequence, int frame) {
         for (int i = 0; i < sequence->mActors.GetCount(); i++) {
             Actor& actor = sequence->mActors[i];
             if (actor.IsChara()) {
-                fn_80012774(&actor, 1);
+                actor.fn_80012774(1);
             }
         }
     }

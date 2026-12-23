@@ -81,8 +81,6 @@ struct SkillOption;
 
 // Functions whose class has no declaration for them yet.
 extern "C" {
-void fn_80017E90(AIManager* manager, CharaTask* chara, CharaTask* target);
-void fn_80017EB0(AIManager* manager, CharaTask* chara, int gimmickId, int no);
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, unsigned int flags, const SkillOption* option, int c, int d);
 void fn_80043B34(ArenaTask* arena);
 const atn::EfpFile* fn_800EFBC4(int skillId);
@@ -3241,7 +3239,7 @@ void GameEventScript::fn_803A064C(ExecResult& result, const gs::ScriptCommand* c
         }
     }
     if (chara != 0) {
-        fn_80017EB0(lbl_8087EE68, chara, com->mGimmickId, com->mNo);
+        lbl_8087EE68->fn_80017EB0(chara, com->mGimmickId, com->mNo);
     } else if (atn::ErrorMessage::instance_ != 0) {
         char text[0x100];
         sprintf(text, "ScriptError: ExecComAimGimmick chara not found [gm%03d_%03d_%04d]\0", com->mGimmickId / 1000,
@@ -3257,7 +3255,7 @@ void GameEventScript::fn_803A08D4(ExecResult& result, const gs::ScriptCommand* c
     const Com027* com = static_cast<const Com027*>(command);
     CharaTask* chara = fn_803AD05C(com->mCharaType, com->mCharaId);
     CharaTask* target = fn_803AD05C(com->mTargetType, com->mTargetId);
-    fn_80017E90(lbl_8087EE68, chara, target);
+    lbl_8087EE68->fn_80017E90(chara, target);
     result.mNext = fn_8039CCB4(com);
     result.mWait = 0;
 }

@@ -184,7 +184,6 @@ const atn::EffFile* fn_800EFD04(int id);    // effect of the bullet
 int fn_8021E48C(int id, unsigned int flags);  // draws an entry of a treasure table
 void fn_8054E100(PopupTask* task, const PopupTask::Unk50& param);
 void fn_80043BF4(ArenaTask* task, int a, CharaTask* attacker, CharaTask* target);  // counts a kill
-AiTarget* fn_80018394(AIManager* manager, const CharaTask* chara);
 int fn_800EF91C();                  // are the files of the table at 0x8087F030 loading
 const char* fn_8020BD78(int no);  // name of a state of a weapon (?)
 
@@ -4064,7 +4063,7 @@ void BattleTask::fn_80103FD4() {
                 hate.mUnk80C[j] = 0;
                 if (hate.mChara->mType == 3) {
                     const AiTarget* aiTarget = lbl_8087EE68 != 0 ? lbl_8087EE68->fn_800185B4(hate.mChara, 0) : 0;
-                    const AiTarget* aiTarget2 = lbl_8087EE68 != 0 ? fn_80018394(lbl_8087EE68, target) : 0;
+                    const AiTarget* aiTarget2 = lbl_8087EE68 != 0 ? lbl_8087EE68->fn_80018394(target) : 0;
                     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
                     if (aiTarget != 0 && aiTarget->mType == 0 && aiTarget->mChara == target) {
                         hate.mUnk80C[j] += 2000;

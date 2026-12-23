@@ -12,25 +12,24 @@
 #include "std/vector.h"
 
 class CharaTask;
+class GimmickCommon;
+class Protector;
 
 namespace atn {
+class ColliBase;
+class Matrix3x4;
 class Model;
 class ModelBase;
 }
 
 namespace Event {
 
-// The Event::Puppeteer<T> field read here. Puppeteer.h has no members yet.
-struct ActorPuppeteerView : public atn::Task {
-    union {
-        CharaTask* mChara;  // +0x48, Puppeteer<CharaTask>
-        atn::Model* mModel;      // +0x48, Puppeteer<atn::Model>
-    };
-};
-
 class Action;
+class DummyData;
+template <typename T>
+class Puppeteer;
 
-// sizeof 0x1C0, constructor 0x8000D528.
+// Somebody or something that acts in an event. sizeof 0x1C0, constructor 0x8000D528.
 class Actor : public CommonData {
 public:
     // The RSO has a nested type of this name; 0x8008A00C fills a vector of them.
@@ -53,10 +52,10 @@ public:
     // State of the character before the event, sizeof 0x34. It has its own copy constructor (0x80543C04).
     struct Unk24 {
         atn::SimpleVector<NodeVar> mNodeVars;  // +0x00
-        int mUnk0C;                            // +0x0C
+        int mUnk0C;                            // +0x0C, saved weapon
         atn::Vector3 mUnk10;                   // +0x10, saved position
         atn::Vector3 mUnk1C;                   // +0x1C, saved rotation
-        std::vector<unsigned int> mUnk28;      // +0x28, 4-byte elements
+        std::vector<unsigned int> mUnk28;      // +0x28, saved state of the bones that are moved by physics
     };
 
     // Random movement of the eyes, sizeof 0x34. It has its own copy constructor (0x805445C8).
@@ -70,10 +69,67 @@ public:
 
     Actor(Sequence* owner, const char* name, int id);  // 0x8000D528
 
-    virtual void load();
-    virtual void release();
-    virtual int check() const;
-    Sequence* GetChara();  // returns the owning Event::Sequence
+    virtual void load();         // 0x8000E820
+    virtual void release();      // 0x8000ECC8
+    virtual int check() const;   // 0x8000EDA8
+
+    // Each makes mObject for one kind of name (0x8000E820).
+    void fn_8000DB24(Sequence* owner, int type, int no);      // character of the map with this number
+    void fn_8000E474(Sequence* owner, int type, int charaId);  // character "ev"
+    void fn_8000E5D0(int id, int no);                          // gimmick
+    void fn_8000E6B0(Sequence* owner, int id);                 // model of the sequence
+    void fn_8000E7B8(Sequence* owner, int id);                 // dummy of the sequence
+
+    void fn_8000EE8C();  // update of every frame
+    void fn_8000F1EC();  // saves the state of the character or gimmick and prepares it for the event
+    void fn_8000FAE8();  // puts the saved state back
+
+    void fn_8001011C(const atn::Vector3& position);  // sets the position
+    atn::Vector3 fn_80010374() const;                // position
+    void fn_80010490(const atn::Vector3& rotation);  // sets the rotation
+    atn::Vector3 fn_80010B68() const;                // rotation
+    // Hangs it on the matrix of a node.
+    void fn_8001122C(const atn::Matrix3x4* parent, int useTranslation, int useRotation, const atn::Matrix3x4& local);
+    atn::Vector3 fn_800112E0() const;    // direction
+    void fn_80011420(float angle);       // sets the rotation about y
+    float fn_80011964() const;           // rotation about y
+    static unsigned int fn_800119B8();   // a number of parts; CostumeEditChara counts to it
+
+    // Plays a motion of the character, gimmick or model. part: 0 all, 1 lower body, 2 upper body, 3 single nodes.
+    void fn_800119C0(int part, int motionNo, int loop, int blend, Sequence* sequence, int set, int a, float speed,
+                     float frame);
+    void fn_80011E98(int motionNo, Sequence* sequence, int a, int b, int c, float d);  // motion of the face
+    // Plays one of the standard motions of the character.
+    void fn_80012054(int index, int loop, int blend, float speed, float frame);
+    void fn_800121F0(float speed, int motionNo);  // fits the speed of a motion to that of the way
+    void fn_80012294(int part, int motionNo, int blend);  // ends a motion
+    void fn_80012540(int a);
+    void fn_8001256C(int visible);
+    void fn_800125C8(int enable);                    // collision of the character
+    const atn::ColliBase* fn_8001260C() const;       // the collision capsule of its character
+    void fn_80012638(int play);                      // effects of the model
+    void fn_8001268C(int state, int force);          // state of the gimmick
+    void fn_8001271C(int enable);                    // effects of the motions
+    void fn_80012774(int enable);                    // sounds of the motions
+    int fn_800127CC(int category, int number) const; // has the character such a weapon
+    void fn_8001282C(int category, int number);      // changes the weapon
+    CharaTask* GetChara();                          // 0x800128FC, the name is in LastWorld_tools.rso
+    const CharaTask* fn_80012934() const;            // the same
+    atn::Model* fn_8001296C();
+    const atn::Model* fn_80012A1C() const;
+    const atn::Matrix3x4* fn_80012AC4(unsigned int nodeId) const;  // 0 is the actor itself
+
+    void fn_80012CBC(const atn::Vector3& rotation, float speed);  // turns the head
+    void fn_80012CE4(const atn::Vector3& position, float speed);  // the same to a position
+    void fn_80012D0C(float speed);                                // ends it
+    // Turns the eyes to a node of another actor. offset turns the result once more.
+    void fn_80012D34(const Actor* target, unsigned int nodeId, const atn::Vector3& position, int isAngle,
+                     const atn::Vector3& offset, int hasLimit, float speed, float limit);
+    void fn_800134B8(const atn::Vector3& rotation, float speed);  // turns the eyes
+    void fn_800134E0(const atn::Vector3& position, float speed);  // the same to a position
+    void fn_80013508(const atn::Matrix3x4* matrix, const atn::Vector3& offset, float speed);  // or to a node
+    void fn_80013530(float speed);                                // ends it
+    void fn_80013558();  // puts the colours and the visibility of the materials back
 
     int GetState() const { return mState; }
     // Its object is a CharaTask. Inlined in 0x804881B8 and 0x80488534; the name is descriptive.
@@ -89,6 +145,9 @@ public:
     int fn_80551E90() const { return mState; }
     atn::Vector3 fn_80552030(float rate) const { return mPath.GetPosition(rate); }
     void fn_805521DC(const atn::Vector3& direction);  // turns it into the direction
+
+    // Inlined in 0x8000EE8C, the name is descriptive.
+    int IsLoadingProtector() const;
 
     // Inlined in ActionActor.cpp; the names are descriptive.
     int AddMotion(Action* action) {
@@ -135,13 +194,36 @@ public:
         vectors.push_back(vector);
     }
 
-    unsigned int mUnk18Rest0 : 7;           // +0x018, flag bits
-    unsigned int mUnk18Bit24 : 1;           // no section of the sequence uses it (0x80541F1C)
-    unsigned int mUnk18Rest1 : 24;
-    ActorPuppeteerView* mObject;            // +0x01C, a Puppeteer in states 1, 3 and 7
+    // State of the character or gimmick before the event, saved by 0x8000F1EC.
+    union {
+        unsigned int mUnk18;                // +0x018, cleared as a whole
+        struct {
+            unsigned int mIsSaved : 1;
+            unsigned int mUnk18Bit30 : 1;
+            unsigned int mUnk18Bit29 : 1;   // it has arrived (BehaviorFollow, BehaviorMoveTo)
+            unsigned int mUnk18Rest0 : 3;
+            unsigned int mUnk18Bit25 : 1;   // the object comes from the map
+            unsigned int mUnk18Bit24 : 1;   // the event leaves the character alone
+            unsigned int mSavedCtrlMode : 8;
+            unsigned int mSavedFreeze : 1;
+            unsigned int mSavedPause : 1;
+            unsigned int mSavedVisible : 1;
+            unsigned int mSavedColli : 1;
+            unsigned int mUnk18Bit11 : 1;   // bit 1 of CharaParamBase::mUnk9C
+            unsigned int mUnk18Bit10 : 1;   // CharaTask::mUnk12A5_04
+            unsigned int mUnk18Bit9 : 1;    // CharaMotionCommand::mUnk10
+            unsigned int mUnk18Rest1 : 9;
+        };
+    };
+    union {
+        Puppeteer<CharaTask>* mCharaPuppeteer;   // +0x01C, states 1 and 7
+        GimmickCommon* mGimmick;                 // state 2
+        Puppeteer<atn::Model>* mModelPuppeteer;  // state 3
+        DummyData* mDummy;                       // state 4
+    };
     int mState;                             // +0x020
     Unk24 mUnk24;                           // +0x024
-    int mUnk58;                             // +0x058
+    int mUnk58;                             // +0x058, motion to go back to, -1 for the standard one
     Unk8032AF90 mPath;                      // +0x05C, way of ActionActorPosition
     std::vector<Equipment> mEquipment;      // +0x0AC
     Action* mMotionActions[3];              // +0x0B8, the actions that play a motion
@@ -162,7 +244,7 @@ public:
     unsigned char mUnk144;                  // +0x144, ActionActorHeading starts from the present direction
     unsigned char mUnk145;                  // +0x145, the same for ActionActorEyes
     unsigned char mUnk146;                  // +0x146, ActionActorNode drops its vectors
-    std::vector<unsigned int> mUnk148;      // +0x148, 4-byte elements, used as pointers
+    std::vector<Protector*> mUnk148;        // +0x148, armor that the character puts on once it is loaded
     int mUnk154;                            // +0x154
     std::vector<atn::Color> mUnk158;        // +0x158, one colour per material
     std::vector<int> mUnk164;               // +0x164, one value per material
@@ -173,11 +255,5 @@ public:
 };
 
 }  // namespace Event
-
-// Methods of Actor that are still named after their address.
-extern "C" atn::Vector3 fn_80010374(const Event::Actor* actor);
-extern "C" float fn_80011964(const Event::Actor* actor);
-extern "C" atn::Model* fn_8001296C(const Event::Actor* actor);
-extern "C" atn::ModelBase* fn_80012A1C(const Event::Actor* actor);
 
 #endif  // EVENT_ACTOR_H

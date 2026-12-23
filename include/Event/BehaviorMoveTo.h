@@ -4,13 +4,14 @@
 
 #include "atn/Singleton_Event/BehaviorMoveTo_.h"
 
-class BehaviorParam;
-
 namespace Event {
+
+class Action;
+
 class BehaviorMoveTo : public atn::Singleton_Event::BehaviorMoveTo_ {
 public:
-    virtual int vfunc0(BehaviorParam* param);
-    virtual int vfunc1(BehaviorParam* param, int mode);
+    virtual int vfunc0(Action* action);
+    virtual int vfunc1(Action* action, int mode);
 };
 }  // namespace Event
 

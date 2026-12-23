@@ -14,6 +14,8 @@ public:
     virtual void release();
     virtual int check() const;
 
+    atn::Motion* GetMotion() const { return mMotion; }  // inlined at 0x800119C0, the name is descriptive
+
 private:
     atn::Motion* mMotion;  // +0x18
 };

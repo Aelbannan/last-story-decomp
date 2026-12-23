@@ -509,7 +509,7 @@ void DebugInfo::DrawMotions(DebugInfo* info) {
                     Action::Param* param = action->fn_802245C0("sync_use");
                     if (param != 0 && param->fn_80224610()) {
                         Actor* actor = sequence->fn_80224620()->Find(section->fn_80224618());
-                        atn::Model* model = actor != 0 ? static_cast<atn::Model*>(fn_80012A1C(actor)) : 0;
+                        const atn::Model* model = actor != 0 ? actor->fn_80012A1C() : 0;
                         int motionNo = action->fn_802245C0("sync_mot")->fn_802245B8();
                         info->AddMotion(action, motionNo, model != 0 ? model->GetMotionSpeed(0) : 0.0f, 0, 1, 0);
                     }
@@ -551,7 +551,7 @@ void DebugInfo::DrawCharaMotions(DebugInfo* info) {
         if (actor == 0) {
             continue;
         }
-        atn::Model* model = static_cast<atn::Model*>(fn_80012A1C(actor));
+        const atn::Model* model = actor->fn_80012A1C();
         if (model == 0) {
             continue;
         }

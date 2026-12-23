@@ -159,6 +159,12 @@ public:
         return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo];
     }
 
+    // Out of line at 0x80012C3C, the name is unknown.
+    const Matrix3x4* fn_80012C3C(unsigned int nodeId) const {
+        int nodeNo = fn_800928B0(nodeId, 0);
+        return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo];
+    }
+
     void LoadRequest(const char* name, const char* arg1);  // 0x8008AD4C
     const char* GetName() const;         // 0x8008B130: the name of the loaded file, that of mLod[0].mHandle
     unsigned int fn_8008B138() const;    // 0x8008B138: the CRC of this name
@@ -185,7 +191,7 @@ public:
     // The same by CRC.
     Material* fn_800929C0(unsigned int crc) const;          // 0x800929C0
     int IsMaterialVisible(unsigned int crc) const;          // 0x80093E90
-    ModelChunk* fn_8000DD04() const;                        // 0x8000DD04: returns mLod[0].mChunk
+    ModelChunk* fn_8000DD04() const { return mLod[0].mChunk; }  // 0x8000DD04
     // Adds a level of detail that is used from this distance on.
     void fn_80092F1C(const char* name, const char* arg1, float distance);  // 0x80092F1C
     // Uses this scene instead of the RenderManager's. Inlined in 0x803ED9B0, for example; the name is descriptive.

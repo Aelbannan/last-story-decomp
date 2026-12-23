@@ -360,7 +360,7 @@ void SoundManager::fn_800CECF0() {
                 continue;
             }
             if ((core.mFlags & 2) == 2) {
-                Vector3 position = core.mPosition;
+                Vector3 position = core.mActor.GetPosition();
                 sprintf(text, "[%s] Pos(%.2f, %.2f, %.2f) Vol:%.2f Pan:%.2f SPan:%.2f", core.fn_800CA834(), position.x,
                         position.y, position.z, core.fn_800CA844(), core.fn_800CA8B0(), core.fn_800CA8E0());
             } else {
@@ -377,7 +377,7 @@ void SoundManager::fn_800CECF0() {
             if (core.fn_800C8278() || (core.mFlags & 2) != 2) {
                 continue;
             }
-            Vector3 screen = RenderManager::GetInstance()->GetScreenPosition(core.mPosition);
+            Vector3 screen = RenderManager::GetInstance()->GetScreenPosition(core.mActor.GetPosition());
             if (screen.z < 0.0f || 1.0f < screen.z) {
                 continue;
             }
@@ -388,7 +388,7 @@ void SoundManager::fn_800CECF0() {
             if (!core.mHandle.IsAttachedSound() && core.mRefCount > 0) {
                 color = 0xFFFF0000;
             }
-            DrawHelper::GetInstance()->DrawLineSphere(core.mPosition, 2.0f, 0.0f, color);
+            DrawHelper::GetInstance()->DrawLineSphere(core.mActor.GetPosition(), 2.0f, 0.0f, color);
             DrawHelper::GetInstance()->DrawFont(screen.x, screen.y, 0.0f, fontSize, fontSize, core.fn_800CA834(), 0xFFFFFFFF, true,
                                             1, 0.0f, false);
         }
@@ -742,7 +742,7 @@ void SoundManager::fn_800D19FC(SoundCore* core, float volume) {
     char text[256];
     if (mUnk34DC > 0) {
         if ((core->mFlags & 2) == 2) {
-            Vector3 position = core->mPosition;
+            Vector3 position = core->mActor.GetPosition();
             sprintf(text, "[%s] Pos(%.2f, %.2f, %.2f) Vol:%.2f Pan:%.2f SPan:%.2f", core->fn_800CA834(), position.x,
                     position.y, position.z, volume, core->fn_800CA8B0(), core->fn_800CA8E0());
         } else {

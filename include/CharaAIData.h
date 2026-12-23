@@ -142,8 +142,8 @@ public:
     int mUnk118;                 // +0x118
     CharaPickData mPick;         // +0x11C
     float mUnk140[24];           // +0x140, zeroed as one 0x60-byte block, indexed floats
-    int mUnk1A0[4];              // +0x1A0
-    int mUnk1B0[64];             // +0x1B0, zeroed as one 0x100-byte block; element type unknown
+    CharaTask* mUnk1A0[4];       // +0x1A0, characters of the scripts (0x800176B4)
+    char mUnk1B0[0x100];         // +0x1B0, comment of the script for the debug window (0x80016198)
     int mUnk2B0;                 // +0x2B0, counter
     int mUnk2B4;                 // +0x2B4, timer
     int mUnk2B8;                 // +0x2B8, timer

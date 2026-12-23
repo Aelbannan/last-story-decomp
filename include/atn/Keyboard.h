@@ -39,6 +39,16 @@ public:
         }
         return result;
     }
+    // The same for mUnk09C, inlined in 0x80014A5C; the name is descriptive.
+    bool Repeat(Port port, unsigned short key) const {
+        bool result = false;
+        if (mActive != 0) {
+            if (CheckKeyState(mUnk09C[port], key) != 0) {
+                result = true;
+            }
+        }
+        return result;
+    }
     int CheckKeyState(const KeyState& state, unsigned short key) const;  // 0x8007708C
 
     static Keyboard* instance_;  // 0x8087EEF0

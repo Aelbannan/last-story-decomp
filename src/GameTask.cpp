@@ -136,7 +136,6 @@ extern const atn::Vector3 lbl_807C6B90;
 
 // Functions of other files that are not decompiled yet.
 extern "C" {
-void fn_80017060(AIManager* manager);
 int fn_80116E7C(Event::Camera* camera);
 int fn_80123C7C(ConfigKeyInput* input, int button);
 void fn_80239C14(atn::EffectManager* manager);
@@ -185,7 +184,6 @@ void fn_80547984(NpcManager* manager);
 int fn_80547B58(NpcManager* manager);
 void fn_80549F18(PlayerManager* manager, int mapType);
 void fn_8054A9AC(PopupTask* popup);
-void fn_80016FB4(AIManager* manager);
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
 void fn_80043D58(ArenaTask* arena, int a);
@@ -1127,7 +1125,7 @@ void GameTask::LoopExecute() {
             }
             BattleTask::instance_->SetTaskPause(1);
             lbl_8087EE68->FreezeTask();
-            fn_80017060(lbl_8087EE68);
+            lbl_8087EE68->fn_80017060();
             MapManager::instance_->FreezeTask();
             PlayerManager::instance_->SetLeader(PlayerManager::instance_->GetUnk54(), 0);
             PlayerManager::instance_->GetHead()->fn_800EBA5C();
@@ -4462,7 +4460,7 @@ void GameTask::fn_80374964(int state) {
         }
     }
     fn_8059C330(SkillEffectManager::instance_, 0);
-    fn_80016FB4(lbl_8087EE68);
+    lbl_8087EE68->fn_80016FB4();
     fn_801E97DC(lbl_8087F120);
     GameUI::instance_->fn_803E0D84();
 }

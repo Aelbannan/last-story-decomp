@@ -123,7 +123,7 @@ void SoundHandle::fn_800CB6B0(float distance, int arg1) {
 }
 
 const Vector3& SoundHandle::fn_800CB6C4() const {
-    return mCore != 0 ? mCore->mPosition : lbl_807C7030;
+    return mCore != 0 ? mCore->mActor.GetPosition() : lbl_807C7030;
 }
 
 void SoundHandle::SetPosition(const Vector3& position) {

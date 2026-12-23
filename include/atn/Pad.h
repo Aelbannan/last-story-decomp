@@ -24,6 +24,7 @@ public:
         KEY_12 = 12,
         KEY_13 = 13,
         KEY_14 = 14,
+        KEY_15 = 15,
         KEY_17 = 17,  // home button
         KEY_23 = 23,
         KEY_24 = 24,
@@ -35,6 +36,7 @@ public:
     enum AnalogStick { ANALOG_STICK_0, ANALOG_STICK_1, ANALOG_STICK_2, ANALOG_STICK_3, ANALOG_STICK_4 };
 
     int Press(Port port, Key key) const;   // 0x800A555C, down since this frame
+    int fn_800A5584(Port port, Key key) const;  // 0x800A5584, one of the other states of the key
     int Repeat(Port port, Key key) const;  // 0x800A55AC, down since this frame or repeating
     int On(Port port, Key key) const;      // 0x800A55D4, held
     int fn_800A55FC(Port port, Key key) const;  // 0x800A55FC, not held

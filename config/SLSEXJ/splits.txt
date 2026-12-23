@@ -18,23 +18,23 @@ unk/unk_800081C0.cpp:
 	.ctors      start:0x8072D2A4 end:0x8072D2A8
 
 Event/Actor.cpp:
-	.text       start:0x8000E820 end:0x8000EE8C
-
-Event/Puppeteer.cpp:
-	.text       start:0x80013CB0 end:0x80013D60
+	.text       start:0x8000CBD0 end:0x800142C4
+	.rodata     start:0x8072F890 end:0x8072FA00
+	.data       start:0x807759B0 end:0x80775AE0
+	.sdata      start:0x8087D6CC end:0x8087D6E8
+	.sdata2     start:0x80880668 end:0x808806A0
 
 unk/unk_800142D4.cpp:
 	.text       start:0x800142D4 end:0x800144FC
 	.sdata2     start:0x808806A0 end:0x808806B8
 
 AIManager.cpp:
-	.text       start:0x800144FC end:0x800149E4
-
-std/runtime_error.cpp:
-	.text       start:0x8001A268 end:0x8001A2DC
-
-std/tr1/detail/shared_ptr_deleter_char__std/detail/d_a25d18d5.cpp:
-	.text       start:0x8001A34C end:0x8001A444
+	.text       start:0x800144FC end:0x8001A444
+	.rodata     start:0x8072FA00 end:0x8072FF50
+	.data       start:0x80775AE0 end:0x80775BE8
+	.bss        start:0x807C66C0 end:0x807C68C0
+	.sbss       start:0x8087EE68 end:0x8087EE70
+	.sdata2     start:0x808806B8 end:0x80880760
 
 unk/unk_8001A8A4.cpp:
 	.text       start:0x8001A8A4 end:0x8001BF44
@@ -380,7 +380,16 @@ unk/unk_800C5644.cpp:
 	.sdata2     start:0x80881150 end:0x80881158
 
 atn/SoftKeyboardBase.cpp:
-	.text       start:0x800C62B4 end:0x800C6E60
+	.text       start:0x800C6128 end:0x800C7DC4
+	.data       start:0x807794A8 end:0x807794F8
+	.sdata2     start:0x80881158 end:0x80881160
+
+atn/SoundCore.cpp:
+	.text       start:0x800C7DC4 end:0x800CAD9C
+	.rodata     start:0x80734020 end:0x80734188
+	.data       start:0x807794F8 end:0x807795C0
+	.sdata      start:0x8087D930 end:0x8087D940
+	.sdata2     start:0x80881160 end:0x80881180
 
 atn/Sound3dEngine.cpp:
 	.text       start:0x800CAD9C end:0x800CB360

@@ -110,7 +110,7 @@ public:
     atn::Vector3 fn_805381F4(int index);
     atn::Vector3 fn_805382C0(int index);
     atn::Vector3 fn_805384D0(int index);
-    atn::Matrix3x4* fn_805389BC(int index);
+    const atn::Matrix3x4* fn_805389BC(int index);
     atn::Vector3 fn_80538B1C(int index);
     atn::Vector3 fn_80538C18(int index);
     void fn_80538CE4(int index, const atn::Vector3& value);

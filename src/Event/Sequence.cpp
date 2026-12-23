@@ -38,14 +38,6 @@
 #include "db/EventTable.h"
 
 extern "C" {
-// Methods of Event::Actor.
-void fn_8000EE8C(Event::Actor* actor);  // updates it
-void fn_8000F1EC(Event::Actor* actor);  // prepares its character at the start of the event
-void fn_8000FAE8(Event::Actor* actor);  // and gives it back
-void fn_800127CC(Event::Actor* actor, int, int);
-void fn_8001282C(Event::Actor* actor, int, int);  // changes the weapon
-CharaTask* fn_800128FC(const Event::Actor* actor);
-
 // Methods of Event::Dialog.
 void fn_80228FD8(Event::Dialog* dialog);
 void fn_80229240(Event::Dialog* dialog);
@@ -64,7 +56,6 @@ void fn_803B3AC4(GameMessageTable* table);                    // releases the fi
 void fn_803B3C10(GameMessageTable* table, const char* name);  // requests it
 int fn_803B3CA8(GameMessageTable* table);                     // is it loading
 
-int fn_803EB234(GameVoice* voice);  // is a voice loading
 
 void fn_800C3094(const char* name);  // loads a sound group
 int fn_800C310C(const char* name);   // is it loading
@@ -265,12 +256,12 @@ void Sequence::fn_8053E8D4() {
     }
     fn_805501E0(this, 0);
     for (int i = 0; i < mActors.GetCount(); i++) {
-        fn_8000F1EC(&mActors[i]);
+        mActors[i].fn_8000F1EC();
     }
     if (mUnk98Bit28) {
         for (int i = 0; i < mActors.GetCount(); i++) {
             if (mActors[i].mUnk18Bit24 != 1) {
-                fn_8001282C(&mActors[i], -1, 0);
+                mActors[i].fn_8001282C(-1, 0);
             }
         }
     }
@@ -351,7 +342,7 @@ void Sequence::fn_8053EF74() {
         return;
     }
     for (int i = 0; i < mActors.GetCount(); i++) {
-        fn_8000FAE8(&mActors[i]);
+        mActors[i].fn_8000FAE8();
     }
     if (mUnk50 == 1 || mUnk50 == 3) {
         db::Event::Table::Entry* entry = db::Event::Table::Instance()->GetEntryById(mUnk190);
@@ -382,7 +373,7 @@ void Sequence::fn_8053EF74() {
 void Sequence::LoopExecute() {
     fn_8053F1B8();
     for (int i = 0; i < mActors.GetCount(); i++) {
-        fn_8000EE8C(&mActors[i]);
+        mActors[i].fn_8000EE8C();
     }
     if (mDialog != 0 && GetState() >= STATE_UNPREPARED && !IsState11Or12()) {
         fn_802297AC(mDialog);
@@ -578,7 +569,7 @@ void Sequence::fn_8053F81C() {
                                     if (action->GetParamInt(0) == 2) {
                                         Actor* actor = mActors.Find(section->mUnk10);
                                         int number = action->GetParam(1)->mShort[1];
-                                        fn_800127CC(actor, number, action->GetParam(1)->mShort[0]);
+                                        actor->fn_800127CC(number, action->GetParam(1)->mShort[0]);
                                     }
                                 }
                             }
@@ -615,7 +606,7 @@ int Sequence::fn_80540120() {
     for (int i = 0; i < mActors.GetCount(); i++) {
         Actor* actor = &mActors[i];
         if (actor != 0 && actor->IsChara()) {
-            CharaTask* chara = fn_800128FC(actor);
+            CharaTask* chara = actor->GetChara();
             if (chara != 0 && chara->IsLoading()) {
                 return 0;
             }
@@ -660,7 +651,7 @@ int Sequence::fn_80540120() {
     if (fn_800C310C(mUnk74)) {
         return 0;
     }
-    if (GameVoice::instance_ != 0 && fn_803EB234(GameVoice::instance_)) {
+    if (GameVoice::instance_ != 0 && GameVoice::instance_->fn_803EB234()) {
         return 0;
     }
     if (Manager::s_Instance->IsMultiAudioLoading()) {

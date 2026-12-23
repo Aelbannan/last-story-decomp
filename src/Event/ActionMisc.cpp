@@ -55,10 +55,7 @@ void fn_803601E4(EnvSeManager* manager, int, float);
 void fn_803606CC(EnvSeManager* manager, int, int, int frame);
 void fn_80360780(EnvSeManager* manager, int, int, int frame);
 
-// Game
-const atn::ColliBase* fn_8001260C(const Event::Actor* actor);  // the collision capsule of its character
 int fn_803CE160(int, int, int);
-CharaTask* fn_800128FC(const Event::Actor* actor);
 CharaTask* fn_8022960C(Event::Dialog* dialog, const Event::Actor* actor);
 
 // Messages
@@ -69,7 +66,6 @@ void fn_80228CA0(Event::Dialog* dialog, int section, const wchar_t* text, int, i
 void fn_80228AF4(Event::Dialog* dialog, int section, const Event::Actor* actor, int, int, int length, int);
 void fn_80228AF8(Event::Dialog* dialog, int section, const Event::Actor* actor, int, int, int length, int);
 
-const atn::Matrix3x4* fn_80012AC4(const Event::Actor* actor, unsigned int nodeId);  // 0 is the actor itself
 
 // Event::Sequence
 // Slots that keep the group of an effect, so that a later action can stop it.
@@ -108,11 +104,11 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
         if (actor->GetState() == 6) {
             offset = sequence->fn_80541BDC(offset);
         }
-        atn::Vector3 position = fn_80010374(actor) + offset;
+        atn::Vector3 position = actor->fn_80010374() + offset;
         atn::Vector3 rotation = lbl_807C7030;
         rotation += angle;
-        atn::ModelBase* model = fn_8001296C(actor);
-        const atn::Matrix3x4* matrix = fn_80012AC4(actor, nodeId);
+        atn::ModelBase* model = actor->fn_8001296C();
+        const atn::Matrix3x4* matrix = actor->fn_80012AC4(nodeId);
         atn::crc32("weapon");  // the game does not use the result
         atn::EffectManager::instance_->mUnkB8 = 4;
         if (effect->GetType() == 2) {
@@ -642,7 +638,7 @@ int ActionVoicePlay::vfunc1(Action* action, int mode) {
         }
         atn::SoundHandle sound;
         Actor* actor = sequence->mActors.Find(action->GetParamInt(2));
-        CharaTask* chara = actor != 0 ? fn_800128FC(actor) : 0;
+        CharaTask* chara = actor != 0 ? actor->GetChara() : 0;
         if (sequence->mUnk98Bit23 == 1) {
             chara = fn_8022960C(sequence->mDialog, actor);
         }
@@ -835,11 +831,11 @@ atn::Vector2 ActionCloudMap::fn_80560FEC(Action* action) {
     if (actor == 0) {
         return atn::Vector2(0.0f, 0.0f);
     }
-    atn::Vector3 position = fn_80010374(actor);
+    atn::Vector3 position = actor->fn_80010374();
     if (actor->GetState() == 6) {
         offset = sequence->fn_80541BDC(offset);
     }
-    atn::ModelBase* model = fn_8001296C(actor);
+    atn::ModelBase* model = actor->fn_8001296C();
     if (model != 0) {
         atn::Matrix3x4* mtx = model->GetNodeMtx(nodeId);
         if (mtx != 0) {
@@ -1009,7 +1005,7 @@ int ActionCameraChange::vfunc0(Action* action) {
                     Camera* camera = &Manager::s_Instance->mCameras[number - 1];
                     const atn::ColliBase* ignored = 0;
                     if (camera->mActor != 0) {
-                        ignored = fn_8001260C(camera->mActor);
+                        ignored = camera->mActor->fn_8001260C();
                     }
                     atn::Vector3 hit;
                     int hitFront = lbl_8087EE98->fn_8004ECC0(&hit, camera->mPosition, camera->mTarget, 0, ignored, 0);

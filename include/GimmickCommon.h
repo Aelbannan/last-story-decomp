@@ -6,6 +6,7 @@
 #include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/Model.h"
+#include "atn/MatrixUtil.h"
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 #include "gmk/ScriptParam.h"
@@ -91,6 +92,12 @@ public:
     int GetKind() const { return mKind; }                          // 0x80279798
     const atn::Vector3& GetPosition() const { return mPosition; }  // 0x802797A0
     const atn::Vector3& GetRotation() const { return mRotation; }  // name descriptive
+    // Inlined in 0x800112E0 like CharaTask::fn_8014052C, the name is descriptive.
+    atn::Vector3 GetDirection() const {
+        atn::Vector3 direction(0.0f, 0.0f, 1.0f);
+        direction.fn_80011410(atn::RotMatrixY(mRotation.y));
+        return direction;
+    }
     GimmickCommon* GetNext() const { return mNext; }               // 0x802797D4
     int GetState() const { return mState; }      // 0x8013A184, weak function in the game
     int GetVisible() const { return mVisible; }  // 0x8013A18C, weak function in the game

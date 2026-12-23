@@ -151,7 +151,7 @@ public:
     virtual void Draw();         // slot 3, 0x805A96D4
 
     void fn_805A96D8(BattleCharaTask* chara, int direction);  // gives the command of a direction
-    void fn_805AA018(BattleCharaTask* chara, int kind);       // starts the motion for a kind of command
+    void fn_805AA018(CharaTask* chara, int kind);       // starts the motion for a kind of command
     int fn_805AA394(const BattleCharaTask* chara) const;      // direction of the current motion
     void fn_805AA4CC(SkillEffect* effect);                    // callback of a skill effect, bound at 0x80779AD8
     void fn_805AA4E8();                                       // opens the view

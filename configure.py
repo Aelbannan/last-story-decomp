@@ -560,6 +560,7 @@ config.libs.append({
         Object(NonMatching, "atn/PBoneBasic.cpp"),
         Object(NonMatching, "atn/EffSystem.cpp"),
         Object(NonMatching, "atn/EffectManager.cpp"),
+        Object(NonMatching, "atn/SoundCore.cpp"),
         Object(NonMatching, "atn/Sound3dEngine.cpp"),
         Object(NonMatching, "atn/TaskBase.cpp"),
         Object(NonMatching, "atn/TaskQuery.cpp"),
@@ -572,7 +573,6 @@ config.libs.append({
         Object(NonMatching, "Event/DebugInfo.cpp"),
         Object(NonMatching, "Event/ActionMisc.cpp"),
 
-        Object(NonMatching, "Event/Puppeteer.cpp"),
         Object(NonMatching, "Event/Actor.cpp"),
         Object(NonMatching, "Event/CommonData.cpp"),
         Object(NonMatching, "Event/Manager.cpp"),
@@ -1015,8 +1015,6 @@ config.libs.append({
         Object(NonMatching, "std/ios_base/failure.cpp", extra_cflags=["-Cpp_exceptions","on"]),
         Object(NonMatching, "std/logic_error.cpp", extra_cflags=["-Cpp_exceptions","on"]),
         Object(NonMatching, "std/num_put_char__std/ostreambuf_iterator_char__std/_0e2c2231.cpp"),
-        Object(NonMatching, "std/runtime_error.cpp"),
-        Object(NonMatching, "std/tr1/detail/shared_ptr_deleter_char__std/detail/d_a25d18d5.cpp"),
     ],
 })
 config.libs.append({

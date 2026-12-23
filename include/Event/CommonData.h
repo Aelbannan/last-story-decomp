@@ -21,10 +21,11 @@ public:
     // Inlined in every function that adds a resource (0x80576F74).
     CommonData(Sequence* owner, const char* name, int id) : mOwner(owner), mName(name), mUnk14(id) {}
 
-    virtual void load();
-    virtual void release();
-    virtual int check() const;
+    virtual void load() = 0;
+    virtual void release() = 0;
+    virtual int check() const = 0;
 
+    Sequence* GetOwner() { return mOwner; }  // weak at 0x8000EB84, the name is descriptive
     const String& GetName() const { return mName; }
     void SetName(const String& name) { mName = name; }  // inlined at 0x80577578
     int GetUnk14() const { return mUnk14; }

@@ -5,6 +5,7 @@
 #include "atn/Vector2.h"
 #include "atn/static_string.h"
 #include "boost/function.h"
+#include <boost/function.hpp>
 
 namespace atn {
 
@@ -17,6 +18,8 @@ public:
     // sizeof 0x1C, constructor 0x80503AB0.
     struct Key {
         Key() : mEnabled(0) {}
+
+        bool fn_800C79DC(const Vector2& position) const;  // is the pointer on it
 
         int mEnabled;  // +0x00: set by SetKey
         T mCode;       // +0x04: the character, 0 if the place is empty
@@ -41,10 +44,28 @@ public:
     void SetText(const T* text) { mText = text; }
     const T* GetText() const { return mText.c_str(); }
 
+    void fn_800C6E60(T code);  // adds a character to the text
+    void fn_800C6ED8();        // deletes the last character
+
+    // Keys of the pad that were pressed in this frame.
+    bool fn_800C6F28() const;  // up
+    bool fn_800C6FB4() const;  // down
+    bool fn_800C7040() const;  // KEY_2, to the previous column
+    bool fn_800C70CC() const;  // KEY_3, to the next column
+    bool fn_800C7158() const;  // decide
+    bool fn_800C71D0() const;  // the other state of the same key
+    bool fn_800C7248() const;
+    bool fn_800C72C0() const;  // delete
+    bool fn_800C7338() const;  // cancel
+
+    void fn_800C73B0();                                      // starts it and puts the cursor on the first key
+    void fn_800C755C();                                      // ends it
+    void fn_800C7568(int row, int column);                   // moves the cursor
+
 private:
     static_string<0x400, T> mText;  // +0x0004
     Key mKeys[8][32];           // +0x0804
-    int mUnk2404;               // +0x2404: 1
+    int mUnk2404;               // +0x2404: 1, the pad can be used
     int mUsePointer;            // +0x2408: 1, the cursor follows the pointer
     int mUseKeyboard;           // +0x240C: 1, the cursor follows the keys that are pressed (0x800C6128)
     int mUnk2410;               // +0x2410: 0
