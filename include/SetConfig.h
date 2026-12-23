@@ -9,6 +9,9 @@ public:
     struct Unk40 {
         // Inlined in 0x8037F9AC; the name is descriptive.
         bool IsFlag(unsigned int flag) const { return (mUnk10 & flag) == flag; }
+        bool fn_801156CC() const { return (mUnk10 & 4) == 4; }               // 0x801156CC, weak
+        bool fn_801156F8() const { return (mUnk10 & 8) == 8; }               // 0x801156F8, weak
+        float fn_801156E0() const { return 1.0f + 0.3f * (mUnk0C - 1.0f); }  // 0x801156E0, weak
 
         float mUnk00;  // +0x00, speed of the camera that turns behind the player in some actions (0x8038F52C)
         float mUnk04;  // +0x04, the same in general (0x8037EF48)
@@ -20,7 +23,8 @@ public:
         float mUnk14;  // +0x14, frames until the camera follows the player, times 10 (0x8037F9AC)
     };
 
-    // Settings of the controller, the type name is unknown.
+    // Settings of the controller, sizeof 0x1C (0x801231D0 reads them through 0x80122280). Probably the
+    // SetConfig::ControllerConfig of LastWorld_tools.rso.
     struct Unk24 {
         int mUnk00;  // +0x00
         int mUnk04;  // +0x04, no protection from damage in mode 6, 5 (0x801533C8); 1 for the pointer in the tutorials
@@ -53,6 +57,9 @@ public:
     bool fn_801231B8() const { return mUnk24.mUnk04 == 0; }      // 0x801231B8
 
     int GetUnk04() const { return mUnk04; }              // 0x803D6FE4, weak
+    int fn_801237E0() const { return mUnk08; }           // 0x801237E0, weak
+    int fn_801231C8() const { return mUnk20; }           // 0x801231C8, weak
+    const Unk78& fn_801237E8() const { return mUnk78; }  // 0x801237E8, weak
     int GetUnk0C() const { return mUnk0C; }              // 0x803D703C, weak
     const Unk58& GetUnk58() const { return mUnk58; }     // 0x803D7174, weak
     const Unk40& GetUnk40() const { return mUnk40; }  // 0x801156D8

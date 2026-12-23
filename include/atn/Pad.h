@@ -18,6 +18,8 @@ public:
         KEY_4 = 4,    // decide
         KEY_5 = 5,    // cancel
         KEY_6 = 6,
+        KEY_7 = 7,
+        KEY_8 = 8,
         KEY_9 = 9,
         KEY_10 = 10,
         KEY_11 = 11,
@@ -29,11 +31,22 @@ public:
         KEY_23 = 23,
         KEY_24 = 24,
         KEY_25 = 25,
-        KEY_26 = 26
+        KEY_26 = 26,
+        KEY_31 = 31,
+        KEY_32 = 32,
+        KEY_33 = 33  // no key (0x80122C70)
     };
 
     // The enumerators are named by value.
-    enum AnalogStick { ANALOG_STICK_0, ANALOG_STICK_1, ANALOG_STICK_2, ANALOG_STICK_3, ANALOG_STICK_4 };
+    enum AnalogStick {
+        ANALOG_STICK_0,
+        ANALOG_STICK_1,
+        ANALOG_STICK_2,
+        ANALOG_STICK_3,
+        ANALOG_STICK_4,
+        ANALOG_STICK_5,
+        ANALOG_STICK_6
+    };
 
     int Press(Port port, Key key) const;   // 0x800A555C, down since this frame
     int fn_800A5584(Port port, Key key) const;  // 0x800A5584, one of the other states of the key
@@ -41,6 +54,7 @@ public:
     int On(Port port, Key key) const;      // 0x800A55D4, held
     int fn_800A55FC(Port port, Key key) const;  // 0x800A55FC, not held
     float Analog(Port port, AnalogStick stick, int axis) const;  // 0x800A56A8; the last argument is 0 or 1
+    int fn_800A5870(Port port, AnalogStick stick, float value) const;  // 0x800A5870
     // 0x800A58D0: bit 0 of WiiPad +0x3C00; the callers pick the classic controller buttons if it is set.
     int fn_800A58D0(Port port) const;
 

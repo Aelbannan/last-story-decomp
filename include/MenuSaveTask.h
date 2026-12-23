@@ -14,6 +14,11 @@ public:
 
     // 0x8011770C. Named like the creators in LastWorld_tools.rso.
     static MenuSaveTask* SetTask(atn::Task* parent);
+
+    static MenuSaveTask* instance_;  // 0x8087F068, named like the one of MenuLoadTask
 };
+
+// 0x8087D990: slot that has been saved, -1 if the menu has been left without saving. The original name is unknown.
+extern int lbl_8087D990;
 
 #endif  // MENUSAVETASK_H

@@ -2,20 +2,22 @@
 #ifndef CAMPSAVELOAD_H
 #define CAMPSAVELOAD_H
 
-#include "atn/Texture.h"
+#include "GameLoadTask.h"
+#include "GameSaveTask.h"
+#include "atn/D2A_TaskInstance.h"
 #include "atn/LH_Binary.h"
+#include "atn/LoadMotionSet.h"
 #include "atn/SimpleArray.h"
+#include "atn/Texture.h"
 #include "std/basic_string.h"
 
 class TutorialPopup;
 
 namespace atn {
 class D2A_Task;
-template <int VAR_MAX, int TEXT_MAX>
-class D2A_TaskInstanceBase;
 }  // namespace atn
 
-// sizeof 0x4D0. Constructor 0x80117B54, destructor 0x80117EF4, vtable 0x8077A030.
+// Menu of the save slots: seventeen slots on up to three pages. sizeof 0x4D0. Constructor 0x80117B54, destructor 0x80117EF4, vtable 0x8077A030.
 // Base of MenuSaveTask and MenuLoadTask.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class CampSaveLoad : public atn::Task {
@@ -26,28 +28,69 @@ public:
         int mUnk04;             // +0x04, cleared by the constructor
     };
 
-    // sizeof 0x18, destructor 0x80117E88. The name is from LastWorld_tools.rso (inferred).
+    // sizeof 0x18, destructor 0x80117E88. The name is from LastWorld_tools.rso (inferred), the
+    // members have descriptive names.
     struct StoryLog {
-        unsigned char mUnk00[0xC];  // +0x00, unknown
-        std::basic_string<char> mUnk0C;         // +0x0C
+        int mStart;          // +0x00, first place in the story with this text
+        int mEnd;            // +0x04, the first place after it
+        int mUnk08;          // +0x08, 0 or the GameSaveDataHeader::mUnk7C that it belongs to
+        std::wstring mText;  // +0x0C
     };
 
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk4C;
-    struct Unk50;
-    struct Unk4AC;
+    typedef atn::D2A_TaskInstanceBase<32, 8> Layout;
+
+    // Values of mState. The names are descriptive.
+    enum State {
+        STATE_OPEN = 0,
+        STATE_SELECT = 1,
+        STATE_CONFIRM = 3,  // yes or no
+        STATE_WARNING = 4,
+        STATE_ACCESS = 5,  // saves, loads or deletes
+        STATE_SAVED = 6,
+        STATE_CLOSE = 7,
+        STATE_LOADED = 8,
+        STATE_DELETED = 9
+    };
+
+    enum { SLOT_NUM = 17, PAGE_SLOT_NUM = 8, COLUMN_NUM = 4 };
 
     explicit CampSaveLoad(atn::Task* parent);
     virtual ~CampSaveLoad();        // slot 0, 0x80117EF4
     virtual bool Query();           // slot 1, 0x80117FE4
     virtual void LoopExecute();     // slot 2, 0x801185E0
     virtual void Draw();            // slot 3, 0x801189B4
-    virtual void VFunc05(int arg);  // slot 5, 0x801191A0
-    virtual void VFunc06();         // slot 6, 0x801191A4
+    virtual void VFunc05();         // slot 5, 0x801191A0: the menu opens
+    virtual void VFunc06();         // slot 6, 0x801191A4: the menu closes
 
-    int mUnk48;                                   // +0x48, 0x80118064
-    Unk4C* mUnk4C;                                // +0x4C, 0x80117B98
-    Unk50* mUnk50;                                // +0x50, 0x80117BA4
+    void fn_80119030(int state, int arg);  // 0x80119030: goes to another state
+    void fn_801191A8();                    // 0x801191A8: STATE_SELECT
+    void fn_8011968C();                    // 0x8011968C: STATE_WARNING
+    void fn_8011979C();                    // 0x8011979C: STATE_CONFIRM
+    void fn_8011999C();                    // 0x8011999C: STATE_ACCESS
+    void fn_80119F0C();                    // 0x80119F0C: line with the data of the selected slot
+    void fn_8011A4D0();                    // 0x8011A4D0: question and warning
+    void fn_8011AD38();                    // 0x8011AD38: moves the slots
+    void fn_8011B018(int slot, const GameSaveDataHeader& header);  // 0x8011B018: fills a slot
+    void fn_8011B3D8(int loop);                                    // 0x8011B3D8: moves the cursor of a question
+    void fn_8011B570();                                            // 0x8011B570: moves the cursor of the slots
+    void fn_8011B8D4(const wchar_t* text, unsigned int length);    // 0x8011B8D4: reads the story logs
+    int fn_8011BBD0(int slot);  // 0x8011BBD0: slot 0 (the automatic save) is newer than this one
+
+    // Inlined everywhere; the names are descriptive.
+    GameSaveLoadCommon* GetSaveLoadTask() {
+        if (mUnk48 == 0) {
+            return mUnk4C;
+        }
+        return mUnk50;
+    }
+    const GameSaveDataHeader& GetHeader(int slot) { return GetSaveLoadTask()->mUnk4C[slot]; }
+    void UpdateSlot();
+    const wchar_t* GetStoryLog(const GameSaveDataHeader& header);
+    bool IsLastPage() const;
+
+    int mUnk48;                                   // +0x48, 0 save, 1 load
+    GameSaveTask* mUnk4C;                                // +0x4C, 0x80117B98
+    GameLoadTask* mUnk50;                                // +0x50, 0x80117BA4
     int mUnk54;                                   // +0x54, 0x80117BA8
     atn::D2A_Task* mUnk58;                        // +0x58, /data/d2anime/ui_event_icon_new_map_loop.d2a
     atn::D2A_Task* mUnk5C;                        // +0x5C, /data/d2anime/save_info_bar.d2a
@@ -60,16 +103,16 @@ public:
     atn::D2A_Task* mUnk94[8];                     // +0x94, /data/d2anime/save_select_icon.d2a
     atn::D2A_Task* mUnkB4[8];                     // +0xB4, /data/d2anime/save_select_nodata.d2a
     int mUnkD4[8];                                // +0xD4, loop to 8 at 0x80117DC4
-    atn::D2A_TaskInstanceBase<32, 8>* mUnkF4[8];  // +0xF4, loop to 8 at 0x80117DB4
+    Layout* mUnkF4[8];                            // +0xF4, loop to 8 at 0x80117DB4
     atn::D2A_Task* mUnk114;                       // +0x114, /data/d2anime/save_select_icon2.d2a
     ArrowAnime mUnk118[2];                        // +0x118, elements of 0x8 bytes
-    int mUnk128;                                  // +0x128, 0x80117BAC
-    int mUnk12C;                                  // +0x12C, 0x80117C38
-    int mUnk130;                                  // +0x130, 0x80117C34
-    int mUnk134;                                  // +0x134, 0x80117C3C
+    int mUnk128;                                  // +0x128, selected slot
+    int mUnk12C;                                  // +0x12C, column of the cursor
+    int mUnk130;                                  // +0x130, row of the cursor
+    int mUnk134;                                  // +0x134, page; page 2 is slot 0 alone
     int mUnk138;                                  // +0x138, 0x80117BB0
-    int mUnk13C;                                  // +0x13C, 0x80117BB4
-    int mUnk140;                                  // +0x140, 0x8011904C
+    int mUnk13C;                                  // +0x13C, State
+    int mUnk140;                                  // +0x140, the State before
     int mUnk144;                                  // +0x144, 0x80119054
     int mUnk148;                                  // +0x148, 0x80117BB8
     int mUnk14C;                                  // +0x14C, 0x80119140
@@ -85,7 +128,7 @@ public:
     int mUnk174;                                  // +0x174, 0x80117BE0
     TutorialPopup* mUnk178;                       // +0x178, 0x80117C70
     atn::Texture mUnk17C[17];           // +0x17C, array built at 0x80117BE4, 0x30-byte elements
-    Unk4AC* mUnk4AC;                              // +0x4AC, counted reference to /preload/saveload.pk (0x80117C30, released by 0x80470528)
+    atn::MotionSetRefHolder mUnk4AC;              // +0x4AC, counted reference to /preload/saveload.pk (0x80117C30, released by 0x80470528)
     int mUnk4B0;                                  // +0x4B0, 0x80117BF4
     int mUnk4B4;                                  // +0x4B4, 0x80117BF8
     atn::LH_Binary mUnk4B8;                       // +0x4B8, constructed at 0x80117BFC

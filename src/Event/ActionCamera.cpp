@@ -28,13 +28,13 @@ int ActionCameraMode::vfunc0(Action* action) {
         if (length <= 0) {
             return 0;
         }
-        fn_801129C0(&Manager::s_Instance->mCameras[section->mUnk10], (frame - start) / length);
+        Manager::s_Instance->mCameras[section->mUnk10].fn_801129C0((frame - start) / length);
     } else if (type == 4) {
         length = action->mEndFrame - start;
         if (length <= 0) {
             return 0;
         }
-        fn_801129C0(&Manager::s_Instance->mCameras[section->mUnk10], (frame - start) / length);
+        Manager::s_Instance->mCameras[section->mUnk10].fn_801129C0((frame - start) / length);
     }
     return 0;
 }
@@ -55,13 +55,13 @@ int ActionCameraShake::vfunc1(Action* action, int mode) {
         rotation.y = action->GetParamFloat(5);
         rotation.z = action->GetParamFloat(6);
         float param7 = action->GetParamFloat(7);
-        fn_8011462C(&Manager::s_Instance->mCameras[section->mUnk10], 1, position, rotation, param3, param7);
+        Manager::s_Instance->mCameras[section->mUnk10].fn_8011462C(1, position, rotation, param3, param7);
         break;
     }
     case MODE_END:
     case MODE_STOP: {
         Section* section = action->fn_805381A4();
-        fn_8011462C(&Manager::s_Instance->mCameras[section->mUnk10], 0, lbl_807C7030, lbl_807C7030, 0.0f, 0.0f);
+        Manager::s_Instance->mCameras[section->mUnk10].fn_8011462C(0, lbl_807C7030, lbl_807C7030, 0.0f, 0.0f);
         break;
     }
     }
@@ -73,7 +73,7 @@ int ActionCameraSetting::vfunc1(Action* action, int mode) {
         Manager::s_Instance->fn_80481818();
         Section* section = action->fn_805381A4();
         if (action->GetParamInt(0) != 0) {
-            fn_80112840(&Manager::s_Instance->mCameras[section->mUnk10]);
+            Manager::s_Instance->mCameras[section->mUnk10].fn_80112840();
         }
     }
     return 0;
@@ -136,10 +136,10 @@ int ActionCameraFocus::vfunc1(Action* action, int mode) {
             float param3 = action->GetParamFloat(3);
             float param4 = action->GetParamFloat(4);
             int type = action->GetParamInt(5);
-            fn_8011447C(&Manager::s_Instance->mCameras[section->mUnk10], action->mFadeIn, action->GetParamInt(6), param1,
+            Manager::s_Instance->mCameras[section->mUnk10].fn_8011447C(action->mFadeIn, action->GetParamInt(6), param1,
                         param2, param3, param4, sFocusTypes[type].mUnk04, sFocusTypes[type].mUnk00);
         } else {
-            fn_80114468(&Manager::s_Instance->mCameras[section->mUnk10]);
+            Manager::s_Instance->mCameras[section->mUnk10].fn_80114468();
         }
     }
     return 0;
@@ -152,13 +152,13 @@ int ActionCameraInertia::vfunc1(Action* action, int mode) {
         Section* section = action->fn_805381A4();
         float param0 = action->GetParamFloat(0);
         float param1 = action->GetParamFloat(1);
-        fn_80112974(&Manager::s_Instance->mCameras[section->mUnk10], param0, param1, 1);
+        Manager::s_Instance->mCameras[section->mUnk10].fn_80112974(param0, param1, 1);
         break;
     }
     case MODE_END:
     case MODE_STOP: {
         Section* section = action->fn_805381A4();
-        fn_80112974(&Manager::s_Instance->mCameras[section->mUnk10], 1.0f, 1.0f, 0);
+        Manager::s_Instance->mCameras[section->mUnk10].fn_80112974(1.0f, 1.0f, 0);
         break;
     }
     }

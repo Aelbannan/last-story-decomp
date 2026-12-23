@@ -19,6 +19,8 @@ struct MotionSetRefHolder {
 } // namespace atn
 
 extern "C" void fn_80470528(atn::MotionSetRefHolder* holder);
+// 0x80470364: shares the pack file, reads it if nobody has it yet. The meaning of the three numbers is unknown.
+extern "C" void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b, int c);
 
 namespace atn {
 

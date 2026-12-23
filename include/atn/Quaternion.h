@@ -47,6 +47,19 @@ public:
     float w;  // +0x0C
 };
 
+// The next two are inlined in 0x801151A4; the names are descriptive. The product turns by a first and then by b.
+inline Quaternion operator*(const Quaternion& a, const Quaternion& b) {
+    Quaternion result;
+    PSQUATMultiply((const ::Quaternion*)&b, (const ::Quaternion*)&a, (::Quaternion*)&result);
+    return result;
+}
+
+inline Quaternion RotQuaternion(const Vector3& axis, float angle) {
+    Quaternion result;
+    C_QUATRotAxisRad((::Quaternion*)&result, (const Vec*)&axis, angle);
+    return result;
+}
+
 // Rotation around x (inlined at 0x805687C4). The name is descriptive.
 inline Quaternion RotQuaternionX(float angle) {
     Quaternion result;

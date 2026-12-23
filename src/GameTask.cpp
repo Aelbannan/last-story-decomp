@@ -137,7 +137,6 @@ extern const atn::Vector3 lbl_807C6B90;
 // Functions of other files that are not decompiled yet.
 extern "C" {
 int fn_80116E7C(Event::Camera* camera);
-int fn_80123C7C(ConfigKeyInput* input, int button);
 void fn_80239C14(atn::EffectManager* manager);
 void fn_8023A5A8(atn::EffectManager* manager, int a);
 void fn_8023AE34(atn::EffectManager* manager, int a, int b, int c);
@@ -249,7 +248,6 @@ extern int lbl_8087F438;  // the time of the start is stored
 extern GameSaveData* lbl_8087F460;  // save data for the next GameTask
 extern int lbl_8087F470;
 extern BattleResult* lbl_8087F040;
-extern MenuSaveTask* lbl_8087F068;
 extern GameOverTask* lbl_8087F440;
 extern GameSoundControl* lbl_8087F480;
 extern HomeButtonMenu* lbl_8087F4E8;
@@ -1653,7 +1651,7 @@ void GameTask::LoopExecute() {
         }
         break;
     case 8: {
-        if (!fn_80116E7C(&Event::Manager::s_Instance->mCameras[Event::Manager::s_Instance->mActiveCamera])) {
+        if (!Event::Manager::s_Instance->mCameras[Event::Manager::s_Instance->mActiveCamera].IsProcessing()) {
             fn_8036CFA4();
         }
         SetConfig* config = SetConfig::instance_;
@@ -1680,7 +1678,7 @@ void GameTask::LoopExecute() {
                 if (mUnk565C != 0 || Config::instance_->mUnk48C.fn_801231D0(39) != 0) {
                     Event::Manager::s_Instance->fn_8047F994(0, 0);
                     mUnk565C = 0;
-                } else if (fn_80123C7C(&Config::instance_->mUnk48C, 39) != 0) {
+                } else if (Config::instance_->mUnk48C.fn_80123C7C(39) != 0) {
                     Event::Manager::s_Instance->fn_8047F994(1, 0);
                 } else if (keyboard != 0 && keyboard->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
                     Event::Manager::s_Instance->fn_8047F91C();
@@ -1693,7 +1691,7 @@ void GameTask::LoopExecute() {
             }
         } else if (Config::instance_->mUnk48C.fn_801231D0(39) != 0) {
             mUnk565C = 1;
-        } else if (fn_80123C7C(&Config::instance_->mUnk48C, 39) != 0) {
+        } else if (Config::instance_->mUnk48C.fn_80123C7C(39) != 0) {
             mUnk565C = 0;
         }
         if (Event::Manager::s_Instance != 0) {
@@ -2746,8 +2744,8 @@ void GameTask::fn_8036E92C(int a) {
 // 0x8036E964
 void GameTask::fn_8036E964() {
     fn_8036EE0C();
-    if (lbl_8087F068 != 0) {
-        lbl_8087F068->DeleteTask();
+    if (MenuSaveTask::instance_ != 0) {
+        MenuSaveTask::instance_->DeleteTask();
     }
 }
 

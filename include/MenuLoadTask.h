@@ -15,6 +15,8 @@ public:
     virtual ~MenuLoadTask();  // slot 0, 0x80117A48
 
     static MenuLoadTask* SetTask(atn::Task* parent, GameLoadTask* loadTask, GameLoadBackground* background);  // 0x80117914
+
+    static MenuLoadTask* instance_;  // 0x8087F06C, name from LastWorld_tools.rso
 };
 
 #endif  // MENULOADTASK_H

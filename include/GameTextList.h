@@ -13,6 +13,8 @@ public:
 
     // Inlined at every use.
     const wchar_t* GetText(int index) const { return HasText(index) ? mTexts[index].GetText() : lbl_808813D0; }
+    // Inlined in 0x8011A454, where the text is read once; the name is descriptive.
+    const wchar_t* GetTextOnce(int index) const { return mTexts[index].c_str(); }
     // Inlined in GetText, where the text is read twice (0x803E3468, 0x80598534); the name is descriptive.
     bool HasText(int index) const { return mTexts[index].GetText() != 0; }
     static GameTextList* GetInstance();  // 0x803D70A0, weak; the name is descriptive

@@ -64,9 +64,6 @@ extern PopupTask* lbl_8087F8A8;  // the instance (0x8054A6EC)
 extern "C" {
 extern BattleResult* lbl_8087F040;
 extern const SkillOption lbl_807C6B90;  // default options
-void fn_80122330(ConfigKeyInput* input, int a);
-int fn_801237F0(ConfigKeyInput* input, int button);
-int fn_80124B60(ConfigKeyInput* input);  // is a menu of the player open
 void fn_8037EF30(GameCamera* camera, int a, int b, float c);
 int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                 unsigned int flags, const SkillOption* option, int, int);
@@ -437,7 +434,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
     if (mCtrlMode == 5 && mUnk12A7_40 && Config::instance_->mUnk48C.fn_801240B4(21) != 0) {
         show = 0;
     }
-    fn_80122330(&Config::instance_->mUnk48C, show);
+    Config::instance_->mUnk48C.fn_80122330(show);
 
     Config* config = Config::instance_;
     GameCamera* camera = &task->mCamera;
@@ -585,7 +582,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                         fn_80153FA0();
                     }
                     if (!GetUnk12A7_40() && !IsHideShoot() && mUnk139C == 0 && fn_80153B44() != 0 &&
-                        fn_80124B60(&Config::instance_->mUnk48C) == 0 &&
+                        Config::instance_->mUnk48C.fn_80124B60() == 0 &&
                         GameTask::instance_->GetGlobalFlag(208) == 0) {
                         GameUI* ui = GameUI::instance_;
                         GameUI::Unk764 mark;
@@ -727,7 +724,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
         GameUI* ui = GameUI::instance_;
         if (ui->mUnk7C0.mUnk00 == 13 ||
             (ui->mUnk7C0.mUnk00 == -1 && !GetUnk12A7_40() && !IsHideShoot() && !GetUnk12A4_80() &&
-             fn_80124B60(&Config::instance_->mUnk48C) == 0)) {
+             Config::instance_->mUnk48C.fn_80124B60() == 0)) {
             if (GameTask::instance_ != 0 && GameUI::instance_ != 0) {
                 GameScene* scene = GameTask::instance_->mUnk10D8;
                 if (scene != 0 && scene->fn_803CCC4C() == 0 && scene->fn_803CC77C() > 0 && !mUnk12A7_08) {
@@ -760,10 +757,10 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
     } else if (mCtrlMode == 2) {
         done = true;
     }
-    if (fn_80124B60(&Config::instance_->mUnk48C) == 0) {
+    if (Config::instance_->mUnk48C.fn_80124B60() == 0) {
         GameUI::instance_->mUnk764 = help;
     }
-    if (fn_80124B60(&Config::instance_->mUnk48C) == 0 && (mCtrlMode == 1 || mCtrlMode == 6)) {
+    if (Config::instance_->mUnk48C.fn_80124B60() == 0 && (mCtrlMode == 1 || mCtrlMode == 6)) {
         if (mStatus.fn_8013A16C(0x80) || mStatus.fn_8013A16C(0x100) || (mStatus.fn_8013A16C(0x40) && mUnkF94 == 0) ||
             mStatus.fn_8013A16C(0x4000) || mStatus.fn_8013A16C(0x20000)) {
             GameUI::instance_->mUnk728 = 1;
@@ -1058,17 +1055,17 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
             if (Config::instance_->mUnk48C.fn_801240B4(18) == 0) {
                 fn_80155DAC(0);
             } else if (mCharaId == 700022 || mCharaId == 700023) {
-                if (fn_801237F0(&Config::instance_->mUnk48C, 23) != 0) {
+                if (Config::instance_->mUnk48C.fn_801237F0(23) != 0) {
                     fn_801E9ECC(lbl_8087F120, -1, 1);
                     atn::SE::Play(SE_NAMES[4], 1.0f, 0, -1);
-                } else if (fn_801237F0(&Config::instance_->mUnk48C, 24) != 0) {
+                } else if (Config::instance_->mUnk48C.fn_801237F0(24) != 0) {
                     fn_801E9ECC(lbl_8087F120, 1, 1);
                     atn::SE::Play(SE_NAMES[4], 1.0f, 0, -1);
-                } else if (fn_801237F0(&Config::instance_->mUnk48C, 26) != 0) {
+                } else if (Config::instance_->mUnk48C.fn_801237F0(26) != 0) {
                     fn_801E97DC(lbl_8087F120);
                     atn::SE::Play(SE_NAMES[4], 1.0f, 0, -1);
                 } else {
-                    fn_801237F0(&Config::instance_->mUnk48C, 27);
+                    Config::instance_->mUnk48C.fn_801237F0(27);
                 }
                 if (Config::instance_->mUnk48C.fn_801231D0(6) != 0 && mUnk640 <= 0 && mUnkFB0 <= 0) {
                     mUnk12AA_01 = 0;
@@ -1372,17 +1369,17 @@ void BattleCharaTask::fn_800E7650(GameTask* task, int, int) {
             fn_80155DAC(1);
         }
     }
-    if (fn_801237F0(&Config::instance_->mUnk48C, 23) != 0) {
+    if (Config::instance_->mUnk48C.fn_801237F0(23) != 0) {
         fn_801E9ECC(lbl_8087F120, -1, 1);
         atn::SE::Play(SE_NAMES[4], 1.0f, 0, -1);
-    } else if (fn_801237F0(&Config::instance_->mUnk48C, 24) != 0) {
+    } else if (Config::instance_->mUnk48C.fn_801237F0(24) != 0) {
         fn_801E9ECC(lbl_8087F120, 1, 1);
         atn::SE::Play(SE_NAMES[4], 1.0f, 0, -1);
-    } else if (fn_801237F0(&Config::instance_->mUnk48C, 26) != 0) {
+    } else if (Config::instance_->mUnk48C.fn_801237F0(26) != 0) {
         fn_801E97DC(lbl_8087F120);
         atn::SE::Play(SE_NAMES[4], 1.0f, 0, -1);
     } else {
-        fn_801237F0(&Config::instance_->mUnk48C, 27);
+        Config::instance_->mUnk48C.fn_801237F0(27);
     }
     if (Config::instance_->mUnk48C.fn_801231D0(6) != 0 && (!mUnk12A4_80 || mUnkC48 != 0) && mUnk640 <= 0 &&
         mUnkFB0 <= 0) {

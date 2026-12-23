@@ -75,6 +75,8 @@ public:
     float GetRandomPitch() const { return 1.0f + (mUnk34CC * ((rand() % 1001) / 1000.0f) - 0.5f * mUnk34CC); }
 
     static SoundManager* GetInstance() { return instance_; }  // weak at 0x80116E64
+    // Weak at 0x80116E74.
+    void fn_80116E74(const Vector3& position, const Vector3& rotation) { mListener.fn_800C7F08(position, rotation); }
 
     static SoundManager* instance_;  // 0x8087EFE8
 

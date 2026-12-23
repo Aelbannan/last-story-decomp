@@ -32,7 +32,6 @@ class PopupTask;
 struct SkillOption;
 
 extern "C" {
-int fn_8012476C(ConfigKeyInput* input, int action);
 const atn::EfpFile* fn_800EFBC4(int id);
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                  unsigned int flags, const SkillOption* option, int a, int b);
@@ -104,7 +103,7 @@ int ControlStickByQuark::VFunc01() {
         } else {
             if (mOwner->mType == 0) {
                 GameUI::instance_->mUnk728 = 1;
-                if (fn_8012476C(&Config::instance_->mUnk48C, 0x22) != 0) {
+                if (Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
                     mUnk10--;
                     if (mUnk10 <= 0) {
                         mUnk0C = true;
@@ -958,7 +957,7 @@ int ControlThrown::VFunc01() {
         case 1:
             if (mOwner->mType == 0 && mUnk28 > 0 && mUnk20 > 30) {
                 GameUI::instance_->mUnk728 = 1;
-                if (fn_8012476C(&Config::instance_->mUnk48C, 0x22) != 0) {
+                if (Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
                     mUnk28--;
                 }
                 if (mUnk28 <= 0) {
@@ -1225,7 +1224,7 @@ int ControlThreadCatch::VFunc01() {
     } else if (mUnk08 == 1) {
         if (mOwner->mType == 0) {
             GameUI::instance_->mUnk728 = 1;
-            if (fn_8012476C(&Config::instance_->mUnk48C, 0x22) != 0) {
+            if (Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
                 mUnk1C -= 5;
             }
         }
@@ -1334,7 +1333,7 @@ int ControlBoundShade::VFunc01() {
         }
         if (mOwner->mType == 0) {
             GameUI::instance_->mUnk728 = 1;
-            if (fn_8012476C(&Config::instance_->mUnk48C, 0x22) != 0) {
+            if (Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
                 mUnk14--;
             }
             if (mUnk14 <= 0) {
@@ -1421,7 +1420,7 @@ int ControlAbsorbedHP::VFunc01() {
         }
         if (mOwner->mType == 0) {
             GameUI::instance_->mUnk728 = 1;
-            if (fn_8012476C(&Config::instance_->mUnk48C, 0x22) != 0) {
+            if (Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
                 mUnk14--;
             }
         }

@@ -7,10 +7,20 @@
 #include "atn/Vector3.h"
 #include "atn/static_string.h"
 
-// Object inside Config that 0x8012476C, 0x801231D0 and 0x80124C6C read the controller from.
-// Its class name is unknown. sizeof 0x50 (constructor 0x801222D4).
+// Input of the player: turns an action of the game (0 to 0x35) into the button that the settings and the controller
+// give it. ConfigKeyInput.cpp. The class name is unknown, this one is descriptive. sizeof 0x50.
 struct ConfigKeyInput {
+    enum { ACTION_NUM = 0x36 };
+
     ConfigKeyInput();  // 0x801222D4
+    void fn_80122330(int isReset);        // 0x80122330: counts how long buttons are held, each frame
+    void fn_8012256C();                   // 0x8012256C: frees the locked actions whose button is no longer held
+    int fn_80122C70(int id) const;        // 0x80122C70: button (atn::Pad::Key) of an action, KEY_33 for none
+    int fn_801237F0(int id) const;        // 0x801237F0: button pressed or repeating
+    int fn_80123C7C(int id) const;        // 0x80123C7C: the same with atn::Pad::fn_800A5584
+    int fn_8012476C(int id) const;        // 0x8012476C: a stick is moved far, only for the action 0x22
+    int fn_80124B60() const;              // 0x80124B60: is a menu of the player open
+    void fn_80124BFC(int key, int lock);  // 0x80124BFC: locks the actions of a button
     // 0x801248DC: how far the stick is moved; the rotation that it points to is stored if the pointer is not null.
     float fn_801248DC(atn::Vector3* rotation) const;
     int fn_801231D0(int id) const;  // 0x801231D0: button pressed since this frame
@@ -18,13 +28,13 @@ struct ConfigKeyInput {
     void fn_80124BE4();  // 0x80124BE4: takes over a float of the RenderManager and clears mUnk10
     atn::Vector4 fn_80124C6C(int id) const;  // 0x80124C6C: place of a button in the texture, depends on the controller
 
-    int mUnk00;                   // +0x00
-    int mUnk04;                   // +0x04
-    int mUnk08;                   // +0x08
-    float mUnk0C;                 // +0x0C
+    int mUnk00;                   // +0x00, frames that the button of the action 0x11 is held
+    int mUnk04;                   // +0x04, frames that the button of the action 8 is held
+    int mUnk08;                   // +0x08, frames that the button of the action 3 is held
+    float mUnk0C;                 // +0x0C, direction of the camera that the stick is relative to
     int mUnk10;                   // +0x10
-    unsigned char mUnk14[0x36];   // +0x14, cleared by the constructor
-    int mUnk4C;                   // +0x4C
+    unsigned char mUnk14[ACTION_NUM];  // +0x14, the action is locked until its button is let go
+    int mUnk4C;                   // +0x4C, frames that the button of the action 7 is held
 };
 
 // Game settings and debug switches. sizeof 0x1144 (allocated by 0x80185AD4).

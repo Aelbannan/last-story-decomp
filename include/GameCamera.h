@@ -268,6 +268,7 @@ public:
     }
 
     // Inlined where enemies start a special attack (0x802620A4); the name is descriptive.
+    const Param& fn_80122558() const { return mDefaultParam; }  // 0x80122558, weak
     void StartParamChange(const Param& param, float step) {
         ParamChangeSet& set = mUnk46C;
         if (set.mState != 4) {

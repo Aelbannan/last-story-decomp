@@ -27,6 +27,10 @@ public:
     virtual void LoopExecute();  // slot 2, 0x803B2A68
     virtual void Draw();         // slot 3, 0x803B30D8
 
+    void fn_803B2FBC(int slot);  // 0x803B2FBC: makes the GameSaveData from the file that has been read
+    void fn_803B3270(int slot);  // 0x803B3270: reads the file of a slot
+    void fn_803B3310(int slot);  // 0x803B3310: deletes a slot
+
     int mUnkD68;                      // +0xD68, 0x803B28E8
     Option mUnkD6C;                   // +0xD6C, copied from the constructor argument
     bool mUnkDB0;                     // +0xDB0, 0x803B2930

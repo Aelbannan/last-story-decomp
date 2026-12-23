@@ -120,6 +120,10 @@ public:
         z = function(z);
     }
 
+    // Inlined in the loop of 0x801146A4; the operators are descriptive.
+    float& operator[](int index) { return (&x)[index]; }
+    const float& operator[](int index) const { return (&x)[index]; }
+
     float fn_801C3910() const;                  // 0x801C3910: length without y; the body is in atn/MatrixUtil.h
     Vector3 fn_8010F6FC(const Matrix3x4& matrix) const;  // 0x8010F6FC: transformed as a point
     void fn_80011410(const Matrix3x4& matrix);  // 0x80011410: transforms in place as a point (PSMTXMultVec)

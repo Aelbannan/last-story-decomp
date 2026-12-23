@@ -17,7 +17,6 @@ Event::Section* fn_8053B82C(Event::Cut* cut, int type);          // adds a secti
 Event::Channel* fn_8053C78C(Event::Section* section);            // adds a channel
 Event::Action* fn_8053A514(Event::Channel* channel, int index);  // adds an action
 void fn_805393FC(Event::Action* action, const Event::Action::ForcePoint* point);
-void fn_80548760(Event::Path* path);  // makes the curve from the points
 unsigned int fn_80575F10(Event::Sequence* sequence);  // size of the file
 const char* fn_80575F70(Event::Sequence* sequence);   // data of the file
 void fn_80575FD0(Event::Sequence* sequence);          // frees the file
@@ -505,7 +504,7 @@ static int fn_8057B0D8(unsigned int id, unsigned int size, const char* data, Seq
     point.mPosition.z = chunk.mPosition[2];
     point.mUnk0C = chunk.mUnk0C;
     path->mPoints.push_back(point);
-    fn_80548760(path);
+    path->fn_80548760();
     return sizeof(chunk);
 }
 

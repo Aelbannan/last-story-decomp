@@ -1004,8 +1004,8 @@ int ActionCameraChange::vfunc0(Action* action) {
                 if (number != 0) {
                     Camera* camera = &Manager::s_Instance->mCameras[number - 1];
                     const atn::ColliBase* ignored = 0;
-                    if (camera->mActor != 0) {
-                        ignored = camera->mActor->fn_8001260C();
+                    if (camera->mTargetPlace.mActor != 0) {
+                        ignored = camera->mTargetPlace.mActor->fn_8001260C();
                     }
                     atn::Vector3 hit;
                     int hitFront = lbl_8087EE98->fn_8004ECC0(&hit, camera->mPosition, camera->mTarget, 0, ignored, 0);

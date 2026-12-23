@@ -69,7 +69,6 @@ struct HomeButtonMenuHandle {
 };
 extern "C" HomeButtonMenuHandle* lbl_8087F9A0;
 
-extern MenuLoadTask* lbl_8087F06C;    // set by MenuLoadTask
 extern GameSaveBanner* lbl_8087F470;  // set by GameSaveBanner
 
 // Functions that are not decompiled yet. Methods get the object as first argument.
@@ -570,7 +569,7 @@ void NewTitleTask::fn_80533BE0(int state) {
             mUnk2B8 = 0;
             break;
         case STATE_LOAD:
-            if (lbl_8087F06C == 0) {
+            if (MenuLoadTask::instance_ == 0) {
                 MenuLoadTask::SetTask(this, mUnk6E4, mUnk6E0);
             }
             break;
@@ -972,12 +971,12 @@ void NewTitleTask::LoopExecute() {
             }
             break;
         case STATE_LOAD:
-            if (lbl_8087F06C != 0) {
-                if (lbl_8087F06C->mUnk13C == 7) {
-                    lbl_8087F06C->DeleteTask();
+            if (MenuLoadTask::instance_ != 0) {
+                if (MenuLoadTask::instance_->mUnk13C == 7) {
+                    MenuLoadTask::instance_->DeleteTask();
                     fn_80533BE0(STATE_MENU);
-                } else if (lbl_8087F06C->mUnk13C == 8) {
-                    lbl_8087F06C->DeleteTask();
+                } else if (MenuLoadTask::instance_->mUnk13C == 8) {
+                    MenuLoadTask::instance_->DeleteTask();
                     mUnk6E8 = GameSaveBackground::SetTask(this);
                     GameSaveBanner::SetTask(this, mUnk6E8);
                     fn_80533BE0(STATE_WAIT_BANNER);

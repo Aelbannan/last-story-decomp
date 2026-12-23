@@ -37,8 +37,8 @@ public:
     OSCalendarTime mTime;        // +0x08
     GameSaveData::MapNo mMapNo;  // +0x30
     MemberList mMembers;         // +0x38
-    int mUnk70;                  // +0x70, GameTask::mUnk5744
-    int mSceneNo;                // +0x74
+    int mUnk70;                  // +0x70, GameTask::mUnk5744: time played in frames, 30 a second (0x8011A29C)
+    int mSceneNo;                // +0x74, the act is this / 100000 (0x80119FD4)
     int mUnk78;                  // +0x78, global flag 283
     int mUnk7C;                  // +0x7C, global flag 285
     int mUnk80;                  // +0x80, Config::mUnk194 was set
@@ -55,6 +55,8 @@ public:
 
     // 0x803B83A4: path of the save file and the offset of a slot in it. The name is from LastWorld_tools.rso.
     static void GetSaveFilename(char* name, int& offset, int slot);
+    void fn_803B8758(int slot);  // 0x803B8758: starts to read the header of a slot, or of all with -1
+    int fn_803B87A8();           // 0x803B87A8: reads the headers, 0 when it is finished
 
     int mUnk48;                      // +0x48, cleared by the constructor
     GameSaveDataHeader mUnk4C[17];   // +0x4C, constructed at 0x803B8300

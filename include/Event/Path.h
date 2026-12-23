@@ -19,9 +19,14 @@ class Path : public CommonData {
 public:
     Path(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), mUnk18(1) {}
 
-    virtual int check() const;
-    virtual void release();
-    virtual void load();
+    // Weak: they follow the vtable at the end of Camera.cpp, the first file that has a Path (0x80116EA8).
+    virtual int check() const { return 1; }
+    virtual void release() {}
+    virtual void load() {}
+
+    void fn_80547EA4(Point* point);              // 0x80547EA4: removes a point
+    atn::Vector3 fn_80548570(float rate) const;  // 0x80548570: place on the way
+    void fn_80548760();                          // 0x80548760: makes the curve from the points
 
     void SetUnk1C(const char* text) { mUnk1C = text; }  // inlined at 0x8057B03C
 

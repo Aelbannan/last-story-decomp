@@ -21,7 +21,6 @@
 
 extern "C" {
 float fn_80040588(const float* values, const CharaStatus* status, int a);
-int fn_8012476C(ConfigKeyInput* input, int action);
 }
 
 // Random bonus of the level of an enemy: limit of the percentage and bonus. The name is descriptive.
@@ -704,7 +703,7 @@ void CharaStatus::fn_8012E540() {
         if (fn_8013A16C(bit) && mUnk24C[i] > 0) {
             mUnk24C[i]--;
             if (mOwner != 0 && mOwner->mType == 0) {
-                if (fn_8012476C(&Config::instance_->mUnk48C, 0x22) && (bit & 0x80) == bit) {
+                if (Config::instance_->mUnk48C.fn_8012476C(0x22) && (bit & 0x80) == bit) {
                     mUnk24C[i] -= 4;
                 }
                 mUnk24C[i] = MAX(mUnk24C[i], 0);

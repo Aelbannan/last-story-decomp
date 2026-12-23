@@ -278,7 +278,7 @@ void Sequence::fn_8053E8D4() {
             atn::RenderConfig::instance_->SetColorMatrix(matrix);
         }
         for (int i = 0; i < 4; i++) {
-            fn_80112784(&Manager::s_Instance->mCameras[i]);
+            Manager::s_Instance->mCameras[i].fn_80112784();
             if (mUnk98Bit27 == 1) {
                 Camera& camera = Manager::s_Instance->mCameras[i];
                 camera.mAngleOfView = camera.mUnk1FC = atn::math::DegreeToRadian(30.0f);
@@ -313,7 +313,7 @@ void Sequence::fn_8053ED50() {
             Manager::s_Instance->fn_80483714(GetUnk98Bit24(), GetUnk98Bit16());
         }
         for (int i = 0; i < 4; i++) {
-            fn_80112784(&Manager::s_Instance->mCameras[i]);
+            Manager::s_Instance->mCameras[i].fn_80112784();
         }
         Manager::s_Instance->fn_8047F994(1, 0);
         Manager::s_Instance->fn_804817D4();

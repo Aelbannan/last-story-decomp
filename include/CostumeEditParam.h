@@ -40,7 +40,7 @@ struct CostumeEditParam {
 class CostumeEditParamSet {
 public:
     CostumeEditParamSet();   // 0x803BB3C0
-    ~CostumeEditParamSet();  // 0x80119ECC
+    ~CostumeEditParamSet() {}  // 0x80119ECC, weak
 
     int mUnk000;              // +0x000, -1
     int mUnk004;              // +0x004, -1

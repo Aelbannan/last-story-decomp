@@ -33,6 +33,7 @@
 #include "MapManager.h"
 #include "MapPartsLocatorSet.h"
 #include "MapTask.h"
+#include "MenuSaveTask.h"
 #include "MiniMapTask.h"
 #include "NpcManager.h"
 #include "PlayerManager.h"
@@ -118,8 +119,6 @@ TeamAI* fn_805B4D94(TeamAIManager* manager, int a, int teamId);
 std::string fn_80393BEC(const int& value);  // boost::lexical_cast<std::string>
 extern "C" TacView* lbl_8087F9F8;               // instance pointer
 extern "C" BattleResult* lbl_8087F040;          // instance pointer
-extern "C" int lbl_8087F068;                    // not 0 while a character is selected (0x803AB280)
-extern "C" int lbl_8087D990;                    // -1 if no character has been selected (0x803AB28C)
 extern const SkillOption lbl_807C6B90;  // default options of 0x8003EA3C
 
 namespace {
@@ -6167,7 +6166,7 @@ void GameEventScript::fn_803AB1F4(ExecResult& result, const gs::ScriptCommand* c
 void GameEventScript::fn_803AB26C(ExecResult& result, const gs::ScriptCommand* command) {
     const Com109* com = static_cast<const Com109*>(command);
     int wait = 1;
-    if (lbl_8087F068 == 0) {
+    if (MenuSaveTask::instance_ == 0) {
         if (lbl_8087D990 >= 0) {
             fn_8039BF04(com->mFlagType, com->mFlagIndex, OPERATOR_SET, 0, 1);
         } else {

@@ -3,6 +3,7 @@
 #define EVENT_MANAGER_H
 
 #include "Event/Actor.h"
+#include "Event/Camera.h"
 #include "Event/DebugInfo.h"
 #include "Unk800C16C0.h"
 #include "Event/Path.h"
@@ -46,29 +47,6 @@ namespace Event {
 class Action;
 class Cut;
 class Sequence;
-
-// sizeof 0x65C. Event::Camera is a class of the RSO; that it is this one is inferred. The constructor calls the one of
-// atn::Camera on the object itself.
-class Camera : public atn::Camera {
-public:
-    Camera();   // 0x80112254
-
-    void fn_801162A4(int active);  // 0x801162A4: updates it
-
-    int mUnk1F4;                   // +0x1F4
-    int mUnk1F8;                   // +0x1F8
-    float mUnk1FC;                 // +0x1FC: set together with mAngleOfView
-    unsigned char mUnk200[0x40];   // +0x200
-    Actor* mActor;                 // +0x240
-    unsigned char mUnk244[0x58];   // +0x244
-    Path mUnk29C;                  // +0x29C
-    Path mUnk320;                  // +0x320
-    unsigned char mUnk3A4[0xA0];   // +0x3A4
-    atn::Camera mUnk444;           // +0x444: the camera of the game when the event starts (0x803A11D8)
-    float mUnk638;                 // +0x638: 0
-    float mUnk63C;                 // +0x63C: 30
-    unsigned char mUnk640[0x1C];   // +0x640
-};
 
 // The folder AutoLightFix of the debug menu.
 struct AutoLightFix {
@@ -269,6 +247,7 @@ public:
 
     static Manager* GetInstance() { return s_Instance; }  // weak at 0x8000DB1C
     Sequence* fn_80112F54() const { return mSequence; }   // weak at 0x80112F54
+    int fn_801130F4() const { return mSkip; }             // weak at 0x801130F4
     std::string fn_80222A38() const { return mUnk1E7C; }  // weak at 0x80222A38
 
     static Manager* s_Instance;  // 0x8087F540

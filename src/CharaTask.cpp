@@ -162,7 +162,6 @@ int fn_8004D314(atn::ColliList* list, atn::Vector3* hit, const atn::Vector3& sta
 extern const SkillOption lbl_807C6B90;  // default options
 float fn_801279E8(const CharaPointMove* move);                              // distance to the destination
 int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk* node);
-int fn_8012476C(ConfigKeyInput* input, int key);
 void fn_8007A7BC(atn::LipSyncControl* control, atn::ModelBase* model);
 void fn_8012111C(CharaMotionCommand* command);
 bool fn_802185FC(const char* name);
@@ -4692,7 +4691,7 @@ void CharaTask::fn_8014C540() {
         }
         if (mUnkF84 > 0) {
             mUnkF84--;
-            if (fn_8012476C(&Config::instance_->mUnk48C, 34)) {
+            if (Config::instance_->mUnk48C.fn_8012476C(34)) {
                 mUnkF84 -= 10;
             }
             if (mUnkF84 <= 0) {

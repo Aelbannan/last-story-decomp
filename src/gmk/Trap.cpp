@@ -7,8 +7,6 @@
 #include "atn/StringUtil.h"
 #include "db/MapTable.h"
 
-extern "C" int fn_8012476C(ConfigKeyInput* input, int action);
-
 namespace gmk {
 
 Trap* Trap::SetTask(atn::Task* parent, const gs::GimmickPoint* point) {
@@ -94,7 +92,7 @@ void Trap::LoopExecute() {
         if (GetCurrentModel() != 0) {
             fn_803ED5D0(GetCurrentModel());
         }
-        if (fn_8012476C(&Config::instance_->mUnk48C, 0x22) != 0) {
+        if (Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
             mTimer--;
         }
         if (mPlayer != 0 && (mPlayer->mStatus.mUnk0C & 0x20) == 0x20) {
