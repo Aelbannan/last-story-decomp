@@ -16,6 +16,7 @@ public:
 
     atn::MindowsFolder* GetFolder() { return mUnk58; }  // inlined at 0x803C0820; the name is descriptive
 
+    static NpcManager* GetInstance() { return instance_; }  // 0x8052C658, name descriptive
     static NpcManager* instance_;  // 0x8087F890
 
 private:

@@ -29,10 +29,11 @@ public:
     virtual void LoopExecute();
     virtual void Draw();
     void DrawSub();
-    int Start();
+    int Start(int arg);  // the argument is not used; 0x80521E84 passes 1
     D2A_TaskInstanceBase<32, 8>* GetModel();
     // Inlined in 0x8051D868; the names are descriptive.
     void SetVisible(int visible) { mWord104.bits.mVisible = visible; }
+    bool IsLoading() const { return mWord104.bits.mState == 1; }  // inlined in 0x80517660
     const Matrix3x4& GetMatrix() const { return mMtx; }
 
 private:

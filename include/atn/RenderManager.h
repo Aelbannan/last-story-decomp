@@ -28,6 +28,8 @@ public:
 
     void SetCamera(const Camera& camera) { mCamera = camera; }  // inlined at 0x80301B58; the name is descriptive
     const Camera& GetCamera() const { return mCamera; }        // 0x800F7258, the name is descriptive
+    void fn_8052C6C4() { mUnk554 = 1; }  // 0x8052C6C4
+    void SetUnk558(const Camera& camera) { mUnk558 = camera; }  // 0x8052C6D0; the name is descriptive
     Scene* fn_800C16B4() const;  // 0x800C16B4: returns the main scene (lbl_8087EFB8)
     void fn_800BDB40(Scene* scene);  // 0x800BDB40: sets mScene, null for the main scene
 
@@ -51,7 +53,8 @@ public:
     SceneCallback mSceneCallback;  // +0x300
     MapManager* mUnk314;           // +0x314: second argument for mSceneCallback
     Camera mUnk318;                // +0x318: LayerShadow copies its second camera here
-    unsigned char mUnk50C[0x4C];   // +0x50C: unknown
+    unsigned char mUnk50C[0x48];   // +0x50C: unknown
+    int mUnk554;                   // +0x554: mUnk558 is used, 1 while the camp menu is open
     Camera mUnk558;                // +0x558
     unsigned char mUnk74C[0x208];  // +0x74C: unknown
     int mUnk954;                   // +0x954: cleared after the 3D and the depth layer

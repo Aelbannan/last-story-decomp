@@ -59,6 +59,7 @@ public:
     // Inlined in 0x8051D868 and 0x80521D48; the names are descriptive.
     void SetVariableFloat(const char* name, float value) { mData.mVars.SetVariableFloat(name, value); }
     d2a::VarManager& GetVars() { return mData.mVars; }
+    void SetVariableString(const char* name, const wchar_t* text) { mData.mVars.SetVariableString(name, text); }
     void SetVariableInt(const char* name, int value) { mData.mVars.SetVariableInt(name, value); }
     D2ARect GetRect(const char* name) { return fn_801F4E8C(atn::crc32(name)); }
     void SetFlag4() { mFlags |= 4; }

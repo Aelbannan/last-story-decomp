@@ -15,6 +15,8 @@ struct PostFxManagerGroup {
 
 class PostFxManager : public Task {
 public:
+    static PostFxManager* GetInstance();
+
     virtual ~PostFxManager();
     virtual bool Query();
     virtual void LoopExecute();
@@ -39,5 +41,12 @@ public:
 }  // namespace atn
 
 extern atn::PostFxManager* lbl_8087EF8C;  // set by 0x800A8FF0, the original name is unknown
+
+namespace atn {
+
+// Weak function at 0x804ABF20; the name is descriptive.
+inline PostFxManager* PostFxManager::GetInstance() { return lbl_8087EF8C; }
+
+}  // namespace atn
 
 #endif  // ATN_POSTFXMANAGER_H

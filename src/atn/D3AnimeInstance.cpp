@@ -32,7 +32,7 @@ int D3AnimeInstance::CheckState() {
     return result;
 }
 
-int D3AnimeInstance::Start() {
+int D3AnimeInstance::Start(int) {
     mWord104.bits.mState = 1;
     mModel = D2A_TaskInstanceBase<32, 8>::SetTask(this, mName);
     mModel->mVisible = 0;

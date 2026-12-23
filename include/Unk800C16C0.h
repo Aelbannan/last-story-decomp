@@ -26,9 +26,7 @@ public:
     float mUnk1C;               // +0x1C, angle in degrees, kept from -180 to 180
     float mUnk20;               // +0x20, added to mUnk1C every frame
     atn::Vector3 mUnk24;        // +0x24
-    float mUnk30;               // +0x30
-    float mUnk34;               // +0x34
-    float mUnk38;               // +0x38
+    atn::Vector3 mUnk30;        // +0x30, copied as a vector by 0x8052F890
     atn::SimpleArray<atn::Texture> mUnk3C;  // +0x3C, textures
     int mUnk44;                 // +0x44, texture shown now
     int mUnk48;                 // +0x48, frames for one texture, 0 to keep the first

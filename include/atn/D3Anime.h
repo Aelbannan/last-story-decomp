@@ -33,6 +33,7 @@ public:
     D2A_Task* GetModel();
     // Inlined in 0x8051D868; the names are descriptive.
     void SetVisible(int visible) { mWord104.bits.mVisible = visible; }
+    bool IsLoading() const { return mWord104.bits.mState == 1; }  // inlined in 0x80517660
     const Matrix3x4& GetMatrix() const { return mMtx; }
 
 private:

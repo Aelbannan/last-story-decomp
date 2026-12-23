@@ -1041,12 +1041,12 @@ void Manager::fn_804816F4() {
         mUnk1A80->SetTimerStep(1.0f);
         mUnk1A80->MeltTask();
         atn::RenderConfig::Unk374 param;
-        param.mUnk00 = 1;
+        param.mEnabled = 1;
         param.mUnk04 = atn::RenderConfig::instance_->mUnk374.mUnk04;
-        param.mUnk08.Set(0.7f, 0.9f, 0.95f, 1.0f);
-        param.mUnk18 = 0.0f;
-        param.mUnk1C = -2.0f;
-        param.mUnk20 = 0.05f;
+        param.mColor.Set(0.7f, 0.9f, 0.95f, 1.0f);
+        param.mAngle = 0.0f;
+        param.mScale = -2.0f;
+        param.mZoom = 0.05f;
         atn::RenderConfig::instance_->SetUnk374(param);
     }
 }
@@ -1068,7 +1068,7 @@ void Manager::fn_80481800(int value) {
 void Manager::fn_80481818() {
     if (mUnk1A88 == 1) {
         atn::RenderConfig::Unk374 param = atn::RenderConfig::instance_->GetUnk374();
-        if (param.mUnk00 == 0) {
+        if (param.mEnabled == 0) {
             mUnk1A88 = 0;
             return;
         }
@@ -1097,11 +1097,11 @@ void Manager::fn_80481A20() {
     if (mUnk1A88 == 2) {
         float time = mSequence->mUnk198 - mUnk1A84;
         atn::RenderConfig::Unk374 param = atn::RenderConfig::instance_->GetUnk374();
-        if (param.mUnk00 == 0) {
+        if (param.mEnabled == 0) {
             mUnk1A88 = 0;
             return;
         }
-        param.mUnk20 = atn::Lerp(0.05f, -0.6f, MIN(MAX(time / 20.0f, 0.0f), 1.0f));
+        param.mZoom = atn::Lerp(0.05f, -0.6f, MIN(MAX(time / 20.0f, 0.0f), 1.0f));
         if (time >= 20.0f) {
             mUnk1A88 = 0;
         }
@@ -1602,7 +1602,7 @@ void Manager::LoopExecute() {
             } else {
                 mUnk2434 = MIN(1.0f, mUnk2434 + 0.1f);
                 const atn::Camera& camera = atn::RenderManager::GetInstance()->GetCamera();
-                atn::Vector3 front = camera.fn_80383728();
+                atn::Vector3 front = camera.GetDirection();
                 direction = mUnk1E94 - camera.GetPosition();
                 if (direction.IsZero()) {
                     direction.Set(0.0f, 0.0f, 1.0f);
@@ -2177,7 +2177,7 @@ float Manager::fn_8048B720(const MoveCurve& curve, float rate) {
         float step = 0.5f;
         atn::Vector3 point(0.0f, 0.0f, 0.0f);
         for (int i = 0; i < 10; i++) {
-            point = curve.mPoints->GetPointAt(rate);
+            point = curve.mPoints->GetPosition(rate);
             if (fabsf(result - point.x) < 0.001f) {
                 break;
             }
@@ -2453,7 +2453,7 @@ static void fn_8048F1DC(MapPartsArea::Area* area, void* data) {
     if (turn->mType == 1) {
         for (unsigned int i = 0; i < turn->mBackups->mUnk110.size(); i++) {
             if (area->mUnk24 == turn->mBackups->mUnk110[i].mArea) {
-                atn::Vector3 direction = fn_8047C1D8(turn->mCamera->fn_80383728(),
+                atn::Vector3 direction = fn_8047C1D8(turn->mCamera->GetDirection(),
                                                      turn->mBackups->mUnk110[i].mBackup.mLight.GetDirection(), turn->mRate);
                 area->mScene.GetLight(0)->SetDirection(direction);
                 break;
@@ -2495,7 +2495,7 @@ void Manager::fn_8048F9B0(const Cut* cut) {
         switch (mAutoLightFix.mType) {
         case 1: {
             Camera* camera = Manager::GetInstance()->fn_80484074();
-            atn::Vector3 direction = fn_8047C1D8(camera->fn_80383728(), mUnk1AB0.mUnk120.mLight.GetDirection(),
+            atn::Vector3 direction = fn_8047C1D8(camera->GetDirection(), mUnk1AB0.mUnk120.mLight.GetDirection(),
                                                  mAutoLightFix.mRatio);
             atn::RenderManager::GetInstance()->fn_804848C4()->SetDirection(direction);
             AreaLightTurn turn(camera, &mUnk1AB0, mAutoLightFix.mType, mAutoLightFix.mRatio);
@@ -2505,7 +2505,7 @@ void Manager::fn_8048F9B0(const Cut* cut) {
         case 2: {
             Camera* camera = Manager::GetInstance()->fn_80484074();
             unsigned int argb = (fn_804848D0().GetColor() * mAutoLightFix.mRatio).ToArgb();
-            fn_804862C4(camera->fn_80383728(), argb);
+            fn_804862C4(camera->GetDirection(), argb);
             break;
         }
         }

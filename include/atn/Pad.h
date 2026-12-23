@@ -29,7 +29,7 @@ public:
     };
 
     // The enumerators are named by value.
-    enum AnalogStick { ANALOG_STICK_0, ANALOG_STICK_1, ANALOG_STICK_2, ANALOG_STICK_3 };
+    enum AnalogStick { ANALOG_STICK_0, ANALOG_STICK_1, ANALOG_STICK_2, ANALOG_STICK_3, ANALOG_STICK_4 };
 
     int Press(Port port, Key key) const;   // 0x800A555C, down since this frame
     int Repeat(Port port, Key key) const;  // 0x800A55AC, down since this frame or repeating

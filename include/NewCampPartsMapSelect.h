@@ -250,7 +250,7 @@ public:
     atn::D2A_Task* mUnk1904;                   // +0x1904, /data/d2anime/map_name.d2a
     SelectMember* mUnk1908;                    // +0x1908, 0x8051C268
     int mUnk190C;                              // +0x190C, number of parts in +0x1910
-    LayoutPartArray mUnk1910;                  // +0x1910, the backgrounds
+    OwnedArray<LayoutPart> mUnk1910;           // +0x1910, the backgrounds
     Unk1914 mUnk1914[6];                       // +0x1914, elements of 0x14 bytes
     PartName* mUnk198C;                        // +0x198C, owned, names of the parts in mUnk50
     char* mUnk1990;                            // +0x1990, owned, buffers of NAME_SIZE for the two names

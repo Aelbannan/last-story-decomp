@@ -21,8 +21,35 @@ public:
     };
 
     const Unk40& GetUnk40() const { return mUnk40; }  // 0x801156D8
+
+    // Bits of Unk40::mUnk10. The names are unknown.
+    enum { FLAG_1 = 0x1, FLAG_2 = 0x2, FLAG_4 = 0x4, FLAG_8 = 0x8, FLAG_10 = 0x10 };
+
+    // Settings of the sound, copied as a whole in 0x80524F3C. The names are descriptive.
+    struct Sound {
+        int mMode;         // +0x00, 0 to 2, selects a mode of the SoundManager
+        float mVolume[3];  // +0x04, 0.0 to 1.0
+    };
+
     static SetConfig* GetInstance() { return instance_; }  // 0x801156C4, name descriptive
     static SetConfig* instance_;  // 0x8087F9C0
+
+    void fn_8057EF44();                    // 0x8057EF44: sets the default values
+    void SetSoundMode(int mode);           // 0x8057F158
+    void SetBrightness(int brightness);    // 0x8057F19C
+    void SetSound(const Sound& sound);     // 0x8057F1B8
+
+    // Inlined in 0x805251D0 and 0x8052549C; the names are descriptive.
+    int GetFlag(unsigned int flag) const { return (mUnk40.mUnk10 & flag) != 0; }
+    void SetFlag(unsigned int flag, int isOn) {
+        if (isOn) {
+            mUnk40.mUnk10 |= flag;
+        } else {
+            mUnk40.mUnk10 &= ~flag;
+        }
+    }
+
+    int GetUnk() const { return 0; }  // 0x8052C0EC, always 0 in this version; NewCampTask reads its texts again after a change
 
     unsigned char mPad00[0x8];
     int mUnk08;  // +0x08, selects the button shown for the view of the battlefield (0x8036C010)
@@ -30,20 +57,28 @@ public:
     int mUnk10;  // +0x10, the script asks for a save (0x803A3CA8)
     unsigned char mPad14[4];
     int mUnk18;  // +0x18, shows the lines of the hate (0x801055A8)
-    unsigned char mPad1C[4];
+    int mUnk1C;  // +0x1C, set to 1 when the right stick is moved in the camp menu (0x8052BD90)
     int mUnk20;  // +0x20, 0..2: button that ends a charge (0x801A37DC)
-    unsigned char mPad24[4];
+    int mUnk24;  // +0x24
     int mUnk28;  // +0x28, no protection from damage in mode 6, 5 (0x801533C8)
-    unsigned char mPad2C[0x14];
-    Unk40 mUnk40;  // +0x40
-    int mUnk58;  // +0x58, 1 to 3: which lines are shown (0x801055A8)
-    unsigned char mPad5C[4];
+    int mUnk2C;                  // +0x2C, first setting of the page "option_controller_b" (0x80521E84)
+    int mUnk30;                  // +0x30, swaps the commands 8 and 9 of the controller page (0x80522DDC)
+    int mUnk34;                  // +0x34, swaps the commands 6 and 7
+    unsigned char mUnk38[0x8];   // +0x38, cleared (0x8057EF44)
+    Unk40 mUnk40;                // +0x40
+    int mUnk58;                  // +0x58, 1 to 3: which lines are shown (0x801055A8)
+    int mUnk5C;                  // +0x5C, 0 or 1
     int mUnk60;  // +0x60, shows the numbers of the damage of the own side (0x80108C10)
     int mUnk64;  // +0x64, shows the numbers of the damage of the enemies (0x80108C10)
-    unsigned char mPad68[0x14];
-    int mUnk7C;  // +0x7C, shows the tutorials (0x80370914)
-    int mUnk80;  // +0x80, 2: an event can be skipped at once (0x8036AB18)
-    unsigned char mPad84[0x28];
+    unsigned char mUnk68[0x10];  // +0x68, cleared (0x8057EF44)
+    int mUnk78;                  // +0x78, 0 or 1
+    int mUnk7C;                  // +0x7C, 0 or 1: shows the tutorials (0x80370914)
+    int mUnk80;                  // +0x80, 0 to 2; 2: an event can be skipped at once (0x8036AB18)
+    int mUnk84;                  // +0x84, 0 or 1
+    unsigned char mUnk88[0xC];   // +0x88, cleared (0x8057EF44)
+    Sound mSound;                // +0x94
+    int mBrightness;             // +0xA4, -5 to 5 (0x8057F19C)
+    unsigned char mUnkA8[4];
 };
 
 #endif  // SETCONFIG_H

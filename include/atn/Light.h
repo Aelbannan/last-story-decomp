@@ -29,7 +29,7 @@ public:
     Vector3 mDirection;  // +0x14
     int mUnk20;          // +0x20
     float mUnk24;        // +0x24: the next three are not set by the constructor
-    float mUnk28;        // +0x28
+    float mUnk28;        // +0x28: copied one by one at 0x8052E984
     float mUnk2C;        // +0x2C
     float mUnk30;        // +0x30
     Color mColor;        // +0x34

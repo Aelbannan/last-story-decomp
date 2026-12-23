@@ -42,7 +42,6 @@ extern const SkillOption lbl_807C6B90;                             // default op
 Arms* fn_800457A4(int category, int number, int, CharaTask* owner, int);  // creates a weapon
 // Moves a sphere and finds what it touches.
 // Shows the numbers of a hit.
-Inventory* fn_801D80B4();                          // returns Inventory::instance_
 void fn_803E3384(GameUI* ui);                      // takes over the button help and clears it
 void fn_803E6850(GameUI* ui, const CharaTask* chara, int value, int max, int);  // draws a gauge
 void fn_8059C330(SkillEffectManager* manager, int);
@@ -585,7 +584,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
                 PlayerTask* player = PlayerManager::GetInstance()->fn_8000DCF4();
                 if (player != 0 && player->fn_80266FA4()[0] == mUnk1628 && mUnk1624 != 0) {
                     int itemId = fn_80206BE4(mUnk1624->fn_80266FAC());
-                    fn_801D80B4()->fn_804439FC(itemId, 1, 1, 0, 0, 1, 0);
+                    Inventory::GetInstance()->fn_804439FC(itemId, 1, 1, 0, 0, 1, 0);
                 }
             }
             mUnk163C = 1;

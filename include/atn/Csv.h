@@ -67,9 +67,17 @@ public:
 // GetNextCell 0x8005B710, NextLine 0x8005B8F8, SetTrimStr 0x8005B9AC.
 class CsvU : public CsvBase<wchar_t, ',', '\r', '"'> {
 public:
+    CsvU() { SetTrimStr(L" \t"); }  // inlined in 0x8052293C
     CsvU(const wchar_t* str, unsigned int len)
         : CsvBase<wchar_t, ',', '\r', '"'>(len != 0 ? str + 1 : str, len != 0 ? len - 1 : len) {
         SetTrimStr(L" \t");
+    }
+
+    // 0x8011BB90
+    virtual void SetData(const wchar_t* str, unsigned int len) {
+        mString = len != 0 ? str + 1 : str;
+        mLength = len != 0 ? len - 1 : len;
+        mPosition = 0;
     }
 };
 

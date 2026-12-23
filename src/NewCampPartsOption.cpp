@@ -1,0 +1,1258 @@
+#include "NewCampPartsOption.h"
+
+#include <float.h>
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+#include <wchar.h>
+
+#include <macros.h>
+
+#include "GameTask.h"
+#include "GameTextList.h"
+#include "MemoryTag.h"
+#include "MenuCommonTask.h"
+#include "NewCampTask.h"
+#include "SetConfig.h"
+#include "atn/Csv.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_TaskInstance.h"
+#include "atn/D3Anime.h"
+#include "atn/D3AnimeInstance.h"
+#include "atn/Font.h"
+#include "atn/MatrixUtil.h"
+#include "atn/MindowsFolder.h"
+#include "atn/Pad.h"
+#include "atn/SE.h"
+
+extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
+
+extern "C" {
+int wcsncmp(const wchar_t* s1, const wchar_t* s2, size_t n);  // not declared in wchar.h
+
+const wchar_t* fn_80116EB8(const MenuTextId* text);  // the text of a reference
+
+// Start an animation. The arguments are visible, first frame, loop and speed.
+void fn_805113EC(atn::D3Anime* anime, int visible, float timer, int loop, float step);
+void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step);
+void fn_805115D4(atn::D2A_Task* task, int visible, float timer, int loop, float step);
+
+void fn_804A3C24(MenuCommonTask* menu, const wchar_t* text, int arg);  // text of the help line
+// Shows the cursor at a place of a layout.
+void fn_804A53D4(MenuCommonTask* menu, atn::D2A_Task* task, const char* name, atn::D2ARect& rect, int arg4);
+void fn_804A5E40(MenuCommonTask* menu, int no, atn::Vector3 position, int arg3);  // shows the help of a button
+void fn_804A62C8(MenuCommonTask* menu, int message, int isYes);                   // opens a yes or no dialog
+}
+
+static const NewCampPartsBase::PartName sPartNames[NewCampPartsOption::PART_NUM] = {
+    {"option_board01_0001", "option_logo.d2a", false},
+    {"option_board03_0002", "", false},
+    {"option_board02_0002", "", true},
+    {"option_board02_0003", "", false},
+    {"option_board02_0004", "", true},
+    {"option_board02_0001", "", true},
+    {"option_board02_0005", "", true},
+};
+
+static const char* const sLocatorSetName = "option_board";
+
+// Does the part move with the pages.
+static const int sIsPagePart[NewCampPartsOption::PART_NUM] = {0, 0, 1, 1, 1, 1, 1};
+
+// Texts of one item, sizeof 0x18.
+struct ItemText {
+    MenuTextId mName;          // +0x00
+    MenuTextId mHelp;          // +0x08
+    int mNum;                  // +0x10, number of values
+    const MenuTextId* mNames;  // +0x14, names of the values, 0 for a bar
+};
+
+static const MenuTextId sOnOffNames[2] = {{0, 10013}, {0, 10012}};
+static const MenuTextId sCommandNames[2] = {{0, 10016}, {0, 10018}};
+static const MenuTextId sControllerNames[2] = {{0, 10019}, {0, 10020}};
+static const MenuTextId sSoundModeNames[3] = {{0, 10021}, {0, 10022}, {0, 10023}};
+static const MenuTextId sScreenNames0[4] = {{0, 10051}, {0, 10052}, {0, 10053}, {0, 10054}};
+static const MenuTextId sScreenNames6[3] = {{0, 10051}, {0, 10053}, {0, 10056}};
+static const MenuTextId sReverseNames[2] = {{0, 10057}, {0, 10058}};
+static const MenuTextId sGuardNames[2] = {{0, 10061}, {0, 10062}};
+static const MenuTextId sBrightnessNames[1] = {{0, 9000153}};
+
+static const ItemText sCommandTexts[1] = {
+    {{0, 10000}, {0, -1}, 1, sCommandNames},
+};
+static const ItemText sControllerTexts[2] = {
+    {{0, 10026}, {0, 1000002}, 2, sGuardNames},
+    {{0, 10001}, {0, 1000001}, 2, sControllerNames},
+};
+static const ItemText sController2Texts[6] = {
+    {{0, 10028}, {0, 1000003}, 11, 0},
+    {{0, 9000145}, {0, 9000148}, 11, 0},
+    {{0, 9000144}, {0, 9000147}, 11, 0},
+    {{0, 10063}, {0, 1000004}, 2, sOnOffNames},
+    {{0, 10059}, {0, 1000005}, 2, sReverseNames},
+    {{0, 10060}, {0, 1000006}, 2, sReverseNames},
+};
+static const ItemText sScreenTexts[8] = {
+    {{0, 10025}, {0, 1000014}, 4, sScreenNames0},
+    {{0, 10006}, {0, 1000015}, 2, sOnOffNames},
+    {{0, 10014}, {0, 1000017}, 2, sOnOffNames},
+    {{0, 10015}, {0, 1000016}, 2, sOnOffNames},
+    {{0, 10010}, {0, 1000018}, 2, sOnOffNames},
+    {{0, 10011}, {0, 1000019}, 2, sOnOffNames},
+    {{0, 10009}, {0, 1000020}, 3, sScreenNames6},
+    {{0, 10027}, {0, 1000021}, 2, sOnOffNames},
+};
+static const ItemText sSoundTexts[5] = {
+    {{0, 10003}, {0, 1000010}, 11, 0},
+    {{0, 10004}, {0, 1000011}, 11, 0},
+    {{0, 10005}, {0, 1000012}, 11, 0},
+    {{0, 10002}, {0, 1000013}, 3, sSoundModeNames},
+    {{0, 10065}, {0, 1000022}, 1, sBrightnessNames},
+};
+static const ItemText sCameraTexts[3] = {
+    {{0, 10029}, {0, 1000007}, 11, 0},
+    {{0, 10059}, {0, 1000008}, 2, sReverseNames},
+    {{0, 10060}, {0, 1000009}, 2, sReverseNames},
+};
+
+static const ItemText* const sItemTexts[NewCampPartsOption::PAGE_NUM] = {
+    sCommandTexts, sControllerTexts, sController2Texts, sCameraTexts, sScreenTexts, sSoundTexts,
+};
+
+// Help of the two settings of the command page.
+static const MenuTextId sCommandHelp[NewCampPartsOption::COMMAND_NUM] = {{0, 1000000}, {0, 1000023}};
+
+inline int NewCampPartsOption::Item::IsMoving() const {
+    if (mAnime != 0 && mAnime->GetModel() != 0 && !IsBar() &&
+        !(fabsf(mAnime->GetModel()->GetStep()) < FLT_EPSILON)) {
+        return 1;
+    }
+    return 0;
+}
+
+inline void NewCampPartsOption::Page::StartLoad(int arg) {
+    mAnime->Start(arg);
+    for (int i = 0; i < mNum; i++) {
+        mItems[i].mAnime->Start(arg);
+    }
+}
+
+inline void NewCampPartsOption::Page::SetTaskPause(int pause) {
+    mAnime->SetTaskPause(pause);
+    for (int i = 0; i < mNum; i++) {
+        mItems[i].mAnime->SetTaskPause(pause);
+    }
+}
+
+inline void NewCampPartsOption::Page::SetVisible(int visible) {
+    if (mAnime != 0) {
+        mAnime->SetVisible(visible);
+    }
+    for (int i = 0; i < mNum; i++) {
+        if (mItems[i].mAnime != 0) {
+            mItems[i].mAnime->SetVisible(visible);
+        }
+    }
+}
+
+inline int NewCampPartsOption::Page::IsLoading() const {
+    if (mAnime != 0 && mAnime->IsLoading()) {
+        return 1;
+    }
+    for (int i = 0; i < mNum; i++) {
+        if (mItems[i].mAnime->IsLoading()) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Stops the layout of an item at its ends.
+static inline void StopAnime(atn::D3AnimeInstance* anime) {
+    if (anime->GetModel() != 0) {
+        atn::D2A_TaskInstanceBase<32, 8>* model = anime->GetModel();
+        if (model->GetStep() < 0.0f) {
+            if (model->GetTimer() <= 0.0f) {
+                model->SetStep(0.0f);
+            }
+        } else if (model->IsFinished()) {
+            model->SetTimer(0.0f);
+            model->SetStep(0.0f);
+        }
+    }
+}
+
+// Brings a value back to 0.
+static inline void ApproachZero(float& value) {
+    if (value > 0.0f) {
+        value = MAX(0.0f, value - 0.2f);
+    } else if (value < 0.0f) {
+        value = MIN(0.0f, value + 0.2f);
+    }
+}
+
+NewCampPartsOption* NewCampPartsOption::SetTask(NewCampTask* parent) {
+    if (parent != 0) {
+        return new (MEMORY_TAG_1, "", "", 0) NewCampPartsOption(parent);
+    }
+    return 0;
+}
+
+NewCampPartsOption::NewCampPartsOption(NewCampTask* parent)
+    : NewCampPartsBase(parent),
+      mUnkD4(0.0f),
+      mUnkD8(STATE_PAGE),
+      mUnkDC(STATE_PAGE),
+      mUnkE0(0),
+      mUnkE8(0),
+      mUnk180(0.0f),
+      mMoveOffset(292.0f, 0.0f, 0.0f) {
+    mUnk98 = "option_board";
+    mUnk4C = PART_NUM;
+    if (mUnk4C > 0) {
+        mUnk50.Reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mUnk4C]);
+        fn_8050FB3C(mUnk4C, mUnk50.Get(), sPartNames, 0, 0);
+        fn_8050FC8C(mUnk4C, mUnk50.Get(), 1);
+    }
+    mUnk5C.VFunc01("camera/ui/option_camera.xsca");
+    mUnkF0[PAGE_COMMAND].mAnime = atn::D3Anime::SetTask(this, "/data/d2anime/option_controller.d2a", 1);
+    mUnkF0[PAGE_COMMAND].mAnime->SetTaskPause(1);
+    mUnkF0[PAGE_COMMAND].mNum = 1;
+    mUnkF0[PAGE_COMMAND].mItems.Reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_COMMAND].mNum]);
+    mUnkF0[PAGE_COMMAND].SetItem(0, ITEM_SELECT4, this);
+    mUnkF0[PAGE_CONTROLLER].mAnime = atn::D3Anime::SetTask(this, "/data/d2anime/option_controller_b.d2a", 1);
+    mUnkF0[PAGE_CONTROLLER].mAnime->SetTaskPause(1);
+    mUnkF0[PAGE_CONTROLLER].mNum = 2;
+    mUnkF0[PAGE_CONTROLLER].mItems.Reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_CONTROLLER].mNum]);
+    mUnkF0[PAGE_CONTROLLER].SetItem(0, ITEM_SELECT7, this);
+    mUnkF0[PAGE_CONTROLLER].SetItem(1, ITEM_SELECT9, this);
+    mUnkF0[PAGE_CONTROLLER2].mAnime = atn::D3Anime::SetTask(this, "/data/d2anime/option_controller_c.d2a", 1);
+    mUnkF0[PAGE_CONTROLLER2].mAnime->SetTaskPause(1);
+    mUnkF0[PAGE_CONTROLLER2].mNum = 6;
+    mUnkF0[PAGE_CONTROLLER2].mItems.Reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_CONTROLLER2].mNum]);
+    mUnkF0[PAGE_CONTROLLER2].SetItem(0, ITEM_BAR2, this);
+    mUnkF0[PAGE_CONTROLLER2].SetItem(1, ITEM_BAR2, this);
+    mUnkF0[PAGE_CONTROLLER2].SetItem(2, ITEM_BAR2, this);
+    mUnkF0[PAGE_CONTROLLER2].SetItem(3, ITEM_SELECT3, this);
+    mUnkF0[PAGE_CONTROLLER2].SetItem(4, ITEM_SELECT5, this);
+    mUnkF0[PAGE_CONTROLLER2].SetItem(5, ITEM_SELECT5, this);
+    mUnkF0[PAGE_CAMERA].mAnime = atn::D3Anime::SetTask(this, "/data/d2anime/option_camera.d2a", 1);
+    mUnkF0[PAGE_CAMERA].mAnime->SetTaskPause(1);
+    mUnkF0[PAGE_CAMERA].mNum = 3;
+    mUnkF0[PAGE_CAMERA].mItems.Reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_CAMERA].mNum]);
+    mUnkF0[PAGE_CAMERA].SetItem(0, ITEM_BAR2, this);
+    mUnkF0[PAGE_CAMERA].SetItem(1, ITEM_SELECT5, this);
+    mUnkF0[PAGE_CAMERA].SetItem(2, ITEM_SELECT5, this);
+    mUnkF0[PAGE_SCREEN].mAnime = atn::D3Anime::SetTask(this, "/data/d2anime/option_screen.d2a", 1);
+    mUnkF0[PAGE_SCREEN].mAnime->SetTaskPause(1);
+    mUnkF0[PAGE_SCREEN].mNum = 8;
+    mUnkF0[PAGE_SCREEN].mItems.Reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_SCREEN].mNum]);
+    mUnkF0[PAGE_SCREEN].SetItem(0, ITEM_SELECT6, this);
+    mUnkF0[PAGE_SCREEN].SetItem(1, ITEM_SELECT3, this);
+    mUnkF0[PAGE_SCREEN].SetItem(2, ITEM_SELECT3, this);
+    mUnkF0[PAGE_SCREEN].SetItem(3, ITEM_SELECT3, this);
+    mUnkF0[PAGE_SCREEN].SetItem(4, ITEM_SELECT3, this);
+    mUnkF0[PAGE_SCREEN].SetItem(5, ITEM_SELECT3, this);
+    mUnkF0[PAGE_SCREEN].SetItem(6, ITEM_SELECT6, this);
+    mUnkF0[PAGE_SCREEN].SetItem(7, ITEM_SELECT3, this);
+    mUnkF0[PAGE_SOUND].mAnime = atn::D3Anime::SetTask(this, "/data/d2anime/option_sound.d2a", 1);
+    mUnkF0[PAGE_SOUND].mAnime->SetTaskPause(1);
+    mUnkF0[PAGE_SOUND].mNum = 5;
+    mUnkF0[PAGE_SOUND].mItems.Reset(new (MEMORY_TAG_1, "", "", 0) Item[mUnkF0[PAGE_SOUND].mNum]);
+    mUnkF0[PAGE_SOUND].SetItem(0, ITEM_BAR2, this);
+    mUnkF0[PAGE_SOUND].SetItem(1, ITEM_BAR2, this);
+    mUnkF0[PAGE_SOUND].SetItem(2, ITEM_BAR2, this);
+    mUnkF0[PAGE_SOUND].SetItem(3, ITEM_SELECT1, this);
+    mUnkF0[PAGE_SOUND].SetItem(4, ITEM_SELECT8, this);
+    mUnk138 = atn::D3Anime::SetTask(this, "/data/d2anime/option_controller_cursor.d2a", 1);
+    mUnk138->SetTaskPause(1);
+    mUnk13C[0] = atn::D3Anime::SetTask(this, "/data/d2anime/option_controller0.d2a", 1);
+    mUnk13C[0]->SetTaskPause(1);
+    mUnk13C[1] = atn::D3Anime::SetTask(this, "/data/d2anime/option_controller2.d2a", 1);
+    mUnk13C[1]->SetTaskPause(1);
+    mUnk144[0] = atn::D3Anime::SetTask(this, "/data/d2anime/option_controller0_dive.d2a", 1);
+    mUnk144[0]->SetTaskPause(1);
+    mUnk144[1] = atn::D3Anime::SetTask(this, "/data/d2anime/option_controller2_dive.d2a", 1);
+    mUnk144[1]->SetTaskPause(1);
+    for (int i = 0; i < LAYOUT_NUM; i++) {
+        mUnk14C[i] = 0.0f;
+    }
+    mUnk170 = 0;
+    mUnk174 = atn::D2A_Task::SetTask(this, "/data/d2anime/brightness_base.d2a", 0);
+    mUnk174->SetTaskPause(1);
+    mUnk178 = atn::D2A_Task::SetTask(this, "/data/d2anime/brightness_bar.d2a", 0);
+    mUnk178->SetTaskPause(1);
+    mUnk17C = atn::D2A_Task::SetTask(this, "/data/d2anime/status_select.d2a", 0);
+    mUnk17C->SetTaskPause(1);
+    mUnk18C.clear();
+    mUnk184.VFunc01("database/camp/controller_info_xx.u16");
+    for (int i = 0; i < PAGE_NUM; i++) {
+        mUnkF0[i].StartLoad(1);
+    }
+    mUnk154 = 0;
+    ResetCommands();
+}
+
+NewCampPartsOption::~NewCampPartsOption() {}
+
+// Starts the layouts of a page and sets its texts.
+void NewCampPartsOption::Page::Start(const ItemText* texts) {
+    fn_805113EC(mAnime, 1, 0.0f, 0, 0.0f);
+    for (int i = 0; i < mNum; i++) {
+        Item* item = &mItems[i];
+        fn_805114D8(item->mAnime, 1, 0.0f, 0, 0.0f);
+        if (texts != 0) {
+            item->mNames = texts[i].mNames;
+            item->mNum = texts[i].mNum;
+            item->mAnime->GetModel()->SetVariableString("name", fn_80116EB8(&texts[i].mName));
+        }
+    }
+}
+
+int NewCampPartsOption::VFunc17() {
+    return 0;
+}
+
+void NewCampPartsOption::VFunc05(MapTask* map) {
+    fn_8050FD3C(map, mUnk50.Get(), sPartNames, mUnk4C, sLocatorSetName);
+    mUnk58 = -1.0f;
+    for (int i = 0; i < PAGE_NUM; i++) {
+        mUnkF0[i].SetTaskPause(0);
+    }
+    mUnk80 = 0;
+    mUnk84 = 0;
+    mUnk88 = 0;
+    mUnk8C = 0;
+}
+
+void NewCampPartsOption::fn_8052293C() {
+    mUnk18C.clear();
+    atn::CsvU csv;
+    CommandName command;
+    csv.SetData((const wchar_t*)mUnk184.GetBuffer(), mUnk184.GetSize() / sizeof(wchar_t));
+    do {
+        if (wcsncmp(csv.GetNextCell(), L"\0", 1) != 0) {
+            std::string name;
+            atn::Font::GetInstance()->fn_8006F5E8(name, csv.GetNextCell());
+            command.mName = name.c_str();
+            command.mTexts[0][0] = csv.GetNextCell();
+            command.mTexts[0][1] = csv.GetNextCell();
+            command.mTexts[1][0] = csv.GetNextCell();
+            command.mTexts[1][1] = csv.GetNextCell();
+            mUnk18C.push_back(command);
+        }
+    } while (csv.NextLine());
+    fn_80522DDC();
+}
+
+void NewCampPartsOption::fn_80522DDC() {
+    for (int i = 0; i < LAYOUT_NUM; i++) {
+        if (mUnk13C[i]->GetModel() != 0) {
+            mUnk13C[i]->GetModel()->SetVariableFloat("changeCZ", 0.0f);
+        }
+    }
+    atn::static_string<32, wchar_t> text;
+    if (mUnk158[0] == 1) {
+        text = mUnk18C[6].mTexts[0][0];
+        mUnk18C[6].mTexts[0][0] = mUnk18C[7].mTexts[0][0];
+        mUnk18C[7].mTexts[0][0] = text;
+        text = mUnk18C[6].mTexts[0][1];
+        mUnk18C[6].mTexts[0][1] = mUnk18C[7].mTexts[0][1];
+        mUnk18C[7].mTexts[0][1] = text;
+        text = mUnk18C[12].mTexts[1][0];
+        mUnk18C[12].mTexts[1][0] = mUnk18C[13].mTexts[1][0];
+        mUnk18C[13].mTexts[1][0] = text;
+        text = mUnk18C[12].mTexts[1][1];
+        mUnk18C[12].mTexts[1][1] = mUnk18C[13].mTexts[1][1];
+        mUnk18C[13].mTexts[1][1] = text;
+        for (int i = 0; i < LAYOUT_NUM; i++) {
+            if (mUnk13C[i]->GetModel() != 0) {
+                mUnk13C[i]->GetModel()->SetVariableFloat("changeCZ", 1.0f);
+            }
+        }
+    }
+    if (mUnk158[1] == 1) {
+        text = mUnk18C[8].mTexts[0][0];
+        mUnk18C[8].mTexts[0][0] = mUnk18C[9].mTexts[0][0];
+        mUnk18C[9].mTexts[0][0] = text;
+        text = mUnk18C[8].mTexts[0][1];
+        mUnk18C[8].mTexts[0][1] = mUnk18C[9].mTexts[0][1];
+        mUnk18C[9].mTexts[0][1] = text;
+    }
+}
+
+// Sets the names of the commands in the pictures of the controllers.
+void NewCampPartsOption::SetCommandNames(int setting) {
+    for (int i = 0; i < LAYOUT_NUM; i++) {
+        if (mUnk13C[i]->GetModel() != 0) {
+            for (unsigned int j = 0; j < mUnk18C.size(); j++) {
+                mUnk13C[i]->GetModel()->SetVariableString(mUnk18C[j].mName.c_str(),
+                                                          mUnk18C[j].mTexts[i][setting].c_str());
+            }
+            mUnk13C[i]->GetModel()->SetVariableFloat("commandOn", 1.0f);
+        }
+    }
+}
+
+void NewCampPartsOption::LoopExecute() {
+    VFunc06();
+    for (int i = 0; i < PAGE_NUM; i++) {
+        for (int j = 0; j < mUnkF0[i].mNum; j++) {
+            Item* item = &mUnkF0[i].mItems[j];
+            atn::D3AnimeInstance* anime = item->mAnime;
+            if (item->IsMoving()) {
+                StopAnime(anime);
+            }
+        }
+    }
+    ApproachZero(mUnkD4);
+    ApproachZero(mUnk180);
+}
+
+void NewCampPartsOption::Draw() {
+    int isActive = 0;
+    if (fn_8050FD24() && mUnk48->mUnk11F8 != 1) {
+        isActive = 1;
+    }
+    VFunc13(isActive);
+
+    atn::Vector3 offset = mMoveOffset * mUnkD4;
+    for (int i = 0; i < mUnk4C; i++) {
+        LayoutPart* part = &mUnk50[i];
+        VFunc22(part, 0, 7, 0.0f);
+        if (sIsPagePart[i] != 0 && part->GetInstance() != 0) {
+            atn::Matrix3x4 matrix(part->GetInstance()->mMtx);
+            matrix.SetTranslation(matrix.GetTranslation() + offset);
+            part->GetInstance()->fn_8009EE30(matrix);
+        }
+        VFunc20(part, "reference");
+        VFunc19(part, "reference");
+        VFunc21(part);
+    }
+
+    for (int i = 0; i < PAGE_NUM; i++) {
+        if (mUnkF0[i].mAnime != 0) {
+            int part = GetPagePart(i);
+            fn_8051125C(&mUnk50[part], mUnkF0[i].mAnime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+                        "reference");
+            for (int j = 0; j < mUnkF0[i].mNum; j++) {
+                Item* item = &mUnkF0[i].mItems[j];
+                fn_805112AC(&mUnk50[part], item->mAnime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+                            "reference");
+                item->Update(IsCurrentItem(i, j), mUnkF0[i].mAnime);
+            }
+            if (i == PAGE_COMMAND) {
+                fn_8051125C(&mUnk50[part], mUnk138, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+                            "reference");
+            }
+        }
+    }
+
+    int part = GetPagePart(PAGE_COMMAND);
+    Item* command = &mUnkF0[PAGE_COMMAND].mItems[0];
+    int layout = atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) != 0;
+    for (int i = 0; i < LAYOUT_NUM; i++) {
+        fn_8051125C(&mUnk50[part], mUnk13C[i], atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+                    "reference");
+        if (mUnk13C[i]->GetModel() != 0) {
+            if (layout == i) {
+                mUnk13C[i]->GetModel()->SetTimerStep(1.0f);
+            } else {
+                mUnk13C[i]->GetModel()->SetTimerStep(-1.0f);
+            }
+            mUnk13C[i]->GetModel()->SetVariableFloat("czAlpha", mUnk160[0]);
+            mUnk13C[i]->GetModel()->SetVariableFloat("udAlpha", mUnk160[1]);
+        }
+    }
+    SetCommandNames(mUnkF0[PAGE_CONTROLLER].mItems[1].mValue);
+    command->SetNames(layout);
+
+    atn::D2A_Task* page = mUnkF0[PAGE_CONTROLLER].mAnime->GetModel();
+    part = GetPagePart(PAGE_CONTROLLER);
+    Item* guard = &mUnkF0[PAGE_CONTROLLER].mItems[0];
+    for (int i = 0; i < LAYOUT_NUM; i++) {
+        fn_8051125C(&mUnk50[part], mUnk144[i], atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+                    "reference");
+        if (mUnk144[i]->GetModel() != 0) {
+            if (page != 0) {
+                atn::D2ARect rect = page->GetRect("controller_point");
+                mUnk144[i]->GetModel()->fn_801F4728("base_pos", rect);
+            }
+            if (layout == i) {
+                mUnk14C[i] = MIN(mUnk14C[i] + 0.1f, 1.0f);
+            } else {
+                mUnk14C[i] = MAX(mUnk14C[i] - 0.1f, 0.0f);
+            }
+            mUnk144[i]->GetModel()->GetVars().SetVariableColor("base_color", 255.0f * mUnk14C[i], 0);
+            mUnk144[i]->GetModel()->SetVariableFloat("onGuard", guard->mValue == 0 ? 0.0f : 1.0f);
+        }
+    }
+
+    SetConfig* config = SetConfig::GetInstance();
+    page = mUnkF0[PAGE_CONTROLLER].mAnime->GetModel();
+    if (config->mUnk28 == 1) {
+        page->GetVars().SetVariableFloat("aDive", 0.0f);
+        for (int i = 0; i < LAYOUT_NUM; i++) {
+            if (mUnk144[i]->GetModel() != 0) {
+                mUnk144[i]->GetModel()->SetVariableFloat("aDive", 0.0f);
+            }
+        }
+    } else {
+        page->GetVars().SetVariableFloat("aDive", 1.0f);
+        for (int i = 0; i < LAYOUT_NUM; i++) {
+            if (mUnk144[i]->GetModel() != 0) {
+                mUnk144[i]->GetModel()->SetVariableFloat("aDive", 1.0f);
+            }
+        }
+    }
+    if (atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0)) {
+        page->GetVars().SetVariableString("dive_desc", fn_80116FC0(0, 1000102));
+        page->GetVars().SetVariableString("dive_desc2", fn_80116FC0(0, 1000106));
+    } else if (config->mUnk30 == 1) {
+        page->GetVars().SetVariableString("dive_desc", fn_80116FC0(0, 1000100));
+        page->GetVars().SetVariableString("dive_desc2", fn_80116FC0(0, 1000104));
+    } else {
+        page->GetVars().SetVariableString("dive_desc", fn_80116FC0(0, 1000101));
+        page->GetVars().SetVariableString("dive_desc2", fn_80116FC0(0, 1000105));
+    }
+
+    int isAuto = SetConfig::GetInstance()->mUnk28 == 1;
+    int isClassic = atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0);
+    mUnkF0[PAGE_CONTROLLER].mItems[0].mIsShown = !isAuto;
+    mUnkF0[PAGE_CONTROLLER2].mItems[4].mIsEnabled = isClassic;
+
+    mUnk138->SetVisible(0);
+    if (isActive && mUnk50[PART_PAGE].GetModel() != 0 && mUnk50[PART_PAGE].GetInstance() != 0) {
+        atn::D2ARect rect;
+        atn::Matrix3x4 matrix(*mUnk50[PART_PAGE].GetModel()->GetNodeMatrix("reference"));
+        PSMTXConcat(mUnk50[PART_PAGE].GetInstance()->mMtx.m, matrix.m, matrix.m);
+        char name[0x40];
+        sprintf(name, "cursor_point");
+        rect = mUnkF0[mUnkE8].mAnime->GetModel()->GetRect(name);
+        fn_805118B8(0, 0, &mUnk50[PART_PAGE], rect, mUnkD8 != STATE_PAGE);
+        if (mUnkD8 == STATE_BRIGHTNESS) {
+            if (mUnk178 != 0) {
+                sprintf(name, "null_0053(1)");
+                atn::D2ARect point = mUnk178->GetRect(name);
+                rect.mField00 = point.mField00 + 151.0f;
+                rect.mField04 = point.mField04 - 6.0f;
+                rect.mField08 = 2.1f;
+                rect.mField0C = 0.2f;
+                rect.mField10 = 0.0f;
+                fn_804A53D4(lbl_8087F580, mUnk178, 0, rect, 0);
+            }
+        } else if (mUnkD8 == STATE_COMMAND) {
+            if (mUnk154 == 0) {
+                mUnk138->SetVisible(1);
+                sprintf(name, "arrow_select%02d", mUnkE4 + 1);
+                atn::D2A_Task* model;
+                if (atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0)) {
+                    model = mUnk13C[1]->GetModel();
+                } else {
+                    model = mUnk13C[0]->GetModel();
+                }
+                atn::D2ARect point = model->GetRect(name);
+                mUnk138->GetModel()->fn_801F4728("basePoint", point);
+            }
+        } else if (mUnkD8 != STATE_PAGE && mUnkD8 != STATE_DEFAULT) {
+            Item* item = &mUnkF0[mUnkE8].mItems[mUnkE4];
+            sprintf(name, "list_point%02d", mUnkE4);
+            atn::D2ARect point = mUnkF0[mUnkE8].mAnime->GetModel()->GetRect(name);
+            switch (item->mType) {
+                case ITEM_SELECT0:
+                case ITEM_SELECT1:
+                case ITEM_SELECT3:
+                case ITEM_SELECT4:
+                case ITEM_SELECT5:
+                case ITEM_SELECT6:
+                case ITEM_SELECT7:
+                    if (mUnkD8 == STATE_CONTROLLER) {
+                        item->mAnime->GetModel()->SetVariablePos("pos0012(1)", -94.0f, 0);
+                        item->mAnime->GetModel()->SetVariablePos("pos0006(1)", 92.5f, 0);
+                        item->mAnime->GetModel()->SetVariablePos("pos0001(1)", -87.0f, 0);
+                        item->mAnime->GetModel()->SetVariablePos("pos0001(1)", 1.73f, 2);
+                    }
+                    // fallthrough
+                case ITEM_SELECT8:
+                case ITEM_SELECT9:
+                    sprintf(name, "cursor_point");
+                    rect = item->mAnime->GetModel()->GetRect(name);
+                    if (item->mIsEnabled == 0 || item->mIsShown == 0) {
+                        fn_805119CC(item->mAnime->GetModel(), "dummy", &mUnk50[PART_PAGE], rect, 0);
+                    } else {
+                        fn_805119CC(item->mAnime->GetModel(), 0, &mUnk50[PART_PAGE], rect, 0);
+                    }
+                    break;
+                case ITEM_BAR:
+                case ITEM_BAR2:
+                    rect.mField00 = point.mField00 + 154.0f;
+                    rect.mField04 = point.mField04 - 6.0f;
+                    rect.mField08 = 2.1f;
+                    rect.mField0C = 0.2f;
+                    rect.mField10 = 0.0f;
+                    if (item->mIsEnabled == 0 || item->mIsShown == 0) {
+                        fn_805119CC(item->mAnime->GetModel(), "dummy", &mUnk50[PART_PAGE], rect, 0);
+                    } else {
+                        fn_805119CC(item->mAnime->GetModel(), 0, &mUnk50[PART_PAGE], rect, 0);
+                    }
+                    break;
+            }
+        }
+    }
+
+    if (mUnk17C != 0 && !mUnk96) {
+        if (isActive && mUnkD8 == STATE_PAGE) {
+            mUnk17C->SetTimerStep(1.0f);
+        } else {
+            mUnk17C->SetTimerStep(-1.0f);
+        }
+        if (mUnk180 > 0.0f) {
+            mUnk17C->GetVars().SetVariableFloat("arrowR", mUnk180);
+            mUnk17C->GetVars().SetVariableFloat("arrowL", 0.0f);
+        } else if (mUnk180 < 0.0f) {
+            mUnk17C->GetVars().SetVariableFloat("arrowR", 0.0f);
+            mUnk17C->GetVars().SetVariableFloat("arrowL", -mUnk180);
+        } else {
+            mUnk17C->GetVars().SetVariableFloat("arrowR", 0.0f);
+            mUnk17C->GetVars().SetVariableFloat("arrowL", 0.0f);
+        }
+    }
+
+    mUnk178->FreezeTask();
+    if (mUnk174 != 0 && mUnk178 != 0 && !mUnk96) {
+        atn::D2ARect rect;
+        rect = mUnk174->GetRect("null_0053(1)");
+        mUnk178->fn_801F4728("base_pos", rect);
+        mUnk178->SetTimer(0.0f);
+        mUnk178->GetVars().SetVariableFloat("point", mUnk170 + BRIGHTNESS_MAX);
+        if (mUnkD8 == STATE_BRIGHTNESS) {
+            mUnk174->SetTimerStep(1.0f);
+            mUnk178->MeltTask();
+        } else {
+            mUnk174->SetTimerStep(-1.0f);
+        }
+    }
+
+    if (isActive) {
+        if (mUnkD8 == STATE_PAGE) {
+            fn_804A5E40(lbl_8087F580, 4, lbl_807C7030, 0);
+            fn_804A5E40(lbl_8087F580, 3, lbl_807C7030, 0);
+        } else if (mUnkD8 != STATE_BRIGHTNESS && mUnkD8 != STATE_DEFAULT) {
+            fn_804A5E40(lbl_8087F580, 5, lbl_807C7030, 0);
+        }
+    }
+}
+
+void NewCampPartsOption::VFunc06() {
+    if (!mUnk96) {
+        return;
+    }
+    int isLoaded = 1;
+    for (int i = 0; i < mUnk4C; i++) {
+        if (mUnk50[i].mAnime != 0 && mUnk50[i].mAnime->IsLoading()) {
+            isLoaded = 0;
+            break;
+        }
+    }
+    for (int i = 0; i < PAGE_NUM; i++) {
+        if (mUnkF0[i].IsLoading()) {
+            isLoaded = 0;
+        }
+    }
+    if (mUnk138->IsLoading()) {
+        isLoaded = 0;
+    }
+    for (int i = 0; i < LAYOUT_NUM; i++) {
+        if (mUnk13C[i]->IsLoading()) {
+            isLoaded = 0;
+        }
+        if (mUnk144[i]->IsLoading()) {
+            isLoaded = 0;
+        }
+    }
+    if (mUnk184.IsLoading()) {
+        isLoaded = 0;
+    }
+    if (!mUnk17C->IsQueriedTask()) {
+        isLoaded = 0;
+    }
+    if (!mUnk174->IsQueriedTask()) {
+        isLoaded = 0;
+    }
+    if (!mUnk178->IsQueriedTask()) {
+        isLoaded = 0;
+    }
+    if (!isLoaded) {
+        return;
+    }
+
+    fn_8052293C();
+    for (int i = 0; i < mUnk4C; i++) {
+        fn_805113EC(mUnk50[i].mAnime, 1, 0.0f, 0, 0.0f);
+    }
+    for (int i = 0; i < PAGE_NUM; i++) {
+        mUnkF0[i].Start(sItemTexts[i]);
+    }
+    fn_805113EC(mUnk138, 1, 0.0f, 1, 1.0f);
+    for (int i = 0; i < LAYOUT_NUM; i++) {
+        fn_805113EC(mUnk13C[i], 1, 0.0f, 0, 1.0f);
+        fn_805113EC(mUnk144[i], 1, 0.0f, 1, 1.0f);
+        mUnk14C[i] = 0.0f;
+    }
+    fn_805115D4(mUnk17C, 1, 0.0f, 0, 1.0f);
+    fn_805115D4(mUnk174, 1, 0.0f, 0, 1.0f);
+    fn_805115D4(mUnk178, 1, 0.0f, 0, 0.0f);
+    VFunc16();
+    mUnk96 = false;
+}
+
+void NewCampPartsOption::VFunc13(int visible) {
+    for (int i = 0; i < mUnk4C; i++) {
+        if (mUnk50[i].mUnk3C) {
+            if (mUnk50[i].mAnime != 0) {
+                mUnk50[i].mAnime->SetVisible(visible);
+            }
+            if (mUnk50[i].mUnk08 != 0) {
+                mUnk50[i].mUnk08->mUnk88_31 = visible == 0;
+            }
+        }
+    }
+    for (int i = 0; i < PAGE_NUM; i++) {
+        int isShown = visible;
+        if (i == mUnkE8 && visible == 0) {
+            isShown = 1;
+        }
+        mUnkF0[i].SetVisible(isShown);
+        if (i == PAGE_COMMAND) {
+            for (int j = 0; j < LAYOUT_NUM; j++) {
+                mUnk13C[j]->SetVisible(isShown);
+            }
+        }
+        if (i == PAGE_CONTROLLER) {
+            for (int j = 0; j < LAYOUT_NUM; j++) {
+                mUnk144[j]->SetVisible(isShown);
+            }
+        }
+    }
+}
+
+void NewCampPartsOption::VFunc07() {
+    mUnk96 = true;
+    mUnkE0 = 0;
+    mUnkE8 = 0;
+    mUnk80 = 0;
+    mUnk84 = 0;
+    mUnkD8 = STATE_PAGE;
+    mUnkDC = STATE_PAGE;
+    mUnk154 = 0;
+    ResetCommands();
+    fn_8052549C();
+}
+
+void NewCampPartsOption::VFunc08() {
+    fn_805251D0();
+    mUnkD8 = STATE_PAGE;
+    mUnk80 = 0;
+    mUnkE0 = 0;
+    mUnk58 = -1.0f;
+    mUnk95 = false;
+    for (int i = 0; i < mUnk4C; i++) {
+        if (strcmp(sPartNames[i].mUnk04, "\0") == 0) {
+            mUnk50[i].mAnime = 0;
+        }
+    }
+    if (mUnk174 != 0) {
+        mUnk174->SetTimer(0.0f);
+    }
+    mUnk96 = false;
+}
+
+void NewCampPartsOption::VFunc10() {
+    mUnkE0 = 0;
+    mUnkE8 = 0;
+    mUnk80 = 0;
+    mUnk84 = 0;
+    mUnkD8 = STATE_PAGE;
+    mUnkDC = STATE_PAGE;
+    mUnk95 = true;
+    fn_8052549C();
+}
+
+void NewCampPartsOption::VFunc09() {
+    mUnk58 = 1.0f;
+    mUnk95 = false;
+    switch (mUnkD8) {
+        case STATE_PAGE:
+            fn_80525804();
+            break;
+        case STATE_COMMAND:
+            fn_80525F0C();
+            break;
+        case STATE_CONTROLLER:
+            if (SetConfig::instance_->mUnk28 == 1) {
+                mUnkE4 = 1;
+                fn_80525A0C(1, 1);
+            } else {
+                fn_80525A0C(2, 0);
+            }
+            break;
+        case STATE_CONTROLLER2:
+            fn_80525A0C(6, 0);
+            break;
+        case STATE_SCREEN:
+            fn_80525A0C(8, 0);
+            break;
+        case STATE_SOUND: {
+            SetConfig* config = SetConfig::instance_;
+            SetConfig::Sound sound = config->mSound;
+            sound.mVolume[0] = 0.1f * mUnkF0[PAGE_SOUND].mItems[0].mValue;
+            sound.mVolume[1] = 0.1f * mUnkF0[PAGE_SOUND].mItems[1].mValue;
+            sound.mVolume[2] = 0.1f * mUnkF0[PAGE_SOUND].mItems[2].mValue;
+            sound.mMode = mUnkF0[PAGE_SOUND].mItems[3].mValue;
+            config->SetSound(sound);
+            fn_80525A0C(5, 0);
+            if (mUnkE4 == 4 && atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+                SetState(STATE_BRIGHTNESS, 0);
+                fn_80117228(1);
+            }
+            break;
+        }
+        case STATE_CAMERA:
+            fn_80525A0C(3, 0);
+            break;
+        case STATE_BRIGHTNESS: {
+            atn::Pad* pad = atn::Pad::instance_;
+            int brightness = mUnk170;
+            mUnk80 = brightness + BRIGHTNESS_MAX;
+            mUnk84 = 2 * BRIGHTNESS_MAX + 1;
+            fn_80510E98(0, 3);
+            mUnk170 = mUnk80 - BRIGHTNESS_MAX;
+            if (brightness != mUnk170) {
+                SetConfig::instance_->SetBrightness(mUnk170);
+            }
+            if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+                SetState(STATE_SOUND, 1);
+                fn_80117228(2);
+            }
+            break;
+        }
+        case STATE_DEFAULT:
+            if (lbl_8087F580->mUnk68 == 0) {
+                SetConfig::instance_->fn_8057EF44();
+                fn_8052549C();
+                fn_8052293C();
+                fn_80117228(1);
+                SetState(STATE_PAGE, 0);
+            } else {
+                fn_80117228(2);
+                SetState(STATE_PAGE, 0);
+            }
+            break;
+    }
+    if (mUnkD8 == STATE_PAGE && mUnk58 > 0.0f && atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
+        SetState(STATE_DEFAULT, 0);
+        fn_80117228(1);
+    }
+}
+
+void NewCampPartsOption::fn_805251D0() {
+    SetConfig* config = SetConfig::instance_;
+    config->mUnk28 = mUnkF0[PAGE_CONTROLLER].mItems[1].mValue;
+    config->mUnk2C = mUnkF0[PAGE_CONTROLLER].mItems[0].mValue;
+    config->mUnk34 = mUnk158[0];
+    config->mUnk30 = mUnk158[1];
+    config->mUnk40.mUnk08 = 0.16f * mUnkF0[PAGE_CONTROLLER2].mItems[0].mValue;
+    config->SetFlag(SetConfig::FLAG_1, mUnkF0[PAGE_CONTROLLER2].mItems[4].mValue);
+    config->SetFlag(SetConfig::FLAG_2, mUnkF0[PAGE_CONTROLLER2].mItems[5].mValue);
+    config->SetFlag(SetConfig::FLAG_10, mUnkF0[PAGE_CONTROLLER2].mItems[3].mValue);
+    config->mUnk40.mUnk00 = 0.15f * mUnkF0[PAGE_CONTROLLER2].mItems[2].mValue + 0.25f;
+    config->mUnk40.mUnk04 = 0.15f * mUnkF0[PAGE_CONTROLLER2].mItems[1].mValue + 0.25f;
+    config->mUnk40.mUnk0C = 0.2f * mUnkF0[PAGE_CAMERA].mItems[0].mValue;
+    config->SetFlag(SetConfig::FLAG_4, mUnkF0[PAGE_CAMERA].mItems[1].mValue);
+    config->SetFlag(SetConfig::FLAG_8, mUnkF0[PAGE_CAMERA].mItems[2].mValue);
+    config->mUnk58 = mUnkF0[PAGE_SCREEN].mItems[0].mValue;
+    config->mUnk5C = mUnkF0[PAGE_SCREEN].mItems[1].mValue;
+    config->mUnk60 = mUnkF0[PAGE_SCREEN].mItems[2].mValue;
+    config->mUnk64 = mUnkF0[PAGE_SCREEN].mItems[3].mValue;
+    config->mUnk78 = mUnkF0[PAGE_SCREEN].mItems[4].mValue;
+    config->mUnk7C = mUnkF0[PAGE_SCREEN].mItems[5].mValue;
+    config->mUnk80 = mUnkF0[PAGE_SCREEN].mItems[6].mValue;
+    config->mUnk84 = mUnkF0[PAGE_SCREEN].mItems[7].mValue;
+    config->SetBrightness(mUnk170);
+    config->SetSoundMode(mUnkF0[PAGE_SOUND].mItems[3].mValue);
+    config->mSound.mVolume[0] = 0.1f * mUnkF0[PAGE_SOUND].mItems[0].mValue;
+    config->mSound.mVolume[1] = 0.1f * mUnkF0[PAGE_SOUND].mItems[1].mValue;
+    config->mSound.mVolume[2] = 0.1f * mUnkF0[PAGE_SOUND].mItems[2].mValue;
+}
+
+void NewCampPartsOption::fn_8052549C() {
+    SetConfig* config = SetConfig::instance_;
+    mUnkF0[PAGE_CONTROLLER].mItems[1].mValue = config->mUnk28;
+    mUnkF0[PAGE_CONTROLLER].mItems[0].mValue = config->mUnk2C;
+    mUnk158[0] = config->mUnk34;
+    mUnk158[1] = config->mUnk30;
+    mUnkF0[PAGE_CONTROLLER2].mItems[0].mValue = 6.26f * config->mUnk40.mUnk08;
+    mUnkF0[PAGE_CONTROLLER2].mItems[3].mValue = config->GetFlag(SetConfig::FLAG_10);
+    mUnkF0[PAGE_CONTROLLER2].mItems[4].mValue = config->GetFlag(SetConfig::FLAG_1);
+    mUnkF0[PAGE_CONTROLLER2].mItems[5].mValue = config->GetFlag(SetConfig::FLAG_2);
+    mUnkF0[PAGE_CONTROLLER2].mItems[2].mValue = 10.0f * ((config->mUnk40.mUnk00 - 0.25f) / 1.5f);
+    mUnkF0[PAGE_CONTROLLER2].mItems[1].mValue = 10.0f * ((config->mUnk40.mUnk04 - 0.25f) / 1.5f);
+    mUnkF0[PAGE_CAMERA].mItems[0].mValue = 5.0f * config->mUnk40.mUnk0C;
+    mUnkF0[PAGE_CAMERA].mItems[1].mValue = config->GetFlag(SetConfig::FLAG_4);
+    mUnkF0[PAGE_CAMERA].mItems[2].mValue = config->GetFlag(SetConfig::FLAG_8);
+    mUnkF0[PAGE_SCREEN].mItems[0].mValue = config->mUnk58;
+    mUnkF0[PAGE_SCREEN].mItems[1].mValue = config->mUnk5C != 0;
+    mUnkF0[PAGE_SCREEN].mItems[2].mValue = config->mUnk60 != 0;
+    mUnkF0[PAGE_SCREEN].mItems[3].mValue = config->mUnk64 != 0;
+    mUnkF0[PAGE_SCREEN].mItems[4].mValue = config->mUnk78 != 0;
+    mUnkF0[PAGE_SCREEN].mItems[5].mValue = config->mUnk7C != 0;
+    mUnkF0[PAGE_SCREEN].mItems[6].mValue = config->mUnk80;
+    mUnkF0[PAGE_SCREEN].mItems[7].mValue = config->mUnk84 != 0;
+    mUnk170 = config->mBrightness;
+    mUnkF0[PAGE_SOUND].mItems[3].mValue = config->mSound.mMode;
+    mUnkF0[PAGE_SOUND].mItems[0].mValue = 10.0f * config->mSound.mVolume[0];
+    mUnkF0[PAGE_SOUND].mItems[1].mValue = 10.0f * config->mSound.mVolume[1];
+    mUnkF0[PAGE_SOUND].mItems[2].mValue = 10.0f * config->mSound.mVolume[2];
+}
+
+void NewCampPartsOption::SetState(int state, int isLast) {
+    int isItems = 0;
+    mUnkDC = mUnkD8;
+    mUnkD8 = state;
+    switch (state) {
+        case STATE_PAGE:
+            fn_805251D0();
+            mUnk80 = mUnkE0;
+            mUnk84 = PAGE_NUM;
+            break;
+        case STATE_COMMAND:
+            mUnk84 = COMMAND_NUM;
+            isItems = 1;
+            break;
+        case STATE_CONTROLLER:
+            if (SetConfig::instance_->mUnk28 == 1) {
+                mUnk84 = 1;
+                mUnkE4 = 1;
+            } else {
+                mUnk84 = 2;
+                isItems = 1;
+            }
+            break;
+        case STATE_CONTROLLER2:
+            mUnk84 = 6;
+            isItems = 1;
+            break;
+        case STATE_SCREEN:
+            mUnk84 = 8;
+            isItems = 1;
+            break;
+        case STATE_SOUND:
+            mUnk84 = 5;
+            isItems = 1;
+            break;
+        case STATE_CAMERA:
+            mUnk84 = 3;
+            isItems = 1;
+            break;
+        case STATE_DEFAULT:
+            fn_804A62C8(lbl_8087F580, 8, 1);
+            break;
+    }
+    if (isItems) {
+        if (isLast) {
+            mUnkE4 = mUnk84 - 1;
+        } else {
+            mUnkE4 = 0;
+        }
+    }
+}
+
+void NewCampPartsOption::fn_80525804() {
+    atn::Pad* pad = atn::Pad::instance_;
+    int page = mUnkE8;
+    mUnk80 = page;
+    mUnk84 = PAGE_NUM;
+    fn_80510E98(1, 10);
+    mUnkE8 = mUnk80;
+    if (mUnkE8 != page) {
+        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+            mUnkD4 = -1.0f;
+            mUnk180 = -1.0f;
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+            mUnkD4 = 1.0f;
+            mUnk180 = 1.0f;
+        }
+    }
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+        mUnk48->fn_8052DEF0(0);
+        fn_80117228(8);
+        mUnk58 = -1.0f;
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+        switch (mUnkE8) {
+            case PAGE_COMMAND:
+                SetState(STATE_COMMAND, 0);
+                break;
+            case PAGE_CONTROLLER:
+                SetState(STATE_CONTROLLER, 0);
+                break;
+            case PAGE_CONTROLLER2:
+                SetState(STATE_CONTROLLER2, 0);
+                break;
+            case PAGE_CAMERA:
+                SetState(STATE_CAMERA, 0);
+                break;
+            case PAGE_SCREEN:
+                SetState(STATE_SCREEN, 0);
+                break;
+            case PAGE_SOUND:
+                SetState(STATE_SOUND, 0);
+                break;
+        }
+        fn_80117228(1);
+    }
+}
+
+void NewCampPartsOption::fn_80525A0C(int num, int first) {
+    atn::Pad* pad = atn::Pad::instance_;
+    mUnk84 = num;
+    mUnk80 = mUnkE4 - first;
+    fn_80510D68(1, 3);
+    mUnkE4 = mUnk80 + first;
+    Item* item = &mUnkF0[mUnkE8].mItems[mUnkE4];
+    int value = item->mValue;
+    mUnk80 = value;
+    mUnk84 = item->mNum;
+    if (item->IsBar()) {
+        fn_80510E98(0, item->mIsEnabled == 0 ? 11 : 3);
+    } else {
+        fn_80510E98(1, item->mIsEnabled == 0 ? 11 : 19);
+    }
+    if (item->mIsEnabled) {
+        item->mValue = mUnk80;
+    }
+    if (value != item->mValue) {
+        if (!item->IsBar()) {
+            if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+                item->StartMove(1);
+            } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) ||
+                       pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+                item->StartMove(-1);
+            }
+        } else {
+            item->StartMove(item->mValue - value);
+        }
+        fn_805251D0();
+        if (mUnkE8 == PAGE_CONTROLLER && mUnkE4 == 1 && item->mValue == 1) {
+            GameTask::instance_->fn_803750E4(341);
+        }
+    }
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+        SetState(STATE_PAGE, 0);
+        fn_80117228(2);
+    }
+    const ItemText* texts = sItemTexts[mUnkE8];
+    if (texts != 0) {
+        const ItemText* text = &texts[mUnkE4];
+        if (text->mHelp.mIndex >= 0) {
+            if (text->mHelp.mIndex == 1000001) {
+                if (atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0)) {
+                    fn_804A3C24(MenuCommonTask::GetInstance(), fn_80116FC0(0, 1000024), 1);
+                } else {
+                    fn_804A3C24(MenuCommonTask::GetInstance(), fn_80116EB8(&text->mHelp), 1);
+                }
+            } else {
+                fn_804A3C24(MenuCommonTask::GetInstance(), fn_80116EB8(&text->mHelp), 1);
+            }
+        }
+    }
+}
+
+void NewCampPartsOption::fn_80525F0C() {
+    int isClassic = atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0);
+    atn::Pad* pad = atn::Pad::instance_;
+    if (mUnk168[mUnkE4] < 0.0f) {
+        mUnk154 = 1;
+        mUnk160[mUnkE4] += mUnk168[mUnkE4];
+        if (mUnk160[mUnkE4] <= 0.0f) {
+            mUnk160[mUnkE4] = 0.0f;
+            mUnk168[mUnkE4] = 0.2f;
+            fn_8052293C();
+        }
+    } else if (mUnk168[mUnkE4] > 0.0f) {
+        mUnk154 = 1;
+        mUnk160[mUnkE4] += mUnk168[mUnkE4];
+        if (mUnk160[mUnkE4] >= 1.0f) {
+            mUnk160[mUnkE4] = 1.0f;
+            mUnk168[mUnkE4] = 0.0f;
+        }
+    } else {
+        mUnk154 = 0;
+        mUnk80 = mUnkE4;
+        mUnk84 = isClassic ? 1 : 2;
+        fn_80510E98(0, 3);
+        if (mUnk80 >= mUnk84) {
+            mUnk80 = mUnk84 - 1;
+        }
+        mUnkE4 = mUnk80;
+        int value = mUnk158[mUnkE4];
+        mUnk80 = value;
+        mUnk84 = 2;
+        fn_80510D68(1, 3);
+        mUnk158[mUnkE4] = mUnk80;
+        if (value != mUnk158[mUnkE4]) {
+            mUnk168[mUnkE4] = -0.2f;
+        } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+            SetState(STATE_PAGE, 1);
+            fn_80117228(2);
+        }
+    }
+    fn_804A3C24(MenuCommonTask::GetInstance(), fn_80116EB8(&sCommandHelp[mUnkE4]), 1);
+}
+
+void NewCampPartsOption::VFunc14(atn::MindowsFolder* parent) {
+    atn::MindowsFolder* folder = parent->AddFolder(mUnk98.c_str());
+    folder->AddVector3("MoveOffset", &mMoveOffset, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
+    folder->AddVector3("OffsetPos", &mOffsetPos, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
+    folder->AddVector3("OffsetScl", &mOffsetScl, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
+    folder->AddVector3("LocatorScl", &mLocatorScl, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
+    folder->AddVector3("BasePos", &mBasePos, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
+}
+
+void NewCampPartsOption::VFunc16() {
+    float frameOn = 0.0f;
+    for (int i = 0; i < mUnk4C; i++) {
+        if (mUnk50[i].mAnime != 0 && mUnk50[i].mAnime->GetModel() != 0) {
+            mUnk50[i].mAnime->GetModel()->SetVariableFloat("frameOn", frameOn);
+        }
+    }
+    for (int i = 0; i < PAGE_NUM; i++) {
+        if (mUnkF0[i].mAnime != 0 && mUnkF0[i].mAnime->GetModel() != 0) {
+            mUnkF0[i].mAnime->GetModel()->SetVariableFloat("frameOn", frameOn);
+        }
+    }
+}
+
+// Sets the names of the value and of the one before or after it.
+void NewCampPartsOption::Item::SetNames(int value) {
+    atn::D2A_TaskInstanceBase<32, 8>* model = mAnime->GetModel();
+    if (model != 0 && mNames != 0) {
+        if (IsMoving() && model->GetStep() > 0.0f) {
+            if (value - 1 >= 0) {
+                model->SetVariableString("conf_before", fn_80116EB8(&mNames[value - 1]));
+            }
+            model->SetVariableString("conf_after", fn_80116EB8(&mNames[value]));
+        } else {
+            model->SetVariableString("conf_before", fn_80116EB8(&mNames[value]));
+            if (value + 1 < mNum) {
+                model->SetVariableString("conf_after", fn_80116EB8(&mNames[value + 1]));
+            }
+        }
+    }
+}
+
+void NewCampPartsOption::Item::SetBar(int value) {
+    if (mAnime != 0 && mAnime->GetModel() != 0 && !IsBar()) {
+        mAnime->GetModel()->SetVariableFloat("bar_idx", value);
+    }
+}
+
+// Moves the names after a change of the value.
+void NewCampPartsOption::Item::StartMove(int direction) {
+    if (mAnime != 0 && mAnime->GetModel() != 0) {
+        if (IsBar()) {
+            SetBar(mValue);
+        } else if (direction < 0) {
+            mAnime->GetModel()->SetTimer(0.0f);
+            mAnime->GetModel()->SetStep(1.0f);
+        } else if (direction > 0) {
+            atn::D2A_TaskInstanceBase<32, 8>* model = mAnime->GetModel();
+            model->SetTimer(model->GetLastFrame());
+            mAnime->GetModel()->SetStep(-1.0f);
+        }
+    }
+}
+
+void NewCampPartsOption::Item::Update(int isSelected, atn::D3Anime* page) {
+    atn::D2A_TaskInstanceBase<32, 8>* model = mAnime->GetModel();
+    if (model == 0 || page == 0 || page->GetModel() == 0) {
+        return;
+    }
+    char name[0x20];
+    sprintf(name, "list_point%02d", mIndex);
+    atn::D2ARect rect = page->GetModel()->GetRect(name);
+    model->SetVariableRect("base_pos", rect);
+    if (IsBar()) {
+        model->SetStep(0.0f);
+        if (isSelected) {
+            model->SetTimer(0.0f);
+        } else {
+            model->SetTimer(1.0f);
+        }
+        model->SetVariableFloat("point", mValue);
+    } else {
+        SetNames(mValue);
+        if (model != 0 && mNames != 0) {
+            model->SetVariableFloat("arrowR", 0.0f);
+            model->SetVariableFloat("arrowL", 0.0f);
+            if (isSelected && mIsEnabled != 0) {
+                model->SetVariableFloat("arrowL", 1.0f);
+                model->SetVariableFloat("arrowR", 1.0f);
+            }
+            model->SetVariableFloat("show", mIsShown != 0 ? 1.0f : 0.0f);
+        }
+    }
+}
+
+void NewCampPartsOption::Page::SetItem(int index, int type, atn::Task* parent) {
+    Item* item = &mItems[index];
+    item->mType = type;
+    item->mIndex = index;
+    switch (type) {
+        case ITEM_NONE:
+            break;
+        case ITEM_SELECT0:
+            item->mAnime = atn::D3AnimeInstance::SetTask(parent, "/data/d2anime/option_select_type0.d2a", 0);
+            item->mAnime->SetTaskPause(1);
+            break;
+        case ITEM_SELECT1:
+            item->mAnime = atn::D3AnimeInstance::SetTask(parent, "/data/d2anime/option_select_type1.d2a", 0);
+            item->mAnime->SetTaskPause(1);
+            break;
+        case ITEM_SELECT3:
+            item->mAnime = atn::D3AnimeInstance::SetTask(parent, "/data/d2anime/option_select_type3.d2a", 0);
+            item->mAnime->SetTaskPause(1);
+            break;
+        case ITEM_SELECT4:
+            item->mAnime = atn::D3AnimeInstance::SetTask(parent, "/data/d2anime/option_select_type4.d2a", 0);
+            item->mAnime->SetTaskPause(1);
+            break;
+        case ITEM_SELECT5:
+            item->mAnime = atn::D3AnimeInstance::SetTask(parent, "/data/d2anime/option_select_type5.d2a", 0);
+            item->mAnime->SetTaskPause(1);
+            break;
+        case ITEM_SELECT6:
+            item->mAnime = atn::D3AnimeInstance::SetTask(parent, "/data/d2anime/option_select_type6.d2a", 0);
+            item->mAnime->SetTaskPause(1);
+            break;
+        case ITEM_SELECT7:
+            item->mAnime = atn::D3AnimeInstance::SetTask(parent, "/data/d2anime/option_select_type7.d2a", 0);
+            item->mAnime->SetTaskPause(1);
+            break;
+        case ITEM_SELECT8:
+            item->mAnime = atn::D3AnimeInstance::SetTask(parent, "/data/d2anime/option_select_type8.d2a", 0);
+            item->mAnime->SetTaskPause(1);
+            break;
+        case ITEM_SELECT9:
+            item->mAnime = atn::D3AnimeInstance::SetTask(parent, "/data/d2anime/option_select_type9.d2a", 0);
+            item->mAnime->SetTaskPause(1);
+            break;
+        case ITEM_BAR:
+            item->mAnime = atn::D3AnimeInstance::SetTask(parent, "/data/d2anime/option_bar.d2a", 0);
+            item->mAnime->SetTaskPause(1);
+            break;
+        case ITEM_BAR2:
+            item->mAnime = atn::D3AnimeInstance::SetTask(parent, "/data/d2anime/option_bar2.d2a", 0);
+            item->mAnime->SetTaskPause(1);
+            break;
+    }
+}

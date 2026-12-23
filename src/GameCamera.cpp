@@ -1221,7 +1221,7 @@ void GameCamera::fn_803830A8(const CharaTask* player) {
         atn::Vector3 position = mCamera.GetPosition();
         atn::Vector3 target = mCamera.GetTarget();
         atn::Vector3 up = mCamera.GetUpVector();
-        atn::Vector3 direction = mCamera.fn_80383728();
+        atn::Vector3 direction = mCamera.GetDirection();
         atn::Vector3 side = direction.CrossProduct(up);
         atn::Vector3 backupDirection = mBackupParam.mTarget - mBackupParam.mPosition;
         backupDirection.fn_800F7FF0();
@@ -1250,7 +1250,7 @@ void GameCamera::fn_803830A8(const CharaTask* player) {
         if (atn::fn_80011220(direction.y) > 0.9f) {
             position = mCamera.GetPosition();
             target = mCamera.GetTarget();
-            direction = mCamera.fn_80383728();
+            direction = mCamera.GetDirection();
         }
 
         atn::Vector3 playerPosition = player->mPosition;
@@ -1315,7 +1315,7 @@ void GameCamera::fn_8038378C(const CharaTask* player) {
     direction.y = 0.0f;
     float distance = direction.fn_8000D3A4();
     direction.fn_800F7FF0();
-    atn::Vector3 front = mCamera.fn_80383728();
+    atn::Vector3 front = mCamera.GetDirection();
     front.y = 0.0f;
     front.fn_800F7FF0();
     direction += front * 3.0f;
@@ -1384,7 +1384,7 @@ void GameCamera::fn_80384188(const CharaTask* player) {
     atn::Vector3 position = mCamera.GetPosition();
     atn::Vector3 target = mCamera.GetTarget();
     atn::Vector3 up = mCamera.GetUpVector();
-    atn::Vector3 direction = mCamera.fn_80383728();
+    atn::Vector3 direction = mCamera.GetDirection();
     atn::Vector3 side = direction.CrossProduct(up);
     atn::Vector3 backupDirection = mBackupParam.mTarget - mBackupParam.mPosition;
     atn::Vector3 aimRotation = atn::fn_80011034(player->mUnkFA4);
@@ -1580,7 +1580,7 @@ void GameCamera::fn_80385B48(const CharaTask* player) {
     atn::Vector3 position = mCamera.GetPosition();
     atn::Vector3 target = mCamera.GetTarget();
     atn::Vector3 up = mCamera.GetUpVector();
-    atn::Vector3 direction = mCamera.fn_80383728();
+    atn::Vector3 direction = mCamera.GetDirection();
     atn::Vector3 side = direction.CrossProduct(up);
     atn::Vector3 backupDirection = mBackupParam.mTarget - mBackupParam.mPosition;
     backupDirection.fn_800F7FF0();
@@ -1876,7 +1876,7 @@ void GameCamera::fn_80387910(const CharaTask* player) {
     length = (target - position).fn_8000D3A4();
     if (length > 0.1f) {
         length = atn::Lerp(mCamera.fn_80385B40(), length, 0.4f);
-        float x = atn::fn_80011034(mCamera.fn_80383728()).x;
+        float x = atn::fn_80011034(mCamera.GetDirection()).x;
         atn::Vector3 newRotation = atn::fn_80011034(target - position);
         newRotation.x = atn::Lerp(x, newRotation.x, 0.4f);
         direction = atn::Vector3(0.0f, 0.0f, 1.0f).fn_8010F6FC(atn::EulerMatrix(newRotation));
@@ -2463,7 +2463,7 @@ void GameCamera::fn_8038B148(const CharaTask* player) {
 void GameCamera::fn_8038B650(const CharaTask* player) {
     if (mUnk808 == 0) {
         if (mPrevMode == MODE_SHOOT) {
-            atn::Vector3 direction = mUnk1F4.fn_80383728();
+            atn::Vector3 direction = mUnk1F4.GetDirection();
             atn::Vector3 start = mUnk1F4.GetPosition();
             atn::Vector3 end = mUnk1F4.GetTarget();
             atn::ColliEntry entry;
@@ -3607,7 +3607,7 @@ void GameCamera::fn_80390A88() {
 void GameCamera::fn_803918EC() {
     if (mUnk8F4) {
         atn::Vector3 position = mUnk1F4.mPosition;
-        atn::Vector3 direction = mUnk1F4.fn_80383728();
+        atn::Vector3 direction = mUnk1F4.GetDirection();
         atn::Vector3 up = mUnk1F4.mUpVector;
         float length = mUnk1F4.mUnk4C;
         float rate = mUnk8FC;
@@ -3648,7 +3648,7 @@ void GameCamera::fn_803918EC() {
 void GameCamera::fn_803920C8() {
     if (mShake.IsActive()) {
         atn::Vector3 target = mUnk1F4.mTarget;
-        atn::Vector3 direction = mUnk1F4.fn_80383728();
+        atn::Vector3 direction = mUnk1F4.GetDirection();
         atn::Vector3 offset = mShake.fn_803933F4();
         offset.fn_80011410(atn::RotMatrix('y', atn::fn_80011034(direction).y));
         target += offset;

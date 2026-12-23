@@ -21,6 +21,7 @@ public:
     // Loads a texture unless it is already in that map. The name is unknown.
     void fn_800763FC(_GXTexObj* texture, int map);   // 0x800763FC
 
+    static GraphicsDevice* GetInstance() { return instance_; }  // 0x803D71C4, name descriptive
     static GraphicsDevice* instance_;  // 0x8087EEE0
 
     unsigned char mUnk00[0x3C];  // +0x00: unknown

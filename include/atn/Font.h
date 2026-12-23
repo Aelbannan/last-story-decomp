@@ -15,8 +15,10 @@ public:
     // Converts Shift-JIS text; the size is the number of characters that fit. Returns the length with the
     // terminator, 0 without text or buffer.
     unsigned int ConvertUnicode(wchar_t* dest, const char* text, unsigned long size);  // 0x8006F2F0
+    unsigned int fn_8006F5E8(std::string& dest, const wchar_t* text);  // 0x8006F5E8: converts to Shift-JIS
     void fn_8006F548(std::wstring& dest, const char* text);  // 0x8006F548: converts Shift-JIS text
 
+    static Font* GetInstance() { return instance_; }  // name descriptive
     static Font* instance_;  // 0x8087EEC8
 };
 

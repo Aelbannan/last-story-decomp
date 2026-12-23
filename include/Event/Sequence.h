@@ -196,8 +196,8 @@ public:
             return length;
         }
 
-        // Point of the whole curve, rate 0 to 1. Inlined in 0x8048B720.
-        atn::Vector3 GetPointAt(float rate) const {
+        // Point of the whole curve, rate 0 to 1 (0x8052DADC). Inlined in 0x8048B720.
+        atn::Vector3 GetPosition(float rate) const {
             if (rate <= 0.0f) {
                 return mPoints[0];
             }

@@ -13,6 +13,10 @@ class MapTask;
 class NewCampTask;
 
 namespace atn {
+class D2A_Task;
+struct D2ARect;
+template <int VAR_MAX, int TEXT_MAX>
+class D2A_TaskInstanceBase;
 class MindowsFolder;
 class D3Anime;
 class D3AnimeInstance;
@@ -56,21 +60,22 @@ public:
 
     // Owned array, sizeof 4. The new array is stored before the old one is freed, like in boost::scoped_array; the
     // name is descriptive.
-    class LayoutPartArray {
+    template <typename T>
+    class OwnedArray {
     public:
-        LayoutPartArray() : mParts(0) {}
-        ~LayoutPartArray() { delete[] mParts; }
+        OwnedArray() : mItems(0) {}
+        ~OwnedArray() { delete[] mItems; }
 
-        void Reset(LayoutPart* parts = 0) {
-            LayoutPart* old = mParts;
-            mParts = parts;
+        void Reset(T* items = 0) {
+            T* old = mItems;
+            mItems = items;
             delete[] old;
         }
-        LayoutPart* Get() const { return mParts; }
-        LayoutPart& operator[](int index) const { return mParts[index]; }
+        T* Get() const { return mItems; }
+        T& operator[](int index) const { return mItems[index]; }
 
     private:
-        LayoutPart* mParts;  // +0x00
+        T* mItems;  // +0x00
     };
 
     // Reached only through a pointer or stored in a list; real types unknown.
@@ -88,7 +93,7 @@ public:
     virtual void VFunc09();                                 // slot 9, 0x80512024
     virtual void VFunc10();                                 // slot 10, 0x801CFC38
     virtual void VFunc11(int value);                        // slot 11, 0x8051201C
-    virtual unsigned char VFunc12();                        // slot 12, 0x801CFC30
+    virtual int VFunc12();                                  // slot 12, 0x801CFC30
     virtual void VFunc13(int pause);                        // slot 13, 0x8051120C
     virtual void VFunc14(atn::MindowsFolder* folder);       // slot 14, 0x805112FC
     virtual void VFunc15();                                 // slot 15, 0x80511718
@@ -100,26 +105,38 @@ public:
     virtual void VFunc21(LayoutPart* part);                 // slot 21, 0x80510568
     virtual void VFunc22(LayoutPart* part, int arg1, int arg2, float arg3);  // slot 22, 0x805109D0
 
+    // Weak functions, used by NewCampTask. The names are descriptive.
+    atn::XscaData* GetXsca() { return mUnk5C.GetXsca(); }  // 0x8052C684
+    atn::Vector3 GetUnk64() { return mUnk64; }             // 0x8052DEA8
+    atn::Vector3 GetUnk70() { return mUnk70; }             // 0x8052DEBC
+
     // Creates the layouts of the parts; an instance is a D3AnimeInstance.
     void fn_8050FB3C(int num, LayoutPart* parts, const PartName* names, int noWait, int isInstance);
+    // Starts the layouts of the parts.
+    void fn_8050FC8C(int num, LayoutPart* parts, int arg3);
     // Looks for the parts in the locator sets of a map whose name contains the last argument.
     void fn_8050FD3C(MapTask* map, LayoutPart* parts, const PartName* names, int num, const char* locatorSet);
     void fn_8051125C(LayoutPart* part, atn::D3Anime* anime, const atn::Vector3& offset, const atn::Vector3& scale,
                      const char* locator);
+    void fn_805112AC(LayoutPart* part, atn::D3AnimeInstance* anime, const atn::Vector3& offset,
+                     const atn::Vector3& scale, const char* locator);
+    // Show the cursor of the menu at a place of a layout.
+    void fn_805118B8(atn::D2A_Task* model, const char* arg2, LayoutPart* part, atn::D2ARect& rect, int arg5);
+    void fn_805119CC(atn::D2A_TaskInstanceBase<32, 8>* model, const char* arg2, LayoutPart* part, atn::D2ARect& rect,
+                     int arg5);
+    // Move the cursor +0x80 with up and down (0x80510D68) or left and right (0x80510E98) and play a sound.
+    void fn_80510D68(int loop, int sound);
+    void fn_80510E98(int loop, int sound);
     bool fn_8050FD24();  // true if this is the current page of the NewCampTask
 
     NewCampTask* mUnk48;             // +0x48, the parent
     int mUnk4C;                      // +0x4C, number of parts in +0x50 and handles in +0x54
-    LayoutPartArray mUnk50;          // +0x50, elements constructed by 0x801D082C
+    OwnedArray<LayoutPart> mUnk50;   // +0x50, elements constructed by 0x801D082C
     Unk54* mUnk54;                   // +0x54, owned, new[], 0x54-byte elements with destructor 0x801D0960
     float mUnk58;                    // +0x58, 0x8050F994
     atn::LH_Xsca mUnk5C;             // +0x5C, constructed at 0x8050F998
-    float mUnk64;                    // +0x64, 0x8050F9BC
-    float mUnk68;                    // +0x68, 0x8050F9C0
-    float mUnk6C;                    // +0x6C, 0x8050F9C4
-    float mUnk70;                    // +0x70, 0x8050F9C8
-    float mUnk74;                    // +0x74, 0x8050F9CC
-    float mUnk78;                    // +0x78, 0x8050F9D0
+    atn::Vector3 mUnk64;             // +0x64, moves the camera while this is the current page (4:3 screens)
+    atn::Vector3 mUnk70;             // +0x70, the same on 16:9 screens
     int mUnk7C;                      // +0x7C, 0x8050F9D4
     int mUnk80;                      // +0x80, cursor
     int mUnk84;                      // +0x84, number of items, the cursor wraps around it (0x80510D68)

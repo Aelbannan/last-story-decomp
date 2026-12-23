@@ -168,6 +168,9 @@ public:
 
 
 
+    CharaStatus& GetStatus(int playerType) { return mStatus[playerType]; }  // 0x805282AC, name descriptive
+
+    static Inventory* GetInstance() { return instance_; }  // 0x801D80B4, name descriptive
     static Inventory* instance_;  // 0x8087F4F0
 
     ItemStruct mItems[ITEM_MAX];                  // +0x0000

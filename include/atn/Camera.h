@@ -35,8 +35,7 @@ public:
     // Direction it looks in. Inlined in 0x800E3F5C, 0x800E8688 and 0x800E932C, the name is descriptive.
     Vector3 GetDirection() const { return (mTarget - mPosition).GetNormalize(); }
     const Vector3& GetUpVector() const { return mUpVector; }
-    // 0x80383728, weak: the direction of view.
-    Vector3 fn_80383728() const { return (mTarget - mPosition).GetNormalize(); }
+    // From the position to the target. The name is descriptive.
     float GetAngleOfView() const { return mAngleOfView; }
     float GetNearClip() const { return mNearClip; }
     float GetFarClip() const { return mFarClip; }

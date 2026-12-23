@@ -178,6 +178,9 @@ public:
     CharaStatusBase();
     virtual ~CharaStatusBase();
 
+    // Weak function in the game, name unknown: copies the whole object with memcpy.
+    void fn_8052C668(const CharaStatusBase& other) { memcpy(this, &other, sizeof(CharaStatusBase)); }  // 0x8052C668
+
     // 0x8029F3AC: mHP as a part of its maximum.
     float fn_8029F3AC() const { return mUnkE8.mUnk84 > 0 ? mHP / mUnkE8.mUnk84 : 0.0f; }
     // Weak function in the game, name unknown: is condition 4 set.
@@ -231,6 +234,8 @@ public:
 
     // Weak functions in the game, names unknown.
     void SetSkillPack(unsigned int index, const SkillPack& pack) { mUnk2CC[index] = pack; }  // 0x803396FC
+    void SetOwner(CharaTask* owner) { mOwner = owner; }                             // 0x8052C670
+    void ClearUnk380() { mUnk380.clear(); }                                         // 0x8052C678
     void SetUnk2FC(float a) { mUnk2FC = a; }                                        // 0x80265804
 
     // The condition is a bit number tested in mUnk0C; the time is in frames.

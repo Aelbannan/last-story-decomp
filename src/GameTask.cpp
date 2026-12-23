@@ -785,7 +785,7 @@ GameTask::~GameTask() {
     atn::RenderConfig::GetInstance()->ResetEffects();
     atn::RenderConfig::GetInstance()->ResetShadow();
     atn::RenderConfig::Unk374 param = atn::RenderConfig::instance_->GetUnk374();
-    param.mUnk00 = 0;
+    param.mEnabled = 0;
     atn::RenderConfig::instance_->SetUnk374(param);
     atn::RenderConfig::instance_->fn_80366DF8(0);
     atn::RenderConfig::instance_->fn_80366E00(1.0f);
@@ -3749,7 +3749,7 @@ void GameTask::StartEvent() {
     fn_800F1378(lbl_8087F040);
 
     atn::RenderConfig::Unk374 param = atn::RenderConfig::GetInstance()->GetUnk374();
-    param.mUnk00 = 0;
+    param.mEnabled = 0;
     atn::RenderConfig::GetInstance()->SetUnk374(param);
     atn::RenderConfig::Dof render = atn::RenderConfig::instance_->GetDof();
     render.mUnk1C = GetCurrentMap()->mUnk0F0;
@@ -3932,7 +3932,7 @@ void GameTask::fn_80371790() {
     BattleTask::instance_->fn_80371664();
     fn_8054E520(lbl_8087F8A8);
     atn::RenderConfig::Unk374 param = atn::RenderConfig::instance_->GetUnk374();
-    param.mUnk00 = 0;
+    param.mEnabled = 0;
     atn::RenderConfig::instance_->SetUnk374(param);
     if (Config::instance_->mUnk0D0 == 1) {
         PlayerManager::instance_->SetTaskPause(1);
@@ -4089,7 +4089,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
     atn::RenderConfig::GetInstance()->SetColorMatrix(color);
     atn::RenderConfig::GetInstance()->fn_80366E00(1.0f);
     atn::RenderConfig::Unk374 param = atn::RenderConfig::GetInstance()->GetUnk374();
-    param.mUnk00 = 0;
+    param.mEnabled = 0;
     atn::RenderConfig::GetInstance()->SetUnk374(param);
     fn_804DA3F8(MP::Manager2::Instance());
 }

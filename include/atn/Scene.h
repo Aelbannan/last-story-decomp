@@ -7,6 +7,7 @@
 #include "atn/Frustum.h"
 #include "atn/LH_Scene.h"
 #include "atn/Light.h"
+#include "atn/Matrix3x4.h"
 #include "atn/RenderConfig.h"
 #include "atn/SimpleArray.h"
 #include "atn/Texture.h"
@@ -97,7 +98,7 @@ public:
     int mUnk0CC;                   // +0x0CC: 0
     Unk800C16C0 mUnk0D0;           // +0x0D0
     int mReflect;                  // +0x120: word REFLECT of the map file
-    unsigned char mUnk124[0x30];   // +0x124: unknown
+    Matrix3x4 mUnk124;             // +0x124: unknown, copied as a matrix at 0x8052FA48
     Plane2 mUnk154;                // +0x154: plane of the reflection; -distance * y is the height of water effects (0x80184188)
     Texture mUnk164;               // +0x164
     int mUnk194;                          // +0x194: unknown

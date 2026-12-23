@@ -204,6 +204,7 @@ public:
     void SetUnk8A0(CharaTask* chara) { mCamera.mTarget = chara; }
 
     // Flags saved with the game. Out-of-range indexes are reported by name (strings in the four functions).
+    int GetSceneNo() const { return mSceneNo; }            // 0x8052C650, name descriptive
     int GetGlobalFlag(int index) const;                    // 0x80370174
     void SetGlobalFlag(int index, int value, int arg2);    // 0x80370320, arg2 != 0 skips the side effects
     int GetLocalFlag(int index) const;                     // 0x80370A78

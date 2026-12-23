@@ -40,6 +40,7 @@ public:
     virtual void Draw();                                      // slot 3, 0x8049ED6C
 
     int GetMapType() const { return mType; }
+    void SetMapType(int type) { mType = type; }  // 0x8052ACD4, name descriptive
     int GetMapId() const { return mId; }
     int GetMapSubId() const { return mSubId; }
 

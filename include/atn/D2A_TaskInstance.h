@@ -80,8 +80,13 @@ public:
 
     float GetTimer() const { return mTimer; }
     void SetTimer(float timer) { mTimer = timer; }
+    float GetStep() const { return mStep; }
     void SetStep(float step) { mStep = step; }
     void SetLoop(bool loop) { mLoop = loop; }
+    bool IsFinished() const {  // inlined in 0x805231F4, like D2A_Task::IsFinished
+        float last = GetLastFrame();
+        return mTimer >= last;
+    }
 
 private:
     enum { VAR_FLOAT = 0, VAR_POS = 1, VAR_UV = 2, VAR_COLOR = 3, VAR_INT = 5 };

@@ -131,6 +131,8 @@ public:
 
     // sizeof 0x34, from the members that the constructor sets.
     struct GammaSettings {
+        GammaSettings();  // 0x800BC2E0
+
         void fn_800BC328(CsvTab& csv);  // 0x800BC328: reads the values from the map file
 
         int mUnk00;        // +0x00
@@ -139,6 +141,19 @@ public:
         float mUnk0C[8];   // +0x0C
         float mUnk2C;      // +0x2C
         float mUnk30;      // +0x30
+    };
+
+    // Effect that database/camp/camp_config.csv describes (0x805303D4), sizeof 0x24, copy constructor 0x80366E08. The last members have the names of
+    // the words of that file.
+    struct Unk374 {
+        Unk374() : mEnabled(0), mUnk04(0), mColor(1.0f, 1.0f, 1.0f, 1.0f), mAngle(0.0f), mScale(0.0f), mZoom(0.0f) {}  // 0x803D6E3C
+
+        int mEnabled;  // +0x00
+        int mUnk04;    // +0x04
+        Color mColor;  // +0x08
+        float mAngle;  // +0x18
+        float mScale;  // +0x1C
+        float mZoom;   // +0x20
     };
 
     // Fog of a scene, sizeof 0x1C.
@@ -178,18 +193,6 @@ public:
         float mUnk20;  // +0x20
     };
 
-    // sizeof 0x24, copy constructor 0x80366E08.
-    struct Unk374 {
-        Unk374() : mUnk00(0), mUnk04(0), mUnk08(1.0f, 1.0f, 1.0f, 1.0f), mUnk18(0.0f), mUnk1C(0.0f), mUnk20(0.0f) {}  // inlined at 0x800B9B1C
-
-        int mUnk00;     // +0x00
-        int mUnk04;     // +0x04
-        Color mUnk08;   // +0x08
-        float mUnk18;   // +0x18
-        float mUnk1C;   // +0x1C
-        float mUnk20;   // +0x20
-    };
-
     static RenderConfig* instance_;  // 0x8087EFA8
 
     // Inline; large functions call the weak copies at 0x802F0990 and 0x802F0988. The names are descriptive.
@@ -203,6 +206,9 @@ public:
     void SetGodRay(const GodRay& godRay) { mGodRay = godRay; }
     void SetColorMatrix(const ColorMatrix& matrix) { mColorMatrix = matrix; }  // 0x80366D40
     const Bloom& GetBloom() const { return mBloom; }  // 0x80453DB4, the name is descriptive
+    // Weak functions of NewCampTask.cpp; the names are descriptive.
+    GammaSettings& GetGamma() { return mGamma; }               // 0x8052B7F4
+    void SetGamma(const GammaSettings& gamma) { mGamma = gamma; }
     // These two put effects back to their default values. Two functions, because the game loads instance_ once for
     // each and keeps the temporaries apart (0x8049ED90). The names are descriptive.
     void ResetEffects() {

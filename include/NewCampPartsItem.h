@@ -3,6 +3,7 @@
 #define NEWCAMPPARTSITEM_H
 
 #include "NewCampPartsBase.h"
+#include "db/Item.h"
 #include "std/vector.h"
 
 namespace atn {
@@ -15,8 +16,28 @@ class D3AnimeInstance;
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class NewCampPartsItem : public NewCampPartsBase {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct UnkD4;
+    enum {
+        CATEGORY_NUM = 7,
+        ROW_NUM = 10,    // lines of the list
+        PART_NUM = 12,
+        PART_ALL = 1,    // the board of the list
+        PART_CATEGORY = 5,
+    };
+
+    enum { STATE_CATEGORY = 0, STATE_LIST = 1 };
+
+    // Line of the list, sizeof 0x18. The names are descriptive.
+    struct Entry {
+        int mItemId;              // +0x00
+        unsigned short mOrder;    // +0x04, from Inventory::ItemStruct::mOrder
+        unsigned short mNum;      // +0x06
+        int mIsOwned;             // +0x08, 0 for the weapons that could not be added, Inventory::fn_8044D500
+        int mIndex;               // +0x0C, index of such a weapon, otherwise -1
+        const db::Item* mItem;    // +0x10
+        int mItemIndex;           // +0x14
+    };
+
+    static NewCampPartsItem* SetTask(NewCampTask* parent);  // 0x805169FC
 
     explicit NewCampPartsItem(NewCampTask* parent);
     virtual ~NewCampPartsItem();         // slot 0, 0x80516CA8
@@ -32,17 +53,35 @@ public:
     virtual void VFunc16();              // slot 16, 0x8051B7CC
     virtual int VFunc17();               // slot 17, 0x80516D30
 
-    std::vector<UnkD4> mUnkD4;         // +0xD4, destroyed at 0x80516CF4, element type unknown (stride 0x18)
-    int mUnkE0;                        // +0xE0, 0x80516AB0
-    int mUnkE4;                        // +0xE4, 0x80516B20
-    int mUnkE8;                        // +0xE8, 0x80516B24
-    int mUnkEC;                        // +0xEC, 0x80516AB4
+    void fn_80517B40();  // fills the list with the items of the category and sorts it
+    void fn_8051B168();  // shows the visible lines of the list
+    void fn_8051B368(const Entry& entry, int* cursor, int* top);  // moves the cursor to an entry
+    void fn_8051B440();  // selects the category
+    void fn_8051B548();  // selects an item
+
+    // Inlined in 0x8051B440 and 0x8051B548; the name is descriptive.
+    void SetState(int state) {
+        mUnk7C = state;
+        switch (mUnk7C) {
+            case STATE_CATEGORY:
+                fn_8051B168();
+                break;
+            case STATE_LIST:
+                break;
+        }
+    }
+
+    std::vector<Entry> mUnkD4;         // +0xD4, the list
+    int mUnkE0;                        // +0xE0, the category
+    int mUnkE4;                        // +0xE4, cursor in the list
+    int mUnkE8;                        // +0xE8, first visible line
+    int mUnkEC;                        // +0xEC, order: 0 by type, 1 by time
     atn::D2A_Task* mUnkF0;             // +0xF0, /data/d2anime/camp_sort.d2a
     atn::D3AnimeInstance* mUnkF4[10];  // +0xF4, /data/d2anime/item_list.d2a
     atn::D3Anime* mUnk11C;             // +0x11C, /data/d2anime/item_list_base.d2a
     atn::D3Anime* mUnk120;             // +0x120, /data/d2anime/shop_text_noitem.d2a
     atn::D3AnimeInstance* mUnk124;     // +0x124, scroll_bar.d2a
-    atn::Vector3 mUnk128;              // +0x128, 0x80516F20
+    atn::Vector3 mUnk128;              // +0x128, moves the board, smoothed
     unsigned char mUnk134[0x4];        // +0x134, unknown
 };
 
