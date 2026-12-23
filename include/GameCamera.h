@@ -268,8 +268,7 @@ public:
     ProgramOffset mProgramOffset;      // +0x93C
     float mUnk958;                     // +0x958, set to 1.0 by chr::ControlThrustForCocoon (0x80196548)
     float mUnk95C;                     // +0x95C, 1
-    unsigned char mUnk960[8];          // +0x960, unknown
-    float mUnk968;                     // +0x968
+    atn::Vector3 mUnk960;              // +0x960, set by chr::ControlThrust (0x8019356C)
     float mUnk96C;                     // +0x96C
     float mUnk970;                     // +0x970
     float mUnk974;                     // +0x974

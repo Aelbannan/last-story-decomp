@@ -53,7 +53,7 @@ public:
     virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x8033BFE8
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x80344BF4
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x80344C1C
-    virtual bool IsAttackingFrame() const;                // slot 28 0x80344AB8
+    virtual int IsAttackingFrame() const;                 // slot 28 0x80344AB8
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52 0x80344E88
     virtual float GetKagenuiCameraAddScale() const;       // slot 53 0x80345154
 

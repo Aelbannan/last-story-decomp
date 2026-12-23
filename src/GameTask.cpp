@@ -67,14 +67,14 @@ void GameTask::SetLocalFlag(int index, int value) {
 }
 
 // 0x8036DAA8
-bool GameTask::fn_8036DAA8(int value) {
+bool GameTask::fn_8036DAA8(CharaTask* chara) {
     if (mUnk56D8 != 0 || mUnk56D4 != 0 || mUnkD18.mUnk000 != 0) {
         return false;
     }
     if (mUnk54E4 != 0) {
         return false;
     }
-    mUnk56D8 = value;
+    mUnk56D8 = chara;
     return true;
 }
 

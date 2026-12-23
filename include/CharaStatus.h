@@ -185,6 +185,7 @@ public:
     // The names of the next functions are those of LastWorld_tools.rso whose signature and
     // purpose fit; the condition functions follow each other there in this order.
     int SetConditionChange(unsigned int condition, int a, int b, int c, int d, int e, int f);  // 0x8012F440
+    bool HasUnk2F4() const { return mUnk2F4 > 0.0f; }  // inlined at 0x801A5D3C
     void AddTension(float rate);     // 0x8012F034, adds to mUnk228
     void CalcNakedParam();           // 0x8012B3E8, mUnk28 from the level
     void CalcBaseParam();            // 0x8012B988, mUnkE8 from mUnk28 and the equipment
@@ -198,7 +199,6 @@ public:
     void fn_8012DD70();              // the HP are used up
     void fn_8012DF7C(int a, int b, const db::Skill* skill);
     void fn_8012E244(const db::SkillBase* skill);
-    bool HasUnk2F4() const { return mUnk2F4 > 0.0f; }  // inlined in 0x80179730, the name is unknown
     bool fn_8012E534() const;        // condition 0x1000
     void fn_8012F188(float rate);    // adds to mUnk42C
     int fn_8012F3D8() const;         // stage of mUnk42C, 0 to 3
@@ -240,7 +240,7 @@ public:
     int mUnk24C[32];                             // +0x24C, timer per condition bit
     atn::static_vector<SkillPack, 4> mUnk2CC;    // +0x2CC
     CharaTask* mOwner;                           // +0x2F0
-    float mUnk2F4;                               // +0x2F4
+    float mUnk2F4;                               // +0x2F4, tested by HasUnk2F4 at 0x801A5D3C
     float mUnk2F8;                               // +0x2F8
     float mUnk2FC;                               // +0x2FC
     int mUnk300;                                 // +0x300, timer

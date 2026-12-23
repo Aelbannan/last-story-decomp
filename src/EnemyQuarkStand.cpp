@@ -1771,7 +1771,7 @@ void EnemyQuarkStand::fn_8035359C() {
     }
 }
 
-bool EnemyQuarkStand::IsAttackingFrame() const {
+int EnemyQuarkStand::IsAttackingFrame() const {
     if (mUnk14B0 != 0) {
         switch (mActionMode) {
         case 6:

@@ -47,6 +47,20 @@ public:
         unsigned int mUnk08;  // +0x08, 0x805A72B0, bit flags
     };
 
+    // sizeof 0x24, written as a whole at 0x801A3A10. Names unknown.
+    struct Unk15D8 {
+        Unk15D8() : mUnk04(0.0f, 0.0f, 0.0f), mUnk10(-1.0f), mUnk15(false), mUnk18(2), mUnk1C(0), mUnk20(0) {}
+
+        int mUnk00;           // +0x00, 0x805A727C
+        atn::Vector3 mUnk04;  // +0x04, position (0x805A9C1C)
+        float mUnk10;         // +0x10, 0x805A728C
+        bool mUnk14;          // +0x14, 0x805A7290
+        bool mUnk15;          // +0x15, 0x805A7294
+        int mUnk18;           // +0x18, 0x805A7298
+        int mUnk1C;           // +0x1C, 0x805A729C
+        int mUnk20;           // +0x20, 0x805A72A0
+    };
+
     explicit TacView(atn::Task* parent);
     virtual ~TacView();          // slot 0, 0x805A7650
     virtual bool Query();        // slot 1, 0x805A76E4
@@ -107,14 +121,7 @@ public:
     int mUnk15CC;                                   // +0x15CC, 0x805A79B0
     int mUnk15D0;                                   // +0x15D0, 0x805A79B8
     bool mUnk15D4;                                  // +0x15D4, 0x805A7278
-    int mUnk15D8;                                   // +0x15D8, 0x805A727C
-    atn::Vector3 mUnk15DC;                          // +0x15DC, 0x805A9C1C
-    float mUnk15E8;                                 // +0x15E8, 0x805A728C
-    bool mUnk15EC;                                  // +0x15EC, 0x805A7290
-    bool mUnk15ED;                                  // +0x15ED, 0x805A7294
-    int mUnk15F0;                                   // +0x15F0, 0x805A7298
-    int mUnk15F4;                                   // +0x15F4, 0x805A729C
-    int mUnk15F8;                                   // +0x15F8, 0x805A72A0
+    Unk15D8 mUnk15D8;                               // +0x15D8
     int mUnk15FC;                                   // +0x15FC, 0x805A72A4
     Unk1600 mUnk1600[16];                           // +0x1600, elements of 0xC bytes
     atn::SoundHandle mUnk16C0;                      // +0x16C0, constructed at 0x805A73A8

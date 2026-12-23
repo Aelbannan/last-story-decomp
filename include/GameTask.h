@@ -208,7 +208,7 @@ public:
     int fn_8036DBC0(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara);
     bool fn_80375184() const;             // mUnk5638 == 0; 28 callers
     void fn_80371320(int value);          // passes the value to the GamePauseTask
-    bool fn_8036DAA8(int value);          // sets mUnk56D8 if nothing else is running
+    bool fn_8036DAA8(CharaTask* chara);   // sets mUnk56D8 if nothing else is running
     void fn_8037177C();                   // clears mUnk5768, mUnk5774 and mUnk5770
     bool fn_803754C4() const;             // the camp menu exists and is not frozen
     bool fn_80376150() const;             // the map exists, flag 4 is 0 and the area of the map is not 1
@@ -326,7 +326,7 @@ public:
     float mUnk56CC;                         // +0x56CC, copy of mFrameStep of atn::RenderConfig
     int mUnk56D0;                           // +0x56D0
     CharaTask* mUnk56D4;                    // +0x56D4 (0x80373164)
-    int mUnk56D8;                           // +0x56D8, set by fn_8036DAA8
+    CharaTask* mUnk56D8;                    // +0x56D8, set by fn_8036DAA8
     atn::LH_Xsca mBattleCameraFile;         // +0x56DC, /camera/battle/cm000_lv000_00.xsca
     int mUnk56E4;                           // +0x56E4
     int mUnk56E8;                           // +0x56E8, -1

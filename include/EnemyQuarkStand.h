@@ -90,7 +90,7 @@ public:
     virtual void InitDamageSphere();                      // slot 18 0x80347218
     virtual void UpdateDamageSphere();                    // slot 19 0x803482DC
     virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x80348550
-    virtual bool IsAttackingFrame() const;                // slot 28 0x80353DE8
+    virtual int IsAttackingFrame() const;                 // slot 28 0x80353DE8
     virtual void PlayModelEfp();                          // slot 36 0x80353F50
     virtual void StopModelEfp(unsigned int a);            // slot 37 0x803540BC
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x80352EC8

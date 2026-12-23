@@ -9,6 +9,7 @@
 #include "GameScene.h"
 #include "EnemyManager.h"
 #include "EnemyTask.h"
+#include "EnemyQuarkStand.h"
 #include "EquipItemData.h"
 #include "GameEventScript.h"
 #include "GameTask.h"
@@ -521,7 +522,7 @@ void CharaTask::fn_8015802C(const db::Skill* skill, CharaTask* target) {
 void CharaTask::fn_801588A0(const db::Skill* skill, const atn::Vector3& position) {
     if (skill != 0) {
         SetSkill(skill);
-        SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlHighJumpAttack(this, position, 100.0f, 0));
+        SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlHighJumpAttack(this, position, 0, 100.0f));
     }
 }
 
@@ -557,11 +558,11 @@ int CharaTask::fn_80158CA4() {
 }
 
 // 0x80158D60
-bool CharaTask::IsAttackingFrame() const {
+int CharaTask::IsAttackingFrame() const {
     if (mControl) {
         return mControl->VFunc08();
     }
-    return false;
+    return 0;
 }
 
 // 0x80158E1C
@@ -900,7 +901,7 @@ void CharaTask::fn_8016034C() {
 
 // 0x801603CC
 void CharaTask::fn_801603CC(int a, float b) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagic(this, mUnkF7C, mUnkF6C, b, a));
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagic(this, mUnkF7C, mUnkF6C, a, b));
 }
 
 // 0x801606DC
@@ -1001,8 +1002,8 @@ void CharaTask::fn_80163E70(CharaTask* beast) {
 }
 
 // 0x80164168
-void CharaTask::fn_80164168(CharaTask* enemy, int a) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlBoundShade(this, enemy, a, 15));
+void CharaTask::fn_80164168(int time, int skillId) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlBoundShade(this, time, skillId, 15));
 }
 
 // 0x80164454
@@ -1573,13 +1574,13 @@ void CharaTask::fn_8016C1E0(CharaTask* enemy) {
 }
 
 // 0x8016C4D8
-void CharaTask::fn_8016C4D8(CharaTask* enemy, const atn::Vector3 offset) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlThrustForKraken(this, enemy, offset));
+void CharaTask::fn_8016C4D8(Em302Kraken* kraken, const atn::Vector3 position) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlThrustForKraken(this, kraken, position));
 }
 
 // 0x8016C7D8
 void CharaTask::fn_8016C7D8(CharaTask* enemy) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlStickByQuark(this, enemy));
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlStickByQuark(this, static_cast<EnemyQuarkStand*>(enemy)));
 }
 
 // 0x8016CAD0

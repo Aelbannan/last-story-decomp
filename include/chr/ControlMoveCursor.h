@@ -10,14 +10,18 @@ namespace chr {
 // Vtable not located.
 class ControlMoveCursor : public ControlBase {
 public:
+    explicit ControlMoveCursor(CharaTask* owner);  // 0x801C3414
     virtual bool VFunc20() { return mUnk24; }  // slot 20, 0x801A21A4
+
+    void fn_801C3458(int a, float b, float c, float d);  // 0x801C3458, moves mUnk08 with the stick
+    bool fn_801C3D1C() const;                            // 0x801C3D1C, nothing is hit above the owner
 
     const atn::Vector3& GetUnk14() const { return mUnk14; }  // inlined, name unknown
 
 protected:
     atn::Vector3 mUnk08;  // +0x08, position given to ControlWallSlash (0x801CAB6C)
     atn::Vector3 mUnk14;  // +0x14, read as a vector at 0x802BA6C4
-    int mUnk20;           // +0x20, not recovered
+    float mUnk20;         // +0x20, 0 at first (0x801C3414)
     bool mUnk24;          // +0x24
 };
 

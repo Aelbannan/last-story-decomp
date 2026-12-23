@@ -97,6 +97,13 @@ public:
         return result;
     }
 
+    // 0x8012A218: applies a function to every component.
+    void fn_8012A218(float (*function)(float)) {
+        x = function(x);
+        y = function(y);
+        z = function(z);
+    }
+
     float fn_801C3910() const;                  // 0x801C3910: length without y; the body is in atn/MatrixUtil.h
     void fn_80011410(const Matrix3x4& matrix);  // 0x80011410: transforms in place as a point (PSMTXMultVec)
 

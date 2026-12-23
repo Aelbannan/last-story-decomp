@@ -2,35 +2,41 @@
 #ifndef CHR_CONTROL_MAGIC_H
 #define CHR_CONTROL_MAGIC_H
 
+#include "atn/SoundHandle.h"
 #include "chr/ControlDropDown.h"
 #include "chr/ControlMoveCursor.h"
 
+namespace db {
+struct Skill;
+}
+
 namespace chr {
 
-// Vtable 0x80781840.
+// Vtable 0x80781840, sizeof 0x4C.
 class ControlChant : public ControlMoveCursor {
 public:
-    ControlChant(CharaTask* owner, CharaTask* target, const atn::Vector3& position, float a, int b);  // 0x801BC5B8
+    // The order of the float and the integer arguments is not proven.
+    ControlChant(CharaTask* owner, CharaTask* target, const atn::Vector3& position, float range, int time);  // 0x801BC5B8
     virtual ~ControlChant();  // slot 0, 0x801BC904
     virtual int VFunc01();  // slot 1, 0x801BC97C
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801BDA9C
-    virtual void VFunc21();  // slot 21, 0x801C038C
+    virtual void VFunc21() { mUnk30.Stop(5, 0); }  // slot 21, 0x801C038C
 
     // Inlined in 0x80160170, names descriptive.
     void SetTarget(CharaTask* target) { mUnk34 = target; }
     void SetTime(int time) { mUnk38 = time; }
 
 private:
-    int mUnk28;               // +0x28, not recovered
-    float mUnk2C;             // +0x2C
+    float mUnk28;             // +0x28, range of the magic, mUnk58 of the skill
+    float mUnk2C;             // +0x2C, time of the chant
     atn::SoundHandle mUnk30;  // +0x30
-    CharaTask* mUnk34;        // +0x34
-    int mUnk38;               // +0x38
-    const db::Skill* mUnk3C;  // +0x3C
-    float mUnk40;             // +0x40
-    bool mUnk44;              // +0x44
-    bool mUnk45;              // +0x45
-    bool mUnk46;              // +0x46
+    CharaTask* mUnk34;        // +0x34, target
+    int mUnk38;               // +0x38, time that the chant needs
+    const db::Skill* mUnk3C;  // +0x3C, skill of the owner
+    float mUnk40;             // +0x40, given to 0x8010CB2C
+    bool mUnk44;              // +0x44, the magic starts at the end
+    bool mUnk45;              // +0x45, the chant is long enough
+    bool mUnk46;              // +0x46, the effect of the last 90 frames is shown
     bool mUnk47;              // +0x47
     float mUnk48;             // +0x48
 };
@@ -38,14 +44,14 @@ private:
 // Vtable 0x807817C8.
 class ControlMagic : public ControlBase {
 public:
-    ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, float a, int b);  // 0x801BE10C
+    ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int a, float b);  // 0x801BE10C
     virtual int VFunc01();  // slot 1, 0x801BE630
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801BFF28
     virtual atn::Vector3 VFunc04() const;  // slot 4, 0x801C0280
-    virtual bool VFunc08();  // slot 8, 0x801C0144
-    virtual bool VFunc15();  // slot 15, 0x801C0360
-    virtual int VFunc16();  // slot 16, 0x801C0358
-    virtual atn::Vector3 VFunc17();  // slot 17, 0x801C0344
+    virtual int VFunc08();  // slot 8, 0x801C0144
+    virtual int VFunc15() { return mUnk1D && mUnk18 < 2.0f; }  // slot 15, 0x801C0360
+    virtual int VFunc16() { return 0x41; }  // slot 16, 0x801C0358
+    virtual atn::Vector3 VFunc17() const { return mUnk08; }  // slot 17, 0x801C0344
     virtual bool VFunc18();  // slot 18, 0x801C01E0
 
     bool IsUnk1D() const { return mUnk1D; }  // inlined at 0x8025B254
@@ -53,7 +59,7 @@ public:
     CharaTask* GetUnk14() const { return mUnk14; }  // inlined at 0x80258CC8
 
 private:
-    // sizeof 0x24, constructor 0x801BE10C.
+    // sizeof 0x24.
     atn::Vector3 mUnk08;  // +0x08
     CharaTask* mUnk14;    // +0x14
     float mUnk18;         // +0x18

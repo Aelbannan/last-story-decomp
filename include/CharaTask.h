@@ -28,6 +28,8 @@
 #include "db/Item.h"
 #include <boost/scoped_ptr.hpp>
 
+class Em302Kraken;
+class EnemyQuarkStand;
 class ChaserGuard;
 struct AiParam;
 struct Arms;
@@ -173,7 +175,7 @@ public:
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker) {}  // slot 25 0x800E8FB4
     virtual float GetSpecialAttackLimit() { return 25.0f; }  // slot 26 0x800E8FA4
     virtual void StartMountle(const atn::Vector3& a);                       // slot 27 0x80155494
-    virtual bool IsAttackingFrame() const;                                  // slot 28 0x80158D60
+    virtual int IsAttackingFrame() const;                                   // slot 28 0x80158D60
     virtual void StartGuarded(int a);                                       // slot 29 0x8015DBC8
     virtual void StartAppear(const atn::Vector3& a, const atn::Vector3& b);  // slot 30 0x801606DC
     virtual void StartAppearEnd(int a, float b);                            // slot 31 0x80160F54
@@ -249,8 +251,11 @@ public:
     void fn_8015E7A0(const atn::Vector3& a, int b, int c);
     int fn_8015EB2C();
     void fn_8015ECC4();
+    void fn_8015DEC0(const atn::Vector3& direction);     // starts a ControlBase made by 0x8018CEF8
     void fn_8015EFAC(int a);
     void fn_80161570(int motion, int a, int b, float c, float d);  // chr::ControlOneMotion (0x801C3DCC); order inferred
+    // Explosion of a skill (none for an id up to 0) at the position of target, attacked by attacker.
+    void fn_80164454(int skillId, CharaTask* attacker, CharaTask* target, unsigned int flags);
     void fn_80164DCC(int a);
     void fn_801684A0();
     void fn_80168B1C();
@@ -369,7 +374,6 @@ public:
     void fn_8015CF98(const atn::Vector3 a);                                      // ControlEndCliffhangZanGurg
     void fn_8015D2A0(const atn::Vector3 a, const atn::Vector3 b);               // ControlStickZanGurgStand
     void fn_8015D8C0(const atn::Vector3& direction, CharaTask* attacker, float b);              // ControlGuard
-    void fn_8015DEC0(const atn::Vector3& direction);                              // ControlGuardCounter
     void fn_8015E1B8(const atn::Vector3& direction);                              // ControlAvoid
     void fn_801603CC(int a, float b);                                             // ControlMagic with mSkill
     void fn_8016125C(const SkillPack* pack, CharaTask* target, int motionNo, const char* node,
@@ -384,7 +388,7 @@ public:
     void fn_801635B8(const atn::Vector3& a, const atn::Vector3& b);               // ControlThroughRope
     void fn_80163B88(const atn::Vector3& a, const atn::Vector3& b);               // ControlDiveIntoWater
     void fn_80163E70(CharaTask* beast);                                           // ControlRideBeast
-    void fn_80164168(CharaTask* enemy, int a);                                    // ControlBoundShade
+    void fn_80164168(int time, int skillId);                                    // ControlBoundShade
     void fn_801644D4(const atn::Vector3 position, CharaTask* target);            // ControlJumpAt
     void fn_801647BC();                                                           // ControlAttractHateCharge
     void fn_80164F54(int time);                                                   // ControlDetect
@@ -399,7 +403,7 @@ public:
     void fn_8016BBCC(const atn::Vector3& direction, int time, int motionNo);      // ControlOttotto
     void fn_8016BEDC(CharaTask* enemy, atn::Vector3 offset);               // ControlThrust
     void fn_8016C1E0(CharaTask* enemy);                                           // ControlThrustForCrab
-    void fn_8016C4D8(CharaTask* enemy, const atn::Vector3 offset);               // ControlThrustForKraken
+    void fn_8016C4D8(Em302Kraken* kraken, const atn::Vector3 position);               // ControlThrustForKraken
     void fn_8016C7D8(CharaTask* enemy);                                           // ControlStickByQuark
     void fn_8016CDB8(int time, int a);                                            // ControlStagger
     void fn_8016D0A0(int a);                                                      // ControlSlip
@@ -544,6 +548,7 @@ public:
     int GetUnk12A4_40() const { return mUnk12A4_40; }                  // 0x8014969C
     void fn_80198514(const atn::Vector3& a) { mUnk6B8 = a; }    // 0x80198514
     atn::static_vector<Arms*, 8>& fn_80266FA4() { return mArms; }  // 0x80266FA4
+    const atn::ColliBase* fn_80198C00() const { return &mColliCapsule; }  // 0x80198C00
 
     // Inlined setters, names unknown. The constructors at 0x801B409C and 0x801B4238 and
     // 0x8019A524 load the owner after the argument, as a call to an inline function does.
@@ -559,7 +564,16 @@ public:
             mUnk54C &= ~0x2000;
         }
     }
+    void SetSkill(const db::Skill* skill) {  // 0x8018E438 loads the owner once
+        mPrevSkill = mSkill;
+        mSkill = skill;
+    }
+    void SetUnk580(float a, float b) {  // 0x8018B87C loads the owner once
+        mUnk580 = a;
+        mUnk584 = b;
+    }
     void SetUnkF1C(const atn::Matrix3x4* a) { mUnkF1C = a; }  // the destructor at 0x801993EC
+    const atn::Matrix3x4* GetUnkF1C() const { return mUnkF1C; }
 
     // Inlined checks, names unknown. The same code is at 0x801AE6D4 and 0x80441F50.
     bool IsVisible() const { return !((mUnk54C & 8) == 8); }  // inlined at 0x80251A30, see fn_8016E4C4
@@ -580,10 +594,6 @@ public:
 
     // Inlined getters: 0x801953B8 and 0x801C7918 only match when the value comes from a call.
     const db::Skill* GetSkill() const { return mSkill; }
-    void SetSkill(const db::Skill* skill) {
-        mPrevSkill = mSkill;
-        mSkill = skill;
-    }
     int GetUnkFB4() const { return mUnkFB4; }
     bool IsUnkH() const { return mUnk140C >= 0 && mUnk12AA_40; }  // 0x8011CE40 and 0x805A4534
     bool IsUnkD() const { return IsUnkB() && !IsUnkC(); }  // 0x8013C480 where it is not inlined

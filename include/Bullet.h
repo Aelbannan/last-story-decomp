@@ -50,14 +50,16 @@ public:
     void fn_8010EE78(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
                      CharaTask* owner, int hitId, unsigned int flags, float speed);  // 0x8010EE78
 
+    BulletParam GetParam() const { return mParam; }  // inlined at 0x80196A98, the name is descriptive
+    // Inlined at 0x8018D840, the names are descriptive.
+    const atn::Vector3& GetPosition() const { return mPosition; }
+    CharaTask* GetOwner() const { return mOwner; }
     bool IsUsed() const { return (mFlags & 0x10000) == 0x10000; }  // inlined at 0x801010A0, the name is descriptive
 
     // Inlined at 0x803402C0, the names are descriptive.
     void AddFlags(unsigned int flags) { mFlags |= flags; }
-    atn::Vector3 GetPosition() const { return mPosition; }
     atn::Vector3 GetVelocity() const { return mVelocity; }
     void SetVelocity(const atn::Vector3& velocity) { mVelocity = velocity; }
-    BulletParam GetParam() const { return mParam; }
     float GetUnk78() const { return mUnk78; }
 
 protected:

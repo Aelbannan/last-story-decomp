@@ -111,8 +111,8 @@ public:
     bool fn_80056EB0(const ColliGridPos& position) const;  // 0x80056EB0: is this object near the position
 
     unsigned int GetFlags() const { return mFlags; }
-    void SetFlags(unsigned int flags) { mFlags |= flags; }
     int fn_801A03F4() const { return (mFlags >> 1) & 1; }  // 0x801A03F4
+    void SetFlags(unsigned int flags) { mFlags |= flags; }
     Task* GetOwner() const { return mOwner; }              // 0x801A0400
     void SetOwner(Task* owner) { mOwner = owner; }
     void SetAttribute(int attribute) { mData.mField04 = attribute; }
