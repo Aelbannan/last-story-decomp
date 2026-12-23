@@ -369,13 +369,13 @@ public:
     }
     // The player cannot act while the bit is set. The names of the two are descriptive.
     static void LockPlayer() {
-        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        PlayerTask* player = PlayerManager::GetInstance() != 0 ? PlayerManager::GetInstance()->GetHead() : 0;
         if (player != 0) {
             player->mUnk54C |= 0x10;
         }
     }
     static void UnlockPlayer() {
-        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        PlayerTask* player = PlayerManager::GetInstance() != 0 ? PlayerManager::GetInstance()->GetHead() : 0;
         if (player != 0) {
             player->mUnk54C &= ~0x10;
         }
@@ -397,10 +397,10 @@ public:
         return true;
     }
     const gs::ScriptCommand* GetEnd(const gs::EventScript* page) const {
+        unsigned int i;
+        unsigned int count = page->GetCommandCount();
         const gs::ScriptCommand* command = page->GetCommands();
-        unsigned int i = 0;
-        unsigned int count = page->mCommandCount;
-        for (; i < count; i++) {
+        for (i = 0; i < count; i++) {
             command = fn_8039CCB4(command);
         }
         return command;

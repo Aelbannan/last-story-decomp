@@ -44,6 +44,8 @@ struct EventScript {
     bool IsInScenes(int no) const { return no >= mSceneMin && no <= mSceneMax; }
     bool IsForScene(int no) const { return IsForAllScenes() || IsInScenes(no); }
 
+    // The number of the commands; the name is descriptive.
+    unsigned int GetCommandCount() const { return mCommandCount; }
     const ScriptCommand* GetCommands() const { return (const ScriptCommand*)(this + 1); }
 
     int mId;                         // +0x00

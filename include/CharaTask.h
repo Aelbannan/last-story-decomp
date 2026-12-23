@@ -562,6 +562,9 @@ public:
     const atn::Model* GetModel() const { return &mModel; }          // 0x800F84C8
     CharaStatus* GetStatus() { return &mStatus; }                   // 0x800F52F0
     CharaAIData* GetAIData() { return &mAIData; }                   // 0x800F530C
+    const atn::Vector3& GetUnkF6C() const { return mUnkF6C; }  // inlined in 0x80387548; the name is descriptive
+    float GetUnk570() const { return mUnk570; }  // inlined in 0x803CB044; the name is descriptive
+    float GetMoveSpeed() const { return mMoveSpeed; }  // inlined in 0x8039F9A4; the name is descriptive
     int GetCharaId() const { return mCharaId; }                     // 0x8000D9F8
     const atn::Vector3& GetPosition() const { return mPosition; }   // 0x8013C38C
     const atn::Vector3& fn_803727D4() const { return mScale; }      // 0x803727D4
@@ -714,7 +717,6 @@ public:
     bool HasUnk648() const { return mUnk648 != 0; }                                          // 0x803D7028
     float GetUnkFB8() const { return mUnkFB8; }                                              // 0x803D707C
     float GetUnkFBC() const { return mUnkFBC; }                                              // 0x803D7074
-    const atn::Vector3& GetUnkF6C() const { return mUnkF6C; }
     int GetUnk12A4_04() const { return mUnk12A4_04; }                                        // 0x803D6EAC
     int GetUnk1374_80() const { return (mUnk1374 >> 7) & 1; }                                // 0x803D719C
 
@@ -919,6 +921,7 @@ public:
     unsigned int mUnk12A7_04 : 1;
     unsigned int mUnk12A7_02 : 1;
     unsigned int mUnk12A7_01 : 1;
+    bool GetUnk12A7_01() const { return mUnk12A7_01; }  // inlined in 0x803A98EC; the name is descriptive
     unsigned int mUnk12A8_80 : 1;  // +0x12A8
     unsigned int mUnk12A8_40 : 1;
     unsigned int mUnk12A8_20 : 1;

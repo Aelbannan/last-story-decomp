@@ -81,7 +81,6 @@ void fn_801EB078(CrowdManager* manager);
 int fn_8035E7CC(EnvSeManager* manager);
 void fn_8035E858(EnvSeManager* manager);
 void fn_8035F33C(EnvSeManager* manager, const char* name);
-GameEventScript* fn_80393610(GameScene* scene, const char* name, int type, int id);
 void fn_803B3C10(GameMessageTable* table, const char* name);
 int fn_803B3CA8(GameMessageTable* table);  // is it loading
 int fn_803CE160(int type, int id, int subId);
@@ -99,8 +98,6 @@ void fn_800638B0(atn::DrawHelper* helper, const atn::Vector3& end, const atn::Ve
 int fn_80435CBC(GimmickCommon* gimmick);
 int fn_8043A530(GimmickCommon* gimmick);
 const db::TreasureBoxParam* fn_8021ECD0(int no);
-void fn_8047E5DC(Event::Manager* manager, int no);
-int fn_8047F268(Event::Manager* manager, int no);
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b, int c);
 }
 std::string fn_80393BEC(const int& value);  // boost::lexical_cast<std::string>
@@ -222,7 +219,7 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
         }
         std::string script(path);
         atn::FileChangeExtension(script, "sc");
-        mEventScript = fn_80393610(this, script.c_str(), map, sub);
+        mEventScript = GameEventScript::SetTask(this, script.c_str(), map, sub);
         mEventScript->SetTaskPause(1);
         std::string sound(path);
         atn::FileChangeExtension(sound, "envse");
@@ -316,8 +313,9 @@ GameScene::~GameScene() {
 bool GameScene::Query() {
     if (mUnk48 == 0) {
         int loaded = 1;
+        atn::LH_Binary* files = mUnk4C;
         for (unsigned int i = 0; i < 3; i++) {
-            if (mUnk4C[i].IsLoading()) {
+            if (files[i].IsLoading()) {
                 loaded = 0;
             }
         }
@@ -330,14 +328,14 @@ bool GameScene::Query() {
         if (loaded) {
             mUnk48++;
             for (unsigned int i = 0; i < 3; i++) {
-                if (mUnk4C[i].GetBuffer() != 0 && mUnk4C[i].GetSize() != 0) {
-                    unsigned int size = mUnk4C[i].GetSize();
-                    LoadScene((const char*)mUnk4C[i].GetBuffer(), size, i);
+                if (files[i].GetBuffer() != 0 && files[i].GetSize() != 0) {
+                    unsigned int size = files[i].GetSize();
+                    LoadScene((const char*)files[i].GetBuffer(), size, i);
                 }
             }
             fn_803CAABC();
             for (unsigned int i = 0; i < 3; i++) {
-                mUnk4C[i].Release();
+                files[i].Release();
             }
             atn::Vector3 position;
             atn::Vector3 rotation;
@@ -378,7 +376,7 @@ bool GameScene::Query() {
                GameBgm::instance_->GetState() != 2) {
         for (unsigned int i = 0; i < mUnk180.size(); i++) {
             if (mUnk180[i] >= 0) {
-                fn_8047E5DC(Event::Manager::s_Instance, mUnk180[i]);
+                Event::Manager::s_Instance->Request(mUnk180[i]);
             }
         }
         if (ArenaTask::instance_ != 0) {
@@ -388,7 +386,7 @@ bool GameScene::Query() {
     } else if (mUnk48 == 2) {
         bool result = true;
         for (unsigned int i = 0; i < mUnk180.size(); i++) {
-            if (mUnk180[i] >= 0 && !fn_8047F268(Event::Manager::s_Instance, mUnk180[i])) {
+            if (mUnk180[i] >= 0 && !Event::Manager::s_Instance->IsPrepared(mUnk180[i])) {
                 result = false;
                 break;
             }
@@ -430,11 +428,16 @@ inline int CheckBits(int bits) {
     return 1;
 }
 
+// Inlined in the three functions that make characters. The name is descriptive.
+inline int CheckPageMode(const gs::NpcSetPoint& point) {
+    return CheckBits(point.mPageMode);
+}
+
 CharaTask* GameScene::fn_803C0634(int index) {
     int a = (mUnk80[index].mFlags & 0x800) == 0;
-    if ((TownTask::instance_ == 0 || Config::instance_->mUnk188 == 0 ||
+    if ((TownTask::GetInstance() == 0 || Config::instance_->mUnk188 == 0 ||
          IsNeededByScript(mEventScript, mUnk80[index], a)) &&
-        CheckBits(mUnk80[index].mPageMode)) {
+        CheckPageMode(mUnk80[index])) {
         NpcTask* chara = NpcTask::SetTask(NpcManager::instance_, mUnk80[index].mCharaId);
         chara->AnalyzePointUserData(mUnk80[index].mUserData, this);
         chara->SetTaskPause(1);
@@ -470,9 +473,9 @@ CharaTask* GameScene::fn_803C0634(int index) {
 
 CharaTask* GameScene::fn_803C0938(int index) {
     int a = (mUnk90[index].mFlags & 0x800) == 0;
-    if ((TownTask::instance_ == 0 || Config::instance_->mUnk188 == 0 ||
+    if ((TownTask::GetInstance() == 0 || Config::instance_->mUnk188 == 0 ||
          IsNeededByScript(mEventScript, mUnk90[index], a)) &&
-        CheckBits(mUnk90[index].mPageMode)) {
+        CheckPageMode(mUnk90[index])) {
         int charaId = mUnk90[index].mCharaId;
         if (charaId >= 199900 && charaId < 200000) {
             charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->mUnk64A0[charaId % 100]);
@@ -507,9 +510,9 @@ CharaTask* GameScene::fn_803C0938(int index) {
 
 CharaTask* GameScene::fn_803C0C2C(int index) {
     int a = (mUnk88[index].mFlags & 0x800) == 0;
-    if ((TownTask::instance_ == 0 || Config::instance_->mUnk188 == 0 ||
+    if ((TownTask::GetInstance() == 0 || Config::instance_->mUnk188 == 0 ||
          IsNeededByScript(mEventScript, mUnk88[index], a)) &&
-        CheckBits(mUnk88[index].mPageMode)) {
+        CheckPageMode(mUnk88[index])) {
         EnemyTask* chara = EnemyTask::SetTask(EnemyManager::instance_, &mUnk88[index], 0);
         chara->AnalyzePointUserData(mUnk88[index].mUserData, this);
         chara->SetTaskPause(1);
@@ -715,7 +718,7 @@ void GameScene::LoopExecute() {
 }
 
 void GameScene::fn_803C1CAC() {
-    CharaTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
     if (player == 0) {
         return;
     }
@@ -728,13 +731,13 @@ void GameScene::fn_803C1CAC() {
         if (box->mUnk24 != mMap->mUnk0E0) {
             mMap->fn_804A04AC(box->mUnk24, box->mUnk28, box->mUnk2C, box);
         }
-    } else if (mMap->mUnk0E0 != mMap->mUnk0E8) {
+    } else if (mMap->IsUnk0E0Changed()) {
         mMap->fn_804A04AC(mMap->mUnk0E8, -1, -1, 0);
     }
 }
 
 void GameScene::fn_803C1E3C() {
-    CharaTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
     if (player == 0) {
         return;
     }
@@ -784,7 +787,7 @@ const gs::CameraBox* GameScene::fn_803C2090(const atn::SimpleArray<gs::CameraBox
             bound.mHalfSize = box.mSize;
             atn::Sphere sphere;
             sphere.mCenter = chara->mPosition;
-            sphere.mCenter.y += chara->mUnk5B0;
+            sphere.mCenter.y += chara->GetUnk5B0();
             sphere.mRadius = 0.0f;
             if (atn::fn_80051CD8(sphere, bound)) {
                 float size = box.mSize.GetSquareLength();
@@ -1101,6 +1104,137 @@ T* GameScene::FindById(atn::SimpleArray<T>& points, int id) {
         }
     }
     return 0;
+}
+
+template <typename T>
+void GameScene::LoadPointGroup(atn::SimpleArray<gs::PointGroup<T> >& groups, atn::SimpleArray<T>& points,
+                               atn::Csv& csv) {
+    unsigned int index = 0;
+    if (groups.GetData() == 0) {
+        groups.Create(atoi(csv.GetNextCell()), MEMORY_TAG_1, "ScenePointGroup");
+    } else {
+        index = groups.size();
+        groups.Resize(index + atoi(csv.GetNextCell()), MEMORY_TAG_1, "ScenePointGroup");
+    }
+    while (csv.NextLine()) {
+        std::string word(csv.GetNextCell());
+        if (word == "end") {
+            break;
+        }
+        if (word[0] == ';') {
+            continue;
+        }
+        fn_803C3724(groups[index], csv);
+        int num = 0;
+        memset(groups[index].mPoints, 0, sizeof(groups[index].mPoints));
+        std::string list(csv.GetNextCell());
+        Tokenizer tokens(list, boost::char_separator<char>(":"));
+        for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); ++it) {
+            T* point = FindById(points, atoi(it->c_str()));
+            if (point != 0) {
+                groups[index].mPoints[num] = point;
+                num++;
+                if (num >= 32) {
+                    break;
+                }
+            }
+        }
+        groups[index].mUnk90 = FindById(points, atoi(csv.GetNextCell()));
+        index++;
+    }
+}
+
+template <typename T>
+void GameScene::LoadCharaPointGroup(atn::SimpleArray<gs::CharaPointGroup<T> >& groups, atn::SimpleArray<T>& points,
+                                    atn::Csv& csv) {
+    unsigned int index = 0;
+    if (groups.GetData() == 0) {
+        groups.Create(atoi(csv.GetNextCell()), MEMORY_TAG_1, "SceneCharaGroup");
+    } else {
+        index = groups.size();
+        groups.Resize(index + atoi(csv.GetNextCell()), MEMORY_TAG_1, "SceneCharaGroup");
+    }
+    while (csv.NextLine()) {
+        std::string word(csv.GetNextCell());
+        if (word == "end") {
+            break;
+        }
+        if (word[0] == ';') {
+            continue;
+        }
+        fn_803C3724(groups[index], csv);
+        int num = 0;
+        memset(groups[index].mPoints, 0, sizeof(groups[index].mPoints));
+        std::string list(csv.GetNextCell());
+        Tokenizer tokens(list, boost::char_separator<char>(":"));
+        for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); ++it) {
+            T* point = FindById(points, atoi(it->c_str()));
+            if (point != 0) {
+                groups[index].mPoints[num] = point;
+                num++;
+                if (num >= 32) {
+                    break;
+                }
+            }
+        }
+        groups[index].mLeaderId = atoi(csv.GetNextCell());
+        groups[index].mLeader = FindById(points, groups[index].mLeaderId);
+        groups[index].mUnk98 = atoi(csv.GetNextCell());
+        csv.GetNextCell();
+        groups[index].mUnk9C = atoi(csv.GetNextCell());
+        index++;
+    }
+}
+
+template <typename T>
+void GameScene::LoadCharaPoint(atn::SimpleArray<T>& list, atn::Csv& csv, int no) {
+    unsigned int base = 0;
+    if (list.GetData() == 0) {
+        list.Create(atoi(csv.GetNextCell()), MEMORY_TAG_1, "SceneCharaPoint");
+    } else {
+        base = list.size();
+        list.Resize(base + atoi(csv.GetNextCell()), MEMORY_TAG_1, "SceneCharaPoint");
+    }
+    unsigned int index = base;
+    while (csv.NextLine()) {
+        std::string word(csv.GetNextCell());
+        if (word == "end") {
+            break;
+        }
+        if (word[0] == ';') {
+            continue;
+        }
+        list[index].mUnk10 = base + atoi(word.c_str());
+        fn_803C3724(list[index], csv);
+        list[index].mRotationY = atn::atof(csv.GetNextCell());
+        list[index].mUnk18 = atoi(csv.GetNextCell());
+        list[index].mUnk1C = atoi(csv.GetNextCell());
+        list[index].mCharaId = atoi(csv.GetNextCell());
+        std::string text(csv.GetNextCell());
+        std::vector<int> scripts;
+        Tokenizer tokens(text, boost::char_separator<char>(":"));
+        for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); ++it) {
+            scripts.push_back(atoi(it->c_str()));
+        }
+        list[index].mPages.Create(scripts.size(), MEMORY_TAG_3, "SceneScript");
+        for (unsigned int i = 0; i < scripts.size(); i++) {
+            if (no > 0) {
+                scripts[i] += no * 10000;
+            }
+            list[index].mPages[i] = scripts[i];
+        }
+        csv.GetNextCell();
+        list[index].mUnk24 = atoi(csv.GetNextCell());
+        list[index].mUnk28 = atoi(csv.GetNextCell());
+        strncpy(list[index].mUserData, csv.GetNextCell(), sizeof(list[index].mUserData) - 1);
+        list[index].mUserData[sizeof(list[index].mUserData) - 1] = '\0';
+        list[index].mFlags = atoi(csv.GetNextCell());
+        for (int i = 0; i < 3; i++) {
+            list[index].mUnk130[i] = atoi(csv.GetNextCell());
+        }
+        list[index].mPageMode = atoi(csv.GetNextCell());
+        index++;
+    }
 }
 
 void GameScene::LoadScene(const char* text, unsigned int size, int no) {
@@ -1706,136 +1840,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
     }
 }
 
-template <typename T>
-void GameScene::LoadPointGroup(atn::SimpleArray<gs::PointGroup<T> >& groups, atn::SimpleArray<T>& points,
-                               atn::Csv& csv) {
-    unsigned int index = 0;
-    if (groups.GetData() == 0) {
-        groups.Create(atoi(csv.GetNextCell()), MEMORY_TAG_1, "ScenePointGroup");
-    } else {
-        index = groups.size();
-        groups.Resize(index + atoi(csv.GetNextCell()), MEMORY_TAG_1, "ScenePointGroup");
-    }
-    while (csv.NextLine()) {
-        std::string word(csv.GetNextCell());
-        if (word == "end") {
-            break;
-        }
-        if (word[0] == ';') {
-            continue;
-        }
-        fn_803C3724(groups[index], csv);
-        int num = 0;
-        memset(groups[index].mPoints, 0, sizeof(groups[index].mPoints));
-        std::string list(csv.GetNextCell());
-        Tokenizer tokens(list, boost::char_separator<char>(":"));
-        for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); ++it) {
-            T* point = FindById(points, atoi(it->c_str()));
-            if (point != 0) {
-                groups[index].mPoints[num] = point;
-                num++;
-                if (num >= 32) {
-                    break;
-                }
-            }
-        }
-        groups[index].mUnk90 = FindById(points, atoi(csv.GetNextCell()));
-        index++;
-    }
-}
 
-template <typename T>
-void GameScene::LoadCharaPointGroup(atn::SimpleArray<gs::CharaPointGroup<T> >& groups, atn::SimpleArray<T>& points,
-                                    atn::Csv& csv) {
-    unsigned int index = 0;
-    if (groups.GetData() == 0) {
-        groups.Create(atoi(csv.GetNextCell()), MEMORY_TAG_1, "SceneCharaGroup");
-    } else {
-        index = groups.size();
-        groups.Resize(index + atoi(csv.GetNextCell()), MEMORY_TAG_1, "SceneCharaGroup");
-    }
-    while (csv.NextLine()) {
-        std::string word(csv.GetNextCell());
-        if (word == "end") {
-            break;
-        }
-        if (word[0] == ';') {
-            continue;
-        }
-        fn_803C3724(groups[index], csv);
-        int num = 0;
-        memset(groups[index].mPoints, 0, sizeof(groups[index].mPoints));
-        std::string list(csv.GetNextCell());
-        Tokenizer tokens(list, boost::char_separator<char>(":"));
-        for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); ++it) {
-            T* point = FindById(points, atoi(it->c_str()));
-            if (point != 0) {
-                groups[index].mPoints[num] = point;
-                num++;
-                if (num >= 32) {
-                    break;
-                }
-            }
-        }
-        groups[index].mLeaderId = atoi(csv.GetNextCell());
-        groups[index].mLeader = FindById(points, groups[index].mLeaderId);
-        groups[index].mUnk98 = atoi(csv.GetNextCell());
-        csv.GetNextCell();
-        groups[index].mUnk9C = atoi(csv.GetNextCell());
-        index++;
-    }
-}
-
-template <typename T>
-void GameScene::LoadCharaPoint(atn::SimpleArray<T>& list, atn::Csv& csv, int no) {
-    unsigned int base = 0;
-    if (list.GetData() == 0) {
-        list.Create(atoi(csv.GetNextCell()), MEMORY_TAG_1, "SceneCharaPoint");
-    } else {
-        base = list.size();
-        list.Resize(base + atoi(csv.GetNextCell()), MEMORY_TAG_1, "SceneCharaPoint");
-    }
-    unsigned int index = base;
-    while (csv.NextLine()) {
-        std::string word(csv.GetNextCell());
-        if (word == "end") {
-            break;
-        }
-        if (word[0] == ';') {
-            continue;
-        }
-        list[index].mUnk10 = base + atoi(word.c_str());
-        fn_803C3724(list[index], csv);
-        list[index].mRotationY = atn::atof(csv.GetNextCell());
-        list[index].mUnk18 = atoi(csv.GetNextCell());
-        list[index].mUnk1C = atoi(csv.GetNextCell());
-        list[index].mCharaId = atoi(csv.GetNextCell());
-        std::string text(csv.GetNextCell());
-        std::vector<int> scripts;
-        Tokenizer tokens(text, boost::char_separator<char>(":"));
-        for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); ++it) {
-            scripts.push_back(atoi(it->c_str()));
-        }
-        list[index].mPages.Create(scripts.size(), MEMORY_TAG_3, "SceneScript");
-        for (unsigned int i = 0; i < scripts.size(); i++) {
-            if (no > 0) {
-                scripts[i] += no * 10000;
-            }
-            list[index].mPages[i] = scripts[i];
-        }
-        csv.GetNextCell();
-        list[index].mUnk24 = atoi(csv.GetNextCell());
-        list[index].mUnk28 = atoi(csv.GetNextCell());
-        strncpy(list[index].mUserData, csv.GetNextCell(), sizeof(list[index].mUserData) - 1);
-        list[index].mUserData[sizeof(list[index].mUserData) - 1] = '\0';
-        list[index].mFlags = atoi(csv.GetNextCell());
-        for (int i = 0; i < 3; i++) {
-            list[index].mUnk130[i] = atoi(csv.GetNextCell());
-        }
-        list[index].mPageMode = atoi(csv.GetNextCell());
-        index++;
-    }
-}
 
 void GameScene::fn_803CA0F4() {
     int no = 0;
@@ -2067,7 +2072,7 @@ int GameScene::fn_803CB044(HideWall* wall, const CharaTask* chara, int c, int d)
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
     front.fn_80011410(atn::RotMatrix('y', chara->mRotation.y));
     const gs::HidePointConnectCenter* result = 0;
-    float reach = 4.0f * chara->mUnk570;
+    float reach = 4.0f * chara->GetUnk570();
     float min = 1e16f;
     d--;
     for (unsigned int i = 0; i < mUnkB4.size(); i++) {
@@ -2258,7 +2263,7 @@ int GameScene::fn_803CB820(const atn::Vector3& position, const atn::Vector3& dir
         float height = chara->mUnk5A4.y + sphere.mRadius;
         segment.mStart.y += height;
         segment.mEnd.y += height;
-        atn::Sphere range = sphere;
+        atn::Sphere range(sphere.mCenter, sphere.mRadius);
         if (from.mKind == 10) {
             range.mRadius += 2.0f;
         }
@@ -2640,7 +2645,7 @@ const gs::BgmBox* GameScene::fn_803CCDAC(const atn::SimpleArray<gs::BgmBox>& lis
             bound.mHalfSize = box.mSize;
             atn::Sphere sphere;
             sphere.mCenter = chara->mPosition;
-            sphere.mCenter.y += chara->mUnk5B0;
+            sphere.mCenter.y += chara->GetUnk5B0();
             sphere.mRadius = 0.0f;
             if (atn::fn_80051CD8(sphere, bound)) {
                 float size = box.mSize.GetSquareLength();

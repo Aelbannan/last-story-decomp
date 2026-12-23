@@ -173,7 +173,7 @@ struct CameraBox : public BaseLocation {
     int mUnk28;                       // +0x28
     int mUnk2C;                       // +0x2C
     int mUnk30;                       // +0x30
-    int mUnk34;                       // +0x34
+    unsigned int mUnk34;              // +0x34
     PointCondition mCondition;        // +0x38
     PointConditionSub mConditionSub;  // +0x48
     int mUnk54;                       // +0x54, 0 if the box cannot be used

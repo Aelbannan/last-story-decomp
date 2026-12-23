@@ -24,6 +24,7 @@ public:
 
     // Inlined in 0x803A5804, the name is descriptive.
     bool IsReady(float time) const { return mUnk50 == 0 || IsTimeOver(time); }
+    int GetUnk50() const { return mUnk50; }  // the same
     bool IsTimeOver(float time) const { return time <= mUnk60; }
 
     atn::D2A_TaskInstanceBase<32, 8>* mUnk48;  // +0x48, 0x803B61C8

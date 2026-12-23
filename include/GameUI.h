@@ -290,7 +290,7 @@ public:
     int fn_803D1574();        // 0x803D1574, is something still loading
     void fn_803D164C();       // 0x803D164C, stops the layouts of fn_803D022C
     void fn_803D2194();       // 0x803D2194, the same for fn_803D0B20
-    void fn_803D2A6C(int a);  // 0x803D2A6C, updates the screen
+    void fn_803D2A6C();  // 0x803D2A6C, updates the screen
     // Line between two characters on the tactics screen.
     void fn_803D7850(CharaTask* from, CharaTask* to, int index, int a);
     void fn_803D8344();       // 0x803D8344, removes the lines
@@ -327,8 +327,8 @@ public:
     void fn_803E4100();                                                  // 0x803E4100, clears the help of a reaction
     void fn_803E41AC(CharaTask* chara);                                  // 0x803E41AC, starts the message of a new level
     bool fn_803E43A4() const;                                            // 0x803E43A4, are there new skills
-    void fn_803E43B8(int a);                                             // 0x803E43B8
-    void fn_803E4434(int a);                                             // 0x803E4434
+    void fn_803E43B8(int a, int no);                                        // 0x803E43B8
+    void fn_803E4434(int a, int);                                         // 0x803E4434
     void fn_803E4478();                                                  // 0x803E4478
     void fn_803E44C4(int a, int name, int time);                         // 0x803E44C4, name of the place
     void fn_803E4510();                                                  // 0x803E4510, hides it

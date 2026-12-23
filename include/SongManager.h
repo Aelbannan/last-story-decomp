@@ -37,6 +37,9 @@ public:
 
     static SongManager* instance_;  // 0x8087F9F0
 
+    // Inlined in 0x803A7EB8; the names are descriptive.
+    float GetUnkB0() const { return mUnkB0.mEnd; }
+    float GetUnkD0() const { return mUnkD0.mEnd; }
     int GetFadeFrame() const;  // inlined in the destructor, name descriptive
 
     int mState;                            // +0x48: 1 while the song is playing

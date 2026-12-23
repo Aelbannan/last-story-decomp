@@ -28,6 +28,17 @@ class Csv;
 struct ColliSegment;
 }  // namespace atn
 
+// First element with the id, 0 if there is none; inlined in 0x803A2DD8. The name is descriptive.
+template <typename T>
+inline const T* FindPointById(const atn::SimpleArray<T>& points, int id) {
+    for (unsigned int i = 0; i < points.size(); i++) {
+        if (id == points[i].mId) {
+            return &points[i];
+        }
+    }
+    return 0;
+}
+
 // sizeof 0x9B8. Creator 0x803BEBAC, constructor 0x803BEC40, destructor 0x803BF9D4, vtable 0x8078BC48.
 // The names GetMap, GetEventBoxList, GetEnemySetPointList, LoadScene, ComEvFreezeParam and the types of gs:: are from
 // LastWorld_tools.rso.
@@ -66,37 +77,26 @@ public:
     // GetMap is named in LastWorld_tools.rso.
     MapTask* GetMap() const { return mMap; }
     const atn::SimpleArray<gs::EventBox>& GetEventBoxList() const { return mUnkE4; }
+    // The names of the next three are descriptive, after GetEnemySetPointList and GetEventBoxList.
+    const atn::SimpleArray<gs::NpcSetPoint>& GetNpcSetPointList() const { return mUnk80; }
+    const atn::SimpleArray<gs::NpcSetPoint>& GetFriendSetPointList() const { return mUnk90; }
+    const atn::SimpleArray<gs::EventSphere>& GetEventSphereList() const { return mUnkEC; }
     const atn::SimpleArray<gs::NpcSetPoint>& GetEnemySetPointList() const { return mUnk88; }
 
     // Inlined in 0x80183618. The name is descriptive.
     const gs::WarpPoint* FindPoint(int id) const {
-        for (unsigned int i = 0; i < mPoints.size(); i++) {
-            if (id == mPoints[i].mId) {
-                return &mPoints[i];
-            }
-        }
-        return 0;
+        return FindPointById(mPoints, id);
     }
     // Inlined in 0x8036FE74; the name is descriptive.
     const gs::WarpPoint* FindDefaultPoint() const { return FindPoint(mDefaultPointId); }
     // Inlined at 0x8026FCC8, compares the first member; the name is descriptive.
     const gs::MovePoint* FindUnk98(int id) const {
-        for (unsigned int i = 0; i < mUnk98.size(); i++) {
-            if (id == mUnk98[i].mId) {
-                return &mUnk98[i];
-            }
-        }
-        return 0;
+        return FindPointById(mUnk98, id);
     }
 
     // The three functions below are inlined in 0x803A372C; their names are descriptive.
     const gs::InteractionPoint* FindInteractionPoint(int id) const {
-        for (unsigned int i = 0; i < mUnkC4.size(); i++) {
-            if (id == mUnkC4[i].mId) {
-                return &mUnkC4[i];
-            }
-        }
-        return 0;
+        return FindPointById(mUnkC4, id);
     }
     // The point that belongs to a point, the second and the first one of the connection.
     const gs::InteractionPoint* FindConnectSecond(const gs::InteractionPoint* point) const {
@@ -119,21 +119,11 @@ public:
     }
     // Always inlined; the name is descriptive.
     const gs::EventBox* FindEventBox(int id) const {
-        for (unsigned int i = 0; i < mUnkE4.size(); i++) {
-            if (id == mUnkE4[i].mId) {
-                return &mUnkE4[i];
-            }
-        }
-        return 0;
+        return FindPointById(mUnkE4, id);
     }
     // Weak at 0x803A2DD8, inlined at 0x80175F14.
     const gs::AttentionPoint* fn_803A2DD8(int id) const {
-        for (unsigned int i = 0; i < mUnkFC.size(); i++) {
-            if (id == mUnkFC[i].mId) {
-                return &mUnkFC[i];
-            }
-        }
-        return 0;
+        return FindPointById(mUnkFC, id);
     }
 
     // Point of +0x98 by its number, which starts at 1. Weak at 0x8030C190.

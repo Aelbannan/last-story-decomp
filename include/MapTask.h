@@ -54,6 +54,7 @@ public:
         }
         return 0;
     }
+    int GetAreaCount() const { return mAreas.size(); }  // inlined in 0x803AAC60; the name is descriptive
     bool IsAreaIndex(int index) const { return 0 <= index && index < (int)mAreas.size(); }
 
     // Writes the name of the map, "wd%03d_%02d" for example. Named in LastWorld_tools.rso.
@@ -96,6 +97,7 @@ public:
     void DeleteParts(MapPartsBase* part);
 
     // Weak functions in the game, names unknown.
+    bool IsUnk0E0Changed() const { return mUnk0E0 != mUnk0E8; }  // inlined in 0x803C1CAC; the name is descriptive
     int GetUnk0E0() const { return mUnk0E0; }  // 0x80339F7C
     void SetUnk0E8(int a) { mUnk0E8 = a; }     // 0x80339F84
 

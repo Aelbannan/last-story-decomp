@@ -234,11 +234,11 @@ public:
         }
 
         // Inlined where enemies start a special attack (0x8026210C); the name is descriptive.
-        void Start(const atn::Vector3& position, bool immediate = false) {
+        void Start(const atn::Vector3& position, bool immediate = false, float a = 0.0f) {
             mPrevEnable = mEnable;
             mEnable = true;
             mPosition = position;
-            mUnk24 = 0.0f;
+            mUnk24 = a;
             mTime = immediate ? mDuration : 0;
         }
 
@@ -288,11 +288,7 @@ public:
     }
     ParamChangeSet* fn_8032ECA0() { return &mUnk46C; }
     void fn_8026610C(const atn::Vector3& position, bool immediate, float a) {  // 0x8026610C: starts the attention
-        mAttention.mPrevEnable = mAttention.mEnable;
-        mAttention.mEnable = true;
-        mAttention.mPosition = position;
-        mAttention.mUnk24 = a;
-        mAttention.mTime = immediate ? mAttention.mDuration : 0;
+        mAttention.Start(position, immediate, a);
     }
     Attention& fn_80266164() { return mAttention; }           // 0x80266164
 
@@ -307,6 +303,7 @@ public:
 
     // Turns the camera behind the player. The names are in LastWorld_tools.rso. A negative speed is the one of the
     // SetConfig; immediate moves the camera at once.
+    bool IsModeChanged() const { return mMode != mPrevMode; }  // inlined at 0x803A923C; the name is descriptive
     void StartRollBack(int immediate, int reset, float speed);                           // 0x8037EF30
     void StartRollBack(const CharaTask* player, int immediate, int reset, float speed);  // 0x8037EF48
 
@@ -387,6 +384,20 @@ public:
     void fn_80392D2C(const atn::Camera& camera, float speed);  // starts a movement from another camera
     void fn_8039328C();                       // draws the debug info
     void fn_803933A4();                       // stops the effects
+
+    // Turns to the target of 0x8037F690, six frames long. Inlined in 0x80384188 and 0x80385B48, the name is
+    // descriptive.
+    void UpdateTurn(const Param& param) {
+        mUnk83C++;
+        if (mUnk83C > 6) {
+            mUnk83C = 6;
+        }
+        float rate = mUnk83C / 6.0f;
+        mCamera.SetTarget(atn::Lerp(mUnk84C, mUnk840, rate));
+        mCamera.SetAngleOfView(atn::Lerp(mUnk85C, 0.6f * param.mAngleOfView, rate));
+        mCamera.CalcMatrix();
+        fn_80392964(1, 1, 0, 0);
+    }
 
     // Inlined in 52 places, for example gmk::ShakeCamera; the name is descriptive.
     void SetShake(int frame, float x, float y) {

@@ -1255,7 +1255,7 @@ void GameUI::fn_803D2194() {
 }
 
 // Updates everything on the screen. Every part is frozen first; what is needed in this frame goes on again.
-void GameUI::fn_803D2A6C(int) {
+void GameUI::fn_803D2A6C() {
     if (mPlayer.mIconHelpLoop->IsFreezeTask()) {
         mPlayer.mIconHelpLoop->fn_803D2A60();
     }
@@ -5077,7 +5077,7 @@ bool GameUI::fn_803E43A4() const {
     return mUnk1130.size() != 0;
 }
 
-void GameUI::fn_803E43B8(int a) {
+void GameUI::fn_803E43B8(int a, int) {
     if (a != 0) {
         mUnkD8C = 1;
         mUnkD84 = 0;
@@ -5090,7 +5090,7 @@ void GameUI::fn_803E43B8(int a) {
     }
 }
 
-void GameUI::fn_803E4434(int a) {
+void GameUI::fn_803E4434(int a, int) {
     if (a != 0) {
         mUnkD8C = 2;
         mUnkD84 = 0;
@@ -5184,10 +5184,10 @@ void GameUI::fn_803E454C() {
     fn_803CF74C();
     fn_803E4510();
     if (mUnkD8C == 1) {
-        fn_803E43B8(0);
+        fn_803E43B8(0, -1);
     }
     if (mUnkD8C == 2) {
-        fn_803E4434(0);
+        fn_803E4434(0, -1);
     }
 }
 
