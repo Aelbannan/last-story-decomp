@@ -32,8 +32,6 @@
 extern "C" {
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* position, unsigned int color, float size, float arg4);
 // Sets three colors of a material.
-void fn_80094958(atn::ModelBase* model, const char* materialName, const atn::Color& a, const atn::Color& b,
-                 const atn::Color& c);
 void ResetHpMp(CharaStatus* status);
 void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
 }
@@ -297,11 +295,11 @@ void Em209SmallGolem::LoopExecute() {
     Update();
     const atn::Material* core = mModel.fn_80092954("em209_core");
     if (core != 0) {
-        fn_80094958(&mModel, "em209_core", mStoneColor, ToColor(core->mUnk20), ToColor(core->mUnk1C));
+        mModel.fn_80094958("em209_core", mStoneColor, ToColor(core->mUnk20), ToColor(core->mUnk1C));
     }
     const atn::Material* light = mModel.fn_80092954("em209_core_light");
     if (light != 0) {
-        fn_80094958(&mModel, "em209_core_light", mStoneColor, ToColor(light->mUnk20), ToColor(light->mUnk1C));
+        mModel.fn_80094958("em209_core_light", mStoneColor, ToColor(light->mUnk20), ToColor(light->mUnk1C));
     }
     if (IsUnkD() && !IsUnkJ() && mAIData.mUnkC0 != 0) {
         const PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;

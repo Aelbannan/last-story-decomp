@@ -3,6 +3,7 @@
 #define ATN_COMPOSITEINTENSITYTINTMULTI_H
 
 #include "atn/Color.h"
+#include "atn/CompositedTextureHandle.h"
 #include "atn/Texture.h"
 #include "atn/ITextureCompositor.h"
 #include "atn/TextureComposite.h"
@@ -20,7 +21,7 @@ public:
         int mEnabled[3];    // +0x34: the mask is loaded only if one of them is set
     };
 
-    class Result;  // shared by equal compositors: found by 0x800D8624 or created by 0x800D8698
+    typedef CompositedTexture Result;  // shared by equal compositors: found by 0x800D8624 or created by 0x800D8698
 
     CompositeIntensityTintMulti(const char* name, const Mask* masks, int maskNum);  // 0x800D8C14
     virtual ~CompositeIntensityTintMulti();                                         // slot 0, 0x800D8E84
@@ -29,8 +30,12 @@ public:
     virtual void Composite();                                                       // slot 3, 0x800D8FEC
     virtual Color* GetColor(int index);                                             // slot 4, 0x800D9400
 
+    // Inlined in 0x80095750 and 0x8008B140; the names are descriptive.
+    const CompositedTextureHandle& GetHandle() const { return mResult; }
+    int GetUnk008() const { return mUnk008; }
+
 private:
-    Result* mResult;                           // +0x004: released by 0x800D8458
+    CompositedTextureHandle mResult;           // +0x004
     int mUnk008;                               // +0x008: set by Composite
     int mComposited;                           // +0x00C: also set if the result already existed
     TextureComposite mComposite;               // +0x010

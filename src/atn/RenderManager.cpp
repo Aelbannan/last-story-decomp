@@ -438,7 +438,7 @@ void RenderManager::fn_800BFC18(float x, float y, Color color) {
 float sScreenFar = -16777215.0f;
 float sScreenDepth = 1.0f;
 
-static inline GXColor ToGXColor(const Color& color) {
+static inline GXColor ArgbToGXColor(const Color& color) {
     unsigned int argb = color.ToArgb();
     GXColor result;
     result.r = argb >> 16;
@@ -461,10 +461,10 @@ void RenderManager::fn_800BFCB4(float x, float y, Color topLeft, Color topRight,
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXColor color0 = ToGXColor(topLeft);
-    GXColor color1 = ToGXColor(topRight);
-    GXColor color2 = ToGXColor(bottomLeft);
-    GXColor color3 = ToGXColor(bottomRight);
+    GXColor color0 = ArgbToGXColor(topLeft);
+    GXColor color1 = ArgbToGXColor(topRight);
+    GXColor color2 = ArgbToGXColor(bottomLeft);
+    GXColor color3 = ArgbToGXColor(bottomRight);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);

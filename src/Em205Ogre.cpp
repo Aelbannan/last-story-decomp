@@ -28,7 +28,6 @@
 
 extern "C" {
 float PSVECMag(const Vec* v);
-int fn_80093C8C(const atn::ModelBase* model, const char* material);   // is the material visible
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);  // finds a gimmick
 }
 
@@ -327,7 +326,7 @@ void Em205Ogre::vfunc63() {
                 if (difference.GetSquareLength() < distance * distance) {
                     SetActionMode(9);
                 } else {
-                    if (fn_80093C8C(&mModel, "op_02_mask") == 0 && mActionTimer % 30 == 0 && rand() % 4 == 0) {
+                    if (mModel.GetNodeVisible("op_02_mask") == 0 && mActionTimer % 30 == 0 && rand() % 4 == 0) {
                         SetActionMode(10);
                     }
                     if (mUnk14CC_80) {

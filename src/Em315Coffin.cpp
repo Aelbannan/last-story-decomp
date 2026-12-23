@@ -22,7 +22,6 @@
 #include "gs/NpcSetPoint.h"
 
 // Function without a declaration in the shared headers; the name is unknown.
-extern "C" void fn_80099E9C(atn::Model* model, const char* node, float offset, const char* name);
 
 static inline atn::Color ToColor(GXColor color) {
     atn::Color result;
@@ -30,15 +29,6 @@ static inline atn::Color ToColor(GXColor color) {
     result.g = color.g / 255.0f;
     result.b = color.b / 255.0f;
     result.a = color.a / 255.0f;
-    return result;
-}
-
-static inline GXColor ToGXColor(const atn::Color& color) {
-    GXColor result;
-    result.r = 255.0f * color.r;
-    result.g = 255.0f * color.g;
-    result.b = 255.0f * color.b;
-    result.a = 255.0f * color.a;
     return result;
 }
 
@@ -86,7 +76,7 @@ bool Em315Coffin::Query() {
         return false;
     }
     mUnk14D4.mUnk30 = 5.0f * mUnk5B0;
-    fn_80099E9C(&mModel, "hips", 0.5f, "em305");
+    mModel.SetHipsOffset("hips", 0.5f, "em305");
     fn_80313AAC((const char*)mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
     mStatus.mUnk18 |= 0xC010;
     mStatus.mUnk18 |= 0x2000000;

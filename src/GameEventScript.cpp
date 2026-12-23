@@ -85,8 +85,6 @@ void fn_80017E90(AIManager* manager, CharaTask* chara, CharaTask* target);
 void fn_80017EB0(AIManager* manager, CharaTask* chara, int gimmickId, int no);
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, unsigned int flags, const SkillOption* option, int c, int d);
 void fn_80043B34(ArenaTask* arena);
-void fn_8008B978(atn::ModelBase* model, int a);
-void fn_80093B88(atn::ModelBase* model, const char* name);
 const atn::EfpFile* fn_800EFBC4(int skillId);
 const atn::EfpFile* fn_800EFC64(int skillId);
 const atn::EfpFile* fn_800EFDA0(int skillId);
@@ -4356,8 +4354,8 @@ void GameEventScript::fn_803A4568(ExecResult& result, const gs::ScriptCommand* c
                 }
             }
         } else if (model->GetNodeNoByName(name, 0) >= 0) {
-            fn_80093B88(model, name);
-            model->fn_8009373C(name, com->mVisible == 0);
+            model->ClearNodeVisible(name);
+            model->SetNodeVisible(name, com->mVisible == 0);
         } else {
             char text[0x100];
             sprintf(text, "OptionParts not found! <%s>", name);
@@ -6074,7 +6072,7 @@ void GameEventScript::fn_803AA82C(ExecResult& result, const gs::ScriptCommand* c
     CharaTask* chara = fn_803AD05C(com->mCharaType, com->mCharaId);
     if (chara != 0) {
         chara->mUnk12A9_10 = 1;
-        fn_8008B978(&chara->mModel, 0);
+        chara->mModel.fn_8008B978(0);
     }
     result.mNext = fn_8039CCB4(com);
     result.mWait = 0;

@@ -47,15 +47,6 @@ static const char* const LEG_SE_GROUP = "GROUP_DG001";
 static const char* LEG_NODES[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
                                    "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
 
-static inline GXColor ToGXColor(const atn::Color& color) {
-    GXColor result;
-    result.r = 255.0f * color.r;
-    result.g = 255.0f * color.g;
-    result.b = 255.0f * color.b;
-    result.a = 255.0f * color.a;
-    return result;
-}
-
 Em202ForestSpider::Em202ForestSpider(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mUnk14BC(0), mUnk14D4(0), mUnk14DC(0), mUnk14E0(0), mUnk14E4(0),
       mUnk14E8(0), mUnk14EC(0), mUnk14F0(0.0f), mUnk14F4(0.0f), mUnk14F8(0), mUnk14FC(1), mUnk1500(0),
@@ -310,8 +301,8 @@ void Em202ForestSpider::Draw() {
         color = lbl_807C8398;
     }
     mUnk1940 = Lerp(mUnk1940, color, 0.15f);
-    mModel.fn_80092954("em202_body")->SetUnk18(ToGXColor(mUnk1940));
-    mModel.fn_80092954("em202_tail")->SetUnk18(ToGXColor(mUnk1940));
+    mModel.fn_80092954("em202_body")->SetUnk18(atn::ToGXColor(mUnk1940));
+    mModel.fn_80092954("em202_tail")->SetUnk18(atn::ToGXColor(mUnk1940));
     DrawRegister();
 }
 

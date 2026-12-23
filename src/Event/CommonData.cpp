@@ -167,7 +167,7 @@ void PoseData::fn_80204230() {
         mField1C = new (MEMORY_TAG_4, "", "", 0) atn::SimpleVector<Actor::NodeVar>;
         atn::SimpleVector<Actor::NodeVar> elements;
         unsigned int size = mPose->GetSize();
-        fn_8008A00C(&elements, mPose->GetBuffer(), size);
+        atn::ModelNodeVariation::fn_8008A00C(elements, mPose->GetBuffer(), size);
         *mField1C = elements;
     }
 }

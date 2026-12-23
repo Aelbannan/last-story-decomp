@@ -53,15 +53,6 @@ static MaterialColor sMaterialColors[6] = {
      atn::Color(0.39f, 0.59f, 1.0f, 1.0f)},
 };
 
-static inline GXColor ToGXColor(const atn::Color& color) {
-    GXColor result;
-    result.r = 255.0f * color.r;
-    result.g = 255.0f * color.g;
-    result.b = 255.0f * color.b;
-    result.a = 255.0f * color.a;
-    return result;
-}
-
 static inline void Transform(const atn::Matrix3x4& matrix, atn::Vector3& v) {
     PSMTXMultVec(matrix.m, (const Vec*)&v, (Vec*)&v);
 }
@@ -367,7 +358,7 @@ void Em204MulueMp::Draw() {
                 color = sMaterialColors[i].mBlue;
             }
             mColor[i] = atn::Lerp(mColor[i], color, 0.1f);
-            mModel.fn_80092954(sMaterialColors[i].mName)->SetUnk18(ToGXColor(mColor[i]));
+            mModel.fn_80092954(sMaterialColors[i].mName)->SetUnk18(atn::ToGXColor(mColor[i]));
         }
     }
     DrawRegister();

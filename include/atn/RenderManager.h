@@ -157,6 +157,8 @@ public:
     Light* fn_804848C4() const;  // 0x804848C4: first light of mScene, weak; the body is in Event/Manager.cpp
 
     static RenderManager* GetInstance() { return instance_; }
+    int GetKind() const { return mKind; }  // 0x8008E2D4, the name is descriptive
+
 private:
     void fn_800BC468(GXTexObj* texture);            // 0x800BC468
     void fn_800BC618(GXTexObj* texture, int bias);  // 0x800BC618

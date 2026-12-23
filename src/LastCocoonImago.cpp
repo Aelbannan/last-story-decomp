@@ -41,8 +41,6 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color* a, const atn::Color* b,
-                 const atn::Color* c);  // colours of a material
 void fn_803E3050(GameUI* ui, atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& size,
                  float distance);
 void fn_803E3384(GameUI* ui);
@@ -942,10 +940,10 @@ void LastCocoonImago::fn_8045CB24() {
     atn::Color rightArmColor(rightArm, rightArm, rightArm, 1.0f);
     atn::Color leftArmColor(leftArm, leftArm, leftArm, 1.0f);
     atn::Color white(1.0f, 1.0f, 1.0f, 1.0f);
-    fn_80094958(&mModel, "em206_body_l", &bodyColor, &white, &white);
-    fn_80094958(&mModel, "em206_tail_l", &bodyColor, &white, &white);
-    fn_80094958(&mModel, "em206_rarm_l", &rightArmColor, &white, &white);
-    fn_80094958(&mModel, "em206_larm_l", &leftArmColor, &white, &white);
+    mModel.fn_80094958("em206_body_l", bodyColor, white, white);
+    mModel.fn_80094958("em206_tail_l", bodyColor, white, white);
+    mModel.fn_80094958("em206_rarm_l", rightArmColor, white, white);
+    mModel.fn_80094958("em206_larm_l", leftArmColor, white, white);
     mUnk1978++;
 }
 

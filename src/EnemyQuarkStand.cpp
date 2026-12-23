@@ -53,7 +53,6 @@
 extern "C" {
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3& position, unsigned int color, float radius, float height);
 // Keeps the model above the ground by the height of a node.
-void fn_80099E9C(atn::Model* model, const char* node, float offset, const char* name);
 const atn::EffFile* fn_800EFD04(int id);  // effect of a bullet
 const atn::EfpFile* fn_800EFDA0(int id);
 void fn_80192FB4(chr::ControlBase* control);
@@ -152,7 +151,7 @@ bool EnemyQuarkStand::Query() {
         fn_80353370();
         AddUnk54C(0x200);
         fn_80288E30(0.03f);
-        fn_80099E9C(&mModel, "hips", 4.3f, "em211");
+        mModel.SetHipsOffset("hips", 4.3f, "em211");
         mUnk17F4->SetTaskPause(0);
         mUnk17F4->FreezeTask();
         mUnk17F8->SetTaskPause(0);
@@ -1802,8 +1801,8 @@ void EnemyQuarkStand::PlayModelEfp() {
     if (mUnk12A5_04) {
         return;
     }
-    mModel.fn_8009373C("op_01_horn_l", 0);
-    mModel.fn_8009373C("op_01_hornlight_l", 0);
+    mModel.SetNodeVisible("op_01_horn_l", 0);
+    mModel.SetNodeVisible("op_01_hornlight_l", 0);
     atn::EffectManager::instance_->mUnkB8 = 2;
     atn::eff::nbEffGroup(mUnk121C.get(), 0);
     atn::EffectManager::instance_->PlayEfp(*mUnk121C, &mModel, 1.0f);

@@ -40,8 +40,6 @@ void fn_80071E04(atn::GraphicsDevice* device);                                //
 void fn_800760BC(atn::GraphicsDevice* device, int x, int y, int width, int height);  // sets the scissor box
 void fn_800760D0(atn::GraphicsDevice* device);                                       // back to its default
 unsigned char* fn_800A96AC(atn::PostFxManager* manager, int width, int height, int format);  // temporary buffer
-void fn_80093D98(atn::ModelBase* model, const char* materialName, int visible);
-void fn_80093E30(atn::ModelBase* model, unsigned int crc, int visible);
 void fn_8007FAF0(atn::Material* material, int blendMode);
 }
 
@@ -519,20 +517,20 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
         material->SetUnk18(color.ToGXColor());
         fn_8007FAF0(material, 5);
     }
-    fn_80093D98(&mModel, "m_house_alpha", 0);
-    fn_80093D98(&mModel, "m_line_alpha", 0);
-    fn_80093D98(&mModel, "m_road_alpha", 0);
+    mModel.SetMaterialVisible("m_house_alpha", 0);
+    mModel.SetMaterialVisible("m_line_alpha", 0);
+    mModel.SetMaterialVisible("m_road_alpha", 0);
     atn::GraphicsDevice::GetInstance()->SetRenderState(atn::STATE_TYPE_11, 0);
     mModel.Render(manager);
     atn::GraphicsDevice::GetInstance()->SetRenderState(atn::STATE_TYPE_11, 3);
     mModel.Render(manager);
 
     for (unsigned int i = 0; i < mModel.GetMaterialSet().mMaterials.size(); i++) {
-        fn_80093E30(&mModel, mModel.GetMaterialSet().mMaterials[i]->GetNameCrc(), 0);
+        mModel.fn_80093E30(mModel.GetMaterialSet().mMaterials[i]->GetNameCrc(), 0);
     }
-    fn_80093D98(&mModel, "m_house_alpha", 1);
-    fn_80093D98(&mModel, "m_line_alpha", 1);
-    fn_80093D98(&mModel, "m_road_alpha", 1);
+    mModel.SetMaterialVisible("m_house_alpha", 1);
+    mModel.SetMaterialVisible("m_line_alpha", 1);
+    mModel.SetMaterialVisible("m_road_alpha", 1);
     mModel.Render(manager);
 
     for (unsigned int i = 0; i < mModel.GetMaterialSet().mMaterials.size(); i++) {
@@ -541,7 +539,7 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
         color.a = 1.0f;
         material->SetUnk18(color.ToGXColor());
         fn_8007FAF0(material, 1);
-        fn_80093E30(&mModel, material->GetNameCrc(), 1);
+        mModel.fn_80093E30(material->GetNameCrc(), 1);
     }
     atn::GraphicsDevice::GetInstance()->fn_80075DEC();
     fn_800760D0(atn::GraphicsDevice::GetInstance());

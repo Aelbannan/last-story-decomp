@@ -28,9 +28,7 @@
 extern "C" {
 // Moves a sphere through the world.
 // Draws a fan on the ground.
-void fn_80091CFC(atn::Model* model, const char* nodeName);
 void fn_800EB49C(CharaTask* chara);  // calls SetDead
-void fn_800F29D0(atn::Model* model, atn::Model::NodeCallback callback);
 int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk& node);
 // The list of the characters that attack chara.
 }
@@ -82,9 +80,9 @@ bool QuadrupedTask::Query() {
         mUnk56C = 0.1f;
         mUnk500.x = 0.4f;
         mUnk500.z = 1.0f;
-        fn_800F29D0(&mModel, boost::bind(&QuadrupedTask::fn_805688D0, this, _1, _2));
-        fn_80091CFC(&mModel, "neck");
-        fn_80091CFC(&mModel, "waist");
+        mModel.fn_800F29D0(boost::bind(&QuadrupedTask::fn_805688D0, this, _1, _2));
+        mModel.fn_80091CFC("neck");
+        mModel.fn_80091CFC("waist");
         mModel.fn_8031F2A4(boost::bind(&QuadrupedTask::fn_805686F4, this, _1, _2));
         mStatus.mUnk18 |= 0x1C0;
         mStatus.mUnk18 |= 0x1C015;

@@ -27,9 +27,6 @@ static const float PI = 3.1415927f;
 static const float HOVER_HEIGHT = 70.0f;
 
 // Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-}
-
 static const char* const sLightMaterials[] = {
     "op_backwing_L1",   "op_backwing_L2",   "op_backwing_R1",   "op_backwing_R2",
     "op_frontwing_L1",  "op_frontwing_L2",  "op_frontwing_R1",  "op_frontwing_R2",
@@ -56,15 +53,6 @@ static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
     atn::Vector3 rotation(direction);
     atn::DirectionToRotation(rotation);
     return rotation;
-}
-
-static inline GXColor ToGXColor(const atn::Color& color) {
-    GXColor result;
-    result.r = 255.0f * color.r;
-    result.g = 255.0f * color.g;
-    result.b = 255.0f * color.b;
-    result.a = 255.0f * color.a;
-    return result;
 }
 
 // Switches the effect that uses +0x240 to +0x260 of atn::RenderConfig and keeps its other settings.
@@ -533,17 +521,17 @@ void Em203GreaterDaemonRed::LoopExecute() {
 
 void Em203GreaterDaemonRed::Draw() {
     if (mUnk14C8 != 0) {
-        mModel.fn_80092954("em203_bodylight")->SetUnk18(ToGXColor(mUnk16C0));
-        mModel.fn_80092954("em203_wing1light")->SetUnk18(ToGXColor(mUnk16C0));
-        mModel.fn_80092954("em203_wing2light")->SetUnk18(ToGXColor(mUnk16C0));
+        mModel.fn_80092954("em203_bodylight")->SetUnk18(atn::ToGXColor(mUnk16C0));
+        mModel.fn_80092954("em203_wing1light")->SetUnk18(atn::ToGXColor(mUnk16C0));
+        mModel.fn_80092954("em203_wing2light")->SetUnk18(atn::ToGXColor(mUnk16C0));
     } else {
         atn::Color color(0.5f, 0.5f, 0.5f, 1.0f);
-        mModel.fn_80092954("em203_bodylight")->SetUnk18(ToGXColor(color));
-        mModel.fn_80092954("em203_wing1light")->SetUnk18(ToGXColor(color));
-        mModel.fn_80092954("em203_wing2light")->SetUnk18(ToGXColor(color));
+        mModel.fn_80092954("em203_bodylight")->SetUnk18(atn::ToGXColor(color));
+        mModel.fn_80092954("em203_wing1light")->SetUnk18(atn::ToGXColor(color));
+        mModel.fn_80092954("em203_wing2light")->SetUnk18(atn::ToGXColor(color));
     }
     for (int i = 0; i < 12; i++) {
-        mModel.fn_8009373C(sLightMaterials[i], mUnk14C8 == 0);
+        mModel.SetNodeVisible(sLightMaterials[i], mUnk14C8 == 0);
     }
     if (mUnk14C8 != 0) {
         StopModelEfp(1);

@@ -123,7 +123,7 @@ public:
     int mUnk0CC;                   // +0x0CC: 0
     Unk800C16C0 mUnk0D0;           // +0x0D0
     int mReflect;                  // +0x120: word REFLECT of the map file
-    Matrix3x4 mUnk124;             // +0x124: mirrors the effects at the plane of the reflection (0x8022D5D4), copied as a matrix in 0x80532ABC
+    Matrix3x4 mUnk124;             // +0x124: matrix of the reflection (0x8008E304); mirrors the effects at the plane of the reflection (0x8022D5D4), copied as a matrix in 0x80532ABC
     Plane2 mUnk154;                // +0x154: plane of the reflection; -distance * y is the height of water effects (0x80184188)
     Texture mUnk164;               // +0x164
     int mUnk194;                          // +0x194: unknown

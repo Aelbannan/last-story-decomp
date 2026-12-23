@@ -1,10 +1,6 @@
 #include "CharaManager.h"
 #include "db/CharaParam.h"
 
-extern "C" {
-void fn_80089AD4(atn::ModelMaterialSet* set);
-}
-
 template <>
 CharaManager<PlayerTask>::CharaManager(atn::Task* parent) : atn::Task(parent) {
     mHead = 0;
@@ -33,7 +29,7 @@ void CharaManager<PlayerTask>::Draw() {
     PlayerTask* task = mHead;
     while (task != 0) {
         if (task->mUnk12A9_40) {
-            fn_80089AD4(&task->mModel.mMaterialSet);
+            task->mModel.mMaterialSet.fn_80089AD4();
             task->mUnk12A9_40 = 0;
         }
         task = task->GetNext();
@@ -171,7 +167,7 @@ void CharaManager<EnemyTask>::Draw() {
     EnemyTask* task = mHead;
     while (task != 0) {
         if (task->mUnk12A9_40) {
-            fn_80089AD4(&task->mModel.mMaterialSet);
+            task->mModel.mMaterialSet.fn_80089AD4();
             task->mUnk12A9_40 = 0;
         }
         task = task->GetNext();
@@ -270,7 +266,7 @@ void CharaManager<NpcTask>::Draw() {
     NpcTask* task = mHead;
     while (task != 0) {
         if (task->mUnk12A9_40) {
-            fn_80089AD4(&task->mModel.mMaterialSet);
+            task->mModel.mMaterialSet.fn_80089AD4();
             task->mUnk12A9_40 = 0;
         }
         task = task->GetNext();

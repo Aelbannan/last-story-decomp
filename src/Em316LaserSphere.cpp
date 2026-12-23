@@ -32,7 +32,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80094D88(atn::ModelBase* model, int a, int b, int c, int d, int e);
 // The insert of std::vector for pointers, which std/vector.h does not have. It is weak and first used in this file.
 Em316LaserSphere** fn_8031ACC0(std::vector<Em316LaserSphere*>* vector, Em316LaserSphere** position,
                                Em316LaserSphere* const& value, std::__vec_bool<true>);
@@ -123,9 +122,9 @@ bool Em316LaserSphere::Query() {
         }
         mUnk54C |= 0x200;
         for (int i = 0; i < 3; i++) {
-            fn_80094D88(&mUnk1648[i], 3, 0, 0, 0, 0);
+            mUnk1648[i].fn_80094D88(3, 0, 0, 0, 0);
             atn::ModelBase& model = mUnk1648[i];
-            model.mUnk040 = atn::Color(1.0f, 1.0f, 1.0f, atn::Lerp(1.0f, 0.0f, (i + 1) / 4.0f));
+            model.mUnk008.mColor = atn::Color(1.0f, 1.0f, 1.0f, atn::Lerp(1.0f, 0.0f, (i + 1) / 4.0f));
             mUnk1648[i].mAttributes |= 0x10;
         }
         return true;

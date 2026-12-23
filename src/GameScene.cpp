@@ -73,7 +73,6 @@ extern Unk8087F420* lbl_8087F420;
 // Functions that are not decompiled yet. Methods get the object as first argument.
 extern "C" {
 void fn_80016888(AIManager* manager);
-int fn_8008B978(atn::ModelBase* model, int a);
 void fn_800C3094(const char* group);  // loads a sound group
 int fn_800C3118(const char* group);   // is it loaded
 void fn_800C317C();
@@ -458,11 +457,11 @@ CharaTask* GameScene::fn_803C0634(int index) {
             const GameSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(1, mUnk80[index].mId);
             if (info != 0 && !info->mIsAlive) {
                 chara->mUnk12A9_10 = 0;
-                fn_8008B978(&chara->mModel, 1);
+                chara->mModel.fn_8008B978(1);
             }
         } else if ((chara->mUnk137C & 0x80) == 0x80) {
             chara->mUnk12A9_10 = 0;
-            fn_8008B978(&chara->mModel, 1);
+            chara->mModel.fn_8008B978(1);
         }
         return chara;
     }
@@ -496,11 +495,11 @@ CharaTask* GameScene::fn_803C0938(int index) {
             const GameSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(3, mUnk90[index].mId);
             if (info != 0 && !info->mIsAlive) {
                 chara->mUnk12A9_10 = 0;
-                fn_8008B978(&chara->mModel, 1);
+                chara->mModel.fn_8008B978(1);
             }
         } else if ((chara->mUnk137C & 0x80) == 0x80) {
             chara->mUnk12A9_10 = 0;
-            fn_8008B978(&chara->mModel, 1);
+            chara->mModel.fn_8008B978(1);
         }
     }
     return 0;
@@ -538,11 +537,11 @@ CharaTask* GameScene::fn_803C0C2C(int index) {
             const GameSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(2, mUnk88[index].mId);
             if (info != 0 && !info->mIsAlive) {
                 chara->mUnk12A9_10 = 0;
-                fn_8008B978(&chara->mModel, 1);
+                chara->mModel.fn_8008B978(1);
             }
         } else if ((chara->mUnk137C & 0x80) == 0x80) {
             chara->mUnk12A9_10 = 0;
-            fn_8008B978(&chara->mModel, 1);
+            chara->mModel.fn_8008B978(1);
         }
         return chara;
     }

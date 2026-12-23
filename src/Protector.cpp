@@ -24,11 +24,6 @@
 
 // Methods of other classes that are not in their headers yet.
 extern "C" {
-void fn_80091C10(atn::ModelBase* model, const atn::ModelBase* source, const int* nodeNo, int reset);  // copies matrices
-void fn_80093D98(atn::ModelBase* model, const char* material, int visible);
-void fn_80093EEC(atn::ModelBase* model, int visible);  // all materials
-atn::Sphere fn_80094F98(const atn::ModelBase* model);
-void fn_80095D44(atn::ModelBase* model, int a, int b);
 Unk800C16C0* fn_800C258C(atn::Scene* scene, const atn::Sphere& sphere);
 }
 
@@ -310,7 +305,7 @@ inline void Protector::ResetOptions() {
 inline void Protector::UpdateParts() {
     if (mEditInfo) {
         for (int i = 0; i < mEditInfo->mOptionNum; i++) {
-            mModel.fn_8009373C(mEditInfo->mOptions[i].mParts.c_str(), (mOptions & (1 << i)) == (1 << i));
+            mModel.SetNodeVisible(mEditInfo->mOptions[i].mParts.c_str(), (mOptions & (1 << i)) == (1 << i));
         }
     }
 }
@@ -327,14 +322,14 @@ void Protector::fn_80565068() {
             int no0 = strcmp(node, "") == 0 ? -1 : mModel.GetNodeNoByName(node, 0);
             node = csv.GetNextCell();
             int no1 = strcmp(node, "") == 0 ? -1 : mModel.GetNodeNoByName(node, 0);
-            fn_80095D44(&mModel, no0, no1);
+            mModel.fn_80095D44(no0, no1);
             mModel.mUnk0AC = 1.5f;
         } else if (strcmp(cell, "OPTION_PARTS") == 0) {
             char name[256];
             strcpy(name, csv.GetNextCell());
-            mModel.fn_8009373C(name, atn::atoi(csv.GetNextCell()));
+            mModel.SetNodeVisible(name, atn::atoi(csv.GetNextCell()));
         } else if (strcmp(cell, "MATERIAL_HIDE") == 0) {
-            fn_80093D98(&mModel, csv.GetNextCell(), 0);
+            mModel.SetMaterialVisible(csv.GetNextCell(), 0);
         }
     } while (csv.NextLine());
 
@@ -347,7 +342,7 @@ void Protector::fn_80565068() {
 }
 
 void Protector::fn_8056542C() {
-    fn_80093EEC(&mModel, 1);
+    mModel.fn_80093EEC(1);
     if (mEditInfo) {
         for (int i = 0; i < mEditInfo->mHideNum; i++) {
             int visible = 1;
@@ -357,7 +352,7 @@ void Protector::fn_8056542C() {
                     break;
                 }
             }
-            fn_80093D98(&mModel, mEditInfo->mHides[i].mMaterial.c_str(), visible);
+            mModel.SetMaterialVisible(mEditInfo->mHides[i].mMaterial.c_str(), visible);
         }
     }
 }
@@ -370,8 +365,8 @@ void Protector::fn_8056556C() {
         return;
     }
     atn::Model& model = mOwner->mModel;
-    std::string name = atn::FileGetLeaf(model.fn_8008B130()).substr(0, 6);
-    fn_80093EEC(&model, 1);
+    std::string name = atn::FileGetLeaf(model.GetName()).substr(0, 6);
+    model.fn_80093EEC(1);
     for (int i = 0; i < mEditInfo->mBodyHideNum; i++) {
         int visible = 1;
         for (int j = 0; j < mEditInfo->mBodyHides[i].mOptionNum; j++) {
@@ -380,14 +375,14 @@ void Protector::fn_8056556C() {
                 break;
             }
         }
-        fn_80093D98(&model, (name + mEditInfo->mBodyHides[i].mMaterial.c_str()).c_str(), visible);
+        model.SetMaterialVisible((name + mEditInfo->mBodyHides[i].mMaterial.c_str()).c_str(), visible);
     }
     if (db::GetPlayerTypeFromCharaId(mOwner->mCharaId) == 0) {
-        model.fn_8009373C("op_hane", !db::IsArmorDress(mParam));
+        model.SetNodeVisible("op_hane", !db::IsArmorDress(mParam));
     }
     if (db::GetPlayerTypeFromCharaId(mOwner->mCharaId) == 1) {
-        model.fn_8009373C("op_necklace01", !db::IsArmorDress(mParam));
-        model.fn_8009373C("op_necklace02", !db::IsArmorDress(mParam));
+        model.SetNodeVisible("op_necklace01", !db::IsArmorDress(mParam));
+        model.SetNodeVisible("op_necklace02", !db::IsArmorDress(mParam));
     }
 }
 
@@ -406,7 +401,7 @@ void Protector::fn_805659B8() {
     fn_8056556C();
     if (mEditInfo) {
         for (int i = 0; i < mEditInfo->mOptionNum; i++) {
-            mModel.fn_8009373C(mEditInfo->mOptions[i].mParts.c_str(), (mOptions & (1 << i)) == (1 << i));
+            mModel.SetNodeVisible(mEditInfo->mOptions[i].mParts.c_str(), (mOptions & (1 << i)) == (1 << i));
         }
     }
 }
@@ -421,7 +416,7 @@ void Protector::fn_80565B9C() {
         case 2:
         case 3:
             mModel.fn_80316E38(mOwner->mModel.fn_80266154());
-            fn_80091C10(&mModel, &mOwner->mModel, mNodeNo.GetData(), 0);
+            mModel.fn_80091C10(mOwner->mModel, mNodeNo.GetData(), 0);
             if (Event::Manager::s_Instance == 0 || !Event::Manager::s_Instance->fn_80481668()) {
                 fn_805660E0();
             }
@@ -449,7 +444,7 @@ void Protector::fn_80565F38() {
         mModel.mScene = mOwner->mModel.GetScene();
         if (mModel.GetScene() != 0) {
             const atn::ModelBase* model = &mOwner->mModel;
-            mModel.mUnk1E0 = fn_800C258C(mModel.GetScene(), fn_80094F98(model));
+            mModel.mUnk1E0 = fn_800C258C(mModel.GetScene(), model->fn_80094F98());
         }
     } else {
         mModel.mAttributes &= ~0x10000;
@@ -467,7 +462,7 @@ void Protector::CreateMatrixMap() {
     mNodeNo.Create(nodeCount, MEMORY_TAG_6, "");
     const atn::Model& model = mOwner->mModel;
     for (int i = 0; i < nodeCount; i++) {
-        int nodeNo = fn_800928B0(&model, mModel.mLod[0].mChunk->mNodes[i]->mNodeId, 0);
+        int nodeNo = model.fn_800928B0(mModel.mLod[0].mChunk->mNodes[i]->mNameCrc, 0);
         mNodeNo[i] = nodeNo;
     }
 }

@@ -16,10 +16,12 @@
 namespace atn {
 
 class Material;
+class Shader;
 
 // Description of a material in a model file, with the texture transforms as the exporter wrote them. The names are
 // descriptive; only the members used so far are listed.
-struct MaterialChunk {
+class MaterialChunk {
+public:
     struct Sampler {
         unsigned char mUnk00[0x1C];  // +0x00
         int mWrapS;                  // +0x1C
@@ -76,12 +78,6 @@ struct MaterialChunk {
     int mBlendDst;                 // +0xA40
     unsigned char mUnkA44[8];      // +0xA44
     const char** mTextureNames;    // +0xA4C
-};
-
-// What the constructor of Material gets for a model. The name is descriptive.
-struct MaterialSource {
-    unsigned char mUnk00[0x10];  // +0x00
-    MaterialChunk* mChunk;       // +0x10
 };
 
 // Color channel that each component comes from. The name is descriptive.
@@ -261,6 +257,16 @@ struct MaterialAnimation {
     unsigned char mHasWave : 1;  //
 };
 
+// Inlined in 0x80094958 and in the enemies, the name is descriptive.
+inline GXColor ToGXColor(const Color& color) {
+    GXColor result;
+    result.r = 255.0f * color.r;
+    result.g = 255.0f * color.g;
+    result.b = 255.0f * color.b;
+    result.a = 255.0f * color.a;
+    return result;
+}
+
 // sizeof 0x54, from a model file or from a text file. GetNumTextures and GetTexture are in LastWorld_tools.rso; the
 // member names are descriptive.
 class Material {
@@ -283,12 +289,21 @@ public:
         unsigned int mUnk14_28 : 4;
     };
 
-    explicit Material(MaterialSource* source);  // 0x8007C144
+    explicit Material(Shader* shader);  // 0x8007C144
     ~Material();                                // 0x8007C3F8
 
     unsigned int GetNameCrc() const { return mNameCrc; }     // 0x804AC3D0, name descriptive
     GXColor GetUnk18() const { return mUnk18; }              // 0x8000DD98
     void SetUnk18(const GXColor& color) { mUnk18 = color; }  // 0x80316F9C
+    void SetUnk1C(const GXColor& color) { mUnk1C = color; }
+    void SetUnk20(const GXColor& color) { mUnk20 = color; }
+    int IsAlphaTest() const { return mState.mAlphaTest; }  // name descriptive, like the next one
+    int IsBlend() const { return mState.mBlend; }
+    // Bits of mUnk48, inlined in 0x80094BD8.
+    int TestUnk48(int flags) const { return mUnk48 & flags; }
+    void SetUnk48(int flags) { mUnk48 |= flags; }
+    void ClearUnk48(int flags) { mUnk48 = mUnk48 & ~flags; }
+    bool HasTexture(int type) const { return fn_80080528(type) != 0; }  // inlined in 0x8008C850, name descriptive
     int GetNumTextures() const { return mTextureNum; }
     MaterialTexture* GetTexture(int index) const { return &mTextures[index]; }
     MaterialChannel GetChannel() const { return mChannel; }
@@ -343,7 +358,7 @@ private:
 public:
     unsigned int mNameCrc;        // +0x00, of the name (0x80093D98)
     unsigned int mShaderCrc;      // +0x04
-    MaterialSource* mSource;      // +0x08
+    Shader* mShader;              // +0x08
     MaterialTexture* mTextures;   // +0x0C: owned, sorted by type
     MaterialAnimation* mAnimations;  // +0x10: owned
     State mState;                 // +0x14
@@ -363,10 +378,10 @@ public:
     unsigned char mAnimationNum;  // +0x4B
     signed char mLighting;        // +0x4C
     signed char mMode;            // +0x4D: index of a pixel engine mode name
-    unsigned char mMatSrc;        // +0x4E: 1 for the vertex color
-    unsigned char mSpecSrc;       // +0x4F
-    unsigned char mAmbSrc;        // +0x50
-    unsigned char mUnk51;         // +0x51, the same as mAmbSrc
+    signed char mMatSrc;          // +0x4E: 1 for the vertex color
+    signed char mSpecSrc;         // +0x4F
+    signed char mAmbSrc;          // +0x50
+    signed char mUnk51;           // +0x51, the same as mAmbSrc
 };
 
 // Weak at 0x8000DD14, name unknown.

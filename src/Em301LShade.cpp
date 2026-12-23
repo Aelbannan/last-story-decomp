@@ -45,15 +45,6 @@ static inline atn::Color ToColor(GXColor color) {
     return result;
 }
 
-static inline GXColor ToGXColor(const atn::Color& color) {
-    GXColor result;
-    result.r = 255.0f * color.r;
-    result.g = 255.0f * color.g;
-    result.b = 255.0f * color.b;
-    result.a = 255.0f * color.a;
-    return result;
-}
-
 inline void Em301LShade::SetAction(int mode) {
     mUnk14E8 = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
@@ -401,40 +392,40 @@ void Em301LShade::LoopExecute() {
         int type = mUnk15E4;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
-        mModel.fn_80092954("em301_inner")->mUnk18 = ToGXColor(color);
-        mModel.fn_80092954("em301_inner")->mUnk1C = ToGXColor(color * 0.5f);
+        mModel.fn_80092954("em301_inner")->mUnk18 = atn::ToGXColor(color);
+        mModel.fn_80092954("em301_inner")->mUnk1C = atn::ToGXColor(color * 0.5f);
         color = ToColor(mModel.fn_80092954("em301_outer")->mUnk18);
         type = mUnk15E4;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
-        mModel.fn_80092954("em301_outer")->mUnk18 = ToGXColor(color);
-        mModel.fn_80092954("em301_outer")->mUnk1C = ToGXColor(color * 0.5f);
+        mModel.fn_80092954("em301_outer")->mUnk18 = atn::ToGXColor(color);
+        mModel.fn_80092954("em301_outer")->mUnk1C = atn::ToGXColor(color * 0.5f);
     } else if (mActionMode == 2) {
         atn::Color color = ToColor(mModel.fn_80092954("em301_inner")->mUnk18);
         int type = mDeadType;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
-        mModel.fn_80092954("em301_inner")->mUnk18 = ToGXColor(color);
-        mModel.fn_80092954("em301_inner")->mUnk1C = ToGXColor(color * 0.5f);
+        mModel.fn_80092954("em301_inner")->mUnk18 = atn::ToGXColor(color);
+        mModel.fn_80092954("em301_inner")->mUnk1C = atn::ToGXColor(color * 0.5f);
         color = ToColor(mModel.fn_80092954("em301_outer")->mUnk18);
         type = mDeadType;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
-        mModel.fn_80092954("em301_outer")->mUnk18 = ToGXColor(color);
-        mModel.fn_80092954("em301_outer")->mUnk1C = ToGXColor(color * 0.5f);
+        mModel.fn_80092954("em301_outer")->mUnk18 = atn::ToGXColor(color);
+        mModel.fn_80092954("em301_outer")->mUnk1C = atn::ToGXColor(color * 0.5f);
     } else {
         atn::Color color = ToColor(mModel.fn_80092954("em301_inner")->mUnk18);
         int type = mUnk15E4;
         color.r = type == 0 ? MAX(0.0f, color.r - 0.02f) : MAX(0.0f, color.r - 0.005f);
         color.g = type == 0 ? MAX(0.0f, color.g - 0.01f) : MAX(0.0f, color.g - 0.01f);
-        mModel.fn_80092954("em301_inner")->mUnk18 = ToGXColor(color);
-        mModel.fn_80092954("em301_inner")->mUnk1C = ToGXColor(color * 0.5f);
+        mModel.fn_80092954("em301_inner")->mUnk18 = atn::ToGXColor(color);
+        mModel.fn_80092954("em301_inner")->mUnk1C = atn::ToGXColor(color * 0.5f);
         color = ToColor(mModel.fn_80092954("em301_outer")->mUnk18);
         type = mUnk15E4;
         color.r = type == 0 ? MAX(0.0f, color.r - 0.02f) : MAX(0.0f, color.r - 0.005f);
         color.g = type == 0 ? MAX(0.0f, color.g - 0.01f) : MAX(0.0f, color.g - 0.01f);
-        mModel.fn_80092954("em301_outer")->mUnk18 = ToGXColor(color);
-        mModel.fn_80092954("em301_outer")->mUnk1C = ToGXColor(color * 0.5f);
+        mModel.fn_80092954("em301_outer")->mUnk18 = atn::ToGXColor(color);
+        mModel.fn_80092954("em301_outer")->mUnk1C = atn::ToGXColor(color * 0.5f);
         if (mActionMode != 6 && mActionMode != 7 && mActionMode != 9) {
             mUnk14F4++;
             if (mUnk14F4 >= mUnk14F8) {

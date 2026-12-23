@@ -163,25 +163,6 @@ static const char* const sSoundNames[10] = {
 
 // Methods of atn::Model and atn::ModelBase that are not in their headers yet.
 extern "C" {
-atn::ModelNodeVariation fn_80089EE4(atn::CsvTab* csv);  // reads one from a line of the file
-void fn_80092EC8(atn::ModelBase* model, const char* name);  // model of the shadow
-void fn_80092F90(atn::ModelBase* model);                    // drops the levels of detail
-void fn_80093014(atn::ModelBase* model, int a);
-void fn_80093D98(atn::ModelBase* model, const char* material, int visible);
-void fn_80093F1C(atn::ModelBase* model, const char* node, const atn::Vector3& a, const atn::Vector3& b, const atn::Vector3& c, unsigned int d);
-void fn_80093F58(atn::ModelBase* model, const atn::ModelNodeVariation* variation);
-void fn_80094778(atn::ModelBase* model, const char* node);  // removes the variation of the node
-void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color& a, const atn::Color& b, const atn::Color& c);
-void fn_80094E2C(atn::ModelBase* model, int a);
-void fn_80095D44(atn::ModelBase* model, int a, int b);
-void fn_80095F10(atn::ModelBase* model, const atn::ModelBase::Unk208* param);
-void fn_800973C0(atn::Model* model, atn::CsvTab* csv);      // creates a PBone from a line of the file
-void fn_80097510(atn::Model* model);
-int fn_80097E80(atn::Model* model, int a);  // updates the motions; have the nodes changed
-void fn_80099E9C(atn::Model* model, const char* node, const char* name, float offset);
-}
-
-extern "C" {
 void fn_8012AD20(CharaSightControl* sight, atn::MindowsFolder* folder);
 void fn_803E2110(GameUI* ui, int a, const CharaTask* chara);
 // Calculates what a skill does to a character.
@@ -195,16 +176,11 @@ float fn_801279E8(const CharaPointMove* move);                              // d
 int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk* node);
 int fn_8012476C(ConfigKeyInput* input, int key);
 void fn_8007A7BC(atn::LipSyncControl* control, atn::ModelBase* model);
-void fn_8009076C(atn::ModelBase* model, const atn::Matrix3x4* matrix);  // moves the node matrices with the model
-void fn_80092A4C(atn::ModelBase* model);                                 // chooses the level of detail
-void fn_8009757C(atn::Model* model);
-void fn_80098698(atn::Model* model);                                     // only advances the motions
 void fn_8012111C(CharaMotionCommand* command);
 bool fn_802185FC(const char* name);
 bool fn_8021BE98(wchar_t* text, const db::wp::SP* sp);                   // text of a special ability
 class Unk80418318* fn_80418318();                                        // the one object of an unknown class, or 0
 atn::Vector3 fn_804188A0(const Unk80418318* object, atn::Vector3 position);
-atn::Sphere fn_80094F98(const atn::ModelBase* model);
 int fn_8013539C();
 void fn_8023A098(atn::EffectManager* manager, const atn::Task* owner, int group, unsigned int flags);
 void fn_8011D424(CharaFaceControl* face, atn::Model* model);
@@ -485,13 +461,13 @@ int CharaTask::IsLoading() {
             mUnk524 = mModel.GetNodeNoByName("reference", 0);
             mUnk520 = mModel.GetNodeNoByName("neck", 0);
             if (mModel.mUnk0B0 < 0) {
-                fn_80095D44(&mModel, mModel.GetNodeNoByName("hips", 0), -1);
+                mModel.fn_80095D44(mModel.GetNodeNoByName("hips", 0), -1);
             }
-            if (strstr(mModel.fn_8008B130(), "k00.") != 0 || strstr(mModel.fn_8008B130(), "k01.") != 0) {
-                fn_80099E9C(&mModel, "hips", "nk000", 0.532537222f);
+            if (strstr(mModel.GetName(), "k00.") != 0 || strstr(mModel.GetName(), "k01.") != 0) {
+                mModel.SetHipsOffset("hips", 0.532537222f, "nk000");
             }
             if (mCharaId == 700023) {
-                fn_80099E9C(&mModel, "hips", "em003", 1.6f);
+                mModel.SetHipsOffset("hips", 1.6f, "em003");
             }
             mSightControl.fn_801298EC(this);
             fn_8011D424(&mFaceControl, &mModel);
@@ -503,9 +479,9 @@ int CharaTask::IsLoading() {
             if (mUnk12C0 > 0) {
                 mModel.SetMotionFrame(0, mUnk12C0 * (rand() % 1001 / 1000.0f));
             }
-            fn_80097E80(&mModel, 1);
+            mModel.UpdateMotion(1);
             mModel.fn_8000D430(atn::Model::MotionCallback());
-            fn_80097510(&mModel);
+            mModel.fn_80097510();
             if (mModel.mUnk20F_20) {
                 mModel.mUnk20F_10 = 1;
                 for (unsigned int i = 0; i < 8; i++) {
@@ -630,7 +606,7 @@ void CharaTask::fn_801371AC() {
         } else if (strcmp(cell, "SHADOW_LOD") == 0) {
             char name[256];
             strcpy(name, csv.GetNextCell());
-            fn_80092EC8(&mModel, name);
+            mModel.fn_80092EC8(name);
         } else if (strcmp(cell, "MOTION") == 0) {
             char name[256];
             strcpy(name, csv.GetNextCell());
@@ -674,8 +650,8 @@ void CharaTask::fn_801371AC() {
 
 // 0x80137B78
 void CharaTask::fn_80137B78() {
-    fn_80092F90(&mModel);
-    fn_80093014(&mModel, 1);
+    mModel.fn_80092F90();
+    mModel.fn_80093014(1);
     atn::CsvTab csv(mUnk84.GetBuffer(), mUnk84.GetSize());
     do {
         const char* cell = csv.GetNextCell();
@@ -725,7 +701,7 @@ void CharaTask::fn_80137FC0() {
         if (strcmp(cell, "OPTION_PARTS") == 0) {
             char name[256];
             strcpy(name, csv.GetNextCell());
-            mModel.fn_8009373C(name, atn::atoi(csv.GetNextCell()));
+            mModel.SetNodeVisible(name, atn::atoi(csv.GetNextCell()));
         } else if (strcmp(cell, "MATERIAL_EDIT") == 0) {
             char name[256];
             strcpy(name, csv.GetNextCell());
@@ -744,12 +720,12 @@ void CharaTask::fn_80137FC0() {
             b = atn::atof(csv.GetNextCell());
             a = atn::atof(csv.GetNextCell());
             atn::Color color2(r, g, b, a);
-            fn_80094958(&mModel, name, color0, color1, color2);
+            mModel.fn_80094958(name, color0, color1, color2);
         } else if (strcmp(cell, "MATERIAL_HIDE") == 0) {
-            fn_80093D98(&mModel, csv.GetNextCell(), 0);
+            mModel.SetMaterialVisible(csv.GetNextCell(), 0);
         } else if (strcmp(cell, "NODE_EDIT") == 0) {
-            atn::ModelNodeVariation variation = fn_80089EE4(&csv);
-            fn_80093F58(&mModel, &variation);
+            atn::ModelNodeVariation variation = atn::ModelNodeVariation::fn_80089EE4(csv);
+            mModel.fn_80093F58(variation);
         } else if (strcmp(cell, "COLLISION") == 0) {
             if (mCharaId != 700019) {
                 mUnk5B0 = atn::atof(csv.GetNextCell());
@@ -763,14 +739,14 @@ void CharaTask::fn_80137FC0() {
             mScale.z = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "PBONE") == 0) {
             if (lbl_8087F610 == 0) {
-                fn_800973C0(&mModel, &csv);
+                mModel.fn_800973C0(csv);
             }
         } else if (strcmp(cell, "BOUND_CENTER_NODE") == 0) {
             const char* node = csv.GetNextCell();
             int no0 = strcmp(node, "") == 0 ? -1 : mModel.GetNodeNoByName(node, 0);
             node = csv.GetNextCell();
             int no1 = strcmp(node, "") == 0 ? -1 : mModel.GetNodeNoByName(node, 0);
-            fn_80095D44(&mModel, no0, no1);
+            mModel.fn_80095D44(no0, no1);
         } else if (strcmp(cell, "PRESET_MOTION_SPEED_RATIO") == 0) {
             mUnk514 = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "HAIR_BACK_CONTROL") == 0) {
@@ -781,7 +757,7 @@ void CharaTask::fn_80137FC0() {
     } while (csv.NextLine());
     if (mCharaId == 700017 || mCharaId == 700018) {
         atn::ModelNodeVariation variation("hair_r", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-        fn_80093F58(&mModel, &variation);
+        mModel.fn_80093F58(variation);
     }
 }
 
@@ -1788,7 +1764,7 @@ static bool HitsPlayerWall(const CharaTask* chara) {
 
 // Is it one of the people of the town that fall over when they are run into?
 static bool IsFallingPerson(const CharaTask* chara) {
-    std::string name = atn::FileGetLeaf(chara->mModel.fn_8008B130());
+    std::string name = atn::FileGetLeaf(chara->mModel.GetName());
     if (name == "np131_a00.model" || name == "np206_a00.model" || name == "np038_f00.model" ||
         name == "np131_a01.model" || name == "np206_a01.model" || name == "np038_f01.model") {
         return true;
@@ -3085,11 +3061,11 @@ void CharaTask::fn_80144F4C(float top, float bottom, int a, const atn::Texture* 
     param.mCamera = camera;
     param.mUnk00 = a;
     param.mUnk04 = b;
-    fn_80095F10(&mModel, &param);
+    mModel.fn_80095F10(param);
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mUnk680[i];
         if (part != 0) {
-            fn_80095F10(&part->mModel, &param);
+            part->mModel.fn_80095F10(param);
         }
     }
 }
@@ -3279,9 +3255,9 @@ void CharaTask::Update() {
         mModel.mMotionSets[0].mBlend = 1.0f;
     }
     if (mStatus.fn_8013A16C(0x100)) {
-        mModel.mUnk040 = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
+        mModel.mUnk008.mColor = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
     } else {
-        mModel.mUnk040 = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
+        mModel.mUnk008.mColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
     }
     fn_8007A7BC(&mLipSyncControl, &mModel);
     if (HasUnkF50()) {
@@ -3297,7 +3273,7 @@ void CharaTask::Update() {
         if (neck != 0) {
             atn::Matrix3x4 inverse = atn::GetInverse(mModel.fn_80266154());
             fn_80144710();
-            fn_8009076C(&mModel, &inverse);
+            mModel.fn_8009076C(inverse);
             const Unk80418318* object = fn_80418318();
             float height = neck->GetTranslation().y - mPosition.y;
             atn::Vector3 position = fn_804188A0(object, mPosition);
@@ -3329,9 +3305,9 @@ void CharaTask::Update() {
     if (mCtrlMode == 8) {
         mModel.ResetLod();
     } else {
-        fn_80092A4C(&mModel);
+        mModel.fn_80092A4C();
     }
-    int changed = mModel.mLodNo != lodNo;
+    int changed = mModel.mUnk008.mLodNo != lodNo;
     if (!changed) {
         atn::Vector3 move = previous.GetTranslation() - mPosition;
         if (move.GetSquareLength() > 400.0f) {
@@ -3434,18 +3410,18 @@ void CharaTask::Update() {
         mSightControl.fn_80129A6C();
         if (mUnk680[0] != 0 && mUnk680[0]->mNumber % 1000 / 10 == 46) {
             if (mUnk648 != 0 || mCtrlMode == 8) {
-                fn_80093F1C(&mModel, "leftcoat1", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-                fn_80093F1C(&mModel, "leftcoat2", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-                fn_80093F1C(&mModel, "rightcoat1", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-                fn_80093F1C(&mModel, "rightcoat2", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+                mModel.SetNodeVariation("leftcoat1", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+                mModel.SetNodeVariation("leftcoat2", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+                mModel.SetNodeVariation("rightcoat1", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+                mModel.SetNodeVariation("rightcoat2", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
             } else {
-                fn_80094778(&mModel, "leftcoat1");
-                fn_80094778(&mModel, "leftcoat2");
-                fn_80094778(&mModel, "rightcoat1");
-                fn_80094778(&mModel, "rightcoat2");
+                mModel.fn_80094778("leftcoat1");
+                mModel.fn_80094778("leftcoat2");
+                mModel.fn_80094778("rightcoat1");
+                mModel.fn_80094778("rightcoat2");
             }
         }
-        int updated = fn_80097E80(&mModel, advance);
+        int updated = mModel.UpdateMotion(advance);
         if (mCtrlMode == 6 && mControl) {
             mControl->VFunc14();
         }
@@ -3485,9 +3461,9 @@ void CharaTask::Update() {
                 mModel.mMotionBuffers[mUnk524].mTranslation.z += mUnk588;
             }
         } else if (!IsUnkF() || mUnkC54 != 0 || mCtrlMode != 2) {
-            fn_8009076C(&mModel, &inverse);
+            mModel.fn_8009076C(inverse);
         }
-        fn_8009757C(&mModel);
+        mModel.fn_8009757C();
         if (mUnk12BC >= 0 && mModel.GetMotionFrame(3) >= mModel.GetMotionEndFrame(3)) {
             mUnk12BC = -1;
             mModel.ClearMotion(3, 1.0f);
@@ -3496,10 +3472,10 @@ void CharaTask::Update() {
         mSightControl.fn_80129A48(0.3f);
         mSightControl.fn_80129A6C();
         if (advance) {
-            fn_80098698(&mModel);
+            mModel.fn_80098698();
         }
         if (!IsUnkF() || mUnkC54 != 0 || mCtrlMode != 2) {
-            fn_8009076C(&mModel, &inverse);
+            mModel.fn_8009076C(inverse);
         }
     }
 
@@ -3627,22 +3603,22 @@ void CharaTask::Update() {
 // 0x80147A18
 void CharaTask::fn_80147A18(int a) {
     mUnk13F4 = a;
-    fn_80094E2C(&mModel, a);
+    mModel.fn_80094E2C(a);
     if (mUnk648 != 0) {
-        fn_80094E2C(&mUnk648->mModel, a);
+        mUnk648->mModel.fn_80094E2C(a);
         if (mUnk64C != 0) {
-            fn_80094E2C(&mUnk64C->mModel, a);
+            mUnk64C->mModel.fn_80094E2C(a);
         }
     }
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mUnk680[i];
         if (part != 0) {
-            fn_80094E2C(&part->mModel, a);
+            part->mModel.fn_80094E2C(a);
         }
     }
     for (unsigned int i = 0; i < mProtectors.size(); i++) {
         if (mProtectors[i]->GetUnk3DC_80()) {
-            fn_80094E2C(mProtectors[i]->GetModel(), a);
+            mProtectors[i]->GetModel()->fn_80094E2C(a);
         }
     }
 }
@@ -3817,10 +3793,10 @@ void CharaTask::fn_80148B38(float a) {
             }
             mUnk648->mParentMtx = mModel.GetNodeMatrix(node);
         }
-        mUnk648->mModel.mUnk040 = mModel.mUnk040;
+        mUnk648->mModel.mUnk008.mColor = mModel.mUnk008.mColor;
         mUnk648->VFunc02();
         if (mUnk64C != 0) {
-            mUnk64C->mModel.mUnk040 = mModel.mUnk040;
+            mUnk64C->mModel.mUnk008.mColor = mModel.mUnk008.mColor;
             mUnk64C->VFunc02();
         }
     }
@@ -4292,20 +4268,20 @@ void CharaTask::DrawRegister() {
         }
     }
     if (mCharaId == 700022) {
-        mModel.fn_8009373C("op_03_shield1", shield);
-        mModel.fn_8009373C("op_03_shield2", shield);
-        mModel.fn_8009373C("op_04_shield_dam_a", shield);
-        mModel.fn_8009373C("op_01_arm1", !shield);
-        mModel.fn_8009373C("op_01_cloth1", !shield);
-        mModel.fn_8009373C("op_01_cloth2", !shield);
-        mModel.fn_8009373C("op_02_arm1", shield);
-        mModel.fn_8009373C("op_02_cloth1", shield);
-        mModel.fn_8009373C("op_02_cloth2", shield);
+        mModel.SetNodeVisible("op_03_shield1", shield);
+        mModel.SetNodeVisible("op_03_shield2", shield);
+        mModel.SetNodeVisible("op_04_shield_dam_a", shield);
+        mModel.SetNodeVisible("op_01_arm1", !shield);
+        mModel.SetNodeVisible("op_01_cloth1", !shield);
+        mModel.SetNodeVisible("op_01_cloth2", !shield);
+        mModel.SetNodeVisible("op_02_arm1", shield);
+        mModel.SetNodeVisible("op_02_cloth1", shield);
+        mModel.SetNodeVisible("op_02_cloth2", shield);
     } else if (mCharaId == 700023) {
-        mModel.fn_8009373C("archery1", armed);
-        mModel.fn_8009373C("archery1_light", armed);
-        mModel.fn_8009373C("archery2", armed);
-        mModel.fn_8009373C("archery2_light", armed);
+        mModel.SetNodeVisible("archery1", armed);
+        mModel.SetNodeVisible("archery1_light", armed);
+        mModel.SetNodeVisible("archery2", armed);
+        mModel.SetNodeVisible("archery2_light", armed);
     }
 
     // Debug display.
@@ -4342,7 +4318,7 @@ void CharaTask::DrawRegister() {
     if (Config::instance_->mDrawCharaArea && cameraDistance < 62500.0f && screen.z > 0.0f && screen.z < 1.0f) {
         char text[256];
         MapManager* maps = MapManager::instance_;
-        const MapPartsArea::Area* area = maps->FindArea(fn_80094F98(&mModel));
+        const MapPartsArea::Area* area = maps->FindArea(mModel.fn_80094F98());
         if (area != 0) {
             sprintf(text, "Area: %s\n", area->mName);
         } else {
@@ -4768,7 +4744,7 @@ void CharaTask::fn_8014C540() {
         mUnkF20 = atn::TransMatrix(position);
         mUnkF20 *= atn::EulerMatrixYXZ(mRotation);
         atn::RenderManager* render = atn::RenderManager::instance_;
-        atn::Color color = render->fn_800C122C(fn_80094F98(&mModel))->mUnk02C;
+        atn::Color color = render->fn_800C122C(mModel.fn_80094F98())->mUnk02C;
         const atn::EffFile* eff = ColliAttrManager::instance_->GetEff(mUnk634, 0);
         if (eff != 0) {
             atn::eff::nbEffGroup(&mUnkF20, 0);
@@ -5258,10 +5234,10 @@ void CharaTask::fn_8014FD30() {
         return;
     }
     if (mUnk680[0] != 0 && mUnk680[0]->mNumber % 1000 / 10 == 46) {
-        fn_80093F1C(&mModel, "leftcoat1", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-        fn_80093F1C(&mModel, "leftcoat2", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-        fn_80093F1C(&mModel, "rightcoat1", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-        fn_80093F1C(&mModel, "rightcoat2", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+        mModel.SetNodeVariation("leftcoat1", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+        mModel.SetNodeVariation("leftcoat2", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+        mModel.SetNodeVariation("rightcoat1", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+        mModel.SetNodeVariation("rightcoat2", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
         if (mUnk484[0] == 2) {
             fn_8014C0B4(0, 6);
         }
@@ -5275,10 +5251,10 @@ void CharaTask::fn_8014FD30() {
             fn_8014C0B4(3, 36);
         }
     } else {
-        fn_80094778(&mModel, "leftcoat1");
-        fn_80094778(&mModel, "leftcoat2");
-        fn_80094778(&mModel, "rightcoat1");
-        fn_80094778(&mModel, "rightcoat2");
+        mModel.fn_80094778("leftcoat1");
+        mModel.fn_80094778("leftcoat2");
+        mModel.fn_80094778("rightcoat1");
+        mModel.fn_80094778("rightcoat2");
         if (mUnk484[0] == 6) {
             fn_8014C0B4(0, 2);
         }

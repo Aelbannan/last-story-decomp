@@ -26,15 +26,6 @@ void fn_800CB6E4(atn::SoundHandle* sound, const atn::Vector3& position);        
 void fn_803E6850(GameUI* ui, const CharaTask* chara, int count, int max, int a);     // adds a counter to the screen
 }
 
-static inline GXColor ToGXColor(const atn::Color& color) {
-    GXColor result;
-    result.r = 255.0f * color.r;
-    result.g = 255.0f * color.g;
-    result.b = 255.0f * color.b;
-    result.a = 255.0f * color.a;
-    return result;
-}
-
 // Rotation around x and y that points along a direction.
 static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
     atn::Vector3 rotation(direction);
@@ -302,18 +293,18 @@ void Em305VampireMp::SetActionMode(int mode) {
 
 void Em305VampireMp::Draw() {
     if (mWeakenType != 0) {
-        mModel.mUnk040 = mWeakenColor;
-        mModel.fn_8009373C("op_02_cloud", 0);
+        mModel.mUnk008.mColor = mWeakenColor;
+        mModel.SetNodeVisible("op_02_cloud", 0);
     } else {
-        mModel.mUnk040 = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
-        mModel.fn_8009373C("op_02_cloud", 1);
+        mModel.mUnk008.mColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
+        mModel.SetNodeVisible("op_02_cloud", 1);
         if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.5f) {
             atn::Color color(1.0f, 0.1f, 0.1f, 1.0f);
             if (mModel.fn_80092954("em305_body") != 0) {
-                mModel.fn_80092954("em305_body")->SetUnk18(ToGXColor(color));
+                mModel.fn_80092954("em305_body")->SetUnk18(atn::ToGXColor(color));
             }
             if (mModel.fn_80092954("em305_option") != 0) {
-                mModel.fn_80092954("em305_option")->SetUnk18(ToGXColor(color));
+                mModel.fn_80092954("em305_option")->SetUnk18(atn::ToGXColor(color));
             }
         }
     }

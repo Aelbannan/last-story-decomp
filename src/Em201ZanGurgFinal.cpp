@@ -249,10 +249,10 @@ void Em201ZanGurgFinal::LoopExecute() {
         if (GameTask::GetInstance()->GetLocalFlag(233) == 2) {
             mUnk1634 = 1;
             for (int i = 0; i < 3; i++) {
-                mModel.fn_8009373C(sShieldNodes[i], 0);
+                mModel.SetNodeVisible(sShieldNodes[i], 0);
             }
             for (int i = 0; i < 5; i++) {
-                mModel.fn_8009373C(sBrokenShieldNodes[i], 1);
+                mModel.SetNodeVisible(sBrokenShieldNodes[i], 1);
             }
             fn_8026AF78();
             GameTask::GetInstance()->SetLocalFlag(233, 3);
@@ -1499,7 +1499,7 @@ void Em201ZanGurgFinal::fn_8026CC28() {
     mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0) - 30.0f);
     mUnk1630 = 0;
     for (int i = 0; i < 4; i++) {
-        mModel.fn_8009373C(sSwordNodes[i], 1);
+        mModel.SetNodeVisible(sSwordNodes[i], 1);
     }
     if (mUnk162C != 0 && GameTask::GetInstance()->GetLocalFlag(238) == 0) {
         GameTask::GetInstance()->SetLocalFlag(238, 1);
@@ -1530,7 +1530,7 @@ void Em201ZanGurgFinal::fn_8026D058() {
 void Em201ZanGurgFinal::fn_8026D0F8(int state) {
     mUnk1630 = 1;
     for (int i = 0; i < 4; i++) {
-        mModel.fn_8009373C(sSwordNodes[i], 0);
+        mModel.SetNodeVisible(sSwordNodes[i], 0);
     }
     int prevState = mUnk1660;
     mUnk1660 = state;
@@ -1810,7 +1810,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         break;
     }
     }
-    mUnk1624->mModel.fn_800902C0(0, atn::ModelBase::NodeCallback());
+    mUnk1624->mModel.fn_800902C0(0, atn::Model::MotionCallback());
 }
 
 void Em201ZanGurgFinal::fn_8026F38C(int place, atn::Vector3& position, float& rotationY) {

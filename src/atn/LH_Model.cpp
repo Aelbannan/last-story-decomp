@@ -6,7 +6,7 @@
 
 namespace atn {
 
-int LH_Model::fn_80475DF8() const {
+ModelChunk* LH_Model::fn_80475DF8() const {
     return mCore != 0 ? ((LoadModel*)mCore)->mUnk5C : 0;
 }
 

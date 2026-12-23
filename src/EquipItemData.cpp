@@ -8,12 +8,6 @@
 #include "db/MapTable.h"
 
 // Methods of atn::Model and atn::ModelBase that are not in their headers yet.
-extern "C" {
-void fn_80097D9C(atn::Model* model, const atn::ModelBase* source);
-atn::ModelNodeVariation fn_80089EE4(atn::CsvTab* csv);  // reads one from a line of the file
-void fn_80093F58(atn::ModelBase* model, const atn::ModelNodeVariation* variation);
-}
-
 int EquipItemData::fn_8036354C() {
     switch (mState) {
     case STATE_FILE:
@@ -79,15 +73,15 @@ void EquipItemData::fn_803637D4() {
         } else if (strcmp(cell, "CONSTRAIN_NODE") == 0) {
             mNodeNo = atn::crc32(csv.GetNextCell());
         } else if (strcmp(cell, "NODE_EDIT") == 0) {
-            atn::ModelNodeVariation variation = fn_80089EE4(&csv);
-            fn_80093F58(&mModel, &variation);
+            atn::ModelNodeVariation variation = atn::ModelNodeVariation::fn_80089EE4(csv);
+            mModel.fn_80093F58(variation);
         }
     } while (csv.NextLine());
 }
 
-void EquipItemData::fn_80363960(const atn::ModelBase* parent) {
+void EquipItemData::fn_80363960(const atn::Model* parent) {
     mParent = parent;
-    mNodeNo = fn_800928B0(parent, mNodeNo, 0);
+    mNodeNo = parent->fn_800928B0(mNodeNo, 0);
 }
 
 static inline const atn::Matrix3x4* GetNodeMatrix(const atn::ModelBase& model, int nodeNo) {
@@ -103,7 +97,7 @@ void EquipItemData::applyMatrix() {
     matrix = matrix * scaleMatrix;
     mModel.fn_80316E38(matrix);
     if (mCopyMotion) {
-        fn_80097D9C(&mModel, mParent);
+        mModel.fn_80097D9C(mParent);
         atn::MotionBuffer* buffers = &mModel.mMotionBuffers[0];
         buffers[mModel.GetNodeNoByName("head", 0)].mUnk00 = 0;
         mModel.fn_8000D430(atn::Model::MotionCallback());

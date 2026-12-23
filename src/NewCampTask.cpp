@@ -93,7 +93,6 @@ void fn_8036E624(GameTask* game);
 void fn_8037529C(GameTask* game, unsigned int colorStart, unsigned int colorEnd, int start, int hold, int duration);
 void fn_8023A664(atn::EffectManager* manager, int layer);
 void fn_8004BF64(atn::Camera* camera, float moveSpeed, float rotateSpeed);  // moves it with the pad
-void fn_8008C828(atn::ModelBase* model, int no);
 void fn_800A97C4(atn::PostFxManager* manager);
 }
 
@@ -793,7 +792,7 @@ void NewCampTask::fn_80530D8C(int no, atn::ModelBase* model) {
         return;
     }
     if (no < 3) {
-        fn_8008C828(model, 0);
+        model->fn_8008C828(0);
     }
 }
 

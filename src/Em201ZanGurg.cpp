@@ -22,8 +22,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 // Sets three colors of a material.
-void fn_80094958(atn::ModelBase* model, const char* materialName, const atn::Color& a, const atn::Color& b,
-                 const atn::Color& c);
 // Looks at a node of a model.
 }
 
@@ -143,7 +141,7 @@ bool Em201ZanGurg::Query() {
         mStatus.mUnk18 |= 0x3800000;
         mUnk56C = 0.1f;
         mUnk12A4_01 = 0;
-        fn_80094958(&mModel, "em201_arm_l", atn::Color(0.49803925f, 0.49803925f, 0.49803925f, 0.0f),
+        mModel.fn_80094958("em201_arm_l", atn::Color(0.49803925f, 0.49803925f, 0.49803925f, 0.0f),
                     atn::Color(1.0f, 1.0f, 1.0f, 0.0f), atn::Color(1.0f, 1.0f, 1.0f, 0.0f));
         if (mUnk16CC == 1) {
             mUnk16E0 = 60;

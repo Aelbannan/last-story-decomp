@@ -90,9 +90,9 @@ void ModelInstance::Render(RenderManager* pParam) {
         pModel->mAttributes |= mAttributes;
         pModel->mUnk008.mMtx = mMtx;
         pModel->mSwapParamPack = ModelBase::SwapParamPack(&fn_8009F444, &fn_8009F448, this, pModel);
-        pModel->mLodNo = mLodNo;
-        if (pModel->mLodNo >= pModel->mLodNum) {
-            pModel->mLodNo = pModel->mLodNum - 1;
+        pModel->mUnk008.mLodNo = mLodNo;
+        if (pModel->mUnk008.mLodNo >= pModel->mLodNum) {
+            pModel->mUnk008.mLodNo = pModel->mLodNum - 1;
         }
         if (pModel == &mEntry->mModel) {
             Scene* pScene = pModel->mScene;

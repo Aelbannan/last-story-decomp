@@ -19,7 +19,6 @@
 // Colours and parts of the armors that can be edited. The file name is descriptive.
 
 // 0x80095750: uses the compositor for the texture with this name.
-extern "C" void fn_80095750(atn::ModelBase* model, const char* textureName, atn::ITextureCompositor* compositor);
 
 enum { NUM_COLOR_CATEGORIES = 8, NUM_ARMOR_TYPES = 11, NUM_PLACES = 4, NUM_PARTS = 16, NUM_LEVELS = 10 };
 
@@ -259,7 +258,7 @@ void fn_8020CC64(atn::ModelBase* model, const db::CostumeEditInfo* info, const C
         if (!texture.IsEnabled()) {
             continue;
         }
-        std::string path = atn::FileGetBranchPath(model->fn_8008B130());
+        std::string path = atn::FileGetBranchPath(model->GetName());
         std::string textureName = texture.mName.c_str();
         std::string name = atn::FileGetNameWithoutExtension(texture.mName.c_str());
         textureName = path + "/textures/" + textureName;
@@ -275,7 +274,7 @@ void fn_8020CC64(atn::ModelBase* model, const db::CostumeEditInfo* info, const C
         }
         atn::CompositeIntensityTintMulti* compositor =
             new (MEMORY_TAG_6, "", "", 0) atn::CompositeIntensityTintMulti(textureName.c_str(), masks, texture.mMaskNum);
-        fn_80095750(model, name.c_str(), compositor);
+        model->fn_80095750(name.c_str(), compositor);
     }
 }
 

@@ -238,7 +238,10 @@ public:
 
     int mUnk000;                   // +0x000, unknown
     int mUnk004;                   // +0x004, calls 0x8007A4CC every frame (0x800BE530)
-    unsigned char mUnk008[0x10];   // +0x008, unknown
+    unsigned char mUnk008[4];      // +0x008, unknown
+    int mUnk00C;                   // +0x00C, draws the nodes of the models (0x8008CD60)
+    int mUnk010;                   // +0x010, draws the bounding spheres of the models
+    int mUnk014;                   // +0x014, draws only occluders
     int mUnk018;                   // +0x018, draws the safe areas of a television (0x800BE120)
     int mUnk01C;                   // +0x01C, draws the borders of a 4:3 picture on a wide screen (0x800BE090)
     unsigned char mUnk020[0xC];    // +0x020, unknown
@@ -258,12 +261,18 @@ public:
     int mUnk144;                   // +0x144, the script switches it off in one scene (0x803A0D70)
     unsigned char mUnk148[0xC];    // +0x148, unknown
     int mUnk154;                   // +0x154, added to the depth ramp of the RenderManager (0x800BD9C0)
-    unsigned char mUnk158[0x68];   // +0x158, unknown
+    unsigned char mUnk158[0x20];   // +0x158, unknown
+    int mUnk178;                   // +0x178, added to the level of detail in the shadow (0x8008E304)
+    unsigned char mUnk17C[0x44];   // +0x17C, unknown
     float mCameraNearClip;         // +0x1C0, word CAMERA_CLIP
     float mCameraFarClip;          // +0x1C4
     unsigned char mUnk1C8[8];      // +0x1C8, unknown
     int mUnk1D0;                   // +0x1D0, if set, atn::ModelInstance tests its bounding box
-    unsigned char mUnk1D4[0x44];   // +0x1D4, unknown
+    unsigned char mUnk1D4[0x18];   // +0x1D4, unknown
+    float mUnk1EC;                 // +0x1EC: distance up to which occluders are used (0x8008D78C)
+    float mUnk1F0;                 // +0x1F0: width and height of the smallest occluder on the screen
+    unsigned char mUnk1F4[0x14];   // +0x1F4, unknown
+    float mUnk208[4];              // +0x208: distances of the levels of detail (0x80092A4C)
     float mUnk218;                 // +0x218, distance from which CharaTask::Update leaves the motion out
     float mUnk21C;                 // +0x21C, distance from which CharaTask::ControlMotion plays only one motion
     int mUnk220;                   // +0x220, beyond mUnk21C only one of so many frames is calculated (0x80145334)

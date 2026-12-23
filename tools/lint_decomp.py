@@ -261,6 +261,20 @@ _LIBRARY_OVERRIDE_LINES = {
 }
 
 
+# These fill an array of matrices, one per bone or vertex group: the count is a parameter and the loop stores to each
+# element (0x8009A0F8, 0x8009A490, 0x8009A504, 0x80090834, 0x800908FC, 0x800909B0). Nothing is returned through the pointer.
+_MATRIX_ARRAY_LINES = {
+    "src/atn/Model.cpp": re.compile(
+        r"^void (?:fn_8009A0F8|fn_8009A490|fn_8009A504|fn_80090834|fn_800908FC|fn_800909B0)"
+        r"\(Matrix3x4\* out, const Matrix3x4\* .*\bint count\b"
+    ),
+}
+
+
+def _is_matrix_array(path: Path, code: str) -> bool:
+    return any(path.as_posix().endswith(file) and line.match(code) for file, line in _MATRIX_ARRAY_LINES.items())
+
+
 def _code_rule_text(path: Path, code: str) -> str:
     """Drop the parts of a line that are exempt from CODE_RULES."""
     if _RE_VECTOR_COPY_LINE.match(code) and path.as_posix().endswith(tuple(_VECTOR_COPY_HEADERS)):
@@ -527,6 +541,8 @@ def lint_text(
                 emit(rule_id, msg)
         if new_code:
             for rule_id, pat, msg in NEW_CODE_RULES:
+                if rule_id == "vector-out-param" and _is_matrix_array(path, code):
+                    continue
                 if pat.search(code):
                     emit(rule_id, msg)
 

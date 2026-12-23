@@ -13,6 +13,7 @@
 #include <math.h>
 #include <revolution/MTX.h>
 #include <revolution/mtx/quat.h>
+#include <string.h>
 
 // Not declared in revolution/MTX.h.
 extern "C" void PSMTX44MultVec(const Mtx44 mtx, const Vec* src, Vec* dst);
@@ -113,11 +114,46 @@ inline Matrix3x4 operator*(const Matrix3x4& a, const Matrix3x4& b) {
     return result;
 }
 
-// 0x8008CD50: a, then b. The name is unknown.
+// Weak at 0x8008CD50: the product with the arguments the other way round, first a and then b. Probably the real operator*
+// of the game, because the vectors are written in front of the matrix too; the operator above is ours.
 inline Matrix3x4 fn_8008CD50(const Matrix3x4& a, const Matrix3x4& b) {
     Matrix3x4 result;
     PSMTXConcat(b.m, a.m, result.m);
     return result;
+}
+
+// Compares the bytes, inlined in 0x80091A90.
+inline bool operator==(const Matrix3x4& a, const Matrix3x4& b) {
+    return memcmp(&a, &b, sizeof(Matrix3x4)) == 0;
+}
+
+// Component by component; inlined in 0x80094F98 and 0x800910D4. The operators are descriptive.
+inline Matrix3x4 operator*(const Matrix3x4& matrix, float scale) {
+    return Matrix3x4(matrix.m[0][0] * scale, matrix.m[0][1] * scale, matrix.m[0][2] * scale, matrix.m[0][3] * scale,
+                     matrix.m[1][0] * scale, matrix.m[1][1] * scale, matrix.m[1][2] * scale, matrix.m[1][3] * scale,
+                     matrix.m[2][0] * scale, matrix.m[2][1] * scale, matrix.m[2][2] * scale, matrix.m[2][3] * scale);
+}
+
+inline Matrix3x4 operator+(const Matrix3x4& a, const Matrix3x4& b) {
+    return Matrix3x4(a.m[0][0] + b.m[0][0], a.m[0][1] + b.m[0][1], a.m[0][2] + b.m[0][2], a.m[0][3] + b.m[0][3],
+                     a.m[1][0] + b.m[1][0], a.m[1][1] + b.m[1][1], a.m[1][2] + b.m[1][2], a.m[1][3] + b.m[1][3],
+                     a.m[2][0] + b.m[2][0], a.m[2][1] + b.m[2][1], a.m[2][2] + b.m[2][2], a.m[2][3] + b.m[2][3]);
+}
+
+inline Matrix3x4& operator+=(Matrix3x4& matrix, const Matrix3x4& other) {
+    matrix.m[0][0] += other.m[0][0];
+    matrix.m[0][1] += other.m[0][1];
+    matrix.m[0][2] += other.m[0][2];
+    matrix.m[0][3] += other.m[0][3];
+    matrix.m[1][0] += other.m[1][0];
+    matrix.m[1][1] += other.m[1][1];
+    matrix.m[1][2] += other.m[1][2];
+    matrix.m[1][3] += other.m[1][3];
+    matrix.m[2][0] += other.m[2][0];
+    matrix.m[2][1] += other.m[2][1];
+    matrix.m[2][2] += other.m[2][2];
+    matrix.m[2][3] += other.m[2][3];
+    return matrix;
 }
 
 // Transforms a point.

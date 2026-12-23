@@ -17,7 +17,7 @@
 #include "atn/AudioDevice.h"
 #include "atn/Crc.h"
 #include "atn/EffectManager.h"
-#include "atn/ModelBase.h"
+#include "atn/Model.h"
 #include "atn/Pad.h"
 #include "atn/RenderConfig.h"
 #include "atn/SE.h"

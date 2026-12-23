@@ -42,15 +42,6 @@ void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
 // Static function of SpecialEnemyBase.
 }
 
-static inline GXColor ToGXColor(const atn::Color& color) {
-    GXColor result;
-    result.r = 255.0f * color.r;
-    result.g = 255.0f * color.g;
-    result.b = 255.0f * color.b;
-    result.a = 255.0f * color.a;
-    return result;
-}
-
 static inline atn::Color ToColor(GXColor color) {
     atn::Color result;
     result.r = color.r / 255.0f;
@@ -623,7 +614,7 @@ void Em204Mulue::Draw() {
             color = atn::Color(0.95f, 0.1f, 0.1f, 1.0f);
         }
         mUnk1604 = atn::Lerp(mUnk1604, color, 0.1f);
-        mModel.fn_80092954("em204_koura")->SetUnk18(ToGXColor(mUnk1604));
+        mModel.fn_80092954("em204_koura")->SetUnk18(atn::ToGXColor(mUnk1604));
     }
     DrawRegister();
 }

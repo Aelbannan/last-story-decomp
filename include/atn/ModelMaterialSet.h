@@ -2,17 +2,19 @@
 #ifndef ATN_MODELMATERIALSET_H
 #define ATN_MODELMATERIALSET_H
 
+#include "atn/Material.h"
 #include "atn/SimpleArray.h"
 
 namespace atn {
-
-class Material;
 
 // Materials of a model, sizeof 0x30 (inline destructor in 0x8008AA90). The class name is in the RSO;
 // that it names this type is inferred from ModelBase::GetMaterialSet.
 class ModelMaterialSet {
 public:
-    ~ModelMaterialSet();  // 0x800899DC, deletes the materials
+    ~ModelMaterialSet();  // 0x800899DC
+
+    void fn_80089AD4();       // 0x80089AD4: frees the textures
+    int fn_80089B5C() const;  // 0x80089B5C: is a texture still loading
 
     SimpleArray<Material*> mMaterials;  // +0x00
     SimpleArray<int> mLodMaterialNo[4]; // +0x08: per LOD, material number -> index in mMaterials (0x8008C62C)

@@ -25,7 +25,7 @@ void LH_MotionSet::LoadMotion(Model& model) {
     LoadMotionSet* core = (LoadMotionSet*)mCore;
     if (core != 0) {
         for (unsigned int i = 0; i < core->mEntries.size(); i++) {
-            model.fn_80097A9C(core->mEntries[i].mMotionNo, core->mEntries[i].mMotion);
+            model.CopyMotion(core->mEntries[i].mMotionNo, core->mEntries[i].mMotion);
         }
     }
 }

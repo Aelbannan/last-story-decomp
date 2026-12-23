@@ -7,9 +7,9 @@ void fn_800D8458(atn::CompositeIntensityTintMulti::Result* result);
 namespace atn {
 
 CompositeIntensityTintMulti::~CompositeIntensityTintMulti() {
-    if (mResult != 0) {
-        fn_800D8458(mResult);
-        mResult = 0;
+    if (mResult.mTexture != 0) {
+        fn_800D8458(mResult.mTexture);
+        mResult.mTexture = 0;
     }
 }
 

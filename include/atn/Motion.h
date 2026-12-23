@@ -6,6 +6,7 @@
 
 namespace atn {
 
+class MotionBuffer;
 class MotionChunk;
 
 // One loaded motion of a Model, sizeof 0xC (element stride in 0x80096E94, constructor 0x800A03A0).
@@ -20,9 +21,19 @@ public:
         mChunk = 0;
     }
     const char* GetName() const { return mHandle.GetName(); }  // inlined in 0x801AD34C
+    // Shares a motion that is already loaded. Inlined in 0x80097A9C, the name is descriptive.
+    void Copy(Motion& other) {
+        mHandle.Copy(&other.mHandle);
+        mChunk = other.mChunk;
+    }
     int IsLoading();  // 0x800A0448: sets mChunk once the file is loaded
     bool IsLoaded() const { return mChunk != 0; }  // 0x805BA924, the name is descriptive
     float fn_800A08D4() const;  // 0x800A08D4: last frame
+
+    // Writes what the motion says about one node, by the number of the curve (0x800A05FC) or by the CRC of the name of
+    // the node (0x800A0548: 0 if there is none).
+    void fn_800A05FC(MotionBuffer* buffer, int curveNo, short* lastFrame, float frame) const;
+    int fn_800A0548(MotionBuffer* buffer, unsigned int nameCrc, short* lastFrame, float frame) const;
 
     LH_Motion mHandle;    // +0x00
     MotionChunk* mChunk;  // +0x08: null until the file is loaded (0x80097D40)

@@ -1,5 +1,7 @@
 #include "atn/Material.h"
 
+#include "atn/Shader.h"
+
 #include <algorithm>
 #include <math.h>
 #include <stdio.h>
@@ -13,11 +15,6 @@
 #include "atn/SimpleVector.h"
 #include "atn/StringUtil.h"
 #include "std/algorithm_more.h"
-
-// 0x800C5F5C: shader with a name, 0 if there is none. The type of the object is unknown.
-class ShaderManager;
-extern ShaderManager* lbl_8087EFE0;
-extern "C" int* fn_800C5F5C(ShaderManager* manager, const char* name);
 
 extern "C" GXCompare fn_800D1C60(int func);        // 0x800D1C60: comparison of the exporter to the one of the GX
 extern "C" GXBlendFactor fn_800D1CD4(int factor);  // 0x800D1CD4: the same for a blend factor
@@ -88,15 +85,6 @@ static inline int FindName(const char* const* names, const char* text, int lengt
         }
     }
     return -1;
-}
-
-static inline GXColor ToGXColor(const Color& color) {
-    GXColor result;
-    result.r = 255.0f * color.r;
-    result.g = 255.0f * color.g;
-    result.b = 255.0f * color.b;
-    result.a = 255.0f * color.a;
-    return result;
 }
 
 // Number of a color channel from its letter.
@@ -377,8 +365,8 @@ MaterialAnimation::MaterialAnimation()
       mIndScaleX(0.0f), mIndScaleY(0.0f), mIndRotate(0.0f), mIndTransX(0.0f), mIndTransY(0.0f),
       mWaveX(0.0f, 0.0f, 0.0f), mWaveY(0.0f, 0.0f, 0.0f), mTimeX(0.0f), mTimeY(0.0f), mHasInd(0), mHasWave(0) {}
 
-Material::Material(MaterialSource* source)
-    : mNameCrc(0), mShaderCrc(0), mSource(source), mTextures(0), mAnimations(0),
+Material::Material(Shader* shader)
+    : mNameCrc(0), mShaderCrc(0), mShader(shader), mTextures(0), mAnimations(0),
       mUnk18(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))), mUnk1C(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))),
       mUnk20(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))), mSpecPower(0.0f), mBrightness(0),
       mReflectivity(0), mUnk40(0), mSortPriority(0), mUnk48(0), mPass(0), mTextureNum(0), mAnimationNum(0),
@@ -904,7 +892,7 @@ void Material::fn_80080584(const Material* other) {
     mPass = other->mPass;
     mSortPriority = other->mSortPriority;
     if (mMode == 0) {
-        fn_8007FE5C(mSource->mChunk);
+        fn_8007FE5C(mShader->mChunk);
     }
 }
 
@@ -964,7 +952,7 @@ void Material::fn_80081080(char* shader) {
     if (FindTexture(21) != 0) {
         strcat(shader, "_FB");
     }
-    if (fn_800C5F5C(lbl_8087EFE0, shader) == 0) {
+    if (lbl_8087EFE0->fn_800C5F5C(shader) == 0) {
         char message[256];
         sprintf(message, "WARNING Shader was not found '%s'\n", shader);
         message[255] = 0;
@@ -996,7 +984,7 @@ void Material::fn_800816B4(MindowsFolder* parent, const char* name) {
     if (name != 0) {
         sprintf(title, "%s", name);
     } else {
-        sprintf(title, "%s:%08x", mSource->mChunk->mName, mNameCrc);
+        sprintf(title, "%s:%08x", mShader->mChunk->mName, mNameCrc);
     }
     title[31] = 0;
     MindowsFolder* folder = parent->AddFolder(title);

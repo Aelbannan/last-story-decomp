@@ -26,8 +26,6 @@ extern "C" {
 const ColliAttrParam* fn_8020B1E0(int attrId);
 int fn_8020B208(const char* seType);
 int fn_8020B27C(const char* effType);
-atn::Sphere fn_80094F98(const atn::ModelBase* model);
-int fn_800928B0(const atn::ModelBase* model, unsigned int nodeCrc, int lodNo);
 }
 
 // Appended to the sound name, indexed by the side argument of PlaySe.
@@ -52,7 +50,7 @@ static inline void PlayEffFile(const atn::Task* owner, const atn::EffFile& eff, 
 
 // Position of a model node, found by the CRC of its name.
 static inline const atn::Matrix3x4* GetNodeMatrix(const atn::ModelBase& model, unsigned int nodeCrc) {
-    int nodeNo = fn_800928B0(&model, nodeCrc, 0);
+    int nodeNo = model.fn_800928B0(nodeCrc, 0);
     return nodeNo < 0 ? 0 : &model.mUnk008.mNodeMtx[nodeNo];
 }
 
@@ -161,7 +159,7 @@ void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, u
     atn::Vector3 position;
     atn::Vector3 rotation = chara->mRotation;
     atn::RenderManager* render = atn::RenderManager::instance_;
-    const atn::Scene* scene = render->fn_800C122C(fn_80094F98(&chara->mModel));
+    const atn::Scene* scene = render->fn_800C122C(chara->mModel.fn_80094F98());
     unsigned int argb = scene->mUnk02C.ToArgb();
 
     atn::ColliEntry result;

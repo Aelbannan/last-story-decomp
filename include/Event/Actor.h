@@ -4,6 +4,7 @@
 
 #include "Event/CommonData.h"
 #include "Unk8032AF90.h"
+#include "atn/ModelNodeVariation.h"
 #include "atn/Color.h"
 #include "atn/SimpleVector.h"
 #include "atn/Task.h"
@@ -32,16 +33,8 @@ class Action;
 // sizeof 0x1C0, constructor 0x8000D528. The RTTI base is Event::CommonData (owner, name and mUnk14).
 class Actor {
 public:
-    // 0x2C-byte element (nested type name from the RSO).
-    struct NodeVar {
-        NodeVar() {}  // 0x8000FAE4
-
-        unsigned int mUnk00;   // +0x00: CRC of the name of the node
-        int mUnk04;            // +0x04
-        atn::Vector3 mUnk08;   // +0x08
-        atn::Vector3 mUnk14;   // +0x14
-        atn::Vector3 mUnk20;   // +0x20
-    };
+    // The RSO has a nested type of this name; 0x8008A00C fills a vector of them.
+    typedef atn::ModelNodeVariation NodeVar;
 
     // Arguments of one 0x8014F4FC call (nested type name from the RSO).
     struct Equipment {
@@ -172,7 +165,7 @@ public:
 // Methods of Actor that are still named after their address.
 extern "C" atn::Vector3 fn_80010374(const Event::Actor* actor);
 extern "C" float fn_80011964(const Event::Actor* actor);
-extern "C" atn::ModelBase* fn_8001296C(const Event::Actor* actor);
+extern "C" atn::Model* fn_8001296C(const Event::Actor* actor);
 extern "C" atn::ModelBase* fn_80012A1C(const Event::Actor* actor);
 
 #endif  // EVENT_ACTOR_H

@@ -60,16 +60,6 @@ static inline bool IsHelpless(const CharaStatus& status) {
     return (status.mUnk0C & 0x80000) == 0x80000 || (status.mUnk0C & 0x1000000) == 0x1000000;
 }
 
-// Inlined in Draw; the name is descriptive.
-static inline GXColor ToGXColor(const atn::Color& color) {
-    GXColor result;
-    result.r = 255.0f * color.r;
-    result.g = 255.0f * color.g;
-    result.b = 255.0f * color.b;
-    result.a = 255.0f * color.a;
-    return result;
-}
-
 int Em308ParmCrab::GetWaitTime() const {
     return mNeedleSkill != 0 ? mNeedleSkill->mUnk68 : 90;
 }
@@ -383,8 +373,8 @@ void Em308ParmCrab::Draw() {
             color = lbl_807C8398;
         }
         mUnk15E4 = Lerp(mUnk15E4, color, 0.15f);
-        mModel.fn_80092954("em202_body")->SetUnk18(ToGXColor(mUnk15E4));
-        mModel.fn_80092954("em202_tail")->SetUnk18(ToGXColor(mUnk15E4));
+        mModel.fn_80092954("em202_body")->SetUnk18(atn::ToGXColor(mUnk15E4));
+        mModel.fn_80092954("em202_tail")->SetUnk18(atn::ToGXColor(mUnk15E4));
     }
     DrawRegister();
 }

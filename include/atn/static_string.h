@@ -44,6 +44,7 @@ public:
 
 
     const C* c_str() const { return mText; }
+    size_t size() const { return strlen(mText); }  // inlined in 0x80097E80; the name follows the standard library
 
 private:
     C mText[N];  // +0x00

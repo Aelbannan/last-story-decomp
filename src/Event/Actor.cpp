@@ -46,7 +46,7 @@ void Actor::vfunc0() {
             atn::Color color(fn_8000DD0C(fn_8000DE3C(mObject))->fn_800929C0(hash)->GetUnk18());
             mUnk158.push_back(color);
             mUnk170.push_back(color);
-            int value = fn_8000DD0C(fn_8000DE3C(mObject))->fn_80093E90(hash);
+            int value = fn_8000DD0C(fn_8000DE3C(mObject))->IsMaterialVisible(hash);
             mUnk164.push_back(value);
             mUnk17C.push_back(value);
         }

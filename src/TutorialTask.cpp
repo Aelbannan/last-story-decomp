@@ -137,7 +137,7 @@ void TutorialTask::Start(const atn::Camera& camera) {
         PageInfo& page = mPages[i];
         if (page.mUsed != 0) {
             if (page.mMotion.IsLoaded() && mChara != 0) {
-                mChara->GetModel()->fn_80097A9C(i + MOTION_TUTORIAL, page.mMotion);
+                mChara->GetModel()->CopyMotion(i + MOTION_TUTORIAL, page.mMotion);
             }
             page.mLayout->SetTimer(0.0f);
             page.mLayout->FreezeTask();

@@ -11,6 +11,7 @@
 #include "atn/Vector3.h"
 #include "atn/static_string.h"
 #include "atn/static_vector.h"
+#include <string.h>
 #include "boost/function.h"
 
 namespace atn {
@@ -24,7 +25,7 @@ public:
     // sizeof 0x12: allocated per node and cleared by the constructor (0x800979E8).
     class MotionNodeLastFrame {
     public:
-        MotionNodeLastFrame();
+        MotionNodeLastFrame() { memset(mUnk00, 0, sizeof(mUnk00)); }
 
         short mUnk00[9];  // +0x00: meaning of the elements unknown
     };
@@ -32,10 +33,6 @@ public:
     // Playback state of one motion slot, sizeof 0x30.
     class MotionSet {
     public:
-        MotionSet()
-            : mMotionNo(-1), mFrame(0.0f), mSpeed(1.0f), mLoop(true), mBlend(0.0f), mBlendSpeed(0.1f),
-              mBlendMax(1.0f), mUnk20(1.0f), mMotion(0), mPrevMotion(0), mPrevFrame(0.0f), mPrevBlend(0.0f) {}
-
         int mMotionNo;        // +0x00: -1 if empty
         Motion* mMotion;      // +0x04
         float mFrame;         // +0x08
@@ -57,11 +54,26 @@ public:
     virtual void VFunc07();  // slot 7, 0x800977F0
 
     // Calculates the node matrices from the current motions: ModelBase::fn_800902C0 with mMotionBuffers.
+    int UpdateMotion(int step);  // 0x80097E80: calculates the motion buffers; 0 does not move the motions on
     void fn_8000D430(const MotionCallback& callback);  // 0x8000D430
 
     void LoadMotion(int motionNo, const char* name);  // 0x80097A88
-    void fn_80097A20(int motionNo);                   // 0x80097A20: removes a motion
-    void fn_80097A9C(int motionNo, Motion& motion);   // 0x80097A9C: shares a motion that is already loaded
+    void fn_80097A20(int motionNo);                   // 0x80097A20: releases it
+    void CopyMotion(int motionNo, Motion& motion);    // 0x80097A9C: shares a motion that is already loaded
+    int GetMotionMax() const { return mMotions.size(); }  // size of mMotions, signed at 0x80097B34; name descriptive
+    int GetMotionNum() const;                         // 0x80097B34: number of loaded motions
+    void fn_80097D9C(const Model* model);             // 0x80097D9C: copies the motion buffers of equal nodes
+    void fn_80098698();                               // 0x80098698: only moves the motions on
+    // 0x80098C90: calculates a node and what hangs from it
+    void fn_80098C90(int nodeNo, int siblings, int overwrite, const ModelChunk* chunk, MotionSet* set, const int* remap);
+    void fn_80098DD8(int step);                       // 0x80098DD8: motion of the upper body, mMotionSets[3]
+    void fn_800991D0(int step);                       // 0x800991D0: motions of single nodes, the last two sets
+    void SetHipsOffset(const char* nodeName, float offset, const char* motionName);  // 0x80099E9C
+
+    void fn_800973C0(CsvTab& csv);                    // 0x800973C0: adds a bone
+    void fn_80097510();                               // 0x80097510: resets the bones
+    void fn_8009757C();                               // 0x8009757C: moves the bones
+    void SetPBoneForce(Vector3& direction, float a, float b, int time);  // 0x80097750
     // Starts a motion in one of the sets.
     void SetMotion(int set, int motionNo, float frame, int loop, int force, float blendSpeed, int arg6);  // 0x80097C08
     void ClearMotion(int set, float blendSpeed);      // 0x80097CCC
@@ -107,6 +119,11 @@ public:
     float mHipsOffset;                                // +0x3C4
     static_string<8, char> mUnk3C8;                   // +0x3C8: third argument of 0x80099E9C
 };
+
+// Blends two poses, the second one with the given weight.
+void fn_80098948(MotionBuffer* out, unsigned int count, const MotionBuffer* a, const MotionBuffer* b, float rate);
+// Fills what the motion has not set from the node of the model file.
+void fn_80099010(MotionBuffer* buffer, const NodeChunk* node);
 
 }  // namespace atn
 

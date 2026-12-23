@@ -23,7 +23,7 @@ public:
     virtual void refresh();      // slot 1, 0x80363C10
 
     int fn_8036354C();                                // continues loading; 0 once ready
-    void fn_80363960(const atn::ModelBase* parent);  // finds the node to follow
+    void fn_80363960(const atn::Model* parent);  // finds the node to follow
     void SetUnk3DC_80(int a) { mUnk3DC_80 = a; }     // 0x80339F14, the name is unknown
 
     // Inlined in the loops over CharaTask::mProtectors; the names are unknown.
@@ -37,7 +37,7 @@ private:
 public:
     // The data is public because CharaTask changes the model directly (0x80179AD0).
     atn::Model mModel;               // +0x004
-    const atn::ModelBase* mParent;   // +0x3D4
+    const atn::Model* mParent;       // +0x3D4
     int mNodeNo;                     // +0x3D8, CRC of the node name until fn_80363960; -1 if none
     signed int mUnk3DC_80 : 1;       // +0x3DC, last cell of the line
     signed int mCopyMotion : 1;      //         COPY_MOTION: the motion of the parent is copied

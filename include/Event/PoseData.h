@@ -28,7 +28,4 @@ private:
 
 }  // namespace Event
 
-// Reads the lines NODE_EDIT of a text file.
-extern "C" void fn_8008A00C(atn::SimpleVector<Event::Actor::NodeVar>* elements, const char* text, unsigned int size);
-
 #endif  // EVENT_POSEDATA_H

@@ -39,8 +39,6 @@ extern "C" {
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3& position, float radius, unsigned int color, float a);
-void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color* a, const atn::Color* b,
-                 const atn::Color* c);  // colours of a material
 void fn_8037D4C0(GameBgm* bgm, int number, int frames, int a, int b, float volume);
 }
 
@@ -814,10 +812,10 @@ void Em206CocoonMp::fn_802BDA04() {
         leftArmColor.Set(leftArm, leftArm * mUnk190C, leftArm * mUnk190C, 1.0f);
     }
     atn::Color white(1.0f, 1.0f, 1.0f, 1.0f);
-    fn_80094958(&mModel, "em206_body_l", &bodyColor, &white, &white);
-    fn_80094958(&mModel, "em206_tail_l", &bodyColor, &white, &white);
-    fn_80094958(&mModel, "em206_rarm_l", &rightArmColor, &white, &white);
-    fn_80094958(&mModel, "em206_larm_l", &leftArmColor, &white, &white);
+    mModel.fn_80094958("em206_body_l", bodyColor, white, white);
+    mModel.fn_80094958("em206_tail_l", bodyColor, white, white);
+    mModel.fn_80094958("em206_rarm_l", rightArmColor, white, white);
+    mModel.fn_80094958("em206_larm_l", leftArmColor, white, white);
     mUnk14EC++;
 }
 

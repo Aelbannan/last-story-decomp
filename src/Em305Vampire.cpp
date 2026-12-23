@@ -308,11 +308,11 @@ void Em305Vampire::LoopExecute() {
 
 void Em305Vampire::Draw() {
     if (mWeakenType != 0) {
-        mModel.mUnk040 = mWeakenColor;
-        mModel.fn_8009373C("op_02_cloud", 0);
+        mModel.mUnk008.mColor = mWeakenColor;
+        mModel.SetNodeVisible("op_02_cloud", 0);
     } else {
-        mModel.mUnk040 = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
-        mModel.fn_8009373C("op_02_cloud", 1);
+        mModel.mUnk008.mColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
+        mModel.SetNodeVisible("op_02_cloud", 1);
     }
     DrawRegister();
 }

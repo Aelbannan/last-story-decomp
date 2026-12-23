@@ -58,12 +58,12 @@ void Gun::VFunc03() {
         boltVisible = 0;
         arrowVisible = 0;
     }
-    mModel.fn_8009373C("op_01_arrow", arrowVisible);
+    mModel.SetNodeVisible("op_01_arrow", arrowVisible);
     if (boltVisible && mUnk2A8 && mUnk2A8->mLod[0].mChunk != 0) {
         atn::Matrix3x4 matrix = mModel.mUnk008.mMtx;
         matrix = matrix * atn::TransMatrix(atn::Vector3(0.0f, 0.5f, 3.7f));
         mUnk2A8->fn_80316E38(matrix);
-        mUnk2A8->fn_800902C0(0, atn::ModelBase::NodeCallback());
+        mUnk2A8->fn_800902C0(0, atn::Model::MotionCallback());
         mUnk2A8->DrawRegister();
     }
     Arms::VFunc03();

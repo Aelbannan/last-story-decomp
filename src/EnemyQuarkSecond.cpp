@@ -40,7 +40,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 // Keeps the model above the ground by the height of a node.
-void fn_80099E9C(atn::Model* model, const char* node, float offset, const char* name);
 }
 
 static inline float RandF(float min, float max) {
@@ -119,7 +118,7 @@ bool EnemyQuarkSecond::Query() {
         fn_80344780();
         AddUnk54C(0x200);
         fn_80288E30(0.03f);
-        fn_80099E9C(&mModel, "hips", 4.3f, "em211");
+        mModel.SetHipsOffset("hips", 4.3f, "em211");
         mStatus.mUnk18 |= 0x1C0;
         mStatus.mUnk18 |= 0x10015;
         mStatus.mUnk18 |= 0x40C208;
@@ -273,7 +272,7 @@ void EnemyQuarkSecond::LoopExecute() {
             GameTask::GetInstance()->SetGlobalFlag(908, 1, 0);
             mUnk14C4->GetStatus()->fn_8012D180();
             mUnk14C4->GetStatus()->mUnk228 = 1.0f;
-            mUnk14C4->GetModel()->fn_8009373C("op_eyepatch", 0);
+            mUnk14C4->GetModel()->SetNodeVisible("op_eyepatch", 0);
         }
     }
     if (mStatus.fn_8029F3AC() < 0.5f) {
@@ -462,8 +461,8 @@ void EnemyQuarkSecond::DamagedSub(AttackInfo& info) {
                 mStatus.ClearCondition(0x20);
             } else {
                 GameTask::GetInstance()->SetLocalFlag(206, 1);
-                mModel.fn_8009373C("op_01_horn_l", 0);
-                mModel.fn_8009373C("op_01_hornlight_l", 0);
+                mModel.SetNodeVisible("op_01_horn_l", 0);
+                mModel.SetNodeVisible("op_01_hornlight_l", 0);
             }
         }
         break;
@@ -1219,8 +1218,8 @@ void EnemyQuarkSecond::fn_803412AC() {
                 mStatus.mHP = 0.0f;
                 mStatus.SetCondition(0x20, 0);
                 GameTask::GetInstance()->SetLocalFlag(206, 1);
-                mModel.fn_8009373C("op_01_horn_l", 0);
-                mModel.fn_8009373C("op_01_hornlight_l", 0);
+                mModel.SetNodeVisible("op_01_horn_l", 0);
+                mModel.SetNodeVisible("op_01_hornlight_l", 0);
             }
             mModel.SetMotion(0, 481, 0.0f, 0, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 0.5f);

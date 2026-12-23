@@ -361,7 +361,7 @@ void MapTask::fn_8049E480() {
                 if (part->GetType() == 0) {
                     MapPartsModel* model = static_cast<MapPartsModel*>(part);
                     std::string name =
-                        atn::FileGetNameWithoutExtension(atn::FileGetLeaf(model->GetModel().fn_8008B130()));
+                        atn::FileGetNameWithoutExtension(atn::FileGetLeaf(model->GetModel().GetName()));
                     if (areaName == name) {
                         model->GetModel().SetScene(&area->mScene);
                     }
@@ -392,7 +392,7 @@ void MapTask::LoopExecute() {
             for (unsigned int j = 0; j < area->mModelColors.size(); j++) {
                 MapPartsModel* model = static_cast<MapPartsModel*>(fn_804A0BCC(0, area->mModelColors[j].mNameCrc));
                 if (model != 0) {
-                    model->GetModel().mUnk040 = area->mModelColors[j].mColor;
+                    model->GetModel().mUnk008.mColor = area->mModelColors[j].mColor;
                 }
             }
         }
@@ -698,7 +698,7 @@ MapPartsBase* MapTask::fn_804A06B4(int type, const char* fileName) {
         if (type == part->GetType()) {
             if (type == 0) {
                 std::string name = atn::FileGetNameWithoutExtension(
-                    atn::FileGetLeaf(static_cast<MapPartsModel*>(part)->GetModel().fn_8008B130()));
+                    atn::FileGetLeaf(static_cast<MapPartsModel*>(part)->GetModel().GetName()));
                 if (name == title) {
                     return part;
                 }
@@ -722,7 +722,7 @@ MapPartsBase* MapTask::fn_804A0BCC(int type, unsigned int nameCrc) {
         if (type == part->GetType()) {
             if (type == 0) {
                 std::string name = atn::FileGetNameWithoutExtension(
-                    atn::FileGetLeaf(static_cast<MapPartsModel*>(part)->GetModel().fn_8008B130()));
+                    atn::FileGetLeaf(static_cast<MapPartsModel*>(part)->GetModel().GetName()));
                 if (nameCrc == atn::crc32(name.c_str())) {
                     return part;
                 }

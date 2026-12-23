@@ -63,8 +63,6 @@ struct ColliLineQuery {
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color* a, const atn::Color* b,
-                 const atn::Color* c);  // colours of a material
 bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
 void fn_803E3050(GameUI* ui, atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& size, float distance);
 void fn_803E6ADC(GameUI* ui, const atn::Vector3& a, const atn::Vector3& b);
@@ -166,10 +164,10 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, int charaId)
     atn::Color ambient(COLOR_BLACK.r, COLOR_BLACK.g, COLOR_BLACK.b, COLOR_BLACK.a);
     atn::Color diffuse(1.0f, 1.0f, 1.0f, 1.0f);
     atn::Color specular(1.0f, 1.0f, 1.0f, 1.0f);
-    fn_80094958(&mModel, "em206_body_l", &ambient, &diffuse, &specular);
-    fn_80094958(&mModel, "em206_larm_l", &ambient, &diffuse, &specular);
-    fn_80094958(&mModel, "em206_rarm_l", &ambient, &diffuse, &specular);
-    fn_80094958(&mModel, "em206_tail_l", &ambient, &diffuse, &specular);
+    mModel.fn_80094958("em206_body_l", ambient, diffuse, specular);
+    mModel.fn_80094958("em206_larm_l", ambient, diffuse, specular);
+    mModel.fn_80094958("em206_rarm_l", ambient, diffuse, specular);
+    mModel.fn_80094958("em206_tail_l", ambient, diffuse, specular);
     mUnk156C.LoadRequest("/effect/ef_bs046b_01.eff");
     mUnk1578.LoadRequest("/effect/ef_sk023a.efp");
     mUnk16A4.LoadRequest("/effect/ef_uc015.efp");
@@ -476,10 +474,10 @@ void Em206EggMonster::fn_802C1FEC() {
     atn::Color rightArmColor(rightArm, rightArm, rightArm, 1.0f);
     atn::Color leftArmColor(leftArm, leftArm, leftArm, 1.0f);
     atn::Color white(1.0f, 1.0f, 1.0f, 1.0f);
-    fn_80094958(&mModel, "em206_body_l", &bodyColor, &white, &white);
-    fn_80094958(&mModel, "em206_tail_l", &bodyColor, &white, &white);
-    fn_80094958(&mModel, "em206_rarm_l", &rightArmColor, &white, &white);
-    fn_80094958(&mModel, "em206_larm_l", &leftArmColor, &white, &white);
+    mModel.fn_80094958("em206_body_l", bodyColor, white, white);
+    mModel.fn_80094958("em206_tail_l", bodyColor, white, white);
+    mModel.fn_80094958("em206_rarm_l", rightArmColor, white, white);
+    mModel.fn_80094958("em206_larm_l", leftArmColor, white, white);
     mUnk15FC++;
 }
 

@@ -30,9 +30,6 @@
 extern "C" {
 // Moves a sphere and finds what it hits first.
 // Sets three colors of the material with this name (+0x18, +0x20 and +0x1C).
-void fn_80094958(atn::ModelBase* model, const char* name, const atn::Color& color, const atn::Color& a,
-                 const atn::Color& b);
-atn::Material* fn_80094B6C(const atn::ModelBase* model, const char* name);
 void ResetHpMp(CharaStatus* status);
 void fn_803E6850(GameUI* ui, const CharaTask* chara, int count, int max, int a);    // adds a counter to the screen
 }
@@ -538,9 +535,9 @@ void Em003LesserDaemon::fn_8024BE94() {
         mUnk1648 = MIN(1.0f, mUnk1648 + 0.05f * atn::RenderConfig::instance_->GetFrameStep());
     }
     for (unsigned int i = 0; i < 6; i++) {
-        const atn::Material* material = fn_80094B6C(&mModel, skinNames[i]);
+        const atn::Material* material = mModel.GetMaterialVariation(skinNames[i]);
         atn::Color color(mUnk1648, mUnk1648, mUnk1648, 1.0f);
-        fn_80094958(&mModel, skinNames[i], color, ToColor(material->mUnk20), ToColor(material->mUnk1C));
+        mModel.fn_80094958(skinNames[i], color, ToColor(material->mUnk20), ToColor(material->mUnk1C));
     }
 
     float light;
@@ -560,9 +557,9 @@ void Em003LesserDaemon::fn_8024BE94() {
         }
         light = 0.5f * (float)sin(DegToRad(mUnk1644)) + 0.5f;
     }
-    const atn::Material* material = fn_80094B6C(&mModel, lightName);
+    const atn::Material* material = mModel.GetMaterialVariation(lightName);
     atn::Color color(light, light, light, 1.0f);
-    fn_80094958(&mModel, lightName, color, ToColor(material->mUnk20), ToColor(material->mUnk1C));
+    mModel.fn_80094958(lightName, color, ToColor(material->mUnk20), ToColor(material->mUnk1C));
 
     if (mActionMode == 1 || mActionMode == 12) {
         mUnk16C8 += 0.02f;
@@ -570,9 +567,9 @@ void Em003LesserDaemon::fn_8024BE94() {
         mUnk16C8 -= 0.02f;
     }
     mUnk16C8 = MAX(0.0f, MIN(1.0f, mUnk16C8));
-    material = fn_80094B6C(&mModel, weaponLightName);
+    material = mModel.GetMaterialVariation(weaponLightName);
     atn::Color weaponColor(mUnk16C8, mUnk16C8, mUnk16C8, 1.0f);
-    fn_80094958(&mModel, weaponLightName, weaponColor, ToColor(material->mUnk20), ToColor(material->mUnk1C));
+    mModel.fn_80094958(weaponLightName, weaponColor, ToColor(material->mUnk20), ToColor(material->mUnk1C));
 }
 
 void Em003LesserDaemon::Draw() {

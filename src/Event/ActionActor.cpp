@@ -12,7 +12,7 @@
 #include "atn/File.h"
 #include "atn/Material.h"
 #include "atn/MatrixUtil.h"
-#include "atn/ModelBase.h"
+#include "atn/Model.h"
 #include "atn/ModelChunk.h"
 #include "atn/NodeChunk.h"
 #include "atn/PBoneInterface.h"
@@ -53,20 +53,7 @@ void fn_80013558(Event::Actor* actor);
 void fn_8011EE58(CharaFaceControl* control, float, float, float, float, float);
 
 // Methods of atn::ModelBase.
-int fn_8009290C(const atn::ModelBase* model, unsigned int id);  // number of a material
-void fn_800937E8(atn::ModelBase* model, unsigned int nodeId, int visible);
-void fn_80093C20(atn::ModelBase* model, unsigned int nodeId);
-int fn_80093D28(const atn::ModelBase* model, unsigned int nodeId);
-void fn_80093D98(atn::ModelBase* model, const char* materialName, int visible);
-void fn_80093F1C(atn::ModelBase* model, const char* nodeName, const atn::Vector3& translation,
-                 const atn::Vector3& rotation, const atn::Vector3& scale, unsigned int);
-void fn_80094420(atn::ModelBase* model, const atn::SimpleVector<Event::Actor::NodeVar>& variations);
-const atn::ModelNodeVariation* fn_800948F0(const atn::ModelBase* model, const char* nodeName);
 // Sets three colors of the material with this name (+0x18, +0x20 and +0x1C).
-void fn_80094958(atn::ModelBase* model, const char* name, const atn::Color& color, const atn::Color& a,
-                 const atn::Color& b);
-atn::Material* fn_80094B6C(const atn::ModelBase* model, const char* name);
-void fn_80097750(atn::ModelBase* model, const atn::Vector3& direction, int length, float, float);
 }
 
 // Distance of two points, weak at 0x805523E0.
@@ -783,7 +770,7 @@ int ActionActorPose::vfunc1(Action* action, int mode) {
                 const Actor::NodeVar& element = pose->GetElements()[i];
                 int index = -1;
                 for (int j = 0; j < (int)variations.size(); j++) {
-                    if (element.mUnk00 == variations[j].mUnk00) {
+                    if (element.mNameCrc == variations[j].mNameCrc) {
                         index = j;
                         break;
                     }
@@ -794,7 +781,7 @@ int ActionActorPose::vfunc1(Action* action, int mode) {
                     variations.push_back(element);
                 }
             }
-            fn_80094420(model, variations);
+            model->fn_80094420(variations);
         }
     }
     return 0;
@@ -980,8 +967,8 @@ int ActionActorNode::vfunc0(Action* action) {
     goalTranslation.z = action->GetParamFloat(3);
     atn::Vector3 goalRotation = action->fn_80538C18(4);
     atn::fn_80243EF8(goalRotation);
-    int nodeNo = fn_800928B0(model, nodeId, 0);
-    const atn::ModelNodeVariation* variation = fn_800948F0(model, chunk->mNodes[nodeNo]->mName);
+    int nodeNo = model->fn_800928B0(nodeId, 0);
+    const atn::ModelNodeVariation* variation = model->GetNodeVariation(chunk->mNodes[nodeNo]->mName);
     atn::Vector3 translation;
     atn::Vector3 rotation;
     translation = goalTranslation;
@@ -1024,7 +1011,7 @@ int ActionActorNode::vfunc0(Action* action) {
         translation *= rate;
         rotation *= rate;
     }
-    fn_80093F1C(model, chunk->mNodes[nodeNo]->mName, translation, rotation, scale, flags);
+    model->SetNodeVariation(chunk->mNodes[nodeNo]->mName, translation, rotation, scale, flags);
     return 0;
 }
 
@@ -1065,10 +1052,10 @@ int ActionActorNode::vfunc1(Action* action, int mode) {
                 return 0;
             }
             atn::ModelChunk* chunk = model->mLod[0].mChunk;
-            int nodeNo = fn_800928B0(model, action->GetParamInt(0), 0);
-            fn_800948F0(model, chunk->mNodes[nodeNo]->mName);
+            int nodeNo = model->fn_800928B0(action->GetParamInt(0), 0);
+            model->GetNodeVariation(chunk->mNodes[nodeNo]->mName);
             atn::Vector3 scale(1.0f, 1.0f, 1.0f);
-            fn_80093F1C(model, chunk->mNodes[nodeNo]->mName, lbl_807C7030, lbl_807C7030, scale, 0);
+            model->SetNodeVariation(chunk->mNodes[nodeNo]->mName, lbl_807C7030, lbl_807C7030, scale, 0);
             actor->mUnk146 = 1;
         }
         break;
@@ -1156,7 +1143,7 @@ void ActionActorSetting::fn_80557F88(Actor* actor, int hair, int earring, int wa
     if (chara == 0) {
         return;
     }
-    std::string name = atn::FileGetLeaf(chara->mModel.fn_8008B130());
+    std::string name = atn::FileGetLeaf(chara->mModel.GetName());
     name = name.substr(0, 5);
     int player = -1;
     if (name.compare("pc101") == 0) {
@@ -1257,8 +1244,8 @@ int ActionActorSetting::vfunc1(Action* action, int mode) {
             int visible = action->GetParamInt(2);
             atn::ModelBase* model = fn_8001296C(actor);
             if (model != 0) {
-                action->mWork.mInt = fn_80093D28(model, nodeId);
-                fn_800937E8(model, nodeId, visible);
+                action->mWork.mInt = model->fn_80093D28(nodeId);
+                model->fn_800937E8(nodeId, visible);
             }
             break;
         }
@@ -1324,9 +1311,9 @@ int ActionActorSetting::vfunc1(Action* action, int mode) {
             atn::ModelBase* model = fn_8001296C(actor);
             if (model != 0) {
                 if (visible == -1) {
-                    fn_80093C20(model, nodeId);
+                    model->fn_80093C20(nodeId);
                 } else {
-                    fn_800937E8(model, nodeId, visible != 0);
+                    model->fn_800937E8(nodeId, visible != 0);
                 }
             }
         } else if (type == 9) {
@@ -1404,13 +1391,13 @@ int ActionActorWind::vfunc1(Action* action, int mode) {
         Sequence* sequence = action->fn_805381CC();
         int id = section->mUnk10;
         Actor* actor = sequence->fn_80551D24().Find(id);
-        atn::ModelBase* model = fn_8001296C(actor);
+        atn::Model* model = fn_8001296C(actor);
         if (model != 0) {
             const atn::Vector3& value = action->fn_80538B1C(0);
             atn::Vector3 direction = value;
             float param3 = action->GetParamFloat(3);
             float param4 = action->GetParamFloat(4);
-            fn_80097750(model, direction, action->fn_8000D3A4(), param4, param3);
+            model->SetPBoneForce(direction, param4, param3, action->fn_8000D3A4());
         }
         break;
     }
@@ -1432,10 +1419,10 @@ int ActionActorMaterial::vfunc0(Action* action) {
     int fadeOut = action->mFadeOut;
     atn::ModelBase* model = fn_8001296C(actor);
     atn::ModelChunk* chunk = model->mLod[0].mChunk;
-    int materialNo = fn_8009290C(model, action->GetParamInt(0));
+    int materialNo = model->fn_8009290C(action->GetParamInt(0));
     if (materialNo >= 0) {
         int visible = action->GetParamInt(1);
-        fn_80093D98(model, chunk->mMaterialNames[materialNo], visible);
+        model->SetMaterialVisible(chunk->mMaterialNames[materialNo], visible);
         if (visible) {
             atn::Color goal;
             goal.a = action->GetParamFloat(2);
@@ -1444,9 +1431,9 @@ int ActionActorMaterial::vfunc0(Action* action) {
             goal.b = action->GetParamFloat(5);
             atn::Color from = actor->GetLastColor(materialNo);
             float frame = action->fn_805381CC()->mUnk198;
-            atn::Color color = ToColor(fn_80094B6C(model, chunk->mMaterialNames[materialNo])->mUnk18);
-            atn::Color color1C = ToColor(fn_80094B6C(model, chunk->mMaterialNames[materialNo])->mUnk1C);
-            atn::Color color20 = ToColor(fn_80094B6C(model, chunk->mMaterialNames[materialNo])->mUnk20);
+            atn::Color color = ToColor(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->mUnk18);
+            atn::Color color1C = ToColor(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->mUnk1C);
+            atn::Color color20 = ToColor(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->mUnk20);
             float rate = 1.0f;
             if (frame <= start + fadeIn && fadeIn >= 1) {
                 float rest = GetFadeInRest(action);
@@ -1487,7 +1474,7 @@ int ActionActorMaterial::vfunc0(Action* action) {
                     color.b += (last.b - color.b) / fadeOut;
                 }
             }
-            fn_80094958(model, chunk->mMaterialNames[materialNo], color, color20, color1C);
+            model->fn_80094958(chunk->mMaterialNames[materialNo], color, color20, color1C);
         }
     }
     return 0;
@@ -1503,7 +1490,7 @@ int ActionActorMaterial::vfunc1(Action* action, int mode) {
         Actor* actor = sequence->fn_80551D24().Find(section->fn_80224618());
         atn::ModelBase* model = fn_8001296C(actor);
         atn::ModelChunk* chunk = model->mLod[0].mChunk;
-        int materialNo = fn_8009290C(model, action->GetParamInt(0));
+        int materialNo = model->fn_8009290C(action->GetParamInt(0));
         if (action->mFadeIn > 0) {
             actor->mUnk140 = Manager::GetInstance()->fn_8048B3B8(action->GetParamInt(8));
         }
@@ -1512,14 +1499,14 @@ int ActionActorMaterial::vfunc1(Action* action, int mode) {
             actor->mUnk188 = 0;
         }
         if (materialNo >= 0) {
-            atn::Material* material = fn_80094B6C(model, chunk->mMaterialNames[materialNo]);
+            atn::Material* material = model->GetMaterialVariation(chunk->mMaterialNames[materialNo]);
             if (length == 0 || fadeIn == 0) {
                 atn::Color color;
                 color.a = action->GetParamFloat(2);
                 color.r = action->GetParamFloat(3);
                 color.g = action->GetParamFloat(4);
                 color.b = action->GetParamFloat(5);
-                fn_80094958(model, chunk->mMaterialNames[materialNo], color, ToColor(material->mUnk20),
+                model->fn_80094958(chunk->mMaterialNames[materialNo], color, ToColor(material->mUnk20),
                             ToColor(material->mUnk1C));
             }
         }
@@ -1532,29 +1519,29 @@ int ActionActorMaterial::vfunc1(Action* action, int mode) {
         Actor* actor = sequence->fn_80551D24().Find(section->fn_80224618());
         atn::ModelBase* model = fn_8001296C(actor);
         atn::ModelChunk* chunk = model->mLod[0].mChunk;
-        int materialNo = fn_8009290C(model, action->GetParamInt(0));
-        atn::Material* material = fn_80094B6C(model, chunk->mMaterialNames[materialNo]);
+        int materialNo = model->fn_8009290C(action->GetParamInt(0));
+        atn::Material* material = model->GetMaterialVariation(chunk->mMaterialNames[materialNo]);
         if (materialNo >= 0) {
             int isReset = 0;
             if (action->GetParamInt(6) != 0) {
                 atn::Color color = actor->GetLastColor(materialNo);
-                fn_80094958(model, chunk->mMaterialNames[materialNo], color, ToColor(material->mUnk20),
+                model->fn_80094958(chunk->mMaterialNames[materialNo], color, ToColor(material->mUnk20),
                             ToColor(material->mUnk1C));
-                fn_80093D98(model, chunk->mMaterialNames[materialNo], actor->mUnk17C[materialNo]);
+                model->SetMaterialVisible(chunk->mMaterialNames[materialNo], actor->mUnk17C[materialNo]);
                 isReset = 1;
             }
             if (action->GetParamInt(7) != 0) {
                 atn::Color color = actor->GetFirstColor(materialNo);
-                fn_80094958(model, chunk->mMaterialNames[materialNo], color, ToColor(material->mUnk20),
+                model->fn_80094958(chunk->mMaterialNames[materialNo], color, ToColor(material->mUnk20),
                             ToColor(material->mUnk1C));
-                fn_80093D98(model, chunk->mMaterialNames[materialNo], actor->mUnk164[materialNo]);
+                model->SetMaterialVisible(chunk->mMaterialNames[materialNo], actor->mUnk164[materialNo]);
                 actor->mUnk170[materialNo] = atn::Color(color);
                 actor->mUnk17C[materialNo] = ToArgb(color);
                 isReset = 1;
             }
             if (!isReset) {
-                atn::Color color = ToColor(fn_80094B6C(model, chunk->mMaterialNames[materialNo])->mUnk18);
-                int visible = model->fn_80093E90(atn::crc32(chunk->mMaterialNames[materialNo]));
+                atn::Color color = ToColor(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->mUnk18);
+                int visible = model->IsMaterialVisible(atn::crc32(chunk->mMaterialNames[materialNo]));
                 actor->mUnk170[materialNo] = atn::Color(color);
                 actor->mUnk17C[materialNo] = visible;
             }

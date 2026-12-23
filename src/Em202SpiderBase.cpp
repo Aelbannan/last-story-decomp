@@ -43,15 +43,6 @@ static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
     return rotation;
 }
 
-static inline GXColor ToGXColor(const atn::Color& color) {
-    GXColor result;
-    result.r = 255.0f * color.r;
-    result.g = 255.0f * color.g;
-    result.b = 255.0f * color.b;
-    result.a = 255.0f * color.a;
-    return result;
-}
-
 inline int Em202SpiderBase::GetNeedleWaitFrame() const {
     return mNeedle != 0 ? mNeedle->mUnk68 : 90;
 }
@@ -356,8 +347,8 @@ void Em202SpiderBase::Draw() {
         color = lbl_807C8398;
     }
     mUnk15C4 = Lerp(mUnk15C4, color, 0.15f);
-    mModel.fn_80092954("em202_body")->SetUnk18(ToGXColor(mUnk15C4));
-    mModel.fn_80092954("em202_tail")->SetUnk18(ToGXColor(mUnk15C4));
+    mModel.fn_80092954("em202_body")->SetUnk18(atn::ToGXColor(mUnk15C4));
+    mModel.fn_80092954("em202_tail")->SetUnk18(atn::ToGXColor(mUnk15C4));
     DrawRegister();
 }
 

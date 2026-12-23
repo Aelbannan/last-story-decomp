@@ -100,6 +100,8 @@ public:
         }
     }
 
+    T* GetData() { return mData; }
+    const T* GetData() const { return mData; }
     // Inlined in 0x80368280; the names follow the standard library.
     T* begin() { return mData; }
     T* end() { return mData + mSize; }

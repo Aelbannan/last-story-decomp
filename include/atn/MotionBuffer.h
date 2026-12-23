@@ -8,10 +8,12 @@
 namespace atn {
 
 // Pose of one node, sizeof 0x2C (element stride in 0x800977F0).
-// The default constructor (0x800A08E0) zeroes everything except the last vector, which is set to 1.
+// 0x800A08E0 zeroes everything except the last vector, which is set to 1.
 class MotionBuffer {
 public:
-    MotionBuffer();
+    MotionBuffer() { fn_800A08E0(); }  // 0x8008A4B0
+
+    void fn_800A08E0();  // 0x800A08E0
 
     unsigned int mUnk00;   // +0x00
     Vector3 mTranslation;  // +0x04

@@ -198,6 +198,14 @@ atn/DLAllocator.cpp:
 atn/MindowsCommon.cpp:
 	.text       start:0x80084FD8 end:0x800899DC
 
+atn/Model.cpp:
+	.text       start:0x800899DC end:0x80099F74
+	.rodata     start:0x80732248 end:0x80732638
+	.data       start:0x80778840 end:0x80778910
+	.sdata      start:0x8087D798 end:0x8087D818
+	.sbss       start:0x8087EF18 end:0x8087EF28
+	.sdata2     start:0x80880BF8 end:0x80880C38
+
 unk/unk_8009A5CC.cpp:
 	.text       start:0x8009A5CC end:0x8009B93C
 	.sdata2     start:0x80880C38 end:0x80880C48

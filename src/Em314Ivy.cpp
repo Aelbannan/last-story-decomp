@@ -27,7 +27,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 // Draws a circle on the ground.
-void fn_80097E80(atn::Model* model, int a);
 // Plays an effect by its number.
 // Starts chr::ControlCaught.
 }
@@ -319,7 +318,7 @@ void Em314Ivy::SetActionMode(int mode) {
         mUnk14CC_40 = 1;
         mModel.SetMotion(0, mUnk484[0], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0) * (rand() % 1001 / 1000.0f));
-        fn_80097E80(&mModel, 1);
+        mModel.UpdateMotion(1);
         break;
     case 10: {
         fn_80178A6C();

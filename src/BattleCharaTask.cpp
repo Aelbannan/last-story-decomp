@@ -71,7 +71,6 @@ int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacke
 int fn_8011E81C(CharaFaceControl* face, int motionNo, float a, int b, float c, int d, int e);
 int fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* user, CharaTask* target, int a);
 int fn_80041A28(int a, const CharaTask* attacker, const CharaTask* target);  // kind of an attack from behind
-void fn_80097510(atn::Model* model);
 void fn_801E97DC(CrossbowMenuTask* menu);
 void fn_801E9ECC(CrossbowMenuTask* menu, int step, int a);  // selects another entry
 int fn_801EA01C(CrossbowMenuTask* menu);        // id of the selected skill
@@ -2373,7 +2372,7 @@ void BattleCharaTask::fn_800EBA5C() {
     mPointMove.fn_8012539C();
     mModel.mScene = 0;
     mModel.fn_8000D430(atn::Model::MotionCallback());
-    fn_80097510(&mModel);
+    mModel.fn_80097510();
     for (unsigned int i = 0; i < mArms.size(); i++) {
         mArms[i]->mModel.mScene = 0;
     }

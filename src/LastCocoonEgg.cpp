@@ -34,11 +34,6 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_8008B978(atn::ModelBase* model, int a);
-void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color& a, const atn::Color& b,
-                 const atn::Color& c);  // colors of a material
-atn::Material* fn_80094B6C(atn::ModelBase* model, const char* material);
-void fn_80097E80(atn::Model* model, int a);
 void fn_8054D798(PopupTask* task, int type, const wchar_t* text, const atn::Vector3& position, int a,
                  unsigned int flags, int c, bool d, const CharaTask* attacker, const CharaTask* target, int g, int h,
                  int i);
@@ -165,7 +160,7 @@ LastCocoonEgg::LastCocoonEgg(atn::Task* parent, const gs::NpcSetPoint* point)
     }
     Event::String fileName(path + name);
     mParamFile.VFunc01(fileName.c_str());
-    fn_8008B978(&mUnk14EC, 1);
+    mUnk14EC.fn_8008B978(1);
     mUnk14EC.LoadRequest("/data/model/em314_00_bs00.model", 0);
     mUnk14EC.LoadMotion(0x13F, "/data/motion/em314_atn00a_00.motion");
     mUnk14EC.LoadMotion(0x140, "/data/motion/em314_atn00b_00.motion");
@@ -440,7 +435,7 @@ void LastCocoonEgg::fn_80454D4C() {
     if (mUnk14E4 != 0) {
         mUnk14EC.fn_80316E38(mUnk18BC);
         mUnk14EC.ResetLodNo();
-        fn_80097E80(&mUnk14EC, 1);
+        mUnk14EC.UpdateMotion(1);
         mUnk14EC.fn_8000D430(atn::Model::MotionCallback());
     }
 }
@@ -474,7 +469,7 @@ void LastCocoonEgg::fn_80454F08() {
 }
 
 void LastCocoonEgg::fn_8045531C() {
-    const atn::Material* material = fn_80094B6C(&mModel, "light");
+    const atn::Material* material = mModel.GetMaterialVariation("light");
     if (material != 0) {
         atn::Color color(0.0f, 0.0f, 0.0f, 1.0f);
         if (mUnk14E0 != 0) {
@@ -491,7 +486,7 @@ void LastCocoonEgg::fn_8045531C() {
             }
             color.a = 1.0f;
         }
-        fn_80094958(&mModel, "light", color, ToColor(material->mUnk20), ToColor(material->mUnk1C));
+        mModel.fn_80094958("light", color, ToColor(material->mUnk20), ToColor(material->mUnk1C));
     }
 }
 

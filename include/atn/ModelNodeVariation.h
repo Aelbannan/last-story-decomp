@@ -2,6 +2,8 @@
 #ifndef ATN_MODELNODEVARIATION_H
 #define ATN_MODELNODEVARIATION_H
 
+#include "atn/Csv.h"
+#include "atn/SimpleVector.h"
 #include "atn/Vector3.h"
 
 namespace atn {
@@ -10,12 +12,16 @@ namespace atn {
 // const Vector3&, const Vector3&, unsigned int); which vector is which is not established.
 class ModelNodeVariation {
 public:
-    ModelNodeVariation();
+    ModelNodeVariation() {}  // 0x8000FAE4
     ModelNodeVariation(const char* name, const Vector3& a, const Vector3& b, const Vector3& c, unsigned int d) {
         Set(name, a, b, c, d);
     }
 
     void Set(const char* name, const Vector3& a, const Vector3& b, const Vector3& c, unsigned int d);  // 0x80089D70
+
+    static ModelNodeVariation fn_80089EE4(CsvTab& csv);                        // 0x80089EE4: reads the values of a line
+    // 0x8008A00C: reads the lines NODE_EDIT of a text file
+    static void fn_8008A00C(SimpleVector<ModelNodeVariation>& variations, const char* text, unsigned int size);
 
     unsigned int mNameCrc;  // +0x00
     unsigned int mUnk04;    // +0x04

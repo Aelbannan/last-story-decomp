@@ -28,9 +28,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 // Finds what a sphere that moves from position by velocity hits first.
-void fn_80094958(atn::ModelBase* model, const char* materialName, const atn::Color& a, const atn::Color& b,
-                 const atn::Color& c);  // sets the colors of a material
-atn::Material* fn_80094B6C(atn::ModelBase* model, const char* materialName);
 void fn_800EB49C(CharaTask* chara);  // calls SetDead
 int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk* node);
 // Not declared in revolution/MTX.h.
@@ -214,10 +211,10 @@ void Em401_01_WhiteLeoPard::Draw() {
     DrawRegister();
     mUnk155C = (mUnk155C + 1) % 120;
     float rate = mUnk155C / 120.0f;
-    atn::Material* material = fn_80094B6C(&mModel, "em405_efc");
+    atn::Material* material = mModel.GetMaterialVariation("em405_efc");
     atn::Color a = ToColor(material->mUnk18);
     a.a = 0.5f * (1.0f + (float)sin(2 * (float)M_PI * rate));
-    fn_80094958(&mModel, "em405_efc", a, ToColor(material->mUnk20), ToColor(material->mUnk1C));
+    mModel.fn_80094958("em405_efc", a, ToColor(material->mUnk20), ToColor(material->mUnk1C));
     if (Config::instance_->mDrawCharaColli) {
         atn::DrawHelper::instance_->fn_80063484(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f, (float)M_PI / 2, 20, 0xFFFF0000);
     }

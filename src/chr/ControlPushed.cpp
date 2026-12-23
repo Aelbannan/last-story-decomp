@@ -38,28 +38,28 @@ int fn_801C4750(const CharaTask* chara) {
     if (chara->mCharaId >= 100107 && chara->mCharaId <= 100108) {
         return 0;
     }
-    if (strstr(chara->mModel.fn_8008B130(), "np201") != 0) {
+    if (strstr(chara->mModel.GetName(), "np201") != 0) {
         return 0;
     }
-    if (strstr(chara->mModel.fn_8008B130(), "pc007") != 0) {
+    if (strstr(chara->mModel.GetName(), "pc007") != 0) {
         return 0;
     }
-    if (strstr(chara->mModel.fn_8008B130(), "np205") != 0) {
+    if (strstr(chara->mModel.GetName(), "np205") != 0) {
         return 0;
     }
-    if (strstr(chara->mModel.fn_8008B130(), "np204") != 0) {
+    if (strstr(chara->mModel.GetName(), "np204") != 0) {
         return 0;
     }
-    if (strstr(chara->mModel.fn_8008B130(), "np211") != 0) {
+    if (strstr(chara->mModel.GetName(), "np211") != 0) {
         return 0;
     }
-    if (strstr(chara->mModel.fn_8008B130(), "np203") != 0) {
+    if (strstr(chara->mModel.GetName(), "np203") != 0) {
         return 0;
     }
-    if (strstr(chara->mModel.fn_8008B130(), "np206") != 0) {
+    if (strstr(chara->mModel.GetName(), "np206") != 0) {
         return 0;
     }
-    return strstr(chara->mModel.fn_8008B130(), "np213") == 0;
+    return strstr(chara->mModel.GetName(), "np213") == 0;
 }
 
 ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direction, int a, int b, int c)
