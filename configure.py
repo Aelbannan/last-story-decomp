@@ -498,7 +498,7 @@ config.progress_report_args = [
 # ==== BEGIN GENERATED: named TU objects ====
 config.libs.append({
     "lib": "game",
-    "mw_version": "Wii/1.3",
+    "mw_version": "Wii/1.5",
     "cflags": cflags_game,
     "progress_category": "game",
     "objects": [
@@ -644,7 +644,7 @@ config.libs.append({
         Object(NonMatching, "atn/D3Anime.cpp"),
         Object(NonMatching, "atn/D3AnimeInstance.cpp"),
         Object(NonMatching, "atn/FadeCapture.cpp"),
-        Object(NonMatching, "atn/FadeColor.cpp", mw_version="GC/3.0a5.2"),
+        Object(NonMatching, "atn/FadeColor.cpp"),
         Object(Matching, "atn/Bgm.cpp"),
         Object(NonMatching, "atn/File.cpp"),
         Object(NonMatching, "atn/SoundHandle.cpp"),
