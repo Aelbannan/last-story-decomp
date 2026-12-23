@@ -1729,6 +1729,21 @@ GameSaveBackground.cpp:
 	.rodata     start:0x80750020 end:0x80750038
 	.data       start:0x8078B5A8 end:0x8078B5E8
 
+GameSaveBanner.cpp:
+	.text       start:0x803B9044 end:0x803B9804
+	.rodata     start:0x80750038 end:0x807500A8
+	.data       start:0x8078B5E8 end:0x8078B6C8
+	.sdata      start:0x8087DD98 end:0x8087DDA0
+	.sbss       start:0x8087F470 end:0x8087F478
+	.sdata2     start:0x80885C98 end:0x80885CA0
+
+GameSaveData.cpp:
+	.text       start:0x803B9804 end:0x803BEBAC
+	.rodata     start:0x807500A8 end:0x807500B0
+	.data       start:0x8078B6C8 end:0x8078BBE0
+	.sdata      start:0x8087DDA0 end:0x8087DDA8
+	.sdata2     start:0x80885CA0 end:0x80885CB8
+
 GameScene.cpp:
 	.text       start:0x803BEBAC end:0x803CCF64
 	.ctors      start:0x8072D360 end:0x8072D364
@@ -2735,11 +2750,12 @@ QuadrupedTask.cpp:
 	.sbss       start:0x8087F990 end:0x8087F998
 	.sdata2     start:0x80887F40 end:0x80888018
 
-unk/unk_8056A850.cpp:
-	.text       start:0x8056A850 end:0x805706C4
+ReplayBuffer.cpp:
+	.text       start:0x8056A850 end:0x80570B4C
 	.rodata     start:0x8075FE68 end:0x8075FFB0
 	.data       start:0x80795820 end:0x80795850
 	.bss        start:0x807C9568 end:0x807C9570
+	.sbss       start:0x8087F998 end:0x8087F9A0
 	.sdata2     start:0x80888018 end:0x80888058
 
 SelectMember.cpp:
@@ -2771,15 +2787,15 @@ unk/unk_8057E840.cpp:
 	.rodata     start:0x80761050 end:0x807611F0
 	.sdata2     start:0x80888098 end:0x808880C0
 
-unk/unk_8057F284.cpp:
-	.text       start:0x8057F284 end:0x80584FD4
+ShopBase.cpp:
+	.text       start:0x8057F284 end:0x80584FE8
 	.rodata     start:0x807611F0 end:0x80761670
 	.data       start:0x807967A8 end:0x80796840
 	.sdata      start:0x8087E688 end:0x8087E690
 	.sdata2     start:0x808880C0 end:0x808880F0
 
 ShopBuySell.cpp:
-	.text       start:0x80584FD4 end:0x80586DB4
+	.text       start:0x80584FE8 end:0x80586DB4
 	.rodata     start:0x80761670 end:0x80761908
 	.data       start:0x80796840 end:0x807968E8
 	.sdata2     start:0x808880F0 end:0x80888110

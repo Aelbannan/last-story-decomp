@@ -173,6 +173,10 @@ public:
 
 
 
+    // The next two are inlined in 0x803BB584 and 0x803BC2D4, the names are descriptive.
+    CostumeEditParamSet& GetUnk8450(int index) { return mUnk8450[index]; }
+    UnkD380& GetUnkD540(int index) { return mUnkD540[index]; }
+
     CharaStatus& GetStatus(int playerType) { return mStatus[playerType]; }  // 0x805282AC, name descriptive
 
     static Inventory* instance_;  // 0x8087F4F0

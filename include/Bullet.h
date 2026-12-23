@@ -51,6 +51,12 @@ public:
     void fn_8010EE78(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
                      CharaTask* owner, int hitId, unsigned int flags, float speed);  // 0x8010EE78
 
+    // The same for a gimmick (mUnk8C) in place of the owner.
+    void fn_8010EFC8(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction, int arg3,
+                     int hitId, unsigned int flags, float speed);  // 0x8010EFC8
+    void fn_8010F26C(const BulletParam& param);  // 0x8010F26C: plays the effect of the bullet
+    void fn_8010F41C();                          // 0x8010F41C: ends its effects
+
     BulletParam GetParam() const { return mParam; }  // inlined at 0x80196A98, the name is descriptive
     // Inlined at 0x8018D840, the names are descriptive.
     const atn::Vector3& GetPosition() const { return mPosition; }
@@ -62,6 +68,7 @@ public:
     // Inlined at 0x803402C0, the names are descriptive.
     void AddFlags(unsigned int flags) { mFlags |= flags; }
     atn::Vector3 GetVelocity() const { return mVelocity; }
+    const atn::Vector3& GetUnk20() const { return mVelocity; }  // inlined in 0x8056C3DC, the name is unknown
     void SetVelocity(const atn::Vector3& velocity) { mVelocity = velocity; }
     float GetUnk78() const { return mUnk78; }
 

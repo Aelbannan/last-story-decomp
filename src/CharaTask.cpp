@@ -3292,7 +3292,7 @@ void CharaTask::Update() {
     fn_80144710();
     int lodNo = mModel.GetLodNo();
     if (mCtrlMode == 8) {
-        mModel.ResetLod();
+        mModel.ResetLodNo();
     } else {
         mModel.fn_80092A4C();
     }

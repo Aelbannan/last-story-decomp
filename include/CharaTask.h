@@ -725,6 +725,7 @@ public:
     bool IsUnkA() const { return !IsFreezeTask() && !IsDeletedTask(); }
     bool IsUnkI() const { return (mStatus.mUnk0C & 0x20) == 0x20; }  // condition 5
     bool IsUnkB() const { return IsUnkA() && !IsUnkI(); }
+    bool IsUnkQ() const { return IsFreezeTask() || IsDeletedTask(); }  // inlined in 0x8056B3D8
     bool IsUnkJ() const { return (mUnk54C & 0x2000) == 0x2000; }  // set when the HP is used up (0x803112F8)
     bool IsUnkC() const { return mCtrlMode == 6 && mUnk560 == 0x1C; }
     // Inlined in 0x803A4568, the name is descriptive.

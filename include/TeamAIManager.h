@@ -27,6 +27,10 @@ public:
 
     static TeamAIManager* instance_;  // 0x8087FA00
 
+    // Inlined in 0x803B9804, the names are descriptive.
+    unsigned int GetTeamNum() const { return mTeams.size(); }
+    const Team& GetTeam(unsigned int index) const { return mTeams[index]; }
+
 private:
     static int mUnk8087FA04;  // cleared by the constructor
 

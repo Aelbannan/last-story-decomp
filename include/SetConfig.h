@@ -24,16 +24,33 @@ public:
     struct Unk24 {
         int mUnk00;  // +0x00
         int mUnk04;  // +0x04, no protection from damage in mode 6, 5 (0x801533C8); 1 for the pointer in the tutorials
+        int mUnk08;  // +0x08, first setting of the page "option_controller_b" (0x80521E84)
+        // +0x0C, swaps the commands 8 and 9 of the controller page (0x80522DDC), selects the texture of a button
+        // (0x804CB2F0, 0x803E3468)
+        int mUnk0C;
+        int mUnk10;               // +0x10, swaps the commands 6 and 7, or L and ZL (0x803E3468)
+        unsigned char mUnk14[8];  // +0x14, cleared (0x8057EF44)
+    };
+
+    // Settings of the first half of the screen page, copied as a whole in 0x803BD79C like the next one. The type names are
+    // unknown.
+    struct Unk58 {
+        int mUnk00;                  // +0x00, 1 to 3: which lines are shown (0x801055A8)
+        int mUnk04;                  // +0x04, 0 or 1: shows the HP of the characters (0x803D2A6C)
+        int mUnk08;                  // +0x08, shows the numbers of the damage of the own side (0x80108C10)
+        int mUnk0C;                  // +0x0C, shows the numbers of the damage of the enemies (0x80108C10)
+        unsigned char mUnk10[0x10];  // +0x10, cleared (0x8057EF44)
+    };
+    struct Unk78 {
+        int mUnk00;                 // +0x00, 0 or 1
+        int mUnk04;                 // +0x04, 0 or 1: shows the tutorials (0x80370914)
+        int mUnk08;                 // +0x08, 0 to 2; 2: an event can be skipped at once (0x8036AB18)
+        int mUnk0C;                 // +0x0C, 0 or 1
+        unsigned char mUnk10[0xC];  // +0x10, cleared (0x8057EF44)
     };
 
     Unk24& fn_80122280() { return mUnk24; }                      // 0x80122280
     bool fn_801231B8() const { return mUnk24.mUnk04 == 0; }      // 0x801231B8
-
-    // The type name is unknown.
-    struct Unk58 {
-        int mUnk00;  // +0x00, 1 to 3: which lines are shown (0x801055A8)
-        int mUnk04;  // +0x04, 0 or 1: shows the HP of the characters (0x803D2A6C)
-    };
 
     int GetUnk04() const { return mUnk04; }              // 0x803D6FE4, weak
     int GetUnk0C() const { return mUnk0C; }              // 0x803D703C, weak
@@ -46,7 +63,9 @@ public:
     // Settings of the sound, copied as a whole in 0x80524F3C. The names are descriptive.
     struct Sound {
         int mMode;         // +0x00, 0 to 2, selects a mode of the SoundManager
-        float mVolume[3];  // +0x04, 0.0 to 1.0
+        float mVolume0;  // +0x04, 0.0 to 1.0, in the order of the option page
+        float mVolume1;  // +0x08
+        float mVolume2;  // +0x0C
     };
 
     static SetConfig* GetInstance() { return instance_; }  // 0x801156C4, name descriptive
@@ -79,20 +98,9 @@ public:
     int mUnk1C;  // +0x1C, set to 1 when the right stick is moved in the camp menu (0x8052BD90)
     int mUnk20;  // +0x20, 0..2: button that ends a charge (0x801A37DC)
     Unk24 mUnk24;                // +0x24
-    int mUnk2C;                  // +0x2C, first setting of the page "option_controller_b" (0x80521E84)
-    int mUnk30;                  // +0x30, swaps the commands 8 and 9 of the controller page (0x80522DDC), selects the texture of a button (0x804CB2F0, 0x803E3468)
-    int mUnk34;                  // +0x34, swaps the commands 6 and 7, or L and ZL (0x803E3468)
-    unsigned char mUnk38[0x8];   // +0x38, cleared (0x8057EF44)
     Unk40 mUnk40;                // +0x40
     Unk58 mUnk58;                // +0x58
-    int mUnk60;  // +0x60, shows the numbers of the damage of the own side (0x80108C10)
-    int mUnk64;  // +0x64, shows the numbers of the damage of the enemies (0x80108C10)
-    unsigned char mUnk68[0x10];  // +0x68, cleared (0x8057EF44)
-    int mUnk78;                  // +0x78, 0 or 1
-    int mUnk7C;                  // +0x7C, 0 or 1: shows the tutorials (0x80370914)
-    int mUnk80;                  // +0x80, 0 to 2; 2: an event can be skipped at once (0x8036AB18)
-    int mUnk84;                  // +0x84, 0 or 1
-    unsigned char mUnk88[0xC];   // +0x88, cleared (0x8057EF44)
+    Unk78 mUnk78;                // +0x78
     Sound mSound;                // +0x94
     int mBrightness;             // +0xA4, -5 to 5 (0x8057F19C)
     unsigned char mUnkA8[4];

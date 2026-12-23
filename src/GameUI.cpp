@@ -4758,8 +4758,8 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, const Unk764
     }
 
     int controller = atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0);
-    int isUnk30 = SetConfig::instance_->mUnk30 == 0;
-    int isUnk34 = SetConfig::instance_->mUnk34 == 0;
+    int isUnk30 = SetConfig::instance_->mUnk24.mUnk0C == 0;
+    int isUnk34 = SetConfig::instance_->mUnk24.mUnk10 == 0;
     if (controller == 0) {
         if (SetConfig::instance_->mUnk24.mUnk04 == 0) {
             switch (button) {

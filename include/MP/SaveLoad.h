@@ -2,6 +2,7 @@
 #ifndef MP_SAVELOAD_H
 #define MP_SAVELOAD_H
 
+#include "GameSaveData.h"
 #include "atn/Task.h"
 #include "atn/static_vector.h"
 

@@ -306,10 +306,10 @@ public:
     const Matrix3x4* GetNodeMatrix(int nodeNo) const { return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo]; }
 
     int GetLodNo() const { return mUnk008.mLodNo; }          // inlined in 0x80145334, the name is descriptive
-    // Goes back to the first level of detail. Inlined in 0x80145334, the name is descriptive.
-    void ResetLod() {
+    // Inlined in 0x8056BD38, the name is descriptive.
+    void SetLodNo(int lodNo) {
         mUnk20E = mUnk008.mLodNo;
-        mUnk008.mLodNo = 0;
+        mUnk008.mLodNo = lodNo;
     }
     int GetUnk20F_20() const { return mUnk20F_20; }  // inlined in 0x80145334
     const Matrix3x4& fn_80266154() const { return mUnk008.mMtx; }  // weak at 0x80266154, name unknown
@@ -325,7 +325,7 @@ public:
     bool IsUnk004_10() const { return (mAttributes & 0x10) == 0x10; }  // 0x804ABF08
     ModelMaterialSet& GetMaterialSet() { return mMaterialSet; }        // 0x804AC3C8
 
-    // Inlined in 0x80454D4C and 0x80454F08; the name is descriptive.
+    // Inlined in 0x80145334, 0x80454D4C and 0x80454F08; the name is descriptive.
     void ResetLodNo() {
         mUnk20E = mUnk008.mLodNo;
         mUnk008.mLodNo = 0;

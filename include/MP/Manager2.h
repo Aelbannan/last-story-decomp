@@ -21,6 +21,7 @@
 #include "atn/SimpleVector.h"
 #include "atn/SoundHandle.h"
 #include "atn/Task.h"
+#include "atn/net/FuncMessage.h"
 #include "atn/net/Manager.h"
 #include "atn/ptr_string.h"
 #include "atn/static_string.h"
@@ -153,6 +154,18 @@ struct EquipBase {
     unsigned short mUnk04_003F : 6;
     unsigned int mOptions;            // +0x08, for CostumeEditParam::mOptions (0x80564FA8)
     Inventory::UnkD380 mUnk0C;        // +0x0C
+};
+
+// Message 0x1009 (0x804D8914): one piece of the equipment.
+struct EquipData : atn::net::FuncMessagePayload {
+    int mSlot;        // +0x00
+    EquipBase mBase;  // +0x04
+};
+
+// Message 0x100A (0x804D8914): one weapon.
+struct WeaponData : atn::net::FuncMessagePayload {
+    int mSlot;    // +0x00
+    int mWeapon;  // +0x04
 };
 
 // One piece of the equipment of a character, sizeof 0x314.

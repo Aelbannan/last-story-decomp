@@ -4893,10 +4893,10 @@ void BattleTask::fn_80108C10(const DamageResult& result, const atn::Vector3& pos
         return;
     }
     if (lbl_8087F610 == 0) {
-        if (target != 0 && (target->mType == 0 || target->mType == 3) && SetConfig::instance_->mUnk64 == 0) {
+        if (target != 0 && (target->mType == 0 || target->mType == 3) && SetConfig::instance_->mUnk58.mUnk0C == 0) {
             return;
         }
-        if (target != 0 && target->mType == 2 && SetConfig::instance_->mUnk60 == 0) {
+        if (target != 0 && target->mType == 2 && SetConfig::instance_->mUnk58.mUnk08 == 0) {
             return;
         }
     } else {
@@ -4904,26 +4904,26 @@ void BattleTask::fn_80108C10(const DamageResult& result, const atn::Vector3& pos
         if (attacker != 0 && !attacker->mUnk12A7_04) {
             if (lbl_8087F610->GetMode540() != 2) {
                 if (player != 0) {
-                    if (target != 0 && target->fn_8016F3D0(player, 1) && SetConfig::instance_->mUnk64 == 0) {
+                    if (target != 0 && target->fn_8016F3D0(player, 1) && SetConfig::instance_->mUnk58.mUnk0C == 0) {
                         return;
                     }
-                    if (target != 0 && !target->fn_8016F3D0(player, 1) && SetConfig::instance_->mUnk60 == 0) {
+                    if (target != 0 && !target->fn_8016F3D0(player, 1) && SetConfig::instance_->mUnk58.mUnk08 == 0) {
                         return;
                     }
                 }
             } else {
-                if (lbl_8087F610->fn_804EB7C8(target) != 0 && SetConfig::instance_->mUnk64 == 0) {
+                if (lbl_8087F610->fn_804EB7C8(target) != 0 && SetConfig::instance_->mUnk58.mUnk0C == 0) {
                     return;
                 }
-                if (lbl_8087F610->fn_804EB818(target) != 0 && SetConfig::instance_->mUnk60 == 0) {
+                if (lbl_8087F610->fn_804EB818(target) != 0 && SetConfig::instance_->mUnk58.mUnk08 == 0) {
                     return;
                 }
             }
         } else if (player != 0) {
-            if (attacker != 0 && !attacker->fn_8016F3D0(player, 1) && SetConfig::instance_->mUnk64 == 0) {
+            if (attacker != 0 && !attacker->fn_8016F3D0(player, 1) && SetConfig::instance_->mUnk58.mUnk0C == 0) {
                 return;
             }
-            if (attacker != 0 && attacker->fn_8016F3D0(player, 1) && SetConfig::instance_->mUnk60 == 0) {
+            if (attacker != 0 && attacker->fn_8016F3D0(player, 1) && SetConfig::instance_->mUnk58.mUnk08 == 0) {
                 return;
             }
         }

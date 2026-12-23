@@ -2,15 +2,48 @@
 #ifndef GAMESAVELOADCOMMON_H
 #define GAMESAVELOADCOMMON_H
 
+#include <revolution/os/OSTime.h>
+#include <string.h>
+
+#include "GameSaveData.h"
 #include "atn/Task.h"
 
 // Header of one save slot, sizeof 0xB8. Constructor 0x803BE8B4. The name is from LastWorld_tools.rso.
 class GameSaveDataHeader {
 public:
+    enum { VERSION = 15, MEMBER_MAX = 7 };
+
+    // The members of the party. The names of the types and of the functions with a real name are from LastWorld_tools.rso.
+    struct Member {
+        int mCharaId;  // +0x00
+        int mLevel;    // +0x04
+    };
+    struct MemberList {
+        void Clear() { memset(mMembers, 0, sizeof(mMembers)); }
+
+        Member mMembers[MEMBER_MAX];  // +0x00
+    };
+
     GameSaveDataHeader();
 
-    int mUnk00;                  // +0x00, cleared by the constructor
-    unsigned char mUnk04[0xB4];  // +0x04, unknown
+    void Create(const GameSaveData& data, const OSCalendarTime& time);  // 0x803BE8C0
+    void SetMembers(GameSaveDataHeader& other);                         // 0x803BEA08
+    void fn_803BEA7C();                                                 // 0x803BEA7C: sets the checksum
+    int IsEnable() const;                                               // 0x803BEAB4
+    int fn_803BEB54() const;  // 0x803BEB54: is the checksum wrong; 0 before version 13
+
+    int mIsValid;                // +0x00, cleared by the constructor
+    int mVersion;                // +0x04
+    OSCalendarTime mTime;        // +0x08
+    GameSaveData::MapNo mMapNo;  // +0x30
+    MemberList mMembers;         // +0x38
+    int mUnk70;                  // +0x70, GameTask::mUnk5744
+    int mSceneNo;                // +0x74
+    int mUnk78;                  // +0x78, global flag 283
+    int mUnk7C;                  // +0x7C, global flag 285
+    int mUnk80;                  // +0x80, Config::mUnk194 was set
+    unsigned char mUnk84[0x30];  // +0x84, unknown
+    unsigned int mCrc;           // +0xB4, checksum of everything before it
 };
 
 // Base of GameLoadTask and GameSaveTask, own members end at 0xD68. Constructor 0x803B82C0, vtable 0x8078B588.

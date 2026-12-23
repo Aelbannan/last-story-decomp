@@ -5,6 +5,8 @@
 
 namespace atn {
 
+class EfpData;
+
 // Names from LastWorld_tools.rso: __ct__Q23atn7EfpFileFv, LoadRequest__Q23atn7EfpFileFPCc,
 // IsLoading__Q23atn7EfpFileFv, Destroy__Q23atn7EfpFileFv, __dt__Q23atn7EfpFileFv.
 class EfpFile {
@@ -16,7 +18,7 @@ public:
     void Destroy();                      // 0x8023781C
     int IsLoading();                     // 0x80237874
 
-    int mField00;   // +0x00, set from the loaded core once loading is done
+    EfpData* mField00;  // +0x00, set from the loaded core once loading is done
     LH_Efp mHandle; // +0x04
 };
 

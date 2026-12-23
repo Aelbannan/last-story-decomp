@@ -15,8 +15,6 @@ void nbEffGroup(const void* key, int group);  // 0x80232B7C
 }
 }  // namespace atn
 
-class Unk5590;
-
 namespace atn {
 
 class EffFile;
@@ -26,6 +24,37 @@ class ModelInstance;
 
 struct EffectManagerMember4C {
     char mPad[0x64];
+};
+
+// Is told about every effect that starts or ends (0x8023A680, 0x80239DAC). The class name is in the type information at
+// 0x80795848, the other names are descriptive.
+class EffectManagerCallback {
+public:
+    // sizeof 0x64.
+    struct Param {
+        Param() {}
+
+        int mType;            // +0x00, 0: PlayEx, 1: effects are ended
+        const EffFile* mEff;  // +0x04
+        int mUnk08;           // +0x08, arguments of PlayEx up to +0x44
+        int mUnk0C;           // +0x0C
+        const void* mUnk10;   // +0x10
+        Vector3 mPosition;    // +0x14
+        Vector3 mRotation;    // +0x20
+        float mScale;         // +0x2C
+        Color mColor;         // +0x30
+        unsigned int mUnk40;  // +0x40
+        unsigned int mUnk44;  // +0x44
+        unsigned int mUnk48;  // +0x48, result of PlayEx
+        const void* mKey;     // +0x4C
+        int mGroup;           // +0x50, -2: any
+        int mUnk54;           // +0x54, EffectManager::mUnkEC
+        unsigned int mUnk58;  // +0x58, result of 0x802346B4
+        int mUnk5C;           // +0x5C
+        int mUnk60;           // +0x60, EffectManager::mUnkB8
+    };
+
+    virtual void VFunc00(const Param& param) = 0;  // slot 0, name unknown
 };
 
 // sizeof 0xF8 (0x802397D4), constructor 0x80239828.
@@ -109,7 +138,7 @@ public:
     unsigned int mFieldC0;
     int mUnkC4;               // +0xC4
     int mUnkC8;               // +0xC8
-    Unk5590* mUnkCC;          // +0xCC, GameTask::mUnk5590 (0x8036CBBC)
+    EffectManagerCallback* mUnkCC;  // +0xCC, GameTask::mReplayBuffer (0x8036CBBC)
     int mUnkD0;               // +0xD0, set around one PlayEx call (0x8010743C)
     unsigned int mUnkD4;      // +0xD4, capacity passed to the constructor
     unsigned int mUnkD8;      // +0xD8, elements used in the array at +0xE0

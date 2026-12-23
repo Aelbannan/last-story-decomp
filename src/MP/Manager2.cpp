@@ -173,7 +173,6 @@ void fn_8036503C(ChannelMenu* menu);
 void fn_80365320(ChannelMenu* menu);
 void fn_80505DD4(atn::Task* parent);
 void fn_8046ECDC(atn::Loader* loader, int);
-void fn_803BE590(GameSaveData* save);
 void fn_8037EF30(GameCamera* camera, int a, int b, float c);
 void fn_804B50C0(MP::D2AMpMenuCockpit* menu, int state);
 int fn_8050E61C(int type);
@@ -705,18 +704,6 @@ struct LobbyData : atn::net::FuncMessagePayload {
     unsigned char mType;            // +0x6C
 } __attribute__((packed));
 
-// Message 0x1009 (0x804D8914): one piece of the equipment.
-struct EquipData : atn::net::FuncMessagePayload {
-    int mSlot;        // +0x00
-    EquipBase mBase;  // +0x04
-};
-
-// Message 0x100A (0x804D8914): one weapon.
-struct WeaponData : atn::net::FuncMessagePayload {
-    int mSlot;    // +0x00
-    int mWeapon;  // +0x04
-};
-
 Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     if (lbl_8087F4E8 != 0 && lbl_8087F4E8->mUnk88 == 1) {
         lbl_8087F4E8->mUnk88 = 0;
@@ -824,7 +811,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
         schedule->AddInt(name, &lbl_80790F78[i], 0, 255, 1, 0, 0);
     }
 
-    SetConfig::instance_->mUnk7C = 0;
+    SetConfig::instance_->mUnk78.mUnk04 = 0;
     mUnk99BC = 0;
     D2AMpMenu::fn_804AE820(this);
     lbl_8087F59C->SetTaskPause(1);
@@ -868,7 +855,7 @@ Manager2::~Manager2() {
     atn::AudioDevice::GetInstance()->fn_80049654();
     atn::AudioDevice::GetInstance()->fn_8004895C();
     atn::SoundManager::instance_->fn_800CE368();
-    SetConfig::instance_->mUnk7C = 1;
+    SetConfig::instance_->mUnk78.mUnk04 = 1;
     while (lbl_8087F628->GetNetThread()->mIdle == 0) {
         OSSleepTicks(OS_MSEC_TO_TICKS((s64)100));
     }
@@ -1351,7 +1338,7 @@ void Manager2::LoopExecute() {
                 if (mSaveLoad->GetSaveData()->GetUnk539C()->GetStatus(0) != 0) {
                     mUnk550 = mSaveLoad->GetSaveData()->GetUnk539C()->GetStatus(0)->mUnk28.mUnk78;
                 }
-                fn_803BE590(mSaveLoad->GetSaveData());
+                mSaveLoad->GetSaveData()->fn_803BE590();
             }
             if (mCallbacks.mUnk00 != 0) {
                 fn_804D1698()->GetUserData()->fn_8050EAEC();
@@ -2353,9 +2340,9 @@ void Manager2::fn_804D87B4() {
 
 // Reads a piece of the equipment from the save file and sends it.
 inline void SendEquip(GameSaveData* save, EquipBase& equip, int chara, int slot, EquipData* data) {
-    bool found = save->mUnk9E60.fn_803BD0FC(data, chara, slot);
+    bool found = save->mUnk9E60.fn_803BD0FC(*data, chara, slot);
     if (found) {
-        found &= save->mUnk539C.fn_803BAE54(data, chara, slot);
+        found &= save->mUnk539C.fn_803BAE54(*data, chara, slot);
     }
     if (found) {
         equip = data->mBase;
@@ -2364,7 +2351,7 @@ inline void SendEquip(GameSaveData* save, EquipBase& equip, int chara, int slot,
 }
 
 inline void SendWeapon(GameSaveData* save, PlayerInfo* player, int chara, int slot, WeaponData* data) {
-    if (save->mUnk9E60.fn_803BD22C(data, chara, slot)) {
+    if (save->mUnk9E60.fn_803BD22C(*data, chara, slot)) {
         player->mWeapon[slot] = data->mWeapon;
         fn_8050E098(getCryptInstance(), -1, 0x100A, data, 1);
     }
@@ -3448,7 +3435,7 @@ int Manager2::fn_804DE888() {
     mGameTask->SetLocalFlag(253, mRule.mRandom / 10 % 10);
     mGameTask->SetLocalFlag(254, mRule.mRandom / 100 % 10);
     mGameTask->SetLocalFlag(255, 0);
-    SetConfig::instance_->mUnk7C = 0;
+    SetConfig::instance_->mUnk78.mUnk04 = 0;
     mUnk60C = 0;
     ClearResult();
     fn_804C566C(this);
@@ -3906,9 +3893,9 @@ inline void ShowHelp(int helpFlag, int index) {
         list->mSetting.mHelpFlags |= twice;
     }
     if (GameTask::instance_ != 0) {
-        SetConfig::instance_->mUnk7C = 1;
+        SetConfig::instance_->mUnk78.mUnk04 = 1;
         GameTask::instance_->fn_803750E4(helpFlag);
-        SetConfig::instance_->mUnk7C = 0;
+        SetConfig::instance_->mUnk78.mUnk04 = 0;
     }
 }
 
@@ -4203,11 +4190,11 @@ void Manager2::fn_804E651C() {
             if (!hidden) {
                 int key = -1;
                 if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
-                    if (SetConfig::instance_->mUnk30 == 0) {
+                    if (SetConfig::instance_->mUnk24.mUnk0C == 0) {
                         key = 0;
                     }
                 } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
-                    if (SetConfig::instance_->mUnk30 == 1) {
+                    if (SetConfig::instance_->mUnk24.mUnk0C == 1) {
                         key = 0;
                     }
                 } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
@@ -6985,9 +6972,9 @@ void fn_804F1128() {
             lbl_8087F628->GetUserData()->mSetting.mHelpFlags |= 2;
         }
         if (GameTask::instance_ != 0) {
-            SetConfig::instance_->mUnk7C = 1;
+            SetConfig::instance_->mUnk78.mUnk04 = 1;
             GameTask::instance_->fn_803750E4(432);
-            SetConfig::instance_->mUnk7C = 0;
+            SetConfig::instance_->mUnk78.mUnk04 = 0;
         }
     }
 }

@@ -7,6 +7,7 @@
 #include "CharaTask.h"
 #include "GameTask.h"
 #include "MemoryTag.h"
+#include "ReplayBuffer.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
 #include "atn/File.h"
@@ -17,7 +18,6 @@
 #include "db/Skill.h"
 
 extern "C" {
-void fn_80570A78(Unk5590* arg0, const atn::EfpFile* efp);
 extern const atn::Matrix3x4 lbl_807C7060;  // identity
 }
 
@@ -204,8 +204,8 @@ void Arms::fn_80044E0C(unsigned int a) {
         atn::EffectManager::instance_->GroupClear(&mModel, 0, a);
         atn::EffectManager::instance_->mUnkB8 = 0;
         mEfpPlaying = 0;
-        if (GameTask::instance_ != 0 && GameTask::instance_->mUnk5590 != 0) {
-            fn_80570A78(GameTask::instance_->mUnk5590, mEfp.get());
+        if (GameTask::instance_ != 0 && GameTask::instance_->mReplayBuffer != 0) {
+            GameTask::instance_->mReplayBuffer->fn_80570A78(*mEfp);
         }
     }
 }

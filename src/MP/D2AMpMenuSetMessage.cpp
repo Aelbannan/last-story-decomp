@@ -688,7 +688,7 @@ void D2AMpMenuSetMessage::fn_804CB2F0() {
         scroll = mScrollTimer < 50.0f ? 0.0f : (mScrollTimer - 50.0f) * speed;
     }
     mBase->fn_801F4CB4("page", lbl_8087F5D8 + 1, 0);
-    if (SetConfig::instance_->mUnk30 == 0) {
+    if (SetConfig::instance_->mUnk24.mUnk0C == 0) {
         mBase->GetVars().SetVariableString("controllerType", L"$Bu");
     } else {
         mBase->GetVars().SetVariableString("controllerType", L"$Bd");

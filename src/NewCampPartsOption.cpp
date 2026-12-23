@@ -504,7 +504,7 @@ void NewCampPartsOption::Draw() {
     if (atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0)) {
         page->GetVars().SetVariableString("dive_desc", fn_80116FC0(0, 1000102));
         page->GetVars().SetVariableString("dive_desc2", fn_80116FC0(0, 1000106));
-    } else if (config->mUnk30 == 1) {
+    } else if (config->mUnk24.mUnk0C == 1) {
         page->GetVars().SetVariableString("dive_desc", fn_80116FC0(0, 1000100));
         page->GetVars().SetVariableString("dive_desc2", fn_80116FC0(0, 1000104));
     } else {
@@ -801,9 +801,9 @@ void NewCampPartsOption::VFunc09() {
         case STATE_SOUND: {
             SetConfig* config = SetConfig::instance_;
             SetConfig::Sound sound = config->mSound;
-            sound.mVolume[0] = 0.1f * mUnkF0[PAGE_SOUND].mItems[0].mValue;
-            sound.mVolume[1] = 0.1f * mUnkF0[PAGE_SOUND].mItems[1].mValue;
-            sound.mVolume[2] = 0.1f * mUnkF0[PAGE_SOUND].mItems[2].mValue;
+            sound.mVolume0 = 0.1f * mUnkF0[PAGE_SOUND].mItems[0].mValue;
+            sound.mVolume1 = 0.1f * mUnkF0[PAGE_SOUND].mItems[1].mValue;
+            sound.mVolume2 = 0.1f * mUnkF0[PAGE_SOUND].mItems[2].mValue;
             sound.mMode = mUnkF0[PAGE_SOUND].mItems[3].mValue;
             config->SetSound(sound);
             fn_80525A0C(5, 0);
@@ -854,9 +854,9 @@ void NewCampPartsOption::VFunc09() {
 void NewCampPartsOption::fn_805251D0() {
     SetConfig* config = SetConfig::instance_;
     config->mUnk24.mUnk04 = mUnkF0[PAGE_CONTROLLER].mItems[1].mValue;
-    config->mUnk2C = mUnkF0[PAGE_CONTROLLER].mItems[0].mValue;
-    config->mUnk34 = mUnk158[0];
-    config->mUnk30 = mUnk158[1];
+    config->mUnk24.mUnk08 = mUnkF0[PAGE_CONTROLLER].mItems[0].mValue;
+    config->mUnk24.mUnk10 = mUnk158[0];
+    config->mUnk24.mUnk0C = mUnk158[1];
     config->mUnk40.mUnk08 = 0.16f * mUnkF0[PAGE_CONTROLLER2].mItems[0].mValue;
     config->SetFlag(SetConfig::FLAG_1, mUnkF0[PAGE_CONTROLLER2].mItems[4].mValue);
     config->SetFlag(SetConfig::FLAG_2, mUnkF0[PAGE_CONTROLLER2].mItems[5].mValue);
@@ -868,25 +868,25 @@ void NewCampPartsOption::fn_805251D0() {
     config->SetFlag(SetConfig::FLAG_8, mUnkF0[PAGE_CAMERA].mItems[2].mValue);
     config->mUnk58.mUnk00 = mUnkF0[PAGE_SCREEN].mItems[0].mValue;
     config->mUnk58.mUnk04 = mUnkF0[PAGE_SCREEN].mItems[1].mValue;
-    config->mUnk60 = mUnkF0[PAGE_SCREEN].mItems[2].mValue;
-    config->mUnk64 = mUnkF0[PAGE_SCREEN].mItems[3].mValue;
-    config->mUnk78 = mUnkF0[PAGE_SCREEN].mItems[4].mValue;
-    config->mUnk7C = mUnkF0[PAGE_SCREEN].mItems[5].mValue;
-    config->mUnk80 = mUnkF0[PAGE_SCREEN].mItems[6].mValue;
-    config->mUnk84 = mUnkF0[PAGE_SCREEN].mItems[7].mValue;
+    config->mUnk58.mUnk08 = mUnkF0[PAGE_SCREEN].mItems[2].mValue;
+    config->mUnk58.mUnk0C = mUnkF0[PAGE_SCREEN].mItems[3].mValue;
+    config->mUnk78.mUnk00 = mUnkF0[PAGE_SCREEN].mItems[4].mValue;
+    config->mUnk78.mUnk04 = mUnkF0[PAGE_SCREEN].mItems[5].mValue;
+    config->mUnk78.mUnk08 = mUnkF0[PAGE_SCREEN].mItems[6].mValue;
+    config->mUnk78.mUnk0C = mUnkF0[PAGE_SCREEN].mItems[7].mValue;
     config->SetBrightness(mUnk170);
     config->SetSoundMode(mUnkF0[PAGE_SOUND].mItems[3].mValue);
-    config->mSound.mVolume[0] = 0.1f * mUnkF0[PAGE_SOUND].mItems[0].mValue;
-    config->mSound.mVolume[1] = 0.1f * mUnkF0[PAGE_SOUND].mItems[1].mValue;
-    config->mSound.mVolume[2] = 0.1f * mUnkF0[PAGE_SOUND].mItems[2].mValue;
+    config->mSound.mVolume0 = 0.1f * mUnkF0[PAGE_SOUND].mItems[0].mValue;
+    config->mSound.mVolume1 = 0.1f * mUnkF0[PAGE_SOUND].mItems[1].mValue;
+    config->mSound.mVolume2 = 0.1f * mUnkF0[PAGE_SOUND].mItems[2].mValue;
 }
 
 void NewCampPartsOption::fn_8052549C() {
     SetConfig* config = SetConfig::instance_;
     mUnkF0[PAGE_CONTROLLER].mItems[1].mValue = config->mUnk24.mUnk04;
-    mUnkF0[PAGE_CONTROLLER].mItems[0].mValue = config->mUnk2C;
-    mUnk158[0] = config->mUnk34;
-    mUnk158[1] = config->mUnk30;
+    mUnkF0[PAGE_CONTROLLER].mItems[0].mValue = config->mUnk24.mUnk08;
+    mUnk158[0] = config->mUnk24.mUnk10;
+    mUnk158[1] = config->mUnk24.mUnk0C;
     mUnkF0[PAGE_CONTROLLER2].mItems[0].mValue = 6.26f * config->mUnk40.mUnk08;
     mUnkF0[PAGE_CONTROLLER2].mItems[3].mValue = config->GetFlag(SetConfig::FLAG_10);
     mUnkF0[PAGE_CONTROLLER2].mItems[4].mValue = config->GetFlag(SetConfig::FLAG_1);
@@ -898,17 +898,17 @@ void NewCampPartsOption::fn_8052549C() {
     mUnkF0[PAGE_CAMERA].mItems[2].mValue = config->GetFlag(SetConfig::FLAG_8);
     mUnkF0[PAGE_SCREEN].mItems[0].mValue = config->mUnk58.mUnk00;
     mUnkF0[PAGE_SCREEN].mItems[1].mValue = config->mUnk58.mUnk04 != 0;
-    mUnkF0[PAGE_SCREEN].mItems[2].mValue = config->mUnk60 != 0;
-    mUnkF0[PAGE_SCREEN].mItems[3].mValue = config->mUnk64 != 0;
-    mUnkF0[PAGE_SCREEN].mItems[4].mValue = config->mUnk78 != 0;
-    mUnkF0[PAGE_SCREEN].mItems[5].mValue = config->mUnk7C != 0;
-    mUnkF0[PAGE_SCREEN].mItems[6].mValue = config->mUnk80;
-    mUnkF0[PAGE_SCREEN].mItems[7].mValue = config->mUnk84 != 0;
+    mUnkF0[PAGE_SCREEN].mItems[2].mValue = config->mUnk58.mUnk08 != 0;
+    mUnkF0[PAGE_SCREEN].mItems[3].mValue = config->mUnk58.mUnk0C != 0;
+    mUnkF0[PAGE_SCREEN].mItems[4].mValue = config->mUnk78.mUnk00 != 0;
+    mUnkF0[PAGE_SCREEN].mItems[5].mValue = config->mUnk78.mUnk04 != 0;
+    mUnkF0[PAGE_SCREEN].mItems[6].mValue = config->mUnk78.mUnk08;
+    mUnkF0[PAGE_SCREEN].mItems[7].mValue = config->mUnk78.mUnk0C != 0;
     mUnk170 = config->mBrightness;
     mUnkF0[PAGE_SOUND].mItems[3].mValue = config->mSound.mMode;
-    mUnkF0[PAGE_SOUND].mItems[0].mValue = 10.0f * config->mSound.mVolume[0];
-    mUnkF0[PAGE_SOUND].mItems[1].mValue = 10.0f * config->mSound.mVolume[1];
-    mUnkF0[PAGE_SOUND].mItems[2].mValue = 10.0f * config->mSound.mVolume[2];
+    mUnkF0[PAGE_SOUND].mItems[0].mValue = 10.0f * config->mSound.mVolume0;
+    mUnkF0[PAGE_SOUND].mItems[1].mValue = 10.0f * config->mSound.mVolume1;
+    mUnkF0[PAGE_SOUND].mItems[2].mValue = 10.0f * config->mSound.mVolume2;
 }
 
 void NewCampPartsOption::SetState(int state, int isLast) {

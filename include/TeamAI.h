@@ -61,6 +61,39 @@ public:
             }
         }
 
+        // The elements from the last one to the first one without removing them; 0 at the end. Inlined in 0x803B9804.
+        int GetPrevIndex(int index) const {
+            index--;
+            if (index < 0) {
+                index += SIZE;
+            }
+            return index;
+        }
+        int GetIndex(const T* element) const {
+            unsigned int index = element - mData;
+            if (index < SIZE) {
+                return index;
+            }
+            return -1;
+        }
+        const T* GetLast() const {
+            if (mFront == GetPrevIndex(mBack)) {
+                return 0;
+            }
+            return &mData[GetPrevIndex(mBack)];
+        }
+        const T* GetPrev(const T* element) const {
+            int index = GetIndex(element);
+            if (index == -1) {
+                return 0;
+            }
+            index = GetPrevIndex(index);
+            if (mFront == index) {
+                return 0;
+            }
+            return &mData[index];
+        }
+
         T mData[SIZE];  // +0x00
         int mBack;      // behind the last element
         int mFront;     // before the first element
@@ -89,6 +122,9 @@ public:
         unsigned char mSelect;     // +0x0A, how the points are given to the members
     };
     struct FlagCommand {
+        enum { FLAG_LOCAL = 0, FLAG_GLOBAL = 1 };
+        enum { VALUE_NUMBER = 0, VALUE_LOCAL = 1, VALUE_GLOBAL = 2, VALUE_RANDOM = 3 };
+
         int mIndex;                // +0x00
         int mValue;                // +0x04
         unsigned char mFlagType;   // +0x08, 0 local, 1 global

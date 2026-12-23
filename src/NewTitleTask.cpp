@@ -93,9 +93,6 @@ void fn_80365320(Unk8087F420* message);
 void fn_803B84DC(char* name);             // path of the banner
 void fn_803B854C(char* name, int* size);  // path and size of the save file
 int fn_803B8AC4(const char* name);        // does the file exist
-void fn_803B9638(GameSaveBanner* banner);
-int fn_803B97C8(GameSaveBanner* banner);  // size of the file
-int fn_803BEAB4(const GameSaveDataHeader* header);
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
 void fn_8046ECDC(atn::Loader* loader, int arg);
 void fn_8047043C(atn::MotionSetRefHolder* holder, const char* name, int a, int b);
@@ -419,7 +416,7 @@ bool NewTitleTask::Query() {
 
             mUnk2C4 = 1;
             for (int i = 0; i < 17; i++) {
-                if (fn_803BEAB4(&mUnk6E4->mUnk4C[i])) {
+                if (mUnk6E4->mUnk4C[i].IsEnable()) {
                     mUnk2C4 = 0;
                     break;
                 }
@@ -1007,7 +1004,7 @@ void NewTitleTask::LoopExecute() {
                 char name[0x100];
                 int size;
                 fn_803B854C(name, &size);
-                size += fn_803B97C8(lbl_8087F470);
+                size += lbl_8087F470->GetSize();
                 if (atn::NandManager::instance_ != 0) {
                     atn::NandManager::instance_->mLastError = 0;
                     int error;
@@ -1071,7 +1068,7 @@ void NewTitleTask::LoopExecute() {
                     if (Config::instance_->mUnk198 == 0) {
                         if (lbl_8087F470 != 0 && lbl_8087F470->IsQueriedTask()) {
                             if (lbl_8087F470 != 0) {
-                                fn_803B9638(lbl_8087F470);
+                                lbl_8087F470->fn_803B9638();
                             }
                             fn_80533BE0(STATE_WAIT_SAVE);
                         } else {
@@ -1101,7 +1098,7 @@ void NewTitleTask::LoopExecute() {
             if (lbl_8087F470 == 0 || lbl_8087F470->IsQueriedTask()) {
                 GameSaveBanner* banner = lbl_8087F470;
                 if (banner != 0) {
-                    fn_803B9638(banner);
+                    banner->fn_803B9638();
                 }
                 fn_80533BE0(STATE_WAIT_SAVE);
             }

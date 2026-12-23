@@ -102,6 +102,13 @@ public:
         : CsvBase<wchar_t, '\t', '\r', '"'>(len != 0 ? str + 1 : str, len != 0 ? len - 1 : len) {
         SetTrimStr(L" ");
     }
+
+    // 0x803B97D8
+    virtual void SetData(const wchar_t* str, unsigned int len) {
+        mString = len != 0 ? str + 1 : str;
+        mLength = len != 0 ? len - 1 : len;
+        mPosition = 0;
+    }
 };
 
 }  // namespace atn

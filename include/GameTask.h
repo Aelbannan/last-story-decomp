@@ -4,6 +4,7 @@
 
 #include "GameCamera.h"
 #include "GameSaveData.h"
+#include "GameSaveLoadCommon.h"
 #include "GameScene.h"
 #include "GameMessage.h"
 #include "Inventory.h"
@@ -35,9 +36,11 @@ class GimmickCommon;
 class MapTask;
 class NewCampTask;
 class PlayerTask;
+class ReplayBuffer;
 class SelectMember;
 class TutorialPopup;
 class TutorialTask;
+class Unk558C;
 
 namespace db {
 struct SkillBase;
@@ -54,18 +57,10 @@ struct GameSaveWriteBuffer {
 
     // Inlined; the name is descriptive.
     GameSaveData* GetData() { return (GameSaveData*)mData; }
+    GameSaveDataHeader* GetHeader() { return (GameSaveDataHeader*)mUnk00; }
 
     unsigned char mUnk00[0xB8];                 // +0x00, header
     unsigned char mData[sizeof(GameSaveData)];  // +0xB8, 0x80366454 frees the buffer without the destructor of the data
-};
-
-// Argument of 0x80570A78, sizeof 0x5BDBC (0x8036CBA0). The type name is unknown.
-class Unk5590 {
-public:
-    Unk5590();   // 0x8056BF90
-    ~Unk5590();  // 0x8056C39C
-
-    unsigned char mUnk00[0x5BDBC];  // +0x00, unknown
 };
 
 // Vtable 0x8078A3D0, constructor 0x803658B8, sizeof 0x5778 (0x80365708), instance pointer 0x8087F430 (cleared by the
@@ -73,14 +68,6 @@ public:
 // users touch are marked unknown.
 class GameTask : public atn::Task {
 public:
-    // sizeof 0x494.
-    class Unk558C {
-    public:
-        Unk558C();   // 0x8056B38C
-        ~Unk558C();  // 0x8056B398
-
-        unsigned char mUnk00[0x494];  // +0x00, unknown
-    };
     typedef GameSaveData::Unk539C Unk5628;
 
     // Second argument of SetTask, copied to mOption. Named in LastWorld_tools.rso; the member names are descriptive.
@@ -361,7 +348,7 @@ public:
     int mUnk5568;                           // +0x5568
     atn::static_string<32, char> mUnk556C;  // +0x556C
     boost::scoped_ptr<Unk558C> mUnk558C;    // +0x558C
-    Unk5590* mUnk5590;                      // +0x5590, owned
+    ReplayBuffer* mReplayBuffer;            // +0x5590, owned
     int mUnk5594;                           // +0x5594
     int mUnk5598;                           // +0x5598
     int mUnk559C;                           // +0x559C

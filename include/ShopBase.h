@@ -2,7 +2,10 @@
 #ifndef SHOPBASE_H
 #define SHOPBASE_H
 
+#include <string.h>
+
 #include "atn/LH_Binary.h"
+#include "atn/LoadMotionSet.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/Task.h"
 #include "atn/static_vector.h"
@@ -14,37 +17,57 @@ template <int VAR_MAX, int TEXT_MAX>
 class D2A_TaskInstanceBase;
 }  // namespace atn
 
+namespace db {
+struct Item;
+}  // namespace db
+
 // Own members end at 0x25B68. Constructor 0x8057F284, destructor 0x8057F7AC, vtable 0x807967A8.
 // Shared part of the four shop menus. The method names are unknown and numbered by slot.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class ShopBase : public atn::Task {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk25B30;
-    struct Unk25B44;
-
-    // sizeof 0x64.
-    struct UnkFC {
-        int mUnk00;                  // +0x00, 0x8057F33C
-        int mUnk04;                  // +0x04, 0x8057F34C
-        unsigned char mUnk08[0x40];  // +0x08, unknown
-        float mUnk48;                // +0x48, 0x8057F354
-        int mUnk4C;                  // +0x4C, 0x8057F358
-        int mUnk50;                  // +0x50, 0x8057F35C
-        int mUnk54;                  // +0x54, 0x8057F360
-        unsigned char mUnk58[0x4];   // +0x58, unknown
-        int mUnk5C;                  // +0x5C, 0x8057F364
-        int mUnk60;                  // +0x60, 0x8057F368
+    // Item that needs another one, sizeof 0x8. Added by 0x805849EC, no reader is known.
+    struct Unk25B30 {
+        int mUnk00;  // +0x00, id of the item that was bought
+        int mUnk04;  // +0x04, UnkFC::mUnk5C
     };
 
-    // sizeof 0x5C.
+    // Item that the shop sells, one line of its .csv. sizeof 0x64.
+    struct UnkFC {
+        UnkFC() : mUnk00(0), mUnk04(0) {
+            memset(mUnk08, 0, sizeof(mUnk08));
+            mUnk48 = 1.0f;
+            mUnk4C = 0;
+            mUnk50 = 100;
+            mUnk54 = 1;
+            mUnk5C = 0;
+            mUnk60 = 1;
+        }
+
+        int mUnk00;          // +0x00, id
+        int mUnk04;          // +0x04, price
+        wchar_t mUnk08[32];  // +0x08, name from the .csv
+        float mUnk48;        // +0x48, factor of the price
+        int mUnk4C;          // +0x4C
+        int mUnk50;          // +0x50, 100
+        int mUnk54;          // +0x54, 1: a weapon always succeeds (Inventory::fn_804439FC)
+        int mUnk58;          // +0x58, how many are sold together
+        int mUnk5C;          // +0x5C
+        int mUnk60;          // +0x60, 0: message 5 instead of the sale
+    };
+
+    // Item of the player that can be sold. sizeof 0x5C.
     struct Unk3300 {
-        int mUnk00;                  // +0x00, 0x8057F38C
-        int mUnk04;                  // +0x04, 0x8057F39C
-        unsigned char mUnk08[0x40];  // +0x08, unknown
-        int mUnk48;                  // +0x48, 1: the item is in the inventory
-        int mUnk4C;                  // +0x4C
-        unsigned char mUnk50[0xC];   // +0x50, unknown
+        Unk3300() : mUnk00(0), mUnk04(0) { memset(mUnk08, 0, sizeof(mUnk08)); }
+
+        int mUnk00;              // +0x00, id
+        int mUnk04;              // +0x04, price
+        wchar_t mUnk08[32];      // +0x08, no use seen
+        int mUnk48;              // +0x48, 1: the item is in the inventory, 0: a lost weapon (Inventory::fn_8044D500)
+        int mUnk4C;              // +0x4C, index of the lost weapon, else -1
+        int mUnk50;              // +0x50, 0: it cannot be sold (0x80211648)
+        const db::Item* mUnk54;  // +0x54
+        int mUnk58;              // +0x58, index of the item (0x8021150C)
     };
 
     ShopBase(atn::Task* parent, int shopType, int arg2, int arg3);
@@ -66,13 +89,17 @@ public:
     void fn_8057FF3C();                              // 0x8057FF3C: state 5
     void fn_80580100();                              // 0x80580100: state 6
     void fn_80580268();                              // 0x80580268
+    void fn_80580370();                              // 0x80580370: title of the shop
     void fn_80580584();                              // 0x80580584
     void fn_80580694();                              // 0x80580694
     void fn_805807A8();                              // 0x805807A8
+    void fn_80580B54();                              // 0x80580B54: changes the number with the cross and the stick
     void fn_80580DE4();                              // 0x80580DE4
     void fn_8058100C(int id);                        // 0x8058100C
     void fn_805811E0(int id);                        // 0x805811E0
     void fn_80581574(int id, int isKnown);           // 0x80581574: help text
+    void fn_80581664(int row);                       // 0x80581664: shows the number in this line
+    void fn_80581678();                              // 0x80581678: draws it
     // 0x80581820 and 0x80581968: show or hide a message and a question; no: number of the text
     void fn_80581820(int show, int no, const wchar_t* name);
     void fn_80581968(int show, int no, int cancel);
@@ -81,7 +108,14 @@ public:
     void fn_80584754(atn::D2A_Task* base, int scroll, int num, int rowNum);  // 0x80584754: scroll bar
     void fn_805847F0(int loop);                      // 0x805847F0: moves mUnk25B04
     void fn_8058480C(int loop);                      // 0x8058480C: the same with scrolling
-    void fn_80584D7C(const Unk3300* item, int num);  // 0x80584D7C: sells
+    int fn_80584830(UnkFC* item);              // 0x80584830: message why it cannot be bought, or 0
+    int fn_805848E4(UnkFC* item);              // 0x805848E4: how many can be bought, at least 1
+    void fn_805849EC(UnkFC* item, int num);    // 0x805849EC: buys
+    void fn_80584D7C(Unk3300* item, int num);  // 0x80584D7C: sells
+    // 0x80584DDC: price at which the shop buys an item. The factors are for all, for normal items and for items of the
+    // market; isOwned: 0 for a lost weapon.
+    int fn_80584DDC(const db::Item* item, int isOwned, float rate, float itemRate, float marketRate);
+    int fn_80584F48(const db::Item* item, float rate);  // 0x80584F48: price of a lost weapon
 
     atn::Task* mUnk48;                             // +0x48, the parent
     int mUnk4C;                                    // +0x4C, shop type, the second constructor argument
@@ -98,7 +132,7 @@ public:
     int mUnk7C;                                    // +0x7C, 0x8057F318
     atn::D2A_Task* mUnk80;                         // +0x80, /data/d2anime/camp_info2.d2a
     int mUnk84;                                    // +0x84, 0x8057F31C
-    unsigned char mUnk88[0x4];                     // +0x88, unknown
+    int mUnk88;                                    // +0x88, number of the question, -1 for none
     int mUnk8C;                                    // +0x8C, 0x8057F320
     atn::D2A_Task* mUnk90;                         // +0x90, /data/d2anime/shop_material_content2.d2a
     atn::D2A_Task* mUnk94;                         // +0x94, /data/d2anime/shop_material_content3.d2a
@@ -114,7 +148,7 @@ public:
     int mUnkE8;                                    // +0xE8, 0x8058BBD0, the state before
     int mUnkEC;                                    // +0xEC, 0x8057F330
     int mUnkF0;                                    // +0xF0, 0x8057F334
-    unsigned char mUnkF4[0x4];                     // +0xF4, unknown
+    int mUnkF4;                                    // +0xF4, step of VFunc09
     atn::static_vector<UnkFC, 128> mUnkF8;         // +0xF8, count and elements of 0x64 bytes
     atn::static_vector<Unk3300, 1536> mUnk32FC;    // +0x32FC, count and elements of 0x5C bytes
     int mUnk25B00;                                 // +0x25B00, 0x8057F44C
@@ -132,7 +166,7 @@ public:
     std::vector<Unk25B30> mUnk25B30;               // +0x25B30, destroyed at 0x8057F838, element type unknown
     int mUnk25B3C;                                 // +0x25B3C, 0x8057F404
     int mUnk25B40;                                 // +0x25B40, 0x8057F408
-    Unk25B44* mUnk25B44;                           // +0x25B44, counted reference to a loaded file (0x80470364, released by 0x80470528)
+    atn::MotionSetRefHolder mUnk25B44;             // +0x25B44, set by 0x80470364, released by 0x80470528
     atn::MindowsScopePtr mUnk25B48;                // +0x25B48, destroyed at 0x8057F7F4
     int mGameChapter;                              // +0x25B4C, debug label "gameChapter"
     int mDisableAppraise;                          // +0x25B50, debug label "disableAppraise"

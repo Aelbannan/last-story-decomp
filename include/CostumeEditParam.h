@@ -32,7 +32,9 @@ public:
     CostumeEditParamSet();   // 0x803BB3C0
     ~CostumeEditParamSet();  // 0x80119ECC
 
-    int mUnk000[3];           // +0x000, -1
+    int mUnk000;              // +0x000, -1
+    int mUnk004;              // +0x004, -1
+    int mUnk008;              // +0x008, -1
     CostumeEditParam mParam;  // +0x00C
 };
 
