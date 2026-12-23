@@ -13,28 +13,47 @@ class CharaTask;
 // "invalid pointmove" messages of the CharaTask functions that drive it (0x8016F824).
 class CharaPointMove {
 public:
+    // Straight piece of the way, between two points of GameScene::mUnk98 (0x80129670). sizeof 0x20.
+    struct Section {
+        atn::Vector3 mPosition;   // +0x00, start
+        atn::Vector3 mDirection;  // +0x0C, from the start to the end, not normalized
+        float mStartRadius;       // +0x18
+        float mEndRadius;         // +0x1C
+    };
+
     CharaPointMove();
 
     void fn_8012539C();                 // back to no destination
     bool fn_80125474() const;           // is the destination usable
-    int fn_801255C8();                  // the return type is that of its last calls
+    int fn_801255C8();                  // starts the way to the destination that was set
     void fn_80126214();                 // per-frame update
     void fn_80127D8C(int a, int b, int c);  // stops; the arguments go to CharaTask::fn_8016EB48
+    float fn_801279E8() const;          // distance to the destination
     bool fn_80127EF4();                 // stops unless bit 0 of mUnk48 is set
+    void fn_80128090();                 // sets the same destination again
     // Each sets a destination. position is the present position, flags goes to mUnk48.
     void fn_80128508(int no, const atn::Vector3& position, int flags);           // point of GameScene::mUnk98, from 1
     void fn_801286F0(int no, const atn::Vector3& position, int flags);           // point of GameScene::mUnkAC, from 1
     void fn_80128818(int id, const atn::Vector3& position, int flags);           // gs::WarpPoint by id
     void fn_80128930(CharaTask* target, const atn::Vector3& position, int flags);
-    void fn_80128A30(const atn::Vector3& target, const atn::Vector3& position, int flags, float a);
-    void fn_80128B20(CharaTask* target, const atn::Vector3& position, int flags, float distance);
-    void fn_80128C08(CharaTask* target, const atn::Vector3& position, int flags, float a);
+    void fn_80128A30(const atn::Vector3& target, const atn::Vector3& position, float a, int flags);
+    void fn_80128B20(CharaTask* target, const atn::Vector3& position, float distance, int flags);
+    void fn_80128C08(CharaTask* target, const atn::Vector3& position, float a, int flags);
+    bool fn_80128CF8() const;           // can the owner walk to the destination in a straight line
+    void fn_80129144();                 // leaves the points and goes to the destination itself
+    Section fn_80129670(int start, int end);  // between two points, from 1
+
+    // Position of the point no for the owner. Inlined at every use; the name is descriptive.
+    atn::Vector3 GetPointPosition(int no) const;
+
+    // Inlined at every use, like CharaTask::fn_8013C404; the name is descriptive.
+    bool HasFlag(unsigned int mask) const { return (mUnk48 & mask) == mask; }
 
     // Weak functions in the game, names unknown.
     int GetUnk2C() const { return mUnk2C; }                       // 0x8013C3F4
     int GetUnk94() const { return mUnk94; }                       // 0x8013C424
     const atn::Vector3& GetUnk58() const { return mUnk58; }       // 0x80139F58
-    const atn::Vector3& GetUnk70() const { return mUnk70; }       // 0x8013C3FC
+    const Section& GetUnk70() const { return mUnk70; }            // 0x8013C3FC
     void SetUnkA0(int a) { mUnkA0 = a; }  // 0x800EC24C, value of "movePointType="
 
     int mUnk00;               // +0x00
@@ -55,10 +74,7 @@ public:
     atn::Vector3 mUnk4C;      // +0x4C, copied from the owner's or target's position
     atn::Vector3 mUnk58;      // +0x58
     atn::Vector3 mUnk64;      // +0x64
-    atn::Vector3 mUnk70;      // +0x70
-    atn::Vector3 mUnk7C;      // +0x7C, initially (0, 0, 1)
-    float mUnk88;             // +0x88
-    float mUnk8C;             // +0x8C
+    Section mUnk70;           // +0x70, present piece of the way, initially with the direction (0, 0, 1)
     int mUnk90;               // +0x90
     int mUnk94;               // +0x94
     int mUnk98;               // +0x98

@@ -112,7 +112,7 @@ struct CharaTask::Unk1394 {
     explicit Unk1394(CharaTask* owner);  // 0x80135284
     ~Unk1394();                          // 0x801352F8
 
-    void fn_80135338(const atn::Vector3& a, const atn::Vector3& b);  // copies its arguments
+    void fn_80135338(const CharaPointMove::Section& section, const atn::Vector3& direction);  // copies its arguments
     void fn_8013537C();                                              // empty
     void fn_80135380();                                              // empty
 
@@ -160,7 +160,6 @@ int fn_80041A28(int a, const CharaTask* chara, const CharaTask* attacker);
 int fn_8004D314(atn::ColliList* list, atn::Vector3* hit, const atn::Vector3& start, const atn::Vector3& move, float radius,
                 unsigned int mask, const atn::ColliBase* ignore, int flag);
 extern const SkillOption lbl_807C6B90;  // default options
-float fn_801279E8(const CharaPointMove* move);                              // distance to the destination
 int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk* node);
 void fn_8007A7BC(atn::LipSyncControl* control, atn::ModelBase* model);
 void fn_8012111C(CharaMotionCommand* command);
@@ -1336,7 +1335,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
                     } else if (mAIData.mUnkE2 == 8) {
                         pointMove.fn_80128818(mAIData.mUnk104, mPosition, 0);
                     } else {
-                        pointMove.fn_80128A30(mAIData.mUnkF8, mPosition, 8, 0.0f);
+                        pointMove.fn_80128A30(mAIData.mUnkF8, mPosition, 0.0f, 8);
                         pointMove.mUnk28 = mAIData.mUnk108;
                     }
                     pointMove.fn_801255C8();
@@ -1493,7 +1492,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
                 float radius;
                 if (AIManager::Instance()->fn_80018240(this, &position, &radius)) {
                     mAIData.mUnkE6 = 1;
-                    pointMove.fn_80128A30(position, mPosition, 8, 0.0f);
+                    pointMove.fn_80128A30(position, mPosition, 0.0f, 8);
                     pointMove.mUnk28 = 0.75f * radius;
                     pointMove.fn_801255C8();
                 } else {
@@ -1520,7 +1519,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
                 atn::Vector3 position;
                 if (AIManager::Instance()->fn_80017F18(this, &position)) {
                     mAIData.mUnkE6 = 1;
-                    pointMove.fn_80128A30(position, mPosition, 8, 0.0f);
+                    pointMove.fn_80128A30(position, mPosition, 0.0f, 8);
                     pointMove.mUnk28 = 20.0f;
                     pointMove.fn_801255C8();
                 } else {
@@ -1589,7 +1588,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
                     mAIData.mUnkE6 = 2;
                     mAIData.mUnkE0_4000 = 0;
                     if (mAIData.mUnk110 != 0 && mAIData.mUnk110->fn_8013C514()) {
-                        pointMove.fn_80128A30(mAIData.mUnkF8, mPosition, 8, 0.0f);
+                        pointMove.fn_80128A30(mAIData.mUnkF8, mPosition, 0.0f, 8);
                     } else if (mAIData.mUnk10C != 0) {
                         pointMove.fn_80128930(mAIData.mUnk10C, mPosition, 0);
                     }
@@ -1612,7 +1611,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
                     float distance = (mAIData.mUnkF8 - mPosition).fn_8000D3A4();
                     if (mAIData.mUnk110 != 0 && mAIData.mUnk110->fn_8013C514()) {
                         if (distance > mAIData.mUnk108) {
-                            pointMove.fn_80128A30(mAIData.mUnkF8, mPosition, 8, 0.0f);
+                            pointMove.fn_80128A30(mAIData.mUnkF8, mPosition, 0.0f, 8);
                             pointMove.mUnk28 = 0.8f * mAIData.mUnk108;
                             pointMove.fn_801255C8();
                         } else {
@@ -1682,7 +1681,7 @@ void CharaTask::ControlActionSub(float a, const atn::Vector3& b, float c, int d)
     }
     c *= mStatus.fn_8012DB04();
     if (mCtrlMode == 7) {
-        float distance = fn_801279E8(&mPointMove);
+        float distance = mPointMove.fn_801279E8();
         if (distance >= 0.0f && distance < 20.0f) {
             c = MIN(1.2f, c);
         }
@@ -8256,7 +8255,7 @@ void CharaTask::fn_80170A20(CharaTask* target, float distance, int flags) {
 
 // 0x80170F20
 void CharaTask::fn_80170F20(const atn::Vector3& target, int flags, float a, float distance) {
-    mPointMove.fn_80128A30(target, mPosition, flags, a);
+    mPointMove.fn_80128A30(target, mPosition, a, flags);
     if (distance >= 1.0f) {
         mPointMove.mUnk28 = distance;
     }
@@ -8267,7 +8266,7 @@ void CharaTask::fn_80170F20(const atn::Vector3& target, int flags, float a, floa
 
 // 0x80171420
 void CharaTask::fn_80171420(CharaTask* target, int flags, float distance) {
-    mPointMove.fn_80128B20(target, mPosition, flags, distance);
+    mPointMove.fn_80128B20(target, mPosition, distance, flags);
     if (mPointMove.fn_801255C8()) {
         fn_801718F8();
     }

@@ -67,11 +67,16 @@ public:
         mUnk0C = c;
     }
 
-    // The next three are inlined in 0x803918EC; the names are descriptive.
+    // The next four are inlined in 0x803918EC; the names are descriptive.
     float GetEndFrame() const { return mUnk14; }
     Vector3 GetPosition(float frame) const {
         Vector3 result;
         GetKeyAnimVectorValue(result, ANIM_ELEMENT_POSITION_X, ANIM_ELEMENT_POSITION_Y, ANIM_ELEMENT_POSITION_Z, frame);
+        return result;
+    }
+    Vector3 GetTarget(float frame) const {  // inlined in 0x803786FC and 0x803792F0
+        Vector3 result;
+        GetKeyAnimVectorValue(result, ANIM_ELEMENT_TARGET_X, ANIM_ELEMENT_TARGET_Y, ANIM_ELEMENT_TARGET_Z, frame);
         return result;
     }
     Vector3 GetRotation(float frame) const {  // in degrees

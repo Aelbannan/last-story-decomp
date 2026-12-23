@@ -45,7 +45,10 @@ public:
         ANALOG_STICK_3,
         ANALOG_STICK_4,
         ANALOG_STICK_5,
-        ANALOG_STICK_6
+        ANALOG_STICK_6,
+        ANALOG_STICK_7,
+        ANALOG_STICK_8,
+        ANALOG_STICK_9
     };
 
     int Press(Port port, Key key) const;   // 0x800A555C, down since this frame

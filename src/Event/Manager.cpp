@@ -1604,7 +1604,7 @@ void Manager::LoopExecute() {
                 mUnk2434 = MIN(1.0f, mUnk2434 + 0.1f);
                 const atn::Camera& camera = atn::RenderManager::GetInstance()->GetCamera();
                 atn::Vector3 front = camera.GetDirection();
-                direction = mUnk1E94 - camera.GetPosition();
+                direction = mUnk1E94.mCenter - camera.GetPosition();
                 if (direction.IsZero()) {
                     direction.Set(0.0f, 0.0f, 1.0f);
                 }
@@ -1704,7 +1704,7 @@ void Manager::Draw() {
             mUnk1A48 = mDebugInfoDisplay;
         }
         if (mDrawViewEventSphere != 0 && mUnk1EA4 != 0) {
-            atn::DrawHelper::instance_->DrawLineSphere(mUnk1E94, mUnk1EA0, 0.0f, 0xFFFFFF00);
+            atn::DrawHelper::instance_->DrawLineSphere(mUnk1E94.mCenter, mUnk1E94.mRadius, 0.0f, 0xFFFFFF00);
         }
     }
 }

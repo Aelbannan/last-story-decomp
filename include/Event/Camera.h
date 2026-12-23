@@ -110,6 +110,23 @@ public:
         }
     }
     void fn_801162A4(int active);  // 0x801162A4: updates it
+
+    void SetUnk274(atn::Vector3 direction) { mUnk274 = direction; }  // inlined in 0x8055A4A0
+    // Fade of the camera animation, negative at the end. Inlined in 0x8055D818; the name is descriptive.
+    void SetMotionFade(float frames) {
+        mAnimation.mBlendFrames = frames;
+        mAnimation.mBlendTime = 0.0f;
+    }
+    // Plays a camera animation, 0 ends it. Inlined in 0x8055D818; the name is descriptive.
+    void SetMotion(atn::XSCAObject* file, float speed, float positionScale, float rotationScale, float frame) {
+        mAnimation.mFile = file;
+        mAnimation.mSpeed = speed;
+        mAnimation.mPositionScale = positionScale;
+        mAnimation.mRotationScale = rotationScale;
+        mAnimation.mFrame = frame;
+        mAnimation.mIsAbsolute = 0;
+    }
+
     bool IsProcessing() const;     // 0x80116E7C, the name is in LastWorld_tools.rso
 
     // Weak functions; the names are unknown.

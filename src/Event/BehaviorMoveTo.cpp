@@ -33,7 +33,7 @@ int BehaviorMoveTo::vfunc1(Action* action, int mode) {
             Vector3 vec = action->fn_805382C0(1);
             float velocity = action->GetParamFloat(5);
             CharaPointMove* pointMove = &actor->GetChara()->mAIData.mPointMove;
-            pointMove->fn_80128A30(vec, actor->GetChara()->mPosition, 8, 0.0f);
+            pointMove->fn_80128A30(vec, actor->GetChara()->mPosition, 0.0f, 8);
             pointMove->mUnk28 = velocity;
             pointMove->fn_801255C8();
             actor->mUnk18Bit29 = 0;

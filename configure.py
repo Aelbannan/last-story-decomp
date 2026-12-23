@@ -598,6 +598,7 @@ config.libs.append({
         Object(Matching, "ColliAttrManager.cpp"),
         Object(NonMatching, "MarketTask.cpp"),
         Object(NonMatching, "GameTask.cpp"),
+        Object(Matching, "FinishCamera.cpp"),
         Object(NonMatching, "GameVoice.cpp"),
         Object(NonMatching, "GameCamera.cpp"),
         Object(NonMatching, "GameEventScript.cpp"),

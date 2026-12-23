@@ -310,7 +310,7 @@ void CharaAIData::fn_8011CA08(CharaTask* chara, CharaTask* target, float distanc
 void CharaAIData::fn_8011CA5C(CharaTask* chara, CharaTask* target, float distance, float a) {
     fn_8011C074(chara, 18);
     mUnk108 = distance;
-    mPointMove.fn_80128C08(target, chara->mPosition, 0, a);
+    mPointMove.fn_80128C08(target, chara->mPosition, a, 0);
     mPointMove.mUnk28 = distance;
     mPointMove.fn_801255C8();
 }
@@ -342,7 +342,7 @@ void CharaAIData::fn_8011CAE4(CharaTask* chara, float distance) {
     if (point != 0) {
         fn_8011C074(chara, 19);
         mUnk108 = distance;
-        mPointMove.fn_80128A30(point->mPosition, chara->mPosition, 0, point->mRotationY);
+        mPointMove.fn_80128A30(point->mPosition, chara->mPosition, point->mRotationY, 0);
         mPointMove.mUnk28 = distance;
         mPointMove.fn_801255C8();
     }

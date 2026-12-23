@@ -11,6 +11,7 @@
 #include "atn/SoundCore.h"
 #include "atn/SoundManager.h"
 #include "atn/StringUtil.h"
+#include "db/BgmIdTable.h"
 
 // Saves the position of up to four pieces of music. The class name is unknown.
 class Singleton8087F480 {
@@ -21,13 +22,59 @@ public:
 
 extern "C" {
 extern Singleton8087F480* lbl_8087F480;
-extern const int lbl_8074DFD0[7];  // numbers of the music for the numbers 1 to 6
 
-const char* fn_8037C71C(int number);  // name of the music
-int fn_80207F34(int number);
 int fn_803CE160(int, int, int);
 int fn_803CE278(int, int, int);
 int fn_805A38F4(const char* name, int, int);
+}
+
+// Numbers of the music for the numbers 1 to 6 of ChangeBgm (0x8074DFD0). The name is descriptive.
+static const int sBgmNumbers[7] = {0, 101, 201, 3, 4, 301, 6};
+
+// 0x8037C71C: name of the music. Some numbers are replaced while Config +0x15C is set and in the later chapters.
+static const char* fn_8037C71C(int number) {
+    const char* name = fn_80207EE8(number);
+    if (Config::instance_->mUnk15C) {
+        switch (number) {
+        case 101:
+        case 102:
+        case 105:
+        case 108:
+        case 109:
+        case 401:
+            name = fn_80207EE8(9991);
+            break;
+        case 104:
+        case 106:
+        case 107:
+        case 201:
+            name = fn_80207EE8(9994);
+            break;
+        }
+    }
+    if (GameTask::instance_) {
+        int scene = GameTask::instance_->mSceneNo;
+        if (0 <= scene && scene < 400000) {
+            if (number == 401) {
+                name = fn_80207EE8(402);
+            }
+        }
+        if (400000 <= scene && scene < 600000) {
+            if (number == 401) {
+                name = fn_80207EE8(403);
+            }
+        }
+        if (scene >= 600000) {
+            if (GameTask::instance_->GetCurrentMap() && GameTask::instance_->GetCurrentMap()->mType == 1) {
+                if (number == 401 || number == 501) {
+                    name = fn_80207EE8(404);
+                }
+            } else if (number == 401 || number == 501) {
+                name = fn_80207EE8(1262);
+            }
+        }
+    }
+    return name;
 }
 
 GameBgm* GameBgm::SetTask(atn::Task* parent) {
@@ -237,8 +284,8 @@ void GameBgm::fn_8037D49C(float volume, int frame) {
 }
 
 int GameBgm::ChangeBgm(int number, float volume, int frame, int crossFade, int startTime) {
-    if (number > 0 && number <= 6) {
-        number = lbl_8074DFD0[number];
+    if (0 < number && number <= 6) {
+        number = sBgmNumbers[number];
     }
     unsigned int current = 0;
     unsigned int next = 0;

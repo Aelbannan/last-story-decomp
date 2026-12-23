@@ -1,0 +1,92 @@
+#pragma once
+#ifndef FINISHCAMERA_H
+#define FINISHCAMERA_H
+
+#include "GameCamera.h"
+#include "atn/Camera.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/Vector3.h"
+#include "atn/static_vector.h"
+
+class CharaTask;
+namespace atn {
+class XSCAObject;
+class XSCameraAnimation;
+}  // namespace atn
+
+// Camera for the last hit of a battle, some skills and the scene after the battle, sizeof 0x3B8, embedded in GameTask
+// at +0xD18. The class is named after its debug folder "FinishCamera" (0x80378474), which also names mLength,
+// mTargetRatio, mOffsetY and mAngleOfView; the other names are descriptive.
+class FinishCamera {
+public:
+    // The types without a name are not known.
+    enum Type {
+        TYPE_0 = 0,             // a place that was hit
+        TYPE_CHARA = 1,         // turns around a character with the stick
+        TYPE_2 = 2,             // camera animation of a skill, the second one is at the target
+        TYPE_3 = 3,             // camera animation of a skill
+        TYPE_RESULT = 5,        // the characters one after another, after a battle
+        TYPE_RESULT_GROUP = 6   // all characters together
+    };
+
+    // One character of the scene after a battle, sizeof 0x20. The name is descriptive.
+    struct Member {
+        CharaTask* mChara;       // +0x00
+        atn::Vector3 mPosition;  // +0x04
+        atn::Vector3 mRotation;  // +0x10
+        int mSkillNum;           // +0x1C, new skills: 30 frames more for each
+    };
+
+    FinishCamera();  // 0x80378474
+
+    void fn_80378610(int type, CharaTask* chara, const atn::Vector3& position);
+    void fn_8037865C(CharaTask* chara, const atn::Vector3& position, const atn::Vector3& rotation, int skillNum);
+    void fn_803786F0();           // removes the characters
+    void fn_803786FC(int frame);  // starts; the other camera is left within this number of frames
+    void fn_80378CAC();           // saves the mode of the GameCamera
+    void fn_80378CCC();           // stops
+    void fn_803792F0();           // moves the camera, every frame
+    void fn_8037C690(atn::XSCAObject* a, atn::XSCAObject* b);
+    void fn_8037C69C();  // draws the characters
+
+    int mUnk000;                          // +0x000, 1 while it runs (0x803786FC, 0x80378CCC)
+    int mUnk004;                          // +0x004, Type
+    atn::Camera mCamera;                  // +0x008
+    atn::MindowsScopePtr mMindows;        // +0x1FC
+    float mLength;                        // +0x200, 25
+    float mAngleOfView;                   // +0x204
+    float mTargetRatio;                   // +0x208, 0.5
+    float mOffsetY;                       // +0x20C, 12
+    CharaTask* mUnk210;                   // +0x210 (0x8037328C)
+    atn::static_vector<Member, 7> mUnk214;  // +0x214
+    int mUnk2F8;                          // +0x2F8, index in mUnk214
+    void SetUnk2FC(const atn::Vector3& position) { mUnk2FC = position; }
+    // Inlined in 0x803792F0; the name is descriptive.
+    const atn::Vector3& GetPosition() const;
+    atn::Vector3 mUnk2FC;                 // +0x2FC (0x803731C4)
+    atn::Vector3 mUnk308;                 // +0x308, position of mUnk210 at the start
+    atn::Vector3 mUnk314;                 // +0x314, its rotation
+    atn::Vector3 mUnk320;                 // +0x320, the camera moves here
+    atn::Vector3 mUnk32C;                 // +0x32C, position of the camera at the start
+    atn::Vector3 mUnk338;                 // +0x338, target
+    atn::Vector3 mUnk344;                 // +0x344, target at the start
+    int mUnk350;                          // +0x350, frames that are left (0x80373DC8)
+    int mUnk354;                          // +0x354, frames of the movement
+    int mUnk358;                          // +0x358, frame (0x80373198)
+    atn::XSCAObject* mUnk35C;             // +0x35C
+    atn::XSCAObject* mUnk360;             // +0x360, follows after mUnk35C
+    int mUnk364;                          // +0x364
+    GameCamera* mUnk368;                  // +0x368, set by the constructor of GameTask (0x80366148)
+    GameCamera::BackupMode mUnk36C;       // +0x36C
+    int mUnk394;                          // +0x394, 1 (0x80373288): mUnk368 is changed too
+    int mUnk398;                          // +0x398, mUnk39C is set
+    float mUnk39C;                        // +0x39C, rotation of the bird view
+    float mUnk3A0;                        // +0x3A0 (0x80373C10)
+    int mUnk3A4;                          // +0x3A4, the message of the character was started
+    CharaTask* mUnk3A8;                   // +0x3A8
+    float mUnk3AC;                        // +0x3AC, moves the camera away
+    float mUnk3B0;                        // +0x3B0, shortest time in frames
+    int mUnk3B4;                          // +0x3B4, turns until nothing is in the way
+};
+
+#endif  // FINISHCAMERA_H

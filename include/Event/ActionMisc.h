@@ -4,9 +4,9 @@
 #define EVENT_ACTIONMISC_H
 
 #include "Event/ActionProcessor.h"
+#include "MapPartsArea.h"
 #include "atn/Vector2.h"
 
-class MapPartsArea;
 
 namespace Event {
 
@@ -153,6 +153,7 @@ public:
 
 class ActionColorMatrix : public ActionProcessor, public atn::SingletonNoStatic<ActionColorMatrix> {
 public:
+    void fn_80561B54(MapPartsArea::Area* area, void* param);
     virtual int vfunc0(Action* action);
     virtual int vfunc1(Action* action, int mode);
 };
@@ -171,6 +172,7 @@ public:
 
 class ActionMapReflect : public ActionProcessor, public atn::SingletonNoStatic<ActionMapReflect> {
 public:
+    void fn_805628BC(MapPartsArea::Area* area, const void* action);
     virtual int vfunc0(Action* action) { return 0; }
     virtual int vfunc1(Action* action, int mode);
 };

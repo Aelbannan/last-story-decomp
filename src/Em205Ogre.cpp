@@ -230,7 +230,7 @@ void Em205Ogre::SetActionMode(int mode) {
             break;
         case 11:
             if (mHealCircle != 0) {
-                mAIData.mPointMove.fn_80128A30(mHealCircle->mPosition, mPosition, 8, 0.0f);
+                mAIData.mPointMove.fn_80128A30(mHealCircle->mPosition, mPosition, 0.0f, 8);
                 mAIData.mPointMove.mUnk28 = 0.75f * mHealCircle->GetRadius();
                 mAIData.mPointMove.fn_801255C8();
                 mUnk14FC = 1;

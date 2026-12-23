@@ -276,7 +276,7 @@ void ChaserGuard::fn_8017E650() {
             }
         }
     }
-    mAIData.mPointMove.fn_80128A30(mUnk14B8, mPosition, 8, 0.0f);
+    mAIData.mPointMove.fn_80128A30(mUnk14B8, mPosition, 0.0f, 8);
     mAIData.mPointMove.fn_801255C8();
     fn_8017FED0();
 }
@@ -399,7 +399,7 @@ void ChaserGuard::SetState(int state) {
     mSightControl.fn_80129A48(0.3f);
     switch (state) {
     case 4: {
-        mAIData.mPointMove.fn_80128A30(mUnk14B8, mPosition, 8, 0.0f);
+        mAIData.mPointMove.fn_80128A30(mUnk14B8, mPosition, 0.0f, 8);
         mAIData.mPointMove.fn_801255C8();
         mAIData.mUnkC0 = 0;
         if (ChaseManager::sInstance->GetTargetPlayer(mPosition) != 0) {
@@ -415,7 +415,7 @@ void ChaserGuard::SetState(int state) {
         if (mPoints.size() != 0) {
             mAIData.mPointMove.fn_80128508(mPoints[mPointIndex], mPosition, 8);
         } else {
-            mAIData.mPointMove.fn_80128A30(mStartPosition, mPosition, 8, mStartRotation);
+            mAIData.mPointMove.fn_80128A30(mStartPosition, mPosition, mStartRotation, 8);
         }
         mAIData.mPointMove.fn_801255C8();
         GameUI* ui = GameUI::instance_;
@@ -489,7 +489,7 @@ void ChaserGuard::SetState(int state) {
             player->mAIData.mUnkC0++;
             mSightControl.fn_80129978(&player->mModel, "neck", lbl_807C7030, 0.3f);
         }
-        mAIData.mPointMove.fn_80128A30(mUnk14B8, mPosition, 8, 0.0f);
+        mAIData.mPointMove.fn_80128A30(mUnk14B8, mPosition, 0.0f, 8);
         mAIData.mPointMove.fn_801255C8();
         GameUI* ui = GameUI::instance_;
         if (ui != 0) {

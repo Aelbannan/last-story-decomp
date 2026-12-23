@@ -223,6 +223,9 @@ _RSO_VOID_POINTER_METHODS = {
 # db::Item (0x80446604), stored without an adjustment. They cannot have a base class with members in common: the first
 # two start with the floats of ParamCommon, the last with the bytes of db::SkillBase. With a union in its place the
 # std::sort functions of the list do not match.
+_ACTION_AREA_CALLBACK = (
+    r"^\s*void %sfn_(?:8055BB0C|8055BC60|80561B54|805628BC)\(MapPartsArea::Area\* area, (?:const )?void\* \w+\)%s"
+)
 _RECORD_VOID_POINTERS = {
     "include/Inventory.h": re.compile(
         r"^\s*(?:const void\* mParam;|Candidate\(int id = 0, short num = 1, short rate = 10, const void\* param = 0\))"
@@ -247,6 +250,13 @@ _RECORD_VOID_POINTERS = {
         r"int fn_80502874\(RequestType type, void\* buffer, int size\);)"
     ),
     "src/MP/SaveLoad.cpp": re.compile(r"^int SaveLoad::fn_80502874\(RequestType type, void\* buffer, int size\) \{"),
+    # Callbacks of the actions for MapManager::fn_80491528 (see _AREA_CALLBACK_LINES). The type information gives their
+    # exact types (0x8075ECA8, 0x8075ED68, 0x8075F068, 0x8075F12C), for example
+    # boost::_mfi::mf2<void, Event::ActionCameraEffect, MapArea*, const void*>.
+    "include/Event/ActionCamera.h": re.compile(_ACTION_AREA_CALLBACK % ("", ";")),
+    "include/Event/ActionMisc.h": re.compile(_ACTION_AREA_CALLBACK % ("", ";")),
+    "src/Event/ActionCamera.cpp": re.compile(_ACTION_AREA_CALLBACK % (r"(?:ActionCameraEffect|ActionColorMatrix)::", r" \{")),
+    "src/Event/ActionMisc.cpp": re.compile(_ACTION_AREA_CALLBACK % (r"(?:ActionColorMatrix|ActionMapReflect)::", r" \{")),
     # Pointers into the FIFO of the graphics chip, whose type the library gives: GXGetFifoPtrs(const GXFifoObj*, void**,
     # void**) and GXEnableBreakPt(void*). They are only read, kept in the queue and passed on (0x80071AFC, 0x80072BDC).
     "src/atn/GraphicsDevice.cpp": re.compile(

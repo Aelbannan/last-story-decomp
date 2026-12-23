@@ -4,6 +4,7 @@
 #define EVENT_ACTIONCAMERA_H
 
 #include "Event/ActionProcessor.h"
+#include "MapPartsArea.h"
 
 namespace Event {
 
@@ -15,6 +16,9 @@ public:
 
 class ActionCameraEffect : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraEffect> {
 public:
+    // Set the fog and the reflection of an area of the map.
+    void fn_8055BB0C(MapPartsArea::Area* area, const void* action);
+    void fn_8055BC60(MapPartsArea::Area* area, void* param);
     virtual int vfunc0(Action* action);
     virtual int vfunc1(Action* action, int mode);
 };

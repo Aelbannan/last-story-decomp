@@ -10,6 +10,7 @@
 #include "GameTask.h"
 #include "GameUI.h"
 #include "GameVoice.h"
+#include "MapManager.h"
 #include "MapTask.h"
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
@@ -17,15 +18,18 @@
 #include "atn/AudioDevice.h"
 #include "atn/Crc.h"
 #include "atn/EffectManager.h"
+#include "atn/ColliUtil.h"
 #include "atn/Model.h"
 #include "atn/Pad.h"
 #include "atn/RenderConfig.h"
+#include "atn/RenderManager.h"
 #include "atn/SE.h"
 #include "atn/SoundCore.h"
 #include "atn/SoundManager.h"
-#include "std/ios_base/Init.h"
 
 #include <cwchar>
+
+#include <boost/bind.hpp>
 
 
 // Members used here of classes whose layout is not known yet.
@@ -42,6 +46,7 @@ struct Singleton8087F9F0 {
 struct TextLog;
 
 extern "C" {
+int fn_80531E84(NewStaffRoll* staffRoll);
 extern EnvSoundSetting* lbl_8087F0A0;
 extern TextLog* lbl_8087F008;
 extern Singleton8087F9F0* lbl_8087F9F0;
@@ -109,7 +114,7 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
         rotation += angle;
         atn::ModelBase* model = actor->fn_8001296C();
         const atn::Matrix3x4* matrix = actor->fn_80012AC4(nodeId);
-        atn::crc32("weapon");  // the game does not use the result
+        atn::crc32("[weapon]");  // the game does not use the result
         atn::EffectManager::instance_->mUnkB8 = 4;
         if (effect->GetType() == 2) {
             const atn::EffFile* eff = effect->GetEff();
@@ -266,6 +271,188 @@ int ActionCheck::vfunc1(Action* action, int mode) {
     return 0;
 }
 
+int ActionCheck::vfunc0(Action* action) {
+    static const atn::Pad::AnalogStick sSticks[2] = {atn::Pad::ANALOG_STICK_0, atn::Pad::ANALOG_STICK_1};
+    static const atn::Pad::AnalogStick sTurnSticks[6] = {atn::Pad::ANALOG_STICK_4, atn::Pad::ANALOG_STICK_5,
+                                                         atn::Pad::ANALOG_STICK_6, atn::Pad::ANALOG_STICK_7,
+                                                         atn::Pad::ANALOG_STICK_8, atn::Pad::ANALOG_STICK_9};
+    action->fn_805381A4();
+    Sequence* sequence = action->fn_805381CC();
+    int type = action->GetParamInt(0);
+    switch (type) {
+    case 0:
+        sequence->fn_80541370(action->GetParamInt(1));
+        return 1;
+    case 1: {
+        // The player has to look at a sphere.
+        sequence->mUnk98Bit18 = 0;
+        atn::Sphere sphere;
+        sphere.mCenter = action->fn_805384D0(2);
+        sphere.mRadius = action->GetParamFloat(7);
+        atn::Vector3 center = atn::RenderManager::instance_->GetScreenPosition(sphere.mCenter);
+        atn::Vector3 top =
+            atn::RenderManager::instance_->GetScreenPosition(sphere.mCenter + atn::Vector3(0.0f, sphere.mRadius, 0.0f));
+        atn::Vector3 bottom =
+            atn::RenderManager::instance_->GetScreenPosition(sphere.mCenter + atn::Vector3(0.0f, -sphere.mRadius, 0.0f));
+        atn::Vector3 toTop = center - top;
+        toTop.z = 0.0f;
+        float size = toTop.fn_8000D3A4();
+        atn::Vector3 toBottom = center - bottom;
+        toTop.z = 0.0f;
+        if (size > toBottom.fn_8000D3A4()) {
+            size = toBottom.fn_8000D3A4();
+        }
+        float radius = 50.0f * sphere.mRadius / size;
+        sphere.mRadius = atn::Lerp(sphere.mRadius, radius, 0.8f);
+        Manager::s_Instance->mUnk1EA8 = 0;
+        Manager::s_Instance->fn_80481800(1);
+        Manager::s_Instance->mUnk1E94 = sphere;
+        atn::RenderManager::instance_->mUnk54964 = 1;
+        atn::ColliSegment segment;
+        segment.mStart = Manager::s_Instance->fn_80484074()->mPosition;
+        segment.mEnd = Manager::s_Instance->fn_80484074()->mTarget;
+        segment.mEnd -= segment.mStart;
+        segment.mEnd.fn_800F7FF0();
+        segment.mEnd *= 800.0f;
+        segment.mEnd += segment.mStart;
+        if (!atn::fn_80051B70(segment, sphere) && Manager::s_Instance->mUnk2448 == 0) {
+            break;
+        }
+        Manager::s_Instance->mUnk1EA8 = 1;
+        bool isStill = true;
+        for (unsigned int i = 0; i < 2; i++) {
+            if (fabsf(atn::Pad::instance_->Analog(atn::Pad::PORT_0, sSticks[i], 0)) < 0.3f) {
+                continue;
+            }
+            isStill = false;
+            break;
+        }
+        int last = action->mWork.mInt;
+        unsigned int frames;
+        if (isStill) {
+            frames = last + 1;
+            if (frames > 3) {
+                sequence->fn_80541370(action->GetParamInt(1));
+                Manager::s_Instance->fn_804817D4();
+                Manager::s_Instance->fn_80481800(0);
+                Manager::s_Instance->SetUnk004C(sphere.mCenter);
+                Manager::s_Instance->mUnk0058 = sphere.mRadius;
+                Manager::s_Instance->mUnk23B4 = 1;
+                return 1;
+            }
+        } else {
+            frames = 0;
+        }
+        action->mWork.mInt = frames;
+        break;
+    }
+    case 2: {
+        // The player has to press or hold a button.
+        sequence->mUnk98Bit18 = 0;
+        atn::Pad::Key key = (atn::Pad::Key)action->GetParamInt(1);
+        int type = action->GetParamInt(2);
+        int count = action->GetParamInt(3);
+        int frames = action->GetParamInt(4);
+        if (count == 0) {
+            count = 1;
+        }
+        Action::CheckState state = action->mWork.mCheck;
+        if (type == 0) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mUnk2448 != 0) {
+                state.mCount++;
+            }
+        } else if (type == 1) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mUnk2448 != 0) {
+                state.mCount++;
+            } else {
+                state.mFrame++;
+            }
+            if (state.mFrame >= frames) {
+                state.mCount = state.mFrame = 0;
+            }
+        } else if (type == 2) {
+            if (atn::Pad::instance_->fn_800A5584(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mUnk2448 != 0) {
+                state.mCount++;
+            }
+        } else if (type == 3) {
+            if (atn::Pad::instance_->fn_800A5584(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mUnk2448 != 0) {
+                state.mCount++;
+            } else {
+                state.mFrame++;
+            }
+            if (state.mFrame >= frames) {
+                state.mCount = state.mFrame = 0;
+            }
+        } else if (type == 4) {
+            if (atn::Pad::instance_->On(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mUnk2448 != 0) {
+                state.mFrame++;
+            } else {
+                state.mFrame = 0;
+            }
+            if (state.mFrame >= frames) {
+                state.mCount++;
+            }
+        }
+        if (state.mCount >= count) {
+            if (sequence->mUnk190 != 5406 ||
+                (Manager::s_Instance->mUnk2400 != 0 && fn_80531E84(Manager::s_Instance->mUnk2400) != 0)) {
+                state.mDone = 1;
+            }
+        }
+        action->mWork.mCheck = state;
+        int isLate = action->GetParamInt(6);
+        if (state.mDone == 1 && isLate == 0) {
+            sequence->fn_80541370(action->GetParamInt(5));
+            return 1;
+        }
+        break;
+    }
+    case 3: {
+        // The player has to move a stick to and fro.
+        sequence->mUnk98Bit18 = 0;
+        int stick = action->GetParamInt(1);
+        int type = action->GetParamInt(2);
+        int count = action->GetParamInt(3);
+        int frames = action->GetParamInt(4);
+        if (count == 0) {
+            count = 1;
+        }
+        Action::CheckState state = action->mWork.mCheck;
+        if (type == 0) {
+            bool isTurned = false;
+            float value = atn::Pad::instance_->Analog(atn::Pad::PORT_0, sTurnSticks[stick], 0);
+            if (fabsf(value) > 0.1f) {
+                int side = value < 0.0f ? 0 : 1;
+                int lastSide = state.mSide;
+                if (side != lastSide) {
+                    isTurned = true;
+                    state.mSide = side == 1;
+                }
+            }
+            if (isTurned || Manager::s_Instance->mUnk2448 != 0) {
+                state.mCount++;
+            } else {
+                state.mFrame++;
+            }
+            if (state.mFrame >= frames) {
+                state.mCount = state.mFrame = 0;
+            }
+        }
+        if (state.mCount >= count) {
+            state.mDone = 1;
+        }
+        action->mWork.mCheck = state;
+        int isLate = action->GetParamInt(6);
+        if (state.mDone == 1 && isLate == 0) {
+            sequence->fn_80541370(action->GetParamInt(5));
+            return 1;
+        }
+        break;
+    }
+    }
+    return 0;
+}
+
 int ActionNotify::vfunc1(Action* action, int mode) {
     if (mode == MODE_UNK5 || mode == MODE_START) {
         if (GameTask::instance_ == 0) {
@@ -391,7 +578,7 @@ int ActionMessagePrint::vfunc1(Action* action, int mode) {
             if (param7 != 0) {
                 flags |= 0x1000000;
             }
-            float start = action->mStartFrame;
+            float start = action->fn_802239F8();
             float length = action->fn_8000D3A4();
             sequence->SetText(param0, text, place, param5, param6, flags, start, length, x, y);
         }
@@ -546,6 +733,18 @@ int ActionSoundPlay::vfunc1(Action* action, int mode) {
     return 0;
 }
 
+int ActionSoundPlay::vfunc0(Action* action) {
+    if (action->mWork.mSound != 0) {
+        atn::SoundHandle sound;
+        sound.Set(action->mWork.mSound);
+        sound.GetCore()->mRefCount--;
+        int frame = action->fn_805381CC()->mUnk198;
+        float volume = action->GetParamFloat(7);
+        sound.SetVolume(volume * action->fn_8053A2EC(action->fn_805393A8(frame)), 0);
+    }
+    return 0;
+}
+
 int ActionMusicPlay::vfunc1(Action* action, int mode) {
     if (mode == MODE_UNK5 || mode == MODE_START) {
         action->fn_805381A4();
@@ -606,11 +805,6 @@ int ActionMultiAudio::vfunc1(Action* action, int mode) {
     return 0;
 }
 
-static inline bool HasSound(atn::AudioDevice* device, const char* name) {
-    int number = device->fn_80049B74(name) - 1;
-    return number != -1;
-}
-
 int ActionVoicePlay::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
@@ -621,7 +815,7 @@ int ActionVoicePlay::vfunc1(Action* action, int mode) {
             break;
         }
         atn::AudioDevice* device = atn::AudioDevice::GetInstance();
-        if (device != 0 && !HasSound(device, name->GetName().c_str())) {
+        if (device != 0 && !device->HasSound(name->GetName().c_str())) {
             break;
         }
         atn::Vector3 position = action->fn_805384D0(2);
@@ -1041,11 +1235,93 @@ int ActionCameraChange::vfunc1(Action* action, int mode) {
     return 0;
 }
 
+// Matrices for the types 1 to 12 of ActionColorMatrix.
+static atn::Vector4 sColorMatrices[12][4] = {
+    // unchanged
+    {atn::Vector4(1.0f, 0.0f, 0.0f, 0.0f), atn::Vector4(0.0f, 1.0f, 0.0f, 0.0f),
+     atn::Vector4(0.0f, 0.0f, 1.0f, 0.0f), atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    // grey
+    {atn::Vector4(0.299f, 0.299f, 0.299f, 0.0f), atn::Vector4(0.587f, 0.587f, 0.587f, 0.0f),
+     atn::Vector4(0.114f, 0.114f, 0.114f, 0.0f), atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    // sepia
+    {atn::Vector4(0.393f, 0.349f, 0.272f, 0.0f), atn::Vector4(0.769f, 0.686f, 0.534f, 0.0f),
+     atn::Vector4(0.189f, 0.168f, 0.131f, 0.0f), atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    // negative
+    {atn::Vector4(-1.0f, 0.0f, 0.0f, 0.0f), atn::Vector4(0.0f, -1.0f, 0.0f, 0.0f),
+     atn::Vector4(0.0f, 0.0f, -1.0f, 0.0f), atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    // darker
+    {atn::Vector4(1.0f, 0.0f, 0.0f, 0.0f), atn::Vector4(0.0f, 1.0f, 0.0f, 0.0f),
+     atn::Vector4(0.0f, 0.0f, 1.0f, 0.0f), atn::Vector4(-0.5f, -0.5f, -0.5f, 1.0f)},
+    {atn::Vector4(1.0f, 0.0f, 0.0f, 0.0f), atn::Vector4(0.0f, 1.0f, 0.0f, 0.0f),
+     atn::Vector4(0.0f, 0.0f, 1.0f, 0.0f), atn::Vector4(-0.2f, -0.2f, -0.2f, 1.0f)},
+    {atn::Vector4(1.0f, 0.0f, 0.0f, 0.0f), atn::Vector4(0.0f, 1.0f, 0.0f, 0.0f),
+     atn::Vector4(0.0f, 0.0f, 1.0f, 0.0f), atn::Vector4(0.2f, 0.2f, 0.2f, 1.0f)},
+    // brighter
+    {atn::Vector4(1.0f, 0.0f, 0.0f, 0.0f), atn::Vector4(0.0f, 1.0f, 0.0f, 0.0f),
+     atn::Vector4(0.0f, 0.0f, 1.0f, 0.0f), atn::Vector4(0.5f, 0.5f, 0.5f, 1.0f)},
+    // less contrast
+    {atn::Vector4(0.5f, 0.0f, 0.0f, 0.0f), atn::Vector4(0.0f, 0.5f, 0.0f, 0.0f),
+     atn::Vector4(0.0f, 0.0f, 0.5f, 0.0f), atn::Vector4(0.25f, 0.25f, 0.25f, 0.0f)},
+    {atn::Vector4(0.8f, 0.0f, 0.0f, 0.0f), atn::Vector4(0.0f, 0.8f, 0.0f, 0.0f),
+     atn::Vector4(0.0f, 0.0f, 0.8f, 0.0f), atn::Vector4(0.1f, 0.1f, 0.1f, 0.0f)},
+    {atn::Vector4(1.2f, 0.0f, 0.0f, 0.0f), atn::Vector4(0.0f, 1.2f, 0.0f, 0.0f),
+     atn::Vector4(0.0f, 0.0f, 1.2f, 0.0f), atn::Vector4(-0.1f, -0.1f, -0.1f, 0.0f)},
+    // more contrast
+    {atn::Vector4(2.0f, 0.0f, 0.0f, 0.0f), atn::Vector4(0.0f, 2.0f, 0.0f, 0.0f),
+     atn::Vector4(0.0f, 0.0f, 2.0f, 0.0f), atn::Vector4(-0.5f, -0.5f, -0.5f, 0.0f)},
+};
+
+void ActionColorMatrix::fn_80561B54(MapPartsArea::Area* area, void* param) {
+    area->mScene.GetColorMatrix() = *(const atn::RenderConfig::ColorMatrix*)param;
+}
+
+int ActionColorMatrix::vfunc0(Action* action) {
+    Sequence* sequence = action->fn_805381CC();
+    if (sequence == 0) {
+        return 0;
+    }
+    float rate = action->GetFadeRate(sequence->mUnk198, action->fn_802239F8(), action->fn_80223A00());
+    atn::RenderConfig::ColorMatrix param;
+    param.mEnabled = 1;
+    atn::RenderConfig::ColorMatrix last;
+    last.mEnabled = 1;
+    Manager* manager = Manager::s_Instance;
+    for (int i = 0; i < 4; i++) {
+        last.mRow[i] = manager->mColorMatrix.mRow[i];
+    }
+    int type = action->GetParamInt(0);
+    if (type == 0) {
+        for (int i = 0; i < 4; i++) {
+            float x = action->GetParamFloat(i * 3 + 1);
+            float y = action->GetParamFloat(i * 3 + 2);
+            float z = action->GetParamFloat(i * 3 + 3);
+            param.mRow[i] = atn::Vector4(x, y, z, 1.0f);
+        }
+    } else if (type == 1) {
+        Manager::s_Instance->fn_80484088(last, rate);
+        return 0;
+    } else {
+        for (int i = 0; i < 4; i++) {
+            param.mRow[i] = sColorMatrices[type - 1][i];
+        }
+    }
+    for (int i = 0; i < 4; i++) {
+        param.mRow[i].x = param.mRow[i].x * rate + last.mRow[i].x * (1.0f - rate);
+        param.mRow[i].y = param.mRow[i].y * rate + last.mRow[i].y * (1.0f - rate);
+        param.mRow[i].z = param.mRow[i].z * rate + last.mRow[i].z * (1.0f - rate);
+        param.mRow[i].w = param.mRow[i].w * rate + last.mRow[i].w * (1.0f - rate);
+    }
+    atn::RenderManager::instance_->fn_800C16B4()->GetColorMatrix() = param;
+    MapManager::instance_->fn_80491528(boost::bind(&ActionColorMatrix::fn_80561B54, this, _1, _2), &param);
+    return 0;
+}
+
 int ActionColorMatrix::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
         atn::RenderConfig::ColorMatrix param = *Manager::s_Instance->fn_80483F70();
         param.mEnabled = 1;
-        Manager::s_Instance->mColorMatrix = param;
+        Manager* manager = Manager::s_Instance;
+        manager->mColorMatrix = param;
     }
     return 0;
 }
@@ -1101,6 +1377,19 @@ int ActionLocatorHide::vfunc1(Action* action, int mode) {
         }
         break;
     }
+    }
+    return 0;
+}
+
+void ActionMapReflect::fn_805628BC(MapPartsArea::Area* area, const void* action) {
+    area->mScene.mReflect = ((const Action*)action)->GetParamInt(0);
+}
+
+int ActionMapReflect::vfunc1(Action* action, int mode) {
+    if (mode == MODE_START) {
+        atn::Scene* scene = atn::RenderManager::instance_->fn_800C16B4();
+        scene->mReflect = action->GetParamInt(0);
+        MapManager::instance_->fn_80491528(boost::bind(&ActionMapReflect::fn_805628BC, this, _1, _2), action);
     }
     return 0;
 }

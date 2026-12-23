@@ -269,12 +269,13 @@ public:
         }
     }
 
+    void SetUnk004C(atn::Vector3 center) { mUnk004C = center; }  // inlined in 0x8055E720
     bool IsMovieWaiting() const { return mUnk1F6C > 0.0f; }
     bool IsMultiAudioLoading() { return mUnk1F34 != 0 && mMultiAudio.fn_8004B0E4(); }
 
     atn::D2A_Task* mUnk0048;             // +0x0048: ui_aspect_event
     atn::Vector3 mUnk004C;               // +0x004C
-    int mUnk0058;                        // +0x0058
+    float mUnk0058;                      // +0x0058: radius of the sphere at mUnk004C (0x8055E720)
     float mAcceptAnimeScale;             // +0x005C: 5
     float mAcceptAnimeSpeed;             // +0x0060: 2
     std::vector<Sequence*> mSequences;   // +0x0064: inferred from the next member; pointers
@@ -324,8 +325,7 @@ public:
     float mUnk1E88;                      // +0x1E88: 0
     float mUnk1E8C;                      // +0x1E8C: 0
     int mDrawViewEventSphere;            // +0x1E90
-    atn::Vector3 mUnk1E94;               // +0x1E94: sphere that is drawn
-    float mUnk1EA0;                      // +0x1EA0: its radius
+    atn::Sphere mUnk1E94;                // +0x1E94: sphere that is drawn and that ActionCheck looks for
     int mUnk1EA4;                        // +0x1EA4: 0, shows mSeek and mSeekArrow
     int mUnk1EA8;                        // +0x1EA8: 0
     int mUnk1EAC;                        // +0x1EAC: 0, frames that they are shown

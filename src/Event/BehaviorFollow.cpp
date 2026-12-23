@@ -33,7 +33,7 @@ int BehaviorFollow::vfunc1(Action* action, int mode) {
             Vector3 vec = action->fn_805382C0(1);
             float velocity = action->GetParamFloat(5);
             CharaPointMove* pointMove = &actor->GetChara()->mAIData.mPointMove;
-            pointMove->fn_80128A30(vec, vec, 8, 0.0f);
+            pointMove->fn_80128A30(vec, vec, 0.0f, 8);
             pointMove->mUnk28 = velocity;
             pointMove->fn_801255C8();
             actor->mUnk18Bit29 = 0;
@@ -71,7 +71,7 @@ int BehaviorFollow::vfunc0(Action* action) {
         diff.y = vec.y - actorPos.y;
         diff.z = vec.z - actorPos.z;
         if (PSVECSquareMag((const Vec*)&diff) > dist * dist) {
-            pointMove->fn_80128A30(vec, vec, 8, 0.0f);
+            pointMove->fn_80128A30(vec, vec, 0.0f, 8);
             pointMove->mUnk28 = dist;
             pointMove->fn_801255C8();
             actor->mUnk18Bit29 = 0;

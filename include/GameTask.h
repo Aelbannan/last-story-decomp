@@ -2,6 +2,7 @@
 #ifndef GAMETASK_H
 #define GAMETASK_H
 
+#include "FinishCamera.h"
 #include "GameCamera.h"
 #include "GameSaveData.h"
 #include "GameSaveLoadCommon.h"
@@ -113,46 +114,6 @@ public:
         int mUnk30;       // +0x30
         int mUnk34;       // +0x34
         Unk38 mUnk38[8];  // +0x38
-    };
-
-    // Camera after the last hit of a battle, sizeof 0x3B8, constructor 0x80378474. The type name is unknown; its debug
-    // folder is "FinishCamera", which also names mLength, mTargetRatio, mOffsetY and mAngleOfView.
-    struct UnkD18 {
-        UnkD18();  // 0x80378474
-
-        int mUnk000;                      // +0x000, 1 while it runs (0x803786FC, 0x80378CCC)
-        int mUnk004;                      // +0x004
-        atn::Camera mCamera;              // +0x008
-        atn::MindowsScopePtr mMindows;    // +0x1FC
-        float mLength;                    // +0x200, 25
-        float mAngleOfView;               // +0x204
-        float mTargetRatio;               // +0x208, 0.5
-        float mOffsetY;                   // +0x20C, 12
-        CharaTask* mUnk210;               // +0x210 (0x8037328C)
-        int mUnk214;                      // +0x214
-        unsigned char mUnk218[0xE0];      // +0x218, unknown
-        int mUnk2F8;                      // +0x2F8
-        void SetUnk2FC(const atn::Vector3& position) { mUnk2FC = position; }
-        atn::Vector3 mUnk2FC;             // +0x2FC (0x803731C4)
-        atn::Vector3 mUnk308;             // +0x308
-        atn::Vector3 mUnk314;             // +0x314
-        unsigned char mUnk320[0x30];      // +0x320, unknown
-        int mUnk350;                      // +0x350, frames that are left (0x80373DC8)
-        int mUnk354;                      // +0x354
-        int mUnk358;                      // +0x358 (0x80373198)
-        int mUnk35C;                      // +0x35C
-        int mUnk360;                      // +0x360
-        int mUnk364;                      // +0x364
-        GameCamera* mUnk368;              // +0x368, set by the constructor of GameTask (0x80366148)
-        unsigned char mUnk36C[0x28];      // +0x36C, unknown; passed to 0x80392C94
-        int mUnk394;                      // +0x394, 1 (0x80373288)
-        unsigned char mUnk398[8];         // +0x398, unknown
-        float mUnk3A0;                    // +0x3A0 (0x80373C10)
-        int mUnk3A4;                      // +0x3A4
-        int mUnk3A8;                      // +0x3A8
-        float mUnk3AC;                    // +0x3AC
-        float mUnk3B0;                    // +0x3B0
-        int mUnk3B4;                      // +0x3B4
     };
 
     // The next scene while it is loading, sizeof 0x50. Named in LastWorld_tools.rso; the member names are descriptive.
@@ -329,7 +290,7 @@ public:
 
     Option mOption;                         // +0x0048
     GameCamera mCamera;                     // +0x006C
-    UnkD18 mUnkD18;                         // +0x0D18
+    FinishCamera mUnkD18;                   // +0x0D18
     int mSceneNo;                           // +0x10D0, chapter number; may only grow (0x80366190)
     const ChapterTable* mChapter;           // +0x10D4, entry found by area and map (0x802085E0)
     GameScene* mUnk10D8;                      // +0x10D8, current scene

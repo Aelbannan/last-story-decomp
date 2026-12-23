@@ -133,10 +133,26 @@ public:
     }
     int GetParamInt(int index) { return GetParam(index)->mInt; }
     float GetParamFloat(int index) { return GetParam(index)->mFloat; }
+    // The same for a const action (0x8055BB0C).
+    const Param* GetParam(int index) const { return HasParam(index) ? &mParams[index] : 0; }
+    int GetParamInt(int index) const { return GetParam(index)->mInt; }
+    float GetParamFloat(int index) const { return GetParam(index)->mFloat; }
     void SetParam(int index, int type, float value) {
         Param* param = GetParam(index);
         param->mType = type;
         param->mFloat = value;
+    }
+    // Rate of the fades at a frame, 0 to 1. Inlined in 0x80561BD4 and 0x8055D0BC; the name is descriptive.
+    float GetFadeRate(float frame, int start, int end) const {
+        if (start <= frame && frame <= start + mFadeIn) {
+            frame -= start;
+            return frame <= 0.0f ? 0.0f : frame / mFadeIn;
+        }
+        if (end - mFadeOut <= frame && frame <= end) {
+            frame -= end - mFadeOut;
+            return frame <= 0.0f ? 1.0f : 1.0f - frame / mFadeOut;
+        }
+        return 1.0f;
     }
     int fn_8000D3A4() const { return mEndFrame - mStartFrame; }
     int fn_802239F8() const { return mStartFrame; }  // weak at 0x802239F8

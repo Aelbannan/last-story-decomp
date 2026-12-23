@@ -14,6 +14,9 @@ public:
     virtual void release();
     virtual int check() const;
 
+    // Inlined in 0x8055D818; the name is descriptive.
+    atn::XSCAObject* GetXsca() const { return mCamera != 0 ? mCamera->GetXsca() : 0; }
+
 private:
     atn::LH_Xsca* mCamera;  // vtable 0x80790000
 };
