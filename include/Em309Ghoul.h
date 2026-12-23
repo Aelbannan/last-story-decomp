@@ -2,13 +2,20 @@
 #ifndef EM309GHOUL_H
 #define EM309GHOUL_H
 
+#include "BattleTask.h"
 #include "EnemyTask.h"
 #include "atn/EffFile.h"
 #include "atn/EfpFile.h"
 #include "atn/LH_Xsca.h"
 #include "atn/MindowsScopePtr.h"
+#include "GameScene.h"
 #include "atn/SoundHandle.h"
+#include "atn/Vector2.h"
 #include "atn/Vector3.h"
+
+class GimmickCommon;
+class PlayerTask;
+struct CharaParam;
 
 namespace gs {
 struct NpcSetPoint;
@@ -18,14 +25,6 @@ struct NpcSetPoint;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em309Ghoul : public EnemyTask {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk150C;
-    struct Unk1510;
-    struct Unk1514;
-    struct Unk1518;
-    struct Unk1600;
-    struct Unk1614;
-
     Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em309Ghoul();                                // slot 0  0x802FCF50
@@ -39,9 +38,30 @@ public:
     virtual void InitDamageSphere();                      // slot 18 0x802FE630
     virtual void UpdateDamageSphere();                    // slot 19 0x802FF2E4
     virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x802FF4B4
-    virtual void vfunc57();                               // slot 57 0x803012AC
+    virtual void vfunc57();                               // slot 57 0x803012AC, the scene of the death
 
-    unsigned char mUnk14B0[0x24];   // +0x14B0, unknown
+    void fn_802FF6C4();  // chooses the target and the hate of the players
+    void fn_802FF800();  // moves in the control modes 3, 6 and 7
+    void fn_802FFFF8();  // chooses the next move or attack
+    void fn_80300654();  // starts mActionMode 1
+    void fn_8030073C();  // starts mActionMode 6
+    void fn_803009F4();  // starts mActionMode 9
+    void fn_80300AD8();  // starts mActionMode 10
+    void fn_80300DF4();  // starts mActionMode 11
+    void fn_803010BC();  // starts mActionMode 12
+    void fn_80301200();  // starts mActionMode 13
+    void fn_80301DDC();  // mActionMode 6
+    void fn_803026F0();  // mActionMode 8
+    void fn_80302B84();  // mActionMode 9
+    void fn_80302F94();  // mActionMode 10
+    void fn_803041C8();  // mActionMode 11
+    void fn_80304718();  // mActionMode 12
+    bool fn_80304B40();  // is one of the two walls between this and the first player
+    void fn_80304FC0();  // three rows of explosions
+    void fn_803057A8();  // debug menu
+
+    unsigned char mUnk14B0[0x14];   // +0x14B0, unknown
+    int mUnk14C4[2][2];             // +0x14C4, 0x802FCD8C, numbers of the points of mUnk1638
     int mUnk14D4;                   // +0x14D4, 0x802FCE3C
     int mUnk14D8;                   // +0x14D8, 0x802FCE48
     int mUnk14DC;                   // +0x14DC, 0x802FCE54
@@ -53,13 +73,9 @@ public:
     int mUnk14F4;                   // +0x14F4, 0x802FC894
     int mUnk14F8;                   // +0x14F8, 0x802FC898
     float mUnk14FC;                 // +0x14FC, 0x802FC89C
-    int mUnk1500;                   // +0x1500, 0x802FCBC4
-    int mUnk1504;                   // +0x1504, 0x802FCBEC
-    int mUnk1508;                   // +0x1508, 0x802FCC14
-    Unk150C* mUnk150C;              // +0x150C, 0x802FCC84
-    Unk1510* mUnk1510;              // +0x1510, 0x8030023C
-    Unk1514* mUnk1514;              // +0x1514, 0x80300264
-    Unk1518* mUnk1518;              // +0x1518, 0x802FD298
+    int mUnk1500[3];                // +0x1500, numbers of the points "base1=" to "base3=" (0x802FCBC4)
+    const GameScene::Point* mUnk150C[3];  // +0x150C, their points (0x802FCC84)
+    const GameScene::Point* mUnk1518;     // +0x1518, one of mUnk150C (0x802FD298)
     int mUnk151C;                   // +0x151C, 0x802FC8A0
     int mUnk1520;                   // +0x1520, 0x802FC8A4
     int mUnk1524;                   // +0x1524, 0x802FF708
@@ -89,22 +105,22 @@ public:
     int mUnk15EC;                   // +0x15EC, 0x802FC940
     int mUnk15F0;                   // +0x15F0, 0x802FC944
     atn::Vector3 mUnk15F4;          // +0x15F4, 0x80303CD8
-    Unk1600* mUnk1600;              // +0x1600, 0x802FCCF8
-    int mUnk1604;                   // +0x1604, 0x802FCEB8
+    const GameScene::Point* mUnk1600;  // +0x1600, point 901 (0x802FCCF8)
+    const GameScene::Point* mUnk1604;  // +0x1604, point 1104 (0x802FCEB8)
     atn::Vector3 mUnk1608;          // +0x1608, 0x802FCD50
-    Unk1614* mUnk1614;              // +0x1614, 0x802FD2C0
+    GimmickCommon* mUnk1614;        // +0x1614, gimmick 2058 (0x802FD2C0)
     atn::Vector3 mUnk1618;          // +0x1618, 0x80303CC0
     int mUnk1624;                   // +0x1624, 0x802FC948
     int mUnk1628;                   // +0x1628, 0x802FC94C
     unsigned char mUnk162C[0xC];    // +0x162C, unknown
-    float mUnk1638[2][4];           // +0x1638, read with stride 0x10 at 0x80304C10; the first dimension runs up to the next known member
-    int mUnk1658;                   // +0x1658, 0x80304CC4
+    atn::Vector2 mUnk1638[2][2];    // +0x1638, x and z of the ends of two walls (0x802FCDF8, 0x80304C10)
+    PlayerTask* mUnk1658;           // +0x1658, 0x80304CC4
     unsigned char mUnk165C[0xC];    // +0x165C, unknown
     bool mUnk1668;                  // +0x1668, 0x802FC950
     bool mUnk1669;                  // +0x1669, 0x802FC954
     bool mUnk166A;                  // +0x166A, 0x802FC958
-    int mUnk166C;                   // +0x166C, 0x802FCECC
-    int mUnk1670;                   // +0x1670, 0x802FCEE0
+    const CharaParam* mUnk166C;     // +0x166C, "em_dg010Boss" (0x802FCECC)
+    const CharaParam* mUnk1670;     // +0x1670, "em_dg010Boss_B" (0x802FCEE0)
     atn::LH_Xsca mUnk1674[2];       // +0x1674, array built at 0x802FC95C
     bool mUnk1684;                  // +0x1684, 0x802FE51C
     float mUnk1688;                 // +0x1688, 0x802FE528

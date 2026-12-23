@@ -143,7 +143,7 @@ bool Em101ElderZesyaSecond::Query() {
         mStatus.mUnk18 |= 0x21C;
         mStatus.mUnk18 |= 0x80C000;
         mStatus.mUnk18 |= 0x3000000;
-        atn::ColliShape shape;
+        atn::Sphere shape;
         shape.mCenter = atn::Vector3(0.0f, -10000.0f, 0.0f);
         shape.mRadius = 20.0f;
         mUnk1580.SetShape(shape);
@@ -290,7 +290,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
             }
         }
     }
-    atn::ColliShape shape;
+    atn::Sphere shape;
     shape.mRadius = 20.0f;
     if (mUnk1554 != 0) {
         shape.mCenter = mModel.GetNodeMatrix("spine")->GetTranslation();

@@ -107,7 +107,7 @@ void Em006DarkMaster::Draw() {
     fn_80149A30();
 }
 
-bool Em006DarkMaster::vfunc65(AttackInfo& info) {
+int Em006DarkMaster::vfunc65(AttackInfo& info) {
     if (mActionMode == 9 && info.mAttacker != 0 && db::GetPlayerTypeFromCharaId(info.mAttacker->mCharaId) == 0) {
         return true;
     }

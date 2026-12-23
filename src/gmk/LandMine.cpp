@@ -68,7 +68,7 @@ void LandMine::Slot8() {
     mRotation.Set(0.0f, mPoint->mRotationY, 0.0f);
     mTriggerRadius = mPoint->mFloatParams[0];
     mSkillId = mPoint->mIntParams[1];
-    atn::ColliShape shape;
+    atn::Sphere shape;
     shape.mCenter = mPosition;
     shape.mRadius = mColliRadius;
     mColli.SetShape(shape);

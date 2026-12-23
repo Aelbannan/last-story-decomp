@@ -38,7 +38,7 @@ public:
     virtual void SetActionMode(int mode);                 // slot 62 0x802A46E0
     virtual void vfunc63();                               // slot 63 0x802A46E4
     virtual void vfunc64();                               // slot 64 0x802A49C4
-    virtual bool vfunc65(AttackInfo& info);               // slot 65 0x8029DECC
+    virtual int vfunc65(AttackInfo& info);               // slot 65 0x8029DECC
     virtual void GetSyncState(SyncState* state);          // slot 66 0x802A4454
     virtual void SetSyncState(const SyncState* state);    // slot 67 0x802A4478
     virtual void vfunc69();                               // slot 69 0x8029E0B4, new

@@ -30,7 +30,7 @@ struct Segment {
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-int fn_80051B70(const Segment* segment, const atn::ColliShape* sphere);  // do they touch
+int fn_80051B70(const Segment* segment, const atn::Sphere* sphere);  // do they touch
 void fn_80126214(CharaPointMove* pointMove);
 void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float distance, float speed);
 void fn_8015C3A8(CharaTask* chara, CharaTask* enemy);
@@ -191,7 +191,7 @@ void Em202MothersSpider::LoopExecute() {
                             start.y = 0.0f;
                             end.y = 0.0f;
                             position.y = 0.0f;
-                            atn::ColliShape sphere;
+                            atn::Sphere sphere;
                             segment.mStart = start;
                             segment.mEnd = end;
                             sphere.mCenter = position;

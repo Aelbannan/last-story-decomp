@@ -23,7 +23,13 @@ public:
         return *this;
     }
 
+    void Set(float x_, float y_) {
+        x = x_;
+        y = y_;
+    }
+
     Vector2 operator+(const Vector2& other) const { return Vector2(x + other.x, y + other.y); }
+    Vector2 operator-(const Vector2& other) const { return Vector2(x - other.x, y - other.y); }
 
     float x;  // +0x00
     float y;  // +0x04

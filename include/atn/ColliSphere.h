@@ -21,13 +21,13 @@ public:
         mShape.mCenter = center;
         mShape.mRadius = radius;
     }
-    void SetShape(const ColliShape& shape) { mShape = shape; }
-    const ColliShape& GetShape() const { return mShape; }
+    void SetShape(const Sphere& shape) { mShape = shape; }
+    const Sphere& GetShape() const { return mShape; }
     const Vector3& GetCenter() const { return mShape.mCenter; }
     float GetRadius() const { return mShape.mRadius; }  // 0x805A5150
 
 private:
-    ColliShape mShape;  // +0x3C
+    Sphere mShape;  // +0x3C
 };
 
 }  // namespace atn

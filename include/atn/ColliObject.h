@@ -34,7 +34,7 @@ private:
     LH_ColliObject mHandle;   // +0x3C
     ColliObjectData* mData44; // +0x44
     Matrix3x4 mMatrix;  // +0x48
-    ColliShape mBound;    // +0x78
+    Sphere mBound;    // +0x78
 };
 }  // namespace atn
 #endif  // ATN_COLLIOBJECT_H

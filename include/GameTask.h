@@ -241,6 +241,7 @@ public:
     // Inline; large functions call the weak copies at 0x80121F00 and 0x8013C504. The names are descriptive.
     static GameTask* GetInstance() { return instance_; }
     GameScene* GetScene() { return mUnk10D8; }
+    GameCamera& GetCamera() { return mCamera; }  // 0x80122550
 
     void fn_80370B78(int color, int a, int b, float c);  // starts a fade
 

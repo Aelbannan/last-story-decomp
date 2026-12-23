@@ -12,9 +12,9 @@
 extern "C" {
 extern float lbl_80880960;  // 0.0f
 extern float lbl_80880964;  // 1.0f
-int fn_800523A0(atn::ColliEntry* entry, atn::ColliQuery* query, atn::ColliShape* shape);
-int fn_8005361C(atn::ColliEntry* entry, atn::ColliQuery* query, atn::ColliShape* shape);
-int fn_800551BC(atn::ColliEntry* entry, atn::ColliQuery* query, atn::ColliShape* shape);
+int fn_800523A0(atn::ColliEntry* entry, atn::ColliQuery* query, atn::Sphere* shape);
+int fn_8005361C(atn::ColliEntry* entry, atn::ColliQuery* query, atn::Sphere* shape);
+int fn_800551BC(atn::ColliEntry* entry, atn::ColliQuery* query, atn::Sphere* shape);
 int fn_8005256C(atn::ColliEntry* entry, atn::ColliQuery* query, atn::ColliCapsuleShape* shape);
 int fn_80051CD8(atn::ColliQuery* query, atn::ColliBoxBound* bound);
 int fn_80051E90(atn::ColliQuery* query, atn::ColliBoxBound* bound);
@@ -22,9 +22,9 @@ int fn_800520F0(atn::ColliQuery* query, atn::ColliBoxBound* bound);
 int fn_80053254(atn::ColliEntry* entry, atn::ColliQuery* query, atn::ColliBoxPart* part);
 int fn_80054038(atn::ColliEntry* entry, atn::ColliQuery* query, atn::ColliBoxPart* part);
 int fn_8005691C(atn::ColliEntry* entry, atn::ColliQuery* query, atn::ColliBoxPart* part);
-int fn_80051A88(atn::ColliQuery* query, atn::ColliShape* bound);
-int fn_80051B70(atn::ColliQuery* query, atn::ColliShape* bound);
-int fn_80051C10(atn::ColliQuery* query, atn::ColliShape* bound);
+int fn_80051A88(atn::ColliQuery* query, atn::Sphere* bound);
+int fn_80051B70(atn::ColliQuery* query, atn::Sphere* bound);
+int fn_80051C10(atn::ColliQuery* query, atn::Sphere* bound);
 int fn_80059B5C(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::ColliObjectData* data,
                 atn::Matrix3x4* matrix, unsigned int mask, unsigned int arg4);
 int fn_8005A084(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::ColliObjectData* data,
@@ -34,7 +34,7 @@ int fn_8005A5AC(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::
 int fn_8005AAD4(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::ColliTreeData* data);
 int fn_8005AD74(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::ColliTreeData* data);
 int fn_8005B05C(atn::ColliEntry* entry, int count, atn::ColliQuery* query, atn::ColliTreeData* data);
-void fn_80063D3C(atn::DrawHelper* helper, atn::ColliShape* shape, unsigned int color,
+void fn_80063D3C(atn::DrawHelper* helper, atn::Sphere* shape, unsigned int color,
                  float radius, float zero, atn::ColliBase* owner);
 void fn_8006471C(atn::DrawHelper* helper, const atn::Vector3* start, const atn::Vector3* end,
                  unsigned int color, float radius, float zero);

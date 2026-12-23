@@ -33,12 +33,11 @@ void fn_8004D124(atn::ColliList* list);  // collects the active objects again
 // Finds what a sphere hits first on its way along a direction; result is the place.
 int fn_8004D314(atn::ColliList* list, atn::Vector3* result, const atn::Vector3* start, const atn::Vector3* direction,
                 float radius, unsigned int mask, const atn::ColliBase* ignore, int flag);
-int fn_80051A88(const atn::ColliShape* a, const atn::ColliShape* b);  // do two spheres touch
+int fn_80051A88(const atn::Sphere* a, const atn::Sphere* b);  // do two spheres touch
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* position, unsigned int color, float size, float arg4);
 void fn_800638B0(atn::DrawHelper* helper, const atn::Vector3* start, const atn::Vector3* end, unsigned int color,
                  float arg4, float arg5);
 void fn_801588A0(CharaTask* chara, const db::Skill* skill, const atn::Vector3* position);  // starts a wall slash
-atn::ColliShape fn_80176548(const CharaTask* chara, const atn::Vector3* position);  // collision sphere at a position
 void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
 }
 
@@ -233,7 +232,7 @@ void Em204BigMulue::Draw() {
     fn_80149A30();
 }
 
-bool Em204BigMulue::vfunc65(AttackInfo& info) {
+int Em204BigMulue::vfunc65(AttackInfo& info) {
     info.mUnk10 = lbl_807C7030;
     info.mUnk50 |= 0x10;
     if (mActionMode == 12 && mCollisionOnOff == 0) {
@@ -338,9 +337,9 @@ void Em204BigMulue::fn_802AE954() {
             continue;
         }
         bool hit = false;
-        atn::ColliShape shape = colli->GetShape();
+        atn::Sphere shape = colli->GetShape();
         for (int i = 0; i < mDamageColli.size(); i++) {
-            atn::ColliShape sphere;
+            atn::Sphere sphere;
             sphere.mCenter = mDamageSpheres[i].mPosition;
             sphere.mRadius = mDamageSpheres[i].mRadius;
             if (fn_80051A88(&shape, &sphere)) {
@@ -882,7 +881,7 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* offset) {
     atn::Vector3 points[4];
     int i;
     for (i = 0; i < 4; i++) {
-        atn::ColliShape shape = fn_80176548(this, &mPosition);
+        atn::Sphere shape = fn_80176548(mPosition);
         shape.mCenter += mRotation * shape.mRadius;
         shape.mRadius *= 0.5f;
         float angle = atn::NormalizeAngle(0.5f * ((float)M_PI * i) + mRotation.y);

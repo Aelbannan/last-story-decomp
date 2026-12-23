@@ -53,7 +53,7 @@ public:
     virtual void SetActionMode(int mode);                 // slot 62 0x802AEB08
     virtual void vfunc63();                               // slot 63 0x802AF264
     virtual void vfunc64();                               // slot 64 0x802AF7D8
-    virtual bool vfunc65(AttackInfo& info);               // slot 65 0x802ADE58
+    virtual int vfunc65(AttackInfo& info);               // slot 65 0x802ADE58
 
     // Methods, by address. Real names are not known.
     void fn_802AC8E8(const char* text, unsigned int size);  // reads the text file

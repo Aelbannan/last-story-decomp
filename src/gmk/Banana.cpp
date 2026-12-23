@@ -69,7 +69,7 @@ void Banana::LoopExecute() {
     if (mState == 1 || mPoint->mUnk7C == 0) {
         return;
     }
-    atn::Vector3 diff = atn::RenderManager::instance_->mUnk10C - mPosition;
+    atn::Vector3 diff = atn::RenderManager::instance_->mCamera.mPosition - mPosition;
     if (diff.GetSquareLength() > 250000.0f && mState == 2) {
         return;
     }

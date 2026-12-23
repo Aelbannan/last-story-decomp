@@ -98,6 +98,8 @@ private:
 // Vtable 0x8077EAB0.
 class ControlThrustForGhoul : public ControlBase {
 public:
+    // Moves the owner against a node of the target; the name of the node is not used.
+    ControlThrustForGhoul(CharaTask* owner, CharaTask* target, const char* node);  // 0x801957F0
     virtual ~ControlThrustForGhoul();  // slot 0, 0x801A0568
     virtual int VFunc01();  // slot 1, 0x80195AD0
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801963F4

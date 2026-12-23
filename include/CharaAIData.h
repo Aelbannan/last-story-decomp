@@ -44,9 +44,7 @@ public:
     int mUnkE8;                  // +0xE8
     int mUnkEC;                  // +0xEC
     int mUnkF0[2];               // +0xF0, zeroed as one 8-byte block; element type unknown
-    float mUnkF8;                // +0xF8
-    float mUnkFC;                // +0xFC
-    float mUnk100;               // +0x100
+    atn::Vector3 mUnkF8;         // +0xF8, a position (0x8030F864)
     int mUnk104;                 // +0x104, never written by the constructor; type unknown
     float mUnk108;               // +0x108
     int mUnk10C;                 // +0x10C

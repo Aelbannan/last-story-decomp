@@ -2,6 +2,7 @@
 #ifndef ATN_RENDERMANAGER_H
 #define ATN_RENDERMANAGER_H
 
+#include "atn/Camera.h"
 #include "atn/Matrix3x4.h"
 #include "atn/Vector3.h"
 
@@ -18,15 +19,14 @@ public:
     void AddRender(IRender* render, int layer, float depth);  // 0x800BDB58
     Vector3 GetScreenPosition(const Vector3& position) const;  // 0x800BFAC8
 
+    void SetCamera(const Camera& camera) { mCamera = camera; }  // inlined at 0x80301B58; the name is descriptive
+
     static RenderManager* instance_;  // 0x8087EFB4
 
-    unsigned char mUnk000[0x10C];  // +0x000: unknown
-    Vector3 mUnk10C;               // +0x10C, camera position
-    Vector3 mUnk118;               // +0x118: mUnk118 - mUnk10C is the view direction (0x801829B4)
-    unsigned char mUnk124[0x38];   // +0x124: unknown
-    Matrix3x4 mPosMtx;             // +0x15C: passed to GXLoadPosMtxImm
-    unsigned char mUnk18C[0x78];   // +0x18C: unknown
-    unsigned char mUnk204[0xF4];   // +0x204: starts with the frustum tested by 0x8004FF58
+    unsigned char mUnk000[0x104];  // +0x000: unknown
+    // +0x104, copied member by member at 0x80301B58; the camera that is drawn. Its view matrix (+0x15C) is passed to
+    // GXLoadPosMtxImm, its frustum (+0x204) is tested by 0x8004FF58.
+    Camera mCamera;
     int mKind;                     // +0x2F8: index of the layer being drawn
     Scene* mScene;                 // +0x2FC: scene used when the model has none
     unsigned char mUnk300[0x654];  // +0x300: unknown

@@ -40,7 +40,7 @@ void fn_8017B434(CharaTask* chara);
 void fn_8017BC4C(CharaTask* chara);
 int fn_8006A004(const Event::String* string, const char* text, unsigned int position, unsigned int count);  // find
 Event::String fn_80069BF4(const Event::String* string, unsigned int position, unsigned int count);          // substr
-bool fn_80051B70(const ColliLine* line, const atn::ColliShape* sphere);
+bool fn_80051B70(const ColliLine* line, const atn::Sphere* sphere);
 bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
 void fn_803E3050(GameUI* ui, atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& size, float distance);
 void fn_803E6ADC(GameUI* ui, const atn::Vector3& a, const atn::Vector3& b);
@@ -105,7 +105,7 @@ bool SpecialEnemyBase::vfunc60() {
     return result;
 }
 
-bool SpecialEnemyBase::vfunc65(AttackInfo& info) {
+int SpecialEnemyBase::vfunc65(AttackInfo& info) {
     if (mUnk14CC_20) {
         return false;
     }
@@ -239,7 +239,7 @@ void SpecialEnemyBase::fn_805A4984(EventFlag& flag, atn::CsvBase<char, ',', '\r'
     flag.mUnk04 = atoi(csv.GetNextCell());
 }
 
-int SpecialEnemyBase::fn_805A49E8(const EventFlag& flag) {
+int SpecialEnemyBase::fn_805A49E8(const EventFlag& flag) const {
     if (GameTask::instance_ != 0) {
         if (flag.mUnk00 == 0) {
             return GameTask::instance_->GetLocalFlag(flag.mUnk04);
@@ -278,10 +278,10 @@ bool SpecialEnemyBase::fn_805A4A58(const TargetPoint& point) {
         line.mEnd.fn_800F7FF0();
         line.mEnd *= 800.0f;
         line.mEnd += line.mStart;
-        atn::ColliShape target;
+        atn::Sphere target;
         target.mCenter = atn::GetTranslation(*point.mMatrix) + point.mOffset;
         target.mRadius = point.mRadius;
-        atn::ColliShape sphere = target;
+        atn::Sphere sphere = target;
         float distance = GetDistance(sphere.mCenter, game->mCamera.mCamera.GetPosition());
         atn::Vector3 corner0(-target.mRadius, -target.mRadius, 0.0f);
         atn::Vector3 corner1(target.mRadius, target.mRadius, 0.0f);

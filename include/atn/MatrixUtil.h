@@ -14,6 +14,8 @@
 extern "C" void PSMTX44MultVec(const Mtx44 mtx, const Vec* src, Vec* dst);
 
 // Math helpers that the game inlines everywhere. None of the names is recovered.
+inline float atan2f(float y, float x) { return (float)atan2(y, x); }  // stands in for the math.h function
+
 namespace atn {
 
 inline float Vector3::fn_8000D3A4() const {
@@ -39,6 +41,12 @@ inline void Vector3::fn_80011410(const Matrix3x4& matrix) {
 inline Matrix3x4 RotMatrix(char axis, float angle) {
     Matrix3x4 result;
     PSMTXRotRad(result.m, axis, angle);
+    return result;
+}
+
+inline Matrix3x4 RotMatrix(const Vector3& axis, float angle) {
+    Matrix3x4 result;
+    PSMTXRotAxisRad(result.m, (const Vec*)&axis, angle);
     return result;
 }
 
@@ -107,18 +115,13 @@ inline Matrix4x4 ToMatrix4x4(const Matrix3x4& matrix) {
     return result;
 }
 
-// Takes floats: at 0x8025F07C the argument is rounded once for this call and the fabs before it.
-inline float Atan2(float y, float x) {
-    return atan2(y, x);
-}
-
 // Turns a direction into the rotation around x and y that points along it.
 inline void DirectionToRotation(Vector3& v) {
     Vector3 rotation;
     if ((float)__fabs(v.z) < FLT_EPSILON) {
         rotation.y = v.x > 0.0f ? M_PI / 2 : -M_PI / 2;
     } else {
-        rotation.y = Atan2(v.x, v.z);
+        rotation.y = atan2f(v.x, v.z);
     }
     Matrix4x4 matrix = ToMatrix4x4(RotMatrix('y', -rotation.y));
     Vector3 direction = v;
@@ -126,7 +129,7 @@ inline void DirectionToRotation(Vector3& v) {
     if ((float)__fabs(direction.z) < FLT_EPSILON) {
         rotation.x = -(direction.y > 0.0f ? M_PI / 2 : -M_PI / 2);
     } else {
-        rotation.x = -Atan2(direction.y, direction.z);
+        rotation.x = -atan2f(direction.y, direction.z);
     }
     rotation.z = 0.0f;
     v = rotation;
@@ -187,6 +190,22 @@ inline float NormalizeDegree(float angle) {
     }
     return result;
 }
+
+inline float fn_80011220(float value) {  // 0x80011220: absolute value
+    return __fabs(value);
+}
+
+inline float fn_80013404(float value) {  // 0x80013404: the same body as fn_80011220
+    return __fabs(value);
+}
+
+namespace math {
+
+inline float DegreeToRadian(float degree) {  // 0x801125F8
+    return (float)M_PI / 180.0f * degree;
+}
+
+}  // namespace math
 
 // Brings an angle into -pi..pi. Inlined in 0x80196548, also out of line at 0x800133B0.
 inline float NormalizeAngle(float angle) {

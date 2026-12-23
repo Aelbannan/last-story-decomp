@@ -40,7 +40,6 @@ void fn_801092C8(BattleTask* battle, int message, int a, int amount, int b);  //
 void fn_8012D8B8(CharaStatus* status);
 float fn_8012DB04(const CharaStatus* status);  // factor of the speed
 void fn_8012DD70(CharaStatus* status);
-void fn_80140588(CharaTask* chara, const atn::Vector3& rotation, float distance, float speed);
 // Starts chr::ControlCaught.
 void fn_801595BC(CharaTask* chara, const atn::Matrix3x4* point, int a, int motionNo, int b);
 void fn_8015AC48(CharaTask* chara, int a);         // starts chr::ControlRelease
@@ -259,7 +258,7 @@ void Em314Ivy::Draw() {
     }
 }
 
-bool Em314Ivy::vfunc65(AttackInfo& info) {
+int Em314Ivy::vfunc65(AttackInfo& info) {
     if (mActionMode == 7 || mActionMode == 8 || mActionMode == 10) {
         return false;
     }
@@ -589,7 +588,7 @@ void Em314Ivy::vfunc64() {
         return;
     }
     if (enable && mUnkFC0 != 0) {
-        fn_80140588(this, rotation, distance, mMoveSpeed * speed);
+        fn_80140588(distance, rotation, mMoveSpeed * speed);
     } else {
         fn_8013CB68(distance, rotation, mMoveSpeed * speed, 0);
     }
@@ -703,12 +702,7 @@ void Em314Ivy::fn_803132D0() {
 void Em314Ivy::SetMindows(atn::MindowsFolder* folder) {
     char name[0x100];
     sprintf(name, "Em314 Ivy[%d]\0", mUnk58);
-    if (mMindowsFolder == 0 && folder != 0 && atn::Mindows::instance_ != 0) {
-        mMindowsFolder = folder->AddFolder(name);
-        folder = mMindowsFolder;
-    } else {
-        folder = 0;
-    }
+    folder = mMindowsFolder.CreateFolder(folder, name);
     fn_805A5224(folder);
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
 }

@@ -131,7 +131,7 @@ public:
     virtual void SetActionMode(int mode) = 0;            // slot 62, new
     virtual void vfunc63() = 0;                          // slot 63, new
     virtual void vfunc64() = 0;                          // slot 64, new
-    virtual bool vfunc65(AttackInfo& info);              // slot 65 0x805A3FCC, new
+    virtual int vfunc65(AttackInfo& info);              // slot 65 0x805A3FCC, new
     virtual void GetSyncState(SyncState* state);         // slot 66 0x805A4F5C, new
     virtual void SetSyncState(const SyncState* state);   // slot 67 0x805A4F70, new
     virtual void vfunc68(AttackInfo& info);              // slot 68 0x805A4F84, new
@@ -148,7 +148,7 @@ public:
     // rotation of the direction around y.
     int fn_805A45FC(float distance, float angle, float rotation);
     void fn_805A4984(EventFlag& flag, atn::CsvBase<char, ',', '\r', '"'>& csv);
-    int fn_805A49E8(const EventFlag& flag);
+    int fn_805A49E8(const EventFlag& flag) const;
     void fn_805A4A20(const EventFlag& flag, int value);
     // Shows the mark of the point on the screen. Returns true, with a sound, while the camera points at it.
     bool fn_805A4A58(const TargetPoint& point);

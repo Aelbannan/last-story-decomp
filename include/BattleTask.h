@@ -56,6 +56,7 @@ public:
         HateStruct();   // 0x80108090
         ~HateStruct();  // 0x80108150
         void Reset();   // 0x801081D8, descriptive name
+        int fn_80108378(const CharaTask* chara);  // index of a character, -1 if there is none
         void fn_801083D8(int index);
 
         CharaTask* mChara;             // +0x000
@@ -165,6 +166,8 @@ public:
 
     static BattleTask* SetTask(atn::Task* parent);  // 0x800F13BC, creates and returns instance_
 
+    static BattleTask* GetInstance() { return instance_; }  // 0x8013A194, descriptive name
+
     int GetHitId();  // 0x800F8548
     void fn_80108F38(const atn::Vector3& position, int condition);  // shows the text of a condition
     // Fires db::Skill::mUnk48 bullets, homing ones if homing is set. Returns 0 only without a skill.
@@ -172,6 +175,9 @@ public:
               const HomingParam* homing, unsigned int flags, int arg7, float arg8, float arg9);  // 0x800F8574
     int Attack(AttackResult* result, int arg2, CharaTask* attacker, const db::Skill* skill, int arg5, float arg6,
                int arg7, int arg8);  // 0x800F8C6C
+    int Attack(CharaTask* attacker, const db::Skill* skill, int hitId, float arg6, int arg7, int arg8) {  // 0x802F0964
+        return Attack(0, 0, attacker, skill, hitId, arg6, arg7, arg8);
+    }
     void Explode(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position,
                  const atn::Vector3& rotation, float radius, int arg6, int arg7, int arg8, int arg9,
                  float arg10);  // 0x800FAB80
@@ -229,7 +235,6 @@ public:
     }
     void fn_80371664() { mUnkCBAC = 0; }  // 0x80371664, emitted in GameTask.cpp
 
-    static BattleTask* GetInstance() { return instance_; }  // 0x8013A194
 
     static BattleTask* instance_;  // 0x8087F048
 

@@ -31,7 +31,7 @@ public:
     virtual void SetActionMode(int mode);                 // slot 62 0x80311364
     virtual void vfunc63();                               // slot 63 0x80311BB8
     virtual void vfunc64();                               // slot 64 0x803123D0
-    virtual bool vfunc65(AttackInfo& info);               // slot 65 0x80311130
+    virtual int vfunc65(AttackInfo& info);               // slot 65 0x80311130
 
     void fn_80310C64(const char* data, unsigned int size);  // reads the parameter file
     void fn_80312EF8();                                     // finds the nearest player while it hides

@@ -140,7 +140,7 @@ void Em205Ogre::LoopExecute() {
 
 void Em205Ogre::Draw() { fn_80149A30(); }
 
-bool Em205Ogre::vfunc65(AttackInfo& info) {
+int Em205Ogre::vfunc65(AttackInfo& info) {
     mUnk1510 = 0;
     if (info.mUnk40 == 1) {
         info.mUnk0C |= 0x80;

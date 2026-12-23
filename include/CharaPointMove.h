@@ -14,6 +14,10 @@ class CharaPointMove {
 public:
     CharaPointMove();
 
+    // Weak functions in the game, names unknown.
+    const atn::Vector3& GetUnk58() const { return mUnk58; }  // 0x80139F58
+    int GetUnk2C() const { return mUnk2C; }                  // 0x8013C3F4
+
     int mUnk00;               // +0x00
     int mUnk04;               // +0x04
     int mUnk08;               // +0x08

@@ -27,11 +27,14 @@ public:
     virtual void SetActionMode(int mode);       // slot 62 0x80254F6C
     virtual void vfunc63();                     // slot 63 0x80255224
     virtual void vfunc64();                     // slot 64 0x80255458
-    virtual bool vfunc65(AttackInfo& info);     // slot 65 0x80254B98
+    virtual int vfunc65(AttackInfo& info);     // slot 65 0x80254B98
 
     // Names unknown.
     void fn_80254808(const char* str, unsigned int len);  // goes through the cells of the text file, keeps nothing
     void fn_802549C8();                                   // counts the active servants; action mode 9 without any
+
+    // Inlined in Em312DarkServant (0x8030E5C8); the name is descriptive.
+    atn::static_vector<Em312DarkServant*, 8>& GetServants() { return mUnk14D8; }
 
     int mUnk14D4;                                       // +0x14D4, active servants counted by 0x802549C8
     atn::static_vector<Em312DarkServant*, 8> mUnk14D8;  // +0x14D8, filled by Query; capacity up to the next member

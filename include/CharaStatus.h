@@ -110,6 +110,10 @@ public:
     // Weak functions in the game, names unknown: is one of two conditions set.
     bool fn_80267B30() const { return (mUnk0C & 0x80000) == 0x80000 || (mUnk0C & 0x1000000) == 0x1000000; }  // 0x80267B30
     bool fn_80316F74() const { return (mUnk0C & 8) == 8 || (mUnk0C & 0x200) == 0x200; }                      // 0x80316F74
+    // Inlined at 0x80307404, 0x803074BC and 0x8030756C.
+    bool IsUnkA() const {
+        return fn_80316F74() || (mUnk0C & 0x800000) == 0x800000 || (mUnk0C & 0x1000000) == 0x1000000;
+    }
 
     float mHP;                 // +0x04, debug label "HP"
     float mUnk08;              // +0x08
@@ -147,6 +151,7 @@ public:
     void fn_8012F034(float rate);
     void fn_80133130(unsigned int condition, int time, int a);
     void fn_80133B30(int levelOffset);
+    void fn_8012D8B8();
     void fn_8012DF7C(int a, int b, const db::Skill* skill);
     void fn_8012F440(unsigned int condition, int a, int b, int c, int d, int e, int f);
     db::wp::SP* fn_80133EE8(int id);  // element of mUnk304 with this id or null

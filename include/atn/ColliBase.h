@@ -3,6 +3,7 @@
 #define ATN_COLLIBASE_H
 
 #include "atn/Vector3.h"
+#include "atn/Sphere.h"
 
 #include <string.h>
 
@@ -48,10 +49,6 @@ struct ColliPoint {
     float mZ;
 };
 // sizeof 0x10.
-struct ColliShape {
-    Vector3 mCenter;  // +0x00
-    float mRadius;    // +0x0C
-};
 // Result of a collision query, sizeof 0x50. Layout from 0x8004ED34, which fills one; the
 // constructor is inlined in 0x80184188 and 0x80184548.
 struct ColliEntry {
@@ -64,7 +61,7 @@ struct ColliEntry {
     Vector3 mUnk28;              // +0x28
     ColliTransform* mTransform;  // +0x34, its first word is the attribute id (0x80184864)
     ColliBase* mOwner;           // +0x38
-    int mUnk3C;                  // +0x3C
+    unsigned int mUnk3C;         // +0x3C, bit flags (0x803084DC)
     int mUnk40;                  // +0x40
     Vector3 mUnk44;              // +0x44
 };

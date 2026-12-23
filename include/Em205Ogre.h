@@ -35,7 +35,7 @@ public:
     virtual void SetActionMode(int mode);                 // slot 62 0x802B7F94
     virtual void vfunc63();                               // slot 63 0x802B8398
     virtual void vfunc64();                               // slot 64 0x802B8AA4
-    virtual bool vfunc65(AttackInfo& info);               // slot 65 0x802B7DEC
+    virtual int vfunc65(AttackInfo& info);               // slot 65 0x802B7DEC
 
     void fn_802B7AF8(const char* text, unsigned int size);  // reads the special parameter file
     // The next three are always inlined; their names are descriptive.

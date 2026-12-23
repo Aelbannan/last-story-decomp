@@ -29,7 +29,7 @@ public:
     virtual void SetActionMode(int mode);                 // slot 62 0x80335988
     virtual void vfunc63();                               // slot 63 0x80336518
     virtual void vfunc64();                               // slot 64 0x80336C8C
-    virtual bool vfunc65(AttackInfo& info);               // slot 65 0x80335600
+    virtual int vfunc65(AttackInfo& info);               // slot 65 0x80335600
 
     int mPhase;                     // +0x14D4, debug label "Phase"
     int mUnk14D8;                   // +0x14D8, 0x80334D30

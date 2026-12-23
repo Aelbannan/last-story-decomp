@@ -31,7 +31,7 @@ public:
     virtual void SetActionMode(int mode);                 // slot 62 0x802EF16C
     virtual void vfunc63();                               // slot 63 0x802EF5FC
     virtual void vfunc64();                               // slot 64 0x802F0328
-    virtual bool vfunc65(AttackInfo& info);               // slot 65 0x802EF01C
+    virtual int vfunc65(AttackInfo& info);               // slot 65 0x802EF01C
 
     int mUnk14D4;                              // +0x14D4, 0x802EE658
     atn::Vector3 mUnk14D8;                     // +0x14D8, 0x802EF264

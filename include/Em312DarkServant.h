@@ -5,6 +5,8 @@
 #include "SpecialEnemyBase.h"
 #include "atn/EfpFile.h"
 
+class Em006DarkMaster;
+
 namespace gs {
 struct NpcSetPoint;
 }
@@ -15,6 +17,8 @@ class Em312DarkServant : public SpecialEnemyBase {
 public:
     // sizeof 0x10.
     struct Unk14EC {
+        Unk14EC() : mSkillId(0), mUnk04(0), mCoolTime(0), mUnk0C(0) {}
+
         int mSkillId;   // +0x00
         int mUnk04;     // +0x04
         int mCoolTime;  // +0x08
@@ -23,10 +27,12 @@ public:
 
     // sizeof 0x10.
     struct Unk152C {
+        Unk152C() : mUnk00(-1), mUnk04(-1.0f), mUnk08(-1), mUnk0C(0) {}
+
         int mUnk00;    // +0x00, motion number (0x8030DA4C)
-        float mUnk04;  // +0x04
-        int mUnk08;    // +0x08
-        int mUnk0C;    // +0x0C
+        float mUnk04;  // +0x04, frame of the hit
+        int mUnk08;    // +0x08, hit id, -1 for a new one
+        int mUnk0C;    // +0x0C, 0: always turns to the target, 1: until the hit, 2: for 15 frames
     };
 
     Em312DarkServant(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -41,22 +47,28 @@ public:
     virtual void SetActionMode(int mode);                 // slot 62 0x8030E710
     virtual void vfunc63();                               // slot 63 0x8030EA28
     virtual void vfunc64();                               // slot 64 0x8030F564
-    virtual bool vfunc65(AttackInfo& info);               // slot 65 0x8030E26C
+    virtual int vfunc65(AttackInfo& info);               // slot 65 0x8030E26C
 
     // Names unknown.
-    bool fn_8030E490() const;
-    void fn_8030E4AC();
-    void fn_8030E530();
+    void fn_8030DEB0(const char* text, unsigned int size);  // reads the settings
+    bool fn_8030E490() const;                               // has it taken mDamageCountMax hits
+    void fn_8030E4AC();                                     // action mode 13 (down)
+    void fn_8030E530();                                     // gets up again
+    void fn_8030E5C8();                                     // clears the attack count of all servants of the master
+    void fn_8030F380();                                     // appears and disappears
+    int fn_8030FEAC(float radius);                          // number of enemies of this servant in the radius
+    void fn_8030FFF0();                                     // starts the effect of the breath attack
+    void fn_80310084();                                     // stops it
 
-    CharaTask* mUnk14D4;      // +0x14D4, 0x8030DA70
-    int mUnk14D8;             // +0x14D8, 0x8030DA74
-    int mUnk14DC;             // +0x14DC, 0x8030DA78
-    int mUnk14E0;             // +0x14E0, 0x8030DA7C
+    Em006DarkMaster* mUnk14D4;  // +0x14D4, master, found by Query
+    int mUnk14D8;             // +0x14D8, is it visible (0x8030F380)
+    int mUnk14DC;             // +0x14DC, number of attacks, up to mAttackCountMax
+    int mUnk14E0;             // +0x14E0, number of hits taken, up to mDamageCountMax
     float mMoveRadius;        // +0x14E4, debug label "MoveRadius"
     float mAttackLength;      // +0x14E8, debug label "AttackLength"
-    Unk14EC mUnk14EC[4];      // +0x14EC, debug labels "SkillId" (+0x00) and "CoolTime" (+0x08)
-    Unk152C mUnk152C[4];      // +0x152C, indexed with stride 0x10, 0x8030DAE4
-    int mUnk156C;             // +0x156C, 0x8030E6F8
+    Unk14EC mUnk14EC[4];      // +0x14EC, by action mode from 9, debug labels "SkillId" (+0x00) and "CoolTime" (+0x08)
+    Unk152C mUnk152C[4];      // +0x152C, by action mode from 9
+    int mUnk156C;             // +0x156C, time until the next breath attack
     int mBreathIntervalInit;  // +0x1570, debug label "BreathIntervalInit"
     int mBreathInterval;      // +0x1574, debug label "BreathInterval"
     int mAttackCountMax;      // +0x1578, debug label "AttackCountMax"

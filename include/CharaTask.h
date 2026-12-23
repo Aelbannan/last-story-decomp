@@ -15,9 +15,11 @@
 #include "atn/LH_MotionSet.h"
 #include "atn/LipSyncControl.h"
 #include "atn/Matrix3x4.h"
+#include "atn/MindowsScopePtr.h"
 #include "atn/MatrixUtil.h"
 #include "atn/Model.h"
 #include "atn/SimpleVector.h"
+#include "atn/Sphere.h"
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 #include "atn/static_vector.h"
@@ -192,6 +194,8 @@ public:
     void fn_8013A258();
     int fn_8013655C();                                   // not 0 while loading; Query is its negation (IsLoading?)
     void fn_8013CB68(float a, const atn::Vector3& direction, float moveSpeed, int b);  // called by ControlActionSub
+    // The same movement while mUnkFC0 is set: the direction of the steps and the rotation are separate.
+    void fn_80140588(float a, const atn::Vector3& direction, float moveSpeed);
     void fn_801446F0();
     void fn_80144710();
     void fn_80145334();                                  // per-frame part of every LoopExecute, 118 calls
@@ -233,6 +237,7 @@ public:
     void fn_80170A20(CharaTask* target, float distance, int a);  // moves to the target; a distance below 0 keeps the default
     void fn_80171DB0();
     void fn_801750FC();
+    atn::Sphere fn_80176548(const atn::Vector3& position) const;  // collision sphere of the character at a position
     void fn_801765D8();
     void fn_80176ACC();
     void fn_80176DFC(int a, int b, int c);               // stores bits 1, 2 and 4 of mMotionCommand's first word
@@ -271,6 +276,7 @@ public:
     int GetCtrlMode() const { return mCtrlMode; }               // 0x80267B20
     int GetUnk560() const { return mUnk560; }                   // 0x80267B28
     bool IsUnkG() const { return mType == 2; }                  // 0x8013A158
+    CharaTask* GetUnkFC0() const { return mUnkFC0; }            // 0x8013C478
     int GetUnk12A4_80() const { return mUnk12A4_80; }           // 0x8013C3A8
     int GetUnk12A7_40() const { return mUnk12A7_40; }           // 0x801479D8
     bool IsUnkE() const { return mCtrlMode == 6 && mUnk560 == 0x1D; }  // 0x80160324
@@ -310,7 +316,7 @@ public:
     int mType;                              // +0x48, constructor argument 2
     int mUnk4C;                             // +0x4C, constructor argument 2 again
     int mCharaId;                           // +0x50, constructor argument 3; files are "ch%04d_%02d" of id / 100, id % 100
-    atn::MindowsFolder* mMindowsFolder;     // +0x54, debug folder
+    atn::MindowsScopePtr mMindowsFolder;    // +0x54, debug folder, removed by the destructor (0x80136508)
     int mUnk58;                             // +0x58, number shown after the name ("%s [%d]")
     const CharaParam* mParam;               // +0x5C, looked up by name (0x8020A81C)
     const CharaIdTable* mUnk60;             // +0x60, record for mCharaId (0x8020924C)
