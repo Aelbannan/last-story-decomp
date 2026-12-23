@@ -27,7 +27,6 @@
 #include "std/vector.h"
 
 extern "C" {
-float fn_80076FF8(atn::GraphicsDevice* device);  // screen width / height, corrected for 4:3 and 16:9
 // Breaks a text into lines that are not wider than the given width.
 void fn_800E0000(std::vector<std::wstring>& lines, const wchar_t* text, float width, bool arg3, float size, bool arg5,
                  bool arg6, float arg7);
@@ -296,7 +295,7 @@ void MenuCommonTask::Draw() {
     }
     mUnk1C0 = -1;
     mUnk1C4 = 0;
-    if (fn_80076FF8(atn::GraphicsDevice::instance_) < 1.5f) {
+    if (atn::GraphicsDevice::instance_->GetAspect() < 1.5f) {
         mUnk1C8->GetVars().SetVariableFloat("ofs", mDescOfs);
     } else {
         mUnk1C8->GetVars().SetVariableFloat("ofs", 0.0f);

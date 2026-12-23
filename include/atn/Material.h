@@ -18,6 +18,50 @@ namespace atn {
 class Material;
 class Shader;
 
+// TEVStage, TEVStageColor, TEVStageAlpha and TEVStageIndirect are in LastWorld_tools.rso, their members are descriptive.
+struct TEVStageColor {
+    int mIn[4];     // +0x00
+    int mKonstSel;  // +0x10
+    int mOp;        // +0x14
+    int mBias;      // +0x18
+    int mScale;     // +0x1C
+    int mClamp;     // +0x20
+    int mReg;       // +0x24
+};
+
+struct TEVStageAlpha {
+    int mIn[4];     // +0x00
+    int mKonstSel;  // +0x10
+    int mOp;        // +0x14
+    int mBias;      // +0x18
+    int mScale;     // +0x1C
+    int mClamp;     // +0x20
+    int mReg;       // +0x24
+};
+
+struct TEVStageIndirect {
+    int mStage;     // +0x00
+    int mFormat;    // +0x04
+    int mBias;      // +0x08
+    int mMatrix;    // +0x0C
+    int mWrapS;     // +0x10
+    int mWrapT;     // +0x14
+    int mAddPrev;   // +0x18
+    int mUtcLod;    // +0x1C
+    int mAlphaSel;  // +0x20
+};
+
+struct TEVStage {
+    int mChannel;                // +0x00: 0 none, 1 and 2 the two color channels, 3 zero
+    int mTexMap;                 // +0x04
+    int mTexCoord;               // +0x08
+    int mRasSwap;                // +0x0C
+    int mTexSwap;                // +0x10
+    TEVStageColor mColor;        // +0x14
+    TEVStageAlpha mAlpha;        // +0x3C
+    TEVStageIndirect mIndirect;  // +0x64
+};
+
 // Description of a material in a model file, with the texture transforms as the exporter wrote them. The names are
 // descriptive; only the members used so far are listed.
 class MaterialChunk {
@@ -31,13 +75,22 @@ public:
         int mMagFilter;              // +0x2C
     };
 
+    struct TexCoordGen {
+        int mUnk00[4];  // +0x00
+        int mType;      // +0x10
+        int mSource;    // +0x14
+        int mMatrix;    // +0x18
+    };
+
     struct TexMatrix {
-        unsigned char mUnk00[0x1C];  // +0x00
-        float mScaleX;               // +0x1C
-        float mScaleY;               // +0x20
-        float mRotate;               // +0x24
-        float mTransX;               // +0x28
-        float mTransY;               // +0x2C
+        int mUnk00[4];   // +0x00
+        int mKind;       // +0x10: 0 for the coordinates of the model, 1 to 4 for calculated ones
+        int mUnk14[2];   // +0x14
+        float mScaleX;   // +0x1C
+        float mScaleY;   // +0x20
+        float mRotate;   // +0x24
+        float mTransX;   // +0x28
+        float mTransY;   // +0x2C
     };
 
     struct IndMatrix {
@@ -49,23 +102,41 @@ public:
     };
 
     struct IndStage {
-        int mTexture;             // +0x00
-        unsigned char mUnk04[12];  // +0x04
+        int mTexture;   // +0x00
+        int mTexCoord;  // +0x04
+        int mScaleS;    // +0x08
+        int mScaleT;    // +0x0C
+    };
+
+    struct SwapTable {
+        unsigned char r;  // +0x00
+        unsigned char g;  // +0x01
+        unsigned char b;  // +0x02
+        unsigned char a;  // +0x03
     };
 
     unsigned char mUnk000[0x10];   // +0x000
     const char* mName;             // +0x010
-    unsigned char mUnk014[0x60];   // +0x014
+    unsigned char mUnk014[0x4C];   // +0x014
+    GXColor mKonstColor;           // +0x060
+    unsigned char mUnk064[0x10];   // +0x064
     int mUnk074;                   // +0x074
-    unsigned char mUnk078[0x70];   // +0x078
+    unsigned char mUnk078[8];      // +0x078
+    int mChannelNum;               // +0x080: twice the number that GX gets
+    unsigned char mUnk084[0x60];   // +0x084
+    int mTexMapNum;                // +0x0E4
     Sampler** mSamplers;           // +0x0E8: one per texture
-    unsigned char mUnk0EC[0xC];    // +0x0EC
+    int mTexCoordNum;              // +0x0EC
+    TexCoordGen** mTexCoordGens;   // +0x0F0
+    unsigned char mUnk0F4[4];      // +0x0F4
     TexMatrix** mTexMatrices;      // +0x0F8: one per texture
     unsigned char mUnk0FC[4];      // +0x0FC
     IndMatrix mIndMatrices[3];     // +0x100
     int mIndCount;                 // +0x13C
-    IndStage mIndStages[4];        // +0x140, the number is not certain
-    unsigned char mUnk180[0x894];  // +0x180
+    IndStage mIndStages[4];        // +0x140
+    SwapTable mSwapTables[4];      // +0x180
+    int mStageNum;                 // +0x190
+    TEVStage mStages[16];          // +0x194
     int mAlphaFunc;                // +0xA14
     int mAlphaRef;                 // +0xA18
     unsigned char mUnkA1C[0xC];    // +0xA1C

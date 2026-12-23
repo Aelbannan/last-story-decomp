@@ -86,7 +86,6 @@ void fn_80512C94(NewCampPartsGmk* page, int pageNo);   // starts the effects of 
 void fn_80513024(NewCampPartsGmk* page, int backType, int pageNo);
 
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b, int c);
-float fn_80076FF8(atn::GraphicsDevice* device);  // screen width / height, corrected for 4:3 and 16:9
 void fn_8046ECDC(atn::Loader* loader, int arg);
 void fn_8036E624(GameTask* game);
 // Starts the fade of the screen.
@@ -142,8 +141,8 @@ NewCampTask::NewCampTask(atn::Task* parent)
     fn_80470364(&mUnk134C, "/preload/camp.pk", 0, 0, 1);
     sFontConfs.clear();
     mUnk1344.VFunc01("database/camp/camp_font_conf.csv");
-    mUnk6C.SetAspectRate(fn_80076FF8(atn::GraphicsDevice::GetInstance()));
-    if (fn_80076FF8(atn::GraphicsDevice::GetInstance()) < 1.5f) {
+    mUnk6C.SetAspectRate(atn::GraphicsDevice::GetInstance()->GetAspect());
+    if (atn::GraphicsDevice::GetInstance()->GetAspect() < 1.5f) {
         mUnk136C = 1;
         mUnk6C.SetAspectRate(4.0f / 3.0f);
     }

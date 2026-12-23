@@ -37,10 +37,6 @@ extern "C" {
 // Moves a sphere through the collision objects; the entry gets the position where it stops.
 
 // Debug drawing: text cross, line and circle.
-void fn_80063200(atn::DrawHelper* helper, float x, float y, float z, float a, float b, int c, unsigned int color);
-void fn_800638B0(atn::DrawHelper* helper, const atn::Vector3* start, const atn::Vector3* end, float a, float b,
-                 unsigned int color);
-void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* position, unsigned int color, float radius, float height);
 }
 
 static inline float Cross(const atn::Vector2& a, const atn::Vector2& b) {
@@ -227,8 +223,8 @@ void Em309Ghoul::LoopExecute() {
                 }
                 if (mDebugDisp != 0) {
                     const db::Skill* skill = db::GetSkill(1610);
-                    fn_80063D3C(atn::DrawHelper::instance_, &mPosition, 0xFFFF0000,
-                                mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C, 0.0f);
+                    atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C, 0.0f,
+                                                               0xFFFF0000);
                 }
                 break;
             case 7:
@@ -248,8 +244,8 @@ void Em309Ghoul::LoopExecute() {
                 }
                 if (mDebugDisp != 0) {
                     const db::Skill* skill = db::GetSkill(1611);
-                    fn_80063D3C(atn::DrawHelper::instance_, &mPosition, 0xFFFF0000,
-                                mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C, 0.0f);
+                    atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C, 0.0f,
+                                                               0xFFFF0000);
                 }
                 break;
             case 2:
@@ -297,7 +293,7 @@ void Em309Ghoul::LoopExecute() {
         fn_80304FC0();
     }
     if (mDebugDisp != 0) {
-        fn_80063D3C(atn::DrawHelper::instance_, &mPosition, 0xFFFFFF00, mBaseRadius, 0.0f);
+        atn::DrawHelper::instance_->DrawLineSphere(mPosition, mBaseRadius, 0.0f, 0xFFFFFF00);
         if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'P')) {
             fn_803010BC();
         }
@@ -353,7 +349,7 @@ void Em309Ghoul::LoopExecute() {
             mUnk15F0++;
         }
         if (!mUnk166A) {
-            fn_80063200(atn::DrawHelper::instance_, mUnk1608.x, mUnk1608.y, mUnk1608.z, 1000.0f, 10.0f, 1, 0xFF0000FF);
+            atn::DrawHelper::instance_->fn_80063200(mUnk1608.x, mUnk1608.y, mUnk1608.z, 1000.0f, 10.0f, 1, 0xFF0000FF);
         }
         char text[0x20];
         sprintf(text, "%3f %3f %3f", mRotation.x, mRotation.y, mRotation.z);
@@ -365,11 +361,11 @@ void Em309Ghoul::LoopExecute() {
             atn::DrawHelper::instance_->DrawFont(300.0f, 100.0f, 1000.0f, 10.0f, 10.0f, mark, 0xFFFF0000, true, 1, 0.0f,
                                                  false);
         }
-        fn_80063D3C(atn::DrawHelper::instance_, &mUnk1618, 0xFFFFFFFF, 10.0f, 1000.0f);
+        atn::DrawHelper::instance_->DrawLineSphere(mUnk1618, 10.0f, 1000.0f, 0xFFFFFFFF);
         atn::Vector3 end = mUnk1618 + mUnk15F4;
-        fn_800638B0(atn::DrawHelper::instance_, &mUnk1618, &end, 1000.0f, -1.0f, 0xFFFFFFFF);
+        atn::DrawHelper::instance_->fn_800638B0(mUnk1618, end, 1000.0f, -1.0f, 0xFFFFFFFF);
         if (mUnk1668) {
-            fn_80063D3C(atn::DrawHelper::instance_, &mUnk1518->mPosition, 0xFF000000, mBaseRadius, 10000.0f);
+            atn::DrawHelper::instance_->DrawLineSphere(mUnk1518->mPosition, mBaseRadius, 10000.0f, 0xFF000000);
         }
     }
 }
@@ -514,7 +510,7 @@ void Em309Ghoul::UpdateDamageSphere() {
         mDamageSpheres[2].mPosition.y += 0.5f * mHeadSpeareOfs;
     }
     if (mDebugDisp != 0) {
-        fn_80063D3C(atn::DrawHelper::instance_, &mDamageSpheres[1].mPosition, 0xFFFF00FF, 20.0f, 1000.0f);
+        atn::DrawHelper::instance_->DrawLineSphere(mDamageSpheres[1].mPosition, 20.0f, 1000.0f, 0xFFFF00FF);
     }
 }
 
@@ -1137,7 +1133,7 @@ void Em309Ghoul::fn_80302B84() {
         }
         mRotation.y += atn::math::DegreeToRadian(180.0f / 28.0f);
         if (mDebugDisp != 0) {
-            fn_80063D3C(atn::DrawHelper::instance_, &hand, 0xFFFF0000, 10.0f, 10000.0f);
+            atn::DrawHelper::instance_->DrawLineSphere(hand, 10.0f, 10000.0f, 0xFFFF0000);
         }
     }
 }
@@ -1575,7 +1571,7 @@ void Em309Ghoul::Draw() {
     BattleCharaTask::Draw();
     if (mDebugDisp != 0) {
         atn::Vector3 end = mUnk15D8 * 100.0f + mPosition;
-        fn_800638B0(atn::DrawHelper::instance_, &mPosition, &end, 1000.0f, -1.0f, 0xFF0000FF);
-        fn_80063D3C(atn::DrawHelper::instance_, &mUnk1608, 0xFFFFFFFF, mColliRadius, 1000.0f);
+        atn::DrawHelper::instance_->fn_800638B0(mPosition, end, 1000.0f, -1.0f, 0xFF0000FF);
+        atn::DrawHelper::instance_->DrawLineSphere(mUnk1608, mColliRadius, 1000.0f, 0xFFFFFFFF);
     }
 }

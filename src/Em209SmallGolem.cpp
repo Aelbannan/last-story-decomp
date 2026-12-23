@@ -30,7 +30,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* position, unsigned int color, float size, float arg4);
 // Sets three colors of a material.
 void ResetHpMp(CharaStatus* status);
 }
@@ -260,7 +259,7 @@ void Em209SmallGolem::LoopExecute() {
             if (mDebugDisp) {
                 const db::Skill* skill = db::GetSkill(mUnk1510);
                 float radius = mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C;
-                fn_80063D3C(atn::DrawHelper::instance_, &mPosition, 0xFFFF0000, radius, 0.0f);
+                atn::DrawHelper::instance_->DrawLineSphere(mPosition, radius, 0.0f, 0xFFFF0000);
             }
             break;
         case 9:

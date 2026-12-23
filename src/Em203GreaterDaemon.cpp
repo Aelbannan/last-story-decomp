@@ -30,7 +30,6 @@ static const float PI = 3.1415927f;
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 // Draws a point.
-void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* position, unsigned int color, float size, float arg4);
 // Gives a character the result of an attack without a skill.
 void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
                  const atn::Vector3* position, const atn::Vector3* rotation, const boost::function<void()>& callback,
@@ -699,8 +698,8 @@ void Em203GreaterDaemon::fn_8028AFD8(int curve) {
     }
     if (mUnk1990 != 0) {
         int no = GameTask::GetInstance()->GetScene()->fn_803C1560(mUnk14B0->GetPosition(), fn_80179D44(), 0, 1, -1.0f, 1);
-        fn_80063D3C(atn::DrawHelper::instance_, &GameTask::GetInstance()->GetScene()->mUnk98[no - 1].mPosition, 0xFF0000FF,
-                    10.0f, 10000.0f);
+        atn::DrawHelper::instance_->DrawLineSphere(GameTask::GetInstance()->GetScene()->mUnk98[no - 1].mPosition,
+                                                   10.0f, 10000.0f, 0xFF0000FF);
     }
 }
 

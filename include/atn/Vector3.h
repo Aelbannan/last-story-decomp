@@ -67,6 +67,13 @@ public:
     bool operator==(const Vector3& other) const { return x == other.x && y == other.y && z == other.z; }
     bool operator!=(const Vector3& other) const { return !(*this == other); }  // inlined in 0x8023193C
     Vector3 operator*(float scale) const { return Vector3(x * scale, y * scale, z * scale); }
+    // Inlined in 0x800641CC: multiplies every component.
+    Vector3& operator*=(const Vector3& other) {
+        x *= other.x;
+        y *= other.y;
+        z *= other.z;
+        return *this;
+    }
     Vector3 operator/(float divisor) const {
         float scale = 1.0f / divisor;
         return Vector3(x * scale, y * scale, z * scale);

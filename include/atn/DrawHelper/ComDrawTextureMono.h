@@ -2,15 +2,14 @@
 #ifndef ATN_DRAWHELPER_COMDRAWTEXTUREMONO_H
 #define ATN_DRAWHELPER_COMDRAWTEXTUREMONO_H
 
-#include "atn/DrawHelper.h"
-#include "atn/IRender.h"
+#include "atn/DrawHelper/ComDrawTexture.h"
 
 namespace atn {
 
-class DrawHelper::ComDrawTextureMono : public IRender {
+// The same in shades of gray, sizeof 0x14.
+class DrawHelper::ComDrawTextureMono : public ComDrawTexture {
 public:
-    virtual ~ComDrawTextureMono();
-    virtual void Render(RenderManager* pParam);
+    virtual void Render(RenderManager* pParam);  // 0x80066098
 };
 
 }  // namespace atn

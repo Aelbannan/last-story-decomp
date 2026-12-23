@@ -89,12 +89,6 @@ void fn_80043A24(ArenaTask* arena);
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
 int fn_8004FF58(const atn::Frustum* frustum, const atn::Sphere& sphere);
 int fn_800502A8(const atn::Frustum* frustum, const atn::ColliSegment& segment);
-void fn_80062F7C(atn::DrawHelper* helper, int num, float x, float y, float z, float a, float radius, float height,
-                 float rotationY, unsigned int color);
-void fn_80063200(atn::DrawHelper* helper, int num, float x, float y, float z, float a, float radius,
-                 unsigned int color);
-void fn_800638B0(atn::DrawHelper* helper, const atn::Vector3& end, const atn::Vector3& start, float a, float b,
-                 unsigned int color);
 int fn_80435CBC(GimmickCommon* gimmick);
 int fn_8043A530(GimmickCommon* gimmick);
 const db::TreasureBoxParam* fn_8021ECD0(int no);
@@ -834,8 +828,9 @@ void GameScene::Draw() {
         if (config.mWarpPoint != 0) {
             for (unsigned int i = 0; i < mPoints.size(); i++) {
                 if (mPoints[i].mUnk24 != 0 && IsSphereVisible(frustum, mPoints[i].mPosition, 5.0f)) {
-                    fn_80062F7C(atn::DrawHelper::instance_, 10, mPoints[i].mPosition.x, mPoints[i].mPosition.y,
-                                mPoints[i].mPosition.z, 0.0f, 5.0f, 3.0f, mPoints[i].mRotationY, 0xFFFF8000);
+                    atn::DrawHelper::instance_->fn_80062F7C(mPoints[i].mPosition.x, mPoints[i].mPosition.y,
+                                                            mPoints[i].mPosition.z, 0.0f, 5.0f, 3.0f,
+                                                            mPoints[i].mRotationY, 10, 0xFFFF8000);
                 }
             }
         }
@@ -859,8 +854,8 @@ void GameScene::Draw() {
                         end.fn_80011410(matrix);
                         start.y += size.y;
                         end.y += size.y;
-                        fn_800638B0(atn::DrawHelper::instance_, start + position, end + position, 0.0f, -1.0f,
-                                    enabled ? 0x770080FF : 0x7700407F);
+                        atn::DrawHelper::instance_->fn_800638B0(start + position, end + position, 0.0f, -1.0f,
+                                                                enabled ? 0x770080FF : 0x7700407F);
                     }
                 }
             }
@@ -887,8 +882,8 @@ void GameScene::Draw() {
                     if (config.mAIArea != 0 && mUnk98[i].mUnk20 > 0) {
                         color = colors[mUnk98[i].mUnk20 % 3];
                     }
-                    fn_80063200(atn::DrawHelper::instance_, 12, mUnk98[i].mPosition.x, mUnk98[i].mPosition.y + 0.2f,
-                                mUnk98[i].mPosition.z, 0.0f, mUnk98[i].mRadius, color);
+                    atn::DrawHelper::instance_->fn_80063200(mUnk98[i].mPosition.x, mUnk98[i].mPosition.y + 0.2f,
+                                                            mUnk98[i].mPosition.z, 0.0f, mUnk98[i].mRadius, 12, color);
                 }
             }
             for (unsigned int i = 0; i < mUnkA0.size(); i++) {
@@ -918,8 +913,8 @@ void GameScene::Draw() {
                 if (mUnkAC[i].mUnk38 != 0 &&
                     (mUnkAC[i].mPosition - camera.mPosition).GetSquareLength() < limit &&
                     IsSphereVisible(frustum, mUnkAC[i].mPosition, 3.0f)) {
-                    fn_80063200(atn::DrawHelper::instance_, 8, mUnkAC[i].mPosition.x, mUnkAC[i].mPosition.y + 1.0f,
-                                mUnkAC[i].mPosition.z, 0.0f, 3.0f, 0xFFFF00FF);
+                    atn::DrawHelper::instance_->fn_80063200(mUnkAC[i].mPosition.x, mUnkAC[i].mPosition.y + 1.0f,
+                                                            mUnkAC[i].mPosition.z, 0.0f, 3.0f, 8, 0xFFFF00FF);
                 }
             }
             for (unsigned int i = 0; i < mUnkB4.size(); i++) {
@@ -956,8 +951,8 @@ void GameScene::Draw() {
                 if (mUnkC4[i].mUnk2C != 0 &&
                     (mUnkC4[i].mPosition - camera.mPosition).GetSquareLength() < limit &&
                     IsSphereVisible(frustum, mUnkC4[i].mPosition, 3.0f)) {
-                    fn_80063200(atn::DrawHelper::instance_, 8, mUnkC4[i].mPosition.x, mUnkC4[i].mPosition.y + 1.0f,
-                                mUnkC4[i].mPosition.z, 0.0f, 3.0f, 0xFF804000);
+                    atn::DrawHelper::instance_->fn_80063200(mUnkC4[i].mPosition.x, mUnkC4[i].mPosition.y + 1.0f,
+                                                            mUnkC4[i].mPosition.z, 0.0f, 3.0f, 8, 0xFF804000);
                 }
             }
             for (unsigned int i = 0; i < mUnkCC.size(); i++) {
@@ -994,8 +989,9 @@ void GameScene::Draw() {
                 if (mUnk104[i].mUnk7C != 0 &&
                     (mUnk104[i].mPosition - camera.mPosition).GetSquareLength() < limit &&
                     IsSphereVisible(frustum, mUnk104[i].mPosition, 5.0f)) {
-                    fn_80062F7C(atn::DrawHelper::instance_, 12, mUnk104[i].mPosition.x, mUnk104[i].mPosition.y,
-                                mUnk104[i].mPosition.z, 0.0f, 5.0f, 3.0f, mUnk104[i].mRotationY, 0xFF8000FF);
+                    atn::DrawHelper::instance_->fn_80062F7C(mUnk104[i].mPosition.x, mUnk104[i].mPosition.y,
+                                                            mUnk104[i].mPosition.z, 0.0f, 5.0f, 3.0f,
+                                                            mUnk104[i].mRotationY, 12, 0xFF8000FF);
                 }
             }
         }

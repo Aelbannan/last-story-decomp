@@ -32,7 +32,6 @@
 #include "chr/ControlMagic.h"
 
 extern "C" {
-float fn_80076FF8(atn::GraphicsDevice* device);  // screen width / height, corrected for 4:3 and 16:9
 }
 
 // The next two are inlined where the camera collides; the names are descriptive.
@@ -144,7 +143,7 @@ GameCamera::GameCamera()
       mPadDisableAngle(atn::math::DegreeToRadian(40.0f)), mPadDisableFrame(15), mUnkA0C(0.0f), mUnkA10(0.0f), mUnkA14(0.0f), mUnkA18(0.0f),
       mUnkA1C(0.0f), mUnkA20(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mUnkC14(-1.0f), mUnkC1C(0.0f),
       mUnkC20(0), mUnkC84(0), mUnkCA0(0.0f), mUnkCA4(0.0f), mUnkCA8(1.0f) {
-    mCamera.SetAspectRate(fn_80076FF8(atn::GraphicsDevice::instance_));
+    mCamera.SetAspectRate(atn::GraphicsDevice::instance_->GetAspect());
     mPrevMode = mMode;
     memset(&mFixProgramParam, 0, sizeof(mFixProgramParam));
     fn_8037DD00();

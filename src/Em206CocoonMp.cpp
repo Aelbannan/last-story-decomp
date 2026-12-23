@@ -38,7 +38,6 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 extern "C" {
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
-void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3& position, float radius, unsigned int color, float a);
 void fn_8037D4C0(GameBgm* bgm, int number, int frames, int a, int b, float volume);
 }
 
@@ -862,7 +861,8 @@ void Em206CocoonMp::fn_802BE180() {
         fn_80144710();
         BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
         if (mDebugDisp != 0) {
-            fn_80063D3C(atn::DrawHelper::instance_, mPosition, mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C, 0xFFFF0000, 0.0f);
+            atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C, 0.0f,
+                                                       0xFFFF0000);
         }
     }
 }

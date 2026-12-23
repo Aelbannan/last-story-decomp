@@ -22,8 +22,6 @@ int fn_8005A5AC(atn::ColliEntry* entry, int count, atn::ColliCapsuleShape* query
 int fn_8005AAD4(atn::ColliEntry* entry, int count, atn::Sphere* query, atn::ColliTreeData* data);
 int fn_8005AD74(atn::ColliEntry* entry, int count, atn::ColliSegment* query, atn::ColliTreeData* data);
 int fn_8005B05C(atn::ColliEntry* entry, int count, atn::ColliCapsuleShape* query, atn::ColliTreeData* data);
-void fn_8006471C(atn::DrawHelper* helper, const atn::Vector3* start, const atn::Vector3* end,
-                 unsigned int color, float radius, float zero);
 }
 
 namespace atn {
@@ -163,8 +161,7 @@ int ColliCapsule::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* quer
 }
 
 void ColliCapsule::Update() {
-    fn_8006471C(atn::DrawHelper::instance_, &mShape.mStart, &mShape.mEnd, 0xFF00FF00, mShape.mRadius,
-                0.0f);
+    atn::DrawHelper::instance_->fn_8006471C(mShape.mStart, mShape.mEnd, mShape.mRadius, 0.0f, 0xFF00FF00);
 }
 
 void ColliCapsule::GetGridPos(ColliVec* vec) {

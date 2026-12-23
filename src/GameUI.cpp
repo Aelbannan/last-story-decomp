@@ -3165,25 +3165,19 @@ void GameUI::fn_803DAB4C(int visible, int a) {
                 if (!isSelected) {
                     color = mCommandF;
                     back = mCommandB;
-                    atn::DrawHelper::instance_->fn_80064AC4(position, rotation, scale, uvStart, uvEnd, back.ToArgb(), 0,
-                                                            -12.0f, &mIconMark2Shine, 0);
-                    atn::DrawHelper::instance_->fn_80064AC4(position, rotation, scale, uvStart, uvEnd, color.ToArgb(),
-                                                            0, -13.0f, &mIconMark2, 0);
+                    atn::DrawHelper::instance_->fn_80064AC4(position, rotation, scale, -12.0f, uvStart, uvEnd, back.ToArgb(), 0, &mIconMark2Shine, 0);
+                    atn::DrawHelper::instance_->fn_80064AC4(position, rotation, scale, -13.0f, uvStart, uvEnd, color.ToArgb(), 0, &mIconMark2, 0);
                     lbl_8087F9F8->fn_805AE038(0);
                 } else if (isMarked) {
                     fn_803DEE24(effect, &color, &back);
-                    atn::DrawHelper::instance_->fn_80064AC4(position, rotation, scale, uvStart, uvEnd, back.ToArgb(), 0,
-                                                            -12.0f, &mIconMark2Shine, 0);
-                    atn::DrawHelper::instance_->fn_80064AC4(position, rotation, scale, uvStart, uvEnd, color.ToArgb(),
-                                                            0, -13.0f, &mIconMark2, 0);
+                    atn::DrawHelper::instance_->fn_80064AC4(position, rotation, scale, -12.0f, uvStart, uvEnd, back.ToArgb(), 0, &mIconMark2Shine, 0);
+                    atn::DrawHelper::instance_->fn_80064AC4(position, rotation, scale, -13.0f, uvStart, uvEnd, color.ToArgb(), 0, &mIconMark2, 0);
                     lbl_8087F9F8->fn_805AE038(effect);
                 } else {
                     color = mWindF;
                     back = mWindB;
-                    atn::DrawHelper::instance_->fn_80064AC4(position, rotation, scale, uvStart, uvEnd, back.ToArgb(), 0,
-                                                            -12.0f, &mIconMark2Shine, 0);
-                    atn::DrawHelper::instance_->fn_80064AC4(position, rotation, scale, uvStart, uvEnd, color.ToArgb(),
-                                                            0, -13.0f, &mIconMark2, 0);
+                    atn::DrawHelper::instance_->fn_80064AC4(position, rotation, scale, -12.0f, uvStart, uvEnd, back.ToArgb(), 0, &mIconMark2Shine, 0);
+                    atn::DrawHelper::instance_->fn_80064AC4(position, rotation, scale, -13.0f, uvStart, uvEnd, color.ToArgb(), 0, &mIconMark2, 0);
                     lbl_8087F9F8->fn_805AE038(0);
                 }
             }
@@ -3528,10 +3522,8 @@ void GameUI::fn_803DCA84(CharaTask* chara, float* scale) {
         atn::Vector3 rectScale(size, size, size);
         atn::Vector2 uvStart(0.0f, 0.0f);
         atn::Vector2 uvEnd(1.0f, 1.0f);
-        atn::DrawHelper::instance_->fn_80064AC4(position, rotation, rectScale, uvStart, uvEnd, color, 0, -11.0f,
-                                                &mIconMark, 0);
-        atn::DrawHelper::instance_->fn_80064AC4(position, rotation, rectScale, uvStart, uvEnd, shineColor, 0, -10.0f,
-                                                &mIconMarkShine, 0);
+        atn::DrawHelper::instance_->fn_80064AC4(position, rotation, rectScale, -11.0f, uvStart, uvEnd, color, 0, &mIconMark, 0);
+        atn::DrawHelper::instance_->fn_80064AC4(position, rotation, rectScale, -10.0f, uvStart, uvEnd, shineColor, 0, &mIconMarkShine, 0);
     }
 }
 

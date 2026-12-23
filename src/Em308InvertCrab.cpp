@@ -33,7 +33,6 @@ void fn_80040B40(DamageResult& result, const db::Skill* skill, CharaStatus* stat
                  const Unk807C6B90& b);  // empty in this version
 int fn_8004D314(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* position, const atn::Vector3* move,
                 unsigned int mask, const atn::ColliBase* ignore, int flag, float radius, float a);
-void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* center, unsigned int color, float radius, float a);
 void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
                  const atn::Vector3& position, const atn::Vector3& rotation, float scale,
                  const boost::function<void()>& callback);
@@ -759,7 +758,7 @@ void Em308InvertCrab::fn_802F5370() {
         }
         fn_802F33A0();
         if (mDebugDisp != 0) {
-            fn_80063D3C(atn::DrawHelper::instance_, &mUnk1564, 0xFFFF0000, 20.0f, 100000.0f);
+            atn::DrawHelper::instance_->DrawLineSphere(mUnk1564, 20.0f, 100000.0f, 0xFFFF0000);
         }
     }
 }

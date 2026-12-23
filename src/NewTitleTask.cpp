@@ -76,7 +76,6 @@ extern GameSaveBanner* lbl_8087F470;  // set by GameSaveBanner
 extern "C" {
 void fn_8004BF64(atn::Camera* camera, float a, float b);  // moves the camera with the pad
 int fn_8006A204(atn::FadeCommon* fade);  // is it over
-float fn_80076FF8(atn::GraphicsDevice* device);
 int fn_800A45D0(atn::NandManager* nand, const char* name, int* error, int a, int b);  // does the file exist
 int fn_800A472C(atn::NandManager* nand, unsigned int* length, int* error);            // length of the open file
 void fn_800A4794(atn::NandManager* nand, const char* name, int size, int* error);     // creates a file
@@ -390,7 +389,7 @@ bool NewTitleTask::Query() {
             mUnk64.SetTarget(mUnk368.mTgt);
             mUnk64.mUpVector.Set(0.0f, 1.0f, 0.0f);
             mUnk64.SetAngleOfView(mUnk368.mAng);
-            mUnk64.SetAspectRate(fn_80076FF8(atn::GraphicsDevice::instance_));
+            mUnk64.SetAspectRate(atn::GraphicsDevice::instance_->GetAspect());
 
             atn::MindowsFolder* folder = mUnk314.CreateFolder("NewTitle");
             folder->AddBool("FreeCamera", &mFreeCamera, 0, 0);

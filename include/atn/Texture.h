@@ -24,13 +24,9 @@ public:
     void fn_800D58A4();             // 0x800D58A4
     GXTexObj* fn_804ABF40() { return &mTexObj; }  // 0x804ABF40
 
-    // Both are inlined in 0x8007B100. IsValid is in LastWorld_tools.rso, the other name is descriptive.
+    // Both are inlined in 0x8007B100, IsValid also in 0x8005E838. IsValid is in LastWorld_tools.rso, the other name is descriptive.
     bool IsValid() {
-        bool valid = false;
-        if (mBuffer != 0 || (IsLoading() == 0 && mHandle.GetState() == 3)) {
-            valid = true;
-        }
-        return valid;
+        return mBuffer != 0 || (IsLoading() == 0 && mHandle.GetState() == 3) ? true : false;
     }
     int GetNumMipLevels() const { return mBuffer != 0 ? mUnk2F : mHandle.GetNumMipLevels(); }
 

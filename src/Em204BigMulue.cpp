@@ -34,9 +34,6 @@ void fn_8004D124(atn::ColliList* list);  // collects the active objects again
 // Finds what a sphere hits first on its way along a direction; result is the place.
 int fn_8004D314(atn::ColliList* list, atn::Vector3* result, const atn::Vector3* start, const atn::Vector3* direction,
                 float radius, unsigned int mask, const atn::ColliBase* ignore, int flag);
-void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* position, unsigned int color, float size, float arg4);
-void fn_800638B0(atn::DrawHelper* helper, const atn::Vector3* start, const atn::Vector3* end, unsigned int color,
-                 float arg4, float arg5);
 }
 
 // Descriptive name. The register use in 0x802AEB08, 0x802B07F0 and 0x802B17AC shows a function with a reference.
@@ -898,9 +895,9 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* offset) {
         }
         points[i] = hit;
         if (mDebugDisp != 0) {
-            fn_80063D3C(atn::DrawHelper::instance_, &points[i], 0xFF00FFFF, 20.0f, 0.0f);
+            atn::DrawHelper::instance_->DrawLineSphere(points[i], 20.0f, 0.0f, 0xFF00FFFF);
             atn::Vector3 end = start + direction;
-            fn_800638B0(atn::DrawHelper::instance_, &start, &end, 0xFF00FFFF, 10.0f, 7.0f);
+            atn::DrawHelper::instance_->fn_800638B0(start, end, 10.0f, 7.0f, 0xFF00FFFF);
         }
     }
     if (i == 4) {
@@ -912,10 +909,10 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* offset) {
         offset->y = 0.0f;
         mCenterPos = *offset;
         if (mDebugDisp != 0) {
-            fn_80063D3C(atn::DrawHelper::instance_, &center0, 0xFFFFFF00, 10.0f, 0.0f);
-            fn_80063D3C(atn::DrawHelper::instance_, &center1, 0xFFFFAA00, 10.0f, 0.0f);
-            fn_800638B0(atn::DrawHelper::instance_, &center0, &mCenterPos, 0xFF00FFFF, 10.0f, 7.0f);
-            fn_800638B0(atn::DrawHelper::instance_, &center1, &mCenterPos, 0xFF00AAFF, 10.0f, 7.0f);
+            atn::DrawHelper::instance_->DrawLineSphere(center0, 10.0f, 0.0f, 0xFFFFFF00);
+            atn::DrawHelper::instance_->DrawLineSphere(center1, 10.0f, 0.0f, 0xFFFFAA00);
+            atn::DrawHelper::instance_->fn_800638B0(center0, mCenterPos, 10.0f, 7.0f, 0xFF00FFFF);
+            atn::DrawHelper::instance_->fn_800638B0(center1, mCenterPos, 10.0f, 7.0f, 0xFF00AAFF);
         }
         result = 1;
     }
@@ -927,9 +924,9 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* offset) {
         position.y = 0.0f;
         center.y = 0.0f;
         if ((position - center).GetSquareLength() < 2500.0f) {
-            fn_80063D3C(atn::DrawHelper::instance_, &mCenterPos, 0xFF0044AA, 20.0f, 0.0f);
+            atn::DrawHelper::instance_->DrawLineSphere(mCenterPos, 20.0f, 0.0f, 0xFF0044AA);
         } else {
-            fn_80063D3C(atn::DrawHelper::instance_, &mCenterPos, 0xFFAA0000, 20.0f, 0.0f);
+            atn::DrawHelper::instance_->DrawLineSphere(mCenterPos, 20.0f, 0.0f, 0xFFAA0000);
         }
     }
     return result;

@@ -40,6 +40,11 @@ public:
     float GetAngleOfView() const { return mAngleOfView; }
     float GetNearClip() const { return mNearClip; }
     float GetFarClip() const { return mFarClip; }
+    // The four of the orthographic projection are not in the RSO, their names are descriptive (0x800748D8).
+    float GetTop() const { return mTop; }
+    float GetBottom() const { return mBottom; }
+    float GetLeft() const { return mLeft; }
+    float GetRight() const { return mRight; }
     float fn_80385B40() const { return mUnk4C; }                                   // weak at 0x80385B40
     const Frustum& GetFrustum() const { return mFrustum; }  // 0x800F80A0, the name is descriptive
     void SetPosition(const Vector3& position) { mPosition = position; }

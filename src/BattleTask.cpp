@@ -1494,7 +1494,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int a) {
             vertices[i + 1].mColor = color.ToArgb();
             vertices[i + 1].mUV = atn::Lerp(atn::Vector2(1.0f, 0.0f), atn::Vector2(0.0f, 0.0f), (float)i / num);
         }
-        atn::DrawHelper::GetInstance()->fn_80064F00(vertices, num + 1, 0xA0, 0, &mHateMove, 0.0f);
+        atn::DrawHelper::GetInstance()->fn_80064F00(vertices, num + 1, GX_TRIANGLEFAN, 0, &mHateMove, 0.0f);
 
         if (line.mUnk70 == 8) {
             if (data->mTarget->IsPlayer()) {

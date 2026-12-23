@@ -246,8 +246,8 @@ public:
     int mUnk01C;                   // +0x01C, draws the borders of a 4:3 picture on a wide screen (0x800BE090)
     unsigned char mUnk020[0xC];    // +0x020, unknown
     int mUnk02C;                   // +0x02C, turns all fog off (0x800C06B0)
-    unsigned char mUnk030[4];      // +0x030, unknown
-    int mUnk034;                   // +0x034, raised during some movies (0x8048E9E0)
+    int mUnk030;                   // +0x030, gamma of the copy to the frame buffer (0x8007192C)
+    int mUnk034;                   // +0x034, VISetGamma (0x8007192C), raised during some movies (0x8048E9E0)
     unsigned char mUnk038[4];      // +0x038, unknown
     Color mClearColor;             // +0x03C
     MindowsFolder* mFolder;        // +0x04C, the "Render" debug folder; RenderManager adds to it (0x800BD104)
@@ -255,15 +255,20 @@ public:
     Bloom mBloom;                  // +0x054
     Dof mDof;                      // +0x0D4
     ShadowParam mShadow;           // +0x104
-    unsigned char mUnk12C[8];      // +0x12C, unknown
+    int mUnk12C;                   // +0x12C, makes the shadows red (0x80073A6C)
+    unsigned char mUnk130[4];      // +0x130, unknown
     int mUnk134;                   // +0x134, set for some maps (0x8049D2E4)
     unsigned char mUnk138[0xC];    // +0x138, unknown
     int mUnk144;                   // +0x144, the script switches it off in one scene (0x803A0D70)
-    unsigned char mUnk148[0xC];    // +0x148, unknown
+    unsigned char mUnk148[4];      // +0x148, unknown
+    int mUnk14C;                   // +0x14C, shows only the textures of the lights (0x80073194)
+    unsigned char mUnk150[4];      // +0x150, unknown
     int mUnk154;                   // +0x154, added to the depth ramp of the RenderManager (0x800BD9C0)
     unsigned char mUnk158[0x20];   // +0x158, unknown
     int mUnk178;                   // +0x178, added to the level of detail in the shadow (0x8008E304)
-    unsigned char mUnk17C[0x44];   // +0x17C, unknown
+    unsigned char mUnk17C[0x10];   // +0x17C, unknown
+    int mUnk18C;                   // +0x18C, the simple kind of shadow is used (0x80074EC8)
+    unsigned char mUnk190[0x30];   // +0x190, unknown
     float mCameraNearClip;         // +0x1C0, word CAMERA_CLIP
     float mCameraFarClip;          // +0x1C4
     unsigned char mUnk1C8[8];      // +0x1C8, unknown
@@ -271,7 +276,8 @@ public:
     unsigned char mUnk1D4[0x18];   // +0x1D4, unknown
     float mUnk1EC;                 // +0x1EC: distance up to which occluders are used (0x8008D78C)
     float mUnk1F0;                 // +0x1F0: width and height of the smallest occluder on the screen
-    unsigned char mUnk1F4[0x14];   // +0x1F4, unknown
+    unsigned char mUnk1F4[0x10];   // +0x1F4, unknown
+    int mUnk204;                   // +0x204, a material that is set already is not set again (0x80074EC8)
     float mUnk208[4];              // +0x208: distances of the levels of detail (0x80092A4C)
     float mUnk218;                 // +0x218, distance from which CharaTask::Update leaves the motion out
     float mUnk21C;                 // +0x21C, distance from which CharaTask::ControlMotion plays only one motion
@@ -290,10 +296,11 @@ public:
     int mUnk39C;                   // +0x39C, sorts the elements of a layer by material (0x800BE8B4)
     unsigned char mUnk3A0[4];      // +0x3A0, unknown
     float mFrameStep;              // +0x3A4, 1 at normal speed; the name is descriptive
-    unsigned char mUnk3A8[4];      // +0x3A8, unknown
+    int mUnk3A8;                   // +0x3A8, kind of the texture cache: 0 to 2 (0x80071E04)
     int mUnk3AC;                   // +0x3AC, 0 for a progressive picture (0x800BC798), saved and restored around a movie (0x8048E9E0)
     int mVerticalFilter[7];        // +0x3B0, the name is descriptive
-    unsigned char mUnk3CC[0x10];   // +0x3CC, unknown
+    int mVerticalFilterSum;        // +0x3CC, of the seven values, written by 0x80071AFC; the name is descriptive
+    unsigned char mUnk3D0[0xC];    // +0x3D0, unknown
     GammaSettings mGamma;          // +0x3DC
     int mUnk410;                   // +0x410, enables mUnk20F_10 of the characters (0x80145334)
     int mUnk414;                   // +0x414

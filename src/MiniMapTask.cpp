@@ -24,21 +24,6 @@
 extern "C" {
 extern atn::Matrix3x4 lbl_807C7060;  // identity
 
-// Draw a texture, one with a mask, and the same two rotated around the center.
-void fn_8005E7F4(atn::DrawHelper* helper, unsigned int color, atn::Texture* texture, atn::Texture* mask, float x,
-                 float y, float z, float w, float h, float u, float v, float uWidth, float vHeight);
-void fn_8005EDF0(atn::DrawHelper* helper, unsigned int color, atn::Texture* texture, float x, float y, float z,
-                 float w, float h, float angle, float u, float v, float uWidth, float vHeight, int arg13, int arg14);
-void fn_8005EE38(atn::DrawHelper* helper, unsigned int color, atn::Texture* texture, atn::Texture* mask, float x,
-                 float y, float z, float w, float h, float angle, float u, float v, float uWidth, float vHeight,
-                 float maskU, float maskV, float maskWidth, float maskHeight, int arg18);
-
-float fn_80076FF8(atn::GraphicsDevice* device);  // screen width / height, corrected for 4:3 and 16:9
-void fn_80071D68(atn::GraphicsDevice* device, const atn::Matrix4x4& matrix);  // sets a perspective projection
-void fn_80071D74(atn::GraphicsDevice* device, const atn::Matrix4x4& matrix);  // sets an orthographic projection
-void fn_80071E04(atn::GraphicsDevice* device);                                // resets the render states
-void fn_800760BC(atn::GraphicsDevice* device, int x, int y, int width, int height);  // sets the scissor box
-void fn_800760D0(atn::GraphicsDevice* device);                                       // back to its default
 unsigned char* fn_800A96AC(atn::PostFxManager* manager, int width, int height, int format);  // temporary buffer
 void fn_8007FAF0(atn::Material* material, int blendMode);
 }
@@ -174,10 +159,10 @@ void MiniMapTask::Draw() {
     atn::Vector3 rotation(front.x, 0.0f, -front.z);
     atn::DirectionToRotation(rotation);
 
-    fn_8005EE38(atn::DrawHelper::instance_, 0xFF395A83, &atn::DrawHelper::instance_->mWhite, &mPlayerTexture,
-                mParam.mX + 0.5f * mParam.mWidth, mParam.mY + 0.5f * mParam.mHeight, 10.0f, 12.0f, 12.0f,
-                -(PlayerManager::instance_->GetHead()->mRotation.y - M_PI), 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f,
-                1.0f, 0);
+    atn::DrawHelper::instance_->fn_8005EE38(mParam.mX + 0.5f * mParam.mWidth, mParam.mY + 0.5f * mParam.mHeight, 10.0f,
+                                            12.0f, 12.0f, -(PlayerManager::instance_->GetHead()->mRotation.y - M_PI),
+                                            0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0xFF395A83,
+                                            &atn::DrawHelper::instance_->mWhite, &mPlayerTexture, 0);
 
     for (unsigned int i = 0; i < ICON_MAX; i++) {
         if (mIcons[i].mVisible == 1 &&
@@ -203,22 +188,25 @@ void MiniMapTask::Draw() {
                 atn::Vector3 arrow(edge.x, 0.0f, -edge.z);
                 atn::DirectionToRotation(arrow);
                 float arrowAngle = arrow.y;
-                fn_8005EDF0(atn::DrawHelper::instance_, mParam.mArrowColor.ToArgb(), &mArrowShine, center.x + point.x,
-                            center.y + point.z, 10.0f, arrowShineSize * mIcons[i].mScale,
-                            arrowShineSize * mIcons[i].mScale, arrowAngle, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
-                fn_8005EE38(atn::DrawHelper::instance_, mIcons[i].mColor.ToArgb(), &mArrowTexture, &mArrowMask,
-                            center.x + point.x, center.y + point.z, 10.0f, arrowSize * mIcons[i].mScale,
-                            arrowSize * mIcons[i].mScale, arrowAngle, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0);
+                atn::DrawHelper::instance_->fn_8005EDF0(center.x + point.x, center.y + point.z, 10.0f,
+                                                        arrowShineSize * mIcons[i].mScale,
+                                                        arrowShineSize * mIcons[i].mScale, arrowAngle, 0.0f, 0.0f,
+                                                        1.0f, 1.0f, mParam.mArrowColor.ToArgb(), &mArrowShine, 1, 1);
+                atn::DrawHelper::instance_->fn_8005EE38(center.x + point.x, center.y + point.z, 10.0f,
+                                                        arrowSize * mIcons[i].mScale, arrowSize * mIcons[i].mScale,
+                                                        arrowAngle, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+                                                        mIcons[i].mColor.ToArgb(), &mArrowTexture, &mArrowMask, 0);
             } else {
                 atn::DrawHelper::instance_->fn_8005E3E4(center.x + point.x - 0.5f * pointShineSize * mIcons[i].mScale,
                                                         center.y + point.z - 0.5f * pointShineSize * mIcons[i].mScale,
                                                         10.0f, pointShineSize * mIcons[i].mScale,
                                                         pointShineSize * mIcons[i].mScale, 0.0f, 0.0f, 1.0f, 1.0f,
                                                         mParam.mPointColor.ToArgb(), &mPointShine, 1, 1);
-                fn_8005E7F4(atn::DrawHelper::instance_, mIcons[i].mColor.ToArgb(), &mPointTexture, &mPointMask,
-                            center.x + point.x - 0.5f * pointSize * mIcons[i].mScale,
-                            center.y + point.z - 0.5f * pointSize * mIcons[i].mScale, 10.0f,
-                            pointSize * mIcons[i].mScale, pointSize * mIcons[i].mScale, 0.0f, 0.0f, 1.0f, 1.0f);
+                atn::DrawHelper::instance_->fn_8005E7F4(center.x + point.x - 0.5f * pointSize * mIcons[i].mScale,
+                                                        center.y + point.z - 0.5f * pointSize * mIcons[i].mScale,
+                                                        10.0f, pointSize * mIcons[i].mScale,
+                                                        pointSize * mIcons[i].mScale, 0.0f, 0.0f, 1.0f, 1.0f,
+                                                        mIcons[i].mColor.ToArgb(), &mPointTexture, &mPointMask);
             }
         }
     }
@@ -241,7 +229,7 @@ void MiniMapTask::Draw() {
 
 void MiniMapTask::fn_804A9EB4() {
     float scale = 52.0f / mParam.mRange;
-    float aspect = fn_80076FF8(atn::GraphicsDevice::instance_);
+    float aspect = atn::GraphicsDevice::instance_->GetAspect();
     int width = atn::GraphicsDevice::instance_->mWidth;
     int height = atn::GraphicsDevice::instance_->mHeight;
     aspect = 1.0f / (aspect / ((float)width / height));
@@ -281,11 +269,11 @@ void MiniMapTask::fn_804A9EB4() {
                                                     mParam.mPointShineSize * icon.mScale,
                                                     mParam.mPointShineSize * icon.mScale, 0.0f, 0.0f, 1.0f, 1.0f,
                                                     mParam.mPointColor.ToArgb(), &mPointShine, 1, 1);
-            fn_8005E7F4(atn::DrawHelper::instance_, icon.mColor.ToArgb(), &mPointTexture, &mPointMask,
-                        point.x - 0.5f * mParam.mPointSize * icon.mScale,
-                        point.z - 0.5f * mParam.mPointSize * icon.mScale, 10.0f,
-                        mParam.mPointSize * icon.mScale, mParam.mPointSize * icon.mScale, 0.0f, 0.0f, 1.0f,
-                        1.0f);
+            atn::DrawHelper::instance_->fn_8005E7F4(point.x - 0.5f * mParam.mPointSize * icon.mScale,
+                                                    point.z - 0.5f * mParam.mPointSize * icon.mScale, 10.0f,
+                                                    mParam.mPointSize * icon.mScale, mParam.mPointSize * icon.mScale,
+                                                    0.0f, 0.0f, 1.0f, 1.0f, icon.mColor.ToArgb(), &mPointTexture,
+                                                    &mPointMask);
         }
     }
 
@@ -421,13 +409,13 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
 
     atn::Camera camera(pParam->GetCamera());
     pParam->SetCamera(mCamera);
-    fn_80071D74(atn::GraphicsDevice::GetInstance(), mCamera.GetProjectionMtx());
+    atn::GraphicsDevice::GetInstance()->SetProjectionMatrixOrtho(mCamera.GetProjectionMtx());
     int width = atn::GraphicsDevice::GetInstance()->GetWidth();
     int height = atn::GraphicsDevice::GetInstance()->GetHeight();
     atn::IRenderLayer* layer = atn::RenderManager::GetInstance()->GetLayer(0x10);
     int flags = layer->GetUnk0C();
     pParam->fn_800C0508(1);
-    fn_800760BC(atn::GraphicsDevice::GetInstance(), (width - 0x100) / 2, (height - 0x100) / 2, 0x100, 0x100);
+    atn::GraphicsDevice::GetInstance()->fn_800760BC((width - 0x100) / 2, (height - 0x100) / 2, 0x100, 0x100);
     layer->SetUnk0C(flags & ~2);
     mModel.Render(pParam);
     if (mModel.IsUnk004_10()) {
@@ -435,7 +423,7 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
         mModel.Render(pParam);
     }
     atn::GraphicsDevice::GetInstance()->fn_80075DEC();
-    fn_800760D0(atn::GraphicsDevice::GetInstance());
+    atn::GraphicsDevice::GetInstance()->fn_800760D0();
 
     atn::PostFxManager::GetInstance()->fn_804ABF14();
     unsigned char* buffer = fn_800A96AC(atn::PostFxManager::GetInstance(), 0x100, 0x100, GX_TF_RGB565);
@@ -447,7 +435,7 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
     GXCopyTex(buffer, GX_FALSE);
     GXPixModeSync();
 
-    fn_80071E04(atn::GraphicsDevice::GetInstance());
+    atn::GraphicsDevice::GetInstance()->SetDefaultState();
     atn::GraphicsDevice::GetInstance()->fn_804ABF28(0);
     GXSetNumTexGens(1);
     GXSetNumChans(0);
@@ -471,26 +459,26 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
                     atn::Vector4(min, max, 0.0f, 1.0f));
     atn::GraphicsDevice::GetInstance()->fn_804ABF28(1);
     atn::DrawHelper::ComDrawTextureMask command;
-    command.mCount = 1;
+    command.mIs2D = 1;
     command.mVertices = vertices;
     command.mTexture = &texObj;
     command.mMask = mBaseMask.fn_804ABF40();
-    command.mUnk14 = 0;
-    command.mUnk18 = 0;
+    command.mZWrite = false;
+    command.mBlendMode = 0;
     command.Render(pParam);
 
     atn::PostFxManager::GetInstance()->fn_804ABF14();
-    fn_80071E04(atn::GraphicsDevice::GetInstance());
+    atn::GraphicsDevice::GetInstance()->SetDefaultState();
     layer->SetUnk0C(flags);
     pParam->SetCamera(camera);
-    fn_80071D68(atn::GraphicsDevice::GetInstance(), camera.GetProjectionMtx());
+    atn::GraphicsDevice::GetInstance()->SetProjectionMatrixPerspective(camera.GetProjectionMtx());
 }
 
 void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
     atn::Camera oldCamera(manager->GetCamera());
     atn::Camera camera(mCamera);
     float size = mParam.mRange * atn::GraphicsDevice::GetInstance()->fn_803D71CC() / 52.0f;
-    float aspect = fn_80076FF8(atn::GraphicsDevice::GetInstance());
+    float aspect = atn::GraphicsDevice::GetInstance()->GetAspect();
     camera.SetTop(0.5f * size);
     camera.SetBottom(0.5f * -size);
     camera.SetLeft(0.5f * -size * aspect);
@@ -501,7 +489,7 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
     camera.SetUpVector(0.0f, 0.0f, -1.0f);
     camera.CalcMatrix();
     manager->SetCamera(camera);
-    fn_80071D74(atn::GraphicsDevice::GetInstance(), camera.GetProjectionMtx());
+    atn::GraphicsDevice::GetInstance()->SetProjectionMatrixOrtho(camera.GetProjectionMtx());
     // The original does not use the results.
     atn::GraphicsDevice::GetInstance()->GetWidth();
     atn::GraphicsDevice::GetInstance()->GetHeight();
@@ -542,10 +530,10 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
         mModel.fn_80093E30(material->GetNameCrc(), 1);
     }
     atn::GraphicsDevice::GetInstance()->fn_80075DEC();
-    fn_800760D0(atn::GraphicsDevice::GetInstance());
+    atn::GraphicsDevice::GetInstance()->fn_800760D0();
     layer->SetUnk0C(flags);
     manager->SetCamera(oldCamera);
-    fn_80071D68(atn::GraphicsDevice::GetInstance(), oldCamera.GetProjectionMtx());
+    atn::GraphicsDevice::GetInstance()->SetProjectionMatrixPerspective(oldCamera.GetProjectionMtx());
 }
 
 int MiniMapTask::VFunc01() {

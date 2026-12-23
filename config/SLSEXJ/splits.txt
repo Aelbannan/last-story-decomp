@@ -126,8 +126,13 @@ atn/Polynomial2Curve.cpp:
 atn/Curve.cpp:
 	.text       start:0x8005DC74 end:0x8005DD60
 
-atn/DrawHelper/ComDraw.cpp:
-	.text       start:0x80065060 end:0x80068DB0
+atn/DrawHelper.cpp:
+	.text       start:0x8005DD60 end:0x80068DB0
+	.rodata     start:0x80731140 end:0x80731390
+	.data       start:0x807777C0 end:0x80777B08
+	.sdata      start:0x8087D728 end:0x8087D730
+	.sbss       start:0x8087EEB0 end:0x8087EEB8
+	.sdata2     start:0x808809A0 end:0x808809E8
 
 atn/FadeColor.cpp:
 	.text       start:0x8006A318 end:0x8006A5A8
@@ -148,11 +153,14 @@ unk/unk_8006FAB0.cpp:
 	.rodata     start:0x807316A0 end:0x807316B8
 	.sdata2     start:0x80880A58 end:0x80880A70
 
-unk/unk_80071220.cpp:
+atn/GraphicsDevice.cpp:
 	.text       start:0x80071220 end:0x8007708C
 	.ctors      start:0x8072D2B0 end:0x8072D2B4
 	.rodata     start:0x807316B8 end:0x80731838
+	.data       start:0x80777C18 end:0x80777D08
+	.bss        start:0x807C6C08 end:0x807C7028
 	.sdata      start:0x8087D738 end:0x8087D740
+	.sbss       start:0x8087EED8 end:0x8087EEF0
 	.sdata2     start:0x80880A70 end:0x80880AD0
 
 atn/LensFlare.cpp:

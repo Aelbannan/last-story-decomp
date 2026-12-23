@@ -51,7 +51,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3& position, unsigned int color, float radius, float height);
 // Keeps the model above the ground by the height of a node.
 const atn::EffFile* fn_800EFD04(int id);  // effect of a bullet
 const atn::EfpFile* fn_800EFDA0(int id);
@@ -1539,7 +1538,7 @@ void EnemyQuarkStand::fn_8035223C() {
         BattleTask::GetInstance()->Explode(this, mSonicSkill, mUnk16EC, mUnk16E0 + offset,
                                        atn::Vector3(0.0f, angle, 0.0f), 3.0f, 0, 30, -1, -1, 1.0f);
         if (mDebugDisp) {
-            fn_80063D3C(atn::DrawHelper::instance_, mUnk16E0 + offset, 0xFF000000, mSonicSkill->mEffect.mUnk44, 1000.0f);
+            atn::DrawHelper::instance_->DrawLineSphere(mUnk16E0 + offset, mSonicSkill->mEffect.mUnk44, 1000.0f, 0xFF000000);
         }
     }
     if (mUnk16DC >= mUnk1CCC) {

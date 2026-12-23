@@ -226,6 +226,11 @@ _RECORD_VOID_POINTERS = {
     "include/Inventory.h": re.compile(
         r"^\s*(?:const void\* mParam;|Candidate\(int id = 0, short num = 1, short rate = 10, const void\* param = 0\))"
     ),
+    # Pointers into the FIFO of the graphics chip, whose type the library gives: GXGetFifoPtrs(const GXFifoObj*, void**,
+    # void**) and GXEnableBreakPt(void*). They are only read, kept in the queue and passed on (0x80071AFC, 0x80072BDC).
+    "src/atn/GraphicsDevice.cpp": re.compile(
+        r"^\s*(?:void\* (?:mWritePtr|readPtr|writePtr);|static inline void Enqueue\(void\* writePtr,)"
+    ),
     "src/Inventory.cpp": re.compile(r"^static inline void AddCandidate\([^()]*, const void\* param\) \{"),
     # Copies of the arguments of PlayEx (0x8023A680) and GroupClear (0x80239DAC), see _EFFECT_POINTER_LINE.
     "include/atn/EffectManager.h": re.compile(r"^\s*const void\* (?:mUnk10|mKey);"),
@@ -305,7 +310,7 @@ def _code_rule_text(path: Path, code: str) -> str:
             return ""
     for file, line in _RECORD_VOID_POINTERS.items():
         if path.as_posix().endswith(file) and line.match(code):
-            return code.replace("const void*", "")
+            return re.sub(r"(?:const )?void\*", "", code)
     if path.as_posix().endswith(_EFFECT_POINTER_FILES) and _EFFECT_POINTER_LINE.match(code):
         return code.replace("const void*", "", 1)
     for header, method in _RSO_VOID_POINTER_METHODS.items():

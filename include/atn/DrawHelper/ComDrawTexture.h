@@ -2,15 +2,19 @@
 #ifndef ATN_DRAWHELPER_COMDRAWTEXTURE_H
 #define ATN_DRAWHELPER_COMDRAWTEXTURE_H
 
-#include "atn/DrawHelper.h"
-#include "atn/IRender.h"
+#include "atn/DrawHelper/DrawCommand.h"
 
 namespace atn {
 
-class DrawHelper::ComDrawTexture : public IRender {
+// Textured rectangle, sizeof 0x14. The member names are descriptive.
+class DrawHelper::ComDrawTexture : public DrawCommand {
 public:
-    virtual ~ComDrawTexture();
-    virtual void Render(RenderManager* pParam);
+    virtual void Render(RenderManager* pParam);  // 0x8006533C
+
+    Vertex* mVertices;    // +0x08: four
+    GXTexObj* mTexture;   // +0x0C
+    bool mBlend;          // +0x10
+    bool mZWrite;         // +0x11
 };
 
 }  // namespace atn

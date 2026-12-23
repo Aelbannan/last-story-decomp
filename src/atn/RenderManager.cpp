@@ -453,7 +453,7 @@ static inline GXColor ArgbToGXColor(const Color& color) {
 void RenderManager::fn_800BFCB4(float x, float y, Color topLeft, Color topRight, Color bottomLeft, Color bottomRight,
                                 int width, int height) {
     GraphicsDevice* device = GraphicsDevice::instance_;
-    unsigned int zMode = device->mZMode;
+    RenderState state = device->mState;
     device->SetRenderState((StateType)8, 1);
     device->SetRenderState((StateType)9, GX_ALWAYS);
     device->SetRenderState((StateType)10, 0);
@@ -494,7 +494,7 @@ void RenderManager::fn_800BFCB4(float x, float y, Color topLeft, Color topRight,
     GXColor4u8(color2.r, color2.g, color2.b, color2.a);
     GXTexCoord2f32(0.0f, 1.0f);
     GXEnd();
-    GraphicsDevice::instance_->fn_80076A28(zMode);
+    GraphicsDevice::instance_->fn_80076A28(state);
 }
 
 void RenderManager::fn_800C0508(int clear) {

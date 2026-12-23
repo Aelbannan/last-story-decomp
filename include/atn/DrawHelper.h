@@ -3,6 +3,7 @@
 #define ATN_DRAWHELPER_H
 
 #include "atn/FrameAllocator.h"
+#include "atn/Matrix3x4.h"
 #include "atn/Texture.h"
 #include "atn/Vector2.h"
 #include "atn/Vector3.h"
@@ -10,12 +11,17 @@
 
 namespace atn {
 
-class Matrix3x4;
-
-// Draws text and simple shapes, sizeof 0x504. The nested classes are the queued commands (see atn/DrawHelper/).
-// Only the members used so far are listed.
+// Draws text and simple shapes, sizeof 0x504 (0x8005DD60). The nested classes are the queued commands (see
+// atn/DrawHelper/).
 class DrawHelper {
 public:
+    DrawHelper() : mUnkA0(18) { mMatrix.SetIdentity(); }  // inlined in 0x8005DD60
+    virtual ~DrawHelper();                                // 0x8005DE30
+
+    static void fn_8005DD60();                          // 0x8005DD60: creates the instance
+    void fn_8005DED8(int size, const char* fontName);   // 0x8005DED8: size of the memory for the commands of a frame
+
+    class DrawCommand;
     class ComDrawColliObject;
     class ComDrawColliTree;
     class ComDrawD3TextureMask;
@@ -57,19 +63,56 @@ public:
                      int arg8, float arg9, bool arg10, int arg11, float arg12, float arg13, unsigned int arg14,
                      float left, float width, float fade);
 
+    // Vertex of the shapes without a texture, sizeof 0x10. The names are descriptive.
+    struct LineVertex {
+        LineVertex() {}  // 0x800610A0
+        void Set(const Vector3& position, unsigned int color) {
+            mPosition = position;
+            mColor = color;
+        }
+
+        Vector3 mPosition;    // +0x00
+        unsigned int mColor;  // +0x0C, 0xAARRGGBB
+    };
+
+    // A whole texture; the bool turns the blending on. The name is in LastWorld_tools.rso with the arguments of
+    // 0x8005DFC8.
+    void DrawD2(float x, float y, float z, float w, float h, unsigned int color, GXTexObj* texture,
+                bool blend);  // 0x8005DF90
+    void DrawD2(float x, float y, float z, float w, float h, unsigned int color, Texture* texture,
+                bool blend);  // 0x8005DFC8
+    // A part of a texture, with u and v of two opposite corners.
+    void fn_8005E000(float x, float y, float z, float w, float h, float left, float top, float right, float bottom,
+                     unsigned int color, GXTexObj* texture, int is2D, bool blend);  // 0x8005E000
+    // Fills the screen with a texture.
+    void fn_8005ED6C(float z, unsigned int color, GXTexObj* texture);  // 0x8005ED6C
+
     void DrawD2Rect(float x, float y, float z, float w, float h, unsigned int color);  // 0x80060D58
     void DrawLine(const Vector3& start, const Vector3& end, float arg2, unsigned int color);  // 0x80063764
 
     // All of these draw a part of a texture: position and size, then the place and size of the part. The command they
     // queue tells them apart: ComDrawTextureMono has no colors, ComDrawTextureMask a second texture. The three values before the part are the center and the angle of a rotation, blend is the blend mode.
     void fn_8005E3E4(float x, float y, float z, float w, float h, float u, float v, float uw, float vh,
-                     unsigned int color, Texture* texture, int blend, int arg12);  // 0x8005E3E4
+                     unsigned int color, Texture* texture, int blendMode, bool blend);  // 0x8005E3E4
+    void fn_8005E40C(float x, float y, float z, float w, float h, float left, float top, float right, float bottom,
+                     unsigned int color, GXTexObj* texture, int blendMode, bool blend);  // 0x8005E40C
+    void fn_8005E7F4(float x, float y, float z, float w, float h, float left, float top, float right, float bottom,
+                     unsigned int color, Texture* texture, Texture* mask);  // 0x8005E7F4: with a whole mask
     void fn_8005E838(float x, float y, float z, float w, float h, float u, float v, float uw, float vh, float maskU,
                      float maskV, float maskW, float maskH, unsigned int color, Texture* texture, Texture* mask,
                      int blend);  // 0x8005E838
+    // The next two turn the texture around its center.
+    void fn_8005EDF0(float x, float y, float z, float w, float h, float angle, float left, float top, float right,
+                     float bottom, unsigned int color, Texture* texture, int blendMode, bool blend);  // 0x8005EDF0
+    void fn_8005EE38(float x, float y, float z, float w, float h, float angle, float left, float top, float right,
+                     float bottom, float maskLeft, float maskTop, float maskRight, float maskBottom,
+                     unsigned int color, Texture* texture, Texture* mask, int blendMode);  // 0x8005EE38
     void fn_8005EEA0(float x, float y, float z, float w, float h, float centerX, float centerY, float angle, float u,
-                     float v, float uw, float vh, unsigned int color, Texture* texture, int blend,
-                     int arg15);  // 0x8005EEA0
+                     float v, float uw, float vh, unsigned int color, Texture* texture, int blendMode,
+                     bool blend);  // 0x8005EEA0
+    void fn_8005EEE0(float x, float y, float z, float w, float h, float centerX, float centerY, float angle,
+                     float left, float top, float right, float bottom, unsigned int color, GXTexObj* texture,
+                     int blendMode, bool blend);  // 0x8005EEE0
     void fn_8005F36C(float x, float y, float z, float w, float h, float centerX, float centerY, float angle, float u,
                      float v, float uw, float vh, float maskU, float maskV, float maskW, float maskH,
                      unsigned int color, Texture* texture, Texture* mask, int blend);  // 0x8005F36C
@@ -84,7 +127,16 @@ public:
                      float v, float uw, float vh, float maskU, float maskV, float maskW, float maskH,
                      unsigned int color, Texture* texture, Texture* mask);  // 0x800607C0
 
+    // Outline of a rectangle.
+    void fn_800610A4(float x, float y, float z, float w, float h, unsigned int color);  // 0x800610A4
     void fn_8006144C(float startX, float startY, float endX, float endY, float z, unsigned int color);  // 0x8006144C: line
+
+    // Frame of a window: four corners of the first texture, sides of the second one. The scale is that of the corners.
+    void fn_80061E2C(float x, float y, float z, float w, float h, float marginX, float marginY, float scaleX,
+                     float scaleY, unsigned int color, Texture* corner, Texture* side, int blendMode);  // 0x80061E2C
+
+    void fn_80062908(int arg0, int arg1, int arg2, int arg3, float depth);  // 0x80062908: queues a ComDrawColliObject
+    void fn_8006297C(int arg0, int arg1, int arg2, int arg3, float depth);  // 0x8006297C: queues a ComDrawColliTree
 
     void fn_800629F0(const Vector3& center, const Vector3& size, float arg2, unsigned int color,
                      const Matrix3x4* matrix);  // 0x800629F0: box, turned by the matrix if there is one
@@ -103,27 +155,44 @@ public:
         Vector2 mUV;          // +0x10
     };
 
-    // 0x80064F00: copies the vertices and queues them; the third argument is a GXPrimitive.
-    void fn_80064F00(const Vertex* vertices, int num, int primitive, int arg3, const Texture* texture, float depth);
-    void fn_80064AC4(const Vector3& position, const Vector3& rotation, const Vector3& scale, const Vector2& uvStart,
-                     const Vector2& uvEnd, unsigned int color, int arg7, float z, const Texture* texture,
-                     int arg10);  // 0x80064AC4: textured rectangle
+    // Rectangle of the size 1 in 3D, with a mask, that is scaled, turned and moved.
+    void fn_80064AC4(const Vector3& position, const Vector3& rotation, const Vector3& scale, float depth,
+                     const Vector2& uvMin, const Vector2& uvMax, unsigned int color, Texture* texture, Texture* mask,
+                     int zTest);  // 0x80064AC4
+    // 0x80064F00: copies the vertices and queues them.
+    void fn_80064F00(const Vertex* vertices, int num, GXPrimitive primitive, Texture* texture, Texture* mask,
+                     float depth);
+
     static DrawHelper* GetInstance() { return instance_; }  // 0x800F7250, name descriptive
     // 0x80062C8C: the wall of a cylinder around a point. The names are descriptive.
-    void fn_80062C8C(float x, float y, float z, float depth, float radius, float height, int num, unsigned int color);
+    void fn_80062C8C(float x, float y, float z, float depth, float radius, float height,
+                     unsigned int num, unsigned int color);
+    // 0x80062F7C: the same with an arrow on the ground that shows a direction. 0x80063200: circle on the ground.
+    void fn_80062F7C(float x, float y, float z, float depth, float radius, float height, float rotationY,
+                     unsigned int num, unsigned int color);
+    void fn_80063200(float x, float y, float z, float depth, float radius, unsigned int num, unsigned int color);
     // 0x80063484: sector of a circle with its center direction and angle. The names are descriptive.
-    void fn_80063484(float x, float y, float z, float rotationY, float depth, float radius, float angle, int num,
-                     unsigned int color);
+    void fn_80063484(float x, float y, float z, float rotationY, float depth, float radius, float angle,
+                     unsigned int num, unsigned int color);
+    // 0x800638B0: line with an arrow head at its end; a length of 0 or less gives a part of that of the line.
+    void fn_800638B0(const Vector3& start, const Vector3& end, float depth, float headLength, unsigned int color);
     void DrawLineSphere(const Vector3& center, float radius, float z, unsigned int color);  // 0x80063D3C
+    // 0x800641CC: cone around a direction, the angle is in degrees.
+    void fn_800641CC(const Vector3& position, const Vector3& direction, float length, float angle, float depth,
+                     unsigned int color);
+    // 0x8006471C: capsule.
+    void fn_8006471C(const Vector3& start, const Vector3& end, float radius, float depth, unsigned int color);
 
     static DrawHelper* instance_;  // 0x8087EEB0
 
-    unsigned char mUnk00[4];     // +0x00: unknown
     FrameAllocator mCommands;    // +0x04: memory for the commands of one frame (0x8005DED8)
     Texture mWhite;              // +0x10: name descriptive; used for shapes without a texture (0x801EFB90, 0x804A894C)
-    unsigned char mUnk40[0x30];  // +0x40: unknown
-    Texture mUnk70;              // +0x70
-    int mUnkA0;                  // +0xA0: set by atn::D2A_Task::Draw while it draws
+    Texture mGray;               // +0x40: "common/sys_gray.texture"
+    Texture mUnk70;              // +0x70: "common/sys_fade.texture"
+    int mUnkA0;                  // +0xA0: layer of the commands, set by atn::D2A_Task::Draw. 6, 8 and 13 are 3D
+    Matrix3x4 mMatrix;           // +0xA4: applied to the corners of the 2D shapes
+    unsigned char mUnkD4[0x30];  // +0xD4: unknown
+    wchar_t mTextBuffer[512];    // +0x104: converted text of DrawFont
 };
 
 }  // namespace atn
