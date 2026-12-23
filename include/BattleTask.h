@@ -186,6 +186,7 @@ public:
     HateStruct* GetHateStruct(const CharaTask* chara);  // 0x80103F60, descriptive name; null if there is none
     void SetHateAttRange(int range);               // 0x80105510, name inferred from LastWorld_tools.rso
     void fn_8010743C(const atn::Vector3* position, int restart, float scale);
+    void fn_8010653C(const CharaTask* chara, const atn::ModelBase* model);
     void fn_80107574();
     void fn_80109828(const char* text);            // adds a line to the LogMessageTask
     void fn_8010AB34();

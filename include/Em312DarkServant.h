@@ -43,6 +43,11 @@ public:
     virtual void vfunc64();                               // slot 64 0x8030F564
     virtual bool vfunc65(AttackInfo& info);               // slot 65 0x8030E26C
 
+    // Names unknown.
+    bool fn_8030E490() const;
+    void fn_8030E4AC();
+    void fn_8030E530();
+
     CharaTask* mUnk14D4;      // +0x14D4, 0x8030DA70
     int mUnk14D8;             // +0x14D8, 0x8030DA74
     int mUnk14DC;             // +0x14DC, 0x8030DA78

@@ -69,6 +69,8 @@ struct SkillPack {
 };
 
 namespace db {
+struct Skill;
+
 namespace wp {
 
 struct SP {
@@ -132,6 +134,10 @@ public:
     // The condition is a bit number tested in mUnk0C; the time is in frames.
     void SetCondition(unsigned int condition, int time);  // 0x8013310C
     void ClearCondition(unsigned int condition);          // 0x8013322C
+    // Names unknown; the argument types are those of the callers.
+    void fn_8012DF7C(int a, int b, const db::Skill* skill);
+    void fn_8012F440(unsigned int condition, int a, int b, int c, int d, int e, int f);
+    db::wp::SP* fn_80133EE8(int id);  // element of mUnk304 with this id or null
 
     int mUnk240;                                 // +0x240
     float mUnk244;                               // +0x244, copy of mHP

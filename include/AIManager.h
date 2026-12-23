@@ -4,6 +4,7 @@
 #include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/Task.h"
+#include "atn/Vector3.h"
 #include "atn/static_vector.h"
 #include "std/vector.h"
 
@@ -30,6 +31,13 @@ public:
     virtual ~AIManager();
     virtual bool Query();
     virtual void Draw();
+
+    // Returns the instance; a call to it is visible in the load order of 0x80254F6C.
+    static AIManager* Instance();
+
+    // Looks for a point of the scene around a position; returns its number, 0 or less without one. Name unknown.
+    int fn_80018D5C(const atn::Vector3& position, int a, float rotationY, float angle, float minLength, float maxLength,
+                    int b, int c, int d, unsigned int colliMask, int e);
 
 private:
     int mUnk48;                             // +0x48
@@ -62,5 +70,7 @@ private:
 };
 
 extern AIManager* lbl_8087EE68;  // the original name is unknown
+
+inline AIManager* AIManager::Instance() { return lbl_8087EE68; }
 
 #endif  // AIMANAGER_H

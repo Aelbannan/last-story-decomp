@@ -707,7 +707,7 @@ config.libs.append({
         Object(NonMatching, "Em002_01BlackSkelton.cpp"),
         Object(NonMatching, "Em002_02SkeltonKing.cpp"),
         Object(NonMatching, "Em002Skelton.cpp"),
-        Object(NonMatching, "Em006DarkMaster.cpp"),
+        Object(Matching, "Em006DarkMaster.cpp"),
         Object(NonMatching, "Em203GreaterDaemon.cpp"),
         Object(NonMatching, "Em203GreaterDaemonRed.cpp"),
         Object(NonMatching, "Em204BigMulue.cpp"),

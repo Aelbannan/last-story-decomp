@@ -7,12 +7,13 @@
 #include "atn/Vector3.h"
 #include "atn/static_vector.h"
 
+class Em312DarkServant;
+
 namespace gs {
 struct NpcSetPoint;
 }
 
 // sizeof 0x1518 (operator new before 0x805A5BBC). Constructor 0x8025457C, destructor 0x80254648, vtable 0x807844E8.
-// A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em006DarkMaster : public SpecialEnemyBase {
 public:
     Em006DarkMaster(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -28,10 +29,14 @@ public:
     virtual void vfunc64();                     // slot 64 0x80255458
     virtual bool vfunc65(AttackInfo& info);     // slot 65 0x80254B98
 
-    int mUnk14D4;                                // +0x14D4, 0x802545B0
-    atn::static_vector<EnemyTask*, 8> mUnk14D8;  // +0x14D8, count and items, 0x802545B4; capacity up to the next known member
-    atn::Vector3 mUnk14FC;                       // +0x14FC, 0x8025517C
-    atn::EfpFile mUnk1508;                       // +0x1508, constructed at 0x802545B8
+    // Names unknown.
+    void fn_80254808(const char* str, unsigned int len);  // goes through the cells of the text file, keeps nothing
+    void fn_802549C8();                                   // counts the active servants; action mode 9 without any
+
+    int mUnk14D4;                                       // +0x14D4, active servants counted by 0x802549C8
+    atn::static_vector<Em312DarkServant*, 8> mUnk14D8;  // +0x14D8, filled by Query; capacity up to the next member
+    atn::Vector3 mUnk14FC;                              // +0x14FC, position to warp to in action mode 8
+    atn::EfpFile mUnk1508;                              // +0x1508, constructed at 0x802545B8
     // +0x1514: tail padding or an unused member
 };
 

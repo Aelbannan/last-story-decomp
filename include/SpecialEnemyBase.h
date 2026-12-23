@@ -32,7 +32,7 @@ public:
 
     virtual ~SpecialEnemyBase();                         // slot 0  0x805A3D00
     virtual void ControlMotion() {                       // slot 7  0x8025589C
-        if (!mUnk14CC_40) {
+        if (mUnk14CC_40) {
             EnemyTask::ControlMotion();
         }
     }
@@ -72,7 +72,7 @@ public:
     int mUnk14C8;                      // +0x14C8, hit id returned by GetHitId
     // The constructor clears the first four fields and sets the fifth, one word operation for all of them.
     unsigned int mUnk14CC_80 : 1;      // +0x14CC, unknown
-    unsigned int mUnk14CC_40 : 1;      //          stops ControlMotion
+    unsigned int mUnk14CC_40 : 1;      //          ControlMotion runs only while it is set
     unsigned int mUnk14CC_20 : 1;      //          unknown
     unsigned int mUnk14CC_10 : 1;      //          vfunc65 returns false
     unsigned int mUnk14CC_08 : 1;      //          vfunc65 clears the knock back vector of the attack
