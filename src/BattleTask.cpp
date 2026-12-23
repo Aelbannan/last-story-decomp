@@ -13,6 +13,7 @@
 #include "PlayerManager.h"
 #include "PlayerTask.h"
 #include "SetConfig.h"
+#include "atn/ColliBase.h"
 #include "atn/EffectManager.h"
 #include "atn/SE.h"
 #include "atn/StringUtil.h"
@@ -195,17 +196,17 @@ void BattleTask::fn_80101524(const atn::Vector3& position, const atn::Vector3& r
 }
 
 // 0x801021B4
-void BattleTask::fn_801021B4(Unk3E2E8* arg1, int arg2, int arg3) {
+void BattleTask::fn_801021B4(atn::ColliBase* arg1, int arg2, int arg3) {
     mUnk3E2E8 = arg1;
     mUnk3E2E0 = 0;
     mUnk3E2E4 = 0;
     mUnk3E2EC = arg3;
     mUnk3E2F0 = arg2;
     if (arg1 != 0) {
-        if ((arg1->mFlags & 2) == 2) {
-            mUnk3E2E0 = arg1->mUnk0C;
-        } else if ((arg1->mFlags & 8) == 8) {
-            mUnk3E2E4 = arg1->mUnk0C;
+        if ((arg1->GetFlags() & 2) == 2) {
+            mUnk3E2E0 = arg1->GetOwner();
+        } else if ((arg1->GetFlags() & 8) == 8) {
+            mUnk3E2E4 = arg1->GetOwner();
         }
     }
 }

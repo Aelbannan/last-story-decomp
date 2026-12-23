@@ -142,6 +142,12 @@ public:
         mUnk054 = MAX(scale.x, MAX(scale.y, scale.z));
     }
 
+    // Inlined in 0x80454D4C and 0x80454F08; the name is descriptive.
+    void ResetLodNo() {
+        mUnk20E = mLodNo;
+        mLodNo = 0;
+    }
+
     unsigned int mAttributes;             // +0x004: ATTRIBUTE_FLAG bits
     Unk008 mUnk008;                       // +0x008
     Color mUnk040;                        // +0x040: all 1
@@ -187,7 +193,8 @@ public:
     Unk208* mUnk208;                      // +0x208: owned
     signed int mLoadStep : 8;             // +0x20C: 8 once loaded; LoadStep in the RSO
     signed int mLodNum : 8;               // +0x20D: 1
-    unsigned int mUnk20E : 9;             // +0x20E: 0
+    signed int mUnk20E : 8;               // +0x20E: 0, keeps mLodNo (0x80454F08)
+    unsigned int mUnk20F_80 : 1;          // +0x20F: 0
     signed int mUnk20F_40 : 1;            // +0x20F: visible, set
     signed int mUnk20F_20 : 1;            //         clear
     signed int mUnk20F_10 : 1;            //         clear

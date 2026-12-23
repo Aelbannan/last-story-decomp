@@ -55,6 +55,8 @@ public:
     const atn::Vector3& GetPosition() const { return mPosition; }
     CharaTask* GetOwner() const { return mOwner; }
     bool IsUsed() const { return (mFlags & 0x10000) == 0x10000; }  // inlined at 0x801010A0, the name is descriptive
+    // Inlined at 0x804662A0; the names are descriptive.
+    void SetFlags(unsigned int flags) { mFlags |= flags; }
 
     // Inlined at 0x803402C0, the names are descriptive.
     void AddFlags(unsigned int flags) { mFlags |= flags; }

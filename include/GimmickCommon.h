@@ -74,8 +74,11 @@ public:
 
     void SetPosition(const atn::Vector3& position) { mPosition = position; }
     // Weak functions in the game, the names are descriptive.
+    int GetId() const { return mId; }                              // 0x804635A4
+    int GetNo() const { return mNo; }                              // 0x804635AC
     int GetKind() const { return mKind; }                          // 0x80279798
     const atn::Vector3& GetPosition() const { return mPosition; }  // 0x802797A0
+    const atn::Vector3& GetRotation() const { return mRotation; }  // name descriptive
     GimmickCommon* GetNext() const { return mNext; }               // 0x802797D4
     int CheckCommonState();                               // 0x803EC91C, loads and parses the CSV file; 0 once done
     void MakeNameKey(char* buf);                          // 0x803EC758

@@ -21,6 +21,7 @@ class CharaTask;
 class HomingParam;
 
 namespace atn {
+class ColliBase;
 class D2A_Task;
 }  // namespace atn
 
@@ -156,13 +157,6 @@ public:
         int mUnk04;    // +0x04
     };
 
-    // Object given to 0x801021B4. Only these two members are known.
-    struct Unk3E2E8 {
-        unsigned char mUnk00[8];  // +0x00, unknown
-        unsigned int mFlags;      // +0x08
-        int mUnk0C;               // +0x0C
-    };
-
     BattleTask(atn::Task* parent);  // 0x800F1430
     virtual ~BattleTask();          // 0x800F1F94
     virtual bool Query();           // 0x800F26D4
@@ -204,7 +198,7 @@ public:
     // Effects and sounds for the condition flags that have started or ended.
     void fn_80101524(const atn::Vector3& position, const atn::Vector3& rotation, unsigned int condition,
                      unsigned int oldCondition, const CharaTask* chara);
-    void fn_801021B4(Unk3E2E8* arg1, int arg2, int arg3);
+    void fn_801021B4(atn::ColliBase* arg1, int arg2, int arg3);
     void fn_801027A4(CharaTask* chara);            // adds the character to mHate
     void fn_80102824(const CharaTask* chara, CharaTask* newChara);  // replaces a character
     int GetCharaIndex(const CharaTask* chara);     // 0x80102890, descriptive name; -1 if there is none
@@ -420,9 +414,9 @@ public:
     atn::static_deque<AttackLog, 32> mAttackLog;           // +0x38CD4
     int mUnk391DC;                                         // +0x391DC
     int mUnk391E0[CHARA_MAX][CHARA_MAX];                   // +0x391E0, cleared with memset; elements inferred
-    int mUnk3E2E0;                                         // +0x3E2E0
-    int mUnk3E2E4;                                         // +0x3E2E4
-    Unk3E2E8* mUnk3E2E8;                                   // +0x3E2E8
+    atn::Task* mUnk3E2E0;                                  // +0x3E2E0, owner of mUnk3E2E8, if it is a character
+    atn::Task* mUnk3E2E4;                                  // +0x3E2E4, owner of mUnk3E2E8, if it is a gimmick
+    atn::ColliBase* mUnk3E2E8;                             // +0x3E2E8, compared with a ColliSphere in 0x80459F24
     int mUnk3E2EC;                                         // +0x3E2EC
     int mUnk3E2F0;                                         // +0x3E2F0
     atn::D2A_Task* mUnk3E2F4;                              // +0x3E2F4

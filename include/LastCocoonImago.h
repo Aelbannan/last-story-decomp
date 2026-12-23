@@ -3,6 +3,8 @@
 #define LASTCOCOONIMAGO_H
 
 #include "EnemyTask.h"
+#include "GameScene.h"
+#include "GimmickCommon.h"
 #include "atn/ColliCapsule.h"
 #include "atn/ColliSphere.h"
 #include "atn/EfpFile.h"
@@ -33,59 +35,93 @@ public:
     virtual void UpdateDamageSphere();                          // slot 19, 0x8045A8F0
     virtual atn::Vector3 GetTargetPosition(int a) const;        // slot 23, 0x80459EBC
     virtual void StartAppear(const atn::Vector3& a, const atn::Vector3& b);  // slot 30, 0x8045C83C
-    virtual float GetConditionEffScale() const;                 // slot 34, 0x8045F998
+    virtual float GetConditionEffScale() const { return 5.0f; }       // slot 34, 0x8045F998
     virtual bool HasWeakPoint(wchar_t* name) const;             // slot 44, 0x80459F24
     virtual bool EnableCharaInfo(atn::ColliBase* colli) const;  // slot 45, 0x80459FB8
-    virtual atn::Vector3 vfunc48();                             // slot 48, 0x8045F914
+    virtual atn::Vector3 vfunc48() { return mModel.GetNodeMatrix("neck")->GetTranslation(); }  // slot 48, 0x8045F914
     // slot 49, 0x8045F6E0
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const;
-    virtual float GetMeteorCameraAddScale() const;              // slot 51, 0x8045F990
+    virtual float GetMeteorCameraAddScale() const { return 2.2f; }    // slot 51, 0x8045F990
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52, 0x8045F884
-    virtual float GetKagenuiCameraAddScale() const;             // slot 53, 0x8045F90C
+    virtual float GetKagenuiCameraAddScale() const { return 0.7f; }   // slot 53, 0x8045F90C
     virtual bool vfunc55();                                     // slot 55, 0x8045F6A0
     virtual void vfunc57();                                     // slot 57, 0x8045D224
 
-private:
-    atn::LH_Binary mParamFile;        // +0x14B0: a file of database/chara/special/
-    int mUnk14B8;                     // +0x14B8: 0, state of the current action
-    int mUnk14BC;                     // +0x14BC: 0, counter of the current action
-    int mUnk14C0;                     // +0x14C0: 0
-    int mUnk14C4;                     // +0x14C4: 0
-    int mUnk14C8;                     // +0x14C8
-    int mUnk14CC;                     // +0x14CC
-    int mUnk14D0;                     // +0x14D0: 5
-    atn::Vector3 mUnk14D4;            // +0x14D4
-    atn::Vector3 mUnk14E0;            // +0x14E0
-    int mUnk14EC;                     // +0x14EC
-    atn::EfpFile mUnk14F0;            // +0x14F0: ef_sk023a.efp
-    int mUnk14FC;                     // +0x14FC
-    atn::ColliCapsule mCapsules[11];  // +0x1500
-    int mUnk18C8;                     // +0x18C8: 1, index of the damage sphere that is the target (0x80459EBC)
-    int mUnk18CC;                     // +0x18CC: 1
-    int mUnk18D0;                     // +0x18D0: 0
-    int mUnk18D4;                     // +0x18D4
-    int mUnk18D8;                     // +0x18D8
-    int mUnk18DC;                     // +0x18DC
-    int mUnk18E0;                     // +0x18E0
-    int mUnk18E4;                     // +0x18E4
-    int mUnk18E8;                     // +0x18E8
-    int mUnk18EC;                     // +0x18EC: 0
-    int mUnk18F0;                     // +0x18F0: 0
-    int mUnk18F4;                     // +0x18F4
-    int mUnk18F8;                     // +0x18F8: 0
-    atn::ColliSphere mUnk18FC;        // +0x18FC: the only collision that EnableCharaInfo refuses
-    atn::Vector3 mUnk1948;            // +0x1948: 0
-    float mUnk1954;                   // +0x1954: 30
-    int mUnk1958;                     // +0x1958: 0
-    int mUnk195C;                     // +0x195C: 0
-    int mUnk1960;                     // +0x1960: 0
-    atn::LH_Xsca mCamera;             // +0x1964: camera/battle/cm000_em206_00.xsca
-    atn::EfpFile mUnk196C;            // +0x196C: ef_uc030.efp
-    int mUnk1978;                     // +0x1978: 0
-    unsigned char mUnk197C;           // +0x197C: 0
-    atn::MindowsScopePtr mMindows;    // +0x1980
-    int mDebugDisp;                   // +0x1984: 0
-    float mUnk1988;                   // +0x1988: 40
+    // Hit points and timer of a damage sphere. The name is descriptive.
+    struct SphereState {
+        int mUnk00;  // +0x00, last number of the row of the sphere in the table at 0x80754C24
+        int mUnk04;  // +0x04, 15 after a counter attack (0x80459E18)
+    };
+
+    void fn_8045ABB4(const atn::Vector3& rotation, float power, float speed);  // turns and moves
+    void fn_8045B82C();                                                        // moves to the target
+    void fn_8045BFFC();                                                        // starts the next action
+    void fn_8045CB24();                                                        // colours of the materials
+    void fn_8045D3A4();                                                        // action 12
+    void fn_8045DF34();                                                        // action 14
+    void fn_8045E548();                                                        // action 7
+    void fn_8045E780();                                                        // action 10
+    void fn_8045EB60();                                                        // starts action 2, the end
+    void fn_8045ECC4();                                                        // starts action 12
+    void fn_8045EDEC(int index);  // shows the mark of a damage sphere while the player aims
+    void fn_8045F4CC();           // breaks the gimmicks that the body touches
+
+    // Inlined at every use; the names are descriptive.
+    void ResetAction(int action);
+    void EndAction();
+    void SetMotion(int motionNo, int loop, int force, float blendSpeed);
+    void SetAttribute(int attribute);
+    void InitSphereState();
+    void StartAction7(atn::Vector3 direction);
+    void StartAction8(atn::Vector3 direction);
+    void StartAction9(atn::Vector3 direction);
+    void StartAction10(atn::Vector3 direction);
+    void StartThrow();
+    void StartAction14();
+    void StartAction15();
+    void SetTransform(const atn::Vector3& position, const atn::Vector3& direction);
+    void ControlAppear();
+    void ControlAction9();
+    void ControlThrow();
+    void ControlAction13();
+    void ControlAction15();
+    void ControlLockOn();
+
+    atn::LH_Binary mParamFile;             // +0x14B0: a file of database/chara/special/
+    CharaTask* mUnk14B8;                   // +0x14B8: 0, copy of the target of the AI
+    int mUnk14BC;                          // +0x14BC: 0, state of the current action
+    int mUnk14C0;                          // +0x14C0: 0, counter of the current action
+    int mUnk14C4;                          // +0x14C4: 0
+    int mUnk14C8;                          // +0x14C8: is it walking (0x8045ABB4)
+    int mUnk14CC;                          // +0x14CC
+    int mUnk14D0;                          // +0x14D0: 5, number of attacks since the last throw
+    atn::Vector3 mUnk14D4;                 // +0x14D4: direction of the actions 9 and 10
+    atn::Vector3 mUnk14E0;                 // +0x14E0: rotation in the actions 7 and 8
+    int mUnk14EC;                          // +0x14EC: timer of action 7
+    atn::EfpFile mUnk14F0;                 // +0x14F0: ef_sk023a.efp
+    CharaTask* mUnk14FC;                   // +0x14FC: target of the throw
+    atn::ColliCapsule mCapsules[11];       // +0x1500
+    int mUnk18C8;                          // +0x18C8: 1, index of the damage sphere that is the target (0x80459EBC)
+    int mUnk18CC;                          // +0x18CC: 1, which damage spheres have a mark (0x8045912C)
+    int mUnk18D0;                          // +0x18D0: 0, has the player aimed at the mark
+    SphereState mUnk18D4[3];               // +0x18D4
+    int mUnk18EC;                          // +0x18EC: 0, 1 when the local flag 206 is 2
+    int mUnk18F0;                          // +0x18F0: 0
+    const GameScene::Point* mUnk18F4;      // +0x18F4: point 2 of the scene
+    GimmickCommon* mUnk18F8;               // +0x18F8: 0, gimmick 28060, 100
+    atn::ColliSphere mUnk18FC;             // +0x18FC: the only collision that EnableCharaInfo refuses
+    atn::Vector3 mUnk1948;                 // +0x1948: position of mUnk18F8
+    float mUnk1954;                        // +0x1954: 30, radius of mUnk18FC
+    int mUnk1958;                          // +0x1958: 0, hits on mUnk18F8
+    int mUnk195C;                          // +0x195C: 0, frames since mUnk18F8 has fallen
+    GimmickCommon* mUnk1960;               // +0x1960: 0, gimmick 28120, 1
+    atn::LH_Xsca mCamera;                  // +0x1964: camera/battle/cm000_em206_00.xsca
+    atn::EfpFile mUnk196C;                 // +0x196C: ef_uc030.efp
+    int mUnk1978;                          // +0x1978: 0, counter of fn_8045CB24
+    bool mUnk197C;                         // +0x197C: 0, has it fallen into the hole of mUnk1960
+    atn::MindowsScopePtr mMindows;         // +0x1980
+    int mDebugDisp;                        // +0x1984: 0
+    float mUnk1988;                        // +0x1988: 40
 };
 
 #endif  // LASTCOCOONIMAGO_H

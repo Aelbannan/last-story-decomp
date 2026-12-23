@@ -2,12 +2,15 @@
 #ifndef GAMECAMERA_H
 #define GAMECAMERA_H
 
+#include "Random.h"
 #include "atn/Camera.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/Vector2.h"
 #include "atn/Vector3.h"
 
 class CharaTask;
+
+extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 // sizeof 0xCAC, embedded in GameTask at +0x6C. No virtual functions.
 // The class, its nested types (Param, ParamChangeSet, FixProgramParam, BackupParam, Shake, Attention, ProgramOffset)
@@ -67,7 +70,36 @@ public:
 
     // sizeof 0x10, set by SetShake.
     struct Shake {
-        Shake() : mUnk00(0), mFrame(0), mX(0.0f), mY(0.0f) {}
+        Shake() : mUnk00(0), mFrame(0), mX(0.0f), mY(0.0f) {}  // 0x804533B4
+
+        // Inlined in 52 places, for example gmk::ShakeCamera; the name is descriptive.
+        void Start(int frame, float x, float y) {
+            mUnk00 %= 2;
+            mFrame = frame;
+            mX = x;
+            mY = y;
+        }
+
+        void Update() {  // 0x80454538, the name is descriptive
+            if (mUnk00 < mFrame) {
+                mUnk00++;
+            }
+        }
+
+        // Inlined in 0x80454F08; the name is descriptive.
+        atn::Vector3 GetOffset() const {
+            if (mUnk00 >= mFrame) {
+                return lbl_807C7030;
+            }
+            float z = 0.7f * mY + 0.3f * mY * RANDOM_RATE();
+            float x = 2.0f * mX * RANDOM_RATE() - mX;
+            atn::Vector3 offset(x, 0.0f, z);
+            if (mUnk00 % 2 == 0) {
+                offset = -offset;
+            }
+            offset *= (float)mUnk00 / mFrame;
+            return offset;
+        }
 
         int mUnk00;  // +0x00, only its lowest bit is kept when a shake starts
         int mFrame;  // +0x04

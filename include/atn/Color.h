@@ -9,6 +9,10 @@ class Color {
 public:
     Color() {}
     Color(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
+    // From 0xAARRGGBB.
+    explicit Color(unsigned int argb)  // 0x800F8014
+        : r(1.0f / 255.0f * (argb >> 16 & 0xFF)), g(1.0f / 255.0f * (argb >> 8 & 0xFF)),
+          b(1.0f / 255.0f * (argb & 0xFF)), a(1.0f / 255.0f * (argb >> 24)) {}
 
     // Weak function in the game, name descriptive.
     void Set(float r_, float g_, float b_, float a_) {  // 0x8030B408
