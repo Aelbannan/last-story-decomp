@@ -8,9 +8,9 @@
 
 class MapPartsColliTree : public MapPartsBase {
 public:
-    static MapPartsColliTree* Create(atn::Task* parent, int field48, atn::CsvTab* csv);
+    static MapPartsColliTree* SetTask(atn::Task* parent, int field48, atn::CsvTab& csv);
 
-    MapPartsColliTree(atn::Task* parent, int field48, atn::CsvTab* csv);
+    MapPartsColliTree(atn::Task* parent, int field48, atn::CsvTab& csv);
     virtual ~MapPartsColliTree() {}
     virtual bool Query();
     virtual int Slot10();

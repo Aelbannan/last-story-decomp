@@ -1,13 +1,22 @@
-// Auto-generated stub header for atn::ITextureCompositor (base of atn::CompositeIntensityTintMulti)
 #pragma once
-#ifndef STUB_ATN_ITEXTURECOMPOSITOR_H
-#define STUB_ATN_ITEXTURECOMPOSITOR_H
+#ifndef ATN_ITEXTURECOMPOSITOR_H
+#define ATN_ITEXTURECOMPOSITOR_H
 
 namespace atn {
+
+class Color;
+
+// Interface of the texture compositors. It has RTTI but no vtable of its own in the game; the slots are those of
+// CompositeIntensityTintMulti, their names are descriptive where no name is known.
 class ITextureCompositor {
 public:
-    virtual ~ITextureCompositor();
+    virtual ~ITextureCompositor() {}
+    virtual int IsLoading() = 0;           // slot 1
+    virtual int IsComposited() = 0;        // slot 2
+    virtual void Composite() = 0;          // slot 3
+    virtual Color* GetColor(int index) = 0;  // slot 4
 };
+
 }  // namespace atn
 
-#endif  // STUB_ATN_ITEXTURECOMPOSITOR_H
+#endif  // ATN_ITEXTURECOMPOSITOR_H

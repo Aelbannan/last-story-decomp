@@ -1,25 +1,31 @@
-// Auto-generated scaffold for MapPartsRain
-// primary vtable: 0x807906F0  (11 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_MAPPARTSRAIN
-#define SCAFFOLD_MAPPARTSRAIN
+#ifndef MAPPARTSRAIN_H
+#define MAPPARTSRAIN_H
 
-#include "atn/TaskBase.h"
+#include "MapPartsBase.h"
+#include "atn/Csv.h"
+#include "atn/Rain.h"
 
-class MapPartsRain : public atn::TaskBase {
+// Rain of a map area; also created by gmk::RainDrops. sizeof 0xB8 (allocation in 0x8049CDBC),
+// primary vtable 0x807906E8. atn/Rain.h ends at +0x48 so far, but its constructor writes up to +0x5F
+// (0x800B1BA0), so sizeof(MapPartsRain) is too small until that header is completed.
+class MapPartsRain : public MapPartsBase {
 public:
-    virtual void vfunc0();  // slot 0 0x8049D1BC
-    virtual void vfunc1();  // slot 1 0x8049D22C
-    virtual void vfunc2();  // slot 2 0x8049D234
-    virtual void vfunc3();  // slot 3 0x8049D24C
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x8049D1B4
-    virtual void vfunc6();  // slot 6 0x8049639C
-    virtual void vfunc7();  // slot 7 0x8042488C
-    virtual void vfunc8();  // slot 8 0x80496398
-    virtual void vfunc9();  // slot 9 0x80496394
-    virtual void vfunc10();  // slot 10 0x8049638C
+    static MapPartsRain* SetTask(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x8049CDBC
+
+    MapPartsRain(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x8049CE40
+    virtual ~MapPartsRain();                                      // slot 0, 0x8049D1BC
+    virtual bool Query();                                         // slot 1, 0x8049D22C
+    virtual void LoopExecute();                                   // slot 2, 0x8049D234
+    virtual void Draw();                                          // slot 3, 0x8049D24C
+    virtual void Slot5(atn::MindowsFolder* folder);               // slot 5, 0x8049D1B4
+
+    // Mixes two rains into this one; name descriptive.
+    void Blend(const MapPartsRain* from, const MapPartsRain* to);  // 0x8049D1A4
+
+private:
+    int mEnabled;     // +0x50
+    atn::Rain mRain;  // +0x54
 };
 
-#endif  // SCAFFOLD_MAPPARTSRAIN
+#endif  // MAPPARTSRAIN_H

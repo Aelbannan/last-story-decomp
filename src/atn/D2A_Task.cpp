@@ -6,7 +6,7 @@ extern "C" {
 extern atn::D2A_TaskGlobal* lbl_8087F138;
 extern float lbl_80882C80;
 
-int fn_801F362C(int* field);
+int IsLoading__Q33atn11D2A_Manager9TextTableFv(int* field);
 int fn_801EFB00(atn::D2A_Data* data);
 int fn_801EF9B4(atn::D2A_Data* data);
 atn::LoadHandle* GetBuffer__Q23atn9LH_BinaryFv(atn::LoadHandle* handle);
@@ -29,7 +29,7 @@ bool D2A_Task::Query() {
         if (mHandle.IsLoading() != 0) {
             break;
         }
-        if (fn_801F362C(&lbl_8087F138->mField168) != 0) {
+        if (IsLoading__Q33atn11D2A_Manager9TextTableFv(&lbl_8087F138->mField168) != 0) {
             break;
         }
         if (GetBuffer__Q23atn9LH_BinaryFv(&mHandle) != 0) {

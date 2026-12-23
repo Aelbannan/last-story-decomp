@@ -1,25 +1,33 @@
-// Auto-generated scaffold for MapPartsOcean
-// primary vtable: 0x80790690  (11 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_MAPPARTSOCEAN
-#define SCAFFOLD_MAPPARTSOCEAN
+#ifndef MAPPARTSOCEAN_H
+#define MAPPARTSOCEAN_H
 
-#include "atn/TaskBase.h"
+#include "MapPartsModel.h"
 
-class MapPartsOcean : public atn::TaskBase {
+// Model whose nodes "joint1" and "joint2" move up and down (creator 0x8049C8DC, sizeof 0x478).
+// Primary vtable 0x80790688.
+class MapPartsOcean : public MapPartsModel {
 public:
-    virtual void vfunc0();  // slot 0 0x8049CB88
-    virtual void vfunc1();  // slot 1 0x8049CBE0
-    virtual void vfunc2();  // slot 2 0x8049CC5C
-    virtual void vfunc3();  // slot 3 0x8049C458
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x8049CA9C
-    virtual void vfunc6();  // slot 6 0x8049C8A8
-    virtual void vfunc7();  // slot 7 0x8049C688
-    virtual void vfunc8();  // slot 8 0x8049BB4C
-    virtual void vfunc9();  // slot 9 0x8049C7AC
-    virtual void vfunc10();  // slot 10 0x8049638C
+    // Set by the option WAVE; the names are those of the debug menu (0x8049CA9C).
+    struct Wave {
+        float mAmplitude;  // +0x00
+        float mPeriod;     // +0x04
+        float mPhase;      // +0x08: radians
+    };
+
+    static MapPartsOcean* SetTask(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x8049C8DC
+
+    MapPartsOcean(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x8049C960
+    virtual ~MapPartsOcean();                                      // slot 0, 0x8049CB88
+    virtual bool Query();                                          // slot 1, 0x8049CBE0
+    virtual void LoopExecute();                                    // slot 2, 0x8049CC5C
+    virtual void Slot5(atn::MindowsFolder* folder);                // slot 5, 0x8049CA9C
+
+private:
+    float mTime;       // +0x44C
+    float mUnk450;     // +0x450: 15
+    Wave mWaves[2];    // +0x454
+    int mNodeNo[2];    // +0x46C: "joint1" and "joint2", -1 if missing
 };
 
-#endif  // SCAFFOLD_MAPPARTSOCEAN
+#endif  // MAPPARTSOCEAN_H

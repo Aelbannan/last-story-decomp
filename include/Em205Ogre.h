@@ -6,7 +6,7 @@
 #include "atn/EffFile.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/Vector3.h"
-#include "boost/scoped_ptr.h"
+#include <boost/scoped_ptr.hpp>
 
 struct SkillEffect;
 

@@ -1,74 +1,93 @@
-// Auto-generated scaffold for LastCocoonQuadruped
-// primary vtable: 0x8078F988  (60 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_LASTCOCOONQUADRUPED
-#define SCAFFOLD_LASTCOCOONQUADRUPED
+#ifndef LASTCOCOONQUADRUPED_H
+#define LASTCOCOONQUADRUPED_H
 
-#include "atn/TaskBase.h"
+#include "EnemyTask.h"
+#include "atn/ColliCapsule.h"
+#include "atn/EffFile.h"
+#include "atn/EfpFile.h"
+#include "atn/LH_Binary.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/Vector3.h"
 
-class LastCocoonQuadruped : public atn::TaskBase {
+namespace gs {
+struct NpcSetPoint;
+}
+
+// Four-legged form of the last cocoon. sizeof 0x18F8 (operator new in 0x805A5378), constructor 0x8045FAB0, primary vtable
+// 0x8078F980. Numbers behind the offsets are the values set by the constructor.
+class LastCocoonQuadruped : public EnemyTask {
 public:
-    virtual void vfunc0();  // slot 0 0x80468D48
-    virtual void vfunc1();  // slot 1 0x8045FE70
-    virtual void vfunc2();  // slot 2 0x80460458
-    virtual void vfunc3();  // slot 3 0x80460A90
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x800EF3E0
-    virtual void vfunc6();  // slot 6 0x80461520
-    virtual void vfunc7();  // slot 7 0x804628B4
-    virtual void vfunc8();  // slot 8 0x800EF3DC
-    virtual void vfunc9();  // slot 9 0x800EBF1C
-    virtual void vfunc10();  // slot 10 0x8014BDB0
-    virtual void vfunc11();  // slot 11 0x8013C564
-    virtual void vfunc12();  // slot 12 0x800EF3D8
-    virtual void vfunc13();  // slot 13 0x80460A94
-    virtual void vfunc14();  // slot 14 0x80460B48
-    virtual void vfunc15();  // slot 15 0x800E8630
-    virtual void vfunc16();  // slot 16 0x80153004
-    virtual void vfunc17();  // slot 17 0x80152A24
-    virtual void vfunc18();  // slot 18 0x80460F18
-    virtual void vfunc19();  // slot 19 0x80461398
-    virtual void vfunc20();  // slot 20 0x800EF394
-    virtual void vfunc21();  // slot 21 0x801501F0
-    virtual void vfunc22();  // slot 22 0x800EF38C
-    virtual void vfunc23();  // slot 23 0x80460EF0
-    virtual void vfunc24();  // slot 24 0x8035B8B0
-    virtual void vfunc25();  // slot 25 0x8035BBCC
-    virtual void vfunc26();  // slot 26 0x800E8FA4
-    virtual void vfunc27();  // slot 27 0x80155494
-    virtual void vfunc28();  // slot 28 0x80158D60
-    virtual void vfunc29();  // slot 29 0x8015DBC8
-    virtual void vfunc30();  // slot 30 0x801606DC
-    virtual void vfunc31();  // slot 31 0x80160F54
-    virtual void vfunc32();  // slot 32 0x80168FCC
-    virtual void vfunc33();  // slot 33 0x80169C0C
-    virtual void vfunc34();  // slot 34 0x80468D40
-    virtual void vfunc35();  // slot 35 0x800EF370
-    virtual void vfunc36();  // slot 36 0x80176B68
-    virtual void vfunc37();  // slot 37 0x80176D2C
-    virtual void vfunc38();  // slot 38 0x800EF368
-    virtual void vfunc39();  // slot 39 0x800EE494
-    virtual void vfunc40();  // slot 40 0x80041A20
-    virtual void vfunc41();  // slot 41 0x800EF324
-    virtual void vfunc42();  // slot 42 0x800EF31C
-    virtual void vfunc43();  // slot 43 0x800EF310
-    virtual void vfunc44();  // slot 44 0x8017B0F8
-    virtual void vfunc45();  // slot 45 0x800EF308
-    virtual void vfunc46();  // slot 46 0x800EF304
-    virtual void vfunc47();  // slot 47 0x8017BC58
-    virtual void vfunc48();  // slot 48 0x800EF2F0
-    virtual void vfunc49();  // slot 49 0x8017BDDC
-    virtual void vfunc50();  // slot 50 0x8017C4C4
-    virtual void vfunc51();  // slot 51 0x800EF2B4
-    virtual void vfunc52();  // slot 52 0x8017C52C
-    virtual void vfunc53();  // slot 53 0x800EF270
-    virtual void vfunc54();  // slot 54 0x800EF080
-    virtual void vfunc55();  // slot 55 0x80468D18
-    virtual void vfunc56();  // slot 56 0x800EAFD4
-    virtual void vfunc57();  // slot 57 0x800EA9D4
-    virtual void vfunc58();  // slot 58 0x800EACEC
-    virtual void vfunc59();  // slot 59 0x80180594
+    LastCocoonQuadruped(atn::Task* parent, const gs::NpcSetPoint* point);
+
+    virtual ~LastCocoonQuadruped();                       // slot 0, 0x80468D48
+    virtual bool Query();                                 // slot 1, 0x8045FE70
+    virtual void LoopExecute();                           // slot 2, 0x80460458
+    virtual void Draw();                                  // slot 3, 0x80460A90
+    virtual void UpdateCollision();                       // slot 6, 0x80461520
+    virtual void ControlMotion();                         // slot 7, 0x804628B4
+    virtual void Damaged(AttackInfo& info, int a);        // slot 13, 0x80460A94
+    virtual void DamagedSub(AttackInfo& info);            // slot 14, 0x80460B48
+    virtual void InitDamageSphere();                      // slot 18, 0x80460F18
+    virtual void UpdateDamageSphere();                    // slot 19, 0x80461398
+    virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23, 0x80460EF0
+    virtual float GetConditionEffScale() const;           // slot 34, 0x80468D40
+    virtual bool vfunc55();                               // slot 55, 0x80468D18
+
+private:
+    atn::LH_Binary mParamFile;       // +0x14B0: a file of database/chara/special/
+    int mUnk14B8;                    // +0x14B8: 0, state of the current action
+    int mUnk14BC;                    // +0x14BC: 0, counter of the current action
+    int mUnk14C0;                    // +0x14C0: 0
+    int mUnk14C4;                    // +0x14C4: 0
+    int mUnk14C8;                    // +0x14C8: 0
+    int mUnk14CC;                    // +0x14CC: 0
+    int mUnk14D0;                    // +0x14D0
+    atn::Vector3 mUnk14D4;           // +0x14D4: 0
+    atn::Vector3 mUnk14E0;           // +0x14E0: 0
+    int mUnk14EC;                    // +0x14EC: 0
+    int mUnk14F0;                    // +0x14F0
+    int mUnk14F4;                    // +0x14F4
+    atn::Vector3 mUnk14F8;           // +0x14F8
+    int mUnk1504;                    // +0x1504: 0, start of one object with the constructor 0x8045FE2C
+    float mUnk1508;                  // +0x1508: 0
+    atn::Vector3 mUnk150C;           // +0x150C
+    atn::Vector3 mUnk1518;           // +0x1518
+    int mUnk1524[3];                 // +0x1524: vector of unknown elements, like the next three (0x80468D48)
+    int mUnk1530[3];                 // +0x1530
+    int mUnk153C[3];                 // +0x153C
+    int mUnk1548[3];                 // +0x1548: end of the object
+    int mUnk1554;                    // +0x1554: 0
+    int mUnk1558;                    // +0x1558: 1
+    atn::Vector3 mUnk155C;           // +0x155C
+    atn::Vector3 mUnk1568;           // +0x1568
+    int mUnk1574;                    // +0x1574: 0
+    atn::Matrix3x4 mUnk1578;         // +0x1578
+    int mUnk15A8;                    // +0x15A8: 0
+    int mUnk15AC;                    // +0x15AC
+    atn::Vector3 mUnk15B0;           // +0x15B0: 0
+    atn::Vector3 mUnk15BC;           // +0x15BC: 0
+    int mUnk15C8;                    // +0x15C8: 0
+    atn::Vector3 mUnk15CC;           // +0x15CC: 0
+    atn::ColliCapsule mCapsules[5];  // +0x15D8
+    atn::EfpFile mUnk1790;           // +0x1790: ef_bs042a.efp
+    atn::EfpFile mUnk179C;           // +0x179C: ef_bs043a.efp
+    atn::ColliCapsule mUnk17A8;      // +0x17A8
+    int mUnk1800;                    // +0x1800: 0
+    atn::Vector3 mUnk1804;           // +0x1804
+    atn::Vector3 mUnk1810;           // +0x1810
+    int mUnk181C;                    // +0x181C
+    int mUnk1820;                    // +0x1820
+    atn::EffFile mUnk1824;           // +0x1824: ef_sk043c_01.eff
+    atn::EfpFile mUnk1830;           // +0x1830: ef_sk043a.efp
+    atn::EffFile mUnk183C;           // +0x183C: ef_sk043g_01.eff
+    atn::EffFile mUnk1848;           // +0x1848: ef_sk043g_02.eff
+    int mUnk1854;                    // +0x1854
+    atn::Matrix3x4 mUnk1858[3];      // +0x1858
+    int mUnk18E8;                    // +0x18E8
+    int mUnk18EC;                    // +0x18EC: 0
+    atn::MindowsScopePtr mMindows;   // +0x18F0
+    int mDebugDisp;                  // +0x18F4: 0
 };
 
-#endif  // SCAFFOLD_LASTCOCOONQUADRUPED
+#endif  // LASTCOCOONQUADRUPED_H

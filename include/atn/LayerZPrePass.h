@@ -1,24 +1,20 @@
-// Auto-generated scaffold for atn::LayerZPrePass
-// primary vtable: 0x80778FD8  (7 virtuals)
-// base:    atn::IRenderLayer
 #pragma once
-#ifndef SCAFFOLD_ATN_LAYERZPREPASS
-#define SCAFFOLD_ATN_LAYERZPREPASS
+#ifndef ATN_LAYERZPREPASS_H
+#define ATN_LAYERZPREPASS_H
 
-#include "atn/IRenderLayer.h"
+#include "atn/Layer3D.h"
 
 namespace atn {
-class LayerZPrePass : public atn::IRenderLayer {
+
+// Layer "ZPrePass", sizeof 0x5C (allocation in 0x800BC874). Primary vtable 0x80778FD0.
+class LayerZPrePass : public Layer3D {
 public:
-    virtual ~LayerZPrePass();
-    virtual void vfunc0();  // slot 0 0x800B38F8
-    virtual void vfunc1();  // slot 1 0x800B320C
-    virtual void vfunc2();  // slot 2 0x800B3870
-    virtual void vfunc3();  // slot 3 0x800B326C
-    virtual void vfunc4();  // slot 4 0x800B3328
-    virtual void vfunc5();  // slot 5 0x800B365C
-    virtual void vfunc6();  // slot 6 0x800B375C
+    LayerZPrePass() : Layer3D("ZPrePass", -1, -1, 1) {}
+    virtual ~LayerZPrePass() {}  // slot 0 0x800B38F8
+    virtual void vfunc5();       // slot 5 0x800B365C
+    virtual void vfunc6();       // slot 6 0x800B375C
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_LAYERZPREPASS
+#endif  // ATN_LAYERZPREPASS_H

@@ -1,21 +1,55 @@
-// Auto-generated scaffold for atn::D2A_Manager
-// primary vtable: 0x80782B18  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_ATN_D2A_MANAGER
-#define SCAFFOLD_ATN_D2A_MANAGER
+#ifndef ATN_D2A_MANAGER_H
+#define ATN_D2A_MANAGER_H
 
-#include "atn/TaskBase.h"
+#include "atn/D2A_Task.h"
+#include "atn/Texture.h"
+#include "atn/LH_Binary.h"
+#include "atn/SimpleArray.h"
+#include "atn/Task.h"
 
 namespace atn {
-class D2A_Manager : public atn::TaskBase {
+
+// Owner of the window textures and of the common 2D layouts. sizeof 0x1B0 (allocation in 0x801F0D80),
+// constructor 0x801F0DF0, primary vtable 0x80782B10, instance pointer 0x8087F138.
+class D2A_Manager : public Task {
 public:
-    virtual void vfunc0();  // slot 0 0x801F0EF4
-    virtual void vfunc1();  // slot 1 0x801F0F74
-    virtual void vfunc2();  // slot 2 0x801F1048
-    virtual void vfunc3();  // slot 3 0x801F1094
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    // Element of TextTable (0x801F36C8). The name is descriptive.
+    struct Text {
+        int mId;         // +0x00
+        wchar_t* mText;  // +0x04: inside of TextTable::mBuffer
+    };
+
+    // Texts of the layouts, read from /data/d2anime/d2a_text_xx.u16. sizeof 0x18, constructor 0x801F3490,
+    // destructor 0x801F34F8. The name is descriptive.
+    class TextTable : public SimpleArray<Text> {
+    public:
+        TextTable();
+        ~TextTable();
+        void LoadRequest(const char* name, int arg1);  // 0x801F35B4, name descriptive
+        int IsLoading();                               // 0x801F362C, name descriptive
+
+        int mState;        // +0x08: 1 while the file is loading, 2 when it has been read
+        LH_Binary mFile;   // +0x0C
+        wchar_t* mBuffer;  // +0x14: owned array
+    };
+
+    static D2A_Manager* SetTask(Task* parent);  // 0x801F0D80, creates the instance when needed
+
+    explicit D2A_Manager(Task* parent);
+    virtual ~D2A_Manager();      // slot 0, 0x801F0EF4
+    virtual bool Query();        // slot 1, 0x801F0F74
+    virtual void LoopExecute();  // slot 2, 0x801F1048
+    virtual void Draw();         // slot 3, 0x801F1094, empty
+
+private:
+    Texture mWindowTextures[3][2];  // +0x048: wd_01_02.texture, wd_01_01.texture and two that are not set
+    TextTable mTexts;                         // +0x168
+    D2A_Task* mLayouts[10];                   // +0x180: names at 0x8073CE68, paused until used
+    Task* mUnk1A8;                            // +0x1A8: 0, set by D2A_Task
+    Task* mUnk1AC;                            // +0x1AC: 0, set by D2A_Task
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_D2A_MANAGER
+#endif  // ATN_D2A_MANAGER_H

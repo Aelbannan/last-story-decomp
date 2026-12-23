@@ -9,8 +9,13 @@ namespace atn {
 // inline (0x8006A250, 0x8006A5A8). Per-frame update at 0x8006A0F4. The member names are descriptive.
 class FadeCommon : public Task {
 public:
-    virtual ~FadeCommon() {
-    }
+    FadeCommon(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd)
+        : Task(parent), mActive(0), mTime(0), mStep(1), mDuration(duration), mStart(0), mHold(0), mPauseAtEnd(0),
+          mFlagAtEnd(0), mDeleteAtEnd(0), mColorStart(colorStart), mColorEnd(colorEnd), mDepth(-100.0f) {}
+    virtual ~FadeCommon() {}     // slot 0, 0x8006A09C
+    virtual bool Query();        // slot 1, 0x8006A944
+    virtual void LoopExecute();  // slot 2, 0x8006A940, empty
+    virtual void Draw();         // slot 3, 0x8006A94C, empty
 
     void fn_8006A0F4();  // 0x8006A0F4, advances the time; the name is unknown
 

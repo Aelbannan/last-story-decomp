@@ -1,12 +1,21 @@
-// Auto-generated scaffold for atn::ParseTree
-// vtable: 0x80778B28
 #include "atn/ParseTree.h"
 
-namespace atn {
-// slot 0 0x800A5D6C
-void ParseTree::vfunc0() { /* TODO */ }
+#include <string.h>
 
-// slot 1 0x800A67D4
-void ParseTree::vfunc1() { /* TODO */ }
+namespace atn {
+
+ParseTree::ParseTree() : mRoot(0), mNodeBuffer(0), mOperatorNum(0) {
+    memset(mValueBuffer, 0, sizeof(mValueBuffer));
+}
+
+ParseTree::~ParseTree() {
+    if (mNodeBuffer != 0) {
+        delete[] mNodeBuffer;
+        mNodeBuffer = 0;
+    }
+    memset(mValueBuffer, 0, sizeof(mValueBuffer));
+    mOperatorNum = 0;
+    mRoot = 0;
+}
 
 }  // namespace atn

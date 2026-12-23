@@ -1,24 +1,23 @@
-// Auto-generated scaffold for EnvSePoint
-// primary vtable: 0x80789E18  (7 virtuals)
-// base:    atn::Task
 #pragma once
-#ifndef SCAFFOLD_ENVSEPOINT
-#define SCAFFOLD_ENVSEPOINT
+#ifndef ENVSEPOINT_H
+#define ENVSEPOINT_H
 
-#include "atn/Task.h"
+#include "EnvSeBase.h"
 
-class EnvSePoint : public atn::Task {
+// sizeof 0x68 (0x8036111C). Primary vtable 0x80789E10.
+class EnvSePoint : public EnvSeBase {
 public:
-    virtual ~EnvSePoint();  // slot 0 0x803611E8
-    virtual bool Query();  // slot 1 0x803612DC
-    virtual void LoopExecute();  // slot 2 0x803612E0
-    virtual void Draw();  // slot 3 0x803612F4
-    virtual void vfunc5();  // slot 5 0x8036126C
-    virtual void vfunc6();  // slot 6 0x8036103C
+    EnvSePoint(atn::Task* parent, int index)
+        : EnvSeBase(parent, index, EnvSeParam::ENV_SE_TYPE_POINT), mIsLinePoint(0) {}
+    virtual ~EnvSePoint();               // slot 0 0x803611E8
+    virtual bool Query();                // slot 1 0x803612DC
+    virtual void LoopExecute();          // slot 2 0x803612E0
+    virtual void Draw();                 // slot 3 0x803612F4
+    virtual void vfunc5(atn::Csv* csv);  // slot 5 0x8036126C, position
 
-private:
-    unsigned char mUnk48[0x1C];
-    int mField64;
+    static EnvSePoint* SetTask(atn::Task* parent, int index);  // 0x8036111C, name descriptive
+
+    int mIsLinePoint;  // +0x64, not played and not drawn when set
 };
 
-#endif  // SCAFFOLD_ENVSEPOINT
+#endif  // ENVSEPOINT_H

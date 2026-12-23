@@ -1,22 +1,30 @@
-// Auto-generated scaffold for db::MotionCommandCommon
-// primary vtable: 0x807830C8  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_DB_MOTIONCOMMANDCOMMON
-#define SCAFFOLD_DB_MOTIONCOMMANDCOMMON
+#ifndef DB_MOTIONCOMMANDCOMMON_H
+#define DB_MOTIONCOMMANDCOMMON_H
 
-#include "atn/TaskBase.h"
+#include "atn/LH_MotionCommandData.h"
+#include "atn/Task.h"
 
 namespace db {
-class MotionCommandCommon : public atn::TaskBase {
+
+// Keeps the motion commands that all characters share. sizeof 0x58, created by SetTask with the constructor
+// inlined, primary vtable 0x807830C0.
+class MotionCommandCommon : public atn::Task {
 public:
-    // candidate method names: SetTask
-    virtual void vfunc0();  // slot 0 0x802187E4
-    virtual void vfunc1();  // slot 1 0x80218858
-    virtual void vfunc2();  // slot 2 0x8004312C
-    virtual void vfunc3();  // slot 3 0x80043128
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    // 0x80218720, the name is in LastWorld_tools.rso.
+    static MotionCommandCommon* SetTask(atn::Task* parent);
+
+    explicit MotionCommandCommon(atn::Task* parent);
+    virtual ~MotionCommandCommon();  // slot 0, 0x802187E4
+    virtual bool Query();            // slot 1, 0x80218858
+
+    static MotionCommandCommon* instance_;  // 0x8087F2A8
+
+private:
+    atn::LH_MotionCommandData mHandle;  // +0x48
+    atn::MotionCommandSub* mData;       // +0x54: 0 until the file has been loaded
 };
+
 }  // namespace db
 
-#endif  // SCAFFOLD_DB_MOTIONCOMMANDCOMMON
+#endif  // DB_MOTIONCOMMANDCOMMON_H

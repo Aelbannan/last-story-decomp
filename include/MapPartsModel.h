@@ -1,25 +1,36 @@
-// Auto-generated scaffold for MapPartsModel
-// primary vtable: 0x80790638  (11 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_MAPPARTSMODEL
-#define SCAFFOLD_MAPPARTSMODEL
+#ifndef MAPPARTSMODEL_H
+#define MAPPARTSMODEL_H
 
-#include "atn/TaskBase.h"
+#include "MapPartsBase.h"
+#include "atn/AABB.h"
+#include "atn/Csv.h"
+#include "atn/Model.h"
 
-class MapPartsModel : public atn::TaskBase {
+// Model of a map (part type 0 and default). sizeof 0x450 (allocation in 0x8049B9B8),
+// primary vtable 0x80790630.
+class MapPartsModel : public MapPartsBase {
 public:
-    virtual void vfunc0();  // slot 0 0x8049C350
-    virtual void vfunc1();  // slot 1 0x8049C3C0
-    virtual void vfunc2();  // slot 2 0x8049C454
-    virtual void vfunc3();  // slot 3 0x8049C458
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x8049641C
-    virtual void vfunc6();  // slot 6 0x8049C8A8
-    virtual void vfunc7();  // slot 7 0x8049C688
-    virtual void vfunc8();  // slot 8 0x8049BB4C
-    virtual void vfunc9();  // slot 9 0x8049C7AC
-    virtual void vfunc10();  // slot 10 0x8049638C
+    static MapPartsModel* SetTask(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x8049B9B8
+
+    MapPartsModel(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x8049BAAC, inlined in Create
+    virtual ~MapPartsModel();                                      // slot 0, 0x8049C350
+    virtual bool Query();                                          // slot 1, 0x8049C3C0
+    virtual void LoopExecute();                                    // slot 2, 0x8049C454, empty
+    virtual void Draw();                                           // slot 3, 0x8049C458
+    virtual bool Slot6(const atn::Vector3& pos);                   // slot 6, 0x8049C8A8
+    virtual atn::AABB Slot7(atn::AABBTree* tree);                  // slot 7, 0x8049C688
+    virtual void Slot8(atn::CsvTab& csv);                          // slot 8, 0x8049BB4C
+    virtual void Slot9(unsigned int nameCrc, int visible);         // slot 9, 0x8049C7AC
+
+protected:
+    atn::Model mModel;   // +0x050
+    int mHideBirdView;   // +0x420: options HIDE_BIRDVIEW and HIDE_BIRDVIEW_Y
+    float mHideY;        // +0x424: 1e16 if no height was given
+    int mCenterCamera;   // +0x428: option CENTER_CAMERA, the model follows the camera
+    int mHasBox;         // +0x42C: option BOX, drawn only while the camera is inside mBox
+    atn::AABB mBox;      // +0x430
+    int mVisible;        // +0x448: 1, set by Slot9
 };
 
-#endif  // SCAFFOLD_MAPPARTSMODEL
+#endif  // MAPPARTSMODEL_H

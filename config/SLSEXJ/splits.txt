@@ -208,7 +208,7 @@ unk/unk_800A5508.cpp:
 	.sdata2     start:0x80880CB0 end:0x80880CC0
 
 atn/ParseTree.cpp:
-	.text       start:0x800A5D6C end:0x800A686C
+	.text       start:0x800A5D14 end:0x800A693C
 
 atn/OperatorNode.cpp:
 	.text       start:0x800A70EC end:0x800A72F0
@@ -219,7 +219,7 @@ atn/VariableNode.cpp:
 atn/ValueNode.cpp:
 	.text       start:0x800A7354 end:0x800A73A4
 
-unk/unk_800A73A4.cpp:
+atn/PBoneBasic.cpp:
 	.text       start:0x800A73A4 end:0x800A8FF0
 	.rodata     start:0x80732A20 end:0x80732AC0
 	.data       start:0x80778BB8 end:0x80778C68
@@ -333,8 +333,8 @@ unk/unk_800C5644.cpp:
 	.rodata     start:0x807338C8 end:0x80733FF8
 	.sdata2     start:0x80881150 end:0x80881158
 
-atn/SoftKeyboardBase_wchar_t__0_.cpp:
-	.text       start:0x800C63D8 end:0x800C6E60
+atn/SoftKeyboardBase.cpp:
+	.text       start:0x800C62B4 end:0x800C6E60
 
 atn/Sound3dEngine.cpp:
 	.text       start:0x800CAD9C end:0x800CB360
@@ -884,7 +884,7 @@ Event/PoseData.cpp:
 	.text       start:0x802040B8 end:0x80204230
 
 Event/MovieData.cpp:
-	.text       start:0x80204690 end:0x80204954
+	.text       start:0x80204544 end:0x80204958
 
 db/AiParam.cpp:
 	.text       start:0x80204958 end:0x80204E54
@@ -979,6 +979,9 @@ unk/unk_802150F0.cpp:
 
 db/MapIdTable.cpp:
 	.text       start:0x80216AFC end:0x80217778
+
+db/MotionCommandCommon.cpp:
+	.text       start:0x80218720 end:0x802188B4
 
 db/PlayerParam.cpp:
 	.text       start:0x80218BD4 end:0x80219544
@@ -1407,25 +1410,10 @@ EnvSeManager.cpp:
 	.sdata2     start:0x80885670 end:0x80885690
 
 EnvSeBase.cpp:
-	.text       start:0x80360EA0 end:0x80360EA4
-
-EnvSePoint.cpp:
-	.text       start:0x803612DC end:0x803612F4
-
-EnvSeLine.cpp:
-	.text       start:0x80361D50 end:0x80361D54
-
-EnvSeSphere.cpp:
-	.text       start:0x8036243C end:0x80362440
-
-EnvSeBox.cpp:
-	.text       start:0x80362924 end:0x80362928
-
-EnvSeGlobal.cpp:
-	.text       start:0x80362E84 end:0x80362E8C
-
-EnvSeGlobalVfunc6.cpp:
-	.text       start:0x8036327C end:0x80363284
+	.text       start:0x80360B40 end:0x80363284
+	.rodata     start:0x8074B630 end:0x8074B770
+	.data       start:0x80789CF0 end:0x80789E98
+	.sdata2     start:0x80885690 end:0x808856C0
 
 EquipItemData.cpp:
 	.text       start:0x80363284 end:0x80363C28
@@ -1974,6 +1962,9 @@ gmk/ItemSlotTextCache.cpp:
 gmk/ItemSlotAnimeBuffer.cpp:
 	.text       start:0x804523D0 end:0x80452710
 
+LastCocoonChrysalis.cpp:
+	.text       start:0x80452710 end:0x80452F14
+
 LastCocoonEgg.cpp:
 	.text       start:0x80452F14 end:0x80458270
 	.ctors      start:0x8072D374 end:0x8072D378
@@ -2112,9 +2103,10 @@ MapPartsEfp.cpp:
 	.data       start:0x80790378 end:0x807903D0
 	.sdata2     start:0x808870D0 end:0x808870D8
 
-unk/unk_80496C3C.cpp:
-	.text       start:0x80496C3C end:0x80496E00
+MapPartsFlare.cpp:
+	.text       start:0x80496C3C end:0x80496EE8
 	.rodata     start:0x80756A58 end:0x80756A70
+	.data       start:0x807903F0 end:0x80790448
 	.sdata2     start:0x808870D8 end:0x808870E0
 
 MapPartsLocatorSet.cpp:
@@ -2134,11 +2126,13 @@ MapPartsOcean.cpp:
 	.text       start:0x8049C8DC end:0x8049CDBC
 	.ctors      start:0x8072D384 end:0x8072D388
 	.rodata     start:0x80756E28 end:0x80756E70
+	.data       start:0x80790688 end:0x807906E8
 	.sdata2     start:0x80887128 end:0x80887160
 
-unk/unk_8049CDBC.cpp:
-	.text       start:0x8049CDBC end:0x8049D1A4
+MapPartsRain.cpp:
+	.text       start:0x8049CDBC end:0x8049D264
 	.rodata     start:0x80756E70 end:0x80756EB8
+	.data       start:0x807906E8 end:0x80790740
 	.sdata      start:0x8087E0D0 end:0x8087E0D8
 
 MapTask.cpp:
@@ -2553,8 +2547,14 @@ snd/SoundArchive.cpp:
 nw4r/snd/SoundArchivePlayer.cpp:
 	.text       start:0x8059EB20 end:0x805A1F30
 
+SongManager.cpp:
+	.text       start:0x805A2244 end:0x805A2FD8
+
 SpecialEnemyBase.cpp:
 	.text       start:0x805A3C58 end:0x805A620C
+
+TeamAIManager.cpp:
+	.text       start:0x805B3424 end:0x805B4DF4
 
 revolution/esp/esp.c:
 	.text       start:0x805BFAC0 end:0x805C00E0

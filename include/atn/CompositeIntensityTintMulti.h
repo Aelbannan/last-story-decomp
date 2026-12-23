@@ -1,21 +1,50 @@
-// Auto-generated scaffold for atn::CompositeIntensityTintMulti
-// primary vtable: 0x80779838  (5 virtuals)
-// base:    atn::ITextureCompositor
 #pragma once
-#ifndef SCAFFOLD_ATN_COMPOSITEINTENSITYTINTMULTI
-#define SCAFFOLD_ATN_COMPOSITEINTENSITYTINTMULTI
+#ifndef ATN_COMPOSITEINTENSITYTINTMULTI_H
+#define ATN_COMPOSITEINTENSITYTINTMULTI_H
 
+#include "atn/Color.h"
+#include "atn/Texture.h"
 #include "atn/ITextureCompositor.h"
+#include "atn/TextureComposite.h"
 
 namespace atn {
-class CompositeIntensityTintMulti : public atn::ITextureCompositor {
+
+// Tints a texture with up to six mask textures of three colours each. sizeof 0x38C (allocation in
+// 0x8020CC64), constructor 0x800D8C14, primary vtable 0x80779830.
+class CompositeIntensityTintMulti : public ITextureCompositor {
 public:
-    virtual void vfunc0();  // slot 0 0x800D8E84
-    virtual void vfunc1();  // slot 1 0x800D8F5C
-    virtual void vfunc2();  // slot 2 0x800D93D4
-    virtual void vfunc3();  // slot 3 0x800D8FEC
-    virtual void vfunc4();  // slot 4 0x800D9400
+    // One mask as passed to the constructor, sizeof 0x40.
+    struct Mask {
+        const char* mName;  // +0x00: texture name
+        Color mColors[3];   // +0x04
+        int mEnabled[3];    // +0x34: the mask is loaded only if one of them is set
+    };
+
+    class Result;  // shared by equal compositors: found by 0x800D8624 or created by 0x800D8698
+
+    CompositeIntensityTintMulti(const char* name, const Mask* masks, int maskNum);  // 0x800D8C14
+    virtual ~CompositeIntensityTintMulti();                                         // slot 0, 0x800D8E84
+    virtual int IsLoading();                                                        // slot 1, 0x800D8F5C
+    virtual int IsComposited();                                                     // slot 2, 0x800D93D4
+    virtual void Composite();                                                       // slot 3, 0x800D8FEC
+    virtual Color* GetColor(int index);                                             // slot 4, 0x800D9400
+
+private:
+    Result* mResult;                           // +0x004: released by 0x800D8458
+    int mUnk008;                               // +0x008: set by Composite
+    int mComposited;                           // +0x00C: also set if the result already existed
+    TextureComposite mComposite;               // +0x010
+    Color mColors[18];                         // +0x030: three per mask
+    int mEnabled[6][3];                        // +0x150
+    Texture mTexture;                // +0x198
+    Texture mMasks[6];               // +0x1C8
+    Texture mIntensityTexture;       // +0x2E8: "BaseTextureIntensity"
+    TextureComposite mIntensityComposite;      // +0x318
+    Texture mSecondTexture;          // +0x338: also "BaseTextureIntensity"
+    TextureComposite mSecondComposite;         // +0x368
+    int mMaskNum;                              // +0x388
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_COMPOSITEINTENSITYTINTMULTI
+#endif  // ATN_COMPOSITEINTENSITYTINTMULTI_H

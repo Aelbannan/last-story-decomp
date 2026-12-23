@@ -1,26 +1,63 @@
-// Auto-generated scaffold for MapPartsLocatorSet
-// primary vtable: 0x807905E0  (11 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_MAPPARTSLOCATORSET
-#define SCAFFOLD_MAPPARTSLOCATORSET
+#ifndef MAPPARTSLOCATORSET_H
+#define MAPPARTSLOCATORSET_H
 
-#include "atn/TaskBase.h"
+#include "MapPartsBase.h"
+#include "atn/AABB.h"
+#include "atn/Csv.h"
+#include "atn/Texture.h"
+#include "atn/LH_Binary.h"
+#include "atn/ModelBase.h"
+#include "atn/ModelInstance.h"
+#include "atn/SimpleArray.h"
+#include "atn/static_string.h"
+#include <boost/scoped_ptr.hpp>
 
-class MapPartsLocatorSet : public atn::TaskBase {
+// Buildings placed by a locator file (part type 4).
+// sizeof 0x350 (allocation in 0x8049A018), primary vtable 0x807905D8.
+class MapPartsLocatorSet : public MapPartsBase {
 public:
-    // candidate method names: SetModelFlags, SetTask
-    virtual void vfunc0();  // slot 0 0x8049A6B8
-    virtual void vfunc1();  // slot 1 0x8049A7D8
-    virtual void vfunc2();  // slot 2 0x8049AA1C
-    virtual void vfunc3();  // slot 3 0x8049AAFC
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x8049641C
-    virtual void vfunc6();  // slot 6 0x8049B980
-    virtual void vfunc7();  // slot 7 0x8049AC18
-    virtual void vfunc8();  // slot 8 0x80496398
-    virtual void vfunc9();  // slot 9 0x8049B880
-    virtual void vfunc10();  // slot 10 0x8049638C
+    // One building, sizeof 0x90 (allocated in 0x8049B1F0, constructors 0x80490884 and 0x80490B0C). It has no
+    // vtable of its own: the owner calls ~ModelInstance and frees it. The name is descriptive.
+    class Building {
+    public:
+        atn::ModelInstance mInstance;    // +0x00
+        unsigned int mUnk88_31 : 1;      // +0x88
+        unsigned int mDrawCount : 15;    //         counted up by each draw (0x80490E38)
+        unsigned int mUnk88_15 : 16;     //         added to mDrawCount: drawn only if the sum is a multiple of 8
+    };
+
+    static MapPartsLocatorSet* SetTask(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x8049A018
+
+    MapPartsLocatorSet(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x8049A09C
+    virtual ~MapPartsLocatorSet();                                      // slot 0, 0x8049A6B8
+    virtual bool Query();                                               // slot 1, 0x8049A7D8
+    virtual void LoopExecute();                                         // slot 2, 0x8049AA1C
+    virtual void Draw();                                                // slot 3, 0x8049AAFC
+    virtual bool Slot6(const atn::Vector3& pos);                        // slot 6, 0x8049B980
+    virtual atn::AABB Slot7(atn::AABBTree* tree);                       // slot 7, 0x8049AC18
+    virtual void Slot9(unsigned int nameCrc, int visible);              // slot 9, 0x8049B880
+
+    void SetModelFlags(int flags);     // 0x8049B72C
+    void SetScene(atn::Scene* scene);  // 0x8049B780, name descriptive
+
+private:
+    atn::LH_Binary mFile;                                // +0x050
+    float mHideY;                                        // +0x058: option HIDE_BIRDVIEW_Y
+    atn::static_string<0x40, char> mName;                // +0x05C
+    atn::static_string<0x40, char> mLightMapName;        // +0x09C: option LMAP
+    atn::Texture mTexture;                     // +0x0DC
+    int mModelFlags;                                     // +0x10C: 9, model attributes of the instances
+    atn::ModelBase mOcclusionModel;                      // +0x110: merge_%s_occ.model
+    boost::scoped_ptr<atn::ModelBase> mMergedModel;       // +0x324: merge_%s_loc.model
+    atn::AABB mBox;                                      // +0x328: result of Slot7
+    int mParsed : 1;                                     // +0x340: set once mFile has been processed
+    int mLightMapSet : 1;                                //         the instances know mTexture
+    int mHideBirdView : 1;                               //         option HIDE_BIRDVIEW
+    int mVisible : 1;                                    //         set by Slot9
+    int mHasOcclusionModel : 1;
+    int mHasMergedModel : 1;
+    atn::SimpleArray<Building*> mBuildings;              // +0x344: owned
 };
 
-#endif  // SCAFFOLD_MAPPARTSLOCATORSET
+#endif  // MAPPARTSLOCATORSET_H

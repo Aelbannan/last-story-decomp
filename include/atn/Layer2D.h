@@ -1,24 +1,23 @@
-// Auto-generated scaffold for atn::Layer2D
-// primary vtable: 0x80779050  (7 virtuals)
-// base:    atn::IRenderLayer
 #pragma once
-#ifndef SCAFFOLD_ATN_LAYER2D
-#define SCAFFOLD_ATN_LAYER2D
+#ifndef ATN_LAYER2D_H
+#define ATN_LAYER2D_H
 
 #include "atn/IRenderLayer.h"
 
 namespace atn {
-class Layer2D : public atn::IRenderLayer {
+
+// Layers "Composite", "2D Effect", "2D Object" and "Debug", sizeof 0x14 (allocations in 0x800BC874).
+// Primary vtable 0x80779048.
+class Layer2D : public IRenderLayer {
 public:
-    virtual ~Layer2D();
-    virtual void vfunc0();  // slot 0 0x800B2E5C
-    virtual void vfunc1();  // slot 1 0x800B320C
-    virtual void vfunc2();  // slot 2 0x800B3228
-    virtual void vfunc3();  // slot 3 0x800B3464
-    virtual void vfunc4();  // slot 4 0x800B3208
-    virtual void vfunc5();  // slot 5 0x800B34C0
-    virtual void vfunc6();  // slot 6 0x800B35F4
+    explicit Layer2D(const char* name) : IRenderLayer(name, -1, -1) {}
+    virtual ~Layer2D() {}                    // slot 0 0x800B2E5C
+    virtual void vfunc2(RenderNode* list) {}  // slot 2 0x800B3228
+    virtual void vfunc3(RenderNode* list);   // slot 3 0x800B3464
+    virtual void vfunc5();                   // slot 5 0x800B34C0
+    virtual void vfunc6();                   // slot 6 0x800B35F4
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_LAYER2D
+#endif  // ATN_LAYER2D_H

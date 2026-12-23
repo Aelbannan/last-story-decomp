@@ -12,9 +12,9 @@ class ModelBase;
 
 class MapPartsEfp : public MapPartsBase {
 public:
-    static MapPartsEfp* Create(atn::Task* parent, int field48, atn::CsvTab* csv);
+    static MapPartsEfp* SetTask(atn::Task* parent, int field48, atn::CsvTab& csv);
 
-    MapPartsEfp(atn::Task* parent, int field48, atn::CsvTab* csv);
+    MapPartsEfp(atn::Task* parent, int field48, atn::CsvTab& csv);
     virtual ~MapPartsEfp();
     virtual bool Query();
     virtual void LoopExecute();

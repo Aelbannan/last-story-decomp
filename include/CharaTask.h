@@ -20,7 +20,7 @@
 #include "atn/Vector3.h"
 #include "atn/static_vector.h"
 #include "boost/function.h"
-#include "boost/scoped_ptr.h"
+#include <boost/scoped_ptr.hpp>
 
 struct AiParam;
 struct Arms;

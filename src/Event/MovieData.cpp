@@ -1,5 +1,9 @@
 #include "Event/MovieData.h"
 
+#include <stdio.h>
+
+#include "atn/DrawHelper.h"
+
 extern "C" Event::MovieTask* __nw__FUl9MemoryTagPCcPCci(unsigned int, int, const char*, const char*, int);
 extern "C" Event::String fn_8006B174(const Event::String& path);  // the part after the last slash
 extern "C" int fn_8006AA20(const char*);
@@ -7,6 +11,28 @@ extern "C" int fn_8006A004(Event::String*, const char*, int, int);
 extern const char lbl_8073E780[];
 
 namespace Event {
+
+MovieTask::~MovieTask() {
+    if (mSubObj != 0) {
+        delete mSubObj;
+    }
+}
+
+bool MovieTask::Query() {
+    return --mType <= 0;
+}
+
+void MovieTask::Draw() {
+    if (mSubObj != 0) {
+        if (mSubObj->mUnk08 != 0) {
+            mSubObj->VFunc08();
+        }
+    } else {
+        char text[0x100];
+        sprintf(text, "Movie : %s", mBuffer);
+        atn::DrawHelper::instance_->DrawFont(100.0f, 200.0f, 0.0f, 20.0f, 20.0f, text, 0xFFFFFFFF, 1, 1, 0.0f, 0);
+    }
+}
 
 void MovieData::load() {
     for (int i = 0; i < (int)mName.length(); i++) {
@@ -55,5 +81,7 @@ void MovieData::release() {
 int MovieData::check() const {
     return 1;
 }
+
+void MovieTask::LoopExecute() {}
 
 }  // namespace Event

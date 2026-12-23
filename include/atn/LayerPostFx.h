@@ -1,23 +1,26 @@
-// Auto-generated scaffold for atn::LayerPostFx
-// primary vtable: 0x80779130  (7 virtuals)
-// base:    atn::IRenderLayer
 #pragma once
-#ifndef SCAFFOLD_ATN_LAYERPOSTFX
-#define SCAFFOLD_ATN_LAYERPOSTFX
+#ifndef ATN_LAYERPOSTFX_H
+#define ATN_LAYERPOSTFX_H
 
 #include "atn/IRenderLayer.h"
+#include "atn/Vector2.h"
 
 namespace atn {
-class LayerPostFx : public atn::IRenderLayer {
+
+// Layer "PostFX" (two instances), sizeof 0x1C (allocations in 0x800BC874). Primary vtable 0x80779128.
+class LayerPostFx : public IRenderLayer {
 public:
-    virtual void vfunc0();  // slot 0 0x800B687C
-    virtual void vfunc1();  // slot 1 0x800B320C
-    virtual void vfunc2();  // slot 2 0x800B6878
-    virtual void vfunc3();  // slot 3 0x800B678C
-    virtual void vfunc4();  // slot 4 0x800B3208
-    virtual void vfunc5();  // slot 5 0x800B67F8
-    virtual void vfunc6();  // slot 6 0x800B6860
+    LayerPostFx();                            // 0x800B675C
+    virtual ~LayerPostFx() {}                 // slot 0 0x800B687C
+    virtual void vfunc2(RenderNode* list) {}  // slot 2 0x800B6878
+    virtual void vfunc3(RenderNode* list);    // slot 3 0x800B678C
+    virtual void vfunc5();                    // slot 5 0x800B67F8
+    virtual void vfunc6();                    // slot 6 0x800B6860
+
+private:
+    Vector2 mUnk14;  // +0x14, saved copy of the GraphicsDevice member at +0x58; slot 6 restores it
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_LAYERPOSTFX
+#endif  // ATN_LAYERPOSTFX_H

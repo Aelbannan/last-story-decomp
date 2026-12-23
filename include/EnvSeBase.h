@@ -1,21 +1,36 @@
-// Auto-generated scaffold for EnvSeBase
-// primary vtable: 0x80789E60  (7 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_ENVSEBASE
-#define SCAFFOLD_ENVSEBASE
+#ifndef ENVSEBASE_H
+#define ENVSEBASE_H
 
-#include "atn/TaskBase.h"
+#include "EnvSeManager.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/Task.h"
 
-class EnvSeBase : public atn::TaskBase {
+// Base of the environment sounds, sizeof 0x68, the last word is alignment padding that the derived classes use.
+// The constructor is inlined in 0x8036111C and in the four functions like it. Primary vtable 0x80789E58.
+class EnvSeBase : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x80360C5C
-    virtual void vfunc1();  // slot 1 0x800D2860
-    virtual void vfunc2();  // slot 2 0x8004312C
-    virtual void vfunc3();  // slot 3 0x80043128
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x80360EA0
-    virtual void vfunc6();  // slot 6 0x8036103C
+    EnvSeBase(atn::Task* parent, int index, EnvSeParam::ENVSE_TYPE type)
+        : atn::Task(parent), mIndex(index), mUnk4C(0), mParam(0), mActive(0), mPlaying(0), mWait(0) {
+        mParam = &EnvSeManager::instance_->mSounds[index].mParam;
+        mParam->mType = type;
+    }
+    virtual ~EnvSeBase();                 // slot 0 0x80360C5C
+    virtual void vfunc5(atn::Csv* csv);  // slot 5 0x80360EA0, reads the cells that depend on the class
+    virtual bool vfunc6();                // slot 6 0x8036103C, true if the listener is inside mDistance
+
+    void Load(atn::Csv* csv);      // 0x80360CDC, name descriptive: reads the common cells, then calls slot 5
+    void UpdatePlaying();          // 0x80360EA4, name descriptive: starts or stops the sound
+    void SetPlaying(int playing);  // 0x8036102C, name descriptive
+
+protected:
+    int mIndex;                     // +0x48, index into EnvSeManager::mSounds
+    int mUnk4C;                     // +0x4C, first cell of the entry; a line refers to its points by it
+    EnvSeParam* mParam;               // +0x50
+    int mActive;                    // +0x54, the sound should play now
+    int mPlaying;                   // +0x58, the sound was started
+    int mWait;                      // +0x5C, frames until mActive is looked at again
+    atn::MindowsScopePtr mMindows;  // +0x60
 };
 
-#endif  // SCAFFOLD_ENVSEBASE
+#endif  // ENVSEBASE_H

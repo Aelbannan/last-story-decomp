@@ -8,22 +8,22 @@ int atoi(const char* str);
 int rand(void);
 }
 
-MapPartsEfp* MapPartsEfp::Create(atn::Task* parent, int field48, atn::CsvTab* csv) {
+MapPartsEfp* MapPartsEfp::SetTask(atn::Task* parent, int field48, atn::CsvTab& csv) {
     if (parent != 0) {
         return new (MEMORY_TAG_12, "", "", 0) MapPartsEfp(parent, field48, csv);
     }
     return 0;
 }
 
-MapPartsEfp::MapPartsEfp(atn::Task* parent, int field48, atn::CsvTab* csv)
+MapPartsEfp::MapPartsEfp(atn::Task* parent, int field48, atn::CsvTab& csv)
     : MapPartsBase(parent, field48), mModel(0), mPlayMode(0), mRandomRange(0), mPlayed(0) {
-    mEfp.LoadRequest(csv->GetNextCell());
-    const char* mode = csv->GetNextCell();
+    mEfp.LoadRequest(csv.GetNextCell());
+    const char* mode = csv.GetNextCell();
     if (strcmp(mode, "ONCE") == 0) {
         mPlayMode = 0;
     } else if (strcmp(mode, "RANDOM") == 0) {
         mPlayMode = 1;
-        mRandomRange = atoi(csv->GetNextCell()) < 1 ? 1 : atoi(csv->GetNextCell());
+        mRandomRange = atoi(csv.GetNextCell()) < 1 ? 1 : atoi(csv.GetNextCell());
     } else if (strcmp(mode, "LOOP") == 0) {
         mPlayMode = 2;
     }

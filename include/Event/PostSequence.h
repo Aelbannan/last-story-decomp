@@ -1,21 +1,24 @@
-// Auto-generated scaffold for Event::PostSequence
-// primary vtable: 0x80790100  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_EVENT_POSTSEQUENCE
-#define SCAFFOLD_EVENT_POSTSEQUENCE
+#ifndef EVENT_POSTSEQUENCE_H
+#define EVENT_POSTSEQUENCE_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
 namespace Event {
-class PostSequence : public atn::TaskBase {
+
+// Runs after the sequences and hands their camera on. sizeof 0x48, created by Event::Manager (0x8047CF7C) with the
+// constructor inlined, primary vtable 0x807900F8.
+class PostSequence : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x8048FF60
-    virtual void vfunc1();  // slot 1 0x8048FFC4
-    virtual void vfunc2();  // slot 2 0x80487C3C
-    virtual void vfunc3();  // slot 3 0x8048FFC0
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    explicit PostSequence(atn::Task* parent) : atn::Task(parent) {}
+    virtual ~PostSequence() { instance_ = 0; }   // slot 0, 0x8048FF60
+    virtual bool Query() { return true; }  // slot 1, 0x8048FFC4
+    virtual void LoopExecute();             // slot 2, 0x80487C3C
+    virtual void Draw();                    // slot 3, 0x8048FFC0, empty
+
+    static PostSequence* instance_;  // 0x8087F548
 };
+
 }  // namespace Event
 
-#endif  // SCAFFOLD_EVENT_POSTSEQUENCE
+#endif  // EVENT_POSTSEQUENCE_H

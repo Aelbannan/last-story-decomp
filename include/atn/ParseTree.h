@@ -1,16 +1,34 @@
-// Auto-generated scaffold for atn::ParseTree
-// primary vtable: 0x80778B28  (2 virtuals)
-// base:    unknown
 #pragma once
-#ifndef SCAFFOLD_ATN_PARSETREE
-#define SCAFFOLD_ATN_PARSETREE
+#ifndef ATN_PARSETREE_H
+#define ATN_PARSETREE_H
 
 namespace atn {
+
+class BaseNode;
+class ValueNode;
+class VariableNode;
+
+// Tree of a parsed formula. sizeof 0x18, constructor 0x800A5D14, primary vtable 0x80778B20. The names of the
+// methods are descriptive.
 class ParseTree {
 public:
-    virtual void vfunc0();  // slot 0 0x800A5D6C
-    virtual void vfunc1();  // slot 1 0x800A67D4
+    ParseTree();
+    virtual ~ParseTree();                            // slot 0, 0x800A5D6C
+    virtual BaseNode* CreateLeaf(const char* text);  // slot 1, 0x800A67D4: a number; derived classes add names
+
+    int Parse(const char* text);  // 0x800A5E00, 0 if the formula is not valid
+
+protected:
+    ValueNode* CreateValue();        // 0x800A686C: 0
+    VariableNode* CreateVariable();  // 0x800A68D4: without a variable
+
+private:
+    BaseNode* mRoot;                // +0x04
+    unsigned char* mNodeBuffer;     // +0x08: owned, 0x18 bytes per operator (0x800A5E00)
+    unsigned int mValueBuffer[2];   // +0x0C: place of the node of a formula without operators (0x800A67D4)
+    int mOperatorNum;               // +0x14
 };
+
 }  // namespace atn
 
-#endif  // SCAFFOLD_ATN_PARSETREE
+#endif  // ATN_PARSETREE_H
