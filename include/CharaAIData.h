@@ -7,6 +7,7 @@
 class BattleCharaTask;
 class CharaTask;
 class GimmickCommon;
+struct SkillEffect;
 struct SkillPack;
 
 // What a character does around an item that is lying on the ground, sizeof 0x24. The name follows the option "pick="
@@ -27,6 +28,7 @@ struct CharaPickData {
           mFlags(0) {}
 
     void fn_8011CD84(BattleCharaTask* chara, int state);  // starts a state
+    int fn_8013A144() const { return mFlags & 1; }  // weak function in the game, name unknown
     bool fn_8011D1FC() const;
     bool fn_8011D21C() const;  // is it in state 1, or in none
 
@@ -119,10 +121,10 @@ public:
     int mUnkEC;                  // +0xEC, number of motions in mUnkF0
     short mUnkF0[4];             // +0xF0, ids of motions, -1 for none
     atn::Vector3 mUnkF8;         // +0xF8, position to go to
-    int mUnk104;                 // +0x104, never written by the constructor; type unknown
+    int mUnk104;                 // +0x104, id of a GameScene::Point; not written by the constructor
     float mUnk108;               // +0x108, distance
     CharaTask* mUnk10C;          // +0x10C
-    int mUnk110;                 // +0x110
+    SkillEffect* mUnk110;        // +0x110, the character goes to its position (0x8013A4E8)
     int mUnk114;                 // +0x114
     int mUnk118;                 // +0x118
     CharaPickData mPick;         // +0x11C

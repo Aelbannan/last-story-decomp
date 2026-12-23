@@ -31,7 +31,6 @@ extern const atn::Color lbl_807C8398(0.7f, 0.2f, 0.2f, 1.0f);
 extern "C" {
 int fn_8004D314(atn::ColliList* list, atn::Vector3* result, const atn::Vector3* position, const atn::Vector3* move,
                 float radius, unsigned int mask, int a, int b, float c);  // is there ground
-void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float distance, float speed);
 }
 
 static inline float LengthXZ(const atn::Vector3& v) {
@@ -449,7 +448,7 @@ void Em202SpiderBase::fn_802847CC() {
         if (mActionMode == 12) {
             rate *= mEscapeSpeed;
         }
-        fn_801426A4(this, rotation, distance, mMoveSpeed * rate);
+        fn_801426A4(distance, rotation, mMoveSpeed * rate);
     } else if (mCtrlMode == 6) {
         fn_8013A258();
     } else {
@@ -666,7 +665,7 @@ void Em202SpiderBase::fn_80285FA0() {
         }
         const CharaTask* target = mUnk1580;
         mRotation.y = GetRotation(target->mPosition - mPosition).y;
-        fn_801426A4(this, rotation, distance, mMoveSpeed * rate);
+        fn_801426A4(distance, rotation, mMoveSpeed * rate);
         mUnk1590--;
     }
 }

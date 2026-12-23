@@ -23,9 +23,6 @@ extern "C" {
 int fn_80041A28(int a, const CharaTask* chara, const CharaTask* target);  // chooses the kind of an attack
 int fn_800FB4B0(BattleTask* battle, CharaTask* attacker, const db::Skill* skill, int hitId,
                 const atn::Vector3& position, int a, int b, int c, int d);
-void fn_801562A0(CharaTask* chara, const db::Skill* skill, const atn::Vector3& position, int a, int b, int c, int d,
-                 float distance);
-void fn_8015783C(CharaTask* chara, const db::Skill* skill, const atn::Vector3& position, float distance);
 }
 
 static const char* const sShinganSounds[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
@@ -400,9 +397,9 @@ void EnemyTrista::fn_8035CE58() {
         mUnk12A7_20 = 0;
         int side = fn_80041A28(0, this, mAIData.mTarget);
         if (side == 2) {
-            fn_8015783C(this, mUnk14E8, mAIData.mTarget->mPosition, 3.0f);
+            fn_8015783C(mUnk14E8, mAIData.mTarget->mPosition, 3.0f);
         } else {
-            fn_801562A0(this, mUnk14E8, mAIData.mTarget->mPosition, 0, 0, 0, 0, 3.0f);
+            fn_801562A0(mUnk14E8, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
         }
     } else {
         fn_80170A20(mAIData.mTarget, 20.0f, 0);
@@ -440,12 +437,12 @@ void EnemyTrista::fn_8035CF78() {
             break;
         case 7:
             if (mPointMove.mUnk2C != 0) {
-                fn_801562A0(this, mUnk14E8, mAIData.mTarget->mPosition, 0, 0, 0, 0, 3.0f);
+                fn_801562A0(mUnk14E8, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
             } else if ((mAIData.mTarget->mPosition - mPosition).fn_8000D3A4() < 25.0f) {
                 if (fn_80041A28(0, this, mAIData.mTarget) == 2) {
-                    fn_8015783C(this, mUnk14E8, mAIData.mTarget->mPosition, 3.0f);
+                    fn_8015783C(mUnk14E8, mAIData.mTarget->mPosition, 3.0f);
                 } else {
-                    fn_801562A0(this, mUnk14E8, mAIData.mTarget->mPosition, 0, 0, 0, 0, 3.0f);
+                    fn_801562A0(mUnk14E8, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
                 }
             } else if (mUnk14B8 > mChaseCancelFrame) {
                 SetAction(6, 0);

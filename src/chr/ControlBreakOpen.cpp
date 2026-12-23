@@ -20,7 +20,7 @@ int ControlBreakOpen::VFunc01() {
         break;
     case 1:
         GameUI::instance_->mUnk738 = 1;
-        if (fn_801231D0(&Config::instance_->mUnk48C, 0) != 0) {
+        if (Config::instance_->mUnk48C.fn_801231D0(0) != 0) {
             mUnk10--;
             if (mUnk10 <= 0) {
                 model.SetMotion(0, 0x239, 0.0f, 0, 0, 0.1f, 1);

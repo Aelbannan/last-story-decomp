@@ -34,6 +34,11 @@ struct SkillEffect {
     bool fn_80599C94(const CharaTask* chara) const;                 // does it apply to the character
     bool fn_80599D64(const CharaTask* chara, int checkSide) const;  // is the character hit by it
     float fn_80599FB8(int a) const;                                 // scale for its effects; without a also for 15 to 150
+    // Weak functions in the game, names unknown.
+    bool fn_8013C514() const { return mSkill != 0 && mState != 3; }  // is it active
+    const atn::Vector3& fn_8013C53C() const { return mPosition; }
+    float fn_8013C544() const { return mRadius * mScale; }
+
     void fn_8059A000(const atn::Vector3& position);                 // plays the effect Skill +0xB0 there
     void fn_8059A200(int a);                                        // clears the effects of mMatrix
     bool fn_8059A268() const;                                       // is mUnk080 in use

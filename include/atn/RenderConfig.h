@@ -190,9 +190,11 @@ public:
     float mCameraFarClip;          // +0x1C4
     unsigned char mUnk1C8[8];      // +0x1C8, unknown
     int mUnk1D0;                   // +0x1D0, if set, atn::ModelInstance tests its bounding box
-    unsigned char mUnk1D4[0x48];   // +0x1D4, unknown
-    float mUnk21C;                 // +0x21C, characters look at something up to this distance (0x80175D98)
-    unsigned char mUnk220[0x20];   // +0x220, unknown
+    unsigned char mUnk1D4[0x44];   // +0x1D4, unknown
+    float mUnk218;                 // +0x218, distance from which CharaTask::Update leaves the motion out
+    float mUnk21C;                 // +0x21C, distance from which CharaTask::ControlMotion plays only one motion
+    int mUnk220;                   // +0x220, beyond mUnk21C only one of so many frames is calculated (0x80145334)
+    unsigned char mUnk224[0x1C];   // +0x224, unknown
     // +0x240 to +0x260 are saved, cleared and restored together (0x80376254).
     int mUnk240;                   // +0x240, enables the effect
     int mUnk244;                   // +0x244
@@ -212,7 +214,8 @@ public:
     float mFrameStep;              // +0x3A4, 1 at normal speed; the name is descriptive
     unsigned char mUnk3A8[0x34];   // +0x3A8, unknown
     GammaSettings mGamma;          // +0x3DC
-    unsigned char mUnk410[0x14];   // +0x410, unknown
+    int mUnk410;                   // +0x410, enables mUnk20F_10 of the characters (0x80145334)
+    unsigned char mUnk414[0x10];   // +0x414, unknown
 };
 
 }  // namespace atn

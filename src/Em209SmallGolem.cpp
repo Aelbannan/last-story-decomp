@@ -34,7 +34,6 @@ void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* position, unsigned
 // Sets three colors of a material.
 void fn_80094958(atn::ModelBase* model, const char* materialName, const atn::Color& a, const atn::Color& b,
                  const atn::Color& c);
-int fn_801231D0(ConfigKeyInput* input, int button);
 void ResetHpMp(CharaStatus* status);
 void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
 }
@@ -220,7 +219,7 @@ void Em209SmallGolem::LoopExecute() {
             if (GameUI::instance_ != 0) {
                 GameUI::instance_->mUnk764 = GameUI::Unk764(6, 20);
             }
-            if (fn_801231D0(&Config::instance_->mUnk48C, 2)) {
+            if (Config::instance_->mUnk48C.fn_801231D0(2)) {
                 StartRevive(player);
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
                 if (GameUI::instance_ != 0) {

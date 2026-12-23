@@ -19,6 +19,7 @@ public:
     };
     enum CAM_PROJECTION {
         CAM_PROJECTION_0 = 0,  // perspective (0x8004BD54)
+        CAM_PROJECTION_1 = 1,  // orthographic (0x8004BDF0)
         CAM_PROJECTION_MAX = 0x7FFFFFFF
     };
 

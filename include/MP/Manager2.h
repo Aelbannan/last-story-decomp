@@ -40,6 +40,7 @@ namespace MP {
 // Partial layout: only the fields read by other files are declared.
 class Manager2 : public atn::Task {
 public:
+    static Manager2* Instance();  // 0x800F7F90, weak function in the game
     static Manager2* SetTask(atn::Task* parent);  // 0x80572EDC, inline (it is among the weak functions there)
 
     explicit Manager2(atn::Task* parent);
@@ -51,6 +52,8 @@ public:
     // Inlined in the menus; the names are descriptive. 0x804EB874 finds the local player.
     unsigned int CheckLocalPlayer(int arg) { return fn_804D9C18(this, fn_804EB874(this), arg); }
     void SendLocalPlayer(int arg) { fn_804D8250(this, fn_804EB874(this), arg); }
+    // Inlined in 0x80149A30, name unknown.
+    bool IsUnkA() const { return mUnk4FC == 30 && mUnk50C < 5; }
     // Inlined in 0x802B55B0.
     PlayerInfo* GetPlayer(int index) {
         if (index >= 0 && index < mPlayerNum) {
@@ -65,7 +68,11 @@ public:
         }
     }
 
-    unsigned char mPad48[0x4F8];
+    unsigned char mPad48[0x4B4];
+    int mUnk4FC;                  // +0x4FC, step; tested by 0x80149A30
+    unsigned char mPad500[0xC];
+    int mUnk50C;                  // +0x50C
+    unsigned char mPad510[0x30];
     int mMode540;                 // +0x540, 0..2; 2 disables the rule items
     unsigned char mPad544[0x20];
     int mUnk564;                  // +0x564, time limit in seconds, -1 for none (0x804EA60C)
@@ -73,7 +80,9 @@ public:
     int mUnk5A4;                  // +0x5A4
     unsigned char mPad5A8[0x8];
     int mUnk5B0;                  // +0x5B0
-    unsigned char mPad5B4[0x30];
+    unsigned char mPad5B4[0x14];
+    float mUnk5C8;                // +0x5C8, factor for the correction of a position (0x80145334)
+    unsigned char mPad5CC[0x18];
     PlayerInfo* mPlayers;         // +0x5E4
     int mPlayerNum;               // +0x5E8
     unsigned char mPad5EC[0x949C];
@@ -82,6 +91,8 @@ public:
 }  // namespace MP
 
 extern MP::Manager2* lbl_8087F610;
+
+inline MP::Manager2* MP::Manager2::Instance() { return lbl_8087F610; }
 
 inline MP::Manager2* MP::Manager2::SetTask(atn::Task* parent) {
     if (lbl_8087F610 == 0) {

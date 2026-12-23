@@ -32,7 +32,6 @@ class PopupTask;
 struct SkillOption;
 
 extern "C" {
-void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float speed, float a);
 int fn_8012476C(ConfigKeyInput* input, int action);
 void fn_803E3384(GameUI* ui);
 const atn::EfpFile* fn_800EFBC4(int id);
@@ -725,7 +724,7 @@ int ControlMatHoldGuard::VFunc01() {
     }
     if (mOwner->mType == 0) {
         GameUI::instance_->mUnk738 = 1;
-        if (mUnk0C > 0 && fn_801231D0(&Config::instance_->mUnk48C, 0) != 0) {
+        if (mUnk0C > 0 && Config::instance_->mUnk48C.fn_801231D0(0) != 0) {
             mUnk0C--;
         }
     }
@@ -821,7 +820,7 @@ int ControlMatHold::VFunc01() {
     }
     if (mOwner->mType == 0) {
         GameUI::instance_->mUnk738 = 1;
-        if (mUnk0C > 0 && fn_801231D0(&Config::instance_->mUnk48C, 0) != 0) {
+        if (mUnk0C > 0 && Config::instance_->mUnk48C.fn_801231D0(0) != 0) {
             mUnk0C--;
         }
     }
@@ -1078,7 +1077,7 @@ int ControlThrownAvoid::VFunc01() {
         mOwner->mUnkF1C = 0;
         float speed = PSVECMag((const Vec*)&mUnk0C);
         atn::Vector3 rotation(GetRotation(mUnk0C));
-        fn_801426A4(mOwner, rotation, speed, 1.5f);
+        mOwner->fn_801426A4(speed, rotation, 1.5f);
     } else if (mOwner->mUnkF1C != 0) {
         atn::Matrix3x4 matrix(*mOwner->mUnkF1C);
         matrix.m[0][3] = 0.0f;
@@ -1756,7 +1755,7 @@ int ControlReflectLaser::VFunc01() {
             }
         }
     }
-    if (mOwner->IsPlayer() && !fn_801240B4(Config::GetInstance()->GetUnk48C(), 7)) {
+    if (mOwner->IsPlayer() && !fn_801240B4(&Config::GetInstance()->GetUnk48C(), 7)) {
         result = 1;
     }
     float length = 0.1f + mUnk48;

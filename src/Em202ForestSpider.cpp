@@ -39,7 +39,6 @@ extern const atn::Color lbl_807C8398;
 extern "C" {
 void fn_8004D124(atn::ColliList* list);
 int fn_800C3118(const char* group);  // is a group of sounds loaded
-void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float distance, float speed);
 void fn_80370C6C(GameTask* gameTask);
 }
 
@@ -441,7 +440,7 @@ void Em202ForestSpider::vfunc61() {
         } else if (targetDistance < mUnk1510) {
             rate = 0.0f;
         }
-        fn_801426A4(this, rotation, distance, mMoveSpeed * rate);
+        fn_801426A4(distance, rotation, mMoveSpeed * rate);
     } else if (mCtrlMode == 6) {
         fn_8013A258();
     } else {

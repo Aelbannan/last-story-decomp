@@ -29,7 +29,8 @@ public:
 
     // One area, sizeof 0x314; freed by the destructor of MapPartsArea. Only the members used so far are listed.
     struct Area {
-        unsigned char mUnk00[0x28];     // +0x000
+        unsigned char mUnk00[4];        // +0x000
+        char mName[0x24];               // +0x004, length inferred from the next member
         std::vector<atn::AABB> mBoxes;  // +0x028
         unsigned char mUnk34[0x0C];     // +0x034
         std::vector<std::string> mNames;  // +0x040: names of the parts that use mScene

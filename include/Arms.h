@@ -30,6 +30,9 @@ public:
     // Called by the shot controls (0x801562A0); Gun looks the skill up.
     virtual void VFunc04(const atn::Vector3& a, const atn::Vector3& b, int c, int skillId);  // slot 4, 0x800457A0
 
+    // Inlined in 0x80145334, the name is descriptive: a weapon that can be used only so many times.
+    bool IsUsedUp() const { return mUnk28C != 0 && mUnk288 <= 0; }
+    int GetCategory() const { return mCategory; }  // 0x8013C43C, weak function in the game
     void fn_8004439C();                    // 0x8004439C: reads the .chr file
     atn::Vector3 fn_80044BD4() const;      // 0x80044BD4: position of the node "shot", else of the weapon
     const db::Skill* fn_80044C30(int index) const;  // 0x80044C30: one of mSkills, 0 for a negative index
@@ -42,6 +45,9 @@ public:
     int fn_80044F54(int index, const CharaTask* chara) const;                // 0x80044F54: the same for one character
     // Special ability with this condition (mUnk08, mUnk0C) or this kind (mUnk00, mUnk04); -1 means any.
     const db::wp::SP* fn_80045694(int condition, int conditionArg, int kind, int kindArg) const;  // 0x80045694
+    bool HasSp(int condition, int conditionArg, int kind, int kindArg) const {  // inlined, name descriptive
+        return fn_80045694(condition, conditionArg, kind, kindArg) != 0;
+    }
 
     // Weak functions in the game, names unknown.
     const atn::ModelBase* fn_8026615C() const { return &mModel; }  // 0x8026615C

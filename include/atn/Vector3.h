@@ -89,6 +89,7 @@ public:
     // Inlined in 0x80054038; the name is descriptive. Is a component infinite (or not a number).
     bool IsInfinite() const { return IsInfinite(x) || IsInfinite(y) || IsInfinite(z); }
     static bool IsInfinite(float value) { return (*(unsigned int*)&value & 0x7F800000) == 0x7F800000; }
+    float GetSquareLengthXZ() const { return x * x + z * z; }  // inlined in 0x80149A30, the name is descriptive
     float GetSquareLength() const { return PSVECSquareMag((const Vec*)this); }
 
     // Weak functions in the game: small functions inline them, large ones call them. The names are unknown.

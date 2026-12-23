@@ -9,13 +9,16 @@ class Model;
 
 class LH_MotionSet : public LoadHandle {
 public:
+    // The function finds the number of a motion by its name. Inlined at 0x80135538.
+    explicit LH_MotionSet(int (*loadParam)(const char* name)) : mLoadParam(loadParam) {}
+
     virtual void VFunc01(const char* name);
 
     void fn_80477694(const char* name);  // 0x80477694: loads the file without sharing it with other handles
     void LoadMotion(Model& model);       // 0x804776F4: gives the motions to a model
 
 protected:
-    unsigned int mLoadParam; // +0x08, copied into the core at +0x64
+    int (*mLoadParam)(const char* name); // +0x08, copied into the core at +0x64
 };
 
 } // namespace atn

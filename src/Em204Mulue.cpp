@@ -38,7 +38,6 @@ extern const SkillOption lbl_807C6B90;  // default options
 void fn_8004D124(atn::ColliList* list);  // collects the active objects again
 void fn_800CB6E4(atn::SoundHandle* handle, const atn::Vector3* position);
 // Shows the numbers of a hit.
-void fn_801426A4(CharaTask* chara, const atn::Vector3* rotation, float distance, float speed);
 void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
 // Static function of SpecialEnemyBase.
 }
@@ -843,7 +842,7 @@ void Em204Mulue::fn_802A820C() {
             mUnk12A7_10 = 1;
             SetCapsuleEnable(0);
             fn_8004D124(atn::ColliList::GetInstance());
-            fn_801426A4(this, &direction, distance, mMoveSpeed * moveRate);
+            fn_801426A4(distance, direction, mMoveSpeed * moveRate);
             SetCapsuleEnable(1);
             fn_8004D124(atn::ColliList::GetInstance());
         }
@@ -874,7 +873,7 @@ void Em204Mulue::fn_802A8718() {
             mUnk12A7_10 = 1;
             SetCapsuleEnable(0);
             fn_8004D124(atn::ColliList::GetInstance());
-            fn_801426A4(this, &direction, distance, mMoveSpeed * moveRate);
+            fn_801426A4(distance, direction, mMoveSpeed * moveRate);
             SetCapsuleEnable(1);
             fn_8004D124(atn::ColliList::GetInstance());
         }

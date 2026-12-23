@@ -176,13 +176,13 @@ int ControlCharge::VFunc01() {
         } else {
             switch (SetConfig::instance_->mUnk20) {
                 case 0:
-                    isReleased = !fn_801240B4(Config::instance_->GetUnk48C(), 9);
+                    isReleased = !fn_801240B4(&Config::instance_->GetUnk48C(), 9);
                     break;
                 case 1:
-                    isReleased = !fn_801240B4(Config::instance_->GetUnk48C(), 9);
+                    isReleased = !fn_801240B4(&Config::instance_->GetUnk48C(), 9);
                     break;
                 case 2:
-                    isReleased = fn_801240B4(Config::instance_->GetUnk48C(), 0);
+                    isReleased = fn_801240B4(&Config::instance_->GetUnk48C(), 0);
                     break;
             }
         }
@@ -715,7 +715,7 @@ int ControlZanTackle::VFunc01() {
         if (mOwner->mType == 0) {
             float speed = mOwner->mCharaId == 700023 ? 0.05f : 0.03f;
             rotation.y += speed * ((float)M_PI * -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0));
-            if (fn_801240B4(Config::instance_->GetUnk48C(), 9) == 0) {
+            if (fn_801240B4(&Config::instance_->GetUnk48C(), 9) == 0) {
                 model.SetMotion(0, 0x14C, 0.0f, 0, 0, 0.1f, 1);
             }
         }

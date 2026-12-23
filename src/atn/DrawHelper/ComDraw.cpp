@@ -12,12 +12,7 @@
 #include "atn/DrawHelper/ComDrawWindow.h"
 #include "atn/GraphicsDevice.h"
 
-struct GXColor {
-    unsigned char r;
-    unsigned char g;
-    unsigned char b;
-    unsigned char a;
-};
+#include <revolution/GX.h>
 
 static inline GXColor MakeGXColor(unsigned char r, unsigned char g, unsigned char b,
                                   unsigned char a) {
@@ -30,20 +25,6 @@ static inline GXColor MakeGXColor(unsigned char r, unsigned char g, unsigned cha
 }
 
 extern "C" {
-void GXSetNumChans(unsigned int num);
-void GXSetNumTexGens(unsigned int num);
-void GXSetNumTevStages(unsigned int num);
-void GXSetTevOrder(unsigned int stage, unsigned int texCoordGen, unsigned int texMap, unsigned int colorChan);
-void GXSetTevOp(unsigned int stage, unsigned int mode);
-void GXSetChanAmbColor(unsigned int chan, GXColor color);
-void GXSetChanMatColor(unsigned int chan, GXColor color);
-void GXSetChanCtrl(unsigned int chan, unsigned int enable, unsigned int ambSrc, unsigned int matSrc,
-                   unsigned int lightMask, unsigned int diffFn, unsigned int attenFn);
-void GXLoadPosMtxImm(const float* mtx, unsigned int id);
-void GXSetCurrentMtx(unsigned int id);
-void GXClearVtxDesc();
-void GXSetVtxDesc(unsigned int arg3, unsigned int arg4);
-void GXSetVtxAttrFmt(unsigned int arg3, unsigned int arg4, unsigned int arg5, unsigned int arg6, unsigned int arg7);
 void fn_800584B4(int arg3, int arg4, int arg5, int arg6);
 void fn_80059240(int arg3, int arg4, int arg5, int arg6);
 }  // extern "C"
@@ -68,16 +49,16 @@ void DrawHelper::ComDrawColliObject::Render(RenderManager* pParam) {
     GXSetNumChans(1);
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
-    GXSetTevOrder(0, 0xFF, 0xFF, 4);
-    GXSetTevOp(0, 4);
-    GXSetChanAmbColor(0, MakeGXColor(0, 0, 0, 0));
-    GXSetChanMatColor(0, MakeGXColor(0, 0xFF, 0, 0xFF));
-    GXSetChanCtrl(0, 0, 0, 0, 0, 0, 2);
-    GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m[0], 0);
-    GXSetCurrentMtx(0);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+    GXSetChanAmbColor(GX_COLOR0, MakeGXColor(0, 0, 0, 0));
+    GXSetChanMatColor(GX_COLOR0, MakeGXColor(0, 0xFF, 0, 0xFF));
+    GXSetChanCtrl(GX_COLOR0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
     GXClearVtxDesc();
-    GXSetVtxDesc(9, 1);
-    GXSetVtxAttrFmt(0, 9, 1, 4, 0);
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     fn_800584B4(mField14, mField0C, mField10, -1);
 }
 
@@ -86,18 +67,18 @@ void DrawHelper::ComDrawColliTree::Render(RenderManager* pParam) {
     GXSetNumChans(1);
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
-    GXSetTevOrder(0, 0xFF, 0xFF, 4);
-    GXSetTevOp(0, 4);
-    GXSetChanAmbColor(0, MakeGXColor(0, 0, 0, 0));
-    GXSetChanMatColor(0, MakeGXColor(0, 0xFF, 0, 0xFF));
-    GXSetChanCtrl(0, 0, 0, 1, 0, 0, 2);
-    GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m[0], 0);
-    GXSetCurrentMtx(0);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+    GXSetChanAmbColor(GX_COLOR0, MakeGXColor(0, 0, 0, 0));
+    GXSetChanMatColor(GX_COLOR0, MakeGXColor(0, 0xFF, 0, 0xFF));
+    GXSetChanCtrl(GX_COLOR0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
     GXClearVtxDesc();
-    GXSetVtxDesc(9, 1);
-    GXSetVtxDesc(0xB, 1);
-    GXSetVtxAttrFmt(0, 9, 1, 4, 0);
-    GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
     fn_80059240(mField14, mField0C, mField10, -1);
 }
 

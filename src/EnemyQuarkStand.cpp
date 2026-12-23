@@ -1281,7 +1281,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
                     help.mUnk18 = 1;
                     GameUI::instance_->mUnk764 = help;
                 }
-                if (fn_801231D0(&Config::instance_->mUnk48C, 0)) {
+                if (Config::instance_->mUnk48C.fn_801231D0(0)) {
                     const db::Skill* skill = mHoneSlashSkill;
                     player->mPrevSkill = player->mSkill;
                     player->mSkill = skill;

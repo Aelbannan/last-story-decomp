@@ -4,15 +4,20 @@
 
 #include "atn/LH_MotionCommandData.h"
 
+class CharaTask;
+
 // sizeof 0x34, constructor 0x80120F5C, destructor 0x80121048, LoadRequest 0x801210B4.
 class CharaMotionCommand {
 public:
     CharaMotionCommand();
     ~CharaMotionCommand();
 
+    void LoadRequest(const char* name);  // 0x801210B4
+    int IsLoading();                     // 0x801210C4
+    void fn_80121114(CharaTask* owner);  // 0x80121114, stores mUnk00
     void fn_80121E14(int a);             // 0x80121E14
 
-    int mUnk00;                         // +0x00, pointer or int
+    CharaTask* mUnk00;                  // +0x00
     int mUnk04;                         // +0x04, never written by the constructor
     int mUnk08;                         // +0x08, never written by the constructor
     int mUnk0C;                         // +0x0C

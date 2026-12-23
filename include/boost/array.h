@@ -10,6 +10,7 @@ class array {
 public:
     T elems[N];
 
+    T* begin() { return elems; }
     T& operator[](unsigned int index) { return elems[index]; }
     static unsigned int size() { return N; }
 };

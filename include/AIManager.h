@@ -59,6 +59,8 @@ public:
     int GetUnk90() const { return mUnk90; }  // inlined in 0x80171F3C, descriptive name
     // Target of a character for a skill, 0 without one (0x800185B4).
     AiTarget* fn_800185B4(const CharaTask* chara, const db::Skill* skill);
+    int fn_80017F18(const CharaTask* chara, atn::Vector3* position);  // looks for a position, 0 without one
+    int fn_80018078(const CharaTask* chara);
 
     // Is there no SkillEffect that acts on the character (0x80018BAC)?
     int fn_80018BAC(const CharaTask* chara);

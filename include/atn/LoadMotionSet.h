@@ -39,7 +39,7 @@ public:
     virtual void VFunc01();
 
     SimpleArray<MotionSetEntry> mEntries; // +0x5C
-    unsigned int mLoadParam;           // +0x64
+    int (*mLoadParam)(const char* name);  // +0x64
     unsigned int mFlag68;              // +0x68
     MotionSetRefHolder mRefHolder;     // +0x6C
     int mUnk70;                        // +0x70: set by 0x80477694, which does not share the file

@@ -167,6 +167,7 @@ public:
 
     static BattleTask* GetInstance() { return instance_; }  // 0x8013A194, descriptive name
 
+    void fn_8013A19C(int a) { mUnk3E390[3] = a; }  // weak function in the game, name unknown
     int GetHitId();  // 0x800F8548
     // Fires db::Skill::mUnk48 bullets, homing ones if homing is set. Returns 0 only without a skill.
     int Throw(CharaTask* owner, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& direction,
@@ -221,6 +222,7 @@ public:
     void fn_80109828(const wchar_t* text);           // adds a line to the LogMessageTask
     void fn_80109864(const db::wp::SP* sp, const CharaTask* chara);  // line about a special effect of a weapon
     void fn_80108F38(const atn::Vector3& position, unsigned int condition);  // pops up the text of a condition flag
+    atn::Vector3 fn_80109950(const CharaTask* chara);  // where it goes in the fight around its target
     CharaTask* fn_8010C948(const CharaTask* chara);  // the character with the highest value in its row of mUnk391E0
     float fn_8010CCD8(const CharaTask* chara);
     void fn_8010AB34();

@@ -51,7 +51,7 @@ public:
     float mUnk3C;             // +0x3C
     int mUnk40;               // +0x40
     int mUnk44;               // +0x44, previous mUnk40
-    int mUnk48;               // +0x48
+    unsigned int mUnk48;      // +0x48, bit flags
     atn::Vector3 mUnk4C;      // +0x4C, copied from the owner's or target's position
     atn::Vector3 mUnk58;      // +0x58
     atn::Vector3 mUnk64;      // +0x64

@@ -41,9 +41,14 @@ private:
 // Vtable 0x8077EFD8.
 class ControlCannonTarget : public ControlMoveCursor {
 public:
+    explicit ControlCannonTarget(CharaTask* owner);  // 0x801A1BE4, sizeof 0x30
     virtual ~ControlCannonTarget();  // slot 0, 0x801A222C
     virtual int VFunc01();  // slot 1, 0x801A1D9C
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A2058
+
+private:
+    float mUnk28;  // +0x28
+    int mUnk2C;    // +0x2C
 };
 
 }  // namespace chr

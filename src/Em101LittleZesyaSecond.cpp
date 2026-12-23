@@ -23,7 +23,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_801561E4(CharaTask* chara, const db::Skill* skill);  // attacks straight ahead
 }
 
 // Rotation around x and y that points along a direction.
@@ -63,7 +62,7 @@ inline void Em101LittleZesyaSecond::UpdateDash() {
 inline void Em101LittleZesyaSecond::StartAttack() {
     ResetAction();
     mActionMode = 1;
-    fn_801561E4(this, db::GetSkill(200));
+    fn_801561E4(db::GetSkill(200));
     if (!mStatus.fn_80316F74()) {
         mModel.SetMotionSpeed(0, 1.5f);
     } else {

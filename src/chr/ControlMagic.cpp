@@ -174,7 +174,7 @@ int ControlChant::VFunc01() {
             mUnk28 = 1.0f;
             mUnk34 = 0;
         }
-        if (fn_801240B4(Config::instance_->GetUnk48C(), 5) != 0) {
+        if (fn_801240B4(&Config::instance_->GetUnk48C(), 5) != 0) {
             float speed = mOwner->mModel.mUnk350;
             mUnk2C += rate * atn::RenderConfig::instance_->mFrameStep * speed;
             fn_801C3458(0, baseSkill->mUnk58, 1000.0f, 2.0f * (float)M_PI);

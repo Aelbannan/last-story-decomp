@@ -28,7 +28,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 const atn::EfpFile* fn_800EFC64(int id);
-void fn_801561E4(CharaTask* chara, const db::Skill* skill);
 }
 
 // The mirror of the room: its normal, its center and its left end. The names are descriptive.
@@ -484,7 +483,7 @@ void Em005DoppelGanger::LoopExecute() {
                 if (mCtrlMode == 6 && mUnk560 == 0xC) {
                     if (static_cast<chr::ControlAttackSetup*>(mControl.get())->IsEnd()) {
                         ResetAction(1);
-                        fn_801561E4(this, db::GetSkill(200));
+                        fn_801561E4(db::GetSkill(200));
                     }
                 } else {
                     ChangeAction(0);

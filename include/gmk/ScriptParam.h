@@ -4,9 +4,7 @@
 
 #include "atn/Vector3.h"
 
-namespace atn {
-class Task;
-}
+class CharaTask;
 
 namespace gmk {
 
@@ -19,7 +17,7 @@ struct ScriptParam {
     int mUnk04;           // +0x04
     int mUnk08;           // +0x08
     int mUnk0C;           // +0x0C
-    atn::Task* mUnk10;    // +0x10, a CharaTask that lets go of a gmk::Cannonball (0x801750FC)
+    CharaTask* mUnk10;    // +0x10, 0x80151448 stores the character itself
     atn::Vector3 mUnk14;  // +0x14
 };
 

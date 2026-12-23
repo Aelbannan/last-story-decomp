@@ -59,11 +59,14 @@ public:
         m[0][0] = 1.0f;
     }
 
-    // Weak functions in the game, names unknown. The body of the first is in atn/MatrixUtil.h.
-    // The bodies are in atn/MatrixUtil.h.
+    // Weak functions in the game, names unknown. The bodies of the first four are in atn/MatrixUtil.h.
+    Matrix3x4& fn_801495E8(const Matrix3x4& other);  // 0x801495E8: other * this
+    void fn_801496A8(float x, float y, float z);     // 0x801496A8: turns it around x, y and z
+    void fn_80144ED4(float angle);  // 0x80144ED4: turns it around the z axis
     void Rotate(const Vector3& rotation);
     void RotateYXZ(const Vector3& rotation);
     void Scale(float x, float y, float z);
+    Matrix3x4& operator*=(const Matrix3x4& other);
     void fn_80149624(float angle);  // 0x80149624: turns it around the y axis
     void fn_8010F668() {            // 0x8010F668: clears the translation
         m[0][3] = 0.0f;

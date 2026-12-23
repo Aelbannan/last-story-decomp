@@ -38,7 +38,6 @@ void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attack
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
 int fn_800FBA9C(BattleTask* battle, CharaTask* attacker, CharaTask* target, const db::Skill* skill, int a, float b);
 // Looks at a node of a model.
-void fn_8015783C(CharaTask* chara, const db::Skill* skill, const atn::Vector3* target, float a);  // starts an attack
 void fn_8023A108(atn::EffectManager* manager, const atn::EfpFile* key, int group, int num);
 void fn_80370BD0(GameTask* game, int a, int b, float c);  // ends a fade
 void fn_8059C2AC(SkillEffectManager* manager, const CharaTask* target, const db::Skill* skill);  // ends an effect
@@ -413,7 +412,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
             SetProgramControl(new (MEMORY_TAG_3, "", "", 0)
                                   chr::ControlAttackLastOne(this, direction, mUnk14E4, 9, mCounterAttack));
         } else {
-            fn_8015783C(this, mNormalAttack, &mUnk14E4->mPosition, 0.0f);
+            fn_8015783C(mNormalAttack, mUnk14E4->mPosition, 0.0f);
         }
         mUnk598 = 0;
         break;

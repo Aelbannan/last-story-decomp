@@ -37,7 +37,7 @@ public:
     };
 
     CharaFaceControl();
-    ~CharaFaceControl();
+    ~CharaFaceControl() {}
 
     atn::Model* mModel;                                  // +0x00
     MotionSet mMotionSets[2];                            // +0x04

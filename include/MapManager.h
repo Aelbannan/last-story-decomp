@@ -37,6 +37,9 @@ public:
     atn::Color fn_80491D50(const atn::Sphere& sphere);        // 0x80491D50: value 2 of the area, or ones
     atn::Color fn_80491DF8(const atn::Sphere& sphere);        // 0x80491DF8: value 3 of the area, or ones
 
+    // Inlined in 0x80145334, the name is descriptive.
+    const atn::static_vector<MapTask*, 64>& GetMaps() const { return mMapTasks; }
+
     static MapManager* instance_;  // 0x8087F558
 
 private:

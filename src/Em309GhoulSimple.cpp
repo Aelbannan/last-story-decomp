@@ -27,7 +27,6 @@
 #include "gs/NpcSetPoint.h"
 
 extern "C" {
-void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float speed, float a);
 // Moves a sphere through the collision objects; the entry gets the position where it stops.
 }
 
@@ -635,7 +634,7 @@ void Em309GhoulSimple::vfunc64() {
         return;
     }
     if (isLockMove) {
-        fn_801426A4(this, rotation, distance, moveRate);
+        fn_801426A4(distance, rotation, moveRate);
     } else {
         fn_8013CB68(distance, rotation, mMoveSpeed * moveRate, 0);
     }

@@ -34,7 +34,6 @@ void fn_80040B40(DamageResult& result, const db::Skill* skill, CharaStatus* stat
 int fn_8004D314(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* position, const atn::Vector3* move,
                 unsigned int mask, const atn::ColliBase* ignore, int flag, float radius, float a);
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* center, unsigned int color, float radius, float a);
-void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float speed, float a);
 void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
                  const atn::Vector3& position, const atn::Vector3& rotation, float scale,
                  const boost::function<void()>& callback);
@@ -522,7 +521,7 @@ void Em308InvertCrab::fn_802F33A0() {
         if (mActionMode == 12) {
             speed *= mEscapeSpeed;
         }
-        fn_801426A4(this, rotation, power, mMoveSpeed * speed);
+        fn_801426A4(power, rotation, mMoveSpeed * speed);
         return;
     }
     if (mCtrlMode == 6) {
@@ -737,7 +736,7 @@ void Em308InvertCrab::fn_802F4A98() {
             distance *= distance / range;
         }
         mRotation.y = GetRotation(mUnk1580->GetPosition() - mPosition).y;
-        fn_801426A4(this, rotation, distance, mMoveSpeed * speed);
+        fn_801426A4(distance, rotation, mMoveSpeed * speed);
         mUnk159C--;
     }
 }

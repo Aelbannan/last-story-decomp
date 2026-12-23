@@ -29,7 +29,6 @@ extern const atn::Color lbl_807C8398;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float distance, float speed);
 void fn_805A507C(atn::Vector3 position, atn::Vector3 direction, float radius, float angle, int damage);
 int fn_800C3118(const char* group);  // is a group of sounds loaded
 }
@@ -601,7 +600,7 @@ void Em202Spider::fn_8027EB14() {
         return;
     }
     if (pointMove) {
-        fn_801426A4(this, rotation, distance, mMoveSpeed * rate);
+        fn_801426A4(distance, rotation, mMoveSpeed * rate);
     } else {
         fn_8013CB68(distance, rotation, mMoveSpeed * rate, 0);
     }

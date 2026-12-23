@@ -123,6 +123,13 @@ struct AiParam {
     int mUnk8C;        // +0x8C
 };
 
+// Record that 0x8021CF08 returns: an AiParam::mNumber for every kind of character (0x801546F4). The name is descriptive.
+struct AiNumbers {
+    int mUnk00;     // +0x00
+    int mUnk04;     // +0x04
+    int mUnk08[7];  // +0x08, index is CharaTask::fn_8015487C
+};
+
 namespace db {
 
 const CharaParam* GetCharaParam(const char* name);         // 0x8020A81C, the first record if there is none

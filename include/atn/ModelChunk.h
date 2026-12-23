@@ -2,9 +2,9 @@
 #ifndef ATN_MODELCHUNK_H
 #define ATN_MODELCHUNK_H
 
-namespace atn {
+#include "atn/NodeChunk.h"
 
-class NodeChunk;
+namespace atn {
 
 // Content of a model file, returned by LH_Model. Only the members used so far are listed.
 class ModelChunk {

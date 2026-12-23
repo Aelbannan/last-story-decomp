@@ -5,7 +5,7 @@
 #include "atn/ErrorMessage.h"
 
 extern "C" {
-int fn_8021CF08(int id, int no);
+const AiNumbers* fn_8021CF08(int id, int no);
 void fn_803AB96C(GameEventScript* script, int isGlobal, int index, int oldValue, int newValue);
 }
 
@@ -115,8 +115,8 @@ bool GameTask::fn_80375184() const {
 }
 
 // 0x80375254
-int GameTask::fn_80375254() const {
-    int result = fn_8021CF08(mUnk5644, mUnk5640);
+const AiNumbers* GameTask::fn_80375254() const {
+    const AiNumbers* result = fn_8021CF08(mUnk5644, mUnk5640);
     if (result == 0) {
         result = fn_8021CF08(0, mUnk5640);
     }

@@ -26,6 +26,10 @@ public:
     void fn_80363960(const atn::ModelBase* parent);  // finds the node to follow
     void SetUnk3DC_80(int a) { mUnk3DC_80 = a; }     // 0x80339F14, the name is unknown
 
+    // Inlined in the loops over CharaTask::mProtectors; the names are unknown.
+    atn::Model* GetModel() { return &mModel; }
+    int GetUnk3DC_80() const { return mUnk3DC_80; }
+
 private:
     void fn_803635E8();  // reads MODEL, COPY_MOTION and MOTION from the file
     void fn_803637D4();  // reads SCALE, CONSTRAIN_NODE and NODE_EDIT from the file

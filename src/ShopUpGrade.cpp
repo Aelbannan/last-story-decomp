@@ -7,6 +7,7 @@
 #include <string.h>
 #include <wchar.h>
 
+#include "CharaTaskUnk680.h"
 #include "BattleTask.h"
 #include "Config.h"
 #include "GameTask.h"
@@ -27,15 +28,6 @@
 #include "db/CharaParam.h"
 #include "db/EquipParam.h"
 #include "db/Item.h"
-
-// Part of a character's armor, sizeof 0x43C. Destructor 0x805638C0. The names are descriptive.
-struct CharaTask::Unk680 {
-    Unk680(int category, int number, int slot, CharaTask* owner, Inventory::Unk8450::Unk00C* color, int arg6, int hidden, int arg8,
-           int arg9);  // 0x805634D4
-
-    int mCategory;                 // +0x000, EquipParam::mCategory
-    unsigned char mUnk004[0x438];  // +0x004, unknown
-};
 
 // Members of the party by chapter, sizeof 0x14. The names are descriptive.
 struct PartyMemberTable {
@@ -62,11 +54,6 @@ int fn_8021C6A4(wchar_t* text, const db::wp::SP* skill);  // text of a skill, 0 
 
 // Characters
 void fn_8010C00C(BattleTask* battle, CharaTask* chara);
-void fn_8014F5D4(CharaTask* chara, int slot, int category, int number);
-void fn_80150178(CharaTask* chara, int category, CharaTask::Unk680* protector);
-int fn_80564060(CharaTask::Unk680* protector);  // is it still loading
-void fn_805659B8(CharaTask::Unk680* protector);
-void fn_80566014(CharaTask::Unk680* protector);
 
 void fn_8046ECDC(atn::Loader* loader, int arg);
 
@@ -449,7 +436,7 @@ void ShopUpGrade::ChangeWeapon(int playerType, int slot, const ArmsParam* weapon
     if (player != 0) {
         int arms = player->mUnk674;
         player->fn_8014EEC4(1);
-        fn_8014F5D4(player, slot, weapon->mCategory, weapon->mNumber);
+        player->fn_8014F5D4(slot, weapon->mCategory, weapon->mNumber);
         if (arms >= 0) {
             player->ChangeArms(arms, 0, 1);
         }
@@ -661,7 +648,7 @@ void ShopUpGrade::fn_8058CF64() {
         bool isLoading = false;
         for (unsigned int i = 0; i < mUnk260B0.size(); i++) {
             if (mUnk260B0[i].mType == 0) {
-                if (fn_80564060(mUnk260B0[i].mProtector)) {
+                if (mUnk260B0[i].mProtector->fn_80564060()) {
                     isLoading = true;
                     break;
                 }
@@ -675,9 +662,9 @@ void ShopUpGrade::fn_8058CF64() {
         if (!isLoading) {
             for (unsigned int i = 0; i < mUnk260B0.size(); i++) {
                 if (mUnk260B0[i].mType == 0) {
-                    fn_80566014(mUnk260B0[i].mProtector);
-                    fn_80150178(mUnk260B0[i].mChara, mUnk260B0[i].mProtector->mCategory, mUnk260B0[i].mProtector);
-                    fn_805659B8(mUnk260B0[i].mProtector);
+                    mUnk260B0[i].mProtector->fn_80566014();
+                    mUnk260B0[i].mChara->fn_80150178(mUnk260B0[i].mProtector->mKind, mUnk260B0[i].mProtector);
+                    mUnk260B0[i].mProtector->fn_805659B8();
                     if (BattleTask::instance_ != 0) {
                         mUnk260B0[i].mChara->mStatus.fn_8013407C();
                         fn_8010C00C(BattleTask::instance_, mUnk260B0[i].mChara);

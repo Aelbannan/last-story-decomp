@@ -4,14 +4,23 @@
 
 #include "atn/Matrix3x4.h"
 #include "atn/Matrix4x4.h"
+#include "atn/Quaternion.h"
 #include "atn/Vector3.h"
 
 #include <float.h>
 #include <math.h>
 #include <revolution/MTX.h>
+#include <revolution/mtx/quat.h>
 
 // Not declared in revolution/MTX.h.
 extern "C" void PSMTX44MultVec(const Mtx44 mtx, const Vec* src, Vec* dst);
+
+// From nw4r/math/math_triangular.h; an angle of 256 is a full turn.
+namespace nw4r {
+namespace math {
+void SinCosFIdx(float* sin, float* cos, float angle);
+}  // namespace math
+}  // namespace nw4r
 
 // Math helpers that the game inlines everywhere. None of the names is recovered.
 inline float atan2f(float y, float x) { return (float)atan2(y, x); }  // stands in for the math.h function
@@ -120,6 +129,20 @@ inline void Matrix3x4::fn_80149624(float angle) {
     *this = *this * RotMatrix('y', angle);
 }
 
+inline Matrix3x4& Matrix3x4::operator*=(const Matrix3x4& other) {
+    *this = *this * other;
+    return *this;
+}
+
+inline void Matrix3x4::fn_80144ED4(float angle) {
+    *this = *this * RotMatrix('z', angle);
+}
+
+inline Matrix3x4& Matrix3x4::fn_801495E8(const Matrix3x4& other) {
+    PSMTXConcat(other.m, m, m);
+    return *this;
+}
+
 // Rotation around x, then y, then z.
 inline Matrix3x4 EulerMatrix(const Vector3& rotation) {
     Matrix3x4 result;
@@ -149,6 +172,44 @@ inline void Matrix3x4::Rotate(const Vector3& rotation) {
     Matrix3x4 result;
     PSMTXConcat(m, EulerMatrix(rotation).m, result.m);
     *this = result;
+}
+
+inline void Matrix3x4::fn_801496A8(float x, float y, float z) {
+    *this *= EulerMatrix(Vector3(x, y, z));
+}
+
+// 0x801498D8: the inverse.
+inline Quaternion fn_801498D8(const Quaternion& rotation) {
+    Quaternion result(rotation);
+    PSQUATInverse((const ::Quaternion*)&result, (::Quaternion*)&result);
+    return result;
+}
+
+// 0x80147A08.
+inline Matrix3x4 fn_80147A08(const Quaternion& rotation) {
+    Matrix3x4 result;
+    PSMTXQuat(result.m, (const ::Quaternion*)&rotation);
+    return result;
+}
+
+inline void Quaternion::SetRotation(float angleX, float angleY, float angleZ) {
+    float sinX, cosX;
+    float sinY, cosY;
+    float sinZ, cosZ;
+    nw4r::math::SinCosFIdx(&sinX, &cosX, 256.0f / (2.0f * (float)M_PI) * (angleX * 0.5f));
+    nw4r::math::SinCosFIdx(&sinY, &cosY, 256.0f / (2.0f * (float)M_PI) * (angleY * 0.5f));
+    nw4r::math::SinCosFIdx(&sinZ, &cosZ, 256.0f / (2.0f * (float)M_PI) * (angleZ * 0.5f));
+    w = cosX * (cosY * cosZ) + sinX * (sinY * sinZ);
+    x = sinX * (cosY * cosZ) - cosX * (sinY * sinZ);
+    y = cosZ * (cosX * sinY) + sinZ * (sinX * cosY);
+    z = sinZ * (cosX * cosY) - cosZ * (sinX * sinY);
+}
+
+// 0x801498F0: the rotations around x, y and z.
+inline Quaternion fn_801498F0(const Vector3& rotation) {
+    Quaternion result;
+    result.SetRotation(rotation.x, rotation.y, rotation.z);
+    return result;
 }
 
 inline Vector3 GetRow(const Matrix3x4& matrix, int row) {
@@ -194,6 +255,7 @@ inline Matrix4x4 ToMatrix4x4(const Matrix3x4& matrix) {
     return result;
 }
 
+inline float fn_80122560(float value) { return fabsf(value); }  // 0x80122560: the same body as fn_80011220
 inline float fn_80011220(float value) {  // 0x80011220: absolute value
     return (float)__fabs(value);
 }

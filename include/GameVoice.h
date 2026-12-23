@@ -17,6 +17,8 @@ public:
     // Plays a voice of a character. The name is unknown.
     void fn_803EA77C(CharaTask* chara, int voice, int arg2, float arg3, float arg4);  // 0x803EA77C
 
+    void fn_803EBBCC(CharaTask* chara);  // 0x803EBBCC, called when the character is destroyed
+
     static GameVoice* instance_;  // 0x8087F498
 
     unsigned char mUnk48[0xC4];  // +0x48, unknown

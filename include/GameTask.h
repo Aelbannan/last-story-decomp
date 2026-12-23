@@ -17,6 +17,7 @@
 #include "atn/Vector3.h"
 #include "atn/static_deque.h"
 
+struct AiNumbers;
 class CharaTask;
 struct ChapterTable;
 class GameEventScript;
@@ -217,7 +218,7 @@ public:
     void fn_8037177C();                   // clears mUnk5768, mUnk5774 and mUnk5770
     bool fn_803754C4() const;             // the camp menu exists and is not frozen
     bool fn_80376150() const;             // the map exists, flag 4 is 0 and the area of the map is not 1
-    int fn_80375254() const;              // looks up mUnk5644 and mUnk5640, then 0 and mUnk5640
+    const AiNumbers* fn_80375254() const;              // looks up mUnk5644 and mUnk5640, then 0 and mUnk5640
     void fn_80376194(int value);          // flag 4 = !value
     int fn_803761A4() const;              // always 1
     bool fn_803761AC() const;             // flag 6 is 0

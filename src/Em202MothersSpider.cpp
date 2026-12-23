@@ -25,7 +25,6 @@ static const float PI = 3.1415927f;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float distance, float speed);
 void fn_805A507C(atn::Vector3 position, atn::Vector3 direction, float radius, float angle, int damage);
 }
 
@@ -432,7 +431,7 @@ void Em202MothersSpider::vfunc61() {
         } else if (targetDistance < mUnk1510) {
             rate = 0.0f;
         }
-        fn_801426A4(this, rotation, distance, mMoveSpeed * rate);
+        fn_801426A4(distance, rotation, mMoveSpeed * rate);
     } else if (mCtrlMode == 6) {
         fn_8013A258();
     } else {

@@ -26,7 +26,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_801561E4(CharaTask* chara, const db::Skill* skill);                 // attacks straight ahead
 }
 
 static inline float LengthXZ(const atn::Vector3& v) {
@@ -80,7 +79,7 @@ inline void Em101LittleZesya::StartAttack() {
     mUnk14D0 = 0;
     mUnk14F4 = 0;
     mActionMode = 1;
-    fn_801561E4(this, db::GetSkill(200));
+    fn_801561E4(db::GetSkill(200));
     mUnk598 = 0;
     atn::Vector3 direction = mUnk14B8->mPosition - mPosition;
     direction.fn_800F7FF0();

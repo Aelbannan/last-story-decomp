@@ -27,9 +27,6 @@ class Keyboard;  // the name is descriptive
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 int fn_80041A28(int a, const CharaTask* chara, const CharaTask* target);  // chooses the kind of an attack
-void fn_801562A0(CharaTask* chara, const db::Skill* skill, const atn::Vector3& position, int a, int b, int c, int d,
-                 float distance);
-void fn_8015783C(CharaTask* chara, const db::Skill* skill, const atn::Vector3& position, float distance);
 atn::SoundHandle fn_803EA09C(GameVoice* voice, CharaTask* chara, const char* name, int a, int b, int c, float volume);
 atn::Keyboard* fn_802A49BC();                      // returns its only object
 int fn_802A4968(atn::Keyboard* keyboard, int no, int key);
@@ -651,11 +648,11 @@ inline void EnemyJill::StartNormalAttack() {
     }
     mUnk17C0 = 0;
     if (kind == 2) {
-        fn_8015783C(this, mUnk14D0, mAIData.mTarget->mPosition, 3.0f);
+        fn_8015783C(mUnk14D0, mAIData.mTarget->mPosition, 3.0f);
     } else if (kind == 5) {
         fn_8015802C(mUnk14D0, mAIData.mTarget);
     } else {
-        fn_801562A0(this, mUnk14D0, mAIData.mTarget->mPosition, 0, 0, 0, 0, 3.0f);
+        fn_801562A0(mUnk14D0, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
     }
 }
 

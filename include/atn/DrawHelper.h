@@ -2,6 +2,8 @@
 #ifndef ATN_DRAWHELPER_H
 #define ATN_DRAWHELPER_H
 
+#include "atn/Texture.h"
+
 namespace atn {
 
 class Vector3;
@@ -40,7 +42,8 @@ public:
     static DrawHelper* instance_;  // 0x8087EEB0
 
     unsigned char mUnk00[0x10];  // +0x00: unknown
-    unsigned char mUnk10[0x90];  // +0x10: starts with an object passed to 0x8005E3E4
+    unsigned char mUnk10[0x60];  // +0x10: starts with an object passed to 0x8005E3E4
+    Texture mUnk70;              // +0x70
     int mUnkA0;                  // +0xA0: set by atn::D2A_Task::Draw while it draws
 };
 

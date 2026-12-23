@@ -11,6 +11,11 @@ namespace atn {
 class ModelNodeVariation {
 public:
     ModelNodeVariation();
+    ModelNodeVariation(const char* name, const Vector3& a, const Vector3& b, const Vector3& c, unsigned int d) {
+        Set(name, a, b, c, d);
+    }
+
+    void Set(const char* name, const Vector3& a, const Vector3& b, const Vector3& c, unsigned int d);  // 0x80089D70
 
     unsigned int mNameCrc;  // +0x00
     unsigned int mUnk04;    // +0x04

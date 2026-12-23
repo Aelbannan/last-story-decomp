@@ -1100,7 +1100,7 @@ void LastCocoonImago::fn_8045DF34() {
                     help.mUnk18 = 1;
                     GameUI::instance_->mUnk764 = help;
                 }
-                if (fn_801231D0(&Config::instance_->mUnk48C, 0) != 0) {
+                if (Config::instance_->mUnk48C.fn_801231D0(0) != 0) {
                     player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));
                     fn_8045ECC4();
                     if (GameUI::instance_ != 0) {

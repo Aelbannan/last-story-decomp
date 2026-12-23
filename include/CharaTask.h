@@ -9,6 +9,7 @@
 #include "CharaPointMove.h"
 #include "CharaSightControl.h"
 #include "CharaStatus.h"
+#include "GameScene.h"
 #include "atn/ColliCapsule.h"
 #include "atn/EfpFile.h"
 #include "atn/LH_Binary.h"
@@ -24,6 +25,7 @@
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 #include "atn/static_vector.h"
+#include "boost/array.h"
 #include "boost/function.h"
 #include "db/Item.h"
 #include <boost/scoped_ptr.hpp>
@@ -36,7 +38,7 @@ struct Arms;
 struct CharaIdTable;
 struct CharaParam;
 struct VoiceTable;
-class GameScene;
+class EquipItemData;
 class GameUI;
 class GimmickCommon;
 class Np131LivingArmor;
@@ -45,9 +47,13 @@ struct SkillEffect;
 
 namespace atn {
 class ColliBase;
+class CsvTab;
 class MindowsFolder;
+class ModelMaterialSet;
+class Motion;
+class Texture;
 struct ModelNodeCallbackContext;
-struct NodeChunk;
+class NodeChunk;
 }  // namespace atn
 
 namespace chr {
@@ -89,7 +95,7 @@ public:
     // sizeof 0x08, filled from AttackInfo +0x34 and +0x38 when damage is taken.
     struct DamageInfo {
         DamageInfo() {}
-        DamageInfo(int a, int b) : mUnk00(a), mUnk04(b) {}  // inlined at 0x8035D8D0
+        DamageInfo(int a, int b) : mUnk00(a), mUnk04(b) {}  // 0x8015115C
 
         int mUnk00;  // +0x00
         int mUnk04;  // +0x04, timer
@@ -130,6 +136,8 @@ public:
     // sizeof 0x14, argument of 0x80164B00. The type name is in the RSO; that it is
     // this argument is inferred.
     struct AttractHateParam {
+        AttractHateParam() : mUnk00(0.0f), mUnk04(0.0f), mUnk08(0.0f), mUnk0C(0.0f), mUnk10(0) {}
+
         float mUnk00;  // +0x00
         float mUnk04;  // +0x04
         float mUnk08;  // +0x08
@@ -138,10 +146,8 @@ public:
     };
 
     // Types of objects reached only through a pointer; their real names are not known.
-    struct Unk64;
-    struct Unk480;
-    struct Unk680;
-    struct Unk1394;
+    struct Unk680;   // sizeof 0x43C, one piece of equipment with its model
+    struct Unk1394;  // sizeof 0x90
 
     CharaTask(atn::Task* parent, int type, int charaId);
 
@@ -214,13 +220,28 @@ public:
     // Methods of CharaTask.cpp, by address; const only where the body shows it is possible. A real name is given where the RSO has one; the names of EquipArms,
     // ChangeArms and StartCharge are inferred from their signatures and bodies. Counts are callers in the game.
     void ControlAction();                                // 0x80139560, moves the character
+    int fn_80138E1C(int a);                              // starts one of the motions 113 to 116 at random
+    // The movement that the AI wants: how far the stick would be moved, the rotation and a factor for the speed.
+    int fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed);
     void fn_8013A258();
+    void fn_80136544(const char* name);                  // reads the character file with this name
+    // The steps of IsLoading: each reads some lines of the character file.
+    void fn_801371AC();
+    void fn_80137B78();                                  // only the MODEL_LOD lines
+    void fn_80137E68(atn::Model* model, atn::CsvTab* csv);  // the rest of a MODEL line
+    void fn_80137FC0();
+    void fn_80138528();
+    void fn_80148CC4(atn::Matrix3x4* matrix, const atn::NodeChunk& node, const atn::ModelNodeCallbackContext& context);
     int IsLoading();                                     // 0x8013655C, not 0 while loading; Query is its negation
     void fn_8013CB68(float a, const atn::Vector3& direction, float moveSpeed, int b);  // called by ControlActionSub
     // The same movement while mUnkFC0 is set: the direction of the steps and the rotation are separate.
     void fn_80140588(float a, const atn::Vector3& direction, float moveSpeed);
     void fn_801446F0();
-    void fn_80144710();
+    void fn_80141674(float a, const atn::Vector3& direction, float moveSpeed);
+    void fn_801426A4(float a, const atn::Vector3& direction, float moveSpeed);
+    void fn_80144710();  // position and rotation to the matrix of mModel
+    void fn_80144F4C(float top, float bottom, int a, const atn::Texture* b);
+    void fn_80147A18(int a);  // stores mUnk13F4 and gives it to the models
     void Update();                                       // 0x80145334, per-frame part of every LoopExecute, 118 calls
     void fn_80148B38(float a);  // a is not used
     DamageSphere* fn_80148B0C(int index);                // one of mDamageSpheres, 0 out of range
@@ -232,15 +253,31 @@ public:
     void ChangeArms(int index, int a, int b);            // 0x8014DEE4, index in mArms
     void fn_8014EEC4(int a);
     void EquipArms(int kind, int id, int a);             // 0x8014F2B4
+    // Starts the reaction to a hit; info may be 0.
+    void fn_8015076C(int a, const atn::Vector3& direction, const atn::Vector3& b, int c, unsigned int flags, AttackInfo* info);
     void fn_80151448(AttackInfo& info);                  // the damage that every Damaged starts with
     bool IsUnkK() const;                                 // inlined in 0x801539E0: no weapon while it hides
     // Is the hit with this id and skill to be ignored: already counted, invincible, or in a mode that takes no damage.
     bool fn_801533C8(int id, const db::Skill* skill) const;
     void fn_801539E0();
+    void fn_80150460(CharaTask* attacker, int count);  // stores the attacker of a combo
+    void fn_80153698(const GameScene::HideWall& edge, int a);  // hides at an edge
+    bool HasAiTarget() const;  // inlined in 0x80154C08, name descriptive
+    bool fn_80153FD8(int side);  // stores mUnkC48 and starts its motion
+    void fn_80154488();
+    void fn_801546F4();
+    void fn_801561E4(const db::Skill* skill);
+    // Shoots at a point.
+    void fn_801562A0(const db::Skill* skill, const atn::Vector3& target, int a, float b, int c, int d,
+                     const CharaTask* chara);
     int fn_80153B44();                                   // 0 to 3, which side of the hide point it is at
     void fn_80153FA0();
     void fn_80155790(const atn::Vector3& direction);     // starts a ControlBase made by 0x801B0D88
     void fn_80154344();
+    // Each attacks in the direction of a point; without a skill it takes the skill 200.
+    void fn_80157444(const db::Skill* skill, const atn::Vector3& target, float distance);  // ControlAttackNext; the distance is not used
+    void fn_8015783C(const db::Skill* skill, const atn::Vector3& target, float distance);  // ControlMultiAttack; the distance is not used
+    void fn_80157C34(const db::Skill* skill, const atn::Vector3& target, float distance);  // ControlSideWallAttack; the distance is not used
     void fn_80154654(int a, int b);                      // stores mUnkC50 and mUnkC54 and looks up mUnk68
     void fn_8015495C(int a, int b, int c, int d);        // all four go to 0x8011BEB8 of mAIData
     void fn_80155DAC(int enable);                        // stores mUnk12A7_40
@@ -409,6 +446,7 @@ public:
     void fn_8016D0A0(int a);                                                      // ControlSlip
     void fn_80174E04(gmk::Cannonball* ball);                                      // ControlCannonLift
     void SetProgramControl(chr::ControlBase* control);   // 0x80178208
+    const db::Skill* FindBufferedSkill(int id) const;  // inlined in 0x80152A24
     const db::Skill* FindBufferedSkill(int id, unsigned int a) const;  // inlined in 0x801789D8, name descriptive
     bool fn_801789D8(int id, unsigned int a) const;      // is there an entry of mBufferedSkills
     // Adds an entry to mBufferedSkills, or changes the one with the same skill whose user is on the side of chara.
@@ -424,6 +462,16 @@ public:
     void fn_8017AC3C(CharaTask* chara);                  // stores mUnk13FC
     bool fn_8017C974() const;
 
+    void fn_8014C468();                                  // sets the motion 0 for the weapon
+    void fn_8014EE48();                                  // takes the second weapon of a character with two
+    void fn_8014EF48();                                  // puts the weapons at the nodes of the hands
+    void fn_8014F4FC(int kind, int id);                  // removes a weapon from mArms
+    void fn_8014F5D4(int index, int kind, int id);       // replaces the weapon at index
+    void fn_8014F698(int kind, int id, int notify);      // creates mUnk678, and mUnk67C for the other hand
+    void fn_8014F960(int notify);                        // drops mUnk678 and mUnk67C
+    bool fn_8014FB60();
+    void fn_8014FF9C(int kind, int number, int a);       // creates an element of mUnk680
+    void fn_80150178(int kind, Unk680* a);               // replaces an element of mUnk680
     int IsLoadingArms();                                 // 0x8014FAD0
     const char* GetCharaIdName() const;                  // 0x8017C904, "ch%04d_%02d" in a static buffer
     // Is mUnk648 a weapon of category 0, 1 or 2 (Arms +0x04).
@@ -432,6 +480,7 @@ public:
     bool fn_8014FD0C() const;
     int fn_8015487C() const;                             // kind of the character for its AI, 0 to 5
     void fn_80154C08();
+    int fn_8015061C(const CharaTask* chara) const;
     bool fn_80154E38(const CharaTask* other) const;
     bool fn_80155D70() const;                            // is it in the first 30 frames of mode 6, 2
     bool fn_80156120(const CharaTask* other) const;      // is other within 45 degrees of the direction it looks in
@@ -530,6 +579,8 @@ public:
     int GetUnk12A4_08() const { return mUnk12A4_08; }                  // 0x80139E90
     bool HasUnk1208() const { return mUnk1208 != 0; }                  // 0x80139E9C
     int GetUnk12A7_08() const { return mUnk12A7_08; }                  // 0x80139EB0
+    bool HasUnkF50() const { return mUnkF50 != 0; }                    // inlined in 0x80145334
+    bool HasArms() const { return mUnk674 >= 0; }                      // inlined in 0x80149A30, name descriptive
     bool HasUnkF54() const { return mUnkF54 != 0; }                    // 0x80139EBC
     int GetUnk12A7_20() const { return mUnk12A7_20; }                  // 0x80139ED0
     int GetUnk12A7_10() const { return mUnk12A7_10; }                  // 0x80139EDC
@@ -543,12 +594,39 @@ public:
     Arms* GetUnk648() const { return mUnk648; }                        // 0x8013C458
     void SetUnk12A7_20(int a) { mUnk12A7_20 = a; }                     // 0x8013C460
     void SetUnkFC0(CharaTask* a) { mUnkFC0 = a; }                      // 0x8013C470
+    bool IsUnkM() const { return mUnk12A4_80 && mUnkC48 != 0; }        // inlined in 0x80151448 and 0x801829B4
     bool IsUnkL() const { return mType == 3; }                         // 0x80140518
+    bool IsUnkN() const { return mType == 0 || mUnk12A5_40 == 1; }      // inlined in 0x80149A30
+    // Inlined in 0x80145334, which compares the two ids one by one; the names are unknown.
+    bool IsUnkO() const { return mCharaId == 700022; }
+    bool IsUnkP() const { return mCharaId == 700023; }
+    // Inlined in 0x80149A30, the name is descriptive.
+    bool IsPartVisible(int kind) const {
+        unsigned int mask = 1 << kind;
+        return (mUnk6A0 & mask) == mask;
+    }
     int GetUnk12A7_04() const { return mUnk12A7_04; }                  // 0x80148334
     int GetUnk12A4_40() const { return mUnk12A4_40; }                  // 0x8014969C
     void fn_80198514(const atn::Vector3& a) { mUnk6B8 = a; }    // 0x80198514
     atn::static_vector<Arms*, 8>& fn_80266FA4() { return mArms; }  // 0x80266FA4
     const atn::ColliBase* fn_80198C00() const { return &mColliCapsule; }  // 0x80198C00
+
+    // Inlined in 0x8013CB68 and 0x80140588, the name is descriptive: how much of the angle it turns by in one frame.
+    float GetTurn(float angle) const {
+        float rate = mUnk56C;
+        if (mUnk12A7_08 && fn_8013C404(0x200000)) {
+            rate *= 0.1f;
+        }
+        float scale = 0.75f * atn::fn_80011220(angle / (float)M_PI);
+        rate *= 1.0f + scale;
+        return angle * rate;
+    }
+
+    // Inlined in 0x80157444 and its two neighbours, the name is descriptive.
+    void SetSkill(const db::Skill* skill) {
+        mPrevSkill = mSkill;
+        mSkill = skill;
+    }
 
     // Inlined setters, names unknown. The constructors at 0x801B409C and 0x801B4238 and
     // 0x8019A524 load the owner after the argument, as a call to an inline function does.
@@ -563,10 +641,6 @@ public:
         } else {
             mUnk54C &= ~0x2000;
         }
-    }
-    void SetSkill(const db::Skill* skill) {  // 0x8018E438 loads the owner once
-        mPrevSkill = mSkill;
-        mSkill = skill;
     }
     void SetUnk580(float a, float b) {  // 0x8018B87C loads the owner once
         mUnk580 = a;
@@ -618,13 +692,13 @@ public:
     int mUnkAC;                             // +0xAC, load state (0, 1, 3)
     // atn::Model, sizeof 0x3D0, constructor 0x80096E94 and destructor 0x800971D4.
     atn::Model mModel;                      // +0xB0
-    Unk480* mUnk480;                          // +0x480, owned object (destroyed through 0x800899DC)
+    atn::ModelMaterialSet* mUnk480;         // +0x480, owned
     int mUnk484[31];                        // +0x484, motion ids
     atn::Vector3 mUnk500;                   // +0x500, scaled as a vector at 0x8026FF60
     float mUnk50C;                          // +0x50C
     int mUnk510;                            // +0x510
     float mUnk514;                          // +0x514
-    int mUnk518;                            // +0x518
+    const atn::Motion* mUnk518;             // +0x518, motion of the set 0 at the last update
     float mUnk51C;                          // +0x51C
     int mUnk520;                            // +0x520, node index found by name, initially -1
     int mUnk524;                            // +0x524, node index found by name
@@ -674,7 +748,7 @@ public:
     int mUnk674;                            // +0x674, index, initially -1
     Arms* mUnk678;                          // +0x678, owned
     Arms* mUnk67C;                          // +0x67C, owned
-    Unk680* mUnk680[8];                       // +0x680, owned objects (destructor 0x805638C0)
+    boost::array<Unk680*, 8> mUnk680;         // +0x680, owned objects (destructor 0x805638C0)
     int mUnk6A0;                            // +0x6A0
     atn::static_vector<EquipItemData*, 4> mProtectors;  // +0x6A4, the PROTECTOR and EQUIP lines (0x801371AC)
     atn::Vector3 mUnk6B8;                   // +0x6B8
@@ -689,7 +763,7 @@ public:
     int mUnkC38;                            // +0xC38, one-based index
     int mUnkC3C;                            // +0xC3C, one-based index
     int mUnkC40;                            // +0xC40
-    int mUnkC44;                            // +0xC44
+    unsigned int mUnkC44;                            // +0xC44
     int mUnkC48;                            // +0xC48
     int mUnkC4C;                            // +0xC4C, counter
     int mUnkC50;                            // +0xC50, starts as the constructor's argument 2
@@ -737,7 +811,7 @@ public:
     SkillEffect* mUnk120C[4];               // +0x120C, effects that apply to this character (0x805989A8)
     boost::scoped_ptr<atn::EfpFile> mUnk121C;  // +0x121C, 0x80244574 stores an atn::EfpFile
     CharaMotionCommand mMotionCommand;      // +0x1220
-    int mUnk1254;                           // +0x1254, pointer or int
+    unsigned int mUnk1254;                  // +0x1254, bits: take translation, rotation, scale out of the motion
     float mUnk1258;                         // +0x1258
     atn::static_vector<SurroundChara, 8> mSurroundCharas;  // +0x125C
     int mUnk12A0;                           // +0x12A0, timer
@@ -835,9 +909,7 @@ public:
     float mUnk13B4;                         // +0x13B4
     atn::Vector3 mUnk13B8[2];               // +0x13B8, mPosition of this and the previous update
     float mUnk13D0[2];                      // +0x13D0, mRotation.y of this and the previous update
-    float mUnk13D8;                         // +0x13D8
-    float mUnk13DC;                         // +0x13DC
-    float mUnk13E0;                         // +0x13E0
+    atn::Vector3 mUnk13D8;                  // +0x13D8, correction added to mPosition in the network game
     float mUnk13E4;                         // +0x13E4
     atn::Vector3 mUnk13E8;                  // +0x13E8
     int mUnk13F4;                           // +0x13F4

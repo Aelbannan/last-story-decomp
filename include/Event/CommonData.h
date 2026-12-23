@@ -2,6 +2,7 @@
 #ifndef EVENT_COMMONDATA_H
 #define EVENT_COMMONDATA_H
 
+#include "MapPartsCommon.h"
 #include "atn/Task.h"
 
 #include "MapPartsCommon.h"

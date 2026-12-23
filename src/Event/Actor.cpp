@@ -16,7 +16,6 @@ class Material;
 }
 
 extern "C" {
-void fn_8014F4FC(CharaTask* chara, int arg0, int arg1);
 Event::ActorPuppeteerView* fn_8000DDA0(Event::CommonOwner* owner, PlayerTask* player);
 CharaTask* fn_8000DE3C(Event::ActorPuppeteerView* puppeteer);
 atn::Model* fn_8000DD0C(CharaTask* chara);
@@ -120,7 +119,7 @@ void Actor::vfunc1() {
     case 1:
         if (flag != 0) {
             for (int i = 0; i < (int)mEquipment.size(); i++) {
-                fn_8014F4FC(mObject->mChara, mEquipment[i].mUnk00, mEquipment[i].mUnk04);
+                mObject->mChara->fn_8014F4FC(mEquipment[i].mUnk00, mEquipment[i].mUnk04);
             }
             mObject->DeleteTask();
             mObject = 0;

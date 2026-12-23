@@ -45,8 +45,6 @@ void fn_800FDB20(BattleTask* battle, CharaTask* attacker, CharaTask* target, int
                  const atn::Vector3* position, const atn::Vector3* direction, float damage, int);
 // Shows the numbers of a hit.
 float fn_8010B250(BattleTask* battle, int value, int);
-int fn_801231D0(ConfigKeyInput* input, int button);
-void fn_8014EF48(CharaTask* chara);  // after a change of mArms
 Inventory* fn_801D80B4();                          // returns Inventory::instance_
 void fn_803E3384(GameUI* ui);                      // takes over the button help and clears it
 void fn_803E6850(GameUI* ui, const CharaTask* chara, int value, int max, int);  // draws a gauge
@@ -1751,7 +1749,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 help.mUnk18 = 1;
                 GameUI::instance_->mUnk764 = help;
             }
-            if (fn_801231D0(&Config::instance_->mUnk48C, 2)) {
+            if (Config::instance_->mUnk48C.fn_801231D0(2)) {
                 if (GameTask::GetInstance()->GetLocalFlag(241) == 0) {
                     GameTask::GetInstance()->SetLocalFlag(241, 1);
                 }
@@ -1762,7 +1760,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 Arms* arms = leader->mArms[0];
                 arms->fn_80044E0C(1);
                 leader->mArms[0] = mUnk1624;
-                fn_8014EF48(leader);
+                leader->fn_8014EF48();
                 if (leader->mUnk648 == arms) {
                     leader->ChangeArms(0, 0, 0);
                 }
@@ -1799,7 +1797,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
             Arms* arms = player->mArms[0];
             arms->fn_80044E0C(1);
             player->mArms[0] = mUnk1624;
-            fn_8014EF48(player);
+            player->fn_8014EF48();
             if (player->mUnk648 == arms) {
                 player->ChangeArms(0, 0, 0);
             }

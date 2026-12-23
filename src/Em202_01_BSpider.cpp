@@ -24,7 +24,6 @@ extern const atn::Color lbl_807C8398;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float distance, float speed);
 }
 
 // The points that the spider moves between, which of them it has used, and their positions. The names are descriptive.
@@ -311,7 +310,7 @@ void Em202_01_BSpider::fn_80270B8C() {
         move.fn_800F7FF0();
         atn::DirectionToRotation(move);
         mRotation.y = move.y;
-        fn_801426A4(this, rotation, distance, mMoveSpeed * rate);
+        fn_801426A4(distance, rotation, mMoveSpeed * rate);
     } else if (mCtrlMode == 6) {
         fn_8013A258();
     } else {

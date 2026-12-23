@@ -2,6 +2,8 @@
 #ifndef ATN_MODELBASE_H
 #define ATN_MODELBASE_H
 
+#include "MemoryTag.h"
+#include "atn/Camera.h"
 #include "atn/Color.h"
 #include "atn/IRender.h"
 #include "atn/LH_Material.h"
@@ -15,6 +17,7 @@
 #include "atn/SimpleVector.h"
 #include "atn/Vector3.h"
 #include "boost/function.h"
+#include <boost/scoped_ptr.hpp>
 
 namespace atn {
 
@@ -25,6 +28,7 @@ class MotionBuffer;
 class NodeChunk;
 class Scene;
 class ShaderLod;
+class Texture;
 struct ModelNodeCallbackContext;
 class ModelBase;
 
@@ -80,7 +84,15 @@ public:
 
     class Unk144;  // starts with a reference count (0x8008AA90)
     class Unk200;  // has a table pointer at +0x0C (0x8008D78C)
-    class Unk208;  // copied by 0x80095F10
+    // Copied by 0x80095F10, sizeof 0x1FC (0x801368A8).
+    class Unk208 {
+    public:
+        Unk208() : mUnk00(0) {}
+
+        int mUnk00;      // +0x00
+        const Texture* mUnk04;  // +0x04, not set by the constructor
+        Camera mCamera;  // +0x08
+    };
 
     ModelBase(unsigned int attributes);
     virtual ~ModelBase();                          // slot 0, 0x8008A76C
@@ -123,6 +135,7 @@ public:
     void fn_80094BD8(int a);                                 // 0x80094BD8: changes the materials, 4 or 1
     // 0x80096218: adds the CRC of every file of the model
     void fn_80096218(SimpleVector<int>& models, SimpleVector<int>& textures) const;
+    void fn_801368A8() { mUnk208.reset(new (MEMORY_TAG_6, "", "", 0) Unk208); }  // inlined there, name unknown
     void DrawRegister();                                    // 0x8008CD60: queues the model in the RenderManager
 
     // Also out of line at 0x800132EC; the name is descriptive. Null if the model has no such node.
@@ -133,6 +146,16 @@ public:
 
     void fn_800F29D0(NodeCallback callback) { mUnk0B8 = callback; }  // weak at 0x800F29D0, name unknown
 
+    // The same by number, inlined in 0x80147B04.
+    const Matrix3x4* GetNodeMatrix(int nodeNo) const { return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo]; }
+
+    int GetLodNo() const { return mLodNo; }          // inlined in 0x80145334, the name is descriptive
+    // Goes back to the first level of detail. Inlined in 0x80145334, the name is descriptive.
+    void ResetLod() {
+        mUnk20E = mLodNo;
+        mLodNo = 0;
+    }
+    int GetUnk20F_20() const { return mUnk20F_20; }  // inlined in 0x80145334
     const Matrix3x4& fn_80266154() const { return mUnk008.mMtx; }  // weak at 0x80266154, name unknown
     // Sets the matrix and the scale that belongs to it. Weak at 0x80316E38, inlined in about 60 functions.
     void fn_80316E38(const Matrix3x4& matrix) {
@@ -189,7 +212,7 @@ public:
     SwapParamPack mSwapParamPack;         // +0x1F0
     Unk200* mUnk200;                      // +0x200
     int* mUnk204;                         // +0x204: index into the table of mUnk200
-    Unk208* mUnk208;                      // +0x208: owned
+    boost::scoped_ptr<Unk208> mUnk208;    // +0x208
     signed int mLoadStep : 8;             // +0x20C: 8 once loaded; LoadStep in the RSO
     signed int mLodNum : 8;               // +0x20D: 1
     signed int mUnk20E : 8;               // +0x20E: 0, keeps mLodNo (0x80454F08)

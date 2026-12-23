@@ -31,6 +31,15 @@ public:
         new (&mItems[mSize]) T(value);
         mSize++;
     }
+    // Makes room at the position (inlined in CharaTask::EquipArms). Does not check the capacity either.
+    void insert(T* position, const T& value) {
+        unsigned int index = position - begin();
+        for (unsigned int i = mSize; i > index; i--) {
+            mItems[i] = mItems[i - 1];
+        }
+        mItems[index] = value;
+        mSize++;
+    }
     // Closes the gap (inlined in CharaStatus::fn_80133E24 and fn_8013407C).
     void erase(T* position) {
         for (int i = position - begin(); i < mSize - 1; i++) {

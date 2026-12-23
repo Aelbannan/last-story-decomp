@@ -72,6 +72,10 @@ struct ColliRay {
 struct ColliEntry {
     ColliEntry() : mTransform(0), mOwner(0), mUnk3C(0), mUnk40(0) {}
 
+    // Inlined in 0x80140588 and 0x801426A4, the names are descriptive.
+    bool IsAttribute(unsigned int attribute) const { return mTransform != 0 && mTransform->mField00 == attribute; }
+    int GetAttribute() const { return mTransform != 0 ? mTransform->mField00 : -1; }
+
     int mUnk00;                  // +0x00
     Vector3 mUnk04;              // +0x04
     Vector3 mPosition;           // +0x10, hit position (0x80184188)

@@ -30,9 +30,10 @@ public:
     virtual bool Slot22();
     virtual void Slot26(int state);
 
+    void SetUnk520(int a) { mUnk520 = a; }  // inlined in 0x80151448, the name is descriptive
+
     static Cannonball* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803F9F34
 
-    void SetUnk520(int a) { mUnk520 = a; }  // inlined at 0x80175168, name unknown
 
 private:
     atn::Model mModel;               // +0xF4

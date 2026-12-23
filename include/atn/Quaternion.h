@@ -14,11 +14,11 @@ namespace atn {
 // sizeof 0x10: MotionBuffer keeps one between two Vector3 (0x800A08E0). The name is from the RSO.
 class Quaternion {
 public:
-    Quaternion() {}
-    Quaternion(float x, float y, float z, float w) : x(x), y(y), z(z), w(w) {}
+    Quaternion() {}  // 0x80149884
+    Quaternion(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
     Quaternion(const Quaternion& other) { *this = other; }
 
-    // Inline asm, like the copy of Vector4: the same fixed registers at 0x803217BC.
+    // 0x80149888. Inline asm: copies in the game use these fixed registers whatever code surrounds them.
     Quaternion& operator=(const Quaternion& other) {
         register const Quaternion* src = &other;
         register Quaternion* dst = this;
@@ -31,11 +31,13 @@ public:
         return *this;
     }
 
-    // Turns by q after this (inlined at 0x805687D8).
+    // Turns by q after this. Weak at 0x8014989C, inlined at 0x805687D8.
     Quaternion& operator*=(const Quaternion& q) {
         PSQUATMultiply((const ::Quaternion*)&q, (const ::Quaternion*)this, (::Quaternion*)this);
         return *this;
     }
+    // The body is in atn/MatrixUtil.h.
+    void SetRotation(float angleX, float angleY, float angleZ);  // inlined in 0x801498F0, the name is descriptive
 
     float x;  // +0x00
     float y;  // +0x04

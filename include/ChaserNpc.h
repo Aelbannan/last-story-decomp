@@ -19,6 +19,8 @@ public:
     virtual void Draw();         // slot 3, 0x80180ADC
 
     static ChaserNpc* GetInstance();  // 0x8018059C
+    bool IsPushable() const { return mState != 1 && mState != 3; }  // inlined in 0x8013CB68, name descriptive
+    int GetState() const { return mState; }  // inlined in 0x8013CB68, name descriptive
 
     void SetState(int state);    // 0x8018161C
     void Start();                // 0x8018120C, state 1

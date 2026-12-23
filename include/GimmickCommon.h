@@ -80,6 +80,8 @@ public:
     const atn::Vector3& GetPosition() const { return mPosition; }  // 0x802797A0
     const atn::Vector3& GetRotation() const { return mRotation; }  // name descriptive
     GimmickCommon* GetNext() const { return mNext; }               // 0x802797D4
+    int GetState() const { return mState; }      // 0x8013A184, weak function in the game
+    int GetVisible() const { return mVisible; }  // 0x8013A18C, weak function in the game
     int CheckCommonState();                               // 0x803EC91C, loads and parses the CSV file; 0 once done
     void MakeNameKey(char* buf);                          // 0x803EC758
     void Update(atn::Model& model, int calcMatrix);       // 0x803ED0D4, writes the gimmick transform to the model
