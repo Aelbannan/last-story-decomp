@@ -1,5 +1,29 @@
 #include "gmk/WaitObject.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "BattleTask.h"
+#include "Config.h"
+#include "EnemyManager.h"
+#include "EnemyTask.h"
+#include "GameTask.h"
+#include "MapTask.h"
 #include "MemoryTag.h"
+#include "NpcManager.h"
+#include "NpcTask.h"
+#include "PlayerManager.h"
+#include "PlayerTask.h"
+#include "atn/Csv.h"
+#include "atn/EffectManager.h"
+#include "atn/MatrixUtil.h"
+#include "atn/MindowsFolder.h"
+#include "atn/RenderManager.h"
+#include "atn/StringUtil.h"
+#include "db/MapTable.h"
+#include "db/Skill.h"
 
 namespace gmk {
 
@@ -27,8 +51,6 @@ WaitObject* WaitObject::SetTask(atn::Task* parent, const gs::GimmickPoint* point
 WaitObject::WaitObject(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
       mModel(8, 0x20),
-      mColli(0),
-      mUnk634(0),
       mUnk7F8(0),
       mUnk7FC(0.0f, 0.0f, 0.0f),
       mUnk808(0.0f, 0.0f, 0.0f),
@@ -36,6 +58,372 @@ WaitObject::WaitObject(atn::Task* parent, int id, int no)
     mState = 0;
     mUnkE8 = 6;
     mUnkEC = 0;
+}
+
+WaitObject::~WaitObject() {
+    for (unsigned int i = 0; i < 7; i++) {
+        if (mUnk51C[i].mColli != 0) {
+            delete mUnk51C[i].mColli;
+        }
+    }
+}
+
+bool WaitObject::Query() {
+    if (CheckCommonState() == 0) {
+        fn_803EDB18(&mModel);
+        for (int i = 0; i < 7; i++) {
+            if (mUnk51C[i].mColli != 0) {
+                mUnk51C[i].mColli->SetFlags(8);
+                mUnk51C[i].mColli->SetOwner(this);
+                mUnk51C[i].mColli->SetAttribute(0x808F8);
+            }
+        }
+        mUnk7FC = mPosition;
+        mUnk808 = mRotation;
+        return true;
+    }
+    return false;
+}
+
+inline void WaitObject::UpdateCollision() {
+    if (mColli) {
+        mColli->SetMatrix(mModel.mUnk008.mMtx);
+    }
+}
+
+void WaitObject::Slot8() {
+    Slot9();
+    if (GetCurrentModel() != 0) {
+        Update(*GetCurrentModel(), 1);
+    }
+    UpdateCollision();
+    if (mColli) {
+        mColli->SetFlags(1);
+    }
+    ScriptParam param(mUnk58 + 1);
+    ScriptTrigger(&param);
+}
+
+void WaitObject::LoopExecute() {
+    if (mPoint != 0 && mPoint->mUnk7C == 0) {
+        return;
+    }
+    float squareDistance = (atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength();
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 &&
+        GameTask::instance_->GetCurrentMap()->GetMapType() == 1 && squareDistance > 600.0f * 600.0f) {
+        return;
+    }
+    if (mState == 0) {
+        return;
+    }
+    if ((mUnk51C[mState].mFlags & Unk51C::FLAG_TRANS) == Unk51C::FLAG_TRANS) {
+        float rate = MIN(MAX(mUnk7F8 / mUnk51C[mState].mMoveTime, 0.0f), 1.0f);
+        mPosition = mUnk7FC + mUnk51C[mState].mMove * rate;
+    } else if ((mUnk51C[mState].mFlags & Unk51C::FLAG_TRANSINV) == Unk51C::FLAG_TRANSINV) {
+        float rate = MIN(MAX(1.0f - mUnk7F8 / mUnk51C[mState].mMoveTime, 0.0f), 1.0f);
+        mPosition = mUnk7FC + mUnk51C[mState].mMove * rate;
+    } else {
+        mPosition = mUnk7FC;
+    }
+    if ((mUnk51C[mState].mFlags & Unk51C::FLAG_TRANSINV) == Unk51C::FLAG_TRANSINV) {
+        mRotation = mUnk808 + atn::Vector3(0.0f, M_PI, 0.0f);
+    } else {
+        mRotation = mUnk808;
+    }
+    if (GetCurrentModel() != 0) {
+        fn_803ED5D0(GetCurrentModel());
+    }
+    if (GetCurrentModel() != 0) {
+        Update(*GetCurrentModel(), 1);
+    }
+    UpdateCollision();
+    mUnk7F8++;
+    int row = fn_8041AAC0();
+    if (row >= 0) {
+        ScriptParam param(mUnk634[row].mNextState);
+        ScriptTrigger(&param);
+    }
+}
+
+void WaitObject::Draw() {
+    if ((mPoint != 0 && mPoint->mUnk7C == 0) || mState == 0) {
+        return;
+    }
+    if (Config::instance_->mUnk018 != 0 && (mUnk51C[mState].mFlags & Unk51C::FLAG_DRAWOFF) != Unk51C::FLAG_DRAWOFF) {
+        if (GetCurrentModel() != 0) {
+            fn_803ED774(GetCurrentModel());
+        }
+    }
+}
+
+bool WaitObject::Slot5() {
+    if (mModel.IsLoading()) {
+        return true;
+    }
+    if (mColli && mColli->IsLoading()) {
+        return true;
+    }
+    for (int i = 0; i < 7; i++) {
+        if (mUnk4C8[i].IsLoading()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void WaitObject::Slot6() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    do {
+        const char* token = csv.GetNextCell();
+        if (token[0] == ';') {
+            continue;
+        }
+        char name[256];
+        if (strcmp(token, "MODEL") == 0) {
+            mModel.LoadRequest(csv.GetNextCell(), 0);
+            fn_803EC7A0(&mModel, &csv);
+        } else if (strcmp(token, "MODEL_LOD") == 0) {
+            strcpy(name, csv.GetNextCell());
+            mModel.fn_80092F1C(name, 0, atn::atof(csv.GetNextCell()));
+        } else if (strcmp(token, "MOTION") == 0) {
+            strcpy(name, csv.GetNextCell());
+            mModel.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
+        } else if (strcmp(token, "COLLI_OBJECT") == 0) {
+            mColli.reset(new (MEMORY_TAG_12, "", "", 0) atn::ColliObject);
+            mColli->LoadRequest(csv.GetNextCell());
+        } else if (strcmp(token, "EFP") == 0) {
+            strcpy(name, csv.GetNextCell());
+            int state = atoi(csv.GetNextCell());
+            mUnk4C8[state].LoadRequest(name);
+        } else if (strcmp(token, "STATE") == 0) {
+            Unk51C row;
+            int state = atoi(csv.GetNextCell());
+            row.mMotionNo = db::GetMotionIdFromMotionName(csv.GetNextCell());
+            row.mFrame = atn::atof(csv.GetNextCell());
+            row.mLoop = atoi(csv.GetNextCell()) == 1;
+            row.mForce = atoi(csv.GetNextCell()) == 1;
+            row.mSpeedFrame = atn::atof(csv.GetNextCell());
+            while (true) {
+                const char* option = csv.GetNextCell();
+                if (option[0] == 0) {
+                    break;
+                }
+                if (strcmp(option, "COLLI") == 0) {
+                    atn::Vector3 center;
+                    center.x = atn::atof(csv.GetNextCell());
+                    center.y = atn::atof(csv.GetNextCell());
+                    center.z = atn::atof(csv.GetNextCell());
+                    center.fn_80011410(atn::RotMatrixY(mRotation.y));
+                    center += mPosition;
+                    atn::Sphere sphere;
+                    sphere.mCenter = center;
+                    sphere.mRadius = atn::atof(csv.GetNextCell());
+                    if (sphere.mRadius > 0.0f) {
+                        row.mColli = new (MEMORY_TAG_12, "", "", 0) atn::ColliSphere;
+                        row.mColli->SetShape(sphere);
+                        row.mFlags |= Unk51C::FLAG_COLLI;
+                    }
+                } else if (strcmp(option, "DRAWOFF") == 0) {
+                    row.mFlags |= Unk51C::FLAG_DRAWOFF;
+                } else if (strcmp(option, "NOMOTION") == 0) {
+                    row.mFlags |= Unk51C::FLAG_NOMOTION;
+                } else if (strcmp(option, "TRANS") == 0) {
+                    row.mMove.x = atn::atof(csv.GetNextCell());
+                    row.mMove.y = atn::atof(csv.GetNextCell());
+                    row.mMove.z = atn::atof(csv.GetNextCell());
+                    row.mMoveTime = atn::atof(csv.GetNextCell());
+                    row.mMove.fn_80011410(atn::RotMatrixY(mRotation.y));
+                    row.mFlags |= Unk51C::FLAG_TRANS;
+                } else if (strcmp(option, "TRANSINV") == 0) {
+                    row.mMove.x = atn::atof(csv.GetNextCell());
+                    row.mMove.y = atn::atof(csv.GetNextCell());
+                    row.mMove.z = atn::atof(csv.GetNextCell());
+                    row.mMoveTime = atn::atof(csv.GetNextCell());
+                    row.mMove.fn_80011410(atn::RotMatrixY(mRotation.y));
+                    row.mFlags |= Unk51C::FLAG_TRANSINV;
+                } else if (strcmp(option, "PLAYERONLY") == 0) {
+                    row.mFlags |= Unk51C::FLAG_PLAYERONLY;
+                } else if (strcmp(option, "ATTENTION") == 0) {
+                    row.mFlags |= Unk51C::FLAG_ATTENTION;
+                }
+            }
+            mUnk51C[state] = row;
+        } else if (strcmp(token, "TRIGGER") == 0) {
+            Unk638 row;
+            row.mState = atoi(csv.GetNextCell());
+            row.mNextState = atoi(csv.GetNextCell());
+            row.mType = atoi(csv.GetNextCell());
+            for (int i = 0; i < 5; i++) {
+                row.mValues[i] = atn::atof(csv.GetNextCell());
+            }
+            mUnk634.push_back(row);
+        } else if (strcmp(token, "ROTATION") == 0) {
+            atn::Vector3 rotation;
+            rotation.x = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
+            rotation.y = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
+            rotation.z = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
+            mRotation += rotation;
+        } else if (strcmp(token, "SCALE") == 0) {
+            atn::Vector3 scale;
+            scale.x = atn::atof(csv.GetNextCell());
+            scale.y = atn::atof(csv.GetNextCell());
+            scale.z = atn::atof(csv.GetNextCell());
+            mScale *= scale;
+        }
+    } while (csv.NextLine());
+}
+
+int WaitObject::ScriptTrigger(ScriptParam* param) {
+    if (param == 0) {
+        return 0;
+    }
+    if (param->mState >= 1) {
+        atn::EffectManager::instance_->GroupClear(this, mState, 1);
+        mState = param->mState;
+        if (mState < 0 || mState > 6) {
+            mState = 0;
+        }
+        atn::eff::nbEffGroup(this, mState);
+        atn::EffectManager::instance_->SetUnkB8(1);
+        atn::EffectManager::instance_->PlayEfp(mUnk4C8[mState], &mModel, 1.0f);
+        atn::EffectManager::instance_->SetUnkB8(0);
+        mUnk7F8 = 0;
+        if (mColli) {
+            mColli->SetFlags(1);
+        }
+        const Unk51C& state = mUnk51C[mState];
+        mModel.SetMotion(0, state.mMotionNo, state.mFrame, state.mLoop, state.mForce, 0.1f, 1);
+        mModel.SetMotionFrame(0, state.mSpeedFrame);
+        if ((state.mFlags & Unk51C::FLAG_NOMOTION) == Unk51C::FLAG_NOMOTION) {
+            mModel.SetMotionSpeed(0, 0.0f);
+        } else {
+            mModel.SetMotionSpeed(0, 1.0f);
+        }
+        for (int i = 0; i < 7; i++) {
+            if (mUnk51C[i].mColli != 0) {
+                mUnk51C[i].mColli->ClearFlags(1);
+            }
+        }
+        if (Slot21() && state.mColli != 0) {
+            state.mColli->SetFlags(1);
+        }
+        for (unsigned int i = 0; i < mUnk634.size(); i++) {
+            Unk638& row = mUnk634[i];
+            if (row.mState == mState && row.mType == Unk638::TYPE_TIME) {
+                row.mValues[2] = row.mValues[0];
+                if (row.mValues[1] > 0.0f) {
+                    row.mValues[2] += rand() % static_cast<int>(row.mValues[1]);
+                }
+            }
+        }
+    } else {
+        Slot9();
+        atn::EffectManager::instance_->GroupClear(this, mState, 1);
+        mState = param->mState;
+        if (mColli) {
+            mColli->ClearFlags(1);
+        }
+    }
+    return mState;
+}
+
+int WaitObject::Slot15(GimmickDamageParam* param) {
+    if (param == 0) {
+        return 0;
+    }
+    if (!Slot21()) {
+        return 0;
+    }
+    for (unsigned int i = 0; i < mUnk634.size(); i++) {
+        const Unk638& row = mUnk634[i];
+        if (row.mState != mState || row.mType != Unk638::TYPE_DAMAGE) {
+            continue;
+        }
+        const Unk51C& state = mUnk51C[mState];
+        if (state.mColli == 0 || param->mUnk2C == 0 || param->mUnk2C->mEffect.mUnk28 < row.mValues[0]) {
+            continue;
+        }
+        BattleTask* battle = BattleTask::instance_;
+        int skillId = row.mValues[1];
+        if (battle != 0 && skillId > 0 && param->mUnk2C->mId != skillId) {
+            atn::Vector3 position = mUnk51C[mState].mColli->GetCenter();
+            battle->Explode(0, db::GetSkill(skillId), battle->GetHitId(), position, atn::Vector3(0.0f, 0.0f, 0.0f), 0.0f, 0,
+                            30, -1, -1, 1.0f);
+        }
+        ScriptParam next(row.mNextState);
+        ScriptTrigger(&next);
+        break;
+    }
+    return mState;
+}
+
+int WaitObject::fn_8041AAC0() {
+    int result = -1;
+    for (unsigned int i = 0; i < mUnk634.size(); i++) {
+        const Unk638& row = mUnk634[i];
+        if (row.mState != mState) {
+            continue;
+        }
+        switch (row.mType) {
+        case Unk638::TYPE_TIME:
+            if (mUnk7F8 > row.mValues[2]) {
+                result = i;
+            }
+            break;
+        case Unk638::TYPE_NEAR:
+        case Unk638::TYPE_NEAR_2:
+        case Unk638::TYPE_FAR: {
+            bool isNear = false;
+            if (PlayerManager::instance_ != 0) {
+                isNear = fn_8041B28C(PlayerManager::instance_, row);
+            }
+            if (!isNear && EnemyManager::instance_ != 0 &&
+                (mUnk51C[mState].mFlags & Unk51C::FLAG_PLAYERONLY) != Unk51C::FLAG_PLAYERONLY) {
+                isNear = fn_8041B28C(EnemyManager::instance_, row);
+            }
+            if (!isNear && NpcManager::instance_ != 0 &&
+                (mUnk51C[mState].mFlags & Unk51C::FLAG_PLAYERONLY) != Unk51C::FLAG_PLAYERONLY) {
+                isNear = fn_8041B28C(NpcManager::instance_, row);
+            }
+            if ((isNear && row.mType != Unk638::TYPE_FAR) || (!isNear && row.mType == Unk638::TYPE_FAR)) {
+                result = i;
+            }
+            break;
+        }
+        }
+    }
+    return result;
+}
+
+template <typename T>
+bool WaitObject::fn_8041B28C(CharaManager<T>* manager, const Unk638& row) const {
+    if (manager == 0) {
+        return false;
+    }
+    atn::Vector3 front = atn::Vector3(0.0f, 0.0f, 1.0f).fn_8010F6FC(atn::RotMatrixY(mRotation.y));
+    float distance = row.mValues[0];
+    float speed = row.mValues[1];
+    float angle = atn::math::DegreeToRadian(row.mValues[2]);
+    if (angle <= 0.0f) {
+        angle = M_PI;
+    }
+    for (T* chara = manager->GetHead(); chara != 0; chara = chara->GetNext()) {
+        if (chara->IsUnkD()) {
+            atn::Vector3 direction = mPosition - chara->mPosition;
+            float squareDistance = direction.GetSquareLength();
+            if (squareDistance > 0.0f) {
+                direction.fn_800F7FF0();
+            }
+            if (squareDistance < distance * distance) {
+                float limit = cos(angle);
+                if (front.fn_801A03E8(direction) >= limit &&
+                    (row.mType != Unk638::TYPE_NEAR_2 || chara->mUnk570 > speed)) {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
 }
 
 void WaitObject::Slot26(int state) {
@@ -47,30 +435,99 @@ void WaitObject::Slot26(int state) {
 }
 
 bool WaitObject::Slot22() {
-    if (mState == 0) {
+    if (GetState() == 0) {
         return false;
     }
-    for (unsigned int i = 0; i < mUnk634; i++) {
-        const Unk638& row = mUnk638[i];
-        if (row.mState == mState && row.mType == 4) {
+    for (unsigned int i = 0; i < mUnk634.size(); i++) {
+        const Unk638& row = mUnk634[i];
+        if (row.mState == mState && row.mType == Unk638::TYPE_TOUCH) {
             return true;
         }
     }
     return false;
 }
 
+bool WaitObject::Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
+    if (Slot22() && arg == 0) {
+        atn::Vector3 difference = mPosition - position;
+        float squareDistance = difference.GetSquareLength();
+        if (squareDistance > 0.0f) {
+            difference.fn_800F7FF0();
+        }
+        for (unsigned int i = 0; i < mUnk634.size(); i++) {
+            const Unk638& row = mUnk634[i];
+            if (row.mState == mState && row.mType == Unk638::TYPE_TOUCH &&
+                squareDistance < row.mValues[0] * row.mValues[0]) {
+                return difference.fn_801A03E8(direction) > 0.5f;
+            }
+        }
+    }
+    return false;
+}
+
+void WaitObject::Slot17(atn::Task* chara) {
+    for (unsigned int i = 0; i < mUnk634.size(); i++) {
+        const Unk638& row = mUnk634[i];
+        if (row.mState == mState && row.mType == Unk638::TYPE_TOUCH) {
+            ScriptParam param(row.mNextState);
+            ScriptTrigger(&param);
+        }
+    }
+}
+
 atn::ColliBase* WaitObject::Slot18() {
-    for (unsigned int i = 0; i < mUnk634; i++) {
-        const Unk638& row = mUnk638[i];
-        if (row.mState == mState && row.mType == 5 && mUnk51C[mState].mColli != 0) {
-            return mUnk51C[mState].mColli;
+    for (unsigned int i = 0; i < mUnk634.size(); i++) {
+        const Unk638& row = mUnk634[i];
+        if (row.mState == mState && row.mType == Unk638::TYPE_DAMAGE) {
+            const Unk51C& state = mUnk51C[mState];
+            if (state.mColli != 0) {
+                return state.mColli;
+            }
         }
     }
     return 0;
 }
 
+atn::Vector3 WaitObject::Slot19() {
+    const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(Slot18());
+    if (colli != 0) {
+        return colli->GetCenter();
+    }
+    return lbl_807C7030;
+}
+
+float WaitObject::Slot20() {
+    const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(Slot18());
+    if (colli != 0) {
+        return colli->GetRadius();
+    }
+    return 0.0f;
+}
+
 int WaitObject::Slot21() {
     return Slot20() > 0.0f;
+}
+
+void WaitObject::Slot25(atn::MindowsFolder* folder) {
+    char name[32];
+    MakeNameKey(name);
+    atn::MindowsFolder* child = mFolder.CreateFolder(folder, name);
+    child->AddInt("state", &mState, 0, 99, 1, 0, 0);
+    child->AddVector3("pos", &mPosition, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    child->AddVector3Radian("rot", &mRotation, -M_PI, M_PI, M_PI / 60.0f, 0, 0);
+    child->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    child->AddBool("isShow", &mVisible, 0, 0);
+    child->AddInt("locData", &mUnk58, 0, 99, 1, 0, 0);
+    mMotionCommand.fn_803F11F8(child);
+    for (int i = 0; i < 7; i++) {
+        if (mUnk51C[i].mColli != 0) {
+            char key[64];
+            sprintf(key, "targetCollision%d", i);
+            atn::MindowsFolder* target = child->AddFolder(key);
+            target->AddVector3("pos", &mUnk51C[i].mColli->GetShape().mCenter, -9999.0f, 9999.0f, 0.25f, 0, 0);
+            target->AddFloat("radius", &mUnk51C[i].mColli->GetShape().mRadius, -9999.0f, 9999.0f, 0.25f, 0, 0);
+        }
+    }
 }
 
 atn::Model* WaitObject::GetCurrentModel() {

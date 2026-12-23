@@ -1,6 +1,31 @@
 #include "gmk/FragileObject.h"
+
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "BattleTask.h"
 #include "Config.h"
+#include "EnemyManager.h"
+#include "EnemyTask.h"
+#include "EventHookList.h"
+#include "GameTask.h"
+#include "MP/ManagerMP.h"
+#include "MP/Manager2.h"
+#include "MapTask.h"
 #include "MemoryTag.h"
+#include "PlayerManager.h"
+#include "PlayerTask.h"
+#include "atn/Csv.h"
+#include "atn/EffectManager.h"
+#include "atn/Material.h"
+#include "atn/MatrixUtil.h"
+#include "atn/MindowsFolder.h"
+#include "atn/StringUtil.h"
+#include "db/MapTable.h"
+#include "db/Skill.h"
+
+int fn_80208748(const char* name);  // kind of an id name
 
 namespace gmk {
 
@@ -11,7 +36,201 @@ FragileObject* FragileObject::SetTask(atn::Task* parent, int id, int no) {
     return 0;
 }
 
+FragileObject::FragileObject(atn::Task* parent, int id, int no)
+    : GimmickCommon(parent, id, no),
+      mUnk204(0.0f),
+      mUnk208(0.0f),
+      mUnk20C(0),
+      mUnk210(0),
+      mUnk288(0),
+      mUnk28C(8, 32),
+      mUnk65C(8, 32),
+      mUnkA50(0),
+      mUnkA54(0.01f),
+      mUnkA58(0),
+      mUnkA5C(0),
+      mUnkA60(0),
+      mUnkA64(0.0f),
+      mFlags(0) {
+    mState = 0;
+    memset(&mTarget, 0, sizeof(mTarget));
+    unsigned int attribute = 0x808F8;
+    if (mId == 1110) {
+        attribute |= 6;
+    }
+    if (lbl_8087F610 != 0) {
+        attribute |= 4;
+    }
+    mUnk214.SetAttribute(attribute);
+}
+
 FragileObject::~FragileObject() {}
+
+bool FragileObject::Query() {
+    if (CheckCommonState() == 0) {
+        mUnk214.SetOwner(this);
+        mUnk214.SetFlags(8);
+        if (mTarget.mIsNoneActive != 0) {
+            mUnk214.ClearFlags(1);
+        }
+        fn_803EDB18(&mUnk65C);
+        fn_803EDB18(&mUnk28C);
+        if (mUnkAA4.size() != 0 && mUnk28C.mUnk0B0 < 0) {
+            mUnk28C.fn_80095D44(mUnk28C.GetNodeNoByName(mUnkAA4.c_str(), 0), -1);
+            if (mId == 1010) {
+                mUnk28C.mUnk0AC = 10.0f;
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+inline void FragileObject::UpdateCollision() {
+    atn::Matrix3x4 matrix = mUnk65C.mUnk008.mMtx;
+    mUnkF4.SetMatrix(matrix);
+    mUnk17C.SetMatrix(matrix);
+    atn::Sphere sphere;
+    atn::Vector3 position = matrix.GetTranslation();
+    sphere.mCenter = position + mTarget.mOffset.fn_8010F6FC(atn::RotMatrixY(mRotation.y));
+    sphere.mRadius = mTarget.mSize;
+    mUnk214.SetShape(sphere);
+}
+
+inline void FragileObject::LightMapBlend::Update() {
+    if (mModel == 0) {
+        return;
+    }
+    bool isChanged = false;
+    if (mIsActive != 0) {
+        if (mTimer < mDuration) {
+            mTimer++;
+            isChanged = true;
+        }
+    } else if (mTimer > 0) {
+        mTimer--;
+        isChanged = true;
+    }
+    if (isChanged) {
+        mModel->fn_80092A00(1.0f - static_cast<float>(mTimer) / static_cast<float>(mDuration));
+    }
+}
+
+inline void FragileObject::UpdateGlow() {
+    for (unsigned int i = 0; i < mUnkA7C.size(); i++) {
+        mUnkA7C[i].fn_803F42C8(&mUnk65C);
+    }
+}
+
+inline void FragileObject::UpdateAnime() {
+    for (unsigned int i = 0; i < mUnkA6C.size(); i++) {
+        mUnkA6C[i].fn_803EBE74(&mUnk28C);
+    }
+    for (unsigned int i = 0; i < mUnkA74.size(); i++) {
+        mUnkA74[i].fn_803EC0F8(&mUnk28C);
+    }
+}
+
+void FragileObject::Slot8() {
+    Slot9();
+    if (GetCurrentModel() != 0) {
+        Update(*GetCurrentModel(), 1);
+    }
+    UpdateCollision();
+    ScriptParam param(1);
+    if (mUnk58 == 1) {
+        param.mState = 7;
+    } else if (mUnk58 == 2) {
+        param.mState = 8;
+    } else if (mUnk58 == 3) {
+        param.mState = 6;
+    }
+    ScriptTrigger(&param);
+}
+
+void FragileObject::LoopExecute() {
+    if (mState == 7) {
+        return;
+    }
+    if (mState == 0) {
+        Slot8();
+        mTarget.mHP++;
+        mUnkA60 = 0;
+        ScriptParam param(1001);
+        ScriptTrigger(&param);
+    }
+    if (mState == 2) {
+        ScriptParam param(3);
+        ScriptTrigger(&param);
+        param.mState = 1000;
+        ScriptTrigger(&param);
+    }
+    if (GetCurrentModel() != 0) {
+        Update(*GetCurrentModel(), 1);
+    }
+    UpdateCollision();
+    mUnkA84.Update();
+    mUnkA94.Update();
+    if (mState == 1 || mState == 8) {
+        if (mUnk65C.GetMotion(2) != 0 && GetCurrentModel() != 0) {
+            fn_803ED5D0(GetCurrentModel());
+        }
+        UpdateGlow();
+    } else if (mState == 3) {
+        if (mUnk65C.GetMotion(1) != 0 && GetCurrentModel() != 0) {
+            fn_803ED5D0(GetCurrentModel());
+        }
+        UpdateGlow();
+        if ((mFlags & FLAG_NO_AUTO_CRUSH) != FLAG_NO_AUTO_CRUSH) {
+            mUnkA60++;
+            if (mUnkA60 >= mUnkA5C) {
+                ScriptParam param(4);
+                ScriptTrigger(&param);
+            }
+        }
+    } else if (4 <= mState && mState < 6) {
+        float frame = mUnk28C.GetMotionFrame(0);
+        if ((mUnkF4.GetFlags() & 1) == 1 && mUnk204 < frame) {
+            mUnkF4.ClearFlags(1);
+            mState = 5;
+            atn::Vector3 position = mUnk65C.mUnk008.mMtx.GetTranslation();
+            position.y += 15.0f;
+            if (BattleTask::instance_ != 0 && mUnkA50 > 0) {
+                CharaTask* attacker = 0;
+                if (mUnkA58 == 1) {
+                    attacker = PlayerManager::instance_->GetHead();
+                }
+                BattleTask::instance_->fn_8013A19C(1);
+                BattleTask* battle = BattleTask::instance_;
+                battle->Explode(attacker, db::GetSkill(mUnkA50), battle->GetHitId(), position, mRotation, mUnkA54, 0, 30,
+                                -1, -1, 1.0f);
+                BattleTask::instance_->fn_8013A19C(0);
+            }
+        }
+        if ((mUnk17C.GetFlags() & 1) != 1 && mUnk208 < frame) {
+            mUnk17C.SetFlag(1, mUnk210);
+        }
+        if (frame >= mUnk28C.GetMotionEndFrame(0)) {
+            mState = 6;
+            if ((mFlags & FLAG_AUTO_DRAW_OFF) == FLAG_AUTO_DRAW_OFF) {
+                mUnkA64 = 150.0f;
+            }
+        }
+        if (GetCurrentModel() != 0) {
+            fn_803ED5D0(GetCurrentModel());
+        }
+        UpdateAnime();
+    } else if (mState == 6) {
+        UpdateAnime();
+        if ((mFlags & FLAG_AUTO_DRAW_OFF) == FLAG_AUTO_DRAW_OFF) {
+            if (mUnkA64 > 0.0f) {
+                mUnkA64 -= 1.0f;
+            } else if (mUnk28C.mUnk20F_40 == 0 && mVisible != 0) {
+                mVisible = 0;
+            }
+        }
+    }
+}
 
 void FragileObject::Draw() {
     if (mState != 7 && Config::instance_->mUnk018 != 0) {
@@ -21,18 +240,429 @@ void FragileObject::Draw() {
     }
 }
 
+bool FragileObject::Slot5() {
+    if (mUnk28C.IsLoading() || mUnk65C.IsLoading()) {
+        return true;
+    }
+    if (mUnkA44.IsLoading() || mUnkA2C.IsLoading() || mUnkA38.IsLoading()) {
+        return true;
+    }
+    if (mUnkF4.IsLoading() || mUnk17C.IsLoading()) {
+        return true;
+    }
+    return false;
+}
+
+void FragileObject::Slot6() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    int alphaNum = 0;
+    int visibleNum = 0;
+    int glowNum = 0;
+    do {
+        const char* token = csv.GetNextCell();
+        if (token[0] == ';') {
+            continue;
+        }
+        char name[256];
+        if (strcmp(token, "MODEL_BEFORE") == 0) {
+            mUnk65C.LoadRequest(csv.GetNextCell(), 0);
+            fn_803EC7A0(&mUnk65C, &csv);
+        } else if (strcmp(token, "MODEL_LOD_BEFORE") == 0) {
+            strcpy(name, csv.GetNextCell());
+            mUnk65C.fn_80092F1C(name, 0, atn::atof(csv.GetNextCell()));
+        } else if (strcmp(token, "MODEL_AFTER") == 0) {
+            mUnk28C.LoadRequest(csv.GetNextCell(), 0);
+            fn_803EC7A0(&mUnk28C, &csv);
+        } else if (strcmp(token, "MODEL_LOD_AFTER") == 0) {
+            strcpy(name, csv.GetNextCell());
+            mUnk28C.fn_80092F1C(name, 0, atn::atof(csv.GetNextCell()));
+        } else if (strcmp(token, "MOTION") == 0) {
+            strcpy(name, csv.GetNextCell());
+            mUnk28C.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
+        } else if (strcmp(token, "MOTION_BEFORE") == 0) {
+            strcpy(name, csv.GetNextCell());
+            mUnk65C.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
+        } else if (strcmp(token, "MOTION_WAIT") == 0) {
+            strcpy(name, csv.GetNextCell());
+            mUnk65C.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
+        } else if (strcmp(token, "COLLISION_BEFORE") == 0) {
+            mUnk204 = atn::atof(csv.GetNextCell());
+            mUnkF4.LoadRequest(csv.GetNextCell());
+            mUnk20C = 1;
+        } else if (strcmp(token, "COLLISION_AFTER") == 0) {
+            mUnk208 = atn::atof(csv.GetNextCell());
+            mUnk17C.LoadRequest(csv.GetNextCell());
+            mUnk210 = 1;
+        } else if (strcmp(token, "EFP") == 0) {
+            mUnkA2C.LoadRequest(csv.GetNextCell());
+        } else if (strcmp(token, "EFP_BEFORE") == 0) {
+            mUnkA38.LoadRequest(csv.GetNextCell());
+        } else if (strcmp(token, "EFP_WAIT") == 0) {
+            mUnkA44.LoadRequest(csv.GetNextCell());
+        } else if (strcmp(token, "TARGET_COLLISION") == 0) {
+            mTarget.mOffset.x = atn::atof(csv.GetNextCell());
+            mTarget.mOffset.y = atn::atof(csv.GetNextCell());
+            mTarget.mOffset.z = atn::atof(csv.GetNextCell());
+            mTarget.mSize = atn::atof(csv.GetNextCell());
+            mTarget.mHP = atoi(csv.GetNextCell());
+            mTarget.mValidDamage = atoi(csv.GetNextCell());
+            mTarget.mIsNoneActive = strcmp(csv.GetNextCell(), "NONE_ACTIVE") == 0;
+            mUnk214.Set(mTarget.mOffset, mTarget.mSize);
+            mUnk288 = 1;
+        } else if (strcmp(token, "BOUND_CENTER_NODE") == 0) {
+            mUnkAA4 = csv.GetNextCell();
+        } else if (strcmp(token, "MATALPHA") == 0) {
+            alphaNum++;
+        } else if (strcmp(token, "NODEVIS") == 0) {
+            visibleNum++;
+        } else if (strcmp(token, "MATGLOW") == 0) {
+            glowNum++;
+        }
+    } while (csv.NextLine());
+    mUnkA6C.Create(alphaNum, MEMORY_TAG_1, "");
+    mUnkA74.Create(visibleNum, MEMORY_TAG_1, "");
+    mUnkA7C.Create(glowNum, MEMORY_TAG_1, "");
+}
+
+Unk803F3334::Unk803F3334()
+    : mMaterial(0), mStart(0), mDuration(0), mUnk0C(1.0f), mUnk10(1.0f), mUnk14(-1), mUnk18(0) {}
+
+Unk803F3360::Unk803F3360() : mNodeCrc(0), mStart(-1) {}
+
+Unk803F3374::Unk803F3374()
+    : mMaterial(0), mUnk04(1.0f), mUnk08(0.0f), mUnk0C(0.0f), mUnk10(-1), mUnk14(-1), mUnk18(-1) {}
+
+inline void Unk803F3374::Load(atn::CsvTab* csv, atn::Model* model) {
+    mMaterial = model->fn_80092954(csv->GetNextCell());
+    if (mMaterial != 0) {
+        mUnk04 = atn::atof(csv->GetNextCell());
+        mUnk08 = atn::atof(csv->GetNextCell());
+        mUnk0C = atn::atof(csv->GetNextCell());
+        const char* name = csv->GetNextCell();
+        if (name != 0 && strlen(name) >= 5) {
+            mUnk10 = fn_80208748(name);
+            mUnk14 = atoi(name + 2);
+            mUnk18 = mMaterial->mMode;
+        }
+    }
+}
+
+void FragileObject::Slot7() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    unsigned int alphaNo = 0;
+    unsigned int visibleNo = 0;
+    unsigned int glowNo = 0;
+    do {
+        const char* token = csv.GetNextCell();
+        if (token[0] == ';') {
+            continue;
+        }
+        if (strcmp(token, "EXPLODE_PARAM") == 0) {
+            mUnkA50 = atoi(csv.GetNextCell());
+            mUnkA54 = atn::atof(csv.GetNextCell());
+            if (strcmp(csv.GetNextCell(), "ELZA") == 0) {
+                mUnkA58 = 1;
+            }
+        } else if (strcmp(token, "CRUSH_PARAM") == 0) {
+            mUnkA5C = atoi(csv.GetNextCell());
+            csv.GetNextCell();
+            csv.GetNextCell();
+            while (strlen(csv.GetNextCell()) != 0) {
+                const char* cell = csv.GetCell();
+                if (strcmp(cell, "NO_AUTO_CRUSH") == 0) {
+                    mFlags |= FLAG_NO_AUTO_CRUSH;
+                } else if (strcmp(cell, "AUTO_DRAW_OFF") == 0) {
+                    mFlags |= FLAG_AUTO_DRAW_OFF;
+                } else if (strcmp(cell, "LOOP_CRUSH") == 0) {
+                    mFlags |= FLAG_LOOP_CRUSH;
+                }
+            }
+        } else if (strcmp(token, "MATALPHA") == 0) {
+            mUnkA6C[alphaNo].fn_803EBC44(&csv, &mUnk28C);
+            alphaNo++;
+        } else if (strcmp(token, "NODEVIS") == 0) {
+            mUnkA74[visibleNo].fn_803EC0A4(&csv, &mUnk28C);
+            visibleNo++;
+        } else if (strcmp(token, "MATGLOW") == 0) {
+            mUnkA7C[glowNo].Load(&csv, &mUnk65C);
+            glowNo++;
+        } else if (strcmp(token, "LIGHTMAP_BLEND") == 0) {
+            int duration = atoi(csv.GetNextCell());
+            mUnkA84.Set(&mUnk28C, duration);
+            mUnkA94.Set(&mUnk65C, duration);
+        } else if (strcmp(token, "IF") == 0) {
+            int mapType;
+            int mapNo;
+            int subNo;
+            if (db::GetMapIdFromName(csv.GetNextCell(), mapType, mapNo, subNo) && GameTask::instance_ != 0 &&
+                GameTask::instance_->GetCurrentMap() != 0) {
+                MapTask* map = GameTask::instance_->GetCurrentMap();
+                if (mapType != map->mType || mapNo != map->mId || subNo != map->mSubId) {
+                    while (csv.NextLine()) {
+                        const char* text = csv.GetNextCell();
+                        if (text[0] == ';') {
+                            continue;
+                        }
+                        if (strcmp(text, "ENDIF") == 0 || strcmp(text, "ELSE") == 0) {
+                            break;
+                        }
+                    }
+                }
+            }
+        } else if (strcmp(token, "ELSE") == 0) {
+            while (csv.NextLine()) {
+                const char* text = csv.GetNextCell();
+                if (text[0] == ';') {
+                    continue;
+                }
+                if (strcmp(text, "ENDIF") == 0) {
+                    break;
+                }
+            }
+        }
+    } while (csv.NextLine());
+}
+
+int FragileObject::ScriptTrigger(ScriptParam* param) {
+    if (param == 0) {
+        return 0;
+    }
+    switch (param->mState) {
+    case 0:
+    case 1:
+    case 8:
+        mState = param->mState;
+        if (mUnk65C.GetMotion(2) != 0) {
+            mUnk65C.SetMotion(0, 2, 1.0f, 1, 1, 0.1f, 1);
+            fn_803ED5D0(&mUnk65C);
+            Update(mUnk65C, 1);
+        } else if (mUnk65C.GetMotion(1) != 0) {
+            mUnk65C.SetMotion(0, 1, 1.0f, 1, 1, 0.1f, 1);
+            fn_803ED5D0(&mUnk65C);
+            Update(mUnk65C, 1);
+        }
+        mUnk28C.SetMotion(0, 0, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 1, 0.1f, 1);
+        fn_803ED5D0(&mUnk28C);
+        Update(mUnk28C, 1);
+        mUnk28C.SetMotionFrame(0, 0.0f);
+        mUnkF4.SetFlag(1, mUnk20C);
+        mUnk17C.ClearFlags(1);
+        mUnk214.SetFlag(1, mUnk288 != 0 && mTarget.mIsNoneActive == 0);
+        atn::EffectManager::instance_->GroupClear(this, 0, 1);
+        if (mUnkA44.mField00 != 0) {
+            atn::eff::nbEffGroup(this, 0);
+            atn::EffectManager::instance_->PlayEfp(mUnkA44, &mUnk65C, 1.0f);
+        }
+        if (mVisible == 0) {
+            mVisible = 1;
+        }
+        break;
+    case 2:
+    case 3:
+        mState = param->mState;
+        mTarget.mHP = 0;
+        mUnk214.ClearFlags(1);
+        if (GetCurrentModel() != 0) {
+            Update(*GetCurrentModel(), 1);
+        }
+        mUnk65C.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
+        atn::EffectManager::instance_->GroupClear(this, 0, 1);
+        if (mUnkA38.mField00 != 0) {
+            atn::eff::nbEffGroup(this, 0);
+            atn::EffectManager::instance_->PlayEfp(mUnkA38, &mUnk65C, 1.0f);
+        }
+        break;
+    case 4:
+        mState = param->mState;
+        mUnkA60 = 0;
+        mTarget.mHP = 0;
+        mUnk214.ClearFlags(1);
+        if (GetCurrentModel() != 0) {
+            Update(*GetCurrentModel(), 1);
+        }
+        mUnk28C.SetMotion(0, 0, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 1, 0.1f, 1);
+        atn::EffectManager::instance_->GroupClear(this, 0, 1);
+        if (mUnkA2C.mField00 != 0) {
+            atn::eff::nbEffGroup(this, 0);
+            atn::EffectManager::instance_->PlayEfp(mUnkA2C, &mUnk28C, 1.0f);
+        }
+        break;
+    case 5:
+    case 6:
+    case 7:
+        mState = param->mState;
+        mUnk214.ClearFlags(1);
+        mUnkF4.ClearFlags(1);
+        mUnk17C.SetFlag(1, mState != 7 ? mUnk210 : 0);
+        mUnk28C.SetMotion(0, 0, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 0, 0.1f, 1);
+        mUnk28C.SetMotionFrame(0, mUnk28C.GetMotionEndFrame(0));
+        if (GetCurrentModel() != 0) {
+            fn_803ED5D0(GetCurrentModel());
+        }
+        if (GetCurrentModel() != 0) {
+            Update(*GetCurrentModel(), 1);
+        }
+        atn::EffectManager::instance_->GroupClear(this, 0, 1);
+        break;
+    case 1000:
+        mUnkA84.mIsActive = 1;
+        mUnkA94.mIsActive = 1;
+        break;
+    case 1001:
+        mUnkA84.mIsActive = 0;
+        mUnkA94.mIsActive = 0;
+        break;
+    }
+    EventHookList::Instance().Call(11, this, param);
+    return mState;
+}
+
+int FragileObject::Slot15(GimmickDamageParam* param) {
+    if (param == 0) {
+        return 0;
+    }
+    if (mUnk288 == 0) {
+        return 0;
+    }
+    if (mId == 1051 && param->mUnk28 != 0 && static_cast<CharaTask*>(param->mUnk28)->mType == 2) {
+        return 0;
+    }
+    if (mState < 4) {
+        if (mTarget.mValidDamage <= param->mUnk00) {
+            mTarget.mHP -= param->mUnk00;
+        }
+        if (mTarget.mHP <= 0) {
+            ScriptParam crush(4);
+            ScriptTrigger(&crush);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void FragileObject::Slot25(atn::MindowsFolder* folder) {
+    char name[32];
+    MakeNameKey(name);
+    atn::MindowsFolder* child = mFolder.CreateFolder(folder, name);
+    child->AddInt("state", &mState, 0, 99, 1, 0, 0);
+    child->AddVector3("pos", &mPosition, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    child->AddVector3Radian("rot", &mRotation, -M_PI, M_PI, M_PI / 60.0f, 0, 0);
+    child->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    child->AddBool("isShow", &mVisible, 0, 0);
+    atn::MindowsFolder* target = child->AddFolder("targetCollision");
+    target->AddVector3("offset", &mTarget.mOffset, -9999.0f, 9999.0f, 1.0f, 0, 0);
+    target->AddFloat("size", &mTarget.mSize, 0.0f, 9999.0f, 1.0f, 0, 0);
+    target->AddInt("HP", &mTarget.mHP, 0, 9999, 1, 0, 0);
+    target->AddInt("ValidDamage", &mTarget.mValidDamage, 0, 9999, 1, 0, 0);
+    mMotionCommand.fn_803F11F8(child);
+}
+
+void FragileObject::Slot26(int state) {
+    mState = state;
+    switch (state) {
+    case 0:
+    case 1:
+    case 8: {
+        ScriptParam param(state);
+        ScriptTrigger(&param);
+        break;
+    }
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6: {
+        ScriptParam param(6);
+        ScriptTrigger(&param);
+        break;
+    }
+    case 7: {
+        ScriptParam param(state);
+        ScriptTrigger(&param);
+        break;
+    }
+    }
+    if (mStateCommand != 0) {
+        mStateCommand->mUnk58 = 1;
+    }
+}
+
+void Unk803F3374::fn_803F42C8(atn::Model* model) {
+    float minDistance = 1.0e16f;
+    CharaTask* nearest = 0;
+    if (PlayerManager::instance_ != 0) {
+        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+            if (player->IsFreezeTask() && player->mCtrlMode != 8) {
+                continue;
+            }
+            if (player->fn_80179AB4() == mUnk10 && player->fn_80179A34() / 10000 == mUnk14) {
+                float distance = (model->mUnk008.mMtx.GetTranslation() - player->mPosition).GetSquareLength();
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    nearest = player;
+                }
+            }
+        }
+    }
+    if (EnemyManager::instance_ != 0) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+            if (enemy->IsFreezeTask() && enemy->mCtrlMode != 8) {
+                continue;
+            }
+            if (enemy->fn_80179AB4() == mUnk10 && enemy->fn_80179A34() / 10000 == mUnk14) {
+                float distance = (model->mUnk008.mMtx.GetTranslation() - enemy->mPosition).GetSquareLength();
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    nearest = enemy;
+                }
+            }
+        }
+    }
+    float rate = 0.0f;
+    if (nearest != 0) {
+        float length = sqrt(minDistance);
+        float radius = nearest->mUnk5B0;
+        float distance = length - radius;
+        if (mUnk0C > 0.0f) {
+            rate = MIN(MAX(1.0f - distance / mUnk0C, 0.0f), 1.0f);
+        }
+    }
+    float alpha = atn::Lerp(mUnk04, mUnk08, rate);
+    atn::Color color = mMaterial->GetUnk18();
+    color.a = alpha;
+    mMaterial->SetUnk18(color.ToGXColor());
+    if (color.a < 0.99f) {
+        mMaterial->fn_8007FAF0(3);
+        model->SetAttribute(atn::ModelBase::ATTRIBUTE_10);
+    } else {
+        mMaterial->fn_8007FAF0(mUnk18);
+        model->ClearAttribute(atn::ModelBase::ATTRIBUTE_10);
+    }
+}
+
+void FragileObject::Slot13(atn::Scene* scene) {
+    mUnk28C.SetAttribute(atn::ModelBase::ATTRIBUTE_10000);
+    mUnk28C.mScene = scene;
+    mUnk65C.SetAttribute(atn::ModelBase::ATTRIBUTE_10000);
+    mUnk65C.mScene = scene;
+}
+
 atn::Model* FragileObject::GetCurrentModel() {
     if (mState == 7) {
         return 0;
     }
-    if (IsBroken()) {
-        return &mUnk65C;
+    if (IsBroken(mState)) {
+        return &mUnk28C;
     }
-    return &mUnk28C;
+    return &mUnk65C;
 }
 
 int FragileObject::Slot21() {
     return mState < 4;
+}
+
+float FragileObject::Slot20() {
+    return mUnk214.GetRadius();
 }
 
 atn::Vector3 FragileObject::Slot19() {

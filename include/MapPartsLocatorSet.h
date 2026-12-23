@@ -50,6 +50,7 @@ public:
 
     const char* GetName() const { return mName.c_str(); }  // inlined in MapTask, name descriptive
     atn::SimpleArray<Building*>& GetBuildings() { return mBuildings; }  // inlined in 0x804A0614, name descriptive
+    int GetBuildingNum() const { return mBuildings.size(); }  // inlined in 0x80424AD4, signed there; name descriptive
 
 private:
     atn::LH_Binary mFile;                                // +0x050

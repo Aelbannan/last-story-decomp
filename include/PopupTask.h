@@ -78,7 +78,7 @@ public:
                      int arg11);
     void fn_8054E100(Unk50& param);  // 0x8054E100, adds a text
     void fn_8054E520();              // 0x8054E520, removes all texts
-    Layout* fn_8054E52C(const CharaTask* target);  // 0x8054E52C, takes the layout of the combo from the texts of a target
+    Layout* fn_8054E52C(const CharaTask* target, int combo);  // 0x8054E52C, takes the layout of the combo from the texts of a target
 
 private:
     // Inlined in 0x8054D798, the names are descriptive. Null if the layout is not loaded.

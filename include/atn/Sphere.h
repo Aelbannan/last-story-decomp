@@ -11,6 +11,8 @@ class Sphere {
 public:
     Sphere() {}
     Sphere(const Vector3& center, float radius) : mCenter(center), mRadius(radius) {}  // inlined in 0x800C1424
+    // Inlined in 0x8040B560.
+    Sphere(float x, float y, float z, float radius) : mCenter(x, y, z), mRadius(radius) {}
 
     Vector3 mCenter;  // +0x00
     float mRadius;    // +0x0C

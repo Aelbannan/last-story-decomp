@@ -1906,6 +1906,7 @@ gmk/FragileObject.cpp:
 	.rodata     start:0x80752138 end:0x807522E0
 	.data       start:0x8078CB98 end:0x8078CC30
 	.bss        start:0x807C8730 end:0x807C8740
+	.sdata      start:0x8087DF38 end:0x8087DF50
 	.sdata2     start:0x80885FB0 end:0x80885FF0
 
 gmk/AutomaticDoor.cpp:
@@ -2159,6 +2160,7 @@ gmk/RotaryRoom.cpp:
 	.ctors      start:0x8072D36C end:0x8072D370
 	.rodata     start:0x80753498 end:0x80753670
 	.data       start:0x8078E3D8 end:0x8078E470
+	.bss        start:0x807C88F8 end:0x807C8A28
 	.sdata      start:0x8087DFA0 end:0x8087DFA8
 	.sdata2     start:0x80886668 end:0x808866A0
 
@@ -2243,7 +2245,7 @@ gmk/RandomMerchant.cpp:
 	.sdata2     start:0x80886868 end:0x80886890
 
 gmk/RandomItem.cpp:
-	.text       start:0x80432CF0 end:0x80435CBC
+	.text       start:0x80432CF0 end:0x80435CE4
 	.rodata     start:0x80754180 end:0x807541E0
 	.data       start:0x8078EE40 end:0x8078EED8
 	.sdata      start:0x8087DFD8 end:0x8087DFF0

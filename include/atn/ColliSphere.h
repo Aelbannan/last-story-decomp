@@ -23,6 +23,7 @@ public:
     }
     void SetShape(const Sphere& shape) { mShape = shape; }
     const Sphere& GetShape() const { return mShape; }
+    Sphere& GetShape() { return mShape; }  // gives the debug menu its pointers (0x8041B1D8)
     const Vector3& GetCenter() const { return mShape.mCenter; }
     float GetRadius() const { return mShape.mRadius; }  // 0x805A5150
 

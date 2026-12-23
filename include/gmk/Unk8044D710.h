@@ -55,8 +55,10 @@ public:
 
     bool IsUnkA() const { return 3 <= mUnk04 && mUnk04 < 5; }  // inlined at 0x8043A38C; the name is descriptive
     bool IsUnkB() const { return IsUnkA() || mUnk04 == 7; }    // inlined at 0x8043A38C; the name is descriptive
+    bool IsUnkD() const { return mUnk04 == 5 || mUnk04 == 6; }  // inlined at 0x804354C4; the name is descriptive
     // Inlined at 0x8044F96C; the name is descriptive.
     bool IsUnkC() const { return mUnk04 == 1 || mUnk04 == 2; }
+    int GetUnkEC_04() const { return mUnkEC_04; }  // inlined at 0x8040A3A8; the name is descriptive
 
     ItemSlotAnime* mAnime;                      // +0x00
     int mUnk04;                                 // +0x04, state, 0 to 7

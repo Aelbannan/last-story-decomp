@@ -96,6 +96,11 @@ public:
                  float scale, int arg7 = -1, int arg8 = -1, int arg9 = 1) {
         PlayEfp(efp, model, 0, position, rotation, scale, Color(1.0f, 1.0f, 1.0f, 1.0f), arg7, arg8, arg9);
     }
+    // Inlined at 0x803FFF40, where the manager is loaded before the color.
+    void PlayEfp(const EfpFile& efp, const ModelInstance* instance, const Vector3& position, const Vector3& rotation,
+                 float scale, const Color& color) {
+        PlayEfp(efp, 0, instance, position, rotation, scale, color, -1, -1, 1);
+    }
     // The order in which callers build the zero vectors shows this extra level.
     void PlayEfp(const EfpFile& efp, const ModelBase* model, float scale) {
         PlayEfp(efp, model, Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f), scale);

@@ -60,6 +60,9 @@ public:
 
     void fn_8009EE30(const Matrix3x4& matrix);  // 0x8009EE30: sets the matrix and the world bounds
 
+    void fn_8009EB20();                         // 0x8009EB20: selects the level of detail
+    void fn_8009E6EC(int arg);                  // 0x8009E6EC: queues it in the RenderManager; the argument is not read
+
     // Weak at 0x80498F14: the part of the light map that belongs to the object; the name is descriptive.
     void SetLightMapRect(const Vector2& offset, float scale) {
         mUnk70 = scale;
@@ -85,7 +88,7 @@ public:
     float mUnk70;                // +0x70: 1
     Vector2 mUnk74;              // +0x74
     const Texture* mLightMap;    // +0x7C: if set, mUnk70 and mUnk74 are applied (0x8009F4AC)
-    int mUnk80;                  // +0x80: tested by 0x8009F4AC
+    const Matrix3x4* mUnk80;     // +0x80: node matrices of its own, null if it uses those of the model
     Flag mFlag;                  // +0x84
 };
 

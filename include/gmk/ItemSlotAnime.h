@@ -60,6 +60,21 @@ struct ItemSlotAnime {
                 }
             }
         }
+        // The next two are inlined in 0x8040A32C.
+        void SetVariableString(const char* name, const wchar_t* text) {
+            for (atn::D2A_TaskInstance** it = this->begin(); it != this->end(); ++it) {
+                if (*it != 0) {
+                    (*it)->SetVariableString(name, text);
+                }
+            }
+        }
+        void SetVariableColor(const char* name, float value, int index) {
+            for (atn::D2A_TaskInstance** it = this->begin(); it != this->end(); ++it) {
+                if (*it != 0) {
+                    (*it)->SetVariableColor(name, value, index);
+                }
+            }
+        }
         void SetVariablePos(const char* name, float value, int index) {
             for (atn::D2A_TaskInstance** it = this->begin(); it != this->end(); ++it) {
                 if (*it != 0) {

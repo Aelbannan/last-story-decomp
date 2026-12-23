@@ -1,8 +1,439 @@
 #include "gmk/RotaryRoom.h"
 
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "GimmickManager.h"
+#include "MapPartsGimmickLoc.h"
+#include "MapPartsLocatorSet.h"
+#include "MapPartsModel.h"
+#include "MemoryTag.h"
+#include "atn/Crc.h"
+#include "atn/Csv.h"
+#include "atn/MatrixUtil.h"
+#include "atn/MindowsFolder.h"
+
+extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
+
 namespace gmk {
 
-void RotaryRoom::Draw() {
+// The boxes of the areas that are not in use are moved by this.
+static const atn::Vector3 sAreaOffset(5000.0f, 5000.0f, 5000.0f);
+
+// The state after a turn. Second index: number of the turn (1000 to 1003).
+static const int sNextStates[RotaryRoom::STATE_NUM][4] = {
+    {21, 5, 11, 9},   {6, 18, 10, 12},  {19, 15, 9, 11},  {16, 24, 12, 10}, {24, 9, 15, 13},  {10, 19, 14, 16},
+    {20, 3, 13, 15},  {4, 23, 16, 14},  {23, 13, 3, 1},   {14, 20, 2, 4},   {17, 7, 1, 3},    {8, 22, 4, 2},
+    {22, 1, 7, 5},    {2, 17, 6, 8},    {18, 11, 5, 7},   {12, 21, 8, 6},   {1, 8, 21, 23},   {5, 12, 24, 22},
+    {9, 16, 23, 21},  {13, 4, 22, 24},  {11, 6, 17, 19},  {7, 2, 20, 18},   {3, 14, 19, 17},  {15, 10, 18, 20},
+};
+
+#define ANGLE_90 ((float)M_PI / 2.0f)
+#define ANGLE_180 ((float)M_PI)
+
+static const atn::Vector3 sRotations[RotaryRoom::STATE_NUM] = {
+    atn::Vector3(0.0f, 0.0f, 0.0f),
+    atn::Vector3(0.0f, ANGLE_90, 0.0f),
+    atn::Vector3(0.0f, ANGLE_180, 0.0f),
+    atn::Vector3(0.0f, -ANGLE_90, 0.0f),
+    atn::Vector3(0.0f, 0.0f, ANGLE_90),
+    atn::Vector3(ANGLE_90, ANGLE_90, 0.0f),
+    atn::Vector3(0.0f, ANGLE_180, -ANGLE_90),
+    atn::Vector3(ANGLE_90, -ANGLE_90, 0.0f),
+    atn::Vector3(0.0f, 0.0f, ANGLE_180),
+    atn::Vector3(-ANGLE_180, ANGLE_90, 0.0f),
+    atn::Vector3(-ANGLE_180, 0.0f, 0.0f),
+    atn::Vector3(-ANGLE_180, -ANGLE_90, 0.0f),
+    atn::Vector3(0.0f, 0.0f, -ANGLE_90),
+    atn::Vector3(-ANGLE_90, ANGLE_90, 0.0f),
+    atn::Vector3(0.0f, ANGLE_180, ANGLE_90),
+    atn::Vector3(ANGLE_90, -ANGLE_90, 0.0f),
+    atn::Vector3(-ANGLE_90, 0.0f, 0.0f),
+    atn::Vector3(0.0f, ANGLE_90, ANGLE_90),
+    atn::Vector3(ANGLE_90, ANGLE_180, 0.0f),
+    atn::Vector3(0.0f, -ANGLE_90, -ANGLE_90),
+    atn::Vector3(ANGLE_90, 0.0f, 0.0f),
+    atn::Vector3(0.0f, ANGLE_90, -ANGLE_90),
+    atn::Vector3(-ANGLE_90, ANGLE_180, 0.0f),
+    atn::Vector3(0.0f, -ANGLE_90, ANGLE_90),
+};
+
+inline RotaryRoom::RotaryRoom(atn::Task* parent, int id, int no)
+    : GimmickCommon(parent, id, no),
+      mMap(0),
+      mUnkF8(0.0f, 0.0f, 0.0f),
+      mUnk104(0.0f, 0.0f, 0.0f),
+      mFrameNum(180),
+      mFrame(0) {
+    mState = 0;
 }
 
-} // namespace gmk
+RotaryRoom* RotaryRoom::SetTask(atn::Task* parent, int id, int no) {
+    if (parent != 0) {
+        return new (MEMORY_TAG_12, "", "", 0) RotaryRoom(parent, id, no);
+    }
+    return 0;
+}
+
+RotaryRoom::~RotaryRoom() {
+    for (unsigned int i = 0; i < STATE_NUM + 1; i++) {
+        if (mRooms[i].mTree != 0) {
+            delete mRooms[i].mTree;
+        }
+    }
+}
+
+inline void RotaryRoom::UpdateColli() {
+    for (int i = 0; i < STATE_NUM + 1; i++) {
+        Room& room = mRooms[i];
+        if (room.mTree != 0) {
+            if (i == mState) {
+                if ((room.mTree->GetFlags() & 1) != 1) {
+                    room.mTree->SetFlags(1);
+                }
+            } else {
+                if ((room.mTree->GetFlags() & 1) == 1) {
+                    room.mTree->ClearFlags(1);
+                }
+            }
+        }
+    }
+}
+
+bool RotaryRoom::Query() {
+    if (CheckCommonState() == 0) {
+        mState = 1;
+        if (mMap != 0) {
+            int unitNum = 0;
+
+            for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
+                switch (part->GetType()) {
+                case 0:
+                    unitNum++;
+                    break;
+                case 4:
+                    unitNum += static_cast<MapPartsLocatorSet*>(part)->GetBuildingNum();
+                    break;
+                case 5:
+                    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
+                         gimmick = gimmick->GetNext()) {
+                        if (gimmick->GetParent() == part) {
+                            unitNum++;
+                        }
+                    }
+                    break;
+                }
+            }
+            mUnits.Create(unitNum, MEMORY_TAG_0, "");
+            fn_80424AD4();
+            for (unsigned int i = 0; i < mUnits.size(); i++) {
+                Unit& unit = mUnits[i];
+                atn::Vector3 position = unit.mMatrix.GetTranslation();
+                unit.mMatrix.SetTranslation(position + mPosition);
+                switch (unit.mType) {
+                case 0:
+                    unit.mModel->fn_80316E38(unit.mMatrix);
+                    break;
+                case 4:
+                    unit.mBuilding->mInstance.fn_8009EE30(unit.mMatrix);
+                    break;
+                case 5:
+                    unit.mGimmick->SetPosition(unit.mGimmick->GetPosition() + mPosition);
+                    unit.mGimmick->SetRotation(unit.mGimmick->GetRotation() + mRotation);
+                    break;
+                }
+            }
+            for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
+                if (part->GetType() == 6) {
+                    MapPartsArea* areas = static_cast<MapPartsArea*>(part);
+                    for (unsigned int i = 0; i < areas->mAreas.size(); i++) {
+                        MapPartsArea::Area* area = areas->mAreas[i];
+                        for (unsigned int j = 0; j < area->mBoxes.size(); j++) {
+                            atn::AABB& areaBox = area->mBoxes[j];
+                            areaBox.mMin += mPosition;
+                            areaBox.mMax += mPosition;
+                        }
+                    }
+                }
+            }
+            for (unsigned int i = 0; i < STATE_NUM + 1; i++) {
+                Room& room = mRooms[i];
+                if (room.mNameCrc != 0) {
+                    for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
+                        if (part->GetType() == 6) {
+                            MapPartsArea* areas = static_cast<MapPartsArea*>(part);
+                            for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
+                                MapPartsArea::Area* area = areas->mAreas[j];
+                                if (area->mNameCrc == room.mNameCrc) {
+                                    room.mArea = areas;
+                                    break;
+                                }
+                            }
+                            if (room.mArea != 0) {
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            atn::AABB box;
+            box.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
+            box.mMax = atn::Vector3(-1e16f, -1e16f, -1e16f);
+            for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
+                box = box.fn_80070C98(part->Slot7(0));
+            }
+            mMap->SetBox(box);
+            UpdateColli();
+            fn_80425498();
+        }
+        return true;
+    }
+    return false;
+}
+
+void RotaryRoom::Slot8() {
+    ScriptParam param(mUnk58 + 1);
+    ScriptTrigger(&param);
+}
+
+void RotaryRoom::LoopExecute() {
+    fn_80424FB4(0.5f * (1.0f - cosf((float)M_PI * ((float)mFrame / (float)mFrameNum))));
+    UpdateColli();
+    fn_80425498();
+    if (mFrame < mFrameNum) {
+        mFrame++;
+        if (mFrame >= mFrameNum) {
+            mFrame = mFrameNum;
+            fn_80425878(1);
+        }
+    }
+}
+
+void RotaryRoom::fn_80424AD4() {
+    int unitNo = 0;
+    for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
+        switch (part->GetType()) {
+        case 0: {
+            Unit& unit = mUnits[unitNo];
+            unit.mType = part->GetType();
+            atn::Model* model = &static_cast<MapPartsModel*>(part)->GetModel();
+            unit.mModel = model;
+            unit.mMatrix = model->fn_80266154();
+            unitNo++;
+            break;
+        }
+        case 4: {
+            MapPartsLocatorSet* set = static_cast<MapPartsLocatorSet*>(part);
+            for (int i = 0; i < set->GetBuildingNum(); i++) {
+                MapPartsLocatorSet::Building* building = set->GetBuildings()[i];
+                Unit& unit = mUnits[unitNo];
+                unit.mType = part->GetType();
+                unit.mBuilding = building;
+                unit.mMatrix = building->mInstance.mMtx;
+                unitNo++;
+            }
+            break;
+        }
+        case 5:
+            for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
+                 gimmick = gimmick->GetNext()) {
+                if (gimmick->GetParent() == part) {
+                    Unit& unit = mUnits[unitNo];
+                    unit.mType = part->GetType();
+                    unit.mGimmick = gimmick;
+                    unit.mPosition = gimmick->mPosition;
+                    unit.mRotation = gimmick->mUnk84;
+                    unit.mMatrix = atn::EulerMatrix(gimmick->mRotation);
+                    unit.mMatrix.Rotate(unit.mRotation);
+                    unit.mMatrix.SetTranslation(gimmick->mPosition);
+                    unitNo++;
+                }
+            }
+            break;
+        }
+    }
+}
+
+void RotaryRoom::fn_80424FB4(float rate) {
+    for (unsigned int i = 0; i < mUnits.size(); i++) {
+        Unit& unit = mUnits[i];
+        atn::Matrix3x4 matrix = unit.mMatrix;
+        matrix.SetTranslation(matrix.GetTranslation() - mPosition);
+        matrix.fn_801495E8(atn::EulerMatrix(mUnk104 * rate));
+        matrix.SetTranslation(matrix.GetTranslation() + mPosition);
+        switch (unit.mType) {
+        case 0:
+            unit.mModel->fn_80316E38(matrix);
+            unit.mModel->fn_8000D430(atn::Model::MotionCallback());
+            break;
+        case 4:
+            unit.mBuilding->mInstance.fn_8009EE30(matrix);
+            break;
+        case 5:
+            unit.mGimmick->mPosition = matrix.GetTranslation();
+            unit.mGimmick->mUnk84 = unit.mRotation + mUnk104 * rate;
+            break;
+        }
+    }
+}
+
+void RotaryRoom::fn_80425498() {
+    for (int i = 0; i < STATE_NUM + 1; i++) {
+        Room& room = mRooms[i];
+        if (room.mArea != 0) {
+            if (i == mState) {
+                mMap->fn_804A0EFC(room.mArea);
+                if (room.mIsMoved) {
+                    MapPartsArea* areas = room.mArea;
+                    for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
+                        MapPartsArea::Area* area = areas->mAreas[j];
+                        for (unsigned int k = 0; k < area->mBoxes.size(); k++) {
+                            atn::AABB& box = area->mBoxes[k];
+                            box.mMin -= sAreaOffset;
+                            box.mMax -= sAreaOffset;
+                        }
+                    }
+                    room.mIsMoved = false;
+                    for (int j = 0; j < STATE_NUM + 1; j++) {
+                        if (mRooms[j].mArea == room.mArea && mRooms[j].mIsMoved) {
+                            mRooms[j].mIsMoved = false;
+                        }
+                    }
+                }
+            } else if (mMap->GetCurrentArea() != room.mArea && !room.mIsMoved) {
+                MapPartsArea* areas = room.mArea;
+                for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
+                    MapPartsArea::Area* area = areas->mAreas[j];
+                    for (unsigned int k = 0; k < area->mBoxes.size(); k++) {
+                        atn::AABB& box = area->mBoxes[k];
+                        box.mMin += sAreaOffset;
+                        box.mMax += sAreaOffset;
+                    }
+                }
+                room.mIsMoved = true;
+                for (int j = 0; j < STATE_NUM + 1; j++) {
+                    if (mRooms[j].mArea == room.mArea && !mRooms[j].mIsMoved) {
+                        mRooms[j].mIsMoved = true;
+                    }
+                }
+            }
+        }
+    }
+}
+
+void RotaryRoom::fn_80425878(int start) {
+    if (start) {
+        for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
+            if (part->GetType() == 5) {
+                static_cast<MapPartsGimmickLoc*>(part)->fn_8049994C(lbl_807C7030, mUnk104);
+                static_cast<MapPartsGimmickLoc*>(part)->Start();
+            }
+        }
+    } else {
+        for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
+            if (part->GetType() == 5) {
+                static_cast<MapPartsGimmickLoc*>(part)->Stop();
+            }
+        }
+    }
+}
+
+void RotaryRoom::Draw() {}
+
+bool RotaryRoom::Slot5() {
+    if (mMap != 0 && !mMap->IsQueriedTask()) {
+        return true;
+    }
+    for (unsigned int i = 0; i < STATE_NUM + 1; i++) {
+        const Room& room = mRooms[i];
+        if (room.mTree != 0 && room.mTree->IsLoading()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void RotaryRoom::Slot6() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    do {
+        const char* token = csv.GetNextCell();
+        if (token[0] == ';') {
+            continue;
+        }
+        if (strcmp(token, "MAP") == 0 && GetParent() != 0) {
+            mMap = MapTask::SetTask(GetParent(), csv.GetNextCell());
+            if (mMap != 0) {
+                mMap->mUnk0F4 = 1;
+            }
+        } else if (strcmp(token, "STATE") == 0 && GetParent() != 0) {
+            Room& room = mRooms[atoi(csv.GetNextCell())];
+            room.mTree = new (MEMORY_TAG_12, "", "", 0) atn::ColliTree;
+            room.mTree->LoadRequest(csv.GetNextCell());
+            room.mNameCrc = atn::crc32(csv.GetNextCell());
+        }
+    } while (csv.NextLine());
+}
+
+int RotaryRoom::ScriptTrigger(ScriptParam* param) {
+    if (param == 0) {
+        return 0;
+    }
+    if (mFrame < mFrameNum) {
+        fn_80424FB4(1.0f);
+    }
+    if (1 <= param->mState && param->mState <= STATE_NUM) {
+        fn_80424AD4();
+        fn_80425878(0);
+        mState = param->mState;
+        mUnk104 = sRotations[mState - 1] - mUnkF8;
+        mUnkF8 = sRotations[mState - 1];
+        mFrame = mFrameNum;
+        fn_80425878(1);
+    } else if (1000 <= param->mState && param->mState <= 1003) {
+        fn_80424AD4();
+        mState = sNextStates[mState - 1][param->mState - 1000];
+        switch (param->mState) {
+        case 1000:
+            mUnk104 = atn::Vector3(ANGLE_90, 0.0f, 0.0f);
+            break;
+        case 1001:
+            mUnk104 = atn::Vector3(0.0f, 0.0f, ANGLE_90);
+            break;
+        case 1002:
+            mUnk104 = atn::Vector3(ANGLE_180, 0.0f, 0.0f);
+            break;
+        case 1003:
+            mUnk104 = atn::Vector3(0.0f, 0.0f, ANGLE_180);
+            break;
+        }
+        mUnkF8 = sRotations[mState - 1];
+        mFrame = 0;
+        fn_80425878(0);
+    }
+    return mState;
+}
+
+void RotaryRoom::Slot26(int state) {
+    ScriptParam param(state);
+    ScriptTrigger(&param);
+    if (mStateCommand != 0) {
+        mStateCommand->mUnk58 = 1;
+    }
+}
+
+void RotaryRoom::Slot25(atn::MindowsFolder* folder) {
+    char name[32];
+    MakeNameKey(name);
+    atn::MindowsFolder* child = mFolder.CreateFolder(folder, name);
+    child->AddInt("state", &mState, 0, 99, 1, 0, 0);
+    child->AddVector3("pos", &mPosition, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    child->AddVector3Radian("rot", &mRotation, -M_PI, M_PI, M_PI / 60.0f, 0, 0);
+    child->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    child->AddBool("isShow", &mVisible, 0, 0);
+    child->AddInt("locData", &mUnk58, 0, 99, 1, 0, 0);
+    child->AddInt("rotOffsetFrame_", &mFrameNum, 0, 9999, 1, 0, 0);
+    mMotionCommand.fn_803F11F8(child);
+}
+
+}  // namespace gmk

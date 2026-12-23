@@ -5,41 +5,59 @@
 #include "GimmickCommon.h"
 #include "atn/SimpleArray.h"
 #include "atn/SoundHandle.h"
+#include "atn/Sphere.h"
 #include "gs/GimmickPoint.h"
+
+class CharaTask;
 
 namespace gmk {
 
 // sizeof 0x648 (allocation in 0x8040D1D0). Vtable 0x8078D500.
 class ChickenManager : public GimmickCommon {
 public:
-    // sizeof 0x434. Constructor 0x8040B560, destructor 0x8040B60C.
+    // One chicken. sizeof 0x434. Constructor 0x8040B560, destructor 0x8040B60C.
     struct Unit {
+        // Values of mState, the names are descriptive.
+        enum { STATE_WAIT = 1, STATE_WALK = 2, STATE_RUN = 3, STATE_FLY = 4 };
+
         Unit();
         ~Unit();
 
-        int mUnk00;                // +0x00
+        void fn_8040B668();                       // moves and calculates the model
+        void fn_8040BC38();                       // places it at random
+        void fn_8040BE88();                       // STATE_WAIT
+        void fn_8040C058();                       // STATE_WALK and STATE_RUN
+        void fn_8040C610();                       // STATE_FLY
+        void fn_8040CD2C(const CharaTask* chara);  // runs away from the character
+        // The next ones are inlined, the names are descriptive.
+        bool Place();
+        void UpdateDirection();
+        void Turn(int range);
+        void StartTimer();
+        void SetArea(atn::Vector3 center, float radius) {
+            mArea.mCenter = center;
+            mArea.mRadius = radius;
+        }
+        atn::Vector3 GetPosition() const { return mPosition; }
+        int GetState() const { return mState; }
+        float GetDistance(const atn::Vector3& position) const { return (position - mArea.mCenter).fn_8000D3A4(); }
+
+        ChickenManager* mManager;  // +0x00
         atn::Model mModel;         // +0x04
         atn::Vector3 mPosition;    // +0x3D4
-        float mUnk3E0;             // +0x3E0
-        float mUnk3E4;             // +0x3E4
-        float mUnk3E8;             // +0x3E8
-        float mUnk3EC;             // +0x3EC
-        float mUnk3F0;             // +0x3F0
-        float mUnk3F4;             // +0x3F4
-        float mUnk3F8;             // +0x3F8
-        float mUnk3FC;             // +0x3FC
-        float mUnk400;             // +0x400
-        atn::Vector3 mUnk404;      // +0x404
-        float mUnk410;             // +0x410
-        float mUnk414;             // +0x414
-        int mUnk418;               // +0x418
-        int mUnk41C;               // +0x41C
-        int mUnk420;               // +0x420
-        int mUnk424;               // +0x424
-        int mUnk428;               // +0x428, 3
-        int mUnk42C;               // +0x42C
-        bool mUnk430;              // +0x430
-        bool mUnk431;              // +0x431
+        atn::Vector3 mRotation;    // +0x3E0
+        atn::Vector3 mDirection;   // +0x3EC
+        atn::Vector3 mUnk3F8;      // +0x3F8, position before the last step
+        atn::Sphere mArea;         // +0x404, it stays in here
+        float mSpeed;              // +0x414
+        int mUnk418;               // +0x418, number of the frame
+        int mTimer;                // +0x41C, frames until it does something else
+        int mTurn;                 // +0x420, 1: to the right
+        int mState;                // +0x424, STATE_ value
+        int mTryNum;               // +0x428, how often it is placed again when it is too near to another one, 3
+        int mUnk42C;               // +0x42C, frames that a character was near
+        bool mUnk430;              // +0x430, is the motion started
+        bool mUnk431;              // +0x431, is it placed
         unsigned char mUnk432[2];  // +0x432, unknown
     };
 
@@ -52,22 +70,35 @@ public:
 
     static ChickenManager* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8040D1D0
 
+    // Inlined in fn_8040C058, fn_8040C610 and Query: the first chicken near the position. The names are descriptive.
+    Unit* FindNear(const Unit* unit);
+
+    void Reset() {  // inlined in LoopExecute, the name is descriptive
+        for (int i = 0; i < mUnitNum; i++) {
+            mUnits[i].fn_8040BC38();
+        }
+    }
+
 private:
-    bool mUnkF4;                     // +0xF4
+    // Values of mState2, the names are descriptive.
+    enum { STATE_ACTIVE = 0, STATE_FAR = 1, STATE_RESET = 2 };
+
+    void PlaySE(const char* name);  // inlined in LoopExecute, the name is descriptive
+
+    bool mUnkF4;                     // +0xF4, are the models requested
     char mModelName[256];            // +0xF5
     char mMotionName[4][256];        // +0x1F5
     int mMotionNo[4];                // +0x5F8
     atn::SimpleArray<Unit> mUnits;   // +0x608
-    int mUnk610;                     // +0x610
-    unsigned char mUnk614[0xc];      // +0x614, unknown
-    atn::Vector3 mUnk620;            // +0x620
-    float mUnk62C;                   // +0x62C
+    int mUnitNum;                    // +0x610
+    atn::Vector3 mUnk614;            // +0x614, position of the unit that FindNear looks at
+    atn::Sphere mArea;               // +0x620
     const gs::GimmickPoint* mPoint;  // +0x630
-    int mUnk634;                     // +0x634
-    atn::SoundHandle mUnk638;        // +0x638
-    float mUnk63C;                   // +0x63C
-    int mUnk640;                     // +0x640
-    int mUnk644;                     // +0x644
+    int mState2;                     // +0x634, STATE_ value
+    atn::SoundHandle mSound;         // +0x638
+    float mSoundDistance;            // +0x63C
+    int mUnk640;                     // +0x640, does the sound of the running chickens play
+    int mUnk644;                     // +0x644, frames until it stops
 };
 
 }  // namespace gmk

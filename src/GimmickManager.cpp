@@ -1,10 +1,7 @@
 #include "GimmickManager.h"
 #include "GimmickCommon.h"
+#include "gmk/DropItem.h"
 #include "gmk/SavePoint.h"
-
-extern "C" {
-GimmickCommon* fn_804093B4(GimmickManager* parent, int id, int flag);
-}
 
 GimmickManager::~GimmickManager() {
     GimmickManager::instance_ = 0;
@@ -28,7 +25,7 @@ bool GimmickManager::Query() {
                 mHead->fn_803ED8F4(task80);
             }
         }
-        mUnk84 = fn_804093B4(this, 18000, -1);
+        mUnk84 = gmk::DropItem::SetTask(this, 18000, -1);
         mUnk84->SetTaskPause(1);
         GimmickCommon* task84 = mUnk84;
         if (mHead != 0) {

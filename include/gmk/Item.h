@@ -14,7 +14,7 @@ public:
     Item(atn::Task* parent, const gs::GimmickPoint* point)
         : GimmickCommon(parent, point->mGimmickId, point->mNo), mDropItem(0), mPoint(point), mTimer(0) {
         mState = 0;
-        mDropItem = fn_804093B4(this, 18000, mNo + 8000);
+        mDropItem = DropItem::SetTask(this, 18000, mNo + 8000);
         mDropItem->SetTaskPause(1);
         mDropItem->SetPosition(mPoint->mPosition);
         mDropItem->mRotation = atn::Vector3(0.0f, mPoint->mRotationY, 0.0f);

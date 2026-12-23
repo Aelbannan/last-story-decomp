@@ -92,6 +92,7 @@ public:
     Matrix3x4& fn_801495E8(const Matrix3x4& other);  // 0x801495E8: other * this
     void fn_801496A8(float x, float y, float z);     // 0x801496A8: turns it around x, y and z
     void fn_80144ED4(float angle);  // 0x80144ED4: turns it around the z axis
+    void RotateX(float angle);      // inlined in 0x803FEF78, the name is descriptive
     void Rotate(const Vector3& rotation);
     void RotateYXZ(const Vector3& rotation);
     void fn_8010F67C(const Vector3& translation);  // 0x8010F67C: translation from the right

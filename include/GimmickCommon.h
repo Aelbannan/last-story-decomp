@@ -105,11 +105,13 @@ public:
     void MakeNameKey(char* buf);                          // 0x803EC758
     void Update(atn::Model& model, int calcMatrix);       // 0x803ED0D4, writes the gimmick transform to the model
     void fn_803EC7A0(atn::Model* model, atn::CsvTab* csv);  // reads the model attribute columns
+    void fn_803ECBD4(atn::ModelBase* model, int calcMatrix);  // the same as Update for a model without motions
+    void fn_803ED610(atn::ModelBase* model);              // the same as 0x803ED774 for a model without motions
     void fn_803ED5D0(atn::Model* model);                  // advances the motion and its motion commands
     void fn_803ED774(atn::Model* model);                  // draws the model if visible
     void fn_803ED8F4(GimmickCommon* gimmick);             // unlinks gimmick from the list that starts here
     void fn_803EDB0C(const atn::Texture* lightMap, const atn::Locator* locator);  // 0x803EDB0C
-    void fn_803EDB18(atn::Model* model);
+    void fn_803EDB18(atn::ModelBase* model);
     void fn_803EDCF4();                                   // prints the debug name at the gimmick position
 
     int mId;                          // +0x48

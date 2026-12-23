@@ -780,7 +780,7 @@ void PopupTask::fn_8054D798(int type, const wchar_t* text, const atn::Vector3& p
         }
         }
         if (attacker != 0 && combo > 1 && !const_cast<CharaTask*>(attacker)->fn_8017A450()) {
-            param.mUnk94 = fn_8054E52C(target);
+            param.mUnk94 = fn_8054E52C(target, combo);
             if (param.mUnk94 != 0) {
                 param.mUnk84 = combo;
                 param.mUnk04 = param.mUnk94->mTask->GetLastFrame();
@@ -890,7 +890,7 @@ void PopupTask::fn_8054E100(Unk50& param) {
 void PopupTask::fn_8054E520() { mUnk4C.clear(); }
 
 // 0x8054E52C
-PopupTask::Layout* PopupTask::fn_8054E52C(const CharaTask* target) {
+PopupTask::Layout* PopupTask::fn_8054E52C(const CharaTask* target, int combo) {
     for (unsigned int i = 0; i < mUnk4C.size(); i++) {
         if (mUnk4C[i].mUnk94 == &mCombo && mUnk4C[i].mUnk8C == target) {
             mUnk4C[i].mUnk94 = 0;

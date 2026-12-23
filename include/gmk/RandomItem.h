@@ -3,49 +3,41 @@
 #define GMK_RANDOMITEM_H
 
 #include "GimmickCommon.h"
+#include "atn/ColliUtil.h"
 #include "atn/EfpFile.h"
+#include "atn/MatrixUtil.h"
 #include "atn/SimpleVector.h"
+#include "atn/static_vector.h"
 #include "gmk/Unk8044D710.h"
-
-class CharaTask;
+#include "gs/ScenePoint.h"
 
 namespace gmk {
 
 // sizeof 0x268 (allocation in 0x80432CF0). Vtable 0x8078EE40.
 class RandomItem : public GimmickCommon {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
+    // Reached only through a pointer or stored in a list; the real type is unknown.
     struct Unk12C;
 
-    // sizeof 0x1C. Constructor 0x804345E0.
+    // Box on the ground, a line LOC of the file, sizeof 0x1C. Constructor 0x804345E0.
     struct Unk08 {
-        Unk08();
-
-        int mUnk00;  // +0x00
-        int mUnk04;  // +0x04
-        int mUnk08;  // +0x08
-        int mUnk0C;  // +0x0C
-        int mUnk10;  // +0x10
-        int mUnk14;  // +0x14
-        int mUnk18;  // +0x18
+        atn::Vector3 mPosition;  // +0x00, middle of the bottom
+        float mRotation;         // +0x0C, radians
+        atn::Vector3 mHalfSize;  // +0x10
     };
 
-    // sizeof 0x830. Constructor 0x804345C8, destructor 0x80432E50.
+    // Area in which items appear, a line ITEM of the file, sizeof 0x830. Constructor 0x804345C8, destructor 0x80432E50.
     struct Unk138 {
-        Unk138();
-        ~Unk138();
-
-        int mUnk00;                       // +0x00
-        int mUnk04;                       // +0x04
-        atn::SimpleVector<Unk08> mUnk08;  // +0x08
-        int mUnk14;                       // +0x14
-        unsigned char mUnk18[0x800];      // +0x18, unknown
-        float mUnk818;                    // +0x818
-        int mUnk81C;                      // +0x81C
-        int mUnk820;                      // +0x820
-        int mUnk824;                      // +0x824
-        int mUnk828;                      // +0x828
-        int mUnk82C;                      // +0x82C
+        int mUnk00;                                             // +0x00, number that the lines LOC name
+        int mUnk04;                                             // +0x04, type of the RandomItemTable
+        atn::SimpleVector<Unk08> mUnk08;                        // +0x08, its boxes
+        atn::static_vector<const gs::MovePoint*, 512> mUnk14;  // +0x14, the points of the scene that are in it
+        float mUnk818;                                          // +0x818, greatest distance of the item from the player
+        int mUnk81C;                                            // +0x81C, frames until the item appears
+        int mUnk820;                                            // +0x820, greatest number of frames added by chance
+        int mUnk824;                                            // +0x824, frames in which it can be seen
+        int mUnk828;                                            // +0x828, frames in which it can be taken
+        int mUnk82C;                                            // +0x82C, less frames for each item that was taken
     };
 
     RandomItem(atn::Task* parent, int id, int no);  // 0x80432D74
@@ -61,27 +53,34 @@ public:
 
     static RandomItem* SetTask(atn::Task* parent, int id, int no);  // 0x80432CF0
 
+    int fn_80435CBC() const;  // 0x80435CBC: is there an item that the player has not seen yet
+
 private:
-    atn::EfpFile mUnkF4;                // +0xF4
-    atn::EfpFile mUnk100;               // +0x100
-    atn::EfpFile mUnk10C;               // +0x10C
-    int mUnk118;                        // +0x118
-    int mUnk11C;                        // +0x11C
-    float mUnk120;                      // +0x120
-    int mUnk124;                        // +0x124
-    int mUnk128;                        // +0x128
+    void fn_8043465C();           // 0x8043465C: looks for the area that the player is in
+    void fn_804348C4();           // 0x804348C4: one frame of the item
+    void fn_80435684(int state);  // 0x80435684: sets mUnk11C
+    int fn_80435908();            // 0x80435908: chooses the point of the item, 0 if there is none
+
+    atn::EfpFile mUnkF4;                // +0xF4, EFP
+    atn::EfpFile mUnk100;               // +0x100, EFP_ITEM
+    atn::EfpFile mUnk10C;               // +0x10C, EFP_GET
+    int mUnk118;                        // +0x118, mode of the camera in the last frame
+    int mUnk11C;                        // +0x11C, 0: none, 1: waits, 2: not seen yet, 3: can be taken, 4: over
+    float mUnk120;                      // +0x120, 10, radius of the item
+    int mUnk124;                        // +0x124, number of the first of four texts of the scene
+    int mUnk128;                        // +0x128, draws the areas and the item
     atn::SimpleVector<Unk12C> mUnk12C;  // +0x12C
     atn::SimpleVector<Unk138> mUnk138;  // +0x138
-    CharaTask* mUnk144;                 // +0x144
-    int mUnk148;                        // +0x148
-    int mUnk14C;                        // +0x14C
-    int mUnk150;                        // +0x150
-    atn::Vector3 mUnk154;               // +0x154
-    int mUnk160;                        // +0x160
-    int mUnk164;                        // +0x164, 5
-    int mUnk168;                        // +0x168
+    Unk138* mUnk144;                    // +0x144, the area that the player is in
+    int mUnk148;                        // +0x148, frames left of mUnk81C
+    int mUnk14C;                        // +0x14C, frames left of mUnk824
+    int mUnk150;                        // +0x150, frames left of mUnk828
+    atn::Vector3 mUnk154;               // +0x154, position of the item
+    int mUnk160;                        // +0x160, items that were taken one after the other
+    int mUnk164;                        // +0x164, 5, the most of them
+    int mUnk168;                        // +0x168, is there an item at mUnk154
     Unk8044D710 mUnk16C;                // +0x16C
-    int mUnk260;                        // +0x260
+    int mUnk260;                        // +0x260, the item of mUnk16C is still to be given
     unsigned char mUnk264[4];           // +0x264, unknown
 };
 

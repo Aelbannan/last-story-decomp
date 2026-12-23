@@ -3,62 +3,69 @@
 #define GMK_WAITOBJECT_H
 
 #include "GimmickCommon.h"
+#include "atn/ColliObject.h"
+#include "atn/ColliSphere.h"
 #include "atn/EfpFile.h"
+#include "atn/static_vector.h"
+#include "boost/scoped_ptr.hpp"
 #include "gs/GimmickPoint.h"
 
 #include <string.h>
 
-namespace atn {
-class ColliBase;
-class ColliObject;
-}  // namespace atn
+template <typename T>
+class CharaManager;
 
 namespace gmk {
 
 // sizeof 0x818 (allocation in 0x80418EAC). Vtable 0x8078DC88.
 class WaitObject : public GimmickCommon {
 public:
-    // sizeof 0x28.
+    // What the object does in one state, "STATE" of the CSV file. sizeof 0x28.
     struct Unk51C {
-        Unk51C()
-            : mUnk00(0),
-              mUnk04(0.0f),
-              mUnk08(1),
-              mUnk09(1),
-              mUnk0C(0.0f),
-              mUnk10(0),
-              mColli(0),
-              mUnk18(0.0f, 0.0f, 0.0f),
-              mUnk24(0.0f) {}
-
-        int mUnk00;              // +0x00
-        float mUnk04;            // +0x04
-        unsigned char mUnk08;    // +0x08, 1
-        unsigned char mUnk09;    // +0x09, 1
-        float mUnk0C;            // +0x0C
-        int mUnk10;              // +0x10
-        atn::ColliBase* mColli;  // +0x14, owned
-        atn::Vector3 mUnk18;     // +0x18
-        float mUnk24;            // +0x24
-    };
-
-    // sizeof 0x1C.
-    struct Unk638 {
-        // sizeof 0x14. The constructor clears it with one memset.
-        struct Values {
-            float mUnk00;  // +0x00
-            float mUnk04;  // +0x04
-            float mUnk08;  // +0x08
-            int mUnk0C;    // +0x0C
-            int mUnk10;    // +0x10
+        // Bits of mFlags, from the column names.
+        enum {
+            FLAG_COLLI = 0x1,
+            FLAG_DRAWOFF = 0x2,
+            FLAG_NOMOTION = 0x4,
+            FLAG_TRANS = 0x8,
+            FLAG_TRANSINV = 0x10,
+            FLAG_PLAYERONLY = 0x20,
+            FLAG_ATTENTION = 0x40
         };
 
-        Unk638() : mState(0), mUnk01(0), mType(0) { memset(&mValues, 0, sizeof(mValues)); }
+        Unk51C()
+            : mMotionNo(0),
+              mFrame(0.0f),
+              mLoop(1),
+              mForce(1),
+              mSpeedFrame(0.0f),
+              mFlags(0),
+              mColli(0),
+              mMove(0.0f, 0.0f, 0.0f),
+              mMoveTime(0.0f) {}
 
-        char mState;     // +0x00, state the row belongs to
-        char mUnk01;     // +0x01
-        int mType;       // +0x04, 4: Slot22 is true, 5: Slot18 gives the collision
-        Values mValues;  // +0x08
+        int mMotionNo;             // +0x00
+        float mFrame;              // +0x04
+        bool mLoop;                // +0x08
+        bool mForce;               // +0x09
+        float mSpeedFrame;         // +0x0C, frame at which the motion starts
+        unsigned int mFlags;       // +0x10, FLAG_ bits
+        atn::ColliSphere* mColli;  // +0x14, owned
+        atn::Vector3 mMove;        // +0x18, the object moves by this
+        float mMoveTime;           // +0x24, frames
+    };
+
+    // Condition for the change to another state, "TRIGGER" of the CSV file. sizeof 0x1C.
+    struct Unk638 {
+        // Values of mType, the names are descriptive.
+        enum { TYPE_TIME = 1, TYPE_NEAR = 2, TYPE_NEAR_2 = 3, TYPE_TOUCH = 4, TYPE_DAMAGE = 5, TYPE_FAR = 6 };
+
+        Unk638() : mState(0), mNextState(0), mType(0) { memset(mValues, 0, sizeof(mValues)); }
+
+        char mState;       // +0x00, state the row belongs to
+        char mNextState;   // +0x01, state that it starts
+        int mType;         // +0x04, TYPE_ value
+        float mValues[5];  // +0x08, the meaning depends on the type
     };
 
     WaitObject(atn::Task* parent, int id, int no);  // 0x80419010
@@ -87,19 +94,27 @@ public:
 
     // Inlined at 0x80176070, the names are descriptive.
     bool IsStateIndex(int state) const { return 0 <= state && state < 7; }
-    int fn_80176070() const { return IsStateIndex(mState) ? (mUnk51C[mState].mUnk10 >> 6) & 1 : 0; }
+    int fn_80176070() const { return IsStateIndex(mState) ? (mUnk51C[mState].mFlags >> 6) & 1 : 0; }
 
 private:
-    atn::Model mModel;               // +0xF4
-    atn::ColliObject* mColli;        // +0x4C4, owned
-    atn::EfpFile mUnk4C8[7];         // +0x4C8
-    Unk51C mUnk51C[7];               // +0x51C
-    unsigned int mUnk634;                     // +0x634, number of elements used in mUnk638
-    Unk638 mUnk638[16];              // +0x638
-    int mUnk7F8;                     // +0x7F8
-    atn::Vector3 mUnk7FC;            // +0x7FC
-    atn::Vector3 mUnk808;            // +0x808
-    const gs::GimmickPoint* mPoint;  // +0x814, only set by the SetTask that takes a point
+    // Weak, one instance for each of the three managers: 0x8041B28C, 0x8041B4D8 and 0x8041B724. Is a character in front
+    // of the object and near it?
+    template <typename T>
+    bool fn_8041B28C(CharaManager<T>* manager, const Unk638& row) const;
+
+    // Moves the collision to the model. Inlined in Slot8 and LoopExecute; the name is descriptive.
+    void UpdateCollision();
+    int fn_8041AAC0();  // number of the row whose condition is true, -1 if there is none
+
+    atn::Model mModel;                             // +0xF4
+    boost::scoped_ptr<atn::ColliObject> mColli;    // +0x4C4
+    atn::EfpFile mUnk4C8[7];                       // +0x4C8, one per state
+    Unk51C mUnk51C[7];                             // +0x51C, one per state
+    atn::static_vector<Unk638, 16> mUnk634;        // +0x634
+    int mUnk7F8;                                   // +0x7F8, frames since the start of the state
+    atn::Vector3 mUnk7FC;                          // +0x7FC, position at the start
+    atn::Vector3 mUnk808;                          // +0x808, rotation at the start
+    const gs::GimmickPoint* mPoint;                // +0x814, only set by the SetTask that takes a point
 };
 
 }  // namespace gmk

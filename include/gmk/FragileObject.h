@@ -15,13 +15,35 @@ namespace gmk {
 // sizeof 0xAC8 (allocation in 0x803F1BB4). Vtable 0x8078CB98.
 class FragileObject : public GimmickCommon {
 public:
-    // sizeof 0x10.
-    struct UnkA84 {
-        atn::Model* mModel;  // +0x00, one of the two models below, "LIGHTMAP_BLEND" of the CSV file
-        int mUnk04;          // +0x04, is it active
-        int mUnk08;          // +0x08
-        int mUnk0C;          // +0x0C
+    // Fades the light map of a model in or out, "LIGHTMAP_BLEND" of the CSV file. sizeof 0x10. The names are
+    // descriptive.
+    struct LightMapBlend {
+        LightMapBlend() : mModel(0), mIsActive(0), mDuration(0), mTimer(0) {}
+
+        void Set(atn::Model* model, int duration) {
+            mModel = model;
+            mDuration = duration;
+        }
+        void Update();
+
+        atn::Model* mModel;  // +0x00
+        int mIsActive;       // +0x04
+        int mDuration;       // +0x08, frames
+        int mTimer;          // +0x0C
     };
+
+    // "TARGET_COLLISION" of the CSV file, cleared as a whole by the constructor. sizeof 0x28. The name is descriptive.
+    struct TargetParam {
+        atn::Vector3 mOffset;      // +0x00, debug label "offset"
+        unsigned char mUnk0C[0xc];  // +0x0C, unknown
+        float mSize;               // +0x18, debug label "size"
+        int mHP;                   // +0x1C, debug label "HP"
+        int mValidDamage;          // +0x20, debug label "ValidDamage"
+        int mIsNoneActive;         // +0x24, "NONE_ACTIVE" of the CSV file
+    };
+
+    // Bits of mFlags.
+    enum { FLAG_NO_AUTO_CRUSH = 1, FLAG_AUTO_DRAW_OFF = 2, FLAG_LOOP_CRUSH = 4 };
 
     FragileObject(atn::Task* parent, int id, int no);  // 0x803F1C38
     virtual ~FragileObject();
@@ -47,38 +69,40 @@ public:
 
 private:
     // Inlined in GetCurrentModel; the name is descriptive.
-    bool IsBroken() const { return mState >= 4 && mState <= 6; }
+    bool IsBroken(int state) const { return 4 <= state && state <= 6; }
+    // Moves the collisions to the model. Inlined in Slot8 and LoopExecute; the name is descriptive.
+    void UpdateCollision();
+    // Change the materials and nodes for the current frame. Each is inlined twice in LoopExecute; the names are
+    // descriptive.
+    void UpdateGlow();
+    void UpdateAnime();
 
     atn::ColliObject mUnkF4;                // +0xF4
     atn::ColliObject mUnk17C;               // +0x17C
-    float mUnk204;                          // +0x204
-    float mUnk208;                          // +0x208
-    int mUnk20C;                            // +0x20C
-    int mUnk210;                            // +0x210
-    atn::ColliSphere mUnk214;               // +0x214
-    atn::Vector3 mOffset;                   // +0x260, debug label "offset"
-    unsigned char mUnk26C[0xc];             // +0x26C, unknown
-    float mSize;                            // +0x278, debug label "size"
-    int mHP;                                // +0x27C, debug label "HP"
-    int mValidDamage;                       // +0x280, debug label "ValidDamage"
-    int mUnk284;                            // +0x284
-    int mUnk288;                            // +0x288
-    atn::Model mUnk28C;                     // +0x28C, "MODEL_BEFORE" of the CSV file
-    atn::Model mUnk65C;                     // +0x65C, "MODEL_AFTER"
-    atn::EfpFile mUnkA2C;                   // +0xA2C
-    atn::EfpFile mUnkA38;                   // +0xA38
-    atn::EfpFile mUnkA44;                   // +0xA44
-    int mUnkA50;                            // +0xA50, skill number
-    float mUnkA54;                          // +0xA54, 0.01
-    int mUnkA58;                            // +0xA58
-    int mUnkA5C;                            // +0xA5C
-    int mUnkA60;                            // +0xA60
-    float mUnkA64;                          // +0xA64
-    unsigned int mUnkA68;                   // +0xA68
+    float mUnk204;                          // +0x204, frame from which mUnkF4 is off
+    float mUnk208;                          // +0x208, frame from which mUnk17C is on
+    int mUnk20C;                            // +0x20C, does the CSV file have mUnkF4
+    int mUnk210;                            // +0x210, does the CSV file have mUnk17C
+    atn::ColliSphere mUnk214;               // +0x214, what the characters aim at
+    TargetParam mTarget;                    // +0x260
+    int mUnk288;                            // +0x288, does the CSV file have mTarget
+    atn::Model mUnk28C;                     // +0x28C, "MODEL_AFTER" of the CSV file
+    atn::Model mUnk65C;                     // +0x65C, "MODEL_BEFORE"
+    atn::EfpFile mUnkA2C;                   // +0xA2C, "EFP"
+    atn::EfpFile mUnkA38;                   // +0xA38, "EFP_BEFORE"
+    atn::EfpFile mUnkA44;                   // +0xA44, "EFP_WAIT"
+    int mUnkA50;                            // +0xA50, skill number of the explosion, "EXPLODE_PARAM"
+    float mUnkA54;                          // +0xA54, 0.01, its radius
+    int mUnkA58;                            // +0xA58, "ELZA": the first player causes it
+    int mUnkA5C;                            // +0xA5C, frames of state 3, "CRUSH_PARAM"
+    int mUnkA60;                            // +0xA60, counter
+    float mUnkA64;                          // +0xA64, frames until the broken model disappears
+    unsigned int mFlags;                    // +0xA68, FLAG_ bits
     atn::SimpleArray<Unk803F3334> mUnkA6C;  // +0xA6C, "MATALPHA"
     atn::SimpleArray<Unk803F3360> mUnkA74;  // +0xA74, "NODEVIS"
     atn::SimpleArray<Unk803F3374> mUnkA7C;  // +0xA7C, "MATGLOW"
-    UnkA84 mUnkA84[2];                      // +0xA84
+    LightMapBlend mUnkA84;                  // +0xA84, of mUnk28C
+    LightMapBlend mUnkA94;                  // +0xA94, of mUnk65C
     atn::static_string<32, char> mUnkAA4;   // +0xAA4, "BOUND_CENTER_NODE"
     unsigned char mUnkAC4[4];               // +0xAC4, unknown
 };

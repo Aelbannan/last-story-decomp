@@ -273,7 +273,7 @@ void WindyItem::LoopExecute() {
             if (lbl_8087F8A8 != 0) {
                 PopupTask::Unk50 param;
                 param.mUnk10 = 9;
-                param.mUnk94 = lbl_8087F8A8->fn_8054E52C(player);
+                param.mUnk94 = lbl_8087F8A8->fn_8054E52C(player, mUnkEE4);
                 if (mUnkEE4 >= 5) {
                     param.mUnk84 = 100;
                 }

@@ -35,6 +35,7 @@ public:
     unsigned int GetFlags() const { return mFlags; }
     Task* GetRoot() const { return mRoot; }  // inlined in 0x801F64D0, name descriptive
     Task* GetNextSibling() const { return mNextSibling; }  // inlined in 0x80499CCC, name descriptive
+    Task* GetParent() const { return mParent; }  // inlined in 0x80424AD4, name descriptive
 
 protected:
     Task* mFirstChild;   // +0x18

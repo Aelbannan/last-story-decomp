@@ -7,6 +7,10 @@
 #include "atn/SimpleArray.h"
 #include "atn/SoundHandle.h"
 
+namespace atn {
+class MindowsFolder;
+}  // namespace atn
+
 // Effects and sounds that a gimmick plays at given motion frames. sizeof 0x34.
 // Constructor 0x803EF608, destructor 0x803EF64C; the element types of the arrays follow the destructor.
 class GimmickMotionCommand {
@@ -16,6 +20,8 @@ public:
 
     GimmickMotionCommand();
     ~GimmickMotionCommand();
+
+    void fn_803F11F8(atn::MindowsFolder* folder);   // 0x803F11F8, adds debug-menu entries
 
     atn::SimpleArray<MotcmdData> mCommands;         // +0x00
     atn::SimpleArray<atn::EffFile> mEffs;           // +0x08

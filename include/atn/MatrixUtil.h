@@ -197,6 +197,10 @@ inline Matrix3x4& Matrix3x4::operator*=(const Matrix3x4& other) {
     return *this;
 }
 
+inline void Matrix3x4::RotateX(float angle) {
+    *this = *this * RotMatrix('x', angle);
+}
+
 inline void Matrix3x4::fn_80144ED4(float angle) {
     *this = *this * RotMatrix('z', angle);
 }

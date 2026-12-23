@@ -44,6 +44,8 @@ public:
     int GetMapId() const { return mId; }  // 0x803EFDA4
     int GetMapSubId() const { return mSubId; }
 
+    void SetBox(const atn::AABB& box) { mBox = box; }  // inlined in 0x80424254, name descriptive
+
     // Area that is in use: during a change the current one, else the one of the debug menu. Descriptive name.
     MapPartsArea* GetCurrentArea() const {
         if (mCurrentArea != 0 && mAreaIndex != mUnk10C) {

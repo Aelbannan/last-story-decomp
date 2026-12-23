@@ -47,6 +47,7 @@
 #include "db/CharaParam.h"
 #include "db/MapTable.h"
 #include "db/TreasureBoxParam.h"
+#include "gmk/RandomItem.h"
 #include "std/basic_string.h"
 #include "std/vector.h"
 
@@ -83,7 +84,6 @@ int fn_803CE160(int type, int id, int subId);
 void fn_803EC374(atn::Task* parent, const gs::GimmickPoint* point);
 void fn_80043A24(ArenaTask* arena);
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
-int fn_80435CBC(GimmickCommon* gimmick);
 int fn_8043A530(GimmickCommon* gimmick);
 const db::TreasureBoxParam* fn_8021ECD0(int no);
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b, int c);
@@ -2468,7 +2468,7 @@ int GameScene::fn_803CC77C() {
     if (GimmickManager::instance_ != 0) {
         GimmickCommon* gimmick = fn_803EEE10(GimmickManager::instance_, 61000, 1);
         if (gimmick != 0) {
-            result += fn_80435CBC(gimmick);
+            result += static_cast<gmk::RandomItem*>(gimmick)->fn_80435CBC();
         }
         gimmick = fn_803EEE10(GimmickManager::instance_, 64000, 1);
         if (gimmick != 0) {
