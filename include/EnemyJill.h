@@ -117,8 +117,8 @@ public:
     int mDebugDisp;                           // +0x1654, debug label "DebugDisp"
     int mDebugLog;                            // +0x1658, debug label "DebugLog"
     int mAttackTest;                          // +0x165C, debug label "AttackTest"
-    atn::ColorMatrixParam mUnk1660[4];        // +0x1660, "ColMat"
-    atn::ColorMatrixParam* mUnk17A0;          // +0x17A0, 0x8032E380
+    atn::RenderConfig::ColorMatrix mUnk1660[4];        // +0x1660, "ColMat"
+    atn::RenderConfig::ColorMatrix* mUnk17A0;          // +0x17A0, 0x8032E380
     atn::EfpFile mUnk17A4;                    // +0x17A4, constructed at 0x8032E074
     atn::EffFile mUnk17B0;                    // +0x17B0, constructed at 0x8032E07C
     int mUnk17BC;                             // +0x17BC, hits taken since the last move away

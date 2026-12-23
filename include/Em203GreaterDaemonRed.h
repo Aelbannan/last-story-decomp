@@ -119,13 +119,13 @@ public:
     int mUnk1528;                    // +0x1528, id of the hover point reached last
     float mUnk152C;                  // +0x152C, 0 to 1 on the way to the hover point
     atn::Vector3 mUnk1530;           // +0x1530, distance to move
-    const GameScene::Unk98* mUnk153C;  // +0x153C, hover point nearest to the enemy
-    const GameScene::Unk98* mUnk1540;  // +0x1540, hover point to fly to
+    const gs::MovePoint* mUnk153C;  // +0x153C, hover point nearest to the enemy
+    const gs::MovePoint* mUnk1540;  // +0x1540, hover point to fly to
     float mUnk1544;                  // +0x1544, rotation at the start of a turn
     float mUnk1548;                  // +0x1548, rotation at the end of a turn
     atn::Vector3 mUnk154C;           // +0x154C, position at the start of a flight
     atn::Vector3 mCenterPoint;       // +0x1558
-    std::vector<const GameScene::Point*> mHighInsideHoverPoint;  // +0x1564
+    std::vector<const gs::WarpPoint*> mHighInsideHoverPoint;  // +0x1564
     std::vector<int> mHoverDirection;  // +0x1570
     int mUnk157C;                    // +0x157C, 0x802937F8
     int mUnk1580;                    // +0x1580, frames of the breath

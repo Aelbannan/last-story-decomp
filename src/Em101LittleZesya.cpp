@@ -255,7 +255,7 @@ void Em101LittleZesya::fn_8025CFF4() {
                     if (id <= 0) {
                         break;
                     }
-                    const GameScene::Point* point = scene->FindPoint(id);
+                    const gs::WarpPoint* point = scene->FindPoint(id);
                     if (point != 0) {
                         mHighJumpAttackPoint.push_back(point->mPosition);
                     }

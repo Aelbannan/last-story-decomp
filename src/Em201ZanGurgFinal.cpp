@@ -193,7 +193,7 @@ bool Em201ZanGurgFinal::Query() {
 
 void Em201ZanGurgFinal::fn_8026580C() {
     if (GameTask::instance_ != 0) {
-        const GameScene::Point* point = GameTask::GetInstance()->FindPoint(0x262);
+        const gs::WarpPoint* point = GameTask::GetInstance()->FindPoint(0x262);
         if (point != 0) {
             mUnk14F4 = point->mPosition;
         }
@@ -204,7 +204,7 @@ void Em201ZanGurgFinal::fn_8026580C() {
         if (cell[0] != ';' && cell[0] != '\0') {
             if (strcmp(cell, "CenterPoint") == 0) {
                 if (GameTask::instance_ != 0) {
-                    const GameScene::Point* point = GameTask::GetInstance()->FindPoint(atoi(csv.GetNextCell()));
+                    const gs::WarpPoint* point = GameTask::GetInstance()->FindPoint(atoi(csv.GetNextCell()));
                     if (point != 0) {
                         mUnk14F4 = point->mPosition;
                     }

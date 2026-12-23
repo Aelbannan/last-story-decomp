@@ -12,7 +12,7 @@ enum StateType {
     STATE_TYPE_MAX = 0x7FFFFFFF
 };
 
-// Sizeof 0x8E8. No member is known yet.
+// Sizeof 0x8E8. Only the members used so far are listed.
 class GraphicsDevice {
 public:
     void SetRenderState(StateType type, int value);  // 0x80076760
@@ -22,6 +22,10 @@ public:
     void fn_800763FC(_GXTexObj* texture, int map);   // 0x800763FC
 
     static GraphicsDevice* instance_;  // 0x8087EEE0
+
+    unsigned char mUnk00[0x3C];  // +0x00: unknown
+    int mWidth;                  // +0x3C: size of the frame buffer (0x8049D974)
+    int mHeight;                 // +0x40
 };
 
 }  // namespace atn

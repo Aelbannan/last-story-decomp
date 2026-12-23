@@ -263,7 +263,7 @@ void ChaserNpc::fn_80181A64() {
     float bestAngle = 0.0f;
     while (index == -1) {
         int id = mPoints[i];
-        const GameScene::Point* point = scene->FindPoint(id);
+        const gs::WarpPoint* point = scene->FindPoint(id);
         int target = scene->fn_803C1560(point->mPosition, fn_80179D44(), 0, 0, -1.0f, 1);
         bool found = true;
         count++;

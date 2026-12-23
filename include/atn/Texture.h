@@ -17,6 +17,7 @@ public:
     void LoadRequest(const char* name);  // 0x800D5908
     int IsLoading();                // 0x800D59B8: builds the texture object once the file is there
     int CreateResolveTexture();     // 0x800D5A3C: allocates a buffer of the screen size, returns 1
+    void fn_800D5B58(int width, int height, int format, int arg3, const char* name);  // 0x800D5B58: allocates a buffer
 
     // Frees the file and the buffer; the destructor has the same code. The name is unknown.
     void fn_800D58A4();             // 0x800D58A4

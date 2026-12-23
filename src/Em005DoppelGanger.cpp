@@ -195,12 +195,12 @@ bool Em005DoppelGanger::Query() {
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "JumpPoint") == 0) {
-                    const GameScene::Point* point = scene->FindPoint(atn::atoi(csv.GetNextCell()));
+                    const gs::WarpPoint* point = scene->FindPoint(atn::atoi(csv.GetNextCell()));
                     if (point != 0) {
                         mUnk1528 = point;
                     }
                 } else if (strcmp(cell, "WarpPoint") == 0) {
-                    const GameScene::Point* point = scene->FindPoint(atn::atoi(csv.GetNextCell()));
+                    const gs::WarpPoint* point = scene->FindPoint(atn::atoi(csv.GetNextCell()));
                     if (point != 0) {
                         mUnk152C = point;
                     }

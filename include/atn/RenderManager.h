@@ -14,6 +14,7 @@ class MapManager;
 namespace atn {
 
 class IRender;
+class IRenderLayer;
 class Scene;
 
 // Sizeof 0x54968 (allocated at 0x800BC798). Also the argument of IRender::Render and VFunc04.
@@ -26,6 +27,7 @@ public:
 
     void SetCamera(const Camera& camera) { mCamera = camera; }  // inlined at 0x80301B58; the name is descriptive
     Scene* fn_800C16B4() const;  // 0x800C16B4: returns the main scene (lbl_8087EFB8)
+    void fn_800BDB40(Scene* scene);  // 0x800BDB40: sets mScene, null for the main scene
 
     // Out of line at 0x8008B964, for large functions. The name is descriptive.
     static RenderManager* GetInstance() { return instance_; }
@@ -35,7 +37,8 @@ public:
 
     static RenderManager* instance_;  // 0x8087EFB4
 
-    unsigned char mUnk000[0x104];  // +0x000: unknown
+    IRenderLayer* mLayers[20];     // +0x000: created by the constructor (0x800BC874)
+    unsigned char mUnk050[0xB4];   // +0x050: unknown
     // +0x104, copied member by member at 0x80301B58; the camera that is drawn. Its view matrix (+0x15C) is passed to
     // GXLoadPosMtxImm, its frustum (+0x204) is tested by 0x8004FF58.
     Camera mCamera;

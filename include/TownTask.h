@@ -2,23 +2,27 @@
 #ifndef TOWNTASK_H
 #define TOWNTASK_H
 
-#include "atn/Task.h"
+#include "MapTask.h"
 
 class MiniMapTask;
 
-// Primary vtable 0x807978D0, instance pointer 0x8087FA20 (set by the constructor 0x805B6C60,
-// cleared by the destructor). Only the members that are used so far are listed.
-class TownTask : public atn::Task {
+// Map of type 1. sizeof 0x268 (allocation in 0x8049D704), primary vtable 0x807978D0. The constructor calls that of
+// MapTask; it sets instance_ and the destructor clears it. Only the members that are used so far are listed.
+class TownTask : public MapTask {
 public:
-    virtual ~TownTask();         // 0x805B6EB0
-    virtual bool Query();        // 0x805B7220
-    virtual void LoopExecute();  // 0x805B739C
-    virtual void Draw();         // 0x805B7B24
+    TownTask(atn::Task* parent, int type, int id, int subId);  // 0x805B6C60
+    virtual ~TownTask();                                       // 0x805B6EB0
+    virtual bool Query();                                      // 0x805B7220
+    virtual void LoopExecute();                                // 0x805B739C
+    virtual void Draw();                                       // 0x805B7B24
 
-    unsigned char mUnk48[0x210];  // +0x48, unknown
+    static TownTask* instance_;  // 0x8087FA20, name from LastWorld_tools.rso
+
+    unsigned char mUnk11C[0x0C];  // +0x11C, unknown
+    int mUnk128;                  // +0x128, set by the constructor of GameScene
+    unsigned char mUnk12C[0x12C]; // +0x12C, unknown
     MiniMapTask* mMiniMap;        // +0x258, created by 0x804A7EA4
+    unsigned char mUnk25C[0x0C];  // +0x25C, unknown
 };
-
-extern TownTask* lbl_8087FA20;  // the original name is unknown
 
 #endif  // TOWNTASK_H

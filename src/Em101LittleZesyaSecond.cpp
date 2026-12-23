@@ -148,7 +148,7 @@ void Em101LittleZesyaSecond::fn_80260324() {
                 mUnk14C8 = db::GetSkill(::atoi(csv.GetNextCell()));
             } else if (strcmp(cell, "WarpCenterPoint") == 0) {
                 if (GameTask::instance_ != 0) {
-                    const GameScene::Point* point = GameTask::instance_->FindPoint(::atoi(csv.GetNextCell()));
+                    const gs::WarpPoint* point = GameTask::instance_->FindPoint(::atoi(csv.GetNextCell()));
                     if (point != 0) {
                         mUnk14FC = point->mPosition;
                     }

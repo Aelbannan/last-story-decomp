@@ -1108,7 +1108,7 @@ void Em206EggMonster::fn_802C653C() {
     }
     atn::Vector3 position;
     atn::Vector3 offset(0.0f, 80.0f, 0.0f);
-    const GameScene::Point* point = GameTask::instance_->FindPoint(sEnemyGroups[mUnk15C8].mEnemyId[0]);
+    const gs::WarpPoint* point = GameTask::instance_->FindPoint(sEnemyGroups[mUnk15C8].mEnemyId[0]);
     if (point != 0) {
         position = point->mPosition + offset;
         fn_802C6878(EnemyManager::instance_->FindByField58(sEnemyGroups[mUnk15C8].mEnemyId[0]), position);

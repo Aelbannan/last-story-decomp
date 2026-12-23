@@ -48,7 +48,7 @@ public:
 };
 
 // A colour matrix and the values stored with it, sizeof 0x50.
-typedef atn::ColorMatrixParam ColorMatrixParam;
+typedef atn::RenderConfig::ColorMatrix ColorMatrixParam;
 
 // The folder AutoLightFix of the debug menu.
 struct AutoLightFix {

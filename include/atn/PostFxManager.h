@@ -20,7 +20,6 @@ public:
     virtual void LoopExecute();
     virtual void Draw();
 
-private:
     unsigned char mPad48[0x180];
     PostFxManagerGroup mGroup1C8;
     PostFxGodRay mGodRay;
@@ -31,5 +30,7 @@ private:
 };
 
 }  // namespace atn
+
+extern atn::PostFxManager* lbl_8087EF8C;  // set by 0x800A8FF0, the original name is unknown
 
 #endif  // ATN_POSTFXMANAGER_H

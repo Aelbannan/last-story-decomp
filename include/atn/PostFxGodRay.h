@@ -2,6 +2,7 @@
 #ifndef ATN_POSTFXGODRAY_H
 #define ATN_POSTFXGODRAY_H
 
+#include "atn/Color.h"
 #include "atn/Texture.h"
 
 namespace atn {
@@ -15,8 +16,8 @@ public:
     virtual void Update();
     virtual void EmptySlot5();
 
-private:
-    char mPad00[0x34];
+    char mPad00[0x24];
+    Color mUnk28;  // +0x28: cleared for each map (0x8049ED90)
     Texture mChild38;
 };
 

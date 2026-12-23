@@ -601,7 +601,7 @@ void Em309GhoulSimple::vfunc64() {
                                                    ? EnemyManager::instance_->FindByField58(summon.mUnk00)
                                                    : 0;
                             GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
-                            const GameScene::Point* point = scene != 0 ? scene->FindPoint(summon.mUnk04) : 0;
+                            const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(summon.mUnk04) : 0;
                             if (enemy != 0 && point != 0) {
                                 atn::Vector3 position(point->mPosition);
                                 atn::Vector3 direction;

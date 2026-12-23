@@ -15,6 +15,8 @@ public:
     virtual void vfunc5();      // slot 5 0x800B6994
     virtual void vfunc6();      // slot 6 0x800B6A00
 
+    Texture& GetTexture() { return mTexture; }  // inlined in 0x8049D974, name descriptive
+
 private:
     // +0x5C, "ReflectionTexture", half the size of the frame buffer. The texture class (constructor 0x800D5738,
     // GXTexObj at its start) has no known name; FadeCapture.h has it under a placeholder name.

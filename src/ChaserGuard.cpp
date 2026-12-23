@@ -122,8 +122,8 @@ ChaserGuard::ChaserGuard(atn::Task* parent, const gs::NpcSetPoint* point)
 }
 
 ChaserGuard::~ChaserGuard() {
-    if (lbl_8087FA20 != 0) {
-        fn_804AAFCC(lbl_8087FA20->mMiniMap, this);
+    if (TownTask::instance_ != 0) {
+        fn_804AAFCC(TownTask::instance_->mMiniMap, this);
     }
 }
 
@@ -491,7 +491,7 @@ void ChaserGuard::SetState(int state) {
         }
         PlayMotion(mModel, 2, 1, 1.0f);
         mUnk1508 = 0;
-        fn_804AAD68(lbl_8087FA20->mMiniMap, this, atn::Color(1.0f, 0.0f, 0.0f, 1.0f));
+        fn_804AAD68(TownTask::instance_->mMiniMap, this, atn::Color(1.0f, 0.0f, 0.0f, 1.0f));
         break;
     }
     case 1: {

@@ -169,7 +169,7 @@ bool Em305Vampire::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const GameScene::Point* point = GameTask::instance_->mUnk10D8->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->mUnk10D8->FindPoint(id);
                         if (point != 0) {
                             mWeakenRoute.push_back(point);
                         }
@@ -410,9 +410,9 @@ void Em305Vampire::fn_802EA490() {
         atn::Vector3 direction(mPointMove.mUnk58);
         if (GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0 && mPointMove.mUnk00 > 0 &&
             mPointMove.mUnk04 > 0) {
-            const GameScene::Unk98& from = GameTask::instance_->mUnk10D8->mUnk98[mPointMove.mUnk00 - 1];
-            const GameScene::Unk98& to = GameTask::instance_->mUnk10D8->mUnk98[mPointMove.mUnk04 - 1];
-            const DoorRoute* route = FindDoorRoute(from.mUnk00, to.mUnk00);
+            const gs::MovePoint& from = GameTask::instance_->mUnk10D8->mUnk98[mPointMove.mUnk00 - 1];
+            const gs::MovePoint& to = GameTask::instance_->mUnk10D8->mUnk98[mPointMove.mUnk04 - 1];
+            const DoorRoute* route = FindDoorRoute(from.mId, to.mId);
             if (route != 0) {
                 atn::Vector3 position(to.mPosition);
                 StartDoor(position, route);

@@ -3,16 +3,19 @@
 #define MAPTASK_H
 
 #include "atn/AABB.h"
+#include "atn/AABBTree.h"
+#include "atn/Color.h"
+#include "atn/Csv.h"
 #include "atn/LH_Binary.h"
 #include "atn/LH_Xsca.h"
+#include "atn/LoadMotionSet.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/Task.h"
-#include "atn/Vector4.h"
 #include "atn/static_vector.h"
-
-class MapConfigData;
-class MapPartsArea;
-class MapPartsBase;
+#include "MapPartsArea.h"
+#include "MapPartsLocatorSet.h"
+#include "db/MapTable.h"
+#include "std/basic_string.h"
 
 // One loaded map. sizeof 0x120 (allocations in 0x8049D68C and 0x8049D704), primary vtable 0x80790740.
 // 0x8049D704 creates a TownTask instead for maps of type 1.
@@ -20,7 +23,7 @@ class MapTask : public atn::Task {
 public:
     // Allocate and construct; return 0 without a parent. The second one builds the file name from the ids.
     static MapTask* SetTask(atn::Task* parent, const char* fileName);         // 0x8049D68C
-    static atn::Task* SetTask(atn::Task* parent, int type, int id, int subId);  // 0x8049D704
+    static MapTask* SetTask(atn::Task* parent, int type, int id, int subId);  // 0x8049D704
 
     MapTask(atn::Task* parent, const char* fileName);         // 0x8049D7E4
     MapTask(atn::Task* parent, int type, int id, int subId);  // 0x8049D974
@@ -45,11 +48,43 @@ public:
     }
     bool IsAreaIndex(int index) const { return 0 <= index && index < (int)mAreas.size(); }
 
+    // Writes the name of the map, "wd%03d_%02d" for example. Named in LastWorld_tools.rso.
+    static int GetMapNameFromId(char* name, int type, int id, int subId);  // 0x8049D52C
+
     // Writes the name without the sub id: "wd%03d", "tw%02d", "dg%03d" or "mp%03d". Returns 0 for an
     // unknown type. The name of the function is descriptive.
     static int GetMapGroupName(char* name, int type, int id);  // 0x8049D5DC
 
+    // True for the maps that set RenderConfig::mUnk134.
+    static int fn_8049D2E4(int type, int id, int subId);  // 0x8049D2E4
+
+    // Reads the map file: one line for each part or setting. With a second argument that is not 0, a line replaces the
+    // part with the same name. Named in LastWorld_tools.rso.
+    void CreateParts(atn::CsvTab& csv, int update);  // 0x8049F4F4
+
+    void fn_8049E480();  // 0x8049E480: gives the parts the scenes of the current area
+    void fn_8049ED90();  // 0x8049ED90: sets the render settings back and reads the map file
+    // Loads the camera settings of a level; a negative second argument keeps the last one.
     void fn_804A04AC(int level, int a, int b, int c);
+    // Freezes the parts that hide the view from the position, or melts all of them.
+    void fn_804A0580(int show, const atn::Vector3& position);                        // 0x804A0580
+    MapPartsLocatorSet::Building* fn_804A0614(const std::string& name);               // 0x804A0614, 0 if there is none
+    MapPartsBase* fn_804A06B4(int type, const char* fileName);                        // 0x804A06B4
+    MapPartsBase* fn_804A0BCC(int type, unsigned int nameCrc);                        // 0x804A0BCC
+    void fn_804A0E18(const char* name, int visible);                                  // 0x804A0E18
+    void fn_804A0E90(unsigned int nameCrc, int visible);                              // 0x804A0E90
+    void fn_804A0EFC(MapPartsArea* area);                                             // 0x804A0EFC
+    void fn_804A0F58(int index, float blend, float speed);                            // 0x804A0F58
+    void fn_804A0F80();                                                               // 0x804A0F80: mixes two areas
+    void fn_804A1C4C();                                                               // 0x804A1C4C: from the flags
+    void fn_804A1D2C();                                                               // 0x804A1D2C: to the flags
+
+    // Listener of the debug menu entry "Enable".
+    static void fn_8049D264(atn::MindowsListener* listener, int** value);  // 0x8049D264
+
+    // Inlined in CreateParts; the names are descriptive.
+    void AddParts(MapPartsBase* part);
+    void DeleteParts(MapPartsBase* part);
 
     // Weak functions in the game, names unknown.
     int GetUnk0E0() const { return mUnk0E0; }  // 0x80339F7C
@@ -58,27 +93,27 @@ public:
     int mType;                                       // +0x048: 0 wd, 1 tw, 2 dg, 3 and 4 mp
     int mId;                                         // +0x04C
     int mSubId;                                      // +0x050
-    MapConfigData* mConfig;                          // +0x054: result of 0x8021771C, 0 if there is none
+    const MapIdTable* mConfig;                       // +0x054: 0 if there is none
     atn::LH_Binary mMapFile;                         // +0x058: /database/map/%s.map or .twn
     atn::LH_Binary mCameraFile;                      // +0x060: /database/camera/%s.csv
     atn::LH_Xsca mAmbientCamera;                     // +0x068: /camera/ambient/%s.xsca
     MapPartsBase* mParts;                            // +0x070: head of the list linked by MapPartsBase::mField4C
     int mUnk74;                                      // +0x074: 1 once the map file is parsed
-    atn::Vector4 mClearColor;                        // +0x078: option CLEAR_COLOR
+    atn::Color mClearColor;                          // +0x078: option CLEAR_COLOR
     atn::AABB mBox;                                  // +0x088: union of the boxes of the parts
     atn::static_vector<MapPartsArea*, 8> mAreas;     // +0x0A0
     MapPartsArea* mCurrentArea;                      // +0x0C4
     atn::MindowsScopePtr mMindows;                   // +0x0C8
     atn::MindowsFolder* mFolder;                     // +0x0CC: result of mMindows.CreateFolder
-    unsigned char mUnk0D0[0x10];                     // +0x0D0: atn::AABBTree (constructor 0x800458D4)
+    atn::AABBTree mTree;                             // +0x0D0
     int mUnk0E0;                                     // +0x0E0: second argument of 0x804A04AC
     int mUnk0E4;                                     // +0x0E4: third argument of 0x804A04AC
     int mUnk0E8;                                     // +0x0E8
     int mUnk0EC;                                     // +0x0EC: set if Slot10 of a part returns non-zero
-    float mUnk0F0;                                   // +0x0F0: copied from RenderConfig +0xF0
+    float mUnk0F0;                                   // +0x0F0: RenderConfig::mDof.mUnk1C
     int mUnk0F4;                                     // +0x0F4: if set, the file does not change the render settings
     int mUnk0F8;                                     // +0x0F8
-    int mUnk0FC;                                     // +0x0FC: counted reference, released by 0x80470528
+    atn::MotionSetRefHolder mUnk0FC;                 // +0x0FC: counted reference; nothing here sets it
     int mUnk100;                                     // +0x100
     int mBrightness;                                 // +0x104: debug menu "Brightness", 1 for the ids 48 and 54
     int mAreaIndex;                                  // +0x108: debug menu "AreaChange/Index"

@@ -3,77 +3,192 @@
 #define ATN_RENDERCONFIG_H
 
 #include "atn/Color.h"
+#include "atn/Vector3.h"
 #include "atn/Vector4.h"
 
 namespace atn {
 
-// Color matrix with its settings, sizeof 0x50. Event::ColorMatrixParam has the same layout but does not set the rows.
-struct ColorMatrixParam {
-    ColorMatrixParam() : mUnk00(0), mUnk44(0), mUnk48(0), mUnk4C(1.0f) {  // inlined at 0x8032DFCC
-        mRow[0] = Vector4(1.0f, 0.0f, 0.0f, 0.0f);
-        mRow[1] = Vector4(0.0f, 1.0f, 0.0f, 0.0f);
-        mRow[2] = Vector4(0.0f, 0.0f, 1.0f, 0.0f);
-        mRow[3] = Vector4(0.0f, 0.0f, 0.0f, 0.0f);
-    }
-
-    int mUnk00;       // +0x00, 1 = enabled
-    Vector4 mRow[4];  // +0x04
-    int mUnk44;       // +0x44
-    int mUnk48;       // +0x48
-    float mUnk4C;     // +0x4C
-};
-
-// Settings of the "Bloom" debug folder (0x800B9618), sizeof 0x80. The members have the names of that menu.
-struct BloomParam {
-    BloomParam()  // inlined at 0x804533E4
-        : mEnabled(1), mDebug(0), mSize(3), mDarkSteps(3), mStrength(1), mStrengthScale(1.0f), mBlurWidth(1.25f),
-          mBlurHeight(1.25f), mBlurAngle(0.0f) {
-        mKernel[0] = 2.0f;
-        mKernel[1] = 1.0f;
-        mKernel[3] = 1.0f;
-        mKernel[2] = 0.5f;
-        mKernel[4] = 0.5f;
-        mColor[0] = Color(1.0f, 1.0f, 1.0f, 1.0f);
-        mColor[1] = Color(1.0f, 1.0f, 1.0f, 1.0f);
-        mColor[2] = Color(1.0f, 1.0f, 1.0f, 1.0f);
-        mBias[0] = 0;
-        mBias[1] = 0;
-        mBias[2] = 0;
-        mScale[0] = 0;
-        mScale[1] = 0;
-        mScale[2] = 0;
-    }
-
-    int mEnabled;          // +0x00
-    int mDebug;            // +0x04
-    int mSize;             // +0x08
-    int mDarkSteps;        // +0x0C
-    int mStrength;         // +0x10
-    float mStrengthScale;  // +0x14
-    float mBlurWidth;      // +0x18
-    float mBlurHeight;     // +0x1C
-    float mBlurAngle;      // +0x20
-    float mKernel[5];      // +0x24
-    Color mColor[3];       // +0x38
-    int mBias[3];          // +0x68
-    int mScale[3];         // +0x74
-};
+class CsvTab;
 
 // Settings of the "Render" debug folder, sizeof 0x424 (0x800B95C4), constructor 0x800B9618.
-// Only the members used so far are listed.
+// The names of the nested types and of the Set functions are in LastWorld_tools.rso; which function belongs to which
+// type follows from the words of the map file (0x8049F4F4). Only the members used so far are listed.
 class RenderConfig {
 public:
+    // Constructor inlined at 0x804533E4 and 0x8049ED90. sizeof 0x80. The members have the names of the "Bloom" debug
+    // folder (0x800B9618).
+    struct Bloom {
+        Bloom()
+            : mEnabled(1), mDebug(0), mSize(3), mDarkSteps(3), mStrength(1), mStrengthScale(1.0f), mBlurWidth(1.25f), mBlurHeight(1.25f),
+              mBlurAngle(0.0f) {
+            mKernel[0] = 2.0f;
+            mKernel[1] = 1.0f;
+            mKernel[3] = 1.0f;
+            mKernel[2] = 0.5f;
+            mKernel[4] = 0.5f;
+            mColor[0] = Color(1.0f, 1.0f, 1.0f, 1.0f);
+            mColor[1] = Color(1.0f, 1.0f, 1.0f, 1.0f);
+            mColor[2] = Color(1.0f, 1.0f, 1.0f, 1.0f);
+            mBias[0] = 0;
+            mBias[1] = 0;
+            mBias[2] = 0;
+            mScale[0] = 0;
+            mScale[1] = 0;
+            mScale[2] = 0;
+        }
+
+        int mEnabled;     // +0x00
+        int mDebug;       // +0x04
+        int mSize;       // +0x08
+        int mDarkSteps;       // +0x0C
+        int mStrength;       // +0x10
+        float mStrengthScale;     // +0x14
+        float mBlurWidth;     // +0x18
+        float mBlurHeight;     // +0x1C
+        float mBlurAngle;     // +0x20
+        float mKernel[5];  // +0x24
+        Color mColor[3];  // +0x38
+        int mBias[3];    // +0x68
+        int mScale[3];    // +0x74
+    };
+
+    // Depth of field, sizeof 0x30.
+    struct Dof {
+        Dof()
+            : mEnabled(1), mUnk04(0), mUnk08(0), mClearFar(1), mUnk10(200.0f), mUnk14(500.0f), mUnk18(30.0f),
+              mUnk1C(10.0f), mWidth(320), mHeight(224), mUnk28(1.5f), mUnk2C(1.5f) {}
+
+        int mEnabled;   // +0x00
+        int mUnk04;     // +0x04
+        int mUnk08;     // +0x08
+        int mClearFar;  // +0x0C: word CLEARFAR
+        float mUnk10;   // +0x10
+        float mUnk14;   // +0x14
+        float mUnk18;   // +0x18
+        float mUnk1C;   // +0x1C
+        int mWidth;     // +0x20
+        int mHeight;    // +0x24
+        float mUnk28;   // +0x28
+        float mUnk2C;   // +0x2C
+    };
+
+    // sizeof 0x28.
+    struct ShadowParam {
+        ShadowParam() : mEnabled(1), mUnk04(0), mUnk08(250.0f), mColor(0.5f, 0.5f, 0.5f, 1.0f) {
+            mDirection = Vector3(1.0f, -1.0f, 1.0f).GetNormalize();
+        }
+
+        void fn_800BBD90(CsvTab& csv);  // 0x800BBD90: reads the values from the map file
+
+        int mEnabled;        // +0x00
+        int mUnk04;          // +0x04
+        float mUnk08;        // +0x08
+        Color mColor;        // +0x0C
+        Vector3 mDirection;  // +0x1C
+    };
+
+    // sizeof 0x48.
+    struct GodRay {
+        GodRay()
+            : mEnabled(0), mUnk04(0), mUnk08(2), mUnk0C(3), mUnk10(1), mUnk14(0), mUnk18(0), mUnk1C(-3.0f),
+              mUnk20(-3.0f), mUnk24(1.0f), mColor(0.75f, 0.75f, 0.75f, 1.0f), mUnk38(0.0f, 1.0f, 0.0f), mUnk44(100.0f) {
+        }
+
+        void fn_800BB6C0(CsvTab& csv);  // 0x800BB6C0: reads the values from the map file
+
+        int mEnabled;    // +0x00
+        int mUnk04;      // +0x04
+        int mUnk08;      // +0x08
+        int mUnk0C;      // +0x0C
+        int mUnk10;      // +0x10: 0 or 1, the meaning of mUnk38
+        int mUnk14;      // +0x14
+        int mUnk18;      // +0x18: 0 to 2
+        float mUnk1C;    // +0x1C
+        float mUnk20;    // +0x20
+        float mUnk24;    // +0x24
+        Color mColor;    // +0x28
+        Vector3 mUnk38;  // +0x38
+        float mUnk44;    // +0x44
+    };
+
+    // sizeof 0x50. Event::ColorMatrixParam has the same layout.
+    struct ColorMatrix {
+        ColorMatrix() : mEnabled(0), mUnk44(0), mUnk48(0), mUnk4C(1.0f) {
+            mRow[0] = Vector4(1.0f, 0.0f, 0.0f, 0.0f);
+            mRow[1] = Vector4(0.0f, 1.0f, 0.0f, 0.0f);
+            mRow[2] = Vector4(0.0f, 0.0f, 1.0f, 0.0f);
+            mRow[3] = Vector4(0.0f, 0.0f, 0.0f, 0.0f);
+        }
+
+        void fn_800BBFE8(CsvTab& csv);  // 0x800BBFE8: reads the values from the map file
+
+        int mEnabled;     // +0x00
+        Vector4 mRow[4];  // +0x04
+        int mUnk44;       // +0x44
+        int mUnk48;       // +0x48
+        float mUnk4C;     // +0x4C
+    };
+
+    // sizeof 0x34, from the members that the constructor sets.
+    struct GammaSettings {
+        void fn_800BC328(CsvTab& csv);  // 0x800BC328: reads the values from the map file
+
+        int mUnk00;        // +0x00
+        int mEnabled;      // +0x04
+        float mUnk08;      // +0x08
+        float mUnk0C[8];   // +0x0C
+        float mUnk2C;      // +0x2C
+        float mUnk30;      // +0x30
+    };
+
+    // Fog of a scene, sizeof 0x1C.
+    struct Fog {
+        int mMode;     // +0x00: 0 is off
+        float mStart;  // +0x04
+        float mEnd;    // +0x08
+        Color mColor;  // +0x0C
+    };
+
     static RenderConfig* instance_;  // 0x8087EFA8
 
     // Inline; large functions call the weak copies at 0x802F0990 and 0x802F0988. The names are descriptive.
     static RenderConfig* GetInstance() { return instance_; }
     float GetFrameStep() const { return mFrameStep; }
-    const BloomParam& GetBloom() const { return mBloom; }             // 0x80453DB4, the name is descriptive
-    const ColorMatrixParam& GetUnk324() const { return mColorMatrix; } // 0x80373100
 
-    unsigned char mUnk000[0x54];   // +0x000, unknown
-    BloomParam mBloom;             // +0x054
-    unsigned char mUnk0D4[0xFC];   // +0x0D4, unknown
+    void SetClearColor(const Color& color) { mClearColor = color; }
+    void SetBloom(const Bloom& bloom) { mBloom = bloom; }
+    void SetDof(const Dof& dof) { mDof = dof; }
+    void SetShadowParams(const ShadowParam& param) { mShadow = param; }
+    void SetGodRay(const GodRay& godRay) { mGodRay = godRay; }
+    void SetColorMatrix(const ColorMatrix& matrix) { mColorMatrix = matrix; }
+    const Bloom& GetBloom() const { return mBloom; }  // 0x80453DB4, the name is descriptive
+    const ColorMatrix& GetUnk324() const { return mColorMatrix; }  // 0x80373100
+    ColorMatrix& GetColorMatrix() { return mColorMatrix; }
+    // These two put effects back to their default values. Two functions, because the game loads instance_ once for
+    // each and keeps the temporaries apart (0x8049ED90). The names are descriptive.
+    void ResetEffects() {
+        mBloom.mEnabled = 1;
+        SetBloom(Bloom());
+        SetDof(Dof());
+        SetGodRay(GodRay());
+        SetColorMatrix(ColorMatrix());
+    }
+    void ResetShadow() { SetShadowParams(ShadowParam()); }
+    void SetCameraNearClip(float clip) { mCameraNearClip = clip; }
+    void SetCameraFarClip(float clip) { mCameraFarClip = clip; }
+
+    unsigned char mUnk000[0x3C];   // +0x000, unknown
+    Color mClearColor;             // +0x03C
+    unsigned char mUnk04C[8];      // +0x04C, unknown
+    Bloom mBloom;                  // +0x054
+    Dof mDof;                      // +0x0D4
+    ShadowParam mShadow;           // +0x104
+    unsigned char mUnk12C[8];      // +0x12C, unknown
+    int mUnk134;                   // +0x134, set for some maps (0x8049D2E4)
+    unsigned char mUnk138[0x88];   // +0x138, unknown
+    float mCameraNearClip;         // +0x1C0, word CAMERA_CLIP
+    float mCameraFarClip;          // +0x1C4
+    unsigned char mUnk1C8[8];      // +0x1C8, unknown
     int mUnk1D0;                   // +0x1D0, if set, atn::ModelInstance tests its bounding box
     unsigned char mUnk1D4[0x48];   // +0x1D4, unknown
     float mUnk21C;                 // +0x21C, characters look at something up to this distance (0x80175D98)
@@ -88,11 +203,16 @@ public:
     int mUnk258;                   // +0x258
     float mUnk25C;                 // +0x25C
     float mUnk260;                 // +0x260
-    unsigned char mUnk264[0xC0];   // +0x264, unknown
-    ColorMatrixParam mColorMatrix; // +0x324
-    unsigned char mUnk374[0x30];   // +0x374, unknown
+    GodRay mGodRay;                // +0x264
+    unsigned char mUnk2AC[0x78];   // +0x2AC, unknown
+    ColorMatrix mColorMatrix;      // +0x324
+    unsigned char mUnk374[0x24];   // +0x374, unknown
+    int mUnk398;                   // +0x398, set for all maps but the towns and dungeon 18-1 (0x8049ED90)
+    unsigned char mUnk39C[8];      // +0x39C, unknown
     float mFrameStep;              // +0x3A4, 1 at normal speed; the name is descriptive
-    unsigned char mUnk3A8[0x7C];   // +0x3A8, unknown
+    unsigned char mUnk3A8[0x34];   // +0x3A8, unknown
+    GammaSettings mGamma;          // +0x3DC
+    unsigned char mUnk410[0x14];   // +0x410, unknown
 };
 
 }  // namespace atn

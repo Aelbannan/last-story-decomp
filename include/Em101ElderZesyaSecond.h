@@ -41,8 +41,8 @@ public:
     atn::LH_Binary mUnk14B0;                         // +0x14B0, constructed at 0x8025A098
     int mUnk14B8;                                    // +0x14B8, "warp_count"
     float mUnk14BC;                                  // +0x14BC, "warp_count_dist"
-    std::vector<const GameScene::Point*> mUnk14C0;   // +0x14C0, "warp_point"
-    const GameScene::Point* mUnk14CC;                // +0x14CC, "center_warp_point"
+    std::vector<const gs::WarpPoint*> mUnk14C0;   // +0x14C0, "warp_point"
+    const gs::WarpPoint* mUnk14CC;                // +0x14CC, "center_warp_point"
     CharaTask* mUnk14D0;                             // +0x14D0, target
     int mUnk14D4;                                    // +0x14D4, step of the action
     int mUnk14D8;                                    // +0x14D8, frames since the start of the action

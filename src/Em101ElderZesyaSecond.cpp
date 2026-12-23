@@ -124,7 +124,7 @@ bool Em101ElderZesyaSecond::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const GameScene::Point* point = GameTask::instance_->mUnk10D8->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->mUnk10D8->FindPoint(id);
                         if (point != 0) {
                             mUnk14C0.push_back(point);
                         }

@@ -59,10 +59,6 @@ static inline atn::Color ToColor(GXColor color) {
     return result;
 }
 
-static inline atn::Vector4 Lerp(const atn::Vector4& a, const atn::Vector4& b, float rate) {
-    return (b - a) * rate + a;
-}
-
 static inline void RotateYXZ(atn::Matrix3x4& matrix, const atn::Vector3& rotation) {
     atn::Matrix3x4 result;
     PSMTXConcat(matrix.m, atn::EulerMatrixYXZ(rotation).m, result.m);
@@ -390,11 +386,11 @@ void LastCocoonEgg::Draw() {
         mUnk2630.mBloom.mColor[0] =
             Lerp(mUnk2630.mBloom.mColor[0], mUnk2700[mUnk2558].mBloom.mColor[0], mUnk255C);
         atn::RenderConfig::instance_->mBloom = mUnk2630.mBloom;
-        mUnk2630.mColor.mUnk00 = 1;
-        const atn::ColorMatrixParam& target = mUnk2700[mUnk2558].mColor;
-        mUnk2630.mColor.mRow[0] = Lerp(mUnk2630.mColor.mRow[0], target.mRow[0], mUnk255C);
-        mUnk2630.mColor.mRow[1] = Lerp(mUnk2630.mColor.mRow[1], target.mRow[1], mUnk255C);
-        mUnk2630.mColor.mRow[2] = Lerp(mUnk2630.mColor.mRow[2], target.mRow[2], mUnk255C);
+        mUnk2630.mColor.mEnabled = 1;
+        const atn::RenderConfig::ColorMatrix& target = mUnk2700[mUnk2558].mColor;
+        mUnk2630.mColor.mRow[0] = atn::Lerp(mUnk2630.mColor.mRow[0], target.mRow[0], mUnk255C);
+        mUnk2630.mColor.mRow[1] = atn::Lerp(mUnk2630.mColor.mRow[1], target.mRow[1], mUnk255C);
+        mUnk2630.mColor.mRow[2] = atn::Lerp(mUnk2630.mColor.mRow[2], target.mRow[2], mUnk255C);
         atn::RenderConfig::instance_->mColorMatrix = mUnk2630.mColor;
     }
 }
@@ -460,7 +456,7 @@ void LastCocoonEgg::fn_80454F08() {
         }
         float y = sinf(2.0f * (float)M_PI * (mUnk14C8 / 240.0f));
         y *= 3.0f;
-        const GameScene::Point* point = GameTask::instance_->GetScene()->FindPoint(601);
+        const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(601);
         if (point != 0) {
             mPosition = point->mPosition;
         } else {

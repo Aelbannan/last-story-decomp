@@ -21,7 +21,13 @@ public:
 
     static SoundManager* instance_;  // 0x8087EFE8
 
-    unsigned char mUnk0000[0x2A10];  // +0x0000: unknown
+    // Object whose method 0x800C7F08 gets a position and a rotation. The size is not known, the name is descriptive.
+    struct Listener {
+        unsigned char mUnk00[0x8C];  // +0x00: unknown
+    };
+
+    unsigned char mUnk0000[0x2984];  // +0x0000: unknown
+    Listener mListener;              // +0x2984
     unsigned int mUnk2A10;           // +0x2A10: value of 0x800499D0, set by BootTask
     unsigned char mUnk2A14[0xA8C];   // +0x2A14: unknown
     int mUnk34A0;                    // +0x34A0: selects 0x800C97F8 in 0x8004AFAC

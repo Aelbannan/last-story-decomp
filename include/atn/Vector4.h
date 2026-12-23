@@ -39,6 +39,11 @@ public:
     float w;  // +0x0C
 };
 
+// Inlined in 0x804A0F80, like the one of Vector3 in atn/MatrixUtil.h.
+inline Vector4 Lerp(const Vector4& a, const Vector4& b, float rate) {
+    return (b - a) * rate + a;
+}
+
 }  // namespace atn
 
 #endif  // ATN_VECTOR4_H

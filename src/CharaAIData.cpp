@@ -232,7 +232,7 @@ void CharaAIData::fn_8011C6C4(CharaTask* chara, int pointId, float distance) {
     mUnk104 = pointId;
     mUnk108 = distance;
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
-    const GameScene::Point* point = scene != 0 ? scene->FindPoint(pointId) : 0;
+    const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(pointId) : 0;
     if (point != 0) {
         mUnkF8 = point->mPosition;
     } else {
@@ -321,7 +321,7 @@ void CharaAIData::fn_8011CAE4(CharaTask* chara, float distance) {
     if (scene == 0) {
         return;
     }
-    const atn::SimpleArray<GameScene::Unk80>* points = 0;
+    const atn::SimpleArray<gs::NpcSetPoint>* points = 0;
     if (chara->IsUnkF()) {
         points = &scene->mUnk80;
     } else if (chara->IsUnkG()) {
@@ -332,7 +332,7 @@ void CharaAIData::fn_8011CAE4(CharaTask* chara, float distance) {
     if (points == 0) {
         return;
     }
-    const GameScene::Unk80* point = 0;
+    const gs::NpcSetPoint* point = 0;
     for (unsigned int i = 0; i < points->size(); i++) {
         if ((*points)[i].mId == chara->mUnk58) {
             point = &(*points)[i];
@@ -454,7 +454,7 @@ void CharaPickData::fn_8011CD84(BattleCharaTask* chara, int state) {
             GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
             if (scene != 0) {
                 for (unsigned int i = 0; i < scene->mUnk88.size(); i++) {
-                    const GameScene::Unk80& point = scene->mUnk88[i];
+                    const gs::NpcSetPoint& point = scene->mUnk88[i];
                     if (point.mId == chara->mUnk58) {
                         chara->fn_80170F20(point.mPosition, 0, point.mRotationY, -1.0f);
                         mFlags |= 1;

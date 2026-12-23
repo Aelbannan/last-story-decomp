@@ -124,8 +124,8 @@ inline void Em101ElderZesya::StartChant() {
     mUnkFB8 = 0.0f;
 }
 
-inline const GameScene::Point* Em101ElderZesya::GetChantPoint() const {
-    const GameScene::Point* point = 0;
+inline const gs::WarpPoint* Em101ElderZesya::GetChantPoint() const {
+    const gs::WarpPoint* point = 0;
     if (mUnk1680 < 4) {
         point = mChantPoint[mUnk1680].mPoint;
     }
@@ -133,7 +133,7 @@ inline const GameScene::Point* Em101ElderZesya::GetChantPoint() const {
 }
 
 inline void Em101ElderZesya::GetWarpPosition(atn::Vector3& position, float& angle) const {
-    const GameScene::Point* point = GetChantPoint();
+    const gs::WarpPoint* point = GetChantPoint();
     if (point != 0) {
         position = point->mPosition;
         angle = point->mRotationY;
@@ -250,7 +250,7 @@ void Em101ElderZesya::fn_80256384() {
                     if (id <= 0) {
                         break;
                     }
-                    const GameScene::Point* point = scene->FindPoint(id);
+                    const gs::WarpPoint* point = scene->FindPoint(id);
                     if (point != 0) {
                         mHighJumpAttackPoint.push_back(point->mPosition);
                     }

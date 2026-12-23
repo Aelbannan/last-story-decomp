@@ -6,7 +6,10 @@
 #include "atn/Color.h"
 #include "atn/LH_Binary.h"
 #include "atn/Scene.h"
+#include "std/basic_string.h"
 #include "std/vector.h"
+
+class MapPartsRain;
 
 // Scene areas of a map (part type 6). sizeof 0x70 (allocation in 0x80491F94), primary vtable 0x80790218.
 class MapPartsArea : public MapPartsBase {
@@ -18,13 +21,22 @@ public:
         const atn::Color* fn_80043014(int type, const char* name) const;  // 0x80043014
     };
 
+    // Colour of a model of the map, sizeof 0x14.
+    struct ModelColor {
+        unsigned int mNameCrc;  // +0x00: crc32 of the file name
+        atn::Color mColor;      // +0x04
+    };
+
     // One area, sizeof 0x314; freed by the destructor of MapPartsArea. Only the members used so far are listed.
     struct Area {
         unsigned char mUnk00[0x28];     // +0x000
         std::vector<atn::AABB> mBoxes;  // +0x028
-        unsigned char mUnk34[0x18];     // +0x034
+        unsigned char mUnk34[0x0C];     // +0x034
+        std::vector<std::string> mNames;  // +0x040: names of the parts that use mScene
         atn::Scene mScene;              // +0x04C
         Unk300* mUnk300;                // +0x300
+        MapPartsRain* mRain;            // +0x304
+        std::vector<ModelColor> mModelColors;  // +0x308
     };
 
     // Allocates and constructs the part; returns 0 without a parent.

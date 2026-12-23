@@ -124,7 +124,7 @@ bool Em202MothersSpider::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const GameScene::Point* threadPoint = GameTask::instance_->FindPoint(id);
+                        const gs::WarpPoint* threadPoint = GameTask::instance_->FindPoint(id);
                         if (threadPoint != 0) {
                             mUnk14C0.push_back(threadPoint);
                         }
@@ -613,11 +613,11 @@ void Em202MothersSpider::vfunc95() {
     }
 }
 
-const GameScene::Point* Em202MothersSpider::vfunc90() {
+const gs::WarpPoint* Em202MothersSpider::vfunc90() {
     // Looks for the nearest point.
     atn::Vector3 center;
     fn_80278218(center);
-    const GameScene::Point* nearest = 0;
+    const gs::WarpPoint* nearest = 0;
     float minLength = 1.0e16f;
     for (unsigned int i = 0; i < mUnk14C0.size(); i++) {
         float squareLength = (center - mUnk14C0[i]->mPosition).GetSquareLength();

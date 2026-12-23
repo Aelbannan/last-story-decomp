@@ -30,10 +30,16 @@ public:
 
     Vector2 operator+(const Vector2& other) const { return Vector2(x + other.x, y + other.y); }
     Vector2 operator-(const Vector2& other) const { return Vector2(x - other.x, y - other.y); }
+    Vector2 operator*(float scale) const { return Vector2(x * scale, y * scale); }
 
     float x;  // +0x00
     float y;  // +0x04
 };
+
+// Inlined in 0x804A0F80, like the one of Vector3 in atn/MatrixUtil.h.
+inline Vector2 Lerp(const Vector2& a, const Vector2& b, float rate) {
+    return (b - a) * rate + a;
+}
 
 }  // namespace atn
 

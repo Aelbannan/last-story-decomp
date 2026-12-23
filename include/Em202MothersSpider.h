@@ -29,14 +29,14 @@ public:
     virtual void vfunc62();                               // slot 62 0x8027B748
     virtual void vfunc68();                               // slot 68 0x8027BE3C
     virtual void vfunc81();                               // slot 81 0x8027B8C8
-    virtual const GameScene::Point* vfunc90();            // slot 90 0x8027C80C
+    virtual const gs::WarpPoint* vfunc90();            // slot 90 0x8027C80C
     virtual CharaTask* vfunc91();                         // slot 91 0x8027C8E4
     virtual void vfunc92();                               // slot 92 0x8027C1D4, new
     virtual void vfunc93();                               // slot 93 0x8027C244, new
     virtual void vfunc94();                               // slot 94 0x8027C2E0, new
     virtual void vfunc95();                               // slot 95 0x8027C38C, new
 
-    const GameScene::Point* mUnk1968;  // +0x1968, "SpitOutPoint" in the file (0x80279EC4)
+    const gs::WarpPoint* mUnk1968;  // +0x1968, "SpitOutPoint" in the file (0x80279EC4)
     atn::Matrix3x4 mUnk196C;    // +0x196C, copied at 0x8027AB90
     int mUnk199C;               // +0x199C, 0x802798DC
     int mUnk19A0;               // +0x19A0, 0x8027C364

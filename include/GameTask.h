@@ -184,7 +184,7 @@ public:
     static GameTask* SetTask(atn::Task* parent, const Option& option);  // 0x80365708
 
     // Inlined in 0x80183618. The name is descriptive.
-    const GameScene::Point* FindPoint(int id) { return mUnk10D8->FindPoint(id); }
+    const gs::WarpPoint* FindPoint(int id) { return mUnk10D8->FindPoint(id); }
 
     GameCamera& fn_80122550() { return mCamera; }  // 0x80122550, weak, name unknown
     void SetShake(int frame, float x, float y) { mCamera.SetShake(frame, x, y); }

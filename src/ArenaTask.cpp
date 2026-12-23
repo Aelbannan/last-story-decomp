@@ -16,7 +16,7 @@ ArenaTask* ArenaTask::SetTask(atn::Task* parent) {
     return instance_;
 }
 
-int ArenaTask::IsArenaScene(int type, int sceneId) {
+int ArenaTask::IsArenaScene(int type, int sceneId, int subId) {
     if (type == 2 && sceneId == 9) {
         return 1;
     }

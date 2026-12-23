@@ -4,10 +4,7 @@
 
 #include "atn/Task.h"
 
-template <typename T>
-inline T* operator new(unsigned long, T* p) {
-    return p;
-}
+#include "MapPartsCommon.h"
 
 #include "std/basic_string.h"
 

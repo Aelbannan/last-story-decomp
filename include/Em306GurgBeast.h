@@ -48,8 +48,8 @@ public:
     CharaTask* mUnk14E8;                       // +0x14E8, 0x802EE6BC, enemy that rides the beast
     int mSkillId;                              // +0x14EC, 0x802EE668, "SkillId" in the file
     int mWaitFrame;                            // +0x14F0, 0x802EE66C, "WaitFrame" in the file
-    atn::static_vector<const GameScene::Point*, 8> mHomePoints;  // +0x14F4, 0x802EE670, "HomePoint" in the file
-    const GameScene::Point* mUnk1518;          // +0x1518, 0x802EE674, home point the beast goes back to
+    atn::static_vector<const gs::WarpPoint*, 8> mHomePoints;  // +0x14F4, 0x802EE670, "HomePoint" in the file
+    const gs::WarpPoint* mUnk1518;          // +0x1518, 0x802EE674, home point the beast goes back to
     atn::MindowsScopePtr mUnk151C;             // +0x151C, destroyed at 0x802EE7FC
     int mUnk1520;                              // +0x1520, 0x802EE67C, possibly the folder returned by CreateFolder
     int mUnk1524;                              // +0x1524, 0x802EE680

@@ -13,6 +13,8 @@
 #include "atn/static_string.h"
 #include <boost/scoped_ptr.hpp>
 
+class MapPartsArea;
+
 // Buildings placed by a locator file (part type 4).
 // sizeof 0x350 (allocation in 0x8049A018), primary vtable 0x807905D8.
 class MapPartsLocatorSet : public MapPartsBase {
@@ -25,6 +27,7 @@ public:
         unsigned int mUnk88_31 : 1;      // +0x88
         unsigned int mDrawCount : 15;    //         counted up by each draw (0x80490E38)
         unsigned int mUnk88_15 : 16;     //         added to mDrawCount: drawn only if the sum is a multiple of 8
+        unsigned int mNameCrc;           // +0x8C: crc32 of the name (0x804A0614)
     };
 
     static MapPartsLocatorSet* SetTask(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x8049A018
@@ -40,6 +43,10 @@ public:
 
     void SetModelFlags(int flags);     // 0x8049B72C
     void SetScene(atn::Scene* scene);  // 0x8049B780, name descriptive
+    void fn_8049B7CC(MapPartsArea* area);  // 0x8049B7CC: gives each building the scene of its area
+
+    const char* GetName() const { return mName.c_str(); }  // inlined in MapTask, name descriptive
+    atn::SimpleArray<Building*>& GetBuildings() { return mBuildings; }  // inlined in 0x804A0614, name descriptive
 
 private:
     atn::LH_Binary mFile;                                // +0x050

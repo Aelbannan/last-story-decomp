@@ -23,6 +23,8 @@ public:
     virtual void Slot8(atn::CsvTab& csv);                          // slot 8, 0x8049BB4C
     virtual void Slot9(unsigned int nameCrc, int visible);         // slot 9, 0x8049C7AC
 
+    atn::Model& GetModel() { return mModel; }  // inlined in MapTask, name descriptive
+
 protected:
     atn::Model mModel;   // +0x050
     int mHideBirdView;   // +0x420: options HIDE_BIRDVIEW and HIDE_BIRDVIEW_Y

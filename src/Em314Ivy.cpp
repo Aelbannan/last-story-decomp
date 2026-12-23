@@ -151,18 +151,18 @@ bool Em314Ivy::Query() {
                 if (mUnk151C.full()) {
                     break;
                 }
-                if (i == fn_803CD958(&scene->mUnkA0[no - 1], i - 1)) {
+                if (i == scene->mUnkA0[no - 1].fn_803CD958(i - 1)) {
                     mUnk151C.push_back(&scene->mUnk98[i - 1]);
                 }
             }
-            atn::static_vector<const GameScene::Unk98*, 32> neighbors;
+            atn::static_vector<const gs::MovePoint*, 32> neighbors;
             for (int i = 0; i < mUnk151C.size(); i++) {
-                const GameScene::Unk98* from = mUnk151C[i];
+                const gs::MovePoint* from = mUnk151C[i];
                 for (int j = 1; j < count; j++) {
                     if (neighbors.full()) {
                         break;
                     }
-                    const GameScene::Unk98* point = &scene->mUnk98[j - 1];
+                    const gs::MovePoint* point = &scene->mUnk98[j - 1];
                     int found = 0;
                     for (int k = 0; k < mUnk151C.size(); k++) {
                         if (mUnk151C[k] == point) {
@@ -170,7 +170,7 @@ bool Em314Ivy::Query() {
                             break;
                         }
                     }
-                    if (!found && j == fn_803CD958(&scene->mUnkA0[from->mUnk10 - 1], j - 1)) {
+                    if (!found && j == scene->mUnkA0[from->mUnk10 - 1].fn_803CD958(j - 1)) {
                         neighbors.push_back(point);
                     }
                 }
@@ -237,7 +237,7 @@ void Em314Ivy::Draw() {
     DrawRegister();
     if (mDebugDisp) {
         for (int i = 0; i < mUnk151C.size(); i++) {
-            const GameScene::Unk98* point = mUnk151C[i];
+            const gs::MovePoint* point = mUnk151C[i];
             fn_80062C8C(atn::DrawHelper::instance_, 16, point->mPosition.x, point->mPosition.y, point->mPosition.z, 0.0f,
                         point->mRadius, 5.0f, i == 0 ? 0xFFFFAA00 : 0xFFFFFF00);
         }

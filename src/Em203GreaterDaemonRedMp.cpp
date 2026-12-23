@@ -193,7 +193,7 @@ bool Em203GreaterDaemonRedMp::Query() {
         mStatus.mUnk18 |= 0x8410;
         mStatus.mUnk18 |= 0x80004;
         GameScene* scene = GameTask::GetInstance() != 0 ? GameTask::GetInstance()->GetScene() : 0;
-        const GameScene::Point* center = 0;
+        const gs::WarpPoint* center = 0;
         if (mUnk167C.GetBuffer() != 0 && scene != 0) {
             atn::Csv csv(mUnk167C.GetBuffer(), mUnk167C.GetSize());
             do {
@@ -278,7 +278,7 @@ bool Em203GreaterDaemonRedMp::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const GameScene::Point* hoverPoint = scene->FindPoint(id);
+                        const gs::WarpPoint* hoverPoint = scene->FindPoint(id);
                         if (hoverPoint != 0) {
                             mHighInsideHoverPoint.push_back(hoverPoint);
                         }

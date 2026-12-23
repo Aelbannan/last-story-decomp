@@ -843,7 +843,7 @@ public:
     int mUnk13F4;                           // +0x13F4
     int mUnk13F8;                           // +0x13F8, timer
     CharaTask* mUnk13FC;                    // +0x13FC
-    atn::SimpleVector<int> mUnk1400;        // +0x1400, ids of GameScene::Point that the character walks along
+    atn::SimpleVector<int> mUnk1400;        // +0x1400, ids of gs::WarpPoint that the character walks along
     int mUnk140C;                           // +0x140C, index into mUnk1400, or -1
     float mUnk1410;                         // +0x1410
     atn::SoundHandle mUnk1414;              // +0x1414

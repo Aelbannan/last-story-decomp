@@ -317,7 +317,7 @@ bool Em003LesserDaemon::Query() {
                         if (id <= 0) {
                             break;
                         }
-                        const GameScene::Point* point = scene->FindPoint(id);
+                        const gs::WarpPoint* point = scene->FindPoint(id);
                         if (point != 0) {
                             mWarpPoint.push_back(point->mPosition);
                         }

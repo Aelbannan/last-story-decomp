@@ -1346,8 +1346,8 @@ void EnemyQuarkSecond::fn_8034228C() {
 
 // The one of two points of the map that is farther from the player.
 static inline atn::Vector3 GetFarPoint() {
-    const GameScene::Point* point3 = GameTask::GetInstance()->GetScene()->FindPoint(3);
-    const GameScene::Point* point4 = GameTask::GetInstance()->GetScene()->FindPoint(4);
+    const gs::WarpPoint* point3 = GameTask::GetInstance()->GetScene()->FindPoint(3);
+    const gs::WarpPoint* point4 = GameTask::GetInstance()->GetScene()->FindPoint(4);
     atn::Vector3 a = point3->mPosition;
     atn::Vector3 b = point4->mPosition;
     atn::Vector3 player = PlayerManager::GetInstance()->fn_8000DCF4()->mPosition;

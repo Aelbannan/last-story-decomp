@@ -119,8 +119,8 @@ public:
     CharaTask* mUnk1620;               // +0x1620, target
     int mUnk1624;                      // +0x1624, 1 until the first reinforcement
     int mFirstAppearNumber;            // +0x1628
-    std::vector<const GameScene::Point*> mAppearPoint;     // +0x162C
-    std::vector<const GameScene::Point*> mReinforcePoint;  // +0x1638
+    std::vector<const gs::WarpPoint*> mAppearPoint;     // +0x162C
+    std::vector<const gs::WarpPoint*> mReinforcePoint;  // +0x1638
     std::vector<CharaTask*> mReinforceChara;               // +0x1644
     atn::LH_Binary mUnk1650;           // +0x1650, text file with the values
     TargetPoint mHeadPoint;            // +0x1658, its flag is "head_objectlock_notify_flag"

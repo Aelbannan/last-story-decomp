@@ -10,6 +10,7 @@
 #include "GameTask.h"
 #include "GameUI.h"
 #include "GameVoice.h"
+#include "MapTask.h"
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
 #include "atn/ColliBase.h"
@@ -33,19 +34,11 @@ struct EnvSoundSetting {
     int mUnk48;                  // +0x48
 };
 
-// Object of the map that ActionLocatorHide looks up by name.
-struct MapLocator {
-    unsigned char mUnk00[0x88];  // +0x00
-    unsigned int mHidden : 1;    // +0x88
-    unsigned int mUnk88 : 31;
-};
-
 struct Singleton8087F9F0 {
     unsigned char mUnk00[0xF4];  // +0x00
     int mUnkF4;                  // +0xF4: frames of the next fade
 };
 
-struct MapScene;
 struct TextLog;
 
 extern "C" {
@@ -81,8 +74,7 @@ void fn_80228AF8(Event::DialogHead* head, int channel, const Event::Actor* actor
 void fn_803E3BE8(GameUI* ui, GameMessage* text, int length, float);
 
 // Event::Manager
-MapScene* fn_80480438(Event::Manager* manager);
-MapLocator* fn_804A0614(MapScene* scene, const Event::String& name);
+MapTask* fn_80480438(Event::Manager* manager);
 void fn_804817D4(Event::Manager* manager);
 Event::ColorMatrixParam* fn_80483F70(Event::Manager* manager);
 void fn_804846FC(Event::Manager* manager, const atn::Vector3& direction, int);
@@ -1098,7 +1090,7 @@ int ActionCameraChange::vfunc1(Action* action, int mode) {
 int ActionColorMatrix::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
         ColorMatrixParam param = *fn_80483F70(Manager::s_Instance);
-        param.mUnk00 = 1;
+        param.mEnabled = 1;
         Manager::s_Instance->mColorMatrix = param;
     }
     return 0;
@@ -1128,13 +1120,13 @@ int ActionLocatorHide::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
         Sequence* sequence = action->fn_805381CC();
-        MapScene* scene = fn_80480438(Manager::s_Instance);
+        MapTask* map = fn_80480438(Manager::s_Instance);
         for (int i = 0; i < 12; i++) {
             StringData* name = sequence->mSounds.Find(action->GetParamInt(i));
             if (name != 0) {
-                MapLocator* locator = fn_804A0614(scene, name->GetName());
+                MapPartsLocatorSet::Building* locator = map->fn_804A0614(name->GetName());
                 if (locator != 0) {
-                    locator->mHidden = 1;
+                    locator->mUnk88_31 = 1;
                 }
             }
         }
@@ -1143,13 +1135,13 @@ int ActionLocatorHide::vfunc1(Action* action, int mode) {
     case MODE_END:
     case MODE_STOP: {
         Sequence* sequence = action->fn_805381CC();
-        MapScene* scene = fn_80480438(Manager::s_Instance);
+        MapTask* map = fn_80480438(Manager::s_Instance);
         for (int i = 0; i < 12; i++) {
             StringData* name = sequence->mSounds.Find(action->GetParamInt(i));
             if (name != 0) {
-                MapLocator* locator = fn_804A0614(scene, name->GetName());
+                MapPartsLocatorSet::Building* locator = map->fn_804A0614(name->GetName());
                 if (locator != 0) {
-                    locator->mHidden = 0;
+                    locator->mUnk88_31 = 0;
                 }
             }
         }

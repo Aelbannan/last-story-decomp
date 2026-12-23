@@ -46,12 +46,12 @@ public:
         int mState;                        // +0x00, 0 and 1: there, 2: gone; index of the active row of mObjects
         int mElement;                      // +0x04, index in db::Skill::mUnk74 and mBarrierColor
         atn::ColliObject* mObjects[3][3];  // +0x08, owned; one row for each state, left out for state 2
-        const GameScene::Point* mPoint;    // +0x2C
+        const gs::WarpPoint* mPoint;    // +0x2C
     };
 
     // Place where the magic is chanted, sizeof 0x34. Constructor 0x80255F2C, destructor 0x80255F68.
     struct ChantPoint {
-        const GameScene::Point* mPoint;  // +0x00
+        const gs::WarpPoint* mPoint;  // +0x00
         Barrier mBarrier;                // +0x04
     };
 
@@ -140,7 +140,7 @@ private:
     void StartWarp();     // action mode 12
     void StartBarrier();   // action mode 14
     void StartChant();    // action mode 10
-    const GameScene::Point* GetChantPoint() const;
+    const gs::WarpPoint* GetChantPoint() const;
     void GetWarpPosition(atn::Vector3& position, float& angle) const;
 };
 

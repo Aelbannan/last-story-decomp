@@ -18,6 +18,9 @@ public:
     void fn_803EA77C(CharaTask* chara, int voice, int arg2, float arg3, float arg4);  // 0x803EA77C
 
     static GameVoice* instance_;  // 0x8087F498
+
+    unsigned char mUnk48[0xC4];  // +0x48, unknown
+    int mUnk10C;                 // +0x10C, 2 in towns, else 1 (0x803BF774)
 };
 
 #endif  // GAMEVOICE_H

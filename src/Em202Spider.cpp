@@ -183,7 +183,7 @@ inline PlayerTask* Em202Spider::GetNearestPlayer() const {
 
 // Action 7: runs to the first needle point.
 inline void Em202Spider::RunToNeedlePoint() {
-    const GameScene::Point* point = GameTask::instance_->FindPoint(mUnk1504);
+    const gs::WarpPoint* point = GameTask::instance_->FindPoint(mUnk1504);
     atn::Vector3 difference = mPosition - point->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
@@ -196,7 +196,7 @@ inline void Em202Spider::RunToNeedlePoint() {
 
 // Action 8: runs to an outer point and from there to two needle points.
 inline void Em202Spider::RunAway() {
-    const GameScene::Point* point = GameTask::instance_->FindPoint(mUnk1504);
+    const gs::WarpPoint* point = GameTask::instance_->FindPoint(mUnk1504);
     atn::Vector3 difference = mPosition - point->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
@@ -287,7 +287,7 @@ bool Em202Spider::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const GameScene::Point* needlePoint = GameTask::instance_->FindPoint(id);
+                        const gs::WarpPoint* needlePoint = GameTask::instance_->FindPoint(id);
                         if (needlePoint != 0) {
                             mUnk14C0.push_back(needlePoint);
                         }
@@ -296,7 +296,7 @@ bool Em202Spider::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const GameScene::Point* outerPoint = GameTask::instance_->FindPoint(id);
+                        const gs::WarpPoint* outerPoint = GameTask::instance_->FindPoint(id);
                         if (outerPoint != 0) {
                             mUnk14CC.push_back(outerPoint);
                         }
@@ -769,7 +769,7 @@ void Em202Spider::fn_80280184() {
             return;
         }
     } else {
-        const GameScene::Point* point = GameTask::instance_->FindPoint(mUnk1504);
+        const gs::WarpPoint* point = GameTask::instance_->FindPoint(mUnk1504);
         atn::Vector3 difference = mPosition - point->mPosition;
         difference.y = 0.0f;
         float squareLength = difference.GetSquareLength();

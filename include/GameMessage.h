@@ -21,8 +21,7 @@ class GameMessageTable {
 public:
     GameMessage* Find(int id);  // 0x803B3B38: text with the number, or 0
 
-    int mUnk00;                               // +0x00, with the next word an array that is freed with delete[]
-    int mUnk04;                               // +0x04
+    atn::SimpleArray<wchar_t> mUnk00;         // +0x00, freed with delete[] without destructors; the element type is inferred
     atn::SimpleArray<GameMessage> mMessages;  // +0x08
     atn::LH_Binary mFile;                     // +0x10
 };

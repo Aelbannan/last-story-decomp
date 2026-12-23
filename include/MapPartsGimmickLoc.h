@@ -11,6 +11,8 @@
 #include "atn/Vector3.h"
 #include "atn/static_string.h"
 
+class MapPartsArea;
+
 // Placement of the gimmicks and swinging objects of a map (part type 5).
 // sizeof 0x138 (allocation in 0x80496EE8), primary vtable 0x80790560.
 class MapPartsGimmickLoc : public MapPartsBase {
@@ -41,6 +43,12 @@ public:
     virtual bool Slot6(const atn::Vector3& pos);                        // slot 6, 0x80499FE4
     virtual void Slot8(atn::CsvTab& csv);                               // slot 8, 0x80497248
     virtual void Slot9(unsigned int nameCrc, int visible);              // slot 9, 0x80499E14
+
+    void fn_8049982C();                      // 0x8049982C: gives the effects the colour of their area
+    void fn_80499CCC(atn::Scene* scene);     // 0x80499CCC: sets the scene of all children and swings
+    void fn_80499D60(MapPartsArea* area);    // 0x80499D60: sets the scene of the area of each swing
+
+    const char* GetFileName() const { return mFile.GetName(); }  // inlined in 0x8049E480, name descriptive
 
 private:
     int mUnk50;                              // +0x050: 0

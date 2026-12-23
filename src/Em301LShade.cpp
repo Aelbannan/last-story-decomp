@@ -270,7 +270,7 @@ bool Em301LShade::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const GameScene::Point* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
                         if (point != 0) {
                             mAppearPoint.push_back(point);
                         }
@@ -281,7 +281,7 @@ bool Em301LShade::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const GameScene::Point* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
                         if (point != 0) {
                             mReinforcePoint.push_back(point);
                         }
@@ -1226,7 +1226,7 @@ void Em301LShade::fn_802D67F8(int phase) {
         }
         charas.push_back(mReinforceChara[i]);
     }
-    std::vector<const GameScene::Point*> points;
+    std::vector<const gs::WarpPoint*> points;
     for (unsigned int i = 0; i < max; i++) {
         if (mReinforcePoint.size() <= i) {
             break;
@@ -1237,7 +1237,7 @@ void Em301LShade::fn_802D67F8(int phase) {
         if (points.size() <= i) {
             break;
         }
-        const GameScene::Point* point = points[i];
+        const gs::WarpPoint* point = points[i];
         CharaTask* chara = charas[i];
         BattleTask::instance_->fn_80107850(&chara->mModel);
         BattleTask::instance_->fn_801077A8(&chara->mModel, &chara->mModel);

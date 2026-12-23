@@ -116,7 +116,7 @@ void CharaPointMove::fn_80128508(int no, const atn::Vector3& position, int flags
             mUnk08 = no;
             mUnk00 = start;
             mUnk04 = scene->mUnkA0[start - 1].fn_803CD958(no - 1);
-            GameScene::Unk98* point = &scene->mUnk98[mUnk00 - 1];
+            gs::MovePoint* point = &scene->mUnk98[mUnk00 - 1];
             if (mUnk04 > 0) {
                 if ((point->mPosition - position).GetSquareLength() >= point->mRadius * point->mRadius) {
                     atn::Vector3 offset(0.0f, 10.0f, 0.0f);
@@ -153,7 +153,7 @@ void CharaPointMove::fn_801286F0(int no, const atn::Vector3& position, int flags
 void CharaPointMove::fn_80128818(int id, const atn::Vector3& position, int flags) {
     GameScene* scene = GetCurrentScene();
     if (scene != 0) {
-        const GameScene::Point* point = scene->FindPoint(id);
+        const gs::WarpPoint* point = scene->FindPoint(id);
         if (point != 0) {
             fn_8012539C();
             fn_80128508(scene->fn_803C1560(point->mPosition, mOwner->fn_80179D44(), 0, mUnkA0, -1.0f, 1), position,

@@ -56,7 +56,7 @@ public:
     float mCatchDistance;          // +0x1508, "CatchDistance"
     int mUnk150C;                  // +0x150C, frames to wait before it appears or catches (0x80312558)
     atn::SimpleVector<DamageSphere> mUnk1510;  // +0x1510, damage spheres put aside while it hides (0x80311570)
-    atn::static_vector<const GameScene::Unk98*, 32> mUnk151C;  // +0x151C, points where it can appear (0x80310634)
+    atn::static_vector<const gs::MovePoint*, 32> mUnk151C;  // +0x151C, points where it can appear (0x80310634)
     int mRandomPosition;           // +0x15A0, "RandomPosition"
     int mUnk15A4;                  // +0x15A4, it was hit (0x80311214)
     int mUnk15A8;                  // +0x15A8 (0x80311C1C)

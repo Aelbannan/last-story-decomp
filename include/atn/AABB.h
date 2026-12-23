@@ -13,6 +13,7 @@ public:
     AABB() {}
 
     bool fn_800709F4(const Sphere& sphere) const;  // 0x800709F4: whether the sphere touches the box
+    AABB fn_80070C98(const AABB& box) const;       // 0x80070C98: box around both
 
     Vector3 mMin;  // +0x00
     Vector3 mMax;  // +0x0C

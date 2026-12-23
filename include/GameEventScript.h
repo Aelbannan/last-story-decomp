@@ -13,15 +13,23 @@ class GameScene;
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class GameEventScript : public atn::Task {
 public:
+    struct Script;  // one script of the file, returned by 0x8039CC24; the name is descriptive
+
     // Reached only through a pointer or stored in a list; real types unknown.
     struct Unk80;
     struct Unk88;
     struct Unk90;
     struct UnkD4;
     struct UnkF4;
-    struct UnkFC;
+    struct UnkFC {  // one for every EventBox of the scene, sizeof 0xC
+        int mUnk00;                // +0x00, negative while the box is off (0x803C221C)
+        unsigned char mUnk04[8];   // +0x04, unknown
+    };
     struct Unk104;
-    struct Unk10C;
+    struct Unk10C {  // one for every EventSphere of the scene, sizeof 0xC
+        int mUnk00;                // +0x00, like UnkFC
+        unsigned char mUnk04[8];   // +0x04, unknown
+    };
     struct Unk114;
     struct Unk11C;
     struct Unk124;
@@ -60,7 +68,8 @@ public:
     int mUnkA4;                        // +0xA4, 0x80393734
     unsigned char mUnkA8[0x8];         // +0xA8, unknown
     int mUnkB0;                        // +0xB0, 0x803990F4
-    unsigned char mUnkB4[0x1C];        // +0xB4, unknown
+    int mUnkB4;                        // +0xB4, set by 0x803CCC70
+    unsigned char mUnkB8[0x18];        // +0xB8, unknown
     int mUnkD0;                        // +0xD0, 0x80393738
     UnkD4* mUnkD4;                     // +0xD4, 0x8039373C
     int mUnkD8;                        // +0xD8, 0x80393740

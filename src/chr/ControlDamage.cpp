@@ -176,8 +176,8 @@ int ControlKnockdown::VFunc01() {
                 if ((attrId >= 20 && attrId <= 21) || (attrId >= 28 && attrId <= 29)) {
                     atn::Vector3 position(entry.mPosition);
                     if (GetModelScene(mOwner->mModel) != 0) {
-                        position.y = -GetModelScene(mOwner->mModel)->mUnk154.w *
-                                         GetModelScene(mOwner->mModel)->mUnk154.y + 0.01f;
+                        position.y = -GetModelScene(mOwner->mModel)->mUnk154.mDistance *
+                                         GetModelScene(mOwner->mModel)->mUnk154.mNormal.y + 0.01f;
                     }
                     BattleTask::instance_->fn_801070C8(0x7D7, 0, 0, 0, entry.mPosition, mOwner->mRotation, 1.0f,
                                                        atn::Color(1.0f, 1.0f, 1.0f, 1.0f));

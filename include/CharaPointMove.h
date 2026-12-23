@@ -24,7 +24,7 @@ public:
     // Each sets a destination. position is the present position, flags goes to mUnk48.
     void fn_80128508(int no, const atn::Vector3& position, int flags);           // point of GameScene::mUnk98, from 1
     void fn_801286F0(int no, const atn::Vector3& position, int flags);           // point of GameScene::mUnkAC, from 1
-    void fn_80128818(int id, const atn::Vector3& position, int flags);           // GameScene::Point by id
+    void fn_80128818(int id, const atn::Vector3& position, int flags);           // gs::WarpPoint by id
     void fn_80128930(CharaTask* target, const atn::Vector3& position, int flags);
     void fn_80128A30(const atn::Vector3& target, const atn::Vector3& position, int flags, float a);
     void fn_80128B20(CharaTask* target, const atn::Vector3& position, int flags, float distance);

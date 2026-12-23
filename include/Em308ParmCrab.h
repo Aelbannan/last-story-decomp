@@ -81,8 +81,8 @@ public:
     float mUnk1544;                  // +0x1544, 0x802F6F20, angle before the turn
     float mUnk1548;                  // +0x1548, 0x802F6F24, angle after the turn
     atn::Vector3 mUnk154C;           // +0x154C, 0x802F8E54, speed of StartAppear
-    std::vector<const GameScene::Point*> mUnk1558;// +0x1558, destroyed at 0x802F7364, element type unknown
-    const GameScene::Point* mUnk1564;// +0x1564, 0x802F81D0, point that it flees to
+    std::vector<const gs::WarpPoint*> mUnk1558;// +0x1558, destroyed at 0x802F7364, element type unknown
+    const gs::WarpPoint* mUnk1564;// +0x1564, 0x802F81D0, point that it flees to
     unsigned char mUnk1568[0xC];     // +0x1568, unknown
     int mBuildUpTime;                // +0x1574, "BuildUpTime"
     const db::Skill* mBuildUpSkill;  // +0x1578, "BuildUpSkillId"
@@ -94,9 +94,9 @@ public:
     int mUnk1590;                    // +0x1590, 0x802F6F4C
     float mEscapeHpRate;             // +0x1594, "EscapeHpRate"
     float mEscapeSpeed;              // +0x1598, "EscapeSpeed"
-    const GameScene::Point* mUnk159C;// +0x159C, 0x802FC428, point that it flees to
+    const gs::WarpPoint* mUnk159C;// +0x159C, 0x802FC428, point that it flees to
     atn::Vector3 mUnk15A0;           // +0x15A0, 0x802FC70C, position of that point
-    std::vector<const GameScene::Point*> mBasePoints;// +0x15AC, "BasePoints"
+    std::vector<const gs::WarpPoint*> mBasePoints;// +0x15AC, "BasePoints"
     int mUnk15B8;                    // +0x15B8, 0x802F6F60, bit flags: 1 "Move", 2 "NormalAttack", 4 "Needle", 8 "Recover", 0x10 "RecoverMove"
     CharaTask* mUnk15BC;             // +0x15BC, 0x802F6F64
     unsigned char mUnk15C0[0x4];     // +0x15C0, unknown

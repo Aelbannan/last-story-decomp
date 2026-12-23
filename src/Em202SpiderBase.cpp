@@ -207,7 +207,7 @@ bool Em202SpiderBase::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const GameScene::Point* basePoint = GameTask::instance_->FindPoint(id);
+                        const gs::WarpPoint* basePoint = GameTask::instance_->FindPoint(id);
                         if (basePoint != 0) {
                             mBasePoints.push_back(basePoint);
                         }

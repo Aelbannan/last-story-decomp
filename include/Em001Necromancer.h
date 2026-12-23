@@ -56,8 +56,8 @@ public:
     int mUnk14B8;                                // +0x14B8, "necro_type" (0x80244ADC)
     int mUnk14BC;                                // +0x14BC, "warp_count" (0x80244960)
     float mUnk14C0;                              // +0x14C0, "warp_count_dist" (0x80244988)
-    std::vector<const GameScene::Point*> mUnk14C4;  // +0x14C4, points from "warp_point" (0x802449A4)
-    std::vector<const GameScene::Point*> mUnk14D0;  // +0x14D0, points from "reinforce_point" (0x802449FC)
+    std::vector<const gs::WarpPoint*> mUnk14C4;  // +0x14C4, points from "warp_point" (0x802449A4)
+    std::vector<const gs::WarpPoint*> mUnk14D0;  // +0x14D0, points from "reinforce_point" (0x802449FC)
     std::vector<CharaTask*> mUnk14DC;            // +0x14DC, from "reinforce_chara" (0x80244A54)
     atn::static_vector<Em001Necromancer*, 8> mUnk14E8;  // +0x14E8, from "alter" (0x80244B10), used as this class at 0x80246E10
     Em001Necromancer* mUnk150C;                  // +0x150C, 0x80246E10

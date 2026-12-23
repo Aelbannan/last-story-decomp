@@ -258,7 +258,7 @@ bool Em204MulueMp::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const GameScene::Point* point = GameTask::instance_->mUnk10D8->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->mUnk10D8->FindPoint(id);
                         if (point != 0) {
                             mTacklePoint.push_back(point);
                         }
@@ -267,7 +267,7 @@ bool Em204MulueMp::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const GameScene::Point* point = GameTask::instance_->mUnk10D8->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->mUnk10D8->FindPoint(id);
                         if (point != 0) {
                             mSpinPoint.push_back(point);
                         }

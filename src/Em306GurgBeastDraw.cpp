@@ -54,7 +54,7 @@ inline void Em306GurgBeast::ControlByPad() {
 inline void Em306GurgBeast::SelectHomePoint() {
     float nearest = 1e16f;
     for (int i = 0; i < mHomePoints.size(); i++) {
-        const GameScene::Point* point = mHomePoints[i];
+        const gs::WarpPoint* point = mHomePoints[i];
         float distance = (point->mPosition - mPosition).GetSquareLength();
         if (distance < nearest) {
             mUnk1518 = point;
@@ -177,7 +177,7 @@ void Em306GurgBeast::fn_802EE9A8(const char* data, unsigned int size) {
             if (scene != 0) {
                 cell = csv.GetNextCell();
                 while (cell != 0 && *cell != '\0' && !mHomePoints.full()) {
-                    const GameScene::Point* point = scene->FindPoint(atoi(cell));
+                    const gs::WarpPoint* point = scene->FindPoint(atoi(cell));
                     if (point != 0) {
                         mHomePoints.push_back(point);
                     }

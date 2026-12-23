@@ -148,8 +148,8 @@ void EnemyJill::fn_8032E3DC() {
         } else if (strcmp(cell, "ColMat") == 0) {
             int index = atoi(csv.GetNextCell());
             if (index < 4) {
-                atn::ColorMatrixParam& param = mUnk1660[index];
-                param.mUnk00 = 1;
+                atn::RenderConfig::ColorMatrix& param = mUnk1660[index];
+                param.mEnabled = 1;
                 param.mRow[0].x = atn::atof(csv.GetNextCell());
                 param.mRow[0].y = atn::atof(csv.GetNextCell());
                 param.mRow[0].z = atn::atof(csv.GetNextCell());
@@ -802,21 +802,16 @@ void EnemyJill::fn_803317F4() {
     }
 }
 
-// The name is descriptive.
-static inline atn::Vector4 Lerp(const atn::Vector4& a, const atn::Vector4& b, float rate) {
-    return (b - a) * rate + a;
-}
-
 void EnemyJill::fn_80331898() {
     if (mCtrlMode == 6) {
         if (mModel.GetMotionFrame(0) >= 10.0f) {
             atn::RenderConfig* config = atn::RenderConfig::instance_;
-            atn::ColorMatrixParam param = config->mColorMatrix;
-            const atn::ColorMatrixParam& target = mUnk1660[mUnk1574];
-            param.mRow[0] = Lerp(param.mRow[0], target.mRow[0], 0.1f);
-            param.mRow[1] = Lerp(param.mRow[1], target.mRow[1], 0.1f);
-            param.mRow[2] = Lerp(param.mRow[2], target.mRow[2], 0.1f);
-            param.mRow[3] = Lerp(param.mRow[3], target.mRow[3], 0.1f);
+            atn::RenderConfig::ColorMatrix param = config->mColorMatrix;
+            const atn::RenderConfig::ColorMatrix& target = mUnk1660[mUnk1574];
+            param.mRow[0] = atn::Lerp(param.mRow[0], target.mRow[0], 0.1f);
+            param.mRow[1] = atn::Lerp(param.mRow[1], target.mRow[1], 0.1f);
+            param.mRow[2] = atn::Lerp(param.mRow[2], target.mRow[2], 0.1f);
+            param.mRow[3] = atn::Lerp(param.mRow[3], target.mRow[3], 0.1f);
             config->mColorMatrix = param;
         }
     } else {

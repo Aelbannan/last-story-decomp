@@ -96,7 +96,7 @@ inline void Em203GreaterDaemon::StartTakeOff() {
     SetUnk560(4);
     GameScene* scene = GameTask::GetInstance()->GetScene();
     int no = scene->fn_803C1560(mPosition, fn_80179D44(), 0, 1, -1.0f, 1);
-    const GameScene::Unk98* point = &scene->mUnk98[no - 1];
+    const gs::MovePoint* point = &scene->mUnk98[no - 1];
     mUnk151C = point->mPosition - mPosition;
     mUnk1528 = atn::NormalizeAngle(GetRotation(mUnk1978 - point->mPosition).y - mRotation.y);
     mUnk153C = 0;
@@ -229,7 +229,7 @@ bool Em203GreaterDaemon::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const GameScene::Point* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
                         if (point != 0) {
                             mFlyPoint.push_back(point);
                         }
@@ -238,7 +238,7 @@ bool Em203GreaterDaemon::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const GameScene::Point* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
                         if (point != 0) {
                             mHoverPoint.push_back(point);
                         }
@@ -289,7 +289,7 @@ bool Em203GreaterDaemon::Query() {
             } while (csv.NextLine());
         }
         fn_802914F8();
-        const GameScene::Point* point = GameTask::GetInstance()->GetScene()->FindPoint(1001);
+        const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(1001);
         if (point != 0) {
             mUnk1978 = point->mPosition;
         } else {
@@ -363,7 +363,7 @@ void Em203GreaterDaemon::LoopExecute() {
                     SetUnk560(4);
                     GameScene* scene = GameTask::GetInstance()->GetScene();
                     int no = scene->fn_803C1560(mPosition, fn_80179D44(), 0, 1, -1.0f, 1);
-                    const GameScene::Unk98* point = &scene->mUnk98[no - 1];
+                    const gs::MovePoint* point = &scene->mUnk98[no - 1];
                     mUnk151C = point->mPosition - mPosition;
                     mUnk1528 = atn::NormalizeAngle(GetRotation(mUnk1978 - point->mPosition).y - mRotation.y);
                     mUnk153C = 0;

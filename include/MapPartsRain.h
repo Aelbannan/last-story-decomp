@@ -20,9 +20,8 @@ public:
     virtual void Slot5(atn::MindowsFolder* folder);               // slot 5, 0x8049D1B4
 
     // Mixes two rains into this one; name descriptive.
-    void Blend(const MapPartsRain* from, const MapPartsRain* to);  // 0x8049D1A4
+    void Blend(const MapPartsRain* from, const MapPartsRain* to, float rate);  // 0x8049D1A4
 
-private:
     int mEnabled;     // +0x50
     atn::Rain mRain;  // +0x54
 };

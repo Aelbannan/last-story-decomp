@@ -21,8 +21,7 @@ public:
 
     int mUnk00;                 // +0x00, 1
     atn::Vector2 mUnk04;        // +0x04, position, moved by mUnk14
-    float mUnk0C;               // +0x0C
-    float mUnk10;               // +0x10
+    atn::Vector2 mUnk0C;        // +0x0C, size
     atn::Vector2 mUnk14;        // +0x14, added to mUnk04 every frame
     float mUnk1C;               // +0x1C, angle in degrees, kept from -180 to 180
     float mUnk20;               // +0x20, added to mUnk1C every frame

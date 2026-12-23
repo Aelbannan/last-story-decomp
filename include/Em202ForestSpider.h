@@ -87,7 +87,7 @@ public:
     virtual void vfunc87();                         // slot 87 0x80276944, new
     virtual void vfunc88();                         // slot 88 0x80277AF0, new
     virtual void vfunc89();                         // slot 89 0x80277968, new
-    virtual const GameScene::Point* vfunc90();      // slot 90 0x80278330, new
+    virtual const gs::WarpPoint* vfunc90();      // slot 90 0x80278330, new
     virtual CharaTask* vfunc91();                   // slot 91 0x80276D58, new
 
     void fn_8027688C();                                // starts an action: clears two counters, takes a hit id
@@ -105,8 +105,8 @@ public:
 
     std::vector<CharaTask*> mUnk14B0;  // +0x14B0, destroyed at 0x80272F78
     int mUnk14BC;                      // +0x14BC, "ReinforceCenter" in the file (0x80279E50)
-    std::vector<const GameScene::Point*> mUnk14C0;  // +0x14C0, "ThreadPoint" in the file (0x80279ED4)
-    const GameScene::Point* mUnk14CC;  // +0x14CC, 0x80277904
+    std::vector<const gs::WarpPoint*> mUnk14C0;  // +0x14C0, "ThreadPoint" in the file (0x80279ED4)
+    const gs::WarpPoint* mUnk14CC;  // +0x14CC, 0x80277904
     CharaTask* mUnk14D0;               // +0x14D0, 0x80277730
     CharaTask* mUnk14D4;               // +0x14D4, 0x80272824
     int mUnk14D8;                      // +0x14D8, 0x802754BC

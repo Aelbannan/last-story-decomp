@@ -115,7 +115,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
     }
 
     for (int i = 0; i < 3; i++) {
-        const GameScene::Point* base = GameTask::instance_->FindPoint(mUnk1500[i]);
+        const gs::WarpPoint* base = GameTask::instance_->FindPoint(mUnk1500[i]);
         if (base != 0) {
             mUnk150C[i] = base;
         } else {
@@ -124,7 +124,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
         }
     }
     GameScene* scene = GameTask::instance_->mUnk10D8;
-    const GameScene::Point* center = scene->FindPoint(901);
+    const gs::WarpPoint* center = scene->FindPoint(901);
     if (center != 0) {
         mUnk1600 = center;
         mUnk1608 = scene->FindPoint(901)->mPosition;
@@ -135,7 +135,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
     for (int i = 0; i < 2; i++) {
         for (int j = 0; j < 2; j++) {
             mUnk14C4[i][j] = id++;
-            const GameScene::Point* wall = scene->FindPoint(mUnk14C4[i][j]);
+            const gs::WarpPoint* wall = scene->FindPoint(mUnk14C4[i][j]);
             if (wall != 0) {
                 atn::Vector3 position(wall->mPosition);
                 mUnk1638[i][j].x = position.x;
@@ -349,7 +349,7 @@ void Em309Ghoul::LoopExecute() {
             BattleTask::instance_->fn_80109828(text);
         }
         if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'H')) {
-            const GameScene::Point* point = mUnk150C[0];
+            const gs::WarpPoint* point = mUnk150C[0];
             mPosition = point->mPosition;
             mRotation.y = point->mRotationY;
             mRotation.z = 0.0f;

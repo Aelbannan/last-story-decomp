@@ -146,7 +146,7 @@ bool Em202ForestSpider::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const GameScene::Point* threadPoint = GameTask::instance_->FindPoint(id);
+                        const gs::WarpPoint* threadPoint = GameTask::instance_->FindPoint(id);
                         if (threadPoint != 0) {
                             mUnk14C0.push_back(threadPoint);
                         }
@@ -712,7 +712,7 @@ void Em202ForestSpider::vfunc71() {
 }
 
 void Em202ForestSpider::vfunc72() {
-    const GameScene::Point* point = GameTask::instance_->FindPoint(mUnk14BC);
+    const gs::WarpPoint* point = GameTask::instance_->FindPoint(mUnk14BC);
     atn::Vector3 difference = mPosition - point->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
@@ -1057,11 +1057,11 @@ void Em202ForestSpider::fn_80278218(atn::Vector3& result) {
     result *= scale;
 }
 
-const GameScene::Point* Em202ForestSpider::vfunc90() {
+const gs::WarpPoint* Em202ForestSpider::vfunc90() {
     // Looks for the farthest point.
     atn::Vector3 center;
     fn_80278218(center);
-    const GameScene::Point* farthest = 0;
+    const gs::WarpPoint* farthest = 0;
     float maxLength = 0.0f;
     for (unsigned int i = 0; i < mUnk14C0.size(); i++) {
         float squareLength = (center - mUnk14C0[i]->mPosition).GetSquareLength();

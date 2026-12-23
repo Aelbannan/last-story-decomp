@@ -130,9 +130,9 @@ public:
     const db::Skill* mTackleID;        // +0x14DC
     const db::Skill* mClawID;          // +0x14E0
     const db::Skill* mSpecialBreathID; // +0x14E4
-    std::vector<const GameScene::Point*> mHoverPoint;  // +0x14E8
-    std::vector<const GameScene::Point*> mFlyPoint;  // +0x14F4
-    const GameScene::Point* mCenterPoint;  // +0x1500
+    std::vector<const gs::WarpPoint*> mHoverPoint;  // +0x14E8
+    std::vector<const gs::WarpPoint*> mFlyPoint;  // +0x14F4
+    const gs::WarpPoint* mCenterPoint;  // +0x1500
     int mUnk1504;                      // +0x1504, number of the point that is flown to
     int mUnk1508;                      // +0x1508, number of the point before it
     int mUnk150C;                      // +0x150C, number of the point after it
@@ -141,8 +141,8 @@ public:
     float mFlyingDist;                 // +0x1518, this and the other members without mUnk have the labels of Query
     atn::Vector3 mUnk151C;             // +0x151C, distance to move
     float mUnk1528;                    // +0x1528, angle to turn
-    const GameScene::Point* mUnk152C;  // +0x152C, start of the flight
-    const GameScene::Point* mUnk1530;  // +0x1530, end of the flight
+    const gs::WarpPoint* mUnk152C;  // +0x152C, start of the flight
+    const gs::WarpPoint* mUnk1530;  // +0x1530, end of the flight
     float mUnk1534;                    // +0x1534, rotation at the start of a turn
     float mUnk1538;                    // +0x1538, rotation at the end of a turn
     int mUnk153C;                      // +0x153C, frames on the ground

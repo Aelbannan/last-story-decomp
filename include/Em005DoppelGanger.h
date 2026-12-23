@@ -64,8 +64,8 @@ public:
     int mUnk151C;                   // +0x151C, 0x80250ADC
     int mUnk1520;                   // +0x1520, 0x80250AFC
     int mUnk1524;                   // +0x1524, 0x80250AE4
-    const GameScene::Point* mUnk1528;  // +0x1528, "JumpPoint" (0x802510AC)
-    const GameScene::Point* mUnk152C;  // +0x152C, "WarpPoint" (0x80251120)
+    const gs::WarpPoint* mUnk1528;  // +0x1528, "JumpPoint" (0x802510AC)
+    const gs::WarpPoint* mUnk152C;  // +0x152C, "WarpPoint" (0x80251120)
     atn::Vector3 mUnk1530;          // +0x1530, center of the area on the mirror, also the key of its effect
     float mUnk153C;                 // +0x153C, radius of that area
     int mUnk1540;                   // +0x1540, frames that the area stays (0x80251868)

@@ -13,6 +13,8 @@ public:
     virtual ~EnemyManager();  // 0x80334BCC
     virtual bool Query();     // 0x80334C5C
 
+    atn::MindowsFolder* GetFolder() { return mUnk58; }  // inlined at 0x803C0E44; the name is descriptive
+
     static EnemyManager* GetInstance() { return instance_; }  // 0x801A03E0 where it is not inlined; descriptive name
     static EnemyManager* instance_;  // 0x8087F408
 

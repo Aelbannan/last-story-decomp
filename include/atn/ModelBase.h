@@ -99,8 +99,7 @@ public:
     }
 
     void LoadRequest(const char* name, const char* arg1);  // 0x8008AD4C
-    // Out of line at 0x8008B130. The name of the loaded file.
-    const char* fn_8008B130() const { return mLod[0].mHandle.GetName(); }
+    const char* fn_8008B130() const;  // 0x8008B130: the name of the loaded file, that of mLod[0].mHandle
     // Calculates the node matrices from the motion buffer, which may be null. The callback may change the buffer.
     void fn_800902C0(MotionBuffer* buffer, boost::function<void(MotionBuffer*, int)> callback);  // 0x800902C0
     int IsLoading();                                        // 0x8008B140

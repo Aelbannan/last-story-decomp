@@ -28,7 +28,7 @@ void fn_804AAD54(MiniMapTask* miniMap, int iconNo);
 ChaseManager* ChaseManager::sInstance;
 
 static inline MiniMapTask* GetMiniMap() {
-    return lbl_8087FA20 != 0 ? lbl_8087FA20->mMiniMap : 0;
+    return TownTask::instance_ != 0 ? TownTask::instance_->mMiniMap : 0;
 }
 
 static inline atn::Vector3 GetViewDirection(const atn::RenderManager* render) {
@@ -327,7 +327,7 @@ void ChaseManager::AddPlayer(int id) {
 
 void ChaseManager::SetTarget(int pointId) {
     RemoveMiniMapIcon();
-    const GameScene::Point* point = GameTask::instance_->FindPoint(pointId);
+    const gs::WarpPoint* point = GameTask::instance_->FindPoint(pointId);
     if (point != 0) {
         mTargetPointId = pointId;
         mTargetPosition = point->mPosition;

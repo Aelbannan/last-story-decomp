@@ -528,6 +528,7 @@ config.libs.append({
         Object(NonMatching, "MapPartsOcean.cpp"),
         Object(NonMatching, "MapPartsRain.cpp"),
         Object(NonMatching, "MapManager.cpp"),
+        Object(NonMatching, "GameScene.cpp"),
         Object(NonMatching, "MapTask.cpp"),
         Object(NonMatching, "AreaEffConfig.cpp"),
         Object(NonMatching, "AIManager.cpp"),

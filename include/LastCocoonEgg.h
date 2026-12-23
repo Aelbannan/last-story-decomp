@@ -56,8 +56,8 @@ private:
 
     // Settings for the screen, constructor 0x804533E4, sizeof 0xD0.
     struct ScreenEffect {
-        atn::BloomParam mBloom;        // +0x00
-        atn::ColorMatrixParam mColor;  // +0x80
+        atn::RenderConfig::Bloom mBloom;        // +0x00
+        atn::RenderConfig::ColorMatrix mColor;  // +0x80
     };
 
     // Inlined helpers; the names are descriptive.

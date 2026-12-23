@@ -177,7 +177,7 @@ bool Em001Necromancer::Query() {
                         int id;
                         do {
                             id = atn::atoi(csv.GetNextCell());
-                            const GameScene::Point* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
+                            const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
                             if (point != 0) {
                                 mUnk14C4.push_back(point);
                             }
@@ -186,7 +186,7 @@ bool Em001Necromancer::Query() {
                         int id;
                         do {
                             id = atn::atoi(csv.GetNextCell());
-                            const GameScene::Point* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
+                            const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
                             if (point != 0) {
                                 mUnk14D0.push_back(point);
                             }

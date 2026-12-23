@@ -60,8 +60,8 @@ public:
 
     atn::LH_Binary mUnk14B0;                               // +0x14B0, constructed at 0x8025C9D0
     CharaTask* mUnk14B8;                                   // +0x14B8, target, or the leader of the players
-    const GameScene::Point* mWaitPoint;                    // +0x14BC, "WaitPointID"
-    const GameScene::Point* mShootPoint;                    // +0x14C0, "ShootPointID"
+    const gs::WarpPoint* mWaitPoint;                    // +0x14BC, "WaitPointID"
+    const gs::WarpPoint* mShootPoint;                    // +0x14C0, "ShootPointID"
     atn::SimpleVector<atn::Vector3> mHighJumpAttackPoint;  // +0x14C4, "HighJumpAttackPointID"
     int mUnk14D0;                                          // +0x14D0, frames since the start of the action
     unsigned char mUnk14D4[0x18];                          // +0x14D4, unknown

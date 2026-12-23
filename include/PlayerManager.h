@@ -23,6 +23,8 @@ public:
 
     PlayerTask* fn_8054A340(int no);  // player by number of the member, 0 if there is none
 
+    atn::MindowsFolder* GetFolder() { return mUnk5C; }  // inlined at 0x803C0B48; the name is descriptive
+
     static PlayerManager* GetInstance() { return instance_; }  // 0x8000D9E8, name descriptive
     static PlayerManager* instance_;  // 0x8087F8A0
 

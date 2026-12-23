@@ -59,7 +59,7 @@ Em310Gargoyle::Em310Gargoyle(atn::Task* parent, const gs::NpcSetPoint* point)
       mBulletRotX(1.3f),
       mBulletRotY(0.5f) {
     const GameScene* scene = GameTask::instance_->mUnk10D8;
-    mUnk14C0 = point->mUnk00 - 901;
+    mUnk14C0 = point->mId - 901;
     mUnk1510 = sBattles[mUnk14C0];
     for (int i = 0; i < 4; i++) {
         mUnk1510.mUnk48[i] = scene->FindPoint(mUnk1510.mUnk28[i].mUnk04)->mPosition -
@@ -367,11 +367,11 @@ void Em310Gargoyle::fn_8030B92C() {
     int route[4];
     route[0] = mUnk158C;
     route[1] = mUnk1588;
-    route[2] = fn_803CD958(&GameTask::instance_->mUnk10D8->mUnkA0[route[1] - 1], last - 1);
+    route[2] = GameTask::instance_->mUnk10D8->mUnkA0[route[1] - 1].fn_803CD958(last - 1);
     if (route[2] == 0) {
         route[2] = first;
     }
-    route[3] = fn_803CD958(&GameTask::instance_->mUnk10D8->mUnkA0[route[2] - 1], last - 1);
+    route[3] = GameTask::instance_->mUnk10D8->mUnkA0[route[2] - 1].fn_803CD958(last - 1);
     if (route[3] == 0) {
         route[3] = first;
     }

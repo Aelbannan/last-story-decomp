@@ -420,7 +420,7 @@ void Em401_01_WhiteLeoPard::fn_803202E0() {
                 return;
             }
         } else if (mUnk1564 >= mAttackTime) {
-            const GameScene::Point* point = scene->FindPoint(mUnk1568);
+            const gs::WarpPoint* point = scene->FindPoint(mUnk1568);
             if (point == 0) {
                 mUnk1568 = sPointIds[rand() % 3];
                 mPointMove.fn_8012539C();

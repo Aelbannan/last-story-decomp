@@ -31,6 +31,10 @@ public:
     virtual void vfunc5() = 0;                  // slot 5: sets the render states up before slot 3
     virtual void vfunc6() = 0;                  // slot 6: clean-up after slot 4
 
+    // Inlined in 0x8049ED90, 0x804A1C4C and 0x804A1D2C; the names are descriptive.
+    void SetEnabled(int enabled) { mEnabled = enabled; }
+    int IsEnabled() const { return mEnabled; }
+
 protected:
     int mEnabled;       // +0x04
     const char* mName;  // +0x08

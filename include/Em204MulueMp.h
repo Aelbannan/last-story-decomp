@@ -102,8 +102,8 @@ public:
     atn::EfpFile mUnk1530;                   // +0x1530, ef_sk008d
     atn::EfpFile mUnk153C;                   // +0x153C, ef_uc011
     atn::SoundHandle mUnk1548;               // +0x1548, sound of the spin
-    atn::static_vector<const GameScene::Point*, 16> mTacklePoint;  // +0x154C, "TacklePoint"
-    atn::static_vector<const GameScene::Point*, 16> mSpinPoint;    // +0x1590, "SpinPoint"
+    atn::static_vector<const gs::WarpPoint*, 16> mTacklePoint;  // +0x154C, "TacklePoint"
+    atn::static_vector<const gs::WarpPoint*, 16> mSpinPoint;    // +0x1590, "SpinPoint"
     atn::Vector3 mUnk15D4;                   // +0x15D4, position of the first spin point
     float mMoveDistMax;                      // +0x15E0, "MoveDistMax"
     atn::Vector3 mUnk15E4;                   // +0x15E4, destination

@@ -21,7 +21,7 @@ public:
         int mKillNum;                                  // +0x04: incremented by 0x80043BF4
         int mUnk08;                                    // +0x08: incremented by 0x80043BF4 for the character that fell
         unsigned int mFlag;                            // +0x0C: bit 0 until a new start point has been selected
-        const GameScene::Point* mStartPoint;     // +0x10: removed from mStartPoints while it is in use
+        const gs::WarpPoint* mStartPoint;     // +0x10: removed from mStartPoints while it is in use
     };
 
     // Range of message numbers, sizeof 8 (0x80043D58).
@@ -33,7 +33,7 @@ public:
     };
 
     static ArenaTask* SetTask(atn::Task* parent);     // 0x8004318C, creates the instance when needed
-    static int IsArenaScene(int type, int sceneId);  // 0x800431F4, name descriptive
+    static int IsArenaScene(int type, int sceneId, int subId);  // 0x800431F4, name descriptive
 
     explicit ArenaTask(atn::Task* parent);
     virtual ~ArenaTask();        // slot 0, 0x800434A8
@@ -53,7 +53,7 @@ private:
     int mRule;                 // +0x058: compared with 0 and 1 by 0x80043B34; characters start again with 0
     int mUnk5C;                // +0x05C
     atn::static_vector<Member, 16> mMembers;                             // +0x060
-    atn::static_vector<const GameScene::Point*, 64> mStartPoints;  // +0x1A4: ids from 50000 on
+    atn::static_vector<const gs::WarpPoint*, 64> mStartPoints;  // +0x1A4: ids from 50000 on
     int mUnk2A8;                                                         // +0x2A8: sum of the team with number 2
     int mUnk2AC;                                                         // +0x2AC: sum of the other team
     int mFlashTimer;                                                     // +0x2B0: 15 after a kill

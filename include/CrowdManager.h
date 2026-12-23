@@ -20,6 +20,8 @@ public:
 
     static CrowdManager* SetTask(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int arg2);  // 0x801EA4B0
 
+    void SetPosition(const atn::Vector3& position) { mUnk48 = position; }  // inlined at 0x803C10D8; descriptive name
+
     static CrowdManager* sInstance;  // 0x8087F128
 
 private:

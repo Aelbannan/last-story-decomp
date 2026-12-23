@@ -338,7 +338,7 @@ bool Em203GreaterDaemonRed::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const GameScene::Point* hoverPoint = scene->FindPoint(id);
+                        const gs::WarpPoint* hoverPoint = scene->FindPoint(id);
                         if (hoverPoint != 0) {
                             mHighInsideHoverPoint.push_back(hoverPoint);
                         }
@@ -350,7 +350,7 @@ bool Em203GreaterDaemonRed::Query() {
                         mHoverDirection.push_back(direction);
                     } while (direction != 0);
                 } else if (strcmp(cell, "CenterPoint") == 0) {
-                    const GameScene::Point* center = scene->FindPoint(atn::atoi(csv.GetNextCell()));
+                    const gs::WarpPoint* center = scene->FindPoint(atn::atoi(csv.GetNextCell()));
                     if (center != 0) {
                         mCenterPoint = center->mPosition;
                     }
@@ -379,7 +379,7 @@ bool Em203GreaterDaemonRed::Query() {
                 }
             } while (csv.NextLine());
         }
-        const GameScene::Point* point = scene != 0 ? scene->FindPoint(600) : 0;
+        const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(600) : 0;
         if (point != 0) {
             mUnk1654 = point->mPosition;
         } else {

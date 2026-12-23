@@ -28,7 +28,7 @@ public:
     };
 
     static SongManager* SetTask(atn::Task* parent);  // 0x805A2244, creates the instance when needed
-    static int IsSongScene(int type, int sceneId);   // 0x805A2408, name descriptive
+    static int IsSongScene(int type, int sceneId, int subId);   // 0x805A2408, name descriptive
 
     explicit SongManager(atn::Task* parent);
     virtual ~SongManager();      // slot 0, 0x805A2438

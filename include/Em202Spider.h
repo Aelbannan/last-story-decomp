@@ -52,8 +52,8 @@ public:
     atn::LH_Binary mUnk14B0;         // +0x14B0, constructed at 0x8027C9C8
     int mUnk14B8;                    // +0x14B8, 0x8027CB08, id of the "1st_needle_point"
     int mUnk14BC;                    // +0x14BC, 0x8027CB0C, id of the "tackle_point"
-    std::vector<const GameScene::Point*> mUnk14C0;  // +0x14C0, "needle_point" in the file (0x8027D26C)
-    std::vector<const GameScene::Point*> mUnk14CC;  // +0x14CC, "outer_point" in the file (0x8027D514)
+    std::vector<const gs::WarpPoint*> mUnk14C0;  // +0x14C0, "needle_point" in the file (0x8027D26C)
+    std::vector<const gs::WarpPoint*> mUnk14CC;  // +0x14CC, "outer_point" in the file (0x8027D514)
     int mUnk14D8;                    // +0x14D8, 0x8027CA08
     float mUnk14DC;                  // +0x14DC, 0x8027CA0C
     float mUnk14E0;                  // +0x14E0, 0x8027D7F0

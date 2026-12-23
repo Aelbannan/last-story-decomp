@@ -44,6 +44,52 @@ public:
         }
     }
 
+    // The same with a tag; the name of the array is not used in the game. 0x803C8810 for int.
+    void Create(unsigned int size, MemoryTag tag, const char* name) {
+        if (mData != 0) {
+            delete[] mData;
+        }
+        mSize = size;
+        if (mSize != 0) {
+            mData = new (tag, "", "", 0) T[mSize];
+        } else {
+            mData = 0;
+        }
+    }
+
+    // Keeps the elements that fit. 0x803CA014 for int; the name is descriptive.
+    void Resize(unsigned int size, MemoryTag tag, const char* name) {
+        if (size != mSize) {
+            T* oldData = mData;
+            unsigned int oldSize = mSize;
+            mSize = size;
+            if (mSize != 0) {
+                mData = new (tag, "", "", 0) T[mSize];
+                if (oldData != 0 && oldSize != 0) {
+                    for (unsigned int i = 0; i < (oldSize < mSize ? oldSize : mSize); i++) {
+                        mData[i] = oldData[i];
+                    }
+                }
+            } else {
+                mData = 0;
+            }
+            if (oldData != 0) {
+                delete[] oldData;
+            }
+        }
+    }
+
+    // Copies the elements; inlined in the copies of 0x803C7A24.
+    SimpleArray& operator=(const SimpleArray& other) {
+        Create(other.mSize, MEMORY_TAG_0, "");
+        for (unsigned int i = 0; i < mSize; i++) {
+            mData[i] = other.mData[i];
+        }
+        return *this;
+    }
+
+    T* GetData() { return mData; }  // 0x803C7D18 where it is not inlined; the name is descriptive
+
     T& operator[](unsigned int index) { return mData[index]; }
     const T& operator[](unsigned int index) const { return mData[index]; }
 

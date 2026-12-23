@@ -14,6 +14,8 @@ public:
     virtual ~NpcManager();  // 0x80547878
     virtual bool Query();   // 0x80547908
 
+    atn::MindowsFolder* GetFolder() { return mUnk58; }  // inlined at 0x803C0820; the name is descriptive
+
     static NpcManager* instance_;  // 0x8087F890
 
 private:

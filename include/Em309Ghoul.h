@@ -74,8 +74,8 @@ public:
     int mUnk14F8;                   // +0x14F8, 0x802FC898
     float mUnk14FC;                 // +0x14FC, 0x802FC89C
     int mUnk1500[3];                // +0x1500, numbers of the points "base1=" to "base3=" (0x802FCBC4)
-    const GameScene::Point* mUnk150C[3];  // +0x150C, their points (0x802FCC84)
-    const GameScene::Point* mUnk1518;     // +0x1518, one of mUnk150C (0x802FD298)
+    const gs::WarpPoint* mUnk150C[3];  // +0x150C, their points (0x802FCC84)
+    const gs::WarpPoint* mUnk1518;     // +0x1518, one of mUnk150C (0x802FD298)
     int mUnk151C;                   // +0x151C, 0x802FC8A0
     int mUnk1520;                   // +0x1520, 0x802FC8A4
     int mUnk1524;                   // +0x1524, 0x802FF708
@@ -105,8 +105,8 @@ public:
     int mUnk15EC;                   // +0x15EC, 0x802FC940
     int mUnk15F0;                   // +0x15F0, 0x802FC944
     atn::Vector3 mUnk15F4;          // +0x15F4, 0x80303CD8
-    const GameScene::Point* mUnk1600;  // +0x1600, point 901 (0x802FCCF8)
-    const GameScene::Point* mUnk1604;  // +0x1604, point 1104 (0x802FCEB8)
+    const gs::WarpPoint* mUnk1600;  // +0x1600, point 901 (0x802FCCF8)
+    const gs::WarpPoint* mUnk1604;  // +0x1604, point 1104 (0x802FCEB8)
     atn::Vector3 mUnk1608;          // +0x1608, 0x802FCD50
     GimmickCommon* mUnk1614;        // +0x1614, gimmick 2058 (0x802FD2C0)
     atn::Vector3 mUnk1618;          // +0x1618, 0x80303CC0

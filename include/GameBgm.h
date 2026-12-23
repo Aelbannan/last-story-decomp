@@ -39,6 +39,8 @@ public:
 
     int GetNumber() const { return mUnk84 != 0 ? mNext.mNumber : mCurrent.mNumber; }
 
+    int GetState() const { return mState; }  // inlined at 0x803C0500; the name is descriptive
+
     static GameBgm* instance_;  // 0x8087F448
 
 private:

@@ -107,7 +107,7 @@ public:
     SphereState mUnk18D4[3];               // +0x18D4
     int mUnk18EC;                          // +0x18EC: 0, 1 when the local flag 206 is 2
     int mUnk18F0;                          // +0x18F0: 0
-    const GameScene::Point* mUnk18F4;      // +0x18F4: point 2 of the scene
+    const gs::WarpPoint* mUnk18F4;      // +0x18F4: point 2 of the scene
     GimmickCommon* mUnk18F8;               // +0x18F8: 0, gimmick 28060, 100
     atn::ColliSphere mUnk18FC;             // +0x18FC: the only collision that EnableCharaInfo refuses
     atn::Vector3 mUnk1948;                 // +0x1948: position of mUnk18F8

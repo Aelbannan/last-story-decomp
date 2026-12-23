@@ -1,25 +1,151 @@
 #include "MapTask.h"
+#include "Config.h"
+#include "GameTask.h"
+#include "GimmickManager.h"
+#include "MapManager.h"
+#include "MapPartsGimmickLoc.h"
+#include "MapPartsModel.h"
+#include "MapPartsRain.h"
 #include "MemoryTag.h"
+#include "TownTask.h"
+#include "atn/Crc.h"
+#include "atn/File.h"
+#include "atn/GraphicsDevice.h"
+#include "atn/LayerReflect.h"
+#include "atn/MatrixUtil.h"
+#include "atn/PostFxManager.h"
+#include "atn/RenderConfig.h"
+#include "atn/RenderManager.h"
+#include "atn/Scene.h"
+#include "atn/StringUtil.h"
+#include "db/MapTable.h"
+#include "macros.h"
+
+#include <revolution/GX.h>
+#include <string.h>
 
 extern "C" int sprintf(char* buffer, const char* format, ...);
 
+extern "C" {
+void fn_8006FE08(const atn::AABB& box, unsigned int color);  // draws the edges of a box
+void fn_8009FE24();                                          // frees the shared models that are not used any more
+void fn_800B2180(atn::Rain* rain);                           // creates the drops of a rain
+int fn_80496A28(const char* cell);                           // part type of the first cell of a line, -1 if unknown
+MapPartsBase* fn_80496B3C(atn::Task* parent, const char* cell, atn::CsvTab& csv);  // creates the part of a line
+}
+
+void MapTask::fn_8049D264(atn::MindowsListener* listener, int** value) {
+    MapTask* map = (MapTask*)listener;
+    map->fn_804A0E18("<all>", **value);
+}
+
+int MapTask::fn_8049D2E4(int type, int id, int subId) {
+    if (type == 1) {
+        return 1;
+    }
+    if (type == 2) {
+        if (id == 4) {
+            return subId == 1 || subId == 3;
+        }
+        if (id == 5) {
+            return subId == 1 || subId == 3;
+        }
+        if (id == 2 && subId == 1) {
+            return 1;
+        }
+        if (id == 16 && subId == 2) {
+            return 1;
+        }
+        if (id == 7 && subId == 1) {
+            return 1;
+        }
+        if (id == 18 && subId == 1) {
+            return 1;
+        }
+        if (id == 12) {
+            return 1;
+        }
+        if (id == 19) {
+            return 1;
+        }
+        if (id == 24) {
+            return subId == 2 || subId == 3;
+        }
+        if (id == 25) {
+            return subId == 1 || subId == 2;
+        }
+        if (id == 35 && subId == 3) {
+            return 1;
+        }
+        if (id == 36) {
+            return 1;
+        }
+        if (id == 39 && subId == 3) {
+            return 1;
+        }
+        if (id == 10 && subId == 1) {
+            return 1;
+        }
+        if (id == 14) {
+            return subId == 2 || subId == 3 || subId == 6;
+        }
+        if (id == 41) {
+            return subId == 2 || subId == 3 || subId == 6 || subId == 8;
+        }
+        if (id == 42) {
+            return 1;
+        }
+        if (id == 40) {
+            return subId == 5 || subId == 8;
+        }
+        if (id == 54) {
+            return subId == 1;
+        }
+    }
+    if (type == 3 || type == 4) {
+        return 1;
+    }
+    return 0;
+}
+
+int MapTask::GetMapNameFromId(char* name, int type, int id, int subId) {
+    switch (type) {
+        case 0:
+            sprintf(name, "wd%03d_%02d\0", id, subId);
+            break;
+        case 1:
+            sprintf(name, "tw%02d_%02d\0", id, subId);
+            break;
+        case 2:
+            sprintf(name, "dg%03d_%02d\0", id, subId);
+            break;
+        case 3:
+        case 4:
+            sprintf(name, "mp%03d_%02d\0", id, subId);
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
+
 int MapTask::GetMapGroupName(char* name, int type, int id) {
     switch (type) {
-    case 0:
-        sprintf(name, "wd%03d", id);
-        break;
-    case 1:
-        sprintf(name, "tw%02d", id);
-        break;
-    case 2:
-        sprintf(name, "dg%03d", id);
-        break;
-    case 3:
-    case 4:
-        sprintf(name, "mp%03d", id);
-        break;
-    default:
-        return 0;
+        case 0:
+            sprintf(name, "wd%03d\0", id);
+            break;
+        case 1:
+            sprintf(name, "tw%02d\0", id);
+            break;
+        case 2:
+            sprintf(name, "dg%03d\0", id);
+            break;
+        case 3:
+        case 4:
+            sprintf(name, "mp%03d\0", id);
+            break;
+        default:
+            return 0;
     }
     return 1;
 }
@@ -29,4 +155,715 @@ MapTask* MapTask::SetTask(atn::Task* parent, const char* fileName) {
         return new (MEMORY_TAG_12, "", "", 0) MapTask(parent, fileName);
     }
     return 0;
+}
+
+MapTask* MapTask::SetTask(atn::Task* parent, int type, int id, int subId) {
+    if (parent != 0) {
+        if (type == 1) {
+            return new (MEMORY_TAG_12, "", "", 0) TownTask(parent, type, id, subId);
+        }
+        return new (MEMORY_TAG_12, "", "", 0) MapTask(parent, type, id, subId);
+    }
+    return 0;
+}
+
+MapTask::MapTask(atn::Task* parent, const char* fileName)
+    : atn::Task(parent), mType(0), mId(0), mSubId(0), mConfig(0), mParts(0), mUnk74(0),
+      mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mCurrentArea(0), mFolder(0), mUnk0E0(0), mUnk0E4(0), mUnk0E8(0),
+      mUnk0EC(0), mUnk0F0(0.0f), mUnk0F4(0), mUnk0F8(0), mUnk100(0), mBrightness(0), mAreaIndex(0), mUnk10C(0),
+      mAreaBlend(0.0f), mAreaBlendSpeed(0.01f), mEnabled(1) {
+    mBox.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
+    mBox.mMax = atn::Vector3(-1e16f, -1e16f, -1e16f);
+    if (MapManager::instance_ != 0) {
+        MapManager::instance_->AddMap(this);
+    }
+    mMapFile.VFunc01(fileName);
+}
+
+// The name is descriptive.
+static int GetMapFileName(char* fileName, int type, int id, int subId) {
+    char name[256];
+    if (MapTask::GetMapNameFromId(name, type, id, subId)) {
+        if (type == 1) {
+            sprintf(fileName, "/database/map/%s.twn", name);
+        } else {
+            sprintf(fileName, "/database/map/%s.map", name);
+        }
+        return 1;
+    }
+    return 0;
+}
+
+MapTask::MapTask(atn::Task* parent, int type, int id, int subId)
+    : atn::Task(parent), mType(type), mId(id), mSubId(subId), mConfig(0), mParts(0), mUnk74(0),
+      mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mCurrentArea(0), mFolder(0), mUnk0E0(0), mUnk0E4(0), mUnk0E8(0),
+      mUnk0EC(0), mUnk0F0(0.0f), mUnk0F4(0), mUnk0F8(0), mUnk100(0), mBrightness(0), mAreaIndex(0), mUnk10C(0),
+      mAreaBlend(0.0f), mAreaBlendSpeed(0.01f), mEnabled(1) {
+    mBox.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
+    mBox.mMax = atn::Vector3(-1e16f, -1e16f, -1e16f);
+    if (MapManager::instance_ != 0) {
+        MapManager::instance_->AddMap(this);
+    }
+    char fileName[256];
+    if (GetMapFileName(fileName, type, id, subId)) {
+        mMapFile.VFunc01(fileName);
+    }
+    mConfig = db::GetMapIdTableFromId(type, id, subId);
+    if (mConfig != 0) {
+        char path[256];
+        if (mConfig->mUnk5C[0] != '\0') {
+            sprintf(path, "/database/camera/%s.csv", mConfig->mUnk5C);
+            mCameraFile.VFunc01(path);
+        }
+        if (mConfig->mUnk60[0] != '\0') {
+            sprintf(path, "/camera/ambient/%s.xsca", mConfig->mUnk60);
+            mAmbientCamera.VFunc01(path);
+        }
+        int width = atn::GraphicsDevice::instance_->mWidth / 2;
+        int height = atn::GraphicsDevice::instance_->mHeight / 2;
+        if (mConfig->mUnk58 > 0) {
+            width *= mConfig->mUnk58;
+            height *= mConfig->mUnk58;
+        }
+        if (type == 1) {
+            width = atn::GraphicsDevice::instance_->mWidth / 4;
+            height = atn::GraphicsDevice::instance_->mHeight / 4;
+        }
+        atn::Texture& texture =
+            static_cast<atn::LayerReflect*>(atn::RenderManager::instance_->mLayers[4])->GetTexture();
+        int oldWidth = GXGetTexObjWidth(&texture.mTexObj);
+        int oldHeight = GXGetTexObjHeight(&texture.mTexObj);
+        if (oldWidth != width || oldHeight != height) {
+            texture.fn_800D5B58(width, height, GX_TF_RGB565, 0, "ReflectionTexture");
+            GXInitTexObjLOD(&texture.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+        }
+    }
+    if (GimmickManager::instance_ != 0) {
+        GimmickManager::instance_->LoadSeTable(mType, mId, mSubId);
+    }
+    if (id == 48 || id == 54) {
+        mBrightness = 1;
+    }
+}
+
+MapTask::~MapTask() {
+    mUnk74 = 0xDEADBEEF;
+    if (MapManager::instance_ != 0) {
+        MapManager::instance_->RemoveMap(this);
+    }
+    atn::RenderManager::instance_->fn_800BDB40(0);
+    fn_8009FE24();
+    mCameraFile.Release();
+}
+
+bool MapTask::Query() {
+    if (mUnk74 == 0) {
+        if (mMapFile.IsLoading()) {
+            return false;
+        }
+        mFolder = mMindows.CreateFolder(atn::FileGetLeaf(mMapFile.GetName()).c_str());
+        mFolder->AddInt("Brightness", &mBrightness, 0, 3, 1, 0, 0);
+        mFolder->AddBool("Enable", &mEnabled, fn_8049D264, (atn::MindowsListener*)this);
+        atn::MindowsFolder* folder = mFolder->AddFolder("AreaChange");
+        folder->AddInt("Index", &mAreaIndex, 0, 8, 1, 0, 0);
+        folder->AddFloat("Blend", &mAreaBlend, 0.0f, 1.0f, 0.01f, 0, 0);
+        folder->AddFloat("BlendSpeed", &mAreaBlendSpeed, 0.0f, 1.0f, 0.01f, 0, 0);
+        fn_8049ED90();
+        mUnk74 = 1;
+        if (mUnk0F4 == 0) {
+            atn::RenderConfig::instance_->SetClearColor(mClearColor);
+        }
+        mMapFile.Release();
+    }
+    if (IsChildTaskAllQueried() && !mCameraFile.IsLoading() && !mAmbientCamera.IsLoading()) {
+        if (GameTask::instance_ != 0 && (TownTask::instance_ == 0 || TownTask::instance_ == this) && mType != 5 &&
+            mType != 6) {
+            GameTask::instance_->GetCamera().fn_8037DD00();
+            fn_804A04AC(0, 0, -1, 0);
+            float rate = mConfig != 0 ? mConfig->mUnk64 : 1.0f;
+            atn::XscaData* xsca = mAmbientCamera.GetXsca();
+            GameCamera& camera = GameTask::instance_->GetCamera();
+            camera.mUnk8F4 = xsca;
+            camera.mUnk8FC = rate;
+        }
+        for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
+            part->SetTaskPause(0);
+        }
+        for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
+            mBox = mBox.fn_80070C98(part->Slot7(0));
+            part->Slot5(mFolder);
+            if (part->GetType() == 5) {
+                static_cast<MapPartsGimmickLoc*>(part)->fn_8049982C();
+            }
+            if (part->Slot10()) {
+                mUnk0EC = 1;
+            }
+        }
+        fn_8049E480();
+        mUnk0F0 = atn::RenderConfig::instance_->mDof.mUnk1C;
+
+        // All rains of the areas that are mixed need the same number of drops.
+        int count = 0;
+        for (unsigned int i = 0; i < mAreas.size(); i++) {
+            MapPartsArea* areas = mAreas[i];
+            for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
+                MapPartsArea::Area* area = areas->mAreas[j];
+                if (area->mRain != 0) {
+                    if (area->mRain->mEnabled != 0) {
+                        count = MAX(count, area->mRain->mRain.mCount);
+                    } else {
+                        area->mRain->mRain.SetCount(0);
+                    }
+                    area->mRain->SetTaskPause(0);
+                    if (mCurrentArea != 0) {
+                        area->mRain->FreezeTask();
+                    }
+                }
+            }
+        }
+        if (mCurrentArea != 0 && count > 0) {
+            for (unsigned int i = 0; i < mCurrentArea->mAreas.size(); i++) {
+                MapPartsArea::Area* area = mCurrentArea->mAreas[i];
+                if (area->mRain != 0) {
+                    area->mRain->mEnabled = 1;
+                    area->mRain->mRain.SetCount(count);
+                    if (area->mRain->mEnabled != 0) {
+                        fn_800B2180(&area->mRain->mRain);
+                    }
+                    area->mRain->SetTaskPause(0);
+                }
+            }
+            fn_804A0F80();
+        }
+        return true;
+    }
+    return false;
+}
+
+// Stands for std::operator== of two strings, which std/basic_string.h does not have.
+static bool IsEqual(const std::string& a, const std::string& b) {
+    return a.size() == b.size() && a.compare(0, a.size(), b.data(), b.size()) == 0;
+}
+
+void MapTask::fn_8049E480() {
+    MapPartsArea* areas = GetCurrentArea();
+    if (areas == 0) {
+        return;
+    }
+    for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
+        if (part->GetType() == 4) {
+            static_cast<MapPartsLocatorSet*>(part)->fn_8049B7CC(areas);
+        } else if (part->GetType() == 5) {
+            static_cast<MapPartsGimmickLoc*>(part)->fn_80499D60(areas);
+        }
+    }
+    int count = areas->mAreas.size();
+    for (int i = 0; i < count; i++) {
+        MapPartsArea::Area* area = areas->mAreas[i];
+        for (unsigned int j = 0; j < areas->mAreas[i]->mNames.size(); j++) {
+            const std::string& areaName = area->mNames[j];
+            for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
+                if (part->GetType() == 0) {
+                    MapPartsModel* model = static_cast<MapPartsModel*>(part);
+                    std::string name =
+                        atn::FileGetNameWithoutExtension(atn::FileGetLeaf(model->GetModel().fn_8008B130()));
+                    if (IsEqual(areaName, name)) {
+                        model->GetModel().SetScene(&area->mScene);
+                    }
+                } else if (part->GetType() == 4) {
+                    MapPartsLocatorSet* locators = static_cast<MapPartsLocatorSet*>(part);
+                    std::string name = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(locators->GetName()));
+                    if (IsEqual(areaName, name)) {
+                        locators->SetScene(&area->mScene);
+                    }
+                } else if (part->GetType() == 5) {
+                    MapPartsGimmickLoc* gimmicks = static_cast<MapPartsGimmickLoc*>(part);
+                    std::string name = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(gimmicks->GetFileName()));
+                    if (IsEqual(areaName, name)) {
+                        gimmicks->fn_80499CCC(&area->mScene);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void MapTask::LoopExecute() {
+    fn_804A0F80();
+    MapPartsArea* areas = GetCurrentArea();
+    if (areas != 0) {
+        for (unsigned int i = 0; i < areas->mAreas.size(); i++) {
+            MapPartsArea::Area* area = areas->mAreas[i];
+            for (unsigned int j = 0; j < area->mModelColors.size(); j++) {
+                MapPartsModel* model = static_cast<MapPartsModel*>(fn_804A0BCC(0, area->mModelColors[j].mNameCrc));
+                if (model != 0) {
+                    model->GetModel().mUnk040 = area->mModelColors[j].mColor;
+                }
+            }
+        }
+    }
+    if (mUnk0F4 == 0) {
+        fn_8009FE24();
+    }
+    if (TownTask::instance_ == 0 && atn::RenderManager::instance_->mScene->mUnk074 == 0) {
+        if (atn::RenderManager::instance_->fn_800C16B4()->GetUnk074() != 0) {
+            atn::RenderManager::instance_->fn_800C16B4()->GetUnk074()->fn_800C18BC();
+        }
+    }
+}
+
+void MapTask::Draw() {
+    if (Config::instance_->mDrawMapBounds != 0) {
+        fn_8006FE08(mBox, 0xFF00FFFF);
+    }
+}
+
+// 0 for the towns and dungeon 18-1. The name is descriptive.
+static int GetRenderConfigUnk398(int type, int id, int subId) {
+    if (type == 1) {
+        return 0;
+    }
+    if (type == 2) {
+        if (id == 4 && subId == 3) {
+            return 1;
+        }
+        if (id == 18 && subId == 1) {
+            return 0;
+        }
+        return 1;
+    }
+    return 1;
+}
+
+void MapTask::fn_8049ED90() {
+    atn::CsvTab csv((const char*)mMapFile.GetBuffer(), mMapFile.GetSize());
+    if (mUnk0F4 == 0) {
+        atn::RenderManager::instance_->fn_800C16B4()->SetUnk074(0);
+        atn::RenderManager::instance_->fn_800C16B4()->fn_800C289C(0);
+        atn::RenderConfig::instance_->ResetEffects();
+        atn::RenderConfig::instance_->mGamma.mEnabled = 0;
+        atn::RenderConfig::instance_->ResetShadow();
+        atn::RenderConfig::instance_->SetClearColor(atn::Color(0.0f, 0.0f, 0.0f, 1.0f));
+        atn::RenderConfig::instance_->mUnk134 = fn_8049D2E4(mType, mId, mSubId);
+        atn::RenderConfig::instance_->mUnk398 = GetRenderConfigUnk398(mType, mId, mSubId);
+        lbl_8087EF8C->mGodRay.mUnk28.Set(0.0f, 0.0f, 0.0f, 0.0f);
+        for (int i = 0; i < 20; i++) {
+            if (atn::RenderManager::instance_->mLayers[i] != 0) {
+                atn::RenderManager::instance_->mLayers[i]->SetEnabled(1);
+            }
+        }
+    }
+    CreateParts(csv, 0);
+}
+
+void MapTask::AddParts(MapPartsBase* part) {
+    if (part != 0) {
+        part->SetTaskPause(1);
+        if (mParts == 0) {
+            mParts = part;
+        } else {
+            mParts->LinkTail(part);
+        }
+    }
+}
+
+void MapTask::DeleteParts(MapPartsBase* part) {
+    if (part == 0) {
+        return;
+    }
+    if (part == mParts) {
+        mParts = part->GetNext();
+        return;
+    }
+    for (MapPartsBase* p = mParts; p != 0; p = p->GetNext()) {
+        if (p->GetNext() == part) {
+            p->SetField4C(part->GetNext());
+            part->SetField4C(0);
+            part->DeleteTask();
+            return;
+        }
+    }
+}
+
+void MapTask::CreateParts(atn::CsvTab& csv, int update) {
+    int isLocked = mUnk0F4;
+    do {
+        const char* cell = csv.GetNextCell();
+        if (cell[0] == '\0' || cell[0] == '#') {
+            continue;
+        }
+        if (strcmp(cell, "AMBIENT_COLOR") == 0 && isLocked == 0) {
+            atn::Scene* scene = atn::RenderManager::instance_->mScene;
+            scene->mAmbient.r = atn::atof(csv.GetNextCell());
+            scene->mAmbient.g = atn::atof(csv.GetNextCell());
+            scene->mAmbient.b = atn::atof(csv.GetNextCell());
+            scene->mAmbient.a = atn::atof(csv.GetNextCell());
+        } else if (strcmp(cell, "CLEAR_COLOR") == 0 && isLocked == 0) {
+            mClearColor.r = atn::atof(csv.GetNextCell());
+            mClearColor.g = atn::atof(csv.GetNextCell());
+            mClearColor.b = atn::atof(csv.GetNextCell());
+            atn::RenderConfig::instance_->SetClearColor(mClearColor);
+        } else if (strcmp(cell, "CLOUDMAP") == 0 && isLocked == 0) {
+            atn::Scene* scene = atn::RenderManager::instance_->mScene;
+            Unk800C16C0 unused;  // not used in the game either
+            float x = atn::atof(csv.GetNextCell());
+            float y = atn::atof(csv.GetNextCell());
+            scene->fn_800C289C(csv.GetNextCell());
+            scene->SetUnk04(atn::Vector2(0.0f, 0.0f));
+            scene->SetUnk0C(atn::Vector2(x, y));
+        } else if (strcmp(cell, "CAMERA_CLIP") == 0 && isLocked == 0) {
+            float nearClip = atn::atof(csv.GetNextCell());
+            float farClip = atn::atof(csv.GetNextCell());
+            atn::RenderConfig::instance_->SetCameraFarClip(farClip);
+            atn::RenderConfig::instance_->SetCameraNearClip(nearClip);
+        } else if (strcmp(cell, "DOF") == 0 && isLocked == 0) {
+            int enabled = strcmp(csv.GetNextCell(), "true") == 0;
+            atn::RenderConfig::instance_->mDof.mEnabled = enabled;
+            if (enabled) {
+                atn::RenderConfig::Dof dof;
+                dof.mEnabled = enabled;
+                dof.mUnk10 = atn::atof(csv.GetNextCell());
+                dof.mUnk14 = atn::atof(csv.GetNextCell());
+                dof.mUnk18 = atn::atof(csv.GetNextCell());
+                dof.mUnk1C = atn::atof(csv.GetNextCell());
+                const char* option = csv.GetNextCell();
+                if (strcmp("", option) != 0) {
+                    dof.mUnk28 = atn::atof(option);
+                    dof.mUnk2C = atn::atof(csv.GetNextCell());
+                }
+                option = csv.GetNextCell();
+                if (strcmp("", option) != 0) {
+                    dof.mClearFar = strcmp(option, "CLEARFAR") == 0;
+                }
+                atn::RenderConfig::instance_->SetDof(dof);
+            }
+        } else if (strcmp(cell, "FOG") == 0 && isLocked == 0) {
+            atn::Scene* scene = atn::RenderManager::instance_->mScene;
+            int enabled = strcmp(csv.GetNextCell(), "ON") == 0;
+            if (enabled) {
+                int mode = atn::atoi(csv.GetNextCell());
+                float start = atn::atof(csv.GetNextCell());
+                float end = atn::atof(csv.GetNextCell());
+                float r = atn::atof(csv.GetNextCell());
+                float g = atn::atof(csv.GetNextCell());
+                float b = atn::atof(csv.GetNextCell());
+                scene->mFog.mMode = mode;
+                scene->mFog.mStart = start;
+                scene->mFog.mEnd = end;
+                scene->mFog.mColor = atn::Color(r, g, b, 1.0f);
+            } else {
+                scene->mFog.mMode = 0;
+            }
+        } else if (strcmp(cell, "BLOOM") == 0 && isLocked == 0) {
+            int enabled = strcmp(csv.GetNextCell(), "true") == 0;
+            atn::RenderConfig::instance_->mBloom.mEnabled = enabled;
+            if (enabled) {
+                atn::RenderConfig::Bloom bloom = atn::RenderConfig::instance_->mBloom;
+                for (int i = 0; i < 3; i++) {
+                    if (strcmp("", csv.GetNextCell()) == 0) {
+                        break;
+                    }
+                    bloom.mColor[i].r = atn::atof(csv.GetCell());
+                    bloom.mColor[i].g = atn::atof(csv.GetNextCell());
+                    bloom.mColor[i].b = atn::atof(csv.GetNextCell());
+                    bloom.mBias[i] = atn::atoi(csv.GetNextCell());
+                    bloom.mScale[i] = atn::atoi(csv.GetNextCell());
+                }
+                const char* option = csv.GetNextCell();
+                if (strcmp("", option) != 0) {
+                    bloom.mBlurWidth = atn::atof(option);
+                    bloom.mBlurHeight = atn::atof(csv.GetNextCell());
+                    bloom.mBlurAngle = atn::atof(csv.GetNextCell());
+                }
+                atn::RenderConfig::instance_->SetBloom(bloom);
+            }
+        } else if (strcmp(cell, "GODRAY") == 0 && isLocked == 0) {
+            atn::RenderConfig::GodRay godRay;
+            godRay.fn_800BB6C0(csv);
+            atn::RenderConfig::instance_->SetGodRay(godRay);
+        } else if (strcmp(cell, "SHADOW") == 0 && isLocked == 0) {
+            atn::RenderConfig::instance_->mShadow.fn_800BBD90(csv);
+        } else if (strcmp(cell, "GAMMA") == 0 && isLocked == 0) {
+            atn::RenderConfig::instance_->mGamma.fn_800BC328(csv);
+        } else if (strcmp(cell, "REFLECT") == 0 && isLocked == 0) {
+            atn::Scene* scene = atn::RenderManager::instance_->mScene;
+            scene->mReflect = 1;
+            atn::Plane2 plane;
+            plane.mNormal =
+                atn::Vector3(atn::atof(csv.GetNextCell()), atn::atof(csv.GetNextCell()), atn::atof(csv.GetNextCell()));
+            plane.mDistance = atn::atof(csv.GetNextCell());
+            if (strcmp(csv.GetNextCell(), "OFF") == 0) {
+                scene->mReflect = 0;
+            }
+            scene->fn_800C2C20(plane);
+        } else if (strcmp(cell, "LIGHT") == 0 && isLocked == 0) {
+            if (strcmp(csv.GetNextCell(), "KEY") == 0) {
+                float r = atn::atof(csv.GetNextCell());
+                float g = atn::atof(csv.GetNextCell());
+                float b = atn::atof(csv.GetNextCell());
+                float a = atn::atof(csv.GetNextCell());
+                float x = atn::atof(csv.GetNextCell());
+                float y = atn::atof(csv.GetNextCell());
+                float z = atn::atof(csv.GetNextCell());
+                atn::Scene* scene = atn::RenderManager::instance_->mScene;
+                atn::Vector3 direction(x, y, z);
+                scene->GetLight(0)->mDirection = direction;
+                scene->GetLight(0)->mColor = atn::Color(r, g, b, a);
+            }
+        } else if (strcmp(cell, "COLOR_MATRIX") == 0 && isLocked == 0) {
+            atn::RenderConfig::ColorMatrix matrix = atn::RenderConfig::instance_->GetColorMatrix();
+            matrix.fn_800BBFE8(csv);
+            atn::RenderConfig::instance_->SetColorMatrix(matrix);
+        } else if (update != 0 && strcmp(cell, "CMD_DELETE") == 0) {
+            int type = fn_80496A28(csv.GetNextCell());
+            MapPartsBase* part = fn_804A06B4(type, csv.GetNextCell());
+            if (part != 0) {
+                DeleteParts(part);
+            }
+        } else {
+            MapPartsBase* old = 0;
+            if (update != 0) {
+                int type = fn_80496A28(cell);
+                old = fn_804A06B4(type, csv.GetNextCell());
+                csv.Reset();
+                cell = csv.GetNextCell();
+            }
+            MapPartsBase* part = fn_80496B3C(this, cell, csv);
+            if (part != 0) {
+                AddParts(part);
+                if (part->GetType() == 6) {
+                    MapPartsArea* area = static_cast<MapPartsArea*>(part);
+                    if (mAreas.size() != 0 && mCurrentArea == 0) {
+                        mCurrentArea = MapPartsArea::SetTask(this, 6, area->mFile.GetName());
+                    }
+                    mAreas.push_back(area);
+                }
+                mFlags &= ~2;
+            }
+            if (update != 0 && old != 0) {
+                DeleteParts(old);
+            }
+        }
+    } while (csv.NextLine());
+}
+
+void MapTask::fn_804A04AC(int level, int a, int b, int c) {
+    mUnk0E0 = level;
+    if (a >= 0) {
+        mUnk0E4 = a;
+    } else {
+        a = mUnk0E4;
+    }
+    GameCamera& camera = GameTask::instance_->mCamera;
+    if (mCameraFile.GetBuffer() != 0) {
+        camera.fn_8037E12C((const char*)mCameraFile.GetBuffer(), mCameraFile.GetSize(), level, a);
+    }
+    camera.mUnkC20 = c;
+    if (b == 1) {
+        camera.fn_80389884(10);
+    } else if (b == 2) {
+        camera.fn_80389884(11);
+    } else {
+        camera.fn_80389884(0);
+    }
+}
+
+void MapTask::fn_804A0580(int show, const atn::Vector3& position) {
+    for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
+        if (show != 0) {
+            part->MeltTask();
+        } else if (part->Slot6(position)) {
+            part->FreezeTask();
+        }
+    }
+}
+
+MapPartsLocatorSet::Building* MapTask::fn_804A0614(const std::string& name) {
+    unsigned int crc = atn::crc32(name.c_str());
+    for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
+        if (part->GetType() == 4) {
+            atn::SimpleArray<MapPartsLocatorSet::Building*>& buildings =
+                static_cast<MapPartsLocatorSet*>(part)->GetBuildings();
+            for (int i = 0; i < (int)buildings.size(); i++) {
+                if (crc == buildings[i]->mNameCrc) {
+                    return buildings[i];
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+MapPartsBase* MapTask::fn_804A06B4(int type, const char* fileName) {
+    if (type == -1) {
+        return 0;
+    }
+    std::string title = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(fileName));
+    for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
+        if (type == part->GetType()) {
+            if (type == 0) {
+                std::string name = atn::FileGetNameWithoutExtension(
+                    atn::FileGetLeaf(static_cast<MapPartsModel*>(part)->GetModel().fn_8008B130()));
+                if (IsEqual(name, title)) {
+                    return part;
+                }
+            } else if (type == 4) {
+                std::string name = atn::FileGetNameWithoutExtension(
+                    atn::FileGetLeaf(static_cast<MapPartsLocatorSet*>(part)->GetName()));
+                if (IsEqual(name, title)) {
+                    return part;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+MapPartsBase* MapTask::fn_804A0BCC(int type, unsigned int nameCrc) {
+    if (type == -1) {
+        return 0;
+    }
+    for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
+        if (type == part->GetType()) {
+            if (type == 0) {
+                std::string name = atn::FileGetNameWithoutExtension(
+                    atn::FileGetLeaf(static_cast<MapPartsModel*>(part)->GetModel().fn_8008B130()));
+                if (nameCrc == atn::crc32(name.c_str())) {
+                    return part;
+                }
+            } else if (type == 4) {
+                std::string name = atn::FileGetNameWithoutExtension(
+                    atn::FileGetLeaf(static_cast<MapPartsLocatorSet*>(part)->GetName()));
+                if (nameCrc == atn::crc32(name.c_str())) {
+                    return part;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+void MapTask::fn_804A0E18(const char* name, int visible) {
+    fn_804A0E90(atn::crc32(name), visible);
+}
+
+void MapTask::fn_804A0E90(unsigned int nameCrc, int visible) {
+    for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
+        part->Slot9(nameCrc, visible);
+    }
+}
+
+void MapTask::fn_804A0EFC(MapPartsArea* area) {
+    for (unsigned int i = 0; i < mAreas.size(); i++) {
+        if (mAreas[i] == area) {
+            fn_804A0F58(i, 1.0f, 0.0f);
+            break;
+        }
+    }
+}
+
+void MapTask::fn_804A0F58(int index, float blend, float speed) {
+    if (index < (int)mAreas.size()) {
+        mUnk10C = mAreaIndex;
+        mAreaIndex = index;
+        mAreaBlend = blend;
+        mAreaBlendSpeed = speed;
+        fn_804A0F80();
+    }
+}
+
+void MapTask::fn_804A0F80() {
+    if (mCurrentArea == 0) {
+        return;
+    }
+    if (mAreaIndex != mUnk10C) {
+        if (mAreaBlend >= 1.0f) {
+            mAreaBlend = 1.0f;
+            mUnk10C = mAreaIndex;
+        } else {
+            for (unsigned int i = 0; i < mCurrentArea->mAreas.size(); i++) {
+                const MapPartsArea::Area* from = mAreas[mUnk10C]->mAreas[i];
+                const MapPartsArea::Area* to = mAreas[mAreaIndex]->mAreas[i];
+                MapPartsArea::Area* area = mCurrentArea->mAreas[i];
+                area->mScene.mAmbient = atn::Lerp(from->mScene.mAmbient, to->mScene.mAmbient, mAreaBlend);
+                area->mScene.mUnk01C = atn::Lerp(from->mScene.mUnk01C, to->mScene.mUnk01C, mAreaBlend);
+                area->mScene.GetLight(0)->mDirection =
+                    atn::Lerp(from->mScene.GetLight(0)->mDirection, to->mScene.GetLight(0)->mDirection, mAreaBlend);
+                area->mScene.GetLight(0)->mColor =
+                    atn::Lerp(from->mScene.GetLight(0)->mColor, to->mScene.GetLight(0)->mColor, mAreaBlend);
+
+                area->mScene.mShadow = to->mScene.mShadow;
+                area->mScene.mShadow.mDirection =
+                    atn::Lerp(from->mScene.mShadow.mDirection, to->mScene.mShadow.mDirection, mAreaBlend);
+                area->mScene.mShadow.mColor =
+                    atn::Lerp(from->mScene.mShadow.mColor, to->mScene.mShadow.mColor, mAreaBlend);
+
+                area->mScene.mGodRay = to->mScene.mGodRay;
+                area->mScene.mGodRay.mColor =
+                    atn::Lerp(from->mScene.mGodRay.mColor, to->mScene.mGodRay.mColor, mAreaBlend);
+                area->mScene.mGodRay.mUnk38 =
+                    atn::Lerp(from->mScene.mGodRay.mUnk38, to->mScene.mGodRay.mUnk38, mAreaBlend);
+                area->mScene.mGodRay.mUnk44 =
+                    atn::Lerp(from->mScene.mGodRay.mUnk44, to->mScene.mGodRay.mUnk44, mAreaBlend);
+
+                area->mScene.mFog = to->mScene.mFog;
+                area->mScene.mFog.mStart = atn::Lerp(from->mScene.mFog.mStart, to->mScene.mFog.mStart, mAreaBlend);
+                area->mScene.mFog.mEnd = atn::Lerp(from->mScene.mFog.mEnd, to->mScene.mFog.mEnd, mAreaBlend);
+                area->mScene.mFog.mColor = atn::Lerp(from->mScene.mFog.mColor, to->mScene.mFog.mColor, mAreaBlend);
+
+                for (int j = 0; j < 4; j++) {
+                    area->mScene.GetColorMatrix().mRow[j] =
+                        atn::Lerp(from->mScene.GetColorMatrix().mRow[j],
+                                  to->mScene.GetColorMatrix().mRow[j], mAreaBlend);
+                }
+
+                area->mScene.mUnk1E4 = to->mScene.mUnk1E4 || from->mScene.mUnk1E4;
+                area->mScene.mUnk1F0 = atn::Lerp(from->mScene.mUnk1F0, to->mScene.mUnk1F0, mAreaBlend);
+                area->mScene.mUnk1EC = atn::Lerp(from->mScene.mUnk1EC, to->mScene.mUnk1EC, mAreaBlend);
+
+                area->mScene.mUnk1F8 = to->mScene.mUnk1F8 || from->mScene.mUnk1F8;
+                area->mScene.mUnk200 = atn::Lerp(from->mScene.mUnk200, to->mScene.mUnk200, mAreaBlend);
+                area->mScene.mUnk204 = atn::Lerp(from->mScene.mUnk204, to->mScene.mUnk204, mAreaBlend);
+                area->mScene.mUnk20C = atn::Lerp(from->mScene.mUnk20C, to->mScene.mUnk20C, mAreaBlend);
+                area->mScene.mUnk214 = atn::Lerp(from->mScene.mUnk214, to->mScene.mUnk214, mAreaBlend);
+                area->mScene.mUnk21C = atn::Lerp(from->mScene.mUnk21C, to->mScene.mUnk21C, mAreaBlend);
+                area->mScene.mUnk224 = atn::Lerp(from->mScene.mUnk224, to->mScene.mUnk224, mAreaBlend);
+
+                for (unsigned int j = 0; j < area->mModelColors.size(); j++) {
+                    area->mModelColors[j].mColor =
+                        atn::Lerp(from->mModelColors[j].mColor, to->mModelColors[j].mColor, mAreaBlend);
+                }
+            }
+            mAreaBlend += mAreaBlendSpeed;
+        }
+        fn_8049E480();
+    }
+    for (unsigned int i = 0; i < mCurrentArea->mAreas.size(); i++) {
+        MapPartsArea::Area* from = mAreas[mUnk10C]->mAreas[i];
+        MapPartsArea::Area* to = mAreas[mAreaIndex]->mAreas[i];
+        MapPartsArea::Area* area = mCurrentArea->mAreas[i];
+        if (area->mRain != 0) {
+            area->mRain->Blend(from->mRain, to->mRain, mAreaBlend);
+        }
+    }
+}
+
+void MapTask::fn_804A1C4C() {
+    if (GameTask::instance_ != 0) {
+        int index = GameTask::instance_->GetGlobalFlag(0x387);
+        unsigned int value = GameTask::instance_->GetGlobalFlag(0x388);
+        float blend = (int)(value >> 16) / 10000.0f;
+        float speed = (int)(value & 0xFFFF) / 10000.0f;
+        fn_804A0F58(index, blend, speed);
+        atn::RenderManager::instance_->mLayers[4]->SetEnabled(GameTask::instance_->GetGlobalFlag(0x38B));
+    }
+}
+
+void MapTask::fn_804A1D2C() {
+    if (GameTask::instance_ != 0) {
+        int value = (unsigned int)(10000.0f * mAreaBlend) << 16 | (int)(10000.0f * mAreaBlendSpeed);
+        GameTask::instance_->SetGlobalFlag(0x387, mAreaIndex, 0);
+        GameTask::instance_->SetGlobalFlag(0x388, value, 0);
+        GameTask::instance_->SetGlobalFlag(0x38B, atn::RenderManager::instance_->mLayers[4]->IsEnabled(), 0);
+    }
 }

@@ -83,9 +83,9 @@ public:
     int mUnk1554;                    // +0x1554, hits taken since the last escape
     int mEscapeCount;                // +0x1558, label "EscapeCount"
     float mEscapeSpeed;              // +0x155C, label "EscapeSpeed"
-    const GameScene::Point* mUnk1560;               // +0x1560, point of the escape
+    const gs::WarpPoint* mUnk1560;               // +0x1560, point of the escape
     atn::Vector3 mUnk1564;                          // +0x1564, its position
-    std::vector<const GameScene::Point*> mBasePoints;  // +0x1570, label "BasePoints"
+    std::vector<const gs::WarpPoint*> mBasePoints;  // +0x1570, label "BasePoints"
     int mUnk157C;                    // +0x157C, allowed actions: 1 "Move", 2 "NormalAttack", 4 "Needle"
     CharaTask* mUnk1580;             // +0x1580, target of the current action
     CharaTask* mUnk1584;             // +0x1584, target when the last action started

@@ -3,7 +3,7 @@
 
 extern "C" {
 void fn_800B23C8(atn::Rain* rain, atn::MindowsFolder* folder);
-void fn_800B28F8(atn::Rain* rain, const atn::Rain* from, const atn::Rain* to);
+void fn_800B28F8(atn::Rain* rain, const atn::Rain* from, const atn::Rain* to, float rate);
 void fn_800B2D2C(atn::Rain* rain);
 }
 
@@ -14,8 +14,8 @@ MapPartsRain* MapPartsRain::SetTask(atn::Task* parent, int type, atn::CsvTab& cs
     return 0;
 }
 
-void MapPartsRain::Blend(const MapPartsRain* from, const MapPartsRain* to) {
-    fn_800B28F8(&mRain, &from->mRain, &to->mRain);
+void MapPartsRain::Blend(const MapPartsRain* from, const MapPartsRain* to, float rate) {
+    fn_800B28F8(&mRain, &from->mRain, &to->mRain, rate);
 }
 
 void MapPartsRain::Slot5(atn::MindowsFolder* folder) {

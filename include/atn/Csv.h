@@ -36,7 +36,15 @@ public:
         mPosition = 0;
     }
 
+    // Inlined in 0x8049F4F4; the name is descriptive.
+    void Reset() {
+        memset(mCell, 0, 0x400 * sizeof(T));
+        memset(mTrimStr, 0, sizeof(mTrimStr));
+        SetData(mString, mLength);
+    }
+
     T* GetNextCell();                 // returns mCell; <c,44,13,34>: 0x8005B3CC, <c,9,13,34>: 0x8005B9CC
+    T* GetCell() { return mCell; }    // the last cell again, 0x800422CC; the name is descriptive
     int NextLine();                   // 0 at the end; <c,44,13,34>: 0x8005B5F8, <c,9,13,34>: 0x8005BBF8
     void SetTrimStr(const T* str);    // <c,44,13,34>: 0x8005B6E8, <c,9,13,34>: 0x8005BCE8
 

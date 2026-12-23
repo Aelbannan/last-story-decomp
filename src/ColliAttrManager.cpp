@@ -175,7 +175,7 @@ void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, u
     }
     position = result.mPosition + offset;
     if (attrId == 20 || attrId == 21) {
-        position.y = -GetModelScene(chara->mModel)->mUnk154.w * GetModelScene(chara->mModel)->mUnk154.y + 0.01f;
+        position.y = -GetModelScene(chara->mModel)->mUnk154.mDistance * GetModelScene(chara->mModel)->mUnk154.mNormal.y + 0.01f;
     }
     if (attrId == 31) {
         position.y += 1.0f;

@@ -22,14 +22,6 @@ public:
         a = a_;
     }
 
-    Color& operator=(const Color& other) {
-        r = other.r;
-        g = other.g;
-        b = other.b;
-        a = other.a;
-        return *this;
-    }
-
     // Inlined in 0x802B3248.
     Color operator+(const Color& other) const { return Color(r + other.r, g + other.g, b + other.b, a + other.a); }
     Color operator-(const Color& other) const { return Color(r - other.r, g - other.g, b - other.b, a - other.a); }

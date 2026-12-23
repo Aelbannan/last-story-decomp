@@ -33,6 +33,9 @@ public:
     void LinkTail(MapPartsBase* tail);
     void SetField4C(MapPartsBase* value);
 
+    int GetType() const { return mField48; }           // inlined in MapTask, name descriptive
+    MapPartsBase* GetNext() const { return mField4C; }  // inlined in MapTask, name descriptive
+
 protected:
     int mField48;           // +0x48, part type
     MapPartsBase* mField4C; // +0x4C, next part of the map

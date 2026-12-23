@@ -202,7 +202,7 @@ bool Em308InvertCrab::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const GameScene::Point* point = GameTask::instance_->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->FindPoint(id);
                         if (point != 0) {
                             mBasePoints.push_back(point);
                         }

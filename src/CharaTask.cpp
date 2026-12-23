@@ -1289,9 +1289,9 @@ void CharaTask::fn_80167F1C() {
     }
     if (mType == 0) {
         mUnk12A5_10 = 1;
-        atn::ColorMatrixParam param = atn::RenderConfig::instance_->mColorMatrix;
-        mUnk12A5_08 = param.mUnk00;
-        param.mUnk00 = 1;
+        atn::RenderConfig::ColorMatrix param = atn::RenderConfig::instance_->mColorMatrix;
+        mUnk12A5_08 = param.mEnabled;
+        param.mEnabled = 1;
         param.mUnk48 = 1;
         param.mUnk4C = 0.0f;
         atn::RenderConfig::instance_->mColorMatrix = param;
@@ -1305,8 +1305,8 @@ void CharaTask::fn_80168048() {
     }
     if (mUnk12A5_10 && mType == 0) {
         mUnk12A5_10 = 0;
-        atn::ColorMatrixParam param = atn::RenderConfig::instance_->mColorMatrix;
-        param.mUnk00 = mUnk12A5_08;
+        atn::RenderConfig::ColorMatrix param = atn::RenderConfig::instance_->mColorMatrix;
+        param.mEnabled = mUnk12A5_08;
         param.mUnk48 = 0;
         param.mUnk4C = 0.0f;
         atn::RenderConfig::instance_->mColorMatrix = param;
@@ -2536,12 +2536,12 @@ void CharaTask::fn_80175B18(float distance) {
     GameScene* scene = GameTask::instance_->GetScene();
     int priority = 0;
     for (unsigned int i = 0; i < scene->mUnkFC.size(); i++) {
-        const GameScene::UnkFC& point = scene->mUnkFC[i];
+        const gs::AttentionPoint& point = scene->mUnkFC[i];
         int enable = point.mEnable;
         int pointPriority = point.mPriority;
         atn::Vector3 position = point.mPosition;
         if (point.mLinkId > 0) {
-            const GameScene::UnkFC* link = scene->FindUnkFC(point.mLinkId);
+            const gs::AttentionPoint* link = scene->FindUnkFC(point.mLinkId);
             if (link != 0) {
                 enable = enable && link->mEnable;
                 pointPriority = link->mPriority;
@@ -3668,10 +3668,10 @@ void CharaTask::fn_8017B434() {
     if (scene == 0) {
         return;
     }
-    const GameScene::Point* nearest = 0;
+    const gs::WarpPoint* nearest = 0;
     float nearestDistance = 1.0e16f;
     for (unsigned int i = 0; i < mUnk1400.size(); i++) {
-        const GameScene::Point* point = scene->FindPoint(mUnk1400[i]);
+        const gs::WarpPoint* point = scene->FindPoint(mUnk1400[i]);
         if (point != 0) {
             float distance = (point->mPosition - mPosition).GetSquareLength();
             if (distance < nearestDistance) {

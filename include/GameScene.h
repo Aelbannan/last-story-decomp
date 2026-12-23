@@ -2,126 +2,61 @@
 #ifndef GAMESCENE_H
 #define GAMESCENE_H
 
+#include "GameMessage.h"
 #include "atn/LH_Binary.h"
+#include "atn/LoadMotionSet.h"
 #include "atn/SimpleArray.h"
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 #include "atn/static_vector.h"
+#include "gs/GimmickPoint.h"
+#include "gs/NpcSetPoint.h"
+#include "gs/ScenePoint.h"
 
 class CharaTask;
+class EnemyTask;
 class GameEventScript;
+class GimmickCommon;
 class MapTask;
-struct GameMessage;
+struct CrowdType;
+struct GameSceneSaveData;
+struct MapIdTable;
+
+namespace atn {
+class Csv;
+struct ColliSegment;
+}  // namespace atn
 
 // sizeof 0x9B8. Creator 0x803BEBAC, constructor 0x803BEC40, destructor 0x803BF9D4, vtable 0x8078BC48.
-// The method and nested type names are from LastWorld_tools.rso, except Point.
-// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names GetMap, GetEventBoxList, GetEnemySetPointList, LoadScene, ComEvFreezeParam and the types of gs:: are from
+// LastWorld_tools.rso.
 class GameScene : public atn::Task {
 public:
-    // sizeof 0x28.
-    struct Point {
-        int mId;                     // +0x00
-        atn::Vector3 mPosition;      // +0x04
-        float mUnk10;                // +0x10
-        float mRotationY;            // +0x14, y of the start rotation (0x8036FF8C)
-        unsigned char mUnk18[0x10];  // +0x18, unknown
-    };
+    // Names from before the types were known.
+    typedef gs::WarpPoint Point;
+    typedef gs::NpcSetPoint Unk80;
+    typedef gs::MovePoint Unk98;
+    typedef gs::ConnectPackList UnkA0;
+    typedef gs::HidePoint UnkAC;
+    typedef gs::HidePointConnectCenter UnkB4;
 
-    // Element that 0x803C1560 searches, sizeof 0x30. The type name is unknown.
-    struct Unk98 {
-        const atn::Vector3& GetPosition() const { return mPosition; }
-        int GetUnk10() const { return mUnk10; }
-
-        int mUnk00;                  // +0x00
-        atn::Vector3 mPosition;      // +0x04
-        int mUnk10;                  // +0x10
-        float mRadius;               // +0x14, 0x801285E4
-        unsigned char mUnk18[0x14];  // +0x18, unknown
-        int mUnk2C;                  // +0x2C, 0 if the point cannot be used (0x801254D4)
-    };
-
-    // sizeof 0x08 (0x80128588 and the index at 0x80310654): for one point, the next point on the way to every other
-    // point, as runs of the same number. The names are descriptive.
-    struct UnkA0 {
-        struct Run {
-            unsigned short mLength;  // +0x00
-            unsigned short mNo;      // +0x02
-        };
-
-        unsigned short fn_803CD958(int no) const;  // next point on the way to the point no
-
-        unsigned short mUnk00;  // +0x00
-        unsigned short mCount;  // +0x02
-        Run* mRuns;             // +0x04
-    };
-
-    // Point to hide at, sizeof 0x40 (0x801253F4). The type name is unknown.
-    struct UnkAC {
-        int mUnk00;                  // +0x00
-        atn::Vector3 mPosition;      // +0x04
-        unsigned char mUnk10[0x28];  // +0x10, unknown
-        int mUnk38;                  // +0x38, 0 if the point cannot be used (0x80125540)
-        int mUnk3C;                  // +0x3C, 1 while a character is on the way to it (0x801287C8)
-    };
-
-    // Point that characters look at, sizeof 0x40 (0x80175B18). The type name is unknown.
-    struct UnkFC {
-        int mId;                     // +0x00
-        atn::Vector3 mPosition;      // +0x04
-        float mUnk10;                // +0x10
-        float mRadius;               // +0x14
-        int mPriority;               // +0x18, the highest one near the character wins
-        unsigned char mUnk1C[0x1C];  // +0x1C, unknown
-        int mEnable;                 // +0x38
-        int mLinkId;                 // +0x3C, id of the point to look at instead of this one
-    };
-
-    // Start point of a character, sizeof 0x148 (0x8011CAE4). The type name is unknown.
-    struct Unk80 {
-        ~Unk80();  // 0x803BF824
-
-        int mId;                       // +0x000, compared with CharaTask::mUnk58
-        atn::Vector3 mPosition;        // +0x004
-        float mUnk10;                  // +0x010
-        float mRotationY;              // +0x014
-        unsigned char mUnk18[0x128];   // +0x018, unknown
-        atn::LH_Binary mUnk140;        // +0x140, the size and the pointer that the destructor frees
-    };
-
-
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk88;
-    struct Unk90;
-    struct UnkB4;
-    struct UnkBC;
-    struct UnkC4;
-    struct UnkCC;
-    struct UnkD4;
-    struct UnkDC;
-    struct UnkE4;
-    struct UnkEC;
-    struct UnkF4;
-    struct Unk104;
-    struct Unk10C;
-    struct Unk114;
-    struct Unk11C;
-    struct Unk124;
-    struct Unk140;
-    struct Unk144;
-    struct Unk148;
-    struct Unk150;
-    struct Unk158;
-    struct Unk160;
-    struct Unk168;
-    struct Unk170;
-    struct Unk178;
-    struct Unk180;
-    struct Unk188;
-    struct Unk994;
-
-    // sizeof 0x08.
+    // Character that stays where it is while an event is running, sizeof 8. The names of the members are descriptive.
     struct ComEvFreezeParam {
-        unsigned char mUnk00[8];  // +0x00, unknown
+        int mType;  // +0x00, 0 and 3 player, 1 npc, 2 enemy (0x803CCCC0)
+        int mId;    // +0x04, compared with CharaTask::mUnk58
+    };
+
+    // Two points of a HidePointConnectCenter as a character uses them, sizeof 0x40; filled by 0x803CAED0. The name is
+    // descriptive.
+    struct HideWall {
+        atn::Vector3 mDirection;  // +0x00, from the first point to the second one, length 1
+        atn::Vector3 mNormal;     // +0x0C
+        atn::Vector3 mStart;      // +0x18, position of the first point
+        atn::Vector3 mEnd;        // +0x24
+        unsigned int mFlags;      // +0x30, bit 0 and 1: HidePoint +0x18 of the two points, bit 2: +0x14 is 1 or 2
+        int mUnk34;               // +0x34, HidePoint +0x14
+        int mStartNo;             // +0x38, number of the first point, from 1
+        int mEndNo;               // +0x3C
     };
 
     GameScene(atn::Task* parent, int map, int sub, int point);
@@ -131,9 +66,16 @@ public:
     virtual void Draw();         // slot 3, 0x803C221C
 
     static GameScene* SetTask(atn::Task* parent, int map, int sub, int point);  // 0x803BEBAC
+
+    void LoadScene(const char* text, unsigned int size, int no);  // 0x803C3894
+
+    // GetMap is named in LastWorld_tools.rso.
+    MapTask* GetMap() const { return mMap; }
+    const atn::SimpleArray<gs::EventBox>& GetEventBoxList() const { return mUnkE4; }
+    const atn::SimpleArray<gs::NpcSetPoint>& GetEnemySetPointList() const { return mUnk88; }
+
     // Inlined in 0x80183618. The name is descriptive.
-    GameMessage* fn_803CC6B4(int id);  // 0x803CC6B4: text of the scene, from the number 10000 of the game
-    const Point* FindPoint(int id) const {
+    const gs::WarpPoint* FindPoint(int id) const {
         for (unsigned int i = 0; i < mPoints.size(); i++) {
             if (id == mPoints[i].mId) {
                 return &mPoints[i];
@@ -142,9 +84,9 @@ public:
         return 0;
     }
     // Inlined at 0x8026FCC8, compares the first member; the name is descriptive.
-    const Unk98* FindUnk98(int id) const {
+    const gs::MovePoint* FindUnk98(int id) const {
         for (unsigned int i = 0; i < mUnk98.size(); i++) {
-            if (id == mUnk98[i].mUnk00) {
+            if (id == mUnk98[i].mId) {
                 return &mUnk98[i];
             }
         }
@@ -152,7 +94,7 @@ public:
     }
 
     // Inlined at 0x80175F14; the name is descriptive.
-    const UnkFC* FindUnkFC(int id) const {
+    const gs::AttentionPoint* FindUnkFC(int id) const {
         for (unsigned int i = 0; i < mUnkFC.size(); i++) {
             if (id == mUnkFC[i].mId) {
                 return &mUnkFC[i];
@@ -161,81 +103,146 @@ public:
         return 0;
     }
 
-    // GetMap is named in LastWorld_tools.rso.
-    MapTask* GetMap() const { return mMap; }
-
     // Point of +0x98 by its number, which starts at 1. Weak at 0x8030C190.
-    const Unk98* fn_8030C190(int no) const { return &mUnk98[no - 1]; }
-    // Can the character climb what is in front of position (0x803CC198 with half its radius)?
-    int fn_803CC198(const atn::Vector3& position, const atn::Vector3& direction, const CharaTask* chara);
-    int fn_803CC3BC(const atn::Vector3& position, const atn::Vector3& direction, const CharaTask* chara);
-    int fn_803C1840(int id) const;  // 0x803C1840: the same for the points of +0xAC
-    int fn_803C17FC(int id) const;  // 0x803C17FC: number of the point of +0x98 with this id, 0 if there is none
+    const gs::MovePoint* fn_8030C190(int no) const { return &mUnk98[no - 1]; }
 
-    atn::Vector3 fn_803C11A4(int no) const;  // position of a point of +0x98
-    int fn_803C1560(const atn::Vector3& position, int a, int b, int c, float d, int e);  // nearest point of +0x98
     // Next point on the way from one point to another one, 0 if there is none. The name is descriptive.
     int GetNextPoint(int from, int to) const;
 
-    void fn_803CC718(const atn::Task* chara, int a);  // stores a in the entry of mUnkDC with that character
+    // The names of the methods below are not known.
+    CharaTask* fn_803C0634(int index);  // 0x803C0634: makes the npc of mUnk80, 0 if it is not there now
+    CharaTask* fn_803C0938(int index);  // 0x803C0938: makes the friend of mUnk90; always returns 0
+    CharaTask* fn_803C0C2C(int index);  // 0x803C0C2C: makes the enemy of mUnk88, 0 if it is not there now
+    void fn_803C0F48(int pointId);      // 0x803C0F48: moves the player to a WarpPoint and starts the scene
 
-    int mUnk48;                                         // +0x48, 0x803BEC88
-    atn::LH_Binary mUnk4C[3];                           // +0x4C, array built at 0x803BEC98, 0x8-byte elements
-    MapTask* mMap;                                      // +0x64, 0x803BF634
-    int mUnk68;                                         // +0x68, 0x803BECA0
-    int mUnk6C;                                         // +0x6C, 0x803BECA8
-    int mDefaultPointId;                                // +0x70, default point id
-    int mUnk74;                                         // +0x74, 0x803BECB0
-    atn::SimpleArray<Point> mPoints;                    // +0x78, destroyed at 0x803C013C
-    atn::SimpleArray<Unk80> mUnk80;                     // +0x80, freed at 0x803C0110, elements destroyed by 0x803BF824
-    atn::SimpleArray<Unk80> mUnk88;                     // +0x88, freed at 0x803C00E4, elements destroyed by 0x803BF824
-    atn::SimpleArray<Unk80> mUnk90;                     // +0x90, freed at 0x803C00B8, elements destroyed by 0x803BF824
-    atn::SimpleArray<Unk98> mUnk98;                     // +0x98, freed at 0x803C008C
-    atn::SimpleArray<UnkA0> mUnkA0;                     // +0xA0, freed at 0x803C0060, elements destroyed by 0x803BF898
-    int mUnkA8;                                         // +0xA8, 0x803BECE4
-    atn::SimpleArray<UnkAC> mUnkAC;                     // +0xAC, freed at 0x803C0034
-    atn::SimpleArray<UnkB4> mUnkB4;                     // +0xB4, freed at 0x803C0008
-    atn::SimpleArray<UnkBC> mUnkBC;                     // +0xBC, freed at 0x803BFFE4
-    atn::SimpleArray<UnkC4> mUnkC4;                     // +0xC4, freed at 0x803BFFB8
-    atn::SimpleArray<UnkCC> mUnkCC;                     // +0xCC, freed at 0x803BFF94
-    atn::SimpleArray<UnkD4> mUnkD4;                     // +0xD4, freed at 0x803BFF68
-    atn::SimpleArray<UnkDC> mUnkDC;                     // +0xDC, freed at 0x803BFF3C
-    atn::SimpleArray<UnkE4> mUnkE4;                     // +0xE4, freed at 0x803BFF10, elements destroyed by 0x803BF8EC
-    atn::SimpleArray<UnkEC> mUnkEC;                     // +0xEC, freed at 0x803BFEE4, elements destroyed by 0x803BF960
-    atn::SimpleArray<UnkF4> mUnkF4;                     // +0xF4, freed at 0x803BFEB8
-    atn::SimpleArray<UnkFC> mUnkFC;                     // +0xFC, freed at 0x803BFE8C
-    atn::SimpleArray<Unk104> mUnk104;                   // +0x104, freed at 0x803BFE60
-    atn::SimpleArray<Unk10C> mUnk10C;                   // +0x10C, freed at 0x803BFE34
-    atn::SimpleArray<Unk114> mUnk114;                   // +0x114, freed at 0x803BFE08
-    atn::SimpleArray<Unk11C> mUnk11C;                   // +0x11C, freed at 0x803BFDE4
-    atn::SimpleArray<Unk124> mUnk124;                   // +0x124, freed at 0x803BFDB8, elements destroyed by 0x80366364
-    atn::LH_Binary mUnk12C;                             // +0x12C, constructed at 0x803BED68
-    GameEventScript* mEventScript;                      // +0x134, 0x803BF47C
-    int mUnk138;                                        // +0x138, 0x803BED94
-    float mUnk13C;                                      // +0x13C, 0x803BEDA0
-    Unk140* mUnk140;                                    // +0x140, 0x803BEDA4
-    Unk144* mUnk144;                                    // +0x144, 0x803BEDA8
-    atn::SimpleArray<Unk148> mUnk148;                   // +0x148, freed at 0x803BFD7C
-    atn::SimpleArray<Unk150> mUnk150;                   // +0x150, freed at 0x803BFD58
-    atn::SimpleArray<Unk158> mUnk158;                   // +0x158, freed at 0x803BFD2C
-    atn::SimpleArray<Unk160> mUnk160;                   // +0x160, freed at 0x803BFD00
-    atn::SimpleArray<Unk168> mUnk168;                   // +0x168, freed at 0x803BFCD4
-    atn::SimpleArray<Unk170> mUnk170;                   // +0x170, freed at 0x803BFCA8
-    atn::SimpleArray<Unk178> mUnk178;                   // +0x178, freed at 0x803BFC7C
-    atn::SimpleArray<Unk180> mUnk180;                   // +0x180, freed at 0x803BFC58
-    atn::SimpleArray<Unk188> mUnk188;                   // +0x188, freed at 0x803BFC34
-    atn::static_vector<ComEvFreezeParam, 256> mUnk190;  // +0x190, count cleared at 0x803BEDF4; element type from LastWorld_tools.rso
-    Unk994* mUnk994;                                    // +0x994, counted reference to a loaded file, released by 0x80470528
-    Unk994* mUnk998[6];                                 // +0x998, counted references, elements destroyed by 0x80117E34
-    int mUnk9B0;                                        // +0x9B0, 0x803BEE00
+    atn::Vector3 fn_803C11A4(int no) const;  // 0x803C11A4: random position in a MovePoint, 0 for the number 0
+    // 0x803C1338: the same, but on the side of the direction
+    atn::Vector3 fn_803C1338(int no, const atn::Vector3& direction) const;
+    // 0x803C1560: number of the nearest MovePoint; b and c are its +0x20 and +0x28, e tests the way to it
+    int fn_803C1560(const atn::Vector3& position, int a, int b, int c, float d, int e) const;
+    int fn_803C17FC(int id) const;  // 0x803C17FC: number of the MovePoint with this id, 0 if there is none
+    int fn_803C1840(int id) const;  // 0x803C1840: number of the HidePoint with this id, 0 if there is none
+    const gs::AiArea* fn_803C1884(int id) const;  // 0x803C1884: 0 if there is none
+    // 0x803C18DC: connection of two points of the kind that starts at the point with the id, 0 if there is none
+    const gs::InteractionPointConnect* fn_803C18DC(int kind, int id) const;
+
+    void fn_803C1CAC();  // 0x803C1CAC: changes the area of the map with the CameraBox around the player
+    void fn_803C1E3C();  // 0x803C1E3C: changes the music with the BgmBox around the player
+    const gs::CameraBox* fn_803C2048(const CharaTask* chara);  // 0x803C2048: box with +0x2C 1 or 2, or 0
+    // 0x803C2090: smallest box around the character, 0 if there is none
+    const gs::CameraBox* fn_803C2090(const atn::SimpleArray<gs::CameraBox>& list, const CharaTask* chara);
+
+    // Parts of LoadScene.
+    void fn_803C3724(gs::BaseLocation& location, atn::Csv& csv);        // 0x803C3724
+    void fn_803C3798(gs::PointCondition& condition, atn::Csv& csv);     // 0x803C3798
+    void fn_803C380C(gs::PointConditionSub& condition, atn::Csv& csv);  // 0x803C380C
+    // The names of the four templates are descriptive; that they are templates follows from their place in the binary,
+    // between the other instances that LoadScene uses.
+    template <typename T>
+    void LoadCharaPoint(atn::SimpleArray<T>& list, atn::Csv& csv, int no);  // 0x803C74E0
+    // 0x803C6FE4, 0x803C6AE8 and 0x803C65EC
+    template <typename T>
+    void LoadPointGroup(atn::SimpleArray<gs::PointGroup<T> >& groups, atn::SimpleArray<T>& points, atn::Csv& csv);
+    template <typename T>
+    void LoadCharaPointGroup(atn::SimpleArray<gs::CharaPointGroup<T> >& groups, atn::SimpleArray<T>& points,
+                             atn::Csv& csv);  // 0x803C606C
+    template <typename T>
+    T* FindById(atn::SimpleArray<T>& points, int id);  // 0x803C6380, 0x803C6894, 0x803C6D90 and 0x803C728C
+
+    void fn_803CA0F4();  // 0x803CA0F4: makes the teams of the friends and the enemies
+    void fn_803CA530();  // 0x803CA530: makes the gimmicks
+    void fn_803CA604();  // 0x803CA604: makes the doors of the event boxes
+    void fn_803CAABC();  // 0x803CAABC: tests the conditions of all points
+
+    void fn_803CAED0(HideWall* wall, const gs::HidePointConnectCenter& connect) const;  // 0x803CAED0
+    // 0x803CB044: nearest wall that the character can use; with c only one that it looks at, with d only at that point
+    int fn_803CB044(HideWall* wall, const CharaTask* chara, int c, int d) const;
+    // 0x803CB474: wall in front of the character from the point a, not to the point b
+    int fn_803CB474(HideWall* wall, const CharaTask* chara, int a, int b) const;
+    int fn_803CB618(HideWall* wall, CharaTask* chara);  // 0x803CB618: way from the point of the character
+    // 0x803CB820: starts the action of the InteractionPoint in front of the character, 0 if there is none
+    int fn_803CB820(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara);
+    int fn_803CC198(const atn::Vector3& position, const atn::Vector3& direction, const CharaTask* chara) const;  // 0x803CC198
+    // 0x803CC1A4: is the position near a low wall that faces the direction
+    int fn_803CC1A4(const atn::Vector3& position, const atn::Vector3& direction, float radius, float dot) const;
+    // 0x803CC3BC: the same for a high wall
+    int fn_803CC3BC(const atn::Vector3& position, const atn::Vector3& direction, const CharaTask* chara) const;
+
+    int fn_803CC5E4(int type, int id) const;  // 0x803CC5E4: number of the character model of a NpcSetPoint, or -1
+    GameMessage* fn_803CC6B4(int id);  // 0x803CC6B4: text of the scene, from the number 10000 of the game
+    gs::ConstrainModel* fn_803CC6D0(int id);  // 0x803CC6D0: 0 if there is none
+    void fn_803CC718(const atn::Task* chara, int a);  // stores a in the entry of mUnkDC with that character
+    atn::Vector3 fn_803CC754(int index) const;  // 0x803CC754: position of a NpcSetPoint of mUnk80
+    // Calls of the GameEventScript.
+    void fn_803CC774();               // 0x803CC774
+    int fn_803CC77C();                // 0x803CC77C, adds the values of the living enemies
+    int fn_803CC900();                // 0x803CC900
+    int fn_803CCA34();                // 0x803CCA34
+    int fn_803CCA4C();                // 0x803CCA4C
+    int fn_803CCA64(int a, int b);    // 0x803CCA64
+    // 0x803CCA84: position and rotation of the NpcSetPoint of a character, 0 if there is none
+    int fn_803CCA84(const CharaTask* chara, atn::Vector3* position, atn::Vector3* rotation) const;
+    bool fn_803CCC4C() const;         // 0x803CCC4C
+    void fn_803CCC70(int a);          // 0x803CCC70
+    void fn_803CCC84(int type, int id);  // 0x803CCC84: adds a ComEvFreezeParam
+    void fn_803CCCC0();               // 0x803CCCC0: uses all of them and clears the list
+    void fn_803CCD98();               // 0x803CCD98
+    // 0x803CCDAC: smallest box around the character, 0 if there is none
+    const gs::BgmBox* fn_803CCDAC(const atn::SimpleArray<gs::BgmBox>& list, const CharaTask* chara);
+
+    int mUnk48;                                         // +0x48, state of Query, 3 when the scene is ready
+    atn::LH_Binary mUnk4C[3];                           // +0x4C, the scene files
+    MapTask* mMap;                                      // +0x64
+    int mUnk68;                                         // +0x68, NpcNum, given to the CrowdManager
+    int mUnk6C;                                         // +0x6C, EnemyNum
+    int mDefaultPointId;                                // +0x70, PlayerStartPoint
+    int mUnk74;                                         // +0x74, number of MovePoints
+    atn::SimpleArray<gs::WarpPoint> mPoints;            // +0x78
+    atn::SimpleArray<gs::NpcSetPoint> mUnk80;           // +0x80, the npcs
+    atn::SimpleArray<gs::NpcSetPoint> mUnk88;           // +0x88, the enemies
+    atn::SimpleArray<gs::NpcSetPoint> mUnk90;           // +0x90, the friends
+    atn::SimpleArray<gs::MovePoint> mUnk98;             // +0x98
+    atn::SimpleArray<gs::ConnectPackList> mUnkA0;       // +0xA0, one for every MovePoint
+    int mUnkA8;                                         // +0xA8, number of HidePoints
+    atn::SimpleArray<gs::HidePoint> mUnkAC;             // +0xAC
+    atn::SimpleArray<gs::HidePointConnectCenter> mUnkB4;  // +0xB4, walls
+    atn::SimpleArray<gs::HidePointConnect> mUnkBC;      // +0xBC, ways from one wall to another
+    atn::SimpleArray<gs::InteractionPoint> mUnkC4;      // +0xC4
+    atn::SimpleArray<gs::InteractionPointConnect> mUnkCC;  // +0xCC
+    atn::SimpleArray<CrowdType> mUnkD4;                 // +0xD4, the people of the crowd
+    atn::SimpleArray<gs::ConstrainModel> mUnkDC;        // +0xDC
+    atn::SimpleArray<gs::EventBox> mUnkE4;              // +0xE4
+    atn::SimpleArray<gs::EventSphere> mUnkEC;           // +0xEC
+    atn::SimpleArray<gs::AiArea> mUnkF4;                // +0xF4
+    atn::SimpleArray<gs::AttentionPoint> mUnkFC;        // +0xFC
+    atn::SimpleArray<gs::GimmickPoint> mUnk104;         // +0x104
+    atn::SimpleArray<gs::CameraBox> mUnk10C;            // +0x10C
+    atn::SimpleArray<gs::BgmBox> mUnk114;               // +0x114
+    GameMessageTable mUnk11C;                           // +0x11C, texts of the scene
+    GameEventScript* mEventScript;                      // +0x134
+    int mUnk138;                                        // +0x138, -1
+    float mUnk13C;                                      // +0x13C, 1
+    const gs::BgmBox* mUnk140;                          // +0x140, box that has set the music
+    const MapIdTable* mUnk144;                          // +0x144
+    atn::SimpleArray<gs::CharaTeam> mUnk148;            // +0x148, teams of the friends
+    atn::SimpleArray<gs::CharaTeam> mUnk150;            // +0x150, teams of the enemies
+    atn::SimpleArray<gs::PointGroup<gs::MovePoint> > mUnk158;  // +0x158
+    atn::SimpleArray<gs::PointGroup<gs::HidePoint> > mUnk160;  // +0x160
+    atn::SimpleArray<gs::PointGroup<gs::WarpPoint> > mUnk168;  // +0x168
+    atn::SimpleArray<gs::CharaPointGroup<gs::NpcSetPoint> > mUnk170;  // +0x170, groups of the friends
+    atn::SimpleArray<gs::CharaPointGroup<gs::NpcSetPoint> > mUnk178;  // +0x178, groups of the enemies
+    atn::SimpleArray<int> mUnk180;                      // +0x180, numbers for the Event::Manager
+    atn::SimpleArray<GimmickCommon*> mUnk188;           // +0x188, the doors made by 0x803CA604
+    atn::static_vector<ComEvFreezeParam, 256> mUnk190;  // +0x190
+    atn::MotionSetRefHolder mUnk994;                    // +0x994, /levels/%s.pk; the class is used for all .pk files
+    atn::MotionSetRefHolder mUnk998[6];                 // +0x998, /levels/%s_tmp.pk to _tmp5.pk or town_sp.pk
+    GameSceneSaveData* mUnk9B0;                         // +0x9B0
     unsigned char mUnk9B4[0x4];                         // +0x9B4, unknown
 };
 
-extern "C" unsigned short fn_803CD958(const GameScene::UnkA0* route, int point);
-
 // Inlined in 0x8028AFD8.
 inline int GameScene::GetNextPoint(int from, int to) const {
-    return fn_803CD958(&mUnkA0[from - 1], to - 1);
+    return mUnkA0[from - 1].fn_803CD958(to - 1);
 }
 
 #endif  // GAMESCENE_H

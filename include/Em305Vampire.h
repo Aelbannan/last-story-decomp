@@ -67,7 +67,7 @@ public:
 
     atn::LH_Binary mUnk14D4;         // +0x14D4, constructed at 0x802E85B4
     std::vector<DoorRoute> mDoorRoutes;                 // +0x14DC, destroyed at 0x802E8B38
-    std::vector<const GameScene::Point*> mWeakenRoute;  // +0x14E8, "weaken_route" lines, destroyed at 0x802E8B0C
+    std::vector<const gs::WarpPoint*> mWeakenRoute;  // +0x14E8, "weaken_route" lines, destroyed at 0x802E8B0C
     CharaTask* mUnk14F4;             // +0x14F4, 0x802E95C8
     int mUnk14F8;                    // +0x14F8, 0x802E85EC
     int mUnk14FC;                    // +0x14FC, 0x802E85F0

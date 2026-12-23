@@ -89,9 +89,9 @@ public:
     int mUnk1554;                    // +0x1554, 0x802F15BC, damage taken since it last fled
     int mEscapeCount;                // +0x1558, "EscapeCount"
     float mEscapeSpeed;              // +0x155C, "EscapeSpeed"
-    const GameScene::Point* mUnk1560;  // +0x1560, 0x802F6A78, point that it flees to
+    const gs::WarpPoint* mUnk1560;  // +0x1560, 0x802F6A78, point that it flees to
     atn::Vector3 mUnk1564;           // +0x1564, 0x802F6D48, position of that point
-    std::vector<const GameScene::Point*> mBasePoints;  // +0x1570, "BasePoints"
+    std::vector<const gs::WarpPoint*> mBasePoints;  // +0x1570, "BasePoints"
     int mUnk157C;                    // +0x157C, 0x802F15CC, bit flags: 2 "NormalAttack", 4 "Needle", 8 "Recover"
     CharaTask* mUnk1580;             // +0x1580, 0x802F15D0
     CharaTask* mUnk1584;             // +0x1584, 0x802F15D4

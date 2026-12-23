@@ -5,6 +5,7 @@
 #include "atn/AABB.h"
 #include "atn/Color.h"
 #include "atn/IRender.h"
+#include "atn/MathUtil.h"
 #include "atn/SimpleVector.h"
 
 namespace atn {
@@ -27,8 +28,10 @@ public:
                         AABB* box);               // slot 3, 0x800B2E18
     virtual void VFunc04(RenderManager* render);  // slot 4, 0x800B2E28
     void DebugDraw();                             // 0x800B1C1C
+    // Inlined in 0x8049CDBC and 0x8049DEE4; the name is descriptive.
+    void SetCount(int count) { mCount = Clamp(count, 0, 0x1000); }
 
-private:
+public:
     int mUnk04;                  // +0x04, not set by the constructor
     SimpleVector<Unk08> mUnk08;  // +0x08
     Vector3 mDirection;          // +0x14

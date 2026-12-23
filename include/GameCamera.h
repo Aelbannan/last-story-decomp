@@ -8,6 +8,10 @@
 #include "atn/Vector2.h"
 #include "atn/Vector3.h"
 
+namespace atn {
+class XscaData;
+}  // namespace atn
+
 class CharaTask;
 
 extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
@@ -199,7 +203,9 @@ public:
     ~GameCamera();  // 0x8037DC68
 
     void fn_8037DD00();  // default values of the parameters
+    void fn_8037E12C(const char* text, unsigned int size, int level, int arg3);  // 0x8037E12C: reads the camera file
     void fn_8037E9E0();  // debug menu
+    void fn_80389884(int mode);  // 0x80389884
 
     // Inlined in 52 places, for example gmk::ShakeCamera; the name is descriptive.
     void SetShake(int frame, float x, float y) {
@@ -291,7 +297,7 @@ public:
     int mUnk8E8;                       // +0x8E8
     int mUnk8EC;                       // +0x8EC
     int mUnk8F0;                       // +0x8F0
-    int mUnk8F4;                       // +0x8F4
+    atn::XscaData* mUnk8F4;            // +0x8F4, ambient camera of the map (0x8049DEE4)
     float mUnk8F8;                     // +0x8F8
     float mUnk8FC;                     // +0x8FC, 1
     Shake mShake;                      // +0x900

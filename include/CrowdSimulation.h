@@ -11,9 +11,13 @@ class CharaTask;
 
 // One kind of people in the crowd of a scene, sizeof 0x20. The name and the members are descriptive.
 struct CrowdType {
-    unsigned char mUnk00[8];  // +0x00, unknown
+    CrowdType() : mId(0), mUnk04(0), mNum(0), mUnk0C(0.0f), mUnk10(0.0f), mCharaId(0), mUnk18(0), mUnk1C(0) {}
+
+    int mId;                  // +0x00
+    int mUnk04;               // +0x04, number in the scene file
     unsigned int mNum;        // +0x08, number of people
-    unsigned char mUnk0C[8];  // +0x0C, unknown
+    float mUnk0C;             // +0x0C
+    float mUnk10;             // +0x10
     int mCharaId;             // +0x14, given to 0x80016C10
     int mUnk18;               // +0x18, first value of GameTask +0x10D0 that shows this kind, negative for always
     int mUnk1C;               // +0x1C, last one

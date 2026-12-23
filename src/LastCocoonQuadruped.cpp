@@ -426,7 +426,7 @@ void LastCocoonQuadruped::DamagedSub(AttackInfo& info) {
     }
     if (mStatus.GetHPRate() < 0.5f) {
         mUnk14C4 = 7;
-        const GameScene::Point* point = GameTask::instance_->GetScene()->FindPoint(600);
+        const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(600);
         if (point != 0) {
             mUnk14D4 = point->mPosition;
             mUnk14E0 = atn::Vector3(0.0f, point->mRotationY, 0.0f);
@@ -1075,7 +1075,7 @@ void LastCocoonQuadruped::fn_804655AC() {
         }
         mPosition += move;
         if (mModel.GetMotionFrame(0) > 20.0f) {
-            const GameScene::Point* point = GameTask::instance_->GetScene()->FindPoint(600);
+            const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(600);
             if (point != 0) {
                 atn::Vector3 direction = point->mPosition - mPosition;
                 float angle = atn::NormalizeAngle(atn::fn_80011034(direction).y - mRotation.y);
@@ -1364,7 +1364,7 @@ atn::Vector3 LastCocoonQuadruped::fn_804687B0(int* id, int a, int b) {
     float maxDistance = 0.0f;
     for (int i = 0; i < 10; i++) {
         if (sJumpPoints[i].mUnk08 == a && sJumpPoints[i].mUnk04 == b) {
-            const GameScene::Point* point = GameTask::instance_->GetScene()->FindPoint(sJumpPoints[i].mId);
+            const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(sJumpPoints[i].mId);
             if (point != 0) {
                 float distance = (point->mPosition - center).GetSquareLength();
                 if (distance > maxDistance) {
@@ -1389,7 +1389,7 @@ atn::Vector3 LastCocoonQuadruped::fn_80468A08(int id, int* nextId) {
             next = i == 9 ? sJumpPoints[0].mId : sJumpPoints[i + 1].mId;
         }
     }
-    const GameScene::Point* point = GameTask::instance_->GetScene()->FindPoint(next);
+    const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(next);
     if (point != 0) {
         result = point->mPosition;
     }
@@ -1424,7 +1424,7 @@ bool LastCocoonQuadruped::fn_80468B68(Unk8032AF90* path, int id, int* lastId, in
             break;
         }
     }
-    const GameScene::Point* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
+    const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(id);
     if (point != 0) {
         startPosition = point->mPosition;
     }
