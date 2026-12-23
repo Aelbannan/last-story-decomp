@@ -36,7 +36,6 @@ extern const atn::Vector3 lbl_807C6B90;
 extern "C" {
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
-void fn_80102EAC(BattleTask* battle, CharaTask* chara, CharaTask* target, int hate, int a);
 }
 
 static const int sBarrierElement[4] = {3, 0, 1, 4};
@@ -848,7 +847,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
         }
     }
     if (info.mUnk64.mAmount > 0) {
-        fn_80102EAC(BattleTask::instance_, mUnk16A0, info.mAttacker, 100, -1);
+        BattleTask::instance_->fn_80102EAC(mUnk16A0, info.mAttacker, 100, -1);
     }
     if (mCtrlMode == 6) {
         if (mUnk560 == 22 || mUnk560 == 23 || mUnk560 == 20) {

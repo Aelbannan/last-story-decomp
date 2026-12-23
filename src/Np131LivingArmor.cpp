@@ -22,9 +22,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80063484(atn::DrawHelper* helper, int divisions, unsigned int color, float x, float y, float z, float rotation,
-                 float a, float radius, float angle);  // draws a fan
-void fn_8023A184(atn::EffectManager* manager, const atn::EffFile* eff, int group, const atn::Color* color);
 void fn_803E2A30(GameUI* ui, int type, int count, atn::Vector3 position, int a, int b);  // draws a countdown
 void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
 }
@@ -121,7 +118,7 @@ void Np131LivingArmor::LoopExecute() {
             float brightness = sStartBrightness + mUnk14E8 / 60.0f * (sEndBrightness - sStartBrightness);
             float alpha = sStartAlpha + mUnk14E8 / 60.0f * (sEndAlpha - sStartAlpha);
             atn::Color color(brightness, brightness, brightness, alpha);
-            fn_8023A184(atn::EffectManager::instance_, &mUnk14B8, 0, &color);
+            atn::EffectManager::instance_->fn_8023A184(&mUnk14B8, 0, &color);
             Update();
             fn_8014C540();
             if (mUnk14E8 > 60) {
@@ -177,8 +174,7 @@ void Np131LivingArmor::Draw() {
     sGimmickChecked = 0;
     DrawRegister();
     if (Config::instance_->mDrawCharaColli != 0) {
-        fn_80063484(atn::DrawHelper::instance_, 20, 0xFFFF0000, mPosition.x, 3.0f + mPosition.y, mPosition.z,
-                    mRotation.y, 0.0f, 12.0f, (float)M_PI / 2.0f);
+        atn::DrawHelper::instance_->fn_80063484(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f, (float)M_PI / 2.0f, 20, 0xFFFF0000);
     }
 }
 

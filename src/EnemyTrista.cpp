@@ -21,8 +21,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 int fn_80041A28(int a, const CharaTask* chara, const CharaTask* target);  // chooses the kind of an attack
-int fn_800FB4B0(BattleTask* battle, CharaTask* attacker, const db::Skill* skill, int hitId,
-                const atn::Vector3& position, int a, int b, int c, int d);
 }
 
 static const char* const sShinganSounds[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
@@ -212,7 +210,7 @@ void EnemyTrista::LoopExecute() {
             } else {
                 atn::Vector3 position = mAIData.mTarget->mPosition + mAIData.mTarget->fn_8014052C();
                 BattleTask* battle = BattleTask::instance_;
-                fn_800FB4B0(battle, this, mUnk14F4, battle->GetHitId(), position, 0, 30, -1, 1);
+                battle->fn_800FB4B0(this, mUnk14F4, battle->GetHitId(), position, 0, 30, -1, 1);
             }
             mUnk14D0 = -1;
           }

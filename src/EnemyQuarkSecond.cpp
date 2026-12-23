@@ -41,8 +41,6 @@
 extern "C" {
 // Keeps the model above the ground by the height of a node.
 void fn_80099E9C(atn::Model* model, const char* node, float offset, const char* name);
-void fn_8023A108(atn::EffectManager* manager, const atn::EfpFile* key, int group, int num);
-void fn_8023A254(atn::EffectManager* manager, const atn::EfpFile* key, int group, float speed);
 }
 
 static inline float RandF(float min, float max) {
@@ -217,8 +215,8 @@ void EnemyQuarkSecond::LoopExecute() {
             if (!IsVisible()) {
                 atn::EffectManager::GetInstance()->fn_800F7FA8(&mUnk1680, 0);
                 atn::EffectManager::GetInstance()->PlayEfp(mUnk1680, &mModel, 1);
-                fn_8023A108(atn::EffectManager::GetInstance(), &mUnk1680, 0, 6);
-                fn_8023A254(atn::EffectManager::GetInstance(), &mUnk1680, 0, 0.5f);
+                atn::EffectManager::GetInstance()->fn_8023A108(&mUnk1680, 0, 6);
+                atn::EffectManager::GetInstance()->fn_8023A254(&mUnk1680, 0, 0.5f);
             }
             mModel.SetMotionSpeed(0, 0.5f);
             fn_8016E4C4(1);
@@ -848,7 +846,7 @@ void EnemyQuarkSecond::fn_8033E058() {
     } else {
         mModel.SetMotionSpeed(0, 2.0f);
     }
-    fn_8023A254(atn::EffectManager::GetInstance(), &mUnk1698, 0, mModel.GetMotionSpeed(0));
+    atn::EffectManager::GetInstance()->fn_8023A254(&mUnk1698, 0, mModel.GetMotionSpeed(0));
     float rate = MAX(0.0f, MIN(1.0f, (mModel.GetMotionFrame(0) - 58.0f) / 3.0f));
     mPosition = atn::Lerp(mUnk1568.mStart, mUnk1568.mTarget, rate);
     if (mModel.GetMotionFrame(0) <= 49.0f) {
@@ -1238,7 +1236,7 @@ void EnemyQuarkSecond::fn_803412AC() {
                                                mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
             fn_80232B7C(&mUnk168C, 0);
             atn::EffectManager::GetInstance()->PlayEfp(mUnk168C, &mModel, 1.0f);
-            fn_8023A254(atn::EffectManager::GetInstance(), &mUnk168C, 0, 0.5f);
+            atn::EffectManager::GetInstance()->fn_8023A254(&mUnk168C, 0, 0.5f);
             atn::SE::Play("SE_DG040_106", 1.0f, 0, -1);
         }
     } else if (mUnk14B4 == 1 || mUnk14B4 == 2) {

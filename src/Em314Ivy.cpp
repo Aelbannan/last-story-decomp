@@ -27,8 +27,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 // Draws a circle on the ground.
-void fn_80062C8C(atn::DrawHelper* helper, int divisions, float x, float y, float z, float rotation, float radius,
-                 float height, unsigned int color);
 void fn_80097E80(atn::Model* model, int a);
 // Plays an effect by its number.
 // Starts chr::ControlCaught.
@@ -238,8 +236,7 @@ void Em314Ivy::Draw() {
     if (mDebugDisp) {
         for (unsigned int i = 0; i < mUnk151C.size(); i++) {
             const gs::MovePoint* point = mUnk151C[i];
-            fn_80062C8C(atn::DrawHelper::instance_, 16, point->mPosition.x, point->mPosition.y, point->mPosition.z, 0.0f,
-                        point->mRadius, 5.0f, i == 0 ? 0xFFFFAA00 : 0xFFFFFF00);
+            atn::DrawHelper::instance_->fn_80062C8C(point->mPosition.x, point->mPosition.y, point->mPosition.z, 0.0f, point->mRadius, 5.0f, 16, i == 0 ? 0xFFFFAA00 : 0xFFFFFF00);
         }
     }
 }

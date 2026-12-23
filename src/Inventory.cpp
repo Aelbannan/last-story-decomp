@@ -44,9 +44,6 @@ int fn_80213B78(int id, int mapType, int mapNo, int subNo);
 int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                 unsigned int flags, const SkillOption* option, int, int);
 extern const SkillOption lbl_807C6B90;  // default options
-int fn_803752F4(GameTask* game, const char* mapName);
-int fn_803754F0(GameTask* game);
-int fn_80375D0C(GameTask* game);  // a level
 const char* fn_8020BD3C(int no);
 const char* fn_8020BD78(int no);
 const char* fn_8020BDAC(int no);
@@ -1018,7 +1015,7 @@ int Inventory::fn_80448B80(const char* from, const char* to) {
     }
     if (!result) {
         if (strcmp(to, "any") == 0) {
-            if (GameTask::instance_ != 0 && fn_803752F4(GameTask::instance_, from)) {
+            if (GameTask::instance_ != 0 && GameTask::instance_->fn_803752F4(from)) {
                 result = 1;
             } else if (mUnkDB14 != 0 && strncmp(from, "dg", 2) == 0 && mMapType == 2) {
                 const ChapterTable* fromTable = db::GetChapterTable(2, atoi(from + 2));
@@ -1135,12 +1132,12 @@ void Inventory::fn_804490E0(const db::Item* item, int no) {
 }
 
 void Inventory::fn_804491F4(int& first, int& second, int level, int num, int base, float rate) {
-    if (GameTask::instance_ != 0 && !fn_803754F0(GameTask::instance_)) {
+    if (GameTask::instance_ != 0 && !GameTask::instance_->fn_803754F0()) {
         level -= GameTask::instance_->fn_80375B78(false);
         level = MAX(1, level);
     }
     if (1.0f < rate && rate <= 3.5f && GameTask::instance_ != 0) {
-        int gameLevel = fn_80375D0C(GameTask::instance_);
+        int gameLevel = GameTask::instance_->fn_80375D0C();
         if (level > gameLevel) {
             rate = MAX(1.1f, rate + (gameLevel - level));
         }
@@ -1233,7 +1230,7 @@ void Inventory::fn_80449ABC(const CharaTask* attacker, int level) {
         }
     }
 
-    int gameLevel = fn_80375D0C(GameTask::instance_);
+    int gameLevel = GameTask::instance_->fn_80375D0C();
     if (level > gameLevel && Config::instance_->mCurrentLevel == 3) {
         gameLevel = level;
     }

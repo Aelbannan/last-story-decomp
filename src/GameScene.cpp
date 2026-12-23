@@ -82,7 +82,6 @@ void fn_801EB078(CrowdManager* manager);
 int fn_8035E7CC(EnvSeManager* manager);
 void fn_8035E858(EnvSeManager* manager);
 void fn_8035F33C(EnvSeManager* manager, const char* name);
-void fn_8036FE74(GameTask* task, atn::Vector3* position, atn::Vector3* rotation);
 GameEventScript* fn_80393610(GameScene* scene, const char* name, int type, int id);
 void fn_803B3C10(GameMessageTable* table, const char* name);
 int fn_803B3CA8(GameMessageTable* table);  // is it loading
@@ -345,7 +344,7 @@ bool GameScene::Query() {
             }
             atn::Vector3 position;
             atn::Vector3 rotation;
-            fn_8036FE74(GameTask::instance_, &position, &rotation);
+            GameTask::instance_->fn_8036FE74(position, rotation);
             if (TownTask::instance_ != 0) {
                 fn_805B7B08(TownTask::instance_, position);
             }

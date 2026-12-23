@@ -54,9 +54,6 @@ void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attack
                  const atn::Vector3* rotation);  // 0x8003EA3C
 void fn_8003F030(DamageResult* result, const db::Skill* skill, CharaTask* attacker, const atn::Vector3& position,
                  const atn::Vector3& rotation, int a);  // 0x8003F030
-void fn_800FB4B0(BattleTask* task, CharaTask* attacker, const db::Skill* skill, int hitId,
-                 const atn::Vector3& position, int a, int b, int c, int d);           // 0x800FB4B0
-float fn_8010CB2C(BattleTask* task, const CharaTask* chara, float a);                 // 0x8010CB2C
 void fn_803E2110(GameUI* ui, int a, CharaTask* chara);                                // 0x803E2110
 }
 
@@ -141,7 +138,7 @@ int ControlChant::VFunc01() {
     int result = 0;
     atn::Model& model = owner->mModel;
     const db::Skill* skill;
-    float rate = fn_8010CB2C(BattleTask::instance_, owner, mUnk40);
+    float rate = BattleTask::instance_->fn_8010CB2C(owner, mUnk40);
     if (lbl_8087F9F8 != 0 && lbl_8087F9F8->fn_805ADCC4(mOwner, mOwner->mSkill, 0) != 0) {
         if (!IsSkillUnkAC_40000(mOwner->mSkill)) {
             mUnk2C = MAX(mUnk38 - 90.0f, mUnk2C);
@@ -573,7 +570,7 @@ int ControlMagic::VFunc01() {
         } else {
             if (skill->mId == 6015) {
                 BattleTask* task = BattleTask::instance_;
-                fn_800FB4B0(task, mOwner, skill, task->GetHitId(), mOwner->GetPosition(), 0, 30, -1, 1);
+                task->fn_800FB4B0(mOwner, skill, task->GetHitId(), mOwner->GetPosition(), 0, 30, -1, 1);
             } else if (skill->mId == 6047) {
                 PlayerTask* player = PlayerManager::instance_->GetHead();
                 DamageResult result;

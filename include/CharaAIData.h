@@ -2,6 +2,7 @@
 #ifndef CHARAAIDATA_H
 #define CHARAAIDATA_H
 
+#include "TeamAIManager.h"
 #include "CharaPointMove.h"
 
 class BattleCharaTask;
@@ -92,6 +93,17 @@ public:
     void fn_8011CCA0(CharaTask* chara, int motion0, int motion1, int a);               // action 21, two motions
     void fn_8011CD1C(CharaTask* chara, int motion0, int motion1, int motion2, int a);  // action 22, three motions
 
+    // Inlined in 0x80103600 and 0x801083D8, the name is descriptive.
+    CharaTask* GetLeader() const {
+        if (mUnkD4 != 0) {
+            if (mUnkD4->mUnk218 != 0) {
+                return mUnkD4->mUnk218->mUnk8C;
+            }
+            return 0;
+        }
+        return 0;
+    }
+
     int mUnk00;                  // +0x00
     int mUnk04;                  // +0x04
     int mUnk08;                  // +0x08
@@ -104,7 +116,7 @@ public:
     CharaTask* mPrevTarget;      // +0xC8, previous mTarget
     CharaTask* mUnkCC;           // +0xCC, its position is read
     GimmickCommon* mUnkD0;       // +0xD0, found by its id in the list of GimmickManager (0x80017EB0)
-    int mUnkD4;                  // +0xD4
+    TeamAIManager::Team* mUnkD4;  // +0xD4, team that it belongs to
     unsigned int mUnkD8;         // +0xD8, bit flags
     SkillPack* mUnkDC;           // +0xDC, element of CharaStatus::mUnk2CC
     unsigned short mUnkE0_8000 : 1;  // +0xE0

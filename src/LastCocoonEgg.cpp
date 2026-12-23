@@ -39,7 +39,6 @@ void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color& 
                  const atn::Color& c);  // colors of a material
 atn::Material* fn_80094B6C(atn::ModelBase* model, const char* material);
 void fn_80097E80(atn::Model* model, int a);
-int fn_80101340(BattleTask* battle, const CharaTask* target);  // counts something that belongs to the target
 void fn_8054D798(PopupTask* task, int type, const wchar_t* text, const atn::Vector3& position, int a,
                  unsigned int flags, int c, bool d, const CharaTask* attacker, const CharaTask* target, int g, int h,
                  int i);
@@ -506,7 +505,7 @@ void LastCocoonEgg::fn_80455638() {
         state.mPrevFlag = flag;
         state.mCount = 0.0f;
         if (state.mChara->IsUnkD()) {
-            state.mCount = fn_80101340(BattleTask::instance_, state.mChara);
+            state.mCount = BattleTask::instance_->fn_80101340(state.mChara);
         }
         if (state.mCount <= 0.0f) {
             state.mFrame = 0;

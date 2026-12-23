@@ -36,13 +36,13 @@ class ChaserGuard;
 struct AiParam;
 struct Arms;
 struct CharaIdTable;
+struct EquipParam;
 struct CharaParam;
 struct VoiceTable;
 class EquipItemData;
 class GameUI;
 class GimmickCommon;
 class Np131LivingArmor;
-class EquipItemData;
 struct SkillEffect;
 
 namespace atn {

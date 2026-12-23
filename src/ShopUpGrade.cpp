@@ -53,7 +53,6 @@ int fn_8021C6A4(wchar_t* text, const db::wp::SP* skill);  // text of a skill, 0 
 // Inventory
 
 // Characters
-void fn_8010C00C(BattleTask* battle, CharaTask* chara);
 
 void fn_8046ECDC(atn::Loader* loader, int arg);
 
@@ -667,7 +666,7 @@ void ShopUpGrade::fn_8058CF64() {
                     mUnk260B0[i].mProtector->fn_805659B8();
                     if (BattleTask::instance_ != 0) {
                         mUnk260B0[i].mChara->mStatus.fn_8013407C();
-                        fn_8010C00C(BattleTask::instance_, mUnk260B0[i].mChara);
+                        BattleTask::instance_->fn_8010C00C(mUnk260B0[i].mChara);
                     }
                     mUnk260B0[i].mChara->mStatus.CalcBaseParam();
                     if (mUnk260B0[i].mChara->mUnk674 < 0) {

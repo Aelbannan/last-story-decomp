@@ -4,11 +4,7 @@
 
 #include <algorithm>
 #include <string.h>
-
-namespace std {
-template <typename C>
-struct char_traits;
-}
+#include <std/basic_string.h>
 
 namespace atn {
 
@@ -24,7 +20,7 @@ public:
     // Inlined in 0x80183FFC: skips the copy when the source is this string itself.
     static_string& operator=(const C* text) {
         if (text != mText) {
-            memcpy(mText, text, (strlen(text) + 1) * sizeof(C));
+            Traits::copy(mText, text, Traits::length(text) + 1);
         }
         return *this;
     }

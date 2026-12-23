@@ -9,6 +9,7 @@ class CharaTask;
 
 namespace atn {
 class EffFile;
+class EfpFile;
 }  // namespace atn
 
 namespace db {
@@ -21,7 +22,7 @@ struct BulletParam {
 
     float mUnk00;               // +0x00
     const atn::EffFile* mEff;   // +0x04, played by 0x8010F018 while the bullet flies, may be null
-    int mUnk08;                 // +0x08, tested only (0x801109C8)
+    const atn::EfpFile* mUnk08; // +0x08, tested only (0x801109C8)
     const db::Skill* mSkill;    // +0x0C
     int mUnk10;                 // +0x10
     float mUnk14;               // +0x14
@@ -63,6 +64,15 @@ public:
     atn::Vector3 GetVelocity() const { return mVelocity; }
     void SetVelocity(const atn::Vector3& velocity) { mVelocity = velocity; }
     float GetUnk78() const { return mUnk78; }
+
+    // Inlined in 0x80101340, the names are descriptive.
+    void ClearUnk2000000() {  // inlined in 0x800F3EF4
+        if ((mFlags & 0x2000000) == 0x2000000) {
+            mFlags &= ~0x2000000;
+        }
+    }
+    bool IsHit() const { return (mFlags & 0x20000) == 0x20000; }
+    const CharaTask* GetHitChara() const { return mUnk9C; }
 
 protected:
     // The part shared with HomingBullet. A new hit id is taken if hitId is negative.

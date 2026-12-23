@@ -20,7 +20,13 @@ private:
 // Vtable 0x80780ED8.
 class ControlOverdrive : public ControlBase {
 public:
+    ControlOverdrive(CharaTask* owner, int skillId);  // 0x801B77DC
+
     virtual int VFunc01();  // slot 1, 0x801B79D8
+
+    int mSkillId;  // +0x08
+    bool mUnk0C;   // +0x0C
+    bool mUnk0D;   // +0x0D, set when the effect of the skill has been started
 };
 
 }  // namespace chr

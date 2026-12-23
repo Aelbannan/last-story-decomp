@@ -232,7 +232,7 @@ public:
     void CloseFieldMenu();                // 0x8036E624; the name is from LastWorld_tools.rso, inferred
     void fn_8036E6D4(int shopType, int arg2, int arg3);  // opens a shop
     void fn_8036E89C();                   // closes it
-    void fn_8036E92C();                   // opens the MenuSaveTask
+    void fn_8036E92C(int a);              // opens the MenuSaveTask; a is not used
     void fn_8036E964();                   // closes it
     void fn_8036E994(int arg1, int arg2, int arg3);  // opens the SelectMember
     void fn_8036EA04();                   // opens the LibraryTask

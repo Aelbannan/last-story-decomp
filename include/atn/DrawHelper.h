@@ -3,11 +3,12 @@
 #define ATN_DRAWHELPER_H
 
 #include "atn/Texture.h"
+#include "atn/Vector2.h"
+#include "atn/Vector3.h"
 
 namespace atn {
 
 class Matrix3x4;
-class Vector3;
 
 // Draws text and simple shapes, sizeof 0x504. The nested classes are the queued commands (see atn/DrawHelper/).
 // Only the members used so far are listed.
@@ -37,7 +38,30 @@ public:
 
     void fn_800629F0(const Vector3& center, const Vector3& size, float arg2, unsigned int color,
                      const Matrix3x4* matrix);  // 0x800629F0: box, turned by the matrix if there is one
+
+    // Vertex of the shapes with a texture, sizeof 0x18. The names are descriptive.
+    struct Vertex {
+        Vertex() {}  // 0x8005E3E0
+        void Set(const Vector3& position, unsigned int color, const Vector2& uv) {  // 0x800F831C
+            mPosition = position;
+            mColor = color;
+            mUV = uv;
+        }
+
+        Vector3 mPosition;    // +0x00
+        unsigned int mColor;  // +0x0C, 0xAARRGGBB
+        Vector2 mUV;          // +0x10
+    };
+
+    // 0x80064F00: copies the vertices and queues them; the third argument is a GXPrimitive.
+    void fn_80064F00(const Vertex* vertices, int num, int primitive, int arg3, const Texture* texture, float depth);
+
     static DrawHelper* GetInstance() { return instance_; }  // 0x800F7250, name descriptive
+    // 0x80062C8C: the wall of a cylinder around a point. The names are descriptive.
+    void fn_80062C8C(float x, float y, float z, float depth, float radius, float height, int num, unsigned int color);
+    // 0x80063484: sector of a circle with its center direction and angle. The names are descriptive.
+    void fn_80063484(float x, float y, float z, float rotationY, float depth, float radius, float angle, int num,
+                     unsigned int color);
     void DrawLineSphere(const Vector3& center, float radius, float z, unsigned int color);  // 0x80063D3C
 
     static DrawHelper* instance_;  // 0x8087EEB0

@@ -27,7 +27,9 @@ public:
     CharaTask* mOwner;           // +0x04, the character that has the target (0x800185CC)
     int mType;                   // +0x08, 4 at first, 0 while mChara is the target
     CharaTask* mChara;           // +0x0C
-    unsigned char mUnk10[0x24];  // +0x10
+    unsigned char mUnk10[0x1C];  // +0x10
+    int mUnk2C;                  // +0x2C, a number (0x80103FD4)
+    int mUnk30;                  // +0x30
 };
 
 // Layout from the constructor 0x80014564 and the destructor 0x8001486C.
@@ -66,6 +68,10 @@ public:
     int fn_80018BAC(const CharaTask* chara);
     // Nearest SkillEffect that acts on the character: its position and its radius. 0 without one.
     int fn_80018240(const CharaTask* chara, atn::Vector3* position, float* radius);
+
+    // Inlined in 0x800F3EF4; the names are descriptive.
+    int GetUnk7D8() const { return mUnk7D8; }
+    int GetTargetNum() const { return mUnkE0.size(); }
 
 private:
     int mUnk48;                             // +0x48

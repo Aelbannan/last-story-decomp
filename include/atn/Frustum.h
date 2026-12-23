@@ -11,6 +11,8 @@
 
 namespace atn {
 
+struct ColliSegment;
+
 // Names from LastWorld_tools.rso: atn::Plane2, atn::Frustum. The member names are descriptive.
 
 // sizeof 0x10.
@@ -52,6 +54,9 @@ public:
 // 0x8004F5B8 (matrix, orthographic flag, six distances).
 class Frustum {
 public:
+    // 0x80050420: cuts the line at the planes, false if nothing is left of it.
+    bool fn_80050420(const ColliSegment& line, ColliSegment* result) const;
+
     Matrix3x4 mMtx;          // +0x00, view matrix
     int mOrtho;              // +0x30, 0 = perspective
     float mNear;             // +0x34, stored negated

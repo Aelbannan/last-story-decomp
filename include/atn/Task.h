@@ -28,6 +28,8 @@ public:
     // it tests both flags through functions.
     bool IsDeletedTask() const { return (mFlags & 1) == 1; }
     bool IsQueriedTask() const { return (mFlags & 2) == 2; }
+    // Inlined in 0x800FAB80; the name is descriptive.
+    bool IsDeleteRequestedTask() const { return (mFlags & 0xDEAD0000) == 0xDEAD0000; }
     bool IsChildTaskAllQueried();
     void SetTaskPause(int pause);
     unsigned int GetFlags() const { return mFlags; }

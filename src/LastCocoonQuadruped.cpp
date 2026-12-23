@@ -40,13 +40,8 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80091CFC(atn::ModelBase* model, const char* nodeName);  // the node callback is called for this node
 // Does an attack hit the target; below 0 if not.
-int fn_800FBA9C(BattleTask* battle, CharaTask* attacker, CharaTask* target, const db::Skill* skill, int a, float b);
-int fn_800FBE70(BattleTask* battle, CharaTask* attacker, CharaTask* target, const db::Skill* skill, int a,
-                const atn::Vector3* direction, int b, int c);
 int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk& node);
-void fn_801495E8(atn::Matrix3x4* matrix, const atn::Matrix3x4& other);  // multiplies it from the left
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);  // finds a gimmick
 }
 
@@ -219,9 +214,9 @@ bool LastCocoonQuadruped::Query() {
         mUnk17A8.ClearFlags(1);
         mUnk17A8.SetFlags(2);
         mModel.fn_800F29D0(boost::bind(&LastCocoonQuadruped::fn_80462CCC, this, _1, _2));
-        fn_80091CFC(&mModel, "neck");
-        fn_80091CFC(&mModel, "waist");
-        fn_80091CFC(&mModel, "spine");
+        mModel.fn_80091CFC("neck");
+        mModel.fn_80091CFC("waist");
+        mModel.fn_80091CFC("spine");
         atn::Vector3 range((float)M_PI / 4, (float)M_PI / 5, 0.0f);
         mSightControl.mUnk24 = range;
         return true;
@@ -386,7 +381,7 @@ void LastCocoonQuadruped::LoopExecute() {
     mUnk1578 = mModel.fn_80266154();
     center += mUnk1578.GetTranslation();
     mUnk1578.fn_8010F668();
-    fn_801495E8(&mUnk1578, atn::RotMatrixY((float)M_PI));
+    mUnk1578.fn_801495E8(atn::RotMatrixY((float)M_PI));
     mUnk1578.SetTranslation(center);
     mUnk148C = mModel.GetNodeMatrix("neck")->GetTranslation();
     mUnk1498 = 5.0f;
@@ -1277,7 +1272,7 @@ bool LastCocoonQuadruped::fn_80468038(int* count, atn::Vector3* position, float*
             continue;
         }
         if (player->GetUnk560() == 4 || player->GetUnk560() == 5) {
-            if (fn_800FBA9C(BattleTask::instance_, player, this, player->mSkill, -1, 0.0f) >= 0) {
+            if (BattleTask::instance_->fn_800FBA9C(player, this, player->mSkill, -1, 0.0f) >= 0) {
                 attackPosition = player->mPosition;
                 attackRotation = player->mRotation.y;
                 length = 30.0f;
@@ -1302,7 +1297,7 @@ bool LastCocoonQuadruped::fn_80468038(int* count, atn::Vector3* position, float*
             }
         } else if (player->GetUnk560() == 14) {
             atn::Vector3 direction = player->fn_80158E1C();
-            if (fn_800FBE70(BattleTask::instance_, player, this, player->mSkill, -1, &direction, 1, -1) >= 0) {
+            if (BattleTask::instance_->fn_800FBE70(player, this, player->mSkill, -1, direction, 1, -1) >= 0) {
                 attackPosition = direction;
                 attackRotation = player->mRotation.y;
                 isAttacked = true;

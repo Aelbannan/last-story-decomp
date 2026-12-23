@@ -97,27 +97,9 @@ const EventInfo* fn_8020F71C(const EventTable* table, int id);
 const db::TreasureBoxParam* fn_8021ECD0(int no);
 void fn_8035E858(EnvSeManager* manager);
 void fn_8036E430(GameTask* game, int a, int b);
-void fn_8036E6D4(GameTask* game, int a, int b, int c);
-void fn_8036E92C(GameTask* game, int a);
-void fn_8036E994(GameTask* game, int a, int b, int c);
-void fn_8036EA04(GameTask* game);
-void fn_80370094(GameTask* game, int sceneNo);
-void fn_80370BD0(GameTask* game, int time, int a, float b);
-void fn_80370C6C(GameTask* game);
-void fn_80371164(GameTask* game);
-void fn_803712BC(GameTask* game);
 void fn_80371334(GameTask* game);
 void fn_80371674(GameTask* game);
-void fn_80373118(GameTask* game);
-void fn_80373F78(GameTask* game);
-void fn_80374710(GameTask* game, int a);
-void fn_803748E0(GameTask* game, int a);
-void fn_80374964(GameTask* game, int a);
-void fn_80375194(GameTask* game, int a, int b, float c);
 void fn_8037529C(GameTask* game, int a, int color, int b, int c, int frame);
-bool fn_803754F0(GameTask* game);
-int fn_80375D0C(GameTask* game);
-void fn_80376730(GameTask* game);
 void fn_8037EF30(GameCamera* camera, int a, int b, float c);
 void fn_803B6970(GameTextMessageWindow* window, GameMessage* message, int a, float b);
 void fn_803B6C88(GameTextMessageWindow* window, int a);
@@ -145,16 +127,10 @@ void fn_803EBAC8(GameVoice* voice, int a, int b);
 bool fn_803EE45C(GimmickManager* manager, CharaTask* chara);
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
 void fn_8046ECDC(atn::Loader* loader, int a);
-void fn_8047E964(Event::Manager* manager, int id, int a);
 void fn_8047EA34(Event::Manager* manager, int id, atn::Vector3 position, int a, float rotationY);
 void fn_8047EFD8(Event::Manager* manager, int id, int a);
 int fn_8047F268(Event::Manager* manager, int id);
-int fn_8047F2EC(Event::Manager* manager, int id);
 bool fn_8047F364(Event::Manager* manager, int id);
-bool fn_8047F420(Event::Manager* manager, int id);
-bool fn_8047F498(Event::Manager* manager, int id);
-bool fn_8047F510(Event::Manager* manager, int id);
-void fn_8047F580(Event::Manager* manager);
 void fn_804AAD68(MiniMapTask* miniMap, CharaTask* chara, const atn::Color& color);
 void fn_804AAFCC(MiniMapTask* miniMap, CharaTask* chara);
 void fn_8059C2AC(SkillEffectManager* manager, CharaTask* chara, int a);
@@ -2652,10 +2628,10 @@ void GameEventScript::fn_8039D3E0(ExecResult& result, const gs::ScriptCommand* c
         GameTask::instance_->fn_80370B78(com->mColor, com->mTime, 0, -1.0f);
         break;
     case 1:
-        fn_80370BD0(GameTask::instance_, com->mTime, 0, -9.0f);
+        GameTask::instance_->fn_80370BD0(com->mTime, 0, -9.0f);
         break;
     case 3:
-        fn_80370BD0(GameTask::instance_, com->mTime, 0, -1.0f);
+        GameTask::instance_->fn_80370BD0(com->mTime, 0, -1.0f);
         break;
     }
     result.mNext = fn_8039CCB4(com);
@@ -2711,7 +2687,7 @@ void GameEventScript::fn_8039D99C(ExecResult& result, const gs::ScriptCommand* c
 
 // 0x8039D9B0: command 5, ゲームオーバー
 void GameEventScript::fn_8039D9B0(ExecResult& result, const gs::ScriptCommand* command) {
-    fn_80370C6C(GameTask::instance_);
+    GameTask::instance_->fn_80370C6C();
     PlayerManager::instance_->GetHead()->SetControlMode(0);
     result.mNext = 0;
     result.mWait = 1;
@@ -2994,7 +2970,7 @@ void GameEventScript::fn_8039F600(ExecResult& result, const gs::ScriptCommand* c
 // 0x8039F7D8: command 18, チャプター変更
 void GameEventScript::fn_8039F7D8(ExecResult& result, const gs::ScriptCommand* command) {
     const Com018* com = static_cast<const Com018*>(command);
-    fn_80370094(GameTask::instance_, com->mSceneNo);
+    GameTask::instance_->fn_80370094(com->mSceneNo);
     mUnkF0 = 1;
     GameTask::instance_->SetGlobalFlag(99, 0, 0);
     GameTask::instance_->SetGlobalFlag(285, 0, 0);
@@ -3514,7 +3490,7 @@ void GameEventScript::fn_803A0F4C(ExecResult& result, const gs::ScriptCommand* c
 bool fn_803A11D8(int id, int arg1, int pointId, const EventInfo* info) {
     bool started = false;
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
-    if (fn_8047F420(Event::Manager::s_Instance, id)) {
+    if (Event::Manager::s_Instance->fn_8047F420(id)) {
         if (Event::Manager::s_Instance->mSequence != 0) {
             fn_8047EFD8(Event::Manager::s_Instance, Event::Manager::s_Instance->mSequence->mUnk190, 0);
         }
@@ -3552,8 +3528,8 @@ bool fn_803A11D8(int id, int arg1, int pointId, const EventInfo* info) {
     }
     if (started && GameVoice::instance_ != 0) {
         fn_803EBAC8(GameVoice::instance_, 15, 1);
-        if ((fn_8047F420(Event::Manager::s_Instance, id) || fn_8047F498(Event::Manager::s_Instance, id)) &&
-            !fn_8047F510(Event::Manager::s_Instance, id)) {
+        if ((Event::Manager::s_Instance->fn_8047F420(id) || Event::Manager::s_Instance->fn_8047F498(id)) &&
+            !Event::Manager::s_Instance->fn_8047F510(id)) {
             GameVoice::instance_->mUnk10C = 2;
         } else {
             GameVoice::instance_->mUnk10C = 1;
@@ -3572,7 +3548,7 @@ bool fn_803A11D8(int id, int arg1, int pointId, const EventInfo* info) {
         if (id == 507) {
             color = 15;
         }
-        fn_80370BD0(GameTask::instance_, 20, color, -9.0f);
+        GameTask::instance_->fn_80370BD0(20, color, -9.0f);
     }
     return started;
 }
@@ -3585,7 +3561,7 @@ bool fn_803A19B4(int id, int arg1, int arg2) {
     }
     player->fn_80164DCC(0);
     fn_8047EFD8(Event::Manager::s_Instance, id, arg2);
-    if (fn_8047F420(Event::Manager::s_Instance, id)) {
+    if (Event::Manager::s_Instance->fn_8047F420(id)) {
         fn_80371674(GameTask::instance_);
         if (GameVoice::instance_ != 0) {
             fn_803EBAC8(GameVoice::instance_, 15, 0);
@@ -3623,10 +3599,10 @@ void GameEventScript::fn_803A1B20(ExecResult& result, const gs::ScriptCommand* c
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
     if (info != 0 && (info->mStartType == 1 || info->mStartType == 3)) {
         if ((com->mFlags & 2) != 2 && (com->mFlags & 0x40000000) != 0x40000000 &&
-            fn_8047F420(Event::Manager::s_Instance, com->mEventId)) {
+            Event::Manager::s_Instance->fn_8047F420(com->mEventId)) {
             mUnkB4 = -1;
             GameTask::instance_->mUnk563C = 18;
-            fn_80373118(GameTask::instance_);
+            GameTask::instance_->fn_80373118();
             wait = true;
             if ((info->mFlags & 0x10) == 0x10 && player != 0) {
                 mUnkC4 = player->fn_8017C9A0();
@@ -3636,7 +3612,7 @@ void GameEventScript::fn_803A1B20(ExecResult& result, const gs::ScriptCommand* c
     }
     if (mUnkB4 != -1) {
         if ((com->mFlags & 2) == 2) {
-            fn_8047E964(Event::Manager::s_Instance, com->mEventId, 1);
+            Event::Manager::s_Instance->fn_8047E964(com->mEventId, 1);
         } else if ((com->mFlags & 0x40000000) != 0x40000000) {
             if (info != 0) {
                 wait = fn_803A11D8(com->mEventId, com->mUnk18, com->mPointId, info);
@@ -3667,7 +3643,7 @@ void GameEventScript::fn_803A1B20(ExecResult& result, const gs::ScriptCommand* c
         if (wait) {
             Event::Sequence* sequence = Event::Manager::s_Instance->mSequence;
             if (sequence != 0 && sequence->mUnk194 != 10) {
-                fn_80373118(GameTask::instance_);
+                GameTask::instance_->fn_80373118();
             }
         }
     }
@@ -3693,7 +3669,7 @@ void GameEventScript::fn_803A1DB0(ExecResult& result, const gs::ScriptCommand* c
             player->mUnk54C |= 0x10;
             mUnkC0 = 1;
         }
-        fn_80373118(GameTask::instance_);
+        GameTask::instance_->fn_80373118();
         mUnkB4++;
         return;
     }
@@ -3742,7 +3718,7 @@ void GameEventScript::fn_803A1DB0(ExecResult& result, const gs::ScriptCommand* c
         result.mWait = 0;
     } else if (Event::Manager::s_Instance->mSequence != 0) {
         if (Event::Manager::s_Instance->mSequence->mUnk194 != 10) {
-            fn_80373118(GameTask::instance_);
+            GameTask::instance_->fn_80373118();
         } else if (com->mEventId == 804 || com->mEventId == 1248) {
             for (PlayerTask* task = PlayerManager::instance_->GetHead(); task != 0; task = task->GetNext()) {
                 if (task->fn_8016E484() && (task->mStatus.mUnk0C & 0x20) == 0x20) {
@@ -4113,7 +4089,7 @@ void GameEventScript::fn_803A3654(ExecResult& result, const gs::ScriptCommand* c
     const Com044* com = static_cast<const Com044*>(command);
     int wait = 0;
     if (GameTask::instance_ != 0) {
-        fn_80374964(GameTask::instance_, com->mUnk08);
+        GameTask::instance_->fn_80374964(com->mUnk08);
         if (com->mUnk08 == 3) {
             wait = 1;
         }
@@ -4181,9 +4157,9 @@ void GameEventScript::fn_803A39F8(ExecResult& result, const gs::ScriptCommand* c
     if (GameTask::instance_ != 0) {
         if (com->mType == 0) {
             if (GameTask::instance_->mCamera.mMode == 6) {
-                fn_803748E0(GameTask::instance_, 1);
+                GameTask::instance_->fn_803748E0(1);
             }
-            fn_80374710(GameTask::instance_, com->mUnk0C);
+            GameTask::instance_->fn_80374710(com->mUnk0C);
         } else if (GameTask::instance_->mCamera.mMode == 6) {
             if (com->mType == 2) {
                 fn_805AA4E8(lbl_8087F9F8);
@@ -4203,7 +4179,7 @@ void GameEventScript::fn_803A3AB4(ExecResult& result, const gs::ScriptCommand* c
         if (com->mType == 2) {
             if (lbl_8087F9F8->mUnkA70 == 0) {
                 fn_805AA738(lbl_8087F9F8);
-                fn_803748E0(GameTask::instance_, 1);
+                GameTask::instance_->fn_803748E0(1);
                 wait = 0;
             } else {
                 wait = 1;
@@ -4214,7 +4190,7 @@ void GameEventScript::fn_803A3AB4(ExecResult& result, const gs::ScriptCommand* c
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 atn::SE::Play(sSeNames[8], 1.0f, 0, -1);
-                fn_803748E0(GameTask::instance_, 1);
+                GameTask::instance_->fn_803748E0(1);
                 wait = 0;
             } else {
                 wait = 1;
@@ -4240,7 +4216,7 @@ void GameEventScript::fn_803A3BF4(ExecResult& result, const gs::ScriptCommand* c
 // 0x803A3CA8: command 48, チェックポイント
 void GameEventScript::fn_803A3CA8(ExecResult& result, const gs::ScriptCommand* command) {
     if (GameTask::instance_ != 0 && SetConfig::instance_->mUnk10 != 0) {
-        fn_80376730(GameTask::instance_);
+        GameTask::instance_->fn_80376730();
     }
     result.mNext = fn_8039CCB4(command);
     result.mWait = 0;
@@ -4340,7 +4316,7 @@ void GameEventScript::fn_803A3FFC(ExecResult& result, const gs::ScriptCommand* c
 void GameEventScript::fn_803A4400(ExecResult& result, const gs::ScriptCommand* command) {
     const Com051* com = static_cast<const Com051*>(command);
     if (GameTask::instance_ != 0) {
-        fn_80375194(GameTask::instance_, com->mUnk1C, com->mUnk14, com->mUnk18);
+        GameTask::instance_->fn_80375194(com->mUnk1C, com->mUnk14, com->mUnk18);
     }
     result.mNext = fn_8039CCB4(com);
     result.mWait = 0;
@@ -4481,14 +4457,14 @@ void GameEventScript::fn_803A4A7C(ExecResult& result, const gs::ScriptCommand* c
                             fn_8003EA3C(&damage, skill, chara, chara, 0, &lbl_807C6B90, 0, 0);
                         } else if (com->mType == 1) {
                             if (BattleTask::instance_ != 0) {
-                                BattleTask::instance_->mUnk3E390[3] = 1;
+                                BattleTask::instance_->mUnk3E39C = 1;
                                 atn::Vector3 offset(0.0f, 0.0f, 1.0f);
                                 offset.fn_80011410(atn::RotMatrix('y', chara->mRotation.y));
                                 atn::Vector3 position = chara->fn_801781B0() + offset;
                                 BattleTask* battle = BattleTask::instance_;
                                 battle->Explode(chara, skill, battle->GetHitId(), position, chara->mRotation, 0.0f, 0,
                                                 30, -1, -1, 1.0f);
-                                BattleTask::instance_->mUnk3E390[3] = 0;
+                                BattleTask::instance_->mUnk3E39C = 0;
                             }
                         }
                     }
@@ -4618,7 +4594,7 @@ void GameEventScript::fn_803A54C0(ExecResult& result, const gs::ScriptCommand* c
     CharaTask* chara = fn_803AD05C(com->mCharaType, com->mCharaId);
     if (chara->IsPlayer() || chara->IsUnkL()) {
         if (GameTask::instance_->mCamera.mMode == 6) {
-            fn_803748E0(GameTask::instance_, 0);
+            GameTask::instance_->fn_803748E0(0);
         }
         mUnkDC = com->mUnk10;
         PlayerManager::instance_->SetLeader(static_cast<PlayerTask*>(chara), com->mUnk10);
@@ -4928,7 +4904,7 @@ void GameEventScript::fn_803A6230(ExecResult& result, const gs::ScriptCommand* c
             value = fn_8047F268(Event::Manager::s_Instance, id) != 0;
             break;
         case 1:
-            value = fn_8047F2EC(Event::Manager::s_Instance, id) != 0;
+            value = Event::Manager::s_Instance->fn_8047F2EC(id) != 0;
             break;
         }
     }
@@ -5311,9 +5287,9 @@ void GameEventScript::fn_803A7CC0(ExecResult& result, const gs::ScriptCommand* c
         }
     } else if (GameTask::instance_ != 0) {
         if (com->mUnk08 == 3) {
-            fn_8036EA04(GameTask::instance_);
+            GameTask::instance_->fn_8036EA04();
         } else if (com->mUnk08 != 5) {
-            fn_8036E6D4(GameTask::instance_, com->mUnk08, com->mUnk0C, com->mUnk14);
+            GameTask::instance_->fn_8036E6D4(com->mUnk08, com->mUnk0C, com->mUnk14);
         }
     }
     result.mWait = 1;
@@ -5450,7 +5426,7 @@ void GameEventScript::fn_803A8284(ExecResult& result, const gs::ScriptCommand* c
 // 0x803A83FC: command 91, リプレイ
 void GameEventScript::fn_803A83FC(ExecResult& result, const gs::ScriptCommand* command) {
     if (GameTask::instance_ != 0) {
-        fn_80373F78(GameTask::instance_);
+        GameTask::instance_->fn_80373F78();
     }
     result.mWait = 0;
     result.mNext = fn_8039CCB4(command);
@@ -5672,7 +5648,7 @@ void GameEventScript::fn_803A8470(ExecResult& result, const gs::ScriptCommand* c
 
 // 0x803A90E8: command 93, タイトルに戻る
 void GameEventScript::fn_803A90E8(ExecResult& result, const gs::ScriptCommand* command) {
-    fn_803712BC(GameTask::instance_);
+    GameTask::instance_->fn_803712BC();
     PlayerManager::instance_->GetHead()->SetControlMode(0);
     result.mNext = 0;
     result.mWait = 1;
@@ -5779,7 +5755,7 @@ void GameEventScript::fn_803A956C(ExecResult& result, const gs::ScriptCommand* c
             LockPlayer();
         }
         if (GameTask::instance_ != 0 && GameTask::instance_->mFadeState == 1) {
-            fn_80370BD0(GameTask::instance_, mUnkC0, 0, 0.00001f);
+            GameTask::instance_->fn_80370BD0(mUnkC0, 0, 0.00001f);
         }
         mUnkBC = 0;
         mUnkB8++;
@@ -6133,7 +6109,7 @@ void GameEventScript::fn_803AAA74(ExecResult& result, const gs::ScriptCommand* c
 // 0x803AAAE4: command 102, 経験値
 void GameEventScript::fn_803AAAE4(ExecResult& result, const gs::ScriptCommand* command) {
     const Com102* com = static_cast<const Com102*>(command);
-    if (GameTask::instance_ != 0 && !fn_803754F0(GameTask::instance_)) {
+    if (GameTask::instance_ != 0 && !GameTask::instance_->fn_803754F0()) {
         const CharaIdTable* table = db::GetCharaIdTableFromCharaId(com->mCharaId);
         const CharaParam* param = table != 0 ? db::GetCharaParam(table->mParamName) : 0;
         if (param != 0) {
@@ -6146,7 +6122,7 @@ void GameEventScript::fn_803AAAE4(ExecResult& result, const gs::ScriptCommand* c
             int exp = param->mUnk78;
             int money = param->mUnk80;
             if (GameTask::instance_ != 0 && GameTask::instance_->mChapter != 0) {
-                exp = param->mUnk7C + fn_80375D0C(GameTask::instance_);
+                exp = param->mUnk7C + GameTask::instance_->fn_80375D0C();
             }
             Inventory::instance_->fn_80449A18(0, exp + bonus, money, 0, 1.0f);
         }
@@ -6248,7 +6224,7 @@ void GameEventScript::fn_803AB06C(ExecResult& result, const gs::ScriptCommand* c
 // 0x803AB144: command 108, キャラクター選択
 void GameEventScript::fn_803AB144(ExecResult& result, const gs::ScriptCommand* command) {
     const Com108* com = static_cast<const Com108*>(command);
-    fn_8036E994(GameTask::instance_, com->mUnk08, com->mUnk0C, com->mUnk10);
+    GameTask::instance_->fn_8036E994(com->mUnk08, com->mUnk0C, com->mUnk10);
     result.mWait = 1;
     result.mNext = fn_8039CCB4(com);
 }
@@ -6267,7 +6243,7 @@ void GameEventScript::fn_803AB1B0(ExecResult& result, const gs::ScriptCommand* c
 void GameEventScript::fn_803AB1F4(ExecResult& result, const gs::ScriptCommand* command) {
     const Com109* com = static_cast<const Com109*>(command);
     GameTask::instance_->SetGlobalFlag(0x391, com->mUnk14, 0);
-    fn_8036E92C(GameTask::instance_, 1);
+    GameTask::instance_->fn_8036E92C(1);
     result.mWait = 1;
     result.mNext = fn_8039CCB4(com);
 }
@@ -6291,7 +6267,7 @@ void GameEventScript::fn_803AB26C(ExecResult& result, const gs::ScriptCommand* c
 
 // 0x803AB328: command 110, 街に戻る
 void GameEventScript::fn_803AB328(ExecResult& result, const gs::ScriptCommand* command) {
-    fn_80371164(GameTask::instance_);
+    GameTask::instance_->fn_80371164();
     result.mWait = 1;
     result.mNext = 0;
 }
@@ -6517,7 +6493,7 @@ bool GameEventScript::fn_803AC978(const CharaTask* chara) {
 // 0x803ACD08
 void GameEventScript::fn_803ACD08() {
     if (mUnkE8 > 0) {
-        fn_8047F580(Event::Manager::s_Instance);
+        Event::Manager::s_Instance->fn_8047F580();
         mUnkE8 = 0;
         mUnkEC = 0;
     }

@@ -82,7 +82,7 @@ struct AttackInfo {
     int mUnk88;               // +0x88, initially 2; often a copy of db::Skill +0xC4
     int mUnk8C;               // +0x8C
     int mUnk90;               // +0x90, 0 or 1 where it is set
-    int mUnk94;               // +0x94
+    unsigned int mUnk94;      // +0x94, bit flags
 };
 
 #endif  // ATTACKINFO_H

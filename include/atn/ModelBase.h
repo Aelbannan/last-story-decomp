@@ -118,6 +118,9 @@ public:
     int IsLoading();                                        // 0x8008B140
     int GetNodeNoByName(const char* name, int lodNo) const;  // 0x80092814, -1 if there is none
     void fn_8009373C(const char* materialName, int visible);  // 0x8009373C
+    void fn_80091CFC(const char* nodeName);                 // 0x80091CFC: the callback is called for this node
+    // Weak at 0x800F29D0. The name is descriptive.
+    void SetNodeCallback(NodeCallback callback) { mUnk0B8 = callback; }
     // Material whose name has this CRC in mMaterialSet, null if there is none. The name is unknown.
     Material* fn_80092954(const char* name) const;     // 0x80092954
     // The same by CRC.

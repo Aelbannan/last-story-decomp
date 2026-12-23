@@ -43,7 +43,6 @@ struct XscaCamera;  // camera animation inside an xsca file; the real type is un
 extern "C" {
 void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color* a, const atn::Color* b,
                  const atn::Color* c);  // colours of a material
-void fn_80392D2C(GameCamera* camera, const atn::Camera* start, float speed);      // goes back from another camera
 void fn_803E3050(GameUI* ui, atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& size,
                  float distance);
 void fn_803E3384(GameUI* ui);
@@ -1026,7 +1025,7 @@ void LastCocoonImago::fn_8045D3A4() {
         atn::RenderConfig::instance_->mMotionBlur.mUnk00 = 0;
     }
     if (mModel.GetMotionFrame(0) >= 200.0f && (mStatus.mUnk0C & 0x20) != 0x20) {
-        fn_80392D2C(&GameTask::instance_->mCamera, &camera, 1.0f / 30.0f);
+        GameTask::instance_->mCamera.fn_80392D2C(camera, 1.0f / 30.0f);
         StartAction14();
         mModel.SetMotion(0, 0x30, 0.0f, 1, 0, 0.025f, 1);
         mUnk14BC = 2;

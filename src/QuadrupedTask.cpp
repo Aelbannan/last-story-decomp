@@ -28,10 +28,7 @@
 extern "C" {
 // Moves a sphere through the world.
 // Draws a fan on the ground.
-void fn_80063484(atn::DrawHelper* helper, int divisions, unsigned int color, float x, float y, float z, float rotation,
-                 float a, float radius, float angle);
 void fn_80091CFC(atn::Model* model, const char* nodeName);
-void fn_800EB270(BattleCharaTask* chara, int skillId);
 void fn_800EB49C(CharaTask* chara);  // calls SetDead
 void fn_800F29D0(atn::Model* model, atn::Model::NodeCallback callback);
 int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk& node);
@@ -138,8 +135,7 @@ void QuadrupedTask::LoopExecute() {
 void QuadrupedTask::Draw() {
     DrawRegister();
     if (Config::instance_->mDrawCharaColli) {
-        fn_80063484(atn::DrawHelper::instance_, 20, 0xFFFF0000, mPosition.x, 3.0f + mPosition.y, mPosition.z,
-                    mRotation.y, 0.0f, 12.0f, (float)M_PI / 2);
+        atn::DrawHelper::instance_->fn_80063484(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f, (float)M_PI / 2, 20, 0xFFFF0000);
     }
 }
 
@@ -183,7 +179,7 @@ void QuadrupedTask::fn_80566FB8() {
                 mAIData.mUnk2B0 = 0;
             }
         } else if (mAIData.mUnkE2 == 4 && mAIData.mUnkE6 == 2) {
-            fn_800EB270(this, 200);
+            fn_800EB270(200);
         } else {
             atn::Vector3 move = mPosition;
             fn_80567600();

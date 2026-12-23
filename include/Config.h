@@ -335,6 +335,7 @@ public:
     // Inline; large functions call the weak copies at 0x800F52F8 and 0x802F0998. The names are descriptive.
     static Config* GetInstance() { return instance_; }
     ConfigKeyInput& GetKeyInput() { return mUnk48C; }  // 0x80116BAC
+    const HateConfig& GetHateConfig() const { return mHate; }  // 0x800F8098, the name is descriptive
     float GetGravity() const { return -98.1f / (mUnk030 * mUnk030); }  // change of the speed in one frame
     int GetUnk418() const { return mSteering.mUnk00; }             // 0x8013C41C
     const SurroundConfig& GetSurround() const { return mSurround; }  // 0x8013C434

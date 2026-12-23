@@ -65,8 +65,6 @@ struct ColliLineQuery {
 extern "C" {
 void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color* a, const atn::Color* b,
                  const atn::Color* c);  // colours of a material
-int fn_800FDB20(BattleTask* battle, CharaTask* attacker, CharaTask* target, int a, const db::Skill* skill, int hitId,
-                float b, const atn::Vector3& position, const atn::Vector3& direction, int c);
 bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
 void fn_803E3050(GameUI* ui, atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& size, float distance);
 void fn_803E6ADC(GameUI* ui, const atn::Vector3& a, const atn::Vector3& b);
@@ -1232,8 +1230,8 @@ void Em206EggMonster::fn_802C6DF4() {
                 atn::SE::Play("SE_SP015_001", entry.mPosition, 1.0f, 0, -1);
                 if (chara->mCtrlMode != 5) {
                     const db::Skill* skill = mUnk1700 != 0 ? db::GetSkill(0x583) : db::GetSkill(0x579);
-                    fn_800FDB20(BattleTask::instance_, this, mUnk1524, 0, skill, 10000, 0.0f, mUnk14F4.GetTranslation(),
-                                mUnk14DC, 30);
+                    BattleTask::instance_->fn_800FDB20(this, mUnk1524, 0, skill, 10000, mUnk14F4.GetTranslation(),
+                                                       mUnk14DC, 0.0f, 30);
                     if ((mUnk1524->mStatus.mUnk0C & 0x20) != 0x20) {
                         mUnk1524->fn_8015E4B0(direction, 0x33);
                     }

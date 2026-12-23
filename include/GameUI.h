@@ -4,6 +4,9 @@
 
 #include "atn/D2A_Task.h"
 #include "atn/Task.h"
+#include "atn/static_vector.h"
+
+class CharaTask;
 
 class GameMessageWindow;
 class GameTextMessageWindow;
@@ -25,6 +28,8 @@ public:
             mUnk00 = a;
             mUnk04 = b;
         }
+        explicit Unk764(int a)  // inlined in 0x800E4278
+            : mUnk00(a), mUnk04(-1), mUnk08(-1), mUnk0C(0), mUnk10(0), mUnk14(0), mUnk18(0) {}
 
         int mUnk00;  // +0x00
         int mUnk04;  // +0x04
@@ -48,9 +53,15 @@ public:
     int mUnk728;                  // +0x728, set each frame while a gmk::Trap holds the player
     unsigned char mUnk72C[0xC];   // +0x72C
     int mUnk738;                  // +0x738, set each frame by chr::ControlBreakOpen
-    unsigned char mUnk73C[0x28];  // +0x73C
+    unsigned char mUnk73C[0xC];   // +0x73C
+    Unk764 mUnk748;               // +0x748
     Unk764 mUnk764;               // +0x764
-    unsigned char mUnk780[0x388];  // +0x780
+    unsigned char mUnk780[0x40];  // +0x780
+    Unk764 mUnk7C0;               // +0x7C0 (0x800E4278)
+    unsigned char mUnk7DC[0x80];  // +0x7DC
+    // +0x85C, characters that can be aimed at (0x8010089C). The capacity is the room up to the next used member.
+    atn::static_vector<CharaTask*, 28> mUnk85C;
+    unsigned char mUnk8D0[0x238];  // +0x8D0
     atn::D2A_Task* mUnkB08[12];   // +0xB08, layouts of the view of the battlefield (0x803731E8)
     unsigned char mUnkB38[0x100];  // +0xB38
     int mUnkC38;                  // +0xC38, cleared before the marks of the event scripts are added (0x80398F98)

@@ -78,10 +78,13 @@ public:
     // Weak function in the game, emitted in GameTask.cpp.
     Unk2B80& fn_8037308C() { return mUnk2B80; }  // 0x8037308C
 
+    // Inlined in 0x801004FC. Descriptive name.
+    bool IsUnkMode() const { return mMode540 == 0 || mMode540 == 1; }
+
     unsigned char mPad48[0x4B4];
-    int mUnk4FC;                  // +0x4FC, step; tested by 0x80149A30
+    int mUnk4FC;                  // +0x4FC, 0x801004FC compares it with 0x1E
     unsigned char mPad500[0xC];
-    int mUnk50C;                  // +0x50C
+    int mUnk50C;                  // +0x50C, below 5 the battle has not ended (?) (0x8010220C)
     unsigned char mPad510[0x30];
     int mMode540;                 // +0x540, 0..2; 2 disables the rule items
     unsigned char mPad544[0x20];

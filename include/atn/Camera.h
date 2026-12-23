@@ -32,6 +32,8 @@ public:
     // Inlined in the game, out of line in the RSO.
     const Vector3& GetPosition() const { return mPosition; }
     const Vector3& GetTarget() const { return mTarget; }
+    // Direction it looks in. Inlined in 0x800E3F5C, 0x800E8688 and 0x800E932C, the name is descriptive.
+    Vector3 GetDirection() const { return (mTarget - mPosition).GetNormalize(); }
     const Vector3& GetUpVector() const { return mUpVector; }
     // 0x80383728, weak: the direction of view.
     Vector3 fn_80383728() const { return (mTarget - mPosition).GetNormalize(); }
@@ -39,6 +41,7 @@ public:
     float GetNearClip() const { return mNearClip; }
     float GetFarClip() const { return mFarClip; }
     float fn_80385B40() const { return mUnk4C; }                                   // weak at 0x80385B40
+    const Frustum& GetFrustum() const { return mFrustum; }  // 0x800F80A0, the name is descriptive
     void SetPosition(const Vector3& position) { mPosition = position; }
     void SetTarget(const Vector3& target) { mTarget = target; }
     void SetUpVector(const Vector3& up) { mUpVector = up; }

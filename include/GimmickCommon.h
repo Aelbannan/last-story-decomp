@@ -16,14 +16,19 @@ class CsvTab;
 class Scene;
 }  // namespace atn
 
+namespace db {
+struct Skill;
+}  // namespace db
+
 // Argument of Slot15, cleared and given a damage value by gmk::LandMine (0x80421048). sizeof 0x30.
 // The name is descriptive.
 struct GimmickDamageParam {
     int mUnk00;              // +0x00, amount: gmk::FragileObject subtracts it (0x803F3F38)
-    int mUnk04[6];           // +0x04
+    int mUnk04[3];           // +0x04
+    atn::Vector3 mUnk10;     // +0x10, position of the hit (0x800FAB80)
     atn::Vector3 mUnk1C;     // +0x1C, direction used by gmk::Brazier (0x80407C68)
     atn::Task* mUnk28;       // +0x28, read by gmk::FragileObject (0x803F3F0C)
-    int mUnk2C;              // +0x2C
+    const db::Skill* mUnk2C;  // +0x2C (0x800FAB80)
 };
 
 // Base of every gimmick (the gmk:: classes). Data ends at +0xF4; vtable 0x8078C9D8 with 27 slots.

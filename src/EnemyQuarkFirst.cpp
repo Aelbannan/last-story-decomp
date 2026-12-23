@@ -36,10 +36,7 @@ extern const atn::Vector3 lbl_807C6B90;
 extern "C" {
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
-int fn_800FBA9C(BattleTask* battle, CharaTask* attacker, CharaTask* target, const db::Skill* skill, int a, float b);
 // Looks at a node of a model.
-void fn_8023A108(atn::EffectManager* manager, const atn::EfpFile* key, int group, int num);
-void fn_80370BD0(GameTask* game, int a, int b, float c);  // ends a fade
 void fn_8059C2AC(SkillEffectManager* manager, const CharaTask* target, const db::Skill* skill);  // ends an effect
 }
 
@@ -112,7 +109,7 @@ inline void EnemyQuarkFirst::EndCamera(GameCamera* camera) {
 
 // Can the skill hit the target.
 inline bool EnemyQuarkFirst::IsHit(CharaTask* target, const db::Skill* skill) {
-    return target->IsUnkA() && fn_800FBA9C(BattleTask::instance_, this, target, skill, -1, 0.0f) >= 0;
+    return target->IsUnkA() && BattleTask::instance_->fn_800FBA9C(this, target, skill, -1, 0.0f) >= 0;
 }
 
 inline void EnemyQuarkFirst::NotifyEvent(const EventFlag& flag) {
@@ -716,7 +713,7 @@ void EnemyQuarkFirst::vfunc64() {
                     mSecond->mRotation = mRotation;
                     fn_80232B7C(&mUnk1534, 0);
                     atn::EffectManager::instance_->PlayEfp(mUnk1534, &mModel, 1.0f);
-                    fn_8023A108(atn::EffectManager::instance_, &mUnk1534, 0, 10);
+                    atn::EffectManager::instance_->fn_8023A108(&mUnk1534, 0, 10);
                     atn::SE::Play("SE_DG040_105", 1.0f, 0, -1);
                     BattleTask* battle = BattleTask::instance_;
                     battle->Explode(PlayerManager::instance_->GetHead(), db::GetSkill(1920), battle->GetHitId(),
@@ -734,7 +731,7 @@ void EnemyQuarkFirst::vfunc64() {
                     if (mModel.GetMotionFrame(0) >= 60.0f) {
                         fn_8016E4C4(0);
                         atn::EffectManager::instance_->GroupClear(&mUnk1534, 0, 0);
-                        fn_80370BD0(GameTask::instance_, 60, 5, -100.0f);
+                        GameTask::instance_->fn_80370BD0(60, 5, -100.0f);
                         mActionState++;
                     }
                 } else if (!mSecond->mUnk16B4) {

@@ -27,13 +27,13 @@ public:
     Vector3 GetScreenPosition(const Vector3& position) const;  // 0x800BFAC8
 
     void SetCamera(const Camera& camera) { mCamera = camera; }  // inlined at 0x80301B58; the name is descriptive
+    const Camera& GetCamera() const { return mCamera; }        // 0x800F7258, the name is descriptive
     Scene* fn_800C16B4() const;  // 0x800C16B4: returns the main scene (lbl_8087EFB8)
     void fn_800BDB40(Scene* scene);  // 0x800BDB40: sets mScene, null for the main scene
 
     // Out of line at 0x8008B964, for large functions. The name is descriptive.
     Light* fn_804848C4() const;  // 0x804848C4: first light of mScene, weak; the body is in Event/Manager.cpp
 
-    const Camera& GetCamera() const { return mCamera; }  // weak at 0x800F7258, name descriptive
     static RenderManager* GetInstance() { return instance_; }
     // Finds the scene of an object; the second argument is mUnk314. The name is descriptive.
     typedef boost::function<Scene*(Sphere, void*)> SceneCallback;

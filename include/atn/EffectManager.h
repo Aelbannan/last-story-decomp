@@ -39,6 +39,10 @@ public:
     int GroupCheck(const void* key, int group);                        // 0x80239D58
     void GroupClear(const void* key, int group, unsigned int arg2);    // 0x80239DAC
     void GroupSetFlag(const void* key, int group, unsigned int flag);  // 0x8023A02C
+    void fn_8023A184(const void* key, int group, const Color* color);   // 0x8023A184, sets the color
+    void fn_8023A108(const void* key, int group, int count);            // 0x8023A108
+    void fn_8023A254(const void* key, int group, float speed);          // 0x8023A254
+    void fn_8023A614(int group);                                        // 0x8023A614
     void PlayEx(const EffFile* eff, int arg1, int arg2, const void* arg3, const Vector3* position,
                 const Vector3* rotation, float scale, const Color* color, unsigned int arg8, unsigned int arg9,
                 int arg10);  // 0x8023A680
@@ -86,6 +90,9 @@ public:
     static EffectManager* GetInstance() { return instance_; }                // 0x800F7FA0
     void fn_80373084(int a) { mUnkE8 = a; }  // 0x80373084, weak function, name unknown
     void fn_800F7FA8(const void* key, int group) { fn_80232B7C(key, group); }  // 0x800F7FA8
+    // Weak functions in the game, the names are descriptive.
+    void SetUnkD0(int a) { mUnkD0 = a; }  // 0x800F7F98
+    void SetUnkB8(int a) { mUnkB8 = a; }  // 0x800F84D0
 
     static EffectManager* instance_;  // 0x8087F3C0
 

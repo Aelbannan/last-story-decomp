@@ -204,9 +204,12 @@ _RE_ALLOC_OPERATOR = re.compile(
 # (e.g. GroupClear__Q23atn13EffectManagerFPCviUi).
 # fn_80232B7C and fn_800F7FA8 have no known name. fn_80232B7C only stores its key, which is the key that GroupClear and
 # its siblings compare, and callers pass addresses of different types; fn_800F7FA8 forwards its key to fn_80232B7C.
+# fn_8023A184, fn_8023A108 and fn_8023A254 have no known name either; they compare the key with the same member (+0x08) as
+# GroupCheck and GroupClear, and set the color, the count and the speed of the effects found.
 _RSO_VOID_POINTER_METHODS = {
     "include/atn/EffectManager.h": re.compile(
-        r"\b(?:GroupCheck|GroupClear|GroupSetFlag|PlayEx|fn_80232B7C|fn_800F7FA8)\([^()]*(?:\)|,\s*$)"
+        r"\b(?:GroupCheck|GroupClear|GroupSetFlag|PlayEx|fn_80232B7C|fn_800F7FA8|"
+        r"fn_8023A184|fn_8023A108|fn_8023A254)\([^()]*(?:\)|,\s*$)"
     ),
     "include/atn/MemoryManager.h": re.compile(r"\bFree\([^()]*\);"),
     "include/atn/Loader.h": re.compile(r"\bFreeFile\([^()]*\);"),

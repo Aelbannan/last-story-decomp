@@ -31,11 +31,6 @@ extern TacView* lbl_8087F9F8;
 // Functions that are not decompiled yet, called through their current symbols.
 extern "C" {
 void fn_80018608(AIManager* manager, CharaTask* chara, const db::Skill* skill);             // 0x80018608
-void fn_800FB4B0(BattleTask* task, CharaTask* attacker, const db::Skill* skill, int hitId,
-                 const atn::Vector3& position, int a, int b, int c, int d);  // 0x800FB4B0
-void fn_80373FC4(GameTask* task);                                            // 0x80373FC4
-int fn_803CC1A4(GameScene* scene, const atn::Vector3& position, const atn::Vector3& direction, float a,
-                float b);  // 0x803CC1A4
 }
 
 namespace chr {
@@ -210,7 +205,7 @@ int ControlCharge::VFunc01() {
                 wind.mUnk14 = false;
                 lbl_8087F9F8->mUnk15D8 = wind;
             }
-            fn_80373FC4(GameTask::instance_);
+            GameTask::instance_->fn_80373FC4();
             result = 1;
         }
         mOwner->mUnkF6C = mUnk08;
@@ -319,7 +314,7 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
     while (isRetry) {
         isRetry = false;
         if (fn_801404F8()->fn_8004ED34(&entry, from, to, mask, 0, 0) != 0) {
-            if (fn_803CC1A4(GameTask::instance_->mUnk10D8, entry.mUnk04, direction, 6.0f, 0.25881904f) != 0) {
+            if (GameTask::instance_->mUnk10D8->fn_803CC1A4(entry.mUnk04, direction, 6.0f, 0.25881904f) != 0) {
                 from = entry.mUnk04 + direction * 0.1f;
                 isRetry = (from - to).GetSquareLength() > 1.0f;
             } else if (entry.mUnk28.fn_801A03E8(atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.70710677f) {
@@ -463,7 +458,7 @@ int ControlChargeAttack::VFunc01() {
         if (mOwner->mStatus.HasUnk2F4()) {
             const db::Skill* bonusSkill = db::GetSkill(5013);
             BattleTask* task = BattleTask::instance_;
-            fn_800FB4B0(task, mOwner, bonusSkill, task->GetHitId(), mOwner->GetPosition(), 0, 30, -1, 1);
+            task->fn_800FB4B0(mOwner, bonusSkill, task->GetHitId(), mOwner->GetPosition(), 0, 30, -1, 1);
             if (mOwner->fn_801789D8(5013, 0) != 0) {
                 mOwner->fn_80178864(bonusSkill, mOwner);
             }

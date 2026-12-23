@@ -41,10 +41,7 @@ int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacke
 extern const SkillOption lbl_807C6B90;                             // default options
 Arms* fn_800457A4(int category, int number, int, CharaTask* owner, int);  // creates a weapon
 // Moves a sphere and finds what it touches.
-void fn_800FDB20(BattleTask* battle, CharaTask* attacker, CharaTask* target, int, const db::Skill* skill, int hitId,
-                 const atn::Vector3* position, const atn::Vector3* direction, float damage, int);
 // Shows the numbers of a hit.
-float fn_8010B250(BattleTask* battle, int value, int);
 Inventory* fn_801D80B4();                          // returns Inventory::instance_
 void fn_803E3384(GameUI* ui);                      // takes over the button help and clears it
 void fn_803E6850(GameUI* ui, const CharaTask* chara, int value, int max, int);  // draws a gauge
@@ -1668,7 +1665,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     guard = 2;
                 }
                 if (guard != 0) {
-                    float power = fn_8010B250(BattleTask::GetInstance(), skill->mUnk3C - chara->mStatus.mUnkE8.mUnk34, 0);
+                    float power = BattleTask::GetInstance()->fn_8010B250(skill->mUnk3C - chara->mStatus.mUnkE8.mUnk34, 0);
                     atn::Vector3 move = direction * power * 4.0f;
                     chara->fn_8015D8C0(move, this, 0.1f);
                     atn::SE::Play("SE_BTCOM_015", hitPosition, 2.0f, 0, -1);
@@ -1698,10 +1695,9 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     mUnk1678.y = mPosition.y;
                     mUnk1678.y += 11.0f;
                 } else {
-                    float damage = fn_8010B250(BattleTask::GetInstance(), skill->mUnk3C, 0);
+                    float damage = BattleTask::GetInstance()->fn_8010B250(skill->mUnk3C, 0);
                     atn::Vector3 hitDirection = difference.GetNormalize();
-                    fn_800FDB20(BattleTask::GetInstance(), this, chara, 0, skill, mUnk1684, &hitPosition, &hitDirection,
-                                damage, 0);
+                    BattleTask::GetInstance()->fn_800FDB20(this, chara, 0, skill, mUnk1684, hitPosition, hitDirection, damage, 0);
                     BattleTask::GetInstance()->fn_80101434(hitPosition, rotation, 0, 0);
                     atn::SE::Play("SE_BTCOM_006", hitPosition, 1.0f, 0, -1);
                 }

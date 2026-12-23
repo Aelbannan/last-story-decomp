@@ -18,7 +18,6 @@ extern int lbl_8087F610;
 
 // Functions that are not decompiled yet, called through their current symbols.
 extern "C" {
-void fn_80106878(BattleTask* task, CharaTask* chara);                             // 0x80106878
 const char* fn_800EFF04(int id);                                                  // 0x800EFF04, name of a sound
 const chr::ControlAttackBase::Unk08* fn_802097C4(const char* motionName);         // 0x802097C4
 void fn_80441E8C(HomingBullet* bullet, const atn::Vector3& direction, CharaTask* owner, CharaTask* target);
@@ -250,7 +249,7 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
                 break;
         }
     }
-    fn_80106878(BattleTask::instance_, mOwner);
+    BattleTask::instance_->fn_80106878(mOwner);
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->fn_803EA77C(mOwner, 0, 0, 1.0f, 10.0f);
@@ -365,7 +364,7 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
                 break;
         }
     }
-    fn_80106878(BattleTask::instance_, mOwner);
+    BattleTask::instance_->fn_80106878(mOwner);
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->fn_803EA77C(mOwner, 0, 0, 1.0f, 10.0f);
@@ -596,7 +595,7 @@ ControlMultiAttack::ControlMultiAttack(CharaTask* owner, const atn::Vector3& dir
     int level = MIN(5, MAX(0, mOwner->mStatus.mUnkE8.mUnk94 / 100));
     const MotionRate& rate = sMotionRate[level];
     model.SetMotionFrame(0, rate.mFrame * MIN(1.0f, mOwner->mModel.GetMotionSpeed(0)));
-    fn_80106878(BattleTask::instance_, mOwner);
+    BattleTask::instance_->fn_80106878(mOwner);
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->fn_803EA77C(mOwner, 2, 0, 1.0f, 10.0f);
@@ -842,7 +841,7 @@ ControlAttackLastOne::ControlAttackLastOne(CharaTask* owner, const atn::Vector3&
             model.SetMotion(0, 0x170, 0.0f, 0, 1, 0.1f, 1);
             break;
     }
-    fn_80106878(BattleTask::instance_, mOwner);
+    BattleTask::instance_->fn_80106878(mOwner);
     SetHitTimes();
     mUnk1C = BattleTask::instance_->GetHitId();
     mUnk20 = 0;

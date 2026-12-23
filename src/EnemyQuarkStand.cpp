@@ -59,16 +59,12 @@ void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3& position, unsigned
 // Keeps the model above the ground by the height of a node.
 void fn_80099E9C(atn::Model* model, const char* node, float offset, const char* name);
 const atn::EffFile* fn_800EFD04(int id);  // effect of a bullet
-int fn_800EFDA0(int id);
-float fn_8010B250(BattleTask* battle, int a, int b);
+const atn::EfpFile* fn_800EFDA0(int id);
 void fn_80192FB4(chr::ControlBase* control);
-void fn_8023A108(atn::EffectManager* manager, const atn::EfpFile* key, int group, int num);
-void fn_8023A254(atn::EffectManager* manager, const atn::EfpFile* key, int group, float speed);
 void fn_80276AE4(atn::EffectManager* manager, const atn::EfpFile& efp, const atn::ModelBase* model,
                  const atn::Vector3& position, const atn::Vector3& rotation, float scale, int a, int b, int c);
 atn::Keyboard* fn_802A49BC();
 int fn_802A4968(atn::Keyboard* keyboard, int port, int code);  // is the key down since this frame
-void fn_80392D2C(GameCamera* camera, const atn::Camera* start, float step);  // starts at another camera
 
 void fn_800CF45C(atn::SoundManager* manager, int frame, int a);
 void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
@@ -685,7 +681,7 @@ void EnemyQuarkStand::fn_80348FF4() {
             Bullet* bullet = BattleTask::GetInstance()->fn_801010A0();
             if (bullet != 0) {
                 BulletParam param;
-                param.mUnk00 = fn_8010B250(BattleTask::GetInstance(), mLaserSkill->mUnk3C, 0);
+                param.mUnk00 = BattleTask::GetInstance()->fn_8010B250(mLaserSkill->mUnk3C, 0);
                 param.mEff = fn_800EFD04(mLaserSkill->mUnkB0);
                 param.mUnk08 = fn_800EFDA0(mLaserSkill->mUnkB0);
                 param.mSkill = mLaserSkill;
@@ -928,7 +924,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
             }
         }
         mModel.SetMotionSpeed(0, mModel.GetMotionFrame(0) < 60.0f ? 0.5f : 1.0f);
-        fn_8023A254(atn::EffectManager::instance_, &mUnk16A8, 0, mModel.GetMotionSpeed(0));
+        atn::EffectManager::instance_->fn_8023A254(&mUnk16A8, 0, mModel.GetMotionSpeed(0));
         if (mModel.GetMotionFrame(0) >= 88.0f) {
             GameTask::GetInstance()->SetShake(10, 4.0f, 5.0f);
             if (mUnk17E4 != 0 && !mUnk17EC) {
@@ -1169,7 +1165,7 @@ void EnemyQuarkStand::fn_8034DE90() {
         camera.CalcMatrix();
         atn::RenderManager::instance_->SetCamera(camera);
         if (isEnd || mModel.GetMotionFrame(0) >= anim->mEndFrame) {
-            fn_80392D2C(&GameTask::GetInstance()->mCamera, &camera, 0.05f);
+            GameTask::GetInstance()->mCamera.fn_80392D2C(camera, 0.05f);
             mUnk1714 = false;
         }
     }
@@ -1442,7 +1438,7 @@ void EnemyQuarkStand::fn_80350BF0() {
     }
     fn_80232B7C(&mUnk16A8, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk16A8, &mModel, 1.0f);
-    fn_8023A108(atn::EffectManager::instance_, &mUnk16A8, 0, 5);
+    atn::EffectManager::instance_->fn_8023A108(&mUnk16A8, 0, 5);
 }
 
 // Starts the rain of bullets at the point that is farther from the player.
@@ -1478,7 +1474,7 @@ void EnemyQuarkStand::fn_80351480(int isShort) {
     SetWay(target);
     fn_80232B7C(&mUnk16B4, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk16B4, &mModel, 1.0f);
-    fn_8023A254(atn::EffectManager::instance_, &mUnk16B4, 0, mModel.GetMotionSpeed(0));
+    atn::EffectManager::instance_->fn_8023A254(&mUnk16B4, 0, mModel.GetMotionSpeed(0));
 }
 
 // Starts the lightning.

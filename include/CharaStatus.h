@@ -158,6 +158,9 @@ struct SP {
 
 struct BuffSP {
     BuffSP() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(-1), mUnk10(0) {}
+    // Inlined in 0x8010C00C.
+    BuffSP(const SP* sp, unsigned int a, const CharaTask* owner, int b, int c)
+        : mUnk00(sp), mUnk04(a), mUnk08(owner), mUnk0C(b), mUnk10(c) {}
 
     const SP* mUnk00;          // +0x00
     unsigned int mUnk04;       // +0x04
@@ -187,6 +190,8 @@ public:
 
     // Inlined at 0x80246D30 and 0x80251570. The name is descriptive.
     float GetHPRate() const { return mUnkE8.mUnk84 > 0 ? mHP / mUnkE8.mUnk84 : 0.0f; }
+    // Inlined four times in 0x800E62AC. The name is descriptive.
+    float GetUnk08Rate() const { return mUnkE8.mUnk88 > 0 ? mUnk08 / mUnkE8.mUnk88 : 0.0f; }
     // Weak functions in the game, names unknown: is one of two conditions set.
     bool fn_80267B30() const { return (mUnk0C & 0x80000) == 0x80000 || (mUnk0C & 0x1000000) == 0x1000000; }  // 0x80267B30
     bool fn_80316F74() const { return (mUnk0C & 8) == 8 || (mUnk0C & 0x200) == 0x200; }                      // 0x80316F74
@@ -248,6 +253,12 @@ public:
     void fn_8012D180();              // the skills of a player character at its level
     void fn_8012D628(ParamCommon* param, const ParamCommon* add);
     void fn_8012D714(ParamCommon* param, const ParamCommon* a, const ParamCommon* b);  // adds the mean of two
+    // Inlined 12 times in 0x8010B398, the name is descriptive.
+    void AddSP(const db::wp::SP& sp) {
+        if (!mUnk304.full()) {
+            mUnk304.push_back(sp);
+        }
+    }
     float fn_8012DB04() const;       // speed of the motions, 1.0f is normal
     void fn_8012DD70();              // the HP are used up
     void fn_8012DF7C(int a, unsigned int b, const db::Skill* skill);

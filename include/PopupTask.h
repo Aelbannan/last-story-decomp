@@ -4,10 +4,12 @@
 
 #include "atn/Task.h"
 #include "atn/Vector3.h"
+#include "atn/static_string.h"
 #include "atn/static_vector.h"
 
 namespace atn {
 class D2A_Task;
+class Matrix3x4;
 }  // namespace atn
 
 // sizeof 0x17D8. Creator 0x8054A6EC, constructor 0x8054A754, destructor 0x8054A924, vtable 0x80794A84.
@@ -16,6 +18,12 @@ class PopupTask : public atn::Task {
 public:
     // sizeof 0xB4, constructor 0x8054A858, destructor 0x8054A8E4.
     struct Unk50 {
+        Unk50()
+            : mUnk00(0), mUnk04(0.0f), mUnk08(0.0f), mUnk0C(0), mUnk10(0), mUnk14(0), mUnk18(0), mUnk1C(1),
+              mUnk60(0.0f, 0.0f, 0.0f), mUnk6C(0.0f, 0.0f, 0.0f), mUnk78(0), mUnk7C(-1), mUnk80(-1), mUnk84(0),
+              mUnk88(0), mUnk8C(0), mUnk90(0), mUnk94(0), mUnk98(0), mUnk9C(0), mUnkA0(0), mUnkA4(0), mUnkA8(0),
+              mUnkAC(0), mUnkB0(0) {}
+
         struct Unk88;
         struct Unk90;
         struct Unk94;
@@ -25,7 +33,6 @@ public:
         struct UnkA4;
         struct UnkA8;
         struct UnkAC;
-        struct UnkB0;
         int mUnk00;           // +0x00, 0x8054B0F4
         float mUnk04;         // +0x04, 0x8054B1E0
         float mUnk08;         // +0x08, 0x8054B1E8
@@ -34,7 +41,7 @@ public:
         int mUnk14;           // +0x14, 0x8054B200
         int mUnk18;           // +0x18, 0x8054B208
         int mUnk1C;           // +0x1C, 0x8054B210
-        wchar_t mUnk20[32];   // +0x20, text, the constructor clears the first character
+        atn::static_string<32, wchar_t> mUnk20;  // +0x20, text
         atn::Vector3 mUnk60;  // +0x60, 0x8054B23C
         atn::Vector3 mUnk6C;  // +0x6C, 0x8054B250
         int mUnk78;           // +0x78, 0x8054B260
@@ -51,7 +58,7 @@ public:
         UnkA4* mUnkA4;        // +0xA4, 0x8054B168
         UnkA8* mUnkA8;        // +0xA8, 0x8054B178
         UnkAC* mUnkAC;        // +0xAC, 0x8054B188
-        UnkB0* mUnkB0;        // +0xB0, 0x8054B2D0
+        const atn::Matrix3x4* mUnkB0;  // +0xB0, 0x8054B2D0, node that the text follows
     };
 
     // sizeof 0xC.

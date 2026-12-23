@@ -25,6 +25,8 @@ public:
     virtual ~HomeButtonMenu();
     virtual void Render(atn::RenderManager* render);
 
+    static HomeButtonMenu* instance_;  // 0x8087F4E8
+
     HomeButtonMenuSub mField04;
     HomeButtonMenuField mField98;
     HomeButtonMenuField mField9C;

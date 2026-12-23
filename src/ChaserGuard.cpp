@@ -29,10 +29,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 // Draws a cylinder and a fan.
-void fn_80062C8C(atn::DrawHelper* helper, int divisions, float x, float y, float z, float rotation, float radius,
-                 float height, unsigned int color);
-void fn_80063484(atn::DrawHelper* helper, int divisions, unsigned int color, float x, float y, float z, float rotation,
-                 float a, float radius, float angle);
 void fn_8006F2F0(atn::Font* font, wchar_t* result, const char* text, int length);  // converts a text to UTF-16
 void fn_803E3BE8(GameUI* ui, GameMessage* text, int length, float time);
 void fn_804AAD68(MiniMapTask* miniMap, ChaserGuard* guard, const atn::Color& color);
@@ -199,13 +195,11 @@ void ChaserGuard::fn_8017D13C() {
         atn::DrawHelper::instance_->DrawLine(mPosition + atn::Vector3(0.0f, 5.0f, 0.0f),
                                              mUnk14B8 + atn::Vector3(0.0f, 5.0f, 0.0f), 0.0f,
                                              atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb());
-        fn_80062C8C(atn::DrawHelper::instance_, 12, mPosition.x, mPosition.y, mPosition.z, 0.0f,
-                    Config::instance_->mChase.mCatchDistance, 10.0f, color.ToArgb());
+        atn::DrawHelper::instance_->fn_80062C8C(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mCatchDistance, 10.0f, 12, color.ToArgb());
         break;
     case 3:
         color = atn::Color(1.0f, 0.0f, 0.0f, 1.0f);
-        fn_80062C8C(atn::DrawHelper::instance_, 12, mPosition.x, mPosition.y, mPosition.z, 0.0f,
-                    Config::instance_->mChase.mCatchDistance, 10.0f, color.ToArgb());
+        atn::DrawHelper::instance_->fn_80062C8C(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mCatchDistance, 10.0f, 12, color.ToArgb());
         break;
     case 4:
         color = atn::Color(0.0f, 0.0f, 1.0f, 1.0f);
@@ -217,24 +211,17 @@ void ChaserGuard::fn_8017D13C() {
             GameTask::instance_->mUnk10D8->fn_8030C190(mAIData.mPointMove.mUnk08)->mPosition +
                 atn::Vector3(0.0f, 5.0f, 0.0f),
             0.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb());
-        fn_80062C8C(atn::DrawHelper::instance_, 12, mPosition.x, mPosition.y, mPosition.z, 0.0f,
-                    Config::instance_->mChase.mHearWalk, 10.0f, atn::Color(0.5f, 0.5f, 0.0f, 1.0f).ToArgb());
-        fn_80062C8C(atn::DrawHelper::instance_, 12, mPosition.x, mPosition.y, mPosition.z, 0.0f,
-                    Config::instance_->mChase.mHearRun, 10.0f, atn::Color(0.1f, 0.1f, 0.0f, 1.0f).ToArgb());
+        atn::DrawHelper::instance_->fn_80062C8C(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearWalk, 10.0f, 12, atn::Color(0.5f, 0.5f, 0.0f, 1.0f).ToArgb());
+        atn::DrawHelper::instance_->fn_80062C8C(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearRun, 10.0f, 12, atn::Color(0.1f, 0.1f, 0.0f, 1.0f).ToArgb());
         break;
     case 5:
         color = atn::Color(0.0f, 1.0f, 0.0f, 1.0f);
-        fn_80062C8C(atn::DrawHelper::instance_, 12, mPosition.x, mPosition.y, mPosition.z, 0.0f,
-                    Config::instance_->mChase.mHearWalk, 10.0f,
-                    (IsHearing() ? atn::Color(1.0f, 0.5f, 0.0f, 1.0f) : atn::Color(0.5f, 0.5f, 0.0f, 1.0f)).ToArgb());
-        fn_80062C8C(atn::DrawHelper::instance_, 12, mPosition.x, mPosition.y, mPosition.z, 0.0f,
-                    Config::instance_->mChase.mHearRun, 10.0f,
-                    (IsHearing() ? atn::Color(1.0f, 0.5f, 0.0f, 1.0f) : atn::Color(0.1f, 0.1f, 0.0f, 1.0f)).ToArgb());
+        atn::DrawHelper::instance_->fn_80062C8C(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearWalk, 10.0f, 12, (IsHearing() ? atn::Color(1.0f, 0.5f, 0.0f, 1.0f) : atn::Color(0.5f, 0.5f, 0.0f, 1.0f)).ToArgb());
+        atn::DrawHelper::instance_->fn_80062C8C(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearRun, 10.0f, 12, (IsHearing() ? atn::Color(1.0f, 0.5f, 0.0f, 1.0f) : atn::Color(0.1f, 0.1f, 0.0f, 1.0f)).ToArgb());
         break;
     }
     float rotation = mRotation.y + mSightControl.mUnk18.y;
-    fn_80063484(atn::DrawHelper::instance_, 12, color.ToArgb(), mPosition.x, 15.0f + mPosition.y, mPosition.z,
-                rotation, 0.0f, distance, Config::instance_->mChase.mVisAngle);
+    atn::DrawHelper::instance_->fn_80063484(mPosition.x, 15.0f + mPosition.y, mPosition.z, rotation, 0.0f, distance, Config::instance_->mChase.mVisAngle, 12, color.ToArgb());
     atn::Vector3 screen =
         atn::RenderManager::instance_->GetScreenPosition(mPosition + atn::Vector3(0.0f, 25.0f, 0.0f));
     if (screen.z > 0.0f && screen.z < 1.0f) {

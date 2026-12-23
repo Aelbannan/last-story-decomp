@@ -28,13 +28,16 @@ public:
     int mUnk08;  // +0x08, selects the button shown for the view of the battlefield (0x8036C010)
     unsigned char mPad0C[4];
     int mUnk10;  // +0x10, the script asks for a save (0x803A3CA8)
-    unsigned char mPad14[0xC];
+    unsigned char mPad14[4];
+    int mUnk18;  // +0x18, shows the lines of the hate (0x801055A8)
+    unsigned char mPad1C[4];
     int mUnk20;  // +0x20, 0..2: button that ends a charge (0x801A37DC)
     unsigned char mPad24[4];
     int mUnk28;  // +0x28, no protection from damage in mode 6, 5 (0x801533C8)
     unsigned char mPad2C[0x14];
     Unk40 mUnk40;  // +0x40
-    unsigned char mPad58[0x08];
+    int mUnk58;  // +0x58, 1 to 3: which lines are shown (0x801055A8)
+    unsigned char mPad5C[4];
     int mUnk60;  // +0x60, shows the numbers of the damage of the own side (0x80108C10)
     int mUnk64;  // +0x64, shows the numbers of the damage of the enemies (0x80108C10)
     unsigned char mPad68[0x14];

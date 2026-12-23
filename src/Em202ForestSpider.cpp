@@ -39,7 +39,6 @@ extern const atn::Color lbl_807C8398;
 extern "C" {
 void fn_8004D124(atn::ColliList* list);
 int fn_800C3118(const char* group);  // is a group of sounds loaded
-void fn_80370C6C(GameTask* gameTask);
 }
 
 // Sound of the legs in a wall. The names are descriptive.

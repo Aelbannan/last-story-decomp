@@ -23,9 +23,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 void fn_800CB6E4(atn::SoundHandle* handle, const atn::Vector3* position);  // moves the sound
-// Hits one character at a position.
-int fn_800FDB20(BattleTask* battleTask, CharaTask* attacker, CharaTask* target, int a, const db::Skill* skill, int hitId,
-                const atn::Vector3* position, const atn::Vector3* direction, float b, int c);
 }
 
 Em316LastLaser::Em316LastLaser(atn::Task* parent, const gs::NpcSetPoint* point)
@@ -292,8 +289,8 @@ void Em316LastLaser::fn_8031CA30() {
                 CharaTask* chara = (CharaTask*)entry.mOwner->GetOwner();
                 if (!chara->fn_801533C8(mUnk590, skill)) {
                     atn::Vector3 rotation = atn::fn_80011034(-direction);
-                    fn_800FDB20(BattleTask::instance_, this, chara, 0, skill, mUnk590, &entry.mPosition, &mUnk1500, 0.1f,
-                                15);
+                    BattleTask::instance_->fn_800FDB20(this, chara, 0, skill, mUnk590, entry.mPosition, mUnk1500, 0.1f,
+                                                       15);
                     BattleTask::instance_->fn_80101434(entry.mPosition, rotation, skill->mUnkC4, 0);
                     atn::SE::Play("SE_BTCOM_006", entry.mPosition, 1.0f, 0, -1);
                 }

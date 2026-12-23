@@ -1424,8 +1424,7 @@ void GameCamera::fn_80384188(const CharaTask* player) {
     // Turns to the target that the player aims at.
     if (player->mCtrlMode == 6 && player->mUnk560 == 29 && BattleTask::instance_ &&
         Config::instance_->mUnk48C.fn_801231D0(0x24)) {
-        mUnk860 = BattleTask::instance_->fn_801002DC(player, position, direction, 1000000.0f,
-                                                     0.3f * (float)M_PI, 1);
+        mUnk860 = BattleTask::instance_->fn_801002DC(player, position, direction, 1, 1000000.0f, 0.3f * (float)M_PI);
         if (mUnk860) {
             mUnk840 = (mUnk860->mColliCapsule.GetStart() + mUnk860->mColliCapsule.GetEnd()) * 0.5f;
             mUnk864 = 0.0f;
@@ -1638,8 +1637,7 @@ void GameCamera::fn_80385B48(const CharaTask* player) {
     // Turns to the target that the player aims at.
     if (player->mCtrlMode == 6 && player->mUnk560 == 29 && BattleTask::instance_ &&
         Config::instance_->mUnk48C.fn_801231D0(0x24)) {
-        mUnk860 = BattleTask::instance_->fn_801002DC(player, position, direction, 1000000.0f,
-                                                     0.3f * (float)M_PI, 1);
+        mUnk860 = BattleTask::instance_->fn_801002DC(player, position, direction, 1, 1000000.0f, 0.3f * (float)M_PI);
         if (mUnk860) {
             mUnk840 = (mUnk860->mColliCapsule.GetStart() + mUnk860->mColliCapsule.GetEnd()) * 0.5f;
             mUnk864 = 0.0f;

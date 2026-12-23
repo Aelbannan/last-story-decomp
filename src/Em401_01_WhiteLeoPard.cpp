@@ -28,13 +28,9 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 // Finds what a sphere that moves from position by velocity hits first.
-void fn_80063484(atn::DrawHelper* drawHelper, int divide, unsigned int color, float x, float y, float z, float angle,
-                 float innerRadius, float outerRadius, float width);  // draws a fan
-void fn_80091CFC(atn::ModelBase* model, const char* nodeName);  // the node callback is called for this node
 void fn_80094958(atn::ModelBase* model, const char* materialName, const atn::Color& a, const atn::Color& b,
                  const atn::Color& c);  // sets the colors of a material
 atn::Material* fn_80094B6C(atn::ModelBase* model, const char* materialName);
-void fn_800EB270(CharaTask* chara, int a);
 void fn_800EB49C(CharaTask* chara);  // calls SetDead
 int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk* node);
 // Not declared in revolution/MTX.h.
@@ -168,8 +164,8 @@ bool Em401_01_WhiteLeoPard::Query() {
         mUnk500.x = 0.4f;
         mUnk500.z = 1.0f;
         mModel.fn_800F29D0(boost::bind(&Em401_01_WhiteLeoPard::fn_80321900, this, _1, _2));
-        fn_80091CFC(&mModel, "neck");
-        fn_80091CFC(&mModel, "waist");
+        mModel.fn_80091CFC("neck");
+        mModel.fn_80091CFC("waist");
         mModel.fn_8031F2A4(boost::bind(&Em401_01_WhiteLeoPard::fn_80321724, this, _1, _2));
         atn::Vector3 limit((float)M_PI / 2, 2 * (float)M_PI / 3, 0.0f);
         mSightControl.mUnk24 = limit;
@@ -223,8 +219,7 @@ void Em401_01_WhiteLeoPard::Draw() {
     a.a = 0.5f * (1.0f + (float)sin(2 * (float)M_PI * rate));
     fn_80094958(&mModel, "em405_efc", a, ToColor(material->mUnk20), ToColor(material->mUnk1C));
     if (Config::instance_->mDrawCharaColli) {
-        fn_80063484(atn::DrawHelper::instance_, 20, 0xFFFF0000, mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y,
-                    0.0f, 12.0f, (float)M_PI / 2);
+        atn::DrawHelper::instance_->fn_80063484(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f, (float)M_PI / 2, 20, 0xFFFF0000);
     }
 }
 
@@ -414,7 +409,7 @@ void Em401_01_WhiteLeoPard::fn_803202E0() {
         if (GameTask::instance_->GetLocalFlag(61) == 0) {
             rate *= 0.7f;
             if (distance < mUnk1524 && mUnk1560 > mInterval) {
-                fn_800EB270(this, 200);
+                fn_800EB270(200);
                 mUnk1560 = 0;
                 mUnk1564++;
                 return;
@@ -436,7 +431,7 @@ void Em401_01_WhiteLeoPard::fn_803202E0() {
             }
         } else if (mUnk1560 > mInterval) {
             if (distance < mUnk1524) {
-                fn_800EB270(this, 200);
+                fn_800EB270(200);
                 mUnk1560 = 0;
                 mUnk1564++;
                 return;

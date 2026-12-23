@@ -12,11 +12,19 @@
 #include "atn/MindowsScopePtr.h"
 #include "atn/ModelBase.h"
 #include "atn/Task.h"
+#include "atn/Vector2.h"
 #include "atn/Vector3.h"
 #include "atn/static_deque.h"
+#include "atn/static_vector.h"
 
+#include <string.h>
+#include "boost/array.h"
 
-class AttackResult;  // list of the characters hit, filled by BattleTask::Attack; layout unknown
+namespace atn {
+class ColliBase;
+}
+
+class BattleCharaTask;
 class CharaTask;
 class HomingParam;
 
@@ -32,6 +40,13 @@ namespace wp {
 struct SP;
 }
 }  // namespace db
+
+// One entry for each character that BattleTask::Attack hits, sizeof 8.
+class AttackResult {
+public:
+    CharaTask* mChara;    // +0x00, 0x800F8C6C stores the attacker
+    unsigned int mUnk04;  // +0x04, AttackInfo::mUnk94
+};
 
 // sizeof 0x3E3B0 (0x800F13BC), vtable 0x80779DA0, constructor 0x800F1430. The layout follows the constructor and the
 // destructor; ranges that neither they nor the users touch are marked unknown. LastWorld_tools.rso names the nested
@@ -52,9 +67,13 @@ public:
     struct BetoModel {
         BetoModel() : mUnk000(0), mModel(0x505), mChara(0) {}
 
+        // Scales the nodes of the model around the same nodes of the character. The name is descriptive.
+        void fn_8010D854(atn::Matrix3x4* matrix, const atn::NodeChunk& node,
+                         const atn::ModelNodeCallbackContext& context);  // 0x8010D854, weak
+
         int mUnk000;            // +0x000, is the model in use
         atn::ModelBase mModel;  // +0x004
-        const CharaTask* mChara;  // +0x218, character that uses the model (0x80107274)
+        CharaTask* mChara;        // +0x218, character that uses the model (0x80107274)
     };
 
     // What one enemy thinks of every character, sizeof 0x934. The name is inferred from the size of the array.
@@ -62,11 +81,22 @@ public:
         HateStruct();   // 0x80108090
         ~HateStruct();  // 0x80108150
         void Reset();   // 0x801081D8, descriptive name
+        // Inlined in the constructor and in 0x800F3D28; the name is descriptive.
+        void Clear() {
+            mChara = 0;
+            mUnk92D = false;
+            mUnk248 = 1.0f;
+            mUnk92E = false;
+            mUnk92F = false;
+            Reset();
+        }
         int fn_80108378(const CharaTask* chara);  // number of the character in the BattleTask, -1 if there is none
+        void fn_801088B8(int index, int hate);
+        void fn_8010895C(int index, int all);  // removes the entry of the character, or all of them
         int fn_801083D8(int index);               // hate of that character with the modifiers applied
 
-        CharaTask* mChara;             // +0x000
-        int mUnk004;                   // +0x004
+        BattleCharaTask* mChara;       // +0x000
+        CharaTask* mUnk004;            // +0x004, the nearest character of the other side (0x800F3EF4)
         int mHate[CHARA_MAX];          // +0x008, by index in mHate of BattleTask (0x801028E4)
         float mUnk128[CHARA_MAX];      // +0x128, 1
         float mUnk248;                 // +0x248, 1
@@ -88,19 +118,57 @@ public:
         bool mUnk92D;                  // +0x92D
         bool mUnk92E;                  // +0x92E
         bool mUnk92F;                  // +0x92F
-        int mUnk930;                   // +0x930
+        unsigned int mUnk930;          // +0x930
     };
 
     // sizeof 0x78.
     struct HateLine {
-        unsigned char mUnk00[0x70];  // +0x00, unknown
-        int mUnk70;                  // +0x70
-        short mUnk74;                // +0x74
-        short mUnk76;                // +0x76
+        HateLine() : mUnk70(0), mUnk74(0), mUnk76(0) {}
+
+        // Inlined in 0x801055A8; the name is descriptive.
+        void Clear() {
+            if ((mUnk76 & 1) == 1) {
+                mUnk76 |= 2;
+            } else {
+                mUnk76 &= ~2;
+            }
+            mUnk76 &= ~1;
+        }
+        // Inlined in 0x80103FD4; the name is descriptive.
+        void Reset() {
+            bool shown = (mUnk76 & 1) != 0;
+            mUnk70 = 0;
+            mUnk76 = 0;
+            mUnk74 = 0;
+            if (shown) {
+                mUnk76 |= 1;
+            }
+        }
+
+        atn::Matrix3x4 mUnk00;   // +0x00, matrix of the effect mUnk00 of HateLineEff
+        atn::Matrix3x4 mUnk30;   // +0x30, matrix of the effect mUnk0C of HateLineEff
+        atn::Vector3 mUnk60;     // +0x60, last end of the line
+        float mUnk6C;            // +0x6C, last length of the line
+        int mUnk70;              // +0x70, frames until the line is complete, starts at 12
+        unsigned short mUnk74;   // +0x74, kind of the line (0x800F72F4), 1 and 3 use mUnk389A8
+        unsigned short mUnk76;   // +0x76, 1: shown in this frame, 2: shown in the frame before
     };
 
     // sizeof 0x18.
     struct HateLineEff {
+        // Inlined in 0x800F39A4 and 0x800F3B4C; the names are descriptive.
+        void LoadRequest(const char* a, const char* b) {
+            mUnk00.LoadRequest(a);
+            mUnk0C.LoadRequest(b);
+        }
+        bool IsLoading() {
+            bool result = false;
+            if (mUnk00.IsLoading() || mUnk0C.IsLoading()) {
+                result = true;
+            }
+            return result;
+        }
+
         atn::EffFile mUnk00;  // +0x00, ef_*a
         atn::EffFile mUnk0C;  // +0x0C, ef_*b
     };
@@ -128,38 +196,54 @@ public:
     // sizeof 0x28.
     struct AttackLog {
         AttackLog()
-            : mType(2),
-              mUnk04(0),
-              mUnk08(0.0f),
-              mUnk0C(0.0f),
-              mUnk10(0.0f),
-              mUnk14(0.0f),
-              mUnk18(0.0f),
-              mUnk1C(0.0f),
-              mUnk20(0.0f),
-              mUnk24(0) {}
+            : mType(2), mSkill(0), mPosition(0.0f, 0.0f, 0.0f), mRotation(0.0f, 0.0f, 0.0f), mUnk20(0.0f), mUnk24(0) {}
 
-        int mType;     // +0x00, the enum TYPE of the RSO
-        int mUnk04;    // +0x04
-        float mUnk08;  // +0x08
-        float mUnk0C;  // +0x0C
-        float mUnk10;  // +0x10
-        float mUnk14;  // +0x14
-        float mUnk18;  // +0x18
-        float mUnk1C;  // +0x1C
-        float mUnk20;  // +0x20
-        int mUnk24;    // +0x24
+        int mType;                // +0x00, the enum TYPE of the RSO; 1 an explosion
+        const db::Skill* mSkill;  // +0x04
+        atn::Vector3 mPosition;   // +0x08
+        atn::Vector3 mRotation;   // +0x14
+        float mUnk20;             // +0x20, reach of the skill (0x800FAB80)
+        int mUnk24;               // +0x24
     };
 
     // sizeof 8.
     struct UnkCBB0 {
+        UnkCBB0() : mUnk00(0.0f), mUnk04(0) {}
+
         float mUnk00;  // +0x00
         int mUnk04;    // +0x04
     };
 
+    // Values of one character towards all others, sizeof 0x120.
+    struct Unk391E0 {
+        Unk391E0() { memset(this, 0, sizeof(*this)); }
+
+        int mUnk00[CHARA_MAX];
+    };
+
+    // Sphere of a character that is aimed at, filled by 0x801004FC and 0x8010089C, sizeof 0x18. Descriptive names.
+    struct LockOnPoint {
+        LockOnPoint() : mChara(0), mUnk04(0), mIndex(0), mPosition(0.0f, 0.0f, 0.0f) {}
+
+        CharaTask* mChara;       // +0x00
+        int mUnk04;              // +0x04, not set there
+        int mIndex;              // +0x08, in mDamageSpheres
+        atn::Vector3 mPosition;  // +0x0C
+    };
+
+    // Character with a sign over its head (0x8010A4A8), sizeof 0xC.
+    struct Unk3E314 {
+        // Is it on the other side, or confused on the own side? Inlined in 0x8010A4A8 and 0x8010A868; descriptive name.
+        bool IsEnemy() const;
+
+        CharaTask* mChara;  // +0x00
+        int mUnk04;         // +0x04, frames until the sign ends
+        int mUnk08;         // +0x08, is the second effect started
+    };
+
     BattleTask(atn::Task* parent);  // 0x800F1430
     virtual ~BattleTask();          // 0x800F1F94
-    virtual bool Query();           // 0x800F26D4
+    bool Query();  // 0x800F26D4
     virtual void LoopExecute();     // 0x800F3EF4
     virtual void Draw();            // 0x800F5314
 
@@ -167,31 +251,22 @@ public:
 
     static BattleTask* GetInstance() { return instance_; }  // 0x8013A194, descriptive name
 
-    void fn_8013A19C(int a) { mUnk3E390[3] = a; }  // weak function in the game, name unknown
+    void fn_8013A19C(int a) { mUnk3E39C = a; }  // weak function in the game, name unknown
     int GetHitId();  // 0x800F8548
     // Fires db::Skill::mUnk48 bullets, homing ones if homing is set. Returns 0 only without a skill.
-    int Throw(CharaTask* owner, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& direction,
-              const HomingParam* homing, unsigned int flags, int arg7, float arg8, float arg9);  // 0x800F8574
-    int Attack(AttackResult* result, int arg2, CharaTask* attacker, const db::Skill* skill, int arg5, float arg6,
-               int arg7, int arg8);  // 0x800F8C6C
+    int Throw(CharaTask* owner, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& direction, const HomingParam* homing, unsigned int flags, int arg7, float arg8, float arg9);  // 0x800F8574
+    int Attack(AttackResult* results, int resultMax, CharaTask* attacker, const db::Skill* skill, int hitId, float angle, int arg7, int hitMax);  // 0x800F8C6C
     int Attack(CharaTask* attacker, const db::Skill* skill, int hitId, float arg6, int arg7, int arg8) {  // 0x802F0964
         return Attack(0, 0, attacker, skill, hitId, arg6, arg7, arg8);
     }
-    // Shows the damage of a skill that hits without an attack.
-    void fn_800FD658(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, int a, int b);
-    void Explode(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position,
-                 const atn::Vector3& rotation, float radius, int arg6, int arg7, int arg8, int arg9,
-                 float arg10);  // 0x800FAB80
 
     // Hits the target with the skill 10000 (0x800FDF14).
     int fn_800FDE60(CharaTask* attacker, CharaTask* target, const atn::Vector3& direction);
     int fn_800FDF14(AttackInfo& info);             // carries out one hit
-    void fn_80103600(CharaTask* chara);
+    void fn_80103600(BattleCharaTask* chara);  // 0x80103600
     void fn_80103FD4();
-    // Character near the line that starts at the position. The angle is the largest one between them.
-    CharaTask* fn_801002DC(const CharaTask* owner, const atn::Vector3& position, const atn::Vector3& direction,
-                           float distance, float angle, int arg5);
-    int fn_80100BB8();                             // returns 0
+    // Returns 0.
+    int fn_80100BB8(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length, float theta);
     Bullet* fn_801010A0();                         // first unused bullet or null
     HomingBullet* fn_801010E8();                   // first unused homing bullet or null
     void fn_80101138();                            // moves the bullets that are in use
@@ -202,9 +277,9 @@ public:
     // Effects and sounds for the condition flags that have started or ended.
     void fn_80101524(const atn::Vector3& position, const atn::Vector3& rotation, unsigned int condition,
                      unsigned int oldCondition, const CharaTask* chara);
-    void fn_801021B4(atn::ColliBase* arg1, int arg2, int arg3);
-    void fn_801027A4(CharaTask* chara);            // adds the character to mHate
-    void fn_80102824(const CharaTask* chara, CharaTask* newChara);  // replaces a character
+    void fn_801021B4(atn::ColliBase* colli, int arg2, int arg3);  // what the camera aims at
+    void fn_801027A4(BattleCharaTask* chara);            // adds the character to mHate
+    void fn_80102824(const CharaTask* chara, BattleCharaTask* newChara);  // replaces a character
     int GetCharaIndex(const CharaTask* chara);     // 0x80102890, descriptive name; -1 if there is none
     // Hate of one character towards another, or of all of them towards it if chara is null.
     void fn_801028E4(const CharaTask* chara, const CharaTask* target, int hate);
@@ -212,7 +287,7 @@ public:
     int fn_80103484(const CharaTask* chara, const CharaTask* target);  // HateStruct::fn_801083D8, or the mean of all
     HateStruct* GetHateStruct(const CharaTask* chara);  // 0x80103F60, descriptive name; null if there is none
     void SetHateAttRange(int range);               // 0x80105510, name inferred from LastWorld_tools.rso
-    void fn_8010743C(const atn::Vector3* position, int restart, float scale);
+    void fn_8010743C(const atn::Vector3* position, int restart, float scale);  // 0x8010743C
     void fn_8010653C(const CharaTask* chara, const atn::ModelBase* model);
     void fn_80107574();
     // Pops up the amount of a damage or a recovery at a position. flags go to the PopupTask; with skipZero an empty
@@ -232,7 +307,7 @@ public:
     void fn_8010AB94();
     void fn_8010ABF4();  // starts the measurement of the battle power
     void fn_8010AC60();
-    void fn_8010ACCC();  // measures the battle power
+    void fn_8010ACCC();  // 0x8010ACCC
     void fn_8010AEF4();  // updates the situation
     float fn_8010CA24();
     float fn_8010CA2C();
@@ -278,9 +353,7 @@ public:
     void fn_80107168(int id, const CharaTask* key, int group, const atn::ModelBase* model,
                      const atn::Vector3& position, const atn::Vector3& rotation, float scale, const atn::Color& color);
     void fn_80107208(int id, const atn::Vector3& position, float volume);
-    // Dust or spray where a character crosses the ground between two positions.
-    void fn_8010A308(const atn::Vector3& from, const atn::Vector3& to, float radius);  // 0x8010A308
-    bool fn_80107274(const CharaTask* chara);
+    bool fn_80107274(CharaTask* chara);
     void fn_80107380(const CharaTask* chara);
     void fn_801076D0(const atn::ModelBase* key, const atn::ModelBase* model);
     void fn_80107798(const atn::ModelBase* key, unsigned int arg2);
@@ -300,37 +373,97 @@ public:
     void fn_80108080(const atn::ModelBase* key);
     void fn_80103E60(CharaTask* target);
     void fn_801058F8();
+    void fn_800F2C9C();  // 0x800F2C9C
+    void fn_800F3170();  // 0x800F3170
+    bool fn_800F3490();  // 0x800F3490
+    void fn_800F39A4();  // 0x800F39A4
+    bool fn_800F3B4C();  // 0x800F3B4C
+    void fn_800F3D28();  // 0x800F3D28
+    void fn_800F72F4(BattleCharaTask* chara, int a);  // 0x800F72F4: draws the hate line of a character
+    void fn_800FB1BC(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation, unsigned int flags, int a, float scale);  // 0x800FB1BC
+    bool fn_800FB4B0(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position, int a, int time, int unused, int effect);  // 0x800FB4B0
+    void fn_800FBA30(CharaTask* attacker, CharaTask* a, const db::Skill* skill, int hitId, const atn::Vector3& position, const atn::Vector3& rotation);  // 0x800FBA30
+    int fn_800FBA9C(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, float angle);  // 0x800FBA9C
+    int fn_800FBE70(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, const atn::Vector3& position, int a, int type);  // 0x800FBE70
+    int fn_800FC1D0(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, const atn::Vector3& position, int a, int type);  // 0x800FC1D0
+    int fn_800FC410(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId, int time);  // 0x800FC410
+    void fn_800FCD24(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId, const atn::Vector3& position, int time, float a, float b, AttackInfo* result);  // 0x800FCD24
+    int fn_800FD658(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, int flag, int time);  // 0x800FD658
+    int Explode(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position,
+                const atn::Vector3& rotation, float radius, int arg6, int arg7, int arg8, int arg9,
+                float arg10);  // 0x800FAB80
+    int fn_800FDB20(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId, const atn::Vector3& position, const atn::Vector3& direction, float unused, int time);  // 0x800FDB20
+    CharaTask* fn_800FFE68(const CharaTask* chara, const atn::Vector3& rotation, int a, int b, float length, float theta);  // 0x800FFE68
+    CharaTask* fn_801002DC(const CharaTask* chara, const atn::Vector3& position, const atn::Vector3& direction, int a, float length, float theta);  // 0x801002DC
+    bool fn_801004FC(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length, float theta);  // 0x801004FC
+    bool fn_8010089C(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length, float theta);  // 0x8010089C
+    void fn_80100BF0();  // 0x80100BF0
+    static void fn_80100BC0(atn::MindowsListener* listener, int** value);  // 0x80100BC0
+    int fn_80101340(const CharaTask* chara);  // 0x80101340
+    void fn_801018E4(const AttackInfo& info);  // 0x801018E4
+    void fn_80101CDC(const AttackInfo& info);  // 0x80101CDC
+    void fn_8010220C(int a);  // 0x8010220C
+    void fn_80102A40(const CharaTask* chara, const CharaTask* target, int hate, int minHate);  // 0x80102A40
+    void fn_80102EAC(const CharaTask* chara, const CharaTask* target, int hate, int unused);  // 0x80102EAC
+    void fn_801031D0(const CharaTask* chara, const CharaTask* target, int hate);  // 0x801031D0
+    bool fn_80103B58(const CharaTask* chara, const CharaTask* target, bool checkRate);  // 0x80103B58
+    void fn_801055A8(int a);  // 0x801055A8
+    void fn_80106878(CharaTask* chara);  // 0x80106878
+    void fn_80107584();  // 0x80107584
+    void fn_80108A54(CharaTask* chara);  // 0x80108A54
+    void fn_80108A5C(CharaTask* chara, const atn::Vector3& rotation);  // 0x80108A5C
+    atn::Vector3 fn_80109950(CharaTask* chara);  // 0x80109950
+    void fn_80109F7C();  // 0x80109F7C
+    void fn_8010A308(const atn::Vector3& start, const atn::Vector3& end, float radius);  // 0x8010A308
+    void fn_8010A4A8(CharaTask* chara);  // 0x8010A4A8
+    void fn_8010A868();  // 0x8010A868
+    bool fn_8010B180(const CharaTask* a, const CharaTask* b);  // 0x8010B180
+    float fn_8010B250(int power, const AttackInfo* info);  // 0x8010B250
+    bool fn_8010B398(const AttackInfo& info);  // 0x8010B398
+    void fn_8010C00C(CharaTask* chara);  // 0x8010C00C
+    void fn_8010C3E4();  // 0x8010C3E4
+    float fn_8010CA3C(const CharaTask* chara, float speed);  // 0x8010CA3C
+    float fn_8010CB2C(const CharaTask* chara, float a);  // 0x8010CB2C
+    bool fn_8010CD3C(int condition, const CharaTask* chara, const CharaTask* target);  // 0x8010CD3C
+    void fn_8010CF28(int condition, CharaTask* chara, CharaTask* target);  // 0x8010CF28
+    void fn_8010D320(const atn::Vector3& position);  // 0x8010D320
 
     // Character by index, inlined at every use (0x80108424). The name is descriptive.
-    CharaTask* GetChara(int index) { return index < 0 || index >= mCharaNum ? 0 : mHate[index].mChara; }
+    BattleCharaTask* GetChara(int index) {
+        if (index < 0 || mCharaNum <= index) {
+            return 0;
+        }
+        return mHate[index].mChara;
+    }
     // Inlined in 0x8010AB34 and 0x8010AB94; name and argument from LastWorld_tools.rso.
     void AddFriendMorale(float value) {
         mMorale = 0.0f > (mMorale + value < mMoraleMax ? mMorale + value : mMoraleMax)
                       ? 0.0f
                       : (mMorale + value < mMoraleMax ? mMorale + value : mMoraleMax);
     }
-    void fn_80371664() { mUnkCBAC = 0; }  // 0x80371664, emitted in GameTask.cpp
+    void fn_80371664() { mUnkCBAC.clear(); }  // 0x80371664, emitted in GameTask.cpp
 
     static BattleTask* instance_;  // 0x8087F048
 
     // Public: 0x803748E0 (GameTask), 0x80108424 (HateStruct) and other classes use the members directly.
-    int mUnk48;                                            // +0x00048
-    unsigned char mUnk4C[0x100];                           // +0x0004C, unknown
+    atn::static_vector<CharaTask*, 64> mUnk48;              // +0x00048, the characters that can be aimed at
     int mHitId;                                            // +0x0014C, last number given out by GetHitId
     Bullet mBullet[BULLET_MAX];                            // +0x00150
     HomingBullet mHomingBullet[HOMING_BULLET_MAX];         // +0x0A150
     BetoModel mBetoModel[8];                               // +0x0BA50
     atn::D2A_Task* mUnkCB30;                               // +0x0CB30
     int mUnkCB34;                                          // +0x0CB34
-    float mUnkCB38[8];                                     // +0x0CB38
+    atn::Vector2 mUnkCB38;                                 // +0x0CB38, stick of the frame before
+    atn::Vector2 mUnkCB40;                                 // +0x0CB40, the one before that
+    atn::Vector2 mUnkCB48;                                 // +0x0CB48, follows mUnkCB50
+    atn::Vector2 mUnkCB50;                                 // +0x0CB50
     int mUnkCB58;                                          // +0x0CB58
     float mUnkCB5C;                                        // +0x0CB5C
     atn::D2A_Task* mUnkCB60;                               // +0x0CB60
     atn::Vector3 mUnkCB64;                                 // +0x0CB64, 0, 0, 1
     atn::Vector3 mUnkCB70;                                 // +0x0CB70, 0, 0, 1
     atn::Texture mIconDamage;                    // +0x0CB7C, icon_damage.texture
-    int mUnkCBAC;                                          // +0x0CBAC
-    UnkCBB0 mUnkCBB0[8];                                   // +0x0CBB0
+    atn::static_vector<UnkCBB0, 8> mUnkCBAC;               // +0x0CBAC
     HateStruct mHate[CHARA_MAX];                           // +0x0CBF0
     int mUnk36290[CHARA_MAX];                              // +0x36290
     int mCharaNum;                                         // +0x363B0, used elements of mHate
@@ -355,7 +488,7 @@ public:
     atn::EfpFile mUnk3663C[31];                            // +0x3663C
     int mUnk367B0;                                         // +0x367B0, 2; GameTask +0x5618 or +0x561C (0x803748E0)
     int mUnk367B4;                                         // +0x367B4
-    HateLine mHateLine[CHARA_MAX];                         // +0x367B8
+    boost::array<HateLine, CHARA_MAX> mHateLine;          // +0x367B8
     HateLineEff mUnk38978;                                 // +0x38978, 01a and 01b
     HateLineEff mUnk38990;                                 // +0x38990, 03a and 03b
     HateLineEff mUnk389A8;                                 // +0x389A8, 07a and 07b
@@ -374,7 +507,8 @@ public:
     float mUnk38A24;                                       // +0x38A24, 10
     float mUnk38A28;                                       // +0x38A28, added to mMorale by 0x8010AB34
     float mUnk38A2C;                                       // +0x38A2C, added to mMorale by 0x8010AB94
-    float mUnk38A30[2];                                    // +0x38A30
+    float mUnk38A30;                                       // +0x38A30, "WaitMin"
+    float mUnk38A34;                                       // +0x38A34, "WaitMax"
     float mUnk38A38;                                       // +0x38A38, 1.5
     float mUnk38A3C;                                       // +0x38A3C, 1
     float mUnk38A40;                                       // +0x38A40, 1
@@ -412,7 +546,11 @@ public:
     atn::EfpFile mUnk38C5C;                                // +0x38C5C, ef_uc067
     atn::EfpFile mUnk38C68;                                // +0x38C68, ef_sc017
     int mUnk38C74;                                         // +0x38C74
-    float mUnk38C78[5];                                    // +0x38C78
+    float mUnk38C78;                                       // +0x38C78
+    float mUnk38C7C;                                       // +0x38C7C
+    float mUnk38C80;                                       // +0x38C80
+    float mUnk38C84;                                       // +0x38C84
+    float mUnk38C88;                                       // +0x38C88
     float mUnk38C8C;                                       // +0x38C8C, 1
     BattlePower mBattlePower;                              // +0x38C90
     BattlePower mPrevBattlePower;                          // +0x38CA4, at the previous measurement
@@ -421,7 +559,7 @@ public:
     SITUATION_TYPE mPrevSituation;                         // +0x38CD0
     atn::static_deque<AttackLog, 32> mAttackLog;           // +0x38CD4
     int mUnk391DC;                                         // +0x391DC
-    int mUnk391E0[CHARA_MAX][CHARA_MAX];                   // +0x391E0, cleared with memset; elements inferred
+    Unk391E0 mUnk391E0[CHARA_MAX];                         // +0x391E0
     atn::Task* mUnk3E2E0;                                  // +0x3E2E0, owner of mUnk3E2E8, if it is a character
     atn::Task* mUnk3E2E4;                                  // +0x3E2E4, owner of mUnk3E2E8, if it is a gimmick
     atn::ColliBase* mUnk3E2E8;                             // +0x3E2E8, compared with a ColliSphere in 0x80459F24
@@ -432,10 +570,12 @@ public:
     float mUnk3E2FC;                                       // +0x3E2FC, 0.1
     int mUnk3E300;                                         // +0x3E300, 1 = the effect of 0x8010743C is shown, 2 = ended
     atn::Color mUnk3E304;                                  // +0x3E304, 1, 1, 1, 0
-    int mUnk3E314;                                         // +0x3E314
-    unsigned char mUnk3E318[0x30];                         // +0x3E318, unknown
-    atn::EfpFile mUnk3E348[6];                             // +0x3E348, ef_ui018a, b, c, ef_ui008a, b, c
-    int mUnk3E390[4];                                      // +0x3E390
+    atn::static_vector<Unk3E314, 4> mUnk3E314;             // +0x3E314
+    atn::EfpFile mUnk3E348[2][3];                          // +0x3E348, ef_ui018a, b, c, ef_ui008a, b, c
+    int mUnk3E390;                                         // +0x3E390, "DrawPick"
+    int mUnk3E394;                                         // +0x3E394, the files of 0x800F2C9C are requested
+    CharaTask* mUnk3E398;                                  // +0x3E398
+    int mUnk3E39C;                                         // +0x3E39C
     float mUnk3E3A0;                                       // +0x3E3A0, 4
     float mUnk3E3A4;                                       // +0x3E3A4, 0.1
     float mUnk3E3A8;                                       // +0x3E3A8, 6

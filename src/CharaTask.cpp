@@ -177,7 +177,6 @@ static const char* const sSoundNames[10] = {
 // Methods of atn::Model and atn::ModelBase that are not in their headers yet.
 extern "C" {
 atn::ModelNodeVariation fn_80089EE4(atn::CsvTab* csv);  // reads one from a line of the file
-void fn_80091CFC(atn::ModelBase* model, const char* node);
 void fn_80092EC8(atn::ModelBase* model, const char* name);  // model of the shadow
 void fn_80092F90(atn::ModelBase* model);                    // drops the levels of detail
 void fn_80093014(atn::ModelBase* model, int a);
@@ -196,10 +195,6 @@ void fn_80099E9C(atn::Model* model, const char* node, const char* name, float of
 }
 
 extern "C" {
-float fn_8010CA3C(BattleTask* task, const CharaTask* chara, float speed);
-int fn_8010CD3C(BattleTask* task, int kind, const CharaTask* chara, const CharaTask* attacker);
-void fn_8010CF28(BattleTask* task, int kind, CharaTask* chara, CharaTask* attacker);
-void fn_8010C00C(BattleTask* task, CharaTask* chara);
 void fn_8012AD20(CharaSightControl* sight, atn::MindowsFolder* folder);
 void fn_803E2110(GameUI* ui, int a, const CharaTask* chara);
 // Calculates what a skill does to a character.
@@ -211,7 +206,6 @@ int fn_8004D314(atn::ColliList* list, atn::Vector3* hit, const atn::Vector3& sta
 extern const SkillOption lbl_807C6B90;  // default options
 float fn_801279E8(const CharaPointMove* move);                              // distance to the destination
 int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk* node);
-void fn_8012E540(CharaStatus* status);
 int fn_8012476C(ConfigKeyInput* input, int key);
 void fn_8007A7BC(atn::LipSyncControl* control, atn::ModelBase* model);
 void fn_8009076C(atn::ModelBase* model, const atn::Matrix3x4* matrix);  // moves the node matrices with the model
@@ -220,14 +214,11 @@ void fn_8009757C(atn::Model* model);
 void fn_80098698(atn::Model* model);                                     // only advances the motions
 void fn_8012111C(CharaMotionCommand* command);
 bool fn_802185FC(const char* name);
-void fn_8010A4A8(BattleTask* task, const CharaTask* chara);
 bool fn_8021BE98(wchar_t* text, const db::wp::SP* sp);                   // text of a special ability
 class Unk80418318* fn_80418318();                                        // the one object of an unknown class, or 0
 atn::Vector3 fn_804188A0(const Unk80418318* object, atn::Vector3 position);
 atn::Sphere fn_80094F98(const atn::ModelBase* model);
 atn::Scene* fn_800C122C(atn::RenderManager* manager, atn::Sphere sphere);
-bool fn_80481654(Event::Manager* manager);
-void fn_800FC410(BattleTask* task, CharaTask* attacker, CharaTask* target, int a, const db::Skill* skill, int id, int time);
 int fn_8013539C();
 void fn_8023A098(atn::EffectManager* manager, const atn::Task* owner, int group, unsigned int flags);
 void fn_8011D424(CharaFaceControl* face, atn::Model* model);
@@ -492,19 +483,19 @@ int CharaTask::IsLoading() {
             fn_80137FC0();
             fn_8014C228();
             mModel.fn_800F29D0(NodeCallback(this));
-            fn_80091CFC(&mModel, "head");
-            fn_80091CFC(&mModel, "neck");
-            fn_80091CFC(&mModel, "hips");
-            fn_80091CFC(&mModel, "spine1");
-            fn_80091CFC(&mModel, "spine");
-            fn_80091CFC(&mModel, "rightshoulder");
-            fn_80091CFC(&mModel, "leftshoulder");
-            fn_80091CFC(&mModel, "eye_L");
-            fn_80091CFC(&mModel, "eye_R");
-            fn_80091CFC(&mModel, "eyeball_L");
-            fn_80091CFC(&mModel, "eyeball_R");
+            mModel.fn_80091CFC("head");
+            mModel.fn_80091CFC("neck");
+            mModel.fn_80091CFC("hips");
+            mModel.fn_80091CFC("spine1");
+            mModel.fn_80091CFC("spine");
+            mModel.fn_80091CFC("rightshoulder");
+            mModel.fn_80091CFC("leftshoulder");
+            mModel.fn_80091CFC("eye_L");
+            mModel.fn_80091CFC("eye_R");
+            mModel.fn_80091CFC("eyeball_L");
+            mModel.fn_80091CFC("eyeball_R");
             if (mUnk12A8_08) {
-                fn_80091CFC(&mModel, "hair_b");
+                mModel.fn_80091CFC("hair_b");
             }
             if (mCharaId == 1 || mCharaId / 1000 == 100) {
                 mUnk12A8_02 = 1;
@@ -1734,7 +1725,7 @@ void CharaTask::ControlActionSub(float a, const atn::Vector3& b, float c, int d)
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     if (BattleTask::instance_ != 0 && !mUnk12A4_80) {
-        c = fn_8010CA3C(BattleTask::instance_, this, c);
+        c = BattleTask::instance_->fn_8010CA3C(this, c);
     }
     c *= mMoveSpeed;
     if ((mStatus.mUnk0C & 0x40) == 0x40) {
@@ -4455,7 +4446,7 @@ void CharaTask::DrawRegister() {
 
     bool hide = false;
     if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 8 && Event::Manager::s_Instance != 0 &&
-        fn_80481654(Event::Manager::s_Instance)) {
+        Event::Manager::s_Instance->fn_80481654()) {
         hide = true;
     }
     if (IsDeletedTask()) {
@@ -4465,7 +4456,7 @@ void CharaTask::DrawRegister() {
         return;
     }
     if (mUnk12A6_04 && BattleTask::instance_ != 0) {
-        fn_8010A4A8(BattleTask::instance_, this);
+        BattleTask::instance_->fn_8010A4A8(this);
     }
     if (lbl_8087F610 == 0 || lbl_8087F610->IsUnkA()) {
         if ((mStatus.mUnk14 & 0x2000) == 0x2000) {
@@ -4704,7 +4695,7 @@ static const atn::Scene* GetModelScene(const atn::ModelBase& model) {
 
 void CharaTask::fn_8014C540() {
     if (GameTask::instance_ != 0 && GameTask::instance_->mUnk56D4 == 0 && GameTask::instance_->mUnk54E4 != 8) {
-        fn_8012E540(&mStatus);
+        mStatus.fn_8012E540();
     }
     mStatus.CalcBaseParam();
     fn_80178BFC();
@@ -4826,10 +4817,10 @@ void CharaTask::fn_8014C540() {
     }
     if (BattleTask::instance_ != 0) {
         bool hide = false;
-        if (HasEventManager() && fn_80481654(Event::Manager::s_Instance)) {
+        if (HasEventManager() && Event::Manager::s_Instance->fn_80481654()) {
             hide = true;
         }
-        fn_8010C00C(BattleTask::instance_, this);
+        BattleTask::instance_->fn_8010C00C(this);
         if (mUnk12A9_04) {
             if ((mStatus.mUnk0C & 0x100000) != 0x100000 || hide) {
                 mUnk12A9_04 = 0;
@@ -4857,7 +4848,7 @@ void CharaTask::fn_8014C540() {
                     target.mCenter = chara->mUnk614;
                     target.mRadius = chara->mUnk620;
                     if (atn::fn_80051A88(sphere, target)) {
-                        fn_800FC410(BattleTask::instance_, this, chara, 0, attack, id, 30);
+                        BattleTask::instance_->fn_800FC410(this, chara, 0, attack, id, 30);
                     }
                 }
             }
@@ -4869,7 +4860,7 @@ void CharaTask::fn_8014C540() {
                     target.mCenter = chara->mUnk614;
                     target.mRadius = chara->mUnk620;
                     if (atn::fn_80051A88(sphere, target)) {
-                        fn_800FC410(BattleTask::instance_, this, chara, 0, attack, id, 30);
+                        BattleTask::instance_->fn_800FC410(this, chara, 0, attack, id, 30);
                     }
                 }
             }
@@ -4925,7 +4916,7 @@ void CharaTask::ChangeArms(int index, int a, int b) {
     }
     mStatus.fn_8013407C();
     if (BattleTask::instance_ != 0) {
-        fn_8010C00C(BattleTask::instance_, this);
+        BattleTask::instance_->fn_8010C00C(this);
     }
     if (b == 0) {
         switch (mUnk648->mCategory) {
@@ -5787,8 +5778,8 @@ void CharaTask::fn_80151448(AttackInfo& info) {
             !mStatus.fn_80267B30() && !IsZero(mStatus.mUnkE8.mUnk1C)) {
             flags |= 8;
         }
-        if (BattleTask::instance_ != 0 && fn_8010CD3C(BattleTask::instance_, 5, this, this)) {
-            fn_8010CF28(BattleTask::instance_, 5, this, this);
+        if (BattleTask::instance_ != 0 && BattleTask::instance_->fn_8010CD3C(5, this, this)) {
+            BattleTask::instance_->fn_8010CF28(5, this, this);
             flags |= 0x20;
         }
         if ((ignore & 0x80) != 0x80 && info.mTarget != 0) {
@@ -6034,7 +6025,7 @@ int CharaTask::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, co
             if (mUnk12A7_20 && mCtrlMode != 6 && (mStatus.mUnk14 & 1) == 1) {
                 guard = true;
             }
-            if (fn_8010CD3C(BattleTask::instance_, 8, this, attacker)) {
+            if (BattleTask::instance_->fn_8010CD3C(8, this, attacker)) {
                 guard = true;
             }
             if (b.fn_801A03E8(-fn_8014052C()) > -0.70710677f && guard) {
