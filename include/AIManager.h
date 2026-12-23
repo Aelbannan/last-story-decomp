@@ -28,7 +28,10 @@ public:
 // Layout from the constructor 0x80014564 and the destructor 0x8001486C.
 class AIManager : public atn::Task {
 public:
-    struct Unk6C;  // element of mUnk6C, not known
+    // Element of mUnk6C, a struct without a destructor (0x8001486C). The size and the members are not known.
+    struct Unk6C {
+        int mUnk00;
+    };
 
     static AIManager* SetTask(atn::Task* parent);  // 0x800144FC; the name follows ChaseManager
 

@@ -16,8 +16,10 @@ struct AttackInfo {
     // Set by the constructor before 0x800E2A24 clears the whole object (0x804F2B8C). Name unknown.
     struct Unk64 {
         Unk64()
-            : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk10(0), mUnk14(-1), mUnk18(-1), mUnk1C_80(0),
-              mUnk1C_40(0), mUnk1C_20(0), mUnk1C_10(0) {}
+            : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk10(0), mUnk14(-1), mUnk1C_80(0),
+              mUnk1C_40(0), mUnk1C_20(0), mUnk1C_10(0) {
+            mUnk18 = -1;
+        }
 
         int mUnk00;                   // +0x00, 1, 3 or 4 where it is set
         int mUnk04;                   // +0x04

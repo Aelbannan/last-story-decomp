@@ -63,6 +63,7 @@ public:
     int GetMotion(int motionNo) const;                // 0x80097D40, 0 if the motion is not loaded
     float GetMotionEndFrame(int set) const;           // 0x80097D7C
 
+    int GetMotionNo(int set) const { return mMotionSets[set].mMotionNo; }  // 0x80139F2C
     float GetMotionFrame(int set) const { return mMotionSets[set].mFrame; }
     void SetMotionFrame(int set, float frame) { mMotionSets[set].mFrame = frame; }
     float GetMotionSpeed(int set) const { return mMotionSets[set].mSpeed; }

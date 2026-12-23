@@ -9,6 +9,21 @@
 
 namespace std {
 
+// Whether destroying a T does nothing. The compiler knows it for classes (bit 0) and returns 0 for other types. The
+// names of these helpers are descriptive.
+template <typename T>
+struct __vec_is_class {
+    template <typename U>
+    static char test(int U::*);
+    template <typename U>
+    static int test(...);
+    enum { value = sizeof(test<T>(0)) == sizeof(char) };
+};
+template <typename T>
+struct __vec_has_trivial_dtor {
+    enum { value = !__vec_is_class<T>::value || (__builtin_trivial_members(T) & 1) != 0 };
+};
+
 // The game's MSL C++ vector: data, size, capacity; sizeof 0xC (0x8000D760, 0x8000DE44).
 // The names of the two bases and their template arguments are in LastWorld_tools.rso. Only the parts that existing
 // code needs are written out.
@@ -25,12 +40,23 @@ public:
 
     void clear() { erase_at_end(mSize); }
 
-protected:
-    void erase_at_end(int count) { mSize -= count; }
-
     T* mData;                // +0x00
     unsigned int mSize;      // +0x04
     unsigned int mCapacity;  // +0x08
+
+protected:
+    // Destroys the last elements, from the end (0x802B21FC).
+    void erase_at_end(int count) {
+        if (__vec_has_trivial_dtor<T>::value) {
+            mSize -= count;
+        } else {
+            T* last = mData + mSize;
+            mSize -= count;
+            for (; count != 0; count--) {
+                (--last)->~T();
+            }
+        }
+    }
 };
 
 // Whether the elements are plain numbers or pointers, and the type that stands for them. The RSO has
@@ -125,6 +151,18 @@ public:
     void reserve(unsigned int capacity);
     void push_back(const T& value);
     void push_front(T* first, T* last);  // moves the old elements in front of the new one
+
+    // Destroys all elements, from the end (0x802AD3D4).
+    void clear() {
+        if (!__vec_has_trivial_dtor<T>::value) {
+            T* first = this->mData + mBegin;
+            T* last = first + this->mSize;
+            while (last > first) {
+                (--last)->~T();
+            }
+        }
+        this->mSize = 0;
+    }
 
     unsigned int mBegin;  // +0x10
 };
@@ -249,10 +287,13 @@ inline void __vec_constructor<T, Allocator, IsPod>::push_back(const T& value) {
         buffer.mBegin = this->mSize;
         buffer.push_back(value);
         buffer.push_front(begin(), end());
-        this->mSize = 0;
+        if (__vec_has_trivial_dtor<T>::value) {
+            this->mSize = 0;
+        }
         swap(this->mCapacity, buffer.mCapacity);
         swap(this->mData, buffer.mData);
         swap(this->mSize, buffer.mSize);
+        buffer.clear();
     }
 }
 

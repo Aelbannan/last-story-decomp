@@ -228,6 +228,8 @@ public:
     }
     void fn_80371664() { mUnkCBAC = 0; }  // 0x80371664, emitted in GameTask.cpp
 
+    static BattleTask* GetInstance() { return instance_; }  // 0x8013A194
+
     static BattleTask* instance_;  // 0x8087F048
 
     // Public: 0x803748E0 (GameTask), 0x80108424 (HateStruct) and other classes use the members directly.

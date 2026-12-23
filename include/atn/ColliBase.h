@@ -20,6 +20,8 @@ public:
     bool Add(ColliBase* colli);     // 0x8004CB70
     void Remove(ColliBase* colli);  // 0x8004CBB0
 
+    static ColliList* GetInstance();  // 0x801404F8
+
 private:
     unsigned int mCount;      // +0x0000
     ColliBase* mItems[0x800]; // +0x0004
@@ -108,6 +110,8 @@ protected:
 
 // The one ColliList; the original pointer name is unknown.
 extern atn::ColliList* lbl_8087EE98;
+
+inline atn::ColliList* atn::ColliList::GetInstance() { return lbl_8087EE98; }
 
 // Finds what a line from start to end hits first. result may be null. The real name is not known.
 extern "C" int fn_8004ED34(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* start, const atn::Vector3* end,

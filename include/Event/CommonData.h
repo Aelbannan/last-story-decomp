@@ -13,6 +13,7 @@ inline T* operator new(unsigned long, T* p) {
 #include <string.h>
 
 namespace std {
+
 namespace detail {
 struct _NPString {
     union {
@@ -27,25 +28,30 @@ struct _NPString {
         } mInline;
     };
 
-    _NPString() {}
+    bool is_long() const { return mHeap.flags >> 31; }
+
+    _NPString() {
+        mHeap.flags = 0;
+        mHeap.length = 0;
+        mHeap.data = 0;
+    }
 
     _NPString(const _NPString& other) {
-        if (((unsigned int)other.mHeap.flags >> 31) == 0) {
-            mHeap.length = other.mHeap.length;
+        if (!other.is_long()) {
             mHeap.flags = other.mHeap.flags;
+            mHeap.length = other.mHeap.length;
             mHeap.data = other.mHeap.data;
         } else {
             mHeap.flags = 0;
             mHeap.length = 0;
             mHeap.data = 0;
             _M_reserve(other.mHeap.length);
-            std::random_access_iterator_tag tag;
-            _M_construct(0, 0, other.mHeap.data, other.mHeap.data + other.mHeap.length, tag);
+            _M_construct(0, 0, other.mHeap.data, other.mHeap.data + other.mHeap.length, random_access_iterator_tag());
         }
     }
 
     _NPString& operator=(const _NPString& other) {
-        if (((unsigned int)other.mHeap.flags >> 31) == 0) {
+        if (!other.is_long()) {
             mHeap.length = other.mHeap.length;
             mHeap.flags = other.mHeap.flags;
             mHeap.data = other.mHeap.data;
@@ -54,8 +60,7 @@ struct _NPString {
             mHeap.length = 0;
             mHeap.data = 0;
             _M_reserve(other.mHeap.length);
-            std::random_access_iterator_tag tag;
-            _M_construct(0, 0, other.mHeap.data, other.mHeap.data + other.mHeap.length, tag);
+            _M_construct(0, 0, other.mHeap.data, other.mHeap.data + other.mHeap.length, random_access_iterator_tag());
         }
         return *this;
     }
@@ -66,15 +71,13 @@ struct _NPString {
         mHeap.data = 0;
         int len = strlen(str);
         _M_reserve(len);
-        std::random_access_iterator_tag tag;
-        _M_construct(0, 0, str, str + len, tag);
+        _M_construct(0, 0, str, str + len, random_access_iterator_tag());
     }
 
     // Inlined at 0x80293A80.
     _NPString& operator=(const char* str) {
         int oldLength = length();
-        std::random_access_iterator_tag tag;
-        _M_construct(0, oldLength, str, str + strlen(str), tag);
+        _M_construct(0, oldLength, str, str + strlen(str), random_access_iterator_tag());
         return *this;
     }
 
@@ -94,10 +97,10 @@ struct _NPString {
     void _M_reserve(int count);
     // 0x80013F78, do_replace of std::basic_string in LastWorld_tools.rso; the tag is an empty class passed by value.
     void _M_construct(int first, int second, const char* begin, const char* end,
-                      std::random_access_iterator_tag tag);
+                      random_access_iterator_tag tag);
 
     ~_NPString() {
-        if (((unsigned int)mHeap.flags >> 31) != 0) {
+        if (is_long()) {
             delete mHeap.data;
         }
     }

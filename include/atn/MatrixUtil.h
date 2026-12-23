@@ -118,6 +118,30 @@ inline void DirectionToRotation(Vector3& v) {
     v = rotation;
 }
 
+// Weak function in the game: small functions inline it, large ones call it (0x80011034).
+inline Vector3 fn_80011034(const Vector3& direction) {
+    Vector3 rotation(direction);
+    DirectionToRotation(rotation);
+    return rotation;
+}
+
+// Radians to degrees, weak function 0x802A7964.
+inline float fn_802A7964(float angle) {
+    return 180.0f / (float)M_PI * angle;
+}
+
+// Brings an angle in degrees into -180..180, weak function 0x802A7910.
+inline float fn_802A7910(float angle) {
+    float result = fmod(angle, 360.0);
+    if (result > 180.0f) {
+        result -= 360.0f;
+    }
+    if (result < -180.0f) {
+        result += 360.0f;
+    }
+    return result;
+}
+
 // Brings an angle into -pi..pi. Inlined in 0x80196548.
 inline float NormalizeAngle(float angle) {
     float result = fmod(angle, 2 * M_PI);

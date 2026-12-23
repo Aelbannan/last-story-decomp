@@ -4,10 +4,20 @@
 
 #include "atn/Task.h"
 
+class CharaTask;
+
 namespace MP {
 
 class Manager2;
-struct PlayerInfo;  // descriptive name, the real one is unknown
+
+// One player, sizeof 0xD5C (0x802B592C). Descriptive name, the real one is unknown.
+struct PlayerInfo {
+    CharaTask* mChara;           // +0x000
+    unsigned char mPad004[0xCC];
+    unsigned int mUnk0D0_80 : 1;  // +0x0D0, tested before mChara is used (0x802B5840)
+    unsigned int mUnk0D0_7F : 31;
+    unsigned char mPad0D4[0xC88];
+};
 
 }  // namespace MP
 
@@ -34,6 +44,13 @@ public:
     // Inlined in the menus; the names are descriptive. 0x804EB874 finds the local player.
     unsigned int CheckLocalPlayer(int arg) { return fn_804D9C18(this, fn_804EB874(this), arg); }
     void SendLocalPlayer(int arg) { fn_804D8250(this, fn_804EB874(this), arg); }
+    // Inlined in 0x802B55B0.
+    PlayerInfo* GetPlayer(int index) {
+        if (index >= 0 && index < mPlayerNum) {
+            return &mPlayers[index];
+        }
+        return 0;
+    }
     void SetUnk5A4(int value) {
         mUnk5A4 = value;
         if (value > 6) {
@@ -49,6 +66,9 @@ public:
     int mUnk5A4;                  // +0x5A4
     unsigned char mPad5A8[0x8];
     int mUnk5B0;                  // +0x5B0
+    unsigned char mPad5B4[0x30];
+    PlayerInfo* mPlayers;         // +0x5E4
+    int mPlayerNum;               // +0x5E8
 };
 
 }  // namespace MP

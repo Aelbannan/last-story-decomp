@@ -2,8 +2,10 @@
 #ifndef EM204MULUEMP_H
 #define EM204MULUEMP_H
 
+#include "GameScene.h"
 #include "SpecialEnemyBase.h"
 #include "atn/ColliCapsule.h"
+#include "atn/Color.h"
 #include "atn/EffFile.h"
 #include "atn/EfpFile.h"
 #include "atn/LH_Binary.h"
@@ -20,9 +22,12 @@ struct NpcSetPoint;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em204MulueMp : public SpecialEnemyBase {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk1550;
-    struct Unk1594;
+    // Written by slot 66 and read by slot 67, sizeof 0x10. The name is descriptive.
+    struct MulueSyncState : public SyncState {
+        short mUnk08;  // +0x08, mUnk1518
+        short mUnk0A;  // +0x0A, mUnk151C
+        short mUnk0C;  // +0x0C, mUnk1608
+    };
 
     Em204MulueMp(atn::Task* parent, const gs::NpcSetPoint* point);
 
@@ -42,62 +47,93 @@ public:
     virtual void GetSyncState(SyncState* state);          // slot 66 0x802B7230
     virtual void SetSyncState(const SyncState* state);    // slot 67 0x802B725C
 
-    CharaTask* mUnk14D4;                        // +0x14D4, 0x802B37C4
-    unsigned char mUnk14D8[0x4];                // +0x14D8, unknown
-    int mUnk14DC;                               // +0x14DC, 0x802B2428
-    int mUnk14E0;                               // +0x14E0, 0x802B242C
-    int mUnk14E4;                               // +0x14E4, 0x802B2430
-    int mUnk14E8;                               // +0x14E8, 0x802B2434
-    int mUnk14EC;                               // +0x14EC, 0x802B2438
-    int mUnk14F0;                               // +0x14F0, 0x802B243C
-    int mUnk14F4;                               // +0x14F4, 0x802B2440
-    float mUnk14F8;                             // +0x14F8, 0x802B2444
-    int mUnk14FC;                               // +0x14FC, 0x802B2448
-    int mUnk1500;                               // +0x1500, 0x802B244C
-    int mUnk1504;                               // +0x1504, 0x802B2450
-    int mUnk1508;                               // +0x1508, 0x802B2454
-    int mUnk150C;                               // +0x150C, 0x802B2458
-    int mUnk1510;                               // +0x1510, 0x802B245C
-    int mUnk1514;                               // +0x1514, 0x802B6ADC
-    int mUnk1518;                               // +0x1518, 0x802B2460
-    int mUnk151C;                               // +0x151C, 0x802B3668
-    int mUnk1520;                               // +0x1520, 0x802B2464
-    atn::EffFile mUnk1524;                      // +0x1524, constructed at 0x802B2468
-    atn::EfpFile mUnk1530;                      // +0x1530, constructed at 0x802B2470
-    atn::EfpFile mUnk153C;                      // +0x153C, constructed at 0x802B2478
-    atn::SoundHandle mUnk1548;                  // +0x1548, constructed at 0x802B2480
-    atn::static_vector<Unk1550*, 16> mUnk154C;  // +0x154C, count and items, 0x802B2494; capacity up to the next known member
-    atn::static_vector<Unk1594*, 16> mUnk1590;  // +0x1590, count and items, 0x802B24A0; capacity up to the next known member
-    atn::Vector3 mUnk15D4;                      // +0x15D4, 0x802B2EBC
-    float mUnk15E0;                             // +0x15E0, 0x802B24A4
-    atn::Vector3 mUnk15E4;                      // +0x15E4, 0x802B3B24
-    int mUnk15F0;                               // +0x15F0, 0x802B6C3C
-    int mUnk15F4;                               // +0x15F4, 0x802B6C38
-    int mUnk15F8;                               // +0x15F8, 0x802B24A8
-    float mUnk15FC;                             // +0x15FC, 0x802B24AC
-    int mUnk1600;                               // +0x1600, 0x802B24B0
-    int mUnk1604;                               // +0x1604, 0x802B24B4
-    int mUnk1608;                               // +0x1608, 0x802B24B8
-    float mUnk160C[6][4];                       // +0x160C, written by the constructor from 0x802B259C, read with stride 0x10
-    const db::Skill* mUnk166C;                  // +0x166C, 0x802B2814
-    const db::Skill* mUnk1670;                  // +0x1670, 0x802B281C
-    const db::Skill* mUnk1674;                  // +0x1674, 0x802B2820
-    const db::Skill* mUnk1678;                  // +0x1678, 0x802B2824
-    const db::Skill* mUnk167C;                  // +0x167C, 0x802B2828
-    const db::Skill* mUnk1680;                  // +0x1680, 0x802B282C
-    const db::Skill* mUnk1684;                  // +0x1684, 0x802B24BC
-    const db::Skill* mUnk1688;                  // +0x1688, 0x802B2834
-    const db::Skill* mUnk168C;                  // +0x168C, 0x802B2838
-    const db::Skill* mUnk1690;                  // +0x1690, 0x802B2D90
-    const db::Skill* mUnk1694;                  // +0x1694, 0x802B2DBC
-    atn::ColliCapsule mUnk1698;                 // +0x1698, constructed at 0x802B24C0
-    atn::ColliCapsule mUnk16F0;                 // +0x16F0, constructed at 0x802B24DC
-    atn::ColliCapsule mUnk1748;                 // +0x1748, constructed at 0x802B24F0
-    atn::ColliCapsule mUnk17A0;                 // +0x17A0, constructed at 0x802B2504
-    atn::ColliCapsule mUnk17F8;                 // +0x17F8, constructed at 0x802B2518
-    atn::LH_Binary mUnk1850;                    // +0x1850, constructed at 0x802B2528
-    atn::MindowsScopePtr mUnk1858;              // +0x1858, destroyed at 0x802B7444
-    int mDebugDisp;                             // +0x185C, debug label "DebugDisp"
+    void fn_802B43C8();                      // moves the character
+    void fn_802B475C();                      // chooses the next kind of attack
+    void fn_802B4B08();                      // moves the capsules to their nodes
+    void fn_802B52D8();                      // action mode 8, press
+    void fn_802B55B0(int fire, int arg);     // stings at every player
+    void fn_802B596C();                      // action mode 12, spin with ice
+    void fn_802B5DA4();                      // action mode 13, spin tackle
+    void fn_802B6104();                      // action mode 14, spin tackle and then ice or fire
+    void fn_802B6928();                      // starts action mode 7, bite
+    void fn_802B69C0();                      // starts action mode 8
+    void fn_802B6A5C(int next);              // starts action mode 9, before a spin
+    void fn_802B6AF8(int arg);               // starts action mode 10
+    void fn_802B6C64();                      // starts action mode 16, turn
+    void fn_802B6F80();                      // starts the attack of mUnk1510
+
+    // Inlined, names descriptive.
+    void SetCapsuleEnable(int enable);
+    void StartMotion(int motionNo, int loop, float speed);
+    void ClearEffects();
+    void ResetAction();
+    void StartDead();
+    void StartColorSpin(int mode, int color);
+    void ReturnHome();
+    void StartSpinEnd();
+    void SelectTacklePoint();
+    const atn::Vector3& GetHomePosition() const { return mUnk15D4; }
+    void UpdateSpin();
+    float GetTargetAngle(const atn::Vector3& target) const;
+    void Move();
+    void NextTacklePoint();
+
+    CharaTask* mUnk14D4;                     // +0x14D4, the target
+    unsigned char mUnk14D8[0x4];             // +0x14D8, unknown
+    int mUnk14DC;                            // +0x14DC, step of the action
+    int mUnk14E0;                            // +0x14E0, frames since the start of the action
+    int mUnk14E4;                            // +0x14E4, 1, 3 after half of the maximum HP
+    int mUnk14E8;                            // +0x14E8, number of bites and presses
+    int mUnk14EC;                            // +0x14EC, sum of the damage
+    int mUnk14F0;                            // +0x14F0, first index in mTacklePoint
+    int mUnk14F4;                            // +0x14F4, index in mTacklePoint, -1 for mUnk15D4
+    float mSpinTackleHpRate;                 // +0x14F8, "SpinTackleHpRate"
+    int mUnk14FC;                            // +0x14FC, number of spins of the same kind
+    int mSpinTackleMax;                      // +0x1500, "SpinTackleMax"
+    int mUnk1504;                            // +0x1504, number of spins
+    int mSpinTackleInterval;                 // +0x1508, "SpinTackleInterval"
+    int mUnk150C;                            // +0x150C, rounds of the spin tackle
+    int mUnk1510;                            // +0x1510, kind of attack, 1 to 4
+    int mUnk1514;                            // +0x1514, what follows action mode 9
+    int mUnk1518;                            // +0x1518, color: 0 normal, 1 red, 2 blue
+    int mUnk151C;                            // +0x151C, are the capsules active
+    int mMoveTime;                           // +0x1520, "MoveTime"
+    atn::EffFile mUnk1524;                   // +0x1524, ef_sk002b
+    atn::EfpFile mUnk1530;                   // +0x1530, ef_sk008d
+    atn::EfpFile mUnk153C;                   // +0x153C, ef_uc011
+    atn::SoundHandle mUnk1548;               // +0x1548, sound of the spin
+    atn::static_vector<const GameScene::Point*, 16> mTacklePoint;  // +0x154C, "TacklePoint"
+    atn::static_vector<const GameScene::Point*, 16> mSpinPoint;    // +0x1590, "SpinPoint"
+    atn::Vector3 mUnk15D4;                   // +0x15D4, position of the first spin point
+    float mMoveDistMax;                      // +0x15E0, "MoveDistMax"
+    atn::Vector3 mUnk15E4;                   // +0x15E4, destination
+    int mUnk15F0;                            // +0x15F0, argument of 0x802B6AF8
+    int mUnk15F4;                            // +0x15F4, 0x802B6C38
+    int mUnk15F8;                            // +0x15F8, frames since the last spin
+    float mUnk15FC;                          // +0x15FC, frames left to turn, 2 degrees each
+    int mUnk1600;                            // +0x1600, sign of the turn
+    int mUnk1604;                            // +0x1604, 0x802B24B4
+    int mUnk1608;                            // +0x1608, is the music of the second half playing
+    atn::Color mColor[6];                    // +0x160C, colors of the materials
+    const db::Skill* mTackleID;              // +0x166C, "TackleID"
+    const db::Skill* mBackID;                // +0x1670, "BackID"
+    const db::Skill* mBiteID;                // +0x1674, "BiteID"
+    const db::Skill* mPressID;               // +0x1678, "PressID"
+    const db::Skill* mWaveID;                // +0x167C, "WaveID"
+    const db::Skill* mStingID;               // +0x1680, "StingID"
+    const db::Skill* mSpinTackleID;          // +0x1684, "SpinTackleID"
+    const db::Skill* mSpinIceID;             // +0x1688, "SpinIceID"
+    const db::Skill* mSpinIceWeakID;         // +0x168C, "SpinIceWeakID"
+    const db::Skill* mSpinFrareID;           // +0x1690, "SpinFrareID"
+    const db::Skill* mSpinFrareWeakID;       // +0x1694, "SpinFrareWeakID"
+    atn::ColliCapsule mUnk1698;              // +0x1698, left arm
+    atn::ColliCapsule mUnk16F0;              // +0x16F0, right arm
+    atn::ColliCapsule mUnk1748;              // +0x1748, left leg
+    atn::ColliCapsule mUnk17A0;              // +0x17A0, right leg
+    atn::ColliCapsule mUnk17F8;              // +0x17F8, tail
+    atn::LH_Binary mUnk1850;                 // +0x1850, the text file
+    atn::MindowsScopePtr mUnk1858;           // +0x1858, folder "em204"
+    int mDebugDisp;                          // +0x185C, debug label "DebugDisp"
 };
 
 #endif  // EM204MULUEMP_H

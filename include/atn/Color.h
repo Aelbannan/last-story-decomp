@@ -18,6 +18,11 @@ public:
         return *this;
     }
 
+    // Inlined in 0x802B3248.
+    Color operator+(const Color& other) const { return Color(r + other.r, g + other.g, b + other.b, a + other.a); }
+    Color operator-(const Color& other) const { return Color(r - other.r, g - other.g, b - other.b, a - other.a); }
+    Color operator*(float scale) const { return Color(r * scale, g * scale, b * scale, a * scale); }
+
     // 0xAARRGGBB, each component rounded and clamped. Inlined in 0x80184188 and 0x80185B2C; the names are descriptive.
     unsigned int ToArgb() const {
         unsigned int red = ToByte(r);
@@ -36,6 +41,11 @@ public:
     float b;  // +0x08
     float a;  // +0x0C
 };
+
+// Inlined in 0x802B3248, like the one of Vector3 in atn/MatrixUtil.h.
+inline Color Lerp(const Color& a, const Color& b, float rate) {
+    return (b - a) * rate + a;
+}
 
 }  // namespace atn
 

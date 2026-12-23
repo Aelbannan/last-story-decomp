@@ -22,6 +22,7 @@ public:
         mShape.mRadius = radius;
     }
     void SetShape(const ColliShape& shape) { mShape = shape; }
+    const ColliShape& GetShape() const { return mShape; }
     const Vector3& GetCenter() const { return mShape.mCenter; }
     float GetRadius() const { return mShape.mRadius; }  // 0x805A5150
 

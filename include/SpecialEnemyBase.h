@@ -16,7 +16,7 @@ class SpecialEnemyBase : public EnemyTask {
 public:
     // sizeof 0x08, read from a text file by 0x805A4984. The name is descriptive.
     struct EventFlag {
-        EventFlag() : mUnk00(-1), mUnk04(-1) {}
+        EventFlag() : mUnk00(-1), mUnk04(0) {}
 
         int mUnk00;  // +0x00, 1 for a global flag, 0 for a local flag
         int mUnk04;  // +0x04, flag number
