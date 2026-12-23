@@ -40,6 +40,53 @@ public:
     virtual void GetSyncState(SyncState* state);          // slot 66 0x802C07BC
     virtual void SetSyncState(const SyncState* state);    // slot 67 0x802C07F8
 
+    // Written by GetSyncState and read by SetSyncState, sizeof 0x10. The name is descriptive.
+    struct CocoonSyncState : public SyncState {
+        short mUnk08;  // +0x08, mUnk1900
+        short mUnk0A;  // +0x0A, mUnk1904
+        char mUnk0C;   // +0x0C, mUnk14F0
+        char mUnk0D;   // +0x0D, mUnk1908
+        short mUnk0E;  // +0x0E, mUnk1520
+    };
+
+    void fn_802BC4EC(float power, const atn::Vector3& rotation, float speed);  // turns and moves
+    void fn_802BD118();                                                        // moves to the target
+    void fn_802BD480();                                                        // starts the next action
+    void fn_802BDA04();                                                        // colours of the materials
+    void fn_802BDFA0();
+    // One function for each value of mActionMode.
+    void fn_802BE0FC();  // 6
+    void fn_802BE180();  // 8
+    void fn_802BE2A0();  // 9
+    void fn_802BE7EC();  // 10
+    void fn_802BE9C8();  // 11
+    void fn_802BEAEC();  // 12
+    void fn_802BEE44();  // 13
+    void fn_802BF5C0();  // 14
+    void fn_802C0058();  // 15
+    void fn_802C0458();  // 16
+    void fn_802C06B4();  // 17
+    void fn_802C0738();  // 18
+
+    // Inlined at every use; the names are descriptive.
+    void ResetAction(int action);
+    void EndAction();
+    void StartDead();
+    void StartAction6();
+    void StartAction7();
+    void StartAction8(atn::Vector3 direction);
+    void StartAction9(atn::Vector3 direction);
+    void StartThrow();
+    void StartCall();
+    void StartRage();
+    void ApplyRage();
+    void StartRoll();
+    void StartDash();
+    void StartTurn();
+    void StartJump();
+    void StartDown();
+    void StartRollEnd();
+
     atn::LH_Binary mUnk14D4;         // +0x14D4, constructed at 0x802BA964
     int mUnk14DC;                    // +0x14DC, 0x802BA96C
     int mUnk14E0;                    // +0x14E0, 0x802BA974

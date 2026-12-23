@@ -141,8 +141,10 @@ public:
         struct Entry {
             ~Entry() {}  // 0x80366364
 
-            int mId;                   // +0x00
-            unsigned char mUnk04[52];  // +0x04, unknown
+            int mId;                     // +0x00
+            int mUnk04;                  // +0x04
+            const wchar_t* mText;        // +0x08 (0x802C2B40)
+            unsigned char mUnk0C[0x2C];  // +0x0C, unknown
         };
 
         int mUnk00;                      // +0x00, with the next word an array that is freed with delete[]
