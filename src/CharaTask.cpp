@@ -6445,7 +6445,7 @@ void CharaTask::fn_80154654(int a, int b) {
 }
 
 // 0x801546F4
-void CharaTask::fn_801546F4() {
+void CharaTask::fn_801546F4(int a, atn::Vector3 position, float b) {
     int kind = fn_8015487C();
     if (kind != 6 && GameTask::instance_ != 0) {
         int idKind = fn_80179AB4();
@@ -8837,7 +8837,7 @@ void CharaTask::fn_80175B18(float distance) {
         int pointPriority = point.mPriority;
         atn::Vector3 position = point.mPosition;
         if (point.mLinkId > 0) {
-            const gs::AttentionPoint* link = scene->FindUnkFC(point.mLinkId);
+            const gs::AttentionPoint* link = scene->fn_803A2DD8(point.mLinkId);
             if (link != 0) {
                 enable = enable && link->mEnable;
                 pointPriority = link->mPriority;

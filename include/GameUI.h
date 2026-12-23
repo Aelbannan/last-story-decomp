@@ -4,6 +4,9 @@
 
 #include "atn/Task.h"
 
+class GameMessageWindow;
+class GameTextMessageWindow;
+
 // Battle screen task. Primary vtable 0x8078C58C (5 slots). Sizeof 0x28B0 (0x803CE910).
 // Only the members used so far are listed.
 class GameUI : public atn::Task {
@@ -31,13 +34,7 @@ public:
         int mUnk18;  // +0x18
     };
 
-    // Only the member used at 0x8032F714 is known.
-    struct Unk263C {
-        unsigned char mUnk00[0x50];  // +0x00, unknown
-        int mUnk50;                  // +0x50
-    };
     void fn_803E6BB4(CharaTask* chara);  // 0x803E6BB4, stores the target of the player
-
     static GameUI* instance_;  // 0x8087F490
 
     unsigned char mUnk48[0x6E0];  // +0x048
@@ -46,9 +43,12 @@ public:
     int mUnk738;                  // +0x738, set each frame by chr::ControlBreakOpen
     unsigned char mUnk73C[0x28];  // +0x73C
     Unk764 mUnk764;               // +0x764
-    unsigned char mUnk780[0x1EBC];  // +0x780
-    Unk263C* mUnk263C;            // +0x263C
-    Unk263C* mUnk2640;            // +0x2640, if set, event texts also go to 0x803E3BE8
+    unsigned char mUnk780[0x4B8];  // +0x780
+    int mUnkC38;                  // +0xC38, cleared before the marks of the event scripts are added (0x80398F98)
+    unsigned char mUnkC3C[0x19FC];  // +0xC3C
+    int mUnk2638;                 // +0x2638 (0x803A7D94)
+    GameMessageWindow* mUnk263C;  // +0x263C, messages and answers of the event scripts
+    GameTextMessageWindow* mUnk2640;  // +0x2640, texts of the event scripts; if set, event texts also go to 0x803E3BE8
     unsigned char mUnk2644[0x26C];  // +0x2644
 };
 

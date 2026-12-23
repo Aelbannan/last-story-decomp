@@ -1,0 +1,66 @@
+#pragma once
+#ifndef GS_EVENTSCRIPT_H
+#define GS_EVENTSCRIPT_H
+
+namespace gs {
+
+// One command of an event script. Every command starts with these two words, its own arguments follow. The size of a
+// command depends only on its number (table at 0x8074ED24). The names of the commands are in the table at 0x8074EB18.
+struct ScriptCommand {
+    enum { FLAG_SKIP = 1 };  // the command is not executed (0x8039D0B4)
+
+    bool IsSkipped() const { return (mFlags & FLAG_SKIP) == FLAG_SKIP; }
+
+    unsigned int mId;     // +0x00
+    unsigned int mFlags;  // +0x04
+};
+
+// Test of a flag, sizeof 0x14 (0x80398648).
+struct ScriptCondition {
+    int mType;       // +0x00, 0 local flag, 1 global flag, below 0: the page was not run yet
+    int mIndex;      // +0x04
+    int mValueType;  // +0x08, 1 local flag, 2 global flag, 3 random number, else mValue itself
+    int mValue;      // +0x0C
+    int mOperator;   // +0x10, index in the table at 0x8074ECF4
+};
+
+// Page of an event script, sizeof 0xD0; its commands follow behind it. The class name is in LastWorld_tools.rso, that it
+// belongs to this record is inferred.
+struct EventScript {
+    // What starts a page.
+    enum {
+        TRIGGER_KEY = 0,    // the key of the action (0x80399358)
+        TRIGGER_ENTER = 1,  // a character enters the area
+        TRIGGER_AUTO = 2,
+        TRIGGER_LOOK = 3,       // the camera points at it (0x803AFEFC)
+        TRIGGER_LOOK_MARK = 4,  // the same, with a mark on the screen
+        TRIGGER_OUTSIDE = 6,
+        TRIGGER_LOOK_LONG = 7,  // the camera points at it for some time
+        TRIGGER_LEAVE = 8
+    };
+
+    // The names of the three functions are descriptive.
+    bool IsForAllScenes() const { return mSceneMin == 0 && mSceneMax == 0; }
+    bool IsInScenes(int no) const { return no >= mSceneMin && no <= mSceneMax; }
+    bool IsForScene(int no) const { return IsForAllScenes() || IsInScenes(no); }
+
+    const ScriptCommand* GetCommands() const { return (const ScriptCommand*)(this + 1); }
+
+    int mId;                         // +0x00
+    int mSceneMin;                   // +0x04, first and last number of the chapter the page is for, 0 and 0 for all
+    int mSceneMax;                   // +0x08
+    int mTrigger;                    // +0x0C
+    ScriptCondition mConditions[8];  // +0x10
+    int mConditionCount;             // +0xB0
+    int mUnkB4;                      // +0xB4
+    int mUnkB8;                      // +0xB8
+    int mUnkBC;                      // +0xBC
+    int mUnkC0;                      // +0xC0
+    int mUnkC4;                      // +0xC4, kind of the button help (0x80399388)
+    int mUnkC8;                      // +0xC8
+    unsigned int mCommandCount;      // +0xCC
+};
+
+}  // namespace gs
+
+#endif  // GS_EVENTSCRIPT_H

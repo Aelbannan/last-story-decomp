@@ -25,6 +25,8 @@ public:
     void SetState(int state);    // 0x8018161C
     void Start();                // 0x8018120C, state 1
     void Move();                 // 0x80181284, state 3
+    // Inlined in 0x803A5A8C, the name is descriptive: number of the next point, 0 if there is none.
+    int GetPoint() const { return mPointIndex >= 0 ? mPoints[mPointIndex] : 0; }
 
 private:
     void fn_80180AE0();          // one frame, and the debug text

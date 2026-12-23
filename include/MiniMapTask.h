@@ -30,7 +30,6 @@ public:
     virtual void VFunc04(atn::RenderManager* pParam);    // 0x804AB060
     virtual void VFunc05();                              // 0x804AC3F8, calls the same method of mModel
 
-private:
     int mUnk4C;                      // +0x4C, set to 1
     atn::LH_Binary mUnk50;           // +0x50
     atn::Texture mUnk58;         // +0x58

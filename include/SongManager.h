@@ -37,7 +37,6 @@ public:
 
     static SongManager* instance_;  // 0x8087F9F0
 
-private:
     int GetFadeFrame() const;  // inlined in the destructor, name descriptive
 
     int mState;                            // +0x48: 1 while the song is playing

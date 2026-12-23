@@ -32,13 +32,13 @@ public:
     }
 
     // Inlined twice in 0x80183D00; the old elements are not kept. The name is descriptive.
-    void Create(unsigned int size) {
+    void Create(unsigned int size, MemoryTag tag = MEMORY_TAG_0) {
         if (mData != 0) {
             delete[] mData;
         }
         mSize = size;
         if (mSize != 0) {
-            mData = new (MEMORY_TAG_0, "", "", 0) T[mSize];
+            mData = new (tag, "", "", 0) T[mSize];
         } else {
             mData = 0;
         }

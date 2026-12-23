@@ -23,6 +23,14 @@ struct TreasureTable {
 
 namespace db {
 
+// Record for a treasure box, looked up by 0x8021ECD0. Only the members that are read are known.
+struct TreasureBoxParam {
+    int mUnk00;       // +0x00
+    int mUnk04;       // +0x04, number of the gimmick, added to 21000 (0x803A9FE4)
+    int mUnk08;       // +0x08
+    int mGlobalFlag;  // +0x0C, flag that is set when the box has been opened (0x803AA4E8)
+};
+
 const TreasureTable* GetTreasureTable(int id);  // 0x8021E444
 
 }  // namespace db

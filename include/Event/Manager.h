@@ -5,6 +5,7 @@
 #include "Event/Actor.h"
 #include "Unk800C16C0.h"
 #include "atn/Bgm.h"
+#include "atn/Camera.h"
 #include "atn/Light.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/SoundHandle.h"
@@ -28,23 +29,22 @@ namespace Event {
 
 class Sequence;
 
-// sizeof 0x65C. Event::Camera is a class of the RSO; that it is this one is inferred.
-class Camera {
+// sizeof 0x65C. Event::Camera is a class of the RSO; that it is this one is inferred. The constructor calls the one of
+// atn::Camera on the object itself.
+class Camera : public atn::Camera {
 public:
     Camera();   // 0x80112254
     ~Camera();  // 0x8047DC98
 
-    unsigned char mUnk000[8];      // +0x000
-    atn::Vector3 mPosition;        // +0x008
-    atn::Vector3 mTarget;          // +0x014
-    unsigned char mUnk020[0x30];   // +0x020
-    float mUnk050;                 // +0x050: radians
-    float mUnk054;                 // +0x054
-    unsigned char mUnk058[0x1A4];  // +0x058
-    float mUnk1FC;                 // +0x1FC: set together with mUnk050
+    unsigned char mUnk1F4[8];      // +0x1F4
+    float mUnk1FC;                 // +0x1FC: set together with mAngleOfView
     unsigned char mUnk200[0x40];   // +0x200
     Actor* mActor;                 // +0x240
-    unsigned char mUnk244[0x418];  // +0x244
+    unsigned char mUnk244[0x200];  // +0x244
+    atn::Camera mUnk444;           // +0x444: the camera of the game when the event starts (0x803A11D8)
+    float mUnk638;                 // +0x638: 0
+    float mUnk63C;                 // +0x63C: 30
+    unsigned char mUnk640[0x1C];   // +0x640
 };
 
 // A colour matrix and the values stored with it, sizeof 0x50.

@@ -7,6 +7,8 @@
 #include "atn/SimpleArray.h"
 #include "atn/Task.h"
 
+class CharaTask;
+
 // Owner of the teams that enemies and allies act in. sizeof 0x98, created by 0x805B3518 with the constructor
 // inlined, primary vtable 0x80797790.
 class TeamAIManager : public atn::Task {
@@ -35,8 +37,8 @@ public:
         unsigned char mUnk244;        // +0x244: 0
         unsigned char mUnk245;        // +0x245: 2
         int mUnk248;                  // +0x248: 0
-        unsigned char mUnk24C;        // +0x24C: 0
-        unsigned char mUnk24D[0x123]; // +0x24D
+        unsigned char mUnk24C;        // +0x24C: 0, number of the members
+        CharaTask* mUnk250[72];       // +0x250: members (0x803A48A8)
         int mUnk370;                  // +0x370: 0
         int mUnk374;                  // +0x374: 31
         int mUnk378;                  // +0x378

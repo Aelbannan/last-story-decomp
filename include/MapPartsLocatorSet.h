@@ -41,6 +41,7 @@ public:
     virtual atn::AABB Slot7(atn::AABBTree* tree);                       // slot 7, 0x8049AC18
     virtual void Slot9(unsigned int nameCrc, int visible);              // slot 9, 0x8049B880
 
+    int GetModelFlags() const { return mModelFlags; }  // inlined in 0x803A68B8, the name is descriptive
     void SetModelFlags(int flags);     // 0x8049B72C
     void SetScene(atn::Scene* scene);  // 0x8049B780, name descriptive
     void fn_8049B7CC(MapPartsArea* area);  // 0x8049B7CC: gives each building the scene of its area

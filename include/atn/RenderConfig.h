@@ -185,7 +185,9 @@ public:
     ShadowParam mShadow;           // +0x104
     unsigned char mUnk12C[8];      // +0x12C, unknown
     int mUnk134;                   // +0x134, set for some maps (0x8049D2E4)
-    unsigned char mUnk138[0x88];   // +0x138, unknown
+    unsigned char mUnk138[0xC];    // +0x138, unknown
+    int mUnk144;                   // +0x144, the script switches it off in one scene (0x803A0D70)
+    unsigned char mUnk148[0x78];   // +0x148, unknown
     float mCameraNearClip;         // +0x1C0, word CAMERA_CLIP
     float mCameraFarClip;          // +0x1C4
     unsigned char mUnk1C8[8];      // +0x1C8, unknown

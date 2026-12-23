@@ -123,23 +123,24 @@ struct EventBox : public BaseLocation {
     int mUnk10;                     // +0x10, number in the file
     float mRotationY;               // +0x14
     atn::Vector3 mSize;             // +0x18, half of the size
-    atn::SimpleArray<int> mScript;  // +0x24, numbers of scripts
+    atn::SimpleArray<int> mPages;   // +0x24, numbers of the event pages
     int mParent;                    // +0x2C, index of another box, -1 if there is none; the file has its id
-    int mUnk30;                     // +0x30
-    int mUnk34;                     // +0x34
-    int mUnk38;                     // +0x38
-    int mUnk3C;                     // +0x3C
-    int mUnk40;                     // +0x40, the front of the box is a door (0x803CA604)
-    int mUnk44;                     // +0x44
+    int mHasTreasure;               // +0x30
+    int mTreasureNo;                // +0x34, number for 0x8021ECD0
+    int mUnk38;                     // +0x38, attribute of the collision box
+    int mUnk3C;                     // +0x3C, attribute id of the collision box
+    int mUnk40;                     // +0x40, the front of the box is a door (0x803CA604); the player must look at it
+    // +0x44, 0 or the cases in which the pages count: bit 1 while GameTask::mUnk5694 is not 0, bit 0 else (0x80396298)
+    int mPageMode;
 };
 
 // Sphere that starts scripts, section "EventSphere". sizeof 0x28.
 struct EventSphere : public BaseLocation {
     int mUnk10;                     // +0x10, number in the file
     float mRadius;                  // +0x14
-    atn::SimpleArray<int> mScript;  // +0x18, numbers of scripts
+    atn::SimpleArray<int> mPages;   // +0x18, numbers of the event pages
     int mParent;                    // +0x20, index of another sphere, -1 if there is none; the file has its id
-    int mUnk24;                     // +0x24
+    int mPageMode;                  // +0x24, see EventBox (0x80395F34)
 };
 
 // Box with a number for the enemies, section "AiArea". sizeof 0x30.

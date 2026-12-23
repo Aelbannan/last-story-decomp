@@ -93,8 +93,45 @@ public:
         return 0;
     }
 
-    // Inlined at 0x80175F14; the name is descriptive.
-    const gs::AttentionPoint* FindUnkFC(int id) const {
+    // The three functions below are inlined in 0x803A372C; their names are descriptive.
+    const gs::InteractionPoint* FindInteractionPoint(int id) const {
+        for (unsigned int i = 0; i < mUnkC4.size(); i++) {
+            if (id == mUnkC4[i].mId) {
+                return &mUnkC4[i];
+            }
+        }
+        return 0;
+    }
+    // The point that belongs to a point, the second and the first one of the connection.
+    const gs::InteractionPoint* FindConnectSecond(const gs::InteractionPoint* point) const {
+        for (unsigned int i = 0; i < mUnkCC.size(); i++) {
+            const gs::InteractionPointConnect& connect = mUnkCC[i];
+            if (point->mUnk10 - 1 == connect.mFrom) {
+                return &mUnkC4[connect.mTo];
+            }
+        }
+        return 0;
+    }
+    const gs::InteractionPoint* FindConnectFirst(const gs::InteractionPoint* point) const {
+        for (unsigned int i = 0; i < mUnkCC.size(); i++) {
+            const gs::InteractionPointConnect& connect = mUnkCC[i];
+            if (point->mUnk10 - 1 == connect.mTo) {
+                return &mUnkC4[connect.mFrom];
+            }
+        }
+        return 0;
+    }
+    // Always inlined; the name is descriptive.
+    const gs::EventBox* FindEventBox(int id) const {
+        for (unsigned int i = 0; i < mUnkE4.size(); i++) {
+            if (id == mUnkE4[i].mId) {
+                return &mUnkE4[i];
+            }
+        }
+        return 0;
+    }
+    // Weak at 0x803A2DD8, inlined at 0x80175F14.
+    const gs::AttentionPoint* fn_803A2DD8(int id) const {
         for (unsigned int i = 0; i < mUnkFC.size(); i++) {
             if (id == mUnkFC[i].mId) {
                 return &mUnkFC[i];
@@ -174,12 +211,12 @@ public:
     void fn_803CC718(const atn::Task* chara, int a);  // stores a in the entry of mUnkDC with that character
     atn::Vector3 fn_803CC754(int index) const;  // 0x803CC754: position of a NpcSetPoint of mUnk80
     // Calls of the GameEventScript.
-    void fn_803CC774();               // 0x803CC774
+    void fn_803CC774(const CharaTask* chara);  // 0x803CC774
     int fn_803CC77C();                // 0x803CC77C, adds the values of the living enemies
     int fn_803CC900();                // 0x803CC900
-    int fn_803CCA34();                // 0x803CCA34
-    int fn_803CCA4C();                // 0x803CCA4C
-    int fn_803CCA64(int a, int b);    // 0x803CCA64
+    bool fn_803CCA34();               // 0x803CCA34
+    bool fn_803CCA4C(const CharaTask* chara);  // 0x803CCA4C
+    bool fn_803CCA64(const CharaTask* chara, int checkTime, float length);  // 0x803CCA64
     // 0x803CCA84: position and rotation of the NpcSetPoint of a character, 0 if there is none
     int fn_803CCA84(const CharaTask* chara, atn::Vector3* position, atn::Vector3* rotation) const;
     bool fn_803CCC4C() const;         // 0x803CCC4C

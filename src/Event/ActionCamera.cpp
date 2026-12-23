@@ -97,16 +97,16 @@ int ActionCameraSetting::vfunc0(Action* action) {
     Camera* camera = &Manager::s_Instance->mCameras[channel->mUnk10];
     float angle = action->GetParamFloat(1);
     if (0.0f != angle) {
-        float current = camera->mUnk050;
+        float current = camera->mAngleOfView;
         float target = 0.017453292f * angle;
         float result = rate * (target - current) + current;
         camera->mUnk1FC = result;
-        camera->mUnk050 = result;
+        camera->mAngleOfView = result;
     }
     float param2 = action->GetParamFloat(2);
     if (0.0f != param2) {
-        float current = camera->mUnk054;
-        camera->mUnk054 = rate * (param2 - current) + current;
+        float current = camera->mAspectRate;
+        camera->mAspectRate = rate * (param2 - current) + current;
     }
     if (0.0f != action->GetParamFloat(3)) {
         // Nothing is done with this parameter.

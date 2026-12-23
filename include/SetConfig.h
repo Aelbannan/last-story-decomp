@@ -24,7 +24,9 @@ public:
     static SetConfig* GetInstance() { return instance_; }  // 0x801156C4, name descriptive
     static SetConfig* instance_;  // 0x8087F9C0
 
-    unsigned char mPad00[0x20];
+    unsigned char mPad00[0x10];
+    int mUnk10;  // +0x10, the script asks for a save (0x803A3CA8)
+    unsigned char mPad14[0xC];
     int mUnk20;  // +0x20, 0..2: button that ends a charge (0x801A37DC)
     unsigned char mPad24[4];
     int mUnk28;  // +0x28, no protection from damage in mode 6, 5 (0x801533C8)

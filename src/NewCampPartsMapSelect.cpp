@@ -684,7 +684,7 @@ void NewCampPartsMapSelect::Draw() {
         atn::Vector3 size(0.5f * (mCursorMax.x - mCursorMin.x), 0.5f * (mCursorMax.y - mCursorMin.y), 10.0f);
         atn::Vector3 center(0.5f * (mCursorMax.x + mCursorMin.x), 0.5f * (mCursorMax.y + mCursorMin.y), 0.0f);
         center += mUnk4800;
-        atn::DrawHelper::instance_->fn_800629F0(center, size, 0xFFFF0000, 0, 0.0f);
+        atn::DrawHelper::instance_->fn_800629F0(center, size, 0.0f, 0xFFFF0000, 0);
     }
 }
 

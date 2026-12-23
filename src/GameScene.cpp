@@ -78,34 +78,20 @@ void fn_800C3094(const char* group);  // loads a sound group
 int fn_800C3118(const char* group);   // is it loaded
 void fn_800C317C();
 void fn_800C31EC();
-void fn_801546F4(CharaTask* chara, int a, atn::Vector3 position, float b);
 void fn_801EB078(CrowdManager* manager);
 int fn_8035E7CC(EnvSeManager* manager);
 void fn_8035E858(EnvSeManager* manager);
 void fn_8035F33C(EnvSeManager* manager, const char* name);
 void fn_8036FE74(GameTask* task, atn::Vector3* position, atn::Vector3* rotation);
 GameEventScript* fn_80393610(GameScene* scene, const char* name, int type, int id);
-void fn_80394C68(GameEventScript* script);
-int fn_80398530(GameEventScript* script, const GameEventScript::Script* entry);
-int fn_80398590(GameEventScript* script, const GameEventScript::Script* entry, int a);
-const GameEventScript::Script* fn_8039CC24(GameEventScript* script, int no);
 void fn_803B3C10(GameMessageTable* table, const char* name);
 int fn_803B3CA8(GameMessageTable* table);  // is it loading
 int fn_803CE160(int type, int id, int subId);
 void fn_803EC374(atn::Task* parent, const gs::GimmickPoint* point);
 void fn_80043A24(ArenaTask* arena);
-void fn_803ABFD4(GameEventScript* script);
-int fn_803AC088(GameEventScript* script);
-int fn_803AC230(GameEventScript* script);
-int fn_803AC3D8(GameEventScript* script, int a, int b, int c);
-int fn_803AC708(GameEventScript* script);
-int fn_803AC978(GameEventScript* script);
-void fn_803ACD08(GameEventScript* script);
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
 int fn_8004FF58(const atn::Frustum* frustum, const atn::Sphere& sphere);
 int fn_800502A8(const atn::Frustum* frustum, const atn::ColliSegment& segment);
-void fn_800629F0(atn::DrawHelper* helper, const atn::Vector3& position, const atn::Vector3& halfSize, float a,
-                 unsigned int color, const atn::Matrix3x4& matrix);
 void fn_80062F7C(atn::DrawHelper* helper, int num, float x, float y, float z, float a, float radius, float height,
                  float rotationY, unsigned int color);
 void fn_80063200(atn::DrawHelper* helper, int num, float x, float y, float z, float a, float radius,
@@ -425,10 +411,10 @@ bool GameScene::Query() {
 // Inlined in the three functions that make characters: does one of the scripts of the point need it now. The name is
 // descriptive.
 inline int IsNeededByScript(GameEventScript* script, const gs::NpcSetPoint& point, int a) {
-    for (unsigned int i = 0; i < point.mUnk140.size(); i++) {
-        const GameEventScript::Script* entry = fn_8039CC24(script, point.mUnk140[i]);
+    for (unsigned int i = 0; i < point.mPages.size(); i++) {
+        const gs::EventScript* entry = script->fn_8039CC24(point.mPages[i]);
         if (entry != 0) {
-            if ((a && fn_80398530(script, entry)) || (!a && fn_80398590(script, entry, 1))) {
+            if ((a && script->fn_80398530(entry)) || (!a && script->fn_80398590(entry, 1))) {
                 return 1;
             }
         }
@@ -452,7 +438,7 @@ CharaTask* GameScene::fn_803C0634(int index) {
     int a = (mUnk80[index].mFlags & 0x800) == 0;
     if ((TownTask::instance_ == 0 || Config::instance_->mUnk188 == 0 ||
          IsNeededByScript(mEventScript, mUnk80[index], a)) &&
-        CheckBits(mUnk80[index].mUnk13C)) {
+        CheckBits(mUnk80[index].mPageMode)) {
         NpcTask* chara = NpcTask::SetTask(NpcManager::instance_, mUnk80[index].mCharaId);
         chara->AnalyzePointUserData(mUnk80[index].mUserData, this);
         chara->SetTaskPause(1);
@@ -490,7 +476,7 @@ CharaTask* GameScene::fn_803C0938(int index) {
     int a = (mUnk90[index].mFlags & 0x800) == 0;
     if ((TownTask::instance_ == 0 || Config::instance_->mUnk188 == 0 ||
          IsNeededByScript(mEventScript, mUnk90[index], a)) &&
-        CheckBits(mUnk90[index].mUnk13C)) {
+        CheckBits(mUnk90[index].mPageMode)) {
         int charaId = mUnk90[index].mCharaId;
         if (charaId >= 199900 && charaId < 200000) {
             charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->mUnk64A0[charaId % 100]);
@@ -527,14 +513,14 @@ CharaTask* GameScene::fn_803C0C2C(int index) {
     int a = (mUnk88[index].mFlags & 0x800) == 0;
     if ((TownTask::instance_ == 0 || Config::instance_->mUnk188 == 0 ||
          IsNeededByScript(mEventScript, mUnk88[index], a)) &&
-        CheckBits(mUnk88[index].mUnk13C)) {
+        CheckBits(mUnk88[index].mPageMode)) {
         EnemyTask* chara = EnemyTask::SetTask(EnemyManager::instance_, &mUnk88[index], 0);
         chara->AnalyzePointUserData(mUnk88[index].mUserData, this);
         chara->SetTaskPause(1);
         chara->mPosition = mUnk88[index].mPosition;
         chara->mRotation = atn::Vector3(0.0f, mUnk88[index].mRotationY, 0.0f);
         chara->mUnk58 = mUnk88[index].mId;
-        if (mUnk88[index].mUnk140.size() == 0) {
+        if (mUnk88[index].mPages.size() == 0) {
             chara->fn_80154654(chara->mUnkC50, mUnk88[index].mUnk1C);
         }
         chara->mAIData.mUnkE0_8000 = 1;
@@ -587,12 +573,12 @@ void GameScene::fn_803C0F48(int pointId) {
     PlayerManager::instance_->VFunc05();
     GimmickManager::instance_->Start(0);
     mEventScript->SetTaskPause(0);
-    fn_80394C68(mEventScript);
+    mEventScript->fn_80394C68();
     CrowdManager::sInstance->SetPosition(PlayerManager::instance_->GetHead()->mPosition);
     fn_801EB078(CrowdManager::sInstance);
     CharaTask* player = PlayerManager::instance_->GetHead();
     if (player != 0) {
-        fn_801546F4(player, 0, player->mPosition, 60.0f);
+        player->fn_801546F4(0, player->mPosition, 60.0f);
     }
     if (GameTask::instance_ != 0) {
         GameTask::instance_->mUnk5664 = 1;
@@ -865,9 +851,8 @@ void GameScene::Draw() {
                     no = mUnkE4[i].mParent;
                 }
                 if (IsSphereVisible(frustum, position, size.fn_8000D3A4())) {
-                    int enabled = mEventScript->mUnkFC[no].mUnk00 >= 0;
-                    fn_800629F0(atn::DrawHelper::instance_, position, size, 0.0f, enabled ? 0xFF0080FF : 0xFF00407F,
-                                matrix);
+                    int enabled = mEventScript->mBoxes[no].mPage >= 0;
+                    atn::DrawHelper::instance_->fn_800629F0(position, size, 0.0f, enabled ? 0xFF0080FF : 0xFF00407F, &matrix);
                     if (mUnkE4[i].mUnk40 != 0) {
                         atn::Vector3 start(0.0f, 0.0f, size.z);
                         atn::Vector3 end(0.0f, 0.0f, -size.z);
@@ -888,7 +873,7 @@ void GameScene::Draw() {
                     no = mUnkEC[i].mParent;
                 }
                 if (IsSphereVisible(frustum, mUnkEC[i].mPosition, mUnkEC[i].mRadius)) {
-                    unsigned int color = mEventScript->mUnk10C[no].mUnk00 >= 0 ? 0xFF0080FF : 0xFF00407F;
+                    unsigned int color = mEventScript->mSpheres[no].mPage >= 0 ? 0xFF0080FF : 0xFF00407F;
                     atn::DrawHelper::instance_->DrawLineSphere(mUnkEC[i].mPosition, mUnkEC[i].mRadius, 0.0f, color);
                 }
             }
@@ -1001,7 +986,7 @@ void GameScene::Draw() {
                     color = 0xFFAFFF00;
                 }
                 if (IsSphereVisible(frustum, position, mUnkF4[i].mSize.fn_8000D3A4())) {
-                    fn_800629F0(atn::DrawHelper::instance_, position, mUnkF4[i].mSize, 0.0f, color, matrix);
+                    atn::DrawHelper::instance_->fn_800629F0(position, mUnkF4[i].mSize, 0.0f, color, &matrix);
                 }
             }
         }
@@ -1022,7 +1007,7 @@ void GameScene::Draw() {
                     atn::Vector3 position = mUnk10C[i].mPosition;
                     position.y += mUnk10C[i].mSize.y;
                     if (IsSphereVisible(frustum, position, mUnk10C[i].mSize.fn_8000D3A4())) {
-                        fn_800629F0(atn::DrawHelper::instance_, position, mUnk10C[i].mSize, 0.0f, 0xFFFF8000, matrix);
+                        atn::DrawHelper::instance_->fn_800629F0(position, mUnk10C[i].mSize, 0.0f, 0xFFFF8000, &matrix);
                     }
                 }
             }
@@ -1034,7 +1019,7 @@ void GameScene::Draw() {
                     atn::Vector3 position = mUnk114[i].mPosition;
                     position.y += mUnk114[i].mSize.y;
                     if (IsSphereVisible(frustum, position, mUnk114[i].mSize.fn_8000D3A4())) {
-                        fn_800629F0(atn::DrawHelper::instance_, position, mUnk114[i].mSize, 0.0f, 0xFF80FF00, matrix);
+                        atn::DrawHelper::instance_->fn_800629F0(position, mUnk114[i].mSize, 0.0f, 0xFF80FF00, &matrix);
                     }
                 }
             }
@@ -1356,20 +1341,20 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); ++it) {
                         scripts.push_back(atoi(it->c_str()));
                     }
-                    box.mScript.Create(scripts.size(), MEMORY_TAG_3, "SceneScript");
+                    box.mPages.Create(scripts.size(), MEMORY_TAG_3, "SceneScript");
                     for (unsigned int i = 0; i < scripts.size(); i++) {
                         if (no > 0) {
                             scripts[i] += no * 10000;
                         }
-                        box.mScript[i] = scripts[i];
+                        box.mPages[i] = scripts[i];
                     }
                     box.mParent = atoi(csv.GetNextCell());
-                    box.mUnk30 = atoi(csv.GetNextCell()) == 1;
+                    box.mHasTreasure = atoi(csv.GetNextCell()) == 1;
                     box.mUnk38 = atoi(csv.GetNextCell());
                     box.mUnk3C = atoi(csv.GetNextCell());
-                    box.mUnk34 = atoi(csv.GetNextCell());
+                    box.mTreasureNo = atoi(csv.GetNextCell());
                     box.mUnk40 = atoi(csv.GetNextCell());
-                    box.mUnk44 = atoi(csv.GetNextCell());
+                    box.mPageMode = atoi(csv.GetNextCell());
                     index++;
                 }
             } else if (word == "EventSphere") {
@@ -1400,17 +1385,17 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); ++it) {
                         scripts.push_back(atoi(it->c_str()));
                     }
-                    sphere.mScript.Create(scripts.size(), MEMORY_TAG_3, "SceneScript");
+                    sphere.mPages.Create(scripts.size(), MEMORY_TAG_3, "SceneScript");
                     for (unsigned int i = 0; i < scripts.size(); i++) {
                         if (no > 0) {
                             scripts[i] += no * 10000;
                         }
-                        sphere.mScript[i] = scripts[i];
+                        sphere.mPages[i] = scripts[i];
                     }
                     sphere.mParent = atoi(csv.GetNextCell());
                     csv.GetNextCell();
                     csv.GetNextCell();
-                    sphere.mUnk24 = atoi(csv.GetNextCell());
+                    sphere.mPageMode = atoi(csv.GetNextCell());
                     index++;
                 }
             } else if (word == "AiArea" && no <= 0) {
@@ -1835,12 +1820,12 @@ void GameScene::LoadCharaPoint(atn::SimpleArray<T>& list, atn::Csv& csv, int no)
         for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); ++it) {
             scripts.push_back(atoi(it->c_str()));
         }
-        list[index].mUnk140.Create(scripts.size(), MEMORY_TAG_3, "SceneScript");
+        list[index].mPages.Create(scripts.size(), MEMORY_TAG_3, "SceneScript");
         for (unsigned int i = 0; i < scripts.size(); i++) {
             if (no > 0) {
                 scripts[i] += no * 10000;
             }
-            list[index].mUnk140[i] = scripts[i];
+            list[index].mPages[i] = scripts[i];
         }
         csv.GetNextCell();
         list[index].mUnk24 = atoi(csv.GetNextCell());
@@ -1851,7 +1836,7 @@ void GameScene::LoadCharaPoint(atn::SimpleArray<T>& list, atn::Csv& csv, int no)
         for (int i = 0; i < 3; i++) {
             list[index].mUnk130[i] = atoi(csv.GetNextCell());
         }
-        list[index].mUnk13C = atoi(csv.GetNextCell());
+        list[index].mPageMode = atoi(csv.GetNextCell());
         index++;
     }
 }
@@ -1972,7 +1957,7 @@ void GameScene::fn_803CA604() {
     int count = 0;
     for (unsigned int i = 0; i < mUnkE4.size(); i++) {
         const gs::EventBox& box = mUnkE4[i];
-        if (box.mParent <= 0 && box.mUnk30 != 0) {
+        if (box.mParent <= 0 && box.mHasTreasure != 0) {
             count++;
         }
     }
@@ -1980,10 +1965,10 @@ void GameScene::fn_803CA604() {
     int no = 0;
     for (unsigned int i = 0; i < mUnkE4.size(); i++) {
         gs::EventBox& box = mUnkE4[i];
-        if (box.mParent <= 0 && box.mUnk30 != 0) {
+        if (box.mParent <= 0 && box.mHasTreasure != 0) {
             int boxId = box.mId;
             int gimmickId = 21000;
-            const db::TreasureBoxParam* param = fn_8021ECD0(box.mUnk34);
+            const db::TreasureBoxParam* param = fn_8021ECD0(box.mTreasureNo);
             if (param != 0) {
                 gimmickId = param->mGimmickNo + 21000;
             }
@@ -1996,7 +1981,7 @@ void GameScene::fn_803CA604() {
                 gimmick->mPosition = position;
                 gimmick->mRotation = rotation;
                 gimmick->mScale = atn::Vector3(1.0f, 1.0f, 1.0f);
-                gimmick->Slot24(0, box.mUnk34);
+                gimmick->Slot24(0, box.mTreasureNo);
                 mUnk188[no] = gimmick;
                 no++;
                 atn::Vector3 size(4.5f, 6.0f, 8.0f);
@@ -2473,14 +2458,14 @@ atn::Vector3 GameScene::fn_803CC754(int index) const {
     return mUnk80[index].mPosition;
 }
 
-void GameScene::fn_803CC774() {
-    fn_803ABFD4(mEventScript);
+void GameScene::fn_803CC774(const CharaTask* chara) {
+    mEventScript->fn_803ABFD4(chara);
 }
 
 int GameScene::fn_803CC77C() {
     int result = 0;
     if (mEventScript != 0) {
-        result = fn_803AC088(mEventScript);
+        result = mEventScript->fn_803AC088();
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
@@ -2508,7 +2493,7 @@ int GameScene::fn_803CC77C() {
 int GameScene::fn_803CC900() {
     int result = 0;
     if (mEventScript != 0) {
-        result = fn_803AC230(mEventScript);
+        result = mEventScript->fn_803AC230();
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
@@ -2523,25 +2508,25 @@ int GameScene::fn_803CC900() {
     return result;
 }
 
-int GameScene::fn_803CCA34() {
+bool GameScene::fn_803CCA34() {
     if (mEventScript != 0) {
-        return fn_803AC708(mEventScript);
+        return mEventScript->fn_803AC708();
     }
-    return 0;
+    return false;
 }
 
-int GameScene::fn_803CCA4C() {
+bool GameScene::fn_803CCA4C(const CharaTask* chara) {
     if (mEventScript != 0) {
-        return fn_803AC978(mEventScript);
+        return mEventScript->fn_803AC978(chara);
     }
-    return 0;
+    return false;
 }
 
-int GameScene::fn_803CCA64(int a, int b) {
+bool GameScene::fn_803CCA64(const CharaTask* chara, int checkTime, float length) {
     if (mEventScript != 0) {
-        return fn_803AC3D8(mEventScript, a, 0, b);
+        return mEventScript->fn_803AC3D8(chara, 0, checkTime, length);
     }
-    return 0;
+    return false;
 }
 
 int GameScene::fn_803CCA84(const CharaTask* chara, atn::Vector3* position, atn::Vector3* rotation) const {
@@ -2638,7 +2623,7 @@ void GameScene::fn_803CCCC0() {
 
 void GameScene::fn_803CCD98() {
     if (mEventScript != 0) {
-        fn_803ACD08(mEventScript);
+        mEventScript->fn_803ACD08();
     }
 }
 

@@ -23,8 +23,8 @@ struct NpcSetPoint : public BaseLocation {
     char mUserData[0x100];           // +0x2C, comma-separated text with entries such as "db_name=" (0x805A3D6C)
     int mFlags;                      // +0x12C, bit flags
     int mUnk130[3];                  // +0x130, read in a loop (0x803C78AC)
-    int mUnk13C;                     // +0x13C, condition bits (0x803C0714)
-    atn::SimpleArray<int> mUnk140;   // +0x140, numbers of scripts
+    int mPageMode;                   // +0x13C, condition bits (0x803C0714), see EventBox
+    atn::SimpleArray<int> mPages;    // +0x140, numbers of the event pages
 };
 
 }  // namespace gs

@@ -120,6 +120,14 @@ public:
     Task* GetOwner() const { return mOwner; }              // 0x801A0400
     void SetOwner(Task* owner) { mOwner = owner; }
     void SetAttribute(int attribute) { mData.mField04 = attribute; }
+    void SetFlag(unsigned int flag, int on) {  // inlined at 0x80395C80, name descriptive
+        if (on != 0) {
+            mFlags |= flag;
+        } else {
+            mFlags &= ~flag;
+        }
+    }
+    void SetAttributeId(unsigned int id) { mData.mField00 = id; }  // inlined at 0x80395C70, name descriptive
     void ClearFlags(unsigned int flags) { mFlags &= ~flags; }
     void SetEnable(int enable) {  // 0x80338CDC, the name is descriptive
         if (enable) {

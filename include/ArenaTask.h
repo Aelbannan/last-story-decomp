@@ -27,6 +27,7 @@ public:
     // Range of message numbers, sizeof 8 (0x80043D58).
     struct MessageRange {
         MessageRange() : mFirst(0), mLast(0) {}
+        MessageRange(int first, int last) : mFirst(first), mLast(last) {}
 
         int mFirst;  // +0x00
         int mLast;   // +0x04
@@ -45,7 +46,6 @@ public:
 
     static ArenaTask* instance_;  // 0x8087EE78
 
-private:
     int mState;                // +0x048: 1 during the match, 2 after it
     GameScene* mUnk4C;  // +0x04C: copied from GameTask +0x10D8 by 0x80043A24
     int mUnk50;                // +0x050

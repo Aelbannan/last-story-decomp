@@ -12,12 +12,12 @@ public:
 
     void SetNext(const char* name);  // 0x80572B70: the sequence to start when the current one ends
 
+    static SequenceRegister* instance_;  // 0x8087F9AC
+
 private:
     explicit SequenceRegister(atn::Task* parent);
     void AddSequences();       // 0x80572BA4
     void AddDebugSequences();  // 0x8057491C
-
-    static SequenceRegister* instance_;  // 0x8087F9AC
 
     atn::Task* mParent;                 // +0x00
     atn::SequenceHolder* mHolder;       // +0x04: given to the SequenceControl

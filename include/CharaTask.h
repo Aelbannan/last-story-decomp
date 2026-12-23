@@ -265,7 +265,7 @@ public:
     bool HasAiTarget() const;  // inlined in 0x80154C08, name descriptive
     bool fn_80153FD8(int side);  // stores mUnkC48 and starts its motion
     void fn_80154488();
-    void fn_801546F4();
+    void fn_801546F4(int a, atn::Vector3 position, float b);  // the arguments are not used
     void fn_801561E4(const db::Skill* skill);
     // Shoots at a point.
     void fn_801562A0(const db::Skill* skill, const atn::Vector3& target, int a, float b, int c, int d,
@@ -593,6 +593,7 @@ public:
     int GetUnkC54() const { return mUnkC54; }                          // 0x80139EFC
     int GetPrevCtrlMode() const { return mPrevCtrlMode; }              // 0x8013A150
     bool fn_8013C404(unsigned int mask) const { return (mUnk54C & mask) == mask; }  // 0x8013C404
+    void fn_803396EC(unsigned int mask) { mUnk54C |= mask; }           // 0x803396EC
     float GetUnk5B0() const { return mUnk5B0; }                        // 0x8013C42C
     bool fn_8013C444() const { return mUnk640 <= 0; }                  // 0x8013C444
     Arms* GetUnk648() const { return mUnk648; }                        // 0x8013C458
@@ -660,6 +661,8 @@ public:
     bool IsUnkB() const { return IsUnkA() && !IsUnkI(); }
     bool IsUnkJ() const { return (mUnk54C & 0x2000) == 0x2000; }  // set when the HP is used up (0x803112F8)
     bool IsUnkC() const { return mCtrlMode == 6 && mUnk560 == 0x1C; }
+    // Inlined in 0x803A4568, the name is descriptive.
+    EquipItemData* GetProtector(int index) const { return index < (int)mProtectors.size() ? mProtectors[index] : 0; }
 
     // Inlined in at least 7 places, always these two steps (0x8030C1F8, 0x80246D90, 0x802474C8, 0x802C68DC,
     // 0x802D6EFC, 0x802DD938, 0x802DDAF8). The name is descriptive.

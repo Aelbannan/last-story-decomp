@@ -223,6 +223,15 @@ _RECORD_VOID_POINTERS = {
     "src/Inventory.cpp": re.compile(r"^static inline void AddCandidate\([^()]*, const void\* param\) \{"),
 }
 
+# Step to the next record of a list whose records have different lengths; the length in bytes is in the data of the
+# game, so the address has to be counted in bytes. 0x8039CCB4 is only "size = table[command->mId]; return command + size"
+# with the table of 0x8074ED24, and the commands follow each other in the script file without padding.
+_BYTE_STEP_LINES = {
+    "src/GameEventScript.cpp": re.compile(
+        r"^\s*return \(const gs::ScriptCommand\*\)\(\(const char\*\)command \+ sCommandSizes\[command->mId\]\);\s*$"
+    ),
+}
+
 
 def _code_rule_text(path: Path, code: str) -> str:
     """Drop the parts of a line that are exempt from CODE_RULES."""
@@ -230,6 +239,9 @@ def _code_rule_text(path: Path, code: str) -> str:
         return ""
     if re.match(r"^\s*(?:inline\s+)?void\s*\*?\s*operator\s+(?:new|delete)\b[^{}]*[;{]?\s*$", code):
         return _RE_ALLOC_OPERATOR.sub("", code)
+    for file, line in _BYTE_STEP_LINES.items():
+        if path.as_posix().endswith(file) and line.match(code):
+            return ""
     for file, line in _RECORD_VOID_POINTERS.items():
         if path.as_posix().endswith(file) and line.match(code):
             return code.replace("const void*", "")

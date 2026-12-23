@@ -8,6 +8,7 @@ namespace atn {
 
 class SoundCore;
 class SoundCategory;
+class Task;
 
 // Allocated size 0x46E8. Only the members used so far are listed.
 class SoundManager {
@@ -36,6 +37,7 @@ public:
     float mUnk34CC;                  // +0x34CC: width of the random spread applied to effect sounds (0x80184548)
     int mUnk34D0;                    // +0x34D0: category of the next sound
     int mUnk34D4;                    // +0x34D4: saved and set to 1 while GameBgm loads music (0x8037D274)
+    const Task* mUnk34D8;            // +0x34D8: owner of the next sound (0x803A47A4)
 };
 
 }  // namespace atn

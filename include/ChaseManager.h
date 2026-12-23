@@ -48,6 +48,11 @@ public:
     // The names of these are descriptive, the values are read by ChaserGuard and ChaserNpc.
     State GetState() const { return mState; }
     int GetFrame() const { return mFrame; }
+    // Inlined in 0x803A5A8C, the names are descriptive.
+    int GetUnk4C() const { return mUnk4C; }
+    int GetUnk50() const { return mUnk50; }
+    int GetTargetPointId() const { return mTargetPointId; }
+    int GetDirectionDraw() const { return mDirectionDraw; }
     ChaserGuard* GetFoundGuard() const { return mFoundGuard; }
     PlayerTask* GetFoundPlayer() const { return mFoundPlayer; }
     int GetGuardCount() const { return mGuards.size(); }

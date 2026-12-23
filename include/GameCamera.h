@@ -387,6 +387,13 @@ public:
         mShake.mY = y;
     }
 
+    // Always inlined; the name is descriptive.
+    void ClearProgramOffset() {
+        mProgramOffset.mPosition.Set(0.0f, 0.0f, 0.0f);
+        mProgramOffset.mTarget.Set(0.0f, 0.0f, 0.0f);
+        mProgramOffset.mUnk18 = 0.0f;
+    }
+
     // Turns the camera to a point near a character. Always inlined; the names of the two are descriptive.
     void StartAttention(CharaTask* chara, const atn::Vector3& position, bool immediate = false) {
         mTarget = chara;

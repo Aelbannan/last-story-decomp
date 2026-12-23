@@ -42,7 +42,6 @@ public:
 
     static MapManager* instance_;  // 0x8087F558
 
-private:
     atn::static_vector<MapTask*, 64> mMapTasks;  // +0x048
     int mUnk14C;                                 // +0x14C, map id that restricts the area search
     std::vector<MapPartsArea*> mAreas;           // +0x150

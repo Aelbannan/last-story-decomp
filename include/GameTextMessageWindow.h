@@ -22,6 +22,10 @@ public:
     virtual bool Query();              // slot 1, 0x803B62C8
     virtual void LoopExecute();        // slot 2, 0x803B6324
 
+    // Inlined in 0x803A5804, the name is descriptive.
+    bool IsReady(float time) const { return mUnk50 == 0 || IsTimeOver(time); }
+    bool IsTimeOver(float time) const { return time <= mUnk60; }
+
     atn::D2A_TaskInstanceBase<32, 8>* mUnk48;  // +0x48, 0x803B61C8
     Unk4C* mUnk4C;                             // +0x4C, 0x803B61CC
     int mUnk50;                                // +0x50, 0x803B61D0

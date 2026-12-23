@@ -572,6 +572,7 @@ config.libs.append({
         Object(NonMatching, "MarketTask.cpp"),
         Object(NonMatching, "GameTask.cpp"),
         Object(NonMatching, "GameCamera.cpp"),
+        Object(NonMatching, "GameEventScript.cpp"),
         Object(NonMatching, "BattleTask.cpp"),
         Object(NonMatching, "atn/D2A_Task.cpp"),
         Object(Matching, "AttackInfo.cpp"),

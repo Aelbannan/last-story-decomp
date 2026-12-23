@@ -33,6 +33,7 @@ public:
     void OpenChoice(GameMessage* message);            // 0x803B58D8
     int IsDecided() const;                           // 0x803B5950: open and the key to go on is pressed
 
+    bool IsClosed() const { return mState == STATE_CLOSED; }
     bool IsOpen() const { return mState == STATE_OPEN || mState == STATE_CHOICE; }
     GameChoiceWindow* GetChoice() const { return mChoice; }
 
