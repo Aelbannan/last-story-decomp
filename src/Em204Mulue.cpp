@@ -254,7 +254,7 @@ inline void Em204Mulue::Turn() {
 // Degrees from the direction the character looks in to the target.
 inline float Em204Mulue::GetTargetAngle(const atn::Vector3& target) const {
     atn::Vector3 difference = target - mPosition;
-    return atn::fn_802A7910(atn::fn_802A7964(atn::fn_80011034(difference.GetNormalize()).y - mRotation.y));
+    return atn::NormalizeDegree(atn::RadToDeg(atn::fn_80011034(difference.GetNormalize()).y - mRotation.y));
 }
 
 inline void Em204Mulue::SelectTacklePoint() {
@@ -740,8 +740,8 @@ void Em204Mulue::fn_802A74A4() {
         atn::Vector3 target(mUnk14B0->GetPosition());
         atn::Vector3 difference = target - mPosition;
         float distance = difference.fn_8000D3A4();
-        float angle = atn::fn_802A7910(
-            atn::fn_802A7964(atn::fn_80011034(difference.GetNormalize()).y - GetDirection().y));
+        float angle = atn::NormalizeDegree(
+            atn::RadToDeg(atn::fn_80011034(difference.GetNormalize()).y - GetDirection().y));
         CharaTask* player = PlayerManager::instance_->GetHead();
         if (mUnk15E4 >= 60 && (player->fn_801789D8(156, 0) || player->fn_801789D8(160, 0))) {
             if (!GameTask::instance_->GetLocalFlag(220)) {
@@ -912,8 +912,8 @@ void Em204Mulue::fn_802A8BBC() {
                 continue;
             }
             atn::Vector3 difference = player->mPosition - mPosition;
-            float angle = atn::fn_802A7910(
-                atn::fn_802A7964(atn::fn_80011034(difference.GetNormalize()).y - mRotation.y));
+            float angle = atn::NormalizeDegree(
+                atn::RadToDeg(atn::fn_80011034(difference.GetNormalize()).y - mRotation.y));
             float distance = difference.GetSquareLength();
             if (-50.0f < angle && angle < 50.0f && distance < 2500.0f) {
                 if (player == mUnk14B0) {
@@ -1049,8 +1049,7 @@ void Em204Mulue::fn_802A9ADC(int aimed, int arg) {
     if (mStingID == 0) {
         return;
     }
-    atn::Matrix3x4 matrix;
-    atn::SetEuler(matrix, mRotation);
+    atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
     atn::Vector3 playerDirection;
     PlayerTask* target = PlayerManager::instance_->fn_8054A340(1);
@@ -1441,8 +1440,8 @@ void Em204Mulue::fn_802AC0E0() {
     atn::Vector3 target(mUnk14B0->GetPosition());
     atn::Vector3 difference = target - mPosition;
     float distance = difference.fn_8000D3A4();
-    float angle = atn::fn_802A7910(
-        atn::fn_802A7964(atn::fn_80011034(difference.GetNormalize()).y - GetDirection().y));
+    float angle = atn::NormalizeDegree(
+        atn::RadToDeg(atn::fn_80011034(difference.GetNormalize()).y - GetDirection().y));
     bool front = false;
     if (angle <= 22.5f && angle >= -22.5f) {
         front = true;

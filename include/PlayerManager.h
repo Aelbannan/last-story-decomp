@@ -21,6 +21,7 @@ public:
 
     PlayerTask* fn_8054A340(int no);  // player by number of the member, 0 if there is none
 
+    static PlayerManager* GetInstance() { return instance_; }  // 0x801A03E0, name descriptive
     static PlayerManager* instance_;  // 0x8087F8A0
 
 private:

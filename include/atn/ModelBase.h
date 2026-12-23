@@ -2,6 +2,7 @@
 #ifndef ATN_MODELBASE_H
 #define ATN_MODELBASE_H
 
+#include "atn/Color.h"
 #include "atn/IRender.h"
 #include "atn/LH_Material.h"
 #include "atn/LH_Model.h"
@@ -115,9 +116,11 @@ public:
         return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo];
     }
 
+    const Matrix3x4& fn_80266154() const { return mUnk008.mMtx; }  // weak at 0x80266154, name unknown
+
     unsigned int mAttributes;             // +0x004: ATTRIBUTE_FLAG bits
     Unk008 mUnk008;                       // +0x008
-    float mUnk040[4];                     // +0x040: all 1
+    Color mUnk040;                        // +0x040: all 1
     int mLodNo;                           // +0x050
     float mUnk054;                        // +0x054: 1
     Matrix3x4* mDrawMtx;                  // +0x058: 0x20-aligned buffer (0x8008C950)

@@ -12,6 +12,14 @@ struct NpcSetPoint;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em305VampireMp : public Em305Vampire {
 public:
+    // What slot 66 sends and slot 67 receives. The type name is descriptive.
+    struct VampireSyncState : SyncState {
+        short mWeakenType;   // +0x08
+        signed char mUnk0A;  // +0x0A, mUnk1540
+        signed char mUnk0B;  // +0x0B, mUnk14F8
+        int mUnk0C;          // +0x0C, mUnk1524
+    };
+
     Em305VampireMp(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em305VampireMp();                          // slot 0  0x802EC950
@@ -28,16 +36,11 @@ public:
     virtual void SetSyncState(const SyncState* state);  // slot 67 0x802EDFE4
     virtual void vfunc69();                             // slot 69 0x802EE20C
 
-    const db::Skill* mUnk1608;  // +0x1608, 0x802ED2E0
-    int mUnk160C;               // +0x160C, 0x802ED5DC
-    int mUnk1610;               // +0x1610, 0x802ED5AC
-    const db::Skill* mUnk1614;  // +0x1614, 0x802ED324
-    int mUnk1618;               // +0x1618, 0x802ED5E0
-    int mUnk161C;               // +0x161C, 0x802ED5B0
-    const db::Skill* mUnk1620;  // +0x1620, 0x802ED368
-    int mUnk1624;               // +0x1624, 0x802ED5E4
-    int mUnk1628;               // +0x1628, 0x802ED5B4
-    int mUnk162C;               // +0x162C, 0x802EC6DC
+    // One skill for each range of the hit points (0x802ED574): from 80 %, from 50 % and below.
+    const db::Skill* mTackleSkills[3];   // +0x1608, "tackle_skill" line (0x802ED2E0)
+    const db::Skill* mRollingSkills[3];  // +0x1614, "rolling_skill" line (0x802ED324)
+    const db::Skill* mShineSkills[3];    // +0x1620, "shine_skill" line (0x802ED368)
+    int mUnk162C;                        // +0x162C, timer, the enemy is slower while it runs (0x802ED560)
 };
 
 #endif  // EM305VAMPIREMP_H

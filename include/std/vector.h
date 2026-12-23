@@ -312,6 +312,7 @@ public:
     iterator erase(iterator position) { return base::erase(position); }
     unsigned int size() const { return this->mSize; }
     T& operator[](unsigned int index) { return ((T*)this->mData)[index]; }
+    const T& operator[](unsigned int index) const { return ((const T*)this->mData)[index]; }
     unsigned int capacity() const { return this->mCapacity; }
     bool empty() const { return this->mSize == 0; }
     void push_back(const T& value) { base::push_back(value); }  // 0x8000DE44, 0x8000E18C, 0x800DB3EC (float), 0x80244CCC (pointer)

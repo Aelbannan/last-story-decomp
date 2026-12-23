@@ -400,8 +400,7 @@ void Em101ElderZesya::LoopExecute() {
                 objectRotation.y += angles[j];
                 atn::Vector3 objectPosition = position + offsets[j];
                 atn::SetIdentity(matrix);
-                atn::Matrix3x4 rotationMatrix;
-                atn::SetEuler(rotationMatrix, objectRotation);
+                atn::Matrix3x4 rotationMatrix = atn::EulerMatrix(objectRotation);
                 PSMTXConcat(rotationMatrix.m, matrix.m, matrix.m);
                 matrix.m[0][3] = objectPosition.x;
                 matrix.m[1][3] = objectPosition.y;

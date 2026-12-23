@@ -13,6 +13,15 @@ class CharaAIData {
 public:
     CharaAIData();
 
+    // 0x802E974C, 0x802EE07C; the name is descriptive.
+    bool HasTarget() const {
+        bool result = true;
+        if (mUnkC0 == 0 || mTarget == 0) {
+            result = false;
+        }
+        return result;
+    }
+
     int mUnk00;                  // +0x00
     int mUnk04;                  // +0x04
     int mUnk08;                  // +0x08

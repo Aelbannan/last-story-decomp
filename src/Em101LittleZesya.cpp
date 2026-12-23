@@ -483,8 +483,7 @@ void Em101LittleZesya::fn_8025EAE4() {
         atn::Vector3 direction(6.0f, 0.0f, 3.0f);
         atn::Matrix3x4 rotation = atn::RotMatrix('z', (float)M_PI / 180.0f * angle);
         Transform(rotation, direction);
-        atn::Matrix3x4 matrix;
-        atn::SetEuler(matrix, mRotation);
+        atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
         Transform(matrix, direction);
         HomingParam param;
         PlayerTask* leader = PlayerManager::instance_->GetHead();

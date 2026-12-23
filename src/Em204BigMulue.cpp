@@ -822,8 +822,7 @@ int Em204BigMulue::fn_802B0430(int mode, float* distance) {
     atn::ColliEntry entry;
     atn::Vector3 start = mPosition;
     atn::Vector3 end(0.0f, 0.0f, 300.0f);
-    atn::Matrix3x4 matrix;
-    atn::SetEuler(matrix, mRotation);
+    atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     PSMTXMultVec(matrix.m, (const Vec*)&end, (Vec*)&end);
     end += mPosition;
     start.y += 15.0f;
@@ -1012,8 +1011,7 @@ void Em204BigMulue::fn_802B17AC(float distance, float frame, float speed) {
         speed = mModel.GetMotionSpeed(0);
     }
     atn::Vector3 move(0.0f, 0.0f, speed * (distance / frame));
-    atn::Matrix3x4 matrix;
-    atn::SetEuler(matrix, mRotation);
+    atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     PSMTXMultVec(matrix.m, (const Vec*)&move, (Vec*)&move);
     mPosition += move;
 }
@@ -1045,8 +1043,7 @@ void Em204BigMulue::fn_802B1B50(int fire) {
     if (mStingID == 0) {
         return;
     }
-    atn::Matrix3x4 matrix;
-    atn::SetEuler(matrix, mRotation);
+    atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     if (fire == 0) {
         return;
     }

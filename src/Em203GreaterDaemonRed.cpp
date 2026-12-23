@@ -1478,8 +1478,7 @@ int Em203GreaterDaemonRed::fn_8029B704() {
     }
     if (mUnk1580 >= 33) {
         atn::Vector3 direction(0.0f, 0.0f, 30.0f);
-        atn::Matrix3x4 matrix;
-        atn::SetEuler(matrix, mUnk1598);
+        atn::Matrix3x4 matrix = atn::EulerMatrix(mUnk1598);
         Transform(matrix, direction);
         atn::Vector3 position(mUnk158C + direction * (mUnk1580 - 33));
         BattleTask::instance_->Explode(this, mBreathID[mUnk14C8], mUnk1588, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
@@ -1512,8 +1511,7 @@ void Em203GreaterDaemonRed::fn_8029BE7C() {
     for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
         atn::Vector3 position(mModel.GetNodeMatrix("spine")->GetTranslation());
         atn::Vector3 offset(0.0f, 0.0f, 30.0f);
-        atn::Matrix3x4 rotation;
-        atn::SetEuler(rotation, mRotation);
+        atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
         Transform(rotation, offset);
         atn::Matrix3x4 node(*mModel.GetNodeMatrix("spine"));
         node.m[0][3] = 0.0f;
@@ -1525,8 +1523,7 @@ void Em203GreaterDaemonRed::fn_8029BE7C() {
         float step = 360.0f / PlayerManager::instance_->GetCount();
         Transform(atn::RotMatrix('y', PI / 2.0f), direction);
         Transform(atn::RotMatrix('z', PI / 180.0f * (step * no)), direction);
-        atn::Matrix3x4 matrix;
-        atn::SetEuler(matrix, mRotation);
+        atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
         Transform(matrix, direction);
         HomingParam param;
         PlayerTask* leader = PlayerManager::instance_->GetHead();

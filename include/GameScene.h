@@ -30,14 +30,26 @@ public:
         int mUnk00;                  // +0x00
         atn::Vector3 mPosition;      // +0x04
         int mUnk10;                  // +0x10
-        unsigned char mUnk14[0x1C];  // +0x14, unknown
+        float mUnk14;                // +0x14, passed to the DrawHelper at 0x803110E8
+        unsigned char mUnk18[0x18];  // +0x18, unknown
     };
 
     // Reached only through a pointer or stored in a list; real types unknown.
     struct Unk80;
     struct Unk88;
     struct Unk90;
-    struct UnkA0;
+    // sizeof 0x08 (0x803CD958 and the index at 0x80310654): for one point, the next point on the way to every other
+    // point, as runs of the same number. The names are descriptive.
+    struct UnkA0 {
+        struct Run {
+            unsigned short mLength;  // +0x00
+            unsigned short mNo;      // +0x02
+        };
+
+        unsigned short mUnk00;  // +0x00
+        unsigned short mCount;  // +0x02
+        Run* mRuns;             // +0x04
+    };
     struct UnkAC;
     struct UnkB4;
     struct UnkBC;
@@ -91,6 +103,10 @@ public:
 
     // GetMap is named in LastWorld_tools.rso.
     MapTask* GetMap() const { return mMap; }
+
+    // Point of +0x98 by its number, which starts at 1. Weak at 0x8030C190.
+    const Unk98* fn_8030C190(int no) const { return &mUnk98[no - 1]; }
+    int fn_803C17FC(int id) const;  // 0x803C17FC: number of the point of +0x98 with this id, 0 if there is none
 
     atn::Vector3 fn_803C11A4(int no) const;  // position of a point of +0x98
     int fn_803C1560(const atn::Vector3& position, int a, int b, int c, float d, int e);  // nearest point of +0x98

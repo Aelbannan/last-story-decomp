@@ -10,6 +10,14 @@ public:
     Color() {}
     Color(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
 
+    // Weak function in the game, name descriptive.
+    void Set(float r_, float g_, float b_, float a_) {  // 0x8030B408
+        r = r_;
+        g = g_;
+        b = b_;
+        a = a_;
+    }
+
     Color& operator=(const Color& other) {
         r = other.r;
         g = other.g;

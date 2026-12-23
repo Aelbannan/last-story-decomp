@@ -31,6 +31,7 @@ public:
 
     void DrawLine(const Vector3& start, const Vector3& end, float arg2, unsigned int color);  // 0x80063764
 
+    static DrawHelper* GetInstance() { return instance_; }  // 0x800F7250, name descriptive
     static DrawHelper* instance_;  // 0x8087EEB0
 
     unsigned char mUnk00[0x10];  // +0x00: unknown

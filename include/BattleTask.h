@@ -166,6 +166,7 @@ public:
     static BattleTask* SetTask(atn::Task* parent);  // 0x800F13BC, creates and returns instance_
 
     int GetHitId();  // 0x800F8548
+    void fn_80108F38(const atn::Vector3& position, int condition);  // shows the text of a condition
     // Fires db::Skill::mUnk48 bullets, homing ones if homing is set. Returns 0 only without a skill.
     int Throw(CharaTask* owner, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& direction,
               const HomingParam* homing, unsigned int flags, int arg7, float arg8, float arg9);  // 0x800F8574

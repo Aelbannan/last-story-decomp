@@ -15,10 +15,27 @@ struct NpcSetPoint;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em310Gargoyle : public EnemyTask {
 public:
-    // sizeof 0x08.
-    struct Unk1538 {
-        int mUnk00;  // +0x00
-        int mUnk04;  // +0x04
+    // Values of one battle against it, sizeof 0x78; one entry of the table at 0x80787F68. The type name is unknown.
+    // The flags are local flags of GameTask, the points are those of GameScene::mUnk98 (route) and mPoints.
+    struct Unk1510 {
+        // Two points of GameScene::mPoints, sizeof 0x08.
+        struct Unk28 {
+            int mUnk00;  // +0x00
+            int mUnk04;  // +0x04
+        };
+
+        int mUnk00;              // +0x00, number of the gs::NpcSetPoint
+        int mUnk04;              // +0x04, flag: it is there (0x8030A878)
+        int mUnk08;              // +0x08, flag: 1 with two riders, 2 with one (0x8030A9CC)
+        int mUnk0C;              // +0x0C, no access seen
+        int mUnk10;              // +0x10, flag: the riders are down (0x8030C980)
+        int mUnk14;              // +0x14, id of the first route point, "sp" in the user data
+        int mUnk18;              // +0x18, id of the last route point, "ep" in the user data
+        int mUnk1C;              // +0x1C, no access seen
+        int mUnk20;              // +0x20, point where the riders get down (0x8030C780)
+        int mUnk24;              // +0x24, point where it starts to shoot (0x8030C5D8)
+        Unk28 mUnk28[4];         // +0x28
+        atn::Vector3 mUnk48[4];  // +0x48, not in the table; the constructor stores the direction of each pair
     };
 
     Em310Gargoyle(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -33,12 +50,20 @@ public:
     virtual void InitDamageSphere();                // slot 18 0x8030D5C8
     virtual void UpdateDamageSphere();              // slot 19 0x8030D9F0
 
+    void fn_8030B74C(const atn::Vector3* points, float rate);  // moves along the curve through four points
+    void fn_8030B92C();                                        // flies along the route
+    void fn_8030C1A4(CharaTask* rider, const atn::Vector3& direction);  // lets a rider jump down
+    void fn_8030C490();                                        // action 7: flies its round
+    void fn_8030CBC0();                                        // action 8: dives through one of the point pairs
+    void fn_8030CF84(int start);                               // starts action 7, from the first point if start is set
+    void fn_8030D0D8();                                        // starts action 8
+
     int mUnk14B0;                   // +0x14B0, 0x8030A190
     int mUnk14B4;                   // +0x14B4, 0x8030A194
     int mUnk14B8;                   // +0x14B8, 0x8030A198
     unsigned char mUnk14BC[0x4];    // +0x14BC, unknown
-    int mUnk14C0;                   // +0x14C0, 0x8030A244
-    float mUnk14C4;                 // +0x14C4, 0x8030A19C
+    int mUnk14C0;                   // +0x14C0, index in the table of Unk1510, 0x8030A244
+    float mUnk14C4;                 // +0x14C4, speed, 0x8030A19C
     int mUnk14C8;                   // +0x14C8, 0x8030A1A0
     float mUnk14CC;                 // +0x14CC, 0x8030A1A4
     int mUnk14D0;                   // +0x14D0, 0x8030A1A8
@@ -47,42 +72,20 @@ public:
     int mUnk14DC;                   // +0x14DC, 0x8030A1B0
     int mUnk14E0;                   // +0x14E0, 0x8030A1B4
     bool mUnk14E4;                  // +0x14E4, 0x8030A1B8
-    int mUnk14E8;                   // +0x14E8, 0x8030C5C8
+    int mUnk14E8;                   // +0x14E8, index of the point pair, 0x8030C5C8
     int mUnk14EC;                   // +0x14EC, 0x8030A1BC
     bool mUnk14F0;                  // +0x14F0, 0x8030A1C0
     bool mUnk14F1;                  // +0x14F1, 0x8030A1C4
-    int mUnk14F4;                   // +0x14F4, 0x8030A40C
-    int mUnk14F8;                   // +0x14F8, 0x8030A414
-    int mUnk14FC;                   // +0x14FC, 0x8030A41C
-    CharaTask* mUnk1500;            // +0x1500, 0x8030A404
-    CharaTask* mUnk1504;            // +0x1504, 0x8030A410
-    CharaTask* mUnk1508;            // +0x1508, 0x8030A418
+    int mUnk14F4[3];                // +0x14F4, "ride1" to "ride3" of the user data, 0x8030A40C
+    CharaTask* mUnk1500[3];         // +0x1500, the riders with these numbers, 0x8030A404
     bool mUnk150C;                  // +0x150C, 0x8030A598
     bool mUnk150D;                  // +0x150D, 0x8030A1C8
-    int mUnk1510;                   // +0x1510, 0x8030A24C
-    int mUnk1514;                   // +0x1514, 0x8030A254
-    int mUnk1518;                   // +0x1518, 0x8030A25C
-    int mUnk151C;                   // +0x151C, 0x8030A264
-    int mUnk1520;                   // +0x1520, 0x8030A26C
-    int mUnk1524;                   // +0x1524, 0x8030A274
-    int mUnk1528;                   // +0x1528, 0x8030A27C
-    int mUnk152C;                   // +0x152C, 0x8030A284
-    int mUnk1530;                   // +0x1530, 0x8030A28C
-    int mUnk1534;                   // +0x1534, 0x8030A294
-    Unk1538 mUnk1538[4];            // +0x1538, indexed with stride 8, 0x8030A2A4
-    atn::Vector3 mUnk1558;          // +0x1558, 0x8030A2E4
-    atn::Vector3 mUnk1564;          // +0x1564, 0x8030A2F4
-    atn::Vector3 mUnk1570;          // +0x1570, 0x8030A304
-    atn::Vector3 mUnk157C;          // +0x157C, 0x8030A314
-    int mUnk1588;                   // +0x1588, 0x8030A1CC
-    int mUnk158C;                   // +0x158C, 0x8030A1D0
-    float mUnk1590;                 // +0x1590, 0x8030AE40
-    atn::Vector3 mUnk1594;          // +0x1594, 0x8030ACB0
-    atn::Vector3 mUnk15A0;          // +0x15A0, 0x8030ACB8
-    atn::Vector3 mUnk15AC;          // +0x15AC, 0x8030AD44
-    atn::Vector3 mUnk15B8;          // +0x15B8, 0x8030ADC0
-    atn::Vector3 mUnk15C4;          // +0x15C4, 0x8030AE2C
-    float mUnk15D0;                 // +0x15D0, 0x8030A1D4
+    Unk1510 mUnk1510;               // +0x1510, 0x8030A24C
+    int mUnk1588;                   // +0x1588, route point that it flies to, 0x8030A1CC
+    int mUnk158C;                   // +0x158C, route point that it comes from, 0x8030A1D0
+    float mUnk1590;                 // +0x1590, part of the way between two points, 0x8030AE40
+    atn::Vector3 mUnk1594[5];       // +0x1594, points of the dive, 0x8030ACB0
+    float mUnk15D0;                 // +0x15D0, tilt in the curves, 0x8030A1D4
     atn::EfpFile mUnk15D4;          // +0x15D4, constructed at 0x8030A1D8
     int mDamageCalcMode;            // +0x15E0, debug label "DamageCalcMode"
     atn::Vector3 mUnk15E4;          // +0x15E4, 0x8030AE90

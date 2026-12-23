@@ -789,6 +789,8 @@ config.libs.append({
         Object(NonMatching, "Em308InvertCrab.cpp"),
         Object(NonMatching, "Em308ParmCrab.cpp"),
         Object(NonMatching, "Em309GhoulSimple.cpp"),
+        Object(NonMatching, "Em310Gargoyle.cpp"),
+        Object(NonMatching, "Em314Ivy.cpp"),
         Object(NonMatching, "Em403WarLion.cpp"),
         Object(NonMatching, "EnemyFieldMagician.cpp"),
         Object(NonMatching, "EnemyQuarkStand.cpp"),

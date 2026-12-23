@@ -21,8 +21,7 @@ public:
 
     // Does not check the capacity (0x8018374C); the version in LastWorld_tools.rso reports an overflow.
     void push_back(const T& value) {
-        T item = value;
-        new (&mItems[mSize]) T(item);
+        new (&mItems[mSize]) T(value);
         mSize++;
     }
     void clear() { mSize = 0; }

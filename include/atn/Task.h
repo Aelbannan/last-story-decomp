@@ -24,6 +24,9 @@ public:
     void FreezeTask() { mFlags |= 4; }  // out of line at 0x80244CAC
     void MeltTask() { mFlags &= ~4; }
     bool IsFreezeTask() const { return (mFlags & 4) == 4; }
+    // The name is descriptive. CharaTask::IsUnkA only gets the registers of 0x80311364, 0x80311BB8 and 0x803123D0 when
+    // it tests both flags through functions.
+    bool IsDeletedTask() const { return (mFlags & 1) == 1; }
     bool IsQueriedTask() const { return (mFlags & 2) == 2; }
     bool IsChildTaskAllQueried();
     void SetTaskPause(int pause);

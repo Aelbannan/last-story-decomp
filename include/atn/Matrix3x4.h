@@ -52,6 +52,14 @@ public:
         m[0][0] = 1.0f;
     }
 
+    // Weak functions in the game, names unknown. The body of the first is in atn/MatrixUtil.h.
+    void fn_80149624(float angle);  // 0x80149624: turns it around the y axis
+    void fn_8010F668() {            // 0x8010F668: clears the translation
+        m[0][3] = 0.0f;
+        m[1][3] = 0.0f;
+        m[2][3] = 0.0f;
+    }
+
     float m[3][4];  // +0x00
 };
 

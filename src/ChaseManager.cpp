@@ -283,9 +283,8 @@ void ChaseManager::LoopExecute() {
         mUnk144 = matrix144;
         atn::Matrix3x4 matrix;
         atn::Matrix3x4 rotationMatrix;
-        atn::Matrix3x4 eulerMatrix;
+        atn::Matrix3x4 eulerMatrix = atn::EulerMatrix(rotation);
         atn::Matrix3x4 transMatrix;
-        atn::SetEuler(eulerMatrix, rotation);
         PSMTXTrans(transMatrix.m, position.x, position.y, position.z);
         PSMTXConcat(axisMatrix.m, eulerMatrix.m, rotationMatrix.m);
         PSMTXConcat(transMatrix.m, rotationMatrix.m, matrix.m);

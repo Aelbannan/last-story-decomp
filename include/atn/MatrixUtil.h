@@ -24,8 +24,16 @@ inline void Vector3::fn_800F7FF0() {
     PSVECNormalize((const Vec*)this, (Vec*)this);
 }
 
+inline float Vector3::fn_801C3910() const {
+    return sqrt(x * x + z * z);
+}
+
 inline float Vector3::fn_801A03E8(const Vector3& other) const {
     return PSVECDotProduct((const Vec*)this, (const Vec*)&other);
+}
+
+inline void Vector3::fn_80011410(const Matrix3x4& matrix) {
+    PSMTXMultVec(matrix.m, (const Vec*)this, (Vec*)this);
 }
 
 inline Matrix3x4 RotMatrix(char axis, float angle) {
@@ -46,8 +54,13 @@ inline void SetIdentity(Matrix3x4& matrix) {
     matrix.m[0][0] = matrix.m[1][1] = matrix.m[2][2] = 1.0f;
 }
 
+inline void Matrix3x4::fn_80149624(float angle) {
+    *this = *this * RotMatrix('y', angle);
+}
+
 // Rotation around x, then y, then z.
-inline void SetEuler(Matrix3x4& result, const Vector3& rotation) {
+inline Matrix3x4 EulerMatrix(const Vector3& rotation) {
+    Matrix3x4 result;
     SetIdentity(result);
     if (0.0f != rotation.z) {
         result = result * RotMatrix('z', rotation.z);
@@ -58,6 +71,7 @@ inline void SetEuler(Matrix3x4& result, const Vector3& rotation) {
     if (0.0f != rotation.x) {
         result = result * RotMatrix('x', rotation.x);
     }
+    return result;
 }
 
 inline Vector3 GetRow(const Matrix3x4& matrix, int row) {
@@ -125,13 +139,45 @@ inline Vector3 fn_80011034(const Vector3& direction) {
     return rotation;
 }
 
-// Radians to degrees, weak function 0x802A7964.
-inline float fn_802A7964(float angle) {
+// The same rotations in the order z, x, y; also out of line at 0x8030CA38.
+inline Matrix3x4 fn_8030CA38(const Vector3& rotation) {
+    Matrix3x4 result;
+    SetIdentity(result);
+    if (0.0f != rotation.z) {
+        result = result * RotMatrix('z', rotation.z);
+    }
+    if (0.0f != rotation.x) {
+        result = result * RotMatrix('x', rotation.x);
+    }
+    if (0.0f != rotation.y) {
+        result = result * RotMatrix('y', rotation.y);
+    }
+    return result;
+}
+
+// The same rotations in the order y, x, z; inlined in 0x8030D348. The name is descriptive.
+inline Matrix3x4 EulerMatrixYXZ(const Vector3& rotation) {
+    Matrix3x4 result;
+    SetIdentity(result);
+    if (0.0f != rotation.y) {
+        result = result * RotMatrix('y', rotation.y);
+    }
+    if (0.0f != rotation.x) {
+        result = result * RotMatrix('x', rotation.x);
+    }
+    if (0.0f != rotation.z) {
+        result = result * RotMatrix('z', rotation.z);
+    }
+    return result;
+}
+
+// 0x802A7964 and 0x802A7910.
+inline float RadToDeg(float angle) {
     return 180.0f / (float)M_PI * angle;
 }
 
-// Brings an angle in degrees into -180..180, weak function 0x802A7910.
-inline float fn_802A7910(float angle) {
+// Brings an angle into -180..180.
+inline float NormalizeDegree(float angle) {
     float result = fmod(angle, 360.0);
     if (result > 180.0f) {
         result -= 360.0f;
@@ -142,7 +188,7 @@ inline float fn_802A7910(float angle) {
     return result;
 }
 
-// Brings an angle into -pi..pi. Inlined in 0x80196548.
+// Brings an angle into -pi..pi. Inlined in 0x80196548, also out of line at 0x800133B0.
 inline float NormalizeAngle(float angle) {
     float result = fmod(angle, 2 * M_PI);
     if (result > (float)M_PI) {
@@ -156,6 +202,20 @@ inline float NormalizeAngle(float angle) {
 
 // Inlined in 0x80196548.
 inline Vector3 Lerp(const Vector3& a, const Vector3& b, float rate) {
+    return (b - a) * rate + a;
+}
+
+// Point of the Catmull-Rom curve through the four points, between b and c. Weak at 0x8028AC70, name unknown.
+inline Vector3 fn_8028AC70(const Vector3& a, const Vector3& b, const Vector3& c, const Vector3& d, float t) {
+    float t2 = t * t;
+    float t3 = t2 * t;
+    return (a * (-t3 + 2.0f * t2 - t) + b * (3.0f * t3 - 5.0f * t2 + 2.0f) + c * (-3.0f * t3 + 4.0f * t2 + t) +
+            d * (t3 - t2)) *
+           0.5f;
+}
+
+// 0x800F8524.
+inline float Lerp(const float& a, const float& b, float rate) {
     return (b - a) * rate + a;
 }
 

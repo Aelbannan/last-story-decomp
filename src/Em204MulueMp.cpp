@@ -162,7 +162,7 @@ inline void Em204MulueMp::StartColorSpin(int mode, int color) {
 // Degrees from the direction the character looks in to the target.
 inline float Em204MulueMp::GetTargetAngle(const atn::Vector3& target) const {
     atn::Vector3 difference = target - mPosition;
-    return atn::fn_802A7910(atn::fn_802A7964(atn::fn_80011034(difference.GetNormalize()).y - mRotation.y));
+    return atn::NormalizeDegree(atn::RadToDeg(atn::fn_80011034(difference.GetNormalize()).y - mRotation.y));
 }
 
 inline void Em204MulueMp::ReturnHome() {
@@ -617,8 +617,8 @@ void Em204MulueMp::fn_802B475C() {
         atn::Vector3 target(mUnk14D4->GetPosition());
         atn::Vector3 difference = target - mPosition;
         float distance = difference.fn_8000D3A4();
-        float angle = atn::fn_802A7910(
-            atn::fn_802A7964(atn::fn_80011034(difference.GetNormalize()).y - GetDirection().y));
+        float angle = atn::NormalizeDegree(
+            atn::RadToDeg(atn::fn_80011034(difference.GetNormalize()).y - GetDirection().y));
         if (mUnk15F8 < mMoveTime) {
             switch (mUnk14E8 % 5) {
                 case 0:
@@ -726,8 +726,7 @@ void Em204MulueMp::fn_802B55B0(int fire, int arg) {
     if (mStingID == 0) {
         return;
     }
-    atn::Matrix3x4 matrix;
-    atn::SetEuler(matrix, mRotation);
+    atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
     if (fire != 0 && lbl_8087F610 != 0) {
         atn::SE::Play("SE_EM204_014", mPosition, 1.0f, 0, -1);
@@ -999,8 +998,8 @@ void Em204MulueMp::fn_802B6F80() {
     atn::Vector3 target(mUnk14D4->GetPosition());
     atn::Vector3 difference = target - mPosition;
     float distance = difference.fn_8000D3A4();
-    float angle = atn::fn_802A7910(
-        atn::fn_802A7964(atn::fn_80011034(difference.GetNormalize()).y - GetDirection().y));
+    float angle = atn::NormalizeDegree(
+        atn::RadToDeg(atn::fn_80011034(difference.GetNormalize()).y - GetDirection().y));
     bool front = false;
     if (angle <= 22.5f && angle >= -22.5f) {
         front = true;

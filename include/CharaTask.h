@@ -284,9 +284,20 @@ public:
 
     // Inlined checks, names unknown. The same code is at 0x801AE6D4 and 0x80441F50.
     bool IsVisible() const { return !((mUnk54C & 8) == 8); }  // inlined at 0x80251A30, see fn_8016E4C4
-    bool IsUnkA() const { return (mFlags & 4) != 4 && (mFlags & 1) != 1; }
-    bool IsUnkB() const { return IsUnkA() && (mStatus.mUnk0C & 0x20) != 0x20; }
+    bool IsUnkA() const { return !IsFreezeTask() && !IsDeletedTask(); }
+    bool IsUnkI() const { return (mStatus.mUnk0C & 0x20) == 0x20; }  // condition 5
+    bool IsUnkB() const { return IsUnkA() && !IsUnkI(); }
+    bool IsUnkJ() const { return (mUnk54C & 0x2000) == 0x2000; }  // set when the HP is used up (0x803112F8)
     bool IsUnkC() const { return mCtrlMode == 6 && mUnk560 == 0x1C; }
+
+    // Inlined in at least 7 places, always these two steps (0x8030C1F8, 0x80246D90, 0x802474C8, 0x802C68DC,
+    // 0x802D6EFC, 0x802DD938, 0x802DDAF8). The name is descriptive.
+    void ResumeTask() {
+        SetTaskPause(0);
+        if (GetUnk12A4_02()) {
+            mUnk12A4_02 = 0;
+        }
+    }
 
     // Inlined getters: 0x801953B8 and 0x801C7918 only match when the value comes from a call.
     const db::Skill* GetSkill() const { return mSkill; }

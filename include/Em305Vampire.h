@@ -19,9 +19,13 @@ struct NpcSetPoint;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em305Vampire : public SpecialEnemyBase {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk14DC;
-    struct Unk14E8;
+    // Door between two points of the scene, from the "door_route" lines of the data file. The names are descriptive.
+    struct DoorRoute {
+        int mPointA;     // +0x00
+        int mPointB;     // +0x04
+        int mGimmickId;  // +0x08
+        int mGimmickNo;  // +0x0C
+    };
 
     Em305Vampire(atn::Task* parent, const gs::NpcSetPoint* point);
 
@@ -39,11 +43,31 @@ public:
     virtual void vfunc64();                         // slot 64 0x802EC660
     virtual void vfunc69();                         // slot 69 0x802EA994, new
 
-    void fn_802EBABC();  // called on this by slot 61 of Em305VampireMp
+    // Names unknown. The mode is mActionMode.
+    void fn_802EA490();  // moves along the route or towards the target
+    void fn_802EABE4();
+    void fn_802EAC70();  // mode 6
+    void fn_802EAF68();  // mode 7
+    void fn_802EB1F4();  // mode 8
+    void fn_802EB61C();  // mode 13
+    void fn_802EB814();  // mode 14
+    void fn_802EB97C();  // mode 15
+    void fn_802EBABC();  // starts mode 0
+    void fn_802EBB14();  // starts mode 6
+    void fn_802EBBA8();  // starts mode 7
+    void fn_802EBF40();  // starts mode 13
+    void fn_802EC098();  // starts mode 14
+    void fn_802EC160();  // starts mode 15
+    void fn_802EC280();  // starts mode 2
+    void fn_802EC38C();  // adds the debug folder
+
+    // Inlined in 0x802EA490; the names are descriptive.
+    const DoorRoute* FindDoorRoute(int pointA, int pointB) const;
+    void StartDoor(const atn::Vector3& position, const DoorRoute* route);  // starts mode 8
 
     atn::LH_Binary mUnk14D4;         // +0x14D4, constructed at 0x802E85B4
-    std::vector<Unk14DC> mUnk14DC;   // +0x14DC, destroyed at 0x802E8B38, element type unknown (stride 0x10)
-    std::vector<Unk14E8*> mUnk14E8;  // +0x14E8, destroyed at 0x802E8B0C
+    std::vector<DoorRoute> mDoorRoutes;                 // +0x14DC, destroyed at 0x802E8B38
+    std::vector<const GameScene::Point*> mWeakenRoute;  // +0x14E8, "weaken_route" lines, destroyed at 0x802E8B0C
     CharaTask* mUnk14F4;             // +0x14F4, 0x802E95C8
     int mUnk14F8;                    // +0x14F8, 0x802E85EC
     int mUnk14FC;                    // +0x14FC, 0x802E85F0
@@ -64,7 +88,7 @@ public:
     int mUnk1540;                    // +0x1540, 0x802E8628
     atn::Vector3 mUnk1544;           // +0x1544, 0x802EA670
     atn::Vector3 mUnk1550;           // +0x1550, 0x802EA680
-    int mUnk155C;                    // +0x155C, 0x802E8644
+    const DoorRoute* mUnk155C;       // +0x155C, door of mode 8 (0x802EA688)
     int mUnk1560;                    // +0x1560, 0x802E8648
     atn::EfpFile mUnk1564;           // +0x1564, constructed at 0x802E864C
     atn::EfpFile mUnk1570;           // +0x1570, constructed at 0x802E8654
