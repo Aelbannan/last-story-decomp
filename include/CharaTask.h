@@ -292,7 +292,7 @@ public:
     void fn_8015AC48(int motionNo);                                               // ControlRelease
     void fn_8015BAF0(const atn::Matrix3x4* a, int b);                             // ControlThrownAway
     void fn_8015C6A0();                                                           // ControlThreadRelease
-    void fn_8015D5B0(const atn::Vector3& a, const atn::Vector3& b);               // ControlStickZanGurgCliff
+    void fn_8015D5B0(atn::Vector3 a, atn::Vector3 b);               // ControlStickZanGurgCliff
     void fn_8016624C(int a);                                                      // ControlCdnStone
     void fn_80166A54();                                                           // ControlCdnRestoreParalyzed
     void fn_8016794C();                                                           // ControlCdnSleep
@@ -439,6 +439,8 @@ public:
     bool IsUnkL() const { return mType == 3; }                         // 0x80140518
     int GetUnk12A7_04() const { return mUnk12A7_04; }                  // 0x80148334
     int GetUnk12A4_40() const { return mUnk12A4_40; }                  // 0x8014969C
+    void fn_80198514(const atn::Vector3& a) { mUnk6B8 = a; }    // 0x80198514
+    atn::static_vector<Arms*, 8>& fn_80266FA4() { return mArms; }  // 0x80266FA4
 
     // Inlined setters, names unknown. The constructors at 0x801B409C and 0x801B4238 and
     // 0x8019A524 load the owner after the argument, as a call to an inline function does.

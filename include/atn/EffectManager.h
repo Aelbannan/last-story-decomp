@@ -67,6 +67,13 @@ public:
         PlayEx(eff, -1, 0, 0, position, rotation, scale, 0, 0, -1, 1);
     }
 
+    // Weak at 0x8026607C, where the last argument is given; name unknown.
+    void fn_8026607C(const EfpFile& efp, const ModelBase* model, int arg9) {
+        PlayEfp(efp, model, Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f), 1.0f, -1, -1, arg9);
+    }
+
+    void fn_800F84D0(int a) { mUnkB8 = a; }  // 0x800F84D0, weak, name unknown
+
     void ClearUnkEC(int flags) { mUnkEC &= ~flags; }  // inlined at 0x80250DCC, the name is descriptive
     // 0x8026607C; the last argument of the call above is given by the caller.
     void PlayEfp(const EfpFile& efp, const ModelBase* model, int arg3) {

@@ -490,7 +490,7 @@ void CharaTask::fn_8015C6A0() {
 }
 
 // 0x8015D5B0
-void CharaTask::fn_8015D5B0(const atn::Vector3& a, const atn::Vector3& b) {
+void CharaTask::fn_8015D5B0(atn::Vector3 a, atn::Vector3 b) {
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlStickZanGurgCliff(this, a, b));
 }
 

@@ -154,6 +154,14 @@ public:
         }
     }
     ParamChangeSet* fn_8032ECA0() { return &mUnk46C; }
+    void fn_8026610C(const atn::Vector3& position, bool immediate, float a) {  // 0x8026610C: starts the attention
+        mAttention.mPrevEnable = mAttention.mEnable;
+        mAttention.mEnable = true;
+        mAttention.mPosition = position;
+        mAttention.mUnk24 = a;
+        mAttention.mTime = immediate ? mAttention.mDuration : 0;
+    }
+    Attention& fn_80266164() { return mAttention; }           // 0x80266164
 
     GameCamera();   // 0x8037D8B8
     ~GameCamera();  // 0x8037DC68

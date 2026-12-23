@@ -150,8 +150,9 @@ inline Vector3 GetColumn(const Matrix3x4& matrix, int column) {
 }
 
 inline Vector3 GetScale(const Matrix3x4& matrix) {
-    return Vector3(GetColumn(matrix, 0).fn_8000D3A4(), GetColumn(matrix, 1).fn_8000D3A4(),
-                   GetColumn(matrix, 2).fn_8000D3A4());
+    return Vector3(Vector3(matrix.m[0][0], matrix.m[1][0], matrix.m[2][0]).fn_8000D3A4(),
+                   Vector3(matrix.m[0][1], matrix.m[1][1], matrix.m[2][1]).fn_8000D3A4(),
+                   Vector3(matrix.m[0][2], matrix.m[1][2], matrix.m[2][2]).fn_8000D3A4());
 }
 
 inline Vector3 GetTranslation(const Matrix3x4& matrix) {

@@ -15,10 +15,9 @@ public:
 
     // Button help of an action, sizeof 0x1C. Built and copied at 0x802ADCDC.
     struct Unk764 {
-        Unk764(int a, int b) : mUnk08(-1), mUnk0C(0), mUnk10(0), mUnk14(0) {
+        Unk764(int a, int b) : mUnk08(-1), mUnk0C(0), mUnk10(0), mUnk14(0), mUnk18(0) {
             mUnk00 = a;
             mUnk04 = b;
-            mUnk18 = 1;
         }
 
         int mUnk00;  // +0x00

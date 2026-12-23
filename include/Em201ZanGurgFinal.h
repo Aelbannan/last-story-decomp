@@ -7,19 +7,24 @@
 #include "atn/EfpFile.h"
 #include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
+#include "atn/ModelBase.h"
 #include "atn/Vector3.h"
+
+namespace db {
+struct Skill;
+}
 
 namespace gs {
 struct NpcSetPoint;
 }
 
+class PlayerTask;
+struct ArmsParam;
+
 // sizeof 0x1698 (operator new before 0x805A6068). Constructor 0x80264DB4, destructor 0x802652F4, vtable 0x80784DD8.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em201ZanGurgFinal : public EnemyTask {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk1624;
-
     Em201ZanGurgFinal(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em201ZanGurgFinal();                         // slot 0  0x802652F4
@@ -37,24 +42,68 @@ public:
     virtual void StopModelEfp(unsigned int a);            // slot 37 0x80267E7C
     virtual bool vfunc55();                               // slot 55 0x8026FBD4
 
+    void fn_8026580C();                     // reads the parameter file
+    void fn_80266FC4();                     // chooses the target
+    void fn_80267134();                     // moves
+    void fn_802676BC();                     // chooses the next attack
+    void fn_80267F88();                     // default action: walks to the target
+    void fn_802682C4();                     // action 7
+    void fn_802684C0();                     // action 8
+    void fn_8026860C();                     // action 9
+    void fn_80268CB4();                     // action 10
+    void fn_80269168();                     // action 11
+    void fn_802692B4();                     // action 12
+    void fn_802696F8();                     // action 13: catches a character
+    void fn_80269CBC();                     // action 14: catches the leader
+    void fn_8026A010();                     // action 15: rush
+    void fn_8026A34C();                     // action 16
+    void fn_8026A4FC();                     // action 17: warp
+    void fn_8026A5BC();                     // action 18: starts the action after the warp
+    void fn_8026A628();                     // action 19: counter
+    void fn_8026A774();                     // action 20
+    void fn_8026A7AC();                     // action 21: dead
+    void fn_8026A828();                     // action 22
+    void fn_8026A8E4();                     // action 23
+    void fn_8026A9A0();                     // action 24: throws the sword
+    void fn_8026AC8C();                     // action 25
+    void fn_8026AF24();                     // resets the counters of an action
+    void fn_8026AF78();                     // starts action 6, the default action
+    void fn_8026B008();                     // starts action 8
+    void fn_8026B118();                     // starts action 9
+    void fn_8026B430();                     // starts action 10
+    void fn_8026B748();                     // starts action 11
+    void fn_8026B9F0();                     // starts action 12
+    void fn_8026BB08();                     // starts action 13
+    void fn_8026BE2C();                     // starts action 14
+    void fn_8026C150();                     // starts action 15
+    void fn_8026C2C0();                     // starts action 16
+    void fn_8026C3E0(int place, int nextAction);  // starts action 17
+    void fn_8026C4E8(CharaTask* attacker);  // starts action 19
+    void fn_8026C7A4();                     // starts action 20
+    void fn_8026C844(atn::Vector3 direction);  // starts action 21
+    void fn_8026CB50();                     // starts action 22
+    void fn_8026CC28();                     // starts action 23
+    void fn_8026CDB4();                     // starts action 24
+    void fn_8026D058();                     // starts action 25
+    void fn_8026D0F8(int state);            // the sword leaves the hand
+    void fn_8026DB8C();                     // moves the sword
+    void fn_8026F38C(int place, atn::Vector3& position, float& rotationY);  // place where a warp ends
+    void fn_8026F9BC(const char* nodeName);  // explosion in front of him; the argument is not used
+
+
     atn::LH_Binary mUnk14B0;        // +0x14B0, constructed at 0x80264DEC
     CharaTask* mUnk14B8;            // +0x14B8, 0x80264E14
     int mUnk14BC;                   // +0x14BC, 0x80264E18
-    int mUnk14C0;                   // +0x14C0, 0x80264E1C
+    int mUnk14C0;                   // +0x14C0, "Sequence" of the parameter file: 0 or 1, the part of the battle
     int mUnk14C4;                   // +0x14C4, 0x80264E20
     float mUnk14C8;                 // +0x14C8, 0x80264E24
     int mUnk14CC;                   // +0x14CC, 0x80264E28
     int mUnk14D0;                   // +0x14D0, 0x80264E2C
-    int mUnk14D4;                   // +0x14D4, 0x80265A54
-    int mUnk14D8;                   // +0x14D8, 0x80265A64
-    int mUnk14DC;                   // +0x14DC, 0x80265A74
-    int mUnk14E0;                   // +0x14E0, 0x80265A84
-    int mUnk14E4;                   // +0x14E4, 0x80265A94
-    int mUnk14E8;                   // +0x14E8, 0x80265AA4
-    int mUnk14EC;                   // +0x14EC, 0x80264E30
+    int mUnk14D4[6];                // +0x14D4, "ComboOK" of the parameter file (0x80265A54)
+    int mUnk14EC;                   // +0x14EC, frames until the effect of action 16 ends (0x80264E30)
     int mUnk14F0;                   // +0x14F0, 0x80264E34
-    atn::Vector3 mUnk14F4;          // +0x14F4, 0x80265894
-    int mUnk1500;                   // +0x1500, 0x80264E44
+    atn::Vector3 mUnk14F4;          // +0x14F4, "CenterPoint" of the parameter file (0x80265894)
+    int mUnk1500;                   // +0x1500, "AtkInterval" of the parameter file (0x80264E44)
     int mUnk1504;                   // +0x1504, 0x80264E48
     int mUnk1508;                   // +0x1508, 0x80264E4C
     CharaTask* mUnk150C;            // +0x150C, 0x802697E0
@@ -84,11 +133,11 @@ public:
     atn::EffFile mUnk1600;          // +0x1600, constructed at 0x80264EEC
     atn::EfpFile mUnk160C;          // +0x160C, constructed at 0x80264EF4
     atn::EfpFile mUnk1618;          // +0x1618, constructed at 0x80264EFC
-    Unk1624* mUnk1624;              // +0x1624, 0x80265294
-    int mUnk1628;                   // +0x1628, 0x80265298
+    Arms* mUnk1624;                 // +0x1624, sword that was thrown; after an exchange that of the leader (0x80265294)
+    Arms* mUnk1628;                 // +0x1628, his own sword (0x80265298)
     int mUnk162C;                   // +0x162C, 0x80264F04
-    int mUnk1630;                   // +0x1630, 0x80264F10
-    int mUnk1634;                   // +0x1634, 0x80264F18
+    int mUnk1630;                   // +0x1630, is the sword out of his hand (0x80264F10)
+    int mUnk1634;                   // +0x1634, is the shield broken (0x80264F18)
     int mUnk1638;                   // +0x1638, 0x80264F1C
     int mUnk163C;                   // +0x163C, 0x80264F20
     int mUnk1640;                   // +0x1640, 0x80264F24
@@ -97,14 +146,14 @@ public:
     int mUnk164C;                   // +0x164C, 0x80264F30
     int mUnk1650;                   // +0x1650, 0x80264F34
     int mUnk1654;                   // +0x1654, 0x80264F38
-    int mUnk1658;                   // +0x1658, 0x80265780
-    int mUnk165C;                   // +0x165C, 0x80265778
-    int mUnk1660;                   // +0x1660, 0x8026D180
-    float mUnk1664;                 // +0x1664, 0x8026D8FC
-    float mUnk1668;                 // +0x1668, 0x8026D2CC
-    atn::Vector3 mUnk166C;          // +0x166C, 0x8026D2FC
-    atn::Vector3 mUnk1678;          // +0x1678, 0x8026D3A8
-    int mUnk1684;                   // +0x1684, 0x8026D438
+    int mUnk1658;                   // +0x1658, strength of the shield (0x80265780)
+    int mUnk165C;                   // +0x165C, "ShieldHP" of the parameter file (0x80265778)
+    int mUnk1660;                   // +0x1660, state of the sword: 0 thrown, 1 falls, 2 on the ground, 3 with the leader
+    float mUnk1664;                 // +0x1664, angle of the falling sword (0x8026D8FC)
+    float mUnk1668;                 // +0x1668, how far the sword has come, 0 to 1 (0x8026D2CC)
+    atn::Vector3 mUnk166C;          // +0x166C, where the sword starts (0x8026D2FC)
+    atn::Vector3 mUnk1678;          // +0x1678, where the sword ends (0x8026D3A8)
+    int mUnk1684;                   // +0x1684, hit id of the sword (0x8026D438)
     int mUnk1688;                   // +0x1688, 0x80264F3C
     atn::MindowsScopePtr mUnk168C;  // +0x168C, destroyed at 0x8026536C
     int mDebugDisp;                 // +0x1690, debug label "DebugDisp"

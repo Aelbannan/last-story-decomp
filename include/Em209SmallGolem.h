@@ -17,9 +17,6 @@ struct NpcSetPoint;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em209SmallGolem : public EnemyTask {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk154C;
-
     Em209SmallGolem(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em209SmallGolem();                           // slot 0  0x802CD2E4
@@ -37,33 +34,48 @@ public:
     virtual void StartAppearEnd(int a, float b);          // slot 31 0x802CEF0C
     virtual void PlayModelEfp();                          // slot 36 0x802CE638
     virtual void StopModelEfp(unsigned int a);            // slot 37 0x802CE808
-    virtual void vfunc57();                               // slot 57 0x802CF9AC
+    virtual void vfunc57();                               // slot 57 0x802CF9AC, called by action 2: dead
+
+    void fn_802CF054();  // moves
+    void fn_802CF3AC();  // chooses the next attack
+    void fn_802CF728();  // action 7: gets up again
+    void fn_802CFAE4();  // clears the counters and takes a new hit id; every action starts with it
+    void fn_802CFB24();  // starts action 6: needle
+
+    // Inlined everywhere; the names are descriptive.
+    void StartMotion(int motionNo, int loop);
+    void StartWait();                    // action 0
+    void StartRevive(CharaTask* chara);  // action 7
+    void StartDead();                    // action 2
+    void StartAttack();                  // action 8
+    void ControlNeedle();                // action 6
+    void ControlAppear();                // action 9
 
     atn::LH_Binary mUnk14B0;        // +0x14B0, constructed at 0x802CD014
     CharaTask* mUnk14B8;            // +0x14B8, 0x802CD01C
-    int mUnk14BC;                   // +0x14BC, 0x802CD024
-    int mUnk14C0;                   // +0x14C0, 0x802CD028
+    int mUnk14BC;                   // +0x14BC, cleared with mUnk14C0
+    int mUnk14C0;                   // +0x14C0, frames since the start of the action
     int mUnk14C4;                   // +0x14C4, 0x802CD02C
-    int mUnk14C8;                   // +0x14C8, 0x802CD030
-    atn::Vector3 mUnk14CC;          // +0x14CC, constructed at 0x802CD034
-    atn::Vector3 mUnk14D8;          // +0x14D8, constructed at 0x802CD03C
-    atn::Vector3 mUnk14E4;          // +0x14E4, constructed at 0x802CD044
-    atn::Vector3 mUnk14F0;          // +0x14F0, constructed at 0x802CD04C
+    int mUnk14C8;                   // +0x14C8, 1: the head is turned (0x802CFE90)
+    atn::Vector3 mUnk14CC;          // +0x14CC, direction of the needle
+    atn::Vector3 mUnk14D8;          // +0x14D8, position the needle flies to
+    atn::Vector3 mUnk14E4;          // +0x14E4, start of the appearance
+    atn::Vector3 mUnk14F0;          // +0x14F0, end of the appearance
     atn::Color mStoneColor;         // +0x14FC, debug label "StoneColor"
-    int mUnk150C;                   // +0x150C, 0x802CD078
-    int mUnk1510;                   // +0x1510, 0x802CD080
-    int mUnk1514;                   // +0x1514, 0x802CD084
-    float mUnk1518;                 // +0x1518, 0x802CD088
-    float mUnk151C;                 // +0x151C, 0x802CD08C
-    int mUnk1520;                   // +0x1520, 0x802CD090
-    int mUnk1524;                   // +0x1524, 0x802CD094
+    int mUnk150C;                   // +0x150C, "AIType" of the parameter file; 1 does not walk
+    int mUnk1510;                   // +0x1510, "AttackSkill" of the parameter file
+    int mUnk1514;                   // +0x1514, "NeedleSkill"
+    float mUnk1518;                 // +0x1518, "AttackDistance"
+    float mUnk151C;                 // +0x151C, "NeedleDistance"
+    int mUnk1520;                   // +0x1520, "AttackInterval"
+    int mUnk1524;                   // +0x1524, "NeedleInterval"
     atn::EfpFile mUnk1528;          // +0x1528, constructed at 0x802CD098
     atn::EfpFile mUnk1534;          // +0x1534, constructed at 0x802CD0A0
-    int mUnk1540;                   // +0x1540, 0x802CD0A4
-    int mUnk1544;                   // +0x1544, 0x802CD0AC
-    unsigned char mUnk1548;         // +0x1548, 0x802CD0B0
-    bool mUnk1549;                  // +0x1549, 0x802CD0B4
-    Unk154C* mUnk154C;              // +0x154C, 0x802CD0B8
+    const CharaParam* mUnk1540;     // +0x1540, mParam at the start (0x802CD4A8)
+    const CharaParam* mUnk1544;     // +0x1544, "FriendsParam", used when a player wakes it up
+    bool mUnk1548;                  // +0x1548, can be woken up; cleared by "NoneRevive"
+    bool mUnk1549;                  // +0x1549, "enemy_reboot" in the user data of the point
+    CharaTask* mUnk154C;            // +0x154C, player that wakes it up, 0 if nobody does
     atn::MindowsScopePtr mUnk1550;  // +0x1550, constructed at 0x802CD0BC
     int mDebugDisp;                 // +0x1554, debug label "DebugDisp"
 };

@@ -603,7 +603,9 @@ void Em204Mulue::LoopExecute() {
         if (difference.fn_8000D3A4() < 50.0f && !player->mUnk12A7_40 && !player->mUnk12A4_80 &&
             (player->mCtrlMode != 6 || player->mUnk560 == 4)) {
             if (GameUI::instance_ != 0) {
-                GameUI::instance_->mUnk764 = GameUI::Unk764(6, 17);
+                GameUI::Unk764 help(6, 17);
+                help.mUnk18 = 1;
+                GameUI::instance_->mUnk764 = help;
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 atn::Vector3 offset(0.0f, 24.0f, -20.0f);

@@ -51,6 +51,7 @@ public:
     // Weak function in the game, name unknown.
     bool fn_801404E0(unsigned int mask) const { return (mUnk9C & mask) == mask; }  // 0x801404E0
     void fn_802660FC(unsigned int flags) { mUnk9C |= flags; }  // 0x802660FC
+    void fn_802660EC(unsigned int flags) { mUnk9C &= ~flags; }  // 0x802660EC
 
     int mUnk78;        // +0x78
     int mUnk7C;        // +0x7C
@@ -127,6 +128,8 @@ public:
     bool IsUnkA() const {
         return fn_80316F74() || (mUnk0C & 0x800000) == 0x800000 || (mUnk0C & 0x1000000) == 0x1000000;
     }
+
+    bool fn_80139F4C() const { return (mUnk0C >> 5) & 1; }  // 0x80139F4C, weak, name unknown: is condition 5 set
 
     float mHP;                 // +0x04, debug label "HP"
     float mUnk08;              // +0x08
@@ -219,6 +222,8 @@ public:
     void fn_80134724(int add);
     void fn_80134774(int no, int on);     // stores a bit of mUnk230
     bool fn_801347C8(int no) const;       // tests a bit of mUnk230
+
+    void fn_80265804(float a) { mUnk2FC = a; }  // 0x80265804, weak, name unknown
 
     int mUnk240;                                 // +0x240
     float mUnk244;                               // +0x244, copy of mHP

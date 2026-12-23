@@ -43,6 +43,10 @@ public:
     // Special ability with this condition (mUnk08, mUnk0C) or this kind (mUnk00, mUnk04); -1 means any.
     const db::wp::SP* fn_80045694(int condition, int conditionArg, int kind, int kindArg) const;  // 0x80045694
 
+    // Weak functions in the game, names unknown.
+    const atn::ModelBase* fn_8026615C() const { return &mModel; }  // 0x8026615C
+    const ArmsParam* fn_80266FAC() const { return mParam; }        // 0x80266FAC
+
     int mCategory;                         // +0x004, 0: Sword, 1 and 2: Gun; ArmsParam::mCategory
     int mNumber;                           // +0x008, ArmsParam::mNumber
     int mUnk00C;                           // +0x00C, third argument of the constructor
