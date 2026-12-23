@@ -22,8 +22,8 @@ const char* fn_8020BD78(int no);
 const char* fn_8020BDAC(int no);
 int fn_804A24C4(const MarketTask* market, int id);  // is the item in the market
 void fn_804A28F8(MarketTask* market, int id);
-void fn_8012B988(CharaStatus* status);
-void fn_8012D8B8(CharaStatus* status);
+void CalcBaseParam(CharaStatus* status);
+void ResetHpMp(CharaStatus* status);
 extern MarketTask* lbl_8087F578;
 }
 
@@ -429,9 +429,9 @@ void Inventory::fn_804490E0(const db::Item* item, int no) {
     PlayerTask* player = PlayerManager::instance_->fn_8054A340(no);
     CharaStatus* status = player != 0 ? &player->mStatus : &mStatus[no];
     status->fn_801342D0(item, kind);
-    fn_8012B988(status);
+    CalcBaseParam(status);
     if (GameTask::instance_ == 0 || !GameTask::instance_->fn_80375184()) {
-        fn_8012D8B8(status);
+        ResetHpMp(status);
     }
 }
 

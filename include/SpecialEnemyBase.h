@@ -18,6 +18,8 @@ public:
     struct EventFlag {
         EventFlag() : mUnk00(-1), mUnk04(0) {}
 
+        bool fn_802D0B6C() const { return mUnk00 != -1; }  // weak at 0x802D0B6C, name unknown
+
         int mUnk00;  // +0x00, 1 for a global flag, 0 for a local flag
         int mUnk04;  // +0x04, flag number
     };
@@ -31,11 +33,12 @@ public:
     // Point of a big enemy that the player can aim at with the camera. sizeof 0x20, passed to 0x805A4A58 by
     // Em301LShade (+0x1658). The name is descriptive.
     struct TargetPoint {
+        TargetPoint() : mMatrix(0), mOffset(0.0f, 0.0f, 0.0f), mRadius(0.0f), mEnable(false) {}
+
         const atn::Matrix3x4* mMatrix;  // +0x00, matrix of a node, 0 if there is none
         atn::Vector3 mOffset;           // +0x04, from the position of the matrix
         float mRadius;                  // +0x10
-        int mUnk14;                     // +0x14
-        int mUnk18;                     // +0x18
+        EventFlag mUnk14;               // +0x14, set when the player aims at it (0x802D2238)
         bool mEnable;                   // +0x1C
     };
 

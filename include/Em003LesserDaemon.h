@@ -7,6 +7,7 @@
 #include "atn/EfpFile.h"
 #include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
+#include "atn/ModelBase.h"
 #include "atn/Vector3.h"
 #include "atn/static_vector.h"
 
@@ -15,7 +16,10 @@ struct NpcSetPoint;
 }
 
 // sizeof 0x16F0 (operator new before 0x805A5980). Constructor 0x8024A650, destructor 0x8024AB20, vtable 0x80784210.
-// A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Members that have a key in db_em003_*.csv or in the debug menu are named after it.
+//
+// mActionMode: 0 waits, 1 attack, 2 dead, 6 dash, 7 homing laser, 8 penetrate laser, 9 sets up the barrier,
+// 10 warps, 12 a child that was hit and runs to its target.
 class Em003LesserDaemon : public EnemyTask {
 public:
     Em003LesserDaemon(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -30,21 +34,53 @@ public:
     virtual void StartBombDead();                   // slot 32 0x8024BE90
     virtual void vfunc57();                         // slot 57 0x8024E690
 
-    CharaTask* mUnk14B0;                           // +0x14B0, 0x8024A688
-    int mUnk14B4;                                  // +0x14B4, 0x8024A68C
-    int mUnk14B8;                                  // +0x14B8, 0x8024A690
-    int mUnk14BC;                                  // +0x14BC, 0x8024A694
-    int mUnk14C0;                                  // +0x14C0, 0x8024A698
-    int mUnk14C4;                                  // +0x14C4, 0x8024A69C
-    const db::Skill* mUnk14C8;                     // +0x14C8, 0x8024A6A0
-    const db::Skill* mUnk14CC;                     // +0x14CC, 0x8024B024
-    const db::Skill* mUnk14D0;                     // +0x14D0, 0x8024A6A4
-    const db::Skill* mUnk14D4;                     // +0x14D4, 0x8024A6A8
-    const db::Skill* mUnk14D8;                     // +0x14D8, 0x8024A6AC
-    int mUnk14DC;                                  // +0x14DC, 0x8024A838
+    void fn_8024BE94();              // colors of the materials that glow
+    void fn_8024D120();              // decides what to do next
+    void fn_8024E1C0();              // carries out mUnk1654
+    void fn_8024E7E4();              // dash
+    void fn_8024ED68();              // homing laser
+    void fn_8024F1DC();              // penetrate laser
+    bool fn_8024F9B8();              // looks for a free place in front of the target for the dash
+    void fn_8024FCDC();              // starts to die
+    void fn_8024FE18(int explode);   // a child disappears
+    void fn_8024FFE8();              // sets up the barrier and lets the children appear
+    void fn_802506AC();              // warps to the point that is farthest from the target
+    int fn_80250884(float distance);  // number of enemies within a distance
+
+    // Inlined, the names are descriptive.
+    bool IsAngry() const { return mUnk1624 == 0; }
+    void SetAction(int mode);
+    void StartWait();
+    void TurnTo(const atn::Vector3& position);
+    void StartAttack();
+    void StartDash();
+    void StartHomingLaser();
+    void StartPenetrateLaser();
+    void StartDashToFarthestPoint();
+    void ClearEnemyHate();
+    void UpdateAttack();
+    void UpdateBarrier();
+    void UpdateApproach();
+    void UpdateChildDamaged();
+    int GetFarthestPoint();
+    int GetNearestPoint();
+    void ThrowPenetrateLaser(const atn::Vector3& position, const atn::Vector3& target, int count);
+
+    CharaTask* mUnk14B0;                           // +0x14B0, target
+    int mUnk14B4;                                  // +0x14B4, 1 in the frame in which the target changes
+    int mUnk14B8;                                  // +0x14B8, step of the action
+    int mUnk14BC;                                  // +0x14BC, frames since the action started
+    int mPhase;                                    // +0x14C0, 0 to 5; the even ones set up the barrier
+    int mUnk14C4;                                  // +0x14C4, attacks since the last dash
+    const db::Skill* mNormalAttack;                // +0x14C8
+    const db::Skill* mDashAttack;                  // +0x14CC
+    const db::Skill* mHomingLaser;                 // +0x14D0
+    const db::Skill* mPenetrateLaser;              // +0x14D4
+    const db::Skill* mDeadExplodeSkill;            // +0x14D8
+    CharaTask* mUnk14DC;                           // +0x14DC, attacker that becomes the target
     int mUnk14E0;                                  // +0x14E0, 0x8024D1E8
-    int mUnk14E4;                                  // +0x14E4, 0x8024A83C
-    int mUnk14E8;                                  // +0x14E8, 0x8024C508
+    CharaTask* mUnk14E4;                           // +0x14E4, last attacker
+    int mUnk14E8;                                  // +0x14E8, value for mUnk1654 against it
     atn::EfpFile mUnk14EC;                         // +0x14EC, constructed at 0x8024A6B0
     atn::EfpFile mUnk14F8;                         // +0x14F8, constructed at 0x8024A6B8
     atn::EfpFile mUnk1504;                         // +0x1504, constructed at 0x8024A6C0
@@ -59,62 +95,42 @@ public:
     atn::EfpFile mUnk1570;                         // +0x1570, constructed at 0x8024A708
     atn::EfpFile mUnk157C;                         // +0x157C, constructed at 0x8024A710
     atn::LH_Binary mUnk1588;                       // +0x1588, constructed at 0x8024A71C
-    atn::static_vector<atn::Vector3, 8> mUnk1590;  // +0x1590, count and items, 0x8024A80C; capacity up to the next known member
-    atn::Vector3 mUnk15F4;                         // +0x15F4, 0x8024D3F8
-    atn::Vector3 mUnk1600;                         // +0x1600, 0x802500FC
-    float mUnk160C;                                // +0x160C, 0x8024BA7C
-    atn::Vector3 mUnk1610;                         // +0x1610, 0x8024E414
-    int mUnk161C;                                  // +0x161C, 0x8024A770
-    int mUnk1620;                                  // +0x1620, 0x8024A774
-    int mUnk1624;                                  // +0x1624, 0x8024A810
-    int mUnk1628;                                  // +0x1628, 0x8024A7B8
-    int mUnk162C;                                  // +0x162C, 0x8024A7C8
-    int mUnk1630;                                  // +0x1630, 0x8024A7D8
-    int mUnk1634;                                  // +0x1634, 0x8024A7E8
-    int mUnk1638;                                  // +0x1638, 0x8024A7F8
-    int mUnk163C;                                  // +0x163C, 0x8024A808
-    int mUnk1640;                                  // +0x1640, 0x8024A814
-    float mUnk1644;                                // +0x1644, 0x8024A778
-    float mUnk1648;                                // +0x1648, 0x8024A77C
-    int mUnk164C;                                  // +0x164C, 0x8024A818
-    int mUnk1650;                                  // +0x1650, 0x8024D678
-    int mUnk1654;                                  // +0x1654, 0x8024A780
-    int mUnk1658;                                  // +0x1658, 0x8024A784
-    unsigned char mUnk165C[0x4];                   // +0x165C, unknown
-    float mUnk1660;                                // +0x1660, 0x8024A788
-    float mUnk1664;                                // +0x1664, 0x8024A78C
-    float mUnk1668;                                // +0x1668, 0x8024A790
-    float mUnk166C;                                // +0x166C, 0x8024A794
-    int mUnk1670;                                  // +0x1670, 0x8024A81C
-    int mUnk1674;                                  // +0x1674, 0x8024A7B4
-    int mUnk1678;                                  // +0x1678, 0x8024A7C4
-    int mUnk167C;                                  // +0x167C, 0x8024A7D4
-    int mUnk1680;                                  // +0x1680, 0x8024A7E4
-    int mUnk1684;                                  // +0x1684, 0x8024A7F4
-    int mUnk1688;                                  // +0x1688, 0x8024A804
-    int mUnk168C;                                  // +0x168C, 0x8024A7AC
-    int mUnk1690;                                  // +0x1690, 0x8024A7BC
-    int mUnk1694;                                  // +0x1694, 0x8024A7CC
-    int mUnk1698;                                  // +0x1698, 0x8024A7DC
-    int mUnk169C;                                  // +0x169C, 0x8024A7EC
-    int mUnk16A0;                                  // +0x16A0, 0x8024A7FC
-    int mUnk16A4;                                  // +0x16A4, 0x8024A7B0
-    int mUnk16A8;                                  // +0x16A8, 0x8024A7C0
-    int mUnk16AC;                                  // +0x16AC, 0x8024A7D0
-    int mUnk16B0;                                  // +0x16B0, 0x8024A7E0
-    int mUnk16B4;                                  // +0x16B4, 0x8024A7F0
-    int mUnk16B8;                                  // +0x16B8, 0x8024A800
-    int mUnk16BC;                                  // +0x16BC, 0x8024A820
-    float mUnk16C0;                                // +0x16C0, 0x8024A798
-    int mUnk16C4;                                  // +0x16C4, 0x8024A824
-    float mUnk16C8;                                // +0x16C8, 0x8024A79C
-    int mUnk16CC;                                  // +0x16CC, 0x8024A7A0
-    int mUnk16D0;                                  // +0x16D0, 0x8024A7A4
-    int mUnk16D4;                                  // +0x16D4, 0x8024A7A8
-    atn::static_vector<EnemyTask*, 2> mUnk16D8;    // +0x16D8, count and items, 0x8024A828; capacity up to the next known member
-    int mUnk16E4;                                  // +0x16E4, 0x8024A82C
-    atn::MindowsScopePtr mUnk16E8;                 // +0x16E8, destroyed at 0x8024AB68
-    int mUnk16EC;                                  // +0x16EC, 0x8024A834, possibly the folder returned by CreateFolder
+    atn::static_vector<atn::Vector3, 8> mWarpPoint;         // +0x1590, 0x8024A80C; capacity up to the next known member
+    atn::Vector3 mUnk15F4;                                  // +0x15F4, goal of the dash and of the appearance
+    atn::Vector3 mUnk1600;                                  // +0x1600, position when the barrier was set up
+    float mUnk160C;                                         // +0x160C, part of the way from mUnk1600 to mUnk15F4
+    atn::Vector3 mUnk1610;                                  // +0x1610, goal of the first dash after the appearance
+    int mAttackCount;                                       // +0x161C, 0x8024B0F8
+    int mEnableBarrier;                                     // +0x1620, 0x8024B04C
+    int mUnk1624;                                           // +0x1624, hits that the barrier still takes, 0 without a barrier
+    int mBarrierHitCount[6];                                // +0x1628, for each phase; the file has one value for two phases
+    int mUnk1640;                                           // +0x1640, barriers that were broken
+    float mUnk1644;                                         // +0x1644, angle of the pulsing glow in degrees
+    float mUnk1648;                                         // +0x1648, glow of the skin, 0.1 to 1
+    int mUnk164C;                                           // +0x164C, shots of the penetrate laser that are left
+    int mUnk1650;                                           // +0x1650, index in mWarpPoint or -1
+    int mUnk1654;                                           // +0x1654, next action or -1: 1, 6, 7 and 8 as in mActionMode, 11 and 13 dash to a point
+    int mUnk1658;                                           // +0x1658, action after mUnk1654
+    unsigned char mUnk165C[0x4];                            // +0x165C, unknown
+    float mAttackRange;                                     // +0x1660, 0x8024B0D0
+    float mApproachRange;                                   // +0x1664, 0x8024B120
+    float mArrowRange;                                      // +0x1668, 0x8024B148
+    float mDashRange;                                       // +0x166C, 0x8024B170
+    int mUnk1670;                                           // +0x1670, frames without a barrier
+    int mAngryCount[6];                                     // +0x1674, for each phase
+    int mWaitCount[6];                                      // +0x168C, for each phase
+    int mAngryWaitCount[6];                                 // +0x16A4, for each phase
+    int mPiyoBarrierBreak;                                  // +0x16BC, 0x8024B2C8
+    float mPlayerHateRatio;                                 // +0x16C0, 0x8024B2F0
+    int mUnk16C4;                                           // +0x16C4, 1 after the flag mEventEndGlobalFlag was seen
+    float mUnk16C8;                                         // +0x16C8, glow of the weapon, 0 to 1
+    int mEventEndGlobalFlag;                                // +0x16CC, 0x8024B3C4
+    int mBarrierLocalFlag;                                  // +0x16D0, 0x8024B3EC
+    int mBarrierBreakFlag;                                  // +0x16D4, 0x8024B414
+    atn::static_vector<Em003LesserDaemon*, 2> mChildren;    // +0x16D8, 0x8024B460
+    int mIsChild;                                           // +0x16E4, 1 for a child
+    atn::MindowsScopePtr mUnk16E8;                          // +0x16E8, destroyed at 0x8024AB68
+    atn::MindowsFolder* mUnk16EC;                           // +0x16EC, 0x8024A834, only cleared
 };
 
 #endif  // EM003LESSERDAEMON_H

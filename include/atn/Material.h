@@ -15,6 +15,8 @@ public:
 
     unsigned char mUnk00[0x18];  // +0x00, unknown
     GXColor mUnk18;              // +0x18
+    GXColor mUnk1C;              // +0x1C, set together with +0x18 and +0x20 by 0x80094958
+    GXColor mUnk20;              // +0x20
 };
 
 }  // namespace atn

@@ -1103,7 +1103,7 @@ Em002Skelton.cpp:
 	.sdata2     start:0x80883258 end:0x80883268
 
 Em003LesserDaemon.cpp:
-	.text       start:0x8024A650 end:0x80250884
+	.text       start:0x8024A650 end:0x80250A24
 	.rodata     start:0x80743540 end:0x80743AA8
 	.sdata2     start:0x80883268 end:0x80883338
 
