@@ -212,7 +212,7 @@ public:
     virtual float GetMeteorCameraAddScale() const { return (GetConditionEffScale() - 1.0f) * 0.7f; }  // slot 51 0x800EF2B4
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52 0x8017C52C
     virtual float GetKagenuiCameraAddScale() const { return (GetConditionEffScale() - 1.0f) * 0.5f; }  // slot 53 0x800EF270
-    virtual float GetKagenuiTargetRotate(const atn::Vector3& a) const;      // slot 54 0x800EF080
+    virtual float GetKagenuiTargetRotate(const atn::Vector3& a) const { return atn::fn_80011034(a).y; }  // slot 54 0x800EF080
 
     // Name and scope from the RTTI at 0x80190728 (boost::_bi::value<CharaTask::CONTROL_MODE>);
     // the enumerator names are unknown.
@@ -583,6 +583,7 @@ public:
     bool IsUnkG() const { return mType == 2; }                  // 0x8013A158
     CharaTask* GetUnkFC0() const { return mUnkFC0; }            // 0x8013C478
     int GetUnk12A4_80() const { return mUnk12A4_80; }           // 0x8013C3A8
+    int GetUnk12A5_01() const { return mUnk12A5_01; }           // descriptive
     int GetUnk12A7_40() const { return mUnk12A7_40; }           // 0x801479D8
     bool IsUnkE() const;                                        // 0x80160324
 

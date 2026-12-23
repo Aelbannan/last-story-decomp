@@ -15,6 +15,13 @@ inline void sort(T* first, T* last) {
     sort<T*, less<T>&>(first, last, compare);
 }
 
+template <typename TContainer, typename TPointer>
+inline void sort(__wrap_iterator<TContainer, TPointer> first, __wrap_iterator<TContainer, TPointer> last) {
+    less<typename iterator_traits<TPointer>::value_type> compare;
+    sort<__wrap_iterator<TContainer, TPointer>, less<typename iterator_traits<TPointer>::value_type>&>(
+        first, last, compare);
+}
+
 template <typename TIt, typename TPredicate>
 inline TIt adjacent_find(TIt first, TIt last, TPredicate predicate) {
     if (first != last) {

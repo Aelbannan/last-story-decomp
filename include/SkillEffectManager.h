@@ -56,7 +56,12 @@ public:
     void fn_8059D0C4(CharaTask* chara);  // group 20
 
     // Inlined in Em205Ogre; the name is descriptive.
-    SkillEffect* GetEffect(unsigned int index) { return index >= 32 ? 0 : &mEffects[index]; }
+    SkillEffect* GetEffect(unsigned int index) {
+        if (index >= 32) {
+            return 0;
+        }
+        return &mEffects[index];
+    }
 
     void SetUnk2928(int a) { mUnk2928 = a; }  // inlined in 0x8036D2D0
     static SkillEffectManager* GetInstance() { return instance_; }  // 0x80356FFC

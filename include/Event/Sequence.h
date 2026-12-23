@@ -118,9 +118,8 @@ public:
     // Out of line for Actor at 0x8055A404.
     T* Find(int id) {
         for (int i = 0; i < (int)mData.size(); i++) {
-            T* data = &mData[i];
-            if (id == data->GetUnk14()) {
-                return data;
+            if (id == mData[i].GetUnk14()) {
+                return &mData[i];
             }
         }
         return 0;
@@ -130,9 +129,8 @@ public:
 
     const T* Find(int id) const {
         for (int i = 0; i < (int)mData.size(); i++) {
-            const T* data = &mData[i];
-            if (id == data->GetUnk14()) {
-                return data;
+            if (id == mData[i].GetUnk14()) {
+                return &mData[i];
             }
         }
         return 0;

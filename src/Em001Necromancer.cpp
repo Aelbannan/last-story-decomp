@@ -357,9 +357,9 @@ void Em001Necromancer::Draw() {
             mUnk15BC->mData.mVars.SetVariablePos("base_point", screenPosition.y, 1);
             const wchar_t* text = lbl_8087F1E4->GetText(364);
             if (text != 0) {
-                mUnk15BC->mData.mVars.SetVariableString("string0001(1)", text);
-                mUnk15BC->mData.mVars.SetVariableString("string0005(1)", text);
-                mUnk15BC->mData.mVars.SetVariableString("string0006(1)", text);
+                mUnk15BC->GetVars().SetVariableString("string0001(1)", text);
+                mUnk15BC->GetVars().SetVariableString("string0005(1)", text);
+                mUnk15BC->GetVars().SetVariableString("string0006(1)", text);
             }
         }
     }

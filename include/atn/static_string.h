@@ -30,9 +30,9 @@ public:
 
     // Inlined in 0x80444828.
     bool operator==(const static_string& other) const {
-        const C* text = other.mText;
-        size_t length = strlen(mText);
-        return text[length] == 0 && std::equal(mText, mText + length, text);
+        const C* text = other.c_str();
+        size_t length = strlen(c_str());
+        return text[length] == 0 && std::equal(c_str(), c_str() + length, text);
     }
 
     void clear() { mText[0] = 0; }  // name from LastWorld_tools.rso; inlined in 0x8047E5DC and 0x80210ACC

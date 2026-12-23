@@ -1,6 +1,7 @@
 #include "Event/Manager.h"
 
 #include <algorithm>
+#include <boost/bind.hpp>
 #include <cstdio>
 #include <cstring>
 #include <math.h>
@@ -90,7 +91,6 @@ extern const atn::Vector2 lbl_807C7028;  // (0, 0)
 extern Unk8087F008* lbl_8087F008;
 extern LightList* lbl_8087EEF8;
 int fn_8006A204(atn::FadeCapture* fade);
-void fn_800CF680(atn::SoundManager* manager, int category, int frame, int);
 
 void fn_80012774(Event::Actor* actor, int enable);  // the voices of its character
 int fn_805A38F4(const char* name, int, int);
@@ -118,6 +118,13 @@ void fn_80576034(Event::Sequence* sequence, const char* fileName, int);
 namespace atn {
 inline Light* RenderManager::fn_804848C4() const { return mScene->GetLight(0); }
 }  // namespace atn
+
+// Places of the text of ActionMessagePrint; the original name is unknown.
+atn::Vector2 lbl_807C8AB0[3] = {
+    atn::Vector2(0.5f, 0.81f),
+    atn::Vector2(0.5f, 0.5f),
+    atn::Vector2(0.95f, 0.8f),
+};
 
 namespace Event {
 
@@ -279,7 +286,7 @@ Manager::Manager(atn::Task* parent)
     mGradations[1]->SetTaskPause(1);
     mUnk0048 = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_aspect_event.d2a", 0);
     mUnk0048->SetTaskPause(1);
-    mUnk004C = lbl_807C7030;
+    mUnk004C = atn::Vector3(lbl_807C7030);
     mAcceptAnimeScale = 5.0f;
     mAcceptAnimeSpeed = 2.0f;
     mSeek = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_seek.d2a", 0);
@@ -492,7 +499,7 @@ int Manager::IsPrepared(int id) {
     if (sequence == 0) {
         return 1;
     }
-    return sequence->GetState() > 5 || sequence->GetState() == 0;
+    return sequence->GetState() >= 5 || sequence->GetState() == 0;
 }
 
 int Manager::fn_8047F2EC(int id) {
@@ -537,7 +544,8 @@ int Manager::fn_8047F510(int id) {
 
 int Manager::fn_8047F580() {
     if (mUnk2380 > 0) {
-        Sequence* sequence = GetSequence(mUnk2380);
+        const int& id = mUnk2380;
+        Sequence* sequence = GetSequence(id);
         if (sequence != 0) {
             if (mUnk1E78 != 0 || mUnk1F1C != 0) {
                 if (mUnk1F1C & 0x200000) {
@@ -602,7 +610,7 @@ void Manager::fn_8047F730() {
         fade->mActive = 1;
         mUnk1AA0 = 4;
     } else if (mUnk1AA0 == 4) {
-        fade->mStep = (int)(mFrameStep + 0.2f);
+        fade->mStep = (int)(0.2f + mFrameStep);
         if (fn_8006A204(fade)) {
             fade->mStep = 1;
             fade->mActive = 0;
@@ -671,9 +679,18 @@ void Manager::fn_8047F994(int command, int now) {
     }
 }
 
+// Passed to boost::bind; the name is descriptive.
+static void StopSoundHandle(atn::SoundCore& core, int fadeFrames) {
+    core.mHandle.Stop(fadeFrames);
+}
+
 void Manager::fn_8047FAD0() {
     atn::RenderConfig::MotionBlur motionBlur;
     motionBlur.mUnk00 = 1;
+    motionBlur.mUnk04 = 0;
+    motionBlur.mUnk08 = 0;
+    motionBlur.mUnk0C = 1.0f;
+    motionBlur.mUnk10 = 0.0f;
     atn::RenderConfig::instance_->mMotionBlur = motionBlur;
     SetSpeed(mFastForwardSpeed);
     mSkip = 1;
@@ -682,6 +699,7 @@ void Manager::fn_8047FAD0() {
         mMultiAudio.mUnk08.Release();
         mUnk1F34 = 0;
     }
+    atn::SoundManager::instance_->fn_800D0DB0(boost::bind(StopSoundHandle, _1, 10), 2);
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->fn_803EB4A8(1, 0);
     }
@@ -714,11 +732,11 @@ void Manager::fn_8047FCC0() {
                     break;
                 }
                 Cut* cut = sequence->fn_80541214();
-                fn_800CF680(atn::SoundManager::instance_, 3, 10, cut->mUnk10 == 3);
+                atn::SoundManager::instance_->StopCategory(3, 10, cut->mUnk10 == 3);
             }
         } else if (command == 1) {
             if (mSkip != 0) {
-                RestoreMotionBlur();
+                atn::RenderConfig::instance_->mMotionBlur = mUnk1AB0.mMotionBlur;
                 SetSpeed(1.0f);
                 mSkip = 0;
                 Sequence* sequence = mSequence;
@@ -972,7 +990,7 @@ void Manager::fn_804814F8() {
     Cut* cut = sequence != 0 ? sequence->fn_80541214() : 0;
     if (cut != 0 && sequence->GetState() == 10) {
         if (cut->mUnk14 != 0 && mUnk1A7C->IsFreezeTask()) {
-            if (mUnk1A7C->IsFreezeTask()) {
+            if (mUnk1A7C->IsFreezeTask() != 0) {
                 mUnk1A7C->SetTimer(1.0f);
                 mUnk1A7C->SetTimerStep(1.0f);
                 mUnk1A7C->MeltTask();
@@ -1025,10 +1043,10 @@ void Manager::fn_804816F4() {
         mUnk1A80->SetTimerStep(1.0f);
         mUnk1A80->MeltTask();
         atn::RenderConfig::Unk374 param;
-        param.mEnabled = 1;
         param.mUnk04 = atn::RenderConfig::instance_->mUnk374.mUnk04;
-        param.mColor.Set(0.7f, 0.9f, 0.95f, 1.0f);
+        param.mEnabled = 1;
         param.mAngle = 0.0f;
+        param.mColor.Set(0.7f, 0.9f, 0.95f, 1.0f);
         param.mScale = -2.0f;
         param.mZoom = 0.05f;
         atn::RenderConfig::instance_->SetUnk374(param);
@@ -1088,6 +1106,7 @@ void Manager::fn_80481A20() {
         param.mZoom = atn::Lerp(0.05f, -0.6f, MIN(MAX(time / 20.0f, 0.0f), 1.0f));
         if (time >= 20.0f) {
             mUnk1A88 = 0;
+            param.mEnabled = 0;
         }
         atn::RenderConfig::instance_->SetUnk374(param);
     }
@@ -1272,22 +1291,23 @@ void Manager::fn_80483714(int changeBgm, int keep) {
 }
 
 void Manager::fn_80483E94(int changeBgm) {
-    if (mUnk1AB0.mUnk000 != 0) {
-        if (changeBgm != 0 && mUnk1AB0.mUnk2B4 != -1 && GameBgm::instance_ != 0) {
-            GameBgm::instance_->ChangeBgm(mUnk1AB0.mUnk2B4, mUnk1AB0.mUnk2B8, 60, 1, 0);
-        }
-        if (atn::SoundManager::instance_ != 0) {
-            fn_800CF680(atn::SoundManager::instance_, 3, 60, 0);
-        }
-        if (EnvSeManager::instance_ != 0) {
-            fn_80360780(EnvSeManager::instance_, 1, 4, 60);
-            fn_803606CC(EnvSeManager::instance_, 1, 4, 60);
-        }
-        if (ColliAttrManager::instance_ != 0 && ColliAttrManager::instance_->mEnableSe == 0) {
-            ColliAttrManager::instance_->mEnableSe = 1;
-        }
-        mUnk1AB0.mUnk000 = 0;
+    if (mUnk1AB0.mUnk000 == 0) {
+        return;
     }
+    if (changeBgm != 0 && mUnk1AB0.mUnk2B4 != -1 && GameBgm::instance_ != 0) {
+        GameBgm::instance_->ChangeBgm(mUnk1AB0.mUnk2B4, mUnk1AB0.mUnk2B8, 60, 1, 0);
+    }
+    if (atn::SoundManager::instance_ != 0) {
+        atn::SoundManager::instance_->StopCategory(3, 60, 0);
+    }
+    if (EnvSeManager::instance_ != 0) {
+        fn_80360780(EnvSeManager::instance_, 1, 4, 60);
+        fn_803606CC(EnvSeManager::instance_, 1, 4, 60);
+    }
+    if (ColliAttrManager::instance_ != 0 && ColliAttrManager::instance_->mEnableSe == 0) {
+        ColliAttrManager::instance_->mEnableSe = 1;
+    }
+    mUnk1AB0.mUnk000 = 0;
 }
 
 atn::RenderConfig::ColorMatrix* Manager::fn_80483F70() {
@@ -1338,7 +1358,8 @@ void Manager::fn_80484A78(unsigned int argb) {
 
 void Manager::fn_80484BF4() {
     atn::RenderManager::instance_->fn_800C16B4()->SetUnk074(&mUnk1EB8);
-    atn::RenderManager::instance_->fn_800C16B4()->mUnk0C8 = -1;
+    atn::Scene* scene = atn::RenderManager::instance_->fn_800C16B4();
+    scene->mUnk0C8 = -1;
     MapManager::instance_->fn_80491528(fn_80482B24, &mUnk1EB8);
 }
 
@@ -1959,17 +1980,17 @@ void Manager::CreateVoiceList(const Sequence* sequence) {
                         for (int k = 0; k < channel->GetActionCount(); k++) {
                             Action* action = channel->GetAction(k);
                             const StringData* name = sequence->mSounds.Find(action->GetParamInt(0));
-                            if (name == 0 || name->GetName().size() == 0) {
+                            if (name == 0 || name->GetName().empty()) {
                                 continue;
                             }
                             if (atn::AudioDevice::GetInstance() != 0 &&
                                 !atn::AudioDevice::GetInstance()->HasSound(name->GetName().c_str())) {
                                 continue;
                             }
-                            if (mVoiceActions.size() != 0 && sequence->mUnk190 == 3609) {
+                            if (!mVoiceActions.empty() && sequence->mUnk190 == 3609) {
                                 const StringData* last = sequence->mSounds.Find(
                                     mVoiceActions.back().mAction->GetParamInt(0));
-                                if (last->GetName() == name->GetName().c_str()) {
+                                if (name->GetName() == last->GetName()) {
                                     continue;
                                 }
                             }
@@ -2015,7 +2036,8 @@ void Manager::fn_80489A50(Action* action, int now) {
         }
     } else {
         for (unsigned int i = 0; i < mVoiceActions.size(); i++) {
-            if (action == mVoiceActions[i].mAction) {
+            VoiceAction& voice = mVoiceActions[i];
+            if (action == voice.mAction) {
                 if (now == 0) {
                     mUnk2378 = i;
                 }
@@ -2043,9 +2065,10 @@ void Manager::fn_80489A50(Action* action, int now) {
 
 void Manager::fn_80489C98() {
     mUnk2390 = 1;
+    Cut* cut;
     Sequence* sequence = mSequence;
     if (sequence != 0) {
-        Cut* cut = sequence->fn_80541214();
+        cut = sequence->fn_80541214();
         if (cut != 0) {
             sequence->fn_80541538(sequence->GetCutIndex(cut), cut->mUnk2C);
         }
@@ -2488,8 +2511,7 @@ void Manager::fn_8048F9B0(const Cut* cut) {
         }
         case 2: {
             Camera* camera = Manager::GetInstance()->fn_80484074();
-            unsigned int argb = (fn_804848D0().GetColor() * mAutoLightFix.mRatio).ToArgb();
-            fn_804862C4(camera->GetDirection(), argb);
+            fn_804862C4(camera->GetDirection(), (fn_804848D0().GetColor() * mAutoLightFix.mRatio).ToArgb());
             break;
         }
         }

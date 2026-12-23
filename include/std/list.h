@@ -40,7 +40,10 @@ public:
         NodeBase* mNode;
     };
 
-    __list_imp() : mSize(0) { mEnd.second().mPrev = mEnd.second().mNext = &mEnd.second(); }
+    __list_imp() : mSize(0) {
+        NodeBase& end = mEnd.second();
+        end.mPrev = end.mNext = &end;
+    }
     ~__list_imp() { clear(); }
 
     iterator begin() { return iterator(mEnd.second().mNext); }

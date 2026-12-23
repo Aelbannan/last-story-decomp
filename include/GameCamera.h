@@ -444,6 +444,7 @@ public:
     int mDrawDebugInfo;                // +0x7F0, menu
     int mUnk7F4;                       // +0x7F4
     float mUnk7F8;                     // +0x7F8, not set by the constructor
+    int GetPrevMode() const { return mPrevMode; }
     int mMode;                         // +0x7FC, set by 0x80389838
     int mPrevMode;                     // +0x800
     int mUnk804;                       // +0x804

@@ -630,6 +630,7 @@ public:
         return 0;
     }
 
+    int GetMode540() const { return mMode540; }  // inlined in BattleTask, the name is descriptive
     // Index of a character in mEntries, -1 if it is not there.
     int GetEntryIndex(const CharaTask* chara) {
         for (int i = 0; i < (int)mEntries.size(); i++) {

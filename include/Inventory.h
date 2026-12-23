@@ -121,12 +121,12 @@ public:
     int fn_80444C48() const;                       // 0x80444C48: cell of an unknown item
     atn::Vector4 fn_80444C50(int cell) const;      // 0x80444C50: texture coordinates of the cell
     // Inlined in 0x804439FC. The names are descriptive.
-    unsigned int GetItemFlag(int id) const {
+    unsigned int GetItemFlags(int id) const {
         int index = fn_8021150C(id);
         if (index < 0 || ITEM_MAX <= index) {
             return 0;
         }
-        return mItems[index].mFlags & 1;
+        return mItems[index].mFlags;
     }
     // Inlined in 0x804439FC, almost the same as 0x8044D404.
     void AddLostItem(int id) {

@@ -218,8 +218,7 @@ extern "C" void fn_80551198(Event::Action* action, float rest) {
                 actor->fn_80551E2C(rotation);
             }
         }
-        atn::Matrix3x4 local;
-        local.SetIdentity();
+        atn::Matrix3x4 local = atn::Matrix3x4::fn_80551E54();
         if (matrix != 0 && (actor->fn_80551E90() == 7 || actor->fn_80551E90() == 1)) {
             atn::Matrix3x4 nodeRotation(*matrix);
             nodeRotation.fn_8010F668();
@@ -324,8 +323,7 @@ extern "C" void fn_80551198(Event::Action* action, float rest) {
             }
             actor->fn_80551E2C(rotation);
         }
-        atn::Matrix3x4 local;
-        local.SetIdentity();
+        atn::Matrix3x4 local = atn::Matrix3x4::fn_80551E54();
         if (matrix != 0) {
             local = atn::EulerMatrixYXZ(rotation);
         }
@@ -1161,11 +1159,11 @@ void ActionActorSetting::fn_80557F88(Actor* actor, int hair, int earring, int wa
     } else if (name.compare("pc107") == 0) {
         player = 6;
     }
+    atn::static_vector<atn::PBoneInterface*, 8>& bones = chara->mModel.mPBones;
     int isHair = 0;
     int isEarring = 0;
     int isWaistcloth = 0;
     int isBust = 0;
-    atn::static_vector<atn::PBoneInterface*, 8>& bones = chara->mModel.mPBones;
     for (int i = 0; i < bones.size(); i++) {
         const char* boneName = bones[i]->GetName();
         if (hair) {

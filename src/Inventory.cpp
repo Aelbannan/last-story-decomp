@@ -98,9 +98,10 @@ Inventory::Inventory()
     mUnk601C.clear();
     mUnk6014 = 0;
     mUnk6018 = 0;
-    for (int i = 0; i < 19; i++) {
+    for (int i = 0; i < 18; i++) {
         mUnk64A0[i] = i;
     }
+    mUnk64A0[18] = 18;
     for (int i = 0; i < ITEM_MAX; i++) {
         const db::Item* item = db::GetItemByIndex(i);
         if (item != 0) {
@@ -779,8 +780,8 @@ static inline void AddItemCandidate(Inventory::CandidateList& list, int id, shor
 }
 
 static inline void AddItemCandidate(Inventory::CandidateList& list, const db::Item* item) {
-    int id = item->mId;
     short num = 1;
+    int id = item->mId;
     if (item->mUnkC3 > 0) {
         num = item->mUnkC3;
     }
@@ -942,7 +943,8 @@ int Inventory::fn_80445F44(CandidateList& list, int id, int num, int a) {
             break;
         default:
             if (db::GetItem(id) != 0) {
-                AddItemCandidate(list, id, num);
+                short itemNum = num;
+                AddItemCandidate(list, id, itemNum);
             } else {
                 return 0;
             }
@@ -1072,7 +1074,7 @@ int Inventory::fn_80448F9C(int id) const {
     int rate = 100;
     if (db::IsWeaponItemId(id)) {
         const ArmsParam* weapon = db::GetWeaponByItemId(id);
-        if (GetItemFlag(id) == 1) {
+        if ((GetItemFlags(id) & 1) == 1) {
             rate = sWeaponRateFlag1[weapon->mUnk118];
         } else {
             rate = sWeaponRate[weapon->mUnk118];
@@ -1219,8 +1221,9 @@ void Inventory::fn_80449ABC(const CharaTask* attacker, int level) {
 
     int first = mUnk6014;
     int second = mUnk6018;
+    unsigned int i = 0;
     if (!members.empty()) {
-        for (unsigned int i = 0; i < members.size(); i++) {
+        for (; i < members.size(); i++) {
             members[i].mUnk80 = first;
             members[i].mUnk84 = second;
             if (Config::instance_->mPlayer.mExpKillBounus != 0 && members[i].mPlayer == attacker) {

@@ -214,7 +214,7 @@ public:
     Camera* fn_80484074() { return &mCameras[mActiveCamera]; }  // 0x80484074
     void fn_80484088(atn::RenderConfig::ColorMatrix& param, float rate);  // 0x80484088: mixes it into all areas
     void fn_804846FC(const atn::Vector3& direction, unsigned int argb);  // 0x804846FC: sets the first light
-    static atn::Light fn_804848D0();          // 0x804848D0: light at the target of the camera
+    atn::Light fn_804848D0();                 // 0x804848D0: light at the target of the camera
     void fn_80484A78(unsigned int argb);      // 0x80484A78: sets the ambient light of all areas
     void fn_80484BF4();                       // 0x80484BF4: gives mUnk1EB8 to all scenes
     void fn_80484D40(atn::Vector2 position, atn::Vector2 speed, float rate);  // 0x80484D40

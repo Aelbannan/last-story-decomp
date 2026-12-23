@@ -67,6 +67,12 @@ public:
         m[2][3] = z;
     }
 
+    // 0x80551E54; the name is descriptive.
+    static Matrix3x4 fn_80551E54() {
+        Matrix3x4 matrix;
+        matrix.SetIdentity();
+        return matrix;
+    }
     void SetIdentity() {
         m[2][3] = 0.0f;
         m[2][1] = 0.0f;

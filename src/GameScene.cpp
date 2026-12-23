@@ -2504,7 +2504,7 @@ int GameScene::fn_803CC900() {
     return result;
 }
 
-bool GameScene::fn_803CCA34() {
+bool GameScene::fn_803CCA34(const CharaTask* chara) {
     if (mEventScript != 0) {
         return mEventScript->fn_803AC708();
     }

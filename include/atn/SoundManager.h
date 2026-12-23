@@ -127,12 +127,14 @@ private:
     void SetScopeLpf(int scope, float lpf);
     void SetScopeFxSend(int scope, float fxSend);
 
+public:
     // Call the function for each sound with these parameters; -1 stands for all.
     void fn_800D0DB0(Function function, int player);                            // 0x800D0DB0
     void fn_800D0F34(Function function, int category);                          // 0x800D0F34
     void fn_800D10B8(Function function, int scope);                             // 0x800D10B8
     void fn_800D123C(Function function, int player, int category, int scope);   // 0x800D123C
 
+private:
     void fn_800D1430();  // 0x800D1430: adds the folder "Sound" to the debug menu
 
 public:
