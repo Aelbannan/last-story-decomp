@@ -238,6 +238,12 @@ public:
     void fn_803766E4();                   // deletes the tutorial popup and empties its queue
 
     static StageSelectData stageSelectData_;  // 0x807C8458
+    // Inline; large functions call the weak copies at 0x80121F00 and 0x8013C504. The names are descriptive.
+    static GameTask* GetInstance() { return instance_; }
+    GameScene* GetScene() { return mUnk10D8; }
+
+    void fn_80370B78(int color, int a, int b, float c);  // starts a fade
+
     static GameTask* instance_;               // 0x8087F430
 
     virtual ~GameTask();         // 0x80366454

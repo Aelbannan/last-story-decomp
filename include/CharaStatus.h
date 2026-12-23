@@ -102,6 +102,9 @@ public:
     CharaStatusBase();
     virtual ~CharaStatusBase();
 
+    // Weak function in the game, name unknown: is condition 4 set.
+    bool fn_8029597C() const { return (mUnk0C >> 2) & 1; }  // 0x8029597C
+
     float mHP;                 // +0x04, debug label "HP"
     float mUnk08;              // +0x08
     unsigned int mUnk0C;       // +0x0C, condition flags
@@ -135,6 +138,9 @@ public:
     void SetCondition(unsigned int condition, int time);  // 0x8013310C
     void ClearCondition(unsigned int condition);          // 0x8013322C
     // Names unknown; the argument types are those of the callers.
+    void fn_8012F034(float rate);
+    void fn_80133130(unsigned int condition, int time, int a);
+    void fn_80133B30(int levelOffset);
     void fn_8012DF7C(int a, int b, const db::Skill* skill);
     void fn_8012F440(unsigned int condition, int a, int b, int c, int d, int e, int f);
     db::wp::SP* fn_80133EE8(int id);  // element of mUnk304 with this id or null

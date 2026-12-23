@@ -69,6 +69,14 @@ struct _NPString {
         _M_construct(0, 0, str, str + len, &copied);
     }
 
+    // Inlined at 0x80293A80.
+    _NPString& operator=(const char* str) {
+        int oldLength = length();
+        unsigned char copied = 0;
+        _M_construct(0, oldLength, str, str + strlen(str), &copied);
+        return *this;
+    }
+
     const char* c_str() const {
         return (mHeap.flags >> 31) == 0 ? mInline.buffer : mHeap.data;
     }

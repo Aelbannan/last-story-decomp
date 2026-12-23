@@ -37,7 +37,8 @@ public:
     // unknown type. The name of the function is descriptive.
     static int GetMapGroupName(char* name, int type, int id);  // 0x8049D5DC
 
-private:
+    void fn_804A04AC(int level, int a, int b, int c);
+
     int mType;                                       // +0x048: 0 wd, 1 tw, 2 dg, 3 and 4 mp
     int mId;                                         // +0x04C
     int mSubId;                                      // +0x050

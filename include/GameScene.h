@@ -25,11 +25,18 @@ public:
         unsigned char mUnk18[0x10];  // +0x18, unknown
     };
 
+    // Element that 0x803C1560 searches, sizeof 0x30. The type name is unknown.
+    struct Unk98 {
+        int mUnk00;                  // +0x00
+        atn::Vector3 mPosition;      // +0x04
+        int mUnk10;                  // +0x10
+        unsigned char mUnk14[0x1C];  // +0x14, unknown
+    };
+
     // Reached only through a pointer or stored in a list; real types unknown.
     struct Unk80;
     struct Unk88;
     struct Unk90;
-    struct Unk98;
     struct UnkA0;
     struct UnkAC;
     struct UnkB4;

@@ -2,6 +2,7 @@
 #ifndef STD_VECTOR_H
 #define STD_VECTOR_H
 
+#include <algorithm>
 #include <memory>
 
 namespace std {
@@ -73,6 +74,15 @@ struct __vec_storage<4> {
     typedef unsigned long type;
 };
 
+template <typename T, bool IsPod>
+struct __vec_storage_of {
+    typedef T type;
+};
+template <typename T>
+struct __vec_storage_of<T, true> {
+    typedef typename __vec_storage<sizeof(T)>::type type;
+};
+
 template <typename T, typename Allocator, bool IsPod>
 class __vec_constructor : public __vec_deleter<T, Allocator> {
 public:
@@ -92,6 +102,47 @@ public:
     ~__vec_constructor() {}
 };
 
+// Descriptive name. Static, because its string is in the string pool of the file that uses it (0x80745A79), while the
+// strings of the templates are in .data.
+static inline void __vector_error(const char* message) {
+    fprintf(stderr, message);
+    abort();
+}
+static inline void __vector_length_error() { __vector_error("vector length error"); }
+
+// Storage that a full vector grows into, sizeof 0x14 (inlined in 0x8029795C and 0x8029B704). The names follow the
+// standard library.
+template <typename T, typename Allocator>
+class __split_buffer {
+public:
+    __split_buffer(unsigned int& capacity) : mData(0), mSize(0), mCapacity(0), mAllocator(&capacity), mBegin(0) {}
+    ~__split_buffer() {
+        if (mData != 0) {
+            mSize = 0;
+            ::operator delete(mData);
+        }
+    }
+
+    static unsigned int max_size() { return (unsigned int)-1 / sizeof(T); }
+
+    void reserve(unsigned int capacity);
+
+    T* mData;
+    unsigned int mSize;
+    unsigned int mCapacity;
+    unsigned int* mAllocator;  // +0x0C
+    unsigned int mBegin;       // +0x10
+};
+
+template <typename T, typename Allocator>
+inline void __split_buffer<T, Allocator>::reserve(unsigned int capacity) {
+    if (capacity > max_size()) {
+        __vector_length_error();
+    }
+    mData = Allocator().allocate(capacity);
+    mCapacity = capacity;
+}
+
 template <typename T, typename Allocator = allocator<T> >
 class vector : private __vec_constructor<T, Allocator, __vec_is_scalar<T>::value> {
 public:
@@ -100,9 +151,65 @@ public:
 
     unsigned int size() const { return this->mSize; }
     T& operator[](unsigned int index) { return ((T*)this->mData)[index]; }
-    void push_back(const T& value);  // not written: grows by a split buffer, for example 0x8000DE44 and 0x8000E18C
+    unsigned int capacity() const { return this->mCapacity; }
+    bool empty() const { return this->mSize == 0; }
+    void push_back(const T& value);  // 0x8000DE44, 0x8000E18C, 0x800DB3EC (float), 0x80244CCC (pointer)
     void clear() { __vec_constructor<T, Allocator, __vec_is_scalar<T>::value>::clear(); }
+
+private:
+    static unsigned int max_size() { return (unsigned int)-1 / sizeof(T); }
+
+    // New capacity for count more elements.
+    unsigned int grow_by(const unsigned int count) const;
 };
+
+template <typename T, typename Allocator>
+inline unsigned int vector<T, Allocator>::grow_by(const unsigned int count) const {
+    unsigned int capacity = this->capacity();
+    if (count > max_size() - capacity) {
+        __vector_length_error();
+    }
+    if (capacity < max_size() / 3) {
+        return capacity + max((capacity + 1) * 3 / 5, count);
+    }
+    if (capacity < max_size() / 3 * 2) {
+        return capacity + max((capacity + 1) / 2, count);
+    }
+    return max_size();
+}
+
+template <typename T, typename Allocator>
+inline void vector<T, Allocator>::push_back(const T& value) {
+    if (this->mSize < capacity()) {
+        new ((T*)this->mData + this->mSize) T(value);
+        ++this->mSize;
+    } else {
+        grow_by(1);
+        __split_buffer<T, Allocator> buffer(this->mCapacity);
+        buffer.reserve(grow_by(this->mSize + 1 - capacity()));
+        buffer.mBegin = this->mSize;
+        new (buffer.mData + buffer.mBegin + buffer.mSize) T(value);
+        ++buffer.mSize;
+        T* first = (T*)this->mData;
+        T* last = first + this->mSize;
+        T* to = buffer.mData + buffer.mBegin;
+        while (first < last) {
+            --to;
+            --last;
+            new (to) T(*last);
+            --buffer.mBegin;
+            ++buffer.mSize;
+        }
+        unsigned int capacity = this->mCapacity;
+        T* data = (T*)this->mData;
+        this->mCapacity = buffer.mCapacity;
+        buffer.mCapacity = capacity;
+        this->mData = (typename __vec_storage_of<T, __vec_is_scalar<T>::value>::type*)buffer.mData;
+        buffer.mData = data;
+        this->mSize = buffer.mSize;
+        buffer.mSize = 0;
+    }
+}
 
 }  // namespace std
 

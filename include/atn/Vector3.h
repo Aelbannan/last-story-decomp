@@ -51,6 +51,13 @@ public:
         return *this;
     }
 
+    Vector3& operator-=(const Vector3& other) {
+        x -= other.x;
+        y -= other.y;
+        z -= other.z;
+        return *this;
+    }
+
     Vector3 operator+(const Vector3& other) const { return Vector3(x + other.x, y + other.y, z + other.z); }
     Vector3 operator-(const Vector3& other) const { return Vector3(x - other.x, y - other.y, z - other.z); }
     Vector3 operator*(float scale) const { return Vector3(x * scale, y * scale, z * scale); }
@@ -67,9 +74,13 @@ public:
 
     float GetSquareLength() const { return PSVECSquareMag((const Vec*)this); }
 
-    // Out of line in the game; the names are unknown.
-    float fn_8000D3A4() const;  // 0x8000D3A4: length (PSVECMag)
-    void fn_800F7FF0();         // 0x800F7FF0: normalizes in place (PSVECNormalize)
+    // Weak functions in the game: small functions inline them, large ones call them. The names are unknown.
+    // The bodies are in atn/MatrixUtil.h.
+    float fn_8000D3A4() const;                      // 0x8000D3A4: length
+    void fn_800F7FF0();                             // 0x800F7FF0: normalizes in place
+    float fn_801A03E8(const Vector3& other) const;  // 0x801A03E8: dot product
+
+    // Out of line in the game; the name is unknown.
     void fn_80011410(const Matrix3x4& matrix);  // 0x80011410: transforms in place as a point (PSMTXMultVec)
 
     float x;  // +0x00

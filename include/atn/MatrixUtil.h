@@ -16,6 +16,18 @@ extern "C" void PSMTX44MultVec(const Mtx44 mtx, const Vec* src, Vec* dst);
 // Math helpers that the game inlines everywhere. None of the names is recovered.
 namespace atn {
 
+inline float Vector3::fn_8000D3A4() const {
+    return PSVECMag((const Vec*)this);
+}
+
+inline void Vector3::fn_800F7FF0() {
+    PSVECNormalize((const Vec*)this, (Vec*)this);
+}
+
+inline float Vector3::fn_801A03E8(const Vector3& other) const {
+    return PSVECDotProduct((const Vec*)this, (const Vec*)&other);
+}
+
 inline Matrix3x4 RotMatrix(char axis, float angle) {
     Matrix3x4 result;
     PSMTXRotRad(result.m, axis, angle);

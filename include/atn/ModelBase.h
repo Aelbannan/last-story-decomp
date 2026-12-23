@@ -98,6 +98,7 @@ public:
     void LoadRequest(const char* name, const char* arg1);  // 0x8008AD4C
     int IsLoading();                                        // 0x8008B140
     int GetNodeNoByName(const char* name, int lodNo) const;  // 0x80092814, -1 if there is none
+    void fn_8009373C(const char* materialName, int visible);  // 0x8009373C
     // Material whose name has this CRC in mMaterialSet, null if there is none. The name is unknown.
     Material* fn_80092954(const char* name) const;     // 0x80092954
     // The same by CRC.

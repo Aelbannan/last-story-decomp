@@ -3,6 +3,8 @@
 #define EM203GREATERDAEMONRED_H
 
 #include "EnemyTask.h"
+#include "GameTask.h"
+#include "atn/Color.h"
 #include "atn/EfpFile.h"
 #include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
@@ -14,17 +16,19 @@ struct NpcSetPoint;
 }
 
 // sizeof 0x16D0 (operator new before 0x805A59E8). Constructor 0x80293738, destructor 0x80293BC8, vtable 0x80785978.
-// A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em203GreaterDaemonRed : public EnemyTask {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk1540;
-    struct Unk1564;
-    struct Unk1570;
-    struct Unk15A8;
-    struct Unk15D4;
-    struct Unk1610;
-    struct Unk161C;
+    // One thunderbolt, sizeof 0x10.
+    struct ThunderBolt {
+        atn::Vector3 mPosition;  // +0x00
+        int mTime;               // +0x0C, value of mUnk15E0 at the start
+    };
+
+    // One hit of the breath on the ground, sizeof 0x10.
+    struct BreathHit {
+        int mTime;               // +0x00, value of mUnk1580 that shakes the camera
+        atn::Vector3 mPosition;  // +0x04
+    };
 
     Em203GreaterDaemonRed(atn::Task* parent, const gs::NpcSetPoint* point);
 
@@ -42,7 +46,7 @@ public:
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x8029A580
     virtual float GetSpecialAttackLimit();                // slot 26 0x8029CA7C
     virtual float GetConditionEffScale() const;           // slot 34 0x8029CA74
-    virtual atn::Vector3 vfunc48();                       // slot 48 0x8029CA84
+    virtual atn::Vector3 vfunc48() { return mModel.GetNodeMatrix("neck")->GetTranslation(); }  // slot 48 0x8029CA84
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const;  // slot 49 0x8029C728
     virtual atn::Vector3 GetMeteorCameraTargetOffset(float a) const;  // slot 50 0x8029C8CC
     virtual float GetMeteorCameraAddScale() const;        // slot 51 0x8029CA6C
@@ -53,98 +57,129 @@ public:
     virtual void vfunc57();                               // slot 57 0x80299EF8
     virtual void vfunc60();                               // slot 60 0x802959EC, new
 
-    CharaTask* mUnk14B0;             // +0x14B0, 0x80293784
-    int mUnk14B4;                    // +0x14B4, 0x80293790
-    int mUnk14B8;                    // +0x14B8, 0x80293794
+    // Methods, by address. Real names are not known.
+    void fn_802953C8();                    // turns to the target, 3 degrees per frame
+    void fn_80296268();                    // chooses the next action in the air
+    void fn_80296B8C(int force);           // chooses the next action on the ground
+    void fn_80296DB8();                    // mode 6 and 7: flies to mUnk1540
+    void fn_80297114();                    // mode 8: flare
+    void fn_80297474();                    // mode 9: laser
+    void fn_8029795C();                    // mode 10: thunderbolts
+    void fn_80298580();                    // mode 11: tackle
+    void fn_80298850();                    // mode 14: claw
+    void fn_80298B10();                    // mode 15: turn on the ground
+    void fn_80298E98();                    // mode 16: breath
+    void fn_80299134();                    // mode 13: takes off
+    void fn_802992F8();                    // mode 17
+    void fn_802995D4();                    // mode 19: damage on the ground
+    void fn_802997B8();                    // mode 20: damage in the air
+    void fn_80299A7C();                    // mode 21: turn before the thunderbolts
+    void fn_8029A0A8();                    // mode 23: special attack of a player
+    void fn_8029A674(int type);            // starts mode 6 or 7
+    void fn_8029A788();                    // starts the tackle
+    void fn_8029A928();                    // starts the claw
+    void fn_8029AC1C();                    // starts the turn on the ground
+    void fn_8029AF6C();                    // starts the breath
+    void fn_8029B24C();                    // starts the turn before the thunderbolts
+    void fn_8029B59C();                    // starts the death
+    int fn_8029B704();                     // moves the breath on, 1 at the end
+    void fn_8029BE7C();                    // shoots one laser at every player
+    int fn_8029C564(int arg0);             // finds the hover point nearest to the enemy
+
+    // Inlined at every use, names descriptive.
+    void ResetAction();
+    void StartWait();
+    void StartGroundWait();
+    void StartTakeOff();
+    void StartThunderBolt(int motionNo);
+    bool IsChargeEnd();
+    float GetTargetAngle() const;
+    int SelectFarPoint();
+    void MoveHeight();
+
+    CharaTask* mUnk14B0;             // +0x14B0, target
+    int mUnk14B4;                    // +0x14B4, step of the action
+    int mUnk14B8;                    // +0x14B8, frames of the step
     int mUnk14BC;                    // +0x14BC, 0x80293798
-    int mUnk14C0;                    // +0x14C0, 0x8029379C
-    int mUnk14C4;                    // +0x14C4, 0x802937A0
-    int mUnk14C8;                    // +0x14C8, 0x802937A4
-    int mUnk14CC;                    // +0x14CC, 0x802937A8
-    int mUnk14D0;                    // +0x14D0, 0x802937AC
-    const db::Skill* mUnk14D4;       // +0x14D4, 0x80293B38
-    const db::Skill* mUnk14D8;       // +0x14D8, 0x80293B54
-    const db::Skill* mUnk14DC;       // +0x14DC, 0x80293B40
-    const db::Skill* mUnk14E0;       // +0x14E0, 0x80293B58
-    const db::Skill* mUnk14E4;       // +0x14E4, 0x80293B44
-    const db::Skill* mUnk14E8;       // +0x14E8, 0x80293B5C
-    const db::Skill* mUnk14EC;       // +0x14EC, 0x80293B48
-    const db::Skill* mUnk14F0;       // +0x14F0, 0x80293B60
-    const db::Skill* mUnk14F4;       // +0x14F4, 0x80293B4C
-    const db::Skill* mUnk14F8;       // +0x14F8, 0x80293B64
-    const db::Skill* mUnk14FC;       // +0x14FC, 0x80293B50
-    const db::Skill* mUnk1500;       // +0x1500, 0x80293B68
-    std::vector<int> mUnk1504[2];    // +0x1504, array built at 0x802937B0, 4-byte elements
-    int mUnk151C;                    // +0x151C, 0x802937BC
-    int mUnk1520;                    // +0x1520, 0x802937C0
-    int mUnk1524;                    // +0x1524, 0x802937C4
-    int mUnk1528;                    // +0x1528, 0x80296FE4
-    float mUnk152C;                  // +0x152C, 0x802937C8
-    atn::Vector3 mUnk1530;           // +0x1530, 0x80294D9C
-    int mUnk153C;                    // +0x153C, 0x802937CC
-    Unk1540* mUnk1540;               // +0x1540, 0x802937D0
-    float mUnk1544;                  // +0x1544, 0x8029A9F8
-    float mUnk1548;                  // +0x1548, 0x80298E40
-    atn::Vector3 mUnk154C;           // +0x154C, 0x8029A768
-    atn::Vector3 mUnk1558;           // +0x1558, 0x80294730
-    std::vector<Unk1564*> mUnk1564;  // +0x1564, destroyed at 0x80293DD8
-    std::vector<Unk1570> mUnk1570;   // +0x1570, destroyed at 0x80293DA8, element type unknown
+    int mUnk14C0;                    // +0x14C0, 0 or 1, argument of 0x8029A674
+    int mUnk14C4;                    // +0x14C4, next action in the air, 0 to 6
+    int mUnk14C8;                    // +0x14C8, 1 after the level went down, index of the skills
+    int mLevelOfsBefore;             // +0x14CC, names in this block are the labels of the file read by Query
+    int mLevelOfsAfter;              // +0x14D0
+    const db::Skill* mLaserID[2];         // +0x14D4
+    const db::Skill* mTackleID[2];        // +0x14DC
+    const db::Skill* mClawID[2];          // +0x14E4
+    const db::Skill* mBreathID[2];        // +0x14EC
+    const db::Skill* mFlareID[2];         // +0x14F4
+    const db::Skill* mThunderBoltID[2];   // +0x14FC
+    std::vector<int> mSkillList[2];  // +0x1504, "FlySkill" and "GroundSkill"
+    int mUnk151C;                    // +0x151C, index in mSkillList
+    int mUnk1520;                    // +0x1520, counted down every frame
+    int mUnk1524;                    // +0x1524, the camera looks at the enemy
+    int mUnk1528;                    // +0x1528, id of the hover point reached last
+    float mUnk152C;                  // +0x152C, 0 to 1 on the way to the hover point
+    atn::Vector3 mUnk1530;           // +0x1530, distance to move
+    const GameScene::Unk98* mUnk153C;  // +0x153C, hover point nearest to the enemy
+    const GameScene::Unk98* mUnk1540;  // +0x1540, hover point to fly to
+    float mUnk1544;                  // +0x1544, rotation at the start of a turn
+    float mUnk1548;                  // +0x1548, rotation at the end of a turn
+    atn::Vector3 mUnk154C;           // +0x154C, position at the start of a flight
+    atn::Vector3 mCenterPoint;       // +0x1558
+    std::vector<const GameScene::Point*> mHighInsideHoverPoint;  // +0x1564
+    std::vector<int> mHoverDirection;  // +0x1570
     int mUnk157C;                    // +0x157C, 0x802937F8
-    int mUnk1580;                    // +0x1580, 0x802937FC
-    int mUnk1584;                    // +0x1584, 0x80293800
-    int mUnk1588;                    // +0x1588, 0x80299020
-    atn::Vector3 mUnk158C;           // +0x158C, 0x802990EC
-    atn::Vector3 mUnk1598;           // +0x1598, 0x8029910C
-    unsigned char mUnk15A4[0x4];     // +0x15A4, unknown
-    std::vector<Unk15A8> mUnk15A8;   // +0x15A8, destroyed at 0x80293D78, element type unknown (stride 0x10)
-    CharaTask* mUnk15B4;             // +0x15B4, 0x802965EC
-    int mUnk15B8;                    // +0x15B8, 0x80293810
-    atn::EfpFile mUnk15BC;           // +0x15BC, constructed at 0x80293814
-    atn::EfpFile mUnk15C8;           // +0x15C8, constructed at 0x8029381C
-    std::vector<Unk15D4> mUnk15D4;   // +0x15D4, destroyed at 0x80293D0C, element type unknown (stride 0x10)
-    int mUnk15E0;                    // +0x15E0, 0x80293830
-    atn::EfpFile mUnk15E4;           // +0x15E4, constructed at 0x80293834
-    atn::EfpFile mUnk15F0;           // +0x15F0, constructed at 0x8029383C
-    int mUnk15FC;                    // +0x15FC, 0x80293840
+    int mUnk1580;                    // +0x1580, frames of the breath
+    int mUnk1584;                    // +0x1584, the breath is active
+    int mUnk1588;                    // +0x1588, hit id of the breath
+    atn::Vector3 mUnk158C;           // +0x158C, start of the breath
+    atn::Vector3 mUnk1598;           // +0x1598, direction of the breath
+    int mUnk15A4;                    // +0x15A4, no access seen
+    std::vector<BreathHit> mUnk15A8;  // +0x15A8
+    const db::Skill* mUnk15B4;       // +0x15B4, skill that is charged
+    int mUnk15B8;                    // +0x15B8, frames of the charge
+    atn::EfpFile mUnk15BC;           // +0x15BC
+    atn::EfpFile mUnk15C8;           // +0x15C8
+    std::vector<ThunderBolt> mUnk15D4;  // +0x15D4
+    int mUnk15E0;                    // +0x15E0, frames of the thunderbolts
+    atn::EfpFile mUnk15E4;           // +0x15E4, ef_bs049e
+    atn::EfpFile mUnk15F0;           // +0x15F0
+    int mUnk15FC;                    // +0x15FC, frames on the ground
     int mUnk1600;                    // +0x1600, 0x80293848
     int mUnk1604;                    // +0x1604, 0x8029384C
     int mUnk1608;                    // +0x1608, 0x80293850
     int mUnk160C;                    // +0x160C, 0x80293854
-    std::vector<Unk1610> mUnk1610;   // +0x1610, destroyed at 0x80293CA0, element type unknown
-    std::vector<Unk161C> mUnk161C;   // +0x161C, destroyed at 0x80293C70, element type unknown
-    unsigned char mUnk1628[0x4];     // +0x1628, unknown
-    atn::EfpFile mUnk162C;           // +0x162C, constructed at 0x80293870
-    CharaTask* mUnk1638;             // +0x1638, 0x8029387C
-    atn::Vector3 mUnk163C;           // +0x163C, 0x8029B67C
-    atn::Vector3 mUnk1648;           // +0x1648, 0x8029B688
-    unsigned char mUnk1654[0xC];     // +0x1654, unknown; +0x1654: address passed to fn_8000D124 at 0x80294660
-    atn::LH_Binary mUnk1660;         // +0x1660, constructed at 0x8029389C
-    atn::MindowsScopePtr mUnk1668;   // +0x1668, destroyed at 0x80293C10
-    int mUnk166C;                    // +0x166C, 0x80293918, possibly the folder returned by CreateFolder
-    float mUnk1670;                  // +0x1670, 0x80293F64
-    float mUnk1674;                  // +0x1674, 0x802938DC
-    float mUnk1678;                  // +0x1678, 0x80293FB4
-    int mUnk167C;                    // +0x167C, 0x80293FDC
-    int mUnk1680;                    // +0x1680, 0x802938E4
-    int mUnk1684;                    // +0x1684, 0x802938E8
-    int mUnk1688;                    // +0x1688, 0x802938EC
-    float mUnk168C;                  // +0x168C, 0x8029407C
-    int mUnk1690;                    // +0x1690, 0x802940CC
-    int mUnk1694;                    // +0x1694, 0x802940A4
-    int mUnk1698;                    // +0x1698, 0x802940F4
-    int mUnk169C;                    // +0x169C, 0x8029411C
-    int mUnk16A0;                    // +0x16A0, 0x80294144
-    int mUnk16A4;                    // +0x16A4, 0x802938F0
-    int mUnk16A8;                    // +0x16A8, 0x802938F4
-    int mUnk16AC;                    // +0x16AC, 0x802941BC
-    float mUnk16B0;                  // +0x16B0, 0x802938F8
-    float mUnk16B4;                  // +0x16B4, 0x802938FC
-    float mUnk16B8;                  // +0x16B8, 0x80294234
-    float mUnk16BC;                  // +0x16BC, 0x8029425C
-    float mUnk16C0;                  // +0x16C0, 0x80293900
-    float mUnk16C4;                  // +0x16C4, 0x80293904
-    float mUnk16C8;                  // +0x16C8, 0x80293908
-    float mUnk16CC;                  // +0x16CC, 0x8029390C
+    std::vector<float> mStunHPRate;     // +0x1610
+    std::vector<float> mRecoverHPRate;  // +0x161C
+    int mUnk1628;                    // +0x1628, no access seen
+    atn::EfpFile mUnk162C;           // +0x162C, ef_mb005c
+    CharaTask* mUnk1638;             // +0x1638, attacker of the special attack
+    atn::Vector3 mUnk163C;           // +0x163C, position at the start of the death
+    atn::Vector3 mUnk1648;           // +0x1648, ground below it
+    atn::Vector3 mUnk1654;           // +0x1654, position of point 600, or 0
+    atn::LH_Binary mUnk1660;         // +0x1660, database/chara/special/db_em203_00_00.csv or another
+    atn::MindowsScopePtr mUnk1668;   // +0x1668
+    atn::MindowsFolder* mUnk166C;    // +0x166C, only cleared
+    float mHoverSpeed;               // +0x1670
+    float mBulletSpeed;              // +0x1674
+    float mLimitAngle;               // +0x1678, degrees
+    int mStunTime;                   // +0x167C, seconds
+    int mGrandTime;                  // +0x1680
+    int mGrandAttackTime;            // +0x1684
+    int mGrandBreathTime;            // +0x1688
+    float mThunderBoltAreaRadius;    // +0x168C
+    int mThunderBoltMax;             // +0x1690
+    int mThunderBoltNum;             // +0x1694
+    int mThunderBrankTime;           // +0x1698
+    int mThunderChargeTime;          // +0x169C
+    int mThunderTimeLag;             // +0x16A0
+    int mPlayerHateValueSky;         // +0x16A4
+    int mPlayerHateValueGrand;       // +0x16A8
+    int mPlayerHateValueAttHate;     // +0x16AC
+    float mPlayerHateRatioSky;       // +0x16B0
+    float mPlayerHateRatioGrand;     // +0x16B4
+    float mPlayerHateRatioAttHate;   // +0x16B8
+    float mRecoverHPRateForStun;     // +0x16BC
+    atn::Color mUnk16C0;             // +0x16C0, color of the materials while mUnk14C8 is 1
 };
 
 #endif  // EM203GREATERDAEMONRED_H

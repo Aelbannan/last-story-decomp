@@ -19,6 +19,8 @@ public:
 
     PlayerTask* fn_8000D9F0() const;  // 0x8000D9F0: returns mUnk54
 
+    PlayerTask* fn_8054A340(int no);  // player by number of the member, 0 if there is none
+
     static PlayerManager* instance_;  // 0x8087F8A0
 
 private:

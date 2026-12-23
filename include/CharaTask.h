@@ -14,6 +14,7 @@
 #include "atn/LH_MotionSet.h"
 #include "atn/LipSyncControl.h"
 #include "atn/Matrix3x4.h"
+#include "atn/MatrixUtil.h"
 #include "atn/Model.h"
 #include "atn/SimpleVector.h"
 #include "atn/Task.h"
@@ -241,6 +242,7 @@ public:
     int fn_80179A34() const;                             // number read from the id name of mUnk60
     int fn_80179AB4() const;                             // kind of the id name of mUnk60 (0x80208748)
     unsigned int fn_80179D44() const;                    // collision mask for mType
+    void fn_80288E30(float a);  // stores mUnk56C
     void fn_8017A300(const CharaParam* param);           // stores mParam and initialises mStatus again
     void fn_8017AC3C(CharaTask* chara);                  // stores mUnk13FC
     bool fn_8017C974() const;
@@ -256,6 +258,13 @@ public:
     bool IsPlayer() const { return mType == 0; }                    // 0x800F7F80
 
     // Weak functions in the game, names unknown.
+    atn::Vector3 fn_8014052C() const {  // 0x8014052C: direction that the character looks in
+        atn::Vector3 direction(0.0f, 0.0f, 1.0f);
+        atn::Matrix3x4 matrix;
+        PSMTXRotRad(matrix.m, 'y', mRotation.y);
+        PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+        return direction;
+    }
     int GetType() const { return mType; }                       // 0x8000DE3C
     bool IsUnkF() const { return mType == 1 || mType == 4; }    // 0x800F7F60
     int GetUnk12A4_10() const { return mUnk12A4_10; }           // 0x800F5300

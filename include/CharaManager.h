@@ -29,6 +29,7 @@ public:
     T* FindByKey(int key);
 
     T* GetHead() { return mHead; }
+    int GetCount() const { return mCount; }
 
     // Number for a new character, from 1 to 100000. Inlined in the constructors and SetTask functions
     // (0x8054A54C player, 0x80547CB0 npc, 0x8035B5D4 and 0x8035B6D8 enemy); the name is descriptive.
