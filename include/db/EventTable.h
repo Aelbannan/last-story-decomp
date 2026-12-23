@@ -17,7 +17,7 @@ public:
         atn::static_string<64, char> mName;   // +0x04, column 3
         int mUnk44;                           // +0x44, 1 "CAPTURE", 2 "CAMERA", 3 "TV", 0 all others
         int mUnk48;                           // +0x48, the same words
-        int mUnk4C;                           // +0x4C, bit flags of columns 6 to 9 and 13
+        unsigned int mUnk4C;                  // +0x4C, bit flags of columns 6 to 9 and 13
         int mUnk50;                           // +0x50, 1 "CAMERA", 2 "ADD", 0 all others
         float mUnk54;                         // +0x54
         float mUnk58;                         // +0x58, 1.0 for an empty cell

@@ -258,6 +258,8 @@ _EFFECT_POINTER_FILES = ("include/atn/EffSystem.h", "src/atn/EffSystem.cpp")
 # AmbientArgAllocaterCallback (libs/nw4r/include/nw4r/snd/snd_BasicSound.h), so the library fixes the return type.
 _LIBRARY_OVERRIDE_LINES = {
     "include/atn/AudioDevice.h": re.compile(r"^\s*virtual void\* detail_AllocAmbientArg\(u32 size\);\s*$"),
+    # Boost's own signature (boost/detail/sp_counted_base.hpp, slot 4 of the vtable of sp_counted_impl_p at 0x8053AC6C).
+    "include/boost/detail/sp_counted_base.h": re.compile(r"^\s*virtual void\* get_deleter\("),
 }
 
 

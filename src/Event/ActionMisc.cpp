@@ -59,32 +59,23 @@ void fn_80360780(EnvSeManager* manager, int, int, int frame);
 const atn::ColliBase* fn_8001260C(const Event::Actor* actor);  // the collision capsule of its character
 int fn_803CE160(int, int, int);
 CharaTask* fn_800128FC(const Event::Actor* actor);
-CharaTask* fn_8022960C(Event::DialogHead* head, const Event::Actor* actor);
+CharaTask* fn_8022960C(Event::Dialog* dialog, const Event::Actor* actor);
 atn::SoundHandle fn_803EA09C(GameVoice* voice, CharaTask* chara, const char* name, int, int, int, float volume);
 int fn_803EB2A4(GameVoice* voice, const char* name);
 
 // Messages
 wchar_t* fn_800DC3C8(wchar_t* str, const wchar_t* separators, wchar_t** next);  // wcstok
 void fn_800DBC1C(TextLog* log);
-void fn_80228CA0(Event::DialogHead* head, int section, const wchar_t* text, int, int, int, int, int, float length,
+void fn_80228CA0(Event::Dialog* dialog, int section, const wchar_t* text, int, int, int, int, int, float length,
                  float scale, int line);
-void fn_80228AF4(Event::DialogHead* head, int section, const Event::Actor* actor, int, int, int length, int);
-void fn_80228AF8(Event::DialogHead* head, int section, const Event::Actor* actor, int, int, int length, int);
+void fn_80228AF4(Event::Dialog* dialog, int section, const Event::Actor* actor, int, int, int length, int);
+void fn_80228AF8(Event::Dialog* dialog, int section, const Event::Actor* actor, int, int, int length, int);
 
 const atn::Matrix3x4* fn_80012AC4(const Event::Actor* actor, unsigned int nodeId);  // 0 is the actor itself
 
 // Event::Sequence
 // Slots that keep the group of an effect, so that a later action can stop it.
-void fn_805430A4(Event::Sequence* sequence, unsigned int slot, int effectId, int group);
-int fn_805430C0(Event::Sequence* sequence, unsigned int slot, int effectId);
 int fn_8053B02C(Event::Cut* cut);
-void fn_8053E8CC(Event::Sequence* sequence, int);
-int fn_8054119C(Event::Sequence* sequence, Event::Cut* cut);
-Event::Cut* fn_80541214(Event::Sequence* sequence);
-void fn_80541370(Event::Sequence* sequence, int cut);
-void fn_80541524(Event::Sequence* sequence, int index, int);
-void fn_8054154C(Event::Sequence* sequence, int, GameMessage* text, int, int, int, int flags, float start,
-                 float length, float x, float y);
 }
 
 namespace Event {
@@ -112,12 +103,12 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
             if (param13 != 0) {
                 break;
             }
-            fn_805430A4(sequence, slot, effectId, (int)action);
+            sequence->SetContinueEffect(slot, effectId, (int)action);
         }
         EffectData* effect = sequence->mEffects.Find(effectId);
         Actor* actor = sequence->mActors.Find(actorId);
         if (actor->GetState() == 6) {
-            offset = fn_80541BDC(sequence, offset);
+            offset = sequence->fn_80541BDC(offset);
         }
         atn::Vector3 position = fn_80010374(actor) + offset;
         atn::Vector3 rotation = lbl_807C7030;
@@ -154,7 +145,7 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
             if (param13 == 0) {
                 break;
             }
-            group = fn_805430C0(sequence, slot, action->GetParamInt(0));
+            group = sequence->GetContinueEffect(slot, action->GetParamInt(0));
             if (group == -1) {
                 break;
             }
@@ -246,7 +237,7 @@ int ActionCheck::vfunc1(Action* action, int mode) {
     case MODE_UNK5: {
         Sequence* sequence = action->fn_805381CC();
         if (action->GetParamInt(0) == 0) {
-            fn_80541370(sequence, action->GetParamInt(1));
+            sequence->fn_80541370(action->GetParamInt(1));
             return 1;
         }
     }
@@ -258,7 +249,7 @@ int ActionCheck::vfunc1(Action* action, int mode) {
             if (action->GetParamInt(6) != 0 && !state.mDone) {
                 int cut = action->GetParamInt(5);
                 Sequence* sequence = action->fn_805381CC();
-                fn_80541370(sequence, cut);
+                sequence->fn_80541370(cut);
                 return 1;
             }
         }
@@ -323,7 +314,7 @@ int ActionMessageChoice::vfunc1(Action* action, int mode) {
     case MODE_STOP: {
         action->fn_805381A4();
         Sequence* sequence = action->fn_805381CC();
-        fn_80541370(sequence, action->GetParamInt(4));
+        sequence->fn_80541370(action->GetParamInt(4));
         sequence->mMessageWindow->CloseChoice();
         break;
     }
@@ -343,7 +334,7 @@ int ActionMessageChoice::vfunc0(Action* action) {
         cuts[2] = action->GetParamInt(3);
         int answer = window->GetChoice()->GetAnswer();
         if (answer >= 0 && answer < 3) {
-            fn_80541370(sequence, cuts[answer]);
+            sequence->fn_80541370(cuts[answer]);
         }
         window->CloseChoice();
     }
@@ -408,7 +399,7 @@ int ActionMessagePrint::vfunc1(Action* action, int mode) {
             }
             float start = action->mStartFrame;
             float length = action->fn_8000D3A4();
-            fn_8054154C(sequence, param0, text, place, param5, param6, flags, start, length, x, y);
+            sequence->SetText(param0, text, place, param5, param6, flags, start, length, x, y);
         }
     }
     return 0;
@@ -655,7 +646,7 @@ int ActionVoicePlay::vfunc1(Action* action, int mode) {
         Actor* actor = sequence->mActors.Find(action->GetParamInt(2));
         CharaTask* chara = actor != 0 ? fn_800128FC(actor) : 0;
         if (sequence->mUnk98Bit23 == 1) {
-            chara = fn_8022960C(sequence->mDialogHead, actor);
+            chara = fn_8022960C(sequence->mDialog, actor);
         }
         if (name != 0) {
             if (lipSync != 0 && chara != 0) {
@@ -775,9 +766,9 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
         Manager::s_Instance->fn_8048EC7C();
         if (Config::instance_->mUnk194 != 0 && sequence->mUnk190 == 0x19D) {
             GameTask::instance_->fn_80370B78(-1, 0, 0, 0.0f);
-            fn_8053E8CC(sequence, 11);
+            sequence->SetState(11);
         } else {
-            fn_8053E8CC(sequence, 13);
+            sequence->SetState(13);
         }
         break;
     }
@@ -848,7 +839,7 @@ atn::Vector2 ActionCloudMap::fn_80560FEC(Action* action) {
     }
     atn::Vector3 position = fn_80010374(actor);
     if (actor->GetState() == 6) {
-        offset = fn_80541BDC(sequence, offset);
+        offset = sequence->fn_80541BDC(offset);
     }
     atn::ModelBase* model = fn_8001296C(actor);
     if (model != 0) {
@@ -1147,8 +1138,8 @@ int ActionDialogSpeaker::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
         Section* section = action->fn_805381A4();
         Sequence* sequence = action->fn_805381CC();
-        DialogHead* head = sequence->mDialogHead;
-        if (head != 0) {
+        Dialog* dialog = sequence->mDialog;
+        if (dialog != 0) {
             int id = action->GetParamInt(0);
             int param1 = action->GetParamInt(1);
             int animated = action->GetParamInt(2);
@@ -1157,9 +1148,9 @@ int ActionDialogSpeaker::vfunc1(Action* action, int mode) {
             if (actor != 0) {
                 int param4 = action->GetParamInt(4);
                 if (animated != 0) {
-                    fn_80228AF8(head, section->mUnk10, actor, param1, param3, action->fn_8000D3A4(), param4);
+                    fn_80228AF8(dialog, section->mUnk10, actor, param1, param3, action->fn_8000D3A4(), param4);
                 } else {
-                    fn_80228AF4(head, section->mUnk10, actor, param1, param3, action->fn_8000D3A4(), param4);
+                    fn_80228AF4(dialog, section->mUnk10, actor, param1, param3, action->fn_8000D3A4(), param4);
                 }
             }
         }
@@ -1171,8 +1162,8 @@ int ActionDialogText::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
         Section* section = action->fn_805381A4();
         Sequence* sequence = action->fn_805381CC();
-        DialogHead* head = sequence->mDialogHead;
-        if (head != 0) {
+        Dialog* dialog = sequence->mDialog;
+        if (dialog != 0) {
             int id = action->GetParamInt(0);
             int param1 = action->GetParamInt(1);
             int param2 = action->GetParamInt(2);
@@ -1195,7 +1186,7 @@ int ActionDialogText::vfunc1(Action* action, int mode) {
                 int number = 0;
                 wchar_t* line = fn_800DC3C8(text, L"\n", &next);
                 while (line != 0) {
-                    fn_80228CA0(head, section->mUnk10, line, param1, param2, param3, param4, param5,
+                    fn_80228CA0(dialog, section->mUnk10, line, param1, param2, param3, param4, param5,
                                 action->fn_8000D3A4(), scale, number);
                     param5 = 0;
                     wchar_t copy[256];
@@ -1219,8 +1210,8 @@ int ActionCutAdjust::vfunc1(Action* action, int mode) {
         int start = action->mStartFrame;
         int length = action->mEndFrame - start;
         if (length == 0) {
-            int id = fn_8053B02C(fn_80541214(sequence));
-            fn_80541524(sequence, fn_8054119C(sequence, sequence->FindCut(id)), 0);
+            int id = fn_8053B02C(sequence->fn_80541214());
+            sequence->fn_80541524(sequence->GetCutIndex(sequence->FindCut(id)), 0);
             return 1;
         }
         sequence->mUnk198 = (float)(start + length);

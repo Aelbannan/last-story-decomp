@@ -30,8 +30,8 @@ struct ActorPuppeteerView : public atn::Task {
 
 class Action;
 
-// sizeof 0x1C0, constructor 0x8000D528. The RTTI base is Event::CommonData (owner, name and mUnk14).
-class Actor {
+// sizeof 0x1C0, constructor 0x8000D528.
+class Actor : public CommonData {
 public:
     // The RSO has a nested type of this name; 0x8008A00C fills a vector of them.
     typedef atn::ModelNodeVariation NodeVar;
@@ -50,15 +50,31 @@ public:
         atn::Vector3 mValue;  // +0x04
     };
 
+    // State of the character before the event, sizeof 0x34. It has its own copy constructor (0x80543C04).
+    struct Unk24 {
+        atn::SimpleVector<NodeVar> mNodeVars;  // +0x00
+        int mUnk0C;                            // +0x0C
+        atn::Vector3 mUnk10;                   // +0x10, saved position
+        atn::Vector3 mUnk1C;                   // +0x1C, saved rotation
+        std::vector<unsigned int> mUnk28;      // +0x28, 4-byte elements
+    };
+
+    // Random movement of the eyes, sizeof 0x34. It has its own copy constructor (0x805445C8).
+    struct EyeMotion {
+        int mFrame;            // +0x00, frames until the eyes move again; cleared with the next ones
+        atn::Vector3 mUnk04;   // +0x04, random direction of the eyes
+        atn::Vector3 mUnk10;   // +0x10, present value of it
+        atn::Vector3 mUnk1C;   // +0x1C
+        atn::Vector3 mUnk28;   // +0x28
+    };
+
     Actor(Sequence* owner, const char* name, int id);  // 0x8000D528
 
-    virtual void vfunc0();
-    virtual void vfunc1();
-    virtual int vfunc2();
+    virtual void load();
+    virtual void release();
+    virtual int check() const;
     Sequence* GetChara();  // returns the owning Event::Sequence
 
-    int GetUnk14() const { return mUnk14; }
-    void SetName(const String& name) { mName = name; }  // inlined at 0x8057BAC0
     int GetState() const { return mState; }
     // Its object is a CharaTask. Inlined in 0x804881B8 and 0x80488534; the name is descriptive.
     bool IsChara() const { return mState == 1 || mState == 7; }
@@ -91,6 +107,11 @@ public:
             }
         }
     }
+    void ClearMotions() {
+        for (int i = 0; i < 3; i++) {
+            mMotionActions[i] = 0;
+        }
+    }
     atn::Color GetFirstColor(int materialNo) const { return mUnk158[materialNo]; }
     atn::Color GetLastColor(int materialNo) const { return mUnk170[materialNo]; }
     static atn::Vector3 GetNodeVector(const atn::SimpleVector<NodeVector>& vectors, int nodeNo) {
@@ -114,17 +135,12 @@ public:
         vectors.push_back(vector);
     }
 
-    Sequence* mOwner;                       // +0x004, the owning Event::Sequence
-    String mName;                           // +0x008
-    int mUnk14;                             // +0x014
-    unsigned int mUnk18;                    // +0x018, flag bits
+    unsigned int mUnk18Rest0 : 7;           // +0x018, flag bits
+    unsigned int mUnk18Bit24 : 1;           // no section of the sequence uses it (0x80541F1C)
+    unsigned int mUnk18Rest1 : 24;
     ActorPuppeteerView* mObject;            // +0x01C, a Puppeteer in states 1, 3 and 7
     int mState;                             // +0x020
-    atn::SimpleVector<NodeVar> mNodeVars;   // +0x024
-    int mUnk30;                             // +0x030
-    atn::Vector3 mUnk34;                    // +0x034, saved position
-    atn::Vector3 mUnk40;                    // +0x040, saved rotation
-    std::vector<unsigned int> mUnk4C;       // +0x04C, 4-byte elements
+    Unk24 mUnk24;                           // +0x024
     int mUnk58;                             // +0x058
     Unk8032AF90 mPath;                      // +0x05C, way of ActionActorPosition
     std::vector<Equipment> mEquipment;      // +0x0AC
@@ -153,11 +169,7 @@ public:
     std::vector<atn::Color> mUnk170;        // +0x170, same contents as mUnk158 at first
     std::vector<int> mUnk17C;               // +0x17C, same contents as mUnk164 at first
     unsigned char mUnk188;                  // +0x188
-    int mUnk18C;                            // +0x18C, frames until the eyes move again; cleared with the next ones
-    atn::Vector3 mUnk190;                   // +0x190, random direction of the eyes
-    atn::Vector3 mUnk19C;                   // +0x19C, present value of it
-    atn::Vector3 mUnk1A8;                   // +0x1A8
-    atn::Vector3 mUnk1B4;                   // +0x1B4
+    EyeMotion mEyeMotion;                   // +0x18C
 };
 
 }  // namespace Event

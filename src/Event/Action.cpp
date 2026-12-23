@@ -51,7 +51,7 @@ atn::Vector3 Action::fn_805382C0(int index) {
     offset.y = GetParamFloat(index + 2);
     offset.z = GetParamFloat(index + 3);
     if (actor->GetState() == 6) {
-        return fn_80541BDC(sequence, offset);
+        return sequence->fn_80541BDC(offset);
     }
     float rotation = fn_80011964(actor);
     atn::Matrix3x4 matrix;
@@ -80,7 +80,7 @@ atn::Vector3 Action::fn_80538B1C(int index) {
     direction.x = GetParamFloat(index);
     direction.y = GetParamFloat(index + 1);
     direction.z = GetParamFloat(index + 2);
-    return fn_80541C98(fn_805381CC(), direction);
+    return fn_805381CC()->fn_80541C98(direction);
 }
 
 atn::Vector3 Action::fn_80538C18(int index) {
@@ -103,7 +103,7 @@ void Action::fn_80538DC8(int index) {
     position.x = GetParamFloat(index);
     position.y = GetParamFloat(index + 1);
     position.z = GetParamFloat(index + 2);
-    position = fn_80541BDC(fn_805381CC(), position);
+    position = fn_805381CC()->fn_80541BDC(position);
     SetParam(index, 4, position.x);
     SetParam(index + 1, 5, position.y);
     SetParam(index + 2, 6, position.z);
@@ -115,7 +115,7 @@ void Action::fn_80538FD8(int index) {
     direction.x = GetParamFloat(index);
     direction.y = GetParamFloat(index + 1);
     direction.z = GetParamFloat(index + 2);
-    direction = fn_80541C98(fn_805381CC(), direction);
+    direction = fn_805381CC()->fn_80541C98(direction);
     SetParam(index, 1, direction.x);
     SetParam(index + 1, 1, direction.y);
     SetParam(index + 2, 1, direction.z);

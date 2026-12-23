@@ -12,16 +12,12 @@
 extern const atn::Vector2 lbl_807C8AB0[3];
 
 extern "C" {
-Event::Cut* fn_80540A0C(Event::Sequence* sequence);              // adds a cut
 Event::Label* fn_8053B034(Event::Cut* cut, int id);              // adds a label
 Event::Section* fn_8053B82C(Event::Cut* cut, int type);          // adds a section
 Event::Channel* fn_8053C78C(Event::Section* section);            // adds a channel
 Event::Action* fn_8053A514(Event::Channel* channel, int index);  // adds an action
 void fn_805393FC(Event::Action* action, const Event::Action::ForcePoint* point);
 void fn_80548760(Event::Path* path);  // makes the curve from the points
-void fn_80542050(Event::Sequence* sequence, int id, const Event::Sequence::BezierCurve* curve);
-Event::Sequence::BezierCurve* fn_80543064(Event::Sequence* sequence, int id);
-void fn_80541F1C(Event::Sequence* sequence);
 unsigned int fn_80575F10(Event::Sequence* sequence);  // size of the file
 const char* fn_80575F70(Event::Sequence* sequence);   // data of the file
 void fn_80575FD0(Event::Sequence* sequence);          // frees the file
@@ -351,7 +347,7 @@ static int fn_80576F74(unsigned int id, unsigned int size, const char* data, Seq
     int number;
     memcpy(&number, data, sizeof(number));
     number += 0xEF;
-    s_Reader->mMotion = sequence->mMotions.Add(number, "");
+    s_Reader->mMotion = sequence->mMotions.Add("", number);
     return sizeof(number);
 }
 
@@ -366,7 +362,7 @@ static int fn_805776B4(unsigned int id, unsigned int size, const char* data, Seq
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
-    s_Reader->mAnimation = sequence->mAnimations.Add(number, "");
+    s_Reader->mAnimation = sequence->mAnimations.Add("", number);
     return sizeof(number);
 }
 
@@ -381,7 +377,7 @@ static int fn_80577E00(unsigned int id, unsigned int size, const char* data, Seq
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
-    s_Reader->mEffect = sequence->mEffects.Add(number, "");
+    s_Reader->mEffect = sequence->mEffects.Add("", number);
     return sizeof(number);
 }
 
@@ -396,7 +392,7 @@ static int fn_8057854C(unsigned int id, unsigned int size, const char* data, Seq
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
-    s_Reader->mModel = sequence->mModels.Add(number, "");
+    s_Reader->mModel = sequence->mModels.Add("", number);
     return sizeof(number);
 }
 
@@ -417,7 +413,7 @@ static int fn_80578F58(unsigned int id, unsigned int size, const char* data, Seq
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
-    s_Reader->mDummy = sequence->mDummies.Add(number, "");
+    s_Reader->mDummy = sequence->mDummies.Add("", number);
     return sizeof(number);
 }
 
@@ -432,7 +428,7 @@ static int fn_805797C0(unsigned int id, unsigned int size, const char* data, Seq
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
-    s_Reader->mCamera = sequence->mCameras.Add(number, "");
+    s_Reader->mCamera = sequence->mCameras.Add("", number);
     return sizeof(number);
 }
 
@@ -447,7 +443,7 @@ static int fn_80579EF8(unsigned int id, unsigned int size, const char* data, Seq
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
-    s_Reader->mPose = sequence->mPoses.Add(number, "");
+    s_Reader->mPose = sequence->mPoses.Add("", number);
     return sizeof(number);
 }
 
@@ -462,7 +458,7 @@ static int fn_8057A644(unsigned int id, unsigned int size, const char* data, Seq
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
-    s_Reader->mMovie = sequence->mMovies.Add(number, "");
+    s_Reader->mMovie = sequence->mMovies.Add("", number);
     return sizeof(number);
 }
 
@@ -481,7 +477,7 @@ static int fn_8057AD7C(unsigned int id, unsigned int size, const char* data, Seq
 
     PathChunk chunk;
     memcpy(&chunk, data, sizeof(chunk));
-    Event::Path* path = s_Reader->mSequence->mPaths.Add(chunk.mId, "");
+    Event::Path* path = s_Reader->mSequence->mPaths.Add("", chunk.mId);
     path->mUnk18 = chunk.mUnk04;
     s_Reader->mPath = path;
     return sizeof(chunk);
@@ -519,7 +515,7 @@ static int fn_8057B4A4(unsigned int id, unsigned int size, const char* data, Seq
     int number;
     memcpy(&number, data, sizeof(number));
     if (sequence->mActors.Find(number) == 0) {
-        s_Reader->mActor = sequence->mActors.Add(number, "");
+        s_Reader->mActor = sequence->mActors.Add("", number);
     } else {
         s_Reader->mActor = 0;
     }
@@ -540,7 +536,7 @@ static int fn_8057BC0C(unsigned int id, unsigned int size, const char* data, Seq
     int number;
     memcpy(&number, data, sizeof(number));
     if (sequence->mSounds.Find(number) == 0) {
-        s_Reader->mSound = sequence->mSounds.Add(number, "");
+        s_Reader->mSound = sequence->mSounds.Add("", number);
     } else {
         s_Reader->mSound = 0;
     }
@@ -561,8 +557,8 @@ static int fn_8057C384(unsigned int id, unsigned int size, const char* data, Seq
     memcpy(&number, data, sizeof(number));
     Event::Sequence* sequence = s_Reader->mSequence;
     Event::Sequence::BezierCurve curve;
-    fn_80542050(sequence, number, &curve);
-    s_Reader->mCurve = fn_80543064(sequence, number);
+    sequence->AddCurve(number, &curve);
+    s_Reader->mCurve = sequence->FindCurve(number);
     return sizeof(number);
 }
 
@@ -595,7 +591,7 @@ static int fn_8057CCF0(unsigned int id, unsigned int size, const char* data, Seq
         int mUnk10;            // +0x10
     };
 
-    Event::Cut* cut = fn_80540A0C(s_Reader->mSequence);
+    Event::Cut* cut = s_Reader->mSequence->AddCut();
     s_Reader->mCut = cut;
     s_Reader->mLabel = 0;
     s_Reader->mSection = 0;
@@ -849,7 +845,7 @@ void Sequence::fn_8057D5F8(const char* name, unsigned long direct) {
             mUnk194 = 0;
         }
         fn_80575FD0(this);
-        fn_80541F1C(this);
+        fn_80541F1C();
     } else {
         mFile.VFunc01(name);
         mUnk194 = 3;

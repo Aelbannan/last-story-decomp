@@ -29,9 +29,8 @@ public:
     void SetName(const String& name) { mName = name; }  // inlined at 0x80577578
     int GetUnk14() const { return mUnk14; }
 
-protected:
-    Sequence* mOwner;
-    String mName;
+    Sequence* mOwner;  // +0x04
+    String mName;      // +0x08
     int mUnk14;  // +0x14: number that event actions look this up by (0x8055A404 for Actor)
 };
 

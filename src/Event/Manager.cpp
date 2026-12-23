@@ -101,7 +101,6 @@ void fn_803E836C(atn::Task* parent);  // creates GameVoice::instance_
 void fn_805477CC(atn::Task* parent);  // creates NpcManager::instance_
 void fn_80334B38(atn::Task* parent);  // creates EnemyManager::instance_
 void fn_80549F18(PlayerManager* manager, int type);
-int fn_80541D00(Event::Sequence* sequence, int kind, int id);
 int fn_803EB338(GameVoice* voice);
 int fn_803EB038(GameVoice* voice, const char* name, int);
 
@@ -109,16 +108,6 @@ int fn_803EB038(GameVoice* voice, const char* name, int);
 Event::Cut* fn_8047B768(const Event::Sequence* sequence, const Event::Cut* cut);  // the cut after it
 int fn_8047BBBC(const Event::Sequence* sequence, const Event::Cut* cut);          // its length in frames
 Event::Action* fn_8047BFF4(Event::Sequence* sequence);                            // its first ActionMultiAudio
-Event::Sequence::BezierCurve* fn_80543064(Event::Sequence* sequence, int id);
-Event::Sequence* fn_8053E870(Event::SequenceRoot* parent);
-void fn_8053E8CC(Event::Sequence* sequence, int state);
-void fn_8053F6F0(Event::Sequence* sequence);
-void fn_80540668(Event::Sequence* sequence, int);
-void fn_805406A4(Event::Sequence* sequence);
-int fn_8054119C(Event::Sequence* sequence, Event::Cut* cut);
-Event::Cut* fn_80541214(Event::Sequence* sequence);
-void fn_80541248(Event::Sequence* sequence, int cut);
-void fn_80541538(Event::Sequence* sequence, int cut, int);
 void fn_8054F9E0(Event::Sequence* sequence);
 void fn_8054FB14(Event::Sequence* sequence, int);
 void fn_8054FBCC(Event::Sequence* sequence);
@@ -352,7 +341,7 @@ int Manager::Request(int id) {
         }
         char fileName[256];
         sprintf(fileName, "event2/%s.event", entry->mFileName);
-        Sequence* sequence = fn_8053E870(SequenceRoot::instance_);
+        Sequence* sequence = Sequence::SetTask(SequenceRoot::instance_);
         mSequences.push_back(sequence);
         sequence->mUnk190 = id;
         fn_80576034(sequence, fileName, 0);
@@ -368,7 +357,7 @@ int Manager::fn_8047E964(int id, int wait) {
         if (sequence == 0) {
             return 0;
         }
-        fn_8053F6F0(sequence);
+        sequence->fn_8053F6F0();
     }
     return 1;
 }
@@ -442,7 +431,7 @@ int Manager::Play(int id, atn::Vector3 position, float rotation, int arg4) {
             }
         }
     }
-    fn_80541248(sequence, fn_8054119C(sequence, sequence->FindCut(sequence->mUnk94)));
+    sequence->SetCurrentCut(sequence->GetCutIndex(sequence->FindCut(sequence->mUnk94)));
     sequence->mUnk1AC = arg4;
     fn_8054F9E0(sequence);
     for (atn::static_deque<Request23B8, 8>::iterator it = mUnk23B8.begin(); it != mUnk23B8.end(); ++it) {
@@ -494,7 +483,7 @@ int Manager::Stop(int id, int skip) {
     }
     fn_8054FB14(sequence, skip);
     sequence->LoopExecute();
-    fn_80540668(sequence, skip);
+    sequence->fn_80540668(skip);
     return 1;
 }
 
@@ -560,7 +549,7 @@ int Manager::fn_8047F580() {
             mMultiAudio.Stop(60);
             mMultiAudio.mUnk08.Release();
             fn_8054FBCC(sequence);
-            fn_805406A4(sequence);
+            sequence->fn_805406A4();
             if (sequence == mSequence) {
                 mSequence = 0;
             }
@@ -660,7 +649,7 @@ void Manager::fn_8047F91C() {
     if (sequence != 0) {
         fn_80550CE4(sequence);
         Stop(sequence->mUnk190, 0);
-        fn_8053E8CC(sequence, 14);
+        sequence->SetState(14);
         fn_8048EC7C();
     }
 }
@@ -673,7 +662,7 @@ void Manager::SetSpeed(float speed) {
 void Manager::fn_8047F994(int command, int now) {
     if (command == 0 && Config::instance_->mUnk194 != 0 && mSequence != 0 && mSequence->mUnk190 == 413) {
         GameTask::instance_->fn_80370B78(-1, 0, 0, 0.0f);
-        fn_8053E8CC(mSequence, 11);
+        mSequence->SetState(11);
         return;
     }
     mUnk00B8.push_back(command);
@@ -707,13 +696,13 @@ void Manager::fn_8047FCC0() {
         } else if (command == 0) {
             Sequence* sequence = mSequence;
             if (sequence != 0 && sequence->mUnk50 == 1 && sequence->GetState() == 10) {
-                switch (fn_80541214(sequence)->mUnk10) {
+                switch (sequence->fn_80541214()->mUnk10) {
                 case 1:
                     if (mSequence != 0) {
                         Sequence* current = mSequence;
-                        Cut* cut = fn_80541214(current);
+                        Cut* cut = current->fn_80541214();
                         if (cut != 0) {
-                            fn_80541538(current, fn_8054119C(current, cut), cut->mUnk2C);
+                            current->fn_80541538(current->GetCutIndex(cut), cut->mUnk2C);
                         }
                     }
                     break;
@@ -724,7 +713,7 @@ void Manager::fn_8047FCC0() {
                     fn_8047FAD0();
                     break;
                 }
-                Cut* cut = fn_80541214(sequence);
+                Cut* cut = sequence->fn_80541214();
                 fn_800CF680(atn::SoundManager::instance_, 3, 10, cut->mUnk10 == 3);
             }
         } else if (command == 1) {
@@ -734,8 +723,8 @@ void Manager::fn_8047FCC0() {
                 mSkip = 0;
                 Sequence* sequence = mSequence;
                 if (strlen(mUnk1F38.c_str()) != 0) {
-                    if (sequence == 0 || sequence->mUnk190 != 5403 || fn_80541214(sequence) == 0 ||
-                        (fn_80541214(sequence)->mUnk0C != 7 && fn_80541214(sequence)->mUnk0C != 8)) {
+                    if (sequence == 0 || sequence->mUnk190 != 5403 || sequence->fn_80541214() == 0 ||
+                        (sequence->fn_80541214()->mUnk0C != 7 && sequence->fn_80541214()->mUnk0C != 8)) {
                         PrepareResumeMultiAudio(60);
                     }
                 }
@@ -937,21 +926,21 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
         if (scene != 0) {
             if (flags & 0x2000) {
                 for (int i = 0; i < (int)scene->mUnk80.size(); i++) {
-                    if (fn_80541D00(sequence, 1, scene->mUnk80[i].mId)) {
+                    if (sequence->fn_80541D00(1, scene->mUnk80[i].mId)) {
                         CharaTask* chara = fn_8047FF70(1, scene->mUnk80[i].mCharaId, scene->mUnk80[i].mPosition,
                                                        scene->mUnk80[i].mRotationY);
                         chara->mUnk58 = scene->mUnk80[i].mId;
                     }
                 }
                 for (int i = 0; i < (int)scene->mUnk88.size(); i++) {
-                    if (fn_80541D00(sequence, 2, scene->mUnk88[i].mId)) {
+                    if (sequence->fn_80541D00(2, scene->mUnk88[i].mId)) {
                         CharaTask* chara = fn_8047FF70(2, scene->mUnk88[i].mCharaId, scene->mUnk88[i].mPosition,
                                                        scene->mUnk88[i].mRotationY);
                         chara->mUnk58 = scene->mUnk88[i].mId;
                     }
                 }
                 for (int i = 0; i < (int)scene->mUnk90.size(); i++) {
-                    if (fn_80541D00(sequence, 3, scene->mUnk90[i].mId)) {
+                    if (sequence->fn_80541D00(3, scene->mUnk90[i].mId)) {
                         CharaTask* chara = fn_8047FF70(3, scene->mUnk90[i].mCharaId, scene->mUnk90[i].mPosition,
                                                        scene->mUnk90[i].mRotationY);
                         chara->mUnk58 = scene->mUnk90[i].mId;
@@ -980,7 +969,7 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
 
 void Manager::fn_804814F8() {
     Sequence* sequence = mSequence;
-    Cut* cut = sequence != 0 ? fn_80541214(sequence) : 0;
+    Cut* cut = sequence != 0 ? sequence->fn_80541214() : 0;
     if (cut != 0 && sequence->GetState() == 10) {
         if (cut->mUnk14 != 0 && mUnk1A7C->IsFreezeTask()) {
             if (mUnk1A7C->IsFreezeTask()) {
@@ -1909,10 +1898,10 @@ void Manager::fn_80488A74(const char* name, int frame, float volume) {
 }
 
 void Manager::PrepareResumeMultiAudio(int frame) {
-    if (mSequence == 0 || fn_80541214(mSequence) == 0 || strlen(mUnk1F38.c_str()) == 0) {
+    if (mSequence == 0 || mSequence->fn_80541214() == 0 || strlen(mUnk1F38.c_str()) == 0) {
         return;
     }
-    Cut* cut = fn_80541214(mSequence);
+    Cut* cut = mSequence->fn_80541214();
     if (cut == 0) {
         return;
     }
@@ -2056,9 +2045,9 @@ void Manager::fn_80489C98() {
     mUnk2390 = 1;
     Sequence* sequence = mSequence;
     if (sequence != 0) {
-        Cut* cut = fn_80541214(sequence);
+        Cut* cut = sequence->fn_80541214();
         if (cut != 0) {
-            fn_80541538(sequence, fn_8054119C(sequence, cut), cut->mUnk2C);
+            sequence->fn_80541538(sequence->GetCutIndex(cut), cut->mUnk2C);
         }
     }
 }
@@ -2123,7 +2112,7 @@ void Manager::MoveCurve::fn_80489D08(int type) {
     } else if (mPoints != 0) {
         Sequence* sequence;
         if (Manager::GetInstance() != 0 && (sequence = Manager::GetInstance()->fn_80112F54()) != 0) {
-            Event::Sequence::BezierCurve* source = fn_80543064(sequence, type - 8);
+            Event::Sequence::BezierCurve* source = sequence->FindCurve(type - 8);
             if (source != 0) {
                 std::vector<atn::Vector3> points;
                 for (int i = 0; i < source->GetCount(); i++) {

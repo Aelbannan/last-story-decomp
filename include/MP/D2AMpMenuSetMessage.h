@@ -42,6 +42,8 @@ public:
     void fn_804CCB54();                      // 0x804CCB54: finds the messages of the group
     void fn_804CD2F8(int delta);             // 0x804CD2F8: scrolls the messages
 
+    int GetState() const { return mState; }  // inlined in 0x804B0F58 and 0x804B2C20, the name is descriptive
+
 private:
     enum {
         COLUMN_COUNT = 3,

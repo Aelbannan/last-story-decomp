@@ -144,7 +144,7 @@ extern "C" void fn_80551198(Event::Action* action, float rest) {
         int isWorldOffset = action->fn_80551D34(6)->fn_80224610();
         int isWorldAngle = action->fn_80551D34(10)->fn_80224610();
         if (target->fn_80551D78()) {
-            offset = fn_80541BDC(sequence, offset);
+            offset = sequence->fn_80541BDC(offset);
         }
         atn::Vector3 position = fn_80010374(target);
         atn::Vector3 current = fn_80010374(actor);
@@ -241,14 +241,14 @@ extern "C" void fn_80551198(Event::Action* action, float rest) {
         // Position on a path.
         if (action->fn_80551D34(1)->fn_80552028() != -1) {
             float rate = fn_80552434(1.0f - rest / action->fn_80223EB8(), 0.0f, 1.0f);
-            atn::Vector3 position = fn_80541BDC(sequence, actor->fn_80552030(rate));
+            atn::Vector3 position = sequence->fn_80541BDC(actor->fn_80552030(rate));
             fn_8001011C(actor, position);
             int turn = action->fn_80551D34(2)->fn_80551D2C();
             if (turn != 0) {
                 float before = fn_80552434(rate - 0.001f, 0.0f, 1.0f);
                 float after = fn_80552434(rate + 0.001f, 0.0f, 1.0f);
-                atn::Vector3 from = fn_80541BDC(sequence, actor->fn_80552030(before));
-                atn::Vector3 to = fn_80541BDC(sequence, actor->fn_80552030(after));
+                atn::Vector3 from = sequence->fn_80541BDC(actor->fn_80552030(before));
+                atn::Vector3 to = sequence->fn_80541BDC(actor->fn_80552030(after));
                 if (turn == 1) {
                     fn_80011420(actor, atn::fn_80011034(to - from).y);
                 } else if (turn == 2) {
@@ -264,7 +264,7 @@ extern "C" void fn_80551198(Event::Action* action, float rest) {
         atn::Vector3 position = fn_80010374(target);
         atn::Vector3 offset = action->fn_805381F4(3);
         if (target->fn_80551D78()) {
-            offset = fn_80541BDC(sequence, offset);
+            offset = sequence->fn_80541BDC(offset);
         }
         atn::ModelBase* model = fn_8001296C(target);
         if (model != 0) {
@@ -548,7 +548,7 @@ extern "C" void fn_80553DCC(Event::Action* action, atn::Vector3* offset, const a
     } else {
         atn::Vector3 position = action->fn_805381F4(2);
         if (target->GetState() == 6) {
-            position = fn_80541BDC(sequence, position);
+            position = sequence->fn_80541BDC(position);
         }
         fn_80012D34(actor, target, nodeId, position, isAngle, *offset, 0, rate, 0.0f);
     }
@@ -656,18 +656,18 @@ int ActionActorEyes::vfunc0(Action* action) {
         isRandom = 0;
     }
     if (isRandom) {
-        if (actor->mUnk18C <= 0) {
+        if (actor->mEyeMotion.mFrame <= 0) {
             target = sequence->fn_80551D24().Find(action->GetParamInt(0));
             float rangeX = fabsf(atn::math::DegreeToRadian(action->GetParamFloat(10)));
             float rangeY = fabsf(atn::math::DegreeToRadian(action->GetParamFloat(11)));
-            actor->mUnk190.Set(RandomRange(rangeX), RandomRange(rangeY), 0.0f);
-            actor->mUnk18C = (int)interval;
+            actor->mEyeMotion.mUnk04.Set(RandomRange(rangeX), RandomRange(rangeY), 0.0f);
+            actor->mEyeMotion.mFrame = (int)interval;
         } else {
-            fn_80553DCC(action, &actor->mUnk19C, &actor->mUnk190, isAngle, interval);
-            actor->mUnk18C--;
+            fn_80553DCC(action, &actor->mEyeMotion.mUnk10, &actor->mEyeMotion.mUnk04, isAngle, interval);
+            actor->mEyeMotion.mFrame--;
         }
     } else {
-        fn_8055408C(action, length, &actor->mUnk1A8, isAngle, GetFadeInRest(action), frame);
+        fn_8055408C(action, length, &actor->mEyeMotion.mUnk1C, isAngle, GetFadeInRest(action), frame);
         return 0;
     }
     return 0;
@@ -710,9 +710,9 @@ int ActionActorEyes::vfunc1(Action* action, int mode) {
             position += fn_800112E0(actor) * 10.0f;
             actor->mUnk100 = position;
             actor->mUnk145 = 0;
-            actor->mUnk1B4 = position;
+            actor->mEyeMotion.mUnk28 = position;
         }
-        actor->mUnk18C = 0;
+        actor->mEyeMotion.mFrame = 0;
         break;
     }
     case MODE_FADE_OUT: {
@@ -735,13 +735,13 @@ int ActionActorEyes::vfunc1(Action* action, int mode) {
         Actor* actor = sequence->fn_80551D24().Find(section->fn_80224618());
         if (action->GetParamInt(5) == 0) {
             fn_80013530(actor, 1.0f);
-            actor->mUnk1A8 = lbl_807C7030;
+            actor->mEyeMotion.mUnk1C = lbl_807C7030;
         } else {
             atn::Vector3 angle;
             angle.x = atn::math::DegreeToRadian(action->GetParamFloat(6));
             angle.y = atn::math::DegreeToRadian(action->GetParamFloat(7));
             angle.z = atn::math::DegreeToRadian(action->GetParamFloat(8));
-            actor->mUnk1A8 = angle;
+            actor->mEyeMotion.mUnk1C = angle;
         }
     }
     case MODE_IMPORT: {
@@ -765,7 +765,7 @@ int ActionActorPose::vfunc1(Action* action, int mode) {
         PoseData* pose = sequence->mPoses.Find(action->GetParamInt(0));
         atn::ModelBase* model = fn_8001296C(actor);
         if (model != 0) {
-            atn::SimpleVector<Actor::NodeVar> variations(actor->mNodeVars);
+            atn::SimpleVector<Actor::NodeVar> variations(actor->mUnk24.mNodeVars);
             for (int i = 0; i < (int)pose->GetElements().size(); i++) {
                 const Actor::NodeVar& element = pose->GetElements()[i];
                 int index = -1;
@@ -805,7 +805,7 @@ int ActionActorHeading::vfunc0(Action* action) {
     angle.y = atn::math::DegreeToRadian(action->GetParamFloat(6));
     angle.z = atn::math::DegreeToRadian(action->GetParamFloat(7));
     if (target->GetState() == 6) {
-        offset = fn_80541BDC(sequence, offset);
+        offset = sequence->fn_80541BDC(offset);
     }
     float rate = 1.0f;
     if (action->mFadeIn > 0) {

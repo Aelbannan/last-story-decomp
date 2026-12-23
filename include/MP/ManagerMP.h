@@ -52,6 +52,11 @@ public:
     void SetUnkC(int a) { mUnk000C = a; }                        // 0x804D6164
     int GetUnkC0() const { return mUnk00C0; }          // 0x804D6224
     int GetUnk264() const { return mUnk0264; }                   // 0x804D6204
+    unsigned char GetByteC0() const { return mUnk00C0; }         // inlined in 0x804B2C20, the same as a byte
+    // Mode of the session, sent with it. Inlined in 0x804B274C; the names are descriptive.
+    unsigned char* GetSessionMode() { return mUnk00C1; }
+    void SetSessionMode(const unsigned char* mode) { memcpy(mUnk00C1, mode, 4); }
+    int GetUnkE38() const { return mProfile; }                   // inlined in 0x804B3EFC
     bool fn_804D6360() const { return false; }                   // 0x804D6360
     bool fn_804D616C() const { return mUnk01F8_6 == 1 && mUnk01F8_7 == 1; }  // 0x804D616C
     int GetUnkC8() const { return mState; }        // 0x804D5F9C

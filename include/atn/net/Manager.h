@@ -496,8 +496,8 @@ public:
             if (mUnk04 != other.mUnk04) {
                 return mUnk04 < other.mUnk04;
             }
-            if (mUnk18 != other.mUnk18) {
-                return mUnk18 < other.mUnk18;
+            if (mName != other.mName) {
+                return mName < other.mName;
             }
             return this < &other;
         }
@@ -508,7 +508,7 @@ public:
         int mUnk0C;           // +0x0C
         unsigned int mUnk10;  // +0x10
         int mUnk14;           // +0x14
-        unsigned int mUnk18;  // +0x18
+        const wchar_t* mName;  // +0x18, copied to the line of the menu at 0x804B0778
     };
     typedef void (*Callback)(int error, Entry* entries);
 
@@ -530,6 +530,8 @@ public:
         }
         mState = state;
     }
+
+    static_vector<Entry, 65>& GetEntries() { return mEntries; }  // inlined in 0x804AF520
 
     int fn_8050C1DC(const UserData* data);                                  // 0x8050C1DC: starts, the argument is not used
     int fn_8050C2F8();                                                      // 0x8050C2F8: update, 0 after an error

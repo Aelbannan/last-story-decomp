@@ -3,6 +3,7 @@
 #define ATN_SOFTKEYBOARDBASE_H
 
 #include "atn/Vector2.h"
+#include "atn/static_string.h"
 #include "boost/function.h"
 
 namespace atn {
@@ -36,8 +37,12 @@ public:
     virtual void Execute();       // slot 1, 0x800C65F0, name descriptive
     virtual void Draw();          // slot 2, 0x800C6CD4, name descriptive
 
+    // Inlined in 0x804AF520 and 0x804B0A78; the names are descriptive.
+    void SetText(const T* text) { mText = text; }
+    const T* GetText() const { return mText.c_str(); }
+
 private:
-    T mText[0x400];             // +0x0004
+    static_string<0x400, T> mText;  // +0x0004
     Key mKeys[8][32];           // +0x0804
     int mUnk2404;               // +0x2404: 1
     int mUsePointer;            // +0x2408: 1, the cursor follows the pointer

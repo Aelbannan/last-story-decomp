@@ -15,7 +15,6 @@
 
 extern "C" {
 std::string fn_800DC980(const char* format, ...);         // formats a text
-Event::Cut* fn_805411E0(const Event::Sequence* sequence);  // the current cut
 int fn_8053B02C(const Event::Cut* cut);                   // number of the next cut
 const char* fn_8053C128(const Event::Cut* cut, int type);  // name of a kind of skipping
 }
@@ -145,7 +144,7 @@ void DebugInfo::DrawFrame(DebugInfo* info) {
     if (sequence == 0) {
         return;
     }
-    Cut* cut = fn_805411E0(sequence);
+    Cut* cut = sequence->fn_805411E0();
     if (cut == 0) {
         return;
     }
@@ -379,7 +378,7 @@ void DebugInfo::DrawActions(DebugInfo* info) {
     }
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize, -1000000.0f, info->mSize, info->mSize,
                                              "Current Actions List:", 0xFFFFFFFF, true);
-    Cut* cut = fn_805411E0(sequence);
+    Cut* cut = sequence->fn_805411E0();
     if (cut == 0) {
         return;
     }
@@ -465,7 +464,7 @@ void DebugInfo::DrawMotions(DebugInfo* info) {
     }
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize, -1000000.0f, info->mSize, info->mSize,
                                              "Current Motions List:", 0xFFFFFFFF, true);
-    Cut* cut = fn_805411E0(sequence);
+    Cut* cut = sequence->fn_805411E0();
     if (cut == 0) {
         return;
     }
@@ -538,7 +537,7 @@ void DebugInfo::DrawCharaMotions(DebugInfo* info) {
     }
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize, -1000000.0f, info->mSize, info->mSize,
                                              "Character motions List:", 0xFFFFFFFF, true);
-    Cut* cut = fn_805411E0(sequence);
+    Cut* cut = sequence->fn_805411E0();
     if (cut == 0) {
         return;
     }

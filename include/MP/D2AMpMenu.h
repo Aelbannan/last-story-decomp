@@ -2,54 +2,272 @@
 #ifndef MP_D2AMPMENU_H
 #define MP_D2AMPMENU_H
 
-#include "atn/Task.h"
+#include <wchar.h>
+
+#include "atn/D2A_Task.h"
+#include "atn/StringUtil.h"
+#include "atn/TaskGroup.h"
 
 namespace MP {
 
-// Partial layout, sizeof 0x29B0 (0x804AE820).
+// Main menu of the online game: title, choice of the match, choice of the rules and the ranking. sizeof 0x29B0
+// (0x804AE820), constructor 0x804AE888, vtable 0x80790AB0. The names of this class and of the RANKING_DATA_LIST
+// classes are from RTTI; member names are descriptive, method names are unknown and keep their address.
 class D2AMpMenu : public atn::Task {
 public:
-    virtual ~D2AMpMenu();
-    virtual bool Query();
-    virtual void LoopExecute();
-    virtual void Draw();
-    virtual void Slot5();
-    virtual void Slot6();
+    static D2AMpMenu* fn_804AE820(atn::Task* parent);  // 0x804AE820: creates the instance when needed
 
-    unsigned char mPad48[0x74];
-    // Written as one group; the first number is 1 or 2, the third the argument (0x804D60F0 and 0x804D2578).
-    void fn_804D60F0(int a) {
-        mUnk299C = 1;
-        mUnk29A4 = a;
-        mUnk29A0 = 0;
-        mUnk29A8 = 0;
-    }
-    void SetUnk299C2(int a) {
-        mUnk299C = 2;
-        mUnk29A4 = a;
-        mUnk29A0 = 0;
-        mUnk29A8 = 0;
-    }
-    int GetUnkBC() const { return mUnkBC; }             // 0x804D6148
-    bool IsUnkBC14() const { return mUnkBC == 0x14; }   // 0x804D6150
-    int GetUnkC8() const { return mUnkC8; }             // 0x804D6648
-    void SetUnkE8(int a) { mUnkE8 = a; }                // 0x804D65D8
-    void fn_804D6018() { mUnkD8 = 1; }                  // 0x804D6018
+    explicit D2AMpMenu(atn::Task* parent);  // 0x804AE888
+    virtual ~D2AMpMenu();                   // slot 0, 0x804AF288
+    virtual bool Query();                   // slot 1, 0x804AF384
+    virtual void LoopExecute();             // slot 2, 0x804B0F58
+    virtual void Draw();                    // slot 3, 0x804B2C20
+    virtual void Slot5();                   // slot 5, 0x804B0A70
+    virtual void Slot6();                   // slot 6, 0x804B0A74
 
-    int mUnkBC;                  // +0xBC, screen
-    int mUnkC0;                  // +0xC0
-    int mUnkC4;                  // +0xC4
-    int mUnkC8;                  // +0xC8
-    unsigned char mPadCC[0xC];   // +0xCC
-    int mUnkD8;                  // +0xD8
-    unsigned char mPadDC[0xC];   // +0xDC
-    int mUnkE8;                  // +0xE8
-    unsigned char mPadEC[0x28B0];  // +0xEC
-    int mUnk299C;                // +0x299C
-    int mUnk29A0;                // +0x29A0
-    int mUnk29A4;                // +0x29A4
-    int mUnk29A8;                // +0x29A8
-    unsigned char mPad29AC[4];   // +0x29AC
+    // Values of mState. The names are descriptive.
+    enum State {
+        STATE_NONE = 0,
+        STATE_START = 1,
+        STATE_TITLE = 2,
+        STATE_QUIT = 3,          // asks whether to leave the online game
+        STATE_SET_MESSAGE = 4,
+        STATE_NAME = 5,
+        STATE_FRIEND = 6,
+        STATE_CONNECT = 7,
+        STATE_DISCONNECT = 8,    // asks whether to go back to the title
+        STATE_MATCH = 9,
+        STATE_GAME = 10,         // raid or versus
+        STATE_FRIEND_ROOM = 11,
+        STATE_MATCHING = 12,
+        STATE_LOBBY = 13,
+        STATE_LOAD = 15,
+        STATE_PLAY = 16,
+        STATE_RANKING_LOAD = 17,
+        STATE_RANKING = 18,
+        STATE_FADE_OUT = 19,
+        STATE_END = 20,
+        STATE_21 = 21,
+        STATE_CLOSE = 22,
+        STATE_NUM = 23
+    };
+
+    enum {
+        FRIEND_ICON_NUM = 3,
+        RANKING_ROW_NUM = 10,
+        RANKING_TAB_NUM = 3
+    };
+
+    // One line of a ranking, sizeof 0x50.
+    struct RANKING_ENTRY {
+        RANKING_ENTRY() { Clear(); }   // 0x804AF1BC
+        ~RANKING_ENTRY() { Clear(); }  // 0x804AF210
+        void Clear() {
+            mPlace = 0;
+            mScore = 0;
+            mPlayer = -1;
+            mValid = 0;
+            atn::swprintf(mName, L"");
+        }
+
+        int mPlace;         // +0x00
+        int mScore;         // +0x04
+        wchar_t mName[32];  // +0x08
+        int mValid;         // +0x48
+        int mPlayer;        // +0x4C, compared with the number of the own player (0x804B4064)
+    };
+
+    // The vtable follows the two members.
+    class RANKING_DATA_LIST {
+    public:
+        RANKING_DATA_LIST() : mTop(0), mNum(0) {}
+
+        int mTop;  // +0x00, first line on the screen
+        int mNum;  // +0x04, number of lines in the ranking
+
+        virtual int getCount() = 0;
+        virtual RANKING_ENTRY* getEntry(int index) = 0;
+
+        void Clear() {
+            for (int i = 0; i < getCount(); i++) {
+                getEntry(i)->Clear();
+            }
+        }
+        // Inlined in 0x804B1E48.
+        bool IsValid(int index) {
+            RANKING_ENTRY* entry = getEntry(index);
+            return entry == 0 ? false : entry->mValid != 0;
+        }
+    };
+
+    class RANKING_DATA_LIST_IMPL_NEAR : public RANKING_DATA_LIST {
+    public:
+        virtual int getCount() { return 30; }  // 0x804B4C18
+        virtual RANKING_ENTRY* getEntry(int index) {  // 0x804B4BB0
+            if (index < 0 || index >= getCount()) {
+                return 0;
+            }
+            return &mEntries[index];
+        }
+
+    private:
+        RANKING_ENTRY mEntries[30];  // +0x0C
+    };
+
+    class RANKING_DATA_LIST_IMPL_TOP : public RANKING_DATA_LIST {
+    public:
+        virtual int getCount() { return 30; }  // 0x804B4BA8
+        virtual RANKING_ENTRY* getEntry(int index) {  // 0x804B4B40
+            if (index < 0 || index >= getCount()) {
+                return 0;
+            }
+            return &mEntries[index];
+        }
+
+    private:
+        RANKING_ENTRY mEntries[30];  // +0x0C
+    };
+
+    class RANKING_DATA_LIST_IMPL_FRIEND : public RANKING_DATA_LIST {
+    public:
+        virtual int getCount() { return 65; }  // 0x804B4B38
+        virtual RANKING_ENTRY* getEntry(int index) {  // 0x804B4AD0
+            if (index < 0 || index >= getCount()) {
+                return 0;
+            }
+            return &mEntries[index];
+        }
+
+    private:
+        RANKING_ENTRY mEntries[65];  // +0x0C
+    };
+
+    // Fade over the whole screen. The names are descriptive.
+    class Fade {
+    public:
+        enum Type {
+            NONE = 0,
+            BLACK_IN = 1,
+            BLACK_OUT = 2,
+            WHITE_IN = 3
+        };
+
+        Fade() { Clear(); }
+        ~Fade() { Clear(); }
+
+        void Clear() {
+            mType = 0;
+            mLength = 0;
+            mTime = 0;
+            mFinished = 0;
+        }
+        void Start(int type, int length) {
+            mType = type;
+            mLength = length;
+            mTime = 0;
+            mFinished = 0;
+        }
+        void Update() {
+            if (mType != 0 && !mFinished) {
+                mTime++;
+                if (mTime >= mLength) {
+                    mTime = mLength;
+                    mFinished = 1;
+                }
+            }
+        }
+        void Draw();
+        bool IsActive() const { return mType != 0; }
+        bool IsEnd() const { return mTime == mLength; }
+
+    private:
+        int mType;      // +0x00
+        int mTime;      // +0x04
+        int mLength;    // +0x08
+        int mFinished;  // +0x0C
+        int mUnk10;     // +0x10, never used here
+    };
+
+    void fn_804AF520(int state);   // 0x804AF520: next state
+    void fn_804B0A78();            // 0x804B0A78: ends the previous state
+    void fn_804B12F8();            // 0x804B12F8: input of the title
+    void fn_804B1528();            // 0x804B1528: input of the choice of the match
+    void fn_804B1C88();            // 0x804B1C88: waits for the ranking
+    void fn_804B1E48();            // 0x804B1E48: input of the ranking
+    void fn_804B274C();            // 0x804B274C: input of the choice of the game
+    void fn_804B2934();            // 0x804B2934: input of the name
+    void fn_804B3494();            // 0x804B3494: draws the choice of the match
+    void fn_804B3838();            // 0x804B3838: draws the ranking
+    void fn_804B39F8();            // 0x804B39F8: draws the choice of the game
+    void fn_804B3C78(int before, int after, int direction);  // 0x804B3C78: turns the name of the ranking
+    void fn_804B3EFC(int tab, int top, int num);             // 0x804B3EFC: fills the lines of the ranking
+    void fn_804B4150(int mode);                              // 0x804B4150: sets the rules of a mode
+    const wchar_t* fn_804B424C(int state, int cursor);       // 0x804B424C: help text
+
+    void fn_804D60F0(int length) { mFade.Start(Fade::BLACK_IN, length); }  // 0x804D60F0
+    void SetUnk299C2(int length) { mFade.Start(Fade::BLACK_OUT, length); }  // inlined at 0x804D2578
+    int GetUnkBC() const { return mState; }                 // 0x804D6148
+    bool IsUnkBC14() const { return mState == STATE_END; }  // 0x804D6150
+    int GetUnkC8() const { return mTab; }                   // 0x804D6648
+    void SetUnkE8(int cursor) { mNextCursor = cursor; }     // 0x804D65D8
+    void fn_804D6018() { mSkip = 1; }                       // 0x804D6018
+
+private:
+    int GetInput(int count);
+    void DrawCursor(atn::D2A_Task* task);
+    void StartKeyboard();
+    void ClearCursors() {
+        for (int i = 0; i < STATE_NUM; i++) {
+            mCursors[i] = -1;
+        }
+    }
+    void ReadRanking();
+    void SetMode(int mode, int gameMode);
+
+    atn::D2A_Task* mTitleBase;                        // +0x48, online_title_top_base.d2a
+    atn::D2A_Task* mTitleLogo;                        // +0x4C, online_title_logo.d2a
+    atn::D2A_Task* mMatchBase;                        // +0x50, online_match_select_base.d2a
+    atn::D2A_Task* mMatchLogo;                        // +0x54, online_match_select_logo.d2a
+    atn::D2A_Task* mFriendOn[FRIEND_ICON_NUM];        // +0x58, online_friend_on.d2a
+    atn::D2A_Task* mProfile;                          // +0x64, online_profile.d2a
+    atn::D2A_Task* mGameBase;                         // +0x68, online_game_select_base.d2a
+    atn::D2A_Task* mGameLogo;                         // +0x6C, online_game_select_logo.d2a
+    atn::D2A_Task* mInfoBack;                         // +0x70, online_info_back.d2a
+    atn::D2A_Task* mInfoCancel;                       // +0x74, online_info_cancel.d2a
+    atn::D2A_Task* mSideSelect;                       // +0x78, online_side_select.d2a
+    atn::D2A_Task* mLoadRanking;                      // +0x7C, online_load_ranking.d2a
+    atn::D2A_Task* mRankingBase;                      // +0x80, online_ranking_base.d2a
+    atn::D2A_Task* mRankingLogo;                      // +0x84, online_ranking_logo.d2a
+    atn::D2A_Task* mRankingSelect;                    // +0x88, online_ranking_select.d2a
+    atn::D2A_Task* mRankingList[RANKING_ROW_NUM];     // +0x8C, online_ranking_list.d2a
+    atn::D2A_Task* mScrollBar;                        // +0xB4, scroll_bar.d2a
+    atn::D2A_Task* mConnect;                          // +0xB8, online_connect_base.d2a
+    int mState;                                       // +0xBC
+    int mPrevState;                                   // +0xC0
+
+public:
+    int mUnkC4;                                       // +0xC4, 2 raid, 3 versus
+
+private:
+    int mTab;                                         // +0xC8, which ranking
+    int mOwnRow;                                      // +0xCC, line of the own player, -1 for none
+    int mReady;                                       // +0xD0, Query has finished
+    int mHasFriend;                                   // +0xD4
+    int mSkip;                                        // +0xD8, skips one LoopExecute
+    int mUnkDC;                                       // +0xDC, the ranking is loaded, or the connection has started
+    int mUnkE0;                                       // +0xE0
+    int mCursor;                                      // +0xE4
+    int mNextCursor;                                  // +0xE8, cursor of the next title, -1 for none
+    int mArrowTimes[2];                               // +0xEC, flashing of the arrows of the ranking, -1 for none
+    int mCursors[STATE_NUM];                          // +0xF4, last cursor of every state, -1 for none
+    int mCancelTime;                                  // +0x150
+    int mNameState;                                   // +0x154, 0 first notice, 1 question, 2 warning, 3 keyboard
+    atn::D2A_TaskGroup<atn::D2A_Task*, 64> mLayouts;  // +0x158
+    RANKING_DATA_LIST* mRankings[RANKING_TAB_NUM];    // +0x25C
+    RANKING_DATA_LIST_IMPL_NEAR mNearList;            // +0x268
+    RANKING_DATA_LIST_IMPL_TOP mTopList;              // +0xBD4
+    RANKING_DATA_LIST_IMPL_FRIEND mFriendList;        // +0x1540
+    Fade mFade;                                       // +0x299C
 };
 
 }  // namespace MP

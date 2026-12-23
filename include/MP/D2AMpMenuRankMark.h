@@ -2,6 +2,7 @@
 #ifndef MP_D2AMPMENURANKMARK_H
 #define MP_D2AMPMENURANKMARK_H
 
+#include "atn/D2ARect.h"
 #include "atn/LH_Binary.h"
 #include "atn/SimpleArray.h"
 #include "atn/Task.h"
@@ -12,31 +13,55 @@ class D2A_Task;
 
 namespace MP {
 
-// sizeof 0xC8. Constructor 0x804AE888, destructor 0x804B4304, vtable 0x80790A78.
-// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// Marks of the online rank, shared by the menus. sizeof 0xC8 (0x804AEFE0). The constructor is inlined in 0x804AE888,
+// vtable 0x80790A78. The class name is from RTTI; member names are descriptive, method names are unknown and keep
+// their address.
 class D2AMpMenuRankMark : public atn::Task {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct UnkB0;
-
-    // sizeof 0xC.
-    struct Unk50 {
-        unsigned int mUnk00;  // +0x00, 0x804B4510, bit flags
-        unsigned int mUnk04;  // +0x04, 0x804B4538, bit flags
-        unsigned int mUnk08;  // +0x08, 0x804B4564, bit flags
+    enum {
+        COLOR_NUM = 8,
+        MARK_NUM = 3
     };
+
+    static D2AMpMenuRankMark* Create(atn::Task* parent);  // creates the instance when needed, inlined in 0x804AE888
 
     explicit D2AMpMenuRankMark(atn::Task* parent);
     virtual ~D2AMpMenuRankMark();  // slot 0, 0x804B4304
     virtual bool Query();          // slot 1, 0x804B43A8
 
-    atn::LH_Binary mUnk48;           // +0x48, constructed at 0x804AF020
-    Unk50 mUnk50[8];                 // +0x50, elements of 0xC bytes
-    atn::SimpleArray<UnkB0> mUnkB0;  // +0xB0, freed at 0x804B4344
-    atn::D2A_Task* mUnkB8[3];        // +0xB8, /data/d2anime/online_rank_mark.d2a
-    unsigned char mUnkC4[0x4];       // +0xC4, unknown
+    void fn_804B4400();                                // 0x804B4400: reads rank_mark_table.csv
+    void fn_804B4678(int index, float step, int loop);  // 0x804B4678: plays a mark, -1 for all
+    void fn_804B4700(int index);                       // 0x804B4700: shows a mark, -1 for all
+    void fn_804B4770(int index);                       // 0x804B4770: hides a mark, -1 for all
+    void fn_804B47E0(int exp, int index);              // 0x804B47E0: the mark of a rank; -1 for the own one
+    void fn_804B49C0(atn::D2ARect rect, int index);    // 0x804B49C0: moves a mark
+    void fn_804B49E0(int exp, int index);              // 0x804B49E0: colors of a rank
+
+private:
+    // Colors of a mark, 0xRRGGBB. sizeof 0xC.
+    struct MarkColor {
+        unsigned int mBase;     // +0x00
+        unsigned int mPattern;  // +0x04
+        unsigned int mSword;    // +0x08
+    };
+
+    // Line of the table for one rank, sizeof 0x10.
+    struct Rank {
+        unsigned int mColor;    // +0x00, index in mColors
+        unsigned int mPattern;  // +0x04
+        unsigned int mSword;    // +0x08
+        unsigned int mDrawNum;  // +0x0C, how many of the four parts are drawn
+    };
+
+    atn::LH_Binary mTable;            // +0x48, rank_mark_table.csv
+    MarkColor mColors[COLOR_NUM];     // +0x50
+    atn::SimpleArray<Rank> mRanks;    // +0xB0
+    atn::D2A_Task* mMarks[MARK_NUM];  // +0xB8, online_rank_mark.d2a
+    int mUnkC4;                       // +0xC4, never used here
 };
 
 }  // namespace MP
+
+extern MP::D2AMpMenuRankMark* lbl_8087F5A0;
 
 #endif  // MP_D2AMPMENURANKMARK_H

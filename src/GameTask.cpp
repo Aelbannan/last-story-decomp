@@ -164,7 +164,6 @@ void fn_8046F8B8(atn::Loader* loader, const unsigned int* files, int num);
 void fn_8046F96C(atn::Loader* loader, const unsigned int* files, int num);
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* path, int a, int b, int c);
 void fn_8049D52C(char* name, int mapType, int mapId, int mapSubId);
-Event::Cut* fn_80541214(Event::Sequence* sequence);
 void fn_80547A24(NpcManager* manager);
 void fn_80547A88(NpcManager* manager);
 void fn_8054A0A0(PlayerManager* manager, PlayerTask* player, int a);
@@ -1726,7 +1725,7 @@ void GameTask::LoopExecute() {
         }
         if ((mUnk5650 > 90 || config->mUnk80 == 2) && Event::Manager::s_Instance->mSequence != 0 &&
             (Config::instance_->mUnk194 == 0 || Event::Manager::s_Instance->mSequence->mUnk190 != 413)) {
-            switch (fn_80541214(Event::Manager::s_Instance->mSequence)->mUnk10) {
+            switch (Event::Manager::s_Instance->mSequence->fn_80541214()->mUnk10) {
             case 1:
             case 2:
                 if (mUnk5654 > 0) {
@@ -1986,8 +1985,8 @@ void GameTask::Draw() {
                 Event::Sequence* sequence = Event::Manager::s_Instance->mSequence;
                 if (sequence != 0) {
                     atn::Font::instance_->ConvertUnicode(name, sequence->GetName(), 0x100);
-                    if (fn_80541214(sequence) != 0) {
-                        atn::swprintf(text, L"Event: %s  cut %d", name, fn_80541214(sequence)->mUnk0C);
+                    if (sequence->fn_80541214() != 0) {
+                        atn::swprintf(text, L"Event: %s  cut %d", name, sequence->fn_80541214()->mUnk0C);
                     } else {
                         atn::swprintf(text, L"Event: %s", name);
                     }

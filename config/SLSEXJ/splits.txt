@@ -2413,14 +2413,14 @@ MP/CryptMP.cpp:
 	.ctors      start:0x8072D388 end:0x8072D38C
 	.bss        start:0x807C8AD0 end:0x807C8AE8
 
-MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_FRIEND.cpp:
-	.text       start:0x804B4AD0 end:0x804B4B40
-
-MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_TOP.cpp:
-	.text       start:0x804B4B40 end:0x804B4BB0
-
-MP/D2AMpMenu/RANKING_DATA_LIST_IMPL_NEAR.cpp:
-	.text       start:0x804B4BB0 end:0x804B4C20
+MP/D2AMpMenu.cpp:
+	.text       start:0x804AE820 end:0x804B4C50
+	.ctors      start:0x8072D38C end:0x8072D390
+	.rodata     start:0x80757A70 end:0x80758110
+	.data       start:0x80790930 end:0x80790B78
+	.sdata      start:0x8087E0F0 end:0x8087E100
+	.sbss       start:0x8087F598 end:0x8087F5A8
+	.sdata2     start:0x80887308 end:0x80887348
 
 MP/D2AMpMenuCockpit.cpp:
 	.text       start:0x804B4C50 end:0x804B6988
@@ -2661,11 +2661,13 @@ unk/unk_8053C754.cpp:
 	.data       start:0x80793E58 end:0x807940F0
 	.sdata2     start:0x80887C90 end:0x80887C98
 
-Event/StringData.cpp:
-	.text       start:0x805430EC end:0x805430FC
-
-Event/DummyData.cpp:
-	.text       start:0x805430FC end:0x8054310C
+Event/Sequence.cpp:
+	.text       start:0x8053D0F8 end:0x80546004
+	.ctors      start:0x8072D3D0 end:0x8072D3D4
+	.rodata     start:0x8075DEF8 end:0x8075E300
+	.data       start:0x807940F0 end:0x80794608
+	.sdata      start:0x8087E4C0 end:0x8087E4D8
+	.sdata2     start:0x80887C98 end:0x80887CD8
 
 Np131LivingArmor.cpp:
 	.text       start:0x80546004 end:0x805477CC

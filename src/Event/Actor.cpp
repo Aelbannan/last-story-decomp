@@ -28,7 +28,7 @@ extern char lbl_8072F924[];
 }
 
 namespace Event {
-void Actor::vfunc0() {
+void Actor::load() {
     Sequence* owner = GetChara();
     if (mName.length() == 0 || mName == lbl_8072F924 + 0x39) {
         mState = 6;
@@ -107,7 +107,7 @@ Sequence* Actor::GetChara() {
     return mOwner;
 }
 
-void Actor::vfunc1() {
+void Actor::release() {
     int flag = mOwner->mUnk98Bit26;
     switch (mState) {
     case 7:
@@ -133,7 +133,7 @@ void Actor::vfunc1() {
     mState = 0;
 }
 
-int Actor::vfunc2() {
+int Actor::check() const {
     if (mState == 6) {
         return 1;
     }

@@ -72,6 +72,7 @@ enum State {
     STATE_INIT = 0,        // the names of the debug text are INIT, INIT3 = 3, WAIT_INIT = 5, OFFLINE = 7, REGISTER = 8,
                            // WAIT_REG = 9, MENU, WAIT_JOIN, LOBBY, LOAD = 18, WAIT_LOAD, WAIT_SYNC = 26, PLAY = 30,
                            // PLAY_END, FINISH = 33 and RANK_... = 38 to 42 (0x804F8468)
+    STATE_REGISTER = 8,
     STATE_MENU = 10,
     STATE_LOBBY = 12,
     STATE_PLAY = 30,
@@ -403,7 +404,7 @@ public:
     int fn_804DC7C4(int no);
     int fn_804DC810(int no);
     void fn_804DC85C();
-    int fn_804DCA50();
+    int fn_804DCA50(int friendNo, int type);  // what the friend is doing, always 0
     void fn_804DCA58();
     int fn_804DD1AC(int id);
     int fn_804DD284(int mode);

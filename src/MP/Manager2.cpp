@@ -135,7 +135,6 @@ void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attack
 void fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* attacker, CharaTask* target,
                  unsigned int flags);  // applies the effect of an item
 void fn_804B6204(MP::D2AMpMenuCockpit* menu, int time);
-void fn_803E5E64(GameUI* ui, int item, int num, int);
 void fn_8054D798(PopupTask* task, int type, const wchar_t* text, const atn::Vector3& position, int a,
                  unsigned int flags, int c, bool d, const CharaTask* attacker, const CharaTask* target, int g, int h, int i);
 void fn_804B671C(MP::D2AMpMenuCockpit* menu, int score, int side);
@@ -147,7 +146,6 @@ MP::D2AMpMenuResult* fn_804C566C(atn::Task* parent);  // creates lbl_8087F5E4
 void fn_800C3094(const char* name);  // loads the files of a group
 void fn_800C3124(const char* name);  // and releases them
 
-void fn_804AE820(atn::Task* parent);  // creates lbl_8087F59C
 void fn_804B4C50(atn::Task* parent);  // creates lbl_8087F5A8
 void fn_804AC430(atn::Task* parent);  // creates lbl_8087F588
 void fn_80239798(atn::Task* parent, int, int, int, int);
@@ -162,7 +160,6 @@ void fn_804ACD10(MP::D2ACommonDialog* dialog);
 void fn_804AD1EC(MP::D2ACommonDialog* dialog, const wchar_t* text);
 void fn_8050DE60(MP::PacketPackMP* pack);
 int fn_8050284C(const MP::SaveLoad* saveLoad);
-void fn_804AF520(MP::D2AMpMenu* menu, int state);
 void fn_804B6944(MP::D2AMpMenuCockpit* menu);
 void fn_804B9D40(atn::Task* menu);
 void fn_804BBB60(MP::D2AMpMenuFriendRoom* menu);
@@ -720,10 +717,6 @@ struct WeaponData : atn::net::FuncMessagePayload {
     int mWeapon;  // +0x04
 };
 
-extern "C" {
-// Read a piece of the equipment or a weapon of a character from the save file; false if there is none.
-}
-
 Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     if (lbl_8087F4E8 != 0 && lbl_8087F4E8->mUnk88 == 1) {
         lbl_8087F4E8->mUnk88 = 0;
@@ -833,7 +826,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
 
     SetConfig::instance_->mUnk7C = 0;
     mUnk99BC = 0;
-    fn_804AE820(this);
+    D2AMpMenu::fn_804AE820(this);
     lbl_8087F59C->SetTaskPause(1);
     fn_804B4C50(this);
     lbl_8087F5A8->SetTaskPause(1);
@@ -1150,7 +1143,7 @@ void Manager2::LoopExecute() {
             fn_804FAD4C(mErrorMessage);
         }
         mErrorMessage = -1;
-        fn_804AF520(fn_804D16D0(), 22);
+        fn_804D16D0()->fn_804AF520(22);
         bool lost = false;
         int error = fn_804D1698()->fn_8050C0B8();
         if (error == 2 || error == 3) {
@@ -1224,7 +1217,7 @@ void Manager2::LoopExecute() {
     }
     case -3:
         mState = STATE_MENU;
-        fn_804AF520(fn_804D16D0(), mErrorNextState);
+        fn_804D16D0()->fn_804AF520(mErrorNextState);
         mErrorNextState = -1;
         fn_804FB678();
         break;
@@ -1233,9 +1226,9 @@ void Manager2::LoopExecute() {
             mState = 7;
             mErrorNextState = -1;
             if (mUnk9750 == 139) {
-                fn_804AF520(fn_804D16D0(), 5);
+                fn_804D16D0()->fn_804AF520(5);
             } else {
-                fn_804AF520(fn_804D16D0(), 2);
+                fn_804D16D0()->fn_804AF520(2);
                 fn_804FB678();
             }
             fn_804D16D0()->fn_804D6018();
@@ -1347,9 +1340,9 @@ void Manager2::LoopExecute() {
             mUnk2B50.Release();
             mState = 7;
             if (wcslen(fn_804D1698()->GetUserData()->GetName())) {
-                fn_804AF520(fn_804D16D0(), 2);
+                fn_804D16D0()->fn_804AF520(2);
             } else {
-                fn_804AF520(fn_804D16D0(), 5);
+                fn_804D16D0()->fn_804AF520(5);
             }
             fn_804D16D0()->fn_804D60F0(15);
             mUnk9770->SetTaskPause(0);
@@ -1389,7 +1382,7 @@ void Manager2::LoopExecute() {
             mState = STATE_MENU;
             mUnk53C = 0;
             fn_804D1698()->SetUnkC(0);
-            fn_804AF520(fn_804D16D0(), 9);
+            fn_804D16D0()->fn_804AF520(9);
         }
         break;
     case STATE_MENU:
@@ -1444,9 +1437,9 @@ void Manager2::LoopExecute() {
                     if (fn_804D1698()->IsOnline() == 1) {
                         fn_804D1698()->fn_8050BDC8();
                     }
-                    fn_804AF520(fn_804D16D0(), 13);
+                    fn_804D16D0()->fn_804AF520(13);
                 } else if (fn_804D16D0()->GetUnkBC() == 12) {
-                    fn_804AF520(fn_804D16D0(), 13);
+                    fn_804D16D0()->fn_804AF520(13);
                 }
                 mFrame = 0;
             }
@@ -1461,7 +1454,7 @@ void Manager2::LoopExecute() {
                 if (fn_800F7F90()->fn_804EAA54() == 1) {
                     friends = true;
                 } else {
-                    fn_804AF520(fn_804D16D0(), 10);
+                    fn_804D16D0()->fn_804AF520(10);
                 }
                 fn_804D16D0()->fn_804D6018();
                 atn::SE::Play("SE_UICOM_002", 1.0f, 0, -1);
@@ -1683,7 +1676,7 @@ void Manager2::LoopExecute() {
             }
             if (mState.GetState() != STATE_ERROR) {
                 mState = 19;
-                fn_804AF520(fn_804D16D0(), 21);
+                fn_804D16D0()->fn_804AF520(21);
                 SetUnk99B8(1800);
             }
         }
@@ -1754,7 +1747,7 @@ void Manager2::LoopExecute() {
         break;
     case 26:
         fn_8046ECDC(atn::Loader::GetInstance(), 0);
-        fn_804AF520(fn_804D16D0(), 15);
+        fn_804D16D0()->fn_804AF520(15);
         fn_804E9364();
         fn_804E651C();
         if (IsUnk99B8Over() == 1) {
@@ -1792,7 +1785,7 @@ void Manager2::LoopExecute() {
             }
             if (num == ready) {
                 mState = 29;
-                fn_804AF520(fn_804D16D0(), 16);
+                fn_804D16D0()->fn_804AF520(16);
                 fn_804D16D8()->SetTaskPause(0);
                 fn_804B50C0(fn_804D16D8(), 1);
                 fn_804B6204(fn_804D16D8(), mRule.mUnk564);
@@ -2192,7 +2185,7 @@ void Manager2::LoopExecute() {
             int nextState;
             if (mUnk99E8 == 0) {
                 fn_804DC454(0);
-                fn_804AF520(fn_804D16D0(), 9);
+                fn_804D16D0()->fn_804AF520(9);
                 fn_804D16D0()->fn_804D6018();
                 fn_804D16D0()->fn_804D60F0(15);
                 nextState = STATE_MENU;
@@ -2235,7 +2228,7 @@ void Manager2::LoopExecute() {
                 memset(mSlotIds, 0, sizeof(mSlotIds));
                 memset(mSlotCharas, PLAYER_ID_NONE, sizeof(mSlotCharas));
                 fn_804D1698()->fn_8050A3D4(0);
-                fn_804AF520(fn_804D16D0(), 13);
+                fn_804D16D0()->fn_804AF520(13);
             }
             mCamera.SetPosition(atn::Vector3(0.0f, -99500.0f, 0.0f));
             mCamera.SetTarget(atn::Vector3(0.0f, -99500.0f, 10.0f));
@@ -2302,7 +2295,7 @@ void Manager2::LoopExecute() {
     case 41:
         if (fn_804D6684()->GetState() == 8) {
             mState = 42;
-            fn_804AF520(fn_804D16D0(), 18);
+            fn_804D16D0()->fn_804AF520(18);
         }
         break;
     }
@@ -2612,7 +2605,7 @@ void Manager2::fn_804DA694() {
         }
         if (item > 0 && num > 0) {
             atn::SE::Play("SE_UICOM_008", 1.0f, 0, -1);
-            fn_803E5E64(GameUI::instance_, item, num, 1);
+            GameUI::instance_->fn_803E5E64(item, num, 1);
         }
         if (mMode540 == GAME_MODE_TEAM) {
             if (GetTeamNum(GetMyTeam()) < GetTeamNum(GetOtherTeam())) {
@@ -2927,7 +2920,7 @@ void Manager2::fn_804DC85C() {
     }
 }
 
-int Manager2::fn_804DCA50() {
+int Manager2::fn_804DCA50(int friendNo, int type) {
     return 0;
 }
 
@@ -7673,7 +7666,7 @@ void fn_804F4F44(unsigned int id) {
 // Message 0x1045: the match starts.
 void fn_804F4F68() {
     lbl_8087F610->mState = 29;
-    fn_804AF520(lbl_8087F59C, 16);
+    lbl_8087F59C->fn_804AF520(16);
     lbl_8087F5A8->SetTaskPause(0);
     fn_804B50C0(lbl_8087F5A8, 1);
     fn_804B6204(lbl_8087F5A8, lbl_8087F610->mRule.mUnk564);

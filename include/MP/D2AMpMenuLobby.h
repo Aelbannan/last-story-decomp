@@ -54,6 +54,7 @@ public:
 
     bool fn_804D62E8() const { return mState == 8; }  // 0x804D62E8
     void SetMapDecided(int a) { mMapDecided = a; }    // 0x804D62FC
+    bool IsMapDecided() const { return mMapDecided != 0; }  // inlined in 0x804B0F58, the name is descriptive
     int GetState() const { return mState; }           // 0x804D6358
     atn::FadeColor* GetFade() const { return mFade; }  // 0x804D6378
 
