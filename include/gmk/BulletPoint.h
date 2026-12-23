@@ -1,43 +1,36 @@
-// Auto-generated scaffold for gmk::BulletPoint
-// primary vtable: 0x8078DD28  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_BULLETPOINT
-#define SCAFFOLD_GMK_BULLETPOINT
+#ifndef GMK_BULLETPOINT_H
+#define GMK_BULLETPOINT_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "gs/GimmickPoint.h"
 
 namespace gmk {
-class BulletPoint : public atn::TaskBase {
+
+// sizeof 0x100 (allocation in 0x8041B970). Vtable 0x8078DD20.
+class BulletPoint : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x8041BA1C
-    virtual void vfunc1();  // slot 1 0x8041BA74
-    virtual void vfunc2();  // slot 2 0x8041BAC0
-    virtual void vfunc3();  // slot 3 0x8041C04C
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x803ECB7C
-    virtual void vfunc6();  // slot 6 0x803ECBCC
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x8041BABC
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80012A14
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x8041C050
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x8041C070
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803ED92C
-    virtual void vfunc26();  // slot 26 0x803EDAF0
+    BulletPoint(atn::Task* parent, const gs::GimmickPoint* point)
+        : GimmickCommon(parent, point->mGimmickId, point->mNo), mPoint(point), mUnkF8(0) {
+        mState = 0;
+        mLoadState = 3;
+    }
+    virtual ~BulletPoint();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual void Slot8();
+    virtual int ScriptTrigger(ScriptParam* param);
+    virtual bool Slot22();
+
+    static BulletPoint* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8041B970
+
+private:
+    const gs::GimmickPoint* mPoint;  // +0xF4
+    int mUnkF8;                      // +0xF8
+    unsigned char mUnkFC[4];         // +0xFC, unknown
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_BULLETPOINT
+#endif  // GMK_BULLETPOINT_H

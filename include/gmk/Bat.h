@@ -1,43 +1,58 @@
-// Auto-generated scaffold for gmk::Bat
-// primary vtable: 0x8078D200  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_BAT
-#define SCAFFOLD_GMK_BAT
+#ifndef GMK_BAT_H
+#define GMK_BAT_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "atn/SimpleArray.h"
+#include "gs/GimmickPoint.h"
 
 namespace gmk {
-class Bat : public atn::TaskBase {
+
+// sizeof 0x110 (allocation in 0x80402978). Vtable 0x8078D1F8.
+// Group of bats that fly up together.
+class Bat : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x80402A9C
-    virtual void vfunc1();  // slot 1 0x80402B24
-    virtual void vfunc2();  // slot 2 0x80402BD0
-    virtual void vfunc3();  // slot 3 0x80403280
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x803ECB7C
-    virtual void vfunc6();  // slot 6 0x804038D0
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x803EDF5C
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80012A14
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x80403B94
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x801B7794
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803ED92C
-    virtual void vfunc26();  // slot 26 0x803EDAF0
+    // sizeof 0x42C. Constructor 0x80403B58.
+    struct Unit {
+        Unit();
+
+        int mUnk00;            // +0x00
+        int mUnk04;            // +0x04
+        int mUnk08;            // +0x08
+        unsigned int mUnk0C;            // +0x0C
+        atn::Model mModel;     // +0x10
+        atn::Vector3 mUnk3E0;  // +0x3E0
+        atn::Vector3 mUnk3EC;  // +0x3EC
+        atn::Vector3 mUnk3F8;  // +0x3F8
+        atn::Vector3 mUnk404;  // +0x404
+        atn::Vector3 mUnk410;  // +0x410
+        atn::Vector3 mUnk41C;  // +0x41C
+        float mUnk428;         // +0x428
+    };
+
+    Bat(atn::Task* parent, const gs::GimmickPoint* point)
+        : GimmickCommon(parent, point->mGimmickId, point->mNo), mUnkFC(10), mUnk100(0), mPoint(point) {
+        mPosition = point->mPosition;
+        mRotation.y = point->mRotationY;
+    }
+    virtual ~Bat();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual void Slot6();
+    virtual int ScriptTrigger(ScriptParam* param);
+
+    static Bat* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80402978
+
+private:
+    int mUnkF4;                      // +0xF4
+    unsigned char mUnkF8;            // +0xF8
+    int mUnkFC;                      // +0xFC, 10
+    int mUnk100;                     // +0x100
+    const gs::GimmickPoint* mPoint;  // +0x104
+    atn::SimpleArray<Unit> mUnits;   // +0x108
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_BAT
+#endif  // GMK_BAT_H

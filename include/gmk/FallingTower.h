@@ -1,43 +1,61 @@
-// Auto-generated scaffold for gmk::FallingTower
-// primary vtable: 0x8078D6F0  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_FALLINGTOWER
-#define SCAFFOLD_GMK_FALLINGTOWER
+#ifndef GMK_FALLINGTOWER_H
+#define GMK_FALLINGTOWER_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "atn/ColliObject.h"
+#include "atn/EfpFile.h"
+#include "atn/static_string.h"
 
 namespace gmk {
-class FallingTower : public atn::TaskBase {
+
+// sizeof 0x5E0 (allocation in 0x8040FAC0). Vtable 0x8078D6E8.
+class FallingTower : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x8040FC30
-    virtual void vfunc1();  // slot 1 0x8040FCE4
-    virtual void vfunc2();  // slot 2 0x8040FD30
-    virtual void vfunc3();  // slot 3 0x8040FF5C
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x8040FFBC
-    virtual void vfunc6();  // slot 6 0x80410028
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x80410358
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80410A60
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x80410698
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x801B7794
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803ED92C
-    virtual void vfunc26();  // slot 26 0x804109AC
+    // sizeof 0x0C.
+    struct Unk594 {
+        Unk594() : mUnk00(0.0f), mUnk04(1.0f), mUnk08(0.0f) {}
+
+        float mUnk00;  // +0x00, 0
+        float mUnk04;  // +0x04, 1
+        float mUnk08;  // +0x08, 0
+    };
+
+    FallingTower(atn::Task* parent, int id, int no);  // 0x8040FB44
+    virtual ~FallingTower();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual bool Slot5();
+    virtual void Slot6();
+    virtual void Slot8();
+    virtual atn::Model* GetCurrentModel();
+    virtual int ScriptTrigger(ScriptParam* param);
+    virtual void Slot26(int state);
+
+    static FallingTower* SetTask(atn::Task* parent, int id, int no);  // 0x8040FAC0
+
+private:
+    atn::Model mModel;                     // +0xF4
+    atn::ColliObject mColli;               // +0x4C4
+    atn::EfpFile mUnk54C;                  // +0x54C
+    int mUnk558;                           // +0x558
+    int mUnk55C;                           // +0x55C
+    int mUnk560;                           // +0x560
+    int mUnk564;                           // +0x564
+    atn::static_string<32, char> mUnk568;  // +0x568
+    float mUnk588;                         // +0x588, 1
+    float mUnk58C;                         // +0x58C
+    float mUnk590;                         // +0x590
+    Unk594 mUnk594[4];                     // +0x594
+    unsigned char mUnk5C4[8];              // +0x5C4, unknown
+    float mUnk5CC;                         // +0x5CC
+    float mUnk5D0;                         // +0x5D0
+    float mUnk5D4;                         // +0x5D4
+    Unk594* mUnk5D8;                       // +0x5D8, points to an element of mUnk594
+    Unk594* mUnk5DC;                       // +0x5DC, points to an element of mUnk594
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_FALLINGTOWER
+#endif  // GMK_FALLINGTOWER_H

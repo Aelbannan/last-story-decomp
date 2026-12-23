@@ -1,19 +1,46 @@
-// Auto-generated scaffold for CrowdManager
-// primary vtable: 0x807829E8  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_CROWDMANAGER
-#define SCAFFOLD_CROWDMANAGER
+#ifndef CROWDMANAGER_H
+#define CROWDMANAGER_H
 
-#include "atn/TaskBase.h"
+#include "CrowdSimulation.h"
+#include "atn/MindowsScopePtr.h"
+#include "atn/SimpleArray.h"
+#include "atn/Task.h"
+#include "atn/Vector3.h"
 
-class CrowdManager : public atn::TaskBase {
+// Makes characters of the people of the CrowdSimulation that are near the camera and removes them again.
+// sizeof 0x98 (allocation in 0x801EA4B0). Vtable 0x807829E0. The class and sInstance are in LastWorld_tools.rso.
+class CrowdManager : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x801EA874
-    virtual void vfunc1();  // slot 1 0x801EA920
-    virtual void vfunc2();  // slot 2 0x801EA924
-    virtual void vfunc3();  // slot 3 0x801EAB24
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    CrowdManager(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int arg2);  // 0x801EA534
+    virtual ~CrowdManager();                                                        // slot 0 0x801EA874
+    virtual bool Query();                                                           // slot 1 0x801EA920
+    virtual void LoopExecute();                                                     // slot 2 0x801EA924
+    virtual void Draw();                                                            // slot 3 0x801EAB24
+
+    static CrowdManager* SetTask(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int arg2);  // 0x801EA4B0
+
+    static CrowdManager* sInstance;  // 0x8087F128
+
+private:
+    void fn_801EB188();  // makes one more character
+
+    atn::Vector3 mUnk48;                  // +0x48, position of the camera
+    float mInner;                         // +0x54, debug label "Inner", 220
+    float mOuter;                         // +0x58, debug label "Outer", 300
+    float mKill;                          // +0x5C, debug label "Kill", 330
+    int mLimit;                           // +0x60, debug label "Limit"
+    int mUnk64;                           // +0x64, number of characters made
+    int mSizeMax;                         // +0x68, debug label "SizeMax"
+    int mSizeMin;                         // +0x6C, debug label "SizeMin"
+    int mNpcSizeMax;                      // +0x70, debug label "NpcSizeMax", 100
+    int mTpcSize;                         // +0x74, debug label "TpcSize", number of other NPCs
+    int mUnk78;                           // +0x78, 1
+    atn::SimpleArray<CrowdType>* mTypes;  // +0x7C, owned by the scene
+    int mUnk80;                           // +0x80
+    atn::SimpleArray<int> mUnk84;         // +0x84, one for every type
+    int mDebug;                           // +0x8C, debug label "Debug"
+    atn::MindowsScopePtr mFolder;         // +0x90
 };
 
-#endif  // SCAFFOLD_CROWDMANAGER
+#endif  // CROWDMANAGER_H

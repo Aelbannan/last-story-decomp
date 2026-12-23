@@ -1,43 +1,55 @@
-// Auto-generated scaffold for gmk::FlamingArrow
-// primary vtable: 0x8078DB18  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_FLAMINGARROW
-#define SCAFFOLD_GMK_FLAMINGARROW
+#ifndef GMK_FLAMINGARROW_H
+#define GMK_FLAMINGARROW_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "atn/EfpFile.h"
+#include "gs/GimmickPoint.h"
 
 namespace gmk {
-class FlamingArrow : public atn::TaskBase {
+
+// sizeof 0x2490 (allocation in 0x80416F74). Vtable 0x8078DB10.
+class FlamingArrow : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x80417130
-    virtual void vfunc1();  // slot 1 0x80417224
-    virtual void vfunc2();  // slot 2 0x8041766C
-    virtual void vfunc3();  // slot 3 0x804180CC
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x80417530
-    virtual void vfunc6();  // slot 6 0x8041726C
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x80417628
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80012A14
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x8041814C
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x8041816C
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803ED92C
-    virtual void vfunc26();  // slot 26 0x803EDAF0
+    // sizeof 0x3EC. Constructor 0x80417098, destructor 0x804170D8.
+    struct Arrow {
+        Arrow();
+        ~Arrow();
+
+        atn::Model mModel;     // +0x00
+        int mUnk3D0;           // +0x3D0
+        atn::Vector3 mUnk3D4;  // +0x3D4
+        atn::Vector3 mUnk3E0;  // +0x3E0, velocity
+    };
+
+    FlamingArrow(atn::Task* parent, const gs::GimmickPoint* point)
+        : GimmickCommon(parent, point->mGimmickId, point->mNo), mPoint(point), mUnkF8(0), mModel(8, 1) {
+        mState = 0;
+    }
+    virtual ~FlamingArrow();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual bool Slot5();
+    virtual void Slot6();
+    virtual void Slot8();
+    virtual int ScriptTrigger(ScriptParam* param);
+    virtual bool Slot22();
+
+    static FlamingArrow* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80416F74
+
+private:
+    const gs::GimmickPoint* mPoint;  // +0xF4
+    int mUnkF8;                      // +0xF8
+    atn::Model mModel;               // +0xFC
+    Arrow mArrows[8];                // +0x4CC
+    atn::EfpFile mUnk242C;           // +0x242C
+    atn::EfpFile mUnk2438;           // +0x2438
+    atn::EfpFile mUnk2444[3];        // +0x2444
+    atn::EfpFile mUnk2468[3];        // +0x2468
+    unsigned char mUnk248C[4];       // +0x248C, unknown
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_FLAMINGARROW
+#endif  // GMK_FLAMINGARROW_H

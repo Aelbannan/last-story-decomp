@@ -1,43 +1,88 @@
-// Auto-generated scaffold for gmk::FragileObject
-// primary vtable: 0x8078CBA0  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_FRAGILEOBJECT
-#define SCAFFOLD_GMK_FRAGILEOBJECT
+#ifndef GMK_FRAGILEOBJECT_H
+#define GMK_FRAGILEOBJECT_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "atn/ColliObject.h"
+#include "atn/ColliSphere.h"
+#include "atn/EfpFile.h"
+#include "atn/SimpleArray.h"
+#include "atn/static_string.h"
+#include "gmk/ModelAnimeRow.h"
 
 namespace gmk {
-class FragileObject : public atn::TaskBase {
+
+// sizeof 0xAC8 (allocation in 0x803F1BB4). Vtable 0x8078CB98.
+class FragileObject : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x803F1E8C
-    virtual void vfunc1();  // slot 1 0x803F2044
-    virtual void vfunc2();  // slot 2 0x803F2344
-    virtual void vfunc3();  // slot 3 0x803F2BA0
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x803F2C1C
-    virtual void vfunc6();  // slot 6 0x803F2CD0
-    virtual void vfunc7();  // slot 7 0x803F33A4
-    virtual void vfunc8();  // slot 8 0x803F2110
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x803F4698
-    virtual void vfunc13();  // slot 13 0x803F4674
-    virtual void vfunc14();  // slot 14 0x803F3820
-    virtual void vfunc15();  // slot 15 0x803F3ED0
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x803F4714
-    virtual void vfunc19();  // slot 19 0x803F4700
-    virtual void vfunc20();  // slot 20 0x803F46F8
-    virtual void vfunc21();  // slot 21 0x803F46DC
-    virtual void vfunc22();  // slot 22 0x801B7794
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803F3FBC
-    virtual void vfunc26();  // slot 26 0x803F419C
+    // sizeof 0x10.
+    struct UnkA84 {
+        atn::Model* mModel;  // +0x00, one of the two models below, "LIGHTMAP_BLEND" of the CSV file
+        int mUnk04;          // +0x04, is it active
+        int mUnk08;          // +0x08
+        int mUnk0C;          // +0x0C
+    };
+
+    FragileObject(atn::Task* parent, int id, int no);  // 0x803F1C38
+    virtual ~FragileObject();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual bool Slot5();
+    virtual void Slot6();
+    virtual void Slot7();
+    virtual void Slot8();
+    virtual atn::Model* GetCurrentModel();
+    virtual void Slot13(atn::Scene* scene);
+    virtual int ScriptTrigger(ScriptParam* param);
+    virtual int Slot15(GimmickDamageParam* param);
+    virtual atn::ColliBase* Slot18();
+    virtual atn::Vector3 Slot19();
+    virtual float Slot20();
+    virtual int Slot21();
+    virtual void Slot25(atn::MindowsFolder* folder);
+    virtual void Slot26(int state);
+
+    static FragileObject* SetTask(atn::Task* parent, int id, int no);  // 0x803F1BB4
+
+private:
+    // Inlined in GetCurrentModel; the name is descriptive.
+    bool IsBroken() const { return mState >= 4 && mState <= 6; }
+
+    atn::ColliObject mUnkF4;                // +0xF4
+    atn::ColliObject mUnk17C;               // +0x17C
+    float mUnk204;                          // +0x204
+    float mUnk208;                          // +0x208
+    int mUnk20C;                            // +0x20C
+    int mUnk210;                            // +0x210
+    atn::ColliSphere mUnk214;               // +0x214
+    atn::Vector3 mOffset;                   // +0x260, debug label "offset"
+    unsigned char mUnk26C[0xc];             // +0x26C, unknown
+    float mSize;                            // +0x278, debug label "size"
+    int mHP;                                // +0x27C, debug label "HP"
+    int mValidDamage;                       // +0x280, debug label "ValidDamage"
+    int mUnk284;                            // +0x284
+    int mUnk288;                            // +0x288
+    atn::Model mUnk28C;                     // +0x28C, "MODEL_BEFORE" of the CSV file
+    atn::Model mUnk65C;                     // +0x65C, "MODEL_AFTER"
+    atn::EfpFile mUnkA2C;                   // +0xA2C
+    atn::EfpFile mUnkA38;                   // +0xA38
+    atn::EfpFile mUnkA44;                   // +0xA44
+    int mUnkA50;                            // +0xA50, skill number
+    float mUnkA54;                          // +0xA54, 0.01
+    int mUnkA58;                            // +0xA58
+    int mUnkA5C;                            // +0xA5C
+    int mUnkA60;                            // +0xA60
+    float mUnkA64;                          // +0xA64
+    unsigned int mUnkA68;                   // +0xA68
+    atn::SimpleArray<Unk803F3334> mUnkA6C;  // +0xA6C, "MATALPHA"
+    atn::SimpleArray<Unk803F3360> mUnkA74;  // +0xA74, "NODEVIS"
+    atn::SimpleArray<Unk803F3374> mUnkA7C;  // +0xA7C, "MATGLOW"
+    UnkA84 mUnkA84[2];                      // +0xA84
+    atn::static_string<32, char> mUnkAA4;   // +0xAA4, "BOUND_CENTER_NODE"
+    unsigned char mUnkAC4[4];               // +0xAC4, unknown
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_FRAGILEOBJECT
+#endif  // GMK_FRAGILEOBJECT_H

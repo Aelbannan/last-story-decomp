@@ -1,43 +1,61 @@
-// Auto-generated scaffold for gmk::Chain
-// primary vtable: 0x8078F0C8  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_CHAIN
-#define SCAFFOLD_GMK_CHAIN
+#ifndef GMK_CHAIN_H
+#define GMK_CHAIN_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "atn/Matrix3x4.h"
+#include "atn/ModelBase.h"
+#include "gs/GimmickPoint.h"
+
+class CharaTask;
 
 namespace gmk {
-class Chain : public atn::TaskBase {
+
+// sizeof 0x348 (allocation in 0x8043B778). Vtable 0x8078F0C0.
+// Chain that hangs in the map; the model is it087_00.model.
+class Chain : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x8043B8E8
-    virtual void vfunc1();  // slot 1 0x8043B988
-    virtual void vfunc2();  // slot 2 0x8043C368
-    virtual void vfunc3();  // slot 3 0x8043C4E0
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x803ECB7C
-    virtual void vfunc6();  // slot 6 0x803ECBCC
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x803EDF5C
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80012A14
-    virtual void vfunc13();  // slot 13 0x8043D580
-    virtual void vfunc14();  // slot 14 0x8043D568
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x801B7794
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803ED92C
-    virtual void vfunc26();  // slot 26 0x803EDAF0
+    // Reached only through a pointer or stored in a list; real types unknown.
+    struct Unk330;
+
+    // sizeof 0x5C. Constructor 0x8043C334.
+    struct Node {
+        Node();
+
+        int mUnk00;             // +0x00
+        atn::Vector3 mUnk04;    // +0x04
+        atn::Vector3 mUnk10;    // +0x10
+        atn::Matrix3x4 mUnk1C;  // +0x1C
+        atn::Vector3 mUnk4C;    // +0x4C
+        float mUnk58;           // +0x58
+    };
+
+    Chain(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8043B7E8
+    virtual ~Chain();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual void Slot13(atn::Scene* scene);
+    virtual int ScriptTrigger(ScriptParam* param);
+
+    static Chain* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8043B778
+
+private:
+    const gs::GimmickPoint* mPoint;  // +0xF4
+    atn::ModelBase mModel;           // +0xF8
+    CharaTask* mUnk30C;              // +0x30C
+    int mUnk310;                     // +0x310
+    atn::Vector3 mUnk314;            // +0x314
+    atn::Vector3 mUnk320;            // +0x320
+    Node* mNodes;                    // +0x32C, owned, mNodeNum elements
+    Unk330* mUnk330;                 // +0x330, owned array, mNodeNum elements (0x8043C238)
+    int mNodeNum;                    // +0x334
+    float mUnk338;                   // +0x338
+    float mUnk33C;                   // +0x33C
+    float mUnk340;                   // +0x340, 0.98
+    unsigned char mUnk344[4];        // +0x344, unknown
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_CHAIN
+#endif  // GMK_CHAIN_H

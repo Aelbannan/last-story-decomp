@@ -2,7 +2,7 @@
 #ifndef CAMPSAVELOAD_H
 #define CAMPSAVELOAD_H
 
-#include "atn/FadeCapture.h"
+#include "atn/Texture.h"
 #include "atn/LH_Binary.h"
 #include "atn/SimpleArray.h"
 #include "std/basic_string.h"
@@ -83,7 +83,7 @@ public:
     int mUnk170;                                  // +0x170, 0x80117BDC
     int mUnk174;                                  // +0x174, 0x80117BE0
     TutorialPopup* mUnk178;                       // +0x178, 0x80117C70
-    atn::FadeCaptureMember mUnk17C[17];           // +0x17C, array built at 0x80117BE4, 0x30-byte elements
+    atn::Texture mUnk17C[17];           // +0x17C, array built at 0x80117BE4, 0x30-byte elements
     Unk4AC* mUnk4AC;                              // +0x4AC, counted reference to /preload/saveload.pk (0x80117C30, released by 0x80470528)
     int mUnk4B0;                                  // +0x4B0, 0x80117BF4
     int mUnk4B4;                                  // +0x4B4, 0x80117BF8

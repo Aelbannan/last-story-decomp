@@ -1,43 +1,60 @@
-// Auto-generated scaffold for gmk::Fireworks
-// primary vtable: 0x8078DE60  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_FIREWORKS
-#define SCAFFOLD_GMK_FIREWORKS
+#ifndef GMK_FIREWORKS_H
+#define GMK_FIREWORKS_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "Unk800C16C0.h"
+#include "atn/EfpFile.h"
+#include "atn/static_string.h"
+#include "atn/static_vector.h"
 
 namespace gmk {
-class Fireworks : public atn::TaskBase {
+
+// sizeof 0x330 (allocation in 0x8041CD54). Vtable 0x8078DE58.
+class Fireworks : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x8041CF94
-    virtual void vfunc1();  // slot 1 0x8041D2C4
-    virtual void vfunc2();  // slot 2 0x8041D4B4
-    virtual void vfunc3();  // slot 3 0x8041DA40
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x8041DA58
-    virtual void vfunc6();  // slot 6 0x8041DAB8
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x8041D320
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80012A14
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x8041DD8C
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x801B7794
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803ED92C
-    virtual void vfunc26();  // slot 26 0x803EDAF0
+    // sizeof 0x0C.
+    struct Unk230 {
+        Unk230() : mUnk00(0), mUnk04(30), mUnk08(2500.0f) {}
+
+        int mUnk00;    // +0x00, 0
+        int mUnk04;    // +0x04, 30
+        float mUnk08;  // +0x08, 2500
+    };
+
+    Fireworks(atn::Task* parent, int id, int no);  // 0x8041CDD8
+    virtual ~Fireworks();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual bool Slot5();
+    virtual void Slot6();
+    virtual void Slot8();
+    virtual int ScriptTrigger(ScriptParam* param);
+
+    static Fireworks* SetTask(atn::Task* parent, int id, int no);  // 0x8041CD54
+
+private:
+    atn::EfpFile mUnkF4[6];                   // +0xF4
+    atn::static_string<32, char> mUnk13C[6];  // +0x13C
+    float mUnk1FC;                            // +0x1FC
+    float mUnk200;                            // +0x200
+    float mUnk204;                            // +0x204
+    float mUnk208;                            // +0x208
+    float mUnk20C;                            // +0x20C
+    float mUnk210;                            // +0x210
+    int mUnk214;                              // +0x214, 60
+    int mUnk218;                              // +0x218
+    int mUnk21C;                              // +0x21C, -1
+    int mUnk220;                              // +0x220
+    int mUnk224;                              // +0x224, 300
+    int mUnk228;                              // +0x228
+    atn::static_vector<Unk230, 6> mUnk22C;    // +0x22C
+    atn::static_vector<Unk230, 8> mUnk278;    // +0x278
+    Unk800C16C0 mLight;                       // +0x2DC
+    unsigned char mUnk32C[4];                 // +0x32C, unknown
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_FIREWORKS
+#endif  // GMK_FIREWORKS_H

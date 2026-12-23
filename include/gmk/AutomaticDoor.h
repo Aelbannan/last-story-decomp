@@ -1,43 +1,68 @@
-// Auto-generated scaffold for gmk::AutomaticDoor
-// primary vtable: 0x8078CC38  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_AUTOMATICDOOR
-#define SCAFFOLD_GMK_AUTOMATICDOOR
+#ifndef GMK_AUTOMATICDOOR_H
+#define GMK_AUTOMATICDOOR_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "atn/ColliObject.h"
+#include "atn/EfpFile.h"
+#include "atn/Texture.h"
+#include "atn/static_string.h"
 
 namespace gmk {
-class AutomaticDoor : public atn::TaskBase {
+
+// sizeof 0x6F8 (allocation in 0x803F471C). Vtable 0x8078CC30.
+class AutomaticDoor : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x803F4948
-    virtual void vfunc1();  // slot 1 0x803F4A4C
-    virtual void vfunc2();  // slot 2 0x803F4D98
-    virtual void vfunc3();  // slot 3 0x803F5AD8
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x803F5B48
-    virtual void vfunc6();  // slot 6 0x803F5C2C
-    virtual void vfunc7();  // slot 7 0x803F60E8
-    virtual void vfunc8();  // slot 8 0x803F4B80
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x803F69DC
-    virtual void vfunc13();  // slot 13 0x803F69C8
-    virtual void vfunc14();  // slot 14 0x803F6280
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x801B7794
-    virtual void vfunc23();  // slot 23 0x803F699C
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803ED92C
-    virtual void vfunc26();  // slot 26 0x803F68B4
+    // sizeof 0x30. Constructor 0x803F4894, destructor 0x803F48E0.
+    struct Unk610 {
+        Unk610();
+        ~Unk610();
+
+        int mUnk00[3];           // +0x00, -1
+        atn::EfpFile mUnk0C[3];  // +0x0C
+    };
+
+    AutomaticDoor(atn::Task* parent, int id, int no);  // 0x803F47A0
+    virtual ~AutomaticDoor();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual bool Slot5();
+    virtual void Slot6();
+    virtual void Slot7();
+    virtual void Slot8();
+    virtual atn::Model* GetCurrentModel();
+    virtual void Slot13(atn::Scene* scene);
+    virtual int ScriptTrigger(ScriptParam* param);
+    virtual int Slot23(int arg);
+    virtual void Slot26(int state);
+
+    static AutomaticDoor* SetTask(atn::Task* parent, int id, int no);  // 0x803F471C
+
+private:
+    atn::Model mModel;                     // +0xF4
+    atn::ColliObject mColli;               // +0x4C4
+    atn::ColliObject mUnk54C;              // +0x54C
+    float mUnk5D4;                         // +0x5D4
+    float mUnk5D8;                         // +0x5D8
+    int mUnk5DC;                           // +0x5DC
+    int mUnk5E0;                           // +0x5E0
+    int mUnk5E4;                           // +0x5E4
+    int mUnk5E8;                           // +0x5E8
+    int mUnk5EC;                           // +0x5EC
+    int mUnk5F0;                           // +0x5F0
+    int mUnk5F4;                           // +0x5F4, -1
+    atn::Vector3 mUnk5F8;                  // +0x5F8
+    float mUnk604;                         // +0x604
+    int mUnk608;                           // +0x608
+    int mUnk60C;                           // +0x60C
+    Unk610 mUnk610[3];                     // +0x610
+    atn::Texture mUnk6A0;        // +0x6A0, a texture
+    int mUnk6D0;                           // +0x6D0
+    atn::static_string<32, char> mUnk6D4;  // +0x6D4
+    unsigned char mUnk6F4[4];              // +0x6F4, unknown
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_AUTOMATICDOOR
+#endif  // GMK_AUTOMATICDOOR_H

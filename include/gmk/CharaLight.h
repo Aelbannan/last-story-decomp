@@ -1,43 +1,53 @@
-// Auto-generated scaffold for gmk::CharaLight
-// primary vtable: 0x8078E2B0  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_CHARALIGHT
-#define SCAFFOLD_GMK_CHARALIGHT
+#ifndef GMK_CHARALIGHT_H
+#define GMK_CHARALIGHT_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "Unk800C16C0.h"
+#include "atn/Vector2.h"
+#include "gs/GimmickPoint.h"
+
+class CharaTask;
 
 namespace gmk {
-class CharaLight : public atn::TaskBase {
+
+// sizeof 0x1A0 (allocation in 0x80422610). Vtable 0x8078E2A8.
+class CharaLight : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x804227A4
-    virtual void vfunc1();  // slot 1 0x80422960
-    virtual void vfunc2();  // slot 2 0x80422BF4
-    virtual void vfunc3();  // slot 3 0x80422F6C
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x80422F70
-    virtual void vfunc6();  // slot 6 0x80422F78
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x804229A8
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80012A14
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x804230FC
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x80423194
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x804231C0
-    virtual void vfunc26();  // slot 26 0x80423160
+    // sizeof 0x0C.
+    struct Unk154 {
+        Unk154() : mUnk00(0.0f), mSize(0.0f, 0.0f) {}
+
+        float mUnk00;        // +0x00
+        atn::Vector2 mSize;  // +0x04, debug labels "SizeX" and "SizeZ"
+    };
+
+    CharaLight(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80422684
+    virtual ~CharaLight();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual bool Slot5();
+    virtual void Slot6();
+    virtual void Slot8();
+    virtual int ScriptTrigger(ScriptParam* param);
+    virtual bool Slot22();
+    virtual void Slot25(atn::MindowsFolder* folder);
+    virtual void Slot26(int state);
+
+    static CharaLight* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80422610
+
+private:
+    const gs::GimmickPoint* mPoint;  // +0xF4
+    Unk800C16C0 mLight;              // +0xF8
+    CharaTask* mUnk148;              // +0x148
+    int mUnk14C;                     // +0x14C
+    float mUnk150;                   // +0x150
+    Unk154 mUnk154[5];               // +0x154
+    atn::Vector2 mUnk190;            // +0x190, previous size
+    atn::Vector2 mSize;              // +0x198, debug labels "SizeX" and "SizeZ"
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_CHARALIGHT
+#endif  // GMK_CHARALIGHT_H

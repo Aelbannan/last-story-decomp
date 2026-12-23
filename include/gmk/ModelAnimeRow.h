@@ -1,0 +1,58 @@
+#pragma once
+#ifndef GMK_MODELANIMEROW_H
+#define GMK_MODELANIMEROW_H
+
+namespace atn {
+class CsvTab;
+class Material;
+class Model;
+}  // namespace atn
+
+// Rows of a gimmick's CSV file that change a part of its model at a frame of the motion. The real names are unknown:
+// the types have the addresses of their constructors. Used by gmk::FragileObject, gmk::LemonBucket and
+// gmk::MotionObject.
+namespace gmk {
+
+// "MATALPHA" row: fades a material. sizeof 0x1C.
+struct Unk803F3334 {
+    Unk803F3334();  // 0x803F3334
+
+    void fn_803EBC44(atn::CsvTab* csv, atn::Model* model);  // reads the row
+    void fn_803EBE74(atn::Model* model);                    // changes the material for the current frame
+
+    atn::Material* mMaterial;  // +0x00, null if the model does not have it
+    int mStart;                // +0x04, frame
+    int mDuration;             // +0x08, frames
+    float mUnk0C;              // +0x0C, 1; alpha of the material before the change
+    float mUnk10;              // +0x10, 1; alpha after the change
+    int mUnk14;                // +0x14, -1
+    int mUnk18;                // +0x18
+};
+
+// "NODEVIS" row: shows a node from a frame on. sizeof 0x08.
+struct Unk803F3360 {
+    Unk803F3360();  // 0x803F3360
+
+    void fn_803EC0A4(atn::CsvTab* csv);   // reads the row
+    void fn_803EC0F8(atn::Model* model);  // changes the node for the current frame
+
+    unsigned int mNodeCrc;  // +0x00, CRC of the name, 0 for no node
+    int mStart;             // +0x04, frame, -1
+};
+
+// "MATGLOW" row: makes a material glow when a player is near. sizeof 0x1C. Applied by 0x803F42C8.
+struct Unk803F3374 {
+    Unk803F3374();  // 0x803F3374
+
+    atn::Material* mMaterial;  // +0x00
+    float mUnk04;              // +0x04, 1
+    float mUnk08;              // +0x08
+    float mUnk0C;              // +0x0C
+    int mUnk10;                // +0x10, -1, compared with 0x80179AB4 of the player
+    int mUnk14;                // +0x14, -1, compared with 0x80179A34 of the player
+    int mUnk18;                // +0x18, -1
+};
+
+}  // namespace gmk
+
+#endif  // GMK_MODELANIMEROW_H

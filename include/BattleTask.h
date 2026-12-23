@@ -3,6 +3,8 @@
 #define BATTLETASK_H
 
 #include "AttackInfo.h"
+#include "Bullet.h"
+#include "HomingBullet.h"
 #include "atn/Color.h"
 #include "atn/EffFile.h"
 #include "atn/EfpFile.h"
@@ -13,10 +15,8 @@
 #include "atn/Vector3.h"
 #include "atn/static_deque.h"
 
-class Bullet;
 class AttackResult;  // list of the characters hit, filled by BattleTask::Attack; layout unknown
 class CharaTask;
-class HomingBullet;
 class HomingParam;
 
 namespace atn {
@@ -234,8 +234,8 @@ public:
     int mUnk48;                                            // +0x00048
     unsigned char mUnk4C[0x100];                           // +0x0004C, unknown
     int mHitId;                                            // +0x0014C, last number given out by GetHitId
-    unsigned char mBullet[BULLET_MAX * 0xA0];              // +0x00150, Bullet[256] (constructor 0x8010ED4C)
-    unsigned char mHomingBullet[HOMING_BULLET_MAX * 0xC8]; // +0x0A150, HomingBullet[32] (constructor 0x80441590)
+    Bullet mBullet[BULLET_MAX];                            // +0x00150
+    HomingBullet mHomingBullet[HOMING_BULLET_MAX];         // +0x0A150
     BetoModel mBetoModel[8];                               // +0x0BA50
     atn::D2A_Task* mUnkCB30;                               // +0x0CB30
     int mUnkCB34;                                          // +0x0CB34

@@ -1,19 +1,27 @@
-// Auto-generated scaffold for PickTask
-// primary vtable: 0x807948F0  (5 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_PICKTASK
-#define SCAFFOLD_PICKTASK
+#ifndef PICKTASK_H
+#define PICKTASK_H
 
-#include "atn/TaskBase.h"
+#include "atn/Task.h"
 
-class PickTask : public atn::TaskBase {
+// Keeps two flags for every pair of characters. sizeof 0x5150 (allocation in 0x80548D58). Vtable 0x807948E8.
+// Child of BattleTask; the indices are those of BattleTask::fn_80102890.
+class PickTask : public atn::Task {
 public:
-    virtual void vfunc0();  // slot 0 0x80548DE8
-    virtual void vfunc1();  // slot 1 0x80548E48
-    virtual void vfunc2();  // slot 2 0x80548E74
-    virtual void vfunc3();  // slot 3 0x80043128
-    virtual void vfunc4();  // slot 4 0x80013CAC
+    enum { CHARA_MAX = 72 };
+
+    PickTask(atn::Task* parent);
+    virtual ~PickTask();         // slot 0 0x80548DE8
+    virtual bool Query();        // slot 1 0x80548E48
+    virtual void LoopExecute();  // slot 2 0x80548E74
+
+    static PickTask* SetTask(atn::Task* parent);  // 0x80548D58, creates it only once
+
+    static PickTask* instance_;  // 0x8087F898, name inferred from the other tasks
+
+private:
+    unsigned char mUnk48[4];                   // +0x48, unknown
+    unsigned int mFlags[CHARA_MAX][CHARA_MAX];  // +0x4C, bits 1 and 2
 };
 
-#endif  // SCAFFOLD_PICKTASK
+#endif  // PICKTASK_H

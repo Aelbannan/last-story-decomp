@@ -1,43 +1,48 @@
-// Auto-generated scaffold for gmk::Cannon
-// primary vtable: 0x8078D3C8  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_CANNON
-#define SCAFFOLD_GMK_CANNON
+#ifndef GMK_CANNON_H
+#define GMK_CANNON_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "atn/EfpFile.h"
+#include "atn/static_string.h"
 
 namespace gmk {
-class Cannon : public atn::TaskBase {
+
+// sizeof 0x930 (allocation in 0x80408324). Vtable 0x8078D3C0.
+class Cannon : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x80408464
-    virtual void vfunc1();  // slot 1 0x80408520
-    virtual void vfunc2();  // slot 2 0x80408578
-    virtual void vfunc3();  // slot 3 0x804088C0
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x80408920
-    virtual void vfunc6();  // slot 6 0x804089A0
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x80408C94
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80409398
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x80408D58
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x801B7794
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x804091FC
-    virtual void vfunc26();  // slot 26 0x8040913C
+    Cannon(atn::Task* parent, int id, int no);  // 0x804083A8
+    virtual ~Cannon();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual bool Slot5();
+    virtual void Slot6();
+    virtual void Slot8();
+    virtual atn::Model* GetCurrentModel();
+    virtual int ScriptTrigger(ScriptParam* param);
+    virtual void Slot25(atn::MindowsFolder* folder);
+    virtual void Slot26(int state);
+
+    static Cannon* SetTask(atn::Task* parent, int id, int no);  // 0x80408324
+
+private:
+    atn::Model mModel;                     // +0xF4
+    atn::Model mUnk4C4;                    // +0x4C4
+    atn::EfpFile mUnk894;                  // +0x894
+    atn::EfpFile mUnk8A0;                  // +0x8A0
+    int mShootWait;                        // +0x8AC, debug label "shootWait"
+    int mShootWaitRand;                    // +0x8B0, debug label "shootWaitRand"
+    int mUnk8B4;                           // +0x8B4
+    atn::static_string<32, char> mUnk8B8;  // +0x8B8
+    atn::static_string<32, char> mUnk8D8;  // +0x8D8
+    atn::static_string<32, char> mUnk8F8;  // +0x8F8
+    int mUnk918;                           // +0x918
+    float mUnk91C;                         // +0x91C
+    float mUnk920;                         // +0x920
+    atn::Vector3 mWindDirection;           // +0x924, debug label "windDirection"
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_CANNON
+#endif  // GMK_CANNON_H

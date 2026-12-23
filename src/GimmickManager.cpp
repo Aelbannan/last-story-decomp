@@ -1,8 +1,8 @@
 #include "GimmickManager.h"
 #include "GimmickCommon.h"
+#include "gmk/SavePoint.h"
 
 extern "C" {
-GimmickCommon* fn_80435CE4(GimmickManager* parent, int id, int flag);
 GimmickCommon* fn_804093B4(GimmickManager* parent, int id, int flag);
 }
 
@@ -13,7 +13,7 @@ GimmickManager::~GimmickManager() {
 bool GimmickManager::Query() {
     if (mState == 0) {
         mState = 1;
-        mUnk80 = fn_80435CE4(this, 63000, -1);
+        mUnk80 = gmk::SavePoint::SetTask(this, 63000, -1);
         mUnk80->SetTaskPause(1);
         GimmickCommon* task80 = mUnk80;
         if (mHead != 0) {

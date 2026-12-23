@@ -1,43 +1,55 @@
-// Auto-generated scaffold for gmk::LemonBucket
-// primary vtable: 0x8078EC10  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_LEMONBUCKET
-#define SCAFFOLD_GMK_LEMONBUCKET
+#ifndef GMK_LEMONBUCKET_H
+#define GMK_LEMONBUCKET_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "atn/SimpleArray.h"
+#include "gmk/ModelAnimeRow.h"
+#include "gs/GimmickPoint.h"
 
 namespace gmk {
-class LemonBucket : public atn::TaskBase {
+
+class Lemon;
+
+// sizeof 0x8D8 (allocation in 0x8042F7EC). Vtable 0x8078EC08.
+class LemonBucket : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x80430FC0
-    virtual void vfunc1();  // slot 1 0x8042F97C
-    virtual void vfunc2();  // slot 2 0x8042FAC4
-    virtual void vfunc3();  // slot 3 0x804302FC
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x804303D4
-    virtual void vfunc6();  // slot 6 0x80430428
-    virtual void vfunc7();  // slot 7 0x804307B4
-    virtual void vfunc8();  // slot 8 0x8042FA08
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80430FA4
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x804308F8
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x80430BC0
-    virtual void vfunc17();  // slot 17 0x80430D7C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x80430BAC
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x80430DE4
-    virtual void vfunc26();  // slot 26 0x80430B54
+    LemonBucket(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8042F860
+    virtual ~LemonBucket();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual bool Slot5();
+    virtual void Slot6();
+    virtual void Slot7();
+    virtual void Slot8();
+    virtual atn::Model* GetCurrentModel();
+    virtual int ScriptTrigger(ScriptParam* param);
+    virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);
+    virtual void Slot17(atn::Task* chara);
+    virtual bool Slot22();
+    virtual void Slot25(atn::MindowsFolder* folder);
+    virtual void Slot26(int state);
+
+    static LemonBucket* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8042F7EC
+
+private:
+    const gs::GimmickPoint* mPoint;         // +0xF4
+    atn::Vector3 mUnkF8;                    // +0xF8
+    atn::Model mModel;                      // +0x104
+    atn::Model mUnk4D4;                     // +0x4D4
+    atn::SimpleArray<Unk803F3334> mUnk8A4;  // +0x8A4
+    atn::SimpleArray<Unk803F3360> mUnk8AC;  // +0x8AC
+    atn::SimpleArray<Lemon*> mLemons;       // +0x8B4
+    float mPositionRand;                    // +0x8BC, debug label "positionRand"
+    float mRotationRand;                    // +0x8C0, debug label "rotationRand"
+    float mSpeedRand;                       // +0x8C4, debug label "speedRand"
+    float mSpeedBase;                       // +0x8C8, debug label "speedBase"
+    int mUnk8CC;                            // +0x8CC
+    float mUnk8D0;                          // +0x8D0
+    float mUnk8D4;                          // +0x8D4
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_LEMONBUCKET
+#endif  // GMK_LEMONBUCKET_H

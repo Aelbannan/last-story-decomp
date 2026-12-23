@@ -2,7 +2,7 @@
 #ifndef NEWSTAFFROLL_H
 #define NEWSTAFFROLL_H
 
-#include "atn/FadeCapture.h"
+#include "atn/Texture.h"
 #include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/SimpleArray.h"
@@ -35,7 +35,7 @@ public:
     atn::SimpleArray<Unk6C> mUnk6C;  // +0x6C, freed at 0x805312D0, elements destroyed by 0x805311DC
     int mDrawOff;                    // +0x74, debug label "DrawOff"
     atn::MindowsScopePtr mUnk78;     // +0x78, destroyed at 0x805312C4
-    atn::FadeCaptureMember mUnk7C;   // +0x7C, constructed at 0x80531110
+    atn::Texture mUnk7C;   // +0x7C, constructed at 0x80531110
     atn::FadeColor* mUnkAC;          // +0xAC, 0x80531114
 };
 

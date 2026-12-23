@@ -1,43 +1,57 @@
-// Auto-generated scaffold for gmk::FlyObjManager
-// primary vtable: 0x8078E510  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_FLYOBJMANAGER
-#define SCAFFOLD_GMK_FLYOBJMANAGER
+#ifndef GMK_FLYOBJMANAGER_H
+#define GMK_FLYOBJMANAGER_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "atn/ColliSphere.h"
+#include "atn/SimpleArray.h"
+#include "gs/GimmickPoint.h"
 
 namespace gmk {
-class FlyObjManager : public atn::TaskBase {
+
+// sizeof 0x620 (allocation in 0x80427EB4). Vtable 0x8078E508.
+class FlyObjManager : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x804280B4
-    virtual void vfunc1();  // slot 1 0x8042813C
-    virtual void vfunc2();  // slot 2 0x804282B8
-    virtual void vfunc3();  // slot 3 0x80428338
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x803ECB7C
-    virtual void vfunc6();  // slot 6 0x804283EC
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x803EDF5C
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80012A14
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x8042856C
-    virtual void vfunc15();  // slot 15 0x80428928
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x801B7794
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803ED92C
-    virtual void vfunc26();  // slot 26 0x803EDAF0
+    // sizeof 0x450. Constructor 0x80427730, destructor 0x80427804.
+    struct Unit {
+        Unit();
+        ~Unit();
+
+        int mUnk00;               // +0x00
+        atn::ColliSphere mColli;  // +0x04
+        unsigned char mUnk50[4];  // +0x50, unknown
+        atn::Model mModel;        // +0x54
+        atn::Vector3 mUnk424;     // +0x424
+        atn::Vector3 mUnk430;     // +0x430
+        atn::Vector3 mUnk43C;     // +0x43C
+        int mUnk448;              // +0x448, 1
+        int mUnk44C;              // +0x44C
+    };
+
+    FlyObjManager(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80427F28
+    virtual ~FlyObjManager();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual void Slot6();
+    virtual int ScriptTrigger(ScriptParam* param);
+    virtual int Slot15(GimmickDamageParam* param);
+
+    static FlyObjManager* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80427EB4
+
+private:
+    char mModelName[256];            // +0xF4
+    char mUnk1F4[4][256];            // +0x1F4
+    atn::SimpleArray<Unit> mUnits;   // +0x5F4
+    int mUnk5FC;                     // +0x5FC
+    float mUnk600;                   // +0x600
+    float mUnk604;                   // +0x604
+    atn::Vector3 mUnk608;            // +0x608
+    const gs::GimmickPoint* mPoint;  // +0x614
+    int mUnk618;                     // +0x618
+    int mUnk61C;                     // +0x61C
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_FLYOBJMANAGER
+#endif  // GMK_FLYOBJMANAGER_H

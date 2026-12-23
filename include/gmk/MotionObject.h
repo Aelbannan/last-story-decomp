@@ -1,43 +1,114 @@
-// Auto-generated scaffold for gmk::MotionObject
-// primary vtable: 0x8078D8B8  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_MOTIONOBJECT
-#define SCAFFOLD_GMK_MOTIONOBJECT
+#ifndef GMK_MOTIONOBJECT_H
+#define GMK_MOTIONOBJECT_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "atn/EfpFile.h"
+#include "atn/SimpleArray.h"
+#include "atn/static_string.h"
+#include "gmk/ModelAnimeRow.h"
+
+namespace atn {
+class ColliSphere;
+}  // namespace atn
 
 namespace gmk {
-class MotionObject : public atn::TaskBase {
+
+// sizeof 0x2348 (allocation in 0x80412AFC). Vtable 0x8078D8B0.
+class MotionObject : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x80412F28
-    virtual void vfunc1();  // slot 1 0x80412FFC
-    virtual void vfunc2();  // slot 2 0x804131A4
-    virtual void vfunc3();  // slot 3 0x80413AAC
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x80413B1C
-    virtual void vfunc6();  // slot 6 0x80413BD4
-    virtual void vfunc7();  // slot 7 0x80414328
-    virtual void vfunc8();  // slot 8 0x804130B8
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x804137C4
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x804145B8
-    virtual void vfunc15();  // slot 15 0x804145E8
-    virtual void vfunc16();  // slot 16 0x80414824
-    virtual void vfunc17();  // slot 17 0x8041482C
-    virtual void vfunc18();  // slot 18 0x80414A6C
-    virtual void vfunc19();  // slot 19 0x804149F0
-    virtual void vfunc20();  // slot 20 0x80414994
-    virtual void vfunc21();  // slot 21 0x80414974
-    virtual void vfunc22();  // slot 22 0x801B7794
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803ED92C
-    virtual void vfunc26();  // slot 26 0x804146E4
+    // sizeof 0x14.
+    struct Unk1F9C {
+        Unk1F9C() : mUnk00(-1), mUnk04(0.0f), mUnk08(0), mUnk09(0), mUnk0C(0.0f), mUnk10(1.0f) {}
+
+        int mUnk00;            // +0x00, -1
+        float mUnk04;          // +0x04
+        unsigned char mUnk08;  // +0x08
+        unsigned char mUnk09;  // +0x09
+        float mUnk0C;          // +0x0C
+        float mUnk10;          // +0x10, 1
+    };
+
+    // sizeof 0x0C. Constructor 0x80412D94, destructor 0x80412DA8.
+    struct Unk203C {
+        struct Unk00;  // real type unknown
+
+        Unk203C();
+        ~Unk203C();
+
+        Unk00* mUnk00;             // +0x00, owned, polymorphic
+        int mUnk04;                // +0x04
+        atn::ColliSphere* mColli;  // +0x08, owned
+    };
+
+    // sizeof 0x10.
+    struct Unk209C {
+        atn::EfpFile mUnk00;  // +0x00
+        int mUnk0C;           // +0x0C
+    };
+
+    // sizeof 0x08.
+    struct Unk211C {
+        Unk211C() : mUnk00(-1), mUnk04(0) {}
+
+        int mUnk00;  // +0x00, -1
+        int mUnk04;  // +0x04
+    };
+
+    // sizeof 0x24.
+    struct Unk2160 {
+        Unk2160() : mUnk00(0) {}
+
+        int mUnk00;           // +0x00
+        float mUnk04;         // +0x04
+        float mUnk08;         // +0x08
+        float mUnk0C;         // +0x0C
+        float mUnk10;         // +0x10
+        atn::Vector3 mUnk14;  // +0x14
+        float mUnk20;         // +0x20
+    };
+
+    MotionObject(atn::Task* parent, int id, int no);  // 0x80412B80
+    virtual ~MotionObject();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual bool Slot5();
+    virtual void Slot6();
+    virtual void Slot7();
+    virtual void Slot8();
+    virtual atn::Model* GetCurrentModel();
+    virtual int ScriptTrigger(ScriptParam* param);
+    virtual int Slot15(GimmickDamageParam* param);
+    virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);
+    virtual void Slot17(atn::Task* chara);
+    virtual atn::ColliBase* Slot18();
+    virtual atn::Vector3 Slot19();
+    virtual float Slot20();
+    virtual int Slot21();
+    virtual void Slot26(int state);
+
+    static MotionObject* SetTask(atn::Task* parent, int id, int no);  // 0x80412AFC
+
+private:
+    int mUnkF4;                                 // +0xF4
+    int mUnkF8;                                 // +0xF8
+    atn::Model mModels[8];                      // +0xFC
+    int mUnk1F7C[8];                            // +0x1F7C
+    Unk1F9C mUnk1F9C[8];                        // +0x1F9C
+    Unk203C mUnk203C[8];                        // +0x203C
+    Unk209C mUnk209C[8];                        // +0x209C
+    Unk211C mUnk211C[8];                        // +0x211C
+    int mUnk215C;                               // +0x215C
+    Unk2160 mUnk2160[8];                        // +0x2160
+    int mUnk2280;                               // +0x2280, -1
+    atn::static_string<32, char> mUnk2284;      // +0x2284
+    int mUnk22A4[8];                            // +0x22A4
+    atn::SimpleArray<Unk803F3334> mUnk22C4[8];  // +0x22C4
+    atn::SimpleArray<Unk803F3360> mUnk2304[8];  // +0x2304
+    unsigned char mUnk2344[4];                  // +0x2344, unknown
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_MOTIONOBJECT
+#endif  // GMK_MOTIONOBJECT_H

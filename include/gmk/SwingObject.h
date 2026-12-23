@@ -1,43 +1,73 @@
-// Auto-generated scaffold for gmk::SwingObject
-// primary vtable: 0x8078D0A0  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_SWINGOBJECT
-#define SCAFFOLD_GMK_SWINGOBJECT
+#ifndef GMK_SWINGOBJECT_H
+#define GMK_SWINGOBJECT_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "atn/EfpFile.h"
+#include "atn/ModelBase.h"
+#include "gs/GimmickPoint.h"
 
 namespace gmk {
-class SwingObject : public atn::TaskBase {
+
+// sizeof 0x3A8 (allocation in 0x803FE390). Vtable 0x8078D098.
+// LastWorld_tools.rso also names gmk::SwingObjectInstance, probably what the elements of mUnk35C point to.
+class SwingObject : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x803FE798
-    virtual void vfunc1();  // slot 1 0x803FE828
-    virtual void vfunc2();  // slot 2 0x803FEC54
-    virtual void vfunc3();  // slot 3 0x803FF818
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x803ECB7C
-    virtual void vfunc6();  // slot 6 0x803FF834
-    virtual void vfunc7();  // slot 7 0x803FF94C
-    virtual void vfunc8();  // slot 8 0x803EDF5C
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80012A14
-    virtual void vfunc13();  // slot 13 0x80400714
-    virtual void vfunc14();  // slot 14 0x804006FC
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x801B7794
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x803FF9A4
-    virtual void vfunc26();  // slot 26 0x803EDAF0
+    // sizeof 0x24.
+    struct Swing {
+        Swing() : mWindVec(0.0f), mTwistPower(0.5f), mWindPowerRand(0.0f) {}
+
+        float mWindPower;      // +0x00, debug label "wind_power"
+        float mWindVec;        // +0x04, debug label "wind_vec"
+        float mDegreeMin;      // +0x08, debug label "degree_min"
+        float mDegreeMax;      // +0x0C, debug label "degree_max"
+        float mMiddleBottom;   // +0x10, debug label "middle/bottom (%)"
+        float mNodeTimeLag;    // +0x14, debug label "node_time_lag"
+        float mTimeSpeed;      // +0x18, debug label "time_speed"
+        float mTwistPower;     // +0x1C, debug label "twist_power"
+        float mWindPowerRand;  // +0x20, debug label "wind_power_rand"
+    };
+
+    SwingObject(atn::Task* parent, int id, int no);  // inlined in SetTask
+    SwingObject(atn::Task* parent, const gs::GimmickPoint* point);  // inlined in SetTask
+    virtual ~SwingObject();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual void Slot6();
+    virtual void Slot7();
+    virtual void Slot13(atn::Scene* scene);
+    virtual int ScriptTrigger(ScriptParam* param);
+    virtual void Slot25(atn::MindowsFolder* folder);
+
+    static SwingObject* SetTask(atn::Task* parent, int id, int no);  // 0x803FE390
+    static SwingObject* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803FE570
+
+private:
+    atn::ModelBase mModel;     // +0xF4
+    int mUnk308;               // +0x308
+    int mUnk30C;               // +0x30C
+    int mUnk310;               // +0x310
+    Swing mSwings[2];          // +0x314
+    Swing* mUnk35C;            // +0x35C, points to an element of mSwings
+    int mUnk360;               // +0x360
+    int mUnk364;               // +0x364
+    int mUnk368;               // +0x368
+    float mUnk36C;             // +0x36C, 45
+    float mUnk370;             // +0x370
+    float mUnk374;             // +0x374
+    float mUnk378;             // +0x378
+    float mUnk37C;             // +0x37C
+    float mUnk380;             // +0x380
+    float mUnk384;             // +0x384
+    int mAxis1;                // +0x388, debug label "axis1", 2
+    int mAxis2;                // +0x38C, debug label "axis2", 1
+    float mUnk390;             // +0x390
+    bool mUnk394;              // +0x394
+    atn::EfpFile mUnk398;      // +0x398
+    unsigned char mUnk3A4[4];  // +0x3A4, unknown
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_SWINGOBJECT
+#endif  // GMK_SWINGOBJECT_H

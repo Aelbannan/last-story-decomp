@@ -1,43 +1,72 @@
-// Auto-generated scaffold for gmk::Leaf
-// primary vtable: 0x8078D138  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_LEAF
-#define SCAFFOLD_GMK_LEAF
+#ifndef GMK_LEAF_H
+#define GMK_LEAF_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "atn/SimpleArray.h"
+
+namespace atn {
+class ModelInstance;
+}  // namespace atn
 
 namespace gmk {
-class Leaf : public atn::TaskBase {
+
+// sizeof 0x138 (allocation in 0x80400728). Vtable 0x8078D130.
+class Leaf : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x80400818
-    virtual void vfunc1();  // slot 1 0x80400904
-    virtual void vfunc2();  // slot 2 0x8040099C
-    virtual void vfunc3();  // slot 3 0x80400C74
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x803ECB7C
-    virtual void vfunc6();  // slot 6 0x8040134C
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x803EDF5C
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x80012A14
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x80012714
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x80402970
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x801B7794
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x80402768
-    virtual void vfunc26();  // slot 26 0x803EDAF0
+    // sizeof 0x30. Constructor 0x80401610.
+    struct Piece {
+        Piece();
+
+        atn::ModelInstance* mInstance;  // +0x00
+        atn::Vector3 mUnk04;            // +0x04
+        atn::Vector3 mUnk10;            // +0x10
+        float mUnk1C;                   // +0x1C
+        float mUnk20;                   // +0x20
+        float mUnk24;                   // +0x24
+        float mUnk28;                   // +0x28
+        unsigned char mUnk2C[4];        // +0x2C, unknown
+    };
+
+    Leaf(atn::Task* parent, int id, int no)
+        : GimmickCommon(parent, id, no),
+          mUnkF4(0),
+          mWindDir(0.0f, 0.0f, 1.0f),
+          mWindVel(0.3f),
+          mUnk10C(0.3f),
+          mFlowLength(180.0f),
+          mNumLeaf(10),
+          mUnk118(false),
+          mUnk120(0.0f),
+          mUnk124(0.0f),
+          mUnk128(0) {}
+    virtual ~Leaf();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual void Slot6();
+    virtual float Slot20();
+    virtual void Slot25(atn::MindowsFolder* folder);
+
+    static Leaf* SetTask(atn::Task* parent, int id, int no);  // 0x80400728
+
+private:
+    int mUnkF4;                       // +0xF4, debug label "state", which is also the label of mState
+    int mType;                        // +0xF8, debug label "type"
+    atn::Vector3 mWindDir;            // +0xFC, debug label "winddir"
+    float mWindVel;                   // +0x108, debug label "windvel"
+    float mUnk10C;                    // +0x10C
+    float mFlowLength;                // +0x110, debug label "flowlength"
+    int mNumLeaf;                     // +0x114, debug label "numleaf", 10
+    bool mUnk118;                     // +0x118
+    float mSize;                      // +0x11C, debug label "size"
+    float mUnk120;                    // +0x120
+    float mUnk124;                    // +0x124
+    int mUnk128;                      // +0x128
+    atn::SimpleArray<Piece> mPieces;  // +0x12C
+    unsigned char mUnk134[4];         // +0x134, unknown
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_LEAF
+#endif  // GMK_LEAF_H

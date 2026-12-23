@@ -1,43 +1,61 @@
-// Auto-generated scaffold for gmk::OpenBoard
-// primary vtable: 0x8078E778  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_OPENBOARD
-#define SCAFFOLD_GMK_OPENBOARD
+#ifndef GMK_OPENBOARD_H
+#define GMK_OPENBOARD_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "atn/ColliObject.h"
+#include "atn/EfpFile.h"
 
 namespace gmk {
-class OpenBoard : public atn::TaskBase {
+
+// sizeof 0x580 (allocation in 0x8042B56C). Vtable 0x8078E770.
+class OpenBoard : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x8042B678
-    virtual void vfunc1();  // slot 1 0x8042B72C
-    virtual void vfunc2();  // slot 2 0x8042B90C
-    virtual void vfunc3();  // slot 3 0x8042BE5C
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x8042BECC
-    virtual void vfunc6();  // slot 6 0x8042BF38
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x8042B77C
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x8042C214
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x8042C174
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x8042C1FC
-    virtual void vfunc23();  // slot 23 0x803A04B8
-    virtual void vfunc24();  // slot 24 0x800E2FDC
-    virtual void vfunc25();  // slot 25 0x8042C210
-    virtual void vfunc26();  // slot 26 0x8042C1A4
+    OpenBoard(atn::Task* parent, int id, int no)
+        : GimmickCommon(parent, id, no),
+          mModel(8, 0x20),
+          mUnk558(50.0f),
+          mUnk55C(0.0f),
+          mUnk560(0.0f),
+          mUnk564(1.0f),
+          mUnk568(0),
+          mUnk56C(0.0f),
+          mUnk570(0.0f),
+          mUnk574(0.0f),
+          mUnk57C(0.0f) {
+        mState = 0;
+    }
+    virtual ~OpenBoard();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual bool Slot5();
+    virtual void Slot6();
+    virtual void Slot8();
+    virtual atn::Model* GetCurrentModel();
+    virtual int ScriptTrigger(ScriptParam* param);
+    virtual bool Slot22();
+    virtual void Slot25(atn::MindowsFolder* folder);
+    virtual void Slot26(int state);
+
+    static OpenBoard* SetTask(atn::Task* parent, int id, int no);  // 0x8042B56C
+
+private:
+    atn::Model mModel;        // +0xF4
+    atn::ColliObject mColli;  // +0x4C4
+    atn::EfpFile mUnk54C;     // +0x54C
+    float mUnk558;            // +0x558
+    float mUnk55C;            // +0x55C
+    float mUnk560;            // +0x560
+    float mUnk564;            // +0x564
+    unsigned char mUnk568;    // +0x568
+    float mUnk56C;            // +0x56C
+    float mUnk570;            // +0x570
+    float mUnk574;            // +0x574
+    float mUnk578;            // +0x578
+    float mUnk57C;            // +0x57C
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_OPENBOARD
+#endif  // GMK_OPENBOARD_H

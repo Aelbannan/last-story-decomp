@@ -1,43 +1,51 @@
-// Auto-generated scaffold for gmk::TreasureBox
-// primary vtable: 0x8078D5A0  (27 virtuals)
-// base:    atn::TaskBase
 #pragma once
-#ifndef SCAFFOLD_GMK_TREASUREBOX
-#define SCAFFOLD_GMK_TREASUREBOX
+#ifndef GMK_TREASUREBOX_H
+#define GMK_TREASUREBOX_H
 
-#include "atn/TaskBase.h"
+#include "GimmickCommon.h"
+#include "atn/ColliObject.h"
+#include "atn/EfpFile.h"
+#include "gmk/Unk8044D710.h"
+
+namespace db {
+struct TreasureBoxParam;
+}  // namespace db
 
 namespace gmk {
-class TreasureBox : public atn::TaskBase {
+
+// sizeof 0x658 (allocation in 0x8040DC30). Vtable 0x8078D598.
+class TreasureBox : public GimmickCommon {
 public:
-    virtual void vfunc0();  // slot 0 0x8040DD20
-    virtual void vfunc1();  // slot 1 0x8040DDE0
-    virtual void vfunc2();  // slot 2 0x8040DE48
-    virtual void vfunc3();  // slot 3 0x8040E244
-    virtual void vfunc4();  // slot 4 0x80013CAC
-    virtual void vfunc5();  // slot 5 0x8040E2B0
-    virtual void vfunc6();  // slot 6 0x8040E31C
-    virtual void vfunc7();  // slot 7 0x803ECBD0
-    virtual void vfunc8();  // slot 8 0x8040E4E8
-    virtual void vfunc9();  // slot 9 0x803ECB84
-    virtual void vfunc10();  // slot 10 0x803EDF40
-    virtual void vfunc11();  // slot 11 0x803EDF24
-    virtual void vfunc12();  // slot 12 0x8040EC28
-    virtual void vfunc13();  // slot 13 0x803EDF20
-    virtual void vfunc14();  // slot 14 0x8040E620
-    virtual void vfunc15();  // slot 15 0x800FA4F4
-    virtual void vfunc16();  // slot 16 0x803EDE34
-    virtual void vfunc17();  // slot 17 0x803EDF1C
-    virtual void vfunc18();  // slot 18 0x802AEABC
-    virtual void vfunc19();  // slot 19 0x800EB488
-    virtual void vfunc20();  // slot 20 0x800FA4EC
-    virtual void vfunc21();  // slot 21 0x80017944
-    virtual void vfunc22();  // slot 22 0x801B7794
-    virtual void vfunc23();  // slot 23 0x8040EBD8
-    virtual void vfunc24();  // slot 24 0x8040EBE0
-    virtual void vfunc25();  // slot 25 0x803ED92C
-    virtual void vfunc26();  // slot 26 0x8040EB2C
+    TreasureBox(atn::Task* parent, int id, int no)
+        : GimmickCommon(parent, id, no), mModel(8, 0x20), mParam(0), mUnk55C(-1), mUnk654(1) {
+        mState = 0;
+        mUnk560.fn_8044D9BC(this);
+    }
+    virtual ~TreasureBox();
+    virtual bool Query();
+    virtual void LoopExecute();
+    virtual void Draw();
+    virtual bool Slot5();
+    virtual void Slot6();
+    virtual void Slot8();
+    virtual atn::Model* GetCurrentModel();
+    virtual int ScriptTrigger(ScriptParam* param);
+    virtual int Slot23(int arg);
+    virtual void Slot24(int arg0, int arg1);
+    virtual void Slot26(int state);
+
+    static TreasureBox* SetTask(atn::Task* parent, int id, int no);  // 0x8040DC30
+
+private:
+    atn::Model mModel;                   // +0xF4
+    atn::ColliObject mColli;             // +0x4C4
+    atn::EfpFile mUnk54C;                // +0x54C
+    const db::TreasureBoxParam* mParam;  // +0x558, returned by 0x8021ECD0
+    int mUnk55C;                         // +0x55C
+    Unk8044D710 mUnk560;                 // +0x560
+    int mUnk654;                         // +0x654
 };
+
 }  // namespace gmk
 
-#endif  // SCAFFOLD_GMK_TREASUREBOX
+#endif  // GMK_TREASUREBOX_H
