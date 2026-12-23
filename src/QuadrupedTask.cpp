@@ -112,8 +112,8 @@ void QuadrupedTask::LoopExecute() {
     fn_80566FB8();
     mUnk14B4 *= 0.8f;
     float angle = rotation.y + mUnk14B4 - mRotation.y;
-    if ((float)__fabs(angle) > (float)M_PI / 4) {
-        angle = (float)M_PI / 4 * (angle / (float)__fabs(angle));
+    if (fabsf(angle) > (float)M_PI / 4) {
+        angle = (float)M_PI / 4 * (angle / fabsf(angle));
     }
     mUnk14B4 = angle;
     if (mUnkFC0 != 0) {
@@ -353,7 +353,7 @@ void QuadrupedTask::fn_8056796C(float a, const atn::Vector3& direction, float mo
     float angle = atn::NormalizeAngle(direction.y - rotation.y);
     float step = atn::RenderConfig::instance_->mFrameStep;
     moveSpeed *= step;
-    float rate = 0.75f * (float)__fabs(angle / (float)M_PI);
+    float rate = 0.75f * fabsf(angle / (float)M_PI);
     float turnSpeed = mUnk56C;
     turnSpeed *= 1.0f + rate;
     float rotationSpeed = angle * turnSpeed;
@@ -372,7 +372,7 @@ void QuadrupedTask::fn_8056796C(float a, const atn::Vector3& direction, float mo
         if (mUnk570 < 0.5f) {
             limit = 0.0f;
         }
-        float rate = (float)__fabs(angle / (float)M_PI) - limit;
+        float rate = fabsf(angle / (float)M_PI) - limit;
         if (rate < 0.0f) {
             rate = 0.0f;
         }
@@ -385,7 +385,7 @@ void QuadrupedTask::fn_8056796C(float a, const atn::Vector3& direction, float mo
         a = 0.0f;
     }
     mUnk580 += 0.25f * (0.7f * angle) - 0.4f * mUnk580;
-    if ((float)__fabs(mUnk580) < 0.001f) {
+    if (fabsf(mUnk580) < 0.001f) {
         mUnk580 = 0.0f;
     }
     mUnk570 += 0.26f * a - 0.125f * mUnk570;
@@ -520,35 +520,35 @@ void QuadrupedTask::ControlMotion() {
         }
     } else {
         mModel.SetUnk34C(3);
-        float blend = 1.0f - rate;
-        if (blend < 0.0f) {
-            blend = 0.0f;
-        } else if (blend > 1.0f) {
-            blend = 1.0f;
+        float idleBlend = 1.0f - rate;
+        if (idleBlend < 0.0f) {
+            idleBlend = 0.0f;
+        } else if (idleBlend > 1.0f) {
+            idleBlend = 1.0f;
         }
         mModel.SetMotion(0, mUnk484[0], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetUnk20(0, blend);
+        mModel.SetUnk20(0, idleBlend);
 
-        blend = 1.0f - (float)__fabs(1.0f - rate);
-        if (blend < 0.0f) {
-            blend = 0.0f;
-        } else if (blend > 1.0f) {
-            blend = 1.0f;
+        float walkBlend = 1.0f - fabsf(1.0f - rate);
+        if (walkBlend < 0.0f) {
+            walkBlend = 0.0f;
+        } else if (walkBlend > 1.0f) {
+            walkBlend = 1.0f;
         }
         mModel.SetMotion(1, mUnk484[1], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(1, walkSpeed);
-        mModel.SetUnk20(1, blend);
+        mModel.SetUnk20(1, walkBlend);
 
-        blend = rate - 1.0f;
-        if (blend < 0.0f) {
-            blend = 0.0f;
-        } else if (blend > 1.0f) {
-            blend = 1.0f;
+        float runBlend = rate - 1.0f;
+        if (runBlend < 0.0f) {
+            runBlend = 0.0f;
+        } else if (runBlend > 1.0f) {
+            runBlend = 1.0f;
         }
         mModel.SetMotion(2, mUnk484[3], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(2, runSpeed);
-        mModel.SetUnk20(2, blend);
+        mModel.SetUnk20(2, runBlend);
     }
 }
 
@@ -647,7 +647,7 @@ void QuadrupedTask::fn_80568F14(float* speed, atn::Vector3* rotation) {
     *speed = 0.5f;
     atn::Vector3 direction = mAIData.fn_8011BF3C(0) - mPosition;
     *rotation = atn::fn_80011034(direction);
-    if ((float)__fabs(atn::NormalizeAngle(rotation->y - mRotation.y)) > (float)M_PI / 4) {
+    if (fabsf(atn::NormalizeAngle(rotation->y - mRotation.y)) > (float)M_PI / 4) {
         *rotation = atn::fn_80011034(direction);
     } else {
         *rotation = mRotation;
@@ -706,7 +706,7 @@ void QuadrupedTask::fn_80569664(float* speed, atn::Vector3* rotation) {
             *speed = 0.5f;
             atn::Vector3 toTarget = mAIData.fn_8011BF3C(0) - mPosition;
             *rotation = atn::fn_80011034(toTarget);
-            if ((float)__fabs(atn::NormalizeAngle(rotation->y - mRotation.y)) > (float)M_PI / 4) {
+            if (fabsf(atn::NormalizeAngle(rotation->y - mRotation.y)) > (float)M_PI / 4) {
                 *rotation = atn::fn_80011034(toTarget);
             } else {
                 *rotation = mRotation;

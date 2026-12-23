@@ -419,7 +419,7 @@ void Em201ZanGurg::fn_80264C88() {
         mUnk59F = 1;
         BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
         mUnk59F = 0;
-    } else if ((float)__fabs(mModel.GetMotionFrame(0) - 10.0f) < FLT_EPSILON) {
+    } else if (fabsf(mModel.GetMotionFrame(0) - 10.0f) < FLT_EPSILON) {
         mUnk16D0++;
         if (mUnk16D0 > 2) {
             GameTask::instance_->SetLocalFlag(102, 1);

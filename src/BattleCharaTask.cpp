@@ -541,10 +541,10 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                                 }
                             }
                             if (action == -1 && mUnk139C == 0 && (side == 1 || side == 2) &&
-                                (float)__fabs(angle) < M_PI / 4) {
+                                fabsf(angle) < M_PI / 4) {
                                 action = 5;
                             }
-                            if (action == -1 && mUnk139C == 0 && side == 3 && (float)__fabs(angle) < M_PI / 4 &&
+                            if (action == -1 && mUnk139C == 0 && side == 3 && fabsf(angle) < M_PI / 4 &&
                                 mUnkC40 == 1) {
                                 action = 4;
                             }
@@ -975,7 +975,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
     GameCamera* camera;
     bool canCharge = true;
     if (lbl_8087F610 == 0 && GameTask::instance_->fn_80375184() &&
-        (float)__fabs(mStatus.GetUnk08Rate() - 1.0f) < FLT_EPSILON && GameTask::instance_->GetGlobalFlag(136) == 0 &&
+        fabsf(mStatus.GetUnk08Rate() - 1.0f) < FLT_EPSILON && GameTask::instance_->GetGlobalFlag(136) == 0 &&
         Config::instance_->mUnk48C.fn_801231D0(49) != 0) {
         bool start = false;
         if (mCtrlMode == 1) {
@@ -1939,8 +1939,8 @@ void BattleCharaTask::fn_800E9ED8() {
             atn::Vector3 move = mPosition;
             ControlAction();
             move -= mPosition;
-            if (mUnk570 > 0.4f && (float)__fabs(move.x) < 0.2f && (float)__fabs(move.y) < 0.2f &&
-                (float)__fabs(move.z) < 0.2f) {
+            if (mUnk570 > 0.4f && fabsf(move.x) < 0.2f && fabsf(move.y) < 0.2f &&
+                fabsf(move.z) < 0.2f) {
                 mAIData.mUnk2B0++;
                 if (mAIData.mUnk2B0 > 1) {
                     if (fn_8016F67C()) {
@@ -1984,8 +1984,8 @@ void BattleCharaTask::fn_800E9ED8() {
                 ControlAction();
             }
             move -= mPosition;
-            if (mUnk570 > 0.4f && (float)__fabs(move.x) < 0.2f && (float)__fabs(move.y) < 0.2f &&
-                (float)__fabs(move.z) < 0.2f) {
+            if (mUnk570 > 0.4f && fabsf(move.x) < 0.2f && fabsf(move.y) < 0.2f &&
+                fabsf(move.z) < 0.2f) {
                 mAIData.mUnk2B0++;
                 if (mAIData.mUnk2B0 > 1) {
                     CharaTask* guard = 0;

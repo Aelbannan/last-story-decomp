@@ -112,45 +112,25 @@ private:
         std::wstring mText;  // +0x04
     };
 
-    // Lists without duplicates. The two classes explain the second test for null in 0x801F66A4.
-    class VarList {
-    public:
-        unsigned int size() const { return mItems.size(); }
-        const Var& operator[](unsigned int index) const { return mItems[index]; }
-
-        // Replaces the value of the same variable or adds a new one.
-        void Set(const Var& var) {
-            for (unsigned int i = 0; i < mItems.size(); i++) {
-                if (var.mType == mItems[i].mType && var.mIndex == mItems[i].mIndex && var.mCrc == mItems[i].mCrc) {
-                    mItems[i].mValue.mInt = var.mValue.mInt;
-                    return;
-                }
+    // Replaces the value of the same variable or adds a new one. Inlined everywhere; the names are descriptive.
+    void SetVar(const Var& var) {
+        for (unsigned int i = 0; i < mVars.size(); i++) {
+            if (var.mType == mVars[i].mType && var.mIndex == mVars[i].mIndex && var.mCrc == mVars[i].mCrc) {
+                mVars[i].mValue.mInt = var.mValue.mInt;
+                return;
             }
-            mItems.push_back(var);
         }
-
-    private:
-        static_vector<Var, VAR_MAX> mItems;  // +0x00
-    };
-
-    class TextList {
-    public:
-        unsigned int size() const { return mItems.size(); }
-        const Text& operator[](unsigned int index) const { return mItems[index]; }
-
-        void Set(const Text& text) {
-            for (unsigned int i = 0; i < mItems.size(); i++) {
-                if (text.mCrc == mItems[i].mCrc) {
-                    mItems[i].mText = text.mText;
-                    return;
-                }
+        mVars.push_back(var);
+    }
+    void SetText(const Text& text) {
+        for (unsigned int i = 0; i < mTexts.size(); i++) {
+            if (text.mCrc == mTexts[i].mCrc) {
+                mTexts[i].mText = text.mText;
+                return;
             }
-            mItems.push_back(text);
         }
-
-    private:
-        static_vector<Text, TEXT_MAX> mItems;  // +0x00
-    };
+        mTexts.push_back(text);
+    }
 
     D2A_Task* mTask;                       // +0x48
     unsigned char mPlaying;                // +0x4C
@@ -158,8 +138,8 @@ private:
     unsigned char mVisible;                // +0x4E
     float mTimer;                          // +0x50
     float mStep;                           // +0x54
-    VarList mVars;                         // +0x58
-    TextList mTexts;                       // +0x1DC for <32, 8>
+    static_vector<Var, VAR_MAX> mVars;     // +0x58
+    static_vector<Text, TEXT_MAX> mTexts;  // +0x1DC for <32, 8>
 };
 
 // The usual size. The name is in LastWorld_tools.rso; there is no type information of its own because SetTask creates

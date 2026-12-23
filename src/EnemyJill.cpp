@@ -312,9 +312,9 @@ inline void EnemyJill::SetAction(int mode) {
 
 void EnemyJill::Damaged(AttackInfo& info, int a) {
     switch (mActionMode) {
+        case 20:
         case 15:
         case 18:
-        case 20:
             info.mUnk10 *= 0.0f;
             break;
         case 12:
@@ -633,7 +633,7 @@ inline void EnemyJill::TurnToTarget(float rate) {
         return;
     }
     atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
-    if (!((float)__fabs(direction.GetSquareLength()) < FLT_EPSILON)) {
+    if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
         direction.fn_800F7FF0();
     }
     atn::Vector3 rotation = atn::fn_80011034(direction);
@@ -843,7 +843,7 @@ void EnemyJill::fn_80331DAC() {
             } else {
                 StartAbsorb();
             }
-        } else if ((float)__fabs(mModel.GetMotionFrame(0) - 20.0f) < FLT_EPSILON) {
+        } else if (fabsf(mModel.GetMotionFrame(0) - 20.0f) < FLT_EPSILON) {
             atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
             atn::Vector3 rotation = atn::fn_80011034(difference.GetNormalize());
             float angle = atn::NormalizeDegree(atn::RadToDeg(rotation.y - mRotation.y));

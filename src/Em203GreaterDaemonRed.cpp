@@ -511,7 +511,7 @@ void Em203GreaterDaemonRed::LoopExecute() {
     vfunc60();
     MapTask* map = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentMap() : 0;
     if (map != 0) {
-        int level = (float)__fabs(mUnk14B0->mPosition.y - mPosition.y) < 20.0f ? 1 : 2;
+        int level = fabsf(mUnk14B0->mPosition.y - mPosition.y) < 20.0f ? 1 : 2;
         if (level != map->mUnk0E0) {
             map->fn_804A04AC(level, 15, -1, 0);
             map->mUnk0E8 = level;

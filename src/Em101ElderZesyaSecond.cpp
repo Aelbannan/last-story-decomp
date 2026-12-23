@@ -210,7 +210,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
                 break;
             case 9: {
                 float frame = mModel.GetMotionFrame(0);
-                if ((float)__fabs(frame - 24.0f) < FLT_EPSILON) {
+                if (fabsf(frame - 24.0f) < FLT_EPSILON) {
                     mUnk1554 = 1;
                     mUnk1558 = 0;
                     atn::EffectManager::instance_->mUnkB8 = 2;
@@ -447,7 +447,7 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
         mActionMode = 0;
         SetControlMode(3);
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagicEnd(this));
-    } else if ((float)__fabs(mModel.GetMotionFrame(0) - 12.0f) < FLT_EPSILON) {
+    } else if (fabsf(mModel.GetMotionFrame(0) - 12.0f) < FLT_EPSILON) {
         mUnk14E4 = mUnk14D0->mPosition;
         atn::Vector3 start = mUnk14E4 + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 end = mUnk14E4 + atn::Vector3(0.0f, -100.0f, 0.0f);
@@ -459,7 +459,7 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
         atn::eff::nbEffGroup(this, 1000);
         atn::EffectManager::instance_->PlayEfp(mUnk153C, mUnk14E4, mRotation, 1.0f);
         atn::SE::Play("SE_SP016_001_2", 1.0f, 0, -1);
-    } else if ((float)__fabs(mModel.GetMotionFrame(0) - 62.0f) < FLT_EPSILON) {
+    } else if (fabsf(mModel.GetMotionFrame(0) - 62.0f) < FLT_EPSILON) {
         wchar_t text[256];
                     memset(text, 0, sizeof(text));
         atn::swprintf(text, lbl_8087F1E4->GetText(81), mUnk60->mName);

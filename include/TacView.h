@@ -83,9 +83,6 @@ public:
         int mUnk94;                  // +0x94
     };
 
-    // The destructor of TacView tests for null twice, so the list is a class of its own.
-    struct UnkEC : public atn::static_vector<UnkF0, 16> {};
-
     // Target that can be selected and the next one in each of the eight directions, sizeof 0x2C.
     struct UnkA8C : public Unk48 {
         UnkA8C() { memset(this, 0, sizeof(*this)); }  // 0x805A7604
@@ -231,7 +228,7 @@ private:
 public:
     Unk48 mUnk48;                              // +0x48
     UnkF0 mUnk54;                              // +0x54, current command
-    UnkEC mCommands;                           // +0xEC
+    atn::static_vector<UnkF0, 16> mCommands;   // +0xEC
     int mUnkA70;                               // +0xA70, is the view open
     int mUnkA74;                               // +0xA74, wait until the directions are released
     int mMode;                                 // +0xA78, 0 command, 1 target, 4 area, 5 confirmation, 6 none

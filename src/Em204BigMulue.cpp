@@ -40,7 +40,7 @@ void fn_800638B0(atn::DrawHelper* helper, const atn::Vector3* start, const atn::
 }
 
 // Descriptive name. The register use in 0x802AEB08, 0x802B07F0 and 0x802B17AC shows a function with a reference.
-static inline float Abs(const float& value) { return (float)__fabs(value); }
+static inline float Abs(const float& value) { return fabsf(value); }
 
 Em204BigMulue::Em204BigMulue(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mUnk14D4(0), mUnk14DC(0), mUnk14E0(0), mUnk14E4(0), mUnk14E8(false),
@@ -964,7 +964,7 @@ bool Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float li
     } else {
         direction = mAIData.mTarget->mPosition - mPosition;
     }
-    if (!((float)__fabs(direction.GetSquareLength()) < FLT_EPSILON)) {
+    if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
         PSVECNormalize((const Vec*)&direction, (Vec*)&direction);
     }
     atn::Vector3 rotation = direction;

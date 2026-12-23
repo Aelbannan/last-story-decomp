@@ -114,7 +114,7 @@ bool Em202ForestSpider::Query() {
                     mUnk1510 = atn::atof(csv.GetNextCell());
                 } else if (strcmp(cell, "GuardTheta") == 0) {
                     mUnk1514 = atn::atof(csv.GetNextCell());
-                    if ((float)__fabs(mUnk1514 - 180.0f) < FLT_EPSILON) {
+                    if (fabsf(mUnk1514 - 180.0f) < FLT_EPSILON) {
                         mUnk1514 = 179.0f;
                     }
                 } else if (strcmp(cell, "TackleID") == 0) {
@@ -332,7 +332,7 @@ void Em202ForestSpider::Damaged(AttackInfo& info, int a) {
         info.mUnk10 *= 0.0f;
     }
     float squareLength = info.mUnk10.GetSquareLength();
-    if (!((float)__fabs(squareLength) < FLT_EPSILON) && squareLength >= 25.0f) {
+    if (!(fabsf(squareLength) < FLT_EPSILON) && squareLength >= 25.0f) {
         info.mUnk10.fn_800F7FF0();
         info.mUnk10 *= 4.9f;
     }

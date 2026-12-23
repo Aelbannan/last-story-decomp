@@ -857,7 +857,7 @@ void Em206EggMonster::fn_802C42D4() {
         BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
     } else if (mModel.GetMotionFrame(0) >= 71.0f && mModel.GetMotionFrame(0) <= 76.0f) {
         mModel.SetMotionSpeed(0, 0.3f);
-    } else if ((float)__fabs(mModel.GetMotionFrame(0) - 1.0f) < FLT_EPSILON) {
+    } else if (fabsf(mModel.GetMotionFrame(0) - 1.0f) < FLT_EPSILON) {
         atn::EffectManager::instance_->PlayEfp(mUnk16B0, &mModel, 1.0f);
     } else {
         mModel.SetMotionSpeed(0, 1.0f);
@@ -1056,7 +1056,7 @@ void Em206EggMonster::fn_802C5F5C() {
             atn::Vector3 screen1 = target.mCenter + corner1;
             screen1 = atn::RenderManager::instance_->GetScreenPosition(screen1);
             atn::Vector2 center((screen0.x + screen1.x) * 0.5f, (screen0.y + screen1.y) * 0.5f);
-            atn::Vector2 size((float)__fabs(screen0.x - screen1.x) * 0.5f, (float)__fabs(screen0.y - screen1.y) * 0.5f);
+            atn::Vector2 size(fabsf(screen0.x - screen1.x) * 0.5f, fabsf(screen0.y - screen1.y) * 0.5f);
             bool isLockOn = false;
             if (atn::fn_80051B70(line.mSegment, sphere) && fn_803ABE54(line.mSegment.mStart, sphere.mCenter, sphere.mRadius)) {
                 isLockOn = true;

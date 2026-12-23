@@ -279,7 +279,7 @@ bool SpecialEnemyBase::fn_805A4A58(const TargetPoint& point) {
         atn::Vector3 screen1 = target.mCenter + corner1;
         screen1 = atn::RenderManager::instance_->GetScreenPosition(screen1);
         atn::Vector2 center((screen0.x + screen1.x) * 0.5f, (screen0.y + screen1.y) * 0.5f);
-        atn::Vector2 size((float)__fabs(screen0.x - screen1.x) * 0.5f, (float)__fabs(screen0.y - screen1.y) * 0.5f);
+        atn::Vector2 size(fabsf(screen0.x - screen1.x) * 0.5f, fabsf(screen0.y - screen1.y) * 0.5f);
         size.x += 12.0f;
         size.y += 12.0f;
         if (atn::fn_80051B70(line, sphere) && fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius)) {

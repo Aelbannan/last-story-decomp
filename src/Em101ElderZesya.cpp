@@ -498,7 +498,7 @@ void Em101ElderZesya::LoopExecute() {
                     mUnk1654 = mPosition;
                     mUnk1654.y += 25.0f;
                 }
-                if ((float)__fabs(mModel.GetMotionFrame(0) - 24.0f) < FLT_EPSILON) {
+                if (fabsf(mModel.GetMotionFrame(0) - 24.0f) < FLT_EPSILON) {
                     mUnk15F0 = 1;
                     mUnk15EC = 0;
                 } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -734,7 +734,7 @@ void Em101ElderZesya::fn_80258F1C() {
         mActionMode = 6;
         mUnk14C8 = 0;
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagicEnd(this));
-    } else if ((float)__fabs(mModel.GetMotionFrame(0) - 12.0f) < FLT_EPSILON) {
+    } else if (fabsf(mModel.GetMotionFrame(0) - 12.0f) < FLT_EPSILON) {
         mUnk1674 = mAIData.mTarget->mPosition;
         atn::Vector3 start = mUnk1674 + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 end = mUnk1674 + atn::Vector3(0.0f, -100.0f, 0.0f);
@@ -746,7 +746,7 @@ void Em101ElderZesya::fn_80258F1C() {
         atn::eff::nbEffGroup(this, 1000);
         atn::EffectManager::instance_->PlayEfp(mUnk1604, mUnk1674, mRotation, 1.0f);
         atn::SE::Play("SE_SP016_001_2", 1.0f, 0, -1);
-    } else if ((float)__fabs(mModel.GetMotionFrame(0) - 62.0f) < FLT_EPSILON) {
+    } else if (fabsf(mModel.GetMotionFrame(0) - 62.0f) < FLT_EPSILON) {
         atn::eff::nbEffGroup(this, 1000);
         atn::EffectManager::instance_->PlayEfp(mUnk1610, mUnk1674, mRotation, 1.0f);
         BattleTask::instance_->Explode(this, mSkill, mUnk590, mUnk1674, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);

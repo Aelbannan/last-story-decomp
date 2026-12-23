@@ -114,7 +114,7 @@ void Em209SmallGolem::ControlNeedle() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartWait();
     }
-    if ((float)__fabs(mModel.GetMotionFrame(0) - 28.0f) < FLT_EPSILON) {
+    if (fabsf(mModel.GetMotionFrame(0) - 28.0f) < FLT_EPSILON) {
         atn::Vector3 position = mModel.GetNodeMatrix("rightwepoint")->GetTranslation();
         mUnk14CC = (mUnk14D8 - position).GetNormalize();
         BattleTask* battle = BattleTask::instance_;

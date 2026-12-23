@@ -217,7 +217,7 @@ bool Em202SpiderBase::Query() {
                 } else if (strcmp(cell, "GuardTheta") == 0) {
                     mGuardTheta = PI / 180.0f * atn::atof(csv.GetNextCell());
                     // The angle is in radians here, so this never applies.
-                    if ((float)__fabs(mGuardTheta - 180.0f) < FLT_EPSILON) {
+                    if (fabsf(mGuardTheta - 180.0f) < FLT_EPSILON) {
                         mGuardTheta = 179.0f;
                     }
                 } else if (strcmp(cell, "NeedleTheta") == 0) {
@@ -357,7 +357,7 @@ void Em202SpiderBase::Damaged(AttackInfo& info, int a) {
         if (mActionMode == 8) {
             info.mUnk10 = lbl_807C7030;
         }
-        if (info.mSkill->mType != 1 && !((float)__fabs(mGuardTheta) < FLT_EPSILON)) {
+        if (info.mSkill->mType != 1 && !(fabsf(mGuardTheta) < FLT_EPSILON)) {
             bool guard = false;
             float dot = (info.mUnk1C - mPosition).fn_801A03E8(fn_8014052C());
             if (mActionMode == 8) {
@@ -381,7 +381,7 @@ void Em202SpiderBase::Damaged(AttackInfo& info, int a) {
         info.mUnk10 *= 0.0f;
     }
     float squareLength = info.mUnk10.GetSquareLength();
-    if (!((float)__fabs(squareLength) < FLT_EPSILON) && squareLength >= 25.0f) {
+    if (!(fabsf(squareLength) < FLT_EPSILON) && squareLength >= 25.0f) {
         info.mUnk10.fn_800F7FF0();
         info.mUnk10 *= 4.9f;
     }

@@ -669,7 +669,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
         info.mUnk10 *= 0.0f;
     }
     float force = info.mUnk10.GetSquareLength();
-    if (!((float)__fabs(force) < FLT_EPSILON) && force >= 25.0f) {
+    if (!(fabsf(force) < FLT_EPSILON) && force >= 25.0f) {
         info.mUnk10.fn_800F7FF0();
         info.mUnk10 *= 4.9f;
     }
@@ -1134,7 +1134,7 @@ bool Em003LesserDaemon::fn_8024F9B8() {
         start.y += 5.0f;
         end.y -= 20.0f;
         if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0) &&
-            (float)__fabs(entry.mUnk04.y - mPosition.y) < 5.0f) {
+            fabsf(entry.mUnk04.y - mPosition.y) < 5.0f) {
             start = entry.mUnk04;
             start.y += 0.5f + mUnk620;
             int isHit = atn::ColliList::GetInstance()->fn_8004D388(&entry, start, atn::Vector3(0.0f, 0.0f, 0.0f), mUnk620, fn_80179D44() | 0x80000000, 0, 0);

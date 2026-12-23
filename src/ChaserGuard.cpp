@@ -86,7 +86,7 @@ inline void ChaserGuard::TurnHead() {
     atn::Vector3 offset(0.0f, mUnk1500 * chase.mScanRate, 0.0f);
     atn::Vector3 target = mSightControl.mUnk18 + offset;
     mSightControl.fn_80129954(target, 0.3f);
-    if ((float)__fabs(target.y) > mSightControl.mUnk24.y) {
+    if (fabsf(target.y) > mSightControl.mUnk24.y) {
         mUnk1500 *= -1.0f;
     }
 }

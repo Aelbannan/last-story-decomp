@@ -2117,8 +2117,8 @@ void GameEventScript::fn_80399734() {
                         atn::Vector3 screen1 = target.mCenter + corner1;
                         screen1 = atn::RenderManager::instance_->GetScreenPosition(screen1);
                         atn::Vector2 center(0.5f * (screen0.x + screen1.x), 0.5f * (screen0.y + screen1.y));
-                        atn::Vector2 size(0.5f * (float)__fabs(screen0.x - screen1.x),
-                                          0.5f * (float)__fabs(screen0.y - screen1.y));
+                        atn::Vector2 size(0.5f * fabsf(screen0.x - screen1.x),
+                                          0.5f * fabsf(screen0.y - screen1.y));
                         size.x += 12.0f;
                         size.y += 12.0f;
                         bool isLockOn = false;
@@ -5410,7 +5410,7 @@ void GameEventScript::fn_803A8470(ExecResult& result, const gs::ScriptCommand* c
                 side.fn_80011410(atn::RotMatrix('y', gimmick->mRotation.y));
                 atn::Vector3 toChara(chara->mPosition.x - gimmick->mPosition.x, 0.0f,
                                      chara->mPosition.z - gimmick->mPosition.z);
-                if (!((float)__fabs(toChara.GetSquareLength()) < FLT_EPSILON)) {
+                if (!(fabsf(toChara.GetSquareLength()) < FLT_EPSILON)) {
                     toChara.fn_800F7FF0();
                 }
                 bool front = direction.fn_801A03E8(toChara) >= 0.0f;
@@ -6854,8 +6854,8 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                             atn::Vector3 screen1 = shape.mEnd + corner1;
                             screen1 = atn::RenderManager::instance_->GetScreenPosition(screen1);
                             atn::Vector2 center(0.5f * (screen0.x + screen1.x), 0.5f * (screen0.y + screen1.y));
-                            atn::Vector2 size(0.5f * (float)__fabs(screen0.x - screen1.x),
-                                              0.5f * (float)__fabs(screen0.y - screen1.y));
+                            atn::Vector2 size(0.5f * fabsf(screen0.x - screen1.x),
+                                              0.5f * fabsf(screen0.y - screen1.y));
                             size.x += 12.0f;
                             size.y += 12.0f;
                             if (isLockOn) {

@@ -20,10 +20,18 @@ protected:
     unsigned int mSize;  // +0x00
 };
 
+// The elements. A class of its own explains the second test for null in the destructors of the classes that have a
+// static_vector (0x800CDD8C, 0x803334D0, 0x8001486C). The name is descriptive.
+template <typename T, int N>
+class static_vector_base : public static_vectorBase {
+protected:
+    T mItems[N];  // +0x04
+};
+
 // Fixed-capacity vector: the count comes first, then N elements in place.
 // Names from LastWorld_tools.rso: atn::static_vector<T, N>.
 template <typename T, int N>
-class static_vector : public static_vectorBase {
+class static_vector : public static_vector_base<T, N> {
 public:
     static_vector() {}
 
@@ -61,11 +69,8 @@ public:
         }
         mSize--;
     }
-    void pop_back() { mSize--; }  // inlined in 0x804E67A0
+    void pop_back() { mSize--; }  // inlined in 0x80445F44 and 0x804E67A0
     void resize(unsigned int size) { mSize = size; }  // inlined in 0x804E4860, 0x80508DA0 and 0x8050B228
-
-private:
-    T mItems[N];         // +0x04
 };
 
 }  // namespace atn

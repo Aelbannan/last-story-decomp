@@ -13,8 +13,8 @@ public:
 
     // Inline asm: copies in the game use these fixed registers whatever code surrounds them.
     Vector4& operator=(const Vector4& other) {
-        register const Vector4* src = &other;
-        register Vector4* dst = this;
+        register const float* src = &other.x;
+        register float* dst = &x;
         asm {
             psq_l f1, 0(src), 0, 0
             psq_l f2, 8(src), 0, 0

@@ -201,7 +201,7 @@ void Em101LittleZesyaSecond::LoopExecute() {
                 break;
             case 7: {
                 float frame = mModel.GetMotionFrame(0);
-                if ((float)__fabs(frame - 24.0f) < FLT_EPSILON) {
+                if (fabsf(frame - 24.0f) < FLT_EPSILON) {
                     BattleTask::instance_->Explode(this, db::GetSkill(1513), mUnk590, mPosition, mRotation, 0.0f, 0, 30,
                                                    -1, -1, 1.0f);
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {

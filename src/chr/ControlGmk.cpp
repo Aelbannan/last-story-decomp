@@ -84,11 +84,11 @@ int ControlGmkBreakArmor::VFunc01() {
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         return 1;
     }
-    if ((float)__fabs(model.GetMotionFrame(0) - 18.0f) < FLT_EPSILON) {
+    if (fabsf(model.GetMotionFrame(0) - 18.0f) < FLT_EPSILON) {
         if (mUnk0C != 0) {
             mUnk0C->fn_8054770C(mGimmick);
         }
-    } else if ((float)__fabs(model.GetMotionFrame(0) - 20.0f) < FLT_EPSILON) {
+    } else if (fabsf(model.GetMotionFrame(0) - 20.0f) < FLT_EPSILON) {
         if (mGimmick != 0) {
             mGimmick->Slot26(1);
         }

@@ -54,14 +54,14 @@ static inline float LerpAngle(float from, float to, float rate) {
 inline bool EnemyQuarkFirst::TurnToTarget(float rate, float limit) {
     if (mUnk14E4 != 0) {
         atn::Vector3 direction = mUnk14E4->mPosition - mPosition;
-        if (!((float)__fabs(direction.GetSquareLength()) < FLT_EPSILON)) {
+        if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
             PSVECNormalize((const Vec*)&direction, (Vec*)&direction);
         }
         float angle = LerpAngle(mRotation.y, atn::fn_80011034(direction).y, rate);
         float step = atn::NormalizeAngle(angle - mRotation.y);
         mRotation.y = angle;
         atn::NormalizeAngle(mRotation.y);
-        if ((float)__fabs(atn::RadToDeg(step)) >= limit) {
+        if (fabsf(atn::RadToDeg(step)) >= limit) {
             return true;
         }
     }

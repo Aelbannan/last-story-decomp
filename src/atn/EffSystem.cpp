@@ -145,7 +145,7 @@ inline void ClampColor(Color& color) {
 
 // Largest absolute value of the three parts.
 inline float GetMaxAbs(const Vector3& v) {
-    return EFF_MAX((float)__fabs(v.x), EFF_MAX((float)__fabs(v.y), (float)__fabs(v.z)));
+    return EFF_MAX(fabsf(v.x), EFF_MAX(fabsf(v.y), fabsf(v.z)));
 }
 
 inline int GetIndex(const EffectSub* sub, const EffectParam* param) {

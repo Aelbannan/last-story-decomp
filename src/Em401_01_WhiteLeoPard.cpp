@@ -57,15 +57,6 @@ static inline float GetMotionLength(const atn::Model& model, int motionNo) {
     return motion != 0 ? motion->fn_800A08D4() : 30.0f;
 }
 
-static inline float Clamp(float value, float low, float high) {
-    if (value < low) {
-        value = low;
-    } else if (value > high) {
-        value = high;
-    }
-    return value;
-}
-
 static inline atn::Quaternion RotQuaternionX(float angle) {
     atn::Quaternion result;
     atn::Vector3 axis(1.0f, 0.0f, 0.0f);
@@ -191,8 +182,8 @@ void Em401_01_WhiteLeoPard::LoopExecute() {
     fn_8031FE4C();
     mUnk14C4 *= 0.8f;
     float difference = rotation.y + mUnk14C4 - mRotation.y;
-    if ((float)__fabs(difference) > (float)M_PI / 4) {
-        difference = (float)M_PI / 4 * (difference / (float)__fabs(difference));
+    if (fabsf(difference) > (float)M_PI / 4) {
+        difference = (float)M_PI / 4 * (difference / fabsf(difference));
     }
     mUnk14C4 = difference;
     if (mAIData.mTarget != 0) {
@@ -463,7 +454,7 @@ void Em401_01_WhiteLeoPard::fn_803209E0(float speed, const atn::Vector3& directi
     moveSpeed *= step;
     mUnk570 *= 0.85f;
     float turnRate = mUnk56C;
-    float turnScale = (float)__fabs(difference / (float)M_PI) * 0.75f;
+    float turnScale = fabsf(difference / (float)M_PI) * 0.75f;
     turnRate *= 1.0f + turnScale;
     float turnAngle = difference * turnRate;
     rotation.y += turnAngle;
@@ -480,7 +471,7 @@ void Em401_01_WhiteLeoPard::fn_803209E0(float speed, const atn::Vector3& directi
         if (mUnk570 < 0.5f) {
             limit = 0.0f;
         }
-        float turn = (float)__fabs(difference / (float)M_PI) - limit;
+        float turn = fabsf(difference / (float)M_PI) - limit;
         if (turn < 0.0f) {
             turn = 0.0f;
         }
@@ -493,7 +484,7 @@ void Em401_01_WhiteLeoPard::fn_803209E0(float speed, const atn::Vector3& directi
         speed = 0.0f;
     }
     mUnk580 += 0.25f * (0.7f * difference) - 0.4f * mUnk580;
-    if ((float)__fabs(mUnk580) < 0.001f) {
+    if (fabsf(mUnk580) < 0.001f) {
         mUnk580 = 0.0f;
     }
     mUnk570 += 0.26f * speed - 0.125f * mUnk570;
@@ -623,18 +614,33 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
         }
     } else {
         mModel.mUnk34C = 3;
-        float weight = Clamp(1.0f - blend, 0.0f, 1.0f);
+        float idleWeight = 1.0f - blend;
+        if (idleWeight < 0.0f) {
+            idleWeight = 0.0f;
+        } else if (idleWeight > 1.0f) {
+            idleWeight = 1.0f;
+        }
         mModel.SetMotion(0, mUnk484[0], 0.0f, 1, 0, 0.1f, 1);
-        mModel.mMotionSets[0].mUnk20 = weight;
+        mModel.mMotionSets[0].mUnk20 = idleWeight;
         mModel.SetMotionSpeed(0, 1.0f);
-        weight = Clamp(1.0f - (float)__fabs(1.0f - blend), 0.0f, 1.0f);
+        float walkWeight = 1.0f - fabsf(1.0f - blend);
+        if (walkWeight < 0.0f) {
+            walkWeight = 0.0f;
+        } else if (walkWeight > 1.0f) {
+            walkWeight = 1.0f;
+        }
         mModel.SetMotion(1, mUnk484[1], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(1, walkSpeed);
-        mModel.mMotionSets[1].mUnk20 = weight;
-        weight = Clamp(blend - 1.0f, 0.0f, 1.0f);
+        mModel.mMotionSets[1].mUnk20 = walkWeight;
+        float runWeight = blend - 1.0f;
+        if (runWeight < 0.0f) {
+            runWeight = 0.0f;
+        } else if (runWeight > 1.0f) {
+            runWeight = 1.0f;
+        }
         mModel.SetMotion(2, mUnk484[3], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(2, runSpeed);
-        mModel.mMotionSets[2].mUnk20 = weight;
+        mModel.mMotionSets[2].mUnk20 = runWeight;
     }
 }
 

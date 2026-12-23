@@ -114,19 +114,6 @@ public:
         atn::static_string<32, wchar_t> mTexts[LAYOUT_NUM][COMMAND_NUM];  // +0x10, by controller and setting
     };
 
-    // The list of the names. A class of its own explains the second test for null in 0x805227D0; the names are
-    // descriptive.
-    class CommandNameList {
-    public:
-        unsigned int size() const { return mItems.size(); }
-        CommandName& operator[](unsigned int index) { return mItems[index]; }
-        void push_back(const CommandName& name) { mItems.push_back(name); }
-        void clear() { mItems.clear(); }
-
-    private:
-        atn::static_vector<CommandName, 18> mItems;  // +0x00
-    };
-
     static NewCampPartsOption* SetTask(NewCampTask* parent);  // 0x80521E20
 
     explicit NewCampPartsOption(NewCampTask* parent);
@@ -200,7 +187,7 @@ private:
     atn::D2A_Task* mUnk17C;                       // +0x17C, /data/d2anime/status_select.d2a
     float mUnk180;                                // +0x180, lights an arrow of +0x17C, 0 at the end
     atn::LH_Binary mUnk184;                       // +0x184, names of the commands
-    CommandNameList mUnk18C;                      // +0x18C
+    atn::static_vector<CommandName, 18> mUnk18C;                      // +0x18C
     atn::Vector3 mMoveOffset;                     // +0x14B0, debug label "MoveOffset"
     unsigned char mUnk14BC[0x4];                  // +0x14BC, unknown
 };

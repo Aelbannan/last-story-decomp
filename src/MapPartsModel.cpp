@@ -19,5 +19,5 @@ MapPartsModel::~MapPartsModel() {}
 void MapPartsModel::LoopExecute() {}
 
 bool MapPartsModel::Slot6(const atn::Vector3& pos) {
-    return mHideBirdView != 0 && mHideY < 10.0f + pos.y;
+    return mHideBirdView != 0 && mHideY > 10.0f + pos.y;
 }

@@ -284,7 +284,7 @@ void Em001Necromancer::LoopExecute() {
             break;
         case 8:
             mSkill = mUnk1520[mUnk152C];
-            if ((float)__fabs(mModel.GetMotionFrame(0) - 30.0f) < FLT_EPSILON) {
+            if (fabsf(mModel.GetMotionFrame(0) - 30.0f) < FLT_EPSILON) {
                 fn_8059B670(SkillEffectManager::instance_, mSkill, this, 0, mUnk1534, mRotation, 1.0f,
                             boost::function<void()>());
                 if (mUnk152C == 1) {

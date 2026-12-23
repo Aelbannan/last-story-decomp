@@ -263,7 +263,7 @@ void Em202_01_BSpider::Damaged(AttackInfo& info, int a) {
         info.mUnk10 *= 0.0f;
     }
     float squareLength = info.mUnk10.GetSquareLength();
-    if (!((float)__fabs(squareLength) < FLT_EPSILON) && squareLength >= 25.0f) {
+    if (!(fabsf(squareLength) < FLT_EPSILON) && squareLength >= 25.0f) {
         info.mUnk10.fn_800F7FF0();
         info.mUnk10 *= 4.9f;
     }

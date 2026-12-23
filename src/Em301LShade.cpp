@@ -447,7 +447,7 @@ void Em301LShade::LoopExecute() {
         atn::DirectionToRotation(direction);
         const float speed = (float)M_PI / 36.0f;
         float angle = atn::NormalizeAngle(direction.y - mRotation.y);
-        if ((float)__fabs(angle) > speed) {
+        if (fabsf(angle) > speed) {
             if (angle < 0.0f) {
                 mRotation.y -= speed;
             } else {

@@ -504,7 +504,7 @@ void Em005DoppelGanger::LoopExecute() {
             }
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 ChangeAction(0);
-            } else if ((float)__fabs(mModel.GetMotionFrame(0) - 58.0f) < FLT_EPSILON) {
+            } else if (fabsf(mModel.GetMotionFrame(0) - 58.0f) < FLT_EPSILON) {
                 const db::Skill* skill = db::GetSkill(1750);
                 atn::Vector3 position = mPosition;
                 if (mUnk14FC != 0) {
@@ -721,11 +721,11 @@ void Em005DoppelGanger::fn_802531F4() {
     if (mCtrlMode == 6) {
         ControlMove();
         if (mUnk560 == 0x7E) {
-            if ((float)__fabs(mModel.GetMotionFrame(0) - 43.0f) < FLT_EPSILON) {
+            if (fabsf(mModel.GetMotionFrame(0) - 43.0f) < FLT_EPSILON) {
                 atn::EffectManager::instance_->PlayEfp(mUnk14C8, &mModel, 1.0f);
                 atn::SE::Play("SE_EM005_010_1", mPosition, 1.0f, 0, -1);
             }
-            if ((float)__fabs(mModel.GetMotionFrame(0) - 55.0f) < FLT_EPSILON) {
+            if (fabsf(mModel.GetMotionFrame(0) - 55.0f) < FLT_EPSILON) {
                 if (mUnk152C != 0) {
                     mPosition = mUnk152C->mPosition;
                 }
@@ -764,11 +764,11 @@ void Em005DoppelGanger::vfunc58() {
         }
     } else {
         mUnk1434 = 30;
-        if ((float)__fabs(mModel.GetMotionFrame(0) - 40.0f) < FLT_EPSILON) {
+        if (fabsf(mModel.GetMotionFrame(0) - 40.0f) < FLT_EPSILON) {
             atn::EffectManager::instance_->PlayEfp(mUnk14C8, &mModel, 1.0f);
             atn::SE::Play("SE_EM005_010_1", mPosition, 1.0f, 0, -1);
         }
-        if ((float)__fabs(mModel.GetMotionFrame(0) - 50.0f) < FLT_EPSILON) {
+        if (fabsf(mModel.GetMotionFrame(0) - 50.0f) < FLT_EPSILON) {
             ChangeState(3);
         }
     }

@@ -170,7 +170,7 @@ inline void Em205Ogre::SetAttackDirection() {
     if (mUnk14D4 != 0) {
         mUnk14D8 = mUnk14D4->mPosition - mPosition;
         mUnk14D8.y = 0.0f;
-        if (!((float)__fabs(mUnk14D8.GetSquareLength()) < FLT_EPSILON)) {
+        if (!(fabsf(mUnk14D8.GetSquareLength()) < FLT_EPSILON)) {
             PSVECNormalize((const Vec*)&mUnk14D8, (Vec*)&mUnk14D8);
         }
     } else {
@@ -484,7 +484,7 @@ void Em205Ogre::vfunc64() {
                         atn::Vector3 throwDirection = mUnk14D8;
                         if (mUnk14D4 != 0) {
                             throwDirection = mUnk14D4->mColliCapsule.GetEnd() - position;
-                            if (!((float)__fabs(throwDirection.GetSquareLength()) < FLT_EPSILON)) {
+                            if (!(fabsf(throwDirection.GetSquareLength()) < FLT_EPSILON)) {
                                 PSVECNormalize((const Vec*)&throwDirection, (Vec*)&throwDirection);
                             }
                         }

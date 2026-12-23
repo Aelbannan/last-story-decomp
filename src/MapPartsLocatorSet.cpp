@@ -35,5 +35,5 @@ void MapPartsLocatorSet::SetScene(atn::Scene* scene) {
 }
 
 bool MapPartsLocatorSet::Slot6(const atn::Vector3& pos) {
-    return mHideBirdView && mHideY < 10.0f + pos.y;
+    return mHideBirdView && mHideY > 10.0f + pos.y;
 }

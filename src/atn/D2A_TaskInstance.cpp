@@ -203,7 +203,7 @@ void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::SetVariableFloat(const char* name,
     var.mIndex = 0;
     var.mCrc = crc32(name);
     var.mValue.mFloat = value;
-    mVars.Set(var);
+    SetVar(var);
 }
 
 template <int VAR_MAX, int TEXT_MAX>
@@ -213,7 +213,7 @@ void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::SetVariablePos(const char* name, f
     var.mIndex = index;
     var.mCrc = crc32(name);
     var.mValue.mFloat = value;
-    mVars.Set(var);
+    SetVar(var);
 }
 
 template <int VAR_MAX, int TEXT_MAX>
@@ -239,7 +239,7 @@ void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::SetVariableUv(const char* name, fl
     var.mIndex = index;
     var.mCrc = crc32(name);
     var.mValue.mFloat = value;
-    mVars.Set(var);
+    SetVar(var);
 }
 
 template <int VAR_MAX, int TEXT_MAX>
@@ -257,7 +257,7 @@ void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::SetVariableColor(const char* name,
     var.mIndex = index;
     var.mCrc = crc32(name);
     var.mValue.mFloat = value;
-    mVars.Set(var);
+    SetVar(var);
 }
 
 template <int VAR_MAX, int TEXT_MAX>
@@ -287,7 +287,7 @@ void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::SetVariableString(const char* name
     Text item;
     item.mCrc = crc32(name);
     item.mText = text;
-    mTexts.Set(item);
+    SetText(item);
 }
 
 template <int VAR_MAX, int TEXT_MAX>
@@ -312,7 +312,7 @@ void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::SetVariableInt(const char* name, i
     var.mIndex = 0;
     var.mCrc = crc32(name);
     var.mValue.mInt = value;
-    mVars.Set(var);
+    SetVar(var);
 }
 
 template <int VAR_MAX, int TEXT_MAX>

@@ -9585,7 +9585,7 @@ unsigned int CharaTask::fn_80179D44() const {
     }
     if (mUnk60 != 0) {
         if (mUnk60->mUnk24 == 26 || mUnk60->mUnk24 == 59 || mUnk60->mUnk24 == 60 || mUnk60->mUnk24 == 25 ||
-            (mUnk60->mUnk24 == 23 && (float)__fabs(mMoveSpeed) < FLT_EPSILON)) {
+            (mUnk60->mUnk24 == 23 && fabsf(mMoveSpeed) < FLT_EPSILON)) {
             mask |= 0x20000000;
         }
         if (mUnk60->mUnk24 == 35) {

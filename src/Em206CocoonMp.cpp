@@ -551,21 +551,20 @@ void Em206CocoonMp::InitDamageSphere() {
 }
 
 void Em206CocoonMp::UpdateDamageSphere() {
-    if (mDamageSpheres.empty()) {
-        return;
-    }
-    for (int i = 0; i < 3; i++) {
-        if (i == 0) {
-            mDamageSpheres[i].mPosition = mPosition - GetFront(mRotation) * 3.0f;
-            mDamageSpheres[i].mPosition.y += 0.5f * sDamageSphereNodes[i].mRadius;
-        } else {
-            const atn::Matrix3x4* start = mModel.GetNodeMatrix(sDamageSphereNodes[i].mStart);
-            const atn::Matrix3x4* end = mModel.GetNodeMatrix(sDamageSphereNodes[i].mEnd);
-            if (start != 0) {
-                if (end != 0) {
-                    mDamageSpheres[i].mPosition = atn::Lerp(start->GetTranslation(), end->GetTranslation(), 0.6f);
-                } else {
-                    mDamageSpheres[i].mPosition = start->GetTranslation();
+    if (!mDamageSpheres.empty()) {
+        for (int i = 0; i < 3; i++) {
+            if (i == 0) {
+                mDamageSpheres[i].mPosition = mPosition - GetFront(mRotation) * 3.0f;
+                mDamageSpheres[i].mPosition.y += 0.5f * sDamageSphereNodes[i].mRadius;
+            } else {
+                const atn::Matrix3x4* start = mModel.GetNodeMatrix(sDamageSphereNodes[i].mStart);
+                const atn::Matrix3x4* end = mModel.GetNodeMatrix(sDamageSphereNodes[i].mEnd);
+                if (start != 0) {
+                    if (end != 0) {
+                        mDamageSpheres[i].mPosition = atn::Lerp(start->GetTranslation(), end->GetTranslation(), 0.6f);
+                    } else {
+                        mDamageSpheres[i].mPosition = start->GetTranslation();
+                    }
                 }
             }
         }
@@ -580,7 +579,7 @@ void Em206CocoonMp::fn_802BC4EC(float power, const atn::Vector3& rotation, float
     float time = atn::RenderConfig::instance_->mFrameStep;
     float turnRate = mUnk56C;
     float angleRate = 0.75f;
-    angleRate *= (float)__fabs(turn / (float)M_PI);
+    angleRate *= fabsf(turn / (float)M_PI);
     turnRate *= 1.0f + angleRate;
     turn *= turnRate;
     float newAngle = newRotation.y + turn;
@@ -1023,7 +1022,7 @@ void Em206CocoonMp::fn_802BF5C0() {
     speed *= time;
     mUnk570 *= 0.0085f;
     float turnRate = 0.1f;
-    float angleRate = 0.75f * (float)__fabs(angle / (float)M_PI);
+    float angleRate = 0.75f * fabsf(angle / (float)M_PI);
     turnRate *= 1.0f + angleRate;
     float turn = angle * turnRate;
     rotation.y += turn;
@@ -1038,7 +1037,7 @@ void Em206CocoonMp::fn_802BF5C0() {
     if (mUnk570 < 0.5f) {
         limit = 0.0f;
     }
-    float over = (float)__fabs(angle / (float)M_PI) - limit;
+    float over = fabsf(angle / (float)M_PI) - limit;
     if (over < 0.0f) {
         over = 0.0f;
     }

@@ -192,7 +192,10 @@ _VECTOR_COPY_HEADERS = {
     "include/atn/Matrix4x4.h",
 }
 _RE_VECTOR_COPY_LINE = re.compile(
-    r"^\s*(?:asm \{|register (?:const )?(?:Vector[234]|Matrix[34]x4|Quaternion)\* (?:src = &other|dst = this);)\s*$"
+    r"^\s*(?:asm \{|register (?:const )?(?:Vector[234]|Matrix[34]x4|Quaternion)\* (?:src = &other|dst = this);"
+    # Vector3 and Vector4: pointers to the first coordinate. With them 14 functions like 0x802BC240 match, not with the
+    # pointers to the class.
+    r"|register const float\* src = &other\.x;|register float\* dst = &x;)\s*$"
 )
 
 # C++ requires void* in these declarations.

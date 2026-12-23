@@ -120,7 +120,7 @@ static inline bool IsPointVisible(const atn::Vector3& start, const atn::Vector3&
     segment.mStart = start;
     segment.mEnd = center;
     float length = (segment.mEnd - segment.mStart).fn_8000D3A4();
-    if (!((float)__fabs(length) < FLT_EPSILON)) {
+    if (!(fabsf(length) < FLT_EPSILON)) {
         segment.mEnd -= segment.mStart;
         segment.mEnd.fn_800F7FF0();
         segment.mEnd *= length - radius;

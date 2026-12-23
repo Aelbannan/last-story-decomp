@@ -89,7 +89,7 @@ public:
     explicit __vec_deleter(Allocator& allocator) : mData(0), mSize(0), mCapacity(allocator) {}
     ~__vec_deleter() {
         if (mData != 0) {
-            clear();
+            erase_at_end(mSize);
             alloc().deallocate(mData, capacity());
         }
     }
@@ -125,6 +125,12 @@ public:
         return c;
     }
 
+    // Asks for more memory behind the elements, which the allocator never has.
+    bool extend(size_type n) {
+        grow_by(n);
+        return false;
+    }
+
     void clear() { erase_at_end(mSize); }
 
     // Frees the memory (0x8052E984).
@@ -145,7 +151,7 @@ public:
             T* last = mData + mSize;
             mSize -= count;
             for (; count != 0; count--) {
-                (--last)->~T();
+                this->alloc().destroy(--last);
             }
         }
     }
@@ -172,7 +178,7 @@ public:
             T* first = this->mData + mBegin;
             T* last = first + this->mSize;
             while (last > first) {
-                (--last)->~T();
+                this->alloc().destroy(--last);
             }
         }
         this->mSize = 0;
@@ -267,7 +273,15 @@ public:
                 this->alloc().construct(this->mData + this->mSize, value);
                 ++this->mSize;
             }
-        } else if (!__vec_trivial<T>::destructor) {
+        } else {
+            push_back_slow(value);
+        }
+    }
+
+    // For a full vector. A level of its own: the stack order of the numbers in grow_by turns around with every level
+    // (0x801DC09C, 0x802ACD3C, 0x803C95EC).
+    void push_back_slow(const T& value) {
+        if (!__vec_trivial<T>::destructor) {
             push_back_realloc(value);
         } else if (extend(1)) {
             if (__vec_trivial<T>::assignment) {
@@ -295,11 +309,8 @@ public:
         swap(this->mSize, buffer.mSize);
     }
 
-    // Asks for more memory behind the elements, which the allocator never has (0x8049003C).
-    bool extend(size_type n) {
-        this->grow_by(n);
-        return false;
-    }
+    // 0x8049003C. The stack order in 0x803C95EC and 0x80485964 shows the two levels.
+    bool extend(size_type n) { return base::extend(n); }
 
     // Appends n copies in a new buffer (0x80490098).
     void append_realloc(size_type n, const T& value) {
@@ -444,6 +455,7 @@ public:
     __vec_constructor(const __vec_constructor& other) : base(other) {}
     ~__vec_constructor() {}
 
+    void push_back(const T& value) { base::push_back((const storage&)value); }
     void reserve(typename base::size_type n) { base::reserve(n); }
     void resize(typename base::size_type n) { base::resize(n); }
 };
@@ -478,7 +490,7 @@ public:
     T& operator[](size_type index) { return ((T*)this->mData)[index]; }
     const T& operator[](size_type index) const { return ((const T*)this->mData)[index]; }
     T& back() { return ((T*)this->mData)[this->mSize - 1]; }  // weak at 0x8031E060
-    void push_back(const T& value) { base::push_back((const typename base::value_type&)value); }  // 0x8000DE44, 0x8000E18C, 0x800DB3EC, 0x80244CCC
+    void push_back(const T& value) { base::push_back(value); }  // 0x8000DE44, 0x8000E18C, 0x800DB3EC, 0x80244CCC
     void reserve(size_type n) { base::reserve(n); }
     void resize(size_type n) { base::resize(n); }
     // Inlined in 0x802478C4, for elements that can be copied as one block.

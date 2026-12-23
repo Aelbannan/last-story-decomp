@@ -432,7 +432,9 @@ void RenderManager::fn_800BFB70() {
 }
 
 void RenderManager::fn_800BFC18(float x, float y, Color color) {
-    fn_800BFCB4(x, y, color, GraphicsDevice::instance_->GetWidth(), GraphicsDevice::instance_->GetHeight());
+    int width = GraphicsDevice::instance_->GetWidth();
+    int height = GraphicsDevice::instance_->GetHeight();
+    fn_800BFCB4(x, y, color, width, height);
 }
 
 float sScreenFar = -16777215.0f;

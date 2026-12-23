@@ -509,7 +509,7 @@ void Em314Ivy::vfunc64() {
             }
             if (mUnk14E4 == 0 && mAIData.mTarget != 0) {
                 atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
-                if (!((float)__fabs(direction.GetSquareLength()) < FLT_EPSILON)) {
+                if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
                     PSVECNormalize((const Vec*)&direction, (Vec*)&direction);
                 }
                 rotation = GetRotation(direction);

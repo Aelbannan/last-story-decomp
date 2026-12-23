@@ -345,7 +345,7 @@ inline Matrix4x4 ToMatrix4x4(const Matrix3x4& matrix) {
 
 inline float fn_80122560(float value) { return fabsf(value); }  // 0x80122560: the same body as fn_80011220
 inline float fn_80011220(float value) {  // 0x80011220: absolute value
-    return (float)__fabs(value);
+    return fabsf(value);
 }
 
 // Turns a direction into the rotation around x and y that points along it.
@@ -436,7 +436,7 @@ inline float NormalizeDegree(float angle) {
 }
 
 inline float fn_80013404(float value) {  // 0x80013404: the same body as fn_80011220
-    return (float)__fabs(value);
+    return fabsf(value);
 }
 
 namespace math {

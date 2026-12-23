@@ -885,7 +885,7 @@ void Em201ZanGurgFinal::fn_8026860C() {
             mUnk1510 = (target - position).GetNormalize();
             mRotation.y = atn::fn_80011034(mUnk1510).y;
         }
-    } else if ((float)__fabs(mModel.GetMotionFrame(0) - 50.0f) < FLT_EPSILON) {
+    } else if (fabsf(mModel.GetMotionFrame(0) - 50.0f) < FLT_EPSILON) {
         mUnk12CC = 1.0f;
         atn::Vector3 left = mModel.GetNodeMatrix("ef_locater01")->GetTranslation();
         atn::Vector3 right = mModel.GetNodeMatrix("ef_locater02")->GetTranslation();
@@ -1010,7 +1010,7 @@ void Em201ZanGurgFinal::fn_802692B4() {
 void Em201ZanGurgFinal::fn_802696F8() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         fn_8026AF78();
-    } else if ((float)__fabs(mModel.GetMotionFrame(0) - 24.0f) < FLT_EPSILON) {
+    } else if (fabsf(mModel.GetMotionFrame(0) - 24.0f) < FLT_EPSILON) {
         mUnk150C = 0;
         float nearest = 1.0e16f;
         for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
@@ -1045,7 +1045,7 @@ void Em201ZanGurgFinal::fn_802696F8() {
     } else if (mModel.GetMotionFrame(0) >= 70.0f && mModel.GetMotionFrame(0) < 95.0f) {
         mRotation.y += 0.125663713f;
     }
-    if ((float)__fabs(mModel.GetMotionFrame(0) - 103.0f) < FLT_EPSILON) {
+    if (fabsf(mModel.GetMotionFrame(0) - 103.0f) < FLT_EPSILON) {
         if (mUnk14EC > 0) {
             fn_8026F9BC("leftwepoint");
         }
@@ -1061,7 +1061,7 @@ void Em201ZanGurgFinal::fn_802696F8() {
 }
 
 void Em201ZanGurgFinal::fn_80269CBC() {
-    if ((float)__fabs(mModel.GetMotionFrame(0) - 70.0f) < FLT_EPSILON) {
+    if (fabsf(mModel.GetMotionFrame(0) - 70.0f) < FLT_EPSILON) {
         mModel.mUnk34C = 1;
         mModel.mMotionSets[0].mUnk20 = 1.0f;
         mModel.SetMotion(0, 325, 1.0f, 0, 0, 0.1f, 1);
@@ -1070,7 +1070,7 @@ void Em201ZanGurgFinal::fn_80269CBC() {
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         fn_8026AF78();
-    } else if ((float)__fabs(mModel.GetMotionFrame(0) - 24.0f) < FLT_EPSILON) {
+    } else if (fabsf(mModel.GetMotionFrame(0) - 24.0f) < FLT_EPSILON) {
         PlayerTask* player = PlayerManager::instance_->GetHead();
         if (player->fn_8017A450() < 5) {
             atn::Vector3 position = mPosition + fn_8014052C() * 20.0f;
@@ -1141,10 +1141,10 @@ void Em201ZanGurgFinal::fn_8026A34C() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         fn_8026AF78();
         mUnk14EC = 900;
-    } else if ((float)__fabs(mModel.GetMotionFrame(0) - 80.0f) < FLT_EPSILON) {
+    } else if (fabsf(mModel.GetMotionFrame(0) - 80.0f) < FLT_EPSILON) {
         atn::EffectManager::GetInstance()->fn_800F7FA8((const atn::Task*)&mUnk15AC, 0);
         atn::EffectManager::GetInstance()->fn_8026607C(mUnk15AC, &mModel, 1);
-    } else if ((float)__fabs(mModel.GetMotionFrame(0) - 60.0f) < FLT_EPSILON) {
+    } else if (fabsf(mModel.GetMotionFrame(0) - 60.0f) < FLT_EPSILON) {
         GameTask::GetInstance()->SetShake(35, 0.3f, 0.3f);
         fn_8059C330(SkillEffectManager::instance_, 0);
     }
@@ -1714,7 +1714,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         position.y += atn::Lerp(0.0f, 50.0f, -(x * x - 1.0f));
         float speed = mUnk1668 > 0.95f ? 1.88495576f : 1.25663708f;
         if (mUnk1668 > 0.9f) {
-            if ((float)__fabs(mUnk1664) > 0.01f) {
+            if (fabsf(mUnk1664) > 0.01f) {
                 if (mUnk1664 < 0.0f && mUnk1664 > -speed) {
                     mUnk1664 = 0.0f;
                 } else {

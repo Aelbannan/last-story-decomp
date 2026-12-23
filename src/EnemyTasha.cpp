@@ -429,7 +429,7 @@ void EnemyTasha::vfunc61() {
 bool EnemyTasha::fn_8035738C(float rate, float limit) {
     if (mAIData.mTarget != 0) {
         atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
-        if (!((float)__fabs(direction.GetSquareLength()) < FLT_EPSILON)) {
+        if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
             direction.fn_800F7FF0();
         }
         atn::Vector3 rotation = atn::fn_80011034(direction);
@@ -437,7 +437,7 @@ bool EnemyTasha::fn_8035738C(float rate, float limit) {
         float step = atn::NormalizeAngle(angle - mRotation.y);
         mRotation.y = angle;
         atn::NormalizeAngle(mRotation.y);
-        if ((float)__fabs(atn::RadToDeg(step)) >= limit) {
+        if (fabsf(atn::RadToDeg(step)) >= limit) {
             return true;
         }
     }
@@ -456,7 +456,7 @@ void EnemyTasha::fn_803576F8(float radius) {
         }
         float sign = rand() % 2 == 0 ? 1.0f : -1.0f;
         float angle = sign * ((float)M_PI / 180.0f * ((mUnk1530 - mUnk152C) * (rand() % 1001 / 1000.0f) + mUnk152C));
-        if (!((float)__fabs(difference.GetSquareLength()) < FLT_EPSILON)) {
+        if (!(fabsf(difference.GetSquareLength()) < FLT_EPSILON)) {
             direction = difference.GetNormalize();
         }
         direction.fn_80011410(atn::RotMatrix('y', angle));

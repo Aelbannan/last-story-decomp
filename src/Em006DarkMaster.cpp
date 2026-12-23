@@ -277,7 +277,7 @@ void Em006DarkMaster::vfunc64() {
                     mPosition = mUnk14FC;
                     if (mAIData.mTarget != 0) {
                         atn::Vector3 toTarget = mAIData.mTarget->mPosition - mPosition;
-                        if (!((float)__fabs(toTarget.GetSquareLength()) < FLT_EPSILON)) {
+                        if (!(fabsf(toTarget.GetSquareLength()) < FLT_EPSILON)) {
                             PSVECNormalize((const Vec*)&toTarget, (Vec*)&toTarget);
                         }
                         mRotation = GetRotation(toTarget);
