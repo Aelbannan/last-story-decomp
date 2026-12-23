@@ -94,6 +94,7 @@ public:
     void fn_80144ED4(float angle);  // 0x80144ED4: turns it around the z axis
     void Rotate(const Vector3& rotation);
     void RotateYXZ(const Vector3& rotation);
+    void fn_8010F67C(const Vector3& translation);  // 0x8010F67C: translation from the right
     void fn_80372754(const Vector3& scale);  // 0x80372754: scaling from the right
     void Scale(float x, float y, float z);
     void Translate(float x, float y, float z);

@@ -5,11 +5,15 @@
 #include "atn/Matrix3x4.h"
 #include "atn/Vector3.h"
 
+class Bullet;
 class CharaTask;
+class HomingParam;
+struct SkillEffect;
 
 namespace atn {
 class EffFile;
 class EfpFile;
+struct ColliEntry;
 }  // namespace atn
 
 namespace db {
@@ -29,6 +33,16 @@ struct BulletParam {
     float mUnk18;               // +0x18
 };
 
+// Parameter of event 12 of the EventHookList, a shot. The names are descriptive.
+struct BulletEvent {
+    CharaTask* mOwner;           // +0x00
+    int mSkill;                  // +0x04
+    atn::Vector3 mPosition;      // +0x08
+    atn::Vector3 mDirection;     // +0x14
+    unsigned int mFlags;         // +0x20
+    const HomingParam* mHoming;  // +0x24
+};
+
 // Projectile of a skill, sizeof 0xA0. Vtable 0x80779F10. BattleTask owns 256 of them. The class name is in
 // LastWorld_tools.rso.
 class Bullet {
@@ -42,18 +56,20 @@ public:
     virtual void vfunc4() { mFlags &= ~0x10000; }   // slot 4 0x80101330, clears the in-use flag
 
     // Called at 0x80110990 with the character that is hit. Does the bullet go on after it?
-    virtual int vfunc5(CharaTask* chara, const atn::Vector3& position) { return 0; }  // slot 5 0x80112218
-    // Throws the bullet back from position to its owner; direction is returned.
-    virtual void vfunc6(CharaTask* chara, const atn::Vector3& position, atn::Vector3* direction);  // slot 6 0x80110768
+    virtual int vfunc5(CharaTask* chara, const atn::Vector3& position);  // slot 5 0x80112218
+    // Throws the bullet back from position to its owner. The direction that is passed is not used.
+    virtual void vfunc6(CharaTask* chara, const atn::Vector3& position, atn::Vector3 direction);  // slot 6 0x80110768
     virtual CharaTask* vfunc7();                    // slot 7 0x80110760, target of a homing bullet
 
     // Fires the bullet. The speed is taken from the skill if it is not above 0.
     void fn_8010EE78(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
                      CharaTask* owner, int hitId, unsigned int flags, float speed);  // 0x8010EE78
-
-    // The same for a gimmick (mUnk8C) in place of the owner.
-    void fn_8010EFC8(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction, int arg3,
-                     int hitId, unsigned int flags, float speed);  // 0x8010EFC8
+    // The same for a skill effect in place of the owner.
+    void fn_8010EFC8(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
+                     SkillEffect* effect, int hitId, unsigned int flags, float speed);  // 0x8010EFC8
+    // The same with only the type of the owner.
+    void fn_8010EFF0(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
+                     int ownerType, int hitId, unsigned int flags, float speed);  // 0x8010EFF0
     void fn_8010F26C(const BulletParam& param);  // 0x8010F26C: plays the effect of the bullet
     void fn_8010F41C();                          // 0x8010F41C: ends its effects
 
@@ -87,6 +103,18 @@ protected:
                      unsigned int flags, int arg5, float speed);  // 0x8010F018
     void fn_8010F4BC();                                           // 0x8010F4BC, updates mMatrix
 
+    // The attack around position when a bullet with mUnk08 ends or hits.
+    void Explode(const atn::Vector3& position, const atn::Vector3& direction);
+
+    // The bullet stays in the character that is hit: position and velocity become relative to its node.
+    void Stick(const atn::Matrix3x4& matrix);
+
+    // What the bullet hits on its way since the frame before.
+    void fn_801100A0();                              // 0x801100A0: characters, gimmicks and the map
+    void fn_80110858(const atn::ColliEntry& entry);  // 0x80110858: the hit itself
+    void fn_801120B0();                              // 0x801120B0: only the map, for skills of type 6
+    void fn_80112174();                              // 0x80112174: only the map, for a skill effect
+
     unsigned int mFlags;      // +0x04, 0x10000: in use
     atn::Vector3 mPosition;   // +0x08
     atn::Vector3 mUnk14;      // +0x14, position of the frame before
@@ -96,10 +124,10 @@ protected:
     float mUnk78;             // +0x78, distance flown
     int mUnk7C;               // +0x7C, hit id
     float mSpeed;             // +0x80
-    int mUnk84;               // +0x84
+    int mUnk84;               // +0x84, 0: fired by mOwner, 1: by mUnk8C
     CharaTask* mOwner;        // +0x88
-    int mUnk8C;               // +0x8C
-    int mUnk90;               // +0x90, +0x48 of the owner
+    SkillEffect* mUnk8C;      // +0x8C, gets the position that is hit (0x80112174)
+    int mUnk90;               // +0x90, type of the owner
     float mUnk94;             // +0x94, seconds until the bullet ends, negative before it hits
     int mUnk98;               // +0x98, starts as mUnk10 of the parameters
     CharaTask* mUnk9C;        // +0x9C, character hit

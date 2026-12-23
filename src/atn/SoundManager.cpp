@@ -475,7 +475,7 @@ void SoundManager::fn_800CFBA0(int category, int pause, unsigned int flags, int 
     fn_800D0F34(boost::bind(SetPauseSound, _1, pause, flags, fadeFrames), category);
 }
 
-void SoundManager::fn_800CFD18(const Task* owner, int fadeFrames) {
+void SoundManager::fn_800CFD18(const void* owner, int fadeFrames) {
     for (int i = 0; i < SOUND_MAX; i++) {
         SoundCore& core = mSounds[i];
         if (core.mHandle.IsAttachedSound() && (owner == 0 || core.mUnkB4 == owner)) {

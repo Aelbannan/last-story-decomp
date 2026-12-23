@@ -227,6 +227,14 @@ _RECORD_VOID_POINTERS = {
     "include/Inventory.h": re.compile(
         r"^\s*(?:const void\* mParam;|Candidate\(int id = 0, short num = 1, short rate = 10, const void\* param = 0\))"
     ),
+    # Owner of a sound. It is only stored and compared, never used as an object, and it has no common class: GameTask is an
+    # atn::Task (0x803A47A4), but the slot of an item has neither a virtual table nor a base class and passes its own
+    # address (0x8044E7E4, 0x8044EC2C, 0x8044ED2C).
+    "include/atn/SoundManager.h": re.compile(
+        r"^\s*(?:const void\* mUnk34D8;|void fn_800CFD18\(const void\* owner, int fadeFrames\);)"
+    ),
+    "include/atn/SoundCore.h": re.compile(r"^\s*const void\* mUnkB4;"),
+    "src/atn/SoundManager.cpp": re.compile(r"^void SoundManager::fn_800CFD18\(const void\* owner, int fadeFrames\) \{"),
     # Pointers into the FIFO of the graphics chip, whose type the library gives: GXGetFifoPtrs(const GXFifoObj*, void**,
     # void**) and GXEnableBreakPt(void*). They are only read, kept in the queue and passed on (0x80071AFC, 0x80072BDC).
     "src/atn/GraphicsDevice.cpp": re.compile(

@@ -233,7 +233,7 @@ public:
     const SoundParam* mUnkA8;        // +0xA8: of the player
     const SoundParam* mUnkAC;        // +0xAC: of the category
     const SoundParam* mUnkB0;        // +0xB0: of the scope
-    const Task* mUnkB4;              // +0xB4: owner that stops all its sounds with SoundManager::fn_800CFD18
+    const void* mUnkB4;              // +0xB4: owner that stops all its sounds with SoundManager::fn_800CFD18
     float mVolume;                   // +0xB8
     float mPitch;                    // +0xBC
     float mLpf;                      // +0xC0: not above 0

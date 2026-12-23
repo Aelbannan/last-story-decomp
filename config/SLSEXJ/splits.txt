@@ -2238,14 +2238,13 @@ Inventory.cpp:
 	.sdata      start:0x8087DFF0 end:0x8087E008
 	.sdata2     start:0x80886AE8 end:0x80886B30
 
-gmk/ItemSlotAnime.cpp:
-	.text       start:0x8044E0A8 end:0x8044E198
-
-gmk/ItemSlotTextCache.cpp:
-	.text       start:0x80452370 end:0x804523D0
-
-gmk/ItemSlotAnimeBuffer.cpp:
-	.text       start:0x804523D0 end:0x80452710
+gmk/ItemSlot.cpp:
+	.text       start:0x8044D710 end:0x80452710
+	.rodata     start:0x80754770 end:0x807548E8
+	.data       start:0x8078F348 end:0x8078F500
+	.sdata      start:0x8087E008 end:0x8087E030
+	.sbss       start:0x8087F4F8 end:0x8087F500
+	.sdata2     start:0x80886B30 end:0x80886B68
 
 LastCocoonChrysalis.cpp:
 	.text       start:0x80452710 end:0x80452F14

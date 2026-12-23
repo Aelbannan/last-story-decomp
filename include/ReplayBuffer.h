@@ -167,7 +167,7 @@ struct ReplayBulletCommand {
     atn::Vector3 mPosition;   // +0x20
     atn::Vector3 mDirection;  // +0x2C
     CharaTask* mOwner;        // +0x38
-    int mUnk3C;               // +0x3C, Bullet::mUnk8C
+    SkillEffect* mUnk3C;      // +0x3C, Bullet::mUnk8C
     Bullet* mBullet;          // +0x40
 };
 

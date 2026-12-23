@@ -48,6 +48,11 @@ public:
     virtual float Slot20();
     virtual void Slot25(atn::MindowsFolder* folder);
 
+    void SetGust(float a, int time) {  // inlined at 0x80439468; the name is descriptive
+        mUnk124 = a;
+        mUnk128 = time;
+    }
+
     static Leaf* SetTask(atn::Task* parent, int id, int no);  // 0x80400728
 
 private:

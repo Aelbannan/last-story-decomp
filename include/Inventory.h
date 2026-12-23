@@ -179,6 +179,17 @@ public:
 
     CharaStatus& GetStatus(int playerType) { return mStatus[playerType]; }  // 0x805282AC, name descriptive
 
+    // Map that the chances of an item are taken from in place of the current one. Inlined at 0x8043845C; the name is
+    // descriptive.
+    void SetMap(int enable, int mapType, int mapNo, int subNo) {
+        mUnkDB14 = enable;
+        mMapType = mapType;
+        mMapNo = mapNo;
+        mUnkDB20 = subNo;
+        mUnkDB24 = 0;
+        mUnkDB28 = 0;
+    }
+
     static Inventory* instance_;  // 0x8087F4F0
 
     ItemStruct mItems[ITEM_MAX];                  // +0x0000

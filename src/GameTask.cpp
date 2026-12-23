@@ -98,6 +98,7 @@
 #include "db/MapTable.h"
 #include "db/Skill.h"
 #include "gmk/ScriptParam.h"
+#include "gmk/Unk8044D710.h"
 #include "std/algorithm_more.h"
 #include "std/vector.h"
 
@@ -218,8 +219,6 @@ const Unk80216544* fn_80216544(int id, int no);
 void fn_80376B68(atn::Task* parent, int a);
 void fn_803B6C88(GameTextMessageWindow* window, int now);
 void fn_803CDB64(GameSoundControl* control);
-void fn_80450B28();
-void fn_80450B44();
 void fn_8054E520(PopupTask* popup);
 void fn_805A2FD8(SongManager* manager, int a);
 int fn_8006A204(atn::FadeColor* fade);
@@ -3646,7 +3645,7 @@ void GameTask::StartEvent() {
         mTutorialPopup = 0;
     }
     SkillEffectManager::instance_->FreezeTask();
-    fn_80450B28();
+    gmk::Unk8044D710::fn_80450B28();
     fn_800F1378(lbl_8087F040);
 
     atn::RenderConfig::Unk374 param = atn::RenderConfig::GetInstance()->GetUnk374();
@@ -3690,7 +3689,7 @@ void GameTask::EndEvent() {
     mCamera.SetShake(0, 0.0f, 0.0f);
     mUnk5674 = 0;
     SkillEffectManager::instance_->MeltTask();
-    fn_80450B44();
+    gmk::Unk8044D710::fn_80450B44();
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->fn_803EB4A8(0, 0);
     }
@@ -4251,7 +4250,7 @@ void GameTask::fn_80373FC4() {
     lbl_8087EE68->FreezeTask();
     mUnk10D8->SetTaskPause(1);
     GimmickManager::instance_->SetTaskPause(1);
-    fn_80450B28();
+    gmk::Unk8044D710::fn_80450B28();
     GameTimer::instance_->FreezeTask();
     GameUI* ui = GameUI::instance_;
     ui->mReplay[0]->FreezeTask();
@@ -4311,7 +4310,7 @@ void GameTask::fn_803743AC() {
     lbl_8087EE68->MeltTask();
     mUnk10D8->SetTaskPause(0);
     GimmickManager::instance_->SetTaskPause(0);
-    fn_80450B44();
+    gmk::Unk8044D710::fn_80450B44();
     GameTimer::instance_->MeltTask();
     EndBattleView(GameUI::instance_);
     GameUI::instance_->fn_803E4950();

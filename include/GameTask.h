@@ -52,6 +52,7 @@ class FadeColor;
 }  // namespace atn
 
 // sizeof 0x13560 (0x80365CC8). The name is from LastWorld_tools.rso.
+struct ReplayBulletCommand;
 struct GameSaveWriteBuffer {
     GameSaveWriteBuffer() { memset(this, 0, sizeof(*this)); }
 

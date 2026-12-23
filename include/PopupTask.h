@@ -16,6 +16,8 @@ class Matrix3x4;
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class PopupTask : public atn::Task {
 public:
+    struct Unk94;
+
     // sizeof 0xB4, constructor 0x8054A858, destructor 0x8054A8E4.
     struct Unk50 {
         Unk50()
@@ -26,7 +28,6 @@ public:
 
         struct Unk88;
         struct Unk90;
-        struct Unk94;
         struct Unk98;
         struct Unk9C;
         struct UnkA0;
@@ -67,6 +68,14 @@ public:
         int mUnk08;                 // +0x08, 0x8054A7E8
     };
 
+    // Popup with an animation, sizeof 0x108. 0x8054E52C returns the one of the task.
+    struct Unk94 {
+        unsigned char mUnk00[0x4];  // +0x000, unknown
+        atn::D2A_Task* mUnk04;      // +0x004, data/d2anime/ui_combo.d2a
+        Unk16D8 mUnk08[21];         // +0x008
+        unsigned char mUnk104[0x4]; // +0x104, unknown
+    };
+
     explicit PopupTask(atn::Task* parent);
     virtual ~PopupTask();        // slot 0, 0x8054A924
     virtual bool Query();        // slot 1, 0x8054B048
@@ -75,10 +84,7 @@ public:
 
     int mUnk48;                            // +0x48, 0x8054A790
     atn::static_vector<Unk50, 32> mUnk4C;  // +0x4C, count and elements of 0xB4 bytes
-    unsigned char mUnk16D0[0x4];           // +0x16D0, unknown
-    atn::D2A_Task* mUnk16D4;               // +0x16D4, data/d2anime/ui_combo.d2a
-    Unk16D8 mUnk16D8[21];                  // +0x16D8, elements of 0xC bytes
-    unsigned char mUnk17D4[0x4];           // +0x17D4, unknown
+    Unk94 mUnk16D0;                        // +0x16D0
 };
 
 extern PopupTask* lbl_8087F8A8;

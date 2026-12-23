@@ -55,6 +55,9 @@ public:
     void fn_8059D070(CharaTask* chara);  // group 19
     void fn_8059D0C4(CharaTask* chara);  // group 20
 
+    // 0x8059C5E0: the first active effect of this owner and this skill whose Skill::mUnkAC has all these flags; 0 is any.
+    SkillEffect* fn_8059C5E0(const CharaTask* owner, int skillId, int flags);
+
     // Inlined in Em205Ogre; the name is descriptive.
     SkillEffect* GetEffect(unsigned int index) {
         if (index >= 32) {

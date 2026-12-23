@@ -54,7 +54,7 @@ public:
     void SetPauseAll(int pause, unsigned int flags, int fadeFrames);      // 0x800CF7DC
     void fn_800CFA28(int player, int pause, unsigned int flags, int fadeFrames);    // 0x800CFA28
     void fn_800CFBA0(int category, int pause, unsigned int flags, int fadeFrames);  // 0x800CFBA0
-    void fn_800CFD18(const Task* owner, int fadeFrames);                  // 0x800CFD18: stops the sounds of one owner
+    void fn_800CFD18(const void* owner, int fadeFrames);                  // 0x800CFD18: stops the sounds of one owner
 
     const SoundParam* fn_800CFDA0(int player) const;  // 0x800CFDA0; GetPlayerParam in the RSO has these parameters
     const SoundParam* fn_800CFDC8(int category) const;  // 0x800CFDC8
@@ -167,7 +167,7 @@ public:
     float mUnk34CC;                                // +0x34CC: "RandomPitch", width of the random spread (0x80184548)
     int mUnk34D0;                                  // +0x34D0: category of the next sound
     int mUnk34D4;                                  // +0x34D4: scope of the next sound, 1 while GameBgm loads music (0x8037D274)
-    const Task* mUnk34D8;                          // +0x34D8: owner of the next sound (0x803A47A4)
+    const void* mUnk34D8;                          // +0x34D8: owner of the next sound (0x803A47A4)
     int mUnk34DC;                                  // +0x34DC: "DebugLevel"
     static_vector<SoundLog, 32> mUnk34E0;          // +0x34E0
     MindowsScopePtr mMindows;                      // +0x46E4

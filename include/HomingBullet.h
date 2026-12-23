@@ -18,6 +18,8 @@ public:
           mUnk1C(0),
           mHitId(-1) {}
 
+    bool IsActive() const { return mUnk14 > 0.0f; }  // inlined at 0x80441A58; the name is descriptive
+
     CharaTask* mTarget;  // +0x00
     float mUnk04;        // +0x04
     float mSpeed;        // +0x08, given to Bullet::fn_8010F018
@@ -40,11 +42,14 @@ public:
     virtual void vfunc3(const atn::Matrix3x4* matrix);  // slot 3 0x80441E54, sets mMatrix
     virtual void vfunc4();                           // slot 4 0x80441E88
     virtual int vfunc5(CharaTask* chara, const atn::Vector3& position);  // slot 5 0x80441F24
-    virtual void vfunc6(CharaTask* chara, const atn::Vector3& position, atn::Vector3* direction);  // slot 6 0x80442A9C
+    virtual void vfunc6(CharaTask* chara, const atn::Vector3& position, atn::Vector3 direction);  // slot 6 0x80442A9C
     virtual CharaTask* vfunc7();                     // slot 7 0x80442B48, returns the target
     // Fires the bullet.
     virtual void vfunc8(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
                         CharaTask* owner, const HomingParam& homing, unsigned int flags);  // slot 8 0x80441610
+
+    // Sends the bullet on its way again, to another target.
+    void fn_80441E8C(const atn::Vector3& direction, CharaTask* owner, CharaTask* target);  // 0x80441E8C
 
 private:
     HomingParam mHoming;  // +0xA0

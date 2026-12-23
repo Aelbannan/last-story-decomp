@@ -234,15 +234,9 @@ int ConfigKeyInput::fn_80122C70(int id) const {
         case 27:
             return 3;
         case 28:
-            if (SetConfig::instance_->mUnk24.mUnk04 != 0) {
-                return 3;
-            }
-            return 0;
+            return SetConfig::instance_->mUnk24.mUnk04 == 0 ? 0 : 3;
         case 29:
-            if (SetConfig::instance_->mUnk24.mUnk04 != 0) {
-                return 2;
-            }
-            return 1;
+            return SetConfig::instance_->mUnk24.mUnk04 == 0 ? 1 : 2;
         case 30:
             return SetConfig::instance_->mUnk24.mUnk10 == 0 ? 9 : 6;
         case 32:
@@ -267,10 +261,7 @@ int ConfigKeyInput::fn_80122C70(int id) const {
         case 45:
             return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? 13 : 14;
         case 44:
-            if (atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0)) {
-                return 7;
-            }
-            return 0;
+            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? 7 : 0;
         case 46:
             return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? 15 : 14;
         case 48:

@@ -233,6 +233,10 @@ inline void Matrix3x4::Scale(float x, float y, float z) {
     *this = *this * matrix;
 }
 
+inline void Matrix3x4::fn_8010F67C(const Vector3& translation) {
+    *this = *this * TransMatrix(translation);
+}
+
 inline void Matrix3x4::fn_80372754(const Vector3& scale) {
     *this = *this * ScaleMatrix(scale);
 }

@@ -1,17 +1,133 @@
 #ifndef GMK_ITEMSLOTTEXTCACHE_H
 #define GMK_ITEMSLOTTEXTCACHE_H
 
+#include "GameCamera.h"
+#include "GameTask.h"
+#include "Inventory.h"
+#include "MapTask.h"
 #include "atn/Task.h"
+#include "db/TreasureTable.h"
+
+extern "C" int fn_8040B394(int itemId);  // kind of an item
 
 namespace gmk {
 
-class ItemSlotTextCache : public atn::Task {
-public:
-    explicit ItemSlotTextCache(atn::Task* parent);
-    virtual ~ItemSlotTextCache();
-};
-
+class ItemSlotTextCache;
 extern ItemSlotTextCache* gItemSlotTextCache;
+
+// Keeps the lists of items that a slot can show, sizeof 0xD8E8 (allocation in 0x8044D9BC). The names of the methods and
+// members are descriptive. The type information (0x8078F368) says that the base class is not public.
+class ItemSlotTextCache : private atn::Task {
+public:
+    // One list, sizeof 0x120C.
+    struct Entry {
+        Entry() { Clear(); }
+
+        void Clear() {
+            mTableId = 0;
+            mKind = 0;
+            mList.clear();
+        }
+
+        int mTableId;                    // +0x00, treasure table
+        int mKind;                       // +0x04, kind of the item in the slot by 0x8040B394, -1 without one
+        Inventory::CandidateList mList;  // +0x08
+    };
+
+    enum { ENTRY_MAX = 12 };
+
+    explicit ItemSlotTextCache(atn::Task* parent) : atn::Task(parent), mNext(0), mMapType(-1), mMapId(0), mMapSubId(0) {}
+    virtual ~ItemSlotTextCache() {
+        gItemSlotTextCache = 0;
+    }
+
+    // Inlined in 0x8044D9BC.
+    static void SetTask(atn::Task* parent) {
+        if (gItemSlotTextCache == 0) {
+            gItemSlotTextCache = new (MEMORY_TAG_1, "", "", 0) ItemSlotTextCache(parent);
+        }
+    }
+
+    // Copies the list of a treasure table, only the items of the kind of itemId if that is not 0. Inlined in 0x80450B84
+    // and 0x804515A8.
+    void GetList(Inventory::CandidateList& list, int tableId, int itemId, int a) {
+        CheckMap();
+        int index = -1;
+        int kind = itemId > 0 ? fn_8040B394(itemId) : -1;
+        for (int i = 0; i < ENTRY_MAX; i++) {
+            const Entry& entry = mEntries[i];
+            if (entry.mTableId == tableId && entry.mKind == kind) {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0) {
+            index = mNext;
+            mNext = (mNext + 1) % ENTRY_MAX;
+            Entry& entry = mEntries[index];
+            entry.mTableId = tableId;
+            entry.mKind = kind;
+            Inventory::CandidateList& result = entry.mList;
+            const TreasureTable* table = db::GetTreasureTable(tableId);
+            for (unsigned int i = 0; i < table->mItemNum; i++) {
+                const TreasureItem& item = table->mItems[i];
+                if (item.mRate > 0.0f && item.mItemId > 0) {
+                    Inventory::CandidateList items;
+                    if (Inventory::instance_->fn_80445F44(items, item.mItemId, item.mUnk04, a)) {
+                        for (unsigned int j = 0; j < items.size(); j++) {
+                            if (!result.full()) {
+                                result.push_back(items[j]);
+                                result.back().mRate = MAX(item.mRate / items.size(), 1.0f);
+                            }
+                        }
+                    }
+                }
+            }
+            if (itemId > 0) {
+                for (Inventory::Candidate* it = entry.mList.begin(); it != entry.mList.end();) {
+                    if (kind != fn_8040B394(it->mId)) {
+                        entry.mList.erase(it);
+                    } else {
+                        ++it;
+                    }
+                }
+            }
+        }
+        if (index >= 0) {
+            list.clear();
+            const Entry& entry = mEntries[index];
+            for (unsigned int i = 0; i < entry.mList.size(); i++) {
+                if (!list.full()) {
+                    list.push_back(entry.mList[i]);
+                }
+            }
+        }
+    }
+
+private:
+    // Throws the lists away when the map has changed, because the items depend on it.
+    void CheckMap() {
+        if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
+            MapTask* map = GameTask::instance_->GetCurrentMap();
+            if (mMapType != map->GetMapType() || mMapId != map->GetMapId() || mMapSubId != map->GetMapSubId()) {
+                mMapType = map->GetMapType();
+                mMapId = map->GetMapId();
+                mMapSubId = map->GetMapSubId();
+                for (int i = 0; i < ENTRY_MAX; i++) {
+                    mEntries[i].Clear();
+                }
+            }
+        }
+    }
+
+
+
+    Entry mEntries[ENTRY_MAX];  // +0x48
+    int mNext;                  // +0xD8D8, the entry to replace next
+    int mMapType;               // +0xD8DC, map of the lists
+    int mMapId;                 // +0xD8E0
+    int mMapSubId;              // +0xD8E4
+};
 
 } // namespace gmk
 

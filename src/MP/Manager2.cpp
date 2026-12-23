@@ -5282,14 +5282,6 @@ struct DefeatEvent {
 struct ConditionEvent {
     CharaTask* mChara;  // +0x00
 };
-struct BulletEvent {
-    CharaTask* mOwner;         // +0x00
-    int mSkill;                // +0x04
-    atn::Vector3 mPosition;    // +0x08
-    atn::Vector3 mDirection;   // +0x14
-    unsigned int mFlags;       // +0x20
-    const HomingParam* mHoming;  // +0x24
-};
 struct DamageEvent {
     int mUnk00;            // +0x00
     atn::Vector3 mUnk04;   // +0x04

@@ -6,47 +6,51 @@
 #include "Unk8032AF90.h"
 #include "atn/EffFile.h"
 #include "atn/EfpFile.h"
+#include "atn/ColliBox.h"
 #include "atn/Matrix3x4.h"
+#include "atn/static_vector.h"
 #include "gmk/Unk8044D710.h"
+
+extern const atn::Matrix3x4 lbl_807C7060;  // identity
 
 namespace gmk {
 
 // sizeof 0xF28 (allocation in 0x80436E34). Vtable 0x8078EF70.
 class WindyItem : public GimmickCommon {
 public:
-    // sizeof 0x64.
-    struct UnkF8 {
-        UnkF8()
-            : mUnk00(0.0f, 0.0f, 0.0f),
-              mUnk0C(0.0f),
-              mUnk10(0.0f, 0.0f, 0.0f),
-              mUnk1C(0.0f),
-              mUnk20(0.0f),
-              mUnk24(0.0f) {}
+    // Box that the wind blows through, a line LOC of the file, sizeof 0x64. The names are descriptive.
+    struct WindBox {
+        WindBox()
+            : mPosition(0.0f, 0.0f, 0.0f),
+              mRotation(0.0f),
+              mDirection(0.0f, 0.0f, 0.0f),
+              mWidth(0.0f),
+              mHeight(0.0f),
+              mDepth(0.0f) {}
 
-        atn::Vector3 mUnk00;    // +0x00
-        float mUnk0C;           // +0x0C
-        atn::Vector3 mUnk10;    // +0x10
-        float mUnk1C;           // +0x1C
-        float mUnk20;           // +0x20
-        float mUnk24;           // +0x24
-        atn::Vector3 mUnk28;    // +0x28
-        atn::Matrix3x4 mUnk34;  // +0x34
+        void Update();  // direction and mBound from the values of the file
+
+        atn::Vector3 mPosition;     // +0x00, middle of the front side, at the bottom
+        float mRotation;            // +0x0C, radians
+        atn::Vector3 mDirection;    // +0x10
+        float mWidth;               // +0x1C
+        float mHeight;              // +0x20
+        float mDepth;               // +0x24
+        atn::ColliBoxBound mBound;  // +0x28
     };
 
-    // sizeof 0x188. Constructor 0x80437054, destructor 0x8043711C.
+    // Item that flies in the wind, sizeof 0x188. Constructor 0x80437054, destructor 0x8043711C (both weak).
     struct Unk288 {
-        Unk288();
-        ~Unk288();
+        Unk288() : mUnk00(0), mUnk04(lbl_807C7060), mUnk84(0.0f), mUnk88(0.0f), mUnk8C(0), mUnk184(0) {}
 
-        int mUnk00;             // +0x00
+        int mUnk00;             // +0x00, 0: free, 1: waits, 2: flies, 3: shows the item, 4: ends
         atn::Matrix3x4 mUnk04;  // +0x04
         Unk8032AF90 mPath;      // +0x34
-        float mUnk84;           // +0x84
-        float mUnk88;           // +0x88
-        int mUnk8C;             // +0x8C
+        float mUnk84;           // +0x84, part of the way, 0 to 1
+        float mUnk88;           // +0x88, its change in one frame
+        int mUnk8C;             // +0x8C, frames to wait
         Unk8044D710 mUnk90;     // +0x90
-        int mUnk184;            // +0x184
+        WindBox* mUnk184;       // +0x184
     };
 
     WindyItem(atn::Task* parent, int id, int no);  // 0x80436EB8
@@ -63,26 +67,32 @@ public:
     static WindyItem* SetTask(atn::Task* parent, int id, int no);  // 0x80436E34
 
 private:
-    int mUnkF4;                // +0xF4
-    UnkF8 mUnkF8[4];           // +0xF8
+    void ResetTimer();             // inlined; time until the next wind
+    void ClearUnit(Unk288& unit);  // inlined
+    void fn_804392C0();               // 0x804392C0: starts one gust and its items
+    void fn_80439574(Unk288* unit);   // 0x80439574: starts one item
+    void fn_8043A08C(Unk288* unit);   // 0x8043A08C: one frame of an item
+    int fn_8043A530();                // 0x8043A530: number of items that the player can see; not called
+
+    atn::static_vector<WindBox, 4> mUnkF4;  // +0xF4
     Unk288 mUnk288[8];         // +0x288
-    int mUnkEC8;               // +0xEC8
+    int mUnkEC8;               // +0xEC8, items in use
     int mUnkECC;               // +0xECC, 5
-    int mUnkED0;               // +0xED0, 2
-    int mUnkED4;               // +0xED4, -1
-    int mUnkED8;               // +0xED8
+    int mUnkED0;               // +0xED0, 2, state of the catch: 0: motion before the hand closes, 1: after it, 2: none
+    int mUnkED4;               // +0xED4, -1, item that is caught
+    int mUnkED8;               // +0xED8, frames until the next gust
     int mUnkEDC;               // +0xEDC, 300
     int mUnkEE0;               // +0xEE0, 90
-    int mUnkEE4;               // +0xEE4
+    int mUnkEE4;               // +0xEE4, items caught in this wind
     int mUnkEE8;               // +0xEE8, 5
-    int mUnkEEC;               // +0xEEC
+    int mUnkEEC;               // +0xEEC, frames that the wind still blows
     int mUnkEF0;               // +0xEF0, 1500
-    float mUnkEF4;             // +0xEF4, 10
-    UnkF8* mUnkEF8;            // +0xEF8, points to an element of mUnkF8
-    int mUnkEFC;               // +0xEFC
+    float mUnkEF4;             // +0xEF4, 10, radius of an item
+    WindBox* mUnkEF8;          // +0xEF8, the box that the player is in
+    int mUnkEFC;               // +0xEFC, frames until the wind blows
     int mUnkF00;               // +0xF00, 300
     int mUnkF04;               // +0xF04, 10
-    int mUnkF08;               // +0xF08
+    int mUnkF08;               // +0xF08, draws the boxes and the ways
     atn::EfpFile mUnkF0C;      // +0xF0C
     atn::EffFile mUnkF18;      // +0xF18
     unsigned char mUnkF24[4];  // +0xF24, unknown
