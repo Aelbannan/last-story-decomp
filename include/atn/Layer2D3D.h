@@ -10,7 +10,7 @@ namespace atn {
 class Layer2D3D : public Layer3D {
 public:
     Layer2D3D() : Layer3D("2D 3D Object", -1, -1, 0) {}
-    virtual ~Layer2D3D() {}  // slot 0 0x800B3938
+    // slot 0 0x800B3938: destructor from the compiler
     virtual void vfunc5();   // slot 5 0x800B3770, also clears the depth buffer
 };
 

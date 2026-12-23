@@ -35,7 +35,6 @@ extern "C" {
 int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                 unsigned int flags, const SkillOption* option, int, int);
 extern const SkillOption lbl_807C6B90;  // default options
-void fn_8004D124(atn::ColliList* list);  // collects the active objects again
 void fn_800CB6E4(atn::SoundHandle* handle, const atn::Vector3* position);
 // Shows the numbers of a hit.
 // Static function of SpecialEnemyBase.
@@ -438,7 +437,7 @@ void Em204Mulue::LoopExecute() {
             case 9:
                 if (fn_80158BB4()) {
                     SetCapsuleEnable(1);
-                    fn_8004D124(atn::ColliList::GetInstance());
+                    atn::ColliList::GetInstance()->fn_8004D124();
                     ResetAction();
                 }
                 if (mModel.GetMotionFrame(0) >= 23.0f && mModel.GetMotionFrame(0) <= 27.0f) {
@@ -690,10 +689,10 @@ void Em204Mulue::fn_802A711C() {
         return;
     }
     SetCapsuleEnable(0);
-    fn_8004D124(atn::ColliList::GetInstance());
+    atn::ColliList::GetInstance()->fn_8004D124();
     fn_8013CB68(distance, rotation, mMoveSpeed * moveRate, 1);
     SetCapsuleEnable(1);
-    fn_8004D124(atn::ColliList::GetInstance());
+    atn::ColliList::GetInstance()->fn_8004D124();
 }
 
 void Em204Mulue::fn_802A74A4() {
@@ -831,10 +830,10 @@ void Em204Mulue::fn_802A820C() {
         } else {
             mUnk12A7_10 = 1;
             SetCapsuleEnable(0);
-            fn_8004D124(atn::ColliList::GetInstance());
+            atn::ColliList::GetInstance()->fn_8004D124();
             fn_801426A4(distance, direction, mMoveSpeed * moveRate);
             SetCapsuleEnable(1);
-            fn_8004D124(atn::ColliList::GetInstance());
+            atn::ColliList::GetInstance()->fn_8004D124();
         }
         atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation();
         BattleTask::instance_->Explode(this, mTackleID, 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
@@ -862,10 +861,10 @@ void Em204Mulue::fn_802A8718() {
         } else {
             mUnk12A7_10 = 1;
             SetCapsuleEnable(0);
-            fn_8004D124(atn::ColliList::GetInstance());
+            atn::ColliList::GetInstance()->fn_8004D124();
             fn_801426A4(distance, direction, mMoveSpeed * moveRate);
             SetCapsuleEnable(1);
-            fn_8004D124(atn::ColliList::GetInstance());
+            atn::ColliList::GetInstance()->fn_8004D124();
         }
         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
         BattleTask::instance_->Explode(this, mBackID, 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
@@ -1246,7 +1245,7 @@ void Em204Mulue::fn_802AB280() {
     mUnk590 = BattleTask::instance_->GetHitId();
     StartMotion(342, 0, 0.75f);
     SetCapsuleEnable(0);
-    fn_8004D124(atn::ColliList::GetInstance());
+    atn::ColliList::GetInstance()->fn_8004D124();
 }
 
 void Em204Mulue::fn_802AB354() {

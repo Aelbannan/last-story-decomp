@@ -24,6 +24,15 @@ public:
         mNormal.Set(normal.x, normal.y, normal.z);
     }
 
+    // Plane through three points. Inlined in 0x8004F5B8, the name is descriptive.
+    void Set(const Vector3& point0, const Vector3& point1, const Vector3& point2) {
+        Vector3 edge1 = point1 - point0;
+        Vector3 edge2 = point2 - point0;
+        Vector3 normal = edge1.fn_8013C394(edge2);
+        mNormal = normal.GetNormalize();
+        mDistance = -mNormal.fn_801A03E8(point0);
+    }
+
     // Distance of the point from the plane, negative behind it. The name is descriptive.
     float GetSide(const Vector3& point) const {
         return mNormal.x * point.x + mNormal.y * point.y + mNormal.z * point.z + mDistance;
@@ -54,6 +63,15 @@ public:
 // 0x8004F5B8 (matrix, orthographic flag, six distances).
 class Frustum {
 public:
+    // Perspective from the full angle in y direction.
+    void fn_8004F50C(const Matrix3x4& matrix, float angle, float aspect, float near, float far);  // 0x8004F50C
+    // The four distances belong to the near plane; farScale is the size of the far plane in relation to it.
+    void fn_8004F5B8(const Matrix3x4& matrix, int isOrtho, float top, float bottom, float left, float right, float near,
+                     float far, float farScale);  // 0x8004F5B8
+    // Is the shape at least partly inside. The third returns 2 if all of the box is inside and 1 for a part.
+    int fn_8004FF58(const Sphere& sphere) const;  // 0x8004FF58
+    int fn_800500FC(const AABB& box) const;       // 0x800500FC
+    int fn_800502A8(const AABB& box) const;       // 0x800502A8
     // 0x80050420: cuts the line at the planes, false if nothing is left of it.
     bool fn_80050420(const ColliSegment& line, ColliSegment* result) const;
 

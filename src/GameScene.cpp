@@ -86,8 +86,6 @@ int fn_803CE160(int type, int id, int subId);
 void fn_803EC374(atn::Task* parent, const gs::GimmickPoint* point);
 void fn_80043A24(ArenaTask* arena);
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
-int fn_8004FF58(const atn::Frustum* frustum, const atn::Sphere& sphere);
-int fn_800502A8(const atn::Frustum* frustum, const atn::ColliSegment& segment);
 int fn_80435CBC(GimmickCommon* gimmick);
 int fn_8043A530(GimmickCommon* gimmick);
 const db::TreasureBoxParam* fn_8021ECD0(int no);
@@ -799,14 +797,14 @@ static int IsSphereVisible(const atn::Frustum& frustum, const atn::Vector3& cent
     static atn::Sphere sphere;
     sphere.mCenter = center;
     sphere.mRadius = radius;
-    return fn_8004FF58(&frustum, sphere);
+    return frustum.fn_8004FF58(sphere);
 }
 
-static int IsSegmentVisible(const atn::Frustum& frustum, const atn::Vector3& start, const atn::Vector3& end) {
-    static atn::ColliSegment segment;
-    segment.mStart = start;
-    segment.mEnd = end;
-    return fn_800502A8(&frustum, segment);
+static int IsBoxVisible(const atn::Frustum& frustum, const atn::Vector3& min, const atn::Vector3& max) {
+    static atn::AABB box;
+    box.mMin = min;
+    box.mMax = max;
+    return frustum.fn_800502A8(box);
 }
 
 void GameScene::Draw() {
@@ -894,7 +892,7 @@ void GameScene::Draw() {
                         color = colors[from % 3];
                     }
                     if (mUnkA0[i].fn_803CD958(j) == j + 1 &&
-                        IsSegmentVisible(frustum, mUnk98[i].mPosition, mUnk98[j].mPosition)) {
+                        IsBoxVisible(frustum, mUnk98[i].mPosition, mUnk98[j].mPosition)) {
                         atn::Vector3 start = mUnk98[i].mPosition;
                         atn::Vector3 end = mUnk98[j].mPosition;
                         start.y += 1.0f;
@@ -919,7 +917,7 @@ void GameScene::Draw() {
             for (unsigned int i = 0; i < mUnkB4.size(); i++) {
                 const gs::HidePointConnectCenter& connect = mUnkB4[i];
                 if (connect.mUnk08 != 0 &&
-                    IsSegmentVisible(frustum, mUnkAC[connect.mFrom].mPosition, mUnkAC[connect.mTo].mPosition)) {
+                    IsBoxVisible(frustum, mUnkAC[connect.mFrom].mPosition, mUnkAC[connect.mTo].mPosition)) {
                     atn::Vector3 start = mUnkAC[connect.mFrom].mPosition;
                     atn::Vector3 end = mUnkAC[connect.mTo].mPosition;
                     start.y += 1.0f;
@@ -933,7 +931,7 @@ void GameScene::Draw() {
             for (unsigned int i = 0; i < mUnkBC.size(); i++) {
                 const gs::HidePointConnect& connect = mUnkBC[i];
                 if (connect.mUnk08 != 0 &&
-                    IsSegmentVisible(frustum, mUnkAC[connect.mFrom].mPosition, mUnkAC[connect.mTo].mPosition)) {
+                    IsBoxVisible(frustum, mUnkAC[connect.mFrom].mPosition, mUnkAC[connect.mTo].mPosition)) {
                     atn::Vector3 start = mUnkAC[connect.mFrom].mPosition;
                     atn::Vector3 end = mUnkAC[connect.mTo].mPosition;
                     start.y += 1.0f;
@@ -957,7 +955,7 @@ void GameScene::Draw() {
             for (unsigned int i = 0; i < mUnkCC.size(); i++) {
                 const gs::InteractionPointConnect& connect = mUnkCC[i];
                 if (mUnkC4[connect.mFrom].mUnk2C != 0 &&
-                    IsSegmentVisible(frustum, mUnkC4[connect.mFrom].mPosition, mUnkC4[connect.mTo].mPosition)) {
+                    IsBoxVisible(frustum, mUnkC4[connect.mFrom].mPosition, mUnkC4[connect.mTo].mPosition)) {
                     atn::Vector3 start = mUnkC4[connect.mFrom].mPosition;
                     atn::Vector3 end = mUnkC4[connect.mTo].mPosition;
                     start.y += 1.0f;

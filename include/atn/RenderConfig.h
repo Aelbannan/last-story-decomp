@@ -280,28 +280,46 @@ public:
     Bloom mBloom;                  // +0x054
     Dof mDof;                      // +0x0D4
     ShadowParam mShadow;           // +0x104
-    int mUnk12C;                   // +0x12C, makes the shadows red (0x80073A6C)
+    int mUnk12C;                   // +0x12C: makes the shadows red (0x80073A6C), draws the volume and the camera of the shadow (0x800B8694)
     unsigned char mUnk130[4];      // +0x130, unknown
     int mUnk134;                   // +0x134, set for some maps (0x8049D2E4)
-    unsigned char mUnk138[0xC];    // +0x138, unknown
+    int mUnk138;                   // +0x138: the shadow covers only the objects, otherwise the box below (0x800B8044)
+    unsigned char mUnk13C[4];      // +0x13C, unknown
+    int mUnk140;                   // +0x140: calculates the volume of the shadow every frame (0x800B8020)
     int mUnk144;                   // +0x144, the script switches it off in one scene (0x803A0D70)
     unsigned char mUnk148[4];      // +0x148, unknown
     int mUnk14C;                   // +0x14C, shows only the textures of the lights (0x80073194)
     unsigned char mUnk150[4];      // +0x150, unknown
     int mUnk154;                   // +0x154, added to the depth ramp of the RenderManager (0x800BD9C0)
-    unsigned char mUnk158[0x20];   // +0x158, unknown
+    int mUnk158;                   // +0x158: width of the picture of the shadow in pixels (0x800B8984)
+    int mUnk15C;                   // +0x15C: height
+    float mUnk160;                 // +0x160: z, y and x of the box that the shadow covers without mUnk138, maximum and
+    float mUnk164;                 // +0x164: minimum in turn (0x800B80B4)
+    float mUnk168;                 // +0x168
+    float mUnk16C;                 // +0x16C
+    float mUnk170;                 // +0x170
+    float mUnk174;                 // +0x174
     int mUnk178;                   // +0x178, added to the level of detail in the shadow (0x8008E304)
-    unsigned char mUnk17C[0x10];   // +0x17C, unknown
+    int mUnk17C;                   // +0x17C: rounds the box of the shadow to multiples of mUnk180 (0x800B8110)
+    float mUnk180;                 // +0x180
+    unsigned char mUnk184[0x8];    // +0x184, unknown
     int mUnk18C;                   // +0x18C, the simple kind of shadow is used (0x80074EC8)
-    unsigned char mUnk190[0x30];   // +0x190, unknown
+    float mUnk190;                 // +0x190: margin around the box of the shadow (0x800B818C)
+    unsigned char mUnk194[0x2C];   // +0x194, unknown
     float mCameraNearClip;         // +0x1C0, word CAMERA_CLIP
     float mCameraFarClip;          // +0x1C4
     unsigned char mUnk1C8[8];      // +0x1C8, unknown
     int mUnk1D0;                   // +0x1D0, if set, atn::ModelInstance tests its bounding box
-    unsigned char mUnk1D4[0x18];   // +0x1D4, unknown
+    unsigned char mUnk1D4[4];      // +0x1D4, unknown
+    float mUnk1D8;                 // +0x1D8: added to the depth of an occluder before it is compared (0x800B64DC)
+    int mUnk1DC;                   // +0x1DC: draws the depth map of the occluders and the tested boxes on the screen
+    int mUnk1E0;                   // +0x1E0: draws the triangles of the occluders (0x800B47AC)
+    int mUnk1E4;                   // +0x1E4: draws the tested boxes in the world, colored by the result (0x800B5994)
+    unsigned char mUnk1E8[4];      // +0x1E8, unknown
     float mUnk1EC;                 // +0x1EC: distance up to which occluders are used (0x8008D78C)
     float mUnk1F0;                 // +0x1F0: width and height of the smallest occluder on the screen
-    unsigned char mUnk1F4[0x10];   // +0x1F4, unknown
+    float mUnk1F4;                 // +0x1F4: boxes smaller than this on the screen count as hidden (0x800B5F30)
+    unsigned char mUnk1F8[0xC];    // +0x1F8, unknown
     int mUnk204;                   // +0x204, a material that is set already is not set again (0x80074EC8)
     float mUnk208[4];              // +0x208: distances of the levels of detail (0x80092A4C)
     float mUnk218;                 // +0x218, distance from which CharaTask::Update leaves the motion out
@@ -314,7 +332,9 @@ public:
     MotionBlur mMotionBlur;                // +0x240
     GodRay mGodRay;                // +0x264
     Rain mUnk2AC;                  // +0x2AC
-    unsigned char mUnk2BC[0x68];   // +0x2BC, unknown
+    unsigned char mUnk2BC[0x4C];   // +0x2BC, unknown
+    int mUnk308;                   // +0x308: shows the picture of the reflection on the screen (0x800B6AC4)
+    unsigned char mUnk30C[0x18];   // +0x30C, unknown
     ColorMatrix mColorMatrix;      // +0x324
     Unk374 mUnk374;                // +0x374
     int mUnk398;                   // +0x398, set for all maps but the towns and dungeon 18-1 (0x8049ED90)
@@ -329,7 +349,9 @@ public:
     GammaSettings mGamma;          // +0x3DC
     int mUnk410;                   // +0x410, enables mUnk20F_10 of the characters (0x80145334)
     int mUnk414;                   // +0x414
-    unsigned char mUnk418[0xC];    // +0x418, unknown
+    float mUnk418;                 // +0x418, lengths and angle of the two directions of Layer2DBlur (0x800B2EA0)
+    float mUnk41C;                 // +0x41C
+    float mUnk420;                 // +0x420
 };
 
 }  // namespace atn

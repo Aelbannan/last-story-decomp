@@ -14,6 +14,7 @@ class ITextureCacheManager;
 class Light;
 class Matrix4x4;
 struct MaterialChunk;
+class Texture;
 
 // First argument of SetRenderState, the member of RenderState that it sets. The type name is in LastWorld_tools.rso;
 // the enumerators are not known.

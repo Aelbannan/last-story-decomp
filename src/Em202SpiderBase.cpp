@@ -28,11 +28,6 @@ static const float PI = 3.1415927f;
 extern const atn::Color lbl_807C8398(0.7f, 0.2f, 0.2f, 1.0f);
 
 // Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-int fn_8004D314(atn::ColliList* list, atn::Vector3* result, const atn::Vector3* position, const atn::Vector3* move,
-                float radius, unsigned int mask, int a, int b, float c);  // is there ground
-}
-
 static inline float LengthXZ(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
@@ -473,7 +468,7 @@ void Em202SpiderBase::fn_80284CC8() {
         }
     } else {
         atn::Vector3 move(0.0f, -3.0f, 0.0f);
-        if (fn_8004D314(lbl_8087EE98, 0, &mPosition, &move, 3.0f, 0x80000000, 0, 0, 0.0f)) {
+        if (lbl_8087EE98->fn_8004D314(0, mPosition, move, 3.0f, 0x80000000, 0, 0)) {
             if (distance < GetTackleDistance()) {
                 SetControlMode(3);
                 if (!fn_80287400(mUnk1580, 11)) {

@@ -8,6 +8,7 @@
 namespace atn {
 
 class MaterialChunk;
+class MeshChunk;
 
 // One matrix of a skinned mesh made from the matrices of up to Num nodes (0x800910D4).
 template <int Num>
@@ -58,7 +59,8 @@ public:
     unsigned char mUnk00[0x10];     // +0x00
     Vector3 mMin;                   // +0x10: bounding box
     Vector3 mMax;                   // +0x1C
-    unsigned char mUnk28[8];        // +0x28
+    unsigned char mUnk28[4];        // +0x28
+    MeshChunk** mMeshes;            // +0x2C (0x800B4694)
     int mMaterialCount;             // +0x30
     MaterialChunk** mMaterials;     // +0x34: may be null
     MatrixPalette* mPalette;        // +0x38

@@ -28,8 +28,6 @@ struct Unk807C6B90;  // type unknown
 extern "C" {
 void fn_80040B40(DamageResult& result, const db::Skill* skill, CharaStatus* status, CharaStatus* target, int a,
                  const Unk807C6B90& b);  // empty in this version
-int fn_8004D314(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* position, const atn::Vector3* move,
-                unsigned int mask, const atn::ColliBase* ignore, int flag, float radius, float a);
 void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
                  const atn::Vector3& position, const atn::Vector3& rotation, float scale,
                  const boost::function<void()>& callback);
@@ -525,7 +523,7 @@ void Em308ParmCrab::fn_802F93F0() {
         }
     } else {
         atn::Vector3 move(0.0f, -3.0f, 0.0f);
-        if (fn_8004D314(lbl_8087EE98, 0, &mPosition, &move, 0x80000000, 0, 0, 3.0f, 0.0f)) {
+        if (lbl_8087EE98->fn_8004D314(0, mPosition, move, 3.0f, 0x80000000, 0, 0)) {
             float range = 30.0f;
             if (mTackleSkill != 0) {
                 range = mTackleSkill->mEffect.mUnk2C;

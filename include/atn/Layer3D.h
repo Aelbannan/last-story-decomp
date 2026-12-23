@@ -13,7 +13,7 @@ class Layer3D : public IRenderLayer {
 public:
     Layer3D(const char* name, int arg2, int arg3, int arg4)
         : IRenderLayer(name, arg2, arg3), mUnk14(arg4) {}
-    virtual ~Layer3D() {}                     // slot 0 0x800B3878
+    // slot 0 0x800B3878: destructor from the compiler
     virtual void vfunc2(RenderNode* list) {}  // slot 2 0x800B3870
     virtual void vfunc3(RenderNode* list);    // slot 3 0x800B326C
     virtual void vfunc4(RenderNode* list);    // slot 4 0x800B3328

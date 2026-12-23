@@ -86,7 +86,6 @@ void fn_8009A490(Matrix3x4* out, const Matrix3x4* inverseBind, const Matrix3x4* 
                  const Matrix3x4* view);
 void fn_8009A504(Matrix3x4* out, const Matrix3x4* inverseBind, const Matrix3x4* nodeMtx, const int* remap, int count,
                  const Matrix3x4* view);
-int fn_8004FF58(const Frustum* frustum, const Sphere* sphere);  // does the frustum see the sphere
 void fn_8006FEBC(AABB* result, const AABB* box);                // box on the screen
 AABB fn_80070B60(const AABB* box, float scale);                 // scales the box around its centre
 }
@@ -707,11 +706,11 @@ void ModelBase::VFunc04(RenderManager* pParam) {
 void ModelBase::fn_8008D78C(RenderManager* pParam) {
     Sphere sphere = fn_80094F98();
     mUnk20F_40 = mUnk200 != 0 && mUnk204 != 0 ? mUnk200->mVisible[*mUnk204] : 1;
-    if (mUnk20F_40 && !fn_8004FF58(&pParam->mCamera.mFrustum, &sphere)) {
+    if (mUnk20F_40 && !pParam->mCamera.mFrustum.fn_8004FF58(sphere)) {
         mUnk20F_40 = 0;
         if (mUnk20F_20 && mUnk20F_10) {
             Sphere shadowSphere = GetShadowSphere();
-            if (fn_8004FF58(&pParam->mCamera.mFrustum, &shadowSphere)) {
+            if (pParam->mCamera.mFrustum.fn_8004FF58(shadowSphere)) {
                 mUnk20F_40 = 1;
             }
         }
@@ -743,7 +742,7 @@ void ModelBase::fn_8008D78C(RenderManager* pParam) {
         Sphere reflected;
         reflected.mCenter = GetScene()->mUnk124 * sphere.mCenter;
         reflected.mRadius = sphere.mRadius;
-        if (fn_8004FF58(&pParam->mCamera.mFrustum, &reflected)) {
+        if (pParam->mCamera.mFrustum.fn_8004FF58(reflected)) {
             mUnk20F_40 = 1;
         }
     }
@@ -856,7 +855,7 @@ void ModelBase::fn_8008EEDC(const NodeChunk* node, const Matrix3x4* matrix, cons
             sphere.mRadius = node->GetRadius();
             sphere.mRadius *= mUnk0AC;
             sphere.mCenter.fn_80011410(mUnk008.mNodeMtx[node->mNodeNo]);
-            if (fn_8004FF58(frustum, &sphere)) {
+            if (frustum->fn_8004FF58(sphere)) {
                 AABB nodeBox;
                 nodeBox.mMin = node->GetMin();
                 nodeBox.mMax = node->GetMax();
@@ -884,7 +883,7 @@ int ModelBase::VFunc03(const Matrix3x4* matrix, const Vector3* position, const F
     } else {
         sphere = fn_80094F98();
     }
-    if (!fn_8004FF58(frustum, &sphere)) {
+    if (!frustum->fn_8004FF58(sphere)) {
         return 0;
     }
     if ((*position - sphere.mCenter).fn_8000D3A4() > RenderConfig::instance_->mShadow.mUnk08) {

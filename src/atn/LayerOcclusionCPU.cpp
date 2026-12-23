@@ -1,0 +1,571 @@
+#include "atn/LayerOcclusionCPU.h"
+
+#include "atn/Camera.h"
+#include "atn/Color.h"
+#include "atn/DrawHelper.h"
+#include "atn/GraphicsDevice.h"
+#include "atn/IRender.h"
+#include "atn/MathUtil.h"
+#include "atn/MatrixUtil.h"
+#include "atn/MemoryManager.h"
+#include "atn/ModelBase.h"
+#include "atn/ModelChunk.h"
+#include "atn/RenderConfig.h"
+#include "atn/RenderManager.h"
+
+#include <algorithm>
+#include <math.h>
+#include <nw4r/math.h>
+#include <revolution/GX.h>
+#include <types.h>
+
+extern "C" {
+extern const atn::Matrix3x4 lbl_807C7060;  // identity
+
+atn::AABB fn_8006FEBC(const atn::AABB& box);                 // box on the screen
+atn::AABB fn_800704DC(const atn::AABB& box);                 // the same from view space
+}
+
+namespace atn {
+
+// The last points that were projected and their indices, the slot is the index modulo 16. The names are descriptive.
+static Vector3 sCachedPoints[16];
+static unsigned short sCachedIndices[16];
+
+// Makes a depth map of half the size: the smallest depth of four cells. The name is unknown.
+static void fn_800B3978(float* destination, const float* source, int width, int height) {
+    int halfWidth = width / 2;
+    int halfHeight = height / 2;
+    for (int y = 0; y < halfHeight; y++) {
+        float* row = &destination[y * halfWidth];
+        const float* row0 = &source[y * 2 * width];
+        const float* row1 = &source[(y * 2 + 1) * width];
+        for (int x = 0; x < halfWidth; x++) {
+            float depth00 = row0[x * 2];
+            float depth01 = row0[x * 2 + 1];
+            float depth10 = row1[x * 2];
+            float depth11 = row1[x * 2 + 1];
+            depth00 = std::min(depth00, depth01);
+            depth00 = std::min(depth00, depth10);
+            depth00 = std::min(depth00, depth11);
+            row[x] = depth00;
+        }
+    }
+}
+
+LayerOcclusionCPU::LayerOcclusionCPU() : IRenderLayer("OcclusionCPU", -1, -1), mUnk2C(0) {
+    for (int i = 0; i < 5; i++) {
+        int count = 32 >> i;
+        count *= count;
+        mDepth[i] = new (0x20, MEMORY_TAG_6, "", "", 0) float[count];
+        for (int j = 0; j < count; j++) {
+            mDepth[i][j] = 1.0f;
+        }
+    }
+}
+
+LayerOcclusionCPU::~LayerOcclusionCPU() {
+    for (int i = 0; i < 5; i++) {
+        delete[] mDepth[i];
+    }
+}
+
+void LayerOcclusionCPU::vfunc3(RenderNode* list) {
+    for (RenderNode* node = list; node != 0; node = node->mNext) {
+        if (node->mRender->VFunc01() == 0) {
+            ModelBase* model = static_cast<ModelBase*>(node->mRender);
+            const OccluderChunk* chunk = model->mLod[0].mHandle.fn_80476194();
+            const OccluderTree* tree = model->mLod[0].mHandle.fn_804761B0();
+            if (chunk != 0) {
+                fn_800B4694(model, chunk);
+            } else if (tree != 0) {
+                fn_800B448C(tree, &RenderManager::instance_->mCamera.GetFrustum(), 0);
+            }
+            mUnk2C = 1;
+        }
+    }
+}
+
+void LayerOcclusionCPU::vfunc2(RenderNode* list) {
+    if (list == 0) {
+        for (int i = 0; i < 5; i++) {
+            int count = 32 >> i;
+            count *= count;
+            for (int j = 0; j < count; j++) {
+                mDepth[i][j] = 1.0f;
+            }
+        }
+    }
+}
+
+void LayerOcclusionCPU::vfunc5() {
+    float* map = mDepth[0];
+    for (int i = 0; i < 32 * 32; i++) {
+        map[i] = 1.0f;
+    }
+    GraphicsDevice::instance_->fn_80075F58(0, 0, 32, 32);
+    mUnk2C = 0;
+}
+
+void LayerOcclusionCPU::vfunc6() {
+    for (int i = 0; i < 4; i++) {
+        fn_800B3978(mDepth[i + 1], mDepth[i], 32 >> i, 32 >> i);
+    }
+    GraphicsDevice::instance_->fn_80075DEC();
+
+    if (RenderConfig::instance_->mUnk1DC != 0) {
+        static bool isCreated = false;
+        static unsigned char* pixels;
+        static GXTexObj texture;
+        if (!isCreated) {
+            unsigned int size = GXGetTexBufferSize(32, 32, GX_TF_I8, GX_FALSE, 0);
+            pixels = MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0);
+            GXInitTexObj(&texture, pixels, 32, 32, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+            GXInitTexObjLOD(&texture, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+            isCreated = true;
+        }
+        unsigned char* destination = pixels;
+        const float* map = mDepth[0];
+        for (int y = 0; y < 32; y++) {
+            for (int x = 0; x < 32; x++) {
+                float depth = map[y * 32 + x];
+                int brightness = 255.0f * depth;
+                if (1.0f == depth) {
+                    brightness = 0;
+                }
+                destination[y * 32 + x] = brightness;
+            }
+        }
+        fn_800C0D4C(pixels, GX_TF_I8, 32, 32);
+        DrawHelper::instance_->DrawD2(16.0f, 32.0f, 0.0f, 128.0f, 128.0f, 0xFFFFFFFF, &texture, false);
+    }
+}
+
+// Cuts off the part of a convex polygon that is on the outer side of the plane; numOut gets the number of the points
+// that are left. The game has paired singles written by hand here, so this will not match. The name is unknown.
+static void fn_800B4390(const Plane2& plane, const Vector3* points, int count, Vector3* out, int* numOut) {
+    int num = 0;
+    const Vector3* last = points;
+    float lastSide = -plane.GetSide(*last);
+    for (int i = 1; i <= count; i++) {
+        const Vector3* point = i == count ? points : &points[i];
+        float side = -plane.GetSide(*point);
+        if ((lastSide > 0.0f) != (side > 0.0f)) {
+            out[num] = (*point - *last) * (lastSide / (lastSide - side)) + *last;
+            num++;
+        }
+        if (side > 0.0f) {
+            out[num] = *point;
+            num++;
+        }
+        last = point;
+        lastSide = side;
+    }
+    *numOut = num;
+}
+
+void LayerOcclusionCPU::fn_800B448C(const OccluderTree* tree, const Frustum* frustum, int nodeNo) {
+    const OccluderTree::Node* node = &tree->mNodes[nodeNo];
+    int visible = frustum->fn_800500FC(node->mBox);
+    if (visible == 2) {
+        fn_800B47AC(&tree->mIndices[node->mStart * 3], node->mCount * 3,
+                    tree->mFraction == -1 ? VertexFormat::TYPE_F32 : VertexFormat::TYPE_S16, tree->mFraction,
+                    tree->mPositions, 0, 0);
+    } else if (visible == 1) {
+        fn_800B47AC(&tree->mIndices[node->mOwnStart * 3], node->mOwnCount * 3,
+                    tree->mFraction == -1 ? VertexFormat::TYPE_F32 : VertexFormat::TYPE_S16, tree->mFraction,
+                    tree->mPositions, 1, 0);
+        for (int i = 0; i < 4; i++) {
+            if (node->mChildren[i] != -1) {
+                fn_800B448C(tree, frustum, node->mChildren[i]);
+            }
+        }
+    }
+}
+
+void LayerOcclusionCPU::fn_800B4694(const ModelBase* model, const OccluderChunk* chunk) {
+    for (int i = 0; i < chunk->mPartCount; i++) {
+        const OccluderChunk::Part* part = chunk->mParts[i];
+        Matrix3x4 matrix = *(part->mNodeNo < 0 ? 0 : &model->mUnk008.mNodeMtx[part->mNodeNo]);
+        bool isIdentity = matrix == lbl_807C7060;
+        int count = part->mIndexCount;
+        const unsigned short* indices = part->mIndices;
+        const MeshChunk* mesh = model->mLod[0].mChunk->mMeshes[part->mMeshNo];
+        const VertexFormat* format = mesh->mLayout->mPosition;
+        const unsigned char* positions = mesh->mPositions;
+        int type = format->mType;
+        int fraction = format->mFraction;
+        fn_800B47AC(indices, count, type, fraction, positions, 1, isIdentity ? 0 : &matrix);
+    }
+}
+
+// Reads a point of three fixed point numbers. The game uses a quantized load (GQR6). The name is descriptive.
+static inline void LoadPoint(Vector3& point, const short* source, float scale) {
+    point.x = source[0] * scale;
+    point.y = source[1] * scale;
+    point.z = source[2] * scale;
+}
+
+// Tells which side of a triangle the camera sees, negative for the back. The name is descriptive.
+static inline float GetFacing(const Vector3& point0, const Vector3& point1, const Vector3& point2,
+                              const Vector3& eye) {
+    Vector3 view = point0 - eye;
+    Vector3 edge1 = point1 - point0;
+    Vector3 edge2 = point2 - point0;
+    Vector3 normal = edge1.CrossProduct(edge2);
+    return normal.fn_801A03E8(view);
+}
+
+// Draws the edges of a triangle; the name is descriptive.
+static inline void DrawTriangle(const Vector3& point0, const Vector3& point1, const Vector3& point2,
+                                const Color& color) {
+    DrawHelper::instance_->DrawLine(point0, point1, 0.0f, color.ToArgb());
+    DrawHelper::instance_->DrawLine(point1, point2, 0.0f, color.ToArgb());
+    DrawHelper::instance_->DrawLine(point2, point0, 0.0f, color.ToArgb());
+}
+
+void LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, int type, int fraction,
+                                    const unsigned char* vertices, int isClipped, const Matrix3x4* matrix) {
+    // Both polygons and the spans are in the locked cache.
+    Vector3* points[2];
+    points[0] = (Vector3*)0xE0000000;
+    points[1] = (Vector3*)0xE00000C0;
+    mSpans = (Span*)0xE0000180;
+    float scale = 1.0f / (1 << fraction);
+    for (int i = 0; i < 16; i++) {
+        sCachedIndices[i] = 0xFFFF;
+    }
+
+    int triangleCount = count / 3;
+    for (int i = 0; i < triangleCount; i++) {
+        unsigned short index0 = *indices++;
+        unsigned short index1 = *indices++;
+        unsigned short index2 = *indices++;
+        Vector3 vertex0;
+        Vector3 vertex1;
+        Vector3 vertex2;
+        if (type == VertexFormat::TYPE_F32) {
+            const Vector3* source = (const Vector3*)vertices;
+            vertex0 = source[index0];
+            vertex1 = source[index1];
+            vertex2 = source[index2];
+        } else if (type == VertexFormat::TYPE_S16) {
+            const short* source = (const short*)vertices;
+            LoadPoint(vertex0, &source[index0 * 3], scale);
+            LoadPoint(vertex1, &source[index1 * 3], scale);
+            LoadPoint(vertex2, &source[index2 * 3], scale);
+        }
+        if (matrix != 0) {
+            vertex0.fn_80011410(*matrix);
+            vertex1.fn_80011410(*matrix);
+            vertex2.fn_80011410(*matrix);
+        }
+
+        RenderManager* manager = RenderManager::instance_;
+        if (GetFacing(vertex0, vertex1, vertex2, manager->mCamera.GetPosition()) < 0.0f) {
+            if (RenderConfig::instance_->mUnk1E0 != 0) {
+                DrawTriangle(vertex0, vertex1, vertex2, Color(0.0f, 1.0f, 0.0f, 1.0f));
+            }
+            continue;
+        }
+
+        points[0][0] = vertex0;
+        points[0][1] = vertex1;
+        points[0][2] = vertex2;
+        if (RenderConfig::instance_->mUnk1E0 != 0) {
+            DrawTriangle(vertex0, vertex1, vertex2, Color(1.0f, 1.0f, 1.0f, 1.0f));
+        }
+
+        int pointCount = 3;
+        if (isClipped != 0) {
+            for (int j = 0; j < 6 && pointCount >= 3; j++) {
+                int num = 0;
+                fn_800B4390(manager->mCamera.mFrustum.mWorldPlanes[j], points[j % 2], pointCount, points[(j + 1) % 2],
+                            &num);
+                pointCount = num;
+            }
+            if (pointCount < 3) {
+                continue;
+            }
+            for (int j = 0; j < pointCount; j++) {
+                Vector3 point = points[0][j];
+                points[0][j] = RenderManager::instance_->GetScreenPosition(point);
+            }
+        } else {
+            unsigned short slot0 = index0 % 16;
+            unsigned short slot1 = index1 % 16;
+            unsigned short slot2 = index2 % 16;
+            if (sCachedIndices[slot0] == index0) {
+                points[0][0] = sCachedPoints[slot0];
+            } else {
+                points[0][0] = RenderManager::instance_->GetScreenPosition(points[0][0]);
+                sCachedIndices[slot0] = index0;
+                sCachedPoints[slot0] = points[0][0];
+            }
+            if (sCachedIndices[slot1] == index1) {
+                points[0][1] = sCachedPoints[slot1];
+            } else {
+                points[0][1] = RenderManager::instance_->GetScreenPosition(points[0][1]);
+                sCachedIndices[slot1] = index1;
+                sCachedPoints[slot1] = points[0][1];
+            }
+            if (sCachedIndices[slot2] == index2) {
+                points[0][2] = sCachedPoints[slot2];
+            } else {
+                points[0][2] = RenderManager::instance_->GetScreenPosition(points[0][2]);
+                sCachedIndices[slot2] = index2;
+                sCachedPoints[slot2] = points[0][2];
+            }
+        }
+        fn_800B5528(points[0], pointCount);
+    }
+}
+
+void LayerOcclusionCPU::fn_800B543C(int x0, int y0, int x1, int y1, int isStart, int offset) {
+    int width = x1 - x0;
+    int height = y1 - y0;
+    if (height == 0) {
+        return;
+    }
+    float slope = (float)width / (float)height;
+    int start = y0 + offset < 0 ? 0 : y0 + offset;
+    int end = MIN(y1, 32);
+    for (int y = start; y < end; y++) {
+        if (y >= 0 && y < 32) {
+            int x = x0 + (int)(slope * (float)(y - y0));
+            if (isStart != 0) {
+                mSpans[y].mStart = x;
+            } else {
+                mSpans[y].mEnd = x;
+            }
+        }
+    }
+}
+
+void LayerOcclusionCPU::fn_800B5528(const Vector3* points, int count) {
+    struct Cell {
+        int x;
+        int y;
+    };
+
+    Cell cells[16];
+    cells[0].x = points[0].x;
+    cells[0].y = points[0].y;
+    int maxX = cells[0].x;
+    int minX = cells[0].x;
+    int maxY = cells[0].y;
+    int minY = cells[0].y;
+    float depth = points[0].z;
+    int top = 0;
+    int bottom = 0;
+    for (int i = 1; i < count; i++) {
+        cells[i].x = points[i].x;
+        cells[i].y = points[i].y;
+        depth = nw4r::math::FSelect(depth - points[i].z, depth, points[i].z);
+        minX = std::min(minX, cells[i].x);
+        maxX = std::max(maxX, cells[i].x);
+        if (cells[i].y < minY) {
+            minY = cells[i].y;
+            top = i;
+        }
+        if (cells[i].y > maxY) {
+            maxY = cells[i].y;
+            bottom = i;
+        }
+    }
+    if (minY == maxY || minX == maxX) {
+        return;
+    }
+
+    // The two ends of the upper edge, the same point if there is none.
+    int first = top;
+    while (cells[top].y == minY) {
+        top = (top + count + 1) % count;
+    }
+    int left = (top + count - 1) % count;
+    while (cells[first].y == minY) {
+        first = (first + count - 1) % count;
+    }
+    int right = (first + count + 1) % count;
+
+    int step = -1;
+    int isFlat = left != right;
+    if (isFlat) {
+        if (cells[right].x > cells[left].x) {
+            int swap = right;
+            right = left;
+            left = swap;
+            step = 1;
+        }
+    } else {
+        int previous = (right + count - 1) % count;
+        int next = (left + 1) % count;
+        if ((cells[next].x - cells[right].x) * (cells[previous].y - cells[right].y) -
+                (cells[next].y - cells[right].y) * (cells[previous].x - cells[right].x) <
+            0) {
+            int swap = right;
+            right = left;
+            left = swap;
+            step = 1;
+        }
+    }
+
+    int lastLine = Clamp(maxY, 0, 31);
+    int firstLine = Clamp(minY, 0, 31);
+    int visibleHeight = lastLine - firstLine + isFlat - 1;
+    int height = maxY - minY + isFlat - 1;
+    if (visibleHeight <= 0) {
+        return;
+    }
+
+    int offset = isFlat == 0 ? 1 : 0;
+    int last;
+    do {
+        last = right;
+        right = (right + count + step) % count;
+        fn_800B543C(cells[last].x, cells[last].y, cells[right].x, cells[right].y, 1, offset);
+        offset = 0;
+    } while (right != bottom);
+    step = -step;
+    offset = isFlat == 0 ? 1 : 0;
+    do {
+        last = left;
+        left = (left + count + step) % count;
+        fn_800B543C(cells[last].x - 1, cells[last].y, cells[left].x - 1, cells[left].y, 0, offset);
+        offset = 0;
+    } while (left != bottom);
+
+    float* map = mDepth[0];
+    int start = minY + 1 - isFlat;
+    for (int y = start; y < start + height; y++) {
+        if (y >= 0 && y < 32) {
+            const Span& span = mSpans[y];
+            float* row = &map[y * 32];
+            float* cell = &row[span.mStart];
+            for (int x = span.mStart; x <= span.mEnd && x < 32; x++) {
+                if (x >= 0 && *cell > depth) {
+                    *cell = depth;
+                }
+                cell++;
+            }
+        }
+    }
+}
+
+int LayerOcclusionCPU::fn_800B5994(const AABB& box) const {
+    if (mUnk2C == 0) {
+        return 0;
+    }
+    AABB view = box.fn_8008F5F8(RenderManager::instance_->mCamera.mViewMtx);
+    if (view.mMin.z < -RenderManager::instance_->mCamera.GetFarClip() ||
+        view.mMax.z > -RenderManager::instance_->mCamera.GetNearClip()) {
+        if (RenderConfig::instance_->mUnk1DC != 0) {
+            box.fn_8006FE08(0xFFFFFFFF);
+        }
+        return 0;
+    }
+
+    AABB screen = fn_800704DC(view);
+    float screenWidth = GraphicsDevice::instance_->mWidth;
+    float screenHeight = GraphicsDevice::instance_->mHeight;
+    screen.mMin.x = Clamp(screen.mMin.x, 0.0f, screenWidth);
+    screen.mMin.y = Clamp(screen.mMin.y, 0.0f, screenHeight);
+    screen.mMax.x = Clamp(screen.mMax.x, 0.0f, screenWidth);
+    screen.mMax.y = Clamp(screen.mMax.y, 0.0f, screenHeight);
+    float width = screen.mMax.x - screen.mMin.x;
+    float height = screen.mMax.y - screen.mMin.y;
+    float area = width * height;
+    if (width < RenderConfig::instance_->mUnk1F4 && height < RenderConfig::instance_->mUnk1F4 &&
+        area < RenderConfig::instance_->mUnk1F4) {
+        if (RenderConfig::instance_->mUnk1DC != 0) {
+            DrawHelper::instance_->fn_800610A4(screen.mMin.x, screen.mMin.y, 0.0f, width, height, 0xFFFFFF00);
+        }
+        return 1;
+    }
+
+    float scaleX = 32.0f / (float)GraphicsDevice::instance_->mWidth;
+    float scaleY = 32.0f / (float)GraphicsDevice::instance_->mHeight;
+    int x0 = Clamp((int)floorf(screen.mMin.x * scaleX), 0, 31);
+    int y0 = Clamp((int)floorf(screen.mMin.y * scaleY), 0, 31);
+    int x1 = Clamp((int)ceilf(screen.mMax.x * scaleX), 0, 31);
+    int y1 = Clamp((int)ceilf(screen.mMax.y * scaleY), 0, 31);
+    if (x1 - x0 >= 31 || y1 - y0 >= 31) {
+        if (RenderConfig::instance_->mUnk1E4 != 0) {
+            box.fn_8006FE08(0xFF0000FF);
+        }
+        return 0;
+    }
+    if (fn_800B64DC(x0, y0, x1, y1, 4, screen.mMin.z)) {
+        if (RenderConfig::instance_->mUnk1DC != 0) {
+            DrawHelper::instance_->fn_800610A4(screen.mMin.x, screen.mMin.y, 0.0f, width, height, 0xFFFF0000);
+        }
+        if (RenderConfig::instance_->mUnk1E4 != 0) {
+            box.fn_8006FE08(0xFF00FFFF);
+        }
+        return 1;
+    }
+    if (RenderConfig::instance_->mUnk1DC != 0) {
+        DrawHelper::instance_->fn_800610A4(screen.mMin.x, screen.mMin.y, 0.0f, width, height, 0xFF7F7F7F);
+    }
+    if (RenderConfig::instance_->mUnk1E4 != 0) {
+        box.fn_8006FE08(0xFF00FF00);
+    }
+    return 0;
+}
+
+float LayerOcclusionCPU::fn_800B6218(const AABB& box) const {
+    AABB screen = fn_8006FEBC(box);
+    float screenWidth = GraphicsDevice::instance_->mWidth;
+    float screenHeight = GraphicsDevice::instance_->mHeight;
+    screen.mMin.x = Clamp(screen.mMin.x, 0.0f, screenWidth);
+    screen.mMin.y = Clamp(screen.mMin.y, 0.0f, screenHeight);
+    screen.mMax.x = Clamp(screen.mMax.x, 0.0f, screenWidth);
+    screen.mMax.y = Clamp(screen.mMax.y, 0.0f, screenHeight);
+    float scaleX = 32.0f / (float)GraphicsDevice::instance_->mWidth;
+    float scaleY = 32.0f / (float)GraphicsDevice::instance_->mHeight;
+    int x0 = Clamp((int)floorf(screen.mMin.x * scaleX), 0, 31);
+    int y0 = Clamp((int)floorf(screen.mMin.y * scaleY), 0, 31);
+    int x1 = Clamp((int)ceilf(screen.mMax.x * scaleX), 0, 31);
+    int y1 = Clamp((int)ceilf(screen.mMax.y * scaleY), 0, 31);
+    return fn_800B65B4(x0, y0, x1, y1, screen.mMin.z);
+}
+
+int LayerOcclusionCPU::fn_800B64DC(int x0, int y0, int x1, int y1, int level, float depth) const {
+    const float* map = mDepth[level];
+    int left = x0 >> level;
+    int right = x1 >> level;
+    int bottom = y1 >> level;
+    int width = 32 >> level;
+    float bias = RenderConfig::instance_->mUnk1D8;
+    for (int y = y0 >> level; y <= bottom; y++) {
+        for (int x = left; x <= right; x++) {
+            float occluder = map[y * width + x];
+            occluder += bias;
+            if (depth <= occluder) {
+                return 0;
+            }
+            if (level > 0) {
+                return fn_800B64DC(x0, y0, x1, y1, level - 1, depth);
+            }
+        }
+    }
+    return 1;
+}
+
+float LayerOcclusionCPU::fn_800B65B4(int x0, int y0, int x1, int y1, float depth) const {
+    float bias = RenderConfig::instance_->mUnk1D8;
+    int hidden = 0;
+    for (int y = y0; y <= y1; y++) {
+        const float* row = &mDepth[0][y * 32];
+        for (int x = x0; x <= x1; x++) {
+            float occluder = row[x];
+            occluder += bias;
+            if (depth > occluder) {
+                hidden++;
+            }
+        }
+    }
+    return (float)hidden / (float)((x1 - x0 + 1) * (y1 - y0 + 1));
+}
+
+}  // namespace atn

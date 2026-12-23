@@ -21,5 +21,7 @@ enum MemoryTag {
 
 void* operator new(unsigned long size, MemoryTag tag, const char* file, const char* func, int line);
 void* operator new[](unsigned long size, MemoryTag tag, const char* file, const char* func, int line);  // 0x800846FC
+// 0x800848B4: the same with an alignment
+void* operator new[](unsigned long size, unsigned long align, MemoryTag tag, const char* file, const char* func, int line);
 
 #endif  // MEMORYTAG_H

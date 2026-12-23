@@ -45,6 +45,16 @@ public:
         mMax = Vector3(-1e16f, -1e16f, -1e16f);
     }
 
+    // Do the two boxes touch. Inlined in 0x800500FC, the name is descriptive.
+    bool IsCrossing(const AABB& box) const {
+        if (box.mMin.x > mMax.x || mMin.x > box.mMax.x || box.mMin.y > mMax.y || mMin.y > box.mMax.y ||
+            box.mMin.z > mMax.z || mMin.z > box.mMax.z) {
+            return false;
+        }
+        return true;
+    }
+
+    void fn_8004F45C(const Vector3* points, int num);  // 0x8004F45C: box around the points
     bool fn_800709F4(const Sphere& sphere) const;  // 0x800709F4: whether the sphere touches the box
     AABB fn_80070C98(const AABB& box) const;       // 0x80070C98: box around both
     void fn_8006FE08(unsigned int color) const;    // 0x8006FE08: draws the edges

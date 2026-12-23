@@ -37,7 +37,6 @@ extern const atn::Color lbl_807C8398;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_8004D124(atn::ColliList* list);
 int fn_800C3118(const char* group);  // is a group of sounds loaded
 }
 
@@ -1182,7 +1181,7 @@ void Em202ForestSpider::fn_80279280() {
                                 gmk::ScriptParam param;
                                 param.mState = 4;
                                 gimmick->ScriptTrigger(&param);
-                                fn_8004D124(fn_801404F8());
+                                fn_801404F8()->fn_8004D124();
                             }
                         }
                     }

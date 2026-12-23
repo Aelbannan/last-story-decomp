@@ -4,6 +4,7 @@
 
 #include "atn/Vector3.h"
 #include "atn/Sphere.h"
+#include "atn/static_vector.h"
 
 #include <string.h>
 
@@ -11,32 +12,6 @@ namespace atn {
 class ColliBase;
 struct ColliEntry;
 class Task;
-
-// Every live collision object. Member and class names are descriptive, not recovered.
-class ColliList {
-public:
-    bool Add(ColliBase* colli);     // 0x8004CB70
-    void Remove(ColliBase* colli);  // 0x8004CBB0
-
-    static ColliList* GetInstance();  // 0x801404F8
-    // Moves a sphere from start by move and finds what it hits first.
-    int fn_8004D388(ColliEntry* result, const Vector3& start, const Vector3& move, float radius, unsigned int mask,
-                    const ColliBase* ignore, int flag);  // 0x8004D388
-    // Finds what the line from start to end hits first. The result may be null.
-    int fn_8004ECC0(Vector3* hit, const Vector3& start, const Vector3& end, unsigned int mask, const ColliBase* ignore,
-                    int flag);  // 0x8004ECC0
-    int fn_8004ED34(ColliEntry* result, const Vector3& start, const Vector3& end, unsigned int mask,
-                    const ColliBase* ignore, int flag);  // 0x8004ED34
-
-    void SetUnk9034(int a) { mUnk9034 = a; }  // inlined in 0x80365C94, name descriptive
-
-private:
-    unsigned int mCount;      // +0x0000
-    ColliBase* mItems[0x800]; // +0x0004
-    unsigned int mCount2004;  // +0x2004
-    ColliBase* mUnk2008[0x1C0B];  // +0x2008; its capacity is unknown
-    int mUnk9034;             // +0x9034, 0 while a network game runs (0x80365C94)
-};
 
 struct ColliTransform {
     ColliTransform() {
@@ -49,7 +24,7 @@ struct ColliTransform {
     unsigned int GetAttributeId() const { return mField00; }  // inlined in 0x80140588
 
     unsigned int mField00;      // +0x00, attribute id, compared without a sign at 0x80320F58
-    int mField04;               // +0x04
+    unsigned int mField04;      // +0x04, bit flags, compared without a sign (0x8004F288)
     int mField08;               // +0x08
     unsigned char mField0C[20]; // +0x0C
 };
@@ -81,7 +56,7 @@ struct ColliEntry {
     bool IsAttribute(unsigned int attribute) const { return mTransform != 0 && mTransform->GetAttributeId() == attribute; }
     int GetAttribute() const { return mTransform != 0 ? mTransform->GetAttributeId() : -1; }
 
-    int mUnk00;                  // +0x00
+    unsigned int mUnk00;         // +0x00, 0 to 3, part of the shape that was hit; compared without a sign (0x8004DC2C)
     Vector3 mUnk04;              // +0x04
     Vector3 mPosition;           // +0x10, hit position (0x80184188)
     Vector3 mUnk1C;              // +0x1C
@@ -89,17 +64,22 @@ struct ColliEntry {
     ColliTransform* mTransform;  // +0x34, its first word is the attribute id (0x80184864)
     ColliBase* mOwner;           // +0x38
     unsigned int mUnk3C;         // +0x3C, bit flags (0x803084DC)
-    int mUnk40;                  // +0x40
+    unsigned int mUnk40;         // +0x40, compared without a sign (0x8004DC84)
     Vector3 mUnk44;              // +0x44
 };
 // Position in the collision grid, sizeof 0x0C.
 struct ColliGridPos {
+    ColliGridPos() : mX(-1), mY(-1), mSize(-1) {}  // inlined in 0x8004CCA0
+
     int mX;     // +0x00, -1: no position
     int mY;     // +0x04
     int mSize;  // +0x08
 };
+// The grid that sorts the objects by their position, sizeof 0x20.
 struct ColliVec {
-    int mPad0;
+    ColliVec() : mIsEnabled(0) {}  // inlined in 0x8004C9B4
+
+    int mIsEnabled;   // +0x00 (0x8004D1E0)
     Vector3 mOrigin;  // +0x04
     unsigned char mPad1[12];
     float mW;
@@ -114,7 +94,8 @@ public:
                          unsigned int mask, unsigned int arg4);
     virtual int Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query,
                          unsigned int mask, unsigned int arg4);
-    virtual void Update();
+    // Draws the shape; the arguments go to the draw command of ColliObject and ColliTree.
+    virtual void Update(int arg0, int arg1, int arg2, int arg3);
     virtual void GetGridPos(ColliVec* vec);
 
     bool fn_80056EB0(const ColliGridPos& position) const;  // 0x80056EB0: is this object near the position
@@ -124,6 +105,12 @@ public:
     void SetFlags(unsigned int flags) { mFlags |= flags; }
     Task* GetOwner() const { return mOwner; }              // 0x801A0400
     void SetOwner(Task* owner) { mOwner = owner; }
+    int GetAttribute() const { return mData.mField04; }    // inlined in 0x8004CD5C, name descriptive
+    void ClearGridPos() {  // inlined in 0x8004D124, name descriptive
+        mGridX = -1;
+        mGridY = -1;
+        mGridZ = -1;
+    }
     void SetAttribute(int attribute) { mData.mField04 = attribute; }
     void SetFlag(unsigned int flag, int on) {  // inlined at 0x80395C80, name descriptive
         if (on != 0) {
@@ -150,6 +137,55 @@ protected:
     int mGridY;                // +0x14
     int mGridZ;                // +0x18
     ColliTransform mData;      // +0x1C
+};
+
+// Every live collision object, sizeof 0x9038 (0x8004C9B4). Member and class names are descriptive, not recovered.
+class ColliList {
+public:
+    ColliList() : mUnk902C(-1.0f), mUnk9030(0), mUnk9034(1) {}  // inlined in 0x8004C9B4
+
+    static void fn_8004C9B4();      // 0x8004C9B4: creates the one object
+    bool Add(ColliBase* colli);     // 0x8004CB70
+    void Remove(ColliBase* colli);  // 0x8004CBB0
+
+    static ColliList* GetInstance();  // 0x801404F8
+
+    // All hits of a shape with the active objects. Return the number of entries.
+    int fn_8004CCA0(ColliEntry* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
+                    int arg5);  // 0x8004CCA0
+    int fn_8004CD5C(ColliEntry* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore, int arg5,
+                    const ColliGridPos& position);  // 0x8004CD5C
+    int fn_8004CF3C(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask, const ColliBase* ignore,
+                    int arg5, const ColliGridPos& position);  // 0x8004CF3C
+    void fn_8004D124();  // 0x8004D124: collects the active objects again
+    // Draws the objects, either all with the flag 0x20 or all without it.
+    void fn_8004D258(int arg0, int arg1, int arg2, int arg3, int flag);  // 0x8004D258
+
+    // Moves a sphere from start by move and finds where it stops. The results may be null.
+    int fn_8004D314(Vector3* hit, const Vector3& start, const Vector3& move, float radius, unsigned int mask,
+                    const ColliBase* ignore, int flag);  // 0x8004D314
+    int fn_8004D388(ColliEntry* result, const Vector3& start, const Vector3& move, float radius, unsigned int mask,
+                    const ColliBase* ignore, int flag);  // 0x8004D388
+    // Finds what the line from start to end hits first. The results may be null.
+    int fn_8004ECC0(Vector3* hit, const Vector3& start, const Vector3& end, unsigned int mask, const ColliBase* ignore,
+                    int flag);  // 0x8004ECC0
+    int fn_8004ED34(ColliEntry* result, const Vector3& start, const Vector3& end, unsigned int mask,
+                    const ColliBase* ignore, int flag);  // 0x8004ED34
+
+    void SetUnk9034(int a) { mUnk9034 = a; }  // inlined in 0x80365C94, name descriptive
+
+private:
+    int FindHits(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask, const ColliBase* ignore,
+                 int arg5);
+
+    static_vector<ColliBase*, 0x800> mItems;    // +0x0000
+    static_vector<ColliBase*, 0x800> mActives;  // +0x2004, filled by 0x8004D124
+    ColliEntry mEntries[0x100];                 // +0x4008, hits of the current query
+    ColliVec mGrid;                             // +0x9008
+    int mUnk9028;                               // +0x9028
+    float mUnk902C;                             // +0x902C, height limit of the hits of a line (0x8004F054)
+    int mUnk9030;                               // +0x9030, 0: no height limit
+    int mUnk9034;                               // +0x9034, 1 at first, 0 while a network game runs (0x80365C94)
 };
 
 }  // namespace atn

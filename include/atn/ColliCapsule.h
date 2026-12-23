@@ -14,7 +14,7 @@ public:
                          unsigned int mask, unsigned int arg4);
     virtual int Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query,
                          unsigned int mask, unsigned int arg4);
-    virtual void Update();
+    virtual void Update(int arg0, int arg1, int arg2, int arg3);
     virtual void GetGridPos(ColliVec* vec);
 
     // Inlined, names unknown.

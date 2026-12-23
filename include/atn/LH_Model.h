@@ -8,6 +8,8 @@ namespace atn {
 
 class Matrix3x4;
 class ModelChunk;
+class OccluderChunk;
+class OccluderTree;
 
 class LH_Model : public LoadHandle {
 public:
@@ -16,8 +18,8 @@ public:
     ModelChunk* fn_80475DF8() const;  // 0x80475DF8
     // Members of LoadModel, null if there is no file. The names are unknown.
     Matrix3x4* fn_80476130() const;  // 0x80476130: matrices from the model to each node (+0x6C)
-    int fn_80476194() const;         // 0x80476194: +0x60
-    int fn_804761B0() const;         // 0x804761B0: +0x64
+    const OccluderChunk* fn_80476194() const;  // 0x80476194: +0x60
+    const OccluderTree* fn_804761B0() const;   // 0x804761B0: +0x64
     int* fn_804761CC() const;        // 0x804761CC: the elements of LoadModel::mUnk70 (+0x74)
     unsigned int fn_804761E8() const;  // 0x804761E8: their number (+0x70)
     int fn_80476204() const;         // 0x80476204: +0x78

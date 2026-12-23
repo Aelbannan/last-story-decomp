@@ -81,7 +81,7 @@ int ColliSphere::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query
     return 0;
 }
 
-void ColliSphere::Update() {
+void ColliSphere::Update(int arg0, int arg1, int arg2, int arg3) {
     DrawHelper::instance_->DrawLineSphere(mShape.mCenter, mShape.mRadius, 0.0f, 0xFF00FF00);
 }
 
@@ -160,7 +160,7 @@ int ColliCapsule::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* quer
     return 0;
 }
 
-void ColliCapsule::Update() {
+void ColliCapsule::Update(int arg0, int arg1, int arg2, int arg3) {
     atn::DrawHelper::instance_->fn_8006471C(mShape.mStart, mShape.mEnd, mShape.mRadius, 0.0f, 0xFF00FF00);
 }
 

@@ -24,7 +24,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_8004D124(atn::ColliList* list);  // collects the active objects again
 void fn_800CB6E4(atn::SoundHandle* handle, const atn::Vector3* position);
 void fn_8037D4C0(GameBgm* bgm, int number, float volume, int frame, int, int);
 // Static function of SpecialEnemyBase.
@@ -464,7 +463,7 @@ void Em204MulueMp::vfunc63() {
             case 7:
                 if (fn_80158BB4()) {
                     mUnk151C = 1;
-                    fn_8004D124(atn::ColliList::GetInstance());
+                    atn::ColliList::GetInstance()->fn_8004D124();
                     ResetAction();
                 }
                 if (mModel.GetMotionFrame(0) >= 23.0f && mModel.GetMotionFrame(0) <= 27.0f) {
@@ -578,11 +577,11 @@ void Em204MulueMp::fn_802B43C8() {
         return;
     }
     SetCapsuleEnable(0);
-    fn_8004D124(atn::ColliList::GetInstance());
+    atn::ColliList::GetInstance()->fn_8004D124();
     mUnk14CC_40 = 1;
     fn_8013CB68(distance, rotation, mMoveSpeed * moveRate, 1);
     SetCapsuleEnable(1);
-    fn_8004D124(atn::ColliList::GetInstance());
+    atn::ColliList::GetInstance()->fn_8004D124();
 }
 
 void Em204MulueMp::fn_802B475C() {
@@ -916,7 +915,7 @@ void Em204MulueMp::fn_802B6928() {
     mUnk560 = 4;
     mUnk590 = BattleTask::instance_->GetHitId();
     StartMotion(342, 0, 0.75f);
-    fn_8004D124(atn::ColliList::GetInstance());
+    atn::ColliList::GetInstance()->fn_8004D124();
 }
 
 void Em204MulueMp::fn_802B69C0() {

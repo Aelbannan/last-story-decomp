@@ -10,7 +10,7 @@ namespace atn {
 class LayerPrerender : public IRenderLayer {
 public:
     LayerPrerender() : IRenderLayer("Prerender", -1, -1) {}
-    virtual ~LayerPrerender() {}              // slot 0 0x800B38B8
+    // slot 0 0x800B38B8: destructor from the compiler
     virtual void vfunc2(RenderNode* list) {}  // slot 2 0x800B3874
     virtual void vfunc3(RenderNode* list);    // slot 3 0x800B35F8
     virtual void vfunc5();                    // slot 5 0x800B3654

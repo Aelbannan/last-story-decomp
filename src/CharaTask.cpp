@@ -157,8 +157,6 @@ void fn_8012AD20(CharaSightControl* sight, atn::MindowsFolder* folder);
 int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                 unsigned int flags, const SkillOption* option, int a, int b);
 int fn_80041A28(int a, const CharaTask* chara, const CharaTask* attacker);
-int fn_8004D314(atn::ColliList* list, atn::Vector3* hit, const atn::Vector3& start, const atn::Vector3& move, float radius,
-                unsigned int mask, const atn::ColliBase* ignore, int flag);
 extern const SkillOption lbl_807C6B90;  // default options
 int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk* node);
 void fn_8007A7BC(atn::LipSyncControl* control, atn::ModelBase* model);
@@ -2079,7 +2077,7 @@ void CharaTask::fn_8013CB68(float a, const atn::Vector3& direction, float moveSp
                 atn::Vector3 center;
                 center = position;
                 atn::Vector3 move(0.0f, -3.0f, 0.0f);
-                if (!fn_8004D314(fn_801404F8(), 0, center, move, 3.0f, 0x80000000, 0, 0)) {
+                if (!fn_801404F8()->fn_8004D314(0, center, move, 3.0f, 0x80000000, 0, 0)) {
                     StartDropDown(velocity);
                 } else {
                     mUnk630 = 0;
@@ -2265,7 +2263,7 @@ void CharaTask::fn_80140588(float a, const atn::Vector3& direction, float moveSp
                 atn::Vector3 center;
                 center = position;
                 atn::Vector3 move(0.0f, -3.0f, 0.0f);
-                if (!fn_8004D314(fn_801404F8(), 0, center, move, 3.0f, 0x80000000, 0, 0)) {
+                if (!fn_801404F8()->fn_8004D314(0, center, move, 3.0f, 0x80000000, 0, 0)) {
                     StartDropDown(velocity);
                 } else {
                     mUnk630 = 0;
@@ -2626,7 +2624,7 @@ void CharaTask::fn_801426A4(float a, const atn::Vector3& direction, float moveSp
                 atn::Vector3 center;
                 center = position;
                 atn::Vector3 move(0.0f, -3.0f, 0.0f);
-                if (!fn_8004D314(fn_801404F8(), 0, center, move, 3.0f, 0x80000000, 0, 0)) {
+                if (!fn_801404F8()->fn_8004D314(0, center, move, 3.0f, 0x80000000, 0, 0)) {
                     StartDropDown(velocity);
                 } else {
                     mUnk630 = 0;

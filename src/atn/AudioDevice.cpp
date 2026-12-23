@@ -31,7 +31,7 @@ unsigned int* lbl_8087EE88;        // 0x8087EE88: one bit for each sound that ha
 char* lbl_8087EE8C;                // 0x8087EE8C: "stream"
 
 // 0x8087EE94: functions that are called while the game waits, made at 0x8047A5C8. The name is unknown.
-extern atn::SimpleVector<boost::function<void()> >* lbl_8087EE94;
+atn::SimpleVector<boost::function<void()> >* lbl_8087EE94;
 }
 
 namespace atn {

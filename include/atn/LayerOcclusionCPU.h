@@ -3,10 +3,16 @@
 #define ATN_LAYEROCCLUSIONCPU_H
 
 #include "atn/IRenderLayer.h"
+#include "atn/OccluderChunk.h"
 
 namespace atn {
 
 // Layer "OcclusionCPU", sizeof 0x30 (allocation in 0x800BC874). Primary vtable 0x807790B0.
+class Frustum;
+class Matrix3x4;
+class ModelBase;
+class Vector3;
+
 class LayerOcclusionCPU : public IRenderLayer {
 public:
     LayerOcclusionCPU();                    // 0x800B3A94
@@ -17,11 +23,29 @@ public:
     virtual void vfunc6();                  // slot 6 0x800B4134
 
     int fn_800B5994(const AABB& box) const;           // 0x800B5994: is the box hidden
-    float fn_800B6218(const Vector3& position) const;  // 0x800B6218
+    float fn_800B6218(const AABB& box) const;   // 0x800B6218: which part of the box is hidden, 0 to 1
 
 private:
+    // First and last cell that a polygon covers in one line of the depth map. The name is descriptive.
+    struct Span {
+        int mStart;  // +0x00
+        int mEnd;    // +0x04
+    };
+
+    void fn_800B448C(const OccluderTree* tree, const Frustum* frustum, int nodeNo);  // 0x800B448C: draws the visible parts
+    void fn_800B4694(const ModelBase* model, const OccluderChunk* chunk);            // 0x800B4694: draws all parts
+    // 0x800B47AC: draws triangles into the depth map. The arguments: indices and their number, type and fraction bits
+    // of the vertices, whether the triangles have to be clipped, matrix to the world (null for none).
+    void fn_800B47AC(const unsigned short* indices, int count, int type, int fraction, const unsigned char* vertices,
+                     int isClipped, const Matrix3x4* matrix);
+    // 0x800B543C: enters an edge into mSpans, offset is 1 to leave the first line out.
+    void fn_800B543C(int x0, int y0, int x1, int y1, int isStart, int offset);
+    void fn_800B5528(const Vector3* points, int count);  // 0x800B5528: draws a convex polygon
+    int fn_800B64DC(int x0, int y0, int x1, int y1, int level, float depth) const;  // 0x800B64DC: is all of it hidden
+    float fn_800B65B4(int x0, int y0, int x1, int y1, float depth) const;  // 0x800B65B4: which part of it is hidden
+
     float* mDepth[5];  // +0x14, square depth maps with sides 32, 16, 8, 4 and 2, filled with 1.0f
-    int mUnk28;        // +0x28, not touched by the constructor
+    Span* mSpans;      // +0x28, 32 of them in the locked cache (0x800B47AC)
     int mUnk2C;        // +0x2C, set to 1 when slot 3 found an occluder, cleared by slot 5
 };
 

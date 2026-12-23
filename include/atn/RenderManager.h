@@ -141,12 +141,13 @@ public:
     Scene* fn_800C122C(Sphere sphere) const;          // 0x800C122C: scene of an object
     Scene* fn_800C1424() const;                       // 0x800C1424: scene of the camera
     void AddResolveTexture(Texture* texture, int layer);  // 0x800C1660
-    float fn_800C169C(const Vector3& position) const;  // 0x800C169C: how much of a point is visible
+    float fn_800C169C(const AABB& box) const;         // 0x800C169C: which part of the box is hidden
     Scene* fn_800C16B4() const;                       // 0x800C16B4: returns the main scene
     void fn_800C16BC();                               // 0x800C16BC: empty
 
     // Also out of line at 0x80116BD4, inlined at 0x80301B58; the name is descriptive.
     void SetCamera(const Camera& camera) { mCamera = camera; }
+    void SetUnk318(const Camera& camera) { mUnk318 = camera; }  // inlined in 0x800B79E4; the name is descriptive
     const Camera& GetCamera() const { return mCamera; }                 // 0x800F7258, name descriptive
     IRenderLayer* GetLayer(int index) const { return mLayers[index]; }  // 0x804ABEEC, name descriptive
     Texture& fn_804ABF44() { return mFrameBuffer; }                          // 0x804ABF44

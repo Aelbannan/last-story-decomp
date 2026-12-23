@@ -22,7 +22,6 @@ atn::eff::NB_LINK* fn_80237B8C(atn::eff::NB_LINK** used, atn::eff::NB_LINK** fre
 void fn_80237C88(atn::eff::NB_LINK** from, atn::eff::NB_LINK** to, atn::eff::NB_LINK* node);
 }
 
-int fn_8004FF58(const atn::Frustum* frustum, const atn::Sphere& sphere);
 
 #define EFF_MIN(a, b) ((a) < (b) ? (a) : (b))
 // The larger one of two values. The game computes the arguments again for the result.
@@ -539,7 +538,7 @@ void NB_EFF_DIRECTOR::fn_8022D478(int arg1) {
             sceneSphere = sphere;
             PSMTXMultVec(scene->mUnk124.m, (const Vec*)&sphere.mCenter, (Vec*)&sphere.mCenter);
         }
-        if (!fn_8004FF58(&manager->mCamera.mFrustum, sphere)) {
+        if (!manager->mCamera.mFrustum.fn_8004FF58(sphere)) {
             continue;
         }
         if (RenderManager::instance_->mKind == 4) {

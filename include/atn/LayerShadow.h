@@ -5,6 +5,9 @@
 #include "atn/AABB.h"
 #include "atn/Camera.h"
 #include "atn/Layer3D.h"
+#include "atn/Matrix3x4.h"
+
+#include <revolution/GX.h>
 
 namespace atn {
 
@@ -24,14 +27,19 @@ public:
     const Matrix3x4& GetDepthMatrix() const { return mUnk4D0; }
 
 private:
-    AABB mBounds;  // +0x5C, volume that is rendered (0x800B808C)
+    // 0x800B6C70: the box with its corners moved outwards to multiples of the grid
+    AABB fn_800B6C70(const AABB& box, float grid) const;
+    // 0x800B7090: camera that looks at the box against the direction from outside
+    Camera fn_800B7090(const AABB& box, const Vector3& direction) const;
+
+    AABB mBounds;                 // +0x05C, volume that is rendered (0x800B808C)
     Camera mUnk074;               // +0x074, copy of the camera of the RenderManager
     Camera mUnk268;               // +0x268, computed by 0x800B7090 and copied to +0x318 of the RenderManager
     unsigned char* mUnk45C;       // +0x45C, texture memory (0x800B89D4)
-    GXTexObj mUnk460;             // +0x460 (0x800B89E8)
-    GXTexObj mUnk480;             // +0x480 (0x80073A6C)
-    Matrix3x4 mUnk4A0;            // +0x4A0: texture matrix for the depth ramp of the RenderManager
-    Matrix3x4 mUnk4D0;            // +0x4D0: texture matrix for mUnk480
+    GXTexObj mUnk460;             // +0x460: picture of the shadow, mUnk45C (0x800B89E8)
+    GXTexObj mUnk480;             // +0x480: depth buffer of the RenderManager (0x800B8A2C)
+    Matrix3x4 mUnk4A0;            // +0x4A0: texture matrix for the depth ramp of the RenderManager (0x800B94D4)
+    Matrix3x4 mUnk4D0;            // +0x4D0: texture matrix for the picture of the shadow (0x800B9530)
 };
 
 }  // namespace atn

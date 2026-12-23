@@ -2,7 +2,6 @@
 #include "atn/RenderManager.h"
 
 extern "C" void fn_800B1C44(atn::Rain* rain, atn::RenderManager* render);
-extern "C" int fn_800502A8(const atn::Frustum* frustum, const atn::AABB* box);
 
 extern "C" void fn_800B23C4() {}
 
@@ -26,7 +25,7 @@ void Rain::Render(RenderManager* render) {
 }
 
 int Rain::VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
-    return fn_800502A8(frustum, &mBox);
+    return frustum->fn_800502A8(mBox);
 }
 
 void Rain::VFunc04(RenderManager* render) {}

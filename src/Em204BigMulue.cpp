@@ -29,13 +29,6 @@
 #include "gs/NpcSetPoint.h"
 
 // Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-void fn_8004D124(atn::ColliList* list);  // collects the active objects again
-// Finds what a sphere hits first on its way along a direction; result is the place.
-int fn_8004D314(atn::ColliList* list, atn::Vector3* result, const atn::Vector3* start, const atn::Vector3* direction,
-                float radius, unsigned int mask, const atn::ColliBase* ignore, int flag);
-}
-
 // Descriptive name. The register use in 0x802AEB08, 0x802B07F0 and 0x802B17AC shows a function with a reference.
 static inline float Abs(const float& value) { return fabsf(value); }
 
@@ -784,11 +777,11 @@ void Em204BigMulue::vfunc64() {
         return;
     }
     fn_802B1B08(0);
-    fn_8004D124(atn::ColliList::GetInstance());
+    atn::ColliList::GetInstance()->fn_8004D124();
     fn_8013CB68(distance, rotation, mMoveSpeed * moveRate, 1);
     if (mCollisionOnOff != 0) {
         fn_802B1B08(1);
-        fn_8004D124(atn::ColliList::GetInstance());
+        atn::ColliList::GetInstance()->fn_8004D124();
     }
 }
 
@@ -890,7 +883,7 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* offset) {
         atn::Matrix3x4 matrix;
         PSMTXRotRad(matrix.m, 'y', angle);
         PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
-        if (!fn_8004D314(lbl_8087EE98, &hit, &start, &direction, shape.mRadius, 0x80000000, 0, 0)) {
+        if (!lbl_8087EE98->fn_8004D314(&hit, start, direction, shape.mRadius, 0x80000000, 0, 0)) {
             break;
         }
         points[i] = hit;

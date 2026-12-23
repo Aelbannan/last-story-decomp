@@ -755,9 +755,9 @@ void RenderManager::AddResolveTexture(Texture* texture, int layer) {
     mResolveTextures.push_back(resolve);
 }
 
-float RenderManager::fn_800C169C(const Vector3& position) const {
+float RenderManager::fn_800C169C(const AABB& box) const {
     if (mLayers[0] != 0) {
-        return static_cast<LayerOcclusionCPU*>(mLayers[0])->fn_800B6218(position);
+        return static_cast<LayerOcclusionCPU*>(mLayers[0])->fn_800B6218(box);
     }
     return 0.0f;
 }

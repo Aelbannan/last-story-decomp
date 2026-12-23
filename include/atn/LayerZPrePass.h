@@ -10,7 +10,7 @@ namespace atn {
 class LayerZPrePass : public Layer3D {
 public:
     LayerZPrePass() : Layer3D("ZPrePass", -1, -1, 1) {}
-    virtual ~LayerZPrePass() {}  // slot 0 0x800B38F8
+    // slot 0 0x800B38F8: destructor from the compiler
     virtual void vfunc5();       // slot 5 0x800B365C
     virtual void vfunc6();       // slot 6 0x800B375C
 };

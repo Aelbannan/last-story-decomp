@@ -18,10 +18,11 @@ public:
                          unsigned int mask, unsigned int arg4);
     virtual int Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query,
                          unsigned int mask, unsigned int arg4);
-    virtual void Update();
+    virtual void Update(int arg0, int arg1, int arg2, int arg3);
 
     void LoadRequest(const char* name);
     int IsLoading();
+    void fn_80058EE4(ColliVec* grid);  // 0x80058EE4, called for the active trees by 0x8004D124
 
 private:
     LH_ColliTree mHandle;   // +0x3C
