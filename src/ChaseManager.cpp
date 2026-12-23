@@ -20,7 +20,6 @@
 extern "C" {
 f32 PSVECSquareMag(const Vec* v);
 
-void fn_8023A098(atn::EffectManager* manager, const atn::Task* owner, int group, unsigned int flags);
 }
 
 ChaseManager* ChaseManager::sInstance;
@@ -285,7 +284,7 @@ void ChaseManager::LoopExecute() {
         PSMTXConcat(transMatrix.m, rotationMatrix.m, matrix.m);
         mUnk174 = matrix;
 
-        fn_8023A098(atn::EffectManager::instance_, this, 0, 2);
+        atn::EffectManager::instance_->GroupClrFlag(this, 0, 2);
         if (distance < 15.0f) {
             if (mEffFrame > 0.5f) {
                 if (atn::EffectManager::instance_->GroupCheck(this, 0)) {

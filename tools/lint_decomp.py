@@ -227,7 +227,13 @@ _RE_ALLOC_OPERATOR = re.compile(
 _RSO_VOID_POINTER_METHODS = {
     "include/atn/EffectManager.h": re.compile(
         r"\b(?:GroupCheck|GroupClear|GroupSetFlag|PlayEx|nbEffGroup|fn_800F7FA8|"
-        r"fn_8023A184|fn_8023A108|fn_8023A254)\([^()]*(?:\)|,\s*$)"
+        r"fn_8023A184|fn_8023A108|fn_8023A254|GroupClrFlag|UpdateEfpInfo|fn_8023A1F4)\([^()]*(?:\)|,\s*$)"
+    ),
+    # The definitions. GroupClrFlag and UpdateEfpInfo have their types in LastWorld_tools.rso too; fn_8023A1F4 compares
+    # the same key (+0x08) and sets the speed.
+    "src/atn/EffectManager.cpp": re.compile(
+        r"^(?:int|void|unsigned int) EffectManager::(?:GroupCheck|GroupClear|GroupSetFlag|GroupClrFlag|PlayEx|"
+        r"UpdateEfpInfo|fn_8023A184|fn_8023A108|fn_8023A1F4|fn_8023A254)\([^()]*(?:\)|,\s*$)"
     ),
     "include/atn/MemoryManager.h": re.compile(r"\bFree\([^()]*\);"),
     "include/atn/Loader.h": re.compile(r"\bFreeFile\([^()]*\);"),
@@ -257,6 +263,15 @@ _RECORD_VOID_POINTERS = {
     # BOOL (*)(void*) (0x800DDA70 and the constructor of atn::WiiPad).
     "src/atn/WiiPad.cpp": re.compile(
         r"^static (?:void\* AllocCallback\(u32 size\)|BOOL FreeCallback\(void\* block\)) \{"
+    ),
+    # fn_80232B88 returns the key that nbEffGroup has stored. source is what PlayEx gets as its const void*: the model or
+    # one of its matrices, told apart by the type (0x8023AE34).
+    "src/atn/EffectManager.cpp": re.compile(
+        r"^(?:const void\* fn_80232B88\(\);|\s+const void\* source = info->mModel;)\s*$"
+    ),
+    # Declaration of the NAND library, whose buffer is a void*.
+    "src/atn/NandManager.cpp": re.compile(
+        r"^s32 NANDSafeOpenAsync\(const char\* path, NANDFileInfo\* info, u8 access, void\* buffer, u32 bufferSize,\s*$"
     ),
     # Functions whose types other code fixes: the SDK's MEMAllocatorFuncs gives those of the three allocator callbacks,
     # alloc.c of the MSL calls __sys_alloc and __sys_free, and operator delete hands its void* on to Free (0x80083AD4).

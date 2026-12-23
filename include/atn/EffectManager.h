@@ -3,7 +3,9 @@
 #define ATN_EFFECTMANAGER_H
 
 #include "atn/Color.h"
+#include "atn/EffSystem.h"
 #include "atn/IRender.h"
+#include "atn/SimpleVector.h"
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 
@@ -21,10 +23,6 @@ class EffFile;
 class EfpFile;
 class ModelBase;
 class ModelInstance;
-
-struct EffectManagerMember4C {
-    char mPad[0x64];
-};
 
 // Is told about every effect that starts or ends (0x8023A680, 0x80239DAC). The class name is in the type information at
 // 0x80795848, the other names are descriptive.
@@ -60,27 +58,71 @@ public:
 // sizeof 0xF8 (0x802397D4), constructor 0x80239828.
 class EffectManager : public atn::Task, public IRender {
 public:
-    struct UnkE0;  // sizeof 0x64, copied member by member at 0x802399A8
+    // One running .efp file, sizeof 0x64, constructor 0x80239AB4. The name is in LastWorld_tools.rso, those of the
+    // members are descriptive.
+    struct EfpInfo {
+        EfpInfo() {}
 
+        const EfpFile* mFile;    // +0x00
+        union {                  // +0x04: see FLAG_INSTANCE
+            const ModelBase* mModel;
+            const ModelInstance* mInstance;
+        };
+        const void* mKey;        // +0x08
+        int mGroup;              // +0x0C
+        unsigned int mFlags;     // +0x10
+        int mFrame;              // +0x14, -1 once it is ended
+        Vector3 mPosition;       // +0x18
+        Vector3 mRotation;       // +0x24
+        float mScale;            // +0x30
+        Vector3 mSpeed;          // +0x34
+        unsigned int mId;        // +0x40: number in the upper half
+        short mIndex;            // +0x44: the only effect that is played, negative for all
+        short mUnk46;            // +0x46, second argument of PlayEx
+        short mUnk48;            // +0x48, NB_EFF_DIRECTOR::mUnk6C
+        short mUnk4A;            // +0x4A, NB_EFF_DIRECTOR::mUnk70
+        Color mColor;            // +0x4C
+        float mStep;             // +0x5C: frames in each frame
+        float mTime;             // +0x60: 0 to 1, the part of the next frame
+    };
+    enum { FLAG_2 = 2, FLAG_INSTANCE = 0x10000 };
+
+    EffectManager(atn::Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum);  // 0x80239828
     virtual ~EffectManager();
-    virtual int GetObjectType();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual void EmptySlot4();
+    virtual void Render(RenderManager* renderManager);  // 0x80239D1C
+
+    // 0x80239798: creates the instance if there is none.
+    static EffectManager* SetTask(atn::Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum);
 
     // The key and group number identify the caller; they are set by 0x80232B7C before Play*. Group -2 means any.
     int GroupCheck(const void* key, int group);                        // 0x80239D58
     void GroupClear(const void* key, int group, unsigned int arg2);    // 0x80239DAC
     void GroupSetFlag(const void* key, int group, unsigned int flag);  // 0x8023A02C
+    void GroupClrFlag(const void* key, int group, unsigned int flag);  // 0x8023A098
+    void UpdateEfpInfo(const void* key, int group, int arg2);          // 0x8023AE34, all without a key
+    void UpdateEff();                                                  // 0x80239C14
+    void fn_80239C20();                                                // 0x80239C20
+    void fn_8023A1F4(const void* key, int group, const Vector3* speed);  // 0x8023A1F4, sets the speed
+    void fn_8023A2A8(const EffFile* eff);                              // 0x8023A2A8, ends the effects of a file
+    void fn_8023A340(const EfpFile* efp);                              // 0x8023A340, the same
+    void fn_8023A5A8(int clearEfp);                                    // 0x8023A5A8, ends all effects
+    void fn_8023A60C(int arg0);                                        // 0x8023A60C
+    void fn_8023A664(int arg0);                                        // 0x8023A664
+    void fn_8023A678(unsigned int trailNum);                           // 0x8023A678
+    void fn_8023B71C(unsigned int id);                                 // 0x8023B71C
+    unsigned int fn_8023B724(const EffectManagerCallback::Param& param);  // 0x8023B724, repeats a recorded call
     void fn_8023A184(const void* key, int group, const Color* color);   // 0x8023A184, sets the color
     void fn_8023A108(const void* key, int group, int count);            // 0x8023A108
     void fn_8023A254(const void* key, int group, float speed);          // 0x8023A254
     void fn_8023A614(int group);                                        // 0x8023A614
-    void PlayEx(const EffFile* eff, int arg1, int arg2, const void* arg3, const Vector3* position,
-                const Vector3* rotation, float scale, const Color* color, unsigned int arg8, unsigned int arg9,
-                int arg10);  // 0x8023A680
-    void PlayEfp(const EfpFile& efp, const ModelBase* model, const ModelInstance* instance, const Vector3& position,
-                 const Vector3& rotation, float scale, const Color& color, int arg7, int arg8, int arg9);
+    unsigned int PlayEx(const EffFile* eff, int arg1, int arg2, const void* arg3, const Vector3* position,
+                        const Vector3* rotation, float scale, const Color* color, unsigned int arg8,
+                        unsigned int arg9, int arg10);  // 0x8023A680
+    // 0x8023A8B4
+    int PlayEfp(const EfpFile& efp, const ModelBase* model, const ModelInstance* instance, const Vector3& position,
+                const Vector3& rotation, float scale, const Color& color, int arg7, int arg8, int arg9);
 
     // Written out at every call in the game: the white color is built after the other arguments, which an
     // inline function explains. The name of that function is unknown.
@@ -116,7 +158,7 @@ public:
         PlayEfp(efp, model, Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f), 1.0f, -1, -1, arg9);
     }
 
-    void fn_800F84D0(int a) { mUnkB8 = a; }  // 0x800F84D0, weak, name unknown
+    void fn_800F84D0(int a) { mDirector.mUnk6C = a; }  // 0x800F84D0, weak, name unknown
 
     void ClearUnkEC(int flags) { mUnkEC &= ~flags; }  // inlined at 0x80250DCC, the name is descriptive
     // 0x8026607C; the last argument of the call above is given by the caller.
@@ -126,34 +168,31 @@ public:
     }
 
     static EffectManager* GetInstance() { return instance_; }                // 0x800F7FA0
-    void fn_8031564C(int a) { mUnkC4 = a; }  // 0x8031564C, weak function, name unknown
+    void fn_8031564C(int a) { mDirector.mUnk78 = a; }  // 0x8031564C, weak function, name unknown
     void fn_80373084(int a) { mUnkE8 = a; }  // 0x80373084, weak function, name unknown
     void fn_800F7FA8(const void* key, int group) { eff::nbEffGroup(key, group); }  // 0x800F7FA8
     // Weak functions in the game, the names are descriptive.
     void SetUnkD0(int a) { mUnkD0 = a; }  // 0x800F7F98
-    void SetUnkB8(int a) { mUnkB8 = a; }  // 0x800F84D0
+    void SetUnkB8(int a) { mDirector.mUnk6C = a; }  // 0x800F84D0
 
     static EffectManager* instance_;  // 0x8087F3C0
 
-    EffectManagerMember4C mField4C;
-    unsigned int mFlagsB0;
-    int mUnkB4;               // +0xB4
-    int mUnkB8;               // +0xB8, set around some GroupClear and PlayEfp calls
-    int mUnkBC;               // +0xBC
-    unsigned int mFieldC0;
-    int mUnkC4;               // +0xC4
-    int mUnkC8;               // +0xC8
-    EffectManagerCallback* mUnkCC;  // +0xCC, GameTask::mReplayBuffer (0x8036CBBC)
-    int mUnkD0;               // +0xD0, set around one PlayEx call (0x8010743C)
-    unsigned int mUnkD4;      // +0xD4, capacity passed to the constructor
-    unsigned int mUnkD8;      // +0xD8, elements used in the array at +0xE0
-    unsigned int mUnkDC;      // +0xDC, elements allocated in it
-    UnkE0* mUnkE0;            // +0xE0, owned array
-    int mUnkE4;               // +0xE4, 1
-    int mUnkE8;               // +0xE8
-    int mUnkEC;               // +0xEC
-    int mUnkF0;               // +0xF0
-    int mUnkF4;               // +0xF4
+private:
+    // Ends one effect and tells the callback. The names are descriptive.
+    void StopById(unsigned int id, int stop);
+    void StopByNumber(unsigned int number, int stop);
+
+public:
+    eff::NB_EFF_DIRECTOR mDirector;  // +0x4C
+    EffectManagerCallback* mUnkCC;   // +0xCC, GameTask::mReplayBuffer (0x8036CBBC)
+    int mUnkD0;                      // +0xD0, set around one PlayEx call (0x8010743C)
+    unsigned int mUnkD4;             // +0xD4, largest number of elements in mEfpInfos
+    SimpleVector<EfpInfo> mEfpInfos;  // +0xD8
+    unsigned int mUnkE4;             // +0xE4, number of the last EfpInfo
+    int mUnkE8;                      // +0xE8, stops UpdateEfpInfo
+    int mUnkEC;                      // +0xEC
+    int mUnkF0;                      // +0xF0
+    int mUnkF4;                      // +0xF4, argument for drawing
 };
 
 }  // namespace atn

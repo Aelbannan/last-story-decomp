@@ -1376,8 +1376,8 @@ void NewCampPartsMapSelect::fn_80521A04(int board) {
             mUnk19A8 == sWayRanges[i].mBoard) {
             Unk19D0* param = FindParam(AREA_MAP_ID + i);
             if (param != 0 && param->mUnk18 != 0) {
-                atn::EffectManager::instance_->mUnkBC = 1;
-                atn::EffectManager::instance_->mUnkB8 = 6;
+                atn::EffectManager::instance_->mDirector.mUnk70 = 1;
+                atn::EffectManager::instance_->mDirector.mUnk6C = 6;
                 atn::eff::nbEffGroup(this, 1);
                 atn::Vector3 rotation = mEffectRot[i];
                 atn::Vector3 position = param->mUnk18->GetInstance()->mMtx.GetTranslation();
@@ -1388,8 +1388,8 @@ void NewCampPartsMapSelect::fn_80521A04(int board) {
                     rotation = atn::Vector3(0.0f, (float)M_PI, 0.0f);
                     atn::EffectManager::instance_->PlayEfp(mUnk47E8, position, rotation, 1.0f);
                 }
-                atn::EffectManager::instance_->mUnkB8 = 0;
-                atn::EffectManager::instance_->mUnkBC = 0;
+                atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+                atn::EffectManager::instance_->mDirector.mUnk70 = 0;
             }
         }
     }

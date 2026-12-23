@@ -213,14 +213,14 @@ void Em101ElderZesyaSecond::LoopExecute() {
                 if (fabsf(frame - 24.0f) < FLT_EPSILON) {
                     mUnk1554 = 1;
                     mUnk1558 = 0;
-                    atn::EffectManager::instance_->mUnkB8 = 2;
+                    atn::EffectManager::instance_->mDirector.mUnk6C = 2;
                     atn::eff::nbEffGroup(this, 1001);
                     atn::EffectManager::instance_->PlayEfp(
                         mUnk155C, &mModel, 0, lbl_807C7030, lbl_807C7030, 1.0f,
                         atn::Color(mUnk15D4 == 0 ? atn::Color(0.0f, 1.0f, 0.35f, 1.0f)
                                                  : atn::Color(1.0f, 0.3f, 0.0f, 1.0f)),
                         -1, -1, 1);
-                    atn::EffectManager::instance_->mUnkB8 = 0;
+                    atn::EffectManager::instance_->mDirector.mUnk6C = 0;
                     atn::SE::Play(sBarrierSounds[0], mPosition, 1.0f, 0, -1);
                     int flag = mUnk15D4 == 0 ? 233 : 234;
                     if (GameTask::instance_->GetLocalFlag(flag) == 0) {

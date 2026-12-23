@@ -75,16 +75,8 @@ extern GameSaveBanner* lbl_8087F470;  // set by GameSaveBanner
 extern "C" {
 void fn_8004BF64(atn::Camera* camera, float a, float b);  // moves the camera with the pad
 int fn_8006A204(atn::FadeCommon* fade);  // is it over
-int fn_800A45D0(atn::NandManager* nand, const char* name, int* error, int a, int b);  // does the file exist
-int fn_800A472C(atn::NandManager* nand, unsigned int* length, int* error);            // length of the open file
-void fn_800A4794(atn::NandManager* nand, const char* name, int size, int* error);     // creates a file
-void fn_800A4AD4(atn::NandManager* nand, int size, int fileNum, int* error);          // looks for free space
-void fn_800A4BE4(atn::NandManager* nand, const char* name, int* error);               // opens a file
-void fn_800A4E08(atn::NandManager* nand, int* error);                                 // closes it
-void fn_800A4F0C(atn::NandManager* nand, const char* name, int* error);               // deletes a file
 int fn_800C310C(int a);
 void fn_800CF45C(atn::SoundManager* manager, int frame, int a);
-void fn_80239798(atn::Task* parent, int a, int b, int c, int d);  // creates the EffectManager
 void fn_80364E7C(Unk8087F420* message, int no);
 void fn_8036503C(Unk8087F420* message);
 void fn_80365320(Unk8087F420* message);
@@ -153,7 +145,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
     atn::SoundManager::instance_->fn_800CDF84();
     const char* groups[] = {"GROUP_SYSTEM"};
     atn::AudioDevice::GetInstance()->fn_8004829C(groups, 1);
-    fn_80239798(parent, 0x240, 0x480, 8, 0x180);
+    atn::EffectManager::SetTask(parent, 0x240, 0x480, 8, 0x180);
     MapManager::SetTask(this);
     GimmickManager::SetTask(this);
 
@@ -713,7 +705,7 @@ void NewTitleTask::LoopExecute() {
                     int size;
                     fn_803B854C(name, &size);
                     int error;
-                    fn_800A4BE4(atn::NandManager::instance_, name, &error);
+                    atn::NandManager::instance_->fn_800A4BE4(name, error);
                     if (error != 0) {
                         fn_80533BE0(STATE_FILE_ERROR);
                         if (lbl_8087F420 != 0) {
@@ -737,14 +729,14 @@ void NewTitleTask::LoopExecute() {
             int error;
             if (!atn::NandManager::instance_->IsProcessing(error)) {
                 if (error == 0) {
-                    unsigned int length;
-                    if (!fn_800A472C(atn::NandManager::instance_, &length, &error)) {
+                    unsigned long length;
+                    if (!atn::NandManager::instance_->fn_800A472C(length, error)) {
                         fn_80533BE0(STATE_FILE_ERROR);
                         if (lbl_8087F420 != 0) {
                             fn_80364E7C(lbl_8087F420, 12);
                         }
                     } else {
-                        fn_800A4E08(atn::NandManager::instance_, &error);
+                        atn::NandManager::instance_->fn_800A4E08(error);
                         char name[0x100];
                         int size;
                         fn_803B854C(name, &size);
@@ -783,7 +775,7 @@ void NewTitleTask::LoopExecute() {
                     int size;
                     fn_803B854C(name, &size);
                     int error;
-                    fn_800A4F0C(atn::NandManager::instance_, name, &error);
+                    atn::NandManager::instance_->DeleteRequest(name, error);
                     fn_80533BE0(STATE_DELETE_FILE);
                     atn::SE::Play(sSoundNames[SOUND_DECIDE], 1.0f, 0, -1);
                 } else {
@@ -807,7 +799,7 @@ void NewTitleTask::LoopExecute() {
                 if (error == 0) {
                     char name[0x100];
                     fn_803B84DC(name);
-                    fn_800A4F0C(atn::NandManager::instance_, name, &error);
+                    atn::NandManager::instance_->DeleteRequest(name, error);
                     fn_80533BE0(STATE_DELETE_BANNER);
                 } else {
                     mUnk2C4 = 1;
@@ -940,7 +932,7 @@ void NewTitleTask::LoopExecute() {
                         int isFile = 1;
                         if (atn::NandManager::instance_ != 0) {
                             int error;
-                            isFile = fn_800A45D0(atn::NandManager::instance_, name, &error, 1, 0);
+                            isFile = atn::NandManager::instance_->ExistFileOrDirectory(name, error, 1, 0);
                         }
                         if (mUnk2C4 != 0 && !isFile) {
                             fn_80533BE0(STATE_CREATE);
@@ -1005,7 +997,7 @@ void NewTitleTask::LoopExecute() {
                 if (atn::NandManager::instance_ != 0) {
                     atn::NandManager::instance_->mLastError = 0;
                     int error;
-                    fn_800A4AD4(atn::NandManager::instance_, size, 2, &error);
+                    atn::NandManager::instance_->fn_800A4AD4(size, 2, error);
                 }
                 fn_80533BE0(STATE_WAIT_SPACE);
             }
@@ -1037,8 +1029,8 @@ void NewTitleTask::LoopExecute() {
                     char name[0x100];
                     int size;
                     fn_803B854C(name, &size);
-                    if (!fn_800A45D0(atn::NandManager::instance_, name, &error, 1, 0)) {
-                        fn_800A4794(atn::NandManager::instance_, name, size, &error);
+                    if (!atn::NandManager::instance_->ExistFileOrDirectory(name, error, 1, 0)) {
+                        atn::NandManager::instance_->CreateFileRequest(name, size, error);
                     }
                     fn_80533BE0(STATE_WAIT_FILE);
                     if (lbl_8087F9A0 != 0) {

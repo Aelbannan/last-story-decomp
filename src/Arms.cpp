@@ -189,20 +189,20 @@ int Arms::fn_80044C50(const CharaTask* chara) const {
 
 void Arms::fn_80044CCC() {
     if (mEfp && !mEfpPlaying && atn::EffectManager::instance_ != 0) {
-        atn::EffectManager::instance_->mUnkB8 = 2;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 2;
         // The key is only compared; here it is the model, although the declaration says atn::Task.
         atn::eff::nbEffGroup((const atn::Task*)&mModel, 0);
         atn::EffectManager::instance_->PlayEfp(*mEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->mUnkB8 = 0;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
         mEfpPlaying = 1;
     }
 }
 
 void Arms::fn_80044E0C(unsigned int a) {
     if (mEfpPlaying && atn::EffectManager::instance_ != 0) {
-        atn::EffectManager::instance_->mUnkB8 = 2;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 2;
         atn::EffectManager::instance_->GroupClear(&mModel, 0, a);
-        atn::EffectManager::instance_->mUnkB8 = 0;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
         mEfpPlaying = 0;
         if (GameTask::instance_ != 0 && GameTask::instance_->mReplayBuffer != 0) {
             GameTask::instance_->mReplayBuffer->fn_80570A78(*mEfp);

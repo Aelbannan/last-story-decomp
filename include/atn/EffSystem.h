@@ -107,6 +107,8 @@ struct Trail {
 // The points of all trails, cut into pieces of equal length. sizeof 0x1C.
 class EffTraceInfoAllocator {
 public:
+    EffTraceInfoAllocator() : mLength(0), mNum(0) {}  // inlined in 0x80239828
+
     void Create(unsigned int length, unsigned int num) {
         if (mLength == length && num == mNum) {
             return;
@@ -295,6 +297,12 @@ struct EfpInstance {
 // All running effects. It is the part of EffectManager at +0x4C and is set up by its constructor (0x80239828).
 class NB_EFF_DIRECTOR {
 public:
+    NB_EFF_DIRECTOR()  // inlined in 0x80239828
+        : mEmitterNum(0), mEmitters(0), mFreeEmitters(0), mUsedEmitters(0), mParticleNum(0), mParticles(0),
+          mFreeParticles(0), mUnk1C(0), mEfpNum(0), mEfps(0), mUnk28(0), mTime(0.0f), mUsedEmitterNum(0),
+          mUsedParticleNum(0), mUnk54(0), mTrailNum(0), mVertexNum(0), mModelNum(0), mUnk64(0), mUnk68(0), mUnk6C(0),
+          mUnk70(0), mBusy(0), mUnk78(0), mUnk7C(0) {}
+
     void fn_8022B850(int emitterNum, int particleNum, int efpNum);  // 0x8022B850: creates the lists
     void fn_8022BEAC(unsigned int num);                             // 0x8022BEAC: number of trails
     void fn_8022C2A0();                                             // 0x8022C2A0: frees everything

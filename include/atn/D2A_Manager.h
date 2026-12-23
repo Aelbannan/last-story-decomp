@@ -28,6 +28,7 @@ public:
         ~TextTable();
         void LoadRequest(const char* name, int arg1);  // 0x801F35B4, name descriptive
         int IsLoading();                               // 0x801F362C, name descriptive
+        int fn_801F3E20(std::wstring& text, unsigned int id);  // 0x801F3E20: sets the text with that number
 
         int mState;        // +0x08: 1 while the file is loading, 2 when it has been read
         LH_Binary mFile;   // +0x0C
@@ -52,7 +53,7 @@ public:
 };
 
 // 0x801FFA04: reads a layout file into the object.
-void fn_801FFA04(const char* file, unsigned int size, D2A_Data* data, D2A_Manager::TextTable* texts, int arg4);
+int fn_801FFA04(const char* file, unsigned int size, D2A_Data* data, D2A_Manager::TextTable* texts, int arg4);
 
 }  // namespace atn
 

@@ -2,19 +2,13 @@
 #ifndef ATN_PARSEFORMULA_H
 #define ATN_PARSEFORMULA_H
 
+#include "atn/SimpleArray.h"
 #include "std/vector.h"
 
 namespace atn {
 
 class BaseNode;
 class ParseTree;
-
-// Formulas of a file in one block, with numbers in place of the addresses of their variables.
-struct ParseFormulaBlock {
-    int mSize;             // +0x00
-    unsigned char* mCode;  // +0x04, the formulas one after the other
-    int mVariableNum;      // +0x08
-};
 
 // Formula in the form that Calculate works out, made from a ParseTree. The names are descriptive.
 class ParseFormula {
@@ -32,8 +26,8 @@ public:
 
     // Inlined in 0x80367A40 for the formulas of db::GrowthCurve; the name is that of the static function.
 
-    // Replaces the numbers of the variables by addresses.
-    static void Link(ParseFormulaBlock* block, const std::vector<float*>& variables);  // 0x800A6E8C
+    // Replaces the numbers of the variables by addresses. The formulas are one after the other.
+    static void Link(SimpleArray<unsigned char>* formulas, const std::vector<float*>& variables);  // 0x800A6E8C
 
 private:
     static void Write(unsigned char* code, const BaseNode* node, int* position);  // 0x800A693C

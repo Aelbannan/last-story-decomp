@@ -17,6 +17,10 @@ public:
     virtual void Draw();
     virtual void Release();
 
+    // 0x801EF15C: reserves the memory of the parts
+    void fn_801EF15C(int textureNum, int messageNum, int frameNum, int lineNum, int referenceNum, int windowNum);
+    D2A_Common* fn_801EF36C(int type, int index);  // 0x801EF36C: constructs a part and adds it to mChildren
+    D2A_Common* fn_801EFA38(unsigned int index);   // 0x801EFA38: part with that mField0A, 0 if there is none
     int fn_801EF9B4();   // 0x801EF9B4
     void fn_801EFB00();  // 0x801EFB00
     D2A_Common* GetPart(unsigned int crc);  // 0x801EFA78, 0 if there is no such part; the name is descriptive
@@ -31,11 +35,11 @@ public:
     float mFrame;                 // +0x5C
     float mField60;               // +0x60
     float mField64;               // +0x64
-    // The elements follow from the destructor and the sizes; only the ones of +0x78 (0x801EEF04) and +0x88 are certain.
-    SimpleArray<d2a::KeyFloat> mKeyFloats;    // +0x68
-    SimpleArray<d2a::KeyInt> mKeyInts;        // +0x70
+    // The elements follow from their constructors in 0x801FFA04.
+    SimpleArray<d2a::KeyInt> mKeyInts;        // +0x68
+    SimpleArray<d2a::KeyFloat> mKeyFloats;    // +0x70
     SimpleArray<d2a::KeyWstr> mKeyStrings;    // +0x78
-    SimpleArray<int> mField80;                // +0x80
+    SimpleArray<unsigned char> mFormulas;     // +0x80: the formulas one after the other
     SimpleArray<d2a::VarFloat> mAnims;        // +0x88
     SimpleArray<unsigned char> mPartMemory;   // +0x90: the parts are constructed in it
     unsigned int mField98;        // +0x98

@@ -1293,12 +1293,12 @@ void Em204Mulue::fn_802AB5E8() {
     mUnk560 = 4;
     StartMotion(320, 1, 1.0f);
     if (mUnk1648 > 0) {
-        atn::EffectManager::instance_->mUnkC4 = 1;
-        atn::EffectManager::instance_->mUnkC8 = 1;
+        atn::EffectManager::instance_->mDirector.mUnk78 = 1;
+        atn::EffectManager::instance_->mDirector.mUnk7C = 1;
         atn::eff::nbEffGroup(this, 102);
         atn::EffectManager::instance_->PlayEfp(mUnk1514, &mModel, 1.0f);
-        atn::EffectManager::instance_->mUnkC4 = 0;
-        atn::EffectManager::instance_->mUnkC8 = 0;
+        atn::EffectManager::instance_->mDirector.mUnk78 = 0;
+        atn::EffectManager::instance_->mDirector.mUnk7C = 0;
         SetCapsuleEnable(0);
         wchar_t text[256];
         memset(text, 0, sizeof(text));
@@ -1314,12 +1314,12 @@ void Em204Mulue::fn_802AB794(int arg) {
     mUnk560 = 4;
     StartMotion(320, 1, 1.0f);
     if (mUnk1648 > 0) {
-        atn::EffectManager::instance_->mUnkC4 = 1;
-        atn::EffectManager::instance_->mUnkC8 = 1;
+        atn::EffectManager::instance_->mDirector.mUnk78 = 1;
+        atn::EffectManager::instance_->mDirector.mUnk7C = 1;
         atn::eff::nbEffGroup(this, 102);
         atn::EffectManager::instance_->PlayEfp(mUnk1514, &mModel, 1.0f);
-        atn::EffectManager::instance_->mUnkC4 = 0;
-        atn::EffectManager::instance_->mUnkC8 = 0;
+        atn::EffectManager::instance_->mDirector.mUnk78 = 0;
+        atn::EffectManager::instance_->mDirector.mUnk7C = 0;
         SetCapsuleEnable(0);
         wchar_t text[256];
         memset(text, 0, sizeof(text));

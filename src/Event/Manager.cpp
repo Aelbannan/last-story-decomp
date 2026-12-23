@@ -52,6 +52,7 @@
 #include "atn/SinusCurve.h"
 #include "atn/SoundManager.h"
 #include "atn/StringUtil.h"
+#include "atn/TextAnimation.h"
 #include "atn/VideoTHP.h"
 #include "db/CharaParam.h"
 #include "db/MapTable.h"
@@ -64,7 +65,6 @@ struct EventTableEntry {
     char mFileName[0x5C];       // +0x04
 };
 struct EventTable;
-struct Unk8087F008;
 
 // Lights that are added to those of the scene, 0x8007A154 removes one.
 struct LightList {
@@ -79,14 +79,10 @@ EventTableEntry* fn_8020F71C(EventTable* table, int id);
 void fn_8054E578();
 void fn_8054F384();
 void fn_8010D98C();
-void fn_800D94F8(atn::Task* task);
 void fn_8059C330(SkillEffectManager* manager, int);
-void fn_8023A60C(atn::EffectManager* manager, int);
-void fn_800DAA3C(Unk8087F008*, int);
 void fn_8007A154(LightList* list, int index);
 void fn_8054FAD8(Event::Sequence* sequence);
 extern const atn::Vector2 lbl_807C7028;  // (0, 0)
-extern Unk8087F008* lbl_8087F008;
 extern LightList* lbl_8087EEF8;
 int fn_8006A204(atn::FadeCapture* fade);
 
@@ -238,7 +234,7 @@ Manager::Manager(atn::Task* parent)
     mUnk1AAC = 0;
     SequenceRoot::Create(this);
     PostSequence::Create(this);
-    fn_800D94F8(this);
+    atn::TextAnimation::SetTask(this);
 
     atn::MindowsFolder* folder = mFolder.CreateFolder("Event");
     folder->AddBool("DebugCamera", &mDebugCamera, 0, 0);
@@ -401,9 +397,9 @@ int Manager::Play(int id, atn::Vector3 position, float rotation, int arg4) {
             if (SkillEffectManager::instance_ != 0) {
                 fn_8059C330(SkillEffectManager::instance_, 0);
             }
-            fn_8023A60C(atn::EffectManager::instance_, 0);
-            fn_8023A60C(atn::EffectManager::instance_, 3);
-            fn_8023A60C(atn::EffectManager::instance_, 5);
+            atn::EffectManager::instance_->fn_8023A60C(0);
+            atn::EffectManager::instance_->fn_8023A60C(3);
+            atn::EffectManager::instance_->fn_8023A60C(5);
         }
         PrepareSound(id);
         for (int i = 0; i < (int)sequence->mCuts.size(); i++) {
@@ -1276,7 +1272,7 @@ void Manager::fn_80483714(int changeBgm, int keep) {
             mSkip = 0;
         }
         atn::RenderManager::instance_->fn_800C16B4()->SetUnk074(mUnk1AB0.mUnk11C);
-        fn_800DAA3C(lbl_8087F008, 0);
+        atn::TextAnimation::instance_->fn_800DAA3C(0);
         if (keep == 0) {
             fn_80483E94(changeBgm);
             mUnk1AB0.mUnk000 = 0;

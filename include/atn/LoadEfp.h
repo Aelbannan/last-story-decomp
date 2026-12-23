@@ -12,8 +12,18 @@ class EfpData {
 public:
     // sizeof 0x54.
     struct Entry {
-        unsigned char mUnk00[0x48];  // +0x00
-        EffFile mFile;               // +0x48
+        int mUnk00;             // +0x00: 0 if it is not used (0x8023AE34)
+        int mStart;             // +0x04: frame in which the effect begins
+        int mEnd;               // +0x08: frame in which it ends, 0 for never
+        Vector3 mPosition;      // +0x0C
+        Vector3 mRotation;      // +0x18
+        float mScale;           // +0x24
+        Color mColor;           // +0x28
+        unsigned int mType;     // +0x38: eff::Locator::Type, 4 for a node of a model
+        unsigned int mNodeId;   // +0x3C: CRC of its name
+        unsigned int mUnk40;    // +0x40: passed to EffectManager::PlayEx
+        int mUnk44;             // +0x44: the same
+        EffFile mFile;          // +0x48
     };
 
     EfpData() : mState(0), mUnk0C(0), mUnk10(0) {}  // out of line at 0x8024373C

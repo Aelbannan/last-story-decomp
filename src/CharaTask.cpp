@@ -165,7 +165,6 @@ bool fn_8021BE98(wchar_t* text, const db::wp::SP* sp);                   // text
 class Unk80418318* fn_80418318();                                        // the one object of an unknown class, or 0
 atn::Vector3 fn_804188A0(const Unk80418318* object, atn::Vector3 position);
 int fn_8013539C();
-void fn_8023A098(atn::EffectManager* manager, const atn::Task* owner, int group, unsigned int flags);
 void fn_8011D424(CharaFaceControl* face, atn::Model* model);
 int fn_8020EE8C(const char* text);                                 // category of a piece of equipment
 bool fn_802092C0(char* path, const char* name);                     // path of the .chr file, false without a name
@@ -6309,7 +6308,7 @@ void CharaTask::fn_80154344() {
             ChangeArms(0, 0, 0);
         }
     }
-    fn_8023A098(atn::EffectManager::instance_, this, 4, 0x20);
+    atn::EffectManager::instance_->GroupClrFlag(this, 4, 0x20);
 }
 
 // 0x80154488
@@ -6549,7 +6548,7 @@ void CharaTask::fn_80155DAC(int enable) {
                 ChangeArms(0, 0, 0);
             }
         }
-        fn_8023A098(atn::EffectManager::instance_, this, 4, 0x20);
+        atn::EffectManager::instance_->GroupClrFlag(this, 4, 0x20);
     }
 }
 
@@ -8957,9 +8956,9 @@ void CharaTask::PlayModelEfp() {
     }
     if (play) {
         atn::eff::nbEffGroup(mUnk121C.get(), 0);
-        atn::EffectManager::instance_->mUnkB8 = 2;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 2;
         atn::EffectManager::instance_->PlayEfp(*mUnk121C, &mModel, 1.0f);
-        atn::EffectManager::instance_->mUnkB8 = 0;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
         mUnk12A5_04 = 1;
     }
 }

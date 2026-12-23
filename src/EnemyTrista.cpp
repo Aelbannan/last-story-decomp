@@ -639,9 +639,9 @@ void EnemyTrista::fn_8035DC58(int enable, float time) {
     if (enable) {
         if (!prev) {
             atn::eff::nbEffGroup(this, 5);
-            atn::EffectManager::instance_->mUnkB8 = 2;
+            atn::EffectManager::instance_->mDirector.mUnk6C = 2;
             atn::EffectManager::instance_->PlayEfp(mUnk1504, &mModel, 1.0f);
-            atn::EffectManager::instance_->mUnkB8 = 0;
+            atn::EffectManager::instance_->mDirector.mUnk6C = 0;
             atn::SE::Play("SE_PC006_001", mPosition, 1.0f, 0, -1);
         }
     } else if (prev) {

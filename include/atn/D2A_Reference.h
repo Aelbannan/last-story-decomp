@@ -11,7 +11,7 @@ public:
     virtual ~D2A_Reference();
     virtual void Draw();
 
-    SimpleArray<unsigned char> mUnk12C; // +0x12C, element type unknown (no constructor)
+    SimpleArray<D2A_Common*> mParts;  // +0x12C: the numbers of the parts until the file has been read (0x801FFA04)
 };
 
 } // namespace atn

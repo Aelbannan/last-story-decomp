@@ -119,14 +119,17 @@ public:
         }
     }
     // Both are inlined in atn::d2a::VarManager (0x801FE89C); remove is descriptive, erase follows the standard library.
-    void erase(T* position) {
+    // Returns the element behind the erased one (0x80239DAC).
+    T* erase(T* position) {
         if (position == end()) {
-            return;
+            return end();
         }
-        for (unsigned int i = position - begin(); i < mSize - 1; i++) {
+        unsigned int index = position - begin();
+        for (unsigned int i = index; i < mSize - 1; i++) {
             mData[i] = mData[i + 1];
         }
         mSize--;
+        return &mData[index];
     }
     void remove(const T& value) {
         for (T* it = begin(); it != end(); ++it) {

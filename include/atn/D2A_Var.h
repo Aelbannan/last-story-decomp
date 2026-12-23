@@ -15,14 +15,23 @@ namespace d2a {
 
 // Value of a variable at one frame. The member names are descriptive.
 struct KeyFloat {
+    KeyFloat() : mFrame(0), mValue(0.0f) {}  // 0x80201DD4
+
     int mFrame;    // +0x00
     float mValue;  // +0x04
 };
 struct KeyInt {
+    KeyInt() : mFrame(0), mValue(0) {}  // 0x80201DC4
+
     int mFrame;  // +0x00
     int mValue;  // +0x04
 };
 struct KeyWstr {
+    KeyWstr() {  // 0x80201DE8
+        mFrame = 0;
+        mValue.clear();
+    }
+
     int mFrame;           // +0x00
     std::wstring mValue;  // +0x04
 };
@@ -36,6 +45,14 @@ public:
     // Changes the key of that frame, if there is one. The other argument is always 1. The name is descriptive.
     void SetKeyValue(int frame, T value, int arg2);  // 0x801F04FC float, 0x801F0364 int
     T GetKeyValue(int frame);  // 0x801F0544 float, 0x801F03AC int, 0x801F0758 text
+
+    // Inlined in 0x801FFA04; the names are descriptive.
+    void SetKeys(Key* keys, int size) {
+        mKeys = keys;
+        mSize = size;
+    }
+    int GetSize() const { return mSize; }
+    Key& GetKey(int index) { return mKeys[index]; }
 
 private:
     Key* mKeys;  // +0x00
@@ -134,9 +151,13 @@ public:
         SetVariableStringCrc(atn::crc32(name), text);
     }
 
-    // Inlined in the Slot1 overrides of the parts (0x801F9860, 0x801F275C); the names are descriptive.
+    // Inlined in the parts (0x801EC784, 0x801F9860, 0x801F275C); the names are descriptive.
+    void AddVariable(VarFloat* variable) { mFloats.push_back(variable); }
+    void AddVariable(VarPos* variable) { mPositions.push_back(variable); }
     void AddVariable(VarUv* variable) { mUvs.push_back(variable); }
+    void AddVariable(VarColor* variable) { mColors.push_back(variable); }
     void AddVariable(VarString* variable) { mStrings.push_back(variable); }
+    void AddVariable(VarInt* variable) { mInts.push_back(variable); }
 
 private:
     SimpleVector<VarFloat*> mFloats;    // +0x00

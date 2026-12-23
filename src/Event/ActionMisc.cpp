@@ -27,6 +27,7 @@
 #include "atn/SE.h"
 #include "atn/SoundCore.h"
 #include "atn/SoundManager.h"
+#include "atn/TextAnimation.h"
 
 #include <cwchar>
 
@@ -44,12 +45,9 @@ struct Singleton8087F9F0 {
     int mUnkF4;                  // +0xF4: frames of the next fade
 };
 
-struct TextLog;
-
 extern "C" {
 int fn_80531E84(NewStaffRoll* staffRoll);
 extern EnvSoundSetting* lbl_8087F0A0;
-extern TextLog* lbl_8087F008;
 extern Singleton8087F9F0* lbl_8087F9F0;
 extern atn::Vector2 lbl_807C8AB0[3];
 extern const atn::Vector3 lbl_807C7030;  // zero vector
@@ -62,7 +60,6 @@ int fn_803CE160(int, int, int);
 
 // Messages
 wchar_t* fn_800DC3C8(wchar_t* str, const wchar_t* separators, wchar_t** next);  // wcstok
-void fn_800DBC1C(TextLog* log);
 
 
 // Event::Sequence
@@ -108,7 +105,7 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
         atn::ModelBase* model = actor->fn_8001296C();
         const atn::Matrix3x4* matrix = actor->fn_80012AC4(nodeId);
         atn::crc32("[weapon]");  // the game does not use the result
-        atn::EffectManager::instance_->mUnkB8 = 4;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 4;
         if (effect->GetType() == 2) {
             const atn::EffFile* eff = effect->GetEff();
             atn::eff::nbEffGroup(sequence, (int)action);
@@ -123,7 +120,7 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
             atn::eff::nbEffGroup(sequence, (int)action);
             atn::EffectManager::instance_->PlayEfp(*efp, model, offset, rotation, scale);
         }
-        atn::EffectManager::instance_->mUnkB8 = 0;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
         break;
     }
     case MODE_END:
@@ -144,9 +141,9 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
         }
         if ((action->fn_8000D3A4() > 0 && useSlot == 0) || (useSlot != 0 && param13 == 1)) {
             int param11 = action->GetParamInt(11);
-            atn::EffectManager::instance_->mUnkB8 = 4;
+            atn::EffectManager::instance_->mDirector.mUnk6C = 4;
             atn::EffectManager::instance_->GroupClear(sequence, group, param11 == 0);
-            atn::EffectManager::instance_->mUnkB8 = 0;
+            atn::EffectManager::instance_->mDirector.mUnk6C = 0;
         }
         break;
     }
@@ -1471,7 +1468,7 @@ int ActionDialogText::vfunc1(Action* action, int mode) {
                     number++;
                 }
                 if (Manager::s_Instance->mUnk2390 != 0) {
-                    fn_800DBC1C(lbl_8087F008);
+                    atn::TextAnimation::instance_->fn_800DBC1C();
                 }
             }
         }

@@ -138,9 +138,6 @@ extern const atn::Vector3 lbl_807C6B90;
 // Functions of other files that are not decompiled yet.
 extern "C" {
 int fn_80116E7C(Event::Camera* camera);
-void fn_80239C14(atn::EffectManager* manager);
-void fn_8023A5A8(atn::EffectManager* manager, int a);
-void fn_8023AE34(atn::EffectManager* manager, int a, int b, int c);
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* path, int a, int b, int c);
 void fn_80547A24(NpcManager* manager);
 void fn_80547A88(NpcManager* manager);
@@ -161,8 +158,6 @@ int fn_80214394(int level, int kind);                // number of a weapon
 int fn_802143EC(int level, int kind, int no);        // number of an armor
 int fn_8021446C(int level, int kind);                // number of a second weapon
 void fn_80218268(int mapType, int mapId, int mapSubId);
-void fn_80239798(atn::Task* parent, int a, int b, int c, int d);
-void fn_8023A678(atn::EffectManager* manager, int num);
 EnemyManager* fn_80334B38(atn::Task* parent);
 void fn_803B3C10(GameMessageTable* table, const char* path);
 int fn_803B3CA8(GameMessageTable* table);
@@ -184,7 +179,6 @@ const char* fn_800EFE3C(int id);
 void fn_800F0D14(BattleResult* result, int a);
 const PlayerSkillParam* fn_80219074(const CharaTask* chara);  // for the level of the character
 void fn_802328DC(int a);
-void fn_8023A60C(atn::EffectManager* manager, int group);
 void fn_803CDAE4(GameSoundControl* control);
 void fn_803CDB68(GameSoundControl* control);
 void fn_803CDC48(GameSoundControl* control);
@@ -500,8 +494,8 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
         SetConfig::instance_->fn_8057EF44();
     }
     fn_80212790();
-    fn_80239798(parent, 0x240, 0x480, 8, 0x180);
-    fn_8023A678(atn::EffectManager::instance_, option.mMapType == 1 ? 0x80 : 0x120);
+    atn::EffectManager::SetTask(parent, 0x240, 0x480, 8, 0x180);
+    atn::EffectManager::instance_->fn_8023A678(option.mMapType == 1 ? 0x80 : 0x120);
     atn::EffectManager::instance_->mUnkF0 = 1;
     if (option.mMapType != 3 && option.mMapType != 4) {
         mGamePauseTask = GamePauseTask::SetTask(parent, this, mCamera);
@@ -1104,7 +1098,7 @@ void GameTask::LoopExecute() {
             if (mNextSceneInfo.mMapType != mNextSceneInfo.mUnk18) {
                 atn::Font::instance_->fn_8006D0C8(mNextSceneInfo.mMapType == 1);
             }
-            fn_8023A5A8(atn::EffectManager::instance_, 1);
+            atn::EffectManager::instance_->fn_8023A5A8(1);
             atn::EffectManager::instance_->SetTaskPause(1);
             PlayerManager::instance_->SetTaskPause(1);
             EnemyManager::instance_->SetTaskPause(1);
@@ -1190,7 +1184,7 @@ void GameTask::LoopExecute() {
             if (mNextSceneInfo.mSaveData != 0) {
                 mNextSceneInfo.mSaveData->fn_803BE590();
             }
-            fn_8023A678(atn::EffectManager::instance_, mNextSceneInfo.mMapType == 1 ? 0x80 : 0x120);
+            atn::EffectManager::instance_->fn_8023A678(mNextSceneInfo.mMapType == 1 ? 0x80 : 0x120);
             if (fn_8036562C(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId, mSceneNo) &&
                 (mNextSceneInfo.mSaveData != 0 ||
                  !fn_8036562C(mNextSceneInfo.mUnk18, mNextSceneInfo.mUnk1C, mNextSceneInfo.mUnk20, mSceneNo))) {
@@ -1689,8 +1683,8 @@ void GameTask::LoopExecute() {
                     SetTaskPause(0);
                     for (int i = num; i > 0; i--) {
                         fn_800D2494(this);
-                        fn_8023AE34(atn::EffectManager::instance_, 0, 0, -1);
-                        fn_80239C14(atn::EffectManager::instance_);
+                        atn::EffectManager::instance_->UpdateEfpInfo(0, 0, -1);
+                        atn::EffectManager::instance_->UpdateEff();
                     }
                     mFlags &= ~0x10;
                     SetTaskPause(pause);
@@ -3864,10 +3858,10 @@ void GameTask::fn_803729B4(CharaTask* chara) {
     fn_8059C330(SkillEffectManager::GetInstance(), 0);
     atn::EffectManager::GetInstance()->SetTaskPause(1);
     atn::EffectManager::GetInstance()->fn_80373084(1);
-    fn_8023A60C(atn::EffectManager::GetInstance(), 0);
-    fn_8023A60C(atn::EffectManager::GetInstance(), 2);
-    fn_8023A60C(atn::EffectManager::GetInstance(), 3);
-    fn_8023A60C(atn::EffectManager::GetInstance(), 5);
+    atn::EffectManager::GetInstance()->fn_8023A60C(0);
+    atn::EffectManager::GetInstance()->fn_8023A60C(2);
+    atn::EffectManager::GetInstance()->fn_8023A60C(3);
+    atn::EffectManager::GetInstance()->fn_8023A60C(5);
 
     const gs::WarpPoint* point = mUnk10D8->FindPoint(99991);
     atn::Vector3 position(point != 0 ? point->mPosition : chara->GetPosition());
@@ -4044,10 +4038,10 @@ void GameTask::fn_803731E8() {
     }
     atn::EffectManager::instance_->SetTaskPause(1);
     atn::EffectManager::instance_->fn_80373084(1);
-    fn_8023A60C(atn::EffectManager::instance_, 0);
-    fn_8023A60C(atn::EffectManager::instance_, 2);
-    fn_8023A60C(atn::EffectManager::instance_, 3);
-    fn_8023A60C(atn::EffectManager::instance_, 5);
+    atn::EffectManager::instance_->fn_8023A60C(0);
+    atn::EffectManager::instance_->fn_8023A60C(2);
+    atn::EffectManager::instance_->fn_8023A60C(3);
+    atn::EffectManager::instance_->fn_8023A60C(5);
     mReplayBuffer->fn_80570258(-mUnk5598);
     mReplayBuffer->fn_8056D8CC(mUnk559C - mUnk5598, 1, 0);
     mUnkD18.fn_803792F0();
@@ -4236,7 +4230,7 @@ void GameTask::fn_80373FC4() {
         ui->mReplay[i]->SetTimer(0.0f);
     }
     atn::EffectManager::instance_->SetTaskPause(1);
-    fn_8023A60C(atn::EffectManager::instance_, 5);
+    atn::EffectManager::instance_->fn_8023A60C(5);
     lbl_8087F580->fn_804A2F98();
     atn::SoundManager::instance_->fn_800CFA28(1, 1, 2, 10);
     if (GameBgm::instance_ != 0) {

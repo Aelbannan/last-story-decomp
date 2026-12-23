@@ -1,0 +1,402 @@
+// Reads the files of 2D layouts (.d2a). The name of the file is descriptive.
+#include "atn/D2A_Data.h"
+#include "atn/D2A_Frame.h"
+#include "atn/D2A_Line.h"
+#include "atn/D2A_Manager.h"
+#include "atn/D2A_Message.h"
+#include "atn/D2A_Reference.h"
+#include "atn/D2A_Texture.h"
+#include "atn/D2A_Window.h"
+#include "atn/ParseFormula.h"
+#include "std/basic_string.h"
+#include "std/ios_base/Init.h"
+#include "std/vector.h"
+
+#include <string.h>
+
+namespace atn {
+
+namespace {
+
+// Kinds of parts, first argument of D2A_Data::fn_801EF36C.
+enum PartType {
+    PART_TEXTURE = 0,
+    PART_MESSAGE = 1,
+    PART_FRAME = 2,
+    PART_WINDOW = 3,
+    PART_LINE = 4,
+    PART_REFERENCE = 5,
+};
+
+// The names of the reader classes and functions are descriptive.
+struct LoadContext {
+    LoadContext() : mVersion(0) {}
+
+    D2A_Data* mData;                  // +0x00
+    D2A_Manager::TextTable* mTexts;   // +0x04
+    int mVersion;                     // +0x08
+    int mLoadTexture;                 // +0x0C: second argument of D2A_Texture::fn_801FD5A0
+};
+
+class LoadReader {
+public:
+    LoadReader(const char* file, unsigned int size) : mFile(file), mSize(size), mPosition(0) {}
+
+    template <typename T>
+    void Read(T& value) {
+        memcpy(&value, mFile + mPosition, sizeof(T));
+        mPosition += sizeof(T);
+    }
+    template <typename T>
+    void ReadBytes(T* buffer, int size) {
+        if (size > 0) {
+            memcpy(buffer, mFile + mPosition, size);
+            mPosition += size;
+        }
+    }
+    void Read(wchar_t* buffer, int num) {
+        memcpy(buffer, mFile + mPosition, num * sizeof(wchar_t));
+        mPosition += num * sizeof(wchar_t);
+    }
+    void Skip(int size) { mPosition += size; }
+    LoadContext* GetContext() const { return mContext; }
+
+    const char* mFile;       // +0x00
+    unsigned int mSize;      // +0x04
+    int mPosition;           // +0x08
+    LoadContext* mContext;   // +0x0C
+};
+
+inline SimpleArray<d2a::KeyFloat>& GetKeys(D2A_Data* data, const d2a::KeyFloatList& list) {
+    return data->mKeyFloats;
+}
+inline SimpleArray<d2a::KeyInt>& GetKeys(D2A_Data* data, const d2a::KeyIntList& list) {
+    return data->mKeyInts;
+}
+inline SimpleArray<d2a::KeyWstr>& GetKeys(D2A_Data* data, const d2a::KeyWstrList& list) {
+    return data->mKeyStrings;
+}
+
+template <typename T, typename Key, typename List, int N, int LIST>
+inline void ReadVar(LoadReader& reader, d2a::VarBase<T, Key, List, N, LIST>& variable) {
+    D2A_Data* data = reader.GetContext()->mData;
+    unsigned int crc = 0;
+    reader.Read(crc);
+    variable.mCrc = crc;
+    for (unsigned int i = 0; i < N; i++) {
+        int size = 0;
+        int index = 0;
+        reader.Read(size);
+        reader.Read(index);
+        if (index >= 0 && GetKeys(data, variable.mKeys[i]).size() != 0) {
+            variable.mKeys[i].SetKeys(&GetKeys(data, variable.mKeys[i])[index], size);
+        }
+    }
+}
+
+inline void ReadFormula(LoadReader& reader, D2A_Data* data, int& offset, D2AFormula& formula) {
+    reader.Read(offset);
+    if (offset >= 0 && data->mFormulas.size() != 0) {
+        formula.mCode = &data->mFormulas[offset];
+    }
+}
+
+inline void ReadString(LoadReader& reader, std::string& text) {
+    char buffer[256];
+    int size;
+    reader.Read(size);
+    reader.ReadBytes(buffer, size);
+    buffer[size] = '\0';
+    text = buffer;
+}
+
+inline void ReadString(LoadReader& reader, std::wstring& text) {
+    wchar_t buffer[256];
+    int size;
+    reader.Read(size);
+    reader.Read(buffer, size);
+    buffer[size] = L'\0';
+    text = buffer;
+}
+
+// 0x80200ED0
+template <typename Reader>
+void Read(Reader& reader, const char* name, D2A_Common& part) {
+    D2A_Data* data = reader.GetContext()->mData;
+    unsigned int crc = 0;
+    unsigned short number = 0;
+    reader.Read(crc);
+    reader.Read(number);
+    part.mField04 = crc;
+    reader.Read(part.mField10);
+    reader.Read(part.mField14);
+    reader.Read(part.mField18);
+    ReadVar(reader, part.mPos);
+    ReadVar(reader, part.mColor);
+    ReadVar(reader, part.mRotate);
+    ReadVar(reader, part.mBlend);
+    reader.Read(part.mCenterX);
+    reader.Read(part.mCenterY);
+    reader.Read(part.mMode0E);
+    ReadVar(reader, part.mShadowColor);
+    ReadVar(reader, part.mShadowLength);
+    int offset = 0;
+    ReadFormula(reader, data, offset, part.mPosFormulas[0]);
+    ReadFormula(reader, data, offset, part.mPosFormulas[1]);
+    ReadFormula(reader, data, offset, part.mPosFormulas[2]);
+    ReadFormula(reader, data, offset, part.mPosFormulas[3]);
+    ReadFormula(reader, data, offset, part.mPosFormulas[4]);
+    ReadFormula(reader, data, offset, part.mColorFormulas[0]);
+    ReadFormula(reader, data, offset, part.mColorFormulas[1]);
+    ReadFormula(reader, data, offset, part.mColorFormulas[2]);
+    ReadFormula(reader, data, offset, part.mColorFormulas[3]);
+    ReadFormula(reader, data, offset, part.mRotateFormula);
+}
+
+// 0x80201794
+template <typename Reader>
+void Read(Reader& reader, const char* name, D2A_Texture& texture) {
+    D2A_Data* data = reader.GetContext()->mData;
+    Read(reader, "Common", (D2A_Common&)texture);
+    std::string file;
+    std::string mask;
+    ReadString(reader, file);
+    ReadString(reader, mask);
+    ReadVar(reader, texture.mUv);
+    ReadVar(reader, texture.mMaskUv);
+    int offset = 0;
+    ReadFormula(reader, data, offset, texture.mUvFormulas[0]);
+    ReadFormula(reader, data, offset, texture.mUvFormulas[1]);
+    ReadFormula(reader, data, offset, texture.mUvFormulas[2]);
+    ReadFormula(reader, data, offset, texture.mUvFormulas[3]);
+    ReadFormula(reader, data, offset, texture.mMaskUvFormulas[0]);
+    ReadFormula(reader, data, offset, texture.mMaskUvFormulas[1]);
+    ReadFormula(reader, data, offset, texture.mMaskUvFormulas[2]);
+    ReadFormula(reader, data, offset, texture.mMaskUvFormulas[3]);
+    texture.fn_801FD5A0(file.c_str(), reader.GetContext()->mLoadTexture);
+    if ((texture.mField10 & 8) == 8) {
+        texture.fn_801FDA20(mask.c_str(), reader.GetContext()->mLoadTexture);
+    }
+}
+
+template <typename Reader>
+void Read(Reader& reader, const char* name, D2A_Message& message) {
+    Read(reader, "Common", (D2A_Common&)message);
+    reader.Read(message.mField12C);
+    reader.Read(message.mField12E);
+    ReadVar(reader, message.mText);
+}
+
+template <typename Reader>
+void Read(Reader& reader, const char* name, D2A_Frame& frame) {
+    Read(reader, "Common", (D2A_Common&)frame);
+}
+
+template <typename Reader>
+void Read(Reader& reader, const char* name, D2A_Line& line) {
+    Read(reader, "Common", (D2A_Common&)line);
+}
+
+template <typename Reader>
+void Read(Reader& reader, const char* name, D2A_Window& window) {
+    Read(reader, "Common", (D2A_Common&)window);
+    reader.Read(window.mResource);
+    reader.Read(window.mField130);
+    reader.Read(window.mField134);
+    reader.Read(window.mField138);
+    reader.Read(window.mField13C);
+}
+
+template <typename Reader>
+void Read(Reader& reader, const char* name, D2A_Reference& reference) {
+    Read(reader, "Common", (D2A_Common&)reference);
+    int partNum = 0;
+    reader.Read(partNum);
+    reference.mParts.Create(partNum, MEMORY_TAG_8);
+    for (unsigned int i = 0; i < reference.mParts.size(); i++) {
+        unsigned short number = 0;
+        reader.Read(number);
+        reference.mParts[i] = (D2A_Common*)number;
+    }
+}
+
+}  // namespace
+
+int fn_801FFA04(const char* file, unsigned int size, D2A_Data* data, D2A_Manager::TextTable* texts, int loadTexture) {
+    LoadReader reader(file, size);
+    LoadContext context;
+    context.mData = data;
+    context.mTexts = texts;
+    context.mLoadTexture = loadTexture;
+    reader.mContext = &context;
+    reader.Read(context.mVersion);
+
+    int textureNum = 0;
+    int messageNum = 0;
+    int frameNum = 0;
+    int lineNum = 0;
+    int referenceNum = 0;
+    int windowNum = 0;
+    reader.Read(textureNum);
+    reader.Read(messageNum);
+    reader.Read(frameNum);
+    reader.Read(lineNum);
+    reader.Read(referenceNum);
+    if (context.mVersion >= 0x514) {
+        reader.Read(windowNum);
+    }
+    data->fn_801EF15C(textureNum, messageNum, frameNum, lineNum, referenceNum, windowNum);
+
+    if (context.mVersion >= 0x578) {
+        float value = 0.0f;
+        reader.Read(value);
+        data->mField60 = value;
+        reader.Read(value);
+        data->mField64 = value;
+    }
+
+    int formulaSize = 0;
+    int keyIntNum = 0;
+    int keyFloatNum = 0;
+    int keyStringNum = 0;
+    int animNum = 0;
+    int nameNum = 0;
+    reader.Read(formulaSize);
+    data->mFormulas.Create(formulaSize, MEMORY_TAG_8);
+    reader.Read(keyIntNum);
+    data->mKeyInts.Create(keyIntNum, MEMORY_TAG_8);
+    reader.Read(keyFloatNum);
+    data->mKeyFloats.Create(keyFloatNum, MEMORY_TAG_8);
+    reader.Read(keyStringNum);
+    data->mKeyStrings.Create(keyStringNum, MEMORY_TAG_8);
+    reader.Read(animNum);
+    data->mAnims.Create(animNum, MEMORY_TAG_8);
+
+    d2a::VarCounts counts;
+    reader.Read(counts.mFloats);
+    reader.Read(counts.mPositions);
+    reader.Read(counts.mUvs);
+    reader.Read(counts.mColors);
+    reader.Read(counts.mStrings);
+    reader.Read(counts.mInts);
+    data->mVars.fn_801FE090(&counts);
+    reader.Read(nameNum);
+
+    reader.ReadBytes(data->mFormulas.GetData(), formulaSize);
+
+    int num = data->mKeyInts.size();
+    d2a::KeyInt* keyInt = data->mKeyInts.GetData();
+    for (int i = 0; i < num; i++) {
+        reader.Read(keyInt->mFrame);
+        reader.Read(keyInt->mValue);
+        keyInt++;
+    }
+    num = data->mKeyFloats.size();
+    d2a::KeyFloat* keyFloat = data->mKeyFloats.GetData();
+    for (int i = 0; i < num; i++) {
+        reader.Read(keyFloat->mFrame);
+        reader.Read(keyFloat->mValue);
+        keyFloat++;
+    }
+    num = data->mKeyStrings.size();
+    d2a::KeyWstr* keyString = data->mKeyStrings.GetData();
+    for (int i = 0; i < num; i++) {
+        reader.Read(keyString->mFrame);
+        ReadString(reader, keyString->mValue);
+        keyString++;
+    }
+
+    // The names are not needed.
+    int nameSize = 0;
+    reader.Read(nameSize);
+    reader.Skip(nameSize);
+    reader.Skip(nameNum * 8);
+
+    num = data->mAnims.size();
+    d2a::VarFloat* anim = data->mAnims.GetData();
+    for (int i = 0; i < num; i++) {
+        ReadVar(reader, *anim);
+        anim++;
+    }
+
+    std::vector<float*> variables;
+    variables.resize(data->mAnims.size());
+    for (unsigned int i = 0; i < data->mAnims.size(); i++) {
+        variables[i] = &data->mAnims[i].mValues[0];
+    }
+    ParseFormula::Link(&data->mFormulas, variables);
+
+    int partNum = textureNum + messageNum + frameNum + lineNum + referenceNum + windowNum;
+    for (int i = 0; i < partNum; i++) {
+        unsigned short type = 0;
+        unsigned short index = 0;
+        reader.Read(type);
+        reader.Read(index);
+        switch (type) {
+        case PART_TEXTURE:
+            Read(reader, "Texture", *(D2A_Texture*)data->fn_801EF36C(type, index));
+            break;
+        case PART_MESSAGE:
+            Read(reader, "Message", *(D2A_Message*)data->fn_801EF36C(type, index));
+            break;
+        case PART_FRAME:
+            Read(reader, "Frame", *(D2A_Frame*)data->fn_801EF36C(type, index));
+            break;
+        case PART_LINE:
+            Read(reader, "Line", *(D2A_Line*)data->fn_801EF36C(type, index));
+            break;
+        case PART_WINDOW:
+            Read(reader, "Window", *(D2A_Window*)data->fn_801EF36C(type, index));
+            break;
+        case PART_REFERENCE:
+            Read(reader, "Reference", *(D2A_Reference*)data->fn_801EF36C(type, index));
+            break;
+        }
+    }
+
+    for (unsigned int i = 0; i < data->mAnims.size(); i++) {
+        data->mVars.AddVariable(&data->mAnims[i]);
+    }
+
+    for (unsigned int i = 0; i < data->mChildren.size(); i++) {
+        D2A_Common* part = data->mChildren[i];
+        if ((PartType)part->mField08 == PART_REFERENCE) {
+            D2A_Reference* reference = (D2A_Reference*)part;
+            for (unsigned int j = 0; j < reference->mParts.size(); j++) {
+                D2A_Common* child = data->fn_801EFA38((unsigned int)reference->mParts[j]);
+                reference->mParts[j] = child;
+                child->SetParent(reference);
+            }
+        }
+    }
+
+    if (texts != 0) {
+        // A text of 0xFFFF and a number is replaced by one of the table.
+        for (unsigned int i = 0; i < data->mChildren.size(); i++) {
+            D2A_Common* part = data->mChildren[i];
+            if ((PartType)part->mField08 == PART_MESSAGE) {
+                D2A_Message* message = (D2A_Message*)part;
+                for (int j = 0; j < message->mText.mKeys[0].GetSize(); j++) {
+                    if (message->mText.mKeys[0].GetKey(j).mValue.size() == 0) {
+                        continue;
+                    }
+                    std::wstring& text = message->mText.mKeys[0].GetKey(j).mValue;
+                    if (text[0] == 0xFFFF) {
+                        unsigned int id;
+                        if (context.mVersion >= 0x581) {
+                            id = text[1] << 20;
+                            id += (text[2] & 0xFFF) << 8;
+                            id += text[3] & 0xFF;
+                        } else {
+                            id = text[1];
+                        }
+                        texts->fn_801F3E20(text, id);
+                    }
+                }
+            }
+        }
+    }
+    return 1;
+}
+
+}  // namespace atn

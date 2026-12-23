@@ -1031,9 +1031,9 @@ void EnemyTasha::fn_8035ACF0(int actionMode) {
     }
     case 14:
         atn::eff::nbEffGroup(this, 5);
-        atn::EffectManager::instance_->mUnkB8 = 2;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 2;
         atn::EffectManager::instance_->PlayEfp(mUnk1640, &mModel, 1.0f);
-        atn::EffectManager::instance_->mUnkB8 = 0;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
         break;
     case 17:
         atn::eff::nbEffGroup(this, 0);

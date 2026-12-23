@@ -173,13 +173,13 @@ float ParseFormula::Calculate(const unsigned char* code) {
     return stack[0];
 }
 
-void ParseFormula::Link(ParseFormulaBlock* block, const std::vector<float*>& variables) {
-    if (block->mSize == 0) {
+void ParseFormula::Link(SimpleArray<unsigned char>* formulas, const std::vector<float*>& variables) {
+    if (formulas->size() == 0) {
         return;
     }
 
-    unsigned char* code = block->mCode;
-    while (code < block->mCode + block->mSize) {
+    unsigned char* code = formulas->GetData();
+    while (code < formulas->GetData() + formulas->size()) {
         while (*code != CODE_END) {
             switch (*code) {
             case CODE_VALUE:

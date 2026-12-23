@@ -24,10 +24,6 @@ extern "C" {
 void fn_80097E80(atn::Model* model, int a);                                                // updates the motions
 int fn_80237784(const atn::EffFile* file, int frame);
 int fn_8023779C(const atn::EffFile* file);                                                 // length, 0 if it is endless
-void fn_80239C14(atn::EffectManager* manager);                                             // moves the effects
-void fn_80239C20(atn::EffectManager* manager);
-void fn_8023B71C(atn::EffectManager* manager, unsigned int a);
-void fn_8023B724(atn::EffectManager* manager, const atn::EffectManagerCallback::Param& param);  // does it again
 }
 
 // Motion values between two recorded frames. The names are descriptive.
@@ -407,11 +403,11 @@ void ReplayBuffer::fn_8056D8CC(int frame, int chara, int effect) {
         for (unsigned int i = 0; i < mEffectList.size(); i++) {
             const EffectEntry* entry = mEffectList[i];
             if (entry->mFrame == time) {
-                fn_8023B724(atn::EffectManager::instance_, entry->mParam);
+                atn::EffectManager::instance_->fn_8023B724(entry->mParam);
             }
         }
         atn::eff::nbEffGroup(0, 0);
-        fn_8023B71C(atn::EffectManager::instance_, 0);
+        atn::EffectManager::instance_->fn_8023B71C(0);
         atn::EffectManager::instance_->mUnkD0 = 0;
         mIsReplayBullet = 1;
         time = mPauseFrame + frame;
@@ -715,21 +711,21 @@ void ReplayBuffer::fn_80570258(int frame) {
     for (unsigned int i = 0; i < mEffectList.size(); i++) {
         const EffectEntry* entry = mEffectList[i];
         if (entry->mFrame < mEffectStart) {
-            fn_8023B724(atn::EffectManager::instance_, entry->mParam);
+            atn::EffectManager::instance_->fn_8023B724(entry->mParam);
         }
     }
     for (int time = mEffectStart; time < end; time++) {
         for (unsigned int i = 0; i < mEffectList.size(); i++) {
             const EffectEntry* entry = mEffectList[i];
             if (entry->mFrame == time) {
-                fn_8023B724(atn::EffectManager::instance_, entry->mParam);
+                atn::EffectManager::instance_->fn_8023B724(entry->mParam);
             }
         }
-        fn_80239C14(atn::EffectManager::instance_);
-        fn_80239C20(atn::EffectManager::instance_);
+        atn::EffectManager::instance_->UpdateEff();
+        atn::EffectManager::instance_->fn_80239C20();
     }
     atn::eff::nbEffGroup(0, 0);
-    fn_8023B71C(atn::EffectManager::instance_, 0);
+    atn::EffectManager::instance_->fn_8023B71C(0);
     atn::EffectManager::instance_->mUnkD0 = 0;
     mIsReplayBullet = 1;
     for (int time = mBulletStart; time < end; time++) {
@@ -773,14 +769,14 @@ void ReplayBuffer::fn_805704B0() {
         for (unsigned int i = 0; i < mEffectList.size(); i++) {
             const EffectEntry* entry = mEffectList[i];
             if (entry->mFrame == time) {
-                fn_8023B724(atn::EffectManager::instance_, entry->mParam);
+                atn::EffectManager::instance_->fn_8023B724(entry->mParam);
             }
         }
-        fn_80239C14(atn::EffectManager::instance_);
-        fn_80239C20(atn::EffectManager::instance_);
+        atn::EffectManager::instance_->UpdateEff();
+        atn::EffectManager::instance_->fn_80239C20();
     }
     atn::eff::nbEffGroup(0, 0);
-    fn_8023B71C(atn::EffectManager::instance_, 0);
+    atn::EffectManager::instance_->fn_8023B71C(0);
     atn::EffectManager::instance_->mUnkD0 = 0;
     mIsReplayBullet = 1;
     for (int time = mPauseFrame + 1; time < end; time++) {

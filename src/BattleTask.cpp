@@ -1895,10 +1895,10 @@ void BattleTask::fn_800FB1BC(CharaTask* attacker, const db::Skill* skill, const 
         sphere.mCenter = position;
         sphere.mRadius = 10.0f;
         atn::Color color = MapManager::instance_->fn_80491D50(sphere);
-        atn::EffectManager::instance_->mUnkC4 = 1;
+        atn::EffectManager::instance_->mDirector.mUnk78 = 1;
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(*efp, position, lbl_807C7030, scale, color);
-        atn::EffectManager::instance_->mUnkC4 = 0;
+        atn::EffectManager::instance_->mDirector.mUnk78 = 0;
     }
     const char* se = fn_800EFE3C(skill->mUnkB0);
     if (se != 0) {
@@ -3239,11 +3239,11 @@ void BattleTask::fn_80101434(const atn::Vector3& position, const atn::Vector3& r
     bool isSmall = size <= 2u;
     atn::eff::nbEffGroup(this, 0);
     if (isSmall) {
-        atn::EffectManager::instance_->mUnkC4 = 1;
+        atn::EffectManager::instance_->mDirector.mUnk78 = 1;
     }
     atn::EffectManager::instance_->PlayEx(&mUnk363F0[type - 1][size], -1, 0, 0, &position, &rotation, 1.0f, 0, 0, -1, 1);
     if (isSmall) {
-        atn::EffectManager::instance_->mUnkC4 = 0;
+        atn::EffectManager::instance_->mDirector.mUnk78 = 0;
     }
 }
 
@@ -4261,10 +4261,10 @@ void BattleTask::fn_80105B4C(const CharaTask* chara, const atn::ModelBase* model
 
 // 0x80105BD8
 void BattleTask::fn_80105BD8(const atn::ModelBase* model) {
-    atn::EffectManager::instance_->mUnkC4 = 1;
+    atn::EffectManager::instance_->mDirector.mUnk78 = 1;
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk364EC, model, 1.0f);
-    atn::EffectManager::instance_->mUnkC4 = 0;
+    atn::EffectManager::instance_->mDirector.mUnk78 = 0;
 }
 
 // 0x80105C9C
@@ -4320,14 +4320,14 @@ void BattleTask::fn_8010608C(const CharaTask* chara, const atn::ModelBase* model
 // 0x801061BC
 void BattleTask::fn_801061BC(const CharaTask* chara, const atn::ModelBase* model, int a) {
     atn::eff::nbEffGroup(chara, 30);
-    atn::EffectManager::instance_->mUnkC4 = 1;
+    atn::EffectManager::instance_->mDirector.mUnk78 = 1;
     if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == 2) {
         atn::EffectManager::instance_->PlayEfp(mUnk38B90[a], model, 0, lbl_807C7030, lbl_807C7030, 1.0f,
                                                atn::Color(1.0f, 0.0f, 0.0f, 1.0f), -1, -1, 1);
     } else {
         atn::EffectManager::instance_->PlayEfp(mUnk38B6C[a], model, 1.0f);
     }
-    atn::EffectManager::instance_->mUnkC4 = 0;
+    atn::EffectManager::instance_->mDirector.mUnk78 = 0;
     if (a >= 1) {
         atn::SE::Play(SE_NAME[24], 1.0f, 0, -1);
         atn::SoundHandle sound = atn::SE::Play(SE_NAME[25], 0.75f, 0, -1);
@@ -4607,17 +4607,17 @@ void BattleTask::fn_80107BD8(const atn::ModelBase* model) {
 
 // 0x80107BE8
 void BattleTask::fn_80107BE8(const CharaTask* chara, const atn::ModelBase* model) {
-    atn::EffectManager::instance_->mUnkB8 = 2;
+    atn::EffectManager::instance_->mDirector.mUnk6C = 2;
     atn::eff::nbEffGroup(chara, 27);
     atn::EffectManager::instance_->PlayEfp(mUnk38C14, model, 1.0f);
-    atn::EffectManager::instance_->mUnkB8 = 0;
+    atn::EffectManager::instance_->mDirector.mUnk6C = 0;
 }
 
 // 0x80107CA8
 void BattleTask::fn_80107CA8(const CharaTask* chara, unsigned int arg2) {
-    atn::EffectManager::instance_->mUnkB8 = 2;
+    atn::EffectManager::instance_->mDirector.mUnk6C = 2;
     atn::EffectManager::instance_->GroupClear(chara, 27, arg2);
-    atn::EffectManager::instance_->mUnkB8 = 0;
+    atn::EffectManager::instance_->mDirector.mUnk6C = 0;
 }
 
 // 0x80107CEC

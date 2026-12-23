@@ -353,15 +353,15 @@ void Em209SmallGolem::PlayModelEfp() {
     if (!mUnk12A5_04) {
         if (mUnk121C) {
             atn::eff::nbEffGroup(mUnk121C.get(), 0);
-            atn::EffectManager::instance_->mUnkB8 = 2;
+            atn::EffectManager::instance_->mDirector.mUnk6C = 2;
             atn::EffectManager::instance_->PlayEfp(*mUnk121C, &mModel, 1.0f);
-            atn::EffectManager::instance_->mUnkB8 = 0;
+            atn::EffectManager::instance_->mDirector.mUnk6C = 0;
         }
         if (mUnk648 != 0) {
             atn::eff::nbEffGroup(&mUnk1534, 0);
-            atn::EffectManager::instance_->mUnkB8 = 2;
+            atn::EffectManager::instance_->mDirector.mUnk6C = 2;
             atn::EffectManager::instance_->PlayEfp(mUnk1534, &mUnk648->mModel, 1.0f);
-            atn::EffectManager::instance_->mUnkB8 = 0;
+            atn::EffectManager::instance_->mDirector.mUnk6C = 0;
         }
         mUnk12A5_04 = 1;
     }
@@ -503,9 +503,9 @@ void Em209SmallGolem::vfunc57() {
             if (mUnk1434 == 30) {
                 fn_800EB7A0();
             } else if (mUnk1434 == 15) {
-                atn::EffectManager::instance_->mUnkC4 = 1;
+                atn::EffectManager::instance_->mDirector.mUnk78 = 1;
                 atn::EffectManager::instance_->PlayEfp(mUnk1528, &mModel, 1.0f);
-                atn::EffectManager::instance_->mUnkC4 = 0;
+                atn::EffectManager::instance_->mDirector.mUnk78 = 0;
                 StopModelEfp(1);
             }
             mUnk1434--;

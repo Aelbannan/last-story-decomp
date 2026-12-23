@@ -3,7 +3,57 @@
 #include "atn/MatrixUtil.h"
 #include "atn/ParseFormula.h"
 
+#include <stdio.h>
+
 namespace atn {
+
+D2A_Common::D2A_Common(D2A_Data* data, int index)
+    : mField04(0), mField0A(index), mField0C(0), mMode0E(0), mField10(0), mCenterX(0.0f), mCenterY(0.0f), mData(data),
+      mParent(0) {
+    char name[32];
+    mField14 = 0.0f;
+    mField18 = 60.0f;
+
+    sprintf(name, "pos%04d\0", index);
+    mPos.mCrc = crc32(name);
+    mPos.mKeys[0].SetKeyValue(0, 10.0f, 1);
+    mPos.mKeys[1].SetKeyValue(0, 10.0f, 1);
+    mPos.mKeys[2].SetKeyValue(0, 30.0f, 1);
+    mPos.mKeys[3].SetKeyValue(0, 30.0f, 1);
+    mPos.mKeys[4].SetKeyValue(0, 0.0f, 1);
+    mPos.Update(0);
+
+    sprintf(name, "col%04d\0", index);
+    mColor.mCrc = crc32(name);
+    mColor.mKeys[0].SetKeyValue(0, 255.0f, 1);
+    mColor.mKeys[1].SetKeyValue(0, 255.0f, 1);
+    mColor.mKeys[2].SetKeyValue(0, 255.0f, 1);
+    mColor.mKeys[3].SetKeyValue(0, 255.0f, 1);
+    mColor.Update(0);
+
+    sprintf(name, "rot%04d\0", index);
+    mRotate.mCrc = crc32(name);
+    mRotate.mKeys[0].SetKeyValue(0, 0.0f, 1);
+    mRotate.Update(0);
+
+    sprintf(name, "blend%04d\0", index);
+    mBlend.mCrc = crc32(name);
+    mBlend.mKeys[0].SetKeyValue(0, 0, 1);
+    mBlend.Update(0);
+
+    sprintf(name, "sdw_col%04d\0", index);
+    mShadowColor.mCrc = crc32(name);
+    mShadowColor.mKeys[0].SetKeyValue(0, 255.0f, 1);
+    mShadowColor.mKeys[1].SetKeyValue(0, 255.0f, 1);
+    mShadowColor.mKeys[2].SetKeyValue(0, 255.0f, 1);
+    mShadowColor.mKeys[3].SetKeyValue(0, 255.0f, 1);
+    mShadowColor.Update(0);
+
+    sprintf(name, "sdw_ofs%04d\0", index);
+    mShadowLength.mCrc = crc32(name);
+    mShadowLength.mKeys[0].SetKeyValue(0, 1.0f, 1);
+    mShadowLength.Update(0);
+}
 
 D2A_Common::~D2A_Common() {
     if (mData != 0) {
@@ -16,24 +66,26 @@ D2A_Common::~D2A_Common() {
     }
 }
 
+void D2A_Common::fn_801EC784() {
+    if (mData == 0) {
+        return;
+    }
+    mData->mVars.AddVariable(&mPos);
+    mData->mVars.AddVariable(&mColor);
+    mData->mVars.AddVariable(&mRotate);
+    mData->mVars.AddVariable(&mBlend);
+    mData->mVars.AddVariable(&mShadowColor);
+    mData->mVars.AddVariable(&mShadowLength);
+}
+
+void D2A_Common::Slot3() {
+}
+
 void D2A_Common::SetParent(D2A_Common* parent) {
     mParent = parent;
     if (mParent != 0) {
         mField0C = mParent->mField0A;
     }
-}
-
-int D2A_Common::CheckRange() const {
-    if (mData != 0) {
-        float value = mData->mFrame;
-        if (mField14 <= value && value <= mField18) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-void D2A_Common::Noop() {
 }
 
 void D2A_Common::fn_801ED928(D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* outTransform) {
@@ -73,9 +125,8 @@ void D2A_Common::fn_801ED928(D2ARect* rect, Color* color, D2AParam* param, D2AOu
         color->a = color->a * parentColor.a;
 
         Vector3 pos(rect->mField00, rect->mField04, 0.0f);
-        Matrix3x4 matrix;
-        PSMTXRotRad(matrix.m, 'z', 0.01745329238474369f * parentParam.mField00);
-        PSMTXMultVec(matrix.m, (const Vec*)&pos, (Vec*)&pos);
+        Matrix3x4 matrix = RotMatrix('z', math::DegreeToRadian(parentParam.mField00));
+        pos.fn_80011410(matrix);
         rect->mField00 = pos.x;
         rect->mField04 = pos.y;
         rect->mField00 = rect->mField00 + parentRect.mField00;
@@ -111,23 +162,34 @@ void D2A_Common::fn_801ED928(D2ARect* rect, Color* color, D2AParam* param, D2AOu
     if (mParent != 0) rect->mField10 = rect->mField10 + parentRect.mField10;
 }
 
-void D2A_Common::Slot1() {
-}
-
-void D2A_Common::Slot2() {
-}
-
-void D2A_Common::Slot3() {
-}
-
 void D2A_Common::Draw() {
+}
+
+int D2A_Common::CheckRange() const {
+    if (mData != 0) {
+        float value = mData->mFrame;
+        if (mField14 <= value && value <= mField18) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void D2A_Common::Noop() {
+}
+
+void D2A_Common::Slot6() {
 }
 
 int D2A_Common::Slot5() {
     return 0;
 }
 
-void D2A_Common::Slot6() {
+void D2A_Common::Slot2() {
+}
+
+void D2A_Common::Slot1() {
+    fn_801EC784();
 }
 
 } // namespace atn

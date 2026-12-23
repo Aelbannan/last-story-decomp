@@ -141,7 +141,6 @@ void fn_800C3124(const char* name);  // and releases them
 
 void fn_804B4C50(atn::Task* parent);  // creates lbl_8087F5A8
 void fn_804AC430(atn::Task* parent);  // creates lbl_8087F588
-void fn_80239798(atn::Task* parent, int, int, int, int);
 int fn_800C310C(const char* name);  // is it loading
 
 int fn_80624D40();                                         // is the parental control on
@@ -824,7 +823,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     mCamera.mPosition = atn::Vector3(0.0f, -99500.0f, 0.0f);
     mCamera.mTarget = atn::Vector3(0.0f, -99500.0f, 10.0f);
     mCamera.mAngleOfView = 1.0471976f;
-    fn_80239798(this, 576, 1152, 8, 384);
+    atn::EffectManager::SetTask(this, 576, 1152, 8, 384);
     atn::EffectManager::instance_->GroupClear(this, 0, 0);
     mUnk9968.LoadRequest("be010_008.efp");
     for (int i = 0; i < PENDING_MAX; i++) {
@@ -2159,7 +2158,7 @@ void Manager2::LoopExecute() {
         break;
     case 34:
         if (atn::EffectManager::GetInstance() == 0 && !mUnk9968.IsLoading()) {
-            fn_80239798(this, 576, 1152, 8, 384);
+            atn::EffectManager::SetTask(this, 576, 1152, 8, 384);
             atn::EffectManager::GetInstance()->fn_800F7FA8(this, 0);
             atn::EffectManager::GetInstance()->PlayEfp(mUnk9968, 0, 1);
             int nextState;
@@ -8165,7 +8164,7 @@ void Manager2::fn_804FB678() {
     mCamera.SetTarget(atn::Vector3(0.0f, -99500.0f, 10.0f));
     mCamera.SetAngleOfView(1.0471976f);
     if (atn::EffectManager::GetInstance() == 0) {
-        fn_80239798(this, 576, 1152, 8, 384);
+        atn::EffectManager::SetTask(this, 576, 1152, 8, 384);
     }
     atn::EffectManager::GetInstance()->GroupClear(this, 0, 1);
     atn::eff::nbEffGroup(this, 0);

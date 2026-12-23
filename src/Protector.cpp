@@ -503,10 +503,10 @@ void Protector::fn_805660E0() {
         no = Inventory::instance_->mStatus[type].mUnk231 - 1;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->fn_803754C4()) {
-        atn::EffectManager::instance_->mUnkBC = 1;
-        atn::EffectManager::instance_->mUnkB8 = 6;
+        atn::EffectManager::instance_->mDirector.mUnk70 = 1;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 6;
     } else {
-        atn::EffectManager::instance_->mUnkB8 = 2;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 2;
     }
     mEffect = 1;
     atn::EffectManager::instance_->GroupClear(this, 0, 1);
@@ -516,10 +516,10 @@ void Protector::fn_805660E0() {
                                                lbl_807C7030, 1.0f);
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->fn_803754C4()) {
-        atn::EffectManager::instance_->mUnkB8 = 0;
-        atn::EffectManager::instance_->mUnkBC = 0;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+        atn::EffectManager::instance_->mDirector.mUnk70 = 0;
     } else {
-        atn::EffectManager::instance_->mUnkB8 = 0;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
     }
 }
 

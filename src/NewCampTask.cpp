@@ -87,7 +87,6 @@ void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b
 void fn_8036E624(GameTask* game);
 // Starts the fade of the screen.
 void fn_8037529C(GameTask* game, unsigned int colorStart, unsigned int colorEnd, int start, int hold, int duration);
-void fn_8023A664(atn::EffectManager* manager, int layer);
 void fn_8004BF64(atn::Camera* camera, float moveSpeed, float rotateSpeed);  // moves it with the pad
 void fn_800A97C4(atn::PostFxManager* manager);
 }
@@ -338,7 +337,7 @@ void NewCampTask::LoopExecute() {
 
 void NewCampTask::Draw() {
     if (atn::EffectManager::instance_ != 0) {
-        fn_8023A664(atn::EffectManager::instance_, 1);
+        atn::EffectManager::instance_->fn_8023A664(1);
     }
 }
 

@@ -16,7 +16,7 @@ public:
     int IsLoading();                     // 0x802376D0
     void Destroy();                      // 0x8023772C
 
-    int mField00;      // +0x00, set from the loaded data once loading is done
+    EffectSub* mField00;  // +0x00, set from the loaded data once loading is done
     LH_Effect mHandle; // +0x04
 };
 

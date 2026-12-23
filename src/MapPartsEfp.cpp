@@ -42,9 +42,9 @@ void MapPartsEfp::LoopExecute() {
             return;
         }
         atn::eff::nbEffGroup(this, 0);
-        atn::EffectManager::instance_->mUnkB8 = 1;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 1;
         atn::EffectManager::instance_->PlayEfp(mEfp, mModel, 1.0f);
-        atn::EffectManager::instance_->mUnkB8 = 0;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
         mPlayed = 1;
         break;
     case 1:

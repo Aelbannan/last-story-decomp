@@ -28,7 +28,6 @@
 #include "db/Database.h"
 
 extern "C" {
-void fn_8023A098(atn::EffectManager* manager, const Bullet* key, int group, unsigned int flags);
 void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
                  const atn::Vector3& position, const atn::Vector3& rotation, float scale,
                  const boost::function<void(SkillEffect*)>& callback);
@@ -486,8 +485,8 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
         mUnk78 = mParam.mSkill->mEffect.mUnk30 - 30.0f * mSpeed;
         type = -1;
         atn::EffectManager::GetInstance()->SetUnkB8(3);
-        fn_8023A098(atn::EffectManager::instance_, this, 0, 2);
-        fn_8023A098(atn::EffectManager::instance_, this, 10, 2);
+        atn::EffectManager::instance_->GroupClrFlag(this, 0, 2);
+        atn::EffectManager::instance_->GroupClrFlag(this, 10, 2);
         atn::EffectManager::GetInstance()->SetUnkB8(0);
     }
     if (mParam.mUnk08 != 0 && (mFlags & 0x80) != 0x80) {

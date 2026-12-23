@@ -2584,9 +2584,9 @@ void GameUI::fn_803D7850(CharaTask* from, CharaTask* to, int index, int a) {
 
 void GameUI::fn_803D8344() {
     if (mUnk15B8 != 0) {
-        atn::EffectManager::GetInstance()->mUnkB8 = 5;
+        atn::EffectManager::GetInstance()->mDirector.mUnk6C = 5;
         atn::EffectManager::GetInstance()->GroupClear(mUnk1554, 0, 0);
-        atn::EffectManager::GetInstance()->mUnkB8 = 0;
+        atn::EffectManager::GetInstance()->mDirector.mUnk6C = 0;
         mUnk15B8 = 0;
     }
 }
@@ -2707,7 +2707,7 @@ void GameUI::fn_803D83A8() {
 
         // Lines from the characters to their targets.
         if (TacView::GetInstance() != 0 && TacView::GetInstance()->GetUnkA70() != 0) {
-            atn::EffectManager::GetInstance()->mUnkB8 = 5;
+            atn::EffectManager::GetInstance()->mDirector.mUnk6C = 5;
             atn::EffectManager::GetInstance()->fn_800F7FA8(mUnk1554, 0);
             int index = 0;
             if (TacView::GetInstance()->mUnk1590 == 1) {
@@ -2739,7 +2739,7 @@ void GameUI::fn_803D83A8() {
                     }
                 }
             }
-            atn::EffectManager::GetInstance()->mUnkB8 = 0;
+            atn::EffectManager::GetInstance()->mDirector.mUnk6C = 0;
             mUnk15B4 = target;
             mUnk15B8 = 1;
         } else {
@@ -2754,7 +2754,7 @@ void GameUI::fn_803D83A8() {
         }
         if (effect != 0) {
             if (mUnk1170 != effect) {
-                atn::EffectManager::GetInstance()->mUnkB8 = 5;
+                atn::EffectManager::GetInstance()->mDirector.mUnk6C = 5;
                 atn::EffectManager::GetInstance()->fn_800F7FA8(&mUnk1158, 0);
                 int index = 0;
                 for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0;
@@ -2786,12 +2786,12 @@ void GameUI::fn_803D83A8() {
                     }
                     index++;
                 }
-                atn::EffectManager::GetInstance()->mUnkB8 = 0;
+                atn::EffectManager::GetInstance()->mDirector.mUnk6C = 0;
             }
         } else if (mUnk1170 != 0) {
-            atn::EffectManager::GetInstance()->mUnkB8 = 5;
+            atn::EffectManager::GetInstance()->mDirector.mUnk6C = 5;
             atn::EffectManager::GetInstance()->GroupClear(&mUnk1158, 0, 0);
-            atn::EffectManager::GetInstance()->mUnkB8 = 0;
+            atn::EffectManager::GetInstance()->mDirector.mUnk6C = 0;
         }
         mUnk1170 = effect;
     }

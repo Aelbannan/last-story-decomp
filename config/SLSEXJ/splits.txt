@@ -270,9 +270,10 @@ unk/unk_800A2664.cpp:
 	.bss        start:0x807C73E8 end:0x807C7400
 
 atn/NandManager.cpp:
-	.text       start:0x800A2C48 end:0x800A5508
+	.text       start:0x800A2978 end:0x800A5508
 	.rodata     start:0x807327A0 end:0x80732898
 	.data       start:0x807789D8 end:0x80778AD8
+	.sbss       start:0x8087EF68 end:0x8087EF70
 	.sdata2     start:0x80880CA0 end:0x80880CB0
 
 unk/unk_800A5508.cpp:
@@ -494,7 +495,12 @@ atn/CompositeIntensityTintMulti.cpp:
 	.text       start:0x800D8E84 end:0x800D9410
 
 atn/TextAnimation.cpp:
-	.text       start:0x800DBD58 end:0x800DBF68
+	.text       start:0x800D9410 end:0x800DC12C
+	.rodata     start:0x807347E0 end:0x80734870
+	.data       start:0x80779868 end:0x807798D8
+	.sdata      start:0x8087D940 end:0x8087D960
+	.sbss       start:0x8087F008 end:0x8087F010
+	.sdata2     start:0x80881228 end:0x80881258
 
 unk/unk_800DD1EC.cpp:
 	.text       start:0x800DD1EC end:0x800DDA34
@@ -937,6 +943,7 @@ atn/D2A_Common.cpp:
 	.text       start:0x801EC158 end:0x801EEE54
 	.rodata     start:0x8073CD58 end:0x8073CDA8
 	.data       start:0x80782A50 end:0x80782A80
+	.sdata      start:0x8087DAB0 end:0x8087DAD0
 	.sdata2     start:0x80882BE0 end:0x80882C00
 
 atn/D2A_Data.cpp:
@@ -1005,7 +1012,7 @@ atn/D2A_Window.cpp:
 	.data       start:0x80782DB8 end:0x80782DF0
 	.sdata2     start:0x80882CB8 end:0x80882CD0
 
-unk/unk_801FFA04.cpp:
+atn/D2A_Loader.cpp:
 	.text       start:0x801FFA04 end:0x80201E78
 	.ctors      start:0x8072D300 end:0x8072D304
 	.rodata     start:0x8073E628 end:0x8073E688
@@ -1349,7 +1356,12 @@ unk/unk_80237CF0.cpp:
 	.sdata2     start:0x80883140 end:0x80883150
 
 atn/EffectManager.cpp:
-	.text       start:0x80239AB8 end:0x80239D1C
+	.text       start:0x80239798 end:0x8023C080
+	.rodata     start:0x80742FF8 end:0x80743140
+	.data       start:0x80783BB0 end:0x80783C20
+	.sdata      start:0x8087DC18 end:0x8087DC20
+	.sbss       start:0x8087F3C0 end:0x8087F3C4
+	.sdata2     start:0x80883160 end:0x80883170
 
 std/num_put_char__std/ostreambuf_iterator_char__std/_0e2c2231.cpp:
 	.text       start:0x8023C080 end:0x8024067C

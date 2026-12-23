@@ -3,40 +3,137 @@
 #define ATN_NANDMANAGER_H
 
 #include "atn/Task.h"
+#include "atn/static_string.h"
+
+#include <revolution/NAND.h>
 
 namespace atn {
 
-// Save data access, sizeof 0x82E0. Primary vtable 0x80778AA4. Only the member used so far is listed.
+class D2A_Task;
+
+// Save data access, sizeof 0x82E0. Primary vtable 0x80778AA4. The names of the methods without an address in their name
+// are from LastWorld_tools.rso, matched by their parameters; those of the members and of the enumerators are descriptive.
 class NandManager : public Task {
 public:
+    // Every running operation is an even number, the callback sets the number after it.
+    enum State {
+        STATE_IDLE = 0,
+        STATE_WAIT = 1,
+        STATE_CHECK = 2,
+        STATE_CHECK_END = 3,
+        STATE_CREATE = 4,
+        STATE_CREATE_END = 5,
+        STATE_SAFE_OPEN = 6,
+        STATE_SAFE_OPEN_END = 7,
+        STATE_OPEN = 8,
+        STATE_OPEN_END = 9,
+        STATE_SEEK = 10,
+        STATE_SEEK_END = 11,
+        STATE_READ = 12,
+        STATE_READ_END = 13,
+        STATE_WRITE = 14,
+        STATE_WRITE_END = 15,
+        STATE_SAFE_CLOSE = 16,
+        STATE_SAFE_CLOSE_END = 17,
+        STATE_CLOSE = 18,
+        STATE_CLOSE_END = 19,
+        STATE_SAFE_CANCEL = 20,
+        STATE_SAFE_CANCEL_END = 21,
+        STATE_DELETE = 22,
+        STATE_DELETE_END = 23,
+        STATE_MOVE = 24,
+        STATE_MOVE_END = 25
+    };
+
+    enum Request {
+        REQUEST_CREATE_FILE = 0,
+        REQUEST_CREATE_DIR = 1,  // no function starts it
+        REQUEST_SAVE = 2,        // to a file that exists
+        REQUEST_SAVE_NEW = 3,
+        REQUEST_LOAD = 4,
+        REQUEST_OPEN = 5,
+        REQUEST_READ = 6,
+        REQUEST_CLOSE = 7,
+        REQUEST_DELETE = 9,
+        REQUEST_CHECK = 10
+    };
+
+    static NandManager* SetTask(Task* parent);  // 0x800A2C48
+
+    explicit NandManager(Task* parent);
     virtual ~NandManager();      // slot 0 0x800A54B0
     virtual bool Query();        // slot 1 0x800A2D60
     virtual void LoopExecute();  // slot 2 0x800A2DE0
-    virtual void Draw();         // slot 3 0x80043128
+    virtual void Draw() {}       // slot 3 0x80043128
 
-    // The names of the three are from LastWorld_tools.rso, matched by their parameters.
     // Whether a request is running; the argument gets the last error.
     bool IsProcessing(int& error) const;  // 0x800A4228
-    // Both start a request and return 1. The last argument is not used.
+    void fn_800A4244();                   // 0x800A4244: shows the layout and places its text
+    bool fn_800A4460() const;  // 0x800A4460: a request is running or a task of it is shown
+    int GetError(int result) const;       // 0x800A4494: number of the error for a result of the NAND library
+
+    // Whether the name exists and is a file, or a directory. A full path does not begin in the home directory if it
+    // starts with a slash.
+    int ExistFileOrDirectory(const char* name, int& error, int isFile, int isFullPath);  // 0x800A45D0
+    int fn_800A472C(unsigned long& length, int& error);  // 0x800A472C: length of the open file
+
+    // They start a request and return 1, or 0 and the error.
+    int CreateFileRequest(const char* name, int size, int& error);  // 0x800A4794
+    // Both start a request and return 1. The last argument is not used by the first one.
     int SaveRequest(const char* name, const signed char* buffer, int size, int offset, int& error);  // 0x800A48B8
     int LoadRequest(const char* name, signed char* buffer, int size, int offset, int& error);        // 0x800A49C4
+    int fn_800A4AD4(int size, int fileNum, int& error);                       // 0x800A4AD4: looks for free space
+    int fn_800A4BE4(const char* name, int& error);                            // 0x800A4BE4: opens a file
+    int fn_800A4D00(signed char* buffer, int size, int offset, int& error);  // 0x800A4D00: reads the open file
+    int fn_800A4E08(int& error);                                              // 0x800A4E08: closes it
+    int DeleteRequest(const char* name, int& error);                          // 0x800A4F0C
 
-    bool fn_800A4460() const;  // 0x800A4460: a request is running or a task of it is shown
+    void fn_800A500C(int result, int state);  // 0x800A500C: end of an operation, called by the callbacks
+
+    // 0x800A5218: writes a part of a file and waits for it. Creates the directory and the file.
+    static int fn_800A5218(const char* name, int offset, const signed char* buffer, int size);
 
     static NandManager* instance_;  // 0x8087EF68
 
-    int mUnk048;                   // +0x048: 2 for a save request to a Wii of type 1, else 3
-    char mName[0x100];             // +0x04C: file name of the request
-    const signed char* mBuffer;    // +0x14C
-    int mSize;                     // +0x150
-    int mOffset;                   // +0x154
-    int mUnk158;                   // +0x158: result of 0x800A4494 if the type of the console is not known
-    int mProcessing;               // +0x15C: 1 while a request is running
-    unsigned char mUnk160[8];      // +0x160: unknown
-    int mLastError;                // +0x168
-    unsigned char mUnk16C[4];      // +0x16C: unknown
-    int mUnk170;                   // +0x170: 5 for a save request
-    int mUnk174;                   // +0x174: the home button menu stays closed while this is positive
+private:
+    // Inlined everywhere, the names are descriptive except GetFileName.
+    int GetFileName(char* path, const char* name, int& error);
+    void GetTempFileName(char* path, const char* name, int& error);
+    void SetFile(const char* name, signed char* buffer, int size, int offset);
+    void SetErrorCode();
+    void StartSave();
+    int CheckAsync(int size, int fileNum);
+    int CreateAsync(const char* name);
+    int CreateDirAsync(const char* name);
+    int SafeOpenAsync(const char* name, int access);
+    int OpenAsync(const char* name, int access);
+    int SeekAsync(int offset);
+    int ReadAsync(signed char* buffer, int size);
+    int WriteAsync(const signed char* buffer, int size);
+    int SafeCloseAsync();
+    int CloseAsync();
+    int SafeCancelAsync();
+    int DeleteAsync(const char* name);
+    int MoveAsync(const char* from, const char* to);
+
+public:
+    int mRequest;                     // +0x048
+    static_string<256, char> mName;   // +0x04C: file name of the request
+    signed char* mBuffer;             // +0x14C
+    int mSize;                        // +0x150
+    int mOffset;                      // +0x154
+    int mError;                       // +0x158: error of the last operation
+    int mState;                       // +0x15C: 0 while no request is running
+    int mUnk160;                      // +0x160: unknown
+    unsigned long mCheckAnswer;       // +0x164: answer of NANDCheckAsync
+    int mLastError;                   // +0x168
+    int mErrorCode;                   // +0x16C: state, request and error in one number
+    int mWait;                        // +0x170: frames until a save request starts, 5
+    int mUnk174;                      // +0x174: the home button menu stays closed while this is positive
+    NANDCommandBlock mBlock;          // +0x178
+    NANDFileInfo mFileInfo;           // +0x234
+    unsigned char mSafeBuffer[0x8000] ALIGN(32);  // +0x2C0, for NANDSafeOpenAsync
+    D2A_Task* mLayout;                // +0x82C0
 };
 
 }  // namespace atn
