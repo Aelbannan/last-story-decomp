@@ -18,8 +18,16 @@ public:
     virtual void LoopExecute();  // slot 2, 0x8017D0B0
     virtual void Draw();         // slot 3, 0x8017D138
 
+    void fn_8017D13C();          // called by LoopExecute: runs the state and draws the debug display
+    void fn_8017E650();          // state 1
+    void fn_8017E9D8();          // state 3
+    void fn_8017F118();          // state 4
+    void fn_8017F348();          // state 5
     void SetState(int state);    // 0x8017F4A0
     bool CheckPlayer();          // 0x8017FBEC, true while a player is seen; keeps his position
+    void fn_8017FED0();          // moves along the path, the speed depends on the state
+    bool IsHearing() const;      // inlined at 0x8017DE50, 0x8017E088 and 0x80180138: is the player near enough
+    void TurnHead();             // inlined at 0x8017F234, 0x8017F2B4 and 0x8017F408
 
     int mState;                  // +0x14B0; ChaseManager counts the guards in states 1 to 4
     PlayerTask* mTarget;         // +0x14B4, result of ChaseManager::GetTargetPlayer (0x8017E650)
@@ -36,7 +44,7 @@ public:
     float mUnk1500;              // +0x1500, 1 or -1, side to which the head turns
     int mUnk1504;                // +0x1504, 1 while the player is seen (0x8017E650)
     int mUnk1508;                // +0x1508, frames in state 1
-    int mUnk150C;                // +0x150C, not set by the constructor
+    ChaserGuard* mUnk150C;       // +0x150C, guard that found the player before; not set by the constructor
     atn::Vector3 mUnk1510;       // +0x1510, position when state 3 starts (0x8017F4A0)
 };
 

@@ -24,10 +24,15 @@ public:
     virtual void StartDropDown(const atn::Vector3& a);  // slot 33, 0x80568E6C
 
 private:
-    // Names unknown. fn_80567600 calls fn_80567428, then one of the five functions behind it by the
-    // AI state at +0xD3A.
+    // Names unknown.
+    void InitMindows();  // removed by the linker; only its texts "Quadruped" and "DebugDisp" are left (0x8075FE44)
+    void fn_80566FB8();  // called by LoopExecute, handles the action mode
+    // fn_80567600 calls fn_80567428, then one of the five functions behind it by the AI state at +0xD3A.
     bool fn_80567428(CharaTask* chara);
     void fn_80567600();
+    void fn_8056796C(float a, const atn::Vector3& direction, float moveSpeed, int b);  // moves the character
+    void fn_805686F4(atn::MotionBuffer* buffers, int count);                    // callback of the motions
+    void fn_805688D0(atn::Matrix3x4* matrix, const atn::NodeChunk& node);       // callback of the nodes
     void fn_80568EE4(float* speed, atn::Vector3* rotation);
     void fn_80568F14(float* speed, atn::Vector3* rotation);
     void fn_805693D0(float* speed, atn::Vector3* rotation);
@@ -56,8 +61,8 @@ private:
     float mUnk152C;                  // +0x152C
     float mUnk1530;                  // +0x1530
     int mUnk1534[11];                // +0x1534, never written by the constructor and no access seen
-    atn::MindowsScopePtr mFolder;    // +0x1560, debug folder; its texts "Quadruped" and "DebugDisp." are at 0x8075FE44
-    atn::MindowsFolder* mUnk1564;    // +0x1564, set to 0 by the constructor and no other access seen
+    atn::MindowsScopePtr mFolder;    // +0x1560, debug folder "Quadruped"
+    int mDebugDisp;                  // +0x1564, set to 0 by the constructor and no other access; the text "DebugDisp"
 };
 
 #endif  // QUADRUPEDTASK_H

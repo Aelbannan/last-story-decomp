@@ -25,7 +25,13 @@ public:
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x80547468
     virtual void DrawCountDownUI(GameUI* ui);       // slot 46 0x80546A4C
 
+    void fn_8054770C(const GimmickCommon* gimmick);  // plays the effect of the gimmick; no caller seen in this file
+
 private:
+    void PlayStartEffect();  // inlined at 0x805468C0
+    void fn_80546B88();  // action mode 6, flies to the gimmick
+    void fn_8054746C();  // lets the player use the nearest gimmick
+
     int mUnk14B0;               // +0x14B0
     int mUnk14B4;               // +0x14B4
     atn::EffFile mUnk14B8;      // +0x14B8, "ef_uc069.eff"

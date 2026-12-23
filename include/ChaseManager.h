@@ -45,6 +45,13 @@ public:
     void SetState3();                                       // 0x80183930
     void Restart();                                         // 0x80183948
 
+    // The names of these are descriptive, the values are read by ChaserGuard and ChaserNpc.
+    State GetState() const { return mState; }
+    int GetFrame() const { return mFrame; }
+    ChaserGuard* GetFoundGuard() const { return mFoundGuard; }
+    PlayerTask* GetFoundPlayer() const { return mFoundPlayer; }
+    int GetGuardCount() const { return mGuards.size(); }
+
     static ChaseManager* sInstance;  // 0x8087F098
 
 private:

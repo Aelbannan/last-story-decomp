@@ -18,6 +18,7 @@
 #include "atn/Material.h"
 #include "atn/MatrixUtil.h"
 #include "atn/ModelChunk.h"
+#include "atn/NodeChunk.h"
 #include "atn/RenderConfig.h"
 #include "atn/RenderManager.h"
 #include "chr/ControlBase.h"

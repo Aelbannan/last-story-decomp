@@ -6,6 +6,7 @@
 #include <boost/bind.hpp>
 
 #include "GimmickCommon.h"
+#include "Np131LivingArmor.h"
 #include "chr/ControlExtern.h"
 
 namespace chr {
@@ -85,7 +86,7 @@ int ControlGmkBreakArmor::VFunc01() {
     }
     if ((float)__fabs(model.GetMotionFrame(0) - 18.0f) < FLT_EPSILON) {
         if (mUnk0C != 0) {
-            fn_8054770C(mUnk0C, mGimmick);
+            mUnk0C->fn_8054770C(mGimmick);
         }
     } else if ((float)__fabs(model.GetMotionFrame(0) - 20.0f) < FLT_EPSILON) {
         if (mGimmick != 0) {
