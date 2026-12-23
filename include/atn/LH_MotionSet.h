@@ -5,10 +5,14 @@
 
 namespace atn {
 
+class Model;
+
 class LH_MotionSet : public LoadHandle {
 public:
-    virtual ~LH_MotionSet() {}
     virtual void VFunc01(const char* name);
+
+    void fn_80477694(const char* name);  // 0x80477694: loads the file without sharing it with other handles
+    void LoadMotion(Model& model);       // 0x804776F4: gives the motions to a model
 
 protected:
     unsigned int mLoadParam; // +0x08, copied into the core at +0x64

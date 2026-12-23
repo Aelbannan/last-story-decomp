@@ -12,6 +12,7 @@
 #include "PlayerManager.h"
 #include "PlayerTask.h"
 #include "atn/ColliBase.h"
+#include "atn/ColliUtil.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
 #include "atn/MatrixUtil.h"
@@ -22,15 +23,8 @@
 
 static const float PI = 3.1415927f;
 
-// First argument of fn_80051B70; the names are descriptive.
-struct Segment {
-    atn::Vector3 mStart;  // +0x00
-    atn::Vector3 mEnd;    // +0x0C
-};
-
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-int fn_80051B70(const Segment* segment, const atn::Sphere* sphere);  // do they touch
 void fn_80126214(CharaPointMove* pointMove);
 void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float distance, float speed);
 void fn_8015C3A8(CharaTask* chara, CharaTask* enemy);
@@ -184,7 +178,7 @@ void Em202MothersSpider::LoopExecute() {
                     for (int i = 0; i < 4; i++) {
                         if (mUnk1538[i].mUnk00 != 0) {
                             float radius = 0.7f * player->mSkill->mUnk58;
-                            Segment segment;
+                            atn::ColliSegment segment;
                             atn::Vector3 start = mUnk1538[i].mUnk88->mModel.GetNodeMatrix("spine")->GetTranslation();
                             atn::Vector3 end = mModel.GetNodeMatrix("head")->GetTranslation();
                             atn::Vector3 position(player->mPosition);
@@ -196,7 +190,7 @@ void Em202MothersSpider::LoopExecute() {
                             segment.mEnd = end;
                             sphere.mCenter = position;
                             sphere.mRadius = radius;
-                            if (fn_80051B70(&segment, &sphere)) {
+                            if (atn::fn_80051B70(segment, sphere)) {
                                 hit = true;
                             }
                         }

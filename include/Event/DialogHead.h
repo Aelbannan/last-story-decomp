@@ -29,12 +29,11 @@ public:
 
 private:
     const CharaTask* mChara;         // +0x1428: the character that speaks
-    // +0x142C and +0x162C: two cameras of the unnamed class with constructor 0x8004B290 and sizeof 0x1F4.
-    unsigned char mUnk142C[0x1F4];
+    atn::Camera mUnk142C;            // +0x142C
     int mUnk1620;                    // +0x1620: 0
     int mUnk1624;                    // +0x1624: 1
     float* mUnk1628;                 // +0x1628: DrawHelper +0x70
-    unsigned char mUnk162C[0x1F4];
+    atn::Camera mUnk162C;            // +0x162C
     float mUnk1820;                  // +0x1820: 0
     int mUnk1824;                    // +0x1824: -1
     atn::Vector3 mUnk1828;           // +0x1828: set by Query

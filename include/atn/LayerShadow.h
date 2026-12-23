@@ -3,6 +3,7 @@
 #define ATN_LAYERSHADOW_H
 
 #include "atn/AABB.h"
+#include "atn/Camera.h"
 #include "atn/Layer3D.h"
 
 namespace atn {
@@ -18,10 +19,8 @@ public:
 
 private:
     AABB mBounds;  // +0x5C, volume that is rendered (0x800B808C)
-    // +0x74 and +0x268: two cameras of the unnamed class with constructor 0x8004B290 and sizeof 0x1F4. The first
-    // is a copy of the one at +0x104 of RenderManager, the second is computed by 0x800B7090 and copied to +0x318.
-    unsigned char mUnk074[0x1F4];
-    unsigned char mUnk268[0x1F4];
+    Camera mUnk074;               // +0x074, copy of the camera of the RenderManager
+    Camera mUnk268;               // +0x268, computed by 0x800B7090 and copied to +0x318 of the RenderManager
     unsigned char* mUnk45C;       // +0x45C, texture memory (0x800B89D4)
     unsigned char mUnk460[0xA0];  // +0x460: starts with a GXTexObj (0x800B89E8)
 };

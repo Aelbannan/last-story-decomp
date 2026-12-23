@@ -58,7 +58,7 @@ void ControlSwapAttack::VFunc05() {}
 void ControlAttackLastOne::VFunc05() {
     atn::RenderConfig::instance_->mFrameStep = 1.0f;
     if (mUnk24 && !mUnk25 && GameBgm::instance_ != 0) {
-        fn_8037D49C(GameBgm::instance_, 30, GameBgm::instance_->mUnkE0);
+        GameBgm::instance_->fn_8037D49C(GameBgm::instance_->mUnkE0, 30);
     }
 }
 

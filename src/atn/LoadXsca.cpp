@@ -1,25 +1,18 @@
 #include "atn/LoadXsca.h"
 
-extern "C" atn::XscaData* __nw__FUl9MemoryTagPCcPCci(unsigned int size, int tag, const char* file, const char* name, int line);
-extern "C" atn::XscaData* fn_805BDD20(atn::XscaData* data, char* buffer);
-extern "C" char lbl_807560D0[];
-extern "C" void fn_805BDD78(atn::XscaData* data, int flag);
+#include "MemoryTag.h"
 
 namespace atn {
 
 LoadXsca::~LoadXsca() {
     if (mXscaData != 0) {
-        fn_805BDD78(mXscaData, 1);
+        delete mXscaData;
     }
 }
 
 void LoadXsca::VFunc01() {
     if (mState == 2) {
-        XscaData* data = __nw__FUl9MemoryTagPCcPCci(0x20, 6, lbl_807560D0, lbl_807560D0, 0);
-        if (data != 0) {
-            data = fn_805BDD20(data, mBuffer);
-        }
-        mXscaData = data;
+        mXscaData = new (MEMORY_TAG_6, "", "", 0) XscaData(mBuffer);
         SetState(3);
     }
 }

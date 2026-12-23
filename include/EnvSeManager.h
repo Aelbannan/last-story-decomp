@@ -13,7 +13,7 @@
 class EnvSeBase;
 
 namespace atn {
-struct Bgm;
+class Bgm;
 class Csv;
 }
 
@@ -107,6 +107,29 @@ public:
     void Stop(int index, int fadeFrames);             // 0x80360504, name descriptive
     void UpdatePosition(int index);                   // 0x8036055C, name descriptive
     void UpdateSound(int index);                      // 0x80360574, name descriptive
+    void fn_803605EC(float volume, int frame);        // 0x803605EC, sets mUnk188 and mUnk184
+    void fn_80360848(int clear, unsigned int bits, int frame);  // 0x80360848, changes mUnk080 and stops or starts the music
+
+    // Inlined in 0x8037CB38; the names are descriptive.
+    void ReduceVolume(int frame) {
+        if (mUnk18C == 0) {
+            mUnk18C = 1;
+            fn_803605EC(mReduceVolume, frame);
+        }
+    }
+    void RestoreVolume(int frame) {
+        if (mUnk18C != 0) {
+            mUnk18C = 0;
+            fn_803605EC(mUnk188, frame);
+        }
+    }
+    bool IsMusicChanging() const {
+        bool changing = false;
+        if (mUnk180 == 1 || mUnk180 == 2) {
+            changing = true;
+        }
+        return changing;
+    }
 
     static EnvSeManager* instance_;  // 0x8087F418
 

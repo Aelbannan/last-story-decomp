@@ -35,7 +35,7 @@ static inline MiniMapTask* GetMiniMap() {
 }
 
 static inline atn::Vector3 GetViewDirection(const atn::RenderManager* render) {
-    return (render->mCamera.mTarget - render->mCamera.mPosition).GetNormalize();
+    return (render->mCamera.GetTarget() - render->mCamera.GetPosition()).GetNormalize();
 }
 
 static inline float Length(const atn::Vector3& v) {

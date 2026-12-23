@@ -11,7 +11,15 @@ class MotionChunk;
 // One loaded motion of a Model, sizeof 0xC (element stride in 0x80096E94, constructor 0x800A03A0).
 class Motion {
 public:
-    Motion();
+    Motion();         // 0x800A03A0
+
+    void LoadRequest(const char* name);  // 0x800A03E4
+    // Inlined in 0x800A03E4 and 0x802039A0.
+    void Release() {
+        mHandle.Release();
+        mChunk = 0;
+    }
+    int IsLoading();  // 0x800A0448: sets mChunk once the file is loaded
 
     LH_Motion mHandle;    // +0x00
     MotionChunk* mChunk;  // +0x08: null until the file is loaded (0x80097D40)

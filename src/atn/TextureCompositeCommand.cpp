@@ -195,7 +195,7 @@ void TextureCompositeMaskIntensitySingle::Execute() {
     fn_800BFB70(atn::RenderManager::instance_);
 }
 
-int TextureComposite::VFunc03(const Matrix3x4* matrix, const Vector3* position, const RenderFrustum* frustum,
+int TextureComposite::VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum,
                               AABB* box) {
     return 1;
 }

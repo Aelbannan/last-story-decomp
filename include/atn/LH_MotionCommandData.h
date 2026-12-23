@@ -6,12 +6,17 @@
 
 namespace atn {
 
+// Default reader of a motion command file. The name is unknown.
+void fn_8011FFF8(MotionCommandSub* sub, char* buffer, unsigned int size);  // 0x8011FFF8
+
 class LH_MotionCommandData : public LoadHandle {
 public:
-    virtual ~LH_MotionCommandData() {}
+    LH_MotionCommandData() : mLoadParam(fn_8011FFF8) {}
+
     virtual void VFunc01(const char* name);
 
     void SetHoldBuffer(int holdBuffer);
+    MotionCommandSub* fn_80476CE4() const;  // 0x80476CE4: the data of the file, null without a file
 
 protected:
     MotionCommandCallback mLoadParam; // +0x08, copied into the core at +0x60

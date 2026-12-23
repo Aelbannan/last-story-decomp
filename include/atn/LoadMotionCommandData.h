@@ -30,6 +30,7 @@ struct MotionCommandSub {
 
 class LoadMotionCommandData : public LoadCore {
 public:
+    explicit LoadMotionCommandData(const char* name) : LoadCore(name), mCount(1), mCallback(0), mField64(0) {}
     virtual ~LoadMotionCommandData();
     virtual void VFunc01();
 

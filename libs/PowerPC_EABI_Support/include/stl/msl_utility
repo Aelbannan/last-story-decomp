@@ -1,0 +1,128 @@
+#ifndef MSL_CPP_MSL_UTILITY_H
+#define MSL_CPP_MSL_UTILITY_H
+
+#include <stddef.h>
+
+// Helpers of the runtime's C++ library. The class names and template arguments are in LastWorld_tools.rso.
+namespace Metrowerks {
+
+template <class T, T N>
+struct number {
+    operator T() const { return N; }
+};
+
+namespace details {
+
+// Selector 0: both members are stored. Selector 1: the first type is an empty class. Selector 2: the second one is.
+template <class T1, class T2, int Selector>
+class compressed_pair_imp {
+public:
+    compressed_pair_imp(T1 first, T2 second) : mFirst(first), mSecond(second) {}
+
+    T1 first() { return mFirst; }
+    T2& second() { return mSecond; }
+
+private:
+    T1 mFirst;   // +0x00
+    T2 mSecond;  // +0x04
+};
+
+template <class T1, class T2>
+class compressed_pair_imp<T1, T2, 1> : private T1 {
+public:
+    compressed_pair_imp() {}
+    explicit compressed_pair_imp(T2 second) : mSecond(second) {}
+
+    T1& first() { return *this; }
+    T2& second() { return mSecond; }
+
+private:
+    T2 mSecond;  // +0x00
+};
+
+template <class T1, class T2>
+class compressed_pair_imp<T1, T2, 2> : private T2 {
+public:
+    compressed_pair_imp() : mFirst() {}
+    explicit compressed_pair_imp(T1 first) : mFirst(first) {}
+
+    T1& first() { return mFirst; }
+    const T1& first() const { return mFirst; }
+    T2& second() { return *this; }
+    const T2& second() const { return *this; }
+
+private:
+    T1 mFirst;  // +0x00
+};
+
+// The second member is a reference, as in the buffer of a growing vector.
+template <class T1, class T2>
+class compressed_pair_imp<T1, T2&, 0> {
+public:
+    explicit compressed_pair_imp(T2& second) : mFirst(), mSecond(second) {}
+
+    T1& first() { return mFirst; }
+    const T1& first() const { return mFirst; }
+    T2& second() { return mSecond; }
+
+private:
+    T1 mFirst;    // +0x00
+    T2& mSecond;  // +0x04
+};
+
+// Which member needs no storage. Only for a first member that is not a class and an allocator as the second one.
+template <class T1, class T2>
+struct compressed_pair_selector {
+    enum { value = 2 };
+};
+template <class T1, class T2>
+struct compressed_pair_selector<T1, T2&> {
+    enum { value = 0 };
+};
+
+}  // namespace details
+
+template <class T1, class T2>
+class compressed_pair
+    : private details::compressed_pair_imp<T1, T2, details::compressed_pair_selector<T1, T2>::value> {
+    typedef details::compressed_pair_imp<T1, T2, details::compressed_pair_selector<T1, T2>::value> base;
+
+public:
+    compressed_pair() {}
+    template <class U>
+    explicit compressed_pair(U& value) : base(value) {}
+
+    T1& first() { return base::first(); }
+    const T1& first() const { return base::first(); }
+    T2& second() { return base::second(); }
+};
+
+// Owns memory of an allocator for Size objects.
+template <class T, class Allocator, class Size>
+class alloc_ptr {
+    typedef details::compressed_pair_imp<Size, T*, 1> SizeAndPointer;
+
+public:
+    alloc_ptr(Allocator allocator, T* pointer) : mData(allocator, SizeAndPointer(pointer)) {}
+    ~alloc_ptr() {
+        if (get() != 0) {
+            mData.first().deallocate(get(), mData.second().first());
+        }
+    }
+
+    T* get() { return mData.second().second(); }
+    T& operator*() { return *get(); }
+    T* operator->() { return get(); }
+    T* release() {
+        T* pointer = get();
+        mData.second().second() = 0;
+        return pointer;
+    }
+
+private:
+    details::compressed_pair_imp<Allocator, SizeAndPointer, 0> mData;  // +0x00
+};
+
+}  // namespace Metrowerks
+
+#endif  // MSL_CPP_MSL_UTILITY_H

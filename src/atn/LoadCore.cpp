@@ -1,11 +1,10 @@
 #include "atn/LoadCore.h"
 
+#include <string.h>
+
 #include "atn/Crc.h"
 #include "atn/ErrorMessage.h"
 #include "atn/Loader.h"
-
-extern "C" unsigned int strlen(const char* str);
-extern "C" char* memcpy(char* dst, const char* src, unsigned int size);
 
 
 namespace atn {

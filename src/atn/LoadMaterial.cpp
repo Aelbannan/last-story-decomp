@@ -1,13 +1,12 @@
 #include "atn/LoadMaterial.h"
 
-extern "C" void fn_8007C3F8(atn::MaterialEntry* entry, int flag);
+#include "atn/Material.h"
 
 namespace atn {
 
 LoadMaterial::~LoadMaterial() {
-    MaterialArrayHolder* holder = &mHolder.mInner.mInner.mInner;
-    for (MaterialEntry** entry = holder->mArray; entry != holder->mArray + holder->mCount; entry++) {
-        fn_8007C3F8(*entry, 1);
+    for (Material** material = mMaterials.begin(); material != mMaterials.end(); material++) {
+        delete *material;
     }
 }
 

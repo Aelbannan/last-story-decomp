@@ -10,8 +10,6 @@
 #include "atn/Vector3.h"
 #include "atn/Vector4.h"
 
-extern "C" int fn_8004B0E4(atn::Bgm* bgm);
-
 namespace Event {
 
 class Sequence;
@@ -55,7 +53,7 @@ public:
 
     void SetActiveCamera(int index) { mActiveCamera = index < 0 ? 0 : index; }
     bool IsMovieWaiting() const { return mUnk1F6C > 0.0f; }
-    bool IsMultiAudioLoading() { return mMultiAudio.mUnk14 != 0 && fn_8004B0E4(&mMultiAudio); }
+    bool IsMultiAudioLoading() { return mUnk1F34 != 0 && mMultiAudio.fn_8004B0E4(); }
 
     unsigned char mUnk0048[0x28];    // +0x0048
     Sequence* mSequence;             // +0x0070: current sequence
@@ -73,6 +71,7 @@ public:
     int mUnk1F0C;                    // +0x1F0C
     unsigned char mUnk1F10[0x10];    // +0x1F10
     atn::Bgm mMultiAudio;            // +0x1F20
+    int mUnk1F34;                    // +0x1F34
     unsigned char mUnk1F38[0x34];    // +0x1F38
     float mUnk1F6C;                  // +0x1F6C
     unsigned char mUnk1F70[0x41C];   // +0x1F70

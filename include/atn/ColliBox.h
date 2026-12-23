@@ -2,30 +2,43 @@
 #ifndef ATN_COLLIBOX_H
 #define ATN_COLLIBOX_H
 #include "atn/ColliBase.h"
+#include "atn/Matrix3x4.h"
 
 namespace atn {
+// Box around the twelve triangles, sizeof 0x3C.
 struct ColliBoxBound {
-    unsigned char mPad[0x3C];
+    Vector3 mHalfSize;  // +0x00
+    Matrix3x4 mMatrix;  // +0x0C
 };
-struct ColliBoxPart {
-    unsigned char mPad[0x40];
+// sizeof 0x40, filled by 0x80057A78.
+struct ColliTriangle {
+    Vector3 mVertex[3];  // +0x00
+    Vector3 mNormal;     // +0x24, length 1
+    Vector3 mCenter;     // +0x30
+    float mRadius;       // +0x3C, distance of the center from the first vertex
 };
 
 class ColliBox : public ColliBase {
 public:
+    ColliBox() : ColliBase(2) {}
     virtual ~ColliBox() {}
-    virtual int Collide1(ColliEntry* entry, int count, ColliQuery* query,
+    virtual int Collide1(ColliEntry* entry, int count, Sphere* query,
                          unsigned int mask, unsigned int arg4);
-    virtual int Collide2(ColliEntry* entry, int count, ColliQuery* query,
+    virtual int Collide2(ColliEntry* entry, int count, ColliSegment* query,
                          unsigned int mask, unsigned int arg4);
-    virtual int Collide3(ColliEntry* entry, int count, ColliQuery* query,
+    virtual int Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query,
                          unsigned int mask, unsigned int arg4);
     virtual void Update();
     virtual void GetGridPos(ColliVec* vec);
 
+    void fn_800575BC(const Vector3& position, const Vector3& rotation, const Vector3& halfSize);  // 0x800575BC
+    void fn_800577D8();  // 0x800577D8: makes the triangles from the box
+    void fn_80057A78(ColliTriangle* triangle, const Vector3& vertex0, const Vector3& vertex1,
+                     const Vector3& vertex2);  // 0x80057A78
+
 private:
     ColliBoxBound mBound;    // +0x3C
-    ColliBoxPart mParts[12]; // +0x78
+    ColliTriangle mParts[12]; // +0x78
 };
 }  // namespace atn
 #endif  // ATN_COLLIBOX_H

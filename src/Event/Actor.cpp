@@ -114,40 +114,6 @@ CommonOwner* Actor::GetChara() {
     return mOwner;
 }
 
-}  // namespace Event
-
-static inline const unsigned int& MinLength(const unsigned int& a, const unsigned int& b) {
-    return b < a ? b : a;
-}
-
-bool std::detail::_NPString::operator==(const char* other) const {
-    unsigned int otherLength = strlen(other);
-    unsigned int count = length();
-    const char* data;
-    unsigned int thisLength;
-    if ((mHeap.flags >> 31) == 0) {
-        data = mInline.buffer;
-        thisLength = mInline.lengthByte & 0x7F;
-    } else {
-        data = mHeap.data;
-        thisLength = mHeap.length;
-    }
-    unsigned int length = MinLength(thisLength, count);
-    int result = memcmp(data, other, MinLength(length, otherLength));
-    if (result == 0) {
-        if (length < otherLength) {
-            result = -1;
-        } else if (length == otherLength) {
-            result = 0;
-        } else {
-            result = 1;
-        }
-    }
-    return result == 0;
-}
-
-namespace Event {
-
 void Actor::vfunc1() {
     int flag = (mOwner->mFlags >> 26) & 1;
     switch (mState) {

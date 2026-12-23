@@ -22,8 +22,9 @@ public:
         CAM_PROJECTION_MAX = 0x7FFFFFFF
     };
 
-    Camera(CAM_TYPE type, CAM_PROJECTION projection);  // 0x8004B290
-    ~Camera();                                         // 0x8004B338
+    // 0x8004B290; 0x80477DAC is the call without arguments.
+    Camera(CAM_TYPE type = CAM_TYPE_0, CAM_PROJECTION projection = CAM_PROJECTION_0);
+    ~Camera();  // 0x8004B338
 
     void CalcMatrix();  // 0x8004B378, matrices and frustum from the values above them
 

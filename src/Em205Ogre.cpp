@@ -35,7 +35,6 @@ void fn_80126214(CharaPointMove* pointMove);
 float fn_8012DB04(const CharaStatus* status);                         // speed of the motions
 int fn_80093C8C(const atn::ModelBase* model, const char* material);   // is the material visible
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);  // finds a gimmick
-void fn_800CB6B0(atn::SoundHandle* sound, float distance, int a);
 int fn_80599C94(const SkillEffect* effect, const CharaTask* chara);   // does the effect apply to the character
 }
 
@@ -439,7 +438,7 @@ void Em205Ogre::vfunc64() {
                                                                       0, -1, 1);
                                 atn::SoundHandle sound =
                                     atn::SE::Play("SE_DG010_014", gimmick->Slot19(), 1.5f, 0, -1);
-                                fn_800CB6B0(&sound, 500.0f, 1);
+                                sound.fn_800CB6B0(500.0f, 1);
                             }
                         }
                     }

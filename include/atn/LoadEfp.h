@@ -1,49 +1,41 @@
 #ifndef ATN_LOADEFP_H
 #define ATN_LOADEFP_H
 
+#include "atn/EffFile.h"
 #include "atn/LoadCore.h"
-
-namespace gmk {
-struct ItemSlotAnime;
-} // namespace gmk
-
-extern "C" void fn_80243758(gmk::ItemSlotAnime* entry, int flag);
-extern "C" void __destroy_new_array(gmk::ItemSlotAnime* entries,
-                                     void (*destroyEntry)(gmk::ItemSlotAnime*, int));
+#include "atn/SimpleArray.h"
 
 namespace atn {
 
-struct EfpEntryHolder;
+// Contents of an effect set file, sizeof 0x14. All names are descriptive.
+class EfpData {
+public:
+    // sizeof 0x54.
+    struct Entry {
+        unsigned char mUnk00[0x48];  // +0x00
+        EffFile mFile;               // +0x48
+    };
 
-} // namespace atn
+    EfpData() : mState(0), mUnk0C(0), mUnk10(0) {}  // out of line at 0x8024373C
+    ~EfpData() { fn_802437C0(); }
 
-extern "C" void fn_802437C0(atn::EfpEntryHolder* holder);
+    void fn_802437B4(const char* name);                // 0x802437B4: sets mState to 1; the name is not used
+    void fn_802437C0();                                // 0x802437C0: frees the entries
+    int fn_80243814(char* buffer, unsigned int size);  // 0x80243814: 0 once everything is loaded
 
-namespace atn {
-
-struct EfpEntryHolder {
-    unsigned int mCount;              // +0x00
-    gmk::ItemSlotAnime* mEntries;     // +0x04
-
-    ~EfpEntryHolder() {
-        EfpEntryHolder* self = this;
-        fn_802437C0(self);
-        if (self != 0) {
-            if (self->mEntries != 0) {
-                __destroy_new_array(self->mEntries, &fn_80243758);
-            }
-            self->mEntries = 0;
-            self->mCount = 0;
-        }
-    }
+    SimpleArray<Entry> mEntries;  // +0x00
+    int mState;                   // +0x08: 1 = the file has to be parsed, 2 = the effects are loading, 3 = ready
+    int mUnk0C;                    // +0x0C
+    int mUnk10;                    // +0x10
 };
 
 class LoadEfp : public LoadCore {
 public:
+    explicit LoadEfp(const char* name) : LoadCore(name) { mData.fn_802437B4(mName); }
     virtual ~LoadEfp();
     virtual void VFunc01();
 
-    EfpEntryHolder mHolder; // +0x5C
+    EfpData mData;  // +0x5C
 };
 
 } // namespace atn

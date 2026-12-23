@@ -37,7 +37,6 @@ extern "C" {
 AiTarget* fn_800185B4(AIManager* manager, const CharaTask* chara, int a);  // target of a character, 0 without one
 void fn_8003EA3C(AttackInfo::Unk64* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
-Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // operator+
 void fn_80102EAC(BattleTask* battle, CharaTask* chara, CharaTask* target, int hate, int a);
 void fn_80166A54(CharaTask* chara);
 }
@@ -175,7 +174,7 @@ Em101ElderZesya::Em101ElderZesya(atn::Task* parent, const gs::NpcSetPoint* point
             name = cell + 8;
         }
     } while (csv.NextLine());
-    Event::String fileName(fn_8006AFF8(path, name));
+    Event::String fileName(path + name);
     mUnk14B4.VFunc01(fileName.c_str());
     atn::MindowsFolder* folder = mUnk16B8.CreateFolder("Em101ElderZesya");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
@@ -743,7 +742,7 @@ void Em101ElderZesya::fn_80258F1C() {
         atn::Vector3 start = mUnk1674 + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 end = mUnk1674 + atn::Vector3(0.0f, -100.0f, 0.0f);
         atn::ColliEntry entry;
-        if (fn_8004ED34(lbl_8087EE98, &entry, &start, &end, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
             mUnk1674 = entry.mPosition;
         }
         mUnk1674 += atn::Vector3(0.0f, 0.0f, 1.0f);
@@ -800,7 +799,7 @@ void Em101ElderZesya::fn_8025941C() {
     atn::ColliEntry entry;
     mPosition = mUnk1684;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mUnk1684;
-    if (fn_8004ED34(lbl_8087EE98, &entry, &mUnk1684, &end, 0x80000000, &mColliCapsule, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&entry, mUnk1684, end, 0x80000000, &mColliCapsule, 0)) {
         mPosition = entry.mPosition;
     }
     mRotation.y = mUnk1690;

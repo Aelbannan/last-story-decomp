@@ -27,9 +27,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // operator+
-int fn_8004D388(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* start, const atn::Vector3* move,
-                float radius, unsigned int mask, const atn::ColliBase* ignore, int flag);
 const atn::EfpFile* fn_800EFC64(int id);
 void fn_80126214(CharaPointMove* pointMove);
 void fn_8012B3E8(CharaStatus* status);
@@ -179,7 +176,7 @@ Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, const gs::NpcSetPoint* p
             name = cell + 8;
         }
     } while (csv.NextLine());
-    Event::String fileName(fn_8006AFF8(path, name));
+    Event::String fileName(path + name);
     mUnk1508.VFunc01(fileName.c_str());
     mUnk14E0.LoadRequest("/effect/ef_bs024a.efp");
     mUnk14C8.LoadRequest("/effect/ef_cm007.efp");
@@ -874,7 +871,7 @@ int ControlCall::VFunc01() {
                     end.y += 10.0f;
                     atn::ColliEntry entry;
                     atn::ColliList* list = lbl_8087EE98;
-                    if (fn_8004ED34(list, &entry, &start, &end, enemy->fn_80179D44() | 0x80000000, 0, 0)) {
+                    if (list->fn_8004ED34(&entry, start, end, enemy->fn_80179D44() | 0x80000000, 0, 0)) {
                         command.mUnk0C = entry.mUnk04;
                     }
                     start = command.mUnk0C;
@@ -882,14 +879,14 @@ int ControlCall::VFunc01() {
                     start.y += 10.0f;
                     end.y -= 10.0f;
                     list = lbl_8087EE98;
-                    if (fn_8004ED34(list, &entry, &start, &end, enemy->fn_80179D44() | 0x80000000, 0, 0)) {
+                    if (list->fn_8004ED34(&entry, start, end, enemy->fn_80179D44() | 0x80000000, 0, 0)) {
                         command.mUnk0C = entry.mUnk04;
                     }
                     start = command.mUnk0C;
                     start.y += 5.0f;
                     list = lbl_8087EE98;
                     atn::Vector3 move(0.0f, 0.0f, 0.0f);
-                    if (fn_8004D388(list, &entry, &start, &move, 5.0f, enemy->fn_80179D44() | 0x80000000, 0, 0)) {
+                    if (list->fn_8004D388(&entry, start, move, 5.0f, enemy->fn_80179D44() | 0x80000000, 0, 0)) {
                         command.mUnk0C = entry.mPosition;
                         command.mUnk0C.y -= 5.0f;
                     }

@@ -1,5 +1,8 @@
 #include "atn/LoadColliObject.h"
 
+#include "atn/Matrix3x4.h"
+#include "atn/Vector3.h"
+
 namespace atn {
 
 struct ColliObjectData {
@@ -17,9 +20,10 @@ struct ColliObjectBuilder {
 
 extern "C" void fn_8043F5C4(atn::ColliObjectBuilder* builder, char* buffer);
 extern "C" void fn_8043F63C(atn::ColliObjectBuilder* builder, int flag);
-extern "C" void fn_80472424(atn::LoadColliObject* core, unsigned int field, float* dest, float* scale);
-extern "C" float lbl_807C7060[];
-extern "C" float lbl_80886EEC;
+// Calculates the bounding sphere from the nodes.
+extern "C" void fn_80472424(atn::LoadColliObject* core, unsigned int nodes, const atn::Matrix3x4& matrix,
+                           const atn::Vector3& scale);
+extern atn::Matrix3x4 lbl_807C7060;
 
 namespace atn {
 
@@ -27,14 +31,10 @@ LoadColliObject::~LoadColliObject() {}
 
 void LoadColliObject::VFunc01() {
     if (mState == 2) {
-        float scale[3];
         ColliObjectBuilder builder;
         fn_8043F5C4(&builder, mBuffer);
         mObjectData = builder.mObjectData;
-        scale[0] = lbl_80886EEC;
-        scale[1] = lbl_80886EEC;
-        scale[2] = lbl_80886EEC;
-        fn_80472424(this, builder.mObjectData->mField0C, lbl_807C7060, scale);
+        fn_80472424(this, mObjectData->mField0C, lbl_807C7060, Vector3(1.0f, 1.0f, 1.0f));
         SetState(3);
         fn_8043F63C(&builder, -1);
     }

@@ -23,7 +23,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // operator+
 void fn_80134674(CharaStatus* status, int a);
 void fn_801561E4(CharaTask* chara, const db::Skill* skill);  // attacks straight ahead
 }
@@ -109,7 +108,7 @@ Em101LittleZesyaSecond::Em101LittleZesyaSecond(atn::Task* parent, const gs::NpcS
             name = cell + 8;
         }
     } while (csv.NextLine());
-    Event::String fileName(fn_8006AFF8(path, name));
+    Event::String fileName(path + name);
     mUnk14B0.VFunc01(fileName.c_str());
     atn::MindowsFolder* folder = mUnk1550.CreateFolder("LittleZesyaSecond");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
@@ -555,7 +554,7 @@ void Em101LittleZesyaSecond::fn_802621D4(atn::Vector3& position, float& angle) {
     }
     atn::ColliEntry entry;
     atn::Vector3 end = atn::Vector3(0.0f, -200.0f, 0.0f) + position;
-    if (fn_8004ED34(lbl_8087EE98, &entry, &position, &end, 0x80000000, &mColliCapsule, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
         position = entry.mPosition;
     }
     int no = GameTask::instance_->mUnk10D8->fn_803C1560(position, 0, 0, 0, -1.0f, 1);

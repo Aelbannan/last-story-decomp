@@ -3,16 +3,14 @@
 #include "atn/Loader.h"
 
 namespace atn {
-class Loader;
-} // namespace atn
 
-extern "C" atn::LoadCore* fn_8047392C(atn::Loader* loader, const char* name, int flag);
-
-namespace atn {
+EffectSub* LH_Effect::fn_804738C4() const {
+    return mCore != 0 ? &((LoadEffect*)mCore)->mSub : 0;
+}
 
 void LH_Effect::VFunc01(const char* name) {
     Release();
-    mCore = fn_8047392C(atn::Loader::sInstance, name, 1);
+    mCore = Loader::sInstance->Request<LoadEffect>(name, 1);
 }
 
 } // namespace atn

@@ -3,6 +3,7 @@
 #define ATN_STRINGUTIL_H
 
 #include <stddef.h>
+#include <string.h>
 
 // String, file and number helpers of namespace atn. The function names are in LastWorld_tools.rso; the name of the
 // original header is unknown.
@@ -12,7 +13,9 @@ int atoi(const char* str);                                      // 0x800DC12C
 int atoi(const wchar_t* str);                                   // 0x800DC1DC
 float atof(const char* str);                                    // 0x800DC288
 void swprintf(wchar_t* buffer, const wchar_t* format, ...);     // 0x800DD3FC, no size argument
-char* FileReadBuffer(const char* name, unsigned int& size, bool arg2);  // 0x8006BA8C
+
+// Inlined in 0x8004AE84 and 0x8037D4C0. The name is descriptive.
+inline bool IsNotEmpty(const char* str) { return str != 0 && strlen(str) != 0; }
 
 }  // namespace atn
 

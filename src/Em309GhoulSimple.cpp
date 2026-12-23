@@ -32,8 +32,6 @@ void fn_801255C8(CharaPointMove* pointMove);
 void fn_80126214(CharaPointMove* pointMove);
 void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float speed, float a);
 // Moves a sphere through the collision objects; the entry gets the position where it stops.
-int fn_8004D388(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* start, const atn::Vector3* move,
-                float radius, unsigned int mask, const atn::ColliBase* ignore, int flag);
 }
 
 Em309GhoulSimple::Em309GhoulSimple(atn::Task* parent, const gs::NpcSetPoint* point)
@@ -545,14 +543,14 @@ void Em309GhoulSimple::vfunc64() {
                     atn::ColliEntry entry;
                     float speed = 10.0f;
                     atn::Vector3 move(mUnk1540.x * speed, -5.0f, mUnk1540.z * speed);
-                    if (fn_8004D388(lbl_8087EE98, &entry, &sphere.mCenter, &move, sphere.mRadius, 0x80020000, 0, 0)) {
+                    if (lbl_8087EE98->fn_8004D388(&entry, sphere.mCenter, move, sphere.mRadius, 0x80020000, 0, 0)) {
                         mPosition = entry.mPosition;
                         if ((entry.mUnk3C & 0x20) == 0x20) {
                             atn::SE::Play("SE_EM309_016", entry.mPosition, 1.0f, 0, -1);
                             atn::Vector3 direction;
                             atn::Vector3 end = sphere.mCenter + mUnk1540 * 50.0f;
                             atn::ColliEntry wall;
-                            if (fn_8004ED34(lbl_8087EE98, &wall, &sphere.mCenter, &end, 0x80000000, 0, 0)) {
+                            if (lbl_8087EE98->fn_8004ED34(&wall, sphere.mCenter, end, 0x80000000, 0, 0)) {
                                 direction = mUnk1540;
                                 direction.y = 0.0f;
                                 direction.fn_80011410(atn::RotMatrix(wall.mUnk28, (float)M_PI));

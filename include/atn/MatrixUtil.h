@@ -18,20 +18,8 @@ inline float atan2f(float y, float x) { return (float)atan2(y, x); }  // stands 
 
 namespace atn {
 
-inline float Vector3::fn_8000D3A4() const {
-    return PSVECMag((const Vec*)this);
-}
-
-inline void Vector3::fn_800F7FF0() {
-    PSVECNormalize((const Vec*)this, (Vec*)this);
-}
-
 inline float Vector3::fn_801C3910() const {
     return sqrt(x * x + z * z);
-}
-
-inline float Vector3::fn_801A03E8(const Vector3& other) const {
-    return PSVECDotProduct((const Vec*)this, (const Vec*)&other);
 }
 
 inline void Vector3::fn_80011410(const Matrix3x4& matrix) {
@@ -86,6 +74,19 @@ inline Matrix3x4 operator*(const Matrix3x4& a, const Matrix3x4& b) {
     return result;
 }
 
+// Transforms a point.
+inline Vector3 operator*(const Matrix3x4& matrix, const Vector3& v) {
+    Vector3 result(v);
+    PSMTXMultVec(matrix.m, (const Vec*)&result, (Vec*)&result);
+    return result;
+}
+
+inline Matrix3x4 GetInverse(const Matrix3x4& matrix) {
+    Matrix3x4 result(matrix);
+    PSMTXInverse(result.m, result.m);
+    return result;
+}
+
 inline void SetIdentity(Matrix3x4& matrix) {
     matrix.m[0][1] = matrix.m[0][2] = matrix.m[0][3] = matrix.m[1][0] = matrix.m[1][2] = matrix.m[1][3] =
         matrix.m[2][0] = matrix.m[2][1] = matrix.m[2][3] = 0.0f;
@@ -129,6 +130,15 @@ inline void Matrix3x4::Rotate(const Vector3& rotation) {
 
 inline Vector3 GetRow(const Matrix3x4& matrix, int row) {
     return Vector3(matrix.m[row][0], matrix.m[row][1], matrix.m[row][2]);
+}
+
+inline Vector3 GetColumn(const Matrix3x4& matrix, int column) {
+    return Vector3(matrix.m[0][column], matrix.m[1][column], matrix.m[2][column]);
+}
+
+inline Vector3 GetScale(const Matrix3x4& matrix) {
+    return Vector3(GetColumn(matrix, 0).fn_8000D3A4(), GetColumn(matrix, 1).fn_8000D3A4(),
+                   GetColumn(matrix, 2).fn_8000D3A4());
 }
 
 inline Vector3 GetTranslation(const Matrix3x4& matrix) {

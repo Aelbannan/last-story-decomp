@@ -29,7 +29,6 @@ extern const atn::Color lbl_807C8398(0.7f, 0.2f, 0.2f, 1.0f);
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // operator+
 int fn_8004D314(atn::ColliList* list, atn::Vector3* result, const atn::Vector3* position, const atn::Vector3* move,
                 float radius, unsigned int mask, int a, int b, float c);  // is there ground
 void fn_80126214(CharaPointMove* pointMove);
@@ -174,7 +173,7 @@ Em202SpiderBase::Em202SpiderBase(atn::Task* parent, const gs::NpcSetPoint* point
             name = cell + 8;
         }
     } while (csv.NextLine());
-    Event::String fileName(fn_8006AFF8(path, name));
+    Event::String fileName(path + name);
     mUnk15BC.VFunc01(fileName.c_str());
     mMoveSpeed = 0.5f;
     mTackle = db::GetSkill(1016);

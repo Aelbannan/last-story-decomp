@@ -1,20 +1,14 @@
 #include "Event/AnimationData.h"
 
 #include "atn/D2A_Task.h"
-
-extern "C" void fn_8006AD24(Event::String*, Event::String*);
-
-extern const char lbl_8073E780[];
+#include "atn/File.h"
 
 namespace Event {
 
 void AnimationData::load() {
     CommonOwner* owner = mOwner;
     String name = mName;
-    {
-        String suffix(lbl_8073E780 + 1);
-        fn_8006AD24(&name, &suffix);
-    }
+    atn::FileChangeExtension(name, "d2a");
     mObject = atn::D2A_Task::SetTask(owner, name.c_str(), 0);
     mType = 1;
     mObject->SetTaskPause(1);

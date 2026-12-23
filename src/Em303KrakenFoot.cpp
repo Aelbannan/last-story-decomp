@@ -42,12 +42,6 @@ static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
     return rotation;
 }
 
-static inline atn::Vector3 operator*(const atn::Matrix3x4& matrix, const atn::Vector3& v) {
-    atn::Vector3 result(v);
-    PSMTXMultVec(matrix.m, (const Vec*)&result, (Vec*)&result);
-    return result;
-}
-
 void Em303KrakenFoot::ResetAction() {
     mUnk14B8 = 0;
     mUnk14BC = 0;
@@ -75,7 +69,7 @@ void Em303KrakenFoot::ReleaseTarget() {
         atn::Vector3 start = mPosition;
         start.y = end.y;
         atn::ColliEntry entry;
-        if (fn_8004ED34(lbl_8087EE98, &entry, &start, &end, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
             entry.mPosition += entry.mUnk28;
             mUnk14D0->mPosition = entry.mPosition;
         }

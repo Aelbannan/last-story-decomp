@@ -39,6 +39,10 @@ int __fpclassifyd(double);
 #define isnan(x) (fpclassify(x) == FP_NAN)
 #define isnormal(x) (fpclassify(x) == FP_NORMAL)
 
+inline float fabsf(float x) {
+    return (float)__fabs((double)x);
+}
+
 inline long double fabsl(long double x) {
     return __fabs((double)x);
 }

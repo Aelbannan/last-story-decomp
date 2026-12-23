@@ -18,6 +18,7 @@
 #include "PlayerTask.h"
 #include "TeamAIManager.h"
 #include "atn/ColliBase.h"
+#include "atn/ColliUtil.h"
 #include "atn/DrawHelper.h"
 #include "atn/EffectManager.h"
 #include "atn/MatrixUtil.h"
@@ -55,19 +56,13 @@ struct ColliLineQuery {
     int mUnk80;              // +0x80
     int mUnk84[7];           // +0x84
     int mUnkA0;              // +0xA0
-    atn::Vector3 mStart;     // +0xA4
-    atn::Vector3 mEnd;       // +0xB0
+    atn::ColliSegment mSegment;  // +0xA4
     int mUnkBC;              // +0xBC
     int mUnkC0[7];           // +0xC0
 };
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-int fn_8004D388(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* start, const atn::Vector3* move,
-                float radius, unsigned int mask, const atn::ColliBase* ignore, int flag);
-int fn_8004ECC0(atn::ColliList* list, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                unsigned int mask, int, int);
-bool fn_80051B70(const atn::Vector3* line, const atn::Sphere* sphere);
 void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color* a, const atn::Color* b,
                  const atn::Color* c);  // colours of a material
 int fn_800FDB20(BattleTask* battle, CharaTask* attacker, CharaTask* target, int a, const db::Skill* skill, int hitId,
@@ -769,7 +764,7 @@ int Em206EggMonster::fn_802C38E4() {
         atn::Vector3 end = mUnk1584->mPosition;
         start.y += 20.0f;
         end.y += 20.0f;
-        bool isVisible = !fn_8004ECC0(lbl_8087EE98, 0, &start, &end, 0x80000000, 0, 0);
+        bool isVisible = !lbl_8087EE98->fn_8004ECC0(0, start, end, 0x80000000, 0, 0);
         switch (mUnk1594) {
         case 0:
             if (distance < 60.0f && mUnk15B4 != 0) {
@@ -895,7 +890,7 @@ void Em206EggMonster::fn_802C4480() {
         Transform(atn::RotMatrix('y', mRotation.y), move);
         atn::ColliEntry entry;
         atn::Sphere shape = fn_80176548(mPosition);
-        fn_8004D388(lbl_8087EE98, &entry, &shape.mCenter, &move, shape.mRadius, 0x80000000, &mColliCapsule, 0);
+        lbl_8087EE98->fn_8004D388(&entry, shape.mCenter, move, shape.mRadius, 0x80000000, &mColliCapsule, 0);
         atn::Vector3 position;
         position = entry.mPosition;
         position -= mUnk5A4;
@@ -1057,12 +1052,12 @@ void Em206EggMonster::fn_802C5F5C() {
         ColliLineQuery line;
         if (game->mCamera.mMode == game->mCamera.mPrevMode &&
             (game->mCamera.mMode == 3 || game->mCamera.mMode == 1 || game->mCamera.mMode == 4)) {
-            line.mStart = game->mCamera.mCamera.GetPosition();
-            line.mEnd = game->mCamera.mCamera.GetTarget();
-            line.mEnd -= line.mStart;
-            line.mEnd.fn_800F7FF0();
-            line.mEnd *= 800.0f;
-            line.mEnd += line.mStart;
+            line.mSegment.mStart = game->mCamera.mCamera.GetPosition();
+            line.mSegment.mEnd = game->mCamera.mCamera.GetTarget();
+            line.mSegment.mEnd -= line.mSegment.mStart;
+            line.mSegment.mEnd.fn_800F7FF0();
+            line.mSegment.mEnd *= 800.0f;
+            line.mSegment.mEnd += line.mSegment.mStart;
             atn::Sphere sphere = target;
             sphere.mRadius *= 1.4f;
             float distance = GetDistance(sphere.mCenter, game->mCamera.mCamera.GetPosition());
@@ -1081,7 +1076,7 @@ void Em206EggMonster::fn_802C5F5C() {
             atn::Vector2 center((screen0.x + screen1.x) * 0.5f, (screen0.y + screen1.y) * 0.5f);
             atn::Vector2 size((float)__fabs(screen0.x - screen1.x) * 0.5f, (float)__fabs(screen0.y - screen1.y) * 0.5f);
             bool isLockOn = false;
-            if (fn_80051B70(&line.mStart, &sphere) && fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius)) {
+            if (atn::fn_80051B70(line.mSegment, sphere) && fn_803ABE54(line.mSegment.mStart, sphere.mCenter, sphere.mRadius)) {
                 isLockOn = true;
                 fn_803E6ADC(GameUI::instance_, target.mCenter + corner0, target.mCenter + corner1);
                 GameTask::instance_->SetLocalFlag(0xFF, 1);
@@ -1232,7 +1227,7 @@ void Em206EggMonster::fn_802C6DF4() {
         atn::Vector3 start = mUnk14F4.GetTranslation();
         atn::Vector3 end = start + mUnk14DC;
         atn::ColliEntry entry;
-        if (fn_8004ED34(lbl_8087EE98, &entry, &start, &end, 6, &mColliCapsule, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 6, &mColliCapsule, 0)) {
             CharaTask* chara = 0;
             if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) == 2) {
                 chara = static_cast<CharaTask*>(entry.mOwner->GetOwner());

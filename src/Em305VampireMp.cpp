@@ -22,8 +22,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);           // operator+
-int fn_800CB58C(const atn::SoundHandle* sound);                                      // is the sound playing
 void fn_800CB6E4(atn::SoundHandle* sound, const atn::Vector3& position);             // moves the sound
 atn::Vector3 fn_801781B0(const CharaTask* chara);                                    // middle of the collision capsule
 void fn_803E6850(GameUI* ui, const CharaTask* chara, int count, int max, int a);     // adds a counter to the screen
@@ -66,7 +64,7 @@ Em305VampireMp::Em305VampireMp(atn::Task* parent, const gs::NpcSetPoint* point)
             name = cell + 8;
         }
     } while (csv.NextLine());
-    Event::String fileName(fn_8006AFF8(path, name));
+    Event::String fileName(path + name);
     mUnk14D4.VFunc01(fileName.c_str());
     mUnk1564.LoadRequest("/effect/ef_uc031.efp");
     mUnk1570.LoadRequest("/effect/ef_uc007.efp");
@@ -195,12 +193,12 @@ void Em305VampireMp::LoopExecute() {
     } else {
         if (mActionMode == 7 && mUnk14F8 == 1) {
             mUnk15A0.Stop(5, 0);
-            if (!fn_800CB58C(&mUnk15A4)) {
+            if (!mUnk15A4.fn_800CB58C()) {
                 mUnk15A4 = atn::SE::Play("SE_EM305_002", mPosition, 1.0f, 0, -1);
             }
         } else {
             mUnk15A4.Stop(5, 0);
-            if (!fn_800CB58C(&mUnk15A0)) {
+            if (!mUnk15A0.fn_800CB58C()) {
                 mUnk15A0 = atn::SE::Play("SE_EM305_001", mPosition, 1.0f, 0, -1);
             }
         }
@@ -425,7 +423,7 @@ void Em305VampireMp::vfunc69() {
             start.y += 3.0f;
             end.y += 3.0f;
             atn::ColliEntry entry;
-            if (!fn_8004ED34(lbl_8087EE98, &entry, &start, &end, 0x80000000, &mColliCapsule, 0)) {
+            if (!lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, &mColliCapsule, 0)) {
                 atn::Vector3 direction = end - start;
                 direction.fn_800F7FF0();
                 mRotation.y = GetRotation(direction).y;

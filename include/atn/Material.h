@@ -9,6 +9,8 @@ namespace atn {
 // Only the member used so far is listed.
 class Material {
 public:
+    ~Material();  // 0x8007C3F8
+
     void SetUnk18(const GXColor& color) { mUnk18 = color; }
 
     unsigned char mUnk00[0x18];  // +0x00, unknown

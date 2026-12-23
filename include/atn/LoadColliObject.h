@@ -2,6 +2,7 @@
 #define ATN_LOADCOLLIOBJECT_H
 
 #include "atn/LoadCore.h"
+#include "atn/Sphere.h"
 
 namespace atn {
 
@@ -9,10 +10,17 @@ struct ColliObjectData;
 
 class LoadColliObject : public LoadCore {
 public:
+    explicit LoadColliObject(const char* name) : LoadCore(name), mObjectData(0) {
+        mBound.mCenter.x = 0.0f;
+        mBound.mCenter.y = 0.0f;
+        mBound.mCenter.z = 0.0f;
+        mBound.mRadius = 0.0f;
+    }
     virtual ~LoadColliObject();
     virtual void VFunc01();
 
-    ColliObjectData* mObjectData; // +0x5C
+    ColliObjectData* mObjectData;  // +0x5C
+    Sphere mBound;                 // +0x60: calculated by 0x80472424
 };
 
 } // namespace atn

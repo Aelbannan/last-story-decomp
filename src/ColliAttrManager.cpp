@@ -252,7 +252,7 @@ int ColliAttrManager::CheckAttr(atn::ColliEntry* result, const CharaTask* chara,
         return mForceAttrId;
     }
     atn::ColliList* colliList = lbl_8087EE98;
-    if (fn_8004ED34(colliList, result, &start, &end, chara->fn_80179D44(), &chara->mColliCapsule, 0)) {
+    if (colliList->fn_8004ED34(result, start, end, chara->fn_80179D44(), &chara->mColliCapsule, 0)) {
         if (result->mTransform != 0) {
             return result->mTransform->mField00;
         }

@@ -38,10 +38,7 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 extern "C" {
 void fn_8003EA3C(AttackInfo::Unk64* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
-int fn_8004D388(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* start, const atn::Vector3* move,
-                float radius, unsigned int mask, const atn::ColliBase* ignore, int flag);
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3& position, float radius, unsigned int color, float a);
-Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // operator+
 void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color* a, const atn::Color* b,
                  const atn::Color* c);  // colours of a material
 float fn_8012DB04(const CharaStatus* status);  // speed of the motions
@@ -297,7 +294,7 @@ Em206CocoonMp::Em206CocoonMp(atn::Task* parent, const gs::NpcSetPoint* point)
             name = (*it).c_str() + 8;
         }
     }
-    Event::String fileName(fn_8006AFF8(path, name));
+    Event::String fileName(path + name);
     mUnk191C.LoadRequest("/effect/ef_uc015.efp");
     mUnk14D4.VFunc01(fileName.c_str());
     mUnk14A8_80 = 1;
@@ -626,8 +623,7 @@ void Em206CocoonMp::fn_802BC4EC(float power, const atn::Vector3& rotation, float
     shape.mRadius = mUnk620;
     unsigned int mask = 0x80000000;
     mask |= fn_80179D44();
-    fn_8004D388(lbl_8087EE98, &entry, &shape.mCenter, &move, shape.mRadius, mask, &mColliCapsule,
-                0);
+    lbl_8087EE98->fn_8004D388(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mUnk5A4;
     position.y -= shape.mRadius;
@@ -985,8 +981,7 @@ void Em206CocoonMp::fn_802BEE44() {
     atn::Sphere shape = fn_80176548(position);
     unsigned int mask = 0x80000000;
     mask |= fn_80179D44();
-    fn_8004D388(lbl_8087EE98, &entry, &shape.mCenter, &move, shape.mRadius, mask, &mColliCapsule,
-                0);
+    lbl_8087EE98->fn_8004D388(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mUnk5A4;
     position.y -= shape.mRadius;
@@ -1080,8 +1075,7 @@ void Em206CocoonMp::fn_802BF5C0() {
     atn::Sphere shape = fn_80176548(position);
     unsigned int mask = 0x80000000;
     mask |= fn_80179D44();
-    fn_8004D388(lbl_8087EE98, &entry, &shape.mCenter, &move, shape.mRadius, mask, &mColliCapsule,
-                0);
+    lbl_8087EE98->fn_8004D388(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mUnk5A4;
     position.y -= shape.mRadius;

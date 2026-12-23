@@ -32,7 +32,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // operator+
 void fn_80105BD8(BattleTask* battle, atn::Model* model);
 float fn_8010CB2C(BattleTask* battle, const CharaTask* chara, float a);
 void fn_80126214(CharaPointMove* pointMove);
@@ -148,7 +147,7 @@ Em001Necromancer::Em001Necromancer(atn::Task* parent, const gs::NpcSetPoint* poi
             name = cell + 8;
         }
     } while (csv.NextLine());
-    Event::String fileName(fn_8006AFF8(path, name));
+    Event::String fileName(path + name);
     mUnk14B0.VFunc01(fileName.c_str());
     mUnk1578.LoadRequest("/effect/cm002/cm002_00.efp");
     mUnk1584.LoadRequest("/effect/ef_sk026a.efp");
@@ -606,7 +605,7 @@ void Em001Necromancer::fn_80246E48() {
     atn::ColliEntry entry;
     mPosition = mUnk155C;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mUnk155C;
-    if (fn_8004ED34(lbl_8087EE98, &entry, &mUnk155C, &end, 0x80000000, &mColliCapsule, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&entry, mUnk155C, end, 0x80000000, &mColliCapsule, 0)) {
         mPosition = entry.mPosition;
     }
     mRotation.y = mUnk1568;
@@ -661,7 +660,7 @@ void Em001Necromancer::fn_80247258() {
             start.y += 10.0f;
             atn::Vector3 end = position;
             end.y -= 10.0f;
-            if (fn_8004ED34(lbl_8087EE98, &entry, &start, &end, 0x80000000, 0, 0)) {
+            if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
                 position = entry.mUnk04;
             }
             chara->mUnk12A6_80 = 0;

@@ -56,6 +56,20 @@ public:
         }
     }
 
+    void FadeIn(int frames) {
+        if (IsAttachedSound()) {
+            mSound->FadeIn(frames);
+        }
+    }
+
+    int GetRemainingFadeFrames() const {
+        if (IsAttachedSound()) {
+            return mSound->GetRemainingFadeFrames();
+        }
+
+        return 0;
+    }
+
     void Pause(bool flag, int frames) {
         if (IsAttachedSound()) {
             mSound->Pause(flag, frames);

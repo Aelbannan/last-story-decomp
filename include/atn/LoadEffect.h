@@ -4,13 +4,11 @@
 #include "atn/LoadCore.h"
 #include "atn/Texture.h"
 
+#include <string.h>
+
 namespace atn {
 
 class ModelBase;
-
-struct EffectSub {
-    unsigned int mField00; // +0x00
-};
 
 // Element of the effect file, sizeof 0x138.
 struct EffectEntry {
@@ -33,17 +31,24 @@ union EffectResource {
     Texture* mTexture;
 };
 
+// Contents of the file, sizeof 0x44: cleared with memset by the constructor of LoadEffect. The name is descriptive.
+struct EffectSub {
+    unsigned int mUnk00[2];      // +0x00
+    unsigned int mCount;         // +0x08
+    EffectEntry* mEntries;       // +0x0C
+    unsigned char mUnk10[0x24];  // +0x10
+    EffectResource* mResults;    // +0x34
+    unsigned char mUnk38[0xC];   // +0x38
+};
+
 class LoadEffect : public LoadCore {
 public:
+    explicit LoadEffect(const char* name) : LoadCore(name), mUnkA0(0) { memset(&mSub, 0, sizeof(mSub)); }
     virtual ~LoadEffect();
     virtual void VFunc01();
 
-    EffectSub mSub;                  // +0x5C
-    unsigned int mPad60;             // +0x60
-    unsigned int mCount;             // +0x64
-    EffectEntry* mEntries;           // +0x68
-    unsigned char mPad6C[0x24];      // +0x6C..+0x8F
-    EffectResource* mResults;        // +0x90
+    EffectSub mSub;  // +0x5C
+    int mUnkA0;      // +0xA0
 };
 
 } // namespace atn

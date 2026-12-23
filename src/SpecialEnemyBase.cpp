@@ -15,6 +15,7 @@
 #include "PlayerManager.h"
 #include "atn/ColliBase.h"
 #include "atn/ColliSphere.h"
+#include "atn/ColliUtil.h"
 #include "atn/MatrixUtil.h"
 #include "atn/MindowsFolder.h"
 #include "atn/RenderManager.h"
@@ -24,12 +25,6 @@
 
 static const char* const SE_LOCK_ON = "SE_UICOM_011";
 
-// Line from one point to another. The name is descriptive.
-struct ColliLine {
-    atn::Vector3 mStart;  // +0x00
-    atn::Vector3 mEnd;    // +0x0C
-};
-
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 bool fn_8011D21C(const signed char* order);
@@ -38,9 +33,6 @@ void fn_80126214(CharaPointMove* pointMove);
 bool fn_8017B3C0(CharaTask* chara);
 void fn_8017B434(CharaTask* chara);
 void fn_8017BC4C(CharaTask* chara);
-int fn_8006A004(const Event::String* string, const char* text, unsigned int position, unsigned int count);  // find
-Event::String fn_80069BF4(const Event::String* string, unsigned int position, unsigned int count);          // substr
-bool fn_80051B70(const ColliLine* line, const atn::Sphere* sphere);
 bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
 void fn_803E3050(GameUI* ui, atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& size, float distance);
 void fn_803E6ADC(GameUI* ui, const atn::Vector3& a, const atn::Vector3& b);
@@ -83,10 +75,9 @@ int SpecialEnemyBase::fn_805A3D6C(char* name, const char* userData) {
     const char* entry = strstr(userData, "db_name=");
     if (entry != 0) {
         Event::String text(entry + 8);
-        const char* extension = ".csv";
-        int end = fn_8006A004(&text, extension, 0, strlen(extension));
-        if (end != -1) {
-            text = fn_80069BF4(&text, 0, end + 4);
+        unsigned long end = text.find(".csv");
+        if (end != std::string::npos) {
+            text = text.substr(0, end + 4);
         }
         if (name != 0) {
             sprintf(name, "%s", text.c_str());
@@ -271,7 +262,7 @@ bool SpecialEnemyBase::fn_805A4A58(const TargetPoint& point) {
     }
     GameTask* game = GameTask::instance_;
     if (game->mCamera.mMode == 3 || game->mCamera.mMode == 1 || game->mCamera.mMode == 4) {
-        ColliLine line;
+        atn::ColliSegment line;
         line.mStart = game->mCamera.mCamera.GetPosition();
         line.mEnd = game->mCamera.mCamera.GetTarget();
         line.mEnd -= line.mStart;
@@ -299,7 +290,7 @@ bool SpecialEnemyBase::fn_805A4A58(const TargetPoint& point) {
         atn::Vector2 size((float)__fabs(screen0.x - screen1.x) * 0.5f, (float)__fabs(screen0.y - screen1.y) * 0.5f);
         size.x += 12.0f;
         size.y += 12.0f;
-        if (fn_80051B70(&line, &sphere) && fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius)) {
+        if (atn::fn_80051B70(line, sphere) && fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius)) {
             fn_803E6ADC(GameUI::instance_, target.mCenter + corner0, target.mCenter + corner1);
             atn::SE::Play(SE_LOCK_ON, 1.0f, 0, -1);
             return true;

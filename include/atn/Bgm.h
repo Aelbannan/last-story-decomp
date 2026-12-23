@@ -6,15 +6,27 @@
 
 namespace atn {
 
-// Loader and player of a music stream. The class name is in LastWorld_tools.rso (atn::Bgm::LoadStep);
-// that it is this type is inferred from its state and SoundHandle.
-struct Bgm {
-    int mUnk00;          // +0x00
+// Loader and player of a music stream, sizeof 0x14 (array element in GameBgm). Vtable 0x80777570.
+class Bgm {
+public:
+    Bgm();           // 0x8004AD9C
+    virtual ~Bgm();  // 0x8004ADF4
+
+    // The names below are descriptive. Both load functions return whether the stream is being prepared.
+    bool Load(const char* name, int startTime);  // 0x8004AE84, startTime in ms
+    bool fn_8004AFAC(const char* name, int arg1, int startTime);  // 0x8004AFAC
+    bool fn_8004B0E4();                         // 0x8004B0E4: 1 while the stream is being prepared
+    bool Start(float volume, int frame);         // 0x8004B158: fades the prepared stream in
+    void Stop(int frame);                       // 0x8004B1EC
+
+    // Inlined in 0x8037CB38 and 0x8037D274. The names are descriptive.
+    bool HasFlag(unsigned int flag) const { return (mUnk10 & flag) == flag; }
+    void ClearFlag(unsigned int flag) { mUnk10 &= ~flag; }
+
     int mUnk04;          // +0x04: 1 while the stream is being prepared (0x8004B0E4)
     SoundHandle mUnk08;  // +0x08
-    int mUnk0C;          // +0x0C
-    int mUnk10;          // +0x10
-    int mUnk14;          // +0x14
+    int mUnk0C;          // +0x0C: second argument of 0x800CFDA0
+    unsigned int mUnk10;  // +0x10: bit 0: GameBgm keeps the position when this music stops
 };
 
 }  // namespace atn

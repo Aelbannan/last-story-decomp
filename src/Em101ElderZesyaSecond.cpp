@@ -27,7 +27,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // operator+
 void fn_80126214(CharaPointMove* pointMove);
 void fn_801603CC(CharaTask* chara, int a, float b);  // starts the magic of mSkill
 int fn_8059C6E0(SkillEffectManager* manager, const db::Skill* skill, const CharaTask* chara);
@@ -92,7 +91,7 @@ Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, const gs::NpcSet
             name = cell + 8;
         }
     } while (csv.NextLine());
-    Event::String fileName(fn_8006AFF8(path, name));
+    Event::String fileName(path + name);
     mUnk14B0.VFunc01(fileName.c_str());
     mUnk1518.LoadRequest("cm002_00.efp");
     mUnk1524.LoadRequest("ef_sk026a.efp");
@@ -455,7 +454,7 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
         atn::Vector3 start = mUnk14E4 + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 end = mUnk14E4 + atn::Vector3(0.0f, -100.0f, 0.0f);
         atn::ColliEntry entry;
-        if (fn_8004ED34(lbl_8087EE98, &entry, &start, &end, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
             mUnk14E4 = entry.mPosition;
         }
         mUnk14E4 += atn::Vector3(0.0f, 0.0f, 1.0f);
@@ -504,7 +503,7 @@ void Em101ElderZesyaSecond::fn_8025C460() {
     atn::ColliEntry entry;
     mPosition = mUnk1508;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mUnk1508;
-    if (fn_8004ED34(lbl_8087EE98, &entry, &mUnk1508, &end, 0x80000000, &mColliCapsule, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&entry, mUnk1508, end, 0x80000000, &mColliCapsule, 0)) {
         mPosition = entry.mPosition;
     }
     mRotation.y = mUnk1514;

@@ -30,17 +30,6 @@ namespace atn {
 }  // namespace atn
 
 extern "C" char* __nw__FUl9MemoryTagPCcPCci(unsigned int size, int type, const char* file, const char* file2, int flag);
-extern "C" void fn_80060D58(atn::DrawHelper* helper, int color, float x, float y, float z, float width);
-extern "C" float lbl_80880BD0;
-extern "C" float lbl_80880BD4;
-extern "C" float lbl_80880BD8;
-extern "C" float lbl_80880BDC;
-extern "C" float lbl_80880BE0;
-extern "C" float lbl_80880BE4;
-extern "C" float lbl_80880BE8;
-extern "C" float lbl_80880BEC;
-extern "C" float lbl_80880BF0;
-extern "C" float lbl_80880BF4;
 extern "C" char lbl_807321F0[];
 
 namespace atn {
@@ -48,8 +37,8 @@ namespace atn {
 inline Mindows::Mindows(Task* task)
     : mTask(task), mField04(0), mField08(0), mField0C(0),
       mRoot(0, lbl_807321F0 + 0x34), mTemp(0, lbl_807321F0 + 0x41),
-      mFieldD8(lbl_80880BE8), mFieldDC(lbl_80880BEC), mFieldE0(lbl_80880BF0),
-      mFieldE4(lbl_80880BF4), mFieldE8(0), mFieldEC(0), mFieldF0(0) {
+      mFieldD8(340.0f), mFieldDC(40.0f), mFieldE0(260.0f),
+      mFieldE4(160.0f), mFieldE8(0), mFieldEC(0), mFieldF0(0) {
     mRoot.Activate();
 }
 
@@ -169,7 +158,7 @@ void MindowsRadian::ClearText() {
 
 void MindowsRadian::CommitText() {
     if (strlen(mText) != 0) {
-        *mValue = atn::atof(mText) * lbl_80880BE0;
+        *mValue = atn::atof(mText) * 0.017453292f;
     }
     if (*mValue < mMin) {
         *mValue = mMin;
@@ -369,23 +358,20 @@ void MindowsUInt::Activate() {
 void MindowsInt::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
     if (*rowCounter < param->mLastRow) {
         if (param->mFirstRow <= *rowCounter) {
-            float y = param->mY + lbl_80880BD0 * (float)(*rowCounter - param->mFirstRow);
+            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
             if (param->mSelected == *rowCounter) {
-                int color = 0xFF8080FF;
-                if (param->mEditFlag != 0) {
-                    color = 0xFF808000;
-                }
-                fn_80060D58(atn::DrawHelper::instance_, color, param->mX, y, lbl_80880BD4, param->mWidth);
+                unsigned int color = param->mEditFlag != 0 ? 0xFF808000 : 0xFF8080FF;
+                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
             }
-            atn::DrawHelper::instance_->DrawFont(param->mX + lbl_80880BD0 * (float)indent, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, mName, -1, 0, 0, lbl_80880BD8, 0);
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, mName, -1, 0, 0, 0.0f, 0);
             if (param->mSelected == *rowCounter && param->mEditFlag != 0) {
-                float x = param->mX + param->mWidth - lbl_80880BDC * (float)strlen(mText);
-                atn::DrawHelper::instance_->DrawFont(x, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, mText, -1, 0, 0, lbl_80880BD8, 0);
+                float x = param->mX + param->mWidth - 8.0f * (float)strlen(mText);
+                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, mText, -1, 0, 0, 0.0f, 0);
             } else {
                 char buf[32];
                 sprintf(buf, lbl_807321F0, *mValue);
-                float x = param->mX + param->mWidth - lbl_80880BDC * (float)strlen(buf);
-                atn::DrawHelper::instance_->DrawFont(x, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, buf, -1, 0, 0, lbl_80880BD8, 0);
+                float x = param->mX + param->mWidth - 8.0f * (float)strlen(buf);
+                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
             }
         }
         (*rowCounter)++;
@@ -395,23 +381,20 @@ void MindowsInt::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
 void MindowsUInt::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
     if (*rowCounter < param->mLastRow) {
         if (param->mFirstRow <= *rowCounter) {
-            float y = param->mY + lbl_80880BD0 * (float)(*rowCounter - param->mFirstRow);
+            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
             if (param->mSelected == *rowCounter) {
-                int color = 0xFF8080FF;
-                if (param->mEditFlag != 0) {
-                    color = 0xFF808000;
-                }
-                fn_80060D58(atn::DrawHelper::instance_, color, param->mX, y, lbl_80880BD4, param->mWidth);
+                unsigned int color = param->mEditFlag != 0 ? 0xFF808000 : 0xFF8080FF;
+                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
             }
-            atn::DrawHelper::instance_->DrawFont(param->mX + lbl_80880BD0 * (float)indent, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, mName, -1, 0, 0, lbl_80880BD8, 0);
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, mName, -1, 0, 0, 0.0f, 0);
             if (param->mSelected == *rowCounter && param->mEditFlag != 0) {
-                float x = param->mX + param->mWidth - lbl_80880BDC * (float)strlen(mText);
-                atn::DrawHelper::instance_->DrawFont(x, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, mText, -1, 0, 0, lbl_80880BD8, 0);
+                float x = param->mX + param->mWidth - 8.0f * (float)strlen(mText);
+                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, mText, -1, 0, 0, 0.0f, 0);
             } else {
                 char buf[32];
                 sprintf(buf, lbl_807321F0 + 6, *mValue);
-                float x = param->mX + param->mWidth - lbl_80880BDC * (float)strlen(buf);
-                atn::DrawHelper::instance_->DrawFont(x, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, buf, -1, 0, 0, lbl_80880BD8, 0);
+                float x = param->mX + param->mWidth - 8.0f * (float)strlen(buf);
+                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
             }
         }
         (*rowCounter)++;
@@ -421,23 +404,20 @@ void MindowsUInt::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
 void MindowsFloat::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
     if (*rowCounter < param->mLastRow) {
         if (param->mFirstRow <= *rowCounter) {
-            float y = param->mY + lbl_80880BD0 * (float)(*rowCounter - param->mFirstRow);
+            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
             if (param->mSelected == *rowCounter) {
-                int color = 0xFF8080FF;
-                if (param->mEditFlag != 0) {
-                    color = 0xFF808000;
-                }
-                fn_80060D58(atn::DrawHelper::instance_, color, param->mX, y, lbl_80880BD4, param->mWidth);
+                unsigned int color = param->mEditFlag != 0 ? 0xFF808000 : 0xFF8080FF;
+                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
             }
-            atn::DrawHelper::instance_->DrawFont(param->mX + lbl_80880BD0 * (float)indent, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, mName, -1, 0, 0, lbl_80880BD8, 0);
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, mName, -1, 0, 0, 0.0f, 0);
             if (param->mSelected == *rowCounter && param->mEditFlag != 0) {
-                float x = param->mX + param->mWidth - lbl_80880BDC * (float)strlen(mText);
-                atn::DrawHelper::instance_->DrawFont(x, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, mText, -1, 0, 0, lbl_80880BD8, 0);
+                float x = param->mX + param->mWidth - 8.0f * (float)strlen(mText);
+                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, mText, -1, 0, 0, 0.0f, 0);
             } else {
                 char buf[32];
                 sprintf(buf, lbl_807321F0 + 0xB, *mValue);
-                float x = param->mX + param->mWidth - lbl_80880BDC * (float)strlen(buf);
-                atn::DrawHelper::instance_->DrawFont(x, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, buf, -1, 0, 0, lbl_80880BD8, 0);
+                float x = param->mX + param->mWidth - 8.0f * (float)strlen(buf);
+                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
             }
         }
         (*rowCounter)++;
@@ -447,23 +427,20 @@ void MindowsFloat::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
 void MindowsRadian::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
     if (*rowCounter < param->mLastRow) {
         if (param->mFirstRow <= *rowCounter) {
-            float y = param->mY + lbl_80880BD0 * (float)(*rowCounter - param->mFirstRow);
+            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
             if (param->mSelected == *rowCounter) {
-                int color = 0xFF8080FF;
-                if (param->mEditFlag != 0) {
-                    color = 0xFF808000;
-                }
-                fn_80060D58(atn::DrawHelper::instance_, color, param->mX, y, lbl_80880BD4, param->mWidth);
+                unsigned int color = param->mEditFlag != 0 ? 0xFF808000 : 0xFF8080FF;
+                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
             }
-            atn::DrawHelper::instance_->DrawFont(param->mX + lbl_80880BD0 * (float)indent, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, mName, -1, 0, 0, lbl_80880BD8, 0);
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, mName, -1, 0, 0, 0.0f, 0);
             if (param->mSelected == *rowCounter && param->mEditFlag != 0) {
-                float x = param->mX + param->mWidth - lbl_80880BDC * (float)strlen(mText);
-                atn::DrawHelper::instance_->DrawFont(x, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, mText, -1, 0, 0, lbl_80880BD8, 0);
+                float x = param->mX + param->mWidth - 8.0f * (float)strlen(mText);
+                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, mText, -1, 0, 0, 0.0f, 0);
             } else {
                 char buf[32];
-                sprintf(buf, lbl_807321F0 + 0xB, *mValue * lbl_80880BE4);
-                float x = param->mX + param->mWidth - lbl_80880BDC * (float)strlen(buf);
-                atn::DrawHelper::instance_->DrawFont(x, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, buf, -1, 0, 0, lbl_80880BD8, 0);
+                sprintf(buf, lbl_807321F0 + 0xB, *mValue * 57.295776f);
+                float x = param->mX + param->mWidth - 8.0f * (float)strlen(buf);
+                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
             }
         }
         (*rowCounter)++;
@@ -473,16 +450,16 @@ void MindowsRadian::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
 void MindowsBool::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
     if (*rowCounter < param->mLastRow) {
         if (param->mFirstRow <= *rowCounter) {
-            float y = param->mY + lbl_80880BD0 * (float)(*rowCounter - param->mFirstRow);
+            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
             if (param->mSelected == *rowCounter) {
-                int color = 0xFF8080FF;
-                fn_80060D58(atn::DrawHelper::instance_, color, param->mX, y, lbl_80880BD4, param->mWidth);
+                unsigned int color = 0xFF8080FF;
+                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
             }
-            atn::DrawHelper::instance_->DrawFont(param->mX + lbl_80880BD0 * (float)indent, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, mName, -1, 0, 0, lbl_80880BD8, 0);
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, mName, -1, 0, 0, 0.0f, 0);
             char buf[32];
             sprintf(buf, lbl_807321F0 + 0x10, *mValue != 0 ? lbl_807321F0 + 0x13 : lbl_807321F0 + 0x18);
-            float x = param->mX + param->mWidth - lbl_80880BDC * (float)strlen(buf);
-            atn::DrawHelper::instance_->DrawFont(x, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, buf, -1, 0, 0, lbl_80880BD8, 0);
+            float x = param->mX + param->mWidth - 8.0f * (float)strlen(buf);
+            atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
         }
         (*rowCounter)++;
     }
@@ -491,16 +468,16 @@ void MindowsBool::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
 void MindowsFlag::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
     if (*rowCounter < param->mLastRow) {
         if (param->mFirstRow <= *rowCounter) {
-            float y = param->mY + lbl_80880BD0 * (float)(*rowCounter - param->mFirstRow);
+            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
             if (param->mSelected == *rowCounter) {
-                int color = 0xFF8080FF;
-                fn_80060D58(atn::DrawHelper::instance_, color, param->mX, y, lbl_80880BD4, param->mWidth);
+                unsigned int color = 0xFF8080FF;
+                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
             }
-            atn::DrawHelper::instance_->DrawFont(param->mX + lbl_80880BD0 * (float)indent, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, mName, -1, 0, 0, lbl_80880BD8, 0);
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, mName, -1, 0, 0, 0.0f, 0);
             char buf[32];
             sprintf(buf, lbl_807321F0 + 0x10, (*mValue & mMask) == mMask ? lbl_807321F0 + 0x13 : lbl_807321F0 + 0x18);
-            float x = param->mX + param->mWidth - lbl_80880BDC * (float)strlen(buf);
-            atn::DrawHelper::instance_->DrawFont(x, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, buf, -1, 0, 0, lbl_80880BD8, 0);
+            float x = param->mX + param->mWidth - 8.0f * (float)strlen(buf);
+            atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
         }
         (*rowCounter)++;
     }
@@ -509,14 +486,14 @@ void MindowsFlag::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
 void MindowsFolder::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
     if (*rowCounter < param->mLastRow) {
         if (param->mFirstRow <= *rowCounter) {
-            float y = param->mY + lbl_80880BD0 * (float)(*rowCounter - param->mFirstRow);
+            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
             if (param->mSelected == *rowCounter) {
-                int color = 0xFF8080FF;
-                fn_80060D58(atn::DrawHelper::instance_, color, param->mX, y, lbl_80880BD4, param->mWidth);
+                unsigned int color = 0xFF8080FF;
+                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
             }
             char buf[32];
             sprintf(buf, lbl_807321F0 + 0x1E, mOpen != 0 ? '-' : '+', mName);
-            atn::DrawHelper::instance_->DrawFont(param->mX + lbl_80880BD0 * (float)indent, y, lbl_80880BD4, lbl_80880BD0, lbl_80880BD0, buf, -1, 0, 0, lbl_80880BD8, 0);
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
         }
         (*rowCounter)++;
         if (mOpen != 0) {

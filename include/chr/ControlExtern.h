@@ -27,7 +27,6 @@ void fn_80107A68(BattleTask* effects, const atn::ModelBase* model);
 void fn_80107FD8(BattleTask* effects, const atn::ModelBase* a, const atn::ModelBase* b);
 void fn_80108080(BattleTask* effects, const atn::ModelBase* model);
 int fn_801231D0(ConfigKeyInput* input, int button);
-void fn_8037D49C(GameBgm* bgm, int frames, float volume);
 void fn_804DA694(MP::Manager2* manager);
 void fn_8054770C(Np131LivingArmor* armor, GimmickCommon* gimmick);
 }

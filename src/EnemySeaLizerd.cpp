@@ -136,7 +136,7 @@ void EnemySeaLizerd::fn_80354DA4() {
     atn::Vector3 end = mAIData.mTarget->mPosition;
     end.y += 11.0f;
     atn::ColliEntry entry;
-    if (fn_8004ED34(lbl_8087EE98, &entry, &start, &end, 0x80000006, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000006, 0, 0)) {
         mUnk14B8 -= 30;
     } else {
         mActionMode = 7;
@@ -202,7 +202,7 @@ void EnemySeaLizerd::fn_80355390() {
     end.y -= 20.0f;
     atn::ColliEntry entry;
     atn::ColliList* list = lbl_8087EE98;
-    if (fn_8004ED34(list, &entry, &start, &end, fn_80179D44() | 0x80000000, 0, 0)) {
+    if (list->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
         mUnk14D8 = entry.mUnk04;
     }
     atn::Vector3 direction = mUnk14D8 - mPosition;

@@ -8,11 +8,8 @@
 #include <string.h>
 
 namespace atn {
-struct ColliQuery {
-    unsigned char mPad00[12];
-    float mField0C; // +0x0C
-};
 class ColliBase;
+struct ColliEntry;
 class Task;
 
 // Every live collision object. Member and class names are descriptive, not recovered.
@@ -22,6 +19,14 @@ public:
     void Remove(ColliBase* colli);  // 0x8004CBB0
 
     static ColliList* GetInstance();  // 0x801404F8
+    // Moves a sphere from start by move and finds what it hits first.
+    int fn_8004D388(ColliEntry* result, const Vector3& start, const Vector3& move, float radius, unsigned int mask,
+                    const ColliBase* ignore, int flag);  // 0x8004D388
+    // Finds what the line from start to end hits first. The result may be null.
+    int fn_8004ECC0(Vector3* hit, const Vector3& start, const Vector3& end, unsigned int mask, const ColliBase* ignore,
+                    int flag);  // 0x8004ECC0
+    int fn_8004ED34(ColliEntry* result, const Vector3& start, const Vector3& end, unsigned int mask,
+                    const ColliBase* ignore, int flag);  // 0x8004ED34
 
 private:
     unsigned int mCount;      // +0x0000
@@ -48,7 +53,20 @@ struct ColliPoint {
     float mY;
     float mZ;
 };
-// sizeof 0x10.
+// sizeof 0x18.
+struct ColliSegment {
+    Vector3 mStart;  // +0x00, copied as a Vector3 by the constructor of BattleCharaTask (0x800E2C64)
+    Vector3 mEnd;    // +0x0C
+};
+// sizeof 0x1C.
+struct ColliCapsuleShape : ColliSegment {
+    float mRadius;  // +0x18
+};
+// sizeof 0x18.
+struct ColliRay {
+    Vector3 mOrigin;     // +0x00
+    Vector3 mDirection;  // +0x0C, length 1
+};
 // Result of a collision query, sizeof 0x50. Layout from 0x8004ED34, which fills one; the
 // constructor is inlined in 0x80184188 and 0x80184548.
 struct ColliEntry {
@@ -65,11 +83,15 @@ struct ColliEntry {
     int mUnk40;                  // +0x40
     Vector3 mUnk44;              // +0x44
 };
+// Position in the collision grid, sizeof 0x0C.
+struct ColliGridPos {
+    int mX;     // +0x00, -1: no position
+    int mY;     // +0x04
+    int mSize;  // +0x08
+};
 struct ColliVec {
     int mPad0;
-    float mX;
-    float mY;
-    float mZ;
+    Vector3 mOrigin;  // +0x04
     unsigned char mPad1[12];
     float mW;
 };
@@ -77,14 +99,16 @@ class ColliBase {
 public:
     ColliBase(int type);
     virtual ~ColliBase();
-    virtual int Collide1(ColliEntry* entry, int count, ColliQuery* query,
+    virtual int Collide1(ColliEntry* entry, int count, Sphere* query,
                          unsigned int mask, unsigned int arg4);
-    virtual int Collide2(ColliEntry* entry, int count, ColliQuery* query,
+    virtual int Collide2(ColliEntry* entry, int count, ColliSegment* query,
                          unsigned int mask, unsigned int arg4);
-    virtual int Collide3(ColliEntry* entry, int count, ColliQuery* query,
+    virtual int Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query,
                          unsigned int mask, unsigned int arg4);
     virtual void Update();
     virtual void GetGridPos(ColliVec* vec);
+
+    bool fn_80056EB0(const ColliGridPos& position) const;  // 0x80056EB0: is this object near the position
 
     unsigned int GetFlags() const { return mFlags; }
     void SetFlags(unsigned int flags) { mFlags |= flags; }
@@ -110,9 +134,5 @@ extern atn::ColliList* lbl_8087EE98;
 inline atn::ColliList* fn_801404F8() { return lbl_8087EE98; }  // 0x801404F8
 
 inline atn::ColliList* atn::ColliList::GetInstance() { return lbl_8087EE98; }
-
-// Finds what a line from start to end hits first. result may be null. The real name is not known.
-extern "C" int fn_8004ED34(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* start, const atn::Vector3* end,
-                unsigned int mask, const atn::ColliBase* ignore, int flag);
 
 #endif  // ATN_COLLIBASE_H

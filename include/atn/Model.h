@@ -56,7 +56,11 @@ public:
     virtual int VFunc06();   // slot 6, 0x80097B74
     virtual void VFunc07();  // slot 7, 0x800977F0
 
+    // Calculates the node matrices from the current motions: ModelBase::fn_800902C0 with mMotionBuffers.
+    void fn_8000D430(const MotionCallback& callback);  // 0x8000D430
+
     void LoadMotion(int motionNo, const char* name);  // 0x80097A88
+    void fn_80097A9C(int motionNo, Motion& motion);   // 0x80097A9C: shares a motion that is already loaded
     // Starts a motion in one of the sets.
     void SetMotion(int set, int motionNo, float frame, int loop, int force, float blendSpeed, int arg6);  // 0x80097C08
     void ClearMotion(int set, float blendSpeed);      // 0x80097CCC

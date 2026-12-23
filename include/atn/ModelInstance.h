@@ -16,6 +16,8 @@ namespace atn {
 // The class name is in the RSO; that it names this type is inferred.
 class ModelInstanceEntry {
 public:
+    // The constructor of ModelInstance shows an inlined call here; the member name is unknown.
+    void AddRef() { mRefCount++; }
     // The destructor of ModelInstance shows an inlined call here; the member name is unknown.
     void Release() { mRefCount--; }
 
@@ -32,17 +34,25 @@ public:
 class ModelInstance : public IRender {
 public:
     // Visibility per group of layers, tested against RenderManager::mKind in Render.
-    struct Flag {
-        unsigned char mBit7 : 1;  // layers 6 and 8
-        unsigned char mBit6 : 1;  // layer 0
-        unsigned char mBit5 : 1;  // layer 4
-        unsigned char mRest : 5;
+    // The constructor clears the whole byte.
+    union Flag {
+        unsigned char mAll;
+        struct {
+            unsigned char mBit7 : 1;  // layers 6 and 8
+            unsigned char mBit6 : 1;  // layer 0
+            unsigned char mBit5 : 1;  // layer 4
+            unsigned char mRest : 5;
+        };
     };
+
+    explicit ModelInstance(ModelInstanceEntry* entry);  // 0x8009E5A0
+
+    void fn_8009EE30(const Matrix3x4& matrix);  // 0x8009EE30: sets the matrix and the world bounds
 
     virtual ~ModelInstance();
     virtual int VFunc01();
     virtual void Render(RenderManager* pParam);
-    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const RenderFrustum* frustum, AABB* box);
+    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box);
     virtual void VFunc04(RenderManager* pParam);
     virtual void VFunc05();
 

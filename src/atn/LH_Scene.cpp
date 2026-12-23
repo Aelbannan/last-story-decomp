@@ -3,16 +3,26 @@
 #include "atn/Loader.h"
 
 namespace atn {
-class Loader;
-} // namespace atn
-
-extern "C" atn::LoadCore* fn_80477DB8(atn::Loader* loader, const char* name, int flag);
-
-namespace atn {
 
 void LH_Scene::VFunc01(const char* name) {
     Release();
-    mCore = fn_80477DB8(atn::Loader::sInstance, name, 1);
+    mCore = Loader::sInstance->Request<LoadScene>(name, 1);
+}
+
+Light* LH_Scene::fn_80477FA4() const {
+    return mCore != 0 ? &((LoadScene*)mCore)->mLights[0] : 0;
+}
+
+Camera* LH_Scene::fn_80477FC0() const {
+    return mCore != 0 ? &((LoadScene*)mCore)->mCameras[0] : 0;
+}
+
+unsigned int LH_Scene::fn_80477FDC() const {
+    return mCore != 0 ? ((LoadScene*)mCore)->mLights.size() : 0;
+}
+
+unsigned int LH_Scene::fn_80477FF8() const {
+    return mCore != 0 ? ((LoadScene*)mCore)->mCameras.size() : 0;
 }
 
 } // namespace atn

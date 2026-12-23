@@ -3,6 +3,7 @@
 #define ATN_RAIN_H
 
 #include "atn/AABB.h"
+#include "atn/Color.h"
 #include "atn/IRender.h"
 #include "atn/SimpleVector.h"
 
@@ -18,19 +19,27 @@ public:
         float mUnk00[6];  // +0x00
     };
 
+    Rain();                                      // 0x800B1B28
     virtual ~Rain();                             // slot 0, 0x800B1BAC
     virtual int VFunc01();
     virtual void Render(RenderManager* render);  // slot 2, 0x800B1C30
-    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const RenderFrustum* frustum,
+    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum,
                         AABB* box);               // slot 3, 0x800B2E18
     virtual void VFunc04(RenderManager* render);  // slot 4, 0x800B2E28
     void DebugDraw();                             // 0x800B1C1C
 
 private:
-    char mUnk04[0x4];            // +0x04
+    int mUnk04;                  // +0x04, not set by the constructor
     SimpleVector<Unk08> mUnk08;  // +0x08
-    char mUnk14[0x1C];           // +0x14
+    Vector3 mDirection;          // +0x14
+    Color mColor;                // +0x20
     AABB mBox;                   // +0x30, tested against the frustum
+    int mCount;                  // +0x48, -1
+    float mSpeed;                // +0x4C, 3
+    float mUnk50;                // +0x50, 5
+    float mSize;                 // +0x54, 2.5
+    float mLength;               // +0x58, 2.5
+    float mLengthV;              // +0x5C, 1
 };
 
 }  // namespace atn

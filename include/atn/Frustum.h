@@ -2,6 +2,9 @@
 #ifndef ATN_FRUSTUM_H
 #define ATN_FRUSTUM_H
 
+#include <float.h>
+#include <math.h>
+
 #include "atn/AABB.h"
 #include "atn/Matrix3x4.h"
 #include "atn/Vector3.h"
@@ -13,6 +16,34 @@ namespace atn {
 // sizeof 0x10.
 class Plane2 {
 public:
+    Plane2() {}
+    Plane2(const Vector3& normal, const Vector3& point) {
+        mDistance = -(point.x * normal.x + point.y * normal.y + point.z * normal.z);
+        mNormal.Set(normal.x, normal.y, normal.z);
+    }
+
+    // Distance of the point from the plane, negative behind it. The name is descriptive.
+    float GetSide(const Vector3& point) const {
+        return mNormal.x * point.x + mNormal.y * point.y + mNormal.z * point.z + mDistance;
+    }
+
+    // Where the line crosses the plane, infinite if it is parallel. Inlined in 0x80054038; the name is descriptive.
+    Vector3 GetIntersection(const Vector3& start, const Vector3& end) const {
+        Vector3 normal(mNormal.x, mNormal.y, mNormal.z);
+        float startSide = normal.fn_801A03E8(start);
+        float endSide = normal.fn_801A03E8(end);
+        float distance = startSide - endSide;
+        if (fabsf(distance) < FLT_EPSILON) {
+            unsigned int infinity = 0x7F800000;
+            return Vector3(*(float*)&infinity, *(float*)&infinity, *(float*)&infinity);
+        }
+        float scale = 1.0f / distance;
+        float side = GetSide(start);
+        float rate = side * scale;
+        Vector3 move = end - start;
+        return move * rate + start;
+    }
+
     Vector3 mNormal;  // +0x00
     float mDistance;  // +0x0C, -(normal . point) (0x8004F87C)
 };

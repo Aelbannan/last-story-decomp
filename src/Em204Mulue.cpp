@@ -36,7 +36,6 @@ int fn_8003EA3C(AttackInfo::Unk64* result, const db::Skill* skill, CharaTask* at
                 unsigned int flags, const SkillOption* option, int, int);
 extern const SkillOption lbl_807C6B90;  // default options
 void fn_8004D124(atn::ColliList* list);  // collects the active objects again
-Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // operator+
 void fn_800CB6E4(atn::SoundHandle* handle, const atn::Vector3* position);
 // Shows the numbers of a hit.
 void fn_80108C10(BattleTask* battle, const AttackInfo::Unk64* result, const atn::Vector3* position,
@@ -72,12 +71,6 @@ static inline atn::Color ToColor(GXColor color) {
 
 static inline void Transform(const atn::Matrix3x4& matrix, atn::Vector3& v) {
     PSMTXMultVec(matrix.m, (const Vec*)&v, (Vec*)&v);
-}
-
-static inline atn::Vector3 operator*(const atn::Matrix3x4& matrix, const atn::Vector3& v) {
-    atn::Vector3 result(v);
-    Transform(matrix, result);
-    return result;
 }
 
 static inline void Rotate(atn::Vector3& v, char axis, float angle) {
@@ -305,7 +298,7 @@ Em204Mulue::Em204Mulue(atn::Task* parent, const gs::NpcSetPoint* point)
             name = cell + 8;
         }
     } while (csv.NextLine());
-    Event::String fileName(fn_8006AFF8(path, name));
+    Event::String fileName(path + name);
     mUnk1844.VFunc01(fileName.c_str());
 }
 
@@ -1007,7 +1000,7 @@ void Em204Mulue::fn_802A94C8() {
         atn::Vector3 end = mUnk1644->mPosition;
         end.y += 3.0f;
         atn::ColliEntry entry;
-        if (fn_8004ED34(atn::ColliList::GetInstance(), &entry, &start, &end, 0x80000000, 0, 0) &&
+        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) &&
             (entry.mOwner->GetFlags() & 4) == 4) {
             entry.mPosition += entry.mUnk28;
             mUnk1644->SetPosition(entry.mPosition);

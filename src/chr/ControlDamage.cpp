@@ -87,7 +87,7 @@ int ControlKnockdown::VFunc01() {
             end += start;
             atn::ColliEntry entry;
             atn::ColliList* list = lbl_8087EE98;
-            if (fn_8004ED34(list, &entry, &start, &end, mOwner->fn_80179D44() | 0x80000000, 0, 0)) {
+            if (list->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0)) {
                 if ((entry.mOwner->GetFlags() & 8) == 8 && mUnk20 != 0) {
                     GimmickCommon* gimmick = static_cast<GimmickCommon*>(entry.mOwner->GetOwner());
                     if (gimmick->mKind == 1 && gimmick->Slot21() != 0) {
@@ -129,7 +129,7 @@ int ControlKnockdown::VFunc01() {
             start.y += 3.0f;
             end.y -= 3.0f;
             atn::ColliList* list = lbl_8087EE98;
-            if (fn_8004ED34(list, 0, &start, &end, mOwner->fn_80179D44() | 0x80000000, 0, 0)) {
+            if (list->fn_8004ED34(0, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0)) {
                 model.SetMotion(0, 0x3D, 0.0f, 1, 0, 0.1f, 1);
                 mUnk14 = 0;
                 mUnk18 = 3;
@@ -176,7 +176,7 @@ int ControlKnockdown::VFunc01() {
             }
             atn::ColliEntry entry;
             atn::ColliList* list = lbl_8087EE98;
-            if (fn_8004ED34(list, &entry, &start, &end, mOwner->fn_80179D44() | 0x80000000, 0, 0) &&
+            if (list->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) &&
                 entry.mTransform != 0) {
                 int attrId = entry.mTransform->mField00;
                 if ((attrId >= 20 && attrId <= 21) || (attrId >= 28 && attrId <= 29)) {

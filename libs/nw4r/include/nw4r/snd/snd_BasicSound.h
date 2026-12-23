@@ -120,6 +120,7 @@ public:
 
     void SetAutoStopCounter(int count);
     void FadeIn(int frames);
+    int GetRemainingFadeFrames() const;
     void SetInitialVolume(f32 vol);
     void SetVolume(f32 vol, int frames);
     void SetPitch(f32 pitch);

@@ -28,7 +28,6 @@ static const float HOVER_HEIGHT = 70.0f;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // operator+
 }
 
 static const char* const sLightMaterials[] = {
@@ -240,7 +239,7 @@ Em203GreaterDaemonRed::Em203GreaterDaemonRed(atn::Task* parent, const gs::NpcSet
             name = cell + 8;
         }
     } while (csv.NextLine());
-    Event::String fileName(fn_8006AFF8(path, name));
+    Event::String fileName = path + name;
     mUnk1660.VFunc01(fileName.c_str());
     mUnk1530.Set(0.0f, 0.0f, 0.0f);
     mUnk162C.LoadRequest("/effect/ef_mb005c.efp");
@@ -1161,7 +1160,7 @@ void Em203GreaterDaemonRed::fn_802992F8() {
                 game->mCamera.StartAttention(this, position);
                 mUnk1524 = 1;
             } else {
-                game->mCamera.mTarget = this;
+                game->mCamera.SetTarget(this);
                 game->mCamera.mAttention.mPosition = position;
             }
         } else if (mUnk1524 != 0) {
@@ -1195,7 +1194,7 @@ void Em203GreaterDaemonRed::fn_802995D4() {
             game->mCamera.StartAttention(this, position);
             mUnk1524 = 1;
         } else {
-            game->mCamera.mTarget = this;
+            game->mCamera.SetTarget(this);
             game->mCamera.mAttention.mPosition = position;
         }
     } else if (mUnk1524 != 0) {
@@ -1215,7 +1214,7 @@ void Em203GreaterDaemonRed::fn_802997B8() {
             game->mCamera.StartAttention(this, position);
             mUnk1524 = 1;
         } else {
-            game->mCamera.mTarget = this;
+            game->mCamera.SetTarget(this);
             game->mCamera.mAttention.mPosition = position;
         }
     } else if (mUnk1524 != 0) {
@@ -1294,7 +1293,7 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
     } else {
         GameTask* game = GameTask::instance_;
         atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
-        game->mCamera.mTarget = this;
+        game->mCamera.SetTarget(this);
         game->mCamera.mAttention.mPosition = position;
         float frame = mModel.GetMotionFrame(0);
         if (frame > 30.0f) {
@@ -1449,7 +1448,7 @@ void Em203GreaterDaemonRed::fn_8029B59C() {
     atn::Vector3 end(mPosition);
     start.y += 5.0f;
     end.y -= 10000.0f;
-    if (fn_8004ED34(lbl_8087EE98, &entry, &start, &end, 0x20000000, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x20000000, 0, 0)) {
         mUnk1648 = entry.mPosition;
     }
 }

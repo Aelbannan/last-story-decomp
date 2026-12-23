@@ -10,7 +10,6 @@
 // Methods of atn::Model and atn::ModelBase that are not in their headers yet.
 extern "C" {
 void fn_80097D9C(atn::Model* model, const atn::ModelBase* source);
-void fn_8000D430(atn::Model* model, const atn::Model::MotionCallback& callback);
 atn::ModelNodeVariation fn_80089EE4(atn::CsvTab* csv);  // reads one from a line of the file
 void fn_80093F58(atn::ModelBase* model, const atn::ModelNodeVariation* variation);
 }
@@ -101,10 +100,6 @@ static inline atn::Matrix3x4 ScaleMatrix(const atn::Vector3& scale) {
     return result;
 }
 
-static inline atn::Vector3 GetColumn(const atn::Matrix3x4& matrix, int column) {
-    return atn::Vector3(matrix.m[0][column], matrix.m[1][column], matrix.m[2][column]);
-}
-
 static inline float Length(const atn::Vector3& v) {
     return PSVECMag((const Vec*)&v);
 }
@@ -124,7 +119,7 @@ void EquipItemData::applyMatrix() {
         fn_80097D9C(&mModel, mParent);
         atn::MotionBuffer* buffers = &mModel.mMotionBuffers[0];
         buffers[mModel.GetNodeNoByName("head", 0)].mUnk00 = 0;
-        fn_8000D430(&mModel, atn::Model::MotionCallback());
+        mModel.fn_8000D430(atn::Model::MotionCallback());
     }
 }
 

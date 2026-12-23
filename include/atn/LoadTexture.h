@@ -7,6 +7,7 @@ namespace atn {
 
 class LoadTexture : public LoadCore {
 public:
+    explicit LoadTexture(const char* name) : LoadCore(name) {}
     virtual ~LoadTexture();
     virtual void VFunc01();
 };

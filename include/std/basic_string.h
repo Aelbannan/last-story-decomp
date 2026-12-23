@@ -2,38 +2,472 @@
 #ifndef STD_BASIC_STRING_H
 #define STD_BASIC_STRING_H
 
+#include <algorithm>
+#include <iterator>
+#include <memory>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <wchar.h>
+
 namespace std {
 
-// Part of the MSL basic_string (libs/ has no <string> yet). Short strings are stored in place;
-// the top bit of the first word selects the heap form.
 template <typename charT>
-class basic_string {
-public:
-    ~basic_string() {
-        if (mLong.mIsLong) {
-            delete mLong.mData;
-        }
-    }
-    const charT* c_str() const { return mLong.mIsLong == 0 ? mShort.mData : mLong.mData; }
+struct char_traits;
 
-private:
-    struct Long {
-        unsigned int mIsLong : 1;
-        unsigned int mCapacity : 31;
-        unsigned int mSize;
-        charT* mData;
-    };
-    struct Short {
-        unsigned char mIsLong : 1;
-        unsigned char mSize : 7;
-        charT mData[(sizeof(Long) - sizeof(charT)) / sizeof(charT)];
-    };
-    union {
-        Long mLong;
-        Short mShort;
-    };
+template <>
+struct char_traits<char> {
+    static unsigned long length(const char* s) { return strlen(s); }
+    static int compare(const char* s1, const char* s2, unsigned long n) { return memcmp(s1, s2, n); }
+    static char* copy(char* s1, const char* s2, unsigned long n) { return (char*)memcpy(s1, s2, n); }
+    static char* move(char* s1, const char* s2, unsigned long n) { return (char*)memmove(s1, s2, n); }
+    static void assign(char& c1, const char& c2) { c1 = c2; }
+    static bool eq(const char& c1, const char& c2) { return c1 == c2; }
 };
 
+template <>
+struct char_traits<wchar_t> {
+    static unsigned long length(const wchar_t* s) { return wcslen(s); }
+    static int compare(const wchar_t* s1, const wchar_t* s2, unsigned long n) { return wmemcmp(s1, s2, n); }
+    static wchar_t* copy(wchar_t* s1, const wchar_t* s2, unsigned long n) { return wmemcpy(s1, s2, n); }
+    static wchar_t* move(wchar_t* s1, const wchar_t* s2, unsigned long n) { return wmemmove(s1, s2, n); }
+    static void assign(wchar_t& c1, const wchar_t& c2) { c1 = c2; }
+    static bool eq(const wchar_t& c1, const wchar_t& c2) { return c1 == c2; }
+};
+
+// Descriptive name. Static, because its strings are in the string pool of the file that uses it.
+static inline void __string_error(const char* message) {
+    fprintf(stderr, message);
+    abort();
+}
+static inline void __string_reserve_error() { __string_error("basic_string::reserve length_error"); }
+static inline void __string_range_error() { __string_error("basic_string: out_of_range"); }
+static inline void __string_length_error() { __string_error("basic_string: length_error"); }
+
+// MSL basic_string, sizeof 0xC. The names of the methods and of rep_s are in LastWorld_tools.rso. Short strings are
+// stored in place; the top bit of the first word selects the heap form. Only the parts that existing code needs are
+// written out.
+template <typename charT, typename traits = char_traits<charT>, typename Allocator = allocator<charT> >
+class basic_string {
+public:
+    typedef unsigned long size_type;
+
+    static const size_type npos = (size_type)-1;
+
+    basic_string() { clear_rep(); }
+    basic_string(const basic_string& other) {
+        if (other.is_long() == 0) {
+            rep_ = other.rep_;
+        } else {
+            clear_rep();
+            reserve(other.rep().l.size);
+            do_replace(0, 0, other.rep().l.data, other.rep().l.data + other.rep().l.size, random_access_iterator_tag());
+        }
+    }
+    basic_string(const basic_string& other, size_type pos, size_type n);
+    basic_string(const charT* s) {
+        clear_rep();
+        init(s, traits::length(s));
+    }
+    ~basic_string() {
+        if (is_long()) {
+            Allocator().deallocate(rep().l.data, capacity());
+        }
+    }
+
+    basic_string& operator=(const basic_string& other);
+    basic_string& operator=(const charT* s) { return assign(s); }
+    basic_string& operator+=(const basic_string& other) { return append(other); }
+    basic_string& operator+=(const charT* s) { return append(s); }
+
+    basic_string& assign(const charT* s) { return replace(0, size(), s); }
+    basic_string& assign(const charT* first, const charT* last) { return replace(0, size(), first, last); }
+    basic_string& append(const basic_string& other) {
+        const charT* p;
+        size_type n;
+        other.get(p, n);
+        return append(p, n);
+    }
+    basic_string& append(const charT* s, size_type n) {
+        return replace(size(), 0, s, s + n);
+    }
+    basic_string& append(const charT* s) { return replace(size(), 0, s); }
+    basic_string& replace(size_type pos, size_type n, const charT* first, const charT* last) {
+        return do_replace(pos, n, first, last, random_access_iterator_tag());
+    }
+    basic_string& replace(size_type pos, size_type n, const charT* s) {
+        return do_replace(pos, n, s, s + traits::length(s), random_access_iterator_tag());
+    }
+
+    size_type size() const { return !is_long() ? rep().s.size : rep().l.size; }
+    size_type length() const { return size(); }
+    size_type max_size() const { return ((size_type)-1 >> 1) - 1; }
+    size_type capacity() const { return is_long() ? rep().l.capacity - 1 : short_capacity - 1; }
+    bool empty() const { return size() == 0; }
+    void reserve(size_type n);
+
+    const charT& operator[](size_type pos) const { return data()[pos]; }
+    charT& operator[](size_type pos) { return data()[pos]; }
+
+    const charT* c_str() const { return data(); }
+    const charT* data() const { return !is_long() ? rep().s.data : rep().l.data; }
+
+    size_type find(const basic_string& s, size_type pos = 0) const {
+        const charT* p;
+        size_type n;
+        s.get(p, n);
+        return find(p, pos, n);
+    }
+    size_type find(const charT* s, size_type pos = 0) const { return find(s, pos, traits::length(s)); }
+    size_type find(const charT* s, size_type pos, size_type n) const;
+    size_type rfind(charT c, size_type pos = npos) const;
+    basic_string substr(size_type pos = 0, size_type n = npos) const;
+    int compare(const charT* s) const { return compare(0, size(), s, traits::length(s)); }
+    int compare(size_type pos, size_type n1, const charT* s, size_type n2) const;
+
+    // These two join strings, for operator+.
+    basic_string(const basic_string& a, const basic_string& b) {
+        clear_rep();
+        const charT* p2;
+        const charT* p1;
+        size_type n2;
+        size_type n1;
+        a.get(p1, n1);
+        b.get(p2, n2);
+        join(p1, n1, p2, n2);
+    }
+    basic_string(const charT* a, const basic_string& b) {
+        size_type n2;
+        const charT* p2;
+        clear_rep();
+        size_type n1 = traits::length(a);
+        b.get(p2, n2);
+        join(a, n1, p2, n2);
+    }
+    basic_string(const basic_string& a, const charT* b) {
+        size_type n1;
+        const charT* p1;
+        clear_rep();
+        size_type n2 = traits::length(b);
+        a.get(p1, n1);
+        join(p1, n1, b, n2);
+    }
+
+private:
+    enum { short_capacity = (3 * sizeof(unsigned long) - sizeof(charT)) / sizeof(charT) };
+
+    struct rep_s {
+        union {
+            struct {
+                unsigned long is_long : 1;
+                unsigned long capacity : 31;
+                unsigned long size;
+                charT* data;
+            } l;
+            struct {
+                unsigned char is_long : 1;
+                unsigned char size : 7;
+                charT data[short_capacity];
+            } s;
+            unsigned long r[3];
+        };
+    };
+
+    // The game holds the allocator and rep_s in a Metrowerks::compressed_pair; these stand for its accessor.
+    rep_s& rep() { return rep_; }
+    const rep_s& rep() const { return rep_; }
+    bool is_long() const { return rep().l.is_long; }
+    charT* data() { return !is_long() ? rep().s.data : rep().l.data; }
+    static size_type round_up(size_type n) {
+        return (n + 16 / sizeof(charT) - 1) & ~(size_type)(16 / sizeof(charT) - 1);
+    }
+    void clear_rep() {
+        rep_s& s = rep();
+        s.r[0] = 0;
+        s.r[1] = 0;
+        s.r[2] = 0;
+    }
+    // Both parts of the string with one test.
+    void get(const charT*& p, size_type& sz) const {
+        if (!is_long()) {
+            p = rep().s.data;
+            sz = rep().s.size;
+        } else {
+            p = rep().l.data;
+            sz = rep().l.size;
+        }
+    }
+    void assign_part(const basic_string& other, size_type pos, size_type n) {
+        const charT* p;
+        size_type sz;
+        other.get(p, sz);
+        if (pos > sz) {
+            __string_range_error();
+        }
+        p += pos;
+        n = min(n, sz - pos);
+        do_replace(0, 0, p, p + n, random_access_iterator_tag());
+    }
+    void join(const charT* s1, size_type n1, const charT* s2, size_type n2) {
+        reserve(n1 + n2);
+        replace(0, 0, s1, s1 + n1).replace(n1, 0, s2, s2 + n2);
+    }
+    void init(const charT* s, size_type n) {
+        reserve(n);
+        replace(0, 0, s, s + n);
+    }
+    basic_string& do_replace(size_type pos, size_type n, const charT* first, const charT* last,
+                             random_access_iterator_tag);
+
+    rep_s rep_;
+};
+
+template <typename charT, typename traits, typename Allocator>
+basic_string<charT, traits, Allocator>& basic_string<charT, traits, Allocator>::operator=(const basic_string& other) {
+    bool was_long = is_long();
+    if (!was_long && !other.is_long()) {
+        rep_ = other.rep_;
+        return *this;
+    }
+    size_type old_size = was_long ? rep().l.size : rep().s.size;
+    const charT* p;
+    size_type n;
+    other.get(p, n);
+    return do_replace(0, old_size, p, p + n, random_access_iterator_tag());
+}
+
+template <typename charT, typename traits, typename Allocator>
+void basic_string<charT, traits, Allocator>::reserve(size_type n) {
+    if (n > max_size()) {
+        __string_reserve_error();
+    }
+    rep_s& r = rep();
+    bool was_long = r.l.is_long;
+    size_type sz;
+    size_type cap;
+    if (!was_long) {
+        sz = r.s.size;
+        cap = short_capacity;
+    } else {
+        sz = r.l.size;
+        cap = r.l.capacity;
+    }
+    if (n < sz) {
+        n = sz;
+    }
+    size_type new_cap = n + 1 > short_capacity ? round_up(n + 1) : (size_type)short_capacity;
+    if (new_cap != cap) {
+        charT* new_data;
+        charT* old_data;
+        bool now_long;
+        if (new_cap == short_capacity) {
+            now_long = false;
+            old_data = r.l.data;
+            new_data = r.s.data;
+        } else {
+            if (new_cap > cap) {
+                new_data = Allocator().allocate(new_cap);
+            } else {
+                new_data = Allocator().allocate(new_cap);
+                if (new_data == 0) {
+                    return;
+                }
+            }
+            now_long = true;
+            old_data = was_long ? r.l.data : r.s.data;
+        }
+        traits::move(new_data, old_data, sz);
+        new_data[sz] = charT();
+        if (was_long) {
+            Allocator().deallocate(old_data, cap);
+        }
+        r.l.is_long = now_long;
+        if (!now_long) {
+            r.s.size = sz;
+        } else {
+            r.l.data = new_data;
+            r.l.size = sz;
+            r.l.capacity = new_cap;
+        }
+    }
+}
+
+template <typename charT, typename traits, typename Allocator>
+basic_string<charT, traits, Allocator>& basic_string<charT, traits, Allocator>::do_replace(
+    size_type pos, size_type n, const charT* first, const charT* last, random_access_iterator_tag) {
+    rep_s& r = rep();
+    bool was_long = r.l.is_long;
+    charT* p;
+    size_type sz;
+    size_type cap;
+    size_type new_size;
+    if (!was_long) {
+        p = r.s.data;
+        sz = r.s.size;
+        cap = short_capacity;
+    } else {
+        p = r.l.data;
+        sz = r.l.size;
+        cap = r.l.capacity;
+    }
+    if (pos > sz) {
+        __string_range_error();
+    }
+    size_type removed = min(n, sz - pos);
+    size_type added = distance(first, last);
+    new_size = sz - removed;
+    if (added > max_size() || new_size > max_size() - added) {
+        __string_length_error();
+    }
+    new_size += added;
+    size_type tail = sz - (pos + removed);
+    if (new_size >= cap) {
+        cap = round_up(cap);
+        while (cap < new_size + 1) {
+            cap = round_up(cap * 2);
+        }
+        charT* new_data = Allocator().allocate(cap);
+        if (pos != 0) {
+            traits::copy(new_data, p, pos);
+        }
+        copy(first, last, new_data + pos);
+        if (tail != 0) {
+            traits::copy(new_data + pos + added, p + pos + removed, tail);
+        }
+        traits::assign(new_data[new_size], charT());
+        if (was_long) {
+            Allocator().deallocate(p, cap);
+        } else {
+            r.l.is_long = true;
+        }
+        r.l.data = new_data;
+        r.l.size = new_size;
+        r.l.capacity = cap;
+    } else {
+        basic_string temp;
+        if (tail != 0 && p + pos + added < last && last <= p + sz) {
+            temp.assign(first, last);
+            first = temp.is_long() ? temp.rep().l.data : temp.rep().s.data;
+        }
+        if (tail != 0) {
+            traits::move(p + pos + added, p + pos + removed, tail);
+        }
+        traits::move(p + pos, first, added);
+        traits::assign(p[new_size], charT());
+        if (!was_long) {
+            r.s.size = new_size;
+        } else {
+            r.l.size = new_size;
+        }
+    }
+    return *this;
+}
+
+template <typename charT, typename traits, typename Allocator>
+typename basic_string<charT, traits, Allocator>::size_type basic_string<charT, traits, Allocator>::find(
+    const charT* s, size_type pos, size_type n) const {
+    size_type sz;
+    const charT* p;
+    if (!is_long()) {
+        p = rep().s.data;
+        sz = rep().s.size;
+    } else {
+        p = rep().l.data;
+        sz = rep().l.size;
+    }
+    if (pos <= sz) {
+        const charT* from = p + pos;
+        for (size_type left = sz - pos; left >= n; ++from, --left) {
+            const charT* a = from;
+            for (const charT* b = s; b < s + n; ++b, ++a) {
+                if (!traits::eq(*b, *a)) {
+                    goto next;
+                }
+            }
+            return from - p;
+        next:;
+        }
+    }
+    return npos;
+}
+
+template <typename charT, typename traits, typename Allocator>
+inline typename basic_string<charT, traits, Allocator>::size_type basic_string<charT, traits, Allocator>::rfind(
+    charT c, size_type pos) const {
+    const charT* p;
+    size_type sz;
+    get(p, sz);
+    if (sz != 0) {
+        if (sz - 1 < pos) {
+            pos = sz - 1;
+        }
+        for (const charT* from = p + pos;; --from) {
+            if (*from == c) {
+                return from - p;
+            }
+            if (from <= p) {
+                break;
+            }
+        }
+    }
+    return npos;
+}
+
+template <typename charT, typename traits, typename Allocator>
+basic_string<charT, traits, Allocator> basic_string<charT, traits, Allocator>::substr(size_type pos, size_type n) const {
+    return basic_string(*this, pos, n);
+}
+
+template <typename charT, typename traits, typename Allocator>
+inline basic_string<charT, traits, Allocator>::basic_string(const basic_string& other, size_type pos, size_type n) {
+    clear_rep();
+    size_type sz = other.size();
+    reserve(pos <= sz ? min(n, sz - pos) : 0);
+    assign_part(other, pos, n);
+}
+
+template <typename charT, typename traits, typename Allocator>
+inline int basic_string<charT, traits, Allocator>::compare(size_type pos, size_type n1, const charT* s,
+                                                           size_type n2) const {
+    const charT* p;
+    size_type sz;
+    get(p, sz);
+    size_type len = min(sz - pos, n1);
+    int result = traits::compare(p + pos, s, min(len, n2));
+    if (result == 0) {
+        if (len < n2) {
+            result = -1;
+        } else if (len == n2) {
+            result = 0;
+        } else {
+            result = 1;
+        }
+    }
+    return result;
+}
+
+template <typename charT, typename traits, typename Allocator>
+inline bool operator==(const basic_string<charT, traits, Allocator>& a, const charT* b) {
+    return a.compare(b) == 0;
+}
+
+template <typename charT, typename traits, typename Allocator>
+basic_string<charT, traits, Allocator> operator+(const basic_string<charT, traits, Allocator>& a,
+                                                 const basic_string<charT, traits, Allocator>& b) {
+    return basic_string<charT, traits, Allocator>(a, b);
+}
+
+template <typename charT, typename traits, typename Allocator>
+basic_string<charT, traits, Allocator> operator+(const charT* a, const basic_string<charT, traits, Allocator>& b) {
+    return basic_string<charT, traits, Allocator>(a, b);
+}
+
+template <typename charT, typename traits, typename Allocator>
+basic_string<charT, traits, Allocator> operator+(const basic_string<charT, traits, Allocator>& a, const charT* b) {
+    return basic_string<charT, traits, Allocator>(a, b);
+}
+
+typedef basic_string<char> string;
 typedef basic_string<wchar_t> wstring;
 
 }  // namespace std

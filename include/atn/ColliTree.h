@@ -12,11 +12,11 @@ class ColliTree : public ColliBase {
 public:
     ColliTree();
     virtual ~ColliTree() {}
-    virtual int Collide1(ColliEntry* entry, int count, ColliQuery* query,
+    virtual int Collide1(ColliEntry* entry, int count, Sphere* query,
                          unsigned int mask, unsigned int arg4);
-    virtual int Collide2(ColliEntry* entry, int count, ColliQuery* query,
+    virtual int Collide2(ColliEntry* entry, int count, ColliSegment* query,
                          unsigned int mask, unsigned int arg4);
-    virtual int Collide3(ColliEntry* entry, int count, ColliQuery* query,
+    virtual int Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query,
                          unsigned int mask, unsigned int arg4);
     virtual void Update();
 

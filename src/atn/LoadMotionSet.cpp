@@ -1,6 +1,5 @@
 #include "atn/LoadMotionSet.h"
 
-extern "C" int fn_800A0448(unsigned int* field);
 extern "C" void fn_80476ED4(atn::LoadMotionSet* core);
 
 namespace atn {
@@ -14,8 +13,8 @@ void LoadMotionSet::VFunc01() {
                 SetState(5);
             } else {
                 bool ok = true;
-                for (unsigned int i = 0; i < mEntryHolder.mCount; i++) {
-                    if (fn_800A0448(&mEntryHolder.mTypedEntries[i].mField04) != 0) {
+                for (unsigned int i = 0; i < mEntries.size(); i++) {
+                    if (mEntries[i].mMotion.IsLoading() != 0) {
                         ok = false;
                     }
                 }

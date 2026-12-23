@@ -44,8 +44,6 @@ void fn_801092C8(BattleTask* battle, int a, const CharaTask* chara, int b, int c
 void fn_80376254(GameTask* game, int a, int b);
 
 // Moves a sphere through the collision objects; the entry gets the position where it stops.
-int fn_8004D388(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* start, const atn::Vector3* move,
-                float radius, unsigned int mask, const atn::ColliBase* ignore, int flag);
 
 // Debug drawing: text cross, line and circle.
 void fn_80063200(atn::DrawHelper* helper, float x, float y, float z, float a, float b, int c, unsigned int color);
@@ -1000,7 +998,7 @@ void Em309Ghoul::vfunc57() {
     position.fn_80011410(matrix);
     target.fn_80011410(matrix);
     atn::ColliEntry entry;
-    if (fn_8004ED34(lbl_8087EE98, &entry, &target, &position, 0x80000008, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&entry, target, position, 0x80000008, 0, 0)) {
         position = entry.mUnk04;
     } else if (mModel.GetMotionFrame(0) > mModel.GetMotionFrame(0)) {
         float step = atn::RenderConfig::instance_->mFrameStep;
@@ -1220,15 +1218,14 @@ void Em309Ghoul::fn_80302F94() {
         sphere.mCenter = mPosition;
         sphere.mCenter.y += 16.0f * (1.0f - rate);
         sphere.mRadius = mColliRadius;
-        if (fn_8004D388(lbl_8087EE98, &entry, &sphere.mCenter, &mUnk15D8, sphere.mRadius, 0x80000000, &mColliCapsule,
-                        0) &&
+        if (lbl_8087EE98->fn_8004D388(&entry, sphere.mCenter, mUnk15D8, sphere.mRadius, 0x80000000, &mColliCapsule, 0) &&
             (entry.mUnk3C & 0x20) == 0x20) {
             // Bounces off a wall, more and more towards the centre.
             atn::SE::Play("SE_EM309_016", entry.mPosition, 1.0f, 0, -1);
             atn::Vector3 direction;
             atn::Vector3 end = sphere.mCenter + mUnk15D8.GetNormalize() * 50.0f;
             atn::ColliEntry wall;
-            if (fn_8004ED34(lbl_8087EE98, &wall, &sphere.mCenter, &end, 0x80000000, 0, 0)) {
+            if (lbl_8087EE98->fn_8004ED34(&wall, sphere.mCenter, end, 0x80000000, 0, 0)) {
                 direction = mUnk15D8;
                 direction.y = 0.0f;
                 direction.fn_80011410(atn::RotMatrix(wall.mUnk28, (float)M_PI));

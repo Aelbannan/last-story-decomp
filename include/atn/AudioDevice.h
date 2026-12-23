@@ -10,9 +10,18 @@ class AudioDevice {
 public:
     void SetSoundHeap(unsigned int size);  // 0x80047B54
 
+    // One more than the number of a sound, or 0 if there is none with this name. The name is unknown.
+    unsigned int fn_80049B74(const char* name);
+
+    // Inlined in 0x8004AE84; the name is descriptive.
+    bool IsOpen() const { return mIsOpen != 0; }
+
     static AudioDevice* GetInstance() { return instance_; }
 
 private:
+    int mUnk00;      // +0x00
+    int mIsOpen;     // +0x04: set once the sound archive is open (0x80049C08)
+
     static AudioDevice* instance_;  // 0x8087EE90
 };
 

@@ -168,6 +168,10 @@ public:
         mAttention.mEnable = false;
     }
 
+    // Inlined in 0x802995D4, 0x80259DE8 and 0x80261F58; the names are descriptive.
+    void SetTarget(CharaTask* target) { mTarget = target; }
+    void StopAttention() { mAttention.mEnable = false; }
+
     atn::Camera mCamera;               // +0x000, the camera that is drawn
     atn::Camera mUnk1F4;               // +0x1F4
     Param mUnk3E8;                     // +0x3E8

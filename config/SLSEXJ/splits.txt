@@ -82,16 +82,24 @@ unk/unk_800463A8.cpp:
 	.text       start:0x800463A8 end:0x8004ABDC
 	.sdata2     start:0x80880870 end:0x80880890
 
-unk/unk_8004B158.cpp:
-	.text       start:0x8004B158 end:0x8004B1EC
+atn/Bgm.cpp:
+	.text       start:0x8004AD9C end:0x8004B20C
+	.rodata     start:0x80731028 end:0x80731038
+	.data       start:0x80777570 end:0x80777588
 	.sdata2     start:0x80880890 end:0x80880898
 
 unk/unk_8004B290.cpp:
 	.text       start:0x8004B290 end:0x8004C9B4
 	.sdata2     start:0x80880898 end:0x808808D0
 
+atn/ColliList.cpp:
+	.text       start:0x8004CF34 end:0x80050900
+
+atn/ColliUtil.cpp:
+	.text       start:0x80050900 end:0x80056DB8
+
 atn/ColliBase.cpp:
-	.text       start:0x8004CF34 end:0x80059660
+	.text       start:0x80056DB8 end:0x80059660
 
 atn/SinusCurve.cpp:
 	.text       start:0x8005C248 end:0x8005CC98
@@ -119,6 +127,9 @@ atn/FadeColor.cpp:
 
 atn/FadeCapture.cpp:
 	.text       start:0x8006A6BC end:0x8006A900
+
+atn/File.cpp:
+	.text       start:0x8006A950 end:0x8006C6A0
 
 unk/unk_8006C6A0.cpp:
 	.text       start:0x8006C6A0 end:0x8006FA4C
@@ -340,6 +351,9 @@ atn/Sound3dEngine.cpp:
 	.text       start:0x800CAD9C end:0x800CB360
 	.data       start:0x807795C0 end:0x80779678
 	.sdata2     start:0x80881180 end:0x80881188
+
+atn/SoundHandle.cpp:
+	.text       start:0x800CB360 end:0x800CB714
 
 unk/unk_800CB800.cpp:
 	.text       start:0x800CB800 end:0x800D1C60
@@ -1999,19 +2013,19 @@ unk/unk_8046FD7C.cpp:
 	.rodata     start:0x80755B88 end:0x80755BF0
 
 atn/LH_Binary.cpp:
-	.text       start:0x804705B8 end:0x80470604
+	.text       start:0x80470580 end:0x804707D4
 
 atn/LoadColliObject.cpp:
 	.text       start:0x80472344 end:0x80472424
 
 atn/LH_ColliObject.cpp:
-	.text       start:0x80472A50 end:0x80472A9C
+	.text       start:0x80472A34 end:0x80472CAC
 
 atn/LoadColliTree.cpp:
 	.text       start:0x80472CAC end:0x80472D64
 
 atn/LH_ColliTree.cpp:
-	.text       start:0x80472D80 end:0x80472DCC
+	.text       start:0x80472D64 end:0x80472FAC
 
 atn/LoadCore.cpp:
 	.text       start:0x80472FAC end:0x804731C0
@@ -2021,61 +2035,61 @@ atn/LoadEffect.cpp:
 	.text       start:0x804731C0 end:0x804732DC
 
 atn/LH_Effect.cpp:
-	.text       start:0x804738E0 end:0x8047392C
+	.text       start:0x804738C4 end:0x80473B20
 
 atn/LoadEfp.cpp:
 	.text       start:0x80473B20 end:0x80473C20
 
 atn/LH_Efp.cpp:
-	.text       start:0x80473C3C end:0x80473C88
+	.text       start:0x80473C20 end:0x80473E74
 
 atn/LoadMaterial.cpp:
 	.text       start:0x80474224 end:0x804742F4
 
 atn/LH_Material.cpp:
-	.text       start:0x8047462C end:0x80474678
+	.text       start:0x8047462C end:0x80474860
 
 atn/LoadModel.cpp:
 	.text       start:0x80474888 end:0x804749C8
 
 atn/LH_Model.cpp:
-	.text       start:0x80475E14 end:0x80475F20
+	.text       start:0x80475DF8 end:0x80476130
 
 atn/LoadMotion.cpp:
 	.text       start:0x8047656C end:0x80476664
 
 atn/LH_Motion.cpp:
-	.text       start:0x80476664 end:0x804766B0
+	.text       start:0x80476664 end:0x80476884
 
 atn/LoadMotionCommandData.cpp:
 	.text       start:0x804768EC end:0x80476A74
 
 atn/LH_MotionCommandData.cpp:
-	.text       start:0x80476A74 end:0x80476AC8
+	.text       start:0x80476A74 end:0x80476D00
 
 atn/LoadMotionSet.cpp:
 	.text       start:0x80476D64 end:0x80476ED4
 
 atn/LH_MotionSet.cpp:
-	.text       start:0x80477448 end:0x8047749C
+	.text       start:0x80477448 end:0x80477778
 
 atn/LoadScene.cpp:
 	.text       start:0x80477778 end:0x804778DC
 
 atn/LH_Scene.cpp:
-	.text       start:0x80477D60 end:0x80477DAC
+	.text       start:0x80477D60 end:0x80478014
 
 atn/LoadTexture.cpp:
 	.text       start:0x80478054 end:0x80478158
 
 atn/LH_Texture.cpp:
-	.text       start:0x804781B8 end:0x80478204
+	.text       start:0x804781B8 end:0x804783DC
 
 atn/LoadXsca.cpp:
 	.text       start:0x804783DC end:0x804784CC
 
 atn/LH_Xsca.cpp:
-	.text       start:0x804784CC end:0x80478518
+	.text       start:0x804784CC end:0x80478714
 
 unk/unk_8047A4C8.cpp:
 	.text       start:0x8047A4C8 end:0x8047AEBC

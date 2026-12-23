@@ -243,6 +243,7 @@ cflags_game = [
     "-i libs/PowerPC_EABI_Support/include/stl",
     "-i libs/RVL_SDK/include",
     "-i libs/boost/include",
+    "-i libs/nw4r/include",
     "-ipa file",
 ]
 
@@ -501,6 +502,7 @@ config.libs.append({
     "cflags": cflags_game,
     "progress_category": "game",
     "objects": [
+        Object(NonMatching, "std/numpunct_char_.cpp"),
         # noauto: 77 more functions match and none are lost; with auto, small helpers the original calls get inlined.
         Object(NonMatching, "AI/Script/CharaAi.cpp", extra_cflags=["-inline noauto"]),
         Object(NonMatching, "Arms.cpp"),
@@ -633,11 +635,16 @@ config.libs.append({
         Object(NonMatching, "atn/D3AnimeInstance.cpp"),
         Object(NonMatching, "atn/FadeCapture.cpp"),
         Object(NonMatching, "atn/FadeColor.cpp", mw_version="GC/3.0a5.2"),
+        Object(Matching, "atn/Bgm.cpp"),
+        Object(NonMatching, "atn/File.cpp"),
+        Object(NonMatching, "atn/SoundHandle.cpp"),
         Object(NonMatching, "atn/TextAnimation.cpp"),
         Object(NonMatching, "atn/OperatorNode.cpp"),
         Object(NonMatching, "atn/PostFxDestroy.cpp"),
         Object(NonMatching, "atn/ParseTree.cpp"),
         Object(NonMatching, "atn/Polynomial2Curve.cpp"),
+        Object(NonMatching, "atn/ColliList.cpp"),
+        Object(NonMatching, "atn/ColliUtil.cpp"),
         Object(NonMatching, "atn/ColliBase.cpp"),
         Object(NonMatching, "atn/LinearAllocator.cpp"),
         Object(NonMatching, "atn/LinearAllocatorDtor.cpp"),
@@ -905,7 +912,6 @@ config.libs.append({
         Object(NonMatching, "std/ios_base/failure.cpp", extra_cflags=["-Cpp_exceptions","on"]),
         Object(NonMatching, "std/logic_error.cpp", extra_cflags=["-Cpp_exceptions","on"]),
         Object(NonMatching, "std/num_put_char__std/ostreambuf_iterator_char__std/_0e2c2231.cpp"),
-        Object(NonMatching, "std/numpunct_char_.cpp"),
         Object(NonMatching, "std/runtime_error.cpp"),
         Object(NonMatching, "std/tr1/detail/shared_ptr_deleter_char__std/detail/d_a25d18d5.cpp"),
     ],

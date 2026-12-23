@@ -16,6 +16,8 @@ enum StateType {
 class GraphicsDevice {
 public:
     void SetRenderState(StateType type, int value);  // 0x80076760
+    // Sets the viewport and the scissor box to the whole screen. The name is unknown.
+    void fn_80075DEC();                              // 0x80075DEC
     // Loads a texture unless it is already in that map. The name is unknown.
     void fn_800763FC(_GXTexObj* texture, int map);   // 0x800763FC
 

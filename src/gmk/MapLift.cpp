@@ -1,6 +1,5 @@
 #include "gmk/MapLift.h"
 
-extern "C" int fn_800A0448(gmk::MapLiftElem*);
 extern "C" void fn_8042AE60(gmk::MapLift*, int);
 
 namespace gmk {
@@ -12,7 +11,7 @@ bool MapLift::Slot5() {
     int i;
 
     for (i = 0; i < 7; i++) {
-        if (fn_800A0448(&mElems104[i]) != 0) {
+        if (mMotions[i].IsLoading() != 0) {
             return true;
         }
     }

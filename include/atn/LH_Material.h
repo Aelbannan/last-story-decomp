@@ -7,7 +7,6 @@ namespace atn {
 
 class LH_Material : public LoadHandle {
 public:
-    virtual ~LH_Material() {}
     virtual void VFunc01(const char* name);
 };
 

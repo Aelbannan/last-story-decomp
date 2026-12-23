@@ -7,7 +7,6 @@ namespace atn {
 
 class LH_Motion : public LoadHandle {
 public:
-    virtual ~LH_Motion() {}
     virtual void VFunc01(const char* name);
 
     unsigned int GetNameCrc() const;

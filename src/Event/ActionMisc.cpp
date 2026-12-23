@@ -20,6 +20,7 @@
 #include "atn/Pad.h"
 #include "atn/RenderConfig.h"
 #include "atn/SE.h"
+#include "atn/SoundCore.h"
 #include "atn/SoundManager.h"
 #include "std/ios_base/Init.h"
 
@@ -39,16 +40,6 @@ struct MapLocator {
     unsigned int mUnk88 : 31;
 };
 
-namespace atn {
-
-class SoundCore {
-public:
-    unsigned char mUnk00[0xA4];  // +0x00
-    int mRefCount;               // +0xA4: number of handles
-};
-
-}  // namespace atn
-
 struct Singleton8087F9F0 {
     unsigned char mUnk00[0xF4];  // +0x00
     int mUnkF4;                  // +0xF4: frames of the next fade
@@ -64,23 +55,15 @@ extern Singleton8087F9F0* lbl_8087F9F0;
 extern atn::Vector2 lbl_807C8AB0[3];
 extern const atn::Vector3 lbl_807C7030;  // zero vector
 
-float PSVECMag(const atn::Vector3* vec);
-
 // Sound. The functions that take an atn::SoundHandle are its methods; the comments give their real names.
-int fn_800CB4A4(const atn::SoundHandle* sound);                                     // name not known
-void fn_8004B1EC(atn::Bgm* bgm, int frame);
-void fn_800CB654(atn::SoundHandle* sound, float, float, float);                    // name not known
-unsigned int fn_80049B74(atn::AudioDevice* device, const char* name);  // one more than the number of a sound, or 0
 void fn_805A2FD8(Singleton8087F9F0* object, int);
 int fn_805A38F4(const char* name, int, int);
 void fn_803601E4(EnvSeManager* manager, int, float);
 void fn_803606CC(EnvSeManager* manager, int, int, int frame);
 void fn_80360780(EnvSeManager* manager, int, int, int frame);
-void fn_8037D4C0(GameBgm* bgm, int number, float volume, int frame, int, int);
 
 // Game
-int fn_8004ECC0(atn::ColliList* list, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to, int, int, int);
-int fn_8001260C(const Event::Actor* actor);
+const atn::ColliBase* fn_8001260C(const Event::Actor* actor);  // the collision capsule of its character
 int fn_803CE160(int, int, int);
 CharaTask* fn_800128FC(const Event::Actor* actor);
 CharaTask* fn_8022960C(Event::DialogHead* head, const Event::Actor* actor);
@@ -532,30 +515,6 @@ static inline bool HasFadeOut(Action* action) {
     return action->GetParamInt(10) == 0 && action->mWork.mSound != 0;
 }
 
-// std::string::compare(const char*): std::string has no such method in this project yet.
-static inline int Compare(const String& string, unsigned int count, const char* other, unsigned int otherLength) {
-    const char* data;
-    int size;
-    if ((string.mHeap.flags >> 31) == 0) {
-        data = string.mInline.buffer;
-        size = string.mInline.lengthByte & 0x7F;
-    } else {
-        data = string.mHeap.data;
-        size = string.mHeap.length;
-    }
-    unsigned int length = std::min((unsigned int)size, count);
-    int result = memcmp(data, other, std::min(length, otherLength));
-    if (result == 0) {
-        result = length < otherLength ? -1 : (length == otherLength ? 0 : 1);
-    }
-    return result;
-}
-
-static inline int Compare(const String& string, const char* other) {
-    unsigned int otherLength = strlen(other);
-    return Compare(string, string.length(), other, otherLength);
-}
-
 int ActionSoundPlay::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
@@ -572,14 +531,14 @@ int ActionSoundPlay::vfunc1(Action* action, int mode) {
             int keep = action->GetParamInt(10);
             int param11 = action->GetParamInt(11);
             if (name != 0) {
-                if (Compare(name->GetName(), "SONG_PLAY") == 0) {
+                if (name->GetName() == "SONG_PLAY") {
                     if (lbl_8087F9F0 != 0) {
                         lbl_8087F9F0->mUnkF4 = action->mFadeIn;
                         fn_805A2FD8(lbl_8087F9F0, 1);
                         lbl_8087F9F0->mUnkF4 = 0;
                     }
                     core = 0;
-                } else if (Compare(name->GetName(), "SONG_STOP") == 0) {
+                } else if (name->GetName() == "SONG_STOP") {
                     if (lbl_8087F9F0 != 0) {
                         lbl_8087F9F0->mUnkF4 = action->mFadeOut;
                         fn_805A2FD8(lbl_8087F9F0, 0);
@@ -588,9 +547,9 @@ int ActionSoundPlay::vfunc1(Action* action, int mode) {
                     core = 0;
                 } else {
                     atn::AudioDevice* device = atn::AudioDevice::GetInstance();
-                    unsigned int number = device != 0 ? fn_80049B74(device, name->GetName().c_str()) : 0;
-                    if (number != 0 && (number == fn_80049B74(atn::AudioDevice::GetInstance(), "SE_EV0605_001") ||
-                                        number == fn_80049B74(atn::AudioDevice::GetInstance(), "SE_EV2527_001"))) {
+                    unsigned int number = device != 0 ? device->fn_80049B74(name->GetName().c_str()) : 0;
+                    if (number != 0 && (number == atn::AudioDevice::GetInstance()->fn_80049B74("SE_EV0605_001") ||
+                                        number == atn::AudioDevice::GetInstance()->fn_80049B74("SE_EV2527_001"))) {
                         atn::SoundManager::instance_->mUnk34D0 = 5;
                     } else {
                         atn::SoundManager::instance_->mUnk34D0 = 3;
@@ -599,7 +558,7 @@ int ActionSoundPlay::vfunc1(Action* action, int mode) {
                     if (fn_805A38F4(name->GetName().c_str(), 3, 0) != 0) {
                         if (hasPosition != 0) {
                             sound = atn::SE::Play(name->GetName().c_str(), position, volume, 0, -1);
-                            fn_800CB654(&sound, param8, 0.0f, 0.0f);
+                            sound.SetFxSend(param8, 0.0f, 0.0f);
                         } else {
                             sound = atn::SE::Play(name->GetName().c_str(), volume, 0, -1);
                         }
@@ -663,7 +622,7 @@ int ActionMusicPlay::vfunc1(Action* action, int mode) {
                     frame = frame * 2 / 3;
                 }
             }
-            fn_8037D4C0(GameBgm::instance_, number, volume, frame, 1, 0);
+            GameBgm::instance_->ChangeBgm(number, volume, frame, 1, 0);
         }
     }
     return 0;
@@ -709,7 +668,7 @@ int ActionMultiAudio::vfunc1(Action* action, int mode) {
 }
 
 static inline bool HasSound(atn::AudioDevice* device, const char* name) {
-    int number = fn_80049B74(device, name) - 1;
+    int number = device->fn_80049B74(name) - 1;
     return number != -1;
 }
 
@@ -815,7 +774,7 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
             int stopBgm = 1;
             if (GameBgm::instance_ != 0 && GameBgm::instance_->GetNumber() > 0) {
                 atn::Bgm* bgm = GameBgm::instance_->mUnk74[0];
-                if (bgm != 0 && bgm->mUnk08.GetCore() != 0 && fn_800CB4A4(&bgm->mUnk08) == 0 &&
+                if (bgm != 0 && bgm->mUnk08.GetCore() != 0 && bgm->mUnk08.fn_800CB4A4() == 0 &&
                     fn_803CE160(0, 0, 0) == 0) {
                     stopBgm = 0;
                 }
@@ -826,10 +785,10 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
             fn_804881B8(Manager::s_Instance, sequence, "", 1.0f, 10, stopBgm, 1, 1, 1, 1, 0x400000);
             if (sequence->mUnk190 == 0x5E6 && GameBgm::instance_ != 0) {
                 if (GameBgm::instance_->mUnk74[0] != 0) {
-                    fn_8004B1EC(GameBgm::instance_->mUnk74[0], 0);
+                    GameBgm::instance_->mUnk74[0]->Stop(0);
                 }
                 if (GameBgm::instance_->mUnk74[1] != 0) {
-                    fn_8004B1EC(GameBgm::instance_->mUnk74[1], 0);
+                    GameBgm::instance_->mUnk74[1]->Stop(0);
                 }
             }
         }
@@ -1082,7 +1041,7 @@ int ActionCameraChange::vfunc0(Action* action) {
                 if (number != 0) {
                     Camera* camera = &Manager::s_Instance->mCameras[number - 1];
                     atn::Vector3 diff = camera->mTarget - camera->mPosition;
-                    float distance = PSVECMag(&diff);
+                    float distance = diff.fn_8000D3A4();
                     if (distance < nearest) {
                         nearest = distance;
                         selected = number - 1;
@@ -1105,13 +1064,13 @@ int ActionCameraChange::vfunc0(Action* action) {
                 int number = action->GetParamInt(i + 1);
                 if (number != 0) {
                     Camera* camera = &Manager::s_Instance->mCameras[number - 1];
-                    int ignored = 0;
+                    const atn::ColliBase* ignored = 0;
                     if (camera->mActor != 0) {
                         ignored = fn_8001260C(camera->mActor);
                     }
                     atn::Vector3 hit;
-                    int hitFront = fn_8004ECC0(lbl_8087EE98, &hit, &camera->mPosition, &camera->mTarget, 0, ignored, 0);
-                    int hitBack = fn_8004ECC0(lbl_8087EE98, &hit, &camera->mTarget, &camera->mPosition, 0, ignored, 0);
+                    int hitFront = lbl_8087EE98->fn_8004ECC0(&hit, camera->mPosition, camera->mTarget, 0, ignored, 0);
+                    int hitBack = lbl_8087EE98->fn_8004ECC0(&hit, camera->mTarget, camera->mPosition, 0, ignored, 0);
                     if (hitFront == 0 && hitBack == 0) {
                         selected = number - 1;
                         break;

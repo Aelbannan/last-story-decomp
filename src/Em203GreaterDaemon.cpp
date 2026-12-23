@@ -29,7 +29,6 @@ static const float PI = 3.1415927f;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // operator+
 // Draws a point.
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* position, unsigned int color, float size, float arg4);
 // Gives a character the result of an attack without a skill.
@@ -157,7 +156,7 @@ Em203GreaterDaemon::Em203GreaterDaemon(atn::Task* parent, const gs::NpcSetPoint*
             name = cell + 8;
         }
     } while (csv.NextLine());
-    Event::String fileName(fn_8006AFF8(path, name));
+    Event::String fileName(path + name);
     mUnk1984.VFunc01(fileName.c_str());
     mUnk1504 = 0x34;
     mUnk1508 = 0x33;
@@ -957,7 +956,7 @@ void Em203GreaterDaemon::fn_8028CB38() {
                 start = position;
                 end = start + direction * 1000.0f;
                 atn::ColliEntry entry;
-                if (fn_8004ED34(fn_801404F8(), &entry, &start, &end, 0x80000000, 0, 0)) {
+                if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
                     atn::Vector3 hit(entry.mUnk04);
                     BattleTask::GetInstance()->Explode(this, mBreathID, mUnk1550, hit, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
                 }

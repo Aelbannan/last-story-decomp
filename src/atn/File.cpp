@@ -1,0 +1,221 @@
+#include "atn/File.h"
+
+#include "MemoryTag.h"
+#include "atn/Loader.h"
+#include "atn/MemoryManager.h"
+
+#include <revolution/DVD.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
+
+namespace atn {
+
+static const char* const s_langNames[] = {"_jp", "_en", "_de", "_fr", "_es", "_it", "_xx"};
+
+static int s_lang;
+static int s_subLang;
+
+void fn_8006A950(char* path) {
+    unsigned int length = strlen(path);
+    for (unsigned int i = 0; i < length; i++) {
+        if (path[i] == '\\') {
+            path[i] = '/';
+        }
+    }
+}
+
+void ConvertPathChar(std::string& path) {
+    for (unsigned int i = 0; i < path.length(); i++) {
+        if (path[i] == '\\') {
+            path[i] = '/';
+        }
+    }
+}
+
+bool FileExist(const char* name) {
+    std::string path = fn_8006AB54(name);
+    if (Loader::sInstance != 0 && Loader::sInstance->fn_8046F4D4(path.c_str())) {
+        return true;
+    }
+    ConvertPathChar(path);
+    return DVDConvertPathToEntrynum(path.c_str()) != -1;
+}
+
+std::string fn_8006AB54(const char* name) {
+    return fn_8046CC90(name);
+}
+
+std::string FileGetExtension(const std::string& path) {
+    unsigned long pos = path.rfind('.');
+    if (pos != std::string::npos) {
+        return path.substr(pos + 1);
+    }
+    return std::string("");
+}
+
+std::string& FileChangeExtension(std::string& path, const std::string& extension) {
+    unsigned long pos = path.rfind('.');
+    if (pos != std::string::npos) {
+        path = path.substr(0, pos + 1) + extension;
+    } else {
+        path += "." + extension;
+    }
+    return path;
+}
+
+// Position of the last separator.
+static inline unsigned long FindSeparator(const std::string& path) {
+    for (unsigned int i = 0; i < path.length(); i++) {
+        unsigned long pos = path.length() - 1 - i;
+        char c = path[pos];
+        if (c == '\\' || c == '/') {
+            return pos;
+        }
+    }
+    return std::string::npos;
+}
+
+std::string FileGetBranchPath(const std::string& path) {
+    return path.substr(0, FindSeparator(path));
+}
+
+std::string FileGetLeaf(const std::string& path) {
+    unsigned long pos = FindSeparator(path);
+    if (pos == std::string::npos) {
+        return path;
+    }
+    return path.substr(pos + 1);
+}
+
+std::string FileGetNameWithoutExtension(const std::string& path) {
+    unsigned long pos = path.rfind('.');
+    if (pos != std::string::npos) {
+        return path.substr(0, pos);
+    }
+    return path;
+}
+
+const char* fn_8006B404(char* path) {
+    char* found = strstr(path, s_langNames[LANG_NUM]);
+    if (found != 0) {
+        strncpy(found, s_langNames[s_lang], 3);
+        return path;
+    }
+    return path;
+}
+
+std::string fn_8006B46C(const std::string& path) {
+    char buffer[0x100];
+    strcpy(buffer, path.c_str());
+    fn_8006B404(buffer);
+    return std::string(buffer);
+}
+
+std::string fn_8006B53C(const std::string& path) {
+    int lang = s_lang;
+    fn_8006BA54(s_subLang);
+    std::string result = fn_8006B46C(path);
+    fn_8006BA54(lang);
+    return result;
+}
+
+std::string fn_8006B594(const std::string& path) {
+    std::string result = path;
+    std::string directory = s_langNames[s_lang];
+    directory += "/";
+    unsigned long pos = result.find(directory);
+    if (pos != std::string::npos) {
+        result.replace(pos, directory.length() - 1, "");
+    }
+    directory = s_langNames[s_subLang];
+    directory += "/";
+    pos = result.find(directory);
+    if (pos != std::string::npos) {
+        result.replace(pos, directory.length() - 1, "");
+    }
+    directory = s_langNames[LANG_NUM];
+    directory += "/";
+    pos = result.find(directory);
+    if (pos != std::string::npos) {
+        result.replace(pos, directory.length() - 1, "");
+    }
+    return result;
+}
+
+int fn_8006BA30() {
+    return s_lang;
+}
+
+const char* GetLangTypeStr() {
+    return s_langNames[s_lang] + 1;
+}
+
+void fn_8006BA54(int lang) {
+    if (lang < 0) {
+        return;
+    }
+    if (lang >= LANG_NUM) {
+        return;
+    }
+    s_lang = lang;
+}
+
+int fn_8006BA6C() {
+    return s_subLang;
+}
+
+void fn_8006BA74(int lang) {
+    if (lang < 0) {
+        return;
+    }
+    if (lang >= LANG_NUM) {
+        return;
+    }
+    s_subLang = lang;
+}
+
+char* FileReadBuffer(const char* name, unsigned int& size, bool direct) {
+    if (Loader::sInstance != 0 && !direct) {
+        return Loader::sInstance->ReadFile(name, (int*)&size, 0x20);
+    }
+    char* buffer = 0;
+    DVDFileInfo info;
+    if (DVDOpen(name, &info)) {
+        size = info.size;
+        unsigned int length = (size + 0x1F) & ~0x1F;
+        buffer = (char*)MemoryManager::Instance()->AllocFromMem2(length, 0x20, MEMORY_TAG_1, "", "", 0, 0);
+        DVDReadPrio(&info, buffer, length, 0, 2);
+        DVDClose(&info);
+    }
+    return buffer;
+}
+
+void FileFreeBuffer(char* buffer, bool direct) {
+    if (Loader::sInstance != 0 && !direct) {
+        Loader::sInstance->FreeFile(buffer);
+    } else if (buffer != 0) {
+        MemoryManager::Instance()->Free(buffer);
+    }
+}
+
+FileList::FileList() : mCount(0) {}
+
+FileList::~FileList() {
+    mCount = 0;
+    mStrings.clear();
+}
+
+int FileList::fn_8006BD78(const char* format, ...) {
+    char buffer[0x100];
+    va_list args;
+    va_start(args, format);
+    vsprintf(buffer, format, args);
+    va_end(args);
+    WorkStr work;
+    work.mName = buffer;
+    mStrings.push_back(work);
+    return ++mCount;
+}
+
+}  // namespace atn

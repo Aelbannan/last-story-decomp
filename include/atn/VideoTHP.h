@@ -14,7 +14,7 @@ public:
 
     virtual int VFunc01();                    // 0x80046218
     virtual void Render(RenderManager* pParam);  // 0x800DCE20
-    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const RenderFrustum* frustum, AABB* box);  // 0x800DD1E4
+    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box);  // 0x800DD1E4
     virtual void VFunc04(RenderManager* pParam);  // 0x800DD178
     virtual void VFunc06();                   // 0x800DCCE0
     virtual void VFunc07();                   // 0x800DCDA0

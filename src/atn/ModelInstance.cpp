@@ -23,6 +23,24 @@ extern "C" void fn_8009F448(atn::ModelInstance* pInstance, atn::ModelBase* pMode
 
 namespace atn {
 
+ModelInstance::ModelInstance(ModelInstanceEntry* entry)
+    : mEntry(entry) {
+    mMtx.SetIdentity();
+    mLodNo = 0;
+    mScene = 0;
+    mAttributes = 0;
+    mUnk70 = 1.0f;
+    mUnk74.x = 0.0f;
+    mUnk74.y = 0.0f;
+    mUnk7C = 0;
+    mUnk80 = 0;
+    if (lbl_8087EF40 == 0) {
+        lbl_8087EF40 = new (MEMORY_TAG_6, "", "", 0) Matrix3x4[256];
+    }
+    mFlag.mAll = 0;
+    mEntry->AddRef();
+}
+
 ModelInstance::~ModelInstance() {
     mEntry->Release();
 }
@@ -31,7 +49,7 @@ int ModelInstance::VFunc01() {
     return 1;
 }
 
-int ModelInstance::VFunc03(const Matrix3x4* matrix, const Vector3* position, const RenderFrustum* frustum, AABB* box) {
+int ModelInstance::VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
     return 1;
 }
 

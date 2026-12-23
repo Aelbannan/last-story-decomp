@@ -23,7 +23,6 @@ public:
     void SetState(int state);
     void Clear();
 
-protected:
     volatile unsigned char mState; // +0x04
     volatile unsigned char mFlag05; // +0x05
     char mName[0x42];          // +0x06..+0x47

@@ -20,6 +20,10 @@ public:
     Vector3 GetScreenPosition(const Vector3& position) const;  // 0x800BFAC8
 
     void SetCamera(const Camera& camera) { mCamera = camera; }  // inlined at 0x80301B58; the name is descriptive
+    Scene* fn_800C16B4() const;  // 0x800C16B4: returns the main scene (lbl_8087EFB8)
+
+    // Out of line at 0x8008B964, for large functions. The name is descriptive.
+    static RenderManager* GetInstance() { return instance_; }
 
     static RenderManager* instance_;  // 0x8087EFB4
 
@@ -29,7 +33,11 @@ public:
     Camera mCamera;
     int mKind;                     // +0x2F8: index of the layer being drawn
     Scene* mScene;                 // +0x2FC: scene used when the model has none
-    unsigned char mUnk300[0x654];  // +0x300: unknown
+    unsigned char mUnk300[0x18];   // +0x300: unknown
+    Camera mUnk318;                // +0x318: LayerShadow copies its second camera here
+    unsigned char mUnk50C[0x4C];   // +0x50C: unknown
+    Camera mUnk558;                // +0x558
+    unsigned char mUnk74C[0x208];  // +0x74C: unknown
     int mUnk954;                   // +0x954: cleared after the 3D and the depth layer
 };
 

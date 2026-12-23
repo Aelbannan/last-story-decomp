@@ -15,13 +15,16 @@ public:
         int mUnk00;  // +0x00
     };
 
+    explicit LoadModel(const char* name) : LoadCore(name), mUnk5C(0), mUnk60(0), mUnk64(0), mUnk78(0) {}
     virtual ~LoadModel();
     virtual void VFunc01();
 
-    unsigned char mPad5C[0x0C];          // +0x5C
+    int mUnk5C;                          // +0x5C
+    int mUnk60;                          // +0x60
+    int mUnk64;                          // +0x64
     SimpleArray<Unk68> mUnk68;           // +0x68
     SimpleArray<unsigned char> mUnk70;   // +0x70, element type unknown
-    unsigned int mPad78;                 // +0x78
+    int mUnk78;                          // +0x78
     SimpleArray<int> mUnk7C;             // +0x7C, indexes released in the GraphicsDevice (0x80076F88)
     SimpleArray<unsigned char> mUnk84;   // +0x84, element type unknown
 };

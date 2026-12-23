@@ -20,6 +20,7 @@ namespace atn {
 class Material;
 class ModelChunk;
 class ModelInstance;
+class MotionBuffer;
 class NodeChunk;
 class Scene;
 class ShaderLod;
@@ -84,7 +85,7 @@ public:
     virtual ~ModelBase();                          // slot 0, 0x8008A76C
     virtual int VFunc01();                         // slot 1, 0x80099F68: returns 0
     virtual void Render(RenderManager* pParam);      // slot 2, 0x8008E304
-    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const RenderFrustum* frustum, AABB* box);  // slot 3, 0x8008FA24
+    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box);  // slot 3, 0x8008FA24
     virtual void VFunc04(RenderManager* pParam);     // slot 4, 0x8008D6C0
     virtual void VFunc05();                        // slot 5, 0x800902BC: empty
     virtual int VFunc06();                         // slot 6, 0x8008B96C: returns 0; Model: is a motion loading
@@ -97,6 +98,10 @@ public:
     }
 
     void LoadRequest(const char* name, const char* arg1);  // 0x8008AD4C
+    // Out of line at 0x8008B130. The name of the loaded file.
+    const char* fn_8008B130() const { return mLod[0].mHandle.GetName(); }
+    // Calculates the node matrices from the motion buffer, which may be null. The callback may change the buffer.
+    void fn_800902C0(MotionBuffer* buffer, boost::function<void(MotionBuffer*, int)> callback);  // 0x800902C0
     int IsLoading();                                        // 0x8008B140
     int GetNodeNoByName(const char* name, int lodNo) const;  // 0x80092814, -1 if there is none
     void fn_8009373C(const char* materialName, int visible);  // 0x8009373C
@@ -108,6 +113,11 @@ public:
     ModelChunk* fn_8000DD04() const;                        // 0x8000DD04: returns mLod[0].mChunk
     // Adds a level of detail that is used from this distance on.
     void fn_80092F1C(const char* name, const char* arg1, float distance);  // 0x80092F1C
+    // Uses this scene instead of the RenderManager's. Inlined in 0x803ED9B0, for example; the name is descriptive.
+    void SetScene(Scene* scene) {
+        mScene = scene;
+        mAttributes |= 0x10000;
+    }
     void DrawRegister();                                    // 0x8008CD60: queues the model in the RenderManager
 
     // Also out of line at 0x800132EC; the name is descriptive. Null if the model has no such node.

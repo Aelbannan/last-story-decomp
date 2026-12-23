@@ -15,6 +15,7 @@
 #include "PlayerManager.h"
 #include "atn/ColliBase.h"
 #include "atn/ColliSphere.h"
+#include "atn/ColliUtil.h"
 #include "atn/Csv.h"
 #include "atn/DrawHelper.h"
 #include "atn/EffectManager.h"
@@ -33,7 +34,6 @@ void fn_8004D124(atn::ColliList* list);  // collects the active objects again
 // Finds what a sphere hits first on its way along a direction; result is the place.
 int fn_8004D314(atn::ColliList* list, atn::Vector3* result, const atn::Vector3* start, const atn::Vector3* direction,
                 float radius, unsigned int mask, const atn::ColliBase* ignore, int flag);
-int fn_80051A88(const atn::Sphere* a, const atn::Sphere* b);  // do two spheres touch
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* position, unsigned int color, float size, float arg4);
 void fn_800638B0(atn::DrawHelper* helper, const atn::Vector3* start, const atn::Vector3* end, unsigned int color,
                  float arg4, float arg5);
@@ -342,7 +342,7 @@ void Em204BigMulue::fn_802AE954() {
             atn::Sphere sphere;
             sphere.mCenter = mDamageSpheres[i].mPosition;
             sphere.mRadius = mDamageSpheres[i].mRadius;
-            if (fn_80051A88(&shape, &sphere)) {
+            if (atn::fn_80051A88(shape, sphere)) {
                 hit = true;
                 break;
             }
@@ -826,7 +826,7 @@ int Em204BigMulue::fn_802B0430(int mode, float* distance) {
     end += mPosition;
     start.y += 15.0f;
     end.y += 15.0f;
-    if (fn_8004ED34(atn::ColliList::GetInstance(), &entry, &start, &end, fn_80179D44() | 0x80000000, 0, 0)) {
+    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
         length = (entry.mPosition - mPosition).GetSquareLength();
         if (length < minDistance) {
             result = -1;

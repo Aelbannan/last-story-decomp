@@ -7,7 +7,6 @@ namespace atn {
 
 class LH_Texture : public LoadHandle {
 public:
-    virtual ~LH_Texture() {}
     virtual void VFunc01(const char* name);
 
     unsigned int GetNumMipLevels() const;

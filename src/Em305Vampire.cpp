@@ -23,8 +23,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // operator+
-int fn_800CB58C(const atn::SoundHandle* sound);                             // is the sound playing
 void fn_800CB6E4(atn::SoundHandle* sound, const atn::Vector3& position);    // moves the sound
 void fn_80126214(CharaPointMove* pointMove);                                // finds the next direction
 float fn_8012DB04(const CharaStatus* status);                               // factor of the speed
@@ -32,8 +30,6 @@ atn::Vector3 fn_801781B0(const CharaTask* chara);                           // m
 void fn_804DA490(MP::Manager2* manager, int no);                            // plays a track of the music
 void fn_804DA4A4(MP::Manager2* manager, int a);
 // Finds what a sphere that moves from position by velocity hits first.
-int fn_8004D388(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* position, const atn::Vector3* velocity,
-                unsigned int mask, const atn::ColliBase* ignore, int flag, float radius);
 }
 
 static inline bool IsZero(const atn::Vector3& v) {
@@ -148,7 +144,7 @@ Em305Vampire::Em305Vampire(atn::Task* parent, const gs::NpcSetPoint* point)
             name = cell + 8;
         }
     } while (csv.NextLine());
-    Event::String fileName(fn_8006AFF8(path, name));
+    Event::String fileName(path + name);
     mUnk14D4.VFunc01(fileName.c_str());
     mUnk1564.LoadRequest("/effect/ef_uc031.efp");
     mUnk1570.LoadRequest("/effect/ef_uc007.efp");
@@ -268,12 +264,12 @@ void Em305Vampire::LoopExecute() {
         if ((mStatus.mUnk0C & 0x20) != 0x20) {
             if (mActionMode == 7 && mUnk14F8 == 1) {
                 mUnk15A0.Stop(5, 0);
-                if (!fn_800CB58C(&mUnk15A4)) {
+                if (!mUnk15A4.fn_800CB58C()) {
                     mUnk15A4 = atn::SE::Play("SE_EM305_002", mPosition, 1.0f, 0, -1);
                 }
             } else {
                 mUnk15A4.Stop(5, 0);
-                if (!fn_800CB58C(&mUnk15A0)) {
+                if (!mUnk15A0.fn_800CB58C()) {
                     mUnk15A0 = atn::SE::Play("SE_EM305_001", mPosition, 1.0f, 0, -1);
                 }
             }
@@ -522,7 +518,7 @@ void Em305Vampire::fn_802EAF68() {
     } else if (mUnk14F8 == 1) {
         bool isHit = false;
         atn::ColliEntry entry;
-        if (fn_8004D388(lbl_8087EE98, &entry, &mUnk614, &mUnk1518, 0x80000000, &mColliCapsule, 0, mUnk620)) {
+        if (lbl_8087EE98->fn_8004D388(&entry, mUnk614, mUnk1518, mUnk620, 0x80000000, &mColliCapsule, 0)) {
             isHit = true;
         }
         fn_80144710();

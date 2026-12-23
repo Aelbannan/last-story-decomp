@@ -6,6 +6,8 @@ struct Vec;
 
 extern "C" void PSVECNormalize(const Vec* src, Vec* dst);
 extern "C" float PSVECSquareMag(const Vec* v);
+extern "C" float PSVECMag(const Vec* v);
+extern "C" float PSVECDotProduct(const Vec* a, const Vec* b);
 
 namespace atn {
 
@@ -61,6 +63,7 @@ public:
     Vector3 operator-() const { return Vector3(-x, -y, -z); }
     Vector3 operator+(const Vector3& other) const { return Vector3(x + other.x, y + other.y, z + other.z); }
     Vector3 operator-(const Vector3& other) const { return Vector3(x - other.x, y - other.y, z - other.z); }
+    bool operator==(const Vector3& other) const { return x == other.x && y == other.y && z == other.z; }
     Vector3 operator*(float scale) const { return Vector3(x * scale, y * scale, z * scale); }
     Vector3 operator/(float divisor) const {
         float scale = 1.0f / divisor;
@@ -73,15 +76,21 @@ public:
         return result;
     }
 
+    // Inlined in 0x80053BD0; the name is descriptive.
+    bool IsZero() const { return 0.0f == x && 0.0f == y && 0.0f == z; }
+    // Inlined in 0x80054038; the name is descriptive. Is a component infinite (or not a number).
+    bool IsInfinite() const { return IsInfinite(x) || IsInfinite(y) || IsInfinite(z); }
+    static bool IsInfinite(float value) { return (*(unsigned int*)&value & 0x7F800000) == 0x7F800000; }
     float GetSquareLength() const { return PSVECSquareMag((const Vec*)this); }
 
     // Weak functions in the game: small functions inline them, large ones call them. The names are unknown.
-    // The bodies are in atn/MatrixUtil.h.
-    float fn_8000D3A4() const;                      // 0x8000D3A4: length
-    void fn_800F7FF0();                             // 0x800F7FF0: normalizes in place
-    float fn_801C3910() const;                      // 0x801C3910: length without y
-    float fn_801A03E8(const Vector3& other) const;  // 0x801A03E8: dot product
+    float fn_8000D3A4() const { return PSVECMag((const Vec*)this); }                          // 0x8000D3A4: length
+    void fn_800F7FF0() { PSVECNormalize((const Vec*)this, (Vec*)this); }                      // 0x800F7FF0: normalizes
+    float fn_801A03E8(const Vector3& other) const {                                           // 0x801A03E8: dot product
+        return PSVECDotProduct((const Vec*)this, (const Vec*)&other);
+    }
 
+    float fn_801C3910() const;                  // 0x801C3910: length without y; the body is in atn/MatrixUtil.h
     void fn_80011410(const Matrix3x4& matrix);  // 0x80011410: transforms in place as a point (PSMTXMultVec)
 
     float x;  // +0x00

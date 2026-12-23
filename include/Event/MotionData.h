@@ -1,14 +1,10 @@
 #ifndef EVENT_MOTIONDATA_H
 #define EVENT_MOTIONDATA_H
 
-#include "atn/LoadHandle.h"
+#include "atn/Motion.h"
 #include "Event/CommonDataW4.h"
 
 namespace Event {
-
-struct MotionObj : atn::LoadHandle {
-    int mField08;
-};
 
 class MotionData : public CommonData {
 public:
@@ -17,7 +13,7 @@ public:
     virtual int IsLoaded() const;
 
 private:
-    MotionObj* mMotion;
+    atn::Motion* mMotion;  // +0x18
 };
 
 }  // namespace Event

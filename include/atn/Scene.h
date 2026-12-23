@@ -32,6 +32,19 @@ public:
     virtual ~Scene();        // 0x800C1FB4
     Light* GetLight(int index);  // 0x800C2448: first the lights of the file, then mLights
 
+    // Replaces mUnk078; null puts it back. Inlined in 0x8041CF94, 0x803665D4 and 0x8049ED90.
+    void SetUnk074(Unk078* data) {
+        mUnk074 = data;
+        mUnk070 = data != 0 || mUnk070 != 0;
+    }
+    // Inlined in 0x8049ECE8 and 0x8049248C.
+    Unk078* GetUnk074() {
+        if (mUnk070 == 0) {
+            return 0;
+        }
+        return mUnk074 != 0 ? mUnk074 : &mUnk078;
+    }
+
     int mUnk008;                   // +0x008: 0
     Color mAmbient;                // +0x00C: "Ambient" in the debug menu (0x801856A4)
     Color mUnk01C;                 // +0x01C: "LS" in the debug menu
@@ -42,8 +55,8 @@ public:
     Color mFogColor;               // +0x048
     std::vector<Light> mLights;    // +0x058
     std::vector<Camera> mCameras;  // +0x064: the destructor destroys elements of 0x1F4 bytes
-    int mUnk070;                   // +0x070: 0
-    int mUnk074;                   // +0x074: 0
+    int mUnk070;                   // +0x070: 0, set while mUnk074 or mUnk078 is used
+    Unk078* mUnk074;               // +0x074: 0, used instead of mUnk078 if set
     Unk078 mUnk078;                // +0x078
     Unk078 mUnk0D0;                // +0x0D0
     unsigned char mUnk128[0x2C];   // +0x128: unknown

@@ -5,22 +5,19 @@
 #include "atn/ModelBase.h"
 #include "std/ios_base/Init.h"
 
-extern "C" float PSVECMag(const atn::Vector3* vec);
 extern "C" void fn_80011E98(Event::Actor* actor, int, Event::Sequence* sequence, int, int, int, float);
 extern "C" void fn_80097750(atn::ModelBase* model, const atn::Vector3& direction, int length, float, float);
 extern "C" void fn_80551198(Event::Action* action, Event::Manager* manager, float frame);
 
 // Turns a displacement that takes some frames into a velocity.
 extern "C" void fn_8055110C(atn::Vector3* displacement, float frames) {
-    float length = PSVECMag(displacement);
+    float length = displacement->fn_8000D3A4();
     if (length > 0.0f) {
         float velocity = length / frames;
         float step = Event::Manager::s_Instance->mFrameStep;
         velocity = velocity * step;
-        PSVECNormalize((const Vec*)displacement, (Vec*)displacement);
-        displacement->x *= velocity;
-        displacement->y *= velocity;
-        displacement->z *= velocity;
+        displacement->fn_800F7FF0();
+        *displacement *= velocity;
     }
 }
 

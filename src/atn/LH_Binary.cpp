@@ -3,16 +3,18 @@
 #include "atn/Loader.h"
 
 namespace atn {
-class Loader;
-} // namespace atn
 
-extern "C" atn::LoadCore* fn_80470604(atn::Loader* loader, const char* name, int flag);
+char* LH_Binary::GetBuffer() {
+    return mCore != 0 ? mCore->mBuffer : 0;
+}
 
-namespace atn {
+unsigned int LH_Binary::GetSize() const {
+    return mCore != 0 ? mCore->mBufferSize : 0;
+}
 
 void LH_Binary::VFunc01(const char* name) {
     Release();
-    mCore = fn_80470604(atn::Loader::sInstance, name, 1);
+    mCore = Loader::sInstance->Request<LoadCore>(name, 1);
 }
 
 } // namespace atn

@@ -29,7 +29,6 @@ extern const atn::Color lbl_807C8398;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // operator+
 void fn_80126214(CharaPointMove* pointMove);
 void fn_801426A4(CharaTask* chara, const atn::Vector3& rotation, float distance, float speed);
 atn::Vector3 fn_801781B0(const CharaTask* chara);  // middle of the collision capsule
@@ -243,7 +242,7 @@ Em202Spider::Em202Spider(atn::Task* parent, const gs::NpcSetPoint* point)
             name = cell + 8;
         }
     } while (csv.NextLine());
-    Event::String fileName(fn_8006AFF8(path, name));
+    Event::String fileName(path + name);
     mUnk14B0.VFunc01(fileName.c_str());
     mUnk1550.LoadRequest("/effect/ef_uc019.efp");
     mUnk155C.LoadRequest("/effect/ef_sk002b.eff");
@@ -671,7 +670,7 @@ void Em202Spider::fn_8027F69C() {
         end += GetPosition();
         end.y = mPosition.y;
         atn::ColliEntry entry;
-        if (fn_8004ED34(lbl_8087EE98, &entry, &GetPosition(), &end, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&entry, GetPosition(), end, 0x80000000, 0, 0)) {
             if (!played && fn_800C3118(LEG_SE_GROUP)) {
                 atn::SE::Play(SPIDER_SE[2], entry.mPosition, 1.0f, 0, -1);
                 played = true;
@@ -939,13 +938,13 @@ void Em202Spider::fn_80281F88() {
     atn::Vector3 end;
     end = atn::Vector3(1000.0f * -fn_8014052C().x, 0.0f, 0.0f);
     end += mPosition;
-    int side = fn_8004ED34(lbl_8087EE98, &sideEntry, &mPosition, &end, 0x80000000, 0, 0);
+    int side = lbl_8087EE98->fn_8004ED34(&sideEntry, mPosition, end, 0x80000000, 0, 0);
     if (side != 0 && (sideEntry.mOwner->GetFlags() & 4) != 4) {
         side = 0;
     }
     end = atn::Vector3(0.0f, 0.0f, 1000.0f * -fn_8014052C().z);
     end += mPosition;
-    int front = fn_8004ED34(lbl_8087EE98, &frontEntry, &mPosition, &end, 0x80000000, 0, 0);
+    int front = lbl_8087EE98->fn_8004ED34(&frontEntry, mPosition, end, 0x80000000, 0, 0);
     if (front != 0 && (frontEntry.mOwner->GetFlags() & 4) != 4) {
         front = 0;
     }

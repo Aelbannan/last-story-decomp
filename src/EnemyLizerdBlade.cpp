@@ -126,7 +126,7 @@ void EnemyLizerdBlade::fn_80333C40() {
     start.y += 8.0f;
     end.y += 8.0f;
     atn::ColliEntry entry;
-    if (fn_8004ED34(lbl_8087EE98, &entry, &start, &end, fn_80179D44() | 0x80000000, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
         mUnk14C8 -= 30;
     } else {
         mActionMode = 7;
@@ -199,7 +199,7 @@ void EnemyLizerdBlade::fn_803342EC() {
         return;
     }
     atn::ColliEntry entry;
-    if (fn_8004ED34(lbl_8087EE98, &entry, &start, &end, fn_80179D44() | 0x80000000, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
         mUnk14BC -= 30;
     } else {
         mActionMode = 6;
@@ -237,7 +237,7 @@ void EnemyLizerdBlade::fn_80334460() {
             end.y -= 5.0f;
             unsigned int mask = fn_80179D44() | 0x80000000;
             atn::ColliEntry entry;
-            if (fn_8004ED34(lbl_8087EE98, &entry, &start, &end, mask, 0, 0)) {
+            if (lbl_8087EE98->fn_8004ED34(&entry, start, end, mask, 0, 0)) {
                 mUnk14E8.y = entry.mUnk04.y;
             }
         } else {

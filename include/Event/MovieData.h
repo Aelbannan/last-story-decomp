@@ -4,12 +4,13 @@
 
 #include "Event/CommonData.h"
 #include "atn/VideoTHP.h"
+#include "atn/static_string.h"
 
 namespace Event {
 
 class MovieTask : public atn::Task {
 public:
-    MovieTask(atn::Task* parent) : atn::Task(parent), mType(2), mSubObj(0) { mBuffer[0] = 0; }
+    MovieTask(atn::Task* parent, const String& name);
     virtual ~MovieTask();
     virtual bool Query();
     virtual void LoopExecute();
@@ -18,7 +19,7 @@ public:
 
     int mType;
     atn::VideoTHP* mSubObj;
-    char mBuffer[0x20];
+    atn::static_string<32, char> mName;
 };
 
 class MovieData : public CommonData {

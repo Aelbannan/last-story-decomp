@@ -7,8 +7,7 @@
 #include "atn/Rain.h"
 
 // Rain of a map area; also created by gmk::RainDrops. sizeof 0xB8 (allocation in 0x8049CDBC),
-// primary vtable 0x807906E8. atn/Rain.h ends at +0x48 so far, but its constructor writes up to +0x5F
-// (0x800B1BA0), so sizeof(MapPartsRain) is too small until that header is completed.
+// primary vtable 0x807906E8.
 class MapPartsRain : public MapPartsBase {
 public:
     static MapPartsRain* SetTask(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x8049CDBC

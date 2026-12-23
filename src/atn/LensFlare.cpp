@@ -17,7 +17,7 @@ void LensFlare::DebugDraw() {
     RenderManager::instance_->AddRender(this, 12, 0.0f);
 }
 
-int LensFlare::VFunc03(const Matrix3x4* matrix, const Vector3* position, const RenderFrustum* frustum, AABB* box) {
+int LensFlare::VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
     return 1;
 }
 

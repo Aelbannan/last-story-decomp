@@ -5,24 +5,20 @@
 #include "atn/Bgm.h"
 #include "atn/Task.h"
 
-struct GameBgmSub {
-    unsigned char mData[0xC];
-};
-
-struct GameBgmMember {
-    unsigned char mPad0[8];
-    GameBgmSub mSub;
-};
-
 // Plays the background music, sizeof 0xE8. Creator 0x8037C8C4, constructor 0x8037C934, vtable 0x8078A4F0.
 class GameBgm : public atn::Task {
 public:
     // One piece of music, sizeof 0x1C. The name is from LastWorld_tools.rso; that it is this type is an inference.
     struct BgmData {
-        int mNumber;                 // +0x00, first argument of ChangeBgm
-        int mUnk04;                  // +0x04, database record of the music (0x8037D5D0)
-        float mUnk08;                // +0x08
-        unsigned char mUnk0C[0x10];  // +0x0C, cleared by the constructor
+        BgmData() : mNumber(0), mName(0), mVolume(1.0f), mFrame(0), mStartTime(0), mCrossFade(0), mUnk18(0) {}
+
+        int mNumber;        // +0x00, first argument of ChangeBgm
+        const char* mName;  // +0x04, result of 0x8037C71C
+        float mVolume;      // +0x08
+        int mFrame;         // +0x0C, length of the fades
+        int mStartTime;     // +0x10, fifth argument of ChangeBgm
+        int mCrossFade;     // +0x14, fourth argument of ChangeBgm: starts before the other music has stopped
+        int mUnk18;         // +0x18, result of 0x80207F34: if not 0, the position is kept when the music stops
     };
 
     explicit GameBgm(atn::Task* parent);
@@ -30,22 +26,38 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
 
-    int GetNumber() const { return mUnk84 != 0 ? mData[2].mNumber : mData[0].mNumber; }
+    static GameBgm* SetTask(atn::Task* parent);  // 0x8037C8C4, creates instance_ when needed
+
+    int ChangeBgm(int number, float volume, int frame, int crossFade, int startTime);  // 0x8037D4C0, 1 if it changes
+    void fn_8037D274(atn::Bgm* player, const char* name);           // 0x8037D274, loads the music
+    bool fn_8037D34C();                                             // 0x8037D34C
+    void fn_8037D3E8(int pause, unsigned int arg1, int arg2);       // 0x8037D3E8, pauses both players
+    void fn_8037D49C(float volume, int frame);                      // 0x8037D49C, sets the volume
+    void fn_8037D684(int mapType, int mapId, int mapSubId);         // 0x8037D684, stops the town music on other maps
+    void fn_8037D758();                                             // 0x8037D758, plays the music of the global flags
+    void fn_8037D808();                                             // 0x8037D808, saves the music in the global flags
+
+    int GetNumber() const { return mUnk84 != 0 ? mNext.mNumber : mCurrent.mNumber; }
 
     static GameBgm* instance_;  // 0x8087F448
 
 private:
-    int mField48;               // +0x48
-    GameBgmMember mMembers[2];  // +0x4C, the two players; really atn::Bgm, constructed by 0x8004AD9C
+    // Fades a player out and keeps its position. Inlined twice in LoopExecute; the name is descriptive.
+    void StopPlayer(atn::Bgm* player, int frame);
+
+    int mState;            // +0x48, 1: start a change, 2: preparing, 3: old music stops, 4: starts, 5: both, 6: plays, 7: silent
+    atn::Bgm mPlayers[2];  // +0x4C
 
 public:
     atn::Bgm* mUnk74[2];  // +0x74, the players in +0x4C, swapped when the music changes (0x8037CC08)
-    int mUnk7C;           // +0x7C, starts as 1
-    int mUnk80;           // +0x80
-    int mUnk84;           // +0x84, set while the music in mData[2] waits (0x8037D620)
-    int mUnk88;           // +0x88
-    BgmData mData[3];     // +0x8C
-    float mUnkE0;         // +0xE0, last volume given to 0x8037D49C
+    int mUnk7C;           // +0x7C, index of the player in mUnk74[0], starts as 1
+    int mUnk80;           // +0x80, set once music was requested
+    int mUnk84;           // +0x84, set while the music in mNext waits (0x8037D620)
+    int mUnk88;           // +0x88, set until the players are swapped
+    BgmData mCurrent;     // +0x8C
+    BgmData mPrevious;    // +0xA8
+    BgmData mNext;        // +0xC4
+    float mUnkE0;         // +0xE0, the volume before the last change
     int mUnkE4;           // +0xE4
 };
 

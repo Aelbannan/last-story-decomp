@@ -25,8 +25,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 void fn_8004D124(atn::ColliList* list);  // collects the active objects again
-Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // operator+
-bool fn_800CB58C(const atn::SoundHandle* handle);  // is the sound playing
 void fn_800CB6E4(atn::SoundHandle* handle, const atn::Vector3* position);
 atn::Vector3 fn_801781B0(const CharaTask* chara);  // center of mColliCapsule
 void fn_8037D4C0(GameBgm* bgm, int number, float volume, int frame, int, int);
@@ -68,12 +66,6 @@ static inline GXColor ToGXColor(const atn::Color& color) {
 
 static inline void Transform(const atn::Matrix3x4& matrix, atn::Vector3& v) {
     PSMTXMultVec(matrix.m, (const Vec*)&v, (Vec*)&v);
-}
-
-static inline atn::Vector3 operator*(const atn::Matrix3x4& matrix, const atn::Vector3& v) {
-    atn::Vector3 result(v);
-    Transform(matrix, result);
-    return result;
 }
 
 static inline void Rotate(atn::Vector3& v, char axis, float angle) {
@@ -227,7 +219,7 @@ Em204MulueMp::Em204MulueMp(atn::Task* parent, const gs::NpcSetPoint* point)
             name = cell + 8;
         }
     } while (csv.NextLine());
-    Event::String fileName(fn_8006AFF8(path, name));
+    Event::String fileName(path + name);
     mTackleID = 0;
     mBackID = 0;
     mBiteID = 0;
@@ -357,12 +349,12 @@ void Em204MulueMp::LoopExecute() {
         mStatus.mUnkE8.mUnk54[1] = 4.0f;
     }
     if (mModel.GetMotionNo(0) == 320) {
-        if (!fn_800CB58C(&mUnk1548)) {
+        if (!mUnk1548.fn_800CB58C()) {
             mUnk1548 = atn::SE::Play("SE_EM204_003", mPosition, 1.0f, 0, -1);
         } else {
             fn_800CB6E4(&mUnk1548, &mPosition);
         }
-    } else if (fn_800CB58C(&mUnk1548)) {
+    } else if (mUnk1548.fn_800CB58C()) {
         mUnk1548.Stop(0, 0);
     }
 }

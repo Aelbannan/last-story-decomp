@@ -48,7 +48,6 @@ struct SkillOption;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // operator+
 // Carries out the skill of one character on another one.
 int fn_8003EA3C(SkillResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, unsigned int flags,
                 const SkillOption* option, const atn::Vector3* position, const atn::Vector3* rotation);
@@ -178,7 +177,7 @@ Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, const gs::Np
             name = cell + 8;
         }
     } while (csv.NextLine());
-    Event::String fileName(fn_8006AFF8(path, name));
+    Event::String fileName(path + name);
     mUnk167C.VFunc01(fileName.c_str());
     mUnk1668.LoadRequest("/effect/ef_uc015.efp");
     mUnk1560.Set(0.0f, 0.0f, 0.0f);

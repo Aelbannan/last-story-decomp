@@ -2,12 +2,9 @@
 #define GMK_MAPLIFT_H
 
 #include "GimmickCommon.h"
+#include "atn/Motion.h"
 
 namespace gmk {
-
-struct MapLiftElem {
-    unsigned char mPad00[0x0C];
-};
 
 class MapLift : public GimmickCommon {
 public:
@@ -20,7 +17,7 @@ private:
     int mFieldF8;               // +0xF8
     int mFieldFC;               // +0xFC
     int mField100;              // +0x100
-    MapLiftElem mElems104[7];   // +0x104
+    atn::Motion mMotions[7];    // +0x104
 };
 
 } // namespace gmk

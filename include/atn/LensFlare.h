@@ -22,7 +22,7 @@ public:
     virtual ~LensFlare();                                                 // slot 0, 0x8007741C
     virtual int VFunc01();
     virtual void Render(RenderManager* render);
-    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const RenderFrustum* frustum, AABB* box);
+    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box);
     virtual void VFunc04(RenderManager* render);
 
     int CheckChildren();  // 0x800774D4

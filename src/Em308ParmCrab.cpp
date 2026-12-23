@@ -26,7 +26,6 @@ struct Unk807C6B90;  // type unknown
 
 // Functions and data without a declaration in the shared headers; the names are unknown.
 extern "C" {
-Event::String fn_8006AFF8(const Event::String& a, const Event::String& b);  // operator+
 void fn_80040B40(AttackInfo::Unk64& result, const db::Skill* skill, CharaStatus* status, CharaStatus* target, int a,
                  const Unk807C6B90& b);  // empty in this version
 int fn_8004D314(atn::ColliList* list, atn::ColliEntry* result, const atn::Vector3* position, const atn::Vector3* move,
@@ -168,7 +167,7 @@ Em308ParmCrab::Em308ParmCrab(atn::Task* parent, const gs::NpcSetPoint* point)
             name = cell + 8;
         }
     } while (csv.NextLine());
-    Event::String fileName(fn_8006AFF8(path, name));
+    Event::String fileName(path + name);
     mUnk160C.VFunc01(fileName.c_str());
     mMoveSpeed = 0.5f;
     mTackleSkill = db::GetSkill(1016);
@@ -363,7 +362,7 @@ void Em308ParmCrab::LoopExecute() {
         end = mPosition;
         end.y -= 5.0f;
         atn::ColliEntry entry;
-        if (fn_8004ED34(lbl_8087EE98, &entry, &start, &end, 0x80000000, 0, 0) && entry.mTransform != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) && entry.mTransform != 0) {
             unsigned int attribute = entry.mTransform->mField00;
             if (attribute == 20 || attribute == 21 || (attribute >= 26 && attribute <= 29)) {
                 isOverWater = true;
