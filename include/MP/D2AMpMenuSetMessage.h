@@ -38,6 +38,7 @@ public:
     void fn_804CBBD8();                      // 0x804CBBD8: draws the messages
     void fn_804CBCD0();                      // 0x804CBCD0: draws the texts of the messages
     void fn_804CC618();                      // 0x804CC618: texts of the categories
+    bool HasMessage(int category, int group);  // inlined in 0x804CC7A4; the name is descriptive
     void fn_804CC7A4();                      // 0x804CC7A4: texts of the groups
     void fn_804CCB54();                      // 0x804CCB54: finds the messages of the group
     void fn_804CD2F8(int delta);             // 0x804CD2F8: scrolls the messages

@@ -32,7 +32,6 @@
 #include "atn/StringUtil.h"
 
 extern MP::Ranking* lbl_8087F5A4;
-extern MP::D2AMpMenuFriend* lbl_8087F5B0;
 extern MP::D2AMpMenuFriendRoom* lbl_8087F5B8;
 
 int fn_804F7EF4(atn::net::UserData* list, int size);  // writes the user data to the file
@@ -53,8 +52,7 @@ void fn_804ACD10(MP::D2ACommonDialog* dialog);
 void fn_804ACDBC(MP::D2ACommonDialog* dialog);
 void fn_804AD000(MP::D2ACommonDialog* dialog, const wchar_t* text, int);
 
-// The other menus and the keyboard; the first four create the instance when needed.
-void fn_804B6988(atn::Task* parent);
+// The other menus and the keyboard; the first three create the instance when needed.
 void fn_804B9D44(atn::Task* parent);
 void fn_804C2FF8(atn::Task* parent);
 void fn_804BA350(MP::D2AMpMenuFriendRoom* menu, int state);
@@ -74,7 +72,7 @@ static const char* sRankMarkTable = "/database/online/rank_mark_table.csv";
 // Makes the cursor as wide as a text of the layout.
 static void FitCursor(atn::D2A_Task* task, const char* text, const char* cursor) {
     float width = atn::Font::instance_->GetFontSizeUnicode(
-        21.0f, task->mData.mVars.GetVariableString(text)->GetValue(0, 0).c_str(), true, 1, 0.0f);
+        21.0f, task->GetVariableString(text)->GetValue(0, 0).c_str(), true, 1, 0.0f);
     task->mData.mVars.SetVariablePos(cursor, (7.0f + width) / 100.0f, 2);
 }
 
@@ -182,7 +180,7 @@ bool D2AMpMenu::Query() {
         fn_804AF520(STATE_START);
         mInfoBack->GetVars().SetVariablePos("pos0007", -110.0f, 4);
         mInfoBack->GetVars().SetVariablePos("pos0017", -110.0f, 4);
-        atn::d2a::VarString* text = mInfoBack->GetVars().GetVariableString("string0007(1)");
+        atn::d2a::VarString* text = mInfoBack->GetVariableString("string0007(1)");
         if (text != 0) {
             // The width is not used.
             atn::Font::instance_->GetFontSizeUnicode(16.0f, text->GetValue(0, 0).c_str(), true, 1, 0.0f);
@@ -310,7 +308,7 @@ void D2AMpMenu::fn_804AF520(int state) {
             break;
         }
         case STATE_FRIEND:
-            fn_804B6988(this);
+            D2AMpMenuFriend::fn_804B6988(this);
             atn::D2A_Task::Play(mInfoBack, 1.0f, 0);
             break;
         case STATE_CONNECT:
@@ -577,7 +575,7 @@ void D2AMpMenu::LoopExecute() {
         fn_804B2934();
         break;
     case STATE_FRIEND:
-        if (lbl_8087F5B0->mUnk2BC == 6) {
+        if (lbl_8087F5B0->GetState() == D2AMpMenuFriend::STATE_END) {
             fn_804AF520(mPrevState);
         }
         break;
@@ -704,10 +702,10 @@ void D2AMpMenu::fn_804B1528() {
             for (unsigned int i = 0; i < FRIEND_ICON_NUM; i++) {
                 atn::D2A_Task::Play(mFriendOn[i], 1.0f, 1);
             }
-            atn::d2a::VarString* title = mProfile->GetVars().GetVariableString("string0001(1)(1)");
+            atn::d2a::VarString* title = mProfile->GetVariableString("string0001(1)(1)");
             float width =
                 atn::Font::instance_->GetFontSizeUnicode(16.0f, title->GetValue(0, 0).c_str(), true, 1, 0.0f);
-            atn::d2a::VarPos* pos = mProfile->GetVars().fn_801FEC08("pos0001");
+            atn::d2a::VarPos* pos = mProfile->GetVariablePos("pos0001");
             width += pos->GetValue(0, 0);
             mProfile->GetVars().SetVariablePos("pos0008(2)", width, 0);
             atn::D2A_Task::Play(mProfile, 1.0f, 0);
@@ -1043,7 +1041,7 @@ void D2AMpMenu::Draw() {
         }
         break;
     case STATE_FRIEND:
-        if (lbl_8087F5B0 != 0 && lbl_8087F5B0->mUnk2BC < 1) {
+        if (lbl_8087F5B0 != 0 && lbl_8087F5B0->GetState() < D2AMpMenuFriend::STATE_START) {
             DrawScreen(100.0f, 0x80000000);
         }
         if (lbl_8087F588->IsClosed()) {

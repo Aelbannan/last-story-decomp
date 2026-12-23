@@ -155,7 +155,11 @@ struct UserData {
     int fn_8050EAEC();        // 0x8050EAEC: sets mUnk1E0 and the checksum, returns 1
     int fn_8050EB30() const;  // 0x8050EB30: checks the checksum
     void fn_8050EB8C();
+    void fn_8050EBCC(u64 key, int arg2);          // 0x8050EBCC: adds a friend, the result is mUnkA04
+    int fn_8050EF18(int no, int arg2);            // 0x8050EF18: deletes a friend, 0 if it is not possible
     void fn_8050F19C();
+    int fn_8050F408();                            // 0x8050F408: first unused number, -1 if all are used
+    bool IsFriendListFull() { return fn_8050F408() == -1; }  // inlined in 0x804B79F4, the name is descriptive
     std::wstring fn_8050F468() const;             // 0x8050F468: own friend key as text
     int fn_8050F5AC(int arg1);                    // 0x8050F5AC: first friend, -1 if there is none
     int fn_8050F668(int arg1);                    // 0x8050F668: next friend
@@ -163,7 +167,10 @@ struct UserData {
     void fn_8050F738(int no, const wchar_t* name);
     int fn_8050F758(int no);
     u64 fn_8050F768(int no) const;                // 0x8050F768: friend key
+    int fn_8050F7DC(int no) const;                // 0x8050F7DC: state of a friend, 0 when it is offline
     int fn_8050F85C(int no, char* text, int* state) const;
+    bool fn_8050F86C(int no) const;               // 0x8050F86C: whether the friend has accepted
+    int fn_8050F8A4(int no) const;                // 0x8050F8A4
     const char* fn_8050F8B4(int no) const;        // 0x8050F8B4: name of a key for the search
     void fn_8050F8C8(int start);
 

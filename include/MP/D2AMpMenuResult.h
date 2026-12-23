@@ -7,10 +7,29 @@
 
 namespace MP {
 
-// sizeof 0x1A8. Creator 0x804C566C, constructor 0x804C56D4, destructor 0x804C5CE8, vtable 0x80790EB0.
-// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// Result of a match. sizeof 0x1A8. Creator 0x804C566C, constructor 0x804C56D4, destructor 0x804C5CE8, vtable
+// 0x80790EB0. The class name is from RTTI; member names are descriptive, method names are unknown and keep their
+// address.
 class D2AMpMenuResult : public atn::Task {
 public:
+    enum State {
+        STATE_NONE = 0,
+        STATE_TIMEUP = 1,        // "time up", only a pause in some matches
+        STATE_ARENA = 2,         // won, lost, draw
+        STATE_3 = 3,             // drawn like STATE_ARENA, never set here
+        STATE_RAID = 4,          // result of a raid
+        STATE_RANK_TEAM = 5,     // ranking of a team match
+        STATE_RANK_PLAYER = 6,   // ranking of a match of all against all
+        STATE_ITEM = 7,          // ranking with the items
+        STATE_RANKUP = 8,        // new title
+        STATE_CONNECT = 9,       // waits for the others
+        STATE_CONNECT_END = 10,  // the last picture of it
+        STATE_FADE = 11,
+        STATE_END = 12
+    };
+
+    static D2AMpMenuResult* fn_804C566C(atn::Task* parent);  // creates the instance when needed
+
     explicit D2AMpMenuResult(atn::Task* parent);
     virtual ~D2AMpMenuResult();  // slot 0, 0x804C5CE8
     virtual bool Query();        // slot 1, 0x804C5D74
@@ -19,38 +38,64 @@ public:
     virtual void Slot5();        // slot 5, 0x804C66C8
     virtual void Slot6();        // slot 6, 0x804C66CC
 
-    void SetUnk104(bool a) { mUnk104 = a; }              // 0x804D65A8
-    int GetUnkE4() const { return mUnkE4; }              // 0x804D65C4
-    bool fn_804D65CC() const { return mUnk1A4 < 0; }     // 0x804D65CC
+    void fn_804C5E1C();                 // 0x804C5E1C: starts
+    void fn_804C5E9C(int state);        // 0x804C5E9C: next state
+    void fn_804C6888(int seconds);      // 0x804C6888: clears a text, the argument is not used
+    void fn_804C7C34(int exp, int, int);  // 0x804C7C34: texts of a new title
+    bool fn_804C8204() const;           // 0x804C8204: nothing to wait for
+    static void fn_804C8740();          // 0x804C8740: deletes the instance
 
-    atn::D2A_Task* mUnk48;                           // +0x48, /data/d2anime/online_raid_result_base.d2a
-    atn::D2A_Task* mUnk4C;                           // +0x4C, /data/d2anime/online_friend_result_base.d2a
-    atn::D2A_Task* mUnk50;                           // +0x50, /data/d2anime/online_battlerank_base.d2a
-    atn::D2A_Task* mUnk54;                           // +0x54, /data/d2anime/online_battlerank2_base.d2a
-    atn::D2A_Task* mUnk58;                           // +0x58, /data/d2anime/online_connect_base.d2a
-    atn::D2A_Task* mUnk5C[3];                        // +0x5C, /data/d2anime/online_result.d2a
-    atn::D2A_Task* mUnk68;                           // +0x68, /data/d2anime/arena_timeup_xx.d2a
-    atn::D2A_Task* mUnk6C[5];                        // +0x6C, /data/d2anime/arena_win_xx.d2a
-    atn::D2A_Task* mUnk80[8];                        // +0x80, /data/d2anime/online_battlerank_list.d2a
-    atn::D2A_Task* mUnkA0[8];                        // +0xA0, /data/d2anime/online_battlerank2_list.d2a
-    atn::D2A_Task* mUnkC0;                           // +0xC0, /data/d2anime/online_info_check.d2a
-    atn::D2A_Task* mUnkC4;                           // +0xC4, /data/d2anime/online_item_mark.d2a
-    atn::D2A_Task* mUnkC8;                           // +0xC8, /data/d2anime/online_rankup_info.d2a
-    int mUnkCC[3];                                   // +0xCC, loop to 3 at 0x804C5BBC
-    float mUnkD8[3];                                 // +0xD8, loop to 3 at 0x804C5BC8
-    int mUnkE4;                                      // +0xE4, 0x804C5704
-    int mUnkE8;                                      // +0xE8, 0x804C5720
-    int mUnkEC;                                      // +0xEC, 0x804C5724
-    int mUnkF0;                                      // +0xF0, 0x804C5728
-    int mUnkF4;                                      // +0xF4, 0x804C572C
-    int mUnkF8[3];                                   // +0xF8, loop to 3 at 0x804C6168
-    bool mUnk104;                                    // +0x104, 0x804C5730
-    atn::D2A_TaskGroup<atn::D2A_Task*, 36> mUnk108;  // +0x108, capacity checked at 0x804C5B84
-    int mUnk19C;                                     // +0x19C, 0x804C5738
-    int mUnk1A0;                                     // +0x1A0, 0x804C573C
-    int mUnk1A4;                                     // +0x1A4, 0x804C6D98
+    void SetUnk104(bool a) { mHideHelp = a; }         // 0x804D65A8
+    int GetUnkE4() const { return mState; }           // 0x804D65C4
+    bool fn_804D65CC() const { return mRankUpTime < 0; }  // 0x804D65CC
+
+private:
+    enum {
+        PLAYER_NUM = 3,  // players with their own window
+        ARENA_NUM = 5,
+        ROW_NUM = 8
+    };
+
+    void fn_804C66D0();  // 0x804C66D0: ends the previous state
+    void fn_804C7408();  // 0x804C7408: places the mark of the title and the bar
+    void fn_804C76EC();  // 0x804C76EC: fills the window of the own player
+    void fn_804C7D7C();  // 0x804C7D7C: fills the ranking
+    void fn_804C822C();  // 0x804C822C: fills the ranking with the items
+    // Inlined in LoopExecute, one for each state; the names are descriptive.
+    void UpdateRankPlayer();
+    void UpdateRankTeam();
+    void UpdateItem();
+
+    atn::D2A_Task* mRaidBase;                        // +0x48, online_raid_result_base.d2a
+    atn::D2A_Task* mFriendBase;                      // +0x4C, online_friend_result_base.d2a
+    atn::D2A_Task* mRankBase;                        // +0x50, online_battlerank_base.d2a
+    atn::D2A_Task* mItemBase;                        // +0x54, online_battlerank2_base.d2a
+    atn::D2A_Task* mConnect;                         // +0x58, online_connect_base.d2a
+    atn::D2A_Task* mPlayers[PLAYER_NUM];             // +0x5C, online_result.d2a
+    atn::D2A_Task* mTimeUp;                          // +0x68, arena_timeup_xx.d2a
+    atn::D2A_Task* mArena[ARENA_NUM];                // +0x6C, arena_win_xx.d2a, lose, draw, clear, failed
+    atn::D2A_Task* mRankList[ROW_NUM];               // +0x80, online_battlerank_list.d2a
+    atn::D2A_Task* mItemList[ROW_NUM];               // +0xA0, online_battlerank2_list.d2a
+    atn::D2A_Task* mHelp;                            // +0xC0, online_info_check.d2a
+    atn::D2A_Task* mItemMark;                        // +0xC4, online_item_mark.d2a
+    atn::D2A_Task* mRankUp;                          // +0xC8, online_rankup_info.d2a
+    int mPoints[PLAYER_NUM];                         // +0xCC, points before the match
+    float mGauges[PLAYER_NUM];                       // +0xD8, 0.0 to 1.0, how much of the title is reached
+    int mState;                                      // +0xE4
+    int mPrevState;                                  // +0xE8
+    int mUnkEC;                                      // +0xEC, cleared by every state
+    int mResult;                                     // +0xF0, MatchResult::mUnk04, index in mArena
+    int mSkip;                                       // +0xF4, skips one LoopExecute
+    int mShown[PLAYER_NUM];                          // +0xF8, the window has a player
+    bool mHideHelp;                                  // +0x104
+    atn::D2A_TaskGroup<atn::D2A_Task*, 36> mLayouts;  // +0x108
+    int mPosing;                                     // +0x19C, the character poses in STATE_ARENA
+    int mTimeUpTime;                                 // +0x1A0
+    int mRankUpTime;                                 // +0x1A4
 };
 
 }  // namespace MP
+
+extern MP::D2AMpMenuResult* lbl_8087F5E4;
 
 #endif  // MP_D2AMPMENURESULT_H

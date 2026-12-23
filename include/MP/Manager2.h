@@ -724,6 +724,12 @@ public:
     void ClearResult() { mResult.Clear(); }
     MatchResult* GetResult() { return &mResult; }  // 0x8037308C
 
+    // Points between the title that is reached and the next one. Inlined in 0x804C76EC, the name is descriptive.
+    int GetTitleRange(int exp) const {
+        return mRankMarkTable.fn_80507614(exp) != 0 ? mRankMarkTable.fn_80507614(exp)->mRange
+                                                    : mRankMarkTable.GetRank(0).mPoint;
+    }
+
     PendingMessage mPending[PENDING_MAX];                       // +0x0048
     int mUnk348;                                                // +0x0348
     int mUnk34C;                                                // +0x034C

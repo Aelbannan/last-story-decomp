@@ -149,6 +149,8 @@ public:
     int fn_805076FC(int mode, int index, int place) const;
     int fn_80507768(int point) const;                           // limits it to 0..99999
 
+    const Rank& GetRank(int index) const { return mRanks[index]; }  // the name is descriptive
+
 private:
     atn::SimpleArray<Rank> mRanks;  // +0x00
     int mPoints[11][3];             // +0x08

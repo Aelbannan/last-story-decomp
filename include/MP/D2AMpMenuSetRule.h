@@ -37,6 +37,7 @@ private:
     };
 
     void PlaceRuleLists();
+    void UpdateStart();  // inlined in LoopExecute, the name is descriptive
     int GetPlayerCountMax();
 
     atn::D2A_Task* mRuleBase;                       // +0x48, online_rule_base.d2a

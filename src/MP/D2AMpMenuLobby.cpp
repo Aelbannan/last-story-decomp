@@ -56,10 +56,12 @@ void fn_804C38C0(MP::D2AMpMenuMessageList* list, int);
 namespace MP {
 
 // Numbers of texts, named by value. The game picks between them like between enumerators; two plain numbers that differ
-// by one compile to arithmetic (0x804BCA24).
+// by one compile to arithmetic (0x804BCA24, 0x804C0154).
 enum TextId {
     TEXT_208 = 208,
-    TEXT_209 = 209
+    TEXT_209 = 209,
+    TEXT_243 = 243,
+    TEXT_244 = 244
 };
 
 static const unsigned int sCustomDataCrc = atn::crc32("CustomData");
@@ -943,10 +945,7 @@ void D2AMpMenuLobby::fn_804C0094() {
             }
             fn_804AC83C(lbl_8087F588, 0, 1.0f, 1);
             fn_804ACD10(lbl_8087F588);
-            int number = 244;
-            if (lbl_8087F628->GetUnk25C() == 1) {
-                number = 243;
-            }
+            int number = lbl_8087F628->GetUnk25C() == 1 ? TEXT_243 : TEXT_244;
             fn_804AD1EC(lbl_8087F588, lbl_8087F86C->GetText(number));
             fn_804BC628(4);
             atn::D2A_Task::Play(mInfoStart, -1.0f, 0);
@@ -1234,10 +1233,7 @@ void D2AMpMenuLobby::fn_804C1370() {
             rect = list->GetRect(name);
             rect.mField00 += 15.0f;
             rect.mField04 += 6.0f;
-            unsigned int color = 0xFF888888;
-            if (mMapVoted[i]) {
-                color = 0xFFFFFFFF;
-            }
+            unsigned int color = mMapVoted[i] ? 0xFFFFFFFF : 0xFF888888;
             atn::DrawHelper::GetInstance()->DrawFontU(
                 rect.mField00, rect.mField04, -10.0f, 17.0f, 17.0f,
                 lbl_8087F610->fn_804FA7CC(lbl_8087F610->mMode540, mMaps[i]), color, true, 1, 0.0f, false, 0, 0.0f, 0.0f,

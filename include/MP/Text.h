@@ -16,7 +16,7 @@ public:
 
     static Text* SetTask(atn::Task* parent);  // 0x80505DD4
 
-    const wchar_t* GetText(int index) const { return mTexts[index].c_str(); }
+    const wchar_t* GetText(int index) { return mTexts[index].c_str(); }
 
 private:
     enum { TEXT_NUM = 313 };

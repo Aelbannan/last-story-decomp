@@ -86,8 +86,7 @@ void D2AMpMenuSetRule::PlaceRuleLists() {
     atn::D2ARect rect;
     for (int i = 0; i < ITEM_COUNT; i++) {
         sprintf(name, "message_list%02d", i + 1);
-        atn::D2A_Task* base = mRuleBase;
-        rect = base->GetRect(name);
+        rect = mRuleBase->GetRect(name);
         rect.mField10 = -5.0f;
         mRuleList[i]->fn_801F4728("base_pos(1)", rect);
     }
@@ -99,10 +98,10 @@ bool D2AMpMenuSetRule::Query() {
         mLayouts.SetTaskPause(0);
         fn_804CECEC();
         PlaceRuleLists();
-        atn::d2a::VarString* var = mInfoBack->mData.mVars.GetVariableString("string0007(1)");
+        atn::d2a::VarString* var = mInfoBack->GetVariableString("string0007(1)");
         if (var != 0) {
             float width = atn::Font::instance_->GetFontSizeUnicode(16.0f, var->GetValue(0, 0).c_str(), true, 1, 0.0f);
-            mInfoBack->mData.mVars.SetVariablePos("pos0017", 590.0f - width, 0);
+            mInfoBack->GetVars().SetVariablePos("pos0017", 590.0f - width, 0);
         }
         mState = 5;
         mPrevState = 5;
@@ -129,8 +128,8 @@ void D2AMpMenuSetRule::fn_804CDE1C(int state) {
             fn_804CECEC();
             PlaceRuleLists();
             mCursor = 0;
-            mInfoBack->mData.mVars.SetVariablePos("pos0007", -200.0f, 4);
-            mInfoBack->mData.mVars.SetVariablePos("pos0017", -200.0f, 4);
+            mInfoBack->GetVars().SetVariablePos("pos0007", -200.0f, 4);
+            mInfoBack->GetVars().SetVariablePos("pos0017", -200.0f, 4);
             lbl_8087F580->fn_804A5CD8(-100.0f);
             break;
         case 2:
@@ -160,6 +159,14 @@ void D2AMpMenuSetRule::Slot5() {
 void D2AMpMenuSetRule::Slot6() {
 }
 
+// Waits until the menu has opened.
+void D2AMpMenuSetRule::UpdateStart() {
+    if (mRuleBase->GetTimer() >= 10.0f) {
+        fn_804CDE1C(2);
+    }
+    PlaceRuleLists();
+}
+
 void D2AMpMenuSetRule::LoopExecute() {
     if (mUnk64 != 0) {
         mUnk64 = 0;
@@ -167,10 +174,7 @@ void D2AMpMenuSetRule::LoopExecute() {
     }
     switch (mState) {
     case 1:
-        if (mRuleBase->GetTimer() >= 10.0f) {
-            fn_804CDE1C(2);
-        }
-        PlaceRuleLists();
+        UpdateStart();
         break;
     case 2:
         fn_804CE61C();
@@ -292,8 +296,8 @@ void D2AMpMenuSetRule::fn_804CE82C(int item, int before, int after, int directio
     }
 
     atn::D2A_Task::Play(mRuleList[item], direction, 0);
-    mRuleList[item]->mData.mVars.SetVariableString("conf_before(1)", beforeText);
-    mRuleList[item]->mData.mVars.SetVariableString("conf_after(1)", afterText);
+    mRuleList[item]->GetVars().SetVariableString("conf_before(1)", beforeText);
+    mRuleList[item]->GetVars().SetVariableString("conf_after(1)", afterText);
     if (direction > 0) {
         mRuleList[item]->SetTimer(0.0f);
     } else {
@@ -338,15 +342,15 @@ void D2AMpMenuSetRule::fn_804CECEC() {
     atn::D2ARect rect;
 
     mMode = lbl_8087F610->mMode540;
-    mRuleList[0]->mData.mVars.SetVariableString("name(1)", lbl_8087F86C->GetText(219));
+    mRuleList[0]->GetVars().SetVariableString("name(1)", lbl_8087F86C->GetText(219));
     mValues[0] = lbl_8087F610->mRule.mUnk5A4;
     if (mMode == 2) {
-        mRuleList[1]->mData.mVars.SetVariableString("name(1)", lbl_8087F86C->GetText(220));
+        mRuleList[1]->GetVars().SetVariableString("name(1)", lbl_8087F86C->GetText(220));
         mValues[1] = lbl_8087F610->mRule.mUnk5B0 != 0;
     } else {
-        mRuleList[1]->mData.mVars.SetVariableString("name(1)", lbl_8087F86C->GetText(221));
+        mRuleList[1]->GetVars().SetVariableString("name(1)", lbl_8087F86C->GetText(221));
         mValues[1] = mMode != 0;
-        mRuleList[2]->mData.mVars.SetVariableString("name(1)", lbl_8087F86C->GetText(222));
+        mRuleList[2]->GetVars().SetVariableString("name(1)", lbl_8087F86C->GetText(222));
         mValues[2] = 1;
         int minutes = lbl_8087F610->mRule.mUnk564 / 60;
         for (int i = 0; i < 4; i++) {

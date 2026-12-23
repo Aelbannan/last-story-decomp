@@ -173,14 +173,15 @@ bool D2AMpMenuSetMessage::Query() {
 
 inline void D2AMpMenuSetMessage::PlaySelect() {
     atn::D2A_Task::Play(mSelectBase, 1.0f, 0);
-    for (int i = 0; i < COLUMN_COUNT; i++) {
+    int i;
+    for (i = 0; i < COLUMN_COUNT; i++) {
         atn::D2A_Task::Play(mColumns[i], 1.0f, 0);
     }
-    for (int i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++) {
         atn::D2A_Task::Play(mSelected[i], 1.0f, 0);
         atn::D2A_Task::Play(mSelectedText[i], 1.0f, 0);
     }
-    for (int i = 0; i < LIST_COUNT; i++) {
+    for (i = 0; i < LIST_COUNT; i++) {
         atn::D2A_Task::Play(mList[i], 1.0f, 0);
     }
 }
@@ -864,6 +865,20 @@ void D2AMpMenuSetMessage::fn_804CC618() {
     }
 }
 
+// Whether the category has a message of that group.
+bool D2AMpMenuSetMessage::HasMessage(int category, int group) {
+    bool found = false;
+    int count = lbl_8087F610->GetMessages().GetCount(category);
+    for (int i = 0; i < count; i++) {
+        const PlayMessage* message = lbl_8087F610->GetMessages().Get(category, i);
+        if (message != 0 && (message->mInfo.mGroups & (1 << group))) {
+            found = true;
+            break;
+        }
+    }
+    return found;
+}
+
 void D2AMpMenuSetMessage::fn_804CC7A4() {
     // Never read, but the original clears it.
     atn::D2ARect rect;
@@ -875,17 +890,7 @@ void D2AMpMenuSetMessage::fn_804CC7A4() {
             if (name != 0) {
                 mList[i]->GetVars().SetVariableString("string0029(1)", name);
             }
-            int category = mCategory;
-            bool found = false;
-            int count = lbl_8087F610->GetMessages().GetCount(category);
-            for (int j = 0; j < count; j++) {
-                const PlayMessage* message = lbl_8087F610->GetMessages().Get(category, j);
-                if (message != 0 && (message->mInfo.mGroups & (1 << i))) {
-                    found = true;
-                    break;
-                }
-            }
-            if (found) {
+            if (HasMessage(mCategory, i)) {
                 mGroupEnabled[i] = 1;
                 mList[i]->GetVars().SetVariableColor("col0030", 255.0f, 0);
             } else {
@@ -899,6 +904,7 @@ void D2AMpMenuSetMessage::fn_804CC7A4() {
 
 void D2AMpMenuSetMessage::fn_804CCB54() {
     // The original clears the buffer and looks the name up, but uses neither.
+    unsigned int index;
     int row = 0;
     char name[64] = {0};
     GetCategoryName(mCategory);
@@ -913,7 +919,7 @@ void D2AMpMenuSetMessage::fn_804CCB54() {
     }
 
     // Skip the messages above the window.
-    unsigned int index = 0;
+    index = 0;
     unsigned int skipped = 0;
     for (unsigned int i = 0; i < count; i++) {
         if (skipped >= mTop) {

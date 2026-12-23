@@ -4,19 +4,13 @@
 
 #include "atn/ptr_string.h"
 
-extern const wchar_t lbl_808813D0[1];  // L""
-
 // Texts of the menus by number, sizeof 0x1018. The class name is descriptive, not recovered.
 class GameTextList {
 public:
     GameTextList();  // 0x8020C0BC, reads /boot/common_text_xx.u16 and /boot/shop_name_table_xx.u16
 
     // Inlined at every use.
-    const wchar_t* GetText(int index) const { return HasText(index) ? mTexts[index].GetText() : lbl_808813D0; }
-    // Inlined in 0x8011A454, where the text is read once; the name is descriptive.
-    const wchar_t* GetTextOnce(int index) const { return mTexts[index].c_str(); }
-    // Inlined in GetText, where the text is read twice (0x803E3468, 0x80598534); the name is descriptive.
-    bool HasText(int index) const { return mTexts[index].GetText() != 0; }
+    const wchar_t* GetText(int index) const { return mTexts[index].c_str(); }
     static GameTextList* GetInstance();  // 0x803D70A0, weak; the name is descriptive
 
 private:

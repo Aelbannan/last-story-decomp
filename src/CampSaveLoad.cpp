@@ -789,7 +789,7 @@ void CampSaveLoad::fn_80119F0C() {
             }
             mUnk5C->GetVars().SetVariableString("day", L"");
             mUnk5C->GetVars().SetVariableString("time", L"0:00");
-            mUnk5C->GetVars().SetVariableString("ampm", GameTextList::GetInstance()->GetTextOnce(454));
+            mUnk5C->GetVars().SetVariableString("ampm", GameTextList::GetInstance()->GetText(454));
             mUnk5C->SetVString("playTime", "0:00:00");
         }
     } else {

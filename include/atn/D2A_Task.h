@@ -69,6 +69,9 @@ public:
     void SetVariableFloat(const char* name, float value) { mData.mVars.SetVariableFloat(name, value); }
     // Weak at 0x803D6EF0, the name is descriptive.
     d2a::VarFloat* GetVariableFloat(const char* name) { return mData.mVars.fn_801FEB9C(name); }
+    // Inlined in 0x804B1528 and 0x804CDBFC, the names are descriptive.
+    d2a::VarString* GetVariableString(const char* name) { return mData.mVars.GetVariableString(name); }
+    d2a::VarPos* GetVariablePos(const char* name) { return mData.mVars.fn_801FEC08(name); }
     d2a::VarManager& GetVars() { return mData.mVars; }
     // Inlined in 0x801D19F0, the first one is weak at 0x803D70B4; the names are descriptive.
     void SetVariableString(const char* name, const wchar_t* text) { mData.mVars.SetVariableString(name, text); }

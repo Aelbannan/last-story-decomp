@@ -206,6 +206,7 @@ public:
 
     void fn_804D60F0(int length) { mFade.Start(Fade::BLACK_IN, length); }  // 0x804D60F0
     void SetUnk299C2(int length) { mFade.Start(Fade::BLACK_OUT, length); }  // inlined at 0x804D2578
+    bool IsFadeEnd() const { return mFade.IsEnd(); }        // inlined in 0x804C68E0
     int GetUnkBC() const { return mState; }                 // 0x804D6148
     bool IsUnkBC14() const { return mState == STATE_END; }  // 0x804D6150
     int GetUnkC8() const { return mTab; }                   // 0x804D6648

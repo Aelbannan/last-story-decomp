@@ -19,7 +19,7 @@ public:
         return *this;
     }
 
-    const C* c_str() const { return mText != 0 ? mText : &nullChar_; }  // inlined in 0x8021FD7C and 0x8021BE98
+    const C* c_str() const { return GetText() != 0 ? GetText() : &nullChar_; }  // inlined in 0x8021FD7C and 0x8021BE98
 
     C operator[](unsigned int index) const { return mText[index]; }  // inlined in 0x80505514
 
