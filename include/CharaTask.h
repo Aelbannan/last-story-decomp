@@ -698,6 +698,10 @@ public:
     float GetUnk13D0(int index) const { return mUnk13D0[index]; }                // 0x804E80AC
     int GetUnk524() const { return mUnk524; }                                    // 0x804E80BC
     float GetUnk588() const { return mUnk588; }                                  // 0x804E80C4
+    // Inlined in 0x804EE4F4 and 0x804F2454, the names are descriptive.
+    void SetUnk13D8(const atn::Vector3& a) { mUnk13D8 = a; }
+    void SetUnk13E8(const atn::Vector3& a) { mUnk13E8 = a; }
+    void SetUnkFA4(const atn::Vector3& a) { mUnkFA4 = a; }
     const atn::Vector3& GetUnkFA4() const { return mUnkFA4; }                    // 0x804E81C8
     void AddUnk54C(int flags) { mUnk54C |= flags; }  // 0x803396EC
     void SetUnkJ(int a) {                            // 0x80339F34, see IsUnkJ

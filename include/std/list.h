@@ -27,6 +27,7 @@ protected:
     }
     ~__list_deleter() { clear(); }
 
+    // Each element is destroyed before the next one is looked up (0x804FC2F4).
     void clear() {
         NodeBase* node = mEnd.second().mNext;
         NodeBase* end = &mEnd.second();
@@ -35,9 +36,11 @@ protected:
             node->mPrev->mNext = tail->mNext;
             tail->mNext->mPrev = node->mPrev;
             while (node != end) {
-                Node* erased = static_cast<Node*>(node);
+                static_cast<Node*>(node)->mValue.~T();
+                NodeBase* erased = node;
                 node = node->mNext;
-                DeleteNode(erased);
+                mEnd.first().deallocate(static_cast<Node*>(erased), 1);
+                --mSize;
             }
         }
     }
@@ -113,9 +116,11 @@ public:
             node->mPrev->mNext = tail->mNext;
             tail->mNext->mPrev = node->mPrev;
             while (node != end) {
-                Node* erased = static_cast<Node*>(node);
+                static_cast<Node*>(node)->mValue.~T();
+                NodeBase* erased = node;
                 node = node->mNext;
-                DeleteNode(erased);
+                mEnd.first().deallocate(static_cast<Node*>(erased), 1);
+                --mSize;
             }
         }
         return last;

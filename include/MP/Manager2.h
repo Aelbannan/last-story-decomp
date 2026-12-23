@@ -75,6 +75,7 @@ enum State {
                            // PLAY_END, FINISH = 33 and RANK_... = 38 to 42 (0x804F8468)
     STATE_REGISTER = 8,
     STATE_MENU = 10,
+    STATE_WAIT_JOIN = 11,
     STATE_LOBBY = 12,
     STATE_PLAY = 30,
     STATE_ERROR = 43
@@ -138,9 +139,6 @@ struct StateMachine {
 
     int mState;      // +0x00
     int mPrevState;  // +0x04
-    int mUnk08;      // +0x08
-    short mUnk0C;    // +0x0C, time until the start in the lobby, -1 for none (0x804BE40C)
-    short mUnk0E;    // +0x0E
 };
 
 // The part of Equip that is sent with the message 0x1009, sizeof 0x4C.
@@ -173,6 +171,21 @@ struct Equip : EquipBase {
     CostumeEditParam mParam;  // +0x04C, colours
 };
 
+// What a player wears and carries, sizeof 0xC60. Descriptive name; the copies in 0x804E0CE8 show that it is a structure.
+struct PlayerEquip {
+    PlayerEquip() {
+        for (int i = 0; i < 4; i++) {
+            mWeapon[i] = -1;
+        }
+    }
+
+    Equip mEquip0;   // +0x000, the slots 0 to 3; no array, their constructors are inlined in 0x804D16FC
+    Equip mEquip1;   // +0x314
+    Equip mEquip2;   // +0x628
+    Equip mEquip3;   // +0x93C
+    int mWeapon[4];  // +0xC50
+};
+
 // Status of a player that is sent to the others, sizeof 0x7C.
 struct PlayerStatus {
     PlayerStatus() { memset(this, 0, sizeof(*this)); }
@@ -201,6 +214,9 @@ struct PlayerSetting {
 
 // A number that only changes during a match.
 struct PlayerScore {
+    PlayerScore() {}
+    PlayerScore(const PlayerScore& other) : mScore(other.mScore) {}
+
     void fn_8050128C(int value);
     void Add(int value) {
         int score = mScore + value;
@@ -246,12 +262,9 @@ struct CharaSlot {
 // One player, sizeof 0xD5C (0x802B592C), constructor 0x804D16FC, destructor 0x804D1FDC.
 struct PlayerInfo : CharaSlot {
     PlayerInfo() {
-        for (int i = 0; i < 4; i++) {
-            mWeapon[i] = -1;
-        }
         fn_804D1F70();
     }
-    ~PlayerInfo() {}  // 0x804D1FDC
+
 
     // 0x804D1F70
     void fn_804D1F70() {
@@ -305,11 +318,7 @@ struct PlayerInfo : CharaSlot {
     PlayerScore mScore;           // +0x0DC
     int mUnkE0;                   // +0x0E0
     int mUnkE4;                   // +0x0E4
-    Equip mEquip0;                // +0x0E8, the slots 0 to 3; no array, their constructors are inlined in 0x804D16FC
-    Equip mEquip1;                // +0x3FC
-    Equip mEquip2;                // +0x710
-    Equip mEquip3;                // +0xA24
-    int mWeapon[4];               // +0xD38
+    PlayerEquip mEquip;           // +0x0E8
     int mUnkD48;                  // +0xD48
     int mUnkD4C;                  // +0xD4C
     short mUnkD50;                // +0xD50
@@ -403,8 +412,8 @@ public:
     void fn_804DB1C8(CharaTask* chara, int score);
     void fn_804DA694();
     int fn_804DB478();
-    int fn_804DB3B8();
-    int fn_804DB40C();
+    int fn_804DB3B8() const;
+    int fn_804DB40C() const;
     PlayerInfo* fn_804DD15C(unsigned int id);
     int fn_804DBD0C(int a);
     int fn_804DBE28(char* text, char** fields);
@@ -445,7 +454,7 @@ public:
     int fn_804E4A64(const PlayerInfo* player);
     int fn_804E4B48(const PlayerInfo* player);  // place of a player in the result
     int fn_804E4C38();
-    int fn_804E4C60();  // team that has won, 3 if none
+    int fn_804E4C60() const;  // team that has won, 3 if none
     int fn_804E4D74(const PlayerInfo* player);
     int fn_804E4DD8(int, bool a);
     void fn_804E4E78();
@@ -501,7 +510,7 @@ public:
     const wchar_t* fn_804FAF4C(int* code, int type);
     void fn_804F8468();
     void fn_804FB678();
-    bool fn_804FB96C(PlayerTask* player);
+    bool fn_804FB96C(PlayerTask* player) const;
     int fn_804FC014();
     void fn_804FC0D8(int a);
     void fn_804FB474(int message, int nextState);
@@ -525,7 +534,7 @@ public:
         }
         return 0;
     }
-    short GetUnk508() const { return mState.mUnk0C; }
+    short GetUnk508() const { return mUnk508; }
 
     // Inlined in the menus.
     unsigned int CheckLocalPlayer(int arg) { return fn_804D9C18(fn_804EB874(), arg); }
@@ -540,6 +549,7 @@ public:
     void SetUnk99BC(unsigned char a) { mUnk99BC = a; }     // 0x804D6040
     void fn_804D605C() { mUnk99A4.clear(); }               // 0x804D605C
     void SetUnk5B0(int a) { mRule.mUnk5B0 = a; }           // 0x804D620C
+    int GetTimeLimit() const { return mRule.mUnk564; }     // 0x804E5BC8
     int GetMode() const { return mMode540; }               // 0x804D63D4
     bool fn_804D6650() const { return mUnk99EC > 0; }      // 0x804D6650
     int fn_804D6424() const {                              // 0x804D6424
@@ -557,7 +567,7 @@ public:
         }
         return 5;
     }
-    bool IsLastMinute() { return fn_804DB40C() >= 0 && fn_804DB40C() < 60; }
+    bool IsLastMinute() const { return fn_804DB40C() >= 0 && fn_804DB40C() < 60; }
 
     // Team of the own player and of the others, 3 for none.
     unsigned int GetMyTeam() {
@@ -613,7 +623,7 @@ public:
         }
         return 0;
     }
-    int GetPlayerNum() { return mPlayers.size(); }  // 0x804D5F3C
+    int GetPlayerNum() const { return mPlayers.size(); }  // 0x804D5F3C
     void SetState(int state) { mState.fn_804FB224(state); }  // 0x804D6030
     void SetUnk5A4(int value) {
         mRule.mUnk5A4 = value;
@@ -688,15 +698,11 @@ public:
         }
         return GetTeamNum(player->mTeam);
     }
-    // How many more the team of the target has.
-    int GetTeamDifference(const CharaTask* attacker, const CharaTask* target) {
-        return GetTeamNum(target) - GetTeamNum(attacker) > 0 ? GetTeamNum(target) - GetTeamNum(attacker) : 0;
-    }
     void SetLobbySequence(int id, int sequence) { mLobbySequences[id] = sequence; }
     const char* GetModeText();
     bool CheckFriendKey(int no);
     // Messages that wait for their answer.
-    int fn_804F5A9C(unsigned char player, int time, unsigned char sequence);  // adds one, 0 if there is no place
+    unsigned int fn_804F5A9C(unsigned char player, int time, unsigned char sequence);  // adds one, 0 if there is no place
     int* fn_804F5B0C(unsigned char sequence);                                 // data that came with the answer
     int fn_804F5CA0(unsigned char sequence);                                  // releases one
     int fn_804F5E3C(unsigned char sequence);                                  // PendingMessage::mState
@@ -736,7 +742,10 @@ public:
     int mUnk350;                                                // +0x0350
     atn::static_vector<atn::net::Manager::Player, PLAYER_MAX> mUnk354;  // +0x0354
     int mUnk4F8;                                                // +0x04F8
-    StateMachine mState;                                        // +0x04FC
+    StateMachine mState;                                        // +0x04FC, passed by value with 8 bytes in 0x804F2454
+    int mUnk504;                                                // +0x0504
+    short mUnk508;                                              // +0x0508, time until the start in the lobby, -1 for none (0x804BE40C)
+    short mUnk50A;                                              // +0x050A
     int mUnk50C;                                                // +0x050C
     atn::MindowsScopePtr mMindows;                              // +0x0510, "Multiplayer"
     SaveLoad* mSaveLoad;                                        // +0x0514

@@ -1,0 +1,47 @@
+#pragma once
+#ifndef MP_PROFILEDATA_H
+#define MP_PROFILEDATA_H
+
+#include <string.h>
+
+#include "atn/Crc.h"
+#include "atn/net/Manager.h"
+
+namespace MP {
+
+// Every file that uses the data has its own copy (0x804FF47C, D2AMpMenu, D2AMpMenuLobby, D2AMpMenuSetMessage).
+static const int sCustomDataCrc = atn::crc32("CustomData");
+
+// The start of atn::net::UserSetting as this program writes it, sizeof 0xC0. Descriptive names.
+struct ProfileData {
+    struct Item {
+        Item() : mType(-1), mValue(0) {}
+
+        short mType;   // +0x00
+        short mValue;  // +0x02
+    };
+
+    ProfileData() : mId(sCustomDataCrc), mVersion(5), mUnk08(0), mUnk0C(0) { memset(mUnk10, 0, sizeof(mUnk10)); }
+
+    int mId;                  // +0x00
+    int mVersion;             // +0x04
+    int mUnk08;               // +0x08
+    int mUnk0C;               // +0x0C
+    unsigned char mUnk10[8];  // +0x10
+    Item mItems[40];          // +0x18
+    unsigned char mUnkB8[8];  // +0xB8
+};
+
+inline int IsValid(const atn::net::UserSetting* data) {
+    if (data == 0) {
+        return 0;
+    }
+    if (data->mId != sCustomDataCrc || data->mVersion != 5) {
+        return 0;
+    }
+    return 1;
+}
+
+}  // namespace MP
+
+#endif  // MP_PROFILEDATA_H

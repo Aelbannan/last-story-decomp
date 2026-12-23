@@ -13,6 +13,7 @@
 #include "MP/D2AMpMenuSetRule.h"
 #include "MP/Manager2.h"
 #include "MP/ManagerMP.h"
+#include "MP/ProfileData.h"
 #include "MemoryTag.h"
 #include "MenuCommonTask.h"
 #include "atn/Color.h"
@@ -63,8 +64,6 @@ enum TextId {
     TEXT_243 = 243,
     TEXT_244 = 244
 };
-
-static const unsigned int sCustomDataCrc = atn::crc32("CustomData");
 
 static inline int IsHost() {
     return lbl_8087F628->GetMyId() == lbl_8087F628->GetHostId();
@@ -785,12 +784,12 @@ void D2AMpMenuLobby::fn_804BEDB8() {
             if (lbl_8087F628->GetMemberNum() > 1 || lbl_8087F628->GetUnkC215()) {
                 if (lbl_8087F610->GetUnk508() == 0) {
                     if (!lbl_8087F610->fn_804EB2DC()) {
-                        lbl_8087F610->mState.mUnk0C = 900;
+                        lbl_8087F610->mUnk508 = 900;
                         ShowStartNotice();
                     } else if (StartGame() == true) {
                         start = true;
                     } else {
-                        lbl_8087F610->mState.mUnk0C = 900;
+                        lbl_8087F610->mUnk508 = 900;
                     }
                 } else if (lbl_8087F610->fn_804EB2DC() == 1 && lbl_8087F610->fn_804EB270(0) == 1 &&
                            lbl_8087F628->GetMemberNum() == lbl_8087F610->fn_804EAFD4() && StartGame() == true) {

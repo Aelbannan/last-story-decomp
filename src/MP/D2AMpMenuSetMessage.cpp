@@ -8,6 +8,7 @@
 #include "MP/D2ACommonDialog.h"
 #include "MP/Manager2.h"
 #include "MP/ManagerMP.h"
+#include "MP/ProfileData.h"
 #include "MP/Text.h"
 #include "MemoryTag.h"
 #include "MenuCommonTask.h"
@@ -41,8 +42,6 @@ void fn_804AD000(MP::D2ACommonDialog* dialog, const wchar_t* text, int);
 }
 
 namespace MP {
-
-static const unsigned int sCustomDataCrc = atn::crc32("CustomData");
 
 // Characters of the message categories; the others have a text.
 static const int sCategoryCharaIds[] = {

@@ -9,19 +9,35 @@
 extern "C" int fn_806B0DE0();
 extern "C" int fn_806A8E70();
 
-extern MP::PacketPackMP* lbl_8087F61C;
+namespace MP {
+class ManagerMP;
+}
+
+extern MP::ManagerMP* lbl_8087F618;
+
 namespace MP {
 
 // Multiplayer manager, allocated in 0x804D0328, sizeof 0xC220. Vtable 0x807916A0.
 class ManagerMP : public atn::net::Manager, public atn::SingletonNoStatic<ManagerMP> {
 public:
+    // Both inlined in 0x804D0328 and 0x804D201C; the names are descriptive.
+    static ManagerMP* CreateInstance() {
+        if (lbl_8087F618 == 0) {
+            lbl_8087F618 = new (MEMORY_TAG_1, "", "", 0) ManagerMP;
+        }
+        return lbl_8087F618;
+    }
+    static void DeleteInstance() {
+        if (lbl_8087F618 != 0) {
+            delete lbl_8087F618;
+            lbl_8087F618 = 0;
+        }
+    }
+
     virtual ~ManagerMP() {}  // slot 0, 0x804D24B4
     virtual int VFunc01() {  // slot 1, 0x804FC294: also deletes the message object
         int result = Manager::VFunc01();
-        if (lbl_8087F61C != 0) {
-            delete lbl_8087F61C;
-            lbl_8087F61C = 0;
-        }
+        PacketPackMP::DeleteInstance();
         return result;
     }
     // Slots 2 and 3, 0x804FC244 and 0x804FC26C.
@@ -70,7 +86,7 @@ public:
     void SetKey(int index, const char* name, int value, int a) { mUnk00D8[index] = UnkD8(name, value, a); }
     void SetUnk25C(int value) { mUnk025C = value; }
     void SetUnk264(int value) { mUnk0264 = value; }
-    void SetUnkC215(bool value) { mUnkC215 = value; }
+    void SetInternet(int internet) { mUnkC215 = internet == 0; }
     void SetUnkC218(int value) { mUnkC218 = value; }
     const UnkD8& GetKey(int index) const { return mUnk00D8[index]; }  // inlined in 0x804EDB10
     void SetUnk4(int a) {  // inlined in 0x804EDCD0

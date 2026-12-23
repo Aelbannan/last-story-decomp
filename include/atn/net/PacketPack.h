@@ -12,14 +12,14 @@ namespace net {
 class Crypt;
 class FuncMessage;
 
-// Pair of heap buffers owned by a PacketPack entry.
-struct PacketPackBuffers {
-    int mField00;
-    int mField04;
+// The packets of one console. It lies at +0x20 of the list node because of the alignment (0x8050DEAC, 0x8050E098).
+struct PacketPackEntry {
+    bool mValid;
+    int mId;
     char* mBufferA;
     char* mBufferB;
 
-    ~PacketPackBuffers() { Release(); }
+    ~PacketPackEntry() { Release(); }
 
     void Release() {
         if (mBufferA != 0) {
@@ -31,12 +31,7 @@ struct PacketPackBuffers {
             mBufferB = 0;
         }
     }
-};
-
-struct PacketPackEntry {
-    int mField00[6];
-    PacketPackBuffers mBuffers;
-};
+} __attribute__((aligned(32)));
 
 class PacketPack {
 public:
@@ -51,7 +46,7 @@ public:
     }
     virtual ~PacketPack() {
         for (std::list<PacketPackEntry>::iterator it = mEntries.begin(); it != mEntries.end(); ++it) {
-            it->mBuffers.Release();
+            it->Release();
         }
         mEntries.clear();
     }

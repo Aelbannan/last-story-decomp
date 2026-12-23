@@ -7,6 +7,7 @@
 #include <string.h>
 #include <wchar.h>
 
+#include "MemoryTag.h"
 #include "atn/MemoryManager.h"
 #include "atn/static_vector.h"
 #include "std/basic_string.h"
@@ -18,6 +19,14 @@ extern "C" int fn_806A8E40();               // -1 while not connected
 extern "C" int fn_806B3C20();
 extern "C" void fn_806CDE80(int id);
 extern "C" void fn_806CE060(unsigned long time);
+
+namespace atn {
+namespace net {
+class Ranking;
+}
+}  // namespace atn
+
+extern atn::net::Ranking* lbl_8087F5A4;  // instance of Ranking
 
 namespace atn {
 namespace net {
@@ -519,6 +528,20 @@ public:
     };
     typedef void (*Callback)(int error, Entry* entries);
 
+    // Both inlined in MP::Manager2 (0x804D0328, 0x804D201C); the names are descriptive.
+    static Ranking* CreateInstance() {
+        if (lbl_8087F5A4 == 0) {
+            lbl_8087F5A4 = new (MEMORY_TAG_1, "", "", 0) Ranking;
+        }
+        return lbl_8087F5A4;
+    }
+    static void DeleteInstance() {
+        if (lbl_8087F5A4 != 0) {
+            delete lbl_8087F5A4;
+            lbl_8087F5A4 = 0;
+        }
+    }
+
     // Inlined in the constructor of MP::Manager2.
     Ranking() : mState(0), mCallback(0) {
         mTimes[0] = -1;
@@ -526,6 +549,8 @@ public:
         mTimes[2] = -1;
         mTimes[3] = -1;
     }
+
+    ~Ranking() {}
 
     int GetState() const { return mState; }  // 0x804D5FA4
     void SetState(int state) {               // 0x804D65E0

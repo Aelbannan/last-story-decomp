@@ -16,6 +16,7 @@
 #include "MP/D2AMpMenuSetMessage.h"
 #include "MP/Manager2.h"
 #include "MP/ManagerMP.h"
+#include "MP/ProfileData.h"
 #include "MP/SoftKeyboard.h"
 #include "MP/Text.h"
 #include "MemoryTag.h"
@@ -64,8 +65,6 @@ void fn_8050EFD0(atn::net::UserData* list, const wchar_t* name, int);
 }
 
 namespace MP {
-
-static const unsigned int sCustomDataCrc = atn::crc32("CustomData");
 
 static const char* sRankMarkTable = "/database/online/rank_mark_table.csv";
 

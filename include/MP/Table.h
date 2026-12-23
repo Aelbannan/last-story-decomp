@@ -73,7 +73,9 @@ class PlayMessageTable {
 public:
     PlayMessageTable() : mText(0) {}
     ~PlayMessageTable() {
-        delete[] mText;
+        if (mText != 0) {
+            delete[] mText;
+        }
         mText = 0;
     }
 
