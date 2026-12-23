@@ -2,34 +2,104 @@
 #ifndef ATN_FONT_H
 #define ATN_FONT_H
 
+#include "atn/DrawHelper.h"
+#include "atn/LH_Binary.h"
 #include "atn/Matrix3x4.h"
+#include "atn/Texture.h"
+#include "atn/static_vector.h"
 #include "std/basic_string.h"
 
 namespace atn {
 
 class RenderManager;
 
-// Allocated size 0x34AA4. The nested types and the members come from the text commands of DrawHelper; their names are
-// descriptive.
+// Bitmap font, sizeof 0x34AA4. A font has a table (.gly) and textures for every language, size and page.
 class Font {
 public:
-    // One character of a text that fades at its sides, sizeof 0x0C (0x800678BC).
+    // Position and size of a character in its texture, in parts of 32767, sizeof 0x0E. The names of the types without
+    // an entry in LastWorld_tools.rso are descriptive.
     struct Glyph {
+        unsigned short mCode;  // +0x00: UTF-16
+        short mU;              // +0x02
+        short mV;              // +0x04
+        short mUWidth;         // +0x06
+        short mLeft;           // +0x08: free space on the left, half of the value
+        short mWidth;          // +0x0A: width, half of the value
+        short mRight;          // +0x0C: free space on the right, half of the value
+    };
+
+    // Glyphs of one texture, sorted by their code, sizeof 0x1C. The type name is in LastWorld_tools.rso.
+    struct TableInfo {
+        TableInfo() : mGlyphs(0) {}        // 0x8006CA14
+        ~TableInfo() {  // 0x8006CA20
+            if (mGlyphs != 0) {
+                delete[] mGlyphs;
+            }
+        }
+
+        void Release() {
+            if (mGlyphs != 0) {
+                delete[] mGlyphs;
+            }
+            mGlyphs = 0;
+        }
+
+        unsigned short mFirstCode;  // +0x00
+        unsigned short mLastCode;   // +0x02
+        float mHeight;              // +0x04
+        float mUnk08;               // +0x08
+        float mVHeight;             // +0x0C: height of the characters in the texture
+        unsigned short mNum;        // +0x10
+        float mTop;                 // +0x14: distance to the top of the line
+        Glyph* mGlyphs;             // +0x18
+    };
+
+    // Result of the search for a character.
+    struct GlyphIndex {
+        int mPage;   // +0x00
+        int mIndex;  // +0x04: in TableInfo::mGlyphs
+        int mSize;   // +0x08
+        int mLang;   // +0x0C
+    };
+
+    // One character of a text that fades out at the sides, written by DrawHelper::ComDrawFontSideFade. The type name is
+    // in LastWorld_tools.rso.
+    struct FontParts {
         wchar_t mText[2];     // +0x00: the character and a terminator
         float mX;             // +0x04
         unsigned int mAlpha;  // +0x08: in the highest byte
     };
-    struct GlyphList {
-        int mNum;            // +0x00
-        Glyph mGlyphs[512];  // +0x04
+
+    enum { LANG_NUM = 7, SIZE_NUM = 2, PAGE_NUM = 4, BUFFER_CHARA_NUM = 64 };
+
+    // Flags of fn_8006D7B0.
+    enum {
+        DRAW_PROPORTIONAL = 0x01,
+        DRAW_SHADOW = 0x02,
+        DRAW_3D = 0x04,        // the vertices have a z
+        DRAW_OUTLINE4 = 0x08,  // outline of four copies
+        DRAW_OUTLINE8 = 0x10   // outline of eight copies
     };
 
-    static void fn_8006C7FC();               // 0x8006C7FC: creates the instance
-    static void fn_8006C858();               // 0x8006C858: destroys the instance
-    void fn_8006CABC(const char* fontName);  // 0x8006CABC: loads the font
+    Font();  // 0x8006C8F8
+
+    static void fn_8006C7FC();  // 0x8006C7FC: creates the instance
+    static void fn_8006C858();  // 0x8006C858: deletes it
+
+    int fn_8006CABC(const std::string& path);  // 0x8006CABC: loads all files of a directory
+    void fn_8006D0C8(int town);  // 0x8006D0C8: requests the normal files again after the ones of the town, town is not used
+    int fn_8006D3F8();           // 0x8006D3F8: is fn_8006D0C8 still loading
+    int fn_8006D54C(int lang, int size, int page, const char* data, unsigned int dataSize);  // 0x8006D54C: reads a .gly
+    int fn_8006D680(float size, wchar_t code, int lang, GlyphIndex* result);  // 0x8006D680: searches a character
+
+    // 0x8006D7B0: draws a text. The offset belongs to the shadow and the outline.
+    void fn_8006D7B0(RenderManager* manager, float x, float y, float width, float height, const wchar_t* text,
+                     unsigned int color, unsigned int flags, int lang, float spacing, unsigned int offsetColor,
+                     float offsetX, float offsetY);
 
     // Width of a text in pixels.
-    float GetFontSizeUnicode(float size, const wchar_t* text, bool proportional, int arg3, float arg4);  // 0x8006EF48
+    float GetFontSizeUnicode(float size, const wchar_t* text, bool proportional, int lang, float spacing);  // 0x8006EF48
+    float fn_8006F17C(float size, wchar_t code, bool proportional, int lang);  // 0x8006F17C: width of a character
 
     // Converts Shift-JIS text; the size is the number of characters that fit. Returns the length with the
     // terminator, 0 without text or buffer.
@@ -37,21 +107,26 @@ public:
     unsigned int fn_8006F5E8(std::string& dest, const wchar_t* text);  // 0x8006F5E8: converts to Shift-JIS
     // Converts to Shift-JIS, returns the length.
     unsigned int ConvertSjis(char* dest, const wchar_t* text, unsigned long size);  // 0x8006F420
-    void fn_8006F548(std::wstring& dest, const char* text);  // 0x8006F548: converts Shift-JIS text
-
-    // 0x8006D7B0: draws a text, the last three are the kind of outline or shadow: its color and offset.
-    void fn_8006D7B0(RenderManager* renderManager, float x, float y, float width, float height, const wchar_t* text,
-                     unsigned int color, unsigned int flags, int arg7, float arg8, unsigned int arg9, float arg10,
-                     float arg11);
-    float fn_8006F17C(float size, wchar_t code, bool proportional, int arg3);  // 0x8006F17C: width of a character
+    unsigned int fn_8006F548(std::wstring& dest, const char* text);  // 0x8006F548: converts Shift-JIS text
+    int fn_8006F684(const char* data, unsigned int size);  // 0x8006F684: reads the table of the codes
 
     static Font* GetInstance() { return instance_; }  // 0x803D716C, weak
+
+    void DrawVertices(int num, Texture* texture, unsigned int flags);
+
     static Font* instance_;  // 0x8087EEC8
 
-    unsigned char mUnk00[0x33268];  // +0x00000: unknown
-    Matrix3x4 mMatrix;              // +0x33268: of the 3D texts, otherwise the identity
-    unsigned char mUnk33298[8];     // +0x33298: unknown
-    GlyphList mGlyphs;              // +0x332A0
+    Texture mTextures[LANG_NUM][SIZE_NUM][PAGE_NUM];              // +0x00000
+    TableInfo mTables[LANG_NUM][SIZE_NUM][PAGE_NUM];              // +0x00A80
+    LH_Binary mFiles[LANG_NUM][SIZE_NUM][PAGE_NUM];               // +0x010A0: .gly files that are loading
+    DrawHelper::TextureVertex mVertices[BUFFER_CHARA_NUM][4];     // +0x01260: characters with the same texture
+    unsigned short mSjisToUnicode[0x80][0x100];                   // +0x03260
+    unsigned short mUnicodeToSjis[0x100][0x100];                  // +0x13260
+    LH_Binary mUnk33260;                                          // +0x33260
+    Matrix3x4 mMatrix;                                            // +0x33268: set by DrawHelper::ComDrawFont
+    int mIsTown;                                                  // +0x33298: the files of the town are loaded
+    int mIsLoading;                                               // +0x3329C
+    static_vector<FontParts, 512> mParts;                         // +0x332A0
 };
 
 }  // namespace atn

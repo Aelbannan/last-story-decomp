@@ -58,9 +58,12 @@ unk/unk_8003E918.cpp:
 	.text       start:0x8003E918 end:0x8003E950
 	.sdata2     start:0x808807C0 end:0x808807C8
 
-unk/unk_8003EA3C.cpp:
+ApplySkill.cpp:
 	.text       start:0x8003EA3C end:0x80041A80
 	.ctors      start:0x8072D2AC end:0x8072D2B0
+	.rodata     start:0x80730C68 end:0x80730C78
+	.bss        start:0x807C6B90 end:0x807C6BC8
+	.sbss       start:0x8087EE70 end:0x8087EE78
 	.sdata2     start:0x808807C8 end:0x80880830
 
 AreaEffConfig.cpp:
@@ -150,9 +153,11 @@ atn/FadeCapture.cpp:
 atn/File.cpp:
 	.text       start:0x8006A950 end:0x8006C6A0
 
-unk/unk_8006C6A0.cpp:
-	.text       start:0x8006C6A0 end:0x8006FA4C
+atn/Font.cpp:
+	.text       start:0x8006C6A0 end:0x8006FAB0
 	.rodata     start:0x80731510 end:0x807316A0
+	.sdata      start:0x8087D730 end:0x8087D738
+	.sbss       start:0x8087EEC8 end:0x8087EED0
 	.sdata2     start:0x80880A38 end:0x80880A58
 
 unk/unk_8006FAB0.cpp:
@@ -202,13 +207,17 @@ unk/unk_80081DC8.cpp:
 	.ctors      start:0x8072D2B4 end:0x8072D2B8
 	.sdata2     start:0x80880BC8 end:0x80880BD0
 
-unk/unk_80081E54.cpp:
+atn/MemoryManager.cpp:
 	.text       start:0x80081E54 end:0x80084E50
 	.rodata     start:0x80732048 end:0x80732128
 	.data       start:0x80778550 end:0x807785D8
+	.bss        start:0x807C7090 end:0x807C7268
+	.sbss       start:0x8087EF08 end:0x8087EF10
 
 atn/DLAllocator.cpp:
-	.text       start:0x80084E78 end:0x80084FD8
+	.text       start:0x80084E50 end:0x80084FD8
+	.rodata     start:0x80732128 end:0x80732140
+	.data       start:0x807785D8 end:0x80778610
 
 atn/MindowsCommon.cpp:
 	.text       start:0x80084FD8 end:0x800899DC
@@ -391,9 +400,10 @@ atn/LayerShadow.cpp:
 	.data       start:0x807791A0 end:0x807791E0
 	.sdata2     start:0x80880F78 end:0x80880FB8
 
-unk/unk_800B95C4.cpp:
+atn/RenderConfig.cpp:
 	.text       start:0x800B95C4 end:0x800BC438
 	.rodata     start:0x80732F00 end:0x807336A8
+	.sbss       start:0x8087EFA8 end:0x8087EFB0
 	.sdata2     start:0x80880FB8 end:0x80881088
 
 atn/RenderManager.cpp:

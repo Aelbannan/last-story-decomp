@@ -56,7 +56,7 @@ DrawHelper::~DrawHelper() {
     Font::fn_8006C858();
 }
 
-void DrawHelper::fn_8005DED8(int size, const char* fontName) {
+void DrawHelper::fn_8005DED8(int size, const std::string& fontName) {
     mCommands.Create(size);
     Font::fn_8006C7FC();
     Font::instance_->fn_8006CABC(fontName);
@@ -1766,23 +1766,23 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
     float x = mX - mLeft;
     float fade = mAreaWidth * mFade;
     float right = mAreaWidth - fade - mWidth;
-    Font::GlyphList& glyphs = Font::instance_->mGlyphs;
+    static_vector<Font::FontParts, 512>& parts = Font::instance_->mParts;
     int num = 0;
-    glyphs.mNum = length;
+    parts.resize(length);
     for (int i = 0; i < length; i++) {
         wchar_t code = mText[i];
         if (0.0f <= x && x <= mAreaWidth - mWidth) {
-            Font::Glyph& glyph = glyphs.mGlyphs[num++];
+            Font::FontParts& part = parts[num++];
             if (x < fade) {
-                glyph.mAlpha = (unsigned int)(255.0f * (x / fade)) << 24;
+                part.mAlpha = (unsigned int)(255.0f * (x / fade)) << 24;
             } else if (right < x) {
-                glyph.mAlpha = (unsigned int)(255.0f * (1.0f - (x - right) / fade)) << 24;
+                part.mAlpha = (unsigned int)(255.0f * (1.0f - (x - right) / fade)) << 24;
             } else {
-                glyph.mAlpha = 0xFF000000;
+                part.mAlpha = 0xFF000000;
             }
-            glyph.mX = x + mLeft;
-            glyph.mText[0] = code;
-            glyph.mText[1] = 0;
+            part.mX = x + mLeft;
+            part.mText[0] = code;
+            part.mText[1] = 0;
         }
         x += Font::instance_->fn_8006F17C(mWidth, code, mFlags & 1, mFont);
     }
@@ -1840,10 +1840,10 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
         mFlags |= 0x10;
     }
     for (int i = 0; i < num; i++) {
-        const Font::Glyph& glyph = glyphs.mGlyphs[i];
-        Font::instance_->fn_8006D7B0(pParam, glyph.mX, mY, mWidth, mHeight, glyph.mText,
-                                     (mColor & 0xFFFFFF) | glyph.mAlpha, mFlags, mFont, mUnk28,
-                                     (mUnk6C & 0xFFFFFF) | glyph.mAlpha, mUnk64.x, mUnk64.y);
+        const Font::FontParts& part = parts[i];
+        Font::instance_->fn_8006D7B0(pParam, part.mX, mY, mWidth, mHeight, part.mText,
+                                     (mColor & 0xFFFFFF) | part.mAlpha, mFlags, mFont, mUnk28,
+                                     (mUnk6C & 0xFFFFFF) | part.mAlpha, mUnk64.x, mUnk64.y);
     }
     Font::instance_->mMatrix.SetIdentity();
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);

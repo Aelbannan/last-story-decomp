@@ -1,12 +1,14 @@
 #include "atn/DLAllocator.h"
 
 extern "C" void fn_8022ADB8(atn::DLHeap*);
-extern "C" atn::DLHeap* fn_8022AB18(char*, unsigned int, int);
-extern "C" char* fn_8022B848(atn::DLHeap*, int, int);
-extern "C" atn::DLHeap* fn_8022B114(atn::DLHeap*);
+extern "C" atn::DLHeap* fn_8022AB18(unsigned char*, unsigned int, int);
+extern "C" unsigned char* fn_8022B848(atn::DLHeap*, unsigned long, unsigned long);
+extern "C" void fn_8022B114(atn::DLHeap*, unsigned char*);
 extern "C" void fn_8022B84C(char*, atn::DLHeap*);
 
 namespace atn {
+
+DLAllocator::DLAllocator() : mBegin(0), mSize(0), mField0C(0), mField10(0), mHeap(0) {}
 
 DLAllocator::~DLAllocator() {
     if (mHeap != 0) {
@@ -14,31 +16,30 @@ DLAllocator::~DLAllocator() {
     }
 }
 
-void DLAllocator::Init(char* begin, unsigned int size) {
+void DLAllocator::Init(unsigned char* begin, unsigned int size, const char* name) {
     mBegin = begin;
     mSize = size;
     mHeap = fn_8022AB18(begin, size, 1);
 }
 
-char* DLAllocator::Alloc(int size, int align) {
+unsigned char* DLAllocator::Alloc(unsigned long size, unsigned long align, MemoryTag tag, const char* name) {
     if (mBegin != 0) {
         return fn_8022B848(mHeap, align, size);
     }
     return 0;
 }
 
-DLHeap* DLAllocator::GetFreeSize() {
+void DLAllocator::Free(unsigned char* block) {
     if (mHeap != 0) {
-        return fn_8022B114(mHeap);
+        fn_8022B114(mHeap, block);
     }
-    return mHeap;
 }
 
-char* DLAllocator::GetEnd() {
+unsigned char* DLAllocator::GetEnd() const {
     return mBegin + mSize;
 }
 
-char* DLAllocator::GetBegin() {
+unsigned char* DLAllocator::GetBegin() const {
     return mBegin;
 }
 

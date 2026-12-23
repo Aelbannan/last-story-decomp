@@ -175,7 +175,7 @@ void LayerShadow::vfunc2(RenderNode* list) {
         box.mMin = Vector3(1e16f, 1e16f, 1e16f);
         box.mMax = Vector3(-1e16f, -1e16f, -1e16f);
         if (node->mRender != 0 && node->mRender->VFunc03(&view, &position, &frustum, &box) != 0) {
-            if (RenderConfig::instance_->mUnk12C != 0) {
+            if (RenderConfig::instance_->mShadowDebug != 0) {
                 box.fn_8006FE08(0xFF0000FF);
             }
             bounds = bounds.fn_80070C98(box);
@@ -185,31 +185,31 @@ void LayerShadow::vfunc2(RenderNode* list) {
     }
 
     AABB frustumBounds = frustum.mBounds;
-    if (RenderConfig::instance_->mUnk140 != 0) {
-        if (RenderConfig::instance_->mUnk138 != 0) {
+    if (RenderConfig::instance_->mGenerateFrustum != 0) {
+        if (RenderConfig::instance_->mCasterAabb != 0) {
             if (fn_8006FDD8(bounds) > 1.0f) {
                 mBounds = bounds;
             } else {
                 mBounds = frustumBounds;
             }
         } else {
-            mBounds.mMin = Vector3(RenderConfig::instance_->mUnk174, RenderConfig::instance_->mUnk16C,
-                                   RenderConfig::instance_->mUnk164);
-            mBounds.mMax = Vector3(RenderConfig::instance_->mUnk170, RenderConfig::instance_->mUnk168,
-                                   RenderConfig::instance_->mUnk160);
+            mBounds.mMin = Vector3(RenderConfig::instance_->mMinX, RenderConfig::instance_->mMinY,
+                                   RenderConfig::instance_->mMinZ);
+            mBounds.mMax = Vector3(RenderConfig::instance_->mMaxX, RenderConfig::instance_->mMaxY,
+                                   RenderConfig::instance_->mMaxZ);
         }
     }
-    if (RenderConfig::instance_->mUnk17C != 0) {
-        mBounds = fn_800B6C70(mBounds, (int)RenderConfig::instance_->mUnk180);
+    if (RenderConfig::instance_->mShadowClamp != 0) {
+        mBounds = fn_800B6C70(mBounds, (int)RenderConfig::instance_->mClamp);
     }
-    float margin = RenderConfig::instance_->mUnk190;
+    float margin = RenderConfig::instance_->mAabbBias;
     Vector3 margins(margin, margin, margin);
     mBounds.mMin -= margins;
     mBounds.mMax += margins;
     mUnk268 = fn_800B7090(mBounds, direction);
     RenderManager::instance_->SetUnk318(mUnk268);
 
-    if (RenderConfig::instance_->mUnk12C != 0) {
+    if (RenderConfig::instance_->mShadowDebug != 0) {
         mBounds.fn_8006FE08(0xFFFFFF00);
         DrawHelper::instance_->DrawLine(mUnk268.GetPosition(), mUnk268.GetTarget(), 0.0f, 0xFFFF0000);
         DrawHelper::instance_->fn_800638B0(mUnk268.GetPosition(), mUnk268.GetPosition() + (mUnk268.GetTarget() - mUnk268.GetPosition()) * 0.25f, 0xFFFF0000, 0.0f, 2.0f);
@@ -219,8 +219,8 @@ void LayerShadow::vfunc2(RenderNode* list) {
 }
 
 void LayerShadow::vfunc5() {
-    int width = RenderConfig::instance_->mUnk158;
-    int height = RenderConfig::instance_->mUnk15C;
+    int width = RenderConfig::instance_->mMapWidth;
+    int height = RenderConfig::instance_->mMapHeight;
     lbl_8087EFB0 = 1;
     mUnk45C = fn_800A96AC(PostFxManager::GetInstance(), width, height, GX_TF_RGB565);
     GXInitTexObj(&mUnk460, mUnk45C, width, height, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
@@ -237,7 +237,7 @@ void LayerShadow::vfunc5() {
     device->SetRenderState(STATE_TYPE_8, 1);
     device->SetRenderState(STATE_TYPE_9, 2);
     device->SetRenderState(STATE_TYPE_10, 1);
-    GXSetViewport(0.0f, 0.0f, RenderConfig::instance_->mUnk158, RenderConfig::instance_->mUnk15C, 0.0f, 1.0f);
+    GXSetViewport(0.0f, 0.0f, RenderConfig::instance_->mMapWidth, RenderConfig::instance_->mMapHeight, 0.0f, 1.0f);
 
     GXColor clearColor = Color(GraphicsDevice::instance_->mClearColor).ToGXColor();
     GXSetCopyClear(Color(0.0f, 0.0f, 0.0f, 1.0f).ToGXColor(), 0xFFFFFF);
@@ -264,8 +264,8 @@ static inline Matrix3x4 MakeDepthMatrix(float nearClip, float farClip) {
 
 void LayerShadow::vfunc6() {
     int keepsDepth = RenderConfig::instance_->mUnk134;
-    int width = RenderConfig::instance_->mUnk158;
-    int height = RenderConfig::instance_->mUnk15C;
+    int width = RenderConfig::instance_->mMapWidth;
+    int height = RenderConfig::instance_->mMapHeight;
     if (keepsDepth == 0) {
         unsigned char* buffer = RenderManager::instance_->mDepthBuffer;
         GXSetTexCopySrc(0, 0, width, height);
@@ -283,7 +283,7 @@ void LayerShadow::vfunc6() {
     GXSetColorUpdate(GX_TRUE);
     RenderManager::instance_->SetCamera(mUnk074);
 
-    if (RenderConfig::instance_->mUnk12C != 0) {
+    if (RenderConfig::instance_->mShadowDebug != 0) {
         int screenHeight = GraphicsDevice::instance_->mHeight;
         int screenWidth = GraphicsDevice::instance_->mWidth;
         int y = screenHeight - screenHeight / 4;

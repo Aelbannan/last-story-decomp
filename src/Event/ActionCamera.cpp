@@ -374,13 +374,13 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
             param.mUnk00 = action->GetParamInt(1);
             param.mUnk0C = action->GetParamFloat(2);
             param.mUnk08 = action->GetParamFloat(3);
-            atn::RenderConfig::instance_->mUnk2AC = param;
+            atn::RenderConfig::instance_->mRain = param;
             break;
         }
         case 6: {
             atn::RenderConfig::Haze param;
-            param.mUnk00 = action->GetParamInt(1);
-            param.mUnk08 = action->GetParamFloat(2);
+            param.mEnabled = action->GetParamInt(1);
+            param.mWarp = action->GetParamFloat(2);
             atn::Vector2 value;
             value.x = action->GetParamFloat(3);
             value.y = action->GetParamFloat(4);
@@ -390,22 +390,22 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
             if (value.y <= 0.0f) {
                 value.y = 0.01f;
             }
-            param.mUnk14 = value;
+            param.mScale = value;
             value.x = action->GetParamFloat(5);
             value.y = action->GetParamFloat(6);
-            param.mUnk0C = value;
+            param.mScroll = value;
             value.x = action->GetParamFloat(7);
             value.y = action->GetParamFloat(8);
-            param.mUnk1C = value;
+            param.mPosition = value;
             value.x = action->GetParamFloat(9);
             value.y = action->GetParamFloat(10);
-            param.mUnk24 = value;
+            param.mSize = value;
             atn::Vector4 rect;
             rect.x = action->GetParamFloat(11);
             rect.y = action->GetParamFloat(12);
             rect.z = action->GetParamFloat(13);
             rect.w = action->GetParamFloat(14);
-            param.mUnk2C = rect;
+            param.mFade = rect;
             atn::RenderManager::instance_->fn_800C16B4()->mUnk1F8 = param;
             MapManager::instance_->fn_80491528(boost::bind(&ActionCameraEffect::fn_8055BC60, this, _1, _2), &param);
             break;

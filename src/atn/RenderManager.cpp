@@ -41,7 +41,6 @@ struct Unk8087EEF8;  // unknown class, created by 0x8007A100
 extern Unk8087EEF8* lbl_8087EEF8;
 
 void fn_8007A4CC(Unk8087EEF8* arg0);
-void fn_800B95C4();
 void fn_800C5644();
 void fn_8007A100();
 void fn_8009DE60(atn::RenderElement* element, float arg1);
@@ -107,7 +106,7 @@ void RenderManager::fn_800BC618(GXTexObj* texture, int bias) {
 }
 
 void RenderManager::fn_800BC798() {
-    fn_800B95C4();
+    RenderConfig::Create();
     if (SCGetProgressiveMode() == 1 && VIGetDTVStatus() == 1) {
         RenderConfig::instance_->mVerticalFilter[0] = 6;
         RenderConfig::instance_->mVerticalFilter[1] = 8;

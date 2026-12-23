@@ -16,12 +16,15 @@ enum MemoryTag {
     MEMORY_TAG_9 = 9,
     MEMORY_TAG_10 = 10,
     MEMORY_TAG_11 = 11,
-    MEMORY_TAG_12 = 12
+    MEMORY_TAG_12 = 12,
+    MEMORY_TAG_13 = 13,
+    MEMORY_TAG_14 = 14
 };
 
 void* operator new(unsigned long size, MemoryTag tag, const char* file, const char* func, int line);
 void* operator new[](unsigned long size, MemoryTag tag, const char* file, const char* func, int line);  // 0x800846FC
-// 0x800848B4: the same with an alignment
-void* operator new[](unsigned long size, unsigned long align, MemoryTag tag, const char* file, const char* func, int line);
+// 0x800848B4: with an alignment, for example 0x20 at 0x800B3B20.
+void* operator new[](unsigned long size, unsigned long align, MemoryTag tag, const char* file, const char* func,
+                     int line);
 
 #endif  // MEMORYTAG_H

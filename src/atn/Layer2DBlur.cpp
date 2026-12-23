@@ -57,11 +57,11 @@ void Layer2DBlur::vfunc6() {
     GXPixModeSync();
 
     fn_800A981C(&texture0, buffer1, width, height, GX_TF_RGBA8, 0, 0,
-                cosf(RenderConfig::instance_->mUnk420) * RenderConfig::instance_->mUnk418,
-                -sinf(RenderConfig::instance_->mUnk420) * RenderConfig::instance_->mUnk418);
+                cosf(RenderConfig::instance_->m2DBlurAngle) * RenderConfig::instance_->m2DBlurWidth,
+                -sinf(RenderConfig::instance_->m2DBlurAngle) * RenderConfig::instance_->m2DBlurWidth);
     fn_800A981C(&texture1, buffer0, width, height, GX_TF_RGBA8, 0, 0,
-                -sinf(RenderConfig::instance_->mUnk420) * RenderConfig::instance_->mUnk41C,
-                cosf(RenderConfig::instance_->mUnk420) * RenderConfig::instance_->mUnk41C);
+                -sinf(RenderConfig::instance_->m2DBlurAngle) * RenderConfig::instance_->m2DBlurHeight,
+                cosf(RenderConfig::instance_->m2DBlurAngle) * RenderConfig::instance_->m2DBlurHeight);
 
     GXSetNumTexGens(1);
     GXSetNumChans(0);

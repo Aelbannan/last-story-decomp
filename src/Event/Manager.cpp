@@ -1235,7 +1235,7 @@ void Manager::fn_80482ED8() {
         mUnk1AB0.mMotionBlur = config->mMotionBlur;
         mUnk1AB0.mUnk0DC = config->mUnk374;
         config->SetUnk374(atn::RenderConfig::Unk374());
-        mUnk1AB0.mUnk100 = config->mUnk2AC;
+        mUnk1AB0.mUnk100 = config->mRain;
         mUnk1AB0.mUnk120.Get(manager->fn_800C16B4());
         mUnk1AB0.mUnk110.clear();
         MapManager::instance_->fn_80491528(fn_80481B9C, &mUnk1AB0);
@@ -1264,7 +1264,7 @@ void Manager::fn_80483714(int changeBgm, int keep) {
         config->mBloom = mUnk1AB0.mBloom;
         config->mDof = mUnk1AB0.mDof;
         config->SetUnk374(mUnk1AB0.mUnk0DC);
-        config->mUnk2AC = mUnk1AB0.mUnk100;
+        config->mRain = mUnk1AB0.mUnk100;
         mUnk1AB0.mUnk001 = 0;
         mUnk1AB0.mUnk120.Set(manager->fn_800C16B4());
         AreaRestore restore(&mUnk1AB0);

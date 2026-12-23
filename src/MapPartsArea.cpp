@@ -382,28 +382,28 @@ void MapPartsArea::Slot5(atn::MindowsFolder* folder) {
 
         if (mAreas[i]->mScene.mUnk194 != 0) {
             atn::MindowsFolder* child = areaFolder->AddFolder("GodRay");
-            mAreas[i]->mScene.mGodRay.fn_800BB4FC(child);
+            mAreas[i]->mScene.mGodRay.AddParams(child);
         }
         if (mAreas[i]->mScene.mUnk260 != 0) {
             atn::MindowsFolder* child = areaFolder->AddFolder("ColorMatrix");
-            mAreas[i]->mScene.GetColorMatrix().fn_800BC194(child);
+            mAreas[i]->mScene.GetColorMatrix().AddParams(child);
         }
         atn::Scene& scene = mAreas[i]->mScene;
         if (scene.mUnk1E0 != 0) {
-            scene.mUnk1E4.fn_800BB8D8(areaFolder->AddFolder("Rain"));
+            scene.mUnk1E4.AddParams(areaFolder->AddFolder("Rain"));
         }
         if (mAreas[i]->mRain != 0) {
             mAreas[i]->mRain->Slot5(areaFolder);
         }
         Area* area = mAreas[i];
         if (area->mScene.mUnk1F4 != 0) {
-            area->mScene.mUnk1F8.fn_800BBA64(areaFolder->AddFolder("Haze"));
+            area->mScene.mUnk1F8.AddParams(areaFolder->AddFolder("Haze"));
         }
         if (mAreas[i]->mScene.mUnk234 != 0) {
             char name[0x100];
             strcpy(name, "Shadows");
             atn::MindowsFolder* child = areaFolder->AddFolder(name);
-            mAreas[i]->mScene.mShadow.fn_800BBEFC(child);
+            mAreas[i]->mScene.mShadow.AddParams(child);
         }
         if (mAreas[i]->mScene.GetUnk0D0() != 0) {
             Unk800C16C0* coverage = mAreas[i]->mScene.GetUnk0D0();

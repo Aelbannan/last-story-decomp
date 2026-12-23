@@ -1,0 +1,914 @@
+// What a skill or an item does to a character. The name of the file is descriptive; in the order of the files it is
+// between AI/ and AreaEffConfig.cpp.
+#include "ApplySkill.h"
+
+#include <float.h>
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "Arms.h"
+#include "BattleTask.h"
+#include "CharaStatus.h"
+#include "CharaTask.h"
+#include "Config.h"
+#include "EventHookList.h"
+#include "GameCamera.h"
+#include "GameTask.h"
+#include "Inventory.h"
+#include "MP/Manager2.h"
+#include "MP/ManagerMP.h"
+#include "MemoryTag.h"
+#include "SkillEffectManager.h"
+#include "atn/ColliBase.h"
+#include "boost/function.hpp"
+#include "db/CharaParam.h"
+#include "db/Item.h"
+#include "db/Skill.h"
+
+extern "C" {
+int fn_800EFC64(int id);  // is there an effect for SkillBase::mUnkB0
+// Starts the effect of a skill.
+void fn_8059B670(SkillEffectManager* manager, const db::SkillBase* skill, CharaTask* attacker, CharaTask* target,
+                 const atn::Vector3& position, const atn::Vector3& rotation, const boost::function<void()>& callback,
+                 float scale);
+}
+
+const SkillOption lbl_807C6B90;
+
+static CharaStatus* lbl_8087EE70;
+
+// Used where there is no attacker. The name is descriptive.
+static CharaStatus* GetEmptyStatus() {
+    if (lbl_8087EE70 == 0) {
+        lbl_8087EE70 = new (MEMORY_TAG_3, "", "", 0) CharaStatus;
+    }
+    return lbl_8087EE70;
+}
+
+// 0x8003EA3C
+int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
+                unsigned int flags, const SkillOption* option, const atn::Vector3* position,
+                const atn::Vector3* rotation) {
+    if (attacker != 0 && (flags & 8) != 8) {
+        attacker->mStatus.fn_80133E24(0x40, 9);
+        attacker->mStatus.fn_80133E24(0x23, 9);
+        if (attacker->mStatus.fn_80133F6C(-1, -1) <= 0) {
+            flags &= ~0x2000000;
+            result->mUnk1C_20 = 1;
+        }
+        if ((flags & 0x8000) == 0x8000) {
+            flags &= ~0x8000;
+            result->mUnk1C_10 = 1;
+        }
+    }
+    if (attacker != 0) {
+        fn_80040B40(result, skill, &attacker->mStatus, &target->mStatus, flags, option);
+    } else {
+        fn_80040B40(result, skill, GetEmptyStatus(), &target->mStatus, flags, option);
+    }
+    if (skill != 0 && result != 0 && result->IsDamage() && fn_800EFC64(skill->mUnkB0)) {
+        atn::Vector3 effectPosition = position != 0 ? *position : target->GetPosition();
+        atn::Vector3 effectRotation = rotation != 0 ? *rotation : target->GetDirection();
+        float scale = attacker != 0 ? attacker->fn_8017AC24() : 1.0f;
+        fn_8059B670(SkillEffectManager::instance_, skill, attacker, target, effectPosition, effectRotation,
+                    boost::function<void()>(), scale);
+    }
+    if (attacker != 0 && result->mAmount < 0) {
+        attacker->mStatus.fn_80133E24(0x23, 9);
+        if (attacker->mStatus.fn_80133F6C(-1, -1) <= 0) {
+            flags &= ~0x2000000;
+            result->mUnk1C_20 = 1;
+        }
+    }
+    if (attacker != 0 && target != 0 && fn_8021A684(skill)) {
+        CharaStatus& status = attacker->mStatus;
+        CharaStatus& targetStatus = target->mStatus;
+        if (status.fn_80133EE8(0x1A) != 0) {
+            const db::wp::SP* sp = status.fn_80133EE8(0x1A);
+            db::wp::BuffSP buff(sp, (unsigned int)attacker->mUnk648, attacker, 900, 0);
+            targetStatus.fn_80133FBC(buff, 1);
+        }
+        if (status.fn_80133EE8(0x1C) != 0) {
+            const db::wp::SP* sp = status.fn_80133EE8(0x1C);
+            db::wp::BuffSP buff(sp, (unsigned int)attacker->mUnk648, attacker, 900, 0);
+            targetStatus.fn_80133FBC(buff, 1);
+        }
+        if (status.fn_80133EE8(0x1E) != 0) {
+            const db::wp::SP* sp = status.fn_80133EE8(0x1E);
+            db::wp::BuffSP buff(sp, (unsigned int)attacker->mUnk648, attacker, 900, 0);
+            targetStatus.fn_80133FBC(buff, 1);
+        }
+        if (status.fn_80133EE8(0x20) != 0) {
+            const db::wp::SP* sp = status.fn_80133EE8(0x20);
+            db::wp::BuffSP buff(sp, (unsigned int)attacker->mUnk648, attacker, 300, 0);
+            targetStatus.fn_80133FBC(buff, 0);
+        }
+        if (status.fn_80133EE8(0x34) != 0) {
+            const db::wp::SP* sp = status.fn_80133EE8(0x34);
+            float money = (float)result->mAmount * sp->mUnk04 / 100.0f;
+            Inventory::instance_->fn_8044D6E0(money + Inventory::instance_->mMoney);
+        }
+    }
+    DefeatEvent event;
+    event.mSkill = skill->mId;
+    event.mFlags = flags;
+    event.mAttacker = attacker;
+    event.mTarget = target;
+    event.mUnk14 = option->mUnk04;
+    event.mDefeated = result->mUnk1C_80;
+    EventHookList::Instance().Call(7, attacker, &event);
+    return result->mKind;
+}
+
+// 0x8003F030
+int fn_8003F030(DamageResult* result, const db::Skill* skill, CharaTask* attacker, const atn::Vector3& position,
+                const atn::Vector3& rotation, unsigned int flags) {
+    if (attacker != 0) {
+        fn_80040B40(result, skill, &attacker->mStatus, GetEmptyStatus(), flags, &lbl_807C6B90);
+    } else {
+        fn_80040B40(result, skill, GetEmptyStatus(), GetEmptyStatus(), flags, &lbl_807C6B90);
+    }
+    if (skill != 0 && result != 0 && result->IsDamage()) {
+        BattleTask::instance_->fn_800FB1BC(attacker, skill, position, rotation, flags, 1,
+                                           attacker != 0 ? attacker->fn_8017AC24() : 1.0f);
+    }
+    return result->mKind;
+}
+
+// 0x8003F1E4
+int fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* attacker, CharaTask* target,
+                unsigned int flags) {
+    if (attacker != 0) {
+        fn_80040B44(result, item, &attacker->mStatus, &target->mStatus, flags, &lbl_807C6B90);
+    } else {
+        fn_80040B44(result, item, GetEmptyStatus(), &target->mStatus, flags, &lbl_807C6B90);
+    }
+    if (item != 0 && result != 0 && result->IsDamage() && fn_800EFC64(item->mUnkB0)) {
+        atn::Vector3 position = target->GetPosition();
+        atn::Vector3 rotation = target->GetDirection();
+        fn_8059B670(SkillEffectManager::instance_, item, attacker, target, position, rotation,
+                    boost::function<void()>(), 1.0f);
+    }
+    DefeatEvent event;
+    event.mSkill = item->mId;
+    event.mFlags = flags;
+    event.mAttacker = attacker;
+    event.mTarget = target;
+    event.mDefeated = result->mUnk1C_80;
+    EventHookList::Instance().Call(6, attacker, &event);
+    return result->mKind;
+}
+
+// 0x8003F440
+bool fn_8003F440(const CharaTask* chara, const SkillPack* pack) {
+    float cost = 0.0f;
+    bool empty = true;
+    for (int i = 0; i < 2; i++) {
+        if (pack->mUnk00[i] > 0) {
+            const db::Skill* skill = db::GetSkill(pack->mUnk00[i]);
+            if (skill != 0) {
+                cost += skill->mUnkBC;
+                empty = false;
+            }
+        }
+    }
+    if (chara != 0 && chara->fn_8016E484()) {
+        empty = false;
+        cost = 0.0f;
+    }
+    if (empty) {
+        return false;
+    }
+    return chara->mStatus.mUnk08 >= cost;
+}
+
+// Part of the damage for the attributes. Inlined, the name is descriptive.
+static int CalcAttributeDamage(int damage, const float* values, const CharaStatus* target, int damageOnly) {
+    return (int)(-1.0f * damage * fn_80040588(values, target, damageOnly) * 0.5f);
+}
+
+// The attributes that are given by the flags. Inlined, the name is descriptive.
+static void AddFlagAttributes(float* values, unsigned int flags) {
+    float least = 1.0f;
+    if ((flags & 0x800000) == 0x800000) {
+        values[0] = MAX(values[0], least);
+    }
+    if ((flags & 0x1000000) == 0x1000000) {
+        values[1] = MAX(values[1], least);
+    }
+    if ((flags & 0x4000000) == 0x4000000) {
+        values[4] = MAX(values[4], least);
+    }
+    if ((flags & 0x8000000) == 0x8000000) {
+        values[3] = MAX(values[3], least);
+    }
+}
+
+// Every hit after the first one makes the skill stronger. Inlined, the name is descriptive.
+static float GetHitRate(int num) {
+    float rate = 1.0f;
+    float step = 1.2f;
+    float max = 2.0f;
+    if (lbl_8087F610 != 0) {
+        step = 1.07f;
+        max = 2.6f;
+    } else if (Config::instance_->mCurrentLevel == 3) {
+        max = 3.0f;
+    }
+    for (int i = 1; i < num; i++) {
+        rate *= step;
+    }
+    return MIN(rate, max);
+}
+
+// 0x8003F538
+int fn_8003F538(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target, unsigned int flags,
+                const SkillOption* option) {
+    int result = 0;
+    if (skill != 0) {
+        int damage = attacker->mUnkE8.mUnk00 * skill->mEffect.mUnk14;
+        damage += skill->mEffect.mUnk00;
+        damage += skill->mEffect.mUnk04 > 0 ? rand() % skill->mEffect.mUnk04 : 0;
+        if ((flags & 0x40) == 0x40 && attacker->mOwner != 0) {
+            float ratio;
+            if (attacker->mOwner->GetType() == 2) {
+                ratio = Config::instance_->mSurround.mEnemyDamageRatio;
+            } else {
+                ratio = Config::instance_->mSurround.mPlayerDamageRatio;
+            }
+            damage *= ratio;
+        }
+        if (!fn_80040994(skill, attacker, target, flags)) {
+            damage *= GetHitRate(option->mUnk00);
+        }
+        if ((flags & 0x20000) == 0x20000) {
+            damage = 1.5f * damage;
+        }
+        if (damage > 0 && target->mUnkE8.fn_801404E0(0x400) && (flags & 0x10000) != 0x10000) {
+            damage = 0;
+        }
+
+        float magicRate = 1.0f;
+        int magic = skill->mEffect.mUnk18 * attacker->mUnkE8.mUnk04;
+        magic += skill->mEffect.mUnk08;
+        magic += skill->mEffect.mUnk0C > 0 ? rand() % skill->mEffect.mUnk0C : 0;
+        if (magic > 0 && target->mUnkE8.fn_801404E0(0x800) && (flags & 0x10000) != 0x10000) {
+            magic = 0;
+        }
+
+        int defense = target->mUnkE8.mUnk08 * skill->mEffect.mUnk1C;
+        if (target->fn_8013A16C(0x40000)) {
+            defense = 0.2f * defense;
+        }
+        if ((flags & 8) == 8) {
+            defense *= target->mUnkE8.mUnk10;
+        }
+        if (attacker->fn_80133EE8(0x30) != 0) {
+            defense = 0.5f * defense;
+        }
+        if ((flags & 0x800) == 0x800 || (option->mUnk14 == 0 && attacker->fn_80133EE8(1) != 0)) {
+            defense = 0;
+        }
+        int magicDefense = target->mUnkE8.mUnk0C * skill->mEffect.mUnk20;
+        if ((flags & 8) == 8) {
+            magicDefense *= target->mUnkE8.mUnk14;
+        }
+        if ((flags & 0x800) == 0x800) {
+            magicDefense = 0;
+        }
+
+        int total = MAX(0, damage - defense) + MAX(0, (int)(magicRate * (magic - magicDefense) + 0.01f));
+        const Config::PlayerConfig& config = Config::instance_->GetPlayer();
+        total = MAX(total, (int)((damage + magic) * config.mAttackMinDamage));
+        float rate = 0.8f * option->mUnk04 + 0.2f;
+        damage = (int)(total * rate) * skill->mEffect.mUnk24;
+
+        if (lbl_8087F610 == 0 && attacker->mOwner != 0 && target->mOwner != 0) {
+            if ((config.mLvBonusType == 0 && attacker->mOwner->mType == 0 && target->mOwner->mType == 2) ||
+                (config.mLvBonusType == 1 && attacker->mOwner->mType == 0 && target->mOwner->mType == 2) ||
+                (config.mLvBonusType == 1 && attacker->mOwner->mType == 3 && target->mOwner->mType == 2)) {
+                int difference = attacker->mUnkE8.mUnk78 - target->fn_80133BD8(0);
+                damage *= Config::GetInstance()->fn_80187CC0(MAX(-5, MIN(5, difference)));
+            }
+        }
+
+        if ((flags & 8) == 8) {
+            if ((flags & 0x80000) == 0x80000) {
+                damage *= Config::instance_->mGuard.mMagicNormalGuard;
+            } else {
+                damage /= 4;
+                if (Config::instance_->mCurrentLevel == 3 && target->mOwner != 0 && target->mOwner->mType != 2) {
+                    damage /= 2;
+                }
+            }
+            if (target->fn_80134134(0x2D) != 0) {
+                damage = damage * (100 - MIN(target->fn_80134168(0x2D, -1), 100)) / 100.0f;
+            }
+        }
+        if (target->fn_80134134(0x45) != 0) {
+            // The value is not used.
+            int rate = target->fn_80134168(0x45, -1);
+            if ((flags & 8) != 8) {
+                rate = target->fn_80134168(0x45, 9);
+            }
+            damage = damage * (100 - MIN(target->fn_80134168(0x45, -1), 100)) / 100.0f;
+        }
+        if ((flags & 0x80) == 0x80) {
+            damage *= 2;
+        }
+        if ((flags & 0x10) == 0x10) {
+            damage = 1.1f * damage;
+        }
+        if ((flags & 0x80000000) == 0x80000000) {
+            if (attacker->mOwner != 0 && attacker->mOwner->mType == 0 && skill->mId == 307) {
+                damage *= config.mHeadShootDamage;
+            } else {
+                damage *= config.mHeadShootSubDamage;
+            }
+        }
+        if ((flags & 0x1000) == 0x1000) {
+            damage *= 2;
+        }
+        if ((flags & 0x400) == 0x400 || (flags & 1) == 1) {
+            damage *= Config::instance_->mGuard.mDiveDamageRatio;
+        }
+
+        if (fn_80040994(skill, attacker, target, flags)) {
+            float rate = -1.0f;
+            if (lbl_8087F610 != 0) {
+                rate = -0.1f;
+            }
+            damage *= rate;
+        } else {
+            if ((flags & 0x800000) == 0x800000 || (flags & 0x1000000) == 0x1000000 ||
+                (flags & 0x4000000) == 0x4000000 || (flags & 0x8000000) == 0x8000000) {
+                if ((flags & 4) == 4) {
+                    damage = 1.2f * damage;
+                } else {
+                    damage = 1.1f * damage;
+                }
+            }
+            if ((flags & 0x100000) != 0x100000) {
+                damage += CalcAttributeDamage(damage, skill->mUnk74, target, 1);
+                float values[7];
+                memset(values, 0, sizeof(values));
+                fn_80040434(values, attacker, flags);
+                damage += CalcAttributeDamage(damage, values, target, 1);
+                memset(values, 0, sizeof(values));
+                AddFlagAttributes(values, flags);
+                damage += CalcAttributeDamage(damage, values, target, 1);
+            }
+        }
+
+        if (attacker->fn_80133EE8(3) != 0) {
+            damage = damage * attacker->fn_80133F18(3, -1) / 10.0f;
+        }
+        if (attacker->fn_80133EE8(0x41) != 0) {
+            damage += attacker->fn_80133F18(0x41, -1);
+        }
+        if (attacker->fn_80133EE8(0x42) != 0 && (skill->mUnkAC & 0x2000000) == 0x2000000) {
+            int rate = attacker->fn_80133F18(0x42, -1);
+            damage = damage * (1.0f + rate / 100.0f);
+        }
+        if (attacker->fn_80133EE8(0x3B) != 0) {
+            damage = target->mUnkE8.mUnk84 * attacker->fn_80133F18(0x3B, -1) / 100.0f;
+        }
+        if (attacker->fn_80133EE8(0xB) != 0 && damage >= target->mHP) {
+            damage = (int)target->mHP + damage * 0 - 1;
+        }
+        damage += option->mUnk0C / 10;
+        result = damage * option->mUnk10;
+        if ((flags & 0x2000) == 0x2000) {
+            result = 0;
+        }
+        if ((flags & 0x8000) == 0x8000) {
+            result = 0;
+        }
+        if (attacker->fn_80133EE8(0xE) != 0) {
+            result = 0;
+        }
+        result = MIN(result, 99999);
+    }
+    if (lbl_8087F610 != 0) {
+        if (lbl_8087F610->mUnk50C != 0) {
+            result = 0;
+        } else if (target->mOwner != 0) {
+            const MP::PlayerInfo* player = lbl_8087F610->fn_804EB7C8(target->mOwner);
+            if (player != 0 && ((player->mUnkD4C & 0x400) || (player->mUnkD4C & 0x800))) {
+                result = 0;
+            }
+        }
+    }
+    return result;
+}
+
+// 0x80040434
+void fn_80040434(float* values, CharaStatus* attacker, unsigned int flags) {
+    if (attacker->fn_80133EE8(0x3F) != 0) {
+        for (unsigned int i = 0; i < attacker->mUnk304.size(); i++) {
+            const db::wp::SP& sp = attacker->mUnk304[i];
+            if (sp.mUnk00 == 0x3F) {
+                switch (sp.mUnk04) {
+                case 1:
+                    values[1] = MAX(values[1], 1.0f);
+                    break;
+                case 2:
+                    values[0] = MAX(values[0], 1.0f);
+                    break;
+                case 4:
+                    values[3] = MAX(values[3], 1.0f);
+                    break;
+                case 5:
+                    values[4] = MAX(values[4], 1.0f);
+                    break;
+                case 6:
+                    values[5] = MAX(values[5], 1.0f);
+                    break;
+                case 7:
+                    values[6] = MAX(values[6], 1.0f);
+                    break;
+                }
+            }
+        }
+    }
+}
+
+// 0x80040588
+float fn_80040588(const float* values, const CharaStatus* target, int damageOnly) {
+    float best = 0.0f;
+    int index = -1;
+    for (int i = 0; i < 7; i++) {
+        float value = values[i] * target->mUnkE8.mUnk54[i];
+        if (fabsf(value) < FLT_EPSILON) {
+            continue;
+        }
+        if (fabsf(best) < fabsf(value)) {
+            best = value;
+            index = i;
+        }
+    }
+    if (index < 0) {
+        return 0.0f;
+    }
+    if (damageOnly != 0 && best >= 0.0f) {
+        return 0.0f;
+    }
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0x11B) > 0) {
+        best *= 2.0f;
+    }
+    return best;
+}
+
+// 0x80040664
+int fn_80040664(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags) {
+    if ((flags & 0x100000) == 0x100000) {
+        return -1;
+    }
+    int index = -1;
+    if ((flags & 0x800000) == 0x800000) {
+        index = 0;
+        if (target->mUnkE8.mUnk54[0] < 0.0f) {
+            return 0;
+        }
+    }
+    if ((flags & 0x1000000) == 0x1000000) {
+        index = 1;
+        if (target->mUnkE8.mUnk54[1] < 0.0f) {
+            return 1;
+        }
+    }
+    if ((flags & 0x4000000) == 0x4000000) {
+        index = 4;
+        if (target->mUnkE8.mUnk54[4] < 0.0f) {
+            return 4;
+        }
+    }
+    if ((flags & 0x8000000) == 0x8000000) {
+        index = 3;
+        if (target->mUnkE8.mUnk54[3] < 0.0f) {
+            return 3;
+        }
+    }
+    float values[7];
+    memcpy(values, skill->mUnk74, sizeof(values));
+    fn_80040434(values, attacker, flags);
+    float best = 0.0f;
+    for (int i = 0; i < 7; i++) {
+        float value = values[i] * target->mUnkE8.mUnk54[i];
+        if (fabsf(value) < FLT_EPSILON) {
+            continue;
+        }
+        if (best > value) {
+            best = value;
+            index = i;
+        }
+    }
+    return index;
+}
+
+// 0x800407F4
+int fn_800407F4(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags) {
+    int index = -1;
+    if ((flags & 0x100000) == 0x100000) {
+        return -1;
+    }
+    if ((flags & 0x800000) == 0x800000 && target->mUnkE8.mUnk54[0] < 0.0f) {
+        index = 0;
+    }
+    if ((flags & 0x1000000) == 0x1000000 && target->mUnkE8.mUnk54[1] < 0.0f) {
+        index = 1;
+    }
+    if ((flags & 0x4000000) == 0x4000000 && target->mUnkE8.mUnk54[4] < 0.0f) {
+        index = 4;
+    }
+    if ((flags & 0x8000000) == 0x8000000 && target->mUnkE8.mUnk54[3] < 0.0f) {
+        index = 3;
+    }
+    if (index >= 0) {
+        return index;
+    }
+    float values[7];
+    memcpy(values, skill->mUnk74, sizeof(values));
+    fn_80040434(values, attacker, flags);
+    float best = 0.0f;
+    for (int i = 0; i < 7; i++) {
+        float value = values[i] * target->mUnkE8.mUnk54[i];
+        if (fabsf(value) < FLT_EPSILON) {
+            continue;
+        }
+        if (fabsf(best) < fabsf(value)) {
+            best = value;
+            index = i;
+        }
+    }
+    if (best >= 0.0f) {
+        return -1;
+    }
+    return index;
+}
+
+// 0x80040994
+bool fn_80040994(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags) {
+    bool absorbed = false;
+    bool other = false;
+    if ((flags & 0x800000) == 0x800000) {
+        bool absorb = target->mUnkE8.mUnk54[0] > 0.0f;
+        if (absorb) {
+            absorbed = true;
+        }
+        if (!absorb) {
+            other = true;
+        }
+    }
+    if ((flags & 0x1000000) == 0x1000000) {
+        bool absorb = target->mUnkE8.mUnk54[1] > 0.0f;
+        if (absorb) {
+            absorbed = true;
+        }
+        if (!absorb) {
+            other = true;
+        }
+    }
+    if ((flags & 0x4000000) == 0x4000000) {
+        bool absorb = target->mUnkE8.mUnk54[4] > 0.0f;
+        if (absorb) {
+            absorbed = true;
+        }
+        if (!absorb) {
+            other = true;
+        }
+    }
+    if ((flags & 0x8000000) == 0x8000000) {
+        bool absorb = target->mUnkE8.mUnk54[3] > 0.0f;
+        if (absorb) {
+            absorbed = true;
+        }
+        if (!absorb) {
+            other = true;
+        }
+    }
+    if (other) {
+        return false;
+    }
+    if (absorbed) {
+        return true;
+    }
+    float skillValues[7];
+    memcpy(skillValues, skill->mUnk74, sizeof(skillValues));
+    float values[7];
+    memcpy(values, skillValues, sizeof(values));
+    fn_80040434(values, attacker, flags);
+    return CalcAttributeDamage(10, values, target, 0) < 0;
+}
+
+// 0x80040B40
+int fn_80040B40(DamageResult* result, const db::Skill* skill, CharaStatus* attacker, CharaStatus* target,
+                unsigned int flags, const SkillOption* option) {
+    return fn_80040B44(result, skill, attacker, target, flags, option);
+}
+
+// 0x80040B44
+int fn_80040B44(DamageResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
+                unsigned int flags, const SkillOption* option) {
+    result->mKind = 0;
+    result->mAmount = 0;
+    result->mUnk08 = 0;
+    result->mUnk1C_80 = 0;
+    int down = target->GetUnk0C_20();
+
+    bool hit = rand() % 100 < skill->mUnk03;
+    if ((flags & 0x20) == 0x20) {
+        hit = false;
+    }
+    unsigned int condition = 0;
+    if (hit) {
+        condition = skill->mCondition.mUnk00;
+    }
+    if ((skill->mUnkAC & 0x80) == 0x80) {
+        // One of them at random.
+        unsigned int conditions[32];
+        unsigned int* next = conditions;
+        int num = 0;
+        unsigned int mask = skill->mCondition.mUnk00;
+        unsigned int bit;
+        for (int i = 0; i < 32; i++) {
+            bit = 1 << i;
+            if ((mask & bit) == bit) {
+                *next++ = bit;
+                num++;
+            }
+        }
+        condition = conditions[rand() % num];
+    }
+    if (target->mOwner != 0 && !target->fn_8012E534()) {
+        if (attacker->fn_80133EE8(0x10) != 0) {
+            condition |= 0x20;
+            if (BattleTask::GetInstance() != 0) {
+                BattleTask::GetInstance()->fn_80108F38(target->mOwner->fn_801781B0(), 0x20);
+            }
+        }
+        if (attacker->fn_80133EE8(0x11) != 0) {
+            condition |= 0x10000;
+        }
+        if (attacker->fn_80133EE8(0x12) != 0) {
+            condition |= 0x400000;
+        }
+        if (attacker->fn_80133EE8(0x13) != 0) {
+            condition |= 0x80;
+        }
+        if (attacker->fn_80133EE8(0x14) != 0) {
+            condition |= 1;
+        }
+        if (attacker->fn_80133EE8(0x15) != 0) {
+            condition |= 0x40;
+        }
+        if (attacker->fn_80133EE8(0x16) != 0) {
+            condition |= 0x10;
+        }
+        if (attacker->fn_80133EE8(0x17) != 0) {
+            condition |= 0x8000;
+        }
+        if (attacker->fn_80133EE8(0x19) != 0) {
+            condition |= 4;
+        }
+        if (attacker->fn_80133EE8(0x18) != 0 && (flags & 8) != 8 && (flags & 0x400) != 0x400 && (flags & 1) != 1 &&
+            (flags & 0x20) != 0x20) {
+            condition |= 0x4000;
+        }
+    }
+
+    if (skill->mType == 2) {
+        if (skill->mEffect.mUnk10 != 0 && (skill->mUnkAC & 0x20) == 0x20) {
+            target->mUnk224 = MIN(target->mUnk224 + skill->mEffect.mUnk10, target->mUnkE8.mUnk98);
+        }
+        int amount = skill->mEffect.mUnk08;
+        amount += rand() % (skill->mEffect.mUnk0C + 1) - skill->mEffect.mUnk0C / 2;
+        amount += (int)(attacker->mUnkE8.mUnk04 * skill->mEffect.mUnk18);
+        if (target->mOwner != 0 && !target->mOwner->mUnk12A7_04) {
+            target->fn_8012DF7C(-amount, condition, skill);
+        }
+        result->mAmount = -amount;
+        result->mUnk0C = 0;
+        result->mKind = 1;
+    } else if (skill->mType == 3) {
+        result->mAmount = 0;
+        result->mKind = 1;
+    } else if (skill->mType == 0 || skill->mType == 1) {
+        int level = 0;
+        if (skill->mEffect.mUnk10 != 0) {
+            level = MIN(skill->mEffect.mUnk10, target->mUnkE8.mUnk78 - 1);
+            target->fn_80133B30(target->mUnk1C - level);
+        }
+        int damage = fn_8003F538(skill, attacker, target, flags, option);
+        result->mUnk14 = fn_80040664(skill, attacker, target, flags);
+        result->mUnk18 = fn_800407F4(skill, attacker, target, flags);
+        // In the network game only the console that controls the target changes its HP.
+        unsigned int own = 1;
+        if (lbl_8087F628 != 0 && !lbl_8087F628->IsOffline() && lbl_8087F610 != 0) {
+            own = lbl_8087F610->mUnk99BC;
+            if (own == 0 && target->mOwner != 0) {
+                CharaTask* targetChara = target->mOwner;
+                CharaTask* attackerChara = attacker->mOwner;
+                lbl_8087F610->fn_804EB7C8(attackerChara);
+                const MP::PlayerInfo* player = lbl_8087F610->fn_804EB7C8(targetChara);
+                if (lbl_8087F610->GetMode() == MP::GAME_MODE_TEAM || lbl_8087F610->GetMode() == MP::GAME_MODE_PLAYER) {
+                    if (player != 0 && player->mValid == 1 &&
+                        (player->mUnk0D0_40000000 == 1 || lbl_8087F610->fn_804EB4B0(player))) {
+                        own = 1;
+                    }
+                } else {
+                    lbl_8087F610->fn_804EB818(attackerChara);
+                    const MP::ListEntry* entry = lbl_8087F610->fn_804EB818(targetChara);
+                    if (attackerChara != 0) {
+                        if ((player != 0 && player->mValid == 1 &&
+                             (player->mUnk0D0_40000000 == 1 || lbl_8087F610->fn_804EB4B0(player))) ||
+                            (entry != 0 && entry->mValid == 1)) {
+                            own = 1;
+                        }
+                    } else {
+                        if ((player != 0 && player->mValid == 1 &&
+                             (player->mUnk0D0_40000000 == 1 || lbl_8087F610->fn_804EB4B0(player))) ||
+                            (entry != 0 && entry->mValid == 1)) {
+                            own = 1;
+                        }
+                    }
+                }
+            }
+        }
+        if (own == 1) {
+            target->fn_8012DF7C(damage, condition, skill);
+        }
+        result->mAmount = damage;
+        result->mUnk0C = -level;
+
+        float values[7];
+        memcpy(values, skill->mUnk74, sizeof(values));
+        fn_80040434(values, attacker, flags);
+        AddFlagAttributes(values, flags);
+        int effect = CalcAttributeDamage(4, values, target, 0);
+        if ((flags & 0x100000) == 0x100000) {
+            effect = 0;
+        }
+        if (effect <= -2) {
+            result->mKind = 5;
+            if (GameTask::instance_ != 0) {
+                GameTask::instance_->fn_803750E4(0x15B);
+            }
+        } else if (effect <= -1) {
+            result->mKind = 4;
+        } else if (effect >= 1) {
+            result->mKind = 1;
+            if (attacker->mOwner != 0 && attacker->mOwner->mType == 0 && GameTask::instance_ != 0) {
+                GameTask::instance_->fn_803750E4(0x15A);
+            }
+        } else {
+            result->mKind = 1;
+        }
+        unsigned int resistance = target->mUnk18 | target->mUnk240;
+        if ((condition & 0x80000) == 0x80000 && !(resistance & 0x80000)) {
+            result->mUnk1C_40 = 1;
+        }
+    } else if (fn_8021A9CC(skill)) {
+        result->mAmount = 0;
+        result->mKind = 1;
+    }
+    if (!down && target->fn_8013A16C(0x20)) {
+        result->mUnk1C_80 = 1;
+    }
+    return result->mKind;
+}
+
+// 0x800413EC
+int fn_800413EC(int kind, const CharaTask* attacker, const CharaTask* target) {
+    int result = 0;
+    unsigned int type = attacker->mParam->mUnk11C;
+    float levelRate = 0.1f * (attacker->mStatus.mUnkE8.mUnk78 - target->mStatus.fn_80133BD8(0));
+    float rate = MIN(0.5f, MAX(0.0f, levelRate));
+    if (kind == 0 && (attacker->mStatus.mUnk14 & 0x2000) == 0x2000) {
+        rate += BattleTask::instance_->fn_8010CA2C();
+    }
+    if (kind == 1 && Config::instance_->mPlayer.mCounterBonus == 0) {
+        rate = 0.0f;
+    }
+    if (kind == 1) {
+        if (attacker->mUnkF58 < 12 && Config::instance_->mUnk48C.mUnk4C < 12) {
+            rate = 1.0f;
+        }
+        if (attacker->fn_801789D8(0x1789, 0)) {
+            rate = 1.0f;
+        }
+        if (attacker->mStatus.fn_80134134(0xC) != 0) {
+            const db::wp::BuffSP* buff = attacker->mStatus.fn_80134134(0xC);
+            if (buff->mUnk00->mUnk10 > rand() % 100) {
+                rate = 1.0f;
+            }
+        }
+    }
+    int front = 0;
+    if (kind == 0 && type <= 1) {
+        atn::Vector3 direction = target->GetPosition() - attacker->GetPosition();
+        direction.y = 0.0f;
+        direction.fn_800F7FF0();
+        atn::Vector3 start = target->GetPosition();
+        start.y += 10.0f;
+        atn::ColliList* list = lbl_8087EE98;
+        if (list->fn_8004ED34(0, start, start + direction * (target->GetUnk5B0() + 8.0f),
+                              target->fn_80179D44() | 0x80000000, 0, 0)) {
+            front = attacker->fn_80156120(target);
+            rate += target->mUnk12A5_40 == 1 || lbl_8087F610 != 0 ? 0.05f : 0.3f;
+        }
+    }
+    if (rand() % 1001 / 1000.0f < rate) {
+        switch (kind) {
+        case 0:
+            if (type <= 1) {
+                if (front) {
+                    result = 4;
+                } else if (attacker->fn_80156120(target)) {
+                    if (target->fn_8016ADF4(attacker) && rand() % 3 == 0 && lbl_8087F610 == 0) {
+                        result = 5;
+                    } else {
+                        result = 2;
+                    }
+                } else {
+                    result = 1;
+                }
+            } else {
+                result = 1;
+            }
+            break;
+        case 1:
+            if (type <= 2) {
+                result = 3;
+            }
+            break;
+        case 2:
+        case 3:
+            result = 1;
+            break;
+        }
+    }
+    return result;
+}
+
+// 0x800417E8
+int fn_800417E8(int kind, const CharaTask* attacker, const CharaTask* target) {
+    int bonus = attacker->GetOverrideAttackBonus(kind, target);
+    if (bonus >= 0) {
+        return bonus;
+    }
+    int result = 0;
+    float rate = 0.0f;
+    unsigned int type = attacker->mParam->mUnk11C;
+    if (kind == 0) {
+        if (attacker->mParam->mUnk80 > 0) {
+            rate = MIN(attacker->mParam->mUnk80, 2) * 0.3f;
+        }
+        if (attacker->mType == 3 && (attacker->mStatus.mUnk14 & 0x2000) == 0x2000) {
+            rate += BattleTask::instance_->fn_8010CA2C();
+        }
+    }
+    if (kind == 1) {
+        if (BattleTask::instance_ != 0 && BattleTask::instance_->fn_8010CD3C(3, attacker, target)) {
+            BattleTask::instance_->fn_801092C8(14, attacker, 3, 0);
+            rate = 1.0f;
+        }
+        if (attacker->mStatus.fn_80134134(0xC) != 0) {
+            const db::wp::BuffSP* buff = attacker->mStatus.fn_80134134(0xC);
+            if (rand() % 100 < buff->mUnk00->mUnk10) {
+                rate = 1.0f;
+            }
+        }
+        if (attacker->fn_801789D8(0x1789, 0)) {
+            rate = 1.0f;
+        }
+    }
+    if (rand() % 1001 / 1000.0f < rate) {
+        switch (kind) {
+        case 0:
+            if (type <= 1) {
+                result = 2;
+            }
+            break;
+        case 1:
+            if (type <= 2) {
+                result = 3;
+            }
+            break;
+        }
+    }
+    return result;
+}
+
+// 0x80041A28
+int fn_80041A28(int kind, const CharaTask* attacker, const CharaTask* target) {
+    if (target == 0) {
+        return 0;
+    }
+    if (attacker->mType == 0) {
+        return fn_800413EC(kind, attacker, target);
+    } else {
+        return fn_800417E8(kind, attacker, target);
+    }
+}

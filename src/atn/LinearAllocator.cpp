@@ -2,7 +2,7 @@
 
 namespace atn {
 
-unsigned char* LinearAllocator::Alloc(unsigned long size, unsigned long align) {
+unsigned char* LinearAllocator::Alloc(unsigned long size, unsigned long align, MemoryTag tag, const char* name) {
     unsigned long remainder = mOffset % align;
     if (remainder != 0) {
         remainder = align - remainder;
@@ -16,16 +16,16 @@ unsigned char* LinearAllocator::Alloc(unsigned long size, unsigned long align) {
     return result;
 }
 
-void LinearAllocator::Reset() {}
+void LinearAllocator::Free(unsigned char* block) {}
 
 unsigned char* LinearAllocator::GetEnd() const {
     return mBase + mCapacity;
 }
 
-unsigned char* LinearAllocator::GetBase() const {
+unsigned char* LinearAllocator::GetBegin() const {
     return mBase;
 }
 
-void LinearAllocator::Release() {}
+void LinearAllocator::GetInfo() {}
 
 }  // namespace atn

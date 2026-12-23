@@ -1159,7 +1159,7 @@ void ModelBase::fn_80092A4C() {
         for (mUnk008.mLodNo = mLodNum - 1; mUnk008.mLodNo != 0; mUnk008.mLodNo--) {
             float lodDistance = mLod[mUnk008.mLodNo].mUnk0C;
             if (fabsf(lodDistance) < FLT_EPSILON) {
-                lodDistance = RenderConfig::instance_->mUnk208[mUnk008.mLodNo];
+                lodDistance = RenderConfig::instance_->mLodDistance[mUnk008.mLodNo - 1];
             }
             if (lodDistance <= distance * scale) {
                 break;

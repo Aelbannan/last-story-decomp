@@ -478,7 +478,7 @@ void GraphicsDevice::SetDefaultState() {
     const GXColor material1 = {255, 255, 255, 255};
     GXSetChanMatColor(GX_COLOR1A1, material1);
     GXInvalidateTexAll();
-    switch (RenderConfig::GetInstance()->mUnk3A8) {
+    switch (RenderConfig::GetInstance()->mCacheMode) {
     default:
         SetTextureCache(0);
         break;
@@ -940,7 +940,7 @@ static void fn_80073194(TevState& state, int flags, Unk800C16C0* light) {
         GXSetTevColorOp(stage, GX_TEV_SUB, GX_TB_ADDHALF, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         break;
     }
-    if (RenderConfig::GetInstance()->mUnk14C != 0) {
+    if (RenderConfig::GetInstance()->mDebugCoverage != 0) {
         GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
         GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     }
@@ -960,7 +960,7 @@ static void fn_80073A6C(TevState& state, int flags) {
     GXTevStageID stage2 = (GXTevStageID)state.AddStage();
     GXTevKColorSel konstSel = (GXTevKColorSel)(GX_TEV_KCSEL_K0 + konst);
     GXTevStageID stage3 = (GXTevStageID)-1;
-    if (RenderConfig::GetInstance()->mUnk12C == 0) {
+    if (RenderConfig::GetInstance()->mShadowDebug == 0) {
         stage3 = (GXTevStageID)state.AddStage();
     }
     GXTexMapID rampMap = (GXTexMapID)state.AddTexMap();
@@ -980,7 +980,7 @@ static void fn_80073A6C(TevState& state, int flags) {
         shadowColor = scene->mShadow.mColor.ToGXColor();
         mode = scene->mShadow.mUnk04;
     }
-    if (RenderConfig::GetInstance()->mUnk12C != 0) {
+    if (RenderConfig::GetInstance()->mShadowDebug != 0) {
         const GXColor red = {255, 0, 0, 255};
         shadowColor = red;
     }
@@ -1010,7 +1010,7 @@ static void fn_80073A6C(TevState& state, int flags) {
     GXSetTevAlphaIn(stage1, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
     GXSetTevAlphaOp(stage1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
 
-    if (RenderConfig::GetInstance()->mUnk12C != 0) {
+    if (RenderConfig::GetInstance()->mShadowDebug != 0) {
         GXSetTevKColorSel(stage2, konstSel);
         GXSetTevOrder(stage2, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
         GXSetTevColorIn(stage2, GX_CC_CPREV, GX_CC_KONST, GX_CC_C1, GX_CC_ZERO);
@@ -1083,7 +1083,7 @@ static void fn_800742C8(TevState& state, int flags) {
         shadowColor = scene->mShadow.mColor.ToGXColor();
         mode = scene->mShadow.mUnk04;
     }
-    if (RenderConfig::GetInstance()->mUnk12C != 0) {
+    if (RenderConfig::GetInstance()->mShadowDebug != 0) {
         const GXColor red = {255, 0, 0, 255};
         shadowColor = red;
     }
@@ -1226,7 +1226,7 @@ static void fn_80074B24(TevState& state, const ModelBase::Unk208* projection, in
 
 void GraphicsDevice::fn_80074EC8(const MaterialChunk* material, int flags, Unk800C16C0* light0, Unk800C16C0* light1,
                                  const ModelBase::Unk208* projection) {
-    if (RenderConfig::GetInstance()->mUnk204 != 0 && mMaterial != 0 && mMaterial == material &&
+    if (RenderConfig::GetInstance()->mDeltaShader != 0 && mMaterial != 0 && mMaterial == material &&
         mMaterialFlags == flags && ((flags & 8) == 0 || sLight1 == light1) && ((flags & 4) == 0 || sLight0 == light0) &&
         (projection == 0 || (flags & 0x20) == 0 || mProjection == projection)) {
         return;
@@ -1385,7 +1385,7 @@ void GraphicsDevice::fn_80074EC8(const MaterialChunk* material, int flags, Unk80
             }
         } else if (flags & 0x10) {
             int effect = TEV_EFFECT_RAMP_SHADOW;
-            if (RenderConfig::GetInstance()->mUnk18C != 0) {
+            if (RenderConfig::GetInstance()->mSimpleProject != 0) {
                 effect = TEV_EFFECT_SIMPLE_SHADOW;
             }
             if (state.CanAdd(effect)) {

@@ -243,6 +243,15 @@ _RECORD_VOID_POINTERS = {
     "src/atn/WiiPad.cpp": re.compile(
         r"^static (?:void\* AllocCallback\(u32 size\)|BOOL FreeCallback\(void\* block\)) \{"
     ),
+    # Functions whose types other code fixes: the SDK's MEMAllocatorFuncs gives those of the three allocator callbacks,
+    # alloc.c of the MSL calls __sys_alloc and __sys_free, and operator delete hands its void* on to Free (0x80083AD4).
+    "src/atn/MemoryManager.cpp": re.compile(
+        r"^(?:static void\* AllocMem[12]\(MEMAllocator\* allocator, u32 size\)"
+        r"|static void FreeBlock\(MEMAllocator\* allocator, void\* block\)"
+        r"|extern \"C\" void\* __sys_alloc\(unsigned long size\)"
+        r"|extern \"C\" void __sys_free\(void\* block\)"
+        r"|void MemoryManager::Free\(void\* memory\)) \{"
+    ),
     # Buffer of a request to load or save. The same member takes a net::UserData (0x804F7ECC, 0x804F7EF4) and a
     # GameSaveWriteBuffer (0x80502730), which have no common class; it only goes to memcpy or Start, together with a size.
     "include/MP/SaveLoad.h": re.compile(

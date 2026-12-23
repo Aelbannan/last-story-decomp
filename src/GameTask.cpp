@@ -156,7 +156,6 @@ int fn_800EBE84(PlayerTask* player);
 void fn_800EFA18(int mapType, int mapId);
 void fn_800F13B0(BattleResult* result);
 OSCalendarTime fn_8004B20C();
-void fn_8006D0C8(atn::Font* font, int town);
 void fn_800AFEBC(atn::PostFxManager::Unk118* a, int b);
 void fn_800EF588(int mapType, int mapId);
 BattleResult* fn_800EFF68(atn::Task* parent);
@@ -202,7 +201,6 @@ void fn_803EE560(GimmickManager* manager);
 void fn_8059C330(SkillEffectManager* manager, int a);
 void fn_8059D17C(SkillEffectManager* manager);
 void fn_8059D26C(SkillEffectManager* manager, int a);
-int fn_8006D3F8(atn::Font* font);
 void fn_800A5B30(atn::Pad* pad, int frame);
 void fn_800F1378(BattleResult* result);
 void fn_801546F4(PlayerTask* player, int no, atn::Vector3 position, float length);
@@ -764,7 +762,7 @@ bool GameTask::Query() {
             if (fn_8036562C(mOption.mMapType, mOption.mMapId, mOption.mMapSubId, mSceneNo)) {
                 fn_80547984(NpcManager::instance_);
             }
-            fn_8006D0C8(atn::Font::instance_, mOption.mMapType == 1);
+            atn::Font::instance_->fn_8006D0C8(mOption.mMapType == 1);
             if (EnvSeManager::instance_ != 0) {
                 fn_8036097C(EnvSeManager::instance_, mOption.mMapType, mOption.mMapId, mOption.mMapSubId,
                             mOption.mPointId, mOption.mSaveData);
@@ -807,7 +805,7 @@ bool GameTask::Query() {
         if (GameUI::instance_->fn_803D1574()) {
             ready = false;
         }
-        if (fn_8006D3F8(atn::Font::instance_)) {
+        if (atn::Font::instance_->fn_8006D3F8()) {
             ready = false;
         }
         if (ready) {
@@ -1114,7 +1112,7 @@ void GameTask::LoopExecute() {
             PlayerManager::instance_->GetHead()->fn_800EBA5C();
             fn_80218268(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId);
             if (mNextSceneInfo.mMapType != mNextSceneInfo.mUnk18) {
-                fn_8006D0C8(atn::Font::instance_, mNextSceneInfo.mMapType == 1);
+                atn::Font::instance_->fn_8006D0C8(mNextSceneInfo.mMapType == 1);
             }
             fn_8023A5A8(atn::EffectManager::instance_, 1);
             atn::EffectManager::instance_->SetTaskPause(1);
@@ -3197,7 +3195,7 @@ bool GameTask::fn_8036FD4C() {
     if (!lbl_8087F040->IsChildTaskAllQueried()) {
         loading = true;
     }
-    if (fn_8006D3F8(atn::Font::instance_) != 0) {
+    if (atn::Font::instance_->fn_8006D3F8() != 0) {
         loading = true;
     }
     if (mFadeCapture->mTime < mFadeCapture->mStart + mFadeCapture->mDuration) {

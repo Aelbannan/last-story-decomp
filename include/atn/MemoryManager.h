@@ -4,23 +4,30 @@
 
 #include "MemoryTag.h"
 #include "atn/DLAllocator.h"
+#include "atn/SmallAllocator.h"
+
+#include <revolution/MEM.h>
+#include <revolution/OS.h>
 
 namespace atn {
 
-// Heap owner behind operator new and delete. Only the members used so far are listed.
+// Heap owner behind operator new and delete, sizeof 0x1CC.
 class MemoryManager {
 public:
+    MemoryManager();                   // 0x80082970
     static MemoryManager* Instance();  // 0x800827E0
-    void Free(void* block);            // 0x80083AD4
-    // The return type of the two allocators is not known, void* is likely.
-    // 0x800839EC. The file, function and line are empty in the game; the last argument is not known.
-    unsigned char* AllocFromMem2(unsigned long size, unsigned long align, MemoryTag tag, const char* file, const char* func,
-                                 int line, int arg6);
-    // 0x800838AC: calls 0x800832AC with the alignment of +0x04.
-    unsigned char* fn_800838AC(unsigned long size, MemoryTag tag, const char* file, const char* func, int line);
+    void Init();                       // 0x80082CAC: divides the memory; the name is descriptive
+
+    // The return type of the allocators is not known, void* is likely.
+    unsigned char* fn_800832AC(unsigned long size, unsigned long align, MemoryTag tag);  // 0x800832AC
+    unsigned char* fn_800838AC(unsigned long size, MemoryTag tag, const char* file, const char* func, int line);  // 0x800838AC: with the alignment +0x04
     // Allocates from the normal heap and then from the spare one (+0x168). The name is unknown.
     unsigned char* fn_800838B8(unsigned long size, unsigned long align, MemoryTag tag, const char* file,
                                const char* func, int line);
+    // 0x800839EC. The file, function and line are empty in the game; the last argument is not known.
+    unsigned char* AllocFromMem2(unsigned long size, unsigned long align, MemoryTag tag, const char* file, const char* func,
+                                 int line, int arg6);
+    void Free(void* block);            // 0x80083AD4
 
     // Inlined in 0x8036BC40, the names are descriptive.
     unsigned int GetMem1Size() { return mUnk138.GetEnd() - mUnk138.GetBegin() + 4; }
@@ -39,12 +46,22 @@ public:
         mUnk04 = 0x20;
     }
 
-    int mUnk00;  // +0x00
+    OSMutex* GetMutex() { return mUseMutex != 0 ? &mMutex : 0; }  // inlined in 0x800832AC, the name is descriptive
+
+    int mUnk00;  // +0x00: 0 normal heaps first, 1 MEM2 first
     int mUnk04;  // +0x04, 0x20 if nothing else is set
-    unsigned char mUnk08[0x130];   // +0x008, unknown
-    DLAllocator mUnk138;           // +0x138, "MEM1" together with +0x150 (0x8036BC40)
-    DLAllocator mUnk150;           // +0x150, "MEM2"
-    DLAllocator mUnk168;           // +0x168, "MEMDBG", the spare heap
+    MEMAllocator mMem1Allocator;     // +0x008: for the SDK, allocates from MEM1. The names are descriptive.
+    MEMAllocator mUnk18;             // +0x018: the same again
+    MEMAllocator mMem2Allocator;     // +0x028: allocates from MEM2
+    SmallAllocator<8> mUnk38;        // +0x038, "SMA1", in MEM1
+    SmallAllocator<6> mUnkC8;        // +0x0C8, "SMA2", in MEM2
+    DLAllocator mUnk138;             // +0x138, "MEM1"
+    DLAllocator mUnk150;             // +0x150, "MEM2"
+    DLAllocator mUnk168;             // +0x168, "Overflow", the spare heap ("MEMDBG" in 0x8036BC40)
+    DLAllocator mUnk180;             // +0x180, "Windows"
+    DLAllocator mUnk198;             // +0x198, "MatrixBuffers"
+    int mUseMutex;                   // +0x1B0
+    OSMutex mMutex;                  // +0x1B4
 };
 
 // Sets the two values for the time it exists. Used in 0x800BD9C0; the name is descriptive.

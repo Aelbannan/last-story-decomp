@@ -498,14 +498,14 @@ void Em302Kraken::LoopExecute() {
             mUnk16A0 += mFootChara[i]->fn_802E2360();
         }
         mUnk16A0 = MIN(mUnk16A0, 1.0f);
-        atn::RenderConfig::Rain effect = atn::RenderConfig::instance_->mUnk2AC;
+        atn::RenderConfig::Rain effect = atn::RenderConfig::instance_->mRain;
         effect.mUnk00 = 1;
         effect.mUnk08 = 5.0f;
         effect.mUnk0C = mUnk16A0;
         if (player->mUnk570 > 1.0f) {
             effect.mUnk0C += 0.1f;
         }
-        atn::RenderConfig::instance_->mUnk2AC = effect;
+        atn::RenderConfig::instance_->mRain = effect;
     }
 }
 
@@ -1068,10 +1068,10 @@ void Em302Kraken::fn_802DC618() {
     if (GameTask::instance_ != 0 && GameTask::instance_->fn_80375184() && mType == 2) {
         BattleTask::instance_->fn_801092C8(6, this, 0, 0);
     }
-    atn::RenderConfig::Rain effect = atn::RenderConfig::instance_->mUnk2AC;
+    atn::RenderConfig::Rain effect = atn::RenderConfig::instance_->mRain;
     effect.mUnk00 = 0;
     effect.mUnk0C = mUnk16A0;
-    atn::RenderConfig::instance_->mUnk2AC = effect;
+    atn::RenderConfig::instance_->mRain = effect;
     atn::SE::Play("SE_EM302_020", 1.0f, 0, -1);
     fn_800EB7A0();
 }

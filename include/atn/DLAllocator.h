@@ -1,26 +1,29 @@
 #ifndef ATN_DLALLOCATOR_H
 #define ATN_DLALLOCATOR_H
 
+#include "atn/IAllocator.h"
+
 namespace atn {
 
 struct DLHeap;
 
-class DLAllocator {
+// Heap of dlmalloc (mspace) in a block of memory, sizeof 0x18.
+class DLAllocator : public IAllocator {
 public:
     DLAllocator();  // 0x80084E50
     virtual ~DLAllocator();
-    virtual char* Alloc(int size, int align);
-    virtual DLHeap* GetFreeSize();
-    virtual char* GetEnd();
-    virtual char* GetBegin();
+    virtual unsigned char* Alloc(unsigned long size, unsigned long align, MemoryTag tag, const char* name);
+    virtual void Free(unsigned char* block);
+    virtual unsigned char* GetEnd() const;
+    virtual unsigned char* GetBegin() const;
     virtual void GetInfo();
 
-    void Init(char* begin, unsigned int size);
+    void Init(unsigned char* begin, unsigned int size, const char* name);
     unsigned int GetField10();  // used bytes
     unsigned int GetSize();
 
 private:
-    char* mBegin;
+    unsigned char* mBegin;
     unsigned int mSize;
     int mField0C;
     int mField10;

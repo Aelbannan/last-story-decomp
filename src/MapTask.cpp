@@ -811,13 +811,13 @@ void MapTask::fn_804A0F80() {
                 area->mScene.mUnk1E4.mUnk0C = atn::Lerp(from->mScene.mUnk1E4.mUnk0C, to->mScene.mUnk1E4.mUnk0C, mAreaBlend);
                 area->mScene.mUnk1E4.mUnk08 = atn::Lerp(from->mScene.mUnk1E4.mUnk08, to->mScene.mUnk1E4.mUnk08, mAreaBlend);
 
-                area->mScene.mUnk1F8.mUnk00 = to->mScene.mUnk1F8.mUnk00 || from->mScene.mUnk1F8.mUnk00;
-                area->mScene.mUnk1F8.mUnk08 = atn::Lerp(from->mScene.mUnk1F8.mUnk08, to->mScene.mUnk1F8.mUnk08, mAreaBlend);
-                area->mScene.mUnk1F8.mUnk0C = atn::Lerp(from->mScene.mUnk1F8.mUnk0C, to->mScene.mUnk1F8.mUnk0C, mAreaBlend);
-                area->mScene.mUnk1F8.mUnk14 = atn::Lerp(from->mScene.mUnk1F8.mUnk14, to->mScene.mUnk1F8.mUnk14, mAreaBlend);
-                area->mScene.mUnk1F8.mUnk1C = atn::Lerp(from->mScene.mUnk1F8.mUnk1C, to->mScene.mUnk1F8.mUnk1C, mAreaBlend);
-                area->mScene.mUnk1F8.mUnk24 = atn::Lerp(from->mScene.mUnk1F8.mUnk24, to->mScene.mUnk1F8.mUnk24, mAreaBlend);
-                area->mScene.mUnk1F8.mUnk2C = atn::Lerp(from->mScene.mUnk1F8.mUnk2C, to->mScene.mUnk1F8.mUnk2C, mAreaBlend);
+                area->mScene.mUnk1F8.mEnabled = to->mScene.mUnk1F8.mEnabled || from->mScene.mUnk1F8.mEnabled;
+                area->mScene.mUnk1F8.mWarp = atn::Lerp(from->mScene.mUnk1F8.mWarp, to->mScene.mUnk1F8.mWarp, mAreaBlend);
+                area->mScene.mUnk1F8.mScroll = atn::Lerp(from->mScene.mUnk1F8.mScroll, to->mScene.mUnk1F8.mScroll, mAreaBlend);
+                area->mScene.mUnk1F8.mScale = atn::Lerp(from->mScene.mUnk1F8.mScale, to->mScene.mUnk1F8.mScale, mAreaBlend);
+                area->mScene.mUnk1F8.mPosition = atn::Lerp(from->mScene.mUnk1F8.mPosition, to->mScene.mUnk1F8.mPosition, mAreaBlend);
+                area->mScene.mUnk1F8.mSize = atn::Lerp(from->mScene.mUnk1F8.mSize, to->mScene.mUnk1F8.mSize, mAreaBlend);
+                area->mScene.mUnk1F8.mFade = atn::Lerp(from->mScene.mUnk1F8.mFade, to->mScene.mUnk1F8.mFade, mAreaBlend);
 
                 for (unsigned int j = 0; j < area->mModelColors.size(); j++) {
                     area->mModelColors[j].mColor =

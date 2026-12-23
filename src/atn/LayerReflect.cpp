@@ -45,7 +45,7 @@ void LayerReflect::vfunc6() {
     GXPixModeSync();
     Layer3D::vfunc6();
     GraphicsDevice::instance_->fn_80075DEC();
-    if (RenderConfig::instance_->mUnk308 != 0) {
+    if (RenderConfig::instance_->mViewReflection != 0) {
         DrawHelper::instance_->DrawD2(
             32.0f, (float)(GraphicsDevice::instance_->mHeight - GraphicsDevice::instance_->mHeight / 4) - 16.0f, 0.0f,
             GraphicsDevice::instance_->mWidth / 4.0f, GraphicsDevice::instance_->mHeight / 4.0f, 0xFFFFFFFF, &mTexture,

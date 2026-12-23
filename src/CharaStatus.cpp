@@ -546,7 +546,7 @@ void CharaStatus::fn_8012DD70() {
 }
 
 // 0x8012DF7C
-void CharaStatus::fn_8012DF7C(int a, unsigned int b, const db::Skill* skill) {
+void CharaStatus::fn_8012DF7C(int a, unsigned int b, const db::SkillBase* skill) {
     int recover = 0;
     int flag8 = 0;
     int flag9 = 0;

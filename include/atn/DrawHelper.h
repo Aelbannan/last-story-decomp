@@ -8,6 +8,7 @@
 #include "atn/Vector2.h"
 #include "atn/Vector3.h"
 #include "atn/Vector4.h"
+#include "std/basic_string.h"
 
 namespace atn {
 
@@ -19,7 +20,7 @@ public:
     virtual ~DrawHelper();                                // 0x8005DE30
 
     static void fn_8005DD60();                          // 0x8005DD60: creates the instance
-    void fn_8005DED8(int size, const char* fontName);   // 0x8005DED8: size of the memory for the commands of a frame
+    void fn_8005DED8(int size, const std::string& fontName);   // 0x8005DED8: size of the memory for the commands of a frame
 
     class DrawCommand;
     class ComDrawColliObject;

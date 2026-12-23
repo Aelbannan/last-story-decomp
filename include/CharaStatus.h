@@ -270,7 +270,7 @@ public:
     }
     float fn_8012DB04() const;       // speed of the motions, 1.0f is normal
     void fn_8012DD70();              // the HP are used up
-    void fn_8012DF7C(int a, unsigned int b, const db::Skill* skill);
+    void fn_8012DF7C(int a, unsigned int b, const db::SkillBase* skill);
     void fn_8012E244(const db::SkillBase* skill);
     bool fn_8012E534() const;        // condition 0x1000
     void fn_8012E540();              // one frame: HP and MP, timers of the conditions and the buffs

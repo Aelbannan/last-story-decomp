@@ -113,7 +113,7 @@ void LayerOcclusionCPU::vfunc6() {
     }
     GraphicsDevice::instance_->fn_80075DEC();
 
-    if (RenderConfig::instance_->mUnk1DC != 0) {
+    if (RenderConfig::instance_->mOcclusionDebug != 0) {
         static bool isCreated = false;
         static unsigned char* pixels;
         static GXTexObj texture;
@@ -263,7 +263,7 @@ void LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, in
 
         RenderManager* manager = RenderManager::instance_;
         if (GetFacing(vertex0, vertex1, vertex2, manager->mCamera.GetPosition()) < 0.0f) {
-            if (RenderConfig::instance_->mUnk1E0 != 0) {
+            if (RenderConfig::instance_->mOcclusionDebugModel != 0) {
                 DrawTriangle(vertex0, vertex1, vertex2, Color(0.0f, 1.0f, 0.0f, 1.0f));
             }
             continue;
@@ -272,7 +272,7 @@ void LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, in
         points[0][0] = vertex0;
         points[0][1] = vertex1;
         points[0][2] = vertex2;
-        if (RenderConfig::instance_->mUnk1E0 != 0) {
+        if (RenderConfig::instance_->mOcclusionDebugModel != 0) {
             DrawTriangle(vertex0, vertex1, vertex2, Color(1.0f, 1.0f, 1.0f, 1.0f));
         }
 
@@ -459,7 +459,7 @@ int LayerOcclusionCPU::fn_800B5994(const AABB& box) const {
     AABB view = box.fn_8008F5F8(RenderManager::instance_->mCamera.mViewMtx);
     if (view.mMin.z < -RenderManager::instance_->mCamera.GetFarClip() ||
         view.mMax.z > -RenderManager::instance_->mCamera.GetNearClip()) {
-        if (RenderConfig::instance_->mUnk1DC != 0) {
+        if (RenderConfig::instance_->mOcclusionDebug != 0) {
             box.fn_8006FE08(0xFFFFFFFF);
         }
         return 0;
@@ -475,9 +475,9 @@ int LayerOcclusionCPU::fn_800B5994(const AABB& box) const {
     float width = screen.mMax.x - screen.mMin.x;
     float height = screen.mMax.y - screen.mMin.y;
     float area = width * height;
-    if (width < RenderConfig::instance_->mUnk1F4 && height < RenderConfig::instance_->mUnk1F4 &&
-        area < RenderConfig::instance_->mUnk1F4) {
-        if (RenderConfig::instance_->mUnk1DC != 0) {
+    if (width < RenderConfig::instance_->mOcclusionModelArea && height < RenderConfig::instance_->mOcclusionModelArea &&
+        area < RenderConfig::instance_->mOcclusionModelArea) {
+        if (RenderConfig::instance_->mOcclusionDebug != 0) {
             DrawHelper::instance_->fn_800610A4(screen.mMin.x, screen.mMin.y, 0.0f, width, height, 0xFFFFFF00);
         }
         return 1;
@@ -490,24 +490,24 @@ int LayerOcclusionCPU::fn_800B5994(const AABB& box) const {
     int x1 = Clamp((int)ceilf(screen.mMax.x * scaleX), 0, 31);
     int y1 = Clamp((int)ceilf(screen.mMax.y * scaleY), 0, 31);
     if (x1 - x0 >= 31 || y1 - y0 >= 31) {
-        if (RenderConfig::instance_->mUnk1E4 != 0) {
+        if (RenderConfig::instance_->mOcclusionDebug3D != 0) {
             box.fn_8006FE08(0xFF0000FF);
         }
         return 0;
     }
     if (fn_800B64DC(x0, y0, x1, y1, 4, screen.mMin.z)) {
-        if (RenderConfig::instance_->mUnk1DC != 0) {
+        if (RenderConfig::instance_->mOcclusionDebug != 0) {
             DrawHelper::instance_->fn_800610A4(screen.mMin.x, screen.mMin.y, 0.0f, width, height, 0xFFFF0000);
         }
-        if (RenderConfig::instance_->mUnk1E4 != 0) {
+        if (RenderConfig::instance_->mOcclusionDebug3D != 0) {
             box.fn_8006FE08(0xFF00FFFF);
         }
         return 1;
     }
-    if (RenderConfig::instance_->mUnk1DC != 0) {
+    if (RenderConfig::instance_->mOcclusionDebug != 0) {
         DrawHelper::instance_->fn_800610A4(screen.mMin.x, screen.mMin.y, 0.0f, width, height, 0xFF7F7F7F);
     }
-    if (RenderConfig::instance_->mUnk1E4 != 0) {
+    if (RenderConfig::instance_->mOcclusionDebug3D != 0) {
         box.fn_8006FE08(0xFF00FF00);
     }
     return 0;
@@ -536,7 +536,7 @@ int LayerOcclusionCPU::fn_800B64DC(int x0, int y0, int x1, int y1, int level, fl
     int right = x1 >> level;
     int bottom = y1 >> level;
     int width = 32 >> level;
-    float bias = RenderConfig::instance_->mUnk1D8;
+    float bias = RenderConfig::instance_->mOcclusionZBias;
     for (int y = y0 >> level; y <= bottom; y++) {
         for (int x = left; x <= right; x++) {
             float occluder = map[y * width + x];
@@ -553,7 +553,7 @@ int LayerOcclusionCPU::fn_800B64DC(int x0, int y0, int x1, int y1, int level, fl
 }
 
 float LayerOcclusionCPU::fn_800B65B4(int x0, int y0, int x1, int y1, float depth) const {
-    float bias = RenderConfig::instance_->mUnk1D8;
+    float bias = RenderConfig::instance_->mOcclusionZBias;
     int hidden = 0;
     for (int y = y0; y <= y1; y++) {
         const float* row = &mDepth[0][y * 32];
