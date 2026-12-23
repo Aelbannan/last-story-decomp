@@ -68,27 +68,10 @@ static inline GXColor ToGXColor(const atn::Color& color) {
 }
 
 // Switches the effect that uses +0x240 to +0x260 of atn::RenderConfig and keeps its other settings.
-static inline void SetRenderEffect(GameTask::Unk56A8& param, int enable) {
-    atn::RenderConfig* config = atn::RenderConfig::instance_;
-    param.mUnk00 = config->mUnk240;
-    param.mUnk04 = config->mUnk244;
-    param.mUnk08 = config->mUnk248;
-    param.mUnk0C = config->mUnk24C;
-    param.mUnk10 = config->mUnk250;
-    param.mUnk14 = config->mUnk254;
-    param.mUnk18 = config->mUnk258;
-    param.mUnk1C = config->mUnk25C;
-    param.mUnk20 = config->mUnk260;
+static inline void SetRenderEffect(atn::RenderConfig::Unk240& param, int enable) {
+    param = atn::RenderConfig::instance_->mUnk240;
     param.mUnk00 = enable;
-    config->mUnk240 = param.mUnk00;
-    config->mUnk244 = param.mUnk04;
-    config->mUnk248 = param.mUnk08;
-    config->mUnk24C = param.mUnk0C;
-    config->mUnk250 = param.mUnk10;
-    config->mUnk254 = param.mUnk14;
-    config->mUnk258 = param.mUnk18;
-    config->mUnk25C = param.mUnk1C;
-    config->mUnk260 = param.mUnk20;
+    atn::RenderConfig::instance_->mUnk240 = param;
 }
 
 inline void Em203GreaterDaemonRed::ResetAction() {
@@ -1275,7 +1258,7 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
         return;
     }
     float step = 1.0f;
-    GameTask::Unk56A8 param;
+    atn::RenderConfig::Unk240 param;
     SetRenderEffect(param, 1);
     if (mUnk14B4 == 0) {
         if (mUnk14B8 >= 55) {

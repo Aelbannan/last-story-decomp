@@ -27,6 +27,7 @@ public:
         mHead = (mHead + 1) % N;
         mSize--;
     }
+    T& front() { return mItems[mHead]; }  // inlined in 0x80372964, no modulo
     T& operator[](int index) { return mItems[(mHead + index) % N]; }
 
 private:

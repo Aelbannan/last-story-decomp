@@ -31,6 +31,8 @@ class NewCampTask : public atn::Task {
 public:
     // sizeof 0x14, constructor 0x8052ACAC. The name is from LastWorld_tools.rso; that it is this type is an inference.
     struct OpenOption {
+        OpenOption() : mUnk00(0), mUnk04(-1), mUnk08(-1), mUnk0C(-1), mUnk10(-1) {}  // 0x8052ACAC
+
         int mUnk00;  // +0x00, starts as 0
         int mUnk04;  // +0x04, starts as -1
         int mUnk08;  // +0x08, starts as -1

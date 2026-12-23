@@ -17,6 +17,11 @@ struct GrowthParse {
     virtual ~GrowthParse();  // 0x8020FC8C
 
     void Read(atn::Csv& csv, GrowthParseGlobal& tree);  // reads the formula from the next cell
+    // Inlined in 0x80367A40; the name is descriptive.
+    float Calculate(int level) {
+        mLevel = level;
+        return mFormula.Calculate();
+    }
 
     atn::ParseFormula mFormula;  // +0x04
     float mLevel;                // +0x08, value of "Level" in the formula

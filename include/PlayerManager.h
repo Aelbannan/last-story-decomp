@@ -21,6 +21,9 @@ public:
 
     PlayerTask* fn_8000D9F0() const;  // 0x8000D9F0: returns mUnk54
 
+    PlayerTask* GetUnk54() const { return mUnk54; }  // inlined in 0x80370320, another function than fn_8000D9F0
+    // Inlined in 0x80366E54; the name is descriptive.
+    void SetMindows(int id) { FindByField50(id)->SetMindows(mUnk5C); }
     PlayerTask* fn_8054A340(int no);  // player by number of the member, 0 if there is none
 
     atn::MindowsFolder* GetFolder() { return mUnk5C; }  // inlined at 0x803C0B48; the name is descriptive

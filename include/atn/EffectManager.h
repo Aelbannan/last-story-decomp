@@ -11,6 +11,8 @@
 // only stored here and compared by EffectManager::GroupCheck and GroupClear. The name is unknown.
 extern "C" void fn_80232B7C(const void* key, int group);
 
+class Unk5590;
+
 namespace atn {
 
 class EffFile;
@@ -82,6 +84,7 @@ public:
     }
 
     static EffectManager* GetInstance() { return instance_; }                // 0x800F7FA0
+    void fn_80373084(int a) { mUnkE8 = a; }  // 0x80373084, weak function, name unknown
     void fn_800F7FA8(const void* key, int group) { fn_80232B7C(key, group); }  // 0x800F7FA8
 
     static EffectManager* instance_;  // 0x8087F3C0
@@ -94,7 +97,7 @@ public:
     unsigned int mFieldC0;
     int mUnkC4;               // +0xC4
     int mUnkC8;               // +0xC8
-    int mUnkCC;               // +0xCC
+    Unk5590* mUnkCC;          // +0xCC, GameTask::mUnk5590 (0x8036CBBC)
     int mUnkD0;               // +0xD0, set around one PlayEx call (0x8010743C)
     unsigned int mUnkD4;      // +0xD4, capacity passed to the constructor
     unsigned int mUnkD8;      // +0xD8, elements used in the array at +0xE0

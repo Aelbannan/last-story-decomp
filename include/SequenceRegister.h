@@ -10,6 +10,7 @@ class SequenceRegister {
 public:
     static void Create(atn::Task* parent);  // 0x805728C0
 
+    static SequenceRegister* GetInstance() { return instance_; }  // inlined at 0x803712F0, descriptive name
     void SetNext(const char* name);  // 0x80572B70: the sequence to start when the current one ends
 
     static SequenceRegister* instance_;  // 0x8087F9AC

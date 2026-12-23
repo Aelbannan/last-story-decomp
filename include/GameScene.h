@@ -19,7 +19,8 @@ class GameEventScript;
 class GimmickCommon;
 class MapTask;
 struct CrowdType;
-struct GameSceneSaveData;
+struct GameMessage;
+struct GameSaveData;
 struct MapIdTable;
 
 namespace atn {
@@ -32,13 +33,6 @@ struct ColliSegment;
 // LastWorld_tools.rso.
 class GameScene : public atn::Task {
 public:
-    // Names from before the types were known.
-    typedef gs::WarpPoint Point;
-    typedef gs::NpcSetPoint Unk80;
-    typedef gs::MovePoint Unk98;
-    typedef gs::ConnectPackList UnkA0;
-    typedef gs::HidePoint UnkAC;
-    typedef gs::HidePointConnectCenter UnkB4;
 
     // Character that stays where it is while an event is running, sizeof 8. The names of the members are descriptive.
     struct ComEvFreezeParam {
@@ -83,6 +77,8 @@ public:
         }
         return 0;
     }
+    // Inlined in 0x8036FE74; the name is descriptive.
+    const gs::WarpPoint* FindDefaultPoint() const { return FindPoint(mDefaultPointId); }
     // Inlined at 0x8026FCC8, compares the first member; the name is descriptive.
     const gs::MovePoint* FindUnk98(int id) const {
         for (unsigned int i = 0; i < mUnk98.size(); i++) {
@@ -273,7 +269,7 @@ public:
     atn::static_vector<ComEvFreezeParam, 256> mUnk190;  // +0x190
     atn::MotionSetRefHolder mUnk994;                    // +0x994, /levels/%s.pk; the class is used for all .pk files
     atn::MotionSetRefHolder mUnk998[6];                 // +0x998, /levels/%s_tmp.pk to _tmp5.pk or town_sp.pk
-    GameSceneSaveData* mUnk9B0;                         // +0x9B0
+    GameSaveData* mSaveData;                            // +0x9B0, set by GameTask::Query (0x80367464)
     unsigned char mUnk9B4[0x4];                         // +0x9B4, unknown
 };
 

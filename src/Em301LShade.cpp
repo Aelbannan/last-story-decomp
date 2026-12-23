@@ -54,33 +54,6 @@ static inline GXColor ToGXColor(const atn::Color& color) {
     return result;
 }
 
-// Switches the effect that uses +0x240 to +0x260 of atn::RenderConfig and keeps its other settings.
-static inline void GetRenderEffect(GameTask::Unk56A8& param) {
-    atn::RenderConfig* config = atn::RenderConfig::instance_;
-    param.mUnk00 = config->mUnk240;
-    param.mUnk04 = config->mUnk244;
-    param.mUnk08 = config->mUnk248;
-    param.mUnk0C = config->mUnk24C;
-    param.mUnk10 = config->mUnk250;
-    param.mUnk14 = config->mUnk254;
-    param.mUnk18 = config->mUnk258;
-    param.mUnk1C = config->mUnk25C;
-    param.mUnk20 = config->mUnk260;
-}
-
-static inline void SetRenderEffect(const GameTask::Unk56A8& param) {
-    atn::RenderConfig* config = atn::RenderConfig::instance_;
-    config->mUnk240 = param.mUnk00;
-    config->mUnk244 = param.mUnk04;
-    config->mUnk248 = param.mUnk08;
-    config->mUnk24C = param.mUnk0C;
-    config->mUnk250 = param.mUnk10;
-    config->mUnk254 = param.mUnk14;
-    config->mUnk258 = param.mUnk18;
-    config->mUnk25C = param.mUnk1C;
-    config->mUnk260 = param.mUnk20;
-}
-
 inline void Em301LShade::SetAction(int mode) {
     mUnk14E8 = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
@@ -1060,10 +1033,9 @@ void Em301LShade::vfunc57() {
         fn_801765D8();
         GameCamera& camera = GameTask::instance_->mCamera;
         camera.SetMode(camera.mUnk804);
-        GameTask::Unk56A8 effect;
-        GetRenderEffect(effect);
+        atn::RenderConfig::Unk240 effect = atn::RenderConfig::instance_->mUnk240;
         effect.mUnk00 = 0;
-        SetRenderEffect(effect);
+        atn::RenderConfig::instance_->mUnk240 = effect;
         atn::RenderConfig* config = atn::RenderConfig::instance_;
         config->mFrameStep = 1.0f;
     }
@@ -1121,10 +1093,9 @@ void Em301LShade::fn_802D57B8() {
     param.mPlayerOffset = 0;
     GameTask::GetInstance()->mCamera.mFixProgramParam = param;
     GameTask::instance_->mCamera.SetMode(19);
-    GameTask::Unk56A8 effect;
-    GetRenderEffect(effect);
+    atn::RenderConfig::Unk240 effect = atn::RenderConfig::instance_->mUnk240;
     effect.mUnk00 = 1;
-    SetRenderEffect(effect);
+    atn::RenderConfig::instance_->mUnk240 = effect;
     atn::RenderConfig* config = atn::RenderConfig::instance_;
     config->mFrameStep = 0.5f;
     GameTask::instance_->SetGlobalFlag(208, 1, 0);

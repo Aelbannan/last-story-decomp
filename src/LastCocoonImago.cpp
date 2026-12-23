@@ -1021,9 +1021,9 @@ void LastCocoonImago::fn_8045D3A4() {
         }
     }
     if (mModel.GetMotionFrame(0) >= 140.0f && mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) - 10.0f) {
-        atn::RenderConfig::instance_->mUnk240 = 1;
+        atn::RenderConfig::instance_->mUnk240.mUnk00 = 1;
     } else {
-        atn::RenderConfig::instance_->mUnk240 = 0;
+        atn::RenderConfig::instance_->mUnk240.mUnk00 = 0;
     }
     if (mModel.GetMotionFrame(0) >= 200.0f && (mStatus.mUnk0C & 0x20) != 0x20) {
         fn_80392D2C(&GameTask::instance_->mCamera, &camera, 1.0f / 30.0f);
@@ -1032,7 +1032,7 @@ void LastCocoonImago::fn_8045D3A4() {
         mUnk14BC = 2;
         gmk::ScriptParam param(3);
         mUnk18F8->ScriptTrigger(&param);
-        atn::RenderConfig::instance_->mUnk240 = 0;
+        atn::RenderConfig::instance_->mUnk240.mUnk00 = 0;
     }
 }
 

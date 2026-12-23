@@ -336,6 +336,10 @@ inline void Matrix3x4::RotateYXZ(const Vector3& rotation) {
     *this = result;
 }
 
+inline void Matrix3x4::fn_80372754(const Vector3& scale) {
+    *this = *this * ScaleMatrix(scale);
+}
+
 // 0x802A7964 and 0x802A7910.
 inline float RadToDeg(float angle) {
     return 180.0f / (float)M_PI * angle;

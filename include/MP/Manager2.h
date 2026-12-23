@@ -4,6 +4,7 @@
 
 #include "MemoryTag.h"
 #include "atn/Task.h"
+#include "atn/static_vector.h"
 
 class CharaTask;
 
@@ -43,6 +44,12 @@ public:
     static Manager2* Instance();  // 0x800F7F90, weak function in the game
     static Manager2* SetTask(atn::Task* parent);  // 0x80572EDC, inline (it is among the weak functions there)
 
+    // The type name is unknown.
+    struct Unk2B80 {
+        unsigned char mUnk00[8];                 // +0x00, unknown
+        atn::static_vector<PlayerInfo, 8> mUnk08;  // +0x08
+    };
+
     explicit Manager2(atn::Task* parent);
     virtual ~Manager2();
     virtual bool Query();
@@ -68,6 +75,9 @@ public:
         }
     }
 
+    // Weak function in the game, emitted in GameTask.cpp.
+    Unk2B80& fn_8037308C() { return mUnk2B80; }  // 0x8037308C
+
     unsigned char mPad48[0x4B4];
     int mUnk4FC;                  // +0x4FC, step; tested by 0x80149A30
     unsigned char mPad500[0xC];
@@ -85,7 +95,9 @@ public:
     unsigned char mPad5CC[0x18];
     PlayerInfo* mPlayers;         // +0x5E4
     int mPlayerNum;               // +0x5E8
-    unsigned char mPad5EC[0x949C];
+    unsigned char mPad5EC[0x2594];
+    Unk2B80 mUnk2B80;             // +0x2B80
+    unsigned char mPad966C[0x41C];  // +0x966C
 };
 
 }  // namespace MP

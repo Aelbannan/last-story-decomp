@@ -32,48 +32,12 @@ public:
         unsigned int mFlags;    // +0x0C, 1: another table of upgrade rates (0x804439FC)
     };
 
-    // Growth of a member, sizeof 0x7C, filled by 0x8013354C. The same members as CharaStatusBase +0x1A8 to +0x224,
-    // which is cleared as one block too. The name is descriptive.
-    struct Growth {
-        Growth() { memset(this, 0, sizeof(*this)); }
-
-        // Inlined in 0x80449ABC.
-        Growth& operator+=(const Growth& other) {
-            mUnk00 += other.mUnk00;
-            mUnk04 += other.mUnk04;
-            mUnk08 += other.mUnk08;
-            mUnk0C += other.mUnk0C;
-            mUnk10 += other.mUnk10;
-            mUnk14 += other.mUnk14;
-            mUnk18 += other.mUnk18;
-            mUnk1C += other.mUnk1C;
-            mUnk20 += other.mUnk20;
-            for (int i = 0; i < 4; i++) {
-                mUnk44[i] |= other.mUnk44[i];
-            }
-            return *this;
-        }
-
-        int mUnk00;               // +0x00
-        int mUnk04;               // +0x04
-        float mUnk08;             // +0x08
-        float mUnk0C;             // +0x0C
-        float mUnk10;             // +0x10
-        float mUnk14;             // +0x14
-        float mUnk18;             // +0x18
-        float mUnk1C;             // +0x1C
-        int mUnk20;               // +0x20
-        int mUnk24[8];            // +0x24
-        unsigned int mUnk44[4];   // +0x44, one bit for every number of a db::SkillGrowth
-        unsigned int mUnk54[10];  // +0x54
-    };
-
     // What one member has got, sizeof 0x90. Filled by 0x80449ABC.
     struct Unk6020 {
         Unk6020() : mPlayer(0), mUnk80(0), mUnk84(0), mUnk88(0), mUnk8C(0) {}
 
         PlayerTask* mPlayer;  // +0x00
-        Growth mGrowth;       // +0x04
+        CharaStatusBase::Unk1A8 mGrowth;  // +0x04, filled by 0x8013354C
         int mUnk80;           // +0x80, share of mUnk6014
         int mUnk84;           // +0x84, share of mUnk6018
         int mUnk88;           // +0x88, sum of both

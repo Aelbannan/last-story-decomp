@@ -32,7 +32,9 @@ public:
     unsigned int mUnk2A10;           // +0x2A10: value of 0x800499D0, set by BootTask
     unsigned char mUnk2A14[0xA8C];   // +0x2A14: unknown
     int mUnk34A0;                    // +0x34A0: selects 0x800C97F8 in 0x8004AFAC
-    unsigned char mUnk34A4[0x24];    // +0x34A4: unknown
+    unsigned char mUnk34A4[0x10];     // +0x34A4: unknown
+    int mUnk34B4;                     // +0x34B4: 1 while the field menu is open (0x8036E494)
+    unsigned char mUnk34B8[0x10];     // +0x34B8: unknown
     int mUnk34C8;                    // +0x34C8
     float mUnk34CC;                  // +0x34CC: width of the random spread applied to effect sounds (0x80184548)
     int mUnk34D0;                    // +0x34D0: category of the next sound

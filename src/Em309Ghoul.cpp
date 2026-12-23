@@ -36,7 +36,6 @@ class XscaData;
 }
 
 extern "C" {
-void fn_80376254(GameTask* game, int a, int b);
 
 // Moves a sphere through the collision objects; the entry gets the position where it stops.
 
@@ -385,7 +384,7 @@ void Em309Ghoul::LoopExecute() {
 void Em309Ghoul::Damaged(AttackInfo& info, int a) {
     if ((info.mUnk40 == 1 && mActionMode != 10) || info.mSkill->mId == 308) {
         if (info.mUnk40 == 1) {
-            fn_80376254(GameTask::instance_, 3, 5);
+            GameTask::instance_->fn_80376254(3, 5);
         }
         info.mUnk0C |= 0x800;
         if (info.mSkill->mId == 308) {

@@ -21,6 +21,14 @@ template <typename S, typename T> inline mem_fun_ref_t<S, T> mem_fun_ref(S (T::*
     return mem_fun_ref_t<S, T>(f);
 }
 
+template <typename T> struct less {
+    bool operator()(const T& a, const T& b) const { return a < b; }
+};
+
+template <typename T> struct equal_to {
+    bool operator()(const T& a, const T& b) const { return a == b; }
+};
+
 } // namespace std
 
 #endif

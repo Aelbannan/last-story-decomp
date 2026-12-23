@@ -3,6 +3,7 @@
 #define ATN_MODELBASE_H
 
 #include "MemoryTag.h"
+#include "atn/CompositeIntensityTintMulti.h"
 #include "atn/Camera.h"
 #include "atn/Color.h"
 #include "atn/IRender.h"
@@ -134,7 +135,7 @@ public:
     void fn_800902C0(const Matrix3x4* matrix, const NodeCallback& callback);
     void fn_80094BD8(int a);                                 // 0x80094BD8: changes the materials, 4 or 1
     // 0x80096218: adds the CRC of every file of the model
-    void fn_80096218(SimpleVector<int>& models, SimpleVector<int>& textures) const;
+    void fn_80096218(SimpleVector<unsigned int>& files, SimpleVector<CompositeIntensityTintMulti::Result*>& textures) const;
     void fn_801368A8() { mUnk208.reset(new (MEMORY_TAG_6, "", "", 0) Unk208); }  // inlined there, name unknown
     void DrawRegister();                                    // 0x8008CD60: queues the model in the RenderManager
 

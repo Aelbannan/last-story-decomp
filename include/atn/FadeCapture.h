@@ -34,7 +34,7 @@ public:
     void fn_8006A900();                                        // 0x8006A900: captures the screen
     void SetUnk78(int value) { mUnk78 = value; }               // inlined in 0x8051F7D4, name descriptive
 
-private:
+    // Public: GameTask sets it (0x8036E430).
     int mUnk78;           // +0x78, 0xE
     Texture mMember7C;    // +0x7C
     int mUnkAC;           // +0xAC, 0

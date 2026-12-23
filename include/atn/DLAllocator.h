@@ -16,7 +16,7 @@ public:
     virtual void GetInfo();
 
     void Init(char* begin, unsigned int size);
-    int GetField10();
+    unsigned int GetField10();  // used bytes
     unsigned int GetSize();
 
 private:

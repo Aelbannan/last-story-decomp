@@ -868,7 +868,7 @@ void Em202ForestSpider::vfunc81() {
     }
     GameTask::instance_->SetLocalFlag(121, id);
     if (mUnk18EC->mType == 0) {
-        fn_80370C6C(GameTask::instance_);
+        GameTask::instance_->fn_80370C6C();
     }
 }
 

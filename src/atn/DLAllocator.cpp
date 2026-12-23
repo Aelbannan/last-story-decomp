@@ -42,7 +42,7 @@ char* DLAllocator::GetBegin() {
     return mBegin;
 }
 
-int DLAllocator::GetField10() {
+unsigned int DLAllocator::GetField10() {
     if (mBegin != 0) {
         return mField10;
     }

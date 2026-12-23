@@ -2,6 +2,7 @@
 #ifndef GAMEUI_H
 #define GAMEUI_H
 
+#include "atn/D2A_Task.h"
 #include "atn/Task.h"
 
 class GameMessageWindow;
@@ -35,6 +36,12 @@ public:
     };
 
     void fn_803E6BB4(CharaTask* chara);  // 0x803E6BB4, stores the target of the player
+    // Weak functions in the game, emitted in GameTask.cpp. The names are unknown.
+    GameMessageWindow* fn_8036E428() const { return mUnk263C; }      // 0x8036E428
+    GameTextMessageWindow* fn_8036EE04() const { return mUnk2640; }  // 0x8036EE04
+
+    static GameUI* GetInstance() { return instance_; }  // 0x80151210, descriptive name
+
     static GameUI* instance_;  // 0x8087F490
 
     unsigned char mUnk48[0x6E0];  // +0x048
@@ -43,12 +50,16 @@ public:
     int mUnk738;                  // +0x738, set each frame by chr::ControlBreakOpen
     unsigned char mUnk73C[0x28];  // +0x73C
     Unk764 mUnk764;               // +0x764
-    unsigned char mUnk780[0x4B8];  // +0x780
+    unsigned char mUnk780[0x388];  // +0x780
+    atn::D2A_Task* mUnkB08[12];   // +0xB08, layouts of the view of the battlefield (0x803731E8)
+    unsigned char mUnkB38[0x100];  // +0xB38
     int mUnkC38;                  // +0xC38, cleared before the marks of the event scripts are added (0x80398F98)
-    unsigned char mUnkC3C[0x19FC];  // +0xC3C
-    int mUnk2638;                 // +0x2638 (0x803A7D94)
-    GameMessageWindow* mUnk263C;  // +0x263C, messages and answers of the event scripts
-    GameTextMessageWindow* mUnk2640;  // +0x2640, texts of the event scripts; if set, event texts also go to 0x803E3BE8
+    unsigned char mUnkC3C[0x150];  // +0xC3C
+    int mUnkD8C;                  // +0xD8C, 2 while a battle can be left with a button (0x8036CC90)
+    unsigned char mUnkD90[0x18A8];  // +0xD90
+    int mUnk2638;                 // +0x2638 (0x803A7D94), tested before 0x803E63D0 (0x8036F9E4)
+    GameMessageWindow* mUnk263C;  // +0x263C, 0x8037135C calls its Close
+    GameTextMessageWindow* mUnk2640;  // +0x2640, if set, event texts also go to 0x803E3BE8
     unsigned char mUnk2644[0x26C];  // +0x2644
 };
 

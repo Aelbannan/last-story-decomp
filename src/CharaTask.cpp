@@ -241,7 +241,6 @@ int fn_80208748(const char* name);                                 // kind of an
 int fn_8003F440(const CharaTask* chara, const SkillPack* pack);    // can it use the skill now
 // Methods of CharaTask that are not in its header yet.
 // Finds the edge between two points of GameScene::mUnkAC to go on to, for fn_80141674.
-int fn_8036DB24(GameTask* task, GameScene::HideWall* edge, const CharaTask* chara, int from, int to, const atn::Vector3* move);
 int fn_805B96AC(TownTask* town, const atn::Vector3& position);
 }
 
@@ -1449,7 +1448,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
         case 11:
             if (mAIData.mUnkE6 == 0) {
                 GameScene* scene = GameTask::GetInstance() != 0 ? GameTask::GetInstance()->GetScene() : 0;
-                const GameScene::Point* point = scene != 0 ? scene->FindPoint(mAIData.mUnk104) : 0;
+                const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(mAIData.mUnk104) : 0;
                 if (point != 0) {
                     mPosition = point->mPosition;
                     mRotation.y = point->mRotationY;
@@ -1461,7 +1460,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
         case 12:
             if (mAIData.mUnkE6 == 0) {
                 GameScene* scene = GameTask::GetInstance() != 0 ? GameTask::GetInstance()->GetScene() : 0;
-                const GameScene::Point* point = scene != 0 ? scene->FindPoint(mAIData.mUnk104) : 0;
+                const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(mAIData.mUnk104) : 0;
                 if (point != 0) {
                     pointMove.fn_80128818(mAIData.mUnk104, mPosition, 0);
                     pointMove.mUnk28 = mAIData.mUnk108;
@@ -2420,7 +2419,7 @@ void CharaTask::fn_80141674(float a, const atn::Vector3& direction, float moveSp
         if (distance.GetSquareLength() < (distance + move).GetSquareLength()) {
             GameScene::HideWall edge;
             move = *corner - position;
-            if (fn_8036DB24(GameTask::instance_, &edge, this, from, to, &move)) {
+            if (GameTask::instance_->fn_8036DB24(&edge, this, from, to, &move)) {
                 fn_801539E0();
                 fn_80153698(edge, 1);
             }
@@ -9913,20 +9912,21 @@ void CharaTask::fn_8017AC44(int clear) {
 }
 
 // 0x8017AD44
-void CharaTask::fn_8017AD44(atn::SimpleVector<int>& models, atn::SimpleVector<int>& motions) {
-    mModel.fn_80096218(models, motions);
+void CharaTask::fn_8017AD44(atn::SimpleVector<unsigned int>& files,
+                            atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*>& textures) {
+    mModel.fn_80096218(files, textures);
     for (unsigned int i = 0; i < mArms.size(); i++) {
-        mArms[i]->mModel.fn_80096218(models, motions);
+        mArms[i]->mModel.fn_80096218(files, textures);
     }
     for (unsigned int i = 0; i < 8; i++) {
         if (mUnk680[i] != 0) {
-            mUnk680[i]->fn_80563A64(models, motions);
+            mUnk680[i]->fn_80563A64(files, textures);
         }
     }
     for (unsigned int i = 0; i < mProtectors.size(); i++) {
-        mProtectors[i]->mModel.fn_80096218(models, motions);
+        mProtectors[i]->mModel.fn_80096218(files, textures);
     }
-    models.push_back(mUnk98.fn_80473F34());
+    files.push_back(mUnk98.fn_80473F34());
 }
 
 // 0x8017B0F8

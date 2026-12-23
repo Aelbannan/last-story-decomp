@@ -109,6 +109,15 @@ public:
             mRate -= mStep;
             mRate = MAX(0.0f, mRate);
         }
+        // Inlined in 0x803731E8; the name is descriptive.
+        void Start(const Param& param, float rate, float step) {
+            if (mState != 1 && mState != 4) {
+                mState = 1;
+                mParam = param;
+                mStep = step;
+                mRate = rate;
+            }
+        }
 
         int mState;    // +0x00, 0 = off, 4 while a special attack changes the parameters (0x80261DC0)
         float mRate;   // +0x04

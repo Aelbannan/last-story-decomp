@@ -28,11 +28,14 @@ public:
     int fn_8004ED34(ColliEntry* result, const Vector3& start, const Vector3& end, unsigned int mask,
                     const ColliBase* ignore, int flag);  // 0x8004ED34
 
+    void SetUnk9034(int a) { mUnk9034 = a; }  // inlined in 0x80365C94, name descriptive
+
 private:
     unsigned int mCount;      // +0x0000
     ColliBase* mItems[0x800]; // +0x0004
     unsigned int mCount2004;  // +0x2004
-    // A second pointer array follows at +0x2008; its capacity is unknown.
+    ColliBase* mUnk2008[0x1C0B];  // +0x2008; its capacity is unknown
+    int mUnk9034;             // +0x9034, 0 while a network game runs (0x80365C94)
 };
 
 struct ColliTransform {

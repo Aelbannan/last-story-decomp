@@ -105,7 +105,7 @@ void CharaStatus::AddTension(float rate) {
     rate *= mUnk2FC;
     rate *= 1.0f + fn_80134168(0x35, -1) / 100.0f;
     if (mOwner != 0 && mOwner->mCharaId == 1) {
-        rate *= sRates[MIN(4, mUnk1FC[0])];
+        rate *= sRates[MIN(4, mUnk1A8.mUnk54[0])];
     }
     mUnk228 += rate;
     if (before < 1.0f && mUnk228 >= 1.0f) {
@@ -364,8 +364,8 @@ void CharaStatus::fn_80134674(int no) {
         return;
     }
     int bit = 1 << (no % 32);
-    if ((mUnk1EC[no / 32] & bit) != bit) {
-        mUnk1EC[no / 32] |= bit;
+    if ((mUnk1A8.mUnk44[no / 32] & bit) != bit) {
+        mUnk1A8.mUnk44[no / 32] |= bit;
     }
 }
 
@@ -375,7 +375,7 @@ bool CharaStatus::fn_801346C8(int no, int a) const {
         return false;
     }
     int bit = 1 << (no % 32);
-    return (mUnk1EC[no / 32] & bit) == bit;
+    return (mUnk1A8.mUnk44[no / 32] & bit) == bit;
 }
 
 // 0x80134724

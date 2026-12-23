@@ -28,6 +28,9 @@ public:
     static float Calculate(const unsigned char* code);                  // 0x800A6BDC
     static float Calculate(const unsigned char* code, float variable);  // 0x800A6BD4
 
+    // Inlined in 0x80367A40 for the formulas of db::GrowthCurve; the name is that of the static function.
+    float Calculate() const { return Calculate(mCode); }
+
     // Replaces the numbers of the variables by addresses.
     static void Link(ParseFormulaBlock* block, const std::vector<float*>& variables);  // 0x800A6E8C
 

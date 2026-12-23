@@ -61,7 +61,7 @@ struct PlayerSkillParam {
 
     signed char mPlayerType;     // +0x00
     signed char mLevel;          // +0x01, the entry counts from this level on
-    signed char mLearned[0x80];  // +0x02, 1 for every number of a SkillGrowth
+    bool mLearned[0x80];         // +0x02, set for every number of a SkillGrowth
     signed char mSkills[6];      // +0x82, numbers of SkillGrowth
 };
 

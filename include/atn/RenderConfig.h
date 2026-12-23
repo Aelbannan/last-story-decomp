@@ -149,6 +149,45 @@ public:
         Color mColor;  // +0x0C
     };
 
+    // Settings of an effect, sizeof 0x24. Saved, changed and restored as one value (0x80376254).
+    struct Unk240 {
+        Unk240()
+            : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(1.0f), mUnk10(0.0f), mUnk14(0), mUnk18(0), mUnk1C(0.02f),
+              mUnk20(0.02f) {}
+
+        int mUnk00;    // +0x00, enables the effect
+        int mUnk04;    // +0x04
+        int mUnk08;    // +0x08
+        float mUnk0C;  // +0x0C
+        float mUnk10;  // +0x10
+        int mUnk14;    // +0x14
+        int mUnk18;    // +0x18
+        float mUnk1C;  // +0x1C
+        float mUnk20;  // +0x20
+    };
+
+    // Two values, copied as one block (0x80366DAC). The type name is unknown.
+    struct Unk37C {
+        Unk37C() : mUnk00(1.0f), mUnk04(1.0f) {}
+        Unk37C(const Unk37C& other) : mUnk00(other.mUnk00), mUnk04(other.mUnk04) {}
+
+        float mUnk00;  // +0x00
+        float mUnk04;  // +0x04
+    };
+
+    // sizeof 0x24, copy constructor 0x80366E08.
+    struct Unk374 {
+        Unk374() : mUnk00(0), mUnk04(0), mUnk18(0.0f), mUnk1C(0.0f), mUnk20(0.0f) {}  // inlined at 0x800B9B1C
+
+        int mUnk00;     // +0x00
+        int mUnk04;     // +0x04
+        Unk37C mUnk08;  // +0x08
+        Unk37C mUnk10;  // +0x10
+        float mUnk18;   // +0x18
+        float mUnk1C;   // +0x1C
+        float mUnk20;   // +0x20
+    };
+
     static RenderConfig* instance_;  // 0x8087EFA8
 
     // Inline; large functions call the weak copies at 0x802F0990 and 0x802F0988. The names are descriptive.
@@ -160,10 +199,8 @@ public:
     void SetDof(const Dof& dof) { mDof = dof; }
     void SetShadowParams(const ShadowParam& param) { mShadow = param; }
     void SetGodRay(const GodRay& godRay) { mGodRay = godRay; }
-    void SetColorMatrix(const ColorMatrix& matrix) { mColorMatrix = matrix; }
+    void SetColorMatrix(const ColorMatrix& matrix) { mColorMatrix = matrix; }  // 0x80366D40
     const Bloom& GetBloom() const { return mBloom; }  // 0x80453DB4, the name is descriptive
-    const ColorMatrix& GetUnk324() const { return mColorMatrix; }  // 0x80373100
-    ColorMatrix& GetColorMatrix() { return mColorMatrix; }
     // These two put effects back to their default values. Two functions, because the game loads instance_ once for
     // each and keeps the temporaries apart (0x8049ED90). The names are descriptive.
     void ResetEffects() {
@@ -177,7 +214,19 @@ public:
     void SetCameraNearClip(float clip) { mCameraNearClip = clip; }
     void SetCameraFarClip(float clip) { mCameraFarClip = clip; }
 
-    unsigned char mUnk000[0x3C];   // +0x000, unknown
+    // Weak functions in the game, emitted in GameTask.cpp. The names are unknown.
+    const Unk374& fn_80366DA4() const { return mUnk374; }                  // 0x80366DA4
+    void fn_80366DAC(Unk374 param) { mUnk374 = param; }                    // 0x80366DAC
+    void fn_80366DF8(int enable) { mUnk240.mUnk00 = enable; }                  // 0x80366DF8
+    void fn_80366E00(float frameStep) { mFrameStep = frameStep; }          // 0x80366E00
+    ColorMatrix& GetColorMatrix() { return mColorMatrix; }  // 0x80373100, the name is descriptive
+    Unk240& GetUnk240() { return mUnk240; }
+    void SetUnk240(const Unk240& param) { mUnk240 = param; }
+    const Dof& GetDof() const { return mDof; }
+
+    unsigned char mUnk000[0x2C];   // +0x000, unknown
+    int mUnk02C;                   // +0x02C
+    unsigned char mUnk030[0xC];    // +0x030, unknown
     Color mClearColor;             // +0x03C
     unsigned char mUnk04C[8];      // +0x04C, unknown
     Bloom mBloom;                  // +0x054
@@ -197,27 +246,19 @@ public:
     float mUnk21C;                 // +0x21C, distance from which CharaTask::ControlMotion plays only one motion
     int mUnk220;                   // +0x220, beyond mUnk21C only one of so many frames is calculated (0x80145334)
     unsigned char mUnk224[0x1C];   // +0x224, unknown
-    // +0x240 to +0x260 are saved, cleared and restored together (0x80376254).
-    int mUnk240;                   // +0x240, enables the effect
-    int mUnk244;                   // +0x244
-    int mUnk248;                   // +0x248
-    float mUnk24C;                 // +0x24C
-    float mUnk250;                 // +0x250
-    int mUnk254;                   // +0x254
-    int mUnk258;                   // +0x258
-    float mUnk25C;                 // +0x25C
-    float mUnk260;                 // +0x260
+    Unk240 mUnk240;                // +0x240
     GodRay mGodRay;                // +0x264
     unsigned char mUnk2AC[0x78];   // +0x2AC, unknown
     ColorMatrix mColorMatrix;      // +0x324
-    unsigned char mUnk374[0x24];   // +0x374, unknown
+    Unk374 mUnk374;                // +0x374
     int mUnk398;                   // +0x398, set for all maps but the towns and dungeon 18-1 (0x8049ED90)
     unsigned char mUnk39C[8];      // +0x39C, unknown
     float mFrameStep;              // +0x3A4, 1 at normal speed; the name is descriptive
     unsigned char mUnk3A8[0x34];   // +0x3A8, unknown
     GammaSettings mGamma;          // +0x3DC
     int mUnk410;                   // +0x410, enables mUnk20F_10 of the characters (0x80145334)
-    unsigned char mUnk414[0x10];   // +0x414, unknown
+    int mUnk414;                   // +0x414
+    unsigned char mUnk418[0xC];    // +0x418, unknown
 };
 
 }  // namespace atn

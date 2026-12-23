@@ -14,7 +14,7 @@ struct CharaTask::Unk680 {
     ~Unk680();                   // 0x805638C0
 
     void fn_80563A20(const char* name);  // 0x80563A20: reads the model
-    void fn_80563A64(atn::SimpleVector<int>& models, atn::SimpleVector<int>& textures) const;  // 0x80563A64
+    void fn_80563A64(atn::SimpleVector<unsigned int>& files, atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*>& textures) const;  // 0x80563A64
     int fn_80564060();                   // 0x80564060: is it still loading
     void fn_805659B8();                  // 0x805659B8
     void fn_80565B9C();                  // 0x80565B9C

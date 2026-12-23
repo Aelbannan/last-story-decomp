@@ -110,6 +110,49 @@ struct BuffSP {
 // sizeof 0x240 (the constructor clears that many bytes); vtable 0x8077A710, destructor 0x8012AFE8.
 class CharaStatusBase {
 public:
+    // Results of the learned skills, sizeof 0x7C: cleared as one block, copied as one at 0x8036F37C and into
+    // Inventory::Unk6020 at 0x803704D8. The type name is unknown.
+    // Inventory::Unk6020 has one for what a member gets (0x8013354C). The types up to +0x1C are those of the member copy in 0x8028D5C8.
+    struct Unk1A8 {
+        Unk1A8() { memset(this, 0, sizeof(*this)); }
+
+        // Inlined in 0x803701E0; the names are descriptive.
+        static unsigned int GetMask(int no) { return 1 << (no % 32); }
+        bool IsLearned(int no) const { return (mUnk44[no / 32] & GetMask(no)) == GetMask(no); }
+        void Learn(int no) { mUnk44[no / 32] |= GetMask(no); }
+        void Forget(int no) { mUnk44[no / 32] &= ~GetMask(no); }
+
+        // Inlined in 0x80449ABC.
+        Unk1A8& operator+=(const Unk1A8& other) {
+            mUnk00 += other.mUnk00;
+            mUnk04 += other.mUnk04;
+            mUnk08 += other.mUnk08;
+            mUnk0C += other.mUnk0C;
+            mUnk10 += other.mUnk10;
+            mUnk14 += other.mUnk14;
+            mUnk18 += other.mUnk18;
+            mUnk1C += other.mUnk1C;
+            mUnk20 += other.mUnk20;
+            for (int i = 0; i < 4; i++) {
+                mUnk44[i] |= other.mUnk44[i];
+            }
+            return *this;
+        }
+
+        int mUnk00;                // +0x00
+        int mUnk04;                // +0x04
+        float mUnk08;              // +0x08
+        float mUnk0C;              // +0x0C
+        float mUnk10;              // +0x10
+        float mUnk14;              // +0x14
+        float mUnk18;              // +0x18
+        float mUnk1C;              // +0x1C
+        int mUnk20;                // +0x20
+        int mUnk24[8];             // +0x24, no typed access seen
+        unsigned int mUnk44[4];    // +0x44, 128 bits, one for every number of a db::SkillGrowth
+        unsigned int mUnk54[10];   // +0x54, values of the growth effects from number 8 on
+    };
+
     CharaStatusBase();
     virtual ~CharaStatusBase();
 
@@ -146,20 +189,7 @@ public:
     float mUnk24;              // +0x24
     CharaParamBase mUnk28;     // +0x28
     CharaParamBase mUnkE8;     // +0xE8, starts as a copy of mUnk28, then has modifiers applied
-    // +0x1A8..+0x224 is cleared as one 0x7C-byte block of its own.
-    // The types up to +0x1C4 and after +0x22C are those of the member copy in 0x8028D5C8.
-    int mUnk1A8;               // +0x1A8
-    int mUnk1AC;               // +0x1AC
-    float mUnk1B0;             // +0x1B0
-    float mUnk1B4;             // +0x1B4
-    float mUnk1B8;             // +0x1B8
-    float mUnk1BC;             // +0x1BC
-    float mUnk1C0;             // +0x1C0
-    float mUnk1C4;             // +0x1C4
-    int mUnk1C8;               // +0x1C8
-    int mUnk1CC[8];            // +0x1CC, no typed access seen
-    unsigned int mUnk1EC[4];            // +0x1EC, 128 bits, one for every number of a db::SkillGrowth
-    unsigned int mUnk1FC[10];  // +0x1FC, values of the growth effects from number 8 on
+    Unk1A8 mUnk1A8;            // +0x1A8
     int mUnk224;               // +0x224
     float mUnk228;             // +0x228
     int mUnk22C;               // +0x22C, no typed access seen

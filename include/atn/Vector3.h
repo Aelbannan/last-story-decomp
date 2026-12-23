@@ -113,8 +113,8 @@ public:
     }
 
     float fn_801C3910() const;                  // 0x801C3910: length without y; the body is in atn/MatrixUtil.h
+    Vector3 fn_8010F6FC(const Matrix3x4& matrix) const;  // 0x8010F6FC: transformed as a point
     void fn_80011410(const Matrix3x4& matrix);  // 0x80011410: transforms in place as a point (PSMTXMultVec)
-    Vector3 fn_8010F6FC(const Matrix3x4& matrix) const;  // 0x8010F6FC: transformed copy
 
     float x;  // +0x00
     float y;  // +0x04

@@ -391,7 +391,8 @@ public:
     void fn_8017A504();                                             // starts to swim
     void fn_8017A5D8(int enable);                                   // starts or ends condition 0x800
     bool fn_8017A9A8() const;                                       // does the enemy use the AI for the attract state
-    void fn_8017AD44(atn::SimpleVector<int>& models, atn::SimpleVector<int>& motions);  // adds the CRC of every file of the character
+    void fn_8017AD44(atn::SimpleVector<unsigned int>& files,
+                     atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*>& textures);  // adds the files (CRC of the name) and the textures of the character
     void fn_8017B1C4(const atn::SimpleVector<int>& points);         // sets mUnk1400
     void fn_8017C7F8(int a);                                        // changes the materials of the character and stores mUnk12AB_02
     atn::Vector3 fn_8017C9AC() const;                               // point on the view ray of the camera nearest to the character
@@ -555,6 +556,9 @@ public:
     int GetCharaId() const { return mCharaId; }                     // 0x8000D9F8
     const atn::Vector3& GetPosition() const { return mPosition; }   // 0x8013C38C
     const atn::Vector3& GetDirection() const { return mRotation; }  // 0x8012A1B8
+    const atn::Vector3& fn_803727D4() const { return mScale; }      // 0x803727D4
+    CharaSightControl& fn_80373094() { return mSightControl; }      // 0x80373094
+    chr::ControlBase* fn_80318F90() const { return mControl.get(); }  // 0x80318F90
     bool IsPlayer() const { return mType == 0; }                    // 0x800F7F80
 
     // Weak functions in the game, names unknown.

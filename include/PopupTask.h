@@ -74,4 +74,8 @@ public:
     unsigned char mUnk17D4[0x4];           // +0x17D4, unknown
 };
 
+extern PopupTask* lbl_8087F8A8;
+
+inline PopupTask* fn_8036635C() { return lbl_8087F8A8; }  // 0x8036635C, weak function
+
 #endif  // POPUPTASK_H

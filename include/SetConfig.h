@@ -24,7 +24,9 @@ public:
     static SetConfig* GetInstance() { return instance_; }  // 0x801156C4, name descriptive
     static SetConfig* instance_;  // 0x8087F9C0
 
-    unsigned char mPad00[0x10];
+    unsigned char mPad00[0x8];
+    int mUnk08;  // +0x08, selects the button shown for the view of the battlefield (0x8036C010)
+    unsigned char mPad0C[4];
     int mUnk10;  // +0x10, the script asks for a save (0x803A3CA8)
     unsigned char mPad14[0xC];
     int mUnk20;  // +0x20, 0..2: button that ends a charge (0x801A37DC)
@@ -35,7 +37,10 @@ public:
     unsigned char mPad58[0x08];
     int mUnk60;  // +0x60, shows the numbers of the damage of the own side (0x80108C10)
     int mUnk64;  // +0x64, shows the numbers of the damage of the enemies (0x80108C10)
-    unsigned char mPad68[0x44];
+    unsigned char mPad68[0x14];
+    int mUnk7C;  // +0x7C, shows the tutorials (0x80370914)
+    int mUnk80;  // +0x80, 2: an event can be skipped at once (0x8036AB18)
+    unsigned char mPad84[0x28];
 };
 
 #endif  // SETCONFIG_H

@@ -15,6 +15,8 @@ public:
     virtual void VFunc05();  // slot 5, 0x801CB2BC
     virtual void VFunc14();  // slot 14, 0x801CB24C
 
+    void SetUnk4E(bool a) { mUnk4E = a; }  // inlined in 0x80374CE0, name unknown
+
 private:
     atn::Vector3 mUnk28;  // +0x28
     atn::Vector3 mUnk34;  // +0x34

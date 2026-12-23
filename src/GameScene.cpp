@@ -14,7 +14,7 @@
 #include "Event/Manager.h"
 #include "GameBgm.h"
 #include "GameEventScript.h"
-#include "GameSceneSaveData.h"
+#include "GameSaveData.h"
 #include "GameTask.h"
 #include "GameVoice.h"
 #include "GimmickCommon.h"
@@ -171,7 +171,7 @@ static int GetMessageFileName(char* path, int map, int sub, int point) {
 
 GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
     : Task(parent), mUnk48(0), mUnk68(0), mUnk6C(0), mDefaultPointId(0), mUnk74(0), mUnkA8(0), mUnk138(-1),
-      mUnk13C(1.0f), mUnk140(0), mUnk144(0), mUnk9B0(0) {
+      mUnk13C(1.0f), mUnk140(0), mUnk144(0), mSaveData(0) {
     char mapName[0x20];
     if (MapTask::GetMapNameFromId(mapName, map, sub, point)) {
         if (lbl_8087F420 != 0) {
@@ -457,8 +457,8 @@ CharaTask* GameScene::fn_803C0634(int index) {
         if ((chara->mUnk137C & 0x100) == 0x100) {
             chara->fn_80176DFC(1, 1, 1);
         }
-        if (mUnk9B0 != 0) {
-            const GameSceneSaveData::CharaLoadInfo* info = mUnk9B0->mMap.fn_803BA0CC(1, mUnk80[index].mId);
+        if (mSaveData != 0) {
+            const GameSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(1, mUnk80[index].mId);
             if (info != 0 && !info->mIsAlive) {
                 chara->mUnk12A9_10 = 0;
                 fn_8008B978(&chara->mModel, 1);
@@ -495,8 +495,8 @@ CharaTask* GameScene::fn_803C0938(int index) {
             chara->mUnk510 = mUnk90[index].mUnk28 + 213;
         }
         chara->mUnk137C |= mUnk90[index].mFlags;
-        if (mUnk9B0 != 0) {
-            const GameSceneSaveData::CharaLoadInfo* info = mUnk9B0->mMap.fn_803BA0CC(3, mUnk90[index].mId);
+        if (mSaveData != 0) {
+            const GameSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(3, mUnk90[index].mId);
             if (info != 0 && !info->mIsAlive) {
                 chara->mUnk12A9_10 = 0;
                 fn_8008B978(&chara->mModel, 1);
@@ -537,8 +537,8 @@ CharaTask* GameScene::fn_803C0C2C(int index) {
         if ((chara->mUnk137C & 0x20) == 0x20) {
             chara->mUnk12A5_01 = 1;
         }
-        if (mUnk9B0 != 0) {
-            const GameSceneSaveData::CharaLoadInfo* info = mUnk9B0->mMap.fn_803BA0CC(2, mUnk88[index].mId);
+        if (mSaveData != 0) {
+            const GameSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(2, mUnk88[index].mId);
             if (info != 0 && !info->mIsAlive) {
                 chara->mUnk12A9_10 = 0;
                 fn_8008B978(&chara->mModel, 1);

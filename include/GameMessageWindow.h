@@ -36,6 +36,7 @@ public:
     bool IsClosed() const { return mState == STATE_CLOSED; }
     bool IsOpen() const { return mState == STATE_OPEN || mState == STATE_CHOICE; }
     GameChoiceWindow* GetChoice() const { return mChoice; }
+    int GetState() const { return mState; }  // inlined in 0x8036E170
 
 private:
     void SetMessage();  // 0x803B5974: writes mMessage to the layout

@@ -17,7 +17,7 @@
 #include "db/Skill.h"
 
 extern "C" {
-void fn_80570A78(GameTask::Unk5590* arg0, const atn::EfpFile* efp);
+void fn_80570A78(Unk5590* arg0, const atn::EfpFile* efp);
 extern const atn::Matrix3x4 lbl_807C7060;  // identity
 }
 

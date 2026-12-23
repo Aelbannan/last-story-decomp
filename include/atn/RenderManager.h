@@ -51,6 +51,8 @@ public:
     Camera mUnk558;                // +0x558
     unsigned char mUnk74C[0x208];  // +0x74C: unknown
     int mUnk954;                   // +0x954: cleared after the 3D and the depth layer
+    unsigned char mUnk958[0x5400C];  // +0x958: unknown
+    int mUnk54964;                 // +0x54964: set while the player hides (0x8036A158)
 };
 
 }  // namespace atn

@@ -32,6 +32,7 @@ class Cut : public Node {
 public:
     Sequence* mSequence;  // +0x08
     int mUnk0C;           // +0x0C
+    int mUnk10;           // +0x10, how the event can be skipped, 1 to 3 (0x8036AB50)
 };
 
 // The resources of one kind in a sequence, sizeof 0x10. The class name is in LastWorld_tools.rso.

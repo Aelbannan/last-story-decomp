@@ -37,6 +37,15 @@ public:
     void fn_8037D758();                                             // 0x8037D758, plays the music of the global flags
     void fn_8037D808();                                             // 0x8037D808, saves the music in the global flags
 
+    // Inlined in 0x80368864, name descriptive.
+    bool IsChanging() const {
+        bool changing = false;
+        if (3 <= mState && mState <= 5) {
+            changing = true;
+        }
+        return changing;
+    }
+    float GetVolume() const { return mCurrent.mVolume; }  // inlined in 0x80374190, name descriptive
     int GetNumber() const { return mUnk84 != 0 ? mNext.mNumber : mCurrent.mNumber; }
 
     int GetState() const { return mState; }  // inlined at 0x803C0500; the name is descriptive

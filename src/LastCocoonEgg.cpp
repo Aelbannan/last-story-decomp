@@ -245,7 +245,7 @@ bool LastCocoonEgg::Query() {
             mPlayerStates.push_back(state);
         }
         mUnk2560.mBloom = atn::RenderConfig::GetInstance()->GetBloom();
-        mUnk2560.mColor = atn::RenderConfig::GetInstance()->GetUnk324();
+        mUnk2560.mColor = atn::RenderConfig::GetInstance()->GetColorMatrix();
         mUnk2630.mBloom = mUnk2560.mBloom;
         mUnk2630.mColor = mUnk2560.mColor;
         for (int i = 0; i < 4; i++) {

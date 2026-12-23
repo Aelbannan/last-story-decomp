@@ -2,6 +2,7 @@
 #ifndef STD_MAP_H
 #define STD_MAP_H
 
+#include <functional>
 #include <memory>
 #include <msl_utility>
 #include <stdio.h>
@@ -18,11 +19,6 @@ struct pair {
 
     T1 first;
     T2 second;
-};
-
-template <class T>
-struct less {
-    bool operator()(const T& a, const T& b) const { return a < b; }
 };
 
 // Red-black tree of the runtime's C++ library. The names of the classes and of insert_node_at and balance_insert are in

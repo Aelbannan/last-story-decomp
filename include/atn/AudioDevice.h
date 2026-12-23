@@ -21,6 +21,12 @@ public:
 private:
     int mUnk00;      // +0x00
     int mIsOpen;     // +0x04: set once the sound archive is open (0x80049C08)
+    unsigned char mUnk08[0x8B8];  // +0x08, unknown
+
+public:
+    int mUnk8C0;     // +0x8C0, given to 0x8004A1D4 when the field menu closes (0x8036E624)
+
+private:
 
     static AudioDevice* instance_;  // 0x8087EE90
 };

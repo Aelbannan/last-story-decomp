@@ -29,11 +29,21 @@ public:
         }
         return result;
     }
+    // Inlined in 0x80376568: is the key held.
+    bool On(Port port, unsigned short key) const {
+        bool result = false;
+        if (mActive != 0) {
+            if (CheckKeyState(mOn[port], key) != 0) {
+                result = true;
+            }
+        }
+        return result;
+    }
     int CheckKeyState(const KeyState& state, unsigned short key) const;  // 0x8007708C
 
     static Keyboard* instance_;  // 0x8087EEF0
 
-    unsigned char mUnk000[0x34];    // +0x000, unknown
+    KeyState mOn[2];                // +0x000, only the first is seen in use (0x80376664)
     KeyState mPress[PORT_MAX];      // +0x034
     KeyState mUnk09C[PORT_MAX];     // +0x09C, used by the debug menu (0x80088E58)
     unsigned char mUnk104[0xC8C];   // +0x104, unknown

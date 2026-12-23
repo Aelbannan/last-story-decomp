@@ -44,7 +44,7 @@ int fn_80213B78(int id, int mapType, int mapNo, int subNo);
 int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                 unsigned int flags, const SkillOption* option, int, int);
 extern const SkillOption lbl_807C6B90;  // default options
-int fn_8013354C(CharaStatus* status, int exp, Inventory::Growth* growth);
+int fn_8013354C(CharaStatus* status, int exp, CharaStatusBase::Unk1A8* growth);
 int fn_803752F4(GameTask* game, const char* mapName);
 int fn_803754F0(GameTask* game);
 int fn_80375B78(GameTask* game, int a);

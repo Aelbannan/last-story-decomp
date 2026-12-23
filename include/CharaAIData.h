@@ -121,7 +121,7 @@ public:
     int mUnkEC;                  // +0xEC, number of motions in mUnkF0
     short mUnkF0[4];             // +0xF0, ids of motions, -1 for none
     atn::Vector3 mUnkF8;         // +0xF8, position to go to
-    int mUnk104;                 // +0x104, id of a GameScene::Point; not written by the constructor
+    int mUnk104;                 // +0x104, id of a gs::WarpPoint; not written by the constructor
     float mUnk108;               // +0x108, distance
     CharaTask* mUnk10C;          // +0x10C
     SkillEffect* mUnk110;        // +0x110, the character goes to its position (0x8013A4E8)

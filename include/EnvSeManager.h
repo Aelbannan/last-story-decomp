@@ -110,6 +110,12 @@ public:
     void fn_803605EC(float volume, int frame);        // 0x803605EC, sets mUnk188 and mUnk184
     void fn_80360848(int clear, unsigned int bits, int frame);  // 0x80360848, changes mUnk080 and stops or starts the music
 
+    // Inlined in 0x8036E494 and 0x8036E624; the name is descriptive.
+    void SetUnk06C(int a) {
+        mUnk070 = mUnk06C;
+        mUnk06C = a;
+    }
+
     // Inlined in 0x8037CB38; the names are descriptive.
     void ReduceVolume(int frame) {
         if (mUnk18C == 0) {

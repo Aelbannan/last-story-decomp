@@ -39,6 +39,7 @@ public:
 
     // Inlined in 0x80145334, the name is descriptive.
     const atn::static_vector<MapTask*, 64>& GetMaps() const { return mMapTasks; }
+    void SetUnk14C(int id) { mUnk14C = id; }  // inlined in 0x8036EA6C
 
     static MapManager* instance_;  // 0x8087F558
 

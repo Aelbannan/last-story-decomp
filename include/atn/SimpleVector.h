@@ -94,6 +94,20 @@ public:
         }
     }
 
+    // Inlined in 0x80368280; the names follow the standard library.
+    T* begin() { return mData; }
+    T* end() { return mData + mSize; }
+    void erase(T* first, T* last) {
+        if (first != last) {
+            unsigned int count = last - first;
+            unsigned int index = first - mData;
+            for (; index < mSize - count; index++) {
+                mData[index] = mData[index + count];
+            }
+            mSize -= count;
+        }
+    }
+
     T& operator[](int index) { return mData[index]; }
     const T& operator[](int index) const { return mData[index]; }
 

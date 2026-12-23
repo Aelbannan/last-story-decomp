@@ -20,7 +20,14 @@ public:
     virtual void LoopExecute();
     virtual void Draw();
 
-    unsigned char mPad48[0x180];
+    // sizeof 0xB0 at most, set up by 0x800AFEBC. The type name is unknown.
+    struct Unk118 {
+        unsigned char mUnk00[0xB0];
+    };
+    Unk118* GetUnk118() { return &mUnk118; }
+
+    unsigned char mPad48[0xD0];
+    Unk118 mUnk118;  // +0x118
     PostFxManagerGroup mGroup1C8;
     PostFxGodRay mGodRay;
     unsigned char mPad32C[0x14];

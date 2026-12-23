@@ -3,10 +3,11 @@
 #define ATN_MEMORYMANAGER_H
 
 #include "MemoryTag.h"
+#include "atn/DLAllocator.h"
 
 namespace atn {
 
-// Heap owner behind operator new and delete. Only the first two members are known.
+// Heap owner behind operator new and delete. Only the members used so far are listed.
 class MemoryManager {
 public:
     static MemoryManager* Instance();  // 0x800827E0
@@ -18,6 +19,11 @@ public:
     // Allocates from the normal heap and then from the spare one (+0x168). The name is unknown.
     unsigned char* fn_800838B8(unsigned long size, unsigned long align, MemoryTag tag, const char* file,
                                const char* func, int line);
+
+    // Inlined in 0x8036BC40, the names are descriptive.
+    unsigned int GetMem1Size() { return mUnk138.GetEnd() - mUnk138.GetBegin() + 4; }
+    unsigned int GetMem2Size() { return mUnk150.GetEnd() - mUnk150.GetBegin() + 4; }
+    unsigned int GetDebugSize() { return mUnk168.GetEnd() - mUnk168.GetBegin() + 4; }
 
     // Sets the two values that the array operator new gives to 0x800838B8 (0x800846FC), 0x803C5FC4; called around the
     // allocation of many small arrays. The names are not known.
@@ -31,9 +37,12 @@ public:
         mUnk04 = 0x20;
     }
 
-private:
     int mUnk00;  // +0x00
     int mUnk04;  // +0x04, 0x20 if nothing else is set
+    unsigned char mUnk08[0x130];   // +0x008, unknown
+    DLAllocator mUnk138;           // +0x138, "MEM1" together with +0x150 (0x8036BC40)
+    DLAllocator mUnk150;           // +0x150, "MEM2"
+    DLAllocator mUnk168;           // +0x168, "MEMDBG", the spare heap
 };
 
 }  // namespace atn
