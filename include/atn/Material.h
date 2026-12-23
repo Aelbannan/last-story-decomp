@@ -6,24 +6,367 @@
 
 #include <revolution/GX.h>
 
+#include "atn/MindowsFolder.h"
+#include "atn/SimpleString.h"
+#include "atn/Texture.h"
+#include "atn/Vector3.h"
+#include "boost/function.h"
+#include "std/basic_string.h"
+
 namespace atn {
 
-// Only the members used so far are listed.
+class Material;
+
+// Description of a material in a model file, with the texture transforms as the exporter wrote them. The names are
+// descriptive; only the members used so far are listed.
+struct MaterialChunk {
+    struct Sampler {
+        unsigned char mUnk00[0x1C];  // +0x00
+        int mWrapS;                  // +0x1C
+        int mWrapT;                  // +0x20
+        unsigned char mUnk24[4];     // +0x24
+        int mMinFilter;              // +0x28
+        int mMagFilter;              // +0x2C
+    };
+
+    struct TexMatrix {
+        unsigned char mUnk00[0x1C];  // +0x00
+        float mScaleX;               // +0x1C
+        float mScaleY;               // +0x20
+        float mRotate;               // +0x24
+        float mTransX;               // +0x28
+        float mTransY;               // +0x2C
+    };
+
+    struct IndMatrix {
+        float mScaleX;  // +0x00
+        float mScaleY;  // +0x04
+        float mRotate;  // +0x08
+        float mTransX;  // +0x0C
+        float mTransY;  // +0x10
+    };
+
+    struct IndStage {
+        int mTexture;             // +0x00
+        unsigned char mUnk04[12];  // +0x04
+    };
+
+    unsigned char mUnk000[0x10];   // +0x000
+    const char* mName;             // +0x010
+    unsigned char mUnk014[0x60];   // +0x014
+    int mUnk074;                   // +0x074
+    unsigned char mUnk078[0x70];   // +0x078
+    Sampler** mSamplers;           // +0x0E8: one per texture
+    unsigned char mUnk0EC[0xC];    // +0x0EC
+    TexMatrix** mTexMatrices;      // +0x0F8: one per texture
+    unsigned char mUnk0FC[4];      // +0x0FC
+    IndMatrix mIndMatrices[3];     // +0x100
+    int mIndCount;                 // +0x13C
+    IndStage mIndStages[4];        // +0x140, the number is not certain
+    unsigned char mUnk180[0x894];  // +0x180
+    int mAlphaFunc;                // +0xA14
+    int mAlphaRef;                 // +0xA18
+    unsigned char mUnkA1C[0xC];    // +0xA1C
+    int mDepthTest;                // +0xA28
+    int mDepthFunc;                // +0xA2C
+    int mDepthWrite;               // +0xA30
+    unsigned char mUnkA34[4];      // +0xA34
+    int mBlendMode;                // +0xA38: 1 for blending
+    int mBlendSrc;                 // +0xA3C
+    int mBlendDst;                 // +0xA40
+    unsigned char mUnkA44[8];      // +0xA44
+    const char** mTextureNames;    // +0xA4C
+};
+
+// What the constructor of Material gets for a model. The name is descriptive.
+struct MaterialSource {
+    unsigned char mUnk00[0x10];  // +0x00
+    MaterialChunk* mChunk;       // +0x10
+};
+
+// Color channel that each component comes from. The name is descriptive.
+struct MaterialChannel {
+    MaterialChannel() : r(0), g(1), b(2), a(3) {}
+
+    unsigned char r;  // +0x00
+    unsigned char g;  // +0x01
+    unsigned char b;  // +0x02
+    unsigned char a;  // +0x03
+};
+
+// One texture of a material, sizeof 0x18. The class name is in LastWorld_tools.rso, which also has MaterialTextureMap
+// and MaterialTextureMatrix; the member names are descriptive.
+class MaterialTexture {
+public:
+    // Default values of MaterialTextureMatrix, separate constants in the game (0x80880B88).
+    static const float SCALE_X;
+    static const float SCALE_Y;
+    static const float ROTATE;
+    static const float TRANS_X;
+    static const float TRANS_Y;
+
+    // sizeof 0x14.
+    struct Matrix {
+        Matrix() : mScaleX(SCALE_X), mScaleY(SCALE_Y), mRotate(ROTATE), mTransX(TRANS_X), mTransY(TRANS_Y) {}
+        ~Matrix() {}
+
+        float mScaleX;  // +0x00
+        float mScaleY;  // +0x04
+        float mRotate;  // +0x08
+        float mTransX;  // +0x0C
+        float mTransY;  // +0x10
+    };
+
+    // 0x8007E9EC, for the arrays.
+    MaterialTexture()
+        : mTexture(0), mMatrix(0), mIndMatrix(0), mType(-1), mOwnsTexture(0), mWrapS(0), mWrapT(0), mMinFilter(1),
+          mMagFilter(1) {}
+    explicit MaterialTexture(int type);  // 0x8007AA30
+    MaterialTexture(const MaterialTexture& other)
+        : mTexture(0), mMatrix(0), mIndMatrix(0), mOwnsTexture(0), mWrapS(0), mWrapT(0) {
+        *this = other;
+    }
+    ~MaterialTexture();  // 0x8007AA64
+    MaterialTexture& operator=(const MaterialTexture& other);
+    // For the sort in 0x8007C46C, the textures of a material are in the order of their types.
+    bool operator<(const MaterialTexture& other) const { return mType < other.mType; }
+
+    void fn_8007AB38(const MaterialChunk* chunk, int index);  // 0x8007AB38: takes everything but the texture
+    static int fn_8007B078(const char* name);                 // 0x8007B078: number of a texture type, -1 for none
+    void fn_8007B100();                                       // 0x8007B100: gives wrap mode and filter to the texture
+    const char* fn_8007B260(const char* file, Material* material, const char* text);  // 0x8007B260: reads a text file
+    void fn_8007C018(const char* name, int arg1);                                   // 0x8007C018: loads a texture
+    static void fn_8007C0D4(MindowsListener* listener, int** value);  // 0x8007C0D4: callback of the debug menu
+
+    void AddMindows(MindowsFolder* parent);  // inlined in 0x800816B4, the name is descriptive
+
+    float GetScaleX() const { return mMatrix != 0 ? mMatrix->mScaleX : SCALE_X; }
+    float GetScaleY() const { return mMatrix != 0 ? mMatrix->mScaleY : SCALE_Y; }
+    float GetTransX() const { return mMatrix != 0 ? mMatrix->mTransX : TRANS_X; }
+    float GetTransY() const { return mMatrix != 0 ? mMatrix->mTransY : TRANS_Y; }
+    float GetIndScaleX() const { return mIndMatrix != 0 ? mIndMatrix->mScaleX : SCALE_X; }
+    float GetIndScaleY() const { return mIndMatrix != 0 ? mIndMatrix->mScaleY : SCALE_Y; }
+    float GetIndTransX() const { return mIndMatrix != 0 ? mIndMatrix->mTransX : TRANS_X; }
+    float GetIndTransY() const { return mIndMatrix != 0 ? mIndMatrix->mTransY : TRANS_Y; }
+
+    // The matrices exist only if something sets them.
+    void CreateMatrix() {
+        if (mMatrix == 0) {
+            mMatrix = new (MEMORY_TAG_6, "", "", 0) Matrix;
+        }
+    }
+    void CreateIndMatrix() {
+        if (mIndMatrix == 0) {
+            mIndMatrix = new (MEMORY_TAG_6, "", "", 0) Matrix;
+        }
+    }
+    void SetScaleX(float value) {
+        CreateMatrix();
+        mMatrix->mScaleX = value;
+    }
+    void SetScaleY(float value) {
+        CreateMatrix();
+        mMatrix->mScaleY = value;
+    }
+    void SetRotate(float value) {
+        CreateMatrix();
+        mMatrix->mRotate = value;
+    }
+    void SetTransX(float value) {
+        CreateMatrix();
+        mMatrix->mTransX = value;
+    }
+    void SetTransY(float value) {
+        CreateMatrix();
+        mMatrix->mTransY = value;
+    }
+    void SetIndScaleX(float value) {
+        CreateIndMatrix();
+        mIndMatrix->mScaleX = value;
+    }
+    void SetIndScaleY(float value) {
+        CreateIndMatrix();
+        mIndMatrix->mScaleY = value;
+    }
+    void SetIndRotate(float value) {
+        CreateIndMatrix();
+        mIndMatrix->mRotate = value;
+    }
+    void SetIndTransX(float value) {
+        CreateIndMatrix();
+        mIndMatrix->mTransX = value;
+    }
+    void SetIndTransY(float value) {
+        CreateIndMatrix();
+        mIndMatrix->mTransY = value;
+    }
+
+    void DeleteMatrices() {
+        if (mMatrix != 0) {
+            delete mMatrix;
+            mMatrix = 0;
+        }
+        if (mIndMatrix != 0) {
+            delete mIndMatrix;
+            mIndMatrix = 0;
+        }
+    }
+    void DeleteTexture() {
+        if (mOwnsTexture != 0 && mTexture != 0) {
+            delete mTexture;
+            mOwnsTexture = 0;
+            mTexture = 0;
+        }
+    }
+    void SetTexture(Texture* texture) {
+        DeleteTexture();
+        mTexture = texture;
+    }
+    // Deletes the matrices and copies those of the other one.
+    void CopyMatrices(const MaterialTexture& other);
+
+    SimpleStringBase<char, 0> mName;  // +0x00
+    Texture* mTexture;                // +0x04
+    Matrix* mMatrix;                  // +0x08
+    Matrix* mIndMatrix;               // +0x0C
+    signed char mType;                // +0x10: index of a texture type name
+    unsigned char mOwnsTexture;       // +0x11
+    signed char mWrapS;               // +0x12
+    signed char mWrapT;               // +0x13
+    signed char mMinFilter;           // +0x14
+    signed char mMagFilter;           // +0x15
+};
+
+// Moves the matrices of a texture, sizeof 0x54. The names are descriptive.
+struct MaterialAnimation {
+    MaterialAnimation();  // 0x8007C0D8
+
+    int mType;                   // +0x00: of the texture
+    MaterialTexture* mTexture;   // +0x04
+    float mScaleX;               // +0x08
+    float mScaleY;               // +0x0C
+    float mRotate;               // +0x10
+    float mTransX;               // +0x14: per frame, like the others
+    float mTransY;               // +0x18
+    float mIndScaleX;            // +0x1C
+    float mIndScaleY;            // +0x20
+    float mIndRotate;            // +0x24
+    float mIndTransX;            // +0x28
+    float mIndTransY;            // +0x2C
+    Vector3 mWaveX;              // +0x30: a sine that is added, amplitude, frequency and phase
+    Vector3 mWaveY;              // +0x3C
+    float mTimeX;                // +0x48
+    float mTimeY;                // +0x4C
+    unsigned char mHasInd : 1;   // +0x50
+    unsigned char mHasWave : 1;  //
+};
+
+// sizeof 0x54, from a model file or from a text file. GetNumTextures and GetTexture are in LastWorld_tools.rso; the
+// member names are descriptive.
 class Material {
 public:
-    ~Material();  // 0x8007C3F8
+    // Settings of the pixel engine. The name is descriptive.
+    struct State {
+        unsigned int mAlphaTest : 1;
+        unsigned int mAlphaFunc : 3;
+        unsigned int mAlphaRef : 8;
+        unsigned int mBlend : 1;
+        unsigned int mBlendSrc : 3;
+        unsigned int mBlendDst : 3;
+        unsigned int mCullFront : 1;
+        unsigned int mFog : 1;
+        unsigned int mDepthTest : 1;
+        unsigned int mDepthFunc : 3;
+        unsigned int mDepthWrite : 1;
+        unsigned int mUnk14_26 : 1;
+        unsigned int mUnk14_27 : 1;
+        unsigned int mUnk14_28 : 4;
+    };
 
-    unsigned int GetCrc() const { return mCrc; }             // 0x804AC3D0, name descriptive
+    explicit Material(MaterialSource* source);  // 0x8007C144
+    ~Material();                                // 0x8007C3F8
+
+    unsigned int GetNameCrc() const { return mNameCrc; }     // 0x804AC3D0, name descriptive
     GXColor GetUnk18() const { return mUnk18; }              // 0x8000DD98
     void SetUnk18(const GXColor& color) { mUnk18 = color; }  // 0x80316F9C
+    int GetNumTextures() const { return mTextureNum; }
+    MaterialTexture* GetTexture(int index) const { return &mTextures[index]; }
+    MaterialChannel GetChannel() const { return mChannel; }
+    void SetChannel(MaterialChannel channel) { mChannel = channel; }
 
-    unsigned int mCrc;           // +0x00, of the name (0x80093D98)
-    unsigned char mUnk04[0x14];  // +0x04, unknown
-    GXColor mUnk18;              // +0x18
-    GXColor mUnk1C;              // +0x1C, third color of 0x80094958
-    GXColor mUnk20;              // +0x20, second color of 0x80094958
-    unsigned char mUnk24[0x20];  // +0x24, unknown
-    int mUnk44;                  // +0x44, highest bits of the sort key (0x800BC438)
+    const char* fn_8007C46C(const char* file, const char* text, int size);  // 0x8007C46C: reads a text file
+    void fn_8007FAF0(int mode);                                            // 0x8007FAF0: sets the pixel engine mode
+    void fn_8007FE5C(const MaterialChunk* chunk);                          // 0x8007FE5C: the same from a model file
+    void fn_80080048(float time);                                          // 0x80080048: plays the animations
+    int fn_800804D0(int type) const;                // 0x800804D0: number of the texture with this type, or -1
+    MaterialTexture* fn_80080528(int type) const;   // 0x80080528: the texture itself, or 0
+    void fn_80080584(const Material* other);        // 0x80080584: copies everything but the textures
+    void fn_80080B34(const MaterialChunk* chunk);   // 0x80080B34: takes the names of the textures
+    // 0x80080C20: loads the textures, unless the function has them already.
+    void fn_80080C20(const std::string& path, const boost::function<Texture*(const std::string&)>& find);
+    void fn_80081080(char* shader);                 // 0x80081080: adds the kinds of textures to the shader name
+    void fn_80081514(float x, float y);             // 0x80081514: moves all textures
+    unsigned int fn_800816A8() const;               // 0x800816A8: is it transparent
+    void fn_800816B4(MindowsFolder* parent, const char* name);         // 0x800816B4: adds the debug menu
+    static void fn_80081BCC(MindowsListener* listener, int** value);  // 0x80081BCC: does nothing
+    void fn_80081BD0();                                              // 0x80081BD0: updates all textures
+    static const char* fn_80081C34(int type);  // 0x80081C34: file with the texture of this type, 0 for none
+    void fn_80081D00();                        // 0x80081D00: updates mPass
+
+private:
+    MaterialTexture* FindTexture(int type) {
+        for (int i = 0; i < mTextureNum; i++) {
+            int textureType = mTextures[i].mType;
+            if (textureType == type) {
+                return &mTextures[i];
+            }
+        }
+        return 0;
+    }
+    void SetAlphaTest(int func, int ref) {
+        mState.mAlphaTest = 1;
+        mState.mAlphaRef = ref;
+        mState.mAlphaFunc = func;
+    }
+    void SetBlend(int src, int dst) {
+        mState.mBlend = 1;
+        mState.mBlendSrc = src;
+        mState.mBlendDst = dst;
+    }
+    void SetCullFront(int cull) { mState.mCullFront = cull != 0; }
+    void SetDepth(int test, int func, int write) {
+        mState.mDepthTest = test;
+        mState.mDepthFunc = func;
+        mState.mDepthWrite = write;
+    }
+
+public:
+    unsigned int mNameCrc;        // +0x00, of the name (0x80093D98)
+    unsigned int mShaderCrc;      // +0x04
+    MaterialSource* mSource;      // +0x08
+    MaterialTexture* mTextures;   // +0x0C: owned, sorted by type
+    MaterialAnimation* mAnimations;  // +0x10: owned
+    State mState;                 // +0x14
+    GXColor mUnk18;               // +0x18
+    GXColor mUnk1C;               // +0x1C, third color of 0x80094958
+    GXColor mUnk20;               // +0x20, second color of 0x80094958
+    GXColor mRegColor[3];         // +0x24
+    float mSpecPower;             // +0x30
+    int mBrightness;              // +0x34: 0 to 3
+    MaterialChannel mChannel;     // +0x38
+    int mReflectivity;            // +0x3C
+    int mUnk40;                   // +0x40
+    int mSortPriority;            // +0x44, highest bits of the sort key (0x800BC438)
+    unsigned char mUnk48;         // +0x48: 1 for a projected shadow, 2 for a depth pass before the drawing
+    unsigned char mPass;          // +0x49: 1 opaque, 2 transparent, 4 needs the frame buffer, 8 reflection
+    unsigned char mTextureNum;    // +0x4A
+    unsigned char mAnimationNum;  // +0x4B
+    signed char mLighting;        // +0x4C
+    signed char mMode;            // +0x4D: index of a pixel engine mode name
+    unsigned char mMatSrc;        // +0x4E: 1 for the vertex color
+    unsigned char mSpecSrc;       // +0x4F
+    unsigned char mAmbSrc;        // +0x50
+    unsigned char mUnk51;         // +0x51, the same as mAmbSrc
 };
 
 // Weak at 0x8000DD14, name unknown.

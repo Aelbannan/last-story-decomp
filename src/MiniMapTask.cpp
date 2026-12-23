@@ -528,7 +528,7 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
     mModel.Render(manager);
 
     for (unsigned int i = 0; i < mModel.GetMaterialSet().mMaterials.size(); i++) {
-        fn_80093E30(&mModel, mModel.GetMaterialSet().mMaterials[i]->GetCrc(), 0);
+        fn_80093E30(&mModel, mModel.GetMaterialSet().mMaterials[i]->GetNameCrc(), 0);
     }
     fn_80093D98(&mModel, "m_house_alpha", 1);
     fn_80093D98(&mModel, "m_line_alpha", 1);
@@ -541,7 +541,7 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
         color.a = 1.0f;
         material->SetUnk18(color.ToGXColor());
         fn_8007FAF0(material, 1);
-        fn_80093E30(&mModel, material->GetCrc(), 1);
+        fn_80093E30(&mModel, material->GetNameCrc(), 1);
     }
     atn::GraphicsDevice::GetInstance()->fn_80075DEC();
     fn_800760D0(atn::GraphicsDevice::GetInstance());

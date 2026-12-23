@@ -12,7 +12,15 @@ public:
     ptr_string_base() : mText(0) {}   // 0x8020C4B0, 0x8021FB40
     virtual ~ptr_string_base() {}     // 0x8020C07C, 0x8021FB58
 
+    // Inlined in 0x80506D98: a copy never has a null pointer.
+    ptr_string_base& operator=(const ptr_string_base& other) {
+        mText = other.c_str();
+        return *this;
+    }
+
     const C* c_str() const { return mText != 0 ? mText : &nullChar_; }  // inlined in 0x8021FD7C and 0x8021BE98
+
+    const C* GetText() const { return mText; }  // may be null; the name is descriptive
 
     const C* mText;  // +0x04
 

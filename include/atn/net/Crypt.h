@@ -15,11 +15,13 @@ public:
         mBufferB = (char*)MemoryManager::Instance()->fn_800838B8(0x1000, 32, MEMORY_TAG_5, "", "", 0);
     }
     virtual ~Crypt();
-    virtual unsigned char processData() = 0;
+    virtual const char* processData() = 0;  // the key
     virtual int getBlockSize() = 0;
     virtual int addChecksum(char* dest, unsigned int size, const char* data, unsigned int offset) = 0;
     virtual int verifyChecksum(char* buffer, int size) = 0;
     virtual char* generateData(unsigned int mode, char* buffer, int size) = 0;
+
+    int fn_805089E4(unsigned int mode, char* buffer, int* size);  // 0x805089E4: encrypts or decrypts
 
 protected:
     int mField04;

@@ -248,7 +248,7 @@ public:
     unsigned char mUnk038[4];      // +0x038, unknown
     Color mClearColor;             // +0x03C
     MindowsFolder* mFolder;        // +0x04C, the "Render" debug folder; RenderManager adds to it (0x800BD104)
-    unsigned char mUnk050[4];      // +0x050, unknown
+    int mUnk050;                   // +0x050, materials then use the shaders "default" and "color" (0x80081080)
     Bloom mBloom;                  // +0x054
     Dof mDof;                      // +0x0D4
     ShadowParam mShadow;           // +0x104
@@ -267,7 +267,10 @@ public:
     float mUnk218;                 // +0x218, distance from which CharaTask::Update leaves the motion out
     float mUnk21C;                 // +0x21C, distance from which CharaTask::ControlMotion plays only one motion
     int mUnk220;                   // +0x220, beyond mUnk21C only one of so many frames is calculated (0x80145334)
-    unsigned char mUnk224[0x1C];   // +0x224, unknown
+    int mTexAnisotropy;            // +0x224, for textures with mipmaps (0x8007B100); the names are descriptive
+    int mTexEdgeLod;               // +0x228
+    float mTexLodBias;             // +0x22C
+    unsigned char mUnk230[0x10];   // +0x230, unknown
     MotionBlur mMotionBlur;                // +0x240
     GodRay mGodRay;                // +0x264
     Unk2AC mUnk2AC;                // +0x2AC

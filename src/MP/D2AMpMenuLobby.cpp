@@ -51,9 +51,6 @@ void fn_804C38C0(MP::D2AMpMenuMessageList* list, int);
 
 // MP::Manager2
 
-const MP::LevelTable::Level* fn_805075C8(const MP::LevelTable* table, int exp);
-void fn_8050A4E4(MP::ManagerMP* manager, int);
-void fn_8050A638(MP::ManagerMP* manager, int);
 }
 
 namespace MP {
@@ -320,7 +317,7 @@ void D2AMpMenuLobby::fn_804BC628(int state) {
             break;
         case 10:
             lbl_8087F610->mUnk53C = 1;
-            fn_8050A638(lbl_8087F628, 1);
+            lbl_8087F628->fn_8050A638(1);
             fn_804ACAF8(lbl_8087F588);
             fn_804ACDBC(lbl_8087F588);
             atn::D2A_Task::Play(mConnect, 1.0f, 1);
@@ -637,7 +634,7 @@ inline bool D2AMpMenuLobby::StartGame() {
         return false;
     }
     lbl_8087F610->mUnk999C = 1;
-    fn_8050A4E4(lbl_8087F628, 1);
+    lbl_8087F628->fn_8050A4E4(1);
     return true;
 }
 
@@ -1302,7 +1299,7 @@ void D2AMpMenuLobby::fn_804C18A8() {
         const ManagerMP::Player* member = lbl_8087F628->GetMember(id);
         PlayerInfo* player = lbl_8087F610->FindPlayer(id);
         // The original does not use the result.
-        fn_805075C8(&lbl_8087F610->mLevelTable, member != 0 ? member->mUnk30 : 0);
+        lbl_8087F610->mRankMarkTable.fn_805075C8(member != 0 ? member->mUnk30 : 0);
         if (player == 0) {
             mSlots[i].mEmpty = 1;
             mSlots[i].mTeam = 0;

@@ -9,6 +9,7 @@
 #include "CostumeEditParam.h"
 #include "Inventory.h"
 #include "MP/SaveLoad.h"
+#include "MP/Table.h"
 #include "MP/Text.h"
 #include "MemoryTag.h"
 #include "atn/Camera.h"
@@ -48,6 +49,7 @@ extern "C" int fn_8050CDAC();
 namespace MP {
 
 class Manager2;
+class SaveLoad;
 
 // The names of all structures, members and inline methods in this file are descriptive; the real ones are unknown.
 // Only MP::Manager2 itself is in the RTTI (0x80791710). Functions without a proven name keep their address.
@@ -117,92 +119,7 @@ struct MatchRule {
     unsigned char mUnk5B4;  // +0x58, flags (0x804C08DC)
 };
 
-struct ProfileData;
-struct GameServer;
-
-// Functions that the network thread calls, sizeof 0x28; passed to 0x8050CF20. The name is descriptive.
-struct NetCallbacks {
-    NetCallbacks()
-        : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk10(0), mUnk14(0), mUnk18(0), mUnk1C(0), mUnk20(0), mUnk24(0) {
-    }
-
-    typedef int (*ReceiveFunc)(unsigned int id, const unsigned char* data, unsigned int size);
-    typedef void (*Func)();
-    typedef int (*SaveFunc)(atn::net::Manager::UserData* list, int size);
-    typedef int (*StateFunc)();
-    typedef int (*ProfileFunc)(ProfileData* data, int write);
-    typedef int (*ServerFunc)(const GameServer* server);
-    typedef int (*AcceptFunc)(const unsigned char* data);
-
-    int mUnk00;   // +0x00, without the service for the friends
-    int mUnk04;   // +0x04
-    ReceiveFunc mUnk08;  // +0x08, 0x804EE044
-    ProfileFunc mUnk0C;  // +0x0C, 0x804ED76C
-    ServerFunc mUnk10;  // +0x10, 0x804EDB10
-    AcceptFunc mUnk14;  // +0x14, 0x804EDCD0
-    SaveFunc mUnk18;   // +0x18, 0x804F7ECC
-    SaveFunc mUnk1C;   // +0x1C, 0x804F7EF4
-    StateFunc mUnk20;  // +0x20, 0x804F7F1C
-    StateFunc mUnk24;  // +0x24, 0x804F7F38
-};
-
-// Scores of all players, sizeof 0x754. Constructor 0x8050B9A8. The name is descriptive.
-class Ranking {
-public:
-    Ranking() : mUnk00(0), mUnk734(0) {
-        mUnk04 = -1;
-        mUnk08 = -1;
-        mUnk0C = -1;
-        mUnk10 = -1;
-    }
-
-    struct Entry {
-        // The better one comes first, inlined in std::sort (0x804F62DC).
-        bool operator<(const Entry& other) const {
-            if (mScore != other.mScore) {
-                return mScore > other.mScore;
-            }
-            if (mUnk10 != other.mUnk10) {
-                return mUnk10 < other.mUnk10;
-            }
-            if (mUnk04 != other.mUnk04) {
-                return mUnk04 < other.mUnk04;
-            }
-            if (mUnk18 != other.mUnk18) {
-                return mUnk18 < other.mUnk18;
-            }
-            return this < &other;
-        }
-
-        unsigned int mPlace;  // +0x00
-        int mUnk04;           // +0x04
-        int mScore;           // +0x08
-        int mUnk0C;           // +0x0C
-        unsigned int mUnk10;  // +0x10
-        int mUnk14;           // +0x14
-        unsigned int mUnk18;  // +0x18
-    };
-
-    int GetUnk00() const { return mUnk00; }  // 0x804D5FA4
-    void SetUnk00(int state) {               // 0x804D65E0
-        if (state == 2) {
-            fn_8050CDAC();
-        }
-        if (state == 2 && mUnk738[6] != -1) {
-            (&mUnk04)[mUnk738[6]] = -1;
-        }
-        mUnk00 = state;
-    }
-
-    int mUnk00;                              // +0x000
-    int mUnk04;                              // +0x004
-    int mUnk08;                              // +0x008
-    int mUnk0C;                              // +0x00C
-    int mUnk10;                              // +0x010
-    atn::static_vector<Entry, 65> mEntries;  // +0x014
-    int mUnk734;                             // +0x734
-    int mUnk738[7];                          // +0x738
-};
+typedef atn::net::Ranking Ranking;
 
 // sizeof 0x10
 struct StateMachine {
@@ -402,125 +319,6 @@ struct ListEntry : CharaSlot {
     unsigned int mUnkB0_7FFFFFFF : 31;
 };
 
-// sizeof 0x8C, at +0x610
-struct LevelTable {
-    LevelTable() { memset(this, 0, sizeof(*this)); }
-
-    // Record of the table, sizeof 0x14.
-    struct Level {
-        int mUnk00;  // +0x00, number for MP::Text (0x804FA890)
-        int mLimit;  // +0x04: the record is for values below it (0x805075C8)
-        int mUnk08;  // +0x08
-        int mUnk0C;  // +0x0C
-        int mUnk10;  // +0x10
-    };
-
-    atn::SimpleArray<Level> mLevels;  // +0x00
-    int mUnk08[33];                // +0x08
-};
-
-// sizeof 0x104
-struct ItemTableEntry {
-    ItemTableEntry() { memset(this, 0, sizeof(*this)); }
-
-    int mUnk00;        // +0x00
-    int mIds[32];      // +0x04
-    int mWeights[32];  // +0x84
-};
-
-// Contents of item_table.csv, sizeof 0x2084
-struct ItemTable {
-    ItemTable() : mCount(0) {}
-
-    int mCount;                    // +0x0000
-    ItemTableEntry mEntries[32];   // +0x0004
-};
-
-// sizeof 0x44
-struct WaveTableEntry {
-    WaveTableEntry() : mUnk00(0) {}
-
-    int mUnk00;      // +0x00
-    int mUnk04[16];  // +0x04
-};
-
-// Contents of wave_table.csv, sizeof 0x198
-struct WaveTable {
-    WaveTableEntry mEntries[6];
-};
-
-// Voice message of the online game, sizeof 0x1C (0x804C54FC). The names are descriptive.
-struct PlayMessage {
-    const wchar_t* GetText() const { return mText.c_str(); }
-
-    unsigned int mSound;         // +0x00, number for atn::SE::Play (0x804CA200)
-    unsigned int mGroups : 24;   // +0x04, one bit for each group of the message menu (0x804CCA7C)
-    unsigned int mUnk04 : 8;
-    unsigned int mSpeaker : 8;   // +0x08, category of the speaker, 19 for all (0x804CC27C)
-    unsigned int mUnk08 : 24;
-    short mTime;                 // +0x0C, how long it is shown (0x804F50E0)
-    short mUnk0E;                // +0x0E
-    int mCharaId;                // +0x10, 0 for none (0x804CC244)
-    atn::ptr_string_base<wchar_t, 0> mText;  // +0x14
-};
-
-// All messages by category, sizeof 0x100, constructed at 0x804D059C. The names are descriptive.
-class PlayMessageTable {
-public:
-    PlayMessageTable() : mText(0) {}
-    ~PlayMessageTable() {
-        delete[] mText;
-        mText = 0;
-    }
-
-    enum {
-        CATEGORY_COUNT = 20,
-        CATEGORY_ALL = 21  // the index runs through the first 20 categories
-    };
-
-    PlayMessage* Get(int category, int index);  // 0x804C54FC
-    int GetCount(int category) const {
-        if (category < 0 || CATEGORY_ALL < category) {
-            return 0;
-        }
-        if (category < CATEGORY_ALL) {
-            return mMessages[category].size();
-        }
-        int count = 0;
-        for (int i = 0; i < CATEGORY_COUNT; i++) {
-            count += mMessages[i].size();
-        }
-        return count;
-    }
-
-private:
-    atn::SimpleVector<PlayMessage> mMessages[21];  // +0x00
-    wchar_t* mText;                                // +0xFC, freed with delete[] (0x804D23A8)
-};
-
-inline PlayMessage* PlayMessageTable::Get(int category, int index) {
-    if (category < 0 || CATEGORY_ALL < category) {
-        return 0;
-    }
-    if (category < CATEGORY_ALL) {
-        if (index < 0 || (int)mMessages[category].size() <= index) {
-            return 0;
-        }
-        return &mMessages[category][index];
-    }
-    if (index < 0) {
-        return 0;
-    }
-    int i;
-    for (i = 0; i < CATEGORY_COUNT && mMessages[i].size() <= index; i++) {
-        index -= mMessages[i].size();
-    }
-    if (i < CATEGORY_COUNT) {
-        return Get(i, index);
-    }
-    return 0;
-}
-
 // Result of a match, sizeof 0x6B34. The numbers in the names from +0x6AF0 on are the offsets in Manager2.
 struct MatchResult {
     void Clear() {
@@ -549,7 +347,7 @@ struct MatchResult {
     int mUnk9678;                                         // +0x6AF8
     int mUnk967C;                                         // +0x6AFC
     int mUnk9680;                                         // +0x6B00
-    const LevelTable::Level* mUnk9684;                    // +0x6B04
+    const RankMarkTable::Rank* mUnk9684;                    // +0x6B04
     int mUnk9688;                                         // +0x6B08
     int mUnk968C;                                         // +0x6B0C
     int mUnk9690;                                         // +0x6B10
@@ -953,9 +751,8 @@ public:
     int mUnk604;                                                // +0x0604
     int mUnk608;                                                // +0x0608
     int mUnk60C;                                                // +0x060C
-    LevelTable mLevelTable;                                     // +0x0610
+    RankMarkTable mRankMarkTable;                               // +0x0610
     ItemTable mItemTable;                                       // +0x069C
-    WaveTable mWaveTables[2];                                   // +0x2720
     PlayMessageTable mMessages;                                 // +0x2A50
     atn::LH_Binary mUnk2B50;                                    // +0x2B50
     atn::LH_Binary mUnk2B58;                                    // +0x2B58
@@ -1001,7 +798,7 @@ public:
     int mUnk99B4;                                               // +0x99B4
     int mUnk99B8;                                               // +0x99B8, frames until the host counts as lost
     unsigned char mUnk99BC;                                     // +0x99BC
-    NetCallbacks mCallbacks;                                    // +0x99C0
+    atn::net::Manager::Callbacks mCallbacks;                    // +0x99C0
     unsigned char mUnk99E8;                                     // +0x99E8
     int mUnk99EC;                                               // +0x99EC
     unsigned char mUnk99F0;                                     // +0x99F0

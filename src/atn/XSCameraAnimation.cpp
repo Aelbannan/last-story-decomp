@@ -1,30 +1,12 @@
 #include "atn/XSCameraAnimation.h"
 
+#include "atn/AnimEngine.h"
+
 #include "atn/MatrixUtil.h"
 
 #include <algorithm>
 #include <float.h>
 #include <string.h>
-
-// Cubic curve between two keys, sizeof 0x28. The names are unknown.
-struct Unk80507794 {
-    struct Key {
-        Key(float frame, float value, float tangentX, float tangentY)
-            : mUnk00(frame), mUnk04(value), mUnk08(tangentX), mUnk0C(tangentY) {}
-
-        float mUnk00;  // +0x00
-        float mUnk04;  // +0x04
-        float mUnk08;  // +0x08
-        float mUnk0C;  // +0x0C
-    };
-
-    Unk80507794(float frame, const Key& a, const Key& b, bool arg3);  // 0x80507794
-    float fn_805077F4() const;                                        // 0x805077F4: value at the frame
-
-    float mUnk00[8];  // +0x00
-    float mUnk20;     // +0x20, frame
-    bool mUnk24;      // +0x24
-};
 
 namespace atn {
 
@@ -77,9 +59,9 @@ float XSCameraAnimation::fn_805BF218(const KeyAnimMap& keys, float frame) const 
     if (0.0f == prev->second.mUnk0C && 0.0f == prev->second.mUnk10) {
         return prevValue;
     }
-    Unk80507794::Key a(prevFrame, prevValue, prev->second.mUnk0C, prev->second.mUnk10);
-    Unk80507794::Key b(nextFrame, nextValue, next->second.mUnk04, next->second.mUnk08);
-    Unk80507794 curve(frame, a, b, true);
+    Vector4 a(prevFrame, prevValue, prev->second.mUnk0C, prev->second.mUnk10);
+    Vector4 b(nextFrame, nextValue, next->second.mUnk04, next->second.mUnk08);
+    AnimSegment curve(a, b, frame, true);
     return curve.fn_805077F4();
 }
 

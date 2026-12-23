@@ -20,7 +20,9 @@ public:
     unsigned int ConvertSjis(char* dest, const wchar_t* text, unsigned long size);  // 0x8006F420
     void fn_8006F548(std::wstring& dest, const char* text);  // 0x8006F548: converts Shift-JIS text
 
-    static Font* GetInstance() { return instance_; }  // name descriptive
+
+    static Font* GetInstance() { return instance_; }
+
     static Font* instance_;  // 0x8087EEC8
 };
 

@@ -15,6 +15,7 @@ public:
     Texture();                      // 0x800D5738
     ~Texture();                     // 0x800D5808
     void LoadRequest(const char* name);  // 0x800D5908
+    void fn_800D594C(const char* name);  // 0x800D594C: loads as well, meaning of the difference unknown
     int IsLoading();                // 0x800D59B8: builds the texture object once the file is there
     int CreateResolveTexture();     // 0x800D5A3C: allocates a buffer of the screen size, returns 1
     void fn_800D5B58(int width, int height, int format, int arg3, const char* name);  // 0x800D5B58: allocates a buffer
@@ -23,13 +24,23 @@ public:
     void fn_800D58A4();             // 0x800D58A4
     GXTexObj* fn_804ABF40() { return &mTexObj; }  // 0x804ABF40
 
+    // Both are inlined in 0x8007B100. IsValid is in LastWorld_tools.rso, the other name is descriptive.
+    bool IsValid() {
+        bool valid = false;
+        if (mBuffer != 0 || (IsLoading() == 0 && mHandle.GetState() == 3)) {
+            valid = true;
+        }
+        return valid;
+    }
+    int GetNumMipLevels() const { return mBuffer != 0 ? mUnk2F : mHandle.GetNumMipLevels(); }
+
     GXTexObj mTexObj;               // +0x00
     LH_Texture mHandle;             // +0x20
     unsigned char* mBuffer;         // +0x28: owned buffer of a render target
     unsigned char mIsCreated;       // +0x2C: mTexObj is ready; the member name is descriptive
     signed char mUnk2D;             // +0x2D: passed to 0x80478158, probably the wrap modes
     signed char mUnk2E;             // +0x2E
-    unsigned char mUnk2F;           // +0x2F: cleared by the constructor
+    signed char mUnk2F;             // +0x2F: number of mipmaps of mBuffer, cleared by the constructor
 };
 
 }  // namespace atn

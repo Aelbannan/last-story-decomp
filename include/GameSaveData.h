@@ -6,6 +6,11 @@
 #include "Inventory.h"
 #include "atn/Vector3.h"
 
+namespace MP {
+struct EquipData;
+struct WeaponData;
+}
+
 // Save data that is loaded at the start. The name is from LastWorld_tools.rso, sizeof 0x134A8 (memcpy 0x80365D14). The
 // inline destructor in 0x80365708 shows the two classes; their names are unknown.
 struct GameSaveData {
@@ -28,14 +33,32 @@ struct GameSaveData {
     struct Unk539C {
         Unk539C();  // 0x803BAA90
 
+        bool fn_803BAE54(MP::EquipData* data, int chara, int slot) const;  // 0x803BAE54
+
+        // 0x804D6114
+        CharaStatusBase* GetStatus(int index) {
+            if ((mValid & (1U << index)) == 1U << index) {
+                return &mStatus[index];
+            }
+            return 0;
+        }
+
         CharaStatusBase mStatus[7];  // +0x000, see CharaStatus.h
-        int mUnkFC0;                 // +0xFC0
+        unsigned int mValid;         // +0xFC0, one bit for each status
     };
     // sizeof is at least 0x6134, saved by 0x803BC2D4.
     struct Unk9E60 {
+        bool fn_803BD0FC(MP::EquipData* data, int chara, int slot) const;   // 0x803BD0FC
+        bool fn_803BD22C(MP::WeaponData* data, int chara, int slot) const;  // 0x803BD22C
+        int fn_803BD2B0(int id, int num);  // 0x803BD2B0: adds an item
+        int fn_803BD49C(int id) const;  // 0x803BD49C: number of items with this id, with the equipped ones
+
         unsigned char mUnk0000[0x11C4];     // +0x0000, unknown
         CostumeEditParamSet mUnk11C4[28];  // +0x11C4
     };
+    Unk539C* GetUnk539C() { return &mUnk539C; }  // 0x804D6140
+    Unk9E60* GetUnk9E60() { return &mUnk9E60; }  // inlined in 0x804E46E4
+
     int mUnk0000;                    // +0x0000
     MapInfo mMap;                    // +0x0004
     unsigned char mMapType;          // +0x4D10

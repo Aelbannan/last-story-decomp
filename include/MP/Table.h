@@ -1,0 +1,159 @@
+#pragma once
+#ifndef MP_TABLE_H
+#define MP_TABLE_H
+
+#include <string.h>
+
+#include "atn/SimpleArray.h"
+#include "atn/SimpleVector.h"
+#include "atn/ptr_string.h"
+#include "atn/static_vector.h"
+
+namespace MP {
+
+// The three tables are members of MP::Manager2. The names of the classes follow the names of the files.
+
+// Items that a player can win, item_table.csv. sizeof 0x23B4.
+class ItemTable {
+public:
+    // Block that starts with its number, sizeof 0x104.
+    struct Group {
+        Group() { memset(this, 0, sizeof(*this)); }
+
+        int mNo;           // +0x00
+        int mItemIds[32];  // +0x04
+        int mWeights[32];  // +0x84, 10 where the file has nothing
+    };
+
+    void fn_805061CC(const char* data, unsigned int size);  // reads the file
+    const Group* fn_80506530(int no) const;                 // 0 if there is none
+    int fn_80506560(int mode, int index, int rank) const;
+
+private:
+    // Inlined in 0x80506560, 0x80506530 is the same function out of line.
+    const Group* Find(int no) const {
+        for (unsigned int i = 0; i < mGroups.size(); i++) {
+            const Group& group = mGroups[i];
+            if (group.mNo == no) {
+                return &group;
+            }
+        }
+        return 0;
+    }
+
+    atn::static_vector<Group, 32> mGroups;   // +0x0000
+    atn::static_vector<int, 16> mPvp[6];     // +0x2084, numbers of groups by rank
+    atn::static_vector<int, 16> mRaid[6];    // +0x221C
+};
+
+// Voice message of the online game, sizeof 0x1C (0x804C54FC). The names are descriptive.
+struct PlayMessage {
+    // Copied as one block of 8 bytes.
+    struct Info {
+        unsigned int mGroups : 24;  // +0x00, one bit for each group of the message menu (0x804CCA7C)
+        unsigned int mUnk00 : 8;
+        unsigned int mSpeaker : 8;  // +0x04, category of the speaker, 19 for all (0x804CC27C)
+        unsigned int mUnk04 : 24;
+    };
+
+    PlayMessage() { memset(this, 0, sizeof(*this)); }  // 0x805072C8
+
+    const wchar_t* GetText() const { return mText.c_str(); }
+
+    unsigned int mSound;         // +0x00, number for atn::SE::Play (0x804CA200)
+    Info mInfo;                  // +0x04
+    short mTime;                 // +0x0C, how long it is shown (0x804F50E0)
+    short mUnk0E;                // +0x0E
+    int mCharaId;                // +0x10, 0 for none (0x804CC244)
+    atn::ptr_string_base<wchar_t, 0> mText;  // +0x14
+};
+
+// All messages by category, voice_table_xx.u16, sizeof 0x100, constructed at 0x804D059C. The names are descriptive.
+class PlayMessageTable {
+public:
+    PlayMessageTable() : mText(0) {}
+    ~PlayMessageTable() {
+        delete[] mText;
+        mText = 0;
+    }
+
+    enum {
+        CATEGORY_COUNT = 20,
+        CHARA_NUM = 20,
+        CATEGORY_ALL = 21  // the index runs through the first 20 categories
+    };
+
+    void fn_80506D98(const char* data, unsigned int size);  // 0x80506D98: reads the file
+
+    PlayMessage* Get(int category, int index);  // 0x804C54FC
+    int GetCount(int category) const {
+        if (category < 0 || CATEGORY_ALL < category) {
+            return 0;
+        }
+        if (category < CATEGORY_ALL) {
+            return mMessages[category].size();
+        }
+        int count = 0;
+        for (int i = 0; i < CATEGORY_COUNT; i++) {
+            count += mMessages[i].size();
+        }
+        return count;
+    }
+
+private:
+    atn::SimpleVector<PlayMessage> mMessages[CATEGORY_ALL];  // +0x00
+    wchar_t* mText;                                // +0xFC, freed with delete[] (0x804D23A8)
+};
+
+inline PlayMessage* PlayMessageTable::Get(int category, int index) {
+    if (category < 0 || CATEGORY_ALL < category) {
+        return 0;
+    }
+    if (category < CATEGORY_ALL) {
+        if (index < 0 || (int)mMessages[category].size() <= index) {
+            return 0;
+        }
+        return &mMessages[category][index];
+    }
+    if (index < 0) {
+        return 0;
+    }
+    int i;
+    for (i = 0; i < CATEGORY_COUNT && mMessages[i].size() <= index; i++) {
+        index -= mMessages[i].size();
+    }
+    if (i < CATEGORY_COUNT) {
+        return Get(i, index);
+    }
+    return 0;
+}
+
+// Titles and points of the players, rank_mark_table.csv. sizeof 0x8C.
+class RankMarkTable {
+public:
+    RankMarkTable() { memset(this, 0, sizeof(*this)); }  // inlined in 0x804D0328
+
+    // sizeof 0x14.
+    struct Rank {
+        int mNo;     // +0x00, number for MP::Text (0x804FA890)
+        int mPoint;  // +0x04, points at which the rank starts
+        int mRange;  // +0x08, points to the next one, 0 for the last
+        int mUnk0C;  // +0x0C
+        int mUnk10;  // +0x10
+    };
+
+    void fn_80507314(const char* data, unsigned int size);      // reads the file
+    const Rank* fn_805075C8(int point) const;                   // rank with this many points
+    const Rank* fn_80507614(int point) const;                   // 0 below the end of the first rank
+    int fn_80507658(int before, int after) const;               // 1 if the rank changes
+    int fn_805076FC(int mode, int index, int place) const;
+    int fn_80507768(int point) const;                           // limits it to 0..99999
+
+private:
+    atn::SimpleArray<Rank> mRanks;  // +0x00
+    int mPoints[11][3];             // +0x08
+};
+
+}  // namespace MP
+
+#endif  // MP_TABLE_H

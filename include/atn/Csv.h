@@ -75,7 +75,7 @@ public:
         SetTrimStr(L" \t");
     }
 
-    // 0x8011BB90, inlined in 0x80211244 and 0x80219C30
+    // 0x8011BB90: skips the byte order mark.
     virtual void SetData(const wchar_t* str, unsigned int len) {
         mString = len != 0 ? str + 1 : str;
         mLength = len != 0 ? len - 1 : len;

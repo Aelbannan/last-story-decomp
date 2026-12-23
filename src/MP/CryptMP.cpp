@@ -1,15 +1,16 @@
 #include "MP/CryptMP.h"
 
 #include "MP/ManagerMP.h"
+#include "MP/PacketPackMP.h"
 
 #include "atn/MemoryManager.h"
 
 #include <string.h>
 
 extern "C" unsigned short fn_805F8430(const char* data, int length);
-extern "C" unsigned char fn_8050E414(MP::CryptMP* instance, char** cursor, int flag);
+extern "C" unsigned char fn_8050E414(MP::PacketPackMP* instance, char** cursor, int flag);
 
-extern MP::CryptMP* lbl_8087F62C;
+extern MP::PacketPackMP* lbl_8087F62C;
 
 namespace atn {
 namespace net {
@@ -32,7 +33,7 @@ Crypt::~Crypt() {
 
 namespace MP {
 
-CryptMP* getCryptInstance();
+PacketPackMP* getCryptInstance();
 
 int getCryptZero() {
     return 0;
@@ -51,7 +52,7 @@ CryptMP::~CryptMP() {
     }
 }
 
-unsigned char CryptMP::processData() {
+const char* CryptMP::processData() {
     return 0;
 }
 
@@ -74,7 +75,7 @@ int CryptMP::verifyChecksum(char* buffer, int size) {
     }
     char* cursor = buffer;
     for (;;) {
-        unsigned int expected = (unsigned char)getCryptInstance()->processData();
+        unsigned int expected = (unsigned char)getCryptInstance()->VFunc01();
         unsigned int actual = (unsigned char)fn_8050E414(getCryptInstance(), &cursor, 0);
         if (actual == expected) {
             break;
@@ -94,7 +95,7 @@ char* CryptMP::generateData(unsigned int mode, char* buffer, int size) {
     return buffer;
 }
 
-CryptMP* getCryptInstance() {
+PacketPackMP* getCryptInstance() {
     return lbl_8087F62C;
 }
 

@@ -1,28 +1,30 @@
 #ifndef MP_TEXT_H
 #define MP_TEXT_H
 
+#include "atn/LH_Binary.h"
 #include "atn/Task.h"
 #include "atn/ptr_string.h"
 
 namespace MP {
 
-struct TextPose {
-    unsigned int mField00;
-    unsigned int mField04;
-};
-
+// Texts of the multiplayer menus by number, read from message_table_xx.u16. sizeof 0xA18.
 class Text : public atn::Task {
 public:
-    typedef atn::ptr_string_base<wchar_t, 0> TextString;
-
+    explicit Text(atn::Task* parent);
     virtual ~Text();
     virtual bool Query();
+
+    static Text* SetTask(atn::Task* parent);  // 0x80505DD4
 
     const wchar_t* GetText(int index) const { return mTexts[index].c_str(); }
 
 private:
-    TextString mTexts[313];  // +0x48
-    TextPose mPose;        // +0xA10
+    enum { TEXT_NUM = 313 };
+
+    void fn_80505FC8(const char* data, unsigned int size);  // splits the file into mTexts
+
+    atn::ptr_string_base<wchar_t, 0> mTexts[TEXT_NUM];  // +0x48, they point into the buffer 0x8087F868
+    atn::LH_Binary mFile;                               // +0xA10
 };
 
 }  // namespace MP

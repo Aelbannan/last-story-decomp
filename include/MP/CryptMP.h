@@ -13,7 +13,7 @@ public:
         mDestBuffer = (char*)atn::MemoryManager::Instance()->fn_800838B8(getBlockSize() + 1, 4, MEMORY_TAG_5, "", "", 0);
     }
     virtual ~CryptMP();
-    virtual unsigned char processData();
+    virtual const char* processData();
     virtual int getBlockSize();
     virtual int addChecksum(char* dest, unsigned int size, const char* data, unsigned int offset);
     virtual int verifyChecksum(char* buffer, int size);

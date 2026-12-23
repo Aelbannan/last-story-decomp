@@ -58,7 +58,7 @@ Scene* RenderManager::sMainScene;
 void RenderElement::fn_800BC438() {
     mKey = (((unsigned int)mMaterial << 2) & 0x1FFFFFC0) | (mFlags & 0x3F);
     if (mMaterial != 0) {
-        mKey |= mMaterial->mUnk44 << 28;
+        mKey |= mMaterial->mSortPriority << 28;
     }
 }
 

@@ -175,9 +175,11 @@ unk/unk_8007A530.cpp:
 	.text       start:0x8007A530 end:0x8007A994
 	.sdata2     start:0x80880B48 end:0x80880B70
 
-unk/unk_8007AB38.cpp:
-	.text       start:0x8007AB38 end:0x80081D00
+atn/Material.cpp:
+	.text       start:0x8007A994 end:0x80081DC8
+	.rodata     start:0x80731910 end:0x80732048
 	.data       start:0x80777D40 end:0x80778550
+	.sdata      start:0x8087D768 end:0x8087D798
 	.sdata2     start:0x80880B70 end:0x80880BC8
 
 unk/unk_80081DC8.cpp:
@@ -2469,7 +2471,32 @@ MP/Popup.cpp:
 	.sdata2     start:0x80887680 end:0x808876B8
 
 MP/Text.cpp:
-	.text       start:0x80505EA4 end:0x80505FC8
+	.text       start:0x80505DD4 end:0x805061CC
+	.rodata     start:0x8075B000 end:0x8075B038
+	.data       start:0x80792DC0 end:0x80792E00
+	.sbss       start:0x8087F868 end:0x8087F870
+	.sdata2     start:0x80887790 end:0x80887798
+
+MP/Table.cpp:
+	.text       start:0x805061CC end:0x80507794
+	.rodata     start:0x8075B038 end:0x8075B058
+	.data       start:0x80792E00 end:0x80792E08
+	.sdata      start:0x8087E458 end:0x8087E468
+
+atn/AnimEngine.cpp:
+	.text       start:0x80507794 end:0x805089E4
+	.rodata     start:0x8075B058 end:0x8075B090
+	.sbss       start:0x8087F870 end:0x8087F878
+	.sdata2     start:0x80887798 end:0x808877C8
+
+atn/net/Crypt.cpp:
+	.text       start:0x805089E4 end:0x80508B78
+
+atn/net/Manager.cpp:
+	.text       start:0x80508B78 end:0x8050D3EC
+	.rodata     start:0x8075B090 end:0x8075B180
+	.data       start:0x80792E08 end:0x80793118
+	.bss        start:0x807C8FC8 end:0x807C8FF0
 
 unk/unk_8050D3EC.cpp:
 	.text       start:0x8050D3EC end:0x8050D7F0
