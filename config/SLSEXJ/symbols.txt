@@ -11062,7 +11062,7 @@ Query__Q22MP17Chara<9EnemyTask>Fv = .text:0x804FC584; // type:function size:0x28
 LoopExecute__Q22MP17Chara<9EnemyTask>Fv = .text:0x804FC5AC; // type:function size:0x234
 Draw__Q22MP17Chara<9EnemyTask>Fv = .text:0x804FC7E0; // type:function size:0x4
 fn_804FC7E4<Q23atn35static_vector<PCQ22gs9WarpPoint,32>>__Q22MP8Manager2FRQ23atn35static_vector<PCQ22gs9WarpPoint,32>i_i = .text:0x804FC7E4; // type:function size:0xEC
-grow_by__Q23std69__vec_deleter<Q22MP10PlayerInfo,Q23std28allocator<Q22MP10PlayerInfo>>CFUl = .text:0x804FC8D0; // type:function size:0xF4
+grow_by__Q23std69__vec_deleter<Q22MP10PlayerInfo,Q23std28allocator<Q22MP10PlayerInfo>>FUl = .text:0x804FC8D0; // type:function size:0xF4
 __dt__Q23std77__vec_deleter_helper<Q22MP10PlayerInfo,RQ23std28allocator<Q22MP10PlayerInfo>>Fv = .text:0x804FC9C4; // type:function size:0x74
 append_default__Q23std77__vec_deleter_helper<Q22MP10PlayerInfo,RQ23std28allocator<Q22MP10PlayerInfo>>FUl = .text:0x804FCA38; // type:function size:0x18A8
 push_front__Q23std77__vec_deleter_helper<Q22MP10PlayerInfo,RQ23std28allocator<Q22MP10PlayerInfo>>FPQ22MP10PlayerInfoPQ22MP10PlayerInfo = .text:0x804FE2E0; // type:function size:0x10F4
@@ -11958,7 +11958,7 @@ __ct__Q23std52vector<Q23atn5Color,Q23std23allocator<Q23atn5Color>>FRCQ23std52vec
 __ct__Q23std30vector<i,Q23std12allocator<i>>FRCQ23std30vector<i,Q23std12allocator<i>> = .text:0x805444C4; // type:function size:0x104
 __ct__Q35Event5Actor9EyeMotionFRCQ35Event5Actor9EyeMotion = .text:0x805445C8; // type:function size:0x4C
 __dt__Q35boost6detail31sp_counted_impl_p<Q25Event3Cut>Fv = .text:0x80544614; // type:function size:0x40
-grow_by__Q23std63__vec_deleter<Q25Event5Actor,Q23std25allocator<Q25Event5Actor>>CFUl = .text:0x80544654; // type:function size:0xF8
+grow_by__Q23std63__vec_deleter<Q25Event5Actor,Q23std25allocator<Q25Event5Actor>>FUl = .text:0x80544654; // type:function size:0xF8
 fn_8054474C = .text:0x8054474C; // type:function size:0xF8
 __dt__Q23std71__vec_deleter_helper<Q25Event5Actor,RQ23std25allocator<Q25Event5Actor>>Fv = .text:0x80544844; // type:function size:0x634
 append__Q23std71__vec_deleter_helper<Q25Event5Actor,RQ23std25allocator<Q25Event5Actor>>FUlRCQ25Event5Actor = .text:0x80544E78; // type:function size:0x210

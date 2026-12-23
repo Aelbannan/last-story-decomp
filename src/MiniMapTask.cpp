@@ -25,7 +25,6 @@ extern "C" {
 extern atn::Matrix3x4 lbl_807C7060;  // identity
 
 unsigned char* fn_800A96AC(atn::PostFxManager* manager, int width, int height, int format);  // temporary buffer
-void fn_8007FAF0(atn::Material* material, int blendMode);
 }
 
 MiniMapTask* MiniMapTask::fn_804A7EA4(atn::Task* parent, const char* name) {
@@ -97,10 +96,10 @@ static void SetMaterialAlpha(atn::ModelBase& model, const char* name, float alph
         color.a = alpha;
         material->SetUnk18(color.ToGXColor());
         if (alpha < 0.99f) {
-            fn_8007FAF0(material, 3);
+            material->fn_8007FAF0(3);
             model.fn_804A893C(0x10);
         } else {
-            fn_8007FAF0(material, 1);
+            material->fn_8007FAF0(1);
         }
     }
 }
@@ -503,7 +502,7 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
         atn::Color color(material->GetUnk18());
         color.a *= 0.6f;
         material->SetUnk18(color.ToGXColor());
-        fn_8007FAF0(material, 5);
+        material->fn_8007FAF0(5);
     }
     mModel.SetMaterialVisible("m_house_alpha", 0);
     mModel.SetMaterialVisible("m_line_alpha", 0);
@@ -526,7 +525,7 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
         atn::Color color(material->GetUnk18());
         color.a = 1.0f;
         material->SetUnk18(color.ToGXColor());
-        fn_8007FAF0(material, 1);
+        material->fn_8007FAF0(1);
         mModel.fn_80093E30(material->GetNameCrc(), 1);
     }
     atn::GraphicsDevice::GetInstance()->fn_80075DEC();

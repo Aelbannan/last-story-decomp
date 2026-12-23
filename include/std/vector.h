@@ -90,7 +90,7 @@ public:
     ~__vec_deleter() {
         if (mData != 0) {
             erase_at_end(mSize);
-            alloc().deallocate(mData, capacity());
+            alloc().deallocate(mData, cap());
         }
     }
 
@@ -109,20 +109,22 @@ public:
         cap() = n;
     }
 
-    // New capacity for n more elements.
-    size_type grow_by(const size_type n) const {
-        size_type c = capacity();
+    // New capacity for n more elements (0x80544654, 0x8054474C, 0x804FC8D0). Not const: push_back shares one load of the
+    // capacity with it, resize (0x8032BE88) does not.
+    size_type grow_by(const size_type n) {
+        size_type c = cap();
         if (n > max_size() - c) {
             __vector_length_error();
         }
+        size_type grown;
         if (c < max_size() / 3) {
-            c += max((c + 1) * 3 / 5, n);
+            grown = c + max((c + 1) * 3 / 5, n);
         } else if (c < max_size() / 3 * 2) {
-            c += max((c + 1) / 2, n);
+            grown = c + max((c + 1) / 2, n);
         } else {
-            c = max_size();
+            grown = max_size();
         }
-        return c;
+        return grown;
     }
 
     // Asks for more memory behind the elements, which the allocator never has.
@@ -137,7 +139,7 @@ public:
     void deallocate() {
         clear();
         if (mData != 0) {
-            alloc().deallocate(mData, capacity());
+            alloc().deallocate(mData, cap());
             mData = 0;
             cap() = 0;
         }
@@ -265,7 +267,7 @@ public:
     ~__vec_constructor() {}
 
     void push_back(const T& value) {
-        if (this->mSize < this->capacity()) {
+        if (this->mSize < this->cap()) {
             if (__vec_trivial<T>::assignment) {
                 ++this->mSize;
                 this->back() = value;
@@ -274,16 +276,14 @@ public:
                 ++this->mSize;
             }
         } else {
-            push_back_slow(value);
+            push_back_slow(value, __vec_bool<__vec_trivial<T>::destructor>());
         }
     }
 
-    // For a full vector. A level of its own: the stack order of the numbers in grow_by turns around with every level
-    // (0x801DC09C, 0x802ACD3C, 0x803C95EC).
-    void push_back_slow(const T& value) {
-        if (!__vec_trivial<T>::destructor) {
-            push_back_realloc(value);
-        } else if (extend(1)) {
+    // For a full vector. The order in which push_back loads size and capacity shows the dispatch by a tag (0x8000E18C,
+    // 0x802D8560).
+    void push_back_slow(const T& value, __vec_bool<true>) {
+        if (extend(1)) {
             if (__vec_trivial<T>::assignment) {
                 ++this->mSize;
                 this->back() = value;
@@ -295,12 +295,13 @@ public:
             append_realloc(1, value);
         }
     }
+    void push_back_slow(const T& value, __vec_bool<false>) { push_back_realloc(value); }
 
     // Appends the value in a new buffer (0x8057DB18).
     void push_back_realloc(const T& value) {
         this->grow_by(1);
         __vec_deleter_helper<T, Allocator&> buffer(this->alloc());
-        buffer.allocate(this->grow_by(this->size() + 1 - this->capacity()));
+        buffer.allocate(this->grow_by(this->mSize + 1 - this->cap()));
         buffer.mBegin = this->size();
         buffer.append(1, value);
         buffer.push_front(this->mData, this->mData + this->mSize);
@@ -315,7 +316,7 @@ public:
     // Appends n copies in a new buffer (0x80490098).
     void append_realloc(size_type n, const T& value) {
         __vec_deleter_helper<T, Allocator&> buffer(this->alloc());
-        buffer.allocate(this->grow_by(this->size() + n - this->capacity()));
+        buffer.allocate(this->grow_by(this->mSize + n - this->cap()));
         buffer.mBegin = this->size();
         buffer.append(n, value);
         buffer.push_front(this->mData, this->mData + this->mSize);
@@ -396,11 +397,12 @@ private:
     }
     // Adds default elements behind the last one.
     void append_default(size_type n) {
-        if ((n <= this->cap() && this->mSize <= this->cap() - n) || extend(this->size() + n - this->cap())) {
+        if ((n <= this->capacity() && this->mSize <= this->capacity() - n) ||
+            extend(this->size() + n - this->capacity())) {
             append_default(n, __vec_bool<__vec_is_scalar<T>::value>());
         } else {
             __vec_deleter_helper<T, Allocator&> buffer(this->alloc());
-            buffer.allocate(this->grow_by(this->mSize + n - this->capacity()));
+            buffer.allocate(this->grow_by(this->mSize + n - this->cap()));
             buffer.mBegin = this->size();
             buffer.append_default(n);
             buffer.push_front(this->mData, this->mData + this->mSize);

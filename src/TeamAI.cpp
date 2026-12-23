@@ -16,10 +16,6 @@
 #include "db/CharaParam.h"
 #include "std/map.h"
 
-extern "C" {
-void fn_80017EB0(AIManager* manager, CharaTask* chara, int gimmickId, int no);  // aims at a gimmick
-}
-
 namespace {
 
 // Operators of a FlagCommand, the same numbers as in GameEventScript. The names are descriptive.
@@ -607,14 +603,14 @@ void TeamAI::fn_805B1C88(AimGimmickCommand& command) {
             for (int i = 0; i < mUnk24C; i++) {
                 CharaTask* chara = mUnk250[i];
                 if (chara->IsUnkD() || command.mType == 0) {
-                    fn_80017EB0(lbl_8087EE68, chara, command.mGimmickId, command.mNo);
+                    lbl_8087EE68->fn_80017EB0(chara, command.mGimmickId, command.mNo);
                 }
             }
             break;
         case 2: {
             CharaTask* chara = GetMagician();
             if (chara != 0) {
-                fn_80017EB0(lbl_8087EE68, chara, command.mGimmickId, command.mNo);
+                lbl_8087EE68->fn_80017EB0(chara, command.mGimmickId, command.mNo);
             } else if (atn::ErrorMessage::instance_ != 0) {
                 char text[0x100];
                 sprintf(text, "[TeamAI] Error: ExecuteAimGimmick chara not found [gm%03d_%03d_%04d]",

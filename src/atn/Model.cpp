@@ -89,8 +89,6 @@ void fn_8009A504(Matrix3x4* out, const Matrix3x4* inverseBind, const Matrix3x4* 
 int fn_8004FF58(const Frustum* frustum, const Sphere* sphere);  // does the frustum see the sphere
 void fn_8006FEBC(AABB* result, const AABB* box);                // box on the screen
 AABB fn_80070B60(const AABB* box, float scale);                 // scales the box around its centre
-int fn_800C0A50(RenderManager* renderManager, AABB* box);       // is the box visible
-Scene* fn_800C122C(RenderManager* renderManager, Sphere sphere);  // scene of this place
 }
 
 static float sColorStep = 0.01f;
@@ -648,7 +646,7 @@ void ModelBase::DrawRegister() {
     }
     RenderManager::instance_->AddRender(this, 2, 0.0f);
     if (IsSceneAutomatic()) {
-        mScene = fn_800C122C(RenderManager::instance_, fn_80094F98());
+        mScene = RenderManager::instance_->fn_800C122C(fn_80094F98());
     }
     if (TestAttribute(ATTRIBUTE_400000)) {
         RenderManager::instance_->AddRender(this, 16, mUnk098);
@@ -726,7 +724,7 @@ void ModelBase::fn_8008D78C(RenderManager* pParam) {
             } else {
                 box = fn_80095300();
             }
-            mUnk20F_40 = fn_800C0A50(RenderManager::instance_, &box);
+            mUnk20F_40 = RenderManager::instance_->fn_800C0A50(box);
         }
     } else if (mUnk20F_40 && IsOccluderOrInverted()) {
         if ((pParam->mCamera.mPosition - sphere.mCenter).fn_8000D3A4() - sphere.mRadius > RenderConfig::instance_->mUnk1EC) {
