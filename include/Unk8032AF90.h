@@ -26,6 +26,18 @@ public:
     // Inlined by the classes that own one.
     Unk8032AF90() : mUnk00(0), mUnk04(0.0f) {}
 
+    // Inlined in 0x80322C68; the name is descriptive.
+    void Clear() {
+        mUnk00 = 0;
+        mUnk04 = 0.0f;
+        mUnk08 = lbl_807C7030;
+        mUnk14 = lbl_807C7030;
+        mUnk20.clear();
+        mUnk2C.clear();
+        mUnk38.clear();
+        mUnk44.clear();
+    }
+
     // Builds the curve. Inlined twice in 0x80552464.
     void fn_8032AF90(const std::vector<atn::Vector3>& points) { fn_8032AF90(&points[0], points.size()); }
     void fn_8032AF90(const atn::Vector3* point, int count) {

@@ -97,7 +97,7 @@ public:
         Camera mCamera;  // +0x08
     };
 
-    ModelBase(unsigned int attributes);
+    ModelBase(unsigned int attributes = 9);  // the default argument is seen at 0x803165E4, which constructs an array
     virtual ~ModelBase();                          // slot 0, 0x8008A76C
     virtual int VFunc01();                         // slot 1, 0x80099F68: returns 0
     virtual void Render(RenderManager* pParam);      // slot 2, 0x8008E304

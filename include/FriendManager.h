@@ -19,6 +19,7 @@ public:
     // First friend; the others follow with PlayerTask::GetNext (0x8000D8C0, 0x800F4504).
     PlayerTask* GetFriendTop();  // 0x8036554C
 
+    static FriendManager* GetInstance() { return instance_; }  // 0x80323C2C, name descriptive
     static FriendManager* instance_;  // 0x8087F428
 };
 

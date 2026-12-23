@@ -66,6 +66,11 @@ inline Matrix3x4 TransMatrix(const Vector3& v) {
     return result;
 }
 
+// 0x80323C34. The name is descriptive.
+inline Matrix3x4 TransMatrix(float x, float y, float z) {
+    return TransMatrix(Vector3(x, y, z));
+}
+
 inline Matrix3x4 RotMatrix(const Vector3& axis, float angle) {
     Matrix3x4 result;
     PSMTXRotAxisRad(result.m, (const Vec*)&axis, angle);
@@ -356,6 +361,11 @@ inline Matrix3x4 EulerMatrixYXZ(const Vector3& rotation) {
         result = result * RotMatrix('z', rotation.z);
     }
     return result;
+}
+
+// The overload is seen in 0x80317EF8.
+inline Matrix3x4 EulerMatrixYXZ(float x, float y, float z) {
+    return EulerMatrixYXZ(Vector3(x, y, z));
 }
 
 inline void Matrix3x4::RotateYXZ(const Vector3& rotation) {

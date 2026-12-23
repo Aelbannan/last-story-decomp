@@ -48,6 +48,8 @@ public:
     virtual ~ControlReflectLaser();  // slot 0, 0x8019FE4C
     virtual int VFunc01();  // slot 1, 0x8019FEC4
 
+    void fn_80319998() { mUnk4C = 1; }  // 0x80319998
+
 private:
     atn::Vector3 mUnk08;    // +0x08, direction of the laser
     atn::Matrix3x4 mUnk14;  // +0x14

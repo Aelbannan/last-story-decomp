@@ -3,6 +3,8 @@
 #define EM316LASERSPHERE_H
 
 #include "EnemyTask.h"
+#include "PlayerManager.h"
+#include "PlayerTask.h"
 #include "atn/EffFile.h"
 #include "atn/EfpFile.h"
 #include "atn/LH_Binary.h"
@@ -31,15 +33,53 @@ public:
     virtual bool vfunc55();                               // slot 55 0x8031ACAC
     virtual void vfunc57();                               // slot 57 0x80319090
 
+    // Names unknown, those of the inline functions are descriptive.
+    void fn_803176D0();  // counts the spheres of every target
+    void fn_80317EA0();  // selects the target
+    void fn_80317EF8();  // decides the next action
+    void fn_80318594();  // updates the collision capsule
+    atn::Vector3 fn_80318648(CharaTask* chara);  // position of the node "spine1"
+    void fn_80318720();                          // turns to the target
+    PlayerTask* fn_80318A30();                   // first player that attacks the sphere; it moves away from him
+    bool fn_80318AA4(PlayerTask* player);        // does this player attack the sphere
+    void fn_80318F98();
+    void fn_80318F9C();  // mode 11
+    void fn_803191FC();  // mode 6: moves to its first position
+    void fn_80319384();  // modes 7 and 12: moves from mUnk1504 to mUnk1510
+    void fn_80319578();  // mode 8
+    void fn_8031958C();  // mode 9: the laser
+    void fn_803199A4();  // mode 10: turns around the target
+    void fn_80319C10();  // back to mode 0
+    void fn_80319C90();  // starts mode 9
+    void fn_8031A484();  // mode 2, after the death
+    void fn_8031A670(PlayerTask* player);  // starts mode 7 to a place beside the target
+    void ClearCounter();
+    void Appear(const atn::Vector3& a, const atn::Vector3& b);  // mode 6
+    void StartMove();                                           // mode 7
+    void StartCharge();                                         // mode 8, before the laser
+    void StartStagger();                                        // mode 12, after some skills
+    bool Move(float speed);
+    void SetLaserWait();
+    int GetTurnSide(CharaTask* chara);
+    atn::Vector3 GetMovePosition(CharaTask* chara);
+    // The player who fights alone, otherwise the owner of the sphere.
+    PlayerTask* GetOwnerPlayer() const {
+        PlayerTask* player = PlayerManager::instance_->GetHead();
+        return player->mUnk12A4_10 ? player : mUnk14D4;
+    }
+
+    static float mTurnAngle;     // 0x8087F3F0, 70 degrees
+    static int mIsCountUpdated;  // 0x8087F3F4, cleared by Draw
+
     atn::LH_Binary mUnk14B0;        // +0x14B0, constructed at 0x80316234
     CharaTask* mUnk14B8;            // +0x14B8, 0x8031624C
     int mUnk14BC;                   // +0x14BC, 0x80316258
-    CharaTask* mUnk14C0;            // +0x14C0, 0x8031625C
+    int mUnk14C0;                   // +0x14C0, 0x8031625C
     int mUnk14C4;                   // +0x14C4, 0x80316260
     int mUnk14C8;                   // +0x14C8, 0x80316264
     int mUnk14CC;                   // +0x14CC, 0x80316268
     int mUnk14D0;                   // +0x14D0, 0x8031626C
-    int mUnk14D4;                   // +0x14D4, 0x80316270
+    PlayerTask* mUnk14D4;           // +0x14D4, 0x80316270
     atn::Vector3 mUnk14D8;          // +0x14D8, constructed at 0x80316274
     atn::Vector3 mUnk14E4;          // +0x14E4, constructed at 0x80316288
     float mAppearMoveRate;          // +0x14F0, debug label "AppearMoveRate"
@@ -49,7 +89,7 @@ public:
     atn::Vector3 mUnk1510;          // +0x1510, constructed at 0x803162BC
     float mUnk151C;                 // +0x151C, 0x803172E8
     int mUnk1520;                   // +0x1520, 0x803162C0
-    int mUnk1524;                   // +0x1524, 0x803162C8
+    CharaTask* mUnk1524;            // +0x1524, 0x803162C8
     atn::Vector3 mUnk1528;          // +0x1528, constructed at 0x803162CC
     float mUnk1534;                 // +0x1534, 0x80319AC8
     float mUnk1538;                 // +0x1538, 0x8031AB38

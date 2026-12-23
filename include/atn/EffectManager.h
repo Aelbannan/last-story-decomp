@@ -92,6 +92,7 @@ public:
     }
 
     static EffectManager* GetInstance() { return instance_; }                // 0x800F7FA0
+    void fn_8031564C(int a) { mUnkC4 = a; }  // 0x8031564C, weak function, name unknown
     void fn_80373084(int a) { mUnkE8 = a; }  // 0x80373084, weak function, name unknown
     void fn_800F7FA8(const void* key, int group) { eff::nbEffGroup(key, group); }  // 0x800F7FA8
     // Weak functions in the game, the names are descriptive.

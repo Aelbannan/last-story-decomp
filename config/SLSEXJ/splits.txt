@@ -1489,6 +1489,22 @@ Em314Ivy.cpp:
 	.data       start:0x80788378 end:0x80788528
 	.sdata2     start:0x80884CA0 end:0x80884CF0
 
+Em315Coffin.cpp:
+	.text       start:0x80313544 end:0x803161F8
+	.rodata     start:0x80749378 end:0x80749538
+	.data       start:0x80788528 end:0x80788728
+	.sdata      start:0x8087DC40 end:0x8087DC48
+	.sdata2     start:0x80884CF0 end:0x80884D60
+
+Em316LaserSphere.cpp:
+	.text       start:0x803161F8 end:0x8031B0A8
+	.ctors      start:0x8072D350 end:0x8072D354
+	.rodata     start:0x80749538 end:0x80749718
+	.data       start:0x80788728 end:0x80788890
+	.sdata      start:0x8087DC48 end:0x8087DC58
+	.sbss       start:0x8087F3F0 end:0x8087F3F8
+	.sdata2     start:0x80884D60 end:0x80884DF0
+
 Em316LastLaser.cpp:
 	.text       start:0x8031B0A8 end:0x8031EB3C
 	.rodata     start:0x80749718 end:0x80749898
@@ -1504,7 +1520,12 @@ Em401_01_WhiteLeoPard.cpp:
 	.sdata2     start:0x80884E48 end:0x80884F10
 
 Em403WarLion.cpp:
-	.text       start:0x8032C4F8 end:0x8032C52C
+	.text       start:0x80322C68 end:0x8032C52C
+	.rodata     start:0x80749B00 end:0x80749D70
+	.data       start:0x80788B40 end:0x80788D20
+	.bss        start:0x807C8438 end:0x807C8448
+	.sbss       start:0x8087F400 end:0x8087F408
+	.sdata2     start:0x80884F10 end:0x80885040
 
 EnemyFieldMagician.cpp:
 	.text       start:0x8032DDC8 end:0x8032DDD0
