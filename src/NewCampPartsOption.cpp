@@ -486,7 +486,7 @@ void NewCampPartsOption::Draw() {
 
     SetConfig* config = SetConfig::GetInstance();
     page = mUnkF0[PAGE_CONTROLLER].mAnime->GetModel();
-    if (config->mUnk28 == 1) {
+    if (config->mUnk24.mUnk04 == 1) {
         page->GetVars().SetVariableFloat("aDive", 0.0f);
         for (int i = 0; i < LAYOUT_NUM; i++) {
             if (mUnk144[i]->GetModel() != 0) {
@@ -512,7 +512,7 @@ void NewCampPartsOption::Draw() {
         page->GetVars().SetVariableString("dive_desc2", fn_80116FC0(0, 1000105));
     }
 
-    int isAuto = SetConfig::GetInstance()->mUnk28 == 1;
+    int isAuto = SetConfig::GetInstance()->mUnk24.mUnk04 == 1;
     int isClassic = atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0);
     mUnkF0[PAGE_CONTROLLER].mItems[0].mIsShown = !isAuto;
     mUnkF0[PAGE_CONTROLLER2].mItems[4].mIsEnabled = isClassic;
@@ -785,7 +785,7 @@ void NewCampPartsOption::VFunc09() {
             fn_80525F0C();
             break;
         case STATE_CONTROLLER:
-            if (SetConfig::instance_->mUnk28 == 1) {
+            if (SetConfig::instance_->mUnk24.mUnk04 == 1) {
                 mUnkE4 = 1;
                 fn_80525A0C(1, 1);
             } else {
@@ -853,7 +853,7 @@ void NewCampPartsOption::VFunc09() {
 
 void NewCampPartsOption::fn_805251D0() {
     SetConfig* config = SetConfig::instance_;
-    config->mUnk28 = mUnkF0[PAGE_CONTROLLER].mItems[1].mValue;
+    config->mUnk24.mUnk04 = mUnkF0[PAGE_CONTROLLER].mItems[1].mValue;
     config->mUnk2C = mUnkF0[PAGE_CONTROLLER].mItems[0].mValue;
     config->mUnk34 = mUnk158[0];
     config->mUnk30 = mUnk158[1];
@@ -883,7 +883,7 @@ void NewCampPartsOption::fn_805251D0() {
 
 void NewCampPartsOption::fn_8052549C() {
     SetConfig* config = SetConfig::instance_;
-    mUnkF0[PAGE_CONTROLLER].mItems[1].mValue = config->mUnk28;
+    mUnkF0[PAGE_CONTROLLER].mItems[1].mValue = config->mUnk24.mUnk04;
     mUnkF0[PAGE_CONTROLLER].mItems[0].mValue = config->mUnk2C;
     mUnk158[0] = config->mUnk34;
     mUnk158[1] = config->mUnk30;
@@ -926,7 +926,7 @@ void NewCampPartsOption::SetState(int state, int isLast) {
             isItems = 1;
             break;
         case STATE_CONTROLLER:
-            if (SetConfig::instance_->mUnk28 == 1) {
+            if (SetConfig::instance_->mUnk24.mUnk04 == 1) {
                 mUnk84 = 1;
                 mUnkE4 = 1;
             } else {

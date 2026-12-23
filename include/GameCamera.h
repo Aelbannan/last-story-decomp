@@ -13,12 +13,12 @@
 #include "atn/Vector3.h"
 
 namespace atn {
-class XscaData;
+class XSCAObject;
 }  // namespace atn
 
 class CharaTask;
 namespace atn {
-class XscaData;
+class XSCAObject;
 }
 
 #ifndef MIN
@@ -478,7 +478,7 @@ public:
     int mUnk8E8;                       // +0x8E8
     int mUnk8EC;                       // +0x8EC
     int mUnk8F0;                       // +0x8F0
-    atn::XscaData* mUnk8F4;            // +0x8F4, ambient camera of the map (0x8049DEE4)
+    atn::XSCAObject* mUnk8F4;            // +0x8F4, ambient camera of the map (0x8049DEE4)
     float mUnk8F8;                     // +0x8F8
     float mUnk8FC;                     // +0x8FC, 1
     Shake mShake;                      // +0x900

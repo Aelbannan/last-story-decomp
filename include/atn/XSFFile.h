@@ -1,0 +1,70 @@
+#pragma once
+#ifndef ATN_XSFFILE_H
+#define ATN_XSFFILE_H
+
+namespace atn {
+
+// Block of an xsf file: a tree, stored in the order parent, children, next block. The name is descriptive.
+struct XSFBlock {
+    unsigned int mSize;        // +0x00: to the next block, 0 at the end of the file
+    unsigned short mDepth;     // +0x04
+    unsigned short mFlags;     // +0x06: 1 the block has a name
+    unsigned int mNameLength;  // +0x08: only with a name, which follows
+};
+
+// Pointer to a block, sizeof 4. All names are descriptive.
+class XSFNode {
+public:
+    XSFNode(const XSFBlock* block);  // 0x805BEC6C
+
+    bool HasName() const;              // 0x805BEC74
+    XSFNode GetNext() const;           // 0x805BECA4: next block with the same parent, 0 if there is none
+    XSFNode GetChild() const;          // 0x805BED54: first child, 0 if there is none
+    unsigned int GetChildNum() const;  // 0x805BEE08
+
+    // Contents of the block.
+    const char* GetData() const {
+        unsigned int offset = 8;
+        if (HasName()) {
+            offset = ((mBlock->mNameLength + 3) & ~3) + 12;
+        }
+        const char* data = (const char*)mBlock;
+        return data + offset;
+    }
+
+    const XSFBlock* mBlock;  // +0x00
+
+private:
+    bool IsValid() const { return mBlock != 0 && mBlock->mSize != 0; }
+    unsigned int GetSize() const { return mBlock != 0 ? mBlock->mSize : 0; }
+    unsigned short GetDepth() const { return mBlock != 0 ? mBlock->mDepth : 0; }
+};
+
+// File with the magic number "XSF@", sizeof 0x14. The names are descriptive.
+class XSFFile {
+public:
+    explicit XSFFile(char* buffer);  // 0x805BEAD0
+    ~XSFFile();                      // 0x805BEB18
+
+    char* mBuffer;            // +0x00
+    char* mUnk04;             // +0x04: the same pointer
+    int mIsValid;             // +0x08
+    int mIsSwapped;           // +0x0C: the file has the other byte order; only the heads of the blocks are changed
+    XSFNode mRoot;    // +0x10
+
+private:
+    void fn_805BEB58();  // 0x805BEB58: checks the magic number and corrects the byte order
+};
+
+// Turns the byte order of a number. The names are descriptive.
+inline unsigned int SwapEndian(unsigned int value) {
+    unsigned int result = value << 24;
+    result = __rlwimi(result, value, 8, 24, 31);
+    result = __rlwimi(result, value, 24, 16, 23);
+    result = __rlwimi(result, value, 8, 8, 15);
+    return result;
+}
+
+}  // namespace atn
+
+#endif  // ATN_XSFFILE_H

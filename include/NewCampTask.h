@@ -30,7 +30,7 @@ class NewCampPartsTop;
 namespace atn {
 class FadeColor;
 class ModelBase;
-class XscaData;
+class XSCAObject;
 }  // namespace atn
 
 // sizeof 0x1380. Creator 0x8052A88C, constructor 0x8052A8F0, destructor 0x8052B014, vtable 0x80793830.
@@ -116,7 +116,7 @@ public:
     int mUnk68;                       // +0x68, 1 after fn_80530CD4, 0 after fn_80530D34
     atn::Camera mUnk6C;               // +0x6C
     atn::Camera mUnk260;              // +0x260, the one of the first position
-    atn::XscaData* mUnk454;           // +0x454, camera animation that runs
+    atn::XSCAObject* mUnk454;           // +0x454, camera animation that runs
     float mUnk458;                    // +0x458, its frame
     float mUnk45C;                    // +0x45C, frames per update, negative to play it backwards
     MapTask* mUnk460;                 // +0x460, 0x8052AB94

@@ -26,14 +26,11 @@
 #include "atn/SE.h"
 #include "atn/Sphere.h"
 #include "atn/StringUtil.h"
+#include "atn/XSCAObject.h"
 #include "atn/XSCameraAnimation.h"
 #include "db/CharaParam.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
-
-namespace atn {
-class XscaData;
-}
 
 extern "C" {
 
@@ -44,10 +41,6 @@ void fn_80063200(atn::DrawHelper* helper, float x, float y, float z, float a, fl
 void fn_800638B0(atn::DrawHelper* helper, const atn::Vector3* start, const atn::Vector3* end, float a, float b,
                  unsigned int color);
 void fn_80063D3C(atn::DrawHelper* helper, const atn::Vector3* position, unsigned int color, float radius, float height);
-
-// Camera animation: the object of a file by its number and the value of a curve at a frame.
-const atn::XSCameraAnimation* fn_805BDCC0(const atn::XscaData* data, unsigned int index);
-float fn_805BF208(const atn::XSCameraAnimation* anim, int curve, float frame);
 }
 
 static inline float Cross(const atn::Vector2& a, const atn::Vector2& b) {
@@ -977,7 +970,7 @@ void Em309Ghoul::vfunc57() {
     }
 
     // Camera of the scene, relative to the model.
-    const atn::XSCameraAnimation* anim = fn_805BDCC0(mUnk1674[mUnk1684].GetXsca(), 0);
+    const atn::XSCameraAnimation* anim = mUnk1674[mUnk1684].GetXsca()->GetInstance(0);
     atn::Camera camera(GameTask::GetInstance()->mCamera.mUnk1F4);
     atn::Matrix3x4 matrix;
     atn::Vector3 position;
@@ -1004,7 +997,7 @@ void Em309Ghoul::vfunc57() {
     }
     camera.SetPosition(position);
     camera.SetTarget(target);
-    float angle = atn::math::DegreeToRadian(fn_805BF208(anim, 0, mUnk1688));
+    float angle = atn::math::DegreeToRadian(anim->GetKeyAnim(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW, mUnk1688));
     float aspectRate = camera.mAspectRate;
     camera.SetAngleOfView(2.0f * (float)atan((float)tan(0.5f * angle) / aspectRate));
     atn::Vector3 rotation;

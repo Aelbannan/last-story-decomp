@@ -15,6 +15,7 @@ public:
 
 class Sound3DEngine : public detail::Sound3DEngineInterface {
 public:
+    Sound3DEngine();  // 0x807157D0
     virtual ~Sound3DEngine();
 
     float mField04;  // +0x04
@@ -29,10 +30,15 @@ public:
 namespace atn {
 
 struct Sound3dEngineParam;
+class AudioDevice;
+class SoundCore;
 
 class Sound3dEngine : public nw4r::snd::Sound3DEngine {
 public:
+    Sound3dEngine();  // 0x800CAD9C
     virtual ~Sound3dEngine();
+
+    float fn_800CB1F4(AudioDevice* device, SoundCore* core);  // 0x800CB1F4: volume by the distance
 
     Sound3dEngineParam* mField14;  // +0x14
     Sound3dEngineParam* mField18;  // +0x18

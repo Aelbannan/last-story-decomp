@@ -29,6 +29,7 @@ struct __tree_node_base {
     // The parent and the color in its lowest bit.
     struct __pointer_plus_bit {
         explicit __pointer_plus_bit(__tree_node_base* pointer) : mValue((unsigned long)pointer) {}
+        __tree_node_base* pointer() const { return (__tree_node_base*)(mValue & ~1); }
 
         unsigned long mValue;
     };
@@ -37,12 +38,41 @@ struct __tree_node_base {
 extern "C" void fn_8003E120(__tree_node_base* node, __tree_node_base* root);  // __red_black_tree::balance_insert
 
 // Descriptive name. Static, because its string is in the string pool of the file that uses it.
-static inline void __tree_length_error() {
-    fprintf(stderr, "tree::insert length error");
+static inline void __tree_error(const char* message) {
+    fprintf(stderr, message);
     abort();
 }
+static inline void __tree_length_error() { __tree_error("tree::insert length error"); }
 
-// sizeof 0xC: count, root and first node.
+// First node of a tree together with the object that compares; an object without members needs no storage. The runtime
+// uses compressed_pair<Compare, node*> for it, the name of this class is descriptive.
+template <class Compare, class NodePtr, int IsEmpty>
+class __tree_first : private Compare {
+public:
+    NodePtr& first() { return mFirst; }
+
+private:
+    NodePtr mFirst;  // +0x00
+};
+template <class Compare, class NodePtr>
+class __tree_first<Compare, NodePtr, 0> {
+public:
+    NodePtr& first() { return mFirst; }
+
+private:
+    Compare mCompare;  // +0x00
+    NodePtr mFirst;    // +0x04
+};
+// An empty base class takes no room before the member.
+template <class T>
+struct __is_empty {
+    struct probe : T {
+        int mValue;
+    };
+    enum { value = sizeof(probe) == sizeof(int) };
+};
+
+// sizeof 0xC: count, root and first node; 0x10 with a compare object that has a member.
 template <class T, class Compare, class Allocator>
 class __tree_deleter {
 public:
@@ -50,18 +80,47 @@ public:
     struct node : node_base {
         node_base::__pointer_plus_bit mParent;  // +0x08
         T mValue;                               // +0x0C
+
+        // Go to the neighbour in the order of the keys.
+        static void next(const node_base*& position) {
+            const node_base* other = position->mRight;
+            if (other != 0) {
+                while (other->mLeft != 0) {
+                    other = other->mLeft;
+                }
+                position = other;
+            } else {
+                while (position != (other = static_cast<const node*>(position)->mParent.pointer())->mLeft) {
+                    position = other;
+                }
+                position = other;
+            }
+        }
+        static void previous(const node_base*& position) {
+            const node_base* other = position->mLeft;
+            if (other != 0) {
+                while (other->mRight != 0) {
+                    other = other->mRight;
+                }
+                position = other;
+            } else {
+                while (position == (other = static_cast<const node*>(position)->mParent.pointer())->mLeft) {
+                    position = other;
+                }
+                position = other;
+            }
+        }
     };
     typedef allocator<node> node_allocator;
 
-    // Points to the first node at the end of a search that found nothing: its left child is the root.
+    // End of a search that found nothing: its left child is the root.
     struct anchor {
-        node_base* mRoot;   // +0x00
-        node_base* mFirst;  // +0x04
+        node_base* mRoot;  // +0x00
     };
 
     __tree_deleter() : mSize(0) {
         mAnchor.second().mRoot = 0;
-        mAnchor.second().mFirst = end_node();
+        mFirst.first() = end_node();
     }
     ~__tree_deleter() {
         if (root() != 0) {
@@ -71,7 +130,22 @@ public:
 
     node_base* end_node() { return (node_base*)&mAnchor.second(); }
     node* root() { return static_cast<node*>(mAnchor.second().mRoot); }
+    // compressed_pair_imp has no access for a const object.
+    const node_base* end_node() const { return const_cast<__tree_deleter*>(this)->end_node(); }
+    const node* root() const { return const_cast<__tree_deleter*>(this)->root(); }
+    node_base* first_node() { return mFirst.first(); }
+    const node_base* first_node() const { return const_cast<__tree_deleter*>(this)->mFirst.first(); }
+    unsigned long size() const { return mSize; }
+    bool empty() const { return mSize == 0; }
 
+    void clear() {
+        if (root() != 0) {
+            destroy(root());
+            mSize = 0;
+            mAnchor.second().mRoot = 0;
+            mFirst.first() = end_node();
+        }
+    }
     void destroy(node* position);
 
     node* insert_node_at(node_base* parent, bool left, bool first, const T& value);
@@ -79,6 +153,7 @@ public:
 protected:
     unsigned long mSize;                                                       // +0x00
     Metrowerks::details::compressed_pair_imp<node_allocator, anchor, 1> mAnchor;  // +0x04
+    __tree_first<Compare, node_base*, __is_empty<Compare>::value> mFirst;  // +0x08
 };
 
 template <class T, class Compare, class Allocator>
@@ -114,7 +189,7 @@ typename __tree_deleter<T, Compare, Allocator>::node* __tree_deleter<T, Compare,
     ++mSize;
     fn_8003E120(position, mAnchor.second().mRoot);
     if (first) {
-        mAnchor.second().mFirst = position;
+        mFirst.first() = position;
     }
     return position;
 }
@@ -135,6 +210,25 @@ public:
 
     ~__tree() {}
 
+    template <class Key>
+    static bool key_less(const Key& a, const Key& b) {
+        return a < b;
+    }
+
+    template <class Key>
+    const node_base* lower_bound(const Key& key) const {
+        const node* position = this->root();
+        const node_base* result = this->end_node();
+        while (position != 0) {
+            if (!key_less(position->mValue.first, key)) {
+                result = position;
+                position = static_cast<const node*>(position->mLeft);
+            } else {
+                position = static_cast<const node*>(position->mRight);
+            }
+        }
+        return result;
+    }
     template <class Key>
     node_base* lower_bound(const Key& key) {
         node_base* result = this->end_node();
@@ -171,6 +265,19 @@ public:
         return found->mValue;
     }
 
+    // Adds the value; the second result is false if there is already one with its key.
+    template <class Result, class Value>
+    Result insert(const Value& value) {
+        node* found;
+        bool left;
+        bool first;
+        node_base* parent = find_insert_position(value.first, found, left, first);
+        if (found == 0 || key_less(found->mValue.first, value.first)) {
+            return Result(typename Result::first_type(this->insert_node_at(parent, left, first, value)), true);
+        }
+        return Result(typename Result::first_type(found), false);
+    }
+
     // Place for a new node; found is the last one that is not greater, 0 if there is none.
     template <class Key>
     node_base* find_insert_position(const Key& key, node*& found, bool& left, bool& first);
@@ -187,7 +294,7 @@ typename __tree<T, Compare, Allocator>::node_base* __tree<T, Compare, Allocator>
     first = true;
     while (position != 0) {
         parent = position;
-        if (key < position->mValue.first) {
+        if (key_less(key, position->mValue.first)) {
             position = static_cast<node*>(position->mLeft);
             left = true;
         } else {
@@ -200,8 +307,41 @@ typename __tree<T, Compare, Allocator>::node_base* __tree<T, Compare, Allocator>
     return parent;
 }
 
+// How a map compares its elements. The last argument is 1 if the values are numbers and 0 if they are classes; then
+// value_compare is an object of its own. The names and the arguments are in LastWorld_tools.rso:
+// __map_do_transform<i,Q28TownTask10VisibleSet,...,0>::value_compare and __map_do_transform<i,b,...,1>.
+template <class Key, class T, class Compare, class Allocator, bool Transform>
+struct __map_do_transform {
+    typedef Compare value_compare;
+};
 template <class Key, class T, class Compare, class Allocator>
-class __map_imp : public __tree<pair<const Key, T>, Compare, Allocator> {
+struct __map_do_transform<Key, T, Compare, Allocator, false> {
+    class value_compare {
+        Compare mCompare;  // +0x00
+    };
+};
+template <class T>
+struct __is_map_number {
+    enum { value = 0 };
+};
+template <class T>
+struct __is_map_number<T*> {
+    enum { value = 1 };
+};
+template <>
+struct __is_map_number<bool> {
+    enum { value = 1 };
+};
+template <>
+struct __is_map_number<int> {
+    enum { value = 1 };
+};
+
+template <class Key, class T, class Compare, class Allocator>
+class __map_imp
+    : public __tree<pair<const Key, T>,
+                    typename __map_do_transform<Key, T, Compare, Allocator, __is_map_number<T>::value>::value_compare,
+                    Allocator> {
 public:
     ~__map_imp() {}
 };
@@ -213,24 +353,60 @@ class map : private __map_imp<Key, T, Compare, Allocator> {
 public:
     typedef pair<const Key, T> value_type;
 
+    class const_iterator;
     class iterator {
     public:
         explicit iterator(__tree_node_base* node) : mNode(node) {}
+        iterator(const iterator& other) : mNode(other.mNode) {}  // user-defined: 0x805BF4B8 copies a pair by its members
         value_type& operator*() const { return static_cast<typename base::node*>(mNode)->mValue; }
         value_type* operator->() const { return &static_cast<typename base::node*>(mNode)->mValue; }
         bool operator==(const iterator& other) const { return mNode == other.mNode; }
         bool operator!=(const iterator& other) const { return mNode != other.mNode; }
 
     private:
+        friend class const_iterator;
+
         __tree_node_base* mNode;
+    };
+
+    class const_iterator {
+    public:
+        explicit const_iterator(const __tree_node_base* node) : mNode(node) {}
+        const_iterator(const iterator& other) : mNode(other.mNode) {}
+        const value_type& operator*() const { return static_cast<const typename base::node*>(mNode)->mValue; }
+        const value_type* operator->() const { return &static_cast<const typename base::node*>(mNode)->mValue; }
+        bool operator==(const const_iterator& other) const { return mNode == other.mNode; }
+        bool operator!=(const const_iterator& other) const { return mNode != other.mNode; }
+        const_iterator& operator++() {
+            base::node::next(mNode);
+            return *this;
+        }
+        const_iterator& operator--() {
+            base::node::previous(mNode);
+            return *this;
+        }
+
+    private:
+        const __tree_node_base* mNode;
     };
 
     ~map() {}
 
+    unsigned long size() const { return base::size(); }
+    bool empty() const { return base::empty(); }
+    const_iterator begin() const { return const_iterator(base::first_node()); }
+    const_iterator end() const { return const_iterator(base::end_node()); }
+    const_iterator lower_bound(const Key& key) const { return const_iterator(base::lower_bound(key)); }
+    pair<iterator, bool> insert(const value_type& value) {
+        return base::template insert<pair<iterator, bool> >(value);
+    }
+    // Inlined in 0x80047628.
+    void clear() { base::clear(); }
+    iterator begin() { return iterator(base::first_node()); }
     iterator end() { return iterator(base::end_node()); }
     iterator find(const Key& key) { return iterator(base::find(key)); }
     T& operator[](const Key& key) {
-return base::template find_or_insert<value_type>(key).second;
+        return base::template find_or_insert<value_type>(key).second;
     }
 };
 

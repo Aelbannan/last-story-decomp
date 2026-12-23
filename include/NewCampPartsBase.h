@@ -122,7 +122,7 @@ public:
     virtual void VFunc22(LayoutPart* part, Unk54* motion, int arg2, float step);  // slot 22, 0x805109D0
 
     // Weak functions, used by NewCampTask. The names are descriptive.
-    atn::XscaData* GetXsca() { return mUnk5C.GetXsca(); }  // 0x8052C684
+    atn::XSCAObject* GetXsca() { return mUnk5C.GetXsca(); }  // 0x8052C684
     atn::Vector3 GetUnk64() { return mUnk64; }             // 0x8052DEA8
     atn::Vector3 GetUnk70() { return mUnk70; }             // 0x8052DEBC
 

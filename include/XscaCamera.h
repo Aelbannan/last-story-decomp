@@ -5,14 +5,14 @@
 #include "atn/Vector3.h"
 
 namespace atn {
-class XscaData;
+class XSCAObject;
 }
 
 struct XscaCamera;
 
 extern "C" {
 // Camera animation: the object of a file by its number and the values of three of its curves at a frame.
-XscaCamera* fn_805BDCC0(atn::XscaData* data, unsigned int index);
+XscaCamera* fn_805BDCC0(atn::XSCAObject* data, unsigned int index);
 void fn_805BF414(XscaCamera* anim, atn::Vector3* result, int x, int y, int z, float frame);
 }
 

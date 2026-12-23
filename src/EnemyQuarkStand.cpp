@@ -37,6 +37,8 @@
 #include "atn/SE.h"
 #include "atn/SoundManager.h"
 #include "atn/StringUtil.h"
+#include "atn/XSCAObject.h"
+#include "atn/XSCameraAnimation.h"
 #include "chr/ControlBase.h"
 #include "chr/ControlDamage.h"
 #include "chr/ControlExtern.h"
@@ -45,12 +47,6 @@
 #include "db/Skill.h"
 #include "gmk/SparkCube.h"
 #include "gs/NpcSetPoint.h"
-
-// Camera animation inside an xsca file; the real type is unknown.
-struct XscaCamera {
-    unsigned char mUnk00[0x14];  // +0x00, unknown
-    float mEndFrame;             // +0x14, read at 0x8034E6C8; the name is descriptive
-};
 
 
 // Functions without a declaration in the shared headers; the names are unknown.
@@ -68,13 +64,7 @@ int fn_802A4968(atn::Keyboard* keyboard, int port, int code);  // is the key dow
 
 void fn_803E3384(GameUI* ui);  // takes over the button help and clears it
 void fn_803EAF60(GameVoice* voice, int a);
-void fn_803EBAC8(GameVoice* voice, int a, int b);
 // Adds an item to the inventory.
-
-// Camera animation: the object of a file by its number and the values of its curves at a frame.
-XscaCamera* fn_805BDCC0(atn::XscaData* data, unsigned int index);
-void fn_805BF414(XscaCamera* anim, atn::Vector3* result, int x, int y, int z, float frame);
-float fn_805BF208(XscaCamera* anim, int curve, float frame);
 }
 
 static inline float RandF(float min, float max) {
@@ -1140,16 +1130,18 @@ void EnemyQuarkStand::fn_8034DE90() {
         }
     }
     if (mUnk1714) {
-        XscaCamera* anim;
+        atn::XSCameraAnimation* anim;
         if (mUnk16F4 != 2) {
-            anim = fn_805BDCC0(mUnk1704.GetXsca(), 0);
+            anim = mUnk1704.GetXsca()->GetInstance(0);
         } else {
-            anim = fn_805BDCC0(mUnk170C.GetXsca(), 0);
+            anim = mUnk170C.GetXsca()->GetInstance(0);
         }
         atn::Vector3 position;
         atn::Vector3 target;
-        fn_805BF414(anim, &position, 1, 2, 3, mModel.GetMotionFrame(0));
-        fn_805BF414(anim, &target, 7, 8, 9, mModel.GetMotionFrame(0));
+        anim->GetKeyAnimVectorValue(position, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_X, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Y,
+                                    atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Z, mModel.GetMotionFrame(0));
+        anim->GetKeyAnimVectorValue(target, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_X, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
+                                    atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mModel.GetMotionFrame(0));
         atn::Matrix3x4 matrix = atn::TransMatrix(mUnk16F4 != 2 ? mPosition : mUnk16F0->mPosition);
         matrix.RotateYXZ(atn::Vector3(0.0f, mRotation.y, 0.0f));
         position.fn_80011410(matrix);
@@ -1158,12 +1150,12 @@ void EnemyQuarkStand::fn_8034DE90() {
         atn::Camera camera = gameCamera->mCamera;
         camera.SetPosition(position);
         camera.SetTarget(target);
-        float angle = atn::math::DegreeToRadian(fn_805BF208(anim, 0, mModel.GetMotionFrame(0)));
+        float angle = atn::math::DegreeToRadian(anim->GetKeyAnim(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW, mModel.GetMotionFrame(0)));
         float aspectRate = camera.mAspectRate;
         camera.SetAngleOfView(2.0f * (float)atan((float)tan(0.5f * angle) / aspectRate));
         camera.CalcMatrix();
         atn::RenderManager::instance_->SetCamera(camera);
-        if (isEnd || mModel.GetMotionFrame(0) >= anim->mEndFrame) {
+        if (isEnd || mModel.GetMotionFrame(0) >= anim->GetEndFrame()) {
             GameTask::GetInstance()->mCamera.fn_80392D2C(camera, 0.05f);
             mUnk1714 = false;
         }
@@ -1291,7 +1283,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
                         atn::SoundManager::instance_->StopAll(90, 0);
                     }
                     if (GameVoice::instance_ != 0) {
-                        fn_803EBAC8(GameVoice::instance_, 15, 0);
+                        GameVoice::instance_->fn_803EBAC8(15, 0);
                         fn_803EAF60(GameVoice::instance_, 0);
                     }
                     atn::SE::Play("SE_DG040_107", 1.0f, 0, -1);
@@ -1690,7 +1682,7 @@ boost::function<void()> EnemyQuarkStand::GetSpecialWallSlashFunc(CharaTask* char
             atn::SoundManager::instance_->StopAll(90, 0);
         }
         if (GameVoice::instance_ != 0) {
-            fn_803EBAC8(GameVoice::instance_, 15, 0);
+            GameVoice::instance_->fn_803EBAC8(15, 0);
         }
         atn::SE::Play("SE_DG040_107", 1.0f, 0, -1);
         mAIData.mUnkC0 = 0;

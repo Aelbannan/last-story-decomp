@@ -1,0 +1,480 @@
+#include "TownTask.h"
+
+#include "Config.h"
+#include "GameTask.h"
+#include "MapPartsRain.h"
+#include "MiniMapTask.h"
+#include "PlayerManager.h"
+#include "PlayerTask.h"
+#include "TownTpcLoader.h"
+#include "atn/File.h"
+#include "atn/MemoryManager.h"
+#include "atn/RenderConfig.h"
+#include "atn/RenderManager.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* fileName);  // creates the task of the small map
+
+TownTask* TownTask::instance_;
+
+// Not in the game, because 0x8049D704 creates the task itself; the name is in LastWorld_tools.rso.
+TownTask* TownTask::SetTask(atn::Task* parent, int type, int id, int subId) {
+    if (parent != 0) {
+        return new (MEMORY_TAG_12, "", "", 0) TownTask(parent, type, id, subId);
+    }
+    return 0;
+}
+
+// 0x805B6C60
+TownTask::TownTask(atn::Task* parent, int type, int id, int subId)
+    : MapTask(parent, type, id, subId), mUnk120(0), mUnk124(1), mUnk128(0), mUnk12C(2), mUnk130(0), mBlockSize(50.0f),
+      mWidth(0), mHeight(0), mOrigin(0.0f, 0.0f, 0.0f), mUnk164(1.1f), mPosition(0.0f, 0.0f, 0.0f), mBlockX(0),
+      mBlockY(0), mUnk250(3), mUnk254(3) {
+    instance_ = this;
+    mUnk0F8 = 1;
+    mMiniMap = fn_804A7EA4(this, "boot/minimap_town.csv");
+}
+
+// 0x805B6EB0
+TownTask::~TownTask() {
+    instance_ = 0;
+}
+
+// 0x805B7220
+bool TownTask::Query() {
+    if (mMapFile.IsLoading()) {
+        return false;
+    }
+    if (mUnk120 == 0) {
+        mUnk120 = 1;
+        fn_805B7B28();
+        atn::MindowsFolder* folder = mUnk11C.CreateFolder("Town");
+        folder->AddInt("Width", &mUnk250, 1, 3, 1, 0, 0);
+        folder->AddInt("Height", &mUnk254, 1, 3, 1, 0, 0);
+    }
+    if (mUnk128 != 0) {
+        return false;
+    }
+    if (mUnk124 != 0) {
+        fn_805B8DB8(1);
+        mUnk124 = 0;
+    }
+    if (MapTask::Query()) {
+        for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
+            if (part->GetType() == 4) {
+                static_cast<MapPartsLocatorSet*>(part)->SetScene(atn::RenderManager::instance_->fn_800C16B4());
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+// 0x805B739C
+void TownTask::LoopExecute() {
+    mUnk12C--;
+    switch (mUnk130) {
+    case 0:
+        mPosition = atn::RenderManager::instance_->mCamera.mTarget;
+        break;
+    case 1:
+        mPosition = atn::RenderManager::instance_->mCamera.mPosition;
+        break;
+    }
+    if (GameTask::instance_ != 0 &&
+        (GameTask::instance_->mCamera.mMode == 3 || GameTask::instance_->mCamera.mMode == 4)) {
+        mPosition = PlayerManager::instance_->GetHead()->mPosition;
+    }
+    if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 != 8 && mUnk12C < 0) {
+        fn_805B8DB8(0);
+    }
+    MapTask::LoopExecute();
+
+    // The blocks use the scene of this map.
+    MapPartsArea* area = GetCurrentArea();
+    if (area != 0) {
+        for (unsigned int i = 0; i < 9; i++) {
+            // There is no map for these blocks.
+            if ((mBlocks[i].mX == 0 && mBlocks[i].mY == 3) || (mBlocks[i].mX == 0 && mBlocks[i].mY == 4) ||
+                (mBlocks[i].mX == 1 && mBlocks[i].mY == 4)) {
+                continue;
+            }
+            MapTask* map = mBlocks[i].mMap;
+            if (map == 0 || !map->IsQueriedTask()) {
+                continue;
+            }
+            MapPartsArea* blockArea = map->GetCurrentArea();
+            for (unsigned int j = 0; j < (blockArea->mAreas.size() > 1 ? 1 : blockArea->mAreas.size()); j++) {
+                const MapPartsArea::Area* from = area->mAreas[j];
+                MapPartsArea::Area* to = blockArea->mAreas[j];
+                to->mScene.mAmbient = from->mScene.mAmbient;
+                to->mScene.mUnk01C = from->mScene.mUnk01C;
+                *to->mScene.GetLight(0) = *from->mScene.GetLight(0);
+                to->mScene.mFog = from->mScene.mFog;
+                to->mScene.SetShadowParams(from->mScene.mShadow);
+                to->mScene.SetGodRay(from->mScene.mGodRay);
+                to->mScene.SetColorMatrix(from->mScene.GetColorMatrix());
+                to->mScene.mUnk1E0 = 1;
+                to->mScene.mUnk1E4 = from->mScene.mUnk1E4;
+                to->mScene.mUnk1F4 = 1;
+                to->mScene.mUnk1F8 = from->mScene.mUnk1F8;
+            }
+        }
+        // The rain stays around the position.
+        if (mCurrentArea != 0) {
+            for (unsigned int i = 0; i < mCurrentArea->mAreas.size(); i++) {
+                atn::AABB box = mCurrentArea->mAreas[i]->mRain->mRain.mBox;
+                atn::AABB old = box;
+                atn::Vector3 size = box.mMax - box.mMin;
+                box.mMin = mPosition - size * 0.5f;
+                box.mMax = mPosition + size * 0.5f;
+                box.mMin.y = old.mMin.y;
+                box.mMax.y = old.mMax.y;
+                mCurrentArea->mAreas[i]->mRain->mRain.mBox = box;
+            }
+        }
+    }
+    if (atn::RenderManager::instance_->mScene->mUnk074 == 0) {
+        if (atn::RenderManager::instance_->fn_800C16B4()->GetUnk074() != 0) {
+            atn::RenderManager::instance_->fn_800C16B4()->GetUnk074()->fn_800C18BC();
+        }
+    }
+}
+
+// 0x805B7B08
+void TownTask::fn_805B7B08(atn::Vector3 position) {
+    mUnk128 = 0;
+    mPosition = position;
+}
+
+// 0x805B7B24
+void TownTask::Draw() {
+    MapTask::Draw();
+}
+
+// Reads the blocks of one line. Inlined in 0x805B7B28, the name is descriptive.
+static inline void ReadVisibleSet(const TownTask* town, atn::CsvTab& csv, std::map<int, TownTask::VisibleSet>& map) {
+    const char* cell = csv.GetNextCell();
+    int x = -1;
+    int y = -1;
+    int count = 0;
+    TownTask::VisibleSet set;
+    do {
+        sscanf(cell, "%02d_%02d", &x, &y);
+        set.mCells[count++] = y * town->mWidth + x;
+        cell = csv.GetNextCell();
+    } while (strcmp("", cell) != 0);
+    map[set.mCells[0]] = set;
+}
+
+// 0x805B7B28
+void TownTask::fn_805B7B28() {
+    atn::CsvTab csv(mMapFile.GetBuffer(), mMapFile.GetSize());
+    do {
+        const char* word = csv.GetNextCell();
+        if (strcmp(word, "MAPS") == 0) {
+            mPath = csv.GetNextCell();
+        } else if (strcmp(word, "PATTERN") == 0) {
+            mPattern = csv.GetNextCell();
+        } else if (strcmp(word, "SIZE") == 0) {
+            mWidth = atoi(csv.GetNextCell());
+            mHeight = atoi(csv.GetNextCell());
+            mBlockSize = atof(csv.GetNextCell());
+        } else if (strcmp(word, "ORIGIN") == 0) {
+            mOrigin.x = atof(csv.GetNextCell());
+            mOrigin.y = atof(csv.GetNextCell());
+            mOrigin.z = atof(csv.GetNextCell());
+        } else if (strcmp(word, "BLOCKVIS") == 0) {
+            ReadVisibleSet(this, csv, mVisible);
+        } else if (strcmp(word, "BLOCKSHOW") == 0) {
+            ReadVisibleSet(this, csv, mShow);
+        }
+    } while (csv.NextLine() != 0);
+}
+
+// 0x805B8114
+void TownTask::fn_805B8114(const atn::Vector3& position, int* x, int* y) {
+    atn::Vector3 offset = position - mOrigin;
+    atn::Vector3 block = offset / mBlockSize;
+    *x = block.x;
+    *y = block.z;
+    *x = atn::Clamp(*x, 0, mWidth);
+    *y = atn::Clamp(*y, 0, mHeight);
+}
+
+// 0x805B81F4
+atn::Vector3 TownTask::GetBlockCenter(int x, int y) const {
+    atn::Vector3 center;
+    center.x = x * mBlockSize + 0.5f * mBlockSize;
+    center.y = 0.0f;
+    center.z = y * mBlockSize + 0.5f * mBlockSize;
+    return center + mOrigin;
+}
+
+// 0x805B8280
+TownTask::VisibleSet TownTask::fn_805B8280(int x, int y, int first) {
+    VisibleSet set;
+    if (first != 0 && GameTask::instance_ != 0 && GameTask::instance_->IsQueriedTask() &&
+        GameTask::instance_->mNextSceneInfo.mSaveData == 0) {
+        atn::Vector3 difference = mPosition - atn::Vector3(104.0f, 0.0f, 235.0f);
+        difference.y = 0.0f;
+        if (difference.GetSquareLength() < 900.0f && GameTask::instance_ != 0 &&
+            GameTask::instance_->GetGlobalFlag(0x713) != 0) {
+            set.Set(mWidth, 3, 2, 2, 2, 4, 2, 2, 1, 3, 3);
+            return set;
+        }
+        difference = mPosition - atn::Vector3(186.0f, 0.0f, -893.0f);
+        difference.y = 0.0f;
+        if (difference.GetSquareLength() < 2500.0f) {
+            set.Set(mWidth, 3, 0, 2, 1, 3, 1, 4, 1, 3, 2);
+            return set;
+        }
+        difference = mPosition - atn::Vector3(-751.0f, 0.0f, -213.0f);
+        difference.y = 0.0f;
+        if (difference.GetSquareLength() < 3600.0f) {
+            set.Set(mWidth, 1, 2, 0, 1, 1, 1, 0, 2, 1, 2, 2, 2);
+            return set;
+        }
+        difference = mPosition - atn::Vector3(964.0f, 0.0f, 189.0f);
+        difference.y = 0.0f;
+        if (difference.GetSquareLength() < 900.0f) {
+            set.Set(mWidth, 4, 2, 4, 1, 4, 3, 5, 1, 5, 2, 5, 3);
+            return set;
+        }
+        difference = mPosition - atn::Vector3(698.0f, 0.0f, -409.0f);
+        difference.y = 0.0f;
+        if (difference.GetSquareLength() < 900.0f) {
+            set.Set(mWidth, 4, 1, 3, 1, 5, 1, 3, 2, 4, 2, 5, 2);
+            return set;
+        }
+    }
+    if (mPosition.y < 45.0f) {
+        if (x == 4 && y == 2) {
+            set.Set(mWidth, 4, 2, 3, 1, 3, 2, 3, 3, 4, 1, 4, 3, 5, 1, 5, 2, 2, 2);
+            return set;
+        }
+    } else {
+        if (x == 4 && y == 2) {
+            atn::Vector3 center = GetBlockCenter(x, y);
+            if (mPosition.x < center.x && mPosition.z > center.z) {
+                set.Set(mWidth, 4, 2, 2, 2, 3, 2, 3, 3, 4, 1, 4, 3, 2, 3, 5, 2, 5, 3);
+                return set;
+            }
+        }
+        if (x == 2 && y == 2) {
+            atn::Vector3 center = GetBlockCenter(x, y);
+            if (mPosition.x > center.x && mPosition.z < center.z) {
+                set.Set(mWidth, 2, 2, 3, 0, 1, 1, 1, 2, 2, 1, 2, 3, 3, 1, 3, 2, 3, 3);
+                return set;
+            }
+        }
+        if (x == 3 && y == 1) {
+            atn::Vector3 difference(480.0f, 0.0f, -521.0f);
+            difference -= mPosition;
+            difference.y = 0.0f;
+            if (difference.GetSquareLength() < 22500.0f) {
+                set.Set(mWidth, 3, 1, 5, 2, 2, 1, 2, 2, 3, 0, 3, 2, 4, 1, 4, 2, 5, 1);
+                return set;
+            }
+        }
+        if (x == 4 && y == 3) {
+            atn::Vector3 difference(535.0f, 0.0f, 245.0f);
+            difference -= mPosition;
+            difference.y = 0.0f;
+            if (difference.GetSquareLength() < 4900.0f) {
+                set.Set(mWidth, 4, 3, 2, 2, 3, 2, 3, 3, 4, 1, 4, 2, 2, 3, 5, 2, 5, 3);
+                return set;
+            }
+        }
+    }
+    std::map<int, VisibleSet>::iterator it = mVisible.find(y * mWidth + x);
+    if (it != mVisible.end()) {
+        return it->second;
+    }
+    set.mCells[0] = y * mWidth + x;
+    int count = 1;
+    for (int i = x - mUnk250 / 2; i <= x + mUnk250 / 2; i++) {
+        if (i < 0 || i >= mWidth) {
+            continue;
+        }
+        for (int j = y - mUnk254 / 2; j <= y + mUnk254 / 2; j++) {
+            if (j < 0 || j >= mHeight) {
+                continue;
+            }
+            if (i == x && j == y) {
+                continue;
+            }
+            set.mCells[count++] = j * mWidth + i;
+        }
+    }
+    return set;
+}
+
+// 0x805B8DB8
+void TownTask::fn_805B8DB8(int first) {
+    if (Config::instance_->mTownAllLoad != 0) {
+        if (mUnk124 != 0) {
+            for (int x = 0; x < 6; x++) {
+                for (int y = 0; y < 5; y++) {
+                    char name[256];
+                    char path[256];
+                    sprintf(name, mPattern.c_str(), x, y);
+                    sprintf(path, "%s/%s.map", mPath.c_str(), name);
+                    if (atn::FileExist(path)) {
+                        MapTask* map = MapTask::SetTask(this, path);
+                        if (map != 0) {
+                            map->mUnk0F4 = 1;
+                        }
+                        if (GameTask::instance_ != 0) {
+                            TownTpcLoader::SetTask(this, x, y, 0);
+                        }
+                    }
+                }
+            }
+        }
+        return;
+    }
+
+    int x;
+    int y;
+    fn_805B8114(mPosition, &x, &y);
+    if ((mBlockX != x || mBlockY != y) && !IsInBlock(mBlockX, mBlockY, mUnk164)) {
+        mBlockX = x;
+        mBlockY = y;
+    }
+
+    for (int i = 0; i < 9; i++) {
+        mBlocks[i].mActive = 0;
+    }
+    VisibleSet set = fn_805B8280(mBlockX, mBlockY, first);
+    for (int i = 0; i < 9; i++) {
+        const Block& block = mBlocks[i];
+        int cell = block.mY * mWidth + block.mX;
+        for (int j = 0; j < 9; j++) {
+            if (set.mCells[j] == -1) {
+                break;
+            }
+            if (cell == set.mCells[j]) {
+                mBlocks[i].mActive = 1;
+            }
+        }
+    }
+    for (int i = 0; i < 9; i++) {
+        Block& block = mBlocks[i];
+        if (block.mActive == 0 && block.mMap != 0) {
+            block.mMap->DeleteTask();
+            block.mMap = 0;
+            if (block.mLoader != 0) {
+                block.mLoader->fn_805B9D5C();
+                block.mLoader = 0;
+            }
+        }
+    }
+    for (int i = 0; i < 9; i++) {
+        if (set.mCells[i] < 0) {
+            continue;
+        }
+        int blockY = set.mCells[i] / mWidth;
+        int blockX = set.mCells[i] - blockY * mWidth;
+        if ((blockX == 0 && blockY == 3) || (blockX == 0 && blockY == 4) || (blockX == 1 && blockY == 4)) {
+            continue;
+        }
+        int loaded = 0;
+        for (int j = 0; j < 9; j++) {
+            const Block& block = mBlocks[j];
+            if (block.mActive != 0 && block.mY == blockY && block.mX == blockX && block.mMap != 0) {
+                loaded = 1;
+                break;
+            }
+        }
+        if (loaded != 0) {
+            continue;
+        }
+        for (int j = 0; j < 9; j++) {
+            Block& block = mBlocks[j];
+            if (block.mActive != 0) {
+                continue;
+            }
+            char name[256];
+            char path[256];
+            sprintf(name, mPattern.c_str(), blockX, blockY);
+            sprintf(path, "%s/%s.map", mPath.c_str(), name);
+            if (atn::FileExist(path)) {
+                block.mX = blockX;
+                block.mY = blockY;
+                block.mActive = 1;
+                block.mMap = MapTask::SetTask(this, path);
+                if (block.mMap != 0) {
+                    block.mMap->mUnk0F4 = 1;
+                }
+                if (GameTask::instance_ != 0) {
+                    block.mLoader = TownTpcLoader::SetTask(this, blockX, blockY, first != 0 ? 0 : block.mMap);
+                }
+            }
+            break;
+        }
+    }
+
+    // Freezes the blocks that cannot be seen.
+    std::map<int, VisibleSet>::iterator it = mShow.find(mBlockY * mWidth + mBlockX);
+    if (mBlockX == 4 && mBlockY == 3) {
+        atn::Vector3 difference(535.0f, 0.0f, 245.0f);
+        difference -= mPosition;
+        difference.y = 0.0f;
+        if (difference.GetSquareLength() < 4900.0f) {
+            it = mShow.end();
+        }
+    }
+    if (it != mShow.end()) {
+        const VisibleSet& show = it->second;
+        for (int i = 0; i < 9; i++) {
+            Block& block = mBlocks[i];
+            if (block.mMap != 0 && block.mMap->IsQueriedTask()) {
+                block.mMap->FreezeTask();
+            }
+        }
+        for (int i = 0; i < 9; i++) {
+            int cell = show.mCells[i];
+            if (cell < 0) {
+                continue;
+            }
+            int blockY = cell / mWidth;
+            int blockX = cell - blockY * mWidth;
+            for (int j = 0; j < 9; j++) {
+                Block& block = mBlocks[j];
+                if (block.mActive != 0 && block.mY == blockY && block.mX == blockX && block.mMap != 0) {
+                    block.mMap->MeltTask();
+                    break;
+                }
+            }
+        }
+    } else {
+        for (int i = 0; i < 9; i++) {
+            Block& block = mBlocks[i];
+            if (block.mMap != 0) {
+                block.mMap->MeltTask();
+            }
+        }
+    }
+}
+
+// 0x805B96AC
+int TownTask::fn_805B96AC(const atn::Vector3& position) {
+    int x;
+    int y;
+    fn_805B8114(position, &x, &y);
+    if (x == 2 && y == 0) {
+        return 1;
+    }
+    for (int i = 0; i < 9; i++) {
+        const Block& block = mBlocks[i];
+        const MapTask* map = block.mMap;
+        if (map != 0 && block.mX == x && block.mY == y) {
+            return map->IsQueriedTask();
+        }
+    }
+    return 0;
+}

@@ -82,8 +82,11 @@ ArmsFactory.cpp:
 atn/AABBTree.cpp:
 	.text       start:0x800458F4 end:0x80046214
 
-unk/unk_800463A8.cpp:
-	.text       start:0x800463A8 end:0x8004ABDC
+atn/AudioDevice.cpp:
+	.text       start:0x80046220 end:0x8004AD9C
+	.rodata     start:0x80730F38 end:0x80731028
+	.data       start:0x80777520 end:0x80777570
+	.sbss       start:0x8087EE80 end:0x8087EE94
 	.sdata2     start:0x80880870 end:0x80880890
 
 atn/Bgm.cpp:
@@ -2748,6 +2751,55 @@ Sword.cpp:
 
 TeamAIManager.cpp:
 	.text       start:0x805B3424 end:0x805B4DF4
+
+THPDraw.cpp:
+	.text       start:0x805B4DF4 end:0x805B55AC
+	.rodata     start:0x80763DC8 end:0x80763DD8
+	.sdata2     start:0x808883C0 end:0x808883D8
+
+THPSimple.cpp:
+	.text       start:0x805B55AC end:0x805B6C60
+	.rodata     start:0x80763DD8 end:0x80763DE8
+	.data       start:0x807977C8 end:0x807978C8
+	.bss        start:0x807C9AA0 end:0x807C9F80
+	.sbss       start:0x8087FA08 end:0x8087FA20
+	.sdata2     start:0x808883D8 end:0x808883E0
+
+TownTask.cpp:
+	.text       start:0x805B6C60 end:0x805B9B0C
+	.rodata     start:0x80763DE8 end:0x80763EB8
+	.data       start:0x807978C8 end:0x80797928
+	.sdata      start:0x8087E6F8 end:0x8087E700
+	.sbss       start:0x8087FA20 end:0x8087FA28
+	.sdata2     start:0x808883E0 end:0x80888448
+
+TownTpcLoader.cpp:
+	.text       start:0x805B9B0C end:0x805B9ECC
+	.rodata     start:0x80763EB8 end:0x80763ED0
+	.data       start:0x80797928 end:0x80797960
+	.sdata2     start:0x80888448 end:0x80888450
+
+TutorialTask.cpp:
+	.text       start:0x805B9ECC end:0x805BD4BC
+	.rodata     start:0x80763ED0 end:0x80764040
+	.data       start:0x80797960 end:0x807979E8
+	.sdata2     start:0x80888450 end:0x808884B8
+
+atn/XSCAObject.cpp:
+	.text       start:0x805BD4BC end:0x805BEAD0
+	.rodata     start:0x80764040 end:0x807640B0
+	.data       start:0x807979E8 end:0x80797A08
+
+atn/XSFFile.cpp:
+	.text       start:0x805BEAD0 end:0x805BEEC8
+	.rodata     start:0x807640B0 end:0x807640C0
+
+atn/XSCameraAnimation.cpp:
+	.text       start:0x805BEEC8 end:0x805BFAC0
+	.rodata     start:0x807640C0 end:0x80764138
+	.data       start:0x80797A08 end:0x80797A28
+	.sdata      start:0x8087E700 end:0x8087E708
+	.sdata2     start:0x808884B8 end:0x808884C8
 
 revolution/esp/esp.c:
 	.text       start:0x805BFAC0 end:0x805C00E0

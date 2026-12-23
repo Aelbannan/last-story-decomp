@@ -21,6 +21,7 @@ public:
     }
     const char* GetName() const { return mHandle.GetName(); }  // inlined in 0x801AD34C
     int IsLoading();  // 0x800A0448: sets mChunk once the file is loaded
+    bool IsLoaded() const { return mChunk != 0; }  // 0x805BA924, the name is descriptive
     float fn_800A08D4() const;  // 0x800A08D4: last frame
 
     LH_Motion mHandle;    // +0x00

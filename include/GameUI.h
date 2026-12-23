@@ -5,7 +5,10 @@
 #include "atn/D2A_Task.h"
 #include "atn/Color.h"
 #include "atn/Task.h"
+#include "atn/Vector3.h"
 #include "atn/static_vector.h"
+
+extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 class CharaTask;
 
@@ -52,6 +55,19 @@ public:
 
     static GameUI* instance_;  // 0x8087F490
 
+    // Forgets the character if it is shown at +0xD3C. Inlined at 0x805B9DE4, the name is descriptive.
+    void RemoveChara(CharaTask* chara) {
+        if (mUnkD50 == chara) {
+            mUnkD40 = 0;
+            mUnkD50 = 0;
+            mUnkD44 = lbl_807C7030;
+            mUnkD54 = 0;
+            mUnkD58 = 0;
+            mUnkD5C = 0.0f;
+            mUnkD3C = 0;
+        }
+    }
+
     unsigned char mUnk48[0x6E0];  // +0x048
     int mUnk728;                  // +0x728, set each frame while a gmk::Trap holds the player
     unsigned char mUnk72C[0xC];   // +0x72C
@@ -68,7 +84,15 @@ public:
     atn::D2A_Task* mUnkB08[12];   // +0xB08, layouts of the view of the battlefield (0x803731E8)
     unsigned char mUnkB38[0x100];  // +0xB38
     int mUnkC38;                  // +0xC38, cleared before the marks of the event scripts are added (0x80398F98)
-    unsigned char mUnkC3C[0x150];  // +0xC3C
+    unsigned char mUnkC3C[0x100];  // +0xC3C
+    int mUnkD3C;                  // +0xD3C
+    int mUnkD40;                  // +0xD40
+    atn::Vector3 mUnkD44;         // +0xD44
+    CharaTask* mUnkD50;           // +0xD50, character that is shown here
+    int mUnkD54;                  // +0xD54
+    int mUnkD58;                  // +0xD58
+    float mUnkD5C;                // +0xD5C
+    unsigned char mUnkD60[0x2C];  // +0xD60
     int mUnkD8C;                  // +0xD8C, 2 while a battle can be left with a button (0x8036CC90)
     unsigned char mUnkD90[0x18A8];  // +0xD90
     int mUnk2638;                 // +0x2638 (0x803A7D94), tested before 0x803E63D0 (0x8036F9E4)

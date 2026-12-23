@@ -26,6 +26,8 @@
 #include "atn/RenderConfig.h"
 #include "atn/RenderManager.h"
 #include "atn/SE.h"
+#include "atn/XSCAObject.h"
+#include "atn/XSCameraAnimation.h"
 #include <boost/tokenizer.hpp>
 #include "chr/ControlBase.h"
 #include "chr/ControlExtern.h"
@@ -37,8 +39,6 @@
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
-struct XscaCamera;  // camera animation inside an xsca file; the real type is unknown
-
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color* a, const atn::Color* b,
@@ -46,11 +46,6 @@ void fn_80094958(atn::ModelBase* model, const char* material, const atn::Color* 
 void fn_803E3050(GameUI* ui, atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& size,
                  float distance);
 void fn_803E3384(GameUI* ui);
-
-// Camera animation: the object of a file by its number and the values of its curves at a frame.
-XscaCamera* fn_805BDCC0(atn::XscaData* data, unsigned int index);
-void fn_805BF414(XscaCamera* anim, atn::Vector3* result, int x, int y, int z, float frame);
-float fn_805BF208(XscaCamera* anim, int curve, float frame);
 }
 
 // Nodes and radius of one damage sphere. The names are descriptive.
@@ -982,11 +977,13 @@ void LastCocoonImago::vfunc57() {
 }
 
 void LastCocoonImago::fn_8045D3A4() {
-    XscaCamera* anim = fn_805BDCC0(mCamera.GetXsca(), 0);
+    atn::XSCameraAnimation* anim = mCamera.GetXsca()->GetInstance(0);
     atn::Vector3 position;
     atn::Vector3 target;
-    fn_805BF414(anim, &position, 1, 2, 3, mModel.GetMotionFrame(0));
-    fn_805BF414(anim, &target, 7, 8, 9, mModel.GetMotionFrame(0));
+    anim->GetKeyAnimVectorValue(position, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_X, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Y,
+                                    atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Z, mModel.GetMotionFrame(0));
+    anim->GetKeyAnimVectorValue(target, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_X, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
+                                    atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mModel.GetMotionFrame(0));
     atn::Matrix3x4 matrix = atn::TransMatrix(mPosition);
     RotateYXZ(matrix, atn::Vector3(0.0f, mRotation.y, 0.0f));
     position.fn_80011410(matrix);
@@ -994,7 +991,7 @@ void LastCocoonImago::fn_8045D3A4() {
     atn::Camera camera(GameTask::GetInstance()->GetCamera().mCamera);
     camera.SetPosition(position);
     camera.SetTarget(target);
-    float angle = atn::math::DegreeToRadian(fn_805BF208(anim, 0, mModel.GetMotionFrame(0)));
+    float angle = atn::math::DegreeToRadian(anim->GetKeyAnim(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW, mModel.GetMotionFrame(0)));
     float aspectRate = camera.mAspectRate;
     camera.SetAngleOfView(2.0f * (float)atan((float)tan(0.5f * angle) / aspectRate));
     camera.CalcMatrix();

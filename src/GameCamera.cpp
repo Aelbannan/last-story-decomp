@@ -25,13 +25,13 @@
 #include "atn/Pad.h"
 #include "atn/RenderManager.h"
 #include "atn/StringUtil.h"
+#include "atn/XSCAObject.h"
 #include "atn/XSCameraAnimation.h"
 #include "MP/Manager2.h"
 #include "chr/ControlMagic.h"
 
 extern "C" {
 float fn_80076FF8(atn::GraphicsDevice* device);  // screen width / height, corrected for 4:3 and 16:9
-const atn::XSCameraAnimation* fn_805BDCC0(const atn::XscaData* data, unsigned int index);
 }
 
 // The next two are inlined where the camera collides; the names are descriptive.
@@ -1132,7 +1132,7 @@ void GameCamera::fn_80382A1C(const CharaTask* player) {
     }
     float pitch = -mChaseRearParam.mPitch;
     if (TownTask::GetInstance()) {
-        atn::Vector3 offset = playerPosition - TownTask::GetInstance()->fn_805B81F4(3, 2);
+        atn::Vector3 offset = playerPosition - TownTask::GetInstance()->GetBlockCenter(3, 2);
         offset.y = 0.0f;
         if (playerPosition.y < 30.0f && offset.GetSquareLength() < 350.0f * 350.0f) {
             pitch *= 0.25f;
@@ -3615,7 +3615,7 @@ void GameCamera::fn_803918EC() {
             rate = 0.0f;
         }
 
-        const atn::XSCameraAnimation* anim = fn_805BDCC0(mUnk8F4, 0);
+        const atn::XSCameraAnimation* anim = mUnk8F4->GetInstance(0);
         if (mUnk8F8 >= anim->GetEndFrame()) {
             mUnk8F8 = 0.0f;
         }

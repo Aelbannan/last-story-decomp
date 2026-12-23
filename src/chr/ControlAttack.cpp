@@ -174,7 +174,7 @@ float ControlAttackBase::VFunc22() {
     if ((mOwner->mStatus.mUnk14 & 0x2000) == 0x2000) {
         speed *= BattleTask::instance_->fn_8010CA34();
     }
-    if (SetConfig::instance_->mUnk28 != 0 && lbl_8087F610 != 0) {
+    if (SetConfig::instance_->mUnk24.mUnk04 != 0 && lbl_8087F610 != 0) {
         speed *= 0.85f;
     }
     return speed;
@@ -203,7 +203,7 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
                     index = 19;
                 }
                 bool isUnk = false;
-                if (mOwner->mType == 0 && SetConfig::instance_->mUnk28 != 0) {
+                if (mOwner->mType == 0 && SetConfig::instance_->mUnk24.mUnk04 != 0) {
                     isUnk = true;
                 }
                 if (mOwner->mCharaId == 700022 || mOwner->mCharaId == 700023) {
@@ -266,7 +266,7 @@ int ControlAttack::VFunc01() {
         atn::SE::Play(sSoundNames[rand() % 3], mOwner->GetPosition(), 1.0f, 0, -1);
     }
     float move = 0.0f;
-    if (mOwner->mType == 0 && SetConfig::instance_->mUnk28 != 0 &&
+    if (mOwner->mType == 0 && SetConfig::instance_->mUnk24.mUnk04 != 0 &&
         (model.GetMotionNo(0) == 0x162 || model.GetMotionNo(0) == 0x163)) {
         if (model.GetMotionFrame(0) > 4.0f && model.GetMotionFrame(0) <= 16.0f) {
             move = 1.0f;
@@ -307,7 +307,7 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
         float front = cosf(0.6108652f);
         float back = cosf(1.2217305f);
         bool isUnk = false;
-        if (mOwner->IsPlayer() && SetConfig::instance_->mUnk28 != 0) {
+        if (mOwner->IsPlayer() && SetConfig::instance_->mUnk24.mUnk04 != 0) {
             isUnk = true;
         }
         int id = mOwner->mCharaId;
@@ -381,7 +381,7 @@ int ControlAttackNext::VFunc01() {
         atn::SE::Play(sSoundNames[rand() % 3], mOwner->GetPosition(), 1.0f, 0, -1);
     }
     float move = 0.0f;
-    if (mOwner->mType == 0 && SetConfig::instance_->mUnk28 != 0 &&
+    if (mOwner->mType == 0 && SetConfig::instance_->mUnk24.mUnk04 != 0 &&
         (model.GetMotionNo(0) == 0x162 || model.GetMotionNo(0) == 0x163)) {
         if (model.GetMotionFrame(0) > 4.0f && model.GetMotionFrame(0) <= 16.0f) {
             move = 1.0f;

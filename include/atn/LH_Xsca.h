@@ -5,13 +5,13 @@
 
 namespace atn {
 
-class XscaData;
+class XSCAObject;
 
 class LH_Xsca : public LoadHandle {
 public:
     virtual void VFunc01(const char* name);
 
-    XscaData* GetXsca();
+    XSCAObject* GetXsca();
 };
 
 } // namespace atn

@@ -74,8 +74,6 @@ extern GameSaveBanner* lbl_8087F470;  // set by GameSaveBanner
 
 // Functions that are not decompiled yet. Methods get the object as first argument.
 extern "C" {
-void fn_8004829C(atn::AudioDevice* device, const char* const* groups, int num);
-void fn_8004895C(atn::AudioDevice* device);
 void fn_8004BF64(atn::Camera* camera, float a, float b);  // moves the camera with the pad
 int fn_8006A204(atn::FadeCommon* fade);  // is it over
 float fn_80076FF8(atn::GraphicsDevice* device);
@@ -160,7 +158,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
     mUnk2CC->SetUnk78(18);
     atn::SoundManager::instance_->fn_800CDF84();
     const char* groups[] = {"GROUP_SYSTEM"};
-    fn_8004829C(atn::AudioDevice::GetInstance(), groups, 1);
+    atn::AudioDevice::GetInstance()->fn_8004829C(groups, 1);
     fn_80239798(parent, 0x240, 0x480, 8, 0x180);
     MapManager::SetTask(this);
     GimmickManager::SetTask(this);
@@ -214,7 +212,7 @@ NewTitleTask::~NewTitleTask() {
     atn::RenderConfig::Unk374 effect = atn::RenderConfig::GetInstance()->mUnk374;
     effect.mEnabled = 0;
     atn::RenderConfig::GetInstance()->SetUnk374(effect);
-    fn_8004895C(atn::AudioDevice::GetInstance());
+    atn::AudioDevice::GetInstance()->fn_8004895C();
     atn::SoundManager::instance_->fn_800CE368();
     if (atn::EffectManager::instance_ != 0) {
         atn::EffectManager::instance_->DeleteTask();

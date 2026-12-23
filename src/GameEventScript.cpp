@@ -122,7 +122,6 @@ void fn_803E64F0(GameUI* ui);
 void fn_803E656C(GameUI* ui);
 void fn_803E65F8(GameUI* ui);
 void fn_803E6ADC(GameUI* ui, const atn::Vector3& a, const atn::Vector3& b);
-void fn_803EBAC8(GameVoice* voice, int a, int b);
 bool fn_803EE45C(GimmickManager* manager, CharaTask* chara);
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
 void fn_8046ECDC(atn::Loader* loader, int a);
@@ -3524,7 +3523,7 @@ bool fn_803A11D8(int id, int arg1, int pointId, const EventInfo* info) {
         rotationY = point->mRotationY;
     }
     if (started && GameVoice::instance_ != 0) {
-        fn_803EBAC8(GameVoice::instance_, 15, 1);
+        GameVoice::instance_->fn_803EBAC8(15, 1);
         if ((Event::Manager::s_Instance->fn_8047F420(id) || Event::Manager::s_Instance->fn_8047F498(id)) &&
             !Event::Manager::s_Instance->fn_8047F510(id)) {
             GameVoice::instance_->mUnk10C = 2;
@@ -3561,7 +3560,7 @@ bool fn_803A19B4(int id, int arg1, int arg2) {
     if (Event::Manager::s_Instance->fn_8047F420(id)) {
         fn_80371674(GameTask::instance_);
         if (GameVoice::instance_ != 0) {
-            fn_803EBAC8(GameVoice::instance_, 15, 0);
+            GameVoice::instance_->fn_803EBAC8(15, 0);
             if (GameTask::instance_->GetCurrentMap() != 0 && GameTask::instance_->GetCurrentMap()->mType == 1) {
                 GameVoice::instance_->mUnk10C = 2;
             } else {

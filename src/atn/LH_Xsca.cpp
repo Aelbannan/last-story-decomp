@@ -10,7 +10,7 @@ void LH_Xsca::VFunc01(const char* name) {
     mCore = Loader::sInstance->Request<LoadXsca>(name, 1);
 }
 
-XscaData* LH_Xsca::GetXsca() {
+XSCAObject* LH_Xsca::GetXsca() {
     return mCore != 0 ? ((LoadXsca*)mCore)->mXscaData : 0;
 }
 

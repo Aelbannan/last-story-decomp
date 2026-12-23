@@ -170,9 +170,6 @@ void fn_804AE820(atn::Task* parent);  // creates lbl_8087F59C
 void fn_804B4C50(atn::Task* parent);  // creates lbl_8087F5A8
 void fn_804AC430(atn::Task* parent);  // creates lbl_8087F588
 void fn_80239798(atn::Task* parent, int, int, int, int);
-void fn_8004829C(atn::AudioDevice* device, const char** groups, int num);
-void fn_80049654(atn::AudioDevice* device);
-void fn_8004895C(atn::AudioDevice* device);
 void fn_803E836C(atn::Task* parent);  // creates the GameVoice
 int fn_800C310C();
 void fn_8050CDD4(atn::net::Manager::NetThread* thread, void (*func)(), int priority);
@@ -906,7 +903,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     mUnk9770 = 0;
     atn::SoundManager::instance_->fn_800CDF84();
     const char* groups[3] = {"GROUP_SYSTEM", "GROUP_PC001", "GROUP_MP_EM003"};
-    fn_8004829C(atn::AudioDevice::GetInstance(), groups, 3);
+    atn::AudioDevice::GetInstance()->fn_8004829C(groups, 3);
     if (GameBgm::instance_ == 0) {
         GameBgm::SetTask(this);
     }
@@ -935,8 +932,8 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
 }
 
 Manager2::~Manager2() {
-    fn_80049654(atn::AudioDevice::GetInstance());
-    fn_8004895C(atn::AudioDevice::GetInstance());
+    atn::AudioDevice::GetInstance()->fn_80049654();
+    atn::AudioDevice::GetInstance()->fn_8004895C();
     atn::SoundManager::instance_->fn_800CE368();
     SetConfig::instance_->mUnk7C = 1;
     while (lbl_8087F628->GetNetThread()->mUnk324 == 0) {

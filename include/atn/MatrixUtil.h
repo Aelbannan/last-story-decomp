@@ -108,6 +108,13 @@ inline Matrix3x4 operator*(const Matrix3x4& a, const Matrix3x4& b) {
     return result;
 }
 
+// 0x8008CD50: a, then b. The name is unknown.
+inline Matrix3x4 fn_8008CD50(const Matrix3x4& a, const Matrix3x4& b) {
+    Matrix3x4 result;
+    PSMTXConcat(b.m, a.m, result.m);
+    return result;
+}
+
 // Transforms a point.
 inline Vector3 operator*(const Matrix3x4& matrix, const Vector3& v) {
     Vector3 result(v);
@@ -180,6 +187,10 @@ inline void Matrix3x4::Scale(float x, float y, float z) {
     *this = *this * matrix;
 }
 
+inline void Matrix3x4::fn_80372754(const Vector3& scale) {
+    *this = *this * ScaleMatrix(scale);
+}
+
 // Multiplies with a rotation from the right. The name is descriptive, seen in 0x802915F4 and 0x802921F8.
 inline void Matrix3x4::Rotate(const Vector3& rotation) {
     Matrix3x4 result;
@@ -216,6 +227,21 @@ inline void Quaternion::SetRotation(float angleX, float angleY, float angleZ) {
     x = sinX * (cosY * cosZ) - cosX * (sinY * sinZ);
     y = cosZ * (cosX * sinY) + sinZ * (sinX * cosY);
     z = sinZ * (cosX * cosY) - cosZ * (sinX * sinY);
+}
+
+// 0x805BB510: rotation around y.
+inline Quaternion fn_805BB510(float angle) {
+    Quaternion result;
+    Vector3 axis(0.0f, 1.0f, 0.0f);
+    C_QUATRotAxisRad((::Quaternion*)&result, (const Vec*)&axis, angle);
+    return result;
+}
+
+// 0x805BB548: spherical interpolation.
+inline Quaternion fn_805BB548(const Quaternion& a, const Quaternion& b, float rate) {
+    Quaternion result;
+    C_QUATSlerp((const ::Quaternion*)&a, (const ::Quaternion*)&b, (::Quaternion*)&result, rate);
+    return result;
 }
 
 // 0x801498F0: the rotations around x, y and z.
@@ -336,10 +362,6 @@ inline void Matrix3x4::RotateYXZ(const Vector3& rotation) {
     Matrix3x4 result;
     PSMTXConcat(m, EulerMatrixYXZ(rotation).m, result.m);
     *this = result;
-}
-
-inline void Matrix3x4::fn_80372754(const Vector3& scale) {
-    *this = *this * ScaleMatrix(scale);
 }
 
 // 0x802A7964 and 0x802A7910.

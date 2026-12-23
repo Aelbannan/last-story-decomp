@@ -91,7 +91,6 @@ void fn_8046ECDC(atn::Loader* loader, int arg);
 void fn_8036E624(GameTask* game);
 // Starts the fade of the screen.
 void fn_8037529C(GameTask* game, unsigned int colorStart, unsigned int colorEnd, int start, int hold, int duration);
-void fn_800CFBA0(atn::SoundManager* manager, int category, int a, int b, int frame);
 void fn_8023A664(atn::EffectManager* manager, int layer);
 void fn_8004BF64(atn::Camera* camera, float moveSpeed, float rotateSpeed);  // moves it with the pad
 void fn_8008C828(atn::ModelBase* model, int no);
@@ -328,8 +327,8 @@ void NewCampTask::LoopExecute() {
         fn_80530178();
         fn_8052C9C8();
         if (atn::SoundManager::instance_ != 0) {
-            fn_800CFBA0(atn::SoundManager::instance_, 1, 0, 0x20, 30);
-            fn_800CFBA0(atn::SoundManager::instance_, 2, 0, 0x20, 15);
+            atn::SoundManager::instance_->fn_800CFBA0(1, 0, 0x20, 30);
+            atn::SoundManager::instance_->fn_800CFBA0(2, 0, 0x20, 15);
         }
     }
 

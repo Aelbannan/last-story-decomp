@@ -556,8 +556,8 @@ public:
     CharaAIData* GetAIData() { return &mAIData; }                   // 0x800F530C
     int GetCharaId() const { return mCharaId; }                     // 0x8000D9F8
     const atn::Vector3& GetPosition() const { return mPosition; }   // 0x8013C38C
-    const atn::Vector3& GetDirection() const { return mRotation; }  // 0x8012A1B8
     const atn::Vector3& fn_803727D4() const { return mScale; }      // 0x803727D4
+    const atn::Vector3& GetDirection() const { return mRotation; }  // 0x8012A1B8
     CharaSightControl& fn_80373094() { return mSightControl; }      // 0x80373094
     chr::ControlBase* fn_80318F90() const { return mControl.get(); }  // 0x80318F90
     bool IsPlayer() const { return mType == 0; }                    // 0x800F7F80

@@ -20,6 +20,14 @@ public:
         float mUnk14;  // +0x14, frames until the camera follows the player, times 10 (0x8037F9AC)
     };
 
+    // Settings of the controller, the type name is unknown.
+    struct Unk24 {
+        int mUnk00;  // +0x00
+        int mUnk04;  // +0x04, no protection from damage in mode 6, 5 (0x801533C8); 1 for the pointer in the tutorials
+    };
+
+    Unk24& fn_80122280() { return mUnk24; }                      // 0x80122280
+    bool fn_801231B8() const { return mUnk24.mUnk04 == 0; }      // 0x801231B8
     const Unk40& GetUnk40() const { return mUnk40; }  // 0x801156D8
 
     // Bits of Unk40::mUnk10. The names are unknown.
@@ -59,8 +67,7 @@ public:
     int mUnk18;  // +0x18, shows the lines of the hate (0x801055A8)
     int mUnk1C;  // +0x1C, set to 1 when the right stick is moved in the camp menu (0x8052BD90)
     int mUnk20;  // +0x20, 0..2: button that ends a charge (0x801A37DC)
-    int mUnk24;  // +0x24
-    int mUnk28;  // +0x28, no protection from damage in mode 6, 5 (0x801533C8)
+    Unk24 mUnk24;                // +0x24
     int mUnk2C;                  // +0x2C, first setting of the page "option_controller_b" (0x80521E84)
     int mUnk30;                  // +0x30, swaps the commands 8 and 9 of the controller page (0x80522DDC), selects the texture of a button (0x804CB2F0)
     int mUnk34;                  // +0x34, swaps the commands 6 and 7

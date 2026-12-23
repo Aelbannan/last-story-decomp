@@ -72,7 +72,6 @@ int fn_8011E81C(CharaFaceControl* face, int motionNo, float a, int b, float c, i
 int fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* user, CharaTask* target, int a);
 int fn_80041A28(int a, const CharaTask* attacker, const CharaTask* target);  // kind of an attack from behind
 void fn_80097510(atn::Model* model);
-void fn_80097A20(atn::Model* model, int motionNo);                           // takes a motion out of the model
 void fn_801E97DC(CrossbowMenuTask* menu);
 void fn_801E9ECC(CrossbowMenuTask* menu, int step, int a);  // selects another entry
 int fn_801EA01C(CrossbowMenuTask* menu);        // id of the selected skill
@@ -503,7 +502,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                                     help.mUnk0C = (int)point.mChara;
                                 }
                                 if (hit && a == 10 &&
-                                    Config::instance_->mUnk48C.fn_801231D0(SetConfig::instance_->mUnk28 == 0 ? 2 : 4) != 0) {
+                                    Config::instance_->mUnk48C.fn_801231D0(SetConfig::instance_->mUnk24.mUnk04 == 0 ? 2 : 4) != 0) {
                                     int kind = 0;
                                     if (side == 3) {
                                         kind = 2;
@@ -865,7 +864,7 @@ void BattleCharaTask::fn_800E589C() {
                 if (mModel.GetMotionFrame(0) > 13.0f && !mUnk12A4_80) {
                     int timer = mUnk1424;
                     mUnk1424 = 0;
-                    if (SetConfig::instance_->mUnk28 == 0 || button != 0) {
+                    if (SetConfig::instance_->mUnk24.mUnk04 == 0 || button != 0) {
                         if (fn_800E7214(point, 1) != 0) {
                             mUnk14A8_40 = 1;
                             mUnk1444 = point.mPosition;
@@ -894,7 +893,7 @@ void BattleCharaTask::fn_800E589C() {
                         frame = mModel.GetMotionEndFrame(0) - 2.0f;
                     }
                 }
-                if (SetConfig::instance_->mUnk28 != 0 && lbl_8087F610 != 0) {
+                if (SetConfig::instance_->mUnk24.mUnk04 != 0 && lbl_8087F610 != 0) {
                     if (mModel.GetMotionNo(0) == 354) {
                         frame = 18.0f;
                     } else if (mModel.GetMotionNo(0) == 355) {
@@ -1203,7 +1202,7 @@ int BattleCharaTask::fn_800E70EC(int a, int b, int c) {
     if (mUnk1424 == 0 || a != 0) {
         SetConfig* setConfig = SetConfig::instance_;
         Config* config = Config::instance_;
-        if (setConfig->mUnk28 != 0 && !mUnk12A9_01 && c == 0 && config->mUnk48C.fn_801231D0(4) != 0 &&
+        if (!setConfig->fn_801231B8() && !mUnk12A9_01 && c == 0 && config->mUnk48C.fn_801231D0(4) != 0 &&
             !mUnk12A4_80) {
             if (a == 0) {
                 CharaTask* target =
@@ -1227,7 +1226,7 @@ int BattleCharaTask::fn_800E7214(BattleTask::LockOnPoint& point, int a) {
     if (mUnk12A4_80 || mUnk12A9_01) {
         return 0;
     }
-    if (SetConfig::instance_->mUnk28 == 0) {
+    if (SetConfig::instance_->mUnk24.mUnk04 == 0) {
         if (fn_80178078() < 0.4f || mUnk1424 > 0) {
             return 0;
         }
@@ -1245,7 +1244,7 @@ int BattleCharaTask::fn_800E7214(BattleTask::LockOnPoint& point, int a) {
     }
     if (front) {
         if (BattleTask::instance_->fn_801004FC(point, this, rotation, length, config->mPlayer.mUnk08)) {
-            if (a == 0 || mUnk1440 != point.mChara || SetConfig::instance_->mUnk28 != 0) {
+            if (a == 0 || mUnk1440 != point.mChara || SetConfig::instance_->mUnk24.mUnk04 != 0) {
                 mUnk1440 = point.mChara;
                 return 1;
             }
@@ -1734,7 +1733,7 @@ void BattleCharaTask::fn_800E8688(int skillId, int a, CharaTask* target, const a
     mUnk598 = 0;
     if (config->mPlayer.mUnkD4 != 0) {
         bool manual = false;
-        if (IsPlayer() && SetConfig::instance_->mUnk28 != 0) {
+        if (IsPlayer() && SetConfig::instance_->mUnk24.mUnk04 != 0) {
             manual = true;
         }
         if (manual && skillId == 200) {
@@ -2408,13 +2407,13 @@ void BattleCharaTask::fn_800EBD00(int kind, int oldKind) {
             mModel.mUnk34C = 1;
             mModel.SetMotion(0, 2, 1.0f, 1, 0, 0.1f, 1);
             for (int i = 0; i < 570; i++) {
-                fn_80097A20(&mModel, i);
+                mModel.fn_80097A20(i);
             }
             mUnk8C.VFunc01("/database/chara/motion/na000_00_town.mchr");
         } else {
             PlayerManager::instance_->GetHead()->ChangeArms(0, 0, 0);
             for (int i = 0; i < 570; i++) {
-                fn_80097A20(&mModel, i);
+                mModel.fn_80097A20(i);
             }
             mUnk8C.VFunc01("/database/chara/motion/na000_00.mchr");
         }
@@ -2424,7 +2423,7 @@ void BattleCharaTask::fn_800EBD00(int kind, int oldKind) {
         const bool* used = fn_802185F4(this);
         for (int i = 0; i < 570; i++) {
             if (!used[i]) {
-                fn_80097A20(&mModel, i);
+                mModel.fn_80097A20(i);
             }
         }
         mUnk8C.fn_80477694("/database/chara/motion/na000_00.mchr");

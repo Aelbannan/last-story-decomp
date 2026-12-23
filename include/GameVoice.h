@@ -19,6 +19,8 @@ public:
     void fn_803EAA7C(CharaTask* chara, int voice, float arg2);                        // 0x803EAA7C: another table of voices
     CharaTask* fn_803EAC20();  // 0x803EAC20: the character that speaks a voice of fn_803EAA7C
 
+    void fn_803EAC3C(CharaTask* chara);  // 0x803EAC3C, called when a TownTpcLoader deletes the character
+
     void fn_803EBBCC(CharaTask* chara);  // 0x803EBBCC, called when the character is destroyed
 
     void fn_803EB4A8(int arg1, int arg2);  // 0x803EB4A8: stops the voices

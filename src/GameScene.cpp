@@ -103,7 +103,6 @@ const db::TreasureBoxParam* fn_8021ECD0(int no);
 void fn_8047E5DC(Event::Manager* manager, int no);
 int fn_8047F268(Event::Manager* manager, int no);
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b, int c);
-void fn_805B7B08(TownTask* task, atn::Vector3 position);
 }
 std::string fn_80393BEC(const int& value);  // boost::lexical_cast<std::string>
 
@@ -345,7 +344,7 @@ bool GameScene::Query() {
             atn::Vector3 rotation;
             GameTask::instance_->fn_8036FE74(position, rotation);
             if (TownTask::instance_ != 0) {
-                fn_805B7B08(TownTask::instance_, position);
+                TownTask::instance_->fn_805B7B08(position);
             }
             if (BattleTask::instance_ != 0) {
                 BattleTask::instance_->fn_801027A4(PlayerManager::instance_->GetHead());

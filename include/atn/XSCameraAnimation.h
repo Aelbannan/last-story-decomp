@@ -3,15 +3,18 @@
 #define ATN_XSCAMERAANIMATION_H
 
 #include "atn/Vector3.h"
+#include "std/basic_string.h"
+#include "std/map.h"
 
 namespace atn {
 
-// Camera animation inside an xsca file. The size is not known. The class, the enum and GetKeyAnimVectorValue are in
-// LastWorld_tools.rso; the enumerators are not, their names say how 0x803918EC and
-// Em309Ghoul.cpp use them.
+// Camera animation inside an xsca file, sizeof 0xF4 (0x805BDE4C). The class, the enum, KeyAnimData, IsAnimation,
+// GetKeyAnim and GetKeyAnimVectorValue are in LastWorld_tools.rso; the enumerators are not, their names say how
+// 0x803918EC and Em309Ghoul.cpp use them.
 class XSCameraAnimation {
 public:
     enum AnimElement {
+        ANIM_ELEMENT_ANGLE_OF_VIEW = 0,  // in degrees
         ANIM_ELEMENT_POSITION_X = 1,
         ANIM_ELEMENT_POSITION_Y = 2,
         ANIM_ELEMENT_POSITION_Z = 3,
@@ -21,11 +24,48 @@ public:
         ANIM_ELEMENT_TARGET_X = 7,
         ANIM_ELEMENT_TARGET_Y = 8,
         ANIM_ELEMENT_TARGET_Z = 9,
+        ANIM_ELEMENT_10 = 10,
+        ANIM_ELEMENT_11 = 11,
+        ANIM_ELEMENT_12 = 12,
+        ANIM_ELEMENT_NUM = 13,
         ANIM_ELEMENT_MAX = 0x7FFFFFFF
     };
 
+    // sizeof 0x18.
+    struct KeyAnimData {
+        KeyAnimData(float value)
+            : mValue(value), mUnk04(0.0f), mUnk08(0.0f), mUnk0C(0.0f), mUnk10(0.0f), mIsCurve(false) {}
+        KeyAnimData(float value, float a, float b, float c, float d)
+            : mValue(value), mUnk04(a), mUnk08(b), mUnk0C(c), mUnk10(d), mIsCurve(true) {}
+
+        float mValue;   // +0x00
+        float mUnk04;   // +0x04: tangent before the key
+        float mUnk08;   // +0x08
+        float mUnk0C;   // +0x0C: tangent after the key
+        float mUnk10;   // +0x10
+        bool mIsCurve;  // +0x14: has tangents
+    };
+    typedef std::map<float, KeyAnimData> KeyAnimMap;
+
+    explicit XSCameraAnimation(const char* name);  // 0x805BEEC8
+    ~XSCameraAnimation();                          // 0x805BF168
+
+    bool IsAnimation(AnimElement element) const;              // 0x805BF1EC
+    float GetKeyAnim(AnimElement element, float frame) const;  // 0x805BF208
     // 0x805BF414
     void GetKeyAnimVectorValue(Vector3& result, AnimElement x, AnimElement y, AnimElement z, float frame) const;
+
+    // Add a key with and without tangents; false if there is already one for the frame. The names are unknown.
+    bool fn_805BF4B8(AnimElement element, float frame, float value, float a, float b, float c, float d);  // 0x805BF4B8
+    bool fn_805BF594(AnimElement element, float frame, float value);                                      // 0x805BF594
+    void fn_805BF664();  // 0x805BF664: calculates the length from the keys
+
+    // The name is descriptive.
+    void SetUnk04(float a, float b, float c) {
+        mUnk04 = a;
+        mUnk08 = b;
+        mUnk0C = c;
+    }
 
     // The next three are inlined in 0x803918EC; the names are descriptive.
     float GetEndFrame() const { return mUnk14; }
@@ -40,8 +80,17 @@ public:
         return result;
     }
 
-    unsigned char mUnk00[0x14];  // +0x00, unknown
-    float mUnk14;                // +0x14, last frame
+    float mLength;                       // +0x00: frames from the first to the last key
+    float mUnk04;                        // +0x04: the next three are read from the file
+    float mUnk08;                        // +0x08
+    float mUnk0C;                        // +0x0C
+    float mUnk10;                        // +0x10: first frame
+    float mUnk14;                        // +0x14: last frame
+    std::string mName;                   // +0x18
+    KeyAnimMap mKeys[ANIM_ELEMENT_NUM];  // +0x24
+
+private:
+    float fn_805BF218(const KeyAnimMap& keys, float frame) const;  // 0x805BF218: value of a curve
 };
 
 }  // namespace atn

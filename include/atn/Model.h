@@ -60,6 +60,7 @@ public:
     void fn_8000D430(const MotionCallback& callback);  // 0x8000D430
 
     void LoadMotion(int motionNo, const char* name);  // 0x80097A88
+    void fn_80097A20(int motionNo);                   // 0x80097A20: removes a motion
     void fn_80097A9C(int motionNo, Motion& motion);   // 0x80097A9C: shares a motion that is already loaded
     // Starts a motion in one of the sets.
     void SetMotion(int set, int motionNo, float frame, int loop, int force, float blendSpeed, int arg6);  // 0x80097C08

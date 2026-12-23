@@ -6,42 +6,60 @@
 #include "atn/Task.h"
 #include "boost/array.h"
 
+class CharaTask;
+
 namespace atn {
 class D2A_Task;
 }  // namespace atn
 
-// sizeof 0xB8. Creator 0x805BC6CC, constructor 0x805BC740, destructor 0x805BD450, vtable 0x80797974.
-// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+namespace db {
+struct TutorialInfo;
+}  // namespace db
+
+// Small tutorial at the edge of the screen while the game goes on. sizeof 0xB8.
+// SetTask and PageInfo are in LastWorld_tools.rso, the names of the members are descriptive.
 class TutorialPopup : public atn::Task {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk50;
-
     // sizeof 0x10.
     struct PageInfo {
-        int mUnk00;             // +0x00, 0x805BC7DC
-        atn::D2A_Task* mUnk04;  // +0x04, 0x805BD204
-        float mUnk08;           // +0x08, 0x805BD250
-        int mUnk0C;             // +0x0C, 0x805BD260
+        PageInfo() : mUsed(0) {}
+
+        int mUsed;               // +0x00
+        atn::D2A_Task* mLayout;  // +0x04
+        float mFrame;            // +0x08, how long the page stays
+        int mType;               // +0x0C, 1: waits for the character, 2: page for the pointer
     };
 
-    TutorialPopup(atn::Task* parent, int id, int arg2);
+    enum State {
+        STATE_LOAD = 0,
+        STATE_OPEN = 1,
+        STATE_WAIT = 2,
+        STATE_CLOSE = 3,
+        STATE_END = 4
+    };
+
+    static TutorialPopup* SetTask(atn::Task* parent, int id, CharaTask* chara);  // 0x805BC6CC
+
+    TutorialPopup(atn::Task* parent, int id, CharaTask* chara);  // 0x805BC740
     virtual ~TutorialPopup();    // slot 0, 0x805BD450
     virtual bool Query();        // slot 1, 0x805BC9F4
     virtual void LoopExecute();  // slot 2, 0x805BCD00
 
-    int mUnk48;                        // +0x48, 0x805BC768
-    atn::D2A_Task* mUnk4C;             // +0x4C, 0x805BC784
-    Unk50* mUnk50;                     // +0x50, 0x805BC790
-    float mUnk54;                      // +0x54, 0x805BC794
-    int mUnk58;                        // +0x58, 0x805BC798
-    atn::LH_Binary mUnk5C;             // +0x5C, constructed at 0x805BC79C
-    int mUnk64;                        // +0x64, 0x805BC7BC
-    boost::array<PageInfo, 4> mUnk68;  // +0x68, elements of 0x10 bytes
-    int mUnkA8;                        // +0xA8, 0x805BC800
-    float mUnkAC;                      // +0xAC, 0x805BC7F8
-    atn::D2A_Task* mUnkB0;             // +0xB0, tips_shd.d2a
-    unsigned char mUnkB4[0x4];         // +0xB4, unknown
+    void fn_805BCF08();  // 0x805BCF08: reads the pages from the file
+    void fn_805BD29C();  // 0x805BD29C: goes to the next page
+    bool IsWaiting() const;  // inlined in 0x805BCD00, the name is descriptive
+
+    int mId;                           // +0x48
+    const db::TutorialInfo* mInfo;     // +0x4C
+    CharaTask* mChara;                 // +0x50, may be null
+    float mTimer;                      // +0x54
+    int mState;                        // +0x58, State
+    atn::LH_Binary mFile;              // +0x5C
+    int mLoading;                      // +0x64, mFile is loading
+    boost::array<PageInfo, 4> mPages;  // +0x68
+    int mPage;                         // +0xA8
+    float mUnkAC;                      // +0xAC, 0.65: step of mTimer
+    atn::D2A_Task* mUnkB0;             // +0xB0, tips_shd.d2a, the shadow
 };
 
 #endif  // TUTORIALPOPUP_H

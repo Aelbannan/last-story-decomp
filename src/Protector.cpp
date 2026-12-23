@@ -30,7 +30,6 @@ void fn_80093EEC(atn::ModelBase* model, int visible);  // all materials
 atn::Sphere fn_80094F98(const atn::ModelBase* model);
 void fn_80095D44(atn::ModelBase* model, int a, int b);
 Unk800C16C0* fn_800C258C(atn::Scene* scene, const atn::Sphere& sphere);
-bool fn_80481668(const Event::Manager* manager);
 }
 
 static const char* const sHiddenModels[4] = {"pc101_up_z.chr", "pc101_lo_z.chr", "", ""};
@@ -423,7 +422,7 @@ void Protector::fn_80565B9C() {
         case 3:
             mModel.fn_80316E38(mOwner->mModel.fn_80266154());
             fn_80091C10(&mModel, &mOwner->mModel, mNodeNo.GetData(), 0);
-            if (Event::Manager::s_Instance == 0 || !fn_80481668(Event::Manager::s_Instance)) {
+            if (Event::Manager::s_Instance == 0 || !Event::Manager::s_Instance->fn_80481668()) {
                 fn_805660E0();
             }
             break;

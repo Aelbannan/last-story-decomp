@@ -5,14 +5,7 @@
 
 namespace atn {
 
-// Contents of the file, sizeof 0x20. The name is descriptive.
-class XscaData {
-public:
-    explicit XscaData(char* buffer);  // 0x805BDD20
-    ~XscaData();                      // 0x805BDD78
-
-    unsigned char mUnk00[0x20];  // +0x00
-};
+class XSCAObject;
 
 class LoadXsca : public LoadCore {
 public:
@@ -20,7 +13,7 @@ public:
     virtual ~LoadXsca();
     virtual void VFunc01();
 
-    XscaData* mXscaData; // +0x5C
+    XSCAObject* mXscaData; // +0x5C
 };
 
 } // namespace atn

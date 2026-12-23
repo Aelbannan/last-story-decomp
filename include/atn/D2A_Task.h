@@ -86,7 +86,7 @@ public:
         mData.mVars.SetVariablePos(name, value, index);
     }
     void fn_803D2A54() { mTimer = 0.0f; }  // 0x803D2A54, back to the first frame
-    float GetTimer() const { return mTimer; }
+    float GetTimer() const { return mTimer; }  // 0x803CFC64
     void SetTimer(float timer) { mTimer = timer; }
     float GetTimerStep() const { return mTimerStep; }
     void SetTimerStep(float step) { mTimerStep = step; }

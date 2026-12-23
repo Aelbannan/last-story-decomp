@@ -281,7 +281,7 @@ bool MapTask::Query() {
             GameTask::instance_->GetCamera().fn_8037DD00();
             fn_804A04AC(0, 0, -1, 0);
             float rate = mConfig != 0 ? mConfig->mUnk64 : 1.0f;
-            atn::XscaData* xsca = mAmbientCamera.GetXsca();
+            atn::XSCAObject* xsca = mAmbientCamera.GetXsca();
             GameCamera& camera = GameTask::instance_->GetCamera();
             camera.mUnk8F4 = xsca;
             camera.mUnk8FC = rate;

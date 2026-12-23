@@ -260,7 +260,7 @@ void SoundManager::fn_800CE368() {
 }
 
 void SoundManager::fn_800CE6E0() {
-    AudioDevice::GetInstance()->fn_800499F4(mUnk2A10);
+    AudioDevice::GetInstance()->fn_800499F4((nw4r::snd::OutputMode)mUnk2A10);
     AudioDevice::GetInstance()->fn_80049AAC(mUnk2A14);
     AudioDevice::GetInstance()->fn_8004A388(mUnk34BC);
     mListener.mListener.SetMaxVolumeDistance(mUnk34A4);
@@ -425,12 +425,12 @@ void SoundManager::fn_800CECF0() {
         float y = 20.0f;
         char text[256];
         const AudioDevice* device = AudioDevice::GetInstance();
-        for (unsigned int i = 0; i < device->mUnk394.size(); i++) {
-            sprintf(text, "%02d: %s\0", i, device->mUnk394[i].mName);
+        for (unsigned int i = 0; i < device->mGroups.size(); i++) {
+            sprintf(text, "%02d: %s\0", i, device->mGroups[i].mName);
             DrawHelper::GetInstance()->DrawFont(x, y, z, size, size, text, 0xFFFFFFFF, true, 1, 0.0f, false);
             y += size;
         }
-        sprintf(text, "Reverb:%d <- %d\0", AudioDevice::GetInstance()->mUnk8BC, AudioDevice::GetInstance()->mUnk8C0);
+        sprintf(text, "Reverb:%d <- %d\0", AudioDevice::GetInstance()->mReverbId, AudioDevice::GetInstance()->mLastReverbId);
         DrawHelper::GetInstance()->DrawFont(x, y, z, size, size, text, 0xFFFFFFFF, true, 1, 0.0f, false);
     }
     if (mUnk34DC == 6 || mUnk34DC == 7) {

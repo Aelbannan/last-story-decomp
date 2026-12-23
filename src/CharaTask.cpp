@@ -216,7 +216,6 @@ int fn_80208748(const char* name);                                 // kind of an
 int fn_8003F440(const CharaTask* chara, const SkillPack* pack);    // can it use the skill now
 // Methods of CharaTask that are not in its header yet.
 // Finds the edge between two points of GameScene::mUnkAC to go on to, for fn_80141674.
-int fn_805B96AC(TownTask* town, const atn::Vector3& position);
 }
 
 // 0x801354B4
@@ -1895,7 +1894,7 @@ void CharaTask::fn_8013CB68(float a, const atn::Vector3& direction, float moveSp
     if (mUnk12AA_02) {
         collides = false;
     }
-    if (TownTask::instance_ != 0 && collides && !fn_805B96AC(TownTask::instance_, mPosition)) {
+    if (TownTask::instance_ != 0 && collides && !TownTask::instance_->fn_805B96AC(mPosition)) {
         collides = false;
     }
     bool canTurn = true;
@@ -6183,7 +6182,7 @@ bool CharaTask::fn_801533C8(int id, const db::Skill* skill) const {
                 }
                 break;
             case 5:
-                if (SetConfig::instance_->mUnk28 == 0) {
+                if (SetConfig::instance_->mUnk24.mUnk04 == 0) {
                     return mModel.GetMotionFrame(0) < 8.0f;
                 }
                 break;

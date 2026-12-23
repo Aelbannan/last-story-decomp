@@ -48,7 +48,6 @@ extern TacView* lbl_8087F9F8;
 
 // Functions that are not decompiled yet, called through their current symbols.
 extern "C" {
-void fn_80018608(AIManager* manager, CharaTask* chara, const db::Skill* skill);             // 0x80018608
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                  unsigned int flags, const SkillOption* option, const atn::Vector3* position,
                  const atn::Vector3* rotation);  // 0x8003EA3C
@@ -455,7 +454,7 @@ int ControlMagic::VFunc01() {
                 mOwner->mStatus.mUnk228 = 0.0f;
             }
             if (lbl_8087EE68 != 0 && lbl_8087EE68->fn_800185B4(mOwner, skill) != 0) {
-                fn_80018608(lbl_8087EE68, mOwner, skill);
+                lbl_8087EE68->fn_80018608(mOwner, skill);
             }
             return 1;
         }
@@ -649,7 +648,7 @@ int ControlMagic::VFunc01() {
         if (IsSkillUnkAC_40000(skill)) {
             mOwner->mStatus.mUnk228 = 0.0f;
             if (lbl_8087EE68 != 0 && lbl_8087EE68->fn_800185B4(mOwner, skill) != 0) {
-                fn_80018608(lbl_8087EE68, mOwner, skill);
+                lbl_8087EE68->fn_80018608(mOwner, skill);
             }
         }
         mOwner->mUnk12AA_04 = 0;

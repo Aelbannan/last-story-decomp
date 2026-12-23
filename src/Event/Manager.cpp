@@ -96,9 +96,6 @@ void fn_80012774(Event::Actor* actor, int enable);  // the voices of its charact
 int fn_805A38F4(const char* name, int, int);
 void fn_8049D52C(char* name, int type, int id, int sub);  // name of a map
 void fn_803C3894(GameScene* scene, char* file, unsigned int size, int kind);
-void fn_8004895C(atn::AudioDevice* device);
-void fn_80049654(atn::AudioDevice* device);
-void fn_8004829C(atn::AudioDevice* device, const char** groups, int count);
 void fn_800C3094(const char* name);
 void fn_803E836C(atn::Task* parent);  // creates GameVoice::instance_
 void fn_805477CC(atn::Task* parent);  // creates NpcManager::instance_
@@ -106,7 +103,6 @@ void fn_80334B38(atn::Task* parent);  // creates EnemyManager::instance_
 void fn_80549F18(PlayerManager* manager, int type);
 int fn_80541D00(Event::Sequence* sequence, int kind, int id);
 int fn_803EB338(GameVoice* voice);
-int fn_803EBA54(GameVoice* voice);
 int fn_803EB038(GameVoice* voice, const char* name, int);
 
 // Methods of Event::Sequence.
@@ -895,10 +891,10 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
             mUnk1A60.push_back((MapTask*)MapTask::SetTask(this, type, id, sub));
         }
         if (atn::AudioDevice::GetInstance() != 0) {
-            fn_8004895C(atn::AudioDevice::GetInstance());
-            fn_80049654(atn::AudioDevice::GetInstance());
+            atn::AudioDevice::GetInstance()->fn_8004895C();
+            atn::AudioDevice::GetInstance()->fn_80049654();
             const char* groups[2] = {"GROUP_SYSTEM", "GROUP_PC001"};
-            fn_8004829C(atn::AudioDevice::GetInstance(), groups, 2);
+            atn::AudioDevice::GetInstance()->fn_8004829C(groups, 2);
         }
         if (table != 0) {
             fn_800C3094(table->mUnk68);
@@ -2014,7 +2010,7 @@ void Manager::fn_80489A50(Action* action, int now) {
         return;
     }
     if (GameVoice::instance_ != 0 &&
-        (fn_803EB338(GameVoice::instance_) != 0 || fn_803EBA54(GameVoice::instance_) == 0)) {
+        (fn_803EB338(GameVoice::instance_) != 0 || GameVoice::instance_->fn_803EBA54() == 0)) {
         return;
     }
     if (mSequence == 0) {

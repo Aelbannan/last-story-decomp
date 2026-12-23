@@ -254,6 +254,12 @@ _EFFECT_POINTER_LINE = re.compile(
 )
 _EFFECT_POINTER_FILES = ("include/atn/EffSystem.h", "src/atn/EffSystem.cpp")
 
+# atn::Sound3dManager overrides the pure virtual detail_AllocAmbientArg of nw4r::snd::detail::BasicSound::
+# AmbientArgAllocaterCallback (libs/nw4r/include/nw4r/snd/snd_BasicSound.h), so the library fixes the return type.
+_LIBRARY_OVERRIDE_LINES = {
+    "include/atn/AudioDevice.h": re.compile(r"^\s*virtual void\* detail_AllocAmbientArg\(u32 size\);\s*$"),
+}
+
 
 def _code_rule_text(path: Path, code: str) -> str:
     """Drop the parts of a line that are exempt from CODE_RULES."""
@@ -267,6 +273,9 @@ def _code_rule_text(path: Path, code: str) -> str:
     for file, line in _AREA_CALLBACK_LINES.items():
         if path.as_posix().endswith(file) and line.match(code):
             return code.replace("void* data", "")
+    for file, line in _LIBRARY_OVERRIDE_LINES.items():
+        if path.as_posix().endswith(file) and line.match(code):
+            return ""
     for file, line in _RECORD_VOID_POINTERS.items():
         if path.as_posix().endswith(file) and line.match(code):
             return code.replace("const void*", "")

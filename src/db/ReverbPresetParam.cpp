@@ -11,21 +11,16 @@
 
 // Reads the reverb presets. The file name is descriptive.
 
-extern "C" {
-void fn_80049E54(atn::AudioDevice* device, const db::ReverbPresetParam* param);  // adds a preset
-void fn_8004A03C(atn::AudioDevice* device);                                      // removes all presets
-}
-
 static const char* const sFileName = "/boot/reverb_preset_param.csv";
-static const char* const sEarlyModes[] = {"normal", "metal", "smallroom", "largeroom", "hall", "cave", 0};
+static const char* const sFusedModes[] = {"normal", "metal", "smallroom", "largeroom", "hall", "cave", 0};
 
 static db::ReverbPresetParam* sPresets;
 static int sPresetNum;
 
 // The name is descriptive.
-static inline int GetEarlyMode(const char* name) {
-    for (int i = 0; sEarlyModes[i] != 0; i++) {
-        if (strncmp(name, sEarlyModes[i], strlen(sEarlyModes[i])) == 0) {
+static inline int GetFusedMode(const char* name) {
+    for (int i = 0; sFusedModes[i] != 0; i++) {
+        if (strncmp(name, sFusedModes[i], strlen(sFusedModes[i])) == 0) {
             return i;
         }
     }
@@ -50,7 +45,7 @@ extern "C" void fn_802196D0() {
         }
     }
     sPresets = new (MEMORY_TAG_12, "", "", 0) db::ReverbPresetParam[sPresetNum];
-    fn_8004A03C(atn::AudioDevice::GetInstance());
+    atn::AudioDevice::GetInstance()->fn_8004A03C();
 
     csv.SetData(data, size);
     int index = 0;
@@ -59,15 +54,15 @@ extern "C" void fn_802196D0() {
         if (cell[0] != ';' && cell[0] != '#' && (int)strlen(cell) != 0) {
             db::ReverbPresetParam* param = &sPresets[index];
             param->mId = atoi(csv.GetCell());
-            param->mEarlyMode = GetEarlyMode(csv.GetNextCell());
-            param->mPreDelayMax = atn::atof(csv.GetNextCell());
-            param->mUnk0C = atn::atof(csv.GetNextCell());
+            param->mFusedMode = GetFusedMode(csv.GetNextCell());
             param->mFusedTime = atn::atof(csv.GetNextCell());
-            param->mUnk14 = atn::atof(csv.GetNextCell());
-            param->mUnk18 = atn::atof(csv.GetNextCell());
-            param->mUnk1C = atn::atof(csv.GetNextCell());
-            param->mUnk20 = atn::atof(csv.GetNextCell());
-            fn_80049E54(atn::AudioDevice::GetInstance(), param);
+            param->mFilter = atn::atof(csv.GetNextCell());
+            param->mDamping = atn::atof(csv.GetNextCell());
+            param->mPreDelayTime = atn::atof(csv.GetNextCell());
+            param->mColoration = atn::atof(csv.GetNextCell());
+            param->mEarlyGain = atn::atof(csv.GetNextCell());
+            param->mFusedGain = atn::atof(csv.GetNextCell());
+            atn::AudioDevice::GetInstance()->fn_80049E54(param);
             index++;
         }
     }

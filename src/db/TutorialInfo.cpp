@@ -41,11 +41,11 @@ void fn_8021ED08() {
             info->mNo = atn::atoi(csv.GetCell());
             info->mUnk04 = atn::atoi(csv.GetNextCell());
             atn::Font::GetInstance()->fn_8006F5E8(text, csv.GetNextCell());
-            info->mUnk08 = text.c_str();
+            info->mFileName = text.c_str();
             info->mUnk28 = csv.GetNextCell();
             info->mUnkA8 = atn::atoi(csv.GetNextCell());
             atn::Font::GetInstance()->fn_8006F5E8(text, csv.GetNextCell());
-            info->mUnkAC = text.c_str();
+            info->mComment = text.c_str();
             index++;
         }
     }
@@ -54,8 +54,12 @@ void fn_8021ED08() {
 
 int fn_8021F094() { return sTableNum; }
 
-const db::TutorialInfo* fn_8021F09C(int no) {
-    const db::TutorialInfo* info = sTable;
+}  // extern "C"
+
+namespace db {
+
+const TutorialInfo* GetTutorialInfo(int no) {
+    const TutorialInfo* info = sTable;
     for (int i = 0; i < sTableNum; i++, info++) {
         if (info->mNo == no) {
             return info;
@@ -63,6 +67,11 @@ const db::TutorialInfo* fn_8021F09C(int no) {
     }
     return 0;
 }
+
+
+}  // namespace db
+
+extern "C" {
 
 const db::TutorialInfo* fn_8021F0D4(int index) {
     if (0 <= index && index < sTableNum) {

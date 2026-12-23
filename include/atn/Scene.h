@@ -30,7 +30,6 @@ public:
         int mUnk04;    // +0x04: unknown
         float mUnk08;  // +0x08
         float mUnk0C;  // +0x0C
-        int mUnk10;    // +0x10: unknown
     };
 
     // Copied as a whole by 0x8047C7FC. The name is not known.
@@ -96,6 +95,19 @@ public:
     Unk1F8& fn_8047C848() { return mUnk1F8; }      // 0x8047C848
     RenderConfig::ShadowParam& GetShadow() { return mShadow; }      // 0x8047C7D4
     void fn_8047CB6C(int value) { mReflect = value; }  // 0x8047CB6C
+    // Inlined in 0x805B739C; the names are descriptive.
+    void SetShadowParams(const RenderConfig::ShadowParam& param) {
+        mUnk234 = 1;
+        mShadow = param;
+    }
+    void SetGodRay(const RenderConfig::GodRay& godRay) {
+        mUnk194 = 1;
+        mGodRay = godRay;
+    }
+    void SetColorMatrix(const RenderConfig::ColorMatrix& matrix) {
+        mUnk260 = 1;
+        mColorMatrix = matrix;
+    }
 
     int mUnk008;                   // +0x008: 0
     Color mAmbient;                // +0x00C: "Ambient" in the debug menu (0x801856A4)
@@ -118,6 +130,7 @@ public:
     RenderConfig::GodRay mGodRay;         // +0x198
     int mUnk1E0;                          // +0x1E0: unknown
     Unk1E4 mUnk1E4;                       // +0x1E4
+    int mUnk1F4;                          // +0x1F4: set when mUnk1F8 is copied (0x805B739C)
     Unk1F8 mUnk1F8;                       // +0x1F8
     int mUnk234;                          // +0x234: unknown
     RenderConfig::ShadowParam mShadow;    // +0x238
