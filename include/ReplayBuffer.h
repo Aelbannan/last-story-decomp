@@ -132,6 +132,8 @@ struct ReplayFrame {
 
     void fn_8056CB24(CharaTask* chara, const atn::Matrix3x4& inverse);  // 0x8056CB24: adds a character
 
+    void SetBullets();  // inlined in 0x8056C3DC and 0x8056F5B8, the name is descriptive
+
     ReplayChara mCharas[15];     // +0x0000
     ReplayGimmick mGimmicks[60]; // +0x0834
     signed char mCharaNum;       // +0x1554

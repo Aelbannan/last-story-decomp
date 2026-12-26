@@ -10,7 +10,7 @@ namespace atn {
 class Sphere {
 public:
     Sphere() {}
-    Sphere(const Vector3& center, float radius) : mCenter(center), mRadius(radius) {}  // inlined in 0x800C1424
+    Sphere(const Vector3& center, float radius) : mCenter(center), mRadius(radius) {}
     // Inlined in 0x8040B560.
     Sphere(float x, float y, float z, float radius) : mCenter(x, y, z), mRadius(radius) {}
 

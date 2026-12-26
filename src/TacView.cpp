@@ -38,25 +38,6 @@ const db::Skill* fn_80219344(const CharaTask* chara, int index);  // skill of a 
 void fn_803DDD54(atn::D2A_TaskInstanceBase<32, 8>* task, int icon);  // selects the icon of a command
 }
 
-namespace {
-
-// The common commands, which are not skills of a character.
-enum { COMMON_SKILL_NUM = 6 };
-
-const int COMMON_SKILL_ID[COMMON_SKILL_NUM] = {20414, 20416, -1, -1, -1, -1};
-const int COMMON_SKILL_NAME[COMMON_SKILL_NUM] = {426, 427, 428, 429, 430, 431};
-const int COMMON_SKILL_HELP[COMMON_SKILL_NUM] = {432, 433, 434, 435, 436, 437};
-// Replace the texts above where they are set.
-const int COMMON_SKILL_NAME2[COMMON_SKILL_NUM] = {309, 310, 311, 312, -1, -1};
-const int COMMON_SKILL_HELP2[COMMON_SKILL_NUM] = {313, 314, 315, 316, -1, -1};
-
-// Guests that can get commands.
-const int GUEST_ID[] = {202241, 202242, 202243, 202244, 202245, 202246, 202247, 202248, 202249, -1};
-
-db::Skill sCommonSkill[COMMON_SKILL_NUM];
-
-}  // namespace
-
 // The next helpers are inlined at every use, their names are descriptive.
 static inline int PressKey(atn::Pad::Key key) {
     if (atn::Pad::instance_ == 0) {
@@ -124,6 +105,25 @@ atn::SoundHandle fn_805A70D8(int no, float volume) {
     };
     return atn::SE::Play(NAMES[no], volume, 0, -1);
 }
+
+namespace {
+
+// The common commands, which are not skills of a character.
+enum { COMMON_SKILL_NUM = 6 };
+
+const int COMMON_SKILL_ID[COMMON_SKILL_NUM] = {20414, 20416, -1, -1, -1, -1};
+const int COMMON_SKILL_NAME[COMMON_SKILL_NUM] = {426, 427, 428, 429, 430, 431};
+const int COMMON_SKILL_HELP[COMMON_SKILL_NUM] = {432, 433, 434, 435, 436, 437};
+// Replace the texts above where they are set.
+const int COMMON_SKILL_NAME2[COMMON_SKILL_NUM] = {309, 310, 311, 312, -1, -1};
+const int COMMON_SKILL_HELP2[COMMON_SKILL_NUM] = {313, 314, 315, 316, -1, -1};
+
+// Guests that can get commands.
+const int GUEST_ID[] = {202241, 202242, 202243, 202244, 202245, 202246, 202247, 202248, 202249, -1};
+
+db::Skill sCommonSkill[COMMON_SKILL_NUM];
+
+}  // namespace
 
 TacView* TacView::SetTask(atn::Task* parent) {
     if (lbl_8087F9F8 == 0) {
@@ -208,16 +208,16 @@ bool TacView::Query() {
 // Takes back the last command, which was for this character.
 inline void TacView::CancelCommand(BattleCharaTask* chara) {
     if (!mCommands.empty()) {
-        if (mCommands[mCommands.size() - 1].mUnk4C >= 0) {
+        if (mCommands.back().mUnk4C >= 0) {
             AIManager::Instance()->fn_80018608(chara, 0);
             chara->mNextAction.mUnk00 = 0;
             fn_805ADF54(chara);
-            if (mCommands[mCommands.size() - 1].mUnk0C != 0 || mCommands[mCommands.size() - 1].mUnk10 != 0) {
-                chara->fn_80160170(mCommands[mCommands.size() - 1].mUnk10, mCommands[mCommands.size() - 1].mUnk0C);
+            if (mCommands.back().mUnk0C != 0 || mCommands.back().mUnk10 != 0) {
+                chara->fn_80160170(mCommands.back().mUnk10, mCommands.back().mUnk0C);
             }
-            chara->fn_8017ABD4(mCommands[mCommands.size() - 1].mUnk14);
-            if (mCommands[mCommands.size() - 1].mUnk18.mType != 4) {
-                AIManager::Instance()->fn_800184F4(mCommands[mCommands.size() - 1].mUnk18);
+            chara->fn_8017ABD4(mCommands.back().mUnk14);
+            if (mCommands.back().mUnk18.mType != 4) {
+                AIManager::Instance()->fn_800184F4(mCommands.back().mUnk18);
             }
             chara->mStatus.fn_8012D180();
         }
@@ -235,17 +235,17 @@ void TacView::LoopExecute() {
     if (mUnkA70 == 0) {
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 13) {
+    if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->mUnk54E4 == 13) {
         return;
     }
-    if (mUnkA7C > 0) {
+    if (GetUnkA7C() > 0) {
         mUnkA7C--;
         if (mUnkA7C <= 0) {
             fn_805AA738();
         }
         return;
     }
-    GameCamera& camera = GameTask::instance_->mCamera;
+    GameCamera& camera = GameTask::GetInstance()->GetCamera();
     if (mUnkA84 > 0) {
         fn_805AC75C();
         mUnkA84--;
@@ -323,7 +323,11 @@ void TacView::LoopExecute() {
                 }
             } else if (isCanceled) {
                 if (--mUnk158C >= 0) {
-                    SelectTarget(mUnk158C);
+                    if (mUnk158C < (int)mTargets.size()) {
+                        mUnk48 = mTargets[mUnk158C];
+                    } else {
+                        mUnk48.Clear();
+                    }
                     CancelCommand(mUnk48.mUnk04);
                     fn_805ABE78();
                     mUnk15B0.SetSelected(0);
@@ -440,7 +444,7 @@ void TacView::LoopExecute() {
                         command.mUnk00 = 11;
                         break;
                 }
-                mUnk48.mUnk04->mNextAction = command;
+                mUnk48.mUnk04->SetNextAction(command);
                 mUnk15D8.mUnk00 = 0;
                 fn_805A70D8(1, 1.0f);
                 NextCommand();
@@ -449,7 +453,7 @@ void TacView::LoopExecute() {
         } else if (Config::instance_->mUnk48C.fn_801231D0(1)) {
             if (!mUnk15D8.mUnk14) {
                 fn_805AA738();
-                GameTask::instance_->mUnk5674 = 0;
+                GameTask::GetInstance()->mUnk5674 = 0;
             } else {
                 mUnk15D8.mUnk00 = 0;
                 SetMode(0);
@@ -461,7 +465,7 @@ void TacView::LoopExecute() {
         }
     } else if (mMode == 5) {
         GameUI::Unk764 help(6, 12);
-        if (GameTask::instance_ != 0 && GameTask::instance_->fn_80375184()) {
+        if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->fn_80375184()) {
             help.mUnk04 = 13;
         }
         if (GameUI::instance_ != 0) {
@@ -486,12 +490,12 @@ void TacView::LoopExecute() {
                     if (command.mUnk94 != 0 && SkillEffectManager::instance_ != 0) {
                         for (int j = 0; j < 4; j++) {
                             if (command.mUnk64[j] == 4 && command.mUnk54[j] != 0) {
-                                SkillEffectManager::instance_->fn_8059C2AC(command.mUnk00, command.mUnk54[j]);
+                                SkillEffectManager::GetInstance()->fn_8059C2AC(command.mUnk00, command.mUnk54[j]);
                             }
                         }
                         for (int j = 0; j < COMMON_SKILL_NUM; j++) {
                             if (COMMON_SKILL_ID[j] > 0) {
-                                SkillEffectManager::instance_->fn_8059C2AC(command.mUnk00, db::GetSkill(COMMON_SKILL_ID[j]));
+                                SkillEffectManager::GetInstance()->fn_8059C2AC(command.mUnk00, db::GetSkill(COMMON_SKILL_ID[j]));
                             }
                         }
                     }
@@ -558,8 +562,8 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
     BattleCharaTask* owner = mUnk54.mUnk00;
     CharaTask* target = mUnk54.mUnk04;
     int type = db::GetPlayerTypeFromCharaId(owner->mCharaId);
-    int time = 0;
     int kind = mUnk54.mUnk64[mUnk54.mUnk4C];
+    int time = 0;
     if (kind < 6) {
         switch (type) {
             case 2:
@@ -575,7 +579,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
                 if (owner->mType == 0 && kind == 5) {
                     BattleCharaTask::NextActionCommand command(11);
                     command.mUnk0C = owner->mPosition;
-                    chara->mNextAction = command;
+                    chara->SetNextAction(command);
                 } else {
                     if (owner->IsUnkE() && skill != 0) {
                         owner->fn_80160170(skill, target);
@@ -605,7 +609,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
                 if (kind == 4) {
                     BattleCharaTask::NextActionCommand command(7);
                     command.mUnk18 = skill->mId;
-                    chara->mNextAction = command;
+                    chara->SetNextAction(command);
                 } else {
                     if (owner->mType == 0 && kind == 5) {
                         break;
@@ -624,7 +628,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
             AIManager::Instance()->fn_80018608(owner, 0);
             BattleCharaTask::NextActionCommand command(7);
             command.mUnk18 = skill->mId;
-            chara->mNextAction = command;
+            chara->SetNextAction(command);
         } else if (no == 2) {
             AiTarget* aiTarget = AIManager::Instance() != 0 ? AIManager::Instance()->fn_800185B4(owner, 0) : 0;
             if (aiTarget != 0 && aiTarget->mSkill != 0 && aiTarget->mSkill->mId == 20413) {
@@ -932,8 +936,8 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
             PlayerTask* player = PlayerManager::instance_->GetHead();
             for (unsigned int i = 0; SkillEffectManager::instance_->GetEffect(i) != 0; i++) {
                 SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
-                if (effect->mOwner != 0 && effect->mOwner->mAIData.mUnkB4 > 0 && player->mAIData.mUnkB4 > 0 &&
-                    effect->mOwner->mAIData.mUnkB4 != player->mAIData.mUnkB4) {
+                if (effect->mOwner != 0 && effect->mOwner->GetAIData()->mUnkB4 > 0 && player->GetAIData()->mUnkB4 > 0 &&
+                    effect->mOwner->GetAIData()->mUnkB4 != player->GetAIData()->mUnkB4) {
                     continue;
                 }
                 atn::Vector3 center = effect->mPosition;
@@ -951,8 +955,8 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
                     continue;
                 }
                 atn::Vector3 center = enemy->mPosition;
-                float radius = 2.2f * enemy->mUnk5B0;
                 float length = (position - center).GetSquareLengthXZ();
+                float radius = 2.2f * enemy->GetUnk5B0();
                 if (length < radius * radius && length < nearest) {
                     nearest = length;
                     target.mUnk08 = 0;
@@ -980,8 +984,8 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
                     if (skill->mId == 20217) {
                         skill = db::GetSkill(30002);
                     }
-                    if ((skill->mId == 20204 || skill->mId == 20205) && target.mUnk08->mOwner != 0 &&
-                        target.mUnk08->mOwner->mType == 2) {
+                    if ((skill->mId == 20204 || skill->mId == 20205) && target.GetUnk08()->mOwner != 0 &&
+                        target.GetUnk08()->mOwner->mType == 2) {
                         skill = db::GetSkill(3007);
                     }
                     if (skill->mUnk02 == 4 || skill->mUnk02 == 0) {
@@ -1019,7 +1023,7 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
             if (sector == 8) {
                 return;
             }
-            if (current.mUnk00 == 2) {
+            if (!current.fn_805AB1C4()) {
                 UnkA8C* targets[8];
                 memset(targets, 0, sizeof(targets));
                 float lengths[8];
@@ -1389,17 +1393,18 @@ void TacView::fn_805AC75C() {
                 mUnk15B0.mHpFlash->GetVars().SetVariableFloat("fade", fade);
             }
 
-            const CharaIdTable* table = chara->mUnk60;
+            const CharaIdTable* table = chara->GetUnk60();
             if (table != 0) {
                 mUnk15B0.mFace->MeltTask();
                 mUnk15B0.mFace->GetVars().SetVariableString("chara_name", table->mShortName);
                 fn_804A4AEC(mUnk15B0.mFace, table, 4, 2);
             }
 
+            int hp = chara->mStatus.mHP;
             float rate = chara->mStatus.mHP / chara->mStatus.mUnkE8.mUnk84;
             int life = chara->mStatus.mUnk224;
             int count = chara->mStatus.mUnk300;
-            mUnk15B0.mSelect->fn_801F4CB4("nowHP", chara->mStatus.mHP, 0);
+            mUnk15B0.mSelect->fn_801F4CB4("nowHP", hp, 0);
             mUnk15B0.mSelect->GetVars().SetVariableFloat("hpRate", rate);
             if (rate < 0.3f) {
                 mUnk15B0.mHpFlash->MeltTask();
@@ -1603,7 +1608,7 @@ void TacView::fn_805ADF54(const CharaTask* chara) {
 
 void TacView::fn_805AE038(SkillEffect* effect) {
     if (effect != 0) {
-        Unk48 current = mUnk15D8.mUnk18;
+        const Unk48& current = mUnk15D8.GetUnk18();
         if (!current.fn_805AB1C4() || (current.mUnk00 == 1 && current.mUnk08 != effect)) {
             if (effect->mOwner->mType == 2) {
                 fn_805A70D8(8, 1.0f);

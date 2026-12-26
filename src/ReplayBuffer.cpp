@@ -114,18 +114,13 @@ void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const 
 // Sets the poses of the characters of an Unk558C or a ReplayFrame. Inlined at 0x8056BD38, 0x8056DAD0 and 0x8056FC28.
 template <class T>
 inline void SetCharaPoses(const T& frame) {
-    if (frame.mCharaNum <= 0) {
-        return;
-    }
     for (int i = 0; i < frame.mCharaNum; i++) {
         const ReplayChara& entry = frame.mCharas[i];
         atn::Model& model = entry.mChara->mModel;
         model.SetLodNo(entry.mLodNo);
         model.mUnk34C = entry.mMotionNum;
-        atn::Matrix3x4 matrix = entry.mMatrix;
-        float angle = HalfToFloat(entry.mAngle);
-        ReplayBlend blend;
-        fn_8056A9E8(&model, entry.mMotions, 4, frame.mMatrix * matrix, blend, angle, &entry);
+        const atn::Matrix3x4& matrix = entry.mMatrix;
+        fn_8056A9E8(&model, entry.mMotions, 4, frame.mMatrix * matrix, ReplayBlend(), HalfToFloat(entry.mAngle), &entry);
         float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - model.mUnk008.mMtx.GetTranslation())
                              .GetSquareLength();
         if (entry.mArmsNo >= 0) {
@@ -203,6 +198,19 @@ void Unk558C::fn_8056BD38() {
     SetCharaPoses(*this);
 }
 
+inline void ReplayFrame::SetBullets() {
+    for (int i = 0; i < BattleTask::HOMING_BULLET_MAX; i++) {
+        ReplayBullet& entry = mBullets[i];
+        const HomingBullet& bullet = BattleTask::instance_->mHomingBullet[i];
+        entry.mPosition = bullet.GetPosition();
+        if (bullet.GetUnk20().IsZero()) {
+            entry.mRotation = atn::Vector3(0.0f, 0.0f, 0.0f);
+        } else {
+            entry.mRotation = atn::fn_80011034(bullet.GetUnk20().GetNormalize());
+        }
+    }
+}
+
 ReplayBuffer::ReplayBuffer()
     : mFrame(0), mFrameNo(0), mFrameNum(0), mIsRecord(1), mEffectNo(0), mUnk5298C(0), mEffectStart(0), mBulletNo(0),
       mUnk5BD9C(0), mBulletStart(0), mIsReplayBullet(0), mIsPause(0), mPauseFrame(0), mIsDisable(0), mIsCurrent(0),
@@ -237,16 +245,7 @@ void ReplayBuffer::fn_8056C3DC() {
                 frame->fn_8056CB24(chara, inverse);
             }
             fn_8056D440(frame, inverse);
-            for (int i = 0; i < BattleTask::HOMING_BULLET_MAX; i++) {
-                const HomingBullet& bullet = BattleTask::instance_->mHomingBullet[i];
-                ReplayBullet& entry = frame->mBullets[i];
-                entry.mPosition = bullet.GetPosition();
-                if (bullet.GetUnk20().IsZero()) {
-                    entry.mRotation = atn::Vector3(0.0f, 0.0f, 0.0f);
-                } else {
-                    entry.mRotation = atn::fn_80011034(bullet.GetUnk20().GetNormalize());
-                }
-            }
+            frame->SetBullets();
             mFrameNo = (mFrameNo + 1) % FRAME_MAX;
             mFrames[mFrameNo].mCharaNum = 0;
             mFrames[mFrameNo].mGimmickNum = 0;
@@ -407,11 +406,11 @@ void ReplayBuffer::fn_8056D8CC(int frame, int chara, int effect) {
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->fn_8023B71C(0);
         atn::EffectManager::instance_->mUnkD0 = 0;
+        int bulletTime = mPauseFrame + frame;
         mIsReplayBullet = 1;
-        time = mPauseFrame + frame;
         for (unsigned int i = 0; i < mBulletList.size(); i++) {
             const BulletEntry* entry = mBulletList[i];
-            if (entry->mFrame == time) {
+            if (entry->mFrame == bulletTime) {
                 const ReplayBulletCommand& command = entry->mCommand;
                 switch (command.mType) {
                 case ReplayBulletCommand::TYPE_FIRE:
@@ -447,8 +446,8 @@ void ReplayBuffer::fn_8056D8CC(int frame, int chara, int effect) {
 }
 
 void ReplayBuffer::fn_8056DAD0(int frame) {
-    int offset = frame / 2;
     int isEven = frame % 2 == 0;
+    int offset = frame / 2;
     offset = MIN(-1, MAX(offset, 1 - mFrameNum));
     int index = mFrameNo + offset;
     if (index < 0) {
@@ -460,9 +459,7 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
         for (int i = 0; i < current.mGimmickNum; i++) {
             const ReplayGimmick& entry = current.mGimmicks[i];
             atn::Model* model = entry.mModel;
-            atn::Matrix3x4 matrix = entry.mMatrix;
-            ReplayBlend blend;
-            fn_8056A9E8(model, entry.mMotions, 1, current.mMatrix * matrix, blend, 0.0f, 0);
+            fn_8056A9E8(model, entry.mMotions, 1, current.mMatrix * entry.mMatrix, ReplayBlend(), 0.0f, 0);
         }
     } else {
         const ReplayFrame& current = mFrames[index];
@@ -483,19 +480,8 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
             float angle = HalfToFloat(entry.mAngle);
             ReplayBlend blend;
             if (nextEntry != 0) {
-                atn::Matrix3x4 nextMatrix = next.mMatrix * nextEntry->mMatrix;
-                matrix.m[0][0] = (matrix.m[0][0] + nextMatrix.m[0][0]) * 0.5f;
-                matrix.m[0][1] = (matrix.m[0][1] + nextMatrix.m[0][1]) * 0.5f;
-                matrix.m[0][2] = (matrix.m[0][2] + nextMatrix.m[0][2]) * 0.5f;
-                matrix.m[0][3] = (matrix.m[0][3] + nextMatrix.m[0][3]) * 0.5f;
-                matrix.m[1][0] = (matrix.m[1][0] + nextMatrix.m[1][0]) * 0.5f;
-                matrix.m[1][1] = (matrix.m[1][1] + nextMatrix.m[1][1]) * 0.5f;
-                matrix.m[1][2] = (matrix.m[1][2] + nextMatrix.m[1][2]) * 0.5f;
-                matrix.m[1][3] = (matrix.m[1][3] + nextMatrix.m[1][3]) * 0.5f;
-                matrix.m[2][0] = (matrix.m[2][0] + nextMatrix.m[2][0]) * 0.5f;
-                matrix.m[2][1] = (matrix.m[2][1] + nextMatrix.m[2][1]) * 0.5f;
-                matrix.m[2][2] = (matrix.m[2][2] + nextMatrix.m[2][2]) * 0.5f;
-                matrix.m[2][3] = (matrix.m[2][3] + nextMatrix.m[2][3]) * 0.5f;
+                matrix += next.mMatrix * nextEntry->mMatrix;
+                matrix *= 0.5f;
                 angle = atn::NormalizeAngle(0.5f * (HalfToFloat(nextEntry->mAngle) - angle) + angle);
                 blend.mIsSet = 1;
                 for (int j = 0; j < 4; j++) {
@@ -535,19 +521,8 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
             atn::Matrix3x4 matrix = current.mMatrix * entry.mMatrix;
             ReplayBlend blend;
             if (nextEntry != 0) {
-                atn::Matrix3x4 nextMatrix = next.mMatrix * nextEntry->mMatrix;
-                matrix.m[0][0] = (matrix.m[0][0] + nextMatrix.m[0][0]) * 0.5f;
-                matrix.m[0][1] = (matrix.m[0][1] + nextMatrix.m[0][1]) * 0.5f;
-                matrix.m[0][2] = (matrix.m[0][2] + nextMatrix.m[0][2]) * 0.5f;
-                matrix.m[0][3] = (matrix.m[0][3] + nextMatrix.m[0][3]) * 0.5f;
-                matrix.m[1][0] = (matrix.m[1][0] + nextMatrix.m[1][0]) * 0.5f;
-                matrix.m[1][1] = (matrix.m[1][1] + nextMatrix.m[1][1]) * 0.5f;
-                matrix.m[1][2] = (matrix.m[1][2] + nextMatrix.m[1][2]) * 0.5f;
-                matrix.m[1][3] = (matrix.m[1][3] + nextMatrix.m[1][3]) * 0.5f;
-                matrix.m[2][0] = (matrix.m[2][0] + nextMatrix.m[2][0]) * 0.5f;
-                matrix.m[2][1] = (matrix.m[2][1] + nextMatrix.m[2][1]) * 0.5f;
-                matrix.m[2][2] = (matrix.m[2][2] + nextMatrix.m[2][2]) * 0.5f;
-                matrix.m[2][3] = (matrix.m[2][3] + nextMatrix.m[2][3]) * 0.5f;
+                matrix += next.mMatrix * nextEntry->mMatrix;
+                matrix *= 0.5f;
                 blend.mIsSet = 1;
                 blend.mFrame[0] = HalfToFloat(entry.mMotions[0].mFrame);
                 blend.mBlend[0] = entry.mMotions[0].mBlend / 255.0f;
@@ -563,8 +538,8 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
 }
 
 void ReplayBuffer::fn_8056E91C(int frame) {
-    int offset = frame / 2;
     int isEven = frame % 2 == 0;
+    int offset = frame / 2;
     offset = MIN(-1, MAX(offset, 1 - mFrameNum));
     int index = mFrameNo + offset;
     if (index < 0) {
@@ -576,7 +551,7 @@ void ReplayBuffer::fn_8056E91C(int frame) {
             const ReplayBullet& entry = current.mBullets[i];
             atn::Matrix3x4 matrix = atn::TransMatrix(entry.mPosition);
             matrix.Rotate(entry.mRotation);
-            BattleTask::instance_->mHomingBullet[i].vfunc3(&matrix);
+            BattleTask::instance_->GetHomingBullet(i).vfunc3(&matrix);
         }
     } else {
         const ReplayFrame& current = mFrames[index];
@@ -588,20 +563,9 @@ void ReplayBuffer::fn_8056E91C(int frame) {
             matrix.Rotate(entry.mRotation);
             atn::Matrix3x4 nextMatrix = atn::TransMatrix(nextEntry.mPosition);
             nextMatrix.Rotate(nextEntry.mRotation);
-            atn::Matrix3x4 middle;
-            middle.m[0][0] = (matrix.m[0][0] + nextMatrix.m[0][0]) * 0.5f;
-            middle.m[0][1] = (matrix.m[0][1] + nextMatrix.m[0][1]) * 0.5f;
-            middle.m[0][2] = (matrix.m[0][2] + nextMatrix.m[0][2]) * 0.5f;
-            middle.m[0][3] = (matrix.m[0][3] + nextMatrix.m[0][3]) * 0.5f;
-            middle.m[1][0] = (matrix.m[1][0] + nextMatrix.m[1][0]) * 0.5f;
-            middle.m[1][1] = (matrix.m[1][1] + nextMatrix.m[1][1]) * 0.5f;
-            middle.m[1][2] = (matrix.m[1][2] + nextMatrix.m[1][2]) * 0.5f;
-            middle.m[1][3] = (matrix.m[1][3] + nextMatrix.m[1][3]) * 0.5f;
-            middle.m[2][0] = (matrix.m[2][0] + nextMatrix.m[2][0]) * 0.5f;
-            middle.m[2][1] = (matrix.m[2][1] + nextMatrix.m[2][1]) * 0.5f;
-            middle.m[2][2] = (matrix.m[2][2] + nextMatrix.m[2][2]) * 0.5f;
-            middle.m[2][3] = (matrix.m[2][3] + nextMatrix.m[2][3]) * 0.5f;
-            BattleTask::instance_->mHomingBullet[i].vfunc3(&middle);
+            atn::Matrix3x4 middle = matrix + nextMatrix;
+            middle *= 0.5f;
+            BattleTask::instance_->GetHomingBullet(i).vfunc3(&middle);
         }
     }
 }
@@ -632,9 +596,8 @@ void ReplayBuffer::VFunc00(const atn::EffectManagerCallback::Param& param) {
     EffectEntry* entry = 0;
     for (int i = 0; i < EFFECT_MAX; i++) {
         int index = (mEffectNo + i) % EFFECT_MAX;
-        EffectEntry* effect = &mEffects[index];
-        if (effect->mFrame < 0) {
-            entry = effect;
+        if (mEffects[index].mFrame < 0) {
+            entry = &mEffects[index];
             mEffectNo = (index + 1) % EFFECT_MAX;
             break;
         }
@@ -668,16 +631,7 @@ void ReplayBuffer::fn_8056F5B8(int charaOnly) {
     }
     if (charaOnly == 0) {
         fn_8056D440(&mCurrent, inverse);
-        for (int i = 0; i < BattleTask::HOMING_BULLET_MAX; i++) {
-            const HomingBullet& bullet = BattleTask::instance_->mHomingBullet[i];
-            ReplayBullet& entry = mCurrent.mBullets[i];
-            entry.mPosition = bullet.GetPosition();
-            if (bullet.GetUnk20().IsZero()) {
-                entry.mRotation = atn::Vector3(0.0f, 0.0f, 0.0f);
-            } else {
-                entry.mRotation = atn::fn_80011034(bullet.GetUnk20().GetNormalize());
-            }
-        }
+        mCurrent.SetBullets();
     }
 }
 
@@ -688,15 +642,13 @@ void ReplayBuffer::fn_8056FC28(int charaOnly) {
         for (int i = 0; i < frame.mGimmickNum; i++) {
             const ReplayGimmick& entry = frame.mGimmicks[i];
             atn::Model* model = entry.mModel;
-            atn::Matrix3x4 matrix = entry.mMatrix;
-            ReplayBlend blend;
-            fn_8056A9E8(model, entry.mMotions, 1, frame.mMatrix * matrix, blend, 0.0f, 0);
+            fn_8056A9E8(model, entry.mMotions, 1, frame.mMatrix * entry.mMatrix, ReplayBlend(), 0.0f, 0);
         }
         for (int i = 0; i < BattleTask::HOMING_BULLET_MAX; i++) {
             const ReplayBullet& entry = frame.mBullets[i];
             atn::Matrix3x4 matrix = atn::TransMatrix(entry.mPosition);
             matrix.Rotate(entry.mRotation);
-            BattleTask::instance_->mHomingBullet[i].vfunc3(&matrix);
+            BattleTask::instance_->GetHomingBullet(i).vfunc3(&matrix);
         }
     }
 }

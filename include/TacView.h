@@ -45,6 +45,7 @@ public:
             mUnk04 = chara;
         }
         bool fn_805AB1C4() const { return mUnk00 != 2; }                  // is there a target
+        SkillEffect* GetUnk08() const { return mUnk08; }  // inlined in 0x805AA950, descriptive
         atn::Vector3 fn_805AE13C() const;          // its position
         // Inlined in 0x805AA950.
         bool operator==(const Unk48& other) const {
@@ -126,6 +127,9 @@ public:
     struct Unk15D8 {
         Unk15D8()
             : mUnk00(0), mUnk04(0.0f, 0.0f, 0.0f), mUnk10(-1.0f), mUnk14(false), mUnk15(false) {}
+
+        // Inlined in 0x805AE038, which keeps the copy on the stack. Descriptive.
+        Unk48 GetUnk18() const { return mUnk18; }
 
         void Clear() {  // inlined in 0x805AA738, descriptive
             mUnk00 = 0;
@@ -225,6 +229,8 @@ private:
         }
         mUnk15B0.SetSelected(0);
     }
+    // Inlined in 0x805A7820, descriptive.
+    int GetUnkA7C() const { return mUnkA7C; }
     // Conditions that end the selection of an area with the different settings of the controller.
     bool IsAreaReleased() const { return !mUnk15D8.mUnk14 && !Config::instance_->mUnk48C.fn_801240B4(9); }
     bool IsAreaPressed() const { return mUnk15D8.mUnk14 && Config::instance_->mUnk48C.fn_801231D0(0); }

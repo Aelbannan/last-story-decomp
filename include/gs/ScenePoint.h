@@ -85,11 +85,8 @@ struct HidePointConnect {
     int mUnk08;   // +0x08, 0 if the connection cannot be used
 };
 
-// The same with the point between them. sizeof 0x18.
-struct HidePointConnectCenter {
-    int mFrom;             // +0x00
-    int mTo;               // +0x04
-    int mUnk08;            // +0x08, 0 if the connection cannot be used
+// The same with the point between them. sizeof 0x18. The copy in 0x803C95EC (push_back) shows the base class.
+struct HidePointConnectCenter : public HidePointConnect {
     atn::Vector3 mCenter;  // +0x0C
 };
 

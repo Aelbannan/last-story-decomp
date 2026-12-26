@@ -3,6 +3,7 @@
 #include "atn/D2A_Data.h"
 #include "atn/DrawHelper.h"
 #include "atn/File.h"
+#include "atn/MatrixUtil.h"
 #include "atn/ParseFormula.h"
 #include "std/basic_string.h"
 
@@ -328,263 +329,263 @@ void D2A_Texture::Draw() {
         if ((mField10 & 8) != 8) {
             if (param.mField04 >= 0) {
                 DrawHelper::instance_->fn_8005EEA0(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
-                                                   rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00, uv.x,
+                                                   rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00), uv.x,
                                                    uv.y, uv.z, uv.w, argb, &mTexture, param.mField04, 1);
                 if (mMode0E == 1) {
                     DrawHelper::instance_->fn_8005EEA0(rect.mField00 + transform.mField00, rect.mField04 +
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mField04, 1);
                 } else if (mMode0E == 2) {
                     DrawHelper::instance_->fn_8005EEA0(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                        white, param.mField04, 1);
                     DrawHelper::instance_->fn_8005EEA0(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                        white, param.mField04, 1);
                     DrawHelper::instance_->fn_8005EEA0(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                        white, param.mField04, 1);
                     DrawHelper::instance_->fn_8005EEA0(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                        white, param.mField04, 1);
                 } else if (mMode0E == 3) {
                     DrawHelper::instance_->fn_8005EEA0(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                        white, param.mField04, 1);
                     DrawHelper::instance_->fn_8005EEA0(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                        white, param.mField04, 1);
                     DrawHelper::instance_->fn_8005EEA0(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                        white, param.mField04, 1);
                     DrawHelper::instance_->fn_8005EEA0(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                        white, param.mField04, 1);
                     DrawHelper::instance_->fn_8005EEA0(rect.mField00 + transform.mField00, rect.mField04 +
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mField04, 1);
                     DrawHelper::instance_->fn_8005EEA0(rect.mField00 + transform.mField00, rect.mField04 -
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mField04, 1);
                     DrawHelper::instance_->fn_8005EEA0(rect.mField00 - transform.mField00, rect.mField04 -
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mField04, 1);
                     DrawHelper::instance_->fn_8005EEA0(rect.mField00 - transform.mField00, rect.mField04 +
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mField04, 1);
                 }
             } else {
                 DrawHelper::instance_->fn_800602E8(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
-                                                   rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00, uv.x,
+                                                   rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00), uv.x,
                                                    uv.y, uv.z, uv.w, argb, &mTexture);
                 if (mMode0E == 1) {
                     DrawHelper::instance_->fn_800602E8(rect.mField00 + transform.mField00, rect.mField04 +
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
                 } else if (mMode0E == 2) {
                     DrawHelper::instance_->fn_800602E8(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                        white);
                     DrawHelper::instance_->fn_800602E8(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                        white);
                     DrawHelper::instance_->fn_800602E8(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                        white);
                     DrawHelper::instance_->fn_800602E8(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                        white);
                 } else if (mMode0E == 3) {
                     DrawHelper::instance_->fn_800602E8(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                        white);
                     DrawHelper::instance_->fn_800602E8(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                        white);
                     DrawHelper::instance_->fn_800602E8(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                        white);
                     DrawHelper::instance_->fn_800602E8(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                        white);
                     DrawHelper::instance_->fn_800602E8(rect.mField00 + transform.mField00, rect.mField04 +
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
                     DrawHelper::instance_->fn_800602E8(rect.mField00 + transform.mField00, rect.mField04 -
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
                     DrawHelper::instance_->fn_800602E8(rect.mField00 - transform.mField00, rect.mField04 -
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
                     DrawHelper::instance_->fn_800602E8(rect.mField00 - transform.mField00, rect.mField04 +
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
                 }
             }
         } else {
             if (param.mField04 >= 0) {
                 DrawHelper::instance_->fn_8005F36C(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
-                                                   rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00, uv.x,
+                                                   rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00), uv.x,
                                                    uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w, argb,
                                                    &mTexture, &mMask, param.mField04);
                 if (mMode0E == 1) {
                     DrawHelper::instance_->fn_8005F36C(rect.mField00 + transform.mField00, rect.mField04 +
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                                                        shadowArgb, white, &mMask, param.mField04);
                 } else if (mMode0E == 2) {
                     DrawHelper::instance_->fn_8005F36C(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                        maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
                                                        param.mField04);
                     DrawHelper::instance_->fn_8005F36C(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                        maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
                                                        param.mField04);
                     DrawHelper::instance_->fn_8005F36C(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                        maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
                                                        param.mField04);
                     DrawHelper::instance_->fn_8005F36C(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                        maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
                                                        param.mField04);
                 } else if (mMode0E == 3) {
                     DrawHelper::instance_->fn_8005F36C(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                        maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
                                                        param.mField04);
                     DrawHelper::instance_->fn_8005F36C(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                        maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
                                                        param.mField04);
                     DrawHelper::instance_->fn_8005F36C(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                        maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
                                                        param.mField04);
                     DrawHelper::instance_->fn_8005F36C(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                        maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
                                                        param.mField04);
                     DrawHelper::instance_->fn_8005F36C(rect.mField00 + transform.mField00, rect.mField04 +
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                                                        shadowArgb, white, &mMask, param.mField04);
                     DrawHelper::instance_->fn_8005F36C(rect.mField00 + transform.mField00, rect.mField04 -
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                                                        shadowArgb, white, &mMask, param.mField04);
                     DrawHelper::instance_->fn_8005F36C(rect.mField00 - transform.mField00, rect.mField04 -
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                                                        shadowArgb, white, &mMask, param.mField04);
                     DrawHelper::instance_->fn_8005F36C(rect.mField00 - transform.mField00, rect.mField04 +
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                                                        shadowArgb, white, &mMask, param.mField04);
                 }
             } else {
                 DrawHelper::instance_->fn_800607C0(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
-                                                   rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00, uv.x,
+                                                   rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00), uv.x,
                                                    uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w, argb,
                                                    &mTexture, &mMask);
                 if (mMode0E == 1) {
                     DrawHelper::instance_->fn_800607C0(rect.mField00 + transform.mField00, rect.mField04 +
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                                                        shadowArgb, white, &mMask);
                 } else if (mMode0E == 2) {
                     DrawHelper::instance_->fn_800607C0(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                        maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
                     DrawHelper::instance_->fn_800607C0(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                        maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
                     DrawHelper::instance_->fn_800607C0(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                        maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
                     DrawHelper::instance_->fn_800607C0(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                        maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
                 } else if (mMode0E == 3) {
                     DrawHelper::instance_->fn_800607C0(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                        maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
                     DrawHelper::instance_->fn_800607C0(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                        maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
                     DrawHelper::instance_->fn_800607C0(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                        maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
                     DrawHelper::instance_->fn_800607C0(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
                                                        rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                       0.01745329f * param.mField00, uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                       math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                        maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
                     DrawHelper::instance_->fn_800607C0(rect.mField00 + transform.mField00, rect.mField04 +
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                                                        shadowArgb, white, &mMask);
                     DrawHelper::instance_->fn_800607C0(rect.mField00 + transform.mField00, rect.mField04 -
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                                                        shadowArgb, white, &mMask);
                     DrawHelper::instance_->fn_800607C0(rect.mField00 - transform.mField00, rect.mField04 -
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                                                        shadowArgb, white, &mMask);
                     DrawHelper::instance_->fn_800607C0(rect.mField00 - transform.mField00, rect.mField04 +
                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                       rect.mField0C, mCenterX, mCenterY, 0.01745329f * param.mField00,
+                                                       rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
                                                        uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                                                        shadowArgb, white, &mMask);
                 }

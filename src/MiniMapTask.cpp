@@ -124,12 +124,13 @@ void MiniMapTask::Draw() {
         return;
     }
 
+    float scale = mParam.mWidth / 128.0f;
     const atn::Vector3 center(mParam.mX + 0.5f * mParam.mWidth, mParam.mY + 0.5f * mParam.mHeight, 0.0f);
-    float radius = mParam.mUnk18 * (mParam.mWidth / 128.0f);
     float arrowSize = mParam.mArrowSize;
     float pointSize = mParam.mPointSize;
     float arrowShineSize = mParam.mArrowShineSize;
     float pointShineSize = mParam.mPointShineSize;
+    float radius = mParam.mUnk18 * scale;
 
     for (unsigned int i = 0; i < mOffAreas.size(); i++) {
         if (position.x > mOffAreas[i].x && position.x < mOffAreas[i].x + mOffAreas[i].z &&
@@ -145,8 +146,7 @@ void MiniMapTask::Draw() {
         angle = PlayerManager::instance_->GetHead()->mRotation.y - M_PI;
         break;
     case 2: {
-        const atn::RenderManager* render = atn::RenderManager::instance_;
-        angle = -atn::fn_80011034((render->mCamera.GetTarget() - render->mCamera.GetPosition()).GetNormalize()).y - M_PI;
+        angle = -atn::fn_80011034(atn::RenderManager::GetInstance()->GetCamera().GetDirection()).y - M_PI;
         break;
     }
     }
@@ -162,10 +162,11 @@ void MiniMapTask::Draw() {
                                             &atn::DrawHelper::instance_->mWhite, &mPlayerTexture, 0);
 
     for (unsigned int i = 0; i < ICON_MAX; i++) {
-        if (mIcons[i].mVisible == 1 &&
-            (mIcons[i].mGlobalFlag == -1 || GameTask::instance_->GetGlobalFlag(mIcons[i].mGlobalFlag))) {
-            atn::Vector3 icon(mIcons[i].mPosition.x, 0.0f, mIcons[i].mPosition.z);
-            atn::Vector3 distance = icon - position;
+        const Icon& icon = mIcons[i];
+        if (icon.mVisible == 1 &&
+            (icon.mGlobalFlag == -1 || GameTask::instance_->GetGlobalFlag(icon.mGlobalFlag))) {
+            atn::Vector3 iconPosition(icon.mPosition.x, 0.0f, icon.mPosition.z);
+            atn::Vector3 distance = iconPosition - position;
             distance.fn_8000D3A4();  // the original does not use the length
             atn::Vector3 point = distance / mParam.mRange * radius;
             point.fn_80011410(matrix);
@@ -175,7 +176,7 @@ void MiniMapTask::Draw() {
                 inside = true;
             }
             if (!inside) {
-                if (!mIcons[i].mShowOutside) {
+                if (!icon.mShowOutside) {
                     continue;
                 }
                 point.x = MAX(0.5f * -mParam.mWidth + 3.0f, MIN(0.5f * mParam.mWidth - 3.0f, point.x));
@@ -186,24 +187,24 @@ void MiniMapTask::Draw() {
                 atn::DirectionToRotation(arrow);
                 float arrowAngle = arrow.y;
                 atn::DrawHelper::instance_->fn_8005EDF0(center.x + point.x, center.y + point.z, 10.0f,
-                                                        arrowShineSize * mIcons[i].mScale,
-                                                        arrowShineSize * mIcons[i].mScale, arrowAngle, 0.0f, 0.0f,
+                                                        arrowShineSize * icon.mScale,
+                                                        arrowShineSize * icon.mScale, arrowAngle, 0.0f, 0.0f,
                                                         1.0f, 1.0f, mParam.mArrowColor.ToArgb(), &mArrowShine, 1, 1);
                 atn::DrawHelper::instance_->fn_8005EE38(center.x + point.x, center.y + point.z, 10.0f,
-                                                        arrowSize * mIcons[i].mScale, arrowSize * mIcons[i].mScale,
+                                                        arrowSize * icon.mScale, arrowSize * icon.mScale,
                                                         arrowAngle, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
-                                                        mIcons[i].mColor.ToArgb(), &mArrowTexture, &mArrowMask, 0);
+                                                        icon.mColor.ToArgb(), &mArrowTexture, &mArrowMask, 0);
             } else {
-                atn::DrawHelper::instance_->fn_8005E3E4(center.x + point.x - 0.5f * pointShineSize * mIcons[i].mScale,
-                                                        center.y + point.z - 0.5f * pointShineSize * mIcons[i].mScale,
-                                                        10.0f, pointShineSize * mIcons[i].mScale,
-                                                        pointShineSize * mIcons[i].mScale, 0.0f, 0.0f, 1.0f, 1.0f,
+                atn::DrawHelper::instance_->fn_8005E3E4(center.x + point.x - 0.5f * pointShineSize * icon.mScale,
+                                                        center.y + point.z - 0.5f * pointShineSize * icon.mScale,
+                                                        10.0f, pointShineSize * icon.mScale,
+                                                        pointShineSize * icon.mScale, 0.0f, 0.0f, 1.0f, 1.0f,
                                                         mParam.mPointColor.ToArgb(), &mPointShine, 1, 1);
-                atn::DrawHelper::instance_->fn_8005E7F4(center.x + point.x - 0.5f * pointSize * mIcons[i].mScale,
-                                                        center.y + point.z - 0.5f * pointSize * mIcons[i].mScale,
-                                                        10.0f, pointSize * mIcons[i].mScale,
-                                                        pointSize * mIcons[i].mScale, 0.0f, 0.0f, 1.0f, 1.0f,
-                                                        mIcons[i].mColor.ToArgb(), &mPointTexture, &mPointMask);
+                atn::DrawHelper::instance_->fn_8005E7F4(center.x + point.x - 0.5f * pointSize * icon.mScale,
+                                                        center.y + point.z - 0.5f * pointSize * icon.mScale,
+                                                        10.0f, pointSize * icon.mScale,
+                                                        pointSize * icon.mScale, 0.0f, 0.0f, 1.0f, 1.0f,
+                                                        icon.mColor.ToArgb(), &mPointTexture, &mPointMask);
             }
         }
     }
@@ -227,16 +228,18 @@ void MiniMapTask::Draw() {
 void MiniMapTask::fn_804A9EB4() {
     float scale = 52.0f / mParam.mRange;
     float aspect = atn::GraphicsDevice::instance_->GetAspect();
-    int width = atn::GraphicsDevice::instance_->mWidth;
     int height = atn::GraphicsDevice::instance_->mHeight;
+    int width = atn::GraphicsDevice::instance_->mWidth;
     aspect = 1.0f / (aspect / ((float)width / height));
     PlayerTask* player = PlayerManager::instance_->GetHead();
 
     atn::Vector3 position = player->mPosition;
     float rotation = player->mRotation.y - M_PI;
-    position.x = (position.x + -50.0f) * aspect * scale;
-    position.y = 0.0f * scale;
-    position.z = (position.z + 70.0f) * scale;
+    position.y = 0.0f;
+    position.x += -50.0f;
+    position.x *= aspect;
+    position.z += 70.0f;
+    position *= scale;
     position.x = 0.5f * width + position.x;
     position.z = 0.5f * height + position.z;
     mLayout->ClearFlag4();
@@ -256,9 +259,13 @@ void MiniMapTask::fn_804A9EB4() {
         if (icon.mVisible == 1 &&
             (icon.mGlobalFlag == -1 || GameTask::instance_->GetGlobalFlag(icon.mGlobalFlag))) {
             atn::Vector3 point;
-            point.x = (icon.mPosition.x + -50.0f) * aspect * scale;
-            point.y = 0.0f * scale;
-            point.z = (icon.mPosition.z + 70.0f) * scale;
+            point.y = 0.0f;
+            point.x = icon.mPosition.x;
+            point.x += -50.0f;
+            point.x *= aspect;
+            point.z = icon.mPosition.z;
+            point.z += 70.0f;
+            point *= scale;
             point.x = 0.5f * atn::GraphicsDevice::instance_->mWidth + point.x;
             point.z = 0.5f * atn::GraphicsDevice::instance_->mHeight + point.z;
             atn::DrawHelper::instance_->fn_8005E3E4(point.x - 0.5f * mParam.mPointShineSize * icon.mScale,

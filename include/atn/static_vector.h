@@ -46,7 +46,7 @@ public:
     T& operator[](unsigned int index) { return mItems[index]; }
     const T& operator[](unsigned int index) const { return mItems[index]; }
 
-    T& back() { return *(end() - 1); }
+    T& back() { return mItems[mSize - 1]; }  // 0x8050C12C and 0x805A7820 load the element with an offset
 
     // Does not check the capacity (0x8018374C); the version in LastWorld_tools.rso reports an overflow.
     void push_back(const T& value) {

@@ -100,8 +100,11 @@ public:
 
         FrameCallback(Function function = Function(), void* arg = 0);  // 0x800BD94C
 
+        // Inlined in 0x800BDBC8, the name is descriptive.
+        bool IsSet() const { return !mFunction.empty(); }
+
         void operator()() const {
-            if (!mFunction.empty()) {
+            if (IsSet()) {
                 mFunction(mArg);
             }
         }
@@ -199,7 +202,7 @@ private:
     static void fn_800BECF0(RenderKey* keys, unsigned int count);  // 0x800BECF0
     static void fn_800BEDA8(int shift, const RenderKey* source, RenderKey* destination, unsigned int count);  // 0x800BEDA8
 
-    void SortLists();  // inlined in 0x800BDBC8, the name is descriptive
+    void CalcTextureMatrices();  // inlined in 0x800BDBC8, the name is descriptive
 
 public:
     // Finds the scene of an object; the second argument is mUnk314. The name is descriptive.

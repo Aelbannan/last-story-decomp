@@ -159,7 +159,7 @@ NewTitleTask::~NewTitleTask() {
     blur.mUnk00 = 0;
     blur.mUnk18 = 0;
     atn::RenderConfig::GetInstance()->SetMotionBlur(blur);
-    atn::RenderConfig::Unk374 effect = atn::RenderConfig::GetInstance()->mUnk374;
+    atn::RenderConfig::Unk374 effect = atn::RenderConfig::GetInstance()->GetUnk374();
     effect.mEnabled = 0;
     atn::RenderConfig::GetInstance()->SetUnk374(effect);
     atn::AudioDevice::GetInstance()->fn_8004895C();
@@ -175,34 +175,6 @@ NewTitleTask::~NewTitleTask() {
     }
     if (ResetShutdown::instance_ != 0 && ResetShutdown::instance_->mUnk24 != 0) {
         ResetShutdown::instance_->mUnk24 = 0;
-    }
-}
-
-inline void NewTitleTask::Unk6EC::Save() {
-    mScene = *atn::RenderManager::instance_->fn_800C16B4();
-    mShadow = atn::RenderConfig::GetInstance()->mShadow;
-    mClearColor = atn::RenderConfig::instance_->GetClearColor();
-    mBloom = atn::RenderConfig::instance_->GetBloom();
-    mDof = atn::RenderConfig::instance_->GetDof();
-    mColorMatrix = atn::RenderConfig::instance_->GetColorMatrix();
-    mGamma = atn::RenderConfig::instance_->GetGamma();
-    if (atn::RenderManager::instance_->mLayers[4] != 0) {
-        mUnk4BC = atn::RenderManager::instance_->mLayers[4]->IsEnabled();
-    } else {
-        mUnk4BC = 0;
-    }
-}
-
-inline void NewTitleTask::Unk6EC::Restore() {
-    *atn::RenderManager::instance_->fn_800C16B4() = mScene;
-    atn::RenderConfig::instance_->SetClearColor(mClearColor);
-    atn::RenderConfig::instance_->SetDof(mDof);
-    atn::RenderConfig::instance_->SetBloom(mBloom);
-    atn::RenderConfig::instance_->SetShadowParams(mShadow);
-    atn::RenderConfig::instance_->SetColorMatrix(mColorMatrix);
-    atn::RenderConfig::instance_->SetGamma(mGamma);
-    if (atn::RenderManager::instance_->mLayers[4] != 0) {
-        atn::RenderManager::instance_->mLayers[4]->SetEnabled(mUnk4BC);
     }
 }
 
@@ -330,9 +302,10 @@ bool NewTitleTask::Query() {
             mUnk54->SetLoop(0);
             mUnk54->SetTaskPause(0);
             mUnk58->SetTaskPause(0);
+            Config* config = Config::instance_;
             mUnk2C8->mPauseAtEnd = 1;
             mUnk2C8->mStart = 0;
-            mUnk2C8->mDuration = Config::instance_->mTitle.mMaskFadeTime;
+            mUnk2C8->mDuration = config->mTitle.mMaskFadeTime;
             mUnk2C8->mHold = 0;
             mUnk2C8->mColorStart = 0xFF000000;
             mUnk2C8->mColorEnd = 0;
@@ -340,8 +313,8 @@ bool NewTitleTask::Query() {
             mUnk2C8->mTime = 0;
             mUnk2C8->mActive = 1;
             mUnk64.SetPosition(mUnk368.mPos);
-            mUnk64.SetTarget(mUnk368.mTgt);
             mUnk64.mUpVector.Set(0.0f, 1.0f, 0.0f);
+            mUnk64.SetTarget(mUnk368.mTgt);
             mUnk64.SetAngleOfView(mUnk368.mAng);
             mUnk64.SetAspectRate(atn::GraphicsDevice::instance_->GetAspect());
 
@@ -1327,7 +1300,8 @@ void NewTitleTask::fn_80536CAC() {
         } else if (strcmp(cell, "OptLerpRate") == 0) {
             mUnk480.mLerpRate = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "Map") == 0) {
-            sprintf(mUnk4A0, "data/map/%s", strtok(csv.GetNextCell(), "\n"));
+            const char* name = strtok(csv.GetNextCell(), "\n");
+            sprintf(mUnk4A0, "data/map/%s", name);
         } else if (strcmp(cell, "BGM") == 0) {
             const char* name = csv.GetNextCell();
             if (Config::instance_->mUnk15C != 0) {
@@ -1361,4 +1335,32 @@ void NewTitleTask::fn_80536CAC() {
         }
     } while (csv.NextLine());
     mUnk438.Release();
+}
+
+void NewTitleTask::Unk6EC::Save() {
+    mScene = *atn::RenderManager::instance_->fn_800C16B4();
+    mShadow = atn::RenderConfig::GetInstance()->mShadow;
+    mClearColor = atn::RenderConfig::instance_->GetClearColor();
+    mBloom = atn::RenderConfig::instance_->GetBloom();
+    mDof = atn::RenderConfig::instance_->GetDof();
+    mColorMatrix = atn::RenderConfig::instance_->GetColorMatrix();
+    mGamma = atn::RenderConfig::instance_->GetGamma();
+    if (atn::RenderManager::instance_->mLayers[4] != 0) {
+        mUnk4BC = atn::RenderManager::instance_->mLayers[4]->IsEnabled();
+    } else {
+        mUnk4BC = 0;
+    }
+}
+
+void NewTitleTask::Unk6EC::Restore() {
+    *atn::RenderManager::instance_->fn_800C16B4() = mScene;
+    atn::RenderConfig::instance_->SetClearColor(mClearColor);
+    atn::RenderConfig::instance_->SetDof(mDof);
+    atn::RenderConfig::instance_->SetBloom(mBloom);
+    atn::RenderConfig::instance_->SetShadowParams(mShadow);
+    atn::RenderConfig::instance_->SetColorMatrix(mColorMatrix);
+    atn::RenderConfig::instance_->SetGamma(mGamma);
+    if (atn::RenderManager::instance_->mLayers[4] != 0) {
+        atn::RenderManager::instance_->mLayers[4]->SetEnabled(mUnk4BC);
+    }
 }

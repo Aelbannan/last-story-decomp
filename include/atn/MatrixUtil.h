@@ -165,6 +165,23 @@ inline Matrix3x4& operator+=(Matrix3x4& matrix, const Matrix3x4& other) {
     return matrix;
 }
 
+// Inlined in 0x8056DAD0 and 0x8056E91C.
+inline Matrix3x4& operator*=(Matrix3x4& matrix, float scale) {
+    matrix.m[0][0] *= scale;
+    matrix.m[0][1] *= scale;
+    matrix.m[0][2] *= scale;
+    matrix.m[0][3] *= scale;
+    matrix.m[1][0] *= scale;
+    matrix.m[1][1] *= scale;
+    matrix.m[1][2] *= scale;
+    matrix.m[1][3] *= scale;
+    matrix.m[2][0] *= scale;
+    matrix.m[2][1] *= scale;
+    matrix.m[2][2] *= scale;
+    matrix.m[2][3] *= scale;
+    return matrix;
+}
+
 // Transforms a point.
 inline Vector3 operator*(const Matrix3x4& matrix, const Vector3& v) {
     Vector3 result(v);

@@ -57,7 +57,8 @@ void RenderManager::fn_800BC468(GXTexObj* texture) {
     for (int i = 0; i < 256; i++) {
         int block = (i >> 3) * 32;
         int x = i & 7;
-        int value = Clamp((i - 128) * 4, 0, 255);
+        int value = (i - 128) * 4;
+        value = Clamp(value, 0, 255);
         buffer[block + x] = value;
         buffer[block + x + 8] = value;
         buffer[block + x + 16] = value;
@@ -238,32 +239,45 @@ static inline void DrawSafeArea(float rateX, float rateY, unsigned int color) {
     DrawHelper::instance_->mUnkA0 = 18;
 }
 
-inline void RenderManager::SortLists() {
-    SimpleVector<RenderNode*> nodes;
-    for (int i = 0; i < 20; i++) {
-        nodes.reserve(mListSizes[i]);
-        if (mLists[i] != 0) {
-            nodes.erase_all();
-            for (RenderNode* node = mLists[i]; node != 0; node = node->mNext) {
-                nodes.push_back(node);
-            }
-            std::sort(nodes.begin(), nodes.end(), CompareDepth());
-            for (unsigned int j = 0; j < nodes.size(); j++) {
-                if (j == nodes.size() - 1) {
-                    nodes[j]->mNext = 0;
-                } else {
-                    nodes[j]->mNext = nodes[j + 1];
-                }
-            }
-            mLists[i] = nodes[0];
-        }
+inline void RenderManager::CalcTextureMatrices() {
+    mUnk800 = fn_800D5F68(1, -1, -1, 0);
+    if (mUnk554 != 0) {
+        Matrix3x4 inverse = mCamera.mInverseViewMtx;
+        inverse.fn_8010F668();
+        Matrix3x4 view = mUnk558.mViewMtx;
+        view.fn_8010F668();
+        mUnk800 = mUnk800 * (view * inverse);
     }
+    mUnk7A0 = fn_800D5F68(2, -1, -1, 0);
+    mUnk7D0 = fn_800D5F68(3, -1, -1, 0);
+    mUnk830 = fn_800D5F68(4, -1, -1, 0);
+    mUnk860.SetIdentity();
 }
 
 void RenderManager::fn_800BDBC8() {
     GraphicsDevice* device = GraphicsDevice::instance_;
 
-    SortLists();
+    {
+        SimpleVector<RenderNode*> nodes;
+        for (int i = 0; i < 20; i++) {
+            nodes.reserve(mListSizes[i]);
+            if (mLists[i] != 0) {
+                nodes.erase_all();
+                for (RenderNode* node = mLists[i]; node != 0; node = node->mNext) {
+                    nodes.push_back(node);
+                }
+                std::sort(nodes.begin(), nodes.end(), CompareDepth());
+                for (unsigned int j = 0; j < nodes.size(); j++) {
+                    if (j == nodes.size() - 1) {
+                        nodes[j]->mNext = 0;
+                    } else {
+                        nodes[j]->mNext = nodes[j + 1];
+                    }
+                }
+                mLists[i] = nodes[0];
+            }
+        }
+    }
 
     if (RenderConfig::instance_->mUnk01C != 0 && device->mIsWide != 0) {
         float width = 640.0f;
@@ -289,9 +303,7 @@ void RenderManager::fn_800BDBC8() {
     device->mClearColor = RenderConfig::instance_->mClearColor.ToArgb();
     device->fn_8007192C();
     fn_800BDB40(0);
-    if (!mUnk8B0.mFunction.empty()) {
-        mUnk8B0.mFunction(mUnk8B0.mArg);
-    }
+    mUnk8B0();
     mUnk0FC = Vector2(0.0f, 0.0f);
     GraphicsDevice::instance_->fn_80075DEC();
     if (RenderConfig::instance_->mUnk004 != 0) {
@@ -311,18 +323,7 @@ void RenderManager::fn_800BDBC8() {
         }
     }
 
-    mUnk800 = fn_800D5F68(1, -1, -1, 0);
-    if (mUnk554 != 0) {
-        Matrix3x4 inverse = mCamera.mInverseViewMtx;
-        inverse.fn_8010F668();
-        Matrix3x4 view = mUnk558.mViewMtx;
-        view.fn_8010F668();
-        mUnk800 = mUnk800 * (view * inverse);
-    }
-    mUnk7A0 = fn_800D5F68(2, -1, -1, 0);
-    mUnk7D0 = fn_800D5F68(3, -1, -1, 0);
-    mUnk830 = fn_800D5F68(4, -1, -1, 0);
-    mUnk860.SetIdentity();
+    CalcTextureMatrices();
 
     LCEnable();
     for (int i = 0; i < 20; i++) {
@@ -385,10 +386,12 @@ void RenderManager::fn_800BEDA8(int shift, const RenderKey* source, RenderKey* d
         key++;
     }
     int position = 0;
+    int* p = positions;
     for (int i = 0; i < 256; i++) {
-        int size = positions[i];
-        positions[i] = position;
+        int size = *p;
+        *p = position;
         position += size;
+        p++;
     }
     for (unsigned int i = count; i != 0; i--) {
         destination[positions[(source->mKey >> shift) & 0xFF]++] = *source;
@@ -542,8 +545,7 @@ void RenderManager::fn_800C06B0(const RenderConfig::Fog& fog) {
         type = GX_FOG_PERSP_REVEXP2;
         break;
     }
-    GXColor color = {255.0f * mFog.mColor.r, 255.0f * mFog.mColor.g, 255.0f * mFog.mColor.b, 255.0f * mFog.mColor.a};
-    GXSetFog(type, color, mFog.mStart, mFog.mEnd, mCamera.mNearClip, mCamera.mFarClip);
+    GXSetFog(type, mFog.mColor.ToGXColor(), mFog.mStart, mFog.mEnd, mCamera.mNearClip, mCamera.mFarClip);
 }
 
 void RenderManager::fn_800C08B0() {
@@ -589,11 +591,13 @@ Texture& RenderManager::fn_800C0A98() {
 // Changes one texture from lines to blocks. The sizes of the blocks are given as shifts, the widths in bytes.
 static void fn_800C0AA4(unsigned char* data, unsigned int width, unsigned int height, int blockWidth, int blockHeight,
                         unsigned int blockSize, unsigned int lineSize, unsigned char* buffer) {
-    unsigned char* destination = data;
     unsigned int columns = width >> blockWidth;
     unsigned int rows = height >> blockHeight;
-    for (unsigned int y = 0; y < rows; y++) {
-        memcpy(buffer, destination, lineSize << blockHeight);
+    unsigned int size = lineSize << blockHeight;
+    unsigned int y;
+    unsigned char* destination = data;
+    for (y = 0; y < rows; y++) {
+        memcpy(buffer, destination, size);
         for (unsigned int x = 0; x < columns; x++) {
             unsigned char* source = &buffer[x * blockSize];
             for (unsigned int line = 0; line < 1 << blockHeight; line++) {
@@ -610,22 +614,27 @@ static void fn_800C0AA4(unsigned char* data, unsigned int width, unsigned int he
 // The opposite of 0x800C0AA4.
 static void fn_800C0BF8(unsigned char* data, unsigned int width, unsigned int height, int blockWidth, int blockHeight,
                         unsigned int blockSize, unsigned int lineSize, unsigned char* buffer) {
-    unsigned char* source = data;
     unsigned int columns = width >> blockWidth;
     unsigned int rows = height >> blockHeight;
-    for (unsigned int y = 0; y < rows; y++) {
+    unsigned int size = lineSize << blockHeight;
+    unsigned int y;
+    unsigned int x;
+    unsigned int line;
+    unsigned int i;
+    unsigned char* source = data;
+    for (y = 0; y < rows; y++) {
         unsigned char* start = source;
-        for (unsigned int x = 0; x < columns; x++) {
+        for (x = 0; x < columns; x++) {
             unsigned char* destination = &buffer[x * blockSize];
-            for (unsigned int line = 0; line < 1 << blockHeight; line++) {
-                for (unsigned int i = 0; i < blockSize; i++) {
+            for (line = 0; line < 1 << blockHeight; line++) {
+                for (i = 0; i < blockSize; i++) {
                     destination[i] = source[i];
                 }
                 destination += lineSize;
                 source += blockSize;
             }
         }
-        memcpy(start, buffer, lineSize << blockHeight);
+        memcpy(start, buffer, size);
     }
 }
 
@@ -650,10 +659,15 @@ int fn_800C0D4C(unsigned char* data, int format, unsigned int width, unsigned in
         DCFlushRange(data, width * height << 1);
         break;
     case GX_TF_RGBA8: {
+        unsigned int columns, rows, y, size, lineSize;
+        lineSize = width * 4;
+        columns = width >> 2;
+        rows = height >> 2;
+        size = width << 4;
         unsigned char* pixels = data;
-        for (unsigned int y = 0; y < height >> 2; y++) {
-            memcpy(buffer, pixels, width << 4);
-            for (unsigned int x = 0; x < width >> 2; x++) {
+        for (y = 0; y < rows; y++) {
+            memcpy(buffer, pixels, size);
+            for (unsigned int x = 0; x < columns; x++) {
                 unsigned char* source = &buffer[x * 16];
                 for (int line = 0; line < 4; line++) {
                     for (int i = 0; i < 4; i++) {
@@ -663,7 +677,7 @@ int fn_800C0D4C(unsigned char* data, int format, unsigned int width, unsigned in
                         pixels[i * 2 + 33] = source[i * 4 + 3];
                     }
                     pixels += 8;
-                    source += width * 4;
+                    source += lineSize;
                 }
                 pixels += 32;
             }
@@ -697,10 +711,15 @@ int fn_800C0FBC(unsigned char* data, int format, unsigned int width, unsigned in
         break;
     case GX_TF_RGBA8:
     case GX_TF_Z24X8: {
+        unsigned int columns, rows, y, size, lineSize;
+        lineSize = width * 4;
+        columns = width >> 2;
+        rows = height >> 2;
+        size = width << 4;
         unsigned char* pixels = data;
-        for (unsigned int y = 0; y < height >> 2; y++) {
+        for (y = 0; y < rows; y++) {
             unsigned char* start = pixels;
-            for (unsigned int x = 0; x < width >> 2; x++) {
+            for (unsigned int x = 0; x < columns; x++) {
                 unsigned char* destination = &buffer[x * 16];
                 for (int line = 0; line < 4; line++) {
                     for (int i = 0; i < 4; i++) {
@@ -710,11 +729,11 @@ int fn_800C0FBC(unsigned char* data, int format, unsigned int width, unsigned in
                         destination[i * 4 + 3] = pixels[i * 2 + 33];
                     }
                     pixels += 8;
-                    destination += width * 4;
+                    destination += lineSize;
                 }
                 pixels += 32;
             }
-            memcpy(start, buffer, width << 4);
+            memcpy(start, buffer, size);
         }
         DCFlushRange(data, width * height << 2);
         break;
@@ -734,7 +753,9 @@ Scene* RenderManager::fn_800C122C(Sphere sphere) const {
 }
 
 Scene* RenderManager::fn_800C1424() const {
-    Sphere sphere(mUnk54964 != 0 ? mCamera.mPosition : mCamera.mTarget, 1.0f);
+    Sphere sphere;
+    sphere.mCenter = mUnk54964 != 0 ? mCamera.mPosition : mCamera.mTarget;
+    sphere.mRadius = 1.0f;
     return fn_800C122C(sphere);
 }
 

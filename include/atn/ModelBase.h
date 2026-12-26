@@ -190,8 +190,8 @@ public:
     void fn_80092F1C(const char* name, const char* arg1, float distance);  // 0x80092F1C
     // Uses this scene instead of the RenderManager's. Inlined in 0x803ED9B0, for example; the name is descriptive.
     void SetScene(Scene* scene) {
-        mScene = scene;
         mAttributes |= 0x10000;
+        mScene = scene;
     }
     // The scene it is drawn in. Inlined in 0x80565F38 and 0x80147240, for example; the name is descriptive.
     Scene* GetScene() const { return mScene == 0 ? RenderManager::GetInstance()->mScene : mScene; }

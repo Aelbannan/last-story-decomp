@@ -810,10 +810,7 @@ void GameScene::Draw() {
                 atn::Vector3 position = mUnkE4[i].mPosition;
                 atn::Vector3 size = mUnkE4[i].mSize;
                 position.y += size.y;
-                int no = i;
-                if (mUnkE4[i].mParent >= 0) {
-                    no = mUnkE4[i].mParent;
-                }
+                int no = mUnkE4[i].mParent >= 0 ? mUnkE4[i].mParent : i;
                 if (IsSphereVisible(frustum, position, size.fn_8000D3A4())) {
                     int enabled = mEventScript->mBoxes[no].mPage >= 0;
                     atn::DrawHelper::instance_->fn_800629F0(position, size, 0.0f, enabled ? 0xFF0080FF : 0xFF00407F, &matrix);
@@ -832,10 +829,7 @@ void GameScene::Draw() {
         }
         if (config.mEventSphere != 0) {
             for (unsigned int i = 0; i < mUnkEC.size(); i++) {
-                int no = i;
-                if (mUnkEC[i].mParent >= 0) {
-                    no = mUnkEC[i].mParent;
-                }
+                int no = mUnkEC[i].mParent >= 0 ? mUnkEC[i].mParent : i;
                 if (IsSphereVisible(frustum, mUnkEC[i].mPosition, mUnkEC[i].mRadius)) {
                     unsigned int color = mEventScript->mSpheres[no].mPage >= 0 ? 0xFF0080FF : 0xFF00407F;
                     atn::DrawHelper::instance_->DrawLineSphere(mUnkEC[i].mPosition, mUnkEC[i].mRadius, 0.0f, color);
@@ -1928,7 +1922,7 @@ void GameScene::fn_803CA604() {
         }
     }
     mUnk188.Create(count, MEMORY_TAG_3, "");
-    int no = 0;
+    count = 0;
     for (unsigned int i = 0; i < mUnkE4.size(); i++) {
         gs::EventBox& box = mUnkE4[i];
         if (box.mParent <= 0 && box.mHasTreasure != 0) {
@@ -1948,8 +1942,8 @@ void GameScene::fn_803CA604() {
                 gimmick->mRotation = rotation;
                 gimmick->mScale = atn::Vector3(1.0f, 1.0f, 1.0f);
                 gimmick->Slot24(0, box.mTreasureNo);
-                mUnk188[no] = gimmick;
-                no++;
+                mUnk188[count] = gimmick;
+                count++;
                 atn::Vector3 size(4.5f, 6.0f, 8.0f);
                 atn::Vector3 center(0.0f, 0.0f, 1.0f + (size.z - 2.8f));
                 center.fn_80011410(atn::RotMatrix('y', box.mRotationY));
@@ -2056,9 +2050,8 @@ int GameScene::fn_803CB044(HideWall* wall, const CharaTask* chara, int c, int d)
         atn::ColliSegment segment;
         segment.mStart = from.mPosition;
         segment.mEnd = to.mPosition;
-        float height = chara->mUnk5A4.y + chara->mUnk614.mRadius;
-        segment.mStart.y += height;
-        segment.mEnd.y += height;
+        segment.mStart.y += chara->mUnk5A4.y + chara->mUnk614.mRadius;
+        segment.mEnd.y += chara->mUnk5A4.y + chara->mUnk614.mRadius;
         atn::Vector3 direction = segment.mEnd - segment.mStart;
         direction.fn_800F7FF0();
         atn::Vector3 normal = direction.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
@@ -2128,7 +2121,10 @@ int GameScene::fn_803CB618(HideWall* wall, CharaTask* chara) {
         no = chara->mUnkC3C - 1;
     }
     for (unsigned int i = 0; i < mUnkBC.size(); i++) {
-        if (mUnkBC[i].mUnk08 != 0 && no == mUnkBC[i].mFrom) {
+        if (mUnkBC[i].mUnk08 != 0) {
+            if (no != mUnkBC[i].mFrom) {
+                continue;
+            }
             int to = mUnkBC[i].mTo;
             atn::Vector3 direction = mUnkAC[to].mPosition - chara->mPosition;
             atn::Vector3 side = mUnkAC[to].mPosition - mUnkAC[no].mPosition;
@@ -2224,10 +2220,11 @@ int GameScene::fn_803CB820(const atn::Vector3& position, const atn::Vector3& dir
         atn::ColliSegment segment;
         segment.mStart = from.mPosition;
         segment.mEnd = to.mPosition;
-        float height = chara->mUnk5A4.y + sphere.mRadius;
-        segment.mStart.y += height;
-        segment.mEnd.y += height;
-        atn::Sphere range(sphere.mCenter, sphere.mRadius);
+        segment.mStart.y += chara->mUnk5A4.y + sphere.mRadius;
+        segment.mEnd.y += chara->mUnk5A4.y + sphere.mRadius;
+        atn::Sphere range;
+        range.mCenter = sphere.mCenter;
+        range.mRadius = sphere.mRadius;
         if (from.mKind == 10) {
             range.mRadius += 2.0f;
         }
@@ -2235,7 +2232,6 @@ int GameScene::fn_803CB820(const atn::Vector3& position, const atn::Vector3& dir
             continue;
         }
         atn::Vector3 rotation = atn::fn_80011034(normal);
-        rotation.z = 0.0f;
         switch (from.mKind) {
             case 0:
                 chara->mRotation = rotation;

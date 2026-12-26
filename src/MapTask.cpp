@@ -223,8 +223,8 @@ MapTask::MapTask(atn::Task* parent, int type, int id, int subId)
         }
         atn::Texture& texture =
             static_cast<atn::LayerReflect*>(atn::RenderManager::instance_->mLayers[4])->GetTexture();
-        int oldWidth = GXGetTexObjWidth(&texture.mTexObj);
-        int oldHeight = GXGetTexObjHeight(&texture.mTexObj);
+        int oldWidth = texture.GetWidth();
+        int oldHeight = texture.GetHeight();
         if (oldWidth != width || oldHeight != height) {
             texture.fn_800D5B58(width, height, GX_TF_RGB565, 0, "ReflectionTexture");
             GXInitTexObjLOD(&texture.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
@@ -262,7 +262,7 @@ bool MapTask::Query() {
         folder->AddFloat("BlendSpeed", &mAreaBlendSpeed, 0.0f, 1.0f, 0.01f, 0, 0);
         fn_8049ED90();
         mUnk74 = 1;
-        if (mUnk0F4 == 0) {
+        if (GetUnk0F4() == 0) {
             atn::RenderConfig::instance_->SetClearColor(mClearColor);
         }
         mMapFile.Release();
@@ -387,7 +387,7 @@ void MapTask::LoopExecute() {
             }
         }
     }
-    if (mUnk0F4 == 0) {
+    if (GetUnk0F4() == 0) {
         atn::ModelInstanceEntry::fn_8009FE24();
     }
     if (TownTask::instance_ == 0 && atn::RenderManager::instance_->mScene->mUnk074 == 0) {
@@ -422,7 +422,7 @@ static int GetRenderConfigUnk398(int type, int id, int subId) {
 
 void MapTask::fn_8049ED90() {
     atn::CsvTab csv((const char*)mMapFile.GetBuffer(), mMapFile.GetSize());
-    if (mUnk0F4 == 0) {
+    if (GetUnk0F4() == 0) {
         atn::RenderManager::instance_->fn_800C16B4()->SetUnk074(0);
         atn::RenderManager::instance_->fn_800C16B4()->fn_800C289C(0);
         atn::RenderConfig::instance_->ResetEffects();
@@ -687,8 +687,8 @@ MapPartsBase* MapTask::fn_804A06B4(int type, const char* fileName) {
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
         if (type == part->GetType()) {
             if (type == 0) {
-                std::string name = atn::FileGetNameWithoutExtension(
-                    atn::FileGetLeaf(static_cast<MapPartsModel*>(part)->GetModel().GetName()));
+                const char* modelName = static_cast<MapPartsModel*>(part)->GetModel().GetName();
+                std::string name = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(modelName));
                 if (name == title) {
                     return part;
                 }
@@ -711,8 +711,8 @@ MapPartsBase* MapTask::fn_804A0BCC(int type, unsigned int nameCrc) {
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
         if (type == part->GetType()) {
             if (type == 0) {
-                std::string name = atn::FileGetNameWithoutExtension(
-                    atn::FileGetLeaf(static_cast<MapPartsModel*>(part)->GetModel().GetName()));
+                const char* modelName = static_cast<MapPartsModel*>(part)->GetModel().GetName();
+                std::string name = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(modelName));
                 if (nameCrc == atn::crc32(name.c_str())) {
                     return part;
                 }
@@ -758,7 +758,8 @@ void MapTask::fn_804A0F58(int index, float blend, float speed) {
 }
 
 void MapTask::fn_804A0F80() {
-    if (mCurrentArea == 0) {
+    MapPartsArea* current = mCurrentArea;
+    if (current == 0) {
         return;
     }
     if (mAreaIndex != mUnk10C) {
@@ -766,10 +767,10 @@ void MapTask::fn_804A0F80() {
             mAreaBlend = 1.0f;
             mUnk10C = mAreaIndex;
         } else {
-            for (unsigned int i = 0; i < mCurrentArea->mAreas.size(); i++) {
+            for (unsigned int i = 0; i < current->mAreas.size(); i++) {
                 const MapArea* from = mAreas[mUnk10C]->mAreas[i];
                 const MapArea* to = mAreas[mAreaIndex]->mAreas[i];
-                MapArea* area = mCurrentArea->mAreas[i];
+                MapArea* area = current->mAreas[i];
                 area->mScene.mAmbient = atn::Lerp(from->mScene.mAmbient, to->mScene.mAmbient, mAreaBlend);
                 area->mScene.mUnk01C = atn::Lerp(from->mScene.mUnk01C, to->mScene.mUnk01C, mAreaBlend);
                 area->mScene.GetLight(0)->mDirection =
