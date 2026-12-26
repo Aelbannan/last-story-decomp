@@ -30,7 +30,6 @@ public:
 class ControlGmkCoffinGetUp : public ControlBase {
 public:
     ControlGmkCoffinGetUp(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& rotation);  // 0x801B4394
-    virtual ~ControlGmkCoffinGetUp();  // slot 0, 0x801B51DC
     virtual int VFunc01();  // slot 1, 0x801B44E8
 
 private:
