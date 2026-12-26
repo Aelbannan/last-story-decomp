@@ -1,5 +1,19 @@
 #include "gmk/ArenaFloor.h"
+#include "GimmickManager.h"
+#include "MapPartsBase.h"
+#include "MapPartsGimmickLoc.h"
+#include "MapPartsLocatorSet.h"
+#include "MapPartsModel.h"
+#include "MapTask.h"
 #include "MemoryTag.h"
+#include "atn/Csv.h"
+#include "atn/Matrix3x4.h"
+#include "atn/Model.h"
+#include "atn/ModelInstance.h"
+#include "atn/RenderConfig.h"
+#include "atn/StringUtil.h"
+
+#include <string.h>
 
 namespace gmk {
 
@@ -12,6 +26,77 @@ ArenaFloor* ArenaFloor::SetTask(atn::Task* parent, int id, int no) {
 
 ArenaFloor::~ArenaFloor() {}
 
+bool ArenaFloor::Query() {
+    if (CheckCommonState() == 0) {
+        mState = 5;
+        if (mMapTask != 0) {
+            int count = 0;
+            for (MapPartsBase* part = mMapTask->mParts; part != 0; part = part->GetNext()) {
+                switch (part->GetType()) {
+                case 0:
+                    count++;
+                    break;
+                case 4:
+                    count += ((MapPartsLocatorSet*)part)->GetBuildingNum();
+                    break;
+                case 5:
+                    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
+                         gimmick = gimmick->GetNext()) {
+                        if (gimmick->GetParent() == part) {
+                            count++;
+                        }
+                    }
+                    break;
+                }
+            }
+            mPieces.Create(count);
+            int index = 0;
+            for (MapPartsBase* part = mMapTask->mParts; part != 0; part = part->GetNext()) {
+                switch (part->GetType()) {
+                case 0: {
+                    atn::Model* model = &((MapPartsModel*)part)->GetModel();
+                    Piece& piece = mPieces[index];
+                    piece.mType = part->GetType();
+                    piece.mModel = model;
+                    piece.mPosition = model->fn_80266154().GetTranslation() + mPosition;
+                    index++;
+                    break;
+                }
+                case 4: {
+                    MapPartsLocatorSet* locPart = (MapPartsLocatorSet*)part;
+                    for (int i = 0; i < locPart->GetBuildingNum(); i++) {
+                        atn::ModelInstance* instance = &locPart->GetBuildings()[i]->mInstance;
+                        Piece& piece = mPieces[index];
+                        piece.mType = part->GetType();
+                        piece.mInstance = instance;
+                        piece.mPosition = instance->mMtx.GetTranslation() + mPosition;
+                        index++;
+                    }
+                    break;
+                }
+                case 5: {
+                    MapPartsGimmickLoc* gmkPart = (MapPartsGimmickLoc*)part;
+                    gmkPart->fn_8049994C(mPosition, mRotation);
+                    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
+                         gimmick = gimmick->GetNext()) {
+                        if (gimmick->GetParent() == part) {
+                            Piece& piece = mPieces[index];
+                            piece.mType = part->GetType();
+                            piece.mGimmick = gimmick;
+                            piece.mPosition = gimmick->GetPosition() + mPosition;
+                            index++;
+                        }
+                    }
+                    break;
+                }
+                }
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
 void ArenaFloor::Slot8() {
     ScriptParam param(1);
     if (mUnk58 == 1) {
@@ -20,7 +105,140 @@ void ArenaFloor::Slot8() {
     ScriptTrigger(&param);
 }
 
+void ArenaFloor::LoopExecute() {
+    if (mState == 0) {
+        Slot8();
+    }
+    if (mState == 2) {
+        ScriptParam param(3);
+        ScriptTrigger(&param);
+    }
+    if (mState == 3 || mState == 5) {
+        float step = atn::RenderConfig::instance_->mFrameStep;
+        fn_8041E480(1.0f - mUnk108 / mUnk104);
+        if (mState == 3) {
+            mUnk108 += step;
+            if (mUnk108 >= mUnk104) {
+                mUnk108 = mUnk104;
+                ScriptParam param(4);
+                ScriptTrigger(&param);
+                fn_8041E7E4(1);
+            }
+        } else {
+            mUnk108 -= step;
+            if (mUnk108 < 0.0f) {
+                mUnk108 = 0.0f;
+                ScriptParam param(1);
+                ScriptTrigger(&param);
+            }
+        }
+    }
+}
+
+void ArenaFloor::fn_8041E480(float rate) {
+    for (unsigned int i = 0; i < mPieces.size(); i++) {
+        Piece& piece = mPieces[i];
+        switch (piece.mType) {
+        case 0: {
+            atn::Matrix3x4 mtx = piece.mModel->fn_80266154();
+            mtx.SetTranslation(piece.mPosition + mOffset * rate);
+            piece.mModel->fn_80316E38(mtx);
+            piece.mModel->fn_8000D430(0);
+            break;
+        }
+        case 4: {
+            atn::Matrix3x4 mtx = piece.mInstance->mMtx;
+            mtx.SetTranslation(piece.mPosition + mOffset * rate);
+            piece.mInstance->fn_8009EE30(mtx);
+            break;
+        }
+        case 5:
+            piece.mGimmick->SetPosition(piece.mPosition + mOffset * rate);
+            break;
+        }
+    }
+}
+
+void ArenaFloor::fn_8041E7E4(int start) {
+    if (start != 0) {
+        MapPartsBase* part = mMapTask->mParts;
+        while (part != 0) {
+            if (part->GetType() == 5) {
+                MapPartsGimmickLoc* loc = (MapPartsGimmickLoc*)part;
+                loc->Start();
+            }
+            part = part->GetNext();
+        }
+    } else {
+        MapPartsBase* part = mMapTask->mParts;
+        while (part != 0) {
+            if (part->GetType() == 5) {
+                MapPartsGimmickLoc* loc = (MapPartsGimmickLoc*)part;
+                loc->Stop();
+            }
+            part = part->GetNext();
+        }
+    }
+}
+
 void ArenaFloor::Draw() {}
+
+bool ArenaFloor::Slot5() {
+    if (mMapTask != 0) {
+        if (!mMapTask->IsQueriedTask()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void ArenaFloor::Slot6() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+
+    do {
+        char* token = csv.GetNextCell();
+        if (token[0] != ';') {
+            if (strcmp(token, "MAP") == 0 && GetParent() != 0) {
+                mMapTask = MapTask::SetTask(GetParent(), csv.GetNextCell());
+                if (mMapTask != 0) {
+                    mMapTask->mUnk0F4 = 1;
+                }
+            } else if (strcmp(token, "OFFSET") == 0) {
+                mOffset.x = atn::atof(csv.GetNextCell());
+                mOffset.y = atn::atof(csv.GetNextCell());
+                mOffset.z = atn::atof(csv.GetNextCell());
+                mUnk104 = atn::atof(csv.GetNextCell());
+            }
+        }
+    } while (csv.NextLine());
+}
+
+int ArenaFloor::ScriptTrigger(ScriptParam* param) {
+    if (param == 0) {
+        return 0;
+    }
+    mState = param->mState;
+    switch (mState) {
+    case 1:
+    case 2:
+    case 3:
+        mUnk108 = 0.0f;
+        fn_8041E480(1.0f);
+        fn_8041E7E4(0);
+        break;
+    case 4:
+        mUnk108 = mUnk104;
+        fn_8041E480(0.0f);
+        fn_8041E7E4(1);
+        break;
+    case 5:
+        mUnk108 = mUnk104;
+        fn_8041E480(0.0f);
+        fn_8041E7E4(0);
+        break;
+    }
+    return mState;
+}
 
 void ArenaFloor::Slot26(int state) {
     switch (state) {

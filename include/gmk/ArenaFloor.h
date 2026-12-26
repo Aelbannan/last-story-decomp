@@ -4,35 +4,38 @@
 
 #include "GimmickCommon.h"
 #include "atn/SimpleArray.h"
+#include "atn/Vector3.h"
+
+class MapTask;
 
 namespace atn {
+class Model;
 class ModelInstance;
 }  // namespace atn
 
 namespace gmk {
 
 // sizeof 0x118 (allocation in 0x8041DDE4). Vtable 0x8078DEF0.
-// Floor of the arena; its pieces are model instances that fall down.
+// Floor of the arena; its pieces are models, buildings, and gimmicks that move together.
 class ArenaFloor : public GimmickCommon {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct UnkF4;
-
     // sizeof 0x14. Constructor 0x8041E23C.
     struct Piece {
-        Piece();
+        Piece() : mType(0), mPosition(0.0f, 0.0f, 0.0f) {}
 
-        atn::ModelInstance* mInstance;  // +0x00
-        int mUnk04;                     // +0x04
-        atn::Vector3 mUnk08;            // +0x08
+        int mType;  // +0x00, MapPartsBase::mField48 (0, 4, or 5)
+        union {
+            atn::Model* mModel;
+            atn::ModelInstance* mInstance;
+            GimmickCommon* mGimmick;
+        };                       // +0x04
+        atn::Vector3 mPosition;  // +0x08
     };
 
     ArenaFloor(atn::Task* parent, int id, int no)
         : GimmickCommon(parent, id, no),
-          mUnkF4(0),
-          mUnkF8(0.0f),
-          mUnkFC(0.0f),
-          mUnk100(0.0f),
+          mMapTask(0),
+          mOffset(0.0f, 0.0f, 0.0f),
           mUnk104(0.0f),
           mUnk108(0.0f) {
         mState = 0;
@@ -49,11 +52,12 @@ public:
 
     static ArenaFloor* SetTask(atn::Task* parent, int id, int no);  // 0x8041DDE4
 
+    void fn_8041E480(float rate);  // 0x8041E480
+    void fn_8041E7E4(int start);   // 0x8041E7E4
+
 private:
-    UnkF4* mUnkF4;                    // +0xF4, returned by 0x8049D68C, a part of the map
-    float mUnkF8;                     // +0xF8
-    float mUnkFC;                     // +0xFC
-    float mUnk100;                    // +0x100
+    MapTask* mMapTask;                // +0xF4, returned by 0x8049D68C
+    atn::Vector3 mOffset;             // +0xF8
     float mUnk104;                    // +0x104
     float mUnk108;                    // +0x108
     atn::SimpleArray<Piece> mPieces;  // +0x10C
