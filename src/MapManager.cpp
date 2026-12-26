@@ -38,7 +38,44 @@ void MapManager::RemoveMap(MapTask* map) {
     }
 }
 
-// Not written: 0x804914BC, the callback for atn::RenderManager, and 0x80491528, which calls a function for every area.
+atn::Scene* MapManager::fn_804914BC(atn::Sphere sphere, void* arg) {
+    return static_cast<MapManager*>(arg)->FindScene(sphere);
+}
+
+void MapManager::fn_80491528(const AreaCallback& callback, void* arg) {
+    for (MapTask** it = mMapTasks.begin(); it != mMapTasks.end(); ++it) {
+        MapTask* map = *it;
+        if (mUnk14C == 0 && map->mType == 6) {
+            continue;
+        }
+        if (mUnk14C != 0 && mUnk14C != map->mType) {
+            continue;
+        }
+        if (map->mUnk0F8 != 0) {
+            continue;
+        }
+        if (lbl_8087F610 != 0 && map->mType == 0) {
+            continue;
+        }
+        MapPartsArea* area = map->GetCurrentArea();
+        if (area == 0) {
+            continue;
+        }
+        for (std::vector<MapArea*>::iterator areaIt = area->mAreas.begin(); areaIt != area->mAreas.end(); areaIt++) {
+            callback(*areaIt, arg);
+        }
+    }
+
+    for (unsigned int i = 0; i < mAreas.size(); ++i) {
+        MapPartsArea* area = mAreas[i];
+        if (area == 0) {
+            continue;
+        }
+        for (std::vector<MapArea*>::iterator areaIt = area->mAreas.begin(); areaIt != area->mAreas.end(); areaIt++) {
+            callback(*areaIt, arg);
+        }
+    }
+}
 
 MapArea* MapManager::FindArea(atn::Sphere sphere) {
     if (mUnk14C != 0) {
@@ -86,9 +123,10 @@ MapArea* MapManager::FindArea(atn::Sphere sphere) {
         }
     }
 
-    for (unsigned int i = 0; i < mAreas.size(); i++) {
-        if (mAreas[i] != 0) {
-            MapArea* found = mAreas[i]->fn_804962B0(sphere);
+    for (unsigned int i = 0; i < mAreas.size(); ++i) {
+        MapPartsArea* area = mAreas[i];
+        if (area != 0) {
+            MapArea* found = area->fn_804962B0(sphere);
             if (found != 0) {
                 return found;
             }
@@ -96,11 +134,11 @@ MapArea* MapManager::FindArea(atn::Sphere sphere) {
     }
 
     float squareRadius = sphere.mRadius * sphere.mRadius;
-    for (unsigned int i = 0; i < mAreas.size(); i++) {
+    for (unsigned int i = 0; i < mAreas.size(); ++i) {
         MapPartsArea* area = mAreas[i];
         if (area != 0) {
-            for (std::vector<MapArea*>::iterator it = area->mAreas.begin(); it != area->mAreas.end(); ++it) {
-                for (unsigned int j = 0; j < (*it)->mBoxes.size(); j++) {
+            for (std::vector<MapArea*>::iterator it = area->mAreas.begin(); it != area->mAreas.end(); it++) {
+                for (unsigned int j = 0; j < (*it)->mBoxes.size(); ++j) {
                     const atn::AABB& box = (*it)->mBoxes[j];
                     float min = (box.mMin - sphere.mCenter).GetSquareLength();
                     float max = (box.mMax - sphere.mCenter).GetSquareLength();

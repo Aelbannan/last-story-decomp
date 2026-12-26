@@ -319,6 +319,12 @@ _RECORD_VOID_POINTERS = {
     "include/Event/ActionMisc.h": re.compile(_ACTION_AREA_CALLBACK % ("", ";")),
     "src/Event/ActionCamera.cpp": re.compile(_ACTION_AREA_CALLBACK % (r"(?:ActionCameraEffect|ActionColorMatrix)::", r" \{")),
     "src/Event/ActionMisc.cpp": re.compile(_ACTION_AREA_CALLBACK % (r"(?:ActionColorMatrix|ActionMapReflect)::", r" \{")),
+    # Callback for atn::RenderManager, whose type information gives its exact type (0x807901D8, string 0x80756690):
+    # atn::Scene *(*)(atn::Sphere, void *). fn_80491528 hands its last argument on to the callbacks of _AREA_CALLBACK_LINES.
+    "src/MapManager.cpp": re.compile(
+        r"^(?:atn::Scene\* MapManager::fn_804914BC\(atn::Sphere sphere, void\* arg\)"
+        r"|void MapManager::fn_80491528\(const AreaCallback& callback, void\* arg\)) \{"
+    ),
     # Callback of ChunkFile. The type information of LoadModel gives its exact type (0x80755D80):
     # void (*)(void *, const atn::ChunkHeader *, void *). fn_804714B0 hands its last argument on as the first void*.
     "include/atn/ChunkFile.h": re.compile(

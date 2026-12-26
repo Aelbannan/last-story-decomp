@@ -28,6 +28,14 @@ public:
 
     // Scene of the area that the sphere touches, for atn::RenderManager.
     static atn::Scene* fn_804914BC(atn::Sphere sphere, void*);  // 0x804914BC
+    // Inlined in fn_804914BC (second atn::Sphere copy on the stack); the name is descriptive.
+    atn::Scene* FindScene(atn::Sphere sphere) {
+        MapArea* area = FindArea(sphere);
+        if (area != 0) {
+            return &area->mScene;
+        }
+        return 0;
+    }
 
     // Calls a function for every area; its second argument is the second one here.
     typedef boost::function<void(MapArea*, void*)> AreaCallback;
