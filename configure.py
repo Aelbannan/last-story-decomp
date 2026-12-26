@@ -549,7 +549,7 @@ config.libs.append({
         Object(NonMatching, "NewCampPartsItem.cpp"),
         Object(NonMatching, "NewCampPartsOption.cpp"),
         Object(NonMatching, "SkillEffectManager.cpp"),
-        Object(NonMatching, "LastCocoonChrysalis.cpp"),
+        Object(Matching, "LastCocoonChrysalis.cpp"),
         Object(NonMatching, "LastCocoonEgg.cpp"),
         Object(NonMatching, "LastCocoonImago.cpp"),
         Object(NonMatching, "LastCocoonQuadruped.cpp"),

@@ -6,6 +6,7 @@
 #include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
 
+class CopyRobotTask;
 class PlayerTask;
 
 namespace gs {
@@ -32,7 +33,7 @@ private:
     int mUnk14C0;                   // +0x14C0: 0
     int mUnk14C4;                   // +0x14C4: 0
     int mUnk14C8;                   // +0x14C8: 6, number of the character in mUnk14CC (set by Query)
-    EnemyTask* mUnk14CC;            // +0x14CC: found by EnemyManager in Query
+    CopyRobotTask* mUnk14CC;        // +0x14CC: found by EnemyManager in Query
     int mUnk14D0;                   // +0x14D0: 2, number of the character in mUnk14D4 (set by Query)
     PlayerTask* mUnk14D4;           // +0x14D4: found by PlayerManager in Query
     int mUnk14D8;                   // +0x14D8: 5, number of the character in mUnk14DC (set by Query)
