@@ -54,6 +54,11 @@ inline Matrix3x4 ScaleMatrix(const Vector3& scale) {
     return result;
 }
 
+// Inlined in 0x80203328. The name is descriptive.
+inline Matrix3x4 ScaleMatrix(float x, float y, float z) {
+    return ScaleMatrix(Vector3(x, y, z));
+}
+
 inline Matrix3x4 RotMatrix(char axis, float angle) {
     Matrix3x4 result;
     PSMTXRotRad(result.m, axis, angle);

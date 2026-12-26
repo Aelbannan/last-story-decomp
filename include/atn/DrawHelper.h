@@ -197,7 +197,7 @@ public:
     Texture mUnk70;              // +0x70: "common/sys_fade.texture"
     int mUnkA0;                  // +0xA0: layer of the commands, set by atn::D2A_Task::Draw. 6, 8 and 13 are 3D
     Matrix3x4 mMatrix;           // +0xA4: applied to the corners of the 2D shapes
-    unsigned char mUnkD4[0x30];  // +0xD4: unknown
+    Matrix3x4 mUnkD4;            // +0xD4: view matrix, saved and set by D3AnimeInstance (0x80203328)
     wchar_t mTextBuffer[512];    // +0x104: converted text of DrawFont
 };
 

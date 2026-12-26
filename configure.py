@@ -703,7 +703,7 @@ config.libs.append({
         Object(NonMatching, "atn/DrawHelper.cpp"),
         Object(NonMatching, "atn/GraphicsDevice.cpp"),
         Object(NonMatching, "atn/D3Anime.cpp"),
-        Object(NonMatching, "atn/D3AnimeInstance.cpp"),
+        Object(Matching, "atn/D3AnimeInstance.cpp"),
         Object(NonMatching, "atn/FadeCapture.cpp"),
         Object(NonMatching, "atn/FadeColor.cpp"),
         Object(Matching, "atn/Bgm.cpp"),
