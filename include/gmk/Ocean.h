@@ -13,6 +13,12 @@ public:
     struct Wave {
         Wave() : mAmplitude(0.0f), mPeriod(1.0f), mPhase(0.0f) {}
 
+        // Inlined in 0x804186D8, the name is descriptive.
+        float Calc(float time) const {
+            float angle = atn::NormalizeAngle(mPeriod * time + mPhase);
+            return mAmplitude * atn::math::fn_803D6E7C(angle);
+        }
+
         float mAmplitude;  // +0x00, debug label "Amplitude", 0
         float mPeriod;     // +0x04, debug label "Period", 1
         float mPhase;      // +0x08, debug label "Phase", 0
@@ -37,12 +43,13 @@ public:
     static Ocean* SetTask(atn::Task* parent, int id, int no);  // 0x80418198
 
     static Ocean* GetInstance();                             // 0x80418318, name descriptive
+    void fn_804186D8();                                      // 0x804186D8
     atn::Vector3 fn_804188A0(atn::Vector3 position) const;   // 0x804188A0: the point on the waves
     static Ocean* sInstance;  // 0x8087F4B8, set by Query and cleared by the destructor; the name is inferred
 
 private:
     atn::Model mModel;         // +0xF4
-    Wave mWaves[4];            // +0x4C4
+    Wave mWaves[2][2];         // +0x4C4
     unsigned char mUnk4F4[8];  // +0x4F4, unknown
     float mUnk4FC;             // +0x4FC
 };
