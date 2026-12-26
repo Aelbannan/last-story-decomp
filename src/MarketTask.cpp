@@ -2,13 +2,44 @@
 
 #include <stdlib.h>
 
+#include "Config.h"
+#include "GameScene.h"
 #include "GameTask.h"
+#include "MemoryTag.h"
+#include "TownTask.h"
+#include "atn/SE.h"
+#include "db/Item.h"
+#include "db/MarketPrice.h"
 
-extern "C" {
-extern unsigned int lbl_8087F578;
+MarketTask* MarketTask::fn_804A1DDC(atn::Task* parent) {
+    if (lbl_8087F578 == 0) {
+        lbl_8087F578 = new (MEMORY_TAG_3, "", "", 0) MarketTask(parent);
+    }
+    return lbl_8087F578;
+}
 
-int fn_802179B4();
-void fn_804A233C(MarketTask* task);
+MarketTask::MarketTask(atn::Task* parent)
+    : atn::Task(parent),
+      mField48(0),
+      mField4C(5400),
+      mField50(1.0f),
+      mField54(17001),
+      mSoundTimer(0) {
+    int flag04 = 251;
+    int flag08 = 350;
+    int flag0C = 470;
+    for (int i = 0; i < db::GetItemNum(); i++) {
+        if (mEntries.full()) {
+            break;
+        }
+        const db::Item* item = db::GetItemByIndex(i);
+        if (item->mUnkBC == 9 && item->mUnkC8 > 0) {
+            mEntries.push_back(MarketEntry(item->mId, flag04, flag08, flag0C));
+            flag04++;
+            flag08++;
+            flag0C++;
+        }
+    }
 }
 
 MarketTask::~MarketTask() {
@@ -18,8 +49,8 @@ MarketTask::~MarketTask() {
 
 bool MarketTask::Query() {
     if (GameTask::instance_ != 0) {
-        MarketEntry* entry = mEntries;
-        for (unsigned int i = 0; i < mCount58; entry++, i++) {
+        MarketEntry* entry = mEntries.begin();
+        for (unsigned int i = 0; i < mEntries.size(); entry++, i++) {
             int count = fn_802179B4();
             int value = rand() % count * 58 + rand() % 58;
             GameTask::instance_->SetGlobalFlag(entry->mField04, value, 1);
@@ -43,11 +74,73 @@ void MarketTask::LoopExecute() {
     if (GameTask::instance_->GetGlobalFlag(250) != 1) {
         if (GameTask::instance_->mUnk5744 != 0) {
             if (GameTask::instance_->mUnk5744 % mField4C == 0) {
-                fn_804A233C(this);
+                fn_804A233C();
             }
         }
     }
 }
 
 void MarketTask::Draw() {
+}
+
+void MarketTask::fn_804A233C() {
+    if (GameTask::instance_ != 0) {
+        MarketEntry* entry = mEntries.begin();
+        for (unsigned int i = 0; i < mEntries.size(); entry++, i++) {
+            int value = GameTask::instance_->GetGlobalFlag(entry->mField04) + 1;
+            if (value % 58 == 0) {
+                int count = fn_802179B4();
+                value = (rand() % count) * 58;
+            }
+            GameTask::instance_->SetGlobalFlag(entry->mField04, value, 0);
+        }
+    }
+
+    GameTask* game = GameTask::instance_;
+    if (game != 0 && game->IsQueriedTask()) {
+        if (game->mUnk10D8 == 0 || !game->mUnk10D8->IsQueriedTask()) {
+            return;
+        }
+        if (game->mUnk54E4 != 0 || Config::instance_->mUnk48C.fn_80124B60()) {
+            return;
+        }
+        if (TownTask::instance_ != 0) {
+            mSound.Stop(15, 0);
+            mSound = atn::SE::Play("SE_VRTWN_017", 1.0f, 0, -1);
+            mSound.FadeIn(60);
+            mSoundTimer = 240;
+        }
+    }
+}
+
+int MarketTask::fn_804A24C4(int id) const {
+    if (FindEntry(id) != 0) {
+        return 1;
+    }
+    return 0;
+}
+
+int MarketTask::fn_804A251C(int id) const {
+    const db::Item* item = id > 0 ? db::GetItem(id) : 0;
+    if (item != 0 && GameTask::instance_ != 0) {
+        const MarketEntry* entry = FindEntry(id);
+        if (entry != 0) {
+            int flag = GameTask::instance_->GetGlobalFlag(entry->mField04);
+            float rate = fn_802179BC(flag / 58, flag % 58);
+            if (rate > 100.0f) {
+                rate = (rate - 100.0f) * mField50 + 100.0f;
+            }
+            int sceneNo = GameTask::instance_->mSceneNo;
+            if (300000 <= sceneNo && sceneNo < 400000) {
+                rate *= 3.0f;
+            } else if (400000 <= sceneNo) {
+                rate *= 4.0f;
+            }
+
+            int price = (int)(item->mUnkC8 * rate / 100.0f);
+            return (price / 10) * 10;
+        }
+        return item->mUnkC8;
+    }
+    return 0;
 }

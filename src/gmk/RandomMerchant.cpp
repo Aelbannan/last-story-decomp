@@ -3,6 +3,7 @@
 #include "GameTask.h"
 #include "GameUI.h"
 #include "Inventory.h"
+#include "MarketTask.h"
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
@@ -20,13 +21,8 @@
 #include <string.h>
 #include <wchar.h>
 
-class MarketTask;
-
 extern "C" {
-int fn_804A24C4(const MarketTask* market, int id);
-int fn_804A251C(const MarketTask* market, int id);
 wchar_t* fn_8068B2A0(int value, wchar_t* text, int radix);
-extern MarketTask* lbl_8087F578;
 }
 
 namespace gmk {
@@ -147,8 +143,8 @@ void RandomMerchant::LoopExecute() {
                     mUnk2EB8 = itemId;
                     mUnk2EBC = num;
                     mUnk2EC0 = price;
-                    if (lbl_8087F578 != 0 && fn_804A24C4(lbl_8087F578, itemId)) {
-                        mUnk2EC0 = 0.2f * (mUnk2EBC * fn_804A251C(lbl_8087F578, mUnk2EB8));
+                    if (lbl_8087F578 != 0 && lbl_8087F578->fn_804A24C4(itemId)) {
+                        mUnk2EC0 = 0.2f * (mUnk2EBC * lbl_8087F578->fn_804A251C(mUnk2EB8));
                     } else {
                         const db::Item* item = db::GetItem(itemId);
                         if (item != 0) {

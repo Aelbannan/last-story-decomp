@@ -11,6 +11,7 @@
 #include "GameTextList.h"
 #include "GameUI.h"
 #include "Inventory.h"
+#include "MarketTask.h"
 #include "MenuCommonTask.h"
 #include "atn/Csv.h"
 #include "atn/D2A_Task.h"
@@ -22,8 +23,6 @@
 #include "db/EquipParam.h"
 #include "db/Item.h"
 
-class MarketTask;
-
 extern "C" {
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b, int c);
 
@@ -34,19 +33,10 @@ int fn_8021C6A4(wchar_t* text, const db::wp::SP* skill);  // text of a skill, 0 
 
 // Picture of the owner. The names are unknown.
 
-// The market
-int fn_804A24C4(const MarketTask* market, int id);  // is the item in the market
-int fn_804A251C(const MarketTask* market, int id);  // its price
-void fn_804A26DC(MarketTask* market);
-int fn_804A2724(const MarketTask* market, int id);  // what the player has paid on average
-void fn_804A2800(MarketTask* market, int id, int num);
-
 // Hide a layout and set it back to the first frame. Whether they are static members is unknown.
 void fn_80580D84(atn::D2A_Task* task);
 void fn_80580DB4(MenuCommonTask::Layout* layout);
 }
-
-extern MarketTask* lbl_8087F578;
 
 enum {
     MENU_TEXT_WEAPON = 235,  // names of the kinds of weapons
@@ -509,13 +499,13 @@ void ShopBase::fn_80580DE4() {
 void ShopBase::fn_8058100C(int id) {
     char text[32];
 
-    if (!fn_804A24C4(lbl_8087F578, id)) {
+    if (!lbl_8087F578->fn_804A24C4(id)) {
         return;
     }
     mUnk90->MeltTask();
     int num = Inventory::instance_->GetItemNum(id);
-    int average = fn_804A2724(lbl_8087F578, id);
-    int price = fn_804A251C(lbl_8087F578, id);
+    int average = lbl_8087F578->fn_804A2724(id);
+    int price = lbl_8087F578->fn_804A251C(id);
     if (mUnk4C == 4) {
         price = 1.2f * price;
     }
@@ -717,7 +707,7 @@ static int GetBuyPrice(const db::Item* item, int num, float rate) {
         return 0;
     }
     if (item->mUnkBC == ITEM_TYPE_MARKET && lbl_8087F578 != 0) {
-        return rate * (num * fn_804A251C(lbl_8087F578, item->mId));
+        return rate * (num * lbl_8087F578->fn_804A251C(item->mId));
     }
     return rate * (item->mUnkC8 * num);
 }
@@ -727,7 +717,7 @@ void ShopBase::VFunc12(const char* text, unsigned int size) {
     UnkFC entry;
 
     if (lbl_8087F578 != 0) {
-        fn_804A26DC(lbl_8087F578);
+        lbl_8087F578->fn_804A26DC();
     }
     mUnkF8.clear();
     int gameChapter = 0;
@@ -1009,8 +999,8 @@ void ShopBase::fn_805849EC(UnkFC* item, int num) {
         mUnk25B30.push_back(entry);
     }
     Inventory::instance_->fn_8044D6AC(price);
-    if (fn_804A24C4(lbl_8087F578, item->mUnk00)) {
-        fn_804A2800(lbl_8087F578, item->mUnk00, num);
+    if (lbl_8087F578->fn_804A24C4(item->mUnk00)) {
+        lbl_8087F578->fn_804A2800(item->mUnk00, num);
     }
 }
 
@@ -1030,7 +1020,7 @@ int ShopBase::fn_80584DDC(const db::Item* item, int isOwned, float rate, float i
     }
     if (item->mUnkBC == ITEM_TYPE_MARKET) {
         if (lbl_8087F578 != 0) {
-            return marketRate * (rate * fn_804A251C(lbl_8087F578, item->mId));
+            return marketRate * (rate * lbl_8087F578->fn_804A251C(item->mId));
         }
         return marketRate * (item->mUnkC8 * rate);
     }

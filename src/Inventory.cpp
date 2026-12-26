@@ -47,11 +47,8 @@ extern const SkillOption lbl_807C6B90;  // default options
 const char* fn_8020BD3C(int no);
 const char* fn_8020BD78(int no);
 const char* fn_8020BDAC(int no);
-int fn_804A24C4(const MarketTask* market, int id);  // is the item in the market
-void fn_804A28F8(MarketTask* market, int id);
 void CalcBaseParam(CharaStatus* status);
 void ResetHpMp(CharaStatus* status);
-extern MarketTask* lbl_8087F578;
 }
 
 // Item ids with their own rules. The names are descriptive.
@@ -383,8 +380,8 @@ int Inventory::fn_8044441C(int id, int num) {
         item.mNum = result - num;
         result = num;
     }
-    if (lbl_8087F578 != 0 && fn_804A24C4(lbl_8087F578, id) && item.mNum <= 0) {
-        fn_804A28F8(lbl_8087F578, id);
+    if (lbl_8087F578 != 0 && lbl_8087F578->fn_804A24C4(id) && item.mNum <= 0) {
+        lbl_8087F578->fn_804A28F8(id);
     }
     return result;
 }
