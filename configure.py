@@ -838,6 +838,7 @@ config.libs.append({
         Object(NonMatching, "chr/ControlStagger.cpp"),
         Object(Matching, "chr/ControlTurnQuadruped.cpp"),
         Object(Matching, "chr/ControlUseSkill.cpp"),
+        Object(NonMatching, "chr/ControlSitting.cpp"),
         Object(NonMatching, "chr/ControlWall.cpp"),
         Object(NonMatching, "gmk/ItemSlot.cpp"),
         Object(NonMatching, "gmk/ShakeCamera.cpp"),
