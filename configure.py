@@ -878,7 +878,7 @@ config.libs.append({
         Object(NonMatching, "gmk/Fireworks.cpp"),
         Object(NonMatching, "gmk/FlamingArrow.cpp"),
         Object(NonMatching, "gmk/FloatingBox.cpp"),
-        Object(NonMatching, "gmk/FlyObjManager.cpp"),
+        Object(Matching, "gmk/FlyObjManager.cpp"),
         Object(Matching, "gmk/FragileObject.cpp"),
         Object(NonMatching, "gmk/HealPoint.cpp"),
         Object(NonMatching, "gmk/Leaf.cpp"),
