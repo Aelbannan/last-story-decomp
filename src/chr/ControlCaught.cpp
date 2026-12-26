@@ -1,10 +1,85 @@
 #include "chr/ControlCaught.h"
 
+#include <boost/bind.hpp>
+
+#include "Config.h"
+#include "GameUI.h"
+#include "MemoryTag.h"
+#include "chr/ControlDamage.h"
 #include "chr/ControlExtern.h"
+#include "revolution/mtx.h"
 
 namespace chr {
 
+ControlCaught::ControlCaught(CharaTask* owner, const atn::Matrix3x4* node, int a, int motionNo, int b)
+    : ControlBase(owner), mUnk0C(a), mUnk10(motionNo), mUnk14(b), mUnk18(true), mUnk19(true), mUnk1A(true) {
+    if (mUnk10 < 0) {
+        mUnk10 = 0x20C;
+    }
+    if (mUnk14 < 0) {
+        mUnk14 = 0x68;
+    }
+    mOwner->mActionMode = 0;
+    mOwner->mUnk560 = 0x11;
+    mOwner->fn_8016DA4C();
+    mOwner->fn_80164DCC(1);
+    if (mOwner->GetUnk12A4_80()) {
+        mOwner->mUnk12A4_80 = 0;
+    }
+    if (mOwner->HasUnk1208()) {
+        mOwner->fn_801750FC();
+    }
+    if (mOwner->IsUnkM()) {
+        mOwner->fn_80154344();
+    }
+    if (mOwner->mUnk12A7_40) {
+        mOwner->fn_80155DAC(0);
+    }
+    atn::Model& model = mOwner->mModel;
+    model.mUnk34C = 1;
+    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.SetMotion(0, mUnk10, 0.0f, 1, 0, 0.1f, 1);
+    model.SetMotionSpeed(0, 1.0f);
+    mUnk08 = node;
+    mOwner->mUnkF1C = node;
+}
+
+int ControlCaught::VFunc01() {
+    if (mOwner->mType == 0) {
+        if (mUnk1A) {
+            GameUI::instance_->mUnk728 = 1;
+        }
+        if (mUnk0C > 0 && mUnk18 && Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
+            mUnk0C--;
+        }
+    }
+    if ((mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
+        return 1;
+    }
+    if (mUnk0C <= 0 && mUnk19) {
+        return 1;
+    }
+    return 0;
+}
+
 void ControlCaught::VFunc05() {}
+
+boost::function<void()> ControlCaught::VFunc02() const {
+    if (mUnk0C <= 0) {
+        return boost::bind(&CharaTask::SetProgramControl, mOwner,
+                           new (MEMORY_TAG_0, "", "", 0) ControlRelease(mOwner, mUnk14));
+    }
+    if (mOwner != 0 && (mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
+        mOwner->SetDead();
+        atn::Vector3 direction(0.0f, 0.0f, -0.01f);
+        atn::Matrix3x4 matrix;
+        PSMTXRotRad(matrix.m, 'y', mOwner->mRotation.y);
+        PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+        return boost::bind(&CharaTask::SetProgramControl, mOwner,
+                           new (MEMORY_TAG_0, "", "", 0) ControlKnockdown(mOwner, direction, -1, 0));
+    }
+    return ControlBase::VFunc02();
+}
 
 ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(owner), mUnk08(0) {
     mUnk08 = (mOwner->mStatus.mUnk0C >> 5) & 1;
@@ -49,10 +124,5 @@ int ControlRelease::VFunc01() {
     mOwner->fn_8013CB68(0.0f, mOwner->mRotation, 1.0f, 0);
     return result;
 }
-
-// The original destructors are implicit and come out with the vtable. These classes have no vtable
-// here until VFunc01 is decompiled, so their destructors are written out.
-
-ControlCaught::~ControlCaught() {}
 
 }  // namespace chr
