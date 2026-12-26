@@ -1,7 +1,21 @@
 #include "gmk/AutomaticDoor.h"
 #include "Config.h"
+#include "GameTask.h"
+#include "GameUI.h"
 #include "MemoryTag.h"
+#include "atn/Camera.h"
+#include "atn/Csv.h"
 #include "atn/EffectManager.h"
+#include "atn/Frustum.h"
+#include "atn/MatrixUtil.h"
+#include "atn/RenderManager.h"
+#include "atn/Scene.h"
+#include "atn/StringUtil.h"
+#include "db/MapTable.h"
+#include <float.h>
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
 
 namespace gmk {
 
@@ -39,11 +53,485 @@ AutomaticDoor::~AutomaticDoor() {
     }
 }
 
+bool AutomaticDoor::Query() {
+    if (CheckCommonState() == 0) {
+        fn_803EDB18(&mModel);
+        if (mUnk6A0.IsValid()) {
+            mModel.fn_801368A8();
+        }
+        if (mUnk6D4.size() != 0 && mModel.mUnk0B0 < 0) {
+            mModel.fn_80095D44(mModel.GetNodeNoByName(mUnk6D4.c_str(), 0), -1);
+        }
+        return true;
+    }
+    return false;
+}
+
+void AutomaticDoor::Slot8() {
+    Slot9();
+    if (GetCurrentModel() != 0) {
+        Update(*GetCurrentModel(), 1);
+    }
+    mColli.SetMatrix(mModel.fn_80266154());
+    mUnk54C.SetMatrix(mModel.fn_80266154());
+    mColli.SetFlag(1, mUnk5DC);
+    mUnk54C.ClearFlags(1);
+    if (mUnk58 == 0) {
+        mState = 1;
+        ScriptParam param(1);
+        ScriptTrigger(&param);
+    } else if (mUnk58 == 1) {
+        mState = 3;
+        ScriptParam param(3);
+        ScriptTrigger(&param);
+    } else if (mUnk58 == 2) {
+        mState = 4;
+        ScriptParam param(4);
+        ScriptTrigger(&param);
+    }
+}
+
+void AutomaticDoor::LoopExecute() {
+    if (mState == 0) {
+        Slot8();
+    } else if (mState == 2) {
+        if (mUnk610[0].mUnk00[1] >= 0) {
+            ScriptParam param(3);
+            mState = 1;
+            ScriptTrigger(&param);
+        } else if (mUnk610[2].mUnk00[1] >= 0) {
+            ScriptParam param(3);
+            mState = 4;
+            ScriptTrigger(&param);
+        }
+    } else if (mState == 3) {
+        if (mModel.TestAttribute(atn::ModelBase::ATTRIBUTE_4) &&
+            mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+            mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_4);
+        }
+    }
+    if (GetCurrentModel() != 0) {
+        Update(*GetCurrentModel(), 1);
+    }
+    mColli.SetMatrix(mModel.fn_80266154());
+    mUnk54C.SetMatrix(mModel.fn_80266154());
+    if (mUnk5E4 != 0 && GetCurrentModel() != 0) {
+        fn_803ED5D0(GetCurrentModel());
+    }
+    fn_803F53E0();
+    if (mUnk60C != 0) {
+        if (mState == 1) {
+            mColli.SetFlags(1);
+            mUnk54C.ClearFlags(1);
+            mUnk5E8 = 0;
+        } else {
+            mColli.ClearFlags(1);
+            mUnk54C.SetFlags(1);
+            mUnk5E8 = 1;
+        }
+    } else if (mState == 1) {
+        if (mModel.GetMotionSpeed(0) > 0.0f) {
+            if (mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) - mUnk5D4) {
+                mColli.ClearFlags(1);
+            } else {
+                mColli.SetFlag(1, mUnk5DC);
+                mUnk5E8 = 0;
+            }
+            if (mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) - mUnk5D8) {
+                mUnk54C.SetFlag(1, mUnk5E0);
+            } else {
+                mUnk54C.ClearFlags(1);
+            }
+        } else {
+            if (mModel.GetMotionFrame(0) < mUnk5D4) {
+                mColli.SetFlag(1, mUnk5DC);
+                mUnk5E8 = 0;
+            } else {
+                mColli.ClearFlags(1);
+            }
+            if (mModel.GetMotionFrame(0) < mUnk5D8) {
+                mUnk54C.ClearFlags(1);
+            } else {
+                mUnk54C.SetFlag(1, mUnk5E0);
+            }
+        }
+    } else if (mState == 3) {
+        if (mModel.GetMotionFrame(0) < mUnk5D4) {
+            mColli.SetFlag(1, mUnk5DC);
+        } else {
+            mColli.ClearFlags(1);
+            mUnk5E8 = 1;
+        }
+        if (mModel.GetMotionFrame(0) < mUnk5D8) {
+            mUnk54C.ClearFlags(1);
+        } else {
+            mUnk54C.SetFlag(1, mUnk5E0);
+        }
+    }
+    if (mUnk5F0 != 0 && mUnk5F4 != -1) {
+        atn::Scene* scene = atn::RenderManager::GetInstance()->fn_800C122C(mModel.fn_80094F98());
+        if (scene != 0) {
+            static int sUnk8087DF50 = 1;
+            if (sUnk8087DF50 != 0) {
+                atn::Plane2 plane;
+                plane.mNormal = mUnk5F8;
+                plane.mDistance = mUnk604;
+                const atn::Matrix3x4* nodeMtx = mModel.GetNodeMatrix(mUnk5F4);
+                atn::Matrix3x4 invTrans = atn::GetInverse(*nodeMtx);
+                invTrans.fn_80551E98();
+                if (!(atn::fn_80011220(plane.mNormal.GetSquareLength()) < FLT_EPSILON)) {
+                    plane.mNormal.fn_800F7FF0();
+                }
+                plane.mNormal.fn_80011410(invTrans);
+                if (!(atn::fn_80011220(plane.mNormal.GetSquareLength()) < FLT_EPSILON)) {
+                    plane.mNormal.fn_800F7FF0();
+                }
+                atn::Vector3 trans = nodeMtx->GetTranslation();
+                plane.mDistance = -plane.mNormal.fn_801A03E8(trans);
+                scene->mReflect = 1;
+                scene->fn_800C2C20(plane);
+            }
+        }
+    }
+}
+
+void AutomaticDoor::fn_803F53E0() {
+    if (mUnk6D0 == 0 || GameTask::instance_ == 0 || GameUI::instance_ == 0) {
+        return;
+    }
+    atn::Camera camera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_1);
+    GameCamera& gameCam = GameTask::instance_->mCamera;
+    if (GameUI::instance_->mUnk10FC != 0 &&
+        (gameCam.GetMode() == GameCamera::MODE_CROUCH || gameCam.GetMode() == GameCamera::MODE_SHOOT)) {
+        float left = -1.0f;
+        float right = 1.0f;
+        float bottom = -1.0f;
+        float top = 1.0f;
+        atn::Vector3 camDir = atn::RenderManager::instance_->GetCamera().GetDirection();
+        atn::Vector3 pos = mPosition;
+        atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+        dir.fn_80011410(atn::RotMatrixY(mRotation.y));
+        pos += dir * 11.5f;
+        float dot = -dir.fn_801A03E8(camDir);
+        if (dot < 0.2f) {
+            mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
+            return;
+        }
+        atn::Vector3 camPos = atn::RenderManager::instance_->GetCamera().GetPosition();
+        atn::Vector3 hitPos =
+            camPos - camDir * ((dir.x * (pos.x - camPos.x) + dir.y * (pos.y - camPos.y) + dir.z * (pos.z - camPos.z)) / dot);
+        atn::Vector3 p0 = hitPos;
+        p0 = atn::RenderManager::instance_->GetScreenPosition(p0);
+        atn::Vector3 p1 = hitPos + atn::Vector3(0.0f, 1.0f, 0.0f);
+        p1 = atn::RenderManager::instance_->GetScreenPosition(p1);
+        if (p0.z < 0.0f || 1.0f < p0.z || p1.z < 0.0f || 1.0f < p1.z) {
+            mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
+            return;
+        }
+        float diff = atn::fn_80011220(p1.y - p0.y);
+        float scale = 0.00001f;
+        if (diff > 0.0f) {
+            scale = GameUI::instance_->mUnk1100 / diff;
+        }
+        left *= scale;
+        right *= scale;
+        bottom *= scale;
+        top *= scale;
+        camera.SetUpVector(gameCam.mUnk1F4.GetUpVector());
+        camera.SetPosition(gameCam.mUnk1F4.GetPosition());
+        camera.SetTarget(gameCam.mUnk1F4.GetTarget());
+        camera.SetTop(top);
+        camera.SetBottom(bottom);
+        camera.SetLeft(left);
+        camera.SetRight(right);
+        camera.CalcMatrix();
+        atn::ModelBase::Unk208 proj;
+        proj.mCamera = camera;
+        proj.mUnk04 = &mUnk6A0;
+        proj.mUnk00 = 3;
+        mModel.fn_80095F10(proj);
+    } else {
+        mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
+    }
+}
+
 void AutomaticDoor::Draw() {
     if (Config::instance_->mUnk018 != 0) {
         if (GetCurrentModel() != 0) {
             fn_803ED774(GetCurrentModel());
         }
+    }
+}
+
+bool AutomaticDoor::Slot5() {
+    if (mModel.IsLoading() != 0) {
+        return true;
+    }
+    if (mColli.IsLoading() != 0 || mUnk54C.IsLoading() != 0) {
+        return true;
+    }
+    if (mUnk6A0.IsLoading() != 0) {
+        return true;
+    }
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            if (mUnk610[i].mUnk0C[j].IsLoading() != 0) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void AutomaticDoor::Slot6() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    do {
+        char* cell = csv.GetNextCell();
+        if (cell[0] == ';') {
+            continue;
+        }
+        if (strcmp(cell, "MODEL") == 0) {
+            mModel.LoadRequest(csv.GetNextCell(), 0);
+            fn_803EC7A0(&mModel, &csv);
+        } else if (strcmp(cell, "MOTION") == 0) {
+            char name[256];
+            strcpy(name, csv.GetNextCell());
+            int motionId = db::GetMotionIdFromMotionName(csv.GetNextCell());
+            mModel.LoadMotion(motionId, name);
+        } else if (strcmp(cell, "COLLISION_BEFORE") == 0) {
+            mUnk5D4 = atn::atof(csv.GetNextCell());
+            mColli.LoadRequest(csv.GetNextCell());
+            mUnk5DC = 1;
+        } else if (strcmp(cell, "COLLISION_AFTER") == 0) {
+            mUnk5D8 = atn::atof(csv.GetNextCell());
+            mUnk54C.LoadRequest(csv.GetNextCell());
+            mUnk5E0 = 1;
+        } else if (strncmp(cell, "PARAM_CLOSE", strlen("PARAM_CLOSE")) == 0) {
+            cell += strlen("PARAM_CLOSE");
+            if (strcmp(cell, "_MOTION") == 0) {
+                for (int i = 0; i < 3; i++) {
+                    mUnk610[0].mUnk00[i] = db::GetMotionIdFromMotionName(csv.GetNextCell());
+                }
+            } else if (strcmp(cell, "_EFF") == 0) {
+                for (int i = 0; i < 3; i++) {
+                    if (strlen(csv.GetNextCell()) != 0) {
+                        mUnk610[0].mUnk0C[i].LoadRequest(csv.GetCell());
+                    }
+                }
+            }
+        } else if (strncmp(cell, "PARAM_OPENHALF", strlen("PARAM_OPENHALF")) == 0) {
+            cell += strlen("PARAM_OPENHALF");
+            if (strcmp(cell, "_MOTION") == 0) {
+                for (int i = 0; i < 3; i++) {
+                    mUnk610[2].mUnk00[i] = db::GetMotionIdFromMotionName(csv.GetNextCell());
+                }
+            } else if (strcmp(cell, "_EFF") == 0) {
+                for (int i = 0; i < 3; i++) {
+                    if (strlen(csv.GetNextCell()) != 0) {
+                        mUnk610[2].mUnk0C[i].LoadRequest(csv.GetCell());
+                    }
+                }
+            }
+        } else if (strncmp(cell, "PARAM_OPEN", strlen("PARAM_OPEN")) == 0) {
+            cell += strlen("PARAM_OPEN");
+            if (strcmp(cell, "_MOTION") == 0) {
+                for (int i = 0; i < 3; i++) {
+                    mUnk610[1].mUnk00[i] = db::GetMotionIdFromMotionName(csv.GetNextCell());
+                }
+            } else if (strcmp(cell, "_EFF") == 0) {
+                for (int i = 0; i < 3; i++) {
+                    if (strlen(csv.GetNextCell()) != 0) {
+                        mUnk610[1].mUnk0C[i].LoadRequest(csv.GetCell());
+                    }
+                }
+            }
+        } else if (strcmp(cell, "COLLI_IMEDIATE") == 0) {
+            mUnk608 = atn::atoi(csv.GetNextCell());
+        } else if (strcmp(cell, "PROJECT_EFFECT") == 0) {
+            mUnk6A0.LoadRequest(csv.GetNextCell());
+            mUnk6D0 = 1;
+        } else if (strcmp(cell, "BOUND_CENTER_NODE") == 0) {
+            mUnk6D4 = csv.GetNextCell();
+        }
+    } while (csv.NextLine());
+}
+
+void AutomaticDoor::Slot7() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    do {
+        char* cell = csv.GetNextCell();
+        if (cell[0] == ';') {
+            continue;
+        }
+        if (strcmp(cell, "REFLECT_PLANE") == 0) {
+            mUnk5F0 = 1;
+            mUnk5F8.x = atn::atof(csv.GetNextCell());
+            mUnk5F8.y = atn::atof(csv.GetNextCell());
+            mUnk5F8.z = atn::atof(csv.GetNextCell());
+            mUnk604 = atn::atof(csv.GetNextCell());
+            mUnk5F4 = mModel.GetNodeNoByName(csv.GetNextCell(), 0);
+        } else if (strcmp(cell, "KNOB_OFFSET") == 0) {
+            mUnk5EC = atoi(csv.GetNextCell());
+        }
+    } while (csv.NextLine());
+}
+
+int AutomaticDoor::ScriptTrigger(ScriptParam* param) {
+    if (param == 0) {
+        return 0;
+    }
+    switch (param->mState) {
+    case 1:
+        if (mState == 1) {
+            fn_803F6448(0, 0, 1, 1.0f, 0.0f);
+        } else if (mState == 4) {
+            fn_803F6448(2, 0, 0, 1.0f, 0.0f);
+        } else {
+            fn_803F6448(1, 0, 0, 1.0f, 0.0f);
+        }
+        break;
+    case 3:
+        mUnk60C = mUnk608 == param->mState;
+        if (mState == 3) {
+            fn_803F6448(1, 1, 1, 1.0f, 0.0f);
+        } else if (mState == 4) {
+            fn_803F6448(2, 1, 0, 1.0f, 0.0f);
+        } else {
+            fn_803F6448(0, 1, 0, 1.0f, 0.0f);
+        }
+        break;
+    case 4:
+        mUnk60C = mUnk608 == param->mState;
+        if (mState == 3) {
+            fn_803F6448(1, 2, 0, 1.0f, 0.0f);
+        } else if (mState == 4) {
+            fn_803F6448(2, 2, 1, 1.0f, 0.0f);
+        } else {
+            fn_803F6448(0, 2, 0, 1.0f, 0.0f);
+        }
+        break;
+    }
+    mState = param->mState;
+    return mState;
+}
+
+void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float frame) {
+    Unk610& param = mUnk610[from];
+    if (param.mUnk00[to] != -1) {
+        mModel.SetMotion(0, param.mUnk00[to], 0.0f, loop, 0, 0.1f, 1);
+        mModel.SetMotionFrame(0, frame);
+        mModel.SetMotionSpeed(0, speed);
+        mUnk5E4 = 1;
+    } else if (from == to) {
+        switch (from) {
+        case 0: {
+            int motion = mUnk610[0].mUnk00[2];
+            if (motion == -1) {
+                motion = mUnk610[0].mUnk00[1];
+            }
+            if (motion != -1) {
+                mModel.SetMotion(0, motion, 1.0f, 0, 0, 0.1f, 1);
+                mModel.SetMotionFrame(0, 0.0f);
+                mModel.SetMotionSpeed(0, 0.0f);
+                if (GetCurrentModel() != 0) {
+                    fn_803ED5D0(GetCurrentModel());
+                }
+                mUnk5E4 = 0;
+            }
+            mUnk5E8 = 0;
+            break;
+        }
+        case 1: {
+            int motion = mUnk610[0].mUnk00[1];
+            if (motion == -1) {
+                motion = mUnk610[2].mUnk00[1];
+            }
+            if (motion != -1) {
+                mModel.SetMotion(0, motion, 1.0f, 0, 0, 0.1f, 1);
+                mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
+                mModel.SetMotionSpeed(0, 1.0f);
+                if (GetCurrentModel() != 0) {
+                    fn_803ED5D0(GetCurrentModel());
+                }
+                mUnk5E4 = 0;
+            }
+            mUnk5E8 = 1;
+            break;
+        }
+        case 2: {
+            int motion = mUnk610[0].mUnk00[2];
+            if (motion != -1) {
+                mModel.SetMotion(0, motion, 1.0f, 0, 0, 0.1f, 1);
+                mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
+                mModel.SetMotionSpeed(0, 1.0f);
+                if (GetCurrentModel() != 0) {
+                    fn_803ED5D0(GetCurrentModel());
+                }
+                mUnk5E4 = 0;
+            }
+            mUnk5E8 = 0;
+            break;
+        }
+        }
+    } else if (from == 1 && to == 0) {
+        int motion = mUnk610[0].mUnk00[1];
+        if (motion == -1) {
+            motion = mUnk610[0].mUnk00[2];
+        }
+        if (motion != -1) {
+            mModel.SetMotion(0, motion, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
+            mModel.SetMotionSpeed(0, -1.0f);
+            mUnk5E4 = 1;
+        }
+    } else if (from == 2 && to == 0) {
+        int motion = mUnk610[0].mUnk00[2];
+        if (motion != -1) {
+            mModel.SetMotion(0, motion, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
+            mModel.SetMotionSpeed(0, -1.0f);
+            mUnk5E4 = 1;
+        }
+    } else if (from == 0 && to == 1) {
+        mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
+        mModel.SetMotionSpeed(0, 1.0f);
+        mUnk5E4 = 1;
+    }
+
+    if (to == 0 && from == to) {
+        atn::EffectManager::instance_->SetUnkB8(1);
+    }
+    atn::EffectManager::instance_->GroupClear(this, 1, 1);
+    atn::eff::nbEffGroup(this, 1);
+    atn::EffectManager::instance_->PlayEfp(param.mUnk0C[to], &mModel, 1.0f);
+    if (to == 0 && from == to) {
+        atn::EffectManager::instance_->SetUnkB8(0);
+    }
+}
+
+void AutomaticDoor::Slot26(int state) {
+    ScriptParam param;
+    switch (state) {
+    case 0:
+    case 1:
+    case 2:
+        mState = 1;
+        param.mState = 1;
+        ScriptTrigger(&param);
+        break;
+    case 3:
+        mState = 3;
+        param.mState = 3;
+        ScriptTrigger(&param);
+        break;
+    case 4:
+        mState = 4;
+        param.mState = 4;
+        ScriptTrigger(&param);
+        break;
+    }
+    if (mStateCommand != 0) {
+        mStateCommand->mUnk58 = 1;
     }
 }
 
@@ -55,6 +543,10 @@ int AutomaticDoor::Slot23(int arg) {
         return mUnk5EC;
     }
     return 0;
+}
+
+void AutomaticDoor::Slot13(atn::Scene* scene) {
+    mModel.SetScene(scene);
 }
 
 atn::Model* AutomaticDoor::GetCurrentModel() {

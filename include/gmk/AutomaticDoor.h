@@ -15,9 +15,6 @@ class AutomaticDoor : public GimmickCommon {
 public:
     // sizeof 0x30. Constructor 0x803F4894, destructor 0x803F48E0.
     struct Unk610 {
-        Unk610();
-        ~Unk610();
-
         int mUnk00[3];           // +0x00, -1
         atn::EfpFile mUnk0C[3];  // +0x0C
     };
@@ -40,6 +37,9 @@ public:
     static AutomaticDoor* SetTask(atn::Task* parent, int id, int no);  // 0x803F471C
 
 private:
+    void fn_803F53E0();
+    void fn_803F6448(int from, int to, int loop, float speed, float frame);
+
     atn::Model mModel;                     // +0xF4
     atn::ColliObject mColli;               // +0x4C4
     atn::ColliObject mUnk54C;              // +0x54C

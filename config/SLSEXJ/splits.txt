@@ -1958,6 +1958,7 @@ gmk/AutomaticDoor.cpp:
 	.text       start:0x803F471C end:0x803F69E4
 	.rodata     start:0x807522E0 end:0x807523A0
 	.data       start:0x8078CC30 end:0x8078CCC8
+	.sdata      start:0x8087DF50 end:0x8087DF58
 	.sdata2     start:0x80885FF0 end:0x80886010
 
 gmk/PlayEffect.cpp:
