@@ -151,6 +151,7 @@ public:
         return grown;
     }
 
+    T* end() { return mData + mSize; }  // inlined in 0x8049248C and 0x802A36B8
     void clear() { erase_at_end(mSize); }
 
     // Frees the memory (0x8052E984).
@@ -308,7 +309,7 @@ public:
                 ++this->mSize;
                 this->back() = value;
             } else {
-                this->alloc().construct(this->mData + this->mSize, value);
+                this->alloc().construct(this->end(), value);
                 ++this->mSize;
             }
         } else {
@@ -323,7 +324,7 @@ public:
                 ++this->mSize;
                 this->back() = value;
             } else {
-                this->alloc().construct(this->mData + this->mSize, value);
+                this->alloc().construct(this->end(), value);
                 ++this->mSize;
             }
         } else {
@@ -343,7 +344,7 @@ public:
     void append_realloc(size_type n, const T& value) {
         __vec_deleter_helper<T, Allocator&> buffer(this->alloc());
         buffer.allocate(this->mSize + n, this->grow_by(this->mSize + n - this->cap()));
-        buffer.mBegin = this->size();
+        buffer.mBegin = this->mSize;
         buffer.append(n, value);
         buffer.push_front(this->mData, this->mData + this->mSize);
         if (__vec_trivial<T>::destructor) {
@@ -433,7 +434,7 @@ private:
         } else {
             __vec_deleter_helper<T, Allocator&> buffer(this->alloc());
             buffer.allocate(this->mSize + n, this->grow_by(this->mSize + n - this->cap()));
-            buffer.mBegin = this->size();
+            buffer.mBegin = this->mSize;
             buffer.append_default(n);
             buffer.push_front(this->mData, this->mData + this->mSize);
             if (__vec_trivial<T>::destructor) {
@@ -534,8 +535,9 @@ public:
     size_type size() const { return base::size(); }
     size_type capacity() const { return base::capacity(); }
     bool empty() const { return this->mSize == 0; }
-    T& operator[](size_type index) { return ((T*)this->mData)[index]; }
-    const T& operator[](size_type index) const { return ((const T*)this->mData)[index]; }
+    // The element is converted, not the pointer to all of them (0x80495788, 0x800DBC1C).
+    T& operator[](size_type index) { return (T&)this->mData[index]; }
+    const T& operator[](size_type index) const { return (const T&)this->mData[index]; }
     T& back() { return ((T*)this->mData)[this->mSize - 1]; }  // weak at 0x8031E060
     void push_back(const T& value) { base::push_back(value); }  // 0x8000DE44, 0x8000E18C, 0x800DB3EC, 0x80244CCC
     iterator insert(iterator position, const T& value) {
