@@ -4,11 +4,17 @@
 
 #include "NewCampPartsBase.h"
 #include "atn/EfpFile.h"
+#include "boost/scoped_array.hpp"
 
 // sizeof 0x138. Creator 0x805128C4 with the constructor inlined in it, destructor 0x80512A88, vtable 0x80793320.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class NewCampPartsGmk : public NewCampPartsBase {
 public:
+    enum { PART_NUM = 13 };
+
+    // sizeof 0x40, constructor 0x80512A38.
+    struct UnkD4 : public LayoutPart {};
+
     explicit NewCampPartsGmk(NewCampTask* parent);
     virtual ~NewCampPartsGmk();          // slot 0, 0x80512A88
     virtual void LoopExecute();          // slot 2, 0x80512C74
@@ -18,11 +24,14 @@ public:
     virtual void VFunc08();              // slot 8, 0x80512C80
     virtual int VFunc17();               // slot 17, 0x80512B18
 
+    void fn_80512C94(int pageNo);                // 0x80512C94, starts the effects of a page
+    void fn_80513024(int backType, int pageNo);  // 0x80513024
+
     // 0x805128C4. Named like the creators in LastWorld_tools.rso.
     static NewCampPartsGmk* SetTask(NewCampTask* parent);
 
-    int mUnkD4;              // +0xD4, 0x80512930
-    atn::EfpFile mUnkD8[8];  // +0xD8, array built at 0x80512948
+    boost::scoped_array<UnkD4> mUnkD4;  // +0xD4, 0x80512930
+    atn::EfpFile mUnkD8[8];             // +0xD8, array built at 0x80512948
 };
 
 #endif  // NEWCAMPPARTSGMK_H

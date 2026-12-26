@@ -80,8 +80,6 @@ NewCampPartsTop* fn_8052911C(NewCampTask* parent);
 CosEditProtector* fn_801CFD68(NewCampTask* parent);
 
 int fn_805294E8(NewCampPartsTop* page);                // is a dialog open
-void fn_80512C94(NewCampPartsGmk* page, int pageNo);   // starts the effects of a page
-void fn_80513024(NewCampPartsGmk* page, int backType, int pageNo);
 
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b, int c);
 void fn_8036E624(GameTask* game);
@@ -330,7 +328,7 @@ void NewCampTask::LoopExecute() {
         atn::EffectManager::instance_->fn_8023A614(6);
     }
     if (mUnk1358 != mBackType) {
-        fn_80513024(mUnk11EC, mBackType, mUnk464);
+        mUnk11EC->fn_80513024(mBackType, mUnk464);
     }
     mUnk1358 = mBackType;
 }
@@ -445,9 +443,9 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
     if (mUnk48.mUnk00 != 0) {
         fn_8052DEF0(mUnk48.mUnk00);
     } else {
-        fn_80512C94(mUnk11EC, mUnk464);
+        mUnk11EC->fn_80512C94(mUnk464);
     }
-    fn_80513024(mUnk11EC, mBackType, mUnk464);
+    mUnk11EC->fn_80513024(mBackType, mUnk464);
     mUnk1360 = SetConfig::GetInstance()->GetUnk();
     fn_80530DB8();
     fn_800A97C4(atn::PostFxManager::GetInstance());
@@ -638,7 +636,7 @@ void NewCampTask::fn_8052DEF0(int page) {
         mUnk45C = mCameraSpeed;
     }
     if (mUnk5C != 0) {
-        fn_80512C94(mUnk11EC, mUnk464);
+        mUnk11EC->fn_80512C94(mUnk464);
     }
     mUnk1304 = 0;
 }
@@ -794,7 +792,7 @@ void NewCampTask::fn_80530D8C(int no, atn::ModelBase* model) {
 void NewCampTask::fn_80530DB8() {
     mBackType = 0;
     mUnk1358 = 0;
-    fn_80513024(mUnk11EC, mBackType, mUnk464);
+    mUnk11EC->fn_80513024(mBackType, mUnk464);
     mUnk11D0->VFunc15();
     mUnk11D4->VFunc15();
     mUnk11D8->VFunc15();

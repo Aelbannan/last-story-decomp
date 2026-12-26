@@ -540,6 +540,7 @@ config.libs.append({
         Object(NonMatching, "CampSaveLoad.cpp"),
         Object(NonMatching, "NewCampTask.cpp"),
         Object(NonMatching, "NewCampPartsBase.cpp"),
+        Object(NonMatching, "NewCampPartsGmk.cpp"),
         Object(NonMatching, "NewCampPartsHint.cpp"),
         Object(NonMatching, "NewCampPartsStatus.cpp"),
         Object(NonMatching, "ShopIdentify.cpp"),

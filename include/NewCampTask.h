@@ -58,7 +58,7 @@ public:
         atn::Camera mCamera;                       // +0x000
         atn::Light mLight;                         // +0x1F4
         atn::Color mClearColor;                    // +0x238
-        unsigned char mUnk248[0x10];               // +0x248, unknown
+        atn::Color mUnk248;                        // +0x248, 0x805137FC
         atn::Scene mScene;                         // +0x258
         atn::RenderConfig::Dof mDof;               // +0x50C
         atn::RenderConfig::Bloom mBloom;           // +0x53C
@@ -105,6 +105,7 @@ public:
     void SetUnk12D4(atn::Vector3 value) { mUnk12D4 = value; }
     void SetUnk12E0(atn::Vector3 value) { mUnk12E0 = value; }
     bool fn_8052DED8() const { return mUnk11F8 != 1; }  // 0x8052DED8
+    Unk468 fn_805134F8() { return mUnk468; }            // 0x805134F8, weak
     // Weak functions, the names are descriptive.
     int GetMemberNum() const { return mUnk1224.size(); }           // 0x801DA2F0
     Member& GetMember(int index) { return mUnk1224[index]; }       // 0x801DA2F8

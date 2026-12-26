@@ -1,0 +1,157 @@
+#include "NewCampPartsGmk.h"
+
+#include <string.h>
+
+#include "MapPartsLocatorSet.h"
+#include "MapTask.h"
+#include "MemoryTag.h"
+#include "NewCampTask.h"
+#include "atn/Color.h"
+#include "atn/Crc.h"
+#include "atn/EffectManager.h"
+#include "atn/MatrixUtil.h"
+#include "atn/RenderConfig.h"
+
+static const char* const sLocatorSetName = "menu_back";
+
+// sizeof 0x24, 0x8075B32C.
+struct Unk8075B32C {
+    char mName[0x20];  // +0x00
+    int mUnk20;        // +0x20
+};
+
+static const Unk8075B32C sUnk8075B32C[NewCampPartsGmk::PART_NUM] = {
+    {"menu_back30_0000", 0},
+    {"menu_back30_0007", 0},
+    {"menu_back30_0004", 0},
+    {"menu_back30_0009", 0},
+    {"menu_back30_0001", 0},
+    {"menu_back30_0002", 0},
+    {"menu_back30_0008", 0},
+    {"menu_back30_0006", 0},
+    {"", 0},
+    {"", 0},
+    {"menu_back20_0001", 1},
+    {"menu_back21_0001", 1},
+    {"", 0},
+};
+
+static const atn::Color sUnk807C8FF0[8] = {
+    atn::Color(1.0f, 1.0f, 1.0f, 1.0f),
+    atn::Color(0.05f, 0.05f, 0.05f, 1.0f),
+    atn::Color(1.0f, 171.0f / 255.0f, 97.0f / 255.0f, 1.0f),
+    atn::Color(0.0f, 0.0f, 32.0f / 255.0f, 1.0f),
+    atn::Color(219.0f / 255.0f, 214.0f / 255.0f, 92.0f / 255.0f, 1.0f),
+    atn::Color(74.0f / 255.0f, 35.0f / 255.0f, 95.0f / 255.0f, 1.0f),
+    atn::Color(209.0f / 255.0f, 153.0f / 255.0f, 170.0f / 255.0f, 1.0f),
+    atn::Color(179.0f / 255.0f, 209.0f / 255.0f, 172.0f / 255.0f, 1.0f),
+};
+
+static const atn::Color sUnk807C9070[8] = {
+    atn::Color(0.0f, 0.0f, 0.3137f, 1.0f),
+    atn::Color(0.05f, 0.05f, 0.05f, 1.0f),
+    atn::Color(1.0f, 171.0f / 255.0f, 97.0f / 255.0f, 1.0f),
+    atn::Color(0.0f, 0.0f, 32.0f / 255.0f, 1.0f),
+    atn::Color(219.0f / 255.0f, 214.0f / 255.0f, 92.0f / 255.0f, 1.0f),
+    atn::Color(74.0f / 255.0f, 35.0f / 255.0f, 95.0f / 255.0f, 1.0f),
+    atn::Color(209.0f / 255.0f, 153.0f / 255.0f, 170.0f / 255.0f, 1.0f),
+    atn::Color(179.0f / 255.0f, 209.0f / 255.0f, 172.0f / 255.0f, 1.0f),
+};
+
+NewCampPartsGmk* NewCampPartsGmk::SetTask(NewCampTask* parent) {
+    if (parent != 0) {
+        return new (MEMORY_TAG_1, "", "", 0) NewCampPartsGmk(parent);
+    }
+    return 0;
+}
+
+NewCampPartsGmk::NewCampPartsGmk(NewCampTask* parent) : NewCampPartsBase(parent) {
+    mUnk98 = "menu_back";
+    mUnk4C = PART_NUM;
+    if (mUnk4C > 0) {
+        mUnkD4.reset(new (MEMORY_TAG_1, "", "", 0) UnkD4[mUnk4C]);
+    }
+    mUnkD8[0].LoadRequest("/effect/be010_007.efp");
+}
+
+NewCampPartsGmk::~NewCampPartsGmk() {}
+
+int NewCampPartsGmk::VFunc17() {
+    return mUnkD8[0].IsLoading() != 0;
+}
+
+void NewCampPartsGmk::VFunc05(MapTask* map) {
+    for (MapPartsBase* mapParts = map->mParts; mapParts != 0; mapParts = mapParts->GetNext()) {
+        if (mapParts->GetType() == 4) {
+            MapPartsLocatorSet* set = static_cast<MapPartsLocatorSet*>(mapParts);
+            const char* name = set->GetName();
+            for (int i = 0; i < mUnk4C; i++) {
+                if (strstr(name, sLocatorSetName) != 0) {
+                    MapLocatorInstance* building;
+                    for (int j = 0; j < set->GetBuildingNum(); j++) {
+                        building = set->GetBuildings()[j];
+                        if (building->GetNameCrc() == atn::crc32(sUnk8075B32C[i].mName)) {
+                            mUnkD4[i].mUnk08 = building;
+                            mUnkD4[i].mUnk0C = mUnkD4[i].GetInstance()->mMtx;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+void NewCampPartsGmk::LoopExecute() {}
+
+void NewCampPartsGmk::Draw() {}
+
+void NewCampPartsGmk::VFunc07() {}
+
+void NewCampPartsGmk::VFunc08() {
+    atn::EffectManager::instance_->GroupClear(this, 1, 0);
+}
+
+void NewCampPartsGmk::fn_80512C94(int pageNo) {
+    atn::EffectManager::instance_->GroupClear(this, 1, 0);
+    atn::EffectManager::GetInstance()->mDirector.mUnk70 = 1;
+    atn::EffectManager::instance_->SetUnkB8(6);
+    atn::eff::nbEffGroup(this, 1);
+    UnkD4* part = &mUnkD4[pageNo];
+    if (part->FindModel() != 0) {
+        atn::Matrix3x4 rot = atn::GetRotationMatrix(part->mUnk0C);
+        atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+        dir.fn_80011410(rot);
+        atn::DirectionToRotation(dir);
+        atn::EffectManager::instance_->PlayEfp(mUnkD8[0], mUnkD4[pageNo].mUnk0C.GetTranslation(), dir, 1.0f);
+    }
+    atn::EffectManager::instance_->fn_8023A108(this, 1, 30);
+    atn::EffectManager::instance_->SetUnkB8(0);
+    atn::EffectManager::instance_->mDirector.mUnk70 = 0;
+}
+
+void NewCampPartsGmk::fn_80513024(int backType, int pageNo) {
+    if (backType == 0) {
+        UnkD4* parts = mUnkD4.get();
+        if (parts[11].mUnk08 != 0) {
+            parts[11].mUnk08->mUnk88_31 = 0;
+        }
+        if (parts[12].mUnk08 != 0) {
+            parts[12].mUnk08->mUnk88_31 = 0;
+        }
+        atn::RenderConfig::instance_->SetClearColor(mUnk48->fn_805134F8().mClearColor);
+    } else {
+        UnkD4* parts = mUnkD4.get();
+        if (parts[11].mUnk08 != 0) {
+            parts[11].mUnk08->mUnk88_31 = 1;
+        }
+        if (parts[12].mUnk08 != 0) {
+            parts[12].mUnk08->mUnk88_31 = 1;
+        }
+        atn::RenderConfig::instance_->SetClearColor(sUnk807C8FF0[backType]);
+    }
+    if (mUnk48->mBackType == 0 || mUnk48->mBackType == 1) {
+        fn_80512C94(pageNo);
+    } else {
+        atn::EffectManager::instance_->GroupClear(this, 1, 0);
+    }
+}
