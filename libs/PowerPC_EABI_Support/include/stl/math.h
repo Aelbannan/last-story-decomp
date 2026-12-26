@@ -36,6 +36,7 @@ int __fpclassifyd(double);
 #define signbit(x) ((sizeof(x) == sizeof(float)) ? __signbitf((float)(x)) : __signbitd((double)(x)))
 
 #define isfinite(x) ((fpclassify(x) > FP_INFINITE))
+#define isinf(x) (fpclassify(x) == FP_INFINITE)
 #define isnan(x) (fpclassify(x) == FP_NAN)
 #define isnormal(x) (fpclassify(x) == FP_NORMAL)
 

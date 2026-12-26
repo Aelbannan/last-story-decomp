@@ -3,6 +3,9 @@
 
 #include <types.h>
 
+#define WCHAR_MIN 0
+#define WCHAR_MAX 0xFFFF
+
 #ifdef __cplusplus
 extern "C" {
 #endif

@@ -1,0 +1,124 @@
+#ifndef MSL_CPP_TR1_MEMORY_H
+#define MSL_CPP_TR1_MEMORY_H
+
+// shared_ptr. The names in tr1::detail and default_delete are from the RTTI, the others are descriptive.
+
+#include <memory>
+#include <typeinfo>
+
+namespace std {
+
+namespace detail {
+
+template <typename T>
+struct default_delete {
+    void operator()(T* p) const { delete p; }
+};
+template <typename T>
+struct default_delete<T[]> {
+    void operator()(T* p) const { delete[] p; }
+};
+
+}  // namespace detail
+
+namespace tr1 {
+namespace detail {
+
+// The counters of a shared_ptr.
+class shared_ptr_deleter_common {
+public:
+    shared_ptr_deleter_common() : mUseCount(1), mWeakCount(1) {}
+    virtual ~shared_ptr_deleter_common() {}
+    virtual void* __get_deleter(const std::type_info& type) = 0;
+    virtual void __dispose() = 0;
+
+    void add_ref() { ++mUseCount; }  // descriptive name, always inlined
+    void release();                  // 0x806952C4
+
+private:
+    int mUseCount;   // +0x04
+    int mWeakCount;  // +0x08
+};
+
+// A pointer and its deleter, which takes no space when it is empty.
+template <typename T, typename D>
+class deleter_pair : private D {
+public:
+    explicit deleter_pair(T* p) : mPtr(p) {}
+    deleter_pair(T* p, const D& d) : D(d), mPtr(p) {}
+    T* get() const { return mPtr; }
+    D& get_deleter() { return *this; }
+
+private:
+    T* mPtr;
+};
+
+template <typename T, typename D>
+class shared_ptr_deleter : public shared_ptr_deleter_common {
+public:
+    explicit shared_ptr_deleter(T* p) : mPair(p) {}
+    shared_ptr_deleter(T* p, D& d) : mPair(p, d) {}
+    virtual ~shared_ptr_deleter() {}
+    virtual void* __get_deleter(const std::type_info& type) { return type == typeid(D) ? &mPair.get_deleter() : 0; }
+    virtual void __dispose() { mPair.get_deleter()(mPair.get()); }
+
+private:
+    deleter_pair<T, D> mPair;  // +0x0C
+};
+
+// Owns an array until release() (0x8001A3A4).
+template <typename T, typename D>
+class array_holder {
+public:
+    array_holder(T* p, D& d) : mPtr(p), mDeleter(d) {}
+    ~array_holder() {
+        if (mPtr != 0) {
+            mDeleter(mPtr);
+        }
+    }
+    void release() { mPtr = 0; }
+
+private:
+    T* mPtr;
+    D& mDeleter;
+};
+
+}  // namespace detail
+
+template <typename T>
+class shared_ptr {
+public:
+    explicit shared_ptr(T* p) : mPtr(p), mCount(0) {
+        auto_ptr<T> hold(p);
+        mCount = new detail::shared_ptr_deleter<T, std::detail::default_delete<T> >(p);
+        hold.release();
+    }
+    template <typename D>
+    shared_ptr(T* p, D d) : mPtr(p) {
+        detail::array_holder<T, D> hold(p, d);
+        mCount = new detail::shared_ptr_deleter<T, D>(p, d);
+        hold.release();
+    }
+    shared_ptr(const shared_ptr& other) throw() : mPtr(other.mPtr), mCount(other.mCount) {
+        if (mCount != 0) {
+            mCount->add_ref();
+        }
+    }
+    ~shared_ptr() throw() {
+        if (mCount != 0) {
+            mCount->release();
+        }
+    }
+    T* get() const { return mPtr; }
+    T* operator->() const { return mPtr; }
+
+private:
+    T* mPtr;                                    // +0x00
+    detail::shared_ptr_deleter_common* mCount;  // +0x04
+};
+
+}  // namespace tr1
+
+}  // namespace std
+
+#endif  // MSL_CPP_TR1_MEMORY_H

@@ -61,6 +61,28 @@ public:
     void destroy(pointer p) { p->~T(); }
 };
 
+// Owns an object. Inlined in the constructor of tr1::shared_ptr; its destructor is weak at 0x80695138.
+template <class T>
+class auto_ptr {
+public:
+    explicit auto_ptr(T* p = 0) : mPtr(p) {}
+    ~auto_ptr() {
+        if (mPtr != 0) {
+            delete mPtr;
+        }
+    }
+
+    T* get() const { return mPtr; }
+    T* release() {
+        T* p = mPtr;
+        mPtr = 0;
+        return p;
+    }
+
+private:
+    T* mPtr;  // +0x0
+};
+
 }  // namespace std
 
 #endif  // MSL_CPP_MEMORY_H

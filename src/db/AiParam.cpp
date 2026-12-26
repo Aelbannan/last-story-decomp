@@ -41,7 +41,7 @@ int GetNumber(const char* name) {
         if (position == std::string::npos) {
             break;
         }
-        text.replace(position, 1, 0, 0);  // stands for erase(position, 1), which std/basic_string.h does not have
+        text.erase(position, 1);
     }
     return atoi(text.c_str());
 }

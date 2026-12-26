@@ -41,6 +41,12 @@ typedef struct {
 
 //__fread
 size_t __fwrite(const void* pPtr, size_t memb_size, size_t num_memb, FILE* file);
+size_t fwrite(const void* pPtr, size_t memb_size, size_t num_memb, FILE* file);
+int fgetc(FILE* file);
+int ungetc(int c, FILE* file);
+#define EOF (-1)
+// Inlined in the C++ console streams (0x8068F410).
+#define getc(file) ((file)->buffer_len-- ? (int)(*(file)->buffer_ptr++) : fgetc(file))
 int __StringRead(void*, int, int);
 wint_t __wStringRead(void*, wint_t, int);
 

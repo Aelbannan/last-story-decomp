@@ -79,7 +79,24 @@ template <typename T> inline T* copy(const T* first, const T* last, T* result) {
     return result;
 }
 
-// The same from the end, for a result that overlaps the elements (inlined in 0x8031ACC0).
+// First element of a sorted range that does not come before value (inlined in the wide ctype facet, 0x806940A8).
+template <typename TIt, typename T, typename TCompare>
+inline TIt lower_bound(TIt first, TIt last, const T& value, TCompare compare) {
+    long n = last - first;
+    while (n > 0) {
+        long half = n / 2;
+        TIt middle = first + half;
+        if (compare(*middle, value)) {
+            first = ++middle;
+            n -= half + 1;
+        } else {
+            n = half;
+        }
+    }
+    return first;
+}
+
+// Copies from the end, for a result that overlaps the elements (inlined in 0x8031ACC0).
 template <typename T> inline T* copy_backward(const T* first, const T* last, T* result) {
     if (__copy_is_trivial<T>::value) {
         size_t n = last - first;

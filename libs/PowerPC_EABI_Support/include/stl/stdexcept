@@ -1,109 +1,13 @@
 #ifndef MSL_CPP_STDEXCEPT_H
 #define MSL_CPP_STDEXCEPT_H
 
-// The parts of <stdexcept> that the game uses. The names in tr1::detail and default_delete are from the RTTI, the
-// others are descriptive.
+// The parts of <stdexcept> that the game and the library use. shared_message is a descriptive name.
 
 #include <exception>
 #include <string.h>
-#include <typeinfo>
+#include <tr1/memory>
 
 namespace std {
-
-namespace detail {
-
-template <typename T>
-struct default_delete;
-template <typename T>
-struct default_delete<T[]> {
-    void operator()(T* p) const { delete[] p; }
-};
-
-}  // namespace detail
-
-namespace tr1 {
-namespace detail {
-
-// The counters of a shared_ptr.
-class shared_ptr_deleter_common {
-public:
-    shared_ptr_deleter_common() : mUseCount(1), mWeakCount(1) {}
-    virtual ~shared_ptr_deleter_common() {}
-    virtual void* __get_deleter(const std::type_info& type) = 0;
-    virtual void __dispose() = 0;
-
-    void release();  // 0x806952C4
-
-private:
-    int mUseCount;   // +0x04
-    int mWeakCount;  // +0x08
-};
-
-// A pointer and its deleter, which takes no space when it is empty.
-template <typename T, typename D>
-class deleter_pair : private D {
-public:
-    deleter_pair(T* p, const D& d) : D(d), mPtr(p) {}
-    T* get() const { return mPtr; }
-    D& get_deleter() { return *this; }
-
-private:
-    T* mPtr;
-};
-
-template <typename T, typename D>
-class shared_ptr_deleter : public shared_ptr_deleter_common {
-public:
-    shared_ptr_deleter(T* p, D& d) : mPair(p, d) {}
-    virtual ~shared_ptr_deleter() {}
-    virtual void* __get_deleter(const std::type_info& type) { return type == typeid(D) ? &mPair.get_deleter() : 0; }
-    virtual void __dispose() { mPair.get_deleter()(mPair.get()); }
-
-private:
-    deleter_pair<T, D> mPair;  // +0x0C
-};
-
-// Owns an array until release() (0x8001A3A4).
-template <typename T, typename D>
-class array_holder {
-public:
-    array_holder(T* p, D& d) : mPtr(p), mDeleter(d) {}
-    ~array_holder() {
-        if (mPtr != 0) {
-            mDeleter(mPtr);
-        }
-    }
-    void release() { mPtr = 0; }
-
-private:
-    T* mPtr;
-    D& mDeleter;
-};
-
-}  // namespace detail
-
-template <typename T>
-class shared_ptr {
-public:
-    template <typename D>
-    shared_ptr(T* p, D d) : mPtr(p) {
-        detail::array_holder<T, D> hold(p, d);
-        mCount = new detail::shared_ptr_deleter<T, D>(p, d);
-        hold.release();
-    }
-    ~shared_ptr() {
-        if (mCount != 0) {
-            mCount->release();
-        }
-    }
-    T* get() const { return mPtr; }
-
-private:
-    T* mPtr;                                    // +0x00
-    detail::shared_ptr_deleter_common* mCount;  // +0x04
-};
-
-}  // namespace tr1
 
 namespace detail {
 
@@ -121,6 +25,28 @@ private:
 };
 
 }  // namespace detail
+
+class logic_error : public exception {
+public:
+    explicit logic_error(const char* message) : mMessage(message) {}
+    virtual ~logic_error() {}                                     // 0x80694328
+    virtual const char* what() const { return mMessage.c_str(); }  // 0x80694320
+
+private:
+    detail::shared_message mMessage;  // +0x04
+};
+
+class length_error : public logic_error {
+public:
+    explicit length_error(const char* message) : logic_error(message) {}
+    virtual ~length_error() {}  // 0x8069519C
+};
+
+class out_of_range : public logic_error {
+public:
+    explicit out_of_range(const char* message) : logic_error(message) {}
+    virtual ~out_of_range() {}
+};
 
 class runtime_error : public exception {
 public:
