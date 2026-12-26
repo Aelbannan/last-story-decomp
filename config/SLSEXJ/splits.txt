@@ -4774,22 +4774,41 @@ MSL_C/MSL_Common_Embedded/Math/Double_precision/w_sqrt.c:
 	.text       start:0x8068B100 end:0x8068B104
 
 MSL_C/MSL_Common/extras.c:
-	.text       start:0x8068B104 end:0x8068B1A4
+	.text       start:0x8068B104 end:0x8068B39C
 
-std/ios_base/failure.cpp:
-	extab       start:0x8000674C end:0x800067F4
-	extabindex  start:0x80007C6C end:0x80007C90
-	.text       start:0x8068B47C end:0x8068B730
+MSL_CPP/MSL_Common/ios.cpp:
+	extab       start:0x80006720 end:0x800067F4
+	extabindex  start:0x80007C60 end:0x80007C90
+	.text       start:0x8068B39C end:0x8068B730
+	.rodata     start:0x807661C0 end:0x80766208
+	.data       start:0x807BBB08 end:0x807BBB30
+	.sdata      start:0x8087EC18 end:0x8087EC20
 
-std/ctype_char_.cpp:
-	extab       start:0x80007960 end:0x80007978
-	extabindex  start:0x80007FD8 end:0x80007FFC
-	.text       start:0x8069298C end:0x80692C3C
+MSL_CPP/MSL_Common/iostream.cpp:
+	extab       start:0x800067F4 end:0x80007684
+	extabindex  start:0x80007C90 end:0x80007F9C
+	.text       start:0x8068B730 end:0x80691E50
+	.rodata     start:0x80766208 end:0x80766538
+	.data       start:0x807BBB30 end:0x807BBDE0
+	.bss        start:0x808327C0 end:0x80832C38
+	.sdata      start:0x8087EC20 end:0x8087EC80
+	.sbss       start:0x80880378 end:0x80880390
 
-std/logic_error.cpp:
-	extab       start:0x80007A2C end:0x80007A54
-	extabindex  start:0x80008080 end:0x8000808C
-	.text       start:0x80694320 end:0x806943B8
+MSL_CPP/MSL_Common/locale.cpp:
+	extab       start:0x80007684 end:0x80007B8C
+	extabindex  start:0x80007F9C end:0x800080EC
+	.text       start:0x80691E50 end:0x806952C4
+	.ctors      start:0x8072D400 end:0x8072D404
+	.rodata     start:0x80766538 end:0x80766768
+	.data       start:0x807BBDE0 end:0x807BBF58
+	.bss        start:0x80832C38 end:0x80832C50
+	.sdata      start:0x8087EC80 end:0x8087ED20
+	.sbss       start:0x80880390 end:0x808803D8
+
+MSL_CPP/MSL_Common/shared_ptr.cpp:
+	extab       start:0x80007B8C end:0x80007B94
+	extabindex  start:0x800080EC end:0x800080F8
+	.text       start:0x806952C4 end:0x8069533C
 
 Runtime/__mem.c:
 	.init       start:0x800062F8 end:0x80006678

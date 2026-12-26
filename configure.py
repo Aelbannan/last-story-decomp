@@ -1208,10 +1208,20 @@ config.libs.append({
     "cflags": cflags_runtime,
     "progress_category": "sdk",
     "objects": [
-        Object(NonMatching, "std/ctype_char_.cpp"),
-        Object(NonMatching, "std/ios_base/failure.cpp", extra_cflags=["-Cpp_exceptions","on"]),
-        Object(NonMatching, "std/logic_error.cpp", extra_cflags=["-Cpp_exceptions","on"]),
         Object(NonMatching, "std/num_put_char__std/ostreambuf_iterator_char__std/_0e2c2231.cpp"),
+    ],
+})
+config.libs.append({
+    "lib": "msl_cpp",  # the C++ library: with exceptions, and with enums of the smallest size (ios_base, codecvt)
+    "src_dir": "libs/PowerPC_EABI_Support/src",
+    "mw_version": "Wii/1.1",
+    "cflags": [*cflags_mslc, "-lang=c++", "-Cpp_exceptions on", "-RTTI on", "-enum min", "-inline auto"],
+    "progress_category": "sdk",
+    "objects": [
+        Object(NonMatching, "MSL_CPP/MSL_Common/ios.cpp"),
+        Object(NonMatching, "MSL_CPP/MSL_Common/iostream.cpp"),
+        Object(NonMatching, "MSL_CPP/MSL_Common/locale.cpp"),
+        Object(Matching, "MSL_CPP/MSL_Common/shared_ptr.cpp"),
     ],
 })
 config.libs.append({

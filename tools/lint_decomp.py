@@ -200,6 +200,9 @@ _RE_VECTOR_COPY_LINE = re.compile(
 
 # Lines that one file needs because the original has them too. Both were checked in the game's code and approved.
 _APPROVED_LINES = {
+    # The C++ standard gives these types: ios_base::init(void*) and void*& ios_base::pword(int). ios_base is no template, so
+    # its member for the stream buffer cannot name the type either (0x8068B610 stores it, 0x8068B50C frees the pwords).
+    "include/std/ios.h": re.compile(r"^    void(?: init\(void\* sb\);|\*\* mPwords;|\* mRdbuf;)\s*(?://.*)?$"),
     # MinMax: the same load, ps_sel and store sequence with the fixed registers f0 to f9 in 0x8008F5F8 (seven copies),
     # 0x8008EEDC, 0x800B5994, 0x800B7090 and others. Its psq_lu and psq_stu add 0 to the address, which only asm does.
     "include/atn/AABB.h": re.compile(
@@ -207,6 +210,12 @@ _APPROVED_LINES = {
         r"|\s+register const Vector3\* src, register const Vector3\* min,"
         r"|\s+register const Vector3\* max\) \{"
         r"|    asm \{)\s*$"
+    ),
+    # The buffer holds characters of any size, codecvt and do_read take its bytes as char*: do_read is called with a size
+    # in bytes from the wide buffer too. No arithmetic is done on the converted pointer.
+    "include/std/bufferedbuf.h": re.compile(
+        r"^\s+(?:char\* to = \(char\*\)this->gptr\(\);|mExtEnd = \(char\*\)this->pptr\(\);"
+        r"|int n = do_read\(\(char\*\)this->gptr\(\), \(mSize - kept\) \* sizeof\(charT\)\);)\s*$"
     ),
     # Network messages have no padding: 0x804F4A48 to 0x804F4A90 read words at +0x09 to +0x25. mwcc ignores
     # __attribute__((packed)); the pragma sets the layout, it does not steer the code.

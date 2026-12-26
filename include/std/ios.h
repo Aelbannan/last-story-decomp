@@ -1,0 +1,176 @@
+#pragma once
+#ifndef STD_IOS_H
+#define STD_IOS_H
+
+#include <stdexcept>
+
+#include "std/basic_string.h"
+#include "std/locale.h"
+#include "std/locale_facets.h"
+
+// The classes of <ios>.
+namespace std {
+
+typedef long long streamoff;
+typedef long streamsize;
+
+template <class stateT>
+class fpos {
+public:
+    fpos(streamoff off) : offset(off), state(0) {}
+    operator streamoff() const { return offset; }
+
+private:
+    streamoff offset;  // +0x0
+    stateT state;      // +0x8
+};
+
+typedef fpos<int> streampos;
+
+// sizeof 0x34. The layout comes from the destructor at 0x8068B50C and from the users of the stream classes; the names of
+// the private members are descriptive.
+class ios_base {
+public:
+    class failure;
+
+    // Counted initialiser of the narrow standard streams; <iostream> puts one in every file.
+    class Init {
+    public:
+        Init();   // 0x8068B770
+        ~Init();  // 0x8068BC30
+
+    private:
+        static int sCount;  // 0x80880378
+    };
+
+    // Same for the wide standard streams. The library's own name is not known.
+    class WideInit {
+    public:
+        WideInit();   // 0x8068BD60
+        ~WideInit();  // 0x8068C240
+
+    private:
+        static int sCount;  // 0x8088037C
+    };
+
+    enum event { erase_event, imbue_event, copyfmt_event };
+    // The library's own functions store and compare these as types of one or two bytes (0x8068B610, 0x8068DCF8): it was
+    // built with the smallest enums, the game was not. The members that hold them have fixed types for that reason.
+    enum fmtflags { dec = 0x2, skipws = 0x1000, unitbuf = 0x2000 };
+    enum iostate { goodbit = 0, badbit = 1, eofbit = 2, failbit = 4 };
+    enum openmode { app = 1, ate = 2, binary = 4, in = 8, out = 0x10, trunc = 0x20 };
+    friend iostate operator|(iostate a, iostate b) { return (iostate)((int)a | (int)b); }
+    friend iostate operator&(iostate a, iostate b) { return (iostate)((int)a & (int)b); }
+    friend iostate& operator|=(iostate& a, iostate b) { return a = a | b; }
+    friend openmode operator|(openmode a, openmode b) { return (openmode)((int)a | (int)b); }
+    friend openmode operator&(openmode a, openmode b) { return (openmode)((int)a & (int)b); }
+    enum seekdir { beg = 1, cur = 2, end = 4 };
+    typedef void (*event_callback)(event, ios_base&, int index);
+
+    virtual ~ios_base();  // 0x8068B50C
+
+    iostate rdstate() const { return (iostate)mState; }
+    iostate exceptions() const { return (iostate)mExceptions; }
+    fmtflags flags() const { return (fmtflags)mFlags; }
+    locale getloc() const { return *mLocale; }  // 0x800E1D5C, weak
+
+    fmtflags setf(fmtflags mask) {  // 0x8068BA5C, weak
+        fmtflags old = flags();
+        mFlags = old | mask;
+        return old;
+    }
+
+    // Sets badbit without an exception of its own; for the handlers of the stream functions. Descriptive name.
+    void set_badbit() { mState |= badbit; }
+
+protected:
+    ios_base() {}
+
+    void init(void* sb);  // 0x8068B610
+
+    void clear(iostate state) {
+        mState = state;
+        if (mRdbuf == 0) {
+            mState = rdstate() | badbit;
+        }
+        if (rdstate() & exceptions()) {
+            fn_8068B39C("ios_base failure in clear");
+        }
+    }
+
+    struct Callback {
+        event_callback function;
+        int index;
+    };
+
+    void fn_8068B39C(const char* message);  // 0x8068B39C, throws ios_base::failure
+
+    Callback* mCallbacks;       // +0x04
+    int mCallbackCount;         // +0x08
+    int mCallbackCapacity;      // +0x0C
+    long* mIwords;              // +0x10
+    int mIwordCount;            // +0x14
+    void** mPwords;             // +0x18, void* by the standard, for pword()
+    int mPwordCount;            // +0x1C
+    locale* mLocale;            // +0x20
+    void* mRdbuf;               // +0x24, ios_base does not know charT
+    streamsize mPrecision;      // +0x28
+    streamsize mWidth;          // +0x2C
+    unsigned short mFlags;      // +0x30
+    unsigned char mState;       // +0x32
+    unsigned char mExceptions;  // +0x33
+};
+
+// sizeof 0xC
+class ios_base::failure : public exception {
+public:
+    explicit failure(const char* message) : mMessage(message) {}
+    virtual ~failure();                // 0x8068B47C
+    virtual const char* what() const;  // 0x8068B728
+
+private:
+    detail::shared_message mMessage;  // +0x4
+};
+
+template <class charT, class traits>
+class basic_streambuf;
+template <class charT, class traits>
+class basic_ostream;
+
+// sizeof 0x3C
+template <class charT, class traits>
+class basic_ios : public ios_base {
+public:
+    virtual ~basic_ios() {}  // 0x800E0AC0, 0x8068C3E8
+
+    void clear(iostate state = goodbit) { ios_base::clear(state); }
+    void setstate(iostate state) { clear(rdstate() | state); }  // 0x800E0A64
+    bool good() const { return rdstate() == goodbit; }
+    bool fail() const { return (rdstate() & (badbit | failbit)) != 0; }
+
+    basic_ostream<charT, traits>* tie() const { return mTie; }
+    basic_ostream<charT, traits>* tie(basic_ostream<charT, traits>* os) {  // 0x8068BC10, 0x8068C220
+        basic_ostream<charT, traits>* old = mTie;
+        mTie = os;
+        return old;
+    }
+    basic_streambuf<charT, traits>* rdbuf() const { return (basic_streambuf<charT, traits>*)mRdbuf; }
+    charT widen(char c) const { return use_facet<ctype<charT> >(getloc()).widen(c); }
+
+protected:
+    basic_ios() {}
+
+    void init(basic_streambuf<charT, traits>* sb) {
+        ios_base::init(sb);
+        mTie = 0;
+        mFill = widen(' ');
+    }
+
+private:
+    basic_ostream<charT, traits>* mTie;  // +0x34
+    charT mFill;                         // +0x38
+};
+
+}  // namespace std
+
+#endif  // STD_IOS_H

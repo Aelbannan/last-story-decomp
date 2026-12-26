@@ -1,0 +1,21 @@
+#ifndef MSL_CPP_LIMITS_H
+#define MSL_CPP_LIMITS_H
+
+#include <wchar.h>
+
+namespace std {
+
+// Only what the library's own sources use.
+template <class T>
+class numeric_limits;
+
+template <>
+class numeric_limits<wchar_t> {
+public:
+    static wchar_t min() throw() { return WCHAR_MIN; }
+    static wchar_t max() throw() { return WCHAR_MAX; }
+};
+
+}  // namespace std
+
+#endif  // MSL_CPP_LIMITS_H

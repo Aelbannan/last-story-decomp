@@ -1,0 +1,102 @@
+#pragma once
+#ifndef STD_OSTREAM_H
+#define STD_OSTREAM_H
+
+#include "std/streambuf.h"
+
+namespace std {
+
+// sizeof 0x8 without basic_ios
+template <class charT, class traits>
+class basic_ostream : virtual public basic_ios<charT, traits> {
+public:
+    class sentry;
+    friend class sentry;
+
+    explicit basic_ostream(basic_streambuf<charT, traits>* sb) { this->init(sb); }  // 0x8068E554, 0x8068E270
+    virtual ~basic_ostream() {}  // 0x800E0B18
+
+    basic_ostream& flush();  // 0x800E1A48
+};
+
+template <class charT, class traits>
+class basic_ostream<charT, traits>::sentry {
+public:
+    explicit sentry(basic_ostream<charT, traits>& os);  // 0x800E14A4
+    ~sentry();                                          // 0x800E1630
+    operator bool() const { return mOk; }
+
+private:
+    friend class basic_ostream<charT, traits>;
+
+    bool mOk;                           // +0x0
+    bool mNoFlush;                      // +0x1, set by flush() itself
+    basic_ostream<charT, traits>& mOs;  // +0x4
+};
+
+template <class charT, class traits>
+basic_ostream<charT, traits>::sentry::sentry(basic_ostream<charT, traits>& os) : mOk(false), mNoFlush(false), mOs(os) {
+#ifndef _MSL_NO_EXCEPTIONS
+    try {
+#endif
+        if (mOs.good()) {
+            if (mOs.tie() != 0) {
+                mOs.tie()->flush();
+            }
+            if (mOs.good()) {
+                mOk = true;
+            } else {
+                mOs.setstate(ios_base::failbit);
+            }
+        } else {
+            mOs.setstate(ios_base::failbit);
+        }
+#ifndef _MSL_NO_EXCEPTIONS
+    } catch (...) {
+        if (!(mOs.rdstate() & ios_base::failbit)) {
+            mOs.set_badbit();
+        }
+        if (mOs.exceptions() & mOs.rdstate()) {
+            throw;
+        }
+    }
+#endif
+}
+
+template <class charT, class traits>
+basic_ostream<charT, traits>::sentry::~sentry() {
+    if (!mOs.fail() && (mOs.flags() & ios_base::unitbuf) && !mNoFlush) {
+        mOs.flush();
+    }
+}
+
+template <class charT, class traits>
+basic_ostream<charT, traits>& basic_ostream<charT, traits>::flush() {
+    sentry ok(*this);
+    ok.mNoFlush = true;
+    if (this->rdbuf() != 0) {
+        bool failed = false;
+#ifndef _MSL_NO_EXCEPTIONS
+        try {
+#endif
+            if (this->rdbuf()->pubsync() == -1) {
+                failed = true;
+            }
+#ifndef _MSL_NO_EXCEPTIONS
+        } catch (...) {
+            this->set_badbit();
+            if (this->exceptions() & ios_base::badbit) {
+                throw;
+            }
+        }
+#endif
+        if (failed) {
+            this->setstate(ios_base::badbit);
+        }
+    }
+    return *this;
+}
+
+}  // namespace std
+
+#endif  // STD_OSTREAM_H
