@@ -137,7 +137,7 @@ void MapPartsLocatorSet::LoopExecute() {
     }
     if (mHasMergedModel) {
         mMergedModel->fn_80092A4C();
-        mMergedModel->fn_800902C0((atn::MotionBuffer*)0, 0);
+        mMergedModel->fn_800902C0(0, 0);
     } else {
         for (unsigned int i = 0; i < mBuildings.size(); i++) {
             mBuildings[i]->Execute();

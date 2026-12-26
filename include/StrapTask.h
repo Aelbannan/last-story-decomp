@@ -2,25 +2,39 @@
 #ifndef STRAPTASK_H
 #define STRAPTASK_H
 
+#include "atn/Task.h"
 #include "atn/Texture.h"
 
-// sizeof 0xB8. Creator 0x805A620C, constructor 0x805A6270, destructor 0x805A6370, vtable 0x807975B0.
-// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// Shows the two pictures about the wrist strap before the title, sizeof 0xB8 (0x805A620C). The class name is in the RTTI
+// at 0x807975E0, the names of the members are descriptive.
 class StrapTask : public atn::Task {
 public:
     static StrapTask* SetTask(atn::Task* parent);  // 0x805A620C
 
-    explicit StrapTask(atn::Task* parent);
-    virtual ~StrapTask();        // slot 0, 0x805A6370
-    virtual bool Query();        // slot 1, 0x805A6404
-    virtual void LoopExecute();  // slot 2, 0x805A646C
-    virtual void Draw();         // slot 3, 0x805A6614
+    explicit StrapTask(atn::Task* parent);  // 0x805A6270
+    virtual ~StrapTask();                   // 0x805A6370
+    virtual bool Query();                   // 0x805A6404
+    virtual void LoopExecute();             // 0x805A646C
+    virtual void Draw();                    // 0x805A6614
 
-    int mUnk48;                        // +0x48, 0x805A62B0
-    atn::Task* mUnk4C;                 // +0x4C, 0x805A62BC
-    int mUnk50;                        // +0x50, 0x805A62C0
-    atn::Texture mUnk54[2];  // +0x54, array built at 0x805A62C4, 0x30-byte elements
-    unsigned char mUnkB4[0x4];         // +0xB4, unknown
+private:
+    enum State {
+        STATE_SHOW = 0,
+        STATE_FADE_IN = 1,
+        STATE_FADE_OUT = 2,
+        STATE_MESSAGE = 3,     // a text instead of the pictures if the screen has more than 500 lines
+        STATE_MESSAGE_END = 4  // the game returns to the Wii Menu
+    };
+
+    enum { PAGE_MAX = 2 };
+
+    // Inlined in the constructor and the destructor: 0 as long as the home button menu is not allowed.
+    void SetPadEnabled(int isEnabled);
+
+    int mState;                      // +0x48
+    int mStateTime;                  // +0x4C, frames
+    int mShowTime;                   // +0x50, frames in STATE_SHOW
+    atn::Texture mPages[PAGE_MAX];  // +0x54
 };
 
 #endif  // STRAPTASK_H

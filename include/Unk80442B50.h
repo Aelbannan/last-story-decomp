@@ -1,6 +1,8 @@
 #ifndef UNK80442B50_H
 #define UNK80442B50_H
 
+#include "atn/XSFFile.h"
+
 // Entry in the directory of a chunk file, sizeof 0x10. The names are descriptive.
 struct ChunkEntry {
     int mId;             // +0x00
@@ -12,8 +14,15 @@ struct ChunkEntry {
 // The directory of a chunk file. The names are descriptive.
 struct ChunkDirectory {
     unsigned int mNum;       // +0x00
-    int mUnk04;              // +0x04
+    int mRelocation;         // +0x04, offset of the list of the pointers
     ChunkEntry mEntries[1];  // +0x08, mNum entries
+};
+
+// List of the pointers in a chunk file. The names are descriptive.
+struct ChunkRelocation {
+    unsigned int mNum;  // +0x00
+    int mUnk04;         // +0x04, offset of the word that Unk80442B50::mUnk18 points to
+    int mOffsets[1];    // +0x08, mNum offsets of words that hold an offset
 };
 
 // Start of a chunk file. The offsets are relative to the word they are in.
@@ -23,10 +32,11 @@ struct ChunkFileHeader {
     unsigned int mUnk0C;  // +0x0C, bit flags (0x8043FA08)
     int mUnk10;           // +0x10
     int mDirectory;       // +0x14, offset of the directory
+    int mUnk18[2];        // +0x18
 };
 
 // Chunk file in memory, a member of the readers (0x8043F5C4, 0x8043FA08), sizeof 0x20. The names of the members are
-// descriptive. The functions are at 0x80442B50-0x80442F10 and have no source yet.
+// descriptive.
 class Unk80442B50 {
 public:
     Unk80442B50(char* buffer, unsigned int magic);  // 0x80442B50
@@ -41,9 +51,22 @@ public:
     unsigned int mMagic;         // +0x08
     ChunkFileHeader* mHeader;    // +0x0C
     ChunkDirectory* mDirectory;  // +0x10
-    unsigned int* mUnk14;        // +0x14
+    ChunkRelocation* mRelocation;  // +0x14
     int* mUnk18;                 // +0x18
     char* mUnk1C;                // +0x1C
 };
+
+// Write a number with the other byte order; inlined in the readers of all chunk files. The names are descriptive.
+inline void WriteSwapped(unsigned int value, unsigned int* result) {
+    *result = atn::SwapEndian(value);
+}
+
+inline void WriteSwapped(int value, int* result) {
+    *result = atn::SwapEndian(value);
+}
+
+inline void WriteSwapped(float value, float* result) {
+    WriteSwapped(*(unsigned int*)&value, (unsigned int*)result);
+}
 
 #endif  // UNK80442B50_H

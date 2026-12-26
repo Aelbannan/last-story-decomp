@@ -151,7 +151,7 @@ void Arms::VFunc02() {
     matrix = matrix * atn::ScaleMatrix(mScale);
     mModel.fn_80316E38(matrix);
     if (mModel.mLod[0].mChunk != 0) {
-        mModel.fn_800902C0((atn::MotionBuffer*)0, 0);
+        mModel.fn_800902C0(0, 0);
     }
 }
 

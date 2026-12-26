@@ -3,9 +3,19 @@
 
 #include "atn/Matrix3x4.h"
 #include "atn/ModelBase.h"
+#include "atn/ModelChunk.h"
+#include "atn/ModelNodeVariation.h"
+#include "atn/MotionBuffer.h"
+#include "atn/Quaternion.h"
 #include "boost/function.h"
 
 namespace atn {
+
+// What ModelBase::NodeCallback gets besides the matrix of the node (0x8009A5CC). The names are descriptive.
+struct ModelNodeCallbackContext {
+    const Matrix3x4* mParentMtx;  // +0x00: matrix that the node is relative to
+    const Quaternion* mRotation;  // +0x04: rotation of the node
+};
 
 // Arguments of the functions that calculate the node matrices, sizeof 0x4C. The class name is unknown.
 struct NodeMatrixParam {
@@ -16,7 +26,19 @@ struct NodeMatrixParam {
         mVariationNum = num;
         mVariationNo = variationNo;
     }
-    void fn_80090584(boost::function<void(MotionBuffer*, int)> callback) { mBufferCallback = callback; }
+    void fn_80090584(ModelBase::NodeCallback callback) { mUnk2C = callback; }
+
+    // Inlined in 0x8009A5CC and 0x8009ADA4, the names are descriptive.
+    int GetMatrixNo(const NodeChunk* node) const { return mRemap != 0 ? mRemap[node->mNodeNo] : node->mNodeNo; }
+    const ModelNodeVariation* GetVariation(int no) const {
+        if (mVariationNum != 0) {
+            int variationNo = mVariationNo[no];
+            if (variationNo != -1) {
+                return &mVariations[variationNo];
+            }
+        }
+        return 0;
+    }
 
     const ModelChunk* mChunk;                                 // +0x00
     Matrix3x4* mNodeMtx;                                      // +0x04
@@ -25,17 +47,29 @@ struct NodeMatrixParam {
     const ModelNodeVariation* mVariations;                    // +0x10
     unsigned int mVariationNum;                               // +0x14
     ModelBase::NodeCallback mNodeCallback;                    // +0x18
-    boost::function<void(MotionBuffer*, int)> mBufferCallback;  // +0x2C
+    ModelBase::NodeCallback mUnk2C;                           // +0x2C: called for every node (0x8009ADA4)
     const unsigned int* mNodes;                               // +0x40
     unsigned int mNodeNum;                                    // +0x44
-    int mUnk48;                                               // +0x48
+    unsigned int mUnk48;                                      // +0x48: number of nodes of mNodes that are done
 };
 
-// Both calculate the node matrices from the matrix of the model, the second one with a motion.
 extern "C" {
+// Matrices that are made from two or three others with weights (MatrixPalette). The second function moves *palette.
+void fn_8009A0F8(Matrix3x4* palette, const Matrix3x4* matrices, const MatrixBlend<2>* blends, int count);
+void fn_8009A2C0(Matrix3x4** palette, const Matrix3x4* matrices, const MatrixBlend<3>* blends, int count);
+// view * nodeMtx * inverseBind for every node; with remap the matrix of node i is nodeMtx[remap[i]].
+void fn_8009A490(Matrix3x4* palette, const Matrix3x4* inverseBind, const Matrix3x4* nodeMtx, int count,
+                 const Matrix3x4* view);
+void fn_8009A504(Matrix3x4* palette, const Matrix3x4* inverseBind, const Matrix3x4* nodeMtx, const int* remap, int count,
+                 const Matrix3x4* view);
+
+// Both calculate the node matrices from the matrix of the model, the second one with a motion.
 void fn_8009A584(NodeMatrixParam* param, const Matrix3x4* matrix);
 void fn_8009A5A8(NodeMatrixParam* param, const Matrix3x4* matrix, MotionBuffer* buffer);
-void fn_8009ADA4(NodeMatrixParam* param, int nodeNo, MotionBuffer* buffer, const Matrix3x4* matrix, int arg4);
+// The same for a node, the nodes after it and all below them. The scale of the parent is null if it is 1.
+void fn_8009A5CC(NodeMatrixParam* param, int nodeNo, const Matrix3x4* parent, const Matrix3x4* parentScale);
+void fn_8009ADA4(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buffer, const Matrix3x4* parent,
+                 const Matrix3x4* parentScale);
 }
 
 } // namespace atn

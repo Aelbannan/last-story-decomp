@@ -33,6 +33,9 @@ public:
     }
     Vector4 operator*(float scale) const { return Vector4(x * scale, y * scale, z * scale, w * scale); }
 
+    // Like the one of Vector3; the loop over the four floats at 0x8043F908 needs it.
+    float& operator[](int index) { return (&x)[index]; }
+
     float x;  // +0x00
     float y;  // +0x04
     float z;  // +0x08

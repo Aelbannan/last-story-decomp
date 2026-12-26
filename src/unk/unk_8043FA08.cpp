@@ -1,22 +1,8 @@
 #include "Unk8043FA08.h"
 
-#include "atn/XSFFile.h"
-
 // All names but the addresses are descriptive.
 
 static const char sMagic[] = "@HOC";
-
-static inline void WriteSwapped(unsigned int value, unsigned int* result) {
-    *result = atn::SwapEndian(value);
-}
-
-static inline void WriteSwapped(int value, int* result) {
-    *result = atn::SwapEndian(value);
-}
-
-static inline void WriteSwapped(float value, float* result) {
-    *(unsigned int*)result = atn::SwapEndian(*(unsigned int*)&value);
-}
 
 // The files have offsets in the place of the pointers, relative to the address of the pointer itself.
 template <typename T>
@@ -36,10 +22,10 @@ inline void Unk8043FA08::SwapTree(atn::ColliTreeData* tree) {
 }
 
 inline void Unk8043FA08::SwapTransforms(atn::ColliTransform* transforms, unsigned int num) {
-    for (unsigned int i = 0; i < num; i++) {
-        WriteSwapped(transforms[i].mField00, &transforms[i].mField00);
-        WriteSwapped(transforms[i].mField08, &transforms[i].mField08);
-        WriteSwapped(transforms[i].mField04, &transforms[i].mField04);
+    for (unsigned int i = 0; i < num; i++, transforms++) {
+        WriteSwapped(transforms->mField00, &transforms->mField00);
+        WriteSwapped(transforms->mField08, &transforms->mField08);
+        WriteSwapped(transforms->mField04, &transforms->mField04);
     }
 }
 

@@ -43,7 +43,7 @@ public:
     int mNextNo;                 // +0x24: next node with the same parent, -1 if none
     unsigned char mUnk28[4];     // +0x28
     int mUnk2C;                  // +0x2C: 0 if there is nothing to draw (0x8008EEDC)
-    unsigned char mUnk30[4];     // +0x30
+    int mUnk30;                  // +0x30: 0 if the parent scales the whole node, not just its place (0x8009A5CC)
     Vector3 mScale;              // +0x34 (0x80099010)
     Vector3 mRotation;           // +0x40, around x, y and z (0x80148CC4)
     Vector3 mTranslation;        // +0x4C

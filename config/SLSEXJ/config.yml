@@ -27,3 +27,29 @@ block_relocations:
 - target: .bss:0x80868085
 - target: .bss:0x80868309
 - target: .bss:0x80877B48
+add_relocations:
+# The compiler keeps the address of two vtables on the stack here, so that the pairs of lis and addi are far apart.
+- source: .text:0x8009A618
+  type: ha
+  target: __vt__Q23std13runtime_error
+- source: .text:0x8009A640
+  type: l
+  target: __vt__Q23std13runtime_error
+- source: .text:0x8009A620
+  type: ha
+  target: __vt__Q43std3tr16detail57shared_ptr_deleter<c,Q33std6detail20default_delete<A0_c>>
+- source: .text:0x8009A658
+  type: l
+  target: __vt__Q43std3tr16detail57shared_ptr_deleter<c,Q33std6detail20default_delete<A0_c>>
+- source: .text:0x8009ADF0
+  type: ha
+  target: __vt__Q23std13runtime_error
+- source: .text:0x8009AE18
+  type: l
+  target: __vt__Q23std13runtime_error
+- source: .text:0x8009ADF8
+  type: ha
+  target: __vt__Q43std3tr16detail57shared_ptr_deleter<c,Q33std6detail20default_delete<A0_c>>
+- source: .text:0x8009AE30
+  type: l
+  target: __vt__Q43std3tr16detail57shared_ptr_deleter<c,Q33std6detail20default_delete<A0_c>>

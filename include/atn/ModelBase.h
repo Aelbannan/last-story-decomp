@@ -160,8 +160,9 @@ public:
     void LoadRequest(const char* name, const char* arg1);  // 0x8008AD4C
     const char* GetName() const;         // 0x8008B130: the name of the loaded file, that of mLod[0].mHandle
     unsigned int fn_8008B138() const;    // 0x8008B138: the CRC of this name
-    // Calculates the node matrices from the motion buffer, which may be null. The callback may change the buffer.
-    void fn_800902C0(MotionBuffer* buffer, boost::function<void(MotionBuffer*, int)> callback);  // 0x800902C0
+    // Calculates the node matrices from the motion buffer, which may be null. The callback is called
+    // for every node when its matrix is written.
+    void fn_800902C0(MotionBuffer* buffer, NodeCallback callback);  // 0x800902C0
     int IsLoading();                                        // 0x8008B140
     int GetNodeNoByName(const char* name, int lodNo) const;  // 0x80092814, -1 if there is none
     void LoadTextures();  // inlined in 0x8008B978, the name is descriptive
@@ -194,8 +195,6 @@ public:
     }
     // The scene it is drawn in. Inlined in 0x80565F38 and 0x80147240, for example; the name is descriptive.
     Scene* GetScene() const { return mScene == 0 ? RenderManager::instance_->mScene : mScene; }
-    // 0x800902C0: calculates the node matrices; a null matrix keeps mUnk008.mMtx
-    void fn_800902C0(const Matrix3x4* matrix, const NodeCallback& callback);
     void fn_80094BD8(int a);                                 // 0x80094BD8: changes the materials, 4 or 1
 
     // One node, a part of the tree or all nodes with the same parent: 0x8009385C, 0x80093A1C.

@@ -320,7 +320,10 @@ inline Quaternion fn_805BB548(const Quaternion& a, const Quaternion& b, float ra
 // 0x801498F0: the rotations around x, y and z.
 inline Quaternion fn_801498F0(const Vector3& rotation) {
     Quaternion result;
-    result.SetRotation(rotation.x, rotation.y, rotation.z);
+    float x = rotation.x;
+    float y = rotation.y;
+    float z = rotation.z;
+    result.SetRotation(x, y, z);
     return result;
 }
 

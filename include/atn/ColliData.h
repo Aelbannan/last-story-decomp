@@ -5,6 +5,7 @@
 #include "atn/AABB.h"
 #include "atn/ColliBase.h"
 #include "atn/ColliBox.h"
+#include "atn/Vector4.h"
 
 namespace atn {
 
@@ -24,6 +25,7 @@ struct ColliMesh {
     float mRadius;                  // +0x18
 };
 
+// sizeof 0x68, at least; the box is only known from 0x8043F908.
 struct ColliNode {
     enum {
         FLAG_TRANSLATE = 1,
@@ -35,11 +37,12 @@ struct ColliNode {
     unsigned int mFlags;   // +0x08
     ColliMesh* mMesh;      // +0x0C, may be null
     Vector3 mTranslation;  // +0x10
-    Vector3 mRotation;     // +0x1C
-    int mUnk28;            // +0x28
+    Vector4 mRotation;     // +0x1C, angles; four floats in the file (0x8043F908)
     Vector3 mScale;        // +0x2C
     ColliNode* mChild;     // +0x38
     ColliNode* mNext;      // +0x3C
+    int mUnk40[4];         // +0x40
+    AABB mBox;             // +0x50
 };
 
 struct ColliObjectData {

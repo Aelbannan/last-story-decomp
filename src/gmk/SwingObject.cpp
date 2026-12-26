@@ -174,7 +174,7 @@ void SwingObject::LoopExecute() {
     }
     fn_803ECBD4(mModel, 0);
     if (mModel.mUnk20F_40) {
-        mModel.fn_800902C0((atn::MotionBuffer*)0, 0);
+        mModel.fn_800902C0(0, 0);
         mUnk394 = true;
     }
 }

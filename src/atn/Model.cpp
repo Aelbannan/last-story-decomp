@@ -35,15 +35,6 @@
 
 namespace atn {
 
-extern "C" {
-void fn_8009A0F8(Matrix3x4* out, const Matrix3x4* matrices, const MatrixBlend<2>* blends, int count);
-void fn_8009A2C0(Matrix3x4** out, const Matrix3x4* matrices, const MatrixBlend<3>* blends, int count);
-void fn_8009A490(Matrix3x4* out, const Matrix3x4* inverseBind, const Matrix3x4* nodeMtx, int count,
-                 const Matrix3x4* view);
-void fn_8009A504(Matrix3x4* out, const Matrix3x4* inverseBind, const Matrix3x4* nodeMtx, const int* remap, int count,
-                 const Matrix3x4* view);
-}
-
 static float sColorStep = 0.01f;
 static float sColorDirection = 1.0f;
 static float sColorRate;
@@ -585,7 +576,7 @@ void ModelBase::fn_8008C950() {
     mUnk090 = lod.mHandle.fn_80476130();
     mBoundCenter = (lod.mChunk->GetMax() + lod.mChunk->GetMin()) * 0.5f;
     mBoundRadius = 0.5f * (lod.mChunk->GetMax() - lod.mChunk->GetMin()).fn_8000D3A4();
-    fn_800902C0((MotionBuffer*)0, 0);
+    fn_800902C0(0, 0);
 }
 
 void ModelBase::DrawRegister() {
@@ -726,7 +717,7 @@ void ModelBase::Render(RenderManager* pParam) {
         fn_8008E818(pParam);
         const int* remap = mLod[mUnk008.mLodNo].mUnk10.GetData();
         if (pParam->mKind == 10) {
-            fn_800902C0((MotionBuffer*)0, 0);
+            fn_800902C0(0, 0);
             fn_80091684(pParam->mCamera.mViewMtx, remap);
         }
         mUnk008.mLodNo = lodNo;
@@ -856,7 +847,7 @@ int ModelBase::VFunc03(const Matrix3x4* matrix, const Vector3* position, const F
     return 1;
 }
 
-void ModelBase::fn_800902C0(MotionBuffer* buffer, boost::function<void(MotionBuffer*, int)> callback) {
+void ModelBase::fn_800902C0(MotionBuffer* buffer, NodeCallback callback) {
     Unk008& pose = fn_8008D784();
     const ModelChunk* chunk = mLod[pose.mLodNo].mChunk;
     const int* remap = mLod[pose.mLodNo].mUnk10.GetData();

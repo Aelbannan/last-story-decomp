@@ -27,7 +27,7 @@ struct ColliTransform {
     unsigned int mField00;      // +0x00, attribute id, compared without a sign at 0x80320F58
     unsigned int mField04;      // +0x04, bit flags, compared without a sign (0x8004F288)
     int mField08;               // +0x08
-    unsigned char mField0C[20]; // +0x0C
+    unsigned int mField0C[5];   // +0x0C, words (0x8043F694)
 };
 struct ColliPoint {
     float mX;

@@ -249,8 +249,9 @@ atn/Model.cpp:
 	.sbss       start:0x8087EF18 end:0x8087EF28
 	.sdata2     start:0x80880BF8 end:0x80880C38
 
-unk/unk_8009A5CC.cpp:
-	.text       start:0x8009A5CC end:0x8009B93C
+unk/unk_80099F74.cpp:
+	.text       start:0x80099F74 end:0x8009B93C
+	.data       start:0x80778930 end:0x80778958
 	.sdata2     start:0x80880C38 end:0x80880C48
 
 atn/ModelDraw.cpp:
@@ -2488,7 +2489,7 @@ Gun.cpp:
 	.sdata2     start:0x80886A10 end:0x80886A20
 
 unk/unk_8043F5C4.cpp:
-	.text       start:0x8043F5C4 end:0x8043F63C
+	.text       start:0x8043F5C4 end:0x8043FA08
 	.rodata     start:0x807544B8 end:0x807544C0
 
 unk/unk_8043FA08.cpp:
@@ -2515,6 +2516,9 @@ HomingBullet.cpp:
 	.data       start:0x8078F2B8 end:0x8078F2F8
 	.bss        start:0x807C8A38 end:0x807C8A48
 	.sdata2     start:0x80886A80 end:0x80886AE8
+
+unk/unk_80442B50.cpp:
+	.text       start:0x80442B50 end:0x80442F10
 
 Inventory.cpp:
 	.text       start:0x80442F10 end:0x8044D710
@@ -3326,6 +3330,12 @@ SpecialEnemyFactory.cpp:
 	.rodata     start:0x80763330 end:0x807637E0
 	.data       start:0x80797488 end:0x807975B0
 	.sdata2     start:0x80888298 end:0x808882A0
+
+StrapTask.cpp:
+	.text       start:0x805A620C end:0x805A6A84
+	.rodata     start:0x807637E0 end:0x80763838
+	.data       start:0x807975B0 end:0x807975E8
+	.sdata2     start:0x808882A0 end:0x808882E0
 
 Sword.cpp:
 	.text       start:0x805A6A84 end:0x805A6B58

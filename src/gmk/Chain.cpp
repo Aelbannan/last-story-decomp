@@ -63,7 +63,7 @@ bool Chain::Query() {
 
 void Chain::fn_8043B9E0() {
     mModel.fn_80316E38(atn::TransMatrix(mPosition.x, mPosition.y - 1.4f, mPosition.z));
-    mModel.fn_800902C0((atn::MotionBuffer*)0, 0);
+    mModel.fn_800902C0(0, 0);
 
     Node node;
     std::vector<Node> nodes;
@@ -168,7 +168,7 @@ void Chain::fn_8043C508() {
         modelMtx.Translate(mPosition.x, mPosition.y - 1.4f, mPosition.z);
         modelMtx.fn_80149624(angle);
         mModel.fn_80316E38(modelMtx);
-        mModel.fn_800902C0((atn::MotionBuffer*)0, 0);
+        mModel.fn_800902C0(0, 0);
         for (int i = 0; i < mNodeNum; i++) {
             mUnk330[i].mUnk1C = *mModel.GetNodeMatrix(mUnk330[i].mUnk00);
             mUnk330[i].mUnk04 = mUnk330[i].mUnk1C.GetTranslation();
