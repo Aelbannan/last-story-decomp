@@ -521,19 +521,37 @@ unk/unk_800D5A3C.cpp:
 	.rodata     start:0x80734638 end:0x80734640
 	.sdata2     start:0x808811D8 end:0x808811E0
 
+unk/unk_800D5C84.cpp:
+	.text       start:0x800D5C84 end:0x800D6898
+	.bss        start:0x807C75E8 end:0x807C77E8
+	.sbss       start:0x8087EFF8 end:0x8087F000
+	.sdata2     start:0x808811E0 end:0x80881208
+
 atn/TextureCacheManager.cpp:
 	.text       start:0x800D6898 end:0x800D6BE0
 	.rodata     start:0x80734640 end:0x807346A0
 	.data       start:0x80779700 end:0x80779758
 
 atn/TextureComposite.cpp:
-	.text       start:0x800D71D4 end:0x800D775C
+	.text       start:0x800D6BE0 end:0x800D81CC
+	.rodata     start:0x807346A0 end:0x80734758
+	.data       start:0x80779758 end:0x80779810
+	.sdata2     start:0x80881208 end:0x80881218
 
-atn/TextureCompositeCommand.cpp:
-	.text       start:0x800D775C end:0x800D81CC
+atn/CompositedTexture.cpp:
+	.text       start:0x800D81CC end:0x800D87A4
+	.rodata     start:0x80734758 end:0x80734760
+	.data       start:0x80779810 end:0x80779830
+	.bss        start:0x807C77E8 end:0x807C7800
+	.sbss       start:0x8087F000 end:0x8087F008
+	.sdata2     start:0x80881218 end:0x80881220
 
 atn/CompositeIntensityTintMulti.cpp:
-	.text       start:0x800D8E84 end:0x800D9410
+	.text       start:0x800D87A4 end:0x800D9410
+	.rodata     start:0x80734760 end:0x807347E0
+	.data       start:0x80779830 end:0x80779868
+	.bss        start:0x807C7800 end:0x807C7810
+	.sdata2     start:0x80881220 end:0x80881228
 
 atn/TextAnimation.cpp:
 	.text       start:0x800D9410 end:0x800DC12C
@@ -542,6 +560,18 @@ atn/TextAnimation.cpp:
 	.sdata      start:0x8087D940 end:0x8087D960
 	.sbss       start:0x8087F008 end:0x8087F010
 	.sdata2     start:0x80881228 end:0x80881258
+
+atn/StringUtil.cpp:
+	.text       start:0x800DC12C end:0x800DCA70
+	.rodata     start:0x80734870 end:0x80734D00
+	.sdata2     start:0x80881258 end:0x80881260
+
+atn/VideoTHP.cpp:
+	.text       start:0x800DCA70 end:0x800DD1EC
+	.rodata     start:0x80734D00 end:0x80734DC0
+	.data       start:0x807798D8 end:0x80779950
+	.sbss       start:0x8087F010 end:0x8087F018
+	.sdata2     start:0x80881260 end:0x80881290
 
 unk/unk_800DD1EC.cpp:
 	.text       start:0x800DD1EC end:0x800DDA34

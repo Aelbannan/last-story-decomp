@@ -1,6 +1,7 @@
 #include "atn/LH_Motion.h"
 
 #include "atn/ChunkFile.h"
+#include "atn/Crc.h"
 #include "atn/LoadMotion.h"
 #include "atn/Loader.h"
 #include "atn/MotionChunk.h"
@@ -10,7 +11,6 @@
 
 extern "C" {
 char* strrchr(const char* str, int ch);  // missing in the header of the library
-unsigned int fn_800DC500(const unsigned char* data, unsigned int size);  // checksum
 }
 
 namespace atn {
@@ -40,7 +40,7 @@ LoadMotion::LoadMotion(const char* name) : LoadCore(name), mMotionCrc(0), mUnk60
     if (pos != std::string::npos) {
         path.erase(pos);
     }
-    mMotionCrc = fn_800DC500((const unsigned char*)path.c_str(), path.size());
+    mMotionCrc = fn_800DC500(path.c_str(), path.size());
 
     const char* fileName = GetFileName(name);
     if (strlen(fileName) > 3 && fileName[0] == 'f' && fileName[1] == 'c' && fileName[2] == '_') {

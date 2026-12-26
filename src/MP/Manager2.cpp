@@ -102,7 +102,6 @@ struct SkillOption {
 
 extern "C" {
 
-char* fn_800DC97C(int value, char* text, int base);
 int fn_806ABE70(const char* text);  // sets the own status text that the friends see
 int fn_806ABEE0(char* text);        // and returns it
 

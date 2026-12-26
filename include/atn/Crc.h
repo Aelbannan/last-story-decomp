@@ -13,4 +13,7 @@ unsigned int crc32(const char* text);
 // second argument, which is not read.
 extern "C" unsigned int fn_800DC880(const char* text, int unused);
 
+// The checksum of crc32 for data that is no text.
+extern "C" unsigned int fn_800DC500(const char* data, unsigned int size);
+
 #endif  // ATN_CRC_H

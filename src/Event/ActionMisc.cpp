@@ -29,6 +29,7 @@
 #include "atn/SE.h"
 #include "atn/SoundCore.h"
 #include "atn/SoundManager.h"
+#include "atn/StringUtil.h"
 #include "atn/TextAnimation.h"
 
 #include <cwchar>
@@ -51,9 +52,6 @@ extern const atn::Vector3 lbl_807C7030;  // zero vector
 int fn_805A38F4(const char* name, int, int);
 
 int fn_803CE160(int, int, int);
-
-// Messages
-wchar_t* fn_800DC3C8(wchar_t* str, const wchar_t* separators, wchar_t** next);  // wcstok
 
 // Slots that keep the group of an effect, so that a later action can stop it.
 }

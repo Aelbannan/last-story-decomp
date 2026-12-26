@@ -36,16 +36,13 @@
 #include "atn/MemoryManager.h"
 #include "atn/RenderConfig.h"
 #include "atn/SE.h"
+#include "atn/StringUtil.h"
 #include "db/EventTable.h"
 
 extern "C" {
 // Methods of Event::Sequence in other files.
 void fn_80575FD0(Event::Sequence* sequence);  // frees the file
 void fn_8057625C(Event::Sequence* sequence);
-
-// The file of all resources.
-
-wchar_t* fn_800DC3C8(wchar_t* str, const wchar_t* separators, wchar_t** next);  // wcstok
 }
 
 namespace Event {

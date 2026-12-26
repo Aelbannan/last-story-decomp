@@ -30,16 +30,10 @@ public:
     virtual void Composite();                                                       // slot 3, 0x800D8FEC
     virtual Color* GetColor(int index);                                             // slot 4, 0x800D9400
 
-    // Inlined in 0x80095750 and 0x8008B140; the names are descriptive.
-    const CompositedTextureHandle& GetHandle() const { return mResult; }
-    int GetUnk008() const { return mUnk008; }
-
 private:
-    CompositedTextureHandle mResult;           // +0x004
-    int mUnk008;                               // +0x008: set by Composite
     int mComposited;                           // +0x00C: also set if the result already existed
     TextureComposite mComposite;               // +0x010
-    Color mColors[18];                         // +0x030: three per mask
+    Color mColors[6][3];                       // +0x030
     int mEnabled[6][3];                        // +0x150
     Texture mTexture;                // +0x198
     Texture mMasks[6];               // +0x1C8

@@ -1,20 +1,24 @@
 #pragma once
 #ifndef ATN_TEXTURECOMPOSITECOPYALPHA_H
 #define ATN_TEXTURECOMPOSITECOPYALPHA_H
+
+#include "atn/Color.h"
+#include "atn/Texture.h"
 #include "atn/TextureCompositeCommand.h"
 
 namespace atn {
+
+// Draws the alpha of a texture as a gray picture, multiplied by a color. sizeof 0x18 (allocation in 0x800D8FEC).
 class TextureCompositeCopyAlpha : public TextureCompositeCommand {
 public:
-    virtual ~TextureCompositeCopyAlpha();
-    virtual void Execute();
+    TextureCompositeCopyAlpha(const Texture* texture, Color color) : mTexture(texture), mColor(color) {}  // 0x800D8BD8
+    virtual void Execute();  // 0x800D7F18
+
 private:
-    _GXTexObj* mTexture;
-    float mColorR;
-    float mColorG;
-    float mColorB;
-    float mColorA;
+    const Texture* mTexture;  // +0x04
+    Color mColor;             // +0x08
 };
 
 }  // namespace atn
+
 #endif  // ATN_TEXTURECOMPOSITECOPYALPHA_H

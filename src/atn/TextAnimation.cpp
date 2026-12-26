@@ -8,8 +8,7 @@
 #include "atn/Font.h"
 #include "atn/RenderConfig.h"
 #include "atn/SimpleArray.h"
-
-extern "C" wchar_t* fn_800DC3C8(wchar_t* str, const wchar_t* separators, wchar_t** next);  // wcstok
+#include "atn/StringUtil.h"
 
 namespace atn {
 

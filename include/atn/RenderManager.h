@@ -148,8 +148,8 @@ public:
 
     void fn_800C06B0(const RenderConfig::Fog& fog);  // 0x800C06B0: sets the fog unless it is set already
     void fn_800C08B0();                              // 0x800C08B0: turns it off
-    // 0x800C0900: texture matrix for one kind of coordinates; the last three belong to kind 4.
-    Matrix3x4 fn_800C0900(int kind, int arg1, int arg2, int arg3) const;
+    // 0x800C0900: texture matrix for one kind of coordinates (atn/Unk800D5C84.h); the last three belong to kind 4.
+    Matrix3x4 fn_800C0900(int kind, int cameraNo, int arg2, const Sphere* sphere) const;
 
     int fn_800C0A50(const AABB& box) const;           // 0x800C0A50: 0 if the box is hidden by an occluder
     Texture& fn_800C0A8C();                           // 0x800C0A8C: picture of the first LayerReflect

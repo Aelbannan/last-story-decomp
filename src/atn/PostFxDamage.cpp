@@ -7,6 +7,7 @@
 #include "atn/RenderConfig.h"
 #include "atn/RenderManager.h"
 #include "atn/Texture.h"
+#include "atn/Unk800D5C84.h"
 
 #include <math.h>
 #include <revolution/GX.h>
@@ -14,8 +15,6 @@
 #ifndef MAX
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #endif
-
-extern "C" void fn_800D5C84(atn::Matrix3x4& matrix, float scaleX, float scaleY, float sine, float cosine, float transX, float transY);
 
 extern "C" void fn_800AB774(const GXTexObj* source, unsigned char* destination, int width, int height, int format,
                             float angle, float zoom, const float* kernel = 0) {
@@ -64,16 +63,16 @@ extern "C" void fn_800AB774(const GXTexObj* source, unsigned char* destination, 
     atn::Matrix3x4 matrix0;
     matrix0.SetIdentity();
     atn::Matrix3x4 matrix1;
-    fn_800D5C84(matrix1, 1.0f + scaleX, 1.0f + scaleY, sinf(angle), cosf(angle), 0.5f * scaleX,
+    atn::fn_800D5C84(matrix1, 1.0f + scaleX, 1.0f + scaleY, sinf(angle), cosf(angle), 0.5f * scaleX,
                 0.5f * scaleY);
     atn::Matrix3x4 matrix2;
-    fn_800D5C84(matrix2, 1.0f + 2.0f * scaleX, 1.0f + 2.0f * scaleY, sinf(2.0f * angle), cosf(2.0f * angle), 0.5f * (2.0f * scaleX),
+    atn::fn_800D5C84(matrix2, 1.0f + 2.0f * scaleX, 1.0f + 2.0f * scaleY, sinf(2.0f * angle), cosf(2.0f * angle), 0.5f * (2.0f * scaleX),
                 0.5f * (2.0f * scaleY));
     atn::Matrix3x4 matrix3;
-    fn_800D5C84(matrix3, 1.0f + 3.0f * scaleX, 1.0f + 3.0f * scaleY, sinf(-1.0f * angle), cosf(-1.0f * angle), 0.5f * (3.0f * scaleX),
+    atn::fn_800D5C84(matrix3, 1.0f + 3.0f * scaleX, 1.0f + 3.0f * scaleY, sinf(-1.0f * angle), cosf(-1.0f * angle), 0.5f * (3.0f * scaleX),
                 0.5f * (3.0f * scaleY));
     atn::Matrix3x4 matrix4;
-    fn_800D5C84(matrix4, 1.0f + 4.0f * scaleX, 1.0f + 4.0f * scaleY, sinf(-2.0f * angle), cosf(-2.0f * angle), 0.5f * (4.0f * scaleX),
+    atn::fn_800D5C84(matrix4, 1.0f + 4.0f * scaleX, 1.0f + 4.0f * scaleY, sinf(-2.0f * angle), cosf(-2.0f * angle), 0.5f * (4.0f * scaleX),
                 0.5f * (4.0f * scaleY));
     GXLoadTexMtxImm(matrix0.m, GX_TEXMTX0, GX_MTX_2x4);
     GXLoadTexMtxImm(matrix1.m, GX_TEXMTX1, GX_MTX_2x4);

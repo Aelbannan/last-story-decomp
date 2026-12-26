@@ -33,7 +33,7 @@ public:
         mUnk2D = wrapS;
         mUnk2E = wrapT;
     }
-    // Inlined in 0x800AD484 and 0x800AECD4, the names are descriptive.
+    // 0x800D8828, 0x800D884C; the names are descriptive.
     int GetWidth() const { return GXGetTexObjWidth(&mTexObj); }
     int GetHeight() const { return GXGetTexObjHeight(&mTexObj); }
     GXTexFmt GetFormat() const { return GXGetTexObjFmt(&mTexObj); }

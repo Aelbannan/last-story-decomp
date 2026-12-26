@@ -1,0 +1,209 @@
+#include "atn/Unk800D5C84.h"
+
+#include "atn/Camera.h"
+#include "atn/Light.h"
+#include "atn/MatrixUtil.h"
+#include "atn/RenderManager.h"
+#include "atn/Scene.h"
+#include "atn/Sphere.h"
+
+#include <math.h>
+#include <string.h>
+
+namespace atn {
+
+void fn_800D5C84(Matrix3x4& matrix, float scaleX, float scaleY, float sine, float cosine, float transX, float transY) {
+    matrix.m[0][0] = scaleX * cosine;
+    matrix.m[0][1] = scaleX * sine;
+    matrix.m[0][2] = 0.0f;
+    matrix.m[0][3] = scaleX * (-0.5f * sine - 0.5f * cosine + 0.5f - transX);
+    matrix.m[1][0] = -scaleY * sine;
+    matrix.m[1][1] = scaleY * cosine;
+    matrix.m[1][2] = 0.0f;
+    matrix.m[1][3] = scaleY * (0.5f * sine - 0.5f * cosine - 0.5f + transY) + 1.0f;
+    matrix.m[2][0] = 0.0f;
+    matrix.m[2][1] = 0.0f;
+    matrix.m[2][2] = 1.0f;
+    matrix.m[2][3] = 0.0f;
+}
+
+void fn_800D5D00(Matrix3x4& matrix, float angle, float aspect, float scaleS, float scaleT, float transS, float transT) {
+    angle = angle * 0.5f;
+    angle = angle * ((float)M_PI / 180.0f);
+    float cot = 1.0f / tanf(angle);
+    memset(&matrix, 0, sizeof(matrix));
+    matrix.m[0][0] = cot / aspect * scaleS;
+    matrix.m[0][1] = 0.0f;
+    matrix.m[0][2] = -transS;
+    matrix.m[0][3] = 0.0f;
+    matrix.m[1][0] = 0.0f;
+    matrix.m[1][1] = cot * scaleT;
+    matrix.m[1][2] = -transT;
+    matrix.m[1][3] = 0.0f;
+    matrix.m[2][0] = 0.0f;
+    matrix.m[2][1] = 0.0f;
+    matrix.m[2][2] = -1.0f;
+    matrix.m[2][3] = 0.0f;
+}
+
+void fn_800D5E18(Matrix3x4& matrix, float top, float bottom, float left, float right, float scaleS, float scaleT,
+                 float transS, float transT) {
+    memset(&matrix, 0, sizeof(matrix));
+    float tmp;
+    tmp = 1.0f / (right - left);
+    matrix.m[0][0] = 2.0f * tmp * scaleS;
+    matrix.m[0][1] = 0.0f;
+    matrix.m[0][2] = 0.0f;
+    matrix.m[0][3] = -(right + left) * tmp * scaleS + transS;
+    matrix.m[1][0] = 0.0f;
+    tmp = 1.0f / (top - bottom);
+    matrix.m[1][1] = 2.0f * tmp * scaleT;
+    matrix.m[1][2] = 0.0f;
+    matrix.m[1][3] = -(top + bottom) * tmp * scaleT + transT;
+    matrix.m[2][0] = 0.0f;
+    matrix.m[2][1] = 0.0f;
+    matrix.m[2][2] = 0.0f;
+    matrix.m[2][3] = 1.0f;
+}
+
+Matrix3x4 fn_800D5F68(int kind, int cameraNo, int arg2, const Sphere* sphere) {
+    const Camera& viewCamera = RenderManager::instance_->GetCamera();
+    Matrix3x4 result;
+    result.SetIdentity();
+    switch (kind) {
+    case 1: {
+        Matrix3x4 texture;
+        texture.SetIdentity();
+        texture.m[0][0] = 0.5f;
+        texture.m[0][3] = 0.5f;
+        texture.m[1][1] = -0.5f;
+        texture.m[1][3] = 0.5f;
+        texture.m[2][2] = 0.0f;
+        texture.m[2][3] = 1.0f;
+        result = texture;
+        break;
+    }
+    case 2: {
+        Matrix3x4 texture;
+        texture.SetIdentity();
+        texture.m[0][0] = 0.5f;
+        texture.m[0][3] = 0.5f;
+        texture.m[1][1] = -0.5f;
+        texture.m[1][3] = 0.5f;
+        texture.m[2][2] = 0.0f;
+        texture.m[2][3] = 1.0f;
+        Matrix3x4 view = RenderManager::instance_->mCamera.mViewMtx;
+        Matrix3x4 inverseView = RenderManager::instance_->mCamera.mInverseViewMtx;
+        Vector3 direction = RenderManager::instance_->mScene->GetLight(0)->mDirection;
+        Vector3 up;
+        if (fabsf(direction.x) < 0.000001f && fabsf(direction.z) < 0.000001f) {
+            up.x = up.y = 0.0f;
+            if (direction.y <= 0.0f) {
+                up.z = -1.0f;
+            } else {
+                up.z = 1.0f;
+            }
+        } else {
+            up.x = up.z = 0.0f;
+            up.y = 1.0f;
+        }
+        Vector3 axisX;
+        axisX = direction.CrossProduct(up);
+        axisX.fn_800F7FF0();
+        Vector3 axisY;
+        axisY = axisX.CrossProduct(direction);
+        Matrix3x4 light;
+        light.m[0][3] = light.m[1][3] = light.m[2][3] = 0.0f;
+        SetRow(light, 0, axisX);
+        SetRow(light, 1, axisY);
+        SetRow(light, 2, -direction);
+        inverseView.fn_8010F668();
+        result = texture * (light * inverseView);
+        break;
+    }
+    case 3: {
+        Matrix3x4 texture;
+        memset(&texture, 0, sizeof(texture));
+        texture.m[0][0] = 0.5f;
+        texture.m[0][3] = 0.5f;
+        texture.m[1][1] = -0.5f;
+        texture.m[1][3] = 0.5f;
+        texture.m[2][2] = 0.0f;
+        texture.m[2][3] = 1.0f;
+        Matrix3x4 view = RenderManager::instance_->mCamera.mViewMtx;
+        Matrix3x4 inverseView = RenderManager::instance_->mCamera.mInverseViewMtx;
+        Vector3 direction = RenderManager::instance_->mScene->GetLight(0)->mDirection;
+        if (direction.x == 0.0f && direction.y == 0.0f && direction.z == 0.0f) {
+            direction.y = -1.0f;
+        }
+        Vector3 viewDirection = RenderManager::instance_->mCamera.GetDirection();
+        Vector3 half = direction + viewDirection;
+        if (half.x == 0.0f && half.y == 0.0f && half.z == 0.0f) {
+            half.z = -1.0f;
+        }
+        Vector3 axisZ = half.GetNormalize();
+        Vector3 up(0.0f, 1.0f, 0.0f);
+        if (fabsf(half.x) < 0.000001f && fabsf(half.z) < 0.000001f) {
+            up.x = up.y = 0.0f;
+            if (half.y <= 0.0f) {
+                up.z = -1.0f;
+            } else {
+                up.z = 1.0f;
+            }
+        } else {
+            up.x = up.z = 0.0f;
+            up.y = 1.0f;
+        }
+        Vector3 axisX = axisZ.CrossProduct(up);
+        axisX.fn_800F7FF0();
+        Vector3 axisY = axisX.CrossProduct(axisZ);
+        axisY.fn_800F7FF0();
+        Matrix3x4 light;
+        light.m[0][3] = light.m[1][3] = light.m[2][3] = 0.0f;
+        SetRow(light, 0, axisX);
+        SetRow(light, 1, axisY);
+        SetRow(light, 2, axisZ);
+        inverseView.fn_8010F668();
+        result = texture * (light * inverseView);
+        break;
+    }
+    case 4: {
+        const Camera* camera = &viewCamera;
+        if (cameraNo > 0) {
+            if (sphere != 0) {
+                // Above the sphere, looking down on it.
+                static Camera sCamera(Camera::CAM_TYPE_0, Camera::CAM_PROJECTION_1);
+                sCamera.SetPosition(sphere->mCenter + Vector3(0.0f, 2.0f * sphere->mRadius, 0.0f));
+                sCamera.SetTarget(sphere->mCenter);
+                sCamera.SetUpVector(0.0f, 0.0f, 1.0f);
+                sCamera.SetTop(sphere->mCenter.y + 2.0f * sphere->mRadius);
+                sCamera.SetBottom(sphere->mCenter.y - 2.0f * sphere->mRadius);
+                sCamera.SetRight(sphere->mCenter.x - 2.0f * sphere->mRadius);
+                sCamera.SetLeft(sphere->mCenter.x + 2.0f * sphere->mRadius);
+                sCamera.CalcMatrix();
+                camera = &sCamera;
+            } else {
+                Scene* scene = RenderManager::GetInstance()->fn_804923AC();
+                if (cameraNo < scene->fn_800C2418()) {
+                    camera = scene->fn_800C2520(cameraNo);
+                }
+            }
+        }
+        Matrix3x4 inverseView = viewCamera.mInverseViewMtx;
+        Matrix3x4 view = camera->mViewMtx;
+        Matrix3x4 projection;
+        if (camera->mProjection == Camera::CAM_PROJECTION_1) {
+            fn_800D5E18(projection, camera->GetTop(), camera->GetBottom(), camera->GetLeft(), camera->GetRight(), 0.5f,
+                        -0.5f, 0.5f, 0.5f);
+        } else {
+            fn_800D5D00(projection, 180.0f * camera->GetAngleOfView() / (float)M_PI, camera->mAspectRate, 0.5f, -0.5f, 0.5f,
+                        0.5f);
+        }
+        result = projection * (view * inverseView);
+        break;
+    }
+    }
+    return result;
+}
+
+}  // namespace atn

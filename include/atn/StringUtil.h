@@ -29,4 +29,11 @@ inline bool IsNotEmpty(const char* str) { return str != 0 && strlen(str) != 0; }
 // of the text. The name is unknown.
 extern "C" const char* fn_8007A994(const char* text, const char* delimiters, int* length);
 
+// Wrappers of functions of the C library, their names are unknown.
+extern "C" {
+wchar_t* fn_800DC3C8(wchar_t* str, const wchar_t* separators, wchar_t** next);  // 0x800DC3C8: wcstok
+char* fn_800DC978(char* str);                                                  // 0x800DC978: changes the text to upper case
+char* fn_800DC97C(int value, char* text, int base);                            // 0x800DC97C: itoa
+}
+
 #endif  // ATN_STRINGUTIL_H

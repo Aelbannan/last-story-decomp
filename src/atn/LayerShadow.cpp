@@ -9,6 +9,7 @@
 #include "atn/RenderConfig.h"
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
+#include "atn/Unk800D5C84.h"
 
 #include <math.h>
 #include <revolution/GX.h>
@@ -18,10 +19,6 @@
 
 extern "C" {
 extern unsigned char lbl_8087EFB0;
-
-// The same as C_MTXLightOrtho.
-void fn_800D5E18(atn::Matrix3x4& matrix, float top, float bottom, float left, float right, float scaleS, float scaleT,
-                 float transS, float transT);
 }
 
 namespace atn {

@@ -24,15 +24,11 @@
 #include "NpcManager.h"
 #include "PlayerManager.h"
 #include "TeamAIManager.h"
+#include "atn/Crc.h"
 #include "atn/Matrix3x4.h"
 #include "db/CharaParam.h"
 #include "db/EquipParam.h"
 #include "db/Item.h"
-
-// Functions whose class has no declaration for them yet.
-extern "C" {
-unsigned int fn_800DC500(const unsigned char* data, unsigned int size);  // checksum
-}
 
 // Instances of other classes. The original names are unknown.
 extern int lbl_8087DD64;  // version of the save data that is loaded
@@ -916,7 +912,7 @@ inline void GameSaveData::Unk133A8::Save() {
 }
 
 inline unsigned int GameSaveData::CalcCrc() const {
-    return fn_800DC500((const unsigned char*)this, (const unsigned char*)&mCrc - (const unsigned char*)this);
+    return fn_800DC500((const char*)this, (const char*)&mCrc - (const char*)this);
 }
 
 // 0x803BDEE4
@@ -1064,7 +1060,7 @@ void GameSaveDataHeader::SetMembers(GameSaveDataHeader& other) {
 
 // 0x803BEA7C
 void GameSaveDataHeader::fn_803BEA7C() {
-    mCrc = fn_800DC500((const unsigned char*)this, (const unsigned char*)&mCrc - (const unsigned char*)this);
+    mCrc = fn_800DC500((const char*)this, (const char*)&mCrc - (const char*)this);
 }
 
 // 0x803BEAB4
@@ -1080,7 +1076,7 @@ int GameSaveDataHeader::IsEnable() const {
 
 // 0x803BEB54
 int GameSaveDataHeader::fn_803BEB54() const {
-    if (mVersion >= 13 && mCrc != fn_800DC500((const unsigned char*)this, (const unsigned char*)&mCrc - (const unsigned char*)this)) {
+    if (mVersion >= 13 && mCrc != fn_800DC500((const char*)this, (const char*)&mCrc - (const char*)this)) {
         return 1;
     }
     return 0;

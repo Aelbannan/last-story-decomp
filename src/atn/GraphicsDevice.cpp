@@ -18,6 +18,7 @@
 #include "atn/Scene.h"
 #include "atn/TextureCacheManager4x128.h"
 #include "atn/TextureCacheManager8x32.h"
+#include "atn/Unk800D5C84.h"
 
 #include <math.h>
 #include <revolution/GX.h>
@@ -29,13 +30,6 @@
 
 extern "C" {
 unsigned long GXResetOverflowCount();
-
-// 0x800D5C84: texture matrix from a scale, a rotation (sine and cosine) and a translation.
-void fn_800D5C84(atn::Matrix3x4& matrix, float scaleX, float scaleY, float sine, float cosine, float transX,
-                 float transY);
-// 0x800D5E18: the same as C_MTXLightOrtho.
-void fn_800D5E18(atn::Matrix3x4& matrix, float top, float bottom, float left, float right, float scaleS, float scaleT,
-                 float transS, float transT);
 }
 
 namespace atn {

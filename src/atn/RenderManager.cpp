@@ -28,6 +28,7 @@
 #include "atn/RenderConfig.h"
 #include "atn/Scene.h"
 #include "atn/SimpleVector.h"
+#include "atn/Unk800D5C84.h"
 
 #include <algorithm>
 #include <revolution/GX.h>
@@ -40,9 +41,6 @@
 extern "C" void fn_800C5644();
 
 namespace atn {
-
-// 0x800D5F68: texture matrix for one kind of coordinates
-Matrix3x4 fn_800D5F68(int kind, int arg1, int arg2, int arg3);
 
 RenderManager* RenderManager::instance_;
 Scene* RenderManager::sMainScene;
@@ -558,7 +556,7 @@ void RenderManager::fn_800C08B0() {
     }
 }
 
-Matrix3x4 RenderManager::fn_800C0900(int kind, int arg1, int arg2, int arg3) const {
+Matrix3x4 RenderManager::fn_800C0900(int kind, int cameraNo, int arg2, const Sphere* sphere) const {
     switch (kind) {
     case 1:
         return mUnk800;
@@ -567,10 +565,10 @@ Matrix3x4 RenderManager::fn_800C0900(int kind, int arg1, int arg2, int arg3) con
     case 3:
         return mUnk7D0;
     case 4:
-        if (arg1 <= 0) {
+        if (cameraNo <= 0) {
             return mUnk830;
         }
-        return fn_800D5F68(4, arg1, arg2, arg3);
+        return fn_800D5F68(4, cameraNo, arg2, sphere);
     }
     return mUnk860;
 }
