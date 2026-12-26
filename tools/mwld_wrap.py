@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Wrapper around GC/1.3.2 mwldeppc.exe to bypass Windows' 512 open-file limit.
+"""Wrapper around GC/1.3.2 mwldeppc.exe to bypass its 512 open-file limit.
 
 Old MSVC6 mwldeppc.exe (GC/1.3.2) fails once the response file exceeds ~500 .o
-files. When needed, this wrapper merges adjacent pure-.text objects using
+files (under wibo it hangs instead). When needed, this wrapper merges adjacent pure-.text objects using
 powerpc-eabi-ld -r, strips the concatenated .comment/.note.split sections, and
 runs `dtk elf fixup` so mwld receives clean Metrowerks metadata and produces a
 byte-exact DOL.
@@ -45,19 +45,19 @@ def is_text_only(path: Path) -> bool:
 
 def main() -> int:
     # Expected invocation:
-    #   mwld_wrap.py <mwld> <ld> <objcopy> <dtk> -- <mwld args...>
+    #   mwld_wrap.py [<wibo|wine>] <mwld> <ld> <objcopy> <dtk> -- <mwld args...>
     sep = sys.argv.index("--")
-    mwld, ld, objcopy, dtk = sys.argv[1:sep]
+    *mwld, ld, objcopy, dtk = sys.argv[1:sep]
     mwld_args = sys.argv[sep + 1 :]
 
     rsp_idx = next((i for i, a in enumerate(mwld_args) if a.startswith("@")), None)
     if rsp_idx is None:
-        return subprocess.run([mwld, *mwld_args]).returncode
+        return subprocess.run([*mwld, *mwld_args]).returncode
 
     rsp_path = Path(mwld_args[rsp_idx][1:])
     objs = [l.strip() for l in rsp_path.read_text(encoding="utf-8").splitlines() if l.strip()]
     if len(objs) <= THRESHOLD:
-        return subprocess.run([mwld, *mwld_args]).returncode
+        return subprocess.run([*mwld, *mwld_args]).returncode
 
     chunk_dir = rsp_path.parent / "mwld_chunks"
     chunk_dir.mkdir(parents=True, exist_ok=True)
@@ -92,7 +92,7 @@ def main() -> int:
     merged_rsp.write_text("\n".join(final_objs) + "\n", encoding="utf-8")
     new_args = list(mwld_args)
     new_args[rsp_idx] = f"@{merged_rsp}"
-    return subprocess.run([mwld, *new_args]).returncode
+    return subprocess.run([*mwld, *new_args]).returncode
 
 
 if __name__ == "__main__":
