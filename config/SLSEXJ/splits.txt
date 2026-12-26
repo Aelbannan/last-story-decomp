@@ -67,7 +67,10 @@ ApplySkill.cpp:
 	.sdata2     start:0x808807C8 end:0x80880830
 
 AreaEffConfig.cpp:
-	.text       start:0x80041A80 end:0x80042E20
+	.text       start:0x80041A80 end:0x8004318C
+	.rodata     start:0x80730C78 end:0x80730D48
+	.data       start:0x807772B0 end:0x80777358
+	.sdata      start:0x8087D6F8 end:0x8087D710
 	.sdata2     start:0x80880830 end:0x80880838
 
 ArenaTask.cpp:

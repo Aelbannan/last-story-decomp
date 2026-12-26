@@ -3,7 +3,9 @@
 
 #include "atn/Color.h"
 #include "atn/LH_Binary.h"
+#include "atn/SimpleArray.h"
 #include "atn/Task.h"
+#include "atn/static_string.h"
 
 // Colours that the effects take in an area: the word EFF_CONFIG of the map file (0x80494354). sizeof 0x98.
 class AreaEffConfig : public atn::Task {
@@ -13,23 +15,23 @@ public:
     // Values of the entry with the number type; a name selects one of several.
     const atn::Color* fn_80043014(int type, const char* name) const;  // 0x80043014
 
+    AreaEffConfig(atn::Task* parent, const char* name);
     virtual ~AreaEffConfig();
     virtual bool Query();
-    virtual void LoopExecute();
-    virtual void Draw();
 
-    struct Info;
-
-    struct InfoArray {
-        unsigned int mCount;  // +0x00
-        Info* mItems;         // +0x04
-
-        ~InfoArray();
+    struct Info {
+        unsigned int mNameCrc;                                   // +0x00
+        int mType;                                               // +0x04
+        atn::Color mColor;                                       // +0x08
+        atn::SimpleArray<atn::static_string<32, char> > mNames;  // +0x18
     };
 
-    atn::LH_Binary mFile;     // +0x48
-    InfoArray mInfos;         // +0x50
-    float mFloats[16];        // +0x58
+private:
+    void fn_80041D44();  // 0x80041D44
+
+    atn::LH_Binary mFile;            // +0x48
+    atn::SimpleArray<Info> mInfos;   // +0x50
+    atn::Color mDefaultColors[4];    // +0x58
 };
 
 #endif  // AREAEFFCONFIG_H

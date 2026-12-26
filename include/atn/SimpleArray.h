@@ -21,6 +21,7 @@ template <typename T>
 class SimpleArray : public SimpleArrayBase {
 public:
     SimpleArray() : mData(0) {}
+    SimpleArray(const SimpleArray& other) : mData(0) { *this = other; }  // inlined in 0x800427C8
     ~SimpleArray() { Destroy(); }
 
     void Destroy() {
