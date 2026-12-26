@@ -77,8 +77,10 @@ inline Quaternion EulerQuaternion(float x, float y, float z) {
     nw4r::math::SinCosRad(&sinY, &cosY, y / 2.0f);
     nw4r::math::SinCosRad(&sinZ, &cosZ, z / 2.0f);
     Quaternion result;
-    result.w = cosX * (cosY * cosZ) + sinX * (sinY * sinZ);
-    result.x = sinX * (cosY * cosZ) - cosX * (sinY * sinZ);
+    float cosYZ = cosY * cosZ;
+    float sinYZ = sinY * sinZ;
+    result.w = cosX * cosYZ + sinX * sinYZ;
+    result.x = sinX * cosYZ - cosX * sinYZ;
     result.y = cosZ * (cosX * sinY) + sinZ * (sinX * cosY);
     result.z = sinZ * (cosX * cosY) - cosZ * (sinX * sinY);
     return result;

@@ -571,6 +571,11 @@ inline Vector3 fn_8028AC70(const Vector3& a, const Vector3& b, const Vector3& c,
            2.0f;
 }
 
+// Inlined in 0x80482B54 and Event::ActionColorMatrix::vfunc0 (0x80561BD4), the name is descriptive.
+inline float Blend(float a, float b, float rateA) {
+    return a * rateA + b * (1.0f - rateA);
+}
+
 // 0x800F8524.
 inline float Lerp(const float& a, const float& b, float rate) {
     return (b - a) * rate + a;

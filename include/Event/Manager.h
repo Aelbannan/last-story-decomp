@@ -189,6 +189,10 @@ public:
     void fn_80483714(int changeBgm, int keep);  // 0x80483714: restores them
     void fn_80483E94(int changeBgm);          // 0x80483E94: restores the sounds
     atn::RenderConfig::ColorMatrix* fn_80483F70();         // 0x80483F70: color matrix at the target of the camera
+    // Inlined in 0x8056248C, descriptive.
+    void SetColorMatrix(const atn::RenderConfig::ColorMatrix& matrix) { mColorMatrix = matrix; }
+    Unk1AB0& GetUnk1AB0() { return mUnk1AB0; }      // inlined in 0x80482ED8, descriptive
+    float GetFrameStep() const { return mFrameStep; }  // inlined in 0x8047F730, descriptive
     int GetUnk1A3C() const { return mUnk1A3C; }  // inlined at 0x80222D24, descriptive
     float GetUnk1EB4() const { return mUnk1EB4; }  // inlined at 0x802228CC, descriptive
     float GetUnk1E8C() const { return mUnk1E8C; }  // inlined at 0x802227F4, descriptive
@@ -205,6 +209,7 @@ public:
     void fn_80484FBC();                       // 0x80484FBC: removes the lights
     void fn_80485028(int id, const atn::Vector3& position, float radius, unsigned int argb);  // 0x80485028
     void fn_80485964(const atn::Vector3& position, const atn::Vector3& direction, float, float, unsigned int argb);
+    void RemoveDirectionalLight();  // inlined in 0x804862C4 and 0x8048FC7C, the name is descriptive
     void fn_804862C4(const atn::Vector3& direction, unsigned int argb);  // 0x804862C4
     void fn_80486BEC(unsigned int argb, float value);  // 0x80486BEC
     void fn_80486DAC(unsigned int argb);      // 0x80486DAC
@@ -260,6 +265,25 @@ public:
     static Manager* s_Instance;  // 0x8087F540
 
     Sequence* GetSequence(int id);  // inlined everywhere; the name is in LastWorld_tools.rso
+    Sequence* AddSequence();        // inlined in Request; the name is in LastWorld_tools.rso
+
+    // The next two are inlined in Play and Stop, the names are descriptive.
+    void AddRunningSequence(Sequence* sequence) {
+        for (int i = 0; i < 16; i++) {
+            if (mUnk0074[i] == 0) {
+                mUnk0074[i] = sequence;
+                break;
+            }
+        }
+    }
+    void RemoveRunningSequence(Sequence* sequence) {
+        for (int i = 0; i < 16; i++) {
+            if (mUnk0074[i] == sequence) {
+                mUnk0074[i] = 0;
+                break;
+            }
+        }
+    }
 
     void SetActiveCamera(int index) { mActiveCamera = index < 0 ? 0 : index; }
     // Inlined; the names are in LastWorld_tools.rso.

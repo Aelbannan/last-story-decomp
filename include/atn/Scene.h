@@ -111,6 +111,8 @@ public:
         mUnk1F4 = 1;
         mUnk1F8 = haze;
     }
+    // Changes the matrix that is used now. Inlined in 0x80561BD4, the name is descriptive.
+    void ChangeColorMatrix(const RenderConfig::ColorMatrix& matrix) { GetColorMatrix() = matrix; }
     void SetColorMatrix(const RenderConfig::ColorMatrix& matrix) {
         mUnk260 = 1;
         mColorMatrix = matrix;

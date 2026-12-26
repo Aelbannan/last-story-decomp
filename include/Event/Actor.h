@@ -141,9 +141,9 @@ public:
     atn::Vector3 fn_80551E04() const { return mUnkD0; }
     atn::Vector3 fn_80551E18() const { return mUnkC4; }
     void fn_80551E2C(const atn::Vector3& rotation) { mUnkC4 = rotation; }
-    void fn_80551E40(const atn::Vector3& position) { mUnkD0 = position; }
+    void fn_80551E40(atn::Vector3& position) { mUnkD0 = position; }
     int fn_80551E90() const { return mState; }
-    atn::Vector3 fn_80552030(float rate) const { return mPath.GetPosition(rate); }
+    atn::Vector3 fn_80552030(float rate) { return mPath.GetPosition(rate); }
     void fn_805521DC(const atn::Vector3& direction);  // turns it into the direction
 
     // Inlined in 0x8000EE8C, the name is descriptive.
@@ -173,25 +173,46 @@ public:
     }
     atn::Color GetFirstColor(int materialNo) const { return mUnk158[materialNo]; }
     atn::Color GetLastColor(int materialNo) const { return mUnk170[materialNo]; }
-    static atn::Vector3 GetNodeVector(const atn::SimpleVector<NodeVector>& vectors, int nodeNo) {
-        for (unsigned int i = 0; i < vectors.size(); i++) {
-            if (nodeNo == vectors[i].mNodeNo) {
-                return vectors[i].mValue;
+    // The next four are inlined in ActionActorNode::vfunc0, the names are descriptive.
+    atn::Vector3 GetNodeTranslation(int nodeNo) const {
+        for (unsigned int i = 0; i < mUnk118.size(); i++) {
+            if (nodeNo == mUnk118[i].mNodeNo) {
+                return mUnk118[i].mValue;
             }
         }
         return lbl_807C7030;
     }
-    static void SetNodeVector(atn::SimpleVector<NodeVector>& vectors, int nodeNo, const atn::Vector3& value) {
-        for (unsigned int i = 0; i < vectors.size(); i++) {
-            if (nodeNo == vectors[i].mNodeNo) {
-                vectors[i].mValue = value;
+    atn::Vector3 GetNodeRotation(int nodeNo) const {
+        for (unsigned int i = 0; i < mUnk124.size(); i++) {
+            if (nodeNo == mUnk124[i].mNodeNo) {
+                return mUnk124[i].mValue;
+            }
+        }
+        return lbl_807C7030;
+    }
+    void SetNodeTranslation(int nodeNo, const atn::Vector3& value) {
+        for (unsigned int i = 0; i < mUnk118.size(); i++) {
+            if (nodeNo == mUnk118[i].mNodeNo) {
+                mUnk118[i].mValue = value;
                 return;
             }
         }
         NodeVector vector;
         vector.mNodeNo = nodeNo;
         vector.mValue = value;
-        vectors.push_back(vector);
+        mUnk118.push_back(vector);
+    }
+    void SetNodeRotation(int nodeNo, const atn::Vector3& value) {
+        for (unsigned int i = 0; i < mUnk124.size(); i++) {
+            if (nodeNo == mUnk124[i].mNodeNo) {
+                mUnk124[i].mValue = value;
+                return;
+            }
+        }
+        NodeVector vector;
+        vector.mNodeNo = nodeNo;
+        vector.mValue = value;
+        mUnk124.push_back(vector);
     }
 
     // State of the character or gimmick before the event, saved by 0x8000F1EC.

@@ -229,11 +229,12 @@ public:
             float length = 0.0f;
             atn::Vector3 last;
             atn::Vector3 point;
-            last = GetSegmentPoint(segment, 0.0f);
+            float rate = 0.0f;
+            last = GetSegmentPoint(segment, rate);
             for (int i = 0; i < 64; i++) {
-                float rate = (i + 1) * (1.0f / 64.0f);
+                rate = (i + 1) / 64.0f;
                 point = GetSegmentPoint(segment, rate);
-                length += (point - last).fn_8000D3A4();
+                length += point.GetDistance(last);
                 last = point;
             }
             return length;
@@ -250,7 +251,8 @@ public:
             float length = mLength * rate;
             for (int i = 0; i < mSegmentCount; i++) {
                 if (length <= mLengths[i]) {
-                    return GetSegmentPoint(i, length == 0.0f ? 0.0f : length / mLengths[i]);
+                    float segmentRate = length == 0.0f ? 0.0f : length / mLengths[i];
+                    return GetSegmentPoint(i, segmentRate);
                 }
                 length -= mLengths[i];
             }
@@ -356,6 +358,13 @@ public:
     void fn_805406C0(int deleteTasks);      // 0x805406C0: releases the resources
     Cut* AddCut();                          // 0x80540A0C
     int GetCutIndex(const Cut* cut) const;  // 0x8054119C: -1 if it is not in the list
+    // Goes to the last frame of the current cut. Inlined in 0x8047FCC0 and 0x80489C98, the name is descriptive.
+    void SkipCurrentCut() {
+        Cut* cut = fn_80541214();
+        if (cut != 0) {
+            fn_80541538(GetCutIndex(cut), cut->mUnk2C);
+        }
+    }
     Cut* fn_805411E0() const;               // 0x805411E0: the current cut
     Cut* fn_80541214();                     // 0x80541214: the same again
     void SetCurrentCut(int cut);            // 0x80541248

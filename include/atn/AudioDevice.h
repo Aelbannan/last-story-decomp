@@ -111,9 +111,8 @@ public:
     void fn_8004A3FC(const char* path);             // 0x8004A3FC: reads the table of the sounds
     void fn_8004A660();                             // 0x8004A660: empty
 
-    // Inlined in 0x80488E00; the names are descriptive.
-    int GetSoundId(const char* name) { return fn_80049B74(name) - 1; }
-    bool HasSound(const char* name) { return GetSoundId(name) != -1; }
+    // Inlined in 0x80488E00; the name is descriptive.
+    bool HasSound(const char* name) { return fn_80049B74(name) - 1 != -1; }
 
     // The same for a group, inlined in 0x800C3094, 0x800C3124 and 0x800C3184; the name is descriptive.
     bool HasGroup(const char* name) { return fn_80049D74(name) - 1 != -1; }

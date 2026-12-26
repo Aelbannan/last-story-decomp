@@ -359,8 +359,7 @@ void GameUI::LoopExecute() {
 
     if (mUnk2660 != 0) {
         for (int i = 0; i < 14; i++) {
-            unsigned int mask = 1 << i;
-            if ((mUnk2660 & mask) == mask) {
+            if ((mUnk2660 & (1 << i)) == (1 << i)) {
                 float volume = 1.0f;
                 if (i == 4) {
                     volume = 0.6f;
@@ -368,7 +367,7 @@ void GameUI::LoopExecute() {
                     volume = 2.0f;
                 }
                 atn::SE::Play(sSoundNames[i], volume, 0, -1);
-                mUnk2660 &= ~mask;
+                mUnk2660 &= ~(1 << i);
             }
         }
     }
@@ -425,7 +424,7 @@ void GameUI::fn_803D022C() {
     mPlayer.mHpmp->SetTaskPause(1);
     mPlayer.mTpShine = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_player_tp_shine.d2a");
     mPlayer.mTpShine->SetTaskPause(1);
-    if (MP::Manager2::Instance() != 0 && (MP::Manager2::Instance()->mRule.mUnk5A8 & 0xFF) == 0) {
+    if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetUnk5A8() == 0) {
         mPlayer.mLv = 0;
     } else {
         mPlayer.mLv = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_player_lv.d2a");
@@ -433,7 +432,7 @@ void GameUI::fn_803D022C() {
     }
     mPlayer.mIconHelpLoop = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_player_icon_help_loop.d2a");
     mPlayer.mIconHelpLoop->SetTaskPause(1);
-    if (MP::Manager2::Instance() != 0 && (MP::Manager2::Instance()->mRule.mUnk5A8 & 0xFF) == 0) {
+    if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetUnk5A8() == 0) {
         mPlayer.mLast = 0;
     } else {
         mPlayer.mLast = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_player_last.d2a");
@@ -453,7 +452,7 @@ void GameUI::fn_803D022C() {
         mFriends[i].mHpmp->SetTaskPause(1);
         mFriends[i].mTpShine = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_friend_tp_shine.d2a");
         mFriends[i].mTpShine->SetTaskPause(1);
-        if (MP::Manager2::Instance() != 0 && (MP::Manager2::Instance()->mRule.mUnk5A8 & 0xFF) == 0) {
+        if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetUnk5A8() == 0) {
             mFriends[i].mLv = 0;
         } else {
             mFriends[i].mLv = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_friend_lv.d2a");
@@ -461,7 +460,7 @@ void GameUI::fn_803D022C() {
         }
         mFriends[i].mIconHelpLoop = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_friend_icon_help_loop.d2a");
         mFriends[i].mIconHelpLoop->SetTaskPause(1);
-        if (MP::Manager2::Instance() != 0 && (MP::Manager2::Instance()->mRule.mUnk5A8 & 0xFF) == 0) {
+        if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetUnk5A8() == 0) {
             mFriends[i].mLast = 0;
         } else {
             mFriends[i].mLast = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_friend_last.d2a");
@@ -1096,15 +1095,7 @@ void GameUI::fn_803D2194() {
         mMagicPointGiga[i]->SetTaskPause(0);
         mMagicPointGiga[i]->SetStep(0.0f);
     }
-    mUnkA8C = 0;
-    for (int i = 0; i < 10; i++) {
-        mMagicPoint[i]->FreezeTask();
-        if (mMagicSpeed[i]->IsFreezeTask()) {
-            mMagicSpeed[i]->SetTimer(0.0f);
-        }
-        mMagicSpeed[i]->FreezeTask();
-        mMagicPointGiga[i]->FreezeTask();
-    }
+    FreezeMagicPoints();
     for (int i = 0; i < 32; i++) {
         mOverlookInfo[i]->SetTaskPause(0);
         mOverlookInfo[i]->SetLoop(0);
@@ -2630,15 +2621,7 @@ void GameUI::fn_803D83A8() {
         mLockOn->FreezeTask();
     }
     mArenaClear->FreezeTask();
-    mUnkA8C = 0;
-    for (int i = 0; i < 10; i++) {
-        mMagicPoint[i]->FreezeTask();
-        if (mMagicSpeed[i]->IsFreezeTask()) {
-            mMagicSpeed[i]->SetTimer(0.0f);
-        }
-        mMagicSpeed[i]->FreezeTask();
-        mMagicPointGiga[i]->FreezeTask();
-    }
+    FreezeMagicPoints();
 
     GameTask* game = GameTask::GetInstance();
     bool isEvent = false;
@@ -2945,7 +2928,7 @@ void GameUI::fn_803D83A8() {
             break;
         }
     }
-    if (Inventory::GetInstance()->mUnkDF30.mPlayer != 0) {
+    if (Inventory::GetInstance()->GetUnkDF30().mPlayer != 0) {
         result = &Inventory::GetInstance()->mUnkDF30;
     }
     if (result != 0) {
@@ -3372,10 +3355,7 @@ void GameUI::fn_803DBD44() {
     for (int i = 0; i < count; i++) {
         if (isEnabled) {
             int isTarget = 0;
-            int hasTarget = 0;
-            if (BattleTask::GetInstance() != 0 && BattleTask::GetInstance()->GetUnk3E2F0() != 0) {
-                hasTarget = 1;
-            }
+            bool hasTarget = BattleTask::GetInstance() != 0 && BattleTask::GetInstance()->GetUnk3E2F0() != 0;
             if (hasTarget && BattleTask::GetInstance()->GetUnk3E2E0() == mUnkF94[mUnk1014[i]]) {
                 isTarget = 1;
             }
@@ -3606,49 +3586,50 @@ void GameUI::fn_803DD160(atn::D2A_Task* task, const CharaParam* param) {
     task->SetVariableFloat("job01", 1.0f);
     task->SetVariableFloat("job02", 0.0f);
     fn_803DD90C(task, param->mUnk122);
-    if (param->mUnk120 == 2) {
+    int attr = param->mUnk120;
+    if (attr == 2) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.25f, 0.25f, 0.5f, 0.5f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.25f, 0.25f, 0.5f, 0.5f));
         task->fn_801F4B4C("attrCol01a", sAttrFire);
         task->fn_801F4B4C("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
-    } else if (param->mUnk120 == 1) {
+    } else if (attr == 1) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.5f, 0.25f, 0.75f, 0.5f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.5f, 0.25f, 0.75f, 0.5f));
         task->fn_801F4B4C("attrCol01a", sAttrIce);
         task->fn_801F4B4C("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
-    } else if (param->mUnk120 == 4) {
+    } else if (attr == 4) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.75f, 0.25f, 1.0f, 0.5f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.75f, 0.25f, 1.0f, 0.5f));
         task->fn_801F4B4C("attrCol01a", sAttrForest);
         task->fn_801F4B4C("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
-    } else if (param->mUnk120 == 3) {
+    } else if (attr == 3) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.0f, 0.5f, 0.25f, 0.75f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.0f, 0.5f, 0.25f, 0.75f));
         task->fn_801F4B4C("attrCol01a", sAttrWind);
         task->fn_801F4B4C("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
-    } else if (param->mUnk120 == 5) {
+    } else if (attr == 5) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.0f, 0.25f, 0.25f, 0.5f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.0f, 0.25f, 0.25f, 0.5f));
         task->fn_801F4B4C("attrCol01a", sAttrHoly);
         task->fn_801F4B4C("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
-    } else if (param->mUnk120 == 6) {
+    } else if (attr == 6) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.5f, 0.5f, 0.75f, 0.75f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.5f, 0.5f, 0.75f, 0.75f));
         task->fn_801F4B4C("attrCol01a", sAttrDark);
         task->fn_801F4B4C("attrCol01b", sAttrBack2);
         task->SetVariableInt("attrBlend", 3);
-    } else if (param->mUnk120 == 7) {
+    } else if (attr == 7) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.75f, 0.5f, 1.0f, 0.75f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.75f, 0.5f, 1.0f, 0.75f));
@@ -4043,10 +4024,9 @@ void GameUI::fn_803DF648(int) {
         }
     }
     for (unsigned int i = 0; i < charas.size(); i++) {
-        CharaTask* chara = charas[i];
-        PlayerInfo* info = FindFriend(chara);
+        PlayerInfo* info = FindFriend(charas[i]);
         if (info != 0) {
-            info->mChara = chara;
+            info->mChara = charas[i];
             info->mVisible = 1;
         }
     }
@@ -4389,7 +4369,8 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
 
 void GameUI::fn_803E2110(int type, CharaTask* chara) {
     if (chara->mType == 3) {
-        mOneshotParams.push_back(OneshotParam(type, chara));
+        OneshotParam param = {type, chara};
+        mOneshotParams.push_back(param);
     }
 }
 
@@ -4759,8 +4740,8 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, const Unk764
     }
 
     int controller = atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0);
-    int isUnk30 = SetConfig::GetInstance()->mUnk24.mUnk0C == 0;
-    int isUnk34 = SetConfig::GetInstance()->mUnk24.mUnk10 == 0;
+    bool isUnk30 = SetConfig::GetInstance()->mUnk24.mUnk0C == 0;
+    bool isUnk34 = SetConfig::GetInstance()->mUnk24.mUnk10 == 0;
     if (controller == 0) {
         if (SetConfig::GetInstance()->mUnk24.mUnk04 == 0) {
             switch (button) {
@@ -5021,8 +5002,7 @@ void GameUI::fn_803E3C78(const AccessPoint& point) {
     }
     for (unsigned int i = 0; i < mAccessPoints.size(); i++) {
         if (mAccessPoints[i].mUnk14 != 0) {
-            mAccessPoint = mAccessPoints[i];
-            mUnkD3C = 1;
+            SetAccessPoint(mAccessPoints[i]);
             break;
         }
     }
@@ -5794,49 +5774,50 @@ void fn_803E6D4C(atn::D2A_TaskInstanceFBig* task, const CharaParam* param) {
     task->SetVariableFloat("job01", 1.0f);
     task->SetVariableFloat("job02", 0.0f);
     fn_803E746C(task, param->mUnk122);
-    if (param->mUnk120 == 2) {
+    int attr = param->mUnk120;
+    if (attr == 2) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.25f, 0.25f, 0.5f, 0.5f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.25f, 0.25f, 0.5f, 0.5f));
         task->SetVariableColor("attrCol01a", sAttrFire);
         task->SetVariableColor("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
-    } else if (param->mUnk120 == 1) {
+    } else if (attr == 1) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.5f, 0.25f, 0.75f, 0.5f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.5f, 0.25f, 0.75f, 0.5f));
         task->SetVariableColor("attrCol01a", sAttrIce);
         task->SetVariableColor("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
-    } else if (param->mUnk120 == 4) {
+    } else if (attr == 4) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.75f, 0.25f, 1.0f, 0.5f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.75f, 0.25f, 1.0f, 0.5f));
         task->SetVariableColor("attrCol01a", sAttrForest);
         task->SetVariableColor("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
-    } else if (param->mUnk120 == 3) {
+    } else if (attr == 3) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.0f, 0.5f, 0.25f, 0.75f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.0f, 0.5f, 0.25f, 0.75f));
         task->SetVariableColor("attrCol01a", sAttrWind);
         task->SetVariableColor("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
-    } else if (param->mUnk120 == 5) {
+    } else if (attr == 5) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.0f, 0.25f, 0.25f, 0.5f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.0f, 0.25f, 0.25f, 0.5f));
         task->SetVariableColor("attrCol01a", sAttrHoly);
         task->SetVariableColor("attrCol01b", sAttrBack);
         task->SetVariableInt("attrBlend", 0);
-    } else if (param->mUnk120 == 6) {
+    } else if (attr == 6) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.5f, 0.5f, 0.75f, 0.75f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.5f, 0.5f, 0.75f, 0.75f));
         task->SetVariableColor("attrCol01a", sAttrDark);
         task->SetVariableColor("attrCol01b", sAttrBack2);
         task->SetVariableInt("attrBlend", 3);
-    } else if (param->mUnk120 == 7) {
+    } else if (attr == 7) {
         task->SetVariableFloat("attr01", 1.0f);
         task->SetVariableUv("attrUv01ma", atn::Vector4(0.75f, 0.5f, 1.0f, 0.75f));
         task->SetVariableUv("attrUv01mb", atn::Vector4(0.75f, 0.5f, 1.0f, 0.75f));

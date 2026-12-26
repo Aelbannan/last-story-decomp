@@ -123,9 +123,6 @@ public:
 
     // RSO, sizeof 0x08.
     struct OneshotParam {
-        OneshotParam() {}
-        OneshotParam(int type, CharaTask* chara) : mType(type), mChara(chara) {}
-
         int mType;          // +0x00, index in IconInfo::mAnim
         CharaTask* mChara;  // +0x04
     };
@@ -242,6 +239,25 @@ public:
         float mDistance;    // +0x00, squared
         CharaTask* mChara;  // +0x04
     };
+
+    // Inlined in 0x803E3C78, the name is descriptive.
+    void SetAccessPoint(const AccessPoint& point) {
+        mAccessPoint = point;
+        mUnkD3C = 1;
+    }
+
+    // Inlined in 0x803D2194 and 0x803D83A8, the name is descriptive.
+    void FreezeMagicPoints() {
+        mUnkA8C = 0;
+        for (int i = 0; i < 10; i++) {
+            mMagicPoint[i]->FreezeTask();
+            if (mMagicSpeed[i]->IsFreezeTask()) {
+                mMagicSpeed[i]->SetTimer(0.0f);
+            }
+            mMagicSpeed[i]->FreezeTask();
+            mMagicPointGiga[i]->FreezeTask();
+        }
+    }
 
     // Inlined in 0x803DF648, the name is descriptive: the entry of the character, else the first free one.
     PlayerInfo* FindFriend(const CharaTask* chara) {

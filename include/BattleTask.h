@@ -252,7 +252,7 @@ public:
     // Inlined in 0x803DBD44, descriptive.
     int GetUnk3E2F0() const { return mUnk3E2F0; }
     atn::Task* GetUnk3E2E0() const { return mUnk3E2E0; }
-    atn::ColliBase* GetUnk3E2E8() const { return mUnk3E2E8; }
+    atn::ColliBase* GetUnk3E2E8() { return mUnk3E2E8; }
     static BattleTask* GetInstance() { return instance_; }  // 0x8013A194, descriptive name
 
     void fn_8013A19C(int a) { mUnk3E39C = a; }  // weak function in the game, name unknown

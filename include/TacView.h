@@ -190,7 +190,8 @@ public:
     int GetUnkA70() const { return mUnkA70; }               // 0x803D718C, weak
     const Unk15D8& GetUnk15D8() const { return mUnk15D8; }  // 0x803D7194, weak
 
-    // Inlined in 0x80390A88, the name is descriptive.
+    // Both are inlined in 0x80390A88, the names are descriptive.
+    BattleCharaTask* GetUnk15AC() const { return mUnk15AC; }
     int IsUnk15A8() const { return mUnk15D8.mUnk00 == 1 && mUnk15A8 > 0; }
 
 private:

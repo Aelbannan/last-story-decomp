@@ -127,6 +127,12 @@ public:
 
     // sizeof 0x20, cleared with memset by the constructor.
     struct FixProgramParam {
+        // Inlined in 0x8038DDE0, the name is descriptive.
+        void GetPoints(atn::Vector3& position, atn::Vector3& target) const {
+            position = mPosition;
+            target = mTarget;
+        }
+
         atn::Vector3 mPosition;  // +0x00
         atn::Vector3 mTarget;    // +0x0C
         float mAngleOfView;      // +0x18
@@ -394,8 +400,8 @@ public:
             mUnk83C = 6;
         }
         float rate = mUnk83C / 6.0f;
-        mCamera.SetTarget(atn::Lerp(mUnk84C, mUnk840, rate));
         mCamera.SetAngleOfView(atn::Lerp(mUnk85C, 0.6f * param.mAngleOfView, rate));
+        mCamera.SetTarget(atn::Lerp(mUnk84C, mUnk840, rate));
         mCamera.CalcMatrix();
         fn_80392964(1, 1, 0, 0);
     }
@@ -427,6 +433,9 @@ public:
         mAttention.mEnable = false;
     }
 
+    const atn::Vector3& GetUnk8A4() const { return mUnk8A4; }   // inlined in 0x803903E0
+    const atn::Vector3& GetUnk8BC() const { return mUnk8BC; }   // inlined in 0x80390A88
+    float GetUnk8A0() const { return mUnk8A0; }                  // inlined in 0x80387DE4
     int GetMode() const { return mMode; }                        // 0x803D6F70, weak
     const atn::Camera& GetCamera() const { return mCamera; }  // 0x803D6EEC, weak
 

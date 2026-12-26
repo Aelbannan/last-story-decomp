@@ -110,6 +110,7 @@ public:
         }
     }
     void fn_801162A4(int active);  // 0x801162A4: updates it
+    void SetCamera(const atn::Camera& camera) { atn::Camera::operator=(camera); }  // inlined in 0x80487C3C, descriptive
 
     void SetUnk274(atn::Vector3 direction) { mUnk274 = direction; }  // inlined in 0x8055A4A0
     // Fade of the camera animation, negative at the end. Inlined in 0x8055D818; the name is descriptive.

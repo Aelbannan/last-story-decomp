@@ -590,6 +590,7 @@ public:
     const atn::Model* GetModel() const { return &mModel; }          // 0x800F84C8
     CharaStatus* GetStatus() { return &mStatus; }                   // 0x800F52F0
     CharaAIData* GetAIData() { return &mAIData; }                   // 0x800F530C
+    const atn::Vector3& GetUnkF6C() const { return mUnkF60.mUnk0C; }  // inlined in 0x80387548 and 0x8038BD78
     const UnkF60& GetUnkF60() const { return mUnkF60; }  // 0x803D6FDC, weak; also inlined in 0x80387548
     float GetUnk570() const { return mUnk570; }  // inlined in 0x803CB044; the name is descriptive
     void SetUnk570(float a) { mUnk570 = a; }     // inlined in 0x801A90E4; the name is descriptive

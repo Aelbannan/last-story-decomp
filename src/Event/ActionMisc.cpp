@@ -1285,12 +1285,12 @@ int ActionColorMatrix::vfunc0(Action* action) {
         }
     }
     for (int i = 0; i < 4; i++) {
-        param.mRow[i].x = param.mRow[i].x * rate + last.mRow[i].x * (1.0f - rate);
-        param.mRow[i].y = param.mRow[i].y * rate + last.mRow[i].y * (1.0f - rate);
-        param.mRow[i].z = param.mRow[i].z * rate + last.mRow[i].z * (1.0f - rate);
-        param.mRow[i].w = param.mRow[i].w * rate + last.mRow[i].w * (1.0f - rate);
+        param.mRow[i].x = atn::Blend(param.mRow[i].x, last.mRow[i].x, rate);
+        param.mRow[i].y = atn::Blend(param.mRow[i].y, last.mRow[i].y, rate);
+        param.mRow[i].z = atn::Blend(param.mRow[i].z, last.mRow[i].z, rate);
+        param.mRow[i].w = atn::Blend(param.mRow[i].w, last.mRow[i].w, rate);
     }
-    atn::RenderManager::instance_->fn_800C16B4()->GetColorMatrix() = param;
+    atn::RenderManager::instance_->fn_800C16B4()->ChangeColorMatrix(param);
     MapManager::instance_->fn_80491528(boost::bind(&ActionColorMatrix::fn_80561B54, this, _1, _2), &param);
     return 0;
 }
@@ -1299,8 +1299,7 @@ int ActionColorMatrix::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
         atn::RenderConfig::ColorMatrix param = *Manager::s_Instance->fn_80483F70();
         param.mEnabled = 1;
-        Manager* manager = Manager::s_Instance;
-        manager->mColorMatrix = param;
+        Manager::s_Instance->SetColorMatrix(param);
     }
     return 0;
 }

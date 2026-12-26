@@ -65,6 +65,10 @@ public:
 
 private:
     int fn_80557E04(int player, const char* name);
+    // Inlined in 0x80557F88, the names are descriptive.
+    int IsEarring(int player, const char* name);
+    int IsWaistcloth(int player, const char* name);
+    int IsBust(int player, const char* name);
     void fn_80557F88(Actor* actor, int hair, int earring, int waistcloth, int bust);
 };
 
