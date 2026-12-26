@@ -18,7 +18,7 @@ private:
     CharaTask* mUnk0C;        // +0x0C, the owner itself for a skill with mUnk02 4
     int mUnk10;               // +0x10, motion, 106 without one
     float mUnk14;             // +0x14, frame, 24 without one
-    int mUnk18;               // +0x18, index of the node
+    const atn::Matrix3x4* mUnk18;  // +0x18, matrix of the node
 };
 
 }  // namespace chr
