@@ -99,6 +99,7 @@ public:
     static bool IsInfinite(float value) { return (*(unsigned int*)&value & 0x7F800000) == 0x7F800000; }
     float GetSquareLengthXZ() const { return x * x + z * z; }  // inlined in 0x80149A30, the name is descriptive
     float GetSquareLength() const { return PSVECSquareMag((const Vec*)this); }
+    float GetSquareDistance(const Vector3& other) const { return (*this - other).GetSquareLength(); }  // inlined in 0x80416268, descriptive
 
     // Weak functions in the game: small functions inline them, large ones call them. The names are unknown.
     float fn_8000D3A4() const { return PSVECMag((const Vec*)this); }                          // 0x8000D3A4: length

@@ -174,6 +174,7 @@ public:
                     const ColliBase* ignore, int flag);  // 0x8004ED34
 
     void SetUnk9034(int a) { mUnk9034 = a; }  // inlined in 0x80365C94, name descriptive
+    ColliEntry* GetEntries() { return mEntries; }  // inlined in 0x80416268, name descriptive
 
 private:
     int FindHits(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask, const ColliBase* ignore,

@@ -6,13 +6,16 @@
 #include "atn/ModelInstance.h"
 #include "gs/GimmickPoint.h"
 
+namespace atn {
+struct ColliEntry;
+}  // namespace atn
+
 namespace gmk {
 
 // sizeof 0x1A0 (allocation in 0x8041524C). Vtable 0x8078D9E0.
 class Lemon : public GimmickCommon {
 public:
     Lemon(atn::Task* parent, int id, int no);  // inlined in SetTask
-    Lemon(atn::Task* parent, const gs::GimmickPoint* point);  // inlined in SetTask
     virtual ~Lemon();
     virtual bool Query();
     virtual void LoopExecute();
@@ -30,6 +33,9 @@ public:
     void SetUnk17C(const atn::Vector3& value) { mUnk17C = value; }
 
 private:
+    void fn_80415F6C();
+    int fn_80416268(atn::ColliEntry* result, const atn::Vector3& start, const atn::Vector3& move, float radius);
+
     atn::ModelInstance mModel;  // +0xF4
     atn::Vector3 mUnk17C;       // +0x17C, set by gmk::LemonBucket
     float mUnk188;              // +0x188
