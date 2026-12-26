@@ -1,13 +1,358 @@
 #include "gmk/SparkCube.h"
 
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "BattleTask.h"
+#include "CharaTask.h"
+#include "Config.h"
+#include "EventHookList.h"
+#include "MP/Manager2.h"
+#include "MemoryTag.h"
+#include "Random.h"
+#include "atn/Csv.h"
+#include "atn/EffectManager.h"
+#include "atn/MatrixUtil.h"
+#include "atn/MindowsFolder.h"
+#include "atn/RenderConfig.h"
+#include "atn/StringUtil.h"
+#include "db/MapTable.h"
+#include "db/Skill.h"
+
 namespace gmk {
+
+SparkCube* SparkCube::SetTask(atn::Task* parent, int id, int no) {
+    if (parent != 0) {
+        return new (MEMORY_TAG_12, "", "", 0) SparkCube(parent, id, no);
+    }
+    return 0;
+}
+
+SparkCube::SparkCube(atn::Task* parent, int id, int no)
+    : GimmickCommon(parent, id, no),
+      mModel(8, 32),
+      mModelSpark(8, 32),
+      mHasSparkModel(0),
+      mColli(),
+      mSkillId(0),
+      mUnk990(),
+      mUnk998(0) {
+    mState = 0;
+    for (int i = 0; i < 5; i++) {
+        mUnk964[i] = 0.0f;
+        mUnk978[i] = 0.0f;
+    }
+}
+
+SparkCube::~SparkCube() {}
+
+bool SparkCube::Query() {
+    if (CheckCommonState() == 0) {
+        fn_803EDB18(&mModel);
+        fn_803EDB18(&mModelSpark);
+        mColli.SetOwner(this);
+        mColli.SetFlags(8);
+        if (mId == 48000) {
+            mColli.SetAttribute(0xF8);
+        } else {
+            mUnk990.Create(mModelSpark.mLod[0].mChunk->mMaterialCount, MEMORY_TAG_0, "");
+            for (int i = 0; i < mModelSpark.mLod[0].mChunk->mMaterialCount; i++) {
+                mUnk990[i].fn_803EBD6C(&mModelSpark, mModelSpark.mLod[0].mChunk->mMaterialNames[i], 30, 30, 0.0f);
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+void SparkCube::Slot8() {
+    Slot9();
+    if (GetCurrentModel() != 0) {
+        Update(*GetCurrentModel(), 1);
+    }
+    const atn::Matrix3x4* mtx = mModel.GetNodeMatrix("model01");
+    mColli.SetMatrix(mtx != 0 ? *mtx : mModel.mUnk008.mMtx);
+    mColli.SetFlags(1);
+    ScriptParam param(mUnk58 + 1);
+    ScriptTrigger(&param);
+}
+
+void SparkCube::LoopExecute() {
+    if (mState == 0) {
+        Slot8();
+    }
+    int nextState = -1;
+    mUnk920 += atn::RenderConfig::instance_->GetFrameStep();
+    switch (mState) {
+    case 2:
+    case 3:
+        if (mUnk920 > mUnk924) {
+            nextState = mState + 1;
+        }
+        break;
+    case 4: {
+        atn::Model* model = SparkCube::GetCurrentModel();
+        if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
+            nextState = 1;
+        }
+        break;
+    }
+    }
+    if (nextState >= 0) {
+        Slot26(nextState);
+    }
+    if (GetCurrentModel() != 0) {
+        fn_803ED5D0(GetCurrentModel());
+    }
+    if (GetCurrentModel() != 0) {
+        Update(*GetCurrentModel(), 1);
+    }
+    const atn::Matrix3x4* mtx = mModel.GetNodeMatrix("model01");
+    mColli.SetMatrix(mtx != 0 ? *mtx : mModel.mUnk008.mMtx);
+    if (mState >= 3) {
+        for (unsigned int i = 0; i < mUnk990.size(); i++) {
+            mUnk990[i].fn_803EBE74(&mModelSpark);
+        }
+        if (mState == 3) {
+            mUnk998 = mModelSpark.GetMotionFrame(0) > 60.0f;
+        } else {
+            mUnk998 = mModelSpark.GetMotionFrame(0) < 30.0f;
+        }
+    } else {
+        mUnk998 = 0;
+    }
+}
+
+void SparkCube::Draw() {
+    if (Config::instance_->mUnk018 != 0) {
+        if (mHasSparkModel != 0 && mState == 3 &&
+            mModelSpark.GetMotionFrame(0) >= mModelSpark.GetMotionEndFrame(0)) {
+            return;
+        }
+        if (mUnk998 != 0) {
+            return;
+        }
+        if (GetCurrentModel() != 0) {
+            fn_803ED774(GetCurrentModel());
+        }
+    }
+}
+
+bool SparkCube::Slot5() {
+    if (mModel.IsLoading() || mModelSpark.IsLoading()) {
+        return true;
+    }
+    if (mColli.IsLoading()) {
+        return true;
+    }
+    for (int i = 0; i < 5; i++) {
+        if (mEfp[i].IsLoading()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void SparkCube::Slot6() {
+    char name[256];
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    do {
+        const char* token = csv.GetNextCell();
+        if (token[0] == ';') {
+            continue;
+        }
+        if (strcmp(token, "MODEL") == 0) {
+            mModel.LoadRequest(csv.GetNextCell(), 0);
+            fn_803EC7A0(&mModel, &csv);
+        } else if (strcmp(token, "MODEL_SPARK") == 0) {
+            mModelSpark.LoadRequest(csv.GetNextCell(), 0);
+            fn_803EC7A0(&mModelSpark, &csv);
+            mHasSparkModel = 1;
+        } else if (strcmp(token, "MODEL_LOD") == 0) {
+            strcpy(name, csv.GetNextCell());
+            float distance = atn::atof(csv.GetNextCell());
+            mModel.fn_80092F1C(name, 0, distance);
+        } else if (strcmp(token, "MOTION") == 0) {
+            strcpy(name, csv.GetNextCell());
+            int motionId = db::GetMotionIdFromMotionName(csv.GetNextCell());
+            if (mHasSparkModel != 0) {
+                mModelSpark.LoadMotion(motionId, name);
+            } else {
+                mModel.LoadMotion(motionId, name);
+            }
+        } else if (strcmp(token, "COLLI_OBJECT") == 0) {
+            mColli.LoadRequest(csv.GetNextCell());
+        } else if (strcmp(token, "EFP") == 0) {
+            strcpy(name, csv.GetNextCell());
+            int index = atoi(csv.GetNextCell());
+            mEfp[index].LoadRequest(name);
+        } else if (strcmp(token, "STATE_CHANGE_FRAME") == 0) {
+            int index = atoi(csv.GetNextCell());
+            mUnk964[index] = atn::atof(csv.GetNextCell());
+            mUnk978[index] = atn::atof(csv.GetNextCell());
+        } else if (strcmp(token, "SKILL") == 0) {
+            mSkillId = atoi(csv.GetNextCell());
+        }
+    } while (csv.NextLine());
+}
+
+int SparkCube::ScriptTrigger(ScriptParam* param) {
+    if (param == 0) {
+        return 0;
+    }
+    mUnk920 = 0.0f;
+    mState = param->mState;
+    if (mState < 0 || mState > 4) {
+        mState = 0;
+    }
+    atn::EffectManager::instance_->GroupClear(this, 0, 0);
+    mVisible = 0;
+    mModel.SetMotion(0, -1, 0.0f, 1, 0, 0.1f, 1);
+    mModelSpark.SetMotion(0, -1, 0.0f, 1, 0, 0.1f, 1);
+
+    switch (mState) {
+    case 1:
+        if (mEfp[mState].mField00 != 0) {
+            atn::EffectManager::instance_->SetUnkB8(2);
+            atn::eff::nbEffGroup(this, 0);
+            atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
+            atn::EffectManager::instance_->SetUnkB8(0);
+        }
+        mVisible = 1;
+        mColli.SetFlags(1);
+        break;
+    case 2:
+        if (mEfp[mState].mField00 != 0) {
+            atn::eff::nbEffGroup(this, 0);
+            atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
+        }
+        mUnk924 = mUnk964[mState] + mUnk978[mState] * RANDOM_RATE();
+        mVisible = 1;
+        mColli.SetFlags(1);
+        break;
+    case 3: {
+        if (mEfp[mState].mField00 != 0) {
+            atn::eff::nbEffGroup(0, 0);
+            atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
+        }
+        atn::Model* model = GetCurrentModel();
+        if (model != 0 && model->GetMotion(1) != 0) {
+            model->SetMotion(0, 1, 1.0f, 0, 1, 0.1f, 1);
+            mVisible = 1;
+            for (unsigned int i = 0; i < mUnk990.size(); i++) {
+                mUnk990[i].mUnk18 = 0;
+            }
+        }
+        BattleTask* battle = BattleTask::instance_;
+        if (battle != 0) {
+            battle->Explode(0, db::GetSkill(mSkillId), battle->GetHitId(),
+                            atn::GetTranslation(mModel.mUnk008.mMtx), atn::Vector3(0.0f, 0.0f, 0.0f),
+                            0.0f, 0, 30, -1, -1, 1.0f);
+        }
+        mUnk924 = mUnk964[mState] + mUnk978[mState] * RANDOM_RATE();
+        mColli.ClearFlags(1);
+        break;
+    }
+    case 4: {
+        if (mEfp[mState].mField00 != 0) {
+            atn::eff::nbEffGroup(this, 0);
+            atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
+        }
+        atn::Model* model = GetCurrentModel();
+        if (model != 0 && model->GetMotion(0) != 0) {
+            model->SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+            model->SetMotionFrame(0, 1.0f);
+            for (unsigned int i = 0; i < mUnk990.size(); i++) {
+                mUnk990[i].mUnk18 = 1;
+            }
+        }
+        mVisible = 1;
+        mColli.SetFlags(1);
+        break;
+    }
+    }
+    EventHookList::Instance().Call(11, this, param);
+    return mState;
+}
+
+int SparkCube::Slot15(GimmickDamageParam* param) {
+    if (param == 0) {
+        return 0;
+    }
+    if (!Slot21()) {
+        return 0;
+    }
+    if (mId != 48000) {
+        if (param->mUnk28 == 0 ||
+            (static_cast<CharaTask*>(param->mUnk28)->mType != 2 && lbl_8087F610 == 0)) {
+            return 0;
+        }
+        if (param->mUnk2C != 0) {
+            if ((param->mUnk2C->mId >= 1933 && param->mUnk2C->mId <= 1935) ||
+                param->mUnk2C->mId == 1925) {
+                return 0;
+            }
+            if ((param->mUnk2C->mUnkAC & 0x2000000) == 0x2000000) {
+                return 0;
+            }
+            if (param->mUnk2C->mEffect.mUnk28 < 2) {
+                return 0;
+            }
+        }
+    }
+    if (mState == 1) {
+        Slot26(2);
+    }
+    return mState;
+}
+
+void SparkCube::Slot26(int state) {
+    ScriptParam param(state);
+    ScriptTrigger(&param);
+}
+
+atn::Model* SparkCube::GetCurrentModel() {
+    if (mHasSparkModel != 0) {
+        if (mState < 3) {
+            return &mModel;
+        }
+        return &mModelSpark;
+    }
+    return &mModel;
+}
+
+bool SparkCube::Slot22() {
+    return mState != 3;
+}
+
+atn::ColliBase* SparkCube::Slot18() {
+    return &mColli;
+}
+
+atn::Vector3 SparkCube::Slot19() {
+    return atn::GetTranslation(mModel.mUnk008.mMtx);
+}
+
+float SparkCube::Slot20() {
+    return mModel.fn_80094F98().mRadius;
+}
 
 int SparkCube::Slot21() {
     return mState == 1;
 }
 
-bool SparkCube::Slot22() {
-    return mState != 3;
+void SparkCube::Slot25(atn::MindowsFolder* folder) {
+    char name[32];
+    MakeNameKey(name);
+    atn::MindowsFolder* child = mFolder.CreateFolder(folder, name);
+    child->AddInt("state", &mState, 0, 99, 1, 0, 0);
+    child->AddVector3("pos", &mPosition, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    child->AddVector3Radian("rot", &mRotation, -(float)M_PI, (float)M_PI, (float)M_PI / 60.0f, 0, 0);
+    child->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    child->AddBool("isShow", &mVisible, 0, 0);
+    child->AddInt("locData", &mUnk58, 0, 99, 1, 0, 0);
+    mMotionCommand.fn_803F11F8(child);
 }
 
 } // namespace gmk

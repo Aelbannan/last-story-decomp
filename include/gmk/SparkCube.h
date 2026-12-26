@@ -2,34 +2,50 @@
 #define GMK_SPARKCUBE_H
 
 #include "GimmickCommon.h"
+#include "atn/ColliObject.h"
+#include "atn/EfpFile.h"
+#include "atn/Model.h"
+#include "atn/SimpleArray.h"
+#include "gmk/ModelAnimeRow.h"
 
 namespace gmk {
 
-struct SparkCubeEffect {
-    unsigned char mPad00[0x3D0];
-};
-
-struct SparkCubeColli {
-    unsigned char mPad00[0x88];
-};
-
-struct SparkCubePartB {
-    unsigned char mPad00[0x0C];
-};
-
 class SparkCube : public GimmickCommon {
 public:
-    virtual int Slot21();
-    virtual bool Slot22();
+    static SparkCube* SetTask(atn::Task* parent, int id, int no);  // 0x80426108
+    SparkCube(atn::Task* parent, int id, int no);                  // 0x8042618C
+
+    virtual ~SparkCube();                                          // 0x80426260
+    virtual bool Query();                                          // 0x80426344
+    virtual void LoopExecute();                                    // 0x804265E8
+    virtual void Draw();                                           // 0x80426878
+    virtual bool Slot5();                                          // 0x8042693C
+    virtual void Slot6();                                          // 0x804269E0
+    virtual void Slot8();                                          // 0x804264A0
+    virtual atn::Model* GetCurrentModel();                         // 0x80427520
+    virtual int ScriptTrigger(ScriptParam* param);                 // 0x80426CF8
+    virtual int Slot15(GimmickDamageParam* param);                 // 0x804273A4
+    virtual atn::ColliBase* Slot18();                              // 0x80427568
+    virtual atn::Vector3 Slot19();                                 // 0x80427570
+    virtual float Slot20();                                        // 0x8042758C
+    virtual int Slot21();                                          // 0x804275BC
+    virtual bool Slot22();                                         // 0x80427550
+    virtual void Slot25(atn::MindowsFolder* folder);               // 0x804275D0
+    virtual void Slot26(int state);                                // 0x804274C8
 
     // Public: mUnk920 is cleared by the code at 0x80352E44.
-    SparkCubeEffect mFieldF4;    // +0xF4
-    SparkCubeEffect mField4C4;   // +0x4C4
-    int mField894;               // +0x894
-    SparkCubeColli mSub898;      // +0x898
-    float mUnk920;               // +0x920
-    float mUnk924;               // +0x924
-    SparkCubePartB mPartB928[5]; // +0x928
+    atn::Model mModel;                      // +0x0F4
+    atn::Model mModelSpark;                 // +0x4C4
+    int mHasSparkModel;                     // +0x894
+    atn::ColliObject mColli;                // +0x898
+    float mUnk920;                          // +0x920
+    float mUnk924;                          // +0x924
+    atn::EfpFile mEfp[5];                   // +0x928
+    float mUnk964[5];                       // +0x964
+    float mUnk978[5];                       // +0x978
+    int mSkillId;                           // +0x98C
+    atn::SimpleArray<Unk803F3334> mUnk990;  // +0x990
+    int mUnk998;                            // +0x998
 };
 
 } // namespace gmk

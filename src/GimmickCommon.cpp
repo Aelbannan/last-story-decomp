@@ -61,6 +61,7 @@
 #include "gmk/SavePoint.h"
 #include "gmk/ShakeCamera.h"
 #include "gmk/SkeltonsMirror.h"
+#include "gmk/SparkCube.h"
 #include "gmk/SwingObject.h"
 #include "gmk/Trap.h"
 #include "gmk/TreasureBox.h"
@@ -78,7 +79,6 @@ extern const atn::Matrix3x4 lbl_807C7060;  // identity
 // SetTask functions of gimmicks without a header, the classes are unknown.
 extern "C" {
 GimmickCommon* fn_8042335C(atn::Task* parent, int id, int no);
-GimmickCommon* fn_80426108(atn::Task* parent, int id, int no);
 GimmickCommon* fn_8042CE30(atn::Task* parent, int id, int no);
 GimmickCommon* fn_80428B0C(atn::Task* parent, const gs::GimmickPoint* point);
 GimmickCommon* fn_8042F0B4(atn::Task* parent, const gs::GimmickPoint* point);
@@ -224,7 +224,7 @@ GimmickCommon* GimmickCommon::SetTask(atn::Task* parent, int id, int no) {
         gimmick = gmk::RotaryRoom::SetTask(parent, id, no);
         break;
     case 48:
-        gimmick = fn_80426108(parent, id, no);
+        gimmick = gmk::SparkCube::SetTask(parent, id, no);
         break;
     case 52:
         gimmick = gmk::RainDrops::SetTask(parent, id, no);
