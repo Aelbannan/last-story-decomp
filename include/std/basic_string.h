@@ -131,7 +131,7 @@ public:
     }
     ~basic_string() {
         if (is_long()) {
-            Allocator().deallocate(rep().l.data, capacity());
+            Allocator().deallocate(rep().l.data, rep().l.capacity);
         }
     }
 
