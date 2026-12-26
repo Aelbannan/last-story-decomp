@@ -30,7 +30,8 @@ struct VertexLayout {
 // Vertices of a mesh, element of ModelChunk::mVertices.
 class VertexChunk {
 public:
-    unsigned char mUnk00[0x14];       // +0x00
+    unsigned char mUnk00[0x10];       // +0x00
+    const char* mName;                // +0x10
     const VertexLayout* mLayout;      // +0x14
     unsigned char mUnk18[4];          // +0x18
     const unsigned char* mPositions;  // +0x1C
@@ -40,7 +41,8 @@ public:
 class OccluderChunk {
 public:
     struct Part {
-        unsigned char mUnk00[0x14];      // +0x00
+        unsigned char mUnk00[0x10];      // +0x00
+        const char* mName;               // +0x10
         int mNodeNo;                     // +0x14: node that moves it, -1 for none
         int mMeshNo;                     // +0x18: mesh with the vertices
         int mIndexCount;                 // +0x1C

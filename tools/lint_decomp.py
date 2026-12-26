@@ -330,6 +330,9 @@ _RECORD_VOID_POINTERS = {
     "include/atn/ChunkFile.h": re.compile(
         r"^\s*void fn_804714B0\(char\* buffer, unsigned int size, Callback callback, void\* arg\);"
     ),
+    "src/atn/ChunkFile.cpp": re.compile(
+        r"^void ChunkFile::fn_804714B0\(char\* buffer, unsigned int size, Callback callback, void\* arg\) \{"
+    ),
     "src/atn/LH_Model.cpp": re.compile(
         r"^static void OnChunk\(void\* arg, const ChunkHeader\* header, void\* data\) \{"
     ),

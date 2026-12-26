@@ -105,11 +105,11 @@ void Scene::fn_800C2274() {
     if (mHandle.GetState() == 3) {
         mAmbient = Color(0.0f, 0.0f, 0.0f, 1.0f);
         for (int i = 0; i < mHandle.fn_80478014(); i++) {
-            const AmbientChunk* chunk = mHandle.fn_80478034()[i];
-            float r = GetCurveValue(chunk->mColor[0], 0.0f) / 255.0f;
-            float g = GetCurveValue(chunk->mColor[1], 0.0f) / 255.0f;
-            float b = GetCurveValue(chunk->mColor[2], 0.0f) / 255.0f;
-            float a = GetCurveValue(chunk->mColor[3], 0.0f) / 255.0f;
+            const AmbientLightChunk* chunk = mHandle.fn_80478034()[i];
+            float r = GetCurveValue(chunk->mCurves[0], 0.0f) / 255.0f;
+            float g = GetCurveValue(chunk->mCurves[1], 0.0f) / 255.0f;
+            float b = GetCurveValue(chunk->mCurves[2], 0.0f) / 255.0f;
+            float a = GetCurveValue(chunk->mCurves[3], 0.0f) / 255.0f;
             mAmbient.r += r;
             mAmbient.g += g;
             mAmbient.b += b;

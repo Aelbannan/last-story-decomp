@@ -42,11 +42,11 @@ int LH_Scene::fn_80477FF8() const {
 }
 
 int LH_Scene::fn_80478014() const {
-    return mCore != 0 ? GetFirstChunk<SceneChunk>(mCore->mBuffer)->mAmbientNum : 0;
+    return mCore != 0 ? GetFirstChunk<SceneChunk>(mCore->mBuffer)->mAmbientLightNum : 0;
 }
 
-AmbientChunk** LH_Scene::fn_80478034() const {
-    return mCore != 0 ? GetFirstChunk<SceneChunk>(mCore->mBuffer)->mAmbients : 0;
+AmbientLightChunk** LH_Scene::fn_80478034() const {
+    return mCore != 0 ? GetFirstChunk<SceneChunk>(mCore->mBuffer)->mAmbientLights : 0;
 }
 
 } // namespace atn

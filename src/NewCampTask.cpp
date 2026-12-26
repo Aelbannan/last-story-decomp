@@ -78,7 +78,6 @@ const PartyMemberTable* fn_80217D9C(int chapter);
 // Creators of the pages.
 CosEditProtector* fn_801CFD68(NewCampTask* parent);
 
-void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b, int c);
 void fn_8036E624(GameTask* game);
 // Starts the fade of the screen.
 void fn_8037529C(GameTask* game, unsigned int colorStart, unsigned int colorEnd, int start, int hold, int duration);
@@ -129,7 +128,7 @@ NewCampTask::NewCampTask(atn::Task* parent)
       mCameraSpeed(3.0f),
       mUnk136C(0),
       mCameraOfsAspect43(0.0f, 0.0f, 80.0f) {
-    fn_80470364(&mUnk134C, "/preload/camp.pk", 0, 0, 1);
+    mUnk134C.fn_80470364("/preload/camp.pk", 0, 0, 1);
     sFontConfs.clear();
     mUnk1344.VFunc01("database/camp/camp_font_conf.csv");
     mUnk6C.SetAspectRate(atn::GraphicsDevice::GetInstance()->GetAspect());

@@ -1,14 +1,37 @@
 #ifndef ATN_CHUNKFILE_H
 #define ATN_CHUNKFILE_H
 
+#include "atn/OccluderChunk.h"
 #include "boost/function.h"
 
 namespace atn {
 
+class MaterialChunk;
+class ModelChunk;
+class MotionChunk;
+class NodeChunk;
+struct AmbientLightChunk;
+struct CameraChunk;
+struct DisplayList;
+struct LightChunk;
+struct Locator;
+struct LocatorFile;
+struct MatrixPalette;
+struct MeshChunk;
+struct MotionNode;
+struct PrimitiveChunk;
+struct SceneChunk;
+struct SubMeshChunk;
+struct TextureChunk;
+struct TextureMapChunk;
+struct UserDataChunk;
+
 // Start of each section of a binary file. The class name is in the RTTI of the callback of LoadModel (0x80755D80).
 struct ChunkHeader {
     unsigned int mType;     // +0x00: four letters, 'modl'; 'fixd' once the offsets of the file are pointers
-    unsigned int mUnk04[3];  // +0x04
+    unsigned int mVersion;  // +0x04: compared with 2 for a mesh (0x8047116C)
+    unsigned int mUnk08;    // +0x08
+    unsigned int mSize;     // +0x0C: distance to the next section (0x80471FB0)
 };
 
 // Turns the offsets in a loaded file into pointers, sizeof 4. The class name is descriptive.
@@ -21,6 +44,57 @@ public:
     void fn_804714B0(char* buffer, unsigned int size, Callback callback, void* arg);  // 0x804714B0
 
 private:
+    // Pointer for an offset in the file. The names of the four functions are descriptive.
+    char* GetText(int offset) const { return offset == 0 ? 0 : mBuffer + offset; }
+    char* GetData(int offset) const {
+        if (offset == 0) {
+            return 0;
+        }
+        int rest = (unsigned int)(mBuffer + offset) % 4;
+        if (rest != 0) {
+            offset += 4 - rest;
+        }
+        return mBuffer + offset;
+    }
+    // For a text and for the elements of a Locator, which are not aligned.
+    template <class T>
+    void FixUnaligned(T*& pointer) const {
+        pointer = (T*)GetText((int)pointer);
+    }
+    template <class T>
+    void FixPointer(T*& pointer) const {
+        pointer = (T*)GetData((int)pointer);
+    }
+
+    // One for each kind of section that has more than a few pointers.
+    void fn_804707D4(const ChunkHeader* header, MotionNode* node);       // 0x804707D4: 'anmn'
+    void fn_804708AC(const ChunkHeader* header, SceneChunk* scene);      // 0x804708AC: 'scen'
+    void fn_80470A54(const ChunkHeader* header, LocatorFile* file);      // 0x80470A54: 'loct' and 'locs'
+    void fn_80470C20(const ChunkHeader* header, OccluderTree* tree);     // 0x80470C20: 'occt'
+    void fn_80470CC0(const ChunkHeader* header, ModelChunk* model);      // 0x80470CC0: 'modl'
+    void fn_80470FA4(const ChunkHeader* header, MatrixPalette* palette);  // 0x80470FA4: 'mtrx'
+    void fn_80471078(const ChunkHeader* header, MeshChunk* mesh);        // 0x80471078: 'mesh'
+    void fn_804711B0(const ChunkHeader* header, UserDataChunk* data);    // 0x804711B0: 'data'
+    void fn_8047123C(const ChunkHeader* header, MaterialChunk* material);  // 0x8047123C: 'matr'
+    char* fn_804716B8(const ChunkHeader* header, char* data);            // 0x804716B8: any section, returns the next one
+
+    void FixLocator(Locator* locator) const;  // inlined in 0x80470A54, the name is descriptive
+    // Inlined in 0x804716B8. The names are descriptive.
+    void FixVertices(VertexChunk* vertices);
+    void FixVertexLayout(VertexLayout* layout);
+    void FixSubMesh(SubMeshChunk* mesh);
+    void FixPrimitive(PrimitiveChunk* primitive);
+    void FixNode(NodeChunk* node);
+    void FixTextureMap(TextureMapChunk* map);
+    void FixDisplayList(DisplayList* list);
+    void FixMotion(MotionChunk* motion);
+    void FixCamera(CameraChunk* camera);
+    void FixAmbientLight(AmbientLightChunk* light);
+    void FixLight(LightChunk* light);
+    void FixTexture(TextureChunk* texture);
+    void FixOccluder(OccluderChunk* occluder);
+    void FixOccluderPart(OccluderChunk::Part* part);
+
     char* mBuffer;  // +0x00
 };
 

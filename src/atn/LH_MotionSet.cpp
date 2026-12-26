@@ -23,7 +23,7 @@ void LoadMotionSet::VFunc01() {
                     }
                 }
                 if (ok) {
-                    fn_80470528(&mRefHolder);
+                    mRefHolder.fn_80470528();
                     SetState(3);
                 }
             }

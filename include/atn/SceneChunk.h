@@ -6,13 +6,30 @@
 
 namespace atn {
 
-struct CameraChunk;
-struct LightChunk;
+// Parts of a scene file with values over the time. LightChunk is in LastWorld_tools.rso, the other names are descriptive.
+struct CameraChunk {
+    ChunkHeader mHeader;      // +0x00
+    const char* mName;        // +0x10
+    int mUnk14;               // +0x14: 1 with an angle instead of the target (0x80477A80)
+    int mUnk18;               // +0x18: 1 for a perspective camera (0x80477B74)
+    int mUnk1C;               // +0x1C
+    MotionCurve mCurves[15];  // +0x20
+};
 
-// Ambient light of a scene file, read by 0x800C2274.
-struct AmbientChunk {
-    unsigned char mUnk00[0x18];  // +0x00: unknown
-    MotionCurve mColor[4];       // +0x18: red, green, blue and alpha from 0 to 255
+struct LightChunk {
+    ChunkHeader mHeader;      // +0x00
+    const char* mName;        // +0x10
+    int mType;                // +0x14: Light::mType (0x800790AC)
+    int mUnk18[4];            // +0x18
+    MotionCurve mCurves[17];  // +0x28
+};
+
+// Read by 0x800C2274.
+struct AmbientLightChunk {
+    ChunkHeader mHeader;     // +0x00
+    const char* mName;       // +0x10
+    int mUnk14;              // +0x14
+    MotionCurve mCurves[4];  // +0x18: red, green, blue and alpha from 0 to 255 (0x800C22FC)
 };
 
 // Content of a scene file. The names are descriptive.
@@ -20,8 +37,8 @@ struct SceneChunk {
     ChunkHeader mHeader;    // +0x00
     int mCameraNum;         // +0x10
     CameraChunk** mCameras;  // +0x14
-    int mAmbientNum;        // +0x18
-    AmbientChunk** mAmbients;  // +0x1C
+    int mAmbientLightNum;   // +0x18
+    AmbientLightChunk** mAmbientLights;  // +0x1C
     int mLightNum;          // +0x20
     LightChunk** mLights;   // +0x24
 };

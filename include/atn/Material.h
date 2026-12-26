@@ -142,7 +142,7 @@ public:
     Sampler** mSamplers;           // +0x0E8: one per texture
     int mTexCoordNum;              // +0x0EC
     TexCoordGen** mTexCoordGens;   // +0x0F0
-    unsigned char mUnk0F4[4];      // +0x0F4
+    int mTexMatrixNum;             // +0x0F4 (0x80471408)
     TexMatrix** mTexMatrices;      // +0x0F8: one per texture
     int mIndMatrixNum;             // +0x0FC (0x8009C84C)
     IndMatrix mIndMatrices[3];     // +0x100
@@ -161,7 +161,8 @@ public:
     int mBlendMode;                // +0xA38: 1 for blending
     int mBlendSrc;                 // +0xA3C
     int mBlendDst;                 // +0xA40
-    unsigned char mUnkA44[8];      // +0xA44
+    unsigned char mUnkA44[4];      // +0xA44
+    int mTextureNameNum;           // +0xA48 (0x80471494)
     const char** mTextureNames;    // +0xA4C
 };
 

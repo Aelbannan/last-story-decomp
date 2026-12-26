@@ -22,7 +22,8 @@ struct MotionNode {
         HAS_SCALE = 0x4,
     };
 
-    unsigned char mUnk00[0x14];  // +0x00
+    unsigned char mUnk00[0x10];  // +0x00
+    const char* mName;           // +0x10
     unsigned int mNameCrc;       // +0x14
     int mFlags;                  // +0x18
     MotionCurve* mCurves;        // +0x1C: scale, rotation, translation
@@ -37,9 +38,9 @@ public:
     MotionNode** mNodes;         // +0x18
 };
 
-}  // namespace atn
+// 0x8047202C: the value at a frame. lastKey keeps the key that was found for the next search.
+float fn_8047202C(const MotionCurve* curve, short* lastKey, float frame);
 
-// The value at a frame. lastKey keeps the key that was found for the next search.
-extern "C" float fn_8047202C(const atn::MotionCurve* curve, short* lastKey, float frame);
+}  // namespace atn
 
 #endif  // ATN_MOTIONCHUNK_H

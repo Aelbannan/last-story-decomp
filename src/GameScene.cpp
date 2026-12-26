@@ -76,7 +76,6 @@ extern Unk8087F420* lbl_8087F420;
 extern "C" {
 int fn_803CE160(int type, int id, int subId);
 int fn_8043A530(GimmickCommon* gimmick);
-void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b, int c);
 }
 std::string fn_80393BEC(const int& value);  // boost::lexical_cast<std::string>
 
@@ -151,7 +150,7 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
         char path[0x100];
         sprintf(path, "levels/%s.pk", mapName);
         if (atn::FileExist(path) && (Config::instance_->mUnk5B8 == 0 || map == 1)) {
-            fn_80470364(&mUnk994, path, map != 1, 1, 1);
+            mUnk994.fn_80470364(path, map != 1, 1, 1);
         }
         for (unsigned int i = 0; i < 6; i++) {
             if (i == 0) {
@@ -162,10 +161,10 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
             if (!atn::FileExist(path)) {
                 break;
             }
-            fn_80470364(&mUnk998[i], path, 0, 1, 1);
+            mUnk998[i].fn_80470364(path, 0, 1, 1);
         }
         if (map == 1 && atn::FileExist("levels/town_sp.pk")) {
-            fn_80470364(&mUnk998[5], "levels/town_sp.pk", 0, 1, 1);
+            mUnk998[5].fn_80470364("levels/town_sp.pk", 0, 1, 1);
         }
         if (lbl_8087F420 != 0) {
             lbl_8087F420->SetLoading(0);
@@ -347,7 +346,7 @@ bool GameScene::Query() {
             listenerPosition.y += 1.0f;
             atn::SoundManager::instance_->mListener.fn_800C7F08(listenerPosition, listenerRotation);
             if (TownTask::instance_ != 0) {
-                fn_80470528(&mUnk998[5]);
+                mUnk998[5].fn_80470528();
             }
         }
     } else if (mUnk48 == 1 && IsChildTaskAllQueried() && !mUnk11C.fn_803B3CA8() &&
@@ -531,7 +530,7 @@ CharaTask* GameScene::fn_803C0C2C(int index) {
 
 void GameScene::fn_803C0F48(int pointId) {
     for (unsigned int i = 0; i < 6; i++) {
-        fn_80470528(&mUnk998[i]);
+        mUnk998[i].fn_80470528();
     }
     for (unsigned int i = 0; i < mPoints.size(); i++) {
         if (pointId == mPoints[i].mId) {

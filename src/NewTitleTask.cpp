@@ -79,7 +79,6 @@ void fn_800CF45C(atn::SoundManager* manager, int frame, int a);
 void fn_80364E7C(Unk8087F420* message, int no);
 void fn_8036503C(Unk8087F420* message);
 void fn_80365320(Unk8087F420* message);
-void fn_8047043C(atn::MotionSetRefHolder* holder, const char* name, int a, int b);
 void fn_805715C8(HomeButtonMenuHandle* menu, int a);
 }
 
@@ -279,7 +278,7 @@ bool NewTitleTask::Query() {
             if (lbl_8087F420 != 0) {
                 lbl_8087F420->SetLoading(1);
             }
-            fn_8047043C(&mUnk6A0, name, 0, 0);
+            mUnk6A0.fn_8047043C(name, 0, 0);
             if (lbl_8087F420 != 0) {
                 lbl_8087F420->SetLoading(0);
             }
@@ -339,7 +338,7 @@ bool NewTitleTask::Query() {
         }
         if (isLoaded) {
             mUnk25C->SetTaskPause(0);
-            fn_80470528(&mUnk6A0);
+            mUnk6A0.fn_80470528();
             fn_80533BE0(STATE_LOGO);
             mUnk2F0 = mUnk5C->GetVariableFloat("first")->mKeys[0].GetKeyValue(0);
             mUnk2F4 = mUnk5C->GetVariableFloat("second")->mKeys[0].GetKeyValue(0);

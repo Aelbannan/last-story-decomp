@@ -44,8 +44,6 @@ void fn_80575FD0(Event::Sequence* sequence);  // frees the file
 void fn_8057625C(Event::Sequence* sequence);
 
 // The file of all resources.
-void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int, int, int);
-int fn_8047054C(atn::MotionSetRefHolder* holder);  // is it loading
 
 wchar_t* fn_800DC3C8(wchar_t* str, const wchar_t* separators, wchar_t** next);  // wcstok
 }
@@ -386,12 +384,12 @@ void Sequence::fn_8053F1B8() {
     case STATE_PREPARING:
         Manager::s_Instance->fn_80489A50(0, 0);
         if (mUnk98Bit19) {
-            if (!fn_8047054C(&mUnk29C)) {
+            if (!mUnk29C.fn_8047054C()) {
                 fn_8053F81C();
                 mUnk98Bit19 = 0;
             }
         } else if (fn_80540120()) {
-            fn_80470528(&mUnk29C);
+            mUnk29C.fn_80470528();
             if (IsUnk98Bit20()) {
                 mUnk194 = STATE_PLAY;
                 mUnk98Bit20 = 0;
@@ -496,7 +494,7 @@ void Sequence::fn_8053F6F0() {
         char path[256];
         sprintf(path, "/eventpacks/%s", mUnk2A0.c_str());
         if (atn::FileExist(path)) {
-            fn_80470364(&mUnk29C, path, 0, 1, 0);
+            mUnk29C.fn_80470364(path, 0, 1, 0);
             mUnk98Bit19 = 1;
         } else {
             fn_8053F81C();
@@ -667,7 +665,7 @@ void Sequence::fn_805406C0(int deleteTasks) {
         return;
     }
     mUnk98Bit26 = deleteTasks != 0;
-    fn_80470528(&mUnk29C);
+    mUnk29C.fn_80470528();
     mMotions.Release();
     mAnimations.Release();
     mEffects.Release();

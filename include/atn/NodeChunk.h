@@ -6,6 +6,8 @@
 
 namespace atn {
 
+struct UserDataChunk;
+
 // One node of a model file; ModelBase::NodeCallback gets it as well. Only the members used so far are listed.
 class NodeChunk {
 public:
@@ -49,6 +51,7 @@ public:
     Vector3 mMax;                // +0x64
     int mUnk70;                  // +0x70: number of meshes, 0 if there is nothing to draw (0x8008EEDC)
     Mesh* mMeshes;               // +0x74 (0x8009E448)
+    UserDataChunk* mUserData;    // +0x78 (0x80471A68); the type is not proven
 };
 
 }  // namespace atn

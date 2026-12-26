@@ -7,7 +7,7 @@ namespace atn {
 
 class Camera;
 class Light;
-struct AmbientChunk;
+struct AmbientLightChunk;
 
 class LH_Scene : public LoadHandle {
 public:
@@ -17,8 +17,8 @@ public:
     Camera* fn_80477FC0() const;  // 0x80477FC0
     int fn_80477FDC() const;  // 0x80477FDC
     int fn_80477FF8() const;  // 0x80477FF8
-    int fn_80478014() const;  // 0x80478014: SceneChunk::mAmbientNum
-    AmbientChunk** fn_80478034() const;  // 0x80478034: SceneChunk::mAmbients
+    int fn_80478014() const;  // 0x80478014: SceneChunk::mAmbientLightNum
+    AmbientLightChunk** fn_80478034() const;  // 0x80478034: SceneChunk::mAmbientLights
 };
 
 } // namespace atn

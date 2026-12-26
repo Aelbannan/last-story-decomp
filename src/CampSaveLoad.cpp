@@ -174,7 +174,7 @@ CampSaveLoad::CampSaveLoad(atn::Task* parent)
       mUnk174(0),
       mUnk4B0(0),
       mUnk4B4(0) {
-    fn_80470364(&mUnk4AC, "/preload/saveload.pk", 0, 0, 1);
+    mUnk4AC.fn_80470364("/preload/saveload.pk", 0, 0, 1);
     mUnk130 = 0;
     mUnk12C = 0;
     mUnk134 = 0;
@@ -286,7 +286,7 @@ bool CampSaveLoad::Query() {
             int slot = i + mUnk134 * PAGE_SLOT_NUM;
             fn_8011B018(slot, GetHeader(slot));
         }
-        fn_80470528(&mUnk4AC);
+        mUnk4AC.fn_80470528();
         return true;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0x391) > 0) {

@@ -34,6 +34,12 @@ struct LocatorEx : public Locator {
 struct LocatorFile {
     enum { KIND_LOCS = 'locs' };
 
+    Locator* GetLocator(int index) {
+        if (mKind == KIND_LOCS) {
+            return &static_cast<LocatorEx*>(mLocators)[index];
+        }
+        return &mLocators[index];
+    }
     // 0x80498E7C
     const Locator* GetLocator(int index) const {
         if (mKind == KIND_LOCS) {
@@ -46,7 +52,7 @@ struct LocatorFile {
     int mUnk04[3];             // +0x04: unknown
     const char* mTextureName;  // +0x10: light map
     int mCount;                // +0x14
-    const Locator* mLocators;  // +0x18
+    Locator* mLocators;        // +0x18
 };
 
 }  // namespace atn

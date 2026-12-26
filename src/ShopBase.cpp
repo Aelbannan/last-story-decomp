@@ -24,7 +24,6 @@
 #include "db/Item.h"
 
 extern "C" {
-void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b, int c);
 
 int fn_8011728C(int category, const db::Item* item);  // is the item in a category of the menu
 int fn_801173A8(const db::Item* item);                // place of the category of an item
@@ -57,7 +56,7 @@ ShopBase::ShopBase(atn::Task* parent, int shopType, int arg2, int arg3)
       mUnk25B04(0), mUnk25B08(0), mUnk25B0C(0), mUnk25B10(0), mUnk25B14(0), mUnk25B18(0), mUnk25B1C(0),
       mUnk25B20(0), mUnk25B24(0), mUnk25B28(0), mUnk25B3C(0), mUnk25B40(1), mGameChapter(0), mDisableAppraise(0),
       mDisableChapter(0), mDisableGlobalFlag(0), mUnk25B5C(0), mUnk25B60(0), mUnk25B64(0) {
-    fn_80470364(&mUnk25B44, "/preload/shop.pk", 0, 0, 1);
+    mUnk25B44.fn_80470364("/preload/shop.pk", 0, 0, 1);
     mUnk25B00 = 6;
     mUnkF8.clear();
     mUnk32FC.clear();
@@ -131,7 +130,7 @@ int ShopBase::fn_8057F884() {
 }
 
 void ShopBase::fn_8057F8FC() {
-    fn_80470528(&mUnk25B44);
+    mUnk25B44.fn_80470528();
     if (mUnk54 > 0) {
         VFunc05(0);
         if (GameUI::instance_ != 0 && mUnk25B3C != 0) {

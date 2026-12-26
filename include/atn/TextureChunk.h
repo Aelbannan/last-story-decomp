@@ -14,7 +14,7 @@ struct TextureChunk {
     int mWidth;           // +0x14
     int mHeight;          // +0x18
     int mMipLevelNum;     // +0x1C
-    int mUnk20;           // +0x20
+    unsigned char* mUnk20;  // +0x20
     unsigned char* mImage;  // +0x24
 };
 

@@ -138,7 +138,6 @@ extern const atn::Vector3 lbl_807C6B90;
 // Functions of other files that are not decompiled yet.
 extern "C" {
 int fn_80116E7C(Event::Camera* camera);
-void fn_80470364(atn::MotionSetRefHolder* holder, const char* path, int a, int b, int c);
 void fn_80547A24(NpcManager* manager);
 void fn_80547A88(NpcManager* manager);
 void fn_800D8448(atn::CompositeIntensityTintMulti::Result* result);
@@ -161,7 +160,6 @@ unsigned int fn_803CE148();
 unsigned int fn_803CE154();
 int fn_803CE160(int mapType, int mapId, int mapSubId);
 GameUI* fn_803CE910(atn::Task* parent);
-void fn_8047043C(atn::MotionSetRefHolder* holder, const char* path, int a, int b);
 NpcManager* fn_805477CC(atn::Task* parent);
 void fn_80547984(NpcManager* manager);
 int fn_80547B58(NpcManager* manager);
@@ -434,7 +432,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     if (lbl_8087F420 != 0) {
         lbl_8087F420->SetUnk18(1);
     }
-    fn_8047043C(&mUnk5690, "preload/game_start_dg.pk", 0, 0);
+    mUnk5690.fn_8047043C("preload/game_start_dg.pk", 0, 0);
     if (lbl_8087F420 != 0) {
         lbl_8087F420->SetUnk18(0);
     }
@@ -731,7 +729,7 @@ bool GameTask::Query() {
         }
     } else if (mUnk10DC == 2) {
         if (PlayerManager::instance_->GetHead()->IsQueriedTask() && !fn_80547B58(NpcManager::instance_)) {
-            fn_80470528(&mUnk5690);
+            mUnk5690.fn_80470528();
             mUnk10DC++;
             mUnk10D8 = GameScene::SetTask(this, mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
             if (mOption.mSaveData != 0) {
@@ -1161,12 +1159,12 @@ void GameTask::LoopExecute() {
             if (fn_8036562C(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId, mSceneNo) &&
                 (mNextSceneInfo.mSaveData != 0 ||
                  !fn_8036562C(mNextSceneInfo.mUnk18, mNextSceneInfo.mUnk1C, mNextSceneInfo.mUnk20, mSceneNo))) {
-                fn_80470364(&mUnk5690, "preload/change_dg_cache.pk", 0, 0, 1);
+                mUnk5690.fn_80470364("preload/change_dg_cache.pk", 0, 0, 1);
             } else if (mNextSceneInfo.mMapType != 1 && mNextSceneInfo.mUnk18 == 1) {
-                fn_80470364(&mUnk5690, "preload/change_dg.pk", 0, 0, 1);
+                mUnk5690.fn_80470364("preload/change_dg.pk", 0, 0, 1);
             } else if (!fn_8036555C(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId) &&
                        fn_8036555C(mNextSceneInfo.mUnk18, mNextSceneInfo.mUnk1C, mNextSceneInfo.mUnk20)) {
-                fn_80470364(&mUnk5690, "preload/change_dg.pk", 0, 0, 1);
+                mUnk5690.fn_80470364("preload/change_dg.pk", 0, 0, 1);
             }
             PlayerTask* player = PlayerManager::instance_->GetHead();
             if (player != 0) {
@@ -1228,7 +1226,7 @@ void GameTask::LoopExecute() {
             atn::Loader::sInstance->SetNowLoading(1);
             if (!BattleTask::instance_->fn_800F3490() && !GameUI::instance_->fn_803D1574() &&
                 lbl_8087F8A8->IsChildTaskAllQueried()) {
-                fn_80470528(&mUnk5690);
+                mUnk5690.fn_80470528();
                 mNextSceneInfo.mUnk2C = 8;
             }
             break;

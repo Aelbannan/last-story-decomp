@@ -82,7 +82,8 @@ struct MeshChunk {
 
     unsigned char mUnk00[4];        // +0x00
     unsigned int mType;             // +0x04: from 2 on it has its own vertex arrays (0x8009D58C)
-    unsigned char mUnk08[0xC];      // +0x08
+    unsigned char mUnk08[8];        // +0x08
+    const char* mName;              // +0x10
     int mMatrixNo;                  // +0x14: -1 if the parts have their own matrices (0x8009B9E8)
     Unk18* mUnk18;                  // +0x18
     int mUnk1C;                     // +0x1C: -1 for none (0x80474F0C)
@@ -112,7 +113,7 @@ public:
     unsigned char mUnk00[0x10];     // +0x00
     Vector3 mMin;                   // +0x10: bounding box
     Vector3 mMax;                   // +0x1C
-    unsigned char mUnk28[4];        // +0x28
+    int mVertexCount;               // +0x28 (0x80470D40)
     VertexChunk** mVertices;        // +0x2C (0x800B4694)
     int mMaterialCount;             // +0x30
     MaterialChunk** mMaterials;     // +0x34: may be null
