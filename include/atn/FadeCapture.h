@@ -6,31 +6,17 @@
 
 namespace atn {
 
-struct FadeGlobal {
-    unsigned char mPad00[0xA0];
-    int mFieldA0;
-};
-
-struct FadeGlobal2 {
-    unsigned char mPad00[0x3C];
-    unsigned int mField3C;
-    unsigned int mField40;
-};
-
-void FadeCaptureDraw(FadeGlobal* global, unsigned int color, Texture* texture, float value);
-extern FadeGlobal* gFadeGlobal;
-extern FadeGlobal2* gFadeGlobal2;
-
 // sizeof 0xB0 (0x8006A5DC). SetTask is in LastWorld_tools.rso.
 class FadeCapture : public FadeCommon {
 public:
+    // With isOwnBuffer the texture gets a buffer of its own in the size of the screen, else the one for all screen copies.
+    FadeCapture(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd, int isOwnBuffer);
     virtual ~FadeCapture();
     virtual bool Query();
-    virtual void LoopExecute();
     virtual void Draw();
 
     static FadeCapture* SetTask(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd,
-                                int arg4);  // 0x8006A5A8
+                                int isOwnBuffer);  // 0x8006A5A8
     void fn_8006A900();                                        // 0x8006A900: captures the screen
     void SetUnk78(int value) { mUnk78 = value; }               // inlined in 0x8051F7D4, name descriptive
 

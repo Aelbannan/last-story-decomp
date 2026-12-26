@@ -12,21 +12,38 @@ public:
     FadeCommon(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd)
         : Task(parent), mActive(0), mTime(0), mStep(1), mDuration(duration), mStart(0), mHold(0), mPauseAtEnd(0),
           mFlagAtEnd(0), mDeleteAtEnd(0), mColorStart(colorStart), mColorEnd(colorEnd), mDepth(-100.0f) {}
-    virtual ~FadeCommon() {}     // slot 0, 0x8006A09C
-    virtual bool Query();        // slot 1, 0x8006A944
-    virtual void LoopExecute();  // slot 2, 0x8006A940, empty
-    virtual void Draw();         // slot 3, 0x8006A94C, empty
+    virtual ~FadeCommon();                         // slot 0, 0x8006A09C
+    virtual bool Query() { return true; }          // slot 1, 0x8006A944
+    virtual void LoopExecute() { fn_8006A0F4(); }  // slot 2, 0x8006A940
+    virtual void Draw() {}                         // slot 3, 0x8006A94C
 
-    void fn_8006A0F4();  // 0x8006A0F4, advances the time; the name is unknown
+    void fn_8006A0F4();       // 0x8006A0F4, advances the time; the name is unknown
+    int fn_8006A204() const;  // 0x8006A204, is it over
+
+    // The color at this time. Inlined in 0x8006A374 and 0x8006A734, the name is descriptive.
+    unsigned int GetColor() const {
+        if (mTime < mStart) {
+            return mColorStart;
+        }
+        if (mTime >= mDuration + mStart) {
+            return mColorEnd;
+        }
+        float rate = (float)(mTime - mStart) / (float)mDuration;
+        unsigned int color = 0;
+        for (int shift = 24; shift >= 0; shift -= 8) {
+            color <<= 8;
+            color |= (unsigned int)((1.0f - rate) * (mColorStart >> shift & 0xFF) + rate * (mColorEnd >> shift & 0xFF));
+        }
+        return color;
+    }
+    void SetHold(int a) { mHold = a; }     // 0x804D6370
+    int GetHold() const { return mHold; }  // 0x804D6380
 
     int mActive;               // +0x48, 0 = finished or not started: nothing is drawn
     int mTime;                 // +0x4C, frames since the start, plus mStep per frame
     int mStep;                 // +0x50, 1; a negative step runs the fade backwards
     int mDuration;             // +0x54, frames from mColorStart to mColorEnd
     int mStart;                // +0x58, frames before the fade starts
-    void SetHold(int a) { mHold = a; }      // 0x804D6370
-    int GetHold() const { return mHold; }  // 0x804D6380
-
     int mHold;                 // +0x5C, frames to stay after the end
     int mPauseAtEnd;           // +0x60, pauses the task at the end
     int mFlagAtEnd;            // +0x64, sets bit 0x4 of the task flags at the end

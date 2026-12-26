@@ -1,0 +1,217 @@
+#include "atn/Camera.h"
+
+#include "atn/MatrixUtil.h"
+#include "atn/Pad.h"
+
+#include <float.h>
+#include <math.h>
+#include <revolution/MTX.h>
+
+namespace atn {
+
+Camera::Camera(CAM_TYPE type, CAM_PROJECTION projection)
+    : mType(type),
+      mProjection(projection),
+      mPosition(1.0f, 1.0f, 1.0f),
+      mTarget(0.0f, 0.0f, 0.0f),
+      mUpVector(0.0f, 1.0f, 0.0f),
+      mUnk2C((float)M_PI / 4.0f, (float)M_PI / 4.0f, 0.0f),
+      mUnk38(0.0f),
+      mTop(1.0f),
+      mBottom(-1.0f),
+      mLeft(-1.0f),
+      mRight(1.0f),
+      mUnk4C(1.0f),
+      mAngleOfView((float)M_PI / 6.0f),
+      mAspectRate(1.0f),
+      mNearClip(1.0f),
+      mFarClip(10000.0f) {
+    CalcMatrix();
+}
+
+Camera::~Camera() {}
+
+void Camera::CalcMatrix() {
+    switch (mType) {
+        case CAM_TYPE_0: {
+            if (fabsf((mPosition - mTarget).GetSquareLength()) < FLT_EPSILON) {
+                mTarget.z += 0.1f;
+            }
+            mViewMtx.SetLookAt(mPosition, mTarget, mUpVector);
+            mUnk2C = -GetDirection();
+            DirectionToRotation(mUnk2C);
+            mUnk4C = (mTarget - mPosition).fn_8000D3A4();
+            break;
+        }
+        case CAM_TYPE_2: {
+            Vector3 back = mPosition - mTarget;
+            mViewMtx.SetIdentity();
+            if (0.0f == back.x && 0.0f == back.z) {
+                Vector3 right(1.0f, 0.0f, 0.0f);
+                Vector3 move(-mPosition.x, -mPosition.z, -mPosition.y);
+                Vector3 up(0.0f, 0.0f, 1.0f);
+                Vector3 look(0.0f, 1.0f, 0.0f);
+                if (back.y <= 0.0f) {
+                    look.y *= -1.0f;
+                    move.y *= -1.0f;
+                } else {
+                    up.z *= -1.0f;
+                    move.z *= -1.0f;
+                }
+                mViewMtx.SetTranslation(move.x, move.y, move.z);
+                SetRow(mViewMtx, 0, right);
+                SetRow(mViewMtx, 1, up);
+                SetRow(mViewMtx, 2, back);
+            } else {
+                Vector3 side(back.z, 0.0f, -back.x);
+                back.fn_800F7FF0();
+                side.fn_800F7FF0();
+                Vector3 up;
+                up = back.CrossProduct(side);
+                float c = cosf(mUnk38);
+                float s = sinf(mUnk38);
+                Vector3 newSide;
+                newSide.x = s * up.x + c * side.x;
+                newSide.y = s * up.y;
+                newSide.z = s * up.z + c * side.z;
+                Vector3 newUp;
+                newUp.x = c * up.x - s * side.x;
+                newUp.y = c * up.y;
+                newUp.z = c * up.z - s * side.z;
+                mViewMtx.SetTranslation(-mPosition.fn_801A03E8(newSide), -mPosition.fn_801A03E8(newUp),
+                                        -mPosition.fn_801A03E8(back));
+                SetRow(mViewMtx, 0, newSide);
+                SetRow(mViewMtx, 1, newUp);
+                SetRow(mViewMtx, 2, back);
+            }
+            break;
+        }
+        case CAM_TYPE_1: {
+            mViewMtx = TransMatrix(mPosition);
+            mViewMtx.fn_801495E8(EulerMatrix(mUnk2C));
+            mUpVector.Set(0.0f, 1.0f, 0.0f);
+            Matrix3x4 matrix = RotMatrix('z', mUnk2C.z);
+            mUpVector.fn_80011410(matrix);
+            mTarget.Set(0.0f, 0.0f, mUnk4C);
+            matrix = fn_8030CA38(mUnk2C.x, mUnk2C.y, 0.0f);
+            mTarget.fn_80011410(matrix);
+            break;
+        }
+    }
+
+    switch (mProjection) {
+        case CAM_PROJECTION_0:
+            mProjectionMtx.SetPerspective(mAngleOfView, mAspectRate, mNearClip, mFarClip);
+            break;
+        case CAM_PROJECTION_1:
+            mProjectionMtx.SetOrtho(mTop, mBottom, mLeft, mRight, mNearClip, mFarClip);
+            break;
+    }
+
+    mInverseViewMtx = GetInverse(mViewMtx);
+
+    switch (mProjection) {
+        case CAM_PROJECTION_0:
+            mFrustum.fn_8004F50C(mViewMtx, mAngleOfView, mAspectRate, mNearClip, mFarClip);
+            break;
+        case CAM_PROJECTION_1:
+            mFrustum.fn_8004F5B8(mViewMtx, 1, mTop, mBottom, mLeft, mRight, mNearClip, mFarClip, 1.0f);
+            break;
+    }
+}
+
+int Camera::PadControl(float moveSpeed, float rotateSpeed) {
+    int moved = 0;
+    const Vector3& up = mUpVector;
+    Vector3 position = mPosition;
+    Vector3 target = mTarget;
+    Vector3 direction = GetDirection();
+    Vector3 side = direction.CrossProduct(up);
+    if (side.GetSquareLength() < 0.01f) {
+        side.Set(0.0f, 0.0f, 1.0f);
+    }
+
+    Pad::Key upKey = Pad::KEY_31;
+    Pad::Key downKey = Pad::KEY_32;
+    if (Pad::instance_->fn_800A58D0(Pad::PORT_0) == 0) {
+        upKey = Pad::KEY_12;
+        downKey = Pad::KEY_13;
+    } else if (Pad::instance_->fn_800A58F8(Pad::PORT_0) != 0) {
+        upKey = Pad::KEY_10;
+        downKey = Pad::KEY_11;
+    }
+
+    if (Pad::instance_->On(Pad::PORT_0, upKey) && Pad::instance_->On(Pad::PORT_0, downKey)) {
+        float value = Pad::instance_->Analog(Pad::PORT_0, Pad::ANALOG_STICK_1, 1);
+        if (fabsf(value) > 0.1f) {
+            moved = 1;
+            position += direction * value * moveSpeed;
+        }
+    } else {
+        float value = Pad::instance_->Analog(Pad::PORT_0, Pad::ANALOG_STICK_0, 1);
+        if (fabsf(value) > 0.1f) {
+            moved = 1;
+            position += side * value * moveSpeed;
+            target += side * value * moveSpeed;
+        }
+        value = Pad::instance_->Analog(Pad::PORT_0, Pad::ANALOG_STICK_1, 1);
+        if (fabsf(value) > 0.1f) {
+            moved = 1;
+            position += direction * value * moveSpeed;
+            target += direction * value * moveSpeed;
+        }
+        value = Pad::instance_->fn_800A5648(Pad::PORT_0, upKey);
+        value -= Pad::instance_->fn_800A5648(Pad::PORT_0, downKey);
+        if (fabsf(value) > 0.1f) {
+            moved = 1;
+            position.y += moveSpeed * value;
+            target.y += moveSpeed * value;
+        }
+    }
+
+    Vector3 rotation = fn_80011034(direction);
+
+    float value = Pad::instance_->Analog(Pad::PORT_0, Pad::ANALOG_STICK_2, 1);
+    if (fabsf(value) > 0.1f) {
+        Matrix3x4 matrix = RotMatrix(up, 0.05f * -value * rotateSpeed / 3.0f);
+        target = (target - position) * matrix + position;
+        moved = 1;
+    }
+    value = Pad::instance_->Analog(Pad::PORT_0, Pad::ANALOG_STICK_3, 1);
+    if (fabsf(value) > 0.1f) {
+        Matrix3x4 matrix = RotMatrix(side, 0.05f * value * rotateSpeed / 3.0f);
+        target = (target - position) * matrix + position;
+        moved = 1;
+    }
+
+    Vector3 front = target - position;
+    front.y = 0.0f;
+    if (front.GetSquareLength() < 0.01f) {
+        front.Set(0.0f, 0.0f, 1.0f);
+    } else {
+        front.fn_800F7FF0();
+    }
+
+    Vector3 move(0.0f, 0.0f, 0.0f);
+    if (Pad::instance_->On(Pad::PORT_0, Pad::KEY_0)) {
+        move += front * moveSpeed;
+    }
+    if (Pad::instance_->On(Pad::PORT_0, Pad::KEY_1)) {
+        move -= front * moveSpeed;
+    }
+    if (Pad::instance_->On(Pad::PORT_0, Pad::KEY_3)) {
+        move += front.CrossProduct(Vector3(0.0f, 1.0f, 0.0f)) * moveSpeed;
+    }
+    if (Pad::instance_->On(Pad::PORT_0, Pad::KEY_2)) {
+        move -= front.CrossProduct(Vector3(0.0f, 1.0f, 0.0f)) * moveSpeed;
+    }
+    position += move;
+    target += move;
+
+    mPosition = position;
+    mTarget = target;
+    CalcMatrix();
+    return moved;
+}
+
+}  // namespace atn

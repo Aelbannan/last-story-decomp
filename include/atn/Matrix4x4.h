@@ -35,6 +35,10 @@ public:
         return *this;
     }
 
+    // Inlined in 0x8004B378; the names are descriptive. The angle is in radians.
+    void SetPerspective(float angle, float aspect, float nearClip, float farClip);
+    void SetOrtho(float top, float bottom, float left, float right, float nearClip, float farClip);
+
     float m[4][4];  // +0x00
 };
 

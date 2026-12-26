@@ -56,10 +56,12 @@ public:
     int Repeat(Port port, Key key) const;  // 0x800A55AC, down since this frame or repeating
     int On(Port port, Key key) const;      // 0x800A55D4, held
     int fn_800A55FC(Port port, Key key) const;  // 0x800A55FC, not held
+    float fn_800A5648(Port port, Key key) const;  // 0x800A5648, how far the key is pressed
     float Analog(Port port, AnalogStick stick, int axis) const;  // 0x800A56A8; the last argument is 0 or 1
     int fn_800A5870(Port port, AnalogStick stick, float value) const;  // 0x800A5870
     // 0x800A58D0: bit 0 of WiiPad +0x3C00; the callers pick the classic controller buttons if it is set.
     int fn_800A58D0(Port port) const;
+    int fn_800A58F8(Port port) const;  // 0x800A58F8
 
     int fn_800A5920(Port port, int a) const;  // 0x800A5920
     int fn_800A59F0(Port port) const;         // 0x800A59F0

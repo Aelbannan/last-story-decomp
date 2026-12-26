@@ -55,8 +55,6 @@ extern GameSaveBanner* lbl_8087F470;  // set by GameSaveBanner
 
 // Functions that are not decompiled yet. Methods get the object as first argument.
 extern "C" {
-void fn_8004BF64(atn::Camera* camera, float a, float b);  // moves the camera with the pad
-int fn_8006A204(atn::FadeCommon* fade);  // is it over
 void fn_800CF45C(atn::SoundManager* manager, int frame, int a);
 void fn_805715C8(HomeButtonMenuHandle* menu, int a);
 }
@@ -658,7 +656,7 @@ void NewTitleTask::LoopExecute() {
             mUnk4C->SetTimer(0.0f);
             if (mUnk2C0 < mStopTime) {
                 mUnk2C0++;
-            } else if (fn_8006A204(mUnk2C8)) {
+            } else if (mUnk2C8->fn_8006A204()) {
                 fn_80533BE0(STATE_PUSH);
             }
             break;
@@ -1170,7 +1168,7 @@ void NewTitleTask::LoopExecute() {
 
     if (mFreeCamera != 0) {
         mUnk64.SetAngleOfView(mCameraAngle);
-        fn_8004BF64(&mUnk64, 2.0f, 3.0f);
+        mUnk64.PadControl(2.0f, 3.0f);
         mCameraPos = mUnk64.GetPosition();
         mCameraTarget = mUnk64.GetTarget();
     } else {

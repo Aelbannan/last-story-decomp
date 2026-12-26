@@ -81,7 +81,6 @@ void fn_8010D98C();
 void fn_8007A154(LightList* list, int index);
 extern const atn::Vector2 lbl_807C7028;  // (0, 0)
 extern LightList* lbl_8087EEF8;
-int fn_8006A204(atn::FadeCapture* fade);
 
 int fn_805A38F4(const char* name, int, int);
 void fn_8049D52C(char* name, int type, int id, int sub);  // name of a map
@@ -592,7 +591,7 @@ void Manager::fn_8047F730() {
         mUnk1AA0 = 4;
     } else if (mUnk1AA0 == 4) {
         fade->mStep = (int)(0.2f + mFrameStep);
-        if (fn_8006A204(fade)) {
+        if (fade->fn_8006A204()) {
             fade->mStep = 1;
             fade->mActive = 0;
             mUnk1AA0 = 0;

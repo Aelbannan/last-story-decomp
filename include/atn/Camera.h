@@ -14,7 +14,9 @@ namespace atn {
 class Camera {
 public:
     enum CAM_TYPE {
-        CAM_TYPE_0 = 0,
+        CAM_TYPE_0 = 0,  // position, target and up vector give the matrix (0x8004B3F0)
+        CAM_TYPE_1 = 1,  // position and angles give the matrix, target and up vector (0x8004B9B8)
+        CAM_TYPE_2 = 2,  // position, target and the angle around the view axis (0x8004B6F0)
         CAM_TYPE_MAX = 0x7FFFFFFF
     };
     enum CAM_PROJECTION {
@@ -28,6 +30,8 @@ public:
     ~Camera();  // 0x8004B338
 
     void CalcMatrix();  // 0x8004B378, matrices and frustum from the values above them
+    // 0x8004BF64: moves the camera with the controller and calculates the matrices. True if a stick or trigger was used.
+    int PadControl(float moveSpeed, float rotateSpeed);
 
     // Inlined in the game, out of line in the RSO.
     const Vector3& GetPosition() const { return mPosition; }
@@ -72,7 +76,7 @@ public:
     Vector3 mTarget;             // +0x014
     Vector3 mUpVector;           // +0x020, (0, 1, 0)
     Vector3 mUnk2C;              // +0x02C, (pi/4, pi/4, 0)
-    float mUnk38;                // +0x038
+    float mUnk38;                // +0x038, angle around the view axis for CAM_TYPE_2 (0x8004B8C4)
     float mTop;                  // +0x03C, the next four are arguments of C_MTXOrtho (0x8004BDF0)
     float mBottom;               // +0x040
     float mLeft;                 // +0x044

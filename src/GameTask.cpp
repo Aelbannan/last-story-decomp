@@ -164,7 +164,6 @@ void fn_800A5B30(atn::Pad* pad, int frame);
 void fn_800F1378(BattleResult* result);
 void fn_801546F4(PlayerTask* player, int no, atn::Vector3 position, float length);
 const Unk80216544* fn_80216544(int id, int no);
-int fn_8006A204(atn::FadeColor* fade);
 void fn_800E4278(PlayerTask* player, GameTask* game);
 Unk800EFB78* fn_800EFB78(int id);
 const AiNumbers* fn_8021CF08(int id, int no);
@@ -2481,7 +2480,7 @@ bool GameTask::fn_8036E170() {
     if (!fadeEnd) {
         return false;
     }
-    if (mFadeColor != 0 && mFadeColor->mActive != 0 && fn_8006A204(mFadeColor) == 0) {
+    if (mFadeColor != 0 && mFadeColor->mActive != 0 && mFadeColor->fn_8006A204() == 0) {
         return false;
     }
     if (Event::Manager::s_Instance->fn_80481668() != 0) {

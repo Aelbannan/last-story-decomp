@@ -427,6 +427,11 @@ inline Matrix3x4 fn_8030CA38(const Vector3& rotation) {
     return result;
 }
 
+// The overload is seen in 0x8004B378.
+inline Matrix3x4 fn_8030CA38(float x, float y, float z) {
+    return fn_8030CA38(Vector3(x, y, z));
+}
+
 // The same rotations in the order y, x, z; inlined in 0x8030D348. The name is descriptive.
 inline Matrix3x4 EulerMatrixYXZ(const Vector3& rotation) {
     Matrix3x4 result;
@@ -457,6 +462,24 @@ inline void Matrix3x4::RotateYXZ(const Vector3& rotation) {
 // 0x802A7964 and 0x802A7910.
 inline float RadToDeg(float angle) {
     return 180.0f / (float)M_PI * angle;
+}
+
+inline void Matrix3x4::SetLookAt(const Vector3& position, const Vector3& target, const Vector3& up) {
+    Matrix3x4 result;
+    C_MTXLookAt(result.m, (const Vec*)&position, (const Vec*)&up, (const Vec*)&target);
+    *this = result;
+}
+
+inline void Matrix4x4::SetPerspective(float angle, float aspect, float nearClip, float farClip) {
+    Matrix4x4 result;
+    C_MTXPerspective(result.m, RadToDeg(angle), aspect, nearClip, farClip);
+    *this = result;
+}
+
+inline void Matrix4x4::SetOrtho(float top, float bottom, float left, float right, float nearClip, float farClip) {
+    Matrix4x4 result;
+    C_MTXOrtho(result.m, top, bottom, left, right, nearClip, farClip);
+    *this = result;
 }
 
 // Brings an angle into -180..180.

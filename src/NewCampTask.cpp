@@ -81,7 +81,6 @@ CosEditProtector* fn_801CFD68(NewCampTask* parent);
 void fn_8036E624(GameTask* game);
 // Starts the fade of the screen.
 void fn_8037529C(GameTask* game, unsigned int colorStart, unsigned int colorEnd, int start, int hold, int duration);
-void fn_8004BF64(atn::Camera* camera, float moveSpeed, float rotateSpeed);  // moves it with the pad
 void fn_800A97C4(atn::PostFxManager* manager);
 }
 
@@ -510,7 +509,7 @@ void NewCampTask::fn_8052D46C() {
     atn::Vector3 offset = mUnk136C != 0 ? mCameraOfsAspect43 : atn::Vector3(0.0f, 0.0f, 0.0f);
     atn::Pad* pad = atn::Pad::GetInstance();
     if (mFreeCamera != 0) {
-        fn_8004BF64(&mUnk6C, 3.0f, 3.0f);
+        mUnk6C.PadControl(3.0f, 3.0f);
         mUnk11FC = mUnk6C.GetPosition();
         mUnk1208 = mUnk6C.GetTarget();
     } else {

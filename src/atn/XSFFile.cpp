@@ -1,6 +1,6 @@
 #include "atn/XSFFile.h"
 
-// Byte order of the processor: 1 if it is little endian. The name is unknown.
+// Byte order of the processor: 1 if it is big endian. The name is unknown.
 extern "C" int fn_8006969C();
 
 namespace atn {
