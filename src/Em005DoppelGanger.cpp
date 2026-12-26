@@ -65,15 +65,17 @@ static inline SkillEffect* FindEffect(const CharaTask* owner, int type) {
 
 // Tests the damage actions that the copy cannot interrupt. The name is descriptive.
 static inline bool IsInDamageAction(const CharaTask* chara) {
+    bool result = false;
     switch (chara->mUnk560) {
     case 4:
     case 0x1D:
     case 2:
     case 0x14:
     case 0x16:
-        return true;
+        result = true;
+        break;
     }
-    return false;
+    return result;
 }
 
 namespace {
@@ -116,7 +118,7 @@ inline void Em005DoppelGanger::StartMotion(int motionNo, int a, float speed) {
 inline void Em005DoppelGanger::ChangeState(int state) {
     mUnk14BC = state;
     int visible = 1;
-    if (state == 2) {
+    if (mUnk14BC == 2) {
         visible = 0;
     }
     fn_8016E4C4(visible);
@@ -185,8 +187,7 @@ bool Em005DoppelGanger::Query() {
         mUnkC10 |= 2;
         const GameScene* scene = GameTask::instance_->GetScene();
         if (mUnk1508.GetBuffer() != 0 && scene != 0) {
-            unsigned int size = mUnk1508.GetSize();
-            atn::Csv csv((const char*)mUnk1508.GetBuffer(), size);
+            atn::Csv csv((const char*)mUnk1508.GetBuffer(), mUnk1508.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "JumpPoint") == 0) {
@@ -251,7 +252,7 @@ bool Em005DoppelGanger::Query() {
 void Em005DoppelGanger::LoopExecute() {
     if (mUnk151C != 0) {
         mUnk151C = 0;
-        GameTask::instance_->SetGlobalFlag(217, 3, 0);
+        GameTask::GetInstance()->SetGlobalFlag(217, 3, 0);
         switch (db::GetPlayerTypeFromCharaId(mUnk1504->mCharaId)) {
         case 0:
         case 2:
@@ -271,7 +272,7 @@ void Em005DoppelGanger::LoopExecute() {
             break;
         }
     }
-    if (GameTask::instance_->GetLocalFlag(201) == 1) {
+    if (GameTask::GetInstance()->GetLocalFlag(201) == 1) {
         if (mUnk1528 != 0) {
             mPosition = mUnk1528->mPosition;
             mUnk1504->mPosition = mUnk1528->mPosition;
@@ -304,18 +305,18 @@ void Em005DoppelGanger::LoopExecute() {
         }
         if (mUnk1540 == 0) {
             mUnk1544 = 0;
-            atn::EffectManager::instance_->GroupClear(&mUnk1530, 0, 1);
+            atn::EffectManager::GetInstance()->GroupClear(&mUnk1530, 0, 1);
         }
     }
     if (mUnk154C != 0 && wasInArea == 0) {
-        SkillEffectManager::instance_->fn_8059C8EC(mUnk14FC);
-        atn::EffectManager::instance_->GroupSetFlag(mUnk14FC, 11, 0x10);
-        atn::EffectManager::instance_->GroupSetFlag(mUnk14FC, 11, 8);
+        SkillEffectManager::GetInstance()->fn_8059C8EC(mUnk14FC);
+        atn::EffectManager::GetInstance()->GroupSetFlag(mUnk14FC, 11, 0x10);
+        atn::EffectManager::GetInstance()->GroupSetFlag(mUnk14FC, 11, 8);
     } else if (mUnk154C == 0 && wasInArea != 0) {
-        SkillEffectManager::instance_->fn_8059C990(mUnk14FC);
+        SkillEffectManager::GetInstance()->fn_8059C990(mUnk14FC);
     }
     if (mUnk14BC == 0) {
-        GameTask::instance_->SetGlobalFlag(905, 1, 0);
+        GameTask::GetInstance()->SetGlobalFlag(905, 1, 0);
         if (mUnk14FC != 0) {
             mUnk14FC->fn_80179AD0(0x20, 1);
             mUnk14FC->fn_80179AD0(0x10, 1);
@@ -330,7 +331,7 @@ void Em005DoppelGanger::LoopExecute() {
             }
         }
         for (int i = 0; i < 32; i++) {
-            SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
+            SkillEffect* effect = SkillEffectManager::GetInstance()->GetEffect(i);
             if (!effect->IsActive() || (effect->mOwner != 0 && effect->mOwner->mType == 2)) {
                 continue;
             }
@@ -340,7 +341,7 @@ void Em005DoppelGanger::LoopExecute() {
             if (effect->mPosition.z > lbl_807C830C.z) {
                 const atn::EfpFile* efp = fn_800EFC64(effect->mSkill->mUnkB0);
                 if (efp != 0) {
-                    atn::EffectManager::instance_->GroupClear(&mUnk1530, 0, 1);
+                    atn::EffectManager::GetInstance()->GroupClear(&mUnk1530, 0, 1);
                     mUnk1540 = 180;
                     mUnk153C = 0.8f * effect->GetRadius();
                     mUnk1530 = effect->mPosition;
@@ -356,25 +357,25 @@ void Em005DoppelGanger::LoopExecute() {
                         }
                     }
                     atn::eff::nbEffGroup(&mUnk1530, 0);
-                    atn::EffectManager::instance_->PlayEfp(*efp, mUnk1530, lbl_807C7030, mUnk153C / 15.0f);
-                    atn::EffectManager::instance_->GroupSetFlag(&mUnk1530, 0, 0x10);
-                    atn::EffectManager::instance_->GroupSetFlag(&mUnk1530, 0, 8);
-                    if (GameTask::instance_->GetLocalFlag(230) == 0) {
-                        GameTask::instance_->SetLocalFlag(230, 1);
+                    atn::EffectManager::GetInstance()->PlayEfp(*efp, mUnk1530, lbl_807C7030, mUnk153C / 15.0f);
+                    atn::EffectManager::GetInstance()->GroupSetFlag(&mUnk1530, 0, 0x10);
+                    atn::EffectManager::GetInstance()->GroupSetFlag(&mUnk1530, 0, 8);
+                    if (GameTask::GetInstance()->GetLocalFlag(230) == 0) {
+                        GameTask::GetInstance()->SetLocalFlag(230, 1);
                     }
                 }
             }
             effect->fn_805991E4();
         }
     } else if (mUnk14BC == 1) {
-        atn::EffectManager::instance_->GroupClear(&mUnk1530, 0, 0);
-        GameTask::instance_->SetGlobalFlag(905, 0, 0);
+        atn::EffectManager::GetInstance()->GroupClear(&mUnk1530, 0, 0);
+        GameTask::GetInstance()->SetGlobalFlag(905, 0, 0);
         mUnk1540 = 0;
         if (mUnk14FC != 0 && mUnk14FC->IsVisible()) {
             mUnk14FC->fn_8016E4C4(0);
         }
         if (mCtrlMode != 6 || (mUnk560 != 0x7C && mUnk560 != 0x7E && mUnk560 != 0x7B)) {
-            atn::EffectManager::instance_->PlayEfp(mUnk14C8, &mModel, 1.0f);
+            atn::EffectManager::GetInstance()->PlayEfp(mUnk14C8, &mModel, 1.0f);
             atn::SE::Play("SE_EM005_010_1", mPosition, 1.0f, 0, -1);
             if (mUnk152C != 0) {
                 mPosition = mUnk152C->mPosition;
@@ -382,7 +383,7 @@ void Em005DoppelGanger::LoopExecute() {
             ChangeState(2);
         }
     } else if (mUnk14BC == 2) {
-        GameTask::instance_->SetGlobalFlag(906, 1, 0);
+        GameTask::GetInstance()->SetGlobalFlag(906, 1, 0);
         if (mUnk14FC != 0) {
             if (mUnk1520 < mUnk1524) {
                 if (!mUnk14FC->IsVisible()) {
@@ -404,7 +405,7 @@ void Em005DoppelGanger::LoopExecute() {
             mUnk14FC->fn_80179AD0(0x20, 0);
             mUnk14FC->fn_80179AD0(0x10, 0);
             mUnk14FC->fn_80179AD0(4, 0);
-            CharaStatus& status = PlayerManager::instance_->GetHead()->mStatus;
+            CharaStatus& status = PlayerManager::GetInstance()->GetHead()->mStatus;
             if ((status.mUnk0C & 2) != 2) {
                 status.fn_80133130(0x200000, 999999999, 1);
             }
@@ -430,7 +431,7 @@ void Em005DoppelGanger::LoopExecute() {
                     StartMotion(490, 1, 1.0f);
                     if (mUnk14FC != 0) {
                         atn::eff::nbEffGroup(0, 0);
-                        atn::EffectManager::instance_->PlayEfp(mUnk14EC, &mUnk14FC->mModel, 1.0f);
+                        atn::EffectManager::GetInstance()->PlayEfp(mUnk14EC, &mUnk14FC->mModel, 1.0f);
                     }
                     mNextAction.mUnk00 = 0;
                     break;
@@ -451,7 +452,7 @@ void Em005DoppelGanger::LoopExecute() {
     mUnk14B8++;
     if (mAIData.mUnkC0 == 0) {
         SetControlMode(3);
-    } else if (mUnk14BC == 2 || mUnk14BC == 3) {
+    } else if (GetUnk14BC() == 2 || GetUnk14BC() == 3) {
         if (mActionMode == 8) {
             fn_80253C9C();
         } else {
@@ -472,7 +473,7 @@ void Em005DoppelGanger::LoopExecute() {
         case 5:
             if (mModel.mMotionSets[0].mMotionNo == 325) {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    fn_80158EF0(Config::instance_->mUnk080);
+                    fn_80158EF0(Config::GetInstance()->mUnk080);
                 }
             } else {
                 ControlMove();
@@ -509,7 +510,7 @@ void Em005DoppelGanger::LoopExecute() {
                 }
                 atn::Vector3 direction(0.0f, 0.0f, 1.0f);
                 RotateY(direction, mRotation.y);
-                BattleTask::instance_->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
+                BattleTask::GetInstance()->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
             }
             break;
         case 10:
@@ -535,14 +536,14 @@ void Em005DoppelGanger::LoopExecute() {
     }
     fn_8014C540();
     Update();
-    if ((mUnk14BC == 2 || mUnk14BC == 3) && mUnk14FC != 0) {
+    if ((GetUnk14BC() == 2 || GetUnk14BC() == 3) && mUnk14FC != 0) {
         mColliCapsule.Set(mUnk14FC->mColliCapsule.GetStart(), mUnk14FC->mColliCapsule.GetEnd(),
                           mUnk14FC->mColliCapsule.GetRadius());
     }
 
-    BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
+    BattleTask::HateStruct* hate = BattleTask::GetInstance()->GetHateStruct(this);
     if (hate != 0) {
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::GetInstance()->GetHead(); player != 0; player = player->GetNext()) {
             int index = hate->fn_80108378(player);
             if (index >= 0) {
                 if (mUnk14BC == 0) {
@@ -555,19 +556,19 @@ void Em005DoppelGanger::LoopExecute() {
     }
 
     if (lbl_8087F3D8 == 0) {
-        if (GameTask::instance_->GetLocalFlag(234) == 0) {
+        if (GameTask::GetInstance()->GetLocalFlag(234) == 0) {
             for (unsigned int i = 0; i < 32; i++) {
-                SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
+                SkillEffect* effect = SkillEffectManager::GetInstance()->GetEffect(i);
                 if (effect != 0 && effect->IsActive() && effect->fn_8059A268()) {
-                    GameTask::instance_->SetLocalFlag(234, 1);
+                    GameTask::GetInstance()->SetLocalFlag(234, 1);
                     break;
                 }
             }
         }
         lbl_8087F3D8 = 1;
     }
-    if (mUnk14BC != 0 && (mStatus.mUnk0C & 4) == 4 && GameTask::instance_->GetLocalFlag(235) == 0) {
-        GameTask::instance_->SetLocalFlag(235, 1);
+    if (mUnk14BC != 0 && (mStatus.mUnk0C & 4) == 4 && GameTask::GetInstance()->GetLocalFlag(235) == 0) {
+        GameTask::GetInstance()->SetLocalFlag(235, 1);
     }
 }
 
@@ -614,6 +615,8 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int a) {
             if (info.mSkill->mId != 208 && info.mSkill->mId != 10000) {
                 return;
             }
+        } else {
+            return;
         }
     } else if (mUnk14BC == 2 && mActionMode == 8) {
         return;
@@ -803,17 +806,18 @@ void Em005DoppelGanger::fn_80253C9C() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         atn::static_vector<CharaTask*, 8> targets;
         for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
-            if (player->mType != 0 && player->IsUnkD()) {
-                if (player->mCtrlMode == 6) {
-                    if (IsInDamageAction(player)) {
+            CharaTask* chara = player;
+            if (chara->mType != 0 && chara->IsUnkD()) {
+                if (chara->mCtrlMode == 6) {
+                    if (IsInDamageAction(chara)) {
                         continue;
                     }
-                } else if (player->mCtrlMode != 2) {
+                } else if (chara->mCtrlMode != 2) {
                     continue;
                 }
-                    if (!targets.full()) {
-                        targets.push_back(player);
-                    }
+                if (!targets.full()) {
+                    targets.push_back(chara);
+                }
             }
         }
         if (targets.size() != 0) {
@@ -852,23 +856,22 @@ int ControlCall::VFunc01() {
                     start.y += 10.0f;
                     end.y += 10.0f;
                     atn::ColliEntry entry;
-                    atn::ColliList* list = lbl_8087EE98;
-                    if (list->fn_8004ED34(&entry, start, end, enemy->fn_80179D44() | 0x80000000, 0, 0)) {
+                    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end,
+                                                                  enemy->fn_80179D44() | 0x80000000, 0, 0)) {
                         command.mUnk0C = entry.mUnk04;
                     }
                     start = command.mUnk0C;
                     end = command.mUnk0C;
                     start.y += 10.0f;
                     end.y -= 10.0f;
-                    list = lbl_8087EE98;
-                    if (list->fn_8004ED34(&entry, start, end, enemy->fn_80179D44() | 0x80000000, 0, 0)) {
+                    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end,
+                                                                  enemy->fn_80179D44() | 0x80000000, 0, 0)) {
                         command.mUnk0C = entry.mUnk04;
                     }
                     start = command.mUnk0C;
                     start.y += 5.0f;
-                    list = lbl_8087EE98;
-                    atn::Vector3 move(0.0f, 0.0f, 0.0f);
-                    if (list->fn_8004D388(&entry, start, move, 5.0f, enemy->fn_80179D44() | 0x80000000, 0, 0)) {
+                    if (atn::ColliList::GetInstance()->fn_8004D388(&entry, start, atn::Vector3(0.0f, 0.0f, 0.0f), 5.0f,
+                                                                  enemy->fn_80179D44() | 0x80000000, 0, 0)) {
                         command.mUnk0C = entry.mPosition;
                         command.mUnk0C.y -= 5.0f;
                     }

@@ -40,34 +40,10 @@ struct TeamOrder : gs::ScriptCommand {
     int mUnk18;     // +0x18
 };
 
-// Built at 0x802C5FD0, sizeof up to 0xDC. Only the line at the end is used; the other members are only known from their
-// start values.
-struct ColliLineQuery {
-    ColliLineQuery() : mUnk00(-1), mUnk20(-1), mUnk40(0), mUnk60(0), mUnk80(0), mUnkA0(0), mUnkBC(-1) {}
-
-    int mUnk00;              // +0x00
-    int mUnk04[7];           // +0x04
-    int mUnk20;              // +0x20
-    int mUnk24[7];           // +0x24
-    int mUnk40;              // +0x40
-    int mUnk44[7];           // +0x44
-    int mUnk60;              // +0x60
-    int mUnk64[7];           // +0x64
-    int mUnk80;              // +0x80
-    int mUnk84[7];           // +0x84
-    int mUnkA0;              // +0xA0
-    atn::ColliSegment mSegment;  // +0xA4
-    int mUnkBC;              // +0xBC
-    int mUnkC0[7];           // +0xC0
-};
-
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
 }
-
-// Written out for each component by the constructor, which has four temporaries for it. The name is descriptive.
-#define COLOR_BLACK atn::Color(0.0f, 0.0f, 0.0f, 1.0f)
 
 // The enemies of a team, called one team at a time. The names are descriptive.
 struct EnemyGroup {
@@ -110,10 +86,6 @@ static inline void Scale(atn::Matrix3x4& matrix, const atn::Vector3& scale) {
     matrix = matrix * atn::ScaleMatrix(scale);
 }
 
-static inline void Rotate(atn::Matrix3x4& matrix, const atn::Vector3& rotation) {
-    matrix = matrix * atn::EulerMatrix(rotation);
-}
-
 static inline void SetTranslation(atn::Matrix3x4& matrix, const atn::Vector3& v) {
     matrix.m[0][3] = v.x;
     matrix.m[1][3] = v.y;
@@ -126,8 +98,8 @@ static inline float Cross(const atn::Vector2& a, const atn::Vector2& b) {
 
 // Which side of the line from a to b is a point on.
 static inline float GetSide(const atn::Vector2& a, const atn::Vector2& b, const atn::Vector2& point) {
-    atn::Vector2 offset = point - a;
-    atn::Vector2 line = b - a;
+    atn::Vector2 offset(point.x - a.x, point.y - a.y);
+    atn::Vector2 line(b.x - a.x, b.y - a.y);
     return Cross(line, offset);
 }
 
@@ -158,9 +130,10 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, int charaId)
       mUnk15FC(0), mUnk1700(0), mDebugDisp(0) {
     mUnk12A5_40 = 1;
     mStatus.mUnkE8.mUnk9C |= 0x10;
-    atn::Color ambient(COLOR_BLACK.r, COLOR_BLACK.g, COLOR_BLACK.b, COLOR_BLACK.a);
+    atn::Color ambient(0.0f, 0.0f, 0.0f, 1.0f);
     atn::Color diffuse(1.0f, 1.0f, 1.0f, 1.0f);
     atn::Color specular(1.0f, 1.0f, 1.0f, 1.0f);
+    atn::Color emission(0.0f, 0.0f, 0.0f, 1.0f);
     mModel.fn_80094958("em206_body_l", ambient, diffuse, specular);
     mModel.fn_80094958("em206_larm_l", ambient, diffuse, specular);
     mModel.fn_80094958("em206_rarm_l", ambient, diffuse, specular);
@@ -280,11 +253,11 @@ void Em206EggMonster::LoopExecute() {
                 mUnk14DC *= 0.15f;
                 mUnk1524 = target;
                 atn::SetIdentity(mUnk14F4);
-                Rotate(mUnk14F4, GetDirectionRotation(mUnk14DC));
+                mUnk14F4.Rotate(GetDirectionRotation(mUnk14DC));
                 Scale(mUnk14F4, sWebScale);
                 SetTranslation(mUnk14F4, start);
                 atn::eff::nbEffGroup(this, 101);
-                atn::EffectManager::instance_->PlayEx(&mUnk156C, -1, 5, &mUnk14F4, 0, 0, 1.0f, 0, 0, -1, 1);
+                atn::EffectManager::GetInstance()->PlayEx(&mUnk156C, -1, 5, &mUnk14F4, 0, 0, 1.0f, 0, 0, -1, 1);
             }
             break;
         case 4:
@@ -330,8 +303,8 @@ void Em206EggMonster::LoopExecute() {
             isAttack = true;
             break;
         case 11: {
-            atn::Vector3 direction = mUnk1584->mPosition - mPosition;
-            if (direction.GetNormalize().fn_8000D3A4() < 70.0f || mUnk1584 == PlayerManager::instance_->GetHead()) {
+            if ((mUnk1584->mPosition - mPosition).GetNormalize().fn_8000D3A4() < 70.0f ||
+                mUnk1584 == PlayerManager::instance_->GetHead()) {
                 mActionMode = 0;
                 if (mCtrlMode == 6 && mUnk560 == 4) {
                     SetControlMode(3);
@@ -343,7 +316,7 @@ void Em206EggMonster::LoopExecute() {
         default:
             if (mCtrlMode != 6) {
                 if (mCtrlMode == 7) {
-                    if (mUnk1594 != 2 && mAIData.mTarget != mAIData.mPrevTarget) {
+                    if (mUnk1594 != 2 && mUnk1584 != mAIData.mPrevTarget) {
                         SetControlMode(3);
                         fn_80170A20(mUnk1584, -1.0f, 0);
                     }
@@ -1030,15 +1003,16 @@ void Em206EggMonster::fn_802C5F5C() {
         atn::Sphere target;
         target.mCenter = mDamageSpheres[1].mPosition;
         target.mRadius = mDamageSpheres[1].mRadius;
-        ColliLineQuery line;
+        GameUI::Unk764 mark;
+        atn::ColliSegment line;
         if (game->mCamera.mMode == game->mCamera.mPrevMode &&
             (game->mCamera.mMode == 3 || game->mCamera.mMode == 1 || game->mCamera.mMode == 4)) {
-            line.mSegment.mStart = game->mCamera.mCamera.GetPosition();
-            line.mSegment.mEnd = game->mCamera.mCamera.GetTarget();
-            line.mSegment.mEnd -= line.mSegment.mStart;
-            line.mSegment.mEnd.fn_800F7FF0();
-            line.mSegment.mEnd *= 800.0f;
-            line.mSegment.mEnd += line.mSegment.mStart;
+            line.mStart = game->mCamera.mCamera.GetPosition();
+            line.mEnd = game->mCamera.mCamera.GetTarget();
+            line.mEnd -= line.mStart;
+            line.mEnd.fn_800F7FF0();
+            line.mEnd *= 800.0f;
+            line.mEnd += line.mStart;
             atn::Sphere sphere = target;
             sphere.mRadius *= 1.4f;
             float distance = GetDistance(sphere.mCenter, game->mCamera.mCamera.GetPosition());
@@ -1057,7 +1031,7 @@ void Em206EggMonster::fn_802C5F5C() {
             atn::Vector2 center((screen0.x + screen1.x) * 0.5f, (screen0.y + screen1.y) * 0.5f);
             atn::Vector2 size(fabsf(screen0.x - screen1.x) * 0.5f, fabsf(screen0.y - screen1.y) * 0.5f);
             bool isLockOn = false;
-            if (atn::fn_80051B70(line.mSegment, sphere) && fn_803ABE54(line.mSegment.mStart, sphere.mCenter, sphere.mRadius)) {
+            if (atn::fn_80051B70(line, sphere) && fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 isLockOn = true;
                 GameUI::instance_->fn_803E6ADC(target.mCenter + corner0, target.mCenter + corner1);
                 GameTask::instance_->SetLocalFlag(0xFF, 1);
@@ -1129,10 +1103,7 @@ void Em206EggMonster::fn_802C6878(CharaTask* chara, const atn::Vector3& position
         chara->mUnk12A6_80 = 0;
         chara->MeltTask();
         chara->fn_80176ACC();
-        chara->SetTaskPause(0);
-        if (chara->GetUnk12A4_02()) {
-            chara->mUnk12A4_02 = 0;
-        }
+        chara->ResumeTask();
         chara->mStatus.ResetHpMp();
         chara->mActionMode = 0;
         chara->fn_8015495C(0, 1, 1, 1);
@@ -1200,7 +1171,7 @@ void Em206EggMonster::fn_802C6DF4() {
             SetTranslation(mUnk14F4, atn::Vector3(3.0f, 0.0f, 0.0f));
             atn::Matrix3x4 matrix;
             atn::SetIdentity(matrix);
-            Rotate(matrix, rotation);
+            matrix.Rotate(rotation);
             SetTranslation(matrix, mUnk14E8);
             PSMTXConcat(matrix.m, mUnk14F4.m, mUnk14F4.m);
         }

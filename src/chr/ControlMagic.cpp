@@ -106,8 +106,7 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
     model.SetMotionSpeed(0, 1.0f);
     mUnk3C = mOwner->mSkill;
     if (BattleTask::instance_ != 0) {
-        atn::Color color(GetMagicColor(mOwner));
-        BattleTask::instance_->fn_80105AB0(mOwner, &model, color);
+        BattleTask::instance_->fn_80105AB0(mOwner, &model, GetMagicColor(mOwner));
     }
     mUnk30 = atn::SE::Play(CHANT_SE_NAME, mOwner->GetPosition(), 1.0f, 0, -1);
     mUnk08 = position;
@@ -482,18 +481,18 @@ int ControlMagic::VFunc01() {
                     float angle = atn::NormalizeAngle((float)M_PI + atn::fn_80011034(flat).y);
                     if (mUnk1E) {
                         positions[3] = mUnk08;
-                        atn::Matrix3x4 matrix0(atn::RotMatrixY(angle + atn::math::DegreeToRadian(150.0f) -
-                                                                atn::math::DegreeToRadian(80.0f) * RANDOM_RATE()));
                         positions[0] = positions[3] - flat * 30.0f +
-                                       matrix0 * atn::Vector3(0.0f, 0.0f, 10.0f * RANDOM_RATE() + 20.0f);
-                        atn::Matrix3x4 matrix1(atn::RotMatrixY(angle + atn::math::DegreeToRadian(40.0f) -
+                                       atn::Vector3(0.0f, 0.0f, 10.0f * RANDOM_RATE() + 20.0f)
+                                           .fn_8010F6FC(atn::RotMatrixY(angle + atn::math::DegreeToRadian(150.0f) -
                                                                 atn::math::DegreeToRadian(80.0f) * RANDOM_RATE()));
                         positions[1] = positions[3] - flat * 30.0f +
-                                       matrix1 * atn::Vector3(0.0f, 0.0f, 10.0f * RANDOM_RATE() + 20.0f);
-                        atn::Matrix3x4 matrix2(atn::RotMatrixY(angle - atn::math::DegreeToRadian(70.0f) -
+                                       atn::Vector3(0.0f, 0.0f, 10.0f * RANDOM_RATE() + 20.0f)
+                                           .fn_8010F6FC(atn::RotMatrixY(angle + atn::math::DegreeToRadian(40.0f) -
                                                                 atn::math::DegreeToRadian(80.0f) * RANDOM_RATE()));
                         positions[2] = positions[3] - flat * 30.0f +
-                                       matrix2 * atn::Vector3(0.0f, 0.0f, 10.0f * RANDOM_RATE() + 20.0f);
+                                       atn::Vector3(0.0f, 0.0f, 10.0f * RANDOM_RATE() + 20.0f)
+                                           .fn_8010F6FC(atn::RotMatrixY(angle - atn::math::DegreeToRadian(70.0f) -
+                                                                atn::math::DegreeToRadian(80.0f) * RANDOM_RATE()));
                     } else {
                         mUnk14->GetMeteorShootPositions(positions, direction);
                     }

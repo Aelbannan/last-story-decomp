@@ -524,9 +524,9 @@ void Em403WarLion::fn_80324A38(float speed, const atn::Vector3& direction, float
     mUnk574.x *= 0.3f;
     mUnk574.z *= 0.3f;
     atn::Vector3 move;
-    move.x = mUnk570 * (float)sin(rotation.y);
+    move.x = mUnk570 * sinf(rotation.y);
     move.y = 0.0f;
-    move.z = mUnk570 * (float)cos(rotation.y);
+    move.z = mUnk570 * cosf(rotation.y);
     move *= step;
     if (mUnk570 > 1.0f) {
         move *= 2.0f;
@@ -702,7 +702,8 @@ void Em403WarLion::fn_803258D4(atn::Matrix3x4* matrix, const atn::NodeChunk& nod
 }
 
 void Em403WarLion::UpdateCollision() {
-    mUnk614.mRadius = mUnk5B0 * 2.0f;
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mRadius *= 2.0f;
     atn::Vector3 offset(0.0f, 0.0f, -10.0f);
     offset.fn_80011410(atn::EulerMatrix(mRotation));
     mUnk614.mCenter = mPosition + mUnk5A4 + offset;
@@ -1342,8 +1343,9 @@ atn::Vector3 Em403WarLion::fn_8032A650(int* id, int a, int b) {
     int farthestId = 0;
     float maxDistance = 0.0f;
     for (int i = 0; i < 10; i++) {
-        if (a == sJumpPoints[i].mUnk08 && b == sJumpPoints[i].mUnk04) {
-            const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(sJumpPoints[i].mId);
+        const JumpPoint& jump = sJumpPoints[i];
+        if (jump.mUnk08 == a && jump.mUnk04 == b) {
+            const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(jump.mId);
             if (point != 0) {
                 float distance = (point->mPosition - center).GetSquareLength();
                 if (distance > maxDistance) {

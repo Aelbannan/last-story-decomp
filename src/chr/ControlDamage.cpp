@@ -26,14 +26,6 @@ static const char* const sHitSeNames[] = {"SE_BTCOM_016", "SE_BTCOM_017", "SE_BT
 enum { MOTION_DAMAGE_A = 0x33, MOTION_DAMAGE_B = 0x34, MOTION_GUARDED_A = 0x1DD, MOTION_GUARDED_B = 0x1DE };
 enum { ACTION_GUARDED = 0x15, ACTION_DAMAGE = 0x16 };
 
-static inline const atn::Scene* GetModelScene(const atn::ModelBase& model) {
-    const atn::Scene* scene = model.mScene;
-    if (scene == 0) {
-        scene = atn::RenderManager::instance_->mScene;
-    }
-    return scene;
-}
-
 ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, int motionNo) : ControlBase(owner) {
     mOwner->mUnk560 = 0x16;
     atn::Model& model = mOwner->mModel;
@@ -241,8 +233,7 @@ int ControlKnockdown::VFunc01() {
     switch (mUnk18) {
     case 0:
         if (model.GetMotionFrame(0) > mUnk1C) {
-            CharaTask* owner = mOwner;
-            owner->mUnk6B8 = atn::Vector3(0.0f, 0.0f, 0.0f);
+            mOwner->fn_80198514(atn::Vector3(0.0f, 0.0f, 0.0f));
         }
         if (mUnk38 != 0 && model.GetMotion(0x3D) != 0) {
             atn::Vector3 start(mOwner->mPosition);
@@ -253,8 +244,8 @@ int ControlKnockdown::VFunc01() {
             PSMTXMultVec(matrix.m, (const Vec*)&end, (Vec*)&end);
             end += start;
             atn::ColliEntry entry;
-            atn::ColliList* list = lbl_8087EE98;
-            if (list->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0)) {
+            if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end,
+                                                          mOwner->fn_80179D44() | 0x80000000, 0, 0)) {
                 if ((entry.mOwner->GetFlags() & 8) == 8 && mUnk20 != 0) {
                     GimmickCommon* gimmick = static_cast<GimmickCommon*>(entry.mOwner->GetOwner());
                     if (gimmick->mKind == 1 && gimmick->Slot21() != 0) {
@@ -267,11 +258,10 @@ int ControlKnockdown::VFunc01() {
                     model.SetMotion(0, 0x3F, 0.0f, 0, 0, 0.1f, 1);
                     mUnk14 = 0;
                     mUnk18 = 1;
-                    CharaTask* owner = mOwner;
-                    if (owner->mUnk5B0 < 10.0f) {
-                        atn::SE::Play(sHitSeNames[1], owner->GetPosition(), 1.0f, 0, -1);
+                    if (mOwner->mUnk5B0 < 10.0f) {
+                        atn::SE::Play(sHitSeNames[1], mOwner->GetPosition(), 1.0f, 0, -1);
                     } else {
-                        atn::SE::Play(sHitSeNames[2], owner->GetPosition(), 1.0f, 0, -1);
+                        atn::SE::Play(sHitSeNames[2], mOwner->GetPosition(), 1.0f, 0, -1);
                     }
                 }
             }
@@ -283,10 +273,9 @@ int ControlKnockdown::VFunc01() {
             model.SetMotion(0, 0x40, 0.0f, 1, 0, 0.1f, 1);
             mUnk18 = 2;
         } else {
-            CharaTask* owner = mOwner;
-            atn::Vector3 velocity(owner->mUnk574);
+            atn::Vector3 velocity(mOwner->GetUnk574());
             velocity.y = 0.0f;
-            owner->mUnk574 = velocity;
+            mOwner->SetUnk574(velocity);
         }
         break;
     case 2:
@@ -295,8 +284,7 @@ int ControlKnockdown::VFunc01() {
             atn::Vector3 end(mOwner->mPosition);
             start.y += 3.0f;
             end.y -= 3.0f;
-            atn::ColliList* list = lbl_8087EE98;
-            if (list->fn_8004ED34(0, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0)) {
+            if (atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0)) {
                 model.SetMotion(0, 0x3D, 0.0f, 1, 0, 0.1f, 1);
                 mUnk14 = 0;
                 mUnk18 = 3;
@@ -342,15 +330,15 @@ int ControlKnockdown::VFunc01() {
                 end.y -= 3.0f;
             }
             atn::ColliEntry entry;
-            atn::ColliList* list = lbl_8087EE98;
-            if (list->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) &&
+            if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end,
+                                                          mOwner->fn_80179D44() | 0x80000000, 0, 0) &&
                 entry.mTransform != 0) {
                 int attrId = entry.mTransform->mField00;
                 if ((attrId >= 20 && attrId <= 21) || (attrId >= 28 && attrId <= 29)) {
                     atn::Vector3 position(entry.mPosition);
-                    if (GetModelScene(mOwner->mModel) != 0) {
-                        position.y = -GetModelScene(mOwner->mModel)->mUnk154.mDistance *
-                                         GetModelScene(mOwner->mModel)->mUnk154.mNormal.y + 0.01f;
+                    if (mOwner->mModel.GetScene() != 0) {
+                        position.y = -mOwner->mModel.GetScene()->mUnk154.mDistance *
+                                         mOwner->mModel.GetScene()->mUnk154.mNormal.y + 0.01f;
                     }
                     BattleTask::instance_->fn_801070C8(0x7D7, 0, 0, 0, entry.mPosition, mOwner->mRotation, 1.0f,
                                                        atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
@@ -369,13 +357,8 @@ int ControlKnockdown::fn_801AE41C() const {
     }
     atn::Model& model = mOwner->mModel;
     switch (mUnk18) {
-    case 0: {
-        int result = 0;
-        if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) && mOwner->mUnk574.y > -0.01f) {
-            result = 1;
-        }
-        return result;
-    }
+    case 0:
+        return model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) && mOwner->mUnk574.y > -0.01f;
     case 3:
         return mUnk14 > 0xF;
     }
@@ -514,8 +497,8 @@ int ControlFallDead::VFunc01() {
         end.y -= mOwner->mColliCapsule.mShape.mRadius;
         end.y += mOwner->mUnk574.y;
         atn::ColliEntry entry;
-        atn::ColliList* list = lbl_8087EE98;
-        if (list->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) &&
+        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end,
+                                                          mOwner->fn_80179D44() | 0x80000000, 0, 0) &&
             (mOwner->mUnk54C & 0x400) == 0x400 && entry.mTransform != 0 && entry.mTransform->mField00 == 0x1A) {
             mOwner->fn_8015495C(0, 1, 1, 1);
             return 1;

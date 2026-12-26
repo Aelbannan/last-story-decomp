@@ -62,6 +62,7 @@ public:
     void fn_80296268();                    // chooses the next action in the air
     void fn_80296B8C(int force);           // chooses the next action on the ground
     void fn_80296DB8();                    // mode 6 and 7: flies to mUnk1540
+    void SetUnk1530(const atn::Vector3& a) { mUnk1530 = a; }  // inlined in 0x802956D8
     void fn_80297114();                    // mode 8: flare
     void fn_80297474();                    // mode 9: laser
     void fn_8029795C();                    // mode 10: thunderbolts

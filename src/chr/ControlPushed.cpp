@@ -59,7 +59,10 @@ int fn_801C4750(const CharaTask* chara) {
     if (strstr(chara->mModel.GetName(), "np206") != 0) {
         return 0;
     }
-    return strstr(chara->mModel.GetName(), "np213") == 0;
+    if (strstr(chara->mModel.GetName(), "np213") != 0) {
+        return 0;
+    }
+    return 1;
 }
 
 ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direction, int a, int b, int c)
@@ -84,14 +87,17 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
         model.SetMotion(0, 0x8F, 0.0f, 0, 1, 0.1f, 1);
         model.SetMotionFrame(0, 5.0f);
         model.SetMotionSpeed(0, 1.1f);
-    } else if (atn::NormalizeAngle(atn::fn_80011034(direction).y - mOwner->mRotation.y) < 0.0f) {
-        model.SetMotion(0, 0x91, 0.0f, 0, 1, 0.1f, 1);
-        model.SetMotionFrame(0, 8.0f);
-        model.SetMotionSpeed(0, 1.1f);
     } else {
-        model.SetMotion(0, 0x92, 0.0f, 0, 1, 0.1f, 1);
-        model.SetMotionFrame(0, 5.0f);
-        model.SetMotionSpeed(0, 1.1f);
+        float angle = atn::fn_80011034(direction).y;
+        if (atn::NormalizeAngle(angle - mOwner->mRotation.y) < 0.0f) {
+            model.SetMotion(0, 0x91, 0.0f, 0, 1, 0.1f, 1);
+            model.SetMotionFrame(0, 8.0f);
+            model.SetMotionSpeed(0, 1.1f);
+        } else {
+            model.SetMotion(0, 0x92, 0.0f, 0, 1, 0.1f, 1);
+            model.SetMotionFrame(0, 5.0f);
+            model.SetMotionSpeed(0, 1.1f);
+        }
     }
     atn::Vector3 velocity = direction * 1.6f;
     velocity.y *= 0.3f;
@@ -147,14 +153,13 @@ int ControlPushedDown::VFunc01() {
                 }
             }
             if (mUnk34 != 0 && GameVoice::instance_ != 0) {
-                CharaTask* owner = mOwner;
-                if (GameVoice::instance_->fn_803EAC20() == owner) {
+                if (GameVoice::instance_->fn_803EAC20() == mOwner) {
                     if (count == 1) {
-                        GameVoice::instance_->fn_803EAA7C(owner, 2, 10.0f);
+                        GameVoice::instance_->fn_803EAA7C(mOwner, 2, 10.0f);
                     } else if (count == 2) {
-                        GameVoice::instance_->fn_803EAA7C(owner, 4, 10.0f);
+                        GameVoice::instance_->fn_803EAA7C(mOwner, 4, 10.0f);
                     } else if (count >= 3) {
-                        GameVoice::instance_->fn_803EAA7C(owner, 6, 10.0f);
+                        GameVoice::instance_->fn_803EAA7C(mOwner, 6, 10.0f);
                     }
                 }
             }
@@ -290,7 +295,7 @@ ControlOttotto::ControlOttotto(CharaTask* owner, const atn::Vector3& direction, 
         model.SetMotion(0, 0x53, 0.0f, 0, 1, 0.1f, 1);
         mUnk08 = -mUnk08;
     }
-    mOwner->mUnk570 = 0.0f;
+    mOwner->SetUnk570(0.0f);
     mOwner->mUnk574 = atn::Vector3(0.0f, 0.0f, 0.0f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->fn_803EA77C(mOwner, 0x13, 0, 1.0f, 10.0f);
@@ -364,7 +369,7 @@ int ControlPushedAvoid::VFunc01() {
             mUnk2C = 1;
         } else {
             mOwner->ClearUnk580();
-            float rate = MIN(1.0f, mUnk30 * 0.125f);
+            float rate = MIN(1.0f, mUnk30 / 8.0f);
             float speed = rate * (sAvoidSpeedEnd - sAvoidSpeedStart) + sAvoidSpeedStart;
             atn::Vector3 position = mOwner->GetPosition() + mUnk08 * speed;
             mOwner->SetPosition(position);

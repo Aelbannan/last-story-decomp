@@ -32,6 +32,7 @@ public:
 
 protected:
     void SetHitTimes();  // inlined in every constructor, the name is descriptive
+    float GetStartFrame() const;  // inlined in the constructors of the normal attacks, the name is descriptive
 
     const db::MotionAttack* mUnk08;  // +0x08, times of the hits, or null
     int mUnk0C;           // +0x0C, set at the first hit

@@ -51,6 +51,7 @@ public:
     void fn_802D4238();         // action 7: disappears
     void fn_802D4378();         // action 8: attacks the place of the target
     void fn_802D4628();         // action 9: absorbs the characters of mUnk15AC
+    int GetUnk14E8() const { return mUnk14E8; }  // inlined in 0x802D4628
     void fn_802D4E9C();         // action 11: roars
     void fn_802D5020();         // action 12: calls other enemies
     void fn_802D5674(int no);   // appears at an element of mAppearPoint

@@ -127,7 +127,7 @@ int ControlCharge::VFunc01() {
     float bonus = 0.0f;
     bonus += rate * mOwner->mStatus.fn_80134168(0x2B, -1) / 100.0f;
     rate += bonus;
-    if ((mOwner->mStatus.mUnk14 & 0x2000) == 0x2000) {
+    if ((mOwner->GetStatus()->mUnk14 & 0x2000) == 0x2000) {
         rate *= BattleTask::instance_->fn_8010CA24();
     }
     mUnk2C += rate * atn::RenderConfig::instance_->mFrameStep;
@@ -205,8 +205,8 @@ int ControlCharge::VFunc01() {
         mOwner->mUnkF60.mUnk18 = mUnk28;
         mOwner->mUnkFB8 = mUnk2C;
     } else {
-        const db::Skill* skill = mOwner->mSkill;
         CharaTask* target = mOwner->mAIData.mTarget;
+        const db::Skill* skill = mOwner->mSkill;
         if (skill == 0 || (target == 0 && mUnk38 == 0)) {
             mOwner->fn_8016DA4C();
             mUnk2C = 0.0f;

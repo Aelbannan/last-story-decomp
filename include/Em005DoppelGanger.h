@@ -33,6 +33,7 @@ public:
 
     void fn_80252E6C();
     void fn_802531F4();
+    int GetUnk14BC() const { return mUnk14BC; }  // inlined in 0x80251344: two compares that are not joined
     void fn_80253884();
     void fn_80253C9C();
 

@@ -45,6 +45,12 @@ inline void ControlAttackBase::SetHitTimes() {
     mUnk08 = fn_802097C4(model.GetMotion(model.GetMotionNo(0))->mHandle.GetName());
 }
 
+inline float ControlAttackBase::GetStartFrame() const {
+    int level = MIN(5, MAX(0, mOwner->mStatus.mUnkE8.mUnk94 / 100));
+    float frame = sMotionRate[level].mFrame;
+    return frame * MIN(1.0f, mOwner->mModel.GetMotionSpeed(0));
+}
+
 int ControlAttackBase::VFunc07() {
     CharaTask* owner = mOwner;
     if (mUnk08 != 0) {
@@ -187,7 +193,8 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
         mUnk10 = mOwner->fn_8014052C();
     } else {
         atn::Vector3 rotation(mOwner->GetDirection());
-        float dot = direction.fn_801A03E8(mOwner->fn_8014052C());
+        atn::Vector3 ownerFront(mOwner->fn_8014052C());
+        float dot = direction.fn_801A03E8(ownerFront);
         float front = cosf(0.6108652f);
         float back = cosf(1.2217305f);
         if (model.GetMotion(0x158) != 0) {
@@ -211,13 +218,15 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
                     motion = mOwner->mUnk484[index];
                 }
             } else if (dot < -back) {
-                if (atn::NormalizeAngle(GetRotation(direction).y - rotation.y) > 0.0f) {
+                float angle = GetRotation(direction).y;
+                if (atn::NormalizeAngle(angle - rotation.y) > 0.0f) {
                     motion = 0x15A;
                 } else {
                     motion = 0x15B;
                 }
             } else {
-                if (atn::NormalizeAngle(GetRotation(direction).y - rotation.y) > 0.0f) {
+                float angle = GetRotation(direction).y;
+                if (atn::NormalizeAngle(angle - rotation.y) > 0.0f) {
                     motion = 0x158;
                 } else {
                     motion = 0x159;
@@ -226,9 +235,7 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
         }
     }
     model.SetMotion(0, motion, 0.0f, 0, 1, 0.2f, 1);
-    int level = MIN(5, MAX(0, mOwner->mStatus.mUnkE8.mUnk94 / 100));
-    const MotionRate& rate = sMotionRate[level];
-    model.SetMotionFrame(0, rate.mFrame * MIN(1.0f, mOwner->mModel.GetMotionSpeed(0)));
+    model.SetMotionFrame(0, GetStartFrame());
     if (mOwner->mType == 0) {
         switch (mOwner->mCharaId) {
             case 700022:
@@ -298,20 +305,18 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
         motion = mOwner->mUnk484[24];
     } else {
         atn::Vector3 rotation(mOwner->GetDirection());
-        float dot = direction.fn_801A03E8(mOwner->fn_8014052C());
+        atn::Vector3 ownerFront(mOwner->fn_8014052C());
+        float dot = direction.fn_801A03E8(ownerFront);
         float front = cosf(0.6108652f);
         float back = cosf(1.2217305f);
-        bool isUnk = false;
-        if (mOwner->IsPlayer() && SetConfig::instance_->mUnk24.mUnk04 != 0) {
-            isUnk = true;
-        }
-        int id = mOwner->mCharaId;
-        if (id == 700022 || id == 700023) {
+        bool isUnk = mOwner->IsPlayer() && !SetConfig::instance_->fn_801231B8();
+        if (mOwner->GetCharaId() == 700022 || mOwner->GetCharaId() == 700023) {
             isUnk = false;
         }
         if (model.GetMotion(0x158) != 0) {
             if (dot > front) {
-                if (model.GetMotionNo(0) == mOwner->mUnk484[19] || model.GetMotionNo(0) == 0x162) {
+                int motionNo = model.GetMotionNo(0);
+                if (motionNo == mOwner->mUnk484[19] || motionNo == 0x162) {
                     bool isUnkMotion = isUnk && mOwner->mUnk64C == 0;
                     if (isUnkMotion) {
                         motion = 0x163;
@@ -326,13 +331,15 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
                     }
                 }
             } else if (dot < -back) {
-                if (atn::NormalizeAngle(GetRotation(direction).y - rotation.y) > 0.0f) {
+                float angle = GetRotation(direction).y;
+                if (atn::NormalizeAngle(angle - rotation.y) > 0.0f) {
                     motion = 0x15A;
                 } else {
                     motion = 0x15B;
                 }
             } else {
-                if (atn::NormalizeAngle(GetRotation(direction).y - rotation.y) > 0.0f) {
+                float angle = GetRotation(direction).y;
+                if (atn::NormalizeAngle(angle - rotation.y) > 0.0f) {
                     motion = 0x158;
                 } else {
                     motion = 0x159;
@@ -341,9 +348,7 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
         }
     }
     model.SetMotion(0, motion, 0.0f, 0, 1, 0.2f, 1);
-    int level = MIN(5, MAX(0, mOwner->mStatus.mUnkE8.mUnk94 / 100));
-    const MotionRate& rate = sMotionRate[level];
-    model.SetMotionFrame(0, rate.mFrame * MIN(1.0f, mOwner->mModel.GetMotionSpeed(0)));
+    model.SetMotionFrame(0, GetStartFrame());
     if (mOwner->mType == 0) {
         switch (mOwner->mCharaId) {
             case 700022:
@@ -586,9 +591,7 @@ ControlMultiAttack::ControlMultiAttack(CharaTask* owner, const atn::Vector3& dir
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotion(0, 0x161, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, VFunc22());
-    int level = MIN(5, MAX(0, mOwner->mStatus.mUnkE8.mUnk94 / 100));
-    const MotionRate& rate = sMotionRate[level];
-    model.SetMotionFrame(0, rate.mFrame * MIN(1.0f, mOwner->mModel.GetMotionSpeed(0)));
+    model.SetMotionFrame(0, GetStartFrame());
     BattleTask::instance_->fn_80106878(mOwner);
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
@@ -620,9 +623,7 @@ ControlSideWallAttack::ControlSideWallAttack(CharaTask* owner, const atn::Vector
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotion(0, 0x164, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, VFunc22());
-    int level = MIN(5, MAX(0, mOwner->mStatus.mUnkE8.mUnk94 / 100));
-    const MotionRate& rate = sMotionRate[level];
-    model.SetMotionFrame(0, rate.mFrame * MIN(1.0f, mOwner->mModel.GetMotionSpeed(0)));
+    model.SetMotionFrame(0, GetStartFrame());
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->fn_803EA77C(mOwner, 2, 0, 1.0f, 10.0f);
@@ -767,7 +768,8 @@ ControlSwapAttack::ControlSwapAttack(CharaTask* owner, CharaTask* target)
 
 int ControlSwapAttack::VFunc01() {
     atn::Model& model = mOwner->mModel;
-    mUnk38 += atn::RenderConfig::instance_->mFrameStep;
+    mUnk38 += atn::RenderConfig::instance_->GetFrameStep();
+    float speed = 1.0f;
     float move = mUnk38 < 20.0f ? 1.0f : 0.0f;
     atn::Vector3 direction(GetRotation(mUnk10));
     if (mUnk38 >= 23.0f && model.GetMotionNo(0) != 0x1D2) {
@@ -793,11 +795,12 @@ int ControlSwapAttack::VFunc01() {
             mOwner->SetPosition(position);
             mOwner->SetRotation(rotation);
             mOwner->mUnk574 = velocity;
-            mOwner->fn_8013CB68(1.0f, direction, move * mOwner->mMoveSpeed, 1);
+            mOwner->fn_8013CB68(speed, direction, move * mOwner->mMoveSpeed, 1);
         }
         if (mUnk38 > 15.0f) {
             rotation = mUnk2C;
-            rotation.y += atn::NormalizeAngle(GetRotation(-mUnk10).y - mUnk2C.y) * MIN(1.0f, (mUnk38 - 15.0f) / 15.0f);
+            float angle = atn::NormalizeAngle(GetRotation(-mUnk10).y - mUnk2C.y);
+            rotation.y += angle * MIN(1.0f, (mUnk38 - 15.0f) / 15.0f);
             mOwner->SetRotation(rotation);
         } else {
             mUnk2C = mOwner->GetDirection();
@@ -853,8 +856,8 @@ int ControlAttackLastOne::VFunc01() {
     }
     if (frame >= 28.0f) {
         if (mOwner->mType == 0 && lbl_8087F610 == 0) {
-            float step = MIN(1.0f, 0.2f + atn::RenderConfig::instance_->mFrameStep);
-            atn::RenderConfig::instance_->mFrameStep = step;
+            float step = MIN(1.0f, 0.2f + atn::RenderConfig::instance_->GetFrameStep());
+            atn::RenderConfig::instance_->fn_80366E00(step);
         }
         if (mUnk24 && !mUnk25) {
             mUnk25 = true;
@@ -864,8 +867,8 @@ int ControlAttackLastOne::VFunc01() {
         }
     } else if (frame >= 23.0f) {
         if (mOwner->mType == 0 && lbl_8087F610 == 0) {
-            float step = MAX(0.2f, atn::RenderConfig::instance_->mFrameStep - 0.2f);
-            atn::RenderConfig::instance_->mFrameStep = step;
+            float step = MAX(0.2f, atn::RenderConfig::instance_->GetFrameStep() - 0.2f);
+            atn::RenderConfig::instance_->fn_80366E00(step);
         }
         if (!mUnk24) {
             mUnk24 = true;

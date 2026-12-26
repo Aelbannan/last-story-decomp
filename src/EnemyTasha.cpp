@@ -271,7 +271,8 @@ void EnemyTasha::LoopExecute() {
     }
     if (mUnk1545 && mControl.get() == 0) {
         fn_8015ECC4();
-        mRotation.y = atn::NormalizeAngle(mRotation.y + 49.5f * ((float)M_PI / 180.0f));
+        float angle = mRotation.y;
+        mRotation.y = atn::NormalizeAngle(angle + 49.5f * ((float)M_PI / 180.0f));
         mUnk1545 = false;
     }
     fn_80357330();
@@ -308,7 +309,8 @@ int EnemyTasha::vfunc65(AttackInfo& info) {
     if (mActionMode == 14) {
         return 0;
     }
-    atn::Vector3 direction = info.mAttacker->mPosition - mPosition;
+    CharaTask* attacker = info.mAttacker;
+    atn::Vector3 direction = attacker->mPosition - mPosition;
     direction = atn::fn_80011034(direction.GetNormalize());
     atn::NormalizeAngle(mRotation.y - direction.y);
     if (mAIData.mTarget == 0) {
@@ -1006,7 +1008,8 @@ bool EnemyTasha::fn_8035AB78() {
     }
     float rate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
     for (int i = mUnk1588.size() - 1; i >= 0; i--) {
-        if (fn_805A49E8(mUnk1588[i].mUnk00) == 0 && rate <= mUnk1588[i].mUnk10) {
+        const Unk158C& event = mUnk1588[i];
+        if (fn_805A49E8(event.mUnk00) == 0 && rate <= event.mUnk10) {
             return true;
         }
     }

@@ -71,6 +71,7 @@ public:
     void fn_8028AA38(const atn::Vector3* points, float rate);  // moves along the curve through four points
     void fn_8028ADF4();                    // chooses the target and the lines to the characters
     void fn_8028AFD8(int curve);           // flies to the next point of the route
+    void SetUnk151C(const atn::Vector3& a) { mUnk151C = a; }  // inlined in 0x80289978
     void fn_8028B47C();                    // chooses the next action in the air
     void fn_8028B75C(int force);           // chooses the next action on the ground
     void fn_8028BFE0();                    // mode 7: flies around

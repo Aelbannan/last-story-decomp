@@ -166,7 +166,7 @@ void Em204BigMulue::LoopExecute() {
         fn_802B1B08(1);
         GameTask::instance_->SetGlobalFlag(104, 1, 0);
     }
-    if (!mUnk12A7_04 || !IsUnkD()) {
+    if (!GetUnk12A7_04() || !IsUnkD()) {
         if (IsUnkD() && mActionMode != 6 && !vfunc60()) {
             SetActionMode(6);
         }
@@ -177,19 +177,20 @@ void Em204BigMulue::LoopExecute() {
     } else {
         mUnk14D4 = 0;
     }
-    if (!mUnk12A7_04 && mUnk1A40 && mAIData.mUnkC0 > 0) {
+    if (!GetUnk12A7_04() && mUnk1A40 && mAIData.mUnkC0 > 0) {
         fn_802AE954();
         for (int i = 0; i < mDamageColli.size(); i++) {
             mDamageColli[i].mPosition = mModel.GetNodeMatrix(mDamageColli[i].mNode.c_str())->GetTranslation();
         }
     }
     fn_8014C540();
-    if ((mFlags & 1) != 1 && !mUnk12A4_02) {
+    if ((mFlags & 1) != 1 && !GetUnk12A4_02()) {
         Update();
     }
     if (mActionMode == 14 && mActionState == 4) {
         PlayerTask* player = PlayerManager::instance_->GetHead();
-        if ((mPosition - player->mPosition).fn_8000D3A4() < 80.0f && !player->mUnk12A7_40 && !player->mUnk12A4_80 &&
+        if ((mPosition - player->mPosition).fn_8000D3A4() < 80.0f && !player->GetUnk12A7_40() &&
+            !player->GetUnk12A4_80() &&
             (player->mCtrlMode != 6 || player->mUnk560 == 4)) {
             if (GameUI::instance_ != 0) {
                 GameUI::Unk764 help(6, 17);
@@ -574,9 +575,9 @@ void Em204BigMulue::vfunc63() {
 }
 
 void Em204BigMulue::vfunc64() {
-    atn::Vector3 rotation = mRotation;
     float distance = 0.0f;
     float moveRate = 1.0f;
+    atn::Vector3 rotation = mRotation;
     if (mCtrlMode == 2) {
         switch (mActionMode) {
             case 7:
@@ -664,7 +665,7 @@ void Em204BigMulue::vfunc64() {
                                                        -1, 1.0f);
                 }
                 if (mModel.GetMotionFrame(0) >= 20.0f && mModel.GetMotionFrame(0) <= 22.0f) {
-                    atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
+                    atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
                     BattleTask::GetInstance()->Explode(this, mWaveID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1,
                                                        1.0f);
                 }
@@ -702,7 +703,7 @@ void Em204BigMulue::vfunc64() {
                         if (mActionTimer <= mUnk1520) {
                             fn_802B1B50(mActionTimer % 10 == 0);
                         }
-                        atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
+                        atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
                         BattleTask::GetInstance()->Explode(this, mTackleID, mUnk590, position, mRotation, 0.0f, 0, 30,
                                                            -1, -1, 1.0f);
                         break;
@@ -869,6 +870,8 @@ bool Em204BigMulue::fn_802B07F0(int radius) {
 int Em204BigMulue::fn_802B0D90(atn::Vector3* offset) {
     int result = 0;
     atn::Vector3 points[4];
+    atn::Vector3 centers[2];
+    atn::Vector3 flat[2];
     int i;
     for (i = 0; i < 4; i++) {
         atn::Sphere shape = fn_80176548(mPosition);
@@ -889,34 +892,28 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* offset) {
         points[i] = hit;
         if (mDebugDisp != 0) {
             atn::DrawHelper::instance_->DrawLineSphere(points[i], 20.0f, 0.0f, 0xFF00FFFF);
-            atn::Vector3 end = start + direction;
-            atn::DrawHelper::instance_->fn_800638B0(start, end, 10.0f, 7.0f, 0xFF00FFFF);
+            atn::DrawHelper::instance_->fn_800638B0(start, start + direction, 10.0f, 7.0f, 0xFF00FFFF);
         }
     }
     if (i == 4) {
-        atn::Vector3 center0;
-        atn::Vector3 center1;
-        center0 = (points[0] + points[2]) * 0.5f;
-        center1 = (points[1] + points[3]) * 0.5f;
-        *offset = center0 + center1 - mPosition;
+        centers[0] = (points[0] + points[2]) * 0.5f;
+        centers[1] = (points[1] + points[3]) * 0.5f;
+        *offset = centers[0] + centers[1] - mPosition;
         offset->y = 0.0f;
         mCenterPos = *offset;
         if (mDebugDisp != 0) {
-            atn::DrawHelper::instance_->DrawLineSphere(center0, 10.0f, 0.0f, 0xFFFFFF00);
-            atn::DrawHelper::instance_->DrawLineSphere(center1, 10.0f, 0.0f, 0xFFFFAA00);
-            atn::DrawHelper::instance_->fn_800638B0(center0, mCenterPos, 10.0f, 7.0f, 0xFF00FFFF);
-            atn::DrawHelper::instance_->fn_800638B0(center1, mCenterPos, 10.0f, 7.0f, 0xFF00AAFF);
+            atn::DrawHelper::instance_->DrawLineSphere(centers[0], 10.0f, 0.0f, 0xFFFFFF00);
+            atn::DrawHelper::instance_->DrawLineSphere(centers[1], 10.0f, 0.0f, 0xFFFFAA00);
+            atn::DrawHelper::instance_->fn_800638B0(centers[0], mCenterPos, 10.0f, 7.0f, 0xFF00FFFF);
+            atn::DrawHelper::instance_->fn_800638B0(centers[1], mCenterPos, 10.0f, 7.0f, 0xFF00AAFF);
         }
         result = 1;
     }
     if (mDebugDisp != 0) {
-        atn::Vector3 position;
-        atn::Vector3 center;
-        position = mPosition;
-        center = mCenterPos;
-        position.y = 0.0f;
-        center.y = 0.0f;
-        if ((position - center).GetSquareLength() < 2500.0f) {
+        flat[0] = mPosition;
+        flat[1] = mCenterPos;
+        flat[0].y = flat[1].y = 0.0f;
+        if ((flat[0] - flat[1]).GetSquareLength() < 2500.0f) {
             atn::DrawHelper::instance_->DrawLineSphere(mCenterPos, 20.0f, 0.0f, 0xFF0044AA);
         } else {
             atn::DrawHelper::instance_->DrawLineSphere(mCenterPos, 20.0f, 0.0f, 0xFFAA0000);
@@ -952,14 +949,14 @@ bool Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float li
     if (target != 0) {
         direction = *target - mPosition;
     } else {
-        direction = mAIData.mTarget->mPosition - mPosition;
+        direction = mAIData.mTarget->GetPosition() - mPosition;
     }
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
         PSVECNormalize((const Vec*)&direction, (Vec*)&direction);
     }
-    atn::Vector3 rotation = direction;
-    atn::DirectionToRotation(rotation);
-    float angle = LerpAngle(mRotation.y, rotation.y, rate);
+    float targetAngle = atn::fn_80011034(direction).y;
+    float current = mRotation.y;
+    float angle = LerpAngle(current, targetAngle, rate);
     float step = atn::NormalizeAngle(angle - mRotation.y);
     if (!(Abs(maxStep) < FLT_EPSILON)) {
         float degree = 180.0f / (float)M_PI * step;
@@ -968,7 +965,7 @@ bool Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float li
             if (degree < 0.0f) {
                 sign = -1;
             }
-            angle = (float)M_PI / 180.0f * maxStep * sign + mRotation.y;
+            angle = atn::math::DegreeToRadian(maxStep) * sign + mRotation.y;
         }
         mRotation.y = angle;
         atn::NormalizeAngle(mRotation.y);

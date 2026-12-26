@@ -90,7 +90,7 @@ EnemyJill::EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point)
 bool EnemyJill::Query() {
     if (!IsLoading() && !mUnk14B0.IsLoading() && !mUnk17A4.IsLoading() && !mUnk17B0.IsLoading()) {
         mActionMode = 6;
-        mUnk1660[0] = atn::RenderConfig::instance_->mColorMatrix;
+        mUnk1660[0] = atn::RenderConfig::GetInstance()->mColorMatrix;
         mUnk17A0 = &mUnk1660[0];
         fn_8032E3DC();
         mStatus.mUnk18 |= 0x140;
@@ -387,8 +387,7 @@ bool EnemyJill::fn_8032F204() {
         atn::Vector3 end = mAIData.mTarget->mPosition;
         start.y += 10.0f;
         end.y += 10.0f;
-        atn::ColliList* list = lbl_8087EE98;
-        if (!list->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (!atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
             result = true;
         }
     }
@@ -402,7 +401,7 @@ bool EnemyJill::fn_8032F314() {
     bool result = false;
     atn::ColliEntry entry;
     float angle = rand() % 1001 / 1000.0f * (2 * (float)M_PI) + -(float)M_PI;
-    atn::Vector3 toTarget = mAIData.mTarget->mPosition - mPosition;
+    atn::Vector3 toTarget = mAIData.mTarget->GetPosition() - mPosition;
     if (toTarget.GetSquareLength() < 0.0001f) {
         toTarget.x = 0.0f;
         toTarget.y = 0.0f;
@@ -420,8 +419,7 @@ bool EnemyJill::fn_8032F314() {
         atn::Vector3 end = mPosition + direction * 50.0f;
         start.y += 10.0f;
         end.y += 10.0f;
-        atn::ColliList* list = lbl_8087EE98;
-        if (!list->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (!atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
             mUnk14C0 = end;
             mUnk14C0.y -= 10.0f;
             result = true;
@@ -490,7 +488,7 @@ void EnemyJill::fn_8032F828() {
             rates[mUnk15E4[i]] *= scale;
             scale *= 0.8f;
         }
-        rates[mUnk15E4[mUnk15E4.size() - 1]] *= 0.001f;
+        rates[mUnk15E4.back()] *= 0.001f;
     }
     int i;
     for (i = 0; i < 5; i++) {
@@ -553,11 +551,10 @@ void EnemyJill::fn_8032FDE8() {
         case 6:
             if (mUnk560 == 10) {
                 SetAction(8);
-                mUnk59F = 1;
                 mUnk59D = 0;
                 mUnk59C = 0;
-                mPrevSkill = mSkill;
-                mSkill = mUnk14D4;
+                mUnk59F = 1;
+                SetSkill(mUnk14D4);
                 static_cast<chr::ControlGuardCounter*>(mControl.get())->SetUnk1C(1);
             } else if (mUnk560 == 0x27) {
                 mUnk14BC = 0;
@@ -635,8 +632,8 @@ inline void EnemyJill::TurnToTarget(float rate) {
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
         direction.fn_800F7FF0();
     }
-    atn::Vector3 rotation = atn::fn_80011034(direction);
-    float angle = LerpAngle(mRotation.y, rotation.y, rate);
+    float target = atn::fn_80011034(direction).y;
+    float angle = LerpAngle(mRotation.y, target, rate);
     float step = atn::NormalizeAngle(angle - mRotation.y);
     mRotation.y = angle;
     atn::NormalizeAngle(mRotation.y);
@@ -696,10 +693,13 @@ void EnemyJill::fn_80330218() {
             }
             if (mPointMove.mUnk2C != 0) {
                 StartNormalAttack();
-            } else if ((mAIData.mTarget->mPosition - mPosition).fn_8000D3A4() < 25.0f) {
-                StartNormalAttack();
-            } else if (mUnk14BC > 120) {
-                fn_80332628();
+            } else {
+                atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
+                if (difference.fn_8000D3A4() < 25.0f) {
+                    StartNormalAttack();
+                } else if (mUnk14BC > 120) {
+                    fn_80332628();
+                }
             }
             break;
         default:
@@ -804,14 +804,13 @@ void EnemyJill::fn_803317F4() {
 void EnemyJill::fn_80331898() {
     if (mCtrlMode == 6) {
         if (mModel.GetMotionFrame(0) >= 10.0f) {
-            atn::RenderConfig* config = atn::RenderConfig::instance_;
-            atn::RenderConfig::ColorMatrix param = config->mColorMatrix;
-            const atn::RenderConfig::ColorMatrix& target = mUnk1660[mUnk1574];
-            param.mRow[0] = atn::Lerp(param.mRow[0], target.mRow[0], 0.1f);
-            param.mRow[1] = atn::Lerp(param.mRow[1], target.mRow[1], 0.1f);
-            param.mRow[2] = atn::Lerp(param.mRow[2], target.mRow[2], 0.1f);
-            param.mRow[3] = atn::Lerp(param.mRow[3], target.mRow[3], 0.1f);
-            config->mColorMatrix = param;
+            atn::RenderConfig::ColorMatrix& matrix = atn::RenderConfig::instance_->mColorMatrix;
+            atn::RenderConfig::ColorMatrix param = matrix;
+            param.mRow[0] = (mUnk1660[mUnk1574].mRow[0] - param.mRow[0]) * 0.1f + param.mRow[0];
+            param.mRow[1] = (mUnk1660[mUnk1574].mRow[1] - param.mRow[1]) * 0.1f + param.mRow[1];
+            param.mRow[2] = (mUnk1660[mUnk1574].mRow[2] - param.mRow[2]) * 0.1f + param.mRow[2];
+            param.mRow[3] = (mUnk1660[mUnk1574].mRow[3] - param.mRow[3]) * 0.1f + param.mRow[3];
+            matrix = param;
         }
     } else {
         atn::EffectManager::instance_->GroupClear(this, 1000, 1);
@@ -843,7 +842,7 @@ void EnemyJill::fn_80331DAC() {
                 StartAbsorb();
             }
         } else if (fabsf(mModel.GetMotionFrame(0) - 20.0f) < FLT_EPSILON) {
-            atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
+            atn::Vector3 difference = mAIData.mTarget->GetPosition() - mPosition;
             atn::Vector3 rotation = atn::fn_80011034(difference.GetNormalize());
             float angle = atn::NormalizeDegree(atn::RadToDeg(rotation.y - mRotation.y));
             float distance = difference.fn_8000D3A4();

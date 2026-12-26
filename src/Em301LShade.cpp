@@ -369,7 +369,7 @@ void Em301LShade::LoopExecute() {
         MapTask* map = GameTask::instance_->GetCurrentMap();
         if (map != 0) {
             int level = mUnk14E0 == 3 ? 0 : 1;
-            if (level != map->mUnk0E0) {
+            if (level != map->GetUnk0E0()) {
                 map->fn_804A04AC(level, 20, -1, 0);
                 map->mUnk0E8 = level;
             }
@@ -574,8 +574,8 @@ void Em301LShade::DamagedSub(AttackInfo& info) {
 
 void Em301LShade::InitDamageSphere() {
     DamageSphere sphere;
-    sphere.mPosition = mPosition + mUnk5A4;
     sphere.mRadius = mUnk5B0;
+    sphere.mPosition = mPosition + mUnk5A4;
     sphere.mPosition.y += 13.0f * mScale.x + sphere.mRadius;
     mDamageSpheres.push_back(sphere);
     sphere.mPosition = mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
@@ -904,8 +904,8 @@ void Em301LShade::fn_802D4628() {
         atn::eff::nbEffGroup(this, 15);
         atn::EffectManager::instance_->PlayEfp(mUnk1594, &mModel, 1.0f);
     }
-    if (mUnk14E8 > 20 && mUnk14E8 <= 90) {
-        float rate = (mUnk14E8 - 20) / 70.0f;
+    if (GetUnk14E8() > 20 && GetUnk14E8() <= 90) {
+        float rate = (GetUnk14E8() - 20) / 70.0f;
             for (unsigned int i = 0; i < mUnk15AC.size(); i++) {
                 mUnk15AC[i].mUnk04 = mUnk1570 * (rate * rate) + mUnk15AC[i].mUnk10 * (1.0f - rate * rate);
                 mUnk15AC[i].mUnk04.y = mUnk1570.y * rate + (1.0f - rate) * mUnk15AC[i].mUnk10.y;
@@ -923,7 +923,7 @@ void Em301LShade::fn_802D4628() {
             int damage = (int)chara->mStatus.mHP + 1;
             result.mAmount = damage;
             chara->mStatus.fn_8012DF7C(damage, 0, 0);
-            BattleTask::instance_->fn_80108C10(result, chara->vfunc41(), this, chara, 0, 0);
+            BattleTask::GetInstance()->fn_80108C10(result, chara->vfunc41(), this, chara, 0, 0);
             BattleTask::instance_->fn_80107850(&chara->mModel);
             atn::Vector3 direction;
             direction = atn::fn_80011034(chara->mRotation) * -1.0f;

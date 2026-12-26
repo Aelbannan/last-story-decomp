@@ -367,8 +367,8 @@ void Em203GreaterDaemonRed::LoopExecute() {
         GameTask::instance_->SetLocalFlag(230, 2);
         GameTask* game = GameTask::instance_;
         game->mCamera.EndAttention();
-        mUnk1524 = 0;
         mUnk14C8 = 1;
+        mUnk1524 = 0;
         mPosition = mCenterPoint;
         mRotation = atn::Vector3(0.0f, 0.0f, 0.0f);
         if (mActionMode == 0x16) {
@@ -580,8 +580,7 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int a) {
                 mModel.mMotionSets[0].mUnk20 = 1.0f;
                 mModel.SetMotionSpeed(0, 0.5f);
                 mModel.SetMotion(0, 0x37, 0.0f, 0, 0, 0.1f, 1);
-                atn::Vector3 move(0.0f, -80.0f, 0.0f);
-                mUnk1530 = move;
+                SetUnk1530(atn::Vector3(0.0f, -80.0f, 0.0f));
                 atn::EffectManager::instance_->GroupClear(this, -2, 1);
             }
         } else if (!down && (mStatus.mUnk0C & 4) == 4) {
@@ -951,7 +950,8 @@ void Em203GreaterDaemonRed::fn_8029795C() {
                     int x = rand() % (int)(2.0f * mThunderBoltAreaRadius / step);
                     int z = rand() % (int)(2.0f * mThunderBoltAreaRadius / step);
                     atn::Vector3 center(mUnk14B0->GetPosition());
-                    center += (GameTask::instance_->mCamera.mCamera.GetTarget() - center) * 0.5f;
+                    atn::Vector3 difference = GameTask::instance_->mCamera.mCamera.GetTarget() - center;
+                    center += difference * 0.5f;
                     atn::Vector3 pos(center.x - mThunderBoltAreaRadius, 0.0f, center.z - mThunderBoltAreaRadius);
                     pos.x += step * x;
                     pos.z += step * z;
@@ -1203,7 +1203,8 @@ void Em203GreaterDaemonRed::fn_802997B8() {
 }
 
 void Em203GreaterDaemonRed::fn_80299A7C() {
-    atn::Vector3 target(mCenterPoint);
+    atn::Vector3 target;
+    target = mCenterPoint;
     atn::Vector3 direction(target - mPosition);
     direction.y = 0.0f;
     float length = direction.fn_8000D3A4();
@@ -1435,7 +1436,8 @@ int Em203GreaterDaemonRed::fn_8029B704() {
         atn::Vector3 direction(0.0f, 0.0f, 30.0f);
         direction.fn_80011410(atn::EulerMatrix(mUnk1598));
         atn::Vector3 position(mUnk158C + direction * (mUnk1580 - 33));
-        BattleTask::instance_->Explode(this, mBreathID[mUnk14C8], mUnk1588, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::GetInstance()->Explode(this, mBreathID[mUnk14C8], mUnk1588, position, mRotation, 0.0f, 0, 30, -1,
+                                           -1, 1.0f);
         BreathHit hit;
         hit.mTime = mUnk1580 + 1;
         hit.mPosition = position;

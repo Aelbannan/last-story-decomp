@@ -369,7 +369,7 @@ void Em203GreaterDaemon::LoopExecute() {
                 float frame = mModel.GetMotionFrame(0);
                 if (frame >= start && frame < start + length) {
                     mPosition += mUnk151C / length * atn::RenderConfig::instance_->mFrameStep;
-                    mRotation.y += mUnk1528 / length * atn::RenderConfig::instance_->mFrameStep;
+                    mRotation.y += mUnk1528 / length * atn::RenderConfig::instance_->GetFrameStep();
                 } else if (mModel.GetMotionFrame(0) > start + length) {
                     LookAtCenter();
                 }
@@ -429,7 +429,7 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int a) {
                 mModel.SetMotionSpeed(0, 0.5f);
                 mModel.SetMotion(0, 0x37, 0.0f, 0, 0, 0.1f, 1);
                 mUnk14B4 = 0;
-                mUnk151C = atn::Vector3(0.0f, -80.0f, 0.0f);
+                SetUnk151C(atn::Vector3(0.0f, -80.0f, 0.0f));
                 mUnk1528 = 0.0f;
                 mUnk1974 = 0;
                 atn::EffectManager::GetInstance()->GroupClear(this, -2, 1);
@@ -455,7 +455,7 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int a) {
 void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
     if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.1f && mUnk14C8 == 0) {
         mUnk14C8 = 1;
-        if ((mStatus.mUnk0C & 4) == 4) {
+        if (mStatus.fn_8013A16C(4)) {
             mStatus.ClearCondition(4);
             fn_80168E60();
         }
@@ -1604,15 +1604,16 @@ bool Em203GreaterDaemon::fn_80292DB4() {
     if (mHoverPoint.empty()) {
         return false;
     }
-    atn::Vector3 target(lbl_807C7030);
+    atn::Vector3 target;
+    target = lbl_807C7030;
     target = PlayerManager::GetInstance()->GetHead()->GetPosition();
     float maxLength = 0.0f;
     int index = -1;
     for (unsigned int i = 0; i < mHoverPoint.size(); i++) {
         float length = LengthXZ(mHoverPoint[i]->mPosition - mPosition);
         if (length > maxLength) {
-            maxLength = length;
             index = i;
+            maxLength = length;
         }
     }
     atn::NormalizeAngle(GetRotation(mUnk1978 - mHoverPoint[index]->mPosition).y);

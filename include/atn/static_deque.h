@@ -63,6 +63,7 @@ public:
     }
 
     T& front() { return mItems[mHead]; }  // weak at 0x80487C08, inlined in 0x80372964; no modulo
+    T& back() { return mItems[(mHead + mSize - 1) % N]; }  // inlined in 0x8032F828
 
 private:
     unsigned int mSize;  // +0x00

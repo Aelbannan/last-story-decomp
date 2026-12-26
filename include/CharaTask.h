@@ -490,7 +490,7 @@ public:
     int fn_80179A34() const;                             // number read from the id name of mUnk60
     int fn_80179AB4() const;                             // kind of the id name of mUnk60 (0x80208748)
     unsigned int fn_80179D44() const;                    // collision mask for mType
-    void fn_80288E30(float a);  // stores mUnk56C
+    void fn_80288E30(float a) { mUnk56C = a; }  // 0x80288E30, its callers do not inline it
     void fn_8017A300(const CharaParam* param);           // stores mParam and initialises mStatus again
     void fn_8017AC2C();                                  // plays the effect 0x80106680 of BattleTask
     void fn_8017AC3C(CharaTask* chara);                  // stores mUnk13FC

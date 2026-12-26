@@ -15,6 +15,13 @@ public:
     struct Polynomial {
         Polynomial() {}  // 0x8032B314 copies one that has no value
 
+        // Inlined in 0x8032B7F0; the name is descriptive.
+        void Set(float a, float b, float c, float d) {
+            mUnk00 = a;
+            mUnk04 = b;
+            mUnk08 = c;
+            mUnk0C = d;
+        }
         float Calc(float t) const { return ((mUnk0C * t + mUnk08) * t + mUnk04) * t + mUnk00; }
 
         float mUnk00;  // +0x00
@@ -65,9 +72,48 @@ public:
             mUnk04 += mUnk44[i];
         }
     }
-    // Fills the polynomials of one coordinate.
-    void fn_8032B7F0(const float* values, Polynomial* polynomials) const;
-    float fn_8032C1EC(int index) const;  // length of a piece, measured in 64 steps
+    // Fills the polynomials of one coordinate: natural cubic spline through the values.
+    void fn_8032B7F0(const float* values, Polynomial* polynomials) const {
+        std::vector<float> gamma(mUnk00);
+        std::vector<float> delta(mUnk00);
+        std::vector<float> slope(mUnk00);
+        gamma[0] = 0.5f;
+        for (int i = 1; i < mUnk00 - 1; i++) {
+            gamma[i] = 1.0f / (4.0f - gamma[i - 1]);
+        }
+        gamma[mUnk00 - 1] = 1.0f / (2.0f - gamma[mUnk00 - 2]);
+        delta[0] = 3.0f * (values[1] - values[0]) * gamma[0];
+        for (int i = 1; i < mUnk00 - 1; i++) {
+            delta[i] = (3.0f * (values[i + 1] - values[i - 1]) - delta[i - 1]) * gamma[i];
+        }
+        delta[mUnk00 - 1] = (3.0f * (values[mUnk00 - 1] - values[mUnk00 - 2]) - delta[mUnk00 - 2]) * gamma[mUnk00 - 1];
+        slope[mUnk00 - 1] = delta[mUnk00 - 1];
+        for (int i = mUnk00 - 2; i >= 0; i--) {
+            slope[i] = delta[i] - gamma[i] * slope[i + 1];
+        }
+        for (int i = 0; i < mUnk00 - 1; i++) {
+            polynomials[i].Set(values[i], slope[i], 3.0f * (values[i + 1] - values[i]) - 2.0f * slope[i] - slope[i + 1],
+                               2.0f * (values[i] - values[i + 1]) + slope[i] + slope[i + 1]);
+        }
+    }
+    // Length of a piece, measured in 64 steps.
+    float fn_8032C1EC(int index) const {
+        float length = 0.0f;
+        atn::Vector3 previous;
+        previous.x = mUnk20[index].Calc(0.0f);
+        previous.y = mUnk2C[index].Calc(0.0f);
+        previous.z = mUnk38[index].Calc(0.0f);
+        for (int i = 0; i < 64; i++) {
+            float t = (i + 1) / 64.0f;
+            atn::Vector3 position;
+            position.x = mUnk20[index].Calc(t);
+            position.y = mUnk2C[index].Calc(t);
+            position.z = mUnk38[index].Calc(t);
+            length += (position - previous).fn_8000D3A4();
+            previous = position;
+        }
+        return length;
+    }
 
     // The next two are inlined at 0x80463FD4 and in three more functions; the names are descriptive.
     // Point of one piece, t from 0 to 1.
