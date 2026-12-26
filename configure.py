@@ -1129,7 +1129,6 @@ config.libs.append({
     "cflags": cflags_runtime,
     "progress_category": "sdk",
     "objects": [
-        Object(Matching, "std/bad_exception.cpp"),
         Object(NonMatching, "std/ctype_char_.cpp"),
         Object(NonMatching, "std/ios_base/failure.cpp", extra_cflags=["-Cpp_exceptions","on"]),
         Object(NonMatching, "std/logic_error.cpp", extra_cflags=["-Cpp_exceptions","on"]),
@@ -1558,7 +1557,8 @@ config.libs.append({
         Object(Matching, "Runtime/__mem.c", cflags=cflags_runtime_ppc),
         Object(Matching, "Runtime/NMWException.cp", cflags=cflags_runtime_ppc, extra_cflags=["-Cpp_exceptions","on"]),
         Object(Matching, "Runtime/MWRTTI.cp", cflags=cflags_runtime_ppc, extra_cflags=["-Cpp_exceptions","on","-RTTI","on"]),
-        Object(NonMatching, "Runtime/Gecko_ExceptionPPC.cp", cflags=cflags_runtime_ppc, extra_cflags=["-Cpp_exceptions","on"]),
+        # Not linked: extab ends 2 bytes short, a later file with stripped extab entries pads it.
+        Object(NonMatching, "Runtime/Gecko_ExceptionPPC.cp", cflags=cflags_runtime_ppc, extra_cflags=["-Cpp_exceptions","on","-RTTI","on"]),
         Object(NonMatching, "Runtime/__init_cpp_exceptions.cpp", cflags=cflags_runtime_ppc),
     ],
 })
