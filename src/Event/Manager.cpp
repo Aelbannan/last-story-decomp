@@ -42,6 +42,7 @@
 #include "atn/FadeCapture.h"
 #include "atn/FadeColor.h"
 #include "atn/File.h"
+#include "atn/LightList.h"
 #include "atn/MatrixUtil.h"
 #include "atn/Mindows.h"
 #include "atn/MindowsFolder.h"
@@ -67,20 +68,11 @@ struct EventTableEntry {
 };
 struct EventTable;
 
-// Lights that are added to those of the scene, 0x8007A154 removes one.
-struct LightList {
-    void Add(atn::Light light) { mLights.push_back(light); }
-
-    std::vector<atn::Light> mLights;  // +0x00
-};
-
 extern "C" {
 EventTable* fn_8020F130();
 EventTableEntry* fn_8020F71C(EventTable* table, int id);
 void fn_8010D98C();
-void fn_8007A154(LightList* list, int index);
 extern const atn::Vector2 lbl_807C7028;  // (0, 0)
-extern LightList* lbl_8087EEF8;
 
 int fn_805A38F4(const char* name, int, int);
 void fn_8049D52C(char* name, int type, int id, int sub);  // name of a map
@@ -1586,7 +1578,7 @@ void Manager::fn_80484E88() {
 void Manager::fn_80484FBC() {
     int count = lbl_8087EEF8->mLights.size();
     for (int i = 0; i < count; i++) {
-        fn_8007A154(lbl_8087EEF8, 0);
+        lbl_8087EEF8->fn_8007A154(0);
     }
     mUnk1F10.clear();
 }
@@ -1599,7 +1591,7 @@ void Manager::fn_80485028(int id, const atn::Vector3& position, float radius, un
     for (int i = 0; i < (int)mUnk1F10.size(); i++) {
         if (id == mUnk1F10[i]) {
             mUnk1F10.erase(mUnk1F10.begin() + i);
-            fn_8007A154(lbl_8087EEF8, i);
+            lbl_8087EEF8->fn_8007A154(i);
             break;
         }
     }
@@ -1614,7 +1606,7 @@ void Manager::fn_80485964(const atn::Vector3& position, const atn::Vector3& dire
     for (int i = 0; i < (int)mUnk1F10.size(); i++) {
         if (mUnk1F10[i] == LIGHT_SPOT) {
             mUnk1F10.erase(mUnk1F10.begin() + i);
-            fn_8007A154(lbl_8087EEF8, i);
+            lbl_8087EEF8->fn_8007A154(i);
             break;
         }
     }
@@ -1628,7 +1620,7 @@ void Manager::fn_804862C4(const atn::Vector3& direction, unsigned int argb) {
     for (int i = 0; i < (int)mUnk1F10.size(); i++) {
         if (mUnk1F10[i] == LIGHT_DIRECTIONAL) {
             mUnk1F10.erase(mUnk1F10.begin() + i);
-            fn_8007A154(lbl_8087EEF8, i);
+            lbl_8087EEF8->fn_8007A154(i);
             break;
         }
     }
@@ -2733,7 +2725,7 @@ void Manager::fn_8048FC7C() {
         for (int i = 0; i < (int)mUnk1F10.size(); i++) {
             if (mUnk1F10[i] == -2) {
                 mUnk1F10.erase(mUnk1F10.begin() + i);
-                fn_8007A154(lbl_8087EEF8, i);
+                lbl_8087EEF8->fn_8007A154(i);
                 break;
             }
         }

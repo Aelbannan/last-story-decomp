@@ -167,8 +167,8 @@ void MaterialTexture::fn_8007AB38(const MaterialChunk* chunk, int index) {
     mMagFilter = chunk->mSamplers[index]->mMagFilter;
 }
 
-int MaterialTexture::fn_8007B078(const char* name) {
-    return FindName(TEXTURE_NAMES, name, strlen(name));
+MaterialTexture::Type MaterialTexture::fn_8007B078(const char* name) {
+    return (Type)FindName(TEXTURE_NAMES, name, strlen(name));
 }
 
 void MaterialTexture::fn_8007B100() {

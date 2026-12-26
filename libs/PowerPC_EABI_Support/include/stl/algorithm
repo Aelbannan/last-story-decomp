@@ -61,17 +61,35 @@ inline long __distance(TPtr first, TPtr last, random_access_iterator_tag tag) {
     return last - first;
 }
 
-// Overload for plain data in memory order.
+// Whether elements are copied with memmove: all that have no assignment operator of their own (0x8039F08C). The
+// others are copied one by one (0x800C507C). __builtin_trivial_members is described at __vec_trivial in vector.h.
+template <typename T> struct __copy_is_trivial {
+    enum { value = (__builtin_trivial_members(T) & 2) != 0 };
+};
+
+// Overload for elements in memory order.
 template <typename T> inline T* copy(const T* first, const T* last, T* result) {
-    memmove(result, first, (last - first) * sizeof(T));
-    return result + (last - first);
+    if (__copy_is_trivial<T>::value) {
+        memmove(result, first, (last - first) * sizeof(T));
+        return result + (last - first);
+    }
+    for (; first < last; ++first, ++result) {
+        *result = *first;
+    }
+    return result;
 }
 
 // The same from the end, for a result that overlaps the elements (inlined in 0x8031ACC0).
 template <typename T> inline T* copy_backward(const T* first, const T* last, T* result) {
-    size_t n = last - first;
-    result -= n;
-    memmove(result, first, n * sizeof(T));
+    if (__copy_is_trivial<T>::value) {
+        size_t n = last - first;
+        result -= n;
+        memmove(result, first, n * sizeof(T));
+        return result;
+    }
+    while (first < last) {
+        *--result = *--last;
+    }
     return result;
 }
 

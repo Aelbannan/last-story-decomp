@@ -355,8 +355,8 @@ public:
         swap(this->mSize, buffer.mSize);
     }
 
-    // Puts a copy of value before position, for elements that can be moved as one block (0x8031ACC0).
-    T* insert(T* position, const T& value) { return insert(position, value, __vec_bool<__vec_is_movable<T>::value>()); }
+    // Puts a copy of value before position, for elements that can be copied as plain data (0x8031ACC0, 0x800C507C).
+    T* insert(T* position, const T& value) { return insert(position, value, __vec_bool<__vec_trivial<T>::copy>()); }
     T* insert(T* position, const T& value, __vec_bool<true>);
 
     // 0x8032B314, 0x8032BE88.
@@ -546,14 +546,25 @@ public:
     }
     void reserve(size_type n) { base::reserve(n); }
     void resize(size_type n) { base::resize(n); }
-    // Inlined in 0x802478C4, for elements that can be copied as one block.
+    // Inlined in 0x802478C4 for plain data, in 0x8007A154 for a class with an assignment operator.
     iterator erase(iterator position) {
-        T* p = position.base();
-        memmove(p, p + 1, ((T*)this->mData + this->mSize - p - 1) * sizeof(T));
-        --this->mSize;
+        erase(position.base(), __vec_bool<__vec_trivial<T>::assignment>());
         return position;
     }
     void clear() { base::clear(); }
+
+private:
+    void erase(T* position, __vec_bool<true>) {
+        memmove(position, position + 1, ((T*)this->mData + this->mSize - position - 1) * sizeof(T));
+        --this->mSize;
+    }
+    void erase(T* position, __vec_bool<false>) {
+        T* last = this->mData + this->mSize;
+        if (last - position - 1 != 0) {
+            std::copy(position + 1, last, position);
+        }
+        this->erase_at_end(1);
+    }
 };
 
 }  // namespace std

@@ -199,14 +199,15 @@ atn/LensFlare.cpp:
 	.data       start:0x80777D08 end:0x80777D40
 	.sdata2     start:0x80880AD0 end:0x80880B00
 
-unk/unk_80079044.cpp:
+atn/Light.cpp:
 	.text       start:0x80079044 end:0x80079ECC
 	.rodata     start:0x807318A0 end:0x807318F0
 	.sdata2     start:0x80880B00 end:0x80880B40
 
 unk/unk_80079ECC.cpp:
-	.text       start:0x80079ECC end:0x8007A4CC
+	.text       start:0x80079ECC end:0x8007A530
 	.rodata     start:0x807318F0 end:0x807318F8
+	.sbss       start:0x8087EEF8 end:0x8087EF00
 	.sdata2     start:0x80880B40 end:0x80880B48
 
 unk/unk_8007A530.cpp:
@@ -453,10 +454,11 @@ atn/SequenceHolder.cpp:
 	.data       start:0x807792F8 end:0x80779348
 	.sbss       start:0x8087EFC8 end:0x8087EFE0
 
-unk/unk_800C41D0.cpp:
+atn/Shader.cpp:
 	.text       start:0x800C41D0 end:0x800C5644
 	.rodata     start:0x80733878 end:0x807338C8
 	.data       start:0x80779348 end:0x80779368
+	.sdata      start:0x8087D920 end:0x8087D930
 	.sdata2     start:0x80881140 end:0x80881150
 
 unk/unk_800C5644.cpp:

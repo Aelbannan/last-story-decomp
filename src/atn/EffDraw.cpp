@@ -14,8 +14,6 @@
 #include <revolution/GX.h>
 #include <string.h>
 
-// 0x80079994: makes the light object of GX.
-void fn_80079994(const atn::Light* light, GXLightObj* object, const atn::Matrix3x4& view);
 // Advances the .efp parts, in the next source file.
 extern "C" void fn_802380D4(atn::eff::NB_EFF_DIRECTOR* director, float step);
 
@@ -271,7 +269,7 @@ extern "C" void fn_80234CD8() {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
         GXLightObj light;
-        fn_80079994(RenderManager::instance_->mScene->GetLight(0), &light, view);
+        RenderManager::instance_->mScene->GetLight(0)->fn_80079994(&light, view);
         GXLoadLightObjImm(&light, GX_LIGHT0);
         Matrix3x4 normal = GetTranspose(GetInverse(view));
         GXLoadNrmMtxImm(normal.m, GX_PNMTX0);

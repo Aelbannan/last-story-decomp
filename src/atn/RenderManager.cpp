@@ -17,6 +17,7 @@
 #include "atn/LayerShadow.h"
 #include "atn/LayerZPrePass.h"
 #include "atn/Light.h"
+#include "atn/LightList.h"
 #include "atn/Material.h"
 #include "atn/MathUtil.h"
 #include "atn/MatrixUtil.h"
@@ -36,15 +37,7 @@
 #include <revolution/VI.h>
 #include <string.h>
 
-extern "C" {
-
-struct Unk8087EEF8;  // unknown class, created by 0x8007A100
-extern Unk8087EEF8* lbl_8087EEF8;
-
-void fn_8007A4CC(Unk8087EEF8* arg0);
-void fn_800C5644();
-void fn_8007A100();
-}
+extern "C" void fn_800C5644();
 
 namespace atn {
 
@@ -191,7 +184,7 @@ RenderManager::FrameCallback::FrameCallback(Function function, void* arg) : mFun
 void RenderManager::fn_800BD9C0(int nodeSize, const std::string&) {
     mNodes.Create(nodeSize);
     fn_800C5644();
-    fn_8007A100();
+    LightList::fn_8007A100();
     int width = GraphicsDevice::instance_->mWidth;
     int height = GraphicsDevice::instance_->mHeight;
     u32 size = GXGetTexBufferSize(width, height, GX_TF_Z16, GX_FALSE, 0);
@@ -306,7 +299,7 @@ void RenderManager::fn_800BDBC8() {
     mUnk0FC = Vector2(0.0f, 0.0f);
     GraphicsDevice::instance_->fn_80075DEC();
     if (RenderConfig::instance_->mUnk004 != 0) {
-        fn_8007A4CC(lbl_8087EEF8);
+        lbl_8087EEF8->fn_8007A4CC();
     }
 
     for (int i = 0; i < 20; i++) {

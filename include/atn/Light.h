@@ -2,41 +2,52 @@
 #ifndef ATN_LIGHT_H
 #define ATN_LIGHT_H
 
+#include <revolution/GX.h>
+
 #include "atn/Color.h"
 #include "atn/Vector3.h"
 
 namespace atn {
 
+class Matrix3x4;
 class MindowsFolder;
+struct LightChunk;
 
 // Light of a scene, sizeof 0x44. The class, the constructor and the four accessors are in LastWorld_tools.rso.
 class Light {
 public:
     Light();  // 0x80079044: black, direction (0, 1, 0), type 4
+    explicit Light(LightChunk* chunk);  // 0x80079090: takes the values at frame 0 (0x80477C94)
 
-    // Makes it a directional light (type 1); the position becomes -10000 times the direction. The name is unknown.
+    // Makes it a directional light (type 1); the position becomes -9999 times the direction. The name is unknown.
     void fn_800790D0(const Vector3& direction, const Color& color);  // 0x800790D0
 
     void fn_800791B4(const Vector3& position, float radius, const Color& color);  // 0x800791B4: point light
-    void fn_80079210(const Vector3& position, const Vector3& direction, float, float, const Color& color);  // 0x80079210
+    void fn_80079210(const Vector3& position, const Vector3& direction, float length, float angle,
+                     const Color& color);  // 0x80079210: spot light
+    void fn_80079280(float frame);  // 0x80079280: takes the values at a frame from the scene file
 
     const Vector3& GetDirection() const { return mDirection; }                    // 0x8047CDFC
     void SetDirection(const Vector3& direction) { mDirection = direction; }       // 0x8047CDE8
     const Color& GetColor() const { return mColor; }                              // 0x8047CE28
     void SetColor(const Color& color) { mColor = color; }                         // 0x8047CE04
+    void fn_800795DC();                       // 0x800795DC: draws it for the debug menu
+    // 0x800798D8: coefficients for the distance, the same as in GXInitLightDistAttn.
+    void fn_800798D8(float* a0, float* a1, float* a2) const;
+    void fn_80079994(GXLightObj* object, const Matrix3x4& view) const;  // 0x80079994: makes the light object of GX
+    float GetUnk24() const { return mUnk24; }  // inlined in 0x800795DC
     void fn_80079BC8(MindowsFolder* folder);  // 0x80079BC8: adds the values to a debug folder
 
-    void fn_800795DC();                       // 0x800795DC: draws it for the debug menu
-
-    int mUnk00;          // +0x00
-    int mType;           // +0x04: 1 to 4
+    LightChunk* mChunk;  // +0x00: 0 if the light is not from a scene file
+    int mType;           // +0x04: 1 directional, 2 spot, 3 point, 4 none
     Vector3 mPosition;   // +0x08
     Vector3 mDirection;  // +0x14
-    int mUnk20;          // +0x20
-    float mUnk24;        // +0x24
-    float mUnk28;        // +0x28: copied one by one at 0x8052E984; this and the next two are not set by the constructor
-    float mUnk2C;        // +0x2C
-    float mUnk30;        // +0x30
+    int mUnk20;          // +0x20: GXDistAttnFn
+    float mUnk24;        // +0x24: "Radius" or "Length" in the debug menu
+    // Copied one by one at 0x8052E984; the default constructor does not set these three.
+    float mUnk28;        // +0x28: "Radius2" or "Length2" in the debug menu, reference distance of GXInitLightDistAttn
+    float mUnk2C;        // +0x2C: reference brightness of GXInitLightDistAttn
+    float mUnk30;        // +0x30: "Angle" in the debug menu
     Color mColor;        // +0x34
 };
 

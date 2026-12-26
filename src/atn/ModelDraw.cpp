@@ -9,6 +9,7 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/LayerShadow.h"
 #include "atn/Light.h"
+#include "atn/LightList.h"
 #include "atn/Material.h"
 #include "atn/MatrixUtil.h"
 #include "atn/ModelChunk.h"
@@ -18,15 +19,9 @@
 #include "atn/Scene.h"
 #include "atn/Shader.h"
 
-struct LightList;
-
 extern "C" {
-extern LightList* lbl_8087EEF8;
 extern unsigned char lbl_8087EFB0;  // set while the shadow is drawn
 
-// The most important lights of the list, for an object or for all.
-atn::NearLights fn_8007A36C(const LightList* list, atn::Vector3 center, float radius, const atn::Scene* scene);
-atn::NearLights fn_8007A41C(const LightList* list);
 // 0x800D5C84: texture matrix from a scale, a rotation (sine and cosine) and a translation.
 void fn_800D5C84(atn::Matrix3x4& matrix, float scaleX, float scaleY, float sine, float cosine, float transX,
                  float transY);
@@ -344,7 +339,7 @@ void fn_8009C508(const Material* material) {
             isLit = false;
         }
         if (isLit) {
-            const NearLights& nearLights = fn_8007A41C(lbl_8087EEF8);
+            const NearLights& nearLights = lbl_8087EEF8->fn_8007A41C();
             for (int j = 0; j < nearLights.mCount; j++) {
                 lights |= 1 << (j + 2);
                 GraphicsDevice::instance_->fn_8007642C(j + 2, nearLights.mLights[j]);
@@ -811,7 +806,7 @@ ModelDraw::ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matri
     if (mSphere.mRadius < 15.0f || TestAttribute(ModelBase::ATTRIBUTE_4)) {
         mUnk28 = 1;
     }
-    mLights = fn_8007A36C(lbl_8087EEF8, mSphere.mCenter, mSphere.mRadius, mScene);
+    mLights = lbl_8087EEF8->fn_8007A36C(mSphere.mCenter, mSphere.mRadius, mScene);
 }
 
 void ModelDraw::fn_8009E448(const NodeChunk* node) {

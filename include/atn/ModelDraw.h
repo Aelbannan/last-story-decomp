@@ -3,6 +3,7 @@
 #define ATN_MODELDRAW_H
 
 #include "atn/Color.h"
+#include "atn/LightList.h"
 #include "atn/Matrix3x4.h"
 #include "atn/ModelBase.h"
 #include "atn/RenderManager.h"
@@ -12,21 +13,11 @@
 namespace atn {
 
 class LH_Model;
-class Light;
 class Material;
 class ModelChunk;
 class ModelMaterialSet;
 class NodeChunk;
 class Scene;
-
-// The lights that are used for an object, sizeof 0x24. The name is descriptive.
-struct NearLights {
-    NearLights();  // 0x80079ECC
-
-    int mCount;               // +0x00
-    const Light* mLights[4];  // +0x04
-    float mUnk14[4];          // +0x14
-};
 
 // Everything that 0x8009B93C needs to draw a model, sizeof 0x9C. The class name is unknown.
 class ModelDraw {

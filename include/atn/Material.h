@@ -71,7 +71,8 @@ public:
     struct Channel {
         GXChannelID mChannel;     // +0x00
         int mIsLit;              // +0x04
-        unsigned char mUnk08[8];  // +0x08
+        int mAmbSrc;             // +0x08: Material::mAmbSrc and mUnk51 (0x800C4D00)
+        int mMatSrc;             // +0x0C: Material::mMatSrc and mSpecSrc (0x800C4CE0)
         int mDiffuse;            // +0x10: GXDiffuseFn
         int mAttenuation;        // +0x14: 0 if the light does not attenuate
     };
@@ -125,17 +126,29 @@ public:
         unsigned char a;  // +0x03
     };
 
+    // Color of a TEV register, 0 to 255 each.
+    struct RegColor {
+        int r;  // +0x00
+        int g;  // +0x04
+        int b;  // +0x08
+        int a;  // +0x0C
+    };
+
     unsigned char mUnk000[0x10];   // +0x000
     const char* mName;             // +0x010
-    unsigned char mUnk014[0xC];    // +0x014
+    GXColor mUnk014;               // +0x014: Material::mUnk18 (0x800C4B24)
+    GXColor mUnk018;               // +0x018: Material::mUnk1C
+    GXColor mUnk01C;               // +0x01C: Material::mUnk20
     GXColor mAmbColor;             // +0x020: of the second channel (0x8009BF3C)
-    unsigned char mUnk024[0x30];   // +0x024
+    RegColor mRegColors[3];        // +0x024 (0x800C4B94)
     GXColor mUnk054;               // +0x054: first constant color, r and g come from the material (0x8009BF3C)
     unsigned char mUnk058[8];      // +0x058
     GXColor mKonstColor;           // +0x060
-    unsigned char mUnk064[0x10];   // +0x064
+    int mUnk064;                   // +0x064: 2 if the back is not drawn (0x800C4C44)
+    unsigned char mUnk068[0xC];    // +0x068
     int mUnk074;                   // +0x074
-    unsigned char mUnk078[8];      // +0x078
+    int mUnk078;                   // +0x078
+    int mUnk07C;                   // +0x07C: -1 without fog (0x800C4C28)
     int mChannelNum;               // +0x080: twice the number that GX gets
     Channel mChannels[4];          // +0x084 (0x8009C508)
     int mTexMapNum;                // +0x0E4
@@ -180,6 +193,34 @@ struct MaterialChannel {
 // and MaterialTextureMatrix; the member names are descriptive.
 class MaterialTexture {
 public:
+    // The type is an enum in 0x800C4444. The constants are named after the texts in Material.cpp.
+    enum Type {
+        TYPE_NONE = -1,
+        TYPE_COLOR1,
+        TYPE_COLOR2,
+        TYPE_COLOR3,
+        TYPE_ALPHA1,
+        TYPE_ALPHA2,
+        TYPE_SPEC1,
+        TYPE_SPEC_PROJ1,
+        TYPE_DIFFUSE_PROJ1,
+        TYPE_EMBOSS1,
+        TYPE_EMBOSS2,
+        TYPE_AMBIENT_MAP1,
+        TYPE_LIGHT_MAP1,
+        TYPE_ENVIRONMENT1,
+        TYPE_LIGHT_SURROUND1,
+        TYPE_LIGHT_SURROUND2,
+        TYPE_WATER_PROJ1,
+        TYPE_WATER_PROJ2,
+        TYPE_WATER_EMBOSS1,
+        TYPE_WATER_EMBOSS2,
+        TYPE_SLIME_EDGE1,
+        TYPE_REFLECT1,
+        TYPE_FRAME_BUFFER1,
+        TYPE_OUTLINE_MASK1,
+    };
+
     // Default values of MaterialTextureMatrix, separate constants in the game (0x80880B88).
     static const float SCALE_X;
     static const float SCALE_Y;
@@ -214,7 +255,7 @@ public:
     bool operator<(const MaterialTexture& other) const { return mType < other.mType; }
 
     void fn_8007AB38(const MaterialChunk* chunk, int index);  // 0x8007AB38: takes everything but the texture
-    static int fn_8007B078(const char* name);                 // 0x8007B078: number of a texture type, -1 for none
+    static Type fn_8007B078(const char* name);                // 0x8007B078: number of a texture type, -1 for none
     void fn_8007B100();                                       // 0x8007B100: gives wrap mode and filter to the texture
     const char* fn_8007B260(const char* file, Material* material, const char* text);  // 0x8007B260: reads a text file
     void fn_8007C018(const char* name, int arg1);                                   // 0x8007C018: loads a texture

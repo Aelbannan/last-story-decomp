@@ -36,8 +36,6 @@ void fn_800D5C84(atn::Matrix3x4& matrix, float scaleX, float scaleY, float sine,
 // 0x800D5E18: the same as C_MTXLightOrtho.
 void fn_800D5E18(atn::Matrix3x4& matrix, float top, float bottom, float left, float right, float scaleS, float scaleT,
                  float transS, float transT);
-// 0x80079994: makes the light object of GX.
-void fn_80079994(const atn::Light* light, GXLightObj* object, const atn::Matrix3x4& view);
 }
 
 namespace atn {
@@ -1583,7 +1581,7 @@ void GraphicsDevice::fn_8007642C(int index, const Light* light) {
         GXLoadLightObjImm(&highlight, GX_LIGHT1);
     } else {
         GXLightObj object;
-        fn_80079994(light, &object, view);
+        light->fn_80079994(&object, view);
         GXLoadLightObjImm(&object, (GXLightID)(1 << index));
     }
 }
