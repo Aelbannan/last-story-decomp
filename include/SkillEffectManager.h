@@ -24,6 +24,12 @@ public:
     void Release();      // 0x8059B0F4
     int IsLoading();     // 0x8059B1B8
 
+    SkillEffect* fn_8059B670(const db::SkillBase* skill, CharaTask* owner, CharaTask* target,
+                             const atn::Vector3& position, const atn::Vector3& rotation, float scale,
+                             const boost::function<void(SkillEffect*)>& callback);
+    void fn_8059B8AC(const db::SkillBase* skill, CharaTask* owner, const atn::Vector3& position,
+                     const atn::Vector3& rotation);
+
     // Each stops one group of the effects of a character: the bits 1 to 0x800 of CharaTask::mUnk1374. With keep the
     // particles that are there stay.
     void fn_8059C8DC(const CharaTask* chara);                  // group 10
@@ -48,12 +54,18 @@ public:
     void fn_8059CB40(CharaTask* chara);  // group 14
     void fn_8059CBF8(CharaTask* chara);  // group 15
     void fn_8059C2AC(const CharaTask* chara, const db::Skill* skill);  // ends the effect of a skill
+    void fn_8059C330(int clearCallback);
+    bool fn_8059C6E0(const db::Skill* skill, const CharaTask* owner);
+    void fn_8059CCB0(CharaTask* chara, int group, const atn::EffFile* eff, const atn::Vector3& offset);
     int fn_8059D310(const CharaTask* chara) const;  // number of effects of the skill type 5 on its side
     void fn_8059CF74(CharaTask* chara);  // group 16
     void fn_8059CFC8(CharaTask* chara);  // group 17
     void fn_8059D01C(CharaTask* chara);  // group 18
     void fn_8059D070(CharaTask* chara);  // group 19
     void fn_8059D0C4(CharaTask* chara);  // group 20
+    void fn_8059D17C();
+    void fn_8059D26C(int a);
+    void fn_8059D3B4(CharaTask* chara);
 
     // 0x8059C5E0: the first active effect of this owner and this skill whose Skill::mUnkAC has all these flags; 0 is any.
     SkillEffect* fn_8059C5E0(const CharaTask* owner, int skillId, int flags);
@@ -64,6 +76,17 @@ public:
             return 0;
         }
         return &mEffects[index];
+    }
+
+    // Inlined in 0x8059B670, the name is descriptive.
+    SkillEffect* FindFree() {
+        SkillEffect* effect = mEffects;
+        for (int i = 0; i < 32; effect++, i++) {
+            if (!effect->IsActive()) {
+                return &mEffects[i];
+            }
+        }
+        return 0;
     }
 
     void SetUnk2928(int a) { mUnk2928 = a; }  // inlined in 0x8036D2D0

@@ -75,9 +75,6 @@ const bool* fn_802185F4(const CharaTask* chara);  // for every motion, whether i
 int fn_80211734(const db::Item* item);  // does the item stay when it is used
 int fn_8021446C(int level, int kind);  // number of a second weapon
 int fn_8021921C(const CharaTask* chara, int index);  // id of a skill
-void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
-                 const atn::Vector3& position, const atn::Vector3& rotation, float scale,
-                 const boost::function<void(SkillEffect*)>& callback);
 }
 
 // Covers 0x800E2AF8-0x800EF3EC.
@@ -225,15 +222,15 @@ void BattleCharaTask::fn_800E2FE0() {
             case 7:
                 if (SkillEffectManager::instance_ != 0) {
                     const db::Skill* skill = db::GetSkill(mNextAction.mUnk18);
-                    fn_8059B670(SkillEffectManager::instance_, skill, this, this, lbl_807C7030, mRotation, 1.0f, 0);
+                    SkillEffectManager::instance_->fn_8059B670(skill, this, this, lbl_807C7030, mRotation, 1.0f, 0);
                 }
                 mNextAction.mUnk00 = 0;
                 break;
             case 8:
                 if (SkillEffectManager::instance_ != 0) {
                     const db::Skill* skill = db::GetSkill(mNextAction.mUnk18);
-                    fn_8059B670(SkillEffectManager::instance_, skill, this, this, lbl_807C7030, mRotation, 1.0f,
-                                boost::bind(&TacView::fn_805AA4CC, lbl_8087F9F8, _1));
+                    SkillEffectManager::instance_->fn_8059B670(skill, this, this, lbl_807C7030, mRotation, 1.0f,
+                                                               boost::bind(&TacView::fn_805AA4CC, lbl_8087F9F8, _1));
                     if (GameVoice::instance_ != 0) {
                         GameVoice::instance_->fn_803EA77C(this, 32, 0, 1.0f, 10.0f);
                     }

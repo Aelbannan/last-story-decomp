@@ -25,11 +25,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-int fn_8059C6E0(SkillEffectManager* manager, const db::Skill* skill, const CharaTask* chara);
-}
-
 static const char* const sBarrierSounds[] = {"SE_SP007_001", "SE_SP007_003"};
 
 // Rotation around x and y that points along a direction.
@@ -264,7 +259,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
                     } else if (mUnk14D0 != 0) {
                         int index = 1;
                         SkillEffectManager* manager = SkillEffectManager::instance_;
-                        if (fn_8059C6E0(manager, db::GetSkill(mSkillIds[1]), this)) {
+                        if (manager->fn_8059C6E0(db::GetSkill(mSkillIds[1]), this)) {
                             index = 0;
                         }
                         fn_8025C29C(index);

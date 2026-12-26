@@ -176,9 +176,6 @@ struct ExplodeParam {
 };
 
 extern "C" {
-void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
-                 const atn::Vector3* position, const atn::Vector3* rotation, const boost::function<void()>& callback,
-                 float scale);
 const char* fn_800EFF04(int id);            // sound of the shot of an entry of that table
 const atn::EffFile* fn_800EFD04(int id);    // effect of the bullet
 int fn_8021E48C(int id, unsigned int flags);  // draws an entry of a treasure table
@@ -1907,8 +1904,8 @@ void BattleTask::fn_800FB1BC(CharaTask* attacker, const db::Skill* skill, const 
     if ((flags & 0x20000000) != 0x20000000) {
         const db::Skill* effectSkill = a != 0 ? skill : db::GetSkill(skill->mEffect.mUnk58);
         if (effectSkill != 0 && effectSkill->mId != 0) {
-            fn_8059B670(SkillEffectManager::instance_, effectSkill, attacker, 0, &position, &rotation,
-                        boost::function<void()>(), scale);
+            SkillEffectManager::instance_->fn_8059B670(effectSkill, attacker, 0, position, rotation, scale,
+                                                       boost::function<void(SkillEffect*)>());
         }
     }
     ExplodeParam param;

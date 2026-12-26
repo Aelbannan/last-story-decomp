@@ -30,13 +30,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
-                 const atn::Vector3& position, const atn::Vector3& rotation, float scale,
-                 const boost::function<void()>& callback);
-}
-
 static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
     atn::Vector3 rotation(direction);
     atn::DirectionToRotation(rotation);
@@ -285,8 +278,8 @@ void Em001Necromancer::LoopExecute() {
         case 8:
             mSkill = mUnk1520[mUnk152C];
             if (fabsf(mModel.GetMotionFrame(0) - 30.0f) < FLT_EPSILON) {
-                fn_8059B670(SkillEffectManager::instance_, mSkill, this, 0, mUnk1534, mRotation, 1.0f,
-                            boost::function<void()>());
+                SkillEffectManager::instance_->fn_8059B670(mSkill, this, 0, mUnk1534, mRotation, 1.0f,
+                                                           boost::function<void(SkillEffect*)>());
                 if (mUnk152C == 1) {
                     mUnk1550 = 900;
                 }

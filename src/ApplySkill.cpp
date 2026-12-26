@@ -28,10 +28,6 @@
 
 extern "C" {
 int fn_800EFC64(int id);  // is there an effect for SkillBase::mUnkB0
-// Starts the effect of a skill.
-void fn_8059B670(SkillEffectManager* manager, const db::SkillBase* skill, CharaTask* attacker, CharaTask* target,
-                 const atn::Vector3& position, const atn::Vector3& rotation, const boost::function<void()>& callback,
-                 float scale);
 }
 
 const SkillOption lbl_807C6B90;
@@ -71,8 +67,8 @@ int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacke
         atn::Vector3 effectPosition = position != 0 ? *position : target->GetPosition();
         atn::Vector3 effectRotation = rotation != 0 ? *rotation : target->GetDirection();
         float scale = attacker != 0 ? attacker->fn_8017AC24() : 1.0f;
-        fn_8059B670(SkillEffectManager::instance_, skill, attacker, target, effectPosition, effectRotation,
-                    boost::function<void()>(), scale);
+        SkillEffectManager::instance_->fn_8059B670(skill, attacker, target, effectPosition, effectRotation, scale,
+                                                   boost::function<void(SkillEffect*)>());
     }
     if (attacker != 0 && result->mAmount < 0) {
         attacker->mStatus.fn_80133E24(0x23, 9);
@@ -147,8 +143,8 @@ int fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* attacker,
     if (item != 0 && result != 0 && result->IsDamage() && fn_800EFC64(item->mUnkB0)) {
         atn::Vector3 position = target->GetPosition();
         atn::Vector3 rotation = target->GetDirection();
-        fn_8059B670(SkillEffectManager::instance_, item, attacker, target, position, rotation,
-                    boost::function<void()>(), 1.0f);
+        SkillEffectManager::instance_->fn_8059B670(item, attacker, target, position, rotation, 1.0f,
+                                                   boost::function<void(SkillEffect*)>());
     }
     DefeatEvent event;
     event.mSkill = item->mId;

@@ -28,9 +28,6 @@ struct Unk807C6B90;  // type unknown
 extern "C" {
 void fn_80040B40(DamageResult& result, const db::Skill* skill, CharaStatus* status, CharaStatus* target, int a,
                  const Unk807C6B90& b);  // empty in this version
-void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
-                 const atn::Vector3& position, const atn::Vector3& rotation, float scale,
-                 const boost::function<void()>& callback);
 
 extern const atn::Vector3 lbl_807C7030;  // zero vector
 extern const Unk807C6B90 lbl_807C6B90;
@@ -40,7 +37,7 @@ extern const atn::Color lbl_807C8398;
 // The place of the empty callback on the stack at 0x802F8330 shows an inline function. The name is descriptive.
 static inline void PlaySkill(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
                              const atn::Vector3& position, const atn::Vector3& rotation, float scale) {
-    fn_8059B670(manager, skill, owner, target, position, rotation, scale, boost::function<void()>());
+    manager->fn_8059B670(skill, owner, target, position, rotation, scale, boost::function<void(SkillEffect*)>());
 }
 
 static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {

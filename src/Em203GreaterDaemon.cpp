@@ -27,15 +27,6 @@
 
 static const float PI = 3.1415927f;
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Draws a point.
-// Gives a character the result of an attack without a skill.
-void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
-                 const atn::Vector3* position, const atn::Vector3* rotation, const boost::function<void()>& callback,
-                 float scale);
-}
-
 // Angle of the breath at its start and at its end, in degrees.
 float lbl_8087DC38 = -15.0f;
 float lbl_8087DC3C = -70.0f;
@@ -483,8 +474,8 @@ void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
                     position.y += 100.0f;
                 }
             }
-            fn_8059B670(SkillEffectManager::instance_, skill, info.mAttacker, 0, &position, &lbl_807C7030,
-                        boost::function<void()>(), 1.0f);
+            SkillEffectManager::instance_->fn_8059B670(skill, info.mAttacker, 0, position, lbl_807C7030, 1.0f,
+                                                       boost::function<void(SkillEffect*)>());
         }
     }
 }

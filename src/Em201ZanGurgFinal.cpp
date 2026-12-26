@@ -42,7 +42,6 @@ extern const SkillOption lbl_807C6B90;                             // default op
 Arms* fn_800457A4(int category, int number, int, CharaTask* owner, int);  // creates a weapon
 // Moves a sphere and finds what it touches.
 // Shows the numbers of a hit.
-void fn_8059C330(SkillEffectManager* manager, int);
 }
 
 // Parts of the model. The names of the tables are descriptive.
@@ -1146,7 +1145,7 @@ void Em201ZanGurgFinal::fn_8026A34C() {
         atn::EffectManager::GetInstance()->fn_8026607C(mUnk15AC, &mModel, 1);
     } else if (fabsf(mModel.GetMotionFrame(0) - 60.0f) < FLT_EPSILON) {
         GameTask::GetInstance()->SetShake(35, 0.3f, 0.3f);
-        fn_8059C330(SkillEffectManager::instance_, 0);
+        SkillEffectManager::instance_->fn_8059C330(0);
     }
 }
 

@@ -23,6 +23,12 @@ SkillEffect::SkillEffect()
 SkillEffect::~SkillEffect() {}
 
 // 0x80599C94
+void SkillEffect::fn_80599C70() {
+    if (!IsActive()) {
+        return;
+    }
+}
+
 bool SkillEffect::fn_80599C94(const CharaTask* chara) const {
     const db::SkillBase* skill = GetSkill();
     if (skill->mEffect.mUnk50 == 0) {

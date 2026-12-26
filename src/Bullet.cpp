@@ -27,12 +27,6 @@
 #include "atn/static_vector.h"
 #include "db/Database.h"
 
-extern "C" {
-void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
-                 const atn::Vector3& position, const atn::Vector3& rotation, float scale,
-                 const boost::function<void(SkillEffect*)>& callback);
-}
-
 static const char* const SE_NAMES[] = {"SE_BTCOM_006", "SE_BTCOM_007", "SE_BTCOM_016", "SE_SP015_001", "SE_BTCOM_102", 0};
 
 Bullet::Bullet()
@@ -542,8 +536,8 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
         }
         const db::Skill* skill = db::GetSkill(mParam.mSkill->mEffect.mUnk58);
         if (skill != 0 && fn_8021A960(skill) != 0 && (mFlags & 0x80) != 0x80) {
-            fn_8059B670(SkillEffectManager::instance_, skill, mOwner, mUnk9C, position, rotation, 1.0f,
-                        boost::function<void(SkillEffect*)>());
+            SkillEffectManager::instance_->fn_8059B670(skill, mOwner, mUnk9C, position, rotation, 1.0f,
+                                                       boost::function<void(SkillEffect*)>());
         }
         GameTask::instance_->fn_80373164(mOwner, entry.mUnk04, hit);
     }

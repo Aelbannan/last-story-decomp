@@ -186,9 +186,6 @@ void fn_800E426C(PlayerTask* player);
 void fn_801E9EA4(CrossbowMenuTask* menu);
 void fn_803EE514(GimmickManager* manager);
 void fn_803EE560(GimmickManager* manager);
-void fn_8059C330(SkillEffectManager* manager, int a);
-void fn_8059D17C(SkillEffectManager* manager);
-void fn_8059D26C(SkillEffectManager* manager, int a);
 void fn_800A5B30(atn::Pad* pad, int frame);
 void fn_800F1378(BattleResult* result);
 void fn_801546F4(PlayerTask* player, int no, atn::Vector3 position, float length);
@@ -1102,7 +1099,7 @@ void GameTask::LoopExecute() {
             PlayerManager::instance_->SetTaskPause(1);
             EnemyManager::instance_->SetTaskPause(1);
             NpcManager::instance_->SetTaskPause(1);
-            fn_8059C330(SkillEffectManager::instance_, 1);
+            SkillEffectManager::instance_->fn_8059C330(1);
             SkillEffectManager::instance_->FreezeTask();
             BattleTask::instance_->fn_800F3D28();
             fn_800F13B0(lbl_8087F040);
@@ -3854,7 +3851,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
         return;
     }
     BattleTask::GetInstance()->fn_801011B8();
-    fn_8059C330(SkillEffectManager::GetInstance(), 0);
+    SkillEffectManager::GetInstance()->fn_8059C330(0);
     atn::EffectManager::GetInstance()->SetTaskPause(1);
     atn::EffectManager::GetInstance()->fn_80373084(1);
     atn::EffectManager::GetInstance()->fn_8023A60C(0);
@@ -4097,7 +4094,7 @@ void GameTask::fn_803737C0() {
         GameBgm::instance_->fn_8037D49C(GameBgm::instance_->mUnkE0, 30);
     }
     mReplayBuffer->fn_80570A18(0);
-    fn_8059D26C(SkillEffectManager::instance_, 1);
+    SkillEffectManager::instance_->fn_8059D26C(1);
     if (Config::instance_->mUnk090 != 0) {
         BattleTask::instance_->fn_8010AB34();
     }
@@ -4181,7 +4178,7 @@ void GameTask::fn_80373AE8() {
             mFadeCapture->mActive = 1;
             mReplayBuffer->fn_805704B0();
             fn_802328DC(60);
-            fn_8059D17C(SkillEffectManager::instance_);
+            SkillEffectManager::instance_->fn_8059D17C();
             fn_802328DC(0);
             if (ArenaTask::instance_ != 0) {
                 fn_80043D58(ArenaTask::instance_, 3);
@@ -4249,7 +4246,7 @@ void GameTask::fn_80373FC4() {
     mCamera.fn_803903E0(position, -rotation.y, 1);
 
     fn_802328DC(60);
-    fn_8059D17C(SkillEffectManager::instance_);
+    SkillEffectManager::instance_->fn_8059D17C();
     fn_802328DC(0);
     atn::EffectManager::instance_->fn_80373084(0);
     atn::EffectManager::instance_->SetTaskPause(1);
@@ -4286,7 +4283,7 @@ void GameTask::fn_803743AC() {
     if (GameBgm::instance_ != 0) {
         GameBgm::instance_->fn_8037D49C(GameBgm::instance_->mUnkE0, 30);
     }
-    fn_8059D26C(SkillEffectManager::instance_, 1);
+    SkillEffectManager::instance_->fn_8059D26C(1);
     lbl_8087F580->fn_804A2FBC();
     BattleTask::instance_->fn_801058F8();
 
@@ -4423,7 +4420,7 @@ void GameTask::fn_80374964(int state) {
             player->SetControlMode(player->mPrevCtrlMode);
         }
     }
-    fn_8059C330(SkillEffectManager::instance_, 0);
+    SkillEffectManager::instance_->fn_8059C330(0);
     lbl_8087EE68->fn_80016FB4();
     fn_801E97DC(lbl_8087F120);
     GameUI::instance_->fn_803E0D84();

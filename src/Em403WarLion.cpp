@@ -34,7 +34,6 @@
 extern "C" {
 // Does an attack hit the target; below 0 if not.
 int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk* node);
-void fn_8059C330(SkillEffectManager* manager, int a);
 // Not declared in revolution/MTX.h.
 void C_QUATRotAxisRad(Quaternion* q, const Vec* axis, f32 radian);
 }
@@ -1035,7 +1034,7 @@ void Em403WarLion::fn_8032853C() {
         } else if (45.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 47.0f &&
                    GameTask::instance_->GetLocalFlag(92) < 1) {
             GameTask::instance_->SetLocalFlag(92, 1);
-            fn_8059C330(SkillEffectManager::instance_, 0);
+            SkillEffectManager::instance_->fn_8059C330(0);
             for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                  gimmick = gimmick->GetNext()) {
                 if (gimmick->GetKind() == 40 && gimmick->GetNo() == 1) {

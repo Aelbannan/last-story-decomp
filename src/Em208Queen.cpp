@@ -26,12 +26,6 @@
 #include "db/Skill.h"
 #include "gmk/ScriptParam.h"
 
-class SkillEffect;
-
-extern "C" void fn_8059B670(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
-                            const atn::Vector3& position, const atn::Vector3& rotation, float scale,
-                            const boost::function<void(SkillEffect*)>& callback);
-
 // Points that the tackle can go to.
 static const int sTacklePoints[] = {601, 602, 603, 604, 605, 606, 607, 608};
 static const int TACKLE_POINT_COUNT = sizeof(sTacklePoints) / sizeof(sTacklePoints[0]);
@@ -156,8 +150,8 @@ inline void Em208Queen::UpdateRoar() {
         if (point != 0) {
             position = point->mPosition;
         }
-        fn_8059B670(SkillEffectManager::instance_, skill, this, this, position, atn::Vector3(0.0f, 0.0f, 0.0f),
-                    1.0f, boost::function<void(SkillEffect*)>());
+        SkillEffectManager::instance_->fn_8059B670(skill, this, this, position, atn::Vector3(0.0f, 0.0f, 0.0f), 1.0f,
+                                                   boost::function<void(SkillEffect*)>());
     }
 }
 

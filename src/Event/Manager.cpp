@@ -78,7 +78,6 @@ extern "C" {
 EventTable* fn_8020F130();
 EventTableEntry* fn_8020F71C(EventTable* table, int id);
 void fn_8010D98C();
-void fn_8059C330(SkillEffectManager* manager, int);
 void fn_8007A154(LightList* list, int index);
 extern const atn::Vector2 lbl_807C7028;  // (0, 0)
 extern LightList* lbl_8087EEF8;
@@ -389,7 +388,7 @@ int Manager::Play(int id, atn::Vector3 position, float rotation, int arg4) {
                 BattleTask::instance_->fn_801011B8();
             }
             if (SkillEffectManager::instance_ != 0) {
-                fn_8059C330(SkillEffectManager::instance_, 0);
+                SkillEffectManager::instance_->fn_8059C330(0);
             }
             atn::EffectManager::instance_->fn_8023A60C(0);
             atn::EffectManager::instance_->fn_8023A60C(3);
