@@ -357,6 +357,9 @@ _BYTE_STEP_LINES = {
 # AreaRestore, ColorMatrixBlend, atn::Light, GodRay, atn::Color, Unk800C16C0, ...).
 _AREA_CALLBACK_LINES = {
     "src/Event/Manager.cpp": re.compile(r"^static void fn_80\w{6}\(MapPartsArea::Area\* area, void\* data\) \{\s*$"),
+    # The type information of the boost::function in this file gives the exact type: void (*)(MapArea *, void *)
+    # (0x80753168).
+    "src/gmk/Fireworks.cpp": re.compile(r"^static void fn_8041CD24\(MapPartsArea::Area\* area, void\* data\) \{\s*$"),
 }
 
 # The effect system under atn::EffectManager. LastWorld_tools.rso has the argument types of its interface:

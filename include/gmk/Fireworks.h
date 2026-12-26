@@ -49,7 +49,8 @@ private:
     int mUnk220;                              // +0x220
     int mUnk224;                              // +0x224, 300
     int mUnk228;                              // +0x228
-    atn::static_vector<Unk230, 6> mUnk22C;    // +0x22C
+    int mUnk22C;                              // +0x22C
+    Unk230 mUnk230[6];                        // +0x230
     atn::static_vector<Unk230, 8> mUnk278;    // +0x278
     Unk800C16C0 mLight;                       // +0x2DC
     unsigned char mUnk32C[4];                 // +0x32C, unknown
