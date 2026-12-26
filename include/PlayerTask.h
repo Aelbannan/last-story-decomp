@@ -24,6 +24,7 @@ public:
     void LinkTail(PlayerTask* task);  // 0x8054A644
     void Unlink(PlayerTask* task);    // 0x8054A660
     PlayerTask* GetNext() { return mNext; }
+    void SetNext(PlayerTask* next) { mNext = next; }
     PlayerTask* GetPrev();            // 0x8054A690, the last player for the first one
 
 private:

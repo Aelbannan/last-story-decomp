@@ -642,6 +642,7 @@ config.libs.append({
         Object(Matching, "FriendManager.cpp"),
         Object(Matching, "NpcTask.cpp"),
         Object(NonMatching, "PickTask.cpp"),
+        Object(Matching, "PlayerManager.cpp"),
         Object(Matching, "PlayerTask.cpp"),
         Object(NonMatching, "PopupTask.cpp"),
         Object(NonMatching, "Protector.cpp"),

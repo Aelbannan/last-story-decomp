@@ -89,7 +89,6 @@ void fn_803C3894(GameScene* scene, char* file, unsigned int size, int kind);
 void fn_800C3094(const char* name);
 void fn_805477CC(atn::Task* parent);  // creates NpcManager::instance_
 void fn_80334B38(atn::Task* parent);  // creates EnemyManager::instance_
-void fn_80549F18(PlayerManager* manager, int type);
 
 // Methods of Event::Sequence.
 Event::Cut* fn_8047B768(const Event::Sequence* sequence, const Event::Cut* cut);  // the cut after it
@@ -907,7 +906,7 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
         if (Inventory::instance_ == 0) {
             Inventory::fn_80442F10();
         }
-        fn_80549F18(PlayerManager::instance_, type);
+        PlayerManager::instance_->fn_80549F18(type);
         fn_8047FF70(0, 1, lbl_807C7030, 0.0f);
     }
     if (flags & 0x1000) {

@@ -15,7 +15,9 @@ public:
     virtual void VFunc05();    // 0x8054A004, slot 5: unpauses every player
 
     static PlayerManager* SetTask(atn::Task* parent);  // 0x80549D90, creates and returns instance_
+    void fn_80549F18(int mapType);  // 0x80549F18
     void SetLeader(PlayerTask* player, int arg1);  // 0x8054A0A0
+    void fn_8054A39C();  // 0x8054A39C
 
     PlayerTask* fn_8000DCF4() { return mHead; }  // 0x8000DCF4, another function than GetHead
 

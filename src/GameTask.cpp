@@ -141,7 +141,6 @@ int fn_80116E7C(Event::Camera* camera);
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* path, int a, int b, int c);
 void fn_80547A24(NpcManager* manager);
 void fn_80547A88(NpcManager* manager);
-void fn_8054A39C(PlayerManager* manager);
 void fn_800D8448(atn::CompositeIntensityTintMulti::Result* result);
 void fn_800D8458(atn::CompositeIntensityTintMulti::Result* result);
 void fn_800EBD00(PlayerTask* player, int mapType, int oldMapType);
@@ -168,7 +167,6 @@ void fn_8047043C(atn::MotionSetRefHolder* holder, const char* path, int a, int b
 NpcManager* fn_805477CC(atn::Task* parent);
 void fn_80547984(NpcManager* manager);
 int fn_80547B58(NpcManager* manager);
-void fn_80549F18(PlayerManager* manager, int mapType);
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
 void fn_80097E80(atn::Model* model, int a);
@@ -728,7 +726,7 @@ bool GameTask::Query() {
                 UpdateDungeonFinished();
             }
             fn_80218268(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
-            fn_80549F18(PlayerManager::instance_, mOption.mMapType);
+            PlayerManager::instance_->fn_80549F18(mOption.mMapType);
             if (fn_8036562C(mOption.mMapType, mOption.mMapId, mOption.mMapSubId, mSceneNo)) {
                 fn_80547984(NpcManager::instance_);
             }
@@ -1099,7 +1097,7 @@ void GameTask::LoopExecute() {
                 PlayerManager::instance_->DeleteAll();
                 fn_80547A24(NpcManager::instance_);
             } else {
-                fn_8054A39C(PlayerManager::instance_);
+                PlayerManager::instance_->fn_8054A39C();
                 if (!fn_8036562C(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId, mSceneNo)) {
                     fn_80547A24(NpcManager::instance_);
                 }
@@ -1189,7 +1187,7 @@ void GameTask::LoopExecute() {
                 }
                 fn_800EBD00(player, mapType, mNextSceneInfo.mUnk18);
             } else {
-                fn_80549F18(PlayerManager::instance_, mNextSceneInfo.mMapType);
+                PlayerManager::instance_->fn_80549F18(mNextSceneInfo.mMapType);
             }
             if (fn_8036562C(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId, mSceneNo)) {
                 fn_80547984(NpcManager::instance_);

@@ -1,0 +1,147 @@
+#include "PlayerManager.h"
+
+#include "GameScene.h"
+#include "GameTask.h"
+#include "MP/Manager2.h"
+#include "MemoryTag.h"
+#include "TeamAIManager.h"
+#include "db/CharaParam.h"
+
+PlayerManager* PlayerManager::instance_;
+
+PlayerManager* PlayerManager::SetTask(atn::Task* parent) {
+    if (parent != 0 && instance_ == 0) {
+        instance_ = new (MEMORY_TAG_3, "", "", 0) PlayerManager(parent);
+    }
+    return instance_;
+}
+
+PlayerManager::PlayerManager(atn::Task* parent)
+    : CharaManager<PlayerTask>(parent), mUnk54(0), mFolder(), mUnk5C(0) {
+    mUnk5C = mFolder.CreateFolder("PlayerManager");
+}
+
+PlayerManager::~PlayerManager() {
+    instance_ = 0;
+}
+
+bool PlayerManager::Query() {
+    return IsChildTaskAllQueried() != 0;
+}
+
+void PlayerManager::fn_80549F18(int mapType) {
+    if (mapType == 3 || mapType == 4) {
+        int charaId = 700000;
+        MP::PlayerInfo* info = lbl_8087F610->fn_804EB874();
+        if (info != 0) {
+            charaId += info->mSetting.mChara;
+        }
+        PlayerTask* player = PlayerTask::SetTask(this, 0, charaId);
+        player->SetTaskPause(1);
+        player->mUnk58 = -1;
+        while (player != mHead) {
+            PlayerTask* head = mHead;
+            RemoveChara(head);
+            head->SetNext(0);
+            AddChara(head);
+        }
+    } else {
+        PlayerTask* player = PlayerTask::SetTask(this, 0, 1);
+        player->SetTaskPause(1);
+        player->mUnk58 = -1;
+    }
+    mUnk54 = mHead;
+}
+
+void PlayerManager::VFunc05() {
+    GameTask::instance_->GetCurrentMap();
+    PlayerTask* player = mHead;
+    while (player != 0) {
+        if (mHead == player) {
+            player->fn_8016DF3C(0);
+        } else {
+            player->fn_8016DF3C(3);
+        }
+        player->fn_8016EB48(0, 0, 0);
+        player->SetTaskPause(0);
+        player->fn_80176ACC();
+        player = player->GetNext();
+    }
+}
+
+void PlayerManager::SetLeader(PlayerTask* player, int arg1) {
+    if (mHead == player) {
+        return;
+    }
+    mHead->fn_8016DF3C(3);
+    player->fn_8016DF3C(0);
+    if (player->IsFreezeTask()) {
+        player->fn_80176ACC();
+    }
+    if (GameTask::instance_ != 0) {
+        GameTask::instance_->fn_80371320(player);
+    }
+    if (arg1 != 0) {
+        int temp = mHead->GetUnk58();
+        mHead->fn_8000DCFC(player->GetUnk58());
+        player->fn_8000DCFC(temp);
+
+        GameScene* scene = GameTask::instance_->GetScene();
+        for (unsigned int i = 0; i < scene->mUnk148.size(); i++) {
+            if (scene->mUnk148[i].mLeader == mHead) {
+                scene->mUnk148[i].mLeader = player;
+            } else if (scene->mUnk148[i].mLeader == player) {
+                scene->mUnk148[i].mLeader = mHead;
+            }
+            for (int j = 0; j < 32; j++) {
+                if (scene->mUnk148[i].mMembers[j] == mHead) {
+                    scene->mUnk148[i].mMembers[j] = player;
+                } else if (scene->mUnk148[i].mMembers[j] == player) {
+                    scene->mUnk148[i].mMembers[j] = mHead;
+                }
+            }
+        }
+
+        int i;
+        TeamAIManager* teamManager = TeamAIManager::instance_;
+        for (i = 0; i < (int)teamManager->GetTeamNum(); i++) {
+            teamManager->GetTeam(i).fn_805AE3C8();
+        }
+    }
+    if (mHead->mCharaId == 1) {
+        mHead->fn_801546F4(0, lbl_807C7030, 0.0f);
+        if (arg1 == 0) {
+            mHead->fn_801765D8();
+        }
+    }
+    if (player->mCharaId == 1) {
+        player->mUnk58 = -1;
+        if (arg1 == 0) {
+            player->fn_80176ACC();
+        }
+    }
+    RemoveChara(player);
+    player->SetNext(mHead);
+    mHead = player;
+    mCount++;
+}
+
+PlayerTask* PlayerManager::fn_8054A340(int no) {
+    int charaId = db::GetCharaIdFromPlayerType(no);
+    PlayerTask* task = mHead;
+    while (task != 0) {
+        if (charaId == task->mCharaId) {
+            return task;
+        }
+        task = task->GetNext();
+    }
+    return 0;
+}
+
+void PlayerManager::fn_8054A39C() {
+    PlayerTask* task = mHead->GetNext();
+    while (task != 0) {
+        task->DeleteTask();
+        task = task->GetNext();
+    }
+}

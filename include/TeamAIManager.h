@@ -43,6 +43,7 @@ public:
 
     // Inlined in 0x803B9804, the names are descriptive.
     unsigned int GetTeamNum() const { return mTeams.size(); }
+    Team& GetTeam(unsigned int index) { return mTeams[index]; }
     const Team& GetTeam(unsigned int index) const { return mTeams[index]; }
 
 private:
