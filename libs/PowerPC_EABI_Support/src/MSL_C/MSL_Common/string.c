@@ -1,7 +1,6 @@
 #include <types.h>
 
-extern u8 lbl_80808080[];
-#define K1 ((u32)lbl_80808080)
+#define K1 0x80808080
 #define K2 0xFEFEFEFF
 
 //thanks metrowerks very cool
