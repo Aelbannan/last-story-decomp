@@ -84,6 +84,7 @@ DArray ArrayNew(int elemSize, int numElemsToAllocate,
   if (array->capacity != 0) {
     array->list = gsimalloc((size_t)array->capacity * array->elemsize);
     GS_ASSERT(array->list);
+    memset(array->list, 0, (size_t)array->capacity * array->elemsize);
   } else
     array->list = NULL;
 
@@ -101,7 +102,8 @@ void ArrayFree(DArray array) {
   // overloads them
   GS_ASSERT(array->list)
   GS_ASSERT(array)
-  gsifree(array->list);
+  if (array->list != NULL)
+    gsifree(array->list);
   gsifree(array);
 }
 

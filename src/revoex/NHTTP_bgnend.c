@@ -3,7 +3,7 @@
 // Start and end of the NHTTP library. The file name stands in its assertion.
 
 int NCDGetCurrentIpConfig(NCDIpConfig* config);
-int fn_806A39B8(int socket);
+int SOClose(int socket);
 
 // 0x8069A0D0
 void fn_8069A0D0(NHTTPBgnEndInfo* info) {
@@ -121,7 +121,7 @@ void fn_8069A348(NHTTPContext* context, NHTTPCallback callback) {
         printf("*warning: %d connections rests! Please free connections.\n", count);
     }
     if (info->socket >= 0) {
-        fn_806A39B8(info->socket);
+        SOClose(info->socket);
         info->socket = -1;
     }
 }

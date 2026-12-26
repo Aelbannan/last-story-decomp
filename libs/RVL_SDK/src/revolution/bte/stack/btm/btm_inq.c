@@ -292,10 +292,10 @@ extern tBTM_INQ_INFO *BTM_InqDbNext(tBTM_INQ_INFO *p_cur);
 const UINT8 general_inq_lap[4] = { 0x9E, 0x8B, 0x33, 0x00 };
 const UINT8 limited_inq_lap[4] = { 0x9E, 0x8B, 0x00, 0x00 };
 
-static __inline tINQ_DB_ENT *btm_inq_db_find (tBTM_INQ_CB *p_inq, BD_ADDR p_bda)
+static __inline tINQ_DB_ENT *btm_inq_db_find (BD_ADDR p_bda)
 {
     UINT16      yy;
-    tINQ_DB_ENT *p_ent = p_inq->inq_db;
+    tINQ_DB_ENT *p_ent = btm_cb.inq_db;
 
     for (yy = 0; yy < BTM_INQ_DB_SIZE; yy++, p_ent++)
     {
@@ -532,7 +532,7 @@ void btm_process_inq_results (UINT8 *p, BOOLEAN use_rssi)
             continue;
 
         /* Find the entry for this device in the inquiry database */
-        p_i = btm_inq_db_find (p_inq, bda);
+        p_i = btm_inq_db_find (bda);
 
         if (p_i == NULL)
         {
@@ -1063,7 +1063,7 @@ tBTM_STATUS BTM_ReadRemoteDeviceName (BD_ADDR remote_bda, tBTM_CMPL_CB *p_cb)
                   remote_bda[3], remote_bda[4], remote_bda[5]);
 
     /* Use the remote device's clock offset if it is in the local inquiry database */
-    p_ent = btm_inq_db_find (&btm_cb, remote_bda);
+    p_ent = btm_inq_db_find (remote_bda);
     if (p_ent)
         p_cur = &p_ent->inq_info;
 

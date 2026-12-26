@@ -35,20 +35,20 @@ int fgetc(FILE* file) {
     file->state.io_state = __reading;
     readCode = __load_buffer(file, 0, 0);
 
-    if(readCode == 0) {
-        if(file->buffer_len != 0) {
-            file->buffer_len--;
-            return *file->buffer_ptr++;
+    if(readCode != 0 || file->buffer_len == 0) {
+        if(readCode == 1) {
+            file->state.error = 1;
+            file->buffer_len = 0;
+        } else {
+            file->state.io_state = __neutral;
+            file->state.eof = 1;
+            file->buffer_len = 0;
         }
-    } else if(readCode == 1) {
-        file->state.error = 1;
-        file->buffer_len = 0;
         return -1;
     }
-    file->state.io_state = __neutral;
-    file->state.eof = 1;
-    file->buffer_len = 0;
-    return -1;
+
+    file->buffer_len--;
+    return *file->buffer_ptr++;
 }
 
 int __ungetc(int c, FILE* file);

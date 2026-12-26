@@ -72,7 +72,7 @@ if a packet should be forwarded to the QR2 SDK for processing.
 /* The app can resolve the master server hostname for this
 game itself and store the IP here before calling qr2_init.
 For more information, contact devsupport@gamespy.com. */
-extern char qr2_hostname[64 + 8];
+extern char qr2_hostname[64];
 
 /***********
 qr2_t
@@ -393,7 +393,7 @@ struct qr2_implementation_s {
   qr2_clientmessagecallback_t cm_callback; // 0xa4
   qr2_publicaddresscallback_t pa_callback; // 0xa8
   qr2_clientconnectedcallback_t cc_callback;
-  qr2_denyqr2responsetoipcallback_t der_toip_callback;
+  void (*unk_0xb0_callback)(void* userdata); // called for packet type 10
   gsi_time lastheartbeat;
   gsi_time lastka;                         // 0xb0
   int userstatechangerequested;            // 0xb4

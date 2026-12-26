@@ -305,15 +305,17 @@ u32 DVDConvertEntrynumToPath(s32 entrynum, char* path, u32 maxlen) {
         return 0;
     }
 
-    cur = &FstStart[entrynum];
-    name = FstStringStart + cur->name;
-    if ((cur->packed_type_name & 0xFF000000) != 0) {
+    cur = FstStart;
+    cur += entrynum;
+    name = FstStringStart;
+    name += DVDNodeGetName(*cur);
+    if (DVDNodeIsFolder(*cur) != 0) {
         parent = cur->folder.parent;
     } else {
         s32 i;
 
         for (i = entrynum; i != 0; i--) {
-            if ((cur->packed_type_name & 0xFF000000) != 0 &&
+            if (DVDNodeIsFolder(*cur) != 0 &&
                 (u32)cur->folder.sibling_next > (u32)entrynum) {
                 break;
             }

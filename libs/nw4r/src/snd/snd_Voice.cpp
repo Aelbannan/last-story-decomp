@@ -574,6 +574,19 @@ void Voice::SetRemoteOutVolume(int remote, f32 volume) {
     mSyncFlag |= SYNC_AX_MIX;
 }
 
+void Voice::SetVoiceOutParam(int voice, const VoiceOutParam& rParam) {
+    VoiceOutParam& rDst = mVoiceOutParam[voice];
+
+    rDst.volume = rParam.volume;
+    rDst.pitch = rParam.pitch;
+    rDst.pan = rParam.pan;
+    rDst.surroundPan = rParam.surroundPan;
+    rDst.fxSend = rParam.fxSend;
+    rDst.lpfFreq = rParam.lpfFreq;
+
+    mSyncFlag |= SYNC_AX_SRC | SYNC_AX_VE | SYNC_AX_MIX | SYNC_AX_LPF;
+}
+
 void Voice::SetPriority(int priority) {
 
     mPriority = priority;
@@ -1218,19 +1231,6 @@ void Voice::InvalidateWaveData(const void* pStart, const void* pEnd) {
                                         mCallbackArg);
         }
     }
-}
-
-void Voice::SetVoiceOutParam(int voice, const VoiceOutParam& rParam) {
-    VoiceOutParam& rDst = mVoiceOutParam[voice];
-
-    rDst.volume = rParam.volume;
-    rDst.pitch = rParam.pitch;
-    rDst.pan = rParam.pan;
-    rDst.surroundPan = rParam.surroundPan;
-    rDst.fxSend = rParam.fxSend;
-    rDst.lpfFreq = rParam.lpfFreq;
-
-    mSyncFlag |= SYNC_AX_SRC | SYNC_AX_VE | SYNC_AX_MIX | SYNC_AX_LPF;
 }
 
 void Voice::InvalidateData(const void* /* pStart */, const void* /* pEnd */) {}

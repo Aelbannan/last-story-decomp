@@ -2,11 +2,6 @@
 #include <revolution/DB.h>
 #include <revolution/OS.h>
 
-// String pools are emitted in source order, so this array forces the L2
-// invalidate message to the first .data slot (matches retail object order).
-static char s_L2InvalidateMsg[0x30] =
-    ">>> L2 INVALIDATE : SHOULD NEVER HAPPEN\n";
-
 asm void DCEnable(void) {
     // clang-format off
     nofralloc
@@ -333,7 +328,29 @@ asm void LCStoreBlocks(register void* dst, register const void* src,
     // clang-format on
 }
 
-// unused in Xenoblade retail: LCAlloc, LCAllocNoInvalidate, LCLoadData
+// unused in Xenoblade retail: LCAlloc, LCAllocNoInvalidate
+
+u32 LCLoadData(void* dst, const void* src, u32 len) {
+    u32 blocks = (len + 31) / 32;
+    u32 ret = (blocks + 127) / 128;
+    const u8* src8 = src;
+    u8* dst8 = dst;
+
+    while (blocks > 0) {
+        if (blocks < 128) {
+            LCLoadBlocks(dst8, src8, blocks);
+            blocks = 0;
+        } else {
+            LCLoadBlocks(dst8, src8, 0);
+            blocks -= 128;
+
+            dst8 += 0x1000;
+            src8 += 0x1000;
+        }
+    }
+
+    return ret;
+}
 
 u32 LCStoreData(void* dst, const void* src, u32 len) {
     u32 blocks = (len + 31) / 32;
@@ -419,13 +436,14 @@ static void L2GlobalInvalidate(void) {
     PPCMtl2cr(l2cr | L2CR_L2I);
 
     while (PPCMfl2cr() & L2CR_L2IP) {
+        ;
     }
 
     l2cr = PPCMfl2cr();
     PPCMtl2cr(l2cr & ~L2CR_L2I);
 
     while (PPCMfl2cr() & L2CR_L2IP) {
-        DBPrintf(s_L2InvalidateMsg);
+        ;
     }
 }
 
@@ -462,31 +480,20 @@ void DMAErrorHandler(u8 error, OSContext* ctx, u32 dsisr, u32 dar, ...) {
     PPCMthid2(hid2);
 }
 
-// Defined after __OSCacheInit so it is emitted as the last .data object,
-// reproducing the retail tail: "Locked cache" string (0x2e) + 2 pad bytes +
-// 4-byte linker gap (gap_07_8054E38C_data) = 0x34.
-extern char s_LockedCacheMsg[0x34];
-
 void __OSCacheInit(void) {
     if (!(PPCMfhid0() & HID0_ICE)) {
         ICEnable();
-        DBPrintf("L1 i-caches initialized\n");
     }
 
     if (!(PPCMfhid0() & HID0_DCE)) {
         DCEnable();
-        DBPrintf("L1 d-caches initialized\n");
     }
 
     if (!(PPCMfl2cr() & L2CR_L2E)) {
         L2Init();
         L2Enable();
-        DBPrintf("L2 cache initialized\n");
     }
 
     OSSetErrorHandler(OS_ERR_MACHINE_CHECK, DMAErrorHandler);
-    // Trailing NULs reproduce the retail .data tail: the string (0x2e) plus 2
-    // pad bytes and the 4-byte linker gap (gap_07_8054E38C_data) = 0x34.
-    DBPrintf("Locked cache machine check handler installed\n");
 }
 

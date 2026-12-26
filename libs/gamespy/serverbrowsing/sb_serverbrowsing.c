@@ -150,6 +150,9 @@ SBError ServerBrowserBeginUpdate2(ServerBrowser sb, SBBool async,
   int keylen;
   SBError err;
 
+  if (numBasicFields > MAX_QUERY_KEYS)
+    return sbe_paramerror;
+
   sb->disconnectFlag = disconnectOnComplete;
   // clear this out in case it was already set
   sb->engine.numserverkeys = 0;
@@ -358,6 +361,7 @@ void ServerBrowserRemoveServer(ServerBrowser sb, SBServer server) {
 }
 
 SBError ServerBrowserThink(ServerBrowser sb) {
+  NNThink();
   SBQueryEngineThink(&sb->engine);
   return SBListThink(&sb->list);
 }

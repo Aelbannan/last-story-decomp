@@ -157,8 +157,3 @@ const ut::detail::RuntimeTypeInfo* Picture::GetRuntimeTypeInfo() const {
 
 } // namespace lyt
 } // namespace nw4hbm
-
-/* retail .rodata = 8 zero bytes (0.0f const + 4 pad); retail .bss = typeInfo
-   only (0x4 - sdata_threshold 0 keeps the 4-byte global in .bss). External
-   linkage so -ipa file keeps them. */
-extern const float lyt_picture_rodata_pad = 0.0f;

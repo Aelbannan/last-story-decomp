@@ -122,7 +122,7 @@ VARS
 ********/
 struct qr2_implementation_s static_qr2_rec = {INVALID_SOCKET};
 static qr2_t current_rec = &static_qr2_rec;
-char qr2_hostname[64 + 8];
+char qr2_hostname[64];
 
 static int num_local_ips = 0;
 static struct in_addr local_ip_list[MAX_LOCAL_IP];
@@ -172,8 +172,8 @@ qr2_error_t qr2_init_socketA(/*[out]*/ qr2_t* qrec, SOCKET s, int boundport,
     cr = *qrec;
   }
   srand((unsigned int)current_time());
-  strcpy(cr->gamename, gamename);
-  strcpy(cr->secret_key, secret_key);
+  fn_806D9590(cr->gamename, gamename, sizeof(cr->gamename));
+  fn_806D9590(cr->secret_key, secret_key, sizeof(cr->secret_key));
   cr->qport = boundport;
   cr->lastheartbeat = 0;
   cr->lastka = 0;
@@ -195,6 +195,8 @@ qr2_error_t qr2_init_socketA(/*[out]*/ qr2_t* qrec, SOCKET s, int boundport,
   cr->publicip = 0;
   cr->publicport = 0;
   cr->pa_callback = NULL;
+  cr->unk_0xb0_callback = NULL;
+  cr->cc_callback = NULL;
   cr->userstatechangerequested = 0;
   cr->backendoptions = 0;
 
@@ -431,23 +433,6 @@ void qr2_think(qr2_t qrec) {
   qr2_check_queries(qrec);
   qr2_expire_ip_verify(qrec);
   NNThink();
-}
-
-// Linker will remove this function through dead-stripping.
-// We use this to force some strings to be defined.
-void qr2_define_some_strings();
-void qr2_define_some_strings() {
-  char* x;
-  void (*foo)(void);
-  x = "Received %d bytes on query socket\r\n"; // 0x8027d0a4
-  foo = (void (*)(void))x;
-  foo();
-  x = "CanReceiveOnSocket() returned true, but recvfrom return 0!\r\n"; // 0x8027d0c8
-  foo = (void (*)(void))x;
-  foo();
-  x = "CanReceiveOnSocket() returned true, but recvfrom failed!\r\n"; // 0x8027d108
-  foo = (void (*)(void))x;
-  foo();
 }
 
 char qr2_check_queries_indata[INBUF_LEN];
@@ -751,7 +736,7 @@ static void compute_challenge_response(qr2_t qrec, qr2_buffer_t buf,
   if (challenge[challengelen - 1] != 0)
     return; // invalid - must be NTS
 
-  strcpy(encrypted_val, challenge);
+  fn_806D9590(encrypted_val, challenge, sizeof(encrypted_val));
   gs_encrypt((uchar*)qrec->secret_key, (int)strlen(qrec->secret_key),
              (uchar*)encrypted_val, challengelen - 1);
   gs_encode((uchar*)encrypted_val, challengelen - 1,
@@ -787,6 +772,19 @@ static void handle_public_address(qr2_t qrec, char* buffer) {
     qrec->publicip = ip;
     qrec->publicport = port;
     qrec->pa_callback(ip, port, qrec->udata);
+  }
+}
+
+void qr2_natneg_progress(NegotiateState state, void* userdata) {
+  (void)state;
+  (void)userdata;
+}
+
+void qr2_natneg_completed(NegotiateResult result, SOCKET gamesocket,
+                          struct sockaddr_in* remoteaddr, void* userdata) {
+  qr2_t qrec = (qr2_t)userdata;
+  if (qrec->cc_callback && result == nr_success) {
+    qrec->cc_callback(gamesocket, remoteaddr, qrec->udata);
   }
 }
 
@@ -1188,8 +1186,16 @@ static void qr_process_client_message(qr2_t qrec, char* buf, int len) {
   if (isnatneg) {
     int cookie;
     memcpy(&cookie, buf + NATNEG_MAGIC_LEN, 4);
-    if (qrec->nn_callback) {
-      qrec->nn_callback((int)ntohl((unsigned int)cookie), qrec->udata);
+    cookie = (int)ntohl((unsigned int)cookie);
+    if (qrec->cc_callback) {
+      if (__GSIACResult != GSIACAvailable) {
+        __GSIACResult = GSIACAvailable;
+        fn_806D9590(__GSIACGamename, qrec->gamename, sizeof(__GSIACGamename));
+      }
+      NNBeginNegotiationWithSocket(qrec->hbsock, cookie, 1, qr2_natneg_progress,
+                                   qr2_natneg_completed, qrec);
+    } else if (qrec->nn_callback) {
+      qrec->nn_callback(cookie, qrec->udata);
     }
   } else if (qrec->cm_callback) {
     qrec->cm_callback(buf, len, qrec->udata);
@@ -1284,19 +1290,6 @@ static void qr2_expire_ip_verify(qr2_t qrec) {
   }
 }
 
-void qr2_natneg_progress(NegotiateState state, void* userdata) {
-  (void)state;
-  (void)userdata;
-}
-
-void qr2_natneg_completed(NegotiateResult result, SOCKET gamesocket,
-                          struct sockaddr_in* remoteaddr, void* userdata) {
-  qr2_t qrec = (qr2_t)userdata;
-  if (qrec->cc_callback && result == nr_success) {
-    qrec->cc_callback(gamesocket, remoteaddr, qrec->udata);
-  }
-}
-
 /* parse_query: parse an incoming query and reply to each query */
 void qr2_parse_queryA(qr2_t qrec, char* query, int len,
                       struct sockaddr* sender) {
@@ -1325,6 +1318,12 @@ void qr2_parse_queryA(qr2_t qrec, char* query, int len,
           GSIDebugCat_QR2, GSIDebugType_Network, GSIDebugLevel_WarmError,
           "Received cdkey query but not using qr2-cdkey integration!\r\n");
     }
+    return;
+  }
+
+  if (len >= NATNEG_MAGIC_LEN &&
+      memcmp(query, NNMagicData, NATNEG_MAGIC_LEN) == 0) {
+    NNProcessData(query, len, (struct sockaddr_in*)sender);
     return;
   }
 
@@ -1469,6 +1468,10 @@ void qr2_parse_queryA(qr2_t qrec, char* query, int len,
                   "Processing keepalive packet\r\n");
     return; // if we get a keep alive, ignore it and return (just used to tell
             // us the server knows about us)
+  case 0x0A:
+    if (qrec->unk_0xb0_callback)
+      qrec->unk_0xb0_callback(qrec->udata);
+    return;
   default:
     return; // not valid type
   }

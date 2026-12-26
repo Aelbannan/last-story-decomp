@@ -1355,5 +1355,3 @@ void StrmPlayer::StrmDataLoadTask::OnCancel() {
 } // namespace detail
 } // namespace snd
 } // namespace nw4r
-
-unsigned char absorb_pad_snd_StrmPlayer_sbss_4[4];

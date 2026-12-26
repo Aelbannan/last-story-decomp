@@ -459,7 +459,7 @@ int fn_806B40C0(int profileId) {
 
     for (retry = 0; retry <= QR2_RETRY_MAX; retry++) {
         port = gt2GetLocalPort(*gControl->mGt2Socket);
-        error = qr2_init_socketA(&gControl->mQr2, fn_806EAD00(*gControl->mGt2Socket), port, gControl->mGameName,
+        error = qr2_init_socketA(&gControl->mQr2, gt2GetSocketSOCKET(*gControl->mGt2Socket), port, gControl->mGameName,
                             gControl->mSecretKey, 1, 1, fn_806C8DB0, fn_806C9670, fn_806C9680, fn_806C9690,
                             fn_806C9790, fn_806C97A0, NULL);
         if (error == e_qrnoerror) {
@@ -1152,7 +1152,7 @@ GT2Bool fn_806B8430(GT2Socket socket, unsigned int ip, unsigned short port, GT2B
         }
     } else if (memcmp(message, NNMagicData, NATNEG_MAGIC_LEN) == 0) {
         fn_806A76B0(DWC_MATCH_NN, "GT2 Unrecognized : Received NN data.\n");
-        fn_806FD420((char*)message, size, &address);
+        NNProcessData((char*)message, size, &address);
     } else if (message[0] == 0xFE && message[1] == 0xFE) {
         fn_806A76B0(DWC_MATCH_GT2, "GT2 Unrecognized : Not Connected gt2 data.\n");
         return GT2False;
@@ -1237,7 +1237,7 @@ void fn_806B85B0(GT2Socket socket, GT2Connection connection, unsigned int ip, un
     info->mAid = gControl->mNewNode.mAid;
     info->mProfileId = gControl->mNewNode.mProfileId;
     fn_806CE700(gControl->mNewNode.mAid);
-    fn_806EAD20(connection, info);
+    gt2SetConnectionData(connection, info);
     fn_806C1AC0(2);
 }
 
@@ -1340,7 +1340,7 @@ void fn_806B8D60(GT2Connection connection, GT2Result result, GT2Byte* message, i
         info->mProfileId = gControl->mMeshNode.mProfileId;
     }
     fn_806CE700(info->mAid);
-    fn_806EAD20(connection, info);
+    gt2SetConnectionData(connection, info);
 
     if (gControl->mState == DWC_MATCH_STATE_SV_OWN_GT2 || gControl->mMeshState == DWC_MATCH_STATE_SV_OWN_GT2) {
         fn_806C1AC0(0);
@@ -1879,7 +1879,7 @@ static NegotiateError DWCi_StartNN(DWCNNInfo* info) {
         }
         fn_806A76B0(DWC_MATCH_NN, "Send NN cookie = %x.\n", info->mCookie);
     }
-    error = fn_806FC5D0(fn_806EAD00(*gControl->mGt2Socket), info->mCookie, info->mIsChild, fn_806CA020, fn_806CA040,
+    error = NNBeginNegotiationWithSocket(gt2GetSocketSOCKET(*gControl->mGt2Socket), info->mCookie, info->mIsChild, fn_806CA020, fn_806CA040,
                         info);
     if (error == ne_dnserror) {
         fn_806A76B0(DWC_DEBUG, " dns error occurs when NatNegotiation begin... retry\n");
@@ -1948,7 +1948,7 @@ NegotiateError fn_806BC4C0(BOOL isChild, int cookie, DWCNodeInfo* node) {
     if (needNN) {
         error = DWCi_StartNN(&gControl->mNNInfo);
     } else {
-        fn_806CA040(nr_success, fn_806EAD00(*gControl->mGt2Socket), NULL, &gControl->mNNInfo);
+        fn_806CA040(nr_success, gt2GetSocketSOCKET(*gControl->mGt2Socket), NULL, &gControl->mNNInfo);
         gControl->mConnectTime = 0;
     }
     return error;
@@ -2383,7 +2383,7 @@ BOOL fn_806BCD40(u8 command, int profileId, u32 ip, u16 port, const u32* data, i
             address.sin_addr.s_addr = serverIp;
             address.sin_port = htons(serverPort);
             gControl->mNNInfo.mIsChild = TRUE;
-            fn_806CA040(nr_success, fn_806EAD00(*gControl->mGt2Socket), &address, &gControl->mNNInfo);
+            fn_806CA040(nr_success, gt2GetSocketSOCKET(*gControl->mGt2Socket), &address, &gControl->mNNInfo);
             gControl->mConnectTime = 0;
             break;
         }

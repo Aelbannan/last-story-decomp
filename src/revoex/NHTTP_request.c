@@ -5,14 +5,14 @@
 
 // Socket library, no names are known.
 int fn_806A37F4(int domain, int type, int protocol);
-int fn_806A39B8(int socket);
-int fn_806A3B44(int socket, const NHTTPSocketAddress* address);
-int fn_806A3D50(int socket, char* buffer, int size, int flags);
-int fn_806A3D9C(int socket, const char* data, int size, int flags);
-int fn_806A3EF0(int socket, int how);
+int SOClose(int socket);
+int SOConnect(int socket, const NHTTPSocketAddress* address);
+int SORecv(int socket, char* buffer, int size, int flags);
+int SOSend(int socket, const char* data, int size, int flags);
+int SOShutdown(int socket, int how);
 int fn_806A4914(const char* host, const char* service, const NHTTPAddressInfo* hints, NHTTPAddressInfo** result);
 void fn_806A4BF8(NHTTPAddressInfo* info);
-int fn_806A4C5C(int socket, int level, int option, const int* value, int size);
+int SOSetSockOpt(int socket, int level, int option, const int* value, int size);
 u16 SOHtoNs(u16 value);
 
 int SSLNew(u32 verifyOption, const char* host);
@@ -625,7 +625,7 @@ int fn_8069BEB4(int socket) {
 
     if (socket == -1) {
         result = -1;
-    } else if (fn_806A3D50(socket, &c, 1, 4) != -6) {
+    } else if (SORecv(socket, &c, 1, 4) != -6) {
         result = -1;
     }
     return result;
@@ -641,13 +641,13 @@ int fn_8069BF0C(NHTTPRequest* request) {
         receiveSize = request->receiveBufferSize;
     }
     if (socket >= 0 && receiveSize != 0) {
-        fn_806A4C5C(socket, 0xFFFF, 0x1002, &receiveSize, sizeof(receiveSize));
+        SOSetSockOpt(socket, 0xFFFF, 0x1002, &receiveSize, sizeof(receiveSize));
     }
     if (request != NULL) {
         sendSize = request->sendBufferSize;
     }
     if (socket >= 0 && sendSize != 0) {
-        fn_806A4C5C(socket, 0xFFFF, 0x1001, &sendSize, sizeof(sendSize));
+        SOSetSockOpt(socket, 0xFFFF, 0x1001, &sendSize, sizeof(sendSize));
     }
     return socket;
 }
@@ -660,7 +660,7 @@ int fn_8069BFE0(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket) {
         request->ssl = -1;
     }
     fn_8069AA0C(mutexInfo);
-    return fn_806A39B8(socket);
+    return SOClose(socket);
 }
 
 // 0x8069C04C
@@ -672,7 +672,7 @@ int fn_8069C04C(NHTTPBgnEndInfo* info, NHTTPMutexInfo* mutexInfo, NHTTPRequest* 
     socketAddress.family = 2;
     socketAddress.port = SOHtoNs(port);
     socketAddress.address = address;
-    if (fn_806A3B44(socket, &socketAddress) < 0) {
+    if (SOConnect(socket, &socketAddress) < 0) {
         int result = -1001;
 
         if (request->isCanceled) {
@@ -746,7 +746,7 @@ int fn_8069C2BC(NHTTPConnection* connection, int socket, char* dst, int size, in
 
     if (size > 0) {
         if (connection->receivedSize == 0) {
-            int received = fn_806A3D50(socket, buffer, sizeof(connection->receiveBuffer), flags);
+            int received = SORecv(socket, buffer, sizeof(connection->receiveBuffer), flags);
 
             if (received > 0) {
                 connection->receivedSize = received;
@@ -817,7 +817,7 @@ int fn_8069C4A4(int socket, const char* data, u32 size, int flags) {
             length = size;
         }
         fn_8069C7B0(block, data, length);
-        result = fn_806A3D9C(socket, block, length, flags);
+        result = SOSend(socket, block, length, flags);
         if (result > 0) {
             sent = result;
             if (result < length) {
@@ -832,7 +832,7 @@ int fn_8069C4A4(int socket, const char* data, u32 size, int flags) {
     if ((int)size > 0) {
         length = size & ~31;
         if (length != 0) {
-            result = fn_806A3D9C(socket, data, length, flags);
+            result = SOSend(socket, data, length, flags);
             if (result > 0) {
                 sent += result;
                 if (result < length) {
@@ -852,7 +852,7 @@ int fn_8069C4A4(int socket, const char* data, u32 size, int flags) {
         if (length != 0) {
             fn_8069C7BC(block, sizeof(block));
             fn_8069C7B0(block, data, length);
-            result = fn_806A3D9C(socket, block, length, flags);
+            result = SOSend(socket, block, length, flags);
             if (result > 0) {
                 sent += result;
             } else if (sent > 0) {
@@ -894,7 +894,7 @@ int fn_8069C63C(NHTTPRequest* request, int socket, const char* data, int size, i
 void fn_8069C6E8(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket) {
     fn_8069AA08(mutexInfo);
     if (socket >= 0) {
-        fn_806A3EF0(socket, 2);
+        SOShutdown(socket, 2);
     }
     fn_8069AA0C(mutexInfo);
 }

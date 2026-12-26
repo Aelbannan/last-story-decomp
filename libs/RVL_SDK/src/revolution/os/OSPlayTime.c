@@ -16,106 +16,71 @@
 #include <revolution/OS/OSAlarm.h>
 #include <revolution/OS/OSError.h>
 
-// Retail defines these in OSPlayTime.o (.sbss/.bss); keep global bindings.
-/* Retail .sbss runs __OSExpireAIFade..__OSExpireTime ascending; this compiler
- * emits file-scope objects in reverse declaration order. */
-u64 __OSExpireTime;
-void (*__OSExpireCallback)(void);
-u32 __OSExpireSetExpiredFlag;
-void *volatile __OSExpireAIFade;
-OSAlarm __OSExpireAlarm;
-u8 pad_805D5530[0x10]; /* retail .bss tail after __OSExpireAlarm (0x40 total) */
-
-// Retail .data string pool (named per config/us/symbols.txt so the string
-// relocs carry the retail labels; local scope matches retail)
-static char lbl_8055EEB8[0x11] = "/shared2/expired";
-static char lbl_8055EECC[0xD] = "OSPlayTime.c";
-static char lbl_8055EEDC[0x1B] = "PlayTime: %d seconds left\n";
-
-// Float/double constants in .sdata2 (loaded via extern to match retail relocs)
-extern const f32 float_8066C1D8;
-extern const f64 double_8066C1E0;
-
 // Internal struct for the AI DMA fade double-buffer
 typedef struct FadeAIData {
     u8 buf[0x480];             // 0x000: double-buffered audio data
     u32 bufIndex;              // 0x480: active buffer index (0 or 1)
-    u32 ptr;                   // 0x484: current position in audio stream
+    s16* ptr;                   // 0x484: current position in audio stream
     u32 state;                 // 0x488: fade state counter
     s16 fadeL;                 // 0x48C: left channel fade volume
     s16 fadeR;                 // 0x48E: right channel fade volume
     void (*callback)(void);    // 0x490: AI DMA callback
 } FadeAIData;
 
+// Retail defines these in OSPlayTime.o (.sbss/.bss); keep global bindings.
+/* Retail .sbss runs __OSExpireAIFade..__OSExpireTime ascending; this compiler
+ * emits file-scope objects in reverse declaration order. */
+u64 __OSExpireTime;
+void (*__OSExpireCallback)(void);
+u32 __OSExpireSetExpiredFlag;
+FadeAIData* __OSExpireAIFade;
+OSAlarm __OSExpireAlarm;
+
 BOOL OSPlayTimeIsLimited(void) {
     return __OSExpireTime != 0;
 }
 
 void __OSPlayTimeFadeLastAIDCallback(void) {
-    FadeAIData* fade;
-    u16* buf;
+    s16* buf;
     s16* dst;
     u32 len;
-    s32 rem;
+    u32 rem;
 
-    fade = (FadeAIData*)__OSExpireAIFade;
-    if (fade->callback != NULL) {
-        fade->callback();
+    if (__OSExpireAIFade->callback != NULL) {
+        __OSExpireAIFade->callback();
     }
 
-    fade = (FadeAIData*)__OSExpireAIFade;
-    if (fade->state == 0) {
-        ((FadeAIData*)__OSExpireAIFade)->ptr = AIGetDMAStartAddr() + 0x80000000;
+    if (__OSExpireAIFade->state == 0) {
+        __OSExpireAIFade->ptr = (s16*)(AIGetDMAStartAddr() + 0x80000000);
     }
 
-    fade = (FadeAIData*)__OSExpireAIFade;
-    if (fade->state == 1) {
-        DCInvalidateRange((void*)fade->ptr, 4);
-        fade = (FadeAIData*)__OSExpireAIFade;
-        {
-            s16* p = (s16*)fade->ptr;
-            fade->fadeL = p[0];
-            fade->ptr = (u32)(p + 1);
-        }
-        fade = (FadeAIData*)__OSExpireAIFade;
-        fade->fadeR = *(s16*)fade->ptr;
+    if (__OSExpireAIFade->state == 1) {
+        DCInvalidateRange(__OSExpireAIFade->ptr, 4);
+        __OSExpireAIFade->fadeL = *__OSExpireAIFade->ptr++;
+        __OSExpireAIFade->fadeR = *__OSExpireAIFade->ptr;
     }
 
-    fade = (FadeAIData*)__OSExpireAIFade;
-    if (fade->state >= 1) {
-        buf = (u16*)&fade->buf[fade->bufIndex * 0x240];
-        dst = (s16*)buf;
+    if (__OSExpireAIFade->state >= 1) {
+        buf = (s16*)&__OSExpireAIFade->buf[__OSExpireAIFade->bufIndex * 0x240];
+        dst = buf;
         len = AIGetDMALength();
-        rem = (s32)len;
 
-        while (rem != 0) {
-            rem -= 4;
-            fade = (FadeAIData*)__OSExpireAIFade;
-            dst[0] = fade->fadeL;
-            fade = (FadeAIData*)__OSExpireAIFade;
-            dst[1] = fade->fadeR;
-            dst += 2;
-            fade = (FadeAIData*)__OSExpireAIFade;
-            {
-                f32 mul = 0.995f;
-                f32 x = (f32)fade->fadeL;
-                fade->fadeL = (s16)(x * mul);
-            }
-            fade = (FadeAIData*)__OSExpireAIFade;
-            {
-                f32 mul = 0.995f;
-                f32 x = (f32)fade->fadeR;
-                fade->fadeR = (s16)(x * mul);
-            }
+        for (rem = len; rem != 0; rem -= 4) {
+            f32 scale = 0.995f;
+
+            *dst++ = __OSExpireAIFade->fadeL;
+            *dst++ = __OSExpireAIFade->fadeR;
+            __OSExpireAIFade->fadeL *= scale;
+            __OSExpireAIFade->fadeR *= scale;
         }
 
         DCFlushRange(buf, len);
         AIInitDMA(buf, len);
-        ((FadeAIData*)__OSExpireAIFade)->bufIndex += 1;
-        ((FadeAIData*)__OSExpireAIFade)->bufIndex &= 1;
+        __OSExpireAIFade->bufIndex += 1;
+        __OSExpireAIFade->bufIndex &= 1;
     }
 
-    ((FadeAIData*)__OSExpireAIFade)->state++;
+    __OSExpireAIFade->state++;
 }
 
 s32 __OSWriteExpiredFlag(void) {
@@ -125,9 +90,9 @@ s32 __OSWriteExpiredFlag(void) {
     BOOL opened = FALSE;
     u8 titleId[0x20] __attribute__((aligned(32)));
 
-    result = NANDPrivateCreate(lbl_8055EEB8, 0x3F, attr);
+    result = NANDPrivateCreate("/shared2/expired", 0x3F, attr);
     if (result == 0 || result == -6) {
-        result = NANDPrivateOpen(lbl_8055EEB8, &info, NAND_ACCESS_WRITE);
+        result = NANDPrivateOpen("/shared2/expired", &info, NAND_ACCESS_WRITE);
         if (result == 0) {
             opened = TRUE;
 
@@ -173,7 +138,7 @@ static u32 __OSPlayTimeRebootThread(void* arg) {
     memset(fadeBuf, 0, sizeof(FadeAIData));
 
     // Store the previous AI DMA callback, register the fade callback
-    ((FadeAIData *)__OSExpireAIFade)->callback =
+    __OSExpireAIFade->callback =
         AIRegisterDMACallback(__OSPlayTimeFadeLastAIDCallback);
 
     // Gradual dimming over 20 retrace cycles
@@ -208,6 +173,7 @@ static u32 __OSPlayTimeRebootThread(void* arg) {
 
 void __OSPlayTimeAlarmExpired(OSAlarm* alarm, OSContext* ctx) {
     OSThread* thread;
+    u32 mem;
     OSThread* rebootThread;
 
     if (__OSExpireCallback != NULL) {
@@ -223,9 +189,10 @@ void __OSPlayTimeAlarmExpired(OSAlarm* alarm, OSContext* ctx) {
     }
 
     // Create and start the reboot thread
-    rebootThread = (OSThread*)(*(u32*)0x80003128 - 0x1320);
+    mem = *(u32*)0x80003128 - 0x1320;
+    rebootThread = (OSThread*)mem;
     if (!OSCreateThread(rebootThread, (OSThreadFunc)__OSPlayTimeRebootThread,
-                        NULL, OS_USABLE_MEM2_END, 0x1000, 0, 0)) {
+                        NULL, (void*)(mem + 0x1320), 0x1000, 0, 0)) {
         __OSHotResetForError();
     }
     OSResumeThread(rebootThread);
@@ -236,52 +203,50 @@ void __OSPlayTimeAlarmExpired(OSAlarm* alarm, OSContext* ctx) {
 
 s32 __OSGetPlayTime(ESTicketView* ticket, s32* outType, u32* outRemaining) {
     ESTicketView aligned __attribute__((aligned(32)));
-    ESTicketView* view = ticket;
-    u32 hasConsumed = 0;
     ESLpEntry entries[8] __attribute__((aligned(32)));
+    u32 hasConsumed = 0;
     s32 result;
     u32 lastUnknown = 0;
     u32 i;
+
     if (((u32)ticket & 31) != 0) {
         memcpy(&aligned, ticket, sizeof(ESTicketView));
-        view = &aligned;
+        ticket = &aligned;
     }
 
     // Probe for consumption data (NULL entries = probe only)
-    result = ESP_GetConsumption(view->ticketID, NULL, &hasConsumed);
-    if (result > 0) {
-        goto search_limits;
+    result = ESP_GetConsumption(ticket->ticketID, NULL, &hasConsumed);
+    if (result <= 0) {
+        switch (result) {
+        case 0:
+            if (hasConsumed != 0) {
+                result = ESP_GetConsumption(ticket->ticketID, entries, &hasConsumed);
+                switch (result) {
+                case 0:
+                    break;
+                default:
+                    break;
+                }
+            }
+            break;
+        default:
+            break;
+        }
     }
-    if (result == 0) {
-        goto fetch_consumption;
-    }
-    goto search_limits;
 
-fetch_consumption:
-    if (hasConsumed == 0) {
-        goto search_limits;
-    }
-    result = ESP_GetConsumption(view->ticketID, entries, &hasConsumed);
-    if (result != 0) {
-        return result;
-    }
-
-search_limits:
     if (result == 0) {
         // Search the 8-element limits array
         for (i = 0; i < 8; i++) {
-            u32 code = view->limits[i].code;
+            u32 code = ticket->limits[i].code;
             if (code == 1) {
                 *outType = 1;
                 if (hasConsumed == 0) {
-                    *outRemaining = view->limits[i].limit;
+                    *outRemaining = ticket->limits[i].limit;
                 } else {
-                    u32 consumed = entries[i].limit;
-                    u32 limit = view->limits[i].limit;
-                    if (consumed >= limit) {
+                    if (entries[i].limit >= ticket->limits[i].limit) {
                         *outRemaining = 0;
                     } else {
-                        *outRemaining = limit - consumed;
+                        *outRemaining = ticket->limits[i].limit - entries[i].limit;
                     }
                 }
                 return result;
@@ -298,15 +263,12 @@ search_limits:
         }
 
         // Fallback: use the last non-zero, non-one limit entry
-        i = lastUnknown - 1;
-        if (view->limits[i].code == 4) {
+        lastUnknown--;
+        if (ticket->limits[lastUnknown].code == 4) {
             *outType = 4;
-            {
-                u32 limit = view->limits[i].limit;
-                *outRemaining = limit;
-                if (hasConsumed != 0) {
-                    *outRemaining = limit - entries[i].limit;
-                }
+            *outRemaining = ticket->limits[lastUnknown].limit;
+            if (hasConsumed != 0) {
+                *outRemaining -= entries[lastUnknown].limit;
             }
         } else {
             *outType = 9;
@@ -331,60 +293,44 @@ void __OSInitPlayTime(void) {
     result = ESP_InitLib();
     switch (result) {
     case 0:
-        goto get_ticket_view;
+        result = ESP_DiGetTicketView(NULL, &ticketView);
+        if (result != -0x3F9) {
+            switch (result) {
+            case 0:
+                result = __OSGetPlayTime(&ticketView, &resultType, &remaining);
+                break;
+            default:
+                break;
+            }
+        }
+
+        if (result != 0) {
+            switch (result) {
+            case -0x3F9:
+                break;
+            default:
+                break;
+            }
+        } else {
+            if (resultType != 0 && resultType == 1) {
+                if (remaining == 0) {
+                    OSPanic("OSPlayTime.c", 0x2E1, "Expired");
+                }
+
+                // Set up an alarm that fires when the play time expires
+                OSCreateAlarm(&__OSExpireAlarm);
+                OSSetAlarm(&__OSExpireAlarm, OS_SEC_TO_TICKS((s64)remaining + 20),
+                           __OSPlayTimeAlarmExpired);
+
+                // Store the alarm end time for OSPlayTimeIsLimited
+                __OSExpireTime = __OSExpireAlarm.end;
+                OSReport("PlayTime: %d seconds left\n", remaining);
+            }
+        }
+        break;
     default:
-        goto close_lib;
+        break;
     }
 
-get_ticket_view:
-    result = ESP_DiGetTicketView(NULL, &ticketView);
-    if (result == -0x3F9) {
-        goto check_result;
-    }
-    if (result == 0) {
-        goto get_play_time;
-    }
-    goto check_result;
-
-get_play_time:
-    result = __OSGetPlayTime(&ticketView, &resultType, &remaining);
-
-check_result:
-    if (result == 0) {
-        goto type_checks;
-    }
-    if (result == -0x3F9) {
-        goto close_lib;
-    }
-    goto close_lib;
-
-type_checks:
-    if (resultType == 0 || resultType != 1) {
-        goto close_lib;
-    }
-
-    if (remaining == 0) {
-        OSPanic(lbl_8055EECC, 0x2E1, "Expired");
-    }
-
-    // Set up an alarm that fires when the play time expires
-    {
-        u32 busClock;
-        s64 tick;
-
-        OSCreateAlarm(&__OSExpireAlarm);
-
-        busClock = *(u32*)0x800000F8;
-        tick = ((s64)remaining + 20) * (s64)(busClock >> 2);
-
-        OSSetAlarm(&__OSExpireAlarm, tick, __OSPlayTimeAlarmExpired);
-
-        // Store the alarm end time for OSPlayTimeIsLimited
-        __OSExpireTime = __OSExpireAlarm.end;
-
-        OSReport(lbl_8055EEDC, remaining);
-    }
-
-close_lib:
     ESP_CloseLib();
 }

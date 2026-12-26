@@ -1053,12 +1053,6 @@ GPResult gpGetUserNicks(GPConnection* connection,
                         GPEnum blocking, GPCallback callback, void* param);
 
 // *DEPRECATED*
-// gpSetInvitableGames
-//////////////////////
-GPResult gpSetInvitableGames(GPConnection* connection, int numProductIDs,
-                             const int* productIDs);
-
-// *DEPRECATED*
 // gpFindPlayers
 ////////////////
 GPResult gpFindPlayers(GPConnection* connection, int productID, GPEnum blocking,

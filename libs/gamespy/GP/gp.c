@@ -1458,6 +1458,7 @@ GPResult gpSetStatusA(GPConnection* connection, GPEnum status,
 }
 #endif
 
+#ifdef GP_NEW_STATUS_INFO
 GPResult gpSetStatusInfoA(GPConnection* connection, GPEnum statusState,
                           unsigned int hostIp, unsigned int hostPrivateIp,
                           unsigned short queryPort, unsigned short hostPort,
@@ -1754,6 +1755,7 @@ GPResult gpGetBuddyStatusInfoKeys(GPConnection* connection, int index,
                           "Keys?", GP_DONT_ROUTE, aPeerOp);
   return aResult;
 }
+#endif
 
 GPResult gpSendBuddyMessageA(GPConnection* connection, GPProfile profile,
                              const char* message) {
@@ -1905,58 +1907,6 @@ GPResult gpGetUserNicksA(GPConnection* connection,
   /////////////////////
   return gpiGetUserNicks(connection, email, password, blocking, callback,
                          param);
-}
-
-GPResult gpSetInvitableGames(GPConnection* connection, int numProductIDs,
-                             const int* productIDs) {
-  GPIConnection* iconnection;
-  int i;
-
-  // Error check.
-  ///////////////
-  if ((connection == NULL) || (*connection == NULL))
-    return GP_PARAMETER_ERROR;
-
-  // Get the connection object.
-  /////////////////////////////
-  iconnection = (GPIConnection*)*connection;
-
-  // Check for simulation mode.
-  /////////////////////////////
-  if (iconnection->simulation)
-    return GP_NO_ERROR;
-
-  // Check for disconnected.
-  //////////////////////////
-  if (iconnection->connectState == GPI_DISCONNECTED)
-    Error(connection, GP_PARAMETER_ERROR,
-          "The connection has already been disconnected.");
-
-  // Error check.
-  ///////////////
-  if (numProductIDs < 0)
-    Error(connection, GP_PARAMETER_ERROR, "Invalid numProductIDs.");
-  if ((numProductIDs > 0) && (productIDs == NULL))
-    Error(connection, GP_PARAMETER_ERROR, "Invalid productIDs.");
-
-  // Send the list.
-  /////////////////
-  gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
-                          "\\inviteto\\");
-  gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
-                          "\\sesskey\\");
-  gpiAppendIntToBuffer(connection, &iconnection->outputBuffer,
-                       iconnection->sessKey);
-  gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
-                          "\\products\\");
-  for (i = 0; i < numProductIDs; i++) {
-    gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, productIDs[i]);
-    if (i < (numProductIDs - 1))
-      gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, ",");
-  }
-  gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\final\\");
-
-  return GP_NO_ERROR;
 }
 
 GPResult gpFindPlayers(GPConnection* connection, int productID, GPEnum blocking,

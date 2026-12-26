@@ -218,6 +218,11 @@ GPResult gpiProcessRecvBuddyMessage(GPConnection* connection,
     if (!profile)
       Error(connection, GP_MEMORY_ERROR, "Out of memory.");
 
+    if (iconnection->connectState == GPI_CONNECTED && profile->blockListCount)
+      break;
+    if (profile->blocked)
+      break;
+
     // This is a buddy.
     ///////////////////
     if (!profile->buddyStatus) {
@@ -354,7 +359,7 @@ GPResult gpiProcessRecvBuddyMessage(GPConnection* connection,
 
       arg->profile = (GPProfile)profileid;
       arg->productID = productID;
-      strcpy(arg->location, strTemp);
+      fn_806D9590(arg->location, strTemp, sizeof(arg->location));
 
       CHECK_RESULT(gpiAddCallback(connection, callback, arg, NULL, 0));
     }
@@ -416,119 +421,122 @@ GPResult gpiProcessRecvBuddyStatusInfo(GPConnection* connection,
   if (!profile)
     Error(connection, GP_MEMORY_ERROR, "Out of memory.");
 
-  // This is a buddy.
-  ///////////////////
-  if (!profile->buddyStatusInfo) {
-    profile->buddyStatusInfo =
-        (GPIBuddyStatusInfo*)gsimalloc(sizeof(GPIBuddyStatusInfo));
-    if (!profile->buddyStatusInfo)
-      Error(connection, GP_MEMORY_ERROR, "Out of memory.");
-    memset(profile->buddyStatusInfo, 0, sizeof(GPIBuddyStatusInfo));
-    if (profile->buddyStatus) {
-      profile->buddyStatusInfo->buddyIndex = profile->buddyStatus->buddyIndex;
-      gpiRemoveBuddyStatus(profile->buddyStatus);
-      profile->buddyStatus = NULL;
-    } else
-      profile->buddyStatusInfo->buddyIndex =
-          iconnection->profileList.numBuddies++;
-    profile->buddyStatusInfo->extendedInfoKeys =
-        ArrayNew(sizeof(GPIKey), GPI_INITIAL_NUM_KEYS, gpiStatusInfoKeyFree);
-    if (!profile->buddyStatusInfo->extendedInfoKeys)
-      Error(connection, GP_MEMORY_ERROR, "Out of memory.");
+  if (!profile->blocked && !profile->blockListCount) {
+    // This is a buddy.
+    ///////////////////
+    if (!profile->buddyStatusInfo) {
+      profile->buddyStatusInfo =
+          (GPIBuddyStatusInfo*)gsimalloc(sizeof(GPIBuddyStatusInfo));
+      if (!profile->buddyStatusInfo)
+        Error(connection, GP_MEMORY_ERROR, "Out of memory.");
+      memset(profile->buddyStatusInfo, 0, sizeof(GPIBuddyStatusInfo));
+      if (profile->buddyStatus) {
+        profile->buddyStatusInfo->buddyIndex = profile->buddyStatus->buddyIndex;
+        gpiRemoveBuddyStatus(profile->buddyStatus);
+        profile->buddyStatus = NULL;
+      } else
+        profile->buddyStatusInfo->buddyIndex =
+            iconnection->profileList.numBuddies++;
+      profile->buddyStatusInfo->extendedInfoKeys =
+          ArrayNew(sizeof(GPIKey), GPI_INITIAL_NUM_KEYS, gpiStatusInfoKeyFree);
+      if (!profile->buddyStatusInfo->extendedInfoKeys)
+        Error(connection, GP_MEMORY_ERROR, "Out of memory.");
+    }
+
+    // extract the buddy status information and
+    // fill in appropriate information.
+    /////////////////////////////////////////////
+    buddyStatusInfo = profile->buddyStatusInfo;
+
+    if (!gpiValueForKey(input, "\\state\\", buffer, sizeof(buffer)))
+      CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                         "Unexpected data was received from the server.");
+    buddyStatusInfo->statusState = (GPEnum)atoi(buffer);
+
+    if (!gpiValueForKey(input, "\\bip\\", buffer, sizeof(buffer)))
+      CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                         "Unexpected data was received from the server.");
+    buddyStatusInfo->buddyIp = htonl((unsigned int)atoi(buffer));
+
+    if (!gpiValueForKey(input, "\\bport\\", buffer, sizeof(buffer)))
+      CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                         "Unexpected data was received from the server.");
+    buddyStatusInfo->buddyPort = (unsigned short)atoi(buffer);
+
+    if (!gpiValueForKey(input, "\\hostip\\", buffer, sizeof(buffer)))
+      CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                         "Unexpected data was received from the server.");
+    buddyStatusInfo->hostIp = htonl((unsigned int)atoi(buffer));
+
+    if (!gpiValueForKey(input, "\\hprivip\\", buffer, sizeof(buffer)))
+      CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                         "Unexpected data was received from the server.");
+    buddyStatusInfo->hostPrivateIp = htonl((unsigned int)atoi(buffer));
+
+    if (!gpiValueForKey(input, "\\qport\\", buffer, sizeof(buffer)))
+      CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                         "Unexpected data was received from the server.");
+    buddyStatusInfo->queryPort = (unsigned short)atoi(buffer);
+
+    if (!gpiValueForKey(input, "\\hport\\", buffer, sizeof(buffer)))
+      CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                         "Unexpected data was received from the server.");
+    buddyStatusInfo->hostPort = (unsigned short)atoi(buffer);
+
+    if (!gpiValueForKey(input, "\\sessflags\\", buffer, sizeof(buffer)))
+      CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                         "Unexpected data was received from the server.");
+    buddyStatusInfo->sessionFlags = (unsigned int)atoi(buffer);
+
+    freeclear(buddyStatusInfo->richStatus);
+    if (!gpiValueForKey(input, "\\rstatus\\", buffer, sizeof(buffer)))
+      CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                         "Unexpected data was received from the server.");
+    buddyStatusInfo->richStatus = goastrdup(buffer);
+
+    freeclear(buddyStatusInfo->gameType);
+    if (!gpiValueForKey(input, "\\gameType\\", buffer, sizeof(buffer)))
+      CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                         "Unexpected data was received from the server.");
+    buddyStatusInfo->gameType = goastrdup(buffer);
+
+    freeclear(buddyStatusInfo->gameVariant);
+    if (!gpiValueForKey(input, "\\gameVnt\\", buffer, sizeof(buffer)))
+      CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                         "Unexpected data was received from the server.");
+    buddyStatusInfo->gameVariant = goastrdup(buffer);
+
+    freeclear(buddyStatusInfo->gameMapName);
+    if (!gpiValueForKey(input, "\\gameMn\\", buffer, sizeof(buffer)))
+      CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                         "Unexpected data was received from the server.");
+    buddyStatusInfo->gameMapName = goastrdup(buffer);
+
+    if (!gpiValueForKey(input, "\\product\\", buffer, sizeof(buffer)))
+      CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                         "Unexpected data was received from the server.");
+    buddyStatusInfo->productId = (int)atoi(buffer);
+
+    if (!gpiValueForKey(input, "\\qmodeflags\\", buffer, sizeof(buffer)))
+      CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                         "Unexpected data was received from the server.");
+    buddyStatusInfo->quietModeFlags = (GPEnum)atoi(buffer);
+
+    callback = iconnection->callbacks[GPI_RECV_BUDDY_STATUS];
+    if (callback.callback != NULL) {
+      GPRecvBuddyStatusArg* anArg;
+      anArg = (GPRecvBuddyStatusArg*)gsimalloc(sizeof(GPRecvBuddyStatusArg));
+      if (anArg == NULL)
+        Error(connection, GP_MEMORY_ERROR, "Out of memory.");
+
+      anArg->date = (unsigned int)date;
+      anArg->index = buddyStatusInfo->buddyIndex;
+      anArg->profile = profileid;
+
+      CHECK_RESULT(gpiAddCallback(connection, callback, anArg, NULL, 0));
+    }
   }
 
-  // extract the buddy status information and
-  // fill in appropriate information.
-  /////////////////////////////////////////////
-  buddyStatusInfo = profile->buddyStatusInfo;
-
-  if (!gpiValueForKey(input, "\\state\\", buffer, sizeof(buffer)))
-    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
-                       "Unexpected data was received from the server.");
-  buddyStatusInfo->statusState = (GPEnum)atoi(buffer);
-
-  if (!gpiValueForKey(input, "\\bip\\", buffer, sizeof(buffer)))
-    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
-                       "Unexpected data was received from the server.");
-  buddyStatusInfo->buddyIp = htonl((unsigned int)atoi(buffer));
-
-  if (!gpiValueForKey(input, "\\bport\\", buffer, sizeof(buffer)))
-    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
-                       "Unexpected data was received from the server.");
-  buddyStatusInfo->buddyPort = (unsigned short)atoi(buffer);
-
-  if (!gpiValueForKey(input, "\\hostip\\", buffer, sizeof(buffer)))
-    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
-                       "Unexpected data was received from the server.");
-  buddyStatusInfo->hostIp = htonl((unsigned int)atoi(buffer));
-
-  if (!gpiValueForKey(input, "\\hprivip\\", buffer, sizeof(buffer)))
-    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
-                       "Unexpected data was received from the server.");
-  buddyStatusInfo->hostPrivateIp = htonl((unsigned int)atoi(buffer));
-
-  if (!gpiValueForKey(input, "\\qport\\", buffer, sizeof(buffer)))
-    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
-                       "Unexpected data was received from the server.");
-  buddyStatusInfo->queryPort = (unsigned short)atoi(buffer);
-
-  if (!gpiValueForKey(input, "\\hport\\", buffer, sizeof(buffer)))
-    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
-                       "Unexpected data was received from the server.");
-  buddyStatusInfo->hostPort = (unsigned short)atoi(buffer);
-
-  if (!gpiValueForKey(input, "\\sessflags\\", buffer, sizeof(buffer)))
-    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
-                       "Unexpected data was received from the server.");
-  buddyStatusInfo->sessionFlags = (unsigned int)atoi(buffer);
-
-  freeclear(buddyStatusInfo->richStatus);
-  if (!gpiValueForKey(input, "\\rstatus\\", buffer, sizeof(buffer)))
-    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
-                       "Unexpected data was received from the server.");
-  buddyStatusInfo->richStatus = goastrdup(buffer);
-
-  freeclear(buddyStatusInfo->gameType);
-  if (!gpiValueForKey(input, "\\gameType\\", buffer, sizeof(buffer)))
-    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
-                       "Unexpected data was received from the server.");
-  buddyStatusInfo->gameType = goastrdup(buffer);
-
-  freeclear(buddyStatusInfo->gameVariant);
-  if (!gpiValueForKey(input, "\\gameVnt\\", buffer, sizeof(buffer)))
-    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
-                       "Unexpected data was received from the server.");
-  buddyStatusInfo->gameVariant = goastrdup(buffer);
-
-  freeclear(buddyStatusInfo->gameMapName);
-  if (!gpiValueForKey(input, "\\gameMn\\", buffer, sizeof(buffer)))
-    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
-                       "Unexpected data was received from the server.");
-  buddyStatusInfo->gameMapName = goastrdup(buffer);
-
-  if (!gpiValueForKey(input, "\\product\\", buffer, sizeof(buffer)))
-    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
-                       "Unexpected data was received from the server.");
-  buddyStatusInfo->productId = (int)atoi(buffer);
-
-  if (!gpiValueForKey(input, "\\qmodeflags\\", buffer, sizeof(buffer)))
-    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
-                       "Unexpected data was received from the server.");
-  buddyStatusInfo->quietModeFlags = (GPEnum)atoi(buffer);
-
-  callback = iconnection->callbacks[GPI_RECV_BUDDY_STATUS];
-  if (callback.callback != NULL) {
-    GPRecvBuddyStatusArg* anArg;
-    anArg = (GPRecvBuddyStatusArg*)gsimalloc(sizeof(GPRecvBuddyStatusArg));
-    if (anArg == NULL)
-      Error(connection, GP_MEMORY_ERROR, "Out of memory.");
-
-    anArg->date = (unsigned int)date;
-    anArg->index = buddyStatusInfo->buddyIndex;
-    anArg->profile = profileid;
-
-    CHECK_RESULT(gpiAddCallback(connection, callback, anArg, NULL, 0));
-  }
   return GP_NO_ERROR;
 }
 
@@ -536,7 +544,7 @@ GPResult gpiProcessRecvBuddyList(GPConnection* connection, const char* input) {
   int i = 0, j = 0;
   int num = 0;
   int index = 0;
-  char c;
+  int c;
   char* str = NULL;
   char buffer[512];
   GPIProfile* profile;
@@ -623,10 +631,7 @@ GPResult gpiProcessRecvBuddyList(GPConnection* connection, const char* input) {
     profile->buddyStatus->status = GP_OFFLINE;
 #endif
 
-    if (profileid <= 0)
-      Error(connection, GP_PARAMETER_ERROR, "Invalid profile.");
-    if (gpiGetProfile(connection, profileid, &profile))
-      profile->blockListCount = 0;
+    gpiSetProfileFlag(connection, profileid, GPIFalse);
   }
 
   return GP_NO_ERROR;
@@ -960,6 +965,8 @@ GPResult gpiDeleteBuddy(GPConnection* connection, GPProfile profile,
                             "\\final\\");
   }
 
+  gpiSetProfileFlag(connection, profile, GPITrue);
+
   // Need to fix up the buddy indexes.
   ////////////////////////////////////
   if (pProfile->buddyStatus) {
@@ -968,8 +975,6 @@ GPResult gpiDeleteBuddy(GPConnection* connection, GPProfile profile,
     freeclear(pProfile->buddyStatus->statusString);
     freeclear(pProfile->buddyStatus->locationString);
     freeclear(pProfile->buddyStatus);
-    if (gpiCanFreeProfile(pProfile))
-      gpiRemoveProfile(connection, pProfile);
     iconnection->profileList.numBuddies--;
     assert(iconnection->profileList.numBuddies >= 0);
     gpiProfileMap(connection, gpiFixBuddyIndices, (void*)(unsigned long)index);
@@ -987,8 +992,6 @@ GPResult gpiDeleteBuddy(GPConnection* connection, GPProfile profile,
       pProfile->buddyStatusInfo->extendedInfoKeys = NULL;
     }
 
-    if (gpiCanFreeProfile(pProfile))
-      gpiRemoveProfile(connection, pProfile);
     iconnection->profileList.numBuddies--;
     assert(iconnection->profileList.numBuddies >= 0);
     gpiProfileMap(connection, gpiFixBuddyIndices, (void*)(unsigned long)index);

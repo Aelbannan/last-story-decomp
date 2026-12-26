@@ -79,7 +79,7 @@ void StrmBufferPool::Free(void* pBuffer) {
     u32 byte = block / BITS_PER_BYTE;
     u32 bit = block % BITS_PER_BYTE;
 
-    mAllocFlags[byte] &= ~(1 << bit);
+    mAllocFlags[byte] = mAllocFlags[byte] & ~(1 << bit);
     mAllocCount--;
 }
 

@@ -31,6 +31,10 @@ void MD5Print(unsigned char [16], char[33]);
 void MD5Digest(unsigned char *, unsigned int, char[33]);
 #endif
 
+// Handlers of the "\\blk\\" and "\\rar\\" messages.
+GPResult fn_806E5D70(GPConnection* connection, const char* input);
+GPResult fn_806E0930(GPConnection* connection, const char* input);
+
 // FUNCTIONS
 ///////////
 GPResult gpiInitialize(GPConnection* connection, int productID, int namespaceID,
@@ -359,6 +363,15 @@ GPResult gpiProcessConnectionManager(GPConnection* connection) {
         } else if (strncmp(iconnection->inputBuffer, "\\bsi\\", 5) == 0) {
           CHECK_RESULT(gpiProcessRecvBuddyStatusInfo(connection,
                                                      iconnection->inputBuffer));
+        } else if (strncmp(iconnection->inputBuffer, "\\bdy\\", 5) == 0) {
+          // Process the buddy list
+          /////////////////////////
+          CHECK_RESULT(
+              gpiProcessRecvBuddyList(connection, iconnection->inputBuffer));
+        } else if (strncmp(iconnection->inputBuffer, "\\blk\\", 5) == 0) {
+          CHECK_RESULT(fn_806E5D70(connection, iconnection->inputBuffer));
+        } else if (strncmp(iconnection->inputBuffer, "\\rar\\", 5) == 0) {
+          CHECK_RESULT(fn_806E0930(connection, iconnection->inputBuffer));
         } else {
           // This is an unrecognized message.
           ///////////////////////////////////

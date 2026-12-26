@@ -41,8 +41,8 @@ static inline void DSPAssertInt(void) {
 void DSPInit(void) {
     BOOL enabled;
 
-    __DSP_debug_printf("DSPInit(): Build Date: %s %s\n", "Feb 27 2009",
-                       "10:01:57");
+    __DSP_debug_printf("DSPInit(): Build Date: %s %s\n", "Aug 23 2010",
+                       "17:30:03");
 
     if (__DSP_init_flag == TRUE) {
         return;

@@ -111,7 +111,7 @@ public:
     void Set(AXVPB* pVpb);
     void Clear();
 
-    void SetVoiceType(u16 type);
+    void SetVoiceType(u32 type);
     void SetVoiceVe(u16 volume, u16 initVolume);
     void SetVoiceMix(const AXPBMIX& rMix, bool syncNow);
     void SetVoiceLoop(u16 loop);
@@ -249,8 +249,12 @@ public:
     u32 GetLoopEndDspAddress() const;
 
     void SetPriority(u32 priority);
-    void SetVoiceType(VoiceType type);
-    void EnableRemote(bool enable);
+    void SetVoiceType(VoiceType type) {
+        mVpb.SetVoiceType(type);
+    }
+    void EnableRemote(bool enable) {
+        mVpb.SetVoiceRmtOn(enable);
+    }
     void ResetDelta();
     void SetAddr(bool loop, const void* pWave, u32 offset, u32 loopStart,
                  u32 loopEnd);

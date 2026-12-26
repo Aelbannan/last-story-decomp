@@ -62,26 +62,7 @@ static inline u32 myStrncpy(char* dst, char* src, u32 maxlen) {
 
 
 static u32 entryToPath(ARCHandle* handle, u32 entrynum, char* string,
-                              u32 maxlen) {
-    char* name;
-    u32 written;
-    ARCNode* nodes = handle->FSTStart;
-
-    if (entrynum == 0) {
-        return 0;
-    }
-
-    name = handle->FSTStringStart + nodes[entrynum].name;
-
-    written =
-        entryToPath(handle, nodes[entrynum].folder.parent, string, maxlen);
-    if (written == maxlen) {
-        return written;
-    }
-
-    string[written++] = '/';
-    return written + myStrncpy(string + written, name, maxlen - written);
-}
+                              u32 maxlen);
 
 // Inlined into ARCOpen by MWCC (static, no standalone body in retail).
 static inline BOOL ARCConvertEntrynumToPath(ARCHandle* handle, s32 entrynum,
@@ -279,6 +260,28 @@ descend:
 
         path += name_length + 1;
     }
+}
+
+static u32 entryToPath(ARCHandle* handle, u32 entrynum, char* string,
+                              u32 maxlen) {
+    char* name;
+    u32 written;
+    ARCNode* nodes = handle->FSTStart;
+
+    if (entrynum == 0) {
+        return 0;
+    }
+
+    name = handle->FSTStringStart + nodes[entrynum].name;
+
+    written =
+        entryToPath(handle, nodes[entrynum].folder.parent, string, maxlen);
+    if (written == maxlen) {
+        return written;
+    }
+
+    string[written++] = '/';
+    return written + myStrncpy(string + written, name, maxlen - written);
 }
 
 // unused in Xenoblade retail: ARCEntrynumIsDir

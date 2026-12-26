@@ -185,7 +185,7 @@ void fn_806AFAA0(void) {
             switch (fn_806D7860()) {
                 case DWC_GAMESPY_AVAILABLE:
                     fn_806A76B0(DWC_ACHECK, "Confirmed the backend of GameSpy server.\n");
-                    if (fn_806B17B0(fn_806DA880(&sControl->mGpConnection, sControl->mLogin.mProductId,
+                    if (fn_806B17B0(gpInitialize(&sControl->mGpConnection, sControl->mLogin.mProductId,
                                                 PRODUCT_NAMESPACE, PRODUCT_PARTNER))) {
                         return;
                     }
@@ -698,7 +698,7 @@ GT2Connection fn_806B14D0(u8 aid) {
 
     for (i = 0; i < DWC_CONNECTION_MAX; i++) {
         if (sConnections[i] != NULL) {
-            DWCConnectionInfo* info = fn_806EAD30(sConnections[i]);
+            DWCConnectionInfo* info = gt2GetConnectionData(sConnections[i]);
 
             if (aid == info->mAid) {
                 return sConnections[i];
@@ -710,7 +710,7 @@ GT2Connection fn_806B14D0(u8 aid) {
 }
 
 u8 fn_806B1570(GT2Connection connection) {
-    DWCConnectionInfo* info = fn_806EAD30(connection);
+    DWCConnectionInfo* info = gt2GetConnectionData(connection);
 
     if (info != NULL) {
         return info->mAid;
@@ -740,7 +740,7 @@ GT2Connection* fn_806B1680(int profileId, BOOL unk) {
 
     for (i = 0; i < DWC_CONNECTION_MAX; i++) {
         if (sConnections[i] != NULL) {
-            DWCConnectionInfo* info = fn_806EAD30(sConnections[i]);
+            DWCConnectionInfo* info = gt2GetConnectionData(sConnections[i]);
 
             if (profileId == info->mProfileId) {
                 return &sConnections[i];
@@ -760,7 +760,7 @@ BOOL fn_806B1730(u8 aid) {
 
     for (i = 0; i < DWC_CONNECTION_MAX; i++) {
         if (sConnections[i] != NULL) {
-            DWCConnectionInfo* info = fn_806EAD30(sConnections[i]);
+            DWCConnectionInfo* info = gt2GetConnectionData(sConnections[i]);
 
             if (aid == info->mAid) {
                 return TRUE;
@@ -1237,7 +1237,7 @@ void fn_806B2600(GT2Connection connection, int reason, BOOL hasNoConnection, int
         DWCConnectionInfo* info;
 
         if (!hasNoConnection) {
-            info = fn_806EAD30(connection);
+            info = gt2GetConnectionData(connection);
             if (info == NULL) {
                 return;
             }
@@ -1262,7 +1262,7 @@ void fn_806B2600(GT2Connection connection, int reason, BOOL hasNoConnection, int
         }
 
         if (profileId == 0) {
-            DWCConnectionInfo* connectionInfo = fn_806EAD30(fn_806B14D0(aid));
+            DWCConnectionInfo* connectionInfo = gt2GetConnectionData(fn_806B14D0(aid));
 
             profileId = connectionInfo->mProfileId;
             fn_806A76B0(DWC_DEBUG, "**** pid(%u) is not in node info.****\n", profileId);
@@ -1401,7 +1401,7 @@ static void fn_806B2FD0(GT2Connection connection, int latency) {
 }
 
 static void fn_806B3030(GT2Socket socket) {
-    sSocketError = GOAGetLastError(fn_806EAD00(socket));
+    sSocketError = GOAGetLastError(gt2GetSocketSOCKET(socket));
     fn_806A76B0(DWC_ERROR, "Socket fatal error! (%d)\n", sSocketError);
     fn_806A7130(9, -97003);
     sControl->mGt2Socket = NULL;

@@ -48,8 +48,5 @@ void FileStream::FilePosition::Seek(s32 offset, u32 origin) {
     Skip(offset);
 }
 
-// TODO: This should not be necessary. Because of nw4r::snd? still the case for ss
-DECOMP_FORCEACTIVE(ut_FileStream_cpp, FileStream::GetRuntimeTypeInfo);
-
 } // namespace ut
 } // namespace nw4r

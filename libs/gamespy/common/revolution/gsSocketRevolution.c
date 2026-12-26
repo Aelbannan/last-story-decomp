@@ -15,8 +15,15 @@
 // static variables
 // PAL: 0x80386354 @sbss
 int GSIRevolutionErrno;
-extern int lbl_80386350;
-int lbl_80386350; // FIXME does not exist but required as sbss padding.
+
+// Results of SOGetHostByName, copied so that they can be returned again.
+#define HOST_CACHE_SIZE 31
+#define HOST_CACHE_PROBES 15
+
+typedef struct HostCacheEntry {
+  SOHostEnt host;
+  char* hostname;
+} HostCacheEntry;
 
 // prototypes of static functions
 static int CheckRcode(int rcode, int errCode);
@@ -89,16 +96,14 @@ SOCKET accept(SOCKET sock, SOCKADDR* addr, int* len)
 */
 
 int recv(SOCKET sock, char* buf, int len, int flags) {
-  // TODO flags hardcoded to 4 here.
-  int rcode = SORecv(sock, buf, len, 4);
+  int rcode = SORecv(sock, buf, len, flags);
   return CheckRcode(rcode, REVOlUTION_SOCKET_ERROR);
 }
 int recvfrom(SOCKET sock, char* buf, int len, int flags, SOCKADDR* addr,
              int* fromlen) {
   int rcode;
   addr->len = (u8)*fromlen;
-  // TODO flags hardcoded to 4 here.
-  rcode = SORecvFrom(sock, buf, len, 4, addr);
+  rcode = SORecvFrom(sock, buf, len, flags, addr);
   *fromlen = addr->len;
   return CheckRcode(rcode, REVOlUTION_SOCKET_ERROR);
 }
@@ -188,6 +193,87 @@ int GSISocketSelect(SOCKET theSocket, int* theReadFlag, int* theWriteFlag,
       *theExceptFlag = 0;
   }
   return rcode;
+}
+
+SOHostEnt* gethostbyname(const char* name) {
+  static HostCacheEntry** hostCache;
+  unsigned int i;
+  unsigned int j;
+  unsigned int hash;
+  unsigned int len;
+  unsigned int index;
+  SOHostEnt* host;
+
+  // This name frees the cache.
+  if (strncmp("clear", name, strlen("clear")) == 0) {
+    if (hostCache != NULL) {
+      for (i = 0; i < HOST_CACHE_SIZE; i++) {
+        if (hostCache[i] != NULL) {
+          for (j = 0; hostCache[i]->host.addrList[j] != NULL; j++)
+            gsifree(hostCache[i]->host.addrList[j]);
+          gsifree(hostCache[i]->host.addrList[j]);
+          gsifree(hostCache[i]->host.addrList);
+          gsifree(hostCache[i]->hostname);
+        }
+        gsifree(hostCache[i]);
+      }
+      gsifree(hostCache);
+      hostCache = NULL;
+    }
+    return NULL;
+  }
+
+  if (hostCache == NULL) {
+    hostCache =
+        (HostCacheEntry**)gsimalloc(HOST_CACHE_SIZE * sizeof(HostCacheEntry*));
+    memset(hostCache, 0, HOST_CACHE_SIZE * sizeof(HostCacheEntry*));
+  }
+
+  len = strlen(name);
+  hash = 0;
+  for (i = 0; i < len; i++)
+    hash += name[i] << ((i % 8) * 4);
+  hash %= HOST_CACHE_SIZE;
+
+  for (i = 0; i < HOST_CACHE_PROBES; i++) {
+    HostCacheEntry* entry = hostCache[(hash + i * i) % HOST_CACHE_SIZE];
+    if (entry != NULL && strcmp(entry->hostname, name) == 0)
+      return &entry->host;
+  }
+
+  // Find a free entry.
+  if (hostCache[hash] != NULL) {
+    for (i = 1; i < HOST_CACHE_PROBES; i++) {
+      index = (hash + i * i) % HOST_CACHE_SIZE;
+      if (hostCache[index] == NULL) {
+        hash = index;
+        break;
+      }
+    }
+    if (i == HOST_CACHE_PROBES)
+      return SOGetHostByName(name);
+  }
+
+  host = SOGetHostByName(name);
+  if (host == NULL)
+    return NULL;
+
+  hostCache[hash] = (HostCacheEntry*)gsimalloc(sizeof(HostCacheEntry));
+  for (i = 0; host->addrList[i] != NULL; i++)
+    ;
+  hostCache[hash]->host.addrType = SO_PF_INET;
+  hostCache[hash]->host.length = host->length;
+  hostCache[hash]->host.name = NULL;
+  hostCache[hash]->host.aliases = NULL;
+  hostCache[hash]->host.addrList = (u8**)gsimalloc((i + 1) * sizeof(u8*));
+  for (i = 0; host->addrList[i] != NULL; i++) {
+    hostCache[hash]->host.addrList[i] = (u8*)gsimalloc(host->length);
+    memcpy(hostCache[hash]->host.addrList[i], host->addrList[i], host->length);
+  }
+  hostCache[hash]->host.addrList[i] = NULL;
+  hostCache[hash]->hostname = (char*)gsimalloc(strlen(name) + 1);
+  strcpy(hostCache[hash]->hostname, name);
+  return host;
 }
 
 ///////////////////////////////////////////////////////////////////////////////

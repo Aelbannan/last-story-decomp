@@ -237,10 +237,9 @@ size_t strcspn(const char* str, const char* reject) {
     return (size_t)(q - (const u8*)str);
 }
 
-extern char* lbl_8087EBF8;
-extern char* lbl_8087EBFC;
-
 char* strtok(char* str, const char* delim) {
+    static char* end = "";
+    static char* rest = "";
     u8 table[32];
     u8* p;
     u8* tok;
@@ -253,20 +252,20 @@ char* strtok(char* str, const char* delim) {
         t[i] = 0;
 
     if(str != NULL)
-        lbl_8087EBFC = str;
+        rest = str;
 
     p = (u8*)delim - 1;
     while(c = *++p)
         table[c >> 3] |= (u8)(1 << (c & 7));
 
-    p = (u8*)lbl_8087EBFC - 1;
+    p = (u8*)rest - 1;
     while(c = *++p) {
         if(!(table[c >> 3] & (u8)(1 << (c & 7))))
             break;
     }
 
     if(c == 0) {
-        lbl_8087EBFC = lbl_8087EBF8;
+        rest = end;
         return NULL;
     }
 
@@ -277,10 +276,10 @@ char* strtok(char* str, const char* delim) {
     }
 
     if(c == 0) {
-        lbl_8087EBFC = lbl_8087EBF8;
+        rest = end;
     } else {
         next = (char*)p + 1;
-        lbl_8087EBFC = next;
+        rest = next;
         *p = 0;
     }
 

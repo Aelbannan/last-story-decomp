@@ -20,3 +20,10 @@ block_relocations:
 - target: .bss:0x80808080
 - target: .bss:0x80809B1B
 - target: .bss:0x80818283
+# Two words of a table of random numbers (lbl_807B9688) that only look like addresses.
+- source: .data:0x807B9974
+- source: .data:0x807B9D20
+# Words of the AES and random number tables; all three point into the work buffer of SoundSystem::InitSoundSystem.
+- target: .bss:0x80868085
+- target: .bss:0x80868309
+- target: .bss:0x80877B48

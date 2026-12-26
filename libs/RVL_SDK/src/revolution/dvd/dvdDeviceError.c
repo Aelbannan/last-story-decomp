@@ -21,6 +21,29 @@ static void lowCallback(u32 intType) {
 }
 
 
+static void showDeviceErrorMessage(void) {
+    const char* message;
+    const char* const* messageList;
+    GXColor bg = { 0, 0, 0, 0 };
+    GXColor fg = { 0xFF, 0xFF, 0xFF, 0 };
+
+    if (SCGetLanguage() == 0) {
+        OSSetFontEncode(1);
+    } else {
+        OSSetFontEncode(0);
+    }
+
+    messageList = __DVDDeviceErrorMessage;
+
+    if (SCGetLanguage() > 6) {
+        message = messageList[1];
+    } else {
+        message = messageList[SCGetLanguage()];
+    }
+
+    OSFatal(fg, bg, message);
+}
+
 BOOL __DVDCheckDevice(void) {
     u32 checkCode = 0x460A0000;
     u32 outOfRangeError = 0xFFFFFFFF;
@@ -145,28 +168,7 @@ valid:
     return TRUE;
 
 invalid:
-    {
-        const char* message;
-        const char* const* messageList;
-        GXColor bg = { 0, 0, 0, 0 };
-        GXColor fg = { 0xFF, 0xFF, 0xFF, 0 };
-
-        if (SCGetLanguage() == 0) {
-            OSSetFontEncode(1);
-        } else {
-            OSSetFontEncode(0);
-        }
-
-        messageList = __DVDDeviceErrorMessage;
-
-        if (SCGetLanguage() > 6) {
-            message = messageList[1];
-        } else {
-            message = messageList[SCGetLanguage()];
-        }
-
-        OSFatal(fg, bg, message);
-    }
+    showDeviceErrorMessage();
     return FALSE;
 
 recover:

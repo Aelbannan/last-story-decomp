@@ -71,3 +71,6 @@ GPIBool gpiFixBuddyIndices(GPConnection* connection, GPIProfile* profile,
 
 GPResult gpiDeleteBuddy(GPConnection* connection, GPProfile profile,
                         GPIBool sendServerRequest);
+
+GPResult gpiSetProfileFlag(GPConnection* connection, int profileid,
+                           GPIBool value);

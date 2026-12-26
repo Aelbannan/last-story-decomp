@@ -16,9 +16,7 @@ bool sInitialized;
 
 int SoundSystem::sMaxVoices;
 
-// Retail bss companions for this TU (the large work buffer and the cookie)
 extern "C" {
-char lbl_eu_80638900[0x10];
 // Real name from the owning header: SoundSystem::sTaskThread.
 detail::TaskThread sTaskThread;
 }
@@ -30,7 +28,7 @@ void SoundSystem::InitSoundSystem(s32 soundThreadPriority,
     param.soundThreadStackSize = 0x4000;
     param.dvdThreadPriority = dvdThreadPriority;
     param.dvdThreadStackSize = 0x4000;
-    static char defaultSoundSystemWork[0x155E0];
+    static char defaultSoundSystemWork[0x155E0] ALIGN(32);
     InitSoundSystem(param, defaultSoundSystemWork, 0x155E0);
 }
 

@@ -231,7 +231,9 @@ void ghiFreePost(GHTTPPost _post) {
 
   // Free the array of data objects.
   //////////////////////////////////
-  ArrayFree(post->data);
+  if (post->data)
+    ArrayFree(post->data);
+  post->data = NULL;
 
   // Free the post object.
   ////////////////////////
@@ -474,30 +476,28 @@ static int ghiPostGetHasFilesContentLength(struct GHIConnection* connection) {
   int num;
   int total = 0;
   int foundSoapAlready = 0;
-  static int boundaryLen;
-  static int stringBaseLen;
-  static int fileBaseLen;
-  static int endLen;
-  static int xmlBaseLen;
+  int boundaryLen;
+  int stringBaseLen;
+  int fileBaseLen;
+  int endLen;
+  int xmlBaseLen;
 
-  if (!boundaryLen) {
-    if (post->useDIME) {
-      GS_ASSERT(post->hasSoap);
-      GS_ASSERT(post->hasFiles);
-      boundaryLen = sizeof(GHIDimeHeader);
-      stringBaseLen = boundaryLen;
-      fileBaseLen = boundaryLen;
-      xmlBaseLen = boundaryLen;
-      endLen = 0;
-    } else {
-      GS_ASSERT(!post->hasSoap);
-      boundaryLen = (int)strlen(GHI_MULTIPART_BOUNDARY_BASE);
-      stringBaseLen = (boundaryLen + 47); // + name + string
-      fileBaseLen =
-          (boundaryLen + 76); // + name + filename + content-type + file
-      xmlBaseLen = 0;         // no boundaries for text/xml type soap
-      endLen = (boundaryLen + 4);
-    }
+  if (post->useDIME) {
+    GS_ASSERT(post->hasSoap);
+    GS_ASSERT(post->hasFiles);
+    boundaryLen = sizeof(GHIDimeHeader);
+    stringBaseLen = boundaryLen;
+    fileBaseLen = boundaryLen;
+    xmlBaseLen = boundaryLen;
+    endLen = 0;
+  } else {
+    GS_ASSERT(!post->hasSoap);
+    boundaryLen = (int)strlen(GHI_MULTIPART_BOUNDARY_BASE);
+    stringBaseLen = (boundaryLen + 47); // + name + string
+    fileBaseLen =
+        (boundaryLen + 76); // + name + filename + content-type + file
+    xmlBaseLen = 0;         // no boundaries for text/xml type soap
+    endLen = (boundaryLen + 4);
   }
 
   num = ArrayLength(post->data);
@@ -1001,19 +1001,14 @@ ghiPostFileMemoryStateDoPosting(GHIPostState* state,
 
   // Send what we can.
   ////////////////////
-  if (connection->encryptor.mEngine == GHTTPEncryptionEngine_None ||
-      connection->encryptor.mEncryptOnBuffer == NULL) {
+  if (connection->encryptor.mEngine == GHTTPEncryptionEngine_None) {
     // Plain text: Send directly from memory
     do {
       len = (state->data->data.fileMemory.len - state->pos);
       rcode = ghiDoSend(connection,
                         state->data->data.fileMemory.buffer + state->pos, len);
-      switch (rcode) {
-      case -1:
+      if (rcode == -1)
         return GHIPostingError;
-      case -2:
-        return GHIPostingPosting;
-      }
 
       // Update the pos.
       //////////////////
@@ -1116,6 +1111,7 @@ static GHIPostingResult ghiPostStateDoPosting(GHIPostState* state,
           //    Copy from a temp struct to circumvent alignment issues
           int writePos = 0;
           int padBytes = 0;
+          size_t copied;
           GHIDimeHeader header;
 
           header.mVersionAndFlags = GHI_DIME_VERSION;
@@ -1134,18 +1130,20 @@ static GHIPostingResult ghiPostStateDoPosting(GHIPostState* state,
           writePos += sizeof(GHIDimeHeader);
 
           // id
-          strcpy(&buffer[writePos], GHI_DIME_SOAPID);
-          writePos += strlen(GHI_DIME_SOAPID);
-          padBytes = (int)(4 - strlen(GHI_DIME_SOAPID) % 4);
+          copied = fn_806D9590(&buffer[writePos], GHI_DIME_SOAPID,
+                               (int)sizeof(buffer) - writePos);
+          writePos += copied;
+          padBytes = (int)(4 - copied % 4);
           if (padBytes != 4) {
             while (padBytes-- > 0)
               buffer[writePos++] = '\0';
           }
 
           // type
-          strcpy(&buffer[writePos], GHI_DIME_SOAPTYPE);
-          writePos += strlen(GHI_DIME_SOAPTYPE);
-          padBytes = (int)(4 - strlen(GHI_DIME_SOAPTYPE) % 4);
+          copied = fn_806D9590(&buffer[writePos], GHI_DIME_SOAPTYPE,
+                               (int)sizeof(buffer) - writePos);
+          writePos += copied;
+          padBytes = (int)(4 - copied % 4);
           if (padBytes != 4) {
             while (padBytes-- > 0)
               buffer[writePos++] = '\0';
@@ -1175,6 +1173,7 @@ static GHIPostingResult ghiPostStateDoPosting(GHIPostState* state,
           //    Copy from a temp struct to circumvent alignment issues
           int writePos = 0;
           int padBytes = 0;
+          size_t copied;
           GHIDimeHeader header;
 
           header.mVersionAndFlags = GHI_DIME_VERSION;
@@ -1192,18 +1191,20 @@ static GHIPostingResult ghiPostStateDoPosting(GHIPostState* state,
           writePos += sizeof(GHIDimeHeader);
 
           // id
-          strcpy(&buffer[writePos], state->data->name);
-          writePos += strlen(state->data->name);
-          padBytes = (int)(4 - strlen(state->data->name) % 4);
+          copied = fn_806D9590(&buffer[writePos], state->data->name,
+                               (int)sizeof(buffer) - writePos);
+          writePos += copied;
+          padBytes = (int)(4 - copied % 4);
           if (padBytes != 4) {
             while (padBytes-- > 0)
               buffer[writePos++] = '\0';
           }
 
           // type
-          strcpy(&buffer[writePos], contentType);
-          writePos += strlen(contentType);
-          padBytes = (int)(4 - strlen(contentType) % 4);
+          copied = fn_806D9590(&buffer[writePos], contentType,
+                               (int)sizeof(buffer) - writePos);
+          writePos += copied;
+          padBytes = (int)(4 - copied % 4);
           if (padBytes != 4) {
             while (padBytes-- > 0)
               buffer[writePos++] = '\0';

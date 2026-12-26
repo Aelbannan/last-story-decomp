@@ -27,11 +27,11 @@ enum DWCGameSpyAvailable {
 void fn_806D76E0(const char* gameName); // start
 int fn_806D7860(void);                  // think
 
-GPResult fn_806DA880(GPConnection* connection, int productId, int namespaceId, int partnerId); // initialise
+GPResult gpInitialize(GPConnection* connection, int productId, int namespaceId, int partnerId); // initialise
 
-int fn_806EAD00(GT2Socket socket);              // the system's socket
-void* fn_806EAD30(GT2Connection connection);    // user data of the connection
-void fn_806EAD20(GT2Connection connection, void* data);
+int gt2GetSocketSOCKET(GT2Socket socket);           // the system's socket
+void* gt2GetConnectionData(GT2Connection connection); // user data of the connection
+void gt2SetConnectionData(GT2Connection connection, void* data);
 
 // Server browsing: create, free, clear, access and sort
 ServerBrowser fn_806FF920(const char* queryGame, const char* queryFromGame, const char* queryFromKey,
@@ -51,9 +51,9 @@ SBError fn_806FFD10(ServerBrowser browser, const char* ip, unsigned short port, 
 SBError fn_806FFCA0(ServerBrowser browser, const char* ip, unsigned short port, const char* data, int size);
 
 // NAT negotiation: begin, handle data, cancel and free
-NegotiateError fn_806FC5D0(SOCKET socket, int cookie, int clientIndex, NegotiateProgressFunc progress,
+NegotiateError NNBeginNegotiationWithSocket(SOCKET socket, int cookie, int clientIndex, NegotiateProgressFunc progress,
                            NegotiateCompletedFunc completed, void* param);
-void fn_806FD420(char* data, int size, struct sockaddr_in* address);
+void NNProcessData(char* data, int size, struct sockaddr_in* address);
 void fn_806FC900(int cookie);
 void NNFreeNegotiateList(void);
 

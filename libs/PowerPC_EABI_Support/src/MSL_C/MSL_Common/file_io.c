@@ -105,10 +105,9 @@ int __msl_strnicmp(const char* str1, const char* str2, int n) {
 char* __msl_itoa(int value, char* buffer, int base) {
     int i;
     int neg = 0;
-    int digit;
     int len = 0;
+    int digit;
     unsigned int num;
-    char* p;
     char tmp;
     int j;
 
@@ -117,16 +116,13 @@ char* __msl_itoa(int value, char* buffer, int base) {
         neg = 1;
     }
 
-    p = buffer;
     num = (unsigned int)value;
     do {
         digit = num % base;
         if(digit > 9) {
-            len++;
-            *p++ = (char)(digit + 'A' - 10);
+            buffer[len++] = (char)(digit + 'A' - 10);
         } else {
-            len++;
-            *p++ = (char)(digit + '0');
+            buffer[len++] = (char)(digit + '0');
         }
         num /= base;
     } while(num != 0);

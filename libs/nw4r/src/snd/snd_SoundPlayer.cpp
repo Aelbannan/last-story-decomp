@@ -1,10 +1,6 @@
 #include <nw4r/snd/snd_SoundPlayer.h>
 #include <nw4r/snd/snd_SoundThread.h>
 
-// Retail .sdata2 pool slots used by the ctor (1.0f / 0.0f).
-extern "C" const f32 lbl_80889260;
-extern "C" const f32 lbl_80889264;
-
 namespace nw4r {
 namespace snd {
 
@@ -12,19 +8,19 @@ SoundPlayer::SoundPlayer() {
     // Retail inlines field init (no OSMutex; no separate InitParam in this TU).
     mPlayableCount = 1;
     mPlayableLimit = 0x7FFFFFFF;
-    mVolume = lbl_80889260;
-    mLpfFreq = lbl_80889264;
+    mVolume = 1.0f;
+    mLpfFreq = 0.0f;
     mOutputLineFlag = OUTPUT_LINE_MAIN;
-    mMainOutVolume = lbl_80889260;
+    mMainOutVolume = 1.0f;
     mBiquadType = 0;
-    mBiquadValue = lbl_80889264;
-    mMainSend = lbl_80889264;
+    mBiquadValue = 0.0f;
+    mMainSend = 0.0f;
 
     for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-        mRemoteOutVolume[i] = lbl_80889260;
+        mRemoteOutVolume[i] = 1.0f;
     }
     for (int i = 0; i < AUX_BUS_NUM; i++) {
-        mFxSend[i] = lbl_80889264;
+        mFxSend[i] = 0.0f;
     }
 }
 
@@ -168,6 +164,22 @@ void SoundPlayer::detail_RemoveSound(detail::BasicSound* pSound) {
     }
 }
 
+void SoundPlayer::SetPlayableSoundCount(int count) {
+    detail::SoundThread::AutoLock lock;
+
+    // Retail always clamps to [0, mPlayableLimit] (no mUsePlayerHeap gate).
+    mPlayableCount = ut::Clamp(count, 0, static_cast<int>(mPlayableLimit));
+
+    while (GetPlayingSoundCount() > GetPlayableSoundCount()) {
+        detail::BasicSound* pDropSound = detail_GetLowestPrioritySound();
+        pDropSound->Shutdown();
+    }
+}
+
+void SoundPlayer::detail_SetPlayableSoundLimit(int limit) {
+    mPlayableLimit = limit;
+}
+
 bool SoundPlayer::detail_CanPlaySound(int priority) {
     detail::SoundThread::AutoLock lock;
 
@@ -229,25 +241,5 @@ void SoundPlayer::detail_FreePlayerHeap(detail::BasicSound* pSound) {
     mHeapList.PushBack(pHeap);
 }
 
-void SoundPlayer::SetPlayableSoundCount(int count) {
-    detail::SoundThread::AutoLock lock;
-
-    // Retail always clamps to [0, mPlayableLimit] (no mUsePlayerHeap gate).
-    mPlayableCount = ut::Clamp(count, 0, static_cast<int>(mPlayableLimit));
-
-    while (GetPlayingSoundCount() > GetPlayableSoundCount()) {
-        detail::BasicSound* pDropSound = detail_GetLowestPrioritySound();
-        pDropSound->Shutdown();
-    }
-}
-
-void nw4r::snd::SoundPlayer::detail_SetPlayableSoundLimit(int limit) {
-    mPlayableLimit = limit;
-}
-
 } // namespace snd
 } // namespace nw4r
-
-// ABSORB pad - make raw BSS sizes match retail
-unsigned char absorb_pad_snd_SoundPlayer_bss_10[0x10] __attribute__((aligned(8)));
-unsigned char absorb_pad_snd_SoundPlayer_sbss_4[4];

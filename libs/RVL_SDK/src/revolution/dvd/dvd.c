@@ -2175,15 +2175,18 @@ u32 __DVDGetCoverStatus(void) {
 // unused in Xenoblade retail: __DVDResetWithNoSpinup
 
 // unused in Xenoblade retail: DVDCheckDiskAsync, DVDIsDiskIdentified
+// The game reads WaitingForCoverOpen but only tests WaitingForCoverClose. How the
+// original spelled that is unknown.
 BOOL __DVDGetDriveStatus(void) {
     BOOL enabled = OSDisableInterrupts();
+    BOOL result;
     s32 state;
 
     if (FatalErrorFlag) {
         state = DVD_STATE_FATAL;
     } else if (PausingFlag) {
         state = DVD_STATE_PAUSED;
-    } else if (WaitingForCoverOpen || WaitingForCoverClose) {
+    } else if (WaitingForCoverOpen, WaitingForCoverClose) {
         state = DVD_STATE_COVER_OPENED;
     } else if (executing == NULL) {
         switch (ResumeFromHere) {
@@ -2212,10 +2215,16 @@ BOOL __DVDGetDriveStatus(void) {
         state = executing->state;
     }
 
+    if ((u32)state <= DVD_STATE_WAITING ||
+        (state >= DVD_STATE_PAUSED && state <= DVD_STATE_CANCELED) ||
+        state == DVD_STATE_MOTOR_STOPPED) {
+        result = TRUE;
+    } else {
+        result = FALSE;
+    }
+
     OSRestoreInterrupts(enabled);
-    return state <= DVD_STATE_WAITING ||
-           (state >= DVD_STATE_PAUSED && state <= DVD_STATE_CANCELED) ||
-           state == DVD_STATE_MOTOR_STOPPED;
+    return result;
 }
 
 void __DVDPrepareResetAsync(DVDCommandCallback callback) {

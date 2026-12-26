@@ -122,6 +122,7 @@ asm void InitMetroTRK(){
     blr
 initCommTableSuccess:
     b TRK_main
+    blr
 }
 
 asm void InitMetroTRK_BBA(){

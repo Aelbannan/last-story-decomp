@@ -163,7 +163,7 @@ GPResult gpiSaveKeysToBuffer(GPConnection* connection, char** buffer) {
                   "gpiSaveKeysToBuffer: buffer Out of memory.");
     Error(connection, GP_MEMORY_ERROR, "Out of memory.");
   }
-  bytesWritten = sprintf(*buffer, keysHeader);
+  bytesWritten = sprintf(*buffer, "%s", keysHeader);
   tempPoint = *buffer + bytesWritten;
   for (i = 0; i < aLength; i++) {
     GPIKey* aKey = (GPIKey*)ArrayNth(iconnection->extendedInfoKeys, i);

@@ -117,7 +117,7 @@ void EnvGenerator::Update(int msec) {
 
     case STATUS_HOLD: {
         if (msec < mHoldCounter) {
-            mHoldCounter -= msec;
+            mHoldCounter = mHoldCounter - msec;
         } else {
             msec -= mHoldCounter;
             mHoldCounter = 0;

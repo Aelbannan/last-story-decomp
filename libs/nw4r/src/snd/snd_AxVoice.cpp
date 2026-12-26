@@ -284,14 +284,6 @@ void AxVoice::SetPriority(u32 priority) {
     mVpb.SetVoicePriority(priority);
 }
 
-void AxVoice::SetVoiceType(VoiceType type) {
-    mVpb.SetVoiceType(type);
-}
-
-void AxVoice::EnableRemote(bool enable) {
-    mVpb.SetVoiceRmtOn(enable);
-}
-
 void AxVoice::ResetDelta() {
     ut::AutoInterruptLock lock;
 
@@ -924,7 +916,7 @@ void AxVoiceParamBlock::Clear() {
     mSync = 0;
 }
 
-void AxVoiceParamBlock::SetVoiceType(u16 type) {
+void AxVoiceParamBlock::SetVoiceType(u32 type) {
     ut::AutoInterruptLock lock;
 
     if (!IsAvailable()) {

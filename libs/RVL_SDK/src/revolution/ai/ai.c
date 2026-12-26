@@ -29,6 +29,19 @@ static BOOL __AI_init_flag;
 static void __AICallbackStackSwitch(AIDMACallback callback);
 static void __AI_SRC_INIT(void);
 
+AIDMACallback AIRegisterDMACallback(AIDMACallback callback) {
+    BOOL enabled;
+    AIDMACallback old;
+
+    old = __AID_Callback;
+    enabled = OSDisableInterrupts();
+
+    __AID_Callback = callback;
+
+    OSRestoreInterrupts(enabled);
+    return old;
+}
+
 void AIInitDMA(void* buffer, u32 length) {
     BOOL enabled;
 
@@ -236,19 +249,6 @@ static void __AI_SRC_INIT(void) {
     while (end + wait > OSGetTime()) {
         ;
     }
-}
-
-AIDMACallback AIRegisterDMACallback(AIDMACallback callback) {
-    BOOL enabled;
-    AIDMACallback old;
-
-    old = __AID_Callback;
-    enabled = OSDisableInterrupts();
-
-    __AID_Callback = callback;
-
-    OSRestoreInterrupts(enabled);
-    return old;
 }
 
 void AIStopDMA(void) {

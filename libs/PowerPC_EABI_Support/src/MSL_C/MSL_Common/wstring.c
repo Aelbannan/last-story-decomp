@@ -127,9 +127,9 @@ wchar_t* wcschr(const wchar_t* s, wchar_t c) {
 //void wcscspn(){
 //}
 
-extern wchar_t* lbl_8087EC10;
 
 wchar_t* wcstok(wchar_t* str, const wchar_t* delim, wchar_t** ptr) {
+    static wchar_t* end = L"";
     signed char table[8192];
     wchar_t* p;
     wchar_t* tok;
@@ -138,9 +138,12 @@ wchar_t* wcstok(wchar_t* str, const wchar_t* delim, wchar_t** ptr) {
 
     memset(table, 0, sizeof(table));
 
-    if(str == NULL) {
-        str = *ptr;
-        if(str == NULL) return NULL;
+    if(str != NULL) {
+        tok = str;
+    } else if(*ptr != NULL) {
+        tok = *ptr;
+    } else {
+        return NULL;
     }
 
     p = (wchar_t*)delim - 1;
@@ -148,7 +151,7 @@ wchar_t* wcstok(wchar_t* str, const wchar_t* delim, wchar_t** ptr) {
         table[(unsigned short)c >> 3] |= (signed char)(1 << (c & 7));
     }
 
-    p = str - 1;
+    p = tok - 1;
     while(c = *++p) {
         if(!(table[(unsigned short)c >> 3] & (1 << (c & 7)))) break;
     }
@@ -164,7 +167,7 @@ wchar_t* wcstok(wchar_t* str, const wchar_t* delim, wchar_t** ptr) {
     }
 
     if(c == 0) {
-        new_ptr = lbl_8087EC10;
+        new_ptr = end;
     } else {
         *p = 0;
         new_ptr = p + 1;

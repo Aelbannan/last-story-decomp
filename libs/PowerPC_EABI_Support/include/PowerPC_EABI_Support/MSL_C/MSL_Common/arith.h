@@ -9,7 +9,7 @@ typedef struct {
 } div_t;
 
 #ifndef __MSL_NO_INLINE_ABS
-static inline int abs(int __x) { int __mask = __x >> 31; return (__x ^ __mask) - __mask; }
+static inline int abs(int __x) { return __abs(__x); }
 #endif
 long labs(long __x);
 div_t div(s32 __numer, s32 __denom);

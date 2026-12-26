@@ -15,14 +15,52 @@ u32 AXFXChorusExpGetMemSizeDpl2(const AXFX_CHORUS_EXP_DPL2* fx) {
     return 0xc80 * 4 * sizeof(f32);
 }
 
-BOOL AXFXChorusExpInitDpl2(AXFX_CHORUS_EXP_DPL2* fx) {
-    f32** walk;
+static BOOL __AllocDelayLine(AXFX_CHORUS_EXP_DPL2* fx) {
     u32 i;
-    u32 k;
-    u32 j;
-    BOOL ok;
+
+    for (i = 0; i < 4; i++) {
+        fx->delay.line[i] = (f32*)__AXFXAlloc(fx->delay.size * 4);
+        if (fx->delay.line[i] == NULL) {
+            return FALSE;
+        }
+    }
+
+    return TRUE;
+}
+
+static BOOL __InitDelayLine(AXFX_CHORUS_EXP_DPL2* fx) {
+    u32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (fx->delay.line[i] == NULL) {
+            return FALSE;
+        }
+        memset(fx->delay.line[i], 0, fx->delay.size * 4);
+    }
+
+    fx->delay.inPos = 0;
+    fx->delay.outPos = (fx->delay.size - (u32)(32.0f * fx->delayTime)) << 16;
+    fx->delay.lastPos = fx->delay.outPos;
+    fx->delay.sizeFP = fx->delay.size << 16;
+    return TRUE;
+}
+
+static void __FreeDelayLine(AXFX_CHORUS_EXP_DPL2* fx) {
+    BOOL enabled = OSDisableInterrupts();
+    u32 i;
+
+    fx->active |= 1;
+    for (i = 0; i < 4; i++) {
+        if (fx->delay.line[i] != NULL) {
+            __AXFXFree(fx->delay.line[i]);
+        }
+        fx->delay.line[i] = NULL;
+    }
+    OSRestoreInterrupts(enabled);
+}
+
+BOOL AXFXChorusExpInitDpl2(AXFX_CHORUS_EXP_DPL2* fx) {
     BOOL mask = OSDisableInterrupts();
-    BOOL nested;
 
     if (AXGetMode() != AX_OUTPUT_DPL2) {
         OSRestoreInterrupts(mask);
@@ -32,73 +70,20 @@ BOOL AXFXChorusExpInitDpl2(AXFX_CHORUS_EXP_DPL2* fx) {
     fx->active = 1;
     fx->delay.size = 0xc80;
 
-    walk = fx->delay.line;
-    for (i = 0; i < 4; i++) {
-        *walk = (f32*)__AXFXAlloc(fx->delay.size * 4);
-        if (*walk == NULL) {
-            ok = FALSE;
-            goto alloc_done;
-        }
-        walk++;
-    }
-    ok = TRUE;
-alloc_done:
-    if (ok == FALSE) {
-        nested = OSDisableInterrupts();
-        fx->active |= 1;
-        for (i = 0; i < 4; i++) {
-            if (fx->delay.line[i] != NULL) {
-                __AXFXFree(fx->delay.line[i]);
-            }
-            fx->delay.line[i] = NULL;
-        }
-        OSRestoreInterrupts(nested);
+    if (!__AllocDelayLine(fx)) {
+        __FreeDelayLine(fx);
         OSRestoreInterrupts(mask);
         return FALSE;
     }
 
-    {
-        f32** walkM;
-        walkM = fx->delay.line;
-        for (k = 0; k < 4; k++) {
-            if (*walkM == NULL) {
-                ok = FALSE;
-                goto memset_done;
-            }
-            memset(*walkM, 0, fx->delay.size * 4);
-            walkM++;
-        }
-    }
-    fx->delay.inPos = 0;
-    fx->delay.outPos = (fx->delay.size - (u32)(32.0f * fx->delayTime)) << 16;
-    fx->delay.lastPos = fx->delay.outPos;
-    fx->delay.sizeFP = fx->delay.size << 16;
-    ok = TRUE;
-memset_done:
-    if (ok == FALSE) {
-        nested = OSDisableInterrupts();
-        fx->active |= 1;
-        for (j = 0; j < 4; j++) {
-            if (fx->delay.line[j] != NULL) {
-                __AXFXFree(fx->delay.line[j]);
-            }
-            fx->delay.line[j] = NULL;
-        }
-        OSRestoreInterrupts(nested);
+    if (!__InitDelayLine(fx)) {
+        __FreeDelayLine(fx);
         OSRestoreInterrupts(mask);
         return FALSE;
     }
 
-    if (__InitParams(fx) == FALSE) {
-        nested = OSDisableInterrupts();
-        fx->active |= 1;
-        for (j = 0; j < 4; j++) {
-            if (fx->delay.line[j] != NULL) {
-                __AXFXFree(fx->delay.line[j]);
-            }
-            fx->delay.line[j] = NULL;
-        }
-        OSRestoreInterrupts(nested);
+    if (!__InitParams(fx)) {
+        __FreeDelayLine(fx);
         OSRestoreInterrupts(mask);
         return FALSE;
     }
@@ -109,56 +94,20 @@ memset_done:
 }
 
 BOOL AXFXChorusExpSettingsUpdateDpl2(AXFX_CHORUS_EXP_DPL2* fx) {
-    f32** walk;
-    u32 i;
-    u32 j;
-    BOOL ok;
     BOOL result;
     BOOL mask = OSDisableInterrupts();
-    BOOL nested;
 
     fx->active |= 1;
 
-    walk = fx->delay.line;
-    for (i = 0; i < 4; i++) {
-        if (*walk == NULL) {
-            ok = FALSE;
-            goto memset_done;
-        }
-        memset(*walk, 0, fx->delay.size * 4);
-        walk++;
-    }
-    fx->delay.inPos = 0;
-    fx->delay.outPos = (fx->delay.size - (u32)(32.0f * fx->delayTime)) << 16;
-    fx->delay.lastPos = fx->delay.outPos;
-    fx->delay.sizeFP = fx->delay.size << 16;
-    ok = TRUE;
-memset_done:
-    if (ok == FALSE) {
-        nested = OSDisableInterrupts();
-        fx->active |= 1;
-        for (i = 0; i < 4; i++) {
-            if (fx->delay.line[i] != NULL) {
-                __AXFXFree(fx->delay.line[i]);
-            }
-            fx->delay.line[i] = NULL;
-        }
-        OSRestoreInterrupts(nested);
+    if (!__InitDelayLine(fx)) {
+        __FreeDelayLine(fx);
         OSRestoreInterrupts(mask);
         return FALSE;
     }
 
     result = __InitParams(fx);
-    if (result == FALSE) {
-        nested = OSDisableInterrupts();
-        fx->active |= 1;
-        for (j = 0; j < 4; j++) {
-            if (fx->delay.line[j] != NULL) {
-                __AXFXFree(fx->delay.line[j]);
-            }
-            fx->delay.line[j] = NULL;
-        }
-        OSRestoreInterrupts(nested);
+    if (!result) {
+        __FreeDelayLine(fx);
         OSRestoreInterrupts(mask);
         return FALSE;
     }
@@ -307,8 +256,9 @@ void AXFXChorusExpCallbackDpl2(AXFX_BUFFERUPDATE_DPL2* update, AXFX_CHORUS_EXP_D
 static BOOL __InitParams(AXFX_CHORUS_EXP_DPL2* fx) {
     f32 base;
     f32 depthSamp;
-    f32 step;
     f32 phaseAdd;
+    f32 step;
+    f32 grad;
     u32 i;
     u32 j;
 
@@ -343,20 +293,18 @@ static BOOL __InitParams(AXFX_CHORUS_EXP_DPL2* fx) {
     }
 
     fx->lfo.depthSamp = (s32)(65536.0f * depthSamp);
-    {
-        phaseAdd = (256.0f * fx->rate) / 32000.0f;
-        step = (32000.0f / fx->rate) * 0.00390625f;
-    }
-
-    fx->lfo.lastNum = (u32)-1;
-    fx->lfo.phase = 0;
-    fx->lfo.sign = 0;
-    fx->lfo.lastValue = 0;
-    fx->lfo.grad = 0;
+    phaseAdd = (256.0f * fx->rate) / 32000.0f;
+    step = (32000.0f / fx->rate) / 256.0f;
 
     fx->lfo.phaseAdd = (s32)(65536.0f * phaseAdd);
     fx->lfo.stepSamp = (s32)(65536.0f * step);
-    fx->lfo.gradFactor = (s32)(65536.0f * (depthSamp / step));
+    fx->lfo.phase = 0;
+    fx->lfo.sign = 0;
+    fx->lfo.lastNum = (u32)-1;
+    fx->lfo.lastValue = 0;
+    fx->lfo.grad = 0;
+    grad = depthSamp / step;
+    fx->lfo.gradFactor = (s32)(65536.0f * grad);
 
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
@@ -371,10 +319,10 @@ static BOOL __InitParams(AXFX_CHORUS_EXP_DPL2* fx) {
 static void __CalcLFO(s32* dst, AXFX_CHORUS_EXP_LFO* lfo) {
     u32 i;
     u32 phase;
-    s64 value;
-    s64 delta;
     s32 curr;
     s32 next;
+    s64 value;
+    s64 delta;
 
     for (i = 0; i < 0x60; i++) {
         phase = lfo->phase & ~0xFFFFu;
@@ -384,8 +332,9 @@ static void __CalcLFO(s32* dst, AXFX_CHORUS_EXP_LFO* lfo) {
             phase >>= 16;
             curr = lfo->table[phase];
             next = lfo->table[(phase + 1) & 0x7F];
-            delta = (s64)(next - curr);
-            lfo->grad = (s32)((s64)((u64)delta * (u64)lfo->gradFactor) >> 24);
+            delta = next - curr;
+            delta *= lfo->gradFactor;
+            lfo->grad = (s32)(delta >> 24);
             value = ((s64)curr * lfo->depthSamp) >> 24;
         } else {
             value = (s64)(lfo->lastValue + lfo->grad);

@@ -118,6 +118,9 @@ extern GetUniqueIDFunction GOAGetUniqueID;
 // 64-bit Integer reads and writes
 gsi_i64 gsiStringToInt64(const char* theNumberStr);
 void gsiInt64ToString(char theNumberStr[33], gsi_i64 theNumber);
+
+// Copies at most size - 1 characters, always terminates, returns the length.
+int fn_806D9590(char* dest, const char* src, int size);
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 #ifdef __cplusplus

@@ -259,7 +259,11 @@ OutputMode AxManager::GetOutputMode() {
 }
 
 void AxManager::SetMasterVolume(f32 volume, int frame) {
-    mMasterVolume.SetTarget(ut::Clamp(volume, 0.0f, 1.0f), (frame + 2) / 3);
+    if (volume < 0.0f) {
+        volume = 0.0f;
+    }
+
+    mMasterVolume.SetTarget(volume, (frame + 2) / 3);
 
     if (frame == 0) {
         VoiceManager::GetInstance().UpdateAllVoicesSync(Voice::SYNC_AX_VE);
