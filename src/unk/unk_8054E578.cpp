@@ -14,7 +14,6 @@
 // original file is not known.
 extern "C" {
 Event::ActionProcessor* fn_8010DB54(int type);  // BehaviorFollow, BehaviorGesture or BehaviorMoveTo
-int fn_802291BC(Event::Dialog* dialog);
 int fn_8053B02C(Event::Cut* cut);  // number of the next cut
 }
 
@@ -511,7 +510,7 @@ void Sequence::fn_80550258() {
         Cut* current = fn_80541214();
         if (current != 0 && mUnk198 > (float)current->mUnk2C) {
             mUnk198 = current->mUnk2C;
-            if (mUnk98Bit23 != 1 || (mDialog != 0 && !fn_802291BC(mDialog))) {
+            if (mUnk98Bit23 != 1 || (mDialog != 0 && !mDialog->fn_802291BC())) {
                 if (fn_8053B02C(current) != -1) {
                     fn_80541524(GetCutIndex(FindCut(fn_8053B02C(current))), 0);
                     if (mUnk50 == 1 || mUnk50 == 3) {

@@ -58,6 +58,7 @@ public:
     void fn_800DAB68(const Text& text);  // 0x800DAB68: adds a text
     void fn_800DBC1C();                // 0x800DBC1C: shows all texts completely
     bool fn_800DBCC8();                // 0x800DBCC8: whether all texts are shown completely
+    int GetFade() const { return mFade; }  // inlined in Event::Dialog (0x802291BC, 0x80229414)
 
     static TextAnimation* instance_;  // 0x8087F008
 

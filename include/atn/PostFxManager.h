@@ -39,7 +39,7 @@ public:
     unsigned char mPad32C[0x14];
     PostFxRain mRain;
     PostFxGamma mGamma;
-    unsigned char mPad778[4];
+    int mUnk778;  // +0x778: set to 17 in Event::Dialog::fn_80228FD8, 14 in fn_80229240
 };
 
 }  // namespace atn

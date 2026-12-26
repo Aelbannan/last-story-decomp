@@ -20,8 +20,9 @@ class Plane2 {
 public:
     Plane2() {}
     Plane2(const Vector3& normal, const Vector3& point) {
-        mDistance = -(point.x * normal.x + point.y * normal.y + point.z * normal.z);
+        float d = -(point.x * normal.x + point.y * normal.y + point.z * normal.z);
         mNormal.Set(normal.x, normal.y, normal.z);
+        mDistance = d;
     }
 
     // Plane through three points. Inlined in 0x8004F5B8, the name is descriptive.

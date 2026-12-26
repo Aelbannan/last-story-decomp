@@ -39,6 +39,7 @@ public:
     void fn_80227434(int expression, int number, int isRight);  // 0x80227434: shows an expression
     void fn_80226B28(int a, int b);                             // 0x80226B28: selects the scene of the configuration
     void fn_80227F78(const atn::LipSyncData* data);             // 0x80227F78: starts to move the lips
+    const CharaTask* GetChara() const { return mChara; }        // inlined in Event::Dialog::fn_8022960C
 
 private:
     // Inlined everywhere, the name is descriptive.

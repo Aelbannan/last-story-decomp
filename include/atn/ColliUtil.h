@@ -34,6 +34,7 @@ bool fn_8005339C(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& t
 int fn_8005361C(ColliEntry* entry, const ColliSegment& segment, const Sphere& sphere);          // 0x8005361C
 int fn_80053BD0(ColliEntry* entry, const ColliSegment& segment, const ColliCapsuleShape& capsule);  // 0x80053BD0
 bool fn_80054038(ColliEntry* entry, const ColliSegment& segment, const ColliTriangle& triangle);    // 0x80054038
+bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxBound& box);         // 0x8005454C
 int fn_800551BC(ColliEntry* entry, const ColliCapsuleShape& capsule, const Sphere& sphere);     // 0x800551BC
 bool fn_80055810(ColliEntry* entry, const ColliCapsuleShape& a, const ColliCapsuleShape& b);        // 0x80055810
 bool fn_8005691C(ColliEntry* entry, const ColliCapsuleShape& capsule, const ColliTriangle& triangle);  // 0x8005691C
