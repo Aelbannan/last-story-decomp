@@ -38,7 +38,6 @@ extern "C" s32 __DVDGetDriveStatus(void);
 #define OS_FONT_SIZE_SJIS (3840 + 1179648)
 
 // Instances of other classes. The original names are unknown.
-extern HomeButtonMenu* lbl_8087F4E8;
 extern atn::Task* lbl_8087F530;      // parent of the tasks that always exist
 extern atn::VideoTHP* lbl_8087F010;  // the movie that is playing
 
@@ -488,7 +487,7 @@ void ErrorManager::fn_80363DBC() {
     if (!IsLoading()) {
         if (mUnk0C) {
             atn::WiiPad* pad = atn::WiiPad::instance_;
-            if (pad != 0 && !(lbl_8087F4E8 != 0 && lbl_8087F4E8->IsOpen())) {
+            if (pad != 0 && !(HomeButtonMenu::instance_ != 0 && HomeButtonMenu::instance_->IsOpen())) {
                 if (!atn::WiiPad::instance_->IsConnected(0)) {
                     error = ERROR_PAD_DISCONNECTED;
                 }
@@ -523,8 +522,8 @@ void ErrorManager::fn_80363DBC() {
         if (mUnk00 >= ERROR_DVD_FATAL && mUnk00 <= ERROR_DVD_RETRY && __DVDGetDriveStatus() == 0) {
             error = mUnk00;
         }
-        if (GetUnk00() >= ERROR_PAD_DISCONNECTED && GetUnk00() <= ERROR_PAD_NO_EXTENSION && lbl_8087F4E8 != 0 &&
-            lbl_8087F4E8->IsOpen()) {
+        if (GetUnk00() >= ERROR_PAD_DISCONNECTED && GetUnk00() <= ERROR_PAD_NO_EXTENSION &&
+            HomeButtonMenu::instance_ != 0 && HomeButtonMenu::instance_->IsOpen()) {
             error = mUnk00;
         }
     }

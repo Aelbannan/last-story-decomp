@@ -40,8 +40,6 @@
 // Allocates the memory for the effects (0x80234A8C), its class is unknown.
 extern "C" void fn_80239794(int, int, int, int);
 
-extern HomeButtonMenu* lbl_8087F4E8;
-
 // The original names are unknown.
 atn::Task* lbl_8087F530;      // parent of the tasks that always exist
 Unk8087F534* lbl_8087F534;
@@ -74,7 +72,7 @@ int main() {
         atn::RenderManager::instance_->fn_800BDBC8();
 
         lbl_8087F534->mUnk18.Start();
-        if (!lbl_8087F4E8->IsOpen()) {
+        if (!HomeButtonMenu::instance_->IsOpen()) {
             lbl_8087F530->fn_800D2494();
             lbl_8087EE98->fn_8004D124();
         }
@@ -82,7 +80,7 @@ int main() {
 
         lbl_8087F530->fn_800D2D7C();
         lbl_8087F530->fn_800D2AD8();
-        lbl_8087F4E8->fn_8044073C();
+        HomeButtonMenu::instance_->fn_8044073C();
         if (Config::instance_->mDrawCollision) {
             lbl_8087EE98->fn_8004D258(1, 0, Config::instance_->mDrawColliAttrColor, -1,
                                       Config::instance_->mDrawBirdViewColli);

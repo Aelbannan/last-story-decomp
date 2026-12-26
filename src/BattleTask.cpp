@@ -3525,7 +3525,7 @@ void BattleTask::fn_8010220C(int a) {
     mUnkCB30->GetVars().SetVariableFloat("colorB", b);
     mUnkCB30->GetVars().SetVariableFloat("on", on);
     atn::Vector2 stick(0.0f, 0.0f);
-    if (HomeButtonMenu::instance_->mField04.mField80 != 1) {
+    if (HomeButtonMenu::instance_->mState != HomeButtonMenu::STATE_OPEN) {
         stick.x = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
         stick.y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
     }

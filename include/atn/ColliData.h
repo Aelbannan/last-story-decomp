@@ -62,7 +62,9 @@ struct ColliTreeNode {
 };
 
 struct ColliTreeData {
-    int mUnk00[5];         // +0x00
+    int mUnk00;            // +0x00
+    int mUnk04;            // +0x04
+    Vector3 mUnk08;        // +0x08, three floats (0x8043FEE8)
     ColliTreeNode* mRoot;  // +0x14
 };
 

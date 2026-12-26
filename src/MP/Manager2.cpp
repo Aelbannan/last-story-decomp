@@ -25,6 +25,7 @@
 #include "GameUI.h"
 #include "GameVoice.h"
 #include "GimmickManager.h"
+#include "HomeButtonMenu.h"
 #include "HomingBullet.h"
 #include "Inventory.h"
 #include "LogMessageTask.h"
@@ -85,12 +86,6 @@ namespace MP {
 int lbl_8087E160 = 1;  // version, sent as lbl_80791B00 when the consoles look for each other
 char lbl_80791B00[] = "lw_debug";
 }
-
-// The class of a singleton, only with the members that are used here. The name is descriptive.
-struct FriendTask {  // instance lbl_8087F4E8
-    unsigned char mUnk00[0x88];
-    int mUnk88;  // +0x88, 0 during the multiplayer
-};
 
 // The options of fn_8003EA3C, sizeof 0x18. Descriptive name.
 struct SkillOption {
@@ -171,7 +166,6 @@ extern MP::D2AMpMenuResult* lbl_8087F5E4;
 extern const SkillOption lbl_807C6B90;  // the default options
 extern const char* const lbl_808875A4;
 extern const char* const lbl_808875A8;
-extern FriendTask* lbl_8087F4E8;
 extern MP::D2AMpMenu* lbl_8087F59C;
 extern MP::PacketPackMP* lbl_8087F62C;
 extern int lbl_8087F630;
@@ -662,8 +656,8 @@ struct LobbyData : atn::net::FuncMessagePayload {
 #pragma pack(pop)
 
 Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
-    if (lbl_8087F4E8 != 0 && lbl_8087F4E8->mUnk88 == 1) {
-        lbl_8087F4E8->mUnk88 = 0;
+    if (HomeButtonMenu::instance_ != 0 && HomeButtonMenu::instance_->mIsEnabled == 1) {
+        HomeButtonMenu::instance_->mIsEnabled = 0;
     }
     lbl_8087F628 = ManagerMP::CreateInstance();
     lbl_8087F62C = PacketPackMP::CreateInstance();
@@ -829,8 +823,8 @@ Manager2::~Manager2() {
     if (atn::WiiPad::instance_ != 0) {
         atn::WiiPad::instance_->mUnk40E0[0] = 0;
     }
-    if (lbl_8087F4E8 != 0 && lbl_8087F4E8->mUnk88 == 0) {
-        lbl_8087F4E8->mUnk88 = 1;
+    if (HomeButtonMenu::instance_ != 0 && HomeButtonMenu::instance_->mIsEnabled == 0) {
+        HomeButtonMenu::instance_->mIsEnabled = 1;
     }
 }
 

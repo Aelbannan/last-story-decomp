@@ -36,8 +36,6 @@ int fn_80097E80(atn::Model* model, int a);  // updates the motions; have the nod
 void fn_8037529C(GameTask* game, int a, int color, int b, int c, int frame);  // starts a fade
 }
 
-extern HomeButtonMenu* lbl_8087F4E8;
-
 static const char* const sPageSound = "SE_UICOM_022";
 
 // Movies that exist once for every language.
@@ -166,7 +164,7 @@ void TutorialTask::fn_805BA938() {
     fn_805BC1C4();
     atn::SE::Play(sPageSound, 0.5f, 0, -1);
     mUnk5BC = 1;
-    lbl_8087F4E8->mField04.mField84 = 1;
+    HomeButtonMenu::instance_->mIsEnabled = 1;
     if (mPages[mPage].mVideo != 0) {
         mUnk5BC = 0;
         mPages[mPage].mVideo->VFunc06();
@@ -188,7 +186,7 @@ void TutorialTask::fn_805BA938() {
             EnvSeManager::instance_->fn_803606CC(0, 8, 15);
             EnvSeManager::instance_->fn_80360780(0, 8, 15);
         }
-        lbl_8087F4E8->mField04.mField84 = 0;
+        HomeButtonMenu::instance_->mIsEnabled = 0;
     }
 }
 
@@ -424,7 +422,7 @@ void TutorialTask::fn_805BB658() {
 
 // 0x805BBD80
 void TutorialTask::fn_805BBD80() {
-    lbl_8087F4E8->mField04.mField84 = 1;
+    HomeButtonMenu::instance_->mIsEnabled = 1;
     mPages[mPage].mLayout->FreezeTask();
     if (mPages[mPage].mVideo != 0) {
         mPages[mPage].mVideo->VFunc07();

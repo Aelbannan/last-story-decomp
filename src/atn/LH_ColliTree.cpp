@@ -1,20 +1,8 @@
 #include "atn/LH_ColliTree.h"
 
+#include "Unk8043FA08.h"
 #include "atn/LoadColliTree.h"
 #include "atn/Loader.h"
-
-namespace atn {
-
-struct ColliTreeBuilder {
-    unsigned int mPad00[8];         // +0x00
-    ColliTreeData* mTreeData;       // +0x20
-    unsigned int mPad24[5];         // +0x24
-};
-
-} // namespace atn
-
-extern "C" void fn_8043FA08(atn::ColliTreeBuilder* builder, char* buffer);
-extern "C" void fn_8043FE90(atn::ColliTreeBuilder* builder, int flag);
 
 namespace atn {
 
@@ -22,11 +10,9 @@ LoadColliTree::~LoadColliTree() {}
 
 void LoadColliTree::VFunc01() {
     if (mState == 2) {
-        ColliTreeBuilder builder;
-        fn_8043FA08(&builder, mBuffer);
-        mTreeData = builder.mTreeData;
+        Unk8043FA08 file(mBuffer);
+        mTreeData = file.mTreeData;
         SetState(3);
-        fn_8043FE90(&builder, -1);
     }
 }
 

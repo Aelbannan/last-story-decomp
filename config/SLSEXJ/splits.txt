@@ -2441,10 +2441,11 @@ HomeButtonMenu.cpp:
 	.text       start:0x804405F8 end:0x80440B24
 	.rodata     start:0x807544C8 end:0x80754500
 	.data       start:0x8078F258 end:0x8078F290
+	.sbss       start:0x8087F4E8 end:0x8087F4F0
 	.sdata2     start:0x80886A20 end:0x80886A40
 
-unk/unk_80440B2C.cpp:
-	.text       start:0x80440B2C end:0x80441590
+unk/unk_80440B24.cpp:
+	.text       start:0x80440B24 end:0x80441590
 	.rodata     start:0x80754500 end:0x807545F0
 	.data       start:0x8078F290 end:0x8078F2B8
 	.sdata2     start:0x80886A40 end:0x80886A80
@@ -3128,6 +3129,12 @@ ReplayBuffer.cpp:
 	.sbss       start:0x8087F998 end:0x8087F9A0
 	.sdata2     start:0x80888018 end:0x80888058
 
+ResetShutdown.cpp:
+	.text       start:0x80570B4C end:0x80571630
+	.rodata     start:0x8075FFB0 end:0x8075FFB8
+	.sbss       start:0x8087F9A0 end:0x8087F9A8
+	.sdata2     start:0x80888058 end:0x80888060
+
 SelectMember.cpp:
 	.text       start:0x80571630 end:0x805727A8
 	.rodata     start:0x8075FFB8 end:0x807600C8
@@ -3152,9 +3159,11 @@ unk/unk_805763FC.cpp:
 	.sbss       start:0x8087F9B8 end:0x8087F9C0
 	.sdata2     start:0x80888088 end:0x80888098
 
-unk/unk_8057E840.cpp:
-	.text       start:0x8057E840 end:0x8057F0FC
+SetConfig.cpp:
+	.text       start:0x8057E840 end:0x8057F284
 	.rodata     start:0x80761050 end:0x807611F0
+	.data       start:0x80796790 end:0x807967A8
+	.sbss       start:0x8087F9C0 end:0x8087F9C8
 	.sdata2     start:0x80888098 end:0x808880C0
 
 ShopBase.cpp:

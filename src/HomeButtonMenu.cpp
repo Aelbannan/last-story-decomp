@@ -1,81 +1,119 @@
 #include "HomeButtonMenu.h"
+
+#include <revolution/KPAD.h>
+
+#include "HomeButtonMenuUtil.h"
+#include "MemoryTag.h"
 #include "ResetShutdown.h"
-#include "atn/EffectManager.h"
-#include "atn/IRender.h"
 #include "atn/AudioDevice.h"
+#include "atn/DrawHelper.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/NandManager.h"
 #include "atn/Pad.h"
 #include "atn/RenderManager.h"
 #include "atn/SoundManager.h"
 #include "atn/WiiPad.h"
 
-extern "C" void fn_804410C0(HomeButtonMenuSub*, HomeButtonMenuField*, HomeButtonMenuField*);
-extern "C" void fn_804413D4(HomeButtonMenu*);
-extern "C" void fn_80440994(HomeButtonMenu*);
-extern "C" void fn_80441170(int*);
-extern "C" int fn_804411DC(int*);
-extern "C" float lbl_80886A20;
+HomeButtonMenu* HomeButtonMenu::instance_;
 
-HomeButtonMenu::~HomeButtonMenu() {
-    fn_804410C0(&mField04, &mField98, &mField9C);
+void HomeButtonMenu::fn_804405F8(atn::Task* parent) {
+    if (instance_ == 0) {
+        instance_ = new (MEMORY_TAG_1, "", "", 0) HomeButtonMenu(parent);
+    }
 }
 
-void HomeButtonMenu::Render(atn::RenderManager* render) {
-    fn_804413D4(this);
+HomeButtonMenu::HomeButtonMenu(atn::Task* parent)
+    : mState(STATE_CLOSED), mIsEnabled(1), mIsIconVisible(0), mIsIconEnabled(1), mParent(parent), mIconTime(0) {
+    fn_80440F64(&mInfo, &mSoundData, &mSoundBuffer);
+    mIcon.fn_800D594C("/hbm/ban_home_button.texture");
+}
+
+HomeButtonMenu::~HomeButtonMenu() {
+    fn_804410C0(&mInfo, &mSoundData, &mSoundBuffer);
 }
 
 void HomeButtonMenu::fn_8044073C() {
-    if (mField04.mField80 == 0) {
-        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_17) != 0 ||
-            atn::Pad::instance_->Press(atn::Pad::PORT_1, atn::Pad::KEY_17) != 0 ||
-            atn::Pad::instance_->Press(atn::Pad::PORT_2, atn::Pad::KEY_17) != 0 ||
-            atn::Pad::instance_->Press(atn::Pad::PORT_3, atn::Pad::KEY_17) != 0) {
-            if (mField04.mField84 != 0) {
-                if (!atn::NandManager::instance_->IsBusy()) {
-                    mField04.mField80 = 1;
-                    atn::SoundManager::instance_->SetPauseAll(1, 1, 9);
-                    atn::AudioDevice::GetInstance()->fn_8004A2CC(1, 1, 8);
-                    fn_80441170(&mField04.mField40);
-                    atn::WiiPad::instance_->fn_800DF0F0(1);
-                    atn::WiiPad::instance_->mUnk40E0[0] = 0;
-                    for (int i = 0; i < 4; i++) {
-                        KPADEnableDPD(i);
-                    }
-                    mField04.mField88 = 0;
-                    goto renderCheck;
+    if (mState == STATE_CLOSED) {
+        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_17) ||
+            atn::Pad::instance_->Press(atn::Pad::PORT_1, atn::Pad::KEY_17) ||
+            atn::Pad::instance_->Press(atn::Pad::PORT_2, atn::Pad::KEY_17) ||
+            atn::Pad::instance_->Press(atn::Pad::PORT_3, atn::Pad::KEY_17)) {
+            if (mIsEnabled && !atn::NandManager::instance_->IsBusy()) {
+                mState = STATE_OPEN;
+                atn::SoundManager::instance_->SetPauseAll(1, 1, 9);
+                atn::AudioDevice::GetInstance()->fn_8004A2CC(1, 1, 8);
+                fn_80441170(&mControllers);
+                atn::WiiPad::instance_->fn_800DF0F0(1);
+                atn::WiiPad::instance_->mUnk40E0[0] = 0;
+                for (int i = 0; i < 4; i++) {
+                    KPADEnableDPD(i);
                 }
-            }
-            if (mField04.mField88 == 0 && mField04.mField8C != 0) {
-                mField04.mField88 = 1;
-                mFieldD0 = 0;
+                mIsIconVisible = 0;
+            } else if (!mIsIconVisible && mIsIconEnabled) {
+                mIsIconVisible = 1;
+                mIconTime = 0;
             }
         }
-    renderCheck:
-        if (mField04.mField88 != 0) {
-            fn_80440994(this);
+        if (mIsIconVisible) {
+            fn_80440994();
         }
-    } else if (mField04.mField80 == 1) {
-        int result = fn_804411DC(&mField04.mField40);
-        if (result >= 0) {
-            switch (result) {
-            case 1:
+    } else if (mState == STATE_OPEN) {
+        int button = fn_804411DC(&mControllers);
+        if (button >= 0) {
+            switch (button) {
+            case HBM_SELECT_BTN1:
                 ResetShutdown::instance_->fn_80571560(1);
-                mField04.mField80 = 2;
+                mState = STATE_END;
                 break;
-            case 2:
+            case HBM_SELECT_BTN2:
                 ResetShutdown::instance_->fn_805714E0(1);
-                mField04.mField80 = 2;
+                mState = STATE_END;
                 break;
             default:
                 atn::SoundManager::instance_->SetPauseAll(0, 1, 9);
                 atn::AudioDevice::GetInstance()->fn_8004A2CC(0, 1, 0);
                 atn::WiiPad::instance_->fn_800DF0F0(0);
                 atn::WiiPad::instance_->mUnk40E0[0] = 1;
-                mField04.mField80 = 0;
+                mState = STATE_CLOSED;
                 break;
             }
         } else {
-            atn::RenderManager::instance_->AddRender(this, 0x13, lbl_80886A20);
+            atn::RenderManager::instance_->AddRender(this, 19, -100000.0f);
         }
+    }
+}
+
+void HomeButtonMenu::Render(atn::RenderManager* render) {
+    fn_804413D4();
+}
+
+// 0x80440994
+void HomeButtonMenu::fn_80440994() {
+    float alpha = 1.0f;
+    if (mIconTime < 8) {
+        alpha = mIconTime / 8.0f;
+    } else if (mIconTime > 38) {
+        alpha = (46 - mIconTime) / 8.0f;
+    }
+    unsigned int color = ((unsigned int)(255.0f * alpha) << 24) | 0xFFFFFF;
+
+    // The icon keeps its shape on a 16:9 picture.
+    atn::GraphicsDevice* device = atn::GraphicsDevice::instance_;
+    float aspect = device->mIsWide ? 4.0f / 3.0f : 1.0f;
+    int viWidth = device->mRenderMode.viWidth;
+    int viHeight = device->mRenderMode.viHeight;
+    float scaleX = (float)device->mWidth / (float)viWidth;
+    float scaleY = (float)device->mHeight / (float)viHeight;
+    float width = 64.0f;
+    float height = 64.0f;
+    width /= scaleY * (aspect * scaleX);
+    height *= scaleY;
+    atn::DrawHelper::instance_->mUnkA0 = 19;
+    atn::DrawHelper::instance_->DrawD2(60.0f, 60.0f, -10000.0f, width, height, color, &mIcon, true);
+    atn::DrawHelper::instance_->mUnkA0 = 18;
+
+    mIconTime++;
+    if (mIconTime > 46) {
+        mIsIconVisible = 0;
     }
 }

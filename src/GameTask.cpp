@@ -177,7 +177,6 @@ extern int lbl_8087F438;  // the time of the start is stored
 extern GameSaveData* lbl_8087F460;  // save data for the next GameTask
 extern int lbl_8087F470;
 extern BattleResult* lbl_8087F040;
-extern HomeButtonMenu* lbl_8087F4E8;
 extern ShopBuySell* lbl_8087F9C8;
 extern ShopColor* lbl_8087F9D0;
 extern ShopIdentify* lbl_8087F9D8;
@@ -543,7 +542,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     }
     lbl_8087F120->SetTaskPause(1);
     mBattleCameraFile.VFunc01("/camera/battle/cm000_lv000_00.xsca");
-    lbl_8087F4E8->mField04.mField84 = 0;
+    HomeButtonMenu::instance_->mIsEnabled = 0;
     if (lbl_8087F610 == 0) {
         ErrorManager::instance_->mUnk0C = 1;
         if (atn::WiiPad::instance_ != 0) {
@@ -609,8 +608,8 @@ GameTask::~GameTask() {
     atn::RenderConfig::instance_->fn_80366DF8(0);
     atn::RenderConfig::instance_->fn_80366E00(1.0f);
 
-    if (lbl_8087F610 == 0 && lbl_8087F4E8 != 0) {
-        lbl_8087F4E8->mField04.mField84 = 1;
+    if (lbl_8087F610 == 0 && HomeButtonMenu::instance_ != 0) {
+        HomeButtonMenu::instance_->mIsEnabled = 1;
     }
     if (atn::Pad::instance_ != 0) {
         fn_800A5B30(atn::Pad::instance_, 5);
@@ -794,7 +793,7 @@ bool GameTask::Query() {
                 stageSelectData_.mEnable = 0;
             }
             if (lbl_8087F610 == 0) {
-                lbl_8087F4E8->mField04.mField84 = 1;
+                HomeButtonMenu::instance_->mIsEnabled = 1;
             }
             if (IsFinishedDungeon(mOption.mMapType, mOption.mMapId, mOption.mMapSubId)) {
                 PlayerTask* player = PlayerManager::instance_->GetHead();
@@ -1357,7 +1356,7 @@ void GameTask::LoopExecute() {
                 GameBgm::instance_->fn_8037D34C()) {
                 GameBgm::instance_->fn_8037D3E8(0, 16, 45);
             }
-            lbl_8087F4E8->mField04.mField84 = 1;
+            HomeButtonMenu::instance_->mIsEnabled = 1;
             lbl_8087F534->mUnk60.End();
             break;
         }
@@ -3012,7 +3011,7 @@ void GameTask::fn_8036F268(int mapType, int mapId, int mapSubId, int pointId, in
     } else {
         mUnk5698 = 0;
     }
-    lbl_8087F4E8->mField04.mField84 = 0;
+    HomeButtonMenu::instance_->mIsEnabled = 0;
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->fn_803EBAC8(60, 0);
         GameVoice::instance_->fn_803EB4A8(0, 0);
@@ -3083,7 +3082,7 @@ void GameTask::fn_8036FB4C(int arg1) {
     }
     GameUI::instance_->fn_803E4510();
     mUnk56E8 = arg1;
-    lbl_8087F4E8->mField04.mField84 = 0;
+    HomeButtonMenu::instance_->mIsEnabled = 0;
 }
 
 // 0x8036FC58
@@ -3106,7 +3105,7 @@ void GameTask::fn_8036FC58() {
         mUnk563C = -1;
     }
     mCamera.fn_803933A4();
-    lbl_8087F4E8->mField04.mField84 = 1;
+    HomeButtonMenu::instance_->mIsEnabled = 1;
 }
 
 // 0x8036FD4C
@@ -3592,7 +3591,7 @@ void GameTask::StartEvent() {
             mCamera.SetMode(mCamera.mUnk804);
         }
     }
-    lbl_8087F4E8->mField04.mField84 = 0;
+    HomeButtonMenu::instance_->mIsEnabled = 0;
     fn_800A5B30(atn::Pad::instance_, 10);
     VISetTimeToDimming(1);
     fn_8037177C();
@@ -3618,7 +3617,7 @@ void GameTask::EndEvent() {
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->fn_803EB4A8(0, 0);
     }
-    lbl_8087F4E8->mField04.mField84 = 1;
+    HomeButtonMenu::instance_->mIsEnabled = 1;
     fn_800A5B30(atn::Pad::instance_, 5);
     VISetTimeToDimming(0);
 }

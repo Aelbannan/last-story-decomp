@@ -2,7 +2,10 @@
 #ifndef SETCONFIG_H
 #define SETCONFIG_H
 
-// Settings of the "SetConfig" debug folder, sizeof 0xAC. Partial layout.
+#include "atn/MindowsScopePtr.h"
+
+// Settings of the "SetConfig" debug folder, sizeof 0xAC. The class name is in the RTTI at 0x807967A0. The names in quotes
+// at the members are the labels in the debug menu (0x8057EAF4).
 class SetConfig {
 public:
     // Settings of the GameCamera, the type name is unknown.
@@ -13,43 +16,51 @@ public:
         bool fn_801156F8() const { return (mUnk10 & 8) == 8; }               // 0x801156F8, weak
         float fn_801156E0() const { return 1.0f + 0.3f * (mUnk0C - 1.0f); }  // 0x801156E0, weak
 
-        float mUnk00;  // +0x00, speed of the camera that turns behind the player in some actions (0x8038F52C)
-        float mUnk04;  // +0x04, the same in general (0x8037EF48)
-        float mUnk08;  // +0x08, speed of the camera that follows a turn of the player (0x8037F9AC)
-        float mUnk0C;  // +0x0C, speed of the camera while the player aims (0x80384188)
+        void SetDefault();  // inlined in 0x8057E8C8 and 0x8057EF44 like those of the next structs, name descriptive
+
+        float mUnk00;  // +0x00, "AttackTurnSpeed": the camera turns behind the player in some actions (0x8038F52C)
+        float mUnk04;  // +0x04, "TurnSpeed": the same in general (0x8037EF48)
+        float mUnk08;  // +0x08, "RollbackSpeed": the camera follows a turn of the player (0x8037F9AC)
+        float mUnk0C;  // +0x0C, "CameraRotSpeed": speed of the camera while the player aims (0x80384188)
         // +0x10, flags: 1 and 2 invert the camera stick, 4 and 8 the same while the player aims (0x80384188), 0x10
         // lets the camera swing (0x803918EC)
         unsigned int mUnk10;
-        float mUnk14;  // +0x14, frames until the camera follows the player, times 10 (0x8037F9AC)
+        float mUnk14;  // +0x14, "RotDelay": frames until the camera follows the player, times 10 (0x8037F9AC)
     };
 
     // Settings of the controller, sizeof 0x1C (0x801231D0 reads them through 0x80122280). Probably the
     // SetConfig::ControllerConfig of LastWorld_tools.rso.
     struct Unk24 {
+        void SetDefault();
+
         int mUnk00;  // +0x00
-        int mUnk04;  // +0x04, no protection from damage in mode 6, 5 (0x801533C8); 1 for the pointer in the tutorials
-        int mUnk08;  // +0x08, first setting of the page "option_controller_b" (0x80521E84)
-        // +0x0C, swaps the commands 8 and 9 of the controller page (0x80522DDC), selects the texture of a button
+        int mUnk04;  // +0x04, "AttackType": no protection from damage in mode 6, 5 (0x801533C8); 1 for the pointer in the tutorials
+        int mUnk08;  // +0x08, "DiveType": first setting of the page "option_controller_b" (0x80521E84)
+        // +0x0C, "InTacviewType": swaps the commands 8 and 9 of the controller page (0x80522DDC), selects the texture of a button
         // (0x804CB2F0, 0x803E3468)
         int mUnk0C;
-        int mUnk10;               // +0x10, swaps the commands 6 and 7, or L and ZL (0x803E3468)
+        int mUnk10;               // +0x10, "GatheringType": swaps the commands 6 and 7, or L and ZL (0x803E3468)
         unsigned char mUnk14[8];  // +0x14, cleared (0x8057EF44)
     };
 
     // Settings of the first half of the screen page, copied as a whole in 0x803BD79C like the next one. The type names are
     // unknown.
     struct Unk58 {
-        int mUnk00;                  // +0x00, 1 to 3: which lines are shown (0x801055A8)
-        int mUnk04;                  // +0x04, 0 or 1: shows the HP of the characters (0x803D2A6C)
-        int mUnk08;                  // +0x08, shows the numbers of the damage of the own side (0x80108C10)
-        int mUnk0C;                  // +0x0C, shows the numbers of the damage of the enemies (0x80108C10)
+        void SetDefault();
+
+        int mUnk00;                  // +0x00, "DrawHateLine", 1 to 3: which lines are shown (0x801055A8)
+        int mUnk04;                  // +0x04, "DrawEnemyHP": shows the HP of the characters (0x803D2A6C)
+        int mUnk08;                  // +0x08, "DrawEnemyPopup": shows the numbers of the damage of the own side (0x80108C10)
+        int mUnk0C;                  // +0x0C, "DrawFriendPopup": shows the numbers of the damage of the enemies (0x80108C10)
         unsigned char mUnk10[0x10];  // +0x10, cleared (0x8057EF44)
     };
     struct Unk78 {
-        int mUnk00;                 // +0x00, 0 or 1
-        int mUnk04;                 // +0x04, 0 or 1: shows the tutorials (0x80370914)
-        int mUnk08;                 // +0x08, 0 to 2; 2: an event can be skipped at once (0x8036AB18)
-        int mUnk0C;                 // +0x0C, 0 or 1
+        void SetDefault();
+
+        int mUnk00;                 // +0x00, "ShowDialog"
+        int mUnk04;                 // +0x04, "ShowTutorial": shows the tutorials (0x80370914)
+        int mUnk08;                 // +0x08, "EventSkipType", 0 to 2; 2: an event can be skipped at once (0x8036AB18)
+        int mUnk0C;                 // +0x0C, "EventCameraControl"
         unsigned char mUnk10[0xC];  // +0x10, cleared (0x8057EF44)
     };
 
@@ -69,18 +80,20 @@ public:
 
     // Settings of the sound, copied as a whole in 0x80524F3C. The names are descriptive.
     struct Sound {
-        int mMode;         // +0x00, 0 to 2, selects a mode of the SoundManager
-        float mVolume0;  // +0x04, 0.0 to 1.0, in the order of the option page
-        float mVolume1;  // +0x08
-        float mVolume2;  // +0x0C
+        int mMode;         // +0x00, "SoundType", 0 to 2, selects a mode of the SoundManager
+        float mVolume0;    // +0x04, "BGM Volume", 0.0 to 1.0
+        float mVolume1;    // +0x08, "SE Volume"
+        float mVolume2;    // +0x0C, "Voice Volume"
     };
 
     static SetConfig* GetInstance() { return instance_; }  // 0x801156C4, name descriptive
     static SetConfig* instance_;  // 0x8087F9C0
 
     static void fn_8057E8C8();             // 0x8057E8C8: creates instance_
+    SetConfig();                           // inlined in 0x8057E8C8
     void fn_8057EAF4();                    // 0x8057EAF4: builds the debug menu
     void fn_8057EF44();                    // 0x8057EF44: sets the default values
+    void fn_8057F0FC();                    // 0x8057F0FC: takes the sound mode from the settings of the console
     void SetSoundMode(int mode);           // 0x8057F158
     void SetBrightness(int brightness);    // 0x8057F19C
     void SetSound(const Sound& sound);     // 0x8057F1B8
@@ -97,22 +110,23 @@ public:
 
     int GetUnk() const { return 0; }  // 0x8052C0EC, always 0 in this version; NewCampTask reads its texts again after a change
 
-    unsigned char mPad00[4];
-    int mUnk04;  // +0x04, 0 or 1: the picture of the lever (0x803D2A6C)
-    int mUnk08;  // +0x08, selects the button shown for the view of the battlefield (0x8036C010)
-    int mUnk0C;  // +0x0C, shows the HP of the player (0x803D2A6C)
-    int mUnk10;  // +0x10, the script asks for a save (0x803A3CA8)
-    int mUnk14;  // +0x14, shows the help of the commands in the TacView (0x805AA99C, 0x805AD120)
-    int mUnk18;  // +0x18, shows the lines of the hate (0x801055A8)
-    int mUnk1C;  // +0x1C, set to 1 when the right stick is moved in the camp menu (0x8052BD90)
-    int mUnk20;  // +0x20, 0..2: button that ends a charge (0x801A37DC)
+    atn::MindowsScopePtr mFolder;  // +0x00
+    int mUnk04;  // +0x04, "shakeType", 0 or 1: the picture of the lever (0x803D2A6C)
+    int mUnk08;  // +0x08, "SwingReplay": selects the button shown for the view of the battlefield (0x8036C010)
+    int mUnk0C;  // +0x0C, "PlayerHpBarShow": shows the HP of the player (0x803D2A6C)
+    int mUnk10;  // +0x10, "autoSave": the script asks for a save (0x803A3CA8)
+    int mUnk14;  // +0x14, "TacviewHint": shows the help of the commands in the TacView (0x805AA99C, 0x805AD120)
+    int mUnk18;  // +0x18, "DrawHateLine": shows the lines of the hate (0x801055A8)
+    int mUnk1C;  // +0x1C, "CampVariation": set to 1 when the right stick is moved in the camp menu (0x8052BD90)
+    int mUnk20;  // +0x20, "WindKey", 0..2: button that ends a charge (0x801A37DC)
     Unk24 mUnk24;                // +0x24
     Unk40 mUnk40;                // +0x40
     Unk58 mUnk58;                // +0x58
     Unk78 mUnk78;                // +0x78
     Sound mSound;                // +0x94
     int mBrightness;             // +0xA4, -5 to 5 (0x8057F19C)
-    unsigned char mUnkA8[4];
+
+    virtual ~SetConfig();  // 0x8057E840; it stands after the members, the vtable pointer is at +0xA8
 };
 
 #endif  // SETCONFIG_H

@@ -60,8 +60,6 @@ void fn_800E0000(std::vector<std::wstring>* lines, const wchar_t* text, float wi
                  int d);
 }
 
-extern HomeButtonMenu* lbl_8087F4E8;  // its instance, created by 0x804405F8
-
 void fn_803E6D4C(atn::D2A_TaskInstanceFBig* task, const CharaParam* param);
 void fn_803E746C(atn::D2A_TaskInstanceFBig* task, int job);
 
@@ -3422,7 +3420,7 @@ void GameUI::fn_803DBD44() {
             mUnk1154++;
             mWeakpointText->MeltTask();
             if (mUnk1154 < 150) {
-                if (lbl_8087F4E8 == 0 || lbl_8087F4E8->mField04.mField80 != 1) {
+                if (HomeButtonMenu::instance_ == 0 || HomeButtonMenu::instance_->mState != HomeButtonMenu::STATE_OPEN) {
                     if (Config::GetInstance()->mUnk48C.fn_801231D0(48)) {
                         mUnk1154 = 150;
                     }
@@ -3458,7 +3456,7 @@ void GameUI::fn_803DBD44() {
         } else {
             mWeakpointOpen->MeltTask();
         }
-        if (lbl_8087F4E8 == 0 || lbl_8087F4E8->mField04.mField80 != 1) {
+        if (HomeButtonMenu::instance_ == 0 || HomeButtonMenu::instance_->mState != HomeButtonMenu::STATE_OPEN) {
             if (Config::GetInstance()->mUnk48C.fn_801231D0(48)) {
                 mUnk1150 = 1;
                 mUnk1154 = 0;

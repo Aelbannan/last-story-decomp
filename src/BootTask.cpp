@@ -9,7 +9,6 @@
 
 extern "C" {
 
-void fn_8057F0FC(SetConfig* config);
 void fn_802144A8();
 unsigned int fn_803CE148();
 }
@@ -31,7 +30,7 @@ bool BootTask::Query() {
         atn::AudioDevice::GetInstance()->fn_80046EE0("/sound/LastWorld_xx.brsar");
         atn::SoundManager::instance_->mUnk2A10 = atn::AudioDevice::GetInstance()->fn_800499D0();
         if (SetConfig::instance_ != 0) {
-            fn_8057F0FC(SetConfig::instance_);
+            SetConfig::instance_->fn_8057F0FC();
         }
         fn_802144A8();
         atn::AudioDevice::GetInstance()->SetSoundHeap(fn_803CE148());

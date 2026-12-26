@@ -2,6 +2,8 @@
 #ifndef HOMEBUTTONMENU_H
 #define HOMEBUTTONMENU_H
 
+#include <revolution/HBM.h>
+
 #include "atn/IRender.h"
 #include "atn/Texture.h"
 
@@ -9,39 +11,42 @@ namespace atn {
 class Task;
 }
 
-struct HomeButtonMenuSub {
-    char mPad00[0x40];
-    int mField40;
-    char mPad44[0x3C];
-    int mField80;
-    int mField84;
-    int mField88;
-    int mField8C;
-    char mPad90[4];
-};
-
-struct HomeButtonMenuField {
-    char mPad[4];
-};
-
+// The home button menu of the SDK library, sizeof 0xD4 (0x804405F8). The class name is in the RTTI at 0x8078F288, the other
+// names are descriptive. The functions that call the library are free functions in the next file (0x80440B24).
 class HomeButtonMenu : public atn::IRender {
 public:
+    enum State {
+        STATE_CLOSED = 0,
+        STATE_OPEN = 1,
+        STATE_END = 2  // the player has chosen to leave the game
+    };
+
     static void fn_804405F8(atn::Task* parent);  // 0x804405F8: creates the instance
     void fn_8044073C();                          // 0x8044073C: once per frame
 
+    explicit HomeButtonMenu(atn::Task* parent);  // inlined in 0x804405F8
     virtual ~HomeButtonMenu();
     virtual void Render(atn::RenderManager* render);
 
     // Inlined in 0x80363DBC, the name is descriptive.
-    bool IsOpen() const { return mField04.mField80 == 1; }
+    bool IsOpen() const { return mState == STATE_OPEN; }
 
     static HomeButtonMenu* instance_;  // 0x8087F4E8
 
-    HomeButtonMenuSub mField04;
-    HomeButtonMenuField mField98;
-    HomeButtonMenuField mField9C;
-    atn::Texture mChildA0;
-    int mFieldD0;
+    HBMDataInfo mInfo;               // +0x04
+    HBMControllerData mControllers;  // +0x44
+    int mState;                      // +0x84
+    int mIsEnabled;                  // +0x88, 0: the menu cannot be opened
+    int mIsIconVisible;              // +0x8C, 1 while the icon shows that the menu cannot be opened
+    int mIsIconEnabled;              // +0x90
+    atn::Task* mParent;              // +0x94
+    unsigned char* mSoundData;       // +0x98, HomeButtonSe.arc
+    unsigned char* mSoundBuffer;     // +0x9C
+    atn::Texture mIcon;              // +0xA0
+    int mIconTime;                   // +0xD0, frames
+
+private:
+    void fn_80440994();  // 0x80440994: draws the icon
 };
 
 #endif  // HOMEBUTTONMENU_H
