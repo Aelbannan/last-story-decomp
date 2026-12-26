@@ -14,7 +14,6 @@
 // original file is not known.
 extern "C" {
 Event::ActionProcessor* fn_8010DB54(int type);  // BehaviorFollow, BehaviorGesture or BehaviorMoveTo
-int fn_8053B02C(Event::Cut* cut);  // number of the next cut
 }
 
 namespace Event {
@@ -511,8 +510,8 @@ void Sequence::fn_80550258() {
         if (current != 0 && mUnk198 > (float)current->mUnk2C) {
             mUnk198 = current->mUnk2C;
             if (mUnk98Bit23 != 1 || (mDialog != 0 && !mDialog->fn_802291BC())) {
-                if (fn_8053B02C(current) != -1) {
-                    fn_80541524(GetCutIndex(FindCut(fn_8053B02C(current))), 0);
+                if (current->fn_8053B02C() != -1) {
+                    fn_80541524(GetCutIndex(FindCut(current->fn_8053B02C())), 0);
                     if (mUnk50 == 1 || mUnk50 == 3) {
                         Manager::GetInstance()->fn_80484FBC();
                         Manager::GetInstance()->fn_804870F4();
@@ -525,7 +524,7 @@ void Sequence::fn_80550258() {
                         mDialog->fn_802297AC();
                     }
                     int id = current->fn_80221E00();
-                    if (fn_8053B02C(current) != id) {
+                    if (current->fn_8053B02C() != id) {
                         fn_80550258();
                     }
                 } else if (Config::GetInstance()->mUnk194 != 0 && mUnk190 == 413) {
@@ -601,8 +600,8 @@ void Sequence::fn_80550CE4() {
                 }
             }
         }
-        if (fn_8053B02C(cut) != -1) {
-            fn_80541524(GetCutIndex(FindCut(fn_8053B02C(cut))), 0);
+        if (cut->fn_8053B02C() != -1) {
+            fn_80541524(GetCutIndex(FindCut(cut->fn_8053B02C())), 0);
         }
         if (mTransition.mType != 0) {
             if (mTransition.mType == 1) {

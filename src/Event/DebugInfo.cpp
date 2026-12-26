@@ -15,11 +15,6 @@
 #include "atn/StringUtil.h"
 #include "db/MotionTable.h"
 
-extern "C" {
-int fn_8053B02C(const Event::Cut* cut);                   // number of the next cut
-const char* fn_8053C128(const Event::Cut* cut, int type);  // name of a kind of skipping
-}
-
 namespace Event {
 
 static const DebugTable::Column sActionColumns[] = {
@@ -101,14 +96,14 @@ int fn_80221CF8(int id) {
     if (cut == 0) {
         return -1;
     }
-    int next = fn_8053B02C(cut);
+    int next = cut->fn_8053B02C();
     while (next != -1) {
         count++;
         if (id == next) {
             return count;
         }
         cut = sequence->FindCut(next);
-        next = fn_8053B02C(cut);
+        next = cut->fn_8053B02C();
     }
     return -1;
 }
@@ -335,16 +330,16 @@ void DebugInfo::DrawCuts(DebugInfo* info) {
         Cut* cut = sequence->GetCut(i);
         if (i < 9) {
             const char* start = cut->mUnk0C == sequence->mUnk94 ? "StartCut" : "";
-            const char* skip = fn_8053C128(cut, cut->mUnk10);
+            const char* skip = cut->fn_8053C128(cut->mUnk10);
             int length = cut->mUnk2C;
             sprintf(text, "[%02d]: id=%d, name=%s,  next=%d, len=%d, skip=%s, %s", i, cut->fn_80221E00(), cut->GetName(),
-                    fn_8053B02C(cut), length, skip, start);
+                    cut->fn_8053B02C(), length, skip, start);
         } else {
             const char* start = cut->mUnk0C == sequence->mUnk94 ? "StartCut" : "";
-            const char* skip = fn_8053C128(cut, cut->mUnk10);
+            const char* skip = cut->fn_8053C128(cut->mUnk10);
             int length = cut->mUnk2C;
             sprintf(text, "[%02d]: id=%d, name=%s, next=%d, len=%d, skip=%s, %s", i, cut->fn_80221E00(), cut->GetName(),
-                    fn_8053B02C(cut), length, skip, start);
+                    cut->fn_8053B02C(), length, skip, start);
         }
         atn::DrawHelper::GetInstance()->DrawFont(info->mX + info->mSize, info->mX + info->mSize * row++, -1000000.0f,
                                                  info->mSize, info->mSize, text, 0xFFFFFFFF, true);

@@ -2967,24 +2967,27 @@ Event/Action.cpp:
 	.sdata      start:0x8087E4B8 end:0x8087E4C0
 	.sdata2     start:0x80887C68 end:0x80887C80
 
-std/bad_alloc.cpp:
-	.text       start:0x8053ACDC end:0x8053AD28
+Event/Channel.cpp:
+	.text       start:0x8053A4E0 end:0x8053AFBC
+	.ctors      start:0x8072D3C0 end:0x8072D3C4
+	.rodata     start:0x8075D998 end:0x8075DA90
+	.data       start:0x80793B28 end:0x80793C18
 
-unk/unk_8053AFBC.cpp:
+Event/Cut.cpp:
 	.text       start:0x8053AFBC end:0x8053C6A8
 	.ctors      start:0x8072D3C4 end:0x8072D3C8
 	.rodata     start:0x8075DA90 end:0x8075DD00
 	.data       start:0x80793C18 end:0x80793DF0
 	.sdata2     start:0x80887C80 end:0x80887C88
 
-unk/unk_8053C6A8.cpp:
+Event/Label.cpp:
 	.text       start:0x8053C6A8 end:0x8053C754
 	.ctors      start:0x8072D3C8 end:0x8072D3CC
 	.rodata     start:0x8075DD00 end:0x8075DD68
 	.data       start:0x80793DF0 end:0x80793E58
 	.sdata2     start:0x80887C88 end:0x80887C90
 
-unk/unk_8053C754.cpp:
+Event/Section.cpp:
 	.text       start:0x8053C754 end:0x8053D0F8
 	.ctors      start:0x8072D3CC end:0x8072D3D0
 	.rodata     start:0x8075DD68 end:0x8075DEF8

@@ -23,6 +23,10 @@ class Sequence;
 // Owner of actions, inside a Section.
 class Channel : public Node {
 public:
+    explicit Channel(Section* section);  // 0x8053A4E0
+
+    Action* fn_8053A514(int index);  // adds an action; index is the one of the constructor of Action
+
     // Inlined everywhere, like the ones of Section and Cut; the names are descriptive.
     int GetActionCount() const { return mActions.size(); }
     Action* GetAction(int index) const { return HasAction(index) ? mActions[index].get() : 0; }
@@ -37,6 +41,10 @@ public:
 // Part of a Cut. The class name is in the RTTI; mUnk10 names the actor or the camera its actions work on.
 class Section : public Node {
 public:
+    Section(Cut* cut, int type);  // 0x8053C754
+
+    Channel* fn_8053C78C();  // adds a channel
+
     int GetChannelCount() const { return mChannels.size(); }
     Channel* GetChannel(int index) const { return HasChannel(index) ? mChannels[index].get() : 0; }
     bool HasChannel(int index) const { return index >= 0 && index < (int)mChannels.size(); }
@@ -198,6 +206,7 @@ struct ActionType {
             Value() {}
             Value(int value) : mInt(value) {}
             Value(unsigned int value) : mInt(value) {}
+            Value(const char* value) : mString(value) {}  // 0x8053AF38
             // The start-up code copies the bits through the stack (0x800084D8).
             Value(float value) {
                 union {
@@ -210,6 +219,7 @@ struct ActionType {
 
             int mInt;
             float mFloat;
+            const char* mString;
         };
 
         const char* mName;            // +0x00

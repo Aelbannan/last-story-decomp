@@ -581,6 +581,10 @@ config.libs.append({
         Object(Matching, "unk/unk_800D1C60.cpp"),
         Object(NonMatching, "MiniMapTask.cpp"),
         Object(NonMatching, "Event/Action.cpp"),
+        Object(NonMatching, "Event/Channel.cpp"),
+        Object(NonMatching, "Event/Cut.cpp"),
+        Object(NonMatching, "Event/Label.cpp"),
+        Object(NonMatching, "Event/Section.cpp"),
         Object(NonMatching, "Event/ActionActor.cpp"),
         Object(NonMatching, "Event/ActionType.cpp"),
         Object(NonMatching, "Event/ActionActorBehavior.cpp"),
@@ -1119,7 +1123,6 @@ config.libs.append({
     "cflags": cflags_runtime,
     "progress_category": "sdk",
     "objects": [
-        Object(NonMatching, "std/bad_alloc.cpp"),
         Object(Matching, "std/bad_exception.cpp"),
         Object(NonMatching, "std/ctype_char_.cpp"),
         Object(NonMatching, "std/ios_base/failure.cpp", extra_cflags=["-Cpp_exceptions","on"]),

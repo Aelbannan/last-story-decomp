@@ -44,7 +44,10 @@ class Section;
 class Cut : public Node {
 public:
     Cut(Sequence* sequence, int id);  // 0x8053AFBC
-    virtual ~Cut();
+    int fn_8053B02C() const;               // number of the next cut, -1 if there is none
+    Label* fn_8053B034(int id);            // adds a label, -1 takes the next free number
+    Section* fn_8053B82C(int type);        // adds a section
+    const char* fn_8053C128(int type) const;  // name of a kind of skipping
 
     // Turns off parts of the automatic light (0x8048F9B0). The name is descriptive.
     struct AutoLightFixOff {
@@ -85,6 +88,8 @@ public:
 // Named place of a Cut, sizeof 0x14 (0x8053C6A8).
 class Label : public Node {
 public:
+    Label(Cut* cut, int id);  // 0x8053C6A8
+
     Cut* mCut;   // +0x08
     int mUnk0C;  // +0x0C
     int mUnk10;  // +0x10

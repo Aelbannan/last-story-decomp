@@ -1,0 +1,58 @@
+#include "Event/Action.h"
+#include "MemoryTag.h"
+
+namespace Event {
+
+static const ActionType::Selection s_TypeSelection[] = {
+    {"director", "director"},
+    {"camera", "camera"},
+    {"character", "character"},
+    {"dialog", "dialog"},
+};
+static const ActionType::Selection s_CameraSelection[] = {
+    {"main", "main"},
+    {"sub 1", "sub 1"},
+    {"sub 2", "sub 2"},
+    {"sub 3", "sub 3"},
+};
+static const ActionType::Selection s_DialogSelection[] = {
+    {"left", "left"},
+    {"right", "right"},
+    {"sub", "sub"},
+    {"narration", "narration"},
+};
+
+// Attributes of a section in the file of the sequence, one table for each type.
+static ActionType::Param s_DirectorParams[] = {
+    {"name", fn_800DC880("name", 0), 28, ""},
+    {"type", fn_800DC880("type", 0), 33, 1, 4, s_TypeSelection},
+    {"id", fn_800DC880("id", 0), 0, 0},
+    {"channel_num", fn_800DC880("channel_num", 0), 0, 0},
+};
+static ActionType::Param s_CameraParams[] = {
+    {"name", fn_800DC880("name", 0), 28, ""},
+    {"type", fn_800DC880("type", 0), 33, 2, 4, s_TypeSelection},
+    {"id", fn_800DC880("id", 0), 31, 0, 4, s_CameraSelection},
+    {"channel_num", fn_800DC880("channel_num", 0), 0, 0},
+};
+static ActionType::Param s_CharacterParams[] = {
+    {"name", fn_800DC880("name", 0), 28, ""},
+    {"type", fn_800DC880("type", 0), 33, 3, 4, s_TypeSelection},
+    {"id", fn_800DC880("id", 0), 7, 0},
+    {"channel_num", fn_800DC880("channel_num", 0), 0, 0},
+};
+static ActionType::Param s_DialogParams[] = {
+    {"name", fn_800DC880("name", 0), 28, ""},
+    {"type", fn_800DC880("type", 0), 33, 4, 4, s_TypeSelection},
+    {"id", fn_800DC880("id", 0), 31, 0, 4, s_DialogSelection},
+    {"channel_num", fn_800DC880("channel_num", 0), 0, 0},
+};
+
+Section::Section(Cut* cut, int type) : mCut(cut), mUnk0C(0), mUnk10(0), mUnk14(1) {}
+
+Channel* Section::fn_8053C78C() {
+    mChannels.push_back(boost::shared_ptr<Channel>(new (MEMORY_TAG_4, "", "", 0) Channel(this)));
+    return mChannels.back().get();
+}
+
+}  // namespace Event

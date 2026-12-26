@@ -55,10 +55,7 @@ int fn_803CE160(int, int, int);
 // Messages
 wchar_t* fn_800DC3C8(wchar_t* str, const wchar_t* separators, wchar_t** next);  // wcstok
 
-
-// Event::Sequence
 // Slots that keep the group of an effect, so that a later action can stop it.
-int fn_8053B02C(Event::Cut* cut);
 }
 
 namespace Event {
@@ -1477,7 +1474,7 @@ int ActionCutAdjust::vfunc1(Action* action, int mode) {
         int start = action->mStartFrame;
         int length = action->mEndFrame - start;
         if (length == 0) {
-            int id = fn_8053B02C(sequence->fn_80541214());
+            int id = sequence->fn_80541214()->fn_8053B02C();
             sequence->fn_80541524(sequence->GetCutIndex(sequence->FindCut(id)), 0);
             return 1;
         }

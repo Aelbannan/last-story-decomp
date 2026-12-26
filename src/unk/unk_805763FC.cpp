@@ -12,10 +12,6 @@
 extern const atn::Vector2 lbl_807C8AB0[3];
 
 extern "C" {
-Event::Label* fn_8053B034(Event::Cut* cut, int id);              // adds a label
-Event::Section* fn_8053B82C(Event::Cut* cut, int type);          // adds a section
-Event::Channel* fn_8053C78C(Event::Section* section);            // adds a channel
-Event::Action* fn_8053A514(Event::Channel* channel, int index);  // adds an action
 unsigned int fn_80575F10(Event::Sequence* sequence);  // size of the file
 const char* fn_80575F70(Event::Sequence* sequence);   // data of the file
 void fn_80575FD0(Event::Sequence* sequence);          // frees the file
@@ -640,7 +636,7 @@ static int fn_8057CED0(unsigned int id, unsigned int size, const char* data, Seq
 
     LabelChunk chunk;
     memcpy(&chunk, data, sizeof(chunk));
-    Event::Label* label = fn_8053B034(s_Reader->mCut, chunk.mId);
+    Event::Label* label = s_Reader->mCut->fn_8053B034(chunk.mId);
     s_Reader->mLabel = label;
     s_Reader->mChannel = 0;
     s_Reader->mAction = 0;
@@ -664,7 +660,7 @@ static int fn_8057D004(unsigned int id, unsigned int size, const char* data, Seq
 
     SectionChunk chunk;
     memcpy(&chunk, data, sizeof(chunk));
-    Event::Section* section = fn_8053B82C(s_Reader->mCut, chunk.mType);
+    Event::Section* section = s_Reader->mCut->fn_8053B82C(chunk.mType);
     s_Reader->mSection = section;
     s_Reader->mChannel = 0;
     s_Reader->mAction = 0;
@@ -687,7 +683,7 @@ static int fn_8057D140(unsigned int id, unsigned int size, const char* data, Seq
         short mUnk02;  // +0x02
     };
 
-    Event::Channel* channel = fn_8053C78C(s_Reader->mSection);
+    Event::Channel* channel = s_Reader->mSection->fn_8053C78C();
     s_Reader->mChannel = channel;
     s_Reader->mAction = 0;
     s_Reader->mParam = 0;
@@ -719,7 +715,7 @@ static int fn_8057D280(unsigned int id, unsigned int size, const char* data, Seq
         int mUnk08;         // +0x08
     };
 
-    Event::Action* action = fn_8053A514(s_Reader->mChannel, -1);
+    Event::Action* action = s_Reader->mChannel->fn_8053A514(-1);
     s_Reader->mAction = action;
     s_Reader->mParam = 0;
     if (id == 'ACT2') {

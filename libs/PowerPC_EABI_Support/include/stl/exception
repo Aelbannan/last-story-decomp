@@ -5,6 +5,7 @@ namespace std{
     class exception{
     public:
         exception(){}
+        virtual ~exception() {}
     };
 
     class bad_exception : public exception {
