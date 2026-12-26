@@ -1,18 +1,28 @@
 #include "db/VoiceTable.h"
 
-#include <std/basic_string.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-// Reads /boot/voice_table.csv (0x8021F47C, not written: it collects the texts in a std::map from their CRC). The file
-// name is descriptive.
+#include "MemoryTag.h"
+#include "atn/Crc.h"
+#include "atn/Csv.h"
+#include "atn/Loader.h"
+#include "atn/SimpleVector.h"
+#include "std/basic_string.h"
+#include "std/map.h"
+
+// Reads /boot/voice_table.csv. The file name is descriptive.
+
+static const char* const sFileName = "/boot/voice_table.csv";
 
 static VoiceTable* sVoiceTables;
 static int sVoiceTableNum;
+static char* sVoiceBuffer;
 
 // Number in the name of a character: all digits without the "_". Inlined in 0x8021F47C and 0x8021FC00, the name is
 // descriptive.
-static int GetNumber(const char* name) {
+static inline int GetNumber(const char* name) {
     if (name == 0 || strlen(name) <= 2) {
         return -1;
     }
@@ -22,9 +32,81 @@ static int GetNumber(const char* name) {
         if (position == std::string::npos) {
             break;
         }
-        text.replace(position, 1, 0, 0);  // stands for erase(position, 1), which std/basic_string.h does not have
+        text.erase(position, 1);
     }
     return atoi(text.c_str());
+}
+
+extern "C" void fn_8021F47C() {
+    int textSize = 0;
+    atn::Csv csv;
+    if (sVoiceTables != 0) {
+        return;
+    }
+    int size;
+    char* data = atn::Loader::sInstance->ReadFile(sFileName, &size, 0x20);
+    atn::SimpleVector<unsigned int> crcs;
+    std::map<unsigned int, char*> texts;
+    csv.SetData(data, size);
+    while (csv.NextLine()) {
+        const char* cell = csv.GetNextCell();
+        if (cell[0] != ';' && cell[0] != '#' && strcmp(cell, "") == 0) {
+            if (strcmp(csv.GetNextCell(), "") != 0) {
+                for (int i = 0; i < VoiceTable::VOICE_NUM; i++) {
+                    const char* voice = csv.GetNextCell();
+                    bool found = false;
+                    for (unsigned int j = 0; j < crcs.size(); j++) {
+                        if (crcs[j] == atn::crc32(voice)) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found) {
+                        textSize += strlen(voice) + 1;
+                    }
+                }
+                sVoiceTableNum++;
+            }
+        }
+    }
+
+    sVoiceTables = new (MEMORY_TAG_1, "", "", 0) VoiceTable[sVoiceTableNum];
+    sVoiceBuffer = new (MEMORY_TAG_1, "", "", 0) char[textSize];
+
+    int offset = 0;
+    csv.SetData(data, size);
+    int index = 0;
+    while (csv.NextLine()) {
+        const char* cell = csv.GetNextCell();
+        if (cell[0] == ';' || cell[0] == '#' || strcmp(cell, "") != 0) {
+            continue;
+        }
+        const char* name = csv.GetNextCell();
+        if (strcmp(name, "") == 0) {
+            continue;
+        }
+        VoiceTable* table = &sVoiceTables[index];
+        table->mId = GetNumber(name);
+        csv.GetNextCell();
+        for (int i = 0; i < VoiceTable::VOICE_NUM; i++) {
+            const char* voice = csv.GetNextCell();
+            unsigned int crc = atn::crc32(voice);
+            std::map<unsigned int, char*>::iterator it = texts.find(crc);
+            if (it == texts.end()) {
+                sprintf(&sVoiceBuffer[offset], "%s\0", voice);
+                table->mVoices[i].mText = &sVoiceBuffer[offset];
+                texts.insert(std::pair<const unsigned int, char*>(crc, &sVoiceBuffer[offset]));
+                offset += strlen(voice) + 1;
+            } else {
+                table->mVoices[i].mText = it->second;
+            }
+        }
+        for (int i = 0; i < VoiceTable::UNK_NUM; i++) {
+            table->mUnk15C[i] = atoi(csv.GetNextCell());
+        }
+        index++;
+    }
+    atn::Loader::sInstance->FreeFile(data);
 }
 
 const VoiceTable* fn_8021FC00(const char* name) {
@@ -35,13 +117,6 @@ const VoiceTable* fn_8021FC00(const char* name) {
         }
     }
     return 0;
-}
-
-int VoiceTable::fn_8021FFB0(int index) const {
-    if (index < 0 || UNK_NUM <= index) {
-        return 0;
-    }
-    return mUnk15C[index];
 }
 
 // Voices that follow each other are variants of one line.
@@ -117,4 +192,11 @@ const char* VoiceTable::fn_8021FD7C(int voice) const {
         return 0;
     }
     return mVoices[voice].c_str();
+}
+
+int VoiceTable::fn_8021FFB0(int index) const {
+    if (index < 0 || UNK_NUM <= index) {
+        return 0;
+    }
+    return mUnk15C[index];
 }
