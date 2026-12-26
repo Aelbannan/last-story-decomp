@@ -20,8 +20,8 @@ public:
     static PickTask* instance_;  // 0x8087F898, name inferred from the other tasks
 
 private:
-    unsigned char mUnk48[4];                   // +0x48, unknown
-    unsigned int mFlags[CHARA_MAX][CHARA_MAX];  // +0x4C, bits 1 and 2
+    unsigned char mUnk48[4];            // +0x48, unknown
+    int mFlags[CHARA_MAX][CHARA_MAX];   // +0x4C, bits 1 and 2
 };
 
 #endif  // PICKTASK_H
