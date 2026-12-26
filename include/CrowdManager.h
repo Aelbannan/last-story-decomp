@@ -21,11 +21,14 @@ public:
     static CrowdManager* SetTask(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int arg2);  // 0x801EA4B0
 
     void SetPosition(const atn::Vector3& position) { mUnk48 = position; }  // inlined at 0x803C10D8; descriptive name
+    void fn_801EB078();                                                    // 0x801EB078: spawns the initial crowd
+    void fn_801EB8C0(int enable);                                          // 0x801EB8C0: shows or hides crowd NPCs
 
     static CrowdManager* sInstance;  // 0x8087F128
 
 private:
-    void fn_801EB188();  // makes one more character
+    void fn_801EB188();                                // makes one more character
+    void fn_801EB7C4(CrowdSimulation::Person* person); // removes one character
 
     atn::Vector3 mUnk48;                  // +0x48, position of the camera
     float mInner;                         // +0x54, debug label "Inner", 220

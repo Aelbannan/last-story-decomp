@@ -613,6 +613,7 @@ config.libs.append({
         Object(NonMatching, "CosEditProtector3.cpp"),
         Object(NonMatching, "CostumeEditChara.cpp"),
         Object(NonMatching, "CrossbowMenuTask.cpp"),
+        Object(Matching, "CrowdManager.cpp"),
         Object(Matching, "ColliAttrManager.cpp"),
         Object(Matching, "MarketTask.cpp"),
         Object(NonMatching, "GameTask.cpp"),

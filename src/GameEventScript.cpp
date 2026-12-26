@@ -86,7 +86,6 @@ void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attack
 const atn::EfpFile* fn_800EFBC4(int skillId);
 const atn::EfpFile* fn_800EFC64(int skillId);
 const atn::EfpFile* fn_800EFDA0(int skillId);
-void fn_801EB8C0(CrowdManager* manager, int enable);
 EventTable* fn_8020F130();
 const EventInfo* fn_8020F71C(const EventTable* table, int id);
 void fn_803B6970(GameTextMessageWindow* window, GameMessage* message, int a, float b);
@@ -4907,7 +4906,7 @@ void GameEventScript::fn_803A66B0(ExecResult& result, const gs::ScriptCommand* c
         } else {
             CrowdManager::sInstance->FreezeTask();
         }
-        fn_801EB8C0(CrowdManager::sInstance, enable);
+        CrowdManager::sInstance->fn_801EB8C0(enable);
     }
     result.mWait = 0;
     result.mNext = fn_8039CCB4(com);

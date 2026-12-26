@@ -7,7 +7,7 @@
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 
-class CharaTask;
+class NpcTask;
 
 // One kind of people in the crowd of a scene, sizeof 0x20. The name and the members are descriptive.
 struct CrowdType {
@@ -32,12 +32,12 @@ public:
         Person() {}
 
         int mTypeNo;             // +0x00, index in mTypes
-        CharaTask* mUnk04;       // +0x04
-        CharaTask* mUnk08;       // +0x08, the same object at first
+        int mUnk04;              // +0x04, point index (0x801EAEAC, 0x801EB844)
+        int mUnk08;              // +0x08, point index (0x801EAEAC, 0x801EB848)
         atn::Vector3 mUnk0C;     // +0x0C, position
         atn::Vector3 mUnk18;     // +0x18
         atn::Vector3 mUnk24;     // +0x24
-        int mUnk30;              // +0x30
+        NpcTask* mUnk30;         // +0x30, spawned NPC (0x801EB77C, 0x801EB7EC)
     };
 
     CrowdSimulation(atn::Task* parent, atn::SimpleArray<CrowdType>* types);  // 0x801EB9B0
@@ -49,6 +49,9 @@ public:
     static CrowdSimulation* SetTask(atn::Task* parent, atn::SimpleArray<CrowdType>* types);  // 0x801EB93C
 
     static CrowdSimulation* sInstance;  // 0x8087F130, name inferred from CrowdManager
+
+    atn::SimpleArray<Person>& GetPersons() { return mPersons; }
+    int GetPersonNum() const { return mPersons.size(); }  // inlined in 0x801EAB24, name descriptive
 
 private:
     int mUnk48;                         // +0x48

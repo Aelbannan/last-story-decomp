@@ -77,7 +77,6 @@ void fn_800C3094(const char* group);  // loads a sound group
 int fn_800C3118(const char* group);   // is it loaded
 void fn_800C317C();
 void fn_800C31EC();
-void fn_801EB078(CrowdManager* manager);
 void fn_803B3C10(GameMessageTable* table, const char* name);
 int fn_803B3CA8(GameMessageTable* table);  // is it loading
 int fn_803CE160(int type, int id, int subId);
@@ -559,7 +558,7 @@ void GameScene::fn_803C0F48(int pointId) {
     mEventScript->SetTaskPause(0);
     mEventScript->fn_80394C68();
     CrowdManager::sInstance->SetPosition(PlayerManager::instance_->GetHead()->mPosition);
-    fn_801EB078(CrowdManager::sInstance);
+    CrowdManager::sInstance->fn_801EB078();
     CharaTask* player = PlayerManager::instance_->GetHead();
     if (player != 0) {
         player->fn_801546F4(0, player->mPosition, 60.0f);
