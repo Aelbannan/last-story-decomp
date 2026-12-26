@@ -226,7 +226,7 @@ void RotaryRoom::fn_80424AD4() {
         case 4: {
             MapPartsLocatorSet* set = static_cast<MapPartsLocatorSet*>(part);
             for (int i = 0; i < set->GetBuildingNum(); i++) {
-                MapPartsLocatorSet::Building* building = set->GetBuildings()[i];
+                MapLocatorInstance* building = set->GetBuildings()[i];
                 Unit& unit = mUnits[unitNo];
                 unit.mType = part->GetType();
                 unit.mBuilding = building;

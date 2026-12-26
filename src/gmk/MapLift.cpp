@@ -107,7 +107,7 @@ bool MapLift::Query() {
                 if (IsTargetLocator(static_cast<MapPartsLocatorSet*>(part)->GetName())) {
                     MapPartsLocatorSet* set = static_cast<MapPartsLocatorSet*>(part);
                     for (int i = 0; i < set->GetBuildingNum(); i++) {
-                        MapPartsLocatorSet::Building* building = set->GetBuildings()[i];
+                        MapLocatorInstance* building = set->GetBuildings()[i];
                         Unit& unit = mUnits[unitNo];
                         unit.mType = 1;
                         unit.mBuilding = building;

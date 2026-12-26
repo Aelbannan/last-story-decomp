@@ -93,7 +93,7 @@ bool OnOff::Query() {
                 case 4: {
                     MapPartsLocatorSet* locSet = static_cast<MapPartsLocatorSet*>(part);
                     for (int i = 0; i < locSet->GetBuildingNum(); i++) {
-                        MapPartsLocatorSet::Building* building = locSet->GetBuildings()[i];
+                        MapLocatorInstance* building = locSet->GetBuildings()[i];
                         atn::Matrix3x4 mtx = building->mInstance.mMtx;
                         mtx.fn_801495E8(atn::EulerMatrix(mRotation));
                         mtx.SetTranslation(mtx.GetTranslation() + mPosition);

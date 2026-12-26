@@ -131,7 +131,7 @@ void NewCampPartsBase::fn_8050FD3C(MapTask* map, LayoutPart* parts, const PartNa
 
 void NewCampPartsBase::fn_8050FE48(MapPartsLocatorSet* set, LayoutPart* part, const PartName* name) {
     for (int i = 0; i < (int)set->GetBuildings().size(); i++) {
-        MapPartsLocatorSet::Building* building = set->GetBuildings()[i];
+        MapLocatorInstance* building = set->GetBuildings()[i];
         if (building->GetNameCrc() == atn::crc32(name->mUnk00)) {
             part->mUnk08 = building;
             if (part->GetModel() != 0 && part->GetModel()->GetNodeMatrix("reference") != 0) {

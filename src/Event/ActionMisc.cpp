@@ -1344,7 +1344,7 @@ int ActionLocatorHide::vfunc1(Action* action, int mode) {
         for (int i = 0; i < 12; i++) {
             StringData* name = sequence->mSounds.Find(action->GetParamInt(i));
             if (name != 0) {
-                MapPartsLocatorSet::Building* locator = map->fn_804A0614(name->GetName());
+                MapLocatorInstance* locator = map->fn_804A0614(name->GetName());
                 if (locator != 0) {
                     locator->mUnk88_31 = 1;
                 }
@@ -1359,7 +1359,7 @@ int ActionLocatorHide::vfunc1(Action* action, int mode) {
         for (int i = 0; i < 12; i++) {
             StringData* name = sequence->mSounds.Find(action->GetParamInt(i));
             if (name != 0) {
-                MapPartsLocatorSet::Building* locator = map->fn_804A0614(name->GetName());
+                MapLocatorInstance* locator = map->fn_804A0614(name->GetName());
                 if (locator != 0) {
                     locator->mUnk88_31 = 0;
                 }

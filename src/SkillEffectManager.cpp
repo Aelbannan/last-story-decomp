@@ -19,10 +19,6 @@
 #include <string.h>
 #include "std/pair.h"
 
-extern "C" {
-int fn_8059A29C(atn::Vector3* position, atn::Vector3* rotation, int a);
-}
-
 static const char* const sUnk808881C0 = "effect/ef_sc001a.efp";
 static const char* const sUnk808881C4 = "effect/ef_sc021a.efp";
 static const char* const sUnk808881C8 = "effect/ef_sc006a.efp";
@@ -615,7 +611,7 @@ void SkillEffectManager::fn_8059D3B4(CharaTask* chara) {
             (skill->mCondition.mUnk00 & 0x40u) != 0x40u) {
             atn::Vector3 pos = chara->mPosition;
             atn::Vector3 rot = chara->mRotation;
-            if (fn_8059A29C(&pos, &rot, 0)) {
+            if (fn_8059A29C(pos, rot, 0)) {
                 effect->mPosition = pos;
                 effect->mRotation = rot;
                 effect->SetRadius(&effect->mUnk080);

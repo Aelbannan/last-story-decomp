@@ -24,7 +24,7 @@ public:
         int mType;  // +0x00, type of the part of the map: 0, 4 or 5
         union {
             atn::Model* mModel;                      // type 0
-            MapPartsLocatorSet::Building* mBuilding;  // type 4
+            MapLocatorInstance* mBuilding;  // type 4
             GimmickCommon* mGimmick;                  // type 5
         };                                            // +0x04
         atn::Vector3 mPosition;                       // +0x08, only type 5

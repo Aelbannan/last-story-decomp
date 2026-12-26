@@ -3025,6 +3025,7 @@ ShopUpGrade.cpp:
 
 SkillEffect.cpp:
 	.text       start:0x80598878 end:0x8059AB9C
+	.rodata     start:0x80762118 end:0x80762128
 	.data       start:0x80796AF0 end:0x80796B28
 	.sdata2     start:0x80888178 end:0x808881C0
 

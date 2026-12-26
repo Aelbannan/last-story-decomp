@@ -30,7 +30,7 @@ public:
         int mType;  // +0x00, 0: Model, 1: Building, 2: Gimmick, 3: MapPartsGimmickLoc
         union {
             atn::Model* mModel;                       // type 0
-            MapPartsLocatorSet::Building* mBuilding;  // type 1
+            MapLocatorInstance* mBuilding;  // type 1
             GimmickCommon* mGimmick;                  // type 2
             MapPartsGimmickLoc* mGimmickLoc;          // type 3
         };                                            // +0x04

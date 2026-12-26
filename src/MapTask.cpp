@@ -668,11 +668,11 @@ void MapTask::fn_804A0580(int show, const atn::Vector3& position) {
     }
 }
 
-MapPartsLocatorSet::Building* MapTask::fn_804A0614(const std::string& name) {
+MapLocatorInstance* MapTask::fn_804A0614(const std::string& name) {
     unsigned int crc = atn::crc32(name.c_str());
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
         if (part->GetType() == 4) {
-            atn::SimpleArray<MapPartsLocatorSet::Building*>& buildings =
+            atn::SimpleArray<MapLocatorInstance*>& buildings =
                 static_cast<MapPartsLocatorSet*>(part)->GetBuildings();
             for (int i = 0; i < (int)buildings.size(); i++) {
                 if (crc == buildings[i]->mNameCrc) {

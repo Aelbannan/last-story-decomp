@@ -5,6 +5,7 @@
 #include "MapPartsBase.h"
 #include "atn/AABB.h"
 #include "atn/Csv.h"
+#include "atn/LocatorFile.h"
 #include "atn/Texture.h"
 #include "atn/LH_Binary.h"
 #include "atn/ModelBase.h"
@@ -15,23 +16,30 @@
 
 class MapPartsArea;
 
+// One building placed by a locator file, sizeof 0x90 (allocated in 0x8049B1F0, constructors 0x80490884 and 0x80490B0C).
+// Class and method names (MapLocatorInstance, Query, Execute, Draw) are in LastWorld_tools.rso.
+class MapLocatorInstance {
+public:
+    MapLocatorInstance(const char* name, const atn::Locator& locator);    // 0x80490884
+    MapLocatorInstance(const char* name, const atn::LocatorEx& locator);  // 0x80490B0C
+
+    bool Query();            // 0x80490DE8
+    void Execute();          // 0x80490E38
+    void Draw(int arg);      // 0x80490EA0
+
+    unsigned int GetNameCrc() const { return mNameCrc; }  // inlined in 0x8050FE48, name descriptive
+
+    atn::ModelInstance mInstance;    // +0x00
+    unsigned int mUnk88_31 : 1;      // +0x88
+    unsigned int mDrawCount : 15;    //         counted up by each draw (0x80490E38)
+    unsigned int mUnk88_15 : 16;     //         added to mDrawCount: drawn only if the sum is a multiple of 8
+    unsigned int mNameCrc;           // +0x8C: crc32 of the name (0x804A0614)
+};
+
 // Buildings placed by a locator file (part type 4).
 // sizeof 0x350 (allocation in 0x8049A018), primary vtable 0x807905D8.
 class MapPartsLocatorSet : public MapPartsBase {
 public:
-    // One building, sizeof 0x90 (allocated in 0x8049B1F0, constructors 0x80490884 and 0x80490B0C). It has no
-    // vtable of its own: the owner calls ~ModelInstance and frees it. The name is descriptive.
-    class Building {
-    public:
-        unsigned int GetNameCrc() const { return mNameCrc; }  // inlined in 0x8050FE48, name descriptive
-
-        atn::ModelInstance mInstance;    // +0x00
-        unsigned int mUnk88_31 : 1;      // +0x88
-        unsigned int mDrawCount : 15;    //         counted up by each draw (0x80490E38)
-        unsigned int mUnk88_15 : 16;     //         added to mDrawCount: drawn only if the sum is a multiple of 8
-        unsigned int mNameCrc;           // +0x8C: crc32 of the name (0x804A0614)
-    };
-
     static MapPartsLocatorSet* SetTask(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x8049A018
 
     MapPartsLocatorSet(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x8049A09C
@@ -43,13 +51,15 @@ public:
     virtual atn::AABB Slot7(atn::AABBTree* tree);                       // slot 7, 0x8049AC18
     virtual void Slot9(unsigned int nameCrc, int visible);              // slot 9, 0x8049B880
 
+    void fn_8049B1F0();  // 0x8049B1F0: reads mFile and creates the instances
+
     int GetModelFlags() const { return mModelFlags; }  // inlined in 0x803A68B8, the name is descriptive
     void SetModelFlags(int flags);     // 0x8049B72C
     void SetScene(atn::Scene* scene);  // 0x8049B780, name descriptive
     void fn_8049B7CC(MapPartsArea* area);  // 0x8049B7CC: gives each building the scene of its area
 
     const char* GetName() const { return mName.c_str(); }  // inlined in MapTask, name descriptive
-    atn::SimpleArray<Building*>& GetBuildings() { return mBuildings; }  // inlined in 0x804A0614, name descriptive
+    atn::SimpleArray<MapLocatorInstance*>& GetBuildings() { return mBuildings; }  // inlined in 0x804A0614, name descriptive
     int GetBuildingNum() const { return mBuildings.size(); }  // inlined in 0x80424AD4, signed there; name descriptive
 
 private:
@@ -68,7 +78,7 @@ private:
     int mVisible : 1;                                    //         set by Slot9
     int mHasOcclusionModel : 1;
     int mHasMergedModel : 1;
-    atn::SimpleArray<Building*> mBuildings;              // +0x344: owned
+    atn::SimpleArray<MapLocatorInstance*> mBuildings;              // +0x344: owned
 };
 
 #endif  // MAPPARTSLOCATORSET_H

@@ -70,7 +70,7 @@ public:
             atn::D3AnimeInstance* mAnimeInstance;
         };                                     // +0x00
         short mUnk04;                          // +0x04
-        MapPartsLocatorSet::Building* mUnk08;  // +0x08, found by its name in the map (0x8050FE48)
+        MapLocatorInstance* mUnk08;  // +0x08, found by its name in the map (0x8050FE48)
         atn::Matrix3x4 mUnk0C;                 // +0x0C
         bool mUnk3C;                           // +0x3C
     };

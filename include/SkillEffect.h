@@ -78,4 +78,7 @@ struct SkillEffect {
     int mUnk13C;                                   // +0x13C
 };
 
+// 0x8059A29C: moves a position to the ground below it and turns the rotation to the ground; false without ground.
+bool fn_8059A29C(atn::Vector3& position, atn::Vector3& rotation, int a);
+
 #endif  // SKILLEFFECT_H
