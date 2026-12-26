@@ -308,30 +308,39 @@ public:
     }
     ~__vec_constructor() {}
 
-    void push_back(const T& value) {
+    // The two calls by tag are inferred from the stack places of the string copies in 0x801F36C8 and 0x8057854C.
+    void push_back(const T& value) { push_back(value, __vec_bool<__vec_trivial<T>::copy>()); }
+    void push_back(const T& value, __vec_bool<true>) {
         if (this->mSize < this->cap()) {
-            if (__vec_trivial<T>::copy) {
-                ++this->mSize;
-                this->back() = value;
-            } else {
-                this->alloc().construct(this->end(), value);
-                ++this->mSize;
-            }
+            ++this->mSize;
+            this->back() = value;
+        } else {
+            push_back_slow(value);
+        }
+    }
+    void push_back(const T& value, __vec_bool<false>) {
+        if (this->mSize < this->cap()) {
+            this->alloc().construct(this->end(), value);
+            ++this->mSize;
         } else {
             push_back_slow(value);
         }
     }
 
     // Grows the full vector and appends (0x805428AC, 0x8057DB18).
-    void push_back_slow(const T& value) {
+    void push_back_slow(const T& value) { push_back_slow(value, __vec_bool<__vec_trivial<T>::copy>()); }
+    void push_back_slow(const T& value, __vec_bool<true>) {
         if (extend(1)) {
-            if (__vec_trivial<T>::copy) {
-                ++this->mSize;
-                this->back() = value;
-            } else {
-                this->alloc().construct(this->end(), value);
-                ++this->mSize;
-            }
+            ++this->mSize;
+            this->back() = value;
+        } else {
+            append_realloc(1, value);
+        }
+    }
+    void push_back_slow(const T& value, __vec_bool<false>) {
+        if (extend(1)) {
+            this->alloc().construct(this->end(), value);
+            ++this->mSize;
         } else {
             append_realloc(1, value);
         }
