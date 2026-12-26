@@ -1809,6 +1809,9 @@ FriendArganan.cpp:
 
 FriendManager.cpp:
 	.text       start:0x80365464 end:0x8036555C
+	.rodata     start:0x8074D988 end:0x8074D9A0
+	.data       start:0x8078A038 end:0x8078A070
+	.sbss       start:0x8087F428 end:0x8087F430
 
 GameTask.cpp:
 	.text       start:0x8036555C end:0x80376B68
@@ -1963,6 +1966,9 @@ gmk/AutomaticDoor.cpp:
 
 gmk/PlayEffect.cpp:
 	.text       start:0x803F69E4 end:0x803F744C
+	.rodata     start:0x807523A0 end:0x807523E0
+	.data       start:0x8078CCC8 end:0x8078CD60
+	.sdata2     start:0x80886010 end:0x80886018
 
 gmk/OnOff.cpp:
 	.text       start:0x803F744C end:0x803F9420
@@ -2252,12 +2258,10 @@ gmk/FloatingBox.cpp:
 	.sdata2     start:0x80886758 end:0x80886798
 
 gmk/CharaObj.cpp:
-	.text       start:0x8042CE30 end:0x8042D5A0
+	.text       start:0x8042CE30 end:0x8042D628
 	.rodata     start:0x807538B8 end:0x80753960
+	.data       start:0x8078E8A0 end:0x8078EA40
 	.sdata2     start:0x80886798 end:0x808867C0
-
-gmk/GmkChara.cpp:
-	.text       start:0x8042D5A0 end:0x8042D628
 
 gmk/PassBoard.cpp:
 	.text       start:0x8042D628 end:0x8042E36C
@@ -2429,6 +2433,8 @@ atn/PackFile.cpp:
 
 atn/LH_Binary.cpp:
 	.text       start:0x80470564 end:0x804707D4
+	.rodata     start:0x80755BF8 end:0x80755C20
+	.data       start:0x8078FBB0 end:0x8078FBE0
 
 atn/LH_ColliObject.cpp:
 	.text       start:0x80472344 end:0x80472CAC
@@ -2896,9 +2902,13 @@ Np131LivingArmor.cpp:
 
 NpcTask.cpp:
 	.text       start:0x80547C2C end:0x80547EA4
+	.rodata     start:0x8075E398 end:0x8075E3A8
+	.data       start:0x80794780 end:0x80794888
 
 PlayerTask.cpp:
 	.text       start:0x8054A3E0 end:0x8054A6EC
+	.rodata     start:0x8075E478 end:0x8075E480
+	.data       start:0x80794968 end:0x80794A60
 
 PopupTask.cpp:
 	.text       start:0x8054A6EC end:0x8054E578
