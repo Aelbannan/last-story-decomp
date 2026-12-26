@@ -722,6 +722,12 @@ inline bool operator!=(const basic_string<charT, traits, Allocator>& a, const ch
 }
 
 template <typename charT, typename traits, typename Allocator>
+inline bool operator<(const basic_string<charT, traits, Allocator>& a,
+                      const basic_string<charT, traits, Allocator>& b) {
+    return a.compare(b) < 0;
+}
+
+template <typename charT, typename traits, typename Allocator>
 basic_string<charT, traits, Allocator> operator+(const basic_string<charT, traits, Allocator>& a,
                                                  const basic_string<charT, traits, Allocator>& b) {
     return basic_string<charT, traits, Allocator>(a, b);

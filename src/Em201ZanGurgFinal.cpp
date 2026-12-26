@@ -50,21 +50,16 @@ static const char* const sShieldNodes[3] = {"op_03_shield1", "op_03_shield2", "o
 static const char* const sBrokenShieldNodes[5] = {"op_05_shield_dam_b1", "op_05_shield_dam_b2", "op_05_shield_dam_b3",
                                             "op_05_shield_dam_b4", "op_05_shield_dam_b5"};
 
-// Math helpers that the game inlines; the names are descriptive.
+// Math helper that the game inlines; the name is descriptive.
 static inline atn::Vector3 Cross(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 result;
     PSVECCrossProduct((const Vec*)&a, (const Vec*)&b, (Vec*)&result);
     return result;
 }
 
-static inline float GetMaxScale(const atn::Matrix3x4& matrix) {
-    atn::Vector3 scale = GetScale(matrix);
-    return MAX(scale.x, MAX(scale.y, scale.z));
-}
-
 // Kind of weapon that breaks the shield. The name is descriptive.
 static inline bool IsShieldBreaker(const Arms* arms) {
-    int number = arms->mNumber;
+    int number = arms->GetNumber();
     return number >= 0x1D5 && number <= 0x1DA;
 }
 
@@ -154,7 +149,7 @@ bool Em201ZanGurgFinal::Query() {
         !mUnk15F4.IsLoading() && !mUnk1600.IsLoading() && !mUnk160C.IsLoading() && !mUnk1618.IsLoading() &&
         !mUnk14B0.IsLoading()) {
         mStatus.mUnk18 |= 0x1C0;
-        mActionMode = 0;
+        fn_802657FC(0);
         mStatus.mUnk18 |= 0x10000;
         mStatus.mUnk18 |= 0xC21D;
         mStatus.mUnk18 |= 0x3800000;
@@ -227,9 +222,9 @@ void Em201ZanGurgFinal::LoopExecute() {
         if (mUnk14EC == 0) {
             atn::EffectManager::GetInstance()->GroupClear(&mUnk15AC, 0, 1);
             atn::EffectManager::GetInstance()->fn_800F7FA8((const atn::Task*)&mUnk15A0, 0);
-            atn::EffectManager::GetInstance()->fn_800F84D0(2);
-            atn::EffectManager::GetInstance()->fn_8026607C(mUnk15A0, &mModel, 1);
-            atn::EffectManager::GetInstance()->fn_800F84D0(0);
+            atn::EffectManager::GetInstance()->SetUnkB8(2);
+            atn::EffectManager::GetInstance()->PlayEfp(mUnk15A0, &mModel, 1);
+            atn::EffectManager::GetInstance()->SetUnkB8(0);
         }
     }
     if (mUnk14F0 > 0) {
@@ -289,7 +284,7 @@ void Em201ZanGurgFinal::LoopExecute() {
             if (mUnk1654 < 0) {
                 atn::EffectManager::GetInstance()->GroupClear(this, 200, 1);
                 atn::EffectManager::GetInstance()->fn_800F7FA8(this, 200);
-                atn::EffectManager::GetInstance()->fn_8026607C(mUnk15C4, &mModel, 1);
+                atn::EffectManager::GetInstance()->PlayEfp(mUnk15C4, &mModel, 1);
                 mUnk1650 = 1;
             }
         }
@@ -368,7 +363,7 @@ void Em201ZanGurgFinal::LoopExecute() {
     }
     fn_8014C540();
     Update();
-    GameCamera& camera = GameTask::GetInstance()->fn_80122550();
+    GameCamera& camera = GameTask::GetInstance()->GetCamera();
     PlayerTask* player = PlayerManager::GetInstance()->fn_8000DCF4();  // not used
     if (mUnk163C == 0 && mUnk1630 != 0 && mUnk1644 != 0 && mUnk1660 == 1 && mUnk1668 < 0.7f) {
         // The camera follows the sword.
@@ -376,8 +371,7 @@ void Em201ZanGurgFinal::LoopExecute() {
             camera.fn_8026610C(mUnk1624->fn_8026615C()->fn_80266154().GetTranslation(), false, 0.0f);
             mUnk1640 = 1;
         } else {
-            atn::Vector3 position = mUnk1624->fn_8026615C()->fn_80266154().GetTranslation();
-            camera.fn_80266164().mPosition = position;
+            camera.fn_80266164().mPosition = mUnk1624->fn_8026615C()->fn_80266154().GetTranslation();
         }
     } else if (mUnk1640 != 0) {
         camera.fn_8026616C(0);
@@ -440,7 +434,7 @@ void Em201ZanGurgFinal::Damaged(AttackInfo& info, int a) {
             info.mUnk0C |= 0x40000000;
             atn::Vector3 rotation = atn::fn_80011034(info.mUnk28);  // not used
             atn::EffectManager::GetInstance()->fn_800F7FA8(0, 0);
-            atn::EffectManager::GetInstance()->fn_8026607C(mUnk15F4, &mModel, 1);
+            atn::EffectManager::GetInstance()->PlayEfp(mUnk15F4, &mModel, 1);
             if (GameTask::GetInstance()->GetLocalFlag(236) == 0) {
                 GameTask::GetInstance()->SetLocalFlag(236, 1);
             }
@@ -464,7 +458,7 @@ void Em201ZanGurgFinal::Damaged(AttackInfo& info, int a) {
                 info.mUnk64.mAmount = 0;
                 info.mUnk94 = info.mUnk0C;
                 atn::EffectManager::GetInstance()->fn_800F7FA8(0, 0);
-                atn::EffectManager::GetInstance()->fn_8026607C(mUnk1588, &mModel, 1);
+                atn::EffectManager::GetInstance()->PlayEfp(mUnk1588, &mModel, 1);
                 mStatus.AddTension(0.01f);
                 atn::SE::Play("SE_EM201_008", info.mUnk1C, 1.0f, 0, -1);
                 DamageInfo damage;
@@ -487,7 +481,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
         if (mUnk1634 == 0) {
             mUnk1658 -= info.mUnk64.mAmount;
             mStatus.mHP = mStatus.mUnkE8.mUnk84;
-            if (mStatus.fn_80139F4C()) {
+            if (mStatus.GetUnk0C_20()) {
                 mStatus.ClearCondition(0x20);
             }
             if (mUnk1658 <= 0) {
@@ -537,7 +531,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
         } else if (mUnk560 == 0x14) {
             mRotation.y = atn::fn_80011034(-info.mUnk28).y;
             atn::EffectManager::GetInstance()->fn_800F7FA8(0, 0);
-            atn::EffectManager::GetInstance()->fn_8026607C(mUnk1588, &mModel, 1);
+            atn::EffectManager::GetInstance()->PlayEfp(mUnk1588, &mModel, 1);
             if (mActionMode != 7) {
                 fn_802657FC(7);
                 fn_8026AF24();
@@ -565,7 +559,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
             mUnk14BC = 0;
         }
     }
-    if (mStatus.fn_80139F4C()) {
+    if (mStatus.GetUnk0C_20()) {
         atn::EffectManager::GetInstance()->fn_800F7FA8(this, 101);
         mStatus.ClearCondition(0x20);
         mStatus.mHP = 1.0f;
@@ -789,13 +783,13 @@ void Em201ZanGurgFinal::PlayModelEfp() {
     bool play = mUnk121C && !mUnk12A5_04;
     if (play) {
         atn::EffectManager::GetInstance()->fn_800F7FA8((const atn::Task*)mUnk121C.get(), 0);
-        atn::EffectManager::GetInstance()->fn_800F84D0(2);
-        atn::EffectManager::GetInstance()->fn_8026607C(*mUnk121C, &mModel, 1);
-        atn::EffectManager::GetInstance()->fn_800F84D0(0);
+        atn::EffectManager::GetInstance()->SetUnkB8(2);
+        atn::EffectManager::GetInstance()->PlayEfp(*mUnk121C, &mModel, 1);
+        atn::EffectManager::GetInstance()->SetUnkB8(0);
         atn::EffectManager::GetInstance()->fn_800F7FA8((const atn::Task*)&mUnk15A0, 0);
-        atn::EffectManager::GetInstance()->fn_800F84D0(2);
-        atn::EffectManager::GetInstance()->fn_8026607C(mUnk15A0, &mModel, 1);
-        atn::EffectManager::GetInstance()->fn_800F84D0(0);
+        atn::EffectManager::GetInstance()->SetUnkB8(2);
+        atn::EffectManager::GetInstance()->PlayEfp(mUnk15A0, &mModel, 1);
+        atn::EffectManager::GetInstance()->SetUnkB8(0);
         mUnk12A5_04 = 1;
     }
 }
@@ -822,12 +816,9 @@ void Em201ZanGurgFinal::fn_80267F88() {
         if (direction.fn_8000D3A4() < 30.0f) {
             mRotation.y = atn::fn_80011034(direction).y;
             fn_8026AF24();
-            mActionMode = 7;
+            fn_802657FC(7);
             SetControlMode(9);
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
-            mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, mUnk484[25], 0.0f, 1, 0, 0.1f, 1);
+            StartMotion(mUnk484[25], 1);
             mUnk12A7_20 = 1;
             mUnk164C = 300;
         }
@@ -837,24 +828,19 @@ void Em201ZanGurgFinal::fn_80267F88() {
 void Em201ZanGurgFinal::fn_802682C4() {
     SetControlMode(9);
     fn_80267134();
-    if (mModel.mMotionSets[0].mMotionNo == mUnk484[26]) {
+    if (mModel.GetMotionNo(0) == GetUnk484(26)) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
-            mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, mUnk484[25], 0.0f, 1, 0, 0.1f, 1);
+            StartMotion(mUnk484[25], 1);
         }
     } else if (mUnk14C0 == 0) {
         if (mCtrlMode != 6) {
             atn::Vector3 target = mUnk14B8->GetPosition();
-            atn::Vector3 direction = target - mPosition;
-            if (direction.fn_8000D3A4() > 35.0f) {
+            if ((target - mPosition).fn_8000D3A4() > 35.0f) {
                 fn_8026AF78();
             }
         }
     } else {
-        mUnk164C--;
-        if (mUnk164C <= 0) {
+        if (--mUnk164C <= 0) {
             fn_8026AF78();
         }
     }
@@ -1094,19 +1080,13 @@ void Em201ZanGurgFinal::fn_8026A010() {
     if (mUnk14C4 == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mUnk14C4 = 1;
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
-            mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 331, 0.0f, 0, 0, 0.1f, 1);
+            StartMotion(331, 0);
         }
     } else if (mUnk14C4 == 1) {
         speed = 1.63157892f;
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mUnk14C4 = 2;
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
-            mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 332, 0.0f, 0, 0, 0.1f, 1);
+            StartMotion(332, 0);
         }
         const db::Skill* skill = db::GetSkill(0x615);
         fn_80144710();
@@ -1142,7 +1122,7 @@ void Em201ZanGurgFinal::fn_8026A34C() {
         mUnk14EC = 900;
     } else if (fabsf(mModel.GetMotionFrame(0) - 80.0f) < FLT_EPSILON) {
         atn::EffectManager::GetInstance()->fn_800F7FA8((const atn::Task*)&mUnk15AC, 0);
-        atn::EffectManager::GetInstance()->fn_8026607C(mUnk15AC, &mModel, 1);
+        atn::EffectManager::GetInstance()->PlayEfp(mUnk15AC, &mModel, 1);
     } else if (fabsf(mModel.GetMotionFrame(0) - 60.0f) < FLT_EPSILON) {
         GameTask::GetInstance()->SetShake(35, 0.3f, 0.3f);
         SkillEffectManager::instance_->fn_8059C330(0);
@@ -1152,7 +1132,7 @@ void Em201ZanGurgFinal::fn_8026A34C() {
 void Em201ZanGurgFinal::fn_8026A4FC() {
     if (mUnk14BC > 10) {
         fn_8026AF24();
-        mActionMode = 18;
+        fn_802657FC(18);
         SetControlMode(3);
         mPosition = mUnk151C;
         mRotation.y = mUnk1528;
@@ -1291,7 +1271,7 @@ void Em201ZanGurgFinal::fn_8026AF24() {
 
 void Em201ZanGurgFinal::fn_8026AF78() {
     fn_8026AF24();
-    mActionMode = 6;
+    fn_802657FC(6);
     SetControlMode(3);
     atn::EffectManager::GetInstance()->GroupClear(this, 100, 0);
     atn::EffectManager::GetInstance()->GroupClear(this, 101, 1);
@@ -1299,153 +1279,120 @@ void Em201ZanGurgFinal::fn_8026AF78() {
 
 void Em201ZanGurgFinal::fn_8026B008() {
     fn_8026AF24();
-    mActionMode = 8;
+    fn_802657FC(8);
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotionSpeed(0, 1.5f);
-    mModel.SetMotion(0, 342, 0.0f, 0, 0, 0.1f, 1);
+    StartMotion(342, 0, 1.5f);
     atn::EffectManager::GetInstance()->fn_800F7FA8(this, 101);
-    atn::EffectManager::GetInstance()->fn_8026607C(mUnk1594, &mModel, 1);
+    atn::EffectManager::GetInstance()->PlayEfp(mUnk1594, &mModel, 1);
 }
 
 void Em201ZanGurgFinal::fn_8026B118() {
     fn_8026AF24();
-    mActionMode = 9;
+    fn_802657FC(9);
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.1f, 1);
+    StartMotion(319, 0);
     mRotation.y = atn::fn_80011034(mUnk14B8->GetPosition() - mPosition).y;
     atn::EffectManager::GetInstance()->fn_800F7FA8(this, 100);
-    atn::EffectManager::GetInstance()->fn_8026607C(mUnk15B8, &mModel, 1);
+    atn::EffectManager::GetInstance()->PlayEfp(mUnk15B8, &mModel, 1);
 }
 
 void Em201ZanGurgFinal::fn_8026B430() {
     fn_8026AF24();
-    mActionMode = 10;
+    fn_802657FC(10);
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 320, 0.0f, 0, 0, 0.1f, 1);
+    StartMotion(320, 0);
     mRotation.y = atn::fn_80011034(mUnk14B8->GetPosition() - mPosition).y;
     atn::EffectManager::GetInstance()->fn_800F7FA8(this, 101);
-    atn::EffectManager::GetInstance()->fn_8026607C(mUnk1594, &mModel, 1);
+    atn::EffectManager::GetInstance()->PlayEfp(mUnk1594, &mModel, 1);
 }
 
 void Em201ZanGurgFinal::fn_8026B748() {
     fn_8026AF24();
-    mActionMode = 11;
+    fn_802657FC(11);
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 321, 0.0f, 0, 0, 0.1f, 1);
+    StartMotion(321, 0);
     mRotation.y = atn::fn_80011034(mUnk14B8->GetPosition() - mPosition).y;
 }
 
 void Em201ZanGurgFinal::fn_8026B9F0() {
     fn_8026AF24();
-    mActionMode = 12;
+    fn_802657FC(12);
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 322, 0.0f, 0, 0, 0.1f, 1);
+    StartMotion(322, 0);
     atn::EffectManager::GetInstance()->fn_800F7FA8(0, 0);
-    atn::EffectManager::GetInstance()->fn_8026607C(mUnk1618, &mModel, 1);
+    atn::EffectManager::GetInstance()->PlayEfp(mUnk1618, &mModel, 1);
     mUnk1688 = 0;
 }
 
 void Em201ZanGurgFinal::fn_8026BB08() {
     fn_8026AF24();
-    mActionMode = 13;
+    fn_802657FC(13);
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
+    StartMotion(325, 0);
     mRotation.y = atn::fn_80011034(mUnk14B8->GetPosition() - mPosition).y;
     mUnk1508 = 1;
     atn::EffectManager::GetInstance()->fn_800F7FA8(this, 101);
-    atn::EffectManager::GetInstance()->fn_8026607C(mUnk1594, &mModel, 1);
+    atn::EffectManager::GetInstance()->PlayEfp(mUnk1594, &mModel, 1);
 }
 
 void Em201ZanGurgFinal::fn_8026BE2C() {
     fn_8026AF24();
-    mActionMode = 14;
+    fn_802657FC(14);
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 326, 0.0f, 0, 0, 0.1f, 1);
+    StartMotion(326, 0);
     mRotation.y = atn::fn_80011034(mUnk14B8->GetPosition() - mPosition).y;
     mUnk1508 = 1;
     atn::EffectManager::GetInstance()->fn_800F7FA8(this, 101);
-    atn::EffectManager::GetInstance()->fn_8026607C(mUnk1594, &mModel, 1);
+    atn::EffectManager::GetInstance()->PlayEfp(mUnk1594, &mModel, 1);
 }
 
 void Em201ZanGurgFinal::fn_8026C150() {
     fn_8026AF24();
-    mActionMode = 15;
+    fn_802657FC(15);
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 330, 0.0f, 0, 0, 0.1f, 1);
+    StartMotion(330, 0);
     mUnk1530 = mUnk14B8->GetPosition() - mPosition;
     mUnk1540 = mUnk1530.fn_8000D3A4();
     mUnk1530.fn_800F7FF0();
     mUnk153C = 0.0f;
     atn::EffectManager::GetInstance()->fn_800F7FA8(this, 101);
-    atn::EffectManager::GetInstance()->fn_8026607C(mUnk1594, &mModel, 1);
+    atn::EffectManager::GetInstance()->PlayEfp(mUnk1594, &mModel, 1);
 }
 
 void Em201ZanGurgFinal::fn_8026C2C0() {
     fn_8026AF24();
-    mActionMode = 16;
+    fn_802657FC(16);
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 323, 0.0f, 0, 0, 0.1f, 1);
+    StartMotion(323, 0);
     atn::EffectManager::GetInstance()->GroupClear(&mUnk15A0, 0, 0);
     atn::EffectManager::GetInstance()->fn_800F7FA8(this, 100);
-    atn::EffectManager::GetInstance()->fn_8026607C(mUnk1570, &mModel, 1);
+    atn::EffectManager::GetInstance()->PlayEfp(mUnk1570, &mModel, 1);
 }
 
 void Em201ZanGurgFinal::fn_8026C3E0(int place, int nextAction) {
     fn_8026AF24();
-    mActionMode = 17;
+    fn_802657FC(17);
     SetControlMode(3);
     mUnk152C = nextAction;
     fn_8026F38C(place, mUnk151C, mUnk1528);
     atn::EffectManager::GetInstance()->fn_800F7FA8(this, 101);
-    atn::EffectManager::GetInstance()->fn_8026607C(mUnk1564, &mModel, 1);
+    atn::EffectManager::GetInstance()->PlayEfp(mUnk1564, &mModel, 1);
 }
 
 void Em201ZanGurgFinal::fn_8026C4E8(CharaTask* attacker) {
     fn_8026AF24();
-    mActionMode = 19;
+    fn_802657FC(19);
     SetControlMode(6);
     mUnk560 = 10;
     mRotation.y = atn::fn_80011034(attacker->mPosition - mPosition).y;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 466, 0.0f, 0, 0, 0.1f, 1);
+    StartMotion(466, 0);
 }
 
 void Em201ZanGurgFinal::fn_8026C7A4() {
     fn_8026AF24();
-    mActionMode = 20;
+    fn_802657FC(20);
     SetControlMode(9);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
+    StartMotion(1, 1);
 }
 
 void Em201ZanGurgFinal::fn_8026C844(atn::Vector3 direction) {
@@ -1453,7 +1400,7 @@ void Em201ZanGurgFinal::fn_8026C844(atn::Vector3 direction) {
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);
     fn_8016DA4C();
-    mActionMode = 21;
+    fn_802657FC(21);
     SetControlMode(6);
     mUnk560 = 0x8E;
     mModel.mUnk34C = 1;
@@ -1469,12 +1416,9 @@ void Em201ZanGurgFinal::fn_8026C844(atn::Vector3 direction) {
 
 void Em201ZanGurgFinal::fn_8026CB50() {
     fn_8026AF24();
-    mActionMode = 22;
+    fn_802657FC(22);
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 51, 0.0f, 0, 0, 0.1f, 1);
+    StartMotion(51, 0);
     fn_8026D0F8(1);
     mUnk1644 = 1;
     atn::EffectManager::GetInstance()->GroupClear(this, 100, 0);
@@ -1487,12 +1431,9 @@ void Em201ZanGurgFinal::fn_8026CC28() {
         return;
     }
     fn_8026AF24();
-    mActionMode = 23;
+    fn_802657FC(23);
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 323, 1.0f, 0, 0, 0.1f, 1);
+    StartMotion(323, 0, 1.0f, 1.0f);
     mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0) - 30.0f);
     mUnk1630 = 0;
     for (int i = 0; i < 4; i++) {
@@ -1505,23 +1446,17 @@ void Em201ZanGurgFinal::fn_8026CC28() {
 
 void Em201ZanGurgFinal::fn_8026CDB4() {
     fn_8026AF24();
-    mActionMode = 24;
+    fn_802657FC(24);
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 358, 1.0f, 0, 0, 0.1f, 1);
+    StartMotion(358, 0, 1.0f, 1.0f);
     mRotation.y = atn::fn_80011034(mUnk14B8->GetPosition() - mPosition).y;
 }
 
 void Em201ZanGurgFinal::fn_8026D058() {
     fn_8026AF24();
-    mActionMode = 25;
+    fn_802657FC(25);
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 357, 0.0f, 0, 0, 0.1f, 1);
+    StartMotion(357, 0);
 }
 
 void Em201ZanGurgFinal::fn_8026D0F8(int state) {
@@ -1533,22 +1468,21 @@ void Em201ZanGurgFinal::fn_8026D0F8(int state) {
     mUnk1660 = state;
     switch (mUnk1660) {
     case 0: {
-        mUnk1624->mParentMtx = 0;
+        mUnk1624->SetParentMtx(0);
         const atn::Matrix3x4* hand = mModel.GetNodeMatrix("rightwepoint");
         Arms* arms = mUnk1624;
-        arms->mModel.mUnk008.mMtx = *hand;
-        arms->mModel.mUnk054 = GetMaxScale(*hand);
+        arms->mModel.fn_80316E38(*hand);
         mUnk1668 = 0.0f;
         mUnk166C = mUnk1624->fn_8026615C()->fn_80266154().GetTranslation();
         atn::Vector3 direction = mUnk14B8->GetPosition() - mUnk166C;
         direction.y = 0.0f;
         direction.fn_800F7FF0();
         mUnk1678 = mUnk14B8->GetPosition() + direction * 3.0f;
+        atn::ColliEntry entry;
         atn::Vector3 start = mUnk1678;
         start.y += 10.0f;
         atn::Vector3 end = start;
         end.y -= 30.0f;
-        atn::ColliEntry entry;
         if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
             mUnk1678 = entry.mUnk04;
         }
@@ -1558,24 +1492,22 @@ void Em201ZanGurgFinal::fn_8026D0F8(int state) {
         break;
     }
     case 1: {
-        PlayerTask* player = PlayerManager::instance_->GetHead();
-        mUnk1624->mParentMtx = 0;
+        CharaTask* player = PlayerManager::instance_->GetHead();
+        mUnk1624->SetParentMtx(0);
         if (prevState == 3) {
             const atn::Matrix3x4* hand = player->GetModel()->GetNodeMatrix("rightwepoint");
             Arms* arms = mUnk1624;
-            arms->mModel.mUnk008.mMtx = *hand;
-            arms->mModel.mUnk054 = GetMaxScale(*hand);
+            arms->mModel.fn_80316E38(*hand);
         } else {
             const atn::Matrix3x4* hand = mModel.GetNodeMatrix("rightwepoint");
             Arms* arms = mUnk1624;
-            arms->mModel.mUnk008.mMtx = *hand;
-            arms->mModel.mUnk054 = GetMaxScale(*hand);
+            arms->mModel.fn_80316E38(*hand);
         }
         mUnk1668 = 0.0f;
         mUnk166C = mUnk1624->fn_8026615C()->fn_80266154().GetTranslation();
+        atn::Vector3 axis(0.0f, 0.0f, 1.0f);
         atn::Matrix3x4 matrix = mUnk1624->fn_8026615C()->fn_80266154();
         matrix.fn_8010F668();
-        atn::Vector3 axis(0.0f, 0.0f, 1.0f);
         axis.fn_80011410(matrix);
         mUnk1664 = atn::fn_80011034(axis).x - 2.98451304f;
         atn::ColliEntry entry;
@@ -1596,6 +1528,26 @@ void Em201ZanGurgFinal::fn_8026D0F8(int state) {
     }
 }
 
+// Gives the sword to the player and takes that of the player. Inlined twice in 0x8026DB8C, the name is descriptive.
+inline void Em201ZanGurgFinal::ExchangeSword(PlayerTask* player) {
+    const ArmsParam* param = mUnk1624->mParam;
+    Inventory::instance_->fn_8044D104(param->mCategory, param->mNumber, 0, player->mCharaId);
+    Arms* arms = player->mArms[0];
+    arms->fn_80044E0C(1);
+    player->mArms[0] = mUnk1624;
+    player->fn_8014EF48();
+    if (player->mUnk648 == arms) {
+        player->ChangeArms(0, 0, 0);
+    }
+    if (mUnk1624 == mUnk1628) {
+        if (mUnk162C == 0) {
+            Inventory::instance_->fn_804438E0(0x18875);
+        }
+        mUnk162C = 1;
+    }
+    mUnk1624 = arms;
+}
+
 void Em201ZanGurgFinal::fn_8026DB8C() {
     switch (mUnk1660) {
     case 0: {
@@ -1611,7 +1563,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         }
         float prevRate = mUnk1668;
         atn::Vector3 prevPosition = atn::Lerp(mUnk166C, mUnk1678, MIN(1.0f, mUnk1668));
-        mUnk1668 += step * atn::RenderConfig::instance_->mFrameStep;
+        mUnk1668 += step * atn::RenderConfig::instance_->GetFrameStep();
         atn::Vector3 position = atn::Lerp(mUnk166C, mUnk1678, MIN(1.0f, mUnk1668));
         if (mUnk1668 >= 1.0f) {
             if (prevRate < 1.0f) {
@@ -1636,15 +1588,15 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         rotation.y = atn::NormalizeAngle(rotation.y);
         rotation.z = atn::NormalizeAngle(rotation.z);
         if (mUnk1668 >= 0.8f) {
-            rotation.x += atn::NormalizeAngle(-2.98451304f - rotation.x) * MIN(1.0f, 3.5f * (mUnk1668 - 0.8f));
-            swordPosition.y += (8.0f + mUnk1678.y - swordPosition.y) * MIN(1.0f, 3.5f * (mUnk1668 - 0.8f));
+            float turn = atn::NormalizeAngle(-2.98451304f - rotation.x);
+            rotation.x += turn * MIN(1.0f, 3.5f * (mUnk1668 - 0.8f));
+            swordPosition.y = atn::Lerp(swordPosition.y, 8.0f + mUnk1678.y, MIN(1.0f, 3.5f * (mUnk1668 - 0.8f)));
         }
         atn::Matrix3x4 matrix;
         PSMTXTrans(matrix.m, swordPosition.x, swordPosition.y, swordPosition.z);
         matrix.RotateYXZ(rotation);
         Arms* arms = mUnk1624;
-        arms->mModel.mUnk008.mMtx = matrix;
-        arms->mModel.mUnk054 = GetMaxScale(matrix);
+        arms->mModel.fn_80316E38(matrix);
         if (check) {
             atn::ColliEntry entry;
             if (lbl_8087EE98->fn_8004ED34(&entry, prevPosition, position, 2, &mColliCapsule, 0) &&
@@ -1661,17 +1613,18 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     guard = 2;
                 }
                 if (guard != 0) {
-                    float power = BattleTask::GetInstance()->fn_8010B250(skill->mEffect.mUnk28 - chara->mStatus.mUnkE8.mUnk34, 0);
-                    atn::Vector3 move = direction * power * 4.0f;
+                    int power = skill->mEffect.mUnk28 - chara->mStatus.mUnkE8.mUnk34;
+                    float force = BattleTask::GetInstance()->fn_8010B250(power, 0);
+                    atn::Vector3 move = direction * force * 4.0f;
                     chara->fn_8015D8C0(move, this, 0.1f);
                     atn::SE::Play("SE_BTCOM_015", hitPosition, 2.0f, 0, -1);
                     mUnk1660 = 1;
                     mUnk1644 = 1;
                     mUnk1668 = 0.0f;
                     mUnk166C = mUnk1624->fn_8026615C()->fn_80266154().GetTranslation();
-                    atn::Matrix3x4 swordMatrix = mUnk1624->mModel.mUnk008.mMtx;
-                    swordMatrix.fn_8010F668();
                     atn::Vector3 axis(0.0f, 0.0f, 1.0f);
+                    atn::Matrix3x4 swordMatrix = mUnk1624->fn_8026615C()->fn_80266154();
+                    swordMatrix.fn_8010F668();
                     axis.fn_80011410(swordMatrix);
                     mUnk1664 = atn::fn_80011034(axis).x - 2.98451304f;
                     atn::ColliEntry wall;
@@ -1679,9 +1632,8 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     start.y += 10.0f;
                     atn::Vector3 end = start;
                     atn::Vector3 charaDirection = chara->fn_8014052C();
-                    atn::Vector3 cross = Cross(charaDirection, atn::Vector3(0.0f, 1.0f, 0.0f));
                     atn::Vector3 side;
-                    side = cross - charaDirection;
+                    side = Cross(charaDirection, atn::Vector3(0.0f, 1.0f, 0.0f)) - charaDirection;
                     side.fn_800F7FF0();
                     end += side * 20.0f;
                     mUnk1678 = end;
@@ -1692,8 +1644,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     mUnk1678.y += 11.0f;
                 } else {
                     float damage = BattleTask::GetInstance()->fn_8010B250(skill->mEffect.mUnk28, 0);
-                    atn::Vector3 hitDirection = difference.GetNormalize();
-                    BattleTask::GetInstance()->fn_800FDB20(this, chara, 0, skill, mUnk1684, hitPosition, hitDirection, damage, 0);
+                    BattleTask::GetInstance()->fn_800FDB20(this, chara, 0, skill, mUnk1684, hitPosition, difference.GetNormalize(), damage, 0);
                     BattleTask::GetInstance()->fn_80101434(hitPosition, rotation, 0, 0);
                     atn::SE::Play("SE_BTCOM_006", hitPosition, 1.0f, 0, -1);
                 }
@@ -1702,15 +1653,14 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         break;
     }
     case 1: {
-        mUnk1668 += 0.03f * atn::RenderConfig::instance_->mFrameStep;
+        mUnk1668 += 0.03f * atn::RenderConfig::instance_->GetFrameStep();
         if (mUnk1668 >= 1.0f) {
             atn::SE::Play("SE_SP015_001", mUnk1678, 1.0f, 0, -1);
             mUnk1660 = 2;
             mUnk1668 = 1.0f;
         }
         atn::Vector3 position = atn::Lerp(mUnk166C, mUnk1678, MIN(1.0f, mUnk1668));
-        float x = -(2.0f * mUnk1668 - 1.0f);
-        position.y += atn::Lerp(0.0f, 50.0f, -(x * x - 1.0f));
+        position.y += atn::Lerp(0.0f, 50.0f, 1.0f - (1.0f - 2.0f * mUnk1668) * (1.0f - 2.0f * mUnk1668));
         float speed = mUnk1668 > 0.95f ? 1.88495576f : 1.25663708f;
         if (mUnk1668 > 0.9f) {
             if (fabsf(mUnk1664) > 0.01f) {
@@ -1726,16 +1676,14 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         mUnk1664 = atn::NormalizeAngle(mUnk1664);
         atn::Matrix3x4 matrix;
         PSMTXTrans(matrix.m, position.x, position.y, position.z);
-        matrix = matrix * atn::RotMatrix('x', 2.98451304f + mUnk1664);
+        matrix.RotateX(2.98451304f + mUnk1664);
         Arms* arms = mUnk1624;
-        arms->mModel.mUnk008.mMtx = matrix;
-        arms->mModel.mUnk054 = GetMaxScale(matrix);
+        arms->mModel.fn_80316E38(matrix);
         break;
     }
     case 2: {
-        PlayerTask* player = PlayerManager::instance_->GetHead();
-        atn::Vector3 difference = mUnk1624->mModel.mUnk008.mMtx.GetTranslation() - player->mPosition;
-        if (difference.fn_801C3910() < 20.0f && player->fn_8016DDB0(0)) {
+        CharaTask* player = PlayerManager::instance_->GetHead();
+        if ((mUnk1624->fn_8026615C()->fn_80266154().GetTranslation() - player->mPosition).fn_801C3910() < 20.0f && player->fn_8016DDB0(0)) {
             if (GameUI::instance_ != 0) {
                 GameUI::Unk764 help(6, 14);
                 help.mUnk18 = 1;
@@ -1746,23 +1694,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     GameTask::GetInstance()->SetLocalFlag(241, 1);
                 }
                 mUnk1660 = 3;
-                PlayerTask* leader = PlayerManager::instance_->GetHead();
-                const ArmsParam* param = mUnk1624->mParam;
-                Inventory::instance_->fn_8044D104(param->mCategory, param->mNumber, 0, leader->mCharaId);
-                Arms* arms = leader->mArms[0];
-                arms->fn_80044E0C(1);
-                leader->mArms[0] = mUnk1624;
-                leader->fn_8014EF48();
-                if (leader->mUnk648 == arms) {
-                    leader->ChangeArms(0, 0, 0);
-                }
-                if (mUnk1624 == mUnk1628) {
-                    if (mUnk162C == 0) {
-                        Inventory::instance_->fn_804438E0(0x18875);
-                    }
-                    mUnk162C = 1;
-                }
-                mUnk1624 = arms;
+                ExchangeSword(PlayerManager::instance_->GetHead());
                 player->fn_80161570(492, 0, 0, -1.0f, -1.0f);
                 atn::SE::Play("SE_BTCOM_102", player->mPosition, 1.0f, 0, -1);
                 if (GameUI::instance_ != 0) {
@@ -1784,22 +1716,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         }
         PlayerTask* player = PlayerManager::instance_->GetHead();
         if (player->mCtrlMode == 6 && (player->mUnk560 == 0x17 || player->mUnk560 == 0x63)) {
-            const ArmsParam* param = mUnk1624->mParam;
-            Inventory::instance_->fn_8044D104(param->mCategory, param->mNumber, 0, player->mCharaId);
-            Arms* arms = player->mArms[0];
-            arms->fn_80044E0C(1);
-            player->mArms[0] = mUnk1624;
-            player->fn_8014EF48();
-            if (player->mUnk648 == arms) {
-                player->ChangeArms(0, 0, 0);
-            }
-            if (mUnk1624 == mUnk1628) {
-                if (mUnk162C == 0) {
-                    Inventory::instance_->fn_804438E0(0x18875);
-                }
-                mUnk162C = 1;
-            }
-            mUnk1624 = arms;
+            ExchangeSword(player);
             fn_8026D0F8(1);
             GameTask::GetInstance()->SetGlobalFlag(918, 0, 0);
             mUnk1644 = 0;

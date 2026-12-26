@@ -2141,7 +2141,8 @@ void GameEventScript::fn_8039AF50() {
             info.mFlags &= ~EventPageInfo::FLAG_KEY;
             const gs::EventScript* page = fn_8039CC24(list[no].mPages[info.mPage]);
             if (page != 0 && page->mTrigger == gs::EventScript::TRIGGER_KEY) {
-                if (fn_803ACF88(i, playerSphere, 0) && CanAct(player) && !IsKeyDisabled()) {
+                int canStart = fn_803ACF88(i, playerSphere, 0);
+                if (canStart && CanAct(player) && !IsKeyDisabled()) {
                     info.mFlags |= EventPageInfo::FLAG_KEY;
                     info.mLength = -1.0f;
                     if (mUnkF4 == 0 || info.mLength < mUnkF4->mLength) {

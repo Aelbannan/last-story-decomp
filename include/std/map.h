@@ -230,6 +230,7 @@ template <class Compare, class NodePtr, int IsEmpty>
 class __tree_first : private Compare {
 public:
     NodePtr& first() { return mFirst; }
+    const Compare& compare() const { return *this; }
 
 private:
     NodePtr mFirst;  // +0x00
@@ -238,6 +239,7 @@ template <class Compare, class NodePtr>
 class __tree_first<Compare, NodePtr, 0> {
 public:
     NodePtr& first() { return mFirst; }
+    const Compare& compare() const { return mCompare; }
 
 private:
     Compare mCompare;  // +0x00
@@ -397,9 +399,6 @@ public:
             return *this;
         }
 
-    private:
-        friend class __tree;
-
         node_base* mNode;
     };
 
@@ -420,8 +419,9 @@ public:
 
     template <class Key>
     static bool key_less(const Key& a, const Key& b) {
-        return a < b;
+        return Compare()(a, b);
     }
+    bool value_less(const T& a, const T& b) const { return this->mFirst.compare()(a.first, b.first); }
 
     template <class Key>
     const node_base* lower_bound(const Key& key) const {
@@ -438,9 +438,9 @@ public:
         return result;
     }
     template <class Key>
-    node_base* lower_bound(const Key& key) {
-        node_base* result = this->end_node();
+    iterator lower_bound(const Key& key) {
         node* position = this->root();
+        node_base* result = this->end_node();
         while (position != 0) {
             if (!key_less(position->mValue.first, key)) {
                 result = position;
@@ -449,13 +449,13 @@ public:
                 position = static_cast<node*>(position->mRight);
             }
         }
-        return result;
+        return iterator(result);
     }
     template <class Key>
-    node_base* find(const Key& key) {
-        node_base* result = lower_bound(key);
-        if (result == this->end_node() || key_less(key, static_cast<node*>(result)->mValue.first)) {
-            result = this->end_node();
+    iterator find(const Key& key) {
+        iterator result = lower_bound(key);
+        if (result.mNode == this->end_node() || key_less(key, static_cast<node*>(result.mNode)->mValue.first)) {
+            result = iterator(this->end_node());
         }
         return result;
     }
@@ -480,7 +480,7 @@ public:
         bool left;
         bool first;
         node_base* parent = find_insert_position(value.first, found, left, first);
-        if (found == 0 || key_less(found->mValue.first, value.first)) {
+        if (found == 0 || value_less(found->mValue, value)) {
             return Result(typename Result::first_type(this->insert_node_at(parent, left, first, value)), true);
         }
         return Result(typename Result::first_type(found), false);
@@ -539,6 +539,10 @@ struct __map_do_transform {
 template <class Key, class T, class Compare, class Allocator>
 struct __map_do_transform<Key, T, Compare, Allocator, false> {
     class value_compare {
+    public:
+        bool operator()(const Key& a, const Key& b) const { return mCompare(a, b); }
+
+    private:
         Compare mCompare;  // +0x00
     };
     typedef pair<const Key, T> value_type;
@@ -658,7 +662,7 @@ public:
     void clear() { base::clear(); }
     iterator begin() { return iterator(base::first_node()); }
     iterator end() { return iterator(base::end_node()); }
-    iterator find(const Key& key) { return iterator(base::find(key)); }
+    iterator find(const Key& key) { return iterator(base::find(key).mNode); }
     // Inlined in 0x800A1060.
     void erase(iterator position) { base::erase(typename base::iterator(position.mNode)); }
     T& operator[](const Key& key) {

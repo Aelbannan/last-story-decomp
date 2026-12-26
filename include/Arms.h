@@ -33,6 +33,7 @@ public:
     // Inlined in 0x80145334, the name is descriptive: a weapon that can be used only so many times.
     bool IsUsedUp() const { return mUnk28C != 0 && mUnk288 <= 0; }
     int GetCategory() const { return mCategory; }  // 0x8013C43C, weak function in the game
+    int GetNumber() const { return mNumber; }      // inlined in 0x80266254, name descriptive
     void fn_8004439C();                    // 0x8004439C: reads the .chr file
     atn::Vector3 fn_80044BD4() const;      // 0x80044BD4: position of the node "shot", else of the weapon
     const db::Skill* fn_80044C30(int index) const;  // 0x80044C30: one of mSkills, 0 for a negative index

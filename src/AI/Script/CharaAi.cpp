@@ -2,9 +2,16 @@
 
 #include "AI/Script/ScriptLibrary.h"
 
+#include "MemoryTag.h"
+#include "std/basic_string.h"
+#include "std/map.h"
+
 #include <stdlib.h>
 
 extern "C" {
+void fn_8001C284();
+void fn_8001E730();
+AI::Script::CharaAi* fn_8001EA18(const char* name);
 int fn_8001FB08();
 int fn_800209F0();
 int fn_80023C84();
@@ -36,11 +43,10 @@ ScriptOutput* fn_8001C26C() { return &lbl_807C6A40; }
 
 ScriptCharas* fn_8001C278() { return &lbl_807C6B30; }
 
-// Not written yet, because the repository has no std::map or std::string to write it with:
-//   8001C284 fills the map from script name to script (one new AI_... per name),
-//   8001E730 deletes the scripts and clears the map,
-//   8001EA18 looks a script up by name,
-//   and the constructors, map code and static initialiser that belong to them.
+// The scripts by name, made by fn_8001C284.
+typedef std::map<std::string, AI::Script::CharaAi*> ScriptMap;
+
+ScriptMap lbl_807C6B84;
 
 // Small steps the scripts share. They are inlined everywhere, so their names are
 // descriptions and not the original ones.
@@ -54,6 +60,8 @@ inline int Change(int state) {
     return state;
 }
 
+inline void ShowText(const char* text) { fn_8001C068(lbl_807C68C0.mSelf, text); }
+
 inline int EnterStep() {
     if (lbl_807C6A40.mUnk10 >= 1) {
         return -1;
@@ -66,9 +74,8 @@ inline int HasTarget() { return lbl_807C68C0.mTargetDistance < 9999.0f; }
 inline int Random(int mean, int width) {
     int min = mean - width / 2;
     int max = mean + width / 2;
-    int span = max - min;
-    if (span > 0) {
-        min += rand() % span;
+    if (max - min > 0) {
+        min += rand() % (max - min);
     }
     return min;
 }
@@ -85,7 +92,7 @@ inline int Distance(CharaTask* a, CharaTask* b) {
 }
 
 inline int PointDistance(int point, CharaTask* chara) {
-    if (point <= 0 || !chara) {
+    if (point <= 0 || chara == 0) {
         return 0;
     }
     return (int)fn_8001ADE8(point, chara);
@@ -186,7 +193,8 @@ inline int FindEscapePoint() {
 inline void Escape() { Order(1, FindEscapePoint()); }
 
 inline int Wander() {
-    if (lbl_807C68C0.mOrderDone) {
+    int isDone = lbl_807C68C0.mOrderDone;
+    if (isDone) {
         Escape();
         return 3;
     }
@@ -1049,6 +1057,88 @@ public:
 }  // namespace Script
 }  // namespace AI
 
+void fn_8001C284() {
+    lbl_807C6B84.insert(ScriptMap::value_type("archer_attack01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_archer_attack01));
+    lbl_807C6B84.insert(ScriptMap::value_type("archer_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_archer_guard01));
+    lbl_807C6B84.insert(ScriptMap::value_type("arganan01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_arganan01));
+    lbl_807C6B84.insert(ScriptMap::value_type("buffer_attackstable01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_buffer_attackstable01));
+    lbl_807C6B84.insert(ScriptMap::value_type("buffer_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_buffer_guard01));
+    lbl_807C6B84.insert(ScriptMap::value_type("buffer_guard02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_buffer_guard02));
+    lbl_807C6B84.insert(ScriptMap::value_type("buffer_pointguard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_buffer_pointguard01));
+    lbl_807C6B84.insert(ScriptMap::value_type("em_archer_attack02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_archer_attack02));
+    lbl_807C6B84.insert(ScriptMap::value_type("em_bridge_archer", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_bridge_archer));
+    lbl_807C6B84.insert(ScriptMap::value_type("em_monster_attack01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_monster_attack01));
+    lbl_807C6B84.insert(ScriptMap::value_type("em_scout", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_scout));
+    lbl_807C6B84.insert(ScriptMap::value_type("em_sword_attack01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_sword_attack01));
+    lbl_807C6B84.insert(ScriptMap::value_type("em_sword_attack02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_sword_attack02));
+    lbl_807C6B84.insert(ScriptMap::value_type("em_sword_pointguard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_sword_pointguard01));
+    lbl_807C6B84.insert(ScriptMap::value_type("em_type003", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type003));
+    lbl_807C6B84.insert(ScriptMap::value_type("em_type010", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type010));
+    lbl_807C6B84.insert(ScriptMap::value_type("em_type102", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type102));
+    lbl_807C6B84.insert(ScriptMap::value_type("em_type103", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type103));
+    lbl_807C6B84.insert(ScriptMap::value_type("em_type104", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type104));
+    lbl_807C6B84.insert(ScriptMap::value_type("em_type105", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type105));
+    lbl_807C6B84.insert(ScriptMap::value_type("em_type106", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_em_type106));
+    lbl_807C6B84.insert(ScriptMap::value_type("fr_archer_pick01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_archer_pick01));
+    lbl_807C6B84.insert(ScriptMap::value_type("fr_buffer_pick01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_buffer_pick01));
+    lbl_807C6B84.insert(ScriptMap::value_type("fr_follow_player", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_follow_player));
+    lbl_807C6B84.insert(ScriptMap::value_type("fr_magic_pick01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_magic_pick01));
+    lbl_807C6B84.insert(ScriptMap::value_type("fr_magic_pick02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_magic_pick02));
+    lbl_807C6B84.insert(ScriptMap::value_type("fr_runaway", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_runaway));
+    lbl_807C6B84.insert(ScriptMap::value_type("fr_sword_attack01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_sword_attack01));
+    lbl_807C6B84.insert(ScriptMap::value_type("fr_sword_pick01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_sword_pick01));
+    lbl_807C6B84.insert(ScriptMap::value_type("fr_sword_pointguard", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_sword_pointguard));
+    lbl_807C6B84.insert(ScriptMap::value_type("fr_sword_pointguard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_sword_pointguard01));
+    lbl_807C6B84.insert(ScriptMap::value_type("fr_type005", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_type005));
+    lbl_807C6B84.insert(ScriptMap::value_type("fr_warppointescape", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_fr_warppointescape));
+    lbl_807C6B84.insert(ScriptMap::value_type("jackal01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_jackal01));
+    lbl_807C6B84.insert(ScriptMap::value_type("magic_attack01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_attack01));
+    lbl_807C6B84.insert(ScriptMap::value_type("magic_attack01_2", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_attack01_2));
+    lbl_807C6B84.insert(ScriptMap::value_type("magic_attack02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_attack02));
+    lbl_807C6B84.insert(ScriptMap::value_type("magic_attackstable01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_attackstable01));
+    lbl_807C6B84.insert(ScriptMap::value_type("magic_cure01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_cure01));
+    lbl_807C6B84.insert(ScriptMap::value_type("magic_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_guard01));
+    lbl_807C6B84.insert(ScriptMap::value_type("magic_guard01_2", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_guard01_2));
+    lbl_807C6B84.insert(ScriptMap::value_type("magic_guard02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_magic_guard02));
+    lbl_807C6B84.insert(ScriptMap::value_type("np_approach", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_approach));
+    lbl_807C6B84.insert(ScriptMap::value_type("np_approach_plus", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_approach_plus));
+    lbl_807C6B84.insert(ScriptMap::value_type("np_follow_player", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_follow_player));
+    lbl_807C6B84.insert(ScriptMap::value_type("np_tagger_random", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_tagger_random));
+    lbl_807C6B84.insert(ScriptMap::value_type("np_type001", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_type001));
+    lbl_807C6B84.insert(ScriptMap::value_type("np_type002", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_type002));
+    lbl_807C6B84.insert(ScriptMap::value_type("np_type003", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_type003));
+    lbl_807C6B84.insert(ScriptMap::value_type("np_type004", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_type004));
+    lbl_807C6B84.insert(ScriptMap::value_type("np_type005", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_type005));
+    lbl_807C6B84.insert(ScriptMap::value_type("np_wait_reaction", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_wait_reaction));
+    lbl_807C6B84.insert(ScriptMap::value_type("np_wait_reaction_minus", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_wait_reaction_minus));
+    lbl_807C6B84.insert(ScriptMap::value_type("np_wait_reaction_minus2", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_wait_reaction_minus2));
+    lbl_807C6B84.insert(ScriptMap::value_type("np_wait_reaction_plus", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_np_wait_reaction_plus));
+    lbl_807C6B84.insert(ScriptMap::value_type("quark01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_quark01));
+    lbl_807C6B84.insert(ScriptMap::value_type("quark02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_quark02));
+    lbl_807C6B84.insert(ScriptMap::value_type("silence_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_silence_guard01));
+    lbl_807C6B84.insert(ScriptMap::value_type("sword_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_sword_guard01));
+    lbl_807C6B84.insert(ScriptMap::value_type("sword_leaderguard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_sword_leaderguard01));
+    lbl_807C6B84.insert(ScriptMap::value_type("sword_leaderguard02", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_sword_leaderguard02));
+    lbl_807C6B84.insert(ScriptMap::value_type("sword_leaderguard03", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_sword_leaderguard03));
+    lbl_807C6B84.insert(ScriptMap::value_type("sword_pointguard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_sword_pointguard01));
+    lbl_807C6B84.insert(ScriptMap::value_type("return_guard01", new (MEMORY_TAG_3, "", "", 0) AI::Script::AI_return_guard01));
+}
+
+void fn_8001E730() {
+    for (ScriptMap::const_iterator it = lbl_807C6B84.begin(); it != lbl_807C6B84.end(); ++it) {
+        delete it->second;
+    }
+    lbl_807C6B84.clear();
+}
+
+AI::Script::CharaAi* fn_8001EA18(const char* name) {
+    ScriptMap::iterator it = lbl_807C6B84.find(name);
+    if (it != lbl_807C6B84.end()) {
+        return it->second;
+    }
+    return 0;
+}
+
 int fn_8001ECD0(AI::Script::CharaAi* ai, int state) {
     switch (state) {
     case 0:
@@ -1274,24 +1364,29 @@ int AI_archer_attack01::VFunc09() {
 }
 
 int fn_8001FB08() {
+    int state;
     if (lbl_807C6A40.mVar[1] == 0) {
         if (lbl_807C68C0.mTargetDistance < lbl_807C6A40.mVar[2]) {
             lbl_807C6A40.mVar[1] = 1;
             lbl_807C6A40.mUnk0C = 1;
             lbl_807C6A40.mChanged = 1;
             Order(0, 0);
-            return 0;
+            state = 0;
+        } else {
+            state = -1;
         }
-        return -1;
+    } else {
+        if (lbl_807C68C0.mTargetDistance >= lbl_807C6A40.mVar[2]) {
+            lbl_807C6A40.mVar[1] = 0;
+            lbl_807C6A40.mUnk0C = 0;
+            lbl_807C6A40.mChanged = 1;
+            Order(0, 0);
+            state = 0;
+        } else {
+            state = -1;
+        }
     }
-    if (lbl_807C68C0.mTargetDistance >= lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mVar[1] = 0;
-        lbl_807C6A40.mUnk0C = 0;
-        lbl_807C6A40.mChanged = 1;
-        Order(0, 0);
-        return 0;
-    }
-    return -1;
+    return state;
 }
 
 int AI_archer_guard01::VFunc00() {
@@ -1510,24 +1605,29 @@ int AI_archer_guard01::VFunc09() {
 }
 
 int fn_800209F0() {
+    int state;
     if (lbl_807C6A40.mVar[1] == 0) {
         if (lbl_807C68C0.mTargetDistance < lbl_807C6A40.mVar[2]) {
             lbl_807C6A40.mVar[1] = 1;
             lbl_807C6A40.mUnk0C = 1;
             lbl_807C6A40.mChanged = 1;
             Order(0, 0);
-            return 0;
+            state = 0;
+        } else {
+            state = -1;
         }
-        return -1;
+    } else {
+        if (lbl_807C68C0.mTargetDistance >= lbl_807C6A40.mVar[2]) {
+            lbl_807C6A40.mVar[1] = 0;
+            lbl_807C6A40.mUnk0C = 0;
+            lbl_807C6A40.mChanged = 1;
+            Order(0, 0);
+            state = 0;
+        } else {
+            state = -1;
+        }
     }
-    if (lbl_807C68C0.mTargetDistance >= lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mVar[1] = 0;
-        lbl_807C6A40.mUnk0C = 0;
-        lbl_807C6A40.mChanged = 1;
-        Order(0, 0);
-        return 0;
-    }
-    return -1;
+    return state;
 }
 
 int AI_arganan01::VFunc00() {
@@ -2282,24 +2382,29 @@ int AI_em_archer_attack02::VFunc03() {
 }
 
 int fn_80023C84() {
+    int state;
     if (lbl_807C6A40.mVar[1] == 0) {
         if (lbl_807C68C0.mTargetDistance < lbl_807C6A40.mVar[2]) {
             lbl_807C6A40.mVar[1] = 1;
             lbl_807C6A40.mUnk0C = 1;
             lbl_807C6A40.mChanged = 1;
             Order(0, 0);
-            return 0;
+            state = 0;
+        } else {
+            state = -1;
         }
-        return -1;
+    } else {
+        if (lbl_807C68C0.mTargetDistance >= lbl_807C6A40.mVar[2]) {
+            lbl_807C6A40.mVar[1] = 0;
+            lbl_807C6A40.mUnk0C = 0;
+            lbl_807C6A40.mChanged = 1;
+            Order(0, 0);
+            state = 0;
+        } else {
+            state = -1;
+        }
     }
-    if (lbl_807C68C0.mTargetDistance >= lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mVar[1] = 0;
-        lbl_807C6A40.mUnk0C = 0;
-        lbl_807C6A40.mChanged = 1;
-        Order(0, 0);
-        return 0;
-    }
-    return -1;
+    return state;
 }
 
 int AI_em_bridge_archer::VFunc00() {
@@ -2470,7 +2575,7 @@ int AI_em_scout::VFunc09() {
         lbl_807C6A40.mVar[4] = 2;
         return 1;
     }
-    fn_8001C068(lbl_807C68C0.mSelf, "まだ隠れられていない");
+    ShowText("まだ隠れられていない");
     lbl_807C6A40.mChanged = 1;
     return -1;
 }
@@ -2482,7 +2587,7 @@ int AI_em_scout::VFunc07() {
         lbl_807C6A40.mVar[4] = 1;
         return 9;
     }
-    fn_8001C068(lbl_807C68C0.mSelf, "隠れるポイント未発見");
+    ShowText("隠れるポイント未発見");
     lbl_807C6A40.mChanged = 1;
     Order(6, 1);
     lbl_807C6A40.mVar[4] = 3;
@@ -3271,24 +3376,29 @@ int AI_em_type103::VFunc00() {
 }
 
 int fn_800281A0() {
+    int state;
     if (lbl_807C6A40.mVar[1] == 0) {
         if (lbl_807C68C0.mTargetDistance < lbl_807C6A40.mVar[2]) {
             lbl_807C6A40.mVar[1] = 1;
             lbl_807C6A40.mUnk0C = 1;
             lbl_807C6A40.mChanged = 1;
             Order(0, 0);
-            return 0;
+            state = 0;
+        } else {
+            state = -1;
         }
-        return -1;
+    } else {
+        if (lbl_807C68C0.mTargetDistance > lbl_807C6A40.mVar[2]) {
+            lbl_807C6A40.mVar[1] = 0;
+            lbl_807C6A40.mUnk0C = 0;
+            lbl_807C6A40.mChanged = 1;
+            Order(0, 0);
+            state = 0;
+        } else {
+            state = -1;
+        }
     }
-    if (lbl_807C68C0.mTargetDistance > lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mVar[1] = 0;
-        lbl_807C6A40.mUnk0C = 0;
-        lbl_807C6A40.mChanged = 1;
-        Order(0, 0);
-        return 0;
-    }
-    return -1;
+    return state;
 }
 
 int AI_em_type104::VFunc09() {
@@ -3443,24 +3553,29 @@ int AI_em_type104::VFunc00() {
 }
 
 int fn_80028D00() {
+    int state;
     if (lbl_807C6A40.mVar[1] == 0) {
         if (lbl_807C68C0.mTargetDistance < lbl_807C6A40.mVar[2]) {
             lbl_807C6A40.mVar[1] = 1;
             lbl_807C6A40.mUnk0C = 1;
             lbl_807C6A40.mChanged = 1;
             Order(0, 0);
-            return 0;
+            state = 0;
+        } else {
+            state = -1;
         }
-        return -1;
+    } else {
+        if (lbl_807C68C0.mTargetDistance > lbl_807C6A40.mVar[2]) {
+            lbl_807C6A40.mVar[1] = 0;
+            lbl_807C6A40.mUnk0C = 0;
+            lbl_807C6A40.mChanged = 1;
+            Order(0, 0);
+            state = 0;
+        } else {
+            state = -1;
+        }
     }
-    if (lbl_807C68C0.mTargetDistance > lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mVar[1] = 0;
-        lbl_807C6A40.mUnk0C = 0;
-        lbl_807C6A40.mChanged = 1;
-        Order(0, 0);
-        return 0;
-    }
-    return -1;
+    return state;
 }
 
 int AI_em_type105::VFunc00() {
@@ -3564,22 +3679,27 @@ int AI_em_type105::VFunc09() {
 }
 
 int fn_80029500() {
+    int state;
     if (lbl_807C6A40.mVar[1] == 0) {
         if (lbl_807C68C0.mTargetDistance < lbl_807C6A40.mVar[2]) {
             lbl_807C6A40.mVar[1] = 1;
             lbl_807C6A40.mChanged = 1;
             Order(0, 0);
-            return 0;
+            state = 0;
+        } else {
+            state = -1;
         }
-        return -1;
+    } else {
+        if (lbl_807C68C0.mTargetDistance > lbl_807C6A40.mVar[2]) {
+            lbl_807C6A40.mVar[1] = 0;
+            lbl_807C6A40.mChanged = 1;
+            Order(0, 0);
+            state = 0;
+        } else {
+            state = -1;
+        }
     }
-    if (lbl_807C68C0.mTargetDistance > lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mVar[1] = 0;
-        lbl_807C6A40.mChanged = 1;
-        Order(0, 0);
-        return 0;
-    }
-    return -1;
+    return state;
 }
 
 int AI_em_type106::VFunc01() {
@@ -3635,7 +3755,7 @@ int AI_em_type106::VFunc09() {
         lbl_807C6A40.mVar[4] = 2;
         return 1;
     }
-    fn_8001C068(lbl_807C68C0.mSelf, "まだ隠れられていない");
+    ShowText("まだ隠れられていない");
     lbl_807C6A40.mChanged = 1;
     return -1;
 }
@@ -3647,7 +3767,7 @@ int AI_em_type106::VFunc07() {
         lbl_807C6A40.mVar[4] = 1;
         return 9;
     }
-    fn_8001C068(lbl_807C68C0.mSelf, "隠れるポイント未発見");
+    ShowText("隠れるポイント未発見");
     lbl_807C6A40.mChanged = 1;
     Order(6, 2);
     lbl_807C6A40.mVar[4] = 3;
@@ -3925,24 +4045,29 @@ int AI_fr_archer_pick01::VFunc09() {
 }
 
 int fn_8002AD40() {
+    int state;
     if (lbl_807C6A40.mVar[1] == 0) {
         if (lbl_807C68C0.mTargetDistance < lbl_807C6A40.mVar[2]) {
             lbl_807C6A40.mVar[1] = 1;
             lbl_807C6A40.mUnk0C = 1;
             lbl_807C6A40.mChanged = 1;
             Order(0, 0);
-            return 0;
+            state = 0;
+        } else {
+            state = -1;
         }
-        return -1;
+    } else {
+        if (lbl_807C68C0.mTargetDistance >= lbl_807C6A40.mVar[2]) {
+            lbl_807C6A40.mVar[1] = 0;
+            lbl_807C6A40.mUnk0C = 0;
+            lbl_807C6A40.mChanged = 1;
+            Order(0, 0);
+            state = 0;
+        } else {
+            state = -1;
+        }
     }
-    if (lbl_807C68C0.mTargetDistance >= lbl_807C6A40.mVar[2]) {
-        lbl_807C6A40.mVar[1] = 0;
-        lbl_807C6A40.mUnk0C = 0;
-        lbl_807C6A40.mChanged = 1;
-        Order(0, 0);
-        return 0;
-    }
-    return -1;
+    return state;
 }
 
 int AI_fr_buffer_pick01::VFunc00() {
@@ -4444,7 +4569,7 @@ int AI_fr_runaway::VFunc07() {
         Order(2, lbl_807C68C0.mSkillId);
         return Change(4);
     }
-    fn_8001C068(lbl_807C68C0.mSelf, "隠れるポイント未発見");
+    ShowText("隠れるポイント未発見");
     return Change(1);
 }
 
@@ -5029,7 +5154,7 @@ int AI_fr_warppointescape::VFunc07() {
     if (Select5DC()) {
         Order(2, lbl_807C68C0.mSkillId);
         lbl_807C6A40.mChanged = 1;
-        fn_8001C068(lbl_807C68C0.mSelf, "どこかに隠れる");
+        ShowText("どこかに隠れる");
         return 4;
     }
     return -1;
@@ -5039,7 +5164,7 @@ int AI_fr_warppointescape::VFunc04() {
     if (lbl_807C68C0.mOrderDone) {
         Order(0, WaitTime());
         lbl_807C6A40.mChanged = 1;
-        fn_8001C068(lbl_807C68C0.mSelf, "隠れて待機");
+        ShowText("隠れて待機");
         return 1;
     }
     return -1;
@@ -6945,21 +7070,22 @@ int AI_quark01::VFunc13() {
 }
 
 int fn_800384DC() {
+    int state;
     int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
     if (attacked == 10) {
-        return Change(1);
-    }
-    if (attacked == 1) {
+        state = Change(1);
+    } else if (attacked == 1) {
         Order(15, 0);
-        return Change(12);
-    }
-    if (fn_8001C01C(lbl_807C68C0.mSelf) &&
-        (!fn_8001BE90(lbl_807C68C0.mUnk28) ||
-         Distance(lbl_807C68C0.mUnk28, lbl_807C68C0.mSelf) >= 1.5 * lbl_807C6A40.mVar[2])) {
+        state = Change(12);
+    } else if (fn_8001C01C(lbl_807C68C0.mSelf) &&
+               (!fn_8001BE90(lbl_807C68C0.mUnk28) ||
+                Distance(lbl_807C68C0.mUnk28, lbl_807C68C0.mSelf) >= 1.5 * lbl_807C6A40.mVar[2])) {
         Order(17, lbl_807C6A40.mVar[2]);
-        return Change(13);
+        state = Change(13);
+    } else {
+        state = -1;
     }
-    return -1;
+    return state;
 }
 
 int AI_quark02::VFunc00() {
@@ -7972,47 +8098,52 @@ int fn_8003CDB0() {
 }
 
 int fn_8003D084(CharaTask* chara) {
+    int state;
     if (fn_8001BF44(lbl_807C68C0.mSelf, lbl_807C68C0.mSelf)) {
         if (Select5DC()) {
-            return Change(4);
+            state = Change(4);
+        } else if (Select714()) {
+            state = Change(4);
+        } else {
+            state = Change(1);
         }
-        if (Select714()) {
-            return Change(4);
-        }
-        return Change(1);
-    }
-    if (fn_8001BF44(lbl_807C68C0.mSelf, chara)) {
+    } else if (fn_8001BF44(lbl_807C68C0.mSelf, chara)) {
         if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
-            return Change(1);
+            state = Change(1);
+        } else if (Select5DC()) {
+            state = Change(4);
+        } else if (Select714()) {
+            state = Change(4);
+        } else {
+            state = Change(1);
         }
-        if (Select5DC()) {
-            return Change(4);
-        }
-        if (Select714()) {
-            return Change(4);
-        }
-        return Change(1);
+    } else {
+        state = -1;
     }
-    return -1;
+    return state;
 }
 
 int fn_8003D298(int guardHp, int waitHp) {
-    int state = CountAttackers(lbl_807C68C0.mSelf);
-    if (state == 10) {
+    int state;
+    int attacked = CountAttackers(lbl_807C68C0.mSelf);
+    if (attacked == 10) {
         if (lbl_807C68C0.mHpPercent < guardHp) {
             Order(14, 0);
-            return Change(10);
+            state = Change(10);
+        } else {
+            state = -1;
         }
-        return -1;
-    }
-    if (state == 1) {
+    } else if (attacked == 1) {
         if (lbl_807C68C0.mHpPercent < waitHp) {
             Order(0, 15);
-            return Change(1);
+            state = Change(1);
+        } else {
+            state = -1;
         }
-        return -1;
+    } else {
+        state = -1;
     }
-    return -1;
+    return state;
 }
 
 int fn_8003D3F8() {
@@ -8079,14 +8210,22 @@ int fn_8003D6E8() {
 }
 
 int fn_8003DBA4() {
+    int state;
     if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk34 || fn_8001BEB0(lbl_807C68C0.mSelf)) {
         Approach(lbl_807C68C0.mTarget);
-        return Change(6);
+        lbl_807C6A40.mChanged = 1;
+        state = 6;
+    } else {
+        int found = Select634();
+        if (found) {
+            Order(2, lbl_807C68C0.mSkillId);
+            lbl_807C6A40.mChanged = 1;
+            state = 4;
+        } else {
+            Approach(lbl_807C68C0.mTarget);
+            lbl_807C6A40.mChanged = 1;
+            state = 6;
+        }
     }
-    if (Select634()) {
-        Order(2, lbl_807C68C0.mSkillId);
-        return Change(4);
-    }
-    Approach(lbl_807C68C0.mTarget);
-    return Change(6);
+    return state;
 }

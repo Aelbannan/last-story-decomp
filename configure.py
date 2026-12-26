@@ -503,8 +503,7 @@ config.libs.append({
     "progress_category": "game",
     "objects": [
         Object(NonMatching, "std/numpunct_char_.cpp"),
-        # noauto: 77 more functions match and none are lost; with auto, small helpers the original calls get inlined.
-        Object(NonMatching, "AI/Script/CharaAi.cpp", extra_cflags=["-inline noauto"]),
+        Object(NonMatching, "AI/Script/CharaAi.cpp"),
         Object(NonMatching, "Arms.cpp"),
         Object(Matching, "ArmsFactory.cpp"),
         Object(NonMatching, "Gun.cpp"),

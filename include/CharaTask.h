@@ -725,6 +725,8 @@ public:
         }
     }
     const CharaParam* GetParam() const { return mParam; }                        // 0x804D63DC
+    const AiParam* GetUnk64() const { return mUnk64; }                 // inlined in 0x8001794C and 0x80014A5C
+    int GetUnk80() const { return mUnk80; }                            // inlined in 0x8001794C
     Protector* GetUnk680(int index) const { return mUnk680[index]; }                // 0x804D63EC
     void SetIdTable(const CharaIdTable* table) { mUnk60 = table; }               // 0x804D6488
     const CharaIdTable* GetIdTable() const { return mUnk60; }                    // 0x803D7100

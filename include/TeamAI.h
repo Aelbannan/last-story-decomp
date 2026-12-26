@@ -95,7 +95,7 @@ public:
             return -1;
         }
         const T* GetLast() const {
-            if (mFront == GetPrevIndex(mBack)) {
+            if (GetPrevIndex(mBack) == mFront) {
                 return 0;
             }
             return &mData[GetPrevIndex(mBack)];

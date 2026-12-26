@@ -90,6 +90,14 @@ public:
     void fn_8026F38C(int place, atn::Vector3& position, float& rotationY);  // place where a warp ends
     void fn_8026F9BC(const char* nodeName);  // explosion in front of him; the argument is not used
 
+    void ExchangeSword(PlayerTask* player);  // inlined in 0x8026DB8C, the name is descriptive
+    // Inlined everywhere, the name is descriptive. fn_802682C4 is short enough to be inlined in LoopExecute with it.
+    void StartMotion(int motionNo, int loop, float speed = 1.0f, float frame = 0.0f) {
+        mModel.mUnk34C = 1;
+        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.SetMotionSpeed(0, speed);
+        mModel.SetMotion(0, motionNo, frame, loop, 0, 0.1f, 1);
+    }
 
     atn::LH_Binary mUnk14B0;        // +0x14B0, constructed at 0x80264DEC
     CharaTask* mUnk14B8;            // +0x14B8, 0x80264E14

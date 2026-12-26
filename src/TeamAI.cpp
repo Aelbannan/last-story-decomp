@@ -111,8 +111,9 @@ float TeamAI::fn_805AE458() {
     int maximum = 0;
     float hp = 0.0f;
     for (int i = 0; i < mUnk24C; i++) {
-        hp += mUnk250[i]->mStatus.mHP;
-        maximum += mUnk250[i]->mStatus.mUnkE8.mUnk84;
+        const CharaStatus& status = mUnk250[i]->mStatus;
+        hp += status.mHP;
+        maximum += status.mUnkE8.mUnk84;
     }
     if (maximum == 0) {
         return 0.0f;
@@ -152,7 +153,8 @@ float TeamAI::fn_805AE750() {
     if (leader == 0) {
         return 0.0f;
     }
-    return 100.0f * leader->mStatus.mHP / leader->mStatus.mUnkE8.mUnk84;
+    const CharaStatus& status = leader->mStatus;
+    return 100.0f * status.mHP / status.mUnkE8.mUnk84;
 }
 
 // 0x805AE7B8
@@ -399,8 +401,8 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
     }
     atn::Vector3 goal(0.0f, 0.0f, 0.0f);
     int pointCount = 0;
-    while (group->mPoints[pointCount] != 0) {
-        goal += group->mPoints[pointCount]->mPosition;
+    for (int i = 0; group->mPoints[i] != 0; i++) {
+        goal += group->mPoints[i]->mPosition;
         pointCount++;
     }
     if (pointCount > 0) {
@@ -628,7 +630,7 @@ void TeamAI::fn_805B1E60(AimCharaCommand& command) {
             float nearest = FLT_MAX;
             for (int i = 0; i < mUnk24C; i++) {
                 CharaTask* chara = mUnk250[i];
-                float length = (target->mPosition - chara->mPosition).GetSquareLength();
+                float length = (target->GetPosition() - chara->mPosition).GetSquareLength();
                 if (length < nearest) {
                     nearestChara = chara;
                     nearest = length;
@@ -766,7 +768,7 @@ void TeamAI::fn_805B27A4() {
         const TeamAI& team = teams[i];
         if (GetSide() != team.GetSide() && team.fn_805AE7B8() > 0) {
             CharaTask* const* member = team.mUnk250;
-            for (int j = 0; j < team.mUnk24C; j++, member++) {
+            for (int j = 0; j < team.mUnk24C; member++, j++) {
                 int index = BattleTask::instance_->GetCharaIndex(*member);
                 if (index >= 0) {
                     others[index] = 1;
@@ -775,7 +777,7 @@ void TeamAI::fn_805B27A4() {
         }
     }
 
-    const unsigned char* state = mUnk350.GetNext();
+    const unsigned char* state = mUnk350.GetLast();
     if (*state == 0) {
         switch (mUnk243) {
             case 0:
