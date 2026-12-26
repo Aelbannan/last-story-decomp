@@ -601,6 +601,7 @@ config.libs.append({
         Object(NonMatching, "Event/Camera.cpp"),
         Object(NonMatching, "GameLoadTask.cpp"),
         Object(Matching, "GameLoadBackground.cpp"),
+        Object(NonMatching, "GameMessage.cpp"),
         Object(Matching, "BootTask.cpp"),
         Object(Matching, "CharaManager.cpp"),
         Object(Matching, "atn/LoadCore.cpp"),

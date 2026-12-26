@@ -43,11 +43,6 @@ extern "C" {
 void fn_80575FD0(Event::Sequence* sequence);  // frees the file
 void fn_8057625C(Event::Sequence* sequence);
 
-// Methods of GameMessageTable.
-void fn_803B3AC4(GameMessageTable* table);                    // releases the file
-void fn_803B3C10(GameMessageTable* table, const char* name);  // requests it
-int fn_803B3CA8(GameMessageTable* table);                     // is it loading
-
 // The file of all resources.
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int, int, int);
 int fn_8047054C(atn::MotionSetRefHolder* holder);  // is it loading
@@ -535,7 +530,7 @@ void Sequence::fn_8053F81C() {
         } else {
             mUnk68 = atn::FileGetNameWithoutExtension(mUnk68) + "_xx.u16";
         }
-        fn_803B3C10(&mMessages, mUnk68.c_str());
+        mMessages.fn_803B3C10(mUnk68.c_str());
     }
     if (mMessageWindow == 0) {
         mMessageWindow = GameMessageWindow::SetTask(this);
@@ -626,7 +621,7 @@ int Sequence::fn_80540120() {
     if (!mActors.Check()) {
         return 0;
     }
-    if (fn_803B3CA8(&mMessages)) {
+    if (mMessages.fn_803B3CA8()) {
         return 0;
     }
     if (!mMessageWindow->IsQueriedTask()) {
@@ -685,7 +680,7 @@ void Sequence::fn_805406C0(int deleteTasks) {
     if (!mUnk98Bit16) {
         mActors.Release();
     }
-    fn_803B3AC4(&mMessages);
+    mMessages.fn_803B3AC4();
     if (deleteTasks) {
         if (mMessageWindow != 0) {
             mMessageWindow->DeleteTask();

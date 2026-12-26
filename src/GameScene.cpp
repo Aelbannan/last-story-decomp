@@ -74,8 +74,6 @@ extern Unk8087F420* lbl_8087F420;
 
 // Functions that are not decompiled yet. Methods get the object as first argument.
 extern "C" {
-void fn_803B3C10(GameMessageTable* table, const char* name);
-int fn_803B3CA8(GameMessageTable* table);  // is it loading
 int fn_803CE160(int type, int id, int subId);
 int fn_8043A530(GimmickCommon* gimmick);
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b, int c);
@@ -208,7 +206,7 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
         }
     }
     if (GetMessageFileName(path, map, sub, point)) {
-        fn_803B3C10(&mUnk11C, path);
+        mUnk11C.fn_803B3C10(path);
     }
 
     mMap = (MapTask*)MapTask::SetTask(this, map, sub, point);
@@ -352,7 +350,7 @@ bool GameScene::Query() {
                 fn_80470528(&mUnk998[5]);
             }
         }
-    } else if (mUnk48 == 1 && IsChildTaskAllQueried() && !fn_803B3CA8(&mUnk11C) &&
+    } else if (mUnk48 == 1 && IsChildTaskAllQueried() && !mUnk11C.fn_803B3CA8() &&
                GameBgm::instance_->GetState() != 2) {
         for (unsigned int i = 0; i < mUnk180.size(); i++) {
             if (mUnk180[i] >= 0) {
@@ -1821,7 +1819,6 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
         }
     }
 }
-
 
 
 void GameScene::fn_803CA0F4() {

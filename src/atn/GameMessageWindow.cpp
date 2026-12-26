@@ -9,6 +9,8 @@
 #include "GameVoice.h"
 #include "MemoryTag.h"
 #include "atn/Pad.h"
+#include "atn/SE.h"
+#include "atn/SoundManager.h"
 #include "atn/Vector4.h"
 #include "atn/WordWrap.h"
 #include "db/CharaParam.h"
@@ -18,9 +20,27 @@
 
 #include <string.h>
 
+static const char* const sLayout = "/data/d2anime/ui_talk.d2a";
+static const char* const sFriendLayout = "/data/d2anime/ui_friend_mes.d2a";
+static const char* const sUnk8074FCE8[] = {"SE_UICOM_003", "SE_UICOM_027"};
+
 extern "C" {
-void fn_803B3D2C(std::wstring& text);  // changes a text before it is shown
-atn::SoundHandle fn_803B4338(int no, float volume);  // plays a sound of the menus
+// Plays a sound of the menus.
+atn::SoundHandle fn_803B42E8(const char* name, float volume) {
+    if (atn::SoundManager::instance_ != 0) {
+        atn::SoundManager::instance_->mUnk34D0 = 5;
+    }
+    atn::SoundHandle sound = atn::SE::Play(name, volume, 0, -1);
+    if (atn::SoundManager::instance_ != 0) {
+        atn::SoundManager::instance_->mUnk34D0 = 0;
+    }
+    return sound;
+}
+
+// The same by the number in the list above.
+atn::SoundHandle fn_803B4338(int no, float volume) {
+    return fn_803B42E8(sUnk8074FCE8[no], volume);
+}
 }
 
 // The ROM has no copy of this function: its only call is inlined, and the linker removes what is not used.
@@ -200,8 +220,6 @@ void GameChoiceWindow::fn_803B4C38() {
     mChoices[2]->SetVariableFloat("tensionOn", 0.0f);
 }
 
-static const char* const sLayout = "/data/d2anime/ui_talk.d2a";
-
 inline GameMessageWindow::GameMessageWindow(atn::Task* parent)
     : atn::Task(parent), mMessage(0), mState(STATE_CLOSED), mTime(0) {
     mWindow = atn::D2A_TaskInstanceBase<32, 8>::SetTask(this, sLayout);
@@ -359,7 +377,6 @@ void GameMessageWindow::SetMessage() {
     }
 }
 
-static const char* const sFriendLayout = "/data/d2anime/ui_friend_mes.d2a";
 static wchar_t sUnk8087F468[] = L"";
 
 // Is there a voice for the message.

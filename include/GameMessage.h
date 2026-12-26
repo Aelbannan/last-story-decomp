@@ -5,6 +5,7 @@
 #include "atn/LH_Binary.h"
 #include "atn/SimpleArray.h"
 #include "atn/static_string.h"
+#include "std/basic_string.h"
 
 // Text of a message table, sizeof 0x38. The name is descriptive.
 struct GameMessage {
@@ -13,7 +14,7 @@ struct GameMessage {
 
     int mId;                              // +0x00: number of the text
     int mUnk04;                           // +0x04
-    const wchar_t* mText;                 // +0x08 (0x802C2B40)
+    wchar_t* mText;                       // +0x08 (0x802C2B40)
     int mUnk0C;                           // +0x0C
     atn::static_string<32, char> mUnk10;  // +0x10
     int mUnk30;                           // +0x30
@@ -24,11 +25,19 @@ struct GameMessage {
 // sizeof 0x18, constructor 0x8053E4B0, destructor 0x803663A4, loaded by 0x803B3C10. The name is descriptive.
 class GameMessageTable {
 public:
-    GameMessage* Find(int id);  // 0x803B3B38: text with the number, or 0
+    void fn_803B35FC(const wchar_t* data, unsigned int size);  // reads the messages
+    void fn_803B3AC4();                                        // releases the messages and the file
+    GameMessage* Find(int id);                                 // 0x803B3B38: text with the number, or 0
+    void fn_803B3C10(const char* name);                        // requests the file
+    bool fn_803B3CA8();                                        // is it loading; reads the messages at the end
 
     atn::SimpleArray<wchar_t> mUnk00;         // +0x00, freed with delete[] without destructors; the element type is inferred
     atn::SimpleArray<GameMessage> mMessages;  // +0x08
     atn::LH_Binary mFile;                     // +0x10
 };
+
+// Puts values into a text: $V[n] number, $I[n] name of an item, $T[n] content of a treasure box. An L or a G before n
+// takes n from a local or a global flag. Always returns true.
+extern "C" bool fn_803B3D2C(std::wstring& text);
 
 #endif  // GAMEMESSAGE_H

@@ -2,6 +2,7 @@
 
 #include <math.h>
 #include "Config.h"
+#include "GameMessage.h"
 #include "GameTask.h"
 #include "MemoryTag.h"
 #include "atn/Color.h"
@@ -9,8 +10,6 @@
 #include "atn/SE.h"
 #include "atn/ptr_string.h"
 #include "std/basic_string.h"
-
-extern "C" void fn_803B3D2C(std::wstring&);
 
 LogMessageTask* LogMessageTask::instance_ = 0;
 

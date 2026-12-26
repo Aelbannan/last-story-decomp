@@ -157,8 +157,6 @@ int fn_802143EC(int level, int kind, int no);        // number of an armor
 int fn_8021446C(int level, int kind);                // number of a second weapon
 void fn_80218268(int mapType, int mapId, int mapSubId);
 EnemyManager* fn_80334B38(atn::Task* parent);
-void fn_803B3C10(GameMessageTable* table, const char* path);
-int fn_803B3CA8(GameMessageTable* table);
 unsigned int fn_803CE148();
 unsigned int fn_803CE154();
 int fn_803CE160(int mapType, int mapId, int mapSubId);
@@ -502,7 +500,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     atn::SoundManager::instance_->mUnk34D4 = 1;
     memset(mGlobalFlag, 0, sizeof(mGlobalFlag));
     memset(mLocalFlag, 0, sizeof(mLocalFlag));
-    fn_803B3C10(&mUnk54F4, "/game_message/system_xx.u16");
+    mUnk54F4.fn_803B3C10("/game_message/system_xx.u16");
     MenuCommonTask::fn_804A29C4(this);
     if (lbl_8087F610 == 0) {
         mCampTask = NewCampTask::SetTask(this);
@@ -746,7 +744,7 @@ bool GameTask::Query() {
         if (mBattleCameraFile.IsLoading()) {
             ready = false;
         }
-        if (fn_803B3CA8(&mUnk54F4)) {
+        if (mUnk54F4.fn_803B3CA8()) {
             ready = false;
         }
         if (!IsChildTaskAllQueried()) {

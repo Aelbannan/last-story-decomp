@@ -1,0 +1,210 @@
+#include "GameMessage.h"
+
+#include "GameTask.h"
+#include "Inventory.h"
+#include "atn/Csv.h"
+#include "atn/Font.h"
+#include "atn/StringUtil.h"
+#include "db/CharaParam.h"
+#include "db/Item.h"
+#include "db/TreasureTable.h"
+
+#include <string.h>
+#include <wchar.h>
+
+extern "C" wchar_t* fn_8068B2A0(int value, wchar_t* text, int radix);
+
+enum { ITEM_MONEY = 10004, ITEM_MONEY_2 = 10009 };
+
+// Texts that are replaced by another one while a flag is set.
+struct Unk8074FC40 {
+    int mId;       // +0x00
+    int mOtherId;  // +0x04
+    int mFlag;     // +0x08, global flag
+};
+
+static const Unk8074FC40 sUnk8074FC40[] = {
+    {15120, 15123, 200}, {15121, 15124, 201}, {15122, 15125, 202},
+    {15110, 15113, 200}, {15111, 15114, 201}, {15112, 15115, 202},
+};
+
+// Reads the table: UTF-16 text, four lines of headings, then one message in each line. A 1 in the first cell leaves
+// the line out.
+void GameMessageTable::fn_803B35FC(const wchar_t* data, unsigned int size) {
+    if (data == 0) {
+        return;
+    }
+
+    atn::CsvU csv(data, size / 2 - 1);
+    int num = 0;
+    int length = 0;
+    for (unsigned int i = 0; i < 4; i++) {
+        csv.NextLine();
+    }
+    do {
+        if (atn::atoi(csv.GetNextCell()) != 1) {
+            num++;
+            csv.GetNextCell();
+            csv.GetNextCell();
+            csv.GetNextCell();
+            length += wcslen(csv.GetNextCell()) + 1;
+        }
+    } while (csv.NextLine());
+
+    mUnk00.Create(length, MEMORY_TAG_1);
+    mMessages.Create(num, MEMORY_TAG_1);
+
+    csv.SetData(data, size / 2 - 1);
+    int index = 0;
+    unsigned long position = 0;
+    for (unsigned int i = 0; i < 4; i++) {
+        csv.NextLine();
+    }
+    do {
+        if (atn::atoi(csv.GetNextCell()) != 1) {
+            GameMessage& message = mMessages[index];
+            csv.GetNextCell();
+            message.mId = atn::atoi(csv.GetNextCell());
+            message.mUnk04 = atn::atoi(csv.GetNextCell());
+            message.mText = &mUnk00[position];
+            wcscpy(message.mText, csv.GetNextCell());
+
+            // Removes each carriage return without a line feed.
+            unsigned int textLength = wcslen(message.mText);
+            for (unsigned int i = 0; i < textLength; i++) {
+                if (message.mText[i] == L'\r' && message.mText[i + 1] != L'\n') {
+                    for (unsigned int j = i; j < textLength; j++) {
+                        message.mText[j] = message.mText[j + 1];
+                    }
+                    textLength--;
+                    if (textLength == 0) {
+                        break;
+                    }
+                }
+            }
+
+            char name[16];
+            atn::Font::GetInstance()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
+            message.mUnk0C = fn_80209120(name);
+            atn::Font::GetInstance()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
+            message.mUnk10 = name;
+            message.mUnk30 = atn::atoi(csv.GetNextCell());
+            message.mUnk34 = atn::atoi(csv.GetNextCell());
+
+            index++;
+            position += wcslen(message.mText) + 1;
+        }
+    } while (csv.NextLine());
+}
+
+void GameMessageTable::fn_803B3AC4() {
+    mMessages.Destroy();
+    mUnk00.Destroy();
+    mFile.Release();
+}
+
+GameMessage* GameMessageTable::Find(int id) {
+    if (GameTask::instance_ != 0) {
+        for (unsigned int i = 0; i < sizeof(sUnk8074FC40) / sizeof(sUnk8074FC40[0]); i++) {
+            const Unk8074FC40& entry = sUnk8074FC40[i];
+            if (entry.mId == id && GameTask::instance_->GetGlobalFlag(entry.mFlag) == 1) {
+                id = entry.mOtherId;
+                break;
+            }
+        }
+    }
+    for (unsigned int i = 0; i < mMessages.size(); i++) {
+        if (id == mMessages[i].mId) {
+            return &mMessages[i];
+        }
+    }
+    return 0;
+}
+
+void GameMessageTable::fn_803B3C10(const char* name) {
+    fn_803B3AC4();
+    mFile.VFunc01(name);
+}
+
+bool GameMessageTable::fn_803B3CA8() {
+    if (mFile.IsLoading()) {
+        return true;
+    }
+    if (mMessages.size() == 0) {
+        unsigned int size = mFile.GetSize();
+        fn_803B35FC((const wchar_t*)mFile.GetBuffer(), size);
+        mFile.Release();
+    }
+    return false;
+}
+
+// As in the game, a $ without a following [ or ] is searched again and again.
+bool fn_803B3D2C(std::wstring& text) {
+    unsigned long position = 0;
+    while (true) {
+        unsigned long begin = text.find(L'$', position);
+        if (begin == std::wstring::npos) {
+            break;
+        }
+        unsigned long open = text.find(L'[', begin + 1);
+        if (open == std::wstring::npos) {
+            continue;
+        }
+        unsigned long close = text.find(L']', open + 1);
+        if (close == std::wstring::npos) {
+            continue;
+        }
+
+        int value;
+        wchar_t kind = text[open + 1];
+        if (kind == L'L') {
+            value = atn::atoi(text.substr(open + 2, close).c_str());
+            if (GameTask::instance_ != 0) {
+                value = GameTask::instance_->GetLocalFlag(value);
+            }
+        } else if (kind == L'G') {
+            value = atn::atoi(text.substr(open + 2, close).c_str());
+            if (GameTask::instance_ != 0) {
+                value = GameTask::instance_->GetGlobalFlag(value);
+            }
+        } else {
+            value = atn::atoi(text.substr(open + 1, close).c_str());
+        }
+
+        std::wstring word(L"");
+        switch (text[begin + 1]) {
+        case L'V': {
+            wchar_t number[32];
+            fn_8068B2A0(value, number, 10);
+            word += number;
+            break;
+        }
+        case L'I': {
+            const db::Item* item = db::GetItem(value);
+            if (item != 0) {
+                word += item->mName;
+            }
+            break;
+        }
+        case L'T': {
+            const TreasureTable* table = db::GetTreasureTable(value);
+            if (table != 0 && table->mItemNum != 0) {
+                const TreasureItem& item = table->mItems[0];
+                wchar_t name[256];
+                memset(name, 0, sizeof(name));
+                int num = 1;
+                if (item.mItemId == ITEM_MONEY || item.mItemId == ITEM_MONEY_2) {
+                    num = item.mUnk04;
+                }
+                if (Inventory::fn_80444CF8(name, item.mItemId, num, 1)) {
+                    word += name;
+                }
+            }
+            break;
+        }
+        }
+        text.replace(begin, close + 1 - begin, word);
+        position = begin + word.size() + 1;
+    }
+    return true;
+}
