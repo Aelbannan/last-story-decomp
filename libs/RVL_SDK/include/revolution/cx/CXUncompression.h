@@ -7,6 +7,29 @@ extern "C" {
 
 #include <types.h>
 
+#define CX_COMPRESSION_TYPE_MASK 0xF0
+#define CX_COMPRESSION_LZ 0x10
+#define CX_COMPRESSION_HUFFMAN 0x20
+#define CX_COMPRESSION_RL 0x30
+#define CX_COMPRESSION_DIFF 0x80
+
+// The header is a little-endian word: the type in the low byte, then the size
+static inline u32 CXiConvertEndian32(u32 x) {
+    return ((x & 0xFF000000) >> 24) | ((x & 0x00FF0000) >> 8) |
+           ((x & 0x0000FF00) << 8) | ((x & 0x000000FF) << 24);
+}
+
+static inline u16 CXiConvertEndian16(u16 x) {
+    return (u16)(((x & 0xFF00) >> 8) | ((x & 0x00FF) << 8));
+}
+
+// Uncompresses data of any type
+void fn_806254D0(const void* src, void* dest);
+void CXUncompressRL(const void* src, void* dest);
+void CXUncompressLZ(const void* src, void* dest);
+void CXUncompressHuffman(const void* src, void* dest);
+// Undoes the filter that stores differences of bytes or halfwords
+void fn_80625890(const void* src, void* dest);
 
 #ifdef __cplusplus
 }

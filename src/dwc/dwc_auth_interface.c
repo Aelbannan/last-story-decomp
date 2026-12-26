@@ -152,9 +152,7 @@ int fn_806A0950(NHTTPRequest* request);
 int fn_806A0A78(NHTTPRequest* request);
 int fn_806A0AD8(NHTTPRequest* request);
 
-// Product code and serial number of the console, and its hardware address
-const char* fn_80624F90(void);
-BOOL fn_80624FD0(u32* serial);
+// Hardware address of the console
 void fn_80698A28(u8* address);
 
 char* strtok(char* text, const char* separators); // not in the C library headers yet

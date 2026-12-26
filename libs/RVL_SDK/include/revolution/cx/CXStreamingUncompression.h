@@ -7,6 +7,23 @@ extern "C" {
 
 #include <types.h>
 
+// Errors of the CXRead functions
+#define CX_ERR_UNSUPPORTED -1
+#define CX_ERR_SRC_REMAINDER -3
+#define CX_ERR_DEST_OVERRUN -4
+
+typedef struct CXUncompContextLZ {
+    u8* destp;          // at 0x0
+    s32 destCount;      // at 0x4
+    s32 forceDestCount; // at 0x8
+    s32 length;         // at 0xC
+    u8 lengthFlg;       // at 0x10
+    u8 flags;           // at 0x11
+    u8 flagIndex;       // at 0x12
+    u8 headerSize;      // at 0x13
+    u8 exFormat;        // at 0x14
+} CXUncompContextLZ;
+
 typedef struct CXUncompContextLH {
     u8* destp;
     s32 destCount;
@@ -25,6 +42,9 @@ typedef struct CXUncompContextLH {
 } CXUncompContextLH;
 
 
+void CXInitUncompContextLZ(CXUncompContextLZ* context, void* dest);
+// Returns the bytes that are still missing, or an error
+s32 CXReadUncompLZ(CXUncompContextLZ* context, const void* data, u32 len);
 void CXInitUncompContextLH(CXUncompContextLH* context, void* dest);
 s32 CXReadUncompLH(CXUncompContextLH* context, const void* data, u32 len);
 

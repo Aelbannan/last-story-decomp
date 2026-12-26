@@ -8,21 +8,10 @@
 #include "std/list.h"
 
 #include <macros.h>
+#include <revolution/CX.h>
 #include <revolution/DVD.h>
 #include <revolution/OS.h>
 #include <string.h>
-
-// State of a decompression in parts. The members are not known.
-struct UncompContext {
-    unsigned char mUnk00[0x18];
-};
-
-// The decompression functions of the SDK; their names are unknown.
-extern "C" {
-void fn_806250D0(UncompContext* context, char* dest);                      // 0x806250D0: starts it
-int fn_80625110(UncompContext* context, const char* src, unsigned long size);  // 0x80625110: decompresses the next part
-void fn_806254D0(const char* src, char* dest);                             // 0x806254D0: decompresses everything
-}
 
 namespace atn {
 
@@ -43,7 +32,7 @@ public:
         unsigned int mOffset;              // +0x18: position in the archive
         unsigned int mReadSize;            // +0x1C: read so far
         int mCompressedSize;               // +0x20: 0 if it is not compressed
-        UncompContext mUncomp;             // +0x24
+        CXUncompContextLZ mUncomp;         // +0x24
         int mUnk3C;                        // +0x3C
         int mUnk40;                        // +0x40
         int mIsPack;                       // +0x44: it is an archive; these come first
@@ -182,7 +171,7 @@ void LoaderDVD::fn_8046BBF0(LoadState* state) {
                 if (state->mLength >= queue->mCompressedSize && queue->mReadSize == 0) {
                     fn_806254D0(data, queue->mBuffer);
                 } else {
-                    fn_80625110(&queue->mUncomp, data, state->mLength);
+                    CXReadUncompLZ(&queue->mUncomp, data, state->mLength);
                 }
             }
             unsigned int length = state->mLength;
@@ -392,7 +381,7 @@ bool Loader::fn_8046C3FC(LoadCore* core) {
     core->mBuffer = queue->mBuffer;
     core->mBufferSize = size;
     if (queue->mCompressedSize != 0) {
-        fn_806250D0(&queue->mUncomp, queue->mBuffer);
+        CXInitUncompContextLZ(&queue->mUncomp, queue->mBuffer);
     }
     LoaderDVD::GetInstance()->Add(queue);
     return true;

@@ -12,13 +12,8 @@
 // Functions of the NAND library that its headers do not declare yet.
 extern "C" {
 char* strrchr(const char* str, int ch);
-void NANDSetAutoErrorMessaging(BOOL enabled);
 s32 NANDChangeDir(const char* path);
 s32 NANDCreateDir(const char* path, u8 perm, u8 attr);
-s32 NANDSafeOpenAsync(const char* path, NANDFileInfo* info, u8 access, void* buffer, u32 bufferSize,
-                      NANDAsyncCallback callback, NANDCommandBlock* block);
-// 0x80620BD0: closes a file that was opened with NANDSafeOpenAsync and drops the changes.
-s32 fn_80620BD0(NANDFileInfo* info, NANDAsyncCallback callback, NANDCommandBlock* block);
 }
 
 namespace atn {
@@ -123,7 +118,7 @@ inline int NandManager::SafeOpenAsync(const char* name, int access) {
     mState = STATE_SAFE_OPEN;
     NANDSetUserData(&mBlock, this);
     return GetError(
-        NANDSafeOpenAsync(name, &mFileInfo, access, mSafeBuffer, sizeof(mSafeBuffer), OnSafeOpenEnd, &mBlock));
+        NANDSimpleSafeOpenAsync(name, &mFileInfo, access, mSafeBuffer, sizeof(mSafeBuffer), OnSafeOpenEnd, &mBlock));
 }
 
 inline int NandManager::OpenAsync(const char* name, int access) {
@@ -153,7 +148,7 @@ inline int NandManager::WriteAsync(const signed char* buffer, int size) {
 inline int NandManager::SafeCloseAsync() {
     mState = STATE_SAFE_CLOSE;
     NANDSetUserData(&mBlock, this);
-    return GetError(NANDSafeCloseAsync(&mFileInfo, OnSafeCloseEnd, &mBlock));
+    return GetError(NANDSimpleSafeCloseAsync(&mFileInfo, OnSafeCloseEnd, &mBlock));
 }
 
 inline int NandManager::CloseAsync() {
@@ -165,7 +160,7 @@ inline int NandManager::CloseAsync() {
 inline int NandManager::SafeCancelAsync() {
     mState = STATE_SAFE_CANCEL;
     NANDSetUserData(&mBlock, this);
-    return GetError(fn_80620BD0(&mFileInfo, OnSafeCancelEnd, &mBlock));
+    return GetError(NANDSimpleSafeCancelAsync(&mFileInfo, OnSafeCancelEnd, &mBlock));
 }
 
 inline int NandManager::DeleteAsync(const char* name) {

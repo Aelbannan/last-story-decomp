@@ -1,6 +1,7 @@
 #include "atn/net/Manager.h"
 
 #include <revolution/os/OSTime.h>
+#include <revolution/SC.h>
 #include <stdio.h>
 
 #include "MP/ManagerMP.h"
@@ -26,7 +27,6 @@ struct NetworkConfig {
     void (*mFree)(unsigned long name, unsigned char* block, long size);
 };
 
-int fn_80624D40();
 int fn_806A2790(const NetworkConfig* config);
 void fn_806A295C();
 int fn_806A2A58();
@@ -361,7 +361,7 @@ int Manager::fn_80509A9C() {
     if (mState != STATE_INITIALIZE) {
         return 0;
     }
-    if (fn_80624D40()) {
+    if (SCCheckPCMessageRestriction()) {
         mState = STATE_ERROR;
     } else {
         mState = STATE_REGISTER;

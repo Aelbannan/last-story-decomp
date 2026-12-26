@@ -123,7 +123,7 @@ typedef struct IPCIoctlvArgs {
 } IPCIoctlvArgs;
 
 typedef struct IPCRequest {
-    IPCRequestType type; // at 0x0
+    u32 type; // at 0x0
     s32 ret;             // at 0x4
     s32 fd;              // at 0x8
     union {

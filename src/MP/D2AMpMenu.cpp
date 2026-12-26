@@ -32,6 +32,8 @@
 #include "atn/SE.h"
 #include "atn/StringUtil.h"
 
+#include <revolution/SC.h>
+
 extern MP::Ranking* lbl_8087F5A4;
 
 int fn_804F7EF4(atn::net::UserData* list, int size);  // writes the user data to the file
@@ -39,7 +41,6 @@ int fn_804F7EF4(atn::net::UserData* list, int size);  // writes the user data to
 // Functions that are not decompiled yet, called through their current symbols.
 extern "C" {
 int wcsncmp(const wchar_t* a, const wchar_t* b, size_t n);  // missing in the header of the library
-int fn_80624D40();  // is the parental control on
 
 }
 
@@ -290,7 +291,7 @@ void D2AMpMenu::fn_804AF520(int state) {
             atn::D2A_Task::Play(mInfoBack, 1.0f, 0);
             break;
         case STATE_CONNECT:
-            mUnkDC = lbl_8087F628 != 0 && !fn_80624D40();
+            mUnkDC = lbl_8087F628 != 0 && !SCCheckPCMessageRestriction();
             atn::D2A_Task::Play(mConnect, 1.0f, 1);
             mConnect->GetVars().SetVariableString("cmd01", lbl_8087F86C->GetText(250));
             mConnect->GetVars().SetVariableString("string0003(1)", lbl_8087F86C->GetText(250));

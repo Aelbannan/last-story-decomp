@@ -20,7 +20,6 @@ void nandChangeDirCallback(s32 result, void* arg);
 s32 nandChangeDir(const char* path, NANDCommandBlock* block, BOOL async,
                   BOOL priv);
 BOOL nandOnShutdown(BOOL final, u32 event);
-BOOL nandIsRelativePath(const char* path);
 s32 nandGetType(const char* path, u8* type, NANDCommandBlock* block, BOOL async,
                 BOOL priv);
 
@@ -147,13 +146,7 @@ BOOL nandIsInitialized(void) {
     return s_libState == NAND_LIB_INITIALIZED ? TRUE : FALSE;
 }
 
-typedef void (*NANDLoggingCallback)(void* arg, s32 result);
-BOOL NANDLoggingAddMessageAsync(NANDLoggingCallback cb, s32 result,
-                                const char* fmt, ...);
-void __NANDPrintErrorMessage(s32 result);
-void NANDSetAutoErrorMessaging(BOOL enabled);
-
-static void nandLoggingCallback(void* arg, s32 result) {
+static void nandLoggingCallback(BOOL success, s32 result) {
     if (result == -0x75 || result == -0x9) {
         __NANDPrintErrorMessage(result);
     }

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <revolution/os/OSTime.h>
+#include <revolution/SC.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -117,7 +118,6 @@ MP::D2AMpMenuResult* fn_804C566C(atn::Task* parent);  // creates lbl_8087F5E4
 
 void fn_804B4C50(atn::Task* parent);  // creates lbl_8087F5A8
 
-int fn_80624D40();                                         // is the parental control on
 int fn_80698828(int type);
 void fn_804B9D40(atn::Task* menu);
 void fn_804C8740(MP::D2AMpMenuResult* menu);
@@ -7910,7 +7910,7 @@ void Manager2::fn_804FAD4C(int message) {
         wchar_t buffer[512];
         if (message != -1) {
             text = lbl_8087F86C->GetText(message);
-        } else if (fn_80624D40()) {
+        } else if (SCCheckPCMessageRestriction()) {
             text = lbl_8087F86C->GetText(141);
         } else if (lbl_8087F628->fn_8050C16C()) {
             int code = lbl_8087F628->GetUnkBEC4();

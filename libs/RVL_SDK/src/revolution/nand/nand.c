@@ -8,8 +8,9 @@ static void nandSplitPerm(u8 perm, u32* ownerPerm, u32* groupPerm,
                           u32* otherPerm);
 static void nandGetStatusCallback(s32 result, void* arg);
 void nandGetFileStatusAsyncCallback(s32 result, void* arg);
-BOOL fn_8061F480(const char* path);
-static BOOL nandInspectPermission(u8 perm) {
+static BOOL fn_8061F480(const char* path);
+
+static inline BOOL nandInspectPermission(u8 perm) {
     return perm & NAND_PERM_RUSR;
 }
 
@@ -23,6 +24,10 @@ static s32 nandCreate(const char* path, u8 perm, u8 attr,
     ownerPerm = 0;
     groupPerm = 0;
     otherPerm = 0;
+
+    if (!fn_8061F480(path)) {
+        return IPC_RESULT_INVALID;
+    }
 
     nandGenerateAbsPath(absPath, path);
 
@@ -44,6 +49,14 @@ static s32 nandCreate(const char* path, u8 perm, u8 attr,
     }
 }
 
+s32 NANDCreate(const char* path, u8 perm, u8 attr) {
+    if (!nandIsInitialized()) {
+        return NAND_RESULT_FATAL_ERROR;
+    }
+
+    return nandConvertErrorCode(
+        nandCreate(path, perm, attr, NULL, FALSE, FALSE));
+}
 
 s32 NANDPrivateCreate(const char* path, u8 perm, u8 attr) {
     if (!nandIsInitialized()) {
@@ -77,7 +90,7 @@ s32 NANDPrivateCreateAsync(const char* path, u8 perm, u8 attr,
         nandCreate(path, perm, attr, block, TRUE, TRUE));
 }
 
-static s32 nandDelete(const char* path, NANDCommandBlock* block, BOOL async,
+static inline s32 nandDelete(const char* path, NANDCommandBlock* block, BOOL async,
                       BOOL priv) {
     char absPath[64];
 
@@ -169,7 +182,7 @@ s32 NANDWriteAsync(NANDFileInfo* info, const void* buf, u32 len,
         ISFS_WriteAsync(info->fd, buf, len, nandCallback, block));
 }
 
-static s32 nandSeek(s32 fd, s32 offset, NANDSeekMode whence,
+static inline s32 nandSeek(s32 fd, s32 offset, NANDSeekMode whence,
                     NANDCommandBlock* block, BOOL async) {
     IPCSeekMode mode = (IPCSeekMode)-1;
 
@@ -347,7 +360,7 @@ s32 NANDMoveAsync(const char* from, const char* to, NANDAsyncCallback callback,
     return nandConvertErrorCode(nandMove(from, to, block, TRUE, FALSE));
 }
 
-static s32 nandGetFileStatus(s32 fd, u32* lengthOut, u32* positionOut) {
+static inline s32 nandGetFileStatus(s32 fd, u32* lengthOut, u32* positionOut) {
     FSFileStats stats;
     s32 result;
 
@@ -366,7 +379,7 @@ static s32 nandGetFileStatus(s32 fd, u32* lengthOut, u32* positionOut) {
 }
 
 
-static s32 nandGetFileStatusAsync(s32 fd, NANDCommandBlock* block) {
+static inline s32 nandGetFileStatusAsync(s32 fd, NANDCommandBlock* block) {
     // Work buffer???
     return ISFS_GetFileStatsAsync(fd,
                                   (FSFileStats*)ROUND_UP_PTR(block->path, 32),
@@ -415,7 +428,7 @@ s32 NANDTellAsync(NANDFileInfo* info, u32* pos, NANDAsyncCallback callback,
 }
 
 void nandComposePerm(u8* out, u32 ownerPerm, u32 groupPerm,
-                     u32 otherPerm) DECOMP_DONT_INLINE {  // noinline-ok: retail nandGetStatus/nandGetStatusCallback keep a real `bl`; -ipa off (loses 7 fns) and -inline noauto (loses 11) both worse
+                     u32 otherPerm) {
     u32 perm = 0;
 
     if (ownerPerm & NAND_ACCESS_READ) {
@@ -558,5 +571,67 @@ s32 NANDPrivateGetStatusAsync(const char* path, NANDStatus* status,
     return nandConvertErrorCode(nandGetStatus(path, status, block, TRUE, TRUE));
 }
 
+void NANDSetUserData(NANDCommandBlock* block, void* data) {
+    block->userData = data;
+}
 
+void* NANDGetUserData(NANDCommandBlock* block) {
+    return block->userData;
+}
 
+static inline BOOL nandIsValidChar(const char c) {
+    const char validChars[] = {
+        '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
+        'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm',
+        'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
+        'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
+        'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
+        '-', '_', '.', '/',
+    };
+    u32 i;
+
+    for (i = 0; i < ARRAY_SIZE(validChars); i++) {
+        if (c == validChars[i]) {
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
+// Tests the characters of a relative path, or those of the last name of an
+// absolute path
+static BOOL fn_8061F480(const char* path) {
+    u32 length = strlen(path);
+    u32 i;
+
+    if (length == 0) {
+        return FALSE;
+    }
+
+    if (nandIsRelativePath(path)) {
+        for (i = 0; i < length; i++) {
+            if (!nandIsValidChar(path[i])) {
+                return FALSE;
+            }
+        }
+    } else {
+        char absPath[FS_MAX_PATH];
+        char name[13];
+
+        strcpy(absPath, path);
+        if (absPath[length - 1] == '/' && length - 1 != 0) {
+            absPath[length - 1] = '\0';
+        }
+
+        nandGetRelativeName(name, absPath);
+        length = strlen(name);
+        for (i = 0; i < length; i++) {
+            if (!nandIsValidChar(name[i])) {
+                return FALSE;
+            }
+        }
+    }
+
+    return TRUE;
+}

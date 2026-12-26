@@ -12,12 +12,6 @@
 #include <stdio.h>
 #include <string.h>
 
-extern "C" {
-// Open and close a file with a copy for safety, NANDSafeOpen and NANDSafeClose by their code.
-s32 fn_8061FC70(const char* name, NANDFileInfo* info, u8 access, unsigned char* buffer, u32 size);
-s32 fn_80620030(NANDFileInfo* info);
-}
-
 extern int lbl_8087DCC8;  // 1 after a save to another slot
 extern int lbl_8087DCCC;  // 1 after a save to slot 0
 extern int lbl_8087F434;
@@ -137,7 +131,7 @@ void GameSaveLoadCommon::fn_803B85EC() {
     for (int i = 0; i < SLOT_MAX; i++) {
         int offset;
         GetSaveFilename(name, offset, i);
-        s32 result = fn_8061FC70(name, &info, NAND_ACCESS_READ, safeBuffer, sizeof(safeBuffer));
+        s32 result = NANDSimpleSafeOpen(name, &info, NAND_ACCESS_READ, safeBuffer, sizeof(safeBuffer));
         if (result == NAND_RESULT_OK) {
             result = NANDSeek(&info, offset, NAND_SEEK_BEG);
             if (result == offset) {
@@ -145,7 +139,7 @@ void GameSaveLoadCommon::fn_803B85EC() {
                 if (result > 0) {
                     memcpy(&mUnk4C[i], header, sizeof(GameSaveDataHeader));
                 }
-                fn_80620030(&info);
+                NANDSimpleSafeClose(&info);
             }
         }
     }

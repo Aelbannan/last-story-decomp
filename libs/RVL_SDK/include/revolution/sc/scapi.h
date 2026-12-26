@@ -94,6 +94,7 @@ BOOL SCSetWpadMotorMode(u8 mode);
 u8 SCGetWpadSensorBarPosition(void);
 u8 SCGetWpadSpeakerVolume(void);
 BOOL SCSetWpadSpeakerVolume(u8 vol);
+BOOL SCCheckPCMessageRestriction(void);
 
 #ifdef __cplusplus
 }

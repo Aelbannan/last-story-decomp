@@ -4069,9 +4069,21 @@ revolution/ipc/memory.c:
 	.text       start:0x8061D7F0 end:0x8061DD18
 	.bss        start:0x807E7780 end:0x807E7800
 
+revolution/ipc/ipcProfile.c:
+	.text       start:0x8061DD20 end:0x8061E130
+	.bss        start:0x807E7800 end:0x807EB280
+	.sbss       start:0x80880110 end:0x80880118
+
 revolution/nand/nand.c:
-	.text       start:0x8061E2F0 end:0x8061F454
+	.text       start:0x8061E130 end:0x8061F7B4
+	.rodata     start:0x80764800 end:0x80764848
 	.sdata      start:0x8087E8D8 end:0x8087E8E0
+
+revolution/nand/NANDOpenClose.c:
+	.text       start:0x8061F7C0 end:0x80620EF0
+	.data       start:0x807B0F68 end:0x807B0FC0
+	.sdata      start:0x8087E8E0 end:0x8087E8F8
+	.sbss       start:0x80880118 end:0x80880120
 
 revolution/nand/NANDCore.c:
 	.text       start:0x80620EF0 end:0x8062225C
@@ -4086,8 +4098,48 @@ revolution/nand/NANDCheck.c:
 	.data       start:0x807B1110 end:0x807B11F8
 	.sdata      start:0x8087E920 end:0x8087E930
 
+revolution/nand/NANDLogging.c:
+	.text       start:0x80622550 end:0x80622B94
+	.data       start:0x807B11F8 end:0x807B1240
+	.bss        start:0x807EB2C0 end:0x807EB5C0
+	.sdata      start:0x8087E930 end:0x8087E938
+	.sbss       start:0x80880128 end:0x80880130
+
+revolution/nand/NANDErrorMessage.c:
+	.text       start:0x80622BA0 end:0x80622E98
+	.rodata     start:0x80764990 end:0x80764BA8
+	.data       start:0x807B1240 end:0x807B2E70
+	.sbss       start:0x80880130 end:0x80880138
+	.sdata2     start:0x80888808 end:0x80888838
+
+revolution/sc/scsystem.c:
+	.text       start:0x80622EA0 end:0x80624828
+	.rodata     start:0x80764BA8 end:0x80764C00
+	.data       start:0x807B2E70 end:0x807B3068
+	.bss        start:0x807EB5C0 end:0x807F3760
+	.sdata      start:0x8087E938 end:0x8087EA48
+	.sbss       start:0x80880138 end:0x80880150
+
 revolution/sc/scapi.c:
-	.text       start:0x80624830 end:0x80624D38
+	.text       start:0x80624830 end:0x80624D90
+	.data       start:0x807B3068 end:0x807B3098
+
+revolution/sc/scapi_prdinfo.c:
+	.text       start:0x80624D90 end:0x806250C4
+	.data       start:0x807B3098 end:0x807B30F8
+	.sdata      start:0x8087EA48 end:0x8087EA70
+	.sbss       start:0x80880150 end:0x80880158
+
+revolution/cx/CXStreamingUncompression.c:
+	.text       start:0x806250D0 end:0x806254D0
+
+revolution/cx/CXUncompression.c:
+	.text       start:0x806254D0 end:0x80625910
+
+revolution/wenc/wenc.c:
+	.text       start:0x80625910 end:0x80625BE8
+	.rodata     start:0x80764C00 end:0x80764C40
+	.sdata2     start:0x80888838 end:0x80888840
 
 revolution/arc/arc.c:
 	.text       start:0x80625BF0 end:0x806265C8

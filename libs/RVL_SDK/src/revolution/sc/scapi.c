@@ -1,3 +1,4 @@
+#include <revolution/OS.h>
 #include <revolution/SC.h>
 
 u8 SCGetAspectRatio(void) {
@@ -178,4 +179,17 @@ u8 SCGetWpadSpeakerVolume(void) {
 
 BOOL SCSetWpadSpeakerVolume(u8 vol) {
     return SCReplaceU8Item(vol, SC_ITEM_BT_SPKV);
+}
+
+// Whether the parental control forbids messages
+BOOL SCCheckPCMessageRestriction(void) {
+    u32 item;
+
+    OSReport("<< RVL_SDK - SCCheckPCMessageRestriction >>\n");
+
+    if (!SCFindU32Item(&item, SC_ITEM_NET_CTPC)) {
+        item = 0;
+    }
+
+    return (item & 2) ? TRUE : FALSE;
 }
