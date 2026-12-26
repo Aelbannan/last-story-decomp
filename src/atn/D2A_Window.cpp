@@ -1,6 +1,5 @@
 #include "atn/D2A_Window.h"
 
-extern "C" void fn_800D8BB4(atn::Color* dst, float* src);
 extern "C" atn::D2ADrawCallback fn_801FF770(atn::D2A_Data* data);
 extern "C" unsigned int fn_801FF778(atn::Color* color);
 extern "C" unsigned int fn_800F8348(atn::Color* color);
@@ -21,12 +20,11 @@ void D2A_Window::Draw() {
     D2ARect rect;
     D2AOutTransform outTransform;
     Color color;
-    Color copyColor;
     D2AParam param;
 
     fn_801ED928(&rect, &color, &param, &outTransform);
 
-    fn_800D8BB4(&copyColor, &outTransform.mColor.r);
+    Color copyColor(outTransform.mColor);
 
     if (fn_801FF770(mData) != 0) {
         if (mMode0E == 0) {

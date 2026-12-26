@@ -31,7 +31,7 @@ protected:
     void clear() {
         NodeBase* node = mEnd.second().mNext;
         NodeBase* end = &mEnd.second();
-        if (node != end) {
+        if (mEnd.second().mNext != end) {
             NodeBase* tail = end->mPrev;
             node->mPrev->mNext = tail->mNext;
             tail->mNext->mPrev = node->mPrev;

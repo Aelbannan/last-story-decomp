@@ -812,7 +812,7 @@ config.libs.append({
         Object(NonMatching, "atn/Rain.cpp"),
         Object(NonMatching, "atn/LensFlare.cpp"),
         Object(NonMatching, "atn/TextureComposite.cpp"),
-        Object(NonMatching, "atn/CompositedTexture.cpp"),
+        Object(Matching, "atn/CompositedTexture.cpp"),
         Object(NonMatching, "atn/SequenceControl.cpp"),
         Object(NonMatching, "atn/SequenceHolder.cpp"),
         Object(Matching, "ResetShutdown.cpp"),
