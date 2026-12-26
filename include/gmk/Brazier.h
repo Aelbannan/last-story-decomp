@@ -30,6 +30,10 @@ public:
     static Brazier* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x804067D8
 
 private:
+    bool CheckCrush();  // inlined in LoopExecute, descriptive name
+    void fn_80407D24();
+    bool fn_80407E8C();
+
     atn::Model mModel;               // +0xF4
     atn::Model mUnk4C4;              // +0x4C4
     atn::ColliObject mColli;         // +0x894

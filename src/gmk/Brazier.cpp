@@ -1,7 +1,38 @@
 #include "gmk/Brazier.h"
+
+#include <float.h>
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "BattleTask.h"
+#include "Config.h"
+#include "EnemyManager.h"
+#include "EnemyTask.h"
+#include "EventHookList.h"
+#include "GameTask.h"
+#include "MP/Manager2.h"
 #include "MemoryTag.h"
+#include "PlayerManager.h"
+#include "PlayerTask.h"
+#include "atn/Csv.h"
+#include "atn/DrawHelper.h"
+#include "atn/EffectManager.h"
+#include "atn/MatrixUtil.h"
+#include "atn/SE.h"
+#include "atn/Sphere.h"
+#include "atn/StringUtil.h"
+#include "db/MapTable.h"
+#include "db/Skill.h"
 
 namespace gmk {
+
+namespace {
+const char* const sUnk807528E0[] = {
+    "SE_DGCOM_004",
+    "SE_DGCOM_005",
+};
+}  // namespace
 
 Brazier* Brazier::SetTask(atn::Task* parent, int id, int no) {
     if (parent != 0) {
@@ -49,16 +80,346 @@ bool Brazier::Query() {
     return CheckCommonState() == 0;
 }
 
-bool Brazier::Slot22() {
-    bool result = false;
-    bool active = true;
+inline bool Brazier::CheckCrush() {
+    atn::Vector3 dir;
+    dir = mUnk944;
+    dir.y = 0.0f;
+    atn::Vector3 start = mPosition + dir * mUnk954;
+    start.y += mUnk954;
+    if (lbl_8087EE98->fn_8004D314(0, start, lbl_807C7030, 0.5f * mUnk954, 0x80000000, 0, 0) != 0) {
+        return true;
+    }
+    return lbl_8087EE98->fn_8004D314(0, mPosition, lbl_807C7030, 2.5f * mUnk954, 0x40000000, 0, 0) != 0;
+}
+
+void Brazier::LoopExecute() {
+    if (mPoint != 0) {
+        if (mUnk968 != mPoint->mUnk7C) {
+            if (mUnk968 != 0) {
+                mColli.ClearFlags(1);
+                atn::EffectManager::instance_->GroupClear(this, 1, 0);
+            } else {
+                Slot8();
+            }
+            mUnk968 = mPoint->mUnk7C;
+        }
+        if (mPoint->mUnk7C == 0) {
+            return;
+        }
+    }
+    if (mState == 0) {
+        Slot8();
+    } else if (mState == 2) {
+        GimmickDamageParam param;
+        memset(&param, 0, sizeof(param));
+        param.mUnk00 = 0;
+        param.mUnk1C = atn::Vector3(0.0f, 0.0f, 1.0f);
+        Slot15(&param);
+    }
+    fn_80407D24();
+    Update(mModel, 1);
+    Update(mUnk4C4, 1);
+    switch (mState) {
+    case 3:
+    case 4: {
+        if (GetCurrentModel() != 0) {
+            fn_803ED5D0(GetCurrentModel());
+        }
+        if (mUnk940.GetCore() != 0) {
+            mUnk940.SetPosition(mPosition);
+        }
+        if (mState == 3 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+            mState = 4;
+            mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
+        }
+        if (CheckCrush()) {
+            ScriptParam param(5);
+            ScriptTrigger(&param);
+        }
+        break;
+    }
+    case 5:
+        if (GetCurrentModel() != 0) {
+            fn_803ED5D0(GetCurrentModel());
+        }
+        if (fn_80407E8C()) {
+            Slot8();
+        }
+        break;
+    }
+    mColli.SetMatrix(mModel.mUnk008.mMtx);
+}
+
+void Brazier::Draw() {
     if (mPoint != 0 && mPoint->mUnk7C == 0) {
-        active = false;
+        return;
     }
-    if (active && mState == 1) {
-        result = true;
+    if (GetCurrentModel() != 0) {
+        fn_803ED774(GetCurrentModel());
     }
-    return result;
+    if (Config::instance_->mDrawCollision != 0) {
+        atn::Vector3 pos(mPosition);
+        pos.y += mUnk954;
+        atn::Vector3 dir;
+        dir = mUnk944;
+        dir.y = 0.0f;
+        atn::DrawHelper::instance_->DrawLineSphere(pos, mUnk954, 0.0f, 0xFFFFFF00);
+        atn::DrawHelper::instance_->DrawLineSphere(pos + dir * mUnk954, 0.5f * mUnk954, 0.0f, 0xFFFFFF00);
+    }
+}
+
+bool Brazier::Slot5() {
+    bool isLoading = false;
+    if (mModel.IsLoading() || mUnk4C4.IsLoading()) {
+        isLoading = true;
+    }
+    if (mColli.IsLoading()) {
+        isLoading = true;
+    }
+    if (mUnk91C.IsLoading() || mUnk928.IsLoading() || mUnk934.IsLoading()) {
+        isLoading = true;
+    }
+    return isLoading;
+}
+
+void Brazier::Slot6() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    do {
+        const char* token = csv.GetNextCell();
+        if (token[0] == ';') {
+            continue;
+        }
+        char name[256];
+        if (strcmp(token, "MODEL") == 0) {
+            mModel.LoadRequest(csv.GetNextCell(), 0);
+        } else if (strcmp(token, "MODEL_CRUSH") == 0) {
+            mUnk4C4.LoadRequest(csv.GetNextCell(), 0);
+        } else if (strcmp(token, "MOTION") == 0) {
+            strcpy(name, csv.GetNextCell());
+            int motionId = db::GetMotionIdFromMotionName(csv.GetNextCell());
+            if (motionId != 2) {
+                mModel.LoadMotion(motionId, name);
+            } else {
+                mUnk4C4.LoadMotion(motionId, name);
+            }
+        } else if (strcmp(token, "COLLI_OBJECT") == 0) {
+            mColli.LoadRequest(csv.GetNextCell());
+        } else if (strcmp(token, "EFP") == 0) {
+            mUnk91C.LoadRequest(csv.GetNextCell());
+        } else if (strcmp(token, "EFP_ROLL") == 0) {
+            mUnk928.LoadRequest(csv.GetNextCell());
+        } else if (strcmp(token, "EFP_CRUSH") == 0) {
+            mUnk934.LoadRequest(csv.GetNextCell());
+        } else if (strcmp(token, "PARAM") == 0) {
+            mUnk950 = atn::atof(csv.GetNextCell());
+            mUnk954 = atn::atof(csv.GetNextCell());
+            mUnk958 = atoi(csv.GetNextCell());
+            mUnk95C = atoi(csv.GetNextCell());
+        }
+    } while (csv.NextLine());
+}
+
+void Brazier::Slot8() {
+    Slot9();
+    ScriptParam param(1);
+    if (mPoint != 0 && mPoint->mIntParams[0] != 0) {
+        param.mState = 6;
+    }
+    ScriptTrigger(&param);
+}
+
+int Brazier::ScriptTrigger(ScriptParam* param) {
+    if (param == 0) {
+        return 0;
+    }
+    switch (param->mState) {
+    case 1:
+    case 6:
+        mPosition = mPoint != 0 ? mPoint->mPosition : lbl_807C7030;
+        mRotation = atn::Vector3(0.0f, mPoint != 0 ? mPoint->mRotationY : 0.0f, 0.0f);
+        mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mUnk4C4.SetMotion(0, 2, 1.0f, 0, 1, 0.1f, 1);
+        Update(mModel, 1);
+        Update(mUnk4C4, 1);
+        fn_803ED5D0(&mModel);
+        fn_803ED5D0(&mUnk4C4);
+        mModel.SetMotionFrame(0, 0.0f);
+        mUnk4C4.SetMotionFrame(0, 0.0f);
+        mColli.SetMatrix(mModel.mUnk008.mMtx);
+        mColli.SetFlags(1);
+        atn::EffectManager::instance_->SetUnkB8(1);
+        atn::EffectManager::instance_->GroupClear(this, 1, 0);
+        atn::eff::nbEffGroup(this, 1);
+        atn::EffectManager::instance_->PlayEfp(mUnk91C, &mModel, 1.0f);
+        atn::EffectManager::instance_->SetUnkB8(0);
+        break;
+    case 3:
+    case 4: {
+        mUnk944 = param->mUnk14;
+        if (!(atn::fn_80011220(mUnk944.GetSquareLength()) < FLT_EPSILON)) {
+            mUnk944.fn_800F7FF0();
+        } else {
+            mUnk944.Set(0.0f, 0.0f, 1.0f);
+        }
+        mRotation.y = atn::fn_80011034(mUnk944).y;
+        if (param->mState == 3) {
+            mModel.SetMotion(0, 0, 0.0f, 0, 0, 0.1f, 1);
+        } else {
+            mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
+        }
+        mColli.ClearFlags(1);
+        atn::EffectManager::instance_->GroupClear(this, 1, 1);
+        atn::eff::nbEffGroup(this, 1);
+        atn::EffectManager::instance_->PlayEfp(mUnk928, &mModel, 1.0f);
+        mUnk940 = atn::SE::Play(sUnk807528E0[0], mPosition, 1.0f, 0, -1);
+        break;
+    }
+    case 5: {
+        mUnk4C4.SetMotion(0, 2, 0.0f, 0, 0, 0.1f, 1);
+        mUnk4C4.SetMotionSpeed(0, 1.0f);
+        atn::EffectManager::instance_->GroupClear(this, 1, 1);
+        atn::eff::nbEffGroup(this, 1);
+        atn::EffectManager::instance_->PlayEfp(mUnk934, &mUnk4C4, 1.0f);
+        mUnk940.Stop(0, 0);
+        atn::SE::Play(sUnk807528E0[1], mPosition, 1.0f, 0, -1);
+        CharaTask* attacker = 0;
+        if (PlayerManager::instance_ != 0) {
+            attacker = PlayerManager::instance_->GetHead();
+        }
+        if (BattleTask::instance_ != 0) {
+            BattleTask::instance_->fn_8013A19C(1);
+            BattleTask* battle = BattleTask::instance_;
+            battle->Explode(attacker, db::GetSkill(mUnk958), battle->GetHitId(), mPosition, mRotation, 4.0f, 0, 30,
+                            -1, -1, 1.0f);
+            BattleTask::instance_->fn_8013A19C(0);
+        }
+        mUnk960 = mUnk95C;
+        break;
+    }
+    }
+    mState = param->mState;
+    EventHookList::Instance().Call(11, this, param);
+    return mState;
+}
+
+int Brazier::Slot15(GimmickDamageParam* param) {
+    if (param == 0) {
+        return 0;
+    }
+    if (mPoint != 0 && mPoint->mUnk7C == 0) {
+        return 0;
+    }
+    if (mState == 6) {
+        return 0;
+    }
+    atn::Vector3 dir(param->mUnk1C);
+    dir.y = 0.0f;
+    if (!(atn::fn_80011220(dir.GetSquareLength()) < FLT_EPSILON) && mState < 5) {
+        ScriptParam scriptParam(3);
+        scriptParam.mUnk14 = dir;
+        ScriptTrigger(&scriptParam);
+        return 1;
+    }
+    return 0;
+}
+
+void Brazier::fn_80407D24() {
+    if (mState != 3 && mState != 4) {
+        return;
+    }
+    mPosition += mUnk944 * mUnk950;
+    atn::ColliEntry entry;
+    atn::Sphere sphere;
+    sphere.mCenter = mPosition;
+    sphere.mCenter.y += mUnk954;
+    sphere.mRadius = mUnk954;
+    if (lbl_8087EE98->fn_8004D388(&entry, sphere.mCenter, mUnk944, sphere.mRadius, 0, 0, 0) != 0) {
+        mUnk944.y = 0.0f;
+    } else {
+        mUnk944.y += Config::instance_->GetGravity();
+    }
+    mPosition = entry.mPosition;
+    mPosition.y -= mUnk954;
+    if (mPoint == 0) {
+        mPosition.y = 0.0f;
+    }
+}
+
+bool Brazier::fn_80407E8C() {
+    if (GameTask::instance_ == 0) {
+        return false;
+    }
+    if (mUnk95C <= 0) {
+        return false;
+    }
+    if (mUnk960 > 0) {
+        mUnk960--;
+        return false;
+    }
+    atn::Sphere sphere;
+    atn::Vector3 pos(mPosition);
+    atn::Vector3 pointPos(mPoint->mPosition);
+    float dist = 10.0f;
+    const atn::Frustum& frustum = GameTask::instance_->mCamera.mCamera.mFrustum;
+    sphere.mCenter = pos;
+    sphere.mRadius = dist;
+    if (frustum.fn_8004FF58(sphere) != 0) {
+        return false;
+    }
+    sphere.mCenter = pointPos;
+    sphere.mRadius = dist;
+    if (frustum.fn_8004FF58(sphere) != 0) {
+        return false;
+    }
+    if (PlayerManager::instance_ != 0) {
+        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+            if (player->IsFreezeTask()) {
+                continue;
+            }
+            if ((pos - player->mPosition).GetSquareLength() < dist * dist) {
+                return false;
+            }
+            if ((pointPos - player->mPosition).GetSquareLength() < dist * dist) {
+                return false;
+            }
+        }
+    }
+    if (EnemyManager::instance_ != 0) {
+        for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+            if (!enemy->IsUnkD()) {
+                continue;
+            }
+            if ((pos - enemy->mPosition).GetSquareLength() < dist * dist) {
+                return false;
+            }
+            if ((pointPos - enemy->mPosition).GetSquareLength() < dist * dist) {
+                return false;
+            }
+        }
+    }
+    if (lbl_8087F610 != 0) {
+        for (int i = 0; i < lbl_8087F610->GetPlayerNum(); i++) {
+            MP::PlayerInfo* player = lbl_8087F610->GetPlayer(i);
+            if (player == 0) {
+                continue;
+            }
+            CharaTask* chara = player->mChara;
+            if (chara == 0 || player->mValid == 0) {
+                continue;
+            }
+            if ((pos - chara->mPosition).GetSquareLength() < dist * dist) {
+                return false;
+            }
+            if ((pointPos - chara->mPosition).GetSquareLength() < dist * dist) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+bool Brazier::Slot22() {
+    return (mPoint == 0 || mPoint->mUnk7C != 0) && mState == 1;
 }
 
 atn::Model* Brazier::GetCurrentModel() {
