@@ -99,7 +99,7 @@ public:
     atn::net::SessionThread* GetNetThread() { return &mThread; }  // 0x804D16E8
     atn::net::UserData* GetUserData() { return &mUserData; }
     const Player& GetPlayerData(int index) const { return mPlayers[index]; }
-    unsigned char GetUnkC215() const { return mUnkC215; }
+    bool GetUnkC215() const { return mUnkC215; }
     int fn_804D634C() const { return mUnkC215; }  // 0x804D634C, the same as int
     int GetUnkC218() const { return mUnkC218; }
     bool IsOnline() const { return mUnk0090; }

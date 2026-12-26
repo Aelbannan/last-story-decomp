@@ -37,10 +37,10 @@ inline float HalfToFloat(short half) {
     if (half == 0) {
         return 0.0f;
     }
-    int exponent = (half >> 10) & 0x1F;
     unsigned int bits = (half & 0x8000) << 16;
+    unsigned char exponent = ((half >> 10) & 0x1F) + 0x70;
     bits |= (half & 0x3FF) << 13;
-    bits |= (unsigned char)(exponent + 0x70) << 23;
+    bits |= exponent << 23;
     return *(float*)&bits;
 }
 

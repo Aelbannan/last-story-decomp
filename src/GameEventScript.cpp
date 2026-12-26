@@ -4730,23 +4730,7 @@ void GameEventScript::fn_803A5FF8(ExecResult& result, const gs::ScriptCommand* c
         result.mNext = fn_8039CCB4(com);
         return;
     }
-    const gs::ScriptCommand* end = GetEnd(mUnk94);
-    int depth = 0;
-    const gs::ScriptCommand* next = fn_8039CCB4(com);
-    while (next != end) {
-        if (!next->IsSkipped()) {
-            if (next->mId == 68) {
-                depth++;
-            } else if (next->mId == 69) {
-                if (depth <= 0) {
-                    break;
-                }
-                depth--;
-            }
-        }
-        next = fn_8039CCB4(next);
-    }
-    result.mNext = next;
+    result.mNext = FindEnd(com);
 }
 
 // 0x803A61CC: command 69, IF終了
@@ -5052,9 +5036,10 @@ void GameEventScript::fn_803A7124(ExecResult& result, const gs::ScriptCommand* c
     const Com082* com = static_cast<const Com082*>(command);
     GameTask* game = GameTask::instance_;
     if (game != 0) {
+        GameCamera& camera = game->mCamera;
         if ((com->mFlags & 1) == 1) {
-            game->mCamera.fn_80266174((com->mFlags & 2) == 2);
-            game->mCamera.SetTarget(0);
+            camera.fn_80266174((com->mFlags & 2) == 2);
+            camera.SetTarget(0);
             mUnkE4 = 0;
         } else {
             GameScene* scene = game->GetScene();
@@ -5062,8 +5047,8 @@ void GameEventScript::fn_803A7124(ExecResult& result, const gs::ScriptCommand* c
             case 0: {
                 const gs::AttentionPoint* point = scene != 0 ? scene->fn_803A2DD8(com->mTargetId) : 0;
                 if (point != 0) {
-                    game->mCamera.fn_8026610C(point->mPosition, (com->mFlags & 2) == 2,
-                                              atn::math::DegreeToRadian(com->mAngle));
+                    camera.fn_8026610C(point->mPosition, (com->mFlags & 2) == 2,
+                                       atn::math::DegreeToRadian(com->mAngle));
                     mUnkE4 = 0;
                 }
                 break;
@@ -5071,9 +5056,9 @@ void GameEventScript::fn_803A7124(ExecResult& result, const gs::ScriptCommand* c
             case 1: {
                 NpcTask* npc = NpcManager::instance_ != 0 ? NpcManager::instance_->FindByField58(com->mTargetId) : 0;
                 if (npc != 0) {
-                    game->mCamera.SetTarget(npc);
-                    game->mCamera.fn_8026610C(GetAttentionPosition(npc), (com->mFlags & 2) == 2,
-                                              atn::math::DegreeToRadian(com->mAngle));
+                    camera.SetTarget(npc);
+                    camera.fn_8026610C(GetAttentionPosition(npc), (com->mFlags & 2) == 2,
+                                       atn::math::DegreeToRadian(com->mAngle));
                     mUnkE4 = npc;
                 }
                 break;
@@ -5082,9 +5067,9 @@ void GameEventScript::fn_803A7124(ExecResult& result, const gs::ScriptCommand* c
                 EnemyTask* enemy =
                     EnemyManager::instance_ != 0 ? EnemyManager::instance_->FindByField58(com->mTargetId) : 0;
                 if (enemy != 0) {
-                    game->mCamera.SetTarget(enemy);
-                    game->mCamera.fn_8026610C(GetAttentionPosition(enemy), (com->mFlags & 2) == 2,
-                                              atn::math::DegreeToRadian(com->mAngle));
+                    camera.SetTarget(enemy);
+                    camera.fn_8026610C(GetAttentionPosition(enemy), (com->mFlags & 2) == 2,
+                                       atn::math::DegreeToRadian(com->mAngle));
                     mUnkE4 = enemy;
                 }
                 break;
@@ -5093,9 +5078,9 @@ void GameEventScript::fn_803A7124(ExecResult& result, const gs::ScriptCommand* c
                 PlayerTask* player =
                     FriendManager::instance_ != 0 ? PlayerManager::instance_->FindByField58(com->mTargetId) : 0;
                 if (player != 0) {
-                    game->mCamera.SetTarget(player);
-                    game->mCamera.fn_8026610C(GetAttentionPosition(player), (com->mFlags & 2) == 2,
-                                              atn::math::DegreeToRadian(com->mAngle));
+                    camera.SetTarget(player);
+                    camera.fn_8026610C(GetAttentionPosition(player), (com->mFlags & 2) == 2,
+                                       atn::math::DegreeToRadian(com->mAngle));
                     mUnkE4 = player;
                 }
                 break;
@@ -6037,23 +6022,7 @@ void GameEventScript::fn_803AADCC(ExecResult& result, const gs::ScriptCommand* c
         result.mNext = fn_8039CCB4(com);
         return;
     }
-    const gs::ScriptCommand* end = GetEnd(mUnk94);
-    int depth = 0;
-    const gs::ScriptCommand* next = fn_8039CCB4(com);
-    while (next != end) {
-        if (!next->IsSkipped()) {
-            if (next->mId == 68) {
-                depth++;
-            } else if (next->mId == 69) {
-                if (depth <= 0) {
-                    break;
-                }
-                depth--;
-            }
-        }
-        next = fn_8039CCB4(next);
-    }
-    result.mNext = next;
+    result.mNext = FindEnd(com);
 }
 
 // 0x803AAF74: command 106, PICK情報設定

@@ -394,10 +394,30 @@ public:
         return true;
     }
     const gs::ScriptCommand* GetEnd(const gs::EventScript* page) const {
-        unsigned int i;
         unsigned int count = page->GetCommandCount();
         const gs::ScriptCommand* command = page->GetCommands();
-        for (i = 0; i < count; i++) {
+        for (unsigned int i = 0; i < count; i++) {
+            command = fn_8039CCB4(command);
+        }
+        return command;
+    }
+    // The end (69) of the block that a condition (68) starts. Inlined in 0x803A5FF8 and 0x803AADCC, the name is
+    // descriptive.
+    const gs::ScriptCommand* FindEnd(const gs::ScriptCommand* command) const {
+        const gs::ScriptCommand* end = GetEnd(mUnk94);
+        int depth = 0;
+        command = fn_8039CCB4(command);
+        while (command != end) {
+            if (!command->IsSkipped()) {
+                if (command->mId == 68) {
+                    depth++;
+                } else if (command->mId == 69) {
+                    if (depth <= 0) {
+                        break;
+                    }
+                    depth--;
+                }
+            }
             command = fn_8039CCB4(command);
         }
         return command;

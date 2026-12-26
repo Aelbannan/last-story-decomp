@@ -146,7 +146,7 @@ public:
     basic_string() { clear_rep(); }
     basic_string(const basic_string& other) {
         if (other.is_long() == 0) {
-            rep_ = other.rep_;
+            rep() = other.rep();
         } else {
             clear_rep();
             reserve(other.rep().l.size);
@@ -416,7 +416,7 @@ template <typename charT, typename traits, typename Allocator>
 basic_string<charT, traits, Allocator>& basic_string<charT, traits, Allocator>::operator=(const basic_string& other) {
     bool was_long = is_long();
     if (!was_long && !other.is_long()) {
-        rep_ = other.rep_;
+        rep() = other.rep();
         return *this;
     }
     size_type old_size = was_long ? rep().l.size : rep().s.size;

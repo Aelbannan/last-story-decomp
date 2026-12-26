@@ -348,8 +348,8 @@ public:
 
     // Asks for more memory behind the elements (0x8049003C). The tag says whether the allocator can do that, which it
     // never can; it is inferred from the order of the loads in 0x8000E18C.
-    bool extend(size_type n) { return extend(n, __vec_bool<false>()); }
-    bool extend(size_type n, __vec_bool<false>) {
+    bool extend(const size_type n) { return extend(n, __vec_bool<false>()); }
+    bool extend(const size_type n, __vec_bool<false>) {
         this->grow_by(n);
         return false;
     }
@@ -373,13 +373,36 @@ public:
     T* insert(T* position, const T& value) { return insert(position, value, __vec_bool<__vec_trivial<T>::copy>()); }
     T* insert(T* position, const T& value, __vec_bool<true>);
 
-    // 0x8032B314, 0x8032BE88.
+    // 0x8032B314, 0x8032BE88, 0x8048A584, 0x804D668C.
     void resize(size_type n) {
         if (n > this->mSize) {
-            append_default(n - this->mSize);
+            size_type count = n - this->mSize;
+            if ((count <= this->capacity() && this->mSize <= this->capacity() - count) || extend(missing(count))) {
+                append_default(count);
+            } else {
+                append_realloc(count);
+            }
         } else if (n < this->mSize) {
             this->erase_at_end(this->mSize - n);
         }
+    }
+
+    // How much larger the buffer has to be for n more elements. Inlined in 0x8032B314, the name is descriptive.
+    size_type missing(size_type n) const { return this->mSize + n - this->capacity(); }
+
+    // Appends n default elements in a new buffer.
+    void append_realloc(size_type n) {
+        __vec_deleter_helper<T, Allocator&> buffer(this->alloc());
+        buffer.allocate(this->mSize + n, this->grow_by(this->mSize + n - this->cap()));
+        buffer.mBegin = this->mSize;
+        buffer.append_default(n);
+        buffer.push_front(this->mData, this->mData + this->mSize);
+        if (__vec_trivial<T>::destructor) {
+            this->mSize = 0;
+        }
+        swap(this->cap(), buffer.cap());
+        swap(this->mData, buffer.mData);
+        swap(this->mSize, buffer.mSize);
     }
 
     // Inlined in 0x8052E984 and 0x8052EEC0.
@@ -441,24 +464,7 @@ private:
         }
     }
     // Adds default elements behind the last one.
-    void append_default(size_type n) {
-        if ((n <= this->capacity() && this->mSize <= this->capacity() - n) ||
-            extend(this->size() + n - this->capacity())) {
-            append_default(n, __vec_bool<__vec_is_scalar<T>::value>());
-        } else {
-            __vec_deleter_helper<T, Allocator&> buffer(this->alloc());
-            buffer.allocate(this->mSize + n, this->grow_by(this->mSize + n - this->cap()));
-            buffer.mBegin = this->mSize;
-            buffer.append_default(n);
-            buffer.push_front(this->mData, this->mData + this->mSize);
-            if (__vec_trivial<T>::destructor) {
-                this->mSize = 0;
-            }
-            swap(this->cap(), buffer.cap());
-            swap(this->mData, buffer.mData);
-            swap(this->mSize, buffer.mSize);
-        }
-    }
+    void append_default(size_type n) { append_default(n, __vec_bool<__vec_is_scalar<T>::value>()); }
     void append_default(size_type n, __vec_bool<true>) {
         memset(this->mData + this->mSize, 0, n * sizeof(T));
         this->mSize += n;

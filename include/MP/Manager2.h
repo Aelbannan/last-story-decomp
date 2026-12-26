@@ -265,7 +265,7 @@ struct PlayerInfo : CharaSlot {
         fn_804D1F70();
     }
 
-
+    int GetReady() const { return mReady; }  // inlined in 0x804EB270, the name is descriptive
     // 0x804D1F70
     void fn_804D1F70() {
         mId = PLAYER_ID_NONE;
@@ -670,9 +670,9 @@ public:
     void SetUnk9A34(unsigned char id, int flag) { mUnk9A34[id] = flag; }
     int fn_804EE034() const;            // state, 0x804EE034
     void fn_804EE03C(short frames);
-    PlayerInfo* FindComputerPlayer(unsigned char id) {
+    PlayerInfo* FindComputerPlayer(const unsigned char id) {
         if ((id & 0xF0) != 0) {
-            for (unsigned int i = 0; i < mPlayers.size(); i++) {
+            for (int i = 0; i < mPlayers.size(); i++) {
                 PlayerInfo* player = &mPlayers[i];
                 if (id == player->mId) {
                     return player;

@@ -15,6 +15,7 @@ public:
     ~CharaMotionCommand();
 
     void LoadRequest(const char* name);  // 0x801210B4
+    int GetUnk04() const { return mUnk04; }
     int IsLoading();                     // 0x801210C4
     void fn_80121114(CharaTask* owner);  // 0x80121114, stores mUnk00
     void fn_8012111C();                  // 0x8012111C, runs the commands of the current frame

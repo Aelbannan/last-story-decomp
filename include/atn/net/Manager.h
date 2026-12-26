@@ -522,7 +522,7 @@ protected:
     SessionThread mThread;             // +0xBED0
     int mUnkC210;                      // +0xC210: number of calls of mUnk14 of the callbacks with the result 1
     unsigned char mUnkC214;            // +0xC214
-    unsigned char mUnkC215;            // +0xC215: 0 for a session on the internet
+    bool mUnkC215;                     // +0xC215: 0 for a session on the internet
     unsigned char mUnkC216[2];         // +0xC216
     int mUnkC218;                      // +0xC218: number of consoles without the internet
 };
