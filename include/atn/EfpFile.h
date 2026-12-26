@@ -17,6 +17,7 @@ public:
     void LoadRequest(const char* name);  // 0x8023780C
     void Destroy();                      // 0x8023781C
     int IsLoading();                     // 0x80237874
+    int fn_802378C4() const;             // 0x802378C4
 
     EfpData* mField00;  // +0x00, set from the loaded core once loading is done
     LH_Efp mHandle; // +0x04

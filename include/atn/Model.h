@@ -48,7 +48,7 @@ public:
         float mPrevBlend;     // +0x2C: saved by 0x80097C08
     };
 
-    Model(unsigned int attributes, unsigned int motionNum);
+    Model(unsigned int attributes = 8, unsigned int motionNum = 32);
     virtual ~Model();        // slot 0, 0x800971D4
     virtual int VFunc06();   // slot 6, 0x80097B74
     virtual void VFunc07();  // slot 7, 0x800977F0

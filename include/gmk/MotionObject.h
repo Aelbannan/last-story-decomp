@@ -3,14 +3,12 @@
 #define GMK_MOTIONOBJECT_H
 
 #include "GimmickCommon.h"
+#include "atn/ColliObject.h"
+#include "atn/ColliSphere.h"
 #include "atn/EfpFile.h"
 #include "atn/SimpleArray.h"
 #include "atn/static_string.h"
 #include "gmk/ModelAnimeRow.h"
-
-namespace atn {
-class ColliSphere;
-}  // namespace atn
 
 namespace gmk {
 
@@ -21,30 +19,45 @@ public:
     struct Unk1F9C {
         Unk1F9C() : mUnk00(-1), mUnk04(0.0f), mUnk08(0), mUnk09(0), mUnk0C(0.0f), mUnk10(1.0f) {}
 
-        int mUnk00;            // +0x00, -1
-        float mUnk04;          // +0x04
-        unsigned char mUnk08;  // +0x08
-        unsigned char mUnk09;  // +0x09
-        float mUnk0C;          // +0x0C
-        float mUnk10;          // +0x10, 1
+        int mUnk00;    // +0x00, -1
+        float mUnk04;  // +0x04
+        bool mUnk08;   // +0x08
+        bool mUnk09;   // +0x09
+        float mUnk0C;  // +0x0C
+        float mUnk10;  // +0x10, 1
     };
 
     // sizeof 0x0C. Constructor 0x80412D94, destructor 0x80412DA8.
     struct Unk203C {
-        struct Unk00;  // real type unknown
+        // sizeof 0x5C.
+        struct Unk08 {
+            atn::ColliSphere mColli;  // +0x00
+            atn::Sphere mBase;        // +0x4C
+        };
 
-        Unk203C();
-        ~Unk203C();
+        Unk203C() : mUnk00(0), mUnk04(0), mColli(0) {}
+        ~Unk203C() {
+            if (mUnk00 != 0) {
+                delete mUnk00;
+                mUnk00 = 0;
+            }
+            if (mColli != 0) {
+                delete mColli;
+                mColli = 0;
+            }
+        }
 
-        Unk00* mUnk00;             // +0x00, owned, polymorphic
-        int mUnk04;                // +0x04
-        atn::ColliSphere* mColli;  // +0x08, owned
+        atn::ColliObject* mUnk00;      // +0x00, owned
+        const atn::Matrix3x4* mUnk04;  // +0x04, node matrix
+        Unk08* mColli;                 // +0x08, owned
     };
 
-    // sizeof 0x10.
+    // sizeof 0x10. Constructor 0x80412E5C, destructor 0x80412EA0.
     struct Unk209C {
+        Unk209C() : mUnk0C(0) {}
+
         atn::EfpFile mUnk00;  // +0x00
-        int mUnk0C;           // +0x0C
+        unsigned int mUnk0C;  // +0x0C
     };
 
     // sizeof 0x08.
@@ -91,6 +104,9 @@ public:
     static MotionObject* SetTask(atn::Task* parent, int id, int no);  // 0x80412AFC
 
 private:
+    void fn_804137F4();  // 0x804137F4
+    void fn_804139D8();  // 0x804139D8
+
     int mUnkF4;                                 // +0xF4
     int mUnkF8;                                 // +0xF8
     atn::Model mModels[8];                      // +0xFC
