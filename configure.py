@@ -829,7 +829,7 @@ config.libs.append({
         Object(Matching, "gmk/Courtyard.cpp"),
         Object(Matching, "gmk/SkeltonsMirror.cpp"),
         Object(NonMatching, "gmk/RainDrops.cpp"),
-        Object(NonMatching, "gmk/DoorSeal.cpp"),
+        Object(Matching, "gmk/DoorSeal.cpp"),
         Object(NonMatching, "gmk/RotaryRoom.cpp"),
         Object(NonMatching, "gmk/SparkCube.cpp"),
         Object(NonMatching, "gmk/InteractionSpot.cpp"),

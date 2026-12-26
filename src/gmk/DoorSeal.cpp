@@ -1,7 +1,22 @@
 #include "gmk/DoorSeal.h"
 #include "Config.h"
+#include "MemoryTag.h"
+#include "atn/Csv.h"
+#include "atn/EffectManager.h"
+#include "db/MapTable.h"
+
+#include <string.h>
 
 namespace gmk {
+
+DoorSeal* DoorSeal::SetTask(atn::Task* parent, int id, int no) {
+    if (parent != 0) {
+        return new (MEMORY_TAG_12, "", "", 0) DoorSeal(parent, id, no);
+    }
+    return 0;
+}
+
+DoorSeal::~DoorSeal() {}
 
 bool DoorSeal::Query() {
     if (CheckCommonState() == 0) {
@@ -19,11 +34,53 @@ bool DoorSeal::Query() {
     return false;
 }
 
-atn::Model* DoorSeal::GetCurrentModel() {
-    if (mState == 1) {
-        return &mModel;
+void DoorSeal::Slot8() {
+    Slot9();
+    if (GetCurrentModel() != 0) {
+        Update(*GetCurrentModel(), 1);
     }
-    return &mModel4C4;
+    mColli.SetMatrix(mModel.mUnk008.mMtx);
+
+    ScriptParam param(1);
+    if (mUnk58 == 1) {
+        param.mState = 4;
+    }
+    ScriptTrigger(&param);
+}
+
+void DoorSeal::LoopExecute() {
+    if (mState == 0) {
+        Slot8();
+    }
+    if (mState == 2) {
+        ScriptParam param(3);
+        ScriptTrigger(&param);
+    }
+    if (GetCurrentModel() != 0) {
+        Update(*GetCurrentModel(), 1);
+    }
+    mColli.SetMatrix(mModel.mUnk008.mMtx);
+
+    switch (mState) {
+    case 3:
+        if (GetCurrentModel() != 0) {
+            fn_803ED5D0(GetCurrentModel());
+        }
+        if (mModel4C4.GetMotionFrame(0) >= mModel4C4.GetMotionEndFrame(0)) {
+            ScriptParam param(4);
+            ScriptTrigger(&param);
+        }
+        break;
+    case 5:
+        if (GetCurrentModel() != 0) {
+            fn_803ED5D0(GetCurrentModel());
+        }
+        if (mModel4C4.GetMotionFrame(0) <= 0.0f) {
+            ScriptParam param(1);
+            ScriptTrigger(&param);
+        }
+        break;
+    }
 }
 
 void DoorSeal::Draw() {
@@ -35,28 +92,111 @@ void DoorSeal::Draw() {
 }
 
 bool DoorSeal::Slot5() {
-    if (mModel.IsLoading() == 0) {
-        if (mModel4C4.IsLoading() == 0) {
-            if (mColli.IsLoading() == 0) {
-                return mEfp.IsLoading() != 0;
-            }
-            return true;
-        }
+    if (mModel.IsLoading() || mModel4C4.IsLoading()) {
+        return true;
     }
-    return true;
+    if (mColli.IsLoading()) {
+        return true;
+    }
+    return mEfp.IsLoading() != 0;
+}
+
+void DoorSeal::Slot6() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    do {
+        char* token = csv.GetNextCell();
+        if (token[0] == ';') {
+            continue;
+        }
+        if (strcmp(token, "MODEL_BEFORE") == 0) {
+            mModel.LoadRequest(csv.GetNextCell(), 0);
+            fn_803EC7A0(&mModel, &csv);
+        } else if (strcmp(token, "MODEL_AFTER") == 0) {
+            mModel4C4.LoadRequest(csv.GetNextCell(), 0);
+            fn_803EC7A0(&mModel4C4, &csv);
+        } else if (strcmp(token, "MOTION") == 0) {
+            char name[256];
+            strcpy(name, csv.GetNextCell());
+            int motionNo = db::GetMotionIdFromMotionName(csv.GetNextCell());
+            mModel4C4.LoadMotion(motionNo, name);
+        } else if (strcmp(token, "COLLI_OBJECT") == 0) {
+            mColli.LoadRequest(csv.GetNextCell());
+        } else if (strcmp(token, "EFP") == 0) {
+            mEfp.LoadRequest(csv.GetNextCell());
+        }
+    } while (csv.NextLine());
+}
+
+int DoorSeal::ScriptTrigger(ScriptParam* param) {
+    if (param == 0) {
+        return 0;
+    }
+    mState = param->mState;
+    switch (mState) {
+    case 1:
+        mModel4C4.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        Update(mModel, 1);
+        Update(mModel4C4, 1);
+        mColli.SetFlags(1);
+        atn::EffectManager::instance_->GroupClear(this, 0, 1);
+        atn::eff::nbEffGroup(this, 0);
+        atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
+        break;
+    case 2:
+    case 3:
+        mModel4C4.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModel4C4.SetMotionSpeed(0, 1.0f);
+        mColli.SetFlags(1);
+        atn::EffectManager::instance_->GroupClear(this, 0, 1);
+        break;
+    case 4:
+        mModel4C4.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModel4C4.SetMotionFrame(0, mModel4C4.GetMotionEndFrame(0));
+        mColli.ClearFlags(1);
+        atn::EffectManager::instance_->GroupClear(this, 0, 1);
+        if (GetCurrentModel() != 0) {
+            Update(*GetCurrentModel(), 1);
+        }
+        if (GetCurrentModel() != 0) {
+            fn_803ED5D0(GetCurrentModel());
+        }
+        break;
+    case 5:
+        mModel4C4.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModel4C4.SetMotionFrame(0, mModel4C4.GetMotionEndFrame(0));
+        mModel4C4.SetMotionSpeed(0, -1.0f);
+        mColli.SetFlags(1);
+        atn::EffectManager::instance_->GroupClear(this, 0, 1);
+        break;
+    }
+    return mState;
 }
 
 void DoorSeal::Slot26(int state) {
-    if ((unsigned int)(state - 2) <= 2) {
-        state = 4;
-    } else if (state == 1 || state == 5) {
+    switch (state) {
+    case 1:
+    case 5:
         state = 1;
+        break;
+    case 2:
+    case 3:
+    case 4:
+        state = 4;
+        break;
     }
+
     ScriptParam param(state);
     ScriptTrigger(&param);
     if (mStateCommand != 0) {
         mStateCommand->mUnk58 = 1;
     }
+}
+
+atn::Model* DoorSeal::GetCurrentModel() {
+    if (mState == 1) {
+        return &mModel;
+    }
+    return &mModel4C4;
 }
 
 } // namespace gmk

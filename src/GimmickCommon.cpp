@@ -28,6 +28,7 @@
 #include "gmk/ChickenManager.h"
 #include "gmk/Coffin.h"
 #include "gmk/Courtyard.h"
+#include "gmk/DoorSeal.h"
 #include "gmk/DropItem.h"
 #include "gmk/FallingTower.h"
 #include "gmk/Fireworks.h"
@@ -78,7 +79,6 @@ extern const atn::Matrix3x4 lbl_807C7060;  // identity
 
 // SetTask functions of gimmicks without a header, the classes are unknown.
 extern "C" {
-GimmickCommon* fn_8042335C(atn::Task* parent, int id, int no);
 GimmickCommon* fn_8042CE30(atn::Task* parent, int id, int no);
 GimmickCommon* fn_80428B0C(atn::Task* parent, const gs::GimmickPoint* point);
 GimmickCommon* fn_8042F0B4(atn::Task* parent, const gs::GimmickPoint* point);
@@ -218,7 +218,7 @@ GimmickCommon* GimmickCommon::SetTask(atn::Task* parent, int id, int no) {
         gimmick = gmk::RoomLight::SetTask(parent, id, no);
         break;
     case 45:
-        gimmick = fn_8042335C(parent, id, no);
+        gimmick = gmk::DoorSeal::SetTask(parent, id, no);
         break;
     case 46:
         gimmick = gmk::RotaryRoom::SetTask(parent, id, no);

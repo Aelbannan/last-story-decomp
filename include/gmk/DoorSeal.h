@@ -1,3 +1,4 @@
+#pragma once
 #ifndef GMK_DOORSEAL_H
 #define GMK_DOORSEAL_H
 
@@ -9,12 +10,22 @@ namespace gmk {
 
 class DoorSeal : public GimmickCommon {
 public:
+    DoorSeal(atn::Task* parent, int id, int no)
+        : GimmickCommon(parent, id, no), mModel(8, 0x20), mModel4C4(8, 0x20) {
+        mState = 0;
+    }
     virtual ~DoorSeal();
     virtual bool Query();
+    virtual void LoopExecute();
     virtual void Draw();
     virtual bool Slot5();
+    virtual void Slot6();
+    virtual void Slot8();
     virtual atn::Model* GetCurrentModel();
+    virtual int ScriptTrigger(ScriptParam* param);
     virtual void Slot26(int state);
+
+    static DoorSeal* SetTask(atn::Task* parent, int id, int no);
 
 private:
     atn::Model mModel;           // +0xF4, shown while the state is 1
