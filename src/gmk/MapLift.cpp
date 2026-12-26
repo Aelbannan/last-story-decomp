@@ -267,6 +267,7 @@ void MapLift::Slot7() {
             continue;
         }
         if (strcmp(token, "MOTION") == 0) {
+            // Empty in the game too: the name is compared and the result dropped.
         }
     } while (csv.NextLine());
 }

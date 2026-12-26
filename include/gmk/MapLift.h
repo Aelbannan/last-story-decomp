@@ -1,3 +1,4 @@
+#pragma once
 #ifndef GMK_MAPLIFT_H
 #define GMK_MAPLIFT_H
 

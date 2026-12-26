@@ -39,6 +39,8 @@ public:
     static FlamingArrow* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80416F74
 
 private:
+    Arrow* fn_8041762C();
+
     const gs::GimmickPoint* mPoint;  // +0xF4
     int mUnkF8;                      // +0xF8
     atn::Model mModel;               // +0xFC

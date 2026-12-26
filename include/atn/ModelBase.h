@@ -319,6 +319,8 @@ public:
     }
     int GetUnk20F_20() const { return mUnk20F_20; }  // inlined in 0x80145334
     const Matrix3x4& fn_80266154() const { return mUnk008.mMtx; }  // weak at 0x80266154, name unknown
+    const Color& fn_80417F14() const { return mUnk008.mColor; }  // weak at 0x80417F14, name unknown
+    void fn_80417F1C(const Color& color) { mUnk008.mColor = color; }  // weak at 0x80417F1C, name unknown
     // Sets the matrix and the scale that belongs to it. Weak at 0x80316E38, inlined in about 60 functions.
     void fn_80316E38(const Matrix3x4& matrix) {
         mUnk008.mMtx = matrix;
