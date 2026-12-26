@@ -6,6 +6,7 @@
 #include "atn/Loader.h"
 #include "atn/NodeChunk.h"
 #include "atn/NodeMatrixParam.h"
+#include "atn/OccluderChunk.h"
 
 #include <revolution/MTX.h>
 #include <string.h>
@@ -68,12 +69,184 @@ void LoadModel::VFunc01() {
             fn_80474F0C(chunk);
             for (int i = 0; i < mUnk5C->mMeshNum; i++) {
                 const MeshChunk* mesh = mUnk5C->mMeshes[i];
-                if (mesh->mUnk24 != -1 || mesh->mUnk28 != -1) {
+                if (mesh->mUnk24[0] != -1 || mesh->mUnk24[1] != -1) {
                     mUnk78 = 1;
                     break;
                 }
             }
         }
+    }
+}
+
+// Component type and size in bytes for VertexFormat::mType.
+static const GXCompType sUnk80755DB4[11] = {
+    GX_S8, GX_S16, GX_U8, GX_U16, GX_F32, GX_RGB8, GX_RGBA8, GX_RGB565, GX_RGBA4, GX_RGBA6, GX_RGBX8,
+};
+static const int sUnk80755DE0[11] = {
+    1, 2, 1, 2, 4, 3, 4, 2, 2, 3, 4,
+};
+
+void LoadModel::fn_80474F0C(ModelChunk* chunk) {
+    mDescriptorNos.Create(chunk->mMeshNum, MEMORY_TAG_6, 0);
+
+    for (int i = 0; i < chunk->mMeshNum; i++) {
+        GXVtxAttrFmtList formats[GX_VA_MAX_ATTR + 1];
+        for (int j = 0; j < GX_VA_MAX_ATTR + 1; j++) {
+            GXVtxAttrFmtList fmt = { GX_VA_NULL, (GXCompCnt)0, (GXCompType)0, 0 };
+            formats[j] = fmt;
+        }
+
+        GXVtxDescList types[GX_VA_MAX_ATTR + 1];
+        for (int j = 0; j < GX_VA_MAX_ATTR + 1; j++) {
+            types[j].attr = GX_VA_NULL;
+            types[j].type = GX_NONE;
+        }
+
+        MeshChunk* mesh = chunk->mMeshes[i];
+        if (mesh->mType >= 2) {
+            int idx = 0;
+            if (mesh->mUnk1C != -1) {
+                mesh->mArrays[idx].mData = chunk->mVertices[mesh->mUnk1C]->mPositions;
+                idx++;
+            }
+            if (mesh->mUnk20 != -1) {
+                mesh->mArrays[idx].mData = chunk->mVertices[mesh->mUnk20]->mPositions;
+                idx++;
+            }
+            for (int j = 0; j < 2; j++) {
+                if (mesh->mUnk24[j] != -1) {
+                    mesh->mArrays[idx].mData = chunk->mVertices[mesh->mUnk24[j]]->mPositions;
+                    idx++;
+                }
+            }
+            for (int j = 0; j < 8; j++) {
+                if (mesh->mUnk2C[j] != -1) {
+                    mesh->mArrays[idx].mData = chunk->mVertices[mesh->mUnk2C[j]]->mPositions;
+                    idx++;
+                }
+            }
+        } else {
+            if (i == 0) {
+                mVertexArrays.Create(chunk->mMeshNum, MEMORY_TAG_6);
+            }
+            VertexArray* arrays = mVertexArrays[i].mArrays;
+            for (int j = 0; j < GX_VA_MAX_ATTR + 1; j++) {
+                VertexArray empty = { GX_VA_NULL, 0, 0 };
+                arrays[j] = empty;
+            }
+            int idx = 0;
+            if (mesh->mUnk1C != -1) {
+                VertexChunk* vtx = chunk->mVertices[mesh->mUnk1C];
+                const VertexFormat* fmt = vtx->mLayout->mPosition;
+                GXCompType compType = sUnk80755DB4[fmt->mType];
+                int stride = sUnk80755DE0[fmt->mType] * 3;
+                formats[idx] = (GXVtxAttrFmtList){ GX_VA_POS, GX_POS_XYZ, compType, fmt->mFraction };
+                arrays[idx] = (VertexArray){ GX_VA_POS, vtx->mPositions, stride };
+                idx++;
+            }
+            if (mesh->mUnk20 != -1) {
+                VertexChunk* vtx = chunk->mVertices[mesh->mUnk20];
+                const VertexFormat* fmt = vtx->mLayout->mPosition;
+                GXCompType compType = sUnk80755DB4[fmt->mType];
+                int stride = sUnk80755DE0[fmt->mType] * 3;
+                formats[idx] = (GXVtxAttrFmtList){ GX_VA_NRM, GX_NRM_XYZ, compType, fmt->mFraction };
+                arrays[idx] = (VertexArray){ GX_VA_NRM, vtx->mPositions, stride };
+                idx++;
+            }
+            for (int j = 0; j < 2; j++) {
+                if (mesh->mUnk24[j] != -1) {
+                    VertexChunk* vtx = chunk->mVertices[mesh->mUnk24[j]];
+                    const VertexFormat* fmt = vtx->mLayout->mPosition;
+                    int type = fmt->mType;
+                    formats[idx] = (GXVtxAttrFmtList){ (GXAttr)(GX_VA_CLR0 + j), GX_CLR_RGBA,
+                                                       sUnk80755DB4[type], fmt->mFraction };
+                    arrays[idx] = (VertexArray){ (GXAttr)(GX_VA_CLR0 + j), vtx->mPositions, sUnk80755DE0[type] };
+                    idx++;
+                }
+            }
+            for (int j = 0; j < 8; j++) {
+                if (mesh->mUnk2C[j] != -1) {
+                    VertexChunk* vtx = chunk->mVertices[mesh->mUnk2C[j]];
+                    const VertexFormat* fmt = vtx->mLayout->mPosition;
+                    int type = fmt->mType;
+                    formats[idx] = (GXVtxAttrFmtList){ (GXAttr)(GX_VA_TEX0 + j), GX_TEX_ST,
+                                                       sUnk80755DB4[type], fmt->mFraction };
+                    arrays[idx] = (VertexArray){ (GXAttr)(GX_VA_TEX0 + j), vtx->mPositions, sUnk80755DE0[type] * 2 };
+                    idx++;
+                }
+            }
+            VertexArray endArr = { GX_VA_NULL, 0, 0 };
+            arrays[idx] = endArr;
+        }
+
+        MeshChunk::Unk18* desc = mesh->mUnk18;
+        for (int j = 0; j < desc->mCount; j++) {
+            GXAttrType attrType = desc->mElems[j].mUnk0C == 2 ? GX_INDEX8 : GX_INDEX16;
+            switch (desc->mElems[j].mUnk04) {
+            case 4:
+                types[j].attr = GX_VA_PNMTXIDX;
+                types[j].type = GX_DIRECT;
+                break;
+            case 5:
+                types[j].attr = (GXAttr)(GX_VA_TEX0MTXIDX + desc->mElems[j].mUnk08);
+                types[j].type = GX_DIRECT;
+                break;
+            case 0:
+                types[j].attr = GX_VA_POS;
+                types[j].type = attrType;
+                break;
+            case 1:
+                types[j].attr = GX_VA_NRM;
+                types[j].type = attrType;
+                break;
+            case 2:
+                types[j].attr = (GXAttr)(GX_VA_TEX0 + desc->mElems[j].mUnk08);
+                types[j].type = attrType;
+                break;
+            case 3:
+                types[j].attr = (GXAttr)(GX_VA_CLR0 + desc->mElems[j].mUnk08);
+                types[j].type = attrType;
+                break;
+            }
+        }
+
+        int fmtIdx = 0;
+        if (mesh->mUnk1C != -1) {
+            VertexChunk* vtx = chunk->mVertices[mesh->mUnk1C];
+            const VertexFormat* fmt = vtx->mLayout->mPosition;
+            formats[fmtIdx] = (GXVtxAttrFmtList){ GX_VA_POS, GX_POS_XYZ, sUnk80755DB4[fmt->mType], fmt->mFraction };
+            fmtIdx++;
+        }
+        if (mesh->mUnk20 != -1) {
+            VertexChunk* vtx = chunk->mVertices[mesh->mUnk20];
+            const VertexFormat* fmt = vtx->mLayout->mPosition;
+            formats[fmtIdx] = (GXVtxAttrFmtList){ GX_VA_NRM, GX_NRM_XYZ, sUnk80755DB4[fmt->mType], fmt->mFraction };
+            fmtIdx++;
+        }
+        for (int j = 0; j < 2; j++) {
+            if (mesh->mUnk24[j] != -1) {
+                VertexChunk* vtx = chunk->mVertices[mesh->mUnk24[j]];
+                const VertexFormat* fmt = vtx->mLayout->mPosition;
+                formats[fmtIdx] = (GXVtxAttrFmtList){ (GXAttr)(GX_VA_CLR0 + j), GX_CLR_RGBA,
+                                                      sUnk80755DB4[fmt->mType], fmt->mFraction };
+                fmtIdx++;
+            }
+        }
+        for (int j = 0; j < 8; j++) {
+            if (mesh->mUnk2C[j] != -1) {
+                VertexChunk* vtx = chunk->mVertices[mesh->mUnk2C[j]];
+                const VertexFormat* fmt = vtx->mLayout->mPosition;
+                formats[fmtIdx] = (GXVtxAttrFmtList){ (GXAttr)(GX_VA_TEX0 + j), GX_TEX_ST,
+                                                      sUnk80755DB4[fmt->mType], fmt->mFraction };
+                fmtIdx++;
+            }
+        }
+        GXVtxAttrFmtList endFmt = { GX_VA_NULL, (GXCompCnt)0, (GXCompType)0, 0 };
+        formats[fmtIdx] = endFmt;
+
+        types[desc->mCount].attr = GX_VA_NULL;
+        types[desc->mCount].type = GX_NONE;
+        mDescriptorNos[i] = GraphicsDevice::GetInstance()->fn_80076C44(VertexDescriptor(types, formats));
     }
 }
 

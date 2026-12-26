@@ -66,18 +66,32 @@ struct SubMeshChunk {
 
 // One mesh of a model file. The names are descriptive; only the members used so far are listed.
 struct MeshChunk {
+    struct Unk18Elem {
+        unsigned char mUnk00[4];   // +0x00
+        int mUnk04;                // +0x04
+        int mUnk08;                // +0x08
+        int mUnk0C;                // +0x0C
+        unsigned char mUnk10[0xC]; // +0x10
+    };
+
+    struct Unk18 {
+        unsigned char mUnk00[0x18]; // +0x00
+        int mCount;                 // +0x18
+        Unk18Elem* mElems;          // +0x1C
+    };
+
     unsigned char mUnk00[4];        // +0x00
     unsigned int mType;             // +0x04: from 2 on it has its own vertex arrays (0x8009D58C)
     unsigned char mUnk08[0xC];      // +0x08
     int mMatrixNo;                  // +0x14: -1 if the parts have their own matrices (0x8009B9E8)
-    unsigned char mUnk18[8];        // +0x18
+    Unk18* mUnk18;                  // +0x18
+    int mUnk1C;                     // +0x1C: -1 for none (0x80474F0C)
     int mUnk20;                     // +0x20: -1 selects the simple kind of shadow (0x8009DE60)
-    int mUnk24;                     // +0x24: -1 for none, like the next one (0x804749C8)
-    int mUnk28;                     // +0x28
-    unsigned char mUnk2C[0x20];     // +0x2C
+    int mUnk24[2];                  // +0x24: -1 for none (0x804749C8, 0x80474F0C)
+    int mUnk2C[8];                  // +0x2C: -1 for none (0x80474F0C)
     int mSubMeshNum;                // +0x4C
     SubMeshChunk** mSubMeshes;      // +0x50
-    const VertexArray* mArrays;     // +0x54
+    VertexArray* mArrays;           // +0x54
 };
 
 // Content of a model file, returned by LH_Model. Only the members used so far are listed.

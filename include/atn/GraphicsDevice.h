@@ -47,6 +47,7 @@ struct ChangedStates {
 // Formats of the vertex attributes, sizeof 0x288 (0x80076C44). The name is in LastWorld_tools.rso.
 class VertexDescriptor {
 public:
+    VertexDescriptor(const GXVtxDescList* types, const GXVtxAttrFmtList* formats);  // 0x80070E14
     // Inlined in 0x80076C44.
     VertexDescriptor(const VertexDescriptor& other) {
         for (int i = 0; i < GX_VA_MAX_ATTR + 1; i++) {
@@ -102,7 +103,7 @@ public:
     void fn_80076A28(const RenderState& state);                 // 0x80076A28: sets all states at once
 
     void fn_80076BE4(const VertexDescriptor* descriptor);       // 0x80076BE4
-    int fn_80076C44(const VertexDescriptor* descriptor);        // 0x80076C44: adds a copy, returns its number
+    int fn_80076C44(const VertexDescriptor& descriptor);        // 0x80076C44: adds a copy, returns its number
     void fn_80076F88(int index);                                // 0x80076F88: gives it back
     float GetAspect() const;  // 0x80076FF8: corrected for 4:3 and 16:9; the name is in LastWorld_tools.rso
 

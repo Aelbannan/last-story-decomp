@@ -1661,18 +1661,18 @@ void GraphicsDevice::fn_80076BE4(const VertexDescriptor* descriptor) {
     }
 }
 
-int GraphicsDevice::fn_80076C44(const VertexDescriptor* descriptor) {
+int GraphicsDevice::fn_80076C44(const VertexDescriptor& descriptor) {
     int index = 0x100;
     for (int i = 0; i < 0x100; i++) {
         if (index == 0x100 && mDescriptors[i].mDescriptor == 0) {
             index = i;
         }
-        if (mDescriptors[i].mDescriptor != 0 && descriptor->fn_80071088(mDescriptors[i].mDescriptor) != 0) {
+        if (mDescriptors[i].mDescriptor != 0 && descriptor.fn_80071088(mDescriptors[i].mDescriptor) != 0) {
             mDescriptors[i].mCount++;
             return i;
         }
     }
-    mDescriptors[index].mDescriptor = new (MEMORY_TAG_6, "", "", 0) VertexDescriptor(*descriptor);
+    mDescriptors[index].mDescriptor = new (MEMORY_TAG_6, "", "", 0) VertexDescriptor(descriptor);
     mDescriptors[index].mCount = 1;
     return index;
 }
