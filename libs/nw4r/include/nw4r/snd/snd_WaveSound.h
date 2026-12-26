@@ -8,17 +8,6 @@
 
 #include <nw4r/ut.h>
 
-extern "C" const char lbl_80796EDC[];
-extern "C" const char lbl_80796EA0[];
-extern "C" const char lbl_80796FA8[];
-extern "C" const char lbl_80796F84[];
-extern "C" const char lbl_80796F18[];
-extern "C" const char lbl_80796EF4[];
-extern "C" const char lbl_80796F78[];
-extern "C" const char lbl_80796F54[];
-extern "C" const char lbl_80796F48[];
-extern "C" const char lbl_80796F24[];
-
 namespace nw4r {
 namespace snd {
 
@@ -74,16 +63,6 @@ public:
     static DebugSoundType GetSoundType() {
         return DEBUG_SOUND_TYPE_WAVESOUND;
     }
-    static const char* WarnFile() { return lbl_80796EDC; }
-    static const char* WarnMsg() { return lbl_80796EA0; }
-    static const char* AssertEmptyFile() { return lbl_80796FA8; }
-    static const char* AssertEmptyMsg() { return lbl_80796F84; }
-    static const char* AssertElemFile() { return lbl_80796F18; }
-    static const char* AssertElemMsg() { return lbl_80796EF4; }
-    static const char* AssertPtrFile() { return lbl_80796F78; }
-    static const char* AssertPtrMsg() { return lbl_80796F54; }
-    static const char* AssertNodeFile() { return lbl_80796F48; }
-    static const char* AssertNodeMsg() { return lbl_80796F24; }
 
 private:
     WsdPlayer mWsdPlayer;                      // at 0x110

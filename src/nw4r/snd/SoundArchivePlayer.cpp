@@ -1,126 +1,72 @@
-// nw4r::snd::SoundArchivePlayer (retail snd_SoundArchivePlayer.cpp).
-// Only the functions below are implemented in this TU slice; the rest
-// of the retail TU (Setup/Shutdown, sound preparation, player heap
-// creation) is left for a later pass.
-#include "nw4r/snd/snd_SoundArchivePlayer.h"
+// nw4r::snd::SoundArchivePlayer (retail snd_SoundArchivePlayer.cpp), built by the game with its own flags as
+// DvdSoundArchive.cpp.
+//
+// The string pool also holds the messages of functions that the linker removed (an assert of mSoundArchive after
+// GetSoundPlayer, SetFileAddress, SetFileWaveDataAddress, LoadGroup). They are not written here, so the offsets of the
+// strings after them differ.
+#include <nw4r/snd/snd_SoundArchivePlayer.h>
 
 #include <new>
 
+#include <nw4r/db/db_assert.h>
 #include <nw4r/snd/snd_Bank.h>
-#include <nw4r/snd/snd_BasicSound.h>
 #include <nw4r/snd/snd_DisposeCallbackManager.h>
 #include <nw4r/snd/snd_ExternalSoundPlayer.h>
-#include <nw4r/snd/snd_MmlParser.h>
 #include <nw4r/snd/snd_MmlSeqTrack.h>
 #include <nw4r/snd/snd_PlayerHeap.h>
 #include <nw4r/snd/snd_SeqFile.h>
-#include <nw4r/snd/snd_SeqPlayer.h>
-#include <nw4r/snd/snd_SoundArchiveLoader.h>
 #include <nw4r/snd/snd_SoundActor.h>
-#include <nw4r/snd/snd_SoundHandle.h>
-#include <nw4r/snd/snd_SoundPlayer.h>
 #include <nw4r/snd/snd_SoundSystem.h>
 #include <nw4r/snd/snd_SoundThread.h>
-#include <nw4r/snd/snd_StrmPlayer.h>
-#include <nw4r/snd/snd_WaveFile.h>
 #include <nw4r/snd/snd_WsdFile.h>
 #include <nw4r/snd/snd_debug.h>
 #include <nw4r/ut/ut_FileStream.h>
 #include <nw4r/ut/ut_algorithm.h>
-#include <revolution/OS.h>
-
-extern "C" const char lbl_80762810[];
-extern "C" const char lbl_807971F4[];
-extern "C" const char lbl_807971DC[];
-extern "C" const char lbl_807971B4[];
-extern "C" const char lbl_8079719C[];
-extern "C" const char lbl_80797174[];
-extern "C" const char lbl_8079715C[];
-extern "C" const char lbl_80797134[];
-extern "C" const char lbl_8079729C[];
-extern "C" const char lbl_80797274[];
-extern "C" const char lbl_8079725C[];
-extern "C" const char lbl_80797234[];
-extern "C" const char lbl_8079721C[];
-
-#define SAP_PANIC(line, off) \
-    nw4r::db::Panic(lbl_80762810, (line), lbl_80762810 + (off))
-#define SAP_PANIC1(line, off, a) \
-    nw4r::db::Panic(lbl_80762810, (line), lbl_80762810 + (off), (a))
-#define SAP_PANIC2(line, off, a, b) \
-    nw4r::db::Panic(lbl_80762810, (line), lbl_80762810 + (off), (a), (b))
-#define SAP_PANIC3(line, off, a, b, c) \
-    nw4r::db::Panic(lbl_80762810, (line), lbl_80762810 + (off), (a), (b), (c))
-#define SAP_WARN(line, off) \
-    nw4r::db::Warning(lbl_80762810, (line), lbl_80762810 + (off))
-#define SAP_WARN1(line, off, a) \
-    nw4r::db::Warning(lbl_80762810, (line), lbl_80762810 + (off), (a))
-#define SAP_WARN2(line, off, a, b) \
-    nw4r::db::Warning(lbl_80762810, (line), lbl_80762810 + (off), (a), (b))
 
 namespace nw4r {
 namespace snd {
+
+SoundArchivePlayer::SoundArchivePlayer()
+    : mSoundArchive(NULL),
+      mGroupTable(NULL),
+      mFileTable(NULL),
+      mFileManager(NULL),
+      mSeqCallback(*this),
+      mWsdCallback(*this),
+      mSeqUserprocCallback(NULL),
+      mSeqUserprocCallbackArg(NULL),
+      mSoundPlayerCount(0),
+      mSoundPlayers(NULL),
+      mMmlSeqTrackAllocator(&mMmlParser),
+      mSetupBufferAddress(NULL),
+      mSetupBufferSize(0) {
+    detail::DisposeCallbackManager::GetInstance().RegisterDisposeCallback(this);
+}
 
 SoundArchivePlayer::~SoundArchivePlayer() {
     detail::DisposeCallbackManager::GetInstance().UnregisterDisposeCallback(this);
 }
 
-u32 SoundArchivePlayer::GetRequiredStrmBufferSize(const SoundArchive* arc) {
-    if (arc == NULL) {
-#line 272
-        nw4r::db::Panic(lbl_80762810, __LINE__, lbl_80762810 + 0x59);
-    }
-
-    SoundArchive::SoundArchivePlayerInfo info;
-    u32 strmChannelCount = 0;
-    if (arc->ReadSoundArchivePlayerInfo(&info)) {
-        strmChannelCount = (u32)info.strmChannelCount;
-    }
-    return strmChannelCount * 0xA000;
-}
-
-const SoundArchive& SoundArchivePlayer::GetSoundArchive() const {
-    (void)(mSoundArchive ||
-           (SAP_PANIC(691, MSG_SETUP_NOT_COMPLETED), 0));
-    return *mSoundArchive;
-}
-
-void SoundArchivePlayer::Update() {
-    for (u32 playerId = 0; playerId < mSoundPlayerCount; playerId++) {
-        GetSoundPlayer(playerId).Update();
-    }
-
-    mSeqSoundInstanceManager.SortPriorityList();
-    mStrmSoundInstanceManager.SortPriorityList();
-    mWaveSoundInstanceManager.SortPriorityList();
-}
-
-
-bool SoundArchivePlayer::Setup(const SoundArchive* arc, ut::SndBuffer buffer,
-                               u32 size, ut::SndBuffer strmBuffer,
+bool SoundArchivePlayer::Setup(const SoundArchive* arc, void* buffer,
+                               u32 size, void* strmBuffer,
                                u32 strmBufferSize) {
-    if (!SoundSystem::IsInitializedSoundSystem()) {
-        SAP_PANIC(131, MSG_SOUND_SYSTEM_INIT);
-    }
+#line 131 "snd_SoundArchivePlayer.cpp"
+    NW4R_ASSERT(SoundSystem::IsInitializedSoundSystem());
     if (!SoundSystem::IsInitializedSoundSystem()) {
         return false;
     }
 
-    if (arc == NULL) {
-        SAP_PANIC(137, MSG_ARC);
-    }
-    if (buffer == NULL) {
-        SAP_PANIC(138, MSG_BUFFER);
-    }
+#line 137
+    NW4R_ASSERT_PTR(arc);
+#line 138
+    NW4R_ASSERT_PTR(buffer);
     if (strmBufferSize) {
-        if (strmBuffer == NULL) {
-            SAP_PANIC(140, MSG_STRM_BUFFER);
-        }
+#line 140
+        NW4R_ASSERT_PTR(strmBuffer);
     }
 
-    if (strmBufferSize < GetRequiredStrmBufferSize(arc)) {
-        SAP_PANIC(142, MSG_STRM_BUFFER_SIZE);
-    }
+#line 142
+    NW4R_ASSERT(strmBufferSize >= GetRequiredStrmBufferSize( arc ));
 
     if (!SetupMram(arc, buffer, size)) {
         return false;
@@ -152,30 +98,9 @@ void SoundArchivePlayer::Shutdown() {
     mStrmBufferPool.Shutdown();
 
     if (mSetupBufferAddress != NULL) {
-        {
-            ut::SndBuffer pBuf = mSetupBufferAddress;
-            u32 pSize = mSetupBufferSize;
-            if (pBuf == NULL) {
-                nw4r::db::Panic(lbl_8079729C, 86, lbl_80797274);
-            }
-            mSeqSoundInstanceManager.Destroy(pBuf, pSize);
-        }
-        {
-            ut::SndBuffer pBuf = mSetupBufferAddress;
-            u32 pSize = mSetupBufferSize;
-            if (pBuf == NULL) {
-                nw4r::db::Panic(lbl_8079725C, 86, lbl_80797234);
-            }
-            mStrmSoundInstanceManager.Destroy(pBuf, pSize);
-        }
-        {
-            ut::SndBuffer pBuf = mSetupBufferAddress;
-            u32 pSize = mSetupBufferSize;
-            if (pBuf == NULL) {
-                nw4r::db::Panic(lbl_8079721C, 86, lbl_807971F4);
-            }
-            mWaveSoundInstanceManager.Destroy(pBuf, pSize);
-        }
+        mSeqSoundInstanceManager.Destroy(mSetupBufferAddress, mSetupBufferSize);
+        mStrmSoundInstanceManager.Destroy(mSetupBufferAddress, mSetupBufferSize);
+        mWaveSoundInstanceManager.Destroy(mSetupBufferAddress, mSetupBufferSize);
         mMmlSeqTrackAllocator.Destroy(mSetupBufferAddress, mSetupBufferSize);
 
         mSetupBufferAddress = NULL;
@@ -184,9 +109,8 @@ void SoundArchivePlayer::Shutdown() {
 }
 
 u32 SoundArchivePlayer::GetRequiredMemSize(const SoundArchive* arc) {
-    if (arc == NULL) {
-        SAP_PANIC(210, MSG_ARC);
-    }
+#line 210
+    NW4R_ASSERT_PTR(arc);
 
     u32 size = 0;
 
@@ -225,113 +149,31 @@ u32 SoundArchivePlayer::GetRequiredMemSize(const SoundArchive* arc) {
     return size;
 }
 
-detail::PlayerHeap* SoundArchivePlayer::CreatePlayerHeap(
-    ut::SndBuffer* buffer, ut::SndBuffer endp, u32 heapSize) {
-    ut::SndBuffer ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, 32), 4);
-    if (ut::ComparePtr(ep, endp) > 0) {
-        return NULL;
+u32 SoundArchivePlayer::GetRequiredStrmBufferSize(const SoundArchive* arc) {
+#line 272
+    NW4R_ASSERT_PTR(arc);
+
+    SoundArchive::SoundArchivePlayerInfo info;
+    u32 strmChannelCount = 0;
+    if (arc->ReadSoundArchivePlayerInfo(&info)) {
+        strmChannelCount = (u32)info.strmChannelCount;
     }
-
-    ut::SndBuffer buf = *buffer;
-    *buffer = ep;
-
-    detail::PlayerHeap* playerHeap = new (buf) detail::PlayerHeap;
-    *buffer = ut::RoundUp(*buffer, 32);
-
-    ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, heapSize), 4);
-    if (ut::ComparePtr(ep, endp) > 0) {
-        return NULL;
-    }
-
-    buf = *buffer;
-    *buffer = ep;
-
-    bool result = playerHeap->Create(buf, heapSize);
-    if (!result) {
-        return NULL;
-    }
-
-    return playerHeap;
+    return strmChannelCount * 0xA000;
 }
 
-bool SoundArchivePlayer::SetupSoundPlayer(const SoundArchive* arc,
-                                          ut::SndBuffer* buffer,
-                                          ut::SndBuffer endp) {
-    u32 playerCount = arc->GetPlayerCount();
-    u32 requireSize = sizeof(SoundPlayer) * playerCount;
-
-    ut::SndBuffer ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, requireSize), 4);
-
-    if (ut::ComparePtr(ep, endp) > 0) {
-        return false;
-    }
-
-    ut::SndBuffer buf = *buffer;
-    *buffer = ep;
-
-    mSoundPlayers = static_cast<SoundPlayer*>(buf);
-    mSoundPlayerCount = playerCount;
-
-    u8* ptr = static_cast<u8*>(buf);
-
-    for (u32 playerId = 0; playerId < playerCount;
-         playerId++, ptr += sizeof(SoundPlayer)) {
-        SoundPlayer* player = new (ptr) SoundPlayer;
-
-        SoundArchive::PlayerInfo playerInfo;
-        if (!arc->ReadPlayerInfo(playerId, &playerInfo)) {
-            continue;
-        }
-
-        player->SetPlayableSoundCount(playerInfo.playableSoundCount);
-
-        if (!playerInfo.heapSize) {
-            continue;
-        }
-
-        for (int i = 0; i < playerInfo.playableSoundCount; i++) {
-            detail::PlayerHeap* playerHeap =
-                CreatePlayerHeap(buffer, endp, playerInfo.heapSize);
-
-            if (playerHeap == NULL) {
-                SAP_WARN1(442, MSG_CREATE_PLAYER_HEAP, playerId);
-            }
-            if (!playerHeap) {
-                return false;
-            }
-
-            player->detail_AppendPlayerHeap(playerHeap);
-        }
-
-        player->detail_SetPlayableSoundLimit(playerInfo.playableSoundCount);
-    }
-
-    return true;
-}
-
-SoundStartable::StartResult SoundArchivePlayer::detail_SetupSound(
-    SoundHandle* pHandle, u32 id, bool hold, const StartInfo* pStartInfo) {
-    return detail_SetupSoundImpl(pHandle, id, NULL, NULL, hold, pStartInfo);
-}
-
-
-bool SoundArchivePlayer::SetupMram(const SoundArchive* arc, ut::SndBuffer buffer,
+bool SoundArchivePlayer::SetupMram(const SoundArchive* arc, void* buffer,
                                    u32 size) {
-    if (arc == NULL) {
-        SAP_PANIC(304, MSG_ARC);
-    }
-    if (buffer == NULL) {
-        SAP_PANIC(305, MSG_BUFFER);
-    }
-    if ((static_cast<u32>(ut::GetIntPtr(buffer)) & 3) != 0) {
-        SAP_PANIC1(306, MSG_ALIGN_BUFFER, ut::GetIntPtr(buffer));
-    }
-    if (size < GetRequiredMemSize(arc)) {
-        SAP_PANIC(307, MSG_MEM_SIZE);
-    }
+#line 304
+    NW4R_ASSERT_PTR(arc);
+#line 305
+    NW4R_ASSERT_PTR(buffer);
+#line 306
+    NW4R_ASSERTMSG((ut::GetIntPtr(buffer) & 3) == 0, "NW4R:Alignment Error(0x%x)\nbuffer must be aligned to 4 bytes boundary.", ut::GetIntPtr(buffer));
+#line 307
+    NW4R_ASSERT(size >= GetRequiredMemSize( arc ));
 
     u8* endp = static_cast<u8*>(buffer) + size;
-    ut::SndBuffer buf = buffer;
+    void* buf = buffer;
 
     if (!SetupSoundPlayer(arc, &buf, endp)) {
         return false;
@@ -359,10 +201,8 @@ bool SoundArchivePlayer::SetupMram(const SoundArchive* arc, ut::SndBuffer buffer
         }
     }
 
-    if (static_cast<u8*>(buf) - static_cast<u8*>(buffer) !=
-        GetRequiredMemSize(arc)) {
-        SAP_PANIC(351, MSG_MEM_SIZE_CHECK);
-    }
+#line 351
+    NW4R_ASSERT(static_cast<char*>(buf) - static_cast<char*>(buffer) == GetRequiredMemSize( arc ));
 
     mSoundArchive = arc;
     mSetupBufferAddress = buffer;
@@ -371,12 +211,95 @@ bool SoundArchivePlayer::SetupMram(const SoundArchive* arc, ut::SndBuffer buffer
     return true;
 }
 
+detail::PlayerHeap* SoundArchivePlayer::CreatePlayerHeap(
+    void** buffer, void* endp, u32 heapSize) {
+    void* ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, 32), 4);
+    if (ut::ComparePtr(ep, endp) > 0) {
+        return NULL;
+    }
+
+    void* buf = *buffer;
+    *buffer = ep;
+
+    detail::PlayerHeap* playerHeap = new (buf) detail::PlayerHeap;
+    *buffer = ut::RoundUp(*buffer, 32);
+
+    ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, heapSize), 4);
+    if (ut::ComparePtr(ep, endp) > 0) {
+        return NULL;
+    }
+
+    buf = *buffer;
+    *buffer = ep;
+
+    bool result = playerHeap->Create(buf, heapSize);
+    if (!result) {
+        return NULL;
+    }
+
+    return playerHeap;
+}
+
+bool SoundArchivePlayer::SetupSoundPlayer(const SoundArchive* arc,
+                                          void** buffer,
+                                          void* endp) {
+    u32 playerCount = arc->GetPlayerCount();
+    u32 requireSize = sizeof(SoundPlayer) * playerCount;
+
+    void* ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, requireSize), 4);
+
+    if (ut::ComparePtr(ep, endp) > 0) {
+        return false;
+    }
+
+    void* buf = *buffer;
+    *buffer = ep;
+
+    mSoundPlayers = static_cast<SoundPlayer*>(buf);
+    mSoundPlayerCount = playerCount;
+
+    u8* ptr = static_cast<u8*>(buf);
+
+    for (u32 playerId = 0; playerId < playerCount;
+         playerId++, ptr += sizeof(SoundPlayer)) {
+        SoundPlayer* player = new (ptr) SoundPlayer;
+
+        SoundArchive::PlayerInfo playerInfo;
+        if (!arc->ReadPlayerInfo(playerId, &playerInfo)) {
+            continue;
+        }
+
+        player->SetPlayableSoundCount(playerInfo.playableSoundCount);
+
+        if (!playerInfo.heapSize) {
+            continue;
+        }
+
+        for (int i = 0; i < playerInfo.playableSoundCount; i++) {
+            detail::PlayerHeap* playerHeap =
+                CreatePlayerHeap(buffer, endp, playerInfo.heapSize);
+
+#line 442
+            NW4R_WARNINGMSG(playerHeap != NULL, "failed to create player heap. ( player id = %d )", playerId);
+            if (playerHeap == NULL) {
+                return false;
+            }
+
+            player->detail_AppendPlayerHeap(playerHeap);
+        }
+
+        player->detail_SetPlayableSoundLimit(playerInfo.playableSoundCount);
+    }
+
+    return true;
+}
+
 bool SoundArchivePlayer::CreateGroupAddressTable(const SoundArchive* arc,
-                                                 ut::SndBuffer* buffer,
-                                                 ut::SndBuffer endp) {
+                                                 void** buffer,
+                                                 void* endp) {
     u32 requireSize = sizeof(u32) + sizeof(Group) * arc->GetGroupCount();
 
-    ut::SndBuffer ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, requireSize), 4);
+    void* ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, requireSize), 4);
 
     if (ut::ComparePtr(ep, endp) > 0) {
         return false;
@@ -396,11 +319,11 @@ bool SoundArchivePlayer::CreateGroupAddressTable(const SoundArchive* arc,
 }
 
 bool SoundArchivePlayer::CreateFileAddressTable(const SoundArchive* arc,
-                                                ut::SndBuffer* buffer,
-                                                ut::SndBuffer endp) {
+                                                void** buffer,
+                                                void* endp) {
     u32 requireSize = sizeof(u32) + sizeof(File) * arc->detail_GetFileCount();
 
-    ut::SndBuffer ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, requireSize), 4);
+    void* ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, requireSize), 4);
 
     if (ut::ComparePtr(ep, endp) > 0) {
         return false;
@@ -420,24 +343,19 @@ bool SoundArchivePlayer::CreateFileAddressTable(const SoundArchive* arc,
 }
 
 bool SoundArchivePlayer::SetupSeqSound(const SoundArchive* arc, int numSounds,
-                                       ut::SndBuffer* buffer,
-                                       ut::SndBuffer endp) {
+                                       void** buffer,
+                                       void* endp) {
     u32 requireSize = sizeof(detail::SeqSound) * numSounds;
 
-    ut::SndBuffer ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, requireSize), 4);
+    void* ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, requireSize), 4);
 
     if (ut::ComparePtr(ep, endp) > 0) {
         return false;
     }
 
-    ut::SndBuffer pBuf = *buffer;
-    if (pBuf == NULL) {
-        nw4r::db::Panic(lbl_807971DC, 67, lbl_807971B4);
-    }
-    u32 createNum = mSeqSoundInstanceManager.Create(pBuf, requireSize);
-    if (createNum != static_cast<u32>(numSounds)) {
-        SAP_PANIC(536, MSG_CREATE_NUM_SOUNDS);
-    }
+    u32 createNum = mSeqSoundInstanceManager.Create(*buffer, requireSize);
+#line 536
+    NW4R_ASSERT(createNum == numSounds);
 
     *buffer = ep;
 
@@ -445,24 +363,19 @@ bool SoundArchivePlayer::SetupSeqSound(const SoundArchive* arc, int numSounds,
 }
 
 bool SoundArchivePlayer::SetupWaveSound(const SoundArchive* arc, int numSounds,
-                                        ut::SndBuffer* buffer,
-                                        ut::SndBuffer endp) {
+                                        void** buffer,
+                                        void* endp) {
     u32 requireSize = sizeof(detail::WaveSound) * numSounds;
 
-    ut::SndBuffer ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, requireSize), 4);
+    void* ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, requireSize), 4);
 
     if (ut::ComparePtr(ep, endp) > 0) {
         return false;
     }
 
-    ut::SndBuffer pBuf = *buffer;
-    if (pBuf == NULL) {
-        nw4r::db::Panic(lbl_8079719C, 67, lbl_80797174);
-    }
-    u32 createNum = mWaveSoundInstanceManager.Create(pBuf, requireSize);
-    if (createNum != static_cast<u32>(numSounds)) {
-        SAP_PANIC(568, MSG_CREATE_NUM_SOUNDS);
-    }
+    u32 createNum = mWaveSoundInstanceManager.Create(*buffer, requireSize);
+#line 568
+    NW4R_ASSERT(createNum == numSounds);
 
     *buffer = ep;
 
@@ -470,24 +383,19 @@ bool SoundArchivePlayer::SetupWaveSound(const SoundArchive* arc, int numSounds,
 }
 
 bool SoundArchivePlayer::SetupStrmSound(const SoundArchive* arc, int numSounds,
-                                        ut::SndBuffer* buffer,
-                                        ut::SndBuffer endp) {
+                                        void** buffer,
+                                        void* endp) {
     u32 requireSize = sizeof(detail::StrmSound) * numSounds;
 
-    ut::SndBuffer ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, requireSize), 4);
+    void* ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, requireSize), 4);
 
     if (ut::ComparePtr(ep, endp) > 0) {
         return false;
     }
 
-    ut::SndBuffer pBuf = *buffer;
-    if (pBuf == NULL) {
-        nw4r::db::Panic(lbl_8079715C, 67, lbl_80797134);
-    }
-    u32 createNum = mStrmSoundInstanceManager.Create(pBuf, requireSize);
-    if (createNum != static_cast<u32>(numSounds)) {
-        SAP_PANIC(600, MSG_CREATE_NUM_SOUNDS);
-    }
+    u32 createNum = mStrmSoundInstanceManager.Create(*buffer, requireSize);
+#line 600
+    NW4R_ASSERT(createNum == numSounds);
 
     *buffer = ep;
 
@@ -495,20 +403,19 @@ bool SoundArchivePlayer::SetupStrmSound(const SoundArchive* arc, int numSounds,
 }
 
 bool SoundArchivePlayer::SetupSeqTrack(const SoundArchive* arc, int numTracks,
-                                       ut::SndBuffer* buffer,
-                                       ut::SndBuffer endp) {
+                                       void** buffer,
+                                       void* endp) {
     u32 requireSize = sizeof(detail::MmlSeqTrack) * numTracks;
 
-    ut::SndBuffer ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, requireSize), 4);
+    void* ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, requireSize), 4);
 
     if (ut::ComparePtr(ep, endp) > 0) {
         return false;
     }
 
     u32 createNum = mMmlSeqTrackAllocator.Create(*buffer, requireSize);
-    if (createNum != static_cast<u32>(numTracks)) {
-        SAP_PANIC(632, MSG_CREATE_NUM_TRACKS);
-    }
+#line 632
+    NW4R_ASSERT(createNum == numTracks);
 
     *buffer = ep;
 
@@ -516,7 +423,7 @@ bool SoundArchivePlayer::SetupSeqTrack(const SoundArchive* arc, int numTracks,
 }
 
 bool SoundArchivePlayer::SetupStrmBuffer(const SoundArchive* arc,
-                                         ut::SndBuffer buffer, u32 size) {
+                                         void* buffer, u32 size) {
     if (size < GetRequiredStrmBufferSize(arc)) {
         return false;
     }
@@ -533,97 +440,38 @@ bool SoundArchivePlayer::SetupStrmBuffer(const SoundArchive* arc,
     return true;
 }
 
-ut::SndConstBuffer SoundArchivePlayer::GetGroupAddress(u32 groupId) const {
-    if (!mGroupTable) {
-        (void)(mGroupTable || (SAP_WARN(840, MSG_GROUP_TABLE_NOT_ALLOCATED), 0));
-        return NULL;
+void SoundArchivePlayer::Update() {
+    for (u32 playerId = 0; playerId < mSoundPlayerCount; playerId++) {
+        GetSoundPlayer(playerId).Update();
     }
 
-    if (groupId >= mGroupTable->count) {
-        return NULL;
-    }
-
-    return mGroupTable->items[groupId].address;
+    mSeqSoundInstanceManager.SortPriorityList();
+    mStrmSoundInstanceManager.SortPriorityList();
+    mWaveSoundInstanceManager.SortPriorityList();
 }
 
-ut::SndConstBuffer SoundArchivePlayer::GetGroupWaveDataAddress(
-    u32 groupId) const {
-    if (!mGroupTable) {
-        (void)(mGroupTable || (SAP_WARN(891, MSG_GROUP_TABLE_NOT_ALLOCATED_WAVE), 0));
-        return NULL;
-    }
-
-    if (groupId >= mGroupTable->count) {
-        return NULL;
-    }
-
-    return mGroupTable->items[groupId].waveDataAddress;
+const SoundArchive& SoundArchivePlayer::GetSoundArchive() const {
+#line 691
+    NW4R_ASSERTMSG(mSoundArchive != NULL, "Setup is not completed.");
+    return *mSoundArchive;
 }
 
-void SoundArchivePlayer::SetGroupAddress(u32 id, ut::SndConstBuffer pAddr) {
-    if (mGroupTable == NULL) {
-        (void)(mGroupTable || (SAP_WARN(866, MSG_SET_GROUP_NOT_ALLOCATED), 0));
-        return;
-    }
-
-    if (id >= mGroupTable->count) {
-        SAP_PANIC3(870, MSG_GROUP_ID_RANGE, id, 0, mGroupTable->count);
-    }
-
-    mGroupTable->items[id].address = pAddr;
+SoundPlayer& SoundArchivePlayer::GetSoundPlayer(u32 playerId) {
+#line 697
+    NW4R_ASSERTMSG(playerId < mSoundPlayerCount, "playerId is out of bounds(%d)\n%d <= playerId < %d not satisfied.", playerId, 0, mSoundPlayerCount);
+    return mSoundPlayers[playerId];
 }
 
-void SoundArchivePlayer::SetGroupWaveDataAddress(u32 id,
-                                                 ut::SndConstBuffer pAddr) {
-    if (mGroupTable == NULL) {
-        (void)(mGroupTable ||
-               (SAP_WARN(917, MSG_SET_GROUP_WAVE_NOT_ALLOCATED), 0));
-        return;
-    }
-
-    if (id >= mGroupTable->count) {
-        SAP_PANIC3(921, MSG_GROUP_ID_RANGE, id, 0, mGroupTable->count);
-    }
-
-    mGroupTable->items[id].waveDataAddress = pAddr;
-}
-
-ut::SndConstBuffer SoundArchivePlayer::GetFileAddress(u32 fileId) const {
-    if (!mFileTable) {
-        (void)(mFileTable || (SAP_WARN(942, MSG_FILE_TABLE_NOT_ALLOCATED), 0));
-        return NULL;
-    }
-
-    if (fileId >= mFileTable->count) {
-        return NULL;
-    }
-
-    return mFileTable->items[fileId].address;
-}
-
-ut::SndConstBuffer SoundArchivePlayer::GetFileWaveDataAddress(u32 fileId) const {
-    if (!mFileTable) {
-        (void)(mFileTable || (SAP_WARN(993, MSG_FILE_TABLE_NOT_ALLOCATED_WAVE), 0));
-        return NULL;
-    }
-
-    if (fileId >= mFileTable->count) {
-        return NULL;
-    }
-
-    return mFileTable->items[fileId].waveDataAddress;
-}
-
-ut::SndConstBuffer SoundArchivePlayer::detail_GetFileAddress(
+const void* SoundArchivePlayer::detail_GetFileAddress(
     u32 fileId) const {
     if (mFileManager != NULL) {
-        ut::SndConstBuffer addr = mFileManager->GetFileAddress(fileId);
+        const void* addr = mFileManager->GetFileAddress(fileId);
         if (addr != NULL) {
             return addr;
         }
     }
 
-    ut::SndConstBuffer addr = mSoundArchive->detail_GetFileAddress(fileId);
+    const void* addr = mSoundArchive->detail_GetFileAddress(fileId);
     if (addr != NULL) {
         return addr;
     }
@@ -644,7 +492,7 @@ ut::SndConstBuffer SoundArchivePlayer::detail_GetFileAddress(
             continue;
         }
 
-        ut::SndConstBuffer groupData = GetGroupAddress(filePos.groupId);
+        const void* groupData = GetGroupAddress(filePos.groupId);
         if (groupData == NULL) {
             continue;
         }
@@ -659,17 +507,17 @@ ut::SndConstBuffer SoundArchivePlayer::detail_GetFileAddress(
     return NULL;
 }
 
-ut::SndConstBuffer SoundArchivePlayer::detail_GetFileWaveDataAddress(
+const void* SoundArchivePlayer::detail_GetFileWaveDataAddress(
     u32 fileId) const {
     if (mFileManager != NULL) {
-        ut::SndConstBuffer addr =
+        const void* addr =
             mFileManager->GetFileWaveDataAddress(fileId);
         if (addr != NULL) {
             return addr;
         }
     }
 
-    ut::SndConstBuffer addr =
+    const void* addr =
         mSoundArchive->detail_GetWaveDataFileAddress(fileId);
     if (addr != NULL) {
         return addr;
@@ -691,7 +539,7 @@ ut::SndConstBuffer SoundArchivePlayer::detail_GetFileWaveDataAddress(
             continue;
         }
 
-        ut::SndConstBuffer groupData = GetGroupWaveDataAddress(filePos.groupId);
+        const void* groupData = GetGroupWaveDataAddress(filePos.groupId);
         if (groupData == NULL) {
             continue;
         }
@@ -706,20 +554,127 @@ ut::SndConstBuffer SoundArchivePlayer::detail_GetFileWaveDataAddress(
     return NULL;
 }
 
+const void* SoundArchivePlayer::GetGroupAddress(u32 groupId) const {
+    if (mGroupTable == NULL) {
+#line 840
+        NW4R_WARNINGMSG(mGroupTable != NULL, "Failed to SoundArchivePlayer::GetGroupAddress because group table is not allocated.\n");
+        return NULL;
+    }
+
+    if (groupId >= mGroupTable->count) {
+        return NULL;
+    }
+
+    return mGroupTable->items[groupId].address;
+}
+
+void SoundArchivePlayer::SetGroupAddress(u32 id, const void* pAddr) {
+    if (mGroupTable == NULL) {
+#line 866
+        NW4R_WARNINGMSG(mGroupTable != NULL, "Failed to SoundArchivePlayer::SetGroupAddress because group table is not allocated.\n");
+        return;
+    }
+
+#line 870
+    NW4R_ASSERTMSG(id < mGroupTable->count, "groupId is out of bounds(%d)\n%d <= groupId < %d not satisfied.", id, 0, mGroupTable->count);
+
+    mGroupTable->items[id].address = pAddr;
+}
+
+const void* SoundArchivePlayer::GetGroupWaveDataAddress(
+    u32 groupId) const {
+    if (mGroupTable == NULL) {
+#line 891
+        NW4R_WARNINGMSG(mGroupTable != NULL, "Failed to SoundArchivePlayer::GetGroupWaveDataAddress because group table is not allocated.\n");
+        return NULL;
+    }
+
+    if (groupId >= mGroupTable->count) {
+        return NULL;
+    }
+
+    return mGroupTable->items[groupId].waveDataAddress;
+}
+
+void SoundArchivePlayer::SetGroupWaveDataAddress(u32 id,
+                                                 const void* pAddr) {
+    if (mGroupTable == NULL) {
+#line 917
+        NW4R_WARNINGMSG(mGroupTable != NULL, "Failed to SoundArchivePlayer::SetGroupWaveDataAddress because group table is not allocated.\n");
+        return;
+    }
+
+#line 921
+    NW4R_ASSERTMSG(id < mGroupTable->count, "groupId is out of bounds(%d)\n%d <= groupId < %d not satisfied.", id, 0, mGroupTable->count);
+
+    mGroupTable->items[id].waveDataAddress = pAddr;
+}
+
+const void* SoundArchivePlayer::GetFileAddress(u32 fileId) const {
+    if (mFileTable == NULL) {
+#line 942
+        NW4R_WARNINGMSG(mFileTable != NULL, "Failed to SoundArchivePlayer::GetFileAddress because file table is not allocated.\n");
+        return NULL;
+    }
+
+    if (fileId >= mFileTable->count) {
+        return NULL;
+    }
+
+    return mFileTable->items[fileId].address;
+}
+
+const void* SoundArchivePlayer::GetFileWaveDataAddress(u32 fileId) const {
+    if (mFileTable == NULL) {
+#line 993
+        NW4R_WARNINGMSG(mFileTable != NULL, "Failed to SoundArchivePlayer::GetFileWaveDataAddress because file table is not allocated.\n");
+        return NULL;
+    }
+
+    if (fileId >= mFileTable->count) {
+        return NULL;
+    }
+
+    return mFileTable->items[fileId].waveDataAddress;
+}
+
+SoundStartable::StartResult SoundArchivePlayer::detail_SetupSound(
+    SoundHandle* pHandle, u32 id, bool hold, const StartInfo* pStartInfo) {
+    return detail_SetupSoundImpl(pHandle, id, NULL, NULL, hold, pStartInfo);
+}
+
+template <typename TSound>
+TSound* SoundArchivePlayer::AllocSound(detail::SoundInstanceManager<TSound>* manager, u32 id, int priority,
+                                       int ambientPriority, detail::BasicSound::AmbientInfo* pArgInfo) {
+#line 1050
+    NW4R_ASSERT_PTR(manager);
+
+    TSound* pSound = manager->Alloc(priority, ambientPriority);
+    if (pSound == NULL) {
+        return NULL;
+    }
+
+    pSound->SetId(id);
+
+    if (pArgInfo != NULL) {
+        pSound->SetAmbientInfo(*pArgInfo);
+    }
+
+    return pSound;
+}
 
 SoundStartable::StartResult SoundArchivePlayer::detail_SetupSoundImpl(
-    SoundHandle* pHandle, u32 id, detail::BasicSound::AmbientInfo* pArgInfo,
+    SoundHandle* handle, u32 id, detail::BasicSound::AmbientInfo* pArgInfo,
     SoundActor* pActor, bool hold, const StartInfo* pStartInfo) {
-    if (pHandle == NULL) {
-        SAP_PANIC(1108, MSG_HANDLE);
-    }
+#line 1108
+    NW4R_ASSERT_PTR(handle);
 
     if (!IsAvailable()) {
         return START_ERR_NOT_AVAILABLE;
     }
 
-    if (pHandle->IsAttachedSound()) {
-        pHandle->DetachSound();
+    if (handle->IsAttachedSound()) {
+        handle->DetachSound();
     }
 
     SoundArchive::SoundInfo soundInfo;
@@ -733,7 +688,7 @@ SoundStartable::StartResult SoundArchivePlayer::detail_SetupSoundImpl(
     int playerPriority = soundInfo.playerPriority;
     u32 playerId = soundInfo.playerId;
     int actorPlayerId = soundInfo.actorPlayerId;
-    ut::SndConstBuffer externalSeqDataAddress = NULL;
+    const void* externalSeqDataAddress = NULL;
     const char* externalSeqStartLabel = NULL;
 
     if (pStartInfo != NULL) {
@@ -782,7 +737,8 @@ SoundStartable::StartResult SoundArchivePlayer::detail_SetupSoundImpl(
     if (pActor != NULL) {
         extPlayer = pActor->detail_GetActorSoundPlayer(actorPlayerId);
         if (extPlayer == NULL) {
-            SAP_WARN2(1181, MSG_ACTOR_PLAYER_ID_RANGE, actorPlayerId, 3);
+#line 1181
+            NW4R_WARNING("actorPlayerId(%d) is out of range. (0-%d)", actorPlayerId, 3);
             return START_ERR_INVALID_PARAMETER;
         }
     }
@@ -812,7 +768,8 @@ SoundStartable::StartResult SoundArchivePlayer::detail_SetupSoundImpl(
         if (seqSound == NULL) {
             if (detail::Debug_GetWarningFlag(
                     DEBUG_WARNING_NOT_ENOUGH_SEQSOUND)) {
-                SAP_WARN1(1220, MSG_NOT_ENOUGH_SEQ_SOUND, id);
+#line 1220
+                        NW4R_WARNING("Failed to start sound (id:%d) for not enough SeqSound instance.", id);
             }
             return START_ERR_NOT_ENOUGH_INSTANCE;
         }
@@ -825,7 +782,8 @@ SoundStartable::StartResult SoundArchivePlayer::detail_SetupSoundImpl(
         if (strmSound == NULL) {
             if (detail::Debug_GetWarningFlag(
                     DEBUG_WARNING_NOT_ENOUGH_STRMSOUND)) {
-                SAP_WARN1(1240, MSG_NOT_ENOUGH_STRM_SOUND, id);
+#line 1240
+                        NW4R_WARNING("Failed to start sound (id:%d) for not enough StrmSound instance.", id);
             }
             return START_ERR_NOT_ENOUGH_INSTANCE;
         }
@@ -838,7 +796,8 @@ SoundStartable::StartResult SoundArchivePlayer::detail_SetupSoundImpl(
         if (waveSound == NULL) {
             if (detail::Debug_GetWarningFlag(
                     DEBUG_WARNING_NOT_ENOUGH_WAVESOUND)) {
-                SAP_WARN1(1260, MSG_NOT_ENOUGH_WAVE_SOUND, id);
+#line 1260
+                        NW4R_WARNING("Failed to start sound (id:%d) for not enough WaveSound instance.", id);
             }
             return START_ERR_NOT_ENOUGH_INSTANCE;
         }
@@ -856,9 +815,8 @@ SoundStartable::StartResult SoundArchivePlayer::detail_SetupSoundImpl(
 
     switch (mSoundArchive->GetSoundType(id)) {
     case SOUND_TYPE_SEQ: {
-        if (seqSound == NULL) {
-            SAP_PANIC(1282, MSG_SEQ_SOUND);
-        }
+#line 1282
+        NW4R_ASSERT_PTR(seqSound);
 
         player.detail_AllocPlayerHeap(seqSound);
 
@@ -880,9 +838,8 @@ SoundStartable::StartResult SoundArchivePlayer::detail_SetupSoundImpl(
     }
 
     case SOUND_TYPE_STRM: {
-        if (strmSound == NULL) {
-            SAP_PANIC(1314, MSG_STRM_SOUND);
-        }
+#line 1314
+        NW4R_ASSERT_PTR(strmSound);
 
         SoundArchive::StrmSoundInfo info;
         if (!mSoundArchive->detail_ReadStrmSoundInfo(id, &info)) {
@@ -901,9 +858,8 @@ SoundStartable::StartResult SoundArchivePlayer::detail_SetupSoundImpl(
     }
 
     case SOUND_TYPE_WAVE: {
-        if (waveSound == NULL) {
-            SAP_PANIC(1341, MSG_WAVE_SOUND);
-        }
+#line 1341
+        NW4R_ASSERT_PTR(waveSound);
 
         SoundArchive::WaveSoundInfo info;
         if (!mSoundArchive->detail_ReadWaveSoundInfo(id, &info)) {
@@ -922,7 +878,9 @@ SoundStartable::StartResult SoundArchivePlayer::detail_SetupSoundImpl(
     }
 
     default:
-        SAP_PANIC(1367, MSG_ASSERT_FALSE);
+
+#line 1367
+            NW4R_ASSERT(false);
         sound->Shutdown();
         return START_ERR_INVALID_SOUNDID;
     }
@@ -942,7 +900,7 @@ SoundStartable::StartResult SoundArchivePlayer::detail_SetupSoundImpl(
         sound->SetPlayerPriority(playerPriority);
     }
 
-    pHandle->detail_AttachSound(sound);
+    handle->detail_AttachSound(sound);
     return SoundStartable::START_SUCCESS;
 }
 
@@ -950,12 +908,11 @@ SoundStartable::StartResult SoundArchivePlayer::PrepareSeqImpl(
     detail::SeqSound* sound, const SoundArchive::SoundInfo* commonInfo,
     const SoundArchive::SeqSoundInfo* info,
     SoundStartable::StartInfo::StartOffsetType startOffsetType, int startOffset,
-    ut::SndConstBuffer externalSeqDataAddress, const char* externalSeqStartLabel) {
-    if (info == NULL) {
-        SAP_PANIC(1422, MSG_INFO);
-    }
+    const void* externalSeqDataAddress, const char* externalSeqStartLabel) {
+#line 1422
+    NW4R_ASSERT_PTR(info);
 
-    ut::SndConstBuffer seqFile = NULL;
+    const void* seqFile = NULL;
     ut::FileStream* fileStream = NULL;
     u32 seqOffset = 0;
     u32 allocTrack = info->allocTrack;
@@ -999,9 +956,8 @@ SoundStartable::StartResult SoundArchivePlayer::PrepareSeqImpl(
 
         char* fileStreamBuffer = sound->GetFileStreamBuffer();
         s32 fileStreamBufferSize = sound->GetFileStreamBufferSize();
-        if (fileStreamBuffer == NULL) {
-            SAP_PANIC(1477, MSG_FILE_STREAM_BUFFER);
-        }
+#line 1477
+        NW4R_ASSERT_PTR(fileStreamBuffer);
 
         fileStream = mSoundArchive->detail_OpenFileStream(
             commonInfo->fileId, fileStreamBuffer, fileStreamBufferSize);
@@ -1027,7 +983,8 @@ SoundStartable::StartResult SoundArchivePlayer::PrepareSeqImpl(
 
                 if (detail::Debug_GetWarningFlag(
                         DEBUG_WARNING_NOT_ENOUGH_SEQTRACK)) {
-                    SAP_WARN1(1520, MSG_NOT_ENOUGH_SEQ_TRACK, sound->GetId());
+#line 1520
+                            NW4R_WARNING("Failed to start sound (id:%d) for not enough SeqTrack instance.", sound->GetId());
                 }
                 return START_ERR_NOT_ENOUGH_INSTANCE;
             }
@@ -1042,14 +999,16 @@ SoundStartable::StartResult SoundArchivePlayer::PrepareSeqImpl(
 
                 if (detail::Debug_GetWarningFlag(
                         DEBUG_WARNING_NOT_ENOUGH_SEQTRACK)) {
-                    SAP_WARN1(1536, MSG_NOT_ENOUGH_SEQ_TRACK, sound->GetId());
+#line 1536
+                            NW4R_WARNING("Failed to start sound (id:%d) for not enough SeqTrack instance.", sound->GetId());
                 }
                 return START_ERR_NOT_ENOUGH_INSTANCE;
             }
 
             if (detail::Debug_GetWarningFlag(
                     DEBUG_WARNING_NOT_ENOUGH_SEQTRACK)) {
-                SAP_WARN1(1545, MSG_STOP_NOT_ENOUGH_SEQ_TRACK, lowest->GetId());
+#line 1545
+                        NW4R_WARNING("Sound (id:%d) is stopped for not enough SeqTrack instance.", lowest->GetId());
             }
 
             lowest->Stop(0);
@@ -1110,8 +1069,8 @@ SoundStartable::StartResult SoundArchivePlayer::PrepareStrmImpl(
             if (mStrmSoundInstanceManager.GetActiveCount() == 1) {
                 if (detail::Debug_GetWarningFlag(
                         DEBUG_WARNING_NOT_ENOUGH_SEQTRACK)) {
-                    SAP_WARN1(1648, MSG_NOT_ENOUGH_STRM_CHANNEL,
-                              sound->GetId());
+#line 1648
+                            NW4R_WARNING("Failed to start sound (id:%d) for not enough StrmChannel instance.", sound->GetId());
                 }
                 return START_ERR_NOT_ENOUGH_INSTANCE;
             }
@@ -1121,16 +1080,16 @@ SoundStartable::StartResult SoundArchivePlayer::PrepareStrmImpl(
             if (sound == lowest) {
                 if (detail::Debug_GetWarningFlag(
                         DEBUG_WARNING_NOT_ENOUGH_SEQTRACK)) {
-                    SAP_WARN1(1660, MSG_NOT_ENOUGH_STRM_CHANNEL,
-                              sound->GetId());
+#line 1660
+                            NW4R_WARNING("Failed to start sound (id:%d) for not enough StrmChannel instance.", sound->GetId());
                 }
                 return START_ERR_NOT_ENOUGH_INSTANCE;
             }
 
             if (detail::Debug_GetWarningFlag(
                     DEBUG_WARNING_NOT_ENOUGH_STRMCHANNEL)) {
-                SAP_WARN1(1669, MSG_STOP_NOT_ENOUGH_STRM_CHANNEL,
-                          lowest->GetId());
+#line 1669
+                        NW4R_WARNING("Sound (id:%d) is stopped for not enough StrmChannel instance.", lowest->GetId());
             }
 
             lowest->Stop(0);
@@ -1165,9 +1124,8 @@ SoundStartable::StartResult SoundArchivePlayer::PrepareStrmImpl(
 
     char* fileStreamBuffer = sound->GetFileStreamBuffer();
     s32 fileStreamBufferSize = sound->GetFileStreamBufferSize();
-    if (fileStreamBuffer == NULL) {
-        SAP_PANIC(1704, MSG_FILE_STREAM_BUFFER);
-    }
+#line 1704
+    NW4R_ASSERT_PTR(fileStreamBuffer);
 
     ut::FileStream* fileStream = mSoundArchive->detail_OpenFileStream(
         commonInfo->fileId, fileStreamBuffer, fileStreamBufferSize);
@@ -1190,11 +1148,10 @@ SoundStartable::StartResult SoundArchivePlayer::PrepareWaveSoundImpl(
     const SoundArchive::WaveSoundInfo* info,
     SoundStartable::StartInfo::StartOffsetType startOffsetType,
     int startOffset) {
-    if (info == NULL) {
-        SAP_PANIC(1751, MSG_INFO);
-    }
+#line 1751
+    NW4R_ASSERT_PTR(info);
 
-    ut::SndConstBuffer wsdData = detail_GetFileAddress(commonInfo->fileId);
+    const void* wsdData = detail_GetFileAddress(commonInfo->fileId);
     if (!wsdData) {
         return START_ERR_NOT_DATA_LOADED;
     }
@@ -1237,12 +1194,10 @@ SoundStartable::StartResult SoundArchivePlayer::PrepareWaveSoundImpl(
 
 void SoundArchivePlayer::UpdateCommonSoundParam(
     detail::BasicSound* sound, const SoundArchive::SoundInfo* commonInfo) {
-    if (sound == NULL) {
-        SAP_PANIC(1814, MSG_SOUND);
-    }
-    if (commonInfo == NULL) {
-        SAP_PANIC(1815, MSG_COMMON_INFO);
-    }
+#line 1814
+    NW4R_ASSERT_PTR(sound);
+#line 1815
+    NW4R_ASSERT_PTR(commonInfo);
 
     sound->SetInitialVolume(commonInfo->volume / 127.0f);
     sound->SetRemoteFilter(commonInfo->remoteFilter);
@@ -1250,36 +1205,33 @@ void SoundArchivePlayer::UpdateCommonSoundParam(
     sound->SetPanCurve(commonInfo->panCurve);
 }
 
-extern "C" bool fn_805A1C04(SoundArchivePlayer* pPlayer, u32 id,
-                            ut::SndConstBuffer pGroup,
-                            ut::SndConstBuffer pWaveData) {
-    if (pPlayer->mSoundArchive == NULL) {
-        SAP_PANIC(1909, MSG_M_SOUND_ARCHIVE);
-    }
+bool SoundArchivePlayer::fn_805A1C04(u32 groupId, const void* pGroup, const void* pWaveData) {
+#line 1909
+    NW4R_ASSERT_PTR(mSoundArchive);
 
-    if (!pPlayer->IsAvailable()) {
+    if (!IsAvailable()) {
         return false;
     }
 
-    if (id >= pPlayer->mSoundArchive->GetGroupCount()) {
+    if (groupId >= mSoundArchive->GetGroupCount()) {
         return false;
     }
 
-    if (pPlayer->GetGroupAddress(id) != NULL) {
+    if (GetGroupAddress(groupId) != NULL) {
         return true;
     }
 
-    pPlayer->SetGroupAddress(id, pGroup);
-    pPlayer->SetGroupWaveDataAddress(id, pWaveData);
+    SetGroupAddress(groupId, pGroup);
+    SetGroupWaveDataAddress(groupId, pWaveData);
 
     return true;
 }
 
-void SoundArchivePlayer::InvalidateData(ut::SndConstBuffer pStart,
-                                        ut::SndConstBuffer pEnd) {
+void SoundArchivePlayer::InvalidateData(const void* pStart,
+                                        const void* pEnd) {
     if (mFileTable != NULL) {
         for (u32 i = 0; i < mFileTable->count; ++i) {
-            ut::SndConstBuffer address = mFileTable->items[i].address;
+            const void* address = mFileTable->items[i].address;
             if ((unsigned long)pStart <= (unsigned long)address &&
                 (unsigned long)address <= (unsigned long)pEnd) {
                 mFileTable->items[i].address = NULL;
@@ -1289,7 +1241,7 @@ void SoundArchivePlayer::InvalidateData(ut::SndConstBuffer pStart,
 
     if (mGroupTable != NULL) {
         for (u32 i = 0; i < mGroupTable->count; ++i) {
-            ut::SndConstBuffer address = mGroupTable->items[i].address;
+            const void* address = mGroupTable->items[i].address;
             if ((unsigned long)pStart <= (unsigned long)address &&
                 (unsigned long)address <= (unsigned long)pEnd) {
                 mGroupTable->items[i].address = NULL;
@@ -1298,11 +1250,11 @@ void SoundArchivePlayer::InvalidateData(ut::SndConstBuffer pStart,
     }
 }
 
-void SoundArchivePlayer::InvalidateWaveData(ut::SndConstBuffer pStart,
-                                            ut::SndConstBuffer pEnd) {
+void SoundArchivePlayer::InvalidateWaveData(const void* pStart,
+                                            const void* pEnd) {
     if (mFileTable != NULL) {
         for (u32 i = 0; i < mFileTable->count; ++i) {
-            ut::SndConstBuffer address = mFileTable->items[i].waveDataAddress;
+            const void* address = mFileTable->items[i].waveDataAddress;
             if ((unsigned long)pStart <= (unsigned long)address &&
                 (unsigned long)address <= (unsigned long)pEnd) {
                 mFileTable->items[i].waveDataAddress = NULL;
@@ -1312,7 +1264,7 @@ void SoundArchivePlayer::InvalidateWaveData(ut::SndConstBuffer pStart,
 
     if (mGroupTable != NULL) {
         for (u32 i = 0; i < mGroupTable->count; ++i) {
-            ut::SndConstBuffer address = mGroupTable->items[i].waveDataAddress;
+            const void* address = mGroupTable->items[i].waveDataAddress;
             if ((unsigned long)pStart <= (unsigned long)address &&
                 (unsigned long)address <= (unsigned long)pEnd) {
                 mGroupTable->items[i].waveDataAddress = NULL;
@@ -1321,5 +1273,71 @@ void SoundArchivePlayer::InvalidateWaveData(ut::SndConstBuffer pStart,
     }
 }
 
-}  // namespace snd
-}  // namespace nw4r
+detail::Channel* SoundArchivePlayer::SeqNoteOnCallback::NoteOn(detail::SeqPlayer* pPlayer, int bankNo,
+                                                               const detail::NoteOnInfo& rInfo) {
+    if (!mSoundArchivePlayer.IsAvailable()) {
+        return NULL;
+    }
+
+    const SoundArchive& rArchive = mSoundArchivePlayer.GetSoundArchive();
+
+    SoundArchive::SeqSoundInfo seqInfo;
+    if (!rArchive.ReadSeqSoundInfo(pPlayer->GetId(), &seqInfo)) {
+        return NULL;
+    }
+
+    SoundArchive::BankInfo bankInfo;
+    if (!rArchive.ReadBankInfo(seqInfo.bankId, &bankInfo)) {
+        return NULL;
+    }
+
+    const void* pBankData = mSoundArchivePlayer.detail_GetFileAddress(bankInfo.fileId);
+    if (pBankData == NULL) {
+        return NULL;
+    }
+
+    detail::Bank bank(pBankData);
+
+    const void* pWaveData = mSoundArchivePlayer.detail_GetFileWaveDataAddress(bankInfo.fileId);
+    if (pWaveData == NULL) {
+        return NULL;
+    }
+
+    bank.SetWaveDataAddress(pWaveData);
+    return bank.NoteOn(rInfo);
+}
+
+bool SoundArchivePlayer::WsdCallback::GetWaveSoundData(detail::WaveSoundInfo* pSoundInfo,
+                                                       detail::WaveSoundNoteInfo* pNoteInfo,
+                                                       detail::WaveInfo* pWaveInfo, const void* pWsdData, int index,
+                                                       int noteIndex, u32 callbackArg) const {
+    if (!mSoundArchivePlayer.IsAvailable()) {
+        return false;
+    }
+
+    const SoundArchive& rArchive = mSoundArchivePlayer.GetSoundArchive();
+
+    const void* pWaveData = mSoundArchivePlayer.detail_GetFileWaveDataAddress(callbackArg);
+    if (pWaveData == NULL) {
+        return false;
+    }
+
+    detail::WsdFileReader reader(pWsdData);
+
+    if (!reader.ReadWaveSoundInfo(pSoundInfo, index)) {
+        return false;
+    }
+
+    if (!reader.ReadWaveSoundNoteInfo(pNoteInfo, index, noteIndex)) {
+        return false;
+    }
+
+    if (!reader.ReadWaveInfo(pNoteInfo->waveIndex, pWaveInfo, pWaveData)) {
+        return false;
+    }
+
+    return true;
+}
+
+} // namespace snd
+} // namespace nw4r

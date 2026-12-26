@@ -128,6 +128,10 @@ public:
     int fn_803D71CC() const { return mHeight; }                           // 0x803D71CC, the same again
     void fn_804ABF28(int value) { SetRenderState(STATE_TYPE_3, value); }  // 0x804ABF28
 
+    // Inlined in 0x800B67F8, the names are descriptive.
+    const Vector2& GetOffset() const { return mOffset; }
+    void SetOffset(const Vector2& offset) { mOffset = offset; }
+
     static GraphicsDevice* instance_;  // 0x8087EEE0
 
 private:
@@ -156,8 +160,7 @@ public:
     unsigned int mClearDepth;     // +0x4C
     GXFifoObj* mFifo;             // +0x50
     unsigned char* mFifoBuffer;   // +0x54
-    float mOffsetX;               // +0x58: added to the viewport and the scissor box
-    float mOffsetY;               // +0x5C
+    Vector2 mOffset;              // +0x58: added to the viewport and the scissor box
     int mViewportX;               // +0x60
     int mViewportY;               // +0x64
     int mViewportWidth;           // +0x68

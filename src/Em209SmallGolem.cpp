@@ -58,13 +58,6 @@ static inline bool IsZero(const atn::Vector3& v) {
     return 0.0f == v.x && 0.0f == v.y && 0.0f == v.z;
 }
 
-void Em209SmallGolem::StartMotion(int motionNo, int loop) {
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
-}
-
 void Em209SmallGolem::StartWait() {
     fn_802CFAE4();
     mActionMode = 0;
@@ -80,20 +73,6 @@ void Em209SmallGolem::StartRevive(CharaTask* chara) {
     mColliCapsule.SetFlags(1);
     SetEnableExtraColli(1);
     mUnk154C = chara;
-}
-
-void Em209SmallGolem::StartDead() {
-    fn_802CFAE4();
-    ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
-    mActionMode = 2;
-    SetControlMode(3);
-    StartMotion(46, 0);
-    mUnk574 = lbl_807C7030;
-    mUnk1434 = 30;
-    StopModelEfp(1);
 }
 
 void Em209SmallGolem::StartAttack() {
@@ -412,8 +391,8 @@ void Em209SmallGolem::StartAppearEnd(int a, float b) {
 }
 
 void Em209SmallGolem::UpdateCollision() {
-    mUnk614.mCenter = mPosition + mUnk5A4;
     mUnk614.mRadius = mUnk5B0 / 2.0f;
+    mUnk614.mCenter = mPosition + mUnk5A4;
     mUnk614.mCenter.y += mUnk614.mRadius;
     float radius = mUnk5B0;
     atn::Vector3 start;

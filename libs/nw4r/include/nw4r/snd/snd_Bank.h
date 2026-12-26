@@ -2,6 +2,7 @@
 #define NW4R_SND_BANK_H
 #include <nw4r/types_nw4r.h>
 
+#include <nw4r/db/db_assert.h>
 #include <nw4r/snd/snd_BankFile.h>
 #include <nw4r/snd/snd_NoteOnCallback.h>
 
@@ -19,8 +20,10 @@ public:
 
     Channel* NoteOn(const NoteOnInfo& rInfo) const;
 
-    void SetWaveDataAddress(const void* pData) {
-        mWaveDataAddress = static_cast<const u8*>(pData);
+    void SetWaveDataAddress(const void* waveData) {
+#line 50 "Bank.h"
+        NW4R_ASSERT_PTR(waveData);
+        mWaveDataAddress = static_cast<const u8*>(waveData);
     }
 
 private:

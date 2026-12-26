@@ -144,3 +144,48 @@ int MarketTask::fn_804A251C(int id) const {
     }
     return 0;
 }
+
+int MarketTask::fn_804A26DC() const { return GameTask::instance_->GetGlobalFlag(251) % 11; }
+
+int MarketTask::fn_804A2724(int id) const {
+    const db::Item* item = id > 0 ? db::GetItem(id) : 0;
+    if (item != 0 && GameTask::instance_ != 0) {
+        const MarketEntry* entry = FindEntry(id);
+        if (entry != 0) {
+            int paid = GameTask::instance_->GetGlobalFlag(entry->mField08);
+            int num = GameTask::instance_->GetGlobalFlag(entry->mField0C);
+            if (num <= 0) {
+                return 0;
+            }
+            return paid / num;
+        }
+    }
+    return 0;
+}
+
+void MarketTask::fn_804A2800(int id, int num) {
+    const db::Item* item = id > 0 ? db::GetItem(id) : 0;
+    if (item != 0 && GameTask::instance_ != 0) {
+        const MarketEntry* entry = FindEntry(id);
+        if (entry != 0) {
+            int paid = GameTask::instance_->GetGlobalFlag(entry->mField08);
+            int price = fn_804A251C(id);
+            paid += price * num;
+            GameTask::instance_->SetGlobalFlag(entry->mField08, paid, 0);
+            int count = GameTask::instance_->GetGlobalFlag(entry->mField0C);
+            count += num;
+            GameTask::instance_->SetGlobalFlag(entry->mField0C, count, 0);
+        }
+    }
+}
+
+void MarketTask::fn_804A28F8(int id) {
+    const db::Item* item = id > 0 ? db::GetItem(id) : 0;
+    if (item != 0 && GameTask::instance_ != 0) {
+        const MarketEntry* entry = FindEntry(id);
+        if (entry != 0) {
+            GameTask::instance_->SetGlobalFlag(entry->mField08, 0, 0);
+            GameTask::instance_->SetGlobalFlag(entry->mField0C, 0, 0);
+        }
+    }
+}

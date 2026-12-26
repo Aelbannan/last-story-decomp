@@ -10,6 +10,7 @@
 #include "Inventory.h"
 #include "MemoryTag.h"
 #include "MenuCommonTask.h"
+#include "Unk80116EB8.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskInstance.h"
 #include "atn/Font.h"
@@ -23,7 +24,6 @@
 extern "C" {
 void fn_80580D84(atn::D2A_Task* task);
 void fn_80580DB4(ShopIdentify::Layout* layout);
-const wchar_t* fn_801170C8(int list, int index, const wchar_t* argument);  // a menu text with an argument
 
 // std::vector<ShopIdentify::Entry>::insert, which include/std/vector.h does not have yet.
 ShopIdentify::Entry* fn_8058A3B0(std::vector<ShopIdentify::Entry>* list, ShopIdentify::Entry* position,

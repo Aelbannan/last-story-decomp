@@ -14,6 +14,7 @@
 #include "Arms.h"
 #include "BattleCharaTask.h"
 #include "BattleTask.h"
+#include "CharaTaskUnk1394.h"
 #include "Protector.h"
 #include "ChaseManager.h"
 #include "ChaserNpc.h"
@@ -99,6 +100,7 @@
 #include "chr/ControlTurnQuadruped.h"
 #include "chr/ControlUseSkill.h"
 #include "chr/ControlWall.h"
+#include "db/ArrowSet.h"
 #include "db/CharaParam.h"
 #include "db/MapTable.h"
 #include "db/Skill.h"
@@ -106,19 +108,6 @@
 #include "gmk/Ocean.h"
 #include "gmk/ScriptParam.h"
 #include "gmk/WaitObject.h"
-
-// sizeof 0x90 (0x80135FF4). Its real name is not known.
-struct CharaTask::Unk1394 {
-    explicit Unk1394(CharaTask* owner);  // 0x80135284
-    ~Unk1394();                          // 0x801352F8
-
-    void fn_80135338(const CharaPointMove::Section& section, const atn::Vector3& direction);  // copies its arguments
-    void fn_8013537C();                                              // empty
-    void fn_80135380();                                              // empty
-
-    CharaTask* mOwner;           // +0x00
-    unsigned char mUnk04[0x8C];  // +0x04, unknown
-};
 
 // Factors for what a skill does, argument of fn_8003EA3C, sizeof 0x18. The name is descriptive.
 struct SkillOption {
@@ -171,7 +160,6 @@ bool fn_802185FC(const char* name);
 bool fn_8021BE98(wchar_t* text, const db::wp::SP* sp);                   // text of a special ability
 class Unk80418318* fn_80418318();                                        // the one object of an unknown class, or 0
 atn::Vector3 fn_804188A0(const Unk80418318* object, atn::Vector3 position);
-int fn_8013539C();
 int fn_8020EE8C(const char* text);                                 // category of a piece of equipment
 bool fn_802092C0(char* path, const char* name);                     // path of the .chr file, false without a name
 const VoiceTable* fn_8021FC00(const char* name);                   // 0 if there is none
@@ -185,6 +173,36 @@ int fn_8003F440(const CharaTask* chara, const SkillPack* pack);    // can it use
 // 0x80151168, weak in the game: are all bits of mask set? The type of the parameters is inferred.
 inline bool fn_80151168(const int& flags, int mask) {
     return (flags & mask) == mask;
+}
+
+// 0x80135384
+static bool CompareSurroundChara(const CharaTask::SurroundChara& a, const CharaTask::SurroundChara& b) {
+    return a.mUnk00 < b.mUnk00;
+}
+
+// 0x8013539C: is there an arrow that the player can use now
+static int fn_8013539C() {
+    const ArrowSet* arrowSet = fn_8020787C(GameTask::instance_->GetGlobalFlag(0x64));
+    if (arrowSet == 0 || arrowSet->mUnk04.size() == 0) {
+        const db::Skill* skills = db::GetSkillList();
+        int num = db::GetSkillNum();
+        for (int i = 0; i < num; i++) {
+            int itemId = Inventory::instance_->fn_804446BC(5, skills[i].mId);
+            if (itemId != 0 && Inventory::instance_->GetItemNum(itemId) > 0) {
+                return 1;
+            }
+        }
+        if (Inventory::instance_->GetItemNum(412) > 0) {
+            return 1;
+        }
+    } else {
+        for (unsigned int i = 0; i < arrowSet->mUnk04.size(); i++) {
+            if (Inventory::instance_->GetItemNum(arrowSet->mUnk04[i]) > 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
 
 // 0x801354B4
@@ -2969,11 +2987,6 @@ static inline void SafeNormalize(atn::Vector3& v) {
     if (!(atn::fn_80011220(v.GetSquareLength()) < FLT_EPSILON)) {
         v.fn_800F7FF0();
     }
-}
-
-// 0x80135384
-static bool CompareSurroundChara(const CharaTask::SurroundChara& a, const CharaTask::SurroundChara& b) {
-    return a.mUnk00 < b.mUnk00;
 }
 
 // 0x801446F0

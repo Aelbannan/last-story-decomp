@@ -1,46 +1,54 @@
-// nw4r::snd::DvdSoundArchive implementation (retail snd_DvdSoundArchive.cpp).
-#include "snd/DvdSoundArchive.h"
+// nw4r::snd::DvdSoundArchive (retail snd_DvdSoundArchive.cpp). The game has its own build of this file: it has the
+// RTTI and the assertions, and the reads wait in the thread of the caller with fn_80046228 of AudioDevice.cpp.
+#include <nw4r/snd/snd_DvdSoundArchive.h>
 
-inline nw4r::ut::SndBuffer operator new(unsigned long size,
-                                       nw4r::ut::SndBuffer ptr) {
-    return ptr;
-}
+#include <nw4r/db/db_assert.h>
+
+#include <string.h>
+
+#include <new>
 
 extern "C" {
-unsigned long strlen(const char* str);
-char* strncpy(char* dst, const char* src, unsigned long num);
+void fn_80046228();                                    // 0x80046228: called while a read is not finished
+void fn_80046398(s32 result, DVDFileInfo* pFileInfo);  // 0x80046398: a read is finished
 
-s32 DVDConvertPathToEntrynum(const char* path);
-int DVDFastOpen(s32 entrynum, DVDFileInfo* fileInfo);
-void DVDClose(DVDFileInfo* fileInfo);
-s32 DVDReadAsyncPrio(DVDFileInfo* fileInfo, nw4r::ut::SndBuffer addr, s32 length,
-                     u32 offset, DVDCBCallback callback, s32 prio);
-s32 DVDReadPrio(DVDFileInfo* fileInfo, nw4r::ut::SndBuffer addr, s32 length,
-                u32 offset, s32 prio);
-
-void fn_80046228();
-void fn_80046398(s32 result, DVDFileInfo* fileInfo);
-
-extern s32 lbl_8087EE80;
-extern s32 lbl_8087EE84;
+extern int lbl_8087EE80;  // 0x8087EE80: a read has ended
+extern int lbl_8087EE84;  // 0x8087EE84: its result
 }
 
 namespace nw4r {
 namespace snd {
 
-bool DvdSoundArchive::Open(const char* pPath) {
-    s32 entryNum = DVDConvertPathToEntrynum(pPath);
-    if (entryNum < 0) {
-#line 107
-        nw4r::db::Warning("snd_DvdSoundArchive.cpp", __LINE__,
-                          "Cannot find file %s\n", pPath);
-        return false;
+class DvdSoundArchive::DvdFileStream : public ut::DvdLockedFileStream {
+public:
+    DvdFileStream(const DVDFileInfo* pFileInfo, u32 offset, u32 size);
+    DvdFileStream(s32 entrynum, u32 offset, u32 size);
+
+    virtual s32 Read(void* pDst, u32 size);
+    virtual void Seek(s32 offset, u32 origin);
+
+    virtual u32 Tell() const {
+        return ut::DvdLockedFileStream::Tell() - mOffset;
+    }
+    virtual u32 GetSize() const {
+        return mSize;
     }
 
-    if (!DVDFastOpen(entryNum, &mFileInfo)) {
-#line 78
-        nw4r::db::Warning("snd_DvdSoundArchive.cpp", __LINE__,
-                          "Cannot open file %d\n", entryNum);
+private:
+    s32 mOffset; // at 0x70
+    s32 mSize;   // at 0x74
+};
+
+DvdSoundArchive::DvdSoundArchive() : mOpen(false) {}
+
+DvdSoundArchive::~DvdSoundArchive() {
+    Close();
+}
+
+bool DvdSoundArchive::Open(s32 entrynum) {
+    if (!DVDFastOpen(entrynum, &mFileInfo)) {
+#line 78 "snd_DvdSoundArchive.cpp"
+        NW4R_WARNING("Cannot open file %d\n", entrynum);
         return false;
     }
 
@@ -48,37 +56,41 @@ bool DvdSoundArchive::Open(const char* pPath) {
 
     if (!LoadFileHeader()) {
 #line 86
-        nw4r::db::Warning("snd_DvdSoundArchive.cpp", __LINE__,
-                          "Cannot load header\n");
+        NW4R_WARNING("Cannot load header\n");
         return false;
     }
 
-    int length = (int)strlen(pPath);
-    int i;
-    for (i = length - 1; i >= 0; --i) {
+    return true;
+}
+
+bool DvdSoundArchive::Open(const char* pPath) {
+    s32 entrynum = DVDConvertPathToEntrynum(pPath);
+    if (entrynum < 0) {
+#line 107
+        NW4R_WARNING("Cannot find file %s\n", pPath);
+        return false;
+    }
+
+    if (!Open(entrynum)) {
+        return false;
+    }
+
+    for (int i = strlen(pPath) - 1; i >= 0; i--) {
         if (pPath[i] == '/' || pPath[i] == '\\') {
+            char dir[FILE_PATH_MAX];
+#line 123
+            NW4R_ASSERT(i < FILE_PATH_MAX);
+            if (i >= FILE_PATH_MAX) {
+                return false;
+            }
+
+            strncpy(dir, pPath, i);
+            dir[i] = '\0';
+            SetExternalFileRoot(dir);
             break;
         }
     }
 
-    if (i < 0) {
-        return true;
-    }
-
-    if (i >= FILE_PATH_MAX) {
-#line 123
-        nw4r::db::Panic("snd_DvdSoundArchive.cpp", __LINE__,
-                        "NW4R:Failed assertion i < FILE_PATH_MAX");
-    }
-
-    if (i >= FILE_PATH_MAX) {
-        return false;
-    }
-
-    char path[FILE_PATH_MAX];
-    strncpy(path, pPath, (unsigned long)i);
-    path[i] = '\0';
-    SetExternalFileRoot(path);
     return true;
 }
 
@@ -87,214 +99,184 @@ void DvdSoundArchive::Close() {
         DVDClose(&mFileInfo);
         mOpen = false;
     }
+
     Shutdown();
 }
 
-ut::FileStream* DvdSoundArchive::OpenStream(ut::SndBuffer pBuffer, int size,
-                                            u32 offset, u32 length) const {
+ut::FileStream* DvdSoundArchive::OpenStream(void* pBuffer, int size, u32 offset, u32 length) const {
     if (!mOpen) {
         return NULL;
     }
 
-    if ((unsigned long)size < sizeof(DvdFileStream)) {
+    if (size < sizeof(DvdFileStream)) {
         return NULL;
     }
 
-    if (pBuffer != NULL) {
-        DvdFileStream* stream = new (pBuffer) DvdFileStream(&mFileInfo, false);
-        stream->mOffset = offset;
-        stream->mSize = length;
-        if (length > stream->ut::DvdLockedFileStream::GetSize()) {
-#line 374
-            nw4r::db::Panic("snd_DvdSoundArchive.cpp", __LINE__, "NW4R:Failed assertion mSize <= ut::DvdLockedFileStream::GetSize()");
-        }
-        stream->ut::DvdLockedFileStream::Seek((s32)stream->mOffset,
-                                              ut::FileStream::SEEK_ORIGIN_BEG);
-    }
-    return static_cast<ut::FileStream*>(pBuffer);
+    return new (pBuffer) DvdFileStream(&mFileInfo, offset, length);
 }
 
-ut::FileStream* DvdSoundArchive::OpenExtStream(ut::SndBuffer pBuffer,
-                                               int size,
-                                               const char* pExtPath,
-                                               u32 offset,
+ut::FileStream* DvdSoundArchive::OpenExtStream(void* pBuffer, int size, const char* pExtPath, u32 offset,
                                                u32 length) const {
     if (!mOpen) {
         return NULL;
     }
 
-    if ((unsigned long)size < sizeof(DvdFileStream)) {
+    if (size < sizeof(DvdFileStream)) {
         return NULL;
     }
 
-    s32 entryNum = DVDConvertPathToEntrynum(pExtPath);
-    if (entryNum < 0) {
+    s32 entrynum = DVDConvertPathToEntrynum(pExtPath);
+    if (entrynum < 0) {
 #line 174
-        nw4r::db::Warning("snd_DvdSoundArchive.cpp", __LINE__,
-                          "OpenExtStream: Cannot open file \"%s\"", pExtPath);
+        NW4R_WARNING("OpenExtStream: Cannot open file \"%s\"", pExtPath);
         return NULL;
     }
 
-    if (pBuffer != NULL) {
-        DvdFileStream* stream = new (pBuffer) DvdFileStream(entryNum);
-        stream->mOffset = offset;
-        stream->mSize = length;
-        if (length > stream->ut::DvdLockedFileStream::GetSize()) {
-#line 364
-            nw4r::db::Panic("snd_DvdSoundArchive.cpp", __LINE__, "NW4R:Failed assertion mSize <= ut::DvdLockedFileStream::GetSize()");
-        }
-        stream->ut::DvdLockedFileStream::Seek((s32)stream->mOffset,
-                                              ut::FileStream::SEEK_ORIGIN_BEG);
-    }
-    return static_cast<ut::FileStream*>(pBuffer);
+    return new (pBuffer) DvdFileStream(entrynum, offset, length);
 }
 
-
 int DvdSoundArchive::detail_GetRequiredStreamBufferSize() const {
-    return (int)sizeof(DvdFileStream);
+    return sizeof(DvdFileStream);
 }
 
 bool DvdSoundArchive::LoadFileHeader() {
-    if (!mOpen) {
 #line 198
-        nw4r::db::Panic("snd_DvdSoundArchive.cpp", __LINE__,
-                        "NW4R:Failed assertion mOpen");
-    }
+    NW4R_ASSERT(mOpen);
 
-    char buffer[64 + 32];
-    ut::SndBuffer alignedBuffer = ut::RoundUp(buffer, 32);
-    DVDReadAsyncPrio(&mFileInfo, alignedBuffer, 64, 0, fn_80046398, 2);
+    u32 headerSize = ut::RoundUp(sizeof(detail::SoundArchiveFile::Header), 32);
+    u8 headerArea[sizeof(detail::SoundArchiveFile::Header) + 64];
+    void* pHeader = ut::RoundUp(headerArea, 32);
 
+    DVDReadAsyncPrio(&mFileInfo, pHeader, headerSize, 0, fn_80046398, 2);
     lbl_8087EE80 = 0;
-    while (lbl_8087EE80 == 0) {
+    u32 readSize;
+    while (true) {
+        if (lbl_8087EE80 != 0) {
+            readSize = lbl_8087EE84;
+            break;
+        }
         fn_80046228();
     }
-
-    if (lbl_8087EE84 != 64) {
+    if (readSize != headerSize) {
 #line 232
-        nw4r::db::Warning("snd_DvdSoundArchive.cpp", __LINE__,
-                          "DvdSoundArchive::LoadFileHeader cannot read file.\n");
+        NW4R_WARNING("DvdSoundArchive::LoadFileHeader cannot read file.\n");
         return false;
     }
 
-    mFileReader.Init(alignedBuffer);
+    mFileReader.Init(pHeader);
     Setup(&mFileReader);
     return true;
 }
 
-bool DvdSoundArchive::LoadHeader(ut::SndBuffer pBuffer, u32 size) {
-    if (!mOpen) {
+bool DvdSoundArchive::LoadHeader(void* pBuffer, u32 size) {
 #line 254
-        nw4r::db::Panic("snd_DvdSoundArchive.cpp", __LINE__,
-                        "NW4R:Failed assertion mOpen");
-    }
+    NW4R_ASSERT(mOpen);
 
-    u32 infoSize = mFileReader.GetInfoChunkSize();
-    if (size < infoSize) {
+    u32 chunkSize = mFileReader.GetInfoChunkSize();
+    s32 offset = mFileReader.GetInfoChunkOffset();
+
+    if (size < chunkSize) {
 #line 264
-        nw4r::db::Warning("snd_DvdSoundArchive.cpp", __LINE__, "DvdSoundArchive::LoadHeader buffer size is too small.\n");
+        NW4R_DB_ASSERT_WARN(size >= chunkSize, "DvdSoundArchive::LoadHeader buffer size is too small.\n");
         return false;
     }
 
-    DVDReadAsyncPrio(&mFileInfo, pBuffer, (s32)infoSize,
-                     mFileReader.GetInfoChunkOffset(), fn_80046398, 2);
-
+    DVDReadAsyncPrio(&mFileInfo, pBuffer, chunkSize, offset, fn_80046398, 2);
     lbl_8087EE80 = 0;
-    while (lbl_8087EE80 == 0) {
+    u32 readSize;
+    while (true) {
+        if (lbl_8087EE80 != 0) {
+            readSize = lbl_8087EE84;
+            break;
+        }
         fn_80046228();
     }
-
-    if (lbl_8087EE84 != (s32)infoSize) {
+    if (readSize != chunkSize) {
 #line 293
-        nw4r::db::Warning("snd_DvdSoundArchive.cpp", __LINE__,
-                          "DvdSoundArchive::LoadHeader cannot read file.\n");
+        NW4R_WARNING("DvdSoundArchive::LoadHeader cannot read file.\n");
         return false;
     }
 
-    mFileReader.SetInfoChunk(pBuffer, infoSize);
+    mFileReader.SetInfoChunk(pBuffer, chunkSize);
     return true;
 }
 
-bool DvdSoundArchive::LoadLabelStringData(ut::SndBuffer pBuffer, u32 size) {
-    if (!mOpen) {
+bool DvdSoundArchive::LoadLabelStringData(void* pBuffer, u32 size) {
 #line 314
-        nw4r::db::Panic("snd_DvdSoundArchive.cpp", __LINE__,
-                        "NW4R:Failed assertion mOpen");
-    }
+    NW4R_ASSERT(mOpen);
 
-    u32 symbolSize = mFileReader.GetLabelStringChunkSize();
-    if (size < symbolSize) {
+    u32 chunkSize = mFileReader.GetLabelStringChunkSize();
+    s32 offset = mFileReader.GetLabelStringChunkOffset();
+
+    if (size < chunkSize) {
 #line 324
-        nw4r::db::Warning("snd_DvdSoundArchive.cpp", __LINE__, "DvdSoundArchive::LoadLabelStringData buffer size is too small.");
+        NW4R_DB_ASSERT_WARN(size >= chunkSize, "DvdSoundArchive::LoadLabelStringData buffer size is too small.");
         return false;
     }
 
-    s32 readSize = DVDReadPrio(&mFileInfo, pBuffer, (s32)symbolSize,
-                               mFileReader.GetLabelStringChunkOffset(), 2);
-    if (readSize != (s32)symbolSize) {
+    s32 readSize = DVDReadPrio(&mFileInfo, pBuffer, chunkSize, offset, 2);
+    if (readSize != chunkSize) {
 #line 339
-        nw4r::db::Warning("snd_DvdSoundArchive.cpp", __LINE__, "DvdSoundArchive::LoadLabelStringData cannot read file.\n");
+        NW4R_WARNING("DvdSoundArchive::LoadLabelStringData cannot read file.\n");
         return false;
     }
 
-    mFileReader.SetStringChunk(pBuffer, symbolSize);
+    mFileReader.SetStringChunk(pBuffer, chunkSize);
     return true;
 }
 
-s32 DvdSoundArchive::DvdFileStream::Read(ut::SndBuffer pDst, u32 size) {
-    if (((unsigned long)pDst & 31UL) != 0) {
+DvdSoundArchive::DvdFileStream::DvdFileStream(s32 entrynum, u32 offset, u32 size)
+    : ut::DvdLockedFileStream(entrynum), mOffset(offset), mSize(size) {
+#line 364
+    NW4R_ASSERT(mSize <= ut::DvdLockedFileStream::GetSize());
+    ut::DvdLockedFileStream::Seek(mOffset, ut::FileStream::SEEK_ORIGIN_BEG);
+}
+
+DvdSoundArchive::DvdFileStream::DvdFileStream(const DVDFileInfo* pFileInfo, u32 offset, u32 size)
+    : ut::DvdLockedFileStream(pFileInfo, false), mOffset(offset), mSize(size) {
+#line 374
+    NW4R_ASSERT(mSize <= ut::DvdLockedFileStream::GetSize());
+    ut::DvdLockedFileStream::Seek(mOffset, ut::FileStream::SEEK_ORIGIN_BEG);
+}
+
+s32 DvdSoundArchive::DvdFileStream::Read(void* pDst, u32 size) {
 #line 381
-        nw4r::db::Panic("snd_DvdSoundArchive.cpp", __LINE__,
-                        "NW4R:Alignment Error(0x%x)\n"
-                        "buf must be aligned to 32 bytes boundary.",
-                        (unsigned long)pDst);
+    NW4R_DB_ASSERT(((u32)pDst & 31) == 0, "NW4R:Alignment Error(0x%x)\nbuf must be aligned to 32 bytes boundary.", pDst);
+    NW4R_DB_ASSERT((size & 31) == 0, "NW4R:Alignment Error(0x%x)\nlength must be aligned to 32 bytes boundary.", size);
+
+    u32 fileOffset = ut::DvdLockedFileStream::Tell();
+    if (fileOffset + size > mOffset + mSize) {
+        size = ut::RoundUp(mOffset + mSize - fileOffset, 32);
     }
 
-    if ((size & 31UL) != 0) {
-#line 382
-        nw4r::db::Panic("snd_DvdSoundArchive.cpp", __LINE__,
-                        "NW4R:Alignment Error(0x%x)\n"
-                        "length must be aligned to 32 bytes boundary.",
-                        size);
-    }
-
-    u32 length = size;
-    u32 position = mFilePosition.Tell();
-    u32 limit = mOffset + mSize;
-    if (position + length > limit) {
-        length = (limit - position + 31UL) & ~31UL;
-    }
-
-    return ut::DvdLockedFileStream::Read(pDst, length);
+    return ut::DvdLockedFileStream::Read(pDst, size);
 }
 
 void DvdSoundArchive::DvdFileStream::Seek(s32 offset, u32 origin) {
-    s32 position;
     switch (origin) {
     case ut::FileStream::SEEK_ORIGIN_BEG:
-        position = offset + (s32)mOffset;
+        offset += mOffset;
         break;
     case ut::FileStream::SEEK_ORIGIN_CUR:
-        position = offset + (s32)mFilePosition.Tell();
+        offset += ut::DvdLockedFileStream::Tell();
         break;
     case ut::FileStream::SEEK_ORIGIN_END:
-        position = (s32)(mOffset + mSize) - offset;
+        offset = mOffset + mSize - offset;
         break;
     default:
 #line 407
-        nw4r::db::Panic("snd_DvdSoundArchive.cpp", __LINE__,
-                        "Unsupported Seek origin");
+        NW4R_PANIC("Unsupported Seek origin");
         return;
     }
 
-    if (position < (s32)mOffset) {
-        position = (s32)mOffset;
-    } else if (position > (s32)(mOffset + mSize)) {
-        position = (s32)(mOffset + mSize);
+    if (offset < mOffset) {
+        offset = mOffset;
+    } else if (offset > mOffset + mSize) {
+        offset = mOffset + mSize;
     }
 
-    ut::DvdLockedFileStream::Seek(position, ut::FileStream::SEEK_ORIGIN_BEG);
+    ut::DvdLockedFileStream::Seek(offset, ut::FileStream::SEEK_ORIGIN_BEG);
 }
 
-}  // namespace snd
-}  // namespace nw4r
+} // namespace snd
+} // namespace nw4r

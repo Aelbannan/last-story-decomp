@@ -43,10 +43,28 @@ public:
     void fn_802CFB24();  // starts action 6: needle
 
     // Inlined everywhere; the names are descriptive.
-    void StartMotion(int motionNo, int loop);
+    void StartMotion(int motionNo, int loop) {
+        mModel.mUnk34C = 1;
+        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.SetMotionSpeed(0, 1.0f);
+        mModel.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
+    }
     void StartWait();                    // action 0
     void StartRevive(CharaTask* chara);  // action 7
-    void StartDead();                    // action 2
+    // Action 2, inlined in 0x802CE504 and in Em209BigGolem (0x802CCC24).
+    void StartDead() {
+        fn_802CFAE4();
+        ClearConditionEffect();
+        fn_80178A6C();
+        fn_8015495C(0, 1, 1, 1);
+        fn_8016DA4C();
+        mActionMode = 2;
+        SetControlMode(3);
+        StartMotion(46, 0);
+        mUnk574 = lbl_807C7030;
+        mUnk1434 = 30;
+        StopModelEfp(1);
+    }
     void StartAttack();                  // action 8
     void ControlNeedle();                // action 6
     void ControlAppear();                // action 9

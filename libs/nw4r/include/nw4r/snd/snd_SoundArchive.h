@@ -4,7 +4,7 @@
 
 #include <nw4r/snd/snd_Types.h>
 
-#include <nw4r/ut.h>
+#include <nw4r/ut/ut_FileStream.h>
 
 namespace nw4r {
 namespace snd {

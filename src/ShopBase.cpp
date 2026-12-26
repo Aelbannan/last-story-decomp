@@ -13,6 +13,7 @@
 #include "Inventory.h"
 #include "MarketTask.h"
 #include "MenuCommonTask.h"
+#include "Unk80116EB8.h"
 #include "atn/Csv.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskInstance.h"
@@ -25,8 +26,6 @@
 
 extern "C" {
 
-int fn_8011728C(int category, const db::Item* item);  // is the item in a category of the menu
-int fn_801173A8(const db::Item* item);                // place of the category of an item
 int fn_8021150C(int id);                              // index of an item
 int fn_8021C6A4(wchar_t* text, const db::wp::SP* skill);  // text of a skill, 0 if there is none
 

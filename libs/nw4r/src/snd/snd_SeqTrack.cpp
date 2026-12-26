@@ -558,9 +558,3 @@ Channel* SeqTrack::NoteOn(int key, int velocity, s32 length, bool tie) {
 } // namespace detail
 } // namespace snd
 } // namespace nw4r
-
-// Retail emits the out-of-line copy of this inline virtual in this unit.
-u32 nw4r::snd::SoundArchivePlayer::detail_ConvertLabelStringToSoundId(
-    const char* pLabel) {
-    return mSoundArchive->ConvertLabelStringToSoundId(pLabel);
-}

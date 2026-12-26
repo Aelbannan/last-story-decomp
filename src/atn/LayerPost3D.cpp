@@ -1,0 +1,14 @@
+#include "atn/LayerPost3D.h"
+
+#include "atn/RenderManager.h"
+
+namespace atn {
+
+LayerPost3D::LayerPost3D() : Layer3D("3DPost", -1, -1, 1) {}
+
+void LayerPost3D::vfunc5() {
+    RenderManager::instance_->fn_800C0508(0);
+    Layer3D::vfunc5();
+}
+
+}  // namespace atn

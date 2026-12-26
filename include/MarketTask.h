@@ -31,10 +31,10 @@ public:
     void fn_804A233C();                 // 0x804A233C: moves the prices on
     int fn_804A24C4(int id) const;      // 0x804A24C4: is the item in the market
     int fn_804A251C(int id) const;      // 0x804A251C: its price
-    int fn_804A26DC() const;            // 0x804A26DC
+    int fn_804A26DC() const;            // 0x804A26DC: global flag 251 modulo 11
     int fn_804A2724(int id) const;      // 0x804A2724: what the player has paid on average
     void fn_804A2800(int id, int num);  // 0x804A2800: adds bought items to the flags
-    void fn_804A28F8(int id);           // 0x804A28F8
+    void fn_804A28F8(int id);           // 0x804A28F8: clears those flags
 
 private:
     // Inlined in 0x804A24C4 and 0x804A251C; the name is descriptive.

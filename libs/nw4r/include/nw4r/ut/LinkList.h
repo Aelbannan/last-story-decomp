@@ -537,6 +537,8 @@ public:
      * Gets the first element.
      */
     T& GetFront() {
+#line 497 "LinkList.h"
+        NW4R_ASSERT(!IsEmpty());
         return *GetBeginIter();
     }
     const T& GetFront() const {
@@ -561,15 +563,17 @@ public:
         return Iterator(LinkListImpl::GetIteratorFromPointer(pNode));
     }
 
-    static LinkListNode* GetNodeFromPointer(T* pElem) {
-        return reinterpret_cast<LinkListNode*>(reinterpret_cast<char*>(pElem) +
-                                               Ofs);
+    static LinkListNode* GetNodeFromPointer(T* p) {
+#line 563 "LinkList.h"
+        NW4R_ASSERT_PTR(p);
+        return reinterpret_cast<LinkListNode*>(reinterpret_cast<char*>(p) + Ofs);
     }
 
     /**
      * Gets the element that embeds the specified link node.
      */
     static T* GetPointerFromNode(LinkListNode* p) {
+#line 573 "LinkList.h"
         NW4R_ASSERT_PTR(p);
         return reinterpret_cast<T*>(reinterpret_cast<char*>(p) - Ofs);
     }

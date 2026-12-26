@@ -135,6 +135,30 @@ bool SoundArchiveFileReader::ReadSoundInfo(
     return true;
 }
 
+bool SoundArchiveFileReader::ReadSound3DParam(
+    u32 id, SoundArchive::Sound3DParam* pParam) const {
+    const SoundArchiveFile::SoundCommonInfo* pCmnInfo =
+        impl_GetSoundInfo(id);
+
+    if (pCmnInfo == NULL) {
+        return false;
+    }
+
+    const SoundArchiveFile::Sound3DParam* pSrc =
+        Util::GetDataRefAddress0(pCmnInfo->param3dRef, mInfo);
+
+    if (pSrc == NULL) {
+        return false;
+    }
+
+    pParam->flags = pSrc->flags;
+    pParam->decayCurve = pSrc->decayCurve;
+    pParam->decayRatio = pSrc->decayRatio;
+    pParam->dopplerFactor = pSrc->dopplerFactor;
+
+    return true;
+}
+
 bool SoundArchiveFileReader::ReadSeqSoundInfo(
     u32 id, SoundArchive::SeqSoundInfo* pInfo) const {
 
@@ -357,6 +381,10 @@ u32 SoundArchiveFileReader::GetGroupCount() const {
     }
 
     return pTable->count - 1;
+}
+
+const char* SoundArchiveFileReader::GetSoundLabelString(u32 id) const {
+    return GetString(GetSoundStringId(id));
 }
 
 u32 SoundArchiveFileReader::GetSoundUserParam(u32 id) const {

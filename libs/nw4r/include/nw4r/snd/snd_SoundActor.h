@@ -38,15 +38,10 @@ public:
         void* pSetupArg); // at 0x18
 
     detail::ExternalSoundPlayer* detail_GetActorSoundPlayer(int idx) {
-        detail::ExternalSoundPlayer* pPlayer = NULL;
-        if (idx < 0) {
-            pPlayer = NULL;
-        } else if (idx >= ACTOR_PLAYER_COUNT) {
-            pPlayer = NULL;
-        } else {
-            pPlayer = &mActorPlayer[idx];
+        if (0 > idx || ACTOR_PLAYER_COUNT <= idx) {
+            return NULL;
         }
-        return pPlayer;
+        return &mActorPlayer[idx];
     }
 
     const SoundActorParam& detail_GetActorParam() const {

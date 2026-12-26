@@ -11,6 +11,7 @@
 #include "GameTextList.h"
 #include "Inventory.h"
 #include "MenuCommonTask.h"
+#include "Unk80116EB8.h"
 #include "atn/Color.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskInstance.h"
@@ -30,7 +31,6 @@
 static const atn::Vector3 lbl_807C7D38(0.0f, -600.0f, 0.0f);  // its initializer is 0x801E7FD8; not used in this file
 
 extern "C" {
-const char* fn_80117200(int index);  // name of a value of the status page
 int fn_80206D18(const ArmsParam* weapon, int playerType, int slot);  // can the player use it
 int fn_8020F0AC(const EquipParam* armor, int playerType);            // can the player use it
 const EquipPriority* fn_80218BB4(int playerType);                    // of the armor
@@ -39,9 +39,6 @@ int fn_8021C6A4(wchar_t* text, const db::wp::SP* skill);             // text for
 }
 
 extern const atn::Vector4 lbl_807C7040;  // (0, 0, 0, 0)
-extern const atn::Color lbl_807C7898;    // for a better value
-extern const atn::Color lbl_807C78A8;    // for a worse one
-extern const atn::Color lbl_807C78B8;    // for the same one
 
 // Order of the lists. All names are descriptive.
 template <float ParamCommon::*VALUE>

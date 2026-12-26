@@ -14,6 +14,7 @@
 #include "MenuCommonTask.h"
 #include "NewCampTask.h"
 #include "SetConfig.h"
+#include "Unk80116EB8.h"
 #include "atn/Csv.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskInstance.h"
@@ -29,8 +30,6 @@ extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 extern "C" {
 int wcsncmp(const wchar_t* s1, const wchar_t* s2, size_t n);  // not declared in wchar.h
-
-const wchar_t* fn_80116EB8(const MenuTextId* text);  // the text of a reference
 }
 
 static const NewCampPartsBase::PartName sPartNames[NewCampPartsOption::PART_NUM] = {

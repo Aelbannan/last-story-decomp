@@ -431,6 +431,11 @@ _RE_VOID_POINTER = re.compile(r"\bvoid\s*\*")
 # library finds the chunks of its heap with steps on char* (chunk2mem, chunk_plus_offset).
 _MALLOC_LIBRARY_FILES = re.compile(r"(?:^|/)(?:src/dlmalloc\.cpp|include/dlmalloc\.h)$")
 _RE_MALLOC_POINTER = re.compile(r"\bvoid\s*\*|\(char\*\)")
+# Sound archives of Nintendo's NW4R library (DVD, archive and player; game text 0x8059D7DC to 0x805A2244). Buffers and file
+# data are void* in the interface of the library, as in its own headers in libs/nw4r.
+_SOUND_LIBRARY_FILES = re.compile(
+    r"(?:^|/)src/(?:snd/(?:Dvd)?SoundArchive|nw4r/snd/SoundArchivePlayer)\.cpp$"
+)
 # Single lines of them.
 _WIFI_LIBRARY_LINES = {
     # The bus clock among the OS globals (OS_BUS_CLOCK of the SDK, whose header conflicts with the types of GameSpy).
@@ -471,7 +476,7 @@ def _code_rule_text(path: Path, code: str) -> str:
     for file, line in _WIFI_LIBRARY_LINES.items():
         if path.as_posix().endswith(file) and line.match(code):
             return ""
-    if _WIFI_LIBRARY_FILES.search(path.as_posix()):
+    if _WIFI_LIBRARY_FILES.search(path.as_posix()) or _SOUND_LIBRARY_FILES.search(path.as_posix()):
         return _RE_VOID_POINTER.sub("", code)
     if _MALLOC_LIBRARY_FILES.search(path.as_posix()):
         return _RE_MALLOC_POINTER.sub("", code)

@@ -414,6 +414,17 @@ atn/LayerOcclusionCPU.cpp:
 	.sbss       start:0x8087EFA0 end:0x8087EFA8
 	.sdata2     start:0x80880F40 end:0x80880F60
 
+atn/LayerPost3D.cpp:
+	.text       start:0x800B66A4 end:0x800B675C
+	.rodata     start:0x80732E58 end:0x80732E78
+	.data       start:0x807790E8 end:0x80779128
+
+atn/LayerPostFx.cpp:
+	.text       start:0x800B675C end:0x800B68BC
+	.rodata     start:0x80732E78 end:0x80732E98
+	.data       start:0x80779128 end:0x80779160
+	.sdata2     start:0x80880F60 end:0x80880F68
+
 atn/LayerReflect.cpp:
 	.text       start:0x800B68BC end:0x800B6BEC
 	.rodata     start:0x80732E98 end:0x80732ED0
@@ -468,8 +479,10 @@ atn/Shader.cpp:
 	.sdata2     start:0x80881140 end:0x80881150
 
 unk/unk_800C5644.cpp:
-	.text       start:0x800C5644 end:0x800C5F5C
+	.text       start:0x800C5644 end:0x800C6128
 	.rodata     start:0x807338C8 end:0x80733FF8
+	.data       start:0x80779368 end:0x807794A8
+	.bss        start:0x807C75A0 end:0x807C75B0
 	.sdata2     start:0x80881150 end:0x80881158
 
 atn/SoftKeyboardBase.cpp:
@@ -516,8 +529,8 @@ atn/TaskBase.cpp:
 	.data       start:0x807796F0 end:0x80779700
 	.bss        start:0x807C75D0 end:0x807C75E8
 
-unk/unk_800D5A3C.cpp:
-	.text       start:0x800D5A3C end:0x800D5C84
+atn/Texture.cpp:
+	.text       start:0x800D5738 end:0x800D5C84
 	.rodata     start:0x80734638 end:0x80734640
 	.sdata2     start:0x808811D8 end:0x808811E0
 
@@ -668,6 +681,14 @@ Event/Camera.cpp:
 	.sdata      start:0x8087D980 end:0x8087D988
 	.sdata2     start:0x808816A8 end:0x80881718
 
+unk/unk_80116EB8.cpp:
+	.text       start:0x80116EB8 end:0x8011770C
+	.ctors      start:0x8072D2D0 end:0x8072D2D4
+	.rodata     start:0x80736748 end:0x80736AA8
+	.bss        start:0x807C7898 end:0x807C7AF0
+	.sdata      start:0x8087D988 end:0x8087D990
+	.sdata2     start:0x80881718 end:0x80881748
+
 CampSaveLoad.cpp:
 	.text       start:0x8011770C end:0x8011BD14
 	.rodata     start:0x80736AA8 end:0x80736EF0
@@ -726,11 +747,11 @@ CharaStatus.cpp:
 	.sdata2     start:0x80881900 end:0x80881958
 
 unk/unk_80135284.cpp:
-	.text       start:0x80135284 end:0x801352F8
+	.text       start:0x80135284 end:0x80135384
 	.sdata2     start:0x80881958 end:0x80881960
 
 CharaTask.cpp:
-	.text       start:0x801354B4 end:0x8017CB9C
+	.text       start:0x80135384 end:0x8017CB9C
 	.rodata     start:0x80737390 end:0x807380A0
 	.data       start:0x8077A720 end:0x8077C948
 	.bss        start:0x807C7B10 end:0x807C7B48
@@ -931,6 +952,11 @@ chr/ControlMountle.cpp:
 	.sbss       start:0x8087F108 end:0x8087F110
 	.sdata2     start:0x80882698 end:0x80882748
 
+chr/ControlMoveCursor.cpp:
+	.text       start:0x801C3414 end:0x801C3DCC
+	.data       start:0x80781B90 end:0x80781BF0
+	.sdata2     start:0x80882748 end:0x80882778
+
 chr/ControlOneMotion.cpp:
 	.text       start:0x801C3DCC end:0x801C4738
 	.rodata     start:0x8073B718 end:0x8073B778
@@ -1081,8 +1107,8 @@ atn/D2A_Frame.cpp:
 	.data       start:0x80782AA0 end:0x80782AD8
 	.sdata2     start:0x80882C10 end:0x80882C28
 
-unk/unk_801F03AC.cpp:
-	.text       start:0x801F03AC end:0x801F0670
+unk/unk_801F0364.cpp:
+	.text       start:0x801F0364 end:0x801F0AC0
 	.rodata     start:0x8073CDC8 end:0x8073CDD0
 	.sdata2     start:0x80882C28 end:0x80882C30
 
@@ -1099,17 +1125,23 @@ atn/D2A_Manager.cpp:
 	.sdata2     start:0x80882C40 end:0x80882C58
 
 atn/D2A_Message.cpp:
-	.text       start:0x801F2398 end:0x801F33D4
+	.text       start:0x801F2398 end:0x801F3490
 	.ctors      start:0x8072D2FC end:0x8072D300
 	.rodata     start:0x8073E300 end:0x8073E380
 	.data       start:0x80782B68 end:0x80782BB0
 	.bss        start:0x807C7F68 end:0x807C7F80
 	.sdata2     start:0x80882C58 end:0x80882C78
 
+unk/unk_801F3490.cpp:
+	.text       start:0x801F3490 end:0x801F3EF4
+	.rodata     start:0x8073E380 end:0x8073E3F0
+	.data       start:0x80782BB0 end:0x80782BD0
+
 atn/D2A_Reference.cpp:
-	.text       start:0x801F3F74 end:0x801F3FF8
+	.text       start:0x801F3EF4 end:0x801F3FF8
 	.rodata     start:0x8073E3F0 end:0x8073E408
 	.data       start:0x80782BD0 end:0x80782C08
+	.sdata2     start:0x80882C78 end:0x80882C80
 
 atn/D2A_Task.cpp:
 	.text       start:0x801F3FF8 end:0x801F4FF4
@@ -1704,6 +1736,12 @@ Em208Queen.cpp:
 	.data       start:0x80786820 end:0x80786990
 	.bss        start:0x807C83B8 end:0x807C83C8
 	.sdata2     start:0x808843E8 end:0x808844C0
+
+Em209BigGolem.cpp:
+	.text       start:0x802CCB20 end:0x802CCFD8
+	.rodata     start:0x80746EA8 end:0x80746ED0
+	.data       start:0x80786990 end:0x80786B00
+	.sdata2     start:0x808844C0 end:0x808844E0
 
 Em209SmallGolem.cpp:
 	.text       start:0x802CCFD8 end:0x802D0038
@@ -2809,7 +2847,7 @@ MapTask.cpp:
 	.sdata2     start:0x80887160 end:0x808871B0
 
 MarketTask.cpp:
-	.text       start:0x804A1DDC end:0x804A26DC
+	.text       start:0x804A1DDC end:0x804A29C4
 	.rodata     start:0x807570C0 end:0x80757108
 	.data       start:0x80790778 end:0x807907B0
 	.sdata2     start:0x808871B0 end:0x808871D0
@@ -3332,13 +3370,20 @@ SkillEffectManager.cpp:
 	.sdata2     start:0x808881C0 end:0x80888218
 
 snd/DvdSoundArchive.cpp:
-	.text       start:0x8059D8B4 end:0x8059E0A8
+	.text       start:0x8059D7DC end:0x8059E220
+	.rodata     start:0x807622E0 end:0x80762660
+	.data       start:0x80796B60 end:0x80796D18
 
 snd/SoundArchive.cpp:
-	.text       start:0x8059E298 end:0x8059E7F0
+	.text       start:0x8059E220 end:0x8059E7F0
+	.rodata     start:0x80762660 end:0x807626F8
+	.data       start:0x80796D18 end:0x80796D38
 
 nw4r/snd/SoundArchivePlayer.cpp:
-	.text       start:0x8059EB20 end:0x805A1F30
+	.text       start:0x8059E7F0 end:0x805A2244
+	.rodata     start:0x807626F8 end:0x80763228
+	.data       start:0x80796D38 end:0x80797330
+	.sdata2     start:0x80888218 end:0x80888220
 
 SongManager.cpp:
 	.text       start:0x805A2244 end:0x805A38F4
@@ -5428,7 +5473,7 @@ snd/snd_MidiSeqPlayer.cpp:
 
 snd/snd_MmlParser.cpp:
 	.text       start:0x8070F440 end:0x8071060C
-	.data       start:0x807C5F50 end:0x807C6170
+	.data       start:0x807C5F50 end:0x807C6180
 	.sdata      start:0x8087EE18 end:0x8087EE28
 	.sbss       start:0x808804C8 end:0x808804D0
 	.sdata2     start:0x80889170 end:0x80889190
@@ -5439,6 +5484,7 @@ snd/snd_MmlSeqTrack.cpp:
 
 snd/snd_MmlSeqTrackAllocator.cpp:
 	.text       start:0x807106D0 end:0x807107E0
+	.data       start:0x807C6190 end:0x807C61A8
 
 snd/snd_PlayerHeap.cpp:
 	.text       start:0x807107E0 end:0x807109FC

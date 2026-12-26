@@ -1,26 +1,36 @@
-// nw4r::snd::SoundArchive implementation (retail snd_SoundArchive.cpp).
-#include "snd/SoundArchive.h"
+// nw4r::snd::SoundArchive (retail snd_SoundArchive.cpp), built by the game with its own flags as DvdSoundArchive.cpp.
+#include <nw4r/snd/snd_SoundArchive.h>
+#include <nw4r/snd/snd_SoundArchiveFile.h>
+
+#include <nw4r/db/db_assert.h>
+
+#include <stdio.h>
+#include <string.h>
 
 extern "C" {
-unsigned long strlen(const char* str);
-char* strncpy(char* dst, const char* src, unsigned long num);
-char* strncat(char* dst, const char* src, unsigned long num);
-int sprintf(char* dst, const char* fmt, ...);
-const char* strrchr(const char* str, int ch);
-extern unsigned long* lbl_8087EE88;
-extern char* lbl_8087EE8C;
+char* strrchr(const char* str, int ch);  // missing in the header of the library
+extern unsigned int* lbl_8087EE88;  // 0x8087EE88: one bit for each file that is in the folder below
+extern char* lbl_8087EE8C;          // 0x8087EE8C: "stream"
 }
 
 namespace nw4r {
 namespace snd {
 
-void SoundArchive::Setup(detail::SoundArchiveFileReader* pReader) {
-    if (pReader == NULL) {
-#line 75
-        nw4r::db::Panic("snd_SoundArchive.cpp", __LINE__,
-                        "NW4R:Pointer must not be NULL (fileReader)");
-    }
-    mFileReader = pReader;
+SoundArchive::SoundArchive() : mFileReader(NULL) {
+    mExtFileRoot[0] = '/';
+    mExtFileRoot[1] = '\0';
+}
+
+SoundArchive::~SoundArchive() {}
+
+bool SoundArchive::IsAvailable() const {
+    return mFileReader != NULL;
+}
+
+void SoundArchive::Setup(detail::SoundArchiveFileReader* fileReader) {
+#line 75 "snd_SoundArchive.cpp"
+    NW4R_ASSERT_PTR(fileReader);
+    mFileReader = fileReader;
 }
 
 void SoundArchive::Shutdown() {
@@ -115,131 +125,92 @@ bool SoundArchive::detail_ReadFilePos(u32 fileId, u32 posId,
     return mFileReader->ReadFilePos(fileId, posId, pPos);
 }
 
-ut::FileStream* SoundArchive::detail_OpenFileStream(u32 id,
-                                                    ut::SndBuffer pBuffer,
-                                                    int bufferSize) const {
+ut::FileStream* SoundArchive::detail_OpenFileStream(u32 id, void* pBuffer, int bufferSize) const {
     FileInfo fileInfo;
     if (!mFileReader->ReadFileInfo(id, &fileInfo)) {
         return NULL;
     }
 
-    const char* extFilePath = fileInfo.extFilePath;
-    u32 fileSize = fileInfo.fileSize;
-    if (extFilePath != NULL) {
-        if ((lbl_8087EE88[id >> 5] & (1UL << (id & 31))) != 0) {
+    const char* pExtPath = fileInfo.extFilePath;
+    if (pExtPath != NULL) {
+        if (lbl_8087EE88[id / 32] & (1 << (id % 32))) {
             char path[FILE_PATH_MAX];
-            const char* slashPos = strrchr(extFilePath, '/');
-            if (slashPos != NULL) {
-                sprintf(path, "%s%s", lbl_8087EE8C, slashPos);
+            const char* pName = strrchr(pExtPath, '/');
+            if (pName != NULL) {
+                sprintf(path, "%s%s\0", lbl_8087EE8C, pName);
             } else {
-                sprintf(path, "%s/%s", lbl_8087EE8C, extFilePath);
+                sprintf(path, "%s/%s\0", lbl_8087EE8C, pExtPath);
             }
-
-            if (path[0] == '/') {
-                return OpenExtStream(pBuffer, bufferSize, path, 0,
-                                     fileSize);
-            }
-
-            unsigned long pathLen = strlen(path);
-            unsigned long rootLen = strlen(mExtFileRoot);
-            if (pathLen + rootLen >= FILE_PATH_MAX) {
-#line 366
-                nw4r::db::Warning("snd_SoundArchive.cpp", __LINE__,
-                                  "Too long file path \"%s/%s\"", mExtFileRoot,
-                                  path);
-                return NULL;
-            }
-
-            char extPath[FILE_PATH_MAX];
-            strncpy(extPath, mExtFileRoot, rootLen + 1);
-            strncat(extPath, path, pathLen + 1);
-            return OpenExtStream(pBuffer, bufferSize, extPath, 0,
-                                 fileSize);
+            return OpenExtStreamImpl(pBuffer, bufferSize, path, 0, fileInfo.fileSize);
         }
-
-        if (extFilePath[0] == '/') {
-            return OpenExtStream(pBuffer, bufferSize, extFilePath, 0,
-                                 fileSize);
-        }
-
-        unsigned long pathLen = strlen(extFilePath);
-        unsigned long rootLen = strlen(mExtFileRoot);
-        if (pathLen + rootLen >= FILE_PATH_MAX) {
-#line 366
-            nw4r::db::Warning("snd_SoundArchive.cpp", __LINE__,
-                              "Too long file path \"%s/%s\"", mExtFileRoot,
-                              extFilePath);
-            return NULL;
-        }
-
-        char path[FILE_PATH_MAX];
-        strncpy(path, mExtFileRoot, rootLen + 1);
-        strncat(path, extFilePath, pathLen + 1);
-        return OpenExtStream(pBuffer, bufferSize, path, 0, fileSize);
+        return OpenExtStreamImpl(pBuffer, bufferSize, pExtPath, 0, fileInfo.fileSize);
     }
 
     FilePos filePos;
-    if (!mFileReader->ReadFilePos(id, 0, &filePos)) {
+    if (!detail_ReadFilePos(id, 0, &filePos)) {
         return NULL;
     }
 
     GroupInfo groupInfo;
-    if (!mFileReader->ReadGroupInfo(filePos.groupId, &groupInfo)) {
+    if (!detail_ReadGroupInfo(filePos.groupId, &groupInfo)) {
         return NULL;
     }
 
     GroupItemInfo itemInfo;
-    if (!mFileReader->ReadGroupItemInfo(filePos.groupId, filePos.index,
-                                        &itemInfo)) {
+    if (!detail_ReadGroupItemInfo(filePos.groupId, filePos.index, &itemInfo)) {
         return NULL;
     }
 
     u32 offset = groupInfo.offset + itemInfo.offset;
     u32 size = itemInfo.size;
-    const char* groupExtPath = groupInfo.extFilePath;
 
-    if (groupExtPath == NULL) {
-        return OpenStream(pBuffer, bufferSize, offset, size);
+    if (groupInfo.extFilePath != NULL) {
+        return OpenExtStreamImpl(pBuffer, bufferSize, groupInfo.extFilePath, offset, size);
     }
 
-    if (groupExtPath[0] == '/') {
-        return OpenExtStream(pBuffer, bufferSize, groupExtPath, offset, size);
-    }
+    return OpenStream(pBuffer, bufferSize, offset, size);
+}
 
-    unsigned long pathLen = strlen(groupExtPath);
-    unsigned long rootLen = strlen(mExtFileRoot);
-    if (pathLen + rootLen >= FILE_PATH_MAX) {
+ut::FileStream* SoundArchive::OpenExtStreamImpl(void* pBuffer, int bufferSize, const char* pExtPath, u32 offset,
+                                                u32 size) const {
+    char pathBuffer[FILE_PATH_MAX];
+    const char* pPath;
+
+    if (pExtPath[0] == '/') {
+        pPath = pExtPath;
+    } else {
+        u32 fileLen = strlen(pExtPath);
+        u32 dirLen = strlen(mExtFileRoot);
+
+        if (fileLen + dirLen >= FILE_PATH_MAX) {
 #line 366
-        nw4r::db::Warning("snd_SoundArchive.cpp", __LINE__,
-                          "Too long file path \"%s/%s\"", mExtFileRoot,
-                          groupExtPath);
-        return NULL;
+            NW4R_WARNING("Too long file path \"%s/%s\"", mExtFileRoot, pExtPath);
+            return NULL;
+        }
+
+        strncpy(pathBuffer, mExtFileRoot, dirLen + 1);
+        strncat(pathBuffer, pExtPath, fileLen + 1);
+        pPath = pathBuffer;
     }
 
-    char path[FILE_PATH_MAX];
-    strncpy(path, mExtFileRoot, rootLen + 1);
-    strncat(path, groupExtPath, pathLen + 1);
-    return OpenExtStream(pBuffer, bufferSize, path, offset, size);
+    return OpenExtStream(pBuffer, bufferSize, pPath, offset, size);
 }
 
 void SoundArchive::SetExternalFileRoot(const char* pExtFileRoot) {
-    unsigned long length = strlen(pExtFileRoot);
-    unsigned long nullPos = length;
+    u32 length = strlen(pExtFileRoot);
+    u32 nullPos = length;
 
     if (pExtFileRoot[length - 1] != '/') {
         mExtFileRoot[length] = '/';
-        nullPos = length + 1;
+        nullPos++;
     }
 
-    if (nullPos >= FILE_PATH_MAX) {
 #line 388
-        nw4r::db::Panic("snd_SoundArchive.cpp", __LINE__,
-                        "NW4R:Failed assertion nullPos < FILE_PATH_MAX");
-    }
+    NW4R_ASSERT(nullPos < FILE_PATH_MAX);
 
     mExtFileRoot[nullPos] = '\0';
     strncpy(mExtFileRoot, pExtFileRoot, length);
 }
 
-}  // namespace snd
-}  // namespace nw4r
+} // namespace snd
+} // namespace nw4r

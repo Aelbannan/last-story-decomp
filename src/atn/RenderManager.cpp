@@ -38,8 +38,6 @@
 #include <revolution/VI.h>
 #include <string.h>
 
-extern "C" void fn_800C5644();
-
 namespace atn {
 
 RenderManager* RenderManager::instance_;
@@ -181,7 +179,7 @@ RenderManager::FrameCallback::FrameCallback(Function function, void* arg) : mFun
 
 void RenderManager::fn_800BD9C0(int nodeSize, const std::string&) {
     mNodes.Create(nodeSize);
-    fn_800C5644();
+    Unk8087EFE0::fn_800C5644();
     LightList::fn_8007A100();
     int width = GraphicsDevice::instance_->mWidth;
     int height = GraphicsDevice::instance_->mHeight;

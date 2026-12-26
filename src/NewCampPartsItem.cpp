@@ -13,6 +13,7 @@
 #include "MemoryTag.h"
 #include "MenuCommonTask.h"
 #include "NewCampTask.h"
+#include "Unk80116EB8.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskInstance.h"
 #include "atn/D3Anime.h"
@@ -26,9 +27,6 @@
 extern "C" {
 int fn_8021150C(int id);                              // index of an item
 int fn_8021175C(const db::Item* item);                // is it item 101
-int fn_8011728C(int category, const db::Item* item);  // is the item in a category of the menu
-int fn_801173A8(const db::Item* item);                // place of the category of an item
-const wchar_t* fn_8011745C(int category);             // name of a category
 }
 
 static const NewCampPartsBase::PartName sPartNames[NewCampPartsItem::PART_NUM] = {

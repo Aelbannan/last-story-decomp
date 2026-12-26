@@ -65,13 +65,26 @@ public:
     std::vector<Entry> mShaders;  // +0x04
 };
 
-// All loaded shaders. The name is unknown.
+// All loaded shaders, sizeof 0x24. The name is unknown.
 class Unk8087EFE0 {
 public:
-    ShaderLod* fn_800C5F5C(const char* name);  // 0x800C5F5C
-    ShaderLod* fn_800C5FF0(unsigned int crc);  // 0x800C5FF0
+    Unk8087EFE0();              // inlined in 0x800C5644
+    static void fn_800C5644();  // 0x800C5644: creates lbl_8087EFE0
+
+    ShaderLod* fn_800C5F5C(const char* name) const;  // 0x800C5F5C
+    ShaderLod* fn_800C5FF0(unsigned int crc) const;  // 0x800C5FF0
     // 0x800C607C: material that replaces a missing one, for a negative material number.
     Material* fn_800C607C(int materialNo);
+
+private:
+    // Inlined in the constructor, the names are descriptive.
+    void AddModel(const char* name);
+    void CreateShaderLods();
+    Shader* FindShader(const char* name);  // inlined in 0x800C607C, the name is descriptive
+
+    std::vector<Shader*> mShaders;        // +0x00
+    std::vector<LH_Model*> mModels;       // +0x0C: files of the shaders
+    std::vector<ShaderLod*> mShaderLods;  // +0x18
 };
 
 }  // namespace atn

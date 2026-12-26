@@ -176,7 +176,7 @@ void GraphicsDevice::fn_80071220() {
 
 GraphicsDevice::GraphicsDevice()
     : mWidth(0), mHeight(0), mIsWide(0), mClearColor(0xFF000000), mClearDepth(GX_CLEAR_Z_MAX), mFifo(0),
-      mFifoBuffer(0), mOffsetX(0.0f), mOffsetY(0.0f), mViewportX(0), mViewportY(0), mViewportWidth(0),
+      mFifoBuffer(0), mOffset(0.0f, 0.0f), mViewportX(0), mViewportY(0), mViewportWidth(0),
       mViewportHeight(0), mFrameBuffers(), mDrawBuffer(0), mDisplayBuffer(0), mMaterial(0), mMaterialFlags(0),
       mProjection(0), mDescriptor(0), mTextureCache(0), mOldCallback(0) {}
 
@@ -1416,9 +1416,9 @@ void GraphicsDevice::fn_80075F58(int x, int y, int width, int height) {
     mViewportY = y;
     mViewportWidth = width;
     mViewportHeight = height;
-    GXSetViewport(mOffsetX + mViewportX, mOffsetY + mViewportY, mViewportWidth + mOffsetX, mViewportHeight + mOffsetY,
+    GXSetViewport(mOffset.x + mViewportX, mOffset.y + mViewportY, mViewportWidth + mOffset.x, mViewportHeight + mOffset.y,
                   0.0f, 1.0f);
-    GXSetScissor(mOffsetX + mViewportX, mOffsetY + mViewportY, mViewportWidth + mOffsetX, mViewportHeight + mOffsetY);
+    GXSetScissor(mOffset.x + mViewportX, mOffset.y + mViewportY, mViewportWidth + mOffset.x, mViewportHeight + mOffset.y);
 }
 
 void GraphicsDevice::fn_800760BC(int x, int y, int width, int height) {

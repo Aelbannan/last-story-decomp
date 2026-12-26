@@ -11,17 +11,6 @@
 
 #include <revolution/OS.h>
 
-extern "C" const char lbl_80796E34[];
-extern "C" const char lbl_80796DF8[];
-extern "C" const char lbl_80797128[];
-extern "C" const char lbl_80797104[];
-extern "C" const char lbl_80797098[];
-extern "C" const char lbl_80797074[];
-extern "C" const char lbl_807970F8[];
-extern "C" const char lbl_807970D4[];
-extern "C" const char lbl_807970C8[];
-extern "C" const char lbl_807970A4[];
-
 namespace nw4r {
 namespace snd {
 
@@ -114,16 +103,6 @@ public:
     static DebugSoundType GetSoundType() {
         return DEBUG_SOUND_TYPE_SEQSOUND;
     }
-    static const char* WarnFile() { return lbl_80796E34; }
-    static const char* WarnMsg() { return lbl_80796DF8; }
-    static const char* AssertEmptyFile() { return lbl_80797128; }
-    static const char* AssertEmptyMsg() { return lbl_80797104; }
-    static const char* AssertElemFile() { return lbl_80797098; }
-    static const char* AssertElemMsg() { return lbl_80797074; }
-    static const char* AssertPtrFile() { return lbl_807970F8; }
-    static const char* AssertPtrMsg() { return lbl_807970D4; }
-    static const char* AssertNodeFile() { return lbl_807970C8; }
-    static const char* AssertNodeMsg() { return lbl_807970A4; }
 
 private:
     typedef void (*SeqLoadCallback)(bool success, const void* pBase,

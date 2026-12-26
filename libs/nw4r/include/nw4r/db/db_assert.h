@@ -46,6 +46,17 @@ namespace nw4r
             (void)((p) != NULL || (nw4r::db::Panic(__FILE__, __LINE__, "NW4R:Pointer must not be NULL (" #p ")"), 0))
         #endif
 
+        // Assert and warning with a message of their own.
+        #ifdef NDEBUG
+        #define NW4R_ASSERTMSG(exp, ...) ((void)0)
+        #define NW4R_WARNINGMSG(exp, ...) ((void)0)
+        #else
+        #define NW4R_ASSERTMSG(exp, ...) \
+            (void)((exp) || (nw4r::db::Panic(__FILE__, __LINE__, __VA_ARGS__), 0))
+        #define NW4R_WARNINGMSG(exp, ...) \
+            (void)((exp) || (nw4r::db::Warning(__FILE__, __LINE__, __VA_ARGS__), 0))
+        #endif
+
         /* DECL_WEAK */ void VPanic(const char* file, int line, const char* fmt, std::va_list vlist, bool halt);
         /* DECL_WEAK */ void Panic(const char* file, int line, const char* fmt, ...);
         /* DECL_WEAK */ void VWarning(const char* file, int line, const char* fmt, std::va_list vlist);

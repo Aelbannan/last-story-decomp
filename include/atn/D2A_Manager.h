@@ -29,7 +29,17 @@ public:
         ~TextTable();
         void LoadRequest(const char* name, int arg1);  // 0x801F35B4, name descriptive
         int IsLoading();                               // 0x801F362C, name descriptive
+        void fn_801F36C8(const wchar_t* text, unsigned int length);  // 0x801F36C8: splits the lines of the file
         int fn_801F3E20(std::wstring& text, unsigned int id);  // 0x801F3E20: sets the text with that number
+
+        // Inlined in the destructor and in 0x801F36C8; the name is descriptive.
+        void Clear() {
+            Destroy();
+            if (mBuffer != 0) {
+                delete[] mBuffer;
+                mBuffer = 0;
+            }
+        }
 
         int mState;        // +0x08: 1 while the file is loading, 2 when it has been read
         LH_Binary mFile;   // +0x0C

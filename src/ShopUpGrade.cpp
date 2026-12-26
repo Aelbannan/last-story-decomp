@@ -17,6 +17,7 @@
 #include "MenuCommonTask.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
+#include "Unk80116EB8.h"
 #include "atn/Color.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskInstance.h"
@@ -40,10 +41,6 @@ void fn_80580D84(atn::D2A_Task* task);
 void fn_80580DB4(ShopUpGrade::Layout* layout);
 void fn_8058AAC0();  // deletes the records of upgraded items that nobody has
 }
-
-extern const atn::Color lbl_807C7898;  // better
-extern const atn::Color lbl_807C78A8;  // worse
-extern const atn::Color lbl_807C78C8;  // the same
 
 enum {
     FLAG_SHOP_B = 215,        // the second shop is open

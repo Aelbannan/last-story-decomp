@@ -272,7 +272,7 @@ void AudioDevice::fn_80047DCC() {
                 break;
             } else if (group->mState == 2) {
                 group->mState = 3;
-                if (!nw4r::snd::fn_805A1C04(&mPlayer, group->mId - 1, group->mData, group->mWaveData)) {
+                if (!mPlayer.fn_805A1C04(group->mId - 1, group->mData, group->mWaveData)) {
                     group->mState = 4;
                 }
             } else if (group->mState == 4) {
@@ -316,7 +316,7 @@ void AudioDevice::fn_80047DCC() {
             }
         } else if (group->mState == 2) {
             group->mState = 3;
-            if (!nw4r::snd::fn_805A1C04(&mPlayer, group->mId - 1, group->mData, group->mWaveData)) {
+            if (!mPlayer.fn_805A1C04(group->mId - 1, group->mData, group->mWaveData)) {
                 group->mState = 4;
             }
             mIsLoadingExtra = 0;
@@ -356,7 +356,7 @@ void AudioDevice::fn_80047DCC() {
                 return;
             } else if (group->mState == 2) {
                 group->mState = 3;
-                if (!nw4r::snd::fn_805A1C04(&mPlayer, group->mId - 1, group->mData, group->mWaveData)) {
+                if (!mPlayer.fn_805A1C04(group->mId - 1, group->mData, group->mWaveData)) {
                     group->mState = 4;
                 }
             } else if (group->mState == 4) {
