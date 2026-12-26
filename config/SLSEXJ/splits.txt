@@ -1848,6 +1848,9 @@ GameLoadTask.cpp:
 	.ctors      start:0x8072D35C end:0x8072D360
 	.rodata     start:0x8074FB78 end:0x8074FC08
 	.data       start:0x8078B3A0 end:0x8078B400
+	.bss        start:0x807C84F0 end:0x807C8600
+	.sdata      start:0x8087DD60 end:0x8087DD70
+	.sbss       start:0x8087F458 end:0x8087F468
 	.sdata2     start:0x80885C00 end:0x80885C18
 
 GameLoadBackground.cpp:

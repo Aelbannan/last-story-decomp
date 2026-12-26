@@ -598,6 +598,7 @@ config.libs.append({
         Object(NonMatching, "Event/Sequence.cpp"),
         Object(NonMatching, "unk/unk_8054E578.cpp"),
         Object(NonMatching, "Event/Camera.cpp"),
+        Object(NonMatching, "GameLoadTask.cpp"),
         Object(Matching, "GameLoadBackground.cpp"),
         Object(Matching, "BootTask.cpp"),
         Object(Matching, "CharaManager.cpp"),

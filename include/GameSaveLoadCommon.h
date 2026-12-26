@@ -55,6 +55,7 @@ public:
 
     // 0x803B83A4: path of the save file and the offset of a slot in it. The name is from LastWorld_tools.rso.
     static void GetSaveFilename(char* name, int& offset, int slot);
+    void fn_803B85EC();          // 0x803B85EC: reads all slot headers synchronously
     void fn_803B8758(int slot);  // 0x803B8758: starts to read the header of a slot, or of all with -1
     int fn_803B87A8();           // 0x803B87A8: reads the headers, 0 when it is finished
     void fn_803B8B08(const GameSaveDataHeader* headers);  // 0x803B8B08: draws the slot list
