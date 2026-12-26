@@ -86,6 +86,10 @@ struct __vec_storage<4> {
 template <bool Value>
 struct __vec_bool {};
 
+#ifndef _MSL_NO_EXCEPTIONS
+// The library itself was built with exceptions (0x806920C0, string at 0x80766688).
+static inline void __vector_length_error() { throw length_error("vector length error"); }
+#else
 // Descriptive name. Static, because its string is in the string pool of the file that uses it (0x80745A79), while the
 // strings of the templates are in .data.
 static inline void __vector_error(const char* message) {
@@ -93,6 +97,7 @@ static inline void __vector_error(const char* message) {
     abort();
 }
 static inline void __vector_length_error() { __vector_error("vector length error"); }
+#endif
 
 // The game's MSL C++ vector: data, size, capacity; sizeof 0xC (0x8000D760, 0x8000DE44).
 // The names of the bases, their template arguments and size() are in LastWorld_tools.rso. Only the parts that existing
