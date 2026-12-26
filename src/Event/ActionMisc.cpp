@@ -12,6 +12,7 @@
 #include "GameVoice.h"
 #include "MapManager.h"
 #include "MapTask.h"
+#include "NewStaffRoll.h"
 #include "SongManager.h"
 #include "Event/Dialog.h"
 #include "Event/Manager.h"
@@ -42,7 +43,6 @@ struct EnvSoundSetting {
 };
 
 extern "C" {
-int fn_80531E84(NewStaffRoll* staffRoll);
 extern EnvSoundSetting* lbl_8087F0A0;
 extern atn::Vector2 lbl_807C8AB0[3];
 extern const atn::Vector3 lbl_807C7030;  // zero vector
@@ -379,7 +379,7 @@ int ActionCheck::vfunc0(Action* action) {
         }
         if (state.mCount >= count) {
             if (sequence->mUnk190 != 5406 ||
-                (Manager::s_Instance->mUnk2400 != 0 && fn_80531E84(Manager::s_Instance->mUnk2400) != 0)) {
+                (Manager::s_Instance->mUnk2400 != 0 && Manager::s_Instance->mUnk2400->fn_80531E84())) {
                 state.mDone = 1;
             }
         }

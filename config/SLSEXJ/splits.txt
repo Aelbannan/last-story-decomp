@@ -2830,7 +2830,7 @@ NewCampTask.cpp:
 	.sdata2     start:0x80887AB0 end:0x80887B30
 
 NewStaffRoll.cpp:
-	.text       start:0x80531090 end:0x80531E84
+	.text       start:0x80531090 end:0x80531ED4
 	.rodata     start:0x8075D450 end:0x8075D4C0
 	.data       start:0x80793888 end:0x80793940
 	.sdata      start:0x8087E4B0 end:0x8087E4B8

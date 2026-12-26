@@ -2,10 +2,12 @@
 #ifndef NEWSTAFFROLL_H
 #define NEWSTAFFROLL_H
 
+#include "atn/Task.h"
 #include "atn/Texture.h"
 #include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/SimpleArray.h"
+#include "atn/static_string.h"
 
 namespace atn {
 class FadeColor;
@@ -15,8 +17,14 @@ class FadeColor;
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class NewStaffRoll : public atn::Task {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk6C;
+    // One parsed line of the staff roll CSV, sizeof 0x110. The names are descriptive.
+    struct Unk6C {
+        int mKind;                              // +0x00: 1=FONT, 2=COPYRIGHT, 3=BRAKE, 4=END
+        float mPos;                             // +0x04
+        float mFontSize;                        // +0x08
+        int mAlign;                             // +0x0C: 0=CENTER, 1=LEFT, 2=RIGHT, 3=LEFT_R, 4=RIGHT_L
+        atn::static_string<128, wchar_t> mText; // +0x10
+    };
 
     // Inlined at 0x8048FE88; the name is descriptive.
     static NewStaffRoll* SetTask(atn::Task* parent) {
@@ -28,6 +36,9 @@ public:
     virtual bool Query();        // slot 1, 0x8053133C
     virtual void LoopExecute();  // slot 2, 0x80531820
     virtual void Draw();         // slot 3, 0x805319C8
+
+    void fn_80531398();          // 0x80531398: parses the staff roll CSV
+    bool fn_80531E84() const;    // 0x80531E84: has the last line, the END mark, been reached
 
     float mUnk48;                    // +0x48, 0x805310CC
     float mSpeed;                    // +0x4C, debug label "Speed"

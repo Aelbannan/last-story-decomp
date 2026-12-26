@@ -535,6 +535,7 @@ config.libs.append({
         Object(NonMatching, "ShopUpGrade.cpp"),
         Object(NonMatching, "MenuCommonTask.cpp"),
         Object(NonMatching, "CosEditProtector.cpp"),
+        Object(Matching, "NewStaffRoll.cpp"),
         Object(NonMatching, "NewTitleTask.cpp"),
         Object(NonMatching, "NewCampPartsMapSelect.cpp"),
         Object(NonMatching, "CampSaveLoad.cpp"),
