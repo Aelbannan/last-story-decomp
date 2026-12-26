@@ -642,6 +642,7 @@ public:
     int GetPrevCtrlMode() const { return mPrevCtrlMode; }              // 0x8013A150
     bool fn_8013C404(unsigned int mask) const { return (mUnk54C & mask) == mask; }  // 0x8013C404
     void fn_803396EC(unsigned int mask) { mUnk54C |= mask; }           // 0x803396EC
+    void ClearUnk54C(unsigned int mask) { mUnk54C &= ~mask; }          // inlined in 0x803F9624, name descriptive
     float GetUnk5B0() const { return mUnk5B0; }                        // 0x8013C42C
     bool fn_8013C444() const { return mUnk640 <= 0; }                  // 0x8013C444
     Arms* GetUnk648() const { return mUnk648; }                        // 0x8013C458

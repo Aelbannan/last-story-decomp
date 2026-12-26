@@ -887,7 +887,7 @@ config.libs.append({
         Object(NonMatching, "gmk/PassBoard.cpp"),
         Object(NonMatching, "gmk/PigeonManager.cpp"),
         Object(NonMatching, "gmk/RandomItem.cpp"),
-        Object(NonMatching, "gmk/ReinforcePoint.cpp"),
+        Object(Matching, "gmk/ReinforcePoint.cpp"),
         Object(Matching, "gmk/RoomLight.cpp"),
         Object(Matching, "gmk/SavePoint.cpp"),
         Object(NonMatching, "gmk/SwingObject.cpp"),
