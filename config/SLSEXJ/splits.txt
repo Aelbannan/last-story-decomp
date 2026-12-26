@@ -130,23 +130,11 @@ atn/Csv.cpp:
 unk/unk_8005C220.cpp:
 	.text       start:0x8005C220 end:0x8005C248
 
-atn/SinusCurve.cpp:
-	.text       start:0x8005C248 end:0x8005CC98
-
-atn/CosinusCurve.cpp:
-	.text       start:0x8005CC98 end:0x8005D08C
-
-atn/ConstantCurve.cpp:
-	.text       start:0x8005D08C end:0x8005D464
-
-atn/Polynomial1Curve.cpp:
-	.text       start:0x8005D464 end:0x8005D84C
-
-atn/Polynomial2Curve.cpp:
-	.text       start:0x8005D84C end:0x8005DC74
-
 atn/Curve.cpp:
-	.text       start:0x8005DC74 end:0x8005DD60
+	.text       start:0x8005C248 end:0x8005DD60
+	.rodata     start:0x807310C8 end:0x80731140
+	.data       start:0x807776C8 end:0x807777C0
+	.sdata2     start:0x80880998 end:0x808809A0
 
 atn/DrawHelper.cpp:
 	.text       start:0x8005DD60 end:0x80068DB0

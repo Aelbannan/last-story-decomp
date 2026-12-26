@@ -12,8 +12,8 @@ public:
 
     virtual Curve* Integral();
     virtual Curve* Derivative();
-    virtual float Eval(float t) const;
-    virtual void Scale(float scale);
+    virtual float Eval(float t) const { return mValue; }
+    virtual void Scale(float scale) { mValue *= scale; }
 
 private:
     float mValue;

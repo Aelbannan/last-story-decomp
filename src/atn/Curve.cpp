@@ -2,42 +2,65 @@
 #include "atn/CosinusCurve.h"
 #include "atn/ConstantCurve.h"
 #include "atn/Polynomial1Curve.h"
-extern "C" double sin(double);
-extern "C" double cos(double);
+#include "atn/Polynomial2Curve.h"
+
+#include "MemoryTag.h"
 
 namespace atn {
 
-void Polynomial1Curve::Scale(float scale) {
-    mA *= scale;
-    mB *= scale;
+
+Curve* SinusCurve::Integral() {
+    mIntegral.reset(new (MEMORY_TAG_1, "", "", 0) CosinusCurve(-mAmplitude / mFrequency, mFrequency, mPhase));
+    return mIntegral.get();
 }
 
-float Polynomial1Curve::Eval(float t) const {
-    return mA * t + mB;
+Curve* SinusCurve::Derivative() {
+    mDerivative.reset(new (MEMORY_TAG_1, "", "", 0) CosinusCurve(mFrequency, mFrequency, mPhase));
+    return mDerivative.get();
 }
 
-void ConstantCurve::Scale(float scale) {
-    mValue *= scale;
+
+Curve* CosinusCurve::Integral() {
+    mIntegral.reset(new (MEMORY_TAG_1, "", "", 0) SinusCurve(mAmplitude / mFrequency, mFrequency, mPhase));
+    return mIntegral.get();
 }
 
-float ConstantCurve::Eval(float t) const {
-    return mValue;
+Curve* CosinusCurve::Derivative() {
+    mDerivative.reset(new (MEMORY_TAG_1, "", "", 0) SinusCurve(-mFrequency, mFrequency, mPhase));
+    return mDerivative.get();
 }
 
-void CosinusCurve::Scale(float scale) {
-    mAmplitude *= scale;
+
+Curve* ConstantCurve::Integral() {
+    mIntegral.reset(new (MEMORY_TAG_1, "", "", 0) Polynomial1Curve(mValue, 0.0f));
+    return mIntegral.get();
 }
 
-float CosinusCurve::Eval(float t) const {
-    return mAmplitude * (float)cos(mFrequency * t + mPhase);
+Curve* ConstantCurve::Derivative() {
+    mDerivative.reset(new (MEMORY_TAG_1, "", "", 0) ConstantCurve(0.0f));
+    return mDerivative.get();
 }
 
-void SinusCurve::Scale(float scale) {
-    mAmplitude *= scale;
+
+Curve* Polynomial1Curve::Integral() {
+    mIntegral.reset(new (MEMORY_TAG_1, "", "", 0) Polynomial2Curve(mA / 2.0f, mB, 0.0f));
+    return mIntegral.get();
 }
 
-float SinusCurve::Eval(float t) const {
-    return mAmplitude * (float)sin(mFrequency * t + mPhase);
+Curve* Polynomial1Curve::Derivative() {
+    mDerivative.reset(new (MEMORY_TAG_1, "", "", 0) ConstantCurve(mA));
+    return mDerivative.get();
+}
+
+
+Curve* Polynomial2Curve::Integral() {
+    mIntegral.reset(new (MEMORY_TAG_1, "", "", 0) ConstantCurve(0.0f));
+    return mIntegral.get();
+}
+
+Curve* Polynomial2Curve::Derivative() {
+    mDerivative.reset(new (MEMORY_TAG_1, "", "", 0) Polynomial1Curve(mA / 2.0f, mB));
+    return mDerivative.get();
 }
 
 }  // namespace atn
