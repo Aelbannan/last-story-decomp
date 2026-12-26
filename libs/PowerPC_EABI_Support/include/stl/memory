@@ -6,7 +6,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern "C" void abort();
+// noreturn: the checks of the containers in the game show it (for example 0x8011EF14, 0x802E8B88, 0x804E9C68).
+extern "C" __declspec(noreturn) void abort();
 
 namespace std {
 
