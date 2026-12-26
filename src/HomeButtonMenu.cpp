@@ -37,13 +37,7 @@ extern "C" void fn_8044073C(HomeButtonMenu* menu) {
             atn::Pad::instance_->Press(atn::Pad::PORT_2, atn::Pad::KEY_17) != 0 ||
             atn::Pad::instance_->Press(atn::Pad::PORT_3, atn::Pad::KEY_17) != 0) {
             if (menu->mField04.mField84 != 0) {
-                atn::NandManager* script = atn::NandManager::instance_;
-                int value;
-                int ready = 1;
-                if (!script->IsProcessing(value) && script->mUnk174 <= 0) {
-                    ready = 0;
-                }
-                if (ready == 0) {
+                if (!atn::NandManager::instance_->IsBusy()) {
                     menu->mField04.mField80 = 1;
                     atn::SoundManager::instance_->SetPauseAll(1, 1, 9);
                     atn::AudioDevice::GetInstance()->fn_8004A2CC(1, 1, 8);

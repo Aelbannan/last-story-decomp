@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "Config.h"
+#include "ErrorManager.h"
 #include "GameLoadBackground.h"
 #include "GameLoadTask.h"
 #include "GameSaveBackground.h"
@@ -43,25 +44,6 @@
 #include "atn/WiiPad.h"
 #include "gmk/ScriptParam.h"
 
-// Unknown class with the instance pointer 0x8087F420. It shows the messages of the save data functions: 0x80364E7C
-// opens a message, 0x8036503C reads the buttons and 0x80365320 closes it.
-struct Unk8087F420 {
-    // Also inlined in the constructor of the GameScene; the name is descriptive.
-    void SetLoading(int loading) {
-        mUnk18 = loading;
-        mUnk1C = loading;
-    }
-
-    unsigned char mUnk00[0x0C];  // +0x00, unknown
-    int mUnk0C;                  // +0x0C, 1 while the title exists
-    unsigned char mUnk10[0x08];  // +0x10, unknown
-    int mUnk18;                  // +0x18, 1 while the .pk files of a scene are requested
-    int mUnk1C;                  // +0x1C, the same
-    unsigned char mUnk20[0x20];  // +0x20, unknown
-    int mUnk40;                  // +0x40, choice in the message, 0 is yes
-};
-extern Unk8087F420* lbl_8087F420;
-
 // Unknown class with the instance pointer 0x8087F9A0, used by the home button menu.
 struct HomeButtonMenuHandle {
     unsigned char mUnk00[0x24];  // +0x00, unknown
@@ -76,9 +58,6 @@ extern "C" {
 void fn_8004BF64(atn::Camera* camera, float a, float b);  // moves the camera with the pad
 int fn_8006A204(atn::FadeCommon* fade);  // is it over
 void fn_800CF45C(atn::SoundManager* manager, int frame, int a);
-void fn_80364E7C(Unk8087F420* message, int no);
-void fn_8036503C(Unk8087F420* message);
-void fn_80365320(Unk8087F420* message);
 void fn_805715C8(HomeButtonMenuHandle* menu, int a);
 }
 
@@ -173,8 +152,8 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
     mUnk348.mTgt = atn::Vector3(0.0f, -99500.0f, 10.0f);
     mUnk348.mAng = atn::math::DegreeToRadian(60.0f);
     mUnk348.mLerpRate = 1.0f;
-    if (lbl_8087F420 != 0) {
-        lbl_8087F420->mUnk0C = 1;
+    if (ErrorManager::instance_ != 0) {
+        ErrorManager::instance_->mUnk0C = 1;
     }
     if (atn::WiiPad::instance_ != 0) {
         atn::WiiPad::instance_->mUnk40E0[0] = 1;
@@ -197,8 +176,8 @@ NewTitleTask::~NewTitleTask() {
     if (atn::EffectManager::instance_ != 0) {
         atn::EffectManager::instance_->DeleteTask();
     }
-    if (lbl_8087F420 != 0) {
-        lbl_8087F420->mUnk0C = 0;
+    if (ErrorManager::instance_ != 0) {
+        ErrorManager::instance_->mUnk0C = 0;
     }
     if (atn::WiiPad::instance_ != 0) {
         atn::WiiPad::instance_->mUnk40E0[0] = 0;
@@ -275,12 +254,12 @@ bool NewTitleTask::Query() {
             }
             char name[0x100];
             sprintf(name, "preload/title%02d.pk", mUnk260);
-            if (lbl_8087F420 != 0) {
-                lbl_8087F420->SetLoading(1);
+            if (ErrorManager::instance_ != 0) {
+                ErrorManager::instance_->SetLoading(1);
             }
             mUnk6A0.fn_8047043C(name, 0, 0);
-            if (lbl_8087F420 != 0) {
-                lbl_8087F420->SetLoading(0);
+            if (ErrorManager::instance_ != 0) {
+                ErrorManager::instance_->SetLoading(0);
             }
             mUnk290.LoadRequest("be010_006.efp");
             mUnk29C.LoadRequest("be010_005.efp");
@@ -691,8 +670,8 @@ void NewTitleTask::LoopExecute() {
                 GameSaveFileInfo* info = (GameSaveFileInfo*)mUnk6C0;
                 if (mUnk2C4 == 0 && info->fn_803CE44C()) {
                     fn_80533BE0(STATE_FILE_ERROR);
-                    if (lbl_8087F420 != 0) {
-                        fn_80364E7C(lbl_8087F420, 12);
+                    if (ErrorManager::instance_ != 0) {
+                        ErrorManager::instance_->fn_80364E7C(12);
                     }
                 } else {
                     char name[0x100];
@@ -702,8 +681,8 @@ void NewTitleTask::LoopExecute() {
                     atn::NandManager::instance_->fn_800A4BE4(name, error);
                     if (error != 0) {
                         fn_80533BE0(STATE_FILE_ERROR);
-                        if (lbl_8087F420 != 0) {
-                            fn_80364E7C(lbl_8087F420, 12);
+                        if (ErrorManager::instance_ != 0) {
+                            ErrorManager::instance_->fn_80364E7C(12);
                         }
                     } else {
                         fn_80533BE0(STATE_CHECK_FILE);
@@ -726,8 +705,8 @@ void NewTitleTask::LoopExecute() {
                     unsigned long length;
                     if (!atn::NandManager::instance_->fn_800A472C(length, error)) {
                         fn_80533BE0(STATE_FILE_ERROR);
-                        if (lbl_8087F420 != 0) {
-                            fn_80364E7C(lbl_8087F420, 12);
+                        if (ErrorManager::instance_ != 0) {
+                            ErrorManager::instance_->fn_80364E7C(12);
                         }
                     } else {
                         atn::NandManager::instance_->fn_800A4E08(error);
@@ -736,8 +715,8 @@ void NewTitleTask::LoopExecute() {
                         GameSaveLoadCommon::GetWholeSaveFilename(name, size);
                         if (length != size) {
                             fn_80533BE0(STATE_FILE_ERROR);
-                            if (lbl_8087F420 != 0) {
-                                fn_80364E7C(lbl_8087F420, 12);
+                            if (ErrorManager::instance_ != 0) {
+                                ErrorManager::instance_->fn_80364E7C(12);
                             }
                         } else {
                             fn_80533BE0(STATE_MENU_IN);
@@ -745,8 +724,8 @@ void NewTitleTask::LoopExecute() {
                     }
                 } else if (error == 5 || error == 14) {
                     fn_80533BE0(STATE_FILE_ERROR);
-                    if (lbl_8087F420 != 0) {
-                        fn_80364E7C(lbl_8087F420, error + 7);
+                    if (ErrorManager::instance_ != 0) {
+                        ErrorManager::instance_->fn_80364E7C(error + 7);
                     }
                 } else {
                     fn_80533BE0(STATE_MENU_IN);
@@ -757,14 +736,14 @@ void NewTitleTask::LoopExecute() {
             mUnk4C->MeltTask();
             mUnk4C->SetTimerStep(0.0f);
             mUnk4C->SetTimer(0.0f);
-            if (lbl_8087F420 != 0) {
-                fn_8036503C(lbl_8087F420);
+            if (ErrorManager::instance_ != 0) {
+                ErrorManager::instance_->fn_8036503C();
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                if (lbl_8087F420 != 0) {
-                    fn_80365320(lbl_8087F420);
+                if (ErrorManager::instance_ != 0) {
+                    ErrorManager::instance_->fn_80365320();
                 }
-                if (lbl_8087F420->mUnk40 == 0) {
+                if (ErrorManager::instance_->mUnk40 == 0) {
                     char name[0x100];
                     int size;
                     GameSaveLoadCommon::GetWholeSaveFilename(name, size);
@@ -777,8 +756,8 @@ void NewTitleTask::LoopExecute() {
                     atn::SE::Play(sSoundNames[SOUND_CANCEL], 1.0f, 0, -1);
                 }
             } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-                if (lbl_8087F420 != 0) {
-                    fn_80365320(lbl_8087F420);
+                if (ErrorManager::instance_ != 0) {
+                    ErrorManager::instance_->fn_80365320();
                 }
                 fn_80533BE0(STATE_PUSH);
                 atn::SE::Play(sSoundNames[SOUND_CANCEL], 1.0f, 0, -1);
@@ -1005,8 +984,8 @@ void NewTitleTask::LoopExecute() {
                 if (error == 0) {
                     fn_80533BE0(STATE_CREATE_FILE);
                 } else {
-                    if (lbl_8087F420 != 0) {
-                        fn_80364E7C(lbl_8087F420, error + 7);
+                    if (ErrorManager::instance_ != 0) {
+                        ErrorManager::instance_->fn_80364E7C(error + 7);
                     }
                     fn_80533BE0(STATE_SAVE_ERROR);
                 }
@@ -1031,8 +1010,8 @@ void NewTitleTask::LoopExecute() {
                         lbl_8087F9A0->mUnk24 = 1;
                     }
                 } else {
-                    if (lbl_8087F420 != 0) {
-                        fn_80364E7C(lbl_8087F420, error + 7);
+                    if (ErrorManager::instance_ != 0) {
+                        ErrorManager::instance_->fn_80364E7C(error + 7);
                     }
                     fn_80533BE0(STATE_SAVE_ERROR);
                 }
@@ -1067,8 +1046,8 @@ void NewTitleTask::LoopExecute() {
                         fn_80533BE0(STATE_END);
                     }
                 } else {
-                    if (lbl_8087F420 != 0) {
-                        fn_80364E7C(lbl_8087F420, error + 7);
+                    if (ErrorManager::instance_ != 0) {
+                        ErrorManager::instance_->fn_80364E7C(error + 7);
                     }
                     fn_80533BE0(STATE_SAVE_ERROR);
                 }
@@ -1101,8 +1080,8 @@ void NewTitleTask::LoopExecute() {
                     }
                     fn_80533BE0(STATE_END);
                 } else {
-                    if (lbl_8087F420 != 0) {
-                        fn_80364E7C(lbl_8087F420, error + 7);
+                    if (ErrorManager::instance_ != 0) {
+                        ErrorManager::instance_->fn_80364E7C(error + 7);
                     }
                     fn_80533BE0(STATE_SAVE_ERROR);
                 }
@@ -1117,24 +1096,24 @@ void NewTitleTask::LoopExecute() {
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) ||
                 atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-                if (lbl_8087F420 != 0) {
-                    fn_80365320(lbl_8087F420);
-                    fn_80364E7C(lbl_8087F420, 30);
+                if (ErrorManager::instance_ != 0) {
+                    ErrorManager::instance_->fn_80365320();
+                    ErrorManager::instance_->fn_80364E7C(30);
                     atn::SE::Play(sSoundNames[SOUND_DECIDE], 1.0f, 0, -1);
                 }
                 fn_80533BE0(STATE_SAVE_ERROR_MENU);
             }
             break;
         case STATE_SAVE_ERROR_MENU:
-            if (lbl_8087F420 != 0) {
-                fn_8036503C(lbl_8087F420);
+            if (ErrorManager::instance_ != 0) {
+                ErrorManager::instance_->fn_8036503C();
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) ||
                 atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-                if (lbl_8087F420 != 0) {
-                    fn_80365320(lbl_8087F420);
+                if (ErrorManager::instance_ != 0) {
+                    ErrorManager::instance_->fn_80365320();
                 }
-                if (lbl_8087F420->mUnk40 == 0) {
+                if (ErrorManager::instance_->mUnk40 == 0) {
                     fn_805715C8(lbl_8087F9A0, 0);
                     if (atn::SoundManager::instance_ != 0) {
                         fn_800CF45C(atn::SoundManager::instance_, 25, 0);

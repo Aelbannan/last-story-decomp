@@ -569,6 +569,7 @@ config.libs.append({
         Object(NonMatching, "AreaEffConfig.cpp"),
         Object(NonMatching, "AIManager.cpp"),
         Object(NonMatching, "EquipItemData.cpp"),
+        Object(NonMatching, "ErrorManager.cpp"),
         Object(NonMatching, "HomeButtonMenu.cpp"),
         Object(NonMatching, "atn/PBoneBasic.cpp"),
         Object(NonMatching, "atn/EffSystem.cpp"),

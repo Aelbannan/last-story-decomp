@@ -341,6 +341,12 @@ _RECORD_VOID_POINTERS = {
     "src/atn/GraphicsDevice.cpp": re.compile(
         r"^\s*(?:void\* (?:mWritePtr|readPtr|writePtr);|static inline void Enqueue\(void\* writePtr,)"
     ),
+    # Texture of a character of the console's font, whose type the library gives: OSGetFontTexture(const char*, void**, ...)
+    # and GXInitTexObj(GXTexObj*, void*, ...). It is only passed from one to the other (0x803646C4).
+    "include/ErrorManager.h": re.compile(r"^\s*void LoadFontTexture\(void\* texture\);"),
+    "src/ErrorManager.cpp": re.compile(
+        r"^(?:void ErrorManager::LoadFontTexture\(void\* texture\) \{|\s*void\* texture;)\s*$"
+    ),
     "src/Inventory.cpp": re.compile(r"^static inline void AddCandidate\([^()]*, const void\* param\) \{"),
     # Copies of the arguments of PlayEx (0x8023A680) and GroupClear (0x80239DAC), see _EFFECT_POINTER_LINE.
     "include/atn/EffectManager.h": re.compile(r"^\s*const void\* (?:mUnk10|mKey);"),

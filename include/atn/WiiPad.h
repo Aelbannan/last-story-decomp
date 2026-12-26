@@ -37,6 +37,7 @@ public:
         float mMotionPlus[15];  // +0xB0
     };
 
+    int IsConnected(int channel) const { return mConnected[channel]; }  // inlined in 0x80363DBC, name descriptive
     static WiiPad* GetInstance() { return instance_; }
     static WiiPad* instance_;  // 0x8087F018
 

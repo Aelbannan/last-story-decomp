@@ -14,6 +14,7 @@
 #include "CharaTask.h"
 #include "EnemyManager.h"
 #include "EnemyTask.h"
+#include "ErrorManager.h"
 #include "EventHookList.h"
 #include "GameBgm.h"
 #include "GameScene.h"
@@ -85,15 +86,7 @@ int lbl_8087E160 = 1;  // version, sent as lbl_80791B00 when the consoles look f
 char lbl_80791B00[] = "lw_debug";
 }
 
-// The classes of two singletons, only with the members that are used here. The names are descriptive.
-struct ChannelMenu {  // instance lbl_8087F420, shown when there is no network
-    int GetUnk40() const { return mUnk40; }  // 0x804D6038
-
-    unsigned char mUnk00[0xC];
-    int mUnk0C;  // +0x0C, 1 during the multiplayer
-    unsigned char mUnk10[0x30];
-    int mUnk40;  // +0x40
-};
+// The class of a singleton, only with the members that are used here. The name is descriptive.
 struct FriendTask {  // instance lbl_8087F4E8
     unsigned char mUnk00[0x88];
     int mUnk88;  // +0x88, 0 during the multiplayer
@@ -133,9 +126,6 @@ int fn_80624D40();                                         // is the parental co
 int fn_80698828(int type);
 void fn_804B9D40(atn::Task* menu);
 void fn_804C8740(MP::D2AMpMenuResult* menu);
-void fn_80364E7C(ChannelMenu* menu, int);
-void fn_8036503C(ChannelMenu* menu);
-void fn_80365320(ChannelMenu* menu);
 void fn_80505DD4(atn::Task* parent);
 void fn_8037EF30(GameCamera* camera, int a, int b, float c);
 
@@ -181,7 +171,6 @@ extern MP::D2AMpMenuResult* lbl_8087F5E4;
 extern const SkillOption lbl_807C6B90;  // the default options
 extern const char* const lbl_808875A4;
 extern const char* const lbl_808875A8;
-extern ChannelMenu* lbl_8087F420;
 extern FriendTask* lbl_8087F4E8;
 extern MP::D2AMpMenu* lbl_8087F59C;
 extern MP::PacketPackMP* lbl_8087F62C;
@@ -292,7 +281,6 @@ inline ManagerMP* fn_804D1698() { return lbl_8087F628; }
 inline D2AMpMenu* fn_804D16D0() { return lbl_8087F59C; }
 inline D2AMpMenuCockpit* fn_804D16D8() { return lbl_8087F5A8; }
 inline D2ACommonDialog* fn_804D16E0() { return lbl_8087F588; }
-inline ChannelMenu* fn_804D16F4() { return lbl_8087F420; }
 inline atn::Task* fn_804D5FB4() { return lbl_8087F5B0; }
 inline D2AMpMenuFriendRoom* fn_804D5FBC() { return lbl_8087F5B8; }
 inline D2AMpMenuLobby* fn_804D5FC4() { return lbl_8087F5C4; }
@@ -802,7 +790,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
         mPending[i].mUsed = 0;
     }
     lbl_8087F628->GetNetThread()->fn_8050CDD4((OSThreadFunc)atn::net::Manager::fn_8050CFCC, 17);
-    lbl_8087F420->mUnk0C = 1;
+    ErrorManager::instance_->mUnk0C = 1;
     if (atn::WiiPad::instance_ != 0) {
         atn::WiiPad::instance_->mUnk40E0[0] = 1;
     }
@@ -837,7 +825,7 @@ Manager2::~Manager2() {
     if (mUnk9770 == 0) {
         mUnk9770 = 0;
     }
-    lbl_8087F420->mUnk0C = 0;
+    ErrorManager::instance_->mUnk0C = 0;
     if (atn::WiiPad::instance_ != 0) {
         atn::WiiPad::instance_->mUnk40E0[0] = 0;
     }
@@ -1192,8 +1180,8 @@ void Manager2::LoopExecute() {
     case 1:
         if (!fn_804F7F1C()) {
             if (fn_804D1698()->GetUserData()->fn_8050EB30()) {
-                if (fn_804D16F4() != 0) {
-                    fn_80364E7C(fn_804D16F4(), 12);
+                if (ErrorManager::GetInstance() != 0) {
+                    ErrorManager::GetInstance()->fn_80364E7C(12);
                 }
                 SetState(2);
             } else {
@@ -1202,27 +1190,27 @@ void Manager2::LoopExecute() {
         }
         break;
     case 2:
-        if (fn_804D16F4() != 0) {
-            fn_8036503C(fn_804D16F4());
+        if (ErrorManager::GetInstance() != 0) {
+            ErrorManager::GetInstance()->fn_8036503C();
         }
         if (atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-            if (!fn_804D16F4()->GetUnk40()) {
-                if (fn_804D16F4() != 0) {
-                    fn_80365320(fn_804D16F4());
+            if (!ErrorManager::GetInstance()->GetUnk40()) {
+                if (ErrorManager::GetInstance() != 0) {
+                    ErrorManager::GetInstance()->fn_80365320();
                 }
                 mUnk9760 = 1;
                 atn::SE::Play("SE_UICOM_001", 1.0f, 0, -1);
                 SetState(3);
             } else {
-                if (fn_804D16F4() != 0) {
-                    fn_80365320(fn_804D16F4());
+                if (ErrorManager::GetInstance() != 0) {
+                    ErrorManager::GetInstance()->fn_80365320();
                 }
                 atn::SE::Play("SE_UICOM_002", 1.0f, 0, -1);
                 DeleteTask();
             }
         } else if (atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-            if (fn_804D16F4() != 0) {
-                fn_80365320(fn_804D16F4());
+            if (ErrorManager::GetInstance() != 0) {
+                ErrorManager::GetInstance()->fn_80365320();
             }
             atn::SE::Play("SE_UICOM_002", 1.0f, 0, -1);
             DeleteTask();

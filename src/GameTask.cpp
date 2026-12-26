@@ -18,6 +18,7 @@
 #include "CrossbowMenuTask.h"
 #include "EnemyManager.h"
 #include "EnvSeManager.h"
+#include "ErrorManager.h"
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
 #include "FriendManager.h"
@@ -120,19 +121,6 @@ struct Unk80216544 {
     int mPointId;             // +0x04
 };
 
-// Object of 0x80363CE4. The type name is unknown.
-struct Unk8087F420 {
-    void SetUnk18(int a) {
-        mUnk18 = a;
-        mUnk1C = a;
-    }
-    unsigned char mUnk00[0xC];  // +0x00, unknown
-    int mUnk0C;                 // +0x0C
-    int mUnk10[2];              // +0x10, unknown
-    int mUnk18;                 // +0x18
-    int mUnk1C;                 // +0x1C
-};
-
 extern const atn::Vector3 lbl_807C6B90;
 
 // Functions of other files that are not decompiled yet.
@@ -186,7 +174,6 @@ void fn_8058ABF8(atn::Task* parent, int a, int b, int c);
 // Instances of other classes. The original names are unknown.
 extern int lbl_8087DD64;
 extern atn::PostFxManager* lbl_8087EF8C;
-extern Unk8087F420* lbl_8087F420;
 extern int lbl_8087F438;  // the time of the start is stored
 extern GameSaveData* lbl_8087F460;  // save data for the next GameTask
 extern int lbl_8087F470;
@@ -429,12 +416,12 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
       mUnk568C(-1), mUnk5694(0), mUnk5698(0), mUnk569C(0), mUnk56A0(0), mUnk56A4(0), mUnk56D0(0), mUnk56D4(0),
       mUnk56D8(0), mUnk56E4(0), mUnk56E8(-1), mTutorialTask(0), mTutorialPopup(0), mUnk5744(0), mUnk5748(0),
       mUnk574C(0), mSelectMember(0), mUnk5754(0), mUnk5758(0), mUnk575C(0), mUnk5760(0), mUnk5764(0) {
-    if (lbl_8087F420 != 0) {
-        lbl_8087F420->SetUnk18(1);
+    if (ErrorManager::instance_ != 0) {
+        ErrorManager::instance_->SetLoading(1);
     }
     mUnk5690.fn_8047043C("preload/game_start_dg.pk", 0, 0);
-    if (lbl_8087F420 != 0) {
-        lbl_8087F420->SetUnk18(0);
+    if (ErrorManager::instance_ != 0) {
+        ErrorManager::instance_->SetLoading(0);
     }
     if (lbl_8087EE98 != 0) {
         lbl_8087EE98->SetUnk9034(lbl_8087F610 == 0);
@@ -559,7 +546,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     mBattleCameraFile.VFunc01("/camera/battle/cm000_lv000_00.xsca");
     lbl_8087F4E8->mField04.mField84 = 0;
     if (lbl_8087F610 == 0) {
-        lbl_8087F420->mUnk0C = 1;
+        ErrorManager::instance_->mUnk0C = 1;
         if (atn::WiiPad::instance_ != 0) {
             atn::WiiPad::instance_->mUnk40E0[0] = 1;
         }
@@ -633,7 +620,7 @@ GameTask::~GameTask() {
     VISetTimeToDimming(0);
     if (lbl_8087F610 == 0) {
         SetConfig::instance_->fn_8057EF44();
-        lbl_8087F420->mUnk0C = 0;
+        ErrorManager::instance_->mUnk0C = 0;
         if (atn::WiiPad::instance_ != 0) {
             atn::WiiPad::instance_->mUnk40E0[0] = 0;
         }

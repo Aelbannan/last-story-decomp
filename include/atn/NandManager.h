@@ -68,6 +68,15 @@ public:
 
     // Whether a request is running; the argument gets the last error.
     bool IsProcessing(int& error) const;  // 0x800A4228
+    // Inlined in 0x80363DBC and 0x8044073C, the name is descriptive.
+    bool IsBusy() const {
+        int error;
+        bool busy = true;
+        if (!IsProcessing(error) && mUnk174 <= 0) {
+            busy = false;
+        }
+        return busy;
+    }
     void fn_800A4244();                   // 0x800A4244: shows the layout and places its text
     bool fn_800A4460() const;  // 0x800A4460: a request is running or a task of it is shown
     int GetError(int result) const;       // 0x800A4494: number of the error for a result of the NAND library

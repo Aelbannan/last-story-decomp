@@ -25,6 +25,9 @@ public:
     virtual ~HomeButtonMenu();
     virtual void Render(atn::RenderManager* render);
 
+    // Inlined in 0x80363DBC, the name is descriptive.
+    bool IsOpen() const { return mField04.mField80 == 1; }
+
     static HomeButtonMenu* instance_;  // 0x8087F4E8
 
     HomeButtonMenuSub mField04;

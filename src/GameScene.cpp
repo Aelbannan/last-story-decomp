@@ -11,6 +11,7 @@
 #include "EnemyManager.h"
 #include "EnemyTask.h"
 #include "EnvSeManager.h"
+#include "ErrorManager.h"
 #include "Event/Manager.h"
 #include "GameBgm.h"
 #include "GameEventScript.h"
@@ -57,20 +58,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-// Unknown class with the instance pointer 0x8087F420, which is only read in the functions seen so far.
-struct Unk8087F420 {
-    // Inlined twice in the constructor of the GameScene; the name is descriptive.
-    void SetLoading(int loading) {
-        mUnk18 = loading;
-        mUnk1C = loading;
-    }
-
-    unsigned char mUnk00[0x18];  // +0x00, unknown
-    int mUnk18;                  // +0x18, 1 while the .pk files of a scene are requested
-    int mUnk1C;                  // +0x1C, the same
-};
-extern Unk8087F420* lbl_8087F420;
 
 // Functions that are not decompiled yet. Methods get the object as first argument.
 extern "C" {
@@ -144,8 +131,8 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
       mUnk13C(1.0f), mUnk140(0), mUnk144(0), mSaveData(0) {
     char mapName[0x20];
     if (MapTask::GetMapNameFromId(mapName, map, sub, point)) {
-        if (lbl_8087F420 != 0) {
-            lbl_8087F420->SetLoading(1);
+        if (ErrorManager::instance_ != 0) {
+            ErrorManager::instance_->SetLoading(1);
         }
         char path[0x100];
         sprintf(path, "levels/%s.pk", mapName);
@@ -166,8 +153,8 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
         if (map == 1 && atn::FileExist("levels/town_sp.pk")) {
             mUnk998[5].fn_80470364("levels/town_sp.pk", 0, 1, 1);
         }
-        if (lbl_8087F420 != 0) {
-            lbl_8087F420->SetLoading(0);
+        if (ErrorManager::instance_ != 0) {
+            ErrorManager::instance_->SetLoading(0);
         }
     }
 
