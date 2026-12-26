@@ -853,7 +853,7 @@ config.libs.append({
         Object(NonMatching, "gmk/SparkCube.cpp"),
         Object(NonMatching, "gmk/InteractionSpot.cpp"),
         Object(NonMatching, "gmk/MapLift.cpp"),
-        Object(NonMatching, "gmk/TodomeCountUp.cpp"),
+        Object(Matching, "gmk/TodomeCountUp.cpp"),
         Object(NonMatching, "gmk/RandomMerchant.cpp"),
         Object(NonMatching, "gmk/CharaObj.cpp"),
         Object(NonMatching, "gmk/ArenaFloor.cpp"),
