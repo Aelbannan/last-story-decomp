@@ -1,7 +1,284 @@
 #include "gmk/PigeonManager.h"
+
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "CharaTask.h"
+#include "Config.h"
 #include "MemoryTag.h"
+#include "PlayerManager.h"
+#include "PlayerTask.h"
+#include "atn/ColliBase.h"
+#include "atn/Csv.h"
+#include "atn/MatrixUtil.h"
+#include "atn/RenderConfig.h"
+#include "atn/RenderManager.h"
+#include "atn/SE.h"
+#include "db/MapTable.h"
 
 namespace gmk {
+
+static const char* const SE_NAMES[] = {"SE_TWGIM_004", "SE_TWGIM_005"};
+
+PigeonManager::Unit::Unit()
+    : mModel(0x100, 4),
+      mPosition(0.0f, 0.0f, 0.0f),
+      mRotation(0.0f, 0.0f, 0.0f),
+      mDirection(0.0f, 0.0f, 0.0f),
+      mUnk3F8(0.0f, 0.0f, 0.0f),
+      mArea(0.0f, 0.0f, 0.0f, 0.0f),
+      mSpeed(0.0f),
+      mTimer(0),
+      mTurn(0),
+      mState(0),
+      mUnk424(false),
+      mUnk425(false),
+      mTryNum(3),
+      mUnk42C(0),
+      mSound(),
+      mUnk434(0.7f),
+      mUnk438(true) {}
+
+PigeonManager::Unit::~Unit() {}
+
+PigeonManager::Unit* PigeonManager::FindNear(const Unit* unit) {
+    atn::Vector3 position = unit->mPosition;
+    for (int i = 0; i < mUnitNum; i++) {
+        mUnk614 = mUnits[i].GetPosition();
+        if (!(position == mUnk614)) {
+            if ((mUnk614 - position).fn_8000D3A4() < 6.0f) {
+                return &mUnits[i];
+            }
+        }
+    }
+    return 0;
+}
+
+inline void PigeonManager::Unit::UpdateDirection() {
+    mDirection.x = sinf(mRotation.y);
+    mDirection.z = cosf(-mRotation.y);
+}
+
+inline void PigeonManager::Unit::Turn(int range) {
+    if (mTurn == 1) {
+        mRotation.y += atn::math::DegreeToRadian(-1.0f * (rand() % range));
+    } else {
+        mRotation.y += atn::math::DegreeToRadian(rand() % range);
+    }
+}
+
+inline void PigeonManager::Unit::StartTimer() {
+    mTimer = rand() % 60 + 30;
+}
+
+void PigeonManager::Unit::fn_804048CC() {
+    switch (mState) {
+    case STATE_WAIT:
+        fn_804050C0();
+        break;
+    case STATE_WALK:
+        mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotionSpeed(0, 1.0f);
+        fn_804052EC();
+        break;
+    case STATE_FLY:
+        mModel.SetMotion(0, 0, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotionSpeed(0, 1.0f);
+        fn_804058A4();
+        break;
+    }
+    mModel.fn_80092A4C();
+    atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
+    matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
+    int calculate = 1;
+    mUnk42C++;
+    float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength();
+    mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_40);
+    const atn::RenderConfig* config = atn::RenderConfig::instance_;
+    if (distance > config->mUnk21C * config->mUnk21C) {
+        if (distance > config->mUnk218) {
+            calculate = 0;
+        } else if (mUnk42C % (config->mUnk220 * 2) != 0) {
+            calculate = 0;
+        }
+    }
+    if (mUnk438 || calculate || mState == STATE_FLY) {
+        mModel.fn_80316E38(matrix);
+        mModel.UpdateMotion(1);
+        mModel.fn_8000D430(atn::Model::MotionCallback());
+        mUnk438 = false;
+    } else {
+        atn::Matrix3x4 inverse = atn::GetInverse(mModel.mUnk008.mMtx);
+        mModel.fn_80316E38(matrix);
+        mModel.fn_8009076C(inverse);
+    }
+}
+
+void PigeonManager::Unit::fn_80404E70() {
+    mState = STATE_WAIT;
+    float range = sqrt(mArea.mRadius * mArea.mRadius / 2.0f);
+    mPosition.x = mArea.mCenter.x + (2.0f * range * (rand() % 1001 / 1000.0f) - range);
+    mPosition.y = mArea.mCenter.y;
+    mPosition.z = mArea.mCenter.z + (2.0f * range * (rand() % 1001 / 1000.0f) - range);
+    mRotation.y = atn::math::DegreeToRadian(rand() % 360);
+    UpdateDirection();
+    mDirection.fn_800F7FF0();
+    mModel.SetUnk34C(1);
+    mModel.SetUnk20(0, 1.0f);
+    mModel.SetMotionSpeed(0, 1.0f);
+    mModel.SetMotionFrame(0, 0.0f);
+    mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetAttribute(0x100);
+    mModel.ClearAttribute(8);
+    mUnk42C = rand();
+    mSpeed = 0.0f;
+    StartTimer();
+    mUnk424 = false;
+    if (rand() % 2 == 0) {
+        mTurn = 0;
+    } else {
+        mTurn = 1;
+    }
+}
+
+void PigeonManager::Unit::fn_804050C0() {
+    if (!mUnk424) {
+        switch (rand() % 2) {
+        case 0:
+            mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotionSpeed(0, 0.6f);
+            mUnk424 = true;
+            break;
+        case 1:
+            mModel.SetMotion(0, 3, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotionSpeed(0, 0.5f);
+            mUnk424 = true;
+            break;
+        }
+    }
+    fn_80405A14(PlayerManager::instance_->GetHead());
+    if (mTimer == 0) {
+        mUnk424 = false;
+        if (rand() % 2 == 0) {
+            mSpeed = 0.1f;
+            StartTimer();
+            mState = STATE_WALK;
+            if (rand() % 2 == 0) {
+                mTurn = 0;
+            } else {
+                mTurn = 1;
+            }
+        } else {
+            StartTimer();
+        }
+        mRotation.y += atn::math::DegreeToRadian(rand() % 10 - 5);
+        UpdateDirection();
+    }
+    mTimer--;
+}
+
+void PigeonManager::Unit::fn_804052EC() {
+    atn::Vector3 position = mPosition;
+    mUnk3F8 = mPosition;
+    position.x += mDirection.x * mSpeed;
+    position.z += mDirection.z * mSpeed;
+    if (GetDistance(position) > mArea.mRadius) {
+        Turn(5);
+        UpdateDirection();
+    } else {
+        mPosition = position;
+    }
+    const Unit* near = mManager->FindNear(this);
+    if (near != 0) {
+        atn::Vector3 direction;
+        direction = near->GetPosition() - mPosition;
+        direction.y = 0.0f;
+        direction.fn_800F7FF0();
+        float dot = mDirection.x * direction.x + mDirection.z * direction.z;
+        if (dot > cosf((float)M_PI / 4.0f)) {
+            Turn(5);
+            mPosition = mUnk3F8;
+        }
+    }
+    fn_80405A14(PlayerManager::instance_->GetHead());
+    if (mTimer == 0) {
+        mUnk424 = false;
+        if (rand() % 2 == 0) {
+            StartTimer();
+            mState = STATE_WAIT;
+        } else {
+            mSpeed = 0.1f;
+            StartTimer();
+        }
+        if (mTurn == 1) {
+            mRotation.y += atn::math::DegreeToRadian(rand() % 15 - 15);
+        } else {
+            mRotation.y += atn::math::DegreeToRadian(rand() % 15);
+        }
+        UpdateDirection();
+    }
+    mTimer--;
+}
+
+void PigeonManager::Unit::fn_804058A4() {
+    if (mTimer >= 0) {
+        mTimer--;
+    }
+    if (mTimer < 0) {
+        mSound.Stop(15, 0);
+        mState = STATE_NONE;
+        return;
+    }
+    mUnk3F8 = mPosition;
+    mPosition.x += mDirection.x * mSpeed;
+    mPosition.y += mDirection.y * mSpeed;
+    mPosition.z += mDirection.z * mSpeed;
+    if (mSound.GetCore() != 0) {
+        mSound.SetPosition(mPosition);
+    }
+    atn::Vector3 hit;
+    atn::Vector3 start(mPosition.x, mPosition.y, mPosition.z);
+    atn::Vector3 move;
+    move = mDirection * mSpeed;
+    if (lbl_8087EE98->fn_8004D314(&hit, start, move, 5.0f, 0x80000000, 0, 0) == 0) {
+        hit = start;
+    }
+    mPosition = hit;
+}
+
+void PigeonManager::Unit::fn_80405A14(const CharaTask* chara) {
+    atn::Vector3 difference = mPosition - chara->mPosition;
+    float sqLen = difference.GetSquareLength();
+    if (sqLen < 15.0f * 15.0f) {
+        mSpeed = 2.0f;
+        mState = STATE_FLY;
+        difference.y = 15.0f;
+        difference.fn_800F7FF0();
+        mDirection = difference;
+        mRotation.y = atan2f(mDirection.x, mDirection.z);
+        mTimer = 300;
+        mSound = atn::SE::Play(SE_NAMES[0], mPosition, 1.0f, 0, -1);
+    } else if (sqLen < 20.0f * 20.0f) {
+        mSpeed = 0.5f;
+        mState = STATE_WALK;
+        difference.y = 0.0f;
+        difference.fn_800F7FF0();
+        atn::Vector3 rotation = atn::fn_80011034(difference);
+        float angle = atn::NormalizeAngle(rotation.y - mRotation.y);
+        if ((angle < 0.0f ? -angle : angle) > atn::math::DegreeToRadian(5.0f)) {
+            if (angle > 0.0f) {
+                angle = atn::math::DegreeToRadian(5.0f);
+                mTurn = 1;
+            } else {
+                mTurn = 0;
+                angle = -atn::math::DegreeToRadian(5.0f);
+            }
+        }
+        mDirection.fn_80011410(atn::RotMatrixY(angle));
+        mRotation.y = atan2f(mDirection.x, mDirection.z);
+    }
+}
 
 PigeonManager* PigeonManager::SetTask(atn::Task* parent, const gs::GimmickPoint* point) {
     if (parent != 0) {
@@ -10,8 +287,140 @@ PigeonManager* PigeonManager::SetTask(atn::Task* parent, const gs::GimmickPoint*
     return 0;
 }
 
+PigeonManager::PigeonManager(atn::Task* parent, const gs::GimmickPoint* point)
+    : GimmickCommon(parent, point->mGimmickId, point->mNo), mPoint(point), mState2(STATE_ACTIVE) {
+    mUnitNum = mPoint->mIntParams[0];
+    mUnits.Create(mUnitNum);
+    mRotation = atn::Vector3(0.0f, mPoint->mRotationY, 0.0f);
+    mPosition = mPoint->mPosition;
+    mArea.mCenter = mPosition;
+    mArea.mRadius = mPoint->mFloatParams[0];
+    mUnkF4 = false;
+}
+
 PigeonManager::~PigeonManager() {
-    mUnk634.Stop(0, 0);
+    mSound.Stop(0, 0);
+}
+
+inline bool PigeonManager::Unit::Place() {
+    if (!mUnk425) {
+        if (!mModel.IsLoading()) {
+            fn_80404E70();
+            if (mManager->FindNear(this) != 0 && mTryNum > 0) {
+                mTryNum--;
+                return false;
+            }
+            mUnk425 = true;
+            return true;
+        }
+        return false;
+    }
+    return true;
+}
+
+bool PigeonManager::Query() {
+    if (CheckCommonState() == 0) {
+        if (!mUnkF4) {
+            for (int i = 0; i < mUnitNum; i++) {
+                mUnits[i].mManager = this;
+                mUnits[i].mModel.LoadRequest(mModelName, 0);
+                for (int j = 0; j < 4; j++) {
+                    mUnits[i].mModel.LoadMotion(mMotionNo[j], mMotionName[j]);
+                }
+                mUnits[i].SetArea(mArea.mCenter, mArea.mRadius);
+            }
+            mUnkF4 = true;
+        }
+        if (mUnkF4) {
+            int isDone = 1;
+            for (int i = 0; i < mUnitNum; i++) {
+                if (!mUnits[i].Place()) {
+                    isDone = 0;
+                }
+            }
+            if (isDone) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void PigeonManager::LoopExecute() {
+    if (mPoint->mUnk7C == 0) {
+        return;
+    }
+    int activeNum = 0;
+    if (mState2 == STATE_ACTIVE) {
+        for (int i = 0; i < mUnitNum; i++) {
+            if (mUnits[i].GetState() != Unit::STATE_NONE) {
+                mUnits[i].fn_804048CC();
+                if (mUnits[i].GetState() != Unit::STATE_FLY) {
+                    activeNum++;
+                }
+            }
+        }
+        if (PlayerManager::instance_ != 0) {
+            float distance = (PlayerManager::instance_->GetHead()->mPosition - mPosition).fn_8000D3A4() - mArea.mRadius;
+            if (activeNum >= 2) {
+                if (distance < 50.0f) {
+                    if (mSound.GetCore() == 0) {
+                        mSound = atn::SE::Play(SE_NAMES[1], mPosition, 1.0f, 0, -1);
+                        mSound.FadeIn(30);
+                    }
+                } else if (distance > 80.0f) {
+                    mSound.Stop(30, 0);
+                }
+            } else {
+                mSound.Stop(30, 0);
+            }
+        }
+    } else if (mState2 == STATE_RESET) {
+        Reset();
+        mState2 = STATE_ACTIVE;
+    }
+    float distance = (PlayerManager::instance_->GetHead()->mPosition - mArea.mCenter).fn_8000D3A4();
+    switch (mState2) {
+    case STATE_ACTIVE:
+        if (distance > 500.0f) {
+            mState2 = STATE_FAR;
+        }
+        break;
+    case STATE_FAR:
+        if (distance <= 400.0f) {
+            mState2 = STATE_RESET;
+        }
+        break;
+    }
+}
+
+void PigeonManager::Draw() {
+    if (mPoint->mUnk7C != 0 && mState2 == STATE_ACTIVE) {
+        for (int i = 0; i < mUnitNum; i++) {
+            Unit& unit = mUnits[i];
+            if (unit.GetState() != Unit::STATE_NONE && Config::instance_->mUnk018 != 0) {
+                unit.mModel.DrawRegister();
+            }
+        }
+    }
+}
+
+void PigeonManager::Slot6() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    int motionNum = 0;
+    do {
+        const char* token = csv.GetNextCell();
+        if (token[0] == ';') {
+            continue;
+        }
+        if (strcmp(token, "MODEL") == 0) {
+            strcpy(mModelName, csv.GetNextCell());
+        } else if (strcmp(token, "MOTION") == 0) {
+            strcpy(mMotionName[motionNum], csv.GetNextCell());
+            mMotionNo[motionNum] = db::GetMotionIdFromMotionName(csv.GetNextCell());
+            motionNum++;
+        }
+    } while (csv.NextLine());
 }
 
 }  // namespace gmk
