@@ -198,7 +198,6 @@ void fn_800E4278(PlayerTask* player, GameTask* game);
 Unk800EFB78* fn_800EFB78(int id);
 const AiNumbers* fn_8021CF08(int id, int no);
 void fn_803CE070(GameSoundControl* control);
-void fn_80584FE8(atn::Task* parent, int shopType, int a, int b);
 void fn_80586DB4(atn::Task* parent, int a, int b);
 void fn_8058ABF8(atn::Task* parent, int a, int b, int c);
 }
@@ -2644,13 +2643,13 @@ void GameTask::fn_8036E6D4(int shopType, int arg2, int arg3) {
     fn_8036EA6C(3);
     switch (shopType) {
         case 0:
-            fn_80584FE8(this, shopType, arg2, arg3);
+            ShopBuySell::fn_80584FE8(this, shopType, arg2, arg3);
             break;
         case 1:
-            fn_80584FE8(this, shopType, arg2, arg3);
+            ShopBuySell::fn_80584FE8(this, shopType, arg2, arg3);
             break;
         case 4:
-            fn_80584FE8(this, 4, arg2, arg3);
+            ShopBuySell::fn_80584FE8(this, 4, arg2, arg3);
             break;
         case 2:
             if (arg2 == 0) {
