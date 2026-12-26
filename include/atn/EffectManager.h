@@ -93,6 +93,8 @@ public:
     virtual void Draw();
     virtual void Render(RenderManager* renderManager);  // 0x80239D1C
 
+    // 0x80239794: creates the lists for drawing, see 0x80234A8C.
+    static void fn_80239794(int stripNum, int modelNum, int screenNum, int vertexNum);
     // 0x80239798: creates the instance if there is none.
     static EffectManager* SetTask(atn::Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum);
 

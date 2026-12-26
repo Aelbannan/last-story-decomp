@@ -14,6 +14,11 @@ class EfpData {
 public:
     // sizeof 0x54.
     struct Entry {
+        // 0x8024405C, weak
+        Entry()
+            : mUnk00(1), mStart(0), mEnd(2000), mPosition(0.0f, 0.0f, 0.0f), mRotation(0.0f, 0.0f, 0.0f), mScale(1.0f),
+              mColor(1.0f, 1.0f, 1.0f, 1.0f), mType(0), mNodeId(0), mUnk40(0), mUnk44(-1) {}
+
         int mUnk00;             // +0x00: 0 if it is not used (0x8023AE34)
         int mStart;             // +0x04: frame in which the effect begins
         int mEnd;               // +0x08: frame in which it ends, 0 for never
@@ -34,6 +39,9 @@ public:
     void fn_802437B4(const char* name);                // 0x802437B4: sets mState to 1; the name is not used
     void fn_802437C0();                                // 0x802437C0: frees the entries
     int fn_80243814(char* buffer, unsigned int size);  // 0x80243814: 0 once everything is loaded
+    Entry& fn_802438C4(unsigned int no);               // 0x802438C4
+    void fn_802438D4(const char* text, unsigned int size);  // 0x802438D4: reads the text of the file
+    void fn_802440F0();                                     // 0x802440F0: calculates mUnk0C
 
     SimpleArray<Entry> mEntries;  // +0x00
     int mState;                   // +0x08: 1 = the file has to be parsed, 2 = the effects are loading, 3 = ready

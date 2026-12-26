@@ -19,6 +19,7 @@
 #include "atn/ColliBase.h"
 #include "atn/D2A_Manager.h"
 #include "atn/DrawHelper.h"
+#include "atn/EffectManager.h"
 #include "atn/ErrorMessage.h"
 #include "atn/File.h"
 #include "atn/GraphicsDevice.h"
@@ -36,9 +37,6 @@
 #include "atn/WaitCallback.h"
 #include "atn/WiiPad.h"
 #include "db/Database.h"
-
-// Allocates the memory for the effects (0x80234A8C), its class is unknown.
-extern "C" void fn_80239794(int, int, int, int);
 
 // The original names are unknown.
 atn::Task* lbl_8087F530;      // parent of the tasks that always exist
@@ -169,7 +167,7 @@ void fn_8047A4C8() {
     atn::RenderManager::instance_->fn_800BD9C0(0x40000, "");
     atn::DrawHelper::fn_8005DD60();
     atn::DrawHelper::instance_->fn_8005DED8(0x40000, "font");
-    fn_80239794(0x480, 0x200, 0x100, -1);
+    atn::EffectManager::fn_80239794(0x480, 0x200, 0x100, -1);
     atn::ColliList::fn_8004C9B4();
 
     atn::Pad::fn_800A5508();

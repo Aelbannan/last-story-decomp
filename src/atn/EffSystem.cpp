@@ -13,17 +13,6 @@
 #include <math.h>
 #include <stdlib.h>
 
-// Lists of the effects, in the next source file. A list is the pointer to its first element.
-extern "C" {
-// Puts num elements of the given size into the second list and clears the first.
-void fn_8023793C(atn::eff::NB_LINK** used, atn::eff::NB_LINK** free, atn::eff::NB_LINK* items, int size, int num);
-// Moves the first free element to the end of the first list. With steal it takes the oldest used one if none is free.
-atn::eff::NB_LINK* fn_80237B8C(atn::eff::NB_LINK** used, atn::eff::NB_LINK** free, int steal);
-// Moves an element from one list to the front of another.
-void fn_80237C88(atn::eff::NB_LINK** from, atn::eff::NB_LINK** to, atn::eff::NB_LINK* node);
-}
-
-
 #define EFF_MIN(a, b) ((a) < (b) ? (a) : (b))
 // The larger one of two values. The game computes the arguments again for the result.
 #define EFF_MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -1803,10 +1792,10 @@ void NB_EFF_DIRECTOR::fn_80233260(const void* key, int group, float scale) {
 
 // 0x8023329C: value of a curve at a time, with a constant added to it or multiplied by it.
 float fn_8023329C(int kind, int index, const EffectSub* sub, float time, float value, int multiply) {
-    const EffectCurve& curve = sub->mCurves[index].mCurves[kind];
-    const EffectCurveKey* keys = curve.mKeys;
     float result = 0.0f;
-    for (unsigned int i = 0; i < curve.mNum - 1; i++) {
+    const EffectCurveKey* keys = sub->mCurves[index].mCurves[kind].mKeys;
+    unsigned int num = sub->mCurves[index].mCurves[kind].mNum;
+    for (unsigned int i = 0; i < num - 1; i++) {
         const EffectCurveKey& from = keys[i];
         const EffectCurveKey& to = keys[i + 1];
         if (time >= from.mTime && time <= to.mTime) {

@@ -22,8 +22,6 @@
 
 extern "C" {
 void fn_80097E80(atn::Model* model, int a);                                                // updates the motions
-int fn_80237784(const atn::EffFile* file, int frame);
-int fn_8023779C(const atn::EffFile* file);                                                 // length, 0 if it is endless
 }
 
 // Motion values between two recorded frames. The names are descriptive.
@@ -292,8 +290,8 @@ void ReplayBuffer::fn_8056D070() {
         EffectEntry* entry = *it;
         switch (entry->mParam.mType) {
         case 0:
-            if (fn_8023779C(entry->mParam.mEff) != 0 &&
-                entry->mFrame + fn_8023779C(entry->mParam.mEff) < mFrame - FRAME_MAX * 2) {
+            if (entry->mParam.mEff->GetEndFrame() != 0 &&
+                entry->mFrame + entry->mParam.mEff->GetEndFrame() < mFrame - FRAME_MAX * 2) {
                 entry->mFrame = -1;
                 mEffectList.erase(it);
                 continue;
@@ -322,7 +320,7 @@ void ReplayBuffer::fn_8056D070() {
                     if (isSame) {
                         isUnused = 0;
                         if (entry->mParam.mUnk5C == 0 ||
-                            other->mFrame + fn_80237784(other->mParam.mEff, entry->mFrame - other->mFrame) <
+                            other->mFrame + other->mParam.mEff->fn_80237784(entry->mFrame - other->mFrame) <
                                 mFrame - FRAME_MAX * 2) {
                             list.erase(target);
                             other->mFrame = -1;
@@ -347,7 +345,7 @@ void ReplayBuffer::fn_8056D070() {
             continue;
         }
         if (entry->mParam.mType == 0) {
-            if (fn_8023779C(entry->mParam.mEff) == 0) {
+            if (entry->mParam.mEff->GetEndFrame() == 0) {
                 mEffectStart = MIN(MAX(entry->mFrame, mFrame - 60), mEffectStart);
             } else {
                 mEffectStart = MIN(entry->mFrame, mEffectStart);

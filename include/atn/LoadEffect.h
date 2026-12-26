@@ -76,7 +76,7 @@ struct EffectParam {
     Vector3 mRotation;            // +0x0E0
     unsigned char mUnkEC[0xC];    // +0x0EC
     Vector3 mRotationAdd;         // +0x0F8
-    unsigned char mUnk104[0xC];   // +0x104
+    Vector3 mRotationScale;       // +0x104
     Vector3 mRotationRandom;      // +0x110
     Vector3 mSize;                // +0x11C
     unsigned char mUnk128[0xC];   // +0x128
@@ -132,6 +132,31 @@ struct EffectCurves {
     EffectCurve mCurves[22];
 };
 
+// Element that moves a locator (0x80237DA8), sizeof 0x110. The names are descriptive.
+struct EffectEfpParam {
+    // sizeof 0x38; only the first and the third are used.
+    struct Key {
+        int mFrame;         // +0x00
+        Vector3 mPosition;  // +0x04
+        float mScale;       // +0x10
+        float mUnk14;       // +0x14
+        Color mColor;       // +0x18
+        float mUnk28[4];    // +0x28
+    };
+
+    unsigned int mUnk00;       // +0x000
+    char mName[0x20];          // +0x004
+    unsigned int mFlags;       // +0x024: 0x80000 the color is negative
+    unsigned int mUnk28;       // +0x028
+    Key mKeys[4];              // +0x02C
+    unsigned char mUnk10C[4];  // +0x10C
+};
+
+// The curves of such an element (0x80237CF0).
+struct EffectEfpCurves {
+    EffectCurve mCurves[13];
+};
+
 // Contents of the file, sizeof 0x44: cleared with memset by the constructor of LoadEffect. The name is descriptive.
 struct EffectSub {
     unsigned int mParamNum;      // +0x00
@@ -139,17 +164,21 @@ struct EffectSub {
     unsigned int mCount;         // +0x08
     EffectEntry* mEntries;       // +0x0C
     unsigned int mEfpNum;        // +0x10
-    unsigned int mUnk14;         // +0x14: pointer to elements of 0x110 bytes (0x802383D8)
+    EffectEfpParam* mEfps;       // +0x14
     unsigned int* mCurveFlags;   // +0x18: for each element, which values have a curve
     EffectCurves* mCurves;       // +0x1C
-    unsigned int mUnk20;         // +0x20
-    unsigned int mUnk24;         // +0x24: pointer to elements of 0x68 bytes (0x80237CF0)
+    unsigned int* mEfpCurveFlags;  // +0x20: the same as mCurveFlags
+    EffectEfpCurves* mEfpCurves;   // +0x24
     int* mParamEnabled;          // +0x28
     int* mEfpEnabled;            // +0x2C
     unsigned int* mFixedFlags;   // +0x30: for each element, which values do not change; 0 if there are none
     EffectResource* mResults;    // +0x34
-    unsigned char mUnk38[0xC];   // +0x38
+    int mEndFrame;               // +0x38: length of the effect, 0 if it does not end
+    unsigned int mVersion;       // +0x3C: of the file
+    unsigned int mUnk40;         // +0x40
 };
+
+struct EffectFile;
 
 class LoadEffect : public LoadCore {
 public:
@@ -162,5 +191,14 @@ public:
 };
 
 } // namespace atn
+
+extern "C" {
+// Last frame of an effect, 0 if it does not end. The particles are made for frame frames if that is not 0.
+int fn_802386FC(const atn::EffectSub* sub, int frame);
+// Turns the byte order of a file and fills sub with it; 0 if the version is too old.
+int fn_80239030(atn::EffectFile* file, atn::EffectSub* sub);
+// Frees what 0x80239030 has allocated.
+void fn_802396A0(atn::EffectSub* sub);
+}
 
 #endif // ATN_LOADEFFECT_H

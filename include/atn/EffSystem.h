@@ -256,6 +256,8 @@ struct EfpInstance {
 
     int fn_802383D8(NB_EFF_DIRECTOR* director, const Emitter* emitter, int index);  // 0x802383D8: starts it
     void fn_80238560();                                                // 0x80238560: removes it
+    void fn_80238218(float step);                                      // 0x80238218: advances it
+    void fn_80238588(Vector3* position, float* scale, Color* color);   // 0x80238588: brings the values into the world
 
     // The name is descriptive.
     void SetKey(const void* key, int group) {
@@ -335,6 +337,7 @@ public:
     void fn_802347DC(unsigned int arg1, int stop);                                             // 0x802347DC
     void fn_802348E4(unsigned int id, unsigned int flags);                                     // 0x802348E4
     void fn_80234958(unsigned int id, int stop);                                               // 0x80234958
+    void fn_802380D4(float step);                                                              // 0x802380D4: advances the .efp parts
 
     // Gives the points of the trail back. The name is descriptive.
     void FreeTrail(NB_PTCL* particle) {
@@ -379,5 +382,17 @@ public:
 
 }  // namespace eff
 }  // namespace atn
+
+// Lists of the effects. A list is the pointer to its first element.
+extern "C" {
+// Puts num elements of the given size into the second list and clears the first.
+void fn_8023793C(atn::eff::NB_LINK** used, atn::eff::NB_LINK** free, atn::eff::NB_LINK* items, int size, int num);
+// Adds an element at the front or at the end of a list.
+atn::eff::NB_LINK* fn_80237B20(atn::eff::NB_LINK** list, atn::eff::NB_LINK* node, int atEnd);
+// Moves the first free element to the end of the first list. With steal it takes the oldest used one if none is free.
+atn::eff::NB_LINK* fn_80237B8C(atn::eff::NB_LINK** used, atn::eff::NB_LINK** free, int steal);
+// Moves an element from one list to the front of another.
+void fn_80237C88(atn::eff::NB_LINK** from, atn::eff::NB_LINK** to, atn::eff::NB_LINK* node);
+}
 
 #endif  // ATN_EFFSYSTEM_H

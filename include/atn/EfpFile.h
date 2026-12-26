@@ -8,7 +8,7 @@ namespace atn {
 class EfpData;
 
 // Names from LastWorld_tools.rso: __ct__Q23atn7EfpFileFv, LoadRequest__Q23atn7EfpFileFPCc,
-// IsLoading__Q23atn7EfpFileFv, Destroy__Q23atn7EfpFileFv, __dt__Q23atn7EfpFileFv.
+// IsLoading__Q23atn7EfpFileFv, Destroy__Q23atn7EfpFileFv, __dt__Q23atn7EfpFileFv, GetEndFrame__Q23atn7EfpFileCFv.
 class EfpFile {
 public:
     EfpFile();                           // 0x802377B8
@@ -17,7 +17,7 @@ public:
     void LoadRequest(const char* name);  // 0x8023780C
     void Destroy();                      // 0x8023781C
     int IsLoading();                     // 0x80237874
-    int fn_802378C4() const;             // 0x802378C4
+    int GetEndFrame() const;             // 0x802378C4: 0 if it does not end
 
     EfpData* mField00;  // +0x00, set from the loaded core once loading is done
     LH_Efp mHandle; // +0x04

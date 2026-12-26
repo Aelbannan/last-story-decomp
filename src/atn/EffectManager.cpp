@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "MemoryTag.h"
+#include "atn/EffDraw.h"
 #include "atn/EffFile.h"
 #include "atn/EfpFile.h"
 #include "atn/LoadEfp.h"
@@ -22,12 +23,15 @@ int fn_80232B90();
 void fn_802346AC(unsigned int id);
 unsigned int fn_802346B4();
 void fn_8022C3F0(NB_EFF_DIRECTOR* director);
-void fn_8023686C(NB_EFF_DIRECTOR* director, float step);
-void fn_802368B0(NB_EFF_DIRECTOR* director, int arg1);
 }
 }  // namespace eff
 
 EffectManager* EffectManager::instance_;
+
+// 0x80239794
+void EffectManager::fn_80239794(int stripNum, int modelNum, int screenNum, int vertexNum) {
+    fn_80234A8C(stripNum, modelNum, screenNum, vertexNum);
+}
 
 EffectManager* EffectManager::SetTask(Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum) {
     if (instance_ == 0 && parent != 0) {
@@ -53,7 +57,7 @@ void EffectManager::LoopExecute() {
     UpdateEff();
 }
 
-void EffectManager::UpdateEff() { eff::fn_8023686C(&mDirector, 1.0f); }
+void EffectManager::UpdateEff() { fn_8023686C(&mDirector, 1.0f); }
 
 void EffectManager::fn_80239C20() {
     if (mDirector.mBusy == 0) {
@@ -75,7 +79,7 @@ void EffectManager::Draw() {
 }
 
 void EffectManager::Render(RenderManager* renderManager) {
-    eff::fn_802368B0(&mDirector, mUnkF4);
+    fn_802368B0(&mDirector, mUnkF4);
     mUnkF4 = 0;
 }
 

@@ -96,7 +96,7 @@ void MotionObject::LoopExecute() {
         }
         atn::EffectManager::instance_->GroupClear(this, 0, (prevEfp.mUnk0C & 1) == 0);
         if (efp.mUnk00.mField00 != 0) {
-            if (efp.mUnk00.fn_802378C4() <= 0) {
+            if (efp.mUnk00.GetEndFrame() <= 0) {
                 atn::EffectManager::instance_->mDirector.mUnk6C = 1;
             }
             atn::eff::nbEffGroup(this, 0);
@@ -108,7 +108,7 @@ void MotionObject::LoopExecute() {
             if ((efp.mUnk0C & 2) == 2) {
                 atn::EffectManager::instance_->GroupSetFlag(this, 0, 8);
             }
-            if (efp.mUnk00.fn_802378C4() <= 0) {
+            if (efp.mUnk00.GetEndFrame() <= 0) {
                 atn::EffectManager::instance_->mDirector.mUnk6C = 0;
             }
         }

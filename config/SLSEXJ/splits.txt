@@ -1429,13 +1429,34 @@ atn/EffDraw.cpp:
 	.sbss       start:0x8087F378 end:0x8087F3B8
 	.sdata2     start:0x80883118 end:0x80883140
 
+unk/unk_802371BC.cpp:
+	.text       start:0x802371BC end:0x80237518
+
+atn/EffFile.cpp:
+	.text       start:0x80237518 end:0x802377B8
+
+atn/EfpFile.cpp:
+	.text       start:0x802377B8 end:0x8023793C
+	.ctors      start:0x8072D318 end:0x8072D31C
+	.bss        start:0x807C82D0 end:0x807C82E8
+	.sbss       start:0x8087F3B8 end:0x8087F3C0
+
+unk/unk_8023793C.cpp:
+	.text       start:0x8023793C end:0x80237CF0
+
 unk/unk_80237CF0.cpp:
 	.text       start:0x80237CF0 end:0x802386FC
 	.rodata     start:0x80742FD8 end:0x80742FE0
 	.sdata2     start:0x80883140 end:0x80883150
 
+unk/unk_802386FC.cpp:
+	.text       start:0x802386FC end:0x80239794
+	.rodata     start:0x80742FE0 end:0x80742FF8
+	.data       start:0x80783A18 end:0x80783BB0
+	.sdata2     start:0x80883150 end:0x80883160
+
 atn/EffectManager.cpp:
-	.text       start:0x80239798 end:0x8023C080
+	.text       start:0x80239794 end:0x8023C080
 	.rodata     start:0x80742FF8 end:0x80743140
 	.data       start:0x80783BB0 end:0x80783C20
 	.sdata      start:0x8087DC18 end:0x8087DC20
@@ -1447,6 +1468,12 @@ std/num_put_char__std/ostreambuf_iterator_char__std/_0e2c2231.cpp:
 
 std/numpunct_char_.cpp:
 	.text       start:0x8024069C end:0x80243700
+
+atn/EfpData.cpp:
+	.text       start:0x8024373C end:0x802441CC
+	.rodata     start:0x80743140 end:0x807431F0
+	.sdata      start:0x8087DC20 end:0x8087DC28
+	.sdata2     start:0x80883170 end:0x80883180
 
 Em001Necromancer.cpp:
 	.text       start:0x80244228 end:0x80247674

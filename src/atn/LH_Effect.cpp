@@ -4,8 +4,6 @@
 #include "atn/Loader.h"
 #include "atn/ModelBase.h"
 
-extern "C" void fn_802396A0(atn::EffectSub* sub);
-
 namespace atn {
 
 LoadEffect::~LoadEffect() {

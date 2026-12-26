@@ -14,9 +14,6 @@
 #include <revolution/GX.h>
 #include <string.h>
 
-// Advances the .efp parts, in the next source file.
-extern "C" void fn_802380D4(atn::eff::NB_EFF_DIRECTOR* director, float step);
-
 #define EFF_MIN(a, b) ((a) < (b) ? (a) : (b))
 
 namespace atn {
@@ -495,7 +492,7 @@ extern "C" void fn_80235BF8() {
 
 extern "C" void fn_8023686C(NB_EFF_DIRECTOR* director, float step) {
     director->fn_8022D078(step);
-    fn_802380D4(director, step);
+    director->fn_802380D4(step);
 }
 
 extern "C" void fn_802368B0(NB_EFF_DIRECTOR* director, int arg1) {
