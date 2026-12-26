@@ -3171,6 +3171,8 @@ revolution/hbm/HBMGUIManager.cpp:
 
 revolution/hbm/HBMController.cpp:
 	.text       start:0x805C1BC0 end:0x805C2800
+	.rodata     start:0x80764150 end:0x80764160
+	.bss        start:0x807C9F88 end:0x807CA128
 
 revolution/hbm/HBMRemoteSpk.cpp:
 	.text       start:0x805C2800 end:0x805C3120
@@ -3247,6 +3249,8 @@ nw4hbm/lyt/lyt_window.cpp:
 
 nw4hbm/math/math_triangular.cpp:
 	.text       start:0x805D7CE0 end:0x805D7F90
+	.rodata     start:0x807645E0 end:0x80764608
+	.data       start:0x807993C0 end:0x8079A4D8
 
 nw4hbm/ut/ut_binaryFileFormat.cpp:
 	.text       start:0x805D7F90 end:0x805D8004
@@ -3297,10 +3301,11 @@ revolution/hbm/synctrl.c:
 
 revolution/hbm/synenv.c:
 	.text       start:0x805E2990 end:0x805E2D70
+	.rodata     start:0x80764648 end:0x80764668
 
 revolution/hbm/synmix.c:
 	.text       start:0x805E2D70 end:0x805E2EB0
-	.data       start:0x8079B4C8 end:0x8079B6C8
+	.data       start:0x8079B4C8 end:0x8079B858
 
 revolution/hbm/synpitch.c:
 	.text       start:0x805E2EB0 end:0x805E3130
@@ -3580,6 +3585,7 @@ revolution/axfx/AXFXReverbHiExp.c:
 
 revolution/axfx/AXFXDelayExp.c:
 	.text       start:0x8060BFB0 end:0x8060CA74
+	.sdata2     start:0x80888608 end:0x80888620
 
 revolution/axfx/AXFXDelayExpDpl2.c:
 	.text       start:0x8060CA80 end:0x8060D348
@@ -3711,6 +3717,8 @@ revolution/nand/NANDCore.c:
 
 revolution/nand/NANDCheck.c:
 	.text       start:0x80622260 end:0x80622544
+	.data       start:0x807B1110 end:0x807B11F8
+	.sdata      start:0x8087E920 end:0x8087E930
 
 revolution/sc/scapi.c:
 	.text       start:0x80624830 end:0x80624D24
@@ -3720,12 +3728,14 @@ revolution/arc/arc.c:
 
 revolution/bte/gki/gki_buffer.c:
 	.text       start:0x806265D0 end:0x80627A68
+	.data       start:0x807B3168 end:0x807B32B0
 
 revolution/bte/gki/gki_time.c:
 	.text       start:0x80627A70 end:0x80627FF4
 
 revolution/bte/gki/gki_ppc.c:
 	.text       start:0x80628000 end:0x80628304
+	.bss        start:0x807F3760 end:0x8081C240
 
 revolution/bte/hci/hcisu_h2.c:
 	.text       start:0x80628310 end:0x806289CC
@@ -3804,6 +3814,7 @@ revolution/bte/bta/hh/bta_hh_main.c:
 
 revolution/bte/bta/hh/bta_hh_utils.c:
 	.text       start:0x8062F9C4 end:0x8062FD70
+	.data       start:0x807B3CF0 end:0x807B3FB0
 
 revolution/bte/stack/btm/btm_acl.c:
 	.text       start:0x8062FD70 end:0x80631AB4
@@ -3813,6 +3824,8 @@ revolution/bte/stack/btm/btm_dev.c:
 
 revolution/bte/stack/btm/btm_devctl.c:
 	.text       start:0x80632180 end:0x80633B08
+	.data       start:0x807B43D0 end:0x807B4630
+	.sdata      start:0x8087EAD8 end:0x8087EAF0
 
 revolution/bte/stack/btm/btm_discovery.c:
 	.text       start:0x80633B08 end:0x80633C3C
@@ -3832,6 +3845,8 @@ revolution/bte/stack/btm/btm_pm.c:
 
 revolution/bte/stack/btm/btm_sco.c:
 	.text       start:0x806363C4 end:0x806371FC
+	.rodata     start:0x80764F60 end:0x80764F70
+	.data       start:0x807B4880 end:0x807B4B80
 
 revolution/bte/stack/btm/btm_sec.c:
 	.text       start:0x806371FC end:0x8063A1C0
@@ -3888,6 +3903,7 @@ revolution/bte/stack/hid/hidh_conn.c:
 
 revolution/bte/stack/l2cap/l2c_api.c:
 	.text       start:0x80642174 end:0x80642D40
+	.data       start:0x807B5F30 end:0x807B66C0
 
 revolution/bte/stack/l2cap/l2c_csm.c:
 	.text       start:0x80642D40 end:0x8064421C
@@ -3901,6 +3917,8 @@ revolution/bte/stack/l2cap/l2c_main.c:
 
 revolution/bte/stack/l2cap/l2c_utils.c:
 	.text       start:0x806463D8 end:0x8064829C
+	.data       start:0x807B7468 end:0x807B7550
+	.sdata      start:0x8087EAF8 end:0x8087EB08
 
 revolution/bte/stack/rfcomm/port_api.c:
 	.text       start:0x8064829C end:0x806482EC
@@ -3923,6 +3941,7 @@ revolution/bte/stack/rfcomm/rfc_mx_fsm.c:
 
 revolution/bte/stack/rfcomm/rfc_port_fsm.c:
 	.text       start:0x8064B238 end:0x8064C3D8
+	.data       start:0x807B7DC0 end:0x807B80E8
 
 revolution/bte/stack/rfcomm/rfc_port_if.c:
 	.text       start:0x8064C3D8 end:0x8064C904
@@ -4330,11 +4349,14 @@ Runtime/__va_arg.c:
 
 Runtime/global_destructor_chain.c:
 	.text       start:0x80695420 end:0x806954CC
+	.bss        start:0x80832C50 end:0x80832F50
+	.sbss       start:0x808803D8 end:0x808803E0
 
 Runtime/NMWException.cp:
 	extab       start:0x80007B94 end:0x80007BDC
 	extabindex  start:0x800080F8 end:0x80008134
 	.text       start:0x806954CC end:0x80695AD0
+	.sdata      start:0x8087ED20 end:0x8087ED28
 
 Runtime/ptmf.c:
 	.text       start:0x80695AD0 end:0x80695B28
@@ -4353,6 +4375,7 @@ Runtime/__init_cpp_exceptions.cpp:
 	.text       start:0x80696578 end:0x806965E8
 	.ctors      start:0x8072D2A0 end:0x8072D2A4
 	.dtors      start:0x8072D440 end:0x8072D448
+	.sdata      start:0x8087ED28 end:0x8087ED30
 
 Runtime/Gecko_ExceptionPPC.cp:
 	extab       start:0x80007BE4 end:0x80007C58
