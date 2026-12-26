@@ -37,6 +37,7 @@
 #include "gmk/FlyObjManager.h"
 #include "gmk/FragileObject.h"
 #include "gmk/HealPoint.h"
+#include "gmk/InteractionSpot.h"
 #include "gmk/Item.h"
 #include "gmk/LandMine.h"
 #include "gmk/Leaf.h"
@@ -80,7 +81,6 @@ extern const atn::Matrix3x4 lbl_807C7060;  // identity
 // SetTask functions of gimmicks without a header, the classes are unknown.
 extern "C" {
 GimmickCommon* fn_8042CE30(atn::Task* parent, int id, int no);
-GimmickCommon* fn_80428B0C(atn::Task* parent, const gs::GimmickPoint* point);
 GimmickCommon* fn_8042F0B4(atn::Task* parent, const gs::GimmickPoint* point);
 }
 
@@ -352,7 +352,7 @@ GimmickCommon* GimmickCommon::fn_803EC374(atn::Task* parent, const gs::GimmickPo
         gimmick = gmk::FlyObjManager::SetTask(parent, point);
         break;
     case 50:
-        gimmick = fn_80428B0C(parent, point);
+        gimmick = gmk::InteractionSpot::SetTask(parent, point);
         break;
     case 51:
         gimmick = gmk::MapLift::SetTask(parent, point);
