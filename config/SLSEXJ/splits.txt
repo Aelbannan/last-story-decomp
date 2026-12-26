@@ -5141,10 +5141,28 @@ md5c.c:
 	.rodata     start:0x8076B660 end:0x8076B678
 	.data       start:0x807C2A48 end:0x807C2A88
 
-common/revolution/gsSocketRevolution.c:
-	.text       start:0x806D7AE0 end:0x806D855C
-	.data       start:0x807C2AC0 end:0x807C2AC8
-	.bss        start:0x80860EB0 end:0x80860EB8
+common/gsAvailable.c:
+	.text       start:0x806D76E0 end:0x806D7A30
+	.data       start:0x807C2A88 end:0x807C2AB0
+	.bss        start:0x80860DD0 end:0x80860EB0
+
+common/gsMemory.c:
+	.text       start:0x806D7A30 end:0x806D7AE0
+	.data       start:0x807C2AB0 end:0x807C2AC0
+
+common/gsPlatformSocket.c:
+	.text       start:0x806D7AE0 end:0x806D89AC
+	.data       start:0x807C2AC0 end:0x807C2AD8
+	.bss        start:0x80860EB0 end:0x80860F38
+
+common/gsPlatformThread.c:
+	.text       start:0x806D89B0 end:0x806D8B14
+
+common/gsPlatformUtil.c:
+	.text       start:0x806D8B20 end:0x806D9608
+	.rodata     start:0x8076B678 end:0x8076B6C8
+	.data       start:0x807C2AD8 end:0x807C2AE0
+	.bss        start:0x80860F38 end:0x80860F58
 
 common/gsUdpEngine.c:
 	.text       start:0x806D9610 end:0x806DA858
@@ -5487,12 +5505,34 @@ snd/snd_Util.cpp:
 snd/snd_WaveFile.cpp:
 	.text       start:0x80721150 end:0x807214C4
 
+snd/snd_WaveSound.cpp:
+	.text       start:0x807214D0 end:0x8072188C
+	.ctors      start:0x8072D41C end:0x8072D420
+	.data       start:0x807C6478 end:0x807C64B0
+	.sbss       start:0x80880518 end:0x80880520
+
+snd/snd_WaveSoundHandle.cpp:
+	.text       start:0x80721890 end:0x807219C8
+
 snd/snd_WsdFile.cpp:
 	.text       start:0x807219D0 end:0x80721D94
 	.sdata2     start:0x80889308 end:0x80889310
 
+snd/snd_WsdPlayer.cpp:
+	.text       start:0x80721DA0 end:0x80722F48
+	.data       start:0x807C64B0 end:0x807C6510
+	.sdata2     start:0x80889310 end:0x80889338
+
+snd/snd_adpcm.cpp:
+	.text       start:0x80722F50 end:0x80722FDC
+
 db/db_console.cpp:
 	.text       start:0x80722FE0 end:0x807230BC
+
+db/db_DbgPrintBase.cpp:
+	.text       start:0x807230C0 end:0x80724BDC
+	.sbss       start:0x80880520 end:0x80880530
+	.sdata2     start:0x80889338 end:0x80889350
 
 db/db_assert.cpp:
 	.text       start:0x80724BE0 end:0x80725048

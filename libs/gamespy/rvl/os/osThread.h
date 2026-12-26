@@ -4,13 +4,14 @@
 #include <rk_types.h>
 
 #include "os.h"
+#include "osContext.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 #ifndef RII_CLIENT
 #ifndef AT_ADDRESS
-#define AT_ADDRESS(addr)
+#define AT_ADDRESS(addr) : (addr)
 #endif
 
 extern u32 __OSBusClock AT_ADDRESS(0x800000F8);
@@ -21,8 +22,11 @@ extern u32 __OSBusClock AT_ADDRESS(0x800000F8);
 #define OSSleepMilliseconds(msec)                                              \
   OSSleepTicks(OSMillisecondsToTicks((OSTime)msec))
 
+#define OS_THREAD_DETACHED 1
+
 typedef struct OSThread {
-  char _00[0x304];
+  OSContext context;
+  char _2C8[0x304 - 0x2C8];
   char* stack_high; // 304
   char* stack_low;  // 308
   u32 error;        // 30C

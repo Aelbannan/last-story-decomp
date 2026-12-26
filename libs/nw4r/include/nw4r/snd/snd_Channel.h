@@ -90,6 +90,9 @@ public:
     bool IsActive() const {
         return mActiveFlag;
     }
+    u32 GetCurrentPlayingSample() const {
+        return mVoice->GetCurrentPlayingSample();
+    }
     bool IsAutoUpdateSweep() const {
         return mAutoSweep;
     }

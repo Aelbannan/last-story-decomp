@@ -40,21 +40,21 @@ public:
 public:
     WaveSound(SoundInstanceManager<WaveSound>* pManager, int priority, int arg);
 
-    virtual void Shutdown(); // at 0x28
+    virtual void Shutdown(); // at 0x10
     virtual bool IsPrepared() const {
         return mPreparedFlag;
-    } // at 0x2C
+    } // at 0x14
 
-    virtual void OnUpdatePlayerPriority(); // at 0x4C
-    virtual bool IsAttachedTempSpecialHandle();   // at 0x5C
-    virtual void DetachTempSpecialHandle();       // at 0x60
+    virtual void OnUpdatePlayerPriority();      // at 0x2C
+    virtual bool IsAttachedTempSpecialHandle();   // at 0x18
+    virtual void DetachTempSpecialHandle();       // at 0x1C
 
     virtual BasicPlayer& GetBasicPlayer() {
         return mWsdPlayer;
-    } // at 0x68
+    } // at 0x24
     virtual const BasicPlayer& GetBasicPlayer() const {
         return mWsdPlayer;
-    } // at 0x6C
+    } // at 0x28
 
     bool Prepare(const void* pWsdData, s32 wsdOffset,
                  WsdPlayer::StartOffsetType startType, s32 startOffset,
@@ -62,6 +62,14 @@ public:
 
     void SetChannelPriority(int priority);
     void SetReleasePriorityFix(bool flag);
+
+    bool ReadWaveDataInfo(WaveDataInfo* pDataInfo) const {
+        return mWsdPlayer.ReadWaveDataInfo(pDataInfo);
+    }
+
+    u32 GetPlaySamplePosition() const {
+        return mWsdPlayer.GetPlaySamplePosition();
+    }
 
     static DebugSoundType GetSoundType() {
         return DEBUG_SOUND_TYPE_WAVESOUND;
@@ -78,10 +86,10 @@ public:
     static const char* AssertNodeMsg() { return lbl_80796F24; }
 
 private:
-    WsdPlayer mWsdPlayer;                      // at 0xD8
-    WaveSoundHandle* mTempSpecialHandle;       // at 0x1B0
-    SoundInstanceManager<WaveSound>* mManager; // at 0x1B4
-    bool mPreparedFlag;                        // at 0x1B8
+    WsdPlayer mWsdPlayer;                      // at 0x110
+    WaveSoundHandle* mTempSpecialHandle;       // at 0x228
+    SoundInstanceManager<WaveSound>* mManager; // at 0x22C
+    bool mPreparedFlag;                        // at 0x230
 };
 
 } // namespace detail

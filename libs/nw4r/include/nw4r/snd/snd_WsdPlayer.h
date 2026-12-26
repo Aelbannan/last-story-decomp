@@ -13,6 +13,15 @@
 
 namespace nw4r {
 namespace snd {
+
+// Same layout as StrmDataInfo. The name is descriptive.
+struct WaveDataInfo {
+    bool loopFlag;  // at 0x0
+    int sampleRate; // at 0x4
+    u32 loopStart;  // at 0x8
+    u32 loopEnd;    // at 0xC
+};
+
 namespace detail {
 
 // Forward declarations
@@ -80,6 +89,10 @@ public:
     void SetChannelPriority(int priority);
     void SetReleasePriorityFix(bool flag);
 
+    // The names of these two are descriptive.
+    bool ReadWaveDataInfo(WaveDataInfo* pDataInfo) const;
+    u32 GetPlaySamplePosition() const; // -1 without a channel
+
     f32 GetPanRange() const {
         return mPanRange;
     }
@@ -116,28 +129,28 @@ private:
                                     u32 callbackArg);
 
 private:
-    bool mActiveFlag;             // at 0x8C
-    bool mStartedFlag;            // at 0x8D
-    bool mPauseFlag;              // at 0x8E
-    bool mWavePlayFlag;           // at 0x8F
-    bool mReleasePriorityFixFlag; // at 0x90
+    bool mActiveFlag;             // at 0xCC
+    bool mStartedFlag;            // at 0xCD
+    bool mPauseFlag;              // at 0xCE
+    bool mWavePlayFlag;           // at 0xCF
+    bool mReleasePriorityFixFlag; // at 0xD0
 
-    f32 mPanRange;      // at 0x94
-    int mVoiceOutCount; // at 0x98
-    u8 mPriority;       // at 0x9C
+    f32 mPanRange;      // at 0xD4
+    int mVoiceOutCount; // at 0xD8
+    u8 mPriority;       // at 0xDC
 
-    const WsdCallback* mCallback; // at 0xA0
-    u32 mCallbackData;            // at 0xA4
+    const WsdCallback* mCallback; // at 0xE0
+    u32 mCallbackData;            // at 0xE4
 
-    const void* mWsdData; // at 0xA8
-    int mWsdIndex;        // at 0xAC
+    const void* mWsdData; // at 0xE8
+    int mWsdIndex;        // at 0xEC
 
-    StartOffsetType mStartOffsetType; // at 0xB0
-    int mStartOffset;                 // at 0xB4
+    StartOffsetType mStartOffsetType; // at 0xF0
+    int mStartOffset;                 // at 0xF4
 
-    LfoParam mLfoParam;           // at 0xB8
-    WaveSoundInfo mWaveSoundInfo; // at 0xC8
-    Channel* mChannel;            // at 0xD4
+    LfoParam mLfoParam;           // at 0xF8
+    WaveSoundInfo mWaveSoundInfo; // at 0x108
+    Channel* mChannel;            // at 0x114
 };
 
 } // namespace detail

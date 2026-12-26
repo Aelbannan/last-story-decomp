@@ -182,8 +182,8 @@ void fn_806AFAA0(void) {
 
     switch (sControl->mState) {
         case DWC_STATE_AVAILABLE_CHECK:
-            switch (fn_806D7860()) {
-                case DWC_GAMESPY_AVAILABLE:
+            switch (GSIAvailableCheckThink()) {
+                case GSIACAvailable:
                     fn_806A76B0(DWC_ACHECK, "Confirmed the backend of GameSpy server.\n");
                     if (fn_806B17B0(gpInitialize(&sControl->mGpConnection, sControl->mLogin.mProductId,
                                                 PRODUCT_NAMESPACE, PRODUCT_PARTNER))) {
@@ -214,10 +214,10 @@ void fn_806AFAA0(void) {
                         fn_806AEB10(2, -20100);
                     }
                     break;
-                case DWC_GAMESPY_UNAVAILABLE:
+                case GSIACUnavailable:
                     fn_806AEB10(3, -20110);
                     return;
-                case DWC_GAMESPY_TEMPORARILY_UNAVAILABLE:
+                case GSIACTemporarilyUnavailable:
                     fn_806AEB10(4, -20101);
                     return;
             }
@@ -282,7 +282,7 @@ BOOL fn_806AFDB0(const wchar_t* playerName, const char* reserved, DWCLoginCallba
     DWCi_CacheHostNames(gcd_gamename);
 
     DWCi_SetState(DWC_STATE_AVAILABLE_CHECK);
-    fn_806D76E0(sControl->mGameName);
+    GSIStartAvailableCheck(sControl->mGameName);
     return TRUE;
 }
 

@@ -9,8 +9,12 @@
 namespace nw4r {
 namespace snd {
 
+// Forward declarations
+class SoundHandle;
+
 class WaveSoundHandle : private ut::NonCopyable {
 public:
+    explicit WaveSoundHandle(SoundHandle* pHandle);
     ~WaveSoundHandle() {
         DetachSound();
     }
@@ -19,6 +23,23 @@ public:
 
     bool IsAttachedSound() const {
         return mSound != NULL;
+    }
+
+    // The names of these two are descriptive.
+    bool ReadWaveDataInfo(WaveDataInfo* pDataInfo) const {
+        if (!IsAttachedSound()) {
+            return false;
+        }
+
+        return mSound->ReadWaveDataInfo(pDataInfo);
+    }
+
+    u32 GetPlaySamplePosition() const {
+        if (!IsAttachedSound()) {
+            return -1;
+        }
+
+        return mSound->GetPlaySamplePosition();
     }
 
 private:

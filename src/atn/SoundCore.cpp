@@ -6,7 +6,7 @@
 #include "atn/Sound3dListener.h"
 
 #include <nw4r/snd/snd_StrmSound.h>
-#include <nw4r/snd/snd_WaveSound.h>
+#include <nw4r/snd/snd_WaveSoundHandle.h>
 #include <stdio.h>
 
 // Functions of the library that its headers do not declare or have as private.
@@ -28,28 +28,8 @@ void fn_8071CD20(nw4r::snd::detail::StrmSound* sound, u32 trackMask, float volum
 namespace nw4r {
 namespace snd {
 
-// Same layout as StrmDataInfo. The name is descriptive.
-struct WaveDataInfo {
-    bool loopFlag;   // +0x00
-    int sampleRate;  // +0x04
-    u32 loopStart;   // +0x08
-    u32 loopEnd;     // +0x0C
-};
-
-}  // namespace snd
-}  // namespace nw4r
-
-extern "C" {
-bool fn_80722440(const nw4r::snd::detail::WsdPlayer* player, nw4r::snd::WaveDataInfo* info);
-// Position in samples.
-u32 fn_80722500(const nw4r::snd::detail::WsdPlayer* player);
-}
-
-namespace nw4r {
-namespace snd {
-
-// The handles of streams and waves of the library version in the game; the headers of the library
-// (snd_StrmSoundHandle.h, snd_WaveSoundHandle.h) describe older ones. The names of the methods are descriptive.
+// The handle of streams of the library version in the game; the header of the library
+// (snd_StrmSoundHandle.h) describes an older one. The names of the methods are descriptive.
 class StrmSoundHandle : private ut::NonCopyable {
 public:
     explicit StrmSoundHandle(SoundHandle* handle);  // 0x8071D0E0
@@ -79,27 +59,6 @@ public:
 
 private:
     detail::StrmSound* mSound;  // +0x00
-};
-
-class WaveSoundHandle : private ut::NonCopyable {
-public:
-    explicit WaveSoundHandle(SoundHandle* handle);  // 0x80721890
-    ~WaveSoundHandle() { DetachSound(); }
-
-    void DetachSound();  // 0x80721990
-
-    bool IsAttachedSound() const { return mSound != NULL; }
-
-    bool ReadWaveDataInfo(WaveDataInfo* info) const {
-        return !IsAttachedSound() ? false : fn_80722440(&mSound->mWsdPlayer, info);
-    }
-
-    u32 GetPlaySamplePosition() const {
-        return !IsAttachedSound() ? -1 : fn_80722500(&mSound->mWsdPlayer);
-    }
-
-private:
-    detail::WaveSound* mSound;  // +0x00
 };
 
 }  // namespace snd

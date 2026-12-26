@@ -2,8 +2,8 @@
 #define RVL_SDK_PUBLIC_SO_H
 #include <types.h>
 
-#define SO_F_GETFL 0
-#define SO_F_SETFL 1
+#define SO_F_GETFL 3
+#define SO_F_SETFL 4
 #define SO_O_NONBLOCK 4
 
 #ifdef __cplusplus
@@ -46,6 +46,17 @@ enum {
 #define SO_CONFIG_LINK_STATE 0x1005
 #define SO_CONFIG_INTERFACE_STATISTICS 0x1006
 #define SO_CONFIG_MUTE 0x1007
+
+#define SO_CONFIG_IP_ADDR_NUMBER 0x4002
+#define SO_CONFIG_IP_ADDR_TABLE 0x4003
+
+#define SO_SO_RCVBUF 0x1002
+
+typedef struct IPAddrEntry {
+  u8 addr[4];
+  u8 netMask[4];
+  u8 bcastAddr[4];
+} IPAddrEntry;
 
 typedef struct IPInterface {
   s32 type;

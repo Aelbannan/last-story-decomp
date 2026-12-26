@@ -3,6 +3,7 @@
 #define DWC_GAMESPY_H
 
 #include "gp.h"
+#include "gsAvailable.h"
 #include "gt2.h"
 #include "natneg.h"
 #include "qr2.h"
@@ -15,17 +16,6 @@ extern "C" {
 // Names that the application passes to the SDK
 extern char gcd_gamename[256];
 extern char gcd_secret_key[256];
-
-// Check whether the servers for a game are available
-enum DWCGameSpyAvailable {
-    DWC_GAMESPY_AVAILABLE_WAITING = 0,
-    DWC_GAMESPY_AVAILABLE = 1,
-    DWC_GAMESPY_UNAVAILABLE = 2,
-    DWC_GAMESPY_TEMPORARILY_UNAVAILABLE = 3
-};
-
-void fn_806D76E0(const char* gameName); // start
-int fn_806D7860(void);                  // think
 
 GPResult gpInitialize(GPConnection* connection, int productId, int namespaceId, int partnerId); // initialise
 
