@@ -885,7 +885,7 @@ config.libs.append({
         Object(NonMatching, "gmk/Lemon.cpp"),
         Object(Matching, "gmk/LemonBucket.cpp"),
         Object(NonMatching, "gmk/LottaSummon.cpp"),
-        Object(NonMatching, "gmk/MeetingSpot.cpp"),
+        Object(Matching, "gmk/MeetingSpot.cpp"),
         Object(NonMatching, "gmk/MotionObject.cpp"),
         Object(NonMatching, "gmk/Ocean.cpp"),
         Object(NonMatching, "gmk/OnOff.cpp"),
