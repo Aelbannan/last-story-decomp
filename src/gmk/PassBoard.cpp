@@ -1,7 +1,39 @@
 #include "gmk/PassBoard.h"
+#include "GameTask.h"
+#include "MapPartsBase.h"
+#include "MapPartsLocatorSet.h"
+#include "MapTask.h"
 #include "MemoryTag.h"
+#include "atn/Color.h"
+#include "atn/Crc.h"
+#include "atn/Csv.h"
+#include "atn/Material.h"
+#include "atn/MatrixUtil.h"
+#include "atn/ModelInstance.h"
+#include "atn/SE.h"
+#include "atn/StringUtil.h"
+#include <math.h>
+#include <string.h>
 
 namespace gmk {
+
+namespace {
+
+struct Unk80753960 {
+    int mCount;
+    char mNames[5][64];
+};
+
+static const Unk80753960 sUnk80753960[4] = {
+    {2, {"dg040_blade01_0004", "dg040_blade01_0011"}},
+    {3, {"dg040_blade01_0002", "dg040_blade01_0008", "dg040_blade01_0013"}},
+    {4, {"dg040_blade01_0003", "dg040_blade01_0005", "dg040_blade01_0006", "dg040_blade01_0012"}},
+    {2, {"dg040_blade01_0007", "dg040_blade01_0014"}},
+};
+
+static const char* const sUnk808867C0 = "SE_DG040_008";
+
+}  // namespace
 
 PassBoard* PassBoard::SetTask(atn::Task* parent, int id, int no) {
     if (parent != 0) {
@@ -10,13 +42,115 @@ PassBoard* PassBoard::SetTask(atn::Task* parent, int id, int no) {
     return 0;
 }
 
+PassBoard::PassBoard(atn::Task* parent, int id, int no)
+    : GimmickCommon(parent, id, no), mModel(8, 32), mUnk860(0), mUnk920(0.0f) {
+    mState = 0;
+}
+
 PassBoard::~PassBoard() {}
+
+bool PassBoard::Query() {
+    if (CheckCommonState() == 0) {
+        if (GameTask::instance_ != 0) {
+            const Unk80753960& entry = sUnk80753960[mNo - 1];
+            MapTask* map = GameTask::instance_->GetCurrentMap();
+            if (map != 0) {
+                for (MapPartsBase* part = map->mParts; part != 0; part = part->GetNext()) {
+                    if (part->GetType() == 4) {
+                        MapPartsLocatorSet* locatorSet = static_cast<MapPartsLocatorSet*>(part);
+                        atn::SimpleArray<MapLocatorInstance*>& buildings = locatorSet->GetBuildings();
+                        for (int i = 0; i < entry.mCount; i++) {
+                            for (int j = 0; j < locatorSet->GetBuildingNum(); j++) {
+                                MapLocatorInstance* building = buildings[j];
+                                if (building->GetNameCrc() == atn::crc32(entry.mNames[i])) {
+                                    mUnk864[i].mUnk00 = mUnk864[i].mUnk04 = &building->mInstance;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        mColli.SetOwner(this);
+        return true;
+    }
+    return false;
+}
 
 void PassBoard::Slot8() {
     Slot9();
 
     ScriptParam param(1);
     ScriptTrigger(&param);
+}
+
+void PassBoard::LoopExecute() {
+    if (mState == 0) {
+        Slot8();
+    }
+
+    float minY = 1e16f;
+    for (int i = 0; i < 5; i++) {
+        if (mUnk864[i].mUnk04 != 0 && mUnk864[i].mUnk00 != 0) {
+            atn::Vector3 pos = atn::GetTranslation(mUnk864[i].mUnk00->mMtx);
+            pos.fn_80011410(mUnk864[i].mUnk04->mMtx);
+            if (fabsf(pos.y) < fabsf(minY)) {
+                minY = pos.y;
+            }
+        }
+    }
+
+    int prevState = mUnk860;
+    mUnk860 = 4;
+    for (int i = 0; i < 4; i++) {
+        if (minY < mUnk90C[i]) {
+            mUnk860 = i;
+            if (prevState != i && i == 2) {
+                atn::Vector3 sePos(-60.0f, 0.0f, 0.0f);
+                sePos.fn_80011410(atn::EulerMatrix(mRotation));
+                atn::SE::Play(sUnk808867C0, sePos, 1.0f, 0, -1);
+            }
+            break;
+        }
+    }
+
+    float alpha = 0.0f;
+    if (mUnk860 == 1) {
+        float num = minY - mUnk90C[0];
+        alpha = num / (mUnk90C[1] - mUnk90C[0]);
+    } else if (mUnk860 == 2) {
+        alpha = 1.0f;
+    } else if (mUnk860 == 3) {
+        float num = mUnk90C[3] - minY;
+        float den = mUnk90C[3] - mUnk90C[2];
+        alpha = num / den;
+    }
+    alpha = MIN(MAX(alpha, 0.0f), 1.0f);
+
+    for (int i = 0; i < 2; i++) {
+        atn::Material* mat = mModel.fn_80092954(mUnk88C[i]);
+        if (mat != 0) {
+            atn::Color color(mat->GetUnk18());
+            color.a = alpha;
+            mat->SetUnk18(color.ToGXColor());
+            mat->fn_8007FAF0(3);
+        }
+    }
+
+    mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_10);
+    if (mUnk860 == 2) {
+        atn::Vector3 colliPos(-60.0f, 0.0f, 0.0f);
+        colliPos.fn_80011410(atn::EulerMatrix(mRotation));
+        mColli.fn_800575BC(colliPos, mRotation, mUnk854);
+        mColli.SetFlags(1);
+        mColli.SetAttribute(0x4000);
+    } else {
+        mColli.ClearFlags(1);
+    }
+
+    if (GetCurrentModel() != 0) {
+        Update(*GetCurrentModel(), 1);
+    }
 }
 
 void PassBoard::Draw() {
@@ -27,6 +161,38 @@ void PassBoard::Draw() {
 
 bool PassBoard::Slot5() {
     return mModel.IsLoading() != 0;
+}
+
+void PassBoard::Slot6() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    do {
+        const char* token = csv.GetNextCell();
+        if (token[0] == ';') {
+            continue;
+        }
+        if (strcmp(token, "MODEL") == 0) {
+            mModel.LoadRequest(csv.GetNextCell(), 0);
+            fn_803EC7A0(&mModel, &csv);
+        } else if (strcmp(token, "COLLI_BOX") == 0) {
+            mUnk83C = atn::atof(csv.GetNextCell());
+            mUnk840 = atn::atof(csv.GetNextCell());
+            mUnk844 = atn::atof(csv.GetNextCell());
+            mUnk848 = atn::atof(csv.GetNextCell());
+            mUnk84C = atn::atof(csv.GetNextCell());
+            mUnk850 = atn::atof(csv.GetNextCell());
+            mUnk854.x = atn::atof(csv.GetNextCell());
+            mUnk854.y = atn::atof(csv.GetNextCell());
+            mUnk854.z = atn::atof(csv.GetNextCell());
+        } else if (strcmp(token, "MATERIAL_NAME") == 0) {
+            for (int i = 0; i < 2; i++) {
+                strcpy(mUnk88C[i], csv.GetNextCell());
+            }
+        } else if (strcmp(token, "DISTANCE") == 0) {
+            for (int i = 0; i < 5; i++) {
+                mUnk90C[i] = atn::atof(csv.GetNextCell());
+            }
+        }
+    } while (csv.NextLine());
 }
 
 int PassBoard::ScriptTrigger(ScriptParam* param) {
