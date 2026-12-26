@@ -108,14 +108,15 @@ public:
     T* end() { return mData + mSize; }
     const T* begin() const { return mData; }
     const T* end() const { return mData + mSize; }
+    void erase(unsigned int index, unsigned int count) {
+        for (; index < mSize - count; index++) {
+            mData[index] = mData[index + count];
+        }
+        mSize -= count;
+    }
     void erase(T* first, T* last) {
         if (first != last) {
-            unsigned int count = last - first;
-            unsigned int index = first - mData;
-            for (; index < mSize - count; index++) {
-                mData[index] = mData[index + count];
-            }
-            mSize -= count;
+            erase(first - begin(), last - first);
         }
     }
     // Both are inlined in atn::d2a::VarManager (0x801FE89C); remove is descriptive, erase follows the standard library.

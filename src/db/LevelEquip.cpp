@@ -81,6 +81,6 @@ int fn_802143EC(int level, int type, int part) {
     return sTable[MIN(MAX(level, 0), sTableNum - 1)].mArmorIds[type][part % 3];
 }
 
-int fn_8021446C(int level) { return sTable[MIN(MAX(level, 0), sTableNum - 1)].mCrossbowId; }
+int fn_8021446C(int level, int type) { return sTable[MIN(MAX(level, 0), sTableNum - 1)].mCrossbowId; }
 
 }  // extern "C"

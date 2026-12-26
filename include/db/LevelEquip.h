@@ -14,7 +14,7 @@ void fn_8021414C();                                  // reads the file
 // Probably db::GetLevelWeaponIdByLevel, GetLevelArmorIdByLevel and GetLevelCrossbowIdByLevel.
 int fn_80214394(int level, int type);                // 0 if there is none
 int fn_802143EC(int level, int type, int part);      // 0 if there is none
-int fn_8021446C(int level);
+int fn_8021446C(int level, int type);                // the type is not used
 }
 
 #endif  // DB_LEVELEQUIP_H

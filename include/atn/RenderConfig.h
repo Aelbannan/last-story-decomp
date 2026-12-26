@@ -258,6 +258,7 @@ public:
     void ResetEffects() {
         mBloom.mEnabled = 1;
         SetBloom(Bloom());
+        mDof.mEnabled = 1;
         SetDof(Dof());
         SetGodRay(GodRay());
         SetColorMatrix(ColorMatrix());

@@ -73,6 +73,10 @@ public:
     struct Member {
         Member() : mPlayerType(0), mChara(0) {}  // 0x8052AFF4
 
+        // Inlined in 0x801D94D0; the names are descriptive.
+        int GetPlayerType() const { return mPlayerType; }
+        CharaTask* GetChara() const { return mChara; }
+
         int mPlayerType;    // +0x00
         CharaTask* mChara;  // +0x04, 0 if it is not there
     };

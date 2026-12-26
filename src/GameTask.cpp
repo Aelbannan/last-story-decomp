@@ -91,13 +91,18 @@
 #include "atn/StringUtil.h"
 #include "atn/WiiPad.h"
 #include "atn/ColliBase.h"
+#include "atn/CompositedTexture.h"
 #include "chr/ControlBase.h"
 #include "chr/ControlWall.h"
 #include "db/TutorialInfo.h"
 #include "db/CharaParam.h"
 #include "db/Growth.h"
+#include "db/Item.h"
+#include "db/LevelEquip.h"
+#include "db/MapLink.h"
 #include "db/MotionCommandCommon.h"
 #include "db/MapTable.h"
+#include "db/MotionTable.h"
 #include "db/Skill.h"
 #include "gmk/ScriptParam.h"
 #include "gmk/Unk8044D710.h"
@@ -107,46 +112,17 @@
 #include <revolution/os/OSTime.h>
 #include <revolution/vi/vi.h>
 
-// Result of 0x80216544: a start point. The type name is unknown.
-struct Unk80216544 {
-    unsigned char mMapType;   // +0x00
-    unsigned char mMapId;     // +0x01
-    unsigned char mMapSubId;  // +0x02
-    int mPointId;             // +0x04
-};
-
 extern const atn::Vector3 lbl_807C6B90;
 
 // Functions of other files that are not decompiled yet.
 extern "C" {
-int fn_80116E7C(Event::Camera* camera);
-void fn_800D8448(atn::CompositeIntensityTintMulti::Result* result);
-void fn_800D8458(atn::CompositeIntensityTintMulti::Result* result);
-void fn_800EBD00(PlayerTask* player, int mapType, int oldMapType);
-int fn_800EBE84(PlayerTask* player);
 OSCalendarTime fn_8004B20C();
-void fn_80212790();
-int fn_80214394(int level, int kind);                // number of a weapon
-int fn_802143EC(int level, int kind, int no);        // number of an armor
-int fn_8021446C(int level, int kind);                // number of a second weapon
-void fn_80218268(int mapType, int mapId, int mapSubId);
 EnemyManager* fn_80334B38(atn::Task* parent);
-unsigned int fn_803CE148();
-unsigned int fn_803CE154();
-int fn_803CE160(int mapType, int mapId, int mapSubId);
-GameUI* fn_803CE910(atn::Task* parent);
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
-void fn_80097E80(atn::Model* model, int a);
-const PlayerSkillParam* fn_80219074(const CharaTask* chara);  // for the level of the character
 void fn_802328DC(int a);
-void fn_800E426C(PlayerTask* player);
 void fn_800A5B30(atn::Pad* pad, int frame);
-void fn_801546F4(PlayerTask* player, int no, atn::Vector3 position, float length);
-const Unk80216544* fn_80216544(int id, int no);
-void fn_800E4278(PlayerTask* player, GameTask* game);
 const AiNumbers* fn_8021CF08(int id, int no);
-void fn_8058ABF8(atn::Task* parent, int a, int b, int c);
 }
 
 // Instances of other classes. The original names are unknown.
@@ -432,7 +408,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     atn::EffectManager::instance_->fn_8023A678(option.mMapType == 1 ? 0x80 : 0x120);
     atn::EffectManager::instance_->mUnkF0 = 1;
     if (option.mMapType != 3 && option.mMapType != 4) {
-        mGamePauseTask = GamePauseTask::SetTask(parent, this, mCamera);
+        mGamePauseTask = GamePauseTask::SetTask(parent, this, GetCamera());
     }
     MapManager::SetTask(this);
     PlayerManager::SetTask(this);
@@ -443,7 +419,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     AIManager::SetTask(this);
     ChaseManager::SetTask(this);
     Event::Manager::SetTask(this);
-    fn_803CE910(this);
+    GameUI::SetTask(this);
     BattleResult::SetTask(this);
     CrossbowMenuTask::SetTask(this);
     GimmickManager::SetTask(this);
@@ -576,7 +552,7 @@ GameTask::~GameTask() {
     lbl_8087F460 = 0;
     atn::RenderManager::instance_->fn_800C16B4()->SetUnk074(0);
     atn::RenderManager::instance_->fn_800C16B4()->fn_800C289C(0);
-    atn::RenderManager::instance_->mUnk54964 = 0;
+    atn::RenderManager::GetInstance()->mUnk54964 = 0;
 
     atn::RenderConfig::GetInstance()->ResetEffects();
     atn::RenderConfig::GetInstance()->ResetShadow();
@@ -636,10 +612,8 @@ bool GameTask::Query() {
                 for (int i = 0; i < 7; i++) {
                     const CharaParam* param = GetPlayerParam(i);
                     if (param != 0) {
-
-                        int kind;
+                        int kind = 0;
                         int armsType = param->mUnk11C;
-                        kind = 0;
                         if (armsType == 3 || armsType == 4) {
                             kind = 1;
                         }
@@ -984,7 +958,7 @@ void GameTask::LoopExecute() {
                         atn::Loader::sInstance->fn_8046F8B8(&mNextSceneInfo.mUnk38[0], mNextSceneInfo.mUnk38.size());
                     }
                     for (unsigned int i = 0; i < mNextSceneInfo.mUnk44.size(); i++) {
-                        fn_800D8448(mNextSceneInfo.mUnk44[i]);
+                        mNextSceneInfo.mUnk44[i]->AddReference();
                     }
                 }
             } else {
@@ -1135,7 +1109,7 @@ void GameTask::LoopExecute() {
                 if (mNextSceneInfo.mMapId == 68 && mNextSceneInfo.mMapSubId == 1) {
                     mapType = 1;
                 }
-                fn_800EBD00(player, mapType, mNextSceneInfo.mUnk18);
+                player->fn_800EBD00(mapType, mNextSceneInfo.mUnk18);
             } else {
                 PlayerManager::instance_->fn_80549F18(mNextSceneInfo.mMapType);
             }
@@ -1153,7 +1127,7 @@ void GameTask::LoopExecute() {
             if (IsFadeEnd(mFadeCapture) || (mFadeState == 1 && IsFadeEnd(mFadeColor))) {
                 if ((EnvSeManager::instance_ == 0 || !EnvSeManager::instance_->fn_80360A2C()) &&
                     PlayerManager::instance_->GetHead()->IsQueriedTask() &&
-                    !fn_800EBE84(PlayerManager::instance_->GetHead()) && !NpcManager::instance_->fn_80547B58()) {
+                    !PlayerManager::instance_->GetHead()->fn_800EBE84() && !NpcManager::instance_->fn_80547B58()) {
                     if (IsFinishedDungeon(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId)) {
                         PlayerTask* player = PlayerManager::instance_->GetHead();
                         if (player != 0) {
@@ -1208,7 +1182,7 @@ void GameTask::LoopExecute() {
             mUnk10D8 = mNextSceneInfo.mUnk28;
             break;
         case 9: {
-            if (fn_8036FD4C() || fn_800EBE84(PlayerManager::instance_->GetHead())) {
+            if (fn_8036FD4C() || PlayerManager::instance_->GetHead()->fn_800EBE84()) {
                 break;
             }
             BattleTask::instance_->SetTaskPause(0);
@@ -1318,7 +1292,7 @@ void GameTask::LoopExecute() {
                 atn::Loader::sInstance->fn_8046F96C(&mNextSceneInfo.mUnk38[0], mNextSceneInfo.mUnk38.size());
             }
             for (unsigned int i = 0; i < mNextSceneInfo.mUnk44.size(); i++) {
-                fn_800D8458(mNextSceneInfo.mUnk44[i]);
+                mNextSceneInfo.mUnk44[i]->Release();
             }
             mNextSceneInfo.mUnk38.clear();
             mNextSceneInfo.mUnk44.clear();
@@ -1822,7 +1796,7 @@ void GameTask::Draw() {
                 if (sequence != 0) {
                     atn::Font::instance_->ConvertUnicode(name, sequence->GetName(), 0x100);
                     if (sequence->fn_80541214() != 0) {
-                        atn::swprintf(text, L"Event: %s  cut %d", name, sequence->fn_80541214()->mUnk0C);
+                        atn::swprintf(text, L"Event: %s  cut %d", name, sequence->fn_80541214()->fn_80221E00());
                     } else {
                         atn::swprintf(text, L"Event: %s", name);
                     }
@@ -1889,7 +1863,7 @@ void GameTask::Draw() {
     GameUI::instance_->fn_803D2A6C();
     GameUI::instance_->fn_803D83A8();
 
-    int type = SetConfig::instance_->mUnk08;
+    int type = SetConfig::instance_->fn_801237E0();
     bool showIcon = false;
     bool hide = false;
     switch (mUnk54E4) {
@@ -1901,7 +1875,7 @@ void GameTask::Draw() {
         break;
     case 0:
         if (mCamera.mMode == 3 || mCamera.mMode == 4) {
-            fn_800E426C(PlayerManager::instance_->GetHead());
+            PlayerManager::instance_->GetHead()->fn_800E426C();
         }
         if (mUnk56D4 != 0) {
             mUnk56D4->DrawRegister();
@@ -2056,7 +2030,7 @@ void GameTask::fn_8036CC90() {
     PlayerTask* player = PlayerManager::instance_->GetHead();
     mCamera.fn_8038F52C(player);
     if (mCamera.mMode != 6 && !player->IsFreezeTask() && !player->IsDeletedTask() && mUnk56D4 == 0) {
-        fn_800E4278(player, this);
+        player->fn_800E4278(this);
     }
     fn_8036CFA4();
 
@@ -2597,15 +2571,15 @@ void GameTask::fn_8036E6D4(int shopType, int arg2, int arg3) {
             if (arg2 == 0) {
                 ShopIdentify::fn_80588688(this, arg2, arg3);
             } else if (arg2 == 1) {
-                fn_8058ABF8(this, arg2, arg3, 0);
+                ShopUpGrade::fn_8058ABF8(this, arg2, arg3, 0);
             } else if (arg2 == 2) {
                 ShopColor::fn_80586DB4(this, arg2, arg3);
             } else if (arg2 == 3) {
-                fn_8058ABF8(this, arg2, arg3, 1);
+                ShopUpGrade::fn_8058ABF8(this, arg2, arg3, 1);
             } else if (arg2 == 4) {
-                fn_8058ABF8(this, arg2, arg3, 2);
+                ShopUpGrade::fn_8058ABF8(this, arg2, arg3, 2);
             } else if (arg2 == 5) {
-                fn_8058ABF8(this, arg2, arg3, 3);
+                ShopUpGrade::fn_8058ABF8(this, arg2, arg3, 3);
             } else {
                 ShopIdentify::fn_80588688(this, arg2, arg3);
             }
@@ -3498,10 +3472,10 @@ void GameTask::fn_80371164() {
             arena = true;
         }
     }
-    const Unk80216544* entry = fn_80216544(id, instance_->mGlobalFlag[99]);
+    const db::MapLinkJump* entry = fn_80216544(id, mSceneNo, instance_->mGlobalFlag[99]);
     if (entry != 0) {
         mUnk5668 = 1;
-        fn_8036F268(entry->mMapType, entry->mMapId, entry->mMapSubId, arena ? 200 : entry->mPointId, 1, 0, 18, 0);
+        fn_8036F268(entry->mMapType, entry->mMapNo, entry->mSubNo, arena ? 200 : entry->mPoint, 1, 0, 18, 0);
     }
 }
 
@@ -3617,8 +3591,8 @@ void GameTask::fn_80371790() {
     for (unsigned int i = 0; i < levelUps.size(); i++) {
         members.push_back(levelUps[i]);
     }
-    if (Inventory::instance_->mUnkDF30.mPlayer != 0) {
-        members.push_back(Inventory::instance_->mUnkDF30);
+    if (Inventory::instance_->GetUnkDF30().mPlayer != 0) {
+        members.push_back(Inventory::instance_->GetUnkDF30());
     }
     if (mReplayBuffer != 0) {
         mReplayBuffer->fn_80570A18(1);
@@ -3632,7 +3606,7 @@ void GameTask::fn_80371790() {
 
     for (unsigned int i = 0; i < members.size(); i++) {
         const Inventory::Unk6020& member = members[i];
-        if (member.mUnk8C > 0 || Inventory::instance_->mUnkDF30.mPlayer == member.mPlayer) {
+        if (member.mUnk8C > 0 || member.mPlayer == Inventory::instance_->GetUnkDF30().mPlayer) {
             CharaTask* chara = member.mPlayer;
             if (chara->IsUnkA()) {
                 if (first == 0) {
@@ -3674,10 +3648,10 @@ void GameTask::fn_80371790() {
                             }
                         }
                     }
-                    const PlayerSkillParam* param =
-                        fn_80219160(db::GetPlayerTypeFromCharaId(chara->mCharaId),
-                                        chara->mStatus.mUnk28.mUnk78 - levelUps[i].mUnk8C);
+                    int playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
                     int num = 0;
+                    const PlayerSkillParam* param =
+                        fn_80219160(playerType, chara->mStatus.mUnk28.mUnk78 - levelUps[i].mUnk8C);
                     if (param != 0) {
                         for (int k = 0; k < 128; k++) {
                             if (param->mLearned[k] == 0 && chara->mStatus.fn_801346C8(k, 0)) {
@@ -3708,7 +3682,7 @@ void GameTask::fn_80371790() {
                     matrix.RotateYXZ(rotation);
                     matrix.fn_80372754(chara->mScale);
                     chara->mModel.fn_80316E38(matrix);
-                    fn_80097E80(&chara->mModel, 1);
+                    chara->mModel.UpdateMotion(1);
                     chara->mModel.fn_8000D430(0);
                     chara->fn_80148B38(10.0f);
                     chara->mModel.SetMotionFrame(0, 0.0f);
@@ -3846,8 +3820,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
         if (i == 0) {
             member->GetModel()->SetMotion(0, 375, 1.0f, 0, 1, 0.1f, 1);
         } else {
-            int motionNo = member->GetUnk484(0);
-            member->GetModel()->SetMotion(0, motionNo, 1.0f, 0, 1, 0.1f, 1);
+            member->GetModel()->SetMotion(0, member->GetUnk484(0), 1.0f, 0, 1, 0.1f, 1);
         }
         member->GetModel()->SetUnk34C(1);
         member->GetModel()->SetUnk20(0, 1.0f);
@@ -3866,7 +3839,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
         matrix.RotateYXZ(rotation);
         matrix.fn_80372754(member->fn_803727D4());
         member->GetModel()->fn_80316E38(matrix);
-        fn_80097E80(member->GetModel(), 1);
+        member->GetModel()->UpdateMotion(1);
         member->GetModel()->fn_8000D430(0);
         member->fn_80148B38(10.0f);
         member->GetModel()->SetMotionFrame(0, 0.0f);
@@ -3887,7 +3860,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
     fn_8036635C()->fn_8054E520();
     atn::RenderConfig::GetInstance()->fn_80366DF8(0);
     atn::RenderConfig::ColorMatrix color = atn::RenderConfig::GetInstance()->GetColorMatrix();
-    color.mEnabled = 0;
+    color.mUnk48 = 0;
     atn::RenderConfig::GetInstance()->SetColorMatrix(color);
     atn::RenderConfig::GetInstance()->fn_80366E00(1.0f);
     atn::RenderConfig::Unk374 param = atn::RenderConfig::GetInstance()->GetUnk374();
@@ -3944,7 +3917,8 @@ void GameTask::fn_803731E8() {
         mUnkD18.fn_80378610(1, PlayerManager::instance_->GetHead(), atn::Vector3(0.0f, 0.0f, 0.0f));
     }
     mUnkD18.mUnk394 = 1;
-    mUnkD18.fn_803786FC(mUnkD18.mUnk210 == PlayerManager::instance_->GetHead() ? 0 : 30);
+    CharaTask* target = mUnkD18.mUnk210;
+    mUnkD18.fn_803786FC(PlayerManager::instance_->GetHead() == target ? 0 : 30);
 
     BattleTask::instance_->FreezeTask();
     PlayerManager::instance_->FreezeTask();
@@ -3989,8 +3963,8 @@ void GameTask::fn_803731E8() {
         ArenaTask::instance_->fn_80043D58(2);
     }
 
-    atn::RenderConfig::instance_->fn_80366DF8(1);
-    atn::RenderConfig::ColorMatrix color = atn::RenderConfig::instance_->mColorMatrix;
+    atn::RenderConfig::instance_->mMotionBlur.mUnk00 = 1;
+    atn::RenderConfig::ColorMatrix color = atn::RenderConfig::GetInstance()->mColorMatrix;
     mUnk55C4 = color;
     color.mEnabled = 1;
     color.mUnk48 = 1;

@@ -37,7 +37,8 @@ public:
     void fn_801E9218(atn::Vector3 rotation, atn::Vector3 scale);     // 0x801E9218: shows it
     void fn_801E92D4(atn::Vector3 target, atn::Vector3 position);    // 0x801E92D4: lets it walk
 
-    // Inlined in 0x801CE148 and 0x801CD648; the names are descriptive.
+    // Inlined in 0x801CE148, 0x801CD648 and 0x801D8CC4; the names are descriptive.
+    CharaTask* GetChara() const { return mUnk48; }
     int GetPlayerType() const { return mUnk4C; }
     void SetUnk488(atn::Vector3 position) { mUnk488 = position; }
     void SetUnk4A0(atn::Vector3 offset) { mUnk4A0 = offset; }

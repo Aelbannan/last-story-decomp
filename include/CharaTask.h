@@ -597,6 +597,7 @@ public:
     int GetUnk58() const { return mUnk58; }                        // inlined in 0x8054A0A0 and 0x803EE45C; the name is descriptive
     void fn_8000DCFC(int no) { mUnk58 = no; }                      // 0x8000DCFC
     int GetCharaId() const { return mCharaId; }                     // 0x8000D9F8
+    const atn::Vector3& GetUnk5A4() const { return mUnk5A4; }
     const atn::Vector3& GetPosition() const { return mPosition; }   // 0x8013C38C
     const atn::Vector3& fn_803727D4() const { return mScale; }      // 0x803727D4
     const atn::Vector3& GetDirection() const { return mRotation; }  // 0x8012A1B8

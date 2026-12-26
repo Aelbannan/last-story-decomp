@@ -88,7 +88,8 @@ public:
         return FindPointById(mPoints, id);
     }
     // Inlined in 0x8036FE74; the name is descriptive.
-    const gs::WarpPoint* FindDefaultPoint() const { return FindPoint(mDefaultPointId); }
+    int GetDefaultPointId() const { return mDefaultPointId; }
+    const gs::WarpPoint* FindDefaultPoint() const { return FindPoint(GetDefaultPointId()); }
     // Inlined at 0x8026FCC8, compares the first member; the name is descriptive.
     const gs::MovePoint* FindUnk98(int id) const {
         return FindPointById(mUnk98, id);

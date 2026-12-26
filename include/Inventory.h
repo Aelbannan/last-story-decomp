@@ -87,6 +87,7 @@ public:
     static void fn_80442F68();  // 0x80442F68: deletes it
     // Weak functions, the names are descriptive.
     static Inventory* GetInstance() { return instance_; }              // 0x801D80B4
+    const Unk6020& GetUnkDF30() const { return mUnkDF30; }
     Equipment& GetEquipment(int no) { return mEquipment[no]; }         // 0x801D80A0
 
     int fn_8044386C();           // 0x8044386C: is mFile still loading

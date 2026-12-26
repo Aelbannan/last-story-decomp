@@ -18,20 +18,28 @@ void fn_80575FD0(Event::Sequence* sequence);          // frees the file
 int fn_800696B4();
 }
 
-// The objects that the chunks being read belong to, sizeof 0x5C (0x8057D8C4). The name is not known.
-struct SequenceReader {
-    SequenceReader()
-        : mUnk00(0), mSequence(0), mCut(0), mLabel(0), mSection(0), mChannel(0), mAction(0), mParam(0), mMotion(0),
-          mAnimation(0), mEffect(0), mModel(0), mDummy(0), mSound(0), mCamera(0), mPose(0), mMovie(0), mPath(0),
-          mActor(0), mCurve(0) {}
-    ~SequenceReader() {
+// The nodes of a reader. Its own type: the null check of its destructor skips only the loop, not the delete of the
+// reader (0x8057D8C4). The name is descriptive.
+struct NodeList {
+    NodeList() : mUnk00(0) {}
+    ~NodeList() {
         for (int i = 0; i < (int)mNodes.size(); i++) {
             delete mNodes[i];
         }
     }
 
-    int mUnk00;                              // +0x00
-    std::vector<Event::Node*> mNodes;        // +0x04: always empty; only the virtual destructor of the elements is known
+    int mUnk00;                        // +0x00
+    std::vector<Event::Node*> mNodes;  // +0x04: always empty; only the virtual destructor of the elements is known
+};
+
+// The objects that the chunks being read belong to, sizeof 0x5C (0x8057D8C4). The name is not known.
+struct SequenceReader {
+    SequenceReader()
+        : mSequence(0), mCut(0), mLabel(0), mSection(0), mChannel(0), mAction(0), mParam(0), mMotion(0),
+          mAnimation(0), mEffect(0), mModel(0), mDummy(0), mSound(0), mCamera(0), mPose(0), mMovie(0), mPath(0),
+          mActor(0), mCurve(0) {}
+
+    NodeList mNodes;                         // +0x00
     Event::Sequence* mSequence;              // +0x10
     Event::Cut* mCut;                        // +0x14
     Event::Label* mLabel;                    // +0x18
@@ -801,8 +809,9 @@ static int fn_8057D59C(unsigned int id, unsigned int size, const char* data, Seq
 
 // Calls the function of a chunk; -1 if there is none.
 static int ReadChunk(const ChunkHeader& header, const char* data, SequenceReader* reader) {
+    int i;
     int used = -1;
-    for (int i = 0; i < (int)(sizeof(lbl_80760DE8) / sizeof(lbl_80760DE8[0])); i++) {
+    for (i = 0; i < (int)(sizeof(lbl_80760DE8) / sizeof(lbl_80760DE8[0])); i++) {
         const ChunkEntry& entry = lbl_80760DE8[i];
         if (entry.mFunction != 0 && entry.mId == header.mId) {
             used = lbl_80760DE8[i].mFunction(header.mId, header.mSize, data, reader);
@@ -855,12 +864,8 @@ bool Sequence::fn_8057D8C4() {
     }
     s_Reader = new (MEMORY_TAG_4, "", "", 0) SequenceReader;
     s_Reader->mSequence = this;
-    SequenceReader* reader = s_Reader;
-    int size = fn_80575F10(this);
-    ReadChunks(fn_80575F70(this), size, reader);
-    if (s_Reader != 0) {
-        delete s_Reader;
-    }
+    ReadChunks(fn_80575F70(this), fn_80575F10(this), s_Reader);
+    delete s_Reader;
     s_Reader = 0;
     fn_8057666C(this);
     return true;
