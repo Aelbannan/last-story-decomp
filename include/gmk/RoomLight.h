@@ -11,6 +11,13 @@ namespace gmk {
 // sizeof 0x160 (allocation in 0x8041FF08). Vtable 0x8078E048.
 class RoomLight : public GimmickCommon {
 public:
+    // sizeof 0x54. Argument of 0x8041FED8, which gives it to every area of the maps. The two null checks in
+    // 0x8042000C show that it is an object of its own.
+    struct UnkFC {
+        Unk800C16C0 mLight;  // +0x00
+        int mUnk50;          // +0x50, -1
+    };
+
     RoomLight(atn::Task* parent, int id, int no);  // inlined in SetTask
     virtual ~RoomLight();
     virtual bool Query();
@@ -27,8 +34,7 @@ public:
 private:
     float mUnkF4;           // +0xF4
     int mUnkF8;             // +0xF8
-    Unk800C16C0 mLight;     // +0xFC
-    int mUnk14C;            // +0x14C, -1
+    UnkFC mUnkFC;           // +0xFC
     atn::Vector2 mMaxSize;  // +0x150, debug label "MaxSize"
     atn::Vector2 mUnk158;   // +0x158
 };
