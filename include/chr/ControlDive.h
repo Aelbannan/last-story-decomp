@@ -10,7 +10,6 @@ namespace chr {
 class ControlDive : public ControlBase {
 public:
     ControlDive(CharaTask* owner, const atn::Vector3& direction);  // 0x801B0D88
-    virtual ~ControlDive();  // slot 0, 0x801B26C8
     virtual int VFunc01();  // slot 1, 0x801B0ED0
     virtual void VFunc05();  // slot 5, 0x801B11A8
 
@@ -23,7 +22,6 @@ private:
 class ControlSwatTurn : public ControlBase {
 public:
     ControlSwatTurn(CharaTask* owner, const atn::Vector3& a, int b);  // 0x801B11BC
-    virtual ~ControlSwatTurn();  // slot 0, 0x801B2708
     virtual int VFunc01();  // slot 1, 0x801B1230
     virtual bool VFunc13() { return true; }  // slot 13, 0x801B26C0
 
@@ -37,7 +35,6 @@ private:
 class ControlCoverSlip : public ControlBase {
 public:
     ControlCoverSlip(CharaTask* owner);  // 0x801B151C
-    virtual ~ControlCoverSlip();  // slot 0, 0x801B2748
     virtual int VFunc01();  // slot 1, 0x801B1624
 
 private:
@@ -59,7 +56,6 @@ private:
 class ControlSwapPos : public ControlBase {
 public:
     ControlSwapPos(CharaTask* owner, const atn::Vector3& position);  // 0x801B19E4
-    virtual ~ControlSwapPos();  // slot 0, 0x801B27C8
     virtual int VFunc01();  // slot 1, 0x801B1AAC
 
 private:
@@ -71,7 +67,6 @@ private:
 class ControlBackStep : public ControlBase {
 public:
     ControlBackStep(CharaTask* owner, const atn::Vector3& a, int b);  // 0x801B1F4C
-    virtual ~ControlBackStep();  // slot 0, 0x801B2808
     virtual int VFunc01();  // slot 1, 0x801B22AC
     virtual void VFunc05();  // slot 5, 0x801B242C
 
