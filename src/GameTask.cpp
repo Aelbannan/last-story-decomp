@@ -198,7 +198,6 @@ void fn_800E4278(PlayerTask* player, GameTask* game);
 Unk800EFB78* fn_800EFB78(int id);
 const AiNumbers* fn_8021CF08(int id, int no);
 void fn_803CE070(GameSoundControl* control);
-void fn_80586DB4(atn::Task* parent, int a, int b);
 void fn_8058ABF8(atn::Task* parent, int a, int b, int c);
 }
 
@@ -2657,7 +2656,7 @@ void GameTask::fn_8036E6D4(int shopType, int arg2, int arg3) {
             } else if (arg2 == 1) {
                 fn_8058ABF8(this, arg2, arg3, 0);
             } else if (arg2 == 2) {
-                fn_80586DB4(this, arg2, arg3);
+                ShopColor::fn_80586DB4(this, arg2, arg3);
             } else if (arg2 == 3) {
                 fn_8058ABF8(this, arg2, arg3, 1);
             } else if (arg2 == 4) {

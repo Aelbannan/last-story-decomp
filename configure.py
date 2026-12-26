@@ -531,6 +531,7 @@ config.libs.append({
         Object(NonMatching, "SkillEffect.cpp"),
         Object(NonMatching, "ShopBase.cpp"),
         Object(NonMatching, "ShopBuySell.cpp"),
+        Object(Matching, "ShopColor.cpp"),
         Object(NonMatching, "ShopUpGrade.cpp"),
         Object(NonMatching, "MenuCommonTask.cpp"),
         Object(NonMatching, "CosEditProtector.cpp"),
