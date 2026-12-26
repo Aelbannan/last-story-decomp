@@ -112,17 +112,11 @@ struct SkillOption {
 };
 
 extern "C" {
-void fn_8050E098(MP::PacketPackMP* pack, int target, int messageId, const atn::net::FuncMessagePayload* data,
-                 int reliable);
-void fn_8050DDE0(MP::PacketPackMP* pack, int target, int);
-void fn_8050DE38(MP::PacketPackMP* pack);
 
 char* fn_800DC97C(int value, char* text, int base);
 int fn_806ABE70(const char* text);  // sets the own status text that the friends see
 int fn_806ABEE0(char* text);        // and returns it
 
-// Friends of the matchmaking service. The numbers are places in UserData::mFriends.
-std::wstring fn_8050F474(u64 key);
 void fn_8006F420(atn::Font* font, char* dest, const wchar_t* text, unsigned int size);
 
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
@@ -137,7 +131,6 @@ void fn_804B4C50(atn::Task* parent);  // creates lbl_8087F5A8
 
 int fn_80624D40();                                         // is the parental control on
 int fn_80698828(int type);
-void fn_8050DE60(MP::PacketPackMP* pack);
 void fn_804B9D40(atn::Task* menu);
 void fn_804C8740(MP::D2AMpMenuResult* menu);
 void fn_80364E7C(ChannelMenu* menu, int);
@@ -145,7 +138,6 @@ void fn_8036503C(ChannelMenu* menu);
 void fn_80365320(ChannelMenu* menu);
 void fn_80505DD4(atn::Task* parent);
 void fn_8037EF30(GameCamera* camera, int a, int b, float c);
-int fn_8050E61C(int type);
 
 // Functions of this file that are not written yet.
 
@@ -153,10 +145,6 @@ wchar_t* fn_8068B2A0(int value, wchar_t* text, int radix);
 // Values of a match that the matchmaking service has found; the last argument is the default.
 int fn_806B3AE0(int server, const char* key, int value);
 const char* fn_806B3B80(int server, const char* key, const char* value);
-void fn_8050E630(MP::PacketPackMP* pack, int condition, const char* format, ...);
-const unsigned char* fn_8050E534(MP::PacketPackMP* pack, const unsigned char* data, unsigned int size);
-unsigned char fn_8050E414(MP::PacketPackMP* pack, const unsigned char** cursor, int);
-unsigned int fn_8050E59C(MP::PacketPackMP* pack, unsigned int id, const unsigned char* data);
 const atn::EffFile* fn_800EFD04(int no);
 void fn_8012111C(CharaMotionCommand* command);
 void fn_805011D0(MP::CharaSlot* slot);  // brings a character back
@@ -1018,18 +1006,18 @@ void Manager2::fn_804D8250(PlayerInfo* player, int type) {
         for (int i = 0; i < mPlayers.size(); i++) {
             if (mPlayers[i].mValid == 1 && player->mId != mPlayers[i].mId) {
                 mLobbySequences[mPlayers[i].mId] = data->mSequence = player->GetNextSequence();
-                fn_8050E098(getCryptInstance(), mPlayers[i].mId, 0x1040, data, 1);
+                getCryptInstance()->fn_8050E098(mPlayers[i].mId, 0x1040, data, 1);
                 lbl_8087F610->fn_804F5A9C(mPlayers[i].mId, 300, mLobbySequences[mPlayers[i].mId]);
             }
         }
         break;
     case 1:
         mUnk999D = 1;
-        fn_8050E098(getCryptInstance(), -1, 0x1040, data, 1);
-        fn_8050DDE0(getCryptInstance(), -1, 1);
+        getCryptInstance()->fn_8050E098(-1, 0x1040, data, 1);
+        getCryptInstance()->fn_8050DDE0(-1, 1);
         break;
     case 2:
-        fn_8050E098(getCryptInstance(), -1, 0x1048, data, 1);
+        getCryptInstance()->fn_8050E098(-1, 0x1048, data, 1);
         break;
     }
 }
@@ -1079,7 +1067,7 @@ void Manager2::LoopExecute() {
             mUnk9978[0] = 1;
         }
         fn_804D1698();
-        fn_8050DE60(getCryptInstance());
+        getCryptInstance()->fn_8050DE60();
         fn_804F5A98();
     } else {
         mUnk9978[0] = 0;
@@ -1700,7 +1688,7 @@ void Manager2::LoopExecute() {
             mState = 26;
             FuncPacketBase packet(0x1010);
             fn_804D1698();
-            fn_8050E098(getCryptInstance(), -1, 0x1010, 0, 1);
+            getCryptInstance()->fn_8050E098(-1, 0x1010, 0, 1);
         } else if (IsUnk99B8Over() == 1) {
             fn_804FB474(158, 9);
         } else if (mGameTask != 0 && mGameTask->IsQueriedTask()) {
@@ -1718,9 +1706,9 @@ void Manager2::LoopExecute() {
             PlayerInfo* player = fn_804EB874();
             if (!fn_804D1698()->IsHost(player->mId)) {
                 fn_804D1698();
-                fn_8050E098(getCryptInstance(), fn_804D1698()->GetHostId(), 0x1044, 0, 1);
+                getCryptInstance()->fn_8050E098(fn_804D1698()->GetHostId(), 0x1044, 0, 1);
                 fn_804D1698();
-                fn_8050DDE0(getCryptInstance(), fn_804D1698()->GetHostId(), 1);
+                getCryptInstance()->fn_8050DDE0(fn_804D1698()->GetHostId(), 1);
             }
             SetUnk99B8(900);
             mState = 27;
@@ -1752,9 +1740,9 @@ void Manager2::LoopExecute() {
                 fn_804D16D8()->fn_804B50C0(1);
                 fn_804D16D8()->fn_804B6204(mRule.mUnk564);
                 fn_804D1698();
-                fn_8050E098(getCryptInstance(), -1, 0x1045, 0, 1);
+                getCryptInstance()->fn_8050E098(-1, 0x1045, 0, 1);
                 fn_804D1698();
-                fn_8050DDE0(getCryptInstance(), -1, 1);
+                getCryptInstance()->fn_8050DDE0(-1, 1);
             }
         }
         break;
@@ -1861,9 +1849,9 @@ void Manager2::LoopExecute() {
         }
         if (GetMode() == GAME_MODE_RAID && mGameTask != 0 && mGameTask->GetCurrentMap() != 0 &&
             mGameTask->GetCurrentMap()->GetMapSubId() == 7) {
-            fn_8050E61C(4);
+            atn::net::PacketPack::fn_8050E61C(4);
         } else {
-            fn_8050E61C(3);
+            atn::net::PacketPack::fn_8050E61C(3);
         }
         if (own != 0 && own->mChara != 0) {
             own->mChara->fn_804D63AC(0);
@@ -1895,7 +1883,7 @@ void Manager2::LoopExecute() {
             SequenceData* data = packet.GetData();
             data->mSequence = own->GetNextSequence();
             fn_804D1698();
-            fn_8050E098(getCryptInstance(), fn_804D1698()->GetHostId(), 0x1046, data, 1);
+            getCryptInstance()->fn_8050E098(fn_804D1698()->GetHostId(), 0x1046, data, 1);
             fn_800F7F90()->fn_804F5A9C(own->mId, 150, data->mSequence);
             mUnk9A78 = fn_804CF194();
             mUnk9A80 = data->mSequence;
@@ -1957,9 +1945,9 @@ void Manager2::LoopExecute() {
                 if (num == ready) {
                     if (fn_804D1698()->IsHost(player->mId) != 1) {
                         fn_804D1698();
-                        fn_8050E098(getCryptInstance(), fn_804D1698()->GetHostId(), 0x1042, 0, 1);
+                        getCryptInstance()->fn_8050E098(fn_804D1698()->GetHostId(), 0x1042, 0, 1);
                         fn_804D1698();
-                        fn_8050DDE0(getCryptInstance(), fn_804D1698()->GetHostId(), 1);
+                        getCryptInstance()->fn_8050DDE0(fn_804D1698()->GetHostId(), 1);
                     }
                     SetUnk50C(2);
                     SetUnk99B8(300);
@@ -1993,9 +1981,9 @@ void Manager2::LoopExecute() {
                     }
                     data->mResult = mResult.mUnk00;
                     fn_804D1698();
-                    fn_8050E098(getCryptInstance(), -1, 0x1043, data, 1);
+                    getCryptInstance()->fn_8050E098(-1, 0x1043, data, 1);
                     fn_804D1698();
-                    fn_8050DDE0(getCryptInstance(), -1, 1);
+                    getCryptInstance()->fn_8050DDE0(-1, 1);
                     SetUnk50C(3);
                 }
             }
@@ -2298,7 +2286,7 @@ void Manager2::LoopExecute() {
 }
 
 void Manager2::fn_804D8614() {
-    fn_8050DE38(getCryptInstance());
+    getCryptInstance()->fn_8050DE38();
     PlayerInfo* player = fn_804EB874();
     if (fn_804EB1B0() == 1) {
         fn_804D8250(player, 1);
@@ -2323,14 +2311,14 @@ inline void SendEquip(GameSaveData* save, EquipBase& equip, int chara, int slot,
     }
     if (found) {
         equip = data->mBase;
-        fn_8050E098(getCryptInstance(), -1, 0x1009, data, 1);
+        getCryptInstance()->fn_8050E098(-1, 0x1009, data, 1);
     }
 }
 
 inline void SendWeapon(GameSaveData* save, PlayerInfo* player, int chara, int slot, WeaponData* data) {
     if (save->mUnk9E60.fn_803BD22C(*data, chara, slot)) {
         player->mEquip.mWeapon[slot] = data->mWeapon;
-        fn_8050E098(getCryptInstance(), -1, 0x100A, data, 1);
+        getCryptInstance()->fn_8050E098(-1, 0x100A, data, 1);
     }
 }
 
@@ -2357,11 +2345,11 @@ void Manager2::fn_804D8914() {
     for (int i = 0; i < mPlayers.size(); i++) {
         if (mPlayers[i].mValid == 1 && player->mId != mPlayers[i].mId) {
             mLoadSequences[mPlayers[i].mId] = data->mSequence = player->GetNextSequence();
-            fn_8050E098(getCryptInstance(), mPlayers[i].mId, 0x1041, data, 1);
+            getCryptInstance()->fn_8050E098(mPlayers[i].mId, 0x1041, data, 1);
             lbl_8087F610->fn_804F5A9C(mPlayers[i].mId, 300, mLoadSequences[mPlayers[i].mId]);
         }
     }
-    fn_8050DDE0(getCryptInstance(), -1, 1);
+    getCryptInstance()->fn_8050DDE0(-1, 1);
 }
 
 void Manager2::fn_804D90E4() {
@@ -2400,8 +2388,8 @@ void Manager2::fn_804D97F4() {
     if (fn_804EB1B0() == 1) {
         mUnk99B8 = 300;
     } else {
-        fn_8050E098(getCryptInstance(), lbl_8087F628->GetHostId(), 0x1042, 0, 1);
-        fn_8050DDE0(getCryptInstance(), lbl_8087F628->GetHostId(), 1);
+        getCryptInstance()->fn_8050E098(lbl_8087F628->GetHostId(), 0x1042, 0, 1);
+        getCryptInstance()->fn_8050DDE0(lbl_8087F628->GetHostId(), 1);
     }
 }
 
@@ -2854,8 +2842,8 @@ inline bool Manager2::CheckFriendKey(int no) {
     }
     u64 friendKey = lbl_8087F628->GetUserData()->fn_8050F768(no);
     char key[24];
-    fn_8006F420(atn::Font::instance_, key, fn_8050F474(friendKey).c_str(),
-                fn_8050F474(friendKey).size() * sizeof(wchar_t));
+    fn_8006F420(atn::Font::instance_, key, atn::net::UserData::fn_8050F474(friendKey).c_str(),
+                atn::net::UserData::fn_8050F474(friendKey).size() * sizeof(wchar_t));
     return strcmp(key, fields[FIELD_KEY]) == 0;
 }
 
@@ -3028,7 +3016,7 @@ void Manager2::fn_804DCA58() {
     }
     memcpy(data->mIds, mSlotIds, sizeof(mSlotIds));
     memcpy(data->mCharas, mSlotCharas, sizeof(mSlotCharas));
-    fn_8050E098(getCryptInstance(), -1, 0x1034, data, 1);
+    getCryptInstance()->fn_8050E098(-1, 0x1034, data, 1);
 }
 
 PlayerInfo* Manager2::fn_804DD15C(unsigned int id) {
@@ -3301,8 +3289,8 @@ void Manager2::fn_804DDA08() {
 
 void Manager2::fn_804DDD54() {
     if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId())) {
-        fn_8050E098(getCryptInstance(), -1, 0x1047, 0, 1);
-        fn_8050DDE0(getCryptInstance(), -1, 1);
+        getCryptInstance()->fn_8050E098(-1, 0x1047, 0, 1);
+        getCryptInstance()->fn_8050DDE0(-1, 1);
     }
 }
 
@@ -3315,7 +3303,7 @@ int Manager2::fn_804DDE38(int) {
         }
         player->mUnk0D0_00000C00 = 0;
         fn_804D8250(player, 2);
-        fn_8050DDE0(getCryptInstance(), -1, 1);
+        getCryptInstance()->fn_8050DDE0(-1, 1);
     }
     return 1;
 }
@@ -3338,7 +3326,7 @@ int Manager2::fn_804DE000() {
         }
         fn_804DCA58();
         fn_804D8250(own, 2);
-        fn_8050DDE0(getCryptInstance(), -1, 1);
+        getCryptInstance()->fn_8050DDE0(-1, 1);
     }
     return 1;
 }
@@ -3723,8 +3711,8 @@ void Manager2::fn_804E4490() {
     ResultItemData* data = packet.GetData();
     data->mId = player->mId;
     data->mItem = mResult.mUnk9674;
-    fn_8050E098(getCryptInstance(), -1, 0x1012, data, 1);
-    fn_8050DDE0(getCryptInstance(), -1, 1);
+    getCryptInstance()->fn_8050E098(-1, 0x1012, data, 1);
+    getCryptInstance()->fn_8050DDE0(-1, 1);
 }
 
 // Gives the item of the result to the player.
@@ -3884,8 +3872,8 @@ inline void SendProtection(const PlayerInfo* player, int on) {
         PlayerFlagData* data = packet.GetData();
         data->mId = player->mId;
         data->mOn = on;
-        fn_8050E098(getCryptInstance(), -1, 0x103A, data, 1);
-        fn_8050DDE0(getCryptInstance(), -1, 1);
+        getCryptInstance()->fn_8050E098(-1, 0x103A, data, 1);
+        getCryptInstance()->fn_8050DDE0(-1, 1);
     }
 }
 
@@ -3911,7 +3899,7 @@ void Manager2::fn_804E4EB4() {
             packet.GetData()->mId = player->mId;
             packet.GetData()->mDead = 1;
             packet.GetData()->mUnk02 = player->mChara == 0 ? 0 : player->mChara->mStatus.mUnk224;
-            fn_8050E098(getCryptInstance(), -1, 0x103B, packet.GetData(), 1);
+            getCryptInstance()->fn_8050E098(-1, 0x103B, packet.GetData(), 1);
             player->mUnkE4++;
             int score = -5;
             if (MP::Manager2::Instance()->IsLastMinute()) {
@@ -3957,7 +3945,7 @@ void Manager2::fn_804E4EB4() {
                 FuncPacket<PlayerLifeData> packet(0x103B);
                 packet.GetData()->mId = player->mId;
                 packet.GetData()->mDead = 0;
-                fn_8050E098(getCryptInstance(), -1, 0x103B, packet.GetData(), 1);
+                getCryptInstance()->fn_8050E098(-1, 0x103B, packet.GetData(), 1);
             } else if (player->mChara->mType == 0) {
                 const db::Skill* skill = db::GetSkill(10001);
                 DamageResult result;
@@ -4283,7 +4271,7 @@ void Manager2::fn_804E67A0() {
     memcpy(data->mUnk0C, mRule.mUnk56C, sizeof(mRule.mUnk56C));
     memcpy(data->mUnk2C, mRule.mUnk58C, sizeof(mRule.mUnk58C));
     data->mRandom = mRule.mRandom;
-    fn_8050E098(getCryptInstance(), -1, 0x1004, data, 1);
+    getCryptInstance()->fn_8050E098(-1, 0x1004, data, 1);
 }
 
 // Sends the points of life and the score.
@@ -4301,7 +4289,7 @@ void Manager2::fn_804E6DD4() {
         data->mAlive = !chara->mStatus.fn_8013A16C(0x20);
         data->mUnk08_40 = own->mUnk0D0_00002000;
         data->mUnk08_20 = own->mUnk0D0_00001000;
-        fn_8050E098(getCryptInstance(), -1, 0x1015, data, 0);
+        getCryptInstance()->fn_8050E098(-1, 0x1015, data, 0);
     }
     for (int i = 0; i < (int)mPlayers.size(); i++) {
         if (fn_804EB3D0(i)) {
@@ -4317,7 +4305,7 @@ void Manager2::fn_804E6DD4() {
                 data->mUnk07 = player->mUnkE4;
                 data->mAlive = !player->mChara->mStatus.fn_8013A16C(0x20);
                 data->mIsEntry = 0;
-                fn_8050E098(getCryptInstance(), -1, 0x101C, data, 0);
+                getCryptInstance()->fn_8050E098(-1, 0x101C, data, 0);
             }
         }
     }
@@ -4330,7 +4318,7 @@ void Manager2::fn_804E6DD4() {
             data->mHP = entry.mChara->mStatus.mHP;
             data->mAlive = !entry.mChara->mStatus.fn_8013A16C(0x20);
             data->mIsEntry = 1;
-            fn_8050E098(getCryptInstance(), -1, 0x101C, data, 0);
+            getCryptInstance()->fn_8050E098(-1, 0x101C, data, 0);
         }
     }
 }
@@ -4344,7 +4332,7 @@ void Manager2::fn_804E762C() {
         CharaData* data = packet.GetData();
         data->mId = lbl_8087F628->GetMyId();
         fn_804CF468(&data->mChara, chara);
-        fn_8050E098(getCryptInstance(), -1, 0x1014, data, 0);
+        getCryptInstance()->fn_8050E098(-1, 0x1014, data, 0);
     }
     for (int i = 0; i < (int)mPlayers.size(); i++) {
         if (fn_804EB3D0(i)) {
@@ -4356,7 +4344,7 @@ void Manager2::fn_804E762C() {
                 data->mId = player->mId;
                 fn_804CF468(&data->mChara, player->mChara);
                 data->mChara.mUnk12_02 = 0;
-                fn_8050E098(getCryptInstance(), -1, 0x101A, data, 0);
+                getCryptInstance()->fn_8050E098(-1, 0x101A, data, 0);
             }
         }
     }
@@ -4386,7 +4374,7 @@ void Manager2::fn_804E762C() {
             fn_804CF468(&data->mChara, entry->mChara);
             data->mChara.mUnk12_02 = 1;
             ((SpecialEnemyBase*)chara)->GetSyncState((SpecialEnemyBase::SyncState*)data->mSync);
-            fn_8050E098(getCryptInstance(), -1, 0x101B, data, 0);
+            getCryptInstance()->fn_8050E098(-1, 0x101B, data, 0);
             break;
         }
         default: {
@@ -4395,7 +4383,7 @@ void Manager2::fn_804E762C() {
             data->mId = i;
             fn_804CF468(&data->mChara, entry->mChara);
             data->mChara.mUnk12_02 = 1;
-            fn_8050E098(getCryptInstance(), -1, 0x101A, data, 0);
+            getCryptInstance()->fn_8050E098(-1, 0x101A, data, 0);
             break;
         }
         }
@@ -4444,7 +4432,7 @@ void Manager2::fn_804E7AC4() {
         fn_804E80CC(&data->mUnk1E, chara->GetUnkFA4());
         fn_804CF374(&data->mMotion, chara->GetModel(), set);
         fn_804D1698();
-        fn_8050E098(getCryptInstance(), -1, 0x1017, data, 0);
+        getCryptInstance()->fn_8050E098(-1, 0x1017, data, 0);
     }
     for (int i = 0; i < (int)mPlayers.size(); i++) {
         if (!fn_804EB3D0(i)) {
@@ -4477,7 +4465,7 @@ void Manager2::fn_804E7AC4() {
         data->mId = player->mId;
         data->mIsEntry = 0;
         fn_804D1698();
-        fn_8050E098(getCryptInstance(), -1, 0x101E, data, 0);
+        getCryptInstance()->fn_8050E098(-1, 0x101E, data, 0);
     }
     for (int i = 0; i < (int)mEntries.size(); i++) {
         ListEntry entry = mEntries[i];
@@ -4508,7 +4496,7 @@ void Manager2::fn_804E7AC4() {
         data->mId = i;
         data->mIsEntry = 1;
         fn_804D1698();
-        fn_8050E098(getCryptInstance(), -1, 0x101E, data, 0);
+        getCryptInstance()->fn_8050E098(-1, 0x101E, data, 0);
     }
 }
 
@@ -4563,14 +4551,14 @@ int Manager2::fn_804E82C8(int no) {
         VoiceData* data = packet.GetData();
         data->mVoice = text->mSound;
         data->mUnk04 = 0;
-        fn_8050E098(getCryptInstance(), -1, 0x1030, data, 0);
+        getCryptInstance()->fn_8050E098(-1, 0x1030, data, 0);
     }
     fn_804F50E0(fn_804DD15C(lbl_8087F628->GetMyId()), chara, textNo);
     FuncPacket<VoiceNoData> packet(0x103E);
     VoiceNoData* data = packet.GetData();
     data->mChara = chara;
     data->mNo = textNo;
-    fn_8050E098(getCryptInstance(), -1, 0x103E, data, 0);
+    getCryptInstance()->fn_8050E098(-1, 0x103E, data, 0);
     return 1;
 }
 
@@ -4583,7 +4571,7 @@ int Manager2::fn_804E8A84(int no) {
     VoiceNoData* data = packet.GetData();
     data->mChara = 0xFFFF;
     data->mNo = no;
-    fn_8050E098(getCryptInstance(), -1, 0x103E, data, 0);
+    getCryptInstance()->fn_8050E098(-1, 0x103E, data, 0);
     return 1;
 }
 
@@ -4623,7 +4611,7 @@ int Manager2::fn_804E8BF8(const CharaTask* attacker, const CharaTask* target) {
         VoiceNoData* data = packet.GetData();
         data->mChara = type;
         data->mNo = no;
-        fn_8050E098(getCryptInstance(), -1, 0x103E, data, 0);
+        getCryptInstance()->fn_8050E098(-1, 0x103E, data, 0);
         return 1;
     }
     return 0;
@@ -4814,7 +4802,7 @@ void Manager2::fn_804EA538(int stage, int send) {
     if (send) {
         FuncPacket<NumberData> packet(0x1001);
         packet.GetData()->mValue = stage;
-        fn_8050E098(getCryptInstance(), -1, 0x1001, packet.GetData(), 0);
+        getCryptInstance()->fn_8050E098(-1, 0x1001, packet.GetData(), 0);
     }
     mRule.mStage = stage;
 }
@@ -4834,7 +4822,7 @@ void Manager2::fn_804EA60C(int seconds, int send) {
     if (send) {
         FuncPacket<NumberData> packet(0x1002);
         packet.GetData()->mValue = seconds;
-        fn_8050E098(getCryptInstance(), -1, 0x1002, packet.GetData(), 1);
+        getCryptInstance()->fn_8050E098(-1, 0x1002, packet.GetData(), 1);
     }
     mRule.mUnk564 = seconds;
 }
@@ -4843,7 +4831,7 @@ void Manager2::fn_804EA6B4(signed char a, int send) {
     if (send) {
         FuncPacket<ByteData> packet(0x1033);
         packet.GetData()->mValue = a;
-        fn_8050E098(getCryptInstance(), -1, 0x1033, packet.GetData(), 0);
+        getCryptInstance()->fn_8050E098(-1, 0x1033, packet.GetData(), 0);
     }
     mRule.mUnk5A0 = a;
 }
@@ -4852,7 +4840,7 @@ void Manager2::fn_804EA760(int score, int send) {
     if (send && mRule.mScoreLimit != score) {
         FuncPacket<NumberData> packet(0x1003);
         packet.GetData()->mValue = score;
-        fn_8050E098(getCryptInstance(), -1, 0x1003, packet.GetData(), 0);
+        getCryptInstance()->fn_8050E098(-1, 0x1003, packet.GetData(), 0);
     }
     mRule.mScoreLimit = score;
 }
@@ -4861,15 +4849,15 @@ void Manager2::fn_804EA814(int a, int send) {
     if (send) {
         FuncPacket<ByteData> packet(0x103C);
         packet.GetData()->mValue = a;
-        fn_8050E098(getCryptInstance(), -1, 0x103C, packet.GetData(), 0);
+        getCryptInstance()->fn_8050E098(-1, 0x103C, packet.GetData(), 0);
     }
     mRule.mUnk5A8 = a;
 }
 
 // Ends the match for the characters of this console.
 void Manager2::fn_804EA8BC(int pause) {
-    fn_8050E098(getCryptInstance(), -1, 0x1013, 0, 1);
-    fn_8050DDE0(getCryptInstance(), -1, 1);
+    getCryptInstance()->fn_8050E098(-1, 0x1013, 0, 1);
+    getCryptInstance()->fn_8050DDE0(-1, 1);
     PlayerInfo* own = fn_804EB874();
     own->mPlayEnd = 1;
     if (own->mChara != 0) {
@@ -5431,7 +5419,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
         }
         data->mAttacker = lbl_8087F610->fn_804EAEE4(event->mAttacker);
         data->mTarget = lbl_8087F610->fn_804EAEE4(event->mTarget);
-        fn_8050E098(getCryptInstance(), -1, type, data, 1);
+        getCryptInstance()->fn_8050E098(-1, type, data, 1);
         break;
     }
     case 8: {
@@ -5448,7 +5436,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
         data->mUnk08_00008000 = info->mUnk48;
         data->mAttacker = attacker;
         data->mTarget = target;
-        fn_8050E098(getCryptInstance(), -1, 0x1023, data, 1);
+        getCryptInstance()->fn_8050E098(-1, 0x1023, data, 1);
         break;
     }
     case 9: {
@@ -5457,7 +5445,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
         ReviveData* data = packet.GetData();
         data->mUnk00 = event != 0 ? event->mChara : 0;
         data->mUnk04_80 = event != 0;
-        fn_8050E098(getCryptInstance(), -1, 0x1031, data, 1);
+        getCryptInstance()->fn_8050E098(-1, 0x1031, data, 1);
         break;
     }
     case 10: {
@@ -5471,7 +5459,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
             }
         }
         if (data->mValue >= 0) {
-            fn_8050E098(getCryptInstance(), -1, 0x103F, data, 1);
+            getCryptInstance()->fn_8050E098(-1, 0x103F, data, 1);
         }
         break;
     }
@@ -5485,7 +5473,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
             data->mPosition = event->mPosition;
             data->mDirection = event->mDirection;
             data->mFlags = event->mFlags;
-            fn_8050E098(getCryptInstance(), -1, 0x1024, data, 0);
+            getCryptInstance()->fn_8050E098(-1, 0x1024, data, 0);
         } else {
             FuncPacket<HomingBulletData> packet(0x1025);
             HomingBulletData* data = packet.GetData();
@@ -5502,7 +5490,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
             data->mUnk38 = event->mHoming->mUnk14;
             data->mUnk3C = event->mHoming->mUnk18;
             data->mUnk40 = event->mHoming->mUnk1C;
-            fn_8050E098(getCryptInstance(), -1, 0x1025, data, 0);
+            getCryptInstance()->fn_8050E098(-1, 0x1025, data, 0);
         }
         break;
     }
@@ -5516,7 +5504,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
         data->mUnk0C = event->mUnk10;
         data->mUnk20 = event->mUnk1C;
         data->mFlags = event->mFlags | 0x10000000;
-        fn_8050E098(getCryptInstance(), -1, 0x102E, data, 0);
+        getCryptInstance()->fn_8050E098(-1, 0x102E, data, 0);
         break;
     }
     case 15: {
@@ -5540,7 +5528,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
         data->mPosition = event->mPosition;
         data->mDirection = event->mDirection;
         data->mUnk1C_8000 = event->mUnk1C;
-        fn_8050E098(getCryptInstance(), -1, messageId, data, reliable);
+        getCryptInstance()->fn_8050E098(-1, messageId, data, reliable);
         break;
     }
     case 11: {
@@ -5557,13 +5545,13 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
             gmk::DropItem* item = (gmk::DropItem*)gimmick;
             if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId()) == 1) {
                 item->mUnk2A0 = -2;
-                fn_8050E098(getCryptInstance(), -1, 0x1027, data, 1);
+                getCryptInstance()->fn_8050E098(-1, 0x1027, data, 1);
             } else {
                 data->mSequence = lbl_8087F610->fn_804EB874()->GetNextSequence();
                 if (lbl_8087F610->fn_804F5A9C(lbl_8087F628->GetHostId(), 150, data->mSequence) == 1) {
                     item->mUnk2A0 = data->mSequence;
-                    fn_8050E098(getCryptInstance(), -1, 0x1027, data, 1);
-                    fn_8050DDE0(getCryptInstance(), lbl_8087F628->GetHostId(), 1);
+                    getCryptInstance()->fn_8050E098(-1, 0x1027, data, 1);
+                    getCryptInstance()->fn_8050DDE0(lbl_8087F628->GetHostId(), 1);
                 }
             }
         } else if (gimmick->mKind == 7) {
@@ -5573,17 +5561,17 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
                 if (param->mState == 3 && param->mUnk08 == -1 && ball->GetUnk520() == lbl_8087F628->GetMyId()) {
                     ball->SetUnk520(PLAYER_ID_NONE);
                 }
-                fn_8050E098(getCryptInstance(), -1, 0x1027, data, 1);
+                getCryptInstance()->fn_8050E098(-1, 0x1027, data, 1);
             } else {
                 data->mSequence = lbl_8087F610->fn_804EB874()->GetNextSequence();
                 if (lbl_8087F610->fn_804F5A9C(lbl_8087F628->GetHostId(), 150, data->mSequence) == 1) {
                     ball->SetUnk524(data->mSequence);
-                    fn_8050E098(getCryptInstance(), -1, 0x1027, data, 1);
-                    fn_8050DDE0(getCryptInstance(), lbl_8087F628->GetHostId(), 1);
+                    getCryptInstance()->fn_8050E098(-1, 0x1027, data, 1);
+                    getCryptInstance()->fn_8050DDE0(lbl_8087F628->GetHostId(), 1);
                 }
             }
         } else {
-            fn_8050E098(getCryptInstance(), -1, 0x1027, data, 1);
+            getCryptInstance()->fn_8050E098(-1, 0x1027, data, 1);
         }
         break;
     }
@@ -5766,7 +5754,7 @@ inline const unsigned char* fn_804EE4E8(const unsigned char* data) {
 }
 inline void fn_804EE4EC(PacketPackMP* pack, unsigned int id, unsigned short size) {
 }
-inline void fn_804EE4F0(PacketPackMP* pack, const unsigned char* data, unsigned short size) {
+inline void fn_804EE4F0(PacketPackMP* pack, const char* data, unsigned short size) {
 }
 
 // The network thread has received data.
@@ -5787,7 +5775,7 @@ int fn_804EE044(unsigned int id, const unsigned char* data, unsigned int size) {
     }
     const unsigned char* received = fn_804EE4E8(data);
     fn_804D1698();
-    const unsigned char* cursor = fn_8050E534(getCryptInstance(), received, size);
+    char* cursor = getCryptInstance()->fn_8050E534(received, size);
     if (cursor == 0) {
         fn_804D1698();
         fn_804EE4EC(getCryptInstance(), id, size);
@@ -5798,15 +5786,15 @@ int fn_804EE044(unsigned int id, const unsigned char* data, unsigned int size) {
     unsigned char message = 0;
     fn_800F7F90()->mUnk99B0 = message;
     for (;;) {
-        const unsigned char* start = cursor;
+        const char* start = cursor;
         fn_804D1698();
-        message = fn_8050E414(getCryptInstance(), &cursor, 1);
+        message = getCryptInstance()->fn_8050E414(&cursor, 1);
         if (message == 0) {
             break;
         }
         if (!fn_804D1698()->fn_804D634C() && message != 8 && message != 64 && message != 10 && message != 30) {
             fn_804D1698();
-            if (fn_8050E59C(getCryptInstance(), id, start) == 1) {
+            if (getCryptInstance()->fn_8050E59C(id, start) == 1) {
                 continue;
             }
         }
@@ -5816,7 +5804,7 @@ int fn_804EE044(unsigned int id, const unsigned char* data, unsigned int size) {
         switch (message) {
         case 1:
             fn_804D1698();
-            fn_8050E630(getCryptInstance(), 0, "update loc\n");
+            getCryptInstance()->fn_8050E630(0, "update loc\n");
             break;
         case 2:
             fn_804EE908(player);
@@ -5999,7 +5987,7 @@ int fn_804EE044(unsigned int id, const unsigned char* data, unsigned int size) {
     }
     if (fn_800F7F90()->mUnk99B0 == 1) {
         fn_804D1698();
-        fn_8050DDE0(getCryptInstance(), fn_800F7F90()->mUnk99B1, fn_800F7F90()->mUnk99B4);
+        getCryptInstance()->fn_8050DDE0(fn_800F7F90()->mUnk99B1, fn_800F7F90()->mUnk99B4);
     }
     return 0;
 }
@@ -6262,7 +6250,7 @@ void fn_804EF0F4(unsigned int id) {
                         answer->mValues[0] = -1;
                         answer->mValues[1] = -1;
                     }
-                    fn_8050E098(getCryptInstance(), id, 0x1035, answer, 1);
+                    getCryptInstance()->fn_8050E098(id, 0x1035, answer, 1);
                     MP::Manager2::Instance()->mUnk99B0 = 1;
                     MP::Manager2::Instance()->mUnk99B1 = id;
                     MP::Manager2::Instance()->mUnk99B4 = 1;
@@ -6281,7 +6269,7 @@ void fn_804EF0F4(unsigned int id) {
                         answer->mValues[0] = -1;
                         answer->mValues[1] = -1;
                     }
-                    fn_8050E098(getCryptInstance(), id, 0x1035, answer, 1);
+                    getCryptInstance()->fn_8050E098(id, 0x1035, answer, 1);
                     MP::Manager2::Instance()->mUnk99B0 = 1;
                     MP::Manager2::Instance()->mUnk99B1 = id;
                     MP::Manager2::Instance()->mUnk99B4 = 1;
@@ -6521,7 +6509,7 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
                 DamagedData* defeat = packet.GetData();
                 defeat->mAttacker = data->mAttacker.mId;
                 defeat->mTarget = data->mTarget.mId;
-                fn_8050E098(getCryptInstance(), data->mAttacker.mId & 0xF, 0x1011, defeat, 1);
+                getCryptInstance()->fn_8050E098(data->mAttacker.mId & 0xF, 0x1011, defeat, 1);
             }
         }
     }
@@ -6711,7 +6699,7 @@ void fn_804F2044(unsigned char type) {
     const CharaData* data = (const CharaData*)getCryptInstance()->GetBuffer();
     if (!data->mChara.mUnk12_02) {
         PlayerInfo* player = lbl_8087F610->FindComputerPlayer(data->mId);
-        fn_8050E630(getCryptInstance(), player != 0, "enemy_status\n");
+        getCryptInstance()->fn_8050E630(player != 0, "enemy_status\n");
         if (data->mId != fn_804D1698()->GetMyId() && player->mChara != 0) {
             fn_804CF640(&data->mChara, player->mChara);
         }
@@ -6749,7 +6737,7 @@ void fn_804F225C() {
     const StatusData* data = (const StatusData*)getCryptInstance()->GetBuffer();
     if (!data->mIsEntry) {
         PlayerInfo* player = lbl_8087F610->FindComputerPlayer(data->mId);
-        fn_8050E630(getCryptInstance(), player != 0, "enemy_sync\n");
+        getCryptInstance()->fn_8050E630(player != 0, "enemy_sync\n");
         if (player->mChara != 0) {
             player->mChara->mStatus.mHP = data->mHP;
         }
@@ -6782,7 +6770,7 @@ void fn_804F2454(unsigned char type) {
     const CharaMoveData* data = (const CharaMoveData*)getCryptInstance()->GetBuffer();
     if (!data->mIsEntry) {
         PlayerInfo* player = lbl_8087F610->FindComputerPlayer(data->mId);
-        fn_8050E630(getCryptInstance(), player != 0, "enemy_update_loc(%x)(%x)(%x)\n", data->mId,
+        getCryptInstance()->fn_8050E630(player != 0, "enemy_update_loc(%x)(%x)(%x)\n", data->mId,
                     lbl_8087F610->mUnk5C0, lbl_8087F610->mState);
         if (fn_804EE4F4(player, (const CharaMoveData*)getCryptInstance()->GetBuffer()) == true) {
             const CharaMoveData* move = (const CharaMoveData*)getCryptInstance()->GetBuffer();
@@ -6968,7 +6956,7 @@ void fn_804F34B8(PlayerInfo* player, unsigned int id) {
         AnswerData* answer = packet.GetData();
         answer->mSequence = data->mSequence;
         answer->mValues[0] = lbl_8087F610->fn_804DD9D0(player, data->mTeam);
-        fn_8050E098(getCryptInstance(), id, 0x1035, answer, 1);
+        getCryptInstance()->fn_8050E098(id, 0x1035, answer, 1);
         lbl_8087F610->mUnk99B0 = 1;
         lbl_8087F610->mUnk99B1 = id;
         lbl_8087F610->mUnk99B4 = 1;
@@ -7177,7 +7165,7 @@ void fn_804F4800(PlayerInfo* player, unsigned int id) {
         FuncPacket<AnswerData> packet(0x1035);
         AnswerData* answer = packet.GetData();
         answer->mSequence = data->mSequence;
-        fn_8050E098(getCryptInstance(), id, 0x1035, answer, 1);
+        getCryptInstance()->fn_8050E098(id, 0x1035, answer, 1);
         lbl_8087F610->mUnk99B0 = 1;
         lbl_8087F610->mUnk99B1 = id;
         lbl_8087F610->mUnk99B4 = 1;
@@ -7201,7 +7189,7 @@ void fn_804F4CBC(unsigned int id) {
     FuncPacket<AnswerData> packet(0x1035);
     AnswerData* answer = packet.GetData();
     answer->mSequence = data->mSequence;
-    fn_8050E098(getCryptInstance(), id, 0x1035, answer, 1);
+    getCryptInstance()->fn_8050E098(id, 0x1035, answer, 1);
     lbl_8087F610->mUnk99B0 = 1;
     lbl_8087F610->mUnk99B1 = id;
     lbl_8087F610->mUnk99B4 = 1;
@@ -7255,7 +7243,7 @@ void fn_804F4FC8(unsigned int id) {
     TimeAnswerData* answer = packet.GetData();
     answer->mTime = time;
     answer->mSequence = data->mSequence;
-    fn_8050E098(getCryptInstance(), id, 0x1035, answer, 1);
+    getCryptInstance()->fn_8050E098(id, 0x1035, answer, 1);
 }
 
 void fn_804F50C8() {
@@ -7896,9 +7884,9 @@ void Manager2::fn_804FA94C(int chara, bool now) {
     FuncPacket<SequenceData> packet(0x1039);
     SequenceData* data = packet.GetData();
     data->mSequence = chara;
-    fn_8050E098(getCryptInstance(), lbl_8087F628->GetHostId(), 0x1039, data, 1);
+    getCryptInstance()->fn_8050E098(lbl_8087F628->GetHostId(), 0x1039, data, 1);
     if (now == true) {
-        fn_8050DDE0(getCryptInstance(), lbl_8087F628->GetHostId(), 1);
+        getCryptInstance()->fn_8050DDE0(lbl_8087F628->GetHostId(), 1);
     }
 }
 
@@ -7907,9 +7895,9 @@ void Manager2::fn_804FAA80(bool now, PlayerInfo* player) {
     FuncPacket<PlayerStateData> packet(0x1008);
     PlayerStateData* data = packet.GetData();
     data->mFlags.mValue = player->mFlags;
-    fn_8050E098(getCryptInstance(), -1, 0x1008, data, 1);
+    getCryptInstance()->fn_8050E098(-1, 0x1008, data, 1);
     if (now == true) {
-        fn_8050DDE0(getCryptInstance(), -1, 1);
+        getCryptInstance()->fn_8050DDE0(-1, 1);
     }
 }
 
@@ -7925,9 +7913,9 @@ bool Manager2::fn_804FAB44(int team, PlayerInfo* player, int* sequence, bool now
         }
         *sequence = data->mSequence;
     }
-    fn_8050E098(getCryptInstance(), lbl_8087F628->GetHostId(), 0x1036, data, 1);
+    getCryptInstance()->fn_8050E098(lbl_8087F628->GetHostId(), 0x1036, data, 1);
     if (now == true) {
-        fn_8050DDE0(getCryptInstance(), lbl_8087F628->GetHostId(), 1);
+        getCryptInstance()->fn_8050DDE0(lbl_8087F628->GetHostId(), 1);
     }
     return true;
 }

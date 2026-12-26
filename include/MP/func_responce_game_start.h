@@ -7,7 +7,7 @@ namespace MP {
 
 class func_responce_game_start : public atn::net::FuncMessage {
 public:
-    virtual int GetFlag() const { return 0; }
+    virtual bool GetFlag() const { return false; }
     virtual int GetMessageId() const { return 60; }
     virtual int GetPayloadSize() const { return 0; }
 };

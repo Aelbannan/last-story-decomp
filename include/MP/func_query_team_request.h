@@ -7,7 +7,7 @@ namespace MP {
 
 class func_query_team_request : public atn::net::FuncMessage {
 public:
-    virtual int GetFlag() const { return 1; }
+    virtual bool GetFlag() const { return true; }
     virtual int GetMessageId() const { return 42; }
     virtual int GetPayloadSize() const { return 2; }
 };

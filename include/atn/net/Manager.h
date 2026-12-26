@@ -9,7 +9,9 @@
 
 #include "MemoryTag.h"
 #include "atn/MemoryManager.h"
+#include "atn/net/FuncMessage.h"
 #include "atn/static_vector.h"
+#include "dwc/dwc_account.h"
 #include "std/basic_string.h"
 
 extern "C" unsigned char fn_806B0E30();     // 0xFF while not connected
@@ -73,33 +75,46 @@ class Profiler {
 public:
     Profiler();  // 0x8050E680
 
-    void fn_8050E6D0(int interval);
-    void fn_8050E6F8();
-    float fn_8050E7E0(float value, int arg2) const;  // 0x8050E7E0: value for the text "up=%.2f Kb/s"
+    void fn_8050E6D0(int interval);  // 0x8050E6D0: sets the length of a measurement in milliseconds
+    void fn_8050E6F8();              // 0x8050E6F8: starts the next measurement when it is time
+    // 0x8050E7E0: value for the text "up=%.2f Kb/s". The unit is 0 for the value itself, 1 for ticks, 2 for milliseconds
+    // and 3 for seconds.
+    float fn_8050E7E0(float value, int unit) const;
 
     // Inlined in 0x8050AA70 and 0x8050AA9C, the names are descriptive.
     void AddSent(int size) {
-        mSentSize += size;
-        mSentNum++;
+        mSent.mNow += size;
+        mSentNum.mNow++;
     }
     void AddReceived(int size) {
-        mRecvSize += size;
-        mRecvNum++;
+        mReceived.mNow += size;
+        mReceivedNum.mNow++;
     }
 
-    int mUnk00[4];  // +0x00
-    int mSentSize;  // +0x10
-    int mUpMax;     // +0x14, text "up=%.2f Kb/s (max=%.2f), down=%.2f Kb/s (max=%.2f)"
-    int mUp;        // +0x18
-    int mUnk1C;     // +0x1C
-    int mSentNum;   // +0x20
-    int mUnk24[3];  // +0x24
-    int mRecvSize;  // +0x30
-    int mDownMax;   // +0x34
-    int mDown;      // +0x38
-    int mUnk3C;     // +0x3C
-    int mRecvNum;   // +0x40
-    int mUnk44[3];  // +0x44
+    // One value that is counted. The names are descriptive.
+    struct Counter {
+        Counter() : mNow(0), mMax(0), mLast(0) {}
+
+        void Update() {
+            mLast = mNow;
+            if (mLast > mMax) {
+                mMax = mLast;
+            }
+            mNow = 0;
+        }
+
+        int mNow;    // +0x00
+        int mMax;    // +0x04
+        int mLast;   // +0x08
+        int mUnk0C;  // +0x0C
+    };
+
+    int mInterval;         // +0x00: in ticks
+    s64 mTime;             // +0x08: start of the measurement
+    Counter mSent;         // +0x10, text "up=%.2f Kb/s (max=%.2f), down=%.2f Kb/s (max=%.2f)"
+    Counter mSentNum;      // +0x20
+    Counter mReceived;     // +0x30
+    Counter mReceivedNum;  // +0x40
 };
 
 // Message of a button page: category and number in MP::PlayMessageTable, -1 for none.
@@ -151,50 +166,64 @@ struct UserSetting {
 // Own user data and friends of the matchmaking service, sizeof 0xA08, constructor 0x8050E8CC. The first 0x9F0
 // bytes are written to the file. The names are descriptive.
 struct UserData {
-    struct Entry {
-        int mUnk00[3];
-    };
+    enum { FRIEND_NUM = 32 };
+
     struct Key {
         u64 mKey;
         int mUnk08[2];
     };
     UserData();
-    void fn_8050E998();
-    int fn_8050EAE8();
+    int fn_8050E998();        // 0x8050E998: creates new data, returns 1
+    int fn_8050EAE8();        // 0x8050EAE8: has the account changed
     int fn_8050EAEC();        // 0x8050EAEC: sets mUnk1E0 and the checksum, returns 1
-    int fn_8050EB30() const;  // 0x8050EB30: checks the checksum
-    void fn_8050EB8C();
-    void fn_8050EBCC(u64 key, int arg2);          // 0x8050EBCC: adds a friend, the result is mUnkA04
-    int fn_8050EF18(int no, int arg2);            // 0x8050EF18: deletes a friend, 0 if it is not possible
-    void fn_8050F19C();
-    int fn_8050F408();                            // 0x8050F408: first unused number, -1 if all are used
+    int fn_8050EB30() const;  // 0x8050EB30: 1 if the checksum is wrong
+    int fn_8050EB8C();        // 0x8050EB8C: asks for the own friend key, 0 if there is none
+    int fn_8050EBCC(u64 key, int save);             // 0x8050EBCC: adds a friend, the reason of a failure is in mUnkA04
+    int fn_8050EF18(int no, int save);              // 0x8050EF18: deletes a friend, 0 if it is not possible
+    void fn_8050EFD0(const wchar_t* name, int save);  // 0x8050EFD0: changes the own name
+    void fn_8050F19C();                             // 0x8050F19C: sends the own name to the server
+    // 0x8050F2F4: name of the state of a friend
+    const wchar_t* fn_8050F2F4(const DWCAccount* account, char* status, int* state) const;
+    int fn_8050F408() const;                        // 0x8050F408: first unused number, -1 if all are used
     bool IsFriendListFull() { return fn_8050F408() == -1; }  // inlined in 0x804B79F4, the name is descriptive
-    std::wstring fn_8050F468() const;             // 0x8050F468: own friend key as text
-    int fn_8050F5AC(int arg1);                    // 0x8050F5AC: first friend, -1 if there is none
-    int fn_8050F668(int arg1);                    // 0x8050F668: next friend
-    const wchar_t* fn_8050F728(int no) const;     // 0x8050F728: name of a friend
-    void fn_8050F738(int no, const wchar_t* name);
-    int fn_8050F758(int no);
-    u64 fn_8050F768(int no) const;                // 0x8050F768: friend key
-    int fn_8050F7DC(int no) const;                // 0x8050F7DC: state of a friend, 0 when it is offline
-    int fn_8050F85C(int no, char* text, int* state) const;
-    bool fn_8050F86C(int no) const;               // 0x8050F86C: whether the friend has accepted
-    int fn_8050F8A4(int no) const;                // 0x8050F8A4
-    const char* fn_8050F8B4(int no) const;        // 0x8050F8B4: name of a key for the search
-    void fn_8050F8C8(int start);
+    std::wstring fn_8050F468() const;               // 0x8050F468: own friend key as text
+    static std::wstring fn_8050F474(u64 key);       // 0x8050F474: friend key as text
+    // Only those that have accepted for the kind 1.
+    int fn_8050F5AC(unsigned int kind);             // 0x8050F5AC: first friend, -1 if there is none
+    int fn_8050F668(unsigned int kind);             // 0x8050F668: next friend
+    const wchar_t* fn_8050F728(int no) const;       // 0x8050F728: name of a friend
+    void fn_8050F738(int no, const wchar_t* name);  // 0x8050F738
+    int fn_8050F758(int no) const;                  // 0x8050F758: profile of a friend on the server
+    u64 fn_8050F768(int no) const;                  // 0x8050F768: friend key
+    int fn_8050F7DC(int no) const;                  // 0x8050F7DC: state of a friend, 0 when it is offline
+    const wchar_t* fn_8050F85C(int no, char* status, int* state) const;  // 0x8050F85C: see 0x8050F2F4
+    bool fn_8050F86C(int no) const;                 // 0x8050F86C: whether the friend has accepted
+    int fn_8050F8A4(int no) const;                  // 0x8050F8A4
+    const char* fn_8050F8B4(int no) const;          // 0x8050F8B4: name of a key for the search
+    void fn_8050F8C8(unsigned int start);           // 0x8050F8C8
+
+    // Inlined in the functions above.
+    unsigned int CalcCheckSum() const;
+    void Save();
+    int HasFriend(const DWCAccount* account) const;
+    static bool IsAccepted(const DWCAccount* account);
+    void ReportFriend(int no) const;
+    void ReportFriends() const;
 
     UserData* fn_804D6024() { return this; }          // 0x804D6024
     UserSetting* GetSetting() { return &mSetting; }   // 0x804D604C
     void SetExp(int exp) { mExp = exp; }              // 0x804D6054
     const wchar_t* GetName() const { return mName; }  // 0x804D60E8
 
-    int mUserData[16];             // +0x000
-    Entry mFriends[32];            // +0x040
+    static int sFriendIndex;  // 0x8087F880: next number for 0x8050F668
+
+    DWCUserData mUserData;         // +0x000
+    DWCAccount mFriends[FRIEND_NUM];  // +0x040
     wchar_t mName[16];             // +0x1C0
     int mUnk1E0;                   // +0x1E0: 1
     int mUnk1E4;                   // +0x1E4
     int mUnk1E8;                   // +0x1E8
-    int mUnk1EC;                   // +0x1EC
+    unsigned int mUnk1EC;          // +0x1EC
     wchar_t mFriendNames[32][16];  // +0x1F0
     Key mKeys[32];                 // +0x5F0
     UserSetting mSetting;          // +0x7F0
@@ -228,8 +257,9 @@ public:
         STATE_UNREGISTER = 14
     };
 
-    // One console of the session, sizeof 0x34. The names of the nested types are descriptive.
-    struct Player {
+    // One console of the session, sizeof 0x34. It is also the contents of message 6. The names of the nested types are
+    // descriptive.
+    struct Player : FuncMessagePayload {
         Player() : mId(0xFF), mUnk04(0), mUnk08(0), mFlags(0), mUnk30(0) { wcscpy(mName, L"<none>"); }  // 0x804D0428
 
         unsigned char mId;  // +0x00: 0xFF if there is none

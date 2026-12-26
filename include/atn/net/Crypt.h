@@ -23,6 +23,10 @@ public:
 
     int fn_805089E4(unsigned int mode, char* buffer, int* size);  // 0x805089E4: encrypts or decrypts
 
+    // The results of both modes, inlined in 0x8050DC5C and 0x8050E534. The names are descriptive.
+    char* GetEncrypted() { return mBufferA; }
+    char* GetDecrypted() { return mBufferB; }
+
 protected:
     int mField04;
     char* mBufferA;

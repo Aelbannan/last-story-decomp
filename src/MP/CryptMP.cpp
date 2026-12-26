@@ -9,7 +9,6 @@
 #include <revolution/os/OSCrc.h>
 #include <string.h>
 
-extern "C" unsigned char fn_8050E414(MP::PacketPackMP* instance, char** cursor, int flag);
 extern "C" boost::variate_generator<boost::mt19937, boost::uniform_real<> >* fn_800A2664();
 
 extern MP::PacketPackMP* lbl_8087F62C;
@@ -115,8 +114,8 @@ int CryptMP::verifyChecksum(char* buffer, int size) {
     }
     char* cursor = buffer;
     for (;;) {
-        unsigned int expected = (unsigned char)getCryptInstance()->VFunc01();
-        unsigned int actual = (unsigned char)fn_8050E414(getCryptInstance(), &cursor, 0);
+        unsigned int expected = getCryptInstance()->VFunc01();
+        unsigned int actual = getCryptInstance()->fn_8050E414(&cursor, 0);
         if (actual == expected) {
             break;
         }

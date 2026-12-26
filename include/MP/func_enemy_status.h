@@ -16,7 +16,7 @@ struct EnemyStatusPayload : atn::net::FuncMessagePayload {
 
 class func_enemy_status : public atn::net::FuncMessage {
 public:
-    virtual int GetFlag() const { return 1; }
+    virtual bool GetFlag() const { return true; }
     virtual bool VFunc05(const atn::net::FuncMessageRecord* record, const atn::net::FuncMessagePayload* payload) const {
         const EnemyStatusPayload& a = static_cast<const atn::net::FuncMessageRecordOf<EnemyStatusPayload>*>(record)->mPayload;
         const EnemyStatusPayload& b = *static_cast<const EnemyStatusPayload*>(payload);

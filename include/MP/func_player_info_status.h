@@ -38,7 +38,7 @@ struct PlayerInfoStatusPayload : atn::net::FuncMessagePayload {
 
 class func_player_info_status : public atn::net::FuncMessage {
 public:
-    virtual int GetFlag() const { return 1; }
+    virtual bool GetFlag() const { return true; }
     virtual int GetMessageId() const { return 22; }
     virtual void Serialize(atn::net::FuncMessagePayload* dst, const atn::net::FuncMessagePayload* src) {
         if (src != 0) {
@@ -58,7 +58,7 @@ public:
         }
     }
     virtual int GetPayloadSize() const { return sizeof(PlayerInfoStatusPayload); }
-    virtual int Deserialize(atn::net::FuncMessagePayload* dst, unsigned char* arg, unsigned char** cursor, unsigned int mode) {
+    virtual int Deserialize(atn::net::FuncMessagePayload* dst, unsigned int size, char** cursor, unsigned int mode) {
         if (mode == 1 && *cursor != 0) {
             PlayerInfoStatus* info = static_cast<PlayerInfoStatus*>(dst);
             memcpy(&info->mField00, *cursor, sizeof(info->mField00));
@@ -86,9 +86,9 @@ public:
             *cursor += sizeof(info->mField54);
             memset(info->mField5C, 0, sizeof(info->mField5C));
         } else {
-            int size = GetPayloadSize();
-            *cursor += size;
-            return size;
+            int payloadSize = GetPayloadSize();
+            *cursor += payloadSize;
+            return payloadSize;
         }
     }
 };

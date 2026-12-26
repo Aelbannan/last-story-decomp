@@ -7,7 +7,7 @@ namespace MP {
 
 class func_gimmick_trigger : public atn::net::FuncMessage {
 public:
-    virtual int GetFlag() const { return 0; }
+    virtual bool GetFlag() const { return false; }
     virtual int GetMessageId() const { return 6; }
     virtual int GetPayloadSize() const { return 31; }
 };

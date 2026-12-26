@@ -67,11 +67,9 @@
 #include "MP/func_request_time.h"
 #include "MP/func_enter_setting.h"
 
-extern "C" void fn_8050E630(MP::PacketPackMP* object, int, const char* format, ...);
-
 namespace MP {
 
-int PacketPackMP::GetMessageIndex(int messageId) {
+unsigned char PacketPackMP::GetMessageIndex(int messageId) {
     switch (messageId) {
     case 0x1016: return 1;
     case 0x1014: return 2;
@@ -140,7 +138,7 @@ int PacketPackMP::GetMessageIndex(int messageId) {
     default:
         break;
     }
-    fn_8050E630(this, 0, "invalid messageID\n");
+    fn_8050E630(0, "invalid messageID\n");
     return 0;
 }
 

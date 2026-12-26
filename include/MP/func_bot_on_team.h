@@ -7,7 +7,7 @@ namespace MP {
 
 class func_bot_on_team : public atn::net::FuncMessage {
 public:
-    virtual int GetFlag() const { return 1; }
+    virtual bool GetFlag() const { return true; }
     virtual int GetMessageId() const { return 40; }
     virtual int GetPayloadSize() const { return 16; }
 };

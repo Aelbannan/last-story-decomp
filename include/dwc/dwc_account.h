@@ -25,21 +25,25 @@ enum DWCAccountFlag {
     DWC_ACCOUNT_FLAG_20 = 0x20
 };
 
-// One entry of the friend list, or a login id. 0x0C bytes.
-typedef struct DWCAccount {
+// One entry of the friend list, or a login id. 0x0C bytes. The flags are common to all kinds; the way the game copies an entry
+// (0x8050EBCC) shows that they are inside the union.
+typedef union DWCAccount {
     /* 0x00 */ u32 mFlags; // 21 bits of flags, 11 bits of the user id
-    union {
+    struct {
+        /* 0x00 */ u32 mFlags;
         /* 0x04 */ u32 mUserId; // low word
+        /* 0x08 */ u32 mPlayerId;
+    } mLoginId;
+    struct {
+        /* 0x00 */ u32 mFlags;
+        /* 0x04 */ u32 mLow; // profile id
+        /* 0x08 */ u32 mHigh; // check value
+    } mFriendKey;
+    struct {
+        /* 0x00 */ u32 mFlags;
         /* 0x04 */ int mProfileId;
-        struct {
-            /* 0x04 */ u32 mLow; // profile id
-            /* 0x08 */ u32 mHigh; // check value
-        } mFriendKey;
-        struct {
-            /* 0x04 */ u32 mUserId;
-            /* 0x08 */ u32 mPlayerId;
-        } mLoginId;
-    } u;
+        /* 0x08 */ u32 mUnk08;
+    } mProfile;
 } DWCAccount;
 
 // Data of the player; the game keeps it in its save. 0x40 bytes.

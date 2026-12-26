@@ -45,7 +45,7 @@ void fn_806A8D90(int num, void (*callback)(int error));
 void fn_806A8DB0();
 int fn_806A8E80(int id, const unsigned char* data, int size, int reliable);
 void fn_806AC070(void (*callback)(), int arg1);
-void fn_806AF6A0(atn::net::UserData* account, int arg1, const char* name, int arg3, int arg4, atn::net::UserData::Entry* friends, int friendNum);
+void fn_806AF6A0(DWCUserData* userData, int arg1, const char* name, int arg3, int arg4, DWCAccount* friends, int friendNum);
 void fn_806AF910();
 void fn_806AFAA0();
 int fn_806AFDB0(const wchar_t* name, int arg1, void (*callback)(int error, int profile), int arg3);
@@ -76,8 +76,6 @@ void fn_806CDF90(void (*callback)(unsigned char id), int arg1);
 void fn_806CDFC0(void (*callback)(int value, unsigned int id), int arg1);
 void fn_806CDFF0(int id, unsigned long time);
 void fn_806CE060(unsigned long time);
-int fn_806CFE90(atn::net::UserData* account);
-void fn_806CFEA0(atn::net::UserData* account);
 int fn_806D42E0();
 int fn_806D45D0();
 int fn_806D4950(const wchar_t* const* name, int arg1, int arg2, int arg3, int* arg4, int* error);
@@ -99,10 +97,6 @@ void fn_8050D5BC(int name, unsigned char* block, unsigned long size);
 unsigned char* fn_8050D680(unsigned long name, long size);
 void fn_8050D72C(unsigned long name, unsigned char* block, long size);
 
-// Methods of the PacketPack.
-void fn_8050DDE0(MP::PacketPackMP* pack, int id, int reliable);
-int fn_8050E098(MP::PacketPackMP* pack, int id, int message, const void*, int reliable);
-
 extern MP::PacketPackMP* lbl_8087F62C;
 
 // Condition of every search, in MP/Manager2.cpp: "lw_debug" and 1.
@@ -117,6 +111,11 @@ namespace net {
 struct LoginResult : SessionArgument {
     int mError;
     int mProfile;
+};
+
+// Contents of message 16. The names are descriptive.
+struct ClientTimeout : FuncMessagePayload {
+    unsigned char mId;
 };
 
 static char sDebugFilter[] = "lw_debug = 1";
@@ -339,10 +338,10 @@ int Manager::fn_80509300() {
 
     mProfiler.fn_8050E6D0(mProfilerTimer);
     mProfiler.fn_8050E6F8();
-    mProfiler.fn_8050E7E0(mProfiler.mUp, 3);
-    mProfiler.fn_8050E7E0(mProfiler.mUpMax, 3);
-    mProfiler.fn_8050E7E0(mProfiler.mDown, 3);
-    mProfiler.fn_8050E7E0(mProfiler.mDownMax, 3);
+    mProfiler.fn_8050E7E0(mProfiler.mSent.mLast, 3);
+    mProfiler.fn_8050E7E0(mProfiler.mSent.mMax, 3);
+    mProfiler.fn_8050E7E0(mProfiler.mReceived.mLast, 3);
+    mProfiler.fn_8050E7E0(mProfiler.mReceived.mMax, 3);
     mFrame++;
     if (mUnk0004 > 0 && --mUnk0004 == 0) {
         mUnk0008 = 0;
@@ -391,8 +390,8 @@ int Manager::fn_80509B24(s64 value) {
 inline int Manager::Open(int send) {
     if (mUnk01F8_7 == 1) {
         if (send) {
-            fn_8050E098(lbl_8087F62C, -1, 20, 0, 1);
-            fn_8050DDE0(lbl_8087F62C, -1, 1);
+            lbl_8087F62C->fn_8050E098(-1, 20, 0, 1);
+            lbl_8087F62C->fn_8050DDE0(-1, 1);
         }
         if (mUnk01F8_9 == 0) {
             return 0;
@@ -422,8 +421,8 @@ inline int Manager::Close(int send) {
     }
     if (mUnk01F8_7 == 1) {
         if (send) {
-            fn_8050E098(lbl_8087F62C, -1, 19, 0, 1);
-            fn_8050DDE0(lbl_8087F62C, -1, 1);
+            lbl_8087F62C->fn_8050E098(-1, 19, 0, 1);
+            lbl_8087F62C->fn_8050DDE0(-1, 1);
         }
         if (mUnk01F8_9 == 0) {
             return 0;
@@ -452,8 +451,8 @@ int Manager::fn_80509B50(s64 value) {
     mUnk00D0 = value;
     Close(1);
     if (mUnk01F8_7 == 1) {
-        fn_8050E098(lbl_8087F62C, -1, 8, 0, 1);
-        fn_8050DDE0(lbl_8087F62C, -1, 1);
+        lbl_8087F62C->fn_8050E098(-1, 8, 0, 1);
+        lbl_8087F62C->fn_8050DDE0(-1, 1);
         mState = STATE_PLAY;
     }
     return 1;
@@ -522,7 +521,7 @@ int Manager::fn_80509F4C() {
         return 0;
     }
     if (mUnkC215 == 0) {
-        fn_806AF6A0(&mUserData, 0x32B9, "2sapf3", 0, 0, mUserData.mFriends, 32);
+        fn_806AF6A0(&mUserData.mUserData, 0x32B9, "2sapf3", 0, 0, mUserData.mFriends, 32);
         wchar_t name[16];
         wcscpy(name, mUserData.mName);
         if (!fn_806AFDB0(name, 0, fn_8050AAE4, 0)) {
@@ -763,8 +762,8 @@ void Manager::fn_8050AE40(int error, int changed) {
             lbl_8087F628->mUnk01F8_5 = 1;
             lbl_8087F628->mUserData.fn_8050EB8C();
             if (lbl_8087F628->mUserData.fn_8050EAE8()) {
-                if (fn_806CFE90(&lbl_8087F628->mUserData)) {
-                    fn_806CFEA0(&lbl_8087F628->mUserData);
+                if (fn_806CFE90(&lbl_8087F628->mUserData.mUserData)) {
+                    fn_806CFEA0(&lbl_8087F628->mUserData.mUserData);
                 }
                 SaveFriends();
                 lbl_8087F628->mState = STATE_UNK_7;
@@ -781,11 +780,11 @@ void Manager::fn_8050AE40(int error, int changed) {
 
 void Manager::fn_8050B01C(unsigned char id) {
     if (lbl_8087F628->GetMyId() != lbl_8087F628->GetHostId() && id != lbl_8087F628->GetHostId()) {
-        Packet<unsigned char> packet;
+        Packet<ClientTimeout> packet;
         packet.mId = 16;
-        packet.mData = id;
-        fn_8050E098(lbl_8087F62C, -1, 16, &packet.mData, 1);
-        fn_8050DDE0(lbl_8087F62C, -1, 1);
+        packet.mData.mId = id;
+        lbl_8087F62C->fn_8050E098(-1, 16, &packet.mData, 1);
+        lbl_8087F62C->fn_8050DDE0(-1, 1);
     }
 }
 
@@ -1018,7 +1017,7 @@ int Manager::fn_8050BDC8() {
     packet.mId = 6;
     packet.mData = *player;
     packet.mData.mIsMe = 0;
-    fn_8050E098(lbl_8087F62C, -1, 6, &packet.mData, 0);
+    lbl_8087F62C->fn_8050E098(-1, 6, &packet.mData, 0);
     return 1;
 }
 

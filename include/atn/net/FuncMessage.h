@@ -10,9 +10,10 @@ namespace net {
 // The names of these helper structs are descriptive, not recovered.
 struct FuncMessagePayload {};
 
-// Received message as it is kept by the receiver: one word, then the payload.
+// Message as it is sent (0x8050E098): the kind of the message and the number of the message, then the payload.
 struct FuncMessageRecord {
-    int mField0;
+    unsigned char mId;         // +0x00
+    unsigned short mSequence;  // +0x02
 };
 
 template <typename T>
@@ -30,15 +31,15 @@ public:
             memcpy(dst, src, GetPayloadSize());
         }
     }
-    virtual int Deserialize(FuncMessagePayload* dst, unsigned char* arg, unsigned char** cursor, unsigned int mode) {
+    virtual int Deserialize(FuncMessagePayload* dst, unsigned int size, char** cursor, unsigned int mode) {
         if (mode == 1 && *cursor != 0) {
             memcpy(dst, *cursor, GetPayloadSize());
         }
-        int size = GetPayloadSize();
-        *cursor += size;
-        return size;
+        int payloadSize = GetPayloadSize();
+        *cursor += payloadSize;
+        return payloadSize;
     }
-    virtual int GetFlag() const = 0;
+    virtual bool GetFlag() const = 0;
     virtual bool VFunc05(const FuncMessageRecord* record, const FuncMessagePayload* payload) const { return true; }
 };
 

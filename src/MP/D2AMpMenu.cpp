@@ -41,11 +41,6 @@ extern "C" {
 int wcsncmp(const wchar_t* a, const wchar_t* b, size_t n);  // missing in the header of the library
 int fn_80624D40();  // is the parental control on
 
-
-
-
-// Friends of the matchmaking service.
-void fn_8050EFD0(atn::net::UserData* list, const wchar_t* name, int);
 }
 
 namespace MP {
@@ -481,7 +476,7 @@ void D2AMpMenu::fn_804B0A78() {
                 atn::net::UserData* user = lbl_8087F628->GetUserData();
                 const wchar_t* name = lbl_8087F860->GetText();
                 if (wcsncmp(user->GetName(), name, 8) != 0) {
-                    fn_8050EFD0(user, name, 0);
+                    user->fn_8050EFD0(name, 0);
                     user->GetSetting()->mExp = 0;
                     user->fn_8050EAEC();
                     fn_804F7EF4(user, 0x9F0);

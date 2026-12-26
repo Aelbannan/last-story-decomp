@@ -19,9 +19,7 @@ int fn_804F7EF4(atn::net::UserData* list, int size);  // writes the user data to
 
 // Functions that are not decompiled yet, called through their current symbols.
 extern "C" {
-std::wstring fn_8050F474(u64 key);                             // friend key as text
 wchar_t* fn_8068B2A0(int value, wchar_t* text, int radix);
-
 }
 
 namespace MP {
@@ -732,7 +730,7 @@ bool D2AMpMenuFriend::fn_804B9B68(wchar_t* message) {
     user->fn_8050EAEC();
     fn_804F7EF4(user, 0x9F0);
     {
-        std::wstring code = fn_8050F474(key);
+        std::wstring code = atn::net::UserData::fn_8050F474(key);
         const wchar_t* keyText = code.c_str();
         if (isDeleted) {
             atn::swprintf(message, lbl_8087F86C->GetText(239), keyText, name);

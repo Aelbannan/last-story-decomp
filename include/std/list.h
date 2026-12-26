@@ -88,6 +88,8 @@ public:
 
     bool empty() const { return mSize == 0; }
     T& front() { return *begin(); }
+    // Inlined in 0x8050D7F0.
+    T& back() { return static_cast<Node*>(mEnd.second().mPrev)->mValue; }
 
     void push_back(const T& value) { insert(&mEnd.second(), value); }
     // Inlined in 0x8046C3FC.

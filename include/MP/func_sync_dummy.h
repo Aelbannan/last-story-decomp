@@ -7,7 +7,7 @@ namespace MP {
 
 class func_sync_dummy : public atn::net::FuncMessage {
 public:
-    virtual int GetFlag() const { return 0; }
+    virtual bool GetFlag() const { return false; }
     virtual int GetMessageId() const { return 55; }
     virtual int GetPayloadSize() const { return 1; }
 };

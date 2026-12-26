@@ -59,10 +59,10 @@ public:
     int GetUnkBE80() const { return mErrors.size(); }            // number of errors
     int GetUnkBECC() const { return mUnkBECC; }                  // 0x804D5FE4
     // Rates in bytes for the debug text, inlined in 0x804F8468.
-    float GetUpRate() const { return mProfiler.fn_8050E7E0(mProfiler.mUp, 3); }
-    float GetUpRateMax() const { return mProfiler.fn_8050E7E0(mProfiler.mUpMax, 3); }
-    float GetDownRate() const { return mProfiler.fn_8050E7E0(mProfiler.mDown, 3); }
-    float GetDownRateMax() const { return mProfiler.fn_8050E7E0(mProfiler.mDownMax, 3); }
+    float GetUpRate() const { return mProfiler.fn_8050E7E0(mProfiler.mSent.mLast, 3); }
+    float GetUpRateMax() const { return mProfiler.fn_8050E7E0(mProfiler.mSent.mMax, 3); }
+    float GetDownRate() const { return mProfiler.fn_8050E7E0(mProfiler.mReceived.mLast, 3); }
+    float GetDownRateMax() const { return mProfiler.fn_8050E7E0(mProfiler.mReceived.mMax, 3); }
     int IsDebugConnection() const { return mUnk01F8_13; }        // inlined in 0x804F7F58
     void ClearUnkBE80() { mErrors.clear(); }                     // 0x804D5FF0
     void SetUnkC(int a) { mUnk000C = a; }                        // 0x804D6164

@@ -41,7 +41,7 @@ static inline void DWCi_SetType(DWCAccount* account, u32 type) {
 }
 
 static inline u64 DWCi_GetFriendKey(const DWCAccount* account) {
-    return ((u64)account->u.mFriendKey.mHigh << 32) | account->u.mFriendKey.mLow;
+    return ((u64)account->mFriendKey.mHigh << 32) | account->mFriendKey.mLow;
 }
 
 static inline void DWCi_ChangeFlag(DWCAccount* account, u32 flag, BOOL set) {
@@ -109,11 +109,11 @@ static BOOL DWCi_CheckFriendKey(u64 friendKey, u32 gameCode, int version) {
 }
 
 u64 fn_806CF090(const DWCAccount* account) {
-    return ((u64)(account->mFlags & USER_ID_HIGH_MASK) << 32) | account->u.mLoginId.mUserId;
+    return ((u64)(account->mFlags & USER_ID_HIGH_MASK) << 32) | account->mLoginId.mUserId;
 }
 
 u32 fn_806CF0A0(const DWCAccount* account) {
-    return account->u.mLoginId.mPlayerId;
+    return account->mLoginId.mPlayerId;
 }
 
 void fn_806CF0B0(DWCAccount* account, u64 userId) {
@@ -122,11 +122,11 @@ void fn_806CF0B0(DWCAccount* account, u64 userId) {
     if (!(high & ~USER_ID_HIGH_MASK)) {
         account->mFlags = (account->mFlags & ~USER_ID_HIGH_MASK) | high;
     }
-    account->u.mLoginId.mUserId = (u32)userId;
+    account->mLoginId.mUserId = (u32)userId;
 }
 
 void fn_806CF0D0(DWCAccount* account, u32 playerId) {
-    account->u.mLoginId.mPlayerId = playerId;
+    account->mLoginId.mPlayerId = playerId;
 }
 
 BOOL fn_806CF0E0(const DWCAccount* account) {
@@ -339,7 +339,7 @@ int fn_806D0060(const DWCUserData* userData, const DWCAccount* account) {
         case DWC_ACCOUNT_FRIEND_KEY:
             return DWCi_GetProfileId(DWCi_GetFriendKey(account), userData->mGameCode);
         case DWC_ACCOUNT_GS_PROFILE:
-            return account->u.mProfileId;
+            return account->mProfile.mProfileId;
         case DWC_ACCOUNT_LOGIN_ID:
             return -1;
         default:
@@ -359,14 +359,14 @@ u64 fn_806D01C0(const DWCUserData* userData) {
 
 void fn_806D0260(DWCAccount* account, u64 friendKey) {
     memset(account, 0, sizeof(DWCAccount));
-    account->u.mFriendKey.mLow = (u32)friendKey;
-    account->u.mFriendKey.mHigh = (u32)(friendKey >> 32);
+    account->mFriendKey.mLow = (u32)friendKey;
+    account->mFriendKey.mHigh = (u32)(friendKey >> 32);
     DWCi_SetType(account, DWC_ACCOUNT_FRIEND_KEY);
 }
 
 void fn_806D02E0(DWCAccount* account, int profileId) {
     memset(account, 0, sizeof(DWCAccount));
-    account->u.mProfileId = profileId;
+    account->mProfile.mProfileId = profileId;
     DWCi_SetType(account, DWC_ACCOUNT_GS_PROFILE);
 }
 
@@ -382,7 +382,7 @@ BOOL fn_806D04E0(const DWCAccount* a, const DWCAccount* b) {
     }
 
     if (type == DWC_ACCOUNT_GS_PROFILE) {
-        return a->u.mProfileId == b->u.mProfileId;
+        return a->mProfile.mProfileId == b->mProfile.mProfileId;
     }
     if (type == DWC_ACCOUNT_LOGIN_ID) {
         return fn_806CF090(a) == fn_806CF090(b) && fn_806CF0A0(a) == fn_806CF0A0(b);
@@ -401,9 +401,9 @@ void fn_806D05A0(const DWCUserData* userData, const DWCAccount* account) {
     switch (DWCi_GetType(account)) {
         case DWC_ACCOUNT_GS_PROFILE:
             if (fn_806CF0E0(account)) {
-                fn_806A76B0(DWC_DEBUG, " GS_ID : %d (ok)\n", account->u.mProfileId);
+                fn_806A76B0(DWC_DEBUG, " GS_ID : %d (ok)\n", account->mProfile.mProfileId);
             } else {
-                fn_806A76B0(DWC_DEBUG, " GS_ID : %d\n", account->u.mProfileId);
+                fn_806A76B0(DWC_DEBUG, " GS_ID : %d\n", account->mProfile.mProfileId);
             }
             break;
         case DWC_ACCOUNT_FRIEND_KEY:

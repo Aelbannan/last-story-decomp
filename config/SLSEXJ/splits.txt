@@ -2814,7 +2814,7 @@ atn/AnimEngine.cpp:
 	.text       start:0x80507794 end:0x805089E4
 	.rodata     start:0x8075B058 end:0x8075B090
 	.sbss       start:0x8087F870 end:0x8087F878
-	.sdata2     start:0x80887798 end:0x808877C8
+	.sdata2     start:0x80887798 end:0x808877C0
 
 atn/net/Crypt.cpp:
 	.text       start:0x805089E4 end:0x80508B78
@@ -2830,11 +2830,22 @@ unk/unk_8050D3EC.cpp:
 	.rodata     start:0x8075B180 end:0x8075B198
 	.sbss       start:0x8087F878 end:0x8087F880
 
-atn/net/PPDATAU.cpp:
-	.text       start:0x8050DB78 end:0x8050DBF8
+atn/net/PacketPack.cpp:
+	.text       start:0x8050D7F0 end:0x8050E680
+	.rodata     start:0x8075B198 end:0x8075B1F8
+	.data       start:0x80793118 end:0x807931A0
+	.sdata      start:0x8087E468 end:0x8087E480
 
-atn/net/PPDATAR.cpp:
-	.text       start:0x8050DBF8 end:0x8050DC5C
+unk/unk_8050E680.cpp:
+	.text       start:0x8050E680 end:0x8050E8CC
+	.rodata     start:0x8075B1F8 end:0x8075B200
+	.sdata2     start:0x808877C0 end:0x808877C8
+
+unk/unk_8050E8CC.cpp:
+	.text       start:0x8050E8CC end:0x8050F940
+	.rodata     start:0x8075B200 end:0x8075B2A8
+	.data       start:0x807931A0 end:0x807932B8
+	.sbss       start:0x8087F880 end:0x8087F888
 
 NewCampPartsBase.cpp:
 	.text       start:0x8050F940 end:0x805128C4
