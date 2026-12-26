@@ -10,7 +10,7 @@
 #include "atn/Loader.h"
 #include "atn/MemoryManager.h"
 #include "atn/StringUtil.h"
-#include "boost/function.h"
+#include "atn/WaitCallback.h"
 
 #include <nw4r/snd/snd_RemoteSpeakerManager.h>
 #include <nw4r/snd/snd_SoundSystem.h>
@@ -30,7 +30,6 @@ int lbl_8087EE84;                  // 0x8087EE84: its result
 unsigned int* lbl_8087EE88;        // 0x8087EE88: one bit for each sound that has the third column of the table
 char* lbl_8087EE8C;                // 0x8087EE8C: "stream"
 
-// 0x8087EE94: functions that are called while the game waits, made at 0x8047A5C8. The name is unknown.
 atn::SimpleVector<boost::function<void()> >* lbl_8087EE94;
 }
 
@@ -43,13 +42,6 @@ static void OnSpeakerSetup(s32, s32) {}
 
 // 0x80046224
 static void OnSpeakerShutdown(s32, s32) {}
-
-// Descriptive name.
-static inline void CallAll(atn::SimpleVector<boost::function<void()> >& functions) {
-    for (unsigned int i = 0; i < functions.size(); i++) {
-        functions[i]();
-    }
-}
 
 // 0x80046228: called by nw4r::snd::DvdSoundArchive while it waits for a read
 extern "C" void fn_80046228() {

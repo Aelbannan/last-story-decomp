@@ -28,7 +28,7 @@ public:
         EffFile mFile;          // +0x48
     };
 
-    EfpData() : mState(0), mUnk0C(0), mUnk10(0) {}  // out of line at 0x8024373C
+    EfpData();  // 0x8024373C
     ~EfpData() { fn_802437C0(); }
 
     void fn_802437B4(const char* name);                // 0x802437B4: sets mState to 1; the name is not used

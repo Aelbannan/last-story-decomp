@@ -163,6 +163,11 @@ public:
         return do_replace(pos, n, s, s + traits::length(s), random_access_iterator_tag());
     }
 
+    // Inlined in 0x80476220.
+    basic_string& erase(size_type pos = 0, size_type n = npos) {
+        return replace(pos, n, (const charT*)0, (const charT*)0);
+    }
+
     const_iterator begin() const { return const_iterator(data()); }
     const_iterator end() const {
         const charT* p;
@@ -517,7 +522,7 @@ inline typename basic_string<charT, traits, Allocator>::size_type basic_string<c
 }
 
 template <typename charT, typename traits, typename Allocator>
-basic_string<charT, traits, Allocator> basic_string<charT, traits, Allocator>::substr(size_type pos, size_type n) const {
+inline basic_string<charT, traits, Allocator> basic_string<charT, traits, Allocator>::substr(size_type pos, size_type n) const {
     return basic_string(*this, pos, n);
 }
 

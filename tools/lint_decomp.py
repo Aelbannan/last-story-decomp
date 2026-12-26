@@ -319,6 +319,14 @@ _RECORD_VOID_POINTERS = {
     "include/Event/ActionMisc.h": re.compile(_ACTION_AREA_CALLBACK % ("", ";")),
     "src/Event/ActionCamera.cpp": re.compile(_ACTION_AREA_CALLBACK % (r"(?:ActionCameraEffect|ActionColorMatrix)::", r" \{")),
     "src/Event/ActionMisc.cpp": re.compile(_ACTION_AREA_CALLBACK % (r"(?:ActionColorMatrix|ActionMapReflect)::", r" \{")),
+    # Callback of ChunkFile. The type information of LoadModel gives its exact type (0x80755D80):
+    # void (*)(void *, const atn::ChunkHeader *, void *). fn_804714B0 hands its last argument on as the first void*.
+    "include/atn/ChunkFile.h": re.compile(
+        r"^\s*void fn_804714B0\(char\* buffer, unsigned int size, Callback callback, void\* arg\);"
+    ),
+    "src/atn/LH_Model.cpp": re.compile(
+        r"^static void OnChunk\(void\* arg, const ChunkHeader\* header, void\* data\) \{"
+    ),
     # Pointers into the FIFO of the graphics chip, whose type the library gives: GXGetFifoPtrs(const GXFifoObj*, void**,
     # void**) and GXEnableBreakPt(void*). They are only read, kept in the queue and passed on (0x80071AFC, 0x80072BDC).
     "src/atn/GraphicsDevice.cpp": re.compile(

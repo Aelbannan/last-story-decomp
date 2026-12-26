@@ -13,6 +13,7 @@ public:
 
     MotionChunk* fn_80476884() const;  // 0x80476884: content of the file, null until it is loaded
     unsigned int GetNameCrc() const;   // 0x804768B4
+    int fn_804768D0() const;           // 0x804768D0: 4 if it moves single nodes only ("fc_"), else -1
 };
 
 } // namespace atn

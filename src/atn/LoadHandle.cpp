@@ -1,0 +1,70 @@
+#include "atn/LoadHandle.h"
+
+#include "atn/LoadCore.h"
+#include "atn/Loader.h"
+#include "atn/WaitCallback.h"
+
+#include <revolution/OS.h>
+
+namespace atn {
+
+LoadHandle::LoadHandle() : mCore(0) {}
+
+LoadHandle::~LoadHandle() {
+    if (mCore != 0) {
+        mCore->Release();
+    }
+}
+
+int LoadHandle::GetState() const {
+    return mCore != 0 ? mCore->GetState() : 0;
+}
+
+const char* LoadHandle::GetName() const {
+    return mCore != 0 ? mCore->mName : 0;
+}
+
+unsigned int LoadHandle::fn_80473F34() const {
+    return mCore != 0 ? mCore->mNameCrc : 0;
+}
+
+int LoadHandle::IsLoading() const {
+    if (mCore != 0) {
+        return mCore->GetState() == 1 || mCore->GetState() == 2;
+    }
+    return 0;
+}
+
+void LoadHandle::Release() {
+    if (mCore != 0) {
+        mCore->Release();
+        mCore = 0;
+    }
+}
+
+void LoadHandle::fn_80473FCC(const char* name) {
+    VFunc01(name);
+    if (mCore != 0) {
+        while (true) {
+            Loader::sInstance->LoopExecute();
+            if (lbl_8087EE94 != 0) {
+                CallAll(*lbl_8087EE94);
+            }
+            mCore->VFunc01();
+            if (!IsLoading()) {
+                break;
+            }
+            OSSleepTicks(OS_MSEC_TO_TICKS(1));
+        }
+    }
+}
+
+void LoadHandle::operator=(const LoadHandle& other) {
+    Release();
+    mCore = other.mCore;
+    if (mCore != 0) {
+        mCore->AddRef();
+    }
+}
+
+} // namespace atn

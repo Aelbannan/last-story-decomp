@@ -72,7 +72,9 @@ struct MeshChunk {
     int mMatrixNo;                  // +0x14: -1 if the parts have their own matrices (0x8009B9E8)
     unsigned char mUnk18[8];        // +0x18
     int mUnk20;                     // +0x20: -1 selects the simple kind of shadow (0x8009DE60)
-    unsigned char mUnk24[0x28];     // +0x24
+    int mUnk24;                     // +0x24: -1 for none, like the next one (0x804749C8)
+    int mUnk28;                     // +0x28
+    unsigned char mUnk2C[0x20];     // +0x2C
     int mSubMeshNum;                // +0x4C
     SubMeshChunk** mSubMeshes;      // +0x50
     const VertexArray* mArrays;     // +0x54
@@ -101,7 +103,7 @@ public:
     int mMaterialCount;             // +0x30
     MaterialChunk** mMaterials;     // +0x34: may be null
     MatrixPalette* mPalette;        // +0x38
-    unsigned char mUnk3C[4];        // +0x3C
+    int mMeshNum;                   // +0x3C
     MeshChunk** mMeshes;            // +0x40 (0x8009D58C)
     int mNodeCount;                 // +0x44 (0x80091CEC)
     NodeChunk** mNodes;             // +0x48: one per node (0x805686F4)

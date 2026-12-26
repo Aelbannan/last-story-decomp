@@ -7,6 +7,7 @@
 #include "MapPartsArea.h"
 #include "MemoryTag.h"
 #include "TownTask.h"
+#include "atn/ChunkFile.h"
 #include "atn/Crc.h"
 #include "atn/EffectManager.h"
 #include "atn/File.h"
@@ -18,15 +19,6 @@
 
 #include <stdlib.h>
 #include <string.h>
-
-extern "C" {
-// Turns the offsets in a loaded file into pointers; the callback gets the other sections of the file.
-void fn_804714A4(int* file);
-void fn_804714B0(int* file, char* buffer, unsigned int size, boost::function<void(int, void*, void*)>* callback,
-                 int flags);
-
-// Both work on all children of the task: show them again, and hide them.
-}
 
 MapPartsGimmickLoc* MapPartsGimmickLoc::SetTask(atn::Task* parent, int type, atn::CsvTab& csv) {
     if (parent != 0) {
@@ -77,10 +69,8 @@ bool MapPartsGimmickLoc::Query() {
             return false;
         }
         {
-            int file;
-            fn_804714A4(&file);
-            boost::function<void(int, void*, void*)> callback;
-            fn_804714B0(&file, mFile.GetBuffer(), mFile.GetSize(), &callback, 0);
+            atn::ChunkFile file;
+            file.fn_804714B0(mFile.GetBuffer(), mFile.GetSize(), atn::ChunkFile::Callback(), 0);
         }
         if (mFile.GetState() == 3) {
             const atn::LocatorFile* file = (const atn::LocatorFile*)(mFile.GetBuffer() + 0x10);

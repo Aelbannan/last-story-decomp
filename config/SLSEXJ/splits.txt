@@ -2450,32 +2450,36 @@ atn/LH_Effect.cpp:
 	.data       start:0x8078FCD0 end:0x8078FD20
 
 atn/LH_Efp.cpp:
-	.text       start:0x80473B20 end:0x80474224
+	.text       start:0x80473B20 end:0x80473E74
 	.rodata     start:0x80755D20 end:0x80755D40
-	.data       start:0x8078FD20 end:0x8078FD80
+	.data       start:0x8078FD20 end:0x8078FD70
+
+atn/LoadHandle.cpp:
+	.text       start:0x80473E74 end:0x80474224
+	.data       start:0x8078FD70 end:0x8078FD80
 
 atn/LH_Material.cpp:
 	.text       start:0x80474224 end:0x80474888
-	.rodata     start:0x80755D40 end:0x80755EF0
-	.data       start:0x8078FD80 end:0x8078FDD8
+	.rodata     start:0x80755D40 end:0x80755D80
+	.data       start:0x8078FD80 end:0x8078FDD0
 
 atn/LH_Model.cpp:
-	.text       start:0x80474888 end:0x8047656C
-	.rodata     start:0x80755EF0 end:0x80755F48
-	.data       start:0x8078FDD8 end:0x8078FE28
+	.text       start:0x80474888 end:0x80476220
+	.rodata     start:0x80755D80 end:0x80755F48
+	.data       start:0x8078FDD0 end:0x8078FE28
 
 atn/LH_Motion.cpp:
-	.text       start:0x8047656C end:0x804768EC
+	.text       start:0x80476220 end:0x804768EC
 	.rodata     start:0x80755F48 end:0x80755FC8
 	.data       start:0x8078FE28 end:0x8078FE78
 
 atn/LH_MotionCommandData.cpp:
-	.text       start:0x804768EC end:0x80476D64
+	.text       start:0x804768EC end:0x80476D00
 	.rodata     start:0x80755FC8 end:0x80756008
 	.data       start:0x8078FE78 end:0x8078FEC8
 
 atn/LH_MotionSet.cpp:
-	.text       start:0x80476D64 end:0x80477778
+	.text       start:0x80476D00 end:0x80477778
 	.rodata     start:0x80756008 end:0x80756058
 	.data       start:0x8078FEC8 end:0x8078FF38
 

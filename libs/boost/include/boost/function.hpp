@@ -495,6 +495,14 @@ public:
     invoker_type invoker;
 };
 
+template <typename FunctionPtr, typename R, typename T0, typename T1, typename T2>
+struct function_invoker3 {
+    static R invoke(function_buffer& function_ptr, T0 a0, T1 a1, T2 a2) {
+        FunctionPtr f = reinterpret_cast<FunctionPtr>(function_ptr.func_ptr);
+        return f(a0, a1, a2);
+    }
+};
+
 template <typename FunctionObj, typename R, typename T0, typename T1, typename T2, bool Small>
 struct void_function_obj_invoker3 {
     static void invoke(function_buffer& function_obj_ptr, T0 a0, T1 a1, T2 a2) {
@@ -519,7 +527,7 @@ struct basic_vtable3 : vtable_base {
 
     template <typename F>
     bool assign_to(F f, function_buffer& functor) {
-        return assign_to(f, functor, function_obj_tag());
+        return assign_to(f, functor, typename get_function_tag<F>::type());
     }
 
     void clear(function_buffer& functor) {
@@ -529,7 +537,24 @@ struct basic_vtable3 : vtable_base {
 private:
     template <typename F>
     void init(F f) {
-        init(f, function_obj_tag());
+        init(f, typename get_function_tag<F>::type());
+    }
+
+    template <typename FunctionPtr>
+    void init(FunctionPtr, function_ptr_tag) {
+        invoker = &function_invoker3<FunctionPtr, R, T0, T1, T2>::invoke;
+        manager = &functor_manager<FunctionPtr, Allocator>::manage;
+    }
+
+    template <typename FunctionPtr>
+    bool assign_to(FunctionPtr f, function_buffer& functor, function_ptr_tag) {
+        this->clear(functor);
+        if (f) {
+            functor.func_ptr = reinterpret_cast<void (*)()>(f);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     template <typename FunctionObj>

@@ -12,11 +12,33 @@ LoadMaterial::~LoadMaterial() {
     }
 }
 
-void LoadMaterial::VFunc01() {}
+void LoadMaterial::VFunc01() {
+    if (mState == 2) {
+        const char* buffer = mBuffer;
+        int size = mBufferSize;
+        const char* text = buffer;
+        while (text != 0 && text - buffer < (int)mBufferSize) {
+            Material* material = new (MEMORY_TAG_6, "", "", 0) Material(0);
+            text = material->fn_8007C46C(mName, text, size);
+            mMaterials.push_back(material);
+            size = mBufferSize - (text - buffer);
+        }
+        Clear();
+        SetState(3);
+    }
+}
 
 void LH_Material::VFunc01(const char* name) {
     Release();
     mCore = Loader::sInstance->Request<LoadMaterial>(name, 1);
+}
+
+const std::vector<Material*>& LH_Material::fn_80474860() const {
+    return ((LoadMaterial*)mCore)->mMaterials;
+}
+
+int LH_Material::fn_8047486C() const {
+    return mCore != 0 ? ((LoadMaterial*)mCore)->mMaterials.size() : 0;
 }
 
 } // namespace atn

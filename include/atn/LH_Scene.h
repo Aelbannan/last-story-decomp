@@ -16,6 +16,8 @@ public:
     Camera* fn_80477FC0() const;  // 0x80477FC0
     unsigned int fn_80477FDC() const;  // 0x80477FDC
     unsigned int fn_80477FF8() const;  // 0x80477FF8
+    int fn_80478014() const;  // 0x80478014: SceneChunk +0x18
+    int fn_80478034() const;  // 0x80478034: SceneChunk +0x1C
 };
 
 } // namespace atn

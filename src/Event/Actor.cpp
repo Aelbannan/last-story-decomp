@@ -35,8 +35,6 @@
 extern "C" {
 // Methods of CharaFaceControl.
 void fn_8011EDE0(CharaFaceControl* face, int a);
-
-int fn_804768D0(const atn::Motion* motion);  // kind of the motion; 4 moves single nodes only
 }
 
 // Numbers of the motions that a sequence brings along (Sequence::mMotions). A model that is no character has slots for
@@ -874,7 +872,7 @@ static int GetMotionSet(atn::Model* model, int part, int motionNo, int set) {
     case 0: {
         atn::Motion* motion = model->GetMotion(motionNo);
         if (motion != 0) {
-            if (fn_804768D0(motion) == 4) {
+            if (motion->mHandle.fn_804768D0() == 4) {
                 return 4;
             }
             return set;
