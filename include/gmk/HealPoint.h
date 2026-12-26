@@ -11,6 +11,8 @@ namespace db {
 struct Skill;
 }  // namespace db
 
+struct SkillEffect;
+
 namespace gmk {
 
 // sizeof 0x568 (allocation in 0x8040EC30). Vtable 0x8078D650.
@@ -41,11 +43,16 @@ public:
     static HealPoint* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8040ED00
 
 private:
+    // Inlined in LoopExecute and ScriptTrigger; the names are descriptive.
+    void StartSkillEffect();
+    void StopSkillEffect();
+    void fn_8040FAA4(SkillEffect* effect);
+
     atn::Model mModel;         // +0xF4
     atn::ColliObject mColli;   // +0x4C4
     atn::EfpFile mUnk54C;      // +0x54C
     const db::Skill* mSkill;   // +0x558
-    int mUnk55C;               // +0x55C
+    SkillEffect* mUnk55C;      // +0x55C
     int mUnk560;               // +0x560
     unsigned char mUnk564[4];  // +0x564, unknown
 };

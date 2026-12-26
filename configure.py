@@ -858,7 +858,7 @@ config.libs.append({
         Object(NonMatching, "gmk/FloatingBox.cpp"),
         Object(Matching, "gmk/FlyObjManager.cpp"),
         Object(Matching, "gmk/FragileObject.cpp"),
-        Object(NonMatching, "gmk/HealPoint.cpp"),
+        Object(Matching, "gmk/HealPoint.cpp"),
         Object(NonMatching, "gmk/Leaf.cpp"),
         Object(NonMatching, "gmk/Lemon.cpp"),
         Object(Matching, "gmk/LemonBucket.cpp"),
