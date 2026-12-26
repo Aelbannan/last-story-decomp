@@ -1,0 +1,187 @@
+#include "chr/ControlStagger.h"
+
+#include <macros.h>
+
+#include "GameTask.h"
+#include "GameVoice.h"
+#include "atn/ColliBase.h"
+#include "atn/MatrixUtil.h"
+#include "db/CharaParam.h"
+
+namespace chr {
+
+ControlStagger::ControlStagger(CharaTask* owner, int time, int a)
+    : ControlBase(owner), mUnk0C(0.0f, 0.0f, 0.0f), mUnk18(0.0f) {
+    owner->mActionMode = 0;
+    mOwner->mUnk560 = 0x55;
+    mUnk08 = time;
+    mOwner->SetUnk12A7_20(0);
+    mOwner->fn_8016DA4C();
+    if (mOwner->mUnk12A4_80) {
+        mOwner->fn_801539E0();
+    }
+    if (mOwner->IsUnkM()) {
+        mOwner->fn_80154344();
+    }
+    if (mOwner->mUnk12A7_40) {
+        mOwner->fn_80155DAC(0);
+    }
+
+    atn::ColliEntry entry;
+    int motionNo = 0x11;
+    int loop = 1;
+    atn::Vector3 start;
+    atn::Vector3 end;
+    start = mOwner->mPosition;
+    start.y += 15.0f;
+    end = start;
+    end += atn::Vector3(0.0f, 0.0f, 7.5f) * atn::RotMatrixY(mOwner->mRotation.y - (float)M_PI / 2.0f);
+
+    if (db::GetPlayerTypeFromCharaId(mOwner->mCharaId) == 2) {
+        a = 1;
+    }
+
+    if (a == 0) {
+        float x = mOwner->mUnk500.x;
+        float y = mOwner->mUnk500.y;
+        float z = mOwner->mUnk500.z;
+        float v = mOwner->mUnk570;
+        if (v > z) {
+            motionNo = 0x48;
+            loop = 0;
+        } else if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
+            motionNo = 0x51;
+            loop = 0;
+            mUnk0C = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
+            mUnk18 = 7.5f / 38.0f;
+        } else if (v > y) {
+            motionNo = 0x46;
+            loop = 0;
+        } else if (v > x) {
+            motionNo = 0x54;
+            loop = 1;
+        }
+    }
+    if (a == 1) {
+        motionNo = 0x11;
+        loop = 1;
+    } else if (a == 2) {
+        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
+            motionNo = 0x51;
+            loop = 0;
+            mUnk0C = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
+            mUnk18 = 7.5f / 38.0f;
+        } else {
+            motionNo = 0x46;
+            loop = 0;
+        }
+    } else if (a == 3) {
+        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
+            motionNo = 0x51;
+            loop = 0;
+            mUnk0C = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
+            mUnk18 = 7.5f / 38.0f;
+        } else {
+            motionNo = 0x48;
+            loop = 0;
+        }
+    }
+
+    atn::Model& model = mOwner->mModel;
+    model.mUnk34C = 1;
+    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
+    model.SetMotionSpeed(0, 1.0f);
+    if (GameVoice::instance_ != 0) {
+        if (a == 2) {
+            GameVoice::instance_->fn_803EA77C(mOwner, 0x11, 0, 1.0f, 10.0f);
+        } else if (a == 3) {
+            GameVoice::instance_->fn_803EA77C(mOwner, 0x10, 0, 1.0f, 10.0f);
+        }
+    }
+}
+
+int ControlStagger::VFunc01() {
+    float a = 0.0f;
+    float b = 1.0f;
+    atn::Vector3 rotation(mOwner->GetDirection());
+    mUnk08--;
+    int motionNo = mOwner->mModel.GetMotionNo(0);
+    if (!mOwner->mModel.mMotionSets[0].mLoop) {
+        if (motionNo == 0x51) {
+            atn::Vector3 pos(mOwner->mPosition);
+            pos += mUnk0C * mUnk18;
+            mOwner->SetPosition(pos);
+        }
+        atn::Model& model = mOwner->mModel;
+        if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
+            return 1;
+        }
+    } else if (mUnk08 <= 0) {
+        return 1;
+    }
+    mOwner->ControlActionSub(a, rotation, b, 0);
+    return 0;
+}
+
+ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mUnk14(a) {
+    owner->mUnk560 = 0x63;
+    atn::Model& model = mOwner->mModel;
+    if (mOwner->mUnk12A4_80) {
+        mOwner->fn_801539E0();
+    }
+    if (mOwner->mUnk12A7_40) {
+        mOwner->fn_80155DAC(0);
+    }
+    mOwner->fn_8016DA4C();
+    mOwner->SetUnk12A7_20(0);
+    model.mUnk34C = 1;
+    model.SetUnk20(0, 1.0f);
+    model.SetMotion(0, 0x8E, 0.0f, 0, 1, 0.1f, 1);
+    model.SetMotionSpeed(0, 1.0f);
+    mUnk08 = mOwner->fn_8014052C();
+    if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
+        GameVoice::instance_->fn_803EA77C(mOwner, 0x11, 0, 1.0f, 10.0f);
+    }
+    if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
+        GameVoice::instance_->fn_803EA77C(mOwner, 0x12, 0x2D, 1.0f, 10.0f);
+    }
+    if (mOwner->IsPlayer() && GameTask::instance_ != 0) {
+        GameTask::instance_->SetGlobalFlag(
+            0xF9, MIN(GameTask::instance_->GetGlobalFlag(0xF9) + 1, 999), 0);
+    }
+    if (mUnk14 != 0) {
+        mOwner->SetUnk580(0.0f, 0.0f);
+        mOwner->ClearUnk12BC();
+        mOwner->SetUnk570(0.0f);
+        mOwner->SetUnk574(lbl_807C7030);
+    }
+}
+
+int ControlSlip::VFunc01() {
+    atn::Model& model = mOwner->mModel;
+    float a = 0.0f;
+    float b = 0.0f;
+    if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
+        return 1;
+    }
+    if (mUnk14 == 0) {
+        a = 1.0f;
+        float frame = model.GetMotionFrame(0);
+        if (frame <= 20.0f) {
+            b = 0.8f;
+        } else if (frame <= 30.0f) {
+            b = 0.5f;
+        } else if (frame <= 40.0f) {
+            b = 0.3f;
+        } else {
+            b = 0.1f;
+        }
+    }
+    if (mUnk14 == 0 || !mOwner->IsUnkF()) {
+        mOwner->ControlActionSub(a, atn::fn_80011034(mUnk08), b, 0);
+    }
+    return 0;
+}
+
+}  // namespace chr

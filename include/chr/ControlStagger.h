@@ -13,7 +13,9 @@ public:
     virtual int VFunc01();  // slot 1, 0x801C87D8
 
 private:
-    int mUnk08[5];  // +0x08, not recovered
+    int mUnk08;           // +0x08
+    atn::Vector3 mUnk0C;  // +0x0C
+    float mUnk18;         // +0x18
 };
 
 // Vtable 0x80782080.
