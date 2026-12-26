@@ -28,6 +28,16 @@ public:
     atn::Vector3 fn_80548570(float rate) const;  // 0x80548570: place on the way
     void fn_80548760();                          // 0x80548760: makes the curve from the points
 
+    // Inlined at 0x80547EB8; the name is descriptive.
+    int GetPointIndex(const Point* point) const {
+        for (int i = 0; i < (int)mPoints.size(); i++) {
+            if (&mPoints[i] == point) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     void SetUnk1C(const char* text) { mUnk1C = text; }  // inlined at 0x8057B03C
 
     int mUnk18;                  // +0x18: starts as 1, then a number of the chunk PATH

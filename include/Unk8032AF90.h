@@ -39,8 +39,8 @@ public:
     }
 
     // Builds the curve. Inlined twice in 0x80552464.
-    void fn_8032AF90(const std::vector<atn::Vector3>& points) { fn_8032AF90(&points[0], points.size()); }
-    void fn_8032AF90(const atn::Vector3* point, int count) {
+    void fn_8032AF90(const std::vector<atn::Vector3>& points) { fn_8032AF90(points.size(), &points[0]); }
+    void fn_8032AF90(int count, const atn::Vector3* point) {
         mUnk00 = count;
         mUnk20.resize(count - 1);
         mUnk2C.resize(count - 1);

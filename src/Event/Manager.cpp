@@ -77,7 +77,6 @@ extern const atn::Vector2 lbl_807C7028;  // (0, 0)
 int fn_805A38F4(const char* name, int, int);
 void fn_8049D52C(char* name, int type, int id, int sub);  // name of a map
 void fn_803C3894(GameScene* scene, char* file, unsigned int size, int kind);
-void fn_805477CC(atn::Task* parent);  // creates NpcManager::instance_
 void fn_80334B38(atn::Task* parent);  // creates EnemyManager::instance_
 
 // Method of Event::Sequence.
@@ -1111,7 +1110,7 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
     }
     if (flags & 0x1000) {
         if (NpcManager::instance_ == 0) {
-            fn_805477CC(this);
+            NpcManager::SetTask(this);
         }
         if (EnemyManager::instance_ == 0) {
             fn_80334B38(this);

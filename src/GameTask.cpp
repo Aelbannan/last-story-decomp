@@ -120,8 +120,6 @@ extern const atn::Vector3 lbl_807C6B90;
 // Functions of other files that are not decompiled yet.
 extern "C" {
 int fn_80116E7C(Event::Camera* camera);
-void fn_80547A24(NpcManager* manager);
-void fn_80547A88(NpcManager* manager);
 void fn_800D8448(atn::CompositeIntensityTintMulti::Result* result);
 void fn_800D8458(atn::CompositeIntensityTintMulti::Result* result);
 void fn_800EBD00(PlayerTask* player, int mapType, int oldMapType);
@@ -137,9 +135,6 @@ unsigned int fn_803CE148();
 unsigned int fn_803CE154();
 int fn_803CE160(int mapType, int mapId, int mapSubId);
 GameUI* fn_803CE910(atn::Task* parent);
-NpcManager* fn_805477CC(atn::Task* parent);
-void fn_80547984(NpcManager* manager);
-int fn_80547B58(NpcManager* manager);
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
 void fn_80097E80(atn::Model* model, int a);
@@ -442,7 +437,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     MapManager::SetTask(this);
     PlayerManager::SetTask(this);
     fn_80334B38(this);
-    fn_805477CC(this);
+    NpcManager::SetTask(this);
     FriendManager::SetTask(this);
     BattleTask::SetTask(this);
     AIManager::SetTask(this);
@@ -683,7 +678,7 @@ bool GameTask::Query() {
             fn_80218268(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
             PlayerManager::instance_->fn_80549F18(mOption.mMapType);
             if (fn_8036562C(mOption.mMapType, mOption.mMapId, mOption.mMapSubId, mSceneNo)) {
-                fn_80547984(NpcManager::instance_);
+                NpcManager::instance_->fn_80547984();
             }
             atn::Font::instance_->fn_8006D0C8(mOption.mMapType == 1);
             if (EnvSeManager::instance_ != 0) {
@@ -696,7 +691,7 @@ bool GameTask::Query() {
             mUnk10DC++;
         }
     } else if (mUnk10DC == 2) {
-        if (PlayerManager::instance_->GetHead()->IsQueriedTask() && !fn_80547B58(NpcManager::instance_)) {
+        if (PlayerManager::instance_->GetHead()->IsQueriedTask() && !NpcManager::instance_->fn_80547B58()) {
             mUnk5690.fn_80470528();
             mUnk10DC++;
             mUnk10D8 = GameScene::SetTask(this, mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
@@ -1050,15 +1045,15 @@ void GameTask::LoopExecute() {
             LogMessageTask::instance_->mUnk48.clear();
             if (mNextSceneInfo.mSaveData != 0) {
                 PlayerManager::instance_->DeleteAll();
-                fn_80547A24(NpcManager::instance_);
+                NpcManager::instance_->fn_80547A24();
             } else {
                 PlayerManager::instance_->fn_8054A39C();
                 if (!fn_8036562C(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId, mSceneNo)) {
-                    fn_80547A24(NpcManager::instance_);
+                    NpcManager::instance_->fn_80547A24();
                 }
             }
             EnemyManager::instance_->DeleteAll();
-            fn_80547A88(NpcManager::instance_);
+            NpcManager::instance_->fn_80547A88();
             mUnk10D8->fn_803CCD98();
             if (Event::Manager::s_Instance != 0) {
                 Event::Manager::s_Instance->fn_8047E528();
@@ -1145,7 +1140,7 @@ void GameTask::LoopExecute() {
                 PlayerManager::instance_->fn_80549F18(mNextSceneInfo.mMapType);
             }
             if (fn_8036562C(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId, mSceneNo)) {
-                fn_80547984(NpcManager::instance_);
+                NpcManager::instance_->fn_80547984();
             }
             if (EnvSeManager::instance_ != 0) {
                 EnvSeManager::instance_->fn_8036097C(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId,
@@ -1158,7 +1153,7 @@ void GameTask::LoopExecute() {
             if (IsFadeEnd(mFadeCapture) || (mFadeState == 1 && IsFadeEnd(mFadeColor))) {
                 if ((EnvSeManager::instance_ == 0 || !EnvSeManager::instance_->fn_80360A2C()) &&
                     PlayerManager::instance_->GetHead()->IsQueriedTask() &&
-                    !fn_800EBE84(PlayerManager::instance_->GetHead()) && !fn_80547B58(NpcManager::instance_)) {
+                    !fn_800EBE84(PlayerManager::instance_->GetHead()) && !NpcManager::instance_->fn_80547B58()) {
                     if (IsFinishedDungeon(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId)) {
                         PlayerTask* player = PlayerManager::instance_->GetHead();
                         if (player != 0) {

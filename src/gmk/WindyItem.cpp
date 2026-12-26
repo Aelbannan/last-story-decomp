@@ -481,7 +481,7 @@ void WindyItem::fn_80439574(Unk288* unit) {
         offset.fn_80011410(matrix);
         points[i] += offset;
     }
-    unit->mPath.fn_8032AF90(points, count);
+    unit->mPath.fn_8032AF90(count, points);
     unit->mUnk04.SetIdentity();
     unit->mUnk04.SetTranslation(unit->mPath.GetPosition(0.0f));
     unit->mUnk88 = 1.0f / 390.0f;
