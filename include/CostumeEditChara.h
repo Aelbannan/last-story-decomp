@@ -20,7 +20,7 @@ class CharaTask;
 
 class CostumeEditChara : public atn::Task {
 public:
-    CostumeEditChara(atn::Task* parent, int arg1, int arg2);
+    CostumeEditChara(atn::Task* parent, CharaTask* chara, int playerType);
     virtual ~CostumeEditChara();  // slot 0, 0x801E81DC
     virtual bool Query();         // slot 1, 0x801E8244
     virtual void LoopExecute();   // slot 2, 0x801E8534
@@ -46,12 +46,8 @@ public:
     int mUnk4C;                                 // +0x4C, 0x801E8104, type of the player
     atn::Matrix3x4 mUnk50;                      // +0x50, copied at 0x801E82E0
     atn::Vector3 mUnk80;                        // +0x80, 0x801E86D8
-    float mUnk8C;                               // +0x8C, 0x801E80D0
-    float mUnk90;                               // +0x90, 0x801E80D4
-    float mUnk94;                               // +0x94, 0x801E80D8
-    float mUnk98;                               // +0x98, 0x801E80DC
-    float mUnk9C;                               // +0x9C, 0x801E80E0
-    float mUnkA0;                               // +0xA0, 0x801E80E4
+    atn::Vector3 mUnk8C;                        // +0x8C, 0x801E80D0
+    atn::Vector3 mUnk98;                        // +0x98, 0x801E80DC
     atn::Model mUnkA4;                          // +0xA4, constructed at 0x801E80E8
     atn::D2A_TaskInstanceBase<32, 8>* mUnk474;  // +0x474, data/d2anime/equip_face.d2a
     int mUnk478;                                // +0x478, 0x801E8C5C
