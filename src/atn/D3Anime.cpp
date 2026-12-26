@@ -1,30 +1,54 @@
 #include "atn/D3Anime.h"
 
+#include "MemoryTag.h"
+#include "atn/DrawHelper.h"
+#include "atn/GraphicsDevice.h"
+#include "atn/MatrixUtil.h"
+#include "atn/RenderManager.h"
+#include "atn/Sphere.h"
+
+#include <math.h>
 #include <string.h>
 
 namespace atn {
 
-extern int* gD3AnimeGlobal;
+D3Anime* D3Anime::SetTask(Task* parent, const char* name, int noWait) {
+    if (parent != 0) {
+        return new (MEMORY_TAG_8, "", "", 0) D3Anime(parent, name, noWait);
+    }
+    return 0;
+}
+
+D3Anime::D3Anime(Task* parent, const char* name, int flag)
+    : Task(parent), mModel(0), mTrans(0.0f, -10000.0f, 0.0f), mScale(1.0f, 1.0f, 1.0f) {
+    mWord104.bits.mState = 0;
+    mWord104.bits.mVisible = 1;
+    mWord104.bits.mFlag9 = 0;
+    mWord104.bits.mFlag10 = 1;
+    mWord104.bits.mFlag11 = 1;
+    memset(mName, 0, sizeof(mName));
+    mRotMtx.SetIdentity();
+    mMtx.SetIdentity();
+    strcpy(mName, name);
+    if (flag != 0) {
+        Start(0);
+    }
+}
 
 D3Anime::~D3Anime() {
 }
 
 int D3Anime::CheckState() {
-    int result;
-
     if (mWord104.bits.mState == 1 && mModel != 0) {
-        if ((mModel->mFlags & 2) == 2) {
+        if (mModel->IsQueriedTask()) {
             mModel->SetTaskPause(0);
-            mModel->mFlags |= 4;
+            mModel->FreezeTask();
             mWord104.bits.mState = 2;
-            result = 0;
-        } else {
-            result = 1;
+            return 0;
         }
-    } else {
-        result = 0;
+        return 1;
     }
-    return result;
+    return 0;
 }
 
 int D3Anime::Start(int arg) {
@@ -43,46 +67,23 @@ D2A_Task* D3Anime::GetModel() {
 }
 
 bool D3Anime::Query() {
-    bool paused;
-    if (mWord104.bits.mState == 1 && mModel != 0) {
-        if ((mModel->mFlags & 2) == 2) {
-            mModel->SetTaskPause(0);
-            mModel->mFlags |= 4;
-            mWord104.bits.mState = 2;
-            paused = false;
-        } else {
-            paused = true;
-        }
-    } else {
-        paused = false;
-    }
-    return !paused;
+    return !CheckState();
 }
 
 void D3Anime::LoopExecute() {
-    bool paused;
-    if (mWord104.bits.mState == 1 && mModel != 0) {
-        if ((mModel->mFlags & 2) == 2) {
-            mModel->SetTaskPause(0);
-            mModel->mFlags |= 4;
-            mWord104.bits.mState = 2;
-            paused = false;
-        } else {
-            paused = true;
-        }
-    } else {
-        paused = false;
+    if (CheckState()) {
+        return;
     }
-    if (paused) return;
+}
+
+// Inlined in Draw (0x80202260); same body as D3AnimeInstance::fn_80203260.
+inline void D3Anime::UpdateMatrix() {
+    mMtx = mRotMtx;
+    mMtx.SetTranslation(mTrans);
+    mMtx.fn_80372754(mScale);
 }
 
 void D3Anime::Draw() {
-    D3Mtx scaleMtx;
-    D3Mtx concatMtx;
-    float vec[4];
-    float vec4[4];
-    double angle;
-
     if (mWord104.bits.mFlag11 == 0) {
         return;
     }
@@ -90,33 +91,70 @@ void D3Anime::Draw() {
         return;
     }
 
-    memcpy(&mMtx.m[0][0], &mRotMtx.m[0][0], sizeof(mMtx.m));
-    mMtx.m[0][3] = mTrans.x;
-    mMtx.m[1][3] = mTrans.y;
-    mMtx.m[2][3] = mTrans.z;
-
-    PSMTXScale(scaleMtx.m, mScale.x, mScale.y, mScale.z);
-    PSMTXConcat(mMtx.m, scaleMtx.m, concatMtx.m);
-    memcpy(&mMtx.m[0][0], &concatMtx.m[0][0], sizeof(mMtx.m));
+    UpdateMatrix();
 
     if (mModel != 0) {
-        D3AnimeApplyMatrix(mModel, &concatMtx.m[0][0]);
+        mModel->AdvanceTimer();
     }
 
     if (mWord104.bits.mVisible == 0) {
         return;
     }
-    vec[0] = mTrans.x + 300.0f;
-    vec[1] = mTrans.y + 300.0f;
-    vec[2] = mTrans.z + 0.0f;
-    vec4[0] = vec[0];
-    vec4[1] = vec[1];
-    vec4[2] = vec[2];
-    angle = D3CalcAngle(180000.0, gD3AnimeGlobal, vec);
-    vec4[3] = (float)angle;
-    if (!D3CheckVisible(gD3AnimeGlobal + 0x81, vec4)) {
-        DrawSub();
+
+    const Frustum& frustum = RenderManager::instance_->GetCamera().GetFrustum();
+    Sphere sphere;
+    sphere.mCenter = mTrans + Vector3(300.0f, 300.0f, 0.0f);
+    sphere.mRadius = (float)sqrt(180000.0);
+    bool outside = frustum.fn_8004FF58(sphere) == 0;
+    if (!outside) {
+        fn_80202460();
     }
+}
+
+void D3Anime::fn_80202460() {
+    float width = (float)GraphicsDevice::GetInstance()->GetWidth();
+    float height = (float)GraphicsDevice::GetInstance()->GetHeight();
+
+    Matrix3x4 savedView = DrawHelper::GetInstance()->mUnkD4;
+    Matrix3x4 viewMtx = RenderManager::GetInstance()->GetCamera().mViewMtx;
+    DrawHelper::GetInstance()->mUnkD4 = viewMtx;
+
+    int savedLayer = DrawHelper::GetInstance()->mUnkA0;
+    Matrix3x4 savedMatrix = DrawHelper::GetInstance()->mMatrix;
+
+    Matrix3x4 mat;
+    if (mWord104.bits.mFlag9 != 0) {
+        mat = ScaleMatrix(1.0f, -1.0f, 1.0f);
+        mat.Translate(0.5f * -width, 0.5f * -height, -0.001f);
+    } else {
+        mat = ScaleMatrix(1.0f, -1.0f, 1.0f);
+    }
+    mat.fn_801495E8(mMtx);
+
+    if (mWord104.bits.mFlag9 != 0) {
+        mat = ScaleMatrix(1.0f, -1.0f, 1.0f);
+        mat.Translate(0.5f * -width, 0.5f * -height, 0.0f);
+    } else {
+        mat = ScaleMatrix(1.0f, -1.0f, 1.0f);
+    }
+    mat.fn_801495E8(mMtx);
+
+    Vector3 verts[4];
+    verts[0] = Vector3(0.0f, 0.0f, 0.0f) * mat;
+    verts[1] = Vector3(1.0f, 0.0f, 0.0f) * mat;
+    verts[2] = Vector3(0.0f, 1.0f, 0.0f) * mat;
+    verts[3] = Vector3(1.0f, 1.0f, 0.0f) * mat;
+
+    DrawHelper::GetInstance()->mUnkA0 = 13;
+    DrawHelper::GetInstance()->mMatrix = mat;
+
+    if (mModel != 0) {
+        mModel->fn_801F465C(1);
+    }
+
+    DrawHelper::GetInstance()->mUnkA0 = savedLayer;
+    DrawHelper::GetInstance()->mMatrix = savedMatrix;
+    DrawHelper::GetInstance()->mUnkD4 = savedView;
 }
 
 } // namespace atn

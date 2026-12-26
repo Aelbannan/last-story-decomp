@@ -8,13 +8,9 @@
 
 namespace atn {
 
-struct __declspec(align(8)) D3Mtx {
-    float m[3][4];
-};
-
 struct D3AnimeFlags {
     int mState : 8;
-    int mVisible : 1;  // tested in Draw before DrawSub, set by the camp menu (0x8051D868)
+    int mVisible : 1;  // tested in Draw before fn_80202460, set by the camp menu (0x8051D868)
     int mFlag9 : 1;
     int mFlag10 : 1;
     int mFlag11 : 1;
@@ -29,7 +25,7 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    void DrawSub();
+    void fn_80202460();
     int Start(int arg);
     D2A_Task* GetModel();
     // Inlined in 0x8051D868; the names are descriptive.
@@ -43,6 +39,7 @@ public:
 
 private:
     int CheckState();
+    void UpdateMatrix();
 
     D2A_Task* mModel;    // +0x48
     char mName[0x40];       // +0x4C
@@ -55,10 +52,6 @@ private:
         D3AnimeFlags bits;
     } mWord104;             // +0x104
 };
-
-void D3AnimeApplyMatrix(D2A_Task* task, float* mtx);
-double D3CalcAngle(double value, int* global, float* vec);
-int D3CheckVisible(int* global, float* vec);
 
 } // namespace atn
 
