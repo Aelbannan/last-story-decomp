@@ -16,7 +16,7 @@ public:
     }
     virtual ~Crypt();
     virtual const char* processData() = 0;  // the key
-    virtual int getBlockSize() = 0;
+    virtual unsigned int getBlockSize() = 0;
     virtual int addChecksum(char* dest, unsigned int size, const char* data, unsigned int offset) = 0;
     virtual int verifyChecksum(char* buffer, int size) = 0;
     virtual char* generateData(unsigned int mode, char* buffer, int size) = 0;

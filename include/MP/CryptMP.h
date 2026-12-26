@@ -14,7 +14,7 @@ public:
     }
     virtual ~CryptMP();
     virtual const char* processData();
-    virtual int getBlockSize();
+    virtual unsigned int getBlockSize();
     virtual int addChecksum(char* dest, unsigned int size, const char* data, unsigned int offset);
     virtual int verifyChecksum(char* buffer, int size);
     virtual char* generateData(unsigned int mode, char* buffer, int size);
