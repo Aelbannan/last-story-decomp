@@ -751,6 +751,7 @@ config.libs.append({
         Object(NonMatching, "atn/TextureComposite.cpp"),
         Object(NonMatching, "atn/SequenceControl.cpp"),
         Object(NonMatching, "atn/SequenceHolder.cpp"),
+        Object(Matching, "SelectMember.cpp"),
         Object(NonMatching, "SequenceRegister.cpp"),
         Object(NonMatching, "unk/unk_805763FC.cpp"),
         Object(NonMatching, "atn/SoftKeyboardBase.cpp"),

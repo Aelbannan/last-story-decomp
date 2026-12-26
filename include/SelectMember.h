@@ -17,6 +17,9 @@ class SelectMember : public atn::Task {
 public:
     // sizeof 0x8.
     struct Unk70 {
+        Unk70() : mUnk00(0), mUnk04(0), mUnk05(0) {}
+        Unk70(int a, unsigned char b, unsigned char c) : mUnk00(a), mUnk04(b), mUnk05(c) {}
+
         int mUnk00;            // +0x00, 0x80571724
         unsigned char mUnk04;  // +0x04, 0x80571704
         unsigned char mUnk05;  // +0x05, 0x80571708
@@ -29,14 +32,21 @@ public:
     virtual void LoopExecute();  // slot 2, 0x80571980
     virtual void Draw();         // slot 3, 0x80571A2C
 
+    void fn_80571C68(int state);  // 0x80571C68
+    void fn_80571DBC();           // 0x80571DBC
+    void fn_80571FDC();           // 0x80571FDC
+    void fn_80572198();           // 0x80572198
+    void fn_80572294();           // 0x80572294
+    void fn_80572454();           // 0x80572454
+
     atn::D2A_Task* mUnk48;                        // +0x48, /data/d2anime/member_select_base.d2a
     atn::D2A_TaskInstanceBase<32, 8>* mUnk4C[7];  // +0x4C, loop to 7 at 0x80571798
     atn::D2A_Task* mUnk68;                        // +0x68, /data/d2anime/member_select_info.d2a
     atn::static_vector<Unk70, 7> mUnk6C;          // +0x6C, count and elements of 0x8 bytes
-    atn::D2A_Task* mUnkA8;                        // +0xA8, 0x805717D8
+    int mUnkA8;                                   // +0xA8, 0x805717D8
     int mUnkAC;                                   // +0xAC, 0x80571744
     int mUnkB0;                                   // +0xB0, 0x80571750
-    unsigned char mUnkB4;                         // +0xB4, 0x80571758
+    bool mUnkB4;                                  // +0xB4, 0x80571758
     int mUnkB8;                                   // +0xB8, 0x8057175C
     int mUnkBC;                                   // +0xBC, 0x805717E0
     int mUnkC0;                                   // +0xC0, 0x80571C88
