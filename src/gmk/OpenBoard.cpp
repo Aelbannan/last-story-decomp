@@ -1,6 +1,16 @@
 #include "gmk/OpenBoard.h"
 #include "Config.h"
 #include "MemoryTag.h"
+#include "PlayerManager.h"
+#include "PlayerTask.h"
+#include "atn/Csv.h"
+#include "atn/EffectManager.h"
+#include "atn/MatrixUtil.h"
+#include "atn/RenderManager.h"
+#include "atn/StringUtil.h"
+#include "db/MapTable.h"
+#include <math.h>
+#include <string.h>
 
 namespace gmk {
 
@@ -22,6 +32,92 @@ bool OpenBoard::Query() {
     return false;
 }
 
+void OpenBoard::Slot8() {
+    Slot9();
+    if (GetCurrentModel() != 0) {
+        Update(*GetCurrentModel(), 1);
+    }
+    atn::Matrix3x4 mtx = atn::RotMatrixY(mRotation.y);
+    mtx.SetTranslation(mPosition);
+    mColli.SetMatrix(mtx);
+    mColli.SetFlags(1);
+
+    mModel.SetMotion(0, 0, 0.0f, 0, 1, 0.1f, 1);
+    mModel.SetMotionSpeed(0, 0.0f);
+    mModel.SetMotionFrame(0, 0.0f);
+    mUnk55C.Reset(0.0f);
+
+    ScriptParam param(mUnk58 + 1);
+    ScriptTrigger(&param);
+}
+
+void OpenBoard::LoopExecute() {
+    if (mState == 0) {
+        Slot8();
+    }
+    if (mState == 2) {
+        return;
+    }
+
+    atn::Vector3 max;
+    atn::Vector3 min;
+    min = mModel.fn_8000DD04()->GetMin();
+    max = mModel.fn_8000DD04()->GetMax();
+    float dx = max.x - min.x;
+    if (dx < 0.0f) {
+        dx = -dx;
+    }
+    float halfWidth = dx / 2.0f;
+
+    atn::Matrix3x4 invMtx = atn::GetInverse(mModel.fn_80266154());
+    float minDist = mUnk558;
+    if (PlayerManager::instance_ != 0) {
+        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
+            atn::Vector3 localPos = invMtx * player->mPosition;
+            if (localPos.x < 1.5f * halfWidth) {
+                float dist = localPos.z;
+                if (dist < 0.0f) {
+                    dist = -dist;
+                }
+                if (dist < minDist) {
+                    minDist = dist;
+                }
+            }
+        }
+    } else {
+        atn::Vector3 localPos = invMtx * atn::RenderManager::instance_->GetCamera().GetPosition();
+        float dist = fabsf(localPos.z);
+        if (dist < minDist) {
+            minDist = dist;
+        }
+    }
+
+    float targetFrame = (1.0f - minDist / mUnk558) * mModel.GetMotionEndFrame(0);
+    if (fabsf(targetFrame - mModel.GetMotionFrame(0)) > 0.01f) {
+        if (atn::EffectManager::instance_ != 0 &&
+            !atn::EffectManager::instance_->GroupCheck(this, 0) &&
+            mUnk54C.mField00 != 0) {
+            atn::eff::nbEffGroup(this, 0);
+            atn::EffectManager::instance_->PlayEfp(mUnk54C, &mModel, 1.0f);
+        }
+    }
+
+    mUnk55C.Start(targetFrame, 45.0f, 2.0f);
+    mUnk55C.Update();
+    mModel.SetMotionFrame(0, mUnk55C.mValue);
+
+    if (GetCurrentModel() != 0) {
+        fn_803ED5D0(GetCurrentModel());
+    }
+    if (GetCurrentModel() != 0) {
+        Update(*GetCurrentModel(), 1);
+    }
+
+    atn::Matrix3x4 mtx = atn::RotMatrixY(mRotation.y);
+    mtx.SetTranslation(mPosition);
+    mColli.SetMatrix(mtx);
+}
+
 void OpenBoard::Draw() {
     if (Config::instance_->mUnk018 != 0) {
         if (GetCurrentModel() != 0) {
@@ -38,6 +134,33 @@ bool OpenBoard::Slot5() {
         return true;
     }
     return mUnk54C.IsLoading() != 0;
+}
+
+void OpenBoard::Slot6() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    char* token;
+    char name[256];
+    do {
+        token = csv.GetNextCell();
+        if (token[0] != ';') {
+            if (strcmp(token, "MODEL") == 0) {
+                mModel.LoadRequest(csv.GetNextCell(), 0);
+                fn_803EC7A0(&mModel, &csv);
+            } else if (strcmp(token, "MODEL_LOD") == 0) {
+                strcpy(name, csv.GetNextCell());
+                mModel.fn_80092F1C(name, 0, atn::atof(csv.GetNextCell()));
+            } else if (strcmp(token, "MOTION") == 0) {
+                strcpy(name, csv.GetNextCell());
+                mModel.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
+            } else if (strcmp(token, "COLLI_OBJECT") == 0) {
+                mColli.LoadRequest(csv.GetNextCell());
+            } else if (strcmp(token, "EFP") == 0) {
+                mUnk54C.LoadRequest(csv.GetNextCell());
+            } else if (strcmp(token, "OPEN_DISTANCE") == 0) {
+                mUnk558 = atn::atof(csv.GetNextCell());
+            }
+        }
+    } while (csv.NextLine());
 }
 
 int OpenBoard::ScriptTrigger(ScriptParam* param) {

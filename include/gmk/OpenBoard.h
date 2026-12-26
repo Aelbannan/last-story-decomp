@@ -11,17 +11,98 @@ namespace gmk {
 // sizeof 0x580 (allocation in 0x8042B56C). Vtable 0x8078E770.
 class OpenBoard : public GimmickCommon {
 public:
+    // Linear interpolator (0x8042B60C, 0x8042B898, 0x8042BBA4), same layout as SongManager::Interpolator.
+    // The name is descriptive.
+    template <typename T>
+    struct Interpolator {
+        explicit Interpolator(const T& value, float speed = 1.0f)
+            : mTime(0.0f), mDuration(0.0f), mSpeed(speed), mActive(false), mStart(value), mEnd(value), mValue(value),
+              mMove(mEnd - mStart) {}
+
+        void Reset(const T& value, float speed = 1.0f) {
+            mTime = 0.0f;
+            mDuration = 0.0f;
+            mSpeed = speed;
+            mActive = false;
+            mStart = value;
+            mEnd = value;
+            mValue = value;
+            mMove = mEnd - mStart;
+        }
+
+        void Start(const T& end, float duration, float speed = 1.0f) {
+            mTime = 0.0f;
+            mDuration = duration;
+            mSpeed = speed;
+            mActive = true;
+            mStart = mValue;
+            mEnd = end;
+            mMove = mValue - mStart;
+            if (mDuration <= 0.0f) {
+                Finish();
+            }
+        }
+
+        void Finish() {
+            if (mSpeed >= 0.0f) {
+                mValue = mEnd;
+                mTime = mDuration;
+            } else {
+                mValue = mStart;
+                mTime = 0.0f;
+            }
+            mActive = false;
+        }
+
+        void Update() {
+            if (!mActive) {
+                return;
+            }
+            mTime += mSpeed;
+            if (mSpeed >= 0.0f) {
+                if (mTime < 0.0f) {
+                    mValue = mStart;
+                    mTime = 0.0f;
+                } else if (mTime < mDuration) {
+                    Interpolate();
+                } else {
+                    Finish();
+                }
+            } else {
+                if (mTime < 0.0f) {
+                    Finish();
+                } else if (mTime < mDuration) {
+                    Interpolate();
+                } else {
+                    mValue = mEnd;
+                    mTime = mDuration;
+                }
+            }
+        }
+
+        void Interpolate() {
+            T offset;
+            offset = (mTime / mDuration) * (mEnd - mStart);
+            T value = mStart + offset;
+            mMove = value - mValue;
+            mValue = value;
+        }
+
+        float mTime;      // +0x00
+        float mDuration;  // +0x04
+        float mSpeed;     // +0x08
+        bool mActive;     // +0x0C
+        T mStart;         // +0x10
+        T mEnd;           // +0x14
+        T mValue;         // +0x18
+        T mMove;          // +0x1C
+    };
+
     OpenBoard(atn::Task* parent, int id, int no)
         : GimmickCommon(parent, id, no),
           mModel(8, 0x20),
           mUnk558(50.0f),
           mUnk55C(0.0f),
-          mUnk560(0.0f),
-          mUnk564(1.0f),
-          mUnk568(0),
-          mUnk56C(0.0f),
-          mUnk570(0.0f),
-          mUnk574(0.0f),
           mUnk57C(0.0f) {
         mState = 0;
     }
@@ -41,19 +122,12 @@ public:
     static OpenBoard* SetTask(atn::Task* parent, int id, int no);  // 0x8042B56C
 
 private:
-    atn::Model mModel;        // +0xF4
-    atn::ColliObject mColli;  // +0x4C4
-    atn::EfpFile mUnk54C;     // +0x54C
-    float mUnk558;            // +0x558
-    float mUnk55C;            // +0x55C
-    float mUnk560;            // +0x560
-    float mUnk564;            // +0x564
-    unsigned char mUnk568;    // +0x568
-    float mUnk56C;            // +0x56C
-    float mUnk570;            // +0x570
-    float mUnk574;            // +0x574
-    float mUnk578;            // +0x578
-    float mUnk57C;            // +0x57C
+    atn::Model mModel;            // +0xF4
+    atn::ColliObject mColli;      // +0x4C4
+    atn::EfpFile mUnk54C;         // +0x54C
+    float mUnk558;                // +0x558
+    Interpolator<float> mUnk55C;  // +0x55C
+    float mUnk57C;                // +0x57C
 };
 
 }  // namespace gmk

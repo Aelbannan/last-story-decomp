@@ -2241,6 +2241,7 @@ gmk/OpenBoard.cpp:
 	.text       start:0x8042B56C end:0x8042C21C
 	.rodata     start:0x80753820 end:0x80753868
 	.data       start:0x8078E770 end:0x8078E808
+	.sdata      start:0x8087DFB8 end:0x8087DFC0
 	.sdata2     start:0x80886730 end:0x80886758
 
 gmk/FloatingBox.cpp:
