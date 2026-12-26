@@ -108,7 +108,7 @@ public:
 
     // Weak functions in the game, the names are descriptive.
     atn::ModelInstance* GetInstance() { return &mInstance; }                       // 0x80498F08
-    void SetLightMap(const atn::Texture* texture) { mInstance.mLightMap = texture; }  // 0x80498F0C
+    void SetLightMap(atn::Texture* texture) { mInstance.mLightMap = texture; }  // 0x80498F0C
 
     void SetScene(atn::Scene* scene) { mInstance.mScene = scene; }  // inlined in 0x80499D60, name descriptive
 
