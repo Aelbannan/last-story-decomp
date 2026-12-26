@@ -77,10 +77,10 @@ extern void L2CA_DisconnectReq(UINT16 cid);
 extern UINT8 L2CA_DisconnectRsp(UINT16 cid);
 extern UINT8 L2CA_DataWrite(UINT16 cid, void *p_data);
 
-extern int btm_sec_mx_access_request(BD_ADDR bd_addr, UINT16 psm,
-                                     UINT8 is_originator, UINT32 mx_proto_id,
-                                     UINT32 mx_chan_id, void *p_callback,
-                                     void *p_ref_data);
+extern void btm_sec_mx_access_request(BD_ADDR bd_addr, UINT16 psm,
+                                      UINT8 is_originator, UINT32 mx_proto_id,
+                                      UINT32 mx_chan_id, void *p_callback,
+                                      void *p_ref_data);
 extern UINT16 btm_get_acl_disc_reason_code(void);
 
 extern void *GKI_getpoolbuf(UINT8 pool_id);

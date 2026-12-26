@@ -229,6 +229,19 @@ extern tBTU_CB_LOCAL btu_cb;
 /* Locate the ACL connection entry for a BD address (retail-inlined helper). */
 static __inline tACL_CONN *btm_bda_to_acl_local(BD_ADDR bda);
 
+/* Record the link supervision timeout, and program it if we are the master */
+static __inline void btm_set_link_super_tout(BD_ADDR remote_bda, UINT16 timeout)
+{
+    tACL_CONN *p = btm_bda_to_acl_local(remote_bda);
+
+    if (p != NULL) {
+        p->link_super_tout = timeout;
+        if (p->link_role == HCI_ROLE_MASTER) {
+            btsnd_hcic_write_link_super_tout(p->hci_handle, timeout);
+        }
+    }
+}
+
 void btm_acl_init() {
     btm_cb.btm_def_link_super_tout = 0x7d00;
     btm_cb.acl_disc_reason = 0xff;
@@ -787,19 +800,10 @@ void btm_process_clk_off_comp_evt(UINT16 hci_handle, UINT16 clock_offset)
 
 void btm_acl_role_changed(UINT8 hci_status, BD_ADDR bd_addr, UINT8 new_role)
 {
-    UINT8 *p_bda;
-    tACL_CONN *p_acl;
-    tBTM_ROLE_SWITCH_CMPL *p_ref;
+    UINT8 *p_bda = (bd_addr != NULL) ? bd_addr : btm_cb.connecting_bda;
+    tACL_CONN *p_acl = btm_bda_to_acl_local(p_bda);
+    tBTM_ROLE_SWITCH_CMPL *p_ref = &btm_cb.switch_role_ref_data;
 
-    /* If the BD address was not passed, use the pending connection. */
-    if (bd_addr != NULL)
-        p_bda = bd_addr;
-    else
-        p_bda = btm_cb.connecting_bda;
-
-    /* Find the ACL entry for this device. */
-    p_acl = btm_bda_to_acl_local(p_bda);
-    p_ref = &btm_cb.switch_role_ref_data;
     if (p_acl != NULL) {
         p_ref->hci_status = hci_status;
 
@@ -810,16 +814,8 @@ void btm_acl_role_changed(UINT8 hci_status, BD_ADDR bd_addr, UINT8 new_role)
         }
 
         if (bd_addr != NULL) {
-            /* Update the link supervision timeout of the matching ACL entry. */
-            UINT16 tout = p_acl->link_super_tout;
-            tACL_CONN *p = btm_bda_to_acl_local(p_acl->remote_addr);
-
-            if (p != NULL) {
-                p->link_super_tout = tout;
-                if (p->link_role == HCI_ROLE_MASTER) {
-                    btsnd_hcic_write_link_super_tout(p->hci_handle, tout);
-                }
-            }
+            /* Reload LSTO: the link supervision timeout is reset after a role switch */
+            btm_set_link_super_tout(p_acl->remote_addr, p_acl->link_super_tout);
         }
 
         /* If the encryption was turned off for the switch, re-enable it. */
