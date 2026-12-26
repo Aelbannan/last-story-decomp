@@ -10,6 +10,8 @@
 
 namespace atn {
 
+class MindowsFolder;
+
 // Constructor 0x800B1B28.
 class Rain : public IRender {
 public:
@@ -17,7 +19,10 @@ public:
     struct Unk08 {
         Unk08() {}
 
-        float mUnk00[6];  // +0x00
+        Vector3 mPosition;  // +0x00
+        float mSpeed;       // +0x0C
+        float mUnk10;       // +0x10
+        float mLength;      // +0x14
     };
 
     Rain();                                      // 0x800B1B28
@@ -28,7 +33,12 @@ public:
                         AABB* box);               // slot 3, 0x800B2E18
     virtual void VFunc04(RenderManager* render);  // slot 4, 0x800B2E28
     void DebugDraw();                             // 0x800B1C1C
+    void fn_800B1C44(RenderManager* render);      // 0x800B1C44
     void fn_800B2180();                           // 0x800B2180: creates the drops
+    void fn_800B23C8(MindowsFolder* folder);      // 0x800B23C8
+    void fn_800B257C(Unk08* drop, bool init);     // 0x800B257C
+    void fn_800B28F8(const Rain* from, const Rain* to, float rate);  // 0x800B28F8
+    void fn_800B2D2C();                           // 0x800B2D2C
     // Inlined in 0x8049CDBC and 0x8049DEE4; the name is descriptive.
     void SetCount(int count) { mCount = Clamp(count, 0, 0x1000); }
 
