@@ -830,6 +830,7 @@ config.libs.append({
         Object(NonMatching, "chr/ControlLookAround.cpp"),
         Object(NonMatching, "chr/ControlMagic.cpp"),
         Object(NonMatching, "chr/ControlMountle.cpp"),
+        Object(Matching, "chr/ControlOneMotion.cpp"),
         Object(NonMatching, "chr/ControlRide.cpp"),
         Object(NonMatching, "chr/ControlShoot.cpp"),
         Object(NonMatching, "chr/ControlStagger.cpp"),
