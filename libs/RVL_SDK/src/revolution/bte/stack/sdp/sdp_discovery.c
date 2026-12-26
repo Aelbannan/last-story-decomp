@@ -137,6 +137,11 @@ extern void *GKI_getpoolbuf(UINT8 pool_id);
 extern BOOLEAN L2CA_DataWrite(UINT16 cid, BT_HDR *p_data);
 extern void btu_start_timer(TIMER_LIST_ENT *p_tle, UINT16 type, UINT32 timeout);
 
+/* Attribute nesting (sdpint.h / sdp_discovery.c). The top bit of the nest level
+   marks attributes that belong to an additional protocol descriptor list. */
+#define MAX_NEST_LEVELS             5
+#define SDP_ADDITIONAL_LIST_MASK    0x80
+
 /* ------------------------------------------------------------------------- */
 /* Public SDP discovery entry points.                                        */
 /* ------------------------------------------------------------------------- */
@@ -665,220 +670,200 @@ UINT8 *add_attr(UINT8 *p, tSDP_DISC_DB *p_db, tSDP_DISC_REC *p_rec,
                 UINT16 attr_id, tSDP_DISC_ATTR *p_parent_attr, UINT8 nest_level)
 {
     tSDP_DISC_ATTR *p_attr;
-    tSDP_DISC_ATTR *p_tail;
-    UINT8 *p_val;
+    UINT32 attr_len;
+    UINT32 total_len;
+    UINT16 attr_type;
+    UINT16 id;
+    UINT8 type;
     UINT8 *p_end;
-    UINT32 len;
-    UINT16 type;
-    UINT8 type_byte;
-    UINT8 nest;
-    UINT8 flag;
-    UINT32 size;
-    UINT32 value;
+    UINT8 is_additional_list = nest_level & SDP_ADDITIONAL_LIST_MASK;
 
-    type_byte = *p;
-    flag = nest_level & 0x80;
-    nest = nest_level & 0x7F;
-    p_val = sdpu_get_len_from_type(p + 1, type_byte, &len);
-    len &= 0xFFF;
-    type = (UINT8)((type_byte >> 3) & 0xF);
+    nest_level &= ~(SDP_ADDITIONAL_LIST_MASK);
 
-    size = (len > 4) ? len + 8 : 12;
-    size = (size + 3) & ~3;
-    if (p_db->mem_free < size) {
+    type = *p++;
+    p = sdpu_get_len_from_type(p, type, &attr_len);
+
+    attr_len &= SDP_DISC_ATTR_LEN_MASK;
+    attr_type = (type >> 3) & 0x0F;
+
+    /* See if there is enough space in the database */
+    if (attr_len > 4)
+        total_len = attr_len - 4 + (UINT16)sizeof(tSDP_DISC_ATTR);
+    else
+        total_len = sizeof(tSDP_DISC_ATTR);
+
+    /* Ensure it is a multiple of 4 */
+    total_len = (total_len + 3) & ~3;
+
+    if (p_db->mem_free < total_len)
         return NULL;
-    }
 
     p_attr = (tSDP_DISC_ATTR *)p_db->p_free_mem;
     p_attr->attr_id = attr_id;
-    p_attr->attr_len_type = (UINT16)((UINT16)len | (type << 12));
+    p_attr->attr_len_type = (UINT16)attr_len | (attr_type << 12);
     p_attr->p_next_attr = NULL;
 
-    switch (type) {
-    case 0:
-        break;
+    /* Store the attribute value */
+    switch (attr_type) {
+    case UINT_DESC_TYPE:
+        if ((is_additional_list != 0) && (attr_len == 2)) {
+            BE_STREAM_TO_UINT16(id, p);
+            if (id != ATTR_ID_PROTOCOL_DESC_LIST) {
+                p -= 2;
+            } else {
+                /* Reserve the memory for the attribute now, as we need to add
+                   sub-attributes */
+                p_db->p_free_mem += sizeof(tSDP_DISC_ATTR);
+                p_db->mem_free -= sizeof(tSDP_DISC_ATTR);
+                p_end = p + attr_len;
+                total_len = 0;
 
-    case 1:
-        /* Embedded descriptor list: a 2-byte 0x0004 element announces a
-           nested sequence; allocate the header here and recurse once. */
-        if (flag != 0 && len == 2 &&
-            (UINT16)((p_val[0] << 8) + p_val[1]) == 4) {
-            p_db->p_free_mem += 12;
-            p_db->mem_free -= 12;
-            size = 0;
-            p_end = p_val + len + 2;
-            if (nest >= 5) {
-                if (sdp_cb[0x4630] >= 1) {
-                    LogMsg_0(0xA0000, "SDP - attr nesting too deep");
+                if (nest_level >= MAX_NEST_LEVELS) {
+                    if (sdp_cb[0x4630] >= 1)
+                        LogMsg_0(0xA0000, "SDP - attr nesting too deep");
+                    return p_end;
                 }
-                return p_end;
+
+                /* Now, add the list entry */
+                p = add_attr(p, p_db, p_rec, ATTR_ID_PROTOCOL_DESC_LIST, p_attr,
+                             (UINT8)(nest_level + 1));
+                break;
             }
-            p_val = add_attr(p_val + 2, p_db, p_rec, 4, p_attr,
-                             (UINT8)(nest + 1));
-            break;
         }
-        /* fall through to the UINT/2's-complement length switch */
-    case 2:
-        switch (len) {
+        /* Case falls through */
+
+    case TWO_COMP_INT_DESC_TYPE:
+        switch (attr_len) {
         case 1:
-            p_attr->attr_value.v.u8 = p_val[0];
-            p_val += 1;
+            p_attr->attr_value.v.u8 = *p++;
             break;
         case 2:
-            p_attr->attr_value.v.u16 =
-                (UINT16)((p_val[0] << 8) + p_val[1]);
-            p_val += 2;
+            BE_STREAM_TO_UINT16(p_attr->attr_value.v.u16, p);
             break;
         case 4:
-            p_attr->attr_value.v.u32 =
-                (UINT32)(((UINT32)p_val[0] << 24) + ((UINT32)p_val[1] << 16)) +
-                (p_val[3] + (UINT32)((UINT32)p_val[2] << 8));
-            p_val += 4;
+            BE_STREAM_TO_UINT32(p_attr->attr_value.v.u32, p);
             break;
         default:
-            {
-                UINT8 *p_dst = p_attr->attr_value.v.array;
-                INT32 j;
-                for (j = 0; j < (INT32)len; j++) {
-                    *p_dst++ = *p_val++;
-                }
-            }
+            BE_STREAM_TO_ARRAY(p, p_attr->attr_value.v.array, (INT32)attr_len);
             break;
         }
         break;
 
-    case 3:
-        switch (len) {
+    case UUID_DESC_TYPE:
+        switch (attr_len) {
         case 2:
-            p_attr->attr_value.v.u16 =
-                (UINT16)((p_val[0] << 8) + p_val[1]);
-            p_val += 2;
+            BE_STREAM_TO_UINT16(p_attr->attr_value.v.u16, p);
             break;
         case 4:
-            value = (UINT32)(((UINT32)p_val[0] << 24) +
-                             ((UINT32)p_val[1] << 16)) +
-                    (p_val[3] + (UINT32)((UINT32)p_val[2] << 8));
-            p_attr->attr_value.v.u32 = value;
-            p_val += 4;
-            if (value < 0x10000) {
-                len = 2;
-                p_attr->attr_len_type = (UINT16)((type << 12) | len);
-                p_attr->attr_value.v.u16 =
-                    (UINT16)p_attr->attr_value.v.u32;
+            BE_STREAM_TO_UINT32(p_attr->attr_value.v.u32, p);
+            if (p_attr->attr_value.v.u32 < 0x10000) {
+                attr_len = 2;
+                p_attr->attr_len_type = (UINT16)attr_len | (attr_type << 12);
+                p_attr->attr_value.v.u16 = (UINT16)p_attr->attr_value.v.u32;
             }
             break;
         case 16:
-            if (sdpu_is_base_uuid(p_val)) {
-                if (p_val[0] == 0 && p_val[1] == 0) {
+            /* See if we can compress the UUID down to 16 or 32bit UUIDs */
+            if (sdpu_is_base_uuid(p)) {
+                if ((p[0] == 0) && (p[1] == 0)) {
                     p_attr->attr_len_type =
-                        (UINT16)((p_attr->attr_len_type & ~0x0FFF) | 2);
-                    p_attr->attr_value.v.u16 =
-                        (UINT16)((p_val[2] << 8) + p_val[3]);
-                    p_val += 16;
+                        (p_attr->attr_len_type & ~SDP_DISC_ATTR_LEN_MASK) | 2;
+                    p += 2;
+                    BE_STREAM_TO_UINT16(p_attr->attr_value.v.u16, p);
+                    p += MAX_UUID_SIZE - 4;
                 } else {
                     p_attr->attr_len_type =
-                        (UINT16)((p_attr->attr_len_type & ~0x0FFF) | 4);
-                    p_attr->attr_value.v.u32 =
-                        (UINT32)(((UINT32)p_val[0] << 24) +
-                                 ((UINT32)p_val[1] << 16)) +
-                        (p_val[3] + (UINT32)((UINT32)p_val[2] << 8));
-                    p_val += 16;
+                        (p_attr->attr_len_type & ~SDP_DISC_ATTR_LEN_MASK) | 4;
+                    BE_STREAM_TO_UINT32(p_attr->attr_value.v.u32, p);
+                    p += MAX_UUID_SIZE - 4;
                 }
             } else {
-                UINT8 *p_dst = p_attr->attr_value.v.array;
-                INT32 j;
-                for (j = 0; j < (INT32)len; j++) {
-                    *p_dst++ = *p_val++;
-                }
+                BE_STREAM_TO_ARRAY(p, p_attr->attr_value.v.array,
+                                   (INT32)attr_len);
             }
             break;
         default:
-            if (sdp_cb[0x4630] >= 2) {
-                LogMsg_1(0xA0001, "SDP - bad len in UUID attr: %d", len);
-            }
-            return p_val + len;
+            if (sdp_cb[0x4630] >= 2)
+                LogMsg_1(0xA0001, "SDP - bad len in UUID attr: %d", attr_len);
+            return p + attr_len;
         }
         break;
 
-    case 6:
-    case 7:
-        /* Data element sequence: allocate the header now, then parse the
-           children into it recursively. */
-        p_db->p_free_mem += 12;
-        p_db->mem_free -= 12;
-        size = 0;
-        p_end = p_val + len;
-        if (nest >= 5) {
-            if (sdp_cb[0x4630] >= 1) {
+    case DATA_ELE_SEQ_DESC_TYPE:
+    case DATA_ELE_ALT_DESC_TYPE:
+        /* Reserve the memory for the attribute now, as we need to add
+           sub-attributes */
+        p_db->p_free_mem += sizeof(tSDP_DISC_ATTR);
+        p_db->mem_free -= sizeof(tSDP_DISC_ATTR);
+        p_end = p + attr_len;
+        total_len = 0;
+
+        if (nest_level >= MAX_NEST_LEVELS) {
+            if (sdp_cb[0x4630] >= 1)
                 LogMsg_0(0xA0000, "SDP - attr nesting too deep");
-            }
             return p_end;
         }
-        if (flag != 0 || attr_id == 0x0D) {
-            nest |= 0x80;
-        }
-        while (p_val < p_end) {
-            p_val = add_attr(p_val, p_db, p_rec, 0, p_attr,
-                             (UINT8)(nest + 1));
-            if (p_val == NULL) {
+        if (is_additional_list != 0 ||
+            attr_id == ATTR_ID_ADDITION_PROTO_DESC_LISTS)
+            nest_level |= SDP_ADDITIONAL_LIST_MASK;
+
+        while (p < p_end) {
+            /* Now, add the list entry */
+            p = add_attr(p, p_db, p_rec, 0, p_attr, (UINT8)(nest_level + 1));
+            if (!p)
                 return NULL;
-            }
         }
         break;
 
-    case 4:
-    case 8:
-        {
-            UINT8 *p_dst = p_attr->attr_value.v.array;
-            INT32 j;
-            for (j = 0; j < (INT32)len; j++) {
-                *p_dst++ = *p_val++;
-            }
-        }
+    case TEXT_STR_DESC_TYPE:
+    case URL_DESC_TYPE:
+        BE_STREAM_TO_ARRAY(p, p_attr->attr_value.v.array, (INT32)attr_len);
         break;
 
-    case 5:
-        switch (len) {
+    case BOOLEAN_DESC_TYPE:
+        switch (attr_len) {
         case 1:
-            p_attr->attr_value.v.u8 = p_val[0];
-            p_val += 1;
+            p_attr->attr_value.v.u8 = *p++;
             break;
         default:
-            if (sdp_cb[0x4630] >= 2) {
-                LogMsg_1(0xA0001, "SDP - bad len in boolean attr: %d", len);
-            }
-            return p_val + len;
+            if (sdp_cb[0x4630] >= 2)
+                LogMsg_1(0xA0001, "SDP - bad len in boolean attr: %d", attr_len);
+            return p + attr_len;
         }
+        break;
+
+    default: /* switch (attr_type) */
         break;
     }
 
-    /* Account for the allocated size and link the new attribute into the
-       parent record's attribute list (or the record's head when there is no
-       parent). */
-    p_db->p_free_mem += size;
-    p_db->mem_free -= size;
-    if (p_parent_attr == NULL) {
-        if (p_rec->p_first_attr == NULL) {
+    p_db->p_free_mem += total_len;
+    p_db->mem_free -= total_len;
+
+    /* Add the attribute to the parent, or to the record if there is none */
+    if (!p_parent_attr) {
+        if (!p_rec->p_first_attr) {
             p_rec->p_first_attr = p_attr;
         } else {
-            p_tail = p_rec->p_first_attr;
-            while (p_tail->p_next_attr != NULL) {
-                p_tail = p_tail->p_next_attr;
-            }
-            p_tail->p_next_attr = p_attr;
+            tSDP_DISC_ATTR *p_attr1 = p_rec->p_first_attr;
+
+            while (p_attr1->p_next_attr)
+                p_attr1 = p_attr1->p_next_attr;
+
+            p_attr1->p_next_attr = p_attr;
         }
     } else {
-        if (p_parent_attr->attr_value.v.p_sub_attr == NULL) {
+        if (!p_parent_attr->attr_value.v.p_sub_attr) {
             p_parent_attr->attr_value.v.p_sub_attr = p_attr;
         } else {
-            p_tail = p_parent_attr->attr_value.v.p_sub_attr;
-            while (p_tail->p_next_attr != NULL) {
-                p_tail = p_tail->p_next_attr;
-            }
-            p_tail->p_next_attr = p_attr;
+            tSDP_DISC_ATTR *p_attr1 = p_parent_attr->attr_value.v.p_sub_attr;
+
+            while (p_attr1->p_next_attr)
+                p_attr1 = p_attr1->p_next_attr;
+
+            p_attr1->p_next_attr = p_attr;
         }
     }
 
-    return p_val;
+    return p;
 }
 

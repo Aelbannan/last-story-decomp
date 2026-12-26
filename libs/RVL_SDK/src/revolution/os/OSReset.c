@@ -82,10 +82,10 @@ BOOL __OSCallShutdownFunctions(u32 pass, u32 event) {
 }
 
 void __OSShutdownDevices(u32 event) {
+    OSThread* next;
     BOOL padIntr;
     BOOL keepEnable;
     OSThread* iter;
-    OSThread* next;
     switch (event) {
     // Retail: (event-5)<=1 → {RETURN_TO_MENU,LAUNCH_APP}, else FATAL.
     // RESTART (4) keeps recalibration enabled (unlike ogws switch grouping).
