@@ -7,6 +7,9 @@
 
 namespace nw4r {
 namespace snd {
+
+// Forward declarations
+class SoundActor;
 namespace detail {
 
 class ExternalSoundPlayer {
@@ -45,7 +48,7 @@ public:
 
     bool AppendSound(BasicSound* pSound);
     void RemoveSound(BasicSound* pSound);
-    void StopAllSound(int fadeFrames);
+    void DetachSoundActor(SoundActor* pActor);
     bool detail_CanPlaySound(int count);
 
     template <typename TForEachFunc>

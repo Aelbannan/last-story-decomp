@@ -22,24 +22,35 @@ public:
     virtual ~Sound3DActor(); // at 0x8
 
     virtual StartResult
-    detail_SetupSound(SoundHandle* pHandle, u32 id,
-                      detail::BasicSound::AmbientArgInfo* pArgInfo,
-                      detail::ExternalSoundPlayer* pPlayer, bool hold,
-                      const StartInfo* pStartInfo); // at 0xC
+    detail_SetupSoundWithArg(SoundHandle* pHandle, u32 id,
+                             const StartInfo* pStartInfo,
+                             void* pSetupArg); // at 0x14
 
     virtual void detail_Update(void* pArg,
-                               const detail::BasicSound* pSound); // at 0xC
+                               const detail::BasicSound* pSound);
 
+    u32 GetUserParam() const {
+        return mUserParam;
+    }
+    void SetUserParam(u32 param) {
+        mUserParam = param;
+    }
+
+    const math::VEC3& GetPosition() const {
+        return mPosition;
+    }
     void SetPosition(const math::VEC3& rPosition);
 
 private:
     static void ClearUpdateCallback(SoundHandle& rHandle);
 
 private:
-    Sound3DManager& m3DManager;              // at 0xAC
-    SoundArchivePlayer& mSoundArchivePlayer; // at 0xB0
-    u32 mUserParam;                          // at 0xB4
-    math::VEC3 mPosition;                    // at 0xB8
+    Sound3DManager* m3DManager;              // at 0x58
+    SoundArchivePlayer* mSoundArchivePlayer; // at 0x5C
+    u32 mUserParam;                          // at 0x60
+    math::VEC3 mPosition;                    // at 0x64
+    math::VEC3 mVelocity;                    // at 0x70
+    bool mResetFlag;                         // at 0x7C
 };
 
 } // namespace snd

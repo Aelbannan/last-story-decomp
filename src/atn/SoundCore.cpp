@@ -5,7 +5,7 @@
 #include "atn/MatrixUtil.h"
 #include "atn/Sound3dListener.h"
 
-#include <nw4r/snd/snd_StrmSound.h>
+#include <nw4r/snd/snd_StrmSoundHandle.h>
 #include <nw4r/snd/snd_WaveSoundHandle.h>
 #include <stdio.h>
 
@@ -14,55 +14,9 @@ extern "C" {
 int detail_PrepareSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo(
     nw4r::snd::SoundStartable* startable, nw4r::snd::SoundHandle* handle, u32 id,
     const nw4r::snd::SoundStartable::StartInfo* info);
-bool ReadStrmDataInfo__Q44nw4r3snd6detail10StrmPlayerCFPQ34nw4r3snd12StrmDataInfo(
-    const nw4r::snd::detail::StrmPlayer* player, nw4r::snd::StrmDataInfo* info);
-u32 GetPlaySamplePosition__Q44nw4r3snd6detail10StrmPlayerCFv(const nw4r::snd::detail::StrmPlayer* player);
 // Declared only for its own file (NW4R_SND_BASIC_SOUND_CPP).
 void SetBiquadFilter__Q44nw4r3snd6detail10BasicSoundFif(nw4r::snd::detail::BasicSound* sound, int type, float value);
-// Fill level of the buffer in percent.
-float fn_8071A800(const nw4r::snd::detail::StrmPlayer* player);
-// Volume of the tracks in the mask.
-void fn_8071CD20(nw4r::snd::detail::StrmSound* sound, u32 trackMask, float volume, int frame);
 }
-
-namespace nw4r {
-namespace snd {
-
-// The handle of streams of the library version in the game; the header of the library
-// (snd_StrmSoundHandle.h) describes an older one. The names of the methods are descriptive.
-class StrmSoundHandle : private ut::NonCopyable {
-public:
-    explicit StrmSoundHandle(SoundHandle* handle);  // 0x8071D0E0
-    ~StrmSoundHandle() { DetachSound(); }
-
-    void DetachSound();  // 0x8071D1E0
-
-    bool IsAttachedSound() const { return mSound != NULL; }
-
-    void SetTrackVolume(u32 trackMask, float volume, int frame) {
-        if (IsAttachedSound()) {
-            fn_8071CD20(mSound, trackMask, volume, frame);
-        }
-    }
-
-    bool ReadStrmDataInfo(StrmDataInfo* info) const {
-        return !IsAttachedSound() ? false : ReadStrmDataInfo__Q44nw4r3snd6detail10StrmPlayerCFPQ34nw4r3snd12StrmDataInfo(&mSound->mStrmPlayer, info);
-    }
-
-    u32 GetPlaySamplePosition() const {
-        return !IsAttachedSound() ? -1 : GetPlaySamplePosition__Q44nw4r3snd6detail10StrmPlayerCFv(&mSound->mStrmPlayer);
-    }
-
-    float GetFilledBufferPercentage() const {
-        return !IsAttachedSound() ? 0.0f : fn_8071A800(&mSound->mStrmPlayer);
-    }
-
-private:
-    detail::StrmSound* mSound;  // +0x00
-};
-
-}  // namespace snd
-}  // namespace nw4r
 
 namespace atn {
 

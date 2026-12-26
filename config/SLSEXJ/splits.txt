@@ -5264,6 +5264,11 @@ gt2/gt2Connection.c:
 gt2/gt2Main.c:
 	.text       start:0x806EA840 end:0x806EAD38
 
+gt2/gt2Message.c:
+	.text       start:0x806EAD40 end:0x806EE1E0
+	.data       start:0x807C4330 end:0x807C4340
+	.bss        start:0x80860F98 end:0x80861F98
+
 gt2/gt2Socket.c:
 	.text       start:0x806EE1E0 end:0x806EEDC0
 
@@ -5327,7 +5332,7 @@ serverbrowsing/sb_server.c:
 	.bss        start:0x80862AF0 end:0x80862B00
 
 serverbrowsing/sb_serverbrowsing.c:
-	.text       start:0x806FFA60 end:0x806FFBDC
+	.text       start:0x806FF5D0 end:0x806FFF60
 	.data       start:0x807C5DD8 end:0x807C5DE0
 
 serverbrowsing/sb_serverlist.c:
@@ -5456,14 +5461,51 @@ snd/snd_SeqPlayer.cpp:
 	.bss        start:0x80863288 end:0x808632A8
 	.sdata2     start:0x80889190 end:0x808891A8
 
+snd/snd_SeqSound.cpp:
+	.text       start:0x80712C90 end:0x8071348C
+	.ctors      start:0x8072D40C end:0x8072D410
+	.data       start:0x807C6220 end:0x807C6270
+	.sbss       start:0x808804D8 end:0x808804E0
+
+snd/snd_SeqSoundHandle.cpp:
+	.text       start:0x80713490 end:0x807134C8
+
 snd/snd_SeqTrack.cpp:
 	.text       start:0x807134D0 end:0x80714928
 	.rodata     start:0x8076CFC8 end:0x8076CFF0
 	.data       start:0x807C6270 end:0x807C6280
 	.sdata2     start:0x808891A8 end:0x808891D8
 
+snd/snd_Sound3DActor.cpp:
+	.text       start:0x80714930 end:0x80714CF8
+	.rodata     start:0x8076CFF0 end:0x8076D008
+	.data       start:0x807C6280 end:0x807C62B0
+	.sdata2     start:0x808891D8 end:0x808891E0
+
+snd/snd_Sound3DCalculator.cpp:
+	.text       start:0x80714D00 end:0x807157CC
+	.sdata2     start:0x808891E0 end:0x80889228
+
+snd/snd_Sound3DEngine.cpp:
+	.text       start:0x807157D0 end:0x80715B18
+	.data       start:0x807C62B0 end:0x807C62D0
+	.sdata2     start:0x80889228 end:0x80889240
+
+snd/snd_Sound3DListener.cpp:
+	.text       start:0x80715B20 end:0x80715D88
+	.sdata2     start:0x80889240 end:0x80889250
+
 snd/snd_Sound3DManager.cpp:
-	.text       start:0x80715D90 end:0x80716028
+	.text       start:0x80715D90 end:0x80716068
+	.ctors      start:0x8072D410 end:0x8072D414
+	.data       start:0x807C62D0 end:0x807C6308
+	.bss        start:0x808632A8 end:0x808632C0
+	.sdata2     start:0x80889250 end:0x80889258
+
+snd/snd_SoundActor.cpp:
+	.text       start:0x80716070 end:0x80716274
+	.data       start:0x807C6308 end:0x807C6328
+	.sdata2     start:0x80889258 end:0x80889260
 
 snd/snd_SoundArchiveFile.cpp:
 	.text       start:0x80716280 end:0x80717590
@@ -5503,7 +5545,19 @@ snd/snd_StrmFile.cpp:
 
 snd/snd_StrmPlayer.cpp:
 	.text       start:0x80719AA0 end:0x8071C8E0
+
+snd/snd_StrmSound.cpp:
+	.text       start:0x8071C8E0 end:0x8071D0DC
 	.ctors      start:0x8072D418 end:0x8072D41C
+	.data       start:0x807C63F8 end:0x807C6430
+	.sbss       start:0x80880500 end:0x80880508
+	.sdata2     start:0x80889290 end:0x808892A0
+
+snd/snd_StrmSoundHandle.cpp:
+	.text       start:0x8071D0E0 end:0x8071D218
+
+snd/snd_Task.cpp:
+	.text       start:0x8071D220 end:0x8071D260
 
 snd/snd_TaskManager.cpp:
 	.text       start:0x8071D260 end:0x8071DA10

@@ -36,19 +36,21 @@ class StrmSound : public BasicSound {
     friend class nw4r::snd::StrmSoundHandle;
 
 public:
-    NW4R_UT_RTTI_DECL(StrmSound);
+    virtual const ut::detail::RuntimeTypeInfo* GetRuntimeTypeInfo() const {
+        return &typeInfo;
+    }
+
+    static ut::detail::RuntimeTypeInfo typeInfo;
 
 public:
     StrmSound(SoundInstanceManager<StrmSound>* pManager, int priority,
               int ambientPriority);
-    virtual ~StrmSound();
 
     virtual void Shutdown(); // at 0x28
     virtual bool IsPrepared() const {
         return mStrmPlayer.IsPrepared();
     } // at 0x2C
 
-    // Non-virtual in retail (no vtable slot; hides BasicSound's).
     virtual bool IsAttachedTempSpecialHandle();   // at 0x5C
     virtual void DetachTempSpecialHandle();       // at 0x60
 
@@ -59,13 +61,13 @@ public:
         return mStrmPlayer;
     } // at 0x6C
 
-    int Setup(StrmBufferPool* pPool, int voices, u16 unk);
+    int Setup(StrmBufferPool* pPool, int channels, u16 trackMask);
     bool Prepare(StrmPlayer::StartOffsetType offsetType, s32 offset,
                  ut::FileStream* pStream);
-    void InitParam();
-    void UpdateMoveValue();
+    void SetTrackVolume(u32 trackFlags, f32 volume, int frames);
 
-    // Overrides of BasicSound virtuals (retail vtable slots).
+    virtual void InitParam();
+    virtual void UpdateMoveValue();
     virtual void OnUpdatePlayerPriority();
     virtual void UpdateParam();
 
@@ -94,10 +96,10 @@ private:
     static const int FILE_STREAM_BUFFER_SIZE = 512;
 
 private:
-    StrmPlayer mStrmPlayer;                    // at 0x10C
-    StrmSoundHandle* mTempSpecialHandle;       // at 0xE44
-    SoundInstanceManager<StrmSound>* mManager; // at 0xE48
-    MoveValue<f32, int> mMoveValue[8];         // at 0xE30
+    StrmPlayer mStrmPlayer;                    // at 0x110
+    StrmSoundHandle* mTempSpecialHandle;       // at 0xE28
+    SoundInstanceManager<StrmSound>* mManager; // at 0xE2C
+    MoveValue<f32, int> mTrackVolume[StrmPlayer::STRM_TRACK_MAX]; // at 0xE30
     ut::FileStream* mFileStream;               // at 0xEB0
     char mFileStreamBuffer[FILE_STREAM_BUFFER_SIZE]; // at 0xEB4
 };

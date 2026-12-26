@@ -11,23 +11,31 @@ namespace nw4r {
 namespace snd {
 
 // Forward declarations
+class SoundArchivePlayer;
 class SoundHandle;
 
 class SoundActor : public SoundStartable {
 public:
-    explicit SoundActor(SoundStartable& rStartable) : mStartable(rStartable) {
-        detail_GetActorSoundPlayer(0)->SetPlayableSoundCount(INT_MAX);
-    }
+    explicit SoundActor(SoundArchivePlayer& rPlayer);
+    virtual ~SoundActor(); // at 0x8
 
     virtual StartResult
-    detail_SetupSound(SoundHandle* pHandle, u32 id,
-                      detail::BasicSound::AmbientArgInfo* pArgInfo,
-                      detail::ExternalSoundPlayer* pPlayer, bool hold,
+    detail_SetupSound(SoundHandle* pHandle, u32 id, bool hold,
                       const StartInfo* pStartInfo); // at 0xC
 
-    virtual u32 detail_ConvertLabelStringToSoundId(const char* pLabel) {
-        return mStartable.detail_ConvertLabelStringToSoundId(pLabel);
-    } // at 0x10
+    virtual u32
+    detail_ConvertLabelStringToSoundId(const char* pLabel); // at 0x10
+
+    // The names of these two are descriptive.
+    virtual StartResult
+    detail_SetupSoundWithArg(SoundHandle* pHandle, u32 id,
+                             const StartInfo* pStartInfo,
+                             void* pSetupArg); // at 0x14
+
+    virtual StartResult detail_SetupSoundWithAmbientInfo(
+        SoundHandle* pHandle, u32 id, const StartInfo* pStartInfo,
+        detail::BasicSound::AmbientInfo* pAmbientInfo,
+        void* pSetupArg); // at 0x18
 
     detail::ExternalSoundPlayer* detail_GetActorSoundPlayer(int idx) {
         detail::ExternalSoundPlayer* pPlayer = NULL;
@@ -47,12 +55,8 @@ public:
 
     template <typename TForEachFunc>
     TForEachFunc ForEachSound(TForEachFunc pFunc, bool reverse) {
-        int i;
-        detail::ExternalSoundPlayer* pPlayer = detail_GetActorSoundPlayer(0);
-
-        for (i = 0; i < ACTOR_PLAYER_COUNT; i++) {
-            pPlayer->ForEachSound(pFunc, reverse);
-            pPlayer++;
+        for (int i = 0; i < ACTOR_PLAYER_COUNT; i++) {
+            mActorPlayer[i].ForEachSound(pFunc, reverse);
         }
 
         return pFunc;
@@ -62,7 +66,7 @@ private:
     static const int ACTOR_PLAYER_COUNT = 4;
 
 private:
-    SoundStartable& mStartable;                           // at 0x4
+    SoundArchivePlayer& mSoundArchivePlayer;              // at 0x4
     detail::ExternalSoundPlayer mActorPlayer[ACTOR_PLAYER_COUNT]; // at 0x8
     SoundActorParam mActorParam;                          // at 0x48
 };

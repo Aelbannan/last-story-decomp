@@ -58,6 +58,7 @@ public:
         u32 flags;     // at 0x0
         u8 decayCurve; // at 0x4
         u8 decayRatio; // at 0x5
+        u8 dopplerFactor; // at 0x6
     };
 
     struct BankInfo {

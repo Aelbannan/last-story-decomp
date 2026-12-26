@@ -85,6 +85,7 @@ struct VEC3 : _VEC3 {
         y = fy;
         z = fz;
     }
+    VEC3(const VEC3& rVec) : _VEC3(rVec) {}
     VEC3(const _VEC3& rVec) {
         x = rVec.x;
         y = rVec.y;

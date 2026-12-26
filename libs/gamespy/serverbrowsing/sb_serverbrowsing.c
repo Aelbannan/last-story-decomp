@@ -122,6 +122,7 @@ ServerBrowserNewA(const char* queryForGamename, const char* queryFromGamename,
   if (sb == NULL)
     return NULL;
   sb->BrowserCallback = callback;
+  sb->ConnectCallback = NULL;
   sb->instance = instance;
   sb->dontUpdate = SBFalse;
   SBServerListInit(&sb->list, queryForGamename, queryFromGamename, queryFromKey,
@@ -134,7 +135,8 @@ ServerBrowserNewA(const char* queryForGamename, const char* queryFromGamename,
 void ServerBrowserFree(ServerBrowser sb) {
   SBServerListCleanup(&sb->list);
   SBEngineCleanup(&sb->engine);
-  // NNFreeNegotiateList();
+  if (sb->ConnectCallback != NULL)
+    NNFreeNegotiateList();
   gsifree(sb);
 }
 

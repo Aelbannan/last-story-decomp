@@ -40,7 +40,11 @@ class SeqSound : public BasicSound {
     friend class nw4r::snd::SeqSoundHandle;
 
 public:
-    NW4R_UT_RTTI_DECL(SeqSound);
+    virtual const ut::detail::RuntimeTypeInfo* GetRuntimeTypeInfo() const {
+        return &typeInfo;
+    }
+
+    static ut::detail::RuntimeTypeInfo typeInfo;
 
 public:
     SeqSound(SoundInstanceManager<SeqSound>* pManager, int priority,
@@ -48,12 +52,10 @@ public:
 
     virtual void Shutdown(); // at 0x28
     virtual bool IsPrepared() const {
-        return *(bool*)((u8*)this + 677);
+        return mPreparedFlag;
     } // at 0x2C
 
     virtual void OnUpdatePlayerPriority();
-
-    void SetPlayerPriority(int priority);
 
     virtual bool IsAttachedTempSpecialHandle(); // at 0x5C
     virtual void DetachTempSpecialHandle();     // at 0x60
@@ -141,7 +143,7 @@ private:
         void* buffer;               // at 0x14
         int bufferSize;             // at 0x18
         SeqLoadCallback callback;   // at 0x1C
-        SeqSound* callbackData;     // at 0x20
+        void* callbackData;         // at 0x20
     };
 
     static const int FILE_STREAM_BUFFER_SIZE = 512;
@@ -153,21 +155,21 @@ private:
                                           void* pCallbackArg);
 
 private:
-    SeqPlayer mSeqPlayer;                     // at 0x10C, ends 0x290
-    SeqSoundHandle* mTempSpecialHandle;       // at 0x290
-    SoundInstanceManager<SeqSound>* mManager; // at 0x294
+    SeqPlayer mSeqPlayer;                     // at 0x110, ends 0x274
+    SeqSoundHandle* mTempSpecialHandle;       // at 0x274
+    SoundInstanceManager<SeqSound>* mManager; // at 0x278
 
-    s32 mSeqOffset;                         // at 0x298
-    SeqPlayer::OffsetType mStartOffsetType; // at 0x29C
-    int mStartOffset;                       // at 0x2A0
+    s32 mSeqOffset;                         // at 0x27C
+    SeqPlayer::OffsetType mStartOffsetType; // at 0x280
+    int mStartOffset;                       // at 0x284
 
-    volatile bool mLoadingFlag;  // at 0x2A4
-    volatile bool mPreparedFlag; // at 0x2A5
+    volatile bool mLoadingFlag;  // at 0x288
+    volatile bool mPreparedFlag; // at 0x289
 
-    ut::FileStream* mFileStream;                     // at 0x20C
-    char mFileStreamBuffer[FILE_STREAM_BUFFER_SIZE]; // at 0x210
+    ut::FileStream* mFileStream;                     // at 0x28C
+    char mFileStreamBuffer[FILE_STREAM_BUFFER_SIZE]; // at 0x290
 
-    SeqLoadTask mSeqLoadTask; // at 0x4AC
+    SeqLoadTask mSeqLoadTask; // at 0x490
 };
 
 } // namespace detail

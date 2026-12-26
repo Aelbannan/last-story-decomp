@@ -143,7 +143,7 @@ void fn_806AF910(void) {
 
     DWCi_CloseQr2();
     if (sControl->mMatch.mServerBrowser != NULL) {
-        fn_806FFA10(sControl->mMatch.mServerBrowser);
+        ServerBrowserFree(sControl->mMatch.mServerBrowser);
         sControl->mMatch.mServerBrowser = NULL;
     }
     fn_806CD4E0();

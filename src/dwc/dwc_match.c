@@ -325,7 +325,7 @@ int fn_806B3AE0(int index, const char* key, int defaultValue) {
         return defaultValue;
     }
 
-    server = fn_806FFEA0(DWCi_GetControl()->mServerBrowser, index);
+    server = ServerBrowserGetServer(DWCi_GetControl()->mServerBrowser, index);
     if (server != NULL) {
         return SBServerGetIntValueA(server, key, defaultValue);
     }
@@ -339,7 +339,7 @@ const char* fn_806B3B80(int index, const char* key, const char* defaultValue) {
         return defaultValue;
     }
 
-    server = fn_806FFEA0(DWCi_GetControl()->mServerBrowser, index);
+    server = ServerBrowserGetServer(DWCi_GetControl()->mServerBrowser, index);
     if (server != NULL) {
         return SBServerGetStringValueA(server, key, defaultValue);
     }
@@ -518,7 +518,7 @@ static void DWCi_SetUserData(const u8* userData) {
 
 static void DWCi_InitServerBrowser(void) {
     if (DWCi_GetControl()->mServerBrowser == NULL) {
-        DWCi_GetControl()->mServerBrowser = fn_806FF920(DWCi_GetControl()->mGameName, DWCi_GetControl()->mGameName, DWCi_GetControl()->mSecretKey, 0, 20, 1,
+        DWCi_GetControl()->mServerBrowser = ServerBrowserNewA(DWCi_GetControl()->mGameName, DWCi_GetControl()->mGameName, DWCi_GetControl()->mSecretKey, 0, 20, 1,
                                                SBFalse, DWCi_SBCallback, NULL);
     }
 }
@@ -1095,12 +1095,12 @@ void fn_806B5860(BOOL isMatching) {
         sIsInBrowserCallback = 0;
         sMustFreeBrowser = FALSE;
         sIsInNNCallback = TRUE;
-        fn_806FFDD0(DWCi_GetControl()->mServerBrowser);
+        ServerBrowserThink(DWCi_GetControl()->mServerBrowser);
         if (sMustFreeBrowser) {
-            fn_806FFA10(DWCi_GetControl()->mServerBrowser);
+            ServerBrowserFree(DWCi_GetControl()->mServerBrowser);
             DWCi_GetControl()->mServerBrowser = NULL;
         }
-        if (DWCi_GetControl()->mServerBrowser != NULL && fn_806FFE50(DWCi_GetControl()->mServerBrowser) != sb_disconnected &&
+        if (DWCi_GetControl()->mServerBrowser != NULL && ServerBrowserState(DWCi_GetControl()->mServerBrowser) != sb_disconnected &&
             DWCi_GetControl()->mSearchTimeout != 0 && OSGetTime() > DWCi_GetControl()->mSearchTimeout) {
             fn_806B9500(6, -85010);
             fn_806A76B0(DWC_SB_UPDATE, "ServerBrowserLimitUpdate timeout.\n");
@@ -1590,7 +1590,7 @@ BOOL fn_806BAE10(int error, int code, int profileId) {
     }
 
     if (DWCi_GetControl()->mNNInfo.mCookie != 0) {
-        fn_806FC900(DWCi_GetControl()->mNNInfo.mCookie);
+        NNCancel(DWCi_GetControl()->mNNInfo.mCookie);
         DWCi_GetControl()->mNNInfo.mCookie = 0;
     }
 
@@ -1749,7 +1749,7 @@ void fn_806BBCA0(void) {
 
     if (DWCi_GetControl()->mServerBrowser != NULL) {
         if (!sIsInBrowserCallback) {
-            fn_806FFA10(DWCi_GetControl()->mServerBrowser);
+            ServerBrowserFree(DWCi_GetControl()->mServerBrowser);
             DWCi_GetControl()->mServerBrowser = NULL;
         } else {
             sMustFreeBrowser = TRUE;
@@ -1850,7 +1850,7 @@ SBError DWCi_SBUpdateAsync(int profileId) {
     }
 
     fn_806A76B0(DWC_MATCH_NN, "ServerBrowserFilter : %s\n", filter);
-    fn_806FFE10(DWCi_GetControl()->mServerBrowser);
+    ServerBrowserClear(DWCi_GetControl()->mServerBrowser);
     error = ServerBrowserLimitUpdateA(DWCi_GetControl()->mServerBrowser, async, SBFalse, fields, fieldNum, filter,
                                       DWCi_GetControl()->mState == DWC_MATCH_STATE_SEARCH_OWN ? 1 : 6);
     if (error == sbe_connecterror) {
@@ -1884,7 +1884,7 @@ static NegotiateError DWCi_StartNN(DWCNNInfo* info) {
     NegotiateError error;
 
     if (!info->mIsChild) {
-        if (fn_806C5EB0(fn_806FFD10(DWCi_GetControl()->mServerBrowser, gt2AddressToString(info->mIp, 0, NULL), info->mPort,
+        if (fn_806C5EB0(ServerBrowserSendNatNegotiateCookieToServerA(DWCi_GetControl()->mServerBrowser, gt2AddressToString(info->mIp, 0, NULL), info->mPort,
                                     info->mCookie))) {
             return ne_socketerror;
         }
@@ -1903,11 +1903,11 @@ NegotiateError fn_806BC4C0(BOOL isChild, int cookie, DWCNodeInfo* node) {
     BOOL needNN;
     NegotiateError error = ne_noerror;
 
-    fn_806FC900(DWCi_GetControl()->mNNInfo.mCookie);
+    NNCancel(DWCi_GetControl()->mNNInfo.mCookie);
     if (!isChild) {
         cookie = (DWCi_GetControl()->mProfileId & 0xFFFF) | (DWCi_GetControl()->mCookieBase << 16);
         if (node->mHasPrivateAddress) {
-            if (node->mPublicIp == fn_806FFF50(DWCi_GetControl()->mServerBrowser)) {
+            if (node->mPublicIp == ServerBrowserGetMyPublicIPAddr(DWCi_GetControl()->mServerBrowser)) {
                 fn_806A76B0(DWC_MATCH_NN, "Server[%u] is behind same NAT as me.\n", node->mProfileId);
                 needNN = FALSE;
                 node->mConnectIp = node->mPrivateIp;
@@ -2019,7 +2019,7 @@ static SBError DWCi_SendSBCommand(u8 command, u32 ip, u16 port, const u32* data,
 
     DWCi_SetCommand(&message, command, data, dataNum);
     fn_806A76B0(DWC_MATCH_NN, "<SB> SEND-0x%02x -> [%08x:%d] [pid=--------]\n", command, ip, port);
-    return fn_806FFCA0(DWCi_GetControl()->mServerBrowser, gt2AddressToString(ip, 0, NULL), port, (const char*)&message,
+    return ServerBrowserSendMessageToServerA(DWCi_GetControl()->mServerBrowser, gt2AddressToString(ip, 0, NULL), port, (const char*)&message,
                        message.mSize + COMMAND_HEADER_SIZE);
 }
 
@@ -3110,7 +3110,7 @@ BOOL fn_806C0C20(int lastProfileId) {
 
 static void DWCi_CancelNN(void) {
     if (DWCi_GetControl()->mNNInfo.mCookie != 0) {
-        fn_806FC900(DWCi_GetControl()->mNNInfo.mCookie);
+        NNCancel(DWCi_GetControl()->mNNInfo.mCookie);
         DWCi_GetControl()->mNNInfo.mCookie = 0;
     }
 }
@@ -3314,7 +3314,7 @@ void fn_806C1AC0(int step) {
     }
 
     if (DWCi_GetControl()->mServerBrowser != NULL) {
-        fn_806FFE10(DWCi_GetControl()->mServerBrowser);
+        ServerBrowserClear(DWCi_GetControl()->mServerBrowser);
         DWCi_GetControl()->mSearchTimeout = 0;
     }
 }
@@ -4122,10 +4122,10 @@ void DWCi_SBCallback(ServerBrowser browser, SBCallbackReason reason, SBServer se
             break;
         case sbc_updatecomplete:
             DWCi_GetControl()->mSearchTimeout = 0;
-            for (i = 0; i < fn_806FFEB0(browser); i++) {
-                server = fn_806FFEA0(browser, i);
+            for (i = 0; i < ServerBrowserCount(browser); i++) {
+                server = ServerBrowserGetServer(browser, i);
                 if (!DWCi_IsServerValid(server)) {
-                    fn_806FFD80(browser, server);
+                    ServerBrowserRemoveServer(browser, server);
                     fn_806A76B0(DWC_SB_UPDATE, "Deleted server [%d].\n", i);
                     i--;
                 }
@@ -4133,15 +4133,15 @@ void DWCi_SBCallback(ServerBrowser browser, SBCallbackReason reason, SBServer se
 
             switch (DWCi_GetControl()->mState) {
                 case DWC_MATCH_STATE_SEARCH_OWN:
-                    for (i = 0; i < fn_806FFEB0(browser); i++) {
-                        server = fn_806FFEA0(browser, i);
+                    for (i = 0; i < ServerBrowserCount(browser); i++) {
+                        server = ServerBrowserGetServer(browser, i);
                         if (DWCi_GetControl()->mQr2Ip != 0 && DWCi_GetControl()->mQr2Ip == SBServerGetPublicInetAddress(server) &&
                             DWCi_GetControl()->mQr2Port != 0 && DWCi_GetControl()->mQr2Port == SBServerGetPublicQueryPort(server)) {
                             break;
                         }
                     }
 
-                    if (i < fn_806FFEB0(browser)) {
+                    if (i < ServerBrowserCount(browser)) {
                         DWCNodeInfo node;
 
                         memset(&node, 0, sizeof(node));
@@ -4177,8 +4177,8 @@ void DWCi_SBCallback(ServerBrowser browser, SBCallbackReason reason, SBServer se
                 case DWC_MATCH_STATE_CL_SEARCH_HOST:
                     fn_806C89D0(TRUE);
                     fn_806C8BE0();
-                    if (fn_806FFEB0(browser) != 0) {
-                        DWCi_ReadServer(fn_806FFEA0(browser, 0));
+                    if (ServerBrowserCount(browser) != 0) {
+                        DWCi_ReadServer(ServerBrowserGetServer(browser, 0));
                         DWCi_GetControl()->mUnk014 = 3;
                         DWCi_InitServerBrowser();
                         if (DWCi_GetControl()->mServerBrowser == NULL && fn_806C5EB0(sbe_allocerror)) {
@@ -4201,17 +4201,17 @@ void DWCi_SBCallback(ServerBrowser browser, SBCallbackReason reason, SBServer se
                     address.s_addr = DWCi_GetControl()->mNewNode.mPublicIp;
                     fn_806A76B0(DWC_DEBUG, "searchIP: %s, searchPort: %d\n", inet_ntoa(address),
                                 DWCi_GetControl()->mNewNode.mPublicPort);
-                    while (fn_806FFEB0(browser) != 0) {
-                        server = fn_806FFEA0(browser, 0);
+                    while (ServerBrowserCount(browser) != 0) {
+                        server = ServerBrowserGetServer(browser, 0);
                         if (SBServerGetPublicInetAddress(server) == DWCi_GetControl()->mNewNode.mPublicIp &&
                             SBServerGetPublicQueryPort(server) == DWCi_GetControl()->mNewNode.mPublicPort) {
                             break;
                         }
-                        fn_806FFD80(browser, server);
+                        ServerBrowserRemoveServer(browser, server);
                     }
 
-                    if (fn_806FFEB0(browser) != 0) {
-                        int profileId = SBServerGetIntValueA(fn_806FFEA0(browser, 0), "dwc_pid", 0);
+                    if (ServerBrowserCount(browser) != 0) {
+                        int profileId = SBServerGetIntValueA(ServerBrowserGetServer(browser, 0), "dwc_pid", 0);
 
                         if (DWCi_GetControl()->mMatchType == DWC_MATCH_TYPE_FRIENDS) {
                             if (profileId != DWCi_GetControl()->mResvProfileId) {
@@ -4232,7 +4232,7 @@ void DWCi_SBCallback(ServerBrowser browser, SBCallbackReason reason, SBServer se
                         }
 
                         fn_806CCB70(DWC_MATCH_STATE_CL_NN);
-                        fn_806FFEA0(browser, 0);
+                        ServerBrowserGetServer(browser, 0);
                         DWCi_HandleNNError(fn_806BC4C0(FALSE, 0, &DWCi_GetControl()->mNewNode));
                     } else {
                         DWCi_GetControl()->mUnk708 = 2;
@@ -4242,14 +4242,14 @@ void DWCi_SBCallback(ServerBrowser browser, SBCallbackReason reason, SBServer se
                     break;
                 }
                 case DWC_MATCH_STATE_CL_SEARCH_GROUPID_HOST: {
-                    int num = fn_806FFEB0(browser);
+                    int num = ServerBrowserCount(browser);
 
                     if (num != 0) {
                         if (num > 1) {
                             int maxPlayerNum = -1;
 
                             for (i = 0; i < num; i++) {
-                                SBServer candidate = fn_806FFEA0(browser, i);
+                                SBServer candidate = ServerBrowserGetServer(browser, i);
                                 int playerNum = SBServerGetIntValueA(candidate, "numplayers", -1);
 
                                 fn_806A76B0(DWC_SB_UPDATE,
@@ -4263,7 +4263,7 @@ void DWCi_SBCallback(ServerBrowser browser, SBCallbackReason reason, SBServer se
                                 }
                             }
                         } else {
-                            server = fn_806FFEA0(browser, 0);
+                            server = ServerBrowserGetServer(browser, 0);
                         }
 
                         DWCi_ReadServer(server);
@@ -4323,14 +4323,14 @@ BOOL fn_806C89D0(BOOL mustSort) {
     BOOL isDeleted = FALSE;
     int i;
 
-    for (i = 0; i < fn_806FFEB0(DWCi_GetControl()->mServerBrowser); i++) {
-        SBServer server = fn_806FFEA0(DWCi_GetControl()->mServerBrowser, i);
+    for (i = 0; i < ServerBrowserCount(DWCi_GetControl()->mServerBrowser); i++) {
+        SBServer server = ServerBrowserGetServer(DWCi_GetControl()->mServerBrowser, i);
 
         if (DWCi_GetControl()->mMatchType == DWC_MATCH_TYPE_ANYBODY) {
             BOOL isMember = FALSE;
 
             if (fn_806CCF00(SBServerGetIntValueA(server, "dwc_pid", 0)) != NULL) {
-                fn_806FFD80(DWCi_GetControl()->mServerBrowser, server);
+                ServerBrowserRemoveServer(DWCi_GetControl()->mServerBrowser, server);
                 isMember = TRUE;
                 i--;
             }
@@ -4348,7 +4348,7 @@ BOOL fn_806C89D0(BOOL mustSort) {
                 }
                 SBServerAddIntKeyValue(server, "dwc_eval", fn_806ABB70(0x100) | (eval << 8));
             } else {
-                fn_806FFD80(DWCi_GetControl()->mServerBrowser, server);
+                ServerBrowserRemoveServer(DWCi_GetControl()->mServerBrowser, server);
                 fn_806A76B0(DWC_SB_UPDATE, "Deleted server [%d] (eval point is %d).\n", i, eval);
                 isDeleted = TRUE;
                 i--;
@@ -4358,10 +4358,10 @@ BOOL fn_806C89D0(BOOL mustSort) {
         }
     }
 
-    if (mustSort && fn_806FFEB0(DWCi_GetControl()->mServerBrowser) != 0) {
-        fn_806FFEC0(DWCi_GetControl()->mServerBrowser, SBFalse, "dwc_eval", sbcm_int);
+    if (mustSort && ServerBrowserCount(DWCi_GetControl()->mServerBrowser) != 0) {
+        ServerBrowserSortA(DWCi_GetControl()->mServerBrowser, SBFalse, "dwc_eval", sbcm_int);
     }
-    if (isDeleted && fn_806FFEB0(DWCi_GetControl()->mServerBrowser) == 0) {
+    if (isDeleted && ServerBrowserCount(DWCi_GetControl()->mServerBrowser) == 0) {
         return FALSE;
     }
     return TRUE;
@@ -4375,12 +4375,12 @@ void fn_806C8BE0(void) {
     u32 random;
     int i;
 
-    if (fn_806FFEB0(DWCi_GetControl()->mServerBrowser) <= 1) {
+    if (ServerBrowserCount(DWCi_GetControl()->mServerBrowser) <= 1) {
         return;
     }
 
-    for (i = 0; i < fn_806FFEB0(DWCi_GetControl()->mServerBrowser); i++) {
-        int eval = SBServerGetIntValueA(fn_806FFEA0(DWCi_GetControl()->mServerBrowser, i), "dwc_eval", -1);
+    for (i = 0; i < ServerBrowserCount(DWCi_GetControl()->mServerBrowser); i++) {
+        int eval = SBServerGetIntValueA(ServerBrowserGetServer(DWCi_GetControl()->mServerBrowser, i), "dwc_eval", -1);
 
         if (eval > maxEval) {
             maxEval = eval;
@@ -4389,8 +4389,8 @@ void fn_806C8BE0(void) {
     }
 
     random = fn_806ABB70(100);
-    for (i = 0; i < fn_806FFEB0(DWCi_GetControl()->mServerBrowser); i++) {
-        if (i == fn_806FFEB0(DWCi_GetControl()->mServerBrowser) - 1) {
+    for (i = 0; i < ServerBrowserCount(DWCi_GetControl()->mServerBrowser); i++) {
+        if (i == ServerBrowserCount(DWCi_GetControl()->mServerBrowser) - 1) {
             rates[i] = 100;
             break;
         }
@@ -4404,8 +4404,8 @@ void fn_806C8BE0(void) {
     if (maxEval < 0x7FFFFFFF) {
         maxEval++;
     }
-    SBServerAddIntKeyValue(fn_806FFEA0(DWCi_GetControl()->mServerBrowser, i), "dwc_eval", maxEval);
-    fn_806FFEC0(DWCi_GetControl()->mServerBrowser, SBFalse, "dwc_eval", sbcm_int);
+    SBServerAddIntKeyValue(ServerBrowserGetServer(DWCi_GetControl()->mServerBrowser, i), "dwc_eval", maxEval);
+    ServerBrowserSortA(DWCi_GetControl()->mServerBrowser, SBFalse, "dwc_eval", sbcm_int);
 }
 
 static const char* DWCi_GetKeyName(int key) {
@@ -4781,7 +4781,7 @@ void fn_806CA040(NegotiateResult result, SOCKET socket, struct sockaddr_in* addr
                 if (error == nr_deadbeatpartner || error == nr_pingtimeout ||
                     (error == nr_inittimeout && info->mUnk1 >= NN_RETRY_MAX)) {
                     fn_806A76B0(DWC_MATCH_NN, "Abort NN.\n");
-                    fn_806FC900(DWCi_GetControl()->mNNInfo.mCookie);
+                    NNCancel(DWCi_GetControl()->mNNInfo.mCookie);
                     info->mCookie = 0;
                     if (DWCi_CountNNFailure(address)) {
                         if (!fn_806C1430(DWCi_GetControl()->mNewNode.mProfileId)) {
@@ -4801,7 +4801,7 @@ void fn_806CA040(NegotiateResult result, SOCKET socket, struct sockaddr_in* addr
                 if (error == nr_deadbeatpartner || error == nr_pingtimeout ||
                     (error == nr_inittimeout && DWCi_GetControl()->mUnk720 >= NN_RETRY_MAX)) {
                     fn_806A76B0(DWC_MATCH_NN, "Abort NN.\n");
-                    fn_806FC900(DWCi_GetControl()->mNNInfo.mCookie);
+                    NNCancel(DWCi_GetControl()->mNNInfo.mCookie);
                     info->mCookie = 0;
                     if (DWCi_GetControl()->mMatchType == DWC_MATCH_TYPE_CLIENT || DWCi_GetControl()->mMatchType == DWC_MATCH_TYPE_SERVER ||
                         DWCi_CountNNFailure(address)) {
@@ -4986,7 +4986,7 @@ BOOL fn_806CBB20(u8 aid, BOOL suspend, int reply) {
 // Continues with the search after this console found itself.
 BOOL fn_806CC020(void) {
     if (DWCi_GetControl()->mServerBrowser != NULL) {
-        fn_806FFE10(DWCi_GetControl()->mServerBrowser);
+        ServerBrowserClear(DWCi_GetControl()->mServerBrowser);
     }
 
     if (DWCi_GetControl()->mUnk8C8) {
@@ -5307,7 +5307,7 @@ BOOL fn_806CD150(void) {
     }
 
     if (DWCi_GetControl()->mNNInfo.mCookie != 0) {
-        fn_806FC900(DWCi_GetControl()->mNNInfo.mCookie);
+        NNCancel(DWCi_GetControl()->mNNInfo.mCookie);
         DWCi_GetControl()->mNNInfo.mCookie = 0;
         DWCi_GetControl()->mUnk720 = 0;
         DWCi_GetControl()->mUnk724 = 0;
@@ -5359,7 +5359,7 @@ void fn_806CD460(void) {
 DWCMatchControl* gControl = NULL;
 
 void fn_806CD4E0(void) {
-    fn_806FC900(DWCi_GetControl()->mNNInfo.mCookie);
+    NNCancel(DWCi_GetControl()->mNNInfo.mCookie);
     if (!sIsInNNCallback) {
         NNFreeNegotiateList();
     } else {

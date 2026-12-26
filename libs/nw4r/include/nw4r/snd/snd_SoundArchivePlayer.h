@@ -116,9 +116,12 @@ public:
     virtual void InvalidateWaveData(ut::SndConstBuffer pStart,
                                     ut::SndConstBuffer pEnd); // at 0x10
 
+    virtual u32
+    detail_ConvertLabelStringToSoundId(const char* pLabel); // at 0x28
+
     virtual StartResult
     detail_SetupSound(SoundHandle* pHandle, u32 id, bool hold,
-                      const StartInfo* pStartInfo); // at 0x28
+                      const StartInfo* pStartInfo); // at 0x2C
 
     StartResult
     detail_SetupSoundImpl(SoundHandle* pHandle, u32 id,
@@ -128,9 +131,6 @@ public:
 
     void UpdateCommonSoundParam(detail::BasicSound* pSound,
                                 const SoundArchive::SoundInfo* pCommonInfo);
-
-    virtual u32
-    detail_ConvertLabelStringToSoundId(const char* pLabel); // at 0x2C
 
     bool IsAvailable() const {
         if (mSoundArchive == NULL) {

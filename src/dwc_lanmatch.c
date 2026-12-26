@@ -162,7 +162,7 @@ static void StartSearch(void) {
     sBrowser->mIsSearchDone = TRUE;
     qr2_init(NULL, NULL, QUERY_PORT, sGameName, sGameKey, 0, 0, fn_806A8FA0, fn_806A8FB0, fn_806A8FC0, fn_806A8FD0,
              fn_806A8FE0, fn_806A8FF0, NULL);
-    sBrowser->mBrowser = fn_806FF920(sGameName, sGameName, sGameKey, 0, 10, 1, SBTrue, fn_806A8F40, NULL);
+    sBrowser->mBrowser = ServerBrowserNewA(sGameName, sGameName, sGameKey, 0, 10, 1, SBTrue, fn_806A8F40, NULL);
     sBrowser->mIsActive = TRUE;
 }
 
@@ -172,10 +172,10 @@ static void ThinkSearch(void) {
     }
 
     if (sBrowser->mIsActive) {
-        fn_806FFDD0(sBrowser->mBrowser);
+        ServerBrowserThink(sBrowser->mBrowser);
         if (sBrowser->mIsSearchDone == TRUE) {
             sBrowser->mIsSearchDone = FALSE;
-            fn_806FFBE0(sBrowser->mBrowser, SBTrue, QUERY_PORT, QUERY_PORT);
+            ServerBrowserLANUpdate(sBrowser->mBrowser, SBTrue, QUERY_PORT, QUERY_PORT);
         }
     }
     qr2_think(NULL);
@@ -183,7 +183,7 @@ static void ThinkSearch(void) {
 
 static void EndSearch(void) {
     qr2_shutdown(NULL);
-    fn_806FFA10(sBrowser->mBrowser);
+    ServerBrowserFree(sBrowser->mBrowser);
     sBrowser = NULL;
 }
 
@@ -215,13 +215,13 @@ static void ThinkListen(void) {
     int i;
     u32 ip;
 
-    if (fn_806FFEB0(sBrowser->mBrowser) < (num = sControl->mPlayerNum)) {
+    if (ServerBrowserCount(sBrowser->mBrowser) < (num = sControl->mPlayerNum)) {
         return;
     }
 
     sBrowser->mIsActive = FALSE;
     for (i = 0; i < num; i++) {
-        sBrowser->mIps[i] = SBServerGetPublicInetAddress(fn_806FFEA0(sBrowser->mBrowser, i));
+        sBrowser->mIps[i] = SBServerGetPublicInetAddress(ServerBrowserGetServer(sBrowser->mBrowser, i));
     }
     fn_806A97B0(sBrowser->mIps, 0, num - 1);
 

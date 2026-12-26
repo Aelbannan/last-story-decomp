@@ -5,39 +5,9 @@
 #include "atn/Vector3.h"
 
 #include <nw4r/math.h>
+#include <nw4r/snd/snd_Sound3DActor.h>
 #include <nw4r/snd/snd_SoundHandle.h>
 #include <nw4r/snd/snd_SoundStartable.h>
-
-namespace nw4r {
-namespace snd {
-
-class Sound3DManager;
-class SoundArchivePlayer;
-
-// Sound actor of the library version in the game, sizeof 0x80; the header of the library (snd_Sound3DActor.h) describes
-// an older one. Only the members used so far are listed.
-class Sound3DActor : public SoundStartable {
-public:
-    Sound3DActor(SoundArchivePlayer& player, Sound3DManager& manager);  // 0x80714930
-    virtual ~Sound3DActor();                                            // 0x807149C0
-
-    virtual StartResult detail_SetupSound(SoundHandle* handle, u32 id, bool hold, const StartInfo* info);
-    virtual u32 detail_ConvertLabelStringToSoundId(const char* label);
-
-    void SetUserParam(u32 param) { mUserParam = param; }
-
-    const math::VEC3& GetPosition() const { return mPosition; }
-    void SetPosition(const math::VEC3& position);  // 0x80714C50
-
-private:
-    unsigned char mUnk04[0x5C];  // +0x04: unknown
-    u32 mUserParam;              // +0x60
-    math::VEC3 mPosition;        // +0x64
-    unsigned char mUnk70[0x10];  // +0x70: unknown
-};
-
-}  // namespace snd
-}  // namespace nw4r
 
 namespace atn {
 

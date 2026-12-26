@@ -47,6 +47,8 @@ request ns_connectping - when direct negotiation with the other client has
 started
 */
 typedef enum {
+  ns_preinitsent,
+  ns_preinitack,
   ns_initsent,
   ns_initack,
   ns_connectping,
@@ -171,6 +173,7 @@ NegotiateError NNStartNatDetection(NatDetectionResultsFunc resultscallback);
 
 // Used for over-riding the default negotiation hostnames. Should not be used
 // normally.
+extern char* Matchup3Hostname;
 extern char* Matchup2Hostname;
 extern char* Matchup1Hostname;
 

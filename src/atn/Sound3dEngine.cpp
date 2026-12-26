@@ -1,13 +1,5 @@
 #include "atn/Sound3dEngine.h"
 
-namespace nw4r {
-namespace snd {
-
-Sound3DEngine::~Sound3DEngine() {}
-
-}  // namespace snd
-}  // namespace nw4r
-
 namespace atn {
 
 // 0x800CAD9C

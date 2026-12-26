@@ -15,11 +15,11 @@ ExternalSoundPlayer::~ExternalSoundPlayer() {
     }
 }
 
-void ExternalSoundPlayer::StopAllSound(int fadeFrames) {
+void ExternalSoundPlayer::DetachSoundActor(SoundActor* pActor) {
     for (BasicSoundExtPlayList::Iterator it = mSoundList.GetBeginIter();
          it != mSoundList.GetEndIter();) {
         BasicSoundExtPlayList::Iterator curr = it++;
-        curr->Stop(fadeFrames);
+        curr->DetachSoundActor(pActor);
     }
 }
 
@@ -50,6 +50,14 @@ bool ExternalSoundPlayer::AppendSound(BasicSound* pSound) {
     pSound->AttachExternalSoundPlayer(this);
 
     return true;
+}
+
+void ExternalSoundPlayer::SetPlayableSoundCount(int count) {
+    mPlayableCount = count;
+
+    while (GetPlayingSoundCount() > mPlayableCount) {
+        GetLowestPrioritySound()->Shutdown();
+    }
 }
 
 void ExternalSoundPlayer::RemoveSound(BasicSound* pSound) {

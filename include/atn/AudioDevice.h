@@ -13,6 +13,7 @@
 #include <nw4r/snd/snd_FxChorusDpl2.h>
 #include <nw4r/snd/snd_FxDelayDpl2.h>
 #include <nw4r/snd/snd_FxReverbStdDpl2.h>
+#include <nw4r/snd/snd_Sound3DManager.h>
 #include <nw4r/snd/snd_SoundArchivePlayer.h>
 #include <nw4r/snd/snd_SoundHeap.h>
 #include <nw4r/ut/ut_LinkList.h>
@@ -21,44 +22,6 @@
 namespace db {
 struct ReverbPresetParam;
 }
-
-namespace nw4r {
-namespace snd {
-
-// Manager of the library version in the game, sizeof 0x2C; the header of the library (snd_Sound3DManager.h) describes an
-// older one.
-class Sound3DManager : public detail::BasicSound::AmbientParamUpdateCallback,
-                       public detail::BasicSound::AmbientArgAllocaterCallback {
-public:
-    Sound3DManager();  // 0x80715D90
-
-    virtual void detail_Update(void*, u32 id, u32 voiceOutCount, SoundAmbientParam* param);
-    virtual u32 GetPriority(void*, u32 param);
-    virtual u32 GetVoiceOutCount(void*, u32 param);
-    virtual void* detail_AllocAmbientArg(u32 size);
-    virtual void detail_FreeAmbientArg(void*, const detail::BasicSound* sound);
-
-    u32 GetRequiredMemSize(const SoundArchive* archive);                 // 0x80715DF0
-    bool Setup(const SoundArchive* archive, unsigned char* buffer, u32 size);  // 0x80715E50
-    void SetEngine(Sound3DEngine* engine);                               // 0x80715E90
-    void SetMaxPriorityReduction(int max) { mMaxPriorityReduction = max; }
-
-    // Inlined in 0x800C7DC4 and 0x800C7E70; the names are descriptive.
-    void AddListener(Sound3DListener* listener) { mListeners.PushBack(listener); }
-    void RemoveListener(Sound3DListener* listener) { mListeners.Erase(listener); }
-
-private:
-    int mUnk08;                              // +0x08: pool of the parameters
-    Sound3DListenerList mListeners;          // +0x0C
-    Sound3DEngine* mEngine;       // +0x18
-    int mMaxPriorityReduction;               // +0x1C
-    float mUnk20;                            // +0x20
-    float mUnk24;                            // +0x24
-    int mUnk28;                              // +0x28
-};
-
-}  // namespace snd
-}  // namespace nw4r
 
 namespace atn {
 

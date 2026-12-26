@@ -4,39 +4,7 @@
 
 #include "atn/Vector3.h"
 
-#include <nw4r/math.h>
-#include <nw4r/ut.h>
-
-namespace nw4r {
-namespace snd {
-
-// Listener of the library version in the game, sizeof 0x6C; the header of the library (snd_Sound3DListener.h) describes
-// an older one. Only the members used so far are listed.
-class Sound3DListener {
-public:
-    Sound3DListener();  // 0x80715B20
-
-    void SetMatrix(const math::MTX34& matrix);  // 0x80715BA0
-
-    void SetInteriorSize(f32 size) { mInteriorSize = size; }
-    void SetMaxVolumeDistance(f32 distance) { mMaxVolumeDistance = distance; }
-    void SetUnitDistance(f32 distance) { mUnitDistance = distance; }
-
-private:
-    math::MTX34 mMtx;           // +0x00
-    f32 mInteriorSize;          // +0x30
-    f32 mMaxVolumeDistance;     // +0x34
-    f32 mUnitDistance;          // +0x38
-    unsigned char mUnk3C[0x28];  // +0x3C: unknown
-
-public:
-    NW4R_UT_LINKLIST_NODE_DECL();  // +0x64
-};
-
-NW4R_UT_LINKLIST_TYPEDEF_DECL(Sound3DListener);
-
-}  // namespace snd
-}  // namespace nw4r
+#include <nw4r/snd/snd_Sound3DListener.h>
 
 namespace atn {
 

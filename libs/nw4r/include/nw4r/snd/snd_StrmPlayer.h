@@ -36,6 +36,7 @@ public:
         START_OFFSET_TYPE_MILLISEC
     };
 
+    static const int STRM_TRACK_MAX = 8;
 
 public:
     StrmPlayer();
@@ -94,6 +95,10 @@ public:
     };
 
     StrmTrack* GetPlayerTrack(int index);
+
+    bool ReadStrmDataInfo(StrmDataInfo* pInfo) const;
+    u32 GetPlaySamplePosition() const;
+    f32 GetFilledBufferPercentage() const;
 
     void Update();
     static u32 GetSampleByByte(u32 byte, SampleFormat format);
@@ -155,7 +160,6 @@ private:
     static const int LOAD_BUFFER_SIZE = 0x4000;
     static const int STRM_CHANNEL_MAX = 16;
     static const int STRM_CHANNEL_NUM_PER_TRACK = 2;
-    static const int STRM_TRACK_MAX = 8;
 
 private:
     bool LoadHeader(ut::FileStream* pFileStream, StartOffsetType offsetType,
@@ -167,8 +171,6 @@ private:
     bool SetupPlayer();
 
 
-    bool ReadStrmDataInfo(StrmDataInfo* pInfo) const;
-    u32 GetPlaySamplePosition() const;
 
     void UpdateVoiceParams(StrmTrack* pTrack);
     bool CheckDiskDriveError() const;

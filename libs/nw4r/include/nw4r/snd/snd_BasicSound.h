@@ -167,9 +167,7 @@ public:
         mSoundActor = pActor;
     }
     void AttachSoundActor(SoundActor* pActor);
-#ifdef NW4R_SND_BASIC_SOUND_CPP
     void DetachSoundActor(SoundActor* pActor);
-#endif
 
     ExternalSoundPlayer* GetExternalSoundPlayer() {
         return mExtSoundPlayer;
