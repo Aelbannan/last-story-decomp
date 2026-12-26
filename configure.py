@@ -1065,6 +1065,12 @@ config.libs.append({
     "cflags": [*cflags_gamespy, "-func_align 16"],
     "progress_category": "sdk",
     "objects": [
+        Object(Matching, "dwc/dwc_base64.c"),
+        Object(Matching, "dwc/dwc_error.c"),
+        Object(Matching, "dwc/dwc_init.c"),
+        Object(Matching, "dwc/dwc_alloc.c"),
+        Object(Matching, "dwc/dwc_report.c"),
+        Object(NonMatching, "dwc/dwc_ghttp.c"),
         Object(NonMatching, "dwc_lanmatch.c"),
         Object(NonMatching, "dwc/dwc_memfunc.c"),
         Object(Matching, "dwc/dwc_console.c"),
@@ -1104,6 +1110,7 @@ config.libs.append({
         Object(Matching, "revoex/net_mem.c"),
         Object(NonMatching, "revoex/net_md5.c"),
         Object(NonMatching, "revoex/net_aes.c"),
+        Object(NonMatching, "revoex/net_crc.c"),
     ],
 })
 config.libs.append({
@@ -1136,6 +1143,7 @@ config.libs.append({
         Object(Matching, "revolution/NWC24/NWC24Manage.c"),
         Object(NonMatching, "revolution/NWC24/NWC24Schedule.c"),
         Object(Matching, "revolution/NWC24/NWC24Ipc.c"),
+        Object(Matching, "revolution/NWC24/NWC24System.c"),
     ],
 })
 config.libs.append({
@@ -1146,6 +1154,41 @@ config.libs.append({
     "progress_category": "sdk",
     "objects": [
         Object(NonMatching, "revolution/NWC24/NWC24Time.c"),
+    ],
+})
+config.libs.append({
+    "lib": "revoex_so",
+    "src_dir": "libs/RVL_SDK/src",
+    "mw_version": "GC/3.0a5.2",
+    "cflags": [*cflags_rvl_sdk, "-lang=c99", "-ipa file"],
+    "progress_category": "sdk",
+    "objects": [
+        Object(Matching, "revolution/SO/SO.c"),
+        Object(NonMatching, "revolution/SO/SOCKET.c"),
+        Object(Matching, "revolution/SSL/SSL.c"),
+        Object(Matching, "revolution/SSL/unk_806A5C88.c"),
+    ],
+})
+config.libs.append({
+    "lib": "vf_vendored",
+    "src_dir": "libs/RVL_SDK/src",
+    "mw_version": "Wii/1.3",
+    "cflags": [*cflags_rvl_sdk, "-lang=c99", "-ipa file", "-func_align 16"],
+    "progress_category": "sdk",
+    "objects": [
+        Object(Matching, "revolution/VF/pf_memset.c"),
+        Object(Matching, "revolution/VF/pf_code.c"),
+        Object(Matching, "revolution/VF/unk_806A5DC0.c"),
+        Object(Matching, "revolution/VF/unk_806A5EF0.c"),
+        Object(Matching, "revolution/VF/pf_cp932.c"),
+        Object(Matching, "revolution/VF/unk_806A6590.c"),
+        Object(Matching, "revolution/VF/pf_init_prfile2.c"),
+        Object(Matching, "revolution/VF/unk_806A65E0.c"),
+        Object(Matching, "revolution/VF/unk_806A6600.c"),
+        Object(Matching, "revolution/VF/VFSys.c"),
+        Object(Matching, "revolution/VF/dHash.c"),
+        Object(Matching, "revolution/VF/dCommon.c"),
+        Object(Matching, "revolution/VF/unk_806A6C90.c"),
     ],
 })
 config.libs.append({

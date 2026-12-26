@@ -17,6 +17,7 @@ typedef struct NWC24Work {
     u8 data[NWC24_WORK_PUBLIC_SIZE];
 } NWC24Work;
 
+void NWC24iRegister(void);
 NWC24Err NWC24OpenLib(NWC24Work* pWork);
 NWC24Err NWC24CloseLib(void);
 BOOL NWC24IsMsgLibOpened(void);

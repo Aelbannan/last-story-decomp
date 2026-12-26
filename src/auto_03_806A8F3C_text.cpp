@@ -32,8 +32,6 @@ void fn_806A9170() { /* TODO */ }
 // fn_806A9290 @ 0x806a9290 size 0x16c
 void fn_806A9290() { /* TODO */ }
 
-// fn_806A93FC @ 0x806a93fc size 0x4
-void fn_806A93FC() { /* TODO */ }
 
 // fn_806A9400 @ 0x806a9400 size 0x18
 void fn_806A9400() { /* TODO */ }
@@ -1115,8 +1113,8 @@ void fn_806D7A50() { /* TODO */ }
 // fn_806D7A60 @ 0x806d7a60 size 0x10
 void fn_806D7A60() { /* TODO */ }
 
-// fn_806D7A70 @ 0x806d7a70 size 0x1c
-void fn_806D7A70() { /* TODO */ }
+// gsiMemoryCallbacksSet @ 0x806d7a70 size 0x1c
+void gsiMemoryCallbacksSet() { /* TODO */ }
 
 // fn_806D7A90 @ 0x806d7a90 size 0x10
 void fn_806D7A90() { /* TODO */ }
@@ -2282,23 +2280,23 @@ void fn_806F3C40() { /* TODO */ }
 // fn_806F3D00 @ 0x806f3d00 size 0x1d8
 void fn_806F3D00() { /* TODO */ }
 
-// fn_806F3EE0 @ 0x806f3ee0 size 0x5c
-void fn_806F3EE0() { /* TODO */ }
+// ghttpStartup @ 0x806f3ee0 size 0x5c
+void ghttpStartup() { /* TODO */ }
 
-// fn_806F3F40 @ 0x806f3f40 size 0x6c
-void fn_806F3F40() { /* TODO */ }
+// ghttpCleanup @ 0x806f3f40 size 0x6c
+void ghttpCleanup() { /* TODO */ }
 
-// fn_806F3FB0 @ 0x806f3fb0 size 0x224
-void fn_806F3FB0() { /* TODO */ }
+// ghttpGetExA @ 0x806f3fb0 size 0x224
+void ghttpGetExA() { /* TODO */ }
 
-// fn_806F41E0 @ 0x806f41e0 size 0xc
-void fn_806F41E0() { /* TODO */ }
+// ghttpThink @ 0x806f41e0 size 0xc
+void ghttpThink() { /* TODO */ }
 
-// fn_806F41F0 @ 0x806f41f0 size 0x44
-void fn_806F41F0() { /* TODO */ }
+// ghttpCancelRequest @ 0x806f41f0 size 0x44
+void ghttpCancelRequest() { /* TODO */ }
 
-// fn_806F4240 @ 0x806f4240 size 0x38
-void fn_806F4240() { /* TODO */ }
+// ghttpSetThrottle @ 0x806f4240 size 0x38
+void ghttpSetThrottle() { /* TODO */ }
 
 // fn_806F4280 @ 0x806f4280 size 0x5c
 void fn_806F4280() { /* TODO */ }

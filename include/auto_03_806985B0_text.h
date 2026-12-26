@@ -577,8 +577,8 @@ void fn_806A2290();
 // NWC24iPrepareShutdown @ 0x806a22ac size 0xc0
 void NWC24iPrepareShutdown();
 
-// fn_806A236C @ 0x806a236c size 0xd0
-void fn_806A236C();
+// NWC24Shutdown @ 0x806a236c size 0xd0
+void NWC24Shutdown();
 
 // fn_806A243C @ 0x806a243c size 0xa0
 void fn_806A243C();
@@ -592,50 +592,50 @@ void fn_806A257C();
 // fn_806A264C @ 0x806a264c size 0x144
 void fn_806A264C();
 
-// fn_806A2790 @ 0x806a2790 size 0x1cc
-void fn_806A2790();
+// SOInit @ 0x806a2790 size 0x1cc
+void SOInit();
 
-// fn_806A295C @ 0x806a295c size 0xfc
-void fn_806A295C();
+// SOFinish @ 0x806a295c size 0xfc
+void SOFinish();
 
-// fn_806A2A58 @ 0x806a2a58 size 0xc
-void fn_806A2A58();
+// SOStartup @ 0x806a2a58 size 0xc
+void SOStartup();
 
-// fn_806A2A64 @ 0x806a2a64 size 0x428
-void fn_806A2A64();
+// SOStartupEx @ 0x806a2a64 size 0x428
+void SOStartupEx();
 
-// fn_806A2E8C @ 0x806a2e8c size 0x1b0
-void fn_806A2E8C();
+// SOCleanup @ 0x806a2e8c size 0x1b0
+void SOCleanup();
 
-// fn_806A303C @ 0x806a303c size 0xc
-void fn_806A303C();
+// SOiGetSysWork @ 0x806a303c size 0xc
+void SOiGetSysWork();
 
-// fn_806A3048 @ 0x806a3048 size 0x8
-void fn_806A3048();
+// SOiIsBufferAddrCheck @ 0x806a3048 size 0x8
+void SOiIsBufferAddrCheck();
 
-// fn_806A3050 @ 0x806a3050 size 0x50
-void fn_806A3050();
+// SOiIsInitialized @ 0x806a3050 size 0x50
+void SOiIsInitialized();
 
-// fn_806A30A0 @ 0x806a30a0 size 0xe8
-void fn_806A30A0();
+// SOiAlloc @ 0x806a30a0 size 0xe8
+void SOiAlloc();
 
-// fn_806A3188 @ 0x806a3188 size 0x34
-void fn_806A3188();
+// SOiFree @ 0x806a3188 size 0x34
+void SOiFree();
 
-// fn_806A31BC @ 0x806a31bc size 0xe8
-void fn_806A31BC();
+// SOiPrepare @ 0x806a31bc size 0xe8
+void SOiPrepare();
 
-// fn_806A32A4 @ 0x806a32a4 size 0x5c
-void fn_806A32A4();
+// SOiConclude @ 0x806a32a4 size 0x5c
+void SOiConclude();
 
-// fn_806A3300 @ 0x806a3300 size 0x2d8
-void fn_806A3300();
+// SOiPrepareTempRm @ 0x806a3300 size 0x2d8
+void SOiPrepareTempRm();
 
-// fn_806A35D8 @ 0x806a35d8 size 0xe4
-void fn_806A35D8();
+// SOiConcludeTempRm @ 0x806a35d8 size 0xe4
+void SOiConcludeTempRm();
 
-// fn_806A36BC @ 0x806a36bc size 0x138
-void fn_806A36BC();
+// SOiWaitForDHCPEx @ 0x806a36bc size 0x138
+void SOiWaitForDHCPEx();
 
 // fn_806A37F4 @ 0x806a37f4 size 0xd4
 void fn_806A37F4();
@@ -667,8 +667,8 @@ void fn_806A3D74();
 // fn_806A3D9C @ 0x806a3d9c size 0x24
 void fn_806A3D9C();
 
-// fn_806A3DC0 @ 0x806a3dc0 size 0x130
-void fn_806A3DC0();
+// SOFcntl @ 0x806a3dc0 size 0x130
+void SOFcntl();
 
 // fn_806A3EF0 @ 0x806a3ef0 size 0xb4
 void fn_806A3EF0();
@@ -700,23 +700,23 @@ void fn_806A4278();
 // fn_806A4530 @ 0x806a4530 size 0x22c
 void fn_806A4530();
 
-// fn_806A475C @ 0x806a475c size 0x78
-void fn_806A475C();
+// SOGetHostID @ 0x806a475c size 0x78
+void SOGetHostID();
 
 // fn_806A47D4 @ 0x806a47d4 size 0x140
 void fn_806A47D4();
 
-// fn_806A4914 @ 0x806a4914 size 0x2e4
-void fn_806A4914();
+// SOGetAddrInfo @ 0x806a4914 size 0x2e4
+void SOGetAddrInfo();
 
-// fn_806A4BF8 @ 0x806a4bf8 size 0x64
-void fn_806A4BF8();
+// SOFreeAddrInfo @ 0x806a4bf8 size 0x64
+void SOFreeAddrInfo();
 
 // fn_806A4C5C @ 0x806a4c5c size 0x104
 void fn_806A4C5C();
 
-// fn_806A4D60 @ 0x806a4d60 size 0x1dc
-void fn_806A4D60();
+// SOGetInterfaceOpt @ 0x806a4d60 size 0x1dc
+void SOGetInterfaceOpt();
 
 // fn_806A4F3C @ 0x806a4f3c size 0x158
 void fn_806A4F3C();
@@ -736,11 +736,11 @@ void fn_806A54D8();
 // fn_806A5798 @ 0x806a5798 size 0xac
 void fn_806A5798();
 
-// fn_806A5844 @ 0x806a5844 size 0x16c
-void fn_806A5844();
+// SSLSetClientCert @ 0x806a5844 size 0x16c
+void SSLSetClientCert();
 
-// fn_806A59B0 @ 0x806a59b0 size 0x148
-void fn_806A59B0();
+// SSLSetRootCA @ 0x806a59b0 size 0x148
+void SSLSetRootCA();
 
 // fn_806A5AF8 @ 0x806a5af8 size 0xc8
 void fn_806A5AF8();
@@ -889,11 +889,11 @@ void fn_806A76A0();
 // fn_806A76B0 @ 0x806a76b0 size 0x34c
 void fn_806A76B0();
 
-// fn_806A7A00 @ 0x806a7a00 size 0x48
-void fn_806A7A00();
+// DWC_InitGHTTP @ 0x806a7a00 size 0x48
+void DWC_InitGHTTP();
 
-// fn_806A7A50 @ 0x806a7a50 size 0xc0
-void fn_806A7A50();
+// DWC_ShutdownGHTTP @ 0x806a7a50 size 0xc0
+void DWC_ShutdownGHTTP();
 
 // fn_806A7B10 @ 0x806a7b10 size 0x38
 void fn_806A7B10();
@@ -904,8 +904,8 @@ void fn_806A7B50();
 // fn_806A7C90 @ 0x806a7c90 size 0x30
 void fn_806A7C90();
 
-// fn_806A7CC0 @ 0x806a7cc0 size 0x78
-void fn_806A7CC0();
+// DWC_GetGHTTPDataEx @ 0x806a7cc0 size 0x78
+void DWC_GetGHTTPDataEx();
 
 // fn_806A7D40 @ 0x806a7d40 size 0x264
 void fn_806A7D40();

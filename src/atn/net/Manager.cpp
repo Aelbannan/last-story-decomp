@@ -27,10 +27,10 @@ struct NetworkConfig {
     void (*mFree)(unsigned long name, unsigned char* block, long size);
 };
 
-int fn_806A2790(const NetworkConfig* config);
-void fn_806A295C();
-int fn_806A2A58();
-void fn_806A2E8C();
+int SOInit(const NetworkConfig* config);
+void SOFinish();
+int SOStartup();
+void SOCleanup();
 int fn_806A7020(int* code, unsigned int* type);
 void fn_806A70E0();
 void fn_806A7150(int type, const char* name, unsigned long gameCode, unsigned char* (*alloc)(int, unsigned long, int),
@@ -191,7 +191,7 @@ int Manager::fn_80508FB0() {
     memset(&config, 0, sizeof(config));
     config.mAlloc = fn_8050D680;
     config.mFree = fn_8050D72C;
-    int error = fn_806A2790(&config);
+    int error = SOInit(&config);
     if (error != 0) {
         switch (error) {
             case -7:
@@ -210,7 +210,7 @@ int Manager::fn_80508FB0() {
         return 0;
     }
     if (mUnkC215 != 1 || mUnkC218 != 1) {
-        error = fn_806A2A58();
+        error = SOStartup();
         if (error != 0) {
             AddError(5, error);
             return 0;
@@ -511,8 +511,8 @@ inline void Manager::Disconnect() {
     }
     fn_80509F0C();
     mErrors.clear();
-    fn_806A2E8C();
-    fn_806A295C();
+    SOCleanup();
+    SOFinish();
 }
 
 int Manager::fn_80509F4C() {

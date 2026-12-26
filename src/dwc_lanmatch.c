@@ -1,10 +1,17 @@
 #include "dwc_lanmatch.h"
 
 #include "dwc/dwc_common.h"
+#include "dwc/dwc_gamespy.h"
 
 #include <string.h>
 
+#define KIND_LAN_MATCH 5
+
 #define PORT 12345
+#define QUERY_PORT 0x2B67
+#define CONNECT_TIMEOUT 10000 // msec
+#define ADDRESS_TIMEOUT 10000 // msec
+#define ERROR_NO_ADDRESS 6
 #define PLAYER_MAX 16
 
 enum LanMatchState {
@@ -13,6 +20,7 @@ enum LanMatchState {
     LAN_MATCH_STATE_ACCEPT = 2,
     LAN_MATCH_STATE_CONNECT = 3,
     LAN_MATCH_STATE_CONNECTED = 4,
+    LAN_MATCH_STATE_CONNECTING = 5,
     LAN_MATCH_STATE_6 = 6,
     LAN_MATCH_STATE_START = 7,
     LAN_MATCH_STATE_PLAY = 8
@@ -43,11 +51,18 @@ typedef struct LanMatchPeer {
     /* 0x04 */ BOOL mIsComplete;
 } LanMatchPeer;
 
+// Search of the consoles
+typedef struct LanMatchBrowser {
+    /* 0x00 */ ServerBrowser mBrowser;
+    /* 0x04 */ BOOL mIsSearchDone;
+    /* 0x08 */ BOOL mIsActive;
+    /* 0x0C */ u32 mIps[PLAYER_MAX];
+} LanMatchBrowser;
+
 typedef struct LanMatchControl {
     /* 0x000 */ int mState;
-    /* 0x004 */ u8 mUnk004[0x8];
-    /* 0x00C */ BOOL mIsSearchDone;
-    /* 0x010 */ u8 mUnk010[0x44];
+    /* 0x004 */ int mUnk004;
+    /* 0x008 */ LanMatchBrowser mBrowser;
     /* 0x054 */ LanMatchSocket mSocket;
     /* 0x12C */ LanMatchPlayerList mPlayerList;
     /* 0x170 */ u32 mMyIp;
@@ -57,10 +72,15 @@ typedef struct LanMatchControl {
     /* 0x1FC */ void (*mStartCallback)(int result);
     /* 0x200 */ void (*mRecvCallback)(int player, GT2Byte* message, int size);
     /* 0x204 */ void (*mSendCallback)(int size, int player);
+    /* 0x208 */ u64 mStartTime;
 } LanMatchControl;
 
 static LanMatchControl* sControl;
 static LanMatchSocket* sSocket;
+static LanMatchBrowser* sBrowser;
+
+static const char* const sGameName = "dwctest";
+static const char* const sGameKey = "d4q9GZ";
 
 static GT2Connection* AddConnection(int player) {
     int slot;
@@ -123,11 +143,207 @@ static int FindPeer(GT2Connection connection) {
     return player;
 }
 
-static void SendToPlayer(int player, const LanMatchPlayerList* data, int size) {
-    gt2Send(*GetConnection(player), (const GT2Byte*)data, size, GT2True);
+static void SendToPlayer(int player, const GT2Byte* data, int size, GT2Bool reliable) {
+    gt2Send(*GetConnection(player), data, size, reliable);
     if (sControl->mState == LAN_MATCH_STATE_PLAY) {
         sControl->mSendCallback(size, player);
     }
+}
+
+static void ConnectToPlayer(u32 ip, int player) {
+    GT2Connection* connection = AddConnection(player);
+
+    gt2Connect(sSocket->mSocket, connection, gt2AddressToString(ip, PORT, NULL), NULL, 0, CONNECT_TIMEOUT,
+               &sSocket->mCallbacks, GT2False);
+}
+
+static void StartSearch(void) {
+    sBrowser = &sControl->mBrowser;
+    sBrowser->mIsSearchDone = TRUE;
+    qr2_init(NULL, NULL, QUERY_PORT, sGameName, sGameKey, 0, 0, fn_806A8FA0, fn_806A8FB0, fn_806A8FC0, fn_806A8FD0,
+             fn_806A8FE0, fn_806A8FF0, NULL);
+    sBrowser->mBrowser = fn_806FF920(sGameName, sGameName, sGameKey, 0, 10, 1, SBTrue, fn_806A8F40, NULL);
+    sBrowser->mIsActive = TRUE;
+}
+
+static void ThinkSearch(void) {
+    if (sBrowser->mBrowser == NULL) {
+        return;
+    }
+
+    if (sBrowser->mIsActive) {
+        fn_806FFDD0(sBrowser->mBrowser);
+        if (sBrowser->mIsSearchDone == TRUE) {
+            sBrowser->mIsSearchDone = FALSE;
+            fn_806FFBE0(sBrowser->mBrowser, SBTrue, QUERY_PORT, QUERY_PORT);
+        }
+    }
+    qr2_think(NULL);
+}
+
+static void EndSearch(void) {
+    qr2_shutdown(NULL);
+    fn_806FFA10(sBrowser->mBrowser);
+    sBrowser = NULL;
+}
+
+static void CloseSocket(void) {
+    gt2CloseAllConnections(sSocket->mSocket);
+    gt2CloseSocket(sSocket->mSocket);
+    sSocket = NULL;
+}
+
+// 0x806A8200: starts the match
+void fn_806A8200(int arg0) {
+    sControl = fn_806A72E0(KIND_LAN_MATCH, sizeof(LanMatchControl));
+    memset(sControl, 0, sizeof(LanMatchControl));
+    sControl->mState = LAN_MATCH_STATE_ERROR;
+    sControl->mMyPlayer = -1;
+    sControl->mStartTime = OSGetTime();
+}
+
+void fn_806A8270(void (*callback)(int player, GT2Byte* message, int size)) {
+    sControl->mRecvCallback = callback;
+}
+
+void fn_806A8280(void (*callback)(int size, int player)) {
+    sControl->mSendCallback = callback;
+}
+
+static void ThinkListen(void) {
+    int num;
+    int i;
+    u32 ip;
+
+    if (fn_806FFEB0(sBrowser->mBrowser) < (num = sControl->mPlayerNum)) {
+        return;
+    }
+
+    sBrowser->mIsActive = FALSE;
+    for (i = 0; i < num; i++) {
+        sBrowser->mIps[i] = SBServerGetPublicInetAddress(fn_806FFEA0(sBrowser->mBrowser, i));
+    }
+    fn_806A97B0(sBrowser->mIps, 0, num - 1);
+
+    // The console with the lowest address is the server.
+    ip = sBrowser->mIps[0];
+    if (ip != sControl->mMyIp) {
+        sControl->mState = LAN_MATCH_STATE_CONNECTING;
+        ConnectToPlayer(ip, 0);
+    }
+}
+
+// 0x806A8290: does the work of each frame
+void fn_806A8290(void) {
+    int i;
+
+    if (sControl == NULL) {
+        return;
+    }
+
+    if (sControl->mState > LAN_MATCH_STATE_ERROR) {
+        gt2Think(sSocket->mSocket);
+        if (sControl->mState < LAN_MATCH_STATE_PLAY) {
+            ThinkSearch();
+        }
+    }
+
+    switch (sControl->mState) {
+        case LAN_MATCH_STATE_ERROR:
+            sControl->mMyIp = SOGetHostID();
+            if (sControl->mMyIp != 0) {
+                fn_806A76B0(DWC_INFO, "spCntl->mAddr = %s\n", gt2AddressToString(sControl->mMyIp, 0, NULL));
+                sControl->mState = LAN_MATCH_STATE_LISTEN;
+                fn_806A9000(sControl->mMyIp);
+                StartSearch();
+            } else {
+                u64 now = OSGetTime();
+
+                if (now - sControl->mStartTime > (u64)ADDRESS_TIMEOUT * (DWC_BUS_CLOCK / 4 / 1000)) {
+                    sControl->mStartCallback(ERROR_NO_ADDRESS);
+                    fn_806A8DB0();
+                }
+            }
+            break;
+        case LAN_MATCH_STATE_LISTEN:
+            ThinkListen();
+            break;
+        case LAN_MATCH_STATE_CONNECT:
+            if (sControl->mMyPlayer == -1) {
+                break;
+            }
+
+            // The consoles connect to those before them, the last one first.
+            for (i = sControl->mPlayerNum - 1; i > 0; i--) {
+                if (i != sControl->mMyPlayer && GetConnection(i) == NULL) {
+                    if (i > sControl->mMyPlayer) {
+                        sControl->mState = LAN_MATCH_STATE_6;
+                        ConnectToPlayer(sControl->mPeers[i].mIp, i);
+                    }
+                    break;
+                }
+            }
+
+            if (i == 0) {
+                sControl->mState = LAN_MATCH_STATE_START;
+                sControl->mPlayerList.mPlayer = 1;
+                SendToPlayer(0, (const GT2Byte*)&sControl->mPlayerList, sizeof(sControl->mPlayerList), GT2True);
+            }
+            break;
+        case LAN_MATCH_STATE_CONNECTED:
+            for (i = 1; i < sControl->mPlayerNum; i++) {
+                if (!sControl->mPeers[i].mIsComplete) {
+                    break;
+                }
+            }
+
+            if (i == sControl->mPlayerNum) {
+                sControl->mPlayerList.mPlayer = 2;
+                for (i = 1; i < sControl->mPlayerNum; i++) {
+                    SendToPlayer(i, (const GT2Byte*)&sControl->mPlayerList, sizeof(sControl->mPlayerList), GT2True);
+                }
+                sControl->mState = LAN_MATCH_STATE_PLAY;
+                sControl->mStartCallback(0);
+            }
+            break;
+    }
+}
+
+// 0x806A8D90: sets the number of players and the callback for the start or the error
+BOOL fn_806A8D90(int playerNum, void (*callback)(int result)) {
+    sControl->mPlayerNum = playerNum;
+    sControl->mStartCallback = callback;
+    return TRUE;
+}
+
+// 0x806A8DB0: ends the match
+void fn_806A8DB0(void) {
+    EndSearch();
+    CloseSocket();
+    if (sControl != NULL) {
+        fn_806A7400(KIND_LAN_MATCH, sControl, 0);
+        sControl = NULL;
+    }
+}
+
+// 0x806A8E40: number of this console, or -1 before the start
+int fn_806A8E40(void) {
+    if (sControl->mState >= LAN_MATCH_STATE_PLAY && sControl->mMyPlayer >= 0) {
+        return sControl->mMyPlayer;
+    }
+
+    return -1;
+}
+
+// 0x806A8E70: number of the players that are connected, with this console
+int fn_806A8E70(void) {
+    return sSocket->mPlayerNum;
+}
+
+// 0x806A8E80: sends a message to a player
+BOOL fn_806A8E80(int player, const GT2Byte* message, int size, GT2Bool reliable) {
+    SendToPlayer(player, message, size, reliable);
+    return TRUE;
 }
 
 void cn_sockerror(GT2Socket socket) {
@@ -137,7 +353,7 @@ void cn_sockerror(GT2Socket socket) {
 void fn_806A8F40(ServerBrowser browser, SBCallbackReason reason, SBServer server, void* userData) {
     fn_806A76B0(DWC_INFO, "CBServerBrowsing:(%d)\n", reason);
     if (reason == sbc_updatecomplete) {
-        sControl->mIsSearchDone = TRUE;
+        sControl->mBrowser.mIsSearchDone = TRUE;
     }
 }
 
@@ -168,6 +384,7 @@ static void fn_806A9420(GT2Socket socket, GT2Connection connection, unsigned int
 
 void fn_806A9000(u32 ip) {
     int i;
+    const char* address;
 
     sSocket = &sControl->mSocket;
     sSocket->mPlayerNum = 1;
@@ -181,7 +398,8 @@ void fn_806A9000(u32 ip) {
     sSocket->mCallbacks.received = fn_806A9290;
     sSocket->mCallbacks.closed = fn_806A9400;
 
-    gt2CreateSocket(&sSocket->mSocket, gt2AddressToString(ip, PORT, NULL), 0, 0, cn_sockerror);
+    address = gt2AddressToString(ip, PORT, NULL);
+    gt2CreateSocket(&sSocket->mSocket, address, 0, 0, cn_sockerror);
     gt2Listen(sSocket->mSocket, fn_806A9420);
 }
 
@@ -246,7 +464,9 @@ static void fn_806A9420(GT2Socket socket, GT2Connection connection, unsigned int
             // fallthrough
         case LAN_MATCH_STATE_ACCEPT:
             if (sSocket->mPlayerNum < sControl->mPlayerNum) {
-                *AddConnection(sSocket->mPlayerNum++) = connection;
+                GT2Connection* entry = AddConnection(sSocket->mPlayerNum++);
+
+                *entry = connection;
                 gt2Accept(connection, &sSocket->mCallbacks);
                 isAccepted = TRUE;
 
@@ -261,7 +481,7 @@ static void fn_806A9420(GT2Socket socket, GT2Connection connection, unsigned int
                         sControl->mPlayerList.mIps[i] = gt2GetRemoteIP(*GetConnection(i));
                     }
                     for (i = 1; i < sSocket->mPlayerNum; i++) {
-                        SendToPlayer(i, &sControl->mPlayerList, sizeof(sControl->mPlayerList));
+                        SendToPlayer(i, (const GT2Byte*)&sControl->mPlayerList, sizeof(sControl->mPlayerList), GT2True);
                     }
                 }
             }
@@ -282,16 +502,16 @@ static void fn_806A9420(GT2Socket socket, GT2Connection connection, unsigned int
                 sControl->mState);
 }
 
-static void SwapIps(u32* list, int a, int b) {
+static void SwapIps(u32* list, s32 a, s32 b) {
     u32 ip = list[a];
 
     list[a] = list[b];
     list[b] = ip;
 }
 
-void fn_806A97B0(u32* list, int left, int right) {
-    int last;
-    int i;
+void fn_806A97B0(u32* list, s32 left, s32 right) {
+    s32 last;
+    s32 i;
 
     if (left >= right) {
         return;

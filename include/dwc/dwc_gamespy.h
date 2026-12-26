@@ -43,6 +43,7 @@ SBServer fn_806FFEA0(ServerBrowser browser, int index);
 int fn_806FFEB0(ServerBrowser browser);
 void fn_806FFD80(ServerBrowser browser, SBServer server); // removes the server
 SBError fn_806FFDD0(ServerBrowser browser);               // think
+SBError fn_806FFBE0(ServerBrowser browser, SBBool async, unsigned short startPort, unsigned short endPort); // LAN
 SBState fn_806FFE50(ServerBrowser browser);
 void NNThink(void); // think of the NAT negotiation
 void fn_806FFEC0(ServerBrowser browser, SBBool ascending, const char* key, SBCompareMode mode);
@@ -64,9 +65,6 @@ qr2_error_t qr2_init_socketA(qr2_t* qr2, SOCKET socket, int port, const char* ga
                         qr2_keylistcallback_t keyListCallback, qr2_countcallback_t countCallback,
                         qr2_adderrorcallback_t errorCallback, void* param);
 void qr2_parse_queryA(qr2_t qr2, char* data, int size, struct sockaddr* address);
-
-u32 fn_806A475C(void); // address of this console
-u32 SONtoHl(u32 value); // network to host byte order
 
 void CloseStatsConnection(void);
 

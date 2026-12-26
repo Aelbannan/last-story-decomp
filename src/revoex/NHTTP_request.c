@@ -10,8 +10,8 @@ int SOConnect(int socket, const NHTTPSocketAddress* address);
 int SORecv(int socket, char* buffer, int size, int flags);
 int SOSend(int socket, const char* data, int size, int flags);
 int SOShutdown(int socket, int how);
-int fn_806A4914(const char* host, const char* service, const NHTTPAddressInfo* hints, NHTTPAddressInfo** result);
-void fn_806A4BF8(NHTTPAddressInfo* info);
+int SOGetAddrInfo(const char* host, const char* service, const NHTTPAddressInfo* hints, NHTTPAddressInfo** result);
+void SOFreeAddrInfo(NHTTPAddressInfo* info);
 int SOSetSockOpt(int socket, int level, int option, const int* value, int size);
 u16 SOHtoNs(u16 value);
 
@@ -21,8 +21,8 @@ int SSLDoHandshake(int ssl);
 int SSLRead(int ssl, char* buffer, int size);
 int SSLWrite(int ssl, const char* data, int size);
 int SSLShutdown(int ssl);
-int fn_806A5844(int ssl, const u8* certificate, int certificateSize, const u8* key, int keySize);
-int fn_806A59B0(int ssl, const u8* rootCa, int size);
+int SSLSetClientCert(int ssl, const u8* certificate, int certificateSize, const u8* key, int keySize);
+int SSLSetRootCA(int ssl, const u8* rootCa, int size);
 int SSLSetBuiltinRootCA(int ssl, int id);
 int SSLSetBuiltinClientCert(int ssl, int id);
 
@@ -699,13 +699,13 @@ int fn_8069C10C(NHTTPBgnEndInfo* info, NHTTPMutexInfo* mutexInfo, NHTTPRequest* 
             return -1005;
         }
     } else if (request->clientCert != NULL && request->clientKey != NULL) {
-        if (fn_806A5844(request->ssl, request->clientCert, request->clientCertSize, request->clientKey,
+        if (SSLSetClientCert(request->ssl, request->clientCert, request->clientCertSize, request->clientKey,
                         request->clientKeySize) != 0) {
             return -1005;
         }
     }
     if (request->rootCa != NULL) {
-        if (fn_806A59B0(request->ssl, request->rootCa, request->rootCaSize) != 0) {
+        if (SSLSetRootCA(request->ssl, request->rootCa, request->rootCaSize) != 0) {
             return -1004;
         }
     } else {
@@ -904,9 +904,9 @@ u32 fn_8069C73C(NHTTPRequest* request, const char* host) {
     u32 address = 0;
     NHTTPAddressInfo* info;
 
-    if (fn_806A4914(host, NULL, NULL, &info) == 0) {
+    if (SOGetAddrInfo(host, NULL, NULL, &info) == 0) {
         fn_8069C7B0((char*)&address, (char*)&info->address->address, sizeof(address));
-        fn_806A4BF8(info);
+        SOFreeAddrInfo(info);
     } else {
         address = 0;
     }

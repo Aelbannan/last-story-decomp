@@ -1916,7 +1916,7 @@ NegotiateError fn_806BC4C0(BOOL isChild, int cookie, DWCNodeInfo* node) {
                 fn_806A76B0(DWC_MATCH_NN, "Server[%u] is behind NAT.\n", node->mProfileId);
                 needNN = TRUE;
             }
-        } else if (DWCi_IsPrivateAddress(SONtoHl(fn_806A475C()))) {
+        } else if (DWCi_IsPrivateAddress(SONtoHl(SOGetHostID()))) {
             fn_806A76B0(DWC_MATCH_NN, "Server[%u] is not behind NAT. But I'm behind NAT.\n", node->mProfileId);
             needNN = TRUE;
         } else {
@@ -1933,7 +1933,7 @@ NegotiateError fn_806BC4C0(BOOL isChild, int cookie, DWCNodeInfo* node) {
             u32 data[2];
             int sendError;
 
-            data[0] = fn_806A475C();
+            data[0] = SOGetHostID();
             data[1] = DWCi_SwapEndian(gt2GetLocalPort(*DWCi_GetControl()->mGt2Socket));
             sendError = fn_806BC860(COMMAND_SERVER_ADDRESS, node->mProfileId, node->mPublicIp, node->mPublicPort, data,
                                     2);

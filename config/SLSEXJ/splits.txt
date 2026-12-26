@@ -4930,8 +4930,121 @@ revolution/NWC24/NWC24Ipc.c:
 	.text       start:0x806A2138 end:0x806A22AC
 	.sbss       start:0x80880420 end:0x80880428
 
+revolution/NWC24/NWC24System.c:
+	.text       start:0x806A22AC end:0x806A243C
+	.data       start:0x807BCA20 end:0x807BCA68
+	.bss        start:0x80834080 end:0x808340E0
+	.sdata      start:0x8087EDD8 end:0x8087EDE0
+	.sbss       start:0x80880428 end:0x80880438
+
+revoex/net_crc.c:
+	.text       start:0x806A243C end:0x806A2790
+
+revolution/SO/SO.c:
+	.text       start:0x806A2790 end:0x806A37F4
+	.data       start:0x807BCA68 end:0x807BCC48
+	.bss        start:0x808340E0 end:0x808340F8
+	.sdata      start:0x8087EDE0 end:0x8087EDE8
+	.sbss       start:0x80880438 end:0x80880448
+
+revolution/SO/SOCKET.c:
+	.text       start:0x806A37F4 end:0x806A4F3C
+	.data       start:0x807BCC48 end:0x807BCCA0
+	.bss        start:0x808340F8 end:0x80834120
+	.sdata      start:0x8087EDE8 end:0x8087EDF0
+	.sbss       start:0x80880448 end:0x80880450
+
+revolution/SSL/SSL.c:
+	.text       start:0x806A4F3C end:0x806A5C88
+	.data       start:0x807BCCA0 end:0x807BCCF8
+	.bss        start:0x80834120 end:0x80837140
+	.sdata      start:0x8087EDF0 end:0x8087EDF8
+	.sbss       start:0x80880450 end:0x80880458
+
+revolution/SSL/unk_806A5C88.c:
+	.text       start:0x806A5C88 end:0x806A5C94
+
+revolution/VF/pf_memset.c:
+	.text       start:0x806A5CA0 end:0x806A5DA0 align:16
+
+revolution/VF/pf_code.c:
+	.text       start:0x806A5DA0 end:0x806A5DC0 align:16
+
+revolution/VF/unk_806A5DC0.c:
+	.text       start:0x806A5DC0 end:0x806A5EF0 align:16
+	.bss        start:0x80837140 end:0x80837D10
+
+revolution/VF/unk_806A5EF0.c:
+	.text       start:0x806A5EF0 end:0x806A6090 align:16
+	.bss        start:0x80837D10 end:0x8085FA60
+
+revolution/VF/pf_cp932.c:
+	.text       start:0x806A6090 end:0x806A6590 align:16
+	.rodata     start:0x80767388 end:0x8076B600
+
+revolution/VF/unk_806A6590.c:
+	.text       start:0x806A6590 end:0x806A65A0 align:16
+
+revolution/VF/pf_init_prfile2.c:
+	.text       start:0x806A65A0 end:0x806A65E0 align:16
+
+revolution/VF/unk_806A65E0.c:
+	.text       start:0x806A65E0 end:0x806A6600 align:16
+	.sbss       start:0x80880458 end:0x80880460
+
+revolution/VF/unk_806A6600.c:
+	.text       start:0x806A6600 end:0x806A6760 align:16
+	.bss        start:0x8085FA60 end:0x8085FA78
+	.sbss       start:0x80880460 end:0x80880468
+
+revolution/VF/VFSys.c:
+	.text       start:0x806A6760 end:0x806A6A90 align:16
+	.bss        start:0x8085FA78 end:0x8085FAE0
+	.sbss       start:0x80880468 end:0x80880488
+
+revolution/VF/dHash.c:
+	.text       start:0x806A6A90 end:0x806A6BA0 align:16
+	.bss        start:0x8085FAE0 end:0x8085FD10
+
+revolution/VF/dCommon.c:
+	.text       start:0x806A6BA0 end:0x806A6C90 align:16
+	.bss        start:0x8085FD10 end:0x8085FF18
+
+revolution/VF/unk_806A6C90.c:
+	.text       start:0x806A6C90 end:0x806A6CA0 align:16
+
+dwc/dwc_base64.c:
+	.text       start:0x806A6CA0 end:0x806A7020 align:16
+	.data       start:0x807BCCF8 end:0x807BCD40
+
+dwc/dwc_error.c:
+	.text       start:0x806A7020 end:0x806A7150 align:16
+	.data       start:0x807BCD40 end:0x807BCDA8
+	.bss        start:0x8085FF18 end:0x8085FF20
+
+dwc/dwc_init.c:
+	.text       start:0x806A7150 end:0x806A72C0 align:16
+	.data       start:0x807BCDA8 end:0x807BCE58
+	.bss        start:0x8085FF20 end:0x8085FF28
+
+dwc/dwc_alloc.c:
+	.text       start:0x806A72C0 end:0x806A76A0 align:16
+	.data       start:0x807BCE58 end:0x807BCEB0
+	.bss        start:0x8085FF28 end:0x8085FF30
+
+dwc/dwc_report.c:
+	.text       start:0x806A76A0 end:0x806A7A00 align:16
+	.data       start:0x807BCEB0 end:0x807BD030
+	.bss        start:0x8085FF30 end:0x8085FF38
+
+dwc/dwc_ghttp.c:
+	.text       start:0x806A7A00 end:0x806A8200 align:16
+	.data       start:0x807BD030 end:0x807BD140
+	.bss        start:0x8085FF38 end:0x8085FF40
+
 dwc_lanmatch.c:
-	.text       start:0x806A8F20 end:0x806A9CA0
+	.text       start:0x806A8200 end:0x806A9CA0
+	.rodata     start:0x8076B600 end:0x8076B608
 	.data       start:0x807BD140 end:0x807BD1F0
 	.bss        start:0x8085FF40 end:0x8085FF50
 

@@ -47,9 +47,11 @@ enum DWCReportFlag {
 };
 
 // Prints a log message if its class is enabled.
+void fn_806A76A0(u32 flags);
 void fn_806A76B0(int flag, const char* format, ...);
 
-// Error state of the library: test, set (error, detailed code), clear.
+// Error state of the library: get, test, set (error, detailed code), clear.
+int fn_806A7020(int* code, int* type);
 BOOL fn_806A7110(void);
 void fn_806A7130(int error, int code);
 void fn_806A70E0(void);
@@ -65,7 +67,7 @@ void fn_806A75C0(void* buffer);
 
 // Base 64: length of the encoded text or -1.
 int fn_806A6CA0(const void* src, u32 srcSize, char* dst, u32 dstSize);
-int fn_806A6E40(const char* src, u32 srcSize, void* dst, u32 dstSize);
+int fn_806A6E40(const char* src, int srcSize, void* dst, u32 dstSize);
 
 // Checksums: the first function makes the table for a polynomial.
 void fn_806A243C(u8* table, u8 polynomial);

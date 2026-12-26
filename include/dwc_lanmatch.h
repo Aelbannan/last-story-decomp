@@ -13,6 +13,19 @@ extern "C" {
 
 void OSPanic(const char* file, int line, const char* fmt, ...);
 
+// Start, callbacks, work of each frame and end of the match
+void fn_806A8200(int arg0);
+void fn_806A8270(void (*callback)(int player, GT2Byte* message, int size));
+void fn_806A8280(void (*callback)(int size, int player));
+void fn_806A8290(void);
+BOOL fn_806A8D90(int playerNum, void (*callback)(int result));
+void fn_806A8DB0(void);
+
+// Number of this console or -1, number of connected players, message to a player
+int fn_806A8E40(void);
+int fn_806A8E70(void);
+BOOL fn_806A8E80(int player, const GT2Byte* message, int size, GT2Bool reliable);
+
 // Error callback of the socket
 void cn_sockerror(GT2Socket socket);
 
@@ -31,7 +44,7 @@ void fn_806A8FF0(qr2_error_t error, char* message, void* userData);
 void fn_806A9000(u32 ip);
 
 // Sorts addresses in ascending order.
-void fn_806A97B0(u32* list, int left, int right);
+void fn_806A97B0(u32* list, s32 left, s32 right);
 
 #ifdef __cplusplus
 }

@@ -145,10 +145,10 @@ BOOL fn_806D2F50(char* response, int size) {
     return TRUE;
 }
 
-static void fn_806D3200(void) {
+static void fn_806D3200(int state, const char* buffer, int bufferSize, int received, int total, void* param) {
 }
 
-static void fn_806D3210(char* buffer, int size, int error) {
+static void fn_806D3210(char* buffer, int size, int error, void* param) {
     sControl.mRequest = -1;
 
     if (sControl.mState == DWC_GAMESTATS_STATE_ERROR) {
@@ -286,7 +286,7 @@ void fn_806D3BF0(int server, const char* key) {
     mask = strtoul(strncpy(number, key + 44, 8), NULL, 16);
     fn_806D2D80(key + 52, secret, mul, add, mod, mask);
 
-    fn_806A7A00(0);
+    DWC_InitGHTTP(0);
     sControl.mState = DWC_GAMESTATS_STATE_READY;
     sControl.mIsInitialized = TRUE;
 }
@@ -297,7 +297,7 @@ int fn_806D3D70(void) {
             DWCi_Gamestats_SetError();
             break;
         case DWC_GAMESTATS_STATE_GET_TOKEN:
-            sControl.mRequest = fn_806A7CC0(sControl.mUrl, NULL, 0, fn_806D3200, fn_806D3210, NULL);
+            sControl.mRequest = DWC_GetGHTTPDataEx(sControl.mUrl, 0, FALSE, fn_806D3200, fn_806D3210, NULL);
             if (sControl.mRequest >= 0) {
                 sControl.mState = DWC_GAMESTATS_STATE_GETTING_TOKEN;
             } else {
@@ -310,7 +310,7 @@ int fn_806D3D70(void) {
             }
             break;
         case DWC_GAMESTATS_STATE_SEND:
-            sControl.mRequest = fn_806A7CC0(sControl.mUrl, NULL, 0, fn_806D3200, fn_806D3210, NULL);
+            sControl.mRequest = DWC_GetGHTTPDataEx(sControl.mUrl, 0, FALSE, fn_806D3200, fn_806D3210, NULL);
             if (sControl.mRequest >= 0) {
                 sControl.mState = DWC_GAMESTATS_STATE_SENDING;
             } else {
@@ -348,7 +348,7 @@ void fn_806D3F90(void) {
         sControl.mResponseSize = 0;
         sControl.mResponse = NULL;
     }
-    fn_806A7A50();
+    DWC_ShutdownGHTTP();
     sControl.mState = DWC_GAMESTATS_STATE_NOT_INITIALIZED;
     sControl.mIsInitialized = FALSE;
 }
