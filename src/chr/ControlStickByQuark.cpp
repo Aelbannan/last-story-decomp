@@ -16,6 +16,7 @@
 #include "GameVoice.h"
 #include "MemoryTag.h"
 #include "PopupTask.h"
+#include "Unk800EFB78.h"
 #include "atn/ColliBase.h"
 #include "atn/EffectManager.h"
 #include "atn/MatrixUtil.h"
@@ -32,7 +33,6 @@
 struct SkillOption;
 
 extern "C" {
-const atn::EfpFile* fn_800EFBC4(int id);
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                  unsigned int flags, const SkillOption* option, int a, int b);
 }

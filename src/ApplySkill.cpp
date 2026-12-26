@@ -20,15 +20,12 @@
 #include "MP/ManagerMP.h"
 #include "MemoryTag.h"
 #include "SkillEffectManager.h"
+#include "Unk800EFB78.h"
 #include "atn/ColliBase.h"
 #include "boost/function.hpp"
 #include "db/CharaParam.h"
 #include "db/Item.h"
 #include "db/Skill.h"
-
-extern "C" {
-int fn_800EFC64(int id);  // is there an effect for SkillBase::mUnkB0
-}
 
 const SkillOption lbl_807C6B90;
 

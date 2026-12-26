@@ -35,6 +35,14 @@ public:
         return text[length] == 0 && std::equal(c_str(), c_str() + length, text);
     }
 
+    // Inlined in 0x800E0F84.
+    static_string& operator+=(C c) {
+        size_t length = strlen(mText);
+        mText[length] = c;
+        mText[length + 1] = 0;
+        return *this;
+    }
+
     void clear() { mText[0] = 0; }  // name from LastWorld_tools.rso; inlined in 0x8047E5DC and 0x80210ACC
     // Inlined in 0x80210ACC.
     bool operator==(const C* text) const {

@@ -29,6 +29,7 @@
 #include "HomingBullet.h"
 #include "Inventory.h"
 #include "LogMessageTask.h"
+#include "Unk800EFB78.h"
 #include "MP/Chara.h"
 #include "MP/D2ACommonDialog.h"
 #include "MP/D2AMpMenu.h"
@@ -130,7 +131,6 @@ wchar_t* fn_8068B2A0(int value, wchar_t* text, int radix);
 // Values of a match that the matchmaking service has found; the last argument is the default.
 int fn_806B3AE0(int server, const char* key, int value);
 const char* fn_806B3B80(int server, const char* key, const char* value);
-const atn::EffFile* fn_800EFD04(int no);
 void fn_805011D0(MP::CharaSlot* slot);  // brings a character back
 void fn_805010C4(MP::CharaSlot* slot);
 }

@@ -61,7 +61,6 @@ struct SkillOption;
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-extern BattleResult* lbl_8087F040;
 extern const SkillOption lbl_807C6B90;  // default options
 void fn_8037EF30(GameCamera* camera, int a, int b, float c);
 int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
@@ -2497,8 +2496,8 @@ void BattleCharaTask::fn_800EE360() {
         return;
     }
     if ((mParam->mUnk9C & 0x4000) == 0x4000) {
-        if (lbl_8087F040 != 0) {
-            lbl_8087F040->AddChara(mParam->mUnkD0);
+        if (BattleResult::instance_ != 0) {
+            BattleResult::instance_->AddChara(mParam->mUnkD0);
         }
     } else if (mUnk1438 != 0 && mUnk1438->IsFreezeTask()) {
         mUnk1438->MeltTask();

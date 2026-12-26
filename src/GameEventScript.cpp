@@ -15,6 +15,7 @@
 #include "CrowdManager.h"
 #include "EnemyManager.h"
 #include "EnvSeManager.h"
+#include "Unk800EFB78.h"
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
 #include "FriendManager.h"
@@ -83,16 +84,12 @@ struct SkillOption;
 // Functions whose class has no declaration for them yet.
 extern "C" {
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, unsigned int flags, const SkillOption* option, int c, int d);
-const atn::EfpFile* fn_800EFBC4(int skillId);
-const atn::EfpFile* fn_800EFC64(int skillId);
-const atn::EfpFile* fn_800EFDA0(int skillId);
 EventTable* fn_8020F130();
 const EventInfo* fn_8020F71C(const EventTable* table, int id);
 }
 
 std::string fn_80393BEC(const int& value);  // boost::lexical_cast<std::string>
 extern "C" TacView* lbl_8087F9F8;               // instance pointer
-extern "C" BattleResult* lbl_8087F040;          // instance pointer
 extern const SkillOption lbl_807C6B90;  // default options of 0x8003EA3C
 
 namespace {
@@ -4982,8 +4979,8 @@ void GameEventScript::fn_803A6B9C(ExecResult& result, const gs::ScriptCommand* c
             GameUI::instance_->fn_803E5E64(itemId, num, success);
             atn::SE::Play(sSeNames[4], 1.0f, 0, -1);
         }
-    } else if (lbl_8087F040 != 0) {
-        lbl_8087F040->AddChara(com->mTreasureId);
+    } else if (BattleResult::instance_ != 0) {
+        BattleResult::instance_->AddChara(com->mTreasureId);
     }
     Inventory::instance_->mUnkDB0C = 1;
     result.mWait = 0;

@@ -19,6 +19,7 @@
 #include "EnemyManager.h"
 #include "EnvSeManager.h"
 #include "ErrorManager.h"
+#include "Unk800EFB78.h"
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
 #include "FriendManager.h"
@@ -106,13 +107,6 @@
 #include <revolution/os/OSTime.h>
 #include <revolution/vi/vi.h>
 
-// Data of an entry of the table at 0x8087F030 with the two camera files of a special attack. The type name is unknown.
-struct Unk800EFB78 {
-    unsigned char mUnk00[0x34];  // +0x00, unknown
-    atn::LH_Xsca mUnk34;         // +0x34
-    atn::LH_Xsca mUnk3C;         // +0x3C
-};
-
 // Result of 0x80216544: a start point. The type name is unknown.
 struct Unk80216544 {
     unsigned char mMapType;   // +0x00
@@ -132,12 +126,8 @@ void fn_800D8448(atn::CompositeIntensityTintMulti::Result* result);
 void fn_800D8458(atn::CompositeIntensityTintMulti::Result* result);
 void fn_800EBD00(PlayerTask* player, int mapType, int oldMapType);
 int fn_800EBE84(PlayerTask* player);
-void fn_800EFA18(int mapType, int mapId);
-void fn_800F13B0(BattleResult* result);
 OSCalendarTime fn_8004B20C();
 void fn_800AFEBC(atn::PostFxManager::Unk118* a, int b);
-void fn_800EF588(int mapType, int mapId);
-BattleResult* fn_800EFF68(atn::Task* parent);
 void fn_80212790();
 int fn_80214394(int level, int kind);                // number of a weapon
 int fn_802143EC(int level, int kind, int no);        // number of an armor
@@ -154,18 +144,13 @@ int fn_80547B58(NpcManager* manager);
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
 void fn_80097E80(atn::Model* model, int a);
-const char* fn_800EFE3C(int id);
-void fn_800F0D14(BattleResult* result, int a);
 const PlayerSkillParam* fn_80219074(const CharaTask* chara);  // for the level of the character
 void fn_802328DC(int a);
-void fn_800EF8DC();
 void fn_800E426C(PlayerTask* player);
 void fn_800A5B30(atn::Pad* pad, int frame);
-void fn_800F1378(BattleResult* result);
 void fn_801546F4(PlayerTask* player, int no, atn::Vector3 position, float length);
 const Unk80216544* fn_80216544(int id, int no);
 void fn_800E4278(PlayerTask* player, GameTask* game);
-Unk800EFB78* fn_800EFB78(int id);
 const AiNumbers* fn_8021CF08(int id, int no);
 void fn_8058ABF8(atn::Task* parent, int a, int b, int c);
 }
@@ -176,7 +161,6 @@ extern atn::PostFxManager* lbl_8087EF8C;
 extern int lbl_8087F438;  // the time of the start is stored
 extern GameSaveData* lbl_8087F460;  // save data for the next GameTask
 extern int lbl_8087F470;
-extern BattleResult* lbl_8087F040;
 extern ShopBuySell* lbl_8087F9C8;
 extern ShopColor* lbl_8087F9D0;
 extern ShopIdentify* lbl_8087F9D8;
@@ -466,7 +450,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     ChaseManager::SetTask(this);
     Event::Manager::SetTask(this);
     fn_803CE910(this);
-    fn_800EFF68(this);
+    BattleResult::SetTask(this);
     CrossbowMenuTask::SetTask(this);
     GimmickManager::SetTask(this);
     ColliAttrManager::SetTask(this);
@@ -1062,7 +1046,7 @@ void GameTask::LoopExecute() {
             SkillEffectManager::instance_->fn_8059C330(1);
             SkillEffectManager::instance_->FreezeTask();
             BattleTask::instance_->fn_800F3D28();
-            fn_800F13B0(lbl_8087F040);
+            BattleResult::instance_->fn_800F13B0();
             lbl_8087F8A8->fn_8054E520();
             LogMessageTask::instance_->mUnk48.clear();
             if (mNextSceneInfo.mSaveData != 0) {
@@ -1082,7 +1066,7 @@ void GameTask::LoopExecute() {
                 Event::Manager::s_Instance->fn_80483714(0, 0);
                 Event::Manager::s_Instance->fn_804805B4();
             }
-            fn_800F1378(lbl_8087F040);
+            BattleResult::instance_->fn_800F1378();
             mCamera.fn_803933A4();
             if (ChaseManager::sInstance != 0) {
                 ChaseManager::sInstance->SetDirectionDraw(0);
@@ -3132,7 +3116,7 @@ bool GameTask::fn_8036FD4C() {
     if (!lbl_8087F8A8->IsChildTaskAllQueried()) {
         loading = true;
     }
-    if (!lbl_8087F040->IsChildTaskAllQueried()) {
+    if (!BattleResult::instance_->IsChildTaskAllQueried()) {
         loading = true;
     }
     if (atn::Font::instance_->fn_8006D3F8() != 0) {
@@ -3570,7 +3554,7 @@ void GameTask::StartEvent() {
     }
     SkillEffectManager::instance_->FreezeTask();
     gmk::Unk8044D710::fn_80450B28();
-    fn_800F1378(lbl_8087F040);
+    BattleResult::instance_->fn_800F1378();
 
     atn::RenderConfig::Unk374 param = atn::RenderConfig::GetInstance()->GetUnk374();
     param.mEnabled = 0;
@@ -4328,7 +4312,7 @@ void GameTask::fn_80374964(int state) {
         BattleTask::instance_->fn_8010AC60();
     }
     if (mUnk5638 == 1 || mUnk5638 == 3) {
-        fn_800F0D14(lbl_8087F040, 0);
+        BattleResult::instance_->fn_800F0D14(0);
         if (GameSoundControl::instance_ != 0) {
             GameSoundControl::instance_->fn_803CDC48();
         }

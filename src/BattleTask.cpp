@@ -66,6 +66,7 @@
 #include "db/Skill.h"
 #include "gmk/ScriptParam.h"
 #include "macros.h"
+#include "Unk800EFB78.h"
 
 extern const atn::Vector2 lbl_807C7028;  // (0, 0)
 
@@ -176,16 +177,8 @@ struct ExplodeParam {
 };
 
 extern "C" {
-const char* fn_800EFF04(int id);            // sound of the shot of an entry of that table
-const atn::EffFile* fn_800EFD04(int id);    // effect of the bullet
 int fn_8021E48C(int id, unsigned int flags);  // draws an entry of a treasure table
-int fn_800EF91C();                  // are the files of the table at 0x8087F030 loading
 const char* fn_8020BD78(int no);  // name of a state of a weapon (?)
-
-// Effects and sound of an entry of the table at 0x8087F030, by the number of the entry. Null if there is none.
-const atn::EfpFile* fn_800EFBC4(int id);
-const atn::EfpFile* fn_800EFDA0(int id);
-const char* fn_800EFE3C(int id);
 int fn_8021BE98(wchar_t* name, const db::wp::SP* sp);  // text of a special effect of a weapon; 0 without one
 }
 

@@ -8,6 +8,7 @@
 #include "GameVoice.h"
 #include "HomingBullet.h"
 #include "SetConfig.h"
+#include "Unk800EFB78.h"
 #include "atn/MatrixUtil.h"
 #include "atn/RenderConfig.h"
 #include "atn/SE.h"
@@ -15,11 +16,6 @@
 #include "db/Skill.h"
 
 extern int lbl_8087F610;
-
-// Functions that are not decompiled yet, called through their current symbols.
-extern "C" {
-const char* fn_800EFF04(int id);                                                  // 0x800EFF04, name of a sound
-}
 
 namespace chr {
 

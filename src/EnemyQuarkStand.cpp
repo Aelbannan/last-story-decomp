@@ -23,6 +23,7 @@
 #include "GimmickCommon.h"
 #include "Inventory.h"
 #include "MemoryTag.h"
+#include "Unk800EFB78.h"
 #include "atn/Csv.h"
 #include "atn/ColliCapsule.h"
 #include "atn/ColliSphere.h"
@@ -52,8 +53,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 // Keeps the model above the ground by the height of a node.
-const atn::EffFile* fn_800EFD04(int id);  // effect of a bullet
-const atn::EfpFile* fn_800EFDA0(int id);
 void fn_80192FB4(chr::ControlBase* control);
 void fn_80276AE4(atn::EffectManager* manager, const atn::EfpFile& efp, const atn::ModelBase* model,
                  const atn::Vector3& position, const atn::Vector3& rotation, float scale, int a, int b, int c);

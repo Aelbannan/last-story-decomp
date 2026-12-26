@@ -12,14 +12,10 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "Random.h"
+#include "Unk800EFB78.h"
 #include "atn/MatrixUtil.h"
 #include "atn/static_vector.h"
 #include "db/Database.h"
-
-extern "C" {
-const atn::EffFile* fn_800EFD04(int id);  // effect of the bullet
-const atn::EfpFile* fn_800EFDA0(int id);
-}
 
 namespace gmk {
 

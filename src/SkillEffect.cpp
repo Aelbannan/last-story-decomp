@@ -6,6 +6,7 @@
 #include "MapManager.h"
 #include "MapTask.h"
 #include "SkillEffectManager.h"
+#include "Unk800EFB78.h"
 #include "atn/ColliBase.h"
 #include "atn/EffectManager.h"
 #include "atn/EfpFile.h"
@@ -15,10 +16,6 @@
 
 #include <math.h>
 #include <string.h>
-
-extern "C" const atn::EfpFile* fn_800EFC64(int id);  // effect of the table 0x8087F030 or 0
-extern "C" const char* fn_800EFE3C(int id);
-extern "C" const char* fn_800EFEA0(int id);
 
 // 0x80598878
 SkillEffect::SkillEffect()

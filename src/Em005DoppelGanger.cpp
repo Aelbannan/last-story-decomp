@@ -13,6 +13,7 @@
 #include "GimmickCommon.h"
 #include "PlayerManager.h"
 #include "SkillEffectManager.h"
+#include "Unk800EFB78.h"
 #include "Event/CommonData.h"
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
@@ -24,11 +25,6 @@
 #include "db/CharaParam.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-const atn::EfpFile* fn_800EFC64(int id);
-}
 
 // The mirror of the room: its normal, its center and its left end. The names are descriptive.
 static const atn::Vector3 lbl_807C8300(0.0f, 0.0f, 1.0f);

@@ -1,9 +1,345 @@
 #include "BattleResult.h"
 
-extern "C" {
-extern int lbl_8087F040;
+#include <stdio.h>
+#include <string.h>
+
+#include "GameTask.h"
+#include "GameUI.h"
+#include "Inventory.h"
+#include "LogMessageTask.h"
+#include "MemoryTag.h"
+#include "PlayerTask.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_TaskInstance.h"
+#include "atn/MatrixUtil.h"
+#include "atn/SE.h"
+#include "db/CharaParam.h"
+
+BattleResult* BattleResult::instance_;
+
+BattleResult* BattleResult::SetTask(atn::Task* parent) {
+    if (parent != 0 && instance_ == 0) {
+        instance_ = new (MEMORY_TAG_1, "", "", 0) BattleResult(parent);
+    }
+    return instance_;
+}
+
+BattleResult::BattleResult(atn::Task* parent)
+    : atn::Task(parent), mState(STATE_OPEN), mMemberNum(0), mTime(0), mCountFrame(0.0f) {
+    mName = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_result_name_op.d2a", 0);
+    mName->SetTaskPause(1);
+    for (unsigned int i = 0; i < MEMBER_MAX; i++) {
+        mExp[i] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_result_exp_op.d2a");
+        mExp[i]->SetTaskPause(1);
+        mExpLoop[i] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_result_exp_loop.d2a");
+        mExpLoop[i]->SetTaskPause(1);
+        mLevelUp[i] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_result_LvUP_op_xx.d2a");
+        mLevelUp[i]->SetTaskPause(1);
+        mLevelUpLoop[i] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_result_LvUP_loop_xx.d2a");
+        mLevelUpLoop[i]->SetTaskPause(1);
+    }
+    mItem = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_result_item_op.d2a");
+    mItem->SetTaskPause(1);
+    mItemLoop = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_result_item_loop.d2a");
+    mItemLoop->SetTaskPause(1);
+    memset(mIsLevelUp, 0, sizeof(mIsLevelUp));
+    mExpCounts.clear();
+    mItemId = -1;
+    mItemNum = 0;
+    mItemSuccess = 1;
 }
 
 BattleResult::~BattleResult() {
-    lbl_8087F040 = 0;
+    instance_ = 0;
+}
+
+bool BattleResult::Query() {
+    if (IsChildTaskAllQueried()) {
+        FreezeTask();
+        mName->SetTaskPause(0);
+        mName->SetLoop(0);
+        mName->FreezeTask();
+        for (unsigned int i = 0; i < MEMBER_MAX; i++) {
+            mExp[i]->SetVariableFloat("line", i);
+            mExp[i]->SetTaskPause(0);
+            mExp[i]->SetLoop(0);
+            mExp[i]->FreezeTask();
+            mExpLoop[i]->SetVariableFloat("line", i);
+            mExpLoop[i]->SetTaskPause(0);
+            mExpLoop[i]->SetLoop(1);
+            mExpLoop[i]->FreezeTask();
+            mLevelUp[i]->SetVariableFloat("line", i);
+            mLevelUp[i]->SetTaskPause(0);
+            mLevelUp[i]->SetLoop(0);
+            mLevelUp[i]->FreezeTask();
+            mLevelUpLoop[i]->SetVariableFloat("line", i);
+            mLevelUpLoop[i]->SetTaskPause(0);
+            mLevelUpLoop[i]->FreezeTask();
+        }
+        mItem->SetTaskPause(0);
+        mItem->SetLoop(0);
+        mItem->FreezeTask();
+        mItemLoop->SetTaskPause(0);
+        mItemLoop->SetLoop(1);
+        mItemLoop->FreezeTask();
+        mTreasures.clear();
+        return true;
+    }
+    return false;
+}
+
+// Plays a layout and shows its loop when it is at the end. Inlined everywhere, the name is descriptive.
+static inline void PlayWithLoop(atn::D2A_TaskInstance* task, atn::D2A_TaskInstance* loop, float step) {
+    task->SetStep(step);
+    if (task->IsFinished() && loop != 0) {
+        loop->MeltTask();
+    } else {
+        task->MeltTask();
+    }
+}
+
+void BattleResult::LoopExecute() {
+    mName->FreezeTask();
+    mItem->FreezeTask();
+    mItemLoop->FreezeTask();
+    for (int i = 0; i < MEMBER_MAX; i++) {
+        mExp[i]->FreezeTask();
+        mExpLoop[i]->FreezeTask();
+        mLevelUp[i]->FreezeTask();
+        mLevelUpLoop[i]->FreezeTask();
+    }
+
+    if (GameTask::instance_ != 0 &&
+        (GameTask::instance_->mUnk54E4 == 8 || GameTask::instance_->mUnk54E4 == 1 ||
+         GameTask::instance_->mUnk54E4 == 13 || GameTask::instance_->mUnk54E4 == 7 ||
+         GameTask::instance_->mUnk54E4 == 14)) {
+        return;
+    }
+
+    switch (mState) {
+        case STATE_OPEN:
+            mName->SetTimerStep(1.0f);
+            mName->MeltTask();
+            if (mName->IsFinished()) {
+                mState = STATE_SHOW;
+                mTime = 300;
+                mCountFrame = 0.0f;
+            }
+            for (unsigned int i = 0; i < mExpCounts.size(); i++) {
+                PlayWithLoop(mExp[i], mIsLevelUp[i] ? mExpLoop[i] : 0, 1.0f);
+            }
+            if (mHasItem) {
+                PlayWithLoop(mItem, mItemLoop, 1.0f);
+            }
+            break;
+        case STATE_SHOW:
+            mName->SetTimerStep(1.0f);
+            mName->MeltTask();
+            for (unsigned int i = 0; i < mExpCounts.size(); i++) {
+                PlayWithLoop(mExp[i], mIsLevelUp[i] ? mExpLoop[i] : 0, 1.0f);
+                if (mIsLevelUp[i]) {
+                    PlayWithLoop(mLevelUp[i], mLevelUpLoop[i], 1.0f);
+                }
+            }
+            if (mHasItem) {
+                PlayWithLoop(mItem, mItemLoop, 1.0f);
+                if (mItemId >= 0 && mTime < 270) {
+                    GameUI::instance_->fn_803E5E64(mItemId, mItemNum, mItemSuccess);
+                    mItemId = -1;
+                    mItemNum = 0;
+                    mItemSuccess = 1;
+                }
+            }
+            mCountFrame = 15.0f < mCountFrame + 1.0f ? 15.0f : mCountFrame + 1.0f;
+            if (--mTime < 0 && GameTask::instance_->mUnk54E4 != 9 && GameTask::instance_->mUnk54E4 != 10) {
+                if (mType != 1) {
+                    mState = STATE_CLOSE;
+                    mName->SetTimer(mName->GetLastFrame());
+                    mName->SetTimerStep(-1.0f);
+                    for (unsigned int i = 0; i < mMemberNum; i++) {
+                        mExp[i]->SetTimer(mExp[i]->GetLastFrame() - 1.0f);
+                        mExp[i]->SetStep(-1.0f);
+                    }
+                }
+                mItem->SetTimer(mItem->GetLastFrame() - 1.0f);
+                mItem->SetStep(-1.0f);
+            }
+            break;
+        case STATE_CLOSE:
+            mName->SetTimerStep(-1.0f);
+            mName->MeltTask();
+            for (unsigned int i = 0; i < mExpCounts.size(); i++) {
+                PlayWithLoop(mExp[i], mIsLevelUp[i] ? mExpLoop[i] : 0, -1.0f);
+                if (mIsLevelUp[i]) {
+                    PlayWithLoop(mLevelUp[i], mLevelUpLoop[i], -1.0f);
+                }
+            }
+            if (mHasItem) {
+                PlayWithLoop(mItem, mItemLoop, -1.0f);
+            }
+            if (mName->GetTimer() <= 0.0f) {
+                fn_800F1378();
+            }
+            break;
+    }
+}
+
+void BattleResult::Draw() {
+    float rate = mCountFrame / 15.0f;
+    for (unsigned int i = 0; i < mExpCounts.size(); i++) {
+        const ExpCount& count = mExpCounts[i];
+        int exp = atn::Lerp(count.mStart, count.mEnd, rate);
+        float expRate = atn::Lerp(count.mStartRate, count.mEndRate, rate);
+        if (mExp[i] != 0) {
+            mExp[i]->SetVariableNumber("nowExp", exp, 0);
+            mExp[i]->SetVariableFloat("expRate", expRate);
+        }
+        if (mExpLoop[i] != 0) {
+            mExpLoop[i]->SetVariableNumber("nowExp", exp, 0);
+            mExpLoop[i]->SetVariableFloat("expRate", expRate);
+        }
+    }
+}
+
+void BattleResult::fn_800F0D14(int type) {
+    LogMessageTask::instance_->mUnk48.clear();
+    mExpCounts.clear();
+    atn::SE::Play("SE_UI001_010", 1.0f, 0, -1);
+    if (IsFreezeTask()) {
+        MeltTask();
+    }
+    mState = STATE_OPEN;
+    mName->MeltTask();
+    mName->SetTimer(0.0f);
+    mName->SetTimerStep(1.0f);
+    memset(mIsLevelUp, 0, sizeof(mIsLevelUp));
+    mType = type;
+
+    float nameX = 0.0f;
+    float memberX = -2.0f;
+    if (type == 1) {
+        nameX = -20.0f;
+        memberX = -20.0f;
+    }
+    mName->GetVars().SetVariablePos("base_point", nameX, 4);
+    for (unsigned int i = 0; i < MEMBER_MAX; i++) {
+        mExp[i]->SetVariablePos("base_point", memberX, 4);
+        mExpLoop[i]->SetVariablePos("base_point", memberX, 4);
+        mLevelUp[i]->SetVariablePos("base_point", memberX, 4);
+    }
+
+    const atn::static_vector<Inventory::Unk6020, 8>& members = Inventory::instance_->mUnk601C;
+    mMemberNum = members.size();
+    for (unsigned int i = 0; i < members.size(); i++) {
+        mExp[i]->SetTimer(0.0f);
+        mExpLoop[i]->SetTimer(0.0f);
+        if (members[i].mUnk8C > 0) {
+            mLevelUp[i]->SetTimer(0.0f);
+            mLevelUpLoop[i]->SetTimer(0.0f);
+            mIsLevelUp[i] = 1;
+        }
+
+        int exp = members[i].mUnk80 + members[i].mUnk84;
+        PlayerTask* player = members[i].mPlayer;
+        CharaStatus* status = player->GetStatus();
+        ExpCount count;
+        if (members[i].mUnk8C > 0) {
+            int nextExp = status->GetNextLevelExp(status->mUnk28.mUnk78 - 1);
+            if (members[i].mUnk8C == 1) {
+                int startExp = status->mGrowth.mUnk04 - exp;
+                count.mStartRate = (float)(nextExp + startExp) / (float)nextExp;
+                count.mEndRate = 1.0f;
+                count.mStart = startExp;
+                count.mEnd = 0;
+            } else {
+                count.mStart = nextExp;
+                count.mEnd = 0;
+                count.mStartRate = 0.0f;
+                count.mEndRate = 1.0f;
+            }
+        } else if (status->mUnk28.mUnk78 >= 99) {
+            count.mStart = 0;
+            count.mEnd = 0;
+            count.mStartRate = 0.0f;
+            count.mEndRate = 0.0f;
+        } else {
+            int nextExp = status->GetNextLevelExp(status->mUnk28.mUnk78);
+            int restExp = nextExp - status->mGrowth.mUnk04;
+            count.mStartRate = (float)(status->mGrowth.mUnk04 - exp) / (float)nextExp;
+            count.mEndRate = (float)status->mGrowth.mUnk04 / (float)nextExp;
+            count.mStart = exp + restExp;
+            count.mEnd = restExp;
+        }
+        mExpCounts.push_back(count);
+
+        mExp[i]->SetVariableString("name", player->mUnk60->mShortName);
+        mExpLoop[i]->SetVariableString("name", player->mUnk60->mShortName);
+        mExpLoop[i]->SetVariableString("name_sdw", player->mUnk60->mShortName);
+    }
+
+    float line = members.size();
+    mHasItem = 0;
+    mItem->SetTimer(0.0f);
+    mItem->SetVariableFloat("line", line);
+    mItem->SetVariableString("item00", L"");
+    mItem->SetVariableString("item01", L"");
+    mItemLoop->SetTimer(0.0f);
+    mItemLoop->SetVariableFloat("line", line);
+    mItemLoop->SetVariableString("item00", L"");
+    mItemLoop->SetVariableString("item01", L"");
+    mItemId = -1;
+    mItemNum = 0;
+    mItemSuccess = 1;
+
+    int itemCount = 0;
+    for (unsigned int i = 0; i < mTreasures.size(); i++) {
+        if (Inventory::instance_ != 0) {
+            int id;
+            int num;
+            int success = 1;
+            if (Inventory::instance_->fn_80444020(mTreasures[i], 1, -1, 0, 0, &id, &num, &success)) {
+                char name[16];
+                sprintf(name, "item%02d", i);
+                wchar_t text[64];
+                memset(text, 0, sizeof(text));
+                Inventory::fn_80444CF8(text, id, num, success);
+                mItem->SetVariableString(name, text);
+                mItemLoop->SetVariableString(name, text);
+                if (itemCount >= 1) {
+                    mItemId = id;
+                    mItemNum = num;
+                    mItemSuccess = success;
+                } else {
+                    GameUI::instance_->fn_803E5E64(id, num, success);
+                }
+                mHasItem = 1;
+                itemCount++;
+            }
+        }
+    }
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(283) > 0 && mTreasures.size() == 1) {
+        Inventory::instance_->fn_804439FC(323, 5, 1, 0, 0, 1, 1);
+        wchar_t text[64];
+        memset(text, 0, sizeof(text));
+        Inventory::fn_80444CF8(text, 323, 5, 1);
+        mItem->SetVariableString("item01", text);
+        mItemLoop->SetVariableString("item01", text);
+        itemCount++;
+    }
+    mItem->SetVariableFloat("multiItem", itemCount >= 2 ? 1.0f : 0.0f);
+    mItemLoop->SetVariableFloat("multiItem", itemCount >= 2 ? 1.0f : 0.0f);
+    mTreasures.clear();
+}
+
+void BattleResult::fn_800F1378() {
+    mState = STATE_END;
+    mCountFrame = 0.0f;
+    mHasItem = 0;
+    if (!IsFreezeTask()) {
+        FreezeTask();
+    }
+}
+
+void BattleResult::fn_800F13B0() {
+    mTreasures.clear();
 }
