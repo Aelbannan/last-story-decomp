@@ -1,5 +1,397 @@
 #include "EnemyFieldMagician.h"
 
+#include <stdlib.h>
+#include <string.h>
+
+#include "AttackInfo.h"
+#include "GameScene.h"
+#include "GameTask.h"
+#include "atn/ColliBase.h"
+#include "atn/Csv.h"
+#include "atn/EffectManager.h"
+#include "atn/MatrixUtil.h"
+#include "atn/RenderConfig.h"
+#include "atn/SE.h"
+#include "atn/SoundManager.h"
+#include "db/Skill.h"
+#include "gs/NpcSetPoint.h"
+#include "gs/ScenePoint.h"
+#include "std/basic_string.h"
+
+// 0x80749DA0; the name is descriptive.
+static const char* const sFieldSounds[] = {"SE_SP007_001", "SE_SP007_002", "SE_SP007_003"};
+
+// The shapes of the whole and of the weak field.
+inline void EnemyFieldMagician::SetFieldColli(bool field, bool weak) {
+    mUnk14B0[0].SetFlag(1, field);
+    mUnk14B0[1].SetFlag(1, weak);
+}
+
+// Plays an effect of the field in front of the magician.
+inline void EnemyFieldMagician::PlayFieldEfp(int index) {
+    atn::Vector3 position = mPosition;
+    position += fn_8014052C() * 10.0f;
+    position.y += 15.0f;
+    atn::eff::nbEffGroup(mUnk15C0, 0);
+    atn::EffectManager::instance_->PlayEfp(mUnk15C0[index], position, mRotation, 1.0f);
+}
+
+inline void EnemyFieldMagician::StopFieldSound() {
+    if (atn::SoundManager::instance_ != 0) {
+        atn::SoundManager::instance_->fn_800CFD18(this, 15);
+    }
+}
+
+inline void EnemyFieldMagician::StartLocalFlag(int flag) {
+    if (flag >= 0 && GameTask::instance_->GetLocalFlag(flag) == 0) {
+        GameTask::instance_->SetLocalFlag(flag, 1);
+    }
+}
+
+EnemyFieldMagician::EnemyFieldMagician(atn::Task* parent, const gs::NpcSetPoint* point)
+    : EnemyTask(parent, point->mCharaId),
+      mUnk1608(0),
+      mUnk160C(0),
+      mUnk1610(0),
+      mUnk1614(0),
+      mUnk1618(0),
+      mUnk1624(point),
+      mFieldWeakTime(90),
+      mWarpPointLoop(0),
+      mFieldExecuteLocalFlag(-1),
+      mFieldWeakLocalFlag(-1),
+      mFieldBreakLocalFlag(-1),
+      mFieldUnuseLocalFlag(-1) {
+    mUnk54C |= 0x2000000;
+    mUnk15C0[0].LoadRequest("ef_sk051a.efp");
+    mUnk15C0[1].LoadRequest("ef_sk051b.efp");
+    mUnk15C0[2].LoadRequest("ef_sk051c.efp");
+    mUnk15C0[3].LoadRequest("ef_sk051d.efp");
+    mUnk15F0.LoadRequest("ef_bs007a.efp");
+    mUnk14B0[0].LoadRequest("ef_col00n.hcb");
+    mUnk14B0[0].ClearFlags(1);
+    mUnk14B0[1].LoadRequest("ef_col01n.hcb");
+    mUnk14B0[1].ClearFlags(1);
+    mModel.LoadMotion(319, "na000_skn00a_04.motion");
+    mModel.LoadMotion(320, "na000_skn00b_04.motion");
+    mUnk15FC.LoadRequest("ef_bu040g_01.eff");
+    std::string path;
+    const char* name = strstr(point->mUserData, "db_name=");
+    if (name != 0) {
+        path = name + 8;
+        path = "/database/chara/special/" + path;
+    }
+    if (!path.empty()) {
+        mUnk161C.VFunc01(path.c_str());
+    }
+}
+
+bool EnemyFieldMagician::Query() {
+    for (int i = 0; i < 4; i++) {
+        if (mUnk15C0[i].IsLoading()) {
+            return false;
+        }
+    }
+    for (int i = 0; i < 2; i++) {
+        if (mUnk14B0[i].IsLoading()) {
+            return false;
+        }
+    }
+    if (mUnk161C.IsLoading()) {
+        return false;
+    }
+    if (mUnk15F0.IsLoading() || mUnk15FC.IsLoading()) {
+        return false;
+    }
+    if (EnemyTask::Query()) {
+        fn_8032C964();
+        mStatus.mUnk18 |= 0x140;
+        mStatus.mUnk18 |= 0x10000;
+        mStatus.mUnk18 |= 5;
+        mStatus.mUnk18 |= 0x400000;
+        return true;
+    }
+    return false;
+}
+
+void EnemyFieldMagician::fn_8032C964() {
+    unsigned int size = mUnk161C.GetSize();
+    atn::Csv csv(mUnk161C.GetBuffer(), size);
+    do {
+        const char* cell = csv.GetNextCell();
+        if (cell[0] != '\0' && cell[0] != ';') {
+            if (strcmp(cell, "FieldWeakTime") == 0) {
+                mFieldWeakTime = atoi(csv.GetNextCell());
+            } else if (strcmp(cell, "WarpPoint") == 0) {
+                for (unsigned int i = 0; i < 8; i++) {
+                    int id = atoi(csv.GetNextCell());
+                    if (id > 0) {
+                        const gs::WarpPoint* point = GameTask::instance_->FindPoint(id);
+                        if (point != 0) {
+                            mWarpPoints.push_back(point);
+                        }
+                    }
+                }
+            } else if (strcmp(cell, "WarpPointLoop") == 0) {
+                mWarpPointLoop = atoi(csv.GetNextCell());
+            } else if (strcmp(cell, "FieldExecuteLocalFlag") == 0) {
+                mFieldExecuteLocalFlag = atoi(csv.GetNextCell());
+            } else if (strcmp(cell, "FieldWeakLocalFlag") == 0) {
+                mFieldWeakLocalFlag = atoi(csv.GetNextCell());
+            } else if (strcmp(cell, "FieldBreakLocalFlag") == 0) {
+                mFieldBreakLocalFlag = atoi(csv.GetNextCell());
+            } else if (strcmp(cell, "FieldUnuseLocalFlag") == 0) {
+                mFieldUnuseLocalFlag = atoi(csv.GetNextCell());
+            }
+        }
+    } while (csv.NextLine());
+}
+
+void EnemyFieldMagician::LoopExecute() {
+    bool unuse = false;
+    if (mFieldUnuseLocalFlag >= 0 && GameTask::instance_ != 0 &&
+        GameTask::instance_->GetLocalFlag(mFieldUnuseLocalFlag) == 1) {
+        unuse = true;
+    }
+    if (mCtrlMode == 7 || unuse) {
+        if (mActionMode >= 6) {
+            mActionMode = 0;
+        }
+        if (mUnk1608) {
+            atn::EffectManager::instance_->GroupClear(mUnk15C0, 0, 0);
+            StopFieldSound();
+            SetFieldColli(false, false);
+            mUnk1608 = 0;
+        }
+        mUnk1618 = 0;
+    }
+    switch (mActionMode) {
+        case 6:
+            fn_8032D1F4();
+            Update();
+            fn_8014C540();
+            break;
+        case 7:
+            mUnk1610++;
+            if (mUnk1610 >= 600) {
+                GameTask::instance_->fn_803750E4(247);
+            }
+            Update();
+            fn_8014C540();
+            break;
+        case 8:
+        case 9:
+            if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+                if (mActionMode == 8) {
+                    fn_8032D48C();
+                } else {
+                    mActionMode = 0;
+                }
+            }
+            Update();
+            fn_8014C540();
+            break;
+        default:
+            if (!mUnk1608 && mCtrlMode == 2 && mAIData.mUnkC0 == 1 && !unuse) {
+                if (mUnk1618) {
+                    mActionMode = 8;
+                    mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
+                    mModel.mUnk34C = 1;
+                    mModel.SetMotionSpeed(0, 1.0f);
+                    mModel.SetUnk20(0, 1.0f);
+                    atn::eff::nbEffGroup(&mUnk15F0, 0);
+                    atn::EffectManager::instance_->PlayEfp(mUnk15F0, &mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
+                                                                  atn::Vector3(0.0f, 0.0f, 0.0f), 1.0f);
+                    mUnk1618 = 0;
+                } else {
+                    mActionMode = 6;
+                    mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.2f, 1);
+                    mModel.mUnk34C = 1;
+                    mModel.SetUnk20(0, 1.0f);
+                    mModel.SetMotionSpeed(0, 1.0f);
+                    mUnk1608 = 0;
+                }
+                Update();
+                fn_8014C540();
+            } else {
+                fn_800E2FE0();
+            }
+            break;
+    }
+    fn_8032CF10();
+}
+
+void EnemyFieldMagician::fn_8032CF10() {
+    if (mUnk1608 && mUnk160C > 0) {
+        mUnk160C--;
+        if (mUnk160C == 0) {
+            SetFieldColli(true, false);
+            atn::EffectManager::instance_->GroupClear(mUnk15C0, 0, 1);
+            PlayFieldEfp(3);
+            atn::SE::Play(sFieldSounds[0], mPosition, 1.0f, 0, -1);
+            StopFieldSound();
+        }
+    }
+    for (int i = 0; i < 2; i++) {
+        if ((mUnk14B0[i].GetFlags() & 1) == 1) {
+            atn::Matrix3x4 matrix = mModel.mUnk008.mMtx;
+            matrix.Translate(0.0f, 15.0f, 10.0f);
+            mUnk14B0[i].SetMatrix(matrix);
+        }
+    }
+}
+
+void EnemyFieldMagician::fn_8032D1F4() {
+    mUnk1610 = 0;
+    if (mModel.GetMotionFrame(0) > 5.0f && mModel.GetMotionFrame(0) < 20.0f) {
+        mPosition.y += 1.5f * atn::RenderConfig::instance_->GetFrameStep();
+    }
+    if (!mUnk1608 && mModel.GetMotionFrame(0) >= 20.0f) {
+        SetFieldColli(true, false);
+        PlayFieldEfp(0);
+        atn::SE::Play(sFieldSounds[0], mPosition, 1.0f, 0, -1);
+        StopFieldSound();
+        mUnk1608 = 1;
+        mUnk160C = 0;
+        StartLocalFlag(mFieldExecuteLocalFlag);
+    }
+    if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+        mActionMode = 7;
+        mModel.SetMotion(0, 320, 1.0f, 1, 0, 0.1f, 1);
+        mModel.mUnk34C = 1;
+        mModel.SetMotionSpeed(0, 1.0f);
+        mModel.SetUnk20(0, 1.0f);
+    }
+}
+
+void EnemyFieldMagician::fn_8032D48C() {
+    mActionMode = 9;
+    mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
+    mModel.mUnk34C = 1;
+    mModel.SetMotionSpeed(0, 1.0f);
+    mModel.SetUnk20(0, 1.0f);
+    if (mWarpPoints.empty()) {
+        mPosition = mUnk1624->mPosition;
+        mRotation.y = mUnk1624->mRotationY;
+    } else {
+        const gs::WarpPoint* point = mWarpPoints[mUnk1614];
+        mPosition = point->mPosition;
+        mRotation.y = point->mRotationY;
+        if (mWarpPointLoop) {
+            mUnk1614 = (mUnk1614 + 1) % mWarpPoints.size();
+        } else if (mUnk1614 + 1 < (int)mWarpPoints.size()) {
+            mUnk1614++;
+        }
+    }
+    atn::eff::nbEffGroup(&mUnk15F0, 0);
+    atn::EffectManager::instance_->PlayEfp(mUnk15F0, &mModel, 1.0f);
+}
+
+void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
+    if (mActionMode == 8 || mActionMode == 9) {
+        info.mUnk88 = -1;
+        info.mUnk64.mKind = 3;
+        info.mUnk90 = 0;
+        info.mUnk84 = 2;
+        return;
+    }
+    if (info.mSkill->mId >= 506 && info.mSkill->mId <= 508) {
+        return;
+    }
+    if (mUnk1608 && info.mAttacker != 0) {
+        if (info.mUnk44 == 0) {
+            atn::Vector3 start = info.mAttacker->mPosition;
+            atn::Vector3 end = mPosition;
+            start.y += 10.0f;
+            end.y += 10.0f;
+            atn::ColliSegment segment;
+            segment.mStart = start;
+            segment.mEnd = end;
+            atn::ColliEntry* entries = lbl_8087EE98->GetEntries();
+            if (mUnk14B0[0].Collide2(entries, 0x100, &segment, 0, 0)) {
+                CharaTask* attacker = info.mAttacker;
+                if (attacker->mCtrlMode == 6) {
+                    switch (attacker->mUnk560) {
+                        case 4:
+                        case 5:
+                        case 9:
+                            attacker->StartGuarded(0);
+                            break;
+                    }
+                }
+                info.mUnk88 = -1;
+                info.mUnk64.mKind = 3;
+                info.mUnk90 = 0;
+                info.mUnk84 = 2;
+                atn::eff::nbEffGroup(0, 0);
+                atn::EffectManager::instance_->PlayEx(&mUnk15FC, &entries[0].mUnk04, &mRotation, 1.0f);
+                return;
+            }
+        } else if (info.mUnk44 == 2) {
+            atn::Vector3 direction = info.mUnk28;
+            direction.y = 0.0f;
+            direction.fn_800F7FF0();
+            if (direction.fn_801A03E8(-fn_8014052C()) >= 0.0f) {
+                bool weak = mUnk160C > 0;
+                bool damage = false;
+                if (info.mSkill->mType == 1 && info.mSkill->mUnk74[2] < 0.1f) {
+                    SetFieldColli(false, true);
+                    mUnk160C = mFieldWeakTime;
+                    info.mUnk90 = 0;
+                    atn::EffectManager::instance_->GroupClear(mUnk15C0, 0, 1);
+                    PlayFieldEfp(1);
+                    if (atn::SoundManager::instance_ != 0) {
+                        atn::SoundManager::instance_->mUnk34D8 = this;
+                        atn::SE::Play(sFieldSounds[1], mPosition, 1.0f, 0, -1);
+                        atn::SoundManager::instance_->mUnk34D8 = 0;
+                    }
+                    StartLocalFlag(mFieldWeakLocalFlag);
+                }
+                if (weak && info.mSkill->mType == 0) {
+                    damage = true;
+                }
+                if (!damage) {
+                    return;
+                }
+            }
+        }
+    }
+    fn_80151448(info);
+    DamagedSub(info);
+}
+
+void EnemyFieldMagician::DamagedSub(AttackInfo& info) {
+    BattleCharaTask::DamagedSub(info);
+    if (mUnk1608 || mActionMode == 6) {
+        if (mActionMode >= 6) {
+            if (mActionMode == 7 && mCtrlMode == 6 && mUnk560 == 22) {
+                if (info.mUnk10.GetSquareLength() < 16.0f) {
+                    if (info.mUnk10.GetSquareLength() < 0.00001f) {
+                        info.mUnk10 = -fn_8014052C();
+                    } else {
+                        info.mUnk10.fn_800F7FF0();
+                    }
+                    info.mUnk10 *= 4.0f;
+                }
+                fn_8015E7A0(info.mUnk10, -1, 0);
+            }
+            mActionMode = 0;
+        }
+        if (mUnk1608) {
+            atn::EffectManager::instance_->GroupClear(mUnk15C0, 0, 0);
+            PlayFieldEfp(2);
+            atn::SE::Play(sFieldSounds[2], mPosition, 1.0f, 0, -1);
+            StopFieldSound();
+            SetFieldColli(false, false);
+            mUnk1608 = 0;
+            StartLocalFlag(mFieldBreakLocalFlag);
+        }
+    }
+    mUnk1618 = 1;
+}
+
 bool EnemyFieldMagician::IsEnableKyoro() const {
     return false;
 }
+
+EnemyFieldMagician::~EnemyFieldMagician() {}

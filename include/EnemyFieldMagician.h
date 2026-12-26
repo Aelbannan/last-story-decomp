@@ -11,16 +11,13 @@
 
 namespace gs {
 struct NpcSetPoint;
-}
+struct WarpPoint;
+}  // namespace gs
 
-// sizeof 0x1668 (operator new before 0x805A60D0). Constructor 0x8032C52C, destructor 0x8032DDD0, vtable 0x80788D20.
-// A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Magician with a field around him that stops attacks. sizeof 0x1668 (operator new before 0x805A60D0).
+// Constructor 0x8032C52C, destructor 0x8032DDD0, vtable 0x80788D20.
 class EnemyFieldMagician : public EnemyTask {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk1624;
-    struct Unk1630;
-
     EnemyFieldMagician(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~EnemyFieldMagician();                  // slot 0  0x8032DDD0
@@ -30,24 +27,38 @@ public:
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x8032DAA0
     virtual bool IsEnableKyoro() const;             // slot 47 0x8032DDC8
 
-    atn::ColliObject mUnk14B0[2];              // +0x14B0, array built at 0x8032C574
-    atn::EfpFile mUnk15C0[4];                  // +0x15C0, array built at 0x8032C594
-    atn::EfpFile mUnk15F0;                     // +0x15F0, constructed at 0x8032C59C
-    atn::EffFile mUnk15FC;                     // +0x15FC, constructed at 0x8032C5A4
-    int mUnk1608;                              // +0x1608, 0x8032C5B0
-    int mUnk160C;                              // +0x160C, 0x8032C5B8
-    int mUnk1610;                              // +0x1610, 0x8032C5BC
-    int mUnk1614;                              // +0x1614, 0x8032C5C0
-    int mUnk1618;                              // +0x1618, 0x8032C5C4
-    atn::LH_Binary mUnk161C;                   // +0x161C, constructed at 0x8032C5C8
-    Unk1624* mUnk1624;                         // +0x1624, 0x8032C5F0
-    int mUnk1628;                              // +0x1628, 0x8032C5F8
-    atn::static_vector<Unk1630*, 8> mUnk162C;  // +0x162C, count and items, 0x8032C5FC; capacity up to the next known member
-    int mUnk1650;                              // +0x1650, 0x8032C600
-    int mUnk1654;                              // +0x1654, 0x8032C604
-    int mUnk1658;                              // +0x1658, 0x8032C608
-    int mUnk165C;                              // +0x165C, 0x8032C60C
-    int mUnk1660;                              // +0x1660, 0x8032C610
+private:
+    void fn_8032C964();  // reads the settings
+    void fn_8032CF10();  // ends the weak time and moves the shapes of the field
+    void fn_8032D1F4();  // action mode 6: starts the field
+    void fn_8032D48C();  // appears at the next point
+
+    // Always inlined; the names are descriptive.
+    void SetFieldColli(bool field, bool weak);
+    void PlayFieldEfp(int index);
+    void StopFieldSound();
+    void StartLocalFlag(int flag);
+
+    atn::ColliObject mUnk14B0[2];     // +0x14B0, shapes of the whole and of the weak field; flag 1: in use
+    atn::EfpFile mUnk15C0[4];         // +0x15C0, the field: start, weak, break, whole again; also the key of the effects
+    atn::EfpFile mUnk15F0;            // +0x15F0, effect of a warp
+    atn::EffFile mUnk15FC;            // +0x15FC, effect of an attack that hits the field
+    int mUnk1608;                     // +0x1608, 1 while there is a field
+    int mUnk160C;                     // +0x160C, frames until the weak field is whole again
+    int mUnk1610;                     // +0x1610, frames in action mode 7
+    int mUnk1614;                     // +0x1614, index of the next point in mWarpPoints
+    int mUnk1618;                     // +0x1618, 1 after a damage: warps before the next field
+    atn::LH_Binary mUnk161C;          // +0x161C, settings file
+    const gs::NpcSetPoint* mUnk1624;  // +0x1624, the point of the constructor
+
+    // Named after the entries of the settings file, see 0x8032C964.
+    int mFieldWeakTime;                                       // +0x1628
+    atn::static_vector<const gs::WarpPoint*, 8> mWarpPoints;  // +0x162C
+    int mWarpPointLoop;                                       // +0x1650
+    int mFieldExecuteLocalFlag;                               // +0x1654
+    int mFieldWeakLocalFlag;                                  // +0x1658
+    int mFieldBreakLocalFlag;                                 // +0x165C
+    int mFieldUnuseLocalFlag;                                 // +0x1660
     // +0x1664: tail padding or an unused member
 };
 

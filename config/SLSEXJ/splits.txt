@@ -1727,7 +1727,10 @@ Em403WarLion.cpp:
 	.sdata2     start:0x80884F10 end:0x80885040
 
 EnemyFieldMagician.cpp:
-	.text       start:0x8032DDC8 end:0x8032DDD0
+	.text       start:0x8032C52C end:0x8032DEA0
+	.rodata     start:0x80749D70 end:0x80749F58
+	.data       start:0x80788D20 end:0x80788E50
+	.sdata2     start:0x80885040 end:0x80885070
 
 EnemyJill.cpp:
 	.text       start:0x8032DEA0 end:0x803335C4
