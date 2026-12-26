@@ -5,6 +5,7 @@
 namespace atn {
 
 class BaseNode;
+class OperatorNode;
 class ValueNode;
 class VariableNode;
 
@@ -25,8 +26,12 @@ protected:
     VariableNode* CreateVariable();  // 0x800A68D4: without a variable
 
 private:
-    int fn_800A5F18(const char* text, int* error, int* operatorNum);  // 0x800A5F18: checks and counts, 0 if not valid
-    BaseNode* fn_800A6198(const char* text, int length);              // 0x800A6198: builds the node of a part
+    OperatorNode* CreateOperator();
+
+    // Counts the nodes, 0 if the formula is not valid.
+    int Count(const char* text, int* operandNum, int* operatorNum);  // 0x800A5F18
+    // Builds the nodes of a part. function is the one that the part is the operand of, or -1.
+    BaseNode* Build(const char* text, int function);  // 0x800A6198
 
     BaseNode* mRoot;                // +0x04
     unsigned char* mNodeBuffer;     // +0x08: owned, 0x18 bytes per operator (0x800A5E00)

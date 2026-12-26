@@ -8,9 +8,9 @@ namespace atn {
 class ValueNode : public BaseNode {
 public:
     ValueNode() : mValue(0.0f) {}
-    virtual ~ValueNode();
-    virtual float Eval();
-    virtual int GetType();
+    virtual ~ValueNode() {}
+    virtual float Eval() { return mValue; }
+    virtual int GetType() { return 1; }
 
     const float& GetValue() const { return mValue; }
     void SetValue(float value) { mValue = value; }

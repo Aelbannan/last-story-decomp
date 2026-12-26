@@ -48,6 +48,10 @@ inline float fmodf(float x, float y) {
     return fmod(x, y);
 }
 
+inline float powf(float x, float y) {
+    return pow(x, y);
+}
+
 inline float modff(float x, float* iptr) {
     float frac;
     double intg;

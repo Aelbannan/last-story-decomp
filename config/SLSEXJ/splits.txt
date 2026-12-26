@@ -290,19 +290,11 @@ unk/unk_800A5508.cpp:
 	.sdata2     start:0x80880CB0 end:0x80880CC0
 
 atn/ParseTree.cpp:
-	.text       start:0x800A5D14 end:0x800A693C
-
-atn/ParseFormula.cpp:
-	.text       start:0x800A693C end:0x800A70EC
-
-atn/OperatorNode.cpp:
-	.text       start:0x800A70EC end:0x800A72F0
-
-atn/VariableNode.cpp:
-	.text       start:0x800A72F0 end:0x800A7354
-
-atn/ValueNode.cpp:
-	.text       start:0x800A7354 end:0x800A73A4
+	.text       start:0x800A5B40 end:0x800A73A4
+	.rodata     start:0x80732988 end:0x80732A20
+	.data       start:0x80778AD8 end:0x80778BB8
+	.sbss       start:0x8087EF78 end:0x8087EF88
+	.sdata2     start:0x80880CC0 end:0x80880CC8
 
 atn/PBoneBasic.cpp:
 	.text       start:0x800A73A4 end:0x800A8FF0
