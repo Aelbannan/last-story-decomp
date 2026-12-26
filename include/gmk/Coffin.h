@@ -8,6 +8,8 @@
 #include "atn/SoundHandle.h"
 #include "gs/GimmickPoint.h"
 
+class CharaTask;
+
 namespace gmk {
 
 // sizeof 0x6A0 (allocation in 0x80411440). Vtable 0x8078D818.
@@ -29,6 +31,9 @@ public:
     static Coffin* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80411440
 
 private:
+    void WakeUpChara();  // inlined twice in ScriptTrigger; the name is descriptive
+    void fn_80412968();  // 0x80412968
+
     atn::Model mModel;               // +0xF4
     atn::ColliObject mColli;         // +0x4C4
     atn::ColliObject mUnk54C[2];     // +0x54C
@@ -40,7 +45,7 @@ private:
     int mUnk68C;                     // +0x68C
     int mUnk690;                     // +0x690
     int mUnk694;                     // +0x694
-    int mUnk698;                     // +0x698
+    CharaTask* mUnk698;              // +0x698
     unsigned char mUnk69C[4];        // +0x69C, unknown
 };
 

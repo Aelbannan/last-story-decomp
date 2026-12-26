@@ -6,6 +6,58 @@
 
 namespace chr {
 
+ControlAppear::ControlAppear(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
+    : ControlBase(owner), mUnk14(a), mUnk20(b) {
+    mOwner->mUnk560 = 0x23;
+    mOwner->mColliCapsule.ClearFlags(1);
+    atn::Model& model = mOwner->mModel;
+    model.mUnk34C = 1;
+    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.SetMotion(0, 0x2B, 1.0f, 0, 0, 0.1f, 1);
+    model.SetMotionSpeed(0, 1.0f);
+    mOwner->mPosition = a;
+    mUnk08 = mOwner->mColliCapsule.GetEnd();
+}
+
+int ControlAppear::VFunc01() {
+    float a = 0.0f;
+    float b = 1.0f;
+    atn::Vector3 rotation(mOwner->mRotation);
+    atn::Model& model = mOwner->mModel;
+    if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
+        mOwner->mColliCapsule.SetFlags(1);
+        return 1;
+    }
+    atn::Vector3 start(mUnk08);
+    atn::Vector3 end(mOwner->mColliCapsule.GetEnd());
+    if (BattleTask::instance_ != 0) {
+        BattleTask::instance_->fn_8010A308(start, end, mOwner->mUnk5B0);
+    }
+    mUnk08 = end;
+    mOwner->ControlActionSub(a, rotation, b, 0);
+    return 0;
+}
+
+void ControlAppear::VFunc14() {
+    atn::Model& model = mOwner->mModel;
+    float rate = model.GetMotionFrame(0) / model.GetMotionEndFrame(0);
+    atn::MotionBuffer& buffer = model.GetMotionBuffers()[mOwner->GetUnk524()];
+    mOwner->mPosition = buffer.mTranslation + mUnk14 + mUnk20 * rate;
+    buffer.mTranslation.Set(0.0f, 0.0f, 0.0f);
+}
+
+boost::function<void()> ControlAppear::VFunc02() const {
+    atn::Vector3 start(mOwner->mPosition);
+    atn::Vector3 end(start);
+    start.y += 3.0f;
+    end.y -= 9.0f;
+    if (atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) == 0) {
+        return boost::bind(&CharaTask::StartDropDown, mOwner, lbl_807C7030);
+    } else {
+        return boost::bind(&CharaTask::StartAppearEnd, mOwner, 0x2C, 0.0f);
+    }
+}
+
 void ControlAppear::VFunc05() { mOwner->mColliCapsule.SetFlags(1); }
 
 ControlAppearEnd::ControlAppearEnd(CharaTask* owner, int motionNo, float frame) : ControlBase(owner) {
@@ -97,10 +149,5 @@ int ControlAppearCoffin::VFunc01() {
     mUnk08--;
     return 0;
 }
-
-// The original destructors are implicit and come out with the vtable. These classes have no vtable
-// here until VFunc01 is decompiled, so their destructors are written out.
-
-ControlAppear::~ControlAppear() {}
 
 }  // namespace chr
