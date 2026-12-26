@@ -807,6 +807,7 @@ config.libs.append({
         Object(NonMatching, "chr/ControlCaught.cpp"),
         Object(NonMatching, "chr/ControlCharge.cpp"),
         Object(Matching, "chr/ControlChase.cpp"),
+        Object(NonMatching, "chr/ControlCliffhang.cpp"),
         Object(NonMatching, "chr/ControlDamage.cpp"),
         Object(NonMatching, "chr/ControlDive.cpp"),
         Object(NonMatching, "chr/ControlDrag.cpp"),
