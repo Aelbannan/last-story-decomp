@@ -9,13 +9,13 @@
 namespace atn {
 
 // Was this key of the USB keyboard pressed in this frame.
-static bool fn_800C6128(wchar_t code) {
+bool fn_800C6128(wchar_t code) {
     Keyboard* keyboard = Keyboard::GetInstance();
     return keyboard != 0 ? keyboard->Press(Keyboard::PORT_0, code) : false;
 }
 
 // Place of the pointer, outside of all keys if there is none.
-static Vector2 fn_800C6190() {
+Vector2 fn_800C6190() {
     WiiPad* pad = WiiPad::GetInstance();
     if (pad != 0 && pad->mPointerEnabled != 0) {
         return pad->fn_800DF154(0);
