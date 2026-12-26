@@ -62,7 +62,6 @@ struct SkillOption;
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 extern const SkillOption lbl_807C6B90;  // default options
-void fn_8037EF30(GameCamera* camera, int a, int b, float c);
 int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                 unsigned int flags, const SkillOption* option, int, int);
 int fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* user, CharaTask* target, int a);
@@ -772,7 +771,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
             } else if (!GetUnk12A4_80()) {
                 mUnk12A7_20 = 0;
                 if (Config::instance_->mUnk48C.fn_801231D0(17) != 0) {
-                    fn_8037EF30(camera, 0, 1, -1.0f);
+                    camera->StartRollBack(0, 1, -1.0f);
                     mUnkFC0 = 0;
                 }
                 if (Config::instance_->mUnk48C.fn_801240B4(18) != 0) {
@@ -1067,7 +1066,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
             mUnk12A7_20 = 0;
             canCharge = false;
             if (Config::instance_->mUnk48C.fn_801231D0(17) != 0) {
-                fn_8037EF30(camera, 0, 1, -1.0f);
+                camera->StartRollBack(0, 1, -1.0f);
             }
         } else if (GetUnk12A7_20()) {
             if (Config::instance_->mUnk48C.fn_801231D0(22) != 0) {
@@ -1248,7 +1247,7 @@ bool BattleCharaTask::fn_800E73EC(GameTask* task, int a, int b) {
     GameCamera* camera = &task->mCamera;
     bool result = true;
     if (config->mUnk48C.fn_801231D0(17) != 0) {
-        fn_8037EF30(camera, 0, 1, -1.0f);
+        camera->StartRollBack(0, 1, -1.0f);
         mUnkFC0 = 0;
     }
     if (Config::instance_->mUnk48C.fn_801240B4(18) != 0 && !mUnk12AA_02) {
@@ -1302,7 +1301,7 @@ void BattleCharaTask::fn_800E7650(GameTask* task, int, int) {
         mUnk12A7_20 = 0;
         mUnk12A7_10 = 0;
         if (Config::instance_->mUnk48C.fn_801231D0(17) != 0) {
-            fn_8037EF30(camera, 0, 1, -1.0f);
+            camera->StartRollBack(0, 1, -1.0f);
         }
     } else if (mUnk12A4_80) {
         mUnkFC0 = 0;
@@ -1342,7 +1341,7 @@ void BattleCharaTask::fn_800E7650(GameTask* task, int, int) {
         mUnkFC0 = 0;
         mUnk12A7_10 = 0;
         if (Config::instance_->mUnk48C.fn_801231D0(17) != 0) {
-            fn_8037EF30(camera, 0, 1, -1.0f);
+            camera->StartRollBack(0, 1, -1.0f);
             mUnkFC0 = 0;
         } else if (Config::instance_->mUnk48C.fn_801240B4(7) != 0) {
             atn::SE::Play(SE_NAMES[0], mPosition, 1.0f, 0, -1);
@@ -1354,7 +1353,7 @@ void BattleCharaTask::fn_800E7650(GameTask* task, int, int) {
                                                                  config->mPlayer.mLockOnTheta);
             }
             mUnk12A7_10 = 1;
-            fn_8037EF30(camera, 0, 1, -1.0f);
+            camera->StartRollBack(0, 1, -1.0f);
         } else if (Config::instance_->mUnk48C.fn_801240B4(18) != 0) {
             fn_80155DAC(1);
         }
@@ -2248,6 +2247,11 @@ void BattleCharaTask::fn_800EB270(int skillId) {
     }
 }
 
+// 0x800EB49C
+void BattleCharaTask::fn_800EB49C() {
+    SetDead();
+}
+
 // 0x800EB4AC
 void BattleCharaTask::fn_800EB4AC() {
     if (mCtrlMode != 6 && mUnk648 != 0 && mUnk648->mCategory == 1) {
@@ -2358,9 +2362,10 @@ void BattleCharaTask::fn_800EBA5C() {
     for (unsigned int i = 0; i < mArms.size(); i++) {
         mArms[i]->mModel.mScene = 0;
     }
-    for (int i = 0; i < 8; i++) {
-        if (mUnk680[i] != 0) {
-            mUnk680[i]->mModel.mScene = 0;
+    for (unsigned int i = 0; i < 8; i++) {
+        Protector*& part = mUnk680[i];
+        if (part != 0) {
+            part->mModel.mScene = 0;
         }
     }
     for (unsigned int i = 0; i < mProtectors.size(); i++) {

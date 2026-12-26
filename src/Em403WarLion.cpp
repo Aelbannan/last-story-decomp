@@ -147,7 +147,7 @@ bool Em403WarLion::Query() {
         mUnk56C = 0.125f;
         mUnk500.x = 0.8f;
         mUnk500.z = 1.0f;
-        mModel.fn_800F29D0(boost::bind(&Em403WarLion::fn_803258D4, this, _1, _2));
+        mModel.SetNodeCallback(boost::bind(&Em403WarLion::fn_803258D4, this, _1, _2));
         mModel.fn_80091CFC("neck");
         mModel.fn_80091CFC("waist");
         mModel.fn_8031F2A4(boost::bind(&Em403WarLion::fn_803256F8, this, _1, _2));

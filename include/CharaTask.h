@@ -507,6 +507,10 @@ public:
     void EquipProtector(int kind, int number, int a);    // creates an element of mUnk680
     void SetProtector(int kind, Protector* protector);   // replaces an element of mUnk680
     int IsLoadingArms();                                 // 0x8014FAD0
+    int IsLoadingParts();                                // inlined in 0x8013655C, name descriptive
+    void CreatePartsMatrixMap();                         // inlined in 0x8013655C, name descriptive
+    void DisablePartsShadow();                           // inlined in 0x8013655C, name descriptive
+    void EnablePartsShadow();                            // inlined in 0x80145334, name descriptive
     const char* GetCharaIdName() const;                  // 0x8017C904, "ch%04d_%02d" in a static buffer
     // Is mUnk648 a weapon of category 0, 1 or 2 (Arms +0x04).
     bool fn_8014FCC4() const;
@@ -645,6 +649,7 @@ public:
     void fn_803396EC(unsigned int mask) { mUnk54C |= mask; }           // 0x803396EC
     void ClearUnk54C(unsigned int mask) { mUnk54C &= ~mask; }          // inlined in 0x803F9624, name descriptive
     float GetUnk5B0() const { return mUnk5B0; }                        // 0x8013C42C
+    float GetUnk5B4() const { return mUnk5B4; }                        // inlined in 0x8017C4C4, name descriptive
     bool fn_8013C444() const { return mUnk640 <= 0; }                  // 0x8013C444
     Arms* GetUnk648() const { return mUnk648; }                        // 0x8013C458
     Arms* fn_803D71D4() const { return mUnk648; }                      // 0x803D71D4, weak, the same code

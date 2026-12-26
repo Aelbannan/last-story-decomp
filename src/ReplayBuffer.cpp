@@ -67,9 +67,9 @@ void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const 
     atn::Model::NodeCallback nodeCallback = model->mUnk0B8;
     atn::Model::MotionCallback motionCallback = model->mUnk35C;
     if (chara != 0 && chara->mIsTwist != 0) {
-        model->fn_800F29D0(boost::bind(fn_8056A850, angle, _1, _2, _3));
+        model->SetNodeCallback(boost::bind(fn_8056A850, angle, _1, _2, _3));
     } else {
-        model->fn_800F29D0(0);
+        model->SetNodeCallback(0);
     }
     model->fn_8031F2A4(0);
     model->fn_80316E38(matrix);
@@ -107,7 +107,7 @@ void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const 
         model->mMotionSets[i].mSpeed = HalfToFloat(motions[i].mSpeed);
         model->mMotionSets[i].mBlendSpeed = motions[i].mBlendSpeed / 255.0f;
     }
-    model->fn_800F29D0(nodeCallback);
+    model->SetNodeCallback(nodeCallback);
     model->fn_8031F2A4(motionCallback);
 }
 

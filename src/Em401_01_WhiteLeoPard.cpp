@@ -27,8 +27,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-// Finds what a sphere that moves from position by velocity hits first.
-void fn_800EB49C(CharaTask* chara);  // calls SetDead
 // Not declared in revolution/MTX.h.
 void C_QUATRotAxisRad(Quaternion* q, const Vec* axis, f32 radian);
 }
@@ -150,7 +148,7 @@ bool Em401_01_WhiteLeoPard::Query() {
         mUnk56C = 0.1f;
         mUnk500.x = 0.4f;
         mUnk500.z = 1.0f;
-        mModel.fn_800F29D0(boost::bind(&Em401_01_WhiteLeoPard::fn_80321900, this, _1, _2));
+        mModel.SetNodeCallback(boost::bind(&Em401_01_WhiteLeoPard::fn_80321900, this, _1, _2));
         mModel.fn_80091CFC("neck");
         mModel.fn_80091CFC("waist");
         mModel.fn_8031F2A4(boost::bind(&Em401_01_WhiteLeoPard::fn_80321724, this, _1, _2));
@@ -280,7 +278,7 @@ void Em401_01_WhiteLeoPard::fn_8031FD34(AttackInfo& info) {
         if (!(mCtrlMode == 6 && (mUnk560 == 0x17 || mUnk560 == 0x3B))) {
             fn_8015E7A0(info.mUnk28 * 5.0f, -1, 0);
         }
-        fn_800EB49C(this);
+        fn_800EB49C();
     }
 }
 

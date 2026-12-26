@@ -206,7 +206,7 @@ bool LastCocoonQuadruped::Query() {
         mUnk17A8.SetAttribute(0x98);
         mUnk17A8.ClearFlags(1);
         mUnk17A8.SetFlags(2);
-        mModel.fn_800F29D0(boost::bind(&LastCocoonQuadruped::fn_80462CCC, this, _1, _2));
+        mModel.SetNodeCallback(boost::bind(&LastCocoonQuadruped::fn_80462CCC, this, _1, _2));
         mModel.fn_80091CFC("neck");
         mModel.fn_80091CFC("waist");
         mModel.fn_80091CFC("spine");

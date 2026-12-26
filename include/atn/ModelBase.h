@@ -300,8 +300,6 @@ public:
         return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo];
     }
 
-    void fn_800F29D0(NodeCallback callback) { mUnk0B8 = callback; }  // weak at 0x800F29D0, name unknown
-
     // The same by number, inlined in 0x80147B04.
     const Matrix3x4* GetNodeMatrix(int nodeNo) const { return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo]; }
     // Non-const overload, inlined in 0x8043CF58.

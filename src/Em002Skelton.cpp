@@ -8,10 +8,6 @@
 #include "db/CharaParam.h"
 #include "db/Skill.h"
 
-extern "C" {
-void fn_800EB49C(CharaTask* chara);  // calls SetDead
-}
-
 Em002Skelton::Em002Skelton(atn::Task* parent, int charaId)
     : EnemyTask(parent, charaId), mUnk14B0(0), mUnk14B4(0), mUnk14D0(0) {
     mUnk14B8.LoadRequest("/effect/ef_uc001.efp");
@@ -58,7 +54,7 @@ void Em002Skelton::vfunc56(AttackInfo& info) {
         if (mCtrlMode != 6 || mUnk560 != 0x3B) {
             fn_8015E7A0(info.mUnk28 * 5.0f, 46, 0);
         }
-        fn_800EB49C(this);
+        fn_800EB49C();
     }
     if (IsUnkD() && (mStatus.mUnk0C & 0x40) != 0x40 && mAIData.mPick.mState >= 2) {
         if (info.mAttacker != 0 && info.mAttacker->mUnk12A4_10) {

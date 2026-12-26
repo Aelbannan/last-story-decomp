@@ -69,6 +69,7 @@ public:
     void fn_800E9ED8();                                  // carries out mNextAction
     void fn_800EAECC();
     void fn_800EB270(int skillId);                       // attacks the target of the AI
+    void fn_800EB49C();                                  // calls SetDead
     void fn_800EB4AC();
     void fn_800EB7A0();                                  // experience shown and added when an enemy dies, 30 calls
     void fn_800EBA5C();

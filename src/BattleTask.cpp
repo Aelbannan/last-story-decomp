@@ -345,14 +345,8 @@ static inline bool IsWeaponSkill(const db::Skill* skill) {
 
 // 1 at the distance start and 0 at the distance end. Inlined in 0x80103FD4; descriptive name.
 static inline float GetFalloff(float value, float start, float end) {
-    value -= start;
-    if (0.0f > value) {
-        value = 0.0f;
-    }
-    value /= end - start;
-    if (1.0f < value) {
-        value = 1.0f;
-    }
+    value = MAX(0.0f, value - start);
+    value = MIN(1.0f, value / (end - start));
     return 1.0f - value;
 }
 
@@ -933,7 +927,10 @@ void BattleTask::LoopExecute() {
                 if (Config::instance_->mUnk194 != 0) {
                     isFree = true;
                 }
-                PlayerTask* leader = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+                PlayerTask* leader = 0;
+                if (PlayerManager::instance_ != 0) {
+                    leader = PlayerManager::instance_->GetHead();
+                }
                 if (leader != 0 && leader->IsUnkD() && chara->fn_8016F3D0(leader, 1)) {
                     isLocked = leader->mUnk12A4_10;
                 }
@@ -1662,7 +1659,7 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
                 fn_80107168(9007, 0, 0, 0, attacker->GetPosition(), attacker->GetDirection(), distance / 30.0f,
                             atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                 fn_80107208(9007, front, 1.0f);
-                atn::static_vector<const CharaTask*, 28> charas;
+                atn::static_vector<const CharaTask*, 16> charas;
                 charas.push_back(attacker);
                 if (attacker->mStatus.fn_80133EE8(8) != 0) {
                     for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
@@ -2012,9 +2009,9 @@ int BattleTask::fn_800FBA9C(CharaTask* attacker, CharaTask* target, const db::Sk
     }
     int result = -1;
     float nearest = 1e16f;
+    float length = skill->mEffect.mUnk2C + attacker->mStatus.mUnkE8.mUnk28;
     float theta = skill->mEffect.mUnk3C;
     float width = skill->mEffect.mUnk40;
-    float length = skill->mEffect.mUnk2C + attacker->mStatus.mUnkE8.mUnk28;
     for (unsigned int i = 0; i < target->mDamageSpheres.size(); i++) {
         const CharaTask::DamageSphere* sphere = target->fn_80148B0C(i);
         if (sphere == 0 || IsGuardSphere(sphere->mUnk00, skill)) {
@@ -2040,7 +2037,8 @@ int BattleTask::fn_800FBA9C(CharaTask* attacker, CharaTask* target, const db::Sk
             }
             if (width > 0.0f) {
                 float sine = sqrt(1.0f - dot * dot);
-                if (sine * (float)sqrt(distance) > width + sphere->mRadius) {
+                distance = sqrt(distance);
+                if (distance * sine > width + sphere->mRadius) {
                     continue;
                 }
             }
@@ -2393,8 +2391,8 @@ int BattleTask::fn_800FDE60(CharaTask* attacker, CharaTask* target, const atn::V
 // 0x800FDF14
 // One hit: works out the flags, damages the target and shows what happened. Returns 0 if the target cannot be hit.
 int BattleTask::fn_800FDF14(AttackInfo& info) {
-    CharaTask* target = info.mTarget;
     CharaTask* attacker = info.mAttacker;
+    CharaTask* target = info.mTarget;
     const db::Skill* skill = info.mSkill;
     if (target == 0 || skill == 0) {
         return 0;
@@ -2415,8 +2413,8 @@ int BattleTask::fn_800FDF14(AttackInfo& info) {
     }
     if (info.mUnk44 == 1 && attacker != 0 && attacker->mType == 0) {
         const atn::Matrix3x4* head = target->GetModel()->GetNodeMatrix("head");
-        if (head != 0 && target->mUnk12A5_40 != 1 && !IsNoHeadChara(target)) {
-            float radius = target->mUnk5B4;
+        if (head != 0 && target->GetUnk12A5_40() != 1 && !IsNoHeadChara(target)) {
+            float radius = target->GetUnk5B4();
             radius *= 0.25f;
             if ((head->GetTranslation() - info.mUnk1C).GetSquareLength() < radius * radius) {
                 info.mUnk0C |= 0x80000000;
@@ -2443,7 +2441,7 @@ int BattleTask::fn_800FDF14(AttackInfo& info) {
                 HateStruct* hate = GetHateStruct(target);
                 if (hate != 0 && !hate->mUnk92E) {
                     unsigned int flags = 0x51;
-                    if (target->mUnk12A5_40 == 1) {
+                    if (target->GetUnk12A5_40() == 1) {
                         flags |= 0x20;
                     }
                     int index = fn_8021E48C(treasureId, flags);
@@ -2458,7 +2456,7 @@ int BattleTask::fn_800FDF14(AttackInfo& info) {
                                 hate->mUnk92E = true;
                                 fn_80109864(attacker->mStatus.fn_80133EE8(60), attacker);
                                 wchar_t text[256];
-                                const CharaIdTable* data = attacker->mUnk60;
+                                const CharaIdTable* data = attacker->GetIdTable();
                                 atn::swprintf(text, lbl_8087F1E4->GetText(15), data->mName, item->mName, num);
                                 if (Config::instance_->mUnk06C > 0 && LogMessageTask::instance_ != 0) {
                                     LogMessageTask::instance_->fn_8047961C(text, 0xFFFFCCFF, 0, 0);
@@ -2787,7 +2785,7 @@ int BattleTask::fn_800FDF14(AttackInfo& info) {
             if (info.mUnk64.mUnk1C_80) {
                 tension += mUnk38A4C;
             }
-            if (target->mUnk12A5_40 == 1) {
+            if (target->GetUnk12A5_40() == 1) {
                 tension += mUnk38A54;
             }
             attacker->mStatus.AddTension(tension * rate);
@@ -3883,10 +3881,10 @@ void BattleTask::fn_80103FD4() {
         mUnk363B4--;
     }
     for (int i = 0; i < mCharaNum; i++) {
-        HateStruct& hate = mHate[i];
-        HateLine& line = mHateLine[i];
         CharaTask* attracted = 0;
         CharaTask* attracted2 = 0;
+        HateStruct& hate = mHate[i];
+        HateLine& line = mHateLine[i];
         if (!hate.mChara->IsUnkD() || hate.mChara->IsUnkJ()) {
             int index = GetCharaIndex(hate.mChara);
             if (index >= 0) {
@@ -3951,7 +3949,8 @@ void BattleTask::fn_80103FD4() {
                         rate = 0.0f;
                     }
                     if (rate > 0.0f) {
-                        int value = (int)(1000.0f * rate + 2000.0f) + hate.mUnk6CC;
+                        int value = (int)(1000.0f * rate + 2000.0f);
+                        value += hate.mUnk6CC;
                         float time = target->fn_80164EF4();
                         float timeRate = 1.0f;
                         if (Config::instance_->mAttractHate.mTimeReset != 0) {
@@ -3988,7 +3987,8 @@ void BattleTask::fn_80103FD4() {
                     position += direction;
                     float rate = GetFalloff((position - target->mPosition).fn_8000D3A4(), 50.0f, 150.0f);
                     if (rate > 0.0f) {
-                        int value = (int)(100.0f * rate + 50.0f) + hate.mUnk6CC;
+                        int value = (int)(100.0f * rate + 50.0f);
+                        value += hate.mUnk6CC;
                         float valueRate = 1.0f;
                         hate.mUnk36C[j] += (int)(value * valueRate);
                     }
@@ -4726,7 +4726,12 @@ int BattleTask::HateStruct::fn_801083D8(int index) {
         fn_80210220(Config::instance_->mAttractHate.mParamIndex);
         config = &Config::GetInstance()->mHate;
         const CharaTask* target = BattleTask::instance_ != 0 ? BattleTask::instance_->GetChara(index) : 0;
-        const CharaTask* center = mChara->mAIData.mUnk114 == 6 ? mChara->mAIData.GetLeader() : mChara;
+        const CharaTask* center;
+        if (mChara->mAIData.mUnk114 == 6) {
+            center = mChara->mAIData.GetLeader();
+        } else {
+            center = mChara;
+        }
         if (mChara != 0 && (mChara->mStatus.mUnk0C & 0x800) != 0x800 && mChara->mAIData.mUnk118 == 1 && center != 0 &&
             center->IsUnkD()) {
             float limit = 120.0f;
@@ -4743,7 +4748,9 @@ int BattleTask::HateStruct::fn_801083D8(int index) {
                 hate = MAX(hate - config->mPlayerMinusHate, 0);
             }
             if (BattleTask::instance_ != 0) {
-                hate *= BattleTask::instance_->mHate[index].mUnk248 * (1.0f - mUnk6E4[index]);
+                float rate = BattleTask::instance_->mHate[index].mUnk248;
+                rate *= 1.0f - mUnk6E4[index];
+                hate *= rate;
             }
             return hate;
         }
@@ -4775,7 +4782,9 @@ int BattleTask::HateStruct::fn_801083D8(int index) {
         hate = MAX(hate + target->mStatus.fn_80134168(51, -1), 0);
         result = hate * mUnk128[index] + 0.1f;
         if (BattleTask::instance_ != 0 && lbl_8087F610 == 0) {
-            result *= BattleTask::instance_->mHate[index].mUnk248 * (1.0f - mUnk6E4[index]);
+            float rate = BattleTask::instance_->mHate[index].mUnk248;
+            rate *= 1.0f - mUnk6E4[index];
+            result *= rate;
         }
         result += mUnk80C[index];
     }
@@ -5163,7 +5172,8 @@ atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
     float nearest = 1e16f;
     CharaTask* center = 0;
     float angle = 0.0f;
-    for (unsigned int i = 0; i < list.size(); i++) {
+    unsigned int i;
+    for (i = 0; i < list.size(); i++) {
         const CharaTask::SurroundChara& surround = list[i];
         atn::Vector3 diff = surround.mChara->mPosition - target->mPosition;
         float distance = diff.GetSquareLength();
@@ -5185,7 +5195,7 @@ atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
         }
     }
     float sum = 0.0f;
-    for (unsigned int i = 0; i < list.size(); i++) {
+    for (i = 0; i < list.size(); i++) {
         const CharaTask::SurroundChara& surround = list[i];
         sum += surround.mChara->vfunc38();
     }
@@ -5625,7 +5635,7 @@ bool BattleTask::fn_8010B398(const AttackInfo& info) {
     }
     if (arms->mParam->mCategory == 0) {
         int number = arms->mParam->mNumber % 1000;
-        if (number >= 399 && number <= 405) {
+        if (399 <= number && number <= 405) {
             db::wp::SP sp;
             sp.mUnk00 = 63;
             sp.mUnk04 = 7;
@@ -5743,7 +5753,7 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
             }
         }
         for (int i = 0; i < 4; i++) {
-            const Protector* equip = chara->mUnk680[i];
+            const Protector* equip = chara->GetUnk680(i);
             if (equip == 0 || equip->mParam == 0) {
                 continue;
             }

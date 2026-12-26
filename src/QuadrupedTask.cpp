@@ -24,14 +24,6 @@
 #include "chr/ControlDropDown.h"
 #include "chr/ControlMountle.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Moves a sphere through the world.
-// Draws a fan on the ground.
-void fn_800EB49C(CharaTask* chara);  // calls SetDead
-// The list of the characters that attack chara.
-}
-
 QuadrupedTask::QuadrupedTask(atn::Task* parent, int charaId)
     : EnemyTask(parent, charaId),
       mUnk14B0(0.0f), mUnk14B4(0.0f), mUnk14B8(0.0f), mDebugDisp(0) {
@@ -79,7 +71,7 @@ bool QuadrupedTask::Query() {
         mUnk56C = 0.1f;
         mUnk500.x = 0.4f;
         mUnk500.z = 1.0f;
-        mModel.fn_800F29D0(boost::bind(&QuadrupedTask::fn_805688D0, this, _1, _2));
+        mModel.SetNodeCallback(boost::bind(&QuadrupedTask::fn_805688D0, this, _1, _2));
         mModel.fn_80091CFC("neck");
         mModel.fn_80091CFC("waist");
         mModel.fn_8031F2A4(boost::bind(&QuadrupedTask::fn_805686F4, this, _1, _2));
@@ -143,7 +135,7 @@ void QuadrupedTask::Damaged(AttackInfo& info, int a) {
         if (mCtrlMode != 6 || (mUnk560 != 0x17 && mUnk560 != 0x3B)) {
             fn_8015E7A0(info.mUnk28 * 5.0f, -1, 0);
         }
-        fn_800EB49C(this);
+        fn_800EB49C();
     }
 }
 
