@@ -8,6 +8,7 @@ namespace atn {
 
 class D2A_Reference : public D2A_Common {
 public:
+    D2A_Reference(D2A_Data* data, int index);  // 0x801F3EF4
     virtual ~D2A_Reference();
     virtual void Draw();
 

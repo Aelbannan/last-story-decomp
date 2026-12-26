@@ -24,6 +24,7 @@ public:
     int fn_801EF9B4();   // 0x801EF9B4
     void fn_801EFB00();  // 0x801EFB00
     D2A_Common* GetPart(unsigned int crc);  // 0x801EFA78, 0 if there is no such part; the name is descriptive
+    void ReleaseAnims();  // inlined in the destructor (0x801EEF74); the name is descriptive
     // Inlined in 0x805113EC and 0x805114D8; the names are descriptive.
     void SetTextCallback(D2ADrawCallback callback) { mCallback9C = callback; }
     void SetWindowCallback(D2ADrawCallback callback) { mWindowCallback = callback; }

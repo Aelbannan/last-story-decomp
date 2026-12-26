@@ -14,26 +14,29 @@ namespace d2a {
 // order come from LastWorld_tools.rso.
 
 // Value of a variable at one frame. The member names are descriptive.
-struct KeyFloat {
-    KeyFloat() : mFrame(0), mValue(0.0f) {}  // 0x80201DD4
-
-    int mFrame;    // +0x00
-    float mValue;  // +0x04
-};
-struct KeyInt {
-    KeyInt() : mFrame(0), mValue(0) {}  // 0x80201DC4
-
+template <typename T>
+struct KeyBase {
     int mFrame;  // +0x00
-    int mValue;  // +0x04
+    T mValue;    // +0x04
 };
-struct KeyWstr {
+
+struct KeyFloat : public KeyBase<float> {
+    KeyFloat() {  // 0x80201DD4
+        mFrame = 0;
+        mValue = 0.0f;
+    }
+};
+struct KeyInt : public KeyBase<int> {
+    KeyInt() {  // 0x80201DC4
+        mFrame = 0;
+        mValue = 0;
+    }
+};
+struct KeyWstr : public KeyBase<std::wstring> {
     KeyWstr() {  // 0x80201DE8
         mFrame = 0;
         mValue.clear();
     }
-
-    int mFrame;           // +0x00
-    std::wstring mValue;  // +0x04
 };
 
 // Curve of one value, sizeof 8. The keys belong to the file of the layout.

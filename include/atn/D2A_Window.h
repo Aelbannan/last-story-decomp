@@ -9,6 +9,7 @@ struct D2AWindowResource;
 
 class D2A_Window : public D2A_Common {
 public:
+    D2A_Window(D2A_Data* data, int index);  // 0x801FF1B8
     virtual ~D2A_Window();
     virtual void Draw();
 

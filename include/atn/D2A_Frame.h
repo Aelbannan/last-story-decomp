@@ -7,6 +7,7 @@ namespace atn {
 
 class D2A_Frame : public D2A_Common {
 public:
+    D2A_Frame(D2A_Data* data, int index);  // 0x801EFB4C
     virtual ~D2A_Frame();
     virtual void Draw();
 };
