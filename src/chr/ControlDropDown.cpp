@@ -1,8 +1,206 @@
 #include "chr/ControlDropDown.h"
 
-#include "chr/ControlExtern.h"
+#include "BattleTask.h"
+#include "GameScene.h"
+#include "GameTask.h"
+#include "GameVoice.h"
+#include "MP/Manager2.h"
+#include "PlayerManager.h"
+#include "atn/ColliBase.h"
+#include "atn/MatrixUtil.h"
+#include "atn/RenderConfig.h"
+
+#include <float.h>
+#include <math.h>
+#include <stdlib.h>
 
 namespace chr {
+
+ControlDropDown::ControlDropDown(CharaTask* owner, const atn::Vector3& a)
+    : ControlBase(owner),
+      mUnk0C(a),
+      mUnk18(0),
+      mUnk1C(0.0f, 0.0f, 0.0f),
+      mUnk28(5.0f),
+      mUnk2C(false),
+      mUnk2D(false),
+      mUnk30(0) {
+    owner->mUnk560 = 90;
+    atn::Model& model = mOwner->mModel;
+    model.SetUnk34C(1);
+    model.SetUnk20(0, 1.0f);
+    model.SetMotionSpeed(0, 1.0f);
+    model.SetMotion(0, 104, 0.0f, 0, 0, 0.1f, 1);
+
+    mUnk08 = mOwner->GetUnk570();
+    mUnk0C.y = 0.0f;
+    mUnk1C = owner->mPosition - a * 5.0f - mOwner->mUnk574 * 3.0f;
+
+    atn::Vector3 v(mOwner->mUnk574);
+    v.y += -0.015f;
+    mOwner->SetUnk574(v);
+}
+
+int ControlDropDown::VFunc01() {
+    float a = 0.0f;
+    float b = 1.0f;
+    atn::Model& model = mOwner->mModel;
+    if (mOwner->mModel.GetMotionNo(0) == 104) {
+        mUnk18++;
+        if (mOwner->mUnk574.y > -0.01f) {
+            model.SetMotion(0, 105, 0.0f, 0, 0, 0.1f, 1);
+            if (!mOwner->mUnk12A7_08 && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
+                GameVoice::instance_->fn_803EA77C(mOwner, 14, 0, 1.0f, 10.0f);
+            }
+        } else {
+            atn::Vector3 v(mOwner->mUnk574);
+            v.x += mUnk0C.x;
+            v.y += mUnk0C.y;
+            v.z += mUnk0C.z;
+            mOwner->mUnk574 = v;
+        }
+
+        if (!mOwner->IsUnkG() && GameTask::GetInstance() != 0 && GameTask::GetInstance()->IsQueriedTask()) {
+            atn::Vector3 diff = mOwner->GetPosition() - mUnk1C;
+            bool fell = diff.y < -500.0f;
+            if (mUnk30 > (MP::Manager2::Instance() != 0 ? 25 : 45)) {
+                if (MP::Manager2::Instance() != 0) {
+                    model.SetMotion(0, 105, 0.0f, 0, 0, 0.1f, 1);
+                    if (!mOwner->mUnk12A7_08 && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
+                        GameVoice::instance_->fn_803EA77C(mOwner, 14, 0, 1.0f, 10.0f);
+                    }
+                    mUnk2D = true;
+                } else {
+                    fell = true;
+                }
+            }
+
+            if (mOwner->mType == 0 && !fell) {
+                atn::Vector3 start;
+                atn::Vector3 end;
+                end = start = mOwner->mPosition;
+                end.y -= 500.0f;
+                if (!atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, mOwner->fn_80179D44() | 0x80000000, 0,
+                                                                0)) {
+                    fell = true;
+                    for (int i = 0; i < 4; i++) {
+                        atn::Matrix3x4 mtx = atn::RotMatrixY(((float)M_PI / 2.0f) * i);
+                        end = start = mOwner->mPosition + mtx * atn::Vector3(0.0f, 0.0f, 2.0f);
+                        end.y -= 500.0f;
+                        if (atn::ColliList::GetInstance()->fn_8004ED34(0, start, end,
+                                                                       mOwner->fn_80179D44() | 0x80000000, 0, 0)) {
+                            fell = false;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (fell && !GameTask::instance_->GetGlobalFlag(299)) {
+                mOwner->SetPosition(mUnk1C);
+                mOwner->SetUnk574(lbl_807C7030);
+                mUnk0C = lbl_807C7030;
+                if (mOwner->mType != 0) {
+                    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+                    if (player != 0) {
+                        atn::Matrix3x4 randRot =
+                            atn::RotMatrixY((2.0f * (float)M_PI) * ((float)(rand() % 1001) / 1000.0f));
+                        mOwner->SetPosition(player->mPosition + (player->fn_8014052C().fn_8010F6FC(randRot)) * 5.0f);
+                    }
+                } else {
+                    if (lbl_8087EE98 != 0) {
+                        atn::Vector3 forward = mOwner->fn_8014052C();
+                        atn::Vector3 up(0.0f, 1.0f, 0.0f);
+                        atn::Vector3 side = up.CrossProduct(forward);
+                        if (!(fabsf(side.GetSquareLength()) < FLT_EPSILON)) {
+                            side.fn_800F7FF0();
+                        }
+                        atn::ColliEntry entry;
+                        for (int i = 0; i < 4; i++) {
+                            float dist = 30.0f * (i + 1);
+                            if (lbl_8087EE98->fn_8004ED34(&entry, mUnk1C + up * dist,
+                                                          mUnk1C + forward * dist - (up * dist) * 2.0f, 0x80000000, 0,
+                                                          0) &&
+                                entry.mUnk28.fn_801A03E8(up) >= 0.8660254f) {
+                                mOwner->SetPosition(entry.mPosition);
+                                break;
+                            }
+                            if (lbl_8087EE98->fn_8004ED34(&entry, mUnk1C + up * dist,
+                                                          mUnk1C - forward * dist - (up * dist) * 2.0f, 0x80000000, 0,
+                                                          0) &&
+                                entry.mUnk28.fn_801A03E8(up) >= 0.8660254f) {
+                                mOwner->SetPosition(entry.mPosition);
+                                break;
+                            }
+                            if (lbl_8087EE98->fn_8004ED34(&entry, mUnk1C + up * dist,
+                                                          mUnk1C + side * dist - (up * dist) * 2.0f, 0x80000000, 0,
+                                                          0) &&
+                                entry.mUnk28.fn_801A03E8(up) >= 0.8660254f) {
+                                mOwner->SetPosition(entry.mPosition);
+                                break;
+                            }
+                            if (lbl_8087EE98->fn_8004ED34(&entry, mUnk1C + up * dist,
+                                                          mUnk1C - side * dist - (up * dist) * 2.0f, 0x80000000, 0,
+                                                          0) &&
+                                entry.mUnk28.fn_801A03E8(up) >= 0.8660254f) {
+                                mOwner->SetPosition(entry.mPosition);
+                                break;
+                            }
+                        }
+                    }
+
+                    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+                    if (scene != 0) {
+                        int pointNo = scene->fn_803C1560(mOwner->mPosition, 0, 0, 0, -1.0f, 0);
+                        if (pointNo > 0) {
+                            mOwner->SetPosition(scene->fn_803C11A4(pointNo));
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        bool done = mUnk18 < 8;
+        if (model.GetMotion(105) == 0 || model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
+            done = true;
+        }
+        if (mOwner->mType == 0 && mOwner->fn_80178078() > 0.6f) {
+            if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
+                done = true;
+            }
+        }
+        if (done) {
+            CharaTask* owner = mOwner;
+            if (owner->mType == 2 || owner->mType == 3) {
+                owner->mPrevSkill = owner->mSkill;
+                owner->mSkill = 0;
+                mOwner->fn_8015495C(0, 1, 1, 1);
+            }
+            return 1;
+        }
+        a = 0.3f * mUnk0C.fn_8000D3A4();
+    }
+
+    atn::Vector3 prevPos(mOwner->mPosition);
+    mOwner->ControlActionSub(a, mOwner->mRotation, b, mUnk2C);
+
+    float diffY = prevPos.y - mOwner->mPosition.y;
+    mUnk28 = mUnk28 + (diffY - mUnk28) * 0.4f;
+    if (mUnk28 < 0.3f * atn::RenderConfig::GetInstance()->GetFrameStep()) {
+        mUnk2C = true;
+        mUnk30++;
+    }
+
+    if (model.GetMotionNo(0) == 104) {
+        atn::Vector3 start(prevPos);
+        atn::Vector3 end(mOwner->mPosition);
+        if (BattleTask::instance_ != 0) {
+            BattleTask::instance_->fn_8010A308(start, end, mOwner->mUnk5B0);
+        }
+    }
+
+    return 0;
+}
 
 ControlDropDownQuadruped::ControlDropDownQuadruped(CharaTask* owner, const atn::Vector3& a)
     : ControlDropDown(owner, a) {}
@@ -33,10 +231,5 @@ int ControlDropDownQuadruped::VFunc01() {
     mOwner->ControlActionSub(a, mOwner->mRotation, b, 0);
     return 0;
 }
-
-// The original destructors are implicit and come out with the vtable. These classes have no vtable
-// here until VFunc01 is decompiled, so their destructors are written out.
-
-ControlDropDown::~ControlDropDown() {}
 
 }  // namespace chr

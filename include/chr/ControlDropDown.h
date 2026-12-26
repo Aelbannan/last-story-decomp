@@ -10,13 +10,17 @@ namespace chr {
 class ControlDropDown : public ControlBase {
 public:
     ControlDropDown(CharaTask* owner, const atn::Vector3& a);  // 0x801B2EDC
-    virtual ~ControlDropDown();  // slot 0, 0x801B3EAC
     virtual int VFunc01();  // slot 1, 0x801B3098
 
 protected:
-    int mUnk08;           // +0x08, not recovered
+    float mUnk08;         // +0x08
     atn::Vector3 mUnk0C;  // +0x0C
-    int mUnk18[7];        // +0x18, not recovered
+    int mUnk18;           // +0x18
+    atn::Vector3 mUnk1C;  // +0x1C
+    float mUnk28;         // +0x28
+    bool mUnk2C;          // +0x2C
+    bool mUnk2D;          // +0x2D
+    int mUnk30;           // +0x30
 };
 
 // Vtable 0x80780820.
