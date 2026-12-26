@@ -1811,10 +1811,11 @@ GameTask.cpp:
 	.sbss       start:0x8087F430 end:0x8087F440
 	.sdata2     start:0x80885708 end:0x808857F8
 
-unk/unk_80376B68.cpp:
+GameOverTask.cpp:
 	.text       start:0x80376B68 end:0x80378474
 	.rodata     start:0x8074DDF8 end:0x8074DF88
 	.data       start:0x8078A4B8 end:0x8078A4F0
+	.sbss       start:0x8087F440 end:0x8087F448
 	.sdata2     start:0x808857F8 end:0x80885830
 
 FinishCamera.cpp:

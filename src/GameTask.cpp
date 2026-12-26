@@ -187,7 +187,6 @@ void fn_800A5B30(atn::Pad* pad, int frame);
 void fn_800F1378(BattleResult* result);
 void fn_801546F4(PlayerTask* player, int no, atn::Vector3 position, float length);
 const Unk80216544* fn_80216544(int id, int no);
-void fn_80376B68(atn::Task* parent, int a);
 void fn_803B6C88(GameTextMessageWindow* window, int now);
 void fn_803CDB64(GameSoundControl* control);
 int fn_8006A204(atn::FadeColor* fade);
@@ -206,7 +205,6 @@ extern int lbl_8087F438;  // the time of the start is stored
 extern GameSaveData* lbl_8087F460;  // save data for the next GameTask
 extern int lbl_8087F470;
 extern BattleResult* lbl_8087F040;
-extern GameOverTask* lbl_8087F440;
 extern GameSoundControl* lbl_8087F480;
 extern HomeButtonMenu* lbl_8087F4E8;
 extern ShopBuySell* lbl_8087F9C8;
@@ -3484,7 +3482,7 @@ void GameTask::fn_80370CD0() {
     if (mGlobalFlag[211] != 0) {
         arg = 1;
     }
-    fn_80376B68(this, arg);
+    GameOverTask::fn_80376B68(this, arg);
 
     mFadeCapture->mTime = 0;
     mFadeCapture->mColorStart = 0xFFFFFFFF;
