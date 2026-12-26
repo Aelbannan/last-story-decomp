@@ -15,3 +15,8 @@ mw_comment_version: 11
 # 0x80808081 is the magic constant for unsigned /255, not a data reference.
 block_relocations:
 - target: .bss:0x80808081
+# Constants of the string and AES code and byte tables; all of these are inside gki_cb.
+- target: .bss:0x807F8084
+- target: .bss:0x80808080
+- target: .bss:0x80809B1B
+- target: .bss:0x80818283

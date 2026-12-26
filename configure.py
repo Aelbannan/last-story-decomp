@@ -1247,7 +1247,7 @@ config.libs.append({
         Object(NonMatching, "revolution/wpad/WPADHIDParser.c", extra_cflags=["-ipa file", "-fp_contract off"]),
         Object(NonMatching, "revolution/kpad/KPAD.c", extra_cflags=["-ipa file", "-fp_contract off"]),
         Object(NonMatching, "revolution/wud/WUD.c", extra_cflags=["-ipa file", "-fp_contract off"]),
-        Object(NonMatching, "revolution/bte/gki/gki_ppc.c", extra_cflags=["-ipa file", "-fp_contract off"]),
+        Object(Matching, "revolution/bte/gki/gki_ppc.c", extra_cflags=["-ipa file", "-fp_contract off"]),
         Object(NonMatching, "revolution/bte/main/bte_logmsg.c"),
         Object(Matching, "revolution/bte/bta/hh/bta_hh_act.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
         Object(Matching, "revolution/bte/bta/hh/bta_hh_api.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
