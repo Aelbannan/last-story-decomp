@@ -21,10 +21,6 @@
 #include "db/Skill.h"
 
 extern atn::ColliList* lbl_8087EE98;
-extern "C" {
-void fn_8012111C(CharaMotionCommand* command);
-}
-
 // Angle of view at the start and at the end of the zoom of two skills. Variables, not constants (.sdata).
 float lbl_8087DCE0 = 1.0f;
 float lbl_8087DCE4 = 0.3f;
@@ -512,7 +508,7 @@ void FinishCamera::fn_803792F0() {
                     mUnk3A8->mModel.SetMotion(0, 3, 1.0f, 1, 0, 0.1f, 1);
                 }
             }
-            fn_8012111C(&mUnk3A8->mMotionCommand);
+            mUnk3A8->mMotionCommand.fn_8012111C();
             mUnk3A8->mModel.SetMotionSpeed(0, 1.0f);
             mUnk3A8->mModel.UpdateMotion(1);
             mUnk3A8->mModel.fn_8000D430(atn::Model::MotionCallback());
@@ -598,7 +594,7 @@ void FinishCamera::fn_803792F0() {
                 if (chara->mModel.GetMotionFrame(0) >= chara->mModel.GetMotionEndFrame(0)) {
                     chara->mModel.SetMotion(0, chara->mUnk484[0], 0.0f, 1, 0, 0.05f, 1);
                 }
-                fn_8012111C(&chara->mMotionCommand);
+                chara->mMotionCommand.fn_8012111C();
                 chara->mModel.SetMotionSpeed(0, 1.0f);
                 chara->mModel.UpdateMotion(1);
                 chara->mModel.fn_8000D430(atn::Model::MotionCallback());

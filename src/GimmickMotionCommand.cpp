@@ -55,9 +55,8 @@ void GimmickMotionCommand::fn_803EF780(const char* data, unsigned int size) {
     atn::CsvTab csv(data, size);
     std::vector<std::string> names;
     std::vector<MotcmdData> commands;
-    int nameNum = 0;
-    int efpNum = 0;
-    int effNum = 0;
+    int nameNum, efpNum, effNum;
+    nameNum = efpNum = effNum = 0;
     do {
         const char* cell = csv.GetNextCell();
         if (cell[0] == ';') {
@@ -115,10 +114,8 @@ void GimmickMotionCommand::fn_803EF780(const char* data, unsigned int size) {
     mEfps.Create(efpNum, MEMORY_TAG_3, "MotionCommand");
     mSounds.Create(nameNum, MEMORY_TAG_3, "MotionCommand");
     mNames.Create(nameNum, MEMORY_TAG_3, "MotionCommand");
-    int nameNo = 0;
-    int efpNo = 0;
-    int effNo = 0;
-    int no = 0;
+    int nameNo, efpNo, effNo, no;
+    nameNo = efpNo = effNo = no = 0;
     for (std::vector<MotcmdData>::iterator it = commands.begin(); it != commands.end(); it++) {
         if (it->mType == TYPE_EFF_PLAY) {
             mEffs[effNo].LoadRequest(names[it->mIndex].c_str());

@@ -59,7 +59,7 @@ public:
         }
     }
     // Both are inlined at 0x80204230; the name resize follows the standard library.
-    void resize(unsigned int size, MemoryTag tag = MEMORY_TAG_0) {
+    void resize(unsigned int size, MemoryTag tag = MEMORY_TAG_0, const char* = 0) {
         T* data = size != 0 ? new (tag, "", "", 0) T[size] : 0;
         if (mData != 0) {
             unsigned int count = size > mSize ? mSize : size;

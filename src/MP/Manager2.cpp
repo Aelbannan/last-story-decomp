@@ -146,7 +146,6 @@ wchar_t* fn_8068B2A0(int value, wchar_t* text, int radix);
 int fn_806B3AE0(int server, const char* key, int value);
 const char* fn_806B3B80(int server, const char* key, const char* value);
 const atn::EffFile* fn_800EFD04(int no);
-void fn_8012111C(CharaMotionCommand* command);
 void fn_805011D0(MP::CharaSlot* slot);  // brings a character back
 void fn_805010C4(MP::CharaSlot* slot);
 }
@@ -6808,7 +6807,7 @@ void fn_804F2454(unsigned char type) {
                     float speed = chara->GetModel()->GetMotionSpeed(0);
                     chara->GetModel()->mMotionSets[0].mFrame = 0.0f;
                     chara->GetModel()->mMotionSets[0].mSpeed = frame;
-                    fn_8012111C(&chara->mMotionCommand);
+                    chara->mMotionCommand.fn_8012111C();
                     chara->GetModel()->mMotionSets[0].mFrame = frame;
                     chara->GetModel()->mMotionSets[0].mSpeed = speed;
                 }

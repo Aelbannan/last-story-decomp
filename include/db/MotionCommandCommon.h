@@ -18,6 +18,8 @@ public:
     virtual ~MotionCommandCommon();  // slot 0, 0x802187E4
     virtual bool Query();            // slot 1, 0x80218858
 
+    const atn::MotionCommandSub* GetData() const { return mData; }  // inlined in 0x8012111C, name descriptive
+
     static MotionCommandCommon* instance_;  // 0x8087F2A8
 
 private:

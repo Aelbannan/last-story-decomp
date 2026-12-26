@@ -167,7 +167,6 @@ int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacke
                 unsigned int flags, const SkillOption* option, int a, int b);
 int fn_80041A28(int a, const CharaTask* chara, const CharaTask* attacker);
 extern const SkillOption lbl_807C6B90;  // default options
-void fn_8012111C(CharaMotionCommand* command);
 bool fn_802185FC(const char* name);
 bool fn_8021BE98(wchar_t* text, const db::wp::SP* sp);                   // text of a special ability
 class Unk80418318* fn_80418318();                                        // the one object of an unknown class, or 0
@@ -3373,7 +3372,7 @@ void CharaTask::Update() {
         }
     }
     if (command) {
-        fn_8012111C(&mMotionCommand);
+        mMotionCommand.fn_8012111C();
     }
     if (calculate) {
         fn_80175B18(distance);
