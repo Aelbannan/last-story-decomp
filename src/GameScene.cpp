@@ -81,7 +81,6 @@ void fn_801EB078(CrowdManager* manager);
 void fn_803B3C10(GameMessageTable* table, const char* name);
 int fn_803B3CA8(GameMessageTable* table);  // is it loading
 int fn_803CE160(int type, int id, int subId);
-void fn_80043A24(ArenaTask* arena);
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
 int fn_8043A530(GimmickCommon* gimmick);
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b, int c);
@@ -366,7 +365,7 @@ bool GameScene::Query() {
             }
         }
         if (ArenaTask::instance_ != 0) {
-            fn_80043A24(ArenaTask::instance_);
+            ArenaTask::instance_->fn_80043A24();
         }
         mUnk48++;
     } else if (mUnk48 == 2) {

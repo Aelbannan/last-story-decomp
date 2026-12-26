@@ -83,7 +83,6 @@ struct SkillOption;
 // Functions whose class has no declaration for them yet.
 extern "C" {
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, unsigned int flags, const SkillOption* option, int c, int d);
-void fn_80043B34(ArenaTask* arena);
 const atn::EfpFile* fn_800EFBC4(int skillId);
 const atn::EfpFile* fn_800EFC64(int skillId);
 const atn::EfpFile* fn_800EFDA0(int skillId);
@@ -4841,7 +4840,7 @@ void GameEventScript::fn_803A6410(ExecResult& result, const gs::ScriptCommand* c
         switch (com->mInfo) {
         case 0:
             if (value0 != 0) {
-                fn_80043B34(arena);
+                arena->fn_80043B34();
             } else {
                 arena->Finish();
             }

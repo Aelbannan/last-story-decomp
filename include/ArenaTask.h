@@ -7,7 +7,7 @@
 #include "atn/Task.h"
 #include "atn/static_vector.h"
 
-class PlayerTask;
+class CharaTask;
 
 // Match of the arena: counts the kills of both teams and shows the count down and the result. sizeof 0x3E8
 // (allocation in 0x8004318C), constructor 0x80043214, primary vtable 0x80777358.
@@ -17,7 +17,7 @@ public:
     struct Member {
         Member() : mTask(0), mKillNum(0), mUnk08(0), mFlag(0), mStartPoint(0) {}
 
-        PlayerTask* mTask;                             // +0x00
+        CharaTask* mTask;                              // +0x00
         int mKillNum;                                  // +0x04: incremented by 0x80043BF4
         int mUnk08;                                    // +0x08: incremented by 0x80043BF4 for the character that fell
         unsigned int mFlag;                            // +0x0C: bit 0 until a new start point has been selected
@@ -42,7 +42,21 @@ public:
     virtual void LoopExecute();  // slot 2, 0x8004350C
     virtual void Draw();         // slot 3, 0x800437A4
 
-    void Finish();  // 0x80043BDC, name descriptive
+    void fn_80043A24();                                           // 0x80043A24
+    void fn_80043B34();                                           // 0x80043B34
+    void Finish();                                                // 0x80043BDC, name descriptive
+    void fn_80043BF4(int type, CharaTask* attacker, CharaTask* target);  // 0x80043BF4
+    void fn_80043D58(int index);                                  // 0x80043D58
+
+    Member* FindMember(const CharaTask* chara) {
+        for (unsigned int i = 0; i < mMembers.size(); i++) {
+            Member* member = &mMembers[i];
+            if (member->mTask == chara) {
+                return member;
+            }
+        }
+        return 0;
+    }
 
     static ArenaTask* instance_;  // 0x8087EE78
 

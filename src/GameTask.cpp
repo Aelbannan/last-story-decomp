@@ -171,7 +171,6 @@ int fn_80547B58(NpcManager* manager);
 void fn_80549F18(PlayerManager* manager, int mapType);
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
-void fn_80043D58(ArenaTask* arena, int a);
 void fn_80097E80(atn::Model* model, int a);
 const char* fn_800EFE3C(int id);
 void fn_800F0D14(BattleResult* result, int a);
@@ -4041,7 +4040,7 @@ void GameTask::fn_803731E8() {
     }
     mUnk55A8 = atn::SE::Play(s_soundNames[1], 1.0f, 0, -1);
     if (ArenaTask::instance_ != 0) {
-        fn_80043D58(ArenaTask::instance_, 2);
+        ArenaTask::instance_->fn_80043D58(2);
     }
 
     atn::RenderConfig::instance_->fn_80366DF8(1);
@@ -4174,7 +4173,7 @@ void GameTask::fn_80373AE8() {
             SkillEffectManager::instance_->fn_8059D17C();
             fn_802328DC(0);
             if (ArenaTask::instance_ != 0) {
-                fn_80043D58(ArenaTask::instance_, 3);
+                ArenaTask::instance_->fn_80043D58(3);
             }
             atn::EffectManager::instance_->fn_80373084(0);
             atn::EffectManager::instance_->SetTaskPause(1);

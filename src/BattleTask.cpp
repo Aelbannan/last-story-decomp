@@ -179,7 +179,6 @@ extern "C" {
 const char* fn_800EFF04(int id);            // sound of the shot of an entry of that table
 const atn::EffFile* fn_800EFD04(int id);    // effect of the bullet
 int fn_8021E48C(int id, unsigned int flags);  // draws an entry of a treasure table
-void fn_80043BF4(ArenaTask* task, int a, CharaTask* attacker, CharaTask* target);  // counts a kill
 int fn_800EF91C();                  // are the files of the table at 0x8087F030 loading
 const char* fn_8020BD78(int no);  // name of a state of a weapon (?)
 
@@ -2863,7 +2862,7 @@ int BattleTask::fn_800FDF14(AttackInfo& info) {
         }
     }
     if (ArenaTask::instance_ != 0 && info.mUnk64.mUnk1C_80) {
-        fn_80043BF4(ArenaTask::instance_, 1, attacker, target);
+        ArenaTask::instance_->fn_80043BF4(1, attacker, target);
     }
     if (attacker != 0 && attacker->mType == 0) {
         if (info.mUnk64.mUnk1C_80) {
