@@ -1,10 +1,65 @@
 #include "gmk/CharaObj.h"
 #include "Config.h"
+#include "MemoryTag.h"
+#include "atn/Csv.h"
+#include "atn/File.h"
 #include "gmk/GmkChara.h"
+#include <math.h>
+#include <string.h>
 
 namespace gmk {
 
-CharaObj::~CharaObj() {
+CharaObj* CharaObj::SetTask(atn::Task* parent, int id, int no) {
+    if (parent != 0) {
+        return new (MEMORY_TAG_12, "", "", 0) CharaObj(parent, id, no);
+    }
+    return 0;
+}
+
+CharaObj::CharaObj(atn::Task* parent, int id, int no)
+    : GimmickCommon(parent, id, no), mChara(0), mUnkF8(0), mUnkFC(0.0f) {
+    mState = 0;
+}
+
+CharaObj::~CharaObj() {}
+
+bool CharaObj::Query() {
+    if (CheckCommonState() == 0) {
+        if (mChara != 0) {
+            if (mChara->IsQueriedTask()) {
+                mChara->SetTaskPause(0);
+                return true;
+            }
+            return false;
+        }
+        return true;
+    }
+    return false;
+}
+
+void CharaObj::Slot8() {
+    Slot9();
+
+    ScriptParam param(1);
+    ScriptTrigger(&param);
+
+    if (mChara != 0) {
+        mChara->mPosition = mPosition;
+        mChara->mRotation = mRotation;
+        mChara->mModel.SetUnk34C(1);
+        mChara->mModel.SetUnk20(0, 1.0f);
+        mChara->mModel.SetMotionSpeed(0, 1.0f);
+        mChara->mModel.SetMotion(0, 0x13F, 1.0f, 1, 0, 0.1f, 1);
+        if (mUnkF8 != 0) {
+            mChara->mFaceControl.SetMotion(0x142, true, true, true, 1.0f, 0.0f);
+        }
+    }
+}
+
+void CharaObj::LoopExecute() {
+    if (mState == 0) {
+        Slot8();
+    }
 }
 
 void CharaObj::Draw() {
@@ -19,6 +74,35 @@ bool CharaObj::Slot5() {
     return false;
 }
 
+void CharaObj::Slot6() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    do {
+        char* token = csv.GetNextCell();
+        if (token[0] == ';') {
+            continue;
+        }
+        char name[256];
+        if (strcmp(token, "CHARA") == 0) {
+            strcpy(name, csv.GetNextCell());
+            if (atn::FileExist(name)) {
+                mChara = GmkChara::SetTask(this, name);
+                mChara->SetTaskPause(1);
+            }
+        } else if (strcmp(token, "MOTION") == 0) {
+            if (mChara != 0) {
+                strcpy(name, csv.GetNextCell());
+                mChara->mModel.LoadMotion(0x13F, name);
+            }
+        } else if (strcmp(token, "FACE_MOTION") == 0) {
+            if (mChara != 0) {
+                strcpy(name, csv.GetNextCell());
+                mChara->mModel.LoadMotion(0x142, name);
+                mUnkF8 = 1;
+            }
+        }
+    } while (csv.NextLine());
+}
+
 int CharaObj::ScriptTrigger(ScriptParam* param) {
     if (param == 0) {
         return 0;
@@ -30,8 +114,23 @@ int CharaObj::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
+void CharaObj::Slot26(int state) {
+    ScriptParam param(state);
+    ScriptTrigger(&param);
+}
+
 bool CharaObj::Slot22() {
     return mState == 1;
+}
+
+void CharaObj::Slot25(atn::MindowsFolder* parent) {
+    char name[32];
+    MakeNameKey(name);
+    atn::MindowsFolder* folder = mFolder.CreateFolder(parent, name);
+    folder->AddInt("state", &mState, 0, 99, 1, 0, 0);
+    folder->AddVector3("pos", &mPosition, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    folder->AddVector3Radian("rot", &mRotation, -(float)M_PI, (float)M_PI, (float)M_PI / 60.0f, 0, 0);
+    folder->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
 }
 
 void GmkChara::Draw() {
@@ -46,4 +145,4 @@ bool GmkChara::Query() {
     return !IsLoading();
 }
 
-} // namespace gmk
+}  // namespace gmk

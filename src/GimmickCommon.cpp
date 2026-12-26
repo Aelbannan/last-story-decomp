@@ -24,6 +24,7 @@
 #include "gmk/Cannonball.h"
 #include "gmk/Chain.h"
 #include "gmk/CharaLight.h"
+#include "gmk/CharaObj.h"
 #include "gmk/CharaPathMove.h"
 #include "gmk/ChickenManager.h"
 #include "gmk/Coffin.h"
@@ -80,7 +81,6 @@ extern const atn::Matrix3x4 lbl_807C7060;  // identity
 
 // SetTask functions of gimmicks without a header, the classes are unknown.
 extern "C" {
-GimmickCommon* fn_8042CE30(atn::Task* parent, int id, int no);
 GimmickCommon* fn_8042F0B4(atn::Task* parent, const gs::GimmickPoint* point);
 }
 
@@ -236,7 +236,7 @@ GimmickCommon* GimmickCommon::SetTask(atn::Task* parent, int id, int no) {
         gimmick = gmk::FloatingBox::SetTask(parent, id, no);
         break;
     case 55:
-        gimmick = fn_8042CE30(parent, id, no);
+        gimmick = gmk::CharaObj::SetTask(parent, id, no);
         break;
     case 56:
         gimmick = gmk::PassBoard::SetTask(parent, id, no);
