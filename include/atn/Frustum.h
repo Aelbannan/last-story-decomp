@@ -19,11 +19,16 @@ struct ColliSegment;
 class Plane2 {
 public:
     Plane2() {}
+    Plane2(const Vector3& normal, float distance) : mNormal(normal), mDistance(distance) {}  // inlined in 0x800C1A1C
     Plane2(const Vector3& normal, const Vector3& point) {
         float d = -(point.x * normal.x + point.y * normal.y + point.z * normal.z);
         mNormal.Set(normal.x, normal.y, normal.z);
         mDistance = d;
     }
+
+    // Read by the reflection in 0x800C2C20; the names are descriptive.
+    const Vector3& GetNormal() const { return mNormal; }
+    float GetDistance() const { return mDistance; }
 
     // Plane through three points. Inlined in 0x8004F5B8, the name is descriptive.
     void Set(const Vector3& point0, const Vector3& point1, const Vector3& point2) {

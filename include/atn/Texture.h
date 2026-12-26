@@ -28,6 +28,11 @@ public:
     bool IsValid() {
         return mBuffer != 0 || (IsLoading() == 0 && mHandle.GetState() == 3) ? true : false;
     }
+    // Inlined in 0x800C2634; the name is descriptive.
+    void SetWrap(int wrapS, int wrapT) {
+        mUnk2D = wrapS;
+        mUnk2E = wrapT;
+    }
     int GetNumMipLevels() const { return mBuffer != 0 ? mUnk2F : mHandle.GetNumMipLevels(); }
 
     GXTexObj mTexObj;               // +0x00

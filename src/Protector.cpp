@@ -22,11 +22,6 @@
 #include "db/Database.h"
 #include "std/basic_string.h"
 
-// Methods of other classes that are not in their headers yet.
-extern "C" {
-Unk800C16C0* fn_800C258C(atn::Scene* scene, const atn::Sphere& sphere);
-}
-
 static const char* const sHiddenModels[4] = {"pc101_up_z.chr", "pc101_lo_z.chr", "", ""};
 
 Protector::Protector(int kind, int number, int slot, CharaTask* owner, CostumeEditParam* editParam, CharaTask* chara,
@@ -444,7 +439,7 @@ void Protector::fn_80565F38() {
         mModel.mScene = mOwner->mModel.GetScene();
         if (mModel.GetScene() != 0) {
             const atn::ModelBase* model = &mOwner->mModel;
-            mModel.mUnk1E0 = fn_800C258C(mModel.GetScene(), model->fn_80094F98());
+            mModel.mUnk1E0 = mModel.GetScene()->fn_800C258C(model->fn_80094F98());
         }
     } else {
         mModel.mAttributes &= ~0x10000;

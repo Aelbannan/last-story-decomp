@@ -35,6 +35,7 @@
 #include "atn/Matrix3x4.h"
 #include "atn/MemoryManager.h"
 #include "atn/RenderConfig.h"
+#include "atn/SE.h"
 #include "db/EventTable.h"
 
 extern "C" {
@@ -46,11 +47,6 @@ void fn_8057625C(Event::Sequence* sequence);
 void fn_803B3AC4(GameMessageTable* table);                    // releases the file
 void fn_803B3C10(GameMessageTable* table, const char* name);  // requests it
 int fn_803B3CA8(GameMessageTable* table);                     // is it loading
-
-
-void fn_800C3094(const char* name);  // loads a sound group
-int fn_800C310C(const char* name);   // is it loading
-void fn_800C3124(const char* name);  // releases it
 
 // The file of all resources.
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int, int, int);
@@ -512,7 +508,7 @@ void Sequence::fn_8053F6F0() {
             mUnk98Bit19 = 0;
         }
         sprintf(mUnk74, "GROUP_EV%04d", mUnk190);
-        fn_800C3094(mUnk74);
+        atn::SE::LoadBank(mUnk74);
         mUnk98Bit30 = 1;
         mUnk194 = STATE_PREPARING;
         MeltTask();
@@ -639,7 +635,7 @@ int Sequence::fn_80540120() {
     if (mDialog != 0 && !mDialog->IsQueriedTask()) {
         return 0;
     }
-    if (fn_800C310C(mUnk74)) {
+    if (atn::SE::IsLoadingBank(mUnk74)) {
         return 0;
     }
     if (GameVoice::instance_ != 0 && GameVoice::instance_->fn_803EB234()) {
@@ -703,7 +699,7 @@ void Sequence::fn_805406C0(int deleteTasks) {
             Manager::s_Instance->fn_8048FEF0();
         }
     }
-    fn_800C3124(mUnk74);
+    atn::SE::ReleaseBank(mUnk74);
     mUnk198 = 0.0f;
     mUnk19C = 0.0f;
     if (!mUnk98Bit16) {

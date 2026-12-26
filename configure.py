@@ -688,6 +688,8 @@ config.libs.append({
         Object(NonMatching, "atn/D2A_VarManager.cpp"),
         Object(NonMatching, "atn/RenderConfig.cpp"),
         Object(NonMatching, "atn/RenderManager.cpp"),
+        Object(NonMatching, "atn/Scene.cpp"),
+        Object(Matching, "atn/SE.cpp"),
         Object(NonMatching, "atn/SoundManager.cpp"),
         Object(NonMatching, "atn/D2A_Frame.cpp"),
         Object(NonMatching, "atn/D2A_Line.cpp"),

@@ -347,6 +347,13 @@ inline Vector3 GetTranslation(const Matrix3x4& matrix) {
     return Vector3(matrix.m[0][3], matrix.m[1][3], matrix.m[2][3]);
 }
 
+// Inlined in 0x800C2C20.
+inline void SetRow(Matrix3x4& matrix, int row, const Vector3& v) {
+    matrix.m[row][0] = v.x;
+    matrix.m[row][1] = v.y;
+    matrix.m[row][2] = v.z;
+}
+
 inline void SetRow(Matrix4x4& matrix, int row, const Vector3& v) {
     matrix.m[row][0] = v.x;
     matrix.m[row][1] = v.y;

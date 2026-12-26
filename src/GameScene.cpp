@@ -40,6 +40,7 @@
 #include "atn/MemoryManager.h"
 #include "atn/Model.h"
 #include "atn/RenderManager.h"
+#include "atn/SE.h"
 #include "atn/SoundManager.h"
 #include "atn/Sphere.h"
 #include "atn/StringUtil.h"
@@ -73,10 +74,6 @@ extern Unk8087F420* lbl_8087F420;
 
 // Functions that are not decompiled yet. Methods get the object as first argument.
 extern "C" {
-void fn_800C3094(const char* group);  // loads a sound group
-int fn_800C3118(const char* group);   // is it loaded
-void fn_800C317C();
-void fn_800C31EC();
 void fn_803B3C10(GameMessageTable* table, const char* name);
 int fn_803B3CA8(GameMessageTable* table);  // is it loading
 int fn_803CE160(int type, int id, int subId);
@@ -224,18 +221,18 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
     if (fn_803CE160(map, sub, point) && map == 1) {
         int scene = GameTask::instance_ != 0 ? GameTask::instance_->mSceneNo : 0;
         if (sub == 3) {
-            fn_800C3094("GROUP_TWBGM004");
+            atn::SE::LoadBank("GROUP_TWBGM004");
         } else if (0 <= scene && scene < 400000) {
-            fn_800C3094("GROUP_TWBGM001");
+            atn::SE::LoadBank("GROUP_TWBGM001");
         } else if (400000 <= scene && scene < 600000) {
-            fn_800C3094("GROUP_TWBGM002");
+            atn::SE::LoadBank("GROUP_TWBGM002");
         } else if (600000 <= scene) {
-            fn_800C3094("GROUP_TWBGM003");
+            atn::SE::LoadBank("GROUP_TWBGM003");
         }
     }
     mUnk144 = db::GetMapIdTableFromId(map, sub, point);
-    if (mUnk144 != 0 && !fn_800C3118(mUnk144->mUnk68)) {
-        fn_800C3094(mUnk144->mUnk68);
+    if (mUnk144 != 0 && !atn::SE::fn_800C3118(mUnk144->mUnk68)) {
+        atn::SE::LoadBank(mUnk144->mUnk68);
     }
     if (GameVoice::instance_ != 0 && lbl_8087F610 == 0) {
         if (map == 1) {
@@ -270,9 +267,9 @@ GameScene::~GameScene() {
         }
     }
     if (mUnk144 != 0 && release) {
-        fn_800C317C();
+        atn::SE::fn_800C317C();
     }
-    fn_800C31EC();
+    atn::SE::fn_800C31EC();
     if (SongManager::instance_ != 0) {
         if (GameTask::instance_->mNextSceneInfo.mUnk2C == 0 ||
             !SongManager::IsSongScene(GameTask::instance_->mNextSceneInfo.mMapType,

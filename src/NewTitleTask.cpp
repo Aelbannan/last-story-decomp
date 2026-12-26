@@ -75,7 +75,6 @@ extern GameSaveBanner* lbl_8087F470;  // set by GameSaveBanner
 extern "C" {
 void fn_8004BF64(atn::Camera* camera, float a, float b);  // moves the camera with the pad
 int fn_8006A204(atn::FadeCommon* fade);  // is it over
-int fn_800C310C(int a);
 void fn_800CF45C(atn::SoundManager* manager, int frame, int a);
 void fn_80364E7C(Unk8087F420* message, int no);
 void fn_8036503C(Unk8087F420* message);
@@ -303,7 +302,7 @@ bool NewTitleTask::Query() {
             mUnk438.VFunc01(param);
         }
     } else if (mUnk2A8 == 1) {
-        if (IsChildTaskAllQueried() && !fn_800C310C(0) && !mUnk438.IsLoading() && !mUnk290.IsLoading() &&
+        if (IsChildTaskAllQueried() && !atn::SE::IsLoadingBank(0) && !mUnk438.IsLoading() && !mUnk290.IsLoading() &&
             !mUnk29C.IsLoading()) {
             mUnk2A8++;
             fn_80536CAC();

@@ -18,11 +18,6 @@
 #include <string.h>
 #include <wchar.h>
 
-extern "C" {
-void fn_800C3094(const char* group);  // loads a sound group
-void fn_800C3124(const char* group);  // releases it
-}
-
 static float sFontW = 14.0f;
 static float sFontH = 12.0f;
 static float sFontWindowW = 215.0f;
@@ -70,14 +65,14 @@ LibraryTask::LibraryTask(atn::Task* parent)
     mScrollBar = atn::D2A_TaskInstance::SetTask(this, "scroll_bar.d2a");
     mScrollBar->SetTaskPause(1);
     mTable.VFunc01("database/library/book_table_xx.u16");
-    fn_800C3094("GROUP_EV1605");
+    atn::SE::LoadBank("GROUP_EV1605");
 }
 
 LibraryTask::~LibraryTask() {
     if (lbl_8087F508 != 0) {
         lbl_8087F508 = 0;
     }
-    fn_800C3124("GROUP_EV1605");
+    atn::SE::ReleaseBank("GROUP_EV1605");
 }
 
 bool LibraryTask::Query() {

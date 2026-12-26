@@ -22,16 +22,20 @@ class Camera;  // sizeof 0x1F4, destructor 0x8004B338
 
 // Lights, cameras and fog of a scene, sizeof 0x2B4 (0x800BCBB0). Layout from the constructor and the destructor; a gap
 // says that nothing is known about these bytes. The RSO also has GetAmbientLight() and GetFog().
-class Scene : public LH_Scene {
+class Scene {
 public:
     Scene();                 // 0x800C1A1C
-    virtual ~Scene();        // 0x800C1FB4
+    ~Scene();                // 0x800C1FB4
     Light* GetLight(int index);              // 0x800C2448: first the lights of the file, then mLights
     const Light* GetLight(int index) const;  // 0x800C24B4: the same
     void fn_800C289C(const char* texture);   // 0x800C289C: loads the texture of mUnk078, null removes it
     void fn_800C2C20(const Plane2& plane);  // 0x800C2C20: sets the plane of the reflection
     int fn_800C2108();                       // 0x800C2108: is a file of the scene loading
+    void fn_800C2274();                      // 0x800C2274: takes the ambient light from the file
     int fn_800C23E8() const;                 // 0x800C23E8: number of lights, those of the file included
+    int fn_800C2418() const;                 // 0x800C2418: the same for the cameras
+    Camera* fn_800C2520(int index);          // 0x800C2520: first the cameras of the file, then mCameras
+    Unk800C16C0* fn_800C258C(const Sphere& sphere);  // 0x800C258C: mUnk0D0 if the center is over it, else 0
     void fn_800C2634(int count);             // 0x800C2634: makes room for the textures of an animated mUnk078
     // 0x800C2B24: loads the texture of mUnk0D0, which covers the size around the center.
     void fn_800C2B24(const Vector2& center, const Vector2& size, const char* texture);
@@ -40,6 +44,7 @@ public:
     void AddLight(Light light) { mLights.push_back(light); }
 
     void fn_800C2E30(MindowsFolder* folder);  // 0x800C2E30: adds the "Reflection" debug folder
+    static void fn_800C2EE0(MindowsListener* listener, int** value);  // 0x800C2EE0: the plane has been changed
 
     // Replaces mUnk078; null puts it back. Inlined in 0x8041CF94, 0x803665D4 and 0x8049ED90.
     void SetUnk074(Unk800C16C0* data) {
@@ -109,7 +114,8 @@ public:
         mColorMatrix = matrix;
     }
 
-    int mUnk008;                   // +0x008: 0
+    LH_Scene mHandle;              // +0x000: the scene file; the constructor (0x800C1A1C) only sets the vtable of LH_Scene
+    int mUnk008;                   // +0x008: 0, set once the ambient light has been read from the file
     Color mAmbient;                // +0x00C: "Ambient" in the debug menu (0x801856A4)
     Color mUnk01C;                 // +0x01C: "LS" in the debug menu
     Color mUnk02C;                 // +0x02C: colour given to effects (0x80184188)

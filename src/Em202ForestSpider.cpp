@@ -35,11 +35,6 @@ static const float PI = 3.1415927f;
 // Defined in Em202SpiderBase.cpp: color of the body while the guard is disabled.
 extern const atn::Color lbl_807C8398;
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-int fn_800C3118(const char* group);  // is a group of sounds loaded
-}
-
 // Sound of the legs in a wall. The names are descriptive.
 static const char* const LEG_SE = "SE_DG001_014";
 static const char* const LEG_SE_GROUP = "GROUP_DG001";
@@ -975,7 +970,7 @@ void Em202ForestSpider::fn_80277BC0() {
         end.y = mPosition.y;
         atn::ColliEntry entry;
         if (lbl_8087EE98->fn_8004ED34(&entry, GetPosition(), end, 0x80000000, 0, 0)) {
-            if (!played && fn_800C3118(LEG_SE_GROUP)) {
+            if (!played && atn::SE::fn_800C3118(LEG_SE_GROUP)) {
                 atn::SE::Play(LEG_SE, entry.mPosition, 1.0f, 0, -1);
                 played = true;
             }

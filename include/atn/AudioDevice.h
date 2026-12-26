@@ -152,6 +152,9 @@ public:
     int GetSoundId(const char* name) { return fn_80049B74(name) - 1; }
     bool HasSound(const char* name) { return GetSoundId(name) != -1; }
 
+    // The same for a group, inlined in 0x800C3094, 0x800C3124 and 0x800C3184; the name is descriptive.
+    bool HasGroup(const char* name) { return fn_80049D74(name) - 1 != -1; }
+
     // Inlined in 0x8004AE84; the name is descriptive.
     bool IsOpen() const { return mIsOpen != 0; }
 

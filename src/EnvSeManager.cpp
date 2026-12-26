@@ -27,9 +27,6 @@
 extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 extern "C" {
-void fn_800C3184(const char* group);  // loads the sound group of the loading screen
-int fn_800C31E4();                    // is it loading
-void fn_800C31EC();                   // releases it
 int fn_805A38F4(const char* name, int, int);
 }
 
@@ -95,7 +92,7 @@ bool EnvSeManager::Query() {
 void EnvSeManager::LoopExecute() {
     if (mUnk19C != 0 && !mUnk194.fn_800CB58C()) {
         mUnk194.Release();
-        fn_800C31EC();
+        atn::SE::fn_800C31EC();
         mUnk19C = 0;
     }
     fn_8035EA2C();
@@ -707,7 +704,7 @@ void EnvSeManager::fn_8036097C(int mapType, int mapId, int mapSubId, int pointId
         if (mUnk1A0 != 0) {
             char group[0x100];
             if (fn_80215018(mUnk1A0, group) != 0) {
-                fn_800C3184(group);
+                atn::SE::fn_800C3184(group);
             }
         }
         mUnk198 = 0;
@@ -719,7 +716,7 @@ int EnvSeManager::fn_80360A2C() {
     if (mUnk198 != 0) {
         return 0;
     }
-    if (fn_800C31E4() == 0) {
+    if (atn::SE::fn_800C31E4() == 0) {
         char name[0x100];
         if (mUnk1A0 != 0 && fn_80215084(mUnk1A0, name) != 0) {
             atn::SoundManager::instance_->mUnk34D0 = 2;

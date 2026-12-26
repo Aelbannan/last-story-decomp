@@ -132,11 +132,8 @@ void fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* attacker
 
 
 MP::D2AMpMenuResult* fn_804C566C(atn::Task* parent);  // creates lbl_8087F5E4
-void fn_800C3094(const char* name);  // loads the files of a group
-void fn_800C3124(const char* name);  // and releases them
 
 void fn_804B4C50(atn::Task* parent);  // creates lbl_8087F5A8
-int fn_800C310C(const char* name);  // is it loading
 
 int fn_80624D40();                                         // is the parental control on
 int fn_80698828(int type);
@@ -864,7 +861,7 @@ Manager2::~Manager2() {
 
 bool Manager2::Query() {
     mFadeColor->mStart = 99999;
-    if (!fn_800C310C(0) && !mUnk9968.IsLoading() && IsChildTaskAllQueried()) {
+    if (!atn::SE::IsLoadingBank(0) && !mUnk9968.IsLoading() && IsChildTaskAllQueried()) {
         atn::eff::nbEffGroup(this, 0);
         lbl_8087F59C->SetTaskPause(0);
         lbl_8087F59C->SetUnk299C2(0);
@@ -3522,16 +3519,16 @@ int Manager2::fn_804DE888() {
         }
     }
     if (num1 > 0) {
-        fn_800C3094("GROUP_MP_EM001");
+        atn::SE::LoadBank("GROUP_MP_EM001");
     }
     if (num102 > 0) {
-        fn_800C3094("GROUP_MP_EM102");
+        atn::SE::LoadBank("GROUP_MP_EM102");
     }
     if (num2 > 0) {
-        fn_800C3094("GROUP_MP_EM002");
+        atn::SE::LoadBank("GROUP_MP_EM002");
     }
     if (num3 > 0) {
-        fn_800C3094("GROUP_MP_EM003");
+        atn::SE::LoadBank("GROUP_MP_EM003");
     }
     return 1;
 }
@@ -3566,10 +3563,10 @@ void Manager2::fn_804DF120(bool a) {
     if (a == true) {
         fn_804DF314();
     }
-    fn_800C3124("GROUP_MP_EM001");
-    fn_800C3124("GROUP_MP_EM102");
-    fn_800C3124("GROUP_MP_EM002");
-    fn_800C3124("GROUP_MP_EM003");
+    atn::SE::ReleaseBank("GROUP_MP_EM001");
+    atn::SE::ReleaseBank("GROUP_MP_EM102");
+    atn::SE::ReleaseBank("GROUP_MP_EM002");
+    atn::SE::ReleaseBank("GROUP_MP_EM003");
 }
 
 void Manager2::fn_804DF314() {

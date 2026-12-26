@@ -27,8 +27,6 @@ extern unsigned char lbl_8087EFB0;  // set while the shadow is drawn
 // The most important lights of the list, for an object or for all.
 atn::NearLights fn_8007A36C(const LightList* list, atn::Vector3 center, float radius, const atn::Scene* scene);
 atn::NearLights fn_8007A41C(const LightList* list);
-// Texture of a light of the scene that reaches the sphere, or 0.
-Unk800C16C0* fn_800C258C(atn::Scene* scene, const atn::Sphere& sphere);
 // 0x800D5C84: texture matrix from a scale, a rotation (sine and cosine) and a translation.
 void fn_800D5C84(atn::Matrix3x4& matrix, float scaleX, float scaleY, float sine, float cosine, float transX,
                  float transY);
@@ -682,7 +680,7 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
         distance = (shadow->GetCamera().GetPosition() - mSphere.mCenter).fn_8000D3A4();
     }
     if (flags & 4) {
-        element.mLight = mUnk5C != 0 ? mUnk5C : fn_800C258C(mScene, mSphere);
+        element.mLight = mUnk5C != 0 ? mUnk5C : mScene->fn_800C258C(mSphere);
     }
     if (RenderManager::instance_->HasQueue() &&
         (RenderConfig::instance_->mUnk398 || RenderManager::instance_->mKind == 8)) {

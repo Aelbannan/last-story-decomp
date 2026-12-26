@@ -86,7 +86,6 @@ int fn_8006A204(atn::FadeCapture* fade);
 int fn_805A38F4(const char* name, int, int);
 void fn_8049D52C(char* name, int type, int id, int sub);  // name of a map
 void fn_803C3894(GameScene* scene, char* file, unsigned int size, int kind);
-void fn_800C3094(const char* name);
 void fn_805477CC(atn::Task* parent);  // creates NpcManager::instance_
 void fn_80334B38(atn::Task* parent);  // creates EnemyManager::instance_
 
@@ -886,7 +885,7 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
             atn::AudioDevice::GetInstance()->fn_8004829C(groups, 2);
         }
         if (table != 0) {
-            fn_800C3094(table->mUnk68);
+            atn::SE::LoadBank(table->mUnk68);
         }
         if (ColliAttrManager::instance_ == 0) {
             ColliAttrManager::SetTask(this);

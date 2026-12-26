@@ -30,7 +30,6 @@ extern const atn::Color lbl_807C8398;
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 void fn_805A507C(atn::Vector3 position, atn::Vector3 direction, float radius, float angle, int damage);
-int fn_800C3118(const char* group);  // is a group of sounds loaded
 }
 
 // Sounds of the needle attack, charge and shot, and of the legs in a wall. The names are descriptive.
@@ -659,7 +658,7 @@ void Em202Spider::fn_8027F69C() {
         end.y = mPosition.y;
         atn::ColliEntry entry;
         if (lbl_8087EE98->fn_8004ED34(&entry, GetPosition(), end, 0x80000000, 0, 0)) {
-            if (!played && fn_800C3118(LEG_SE_GROUP)) {
+            if (!played && atn::SE::fn_800C3118(LEG_SE_GROUP)) {
                 atn::SE::Play(SPIDER_SE[2], entry.mPosition, 1.0f, 0, -1);
                 played = true;
             }

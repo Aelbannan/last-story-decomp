@@ -26,6 +26,8 @@ public:
     void SetColor(const Color& color) { mColor = color; }                         // 0x8047CE04
     void fn_80079BC8(MindowsFolder* folder);  // 0x80079BC8: adds the values to a debug folder
 
+    void fn_800795DC();                       // 0x800795DC: draws it for the debug menu
+
     int mUnk00;          // +0x00
     int mType;           // +0x04: 1 to 4
     Vector3 mPosition;   // +0x08

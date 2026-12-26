@@ -34,6 +34,11 @@ public:
     Vector2 operator-(const Vector2& other) const { return Vector2(x - other.x, y - other.y); }
     Vector2 operator*(float scale) const { return Vector2(x * scale, y * scale); }  // 0x80484E6C
 
+    Vector2 operator/(float divisor) const {  // inlined in 0x800C258C
+        float scale = 1.0f / divisor;
+        return Vector2(x * scale, y * scale);
+    }
+
     // Inlined in 0x80484D64.
     Vector2& operator+=(const Vector2& other) {
         x += other.x;
