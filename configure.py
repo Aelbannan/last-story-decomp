@@ -908,7 +908,7 @@ config.libs.append({
         Object(NonMatching, "Em005DoppelGanger.cpp"),
         Object(NonMatching, "Em002_01BlackSkelton.cpp"),
         Object(NonMatching, "Em002_02SkeltonKing.cpp"),
-        Object(NonMatching, "Em002Skelton.cpp"),
+        Object(Matching, "Em002Skelton.cpp"),
         Object(NonMatching, "Em003LesserDaemon.cpp"),
         Object(Matching, "Em006DarkMaster.cpp"),
         Object(NonMatching, "Em101ElderZesya.cpp"),
