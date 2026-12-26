@@ -106,7 +106,7 @@ public:
     explicit __vec_deleter(Allocator& allocator) : mData(0), mSize(0), mCapacity(allocator) {}
     ~__vec_deleter() {
         if (mData != 0) {
-            erase_at_end(mSize);
+            clear();
             alloc().deallocate(mData, cap());
         }
     }
@@ -186,17 +186,17 @@ public:
         swap(mSize, other.mSize);
     }
     // Destroys the last elements, from the end (0x802B21FC).
-    void erase_at_end(int count) {
-        if (__vec_trivial<T>::destructor) {
-            mSize -= count;
-        } else {
-            T* last = mData + mSize;
-            mSize -= count;
-            for (; count != 0; count--) {
-                this->alloc().destroy(--last);
-            }
+    void erase_at_end(size_type count) { erase_at_end(count, __vec_bool<__vec_trivial<T>::destructor>()); }
+    void erase_at_end(size_type count, __vec_bool<true>) { mSize -= count; }
+    void erase_at_end(size_type count, __vec_bool<false>) {
+        Allocator& a = alloc();
+        T* last = mData + mSize;
+        mSize -= count;
+        for (; count != 0; count--) {
+            a.destroy(--last);
         }
     }
+    T* end_ptr() { return mData + mSize; }  // the name is descriptive
 
     T* mData;                                                 // +0x00
     size_type mSize;                                          // +0x04
@@ -559,7 +559,7 @@ private:
         --this->mSize;
     }
     void erase(T* position, __vec_bool<false>) {
-        T* last = this->mData + this->mSize;
+        T* last = this->end_ptr();
         if (last - position - 1 != 0) {
             std::copy(position + 1, last, position);
         }

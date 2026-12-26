@@ -74,8 +74,13 @@ public:
         --ptr_;
         return *this;
     }
-    __wrap_iterator operator+(long n) const { return __wrap_iterator(ptr_ + n); }
-    __wrap_iterator operator-(long n) const { return __wrap_iterator(ptr_ + -n); }
+    __wrap_iterator& operator+=(long n) {
+        ptr_ += n;
+        return *this;
+    }
+    __wrap_iterator& operator-=(long n) { return *this += -n; }
+    __wrap_iterator operator+(long n) const { return __wrap_iterator(*this) += n; }
+    __wrap_iterator operator-(long n) const { return __wrap_iterator(*this) -= n; }
     Iterator base() const { return ptr_; }
 
 private:
