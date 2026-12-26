@@ -3435,6 +3435,9 @@ revolution/os/OSSync.c:
 
 revolution/os/OSThread.c:
 	.text       start:0x805F4920 end:0x805F5F88
+	.bss        start:0x807CB658 end:0x807CC060
+	.sdata      start:0x8087E798 end:0x8087E7A0
+	.sbss       start:0x8087FC58 end:0x8087FC68
 
 revolution/os/OSTime.c:
 	.text       start:0x805F5F90 end:0x805F6660
@@ -3457,6 +3460,10 @@ revolution/os/OSStateTM.c:
 
 revolution/os/OSPlayRecord.c:
 	.text       start:0x805F7040 end:0x805F775C
+	.data       start:0x807A99C8 end:0x807A9A10
+	.bss        start:0x807CC120 end:0x807CC320
+	.sdata      start:0x8087E7A8 end:0x8087E7B0
+	.sbss       start:0x8087FC98 end:0x8087FCB8
 
 revolution/os/OSStateFlags.c:
 	.text       start:0x805F7760 end:0x805F7978
@@ -3529,6 +3536,10 @@ revolution/dvd/dvdDeviceError.c:
 
 revolution/dvd/dvd_broadway.c:
 	.text       start:0x80600680 end:0x80602D28
+	.data       start:0x807AAB08 end:0x807ABA10
+	.bss        start:0x807D12E0 end:0x807D14A0
+	.sdata      start:0x8087E7F8 end:0x8087E808
+	.sbss       start:0x8087FDB8 end:0x8087FDE0
 
 revolution/vi/vi.c:
 	.text       start:0x80602D30 end:0x806056D0
@@ -3589,6 +3600,7 @@ revolution/axfx/AXFXDelayExp.c:
 
 revolution/axfx/AXFXDelayExpDpl2.c:
 	.text       start:0x8060CA80 end:0x8060D348
+	.sdata2     start:0x80888620 end:0x80888638
 
 revolution/axfx/AXFXReverbStdExp.c:
 	.text       start:0x8060D6C0 end:0x8060E07C
@@ -4880,6 +4892,10 @@ db/db_console.cpp:
 
 db/db_assert.cpp:
 	.text       start:0x80724BE0 end:0x80725048
+	.data       start:0x807C6510 end:0x807C6590
+	.bss        start:0x8087D648 end:0x8087D678
+	.sdata      start:0x8087EE38 end:0x8087EE40
+	.sbss       start:0x80880530 end:0x80880540
 
 ut/ut_list.cpp:
 	.text       start:0x80725050 end:0x80725170
