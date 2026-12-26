@@ -85,14 +85,15 @@ int AI_quark01::VFunc01() {
 }
 
 int AI_quark01::VFunc04() {
+    int waitArgs[4];
+    int attackArgs[4];
     int result;
     if (lbl_807C68C0.mFloat1C < (float)lbl_807C68C0.mValue30) {
-        int args[4];
-        args[0] = 0;
-        args[1] = 0;
-        args[2] = 0;
-        args[3] = (int)lbl_807C68C0.mObj20;
-        fn_8001AEDC(4, &args[3], &args[2], &args[1], &args[0]);
+        attackArgs[0] = 0;
+        attackArgs[1] = 0;
+        attackArgs[2] = 0;
+        attackArgs[3] = (int)lbl_807C68C0.mObj20;
+        fn_8001AEDC(4, &attackArgs[3], &attackArgs[2], &attackArgs[1], &attackArgs[0]);
         lbl_807C6A40.mFlag0 = 1;
         result = 5;
     } else if (lbl_807C68C0.mValue8 != 0) {
@@ -104,12 +105,11 @@ int AI_quark01::VFunc04() {
         if (span > 0) {
             minValue += rand() % span;
         }
-        int args[4];
-        args[0] = 0;
-        args[1] = 0;
-        args[2] = 0;
-        args[3] = minValue;
-        fn_8001AEDC(0, &args[3], &args[2], &args[1], &args[0]);
+        waitArgs[0] = 0;
+        waitArgs[1] = 0;
+        waitArgs[2] = 0;
+        waitArgs[3] = minValue;
+        fn_8001AEDC(0, &waitArgs[3], &waitArgs[2], &waitArgs[1], &waitArgs[0]);
         lbl_807C6A40.mFlag0 = 1;
         result = 7;
     } else {
