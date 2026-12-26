@@ -504,7 +504,7 @@ int ColliTree::fn_80059264(int arg0, int arg1, int count, ColliTreeNode* node, i
     ColliTreeItem** items = node->mItems;
     if (items != 0) {
         unsigned int color = 0xFFFFFFFF;
-        for (int i = 0; i < node->mItemNum; i++) {
+        for (int i = 0; i < node->mItemNum; items++, i++) {
             const ColliTreeItem* item = *items;
             if (arg5 != 0) {
                 if (item->mTransform != 0) {
@@ -524,7 +524,6 @@ int ColliTree::fn_80059264(int arg0, int arg1, int count, ColliTreeNode* node, i
             GXColor1u32(color << 8 | color >> 24);
             GXEnd();
             count += 3;
-            items++;
         }
     }
     for (int i = 0; i < 8; i++) {
