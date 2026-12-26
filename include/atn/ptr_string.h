@@ -2,6 +2,8 @@
 #ifndef ATN_PTR_STRING_H
 #define ATN_PTR_STRING_H
 
+#include <macros.h>
+
 #include "std/basic_string.h"
 
 namespace atn {

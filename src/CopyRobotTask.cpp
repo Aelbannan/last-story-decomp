@@ -1,0 +1,184 @@
+#include "CopyRobotTask.h"
+
+#include <math.h>
+#include <string.h>
+
+#include "Config.h"
+#include "Inventory.h"
+#include "atn/DrawHelper.h"
+#include "atn/EffectManager.h"
+#include "atn/File.h"
+#include "atn/MatrixUtil.h"
+#include "atn/RenderManager.h"
+#include "db/CharaParam.h"
+#include "db/MapTable.h"
+#include "gs/NpcSetPoint.h"
+#include "std/basic_string.h"
+
+static const atn::Vector3 sUnk807C7CA0(0.0f, 0.0f, 1.0f);
+static const atn::Vector3 sUnk807C7CAC(0.0f, 0.0f, 26.81f);
+
+static inline int ResolveCharaId(int charaId) {
+    if (charaId >= 201750 && charaId <= 201759) {
+        return db::GetCharaIdFromPlayerType(Inventory::instance_->mUnk64A0[charaId % 10]);
+    }
+    switch (charaId) {
+    case 201708:
+        return 1;
+    case 201709:
+        return 100201;
+    case 201722:
+        return 100501;
+    case 201723:
+        return 100401;
+    case 203922:
+        return 100401;
+    case 203923:
+        return 100501;
+    case 203924:
+        return 100601;
+    }
+    return charaId;
+}
+
+CopyRobotTask::CopyRobotTask(atn::Task* parent, const gs::NpcSetPoint* point)
+    : EnemyTask(parent, ResolveCharaId(point->mCharaId)),
+      mUnk14B0(0),
+      mUnk14B4(0),
+      mUnk14B8(0),
+      mUnk14D4(db::GetMotionIdFromMotionName) {
+    mUnk54C |= 0x2000;
+    mUnk14BC.LoadRequest("/effect/ef_bu016.efp");
+    mUnk14C8.LoadRequest("/effect/ef_bu017.efp");
+    const CharaIdTable* table = db::GetCharaIdTableFromCharaId(point->mCharaId);
+    std::string path("/database/chara/motion/");
+    path += table->mUnk18;
+    atn::FileChangeExtension(path, "mchr");
+    mUnk14D4.VFunc01(path.c_str());
+}
+
+CopyRobotTask::~CopyRobotTask() {}
+
+bool CopyRobotTask::Query() {
+    bool ready = true;
+    if (IsLoading() || mUnk14D4.IsLoading() || mUnk14BC.IsLoading() || mUnk14C8.IsLoading()) {
+        ready = false;
+    }
+    if (ready) {
+        mUnk14D4.LoadMotion(mModel);
+        return true;
+    }
+    return false;
+}
+
+void CopyRobotTask::LoopExecute() {
+    if (!mDamageSpheres.empty()) {
+        mDamageSpheres.clear();
+    }
+    if (mAIData.mUnkC0 == 0) {
+        Update();
+        return;
+    }
+    fn_8014C540();
+    switch (mUnk14B0) {
+    case 0:
+        if (mUnk14B4 != 0) {
+            if (mUnk14B4->mUnk674 != mUnk674) {
+                ChangeArms(mUnk14B4->mUnk674, 0, 0);
+            }
+            mUnk54C |= 0x2000;
+            mModel.fn_80316E38(mUnk14B4->mModel.fn_80266154());
+            mPosition = mUnk14B4->mPosition;
+            mRotation = mUnk14B4->mRotation;
+            mModel.SetMotion(0, mUnk14B4->mModel.GetMotionNo(0), 0.0f, 1, 0, 0.1f, 1);
+            memcpy(mModel.GetMotionBuffers(), mUnk14B4->mModel.GetMotionBuffers(),
+                   mModel.fn_8000DD04()->mNodeCount * sizeof(atn::MotionBuffer));
+            mModel.fn_8000D430(0);
+            fn_80148B38((atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength());
+            UpdateCollision();
+            mColliCapsule.ClearFlags(1);
+            UpdateDamageSphere();
+        }
+        break;
+    case 1:
+        if (mUnk14B8 != 0) {
+            if (mUnk674 == 1) {
+                ChangeArms(0, 0, 0);
+            }
+            mUnk54C |= 0x2000;
+            atn::Model* model = mUnk14B8->GetModel();
+            int count = model->GetUnk34C();
+            mModel.SetUnk34C(count);
+            for (int i = 0; i < count; i++) {
+                mModel.SetUnk20(i, model->GetUnk20(i));
+                mModel.SetMotionSpeed(i, model->GetMotionSpeed(i));
+                mModel.SetMotionFrame(i, model->GetMotionFrame(i));
+                mModel.SetMotion(i, model->GetMotionNo(i), 1.0f, model->mMotionSets[i].mLoop, 0, 0.1f, 1);
+            }
+            mPosition = mUnk14B8->mPosition;
+            mPosition.z = 2.0f * sUnk807C7CAC.z - mPosition.z;
+            atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+            dir.fn_80011410(atn::RotMatrixY(mUnk14B8->mRotation.y));
+            float angle = (float)acos(-1.0f * dir.fn_801A03E8(sUnk807C7CA0));
+            if (dir.x < 0.0f) {
+                angle *= -1.0f;
+            }
+            atn::Matrix3x4 rot = atn::RotMatrixY(angle);
+            dir = atn::Vector3(0.0f, 0.0f, 1.0f) * rot;
+            mRotation = atn::fn_80011034(dir);
+            Update();
+            mColliCapsule.ClearFlags(1);
+        }
+        break;
+    case 2:
+    case 3:
+        if (mUnk14B8 != 0) {
+            if (mUnk674 == 1) {
+                ChangeArms(0, 0, 0);
+            }
+            mUnk54C |= 0x2000;
+            atn::Model* model = mUnk14B8->GetModel();
+            int count = model->GetUnk34C();
+            mModel.SetUnk34C(count);
+            for (int i = 0; i < count; i++) {
+                mModel.SetUnk20(i, model->GetUnk20(i));
+                mModel.SetMotionSpeed(i, model->GetMotionSpeed(i));
+                mModel.SetMotionFrame(i, model->GetMotionFrame(i));
+                mModel.SetMotion(i, model->GetMotionNo(i), 0.0f, model->mMotionSets[i].mLoop, 0, 0.1f, 1);
+            }
+            mPosition = mUnk14B8->mPosition;
+            mRotation = mUnk14B8->mRotation;
+            Update();
+            mColliCapsule.ClearFlags(1);
+        }
+        break;
+    }
+}
+
+void CopyRobotTask::Draw() {
+    DrawRegister();
+    if (Config::instance_->mDrawCharaColli != 0) {
+        atn::DrawHelper::instance_->fn_80063484(mPosition.x, mPosition.y + 3.0f, mPosition.z, mRotation.y, 0.0f, 12.0f,
+                                                (float)(M_PI / 2), 20, 0xFFFF0000);
+    }
+}
+
+void CopyRobotTask::Damaged(AttackInfo& info, int a) {}
+
+void CopyRobotTask::fn_801CCD00(int mode) {
+    if (mode == mUnk14B0) {
+        return;
+    }
+    mUnk14B0 = mode;
+    atn::EffectManager::instance_->SetUnkB8(2);
+    atn::EffectManager::instance_->GroupClear(this, 100, 1);
+    if (mUnk14B0 == 1 || mUnk14B0 == 2) {
+        atn::eff::nbEffGroup(this, 100);
+        atn::EffectManager::instance_->PlayEfp(mUnk14BC, &mModel, 1.0f);
+        if (mUnk14B0 == 1) {
+            atn::EffectManager::instance_->GroupSetFlag(this, 100, 0x10);
+            atn::EffectManager::instance_->GroupSetFlag(this, 100, 8);
+        }
+    }
+    atn::EffectManager::instance_->SetUnkB8(0);
+}
