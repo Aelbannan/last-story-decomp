@@ -231,6 +231,8 @@ public:
     // Inline; large functions call the weak copies at 0x802F0990 and 0x802F0988. The names are descriptive.
     static RenderConfig* GetInstance() { return instance_; }
     float GetFrameStep() const { return mFrameStep; }
+    // Inlined in 0x80495EA8, the name is descriptive.
+    Vector2 GetCloudSpeed() const { return Vector2(mCloudSpeedX, mCloudSpeedY); }
 
     void SetClearColor(const Color& color) { mClearColor = color; }
     void SetBloom(const Bloom& bloom) { mBloom = bloom; }

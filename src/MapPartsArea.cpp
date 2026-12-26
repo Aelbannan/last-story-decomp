@@ -98,7 +98,8 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
             center = (min + max) * 0.5f;
             size = max - min;
         }
-        std::string name(csv.GetNextCell());
+        const char* texture = csv.GetNextCell();
+        std::string name(texture);
         if (atn::FileGetExtension(name) == "") {
             name += ".texture";
         }
@@ -246,8 +247,10 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
     } else if (strcmp(word, "REFLECT") == 0) {
         scene->mReflect = 1;
         atn::Plane2 plane;
-        plane.mNormal =
-            atn::Vector3(atn::atof(csv.GetNextCell()), atn::atof(csv.GetNextCell()), atn::atof(csv.GetNextCell()));
+        float x = atn::atof(csv.GetNextCell());
+        float y = atn::atof(csv.GetNextCell());
+        float z = atn::atof(csv.GetNextCell());
+        plane.mNormal = atn::Vector3(x, y, z);
         plane.mDistance = atn::atof(csv.GetNextCell());
         if (strcmp(csv.GetNextCell(), "OFF") == 0) {
             scene->mReflect = 0;
@@ -363,7 +366,7 @@ void MapPartsArea::fn_80494354() {
 }
 
 void MapPartsArea::Slot5(atn::MindowsFolder* folder) {
-    for (unsigned int i = 0; i < mAreas.size(); i++) {
+    for (int i = 0; i < mAreas.size(); i++) {
         atn::MindowsFolder* areaFolder = folder->AddFolder(mAreas[i]->mName);
         areaFolder->AddFloat("Ambient R", &mAreas[i]->mScene.mAmbient.r, 0.0f, 1.0f, 0.01f, 0, 0);
         areaFolder->AddFloat("Ambient G", &mAreas[i]->mScene.mAmbient.g, 0.0f, 1.0f, 0.01f, 0, 0);
@@ -388,16 +391,14 @@ void MapPartsArea::Slot5(atn::MindowsFolder* folder) {
             atn::MindowsFolder* child = areaFolder->AddFolder("ColorMatrix");
             mAreas[i]->mScene.GetColorMatrix().AddParams(child);
         }
-        atn::Scene& scene = mAreas[i]->mScene;
-        if (scene.mUnk1E0 != 0) {
-            scene.mUnk1E4.AddParams(areaFolder->AddFolder("Rain"));
+        if (mAreas[i]->mScene.mUnk1E0 != 0) {
+            mAreas[i]->mScene.GetRain().AddParams(areaFolder->AddFolder("Rain"));
         }
         if (mAreas[i]->mRain != 0) {
             mAreas[i]->mRain->Slot5(areaFolder);
         }
-        MapArea* area = mAreas[i];
-        if (area->mScene.mUnk1F4 != 0) {
-            area->mScene.mUnk1F8.AddParams(areaFolder->AddFolder("Haze"));
+        if (mAreas[i]->mScene.mUnk1F4 != 0) {
+            mAreas[i]->mScene.fn_8047C848().AddParams(areaFolder->AddFolder("Haze"));
         }
         if (mAreas[i]->mScene.mUnk234 != 0) {
             char name[0x100];
@@ -444,6 +445,7 @@ void MapPartsArea::Slot5(atn::MindowsFolder* folder) {
 void MapPartsArea::LoopExecute() {
     for (int i = 0; i < mAreas.size(); i++) {
         atn::Scene& scene = mAreas[i]->mScene;
+        atn::Vector2 speed = atn::RenderConfig::instance_->GetCloudSpeed();  // not used, but the game reads it
         if (scene.GetUnk074() != 0 && scene.mUnk074 == 0) {
             scene.GetUnk074()->fn_800C18BC();
         }
@@ -452,14 +454,16 @@ void MapPartsArea::LoopExecute() {
 
 void MapPartsArea::Draw() {
     if (Config::instance_->mDrawMapBounds != 0) {
-        for (unsigned int i = 0; i < mAreas.size(); i++) {
-            MapArea* area = mAreas[i];
-            if (area->mBoxes.size() != 0) {
-                for (int j = 0; j < area->mBoxes.size(); j++) {
+        MapArea* area;
+        for (int i = 0; i < mAreas.size(); i++) {
+            area = mAreas[i];
+            unsigned int j = 0;
+            if (!area->mBoxes.empty()) {
+                for (; j < area->mBoxes.size(); j++) {
                     area->mBoxes[j].fn_8006FE08(area->mScene.mAmbient.ToArgb());
                 }
             }
-            for (unsigned int j = 0; j < area->mCylinders.size(); j++) {
+            for (j = 0; j < area->mCylinders.size(); j++) {
                 const atn::Cylinder& cylinder = area->mCylinders[j];
                 atn::DrawHelper::instance_->fn_80062C8C(cylinder.mPosition.x, cylinder.mPosition.y,
                                                         cylinder.mPosition.z, 0.0f, cylinder.mRadius,
@@ -472,7 +476,8 @@ void MapPartsArea::Draw() {
 
 atn::AABB MapPartsArea::Slot7(atn::AABBTree* tree) {
     atn::AABB box;
-    box.Clear();
+    box.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
+    box.mMax = atn::Vector3(-1e16f, -1e16f, -1e16f);
     for (unsigned int i = 0; i < mAreas.size(); i++) {
         MapArea* area = mAreas[i];
         for (unsigned int j = 0; j < area->mBoxes.size(); j++) {

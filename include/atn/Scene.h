@@ -90,6 +90,7 @@ public:
     RenderConfig::Fog& GetFog() { return mFog; }                 // 0x8047C770
     RenderConfig::GodRay& GetGodRay() { return mGodRay; }      // 0x8047C780
     RenderConfig::Haze& fn_8047C848() { return mUnk1F8; }      // 0x8047C848
+    RenderConfig::Rain& GetRain() { return mUnk1E4; }      // inlined in 0x80495788, the name is descriptive
     RenderConfig::ShadowParam& GetShadow() { return mShadow; }      // 0x8047C7D4
     void fn_8047CB6C(int value) { mReflect = value; }  // 0x8047CB6C
     // Inlined in 0x805B739C; the names are descriptive.
