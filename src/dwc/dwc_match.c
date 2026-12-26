@@ -459,7 +459,7 @@ int fn_806B40C0(int profileId) {
 
     for (retry = 0; retry <= QR2_RETRY_MAX; retry++) {
         port = gt2GetLocalPort(*gControl->mGt2Socket);
-        error = fn_806EF0C0(&gControl->mQr2, fn_806EAD00(*gControl->mGt2Socket), port, gControl->mGameName,
+        error = qr2_init_socketA(&gControl->mQr2, fn_806EAD00(*gControl->mGt2Socket), port, gControl->mGameName,
                             gControl->mSecretKey, 1, 1, fn_806C8DB0, fn_806C9670, fn_806C9680, fn_806C9690,
                             fn_806C9790, fn_806C97A0, NULL);
         if (error == e_qrnoerror) {
@@ -1101,11 +1101,11 @@ void fn_806B5860(BOOL isMatching) {
     if (gControl->mQr2 != NULL) {
         qr2_think(gControl->mQr2);
     }
-    fn_806FCFE0();
+    NNThink();
     sIsInNNCallback = FALSE;
     if (sMustFreeNN == TRUE) {
         sMustFreeNN = FALSE;
-        fn_806FBDB0();
+        NNFreeNegotiateList();
     }
 
     if (gControl->mGt2Socket != NULL) {
@@ -1146,7 +1146,7 @@ GT2Bool fn_806B8430(GT2Socket socket, unsigned int ip, unsigned short port, GT2B
     if ((message[0] == 0xFE && message[1] == 0xFD) || message[0] == '\\') {
         fn_806A76B0(DWC_MATCH_NN, "GT2 Unrecognized : Received QR2 data.\n");
         if (gControl->mQr2 != NULL) {
-            fn_806F0EB0(gControl->mQr2, (char*)message, size, (struct sockaddr*)&address);
+            qr2_parse_queryA(gControl->mQr2, (char*)message, size, (struct sockaddr*)&address);
         } else {
             fn_806A76B0(DWC_MATCH_NN, "  ignore qr2 message.\n");
         }
@@ -1905,7 +1905,7 @@ NegotiateError fn_806BC4C0(BOOL isChild, int cookie, DWCNodeInfo* node) {
                 fn_806A76B0(DWC_MATCH_NN, "Server[%u] is behind NAT.\n", node->mProfileId);
                 needNN = TRUE;
             }
-        } else if (DWCi_IsPrivateAddress(fn_806A4260(fn_806A475C()))) {
+        } else if (DWCi_IsPrivateAddress(SONtoHl(fn_806A475C()))) {
             fn_806A76B0(DWC_MATCH_NN, "Server[%u] is not behind NAT. But I'm behind NAT.\n", node->mProfileId);
             needNN = TRUE;
         } else {
@@ -5349,7 +5349,7 @@ DWCMatchControl* gControl = NULL;
 void fn_806CD4E0(void) {
     fn_806FC900(gControl->mNNInfo.mCookie);
     if (!sIsInNNCallback) {
-        fn_806FBDB0();
+        NNFreeNegotiateList();
     } else {
         sMustFreeNN = TRUE;
     }

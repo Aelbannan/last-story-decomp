@@ -12,10 +12,10 @@
 #include "atn/DrawHelper.h"
 #include "atn/MatrixUtil.h"
 #include "atn/Model.h"
+#include "atn/StringUtil.h"
 #include "db/MotionTable.h"
 
 extern "C" {
-std::string fn_800DC980(const char* format, ...);         // formats a text
 int fn_8053B02C(const Event::Cut* cut);                   // number of the next cut
 const char* fn_8053C128(const Event::Cut* cut, int type);  // name of a kind of skipping
 }
@@ -154,16 +154,16 @@ void DebugInfo::DrawFrame(DebugInfo* info) {
     float frame = sequence->mUnk198;
     float x = 40.0f;
     float y = 246.0f;
-    std::string text = fn_800DC980("Event       : %s\n", sequence->GetName());
+    std::string text = atn::Format("Event       : %s\n", sequence->GetName());
     DrawFrameText(text, x, y);
     y += 13.0f;
-    text = fn_800DC980("Cut Number  : %d\n", fn_80221CF8(cut->fn_80221E00()));
+    text = atn::Format("Cut Number  : %d\n", fn_80221CF8(cut->fn_80221E00()));
     DrawFrameText(text, x, y);
     y += 13.0f;
-    text = fn_800DC980("Cut Name    : %s\n", cut->GetName());
+    text = atn::Format("Cut Name    : %s\n", cut->GetName());
     DrawFrameText(text, x, y);
     y += 13.0f;
-    text = fn_800DC980("Cut Frame   : %.02f / %.02f\n", frame, (float)cut->mUnk2C);
+    text = atn::Format("Cut Frame   : %.02f / %.02f\n", frame, (float)cut->mUnk2C);
     DrawFrameText(text, x, y);
     y += 13.0f;
 
@@ -182,7 +182,7 @@ void DebugInfo::DrawFrame(DebugInfo* info) {
     for (int i = 0; i < (int)sequence->mCuts.size(); i++) {
         total += sequence->GetCut(i)->mUnk2C;
     }
-    text = fn_800DC980("Total Frame : %.02f / %.02f\n", current, (float)total);
+    text = atn::Format("Total Frame : %.02f / %.02f\n", current, (float)total);
     DrawFrameText(text, x, y);
     y += 13.0f;
 
@@ -197,11 +197,11 @@ void DebugInfo::DrawFrame(DebugInfo* info) {
     y += 13.0f;
     text = "MA Delay    : ";
     if (hasMultiAudio) {
-        text += fn_800DC980("%.02f\n", Manager::s_Instance->GetUnk1E8C() - Manager::s_Instance->GetUnk1E88());
+        text += atn::Format("%.02f\n", Manager::s_Instance->GetUnk1E8C() - Manager::s_Instance->GetUnk1E88());
     }
     DrawFrameText(text, x, y);
     y += 13.0f;
-    text = fn_800DC980("Fps         : %.02f\n", Manager::s_Instance->GetUnk1EB4());
+    text = atn::Format("Fps         : %.02f\n", Manager::s_Instance->GetUnk1EB4());
     DrawFrameText(text, x, y);
     Config::instance_->mDrawSystemInfo = 2;
 }
@@ -451,11 +451,11 @@ void DebugInfo::AddMotion(Action* action, int motionNo, float speed, int startFr
         color = 0xFFFF0000;
     }
     DebugTable::Line line;
-    line.mCells.push_back(fn_800DC980("%d", action->fn_802239F8()));
+    line.mCells.push_back(atn::Format("%d", action->fn_802239F8()));
     line.mCells.push_back(action->fn_805381B0()->GetName());
     line.mCells.push_back(fn_80218218(motionNo));
-    line.mCells.push_back(fn_800DC980("%.2f", speed));
-    line.mCells.push_back(fn_800DC980("%d", startFrame));
+    line.mCells.push_back(atn::Format("%.2f", speed));
+    line.mCells.push_back(atn::Format("%d", startFrame));
     line.mCells.push_back(isLoop ? "O" : "X");
     line.mId = id;
     line.mColor = color;
@@ -481,7 +481,7 @@ void DebugInfo::DrawMotions(DebugInfo* info) {
     if (info->mCutId != cutId) {
         info->mCutId = cutId;
         DebugTable::Line line;
-        line.mCells.push_back(fn_800DC980("Next Cut [%s]\n", cut->GetName()));
+        line.mCells.push_back(atn::Format("Next Cut [%s]\n", cut->GetName()));
         for (int i = 0; i < 5; i++) {
             line.mCells.push_back("");
         }
@@ -571,8 +571,8 @@ void DebugInfo::DrawCharaMotions(DebugInfo* info) {
             float speed = model->GetMotionSpeed(sMotionSets[j]);
             float frame = model->GetMotionFrame(sMotionSets[j]);
             line.mCells.push_back(motionNo < 0 ? "" : fn_80218218(motionNo));
-            line.mCells.push_back(motionNo < 0 ? std::string("") : fn_800DC980("%.2f", speed));
-            line.mCells.push_back(motionNo < 0 ? std::string("") : fn_800DC980("%.0f", frame));
+            line.mCells.push_back(motionNo < 0 ? std::string("") : atn::Format("%.2f", speed));
+            line.mCells.push_back(motionNo < 0 ? std::string("") : atn::Format("%.0f", frame));
         }
         info->mCharaMotions.Add(line);
     }

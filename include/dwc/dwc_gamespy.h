@@ -44,7 +44,7 @@ int fn_806FFEB0(ServerBrowser browser);
 void fn_806FFD80(ServerBrowser browser, SBServer server); // removes the server
 SBError fn_806FFDD0(ServerBrowser browser);               // think
 SBState fn_806FFE50(ServerBrowser browser);
-void fn_806FCFE0(void); // think of the NAT negotiation
+void NNThink(void); // think of the NAT negotiation
 void fn_806FFEC0(ServerBrowser browser, SBBool ascending, const char* key, SBCompareMode mode);
 unsigned int fn_806FFF50(ServerBrowser browser); // public address of this console
 SBError fn_806FFD10(ServerBrowser browser, const char* ip, unsigned short port, int cookie);
@@ -55,18 +55,18 @@ NegotiateError fn_806FC5D0(SOCKET socket, int cookie, int clientIndex, Negotiate
                            NegotiateCompletedFunc completed, void* param);
 void fn_806FD420(char* data, int size, struct sockaddr_in* address);
 void fn_806FC900(int cookie);
-void fn_806FBDB0(void);
+void NNFreeNegotiateList(void);
 
 // Query and reporting: start, and handle data
-qr2_error_t fn_806EF0C0(qr2_t* qr2, SOCKET socket, int port, const char* gameName, const char* secretKey,
+qr2_error_t qr2_init_socketA(qr2_t* qr2, SOCKET socket, int port, const char* gameName, const char* secretKey,
                         int isPublic, int useNatNegotiation, qr2_serverkeycallback_t serverKeyCallback,
                         qr2_playerteamkeycallback_t playerKeyCallback, qr2_playerteamkeycallback_t teamKeyCallback,
                         qr2_keylistcallback_t keyListCallback, qr2_countcallback_t countCallback,
                         qr2_adderrorcallback_t errorCallback, void* param);
-void fn_806F0EB0(qr2_t qr2, char* data, int size, struct sockaddr* address);
+void qr2_parse_queryA(qr2_t qr2, char* data, int size, struct sockaddr* address);
 
 u32 fn_806A475C(void); // address of this console
-u32 fn_806A4260(u32 value); // network to host byte order
+u32 SONtoHl(u32 value); // network to host byte order
 
 void CloseStatsConnection(void);
 
