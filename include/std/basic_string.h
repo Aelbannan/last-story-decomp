@@ -484,10 +484,11 @@ typename basic_string<charT, traits, Allocator>::size_type basic_string<charT, t
         sz = rep().l.size;
     }
     if (pos <= sz) {
-        const charT* from = p + pos;
-        for (size_type left = sz - pos; left >= n; ++from, --left) {
+        size_type left = sz - pos;
+        const charT* end = s + n;
+        for (const charT* from = p + pos; left >= n; ++from, --left) {
             const charT* a = from;
-            for (const charT* b = s; b < s + n; ++b, ++a) {
+            for (const charT* b = s; b < end; ++b, ++a) {
                 if (!traits::eq(*b, *a)) {
                     goto next;
                 }
