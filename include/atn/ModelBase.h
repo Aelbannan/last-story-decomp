@@ -5,6 +5,7 @@
 #include "MemoryTag.h"
 #include "atn/CompositeIntensityTintMulti.h"
 #include "atn/AABB.h"
+#include "atn/AABBTree.h"
 #include "atn/Camera.h"
 #include "atn/Color.h"
 #include "atn/CompositedTextureHandle.h"
@@ -130,11 +131,6 @@ public:
         int mLodNo;                      // +0x48
     };
 
-    // Shared by several models; tells for each of them whether it is visible. The name is unknown.
-    struct Unk200 {
-        unsigned char mUnk00[0xC];  // +0x00
-        int* mVisible;              // +0x0C
-    };
     typedef ModelProjection Unk208;
 
     ModelBase(unsigned int attributes = 9);  // the default argument is seen at 0x803165E4, which constructs an array
@@ -158,6 +154,8 @@ public:
         int nodeNo = fn_800928B0(nodeId, 0);
         return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo];
     }
+
+    void SetUnk200(AABBTree::Handle handle) { mUnk200 = handle; }  // inlined in 0x8049C688, name unknown
 
     void LoadRequest(const char* name, const char* arg1);  // 0x8008AD4C
     const char* GetName() const;         // 0x8008B130: the name of the loaded file, that of mLod[0].mHandle
@@ -374,8 +372,7 @@ public:
     Unk800C16C0* mUnk1E0;                 // +0x1E0: 0, result of 0x800C258C (0x80565F38)
     SimpleVector<TextureOverride*> mTextureOverrides; // +0x1E4
     SwapParamPack mSwapParamPack;         // +0x1F0
-    Unk200* mUnk200;                      // +0x200
-    int* mUnk204;                         // +0x204: index into the table of mUnk200
+    AABBTree::Handle mUnk200;             // +0x200: node in the tree of the map, tells whether the model is visible
     boost::scoped_ptr<Unk208> mUnk208;    // +0x208
     signed int mLoadStep : 8;             // +0x20C: 8 once loaded; LoadStep in the RSO
     signed int mLodNum : 8;               // +0x20D: 1

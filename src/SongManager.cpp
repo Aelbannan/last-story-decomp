@@ -20,7 +20,7 @@ struct Unk80763248 {
     int mUnk0C;
 };
 
-// The songs, chosen with mUnk4C. The last three members tell which of the two tracks are heard.
+// The songs, chosen with mUnk4C: which of the two tracks are heard, and whether the direction of the player mixes them.
 const Unk80763248 sUnk80763248[3] = {
     { "SE_DG063_100", 1, 1, 1 },
     { "SE_DG063_101", 1, 1, 1 },

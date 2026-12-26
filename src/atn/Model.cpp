@@ -129,7 +129,7 @@ void ModelNodeVariation::fn_8008A00C(SimpleVector<ModelNodeVariation>& variation
 ModelBase::ModelBase(unsigned int attributes)
     : mAttributes(attributes), mUnk054(1.0f), mDrawMtx(0), mUnk05C(0),
       mUnk094(6), mUnk098(0.0f), mUnk134(0), mCurrentMaterialSet(0), mUnk14C(1.0f, 1.0f, 0.0f, 1.0f),
-       mUnk15C(0), mUnk160(0), mScene(0), mUnk1E0(0), mUnk200(0), mUnk204(0), mLoadStep(0), mLodNum(1),
+       mUnk15C(0), mUnk160(0), mScene(0), mUnk1E0(0), mUnk200(0, 0), mLoadStep(0), mLodNum(1),
       mUnk20E(0), mUnk20F_80(0), mUnk20F_40(1), mUnk20F_20(0), mUnk20F_10(0), mUnk20F_08(0), mUnk20F_04(0),
       mUnk20F_02(0), mUnk20F_01(0) {
     mBoundCenter.Set(0.0f, 0.0f, 0.0f);
@@ -660,7 +660,7 @@ void ModelBase::VFunc04(RenderManager* pParam) {
 
 void ModelBase::fn_8008D78C(RenderManager* pParam) {
     Sphere sphere = fn_80094F98();
-    mUnk20F_40 = mUnk200 != 0 && mUnk204 != 0 ? mUnk200->mVisible[*mUnk204] : 1;
+    mUnk20F_40 = mUnk200.mTree != 0 && mUnk200.mNode != 0 ? mUnk200.mTree->mUnk08[mUnk200.mNode->mUnk00] : 1;
     if (mUnk20F_40 && !pParam->mCamera.mFrustum.fn_8004FF58(sphere)) {
         mUnk20F_40 = 0;
         if (mUnk20F_20 && mUnk20F_10) {

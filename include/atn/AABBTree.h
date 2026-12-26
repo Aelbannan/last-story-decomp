@@ -4,6 +4,7 @@
 
 #include <boost/scoped_ptr.hpp>
 
+#include "atn/AABB.h"
 #include "atn/SimpleArray.h"
 
 namespace atn {
@@ -18,11 +19,15 @@ public:
             }
         }
 
-        unsigned char mUnk00[0x34];  // +0x00
+        int mUnk00;                  // +0x00, index of the node
+        unsigned char mUnk04[0x30];  // +0x04
         Node* mChildren[4];          // +0x34
     };
 
     struct Handle {
+        Handle() {}
+        Handle(AABBTree* tree, Node* node) : mTree(tree), mNode(node) {}
+
         AABBTree* mTree;  // +0x00
         Node* mNode;      // +0x04
     };
@@ -36,9 +41,11 @@ public:
     virtual void EmptySlot5();
 
     boost::scoped_ptr<Node> mRoot;    // +0x04
-    atn::SimpleArray<unsigned char> mUnk08;  // +0x08, bytes: 0x80045A68 sets all to 1
+    atn::SimpleArray<int> mUnk08;     // +0x08, visibility of each node by its index, written by 0x80045A68
 };
 
 }  // namespace atn
+
+extern "C" atn::AABBTree::Handle fn_80045A24(atn::AABBTree* tree, const atn::AABB& box);  // finds the node for a box
 
 #endif  // ATN_AABBTREE_H

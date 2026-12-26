@@ -553,7 +553,7 @@ config.libs.append({
         Object(NonMatching, "MapPartsFlare.cpp"),
         Object(NonMatching, "MapPartsGimmickLoc.cpp"),
         Object(NonMatching, "MapPartsLocatorSet.cpp"),
-        Object(NonMatching, "MapPartsModel.cpp"),
+        Object(Matching, "MapPartsModel.cpp"),
         Object(NonMatching, "MapPartsOcean.cpp"),
         Object(NonMatching, "MapPartsRain.cpp"),
         Object(NonMatching, "MapManager.cpp"),
