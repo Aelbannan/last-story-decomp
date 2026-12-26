@@ -96,6 +96,12 @@ bool PlayEffect::Slot5() {
     return false;
 }
 
+static inline void CopyName(char* dest, const char* name) {
+    if (name != dest) {
+        memcpy(dest, name, strlen(name) + 1);
+    }
+}
+
 void PlayEffect::Slot6() {
     atn::CsvTab csv(fn_80470580(&mPoseObj), fn_8047059C(&mPoseObj));
     fn_8005BCE8(&csv, &lbl_8087D710);
@@ -127,11 +133,7 @@ void PlayEffect::Slot6() {
             }
         } else if (strcmp(token, lbl_807523B0 + 0xF) == 0) {
             for (int j = 0; j < 2; j++) {
-                char* name = fn_8005B9CC(&csv);
-                char* dest = mContainer.mItems[j].mName;
-                if (name != dest) {
-                    memcpy(dest, name, strlen(name) + 1);
-                }
+                CopyName(mContainer.mItems[j].mName, fn_8005B9CC(&csv));
             }
         } else if (strcmp(token, lbl_807523B0 + 0x12) == 0) {
             token = fn_8005B9CC(&csv);

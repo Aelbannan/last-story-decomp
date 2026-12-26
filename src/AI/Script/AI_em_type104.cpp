@@ -178,27 +178,27 @@ int AI_em_type104::VFunc06() {
         }
         return -1;
     }
+    int waitArgs[4];
+    int attackArgs[4];
     int result;
     if (fn_8001BE00(lbl_807C68C0.mObj20) != 0) {
         if (lbl_807C68C0.mValue8 != 0) {
-            int args[4];
-            args[0] = 0;
-            args[1] = 0;
-            args[2] = 0;
-            args[3] = (int)lbl_807C68C0.mObj20;
-            fn_8001AEDC(4, &args[3], &args[2], &args[1], &args[0]);
+            attackArgs[0] = 0;
+            attackArgs[1] = 0;
+            attackArgs[2] = 0;
+            attackArgs[3] = (int)lbl_807C68C0.mObj20;
+            fn_8001AEDC(4, &attackArgs[3], &attackArgs[2], &attackArgs[1], &attackArgs[0]);
             lbl_807C6A40.mFlag0 = 1;
             result = 5;
         } else {
             result = -1;
         }
     } else {
-        int args[4];
-        args[0] = 0;
-        args[1] = 0;
-        args[2] = 0;
-        args[3] = 0;
-        fn_8001AEDC(0, &args[3], &args[2], &args[1], &args[0]);
+        waitArgs[0] = 0;
+        waitArgs[1] = 0;
+        waitArgs[2] = 0;
+        waitArgs[3] = 0;
+        fn_8001AEDC(0, &waitArgs[3], &waitArgs[2], &waitArgs[1], &waitArgs[0]);
         lbl_807C6A40.mFlag0 = 1;
         result = 1;
     }
@@ -207,22 +207,22 @@ int AI_em_type104::VFunc06() {
         return 5;
     }
     if (result == 6) {
-        if (lbl_807C68C0.mValue0C >= lbl_807C6A40.mValue20) {
-            int found;
-            int inRange = lbl_807C68C0.mFloat1C < lbl_80880798;
-            int id;
-            if (inRange != 0 && (id = fn_8001B634(lbl_807C68C0.mObj0)) > 0) {
-                lbl_807C68C0.mValue64 = id;
-                found = 1;
-            } else {
-                found = 0;
-            }
-            if (found != 0) {
-                VFunc04();
-                lbl_807C6A40.mFlag0 = 1;
-                return 4;
-            }
+        if (lbl_807C68C0.mValue0C < lbl_807C6A40.mValue20) {
             return -1;
+        }
+        int found;
+        int inRange = lbl_807C68C0.mFloat1C < lbl_80880798;
+        int id;
+        if (inRange != 0 && (id = fn_8001B634(lbl_807C68C0.mObj0)) > 0) {
+            lbl_807C68C0.mValue64 = id;
+            found = 1;
+        } else {
+            found = 0;
+        }
+        if (found != 0) {
+            VFunc04();
+            lbl_807C6A40.mFlag0 = 1;
+            return 4;
         }
         return -1;
     }
