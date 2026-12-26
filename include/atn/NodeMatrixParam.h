@@ -35,6 +35,7 @@ struct NodeMatrixParam {
 extern "C" {
 void fn_8009A584(NodeMatrixParam* param, const Matrix3x4* matrix);
 void fn_8009A5A8(NodeMatrixParam* param, const Matrix3x4* matrix, MotionBuffer* buffer);
+void fn_8009ADA4(NodeMatrixParam* param, int nodeNo, MotionBuffer* buffer, const Matrix3x4* matrix, int arg4);
 }
 
 } // namespace atn

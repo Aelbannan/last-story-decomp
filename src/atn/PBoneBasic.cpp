@@ -1,26 +1,238 @@
 #include "atn/PBoneBasic.h"
+#include "atn/DrawHelper.h"
+#include "atn/MatrixUtil.h"
+#include "atn/Model.h"
+#include "atn/NodeMatrixParam.h"
 #include "atn/PBoneOutForce.h"
+#include "atn/StringUtil.h"
+
+extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
+
+// The game also computes the rotation of dir with the general helper and never reads it.
+extern "C" void fn_800A73A4(atn::Vector3& out, atn::Vector3& dir) {
+    if (atn::fn_80011220(dir.x) < FLT_EPSILON) {
+        out.y = dir.z > 0.0f ? M_PI / 2 : -M_PI / 2;
+        out.z = 0.0f;
+    } else if (dir.x < 0.0f) {
+        out.y = -atan2f(dir.z, -dir.x);
+        atn::Vector3 v = dir * atn::RotMatrixY(out.y);
+        atn::Vector3 rotation = atn::fn_80011034(dir);
+        out.z = atan2f(v.y, v.x);
+    } else {
+        out.y = -atan2f(dir.z, dir.x);
+        atn::Vector3 v = dir * atn::RotMatrixY(-out.y);
+        atn::Vector3 rotation = atn::fn_80011034(dir);
+        out.z = atan2f(v.y, v.x);
+    }
+    out.x = 0.0f;
+}
 
 namespace atn {
 
+PBoneBasic::PBoneBasic()
+    : mEnabled(1),
+      mLastPosition(0.0f, 0.0f, 0.0f),
+      mDirection(0.0f, 0.0f, 0.0f),
+      mVelocity(0.0f, 0.0f, 0.0f),
+      mForce(0.0f, 0.0f, 0.0f),
+      mModel(0),
+      mDebugDisp(0) {}
+
 PBoneBasic::~PBoneBasic() {}
 
+void PBoneBasic::ResetLength() {
+    Vector3 pos0;
+    Vector3 pos1;
+    pos0 = mModel->GetNodeMatrix(mNodeNo)->GetTranslation();
+    pos1 = mModel->GetNodeMatrix(mChildNodeNo)->GetTranslation();
+    mLength = (pos1 - pos0).fn_8000D3A4();
+    mDirection = (pos1 - pos0).GetNormalize();
+    ResetDirection();
+}
+
+void PBoneBasic::Update() {
+    if (mEnabled == 0) {
+        return;
+    }
+    Model* model = mModel;
+    Matrix3x4* nodeMtx = model->GetNodeMatrix(mNodeNo);
+    Matrix3x4* childMtx = model->GetNodeMatrix(mChildNodeNo);
+    if (nodeMtx == 0 || childMtx == 0) {
+        return;
+    }
+    if (mDirection.IsZero()) {
+        ResetLength();
+    }
+    Vector3 pos = nodeMtx->GetTranslation();
+    UpdateForce();
+    mDirection += mVelocity;
+
+    Matrix3x4 rotMtx = GetRotationMatrix(*nodeMtx);
+    Matrix3x4 invRotMtx = GetInverse(rotMtx);
+
+    Vector3 rot(0.0f, 0.0f, 0.0f);
+    Vector3 localDir = mDirection.GetNormalize();
+    localDir.fn_80011410(invRotMtx);
+    fn_800A73A4(rot, localDir);
+
+    if (rot.y < mMinAngle.y) {
+        rot.y = mMinAngle.y;
+    }
+    if (rot.y > mMaxAngle.y) {
+        rot.y = mMaxAngle.y;
+    }
+    if (rot.z < mMinAngle.z) {
+        rot.z = mMinAngle.z;
+    }
+    if (rot.z > mMaxAngle.z) {
+        rot.z = mMaxAngle.z;
+    }
+
+    mDirection = Vector3(1.0f, 0.0f, 0.0f);
+    mDirection.fn_80011410(EulerMatrix(rot));
+    mDirection.fn_80011410(rotMtx);
+    mDirection *= mLength;
+
+    Matrix3x4 boneRot;
+    boneRot.SetIdentity();
+    boneRot.fn_80149624(rot.y);
+    boneRot.fn_80144ED4(rot.z);
+    *nodeMtx = *nodeMtx * boneRot;
+    nodeMtx->SetTranslation(pos);
+
+    Vector3 childPos = pos + mDirection;
+    mModel->GetNodeMatrix(mChildNodeNo)->SetTranslation(childPos);
+
+    const NodeChunk* childNode = mModel->mLod[0].mChunk->mNodes[mChildNodeNo];
+    NodeMatrixParam param(mModel->mLod[0].mChunk, mModel->mUnk008.mNodeMtx.GetData(), 0, ModelBase::NodeCallback(), 0,
+                          0);
+    fn_8009ADA4(&param, mChildNodeNo, mModel->GetMotionBuffers(), mModel->GetNodeMatrix(childNode->mParentNo), 0);
+
+    mLastPosition = pos;
+    mForce = lbl_807C7030;
+}
+
+void PBoneBasic::UpdateForce() {
+    Matrix3x4* nodeMtx = mModel->GetNodeMatrix(mNodeNo);
+    mModel->GetNodeMatrix(mChildNodeNo);
+    Vector3 pos = nodeMtx->GetTranslation();
+    mForce = mLastPosition - pos;
+    mVelocity += mForce * 0.5f;
+
+    float gravity = 0.0333f * (9.8f * (0.1f * mWeight));
+    Vector3 dir = mDirection + mVelocity;
+    dir.fn_800F7FF0();
+
+    Vector3 cross = dir.CrossProduct(Vector3(0.0f, -1.0f, 0.0f));
+    if (cross.GetSquareLength() > 0.0001f) {
+        Vector3 tangent = cross.CrossProduct(dir);
+        Vector3 tangentNorm = tangent.GetNormalize();
+        float dot = Vector3(0.0f, -1.0f, 0.0f).fn_801A03E8(tangentNorm);
+        Vector3 add = tangentNorm * (gravity * dot);
+        mVelocity += add;
+    }
+    mVelocity *= 0.9f;
+}
+
+void PBoneBasic::ResetDirection() {
+    Vector3 pos0;
+    Vector3 pos1;
+    pos0 = mModel->GetNodeMatrix(mNodeNo)->GetTranslation();
+    pos1 = mModel->GetNodeMatrix(mChildNodeNo)->GetTranslation();
+    mLastPosition = pos0;
+    mDirection = (pos1 - pos0).GetNormalize();
+    mVelocity = lbl_807C7030;
+}
+
+int PBoneBasic::Load(Model* model, CsvTab& csv) {
+    mModel = model;
+    mName = csv.GetNextCell();
+    mNodeNo = mModel->GetNodeNoByName(mName.c_str(), 0);
+    mChildNodeNo = mModel->GetNodeNoByName(csv.GetNextCell(), 0);
+    mUnk40 = atoi(csv.GetNextCell());
+    mMinAngle.y = math::DegreeToRadian(atof(csv.GetNextCell()));
+    mMaxAngle.y = math::DegreeToRadian(atof(csv.GetNextCell()));
+    mMinAngle.z = math::DegreeToRadian(atof(csv.GetNextCell()));
+    mMaxAngle.z = math::DegreeToRadian(atof(csv.GetNextCell()));
+    mWeight = atof(csv.GetNextCell());
+    mLength = 1.0f;
+    return 1;
+}
+
 void PBoneBasic::SetForce(const Vector3& force) {}
+
+void PBoneBasic::DebugDraw() {
+    if (mDebugDisp == 0) {
+        return;
+    }
+    Model* model = mModel;
+    Matrix3x4* nodeMtx = model->GetNodeMatrix(mNodeNo);
+    Matrix3x4* childMtx = model->GetNodeMatrix(mChildNodeNo);
+    Matrix3x4 rotMtx = GetRotationMatrix(*nodeMtx);
+    DrawHelper::instance_->DrawLineSphere(nodeMtx->GetTranslation(), 0.1f, 0.0f, 0xFFFFFFFF);
+    DrawHelper::instance_->DrawLineSphere(childMtx->GetTranslation(), 0.1f, 0.0f, 0xFFFFFFFF);
+
+    Vector3 axis(1.0f, 0.0f, 0.0f);
+    axis.fn_80011410(rotMtx);
+    DrawHelper::instance_->fn_800638B0(nodeMtx->GetTranslation(), nodeMtx->GetTranslation() + axis * 3.0f, 0.0f, 1.0f,
+                                       0xFFFF0000);
+
+    axis.Set(0.0f, 1.0f, 0.0f);
+    axis.fn_80011410(rotMtx);
+    DrawHelper::instance_->fn_800638B0(nodeMtx->GetTranslation(), nodeMtx->GetTranslation() + axis * 3.0f, 0.0f, 1.0f,
+                                       0xFF00FF00);
+
+    axis.Set(0.0f, 0.0f, 1.0f);
+    axis.fn_80011410(rotMtx);
+    DrawHelper::instance_->fn_800638B0(nodeMtx->GetTranslation(), nodeMtx->GetTranslation() + axis * 3.0f, 0.0f, 1.0f,
+                                       0xFF0000FF);
+}
 
 void PBoneBasic::SetMindows(MindowsFolder* folder) {
     MindowsFolder* bone = folder->AddFolder(mName.c_str());
     bone->AddBool("Enable", &mEnabled, 0, 0);
     bone->AddBool("DebugDisp", &mDebugDisp, 0, 0);
-    MindowsFolder* limit = bone->AddFolder("Y LIMIT");
-    limit->AddRadian("MIN", &mMinAngle.y, -180.0f, 180.0f, 2.0f, 0, 0);
-    limit->AddRadian("MAX", &mMaxAngle.y, -180.0f, 180.0f, 2.0f, 0, 0);
-    limit = bone->AddFolder("Z LIMIT");
-    limit->AddRadian("MIN", &mMinAngle.z, -180.0f, 180.0f, 2.0f, 0, 0);
-    limit->AddRadian("MAX", &mMaxAngle.z, -180.0f, 180.0f, 2.0f, 0, 0);
+    {
+        MindowsFolder* limit = bone->AddFolder("Y LIMIT");
+        limit->AddRadian("MIN", &mMinAngle.y, -180.0f, 180.0f, 2.0f, 0, 0);
+        limit->AddRadian("MAX", &mMaxAngle.y, -180.0f, 180.0f, 2.0f, 0, 0);
+    }
+    {
+        MindowsFolder* limit = bone->AddFolder("Z LIMIT");
+        limit->AddRadian("MIN", &mMinAngle.z, -180.0f, 180.0f, 2.0f, 0, 0);
+        limit->AddRadian("MAX", &mMaxAngle.z, -180.0f, 180.0f, 2.0f, 0, 0);
+    }
     bone->AddFloat("WAIT", &mWeight, -10.0f, 10.0f, 0.01f, 0, 0);
 }
 
+PBoneOutForce::PBoneOutForce() {}
+
 PBoneOutForce::~PBoneOutForce() {}
+
+void PBoneOutForce::UpdateForce() {
+    Model* model = mModel;
+    Matrix3x4* nodeMtx = model->GetNodeMatrix(mNodeNo);
+    Matrix3x4* childMtx = model->GetNodeMatrix(mChildNodeNo);
+    Vector3 pos = nodeMtx->GetTranslation();
+    mVelocity += mForce * 0.033f;
+
+    float gravity = 0.0333f * (9.8f * (0.1f * mWeight));
+    Vector3 dir = mDirection + mVelocity;
+    dir.fn_800F7FF0();
+
+    Vector3 boneDir = (childMtx->GetTranslation() - nodeMtx->GetTranslation()).GetNormalize();
+    boneDir.fn_800F7FF0();
+
+    Vector3 cross = dir.CrossProduct(boneDir);
+    cross = cross.CrossProduct(dir);
+    if (!cross.IsZero()) {
+        cross.fn_800F7FF0();
+    }
+    float dot = boneDir.fn_801A03E8(cross);
+    cross *= gravity * dot;
+    mVelocity += cross;
+    mVelocity *= 0.9f;
+}
 
 void PBoneOutForce::SetForce(const Vector3& force) {
     if (mEnabled != 0) {

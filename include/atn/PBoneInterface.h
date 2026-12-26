@@ -19,7 +19,7 @@ public:
     virtual void Update() = 0;                         // slot 2
     virtual void ResetDirection() = 0;                 // slot 3
     virtual void DebugDraw() = 0;                      // slot 4
-    virtual void Load(Model* model, CsvTab& csv) = 0;  // slot 5
+    virtual int Load(Model* model, CsvTab& csv) = 0;   // slot 5
     virtual void SetEnabled(int enabled) = 0;          // slot 6
     virtual int IsEnabled() = 0;                       // slot 7
     virtual void SetForce(const Vector3& force) = 0;   // slot 8

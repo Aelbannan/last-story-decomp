@@ -17,7 +17,7 @@ public:
     virtual void Update();                          // slot 2, 0x800A7ACC
     virtual void ResetDirection();                  // slot 3, 0x800A8468
     virtual void DebugDraw();                       // slot 4, 0x800A8740: draws the axes of the bone
-    virtual void Load(Model* model, CsvTab& csv);   // slot 5, 0x800A85CC
+    virtual int Load(Model* model, CsvTab& csv);    // slot 5, 0x800A85CC
     virtual void SetEnabled(int enabled);           // slot 6, 0x800A8FE8
     virtual int IsEnabled();                        // slot 7, 0x800A8FE0
     virtual void SetForce(const Vector3& force);    // slot 8, 0x800A873C, empty
