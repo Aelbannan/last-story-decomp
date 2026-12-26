@@ -276,6 +276,13 @@ inline Matrix3x4 fn_80147A08(const Quaternion& rotation) {
     return result;
 }
 
+// Inlined in 0x8043CF58; the name is descriptive.
+inline Quaternion MatrixToQuaternion(const Matrix3x4& matrix) {
+    Quaternion result;
+    C_QUATMtx((::Quaternion*)&result, matrix.m);
+    return result;
+}
+
 inline void Quaternion::SetRotation(float angleX, float angleY, float angleZ) {
     float sinZ, sinY, sinX;
     float cosZ, cosY, cosX;

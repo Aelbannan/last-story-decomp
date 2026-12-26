@@ -7,6 +7,8 @@
 #include "atn/ModelBase.h"
 #include "gs/GimmickPoint.h"
 
+#include <boost/scoped_array.hpp>
+
 class CharaTask;
 
 namespace gmk {
@@ -15,9 +17,6 @@ namespace gmk {
 // Chain that hangs in the map; the model is it087_00.model.
 class Chain : public GimmickCommon {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk330;
-
     // sizeof 0x5C. Constructor 0x8043C334.
     struct Node {
         Node();
@@ -41,19 +40,24 @@ public:
     static Chain* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8043B778
 
 private:
-    const gs::GimmickPoint* mPoint;  // +0xF4
-    atn::ModelBase mModel;           // +0xF8
-    CharaTask* mUnk30C;              // +0x30C
-    int mUnk310;                     // +0x310
-    atn::Vector3 mUnk314;            // +0x314
-    atn::Vector3 mUnk320;            // +0x320
-    Node* mNodes;                    // +0x32C, owned, mNodeNum elements
-    Unk330* mUnk330;                 // +0x330, owned array, mNodeNum elements (0x8043C238)
-    int mNodeNum;                    // +0x334
-    float mUnk338;                   // +0x338
-    float mUnk33C;                   // +0x33C
-    float mUnk340;                   // +0x340, 0.98
-    unsigned char mUnk344[4];        // +0x344, unknown
+    void fn_8043B9E0();  // 0x8043B9E0
+    void fn_8043C508();  // 0x8043C508
+    void fn_8043CA58();  // 0x8043CA58
+    void fn_8043CF58();  // 0x8043CF58
+
+    const gs::GimmickPoint* mPoint;   // +0xF4
+    atn::ModelBase mModel;            // +0xF8
+    CharaTask* mUnk30C;               // +0x30C
+    int mUnk310;                      // +0x310
+    atn::Vector3 mUnk314;             // +0x314
+    atn::Vector3 mUnk320;             // +0x320
+    boost::scoped_array<Node> mNodes;   // +0x32C, owned, mNodeNum elements
+    boost::scoped_array<Node> mUnk330;  // +0x330, owned, mNodeNum elements (0x8043C238)
+    int mNodeNum;                     // +0x334
+    float mUnk338;                    // +0x338
+    float mUnk33C;                    // +0x33C
+    float mUnk340;                    // +0x340, 0.98
+    unsigned char mUnk344[4];         // +0x344, unknown
 };
 
 }  // namespace gmk

@@ -307,6 +307,8 @@ public:
 
     // The same by number, inlined in 0x80147B04.
     const Matrix3x4* GetNodeMatrix(int nodeNo) const { return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo]; }
+    // Non-const overload, inlined in 0x8043CF58.
+    Matrix3x4* GetNodeMatrix(int nodeNo) { return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo]; }
 
     int GetLodNum() const { return mLodNum; }                // inlined in 0x803FEC54, the name is descriptive
     int GetLodNo() const { return mUnk008.mLodNo; }          // inlined in 0x80145334, the name is descriptive
