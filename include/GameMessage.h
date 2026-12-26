@@ -4,15 +4,20 @@
 
 #include "atn/LH_Binary.h"
 #include "atn/SimpleArray.h"
+#include "atn/static_string.h"
 
 // Text of a message table, sizeof 0x38. The name is descriptive.
 struct GameMessage {
+    GameMessage() : mId(0), mUnk04(0), mText(0), mUnk0C(0), mUnk30(0), mUnk34(0) {}
     ~GameMessage() {}  // 0x80366364
 
-    int mId;                     // +0x00: number of the text
-    int mUnk04;                  // +0x04
-    const wchar_t* mText;        // +0x08 (0x802C2B40)
-    unsigned char mUnk0C[0x2C];  // +0x0C, unknown
+    int mId;                              // +0x00: number of the text
+    int mUnk04;                           // +0x04
+    const wchar_t* mText;                 // +0x08 (0x802C2B40)
+    int mUnk0C;                           // +0x0C
+    atn::static_string<32, char> mUnk10;  // +0x10
+    int mUnk30;                           // +0x30
+    int mUnk34;                           // +0x34
 };
 
 // Texts of a sequence, of a scene (GameScene +0x11C) and of the game (GameTask +0x54F4, preload/game_start_dg.pk).

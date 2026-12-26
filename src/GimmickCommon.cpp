@@ -53,6 +53,7 @@
 #include "gmk/PlayEffect.h"
 #include "gmk/RainDrops.h"
 #include "gmk/RandomItem.h"
+#include "gmk/RandomMerchant.h"
 #include "gmk/ReinforcePoint.h"
 #include "gmk/RoomLight.h"
 #include "gmk/RotaryRoom.h"
@@ -78,7 +79,6 @@ extern "C" {
 GimmickCommon* fn_8042335C(atn::Task* parent, int id, int no);
 GimmickCommon* fn_80426108(atn::Task* parent, int id, int no);
 GimmickCommon* fn_8042CE30(atn::Task* parent, int id, int no);
-GimmickCommon* fn_804310B0(atn::Task* parent, int id, int no);
 GimmickCommon* fn_80428B0C(atn::Task* parent, const gs::GimmickPoint* point);
 GimmickCommon* fn_80429668(atn::Task* parent, const gs::GimmickPoint* point);
 GimmickCommon* fn_8042F0B4(atn::Task* parent, const gs::GimmickPoint* point);
@@ -245,7 +245,7 @@ GimmickCommon* GimmickCommon::SetTask(atn::Task* parent, int id, int no) {
         gimmick = gmk::WaterLevel::SetTask(parent, id, no);
         break;
     case 60:
-        gimmick = fn_804310B0(parent, id, no);
+        gimmick = gmk::RandomMerchant::SetTask(parent, id, no);
         break;
     case 61:
         gimmick = gmk::RandomItem::SetTask(parent, id, no);
