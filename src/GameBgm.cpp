@@ -2,6 +2,7 @@
 
 #include "Config.h"
 #include "EnvSeManager.h"
+#include "GameSoundControl.h"
 #include "GameTask.h"
 #include "MapTask.h"
 #include "MemoryTag.h"
@@ -13,18 +14,7 @@
 #include "atn/StringUtil.h"
 #include "db/BgmIdTable.h"
 
-// Saves the position of up to four pieces of music. The class name is unknown.
-class Singleton8087F480 {
-public:
-    int fn_803CE074(unsigned int sound) const;            // the saved position in ms, or -1
-    int fn_803CE0B4(unsigned int sound, int position);
-};
-
 extern "C" {
-extern Singleton8087F480* lbl_8087F480;
-
-int fn_803CE160(int, int, int);
-int fn_803CE278(int, int, int);
 int fn_805A38F4(const char* name, int, int);
 }
 
@@ -109,12 +99,12 @@ inline void GameBgm::StopPlayer(atn::Bgm* player, int frame) {
     if (player == 0) {
         return;
     }
-    if (lbl_8087F480 != 0 && player->mUnk08.GetCore() != 0 && player->HasFlag(1)) {
+    if (GameSoundControl::instance_ != 0 && player->mUnk08.GetCore() != 0 && player->HasFlag(1)) {
         int position = player->mUnk08.GetCore()->GetPlayBufferPositionMsec() + frame * 1000 / 30;
         if (position > player->mUnk08.GetCore()->GetPlayBufferEndPositionMsec()) {
             position -= player->mUnk08.GetCore()->GetPlayBufferEndPositionMsec();
         }
-        Singleton8087F480* positions = lbl_8087F480;
+        GameSoundControl* positions = GameSoundControl::instance_;
         positions->fn_803CE0B4(player->mUnk08.fn_800CB6F8(), position);
     }
     player->Stop(frame);
@@ -239,8 +229,8 @@ void GameBgm::fn_8037D274(atn::Bgm* player, const char* name) {
             startTime = mCurrent.mStartTime;
         }
         unsigned int sound = atn::AudioDevice::GetInstance()->fn_80049B74(name);
-        if (lbl_8087F480 != 0 && player->HasFlag(1)) {
-            startTime = lbl_8087F480->fn_803CE074(sound);
+        if (GameSoundControl::instance_ != 0 && player->HasFlag(1)) {
+            startTime = GameSoundControl::instance_->fn_803CE074(sound);
             if (startTime < 0) {
                 startTime = 0;
             }

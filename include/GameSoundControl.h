@@ -4,27 +4,52 @@
 
 #include "atn/MindowsScopePtr.h"
 #include "atn/Task.h"
+#include "atn/static_vector.h"
 
 // sizeof 0x88. Creator 0x803CD9A8 with the constructor inlined in it, destructor 0x803CDA5C, vtable 0x8078BDD0.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class GameSoundControl : public atn::Task {
 public:
-    explicit GameSoundControl(atn::Task* parent);
+    // Saved playback position of one piece of music, sizeof 0x8 (0x803CE074, 0x803CE0B4). The name is descriptive.
+    struct BgmPosition {
+        unsigned int mSoundId;  // +0x00
+        int mPosition;          // +0x04
+    };
+
+    explicit GameSoundControl(atn::Task* parent)
+        : atn::Task(parent), mUnk4C(0), mUnk50(0), mUnk54(0), mUnk58(0), mUnk5C(0.5f), mUnk60(15) {}
     virtual ~GameSoundControl();  // slot 0, 0x803CDA5C
     virtual void LoopExecute();   // slot 2, 0x803CDCA0
 
     // 0x803CD9A8. Named like the creators in LastWorld_tools.rso.
     static GameSoundControl* SetTask(atn::Task* parent);
 
-    atn::MindowsScopePtr mUnk48;  // +0x48, destroyed at 0x803CDAA8
-    int mUnk4C;                   // +0x4C, 0x803CDA20
-    int mUnk50;                   // +0x50, 0x803CDA24
-    int mUnk54;                   // +0x54, 0x803CDA28
-    int mUnk58;                   // +0x58, 0x803CDA2C
-    float mUnk5C;                 // +0x5C, 0x803CDA30
-    int mUnk60;                   // +0x60, 0x803CDA34
-    int mUnk64;                   // +0x64, 0x803CDA38
-    unsigned char mUnk68[0x20];   // +0x68, unknown
+    void fn_803CDAE4();                                   // 0x803CDAE4
+    void fn_803CDB64();                                   // 0x803CDB64
+    void fn_803CDB68();                                   // 0x803CDB68
+    void fn_803CDC48();                                   // 0x803CDC48
+    void fn_803CDF84();                                   // 0x803CDF84
+    void fn_803CE070();                                   // 0x803CE070
+    int fn_803CE074(unsigned int sound) const;            // 0x803CE074, saved position in ms, or -1
+    int fn_803CE0B4(unsigned int sound, int position);    // 0x803CE0B4, saves position of up to 4 pieces of music
+
+    static GameSoundControl* instance_;  // 0x8087F480, name as in the other task singletons
+
+    atn::MindowsScopePtr mUnk48;                // +0x48, destroyed at 0x803CDAA8
+    int mUnk4C;                                 // +0x4C, 0x803CDA20
+    int mUnk50;                                 // +0x50, 0x803CDA24
+    int mUnk54;                                 // +0x54, 0x803CDA28
+    int mUnk58;                                 // +0x58, 0x803CDA2C
+    float mUnk5C;                               // +0x5C, 0x803CDA30
+    int mUnk60;                                 // +0x60, 0x803CDA34
+    atn::static_vector<BgmPosition, 4> mUnk64;  // +0x64, 0x803CDA38
 };
+
+extern "C" {
+unsigned int fn_803CE148();
+unsigned int fn_803CE154();
+int fn_803CE160(int mapType, int mapId, int mapSubId);
+int fn_803CE278(int mapType, int mapId, int mapSubId);
+}
 
 #endif  // GAMESOUNDCONTROL_H

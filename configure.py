@@ -654,6 +654,7 @@ config.libs.append({
         Object(Matching, "GameSaveBackground.cpp"),
         Object(NonMatching, "GameSaveBanner.cpp"),
         Object(NonMatching, "GameSaveData.cpp"),
+        Object(NonMatching, "GameSoundControl.cpp"),
         Object(Matching, "GameTimer.cpp"),
         Object(NonMatching, "GameUI.cpp"),
         Object(NonMatching, "MP/D2ACommonDialog.cpp"),

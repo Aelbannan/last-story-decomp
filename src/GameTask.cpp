@@ -174,9 +174,6 @@ const char* fn_800EFE3C(int id);
 void fn_800F0D14(BattleResult* result, int a);
 const PlayerSkillParam* fn_80219074(const CharaTask* chara);  // for the level of the character
 void fn_802328DC(int a);
-void fn_803CDAE4(GameSoundControl* control);
-void fn_803CDB68(GameSoundControl* control);
-void fn_803CDC48(GameSoundControl* control);
 void fn_800EF8DC();
 void fn_800E426C(PlayerTask* player);
 void fn_800A5B30(atn::Pad* pad, int frame);
@@ -184,12 +181,10 @@ void fn_800F1378(BattleResult* result);
 void fn_801546F4(PlayerTask* player, int no, atn::Vector3 position, float length);
 const Unk80216544* fn_80216544(int id, int no);
 void fn_803B6C88(GameTextMessageWindow* window, int now);
-void fn_803CDB64(GameSoundControl* control);
 int fn_8006A204(atn::FadeColor* fade);
 void fn_800E4278(PlayerTask* player, GameTask* game);
 Unk800EFB78* fn_800EFB78(int id);
 const AiNumbers* fn_8021CF08(int id, int no);
-void fn_803CE070(GameSoundControl* control);
 void fn_8058ABF8(atn::Task* parent, int a, int b, int c);
 }
 
@@ -201,7 +196,6 @@ extern int lbl_8087F438;  // the time of the start is stored
 extern GameSaveData* lbl_8087F460;  // save data for the next GameTask
 extern int lbl_8087F470;
 extern BattleResult* lbl_8087F040;
-extern GameSoundControl* lbl_8087F480;
 extern HomeButtonMenu* lbl_8087F4E8;
 extern ShopBuySell* lbl_8087F9C8;
 extern ShopColor* lbl_8087F9D0;
@@ -2621,7 +2615,7 @@ void GameTask::CloseFieldMenu() {
     atn::SoundManager::instance_->mUnk34B4 = 0;
     atn::AudioDevice::GetInstance()->fn_8004A1D4(atn::AudioDevice::GetInstance()->mLastReverbId);
     EnvSeManager::instance_->SetUnk06C(1);
-    fn_803CE070(lbl_8087F480);
+    GameSoundControl::instance_->fn_803CE070();
     atn::EffectManager::instance_->mUnkD0 = 0;
 }
 
@@ -2737,7 +2731,7 @@ void GameTask::fn_8036EA6C(int state) {
             GimmickManager::instance_->FreezeTask();
             atn::EffectManager::instance_->FreezeTask();
             MapManager::instance_->SetUnk14C(6);
-            lbl_8087F480->FreezeTask();
+            GameSoundControl::instance_->FreezeTask();
             GameUI::instance_->FreezeTask();
             if (lbl_8087F9F8 != 0) {
                 lbl_8087F9F8->FreezeTask();
@@ -2815,7 +2809,7 @@ void GameTask::fn_8036EE0C() {
             GimmickManager::instance_->MeltTask();
             atn::EffectManager::instance_->MeltTask();
             MapManager::instance_->SetUnk14C(0);
-            lbl_8087F480->MeltTask();
+            GameSoundControl::instance_->MeltTask();
             GameUI::instance_->MeltTask();
             if (lbl_8087F9F8 != 0) {
                 lbl_8087F9F8->MeltTask();
@@ -4307,8 +4301,8 @@ void GameTask::fn_80374710(int pointId) {
     }
     player->mUnk54C |= 0x10;
     BattleTask::instance_->mUnk367B0 = mUnk561C;
-    if (lbl_8087F480 != 0) {
-        fn_803CDAE4(lbl_8087F480);
+    if (GameSoundControl::instance_ != 0) {
+        GameSoundControl::instance_->fn_803CDAE4();
     }
 }
 
@@ -4319,8 +4313,8 @@ void GameTask::fn_803748E0(int arg1) {
     mCamera.mUnk8E8 = 0;
     PlayerManager::instance_->GetHead()->mUnk54C &= ~0x10;
     BattleTask::instance_->mUnk367B0 = mUnk5618;
-    if (arg1 != 0 && lbl_8087F480 != 0) {
-        fn_803CDB64(lbl_8087F480);
+    if (arg1 != 0 && GameSoundControl::instance_ != 0) {
+        GameSoundControl::instance_->fn_803CDB64();
     }
 }
 // 0x80374964
@@ -4338,8 +4332,8 @@ void GameTask::fn_80374964(int state) {
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->fn_8010ABF4();
         }
-        if (lbl_8087F480 != 0) {
-            fn_803CDB68(lbl_8087F480);
+        if (GameSoundControl::instance_ != 0) {
+            GameSoundControl::instance_->fn_803CDB68();
         }
         if (lbl_8087F9F8 != 0) {
             lbl_8087F9F8->fn_805ADC04();
@@ -4355,8 +4349,8 @@ void GameTask::fn_80374964(int state) {
     }
     if (mUnk5638 == 1 || mUnk5638 == 3) {
         fn_800F0D14(lbl_8087F040, 0);
-        if (lbl_8087F480 != 0) {
-            fn_803CDC48(lbl_8087F480);
+        if (GameSoundControl::instance_ != 0) {
+            GameSoundControl::instance_->fn_803CDC48();
         }
     }
     if (lbl_8087F9F8 != 0) {
