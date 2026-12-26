@@ -8,7 +8,10 @@
 class CharaTask;
 
 namespace atn {
+class MindowsFolder;
 class ModelBase;
+class NodeChunk;
+struct MindowsListener;
 }
 
 // sizeof 0x7C, constructor 0x8012980C. Member names are the labels of the debug
@@ -26,11 +29,14 @@ public:
     void fn_80129978(atn::ModelBase* model, const char* node, const atn::Vector3& offset, float speed);
     void fn_80129A48(float speed);
     void fn_80129A6C();  // per-frame update
+    int fn_8012A288(atn::Matrix3x4* matrix, const atn::NodeChunk& node);
     // The same for the eyes: type 3, 2, 1 and 0. The first one sets mSpeed and not mEyeSpeed.
     void fn_8012ABD0(const atn::Vector3& offset, float speed);
     void SetEyeTargetPoint(const atn::Vector3& offset, float speed);  // 0x8012ABF4, or 0x8012ABD0 has this name
     void fn_8012AC18(const atn::Matrix3x4* matrix, const atn::Vector3& offset, float speed);
     void ClearEyeTarget(float speed);                                 // 0x8012AC40
+    static void fn_8012AC64(atn::MindowsListener* listener, int** value);
+    void fn_8012AD20(atn::MindowsFolder* folder);
 
     CharaTask* mOwner;        // +0x00
     int mType;                // +0x04

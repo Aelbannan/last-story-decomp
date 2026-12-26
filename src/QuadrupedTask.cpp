@@ -29,7 +29,6 @@ extern "C" {
 // Moves a sphere through the world.
 // Draws a fan on the ground.
 void fn_800EB49C(CharaTask* chara);  // calls SetDead
-int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk& node);
 // The list of the characters that attack chara.
 }
 
@@ -572,7 +571,7 @@ void QuadrupedTask::fn_805686F4(atn::MotionBuffer* buffers, int count) {
 }
 
 void QuadrupedTask::fn_805688D0(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
-    if (fn_8012A288(&mSightControl, matrix, node)) {
+    if (mSightControl.fn_8012A288(matrix, node)) {
         return;
     }
     const char* name = node.mName;

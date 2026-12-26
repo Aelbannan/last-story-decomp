@@ -162,13 +162,11 @@ static const char* const sConditionNames[34] = {
 
 // Methods of atn::Model and atn::ModelBase that are not in their headers yet.
 extern "C" {
-void fn_8012AD20(CharaSightControl* sight, atn::MindowsFolder* folder);
 // Calculates what a skill does to a character.
 int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                 unsigned int flags, const SkillOption* option, int a, int b);
 int fn_80041A28(int a, const CharaTask* chara, const CharaTask* attacker);
 extern const SkillOption lbl_807C6B90;  // default options
-int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk* node);
 void fn_8012111C(CharaMotionCommand* command);
 bool fn_802185FC(const char* name);
 bool fn_8021BE98(wchar_t* text, const db::wp::SP* sp);                   // text of a special ability
@@ -3791,7 +3789,7 @@ void CharaTask::fn_80148CC4(atn::Matrix3x4* matrix, const atn::NodeChunk& node,
     if (CalcMatrixStackCallbackSub(matrix, node, context)) {
         return;
     }
-    if (fn_8012A288(&mSightControl, matrix, &node)) {
+    if (mSightControl.fn_8012A288(matrix, node)) {
         return;
     }
     const char* name = node.mName;
@@ -4511,7 +4509,7 @@ void CharaTask::SetMindows(atn::MindowsFolder* folder) {
     chara->AddFlag("invincible", &mUnk54C, 4, 0, 0);
     chara->AddInt("attackedMax", &mAttackedMax, 0, 16, 1, 0, 0);
     if (mType == 0 || mType == 3) {
-        fn_8012AD20(&mSightControl, chara);
+        mSightControl.fn_8012AD20(chara);
     }
     if (mType == 2) {
         atn::MindowsFolder* pick = chara->AddFolder("Pick");

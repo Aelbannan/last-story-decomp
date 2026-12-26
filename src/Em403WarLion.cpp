@@ -33,7 +33,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 // Does an attack hit the target; below 0 if not.
-int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk* node);
 // Not declared in revolution/MTX.h.
 void C_QUATRotAxisRad(Quaternion* q, const Vec* axis, f32 radian);
 }
@@ -681,7 +680,7 @@ void Em403WarLion::fn_803256F8(atn::MotionBuffer* buffers, int count) {
 
 // Node callback: turns the neck and the waist.
 void Em403WarLion::fn_803258D4(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
-    if (fn_8012A288(&mSightControl, matrix, &node)) {
+    if (mSightControl.fn_8012A288(matrix, node)) {
         return;
     }
     const char* name = node.mName;

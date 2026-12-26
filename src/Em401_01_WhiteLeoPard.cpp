@@ -29,7 +29,6 @@
 extern "C" {
 // Finds what a sphere that moves from position by velocity hits first.
 void fn_800EB49C(CharaTask* chara);  // calls SetDead
-int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk* node);
 // Not declared in revolution/MTX.h.
 void C_QUATRotAxisRad(Quaternion* q, const Vec* axis, f32 radian);
 }
@@ -668,7 +667,7 @@ void Em401_01_WhiteLeoPard::fn_80321724(atn::MotionBuffer* buffers, int count) {
 
 // Node callback: turns the neck and the waist.
 void Em401_01_WhiteLeoPard::fn_80321900(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
-    if (fn_8012A288(&mSightControl, matrix, &node)) {
+    if (mSightControl.fn_8012A288(matrix, node)) {
         return;
     }
     const char* name = node.mName;

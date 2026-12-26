@@ -41,7 +41,6 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 // Does an attack hit the target; below 0 if not.
-int fn_8012A288(CharaSightControl* sight, atn::Matrix3x4* matrix, const atn::NodeChunk& node);
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);  // finds a gimmick
 }
 
@@ -753,7 +752,7 @@ void LastCocoonQuadruped::ControlMotion() {
 }
 
 void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
-    if (fn_8012A288(&mSightControl, matrix, node)) {
+    if (mSightControl.fn_8012A288(matrix, node)) {
         return;
     }
     const char* name = node.mName;

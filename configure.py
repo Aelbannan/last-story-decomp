@@ -619,7 +619,7 @@ config.libs.append({
         Object(NonMatching, "CharaAIData.cpp"),
         Object(NonMatching, "ConfigKeyInput.cpp"),
         Object(NonMatching, "CharaPointMove.cpp"),
-        Object(NonMatching, "CharaSightControl.cpp"),
+        Object(Matching, "CharaSightControl.cpp"),
         Object(NonMatching, "CharaStatus.cpp"),
         Object(NonMatching, "CharaTask.cpp"),
         Object(NonMatching, "BattleResult.cpp"),
