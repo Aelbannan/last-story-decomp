@@ -110,7 +110,7 @@ public:
     void MakeNameKey(char* buf);                          // 0x803EC758
     void Update(atn::Model& model, int calcMatrix);       // 0x803ED0D4, writes the gimmick transform to the model
     void fn_803ECBD4(atn::ModelBase& model, int calcMatrix);  // the same for a model without motions
-    void fn_803EC7A0(atn::Model* model, atn::CsvTab* csv);  // reads the model attribute columns
+    void fn_803EC7A0(atn::ModelBase* model, atn::CsvTab* csv);  // reads the model attribute columns
     void fn_803ED5D0(atn::Model* model);                  // advances the motion and its motion commands
     void fn_803ED610(atn::ModelBase* model);              // the same for a model without motions
     void fn_803ED774(atn::Model* model);                  // draws the model if visible

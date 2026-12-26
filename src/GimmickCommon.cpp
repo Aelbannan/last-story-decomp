@@ -416,7 +416,7 @@ void GimmickCommon::MakeNameKey(char* buf) {
     sprintf(buf, "gm%03d_%03d_%04d\0", mId / 1000, mId % 1000, mNo);
 }
 
-void GimmickCommon::fn_803EC7A0(atn::Model* model, atn::CsvTab* csv) {
+void GimmickCommon::fn_803EC7A0(atn::ModelBase* model, atn::CsvTab* csv) {
     const char* cell = csv->GetNextCell();
     while (cell != 0 && strcmp("", cell) != 0) {
         if (strcmp(cell, "REFLECT") == 0) {

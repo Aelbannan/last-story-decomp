@@ -873,7 +873,7 @@ config.libs.append({
         Object(NonMatching, "gmk/RandomItem.cpp"),
         Object(NonMatching, "gmk/ReinforcePoint.cpp"),
         Object(NonMatching, "gmk/RoomLight.cpp"),
-        Object(NonMatching, "gmk/SavePoint.cpp"),
+        Object(Matching, "gmk/SavePoint.cpp"),
         Object(NonMatching, "gmk/SwingObject.cpp"),
         Object(NonMatching, "gmk/TreasureBox.cpp"),
         Object(Matching, "gmk/WaitObject.cpp"),

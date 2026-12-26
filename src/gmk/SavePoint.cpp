@@ -1,6 +1,19 @@
 #include "gmk/SavePoint.h"
+
+#include "ChaseManager.h"
+#include "Config.h"
+#include "GameTask.h"
 #include "MemoryTag.h"
+#include "PlayerManager.h"
+#include "PlayerTask.h"
+#include "atn/Csv.h"
 #include "atn/EffectManager.h"
+#include "atn/MindowsFolder.h"
+#include "atn/NandManager.h"
+#include "atn/SE.h"
+
+#include <math.h>
+#include <string.h>
 
 namespace gmk {
 
@@ -36,8 +49,118 @@ bool SavePoint::Query() {
     return CheckCommonState() == 0;
 }
 
+void SavePoint::Slot8() {
+    if (Config::instance_->mUnk198 != 0) {
+        return;
+    }
+    Slot9();
+    fn_803ECBD4(mModel, 1);
+    ScriptParam param(1);
+    if (mUnk58 == 1) {
+        param.mState = 0;
+    }
+    ScriptTrigger(&param);
+}
+
+void SavePoint::LoopExecute() {
+    if (Config::instance_->mUnk198 != 0) {
+        return;
+    }
+    int prev33C = mUnk33C;
+    mUnk33C = 1;
+    if (mPoint != 0 && mPoint->mUnk7C == 0) {
+        mUnk33C = 0;
+    }
+    if (GameTask::instance_ != 0) {
+        if (GameTask::instance_->mUnk54E4 == 8) {
+            mUnk33C = 0;
+        }
+        if ((GameTask::instance_->mCamera.mCamera.mPosition - mPosition).GetSquareLength() >= 300.0f * 300.0f) {
+            mUnk33C = 0;
+        }
+        if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {
+            mUnk33C = 0;
+        }
+    }
+    if (mUnk33C == 0) {
+        if (atn::EffectManager::instance_ != 0 && atn::EffectManager::instance_->GroupCheck(this, 0) != 0) {
+            atn::EffectManager::instance_->GroupClear(this, 0, 0);
+        }
+        return;
+    }
+    if (prev33C == 0) {
+        int prev32C = mUnk32C;
+        ScriptParam param(mState);
+        ScriptTrigger(&param);
+        mUnk32C = prev32C;
+    }
+    if (mState >= 0 && mState <= 2) {
+        if (GameTask::instance_ != 0 && mUnk32C != 0) {
+            if (GameTask::instance_->fn_80375184() || GameTask::instance_->mUnk5694 != 0) {
+                if (Slot22()) {
+                    ScriptParam param(0);
+                    ScriptTrigger(&param);
+                    mUnk32C = 1;
+                }
+            } else {
+                if (!Slot22()) {
+                    ScriptParam param(1);
+                    ScriptTrigger(&param);
+                    mUnk32C = 1;
+                }
+            }
+        }
+    }
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    if (player != 0) {
+        float sqDist = (player->mPosition - mPosition).GetSquareLength();
+        if (mState == 0) {
+            if (sqDist < 8.0f * 8.0f) {
+                if (GameTask::instance_ != 0 && GameTask::instance_->fn_80375184()) {
+                    GameTask::instance_->fn_803750E4(0x145);
+                }
+            }
+        } else if (mState >= 1) {
+            float sqDist2 = (player->mPosition - mPosition).GetSquareLength();
+            if (mState == 1) {
+                if (sqDist2 < mUnk330 * mUnk330) {
+                    ScriptParam param(2);
+                    ScriptTrigger(&param);
+                }
+            } else if (mState == 2) {
+                if (sqDist2 >= mUnk330 * mUnk330) {
+                    mUnk334 -= 1.0f / 45.0f;
+                }
+                if (mUnk334 <= 0.0f) {
+                    ScriptParam param(1);
+                    ScriptTrigger(&param);
+                }
+            }
+            if (sqDist2 < 20.0f * 20.0f && GameTask::instance_ != 0 && GameTask::instance_->fn_8036E098() == this) {
+                if (mUnk340 == 0) {
+                    mUnk340 = 1;
+                    atn::SE::Play("SE_UICOM_024", 1.0f, 0, -1);
+                }
+            } else if (mUnk340 != 0) {
+                mUnk340 = 0;
+            }
+        }
+    }
+    fn_803ECBD4(mModel, 1);
+}
+
 bool SavePoint::Slot22() {
     return mState >= 1 && mUnk33C != 0;
+}
+
+void SavePoint::Draw() {
+    if (Config::instance_->mUnk018 == 0) {
+        return;
+    }
+    if (Config::instance_->mUnk198 != 0) {
+        return;
+    }
+    mModel.DrawRegister();
 }
 
 bool SavePoint::Slot5() {
@@ -52,11 +175,120 @@ bool SavePoint::Slot5() {
     return false;
 }
 
+void SavePoint::Slot6() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    int efpIndex = 0;
+    do {
+        char* token = csv.GetNextCell();
+        if (token[0] != ';') {
+            if (strcmp(token, "MODEL") == 0) {
+                mModel.LoadRequest(csv.GetNextCell(), 0);
+                fn_803EC7A0(&mModel, &csv);
+            } else if (strcmp(token, "EFP") == 0) {
+                if (efpIndex < 3) {
+                    mUnk308[efpIndex++].LoadRequest(csv.GetNextCell());
+                }
+            }
+        }
+    } while (csv.NextLine());
+}
+
 void SavePoint::Slot7() {}
+
+inline void SavePoint::PlayEffect(const atn::EfpFile& efp) {
+    if (atn::EffectManager::instance_ != 0) {
+        atn::eff::nbEffGroup(this, 0);
+        atn::EffectManager::instance_->mDirector.mUnk6C = 1;
+        atn::EffectManager::instance_->PlayEfp(efp, &mModel, 1.0f);
+        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+    }
+}
+
+int SavePoint::ScriptTrigger(ScriptParam* param) {
+    if (Config::instance_->mUnk198 != 0) {
+        return 0;
+    }
+    if (param == 0) {
+        return 0;
+    }
+    switch (param->mState) {
+    case 0:
+        if (atn::EffectManager::instance_ != 0) {
+            atn::EffectManager::instance_->GroupClear(this, 0, 1);
+        }
+        PlayEffect(mUnk308[param->mState]);
+        mUnk32C = 0;
+        break;
+    case 1:
+        if (mState == 0) {
+            if (atn::EffectManager::instance_ != 0) {
+                atn::EffectManager::instance_->GroupClear(this, 0, 0);
+            }
+        } else {
+            if (atn::EffectManager::instance_ != 0) {
+                atn::EffectManager::instance_->GroupClear(this, 0, 1);
+            }
+        }
+        PlayEffect(mUnk308[param->mState]);
+        mUnk32C = 1;
+        mUnk334 = 0.0f;
+        break;
+    case 2:
+        if (mState == 0) {
+            if (atn::EffectManager::instance_ != 0) {
+                atn::EffectManager::instance_->GroupClear(this, 0, 0);
+            }
+        } else {
+            if (atn::EffectManager::instance_ != 0) {
+                atn::EffectManager::instance_->GroupClear(this, 0, 1);
+            }
+        }
+        PlayEffect(mUnk308[param->mState]);
+        mUnk334 = 1.0f;
+        break;
+    }
+    mState = param->mState;
+    return mState;
+}
 
 void SavePoint::Slot26(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
+}
+
+bool SavePoint::Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
+    if (!Slot22() || arg != 0) {
+        return false;
+    }
+    int error;
+    if (atn::NandManager::instance_ != 0 && atn::NandManager::instance_->IsProcessing(error)) {
+        return false;
+    }
+    if ((mPosition - position).GetSquareLength() < 8.0f * 8.0f) {
+        if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0x92) == 0) {
+            GameTask::instance_->SetGlobalFlag(0x92, 1, 0);
+        }
+        return true;
+    }
+    return false;
+}
+
+void SavePoint::Slot17(atn::Task* chara) {
+    if (GameTask::instance_ != 0) {
+        GameTask::instance_->fn_8036E92C(1);
+        atn::SE::Play("SE_UICOM_049", 1.0f, 0, -1);
+    }
+}
+
+void SavePoint::Slot25(atn::MindowsFolder* parent) {
+    char name[32];
+    MakeNameKey(name);
+    atn::MindowsFolder* folder = mFolder.CreateFolder(parent, name);
+    folder->AddInt("state", &mState, 0, 99, 1, 0, 0);
+    folder->AddVector3("pos", &mPosition, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    folder->AddVector3Radian("rot", &mRotation, -(float)M_PI, (float)M_PI, (float)M_PI / 60.0f, 0, 0);
+    folder->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    folder->AddBool("isShow", &mVisible, 0, 0);
 }
 
 }  // namespace gmk

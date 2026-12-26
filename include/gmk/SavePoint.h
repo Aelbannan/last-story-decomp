@@ -44,6 +44,8 @@ public:
     static SavePoint* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80435DEC
 
 private:
+    void PlayEffect(const atn::EfpFile& efp);  // inlined in ScriptTrigger, descriptive name
+
     atn::ModelBase mModel;           // +0xF4
     atn::EfpFile mUnk308[3];         // +0x308
     int mUnk32C;                     // +0x32C
