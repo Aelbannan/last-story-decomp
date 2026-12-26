@@ -14,7 +14,6 @@ namespace chr {
 class ControlCannonLift : public ControlBase {
 public:
     ControlCannonLift(CharaTask* owner, gmk::Cannonball* ball);  // 0x801A0BA8
-    virtual ~ControlCannonLift();  // slot 0, 0x801A21AC
     virtual int VFunc01();  // slot 1, 0x801A0C54
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A10CC
     virtual void VFunc05();  // slot 5, 0x801A1548
@@ -30,7 +29,6 @@ private:
 class ControlCannonThrow : public ControlBase {
 public:
     ControlCannonThrow(CharaTask* owner, const atn::Vector3& a, float b);  // 0x801A17A4
-    virtual ~ControlCannonThrow();  // slot 0, 0x801A21EC
     virtual int VFunc01();  // slot 1, 0x801A1854
 
 private:
@@ -42,7 +40,6 @@ private:
 class ControlCannonTarget : public ControlMoveCursor {
 public:
     explicit ControlCannonTarget(CharaTask* owner);  // 0x801A1BE4, sizeof 0x30
-    virtual ~ControlCannonTarget();  // slot 0, 0x801A222C
     virtual int VFunc01();  // slot 1, 0x801A1D9C
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A2058
 

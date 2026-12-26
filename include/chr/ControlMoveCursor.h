@@ -13,7 +13,13 @@ public:
     explicit ControlMoveCursor(CharaTask* owner);  // 0x801C3414
     virtual bool VFunc20() { return mUnk24; }  // slot 20, 0x801A21A4
 
-    void fn_801C3458(int a, float b, float c, float d);  // 0x801C3458, moves mUnk08 with the stick
+    struct UnkParam {
+        atn::Vector3 mUnk00;  // +0x00
+        float mUnk0C;         // +0x0C
+        float mUnk10;         // +0x10
+    };
+
+    void fn_801C3458(const UnkParam* a, float b, float c, float d);  // 0x801C3458, moves mUnk08 with the stick
     bool fn_801C3D1C() const;                            // 0x801C3D1C, nothing is hit above the owner
 
     const atn::Vector3& GetUnk14() const { return mUnk14; }  // inlined, name unknown
