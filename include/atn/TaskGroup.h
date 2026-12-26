@@ -30,11 +30,26 @@ public:
             }
         }
     }
+
+    void FreezeTask() {
+        for (T* it = this->begin(); it != this->end(); ++it) {
+            if (*it != 0) {
+                (*it)->FreezeTask();
+            }
+        }
+    }
 };
 
 template <typename T, int N>
 class D2A_TaskGroup : public TaskGroup<T, N> {
 public:
+    void SetLoop(int loop) {
+        for (T* it = this->begin(); it != this->end(); ++it) {
+            if (*it != 0) {
+                (*it)->SetLoop(loop);
+            }
+        }
+    }
     void SetTimerStep(float step) {
         for (int i = 0; i < this->size(); i++) {
             (*this)[i]->SetTimerStep(step);

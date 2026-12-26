@@ -649,6 +649,7 @@ config.libs.append({
         Object(NonMatching, "MP/D2ACommonDialog.cpp"),
         Object(NonMatching, "MP/CryptMP.cpp"),
         Object(NonMatching, "MP/Manager2.cpp"),
+        Object(Matching, "MP/Popup.cpp"),
         Object(Matching, "MP/SaveLoad.cpp"),
         Object(NonMatching, "MP/SoftKeyboard.cpp"),
         Object(NonMatching, "MP/Text.cpp"),

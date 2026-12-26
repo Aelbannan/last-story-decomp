@@ -195,7 +195,6 @@ extern MP::D2AMpMenuMessageList* lbl_8087F5D4;
 extern int lbl_8087F5D8;  // page of the voices
 extern MP::D2AMpMenuResult* lbl_8087F5E4;
 extern const SkillOption lbl_807C6B90;  // the default options
-extern MP::Popup* lbl_8087F840;
 extern const char* const lbl_808875A4;
 extern const char* const lbl_808875A8;
 extern ChannelMenu* lbl_8087F420;

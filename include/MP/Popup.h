@@ -5,6 +5,10 @@
 #include "atn/D2A_Task.h"
 #include "atn/TaskGroup.h"
 
+namespace gmk {
+class DropItem;
+}
+
 namespace MP {
 
 // sizeof 0x90. Creator 0x805012C8 with the constructor inlined in it, destructor 0x80501434, vtable 0x80792A70.
@@ -13,10 +17,11 @@ class Popup : public atn::Task {
 public:
     // sizeof 0xC.
     struct Unk5C {
-        struct Unk0;
-        Unk0* mUnk00;  // +0x00, 0x80501370
-        float mUnk04;  // +0x04, 0x8050134C
-        float mUnk08;  // +0x08, 0x80501350
+        Unk5C() : mUnk00(0), mUnk04(1e16f), mUnk08(0.0f) {}
+
+        gmk::DropItem* mUnk00;  // +0x00, 0x80501370
+        float mUnk04;           // +0x04, 0x8050134C
+        float mUnk08;           // +0x08, 0x80501350
     };
 
     explicit Popup(atn::Task* parent);
@@ -33,5 +38,7 @@ public:
 };
 
 }  // namespace MP
+
+extern MP::Popup* lbl_8087F840;
 
 #endif  // MP_POPUP_H
