@@ -68,9 +68,6 @@ int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacke
                 unsigned int flags, const SkillOption* option, int, int);
 int fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* user, CharaTask* target, int a);
 int fn_80041A28(int a, const CharaTask* attacker, const CharaTask* target);  // kind of an attack from behind
-void fn_801E97DC(CrossbowMenuTask* menu);
-void fn_801E9ECC(CrossbowMenuTask* menu, int step, int a);  // selects another entry
-int fn_801EA01C(CrossbowMenuTask* menu);        // id of the selected skill
 const bool* fn_802185F4(const CharaTask* chara);  // for every motion, whether it stays loaded
 int fn_80211734(const db::Item* item);  // does the item stay when it is used
 int fn_8021446C(int level, int kind);  // number of a second weapon
@@ -1050,13 +1047,13 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
                 fn_80155DAC(0);
             } else if (mCharaId == 700022 || mCharaId == 700023) {
                 if (Config::instance_->mUnk48C.fn_801237F0(23) != 0) {
-                    fn_801E9ECC(lbl_8087F120, -1, 1);
+                    lbl_8087F120->fn_801E9ECC(-1, 1);
                     atn::SE::Play(SE_NAMES[4], 1.0f, 0, -1);
                 } else if (Config::instance_->mUnk48C.fn_801237F0(24) != 0) {
-                    fn_801E9ECC(lbl_8087F120, 1, 1);
+                    lbl_8087F120->fn_801E9ECC(1, 1);
                     atn::SE::Play(SE_NAMES[4], 1.0f, 0, -1);
                 } else if (Config::instance_->mUnk48C.fn_801237F0(26) != 0) {
-                    fn_801E97DC(lbl_8087F120);
+                    lbl_8087F120->fn_801E97DC();
                     atn::SE::Play(SE_NAMES[4], 1.0f, 0, -1);
                 } else {
                     Config::instance_->mUnk48C.fn_801237F0(27);
@@ -1364,13 +1361,13 @@ void BattleCharaTask::fn_800E7650(GameTask* task, int, int) {
         }
     }
     if (Config::instance_->mUnk48C.fn_801237F0(23) != 0) {
-        fn_801E9ECC(lbl_8087F120, -1, 1);
+        lbl_8087F120->fn_801E9ECC(-1, 1);
         atn::SE::Play(SE_NAMES[4], 1.0f, 0, -1);
     } else if (Config::instance_->mUnk48C.fn_801237F0(24) != 0) {
-        fn_801E9ECC(lbl_8087F120, 1, 1);
+        lbl_8087F120->fn_801E9ECC(1, 1);
         atn::SE::Play(SE_NAMES[4], 1.0f, 0, -1);
     } else if (Config::instance_->mUnk48C.fn_801237F0(26) != 0) {
-        fn_801E97DC(lbl_8087F120);
+        lbl_8087F120->fn_801E97DC();
         atn::SE::Play(SE_NAMES[4], 1.0f, 0, -1);
     } else {
         Config::instance_->mUnk48C.fn_801237F0(27);
@@ -1747,7 +1744,7 @@ void BattleCharaTask::fn_800E8FB8() {
     atn::Vector3 position;
     atn::Vector3 direction;
     fn_800E932C(position, direction, 1);
-    int skillId = fn_801EA01C(lbl_8087F120);
+    int skillId = lbl_8087F120->fn_801EA01C();
     const db::wp::BuffSP* buff = mStatus.fn_80134134(61);
     if (buff != 0 && db::GetSkill(buff->mUnk00->mUnk04) != 0 &&
         lbl_8087F120->mItemIds[lbl_8087F120->mUnk150] == 101) {

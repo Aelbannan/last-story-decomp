@@ -1,18 +1,10 @@
 #include "chr/ControlShoot.h"
 
+#include "CrossbowMenuTask.h"
 #include "GameTask.h"
 #include "MP/Manager2.h"
 #include "chr/ControlExtern.h"
 #include "revolution/mtx.h"
-
-
-class Singleton8087F120;
-
-extern "C" {
-extern Singleton8087F120* lbl_8087F120;
-
-void fn_801EA0B4(Singleton8087F120*);
-}
 
 namespace chr {
 
@@ -143,7 +135,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
     chara->mUnk640 = chara->mUnk644 = wait;
     mOwner->mUnk12AA_01 = 0;
     if (mOwner->mType == 0) {
-        fn_801EA0B4(lbl_8087F120);
+        lbl_8087F120->fn_801EA0B4();
     }
     mOwner->mUnkFB0 = 0;
     mOwner->mUnkFB4 = mSkill->mEffect.mUnk34 + mOwner->GetUnkFB4();

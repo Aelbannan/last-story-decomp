@@ -182,13 +182,11 @@ void fn_803CDB68(GameSoundControl* control);
 void fn_803CDC48(GameSoundControl* control);
 void fn_800EF8DC();
 void fn_800E426C(PlayerTask* player);
-void fn_801E9EA4(CrossbowMenuTask* menu);
 void fn_803EE514(GimmickManager* manager);
 void fn_803EE560(GimmickManager* manager);
 void fn_800A5B30(atn::Pad* pad, int frame);
 void fn_800F1378(BattleResult* result);
 void fn_801546F4(PlayerTask* player, int no, atn::Vector3 position, float length);
-void fn_801E97DC(CrossbowMenuTask* menu);
 const Unk80216544* fn_80216544(int id, int no);
 void fn_80376B68(atn::Task* parent, int a);
 void fn_803B6C88(GameTextMessageWindow* window, int now);
@@ -1144,7 +1142,7 @@ void GameTask::LoopExecute() {
             GameUI::instance_->fn_803E454C();
             GameUI::instance_->SetTaskPause(1);
             if (lbl_8087F120 != 0) {
-                fn_801E97DC(lbl_8087F120);
+                lbl_8087F120->fn_801E97DC();
             }
             atn::RenderConfig::GetInstance()->fn_80366E00(1.0f);
             atn::RenderConfig::GetInstance()->fn_80366DF8(0);
@@ -1933,7 +1931,7 @@ void GameTask::Draw() {
         mUnk563C = -1;
     }
     if (lbl_8087F120->IsFreezeTask()) {
-        fn_801E9EA4(lbl_8087F120);
+        lbl_8087F120->fn_801E9EA4();
     }
     lbl_8087F120->FreezeTask();
     PlayerTask* player = PlayerManager::instance_->GetHead();
@@ -3347,7 +3345,7 @@ void GameTask::SetGlobalFlag(int index, int value, int arg2) {
         GameUI::instance_->fn_803E4434(1, -1);
     }
     if (index == 109 && value != 0) {
-        fn_801E97DC(lbl_8087F120);
+        lbl_8087F120->fn_801E97DC();
     }
     if (index == 37 && value == 0 && oldValue != 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
@@ -4417,7 +4415,7 @@ void GameTask::fn_80374964(int state) {
     }
     SkillEffectManager::instance_->fn_8059C330(0);
     lbl_8087EE68->fn_80016FB4();
-    fn_801E97DC(lbl_8087F120);
+    lbl_8087F120->fn_801E97DC();
     GameUI::instance_->fn_803E0D84();
 }
 

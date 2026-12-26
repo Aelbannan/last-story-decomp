@@ -948,6 +948,7 @@ CrossbowMenuTask.cpp:
 	.rodata     start:0x8073CBD0 end:0x8073CC68
 	.data       start:0x80782900 end:0x807829E0
 	.sdata      start:0x8087DAA0 end:0x8087DAA8
+	.sbss       start:0x8087F120 end:0x8087F128
 	.sdata2     start:0x80882B30 end:0x80882B70
 
 atn/D2A_Common.cpp:
