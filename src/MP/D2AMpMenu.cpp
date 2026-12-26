@@ -41,16 +41,6 @@ extern "C" {
 int wcsncmp(const wchar_t* a, const wchar_t* b, size_t n);  // missing in the header of the library
 int fn_80624D40();  // is the parental control on
 
-// MP::D2ACommonDialog
-int fn_804AC734(MP::D2ACommonDialog* dialog);
-int fn_804AC79C(MP::D2ACommonDialog* dialog);
-int fn_804AC7EC(MP::D2ACommonDialog* dialog);
-void fn_804AC83C(MP::D2ACommonDialog* dialog, int loop, float step, int);
-void fn_804AC96C(MP::D2ACommonDialog* dialog, int loop, float step, int, int);
-void fn_804ACAF8(MP::D2ACommonDialog* dialog);
-void fn_804ACD10(MP::D2ACommonDialog* dialog);
-void fn_804ACDBC(MP::D2ACommonDialog* dialog);
-void fn_804AD000(MP::D2ACommonDialog* dialog, const wchar_t* text, int);
 
 
 
@@ -249,9 +239,9 @@ void D2AMpMenu::fn_804AF520(int state) {
                 lbl_8087F628->fn_80509AFC();
                 lbl_8087F610->mUnk9750 = -1;
                 lbl_8087F610->SetState(-2);
-                fn_804AC83C(lbl_8087F588, 0, 1.0f, 0);
-                fn_804ACD10(lbl_8087F588);
-                fn_804AD000(lbl_8087F588, lbl_8087F86C->GetText(230), 0);
+                lbl_8087F588->fn_804AC83C(0, 1.0f, 0);
+                lbl_8087F588->fn_804ACD10();
+                lbl_8087F588->fn_804AD000(lbl_8087F86C->GetText(230), 0);
             } else {
                 FitCursor(mTitleBase, "cmd01", "cursorPos1(1)");
                 FitCursor(mTitleBase, "cmd01(1)", "cursorPos1(1)(1)");
@@ -270,9 +260,9 @@ void D2AMpMenu::fn_804AF520(int state) {
             }
             break;
         case STATE_QUIT:
-            fn_804AC96C(lbl_8087F588, 0, 1.0f, 1, 0);
-            fn_804AD000(lbl_8087F588, lbl_8087F86C->GetText(231), 0);
-            fn_804ACD10(lbl_8087F588);
+            lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 0);
+            lbl_8087F588->fn_804AD000(lbl_8087F86C->GetText(231), 0);
+            lbl_8087F588->fn_804ACD10();
             lbl_8087F588->FreezeTask();
             mCursor = cursor;
             break;
@@ -285,18 +275,18 @@ void D2AMpMenu::fn_804AF520(int state) {
             if (wcslen(user->GetName()) != 0) {
                 if (user->GetSetting()->mExp > 0) {
                     mNameState = 1;
-                    fn_804AC96C(lbl_8087F588, 0, 1.0f, 1, 1);
-                    fn_804AD000(lbl_8087F588, lbl_8087F1E4->GetText(461), 0);
-                    fn_804ACD10(lbl_8087F588);
+                    lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 1);
+                    lbl_8087F588->fn_804AD000(lbl_8087F1E4->GetText(461), 0);
+                    lbl_8087F588->fn_804ACD10();
                 } else {
                     mNameState = 3;
                     StartKeyboard();
                 }
             } else {
                 mNameState = 0;
-                fn_804AC83C(lbl_8087F588, 0, 1.0f, 0);
-                fn_804AD000(lbl_8087F588, lbl_8087F1E4->GetText(460), 0);
-                fn_804ACD10(lbl_8087F588);
+                lbl_8087F588->fn_804AC83C(0, 1.0f, 0);
+                lbl_8087F588->fn_804AD000(lbl_8087F1E4->GetText(460), 0);
+                lbl_8087F588->fn_804ACD10();
             }
             break;
         }
@@ -312,9 +302,9 @@ void D2AMpMenu::fn_804AF520(int state) {
             lbl_8087F610->SetState(STATE_REGISTER);
             break;
         case STATE_DISCONNECT:
-            fn_804AC96C(lbl_8087F588, 0, 1.0f, 1, 0);
-            fn_804AD000(lbl_8087F588, lbl_8087F86C->GetText(232), 0);
-            fn_804ACD10(lbl_8087F588);
+            lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 0);
+            lbl_8087F588->fn_804AD000(lbl_8087F86C->GetText(232), 0);
+            lbl_8087F588->fn_804ACD10();
             lbl_8087F588->FreezeTask();
             mCursor = cursor;
             break;
@@ -323,9 +313,9 @@ void D2AMpMenu::fn_804AF520(int state) {
             lbl_8087F580->SetTaskPause(0);
             lbl_8087F580->fn_804A2F98();
             if (mPrevState == STATE_CONNECT) {
-                fn_804AC83C(lbl_8087F588, 0, 1.0f, 0);
-                fn_804ACD10(lbl_8087F588);
-                fn_804AD000(lbl_8087F588, lbl_8087F86C->GetText(233), 0);
+                lbl_8087F588->fn_804AC83C(0, 1.0f, 0);
+                lbl_8087F588->fn_804ACD10();
+                lbl_8087F588->fn_804AD000(lbl_8087F86C->GetText(233), 0);
             } else {
                 atn::D2A_Task::Play(mMatchBase, 1.0f, 0);
                 atn::D2A_Task::Play(mMatchLogo, 1.0f, 0);
@@ -457,8 +447,8 @@ void D2AMpMenu::fn_804B0A78() {
     case STATE_QUIT:
     case STATE_DISCONNECT:
         if (lbl_8087F610->mState != STATE_ERROR && lbl_8087F610->mState != -1) {
-            fn_804ACAF8(lbl_8087F588);
-            fn_804ACDBC(lbl_8087F588);
+            lbl_8087F588->fn_804ACAF8();
+            lbl_8087F588->fn_804ACDBC();
         }
         lbl_8087F5A0->fn_804B4770(-1);
         break;
@@ -548,9 +538,9 @@ void D2AMpMenu::LoopExecute() {
         break;
     case STATE_QUIT:
         if (!lbl_8087F588->IsClosed()) {
-            if (fn_804AC79C(lbl_8087F588)) {
+            if (lbl_8087F588->fn_804AC79C()) {
                 fn_804AF520(STATE_FADE_OUT);
-            } else if (fn_804AC7EC(lbl_8087F588)) {
+            } else if (lbl_8087F588->fn_804AC7EC()) {
                 fn_804AF520(STATE_TITLE);
             }
         }
@@ -574,10 +564,10 @@ void D2AMpMenu::LoopExecute() {
         break;
     case STATE_DISCONNECT:
         if (!lbl_8087F588->IsClosed()) {
-            if (fn_804AC79C(lbl_8087F588)) {
+            if (lbl_8087F588->fn_804AC79C()) {
                 ClearCursors();
                 fn_804AF520(STATE_TITLE);
-            } else if (fn_804AC7EC(lbl_8087F588)) {
+            } else if (lbl_8087F588->fn_804AC7EC()) {
                 fn_804AF520(STATE_MATCH);
             }
         }
@@ -651,9 +641,9 @@ void D2AMpMenu::fn_804B12F8() {
         return;
     }
     if (!lbl_8087F588->IsClosed()) {
-        if (fn_804AC734(lbl_8087F588)) {
-            fn_804ACAF8(lbl_8087F588);
-            fn_804ACDBC(lbl_8087F588);
+        if (lbl_8087F588->fn_804AC734()) {
+            lbl_8087F588->fn_804ACAF8();
+            lbl_8087F588->fn_804ACDBC();
             atn::D2A_Task::Play(mTitleBase, 1.0f, 0);
             atn::D2A_Task::Play(mTitleLogo, 1.0f, 0);
         } else {
@@ -682,9 +672,9 @@ void D2AMpMenu::fn_804B12F8() {
 
 void D2AMpMenu::fn_804B1528() {
     if (!lbl_8087F588->IsClosed()) {
-        if (fn_804AC734(lbl_8087F588)) {
-            fn_804ACAF8(lbl_8087F588);
-            fn_804ACDBC(lbl_8087F588);
+        if (lbl_8087F588->fn_804AC734()) {
+            lbl_8087F588->fn_804ACAF8();
+            lbl_8087F588->fn_804ACDBC();
             FitCursor(mMatchBase, "cmd01", "cursorPos1(1)");
             FitCursor(mMatchBase, "string0006(1)", "pos0003(1)");
             FitCursor(mMatchBase, "string0001(1)", "pos0007(1)");
@@ -919,7 +909,7 @@ void D2AMpMenu::fn_804B274C() {
 void D2AMpMenu::fn_804B2934() {
     switch (mNameState) {
     case 0:
-        if (!lbl_8087F588->IsClosed() && fn_804AC734(lbl_8087F588)) {
+        if (!lbl_8087F588->IsClosed() && lbl_8087F588->fn_804AC734()) {
             ClearCursors();
             StartKeyboard();
             mUnkDC = 0;
@@ -928,24 +918,24 @@ void D2AMpMenu::fn_804B2934() {
         break;
     case 1:
         if (!lbl_8087F588->IsClosed()) {
-            if (fn_804AC79C(lbl_8087F588)) {
-                fn_804AC96C(lbl_8087F588, 0, 1.0f, 1, 0);
-                fn_804AD000(lbl_8087F588, lbl_8087F1E4->GetText(462), 0);
-                fn_804ACD10(lbl_8087F588);
+            if (lbl_8087F588->fn_804AC79C()) {
+                lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 0);
+                lbl_8087F588->fn_804AD000(lbl_8087F1E4->GetText(462), 0);
+                lbl_8087F588->fn_804ACD10();
                 mNameState = 2;
-            } else if (fn_804AC7EC(lbl_8087F588)) {
+            } else if (lbl_8087F588->fn_804AC7EC()) {
                 fn_804AF520(STATE_TITLE);
             }
         }
         break;
     case 2:
         if (!lbl_8087F588->IsClosed()) {
-            if (fn_804AC79C(lbl_8087F588)) {
+            if (lbl_8087F588->fn_804AC79C()) {
                 ClearCursors();
                 StartKeyboard();
                 mUnkDC = 0;
                 mNameState = 3;
-            } else if (fn_804AC7EC(lbl_8087F588)) {
+            } else if (lbl_8087F588->fn_804AC7EC()) {
                 fn_804AF520(STATE_TITLE);
             }
         }

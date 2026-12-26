@@ -31,14 +31,6 @@ int fn_804F7EF4(const atn::net::UserData* data, int size);  // writes the user d
 MenuCommonTask* fn_804A29C4(atn::Task* parent);
 void fn_804A4738(atn::D2A_Task* scrollBar, int top, int count, int rows);
 
-// MP::D2ACommonDialog
-int fn_804AC79C(MP::D2ACommonDialog* dialog);
-int fn_804AC7EC(MP::D2ACommonDialog* dialog);
-void fn_804AC96C(MP::D2ACommonDialog* dialog, int loop, float step, int, int);
-void fn_804ACAF8(MP::D2ACommonDialog* dialog);
-void fn_804ACD10(MP::D2ACommonDialog* dialog);
-void fn_804ACDBC(MP::D2ACommonDialog* dialog);
-void fn_804AD000(MP::D2ACommonDialog* dialog, const wchar_t* text, int);
 }
 
 namespace MP {
@@ -207,9 +199,9 @@ void D2AMpMenuSetMessage::fn_804C8D80(int state) {
             mScrollTimer = 0.0f;
             break;
         case 3:
-            fn_804AC96C(lbl_8087F588, 0, 1.0f, 1, 0);
-            fn_804ACD10(lbl_8087F588);
-            fn_804AD000(lbl_8087F588, lbl_8087F86C->GetText(248), 0);
+            lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 0);
+            lbl_8087F588->fn_804ACD10();
+            lbl_8087F588->fn_804AD000(lbl_8087F86C->GetText(248), 0);
             break;
         case 4:
             fn_804CC618();
@@ -258,8 +250,8 @@ void D2AMpMenuSetMessage::fn_804C9360() {
         mSlot = mCursor;
         break;
     case 3:
-        fn_804ACAF8(lbl_8087F588);
-        fn_804ACDBC(lbl_8087F588);
+        lbl_8087F588->fn_804ACAF8();
+        lbl_8087F588->fn_804ACDBC();
         break;
     case 4:
         if (mState != 5) {
@@ -323,10 +315,10 @@ void D2AMpMenuSetMessage::LoopExecute() {
         break;
     case 3:
         if (lbl_8087F588->mUnk4C != 0) {
-            if (fn_804AC79C(lbl_8087F588)) {
+            if (lbl_8087F588->fn_804AC79C()) {
                 lbl_8087F628->GetUserData()->mSetting.ResetMessages();
                 fn_804C8D80(2);
-            } else if (fn_804AC7EC(lbl_8087F588)) {
+            } else if (lbl_8087F588->fn_804AC7EC()) {
                 fn_804C8D80(2);
             }
         }

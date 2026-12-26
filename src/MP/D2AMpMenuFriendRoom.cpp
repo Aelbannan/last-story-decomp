@@ -20,13 +20,6 @@
 #include "std/basic_string.h"
 
 // Functions that are not decompiled yet, called through their current symbols.
-extern "C" {
-// MP::D2ACommonDialog
-int fn_804AC734(MP::D2ACommonDialog* dialog);
-void fn_804ACAF8(MP::D2ACommonDialog* dialog);
-void fn_804ACDBC(MP::D2ACommonDialog* dialog);
-}
-
 namespace MP {
 
 D2AMpMenuFriendRoom* D2AMpMenuFriendRoom::fn_804B9D44(atn::Task* parent) {
@@ -216,9 +209,9 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
         mUpdateTime = 150;
     }
     if (!lbl_8087F588->IsClosed()) {
-        if (fn_804AC734(lbl_8087F588)) {
-            fn_804ACAF8(lbl_8087F588);
-            fn_804ACDBC(lbl_8087F588);
+        if (lbl_8087F588->fn_804AC734()) {
+            lbl_8087F588->fn_804ACAF8();
+            lbl_8087F588->fn_804ACDBC();
         }
         return;
     }

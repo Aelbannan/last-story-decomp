@@ -22,17 +22,6 @@ extern "C" {
 std::wstring fn_8050F474(u64 key);                             // friend key as text
 wchar_t* fn_8068B2A0(int value, wchar_t* text, int radix);
 
-// MP::D2ACommonDialog
-int fn_804AC734(MP::D2ACommonDialog* dialog);
-int fn_804AC79C(MP::D2ACommonDialog* dialog);
-int fn_804AC7EC(MP::D2ACommonDialog* dialog);
-void fn_804AC83C(MP::D2ACommonDialog* dialog, int loop, float step, int);
-void fn_804AC96C(MP::D2ACommonDialog* dialog, int loop, float step, int, int);
-void fn_804ACAF8(MP::D2ACommonDialog* dialog);
-void fn_804ACD10(MP::D2ACommonDialog* dialog);
-void fn_804ACDBC(MP::D2ACommonDialog* dialog);
-void fn_804AD000(MP::D2ACommonDialog* dialog, const wchar_t* text, int);
-void fn_804AD1EC(MP::D2ACommonDialog* dialog, const wchar_t* text);
 }
 
 namespace MP {
@@ -140,9 +129,9 @@ void D2AMpMenuFriend::fn_804B6F08(int state) {
             ReadFriends();
             fn_804B9014();
             if (lbl_8087F628->GetUserData()->mKey == 0 && mPrevState != STATE_INPUT) {
-                fn_804AC83C(lbl_8087F588, 0, 1.0f, 1);
-                fn_804ACD10(lbl_8087F588);
-                fn_804AD1EC(lbl_8087F588, lbl_8087F86C->GetText(247));
+                lbl_8087F588->fn_804AC83C(0, 1.0f, 1);
+                lbl_8087F588->fn_804ACD10();
+                lbl_8087F588->fn_804AD1EC(lbl_8087F86C->GetText(247));
             }
             if (lbl_8087F628->IsConnected()) {
                 mBase->GetVars().SetVariableColor("col0068", 153.0f, 1);
@@ -162,8 +151,8 @@ void D2AMpMenuFriend::fn_804B6F08(int state) {
             break;
         case STATE_DELETE: {
             mSaving = false;
-            fn_804AC96C(lbl_8087F588, 0, 1.0f, 1, 0);
-            fn_804ACD10(lbl_8087F588);
+            lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 0);
+            lbl_8087F588->fn_804ACD10();
             lbl_8087F588->FreezeTask();
             mCursor = cursor;
             mSelected = cursor;
@@ -172,7 +161,7 @@ void D2AMpMenuFriend::fn_804B6F08(int state) {
             int index = mSelected + mTop - 1;
             const wchar_t* name = GetFriendName(user, index);
             atn::swprintf(text, lbl_8087F86C->GetText(238), name);
-            fn_804AD000(lbl_8087F588, text, 0);
+            lbl_8087F588->fn_804AD000(text, 0);
             break;
         }
         case STATE_INPUT:
@@ -221,8 +210,8 @@ void D2AMpMenuFriend::fn_804B76F4() {
         }
         break;
     case STATE_DELETE:
-        fn_804ACAF8(lbl_8087F588);
-        fn_804ACDBC(lbl_8087F588);
+        lbl_8087F588->fn_804ACAF8();
+        lbl_8087F588->fn_804ACDBC();
         break;
     case STATE_INPUT:
         mDigit = 0;
@@ -290,9 +279,9 @@ void D2AMpMenuFriend::fn_804B79F4() {
         mUpdateTime = 150;
     }
     if (!lbl_8087F588->IsClosed()) {
-        if (fn_804AC734(lbl_8087F588)) {
-            fn_804ACAF8(lbl_8087F588);
-            fn_804ACDBC(lbl_8087F588);
+        if (lbl_8087F588->fn_804AC734()) {
+            lbl_8087F588->fn_804ACAF8();
+            lbl_8087F588->fn_804ACDBC();
         }
         return;
     }
@@ -360,13 +349,13 @@ void D2AMpMenuFriend::fn_804B79F4() {
     if (input == 1) {
         if (mCursor == 0) {
             if (lbl_8087F628->IsConnected()) {
-                fn_804AC83C(lbl_8087F588, 0, 1.0f, 1);
-                fn_804ACD10(lbl_8087F588);
-                fn_804AD1EC(lbl_8087F588, lbl_8087F86C->GetText(246));
+                lbl_8087F588->fn_804AC83C(0, 1.0f, 1);
+                lbl_8087F588->fn_804ACD10();
+                lbl_8087F588->fn_804AD1EC(lbl_8087F86C->GetText(246));
             } else if (lbl_8087F628->GetUserData()->IsFriendListFull()) {
-                fn_804AC83C(lbl_8087F588, 0, 1.0f, 1);
-                fn_804ACD10(lbl_8087F588);
-                fn_804AD1EC(lbl_8087F588, lbl_8087F86C->GetText(234));
+                lbl_8087F588->fn_804AC83C(0, 1.0f, 1);
+                lbl_8087F588->fn_804ACD10();
+                lbl_8087F588->fn_804AD1EC(lbl_8087F86C->GetText(234));
             } else {
                 fn_804B6F08(STATE_INPUT);
             }
@@ -388,7 +377,7 @@ void D2AMpMenuFriend::fn_804B79F4() {
 void D2AMpMenuFriend::fn_804B7F88() {
     if (!mSaving) {
         if (!lbl_8087F588->IsClosed()) {
-            if (fn_804AC79C(lbl_8087F588)) {
+            if (lbl_8087F588->fn_804AC79C()) {
                 if (fn_804B9B68(mMessage) == true) {
                     mSaving = true;
                 } else {
@@ -405,7 +394,7 @@ void D2AMpMenuFriend::fn_804B7F88() {
                 } else if (mCursor > mFriends.size()) {
                     mCursor = mFriends.size();
                 }
-            } else if (fn_804AC7EC(lbl_8087F588)) {
+            } else if (lbl_8087F588->fn_804AC7EC()) {
                 fn_804B6F08(STATE_LIST);
                 mCursor = mSelected;
                 mSelected = -1;
@@ -415,9 +404,9 @@ void D2AMpMenuFriend::fn_804B7F88() {
         fn_80117228(12);
         fn_804B6F08(STATE_LIST);
         if (mMessage[0] != 0) {
-            fn_804AC83C(lbl_8087F588, 0, 1.0f, 1);
-            fn_804ACD10(lbl_8087F588);
-            fn_804AD1EC(lbl_8087F588, mMessage);
+            lbl_8087F588->fn_804AC83C(0, 1.0f, 1);
+            lbl_8087F588->fn_804ACD10();
+            lbl_8087F588->fn_804AD1EC(mMessage);
         }
         mSaving = false;
     }
@@ -425,9 +414,9 @@ void D2AMpMenuFriend::fn_804B7F88() {
 
 void D2AMpMenuFriend::fn_804B83F4() {
     if (!lbl_8087F588->IsClosed()) {
-        if (fn_804AC734(lbl_8087F588)) {
-            fn_804ACAF8(lbl_8087F588);
-            fn_804ACDBC(lbl_8087F588);
+        if (lbl_8087F588->fn_804AC734()) {
+            lbl_8087F588->fn_804ACAF8();
+            lbl_8087F588->fn_804ACDBC();
             if (lbl_8087F628->GetUserData()->mUnkA04 == 0) {
                 fn_804B6F08(STATE_START);
             }
@@ -482,16 +471,16 @@ void D2AMpMenuFriend::fn_804B83F4() {
                 fn_804B9694();
                 fn_80117228(1);
             } else {
-                fn_804AC83C(lbl_8087F588, 0, 1.0f, 1);
-                fn_804ACD10(lbl_8087F588);
+                lbl_8087F588->fn_804AC83C(0, 1.0f, 1);
+                lbl_8087F588->fn_804ACD10();
                 if (result == 3) {
-                    fn_804AD1EC(lbl_8087F588, lbl_8087F86C->GetText(236));
+                    lbl_8087F588->fn_804AD1EC(lbl_8087F86C->GetText(236));
                     fn_80117228(11);
                 } else if (result == 1) {
-                    fn_804AD1EC(lbl_8087F588, lbl_8087F86C->GetText(237));
+                    lbl_8087F588->fn_804AD1EC(lbl_8087F86C->GetText(237));
                     fn_80117228(11);
                 } else if (result == 2) {
-                    fn_804AD1EC(lbl_8087F588, lbl_8087F86C->GetText(245));
+                    lbl_8087F588->fn_804AD1EC(lbl_8087F86C->GetText(245));
                     fn_80117228(11);
                 }
             }
@@ -504,9 +493,9 @@ void D2AMpMenuFriend::fn_804B83F4() {
         }
         fn_804B9960();
     } else if (lbl_8087F610->mSaveLoad == 0 || !lbl_8087F610->mSaveLoad->fn_8050284C()) {
-        fn_804AC83C(lbl_8087F588, 0, 1.0f, 1);
-        fn_804ACD10(lbl_8087F588);
-        fn_804AD1EC(lbl_8087F588, lbl_8087F86C->GetText(235));
+        lbl_8087F588->fn_804AC83C(0, 1.0f, 1);
+        lbl_8087F588->fn_804ACD10();
+        lbl_8087F588->fn_804AD1EC(lbl_8087F86C->GetText(235));
         fn_80117228(12);
         mSaving = false;
     }

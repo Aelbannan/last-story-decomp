@@ -20,12 +20,6 @@
 #include "atn/SE.h"
 #include "atn/ptr_string.h"
 
-extern "C" {
-int fn_804AC734(MP::D2ACommonDialog* dialog);                          // was the dialog answered
-void fn_804AC83C(MP::D2ACommonDialog* dialog, int layout, float step, int);  // opens it
-void fn_804ACD10(MP::D2ACommonDialog* dialog);
-void fn_804AD000(MP::D2ACommonDialog* dialog, const wchar_t* text, int);  // sets its text
-}
 int fn_804F7F1C();  // is something being loaded or saved
 
 MP::SoftKeyboard* lbl_8087F860;
@@ -218,7 +212,7 @@ void SoftKeyboard::LoopExecute() {
         }
         break;
     case STATE_DIALOG:
-        if (!lbl_8087F588->IsClosed() && fn_804AC734(lbl_8087F588)) {
+        if (!lbl_8087F588->IsClosed() && lbl_8087F588->fn_804AC734()) {
             mState = STATE_INPUT;
         }
         break;
@@ -370,9 +364,9 @@ void SoftKeyboard::fn_80505974() {
         fn_80117228(1);
         fn_8050541C();
     } else {
-        fn_804AC83C(lbl_8087F588, 0, 1.0f, 0);
-        fn_804AD000(lbl_8087F588, lbl_8087F1E4->GetText(460), 0);
-        fn_804ACD10(lbl_8087F588);
+        lbl_8087F588->fn_804AC83C(0, 1.0f, 0);
+        lbl_8087F588->fn_804AD000(lbl_8087F1E4->GetText(460), 0);
+        lbl_8087F588->fn_804ACD10();
         mState = STATE_DIALOG;
     }
 }

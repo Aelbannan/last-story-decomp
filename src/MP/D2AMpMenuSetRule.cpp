@@ -38,14 +38,6 @@ extern "C" {
 
 // MenuCommonTask
 
-// MP::D2ACommonDialog
-int fn_804AC79C(MP::D2ACommonDialog* dialog);
-int fn_804AC7EC(MP::D2ACommonDialog* dialog);
-void fn_804AC96C(MP::D2ACommonDialog* dialog, int loop, float step, int, int);
-void fn_804ACAF8(MP::D2ACommonDialog* dialog);
-void fn_804ACD10(MP::D2ACommonDialog* dialog);
-void fn_804ACDBC(MP::D2ACommonDialog* dialog);
-void fn_804AD000(MP::D2ACommonDialog* dialog, const wchar_t* text, int);
 }
 
 namespace MP {
@@ -117,8 +109,8 @@ void D2AMpMenuSetRule::fn_804CDE1C(int state) {
         mCursor = 0;
         mState = state;
         if (mPrevState == 3) {
-            fn_804ACAF8(lbl_8087F588);
-            fn_804ACDBC(lbl_8087F588);
+            lbl_8087F588->fn_804ACAF8();
+            lbl_8087F588->fn_804ACDBC();
         }
         switch (mState) {
         case 1:
@@ -136,9 +128,9 @@ void D2AMpMenuSetRule::fn_804CDE1C(int state) {
             mCursor = cursor;
             break;
         case 3:
-            fn_804AC96C(lbl_8087F588, 0, 1.0f, 1, 0);
-            fn_804ACD10(lbl_8087F588);
-            fn_804AD000(lbl_8087F588, lbl_8087F1E4->GetText(446), 0);
+            lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 0);
+            lbl_8087F588->fn_804ACD10();
+            lbl_8087F588->fn_804AD000(lbl_8087F1E4->GetText(446), 0);
             mCursor = cursor;
             break;
         case 4:
@@ -184,10 +176,10 @@ void D2AMpMenuSetRule::LoopExecute() {
         break;
     case 3:
         if (lbl_8087F588->mUnk4C != 0) {
-            if (fn_804AC79C(lbl_8087F588)) {
+            if (lbl_8087F588->fn_804AC79C()) {
                 fn_804CEF84();
                 fn_804CDE1C(2);
-            } else if (fn_804AC7EC(lbl_8087F588)) {
+            } else if (lbl_8087F588->fn_804AC7EC()) {
                 fn_804CDE1C(2);
             }
         }

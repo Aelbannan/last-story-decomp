@@ -6,13 +6,30 @@
 
 namespace MP {
 
-// Partial layout, from 0x804AC79C, 0x804ACAF8 and 0x804ACDBC.
+// Common notice and yes/no dialog for multiplayer menus. sizeof 0x78 (0x804AC430),
+// constructor 0x804AC488, vtable 0x80790888.
 class D2ACommonDialog : public atn::Task {
 public:
-    virtual ~D2ACommonDialog();
-    virtual bool Query();
-    virtual void LoopExecute();
-    virtual void Draw();
+    static D2ACommonDialog* fn_804AC430(atn::Task* parent);  // 0x804AC430, creates lbl_8087F588
+
+    explicit D2ACommonDialog(atn::Task* parent);  // 0x804AC488
+    virtual ~D2ACommonDialog();                   // 0x804AC588
+    virtual bool Query();                         // 0x804AC5E0
+    virtual void LoopExecute();                   // 0x804AD8CC
+    virtual void Draw();                          // 0x804ADB60
+
+    bool fn_804AC734() const;                                     // 0x804AC734, was the dialog answered
+    bool fn_804AC79C() const;                                     // 0x804AC79C
+    bool fn_804AC7EC() const;                                     // 0x804AC7EC
+    void fn_804AC83C(int loop, float step, int type);             // 0x804AC83C, opens the notice
+    void fn_804AC96C(int loop, float step, int cursor, int type);  // 0x804AC96C, opens the yes/no dialog
+    void fn_804ACAF8();                                           // 0x804ACAF8
+    void fn_804ACD10();                                           // 0x804ACD10
+    void fn_804ACDBC();                                           // 0x804ACDBC
+    void fn_804ACE68();                                           // 0x804ACE68, clears the texts
+    void fn_804AD000(const wchar_t* text, int line);              // 0x804AD000, sets one line of its text
+    void fn_804AD1EC(const wchar_t* text);                        // 0x804AD1EC
+    void fn_804AD738();                                           // 0x804AD738
 
     bool IsClosed() const { return mUnk4C == 0; }  // 0x804D6000
 
@@ -20,6 +37,9 @@ public:
     int mUnk4C;                // +0x4C, 0 while closed, 4 or 5 once answered
     int mUnk50;                // +0x50, layout in use
     atn::D2A_Task* mUnk54[6];  // +0x54
+    int mUnk6C;                // +0x6C
+    int mUnk70;                // +0x70
+    int mUnk74;                // +0x74
 };
 
 }  // namespace MP

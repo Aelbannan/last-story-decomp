@@ -136,19 +136,13 @@ void fn_800C3094(const char* name);  // loads the files of a group
 void fn_800C3124(const char* name);  // and releases them
 
 void fn_804B4C50(atn::Task* parent);  // creates lbl_8087F5A8
-void fn_804AC430(atn::Task* parent);  // creates lbl_8087F588
 int fn_800C310C(const char* name);  // is it loading
 
 int fn_80624D40();                                         // is the parental control on
 int fn_80698828(int type);
-void fn_804AC83C(MP::D2ACommonDialog* dialog, int, int layout, float);
-void fn_804ACE68(MP::D2ACommonDialog* dialog);
-void fn_804ACD10(MP::D2ACommonDialog* dialog);
-void fn_804AD1EC(MP::D2ACommonDialog* dialog, const wchar_t* text);
 void fn_8050DE60(MP::PacketPackMP* pack);
 void fn_804B9D40(atn::Task* menu);
 void fn_804C8740(MP::D2AMpMenuResult* menu);
-int fn_804AC734(const MP::D2ACommonDialog* dialog);
 void fn_80364E7C(ChannelMenu* menu, int);
 void fn_8036503C(ChannelMenu* menu);
 void fn_80365320(ChannelMenu* menu);
@@ -801,7 +795,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     lbl_8087F59C->SetTaskPause(1);
     fn_804B4C50(this);
     lbl_8087F5A8->SetTaskPause(1);
-    fn_804AC430(this);
+    D2ACommonDialog::fn_804AC430(this);
     lbl_8087F588->SetTaskPause(1);
     MapManager::SetTask(this);
     mUnk9770 = 0;
@@ -1169,7 +1163,7 @@ void Manager2::LoopExecute() {
     case -1: {
         bool closed = false;
         if (!fn_804D16E0()->IsClosed()) {
-            if (fn_804AC734(fn_804D16E0())) {
+            if (fn_804D16E0()->fn_804AC734()) {
                 closed = true;
             }
         } else {
@@ -7975,10 +7969,10 @@ void Manager2::fn_804FAD4C(int message) {
             text = lbl_8087F86C->GetText(154);
         }
         if (text != 0) {
-            fn_804AC83C(lbl_8087F588, 0, 2, 1.0f);
-            fn_804ACE68(lbl_8087F588);
-            fn_804ACD10(lbl_8087F588);
-            fn_804AD1EC(lbl_8087F588, text);
+            lbl_8087F588->fn_804AC83C(0, 1.0f, 2);
+            lbl_8087F588->fn_804ACE68();
+            lbl_8087F588->fn_804ACD10();
+            lbl_8087F588->fn_804AD1EC(text);
         }
         if (lbl_8087F5A4->mState == 2) {
             lbl_8087F5A4->fn_8050C7F4();
