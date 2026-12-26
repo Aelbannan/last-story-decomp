@@ -1889,7 +1889,7 @@ GameLoadBackground.cpp:
 	.data       start:0x8078B400 end:0x8078B460
 
 atn/GameMessageWindow.cpp:
-	.text       start:0x803B434C end:0x803B5974
+	.text       start:0x803B434C end:0x803B7944
 
 GameSaveTask.cpp:
 	.text       start:0x803B7944 end:0x803B80F4
@@ -1897,8 +1897,13 @@ GameSaveTask.cpp:
 	.data       start:0x8078B508 end:0x8078B548
 	.sdata2     start:0x80885C58 end:0x80885C78
 
+GameSaveLoadBackgroundCommon.cpp:
+	.text       start:0x803B80F4 end:0x803B82C0
+	.rodata     start:0x8074FF88 end:0x8074FF90
+	.data       start:0x8078B548 end:0x8078B568
+
 GameSaveLoadCommon.cpp:
-	.text       start:0x803B80F4 end:0x803B83A4
+	.text       start:0x803B82C0 end:0x803B8C6C
 
 GameSaveBackground.cpp:
 	.text       start:0x803B8C6C end:0x803B9044

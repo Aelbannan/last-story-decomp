@@ -52,12 +52,7 @@
 #include "gs/ScenePoint.h"
 #include "std/pair.h"
 
-// Creates the window for the texts. The name is unknown.
 extern "C" {
-GameTextMessageWindow* fn_803B612C(atn::Task* parent);
-void fn_803B6970(GameTextMessageWindow* window, GameMessage* message, int a, float b);
-void fn_803B6C88(GameTextMessageWindow* window, int a);
-void fn_803B78E8(GameTextMessageWindow* window);
 const wchar_t* fn_802168BC(int place);  // its name
 int fn_80216908(int place);             // its type
 // Splits a text into lines.
@@ -566,7 +561,7 @@ void GameUI::fn_803D022C() {
     mSeekShine = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_action_seek_shine.d2a", 0);
     mSeekShine->SetTaskPause(1);
     mUnk263C = GameMessageWindow::SetTask(this);
-    mUnk2640 = fn_803B612C(this);
+    mUnk2640 = GameTextMessageWindow::SetTask(this);
     for (int i = 0; i < 8; i++) {
         mAccessPointAnimes[i].mOpen = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/ui_access_point_op.d2a", 1);
         mAccessPointAnimes[i].mOpen->SetTaskPause(1);
@@ -4975,9 +4970,9 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, const Unk764
 
 void GameUI::fn_803E3BE8(GameMessage* message, int a, float time) {
     if (message != 0 && mUnk2640 != 0) {
-        mUnk2640->mUnkB4 = 0;
-        fn_803B78E8(mUnk2640);
-        fn_803B6970(mUnk2640, message, a, time);
+        mUnk2640->mUnkB4.clear();
+        mUnk2640->fn_803B78E8();
+        mUnk2640->Open(*message, a, time);
         mUnk2658 = 0;
     }
 }
@@ -5151,7 +5146,7 @@ void GameUI::fn_803E4510() {
 void GameUI::fn_803E454C() {
     fn_803E41AC(0);
     mUnk263C->Close(1);
-    fn_803B6C88(mUnk2640, 1);
+    mUnk2640->Close(1);
     mUnk114C = 0;
     mUnk110C = 0;
     mUnk1170 = 0;

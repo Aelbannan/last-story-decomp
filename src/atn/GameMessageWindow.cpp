@@ -1,11 +1,27 @@
 #include "GameMessageWindow.h"
 
 #include "Config.h"
+#include "GameEventScript.h"
 #include "GameScene.h"
 #include "GameTask.h"
+#include "GameTextMessageWindow.h"
+#include "GameUI.h"
+#include "GameVoice.h"
 #include "MemoryTag.h"
 #include "atn/Pad.h"
 #include "atn/Vector4.h"
+#include "atn/WordWrap.h"
+#include "db/CharaParam.h"
+#include "db/VoiceLength.h"
+#include "std/basic_string.h"
+#include "std/vector.h"
+
+#include <string.h>
+
+extern "C" {
+void fn_803B3D2C(std::wstring& text);  // changes a text before it is shown
+atn::SoundHandle fn_803B4338(int no, float volume);  // plays a sound of the menus
+}
 
 // The ROM has no copy of this function: its only call is inlined, and the linker removes what is not used.
 GameChoiceWindow* GameChoiceWindow::SetTask(atn::Task* parent) {
@@ -144,7 +160,45 @@ bool GameChoiceWindow::IsAnswered() const {
     return mState == STATE_ANSWERED;
 }
 
-// Not written: 0x803B4C38, which divides the text into the four choices.
+// Divides the text into the four choices. A choice without a text is left out; the first one stays if all are empty.
+void GameChoiceWindow::fn_803B4C38() {
+    mAnswer = -1;
+    mUnk80 = 1;
+
+    std::wstring text(mMessage->mText);
+    fn_803B3D2C(text);
+    std::vector<std::wstring> lines;
+    fn_800E0000(lines, text.c_str(), 100000.0f, 13.0f, true, 1, 0.0f, 0);
+    mUnk80 = lines.size();
+    while (lines.size() < CHOICE_MAX) {
+        lines.push_back(L"\0");
+    }
+
+    bool isEmpty = true;
+    for (int i = 0; i < CHOICE_MAX; i++) {
+        mEnabled[i] = lines[i].c_str()[0] != 0;
+        if (mEnabled[i]) {
+            isEmpty = false;
+        }
+    }
+    if (isEmpty) {
+        mEnabled[0] = 1;
+    }
+
+    mChoices[0]->SetVariableString("text", lines[0].c_str());
+    mChoices[1]->SetVariableString("text", lines[1].c_str());
+    mChoices[2]->SetVariableString("text", lines[2].c_str());
+    mChoices[3]->SetVariableString("text", lines[3].c_str());
+    mChoices[0]->SetVariableString("textSub", lines[0].c_str());
+    mChoices[1]->SetVariableString("textSub", lines[1].c_str());
+    mChoices[2]->SetVariableString("textSub", lines[2].c_str());
+    mChoices[3]->SetVariableString("textSub", lines[3].c_str());
+    mChoices[0]->SetVariableFloat("iconOn", 0.0f);
+    mChoices[1]->SetVariableFloat("iconOn", 0.0f);
+    mChoices[2]->SetVariableFloat("iconOn", 0.0f);
+    mChoices[3]->SetVariableFloat("iconOn", 0.0f);
+    mChoices[2]->SetVariableFloat("tensionOn", 0.0f);
+}
 
 static const char* const sLayout = "/data/d2anime/ui_talk.d2a";
 
@@ -256,4 +310,374 @@ int GameMessageWindow::IsDecided() const {
         return atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4);
     }
     return 0;
+}
+
+void GameMessageWindow::SetMessage() {
+    float width = 640.0f;
+    float size = 20.0f;
+    atn::d2a::VarFloat* var = mWindow->GetVariableFloat("textWidth");
+    if (var != 0) {
+        width = var->GetValue(0, 0);
+    }
+    var = mWindow->GetVariableFloat("fontSize_text");
+    if (var != 0) {
+        size = var->GetValue(0, 0);
+    }
+
+    std::wstring text(mMessage->mText);
+    fn_803B3D2C(text);
+    text = fn_800DFB40(text.c_str(), width, size, true, 1, 0.0f, 0, false);
+
+    std::wstring line1;
+    std::wstring line2;
+    std::wstring line3;
+    int end1 = text.find(L'\n');
+    line1 = text.substr(0, end1);
+    if (end1 != std::wstring::npos) {
+        int end2 = text.find(L'\n', end1 + 1);
+        line2 = text.substr(end1 + 1, end2 - (end1 + 1));
+        if (end2 != std::wstring::npos) {
+            int end3 = text.find(L'\n', end2 + 1);
+            line3 = text.substr(end2 + 1, end3 - (end2 + 1));
+        }
+    }
+
+    const CharaIdTable* table = db::GetCharaIdTableFromCharaId(mMessage->mUnk0C);
+    mWindow->SetVariableFloat("showMsg", 1.0f);
+    if (table != 0 && mMessage->mUnk0C != 0) {
+        mWindow->SetVariableFloat("talkerOn", 1.0f);
+        mWindow->SetVariableString("nameText", table->mName);
+        mWindow->SetVariableString("messageText1", line1.c_str());
+        mWindow->SetVariableString("messageText2", line2.c_str());
+        mWindow->SetVariableString("messageText3", line3.c_str());
+    } else {
+        mWindow->SetVariableFloat("talkerOn", 0.0f);
+        mWindow->SetVariableString("nameText", L"\xFF1F\xFF1F\xFF1F");
+        mWindow->SetVariableString("messageText11", line1.c_str());
+        mWindow->SetVariableString("messageText12", line2.c_str());
+        mWindow->SetVariableString("messageText13", line3.c_str());
+    }
+}
+
+static const char* const sFriendLayout = "/data/d2anime/ui_friend_mes.d2a";
+static wchar_t sUnk8087F468[] = L"";
+
+// Is there a voice for the message.
+inline bool GameTextMessageWindow::HasVoice() const {
+    return mMessage != 0 && mMessage->mUnk10.size() != 0 && GameVoice::instance_ != 0 &&
+           GameVoice::instance_->fn_803EBC04(mMessage->mUnk10.c_str());
+}
+
+// Can the player close the window with a key. The commands 0x5C and 0x61 of an event script prevent it.
+inline bool GameTextMessageWindow::IsKeyActive() {
+    bool active = false;
+    if (Config::instance_->mUnk48C.fn_80124B60()) {
+        active = true;
+        if (GameTask::instance_ != 0 && GameTask::instance_->GetScene() != 0 &&
+            GameTask::instance_->GetScene()->mEventScript != 0) {
+            const gs::ScriptCommand* command = GameTask::instance_->GetScene()->mEventScript->GetCurrentCommand();
+            if (command != 0 && (command->mId == 0x5C || command->mId == 0x61)) {
+                active = false;
+            }
+        }
+    }
+    return active;
+}
+
+// The order of the two sounds on the stack of LoopExecute shows that this is a function.
+inline void GameTextMessageWindow::PlayVoice() {
+    mVoice.Stop(0, 0);
+    float volume = 1.0f;
+    if (Config::instance_->mUnk174 >= 2) {
+        volume = 0.0f;
+    }
+    mVoice = GameVoice::instance_->fn_803E9608(mMessage->mUnk10.c_str(), 0, 1, volume);
+}
+
+inline void GameTextMessageWindow::Start() {
+    mWindow->SetTimer(0.0f);
+    mWindow->SetStep(1.0f);
+    mWindow->MeltTask();
+    mUnk70 = false;
+    if (GameUI::instance_ != 0 && IsKeyActive()) {
+        GameMessageWindow* window = GameUI::instance_->fn_8036E428();
+        if (window != 0 && !window->IsOpen()) {
+            mUnk70 = true;
+            mUnk7C.mText = sUnk8087F468;
+            window->Open(&mUnk7C, mUnk58);
+        }
+    }
+}
+
+GameTextMessageWindow* GameTextMessageWindow::SetTask(atn::Task* parent) {
+    if (parent != 0) {
+        return new (MEMORY_TAG_1, "", "", 0) GameTextMessageWindow(parent);
+    }
+    return 0;
+}
+
+GameTextMessageWindow::GameTextMessageWindow(atn::Task* parent)
+    : atn::Task(parent),
+      mWindow(0),
+      mMessage(0),
+      mUnk50(STATE_CLOSED),
+      mUnk54(0),
+      mUnk58(0),
+      mUnk5C(0),
+      mUnk60(0.0f),
+      mUnk64(15),
+      mUnk68(0.0f),
+      mUnk70(false),
+      mUnk71(false),
+      mUnk74(0),
+      mUnk78(0) {
+    mWindow = atn::D2A_TaskInstanceBase<32, 8>::SetTask(this, sFriendLayout);
+    mWindow->SetLoop(false);
+    mWindow->SetTaskPause(1);
+}
+
+GameTextMessageWindow::~GameTextMessageWindow() {}
+
+bool GameTextMessageWindow::Query() {
+    if (IsChildTaskAllQueried()) {
+        mWindow->SetTaskPause(0);
+        mWindow->FreezeTask();
+        return true;
+    }
+    return false;
+}
+
+void GameTextMessageWindow::LoopExecute() {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 8) {
+        mWindow->FreezeTask();
+        return;
+    }
+
+    if (mUnk70 && (mUnk50 == STATE_OPENING || mUnk50 == STATE_OPEN) && !IsKeyActive()) {
+        GameMessageWindow* window = GameUI::instance_ != 0 ? GameUI::instance_->fn_8036E428() : 0;
+        if (window != 0 && window->IsOpen()) {
+            window->Close(0);
+        }
+    }
+
+    switch (mUnk50) {
+    case STATE_OPENING:
+        if (mUnk54 > 0 && --mUnk54 <= 0) {
+            if (HasVoice() && GameVoice::instance_->fn_803EB234() && mUnk5C < VOICE_WAIT_MAX) {
+                mUnk54 = 1;
+                mUnk5C++;
+            } else {
+                if (mUnk5C >= VOICE_WAIT_MAX && GameVoice::instance_ != 0) {
+                    GameVoice::instance_->fn_803EB394(mMessage->mUnk10.c_str());
+                }
+                Start();
+            }
+        }
+        if (mWindow->GetTimer() >= mWindow->GetLastFrame()) {
+            mUnk50 = STATE_OPEN;
+            if (mUnk5C < VOICE_WAIT_MAX && HasVoice()) {
+                PlayVoice();
+            }
+        }
+        break;
+    case STATE_CLOSING:
+        if (mWindow->GetTimer() <= 1.0f) {
+            if (mUnkB4.empty()) {
+                mUnk50 = STATE_CLOSED;
+                mWindow->FreezeTask();
+                mVoice.Stop(15, 0);
+                fn_803B78E8();
+            } else {
+                const GameMessage* next = mUnkB4.front();
+                mUnkB4.pop_front();
+                Open(*next, 0, mUnk60);
+            }
+        }
+        break;
+    case STATE_OPEN:
+        if (mUnk58 > 0 && --mUnk58 == 0) {
+            Close(0);
+        }
+        if (IsKeyActive() && atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            fn_803B4338(1, 0.8f);
+            Close(0);
+        }
+        break;
+    }
+}
+
+void GameTextMessageWindow::Open(const GameMessage& message, int time, float priority) {
+    if (IsReady(priority)) {
+        mUnk50 = STATE_OPENING;
+        mMessage = &message;
+        mUnk54 = message.mUnk30;
+        mUnk58 = time;
+        mUnk60 = priority;
+        if (message.mUnk34 > 0) {
+            mUnk58 = message.mUnk34;
+        }
+        if (mUnk58 <= 0) {
+            if (mMessage->mUnk10.size() != 0) {
+                int length = fn_8021F3E8(mMessage->mUnk10.c_str());
+                if (length > 0) {
+                    mUnk58 = length;
+                } else {
+                    mUnk58 = 150;
+                }
+            }
+        }
+        if (HasVoice()) {
+            if (mVoice.GetCore() != 0) {
+                mVoice.Stop(10, 0);
+                mUnk54 += 10;
+            }
+            if (mUnk54 <= 0) {
+                mUnk54 = 1;
+            }
+            if (GameVoice::instance_ != 0) {
+                GameVoice::instance_->fn_803EB4A8(0, 1);
+                GameVoice::instance_->fn_803EB038(mMessage->mUnk10.c_str(), 0);
+            }
+        }
+        mUnk5C = 0;
+        fn_803B710C();
+        mWindow->SetTimer(0.0f);
+        mWindow->SetStep(0.0f);
+        mWindow->MeltTask();
+        if (mUnk54 <= 0) {
+            Start();
+        }
+    }
+}
+
+void GameTextMessageWindow::Close(int now) {
+    if (now == 0) {
+        mUnk50 = STATE_CLOSING;
+        mWindow->SetStep(-1.0f);
+    } else {
+        mUnk50 = STATE_CLOSED;
+        mWindow->SetTimer(0.0f);
+        mWindow->SetStep(0.0f);
+        mWindow->MeltTask();
+        mUnkB4.clear();
+        mWindow->FreezeTask();
+        mVoice.Stop(15, 0);
+        fn_803B78E8();
+    }
+    if (mUnk70 && GameUI::instance_ != 0) {
+        GameMessageWindow* window = GameUI::instance_->fn_8036E428();
+        if (window != 0 && window->IsOpen()) {
+            window->Close(now);
+        }
+    }
+}
+
+void GameTextMessageWindow::fn_803B6E04(const GameMessage& message, int time, float priority) {
+    if (mUnk50 != STATE_CLOSED && mUnk60 < priority) {
+        return;
+    }
+    mMessage = &message;
+    mUnk58 = time;
+    mUnk54 = message.mUnk30;
+    mUnk60 = priority;
+    if (message.mUnk34 > 0) {
+        mUnk58 = message.mUnk34;
+    }
+    if (mUnk58 <= 0) {
+        if (mMessage->mUnk10.size() != 0) {
+            int length = fn_8021F3E8(mMessage->mUnk10.c_str());
+            if (length > 0) {
+                mUnk58 = length;
+            } else {
+                mUnk58 = 150;
+            }
+        }
+    }
+    if (HasVoice()) {
+        if (mVoice.GetCore() != 0) {
+            mVoice.Stop(10, 0);
+            mUnk54 += 10;
+        }
+        if (mUnk54 <= 0) {
+            mUnk54 = 1;
+        }
+        if (GameVoice::instance_ != 0) {
+            GameVoice::instance_->fn_803EB4A8(0, 0);
+            GameVoice::instance_->fn_803EB038(mMessage->mUnk10.c_str(), 0);
+        }
+    }
+    mUnk5C = 0;
+    mWindow->SetTimer(0.0f);
+    mWindow->SetStep(0.0f);
+    mWindow->MeltTask();
+    mUnk50 = STATE_OPENING;
+    fn_803B710C();
+    if (mUnk54 <= 0) {
+        Start();
+    }
+}
+
+void GameTextMessageWindow::fn_803B710C() {
+    float width = 640.0f;
+    float size = 20.0f;
+    atn::d2a::VarFloat* var = mWindow->GetVariableFloat("textWidth");
+    if (var != 0) {
+        width = var->GetValue(0, 0);
+    }
+    var = mWindow->GetVariableFloat("fontSize_text");
+    if (var != 0) {
+        size = var->GetValue(0, 0);
+    }
+
+    std::wstring text(mMessage->mText);
+    fn_803B3D2C(text);
+    text = fn_800DFB40(text.c_str(), width, size, true, 1, 0.0f, 0, false);
+
+    std::wstring line1;
+    std::wstring line2;
+    std::wstring line3;
+    int end1 = text.find(L'\n');
+    line1 = text.substr(0, end1);
+    if (end1 != std::wstring::npos) {
+        int end2 = text.find(L'\n', end1 + 1);
+        line2 = text.substr(end1 + 1, end2 - (end1 + 1));
+        if (end2 != std::wstring::npos) {
+            int end3 = text.find(L'\n', end2 + 1);
+            line3 = text.substr(end2 + 1, end3 - (end2 + 1));
+        }
+    }
+
+    const CharaIdTable* table = db::GetCharaIdTableFromCharaId(mMessage->mUnk0C);
+    if (table != 0 && mMessage->mUnk0C != 0) {
+        mWindow->SetVariableFloat("talkerOn", 1.0f);
+        mWindow->SetVariableString("nameText", table->mName);
+        mWindow->SetVariableString("messageText1", line1.c_str());
+        mWindow->SetVariableString("messageText2", line2.c_str());
+        mWindow->SetVariableString("messageText3", line3.c_str());
+    } else {
+        mWindow->SetVariableFloat("talkerOn", 0.0f);
+        mWindow->SetVariableString("nameText", L"\xFF1F\xFF1F\xFF1F");
+        mWindow->SetVariableString("messageText11", line1.c_str());
+        mWindow->SetVariableString("messageText12", line2.c_str());
+        mWindow->SetVariableString("messageText13", line3.c_str());
+    }
+}
+
+void GameTextMessageWindow::PushNext(const GameMessage& message) {
+    if (!mUnkB4.full()) {
+        mUnkB4.push_back(&message);
+    }
+}
+
+void GameTextMessageWindow::fn_803B78E8() {
+    if (mUnk71) {
+        mUnk71 = false;
+        if (GameTask::instance_ != 0) {
+            if (mUnk74 == 0) {
+                GameTask::instance_->SetLocalFlag(mUnk78, 1);
+            } else if (mUnk74 == 1) {
+                GameTask::instance_->SetGlobalFlag(mUnk78, 1, 0);
+            }
+        }
+    }
 }

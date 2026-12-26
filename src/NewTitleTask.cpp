@@ -80,9 +80,6 @@ void fn_800CF45C(atn::SoundManager* manager, int frame, int a);
 void fn_80364E7C(Unk8087F420* message, int no);
 void fn_8036503C(Unk8087F420* message);
 void fn_80365320(Unk8087F420* message);
-void fn_803B84DC(char* name);             // path of the banner
-void fn_803B854C(char* name, int* size);  // path and size of the save file
-int fn_803B8AC4(const char* name);        // does the file exist
 void fn_8047043C(atn::MotionSetRefHolder* holder, const char* name, int a, int b);
 void fn_805715C8(HomeButtonMenuHandle* menu, int a);
 }
@@ -170,7 +167,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
     char name[0x100];
     int offset;
     GameSaveLoadCommon::GetSaveFilename(name, offset, -1);
-    if (fn_803B8AC4(name)) {
+    if (GameSaveLoadCommon::fn_803B8AC4(name)) {
         mUnk6E0->Start(name, mUnk6C0, sizeof(mUnk6C0), offset);
     }
 
@@ -702,7 +699,7 @@ void NewTitleTask::LoopExecute() {
                 } else {
                     char name[0x100];
                     int size;
-                    fn_803B854C(name, &size);
+                    GameSaveLoadCommon::GetWholeSaveFilename(name, size);
                     int error;
                     atn::NandManager::instance_->fn_800A4BE4(name, error);
                     if (error != 0) {
@@ -738,7 +735,7 @@ void NewTitleTask::LoopExecute() {
                         atn::NandManager::instance_->fn_800A4E08(error);
                         char name[0x100];
                         int size;
-                        fn_803B854C(name, &size);
+                        GameSaveLoadCommon::GetWholeSaveFilename(name, size);
                         if (length != size) {
                             fn_80533BE0(STATE_FILE_ERROR);
                             if (lbl_8087F420 != 0) {
@@ -772,7 +769,7 @@ void NewTitleTask::LoopExecute() {
                 if (lbl_8087F420->mUnk40 == 0) {
                     char name[0x100];
                     int size;
-                    fn_803B854C(name, &size);
+                    GameSaveLoadCommon::GetWholeSaveFilename(name, size);
                     int error;
                     atn::NandManager::instance_->DeleteRequest(name, error);
                     fn_80533BE0(STATE_DELETE_FILE);
@@ -797,7 +794,7 @@ void NewTitleTask::LoopExecute() {
             if (!atn::NandManager::instance_->IsProcessing(error)) {
                 if (error == 0) {
                     char name[0x100];
-                    fn_803B84DC(name);
+                    GameSaveLoadCommon::GetSaveBannerFilename(name);
                     atn::NandManager::instance_->DeleteRequest(name, error);
                     fn_80533BE0(STATE_DELETE_BANNER);
                 } else {
@@ -927,7 +924,7 @@ void NewTitleTask::LoopExecute() {
                     case 0: {
                         char name[0x100];
                         int size;
-                        fn_803B854C(name, &size);
+                        GameSaveLoadCommon::GetWholeSaveFilename(name, size);
                         int isFile = 1;
                         if (atn::NandManager::instance_ != 0) {
                             int error;
@@ -991,7 +988,7 @@ void NewTitleTask::LoopExecute() {
             if (IsChildTaskAllQueried()) {
                 char name[0x100];
                 int size;
-                fn_803B854C(name, &size);
+                GameSaveLoadCommon::GetWholeSaveFilename(name, size);
                 size += lbl_8087F470->GetSize();
                 if (atn::NandManager::instance_ != 0) {
                     atn::NandManager::instance_->mLastError = 0;
@@ -1027,7 +1024,7 @@ void NewTitleTask::LoopExecute() {
                 if (error == 0) {
                     char name[0x100];
                     int size;
-                    fn_803B854C(name, &size);
+                    GameSaveLoadCommon::GetWholeSaveFilename(name, size);
                     if (!atn::NandManager::instance_->ExistFileOrDirectory(name, error, 1, 0)) {
                         atn::NandManager::instance_->CreateFileRequest(name, size, error);
                     }

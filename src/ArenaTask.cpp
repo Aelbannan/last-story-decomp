@@ -15,11 +15,6 @@
 #include "atn/Font.h"
 #include "atn/SE.h"
 
-extern "C" {
-void fn_803B6970(GameTextMessageWindow* window, GameMessage* message, int a, float b);
-void fn_803B78B4(GameTextMessageWindow* window, GameMessage* message);
-}
-
 static const char* const sLayoutNames[4] = {
     "/data/d2anime/arena_ready_go_xx.d2a",
     "/data/d2anime/arena_draw_xx.d2a",
@@ -265,14 +260,14 @@ void ArenaTask::fn_80043D58(int index) {
     const MessageRange* range = &list[rand() % list.size()];
     GameMessage* message = scene->fn_803CC6B4(range->mFirst);
     if (message != 0) {
-        fn_803B6970(window, message, 0, 6.0f);
+        window->Open(*message, 0, 6.0f);
     }
-    window->mUnkB4 = 0;
+    window->mUnkB4.clear();
     if (range->mLast > 0) {
         for (int id = range->mFirst + 1; id <= range->mLast; id++) {
             GameMessage* next = scene->fn_803CC6B4(id);
             if (next != 0) {
-                fn_803B78B4(window, next);
+                window->PushNext(*next);
             }
         }
     }

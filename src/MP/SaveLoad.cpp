@@ -16,7 +16,6 @@ extern GameSaveDataHeader lbl_807C8508;  // header of the save data that was loa
 
 extern "C" {
 OSCalendarTime fn_8004B20C();                     // the current time
-void fn_803B8454(char* name, int* offset);        // path of the system file and the offset of the data in it
 }
 
 namespace MP {
@@ -48,14 +47,14 @@ void SaveLoad::LoopExecute() {
             if (request.mType == REQUEST_LOAD) {
                 char name[0x100];
                 int offset;
-                fn_803B8454(name, &offset);
+                GameSaveLoadCommon::fn_803B8454(name, offset);
                 mTransferBuffer.reset(new (MEMORY_TAG_1, "", "", 0) signed char[(request.mSize + 31) & ~31]);
                 mLoad->Start(name, mTransferBuffer.get(), (request.mSize + 31) & ~31, offset);
                 mState = STATE_LOAD;
             } else if (request.mType == REQUEST_SAVE) {
                 char name[0x100];
                 int offset;
-                fn_803B8454(name, &offset);
+                GameSaveLoadCommon::fn_803B8454(name, offset);
                 mTransferBuffer.reset(new (MEMORY_TAG_1, "", "", 0) signed char[(request.mSize + 31) & ~31]);
                 memcpy(mTransferBuffer.get(), request.mBuffer, request.mSize);
                 mSave->Start(name, mTransferBuffer.get(), request.mSize, offset, 1);

@@ -4,6 +4,7 @@
 #include <wchar.h>
 
 #include "GameSaveBackground.h"
+#include "GameSaveLoadCommon.h"
 #include "MemoryTag.h"
 #include "atn/Csv.h"
 #include "atn/Font.h"
@@ -11,8 +12,6 @@
 
 extern "C" {
 void NANDInitBanner(NANDBanner* banner, u32 flags, const wchar_t* title, const wchar_t* subtitle);
-
-void fn_803B84DC(char* name);  // path of the banner
 }
 
 // Values of the banner of the SDK, which its header does not have. The names are descriptive.
@@ -69,7 +68,7 @@ bool GameSaveBanner::Query() {
         fn_803B9324();
         char name[0x100];
         int error;
-        fn_803B84DC(name);
+        GameSaveLoadCommon::GetSaveBannerFilename(name);
         atn::NandManager::instance_->LoadRequest(name, (signed char*)&mUnkF200, GetSize(), 0, error);
         mUnk4C = 1;
     }
@@ -159,7 +158,7 @@ void GameSaveBanner::fn_803B9638() {
     }
     if (isChanged) {
         char name[0x40];
-        fn_803B84DC(name);
+        GameSaveLoadCommon::GetSaveBannerFilename(name);
         mUnk48->Start(name, (const signed char*)&mUnk160, size, 0, 1);
     }
 }

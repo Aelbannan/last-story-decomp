@@ -421,6 +421,9 @@ public:
         }
     }
 
+    // Inlined in 0x803B6324; the name is descriptive.
+    const gs::ScriptCommand* GetCurrentCommand() const { return mUnk8C != 0 ? mUnk90 : 0; }
+
     atn::LH_Binary mFiles[3];                          // +0x48, script of the map and additional ones
     int mPageCount;                                    // +0x60, of all files
     ScriptFile* mUnk64[3];                             // +0x64, buffers of mFiles

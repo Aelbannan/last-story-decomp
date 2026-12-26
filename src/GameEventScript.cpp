@@ -88,11 +88,6 @@ const atn::EfpFile* fn_800EFC64(int skillId);
 const atn::EfpFile* fn_800EFDA0(int skillId);
 EventTable* fn_8020F130();
 const EventInfo* fn_8020F71C(const EventTable* table, int id);
-void fn_803B6970(GameTextMessageWindow* window, GameMessage* message, int a, float b);
-void fn_803B6C88(GameTextMessageWindow* window, int a);
-void fn_803B6E04(GameTextMessageWindow* window, GameMessage* message, int a, float b);
-void fn_803B78B4(GameTextMessageWindow* window, GameMessage* message);
-void fn_803B78E8(GameTextMessageWindow* window);
 }
 
 std::string fn_80393BEC(const int& value);  // boost::lexical_cast<std::string>
@@ -4520,20 +4515,20 @@ void GameEventScript::fn_803A5804(ExecResult& result, const gs::ScriptCommand* c
     if ((com->mFlags & 2) != 2) {
         if (window != 0 && window->IsReady(5.0f) && message != 0) {
             if (window->GetUnk50() == 2) {
-                fn_803B6E04(window, message, com->mUnk18, 5.0f);
+                window->fn_803B6E04(*message, com->mUnk18, 5.0f);
             } else {
-                fn_803B6970(window, message, com->mUnk18, 5.0f);
+                window->Open(*message, com->mUnk18, 5.0f);
             }
-            window->mUnkB4 = 0;
+            window->mUnkB4.clear();
             if (com->mLastMessageId > com->mMessageId) {
                 for (int i = com->mMessageId + 1; i <= com->mLastMessageId; i++) {
                     GameMessage* next = mScene->fn_803CC6B4(i);
                     if (next != 0) {
-                        fn_803B78B4(window, next);
+                        window->PushNext(*next);
                     }
                 }
             }
-            fn_803B78E8(window);
+            window->fn_803B78E8();
             if ((com->mFlags & 4) == 4) {
                 window->mUnk71 = true;
                 window->mUnk74 = com->mUnk08;
@@ -4550,8 +4545,8 @@ void GameEventScript::fn_803A5804(ExecResult& result, const gs::ScriptCommand* c
         }
     } else {
         if (window->mUnk50 != 0) {
-            window->mUnkB4 = 0;
-            fn_803B6C88(window, 0);
+            window->mUnkB4.clear();
+            window->Close(0);
         }
         result.mWait = 0;
     }

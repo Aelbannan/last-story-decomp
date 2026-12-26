@@ -55,6 +55,11 @@ public:
 
     // 0x803B83A4: path of the save file and the offset of a slot in it. The name is from LastWorld_tools.rso.
     static void GetSaveFilename(char* name, int& offset, int slot);
+    static void fn_803B8454(char* name, int& offset);  // 0x803B8454: the same for the data of the system
+    // The next two names are from LastWorld_tools.rso.
+    static void GetSaveBannerFilename(char* name);             // 0x803B84DC
+    static void GetWholeSaveFilename(char* name, int& size);  // 0x803B854C: path (may be 0) and size of the save file
+    static int fn_803B8AC4(const char* name);                  // 0x803B8AC4: is there a file with the path
     void fn_803B85EC();          // 0x803B85EC: reads all slot headers synchronously
     void fn_803B8758(int slot);  // 0x803B8758: starts to read the header of a slot, or of all with -1
     int fn_803B87A8();           // 0x803B87A8: reads the headers, 0 when it is finished
@@ -65,7 +70,8 @@ public:
     int mUnkC84;                     // +0xC84, cleared by the constructor
     int mUnkC88;                     // +0xC88, cleared by the constructor
     int mUnkC8C;                     // +0xC8C, cleared by the constructor
-    unsigned char mUnkC90[0xD0];     // +0xC90, unknown
+    unsigned char mUnkC90[0x10];     // +0xC90, unknown
+    signed char mUnkCA0[0xC0];       // +0xCA0, buffer for one header, cleared at 0x803B87F4
     int mUnkD60;                     // +0xD60, cleared by the constructor
     int mUnkD64;                     // +0xD64, set to 1 by the constructor
 };

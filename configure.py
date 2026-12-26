@@ -650,6 +650,7 @@ config.libs.append({
         Object(NonMatching, "ReplayBuffer.cpp"),
         Object(NonMatching, "atn/D2A_TaskInstance.cpp"),
         Object(Matching, "GameSaveTask.cpp"),
+        Object(Matching, "GameSaveLoadBackgroundCommon.cpp"),
         Object(NonMatching, "GameSaveLoadCommon.cpp"),
         Object(Matching, "GameSaveBackground.cpp"),
         Object(NonMatching, "GameSaveBanner.cpp"),

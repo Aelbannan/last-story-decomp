@@ -11,6 +11,7 @@
 #include "GameScene.h"
 #include "GameTask.h"
 #include "GameTextList.h"
+#include "GameTextMessageWindow.h"
 #include "GameUI.h"
 #include "Inventory.h"
 #include "MemoryTag.h"
@@ -31,10 +32,6 @@
 #include "atn/SE.h"
 #include "atn/SoundManager.h"
 #include "atn/StringUtil.h"
-
-extern "C" {
-void fn_803B6C88(GameTextMessageWindow* window, int now);
-}
 
 extern GameSaveData* lbl_8087F460;  // save data for the next GameTask
 extern int lbl_8087DCC8;            // 1 after a save to another slot
@@ -260,7 +257,7 @@ void NewCampPartsTop::VFunc09() {
                         GameTask::instance_->mUnk10D8->fn_803CCC70(999999);
                     }
                     GameUI::instance_->mUnk263C->Close(1);
-                    fn_803B6C88(GameUI::instance_->mUnk2640, 1);
+                    GameUI::instance_->mUnk2640->Close(1);
                     PlayerManager::instance_->SetTaskPause(1);
                     EnemyManager::instance_->SetTaskPause(1);
                     NpcManager::instance_->SetTaskPause(1);

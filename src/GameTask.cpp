@@ -180,7 +180,6 @@ void fn_800A5B30(atn::Pad* pad, int frame);
 void fn_800F1378(BattleResult* result);
 void fn_801546F4(PlayerTask* player, int no, atn::Vector3 position, float length);
 const Unk80216544* fn_80216544(int id, int no);
-void fn_803B6C88(GameTextMessageWindow* window, int now);
 int fn_8006A204(atn::FadeColor* fade);
 void fn_800E4278(PlayerTask* player, GameTask* game);
 Unk800EFB78* fn_800EFB78(int id);
@@ -3452,7 +3451,7 @@ void GameTask::fn_80370CD0() {
     GameUI::instance_->FreezeTask();
     GameUI::instance_->mUnk263C->Close(1);
     GameUI::instance_->mUnk263C->CloseChoice();
-    fn_803B6C88(GameUI::instance_->mUnk2640, 1);
+    GameUI::instance_->mUnk2640->Close(1);
     BattleTask::instance_->FreezeTask();
     lbl_8087EE68->FreezeTask();
     PlayerManager::instance_->SetTaskPause(1);
@@ -3503,7 +3502,7 @@ void GameTask::fn_80370F8C(int retry, GameSaveData* saveData, int arg3) {
     NpcManager::instance_->SetTaskPause(1);
     SkillEffectManager::instance_->MeltTask();
     GameUI::instance_->mUnk263C->Close(1);
-    fn_803B6C88(GameUI::instance_->mUnk2640, 1);
+    GameUI::instance_->mUnk2640->Close(1);
     if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mUnkA70 != 0) {
         lbl_8087F9F8->fn_805AA738();
         instance_->fn_803743AC();
@@ -3567,7 +3566,7 @@ void GameTask::fn_80371320(PlayerTask* player) {
 void GameTask::StartEvent() {
     mUnk54E4 = 8;
     GameUI::instance_->mUnk263C->Close(1);
-    fn_803B6C88(GameUI::instance_->mUnk2640, 1);
+    GameUI::instance_->mUnk2640->Close(1);
     if (TownTask::instance_ != 0 && TownTask::instance_->mMiniMap != 0) {
         TownTask::instance_->mMiniMap->FreezeTask();
     }
@@ -3771,7 +3770,7 @@ void GameTask::fn_80371790() {
     mUnkD18.fn_803792F0();
     mUnk54E4 = 9;
     GameUI::instance_->mUnk263C->Close(1);
-    fn_803B6C88(GameUI::instance_->mUnk2640, 1);
+    GameUI::instance_->mUnk2640->Close(1);
     lbl_8087F580->fn_804A2F98();
     BattleTask::instance_->fn_80371664();
     lbl_8087F8A8->fn_8054E520();
@@ -3924,7 +3923,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
     mUnkD18.fn_803792F0();
     mUnk54E4 = 10;
     GameUI::GetInstance()->fn_8036E428()->Close(1);
-    fn_803B6C88(GameUI::GetInstance()->fn_8036EE04(), 1);
+    GameUI::GetInstance()->fn_8036EE04()->Close(1);
     BattleTask::GetInstance()->fn_80371664();
     fn_8036635C()->fn_8054E520();
     atn::RenderConfig::GetInstance()->fn_80366DF8(0);
