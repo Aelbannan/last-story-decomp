@@ -28,8 +28,9 @@ Event/Actor.cpp:
 	.sdata      start:0x8087D6CC end:0x8087D6E8
 	.sdata2     start:0x80880668 end:0x808806A0
 
-unk/unk_800142D4.cpp:
-	.text       start:0x800142D4 end:0x800144FC
+unk/unk_800142C4.cpp:
+	.text       start:0x800142C4 end:0x800144FC
+	.sbss       start:0x8087EE60 end:0x8087EE68
 	.sdata2     start:0x808806A0 end:0x808806B8
 
 AIManager.cpp:
@@ -40,9 +41,10 @@ AIManager.cpp:
 	.sbss       start:0x8087EE68 end:0x8087EE70
 	.sdata2     start:0x808806B8 end:0x80880760
 
-unk/unk_8001A8A4.cpp:
-	.text       start:0x8001A8A4 end:0x8001BF44
+unk/unk_8001A444.cpp:
+	.text       start:0x8001A444 end:0x8001C260
 	.rodata     start:0x8072FF50 end:0x8072FF60
+	.data       start:0x80775BE8 end:0x80775C48
 	.sdata2     start:0x80880760 end:0x80880798
 
 AI/Script/CharaAi.cpp:
@@ -176,7 +178,7 @@ atn/Font.cpp:
 	.sbss       start:0x8087EEC8 end:0x8087EED0
 	.sdata2     start:0x80880A38 end:0x80880A58
 
-unk/unk_8006FAB0.cpp:
+atn/AABB.cpp:
 	.text       start:0x8006FAB0 end:0x80070E14
 	.rodata     start:0x807316A0 end:0x807316B8
 	.sdata2     start:0x80880A58 end:0x80880A70

@@ -1,64 +1,10 @@
 #include "AI/Script/CharaAi.h"
 
+#include "AI/Script/ScriptLibrary.h"
+
 #include <stdlib.h>
 
-// Argument of an order: one word holding a number, a character or a string.
-// The original type name is not known.
-class ScriptArg {
-public:
-    ScriptArg(int value) : mInt(value) {}
-    ScriptArg(CharaTask* chara) : mChara(chara) {}
-    ScriptArg(const char* text) : mText(text) {}
-
-private:
-    union {
-        int mInt;
-        CharaTask* mChara;
-        const char* mText;
-    };
-};
-
-// AI library (previous file). The names of these functions are not known.
 extern "C" {
-int fn_8001A444(int);
-void fn_8001A464(CharaTask** list);
-void fn_8001A510(CharaTask** list);
-void fn_8001A65C(CharaTask** list);
-void fn_8001A788(CharaTask** list);
-void fn_8001A8A4(int, int, CharaTask** list);
-int fn_8001AC54(CharaTask** list);
-float fn_8001AD80(CharaTask* a, CharaTask* b);
-float fn_8001ADE8(int point, CharaTask* chara);
-CharaTask* fn_8001AEBC(int);
-void fn_8001AEDC(int command, ScriptArg a, ScriptArg b, ScriptArg c, ScriptArg d);
-int fn_8001B4A4();
-void fn_8001B4CC(int);
-void fn_8001B508(const char* name, CharaTask* chara);
-int fn_8001B5B4(atn::Vector3* position, int);
-int fn_8001B5DC(CharaTask* chara);
-int fn_8001B634(CharaTask* chara);
-int fn_8001B714(CharaTask* chara);
-int fn_8001B984(CharaTask* chara);
-int fn_8001BA88(CharaTask* chara, int point, float, float, int, float, int);
-int fn_8001BAA4(CharaTask* chara, int);
-void fn_8001BADC(CharaTask* chara, int);
-int fn_8001BB04(CharaTask* chara, int, CharaTask* other);
-int fn_8001BC38(CharaTask* chara, int slot);
-int fn_8001BC80(CharaTask* chara, int slot);
-int fn_8001BCB4(CharaTask* chara, int slot);
-float fn_8001BD14(CharaTask* chara);
-int fn_8001BE00(CharaTask* chara);
-int fn_8001BE90(CharaTask* chara);
-int fn_8001BEB0(CharaTask* chara);
-int fn_8001BEE0(CharaTask* chara);
-int fn_8001BF44(CharaTask* chara, CharaTask* other);
-int fn_8001BF4C(CharaTask* chara);
-int fn_8001BF58(CharaTask* chara);
-int fn_8001BF64(CharaTask* chara);
-int fn_8001C01C(CharaTask* chara);
-int fn_8001C038(CharaTask* chara);
-void fn_8001C068(CharaTask* chara, const char* text);
-
 int fn_8001FB08();
 int fn_800209F0();
 int fn_80023C84();

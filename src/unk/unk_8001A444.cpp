@@ -1,0 +1,621 @@
+#include "AI/Script/ScriptLibrary.h"
+
+#include "AI/Script/CharaAi.h"
+#include "AIManager.h"
+#include "ApplySkill.h"
+#include "Arms.h"
+#include "BattleTask.h"
+#include "CharaTask.h"
+#include "Config.h"
+#include "GameScene.h"
+#include "GameTask.h"
+#include "NpcManager.h"
+#include "NpcTask.h"
+#include "PlayerManager.h"
+#include "PlayerTask.h"
+#include "SkillEffectManager.h"
+#include "TeamAIManager.h"
+#include "atn/MatrixUtil.h"
+#include "db/CharaParam.h"
+#include "db/EquipParam.h"
+#include "db/MapTable.h"
+#include "db/Skill.h"
+
+#include <float.h>
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+#ifndef MAX
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#endif
+
+// The scripts, src/AI/Script/CharaAi.cpp.
+extern "C" {
+void fn_8001C284();                                // makes them
+void fn_8001E730();                                // deletes them
+AI::Script::CharaAi* fn_8001EA18(const char* name);  // finds one
+}
+
+enum { LIST_MAX = 16 };
+
+// The inlined functions of this file have descriptive names.
+
+// Moves the characters of a list to its start.
+inline void PackList(CharaTask** list) {
+    for (int i = 0; i < LIST_MAX; i++) {
+        if (list[i] == 0) {
+            for (int j = i + 1; j < LIST_MAX; j++) {
+                if (list[j] != 0) {
+                    list[i] = list[j];
+                    list[j] = 0;
+                    break;
+                }
+            }
+            if (list[i] == 0) {
+                break;
+            }
+        }
+    }
+}
+
+inline int GetRate(int kind, const CharaTask* chara) {
+    int rate = -1;
+    switch (kind) {
+        case 0:
+            rate = 100.0f * (chara->mStatus.mHP / chara->mStatus.mUnkE8.mUnk84);
+            break;
+        case 1:
+            rate = 100.0f * (chara->mStatus.mUnk08 / chara->mStatus.mUnkE8.mUnk88);
+            break;
+    }
+    return rate;
+}
+
+int fn_8001A444(int flag) {
+    if (GameTask::instance_ != 0) {
+        return GameTask::instance_->GetGlobalFlag(flag);
+    }
+    return 0;
+}
+
+void fn_8001A464(CharaTask** list) {
+    int i = 0;
+    for (; i < lbl_8087EE64->mUnk24C && i < LIST_MAX; i++) {
+        list[i] = lbl_8087EE64->GetMember(i);
+    }
+    for (; i < LIST_MAX; i++) {
+        list[i] = 0;
+    }
+}
+
+void fn_8001A510(CharaTask** list) {
+    CharaTask* self = lbl_8087EE60;
+    int num = 0;
+    const BattleTask::HateStruct* hate = BattleTask::instance_->mHate;
+    for (int i = 0; i < BattleTask::instance_->mCharaNum; i++) {
+        CharaTask* chara = hate[i].mChara;
+        if (chara != 0 && chara->IsUnkA() && self->fn_8016F3D0(chara, 1)) {
+            if (self->mAIData.mUnkB4 > 0 && chara->mAIData.mUnkB4 > 0 &&
+                self->mAIData.mUnkB4 != chara->mAIData.mUnkB4) {
+                continue;
+            }
+            list[num] = chara;
+            num++;
+            if (num >= LIST_MAX) {
+                break;
+            }
+        }
+    }
+    for (; num < LIST_MAX; num++) {
+        list[num] = 0;
+    }
+}
+
+void fn_8001A65C(CharaTask** list) {
+    for (int i = 0; i < LIST_MAX; i++) {
+        CharaTask*& chara = list[i];
+        if (chara == 0 || !chara->IsUnkD()) {
+            chara = 0;
+        }
+    }
+    PackList(list);
+}
+
+void fn_8001A788(CharaTask** list) {
+    for (int i = 0; i < LIST_MAX; i++) {
+        bool isLeader = false;
+        if (lbl_8087EE60 != 0 && !lbl_8087EE60->mStatus.fn_8013A16C(0x800)) {
+            const atn::SimpleArray<TeamAI>& teams = TeamAIManager::instance_->GetTeams();
+            for (int j = 0; j < (int)teams.size(); j++) {
+                if (list[i] == teams[j].GetLeader()) {
+                    isLeader = true;
+                    break;
+                }
+            }
+        }
+        if (!isLeader) {
+            list[i] = 0;
+        }
+    }
+    PackList(list);
+}
+
+void fn_8001A8A4(int kind, int order, CharaTask** list) {
+    int found = -1;
+    switch (order) {
+        case 0: {
+            int min = 99999;
+            for (int i = 0; i < LIST_MAX; i++) {
+                if (list[i] != 0 && GetRate(kind, list[i]) < min) {
+                    found = i;
+                    min = GetRate(kind, list[i]);
+                }
+            }
+            break;
+        }
+        case 1: {
+            int max = 0;
+            for (int i = 0; i < LIST_MAX; i++) {
+                if (list[i] != 0 && GetRate(kind, list[i]) > max) {
+                    found = i;
+                    max = GetRate(kind, list[i]);
+                }
+            }
+            break;
+        }
+    }
+    if (found >= 0) {
+        for (int i = 0; i < LIST_MAX; i++) {
+            if (i != found) {
+                list[i] = 0;
+            }
+        }
+    }
+    PackList(list);
+}
+
+int fn_8001AC54(CharaTask** list) {
+    float hp = 0.0f;
+    float max = 0.0f;
+    for (int i = 0; i < LIST_MAX; i++) {
+        if (list[i] != 0) {
+            hp += list[i]->mStatus.mHP;
+            max += list[i]->mStatus.mUnkE8.mUnk84;
+        }
+    }
+    if (fabsf(max) < FLT_EPSILON) {
+        return 0;
+    }
+    return 100.0f * (hp / max);
+}
+
+float fn_8001AD80(const CharaTask* a, const CharaTask* b) {
+    float distance = 0.0f;
+    if (a != 0 && b != 0) {
+        distance = (a->mPosition - b->mPosition).fn_8000D3A4();
+    }
+    return distance;
+}
+
+float fn_8001ADE8(int point, const CharaTask* chara) {
+    float distance = 0.0f;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
+    const gs::WarpPoint* warpPoint = scene != 0 ? scene->FindPoint(point) : 0;
+    if (warpPoint != 0 && chara != 0) {
+        distance = (chara->mPosition - warpPoint->mPosition).fn_8000D3A4();
+    }
+    return distance;
+}
+
+CharaTask* fn_8001AEBC(int no) {
+    CharaTask* chara = 0;
+    if (NpcManager::instance_ != 0) {
+        chara = NpcManager::instance_->FindByField58(no);
+    }
+    return chara;
+}
+
+void fn_8001AEDC(int command, ScriptArg a, ScriptArg b, ScriptArg c, ScriptArg d) {
+    CharaTask* self = lbl_8087EE60;
+    CharaAIData* data = self->GetAIData();
+    switch (command) {
+        case 0: {
+            int time = a.GetInt();
+            if (self->mType == 3) {
+                time = MAX(time + fn_800142D4(self), 0);
+            } else if (self->mType == 2) {
+                time = MAX(time + fn_800143E8(self), 0);
+            }
+            const CharaStatus* status = self->GetStatus();
+            if (status->fn_80134270() || status->fn_80134290() || status->fn_801342B0()) {
+                time += status->GetUnk0C_800() ? 60 : 0;
+            }
+            if (status->fn_80134134(26) != 0) {
+                time = MAX((int)(1.5f * time), 60);
+            }
+            data->fn_8011C2D4(self, time);
+            break;
+        }
+        case 1:
+            data->fn_8011C314(self, a.GetInt());
+            break;
+        case 2:
+            data->fn_8011C378(self, a.GetInt());
+            break;
+        case 3:
+            data->fn_8011C3F4(self, a.GetChara(), b.GetFloat());
+            break;
+        case 4: {
+            CharaTask* target = a.GetChara();
+            int time = b.GetInt();
+            if (target != 0 && target->mUnk12A6_04) {
+                time = time * Config::instance_->mSurround.mBattleWaitRatio;
+            }
+            if (self->mType == 3) {
+                time = MAX(time + fn_800142D4(self), 0);
+            } else if (self->mType == 2) {
+                time = MAX(time + fn_800143E8(self), 30);
+            }
+            if (self->mStatus.fn_80134134(26) != 0) {
+                time = MAX((int)(1.5f * time), 60);
+            }
+            data->fn_8011C46C(self, time);
+            break;
+        }
+        case 5:
+            data->fn_8011C4AC(self);
+            break;
+        case 6:
+            data->fn_8011C610(self, a.GetInt());
+            break;
+        case 7:
+            data->fn_8011C650(self, a.GetInt(), b.GetChara());
+            break;
+        case 8:
+            data->fn_8011C6C4(self, a.GetInt(), b.GetFloat());
+            break;
+        case 9:
+            data->fn_8011C7C0(self, a.GetChara(), b.GetFloat());
+            break;
+        case 15:
+            data->fn_8011C850(self);
+            break;
+        case 10:
+            data->fn_8011C8E4(self);
+            break;
+        case 11:
+            data->fn_8011C8EC(self, a.GetInt());
+            break;
+        case 12:
+            data->fn_8011C92C(self, a.GetInt(), b.GetFloat());
+            break;
+        case 13:
+            data->fn_8011C97C(self, a.GetChara(), b.GetFloat());
+            break;
+        case 14:
+            data->fn_8011C9F8(self);
+            break;
+        case 16:
+            data->fn_8011CA00(self);
+            break;
+        case 17:
+            data->fn_8011CA08(self, BattleTask::instance_->fn_8010C948(self), a.GetFloat());
+            break;
+        case 20:
+            data->fn_8011CC30(self, db::GetMotionIdFromMotionName(a.GetText()), b.GetInt());
+            break;
+        case 21: {
+            int motion0 = db::GetMotionIdFromMotionName(a.GetText());
+            int motion1 = db::GetMotionIdFromMotionName(b.GetText());
+            data->fn_8011CCA0(self, motion0, motion1, c.GetInt());
+            break;
+        }
+        case 22: {
+            int motion0 = db::GetMotionIdFromMotionName(a.GetText());
+            int motion1 = db::GetMotionIdFromMotionName(b.GetText());
+            int motion2 = db::GetMotionIdFromMotionName(c.GetText());
+            data->fn_8011CD1C(self, motion0, motion1, motion2, d.GetInt());
+            break;
+        }
+        case 18: {
+            float distance = b.GetFloat();
+            data->fn_8011CA5C(self, a.GetChara(), distance, atn::math::DegreeToRadian(c.GetFloat()));
+            break;
+        }
+        case 19:
+            data->fn_8011CAE4(self, a.GetFloat());
+            break;
+    }
+}
+
+int fn_8001B4A4() { return 100.0f * lbl_8087EE60->GetMoveSpeed(); }
+
+void fn_8001B4CC(int speed) { lbl_8087EE60->mMoveSpeed = speed / 100.0f; }
+
+void fn_8001B508(const char* name, const CharaTask* chara) {
+    if (chara != 0) {
+        const atn::Matrix3x4* matrix = chara->GetModel()->GetNodeMatrix("neck");
+        lbl_8087EE60->fn_80161880(db::GetMotionIdFromMotionName(name), matrix, 0);
+    } else {
+        lbl_8087EE60->fn_80161570(db::GetMotionIdFromMotionName(name), 0, 0, -1.0f, -1.0f);
+    }
+}
+
+int fn_8001B5B4(const atn::Vector3* position, int b) {
+    return GameTask::instance_->mUnk10D8->fn_803C1560(*position, 0, b, 0, -1.0f, 1);
+}
+
+int fn_8001B5DC(const CharaTask* chara) {
+    atn::Vector3 position(0.0f, 0.0f, 0.0f);
+    int a = 0;
+    return lbl_8087EE68->fn_800197A4(&position, &a, chara, lbl_807C7030, 180.0f, 0);
+}
+
+int fn_8001B634(const CharaTask* chara) {
+    atn::Vector3 position(0.0f, 0.0f, 0.0f);
+    int a = 0;
+    atn::Vector3 target = chara->mAIData.mTarget != 0 ? chara->mAIData.mTarget->mPosition : chara->mPosition;
+    atn::Vector3 direction = target - chara->mPosition;
+    if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
+        direction.fn_800F7FF0();
+    }
+    return lbl_8087EE68->fn_800197A4(&position, &a, chara, direction, 30.0f, 0);
+}
+
+int fn_8001B714(const CharaTask* chara) {
+    atn::Vector3 position(0.0f, 0.0f, 0.0f);
+    int a = 0;
+    atn::Vector3 target = chara->mAIData.mTarget != 0 ? chara->mAIData.mTarget->mPosition : chara->mPosition;
+    atn::Vector3 direction = target - chara->mPosition;
+    if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
+        direction.fn_800F7FF0();
+    }
+    atn::Vector3 side = atn::Vector3(0.0f, 1.0f, 0.0f).CrossProduct(direction);
+    float sign = 2.0f * (rand() % 2) - 1.0f;
+    atn::Vector3 sideDirection;
+    sideDirection = side * 2.0f * sign + direction;
+    int point = lbl_8087EE68->fn_800197A4(&position, &a, chara, sideDirection, 30.0f, 0);
+    if (point == 0) {
+        sideDirection = side * 2.0f * -sign + direction;
+        point = lbl_8087EE68->fn_800197A4(&position, &a, chara, sideDirection, 30.0f, 0);
+    }
+    return point;
+}
+
+int fn_8001B984(const CharaTask* chara) {
+    atn::Vector3 position(0.0f, 0.0f, 0.0f);
+    int a = 0;
+    atn::Vector3 target = chara->mAIData.mTarget != 0 ? chara->mAIData.mTarget->mPosition : chara->mPosition;
+    atn::Vector3 direction = target - chara->mPosition;
+    if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
+        direction.fn_800F7FF0();
+    }
+    return lbl_8087EE68->fn_800197A4(&position, &a, chara, -direction, 60.0f, 0);
+}
+
+int fn_8001BA88(const CharaTask* chara, int point, float angle, float minLength, int c, float maxLength, int d) {
+    if (angle < 0.0f) {
+        angle = 360.0f;
+    }
+    return lbl_8087EE68->fn_80018C80(chara, angle, minLength, maxLength, c, d);
+}
+
+int fn_8001BAA4(const CharaTask* chara, int bit) {
+    int result = 0;
+    if (chara != 0 && bit >= 0) {
+        unsigned int mask = 1 << bit;
+        result = (chara->mAIData.mUnkD8 & mask) == mask;
+    }
+    return result;
+}
+
+void fn_8001BADC(CharaTask* chara, int bit) {
+    if (chara != 0 && bit >= 0) {
+        chara->mAIData.mUnkD8 |= 1 << bit;
+    }
+}
+
+int fn_8001BB04(const CharaTask* chara, int slot, const CharaTask* target) {
+    int result = 1;
+    if (chara != 0 && target != 0 && slot < 4) {
+        float distance = (target->mPosition - chara->mPosition).fn_8000D3A4();
+        const SkillPack& pack = chara->mStatus.mUnk2CC[slot];
+        for (int i = 0; i < 2; i++) {
+            int id = pack.mUnk00[i];
+            if (id > 0) {
+                const db::Skill* skill = db::GetSkill(id);
+                if (skill != 0) {
+                    float range = skill->mType == 0 ? skill->mEffect.mUnk2C + chara->mStatus.mUnkE8.mUnk28
+                                                    : skill->mEffect.mUnk30;
+                    if (distance >= 0.9f * range) {
+                        result = 0;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return result;
+}
+
+int fn_8001BC38(const CharaTask* chara, int slot) {
+    int result = 0;
+    if (chara != 0 && slot < 4) {
+        result = fn_8003F440(chara, &chara->mStatus.mUnk2CC[slot]);
+    }
+    return result;
+}
+
+int fn_8001BC80(const CharaTask* chara, int slot) {
+    int result = 0;
+    if (chara != 0) {
+        result = chara->fn_80176428(slot);
+    }
+    return result;
+}
+
+int fn_8001BCB4(const CharaTask* chara, int slot) {
+    int result = 0;
+    if (chara != 0 && slot < 4) {
+        int id = chara->mStatus.mUnk2CC[slot].mUnk00[0];
+        if (id > 0 && db::GetSkill(id) != 0) {
+            result = 1;
+        }
+    }
+    return result;
+}
+
+float fn_8001BD14(const CharaTask* chara) {
+    float result = 0.0f;
+    if (chara != 0 && chara->mUnk648 != 0) {
+        const AiParam* aiParam = chara->mUnk64;
+        if (aiParam != 0) {
+            switch (chara->mUnk648->mParam->mCategory) {
+                case 0:
+                    result = aiParam->mUnk30;
+                    break;
+                case 1:
+                    result = aiParam->mUnk34;
+                    break;
+                case 2:
+                    result = aiParam->mUnk38;
+                    break;
+            }
+            if (chara->mType == 3 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(10) > 0) {
+                if (chara->mParam != 0 && (chara->mParam->mUnk122 == 4 || chara->mParam->mUnk122 == 2)) {
+                    result *= 3.0f;
+                }
+            }
+        }
+    }
+    return result;
+}
+
+int fn_8001BE00(const CharaTask* chara) {
+    int result = 0;
+    if (chara != 0) {
+        result = chara->IsUnkD();
+    }
+    return result;
+}
+
+int fn_8001BE90(const CharaTask* chara) {
+    int result = 0;
+    if (chara != 0) {
+        result = !chara->IsFreezeTask();
+    }
+    return result;
+}
+
+int fn_8001BEB0(const CharaTask* chara) {
+    int result = 0;
+    if (chara != 0) {
+        result = chara->mUnk12A4_80;
+    }
+    if (chara->mCharaId == 100105) {
+        result = 1;
+    }
+    return result;
+}
+
+int fn_8001BEE0(const CharaTask* chara) {
+    int result = 0;
+    if (chara != 0 && chara->mStatus.mUnkE8.mUnk84 > 0) {
+        result = 100.0f * (chara->mStatus.mHP / chara->mStatus.mUnkE8.mUnk84);
+    }
+    return result;
+}
+
+int fn_8001BF44(const CharaTask* chara, const CharaTask* other) { return 0; }
+
+int fn_8001BF4C(const CharaTask* chara) { return lbl_8087EE68->fn_80018078(chara); }
+
+int fn_8001BF58(const CharaTask* chara) { return lbl_8087EE68->fn_80018BAC(chara); }
+
+int fn_8001BF64(const CharaTask* chara) {
+    int num = 0;
+    for (unsigned int i = 0; i < 32; i++) {
+        SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
+        if (effect != 0 && effect->IsActive() && fn_8021A984(effect->mSkill) && effect->fn_80599C94(chara)) {
+            num++;
+        }
+    }
+    return num;
+}
+
+int fn_8001C01C(const CharaTask* chara) {
+    int result = 0;
+    if (chara != 0) {
+        result = chara->mAIData.mUnkE0_1000;
+    }
+    return result;
+}
+
+int fn_8001C038(const CharaTask* chara) {
+    int result = 0;
+    PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+    if (player != 0) {
+        result = player->mUnk12A4_10;
+    }
+    return result;
+}
+
+void fn_8001C068(CharaTask* chara, const char* text) {
+    if (chara != 0 && text != 0) {
+        strncpy(chara->mAIData.mUnk1B0, text, sizeof(chara->mAIData.mUnk1B0));
+    }
+}
+
+void fn_8001C088() {
+    ScriptInput* input = fn_8001C260();
+    ScriptOutput* output = fn_8001C26C();
+    output->mChanged = 0;
+    output->mState = input->mState;
+    output->mSkillId = input->mSkillId;
+    output->mUnk0C = input->mUnk68;
+    output->mUnk10 = input->mUnk6C;
+    // Both arrays give a limit, see 0x80017128.
+    for (int i = 0; i < 25 && i < 25; i++) {
+        output->mVar[i] = input->mVar[i];
+    }
+    for (int i = 0; i < 25 && i < 25; i++) {
+        output->mUnk78[i] = input->mUnk108[i];
+    }
+    for (int i = 0; i < 5 && i < 5; i++) {
+        output->mChara[i] = input->mChara[i];
+    }
+    ScriptCharas* charas = fn_8001C278();
+    CharaTask* player = 0;
+    if (PlayerManager::instance_ != 0) {
+        player = PlayerManager::instance_->GetHead();
+    }
+    charas->mPlayer = player;
+    charas->mFound = 0;
+}
+
+void fn_8001C1B4() { fn_8001C284(); }
+
+void fn_8001C1B8() { fn_8001E730(); }
+
+void fn_8001C1BC() {}
+
+void fn_8001C1C0(const char* name) {
+    fn_8001C088();
+    AI::Script::CharaAi* ai = fn_8001EA18(name);
+    if (ai != 0) {
+        ScriptInput* input = fn_8001C260();
+        ScriptOutput* output = fn_8001C26C();
+        if (input->mState != 0) {
+            int state = fn_8001ECD0(ai, 14);
+            if (state >= 0) {
+                input->mState = state;
+                output->mState = state;
+            }
+        }
+        int state = fn_8001ECD0(ai, input->mState);
+        if (state >= 0) {
+            output->mState = state;
+        }
+    }
+}

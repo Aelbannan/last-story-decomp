@@ -42,8 +42,6 @@ void fn_8009A490(Matrix3x4* out, const Matrix3x4* inverseBind, const Matrix3x4* 
                  const Matrix3x4* view);
 void fn_8009A504(Matrix3x4* out, const Matrix3x4* inverseBind, const Matrix3x4* nodeMtx, const int* remap, int count,
                  const Matrix3x4* view);
-void fn_8006FEBC(AABB* result, const AABB* box);                // box on the screen
-AABB fn_80070B60(const AABB* box, float scale);                 // scales the box around its centre
 }
 
 static float sColorStep = 0.01f;
@@ -685,9 +683,7 @@ void ModelBase::fn_8008D78C(RenderManager* pParam) {
         if ((pParam->mCamera.mPosition - sphere.mCenter).fn_8000D3A4() - sphere.mRadius > RenderConfig::instance_->mUnk1EC) {
             mUnk20F_40 = 0;
         } else {
-            AABB screen;
-            AABB box = fn_80095300();
-            fn_8006FEBC(&screen, &box);
+            AABB screen = fn_80095300().fn_8006FEBC();
             float size = RenderConfig::instance_->mUnk1F0;
             if ((screen.mMax.x - screen.mMin.x) * (screen.mMax.y - screen.mMin.y) < size * size) {
                 mUnk20F_40 = 0;
@@ -815,7 +811,7 @@ void ModelBase::fn_8008EEDC(const NodeChunk* node, const Matrix3x4* matrix, cons
                 AABB nodeBox;
                 nodeBox.mMin = node->GetMin();
                 nodeBox.mMax = node->GetMax();
-                nodeBox = fn_80070B60(&nodeBox, mUnk0AC);
+                nodeBox = nodeBox.fn_80070B60(mUnk0AC);
                 nodeBox = nodeBox.fn_8008F5F8(mUnk008.mNodeMtx[node->mNodeNo]);
                 *box = box->fn_80070C98(nodeBox);
             }
@@ -1466,11 +1462,11 @@ AABB ModelBase::fn_80095300() const {
         if (mUnk0B4 >= 0) {
             int nodeNo = mUnk0B0;
             Matrix3x4 matrix0 = fn_8008CD50(inverseBind[nodeNo], pose.mNodeMtx[nodeNo]);
-            AABB box0 = fn_80070B60(&box, mUnk0AC);
+            AABB box0 = box.fn_80070B60(mUnk0AC);
             box0 = box0.fn_8008F5F8(matrix0);
             nodeNo = mUnk0B4;
             Matrix3x4 matrix1 = fn_8008CD50(inverseBind[nodeNo], pose.mNodeMtx[nodeNo]);
-            AABB box1 = fn_80070B60(&box, mUnk0AC);
+            AABB box1 = box.fn_80070B60(mUnk0AC);
             box1 = box1.fn_8008F5F8(matrix1);
             box = box0.fn_80070C98(box1);
             return box;
@@ -1478,7 +1474,7 @@ AABB ModelBase::fn_80095300() const {
         int nodeNo = mUnk0B0;
         matrix = fn_8008CD50(inverseBind[nodeNo], pose.mNodeMtx[nodeNo]);
     }
-    box = fn_80070B60(&box, mUnk0AC);
+    box = box.fn_80070B60(mUnk0AC);
     box = box.fn_8008F5F8(matrix);
     return box;
 }

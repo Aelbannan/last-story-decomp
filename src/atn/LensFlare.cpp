@@ -13,10 +13,6 @@
 #include <revolution/GX.h>
 #include <stdio.h>
 
-extern "C" {
-atn::AABB fn_8006FEBC(const atn::AABB& box);
-}
-
 namespace atn {
 
 LensFlare::LensFlare(int type, int count, const Vector3& position, float radius)
@@ -83,7 +79,7 @@ void LensFlare::Render(RenderManager* render) {
         return;
     }
 
-    AABB screen = fn_8006FEBC(box);
+    AABB screen = box.fn_8006FEBC();
     float origArea = (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y);
     float width = GraphicsDevice::instance_->mWidth;
     float height = GraphicsDevice::instance_->mHeight;

@@ -21,9 +21,6 @@
 
 extern "C" {
 extern const atn::Matrix3x4 lbl_807C7060;  // identity
-
-atn::AABB fn_8006FEBC(const atn::AABB& box);                 // box on the screen
-atn::AABB fn_800704DC(const atn::AABB& box);                 // the same from view space
 }
 
 namespace atn {
@@ -465,7 +462,7 @@ int LayerOcclusionCPU::fn_800B5994(const AABB& box) const {
         return 0;
     }
 
-    AABB screen = fn_800704DC(view);
+    AABB screen = view.fn_800704DC();
     float screenWidth = GraphicsDevice::instance_->mWidth;
     float screenHeight = GraphicsDevice::instance_->mHeight;
     screen.mMin.x = Clamp(screen.mMin.x, 0.0f, screenWidth);
@@ -514,7 +511,7 @@ int LayerOcclusionCPU::fn_800B5994(const AABB& box) const {
 }
 
 float LayerOcclusionCPU::fn_800B6218(const AABB& box) const {
-    AABB screen = fn_8006FEBC(box);
+    AABB screen = box.fn_8006FEBC();
     float screenWidth = GraphicsDevice::instance_->mWidth;
     float screenHeight = GraphicsDevice::instance_->mHeight;
     screen.mMin.x = Clamp(screen.mMin.x, 0.0f, screenWidth);

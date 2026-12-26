@@ -11,7 +11,6 @@
 
 extern "C" {
 extern atn::Matrix3x4* lbl_8087EF40;
-atn::AABB fn_80070B60(const atn::AABB* box, float scale);
 void fn_8009F444(atn::ModelInstance* pInstance, atn::ModelBase* pModel);
 void fn_8009F448(atn::ModelInstance* pInstance, atn::ModelBase* pModel);
 void fn_8009F4AC(atn::ModelInstance* pInstance, atn::ModelBase* pModel);
@@ -190,7 +189,7 @@ void ModelInstance::fn_8009EE30(const Matrix3x4& matrix) {
             mAABB.mMin = mEntry->mModel.fn_8000DD04()->GetMin();
             mAABB.mMax = mEntry->mModel.fn_8000DD04()->GetMax();
             mAABB = mAABB.fn_8008F5F8(mtx);
-            mAABB = fn_80070B60(&mAABB, mEntry->mModel.mUnk0AC);
+            mAABB = mAABB.fn_80070B60(mEntry->mModel.mUnk0AC);
         }
     }
 }

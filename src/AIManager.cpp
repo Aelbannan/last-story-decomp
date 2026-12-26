@@ -1,6 +1,7 @@
 #include "AIManager.h"
 
 #include "AI/Script/CharaAi.h"
+#include "AI/Script/ScriptLibrary.h"
 #include "BattleTask.h"
 #include "CharaTask.h"
 #include "EnemyManager.h"
@@ -33,17 +34,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-extern "C" {
-// The character and the team that the script commands work on.
-void fn_800142C4(CharaTask* chara);
-void fn_800142CC(TeamAIManager::Team* team);
-// The library of the AI scripts.
-void fn_8001C1B4();
-void fn_8001C1B8();
-void fn_8001C1BC();
-void fn_8001C1C0(const char* name);  // runs the script with this name
-}
 
 // Texts of the debug window: CharaAIData::mUnk00, CharaAIData::mUnkE2 and AIManager::mUnk78.
 static const char* const sStateName[] = {

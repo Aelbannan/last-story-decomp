@@ -19,9 +19,6 @@
 extern "C" {
 extern unsigned char lbl_8087EFB0;
 
-// Where the ray from the origin leaves the box, false if it does not hit.
-int fn_8006FAB0(const atn::AABB& box, float* distance, const atn::Vector3& origin, const atn::Vector3& direction);
-float fn_8006FDD8(const atn::AABB& box);                     // volume
 unsigned char* fn_800A96AC(atn::PostFxManager* manager, int width, int height, int format);  // temporary buffer
 // The same as C_MTXLightOrtho.
 void fn_800D5E18(atn::Matrix3x4& matrix, float top, float bottom, float left, float right, float scaleS, float scaleT,
@@ -78,7 +75,7 @@ AABB LayerShadow::fn_800B6C70(const AABB& box, float grid) const {
 Camera LayerShadow::fn_800B7090(const AABB& box, const Vector3& direction) const {
     Vector3 center = (box.mMax + box.mMin) * 0.5f;
     float distance = 0.0f;
-    fn_8006FAB0(box, &distance, center, direction);
+    box.fn_8006FAB0(&distance, center, direction);
 
     Camera camera(RenderManager::instance_->GetCamera());
     camera.SetProjection(Camera::CAM_PROJECTION_1);
@@ -187,7 +184,7 @@ void LayerShadow::vfunc2(RenderNode* list) {
     AABB frustumBounds = frustum.mBounds;
     if (RenderConfig::instance_->mGenerateFrustum != 0) {
         if (RenderConfig::instance_->mCasterAabb != 0) {
-            if (fn_8006FDD8(bounds) > 1.0f) {
+            if (bounds.fn_8006FDD8() > 1.0f) {
                 mBounds = bounds;
             } else {
                 mBounds = frustumBounds;
