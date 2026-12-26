@@ -2,10 +2,12 @@
 #ifndef ATN_LENSFLARE_H
 #define ATN_LENSFLARE_H
 
+#include "atn/Color.h"
 #include "atn/IRender.h"
 #include "atn/MindowsScopePtr.h"
-#include "atn/Texture.h"
 #include "atn/SimpleArray.h"
+#include "atn/Texture.h"
+#include "atn/Vector3.h"
 
 namespace atn {
 
@@ -16,12 +18,15 @@ public:
     struct Unk18 {
         Unk18() {}
 
-        float mUnk00[7];  // +0x00
+        int mType;        // +0x00, "Type"
+        float mSize;      // +0x04, "Size"
+        float mPosition;  // +0x08, "Position"
+        Color mColor;     // +0x0C, "Color"
     };
 
-    virtual ~LensFlare();                                                 // slot 0, 0x8007741C
-    virtual int VFunc01();
-    virtual void Render(RenderManager* render);
+    LensFlare(int type, int count, const Vector3& position, float radius);  // 0x80077160
+    virtual ~LensFlare();                                                   // slot 0, 0x8007741C
+    virtual void Render(RenderManager* render);                             // slot 2, 0x80077548
     virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box);
     virtual void VFunc04(RenderManager* render);
 
@@ -29,9 +34,14 @@ public:
     void DebugDraw();     // 0x80077534
 
 private:
-    char mUnk04[0x14];          // +0x04
+    static void fn_8007786C(const Vector3& center, const Vector3& axisU, const Vector3& axisV, const Color& color);
+    void fn_80078938(float rate);
+
+    int mUnk04;                 // +0x04
+    Vector3 mPosition;          // +0x08
+    float mRadius;              // +0x14
     SimpleArray<Unk18> mUnk18;  // +0x18
-    Texture mChild20[6];    // +0x20
+    Texture mChild20[6];        // +0x20
     MindowsScopePtr mMindows;   // +0x140
 };
 

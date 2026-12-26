@@ -1,7 +1,50 @@
 #include "atn/LensFlare.h"
+
+#include "atn/AABB.h"
+#include "atn/DrawHelper.h"
+#include "atn/GraphicsDevice.h"
+#include "atn/Light.h"
+#include "atn/MathUtil.h"
+#include "atn/RenderConfig.h"
 #include "atn/RenderManager.h"
+#include "atn/Scene.h"
+#include "atn/Sphere.h"
+
+#include <revolution/GX.h>
+#include <stdio.h>
+
+extern "C" {
+atn::AABB fn_8006FEBC(const atn::AABB& box);
+}
 
 namespace atn {
+
+LensFlare::LensFlare(int type, int count, const Vector3& position, float radius)
+    : mUnk04(type), mPosition(position), mRadius(radius) {
+    for (int i = 0; i < 6; i++) {
+        char name[256];
+        sprintf(name, "common/fx_lensflare%02d.texture", i + 1);
+        mChild20[i].LoadRequest(name);
+    }
+    mUnk18.Create(count, MEMORY_TAG_6);
+
+    MindowsFolder* folder = mMindows.CreateFolder(RenderConfig::instance_->mFolder, "LensFlare");
+    for (unsigned int i = 0; i < mUnk18.size(); i++) {
+        Unk18& flare = mUnk18[i];
+        flare.mPosition = 0.0f;
+        flare.mSize = 0.0f;
+        flare.mType = 0;
+        flare.mColor = Color(1.0f, 1.0f, 1.0f, 1.0f);
+
+        char name[256];
+        sprintf(name, "Flare %d", i);
+        MindowsFolder* sub = folder->AddFolder(name);
+        sub->AddInt("Type", &flare.mType, 0, 6, 1, 0, 0);
+        sub->AddFloat("Size", &flare.mSize, 0.0f, 1000.0f, 0.1f, 0, 0);
+        sub->AddFloat("Position", &flare.mPosition, -100.0f, 100.0f, 0.01f, 0, 0);
+        sub->AddColorRGBA("Color", &flare.mColor, 0.0f, 1.0f, 0.01f, 0, 0);
+    }
+}
 
 LensFlare::~LensFlare() {}
 
@@ -15,6 +58,128 @@ int LensFlare::CheckChildren() {
 
 void LensFlare::DebugDraw() {
     RenderManager::instance_->AddRender(this, 12, 0.0f);
+}
+
+void LensFlare::Render(RenderManager* render) {
+    render->fn_800BDB40(0);
+    if (mUnk04 == 1) {
+        Light* light = render->mScene->GetLight(0);
+        Vector3 dir = -light->mDirection;
+        mPosition = render->mCamera.mPosition + dir * 800.0f;
+    }
+
+    Sphere sphere;
+    sphere.mCenter = mPosition;
+    sphere.mRadius = mRadius;
+    if (render->mCamera.mFrustum.fn_8004FF58(sphere) == 0) {
+        return;
+    }
+
+    AABB box;
+    box.mMin = sphere.mCenter - Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius);
+    box.mMax = sphere.mCenter + Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius);
+    float occluded = RenderManager::instance_->fn_800C169C(box);
+    if (1.0f == occluded) {
+        return;
+    }
+
+    AABB screen = fn_8006FEBC(box);
+    float origArea = (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y);
+    float width = GraphicsDevice::instance_->mWidth;
+    float height = GraphicsDevice::instance_->mHeight;
+    screen.mMin.x = Clamp(screen.mMin.x, 0.0f, width);
+    screen.mMin.y = Clamp(screen.mMin.y, 0.0f, height);
+    screen.mMax.x = Clamp(screen.mMax.x, 0.0f, width);
+    screen.mMax.y = Clamp(screen.mMax.y, 0.0f, height);
+    float clipped = (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y) / origArea;
+    fn_80078938(Clamp((1.0f - occluded) - (1.0f - clipped), 0.0f, 1.0f));
+}
+
+void LensFlare::fn_8007786C(const Vector3& center, const Vector3& axisU, const Vector3& axisV, const Color& color) {
+    DrawHelper::Vertex vertices[10];
+    vertices[0].Set(center, color.ToArgb(), Vector2(0.0f, 1.0f));
+    vertices[1].Set(center + axisU, color.ToArgb(), Vector2(0.0f, 0.0f));
+    vertices[2].Set(center + axisU + axisV, color.ToArgb(), Vector2(1.0f, 0.0f));
+    vertices[3].Set(center + axisV, color.ToArgb(), Vector2(1.0f, 1.0f));
+    vertices[4].Set(center - axisU + axisV, color.ToArgb(), Vector2(1.0f, 0.0f));
+    vertices[5].Set(center - axisU, color.ToArgb(), Vector2(0.0f, 0.0f));
+    vertices[6].Set(center - axisU - axisV, color.ToArgb(), Vector2(1.0f, 0.0f));
+    vertices[7].Set(center - axisV, color.ToArgb(), Vector2(1.0f, 1.0f));
+    vertices[8].Set(center + axisU - axisV, color.ToArgb(), Vector2(1.0f, 0.0f));
+    vertices[9].Set(center + axisU, color.ToArgb(), Vector2(0.0f, 0.0f));
+
+    GXBegin(GX_TRIANGLEFAN, GX_VTXFMT0, 10);
+    for (int i = 0; i < 10; i++) {
+        GXPosition3f32(vertices[i].mPosition.x, vertices[i].mPosition.y, vertices[i].mPosition.z);
+        GXColor1u32(vertices[i].mColor << 8 | vertices[i].mColor >> 24);
+        GXTexCoord2f32(vertices[i].mUV.x, vertices[i].mUV.y);
+    }
+}
+
+void LensFlare::fn_80078938(float rate) {
+    RenderManager* render = RenderManager::instance_;
+    Light* light = render->mScene->GetLight(0);
+    Vector3 lightDir = -light->mDirection;
+    Vector3 lightPos = render->mCamera.mPosition + lightDir * 800.0f;
+    Vector3 right(render->mCamera.mViewMtx.m[0][0],
+                  render->mCamera.mViewMtx.m[0][1],
+                  render->mCamera.mViewMtx.m[0][2]);
+    Vector3 up(render->mCamera.mViewMtx.m[1][0],
+               render->mCamera.mViewMtx.m[1][1],
+               render->mCamera.mViewMtx.m[1][2]);
+
+    // The game sets these four corners up and does not draw them.
+    DrawHelper::Vertex vertices[4];
+    vertices[0].Set(lightPos + up * 50.0f - right * 50.0f, 0xFFFFFFFF, Vector2(0.0f, 0.0f));
+    vertices[1].Set(lightPos + up * 50.0f + right * 50.0f, 0xFFFFFFFF, Vector2(1.0f, 0.0f));
+    vertices[2].Set(lightPos - up * 50.0f - right * 50.0f, 0xFFFFFFFF, Vector2(0.0f, 1.0f));
+    vertices[3].Set(lightPos - up * 50.0f + right * 50.0f, 0xFFFFFFFF, Vector2(1.0f, 1.0f));
+
+    GXSetNumChans(1);
+    GXSetNumTexGens(1);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT0, GX_DF_NONE, GX_AF_NONE);
+    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+
+    GraphicsDevice::instance_->SetZMode(0, 7, false);
+    GraphicsDevice::instance_->fn_80072914(1);
+
+    Matrix3x4 mtx;
+    mtx.SetIdentity();
+    GXLoadPosMtxImm(mtx.m, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+
+    Vector3 screenPos = render->GetScreenPosition(lightPos);
+    screenPos.z = 0.0f;
+    float width = GraphicsDevice::instance_->mWidth;
+    float height = GraphicsDevice::instance_->mHeight;
+    Vector3 center(0.5f * width, 0.5f * height, 1.0f);
+    Vector3 dir(screenPos.x - center.x, screenPos.y - center.y, 0.0f);
+    up = Vector3(0.0f, 1.0f, 0.0f);
+    right = Vector3(1.0f, 0.0f, 0.0f);
+
+    GraphicsDevice::instance_->fn_800761A8();
+
+    for (unsigned int i = 0; i < mUnk18.size(); i++) {
+        Unk18& flare = mUnk18[i];
+        if (flare.mType != 0) {
+            GraphicsDevice::instance_->fn_800763C0(0, &mChild20[flare.mType - 1]);
+            Vector3 v = up * flare.mSize;
+            v.y *= height / width;
+            Vector3 u = right * flare.mSize;
+            fn_8007786C(Vector3(0.5f * width, 0.5f * height, 0.0f) + dir * flare.mPosition, v, u,
+                        Color(flare.mColor.r, flare.mColor.g, flare.mColor.b, rate));
+        }
+    }
 }
 
 int LensFlare::VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
