@@ -555,6 +555,7 @@ config.libs.append({
         Object(NonMatching, "LastCocoonQuadruped.cpp"),
         Object(NonMatching, "LibraryTask.cpp"),
         Object(NonMatching, "LogMessageTask.cpp"),
+        Object(Matching, "main.cpp"),
         Object(NonMatching, "MapPartsArea.cpp"),
         Object(NonMatching, "MapPartsFlare.cpp"),
         Object(NonMatching, "MapPartsGimmickLoc.cpp"),

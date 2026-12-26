@@ -48,7 +48,7 @@ void LoadHandle::fn_80473FCC(const char* name) {
         while (true) {
             Loader::sInstance->LoopExecute();
             if (lbl_8087EE94 != 0) {
-                CallAll(*lbl_8087EE94);
+                lbl_8087EE94->CallAll();
             }
             mCore->VFunc01();
             if (!IsLoading()) {

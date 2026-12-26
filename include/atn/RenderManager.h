@@ -13,6 +13,7 @@
 #include "atn/Vector2.h"
 #include "atn/Vector3.h"
 #include "atn/static_vector.h"
+#include "std/basic_string.h"
 
 #include <revolution/GX.h>
 
@@ -92,11 +93,12 @@ struct RenderKey {
 // IRender::Render and VFunc04.
 class RenderManager {
 public:
-    // Function that is called at one point of a frame. The name is descriptive, the type of the argument is unknown.
+    // Function that is called at one point of a frame. The name is descriptive. main sets functions of the type
+    // void (*)(void*), see the type information at 0x80756168.
     struct FrameCallback {
-        typedef boost::function<void(int)> Function;
+        typedef boost::function<void(void*)> Function;
 
-        FrameCallback(Function function = Function(), int arg = 0);  // 0x800BD94C
+        FrameCallback(Function function = Function(), void* arg = 0);  // 0x800BD94C
 
         void operator()() const {
             if (!mFunction.empty()) {
@@ -105,7 +107,7 @@ public:
         }
 
         Function mFunction;  // +0x00
-        int mArg;            // +0x14
+        void* mArg;          // +0x14
     };
 
     // Texture that gets a copy of the frame buffer after a layer. The name is descriptive.
@@ -117,8 +119,11 @@ public:
     static void fn_800BC798();     // 0x800BC798: creates the RenderConfig and this class
     RenderManager();               // 0x800BC874
     // 0x800BD9C0: allocates the memory for the nodes of the lists and the textures of the screen size. The second
-    // argument is not used.
-    void fn_800BD9C0(int nodeSize, int arg1);
+    // argument is not used; main (0x8047AB98) gives an empty string.
+    void fn_800BD9C0(int nodeSize, const std::string& arg1);
+
+    void fn_80479EA0(FrameCallback::Function function, void* arg) { mUnk8B0 = FrameCallback(function, arg); }  // 0x80479EA0
+    void fn_8047A158(FrameCallback::Function function, void* arg) { mUnk8C8 = FrameCallback(function, arg); }  // 0x8047A158
 
     void fn_800BDB40(Scene* scene);  // 0x800BDB40: sets mScene, null for the main scene
     // Queues an object for the given layer; the float is its sort depth.

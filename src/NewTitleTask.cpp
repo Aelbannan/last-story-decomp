@@ -17,6 +17,7 @@
 #include "MapTask.h"
 #include "MemoryTag.h"
 #include "MenuLoadTask.h"
+#include "ResetShutdown.h"
 #include "SequenceRegister.h"
 #include "atn/AudioDevice.h"
 #include "atn/Csv.h"
@@ -44,19 +45,11 @@
 #include "atn/WiiPad.h"
 #include "gmk/ScriptParam.h"
 
-// Unknown class with the instance pointer 0x8087F9A0, used by the home button menu.
-struct HomeButtonMenuHandle {
-    unsigned char mUnk00[0x24];  // +0x00, unknown
-    int mUnk24;                  // +0x24, 1 while the save file is written
-};
-extern "C" HomeButtonMenuHandle* lbl_8087F9A0;
-
 extern GameSaveBanner* lbl_8087F470;  // set by GameSaveBanner
 
 // Functions that are not decompiled yet. Methods get the object as first argument.
 extern "C" {
 void fn_800CF45C(atn::SoundManager* manager, int frame, int a);
-void fn_805715C8(HomeButtonMenuHandle* menu, int a);
 }
 
 // Missing in the string.h of libs/.
@@ -180,8 +173,8 @@ NewTitleTask::~NewTitleTask() {
     if (atn::WiiPad::instance_ != 0) {
         atn::WiiPad::instance_->mUnk40E0[0] = 0;
     }
-    if (lbl_8087F9A0 != 0 && lbl_8087F9A0->mUnk24 != 0) {
-        lbl_8087F9A0->mUnk24 = 0;
+    if (ResetShutdown::instance_ != 0 && ResetShutdown::instance_->mUnk24 != 0) {
+        ResetShutdown::instance_->mUnk24 = 0;
     }
 }
 
@@ -1004,8 +997,8 @@ void NewTitleTask::LoopExecute() {
                         atn::NandManager::instance_->CreateFileRequest(name, size, error);
                     }
                     fn_80533BE0(STATE_WAIT_FILE);
-                    if (lbl_8087F9A0 != 0) {
-                        lbl_8087F9A0->mUnk24 = 1;
+                    if (ResetShutdown::instance_ != 0) {
+                        ResetShutdown::instance_->mUnk24 = 1;
                     }
                 } else {
                     if (ErrorManager::instance_ != 0) {
@@ -1073,8 +1066,8 @@ void NewTitleTask::LoopExecute() {
             }
             if (atn::NandManager::instance_ != 0) {
                 if (error == 0) {
-                    if (lbl_8087F9A0 != 0) {
-                        lbl_8087F9A0->mUnk24 = 0;
+                    if (ResetShutdown::instance_ != 0) {
+                        ResetShutdown::instance_->mUnk24 = 0;
                     }
                     fn_80533BE0(STATE_END);
                 } else {
@@ -1089,8 +1082,8 @@ void NewTitleTask::LoopExecute() {
             break;
         }
         case STATE_SAVE_ERROR:
-            if (lbl_8087F9A0 != 0 && lbl_8087F9A0->mUnk24 != 0) {
-                lbl_8087F9A0->mUnk24 = 0;
+            if (ResetShutdown::instance_ != 0 && ResetShutdown::instance_->mUnk24 != 0) {
+                ResetShutdown::instance_->mUnk24 = 0;
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) ||
                 atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
@@ -1112,7 +1105,7 @@ void NewTitleTask::LoopExecute() {
                     ErrorManager::instance_->fn_80365320();
                 }
                 if (ErrorManager::instance_->mUnk40 == 0) {
-                    fn_805715C8(lbl_8087F9A0, 0);
+                    ResetShutdown::instance_->fn_805715C8(0);
                     if (atn::SoundManager::instance_ != 0) {
                         fn_800CF45C(atn::SoundManager::instance_, 25, 0);
                     }
@@ -1124,8 +1117,8 @@ void NewTitleTask::LoopExecute() {
             }
             break;
         case STATE_END:
-            if (lbl_8087F9A0 != 0 && lbl_8087F9A0->mUnk24 != 0) {
-                lbl_8087F9A0->mUnk24 = 0;
+            if (ResetShutdown::instance_ != 0 && ResetShutdown::instance_->mUnk24 != 0) {
+                ResetShutdown::instance_->mUnk24 = 0;
             }
             if (mUnk2C8->mTime >= 60 && !mUnk27C.mUnk08.fn_800CB538()) {
                 mUnk268.mUnk08.Release();

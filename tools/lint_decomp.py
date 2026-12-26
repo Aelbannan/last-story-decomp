@@ -341,6 +341,16 @@ _RECORD_VOID_POINTERS = {
     "src/atn/GraphicsDevice.cpp": re.compile(
         r"^\s*(?:void\* (?:mWritePtr|readPtr|writePtr);|static inline void Enqueue\(void\* writePtr,)"
     ),
+    # Callbacks that main sets for a frame. The type information gives their exact type (0x80756168): void (*)(void *).
+    "include/atn/RenderManager.h": re.compile(
+        r"^\s*(?:typedef boost::function<void\(void\*\)> Function;"
+        r"|FrameCallback\(Function function = Function\(\), void\* arg = 0\);|void\* mArg;"
+        r"|void fn_80(?:479EA0|47A158)\(FrameCallback::Function function, void\* arg\) \{)"
+    ),
+    "src/atn/RenderManager.cpp": re.compile(
+        r"^RenderManager::FrameCallback::FrameCallback\(Function function, void\* arg\) :"
+    ),
+    "src/main.cpp": re.compile(r"^static void fn_804799(?:98|CC)\(void\*\) \{"),
     # Texture of a character of the console's font, whose type the library gives: OSGetFontTexture(const char*, void**, ...)
     # and GXInitTexObj(GXTexObj*, void*, ...). It is only passed from one to the other (0x803646C4).
     "include/ErrorManager.h": re.compile(r"^\s*void LoadFontTexture\(void\* texture\);"),

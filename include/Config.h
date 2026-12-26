@@ -342,7 +342,7 @@ public:
 
     static void fn_80185AD4();  // creates instance_
     void fn_80186520();         // builds the debug menu
-    void fn_80187C44();         // turns some debug settings off
+    void fn_80187C44(const char* fileName);  // turns some debug settings off
     float fn_80187CC0(int levelDifference) const;
 
     // Inline; large functions call the weak copies at 0x800F52F8 and 0x802F0998. The names are descriptive.

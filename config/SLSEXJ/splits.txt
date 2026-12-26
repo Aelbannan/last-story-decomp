@@ -2615,14 +2615,17 @@ LogMessageTask.cpp:
 	.sbss       start:0x8087F528 end:0x8087F530
 	.sdata2     start:0x80886F10 end:0x80886F70
 
-unk/unk_8047A4C8.cpp:
-	.text       start:0x8047A4C8 end:0x8047AEBC
+main.cpp:
+	.text       start:0x80479998 end:0x8047B768
 	.rodata     start:0x80756168 end:0x80756310
 	.data       start:0x80790060 end:0x807900A0
+	.bss        start:0x807C8A98 end:0x807C8AB0
+	.sdata      start:0x8087E078 end:0x8087E088
+	.sbss       start:0x8087F530 end:0x8087F540
 	.sdata2     start:0x80886F70 end:0x80886F80
 
 Event/Manager.cpp:
-	.text       start:0x8047C1D8 end:0x80490884
+	.text       start:0x8047B768 end:0x80490884
 	.ctors      start:0x8072D380 end:0x8072D384
 	.rodata     start:0x80756310 end:0x80756690
 	.data       start:0x807900A0 end:0x807901D8

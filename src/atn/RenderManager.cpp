@@ -186,9 +186,9 @@ RenderManager::RenderManager()
     }
 }
 
-RenderManager::FrameCallback::FrameCallback(Function function, int arg) : mFunction(function), mArg(arg) {}
+RenderManager::FrameCallback::FrameCallback(Function function, void* arg) : mFunction(function), mArg(arg) {}
 
-void RenderManager::fn_800BD9C0(int nodeSize, int arg1) {
+void RenderManager::fn_800BD9C0(int nodeSize, const std::string&) {
     mNodes.Create(nodeSize);
     fn_800C5644();
     fn_8007A100();

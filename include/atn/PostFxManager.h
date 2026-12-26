@@ -16,6 +16,7 @@ struct PostFxManagerGroup {
 class PostFxManager : public Task {
 public:
     static PostFxManager* GetInstance();  // 0x804ABF20, name descriptive
+    static PostFxManager* fn_800A8FF0(Task* parent);  // 0x800A8FF0: creates lbl_8087EF8C
 
     virtual ~PostFxManager();
     virtual bool Query();

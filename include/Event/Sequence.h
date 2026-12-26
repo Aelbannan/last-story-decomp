@@ -359,7 +359,7 @@ public:
     Cut* fn_805411E0() const;               // 0x805411E0: the current cut
     Cut* fn_80541214();                     // 0x80541214: the same again
     void SetCurrentCut(int cut);            // 0x80541248
-    Label* FindLabel(int id);               // 0x805412AC
+    Label* FindLabel(int id) const;         // 0x805412AC
     void fn_80541370(int id);               // 0x80541370: jumps to a label, or to a cut with bit 15
     void fn_80541524(int cut, int frame);   // 0x80541524
     void fn_80541538(int cut, int frame);   // 0x80541538
@@ -411,7 +411,7 @@ public:
     // descriptive.
     static Cut* GetFirstCut(Sequence* sequence) { return sequence != 0 ? sequence->FindCut(sequence->mUnk94) : 0; }
     // Inlined in 0x8047EA34; null outside of the list.
-    Cut* GetCut(int index) {
+    Cut* GetCut(int index) const {
         return 0 <= index && index < (int)mCuts.size() ? mCuts[index].get() : 0;
     }
     Cut* FindCut(int id) const {

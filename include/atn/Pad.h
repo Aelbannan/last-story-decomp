@@ -51,6 +51,9 @@ public:
         ANALOG_STICK_9
     };
 
+    static void fn_800A5508();  // 0x800A5508: creates the instances of WiiPad and of this class
+    void fn_800A5554();         // 0x800A5554: once per frame, calls WiiPad::fn_800DDD18
+
     int Press(Port port, Key key) const;   // 0x800A555C, down since this frame
     int fn_800A5584(Port port, Key key) const;  // 0x800A5584, one of the other states of the key
     int Repeat(Port port, Key key) const;  // 0x800A55AC, down since this frame or repeating

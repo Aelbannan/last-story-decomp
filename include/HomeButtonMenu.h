@@ -5,6 +5,10 @@
 #include "atn/IRender.h"
 #include "atn/Texture.h"
 
+namespace atn {
+class Task;
+}
+
 struct HomeButtonMenuSub {
     char mPad00[0x40];
     int mField40;
@@ -22,6 +26,9 @@ struct HomeButtonMenuField {
 
 class HomeButtonMenu : public atn::IRender {
 public:
+    static void fn_804405F8(atn::Task* parent);  // 0x804405F8: creates the instance
+    void fn_8044073C();                          // 0x8044073C: once per frame
+
     virtual ~HomeButtonMenu();
     virtual void Render(atn::RenderManager* render);
 

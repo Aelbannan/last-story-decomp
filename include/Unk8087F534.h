@@ -35,7 +35,7 @@ public:
 
     Record mUnk00;        // +0x00, the whole frame
     Record mUnk18;        // +0x18, the tasks
-    Record mUnk30;        // +0x30, not measured
+    Record mUnk30;        // +0x30, the drawing (callbacks 0x80479998 and 0x804799CC)
     Record mUnk48;        // +0x48, the sound
     Record mUnk60;        // +0x60, the start of the game (0x80366E54)
     float mUnk78;         // +0x78, mUnk00 in microseconds

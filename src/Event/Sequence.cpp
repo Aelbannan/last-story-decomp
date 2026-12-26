@@ -751,7 +751,7 @@ void Sequence::SetCurrentCut(int cut) {
     }
 }
 
-Label* Sequence::FindLabel(int id) {
+Label* Sequence::FindLabel(int id) const {
     for (int i = 0; i < GetCutNum(); i++) {
         Cut* cut = GetCut(i);
         for (int j = 0; j < cut->GetLabelCount(); j++) {

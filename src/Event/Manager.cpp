@@ -88,10 +88,7 @@ void fn_803C3894(GameScene* scene, char* file, unsigned int size, int kind);
 void fn_805477CC(atn::Task* parent);  // creates NpcManager::instance_
 void fn_80334B38(atn::Task* parent);  // creates EnemyManager::instance_
 
-// Methods of Event::Sequence.
-Event::Cut* fn_8047B768(const Event::Sequence* sequence, const Event::Cut* cut);  // the cut after it
-int fn_8047BBBC(const Event::Sequence* sequence, const Event::Cut* cut);          // its length in frames
-Event::Action* fn_8047BFF4(Event::Sequence* sequence);                            // its first ActionMultiAudio
+// Method of Event::Sequence.
 void fn_80576034(Event::Sequence* sequence, const char* fileName, int);
 }
 
@@ -109,6 +106,219 @@ atn::Vector2 lbl_807C8AB0[3] = {
 namespace Event {
 
 Manager* Manager::s_Instance;
+
+// The cut that is played after a cut: the target of its first "check" action (type 8) that leaves it, else the cut
+// that follows.
+static Cut* fn_8047B768(const Sequence* sequence, const Cut* cut) {
+    Cut* next = 0;
+    Cut* follow = sequence->FindCut(cut->fn_8053B02C());
+    int frame = 0;
+    for (int i = 0; i < cut->GetSectionCount(); i++) {
+        Section* section = cut->GetSection(i);
+        if (section->mUnk14 != 0 && section->mUnk0C == 1) {
+            for (int j = 0; j < section->GetChannelCount(); j++) {
+                Channel* channel = section->GetChannel(j);
+                if (channel->mUnk10 != 0 && channel->mUnk0C == 8) {
+                    for (int k = 0; k < channel->GetActionCount(); k++) {
+                        Action* action = channel->GetAction(k);
+                        if (action->mStartFrame < frame) {
+                            continue;
+                        }
+                        int type = action->GetParamInt(0);
+                        if (type == 0) {
+                            int id = action->GetParamInt(1);
+                            if (id & 0x8000) {
+                                int cutId = id & ~0x8000;
+                                if (sequence->FindCut(cutId) != cut) {
+                                    next = sequence->FindCut(cutId);
+                                }
+                            } else {
+                                Label* label = sequence->FindLabel(id);
+                                if (label->mCut != cut) {
+                                    next = label->mCut;
+                                } else {
+                                    frame = label->mUnk10;
+                                }
+                            }
+                        } else if (type == 1) {
+                            int id = action->GetParamInt(1);
+                            if (id & 0x8000) {
+                                int cutId = id & ~0x8000;
+                                if (sequence->FindCut(cutId) != cut) {
+                                    next = sequence->FindCut(cutId);
+                                }
+                            } else {
+                                Label* label = sequence->FindLabel(id);
+                                if (label->mCut != cut) {
+                                    next = label->mCut;
+                                } else {
+                                    frame = label->mUnk10;
+                                }
+                            }
+                        } else if (type == 2 || type == 3) {
+                            int id = action->GetParamInt(5);
+                            if (id & 0x8000) {
+                                int cutId = id & ~0x8000;
+                                if (sequence->FindCut(cutId) != cut) {
+                                    next = sequence->FindCut(cutId);
+                                }
+                            } else {
+                                Label* label = sequence->FindLabel(id);
+                                if (label->mCut != cut) {
+                                    next = label->mCut;
+                                }
+                                if (label->mCut == cut) {
+                                    frame = label->mUnk10;
+                                }
+                            }
+                        }
+                        if (next != 0) {
+                            break;
+                        }
+                    }
+                    if (next != 0) {
+                        break;
+                    }
+                }
+            }
+            if (next != 0) {
+                break;
+            }
+        }
+    }
+    if (next == 0 && follow != cut) {
+        next = follow;
+    }
+    return next;
+}
+
+// Length of a cut in frames: up to the first "check" (8) or "cut adjust" (53) action that ends it, without the frames
+// that the others skip.
+static int fn_8047BBBC(const Sequence* sequence, const Cut* cut) {
+    if (sequence == 0 || cut == 0) {
+        return 0;
+    }
+    sequence->FindCut(cut->fn_8053B02C());  // the result is not used
+    int frame = 0;
+    int end = cut->mUnk2C;
+    int skipped = 0;
+    int isEnd = 0;
+    for (int i = 0; i < cut->GetSectionCount(); i++) {
+        Section* section = cut->GetSection(i);
+        if (section->mUnk14 != 0 && section->mUnk0C == 1) {
+            for (int j = 0; j < section->GetChannelCount(); j++) {
+                Channel* channel = section->GetChannel(j);
+                if (channel->mUnk10 != 0 && (channel->mUnk0C == 53 || channel->mUnk0C == 8)) {
+                    for (int k = 0; k < channel->GetActionCount(); k++) {
+                        Action* action = channel->GetAction(k);
+                        if (action->mStartFrame < frame) {
+                            continue;
+                        }
+                        if (action->mType == 8) {
+                            int type = action->GetParamInt(0);
+                            if (type == 0) {
+                                int id = action->GetParamInt(1);
+                                if (id & 0x8000) {
+                                    int cutId = id & ~0x8000;
+                                    if (sequence->FindCut(cutId) != cut) {
+                                        end = action->mStartFrame;
+                                        isEnd = 1;
+                                        break;
+                                    }
+                                } else {
+                                    Label* label = sequence->FindLabel(id);
+                                    if (label->mCut != cut) {
+                                        end = action->mStartFrame;
+                                        isEnd = 1;
+                                        break;
+                                    }
+                                    frame = label->mUnk10;
+                                    skipped += frame - action->mStartFrame;
+                                }
+                            } else if (type == 1) {
+                                int id = action->GetParamInt(1);
+                                if (id & 0x8000) {
+                                    int cutId = id & ~0x8000;
+                                    if (sequence->FindCut(cutId) != cut) {
+                                        end = action->mStartFrame;
+                                        isEnd = 1;
+                                        break;
+                                    }
+                                } else {
+                                    Label* label = sequence->FindLabel(id);
+                                    if (label->mCut != cut) {
+                                        end = action->mStartFrame;
+                                        isEnd = 1;
+                                        break;
+                                    }
+                                    frame = label->mUnk10;
+                                    skipped += frame - action->mStartFrame;
+                                }
+                            } else if (type == 2 || type == 3) {
+                                int id = action->GetParamInt(5);
+                                if (id & 0x8000) {
+                                    int cutId = id & ~0x8000;
+                                    if (sequence->FindCut(cutId) != cut) {
+                                        end = action->mStartFrame;
+                                        isEnd = 1;
+                                        break;
+                                    }
+                                } else {
+                                    Label* label = sequence->FindLabel(id);
+                                    if (label->mCut != cut) {
+                                        end = action->mStartFrame;
+                                        isEnd = 1;
+                                        break;
+                                    }
+                                    frame = label->mUnk10;
+                                    skipped += frame - action->mStartFrame;
+                                }
+                            }
+                        } else if (action->mType == 53) {
+                            if (action->mEndFrame - action->mStartFrame <= 0) {
+                                end = action->mStartFrame;
+                                isEnd = 1;
+                                break;
+                            }
+                            skipped += action->mEndFrame - action->mStartFrame;
+                            frame = action->mEndFrame;
+                        }
+                    }
+                    if (isEnd) {
+                        break;
+                    }
+                }
+            }
+            if (isEnd) {
+                break;
+            }
+        }
+    }
+    return end - skipped;
+}
+
+// The first "multi-audio play" action (43) whose first parameter is 0.
+static Action* fn_8047BFF4(Sequence* sequence) {
+    for (Cut* cut = Sequence::GetFirstCut(sequence); cut != 0; cut = fn_8047B768(sequence, cut)) {
+        for (int i = 0; i < cut->GetSectionCount(); i++) {
+            Section* section = cut->GetSection(i);
+            if (section->mUnk0C == 1) {
+                for (int j = 0; j < section->GetChannelCount(); j++) {
+                    Channel* channel = section->GetChannel(j);
+                    if (channel->mUnk0C == 43) {
+                        for (int k = 0; k < channel->GetActionCount(); k++) {
+                            Action* action = channel->GetAction(k);
+                            if (action->GetParamInt(0) == 0) {
+                                return action;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 // Turns the second direction towards the first.
 static atn::Vector3 fn_8047C1D8(const atn::Vector3& a, const atn::Vector3& b, float rate) {

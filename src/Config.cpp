@@ -647,7 +647,7 @@ void Config::fn_80186520() {
     config->AddBool("LoadTownSubScript", &mLoadTownSubScript, 0, 0);
 }
 
-void Config::fn_80187C44() {
+void Config::fn_80187C44(const char*) {
     mUnk1B0 = 0;
     mUnk1B4 = "Strap";
     mDrawErrorMessage = 0;

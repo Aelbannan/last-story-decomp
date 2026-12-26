@@ -78,6 +78,8 @@ public:
     static SetConfig* GetInstance() { return instance_; }  // 0x801156C4, name descriptive
     static SetConfig* instance_;  // 0x8087F9C0
 
+    static void fn_8057E8C8();             // 0x8057E8C8: creates instance_
+    void fn_8057EAF4();                    // 0x8057EAF4: builds the debug menu
     void fn_8057EF44();                    // 0x8057EF44: sets the default values
     void SetSoundMode(int mode);           // 0x8057F158
     void SetBrightness(int brightness);    // 0x8057F19C
