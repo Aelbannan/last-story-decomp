@@ -134,17 +134,19 @@ public:
     // New capacity for n more elements (0x80544654, 0x8054474C, 0x804FC8D0). Not const: push_back shares one load of the
     // capacity with it, resize (0x8032BE88) does not.
     size_type grow_by(const size_type n) {
+        const size_type limit = max_size();
         size_type c = cap();
-        if (n > max_size() - c) {
+        if (n > limit - c) {
             __vector_length_error();
         }
+        const size_type third = limit / 3;
         size_type grown;
-        if (c < max_size() / 3) {
+        if (c < third) {
             grown = c + max((c + 1) * 3 / 5, n);
-        } else if (c < max_size() / 3 * 2) {
+        } else if (c < third * 2) {
             grown = c + max((c + 1) / 2, n);
         } else {
-            grown = max_size();
+            grown = limit;
         }
         return grown;
     }
