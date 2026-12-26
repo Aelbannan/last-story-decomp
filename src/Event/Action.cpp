@@ -1,8 +1,11 @@
 #include "Event/Action.h"
 
 #include "Event/Sequence.h"
+#include "atn/MatrixUtil.h"
 #include "atn/Model.h"
 #include "revolution/MTX.h"
+
+#include <algorithm>
 
 extern const atn::Vector3 lbl_807C7030;
 
@@ -11,6 +14,31 @@ namespace Event {
 Action::Action(Channel* channel, int index)
     : mChannel(channel), mType(0), mStartFrame(0), mEndFrame(0), mFadeIn(0), mFadeOut(0) {
     fn_805377F4(channel->mUnk0C, index);
+}
+
+void Action::fn_805377F4(int type, int index) {
+    mType = 0;
+    mStartFrame = 0;
+    mEndFrame = 0;
+    mParams.clear();
+    mForcePoints.clear();
+    mWork.mInt = 0;
+
+    int count;
+    ActionType::Param* params = fn_80008210(type, &count, index);
+    if (params == 0 || count == 0) {
+        return;
+    }
+
+    mType = type;
+    mParams.resize(count);
+    for (int i = 0; i < count; i++) {
+        mParams[i].mInt = params[i].mDefault.mInt;
+        mParams[i].mType = params[i].mType;
+    }
+
+    mForcePoints.push_back(ForcePoint(0.0f, 1.0f));
+    mForcePoints.push_back(ForcePoint(1.0f, 1.0f));
 }
 
 Section* Action::fn_805381A4() {
@@ -58,6 +86,38 @@ atn::Vector3 Action::fn_805382C0(int index) {
     PSMTXRotRad(matrix.m, 'y', rotation);
     PSMTXMultVec(matrix.m, (const Vec*)&offset, (Vec*)&offset);
     offset += actor->fn_80010374();
+    return offset;
+}
+
+atn::Vector3 Action::fn_805384D0(int index) {
+    Sequence* sequence = fn_805381CC();
+    Actor* actor = sequence->mActors.Find(GetParamInt(index));
+    atn::Vector3 offset;
+    offset.x = GetParamFloat(index + 2);
+    offset.y = GetParamFloat(index + 3);
+    offset.z = GetParamFloat(index + 4);
+    if (actor->GetState() == 6) {
+        return sequence->fn_80541BDC(offset);
+    }
+    const atn::ModelBase* model = actor->fn_80012A1C();
+    int nodeId = GetParamInt(index + 1);
+    if (model != 0 && nodeId != 0) {
+        const atn::Matrix3x4* mtx = model->fn_80012C3C(nodeId);
+        if (mtx != 0) {
+            atn::Vector3 rotation = atn::fn_80011034(atn::GetRow(*mtx, 2));
+            float angle = rotation.y;
+            atn::Matrix3x4 matrix;
+            PSMTXRotRad(matrix.m, 'y', angle);
+            PSMTXMultVec(matrix.m, (const Vec*)&offset, (Vec*)&offset);
+            offset += atn::GetTranslation(*mtx);
+        }
+    } else {
+        float rotation = actor->fn_80011964();
+        atn::Matrix3x4 matrix;
+        PSMTXRotRad(matrix.m, 'y', rotation);
+        PSMTXMultVec(matrix.m, (const Vec*)&offset, (Vec*)&offset);
+        offset += actor->fn_80010374();
+    }
     return offset;
 }
 
@@ -161,6 +221,53 @@ float Action::fn_805393A8(int frame) {
     int length = mEndFrame - mStartFrame;
     int elapsed = frame - mStartFrame;
     return (float)elapsed / (float)length;
+}
+
+// These three are inlined in 0x805393FC, the stack slots show that the search and the sort are functions of their own.
+// The names are descriptive.
+static inline float ClampForceValue(float value) {
+    float t = 1.0f <= value ? 1.0f : value;
+    return 0.0f >= t ? 0.0f : t;
+}
+
+static inline int FindForcePoint(const std::vector<Action::ForcePoint>& points, float rate) {
+    for (int i = 0; i < (int)points.size(); i++) {
+        if (rate == points[i].mRate) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline void SortForcePoints(std::vector<Action::ForcePoint>& points) {
+    std::sort(points.begin(), points.end(), Action::fn_8053985C);
+}
+
+// Adds a key to the curve or replaces the one at the same position, returns its index.
+int Action::fn_805393FC(const ForcePoint& point) {
+    ForcePoint clamped = point;
+    clamped.mRate = ClampForceValue(clamped.mRate);
+    clamped.mForce = ClampForceValue(clamped.mForce);
+
+    int index = FindForcePoint(mForcePoints, clamped.mRate);
+    if (index == -1) {
+        mForcePoints.push_back(clamped);
+    } else {
+        mForcePoints[index] = clamped;
+    }
+
+    SortForcePoints(mForcePoints);
+
+    for (int i = 0; i < (int)mForcePoints.size(); i++) {
+        if (clamped.mRate == mForcePoints[i].mRate && clamped.mForce == mForcePoints[i].mForce) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+bool Action::fn_8053985C(const ForcePoint& a, const ForcePoint& b) {
+    return a.mRate < b.mRate;
 }
 
 // Value of the force curve at a position in the action.

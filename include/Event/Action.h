@@ -79,6 +79,9 @@ public:
 
     // Nested type name from the RSO. One key of the curve that 0x8053A2EC evaluates.
     struct ForcePoint {
+        ForcePoint() {}
+        ForcePoint(float rate, float force) : mRate(rate), mForce(force) {}
+
         float mRate;   // +0x00: position in the action, 0 to 1
         float mForce;  // +0x04
     };
@@ -121,6 +124,8 @@ public:
     Param* fn_802245C0(const char* name) { return fn_805392C0(fn_800DC880(name, 0)); }  // weak at 0x802245C0
     Param* fn_80539334(unsigned int id);
     float fn_805393A8(int frame);
+    int fn_805393FC(const ForcePoint& point);
+    static bool fn_8053985C(const ForcePoint& a, const ForcePoint& b);
     float fn_8053A2EC(float rate);
 
     bool HasParam(int index) const { return index >= 0 && index < (int)mParams.size(); }

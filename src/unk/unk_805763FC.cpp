@@ -16,7 +16,6 @@ Event::Label* fn_8053B034(Event::Cut* cut, int id);              // adds a label
 Event::Section* fn_8053B82C(Event::Cut* cut, int type);          // adds a section
 Event::Channel* fn_8053C78C(Event::Section* section);            // adds a channel
 Event::Action* fn_8053A514(Event::Channel* channel, int index);  // adds an action
-void fn_805393FC(Event::Action* action, const Event::Action::ForcePoint* point);
 unsigned int fn_80575F10(Event::Sequence* sequence);  // size of the file
 const char* fn_80575F70(Event::Sequence* sequence);   // data of the file
 void fn_80575FD0(Event::Sequence* sequence);          // frees the file
@@ -800,7 +799,7 @@ static int fn_8057D59C(unsigned int id, unsigned int size, const char* data, Seq
     Event::Action::ForcePoint point;
     point.mRate = chunk.mRate;
     point.mForce = chunk.mForce;
-    fn_805393FC(action, &point);
+    action->fn_805393FC(point);
     return sizeof(chunk);
 }
 
