@@ -44,6 +44,7 @@ public:
     CharaTask* fn_8022960C(const Actor* actor);    // 0x8022960C: head that shows this actor, 0 if there is none
     void fn_802297AC();                            // 0x802297AC
 
+    // The name is descriptive.
     struct PlaceInfo {
         float mX;    // +0x00
         float mY;    // +0x04
@@ -66,6 +67,7 @@ private:
     };
 
     static std::string fn_80228928(const Actor* actor, int expression);  // 0x80228928
+    // Inlined in 0x802280B4 and 0x80228AF8, the names are descriptive.
     static unsigned int MakeKey(const Actor* actor, int expression);
     Head* FindHead(const Actor* actor, int expression);
 

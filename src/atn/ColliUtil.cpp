@@ -815,6 +815,7 @@ bool fn_80054038(ColliEntry* entry, const ColliSegment& segment, const ColliTria
     return true;
 }
 
+// Both functions are inlined in 0x8005454C, the names are descriptive.
 inline bool IsSegmentInAABB(const ColliSegment& segment, const AABB& bounds) {
     if (bounds.mMin.x > segment.mStart.x && bounds.mMin.x > segment.mEnd.x) {
         return false;

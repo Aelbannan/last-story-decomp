@@ -23,6 +23,9 @@ public:
     void UpdatePlaying();          // 0x80360EA4, name descriptive: starts or stops the sound
     void SetPlaying(int playing);  // 0x8036102C, name descriptive
     int IsPlaying() const { return mPlaying; }  // inlined in 0x803608A8, name descriptive
+    EnvSeParam* GetParam() { return mParam; }  // inlined in EnvSeLine, name descriptive
+
+    static void fn_80361100(atn::MindowsListener* listener, int** value);  // 0x80361100
 
 protected:
     int mIndex;                     // +0x48, index into EnvSeManager::mSounds

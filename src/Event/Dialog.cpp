@@ -69,7 +69,7 @@ inline Dialog::Head* Dialog::FindHead(const Actor* actor, int expression) {
             return &mHeads[i];
         }
     }
-    fn_80228928(actor, expression);
+    fn_80228928(actor, expression);  // the game does not use the name (0x80228BB0)
     return 0;
 }
 
@@ -451,6 +451,7 @@ void Dialog::fn_802297AC() {
             dof.mUnk18 = atn::Lerp(mDof.mUnk18, sUnk8087DBC0, rate);
             dof.mUnk1C = atn::Lerp(mDof.mUnk1C, sUnk8087DBC4, rate);
             dof.mUnk28 = atn::Lerp(mDof.mUnk28, sUnk8087DBC8, rate);
+            // The game reads mUnk28 here too (0x80229974).
             dof.mUnk2C = atn::Lerp(mDof.mUnk28, sUnk8087DBCC, rate);
             atn::RenderConfig::instance_->SetDof(dof);
 
