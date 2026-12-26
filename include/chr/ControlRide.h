@@ -9,6 +9,9 @@ namespace chr {
 // Vtable 0x80781F70.
 class ControlRide : public ControlBase {
 public:
+    ControlRide(CharaTask* owner, CharaTask* target) : ControlBase(owner), mUnk08(target), mUnk0C(0) {
+        mOwner->mUnk560 = 0x79;
+    }
     virtual int VFunc01();  // slot 1, 0x801C6F90
     virtual void VFunc05();  // slot 5, 0x801C702C
 
@@ -21,7 +24,6 @@ private:
 class ControlRideBeast : public ControlBase {
 public:
     ControlRideBeast(CharaTask* owner, CharaTask* beast);  // 0x801C706C
-    virtual ~ControlRideBeast();  // slot 0, 0x801C78D8
     virtual int VFunc01();  // slot 1, 0x801C71A8
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801C7390
     virtual void VFunc05();  // slot 5, 0x801C7350

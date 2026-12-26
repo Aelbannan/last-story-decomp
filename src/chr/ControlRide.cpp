@@ -1,5 +1,8 @@
 #include "chr/ControlRide.h"
 
+#include <boost/bind.hpp>
+
+#include "MemoryTag.h"
 #include "chr/ControlExtern.h"
 
 namespace chr {
@@ -27,14 +30,52 @@ void ControlRide::VFunc05() {
     mOwner->mUnkF1C = 0;
 }
 
+ControlRideBeast::ControlRideBeast(CharaTask* owner, CharaTask* beast)
+    : ControlBase(owner), mUnk08(owner), mUnk0C(beast) {
+    mOwner->mUnk560 = 0x8A;
+    mUnk08->mModel.mUnk34C = 1;
+    mUnk08->mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mUnk08->mModel.SetMotionSpeed(0, 1.0f);
+    mUnk08->mModel.SetMotion(0, 0x1F2, 0.0f, 0, 0, 0.1f, 1);
+    mUnk10 = mUnk08->GetPosition();
+    mUnk1C = mUnk0C->GetModel()->GetNodeMatrix("seatpoint")->GetTranslation();
+    mUnk28 = mUnk08->GetDirection();
+    mUnk34 = mUnk0C->GetDirection();
+}
+
+int ControlRideBeast::VFunc01() {
+    if (mUnk08->mModel.GetMotionFrame(0) < mUnk08->mModel.GetMotionEndFrame(0)) {
+        atn::Model& model = mUnk08->mModel;
+        float rate;
+        if (0.0f == model.GetMotionFrame(0)) {
+            rate = 0.0f;
+        } else {
+            rate = model.GetMotionFrame(0) / model.GetMotionEndFrame(0);
+        }
+        atn::Vector3 diff = mUnk1C - mUnk10;
+        float dist = diff.fn_8000D3A4();
+        dist *= rate;
+        diff.fn_800F7FF0();
+        mUnk08->SetPosition(mUnk10 + diff * dist);
+        atn::Vector3 rot = mUnk34 - mUnk28;
+        rot *= rate;
+        mUnk08->SetRotation(mUnk28 + rot);
+        return 0;
+    }
+    return 1;
+}
+
 void ControlRideBeast::VFunc05() {
     mOwner->fn_8017AC3C(0);
     mOwner->mUnkF1C = 0;
 }
 
-// The original destructors are implicit and come out with the vtable. These classes have no vtable
-// here until VFunc01 is decompiled, so their destructors are written out.
-
-ControlRideBeast::~ControlRideBeast() {}
+boost::function<void()> ControlRideBeast::VFunc02() const {
+    if (mUnk0C != 0 && mUnk0C->mAIData.mUnkC0 == 0) {
+        return boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false);
+    }
+    return boost::bind(&CharaTask::SetProgramControl, mOwner,
+                       new (MEMORY_TAG_0, "", "", 0) ControlRide(mOwner, mUnk0C));
+}
 
 }  // namespace chr
