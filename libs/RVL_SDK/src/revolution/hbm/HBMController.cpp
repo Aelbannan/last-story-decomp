@@ -119,10 +119,10 @@ Controller::~Controller() {
 }
 
 void Controller::initCallback() {
-    s32 type;
+    u32 type;
 
-    void (*prev)(void) = WPADIsUsedCallbackByKPAD();
-    WPADSetCallbackByKPAD(NULL);
+    BOOL prev = WPADIsUsedCallbackByKPAD();
+    WPADSetCallbackByKPAD(FALSE);
 
     mOldConnectCallback =
         WPADSetConnectCallback(mHBController.chan, wpadConnectCallback);
@@ -146,9 +146,9 @@ void Controller::initCallback() {
 
 void Controller::clearCallback() {
     WPADControlSpeaker(mHBController.chan, WPAD_SPEAKER_ON, NULL);
-    WPADSetCallbackByKPAD(NULL);
+    WPADSetCallbackByKPAD(FALSE);
     WPADSetConnectCallback(mHBController.chan, mOldConnectCallback);
-    WPADSetCallbackByKPAD(reinterpret_cast<void (*)(void)>(1));
+    WPADSetCallbackByKPAD(TRUE);
     WPADSetExtensionCallback(mHBController.chan, mOldExtensionCallback);
 }
 

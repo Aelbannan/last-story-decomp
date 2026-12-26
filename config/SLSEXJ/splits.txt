@@ -4464,21 +4464,53 @@ revolution/tpl/TPL.c:
 
 revolution/kpad/KPAD.c:
 	.text       start:0x80653EE0 end:0x80658DB0
+	.data       start:0x807B8960 end:0x807B8A28
+	.bss        start:0x80828318 end:0x80829DC0
+	.sdata      start:0x8087EB20 end:0x8087EBA8
+	.sbss       start:0x80880190 end:0x808801E8
+	.sdata2     start:0x80888898 end:0x80888938
 
 revolution/kpad/KMPLS.c:
 	.text       start:0x80658DB0 end:0x8065AED0
+	.data       start:0x807B8A28 end:0x807B8A70
+	.sbss       start:0x808801E8 end:0x808801F0
+	.sdata2     start:0x80888938 end:0x808889C0
 
 revolution/kpad/KZMplsTestSub.c:
 	.text       start:0x8065AED0 end:0x8065B8E0
+	.data       start:0x807B8A70 end:0x807B8A98
+	.sdata2     start:0x808889C0 end:0x808889D0
 
 revolution/usb/usb.c:
 	.text       start:0x8065B8E0 end:0x8065CE30
 
 revolution/wpad/WPAD.c:
-	.text       start:0x8065CE30 end:0x8066AA60
+	.text       start:0x8065CE30 end:0x80667E40
+	.rodata     start:0x807650B8 end:0x80765188
+	.data       start:0x807B92C8 end:0x807B9558
+	.bss        start:0x80829DC0 end:0x8082DDA0
+	.sdata      start:0x8087EBB8 end:0x8087EBD0
+	.sbss       start:0x80880200 end:0x80880280
+	.sdata2     start:0x808889D0 end:0x808889D8
 
 revolution/wpad/WPADHIDParser.c:
-	.text       start:0x8066AA60 end:0x8066E8F0
+	.text       start:0x80667E40 end:0x8066D0B0
+	.rodata     start:0x80765188 end:0x807651B8
+	.data       start:0x807B9558 end:0x807B9658
+	.bss        start:0x8082DDA0 end:0x8082DE00
+	.sbss       start:0x80880280 end:0x80880298
+	.sdata2     start:0x808889D8 end:0x80888A50
+
+revolution/wpad/WPADEncrypt.c:
+	.text       start:0x8066D0B0 end:0x8066DF70
+	.data       start:0x807B9658 end:0x807BA8B8
+	.sbss       start:0x80880298 end:0x808802A0
+
+revolution/wpad/WPADMem.c:
+	.text       start:0x8066DF70 end:0x8066E080
+
+revolution/wpad/unk_8066E080.c:
+	.text       start:0x8066E080 end:0x8066E8F0 align:16
 
 revolution/wud/WUD.c:
 	.text       start:0x8066E8F0 end:0x80673FD0
@@ -5333,24 +5365,39 @@ qr2/qr2regkeys.c:
 	.data       start:0x807C5220 end:0x807C5778
 
 ghttp/ghttpBuffer.c:
-	.text       start:0x806F1E10 end:0x806F2624
+	.text       start:0x806F1E10 end:0x806F2750
 	.data       start:0x807C5778 end:0x807C5788
 
 ghttp/ghttpCallbacks.c:
 	.text       start:0x806F2750 end:0x806F2880
 
 ghttp/ghttpCommon.c:
-	.text       start:0x806F2880 end:0x806F2D24
+	.text       start:0x806F2880 end:0x806F2E6C
 	.data       start:0x807C5788 end:0x807C5790
+	.bss        start:0x80862120 end:0x80862128
+
+ghttp/ghttpConnection.c:
+	.text       start:0x806F2E70 end:0x806F3804
+	.data       start:0x807C5790 end:0x807C57A0
+	.bss        start:0x80862128 end:0x80862138
 
 ghttp/ghttpEncryption.c:
 	.text       start:0x806F3810 end:0x806F3C38
 	.data       start:0x807C57A0 end:0x807C57B0
 
+ghttp/ghttpMain.c:
+	.text       start:0x806F3C40 end:0x806F4278
+	.bss        start:0x80862138 end:0x80862140
+
 ghttp/ghttpPost.c:
 	.text       start:0x806F4280 end:0x806F5920
 	.rodata     start:0x8076B6D8 end:0x8076B6E0
 	.data       start:0x807C57B0 end:0x807C5A08
+
+ghttp/ghttpProcess.c:
+	.text       start:0x806F5920 end:0x806F7554
+	.rodata     start:0x8076B6E0 end:0x8076B6F0
+	.data       start:0x807C5A08 end:0x807C5B30
 
 gstats/gbucket.c:
 	.text       start:0x806F7560 end:0x806F87A0

@@ -1,5 +1,7 @@
 #include <revolution/KPAD.h>
 #include <revolution/WPAD.h>
+#include <revolution/kpad/KMPLS.h>
+#include <revolution/wpad/WPADInternal.h>
 
 #include <math.h>
 
@@ -75,20 +77,6 @@ typedef struct KMPLSWork {
     void (*callback)(s32 chan, KPADMPStatus* status);  // at 0x4
     KMPLSChannel channels[WPAD_MAX_CONTROLLERS];       // at 0x8
 } KMPLSWork;
-
-// WPAD.c
-extern u8 fn_80664950(s32 chan);
-extern s32 fn_80665B30(s32 chan, u8 command, WPADCallback callback);
-extern void fn_80665EA0(s32 chan, WPADMPConfig* fast, WPADMPConfig* slow);
-
-// KZMplsTestSub.c
-extern KPADMPDir lbl_807B8A70;
-extern s32 fn_8065AED0(f32 x);
-extern f32 fn_8065AF20(Vec* v);
-extern void fn_8065AFB0(KPADMPDir* dir, f32 limit);
-extern void fn_8065B320(KPADMPDir* out, Vec* from, Vec* to);
-extern void fn_8065B630(KPADMPDir* rot, KPADMPDir* in, KPADMPDir* out);
-extern void fn_8065B7F0(KPADMPDir* a, KPADMPDir* b, KPADMPDir* out, f32 t);
 
 // One row for every mode, one column for every axis
 static s32 lbl_807B8A28[3][3] = {
@@ -442,11 +430,11 @@ s32 fn_80659B20(KMPLSChannel* p, KPADUnifiedWpadStatus* sample) {
     f64 value;
     f64 weight;
 
-    if (sample->u.mp.stat & WPAD_MPLS_STAT_PITCH_SLOW) {
-        zero = p->slow.axis[0].zero;
+    if (sample->u.mp.stat & WPAD_MPLS_STATUS_PITCH_SLOW_MODE) {
+        zero = p->slow.pitchZero;
         scale = p->slow_scale[0];
     } else {
-        zero = p->fast.axis[0].zero;
+        zero = p->fast.pitchZero;
         scale = p->fast_scale[0];
     }
 
@@ -477,11 +465,11 @@ s32 fn_80659C10(KMPLSChannel* p, KPADUnifiedWpadStatus* sample) {
     f64 value;
     f64 weight;
 
-    if (sample->u.mp.stat & WPAD_MPLS_STAT_YAW_SLOW) {
-        zero = p->slow.axis[1].zero;
+    if (sample->u.mp.stat & WPAD_MPLS_STATUS_YAW_SLOW_MODE) {
+        zero = p->slow.yawZero;
         scale = p->slow_scale[1];
     } else {
-        zero = p->fast.axis[1].zero;
+        zero = p->fast.yawZero;
         scale = p->fast_scale[1];
     }
 
@@ -512,11 +500,11 @@ s32 fn_80659D00(KMPLSChannel* p, KPADUnifiedWpadStatus* sample) {
     f64 value;
     f64 weight;
 
-    if (sample->u.mp.stat & WPAD_MPLS_STAT_ROLL_SLOW) {
-        zero = p->slow.axis[2].zero;
+    if (sample->u.mp.stat & WPAD_MPLS_STATUS_ROLL_SLOW_MODE) {
+        zero = p->slow.rollZero;
         scale = p->slow_scale[2];
     } else {
-        zero = p->fast.axis[2].zero;
+        zero = p->fast.rollZero;
         scale = p->fast_scale[2];
     }
 
@@ -865,21 +853,21 @@ void fn_8065A8B0(s32 chan) {
     }
 
     fn_80665EA0(chan, &p->fast, &p->slow);
-    if (0.0f == p->fast.axis[0].one || 0.0f == p->fast.axis[1].one ||
-        0.0f == p->fast.axis[2].one || 0.0f == p->slow.axis[0].one ||
-        0.0f == p->slow.axis[1].one || 0.0f == p->slow.axis[2].one) {
+    if (0.0f == p->fast.pitchScale || 0.0f == p->fast.yawScale ||
+        0.0f == p->fast.rollScale || 0.0f == p->slow.pitchScale ||
+        0.0f == p->slow.yawScale || 0.0f == p->slow.rollScale) {
         p->fast_scale[0] = 0.0;
         return;
     }
 
     value = 5242.879375 * p->fast.degrees;
-    p->fast_scale[0] = value / p->fast.axis[0].one;
-    p->fast_scale[1] = value / p->fast.axis[1].one;
-    p->fast_scale[2] = value / p->fast.axis[2].one;
+    p->fast_scale[0] = value / p->fast.pitchScale;
+    p->fast_scale[1] = value / p->fast.yawScale;
+    p->fast_scale[2] = value / p->fast.rollScale;
     value = 5242.879375 * p->slow.degrees;
-    p->slow_scale[0] = value / p->slow.axis[0].one;
-    p->slow_scale[1] = value / p->slow.axis[1].one;
-    p->slow_scale[2] = value / p->slow.axis[2].one;
+    p->slow_scale[0] = value / p->slow.pitchScale;
+    p->slow_scale[1] = value / p->slow.yawScale;
+    p->slow_scale[2] = value / p->slow.rollScale;
 
     p->calib_state = 1;
     start_calibration(chan);
@@ -949,14 +937,14 @@ void fn_8065AA80(s32 chan, KPADMPStatus* status, s32 index, s32 count,
     }
 
     mode = 2;
-    if (WPADProbe(chan, (s32*)&type) != WPAD_ERR_NO_CONTROLLER &&
-        (type == WPAD_DEV_MPLS || type == WPAD_DEV_MPLS_FREESTYLE ||
-         type == WPAD_DEV_MPLS_CLASSIC || type == WPAD_DEV_INITIALIZING)) {
+    if (WPADProbe(chan, &type) != WPAD_ERR_NO_CONTROLLER &&
+        (type == WPAD_DEV_MOTION_PLUS || type == WPAD_DEV_MPLS_PT_FS ||
+         type == WPAD_DEV_MPLS_PT_CLASSIC || type == WPAD_DEV_MPLS_PT_UNKNOWN)) {
         mpls_mode = fn_80664950(chan);
         if (mpls_mode == 4) {
             mode = 0;
         } else if (mpls_mode != 0) {
-            p->mode = mode = type != WPAD_DEV_MPLS;
+            p->mode = mode = type != WPAD_DEV_MOTION_PLUS;
         }
     }
     set_mode(chan, mode);

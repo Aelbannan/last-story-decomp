@@ -1004,7 +1004,7 @@ void HomeButton::calc(const HBMControllerData* pController) {
 
         if (mDisConnectCount > 0) {
             for (i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-                s32 type;
+                u32 type;
                 if (WPADProbe(i, &type) != WPAD_ERR_NO_CONTROLLER) {
                     break;
                 }
@@ -1725,7 +1725,7 @@ void HomeButton::update(const HBMControllerData* pController) {
 
                     if (pController->wiiCon[i].kpad->dpd_valid_fg <= 0) {
                         s32 result;
-                        s32 type;
+                        u32 type;
                         result = WPADProbe(i, &type);
 
                         if (pController->wiiCon[i].kpad->wpad_err !=

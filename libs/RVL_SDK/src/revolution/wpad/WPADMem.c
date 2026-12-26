@@ -1,50 +1,46 @@
-// Decompiled: WPADMem.c - Wii Remote memory block / extended register helpers
-// High-level C reconstruction of RVL_SDK/src/revolution/wpad/WPADMem
-
 #include <revolution/OS.h>
-#include <revolution/wpad/WPAD.h>
-#include <revolution/wpad/WPADInternal.h>
+#include <revolution/WPAD.h>
+#include <revolution/WPAD/WPADInternal.h>
 
-/* Defined in WPAD.c (retail bss object). */
-extern WPADCB* __rvl_p_wpadcb[WPAD_MAX_CONTROLLERS];
+void WPADiClearMemBlock(s32 chan) {
+    WPADMemBlock* block = &__rvl_p_wpadcb[chan]->memBlock;
 
-void WPADiClearMemBlock(int index) {
-    WPADCB* block = __rvl_p_wpadcb[index];
-    block->memBlock_0x00 = 0;
-    block->memBlock_0x04 = 0;
-    block->memBlock_0x08 = 0;
-    block->memBlock_0x0C = 0;
-    block->memBlock_0x10 = NULL;
+    block->at_0x00 = 0;
+    block->at_0x04 = 0;
+    block->at_0x08 = 0;
+    block->at_0x0c = 0;
+    block->at_0x10 = NULL;
 }
 
-s32 WPADWriteExtReg(s32 chan, const void* pData, u32 len, u32 offset,
-                    WPADCallback callback) {
-    WPADCB* p_wpadcb = __rvl_p_wpadcb[chan];
-    s32 status;
+s32 WPADWriteExtReg(s32 chan, const void* pData, u16 len, s32 type, u16 addr,
+                    WPADCallback pCallback) {
+    WPADCB* p = __rvl_p_wpadcb[chan];
     BOOL handshakeFinished;
-    s32 result;
+    s32 status;
+    BOOL enabled = OSDisableInterrupts();
 
-    {
-        BOOL enabled = OSDisableInterrupts();
-        status = p_wpadcb->status;
-        handshakeFinished = p_wpadcb->handshakeFinished;
-        OSRestoreInterrupts(enabled);
-    }
+    status = p->status;
+    handshakeFinished = p->handshakeFinished;
+    OSRestoreInterrupts(enabled);
 
-    result = status;
-    if (status != -1) {
-        if (handshakeFinished == 0) {
-            result = WPAD_ERR_COMMUNICATION_ERROR;
+    if (status != WPAD_ERR_NO_CONTROLLER) {
+        if (!handshakeFinished) {
+            status = WPAD_ERR_COMMUNICATION_ERROR;
         } else {
-            BOOL sent = WPADiSendWriteData(&p_wpadcb->stdCmdQueue, pData, len,
-                                           0x04A40000 | offset, callback);
-            result = sent ? 0 : WPAD_ERR_COMMUNICATION_ERROR;
+            if (WPADiSendWriteData(
+                    &p->stdCmdQueue, pData, len,
+                    0x04000000 | (((u8)type << 16) | (addr & 0xFFFF)),
+                    pCallback)) {
+                status = WPAD_ERR_OK;
+            } else {
+                status = WPAD_ERR_COMMUNICATION_ERROR;
+            }
         }
     }
 
-    if (result != WPAD_ERR_OK && callback != NULL) {
-        callback(chan, result);
+    if (status != WPAD_ERR_OK && pCallback != NULL) {
+        pCallback(chan, status);
     }
 
-    return result;
+    return status;
 }

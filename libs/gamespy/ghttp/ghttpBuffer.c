@@ -382,3 +382,56 @@ void ghiResetBuffer(GHIBuffer* buffer) {
   if (!buffer->readOnly)
     *buffer->data = '\0';
 }
+
+GHTTPBool ghiSendBufferedData(struct GHIConnection* connection) {
+  int rcode;
+  int writeFlag;
+  int exceptFlag;
+  char* data;
+  int len;
+
+  // Loop while we can send.
+  //////////////////////////
+  do {
+    if (connection->encryptor.mEngine == GHTTPEncryptionEngine_None ||
+        connection->encryptor.mEncryptOnBuffer == GHTTPTrue) {
+      rcode =
+          GSISocketSelect(connection->socket, NULL, &writeFlag, &exceptFlag);
+      if ((gsiSocketIsError(rcode)) || ((rcode == 1) && exceptFlag)) {
+        connection->completed = GHTTPTrue;
+        connection->result = GHTTPSocketFailed;
+        if (gsiSocketIsError(rcode))
+          connection->socketError = GOAGetLastError(connection->socket);
+        else
+          connection->socketError = 0;
+        return GHTTPFalse;
+      }
+      if ((rcode < 1) || !writeFlag) {
+        // Can't send anything.
+        ///////////////////////
+        return GHTTPTrue;
+      }
+    }
+
+    // Figure out what, and how much, to send.
+    //////////////////////////////////////////
+    data = (connection->sendBuffer.data + connection->sendBuffer.pos);
+    len = (connection->sendBuffer.len - connection->sendBuffer.pos);
+
+    // Do the send.
+    ///////////////
+    rcode = ghiDoSend(connection, data, len);
+    switch (rcode) {
+    case -1: // there was an error
+      return GHTTPFalse;
+    case -2: // nothing could be sent now
+      return GHTTPTrue;
+    }
+
+    // Update the position.
+    ///////////////////////
+    connection->sendBuffer.pos += rcode;
+  } while (connection->sendBuffer.pos < connection->sendBuffer.len);
+
+  return GHTTPTrue;
+}

@@ -40,16 +40,15 @@ typedef enum {
     WPAD_LIB_STATUS_4 = WUD_LIB_STATUS_4,
 } WPADLibStatus;
 
-typedef enum {
-    WPAD_ERR_OK = 0,
-    WPAD_ERR_NO_CONTROLLER = -1,
-    WPAD_ERR_COMMUNICATION_ERROR = -2,
-    WPAD_ERR_TRANSFER = -3,
-    WPAD_ERR_INVALID = -4,
-    WPAD_ERR_CORRUPTED = -7,
+// Results
+#define WPAD_ERR_OK 0
+#define WPAD_ERR_NO_CONTROLLER -1
+#define WPAD_ERR_COMMUNICATION_ERROR -2
+#define WPAD_ERR_TRANSFER -3
+#define WPAD_ERR_INVALID -4
+#define WPAD_ERR_CORRUPTED -7
 
-    WPAD_ERR_BUSY = WPAD_ERR_COMMUNICATION_ERROR,
-} WPADResult;
+#define WPAD_ERR_BUSY WPAD_ERR_COMMUNICATION_ERROR
 
 typedef enum {
     WPAD_SYNC_BUSY = WUD_RESULT_SYNC_BUSY,
@@ -114,17 +113,17 @@ typedef enum {
     WPAD_DEV_CLASSIC,
     WPAD_DEV_BALANCE_CHECKER,
     WPAD_DEV_VSM,
-    WPAD_DEV_MPLS,
-    WPAD_DEV_MPLS_FREESTYLE,
-    WPAD_DEV_MPLS_CLASSIC,
-    WPAD_DEV_NUNCHUK = WPAD_DEV_MPLS_CLASSIC, // the name in HBMBase.cpp
+    WPAD_DEV_MOTION_PLUS,
+    WPAD_DEV_MPLS_PT_FS,
+    WPAD_DEV_MPLS_PT_CLASSIC,
+
+    WPAD_DEV_NUNCHUK = 7,
 
     WPAD_DEV_TRAIN = 16,
     WPAD_DEV_GUITAR,
     WPAD_DEV_DRUM,
     WPAD_DEV_TAIKO,
     WPAD_DEV_TURNTABLE,
-    WPAD_DEV_BULK_0,
     WPAD_DEV_BULK_1,
     WPAD_DEV_BULK_2,
     WPAD_DEV_BULK_3,
@@ -132,9 +131,10 @@ typedef enum {
     WPAD_DEV_BULK_5,
     WPAD_DEV_BULK_6,
     WPAD_DEV_BULK_7,
+    WPAD_DEV_BULK_8,
     WPAD_DEV_29,
 
-    WPAD_DEV_INITIALIZING = 250,
+    WPAD_DEV_MPLS_PT_UNKNOWN = 250,
     WPAD_DEV_FUTURE = 251,
     WPAD_DEV_NOT_SUPPORTED = 252,
     WPAD_DEV_NOT_FOUND = 253,
@@ -155,10 +155,19 @@ typedef enum {
     WPAD_FMT_CLASSIC_BTN_ACC,
     WPAD_FMT_CLASSIC_BTN_ACC_DPD,
 
-    WPAD_FMT_TR_BTN,
-    WPAD_FMT_TR_BTN_ACC,
     WPAD_FMT_BTN_ACC_DPD_EXTENDED,
-    WPAD_FMT_WBC_BTN_ACC,
+
+    WPAD_FMT_TRAIN,
+    WPAD_FMT_GUITAR,
+    WPAD_FMT_BALANCE_CHECKER,
+    WPAD_FMT_VSM,
+    WPAD_FMT_14,
+    WPAD_FMT_DRUM,
+    WPAD_FMT_MOTION_PLUS,
+    WPAD_FMT_TAIKO,
+    WPAD_FMT_TURNTABLE,
+    WPAD_FMT_BULK,
+    WPAD_FMT_20,
 } WPADDataFormat;
 
 typedef enum {
@@ -166,6 +175,9 @@ typedef enum {
     WPAD_DEV_MODE_CLASSIC_REDUCED,
     WPAD_DEV_MODE_CLASSIC_EXTENDED,
     WPAD_DEV_MODE_CLASSIC_STANDARD,
+    WPAD_DEV_MODE_MPLS_PT_MAIN,
+    WPAD_DEV_MODE_MPLS_PT_FS,
+    WPAD_DEV_MODE_MPLS_PT_CLASSIC = 7,
 } WPADDeviceMode;
 
 typedef enum {
@@ -181,15 +193,6 @@ typedef enum {
     WPAD_SPEAKER_PLAY,
     WPAD_SPEAKER_5
 } WPADSpeakerCommand;
-
-// Bits of WPADMPStatus::stat
-typedef enum {
-    WPAD_MPLS_STAT_EXT = (1 << 0),
-    WPAD_MPLS_STAT_ROLL_SLOW = (1 << 1),
-    WPAD_MPLS_STAT_PITCH_SLOW = (1 << 2),
-    WPAD_MPLS_STAT_YAW_SLOW = (1 << 3),
-    WPAD_MPLS_STAT_64 = (1 << 6),
-} WPADMplsStat;
 
 typedef enum {
     WPAD_DPD_DISABLE = 0x00,
@@ -325,6 +328,15 @@ typedef struct WPADBLStatus {
     u8 battery;   // at 0x33
 } WPADBLStatus;
 
+typedef enum {
+    WPAD_MPLS_STATUS_EXTENSION_CONNECTED = (1 << 0),
+    WPAD_MPLS_STATUS_ROLL_SLOW_MODE = (1 << 1),
+    WPAD_MPLS_STATUS_PITCH_SLOW_MODE = (1 << 2),
+    WPAD_MPLS_STATUS_YAW_SLOW_MODE = (1 << 3),
+    WPAD_MPLS_STATUS_EXTENSION_DATA_VALID = (1 << 6),
+    WPAD_MPLS_STATUS_DATA_VALID = (1 << 7),
+} WPADMPStatusFlags;
+
 typedef struct WPADMPStatus {
     u16 button;                          // at 0x0
     s16 accX;                            // at 0x2
@@ -342,6 +354,7 @@ typedef struct WPADMPStatus {
             s8 fsStickX; // at 0x6
             s8 fsStickY; // at 0x7
         } fs;
+
         struct {
             u16 clButton;  // at 0x0
             s16 clLStickX; // at 0x2
@@ -351,7 +364,8 @@ typedef struct WPADMPStatus {
             u8 clTriggerL; // at 0xA
             u8 clTriggerR; // at 0xB
         } cl;
-    } ext;       // at 0x2A
+    } ext; // at 0x2A
+
     u8 stat;     // at 0x36
     u8 reserved; // at 0x37
     s16 pitch;   // at 0x38
@@ -359,17 +373,7 @@ typedef struct WPADMPStatus {
     s16 roll;    // at 0x3C
 } WPADMPStatus;
 
-// Calibration of the MotionPlus gyros for one of its two speed ranges
-typedef struct WPADMPConfig {
-    struct {
-        f32 zero; // at 0x0
-        f32 one;  // at 0x4
-    } axis[3];
-    s32 degrees; // at 0x18
-} WPADMPConfig;
-
-// Data format 19, the raw data of the WPAD_DEV_BULK devices
-typedef struct WPADBLKStatus {
+typedef struct WPADBKStatus {
     u16 button;                          // at 0x0
     s16 accX;                            // at 0x2
     s16 accY;                            // at 0x4
@@ -378,8 +382,42 @@ typedef struct WPADBLKStatus {
     u8 dev;                              // at 0x28
     s8 err;                              // at 0x29
 
-    u8 blk[21]; // at 0x2A
-} WPADBLKStatus;
+    u8 bulk[21];   // at 0x2A
+    u8 padding[1]; // at 0x3F
+} WPADBKStatus;
+
+typedef struct WPADVSStatus {
+    u16 button;                          // at 0x0
+    s16 accX;                            // at 0x2
+    s16 accY;                            // at 0x4
+    s16 accZ;                            // at 0x6
+    DPDObject obj[WPAD_MAX_DPD_OBJECTS]; // at 0x8
+    u8 dev;                              // at 0x28
+    s8 err;                              // at 0x29
+
+    u16 at_0x2a[5]; // at 0x2A
+    u8 at_0x34;     // at 0x34
+    u16 at_0x36[5]; // at 0x36
+    u8 at_0x40;     // at 0x40
+    u16 at_0x42;    // at 0x42
+    u8 at_0x44;     // at 0x44
+} WPADVSStatus;
+
+// Status of the extension with device type 29: two 12-bit values and a third
+// of 10 bits, and the buttons of the Nunchuk
+typedef struct WPAD29Status {
+    u16 button;                          // at 0x0
+    s16 accX;                            // at 0x2
+    s16 accY;                            // at 0x4
+    s16 accZ;                            // at 0x6
+    DPDObject obj[WPAD_MAX_DPD_OBJECTS]; // at 0x8
+    u8 dev;                              // at 0x28
+    s8 err;                              // at 0x29
+
+    u16 at_0x2a; // at 0x2A
+    u16 at_0x2c; // at 0x2C
+    u16 at_0x2e; // at 0x2E
+} WPAD29Status;
 
 typedef struct WPADAccGravityUnit {
     s16 x; // at 0x0
@@ -411,7 +449,7 @@ u8 WPADGetSensorBarPosition(void);
 void WPADGetAccGravityUnit(s32 chan, u32 type, WPADAccGravityUnit* pAcc);
 
 void WPADDisconnect(s32 chan);
-s32 WPADProbe(s32 chan, s32* pDevType);
+s32 WPADProbe(s32 chan, u32* pDevType);
 
 WPADSamplingCallback WPADSetSamplingCallback(s32 chan,
                                              WPADSamplingCallback pCallback);
@@ -423,6 +461,7 @@ WPADExtensionCallback WPADSetExtensionCallback(s32 chan,
 u32 WPADGetDataFormat(s32 chan);
 s32 WPADSetDataFormat(s32 chan, u32 format);
 
+s32 WPADGetInfo(s32 chan, WPADInfo* pInfo);
 s32 WPADGetInfoAsync(s32 chan, WPADInfo* pInfo, WPADCallback pCallback);
 
 void WPADControlMotor(s32 chan, u32 command);
@@ -451,7 +490,24 @@ s32 WPADControlDpd(s32 chan, u32 command, WPADCallback pCallback);
 
 void WPADRecalibrate(s32 chan);
 
-void WPADSetAutoSleepTime(int min);
+u8 WPADGetRadioSensitivity(s32 chan);
+void WPADSetAutoSleepTime(u8 min);
+void WPADResetAutoSleepTimeCount(s32 chan);
+
+s32 WPADControlBLC(s32 chan, u8 command, WPADCallback pCallback);
+
+u8 fn_80664950(s32 chan);
+s32 fn_80665B30(s32 chan, u8 mode, WPADCallback pCallback);
+
+s32 WBCSetupCalibration(void);
+s32 WBCGetCalibrationStatus(void);
+s32 WBCGetBatteryLevel(u8 battery);
+s32 WBCReadDummy(WPADBLStatus* pStatus, f64* pWeight, s32 count);
+s32 WBCSetZEROPointDummy(f64* pWeight, s32 count);
+s32 WBCGetTGCWeightDummy(f64 average, f64* pWeight, WPADBLStatus* pStatus);
+
+BOOL WPADIsUsedCallbackByKPAD(void);
+void WPADSetCallbackByKPAD(BOOL used);
 
 //! /////////////////////////////////
 

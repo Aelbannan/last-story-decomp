@@ -33,6 +33,8 @@ enum {
 
 #define SO_SOL_CONFIG 0xfffe
 
+#define SO_SO_SNDBUF 0x1001 // send buffer size
+
 #define SO_IPPROTO_ICMP 1
 #define SO_IPPROTO_IGMP 2
 #define SO_IPPROTO_TCP 6

@@ -194,7 +194,7 @@ int fn_806A7D40(const char* url, int bufferSize, BOOL freeBuffer, const DWCHttpP
         fn_806A8160(entry);
     }
     entry->mRequest = request;
-    ghttpSetThrottle(request, GHTTPTrue);
+    ghttpSetMaxRecvTime(request, 1);
 
     return request;
 }

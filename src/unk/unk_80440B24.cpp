@@ -228,7 +228,7 @@ void fn_80441170(HBMControllerData* controllers) {
 
 int fn_804411DC(HBMControllerData* controllers) {
     HBMUpdateSound();
-    s32 type;
+    u32 type;
     HBMKPadData* con = controllers->wiiCon;
     for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++, con++) {
         s32 result = WPADProbe(i, &type);

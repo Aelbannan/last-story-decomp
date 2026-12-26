@@ -1,8 +1,7 @@
 #include <revolution/KPAD.h>
+#include <revolution/kpad/KMPLS.h>
 
 #include <math.h>
-
-void fn_8065AFB0(KPADMPDir* dir, f32 limit);
 
 KPADMPDir lbl_807B8A70 = {
     {1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};

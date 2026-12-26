@@ -84,7 +84,6 @@ typedef struct GHIConnection {
 
   char* URL;             // The URL for the file.
   char* serverAddress;   // The address of the server as contained in the URL.
-  int _reserved0;        // unknown field in TLoS GameSpy GHTTP
   unsigned int serverIP; // The server's IP.
   unsigned short serverPort; // The server's port.
   char* requestPath;         // The path as contained in the URL.
@@ -94,6 +93,8 @@ typedef struct GHIConnection {
   char* sendHeaders; // Optional headers to pass with the request.
 
   FILE* saveFile; // If saving to disk, the file being saved to.
+
+  void* unk34; // Not in the GameSpy SDK. Only freed with the connection.
 
   GHTTPBool blocking; // Blocking flag.
 
@@ -175,6 +176,9 @@ typedef struct GHIConnection {
   struct GHIEncryptor encryptor;
 
   GSIResolveHostnameHandle handle; // handle used for asychronous DNS lookups
+
+  gsi_time unk1CC; // Not in the GameSpy SDK. The time since which no file data
+                   // has been received, 0 while data is received.
 } GHIConnection;
 
 // Create a new connection object.
@@ -185,6 +189,14 @@ GHIConnection* ghiNewConnection(void);
 // Frees the connection object.
 ///////////////////////////////
 GHTTPBool ghiFreeConnection(GHIConnection* connection);
+
+// Not in the GameSpy SDK. Closes the socket.
+/////////////////////////////////////////////
+GHTTPBool fn_806F31C0(GHIConnection* connection);
+
+// Not in the GameSpy SDK. Frees the data of a closed connection.
+/////////////////////////////////////////////////////////////////
+GHTTPBool fn_806F3280(GHIConnection* connection);
 
 // Returns the connection object for a request index.
 // Returns NULL if the index is bad.

@@ -58,7 +58,8 @@ typedef enum {
   GHTTPWaiting,          // Waiting for a response.
   GHTTPReceivingStatus,  // Receiving the response status.
   GHTTPReceivingHeaders, // Receiving the headers.
-  GHTTPReceivingFile     // Receiving the file.
+  GHTTPReceivingFile,    // Receiving the file.
+  GHTTPUnk11             // Not in the GameSpy SDK. The request is cancelled.
 } GHTTPState;
 
 // The result of an http request.
@@ -87,7 +88,8 @@ typedef enum {
   GHTTPFileToBig, // 16: The file is to big to be downloaded (size exceeds range
                   // of interal data types)
   GHTTPEncryptionError, // 17: Error with encryption engine.
-  GHTTPRequestCancelled // 18: User requested cancel and/or graceful close.
+  GHTTPRequestCancelled, // 18: User requested cancel and/or graceful close.
+  GHTTPUnk19 // 19: Not in the GameSpy SDK. No file data for 30 seconds.
 } GHTTPResult;
 
 // Encryption engines

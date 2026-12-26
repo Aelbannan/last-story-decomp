@@ -61,6 +61,11 @@ extern "C" {
 #define WM_REG_EXTENSION_DEV_MODE       WM_EXT_REG_ADDR(EXTENSION, 0xFE)
 #define WM_REG_EXTENSION_ID_BYTE        WM_EXT_REG_ADDR(EXTENSION, 0xFF)
 
+// MotionPlus register addresses (before it is initialized)
+#define WM_REG_MOTION_PLUS_F0       WM_EXT_REG_ADDR(MOTION_PLUS, 0xF0)
+#define WM_REG_MOTION_PLUS_DEV_MODE WM_EXT_REG_ADDR(MOTION_PLUS, 0xFE)
+#define WM_REG_MOTION_PLUS_ID_BYTE  WM_EXT_REG_ADDR(MOTION_PLUS, 0xFF)
+
 // IR camera register addresses
 #define WM_REG_DPD_CONFIG_BLOCK_1 WM_EXT_REG_ADDR(DPD, 0x00)
 #define WM_REG_DPD_CONFIG_BLOCK_2 WM_EXT_REG_ADDR(DPD, 0x1A)
@@ -123,7 +128,19 @@ typedef struct WPADDevConfig {
 
     u8 motor;  // at 0x2C
     u8 volume; // at 0x2D
+    u8 UNK_0x2E[2];
 } WPADDevConfig;
+
+// Calibration of one MotionPlus speed mode
+typedef struct WPADMPConfig {
+    f32 pitchZero;  // at 0x0
+    f32 pitchScale; // at 0x4
+    f32 yawZero;    // at 0x8
+    f32 yawScale;   // at 0xC
+    f32 rollZero;   // at 0x10
+    f32 rollScale;  // at 0x14
+    s32 degrees;    // at 0x18
+} WPADMPConfig;
 
 typedef struct WPADExtConfig {
     union {
@@ -164,17 +181,28 @@ typedef struct WPADExtConfig {
         } cl;
     } u;
 
-    WPADMPConfig mplsFast; // at 0x1C
-    WPADMPConfig mplsSlow; // at 0x38
-    s32 UNK_0x54;
-    u16 UNK_0x58;
-} WPADExtConfig;
+    struct {
+        WPADMPConfig fast; // at 0x1C
+        WPADMPConfig slow; // at 0x38
+        u32 crc;           // at 0x54
+        u16 id;            // at 0x58
+    } mp;
+} WPADExtConfig; // size 0x5C
+
+// Numbers of the MotionPlus certification: the first word is the number of
+// words that follow
+#define WPAD_MP_CERT_NUM_SIZE 18
+#define WPAD_MP_CERT_WORK_SIZE 66
+
+typedef struct WPADMPCertNum {
+    u32 word[WPAD_MP_CERT_NUM_SIZE];
+} WPADMPCertNum;
 
 typedef struct WPADCB {
     WPADGameInfo gameInfo; // at 0x0
     s32 UNK_0x38[2];
-    u8 rxBufMain[RX_BUFFER_SIZE];      // at 0x40
-    u8 rxBufs[2][RX_BUFFER_SIZE];      // at 0xA0
+    u8 rxBufMain[RX_BUFFER_SIZE] ALIGN(32); // at 0x40
+    u8 rxBufs[2][RX_BUFFER_SIZE] ALIGN(32); // at 0xA0
     WPADCommandQueue stdCmdQueue;      // at 0x160
     WPADCommand stdCmdQueueList[24];   // at 0x16C
     WPADCommandQueue extCmdQueue;      // at 0x5EC
@@ -187,79 +215,113 @@ typedef struct WPADCB {
     WPADExtensionCallback extensionCB; // at 0x8E4
     WPADConnectCallback connectCB;     // at 0x8E8
     WPADSamplingCallback samplingCB;   // at 0x8EC
-    union {
-        WPADStatus* samplingBuf;
-        WPADStatusEx* samplingBufEx;
-        WPADFSStatus* samplingBufFS;
-        WPADCLStatus* samplingBufCL;
-    }; // at 0x8F0
-    u32 samplingBufIndex; // at 0x8F4
-    u32 samplingBufSize;  // at 0x8F8
-    u32 dataFormat;       // at 0x8FC
-    s32 status;           // at 0x900
-    u8 statusReqBusy;     // at 0x904
-    u8 devType;           // at 0x905
-    u8 devMode;           // at 0x906
-    s8 devHandle;         // at 0x907
+    void* samplingBuf;                 // at 0x8F0
+    u32 samplingBufIndex;              // at 0x8F4
+    u32 samplingBufSize;               // at 0x8F8
+    u32 dataFormat;                    // at 0x8FC
+    s32 status;                        // at 0x900
+    u8 statusReqBusy;                  // at 0x904
+    u8 devType;                        // at 0x905
+    u8 devMode;                        // at 0x906
+    s8 devHandle;                      // at 0x907
     s32 UNK_0x908;
     u8 rxBufIndex; // at 0x90C
     s8 UNK_0x90D;
-    u8 defaultDpdSize;            // at 0x90E
-    u8 currentDpdCommand;         // at 0x90F
-    u8 pendingDpdCommand;         // at 0x910
-    u8 radioQuality;              // at 0x911
-    u8 radioQualityOkMs;          // at 0x912
-    u8 audioFrames;               // at 0x913
-    u32 motorBusy;                // at 0x914
-    BOOL motorRunning;            // at 0x918
-    BOOL used;                    // at 0x91C
-    BOOL handshakeFinished;       // at 0x920
-    s32 configIndex;              // at 0x924
-    OSThreadQueue threadQueue;    // at 0x928
-    s64 lastControllerDataUpdate; // at 0x930
-    u16 filterDiffAcc;            // at 0x938
-    u16 filterDiffDpd;            // at 0x93A
-    u16 filterDiffExt;            // at 0x93C
-    u16 filterSameAcc;            // at 0x93E
-    u16 filterSameDpd;            // at 0x940
-    u16 filterSameExt;            // at 0x942
-    s64 lastReportSendTime;       // at 0x948
-    u8 UNK_0x950;
-    u8 calibrated;         // at 0x951
-    u16 comboHeld;         // at 0x952
-    u8 encryptionKey[16];  // at 0x954
-    u8 decryptAddTable[8]; // at 0x964
-    u8 decryptXorTable[8]; // at 0x96C
-    u8 wmReadDataBuf[64];  // at 0x974
-    u8* wmReadDataPtr;     // at 0x9B4
-    u32 wmReadAddress;     // at 0x9B8
-    int wmReadHadError;    // at 0x9BC
-    u16 wmReadLength;      // at 0x9C0
-    s8 UNK_0x9C2;
-    u8 radioSensitivity;    // at 0x9C3
-    u16 copyOutCount;       // at 0x9C4
-    u8 sleeping;            // at 0x9C6
-    u8 lastReportID;        // at 0x9C7
-    WPADCallback getInfoCB; // at 0x9C8
-    u8 getInfoBusy;         // at 0x9CC
-    u8 UNK_0x9CD;           // at 0x9CD
-    u8 UNK_0x9CE;           // at 0x9CE
-    u8 UNK_0x9CF;           // at 0x9CF
-    u8 UNK_0x9D0;           // at 0x9D0
-    u8 UNK_0x9D1;           // at 0x9D1
-    s16 UNK_0x9D2;          // at 0x9D2
-    u8 dpdBusy;             // at 0x9D4
-    u8 UNK_0x9D5[0x9D8 - 0x9D5]; // at 0x9D5
-    s32 memBlock_0x00;      // at 0x9D8
-    s32 memBlock_0x04;      // at 0x9DC
-    s16 memBlock_0x08;      // at 0x9E0
-    s32 memBlock_0x0C;      // at 0x9E4
-    WPADCallback memBlock_0x10; // at 0x9E8
-    u8 UNK_0x9EC[0xA00 - 0x9EC]; // at 0x9EC
+    u8 defaultDpdSize;         // at 0x90E
+    u8 currentDpdCommand;      // at 0x90F
+    u8 pendingDpdCommand;      // at 0x910
+    u8 radioQuality;           // at 0x911
+    u8 radioQualityOkMs;       // at 0x912
+    u8 audioFrames;            // at 0x913
+    u32 motorBusy;             // at 0x914
+    BOOL motorRunning;         // at 0x918
+    BOOL used;                 // at 0x91C
+    BOOL handshakeFinished;    // at 0x920
+    s32 configIndex;           // at 0x924
+    OSThreadQueue threadQueue; // at 0x928
+    s32 UNK_0x930;
+    u8 mpModeBusy;       // at 0x934
+    u8 mpModeReadBuf[2]; // at 0x935 (device mode, device type)
+    u8 mpModeRetryCount; // at 0x937
+    u8 mpModeRequest;    // at 0x938
+    u8 UNK_0x939;
+    u8 UNK_0x93A;
+    u8 mpExtConnected; // at 0x93B
+    u8 UNK_0x93C;
+    u8 mpState;                            // at 0x93D
+    u8 certParamOffset;                    // at 0x93E
+    u8 certRetryCount;                     // at 0x93F
+    u16 certWorkCount;                     // at 0x940
+    s16 certWait;                          // at 0x942
+    s8 certChallenge;                      // at 0x944
+    u8 certBusy;                           // at 0x945
+    s8 certResult;                         // at 0x946
+    s8 certStage;                          // at 0x947
+    u32* certParamPtr;                     // at 0x948
+    u32 certParamX[WPAD_MP_CERT_NUM_SIZE]; // at 0x94C
+    u32 certParamY[WPAD_MP_CERT_NUM_SIZE]; // at 0x994
+    u32 certWork[WPAD_MP_CERT_WORK_SIZE];  // at 0x9DC
+    s32 UNK_0xAE4;
+    s64 lastControllerDataUpdate; // at 0xAE8
+    u16 filterDiffAcc;            // at 0xAF0
+    u16 filterDiffDpd;            // at 0xAF2
+    u16 filterDiffExt;            // at 0xAF4
+    u16 filterDiffMp;             // at 0xAF6
+    u16 filterSameAcc;            // at 0xAF8
+    u16 filterSameDpd;            // at 0xAFA
+    u16 filterSameExt;            // at 0xAFC
+    u16 filterSameMp;             // at 0xAFE
+    s64 lastReportSendTime;       // at 0xB00
+    u8 UNK_0xB08;
+    u8 calibrated;         // at 0xB09
+    u16 comboHeld;         // at 0xB0A
+    u8 encryptionKey[16];  // at 0xB0C
+    u8 decryptAddTable[8]; // at 0xB1C
+    u8 decryptXorTable[8]; // at 0xB24
+    u8 wmReadDataBuf[64];  // at 0xB2C
+    u8* wmReadDataPtr;     // at 0xB6C
+    u32 wmReadAddress;     // at 0xB70
+    int wmReadHadError;    // at 0xB74
+    u16 wmReadLength;      // at 0xB78
+    s8 UNK_0xB7A;
+    u8 radioSensitivity;    // at 0xB7B
+    u16 copyOutCount;       // at 0xB7C
+    u8 sleeping;            // at 0xB7E
+    u8 lastReportID;        // at 0xB7F
+    WPADCallback getInfoCB; // at 0xB80
+    u8 getInfoBusy;         // at 0xB84
+    u8 extState;            // at 0xB85
+    u8 contReport;          // at 0xB86
+    u8 UNK_0xB87;
+    u8 savedDevType;     // at 0xB88
+    u8 extWasDetached;   // at 0xB89
+    s16 extDetachedWait; // at 0xB8A
+    WPADMemBlock memBlock; // at 0xB8C
+    WPADCallback mpModeCB; // at 0xBA0
+    u8 UNK_0xBA4;
+    u8 certProbe;         // at 0xBA5
+    u8 dpdBusy;           // at 0xBA6
+    u8 interleaveFlags;   // at 0xBA7
+    u32 mpModeReadAddress; // at 0xBA8
+    u8 mpModeState;        // at 0xBAC
+    u8 UNK_0xBAD;
+    s8 certPassed;         // at 0xBAE
+    u8 UNK_0xBAF[0xBB1 - 0xBAF];
+    u8 mpVersion;          // at 0xBB1
+    u16 lastMpId;         // at 0xBB2
+    u32 lastMpCrc;        // at 0xBB4
+    u8 extErrCount;       // at 0xBB8
+    s8 lastExtErr;        // at 0xBB9
+    u8 lastExtSize;       // at 0xBBA
+    u8 lastExtDevType;    // at 0xBBB
+    u8 vsFirmware;        // at 0xBBC
+    u8 UNK_0xBBD;
+    s8 UNK_0xBBE;
+    u8 UNK_0xBBF;
+    u8 lastExtData[32]; // at 0xBC0
 } WPADCB;
 
-extern WPADCB __rvl_wpadcb[WPAD_MAX_CONTROLLERS];
-extern WPADCB* _wpdcb[WPAD_MAX_CONTROLLERS];
+extern WPADCB* __rvl_p_wpadcb[WPAD_MAX_CONTROLLERS];
 
 void WPADiInitSub(void);
 
@@ -292,12 +354,34 @@ void WPADiClearQueue(WPADCommandQueue* pQueue);
 BOOL WPADiPushCommand(WPADCommandQueue* pQueue, WPADCommand command);
 BOOL WPADiGetCommand(const WPADCommandQueue* pQueue, WPADCommand* pCommand);
 BOOL WPADiPopCommand(WPADCommandQueue* pQueue);
+BOOL fn_80666750(const WPADCommandQueue* pQueue, s8 num);
+int fn_8066E080(const u32* a, const u32* b);
+void fn_8066E100(u32* dst, const u32* src, u32 shift);
+int fn_8066E3D0(const u32* a);
+void fn_8066E4B0(u32* dst, const u32* a, const u32* b);
+void fn_8066E5C0(u32* dst, const u32* a, const u32* b);
+
 
 u16 _WPADGetStackBufferStatus(s32 chan);
 u16 _WPADGetModuleBufferStatus(s32 chan);
 
 void __WPADShutdown(void);
 void __WPADReconnect(void);
+
+BOOL WPADIsEnabledVSM(void);
+BOOL WPADIsEnabledTRN(void);
+BOOL WPADIsEnabledGTR(void);
+BOOL WPADIsEnabledDRM(void);
+BOOL WPADIsEnabledTKO(void);
+BOOL WPADIsEnabledTBL(void);
+BOOL WPADIsEnabledBLK(void);
+BOOL fn_8065CEC0(void);
+
+void fn_80665EA0(s32 chan, WPADMPConfig* pFast, WPADMPConfig* pSlow);
+
+void WPADiCreateKey(s32 chan);
+void WPADiCreateKeyFor3rd(s32 chan);
+void WPADiDecode(s32 chan, u8* data, u16 size, s32 offset);
 
 #ifdef __cplusplus
 }

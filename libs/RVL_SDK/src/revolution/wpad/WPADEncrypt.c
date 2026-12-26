@@ -3,26 +3,25 @@
 
 #include <revolution/WPAD.h>
 #include <revolution/OS.h>
-#include <revolution/wpad/debug_msg.h>
 #include <string.h>
 
 extern WPADCB* __rvl_p_wpadcb[];
 
-// --- small-data (sbss) globals, retail order ---
-u8 NUM_C;
-u8 NUM_B;
-u8 NUM_A;
-u8 SEED;
+// --- small-data (sbss) globals ---
+static u8 SEED;
+static u8 NUM_A;
+static u8 NUM_B;
+static u8 NUM_C;
 
 // --- crypto tables (.data) ---
-u8 base[48] = {
+static u8 base[48] = {
     0xA8, 0x77, 0xA6, 0xE0, 0xF7, 0x43, 0x5A, 0x35, 0x85, 0xE2, 0x72, 0x97,
     0x8F, 0xB7, 0x1A, 0x62, 0x87, 0x38, 0x0D, 0x67, 0xC7, 0xBE, 0x4F, 0x3E,
     0x20, 0x76, 0x37, 0x8F, 0x68, 0xB7, 0xA9, 0x26, 0x3F, 0x2B, 0x10, 0xE3,
     0x30, 0x7E, 0x90, 0x0E, 0x85, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-u8 tb[2304] = {
+static u8 tb[2304] = {
     0x70, 0x51, 0x03, 0x86, 0x40, 0x0D, 0x4F, 0xEB, 0x3E, 0xCC, 0xD1, 0x87,
     0x35, 0xBD, 0xF5, 0x0B, 0x5E, 0xD0, 0xF8, 0xF2, 0xD5, 0xE2, 0x6C, 0x31,
     0x0C, 0xAD, 0xFC, 0x21, 0xC3, 0x78, 0xC1, 0x06, 0xC2, 0x4C, 0x55, 0xE6,
@@ -36,7 +35,7 @@ u8 tb[2304] = {
     0x88, 0xFD, 0xD2, 0x56, 0x1C, 0x50, 0x97, 0x41, 0xE5, 0x3B, 0x60, 0xB5,
     0xC0, 0x64, 0xEE, 0x98, 0xD6, 0x2D, 0x25, 0xA4, 0xAA, 0xCD, 0x7D, 0xA8,
     0x83, 0xC6, 0xAB, 0xBE, 0x44, 0x99, 0x26, 0x3C, 0xCE, 0x9F, 0xBF, 0xD3,
-    0xCB, 0x76, 0x7A, 0x7E, 0x82, 0x01, 0x8A, 0x9A, 0x00, 0x00, 0x00, 0x00,
+    0xCB, 0x76, 0x7A, 0x7E, 0x82, 0x01, 0x8A, 0x9A, 0x80, 0x1D, 0x0E, 0xB0,
     0x5C, 0xD4, 0x38, 0x62, 0xF4, 0x30, 0xE0, 0x8E, 0x53, 0xB7, 0x02, 0x57,
     0xAC, 0xA6, 0x52, 0x0A, 0x6D, 0x92, 0x65, 0x17, 0x24, 0x33, 0x45, 0x72,
     0x74, 0xB1, 0xB4, 0xF7, 0x5D, 0xED, 0x2C, 0xFF, 0x47, 0x37, 0x5A, 0x90,
@@ -131,7 +130,7 @@ u8 tb[2304] = {
     0xDB, 0xD2, 0xE8, 0x7C, 0xC8, 0xEE, 0x98, 0xA1, 0xE6, 0xD8, 0x39, 0x07,
     0x5F, 0xFD, 0x8E, 0x19, 0xB7, 0x3B, 0xBC, 0xCD, 0x7C, 0xE3, 0x81, 0x73,
     0xB2, 0x11, 0xBF, 0x6F, 0x20, 0x98, 0xFE, 0x75, 0x96, 0xEF, 0x6C, 0xDA,
-    0x50, 0xE1, 0x09, 0x72, 0x54, 0x45, 0xBA, 0x34, 0x00, 0x00, 0x00, 0x00,
+    0x50, 0xE1, 0x09, 0x72, 0x54, 0x45, 0xBA, 0x34, 0x80, 0x5B, 0xED, 0x3E,
     0x53, 0x2C, 0x87, 0xA4, 0x57, 0xF3, 0x33, 0x3F, 0x3C, 0xB7, 0x67, 0xB4,
     0xA3, 0x25, 0x60, 0x4F, 0x07, 0x6B, 0x1B, 0x47, 0x15, 0x0F, 0xE4, 0x0A,
     0xEA, 0xD1, 0x32, 0x78, 0x36, 0x49, 0x8D, 0x4B, 0xD2, 0xBC, 0xA5, 0xDC,
@@ -217,14 +216,14 @@ u8 tb[2304] = {
     0x4E, 0x01, 0x1D, 0xB6, 0xFD, 0x37, 0x48, 0x4D, 0x39, 0xCB, 0xE0, 0x32,
 };
 
-u8 base3[48] = {
+static u8 base3[48] = {
     0x54, 0x29, 0x28, 0x4E, 0x0F, 0xFC, 0xA4, 0x6C, 0x87, 0x50, 0x49, 0x3C,
     0xF2, 0xB4, 0xB1, 0xF9, 0xC3, 0x58, 0x2E, 0x83, 0x5F, 0x71, 0x8A, 0x9B,
     0x82, 0xCA, 0xC2, 0xBE, 0xBA, 0x75, 0x91, 0x60, 0x78, 0xA8, 0x2A, 0x4C,
     0x25, 0x5B, 0x8B, 0xB0, 0xDA, 0xAF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-u8 tb3[2304] = {
+static u8 tb3[2304] = {
     0xA4, 0x38, 0x33, 0x69, 0xD4, 0xF5, 0x6A, 0xA8, 0xD7, 0xEC, 0x74, 0xA6,
     0x7B, 0xC7, 0x3C, 0x41, 0xB7, 0x21, 0x98, 0x4A, 0x8D, 0xC8, 0x28, 0xF3,
     0xF8, 0x32, 0x91, 0xAB, 0xAD, 0x34, 0x86, 0x30, 0x4C, 0xBC, 0xFF, 0xCE,
@@ -420,13 +419,13 @@ u8 tb3[2304] = {
 };
 
 // --- LCG byte generator over the SEED/NUM_* state (inline) ---
-static u8 random() {
+static inline u8 random() {
     SEED = (u8)(((u32)SEED * NUM_A + NUM_B) % NUM_C);
     return SEED;
 }
 
 // byte rotate-right of low 8 bits by (rot % 8)
-static u8 ror(u8 src, u8 rot) {
+static inline u8 ror(u8 src, u8 rot) {
     u8 ret;
     u8 rt;
 
@@ -437,7 +436,7 @@ static u8 ror(u8 src, u8 rot) {
 }
 
 // byte rotate-left of low 8 bits by (rol % 8)
-static u8 rol(u8 src, u8 rol) {
+static inline u8 rol(u8 src, u8 rol) {
     u8 ret;
     u8 rl;
 
@@ -471,19 +470,6 @@ void WPADiCreateKey(s32 chan) {
         tblRnd[i] = tb[random()];
     }
 
-    DEBUGPrint("ans : %d %d %d %d %d %d\n", base[baseIdx], base[baseIdx + 1],
-               base[baseIdx + 2], base[baseIdx + 3], base[baseIdx + 4],
-               base[baseIdx + 5]);
-
-    DEBUGPrint("rand: %d %d %d %d %d %d %d %d %d %d\n", tblRnd[0], tblRnd[1],
-               tblRnd[2], tblRnd[3], tblRnd[4], tblRnd[5], tblRnd[6],
-               tblRnd[7], tblRnd[8], tblRnd[9]);
-
-    DEBUGPrint("t0  : %d %d %d %d %d %d %d %d %d %d\n", tb[tblRnd[0]],
-               tb[tblRnd[1]], tb[tblRnd[2]], tb[tblRnd[3]], tb[tblRnd[4]],
-               tb[tblRnd[5]], tb[tblRnd[6]], tb[tblRnd[7]], tb[tblRnd[8]],
-               tb[tblRnd[9]]);
-
     enable = OSDisableInterrupts();
     key[0] = (u8)((ror((u8)(base[baseIdx] ^ tb[tblRnd[5]]), tb[tblRnd[2]]) -
                    tb[tblRnd[9]]) ^
@@ -504,9 +490,6 @@ void WPADiCreateKey(s32 chan) {
                    tb[tblRnd[5]]) ^
                   tb[tblRnd[9]]);
 
-    DEBUGPrint("key : %d %d %d %d %d %d \n", key[0], key[1], key[2], key[3],
-               key[4], key[5]);
-
     ft[0] = (u8)(tb[(idx + 1) * 256 + key[4]] ^ tb[(idx + 2) * 256 + tblRnd[3]]);
     ft[1] = (u8)(tb[(idx + 1) * 256 + key[2]] ^ tb[(idx + 2) * 256 + tblRnd[5]]);
     ft[2] = (u8)(tb[(idx + 1) * 256 + key[5]] ^ tb[(idx + 2) * 256 + tblRnd[7]]);
@@ -524,11 +507,6 @@ void WPADiCreateKey(s32 chan) {
     sb[5] = (u8)(tb[(idx + 1) * 256 + key[1]] ^ tb[(idx + 2) * 256 + tblRnd[8]]);
     sb[6] = (u8)(tb[(idx + 1) * 256 + tblRnd[3]] ^ tb[(idx + 2) * 256 + tblRnd[5]]);
     sb[7] = (u8)(tb[(idx + 1) * 256 + tblRnd[2]] ^ tb[(idx + 2) * 256 + tblRnd[6]]);
-
-    DEBUGPrint("ft  : %d %d %d %d %d %d %d %d\n", ft[0], ft[1], ft[2], ft[3],
-               ft[4], ft[5], ft[6], ft[7]);
-    DEBUGPrint("sb  : %d %d %d %d %d %d %d %d\n", sb[0], sb[1], sb[2], sb[3],
-               sb[4], sb[5], sb[6], sb[7]);
 
     for (i = 0; i < 10; i++) {
         p_wpd->encryptionKey[i] = tblRnd[9 - i];
@@ -567,19 +545,6 @@ void WPADiCreateKeyFor3rd(s32 chan) {
         tblRnd[i] = tb3[random()];
     }
 
-    DEBUGPrint("ans : %d %d %d %d %d %d\n", base3[baseIdx], base3[baseIdx + 1],
-               base3[baseIdx + 2], base3[baseIdx + 3], base3[baseIdx + 4],
-               base3[baseIdx + 5]);
-
-    DEBUGPrint("rand: %d %d %d %d %d %d %d %d %d %d\n", tblRnd[0], tblRnd[1],
-               tblRnd[2], tblRnd[3], tblRnd[4], tblRnd[5], tblRnd[6],
-               tblRnd[7], tblRnd[8], tblRnd[9]);
-
-    DEBUGPrint("t0  : %d %d %d %d %d %d %d %d %d %d\n", tb3[tblRnd[0]],
-               tb3[tblRnd[1]], tb3[tblRnd[2]], tb3[tblRnd[3]], tb3[tblRnd[4]],
-               tb3[tblRnd[5]], tb3[tblRnd[6]], tb3[tblRnd[7]], tb3[tblRnd[8]],
-               tb3[tblRnd[9]]);
-
     enable = OSDisableInterrupts();
     key[0] = (u8)((rol((u8)(base3[baseIdx] ^ tb3[tblRnd[0]]), tb3[tblRnd[1]]) +
                    tb3[tblRnd[6]]) ^
@@ -600,9 +565,6 @@ void WPADiCreateKeyFor3rd(s32 chan) {
                    tb3[tblRnd[8]]) ^
                   tb3[tblRnd[5]]);
 
-    DEBUGPrint("key : %d %d %d %d %d %d \n", key[0], key[1], key[2], key[3],
-               key[4], key[5]);
-
     ft[0] = (u8)(tb3[(idx + 1) * 256 + key[4]] ^ tb3[(idx + 2) * 256 + tblRnd[3]]);
     ft[1] = (u8)(tb3[(idx + 1) * 256 + key[2]] ^ tb3[(idx + 2) * 256 + tblRnd[5]]);
     ft[2] = (u8)(tb3[(idx + 1) * 256 + key[5]] ^ tb3[(idx + 2) * 256 + tblRnd[7]]);
@@ -621,11 +583,6 @@ void WPADiCreateKeyFor3rd(s32 chan) {
     sb[6] = (u8)(tb3[(idx + 1) * 256 + tblRnd[3]] ^ tb3[(idx + 2) * 256 + tblRnd[5]]);
     sb[7] = (u8)(tb3[(idx + 1) * 256 + tblRnd[2]] ^ tb3[(idx + 2) * 256 + tblRnd[6]]);
 
-    DEBUGPrint("ft  : %d %d %d %d %d %d %d %d\n", ft[0], ft[1], ft[2], ft[3],
-               ft[4], ft[5], ft[6], ft[7]);
-    DEBUGPrint("sb  : %d %d %d %d %d %d %d %d\n", sb[0], sb[1], sb[2], sb[3],
-               sb[4], sb[5], sb[6], sb[7]);
-
     for (i = 0; i < 10; i++) {
         p_wpd->encryptionKey[i] = tblRnd[9 - i];
     }
@@ -639,19 +596,18 @@ void WPADiCreateKeyFor3rd(s32 chan) {
     OSRestoreInterrupts(enable);
 }
 
-// Decode one byte: buf[j] = decryptAddTable[(offset+j)%8] + (buf[j] ^ decryptXorTable[(offset+j)%8]);
-// MWCC auto-unrolls the loop below by 8 with a byte-wise tail loop.
-void WPADiDecode(s32 chan, u8* buf, u16 len, s32 offset) {
-    WPADCB* cb = __rvl_p_wpadcb[chan];
-    u16 i = 0;
-    u8 m;
-    u8 v;
+void WPADiDecode(s32 chan, u8* data, u16 length, s32 offset) {
+    WPADCB* p = __rvl_p_wpadcb[chan];
+    u16 i;
+    u8 add;
+    u8 idx;
 
-    for (i = 0; i < len; i++) {
-        u8 a;
-        m = (u8)((offset + i) % 8);
-        a = cb->decryptAddTable[m];
-        v = (u8)(buf[i] ^ cb->decryptXorTable[m]);
-        buf[i] = (u8)(a + v);
+    if (p->extState == WPAD_STATE_EXT_ENCRYPTED ||
+        p->extState == WPAD_STATE_EXT_ENCRYPTED_3RD) {
+        for (i = 0; i < length; i++) {
+            idx = (offset + i) % 8;
+            add = p->decryptAddTable[idx];
+            data[i] = add + (u8)(data[i] ^ p->decryptXorTable[idx]);
+        }
     }
 }

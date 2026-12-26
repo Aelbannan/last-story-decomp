@@ -1,10 +1,10 @@
 #include <revolution/OS.h>
 #include <revolution/KPAD.h>
+#include <revolution/kpad/KMPLS.h>
 
 #include <math.h>
 #include <string.h>
 
-/* Internal pad state (stride 0x688, 4 pads in lbl_80828318). */
 typedef struct KPADObject {
     Vec2 center;  // at 0x0
     s8 error_fg;   // at 0x8
@@ -22,16 +22,16 @@ typedef struct KPADInternal {
     f32 dist_sensitivity;            // at 0x104
     f32 acc_play_radius;             // at 0x108
     f32 acc_sensitivity;             // at 0x10C
-    f32 dist_init;                   // at 0x110
-    Vec2 unk_d4;                     // at 0x114
+    f32 dist_org;                    // at 0x110
+    Vec2 accXY_nrm_hori;             // at 0x114
     Vec2 sec_nrm_hori;               // at 0x11C
-    Vec2 center;                     // at 0x124
-    f32 dpd_scale;                   // at 0x12C
+    Vec2 center_org;                 // at 0x124
+    f32 dpd2pos_scale;               // at 0x12C
     KPADObject kobj_sample[4];       // at 0x130
     KPADObject kobj_regular[2];      // at 0x160
     s16 valid_objs;                  // at 0x178
-    u8 buf_idx;                      // at 0x17A
-    u8 buf_count;                    // at 0x17B
+    u8 kp_ex_idx;                    // at 0x17A: next entry to write
+    u8 kp_ex_new;                    // at 0x17B: entries that were not read yet
     KPADStatus* mpls_status;         // at 0x17C
     KPADUnifiedWpadStatus kp_ex[16]; // at 0x180
     KPADUnifiedWpadStatus* kp_ex_ptr; // at 0x5A0
@@ -43,11 +43,11 @@ typedef struct KPADInternal {
     Vec hard_acc;                    // at 0x5BC
     Vec2 obj_horizon;                // at 0x5C8
     Vec2 acc_horizon;                // at 0x5D0
-    Vec2 unk_5d8;                    // at 0x5D8
+    Vec2 hard_pos;                   // at 0x5D8
     Vec2 ah_circle_pos;              // at 0x5E0
-    u16 ah_circle_ct_pad;            // at 0x5E8
+    u16 ah_circle_ct;                // at 0x5E8
     u8 unk_5ea;                      // at 0x5EA
-    u8 reading;                      // at 0x5EB
+    u8 read_busy;                    // at 0x5EB
     u16 btn_repeat_time;             // at 0x5EC
     u16 btn_repeat_next;             // at 0x5EE
     u16 btn_repeat_delay;            // at 0x5F0
@@ -68,138 +68,114 @@ typedef struct KPADInternal {
     f32 dist_speed_1;                // at 0x624
     f32 dist_speedM_1;               // at 0x628
     f32 ah_circle_radius2;           // at 0x62C
-    f32 unk_630;                     // at 0x630
-    f32 unk_634;                     // at 0x634
+    f32 dist_vv1;                    // at 0x630
+    f32 err_dist_min;                // at 0x634
     WPADSamplingCallback sampling_cb; // at 0x638
     KPADConnectCallback connect_cb;  // at 0x63C
-    u8 enable;                       // at 0x640
-    u8 unk_641;                      // at 0x641
-    u8 dpd_request;                  // at 0x642
-    u8 dpd_enabled;                  // at 0x643
+    u8 reset_req;                    // at 0x640
+    u8 ex_reset_req;                 // at 0x641
+    u8 dpd_enabled;                  // at 0x642
+    u8 dpd_status;                   // at 0x643
     u8 dpd_busy;                     // at 0x644
-    u8 dpd_command;                  // at 0x645
-    u8 dpd_cb_off_sent;              // at 0x646
-    u8 dpd_cb_on_sent;               // at 0x647
-    u8 center_changed;               // at 0x648
+    u8 dpd_cmd;                      // at 0x645
+    u8 dpd_cb_start;                 // at 0x646
+    u8 dpd_cb_end;                   // at 0x647
+    u8 aiming_req;                   // at 0x648
     u8 aiming_mode;                  // at 0x649
-    u8 unk_64a;                      // at 0x64A
-    u8 unk_64b;                      // at 0x64B
+    u8 fs_revise;                    // at 0x64A
+    u8 btn_mode;                     // at 0x64B
     u32 pos_mode;                    // at 0x64C
     u32 hor_mode;                    // at 0x650
     u32 dist_mode;                   // at 0x654
     u32 acc_mode;                    // at 0x658
-    u32 last_dev_type;               // at 0x65C
-    u32 sampling_tick[5];            // at 0x660
-    u8 sampling_count[2];            // at 0x674
-    u8 mpls_command;                 // at 0x676
-    u8 mpls_mode;                    // at 0x677
-    u8 mpls_next;                    // at 0x678
-    u8 mpls_request;                 // at 0x679
+    u32 dev_type;                    // at 0x65C
+    u32 ticks[5];                    // at 0x660
+    u8 unk_674;                      // at 0x674: numbers of the last two reads
+    u8 unk_675;                      // at 0x675
+    u8 mpls_mode;                    // at 0x676
+    u8 unk_677;                      // at 0x677
+    u8 unk_678;                      // at 0x678
+    u8 unk_679;                      // at 0x679
     u8 mpls_busy;                    // at 0x67A
-    u8 mpls_cb_pending;              // at 0x67B
-    u8 mpls_cb_sent;                 // at 0x67C
+    u8 mpls_cb_start;                // at 0x67B
+    u8 mpls_cb_end;                  // at 0x67C
     u8 mpls_wait;                    // at 0x67D
-    u8 acc_scale_changed;            // at 0x67E
-    WPADCallback mpls_callback;      // at 0x680
-} KPADInternal;
+    u8 acc_scale_req;                // at 0x67E
+    KPADCallback mpls_callback;      // at 0x680
+} KPADInternal;                      // size 0x688
 
-
-/* Global tuning/statics - declaration order mirrors the retail .sdata/.sbss
- * split layout (see KPAD.s): .data version string first, then .sdata
- * initialized group, then .sbss zero-init group. */
 static char kpad_version_str[] =
     "<< RVL_SDK - KPAD \trelease build: Aug 23 2010 19:48:23 (0x4302_145) >>";
 const char* __KPADVersion = kpad_version_str;
 
-f32 lbl_8087EB24 = 1.0f;
-Vec2 lbl_8087EB28 = {0.0f, -1.0f};
-Vec2 lbl_8087EB30 = {1.0f, 0.0f};
-f32 lbl_8087EB38 = 0.2f;
-f32 lbl_8087EB3C = 0.05f;
-f32 lbl_8087EB40 = 0.07f;
-f32 lbl_8087EB44 = 0.06f;
-u16 lbl_8087EB48 = 100;
-f32 lbl_8087EB4C = 0.05f;
-f32 lbl_8087EB50 = 3.0f;
-f32 lbl_8087EB54 = 0.04f;
-f32 lbl_8087EB58 = 0.9f;
-f32 lbl_8087EB5C = 0.9f;
-f32 lbl_8087EB60 = 0.9f;
-f32 lbl_8087EB64 = 0.7f;
-f32 lbl_8087EB68 = 0.1f;
+f32 idist_org = 1.0f;
+Vec2 iaccXY_nrm_hori = {0.0f, -1.0f};
+Vec2 isec_nrm_hori = {1.0f, 0.0f};
+f32 kp_obj_interval = 0.2f;
+f32 kp_acc_horizon_pw = 0.05f;
+f32 kp_ah_circle_radius = 0.07f;
+f32 kp_ah_circle_pw = 0.06f;
+u16 kp_ah_circle_ct = 100;
+f32 kp_err_outside_frame = 0.05f;
+f32 kp_err_dist_max = 3.0f;
+f32 kp_err_dist_speed = 0.04f;
+f32 kp_err_first_inpr = 0.9f;
+f32 kp_err_next_inpr = 0.9f;
+f32 kp_err_acc_inpr = 0.9f;
+f32 kp_err_up_inpr = 0.7f;
+f32 kp_err_near_pos = 0.1f;
 s32 kp_fs_fstick_min = 15;
 s32 kp_fs_fstick_max = 71;
 s32 kp_cl_stick_min = 60;
 s32 kp_cl_stick_max = 308;
 s32 kp_cl_trigger_min = 30;
 s32 kp_cl_trigger_max = 180;
-f32 lbl_8087EB84 = 3.4f;
-f32 lbl_8087EB88 = 2.1f;
+f32 kp_rm_acc_max = 3.4f;
+f32 kp_fs_acc_max = 2.1f;
 s32 kp_ex_trigger_max = 0x100;
 s32 kp_ex_analog_max = 0x400;
 f32 kp_wbc_ave_count = 400.0f;
 u8 kp_wbc_wait_count = 200;
-f32 lbl_8087EBA4 = 24.0f;
+u8 lbl_8087EB9C[] = {2, 2, 3, 5, 5, 5};
+f32 kp_fs_revise_deg = 24.0f;
 
-/* Retail .sbss runs lbl_80880194..lbl_808801E0 ascending; this compiler emits
- * file-scope objects in reverse declaration order. */
-f32 lbl_808801E0;
-f32 lbl_808801DC;
-u8 kp_wbc_issued;            // lbl_808801DA
-s8 kp_wbc_enabled;           // lbl_808801D9
-s8 kp_wbc_setup;             // lbl_808801D8
-u16 kp_wbc_tgc_weight_issued; // lbl_808801D6
+f32 kp_err_dist_min;
+f32 kp_dist_vv1;
+u8 kp_wbc_issued;
+s8 kp_wbc_enabled;
+s8 lbl_808801D8;
+s16 lbl_808801D6;
 u8 lbl_808801D5;
 u8 lbl_808801D4;
-s8 kp_wbc_zero_point_done;   // lbl_808801D3
+s8 kp_wbc_zero_point_done;
 u8 lbl_808801D2;
-u16 kp_wbc_ave_sample_count; // lbl_808801D0
+u16 kp_wbc_ave_sample_count;
 f64 kp_wbc_tgc_weight;
 f64 lbl_808801C0;
 f64 lbl_808801B8;
 f32 lbl_808801B0;
-Vec2 lbl_808801A8;
-u8 lbl_808801A4;
+Vec2 Vec2_0;
+u8 kp_initialized;
 s32 kp_ex_analog_min;
 s32 kp_ex_trigger_min;
 s32 kp_stick_clamp_cross;
-Vec2 lbl_80880194;
+Vec2 icenter_org;
 
-KPADInternal lbl_80828318[4];
-f32 lbl_80829D38[3][4];
+KPADInternal inside_kpads[4];
+Mtx kp_fs_rot;
+f64 kp_wbc_weight_ave[4];
+f64 kp_wbc_ave_sample[4];
 
-f64 kp_wbc_ave_sample[4]; // lbl_80829D88
-f64 kp_wbc_weight_ave[4]; // lbl_80829D68
-
-extern void WPADSetCallbackByKPAD(s32 callback);
-extern s32 WPADControlBLC(s32 chan, u8 command, WPADCallback callback);
-extern s32 WBCSetupCalibration(void);
-extern s32 WBCGetCalibrationStatus(void);
-extern s32 WBCSetZEROPointDummy(void* samples, s32 count);
-extern s32 WBCGetBatteryLevel(s32 battery);
-extern s32 WBCReadDummy(KPADUnifiedWpadStatus* status, f64* pWeight, s32 count);
-extern s32 WBCGetTGCWeightDummy(f64* pTgcWeight, KPADUnifiedWpadStatus* status);
-extern u8 fn_80664950(s32 chan);
-extern s32 fn_80665B30(s32 chan, u8 command, WPADCallback callback);
-void KPADiConnectCallback(s32 chan, s32 result);
 void KPADiControlDpdCallback(s32 chan, s32 result);
 void fn_80658300(s32 chan, s32 result);
 void KPADiSamplingCallback(s32 chan);
-
-// KMPLS.c
-extern BOOL fn_80658F30(void);
-extern void fn_8065AA50(s32 chan, KPADUnifiedWpadStatus* buffer,
-                        KPADUnifiedWpadStatus* extra_buffer, u32 extra_count);
-extern void fn_8065AA80(s32 chan, KPADMPStatus* status, s32 index, s32 count,
-                        KPADStatus* kpad_status, f64 time);
-extern void fn_8065AEB0(void (*callback)(s32 chan, KPADMPStatus* status));
-
-s32 KPADiRead(s32 chan, KPADStatus* status, s32 count, s32* result, s32 param5);
+void KPADiConnectCallback(s32 chan, s32 result);
+s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param5);
 // dead-stripped: declared in revolution/kpad/KPAD.h. Its zero-pulse test
 // and +0.5f rounding are the only surviving evidence: the first two .sdata2
 // pool entries of this TU (0.0f, 0.5f) precede reset_kpad's constants.
 void KPADSetBtnRepeat(s32 chan, f32 delay, f32 pulse) {
-    KPADInternal* kp = &lbl_80828318[chan];
+    KPADInternal* kp = &inside_kpads[chan];
 
     if (pulse != 0.0f) {
         kp->btn_repeat_delay = (u16)(delay + 0.5f);
@@ -211,22 +187,20 @@ void KPADSetBtnRepeat(s32 chan, f32 delay, f32 pulse) {
 }
 
 void reset_kpad(s32 chan) {
-    KPADInternal* kp = &lbl_80828318[chan];
+    KPADInternal* kp = &inside_kpads[chan];
     KPADObject* op;
     KPADStatus* sp = &kp->status;
-    f32 vv1;
 
-    kp->enable = 0;
-    kp->kobj_frame_min_x = -1.0f + lbl_8087EB4C;
-    kp->kobj_frame_max_x = 1.0f - lbl_8087EB4C;
-    kp->kobj_frame_min_y = -0.75f + lbl_8087EB4C;
-    kp->kobj_frame_max_y = 0.75f - lbl_8087EB4C;
-    kp->dist_speed_1 = 1.0f / lbl_8087EB54;
-    kp->dist_speedM_1 = -1.0f / lbl_8087EB54;
-    kp->ah_circle_radius2 = lbl_8087EB40 * lbl_8087EB40;
-    kp->unk_634 = lbl_808801E0;
-    vv1 = lbl_808801DC;
-    kp->unk_630 = vv1;
+    kp->reset_req = 0;
+    kp->kobj_frame_min_x = -1.0f + kp_err_outside_frame;
+    kp->kobj_frame_max_x = 1.0f - kp_err_outside_frame;
+    kp->kobj_frame_min_y = -0.75f + kp_err_outside_frame;
+    kp->kobj_frame_max_y = 0.75f - kp_err_outside_frame;
+    kp->dist_speed_1 = 1.0f / kp_err_dist_speed;
+    kp->dist_speedM_1 = -1.0f / kp_err_dist_speed;
+    kp->ah_circle_radius2 = kp_ah_circle_radius * kp_ah_circle_radius;
+    kp->err_dist_min = kp_err_dist_min;
+    kp->dist_vv1 = kp_dist_vv1;
 
     sp->hold = sp->trig = sp->release = 0;
     kp->btn_repeat_time = 0;
@@ -234,22 +208,22 @@ void reset_kpad(s32 chan) {
     kp->status.dpd_valid_fg = 0;
     kp->unk_5ea = 0;
 
-    sp->pos = sp->vec = lbl_808801A8;
+    sp->pos = sp->vec = Vec2_0;
     sp->speed = 0.0f;
 
     sp->horizon.x = kp->acc_horizon.x = kp->obj_horizon.x = 1.0f;
     sp->horizon.y = kp->acc_horizon.y = kp->obj_horizon.y = 0.0f;
-    sp->hori_vec = lbl_808801A8;
+    sp->hori_vec = Vec2_0;
     sp->hori_speed = 0.0f;
 
     sp->acc_vertical.x = 1.0f;
     sp->acc_vertical.y = 0.0f;
 
-    sp->dist = kp->dist_init;
+    sp->dist = kp->dist_org;
     sp->dist_vec = sp->dist_speed = 0.0f;
 
     kp->sec_dist = sp->dist;
-    kp->sec_length = kp->trust_sec_length = vv1 / kp->dist_init;
+    kp->sec_length = kp->trust_sec_length = kp->dist_vv1 / kp->sec_dist;
     kp->sec_nrm = kp->sec_nrm_hori;
 
     sp->acc.x = sp->acc.z = 0.0f;
@@ -259,7 +233,7 @@ void reset_kpad(s32 chan) {
     kp->hard_acc = sp->acc;
 
     kp->ah_circle_pos = kp->acc_horizon;
-    kp->ah_circle_ct_pad = lbl_8087EB48;
+    kp->ah_circle_ct = kp_ah_circle_ct;
 
     kp->valid_objs = 0;
 
@@ -273,24 +247,24 @@ void reset_kpad(s32 chan) {
         op->error_fg = -1;
     } while (--op >= kp->kobj_regular);
 
-    kp->buf_count = 0;
-    kp->unk_641 = 1;
+    kp->kp_ex_new = 0;
+    kp->ex_reset_req = 1;
 }
 
 void KPADEnableAimingMode(s32 chan) {
-    lbl_80828318[chan].center_changed = 1;
-    lbl_80828318[chan].aiming_mode = 1;
+    inside_kpads[chan].aiming_req = 1;
+    inside_kpads[chan].aiming_mode = 1;
 }
 
 u8 KPADIsEnableAimingMode(s32 chan) {
-    return lbl_80828318[chan].aiming_mode;
+    return inside_kpads[chan].aiming_mode;
 }
 
 f32 KPADGetSensorHeight(s32 chan) {
-    return lbl_80828318[chan].center.y;
+    return inside_kpads[chan].center_org.y;
 }
 
-void calc_button_repeat(KPADInternal* pad, u32 mode, u16 delta) {
+void calc_button_repeat(KPADInternal* pad, u32 mode, u32 delta) {
     if (pad->status.trig != 0 || pad->status.release != 0) {
         pad->btn_repeat_time = 0;
         pad->btn_repeat_next = pad->btn_repeat_delay;
@@ -340,42 +314,37 @@ void calc_button_repeat(KPADInternal* pad, u32 mode, u16 delta) {
     }
 }
 
-/* --- remaining catalog stubs (not yet matched) --- */
-
-void read_kpad_button(KPADInternal* kp, u32 mode, u16 delta, u32 buttons, u32 hold,
-                      u32 cl_hold) {
-    u32 flag;
+void read_kpad_button(KPADInternal* kp, u32 dev_type, u32 count, u32 buttons,
+                      u32 fs_buttons, u32 cl_buttons) {
     u32 old;
-    u32 old16;
-    u32 diff;
+    u32 change;
 
-    old = kp->status.hold;
+    old = kp->status.hold & 0xFFFF;
     kp->status.hold = buttons & 0x9FFF;
-    old16 = old & 0xFFFF;
 
-    if (mode == 1) {
-        flag = (kp->unk_641 != 0) ? -1 : 0;
-        kp->status.hold |= (hold & ~flag) & 0x6000;
+    if (dev_type == WPAD_DEV_FREESTYLE || dev_type == WPAD_DEV_MPLS_PT_FS) {
+        kp->status.hold |= (kp->ex_reset_req ? 0 : fs_buttons) & 0x6000;
     }
 
-    diff = kp->status.hold ^ old16;
-    kp->status.trig = diff & kp->status.hold;
-    kp->status.release = diff & old16;
+    change = kp->status.hold ^ old;
+    kp->status.trig = change & kp->status.hold;
+    kp->status.release = change & old;
 
-    if (mode == 2 || (mode - 0x10) <= 1) {
-        u32 cl_old16;
-        u32 cl_flag;
-        u32 cl_diff;
+    if ((dev_type >= WPAD_DEV_TRAIN && dev_type <= WPAD_DEV_TAIKO) ||
+        dev_type == WPAD_DEV_CLASSIC || dev_type == WPAD_DEV_MPLS_PT_CLASSIC) {
+        u32 change;
+        u32 old;
 
-        cl_old16 = kp->status.ex_status.cl.hold & 0xFFFF;
-        cl_flag = (kp->unk_641 != 0) ? -1 : 0;
-        kp->status.ex_status.cl.hold = (cl_hold & ~cl_flag) & 0xFFFF;
-        cl_diff = kp->status.ex_status.cl.hold ^ cl_old16;
-        kp->status.ex_status.cl.trig = cl_diff & kp->status.ex_status.cl.hold;
-        kp->status.ex_status.cl.release = cl_diff & cl_old16;
+        old = kp->status.ex_status.cl.hold & 0xFFFF;
+        kp->status.ex_status.cl.hold =
+            (kp->ex_reset_req ? 0 : cl_buttons) & 0xFFFF;
+
+        change = kp->status.ex_status.cl.hold ^ old;
+        kp->status.ex_status.cl.trig = change & kp->status.ex_status.cl.hold;
+        kp->status.ex_status.cl.release = change & old;
     }
 
-    calc_button_repeat(kp, mode, delta);
+    calc_button_repeat(kp, dev_type, count);
 }
 
 void calc_acc(KPADInternal* kp, f32* acc, f32 acc2) {
@@ -422,10 +391,10 @@ void calc_acc_horizon(KPADInternal* kp) {
     if (f1 > 1.0f) {
         f1 = 2.0f - f1;
     }
-    f1 *= f1 * lbl_8087EB3C;
+    f1 *= f1 * kp_acc_horizon_pw;
 
-    vx = kp->unk_d4.x * ax + kp->unk_d4.y * ay;
-    vy = kp->unk_d4.y * ax - kp->unk_d4.x * ay;
+    vx = kp->accXY_nrm_hori.x * ax + kp->accXY_nrm_hori.y * ay;
+    vy = kp->accXY_nrm_hori.y * ax - kp->accXY_nrm_hori.x * ay;
     ax = (vx - kp->acc_horizon.x) * f1 + kp->acc_horizon.x;
     ay = (vy - kp->acc_horizon.y) * f1 + kp->acc_horizon.y;
 
@@ -436,17 +405,17 @@ void calc_acc_horizon(KPADInternal* kp) {
     kp->acc_horizon.x = ax / f1;
     kp->acc_horizon.y = ay / f1;
 
-    kp->ah_circle_pos.x += (kp->acc_horizon.x - kp->ah_circle_pos.x) * lbl_8087EB44;
-    kp->ah_circle_pos.y += (kp->acc_horizon.y - kp->ah_circle_pos.y) * lbl_8087EB44;
+    kp->ah_circle_pos.x += (kp->acc_horizon.x - kp->ah_circle_pos.x) * kp_ah_circle_pw;
+    kp->ah_circle_pos.y += (kp->acc_horizon.y - kp->ah_circle_pos.y) * kp_ah_circle_pw;
 
     vx = kp->acc_horizon.x - kp->ah_circle_pos.x;
     vy = kp->acc_horizon.y - kp->ah_circle_pos.y;
     if (vx * vx + vy * vy <= kp->ah_circle_radius2) {
-        if (kp->ah_circle_ct_pad != 0) {
-            --kp->ah_circle_ct_pad;
+        if (kp->ah_circle_ct != 0) {
+            --kp->ah_circle_ct;
         }
     } else {
-        kp->ah_circle_ct_pad = lbl_8087EB48;
+        kp->ah_circle_ct = kp_ah_circle_ct;
     }
 }
 
@@ -466,7 +435,7 @@ void calc_acc_vertical(KPADInternal* kp) {
     if (f1 > 1.0f) {
         f1 = 2.0f - f1;
     }
-    f1 *= f1 * lbl_8087EB3C;
+    f1 *= f1 * kp_acc_horizon_pw;
 
     ax = (ax - sp->acc_vertical.x) * f1 + sp->acc_vertical.x;
     ay = (ay - sp->acc_vertical.y) * f1 + sp->acc_vertical.y;
@@ -497,60 +466,75 @@ void read_kpad_acc(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
     Vec vec;
 
     switch (uwp->fmt) {
-    case 1:
-    case 2:
-    case 4:
-    case 5:
-    case 7:
-    case 8:
-    case 0xB: {
-        kp->hard_acc.x = clamp_acc((f32)(s32)(-uwp->u.core.accX) * kp->acc_scale_x, lbl_8087EB84);
-        kp->hard_acc.y = clamp_acc((f32)(s32)(-uwp->u.core.accZ) * kp->acc_scale_z, lbl_8087EB84);
-        kp->hard_acc.z = clamp_acc((f32)(s32)uwp->u.core.accY * kp->acc_scale_y, lbl_8087EB84);
-
-        vec = sp->acc;
-        calc_acc(kp, &sp->acc.x, kp->hard_acc.x);
-        calc_acc(kp, &sp->acc.y, kp->hard_acc.y);
-        calc_acc(kp, &sp->acc.z, kp->hard_acc.z);
-        sp->acc_value =
-            (f32)sqrt(sp->acc.x * sp->acc.x + sp->acc.y * sp->acc.y + sp->acc.z * sp->acc.z);
-
-        vec.x -= sp->acc.x;
-        vec.y -= sp->acc.y;
-        vec.z -= sp->acc.z;
-        sp->acc_speed = (f32)sqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z);
-        calc_acc_horizon(kp);
-        calc_acc_vertical(kp);
-
-        if (uwp->u.core.err == 0 && uwp->u.core.dev == 1) {
-            if (uwp->fmt != WPAD_FMT_FS_BTN_ACC && uwp->fmt != WPAD_FMT_FS_BTN_ACC_DPD) {
-                break;
-            }
-            t.x = clamp_acc((f32)(s32)(-uwp->u.fs.fsAccX) * kp->fs_acc_scale_x, lbl_8087EB88);
-            t.y = clamp_acc((f32)(s32)(-uwp->u.fs.fsAccZ) * kp->fs_acc_scale_z, lbl_8087EB88);
-            t.z = clamp_acc((f32)(s32)uwp->u.fs.fsAccY * kp->fs_acc_scale_y, lbl_8087EB88);
-
-            if (kp->unk_64a != 0) {
-                PSMTXMultVec(lbl_80829D38, &t, &t);
-            }
-
-            vec = sp->ex_status.fs.acc;
-            calc_acc(kp, &sp->ex_status.fs.acc.x, t.x);
-            calc_acc(kp, &sp->ex_status.fs.acc.y, t.y);
-            calc_acc(kp, &sp->ex_status.fs.acc.z, t.z);
-            sp->ex_status.fs.acc_value =
-                (f32)sqrt(sp->ex_status.fs.acc.x * sp->ex_status.fs.acc.x +
-                          sp->ex_status.fs.acc.y * sp->ex_status.fs.acc.y +
-                          sp->ex_status.fs.acc.z * sp->ex_status.fs.acc.z);
-
-            vec.x -= sp->ex_status.fs.acc.x;
-            vec.y -= sp->ex_status.fs.acc.y;
-            vec.z -= sp->ex_status.fs.acc.z;
-            sp->ex_status.fs.acc_speed =
-                (f32)sqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z);
-        }
+    case WPAD_FMT_CORE_BTN_ACC:
+    case WPAD_FMT_CORE_BTN_ACC_DPD:
+    case WPAD_FMT_FS_BTN_ACC:
+    case WPAD_FMT_FS_BTN_ACC_DPD:
+    case WPAD_FMT_CLASSIC_BTN_ACC:
+    case WPAD_FMT_CLASSIC_BTN_ACC_DPD:
+    case WPAD_FMT_GUITAR:
+    case WPAD_FMT_DRUM:
+    case WPAD_FMT_MOTION_PLUS:
+    case WPAD_FMT_TAIKO:
+    case WPAD_FMT_BULK:
+    case WPAD_FMT_20:
         break;
+
+    default:
+        return;
     }
+
+    kp->hard_acc.x = clamp_acc((f32)-uwp->u.core.accX * kp->acc_scale_x, kp_rm_acc_max);
+    kp->hard_acc.y = clamp_acc((f32)-uwp->u.core.accZ * kp->acc_scale_z, kp_rm_acc_max);
+    kp->hard_acc.z = clamp_acc((f32)uwp->u.core.accY * kp->acc_scale_y, kp_rm_acc_max);
+
+    vec = sp->acc;
+    calc_acc(kp, &sp->acc.x, kp->hard_acc.x);
+    calc_acc(kp, &sp->acc.y, kp->hard_acc.y);
+    calc_acc(kp, &sp->acc.z, kp->hard_acc.z);
+    sp->acc_value =
+        (f32)sqrt(sp->acc.x * sp->acc.x + sp->acc.y * sp->acc.y + sp->acc.z * sp->acc.z);
+
+    vec.x -= sp->acc.x;
+    vec.y -= sp->acc.y;
+    vec.z -= sp->acc.z;
+    sp->acc_speed = (f32)sqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z);
+    calc_acc_horizon(kp);
+    calc_acc_vertical(kp);
+
+    if ((uwp->u.core.err == WPAD_ERR_OK && uwp->u.core.dev == WPAD_DEV_FREESTYLE &&
+         (uwp->fmt == WPAD_FMT_FS_BTN_ACC || uwp->fmt == WPAD_FMT_FS_BTN_ACC_DPD)) ||
+        (uwp->u.core.dev == WPAD_DEV_MPLS_PT_FS && uwp->fmt == WPAD_FMT_MOTION_PLUS &&
+         (uwp->u.mp.stat & WPAD_MPLS_STATUS_EXTENSION_DATA_VALID))) {
+
+        if (uwp->u.core.dev == WPAD_DEV_FREESTYLE) {
+            t.x = clamp_acc((f32)-uwp->u.fs.fsAccX * kp->fs_acc_scale_x, kp_fs_acc_max);
+            t.y = clamp_acc((f32)-uwp->u.fs.fsAccZ * kp->fs_acc_scale_z, kp_fs_acc_max);
+            t.z = clamp_acc((f32)uwp->u.fs.fsAccY * kp->fs_acc_scale_y, kp_fs_acc_max);
+        } else {
+            t.x = clamp_acc((f32)-uwp->u.mp.ext.fs.fsAccX * kp->fs_acc_scale_x, kp_fs_acc_max);
+            t.y = clamp_acc((f32)-uwp->u.mp.ext.fs.fsAccZ * kp->fs_acc_scale_z, kp_fs_acc_max);
+            t.z = clamp_acc((f32)uwp->u.mp.ext.fs.fsAccY * kp->fs_acc_scale_y, kp_fs_acc_max);
+        }
+
+        if (kp->fs_revise) {
+            PSMTXMultVec(kp_fs_rot, &t, &t);
+        }
+
+        vec = sp->ex_status.fs.acc;
+        calc_acc(kp, &sp->ex_status.fs.acc.x, t.x);
+        calc_acc(kp, &sp->ex_status.fs.acc.y, t.y);
+        calc_acc(kp, &sp->ex_status.fs.acc.z, t.z);
+        sp->ex_status.fs.acc_value =
+            (f32)sqrt(sp->ex_status.fs.acc.x * sp->ex_status.fs.acc.x +
+                      sp->ex_status.fs.acc.y * sp->ex_status.fs.acc.y +
+                      sp->ex_status.fs.acc.z * sp->ex_status.fs.acc.z);
+
+        vec.x -= sp->ex_status.fs.acc.x;
+        vec.y -= sp->ex_status.fs.acc.y;
+        vec.z -= sp->ex_status.fs.acc.z;
+        sp->ex_status.fs.acc_speed =
+            (f32)sqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z);
     }
 }
 
@@ -569,7 +553,7 @@ s8 select_2obj_first(KPADInternal* kp) {
     f32 s;
     Vec2 n;
 
-    best = lbl_8087EB58;
+    best = kp_err_first_inpr;
     zero = 0.0f;
     one = 1.0f;
 
@@ -593,8 +577,8 @@ s8 select_2obj_first(KPADInternal* kp) {
             ny *= inv;
             n.x = kp->sec_nrm_hori.x * nx + kp->sec_nrm_hori.y * ny;
             n.y = kp->sec_nrm_hori.y * nx - kp->sec_nrm_hori.x * ny;
-            s = kp->unk_630 * inv;
-            if (s <= kp->unk_634 || s >= lbl_8087EB50) {
+            s = kp->dist_vv1 * inv;
+            if (s <= kp->err_dist_min || s >= kp_err_dist_max) {
                 continue;
             }
 
@@ -616,7 +600,7 @@ s8 select_2obj_first(KPADInternal* kp) {
         } while (++op2 <= &kp->kobj_sample[3]);
     } while (++op1 < &kp->kobj_sample[3]);
 
-    if (best == lbl_8087EB58) {
+    if (best == kp_err_first_inpr) {
         return 0;
     }
 
@@ -656,8 +640,8 @@ s8 select_2obj_continue(KPADInternal* kp) {
             inv = 1.0f / dist;
             nrm.x = vx * inv;
             nrm.y = vy * inv;
-            inv *= kp->unk_630;
-            if (inv <= kp->unk_634 || inv >= lbl_8087EB50) {
+            inv *= kp->dist_vv1;
+            if (inv <= kp->err_dist_min || inv >= kp_err_dist_max) {
                 continue;
             }
 
@@ -678,11 +662,11 @@ s8 select_2obj_continue(KPADInternal* kp) {
             } else {
                 neg = 0;
             }
-            if (d <= lbl_8087EB5C) {
+            if (d <= kp_err_next_inpr) {
                 continue;
             }
 
-            inv += (1.0f - d) / (1.0f - lbl_8087EB5C);
+            inv += (1.0f - d) / (1.0f - kp_err_next_inpr);
             if (inv < best) {
                 best = inv;
                 if (neg != 0) {
@@ -757,7 +741,7 @@ s8 select_1obj_continue(KPADInternal* kp) {
     KPADObject* rp1;
     KPADObject* rp2;
     f32 f1, vx, vy;
-    f32 min = lbl_8087EB68 * lbl_8087EB68;
+    f32 min = kp_err_near_pos * kp_err_near_pos;
 
     op1 = kp->kobj_regular;
     do {
@@ -785,7 +769,7 @@ s8 select_1obj_continue(KPADInternal* kp) {
         } while (++op2 < &kp->kobj_sample[4]);
     } while (++op1 < &kp->kobj_regular[2]);
 
-    if (min == lbl_8087EB68 * lbl_8087EB68) {
+    if (min == kp_err_near_pos * kp_err_near_pos) {
         return 0;
     }
 
@@ -815,7 +799,7 @@ s8 select_1obj_continue(KPADInternal* kp) {
 
 void calc_dpd_variable(KPADInternal* kp, s8 valid_fg) {
     KPADStatus* sp = &kp->status;
-    f32 f1, f2, dist;
+    f32 f1, f2, dist, len;
     Vec2 pos, vec;
 
     if (valid_fg == 0) {
@@ -828,18 +812,18 @@ void calc_dpd_variable(KPADInternal* kp, s8 valid_fg) {
 
     if (sp->dpd_valid_fg == 0) {
         sp->horizon = pos;
-        sp->hori_vec = lbl_808801A8;
+        sp->hori_vec = Vec2_0;
         sp->hori_speed = 0.0f;
     } else {
         vec.x = pos.x - sp->horizon.x;
         vec.y = pos.y - sp->horizon.y;
-        f1 = (f32)sqrt(vec.x * vec.x + vec.y * vec.y);
+        len = (f32)sqrt(vec.x * vec.x + vec.y * vec.y);
 
         if (kp->hor_mode == 0) {
-            if (f1 >= kp->hor_play_radius) {
+            if (len >= kp->hor_play_radius) {
                 f1 = 1.0f;
             } else {
-                f1 /= kp->hor_play_radius;
+                f1 = len / kp->hor_play_radius;
                 f1 *= f1;
                 f1 *= f1;
             }
@@ -856,8 +840,8 @@ void calc_dpd_variable(KPADInternal* kp, s8 valid_fg) {
 
             sp->horizon = vec;
         } else {
-            if (f1 > kp->hor_play_radius) {
-                f1 = (f1 - kp->hor_play_radius) / f1 * kp->hor_sensitivity;
+            if (len > kp->hor_play_radius) {
+                f1 = (len - kp->hor_play_radius) / len * kp->hor_sensitivity;
                 vec.x = vec.x * f1 + sp->horizon.x;
                 vec.y = vec.y * f1 + sp->horizon.y;
                 f1 = (f32)sqrt(vec.x * vec.x + vec.y * vec.y);
@@ -870,13 +854,13 @@ void calc_dpd_variable(KPADInternal* kp, s8 valid_fg) {
 
                 sp->horizon = vec;
             } else {
-                sp->hori_vec = lbl_808801A8;
+                sp->hori_vec = Vec2_0;
                 sp->hori_speed = 0.0f;
             }
         }
     }
 
-    dist = kp->unk_630 / kp->sec_length;
+    dist = kp->dist_vv1 / kp->sec_length;
 
     if (sp->dpd_valid_fg == 0) {
         sp->dist = dist;
@@ -933,24 +917,25 @@ void calc_dpd_variable(KPADInternal* kp, s8 valid_fg) {
     vec.y = f2 * pos.x + f1 * pos.y;
     vec.x = f1 * pos.x - f2 * pos.y;
 
-    vec.y = (kp->center.y - vec.y) * kp->dpd_scale;
-    vec.x = (kp->center.x - vec.x) * kp->dpd_scale;
-    pos.x = -kp->unk_d4.y * vec.x + kp->unk_d4.x * vec.y;
-    pos.y = -kp->unk_d4.x * vec.x - kp->unk_d4.y * vec.y;
+    vec.y = (kp->center_org.y - vec.y) * kp->dpd2pos_scale;
+    vec.x = (kp->center_org.x - vec.x) * kp->dpd2pos_scale;
+    pos.x = -kp->accXY_nrm_hori.y * vec.x + kp->accXY_nrm_hori.x * vec.y;
+    pos.y = -kp->accXY_nrm_hori.x * vec.x - kp->accXY_nrm_hori.y * vec.y;
+    kp->hard_pos = pos;
     if (sp->dpd_valid_fg == 0) {
         sp->pos = pos;
-        sp->vec = lbl_808801A8;
+        sp->vec = Vec2_0;
         sp->speed = 0.0f;
     } else {
         vec.x = pos.x - sp->pos.x;
         vec.y = pos.y - sp->pos.y;
-        f1 = (f32)sqrt(vec.x * vec.x + vec.y * vec.y);
+        len = (f32)sqrt(vec.x * vec.x + vec.y * vec.y);
 
         if (kp->pos_mode == 0) {
-            if (f1 >= kp->pos_play_radius) {
+            if (len >= kp->pos_play_radius) {
                 f1 = 1.0f;
             } else {
-                f1 /= kp->pos_play_radius;
+                f1 = len / kp->pos_play_radius;
                 f1 *= f1;
                 f1 *= f1;
             }
@@ -958,21 +943,21 @@ void calc_dpd_variable(KPADInternal* kp, s8 valid_fg) {
 
             sp->vec.x = f1 * vec.x;
             sp->vec.y = f1 * vec.y;
-            sp->speed = (f32)sqrt(sp->vec.y * sp->vec.y + sp->vec.x * sp->vec.x);
+            sp->speed = (f32)sqrt(sp->vec.x * sp->vec.x + sp->vec.y * sp->vec.y);
 
             sp->pos.x += sp->vec.x;
             sp->pos.y += sp->vec.y;
         } else {
-            if (f1 > kp->pos_play_radius) {
-                f1 = (f1 - kp->pos_play_radius) / f1 * kp->pos_sensitivity;
+            if (len > kp->pos_play_radius) {
+                f1 = (len - kp->pos_play_radius) / len * kp->pos_sensitivity;
                 sp->vec.x = f1 * vec.x;
                 sp->vec.y = f1 * vec.y;
-                sp->speed = (f32)sqrt(sp->vec.y * sp->vec.y + sp->vec.x * sp->vec.x);
+                sp->speed = (f32)sqrt(sp->vec.x * sp->vec.x + sp->vec.y * sp->vec.y);
 
                 sp->pos.x += sp->vec.x;
                 sp->pos.y += sp->vec.y;
             } else {
-                sp->vec = lbl_808801A8;
+                sp->vec = Vec2_0;
                 sp->speed = 0.0f;
             }
         }
@@ -993,7 +978,10 @@ void read_kpad_dpd(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
 
     if (fmt == WPAD_FMT_CORE_BTN_ACC_DPD || fmt == WPAD_FMT_FS_BTN_ACC_DPD ||
         fmt == WPAD_FMT_CLASSIC_BTN_ACC_DPD ||
-        (fmt == WPAD_FMT_BTN_ACC_DPD_EXTENDED && kp->dpd_enabled != 0)) {
+        (fmt == WPAD_FMT_GUITAR && kp->dpd_status != 0) ||
+        (fmt == WPAD_FMT_DRUM && kp->dpd_status != 0) ||
+        (fmt == WPAD_FMT_TAIKO && kp->dpd_status != 0) ||
+        (fmt == WPAD_FMT_MOTION_PLUS && kp->dpd_status != 0)) {
         DPDObject* wobj_p = &uwp->u.core.obj[3];
         KPADObject* kobj_p = &kp->kobj_sample[3];
 
@@ -1048,7 +1036,7 @@ void read_kpad_dpd(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
         }
     } while (--op >= kp->kobj_sample);
 
-    if (!(kp->status.acc_vertical.x <= lbl_8087EB64)) {
+    if (!(kp->status.acc_vertical.x <= kp_err_up_inpr)) {
         s8 d = kp->status.dpd_valid_fg;
         if (d == 2 || d == -2) {
             if (kp->valid_objs >= 2) {
@@ -1097,7 +1085,7 @@ select_ok:
         inv = 1.0f / f3;
         dx *= inv;
         dy *= inv;
-        f1 = kp->unk_630 * inv;
+        f1 = kp->dist_vv1 * inv;
 
         kp->sec_length = f3;
         kp->sec_nrm.x = dx;
@@ -1106,9 +1094,9 @@ select_ok:
         kp->obj_horizon.x = kp->sec_nrm_hori.x * dx + kp->sec_nrm_hori.y * dy;
         kp->obj_horizon.y = kp->sec_nrm_hori.y * dx - kp->sec_nrm_hori.x * dy;
 
-        if (kp->ah_circle_ct_pad == 0) {
+        if (kp->ah_circle_ct == 0) {
             f1 = kp->obj_horizon.x * kp->acc_horizon.x + kp->obj_horizon.y * kp->acc_horizon.y;
-            if (f1 <= lbl_8087EB60) {
+            if (f1 <= kp_err_acc_inpr) {
                 kp->kobj_regular[1].error_fg = 1;
                 kp->kobj_regular[0].error_fg = 1;
                 valid_fg = 0;
@@ -1203,7 +1191,6 @@ void clamp_stick_cross(Vec2* out, s32 x, s32 y, s32 min, s32 max) {
     }
 }
 
-/* Inline trigger clamp (no standalone retail symbol). */
 static void clamp_trigger(f32* trigger, s32 tr, s32 min, s32 max) {
     if (tr <= min) {
         *trigger = 0.0f;
@@ -1214,619 +1201,703 @@ static void clamp_trigger(f32* trigger, s32 tr, s32 min, s32 max) {
     }
 }
 
+static void reset_ex_fs(KPADInternal* kp, KPADEXStatus* ex) {
+    ex->fs.stick = Vec2_0;
+    ex->fs.acc.x = ex->fs.acc.z = 0.0f;
+    ex->fs.acc.y = -1.0f;
+    ex->fs.acc_value = 1.0f;
+    ex->fs.acc_speed = 0.0f;
+}
+
+static void reset_ex_cl(KPADInternal* kp, KPADEXStatus* ex) {
+    ex->cl.lstick = Vec2_0;
+    ex->cl.rstick = Vec2_0;
+    ex->cl.ltrigger = ex->cl.rtrigger = 0.0f;
+    ex->cl.hold = ex->cl.trig = ex->cl.release = 0;
+    kp->btn_cl_repeat_time = 0;
+    kp->btn_cl_repeat_next = kp->btn_repeat_delay;
+}
+
 void read_kpad_ext(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
-    void (*clamp_stick)(Vec2*, s32, s32, s32, s32);
-    KPADEXStatus* ex;
-    u8 fmt;
+    void (*clamp_stick)(Vec2*, s32, s32, s32, s32) = clamp_stick_circle;
+    KPADEXStatus* ex = &kp->status.ex_status;
+    f64 total;
+    f64 diff;
+    s32 i;
 
-    ex = &kp->status.ex_status;
-
-    clamp_stick = clamp_stick_circle;
-    if (kp_stick_clamp_cross != 0) {
+    if (kp_stick_clamp_cross) {
         clamp_stick = clamp_stick_cross;
     }
 
-    if (uwp->u.core.dev == WPAD_DEV_FREESTYLE) {
-        fmt = uwp->fmt;
-        if (fmt >= WPAD_FMT_FS_BTN && fmt <= WPAD_FMT_FS_BTN_ACC_DPD) {
-            if (kp->unk_641 != 0) {
-                kp->unk_641 = 0;
-                ex->fs.stick = lbl_808801A8;
-                ex->fs.acc.z = 0.0f;
-                ex->fs.acc.x = 0.0f;
-                ex->fs.acc.y = -1.0f;
-                ex->fs.acc_value = 1.0f;
-                ex->fs.acc_speed = 0.0f;
-            }
-            clamp_stick(&ex->fs.stick, uwp->u.fs.fsStickX, uwp->u.fs.fsStickY, kp_fs_fstick_min,
-                        kp_fs_fstick_max);
-            return;
+    if (uwp->u.core.dev == WPAD_DEV_FREESTYLE &&
+        (uwp->fmt == WPAD_FMT_FS_BTN || uwp->fmt == WPAD_FMT_FS_BTN_ACC ||
+         uwp->fmt == WPAD_FMT_FS_BTN_ACC_DPD)) {
+
+        if (kp->ex_reset_req) {
+            kp->ex_reset_req = FALSE;
+            reset_ex_fs(kp, ex);
         }
-    }
 
-    if (uwp->u.core.dev == WPAD_DEV_CLASSIC) {
-        fmt = uwp->fmt;
-        if (fmt >= WPAD_FMT_CLASSIC_BTN && fmt <= WPAD_FMT_CLASSIC_BTN_ACC_DPD) {
-            if (kp->unk_641 != 0) {
-                kp->unk_641 = 0;
-                ex->cl.hold = 0;
-                ex->cl.trig = 0;
-                ex->cl.release = 0;
-                ex->cl.lstick = lbl_808801A8;
-                ex->cl.rstick = lbl_808801A8;
-                ex->cl.ltrigger = 0.0f;
-                ex->cl.rtrigger = 0.0f;
-                kp->btn_cl_repeat_time = 0;
-                kp->btn_cl_repeat_next = kp->btn_repeat_delay;
-            }
-            clamp_stick(&ex->cl.lstick, uwp->u.cl.clLStickX, uwp->u.cl.clLStickY, kp_cl_stick_min,
-                        kp_cl_stick_max);
-            clamp_stick(&ex->cl.rstick, uwp->u.cl.clRStickX, uwp->u.cl.clRStickY, kp_cl_stick_min,
-                        kp_cl_stick_max);
-            clamp_trigger(&ex->cl.ltrigger, uwp->u.cl.clTriggerL, kp_cl_trigger_min,
-                          kp_cl_trigger_max);
-            clamp_trigger(&ex->cl.rtrigger, uwp->u.cl.clTriggerR, kp_cl_trigger_min,
-                          kp_cl_trigger_max);
-            return;
+        clamp_stick(&ex->fs.stick, uwp->u.fs.fsStickX, uwp->u.fs.fsStickY, kp_fs_fstick_min,
+                    kp_fs_fstick_max);
+
+    } else if (uwp->u.core.dev == WPAD_DEV_CLASSIC &&
+               (uwp->fmt == WPAD_FMT_CLASSIC_BTN || uwp->fmt == WPAD_FMT_CLASSIC_BTN_ACC ||
+                uwp->fmt == WPAD_FMT_CLASSIC_BTN_ACC_DPD)) {
+
+        if (kp->ex_reset_req) {
+            kp->ex_reset_req = FALSE;
+            reset_ex_cl(kp, ex);
         }
-    }
 
-    if (uwp->u.core.dev == 0x11) { /* TGC */
-        fmt = uwp->fmt;
-        if (fmt == WPAD_FMT_BTN_ACC_DPD_EXTENDED) {
-            if (kp->unk_641 != 0) {
-                kp->unk_641 = 0;
-                ex->cl.hold = 0;
-                ex->cl.trig = 0;
-                ex->cl.release = 0;
-                ex->cl.lstick = lbl_808801A8;
-                ex->cl.rstick = lbl_808801A8;
-                ex->cl.ltrigger = 0.0f;
-                ex->cl.rtrigger = 0.0f;
-                kp->btn_cl_repeat_time = 0;
-                kp->btn_cl_repeat_next = kp->btn_repeat_delay;
-            }
-            clamp_stick(&ex->cl.lstick, uwp->u.cl.clLStickX, uwp->u.cl.clLStickY, kp_cl_stick_min,
-                        kp_cl_stick_max);
-            clamp_trigger(&ex->cl.rstick.x, uwp->u.cl.clRStickX, kp_ex_analog_min,
-                          kp_ex_analog_max);
-            clamp_trigger(&ex->cl.rstick.y, uwp->u.cl.clRStickY, kp_ex_analog_min,
-                          kp_ex_analog_max);
-            clamp_trigger(&ex->cl.ltrigger, uwp->u.cl.clTriggerL, kp_ex_trigger_min,
-                          kp_ex_trigger_max);
-            clamp_trigger(&ex->cl.rtrigger, uwp->u.cl.clTriggerR, kp_ex_trigger_min,
-                          kp_ex_trigger_max);
-            return;
+        clamp_stick(&ex->cl.lstick, uwp->u.cl.clLStickX, uwp->u.cl.clLStickY, kp_cl_stick_min,
+                    kp_cl_stick_max);
+        clamp_stick(&ex->cl.rstick, uwp->u.cl.clRStickX, uwp->u.cl.clRStickY, kp_cl_stick_min,
+                    kp_cl_stick_max);
+        clamp_trigger(&ex->cl.ltrigger, uwp->u.cl.clTriggerL, kp_cl_trigger_min,
+                      kp_cl_trigger_max);
+        clamp_trigger(&ex->cl.rtrigger, uwp->u.cl.clTriggerR, kp_cl_trigger_min,
+                      kp_cl_trigger_max);
+
+    } else if ((uwp->u.core.dev == WPAD_DEV_GUITAR && uwp->fmt == WPAD_FMT_GUITAR) ||
+               (uwp->u.core.dev == WPAD_DEV_DRUM && uwp->fmt == WPAD_FMT_DRUM)) {
+
+        if (kp->ex_reset_req) {
+            kp->ex_reset_req = FALSE;
+            reset_ex_cl(kp, ex);
         }
-    }
 
-    if (uwp->u.core.dev == 0x10) { /* TR */
-        fmt = uwp->fmt;
-        if (fmt == 0x0A) {
-            if (kp->unk_641 != 0) {
-                kp->unk_641 = 0;
-                ex->cl.hold = 0;
-                ex->cl.trig = 0;
-                ex->cl.release = 0;
-                ex->cl.lstick = lbl_808801A8;
-                ex->cl.rstick = lbl_808801A8;
-                ex->cl.ltrigger = 0.0f;
-                ex->cl.rtrigger = 0.0f;
-                kp->btn_cl_repeat_time = 0;
-                kp->btn_cl_repeat_next = kp->btn_repeat_delay;
-            }
-            ex->cl.lstick.x = 0.0f;
-            ex->cl.lstick.y = 0.0f;
-            ex->cl.rstick.x = 0.0f;
-            ex->cl.rstick.y = 0.0f;
-            clamp_trigger(&ex->cl.ltrigger, uwp->u.tr.brake, kp_ex_trigger_min,
-                          kp_ex_trigger_max);
-            clamp_trigger(&ex->cl.rtrigger, uwp->u.tr.mascon, kp_ex_trigger_min,
-                          kp_ex_trigger_max);
-            return;
+        clamp_stick(&ex->cl.lstick, uwp->u.cl.clLStickX, uwp->u.cl.clLStickY, kp_cl_stick_min,
+                    kp_cl_stick_max);
+        clamp_trigger(&ex->cl.rstick.x, uwp->u.cl.clRStickX, kp_ex_analog_min, kp_ex_analog_max);
+        clamp_trigger(&ex->cl.rstick.y, uwp->u.cl.clRStickY, kp_ex_analog_min, kp_ex_analog_max);
+        clamp_trigger(&ex->cl.ltrigger, uwp->u.cl.clTriggerL, kp_ex_trigger_min,
+                      kp_ex_trigger_max);
+        clamp_trigger(&ex->cl.rtrigger, uwp->u.cl.clTriggerR, kp_ex_trigger_min,
+                      kp_ex_trigger_max);
+
+    } else if (uwp->u.core.dev == WPAD_DEV_TRAIN && uwp->fmt == WPAD_FMT_TRAIN) {
+        if (kp->ex_reset_req) {
+            kp->ex_reset_req = FALSE;
+            reset_ex_cl(kp, ex);
         }
-    }
 
-    if (uwp->u.core.dev == 3) { /* WBC */
-        fmt = uwp->fmt;
-        if (fmt == 0x0C) {
-            s32 err;
-            u16 count;
-            s32 i;
+        ex->cl.lstick.x = ex->cl.lstick.y = 0.0f;
+        ex->cl.rstick.x = ex->cl.rstick.y = 0.0f;
+        clamp_trigger(&ex->cl.ltrigger, uwp->u.tr.brake, kp_ex_trigger_min, kp_ex_trigger_max);
+        clamp_trigger(&ex->cl.rtrigger, uwp->u.tr.mascon, kp_ex_trigger_min, kp_ex_trigger_max);
 
-            if (kp->unk_641 != 0) {
-                kp->unk_641 = 0;
-                kp_wbc_zero_point_done = 0;
-                kp_wbc_ave_sample_count = 0;
-                kp_wbc_tgc_weight_issued = 0;
-                kp_wbc_ave_sample[0] = 0.0;
-                kp_wbc_weight_ave[0] = 0.0;
-                kp_wbc_ave_sample[1] = 0.0;
-                kp_wbc_weight_ave[1] = 0.0;
-                kp_wbc_ave_sample[2] = 0.0;
-                kp_wbc_weight_ave[2] = 0.0;
-                kp_wbc_ave_sample[3] = 0.0;
-                kp_wbc_weight_ave[3] = 0.0;
+    } else if (uwp->u.core.dev == WPAD_DEV_TAIKO && uwp->fmt == WPAD_FMT_TAIKO) {
+        if (kp->ex_reset_req) {
+            kp->ex_reset_req = FALSE;
+            reset_ex_cl(kp, ex);
+        }
+
+        clamp_trigger(&ex->cl.lstick.x, uwp->u.cl.clLStickX, kp_ex_analog_min, kp_ex_analog_max);
+        clamp_trigger(&ex->cl.lstick.y, uwp->u.cl.clLStickY, kp_ex_analog_min, kp_ex_analog_max);
+        clamp_trigger(&ex->cl.rstick.x, uwp->u.cl.clRStickX, kp_ex_analog_min, kp_ex_analog_max);
+        clamp_trigger(&ex->cl.rstick.y, uwp->u.cl.clRStickY, kp_ex_analog_min, kp_ex_analog_max);
+        clamp_trigger(&ex->cl.ltrigger, uwp->u.cl.clTriggerL, kp_ex_trigger_min,
+                      kp_ex_trigger_max);
+        clamp_trigger(&ex->cl.rtrigger, uwp->u.cl.clTriggerR, kp_ex_trigger_min,
+                      kp_ex_trigger_max);
+
+    } else if (uwp->u.core.dev == WPAD_DEV_BALANCE_CHECKER &&
+               uwp->fmt == WPAD_FMT_BALANCE_CHECKER) {
+
+        ex->wbc.err = WBCReadDummy(&uwp->u.bl, ex->wbc.sample, 4);
+
+        if (WBCGetBatteryLevel(uwp->u.bl.battery) == 0) {
+            ex->wbc.err = -1;
+        } else if (kp_wbc_enabled < 0) {
+            ex->wbc.err = -6;
+        } else if (kp_wbc_zero_point_done == 0) {
+            ex->wbc.err = -7;
+        } else if (kp_wbc_zero_point_done <= 3) {
+            if (ex->wbc.err == 1) {
+                kp_wbc_zero_point_done = -1;
+                lbl_808801D5 = 0;
             }
 
-            err = WBCGetBatteryLevel(uwp->u.bl.battery);
-            if (err == 0) {
-                ex->wbc.err = -1;
-                return;
+            if (kp_wbc_zero_point_done < 0) {
+                ex->wbc.err = -4;
+            } else {
+                ex->wbc.err = -8;
             }
-            if (kp_wbc_zero_point_done < 3) {
-                ex->wbc.err = -2;
-                return;
-            }
-            if ((s8)uwp->u.bl.temp == 0x7F || (s8)uwp->u.bl.temp == -0x80) {
-                ex->wbc.err = -3;
-                return;
+        } else if (ex->wbc.err == -2) {
+            ex->wbc.err = -2;
+        } else if (ex->wbc.err >= 0) {
+            total = ex->wbc.sample[0] + ex->wbc.sample[1] + ex->wbc.sample[2] + ex->wbc.sample[3];
+
+            for (i = 0; i < 4; i++) {
+                kp_wbc_weight_ave[i] =
+                    (kp_wbc_ave_count * kp_wbc_weight_ave[i] + ex->wbc.sample[i]) /
+                    (1.0f + kp_wbc_ave_count);
+                ex->wbc.weight_ave[i] = kp_wbc_weight_ave[i];
             }
 
-            err = WBCReadDummy(uwp, ex->wbc.sample, 4);
-            ex->wbc.err = err;
-            if (err >= 0) {
-                kp_wbc_weight_ave[0] = (kp_wbc_weight_ave[0] * kp_wbc_ave_count + ex->wbc.sample[0]) /
-                                       (1.0f + kp_wbc_ave_count);
-                kp_wbc_weight_ave[1] = (kp_wbc_weight_ave[1] * kp_wbc_ave_count + ex->wbc.sample[1]) /
-                                       (1.0f + kp_wbc_ave_count);
-                kp_wbc_weight_ave[2] = (kp_wbc_weight_ave[2] * kp_wbc_ave_count + ex->wbc.sample[2]) /
-                                       (1.0f + kp_wbc_ave_count);
-                kp_wbc_weight_ave[3] = (kp_wbc_weight_ave[3] * kp_wbc_ave_count + ex->wbc.sample[3]) /
-                                       (1.0f + kp_wbc_ave_count);
+            if (total > 150.0) {
+                ex->wbc.err = -5;
+            } else if (lbl_808801D5 != 0) {
+                lbl_808801B0 = 0.2f * lbl_8087EB9C[(u8)(total / 34.0)];
+                lbl_808801D6++;
 
-                if (kp_wbc_tgc_weight_issued != 0) {
-                    count = kp_wbc_ave_sample_count + 1;
-                    kp_wbc_ave_sample_count = count;
-                    /* Unrolled to match MWCC's unrolled reader loop. */
-                    kp_wbc_ave_sample[0] =
-                        (kp_wbc_ave_sample[0] * (count - 1) + ex->wbc.sample[0]) / count;
-                    kp_wbc_ave_sample[1] =
-                        (kp_wbc_ave_sample[1] * (count - 1) + ex->wbc.sample[1]) / count;
-                    kp_wbc_ave_sample[2] =
-                        (kp_wbc_ave_sample[2] * (count - 1) + ex->wbc.sample[2]) / count;
-                    kp_wbc_ave_sample[3] =
-                        (kp_wbc_ave_sample[3] * (count - 1) + ex->wbc.sample[3]) / count;
-                    if ((f32)kp_wbc_ave_sample_count == kp_wbc_ave_count) {
-                        kp_wbc_tgc_weight_issued = 0;
-                        err = WBCGetTGCWeightDummy(&kp_wbc_tgc_weight, uwp);
-                        ex->wbc.err = err;
-                        if (kp_wbc_tgc_weight < -0.5) {
-                            ex->wbc.err = -4;
+                if (lbl_808801D6 > 2000) {
+                    lbl_808801D8 = lbl_808801D5 == 1 ? -3 : -1;
+                    lbl_808801D5 = 0;
+                } else if (total < 2.0) {
+                    lbl_808801D5 = 1;
+                }
+
+                if (lbl_808801D5 == 1) {
+                    lbl_808801D8 = 1;
+
+                    if (total >= 2.0) {
+                        lbl_808801D5 = 2;
+                        kp_wbc_ave_sample_count = 0;
+                        lbl_808801B8 = total;
+                        lbl_808801C0 = total;
+                    }
+                } else if (lbl_808801D5 == 2) {
+                    lbl_808801D8 = 1;
+                    lbl_808801B8 = total - lbl_808801C0;
+
+                    if (lbl_808801B8 < 0.0) {
+                        lbl_808801B8 *= -1.0;
+                    }
+
+                    if (lbl_808801B8 < lbl_808801B0) {
+                        kp_wbc_ave_sample_count++;
+                    } else {
+                        lbl_808801C0 += 0.5 * (total - lbl_808801C0);
+                        kp_wbc_ave_sample_count = 0;
+                    }
+
+                    if (kp_wbc_ave_sample_count > 100) {
+                        lbl_808801D5 = 3;
+                        kp_wbc_ave_sample_count = 1;
+
+                        for (i = 0; i < 4; i++) {
+                            kp_wbc_ave_sample[i] = ex->wbc.sample[i];
+                        }
+
+                        lbl_808801B8 = total;
+                        lbl_808801C0 = total;
+                    }
+                } else if (lbl_808801D5 == 3) {
+                    lbl_808801D8 = -4;
+                    diff = total - (kp_wbc_ave_sample[0] + kp_wbc_ave_sample[1] +
+                                    kp_wbc_ave_sample[2] + kp_wbc_ave_sample[3]);
+
+                    if (diff < 0.0) {
+                        diff *= -1.0;
+                    }
+
+                    if (diff <= lbl_808801B0) {
+                        kp_wbc_ave_sample_count++;
+
+                        for (i = 0; i < 4; i++) {
+                            kp_wbc_ave_sample[i] =
+                                (kp_wbc_ave_sample[i] * (kp_wbc_ave_sample_count - 1) +
+                                 ex->wbc.sample[i]) /
+                                kp_wbc_ave_sample_count;
+                        }
+
+                        total = ex->wbc.sample[0] + ex->wbc.sample[1] + ex->wbc.sample[2] +
+                                ex->wbc.sample[3];
+
+                        if (lbl_808801C0 > total) {
+                            lbl_808801C0 = total;
+                        }
+
+                        if (lbl_808801B8 < total) {
+                            lbl_808801B8 = total;
+                        }
+
+                        if ((f32)kp_wbc_ave_sample_count == kp_wbc_ave_count) {
+                            lbl_808801D8 = 0;
+                            WBCGetTGCWeightDummy(kp_wbc_ave_sample[0] + kp_wbc_ave_sample[1] +
+                                                     kp_wbc_ave_sample[2] + kp_wbc_ave_sample[3],
+                                                 &kp_wbc_tgc_weight, &uwp->u.bl);
+                            lbl_808801D5 = 0;
                         }
                     }
                 }
             }
+        }
 
-            ex->wbc.weight_ave[0] = kp_wbc_weight_ave[0];
-            ex->wbc.weight_ave[1] = kp_wbc_weight_ave[1];
-            ex->wbc.weight_ave[2] = kp_wbc_weight_ave[2];
-            ex->wbc.weight_ave[3] = kp_wbc_weight_ave[3];
-            ex->wbc.tgc_weight = kp_wbc_tgc_weight;
-            ex->wbc.tgc_weight_issued = kp_wbc_tgc_weight_issued;
+        ex->wbc.tgc_weight = kp_wbc_tgc_weight;
+        ex->wbc.tgc_weight_err = lbl_808801D8;
+
+    } else if (((uwp->u.core.dev >= WPAD_DEV_MOTION_PLUS &&
+                 uwp->u.core.dev <= WPAD_DEV_MPLS_PT_CLASSIC) ||
+                uwp->u.core.dev == WPAD_DEV_MPLS_PT_UNKNOWN) &&
+               uwp->fmt == WPAD_FMT_MOTION_PLUS) {
+
+        if (kp->ex_reset_req) {
+            kp->ex_reset_req = FALSE;
+
+            if (uwp->u.core.dev == WPAD_DEV_MPLS_PT_FS &&
+                (uwp->u.mp.stat & WPAD_MPLS_STATUS_EXTENSION_DATA_VALID)) {
+                reset_ex_fs(kp, ex);
+            }
+
+            if (uwp->u.core.dev == WPAD_DEV_MPLS_PT_CLASSIC &&
+                (uwp->u.mp.stat & WPAD_MPLS_STATUS_EXTENSION_DATA_VALID)) {
+                reset_ex_cl(kp, ex);
+            }
+        }
+
+        if ((uwp->u.mp.stat & WPAD_MPLS_STATUS_EXTENSION_CONNECTED) &&
+            (uwp->u.mp.stat & WPAD_MPLS_STATUS_EXTENSION_DATA_VALID)) {
+
+            if (uwp->u.core.dev == WPAD_DEV_MPLS_PT_FS) {
+                clamp_stick(&ex->fs.stick, uwp->u.mp.ext.fs.fsStickX, uwp->u.mp.ext.fs.fsStickY,
+                            kp_fs_fstick_min, kp_fs_fstick_max);
+            } else if (uwp->u.core.dev == WPAD_DEV_MPLS_PT_CLASSIC) {
+                clamp_stick(&ex->cl.lstick, uwp->u.mp.ext.cl.clLStickX, uwp->u.mp.ext.cl.clLStickY,
+                            kp_cl_stick_min, kp_cl_stick_max);
+                clamp_stick(&ex->cl.rstick, uwp->u.mp.ext.cl.clRStickX, uwp->u.mp.ext.cl.clRStickY,
+                            kp_cl_stick_min, kp_cl_stick_max);
+                clamp_trigger(&ex->cl.ltrigger, uwp->u.mp.ext.cl.clTriggerL, kp_cl_trigger_min,
+                              kp_cl_trigger_max);
+                clamp_trigger(&ex->cl.rtrigger, uwp->u.mp.ext.cl.clTriggerR, kp_cl_trigger_min,
+                              kp_cl_trigger_max);
+            }
         }
     }
 }
 
-// Called by fn_80659DF0 for every sample, the oldest first
-void fn_80657230(s32 chan, KPADMPStatus* mpls) {
-    KPADInternal* kp = &lbl_80828318[chan];
+static void fn_80657230(s32 chan, KPADMPStatus* status) {
+    KPADInternal* kp = &inside_kpads[chan];
 
-    if (kp->mpls_status != NULL) {
-        kp->mpls_status--;
-        kp->mpls_status->mpls = *mpls;
+    if (kp->mpls_status == NULL) {
+        return;
     }
+
+    kp->mpls_status--;
+    kp->mpls_status->mpls = *status;
 }
 
-s32 KPADRead(s32 chan, KPADStatus* status, s32 count) {
-    return KPADiRead(chan, status, count, NULL, 0);
+s32 KPADRead(s32 chan, KPADStatus* samples, u32 length) {
+    return KPADiRead(chan, samples, length, NULL, FALSE);
 }
 
-s32 KPADiRead(s32 chan, KPADStatus* sampling_bufs, s32 length, s32* result, s32 param5) {
-    s32 err = WPAD_ERR_OK;
+// Value of buttons that the sample does not have
+#define BUTTONS_NONE 0xFFFF
+
+s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param5) {
+    KPADInternal* kp = &inside_kpads[chan];
+    s32 err = 0;
     s32 num = 0;
-    KPADInternal* kp = &lbl_80828318[chan];
+    KPADUnifiedWpadStatus* uwp;
+    KPADStatus* sp;
+    KPADStatus* end;
     KPADStatus saved;
+    KPADStatus mpls;
+    BOOL enabled;
+    s32 idx;
+    s32 i;
+    s32 count;
+    u32 start;
+    u32 total;
+    f64 time;
+    f64 interval;
+    u32 dev_type;
+    u32 buttons;
+    u32 fs_buttons;
+    u32 cl_buttons;
 
-    if (!lbl_808801A4) {
+    if (!kp_initialized) {
         err = -5;
-    } else if (WPADGetStatus() != WPAD_LIB_STATUS_3) {
+        goto end;
+    }
+
+    if (WPADGetStatus() != WPAD_LIB_STATUS_3) {
         err = -3;
-    } else {
-        BOOL enabled = OSDisableInterrupts();
+        goto end;
+    }
 
-        if (kp->reading) {
-            OSRestoreInterrupts(enabled);
-            err = -4;
-            goto out;
+    enabled = OSDisableInterrupts();
+
+    if (kp->read_busy) {
+        OSRestoreInterrupts(enabled);
+        err = -4;
+        goto end;
+    }
+
+    kp->read_busy = TRUE;
+
+    if (WPADProbe(chan, NULL) == WPAD_ERR_NO_CONTROLLER) {
+        reset_kpad(chan);
+
+        if (kp->dpd_callback != NULL && kp->dpd_cb_start && !kp->dpd_cb_end) {
+            KPADiControlDpdCallback(chan, WPAD_ERR_OK);
         }
-        kp->reading = TRUE;
 
-        if (WPADProbe(chan, NULL) == WPAD_ERR_NO_CONTROLLER) {
-            reset_kpad(chan);
-
-            if (kp->dpd_callback != NULL && kp->dpd_cb_off_sent &&
-                !kp->dpd_cb_on_sent) {
-                KPADiControlDpdCallback(chan, WPAD_ERR_OK);
-            }
-            if (kp->mpls_callback != NULL && kp->mpls_cb_pending &&
-                !kp->mpls_cb_sent) {
-                fn_80658300(chan, WPAD_ERR_OK);
-            }
-
-            kp->reading = FALSE;
-            OSRestoreInterrupts(enabled);
-            err = -2;
-            goto out;
+        if (kp->mpls_callback != NULL && kp->mpls_cb_start && !kp->mpls_cb_end) {
+            fn_80658300(chan, WPAD_ERR_OK);
         }
+
+        kp->read_busy = FALSE;
+        OSRestoreInterrupts(enabled);
+        err = -2;
+        goto end;
+    }
+
+    OSRestoreInterrupts(enabled);
+
+    if (kp->reset_req) {
+        kp->status.wpad_err = -4;
+        reset_kpad(chan);
+    }
+
+    saved = samples[0];
+
+    if (kp->kp_ex_new != 0 && samples != NULL && length != 0) {
+        enabled = OSDisableInterrupts();
+
+        count = kp->kp_ex_new;
+        if (count > length) {
+            count = length;
+        }
+        kp->kp_ex_new = 0;
+
+        start = kp->ticks[0];
+        kp->ticks[0] = kp->ticks[1];
+        kp->ticks[1] = kp->ticks[2];
+        kp->ticks[2] = kp->ticks[3];
+
+        time = (f64)(s64)((0x100000000LL + kp->ticks[3] - start) & 0xFFFFFFFF) /
+               (f64)OS_TIME_SPEED;
+        if (time > 0.3) {
+            time = 0.3;
+        }
+
+        total = count + kp->unk_674;
+        total += kp->unk_675;
+        kp->unk_674 = kp->unk_675;
+        kp->unk_675 = count;
+        interval = time / total;
+        num = count;
+        sp = samples + count;
+
+        idx = kp->kp_ex_idx - count;
+        if (idx < 0) {
+            idx += kp->kp_ex_count + 16;
+        }
+
+        do {
+            if (idx >= 16) {
+                uwp = &kp->kp_ex_ptr[idx - 16];
+            } else {
+                uwp = &kp->kp_ex[idx];
+            }
+
+            *(KPADUnifiedWpadStatus*)--sp = *uwp;
+
+            idx++;
+            if (idx >= kp->kp_ex_count + 16) {
+                idx = 0;
+            }
+        } while (--count > 0);
+
         OSRestoreInterrupts(enabled);
 
-        if (kp->enable) {
-            kp->status.wpad_err = WPAD_ERR_INVALID;
-            reset_kpad(chan);
-        }
+        i = num;
+        end = samples + num;
+        sp = end;
 
-        saved = sampling_bufs[0];
-
-        if (kp->buf_count != 0 && sampling_bufs != NULL && length != 0) {
-            KPADUnifiedWpadStatus* uwp;
-            KPADStatus* sp;
-            KPADStatus* end;
-            u32 count;
-            u32 first_tick;
-            s32 idx;
-            s32 i;
-            f64 time;
-
-            enabled = OSDisableInterrupts();
-
-            count = kp->buf_count;
-            if (count > length) {
-                count = length;
-            }
-            kp->buf_count = 0;
-
-            // Time since the oldest of the last calls
-            first_tick = kp->sampling_tick[0];
-            kp->sampling_tick[0] = kp->sampling_tick[1];
-            kp->sampling_tick[1] = kp->sampling_tick[2];
-            kp->sampling_tick[2] = kp->sampling_tick[3];
-            time = (f64)(((s64)kp->sampling_tick[3] + 0x100000000LL - first_tick) & 0xFFFFFFFF) /
-                   OS_TIME_SPEED;
-            if (time > 0.3) {
-                time = 0.3;
-            }
-
-            {
-                u32 total = count + kp->sampling_count[0];
-                kp->sampling_count[0] = kp->sampling_count[1];
-                total += kp->sampling_count[1];
-                kp->sampling_count[1] = count;
-                time /= total;
-            }
-
-            num = count;
-
-            idx = kp->buf_idx - count;
-            if (idx < 0) {
-                idx += kp->kp_ex_count + 16;
-            }
-
-            sp = &sampling_bufs[count];
+        if (kp->btn_mode == 1) {
             do {
-                if (idx >= 16) {
-                    uwp = &kp->kp_ex_ptr[idx - 16];
-                } else {
-                    uwp = &kp->kp_ex[idx];
+                uwp = (KPADUnifiedWpadStatus*)--sp;
+
+                if (kp->status.dev_type != uwp->u.core.dev) {
+                    kp->status.dev_type = uwp->u.core.dev;
+                    kp->ex_reset_req = TRUE;
                 }
-                *(KPADUnifiedWpadStatus*)--sp = *uwp;
 
-                if (++idx >= kp->kp_ex_count + 16) {
-                    idx = 0;
+                kp->status.wpad_err = uwp->u.core.err;
+                kp->status.data_format = uwp->fmt;
+
+                buttons = fs_buttons = cl_buttons = BUTTONS_NONE;
+                dev_type = kp->status.dev_type;
+
+                switch (uwp->u.core.err) {
+                case WPAD_ERR_OK:
+                    if (dev_type == WPAD_DEV_FREESTYLE) {
+                        fs_buttons = uwp->u.fs.button;
+                        cl_buttons = 0;
+                    } else if (dev_type == WPAD_DEV_CLASSIC ||
+                               (dev_type >= WPAD_DEV_TRAIN && dev_type <= WPAD_DEV_TAIKO)) {
+                        cl_buttons = uwp->u.cl.clButton;
+                        fs_buttons = 0;
+                    } else if (dev_type == WPAD_DEV_MPLS_PT_FS &&
+                               (uwp->u.mp.stat & WPAD_MPLS_STATUS_EXTENSION_DATA_VALID) &&
+                               (uwp->u.mp.stat & WPAD_MPLS_STATUS_EXTENSION_CONNECTED)) {
+                        fs_buttons = uwp->u.mp.button;
+                        cl_buttons = 0;
+                    } else if (dev_type == WPAD_DEV_MPLS_PT_CLASSIC &&
+                               (uwp->u.mp.stat & WPAD_MPLS_STATUS_EXTENSION_DATA_VALID) &&
+                               (uwp->u.mp.stat & WPAD_MPLS_STATUS_EXTENSION_CONNECTED)) {
+                        cl_buttons = uwp->u.mp.ext.cl.clButton;
+                        fs_buttons = 0;
+                    } else {
+                        cl_buttons = 0;
+                        fs_buttons = 0;
+                    }
+                    // FALLTHROUGH
+                case WPAD_ERR_CORRUPTED:
+                case WPAD_ERR_COMMUNICATION_ERROR:
+                    buttons = uwp->u.core.button & 0x9F1F;
+                    break;
                 }
-            } while ((s32)--count > 0);
 
-            OSRestoreInterrupts(enabled);
-
-            i = num;
-            end = &sampling_bufs[num];
-            sp = end;
-
-            if (kp->unk_64b == 1) {
-                do {
-                    u32 buttons, hold, cl_hold;
-
-                    sp--;
-                    uwp = (KPADUnifiedWpadStatus*)sp;
-
-                    if (kp->status.dev_type != uwp->u.core.dev) {
-                        kp->status.dev_type = uwp->u.core.dev;
-                        kp->unk_641 = 1;
-                    }
-                    kp->status.wpad_err = uwp->u.core.err;
-                    kp->status.data_format = uwp->fmt;
-
-                    buttons = hold = cl_hold = 0xFFFF;
-                    switch (kp->status.wpad_err) {
-                    case WPAD_ERR_OK:
-                        if (kp->status.dev_type == WPAD_DEV_FREESTYLE) {
-                            hold = uwp->u.fs.button;
-                            cl_hold = 0;
-                        } else if (kp->status.dev_type == WPAD_DEV_CLASSIC ||
-                                   (kp->status.dev_type >= WPAD_DEV_TRAIN &&
-                                    kp->status.dev_type <= WPAD_DEV_TAIKO)) {
-                            cl_hold = uwp->u.cl.clButton;
-                            hold = 0;
-                        } else if (kp->status.dev_type == WPAD_DEV_MPLS_FREESTYLE &&
-                                   (uwp->u.mp.stat & WPAD_MPLS_STAT_64) &&
-                                   (uwp->u.mp.stat & WPAD_MPLS_STAT_EXT)) {
-                            hold = uwp->u.mp.button;
-                            cl_hold = 0;
-                        } else if (kp->status.dev_type == WPAD_DEV_MPLS_CLASSIC &&
-                                   (uwp->u.mp.stat & WPAD_MPLS_STAT_64) &&
-                                   (uwp->u.mp.stat & WPAD_MPLS_STAT_EXT)) {
-                            cl_hold = uwp->u.mp.ext.cl.clButton;
-                            hold = 0;
-                        } else {
-                            cl_hold = 0;
-                            hold = 0;
-                        }
-                        // FALLTHROUGH
-                    case WPAD_ERR_CORRUPTED:
-                    case WPAD_ERR_COMMUNICATION_ERROR:
-                        buttons = uwp->u.core.button & 0x9F1F;
-                        break;
-                    }
-
-                    if (buttons == 0xFFFF) {
-                        buttons = kp->status.hold & 0x9F1F;
-                    }
-                    if (hold == 0xFFFF) {
-                        hold = kp->status.hold;
-                    }
-                    if (cl_hold == 0xFFFF) {
-                        cl_hold = kp->status.ex_status.cl.hold;
-                    }
-                    read_kpad_button(kp, kp->status.dev_type, 1, buttons, hold, cl_hold);
-
-                    switch (uwp->u.core.err) {
-                    case WPAD_ERR_OK:
-                        read_kpad_ext(kp, uwp);
-                        // FALLTHROUGH
-                    case WPAD_ERR_CORRUPTED:
-                        read_kpad_acc(kp, uwp);
-                        read_kpad_dpd(kp, uwp);
-                        break;
-                    default:
-                        if (param5 == 0) {
-                            kp->status.dpd_valid_fg = 0;
-                        }
-                        break;
-                    }
-
-                    *sp = kp->status;
-                } while (--i > 0);
-            } else {
-                u32 buttons, hold, cl_hold;
-                u32 dev;
-
-                buttons = hold = cl_hold = 0xFFFF;
-                do {
-                    sp--;
-                    uwp = (KPADUnifiedWpadStatus*)sp;
-
-                    if (kp->status.dev_type != uwp->u.core.dev) {
-                        kp->status.dev_type = uwp->u.core.dev;
-                        kp->unk_641 = 1;
-                    }
-
-                    dev = uwp->u.core.dev;
-                    switch (uwp->u.core.err) {
-                    case WPAD_ERR_OK:
-                        if (dev == WPAD_DEV_FREESTYLE) {
-                            hold = uwp->u.fs.button;
-                            cl_hold = 0;
-                        } else if (dev == WPAD_DEV_CLASSIC ||
-                                   (dev >= WPAD_DEV_TRAIN && dev <= WPAD_DEV_TAIKO)) {
-                            cl_hold = uwp->u.cl.clButton;
-                            hold = 0;
-                        } else if (dev == WPAD_DEV_MPLS_FREESTYLE &&
-                                   (uwp->u.mp.stat & WPAD_MPLS_STAT_64) &&
-                                   (uwp->u.mp.stat & WPAD_MPLS_STAT_EXT)) {
-                            hold = uwp->u.mp.button;
-                            cl_hold = 0;
-                        } else if (dev == WPAD_DEV_MPLS_CLASSIC &&
-                                   (uwp->u.mp.stat & WPAD_MPLS_STAT_64) &&
-                                   (uwp->u.mp.stat & WPAD_MPLS_STAT_EXT)) {
-                            cl_hold = uwp->u.mp.ext.cl.clButton;
-                            hold = 0;
-                        } else {
-                            cl_hold = 0;
-                            hold = 0;
-                        }
-                        // FALLTHROUGH
-                    case WPAD_ERR_CORRUPTED:
-                    case WPAD_ERR_COMMUNICATION_ERROR:
-                        buttons = uwp->u.core.button & 0x9F1F;
-                        break;
-                    }
-                } while (--i > 0);
-
-                if (buttons == 0xFFFF) {
+                if (buttons == BUTTONS_NONE) {
                     buttons = kp->status.hold & 0x9F1F;
                 }
-                if (hold == 0xFFFF) {
-                    hold = kp->status.hold;
+                if (fs_buttons == BUTTONS_NONE) {
+                    fs_buttons = kp->status.hold;
                 }
-                if (cl_hold == 0xFFFF) {
-                    cl_hold = kp->status.ex_status.cl.hold;
+                if (cl_buttons == BUTTONS_NONE) {
+                    cl_buttons = kp->status.ex_status.cl.hold;
                 }
-                read_kpad_button(kp, dev, num, buttons, hold, cl_hold);
 
-                i = num;
-                sp = end;
-                do {
-                    sp--;
-                    uwp = (KPADUnifiedWpadStatus*)sp;
+                read_kpad_button(kp, dev_type, 1, buttons, fs_buttons, cl_buttons);
 
-                    kp->status.wpad_err = uwp->u.core.err;
-                    kp->status.data_format = uwp->fmt;
+                switch (uwp->u.core.err) {
+                case WPAD_ERR_OK:
+                    read_kpad_ext(kp, uwp);
+                    // FALLTHROUGH
+                case WPAD_ERR_CORRUPTED:
+                    read_kpad_acc(kp, uwp);
+                    read_kpad_dpd(kp, uwp);
+                    break;
 
-                    switch (kp->status.wpad_err) {
-                    case WPAD_ERR_OK:
-                        read_kpad_ext(kp, uwp);
-                        // FALLTHROUGH
-                    case WPAD_ERR_CORRUPTED:
-                        read_kpad_acc(kp, uwp);
-                        read_kpad_dpd(kp, uwp);
-                        break;
-                    default:
-                        if (param5 == 0) {
-                            kp->status.dpd_valid_fg = 0;
-                        }
-                        break;
+                default:
+                    if (!param5) {
+                        kp->status.dpd_valid_fg = 0;
                     }
+                    break;
+                }
 
-                    *sp = kp->status;
-                } while (--i > 0);
+                *sp = kp->status;
+            } while (--i > 0);
+        } else {
+            buttons = fs_buttons = cl_buttons = BUTTONS_NONE;
+
+            do {
+                uwp = (KPADUnifiedWpadStatus*)--sp;
+
+                if (kp->status.dev_type != uwp->u.core.dev) {
+                    kp->status.dev_type = uwp->u.core.dev;
+                    kp->ex_reset_req = TRUE;
+                }
+
+                dev_type = uwp->u.core.dev;
+
+                switch (uwp->u.core.err) {
+                case WPAD_ERR_OK:
+                    if (dev_type == WPAD_DEV_FREESTYLE) {
+                        fs_buttons = uwp->u.fs.button;
+                        cl_buttons = 0;
+                    } else if (dev_type == WPAD_DEV_CLASSIC ||
+                               (dev_type >= WPAD_DEV_TRAIN && dev_type <= WPAD_DEV_TAIKO)) {
+                        cl_buttons = uwp->u.cl.clButton;
+                        fs_buttons = 0;
+                    } else if (dev_type == WPAD_DEV_MPLS_PT_FS &&
+                               (uwp->u.mp.stat & WPAD_MPLS_STATUS_EXTENSION_DATA_VALID) &&
+                               (uwp->u.mp.stat & WPAD_MPLS_STATUS_EXTENSION_CONNECTED)) {
+                        fs_buttons = uwp->u.mp.button;
+                        cl_buttons = 0;
+                    } else if (dev_type == WPAD_DEV_MPLS_PT_CLASSIC &&
+                               (uwp->u.mp.stat & WPAD_MPLS_STATUS_EXTENSION_DATA_VALID) &&
+                               (uwp->u.mp.stat & WPAD_MPLS_STATUS_EXTENSION_CONNECTED)) {
+                        cl_buttons = uwp->u.mp.ext.cl.clButton;
+                        fs_buttons = 0;
+                    } else {
+                        cl_buttons = 0;
+                        fs_buttons = 0;
+                    }
+                    // FALLTHROUGH
+                case WPAD_ERR_CORRUPTED:
+                case WPAD_ERR_COMMUNICATION_ERROR:
+                    buttons = uwp->u.core.button & 0x9F1F;
+                    break;
+                }
+            } while (--i > 0);
+
+            if (buttons == BUTTONS_NONE) {
+                buttons = kp->status.hold & 0x9F1F;
+            }
+            if (fs_buttons == BUTTONS_NONE) {
+                fs_buttons = kp->status.hold;
+            }
+            if (cl_buttons == BUTTONS_NONE) {
+                cl_buttons = kp->status.ex_status.cl.hold;
             }
 
-            if (fn_80658F30()) {
-                KPADStatus status;
+            read_kpad_button(kp, dev_type, num, buttons, fs_buttons, cl_buttons);
 
-                kp->mpls_status = end;
-                status.acc = kp->hard_acc;
-                status.pos = kp->unk_5d8;
-                status.horizon = kp->obj_horizon;
-                status.dpd_valid_fg = kp->status.dpd_valid_fg;
+            i = num;
+            sp = end;
+            do {
+                uwp = (KPADUnifiedWpadStatus*)--sp;
+                kp->status.wpad_err = uwp->u.core.err;
+                kp->status.data_format = uwp->fmt;
 
-                fn_8065AA50(chan, kp->kp_ex, kp->kp_ex_ptr, kp->kp_ex_count);
-                fn_8065AEB0(fn_80657230);
-                fn_8065AA80(chan, &kp->status.mpls, idx, num, &status, time);
-                sampling_bufs[0] = kp->status;
-            }
+                switch (uwp->u.core.err) {
+                case WPAD_ERR_OK:
+                    read_kpad_ext(kp, uwp);
+                    // FALLTHROUGH
+                case WPAD_ERR_CORRUPTED:
+                    read_kpad_acc(kp, uwp);
+                    read_kpad_dpd(kp, uwp);
+                    break;
+
+                default:
+                    if (!param5) {
+                        kp->status.dpd_valid_fg = 0;
+                    }
+                    break;
+                }
+
+                *sp = kp->status;
+            } while (--i > 0);
         }
 
-        kp->reading = FALSE;
+        if (fn_80658F30()) {
+            kp->mpls_status = end;
+
+            mpls.acc = kp->hard_acc;
+            mpls.pos = kp->hard_pos;
+            mpls.horizon = kp->obj_horizon;
+            mpls.dpd_valid_fg = kp->status.dpd_valid_fg;
+
+            fn_8065AA50(chan, kp->kp_ex, kp->kp_ex_ptr, kp->kp_ex_count);
+            fn_8065AEB0(fn_80657230);
+            fn_8065AA80(chan, &kp->status.mpls, idx, num, &mpls, interval);
+
+            samples[0] = kp->status;
+        }
     }
 
-out:
+    kp->read_busy = FALSE;
+
+end:
     if (num == 0) {
-        if (err == WPAD_ERR_OK) {
+        if (err == 0) {
             if (param5) {
-                sampling_bufs[0] = saved;
+                samples[0] = saved;
             }
             err = -1;
-        } else if (err == -2) {
-            if (param5) {
-                sampling_bufs[0].dev_type = WPAD_DEV_NOT_FOUND;
-                sampling_bufs[0].data_format = WPAD_FMT_CORE_BTN;
-                sampling_bufs[0].wpad_err = WPAD_ERR_NO_CONTROLLER;
-            }
+        } else if (err == -2 && param5) {
+            samples[0].dev_type = WPAD_DEV_NOT_FOUND;
+            samples[0].data_format = 0;
+            samples[0].wpad_err = WPAD_ERR_NO_CONTROLLER;
         }
     }
 
     if (result != NULL) {
         *result = err;
     }
+
     return num;
-}
-
-// Distance to the corner of the picture of the camera, seen from the center
-static inline void calc_dpd_scale(KPADInternal* kp) {
-    f32 x = 1.0f;
-    f32 y = 0.75f;
-    f32 length = sqrt(x * x + y * y);
-
-    if (kp->center.x < 0.0f) {
-        x += kp->center.x;
-    } else {
-        x -= kp->center.x;
-    }
-    if (kp->center.y < 0.0f) {
-        y += kp->center.y;
-    } else {
-        y -= kp->center.y;
-    }
-
-    kp->dpd_scale = length / (x < y ? x : y);
-}
-
-void KPADSetObjInterval(f32 interval) {
-    BOOL enabled = OSDisableInterrupts();
-
-    lbl_8087EB38 = interval;
-    lbl_808801DC = lbl_808801E0 = interval / 0.38386398553848267f;
-    OSRestoreInterrupts(enabled);
-}
-
-void KPADReset(void) {
-    s32 i;
-
-    KPADSetObjInterval(lbl_8087EB38);
-
-    i = KPAD_MAX_CONTROLLERS - 1;
-    do {
-        if (WPADGetStatus() == WPAD_LIB_STATUS_3) {
-            WPADControlMotor(i, WPAD_MOTOR_STOP);
-        }
-        lbl_80828318[i].enable = TRUE;
-    } while (--i >= 0);
 }
 
 void KPADInit(void) {
     KPADInitEx(NULL, 0);
 }
 
-void KPADInitEx(KPADUnifiedWpadStatus* uwStatus, u32 length) {
-    KPADInternal* kp;
-    BOOL enabled;
-    s32 i;
-    s32 k;
+static void calc_dpd2pos_scale(KPADInternal* kp) {
+    f32 width = 1.0f;
+    f32 height = 0.75f;
+    f32 len = (f32)sqrt(width * width + height * height);
 
-    if (lbl_808801A4) {
+    if (kp->center_org.x < 0.0f) {
+        width += kp->center_org.x;
+    } else {
+        width -= kp->center_org.x;
+    }
+
+    if (kp->center_org.y < 0.0f) {
+        height += kp->center_org.y;
+    } else {
+        height -= kp->center_org.y;
+    }
+
+    kp->dpd2pos_scale = len / (width < height ? width : height);
+}
+
+static void set_obj_interval(f32 interval) {
+    BOOL enabled = OSDisableInterrupts();
+
+    kp_obj_interval = interval;
+    kp_dist_vv1 = kp_err_dist_min = interval / 0.383864f;
+
+    OSRestoreInterrupts(enabled);
+}
+
+static void reset_ex_buffer(KPADInternal* kp) {
+    u32 i;
+
+    for (i = 0; i < 16; i++) {
+        kp->kp_ex[i].u.core.err = WPAD_ERR_NO_CONTROLLER;
+    }
+
+    for (i = 0; i < kp->kp_ex_count; i++) {
+        kp->kp_ex_ptr[i].u.core.err = WPAD_ERR_NO_CONTROLLER;
+    }
+}
+
+void KPADInitEx(KPADUnifiedWpadStatus* uwStatus, u32 length) {
+    s32 i;
+    BOOL enabled;
+    KPADInternal* kp;
+
+    if (kp_initialized) {
         return;
     }
 
     WPADInit();
-
     enabled = OSDisableInterrupts();
-    memset(lbl_80828318, 0, sizeof(lbl_80828318));
-    lbl_8087EB50 = 1.0f + WPADGetDpdSensitivity();
 
-    for (i = 0; i < KPAD_MAX_CONTROLLERS; i++) {
-        kp = &lbl_80828318[i];
+    memset(inside_kpads, 0, sizeof(inside_kpads));
+    kp_err_dist_max = 1.0f + (f32)WPADGetDpdSensitivity();
+
+    for (i = 0; i < 4; i++) {
+        kp = &inside_kpads[i];
 
         kp->connect_cb = WPADSetConnectCallback(i, KPADiConnectCallback);
         kp->sampling_cb = WPADSetSamplingCallback(i, KPADiSamplingCallback);
 
-        kp->dpd_enabled = FALSE;
-        kp->dpd_request = TRUE;
-        kp->dpd_command = WPAD_DPD_DISABLE;
-        kp->dpd_cb_off_sent = FALSE;
-        kp->dpd_cb_on_sent = TRUE;
+        kp->dpd_status = 0;
+        kp->dpd_enabled = 1;
+        kp->dpd_cmd = 0;
+        kp->dpd_cb_start = 0;
+        kp->dpd_cb_end = 1;
 
-        kp->mpls_request = 0;
-        kp->mpls_command = 0;
-        kp->mpls_busy = FALSE;
+        kp->unk_679 = 0;
+        kp->mpls_mode = 0;
+        kp->mpls_busy = 0;
         kp->mpls_wait = 3;
-        kp->mpls_mode = kp->mpls_next = fn_80664950(i);
-        kp->mpls_cb_pending = FALSE;
-        kp->mpls_cb_sent = TRUE;
+        kp->unk_677 = kp->unk_678 = fn_80664950(i);
+        kp->mpls_cb_start = 0;
+        kp->mpls_cb_end = 1;
 
         kp->status.dev_type = WPAD_DEV_NOT_FOUND;
-        kp->status.data_format = WPAD_FMT_CORE_BTN;
+        kp->status.data_format = 0;
 
-        kp->dist_init = lbl_8087EB24;
-        kp->unk_d4 = lbl_8087EB28;
-        kp->sec_nrm_hori = lbl_8087EB30;
-        kp->center = lbl_80880194;
-        calc_dpd_scale(kp);
+        kp->dist_org = idist_org;
+        kp->accXY_nrm_hori = iaccXY_nrm_hori;
+        kp->sec_nrm_hori = isec_nrm_hori;
+        kp->center_org = icenter_org;
+        calc_dpd2pos_scale(kp);
 
-        kp->pos_play_radius = kp->hor_play_radius = kp->dist_play_radius =
-            kp->acc_play_radius = 0.0f;
-        kp->pos_sensitivity = kp->hor_sensitivity = kp->dist_sensitivity =
-            kp->acc_sensitivity = 1.0f;
+        kp->pos_play_radius = kp->hor_play_radius = kp->dist_play_radius = kp->acc_play_radius =
+            0.0f;
+        kp->pos_sensitivity = kp->hor_sensitivity = kp->dist_sensitivity = kp->acc_sensitivity =
+            1.0f;
         kp->pos_mode = kp->hor_mode = kp->dist_mode = kp->acc_mode = 0;
 
         kp->btn_repeat_delay = 40000;
@@ -1836,104 +1907,111 @@ void KPADInitEx(KPADUnifiedWpadStatus* uwStatus, u32 length) {
         kp->btn_cl_repeat_time = 0;
         kp->btn_cl_repeat_next = 40000;
 
-        kp->unk_64b = 0;
-        kp->center_changed = TRUE;
-        kp->aiming_mode = TRUE;
-        kp->acc_scale_changed = TRUE;
-        kp->unk_64a = 0;
+        kp->btn_mode = 0;
+        kp->aiming_req = 1;
+        kp->aiming_mode = 1;
+        kp->acc_scale_req = 1;
+        kp->fs_revise = 0;
 
         if (length != 0 && uwStatus != NULL) {
-            kp->kp_ex_count = length / KPAD_MAX_CONTROLLERS;
-            kp->kp_ex_ptr = &uwStatus[length / KPAD_MAX_CONTROLLERS * i];
+            kp->kp_ex_count = length / 4;
+            kp->kp_ex_ptr = &uwStatus[i * kp->kp_ex_count];
         } else {
             kp->kp_ex_count = 0;
             kp->kp_ex_ptr = NULL;
         }
 
-        for (k = 0; k < 16; k++) {
-            kp->kp_ex[k].u.core.err = WPAD_ERR_NO_CONTROLLER;
-        }
-        for (k = 0; k < kp->kp_ex_count; k++) {
-            kp->kp_ex_ptr[k].u.core.err = WPAD_ERR_NO_CONTROLLER;
-        }
+        reset_ex_buffer(kp);
     }
 
-    kp_wbc_issued = FALSE;
+    kp_wbc_issued = 0;
     kp_wbc_enabled = 0;
     kp_wbc_ave_sample_count = 0;
+
     for (i = 0; i < 4; i++) {
         kp_wbc_ave_sample[i] = 0.0;
     }
-    kp_wbc_setup = -2;
-    kp_wbc_tgc_weight_issued = 0;
+
+    lbl_808801D8 = -2;
+    lbl_808801D6 = 0;
     lbl_808801D5 = 1;
     kp_wbc_zero_point_done = 0;
 
     WPADSetCallbackByKPAD(TRUE);
+
     KPADReset();
 
-    lbl_80829D38[0][0] = 1.0f;
-    lbl_80829D38[0][1] = 0.0f;
-    lbl_80829D38[0][2] = 0.0f;
-    lbl_80829D38[0][3] = 0.0f;
-    lbl_80829D38[1][0] = 0.0f;
-    lbl_80829D38[1][1] = (f32)cos(0.017453292f * lbl_8087EBA4);
-    lbl_80829D38[1][2] = -sin(0.017453292f * lbl_8087EBA4);
-    lbl_80829D38[1][3] = 0.0f;
-    lbl_80829D38[2][0] = 0.0f;
-    lbl_80829D38[2][1] = (f32)sin(0.017453292f * lbl_8087EBA4);
-    lbl_80829D38[2][2] = (f32)cos(0.017453292f * lbl_8087EBA4);
-    lbl_80829D38[2][3] = 0.0f;
+    kp_fs_rot[0][0] = 1.0f;
+    kp_fs_rot[0][1] = 0.0f;
+    kp_fs_rot[0][2] = 0.0f;
+    kp_fs_rot[0][3] = 0.0f;
+    kp_fs_rot[1][0] = 0.0f;
+    kp_fs_rot[1][1] = (f32)cos(0.017453292f * kp_fs_revise_deg);
+    kp_fs_rot[1][2] = -sin(0.017453292f * kp_fs_revise_deg);
+    kp_fs_rot[1][3] = 0.0f;
+    kp_fs_rot[2][0] = 0.0f;
+    kp_fs_rot[2][1] = (f32)sin(0.017453292f * kp_fs_revise_deg);
+    kp_fs_rot[2][2] = (f32)cos(0.017453292f * kp_fs_revise_deg);
+    kp_fs_rot[2][3] = 0.0f;
 
-    lbl_808801A4 = TRUE;
+    kp_initialized = TRUE;
     OSRestoreInterrupts(enabled);
     OSRegisterVersion(__KPADVersion);
 }
 
-void KPADiConnectCallback(s32 chan, s32 result) {
-    KPADInternal* kp = &lbl_80828318[chan];
+void KPADReset(void) {
     s32 i;
 
+    set_obj_interval(kp_obj_interval);
+
+    for (i = 3; i >= 0; i--) {
+        if (WPADGetStatus() == WPAD_LIB_STATUS_3) {
+            WPADControlMotor(i, WPAD_MOTOR_STOP);
+        }
+
+        inside_kpads[i].reset_req = 1;
+    }
+}
+
+void KPADiConnectCallback(s32 chan, s32 result) {
+    KPADInternal* kp = &inside_kpads[chan];
+
     if (result == WPAD_ERR_OK) {
-        kp->last_dev_type = WPAD_DEV_CORE;
-        kp->acc_scale_changed = TRUE;
+        kp->dev_type = WPAD_DEV_CORE;
+        kp->acc_scale_req = 1;
 
         WPADSetCallbackByKPAD(FALSE);
         WPADSetSamplingCallback(chan, KPADiSamplingCallback);
         WPADSetCallbackByKPAD(TRUE);
 
-        kp->dpd_enabled = FALSE;
-        kp->dpd_command = WPAD_DPD_DISABLE;
-        kp->dpd_busy = FALSE;
+        kp->dpd_status = 0;
+        kp->dpd_cmd = 0;
+        kp->dpd_busy = 0;
 
         if (chan == WPAD_CHAN3) {
-            kp_wbc_issued = FALSE;
+            kp_wbc_issued = 0;
             kp_wbc_enabled = 0;
+
             if (kp_wbc_zero_point_done != 4) {
                 kp_wbc_zero_point_done = 0;
             }
+
             lbl_808801D5 = 0;
-            kp_wbc_setup = -2;
+            lbl_808801D8 = -2;
             kp->status.ex_status.wbc.err = -2;
         }
 
-        kp->mpls_busy = FALSE;
+        kp->mpls_busy = 0;
         kp->mpls_wait = 1;
-        kp->mpls_next = kp->mpls_request;
-        kp->mpls_mode = 0;
-        kp->mpls_cb_pending = FALSE;
-        kp->mpls_cb_sent = TRUE;
+        kp->unk_678 = kp->unk_679;
+        kp->unk_677 = 0;
+        kp->mpls_cb_start = 0;
+        kp->mpls_cb_end = 1;
     } else {
-        for (i = 0; i < 16; i++) {
-            kp->kp_ex[i].u.core.err = WPAD_ERR_NO_CONTROLLER;
-        }
-        for (i = 0; i < kp->kp_ex_count; i++) {
-            kp->kp_ex_ptr[i].u.core.err = WPAD_ERR_NO_CONTROLLER;
-        }
-
+        reset_ex_buffer(kp);
         KPADiControlDpdCallback(chan, WPAD_ERR_OK);
 
-        if (!kp->mpls_cb_sent && kp->mpls_callback != NULL) {
+        if (!kp->mpls_cb_end && kp->mpls_callback != NULL) {
             kp->mpls_callback(chan, 1);
         }
     }
@@ -1944,10 +2022,12 @@ void KPADiConnectCallback(s32 chan, s32 result) {
 }
 
 KPADConnectCallback KPADSetConnectCallback(s32 chan, KPADConnectCallback cb) {
-    BOOL enabled = OSDisableInterrupts();
-    KPADConnectCallback old = lbl_80828318[chan].connect_cb;
+    BOOL enabled;
+    KPADConnectCallback old;
 
-    lbl_80828318[chan].connect_cb = cb;
+    enabled = OSDisableInterrupts();
+    old = inside_kpads[chan].connect_cb;
+    inside_kpads[chan].connect_cb = cb;
     OSRestoreInterrupts(enabled);
     return old;
 }
@@ -1955,7 +2035,7 @@ KPADConnectCallback KPADSetConnectCallback(s32 chan, KPADConnectCallback cb) {
 void KPADiControlWbcCallback(s32 chan, s32 result) {
     kp_wbc_enabled = result == WPAD_ERR_OK;
     lbl_808801D2 = 0;
-    kp_wbc_issued = FALSE;
+    kp_wbc_issued = 0;
 }
 
 void KPADiUpdateTempWbcCallback(s32 chan, s32 result) {
@@ -1964,70 +2044,100 @@ void KPADiUpdateTempWbcCallback(s32 chan, s32 result) {
         lbl_808801D4 = 100;
         kp_wbc_ave_sample_count = 0;
     }
-    kp_wbc_issued = FALSE;
+
+    kp_wbc_issued = 0;
 }
 
 void KPADDisableDPD(s32 chan) {
-    lbl_80828318[chan].dpd_request = FALSE;
+    inside_kpads[chan].dpd_enabled = 0;
 }
 
 void KPADEnableDPD(s32 chan) {
-    lbl_80828318[chan].dpd_request = TRUE;
+    inside_kpads[chan].dpd_enabled = 1;
 }
 
 void KPADiControlDpdCallback(s32 chan, s32 result) {
-    KPADInternal* kp = &lbl_80828318[chan];
+    KPADInternal* kp = &inside_kpads[chan];
 
-    if (result == WPAD_ERR_OK && kp->dpd_callback != NULL &&
-        !kp->dpd_cb_on_sent) {
-        kp->dpd_cb_on_sent = TRUE;
+    if (result == WPAD_ERR_OK && kp->dpd_callback != NULL && !kp->dpd_cb_end) {
+        kp->dpd_cb_end = 1;
         kp->dpd_callback(chan, 1);
-        kp->dpd_cb_off_sent = FALSE;
+        kp->dpd_cb_start = 0;
     }
 
-    kp->dpd_enabled = WPADIsDpdEnabled(chan);
-    kp->dpd_busy = FALSE;
+    kp->dpd_status = WPADIsDpdEnabled(chan);
+    kp->dpd_busy = 0;
 }
 
-// Result of the change of the MotionPlus mode
 void fn_80658300(s32 chan, s32 result) {
-    KPADInternal* kp = &lbl_80828318[chan];
+    KPADInternal* kp = &inside_kpads[chan];
+    s32 state;
 
-    kp->mpls_busy = FALSE;
+    kp->mpls_busy = 0;
     kp->mpls_wait = 1;
 
     if (result == WPAD_ERR_OK) {
-        kp->mpls_mode = kp->mpls_command;
-    } else {
-        if ((result == WPAD_ERR_INVALID || result == WPAD_ERR_TRANSFER) &&
-            !kp->mpls_cb_sent && kp->mpls_command != 0 &&
-            kp->mpls_command == kp->mpls_next) {
-            s32 mpls_result;
+        kp->unk_677 = kp->mpls_mode;
+        return;
+    }
 
-            switch (kp->mpls_command) {
-            case 5:
-                mpls_result = -2;
-                break;
-            case 7:
-                mpls_result = -3;
-                break;
-            default:
-                mpls_result = -1;
-                break;
-            }
+    if ((result == WPAD_ERR_INVALID || result == WPAD_ERR_TRANSFER) && !kp->mpls_cb_end &&
+        kp->mpls_mode != 0 && kp->mpls_mode == kp->unk_678) {
 
-            kp->mpls_cb_sent = FALSE;
-            if (kp->mpls_callback != NULL) {
-                kp->mpls_callback(chan, mpls_result);
-            }
-            kp->mpls_cb_pending = TRUE;
+        switch (kp->mpls_mode) {
+        case WPAD_DEV_MODE_MPLS_PT_FS:
+            state = -2;
+            break;
+
+        case WPAD_DEV_MODE_MPLS_PT_CLASSIC:
+            state = -3;
+            break;
+
+        default:
+            state = -1;
+            break;
         }
-        kp->mpls_mode = 0;
+
+        kp->mpls_cb_end = 0;
+        if (kp->mpls_callback != NULL) {
+            kp->mpls_callback(chan, state);
+        }
+        kp->mpls_cb_start = 1;
+    }
+
+    kp->unk_677 = 0;
+}
+
+#define IS_MOTION_PLUS(type)                                                   \
+    (((type) >= WPAD_DEV_MOTION_PLUS && (type) <= WPAD_DEV_MPLS_PT_CLASSIC) || \
+     (type) == WPAD_DEV_MPLS_PT_UNKNOWN)
+
+static void calc_wbc_zero_point(KPADUnifiedWpadStatus* uwp) {
+    s32 i;
+
+    if (uwp->u.bl.err != WPAD_ERR_OK) {
+        return;
+    }
+
+    kp_wbc_ave_sample_count++;
+
+    for (i = 0; i < 4; i++) {
+        kp_wbc_ave_sample[i] = (kp_wbc_ave_sample[i] * (kp_wbc_ave_sample_count - 1) +
+                                uwp->u.bl.press[i]) /
+                               kp_wbc_ave_sample_count;
+    }
+
+    if ((f32)kp_wbc_ave_sample_count == kp_wbc_ave_count) {
+        kp_wbc_zero_point_done = 4;
+        kp_wbc_ave_sample_count = 0;
+        WBCReadDummy(&uwp->u.bl, kp_wbc_weight_ave, 4);
+        WBCSetZEROPointDummy(kp_wbc_ave_sample, 4);
     }
 }
 
 void KPADiSamplingCallback(s32 chan) {
-    // The DPD command and the data format, each for the DPD off and on
+    // Pairs of the DPD command and of the data format, without and with the
+    // pointer
     static u8 table[][2] = {
         {WPAD_DPD_DISABLE, WPAD_FMT_CORE_BTN_ACC},
         {WPAD_DPD_STANDARD, WPAD_FMT_CORE_BTN_ACC_DPD},
@@ -2035,41 +2145,44 @@ void KPADiSamplingCallback(s32 chan) {
         {WPAD_DPD_BASIC, WPAD_FMT_FS_BTN_ACC_DPD},
         {WPAD_DPD_DISABLE, WPAD_FMT_CLASSIC_BTN_ACC},
         {WPAD_DPD_BASIC, WPAD_FMT_CLASSIC_BTN_ACC_DPD},
-        {WPAD_DPD_DISABLE, 11},
-        {WPAD_DPD_BASIC, 11},
-        {WPAD_DPD_DISABLE, 15},
-        {WPAD_DPD_BASIC, 15},
-        {WPAD_DPD_DISABLE, WPAD_FMT_WBC_BTN_ACC},
-        {WPAD_DPD_DISABLE, WPAD_FMT_WBC_BTN_ACC},
-        {WPAD_DPD_DISABLE, WPAD_FMT_TR_BTN_ACC},
-        {WPAD_DPD_DISABLE, WPAD_FMT_TR_BTN_ACC},
-        {WPAD_DPD_DISABLE, 17},
-        {WPAD_DPD_BASIC, 17},
-        {WPAD_DPD_DISABLE, 16},
-        {WPAD_DPD_BASIC, 16},
-        {WPAD_DPD_DISABLE, 19},
-        {WPAD_DPD_DISABLE, 19},
-        {WPAD_DPD_DISABLE, 20},
-        {WPAD_DPD_DISABLE, 20},
+        {WPAD_DPD_DISABLE, WPAD_FMT_GUITAR},
+        {WPAD_DPD_BASIC, WPAD_FMT_GUITAR},
+        {WPAD_DPD_DISABLE, WPAD_FMT_DRUM},
+        {WPAD_DPD_BASIC, WPAD_FMT_DRUM},
+        {WPAD_DPD_DISABLE, WPAD_FMT_BALANCE_CHECKER},
+        {WPAD_DPD_DISABLE, WPAD_FMT_BALANCE_CHECKER},
+        {WPAD_DPD_DISABLE, WPAD_FMT_TRAIN},
+        {WPAD_DPD_DISABLE, WPAD_FMT_TRAIN},
+        {WPAD_DPD_DISABLE, WPAD_FMT_TAIKO},
+        {WPAD_DPD_BASIC, WPAD_FMT_TAIKO},
+        {WPAD_DPD_DISABLE, WPAD_FMT_MOTION_PLUS},
+        {WPAD_DPD_BASIC, WPAD_FMT_MOTION_PLUS},
+        {WPAD_DPD_DISABLE, WPAD_FMT_BULK},
+        {WPAD_DPD_DISABLE, WPAD_FMT_BULK},
+        {WPAD_DPD_DISABLE, WPAD_FMT_20},
+        {WPAD_DPD_DISABLE, WPAD_FMT_20},
     };
 
-    KPADInternal* kp = &lbl_80828318[chan];
+    KPADInternal* kp = &inside_kpads[chan];
     KPADUnifiedWpadStatus* uwp;
     WPADAccGravityUnit unit = {1, 1, 1};
     u32 dev_type;
     u32 idx;
-    s32 i;
-    u8 dpd_command;
-    u8 mpls_mode;
+    u8 mode;
+    u8 dpd_cmd;
+    const u8* pair;
+    s32 state;
+    f32 height;
 
-    if (WPADProbe(chan, (s32*)&dev_type) == WPAD_ERR_NO_CONTROLLER) {
-        goto out;
+    if (WPADProbe(chan, &dev_type) == WPAD_ERR_NO_CONTROLLER) {
+        goto end;
     }
 
-    idx = kp->buf_idx;
+    idx = kp->kp_ex_idx;
     if (idx >= kp->kp_ex_count + 16) {
         idx = 0;
     }
+
     if (idx >= 16) {
         uwp = &kp->kp_ex_ptr[idx - 16];
     } else {
@@ -2079,27 +2192,29 @@ void KPADiSamplingCallback(s32 chan) {
     WPADRead(chan, &uwp->u.core);
     uwp->fmt = WPADGetDataFormat(chan);
 
-    kp->buf_idx = idx + 1;
-    if (kp->buf_count < kp->kp_ex_count + 16) {
-        kp->buf_count++;
+    kp->kp_ex_idx = idx + 1;
+    if (kp->kp_ex_new < kp->kp_ex_count + 16) {
+        kp->kp_ex_new++;
     }
 
-    kp->sampling_tick[3] = kp->sampling_tick[4];
-    kp->sampling_tick[4] = OSGetTick();
+    kp->ticks[3] = kp->ticks[4];
+    kp->ticks[4] = OSGetTick();
 
-    if (dev_type != kp->last_dev_type && dev_type == WPAD_DEV_FREESTYLE) {
-        kp->acc_scale_changed = TRUE;
+    if (dev_type != kp->dev_type && dev_type == WPAD_DEV_FREESTYLE) {
+        kp->acc_scale_req = 1;
     }
 
-    if (kp->acc_scale_changed) {
+    if (kp->acc_scale_req) {
         WPADGetAccGravityUnit(chan, WPAD_ACC_GRAVITY_UNIT_CORE, &unit);
         if (unit.x * unit.y * unit.z != 0) {
             kp->acc_scale_x = 1.0f / unit.x;
             kp->acc_scale_y = 1.0f / unit.y;
             kp->acc_scale_z = 1.0f / unit.z;
-            kp->acc_scale_changed = FALSE;
+            kp->acc_scale_req = 0;
         } else {
-            kp->acc_scale_z = kp->acc_scale_y = kp->acc_scale_x = 0.01f;
+            kp->acc_scale_x = 0.01f;
+            kp->acc_scale_y = 0.01f;
+            kp->acc_scale_z = 0.01f;
         }
 
         WPADGetAccGravityUnit(chan, WPAD_ACC_GRAVITY_UNIT_FS, &unit);
@@ -2108,28 +2223,23 @@ void KPADiSamplingCallback(s32 chan) {
             kp->fs_acc_scale_y = 1.0f / unit.y;
             kp->fs_acc_scale_z = 1.0f / unit.z;
         } else {
-            kp->fs_acc_scale_z = kp->fs_acc_scale_y = kp->fs_acc_scale_x =
-                0.005f;
+            kp->fs_acc_scale_x = 0.005f;
+            kp->fs_acc_scale_y = 0.005f;
+            kp->fs_acc_scale_z = 0.005f;
         }
     }
 
-    if (kp->center_changed) {
-        f32 height;
-
+    if (kp->aiming_req) {
         if (kp->aiming_mode) {
-            if (WPADGetSensorBarPosition() == WPAD_SENSOR_BAR_TOP) {
-                height = 0.2f;
-            } else {
-                height = -0.2f;
-            }
+            height = WPADGetSensorBarPosition() == WPAD_SENSOR_BAR_TOP ? 0.2f : -0.2f;
         } else {
             height = 0.0f;
         }
 
-        kp->center.x = 0.0f;
-        kp->center.y = -height;
-        calc_dpd_scale(kp);
-        kp->center_changed = FALSE;
+        kp->center_org.x = 0.0f;
+        kp->center_org.y = -height;
+        calc_dpd2pos_scale(kp);
+        kp->aiming_req = 0;
     }
 
     switch (dev_type) {
@@ -2137,36 +2247,44 @@ void KPADiSamplingCallback(s32 chan) {
     case WPAD_DEV_FUTURE:
     case WPAD_DEV_NOT_SUPPORTED:
     case WPAD_DEV_UNKNOWN:
-        i = 0;
+        state = 0;
         break;
+
     case WPAD_DEV_FREESTYLE:
-        i = 2;
+        state = 2;
         break;
+
     case WPAD_DEV_CLASSIC:
-        i = 4;
+        state = 4;
         break;
+
     case WPAD_DEV_GUITAR:
-        i = 6;
+        state = 6;
         break;
+
     case WPAD_DEV_DRUM:
-        i = 8;
+        state = 8;
         break;
+
     case WPAD_DEV_BALANCE_CHECKER:
-        i = 10;
+        state = 10;
         break;
+
     case WPAD_DEV_TRAIN:
-        i = 12;
+        state = 12;
         break;
+
     case WPAD_DEV_TAIKO:
-        i = 14;
+        state = 14;
         break;
-    case WPAD_DEV_MPLS:
-    case WPAD_DEV_MPLS_FREESTYLE:
-    case WPAD_DEV_MPLS_CLASSIC:
-    case 250:
-        i = 16;
+
+    case WPAD_DEV_MOTION_PLUS:
+    case WPAD_DEV_MPLS_PT_FS:
+    case WPAD_DEV_MPLS_PT_CLASSIC:
+    case WPAD_DEV_MPLS_PT_UNKNOWN:
+        state = 16;
         break;
-    case WPAD_DEV_BULK_0:
+
     case WPAD_DEV_BULK_1:
     case WPAD_DEV_BULK_2:
     case WPAD_DEV_BULK_3:
@@ -2174,43 +2292,47 @@ void KPADiSamplingCallback(s32 chan) {
     case WPAD_DEV_BULK_5:
     case WPAD_DEV_BULK_6:
     case WPAD_DEV_BULK_7:
-        i = 18;
+    case WPAD_DEV_BULK_8:
+        state = 18;
         break;
+
     case WPAD_DEV_29:
-        i = 20;
+        state = 20;
         break;
+
     default:
-        goto out;
+        goto end;
     }
 
-    if (kp->dpd_request) {
-        i++;
+    if (kp->dpd_enabled) {
+        state++;
     }
 
-    dpd_command = WPADIsDpdEnabled(chan) ? kp->dpd_command : WPAD_DPD_DISABLE;
-    if (dpd_command != table[i][0]) {
-        if (kp->dpd_callback != NULL && !kp->dpd_cb_off_sent) {
-            kp->dpd_cb_off_sent = TRUE;
+    dpd_cmd = WPADIsDpdEnabled(chan) ? kp->dpd_cmd : 0;
+    pair = table[state];
+
+    if (dpd_cmd != pair[0]) {
+        if (kp->dpd_callback != NULL && !kp->dpd_cb_start) {
+            kp->dpd_cb_start = 1;
             kp->dpd_callback(chan, 0);
-            kp->dpd_cb_on_sent = FALSE;
+            kp->dpd_cb_end = 0;
         }
+
         if (!kp->dpd_busy) {
-            kp->dpd_busy = TRUE;
-            if (WPADControlDpd(chan, table[i][0], KPADiControlDpdCallback) ==
-                WPAD_ERR_OK) {
-                kp->dpd_command = table[i][0];
+            kp->dpd_busy = 1;
+            if (WPADControlDpd(chan, pair[0], KPADiControlDpdCallback) == WPAD_ERR_OK) {
+                kp->dpd_cmd = pair[0];
             }
         }
-    } else if (uwp->fmt != table[i][1]) {
-        WPADSetDataFormat(chan, table[i][1]);
+    } else if (uwp->fmt != pair[1]) {
+        WPADSetDataFormat(chan, pair[1]);
     }
 
     if (dev_type == WPAD_DEV_BALANCE_CHECKER && !kp_wbc_issued) {
         if (kp_wbc_enabled > 2) {
             if (kp_wbc_zero_point_done == 1) {
-                if (WPADControlBLC(chan, 0, KPADiUpdateTempWbcCallback) ==
-                    WPAD_ERR_OK) {
-                    kp_wbc_issued = TRUE;
+                if (WPADControlBLC(chan, 0, KPADiUpdateTempWbcCallback) == WPAD_ERR_OK) {
+                    kp_wbc_issued = 1;
                 }
             } else if (kp_wbc_zero_point_done == 2) {
                 if (lbl_808801D4 == 0) {
@@ -2223,27 +2345,12 @@ void KPADiSamplingCallback(s32 chan) {
                 } else {
                     lbl_808801D4--;
                 }
-            } else if (kp_wbc_zero_point_done == 3 &&
-                       uwp->u.bl.err == WPAD_ERR_OK) {
-                kp_wbc_ave_sample_count++;
-                for (i = 0; i < 4; i++) {
-                    kp_wbc_ave_sample[i] =
-                        (kp_wbc_ave_sample[i] * (kp_wbc_ave_sample_count - 1) +
-                         uwp->u.bl.press[i]) /
-                        kp_wbc_ave_sample_count;
-                }
-
-                if (kp_wbc_ave_sample_count == kp_wbc_ave_count) {
-                    kp_wbc_zero_point_done = 4;
-                    kp_wbc_ave_sample_count = 0;
-                    WBCReadDummy(uwp, kp_wbc_weight_ave, 4);
-                    WBCSetZEROPointDummy(kp_wbc_ave_sample, 4);
-                }
+            } else if (kp_wbc_zero_point_done == 3) {
+                calc_wbc_zero_point(uwp);
             }
         } else if (kp_wbc_enabled == 0) {
-            if (WPADControlBLC(chan, 0xAA, KPADiControlWbcCallback) ==
-                WPAD_ERR_OK) {
-                kp_wbc_issued = TRUE;
+            if (WPADControlBLC(chan, 0xAA, KPADiControlWbcCallback) == WPAD_ERR_OK) {
+                kp_wbc_issued = 1;
             }
         } else if (kp_wbc_enabled == 1) {
             if (lbl_808801D2 < 3) {
@@ -2260,84 +2367,81 @@ void KPADiSamplingCallback(s32 chan) {
             if (WBCGetCalibrationStatus()) {
                 kp_wbc_enabled = 3;
                 lbl_808801D2 = 0;
-            } else {
-                lbl_808801D4++;
-                if (lbl_808801D4 > kp_wbc_wait_count) {
-                    kp_wbc_enabled = 1;
-                    lbl_808801D2++;
-                }
+            } else if (++lbl_808801D4 > kp_wbc_wait_count) {
+                kp_wbc_enabled = 1;
+                lbl_808801D2++;
             }
         }
     }
 
-    mpls_mode = fn_80664950(chan);
+    mode = fn_80664950(chan);
+
     if (!kp->mpls_busy) {
-        if (kp->mpls_cb_pending && mpls_mode == kp->mpls_mode &&
-            mpls_mode == kp->mpls_next) {
-            if (kp->mpls_next == kp->mpls_request) {
-                kp->mpls_cb_pending = FALSE;
+        if (kp->mpls_cb_start && mode == kp->unk_677 && mode == kp->unk_678) {
+            if (kp->unk_678 == kp->unk_679) {
+                kp->mpls_cb_start = 0;
                 if (kp->mpls_callback != NULL) {
                     kp->mpls_callback(chan, 1);
                 }
-                kp->mpls_cb_sent = TRUE;
+                kp->mpls_cb_end = 1;
             } else {
-                kp->mpls_next = kp->mpls_request;
+                kp->unk_678 = kp->unk_679;
             }
         } else if (kp->mpls_wait != 0) {
             kp->mpls_wait--;
-            goto out;
+            goto end;
         } else {
-            kp->mpls_command = kp->mpls_next;
-            if (mpls_mode != 0 && mpls_mode != kp->mpls_command) {
-                kp->mpls_command = 0;
+            kp->mpls_mode = kp->unk_678;
+
+            if (mode != 0 && mode != kp->mpls_mode) {
+                kp->mpls_mode = 0;
             }
 
-            if (mpls_mode != kp->mpls_command) {
-                if (!kp->mpls_cb_pending) {
-                    kp->mpls_mode = 0;
+            if (mode != kp->mpls_mode) {
+                if (!kp->mpls_cb_start) {
+                    kp->unk_677 = 0;
                 }
-                kp->mpls_busy = TRUE;
 
-                if (!kp->mpls_cb_pending) {
-                    kp->mpls_cb_pending = TRUE;
+                kp->mpls_busy = 1;
+
+                if (!kp->mpls_cb_start) {
+                    kp->mpls_cb_start = 1;
+
                     if (kp->mpls_callback != NULL) {
-                        s32 result;
-
-                        if (mpls_mode != 0 || kp->mpls_next == 0 ||
-                            ((kp->last_dev_type < WPAD_DEV_MPLS ||
-                              kp->last_dev_type > WPAD_DEV_MPLS_CLASSIC) &&
-                             kp->last_dev_type != 250)) {
-                            result = 0;
-                        } else if (kp->mpls_next == 5) {
-                            result = -2;
-                        } else if (kp->mpls_next == 7) {
-                            result = -3;
+                        if (mode != 0 || kp->unk_678 == 0 ||
+                            !IS_MOTION_PLUS(kp->dev_type)) {
+                            state = 0;
+                        } else if (kp->unk_678 == WPAD_DEV_MODE_MPLS_PT_FS) {
+                            state = -2;
                         } else {
-                            result = -1;
+                            state = kp->unk_678 == WPAD_DEV_MODE_MPLS_PT_CLASSIC ? -3 : -1;
                         }
-                        kp->mpls_callback(chan, result);
 
-                        if (result < 0 && kp->mpls_request == 0) {
-                            kp->mpls_next = kp->mpls_request;
-                            kp->mpls_command = kp->mpls_request;
+                        kp->mpls_callback(chan, state);
+
+                        if (state < 0 && kp->unk_679 == 0) {
+                            kp->unk_678 = kp->unk_679;
+                            kp->mpls_mode = kp->unk_679;
                         }
                     }
-                    kp->mpls_cb_sent = FALSE;
+
+                    kp->mpls_cb_end = 0;
                 }
 
-                fn_80665B30(chan, kp->mpls_command, fn_80658300);
+                fn_80665B30(chan, kp->mpls_mode, fn_80658300);
             } else {
-                kp->mpls_next = kp->mpls_request;
+                kp->unk_678 = kp->unk_679;
             }
         }
 
-        if (mpls_mode == 0 && kp->mpls_request == 0) {
-            kp->mpls_next = kp->mpls_request;
+        if (mode == 0 && kp->unk_679 == 0) {
+            kp->unk_678 = kp->unk_679;
         }
     }
 
-out:
-    kp->last_dev_type = dev_type;
+end:
+    kp->dev_type = dev_type;
+
     if (kp->sampling_cb != NULL) {
         kp->sampling_cb(chan);
     }

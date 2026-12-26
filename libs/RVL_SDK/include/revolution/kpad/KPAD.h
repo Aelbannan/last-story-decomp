@@ -55,10 +55,11 @@ typedef union KPADEXStatus {
         f64 sample[4];          // at 0x8
         f64 weight_ave[4];      // at 0x28
         s32 err;                // at 0x48
-        s32 tgc_weight_issued;  // at 0x4C
+        s32 tgc_weight_err;     // at 0x4C
     } wbc;            // at 0x0
 } KPADEXStatus;
 
+// Orientation of the MotionPlus as three axes
 typedef struct KPADMPDir {
     Vec X; // at 0x0
     Vec Y; // at 0xC
@@ -66,7 +67,7 @@ typedef struct KPADMPDir {
 } KPADMPDir;
 
 typedef struct KPADMPStatus {
-    Vec mpls;      // at 0x0
+    Vec mpls;      // at 0x0: angular velocity
     Vec angle;     // at 0xC
     KPADMPDir dir; // at 0x18
 } KPADMPStatus;
@@ -104,7 +105,7 @@ typedef struct KPADUnifiedWpadStatus {
         WPADTRStatus tr;
         WPADBLStatus bl;
         WPADMPStatus mp;
-        WPADBLKStatus blk;
+        WPADBKStatus bk;
     } u;        // at 0x0
     u8 fmt;     // at 0x40
     u8 padding; // at 0x41
@@ -119,8 +120,8 @@ void KPADSetHoriParam(s32 chan, f32 playRadius, f32 sensitivity);
 void KPADSetDistParam(s32 chan, f32 playRadius, f32 sensitivity);
 void KPADSetAccParam(s32 chan, f32 playRadius, f32 sensitivity);
 
-s32 KPADRead(s32 chan, KPADStatus* pSamples, s32 numSamples);
-s32 KPADReadEx(s32 chan, KPADStatus* status, s32 count, KPADResult* result);
+s32 KPADRead(s32 chan, KPADStatus* samples, u32 length);
+s32 KPADReadEx(s32 chan, KPADStatus* samples, u32 length, KPADResult* result);
 
 void KPADEnableDPD(s32 chan);
 void KPADDisableDPD(s32 chan);

@@ -36,7 +36,9 @@ typedef struct WPADGameInfo {
     u8 UNK_0x30[8];
 } WPADGameInfo;
 
-extern WPADMemBlock _wmb[WPAD_MAX_CONTROLLERS];
+void WPADiClearMemBlock(s32 chan);
+s32 WPADWriteExtReg(s32 chan, const void* pData, u16 len, s32 type, u16 addr,
+                    WPADCallback pCallback);
 
 #ifdef __cplusplus
 }
