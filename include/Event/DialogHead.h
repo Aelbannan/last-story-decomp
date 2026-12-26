@@ -44,7 +44,7 @@ public:
 private:
     // Inlined everywhere, the name is descriptive.
     const Config::DialogHeadConfig& GetSettings() const {
-        return mSettings != 0 ? *mSettings : Config::instance_->mDialog.mHeads[0];
+        return mSettings != 0 ? *mSettings : Config::instance_->mDialog.mLeft;
     }
     void fn_802254B0(float top, float bottom);  // 0x802254B0: gives the camera of the fading to all models
     void fn_80225C80(int isRight);              // 0x80225C80: position and camera for this side

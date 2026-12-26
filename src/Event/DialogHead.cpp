@@ -121,9 +121,9 @@ bool DialogHead::Query() {
 void DialogHead::fn_80225C80(int isRight) {
     const Config::DialogConfig& config = Config::instance_->mDialog;
     int playerType = db::GetPlayerTypeFromCharaId(mChara->mCharaId);
-    SetSettings(isRight ? config.mHeads[1] : config.mHeads[0]);
+    SetSettings(isRight ? config.mRight : config.mLeft);
     if (strstr(mModel.GetName(), "pc107_") != 0) {
-        SetSettings(isRight ? config.mHeads[2] : config.mHeads[0]);
+        SetSettings(isRight ? config.mUnk70 : config.mLeft);
     } else if (strstr(mModel.GetName(), "pc011_") != 0) {
         mCameraOffset.x = 0.3f;
         mCameraOffset.z = 0.0f;

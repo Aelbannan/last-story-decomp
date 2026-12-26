@@ -330,7 +330,9 @@ public:
 
         void fn_801856B8(atn::MindowsFolder* parent);  // adds the menu folder
 
-        DialogHeadConfig mHeads[3];      // +0x00, left, right and one without a menu folder
+        DialogHeadConfig mLeft;          // +0x00, menu folder "Left"
+        DialogHeadConfig mRight;         // +0x38, menu folder "Right"
+        DialogHeadConfig mUnk70;         // +0x70, without a menu folder
         atn::Scene mScenes[2][2];        // +0xA8, left, left dark, right, right dark; two indices in 0x80226B28
         int mUseWaitMotion;              // +0xB78
         int mUseLipSync;                 // +0xB7C

@@ -4,6 +4,7 @@
 
 #include "MemoryTag.h"
 #include "atn/Color.h"
+#include "atn/MatrixUtil.h"
 #include "atn/MindowsScopePtr.h"
 
 extern "C" int lbl_8087EED0;  // the profiler layer shown
@@ -89,9 +90,96 @@ Config::ChaseConfig::ChaseConfig()
       mReleaseSwingCount(8),
       mCapturedTime(100),
       mUnk50(0.0f, 12.0f, 8.0f),
-      mUnk5C(0.4712389f) {
+      mUnk5C(0.47123894f) {
     mVisAngle = 2.0943952f;
     mScanRate = 0.05235988f;
+}
+
+Config::DialogConfig::DialogConfig() : mUseWaitMotion(1), mUseLipSync(1) {
+    mLeft.mViewPos = atn::Vector2(0.0f, 0.0f);
+    mLeft.mViewSize = atn::Vector2(320.0f, 448.0f);
+    mLeft.mPos = atn::Vector3(0.0f, 0.0f, 0.0f);
+    mLeft.mCamPos = atn::Vector3(-6.18f, 0.87f, 17.75f);
+    mLeft.mCamTarget = atn::Vector3(0.08f, 0.33f, 6.82f);
+    mLeft.mCamAngleOfView = atn::math::DegreeToRadian(30.0f);
+
+    mRight.mViewPos = atn::Vector2(320.0f, 0.0f);
+    mRight.mViewSize = atn::Vector2(320.0f, 448.0f);
+    mRight.mPos = atn::Vector3(0.0f, 0.0f, 0.0f);
+    mRight.mCamPos = atn::Vector3(13.54f, 0.87f, 13.43f);
+    mRight.mCamTarget = atn::Vector3(3.22f, 0.33f, 6.21f);
+    mRight.mCamAngleOfView = atn::math::DegreeToRadian(30.0f);
+
+    mUnk70.mViewPos = atn::Vector2(320.0f, 0.0f);
+    mUnk70.mViewSize = atn::Vector2(320.0f, 448.0f);
+    mUnk70.mPos = atn::Vector3(0.0f, 0.0f, 0.0f);
+    mUnk70.mCamPos = atn::Vector3(10.47f, 0.87f, 15.64f);
+    mUnk70.mCamTarget = atn::Vector3(1.72f, 0.33f, 6.57f);
+    mUnk70.mCamAngleOfView = atn::math::DegreeToRadian(30.0f);
+
+    atn::Light light;
+    light.fn_800790D0(atn::Vector3(0.1f, 0.1f, -1.0f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
+    mScenes[0][0].AddLight(light);
+    mScenes[0][0].GetAmbientLight() = atn::Color(0.8f, 0.75f, 0.75f, 1.0f);
+    mScenes[0][0].fn_801856AC() = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
+
+    light.fn_800790D0(atn::Vector3(-1.0f, -0.2f, -0.99f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
+    mScenes[0][1].AddLight(light);
+    mScenes[0][1].GetAmbientLight() = atn::Color(0.8f, 0.75f, 0.75f, 1.0f);
+    mScenes[0][1].fn_801856AC() = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
+
+    light.fn_800790D0(atn::Vector3(0.1f, 0.1f, -1.0f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
+    mScenes[1][0].AddLight(light);
+    mScenes[1][0].GetAmbientLight() = atn::Color(0.35f, 0.3f, 0.3f, 1.0f);
+    mScenes[1][0].fn_801856AC() = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
+
+    light.fn_800790D0(atn::Vector3(-1.0f, -0.2f, -0.99f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
+    mScenes[1][1].AddLight(light);
+    mScenes[1][1].GetAmbientLight() = atn::Color(0.35f, 0.3f, 0.3f, 1.0f);
+    mScenes[1][1].fn_801856AC() = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
+}
+
+void Config::DialogConfig::fn_801856B8(atn::MindowsFolder* parent) {
+    atn::MindowsFolder* dialog = parent->AddFolder("Dialog");
+    dialog->AddBool("UseWaitMotion", &mUseWaitMotion, 0, 0);
+    dialog->AddBool("UseLipSync", &mUseLipSync, 0, 0);
+
+    atn::MindowsFolder* left = dialog->AddFolder("Left");
+    left->AddVector2("V Pos", &mLeft.mViewPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    left->AddVector2("V Size", &mLeft.mViewSize, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    left->AddVector3("Pos", &mLeft.mPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    left->AddVector3("Cam Pos", &mLeft.mCamPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    left->AddVector3("Cam Target", &mLeft.mCamTarget, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    left->AddRadian("Cam AngleOfView", &mLeft.mCamAngleOfView, -360.0f, 360.0f, 1.0f, 0, 0);
+
+    atn::MindowsFolder* right = dialog->AddFolder("Right");
+    right->AddVector2("V Pos", &mRight.mViewPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    right->AddVector2("V Size", &mRight.mViewSize, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    right->AddVector3("Pos", &mRight.mPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    right->AddVector3("Cam Pos", &mRight.mCamPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    right->AddVector3("Cam Target", &mRight.mCamTarget, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    right->AddRadian("Cam AngleOfView", &mRight.mCamAngleOfView, -360.0f, 360.0f, 1.0f, 0, 0);
+
+    const char* sceneNames[2] = {"SceneLeft", "SceneRight"};
+    for (int i = 0; i < 2; i++) {
+        atn::MindowsFolder* folder = dialog->AddFolder(sceneNames[i]);
+        atn::Scene& scene = mScenes[i][0];
+        atn::Scene& darkScene = mScenes[i][1];
+        folder->AddColorRGB("Ambient", &scene.mAmbient, 0.0f, 1.0f, 0.01f, 0, 0);
+        folder->AddColorRGB("LS", &scene.mUnk01C, 0.0f, 1.0f, 0.01f, 0, 0);
+        folder->AddColorRGB("AmbientDark", &darkScene.mAmbient, 0.0f, 1.0f, 0.01f, 0, 0);
+        folder->AddColorRGB("LSDark", &darkScene.mUnk01C, 0.0f, 1.0f, 0.01f, 0, 0);
+
+        atn::MindowsFolder* fog = folder->AddFolder("Fog");
+        fog->AddInt("Fog Mode", &scene.mFog.mMode, 0, 6, 1, 0, 0);
+        fog->AddFloat("Fog Start", &scene.mFog.mStart, 0.0f, 10000.0f, 1.0f, 0, 0);
+        fog->AddFloat("Fog End", &scene.mFog.mEnd, 0.0f, 10000.0f, 1.0f, 0, 0);
+        fog->AddFloat("Fog R", &scene.mFog.mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
+        fog->AddFloat("Fog G", &scene.mFog.mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
+        fog->AddFloat("Fog B", &scene.mFog.mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
+
+        scene.GetLight(0)->fn_80079BC8(folder->AddFolder("KeyLight"));
+    }
 }
 
 // The three functions below are inlined in 0x80186520 and their own copies are not in the game; their strings
@@ -200,6 +288,8 @@ Config::Config()
       mUnk194(0),
       mUnk198(0),
       mUnk1B0(0),
+      mUnk1B4("DebugMenu"),
+      mUnk1D4("--/--/-- --:--"),
       mUnk5A8(0),
       mUnk5AC(1),
       mUnk5B0(1),
@@ -207,9 +297,6 @@ Config::Config()
       mUnk5B8(0),
       mUnk113C(0),
       mUnk1140(0) {
-    mUnk1B4 = "DebugMenu";
-    mUnk1D4 = "--/--/-- --:--";
-
     mPlayer.mUnk00 = 1;
     mPlayer.mUnk04 = 25;
     mPlayer.mUnk08 = 1.04719758;
@@ -562,7 +649,7 @@ void Config::fn_80186520() {
 
 void Config::fn_80187C44() {
     mUnk1B0 = 0;
-    mUnk1B4 = "";
+    mUnk1B4 = "Strap";
     mDrawErrorMessage = 0;
     mUnk5AC = 0;
     mUnk5B8 = 0;
