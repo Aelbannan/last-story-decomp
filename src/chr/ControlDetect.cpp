@@ -1,0 +1,76 @@
+#include "chr/ControlDetect.h"
+
+#include <float.h>
+
+#include "atn/MatrixUtil.h"
+
+namespace chr {
+
+ControlDetect::ControlDetect(CharaTask* owner, int time) : ControlBase(owner), mUnk08(time) {
+    mOwner->mUnk560 = 0x2F;
+    if (mOwner->mAIData.mTarget != 0 && mOwner->mAIData.mTarget->mModel.GetNodeMatrix("neck") != 0) {
+        mOwner->mSightControl.fn_80129978(&mOwner->mAIData.mTarget->mModel, "neck", lbl_807C7030, 0.3f);
+    }
+}
+
+int ControlDetect::VFunc01() {
+    float a = 0.0f;
+    atn::Vector3 rotation(mOwner->mRotation);
+    float b = 1.0f;
+    if (--mUnk08 <= 0) {
+        mOwner->mSightControl.fn_80129A48(0.3f);
+        return 1;
+    }
+    mOwner->ControlActionSub(a, rotation, b, 0);
+    return 0;
+}
+
+ControlDetectHateAtt::ControlDetectHateAtt(CharaTask* owner) : ControlBase(owner) {
+    mOwner->mUnk560 = 0x2F;
+    atn::Model& model = mOwner->mModel;
+    model.mUnk34C = 1;
+    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.SetMotion(0, 0x1ED, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotionSpeed(0, 1.0f);
+    mOwner->fn_8016DA4C();
+    if (mOwner->GetUnk12A4_80()) {
+        mOwner->mUnk12A4_80 = 0;
+    }
+    if (mOwner->mUnk12A7_40) {
+        mOwner->fn_80155DAC(0);
+    }
+}
+
+int ControlDetectHateAtt::VFunc01() {
+    float a = 0.0f;
+    atn::Vector3 rotation;
+    rotation = mOwner->mRotation;
+    float b = 1.0f;
+    atn::Model& model = mOwner->mModel;
+    if (mOwner->mAIData.mTarget != 0) {
+        atn::Vector3 dir = mOwner->mAIData.mTarget->mPosition - mOwner->mPosition;
+        dir.y = 0.0f;
+        if (!(atn::fn_80011220(dir.GetSquareLength()) < FLT_EPSILON)) {
+            dir.fn_800F7FF0();
+        }
+        if (model.GetMotionEndFrame(0) > 0.0f) {
+            float speed = model.GetMotionSpeed(0);
+            mOwner->SetPosition(mOwner->GetPosition() - ((dir * 7.0f) / model.GetMotionEndFrame(0)) * speed);
+        }
+        atn::Vector3 curRot;
+        curRot = mOwner->mRotation;
+        curRot.y = atn::fn_80011034(dir).y;
+        mOwner->mRotation = curRot;
+        if (model.GetMotionFrame(0) >= 30.0f) {
+            return 1;
+        }
+    }
+    mOwner->ControlActionSub(a, rotation, b, 0);
+    return 0;
+}
+
+bool ControlDetect::VFunc13() {
+    return true;
+}
+
+}  // namespace chr
