@@ -78,11 +78,17 @@ u8 lbl_8088026A;
 u8 lbl_80880269;
 s8 lbl_80880268;
 u8 lbl_80880264[WPAD_MAX_CONTROLLERS];
+s8 lbl_80880260[WPAD_MAX_CONTROLLERS];
 BOOL lbl_8088025C;
 void* lbl_80880258;
+BOOL lbl_80880254;
+BOOL lbl_80880250;
+BOOL lbl_8088024C;
+BOOL lbl_80880248;
 BOOL _enabledDRM;
 BOOL _enabledGTR;
 BOOL _enabledTRN;
+BOOL _enabledVSM;
 void (*lbl_80880234)(void);
 void (*lbl_80880230)(void);
 void (*lbl_8088022C)(void);
@@ -192,6 +198,12 @@ static BOOL OnShutdown(BOOL final, u32 event) {
     }
 
     return FALSE;
+}
+
+// Result of WPADGetInfoAsync for WPADGetInfo, which waits for it
+void fn_8065D0E0(s32 chan, s32 result) {
+    lbl_80880260[chan] = result;
+    OSWakeupThread(&__rvl_p_wpadcb[chan]->threadQueue);
 }
 
 static OSShutdownFunctionInfo lbl_807B9310 = {OnShutdown, 127};
@@ -741,9 +753,9 @@ void fn_8065E430(void) {
             __wpadCalcRadioQuality(chan);
         }
 
-        if (p->UNK_0x991) {
-            if (p->UNK_0x992-- < 0) {
-                p->UNK_0x991 = 0;
+        if (p->UNK_0x9D1) {
+            if (p->UNK_0x9D2-- < 0) {
+                p->UNK_0x9D1 = 0;
             }
         }
     }
@@ -790,9 +802,9 @@ void __wpadClearControlBlock(s32 chan) {
     p->filterSameExt = 0;
     p->lastControllerDataUpdate = __OSGetSystemTime();
     p->lastReportSendTime = __OSGetSystemTime();
-    p->UNK_0x910 = 0;
-    p->UNK_0x8C9 = 0;
-    p->UNK_0x8C4 = 0;
+    p->UNK_0x950 = 0;
+    p->UNK_0x90D = 0;
+    p->UNK_0x908 = 0;
     p->wmReadDataPtr = NULL;
     p->wmReadAddress = 0;
     p->wmReadLength = 0;
@@ -804,17 +816,17 @@ void __wpadClearControlBlock(s32 chan) {
     p->radioQuality = WPAD_RADIO_QUALITY_BAD;
     p->radioQualityOkMs = 0;
     p->audioFrames = 0;
-    p->UNK_0x982 = 0;
+    p->UNK_0x9C2 = 0;
     p->radioSensitivity = 0;
     p->copyOutCount = 0;
     p->sleeping = TRUE;
     p->getInfoBusy = FALSE;
     p->getInfoCB = NULL;
-    p->UNK_0x98E = 0;
-    p->UNK_0x98F = 4;
-    p->UNK_0x990 = WPAD_DEV_NOT_FOUND;
-    p->UNK_0x991 = 0;
-    p->UNK_0x992 = 0;
+    p->UNK_0x9CE = 0;
+    p->UNK_0x9CF = 4;
+    p->UNK_0x9D0 = WPAD_DEV_NOT_FOUND;
+    p->UNK_0x9D1 = 0;
+    p->UNK_0x9D2 = 0;
 
     memset(&p->wpInfo, 0, sizeof(WPADInfo));
     memset(&p->wmReadDataBuf, 0, sizeof(p->wmReadDataBuf));
@@ -1130,7 +1142,7 @@ void __wpadInitConnectionCallback(s32 chan, s32 status) {
 
     port = (u8)(p->devType == 3 ? 1 : (1 << chan));
 
-    WPADiSendSetReportType(&p->stdCmdQueue, WPAD_FMT_CORE_BTN, p->UNK_0x98E,
+    WPADiSendSetReportType(&p->stdCmdQueue, WPAD_FMT_CORE_BTN, p->UNK_0x9CE,
                            &__wpadAbortConnectionCallback);
 
     WPADiSendDPDCSB(&p->stdCmdQueue, FALSE, &__wpadAbortConnectionCallback);
@@ -1245,8 +1257,8 @@ void __wpadConnectionCallback(WUDDevInfo* pInfo, u8 open) {
         p->status = WPAD_ERR_OK;
         p->radioSensitivity = 100;
         p->sleeping = FALSE;
-        p->UNK_0x98D = FALSE;
-        p->UNK_0x990 = p->devType;
+        p->UNK_0x9CD = FALSE;
+        p->UNK_0x9D0 = p->devType;
 
         {
             WPADiPushCommand(&p->stdCmdQueue,
@@ -2398,7 +2410,7 @@ void __wpadSendDataSub(s32 chan, WPADCommand command) {
         p->cmdBlkCB = command.cmdCB;
         p->lastReportID = reportID;
         p->lastReportSendTime = __OSGetSystemTime() + OS_SEC_TO_TICKS(2);
-        p->UNK_0x910 = 0;
+        p->UNK_0x950 = 0;
     }
 
     OSRestoreInterrupts(enabled);
@@ -2833,15 +2845,41 @@ BOOL __wpadNoFree(void* pBlock) {
 
     return FALSE;
 }
-int WPADIsEnabledVSM() { return (int)(u32)lbl_80880258; }
-extern int _enabledTRN;
-int WPADIsEnabledTRN() { return _enabledTRN; }
-int WPADIsEnabledGTR() { extern int _enabledGTR; return _enabledGTR; }
-extern int _enabledDRM;
 
-int WPADIsEnabledDRM() {
+// Set by the functions that turn on the support of an extension controller. The function at 0x806696B0 asks for
+// them before it accepts the device type in the comment.
+BOOL WPADIsEnabledVSM(void) {  // WPAD_DEV_VSM
+    return _enabledVSM;
+}
+
+BOOL WPADIsEnabledTRN(void) {  // WPAD_DEV_TRAIN
+    return _enabledTRN;
+}
+
+BOOL WPADIsEnabledGTR(void) {  // WPAD_DEV_GUITAR
+    return _enabledGTR;
+}
+
+BOOL WPADIsEnabledDRM(void) {  // WPAD_DEV_DRUM
     return _enabledDRM;
 }
+
+BOOL fn_8065CE90(void) {  // WPAD_DEV_TAIKO
+    return lbl_80880248;
+}
+
+BOOL fn_8065CEA0(void) {  // WPAD_DEV_TURNTABLE
+    return lbl_8088024C;
+}
+
+BOOL fn_8065CEB0(void) {  // WPAD_DEV_BULK_0 to 7
+    return lbl_80880250;
+}
+
+BOOL fn_8065CEC0(void) {  // WPAD_DEV_29
+    return lbl_80880254;
+}
+
 int WBCSetupCalibration() { return 0; }
 int WBCGetCalibrationStatus() { return 0; }
 int WBCGetBatteryLevel() { return 0; }

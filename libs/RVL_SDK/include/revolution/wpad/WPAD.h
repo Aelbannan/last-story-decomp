@@ -112,9 +112,29 @@ typedef enum {
     WPAD_DEV_CORE,
     WPAD_DEV_FREESTYLE,
     WPAD_DEV_CLASSIC,
+    WPAD_DEV_BALANCE_CHECKER,
+    WPAD_DEV_VSM,
+    WPAD_DEV_MPLS,
+    WPAD_DEV_MPLS_FREESTYLE,
+    WPAD_DEV_MPLS_CLASSIC,
+    WPAD_DEV_NUNCHUK = WPAD_DEV_MPLS_CLASSIC, // the name in HBMBase.cpp
 
-    WPAD_DEV_NUNCHUK = 7,
+    WPAD_DEV_TRAIN = 16,
+    WPAD_DEV_GUITAR,
+    WPAD_DEV_DRUM,
+    WPAD_DEV_TAIKO,
+    WPAD_DEV_TURNTABLE,
+    WPAD_DEV_BULK_0,
+    WPAD_DEV_BULK_1,
+    WPAD_DEV_BULK_2,
+    WPAD_DEV_BULK_3,
+    WPAD_DEV_BULK_4,
+    WPAD_DEV_BULK_5,
+    WPAD_DEV_BULK_6,
+    WPAD_DEV_BULK_7,
+    WPAD_DEV_29,
 
+    WPAD_DEV_INITIALIZING = 250,
     WPAD_DEV_FUTURE = 251,
     WPAD_DEV_NOT_SUPPORTED = 252,
     WPAD_DEV_NOT_FOUND = 253,
@@ -161,6 +181,15 @@ typedef enum {
     WPAD_SPEAKER_PLAY,
     WPAD_SPEAKER_5
 } WPADSpeakerCommand;
+
+// Bits of WPADMPStatus::stat
+typedef enum {
+    WPAD_MPLS_STAT_EXT = (1 << 0),
+    WPAD_MPLS_STAT_ROLL_SLOW = (1 << 1),
+    WPAD_MPLS_STAT_PITCH_SLOW = (1 << 2),
+    WPAD_MPLS_STAT_YAW_SLOW = (1 << 3),
+    WPAD_MPLS_STAT_64 = (1 << 6),
+} WPADMplsStat;
 
 typedef enum {
     WPAD_DPD_DISABLE = 0x00,
@@ -295,6 +324,62 @@ typedef struct WPADBLStatus {
     s8 temp;      // at 0x32
     u8 battery;   // at 0x33
 } WPADBLStatus;
+
+typedef struct WPADMPStatus {
+    u16 button;                          // at 0x0
+    s16 accX;                            // at 0x2
+    s16 accY;                            // at 0x4
+    s16 accZ;                            // at 0x6
+    DPDObject obj[WPAD_MAX_DPD_OBJECTS]; // at 0x8
+    u8 dev;                              // at 0x28
+    s8 err;                              // at 0x29
+
+    union {
+        struct {
+            s16 fsAccX;  // at 0x0
+            s16 fsAccY;  // at 0x2
+            s16 fsAccZ;  // at 0x4
+            s8 fsStickX; // at 0x6
+            s8 fsStickY; // at 0x7
+        } fs;
+        struct {
+            u16 clButton;  // at 0x0
+            s16 clLStickX; // at 0x2
+            s16 clLStickY; // at 0x4
+            s16 clRStickX; // at 0x6
+            s16 clRStickY; // at 0x8
+            u8 clTriggerL; // at 0xA
+            u8 clTriggerR; // at 0xB
+        } cl;
+    } ext;       // at 0x2A
+    u8 stat;     // at 0x36
+    u8 reserved; // at 0x37
+    s16 pitch;   // at 0x38
+    s16 yaw;     // at 0x3A
+    s16 roll;    // at 0x3C
+} WPADMPStatus;
+
+// Calibration of the MotionPlus gyros for one of its two speed ranges
+typedef struct WPADMPConfig {
+    struct {
+        f32 zero; // at 0x0
+        f32 one;  // at 0x4
+    } axis[3];
+    s32 degrees; // at 0x18
+} WPADMPConfig;
+
+// Data format 19, the raw data of the WPAD_DEV_BULK devices
+typedef struct WPADBLKStatus {
+    u16 button;                          // at 0x0
+    s16 accX;                            // at 0x2
+    s16 accY;                            // at 0x4
+    s16 accZ;                            // at 0x6
+    DPDObject obj[WPAD_MAX_DPD_OBJECTS]; // at 0x8
+    u8 dev;                              // at 0x28
+    s8 err;                              // at 0x29
+
+    u8 blk[21]; // at 0x2A
+} WPADBLKStatus;
 
 typedef struct WPADAccGravityUnit {
     s16 x; // at 0x0

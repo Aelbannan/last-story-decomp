@@ -59,6 +59,18 @@ typedef union KPADEXStatus {
     } wbc;            // at 0x0
 } KPADEXStatus;
 
+typedef struct KPADMPDir {
+    Vec X; // at 0x0
+    Vec Y; // at 0xC
+    Vec Z; // at 0x18
+} KPADMPDir;
+
+typedef struct KPADMPStatus {
+    Vec mpls;      // at 0x0
+    Vec angle;     // at 0xC
+    KPADMPDir dir; // at 0x18
+} KPADMPStatus;
+
 typedef struct KPADStatus {
     u32 hold;               // at 0x0
     u32 trig;               // at 0x4
@@ -81,6 +93,7 @@ typedef struct KPADStatus {
     s8 dpd_valid_fg;        // at 0x5E
     u8 data_format;         // at 0x5F
     KPADEXStatus ex_status; // at 0x60
+    KPADMPStatus mpls;      // at 0xB0
 } KPADStatus;
 
 typedef struct KPADUnifiedWpadStatus {
@@ -90,9 +103,11 @@ typedef struct KPADUnifiedWpadStatus {
         WPADCLStatus cl;
         WPADTRStatus tr;
         WPADBLStatus bl;
-    } u; // at 0x0
-    unsigned char fmt; // at 0x36
-    unsigned char padding; // at 0x37
+        WPADMPStatus mp;
+        WPADBLKStatus blk;
+    } u;        // at 0x0
+    u8 fmt;     // at 0x40
+    u8 padding; // at 0x41
 } KPADUnifiedWpadStatus;
 
 KPADConnectCallback KPADSetConnectCallback(s32 chan, KPADConnectCallback cb);
@@ -110,6 +125,8 @@ s32 KPADReadEx(s32 chan, KPADStatus* status, s32 count, KPADResult* result);
 void KPADEnableDPD(s32 chan);
 void KPADDisableDPD(s32 chan);
 void KPADEnableAimingMode(s32 chan);
+u8 KPADIsEnableAimingMode(s32 chan);
+f32 KPADGetSensorHeight(s32 chan);
 
 void KPADInit();
 void KPADInitEx(KPADUnifiedWpadStatus* uwStatus, u32 length);

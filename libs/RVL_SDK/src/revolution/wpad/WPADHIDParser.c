@@ -894,16 +894,16 @@ void __wpadGetExtConfig(s32 chan, s32 err) {
     switch (err) {
     case -1:
         cb->devType = 0xFD;
-        cb->UNK_0x990 = 0xFD;
-        cb->UNK_0x991 = 0;
+        cb->UNK_0x9D0 = 0xFD;
+        cb->UNK_0x9D1 = 0;
         break;
     case 0:
         cb->devType = _wpadDevType[chan];
         break;
     default:
         cb->devType = WPAD_DEV_NOT_SUPPORTED;
-        cb->UNK_0x990 = WPAD_DEV_NOT_SUPPORTED;
-        cb->UNK_0x991 = 0;
+        cb->UNK_0x9D0 = WPAD_DEV_NOT_SUPPORTED;
+        cb->UNK_0x9D1 = 0;
         break;
     }
     cb->devMode = _wpadDevMode[chan];
@@ -1030,7 +1030,7 @@ void __wpadAbortInitExtension(s32 chan, s32 result) {
 
     if (result != 0) {
         WPADiClearQueue(&cb->extCmdQueue);
-        cb->UNK_0x98D = 0;
+        cb->UNK_0x9CD = 0;
 
         if (result == -1) {
             devType = 0xFD;
@@ -1038,9 +1038,9 @@ void __wpadAbortInitExtension(s32 chan, s32 result) {
             if (_wpadExtInitRetryCnt[chan]++ < 0x20) {
                 cb = __rvl_p_wpadcb[chan];
                 WPADiClearQueue(&cb->extCmdQueue);
-                WPADiSendSetReportType(&cb->extCmdQueue, cb->dataFormat, cb->UNK_0x98E,
+                WPADiSendSetReportType(&cb->extCmdQueue, cb->dataFormat, cb->UNK_0x9CE,
                                        __wpadAbortInitExtension);
-                cb->UNK_0x98D = 1;
+                cb->UNK_0x9CD = 1;
                 WPADiSendWriteDataCmd(&cb->extCmdQueue, 0x55, WM_REG_EXTENSION_F0,
                                       __wpadAbortInitExtension);
                 WPADiSendWriteDataCmd(&cb->extCmdQueue, 0x0, WM_REG_EXTENSION_FB,
@@ -1052,13 +1052,13 @@ void __wpadAbortInitExtension(s32 chan, s32 result) {
             devType = 0xFC;
         } else {
             DEBUGPrint(__wpadDebugStrings);
-            WPADiSendSetReportType(&cb->extCmdQueue, cb->dataFormat, cb->UNK_0x98E, NULL);
+            WPADiSendSetReportType(&cb->extCmdQueue, cb->dataFormat, cb->UNK_0x9CE, NULL);
             return;
         }
 
         cb->devType = devType;
-        cb->UNK_0x990 = devType;
-        cb->UNK_0x991 = 0;
+        cb->UNK_0x9D0 = devType;
+        cb->UNK_0x9D1 = 0;
 
         if (cb->extensionCB != NULL) {
             cb->extensionCB(chan, devType);
@@ -1123,9 +1123,9 @@ void __wpadGetExtType(s32 chan, s32 err) {
 
         DEBUGPrint(dbgBase + 0x3F0, _wpadDevType[chan]);
         DEBUGPrint(dbgBase + 0x3FC, _wpadDevMode[chan]);
-        DEBUGPrint(dbgBase + 0x408, cb->UNK_0x990);
+        DEBUGPrint(dbgBase + 0x408, cb->UNK_0x9D0);
 
-        if (cb->UNK_0x991 != 0 && cb->UNK_0x990 == _wpadDevType[chan] && cb->calibrated != 0) {
+        if (cb->UNK_0x9D1 != 0 && cb->UNK_0x9D0 == _wpadDevType[chan] && cb->calibrated != 0) {
             DEBUGPrint(dbgBase + 0x414);
             cb->calibrated = 1;
         } else {
@@ -1133,8 +1133,8 @@ void __wpadGetExtType(s32 chan, s32 err) {
             cb->calibrated = 0;
         }
 
-        cb->UNK_0x990 = _wpadDevType[chan];
-        cb->UNK_0x991 = 0;
+        cb->UNK_0x9D0 = _wpadDevType[chan];
+        cb->UNK_0x9D1 = 0;
 
         if (_wpadDevType[chan] == WPAD_DEV_FUTURE ||
             _wpadDevType[chan] == WPAD_DEV_NOT_SUPPORTED) {
@@ -1152,10 +1152,10 @@ void __wpadGetExtType(s32 chan, s32 err) {
                 bKey = 0;
             }
             if (bKey) {
-                cb->UNK_0x98D = 2;
+                cb->UNK_0x9CD = 2;
                 WPADiCreateKey(chan);
             } else {
-                cb->UNK_0x98D = 3;
+                cb->UNK_0x9CD = 3;
                 WPADiCreateKeyFor3rd(chan);
             }
 
@@ -1183,8 +1183,8 @@ void __wpadGetExtType(s32 chan, s32 err) {
     } else {
         cb->devType = WPAD_DEV_NOT_SUPPORTED;
         cb->devMode = 0;
-        cb->UNK_0x990 = WPAD_DEV_NOT_SUPPORTED;
-        cb->UNK_0x991 = 0;
+        cb->UNK_0x9D0 = WPAD_DEV_NOT_SUPPORTED;
+        cb->UNK_0x9D1 = 0;
     }
 }
 
@@ -1249,7 +1249,7 @@ void __a1_20_status_report(u8 chan, u8* data, WPADStatusEx* status) {
     // Battery level: WBC reports its own gauge, others are voltage buckets
     // Battery level: WBC reports its own gauge, others are voltage buckets
     if (cb->devType == 3) {
-        cb->wpInfo.battery = cb->UNK_0x98F;
+        cb->wpInfo.battery = cb->UNK_0x9CF;
     } else if (data[6] >= 0x55) {
         cb->wpInfo.battery = 4;
     } else if (data[6] >= 0x44) {
@@ -1268,9 +1268,9 @@ void __a1_20_status_report(u8 chan, u8* data, WPADStatusEx* status) {
             _wpadExtInitRetryCnt[chan] = 0;
             WPADiClearQueue(&__rvl_p_wpadcb[chan]->extCmdQueue);
             WPADiSendSetReportType(&__rvl_p_wpadcb[chan]->extCmdQueue,
-                                   __rvl_p_wpadcb[chan]->dataFormat, __rvl_p_wpadcb[chan]->UNK_0x98E,
+                                   __rvl_p_wpadcb[chan]->dataFormat, __rvl_p_wpadcb[chan]->UNK_0x9CE,
                                    __wpadAbortInitExtension);
-            cb->UNK_0x98D = 1;
+            cb->UNK_0x9CD = 1;
             WPADiSendWriteDataCmd(&__rvl_p_wpadcb[chan]->extCmdQueue, 0x55, WM_REG_EXTENSION_F0,
                                   __wpadAbortInitExtension);
             WPADiSendWriteDataCmd(&__rvl_p_wpadcb[chan]->extCmdQueue, 0x0, WM_REG_EXTENSION_FB,
@@ -1288,10 +1288,10 @@ void __a1_20_status_report(u8 chan, u8* data, WPADStatusEx* status) {
         cb->devType = WPAD_DEV_CORE;
         cb->devMode = 0;
         WPADiClearQueue(&cb->extCmdQueue);
-        WPADiSendSetReportType(&cb->extCmdQueue, cb->dataFormat, cb->UNK_0x98E, NULL);
+        WPADiSendSetReportType(&cb->extCmdQueue, cb->dataFormat, cb->UNK_0x9CE, NULL);
         if (oldAttach != 0) {
-            cb->UNK_0x991 = 1;
-            cb->UNK_0x992 = 0x12C;
+            cb->UNK_0x9D1 = 1;
+            cb->UNK_0x9D2 = 0x12C;
             if (cb->extensionCB != NULL) {
                 cb->extensionCB(chan, WPAD_DEV_CORE);
             }
@@ -1364,12 +1364,12 @@ void __a1_21_user_data(u8 chan, u8* data, WPADStatusEx* status) {
             err = cb->wmReadHadError >> 31;
             err &= -3;
             DEBUGPrint("i2c = %04x\n", addrHi, err);
-            DEBUGPrint("enc = %d\n", cb->UNK_0x98D);
+            DEBUGPrint("enc = %d\n", cb->UNK_0x9CD);
 
             if (addrHi == 0x4A4) {
                 DEBUGPrint("Access to extension register.\n");
 
-                if ((u8)(cb->UNK_0x98D + 0xFE) <= 1) {
+                if ((u8)(cb->UNK_0x9CD + 0xFE) <= 1) {
                     DEBUGPrint("Decode!!!!\n");
                     DEBUGPrint("    len = %d, addr = %04x\n", length, addr);
                     WPADiDecode(chan, cb->wmReadDataPtr, length, addr);
@@ -1663,15 +1663,15 @@ void __old_a1_34_data_type(u8 chan, u8* data, WPADStatusEx* status) {
 
             level = (s32)(batt << 1);
             if (level >= 0x104) {
-                cb->UNK_0x98F = 4;
+                cb->UNK_0x9CF = 4;
             } else if ((u32)(level - 0xFA) <= 9) {
-                cb->UNK_0x98F = 3;
+                cb->UNK_0x9CF = 3;
             } else if ((u32)(level - 0xF0) <= 9) {
-                cb->UNK_0x98F = 2;
+                cb->UNK_0x9CF = 2;
             } else if ((u32)(level - 0xD4) <= 0x1B) {
-                cb->UNK_0x98F = 1;
+                cb->UNK_0x9CF = 1;
             } else {
-                cb->UNK_0x98F = 0;
+                cb->UNK_0x9CF = 0;
             }
 
             if (cb->calibrated == 0) {

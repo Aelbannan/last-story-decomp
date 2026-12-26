@@ -31,12 +31,6 @@ public:
         KEY_LEFT_STICK_23 = 23
     };
 
-    // The library of the game has the values of the Wii MotionPlus at the end, sizeof 0xF0 (0x800DDD18); the
-    // KPADStatus of the SDK headers here ends before them.
-    struct Status : public KPADStatus {
-        float mMotionPlus[15];  // +0xB0
-    };
-
     int IsConnected(int channel) const { return mConnected[channel]; }  // inlined in 0x80363DBC, name descriptive
     static WiiPad* GetInstance() { return instance_; }
     static WiiPad* instance_;  // 0x8087F018
@@ -58,7 +52,7 @@ public:
     void fn_800DF16C(int minutes);                              // sets the time until the controllers turn off
     int fn_800DF1D0() const;                                    // charge of the battery of the first one, 0 to 4
 
-    Status mStatus[CHANNEL_MAX][SAMPLE_MAX];       // +0x0000: the first one is the newest
+    KPADStatus mStatus[CHANNEL_MAX][SAMPLE_MAX];   // +0x0000: the first one is the newest
     unsigned int mFlags[CHANNEL_MAX];              // +0x3C00
     int mRepeatDelay;                              // +0x3C10
     int mRepeatInterval;                           // +0x3C14

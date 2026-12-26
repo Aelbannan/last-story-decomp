@@ -4418,10 +4418,19 @@ revolution/tpl/TPL.c:
 	.sdata      start:0x8087EB18 end:0x8087EB20
 
 revolution/kpad/KPAD.c:
-	.text       start:0x806540A0 end:0x80658170
+	.text       start:0x80653EE0 end:0x80658DB0
+
+revolution/kpad/KMPLS.c:
+	.text       start:0x80658DB0 end:0x8065AED0
+
+revolution/kpad/KZMplsTestSub.c:
+	.text       start:0x8065AED0 end:0x8065B8E0
+
+revolution/usb/usb.c:
+	.text       start:0x8065B8E0 end:0x8065CE30
 
 revolution/wpad/WPAD.c:
-	.text       start:0x8065D100 end:0x8066AA60
+	.text       start:0x8065CE30 end:0x8066AA60
 
 revolution/wpad/WPADHIDParser.c:
 	.text       start:0x8066AA60 end:0x8066E8F0

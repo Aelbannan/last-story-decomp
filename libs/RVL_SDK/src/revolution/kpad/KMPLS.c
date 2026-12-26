@@ -1,0 +1,1007 @@
+#include <revolution/KPAD.h>
+#include <revolution/WPAD.h>
+
+#include <math.h>
+
+#define HISTORY_SIZE 256
+#define HISTORY_NONE 0x80000000
+
+#define ABS(x) ((x) < 0.0 ? -(x) : (x))
+
+typedef struct KMPLSChannel {
+    KPADMPStatus status; // at 0x0
+    Vec old_mpls;        // at 0x3C
+    Vec speed;           // at 0x48
+    Vec scale;           // at 0x54
+    KPADMPDir old_dir;   // at 0x60
+    KPADMPDir base_dir;  // at 0x84
+    f32 dir_scale;       // at 0xA8
+    f32 time;            // at 0xAC
+    f32 time_deg;        // at 0xB0
+    f32 time_rad;        // at 0xB4
+
+    u8 calibrating; // at 0xB8
+    u8 error_x;     // at 0xB9
+    u8 error_y;     // at 0xBA
+    u8 error_z;     // at 0xBB
+    u8 mode;        // at 0xBC
+    u8 zero_play;   // at 0xBD
+    u8 zero_drift;  // at 0xBE
+    u8 dir_revise;  // at 0xBF
+    u8 acc_revise;  // at 0xC0
+    u8 dpd_revise;  // at 0xC1
+    s8 calib_state; // at 0xC2
+
+    f32 calib_radius;      // at 0xC4
+    f32 zero_play_radius;  // at 0xC8
+    f32 zero_drift_radius; // at 0xCC
+    s32 zero_drift_count;  // at 0xD0
+    f32 zero_drift_weight; // at 0xD4
+    f32 dir_revise_weight; // at 0xD8
+    f32 acc_revise_weight; // at 0xDC
+    f32 acc_revise_range;  // at 0xE0
+    f32 dpd_revise_weight; // at 0xE4
+
+    f32 zero_play_effect;  // at 0xE8
+    f32 zero_drift_effect; // at 0xEC
+    f32 dir_revise_effect; // at 0xF0
+    f32 acc_revise_effect; // at 0xF4
+    f32 dpd_revise_effect; // at 0xF8
+
+    f32 dpd_scale;     // at 0xFC
+    s32 aiming_mode;   // at 0x100
+    f32 sensor_height; // at 0x104
+
+    f64 fast_scale[3]; // at 0x108
+    f64 slow_scale[3]; // at 0x120
+    WPADMPConfig fast; // at 0x138
+    WPADMPConfig slow;   // at 0x154
+
+    Vec zero;                    // at 0x170
+    u32 history_index;           // at 0x17C
+    s32 history_x[HISTORY_SIZE]; // at 0x180
+    s32 history_y[HISTORY_SIZE]; // at 0x580
+    s32 history_z[HISTORY_SIZE]; // at 0x980
+    f64 smooth[3];               // at 0xD80
+
+    KPADUnifiedWpadStatus* buffer;       // at 0xD98
+    KPADUnifiedWpadStatus* extra_buffer; // at 0xD9C
+    u32 extra_count;                     // at 0xDA0
+    f32 smooth_scale[3];                 // at 0xDA4
+} KMPLSChannel;
+
+typedef struct KMPLSWork {
+    f32 damping;                                       // at 0x0
+    void (*callback)(s32 chan, KPADMPStatus* status);  // at 0x4
+    KMPLSChannel channels[WPAD_MAX_CONTROLLERS];       // at 0x8
+} KMPLSWork;
+
+// WPAD.c
+extern u8 fn_80664950(s32 chan);
+extern s32 fn_80665B30(s32 chan, u8 command, WPADCallback callback);
+extern void fn_80665EA0(s32 chan, WPADMPConfig* fast, WPADMPConfig* slow);
+
+// KZMplsTestSub.c
+extern KPADMPDir lbl_807B8A70;
+extern s32 fn_8065AED0(f32 x);
+extern f32 fn_8065AF20(Vec* v);
+extern void fn_8065AFB0(KPADMPDir* dir, f32 limit);
+extern void fn_8065B320(KPADMPDir* out, Vec* from, Vec* to);
+extern void fn_8065B630(KPADMPDir* rot, KPADMPDir* in, KPADMPDir* out);
+extern void fn_8065B7F0(KPADMPDir* a, KPADMPDir* b, KPADMPDir* out, f32 t);
+
+// One row for every mode, one column for every axis
+static s32 lbl_807B8A28[3][3] = {
+    {1600, 1600, 1600}, {1600, 1600, 1600}, {1600, 1600, 1600}};
+static s32 lbl_807B8A4C[3][3] = {{0x7FFFFF, 0x7FFFFF, 0x7FFFFF},
+                                 {0x7FFFFF, 0x7FFFFF, 0x7FFFFF},
+                                 {0x7FFFFF, 0x7FFFFF, 0x7FFFFF}};
+
+static KMPLSWork* lbl_808801E8;
+
+static inline f32 vec_length(Vec* v) {
+    f32 length = v->x * v->x + v->y * v->y + v->z * v->z;
+
+    return sqrt(length);
+}
+
+// Starts the zero drift again: no sample from before counts any more
+static inline void restart_zero_drift(s32 chan) {
+    KMPLSChannel* p = &lbl_808801E8->channels[chan];
+    u32 index;
+
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    index = (p->history_index + HISTORY_SIZE - 1) & (HISTORY_SIZE - 1);
+    p->history_x[index] = p->history_y[index] = p->history_z[index] =
+        HISTORY_NONE;
+    p->zero_drift_effect = 0.0f;
+}
+
+static inline void start_calibration(s32 chan) {
+    KMPLSChannel* p = &lbl_808801E8->channels[chan];
+
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    p->calibrating = TRUE;
+    p->calib_radius = 0.03f;
+    restart_zero_drift(chan);
+}
+
+// The answer to the command of fn_80658DF0
+void fn_80658DB0(s32 chan, s32 result) {
+    KMPLSChannel* p = &lbl_808801E8->channels[chan];
+
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    if (result == WPAD_ERR_OK) {
+        p->calib_state = 1;
+    } else {
+        p->calib_state = -1;
+    }
+}
+
+// Every time the pad lies still long enough the radius gets smaller
+void fn_80658DF0(s32 chan) {
+    KMPLSChannel* p = &lbl_808801E8->channels[chan];
+
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    if (p->calib_state == 0) {
+        restart_zero_drift(chan);
+    } else if (p->calib_state < 0) {
+        p->calib_state = 0;
+        fn_80665B30(chan, 0x80, fn_80658DB0);
+    } else if (1.0f == p->zero_drift_effect) {
+        if (p->calib_radius <= 0.01f) {
+            p->calibrating = FALSE;
+        } else {
+            p->calib_state = 0;
+            fn_80665B30(chan, 0x80, fn_80658DB0);
+            p->calib_radius -= 0.01f;
+            restart_zero_drift(chan);
+        }
+    }
+}
+
+BOOL fn_80658F30(void) {
+    return lbl_808801E8 != NULL;
+}
+
+// The calc_dpd_scale of KPAD.c
+void fn_80658F50(s32 chan) {
+    f32 center_x = 0.0f;
+    f32 center_y;
+    f32 x;
+    f32 y;
+    f32 length;
+
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+
+    if (lbl_808801E8->channels[chan].aiming_mode) {
+        center_y =
+            WPADGetSensorBarPosition() == WPAD_SENSOR_BAR_TOP ? -0.2f : 0.2f;
+    } else {
+        center_y = -lbl_808801E8->channels[chan].sensor_height;
+    }
+
+    x = 1.0f;
+    y = 0.75f;
+    length = sqrt(x * x + y * y);
+    if (center_x < 0.0f) {
+        x += center_x;
+    } else {
+        x -= center_x;
+    }
+    if (center_y < 0.0f) {
+        y += center_y;
+    } else {
+        y -= center_y;
+    }
+    lbl_808801E8->channels[chan].dpd_scale = length / (x < y ? x : y);
+}
+
+// Moves one axis closer to the base, only while it already goes there
+f32 fn_80659070(KMPLSChannel* p, Vec* axis, Vec* old, Vec* base) {
+    Vec move;
+    Vec diff;
+    f32 distance;
+    f32 length;
+    f32 scale;
+
+    move.x = axis->x - old->x;
+    move.y = axis->y - old->y;
+    move.z = axis->z - old->z;
+    distance = vec_length(&move);
+
+    diff.x = axis->x - base->x;
+    diff.y = axis->y - base->y;
+    diff.z = axis->z - base->z;
+    if (diff.x * move.x + diff.y * move.y + diff.z * move.z >= 0.0f) {
+        return 0.0f;
+    }
+
+    scale = axis->x * diff.x + axis->y * diff.y + axis->z * diff.z;
+    diff.x -= scale * axis->x;
+    diff.y -= scale * axis->y;
+    diff.z -= scale * axis->z;
+    length = vec_length(&diff);
+    if (length < 0.001f) {
+        return 0.0f;
+    }
+
+    scale = distance * p->dir_revise_weight / length;
+    axis->x -= scale * diff.x;
+    axis->y -= scale * diff.y;
+    axis->z -= scale * diff.z;
+    return scale;
+}
+
+// Turns the direction so that the acceleration points down, the more the
+// closer it is to 1G
+f32 fn_80659220(s32 chan, KPADMPDir* dir, Vec* acc) {
+    KMPLSChannel* p = &lbl_808801E8->channels[chan];
+    KPADMPDir rot;
+    KPADMPDir result;
+    Vec now;
+    Vec goal;
+    Vec down;
+    f32 length;
+    f32 weight;
+
+    if (lbl_808801E8 == NULL) {
+        return 0.0f;
+    }
+
+    length = acc->x * acc->x + acc->y * acc->y + acc->z * acc->z;
+    if (0.0f == length) {
+        return 0.0f;
+    }
+
+    length = sqrt(length);
+    if (length < 1.0f) {
+        if (length <= 1.0f - p->acc_revise_range) {
+            return 0.0f;
+        }
+        weight = 1.0f / p->acc_revise_range *
+                 (length - (1.0f - p->acc_revise_range));
+    } else {
+        if (length >= 1.0f + p->acc_revise_range) {
+            return 0.0f;
+        }
+        weight = -1.0f / p->acc_revise_range *
+                 (length - (1.0f + p->acc_revise_range));
+    }
+    weight *= weight;
+    weight *= p->acc_revise_weight;
+
+    length = 1.0f / length;
+    down.x = length * acc->x;
+    down.y = length * acc->y;
+    down.z = length * acc->z;
+
+    now.x = down.x * dir->X.x + down.y * dir->Y.x + down.z * dir->Z.x;
+    now.y = down.x * dir->X.y + down.y * dir->Y.y + down.z * dir->Z.y;
+    now.z = down.x * dir->X.z + down.y * dir->Y.z + down.z * dir->Z.z;
+
+    goal.x = now.x + -now.x * weight;
+    goal.y = now.y + (-1.0f - now.y) * weight;
+    goal.z = now.z + -now.z * weight;
+    if (0.0f == fn_8065AF20(&goal)) {
+        return 0.0f;
+    }
+
+    fn_8065B320(&rot, &now, &goal);
+    fn_8065B630(&rot, dir, &result);
+    *dir = result;
+    fn_8065AFB0(dir, 2.999f);
+
+    now.x -= goal.x;
+    now.y -= goal.y;
+    now.z -= goal.z;
+    return vec_length(&now);
+}
+
+// Turns the direction to the one that the pointer shows
+f32 fn_806594D0(s32 chan, KPADMPDir* dir, KPADStatus* status) {
+    KMPLSChannel* p = &lbl_808801E8->channels[chan];
+    f32 scale = 0.38386398553848267f;
+    KPADMPDir goal;
+    KPADMPDir work;
+    KPADMPDir rot;
+    Vec from;
+    Vec to;
+    f32 length;
+
+    if (lbl_808801E8 == NULL) {
+        return 0.0f;
+    }
+
+    if (lbl_808801E8->channels[chan].aiming_mode !=
+            KPADIsEnableAimingMode(chan) ||
+        lbl_808801E8->channels[chan].sensor_height !=
+            KPADGetSensorHeight(chan)) {
+        lbl_808801E8->channels[chan].aiming_mode = KPADIsEnableAimingMode(chan);
+        lbl_808801E8->channels[chan].sensor_height = KPADGetSensorHeight(chan);
+        fn_80658F50(chan);
+    }
+    scale /= p->dpd_scale;
+
+    if (status->dpd_valid_fg == 2) {
+        goal.X.x = status->horizon.x;
+        goal.X.y = status->horizon.y;
+        goal.X.z = 0.0f;
+        goal.Y.x = -status->horizon.y;
+        goal.Y.y = status->horizon.x;
+        goal.Y.z = 0.0f;
+
+        from = to = goal.Z = lbl_807B8A70.Z;
+        to.x = -scale * status->pos.x;
+        fn_8065AF20(&to);
+        fn_8065B320(&rot, &from, &to);
+        fn_8065B630(&rot, &goal, &work);
+
+        from = to = work.Z;
+        length = sqrt(dir->Z.x * dir->Z.x + dir->Z.z * dir->Z.z);
+        to.x *= length;
+        to.z *= length;
+        to.y = dir->Z.y;
+        fn_8065B320(&rot, &from, &to);
+        fn_8065B630(&rot, &work, &goal);
+
+        work = *dir;
+        fn_8065B7F0(dir, &goal, dir, p->dpd_revise_weight);
+
+        work.X.x -= dir->X.x;
+        work.X.y -= dir->X.y;
+        work.X.z -= dir->X.z;
+        work.X.x = work.X.x * work.X.x + work.X.y * work.X.y +
+                   work.X.z * work.X.z;
+        work.Y.x -= dir->Y.x;
+        work.Y.y -= dir->Y.y;
+        work.Y.z -= dir->Y.z;
+        work.Y.x = work.Y.x * work.Y.x + work.Y.y * work.Y.y +
+                   work.Y.z * work.Y.z;
+        work.Z.x -= dir->Z.x;
+        work.Z.y -= dir->Z.y;
+        work.Z.z -= dir->Z.z;
+        work.Z.x = work.Z.x * work.Z.x + work.Z.y * work.Z.y +
+                   work.Z.z * work.Z.z;
+
+        if (work.X.x > work.Y.x) {
+            if (work.X.x > work.Z.x) {
+                return sqrt(work.X.x);
+            }
+            return sqrt(work.Z.x);
+        }
+        if (work.Y.x > work.Z.x) {
+            return sqrt(work.Y.x);
+        }
+        return sqrt(work.Z.x);
+    }
+    return 0.0f;
+}
+
+// Turns the direction by the speeds of the three axes
+void fn_80659860(KMPLSChannel* p) {
+    Vec z;
+    Vec y;
+    Vec x;
+    f32 speed;
+    f32 angle;
+
+    x = p->status.dir.X;
+    y = p->status.dir.Y;
+    z = p->status.dir.Z;
+
+    speed = p->dir_scale * p->status.mpls.x;
+    angle = p->time_deg * speed;
+    angle = 1.0f + 0.0001f * (angle * angle);
+    angle *= p->time_rad * speed;
+    p->status.dir.Y.x += angle * z.x;
+    p->status.dir.Y.y += angle * z.y;
+    p->status.dir.Y.z += angle * z.z;
+    p->status.dir.Z.x -= angle * y.x;
+    p->status.dir.Z.y -= angle * y.y;
+    p->status.dir.Z.z -= angle * y.z;
+
+    speed = p->dir_scale * p->status.mpls.y;
+    angle = p->time_deg * speed;
+    angle = 1.0f + 0.0001f * (angle * angle);
+    angle *= p->time_rad * speed;
+    p->status.dir.Z.x += angle * x.x;
+    p->status.dir.Z.y += angle * x.y;
+    p->status.dir.Z.z += angle * x.z;
+    p->status.dir.X.x -= angle * z.x;
+    p->status.dir.X.y -= angle * z.y;
+    p->status.dir.X.z -= angle * z.z;
+
+    speed = p->dir_scale * p->status.mpls.z;
+    angle = p->time_deg * speed;
+    angle = 1.0f + 0.0001f * (angle * angle);
+    angle *= p->time_rad * speed;
+    p->status.dir.X.x += angle * y.x;
+    p->status.dir.X.y += angle * y.y;
+    p->status.dir.X.z += angle * y.z;
+    p->status.dir.Y.x -= angle * x.x;
+    p->status.dir.Y.y -= angle * x.y;
+    p->status.dir.Y.z -= angle * x.z;
+
+    fn_8065AFB0(&p->status.dir, 2.999f);
+}
+
+s32 fn_80659B20(KMPLSChannel* p, KPADUnifiedWpadStatus* sample) {
+    f32 zero;
+    f64 scale;
+    f64 value;
+    f64 weight;
+
+    if (sample->u.mp.stat & WPAD_MPLS_STAT_PITCH_SLOW) {
+        zero = p->slow.axis[0].zero;
+        scale = p->slow_scale[0];
+    } else {
+        zero = p->fast.axis[0].zero;
+        scale = p->fast_scale[0];
+    }
+
+    value = scale * ((f64)sample->u.mp.pitch - zero);
+    value -= p->smooth[0];
+    weight = 50.0 * value;
+    if (weight < 0.0) {
+        weight = -weight;
+    }
+    if (weight < 0.1) {
+        weight = 0.1;
+    } else if (weight > 1.0) {
+        weight = 1.0;
+    }
+    value *= weight;
+    p->smooth[0] += value;
+
+    value = p->smooth[0] * p->smooth_scale[0];
+    if (value < 0.0) {
+        return value - 0.5;
+    }
+    return value + 0.5;
+}
+
+s32 fn_80659C10(KMPLSChannel* p, KPADUnifiedWpadStatus* sample) {
+    f32 zero;
+    f64 scale;
+    f64 value;
+    f64 weight;
+
+    if (sample->u.mp.stat & WPAD_MPLS_STAT_YAW_SLOW) {
+        zero = p->slow.axis[1].zero;
+        scale = p->slow_scale[1];
+    } else {
+        zero = p->fast.axis[1].zero;
+        scale = p->fast_scale[1];
+    }
+
+    value = scale * ((f64)sample->u.mp.yaw - zero);
+    value -= p->smooth[1];
+    weight = 50.0 * value;
+    if (weight < 0.0) {
+        weight = -weight;
+    }
+    if (weight < 0.1) {
+        weight = 0.1;
+    } else if (weight > 1.0) {
+        weight = 1.0;
+    }
+    value *= weight;
+    p->smooth[1] += value;
+
+    value = p->smooth[1] * p->smooth_scale[1];
+    if (value < 0.0) {
+        return value - 0.5;
+    }
+    return value + 0.5;
+}
+
+s32 fn_80659D00(KMPLSChannel* p, KPADUnifiedWpadStatus* sample) {
+    f32 zero;
+    f64 scale;
+    f64 value;
+    f64 weight;
+
+    if (sample->u.mp.stat & WPAD_MPLS_STAT_ROLL_SLOW) {
+        zero = p->slow.axis[2].zero;
+        scale = p->slow_scale[2];
+    } else {
+        zero = p->fast.axis[2].zero;
+        scale = p->fast_scale[2];
+    }
+
+    value = scale * ((f64)sample->u.mp.roll - zero);
+    value -= p->smooth[2];
+    weight = 50.0 * value;
+    if (weight < 0.0) {
+        weight = -weight;
+    }
+    if (weight < 0.1) {
+        weight = 0.1;
+    } else if (weight > 1.0) {
+        weight = 1.0;
+    }
+    value *= weight;
+    p->smooth[2] += value;
+
+    value = p->smooth[2] * p->smooth_scale[2];
+    if (value < 0.0) {
+        return value - 0.5;
+    }
+    return value + 0.5;
+}
+
+void fn_80659DF0(s32 chan, s32 index, s32 count) {
+    KMPLSChannel* p = &lbl_808801E8->channels[chan];
+    KPADUnifiedWpadStatus* sample;
+    KPADMPStatus status;
+    Vec old;
+    s32 count_x, count_y, count_z;
+    s32 min_x, max_x, min_y, max_y, min_z, max_z;
+    s32 radius_x, radius_y, radius_z;
+    s32 frames;
+    BOOL zero_drift;
+    f32 radius;
+    f32 weight;
+    s32 value;
+    s32 min;
+    s32 max;
+    s32 i;
+    s32 last;
+    f32 rate;
+
+    if (count <= 0) {
+        return;
+    }
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+
+    if (p->calibrating) {
+        zero_drift = TRUE;
+        radius = p->calib_radius;
+        frames = 1500.0f * radius;
+        weight = 0.9f;
+    } else {
+        zero_drift = lbl_808801E8->channels[chan].zero_drift;
+        radius = lbl_808801E8->channels[chan].zero_drift_radius;
+        frames = lbl_808801E8->channels[chan].zero_drift_count;
+        weight = lbl_808801E8->channels[chan].zero_drift_weight;
+    }
+
+    max_x = lbl_807B8A4C[p->mode][0];
+    max_y = lbl_807B8A4C[p->mode][1];
+    max_z = lbl_807B8A4C[p->mode][2];
+    min_x = -max_x;
+    min_y = -max_y;
+    min_z = -max_z;
+
+    radius_x = fn_8065AED0(radius / p->scale.x);
+    radius_y = fn_8065AED0(radius / p->scale.y);
+    radius_z = fn_8065AED0(radius / p->scale.z);
+    if (radius_x == 0) {
+        radius_x++;
+    }
+    if (radius_y == 0) {
+        radius_y++;
+    }
+    if (radius_z == 0) {
+        radius_z++;
+    }
+
+    p->error_x = p->error_y = p->error_z = 0;
+    p->zero_drift_effect = p->zero_play_effect = 1.0f;
+
+    do {
+        i = index - count - 1;
+        if (i < 0) {
+            i = i + p->extra_count + 16;
+        }
+        if (i >= 16) {
+            sample = &p->extra_buffer[i - 16];
+        } else {
+            sample = &p->buffer[i];
+        }
+
+        old = p->old_mpls;
+        p->old_mpls = p->status.mpls;
+
+        if (sample->u.core.err != WPAD_ERR_OK) {
+            p->speed.x *= lbl_808801E8->damping;
+            p->status.mpls.x += p->speed.x;
+            p->speed.y *= lbl_808801E8->damping;
+            p->status.mpls.y += p->speed.y;
+            p->speed.z *= lbl_808801E8->damping;
+            p->status.mpls.z += p->speed.z;
+            p->zero_drift_effect = p->zero_play_effect = 0.0f;
+        } else {
+            p->history_index = (p->history_index + 1) & (HISTORY_SIZE - 1);
+
+            if (p->mode < 2) {
+                value = fn_80659B20(p, sample);
+            } else {
+                value = sample->u.fs.fsAccZ;
+            }
+            p->history_x[p->history_index] = value;
+            count_x = 1;
+            i = value - fn_8065AED0(p->zero.x);
+            if (i <= min_x || i >= max_x) {
+                p->speed.x *= lbl_808801E8->damping;
+                p->status.mpls.x += p->speed.x;
+                p->error_x++;
+                p->zero_play_effect = 0.0f;
+            } else {
+                p->status.mpls.x = value;
+                min = value - radius_x;
+                max = value + radius_x;
+                i = (p->history_index - 1) & (HISTORY_SIZE - 1);
+                last = (p->history_index - frames) & (HISTORY_SIZE - 1);
+                do {
+                    if (p->history_x[i] < min || p->history_x[i] > max) {
+                        break;
+                    }
+                    value += p->history_x[i];
+                    i = (i - 1) & (HISTORY_SIZE - 1);
+                    count_x++;
+                } while (i != last);
+
+                rate = (f32)(count_x - 1) / (f32)(frames - 1);
+                rate *= rate;
+                rate *= rate;
+                rate *= rate;
+                rate *= rate;
+                rate *= rate;
+                p->status.mpls.x +=
+                    rate * ((f32)value / (f32)count_x - p->status.mpls.x);
+
+                if (zero_drift) {
+                    rate *= weight;
+                    p->zero.x += rate * (p->status.mpls.x - p->zero.x);
+                }
+                p->status.mpls.x =
+                    p->scale.x * (p->status.mpls.x - p->zero.x);
+
+                if (p->zero_play) {
+                    if (p->status.mpls.x >= -p->zero_play_radius &&
+                        p->status.mpls.x <= p->zero_play_radius) {
+                        rate = 1.0f -
+                               ABS(p->status.mpls.x) / p->zero_play_radius;
+                        if (rate < p->zero_play_effect) {
+                            p->zero_play_effect = rate;
+                        }
+                        p->status.mpls.x = 0.0f;
+                    } else {
+                        p->zero_play_effect = 0.0f;
+                    }
+                }
+
+                if (p->mode == 1) {
+                    p->speed.x = 0.5f * (p->status.mpls.x - old.x);
+                } else {
+                    p->speed.x = p->status.mpls.x - p->old_mpls.x;
+                }
+            }
+
+            if (p->mode < 2) {
+                value = fn_80659C10(p, sample);
+            } else {
+                value = -sample->u.fs.fsAccX;
+            }
+            p->history_y[p->history_index] = value;
+            count_y = 1;
+            i = value - fn_8065AED0(p->zero.y);
+            if (i <= min_y || i >= max_y) {
+                p->speed.y *= lbl_808801E8->damping;
+                p->status.mpls.y += p->speed.y;
+                p->error_y++;
+                p->zero_play_effect = 0.0f;
+            } else {
+                p->status.mpls.y = value;
+                min = value - radius_y;
+                max = value + radius_y;
+                i = (p->history_index - 1) & (HISTORY_SIZE - 1);
+                last = (p->history_index - frames) & (HISTORY_SIZE - 1);
+                do {
+                    if (p->history_y[i] < min || p->history_y[i] > max) {
+                        break;
+                    }
+                    value += p->history_y[i];
+                    i = (i - 1) & (HISTORY_SIZE - 1);
+                    count_y++;
+                } while (i != last);
+
+                rate = (f32)(count_y - 1) / (f32)(frames - 1);
+                rate *= rate;
+                rate *= rate;
+                rate *= rate;
+                rate *= rate;
+                rate *= rate;
+                p->status.mpls.y +=
+                    rate * ((f32)value / (f32)count_y - p->status.mpls.y);
+
+                if (zero_drift) {
+                    rate *= weight;
+                    p->zero.y += rate * (p->status.mpls.y - p->zero.y);
+                }
+                p->status.mpls.y =
+                    p->scale.y * (p->status.mpls.y - p->zero.y);
+
+                if (p->zero_play) {
+                    if (p->status.mpls.y >= -p->zero_play_radius &&
+                        p->status.mpls.y <= p->zero_play_radius) {
+                        rate = 1.0f -
+                               ABS(p->status.mpls.y) / p->zero_play_radius;
+                        if (rate < p->zero_play_effect) {
+                            p->zero_play_effect = rate;
+                        }
+                        p->status.mpls.y = 0.0f;
+                    } else {
+                        p->zero_play_effect = 0.0f;
+                    }
+                }
+
+                if (p->mode == 1) {
+                    p->speed.y = 0.5f * (p->status.mpls.y - old.y);
+                } else {
+                    p->speed.y = p->status.mpls.y - p->old_mpls.y;
+                }
+            }
+
+            if (p->mode < 2) {
+                value = fn_80659D00(p, sample);
+            } else {
+                value = sample->u.fs.fsAccY;
+            }
+            p->history_z[p->history_index] = value;
+            count_z = 1;
+            i = value - fn_8065AED0(p->zero.z);
+            if (i <= min_z || i >= max_z) {
+                p->speed.z *= lbl_808801E8->damping;
+                p->status.mpls.z += p->speed.z;
+                p->error_z++;
+                p->zero_play_effect = 0.0f;
+            } else {
+                p->status.mpls.z = value;
+                min = value - radius_z;
+                max = value + radius_z;
+                i = (p->history_index - 1) & (HISTORY_SIZE - 1);
+                last = (p->history_index - frames) & (HISTORY_SIZE - 1);
+                do {
+                    if (p->history_z[i] < min || p->history_z[i] > max) {
+                        break;
+                    }
+                    value += p->history_z[i];
+                    i = (i - 1) & (HISTORY_SIZE - 1);
+                    count_z++;
+                } while (i != last);
+
+                rate = (f32)(count_z - 1) / (f32)(frames - 1);
+                rate *= rate;
+                rate *= rate;
+                rate *= rate;
+                rate *= rate;
+                rate *= rate;
+                p->status.mpls.z +=
+                    rate * ((f32)value / (f32)count_z - p->status.mpls.z);
+
+                if (zero_drift) {
+                    rate *= weight;
+                    p->zero.z += rate * (p->status.mpls.z - p->zero.z);
+                }
+                p->status.mpls.z =
+                    p->scale.z * (p->status.mpls.z - p->zero.z);
+
+                if (p->zero_play) {
+                    if (p->status.mpls.z >= -p->zero_play_radius &&
+                        p->status.mpls.z <= p->zero_play_radius) {
+                        rate = 1.0f -
+                               ABS(p->status.mpls.z) / p->zero_play_radius;
+                        if (rate < p->zero_play_effect) {
+                            p->zero_play_effect = rate;
+                        }
+                        p->status.mpls.z = 0.0f;
+                    } else {
+                        p->zero_play_effect = 0.0f;
+                    }
+                }
+
+                if (p->mode == 1) {
+                    p->speed.z = 0.5f * (p->status.mpls.z - old.z);
+                } else {
+                    p->speed.z = p->status.mpls.z - p->old_mpls.z;
+                }
+            }
+
+            if (count_x < count_y) {
+                if (count_x < count_z) {
+                    count_z = count_x;
+                }
+            } else if (count_y < count_z) {
+                count_z = count_y;
+            }
+            rate = (f32)(count_z - 1) / (f32)(frames - 1);
+            if (rate < p->zero_drift_effect) {
+                p->zero_drift_effect = rate;
+            }
+        }
+
+        p->status.angle.x += p->time * p->status.mpls.x;
+        p->status.angle.y += p->time * p->status.mpls.y;
+        p->status.angle.z += p->time * p->status.mpls.z;
+        fn_80659860(p);
+
+        if (lbl_808801E8->callback != NULL) {
+            status.mpls = p->status.mpls;
+            status.angle = p->status.angle;
+            status.dir = p->status.dir;
+            lbl_808801E8->callback(chan, &status);
+        }
+    } while (--count != 0);
+
+    lbl_808801E8->callback = NULL;
+}
+
+// Takes the calibration of the MotionPlus from WPAD
+void fn_8065A8B0(s32 chan) {
+    KMPLSChannel* p = &lbl_808801E8->channels[chan];
+    f64 value;
+
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    if (p->mode >= 2) {
+        p->fast_scale[0] = 0.0;
+        return;
+    }
+
+    fn_80665EA0(chan, &p->fast, &p->slow);
+    if (0.0f == p->fast.axis[0].one || 0.0f == p->fast.axis[1].one ||
+        0.0f == p->fast.axis[2].one || 0.0f == p->slow.axis[0].one ||
+        0.0f == p->slow.axis[1].one || 0.0f == p->slow.axis[2].one) {
+        p->fast_scale[0] = 0.0;
+        return;
+    }
+
+    value = 5242.879375 * p->fast.degrees;
+    p->fast_scale[0] = value / p->fast.axis[0].one;
+    p->fast_scale[1] = value / p->fast.axis[1].one;
+    p->fast_scale[2] = value / p->fast.axis[2].one;
+    value = 5242.879375 * p->slow.degrees;
+    p->slow_scale[0] = value / p->slow.axis[0].one;
+    p->slow_scale[1] = value / p->slow.axis[1].one;
+    p->slow_scale[2] = value / p->slow.axis[2].one;
+
+    p->calib_state = 1;
+    start_calibration(chan);
+}
+
+void fn_8065AA50(s32 chan, KPADUnifiedWpadStatus* buffer,
+                 KPADUnifiedWpadStatus* extra_buffer, u32 extra_count) {
+    KMPLSChannel* p = &lbl_808801E8->channels[chan];
+
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    p->buffer = buffer;
+    p->extra_buffer = extra_buffer;
+    p->extra_count = extra_count;
+}
+
+static inline void set_mode(s32 chan, s32 mode) {
+    KMPLSChannel* p = &lbl_808801E8->channels[chan];
+
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    if (p->mode != mode) {
+        p->fast_scale[0] = 0.0;
+    }
+    p->mode = mode;
+    p->scale.x =
+        1.0 / (360.0 / lbl_807B8A28[p->mode][0] * lbl_807B8A4C[p->mode][0]);
+    p->scale.y =
+        1.0 / (360.0 / lbl_807B8A28[p->mode][1] * lbl_807B8A4C[p->mode][1]);
+    p->scale.z =
+        1.0 / (360.0 / lbl_807B8A28[p->mode][2] * lbl_807B8A4C[p->mode][2]);
+}
+
+static inline f32 revise_dir(s32 chan) {
+    KMPLSChannel* p = &lbl_808801E8->channels[chan];
+    f32 max;
+    f32 effect;
+
+    if (lbl_808801E8 == NULL) {
+        return 0.0f;
+    }
+    max = fn_80659070(p, &p->status.dir.X, &p->old_dir.X, &p->base_dir.X);
+    effect = fn_80659070(p, &p->status.dir.Y, &p->old_dir.Y, &p->base_dir.Y);
+    if (effect > max) {
+        max = effect;
+    }
+    effect = fn_80659070(p, &p->status.dir.Z, &p->old_dir.Z, &p->base_dir.Z);
+    if (effect > max) {
+        max = effect;
+    }
+    fn_8065AFB0(&p->status.dir, 2.999f);
+    return max;
+}
+
+// Reads the samples of the MotionPlus for KPADiRead
+void fn_8065AA80(s32 chan, KPADMPStatus* status, s32 index, s32 count,
+                 KPADStatus* kpad_status, f64 time) {
+    KMPLSChannel* p = &lbl_808801E8->channels[chan];
+    s32 mode;
+    u32 type;
+    u8 mpls_mode;
+
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+
+    mode = 2;
+    if (WPADProbe(chan, (s32*)&type) != WPAD_ERR_NO_CONTROLLER &&
+        (type == WPAD_DEV_MPLS || type == WPAD_DEV_MPLS_FREESTYLE ||
+         type == WPAD_DEV_MPLS_CLASSIC || type == WPAD_DEV_INITIALIZING)) {
+        mpls_mode = fn_80664950(chan);
+        if (mpls_mode == 4) {
+            mode = 0;
+        } else if (mpls_mode != 0) {
+            p->mode = mode = type != WPAD_DEV_MPLS;
+        }
+    }
+    set_mode(chan, mode);
+
+    if (count > 0 && kpad_status != NULL && mode != 2) {
+        p->time = time;
+        p->time_deg = 360.0 * time;
+        p->time_rad = 6.283185307179586 * time;
+        if (0.0 == p->fast_scale[0]) {
+            fn_8065A8B0(chan);
+        }
+
+        p->old_dir = p->status.dir;
+        fn_80659DF0(chan, index, count);
+        if (p->calibrating) {
+            fn_80658DF0(chan);
+        }
+
+        if (p->dir_revise) {
+            p->dir_revise_effect = revise_dir(chan);
+        } else {
+            p->dir_revise_effect = 0.0f;
+        }
+        if (p->acc_revise) {
+            p->acc_revise_effect =
+                fn_80659220(chan, &p->status.dir, &kpad_status->acc);
+        } else {
+            p->acc_revise_effect = 0.0f;
+        }
+        if (p->dpd_revise) {
+            p->dpd_revise_effect =
+                fn_806594D0(chan, &p->status.dir, kpad_status);
+        } else {
+            p->dpd_revise_effect = 0.0f;
+        }
+    }
+    status->mpls = p->status.mpls;
+    status->angle = p->status.angle;
+    status->dir = p->status.dir;
+}
+
+// Sets the function that the next read calls for every sample
+void fn_8065AEB0(void (*callback)(s32 chan, KPADMPStatus* status)) {
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    lbl_808801E8->callback = callback;
+}

@@ -163,6 +163,11 @@ typedef struct WPADExtConfig {
             u8 triggerRZero; // at 0x19
         } cl;
     } u;
+
+    WPADMPConfig mplsFast; // at 0x1C
+    WPADMPConfig mplsSlow; // at 0x38
+    s32 UNK_0x54;
+    u16 UNK_0x58;
 } WPADExtConfig;
 
 typedef struct WPADCB {
@@ -177,80 +182,80 @@ typedef struct WPADCB {
     WPADInfo wpInfo;                   // at 0x838
     WPADInfo* wpInfoOut;               // at 0x850
     WPADDevConfig devConfig;           // at 0x854
-    WPADExtConfig extConfig;           // at 0x882
-    WPADCallback cmdBlkCB;             // at 0x89C
-    WPADExtensionCallback extensionCB; // at 0x8A0
-    WPADConnectCallback connectCB;     // at 0x8A4
-    WPADSamplingCallback samplingCB;   // at 0x8A8
+    WPADExtConfig extConfig;           // at 0x884
+    WPADCallback cmdBlkCB;             // at 0x8E0
+    WPADExtensionCallback extensionCB; // at 0x8E4
+    WPADConnectCallback connectCB;     // at 0x8E8
+    WPADSamplingCallback samplingCB;   // at 0x8EC
     union {
         WPADStatus* samplingBuf;
         WPADStatusEx* samplingBufEx;
         WPADFSStatus* samplingBufFS;
         WPADCLStatus* samplingBufCL;
-    }; // at 0x8AC
-    u32 samplingBufIndex; // at 0x8B0
-    u32 samplingBufSize;  // at 0x8B4
-    u32 dataFormat;       // at 0x8B8
-    s32 status;           // at 0x8BC
-    u8 statusReqBusy;     // at 0x8C0
-    u8 devType;           // at 0x8C1
-    u8 devMode;           // at 0x8C2
-    s8 devHandle;         // at 0x8C3
-    s32 UNK_0x8C4;
-    u8 rxBufIndex; // at 0x8C8
-    s8 UNK_0x8C9;
-    u8 defaultDpdSize;            // at 0x8CA
-    u8 currentDpdCommand;         // at 0x8CB
-    u8 pendingDpdCommand;         // at 0x8CC
-    u8 radioQuality;              // at 0x8CD
-    u8 radioQualityOkMs;          // at 0x8CE
-    u8 audioFrames;               // at 0x8CF
-    u32 motorBusy;                // at 0x8D0
-    BOOL motorRunning;            // at 0x8D4
-    BOOL used;                    // at 0x8D8
-    BOOL handshakeFinished;       // at 0x8DC
-    s32 configIndex;              // at 0x8E0
-    OSThreadQueue threadQueue;    // at 0x8E4
-    s64 lastControllerDataUpdate; // at 0x8F0
-    u16 filterDiffAcc;            // at 0x8F8
-    u16 filterDiffDpd;            // at 0x8FA
-    u16 filterDiffExt;            // at 0x8FC
-    u16 filterSameAcc;            // at 0x8FE
-    u16 filterSameDpd;            // at 0x900
-    u16 filterSameExt;            // at 0x902
-    s64 lastReportSendTime;       // at 0x908
-    u8 UNK_0x910;
-    u8 calibrated;         // at 0x911
-    u16 comboHeld;         // at 0x912
-    u8 encryptionKey[16];  // at 0x914
-    u8 decryptAddTable[8]; // at 0x924
-    u8 decryptXorTable[8]; // at 0x92C
-    u8 wmReadDataBuf[64];  // at 0x934
-    u8* wmReadDataPtr;     // at 0x974
-    u32 wmReadAddress;     // at 0x978
-    int wmReadHadError;    // at 0x97C
-    u16 wmReadLength;      // at 0x980
-    s8 UNK_0x982;
-    u8 radioSensitivity;    // at 0x983
-    u16 copyOutCount;       // at 0x984
-    u8 sleeping;            // at 0x986
-    u8 lastReportID;        // at 0x987
-    WPADCallback getInfoCB; // at 0x988
-    u8 getInfoBusy;         // at 0x98C
-    u8 UNK_0x98D;           // at 0x98D
-    u8 UNK_0x98E;           // at 0x98E
-    u8 UNK_0x98F;           // at 0x98F
-    u8 UNK_0x990;           // at 0x990
-    u8 UNK_0x991;           // at 0x991
-    s16 UNK_0x992;          // at 0x992
-    u8 dpdBusy;             // at 0x994
-    u8 UNK_0x995[0x998 - 0x995]; // at 0x995
-    s32 memBlock_0x00;      // at 0x998
-    s32 memBlock_0x04;      // at 0x99C
-    s16 memBlock_0x08;      // at 0x9A0
-    s32 memBlock_0x0C;      // at 0x9A4
-    WPADCallback memBlock_0x10; // at 0x9A8
-    u8 UNK_0x9AC[0x9C0 - 0x9AC]; // at 0x9AC
+    }; // at 0x8F0
+    u32 samplingBufIndex; // at 0x8F4
+    u32 samplingBufSize;  // at 0x8F8
+    u32 dataFormat;       // at 0x8FC
+    s32 status;           // at 0x900
+    u8 statusReqBusy;     // at 0x904
+    u8 devType;           // at 0x905
+    u8 devMode;           // at 0x906
+    s8 devHandle;         // at 0x907
+    s32 UNK_0x908;
+    u8 rxBufIndex; // at 0x90C
+    s8 UNK_0x90D;
+    u8 defaultDpdSize;            // at 0x90E
+    u8 currentDpdCommand;         // at 0x90F
+    u8 pendingDpdCommand;         // at 0x910
+    u8 radioQuality;              // at 0x911
+    u8 radioQualityOkMs;          // at 0x912
+    u8 audioFrames;               // at 0x913
+    u32 motorBusy;                // at 0x914
+    BOOL motorRunning;            // at 0x918
+    BOOL used;                    // at 0x91C
+    BOOL handshakeFinished;       // at 0x920
+    s32 configIndex;              // at 0x924
+    OSThreadQueue threadQueue;    // at 0x928
+    s64 lastControllerDataUpdate; // at 0x930
+    u16 filterDiffAcc;            // at 0x938
+    u16 filterDiffDpd;            // at 0x93A
+    u16 filterDiffExt;            // at 0x93C
+    u16 filterSameAcc;            // at 0x93E
+    u16 filterSameDpd;            // at 0x940
+    u16 filterSameExt;            // at 0x942
+    s64 lastReportSendTime;       // at 0x948
+    u8 UNK_0x950;
+    u8 calibrated;         // at 0x951
+    u16 comboHeld;         // at 0x952
+    u8 encryptionKey[16];  // at 0x954
+    u8 decryptAddTable[8]; // at 0x964
+    u8 decryptXorTable[8]; // at 0x96C
+    u8 wmReadDataBuf[64];  // at 0x974
+    u8* wmReadDataPtr;     // at 0x9B4
+    u32 wmReadAddress;     // at 0x9B8
+    int wmReadHadError;    // at 0x9BC
+    u16 wmReadLength;      // at 0x9C0
+    s8 UNK_0x9C2;
+    u8 radioSensitivity;    // at 0x9C3
+    u16 copyOutCount;       // at 0x9C4
+    u8 sleeping;            // at 0x9C6
+    u8 lastReportID;        // at 0x9C7
+    WPADCallback getInfoCB; // at 0x9C8
+    u8 getInfoBusy;         // at 0x9CC
+    u8 UNK_0x9CD;           // at 0x9CD
+    u8 UNK_0x9CE;           // at 0x9CE
+    u8 UNK_0x9CF;           // at 0x9CF
+    u8 UNK_0x9D0;           // at 0x9D0
+    u8 UNK_0x9D1;           // at 0x9D1
+    s16 UNK_0x9D2;          // at 0x9D2
+    u8 dpdBusy;             // at 0x9D4
+    u8 UNK_0x9D5[0x9D8 - 0x9D5]; // at 0x9D5
+    s32 memBlock_0x00;      // at 0x9D8
+    s32 memBlock_0x04;      // at 0x9DC
+    s16 memBlock_0x08;      // at 0x9E0
+    s32 memBlock_0x0C;      // at 0x9E4
+    WPADCallback memBlock_0x10; // at 0x9E8
+    u8 UNK_0x9EC[0xA00 - 0x9EC]; // at 0x9EC
 } WPADCB;
 
 extern WPADCB __rvl_wpadcb[WPAD_MAX_CONTROLLERS];

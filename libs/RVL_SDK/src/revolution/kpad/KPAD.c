@@ -4,7 +4,7 @@
 #include <math.h>
 #include <string.h>
 
-/* Internal pad state (stride 0x578, 4 pads in lbl_80828318). */
+/* Internal pad state (stride 0x688, 4 pads in lbl_80828318). */
 typedef struct KPADObject {
     Vec2 center;  // at 0x0
     s8 error_fg;   // at 0x8
@@ -13,88 +13,94 @@ typedef struct KPADObject {
 } KPADObject;
 
 typedef struct KPADInternal {
-    /* 0x00 */ KPADStatus status;
-    /* Aug-2010 KPADStatus is 0xF0 bytes (Jun-2009 header says 0xB0); the
-     * in-TU layout below uses target offsets. Status-internal field drift
-     * is not modeled here (header-owned). */
-    u8 pad_status_grew[64];
-    /* 0xB0 */ f32 pos_play_radius;
-    /* 0xB4 */ f32 pos_sensitivity;
-    /* 0xB8 */ f32 hor_play_radius;
-    /* 0xBC */ f32 hor_sensitivity;
-    /* 0xC0 */ f32 dist_play_radius;
-    /* 0xC4 */ f32 dist_sensitivity;
-    /* 0xC8 */ f32 acc_play_radius;
-    /* 0xCC */ f32 acc_sensitivity;
-    /* 0xD0 */ f32 dist_init;
-    /* 0xD4 */ Vec2 unk_d4;
-    /* 0xDC */ Vec2 sec_nrm_hori;
-    /* 0xE4 */ Vec2 unk_e4;
-    /* 0xEC */ f32 unk_ec;
-    /* 0xF0 */ KPADObject kobj_sample[4];
-    /* 0x120 */ KPADObject kobj_regular[2];
-    /* 0x138 */ s16 valid_objs;
-    /* 0x13A */ u8 state_a;
-    /* 0x13B */ u8 state_b;
-    /* 0x13C */ KPADUnifiedWpadStatus kp_ex[16];
-    u8 pad_kp_ex_grew[164];
-    /* 0x4BC */ KPADUnifiedWpadStatus* kp_ex_ptr;
-    /* 0x4C0 */ u32 kp_ex_count;
-    /* 0x4C4 */ f32 sec_length;
-    /* 0x4C8 */ Vec2 sec_nrm;
-    /* 0x4D0 */ f32 sec_dist;
-    /* 0x4D4 */ f32 trust_sec_length;
-    /* 0x4D8 */ Vec hard_acc;
-    /* 0x4E4 */ Vec2 obj_horizon;
-    /* 0x4EC */ Vec2 acc_horizon;
-    u8 pad_ah_circle[8];
-    /* 0x4F4 */ Vec2 ah_circle_pos;
-    /* 0x4FC */ u16 ah_circle_ct_pad;
-    /* 0x4FE */ u8 unk_4fe;
-    /* 0x4FF */ u8 unk_4ff;
-    /* 0x500 */ u16 btn_repeat_time;
-    /* 0x502 */ u16 btn_repeat_next;
-    /* 0x504 */ u16 btn_repeat_delay;
-    /* 0x506 */ u16 btn_repeat_pulse;
-    /* 0x508 */ u16 btn_cl_repeat_time;
-    /* 0x50A */ u16 btn_cl_repeat_next;
-    /* 0x50C */ WPADCallback dpd_callback;
-    /* 0x510 */ f32 acc_scale_x;
-    /* 0x514 */ f32 acc_scale_y;
-    /* 0x518 */ f32 acc_scale_z;
-    /* 0x51C */ f32 fs_acc_scale_x;
-    /* 0x520 */ f32 fs_acc_scale_y;
-    /* 0x524 */ f32 fs_acc_scale_z;
-    /* 0x528 */ f32 kobj_frame_min_x;
-    /* 0x52C */ f32 kobj_frame_min_y;
-    /* 0x530 */ f32 kobj_frame_max_x;
-    /* 0x534 */ f32 kobj_frame_max_y;
-    /* 0x538 */ f32 dist_speed_1;
-    /* 0x53C */ f32 dist_speedM_1;
-    /* 0x540 */ f32 ah_circle_radius2;
-    /* 0x544 */ f32 unk_544;
-    /* 0x548 */ f32 unk_548;
-    /* 0x54C */ WPADSamplingCallback sampling_cb;
-    /* 0x550 */ KPADConnectCallback connect_cb;
-    /* 0x554 */ u8 enable;
-    /* 0x555 */ u8 unk_555;
-    /* 0x556 */ u8 dpd_enabled;
-    /* 0x557 */ u8 dpd_status;
-    /* 0x558 */ u8 unk_558;
-    /* 0x559 */ u8 unk_559;
-    /* 0x55A */ u8 unk_55a;
-    /* 0x55B */ u8 dpd_cb_state;
-    /* 0x55C */ u8 aiming_x;
-    /* 0x55D */ u8 aiming_y;
-    /* 0x55E */ u8 unk_55e;
-    /* 0x55F */ u8 unk_55f;
-    /* 0x560 */ u32 pos_mode;
-    /* 0x564 */ u32 hor_mode;
-    /* 0x568 */ u32 dist_mode;
-    /* 0x56C */ u32 acc_mode;
-    /* 0x570 */ u32 unk_570;
-    /* 0x574 */ u8 unk_574;
-    u8 pad_tail[36];
+    KPADStatus status;               // at 0x0
+    f32 pos_play_radius;             // at 0xF0
+    f32 pos_sensitivity;             // at 0xF4
+    f32 hor_play_radius;             // at 0xF8
+    f32 hor_sensitivity;             // at 0xFC
+    f32 dist_play_radius;            // at 0x100
+    f32 dist_sensitivity;            // at 0x104
+    f32 acc_play_radius;             // at 0x108
+    f32 acc_sensitivity;             // at 0x10C
+    f32 dist_init;                   // at 0x110
+    Vec2 unk_d4;                     // at 0x114
+    Vec2 sec_nrm_hori;               // at 0x11C
+    Vec2 center;                     // at 0x124
+    f32 dpd_scale;                   // at 0x12C
+    KPADObject kobj_sample[4];       // at 0x130
+    KPADObject kobj_regular[2];      // at 0x160
+    s16 valid_objs;                  // at 0x178
+    u8 buf_idx;                      // at 0x17A
+    u8 buf_count;                    // at 0x17B
+    KPADStatus* mpls_status;         // at 0x17C
+    KPADUnifiedWpadStatus kp_ex[16]; // at 0x180
+    KPADUnifiedWpadStatus* kp_ex_ptr; // at 0x5A0
+    u32 kp_ex_count;                 // at 0x5A4
+    f32 sec_length;                  // at 0x5A8
+    Vec2 sec_nrm;                    // at 0x5AC
+    f32 sec_dist;                    // at 0x5B4
+    f32 trust_sec_length;            // at 0x5B8
+    Vec hard_acc;                    // at 0x5BC
+    Vec2 obj_horizon;                // at 0x5C8
+    Vec2 acc_horizon;                // at 0x5D0
+    Vec2 unk_5d8;                    // at 0x5D8
+    Vec2 ah_circle_pos;              // at 0x5E0
+    u16 ah_circle_ct_pad;            // at 0x5E8
+    u8 unk_5ea;                      // at 0x5EA
+    u8 reading;                      // at 0x5EB
+    u16 btn_repeat_time;             // at 0x5EC
+    u16 btn_repeat_next;             // at 0x5EE
+    u16 btn_repeat_delay;            // at 0x5F0
+    u16 btn_repeat_pulse;            // at 0x5F2
+    u16 btn_cl_repeat_time;          // at 0x5F4
+    u16 btn_cl_repeat_next;          // at 0x5F6
+    WPADCallback dpd_callback;       // at 0x5F8
+    f32 acc_scale_x;                 // at 0x5FC
+    f32 acc_scale_y;                 // at 0x600
+    f32 acc_scale_z;                 // at 0x604
+    f32 fs_acc_scale_x;              // at 0x608
+    f32 fs_acc_scale_y;              // at 0x60C
+    f32 fs_acc_scale_z;              // at 0x610
+    f32 kobj_frame_min_x;            // at 0x614
+    f32 kobj_frame_min_y;            // at 0x618
+    f32 kobj_frame_max_x;            // at 0x61C
+    f32 kobj_frame_max_y;            // at 0x620
+    f32 dist_speed_1;                // at 0x624
+    f32 dist_speedM_1;               // at 0x628
+    f32 ah_circle_radius2;           // at 0x62C
+    f32 unk_630;                     // at 0x630
+    f32 unk_634;                     // at 0x634
+    WPADSamplingCallback sampling_cb; // at 0x638
+    KPADConnectCallback connect_cb;  // at 0x63C
+    u8 enable;                       // at 0x640
+    u8 unk_641;                      // at 0x641
+    u8 dpd_request;                  // at 0x642
+    u8 dpd_enabled;                  // at 0x643
+    u8 dpd_busy;                     // at 0x644
+    u8 dpd_command;                  // at 0x645
+    u8 dpd_cb_off_sent;              // at 0x646
+    u8 dpd_cb_on_sent;               // at 0x647
+    u8 center_changed;               // at 0x648
+    u8 aiming_mode;                  // at 0x649
+    u8 unk_64a;                      // at 0x64A
+    u8 unk_64b;                      // at 0x64B
+    u32 pos_mode;                    // at 0x64C
+    u32 hor_mode;                    // at 0x650
+    u32 dist_mode;                   // at 0x654
+    u32 acc_mode;                    // at 0x658
+    u32 last_dev_type;               // at 0x65C
+    u32 sampling_tick[5];            // at 0x660
+    u8 sampling_count[2];            // at 0x674
+    u8 mpls_command;                 // at 0x676
+    u8 mpls_mode;                    // at 0x677
+    u8 mpls_next;                    // at 0x678
+    u8 mpls_request;                 // at 0x679
+    u8 mpls_busy;                    // at 0x67A
+    u8 mpls_cb_pending;              // at 0x67B
+    u8 mpls_cb_sent;                 // at 0x67C
+    u8 mpls_wait;                    // at 0x67D
+    u8 acc_scale_changed;            // at 0x67E
+    WPADCallback mpls_callback;      // at 0x680
 } KPADInternal;
 
 
@@ -131,21 +137,27 @@ f32 lbl_8087EB84 = 3.4f;
 f32 lbl_8087EB88 = 2.1f;
 s32 kp_ex_trigger_max = 0x100;
 s32 kp_ex_analog_max = 0x400;
-u8 kp_wbc_wait_count = 0x32;
 f32 kp_wbc_ave_count = 400.0f;
+u8 kp_wbc_wait_count = 200;
 f32 lbl_8087EBA4 = 24.0f;
 
 /* Retail .sbss runs lbl_80880194..lbl_808801E0 ascending; this compiler emits
  * file-scope objects in reverse declaration order. */
 f32 lbl_808801E0;
 f32 lbl_808801DC;
-u8 kp_wbc_issued;
-u8 kp_wbc_enabled;
-u8 kp_wbc_setup;
-u8 kp_wbc_tgc_weight_issued;
-u8 kp_wbc_zero_point_done;
-u16 kp_wbc_ave_sample_count;
+u8 kp_wbc_issued;            // lbl_808801DA
+s8 kp_wbc_enabled;           // lbl_808801D9
+s8 kp_wbc_setup;             // lbl_808801D8
+u16 kp_wbc_tgc_weight_issued; // lbl_808801D6
+u8 lbl_808801D5;
+u8 lbl_808801D4;
+s8 kp_wbc_zero_point_done;   // lbl_808801D3
+u8 lbl_808801D2;
+u16 kp_wbc_ave_sample_count; // lbl_808801D0
 f64 kp_wbc_tgc_weight;
+f64 lbl_808801C0;
+f64 lbl_808801B8;
+f32 lbl_808801B0;
 Vec2 lbl_808801A8;
 u8 lbl_808801A4;
 s32 kp_ex_analog_min;
@@ -156,8 +168,8 @@ Vec2 lbl_80880194;
 KPADInternal lbl_80828318[4];
 f32 lbl_80829D38[3][4];
 
-f64 kp_wbc_ave_sample[4];
-f64 kp_wbc_weight_ave[4];
+f64 kp_wbc_ave_sample[4]; // lbl_80829D88
+f64 kp_wbc_weight_ave[4]; // lbl_80829D68
 
 extern void WPADSetCallbackByKPAD(s32 callback);
 extern s32 WPADControlBLC(s32 chan, u8 command, WPADCallback callback);
@@ -167,8 +179,21 @@ extern s32 WBCSetZEROPointDummy(void* samples, s32 count);
 extern s32 WBCGetBatteryLevel(s32 battery);
 extern s32 WBCReadDummy(KPADUnifiedWpadStatus* status, f64* pWeight, s32 count);
 extern s32 WBCGetTGCWeightDummy(f64* pTgcWeight, KPADUnifiedWpadStatus* status);
-void KPADiSamplingCallback(s32 chan);
+extern u8 fn_80664950(s32 chan);
+extern s32 fn_80665B30(s32 chan, u8 command, WPADCallback callback);
 void KPADiConnectCallback(s32 chan, s32 result);
+void KPADiControlDpdCallback(s32 chan, s32 result);
+void fn_80658300(s32 chan, s32 result);
+void KPADiSamplingCallback(s32 chan);
+
+// KMPLS.c
+extern BOOL fn_80658F30(void);
+extern void fn_8065AA50(s32 chan, KPADUnifiedWpadStatus* buffer,
+                        KPADUnifiedWpadStatus* extra_buffer, u32 extra_count);
+extern void fn_8065AA80(s32 chan, KPADMPStatus* status, s32 index, s32 count,
+                        KPADStatus* kpad_status, f64 time);
+extern void fn_8065AEB0(void (*callback)(s32 chan, KPADMPStatus* status));
+
 s32 KPADiRead(s32 chan, KPADStatus* status, s32 count, s32* result, s32 param5);
 // dead-stripped: declared in revolution/kpad/KPAD.h. Its zero-pulse test
 // and +0.5f rounding are the only surviving evidence: the first two .sdata2
@@ -185,7 +210,8 @@ void KPADSetBtnRepeat(s32 chan, f32 delay, f32 pulse) {
     }
 }
 
-void reset_kpad(KPADInternal* kp) {
+void reset_kpad(s32 chan) {
+    KPADInternal* kp = &lbl_80828318[chan];
     KPADObject* op;
     KPADStatus* sp = &kp->status;
     f32 vv1;
@@ -198,15 +224,15 @@ void reset_kpad(KPADInternal* kp) {
     kp->dist_speed_1 = 1.0f / lbl_8087EB54;
     kp->dist_speedM_1 = -1.0f / lbl_8087EB54;
     kp->ah_circle_radius2 = lbl_8087EB40 * lbl_8087EB40;
-    kp->unk_548 = lbl_808801E0;
+    kp->unk_634 = lbl_808801E0;
     vv1 = lbl_808801DC;
-    kp->unk_544 = vv1;
+    kp->unk_630 = vv1;
 
     sp->hold = sp->trig = sp->release = 0;
     kp->btn_repeat_time = 0;
     kp->btn_repeat_next = kp->btn_repeat_delay;
     kp->status.dpd_valid_fg = 0;
-    kp->unk_4fe = 0;
+    kp->unk_5ea = 0;
 
     sp->pos = sp->vec = lbl_808801A8;
     sp->speed = 0.0f;
@@ -247,13 +273,21 @@ void reset_kpad(KPADInternal* kp) {
         op->error_fg = -1;
     } while (--op >= kp->kobj_regular);
 
-    kp->state_b = 0;
-    kp->unk_555 = 1;
+    kp->buf_count = 0;
+    kp->unk_641 = 1;
 }
 
 void KPADEnableAimingMode(s32 chan) {
-    lbl_80828318[chan].aiming_x = 1;
-    lbl_80828318[chan].aiming_y = 1;
+    lbl_80828318[chan].center_changed = 1;
+    lbl_80828318[chan].aiming_mode = 1;
+}
+
+u8 KPADIsEnableAimingMode(s32 chan) {
+    return lbl_80828318[chan].aiming_mode;
+}
+
+f32 KPADGetSensorHeight(s32 chan) {
+    return lbl_80828318[chan].center.y;
 }
 
 void calc_button_repeat(KPADInternal* pad, u32 mode, u16 delta) {
@@ -320,7 +354,7 @@ void read_kpad_button(KPADInternal* kp, u32 mode, u16 delta, u32 buttons, u32 ho
     old16 = old & 0xFFFF;
 
     if (mode == 1) {
-        flag = (kp->unk_555 != 0) ? -1 : 0;
+        flag = (kp->unk_641 != 0) ? -1 : 0;
         kp->status.hold |= (hold & ~flag) & 0x6000;
     }
 
@@ -334,7 +368,7 @@ void read_kpad_button(KPADInternal* kp, u32 mode, u16 delta, u32 buttons, u32 ho
         u32 cl_diff;
 
         cl_old16 = kp->status.ex_status.cl.hold & 0xFFFF;
-        cl_flag = (kp->unk_555 != 0) ? -1 : 0;
+        cl_flag = (kp->unk_641 != 0) ? -1 : 0;
         kp->status.ex_status.cl.hold = (cl_hold & ~cl_flag) & 0xFFFF;
         cl_diff = kp->status.ex_status.cl.hold ^ cl_old16;
         kp->status.ex_status.cl.trig = cl_diff & kp->status.ex_status.cl.hold;
@@ -496,7 +530,7 @@ void read_kpad_acc(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
             t.y = clamp_acc((f32)(s32)(-uwp->u.fs.fsAccZ) * kp->fs_acc_scale_z, lbl_8087EB88);
             t.z = clamp_acc((f32)(s32)uwp->u.fs.fsAccY * kp->fs_acc_scale_y, lbl_8087EB88);
 
-            if (kp->unk_55e != 0) {
+            if (kp->unk_64a != 0) {
                 PSMTXMultVec(lbl_80829D38, &t, &t);
             }
 
@@ -559,8 +593,8 @@ s8 select_2obj_first(KPADInternal* kp) {
             ny *= inv;
             n.x = kp->sec_nrm_hori.x * nx + kp->sec_nrm_hori.y * ny;
             n.y = kp->sec_nrm_hori.y * nx - kp->sec_nrm_hori.x * ny;
-            s = kp->unk_544 * inv;
-            if (s <= kp->unk_548 || s >= lbl_8087EB50) {
+            s = kp->unk_630 * inv;
+            if (s <= kp->unk_634 || s >= lbl_8087EB50) {
                 continue;
             }
 
@@ -622,8 +656,8 @@ s8 select_2obj_continue(KPADInternal* kp) {
             inv = 1.0f / dist;
             nrm.x = vx * inv;
             nrm.y = vy * inv;
-            inv *= kp->unk_544;
-            if (inv <= kp->unk_548 || inv >= lbl_8087EB50) {
+            inv *= kp->unk_630;
+            if (inv <= kp->unk_634 || inv >= lbl_8087EB50) {
                 continue;
             }
 
@@ -842,7 +876,7 @@ void calc_dpd_variable(KPADInternal* kp, s8 valid_fg) {
         }
     }
 
-    dist = kp->unk_544 / kp->sec_length;
+    dist = kp->unk_630 / kp->sec_length;
 
     if (sp->dpd_valid_fg == 0) {
         sp->dist = dist;
@@ -899,8 +933,8 @@ void calc_dpd_variable(KPADInternal* kp, s8 valid_fg) {
     vec.y = f2 * pos.x + f1 * pos.y;
     vec.x = f1 * pos.x - f2 * pos.y;
 
-    vec.y = (kp->unk_e4.y - vec.y) * kp->unk_ec;
-    vec.x = (kp->unk_e4.x - vec.x) * kp->unk_ec;
+    vec.y = (kp->center.y - vec.y) * kp->dpd_scale;
+    vec.x = (kp->center.x - vec.x) * kp->dpd_scale;
     pos.x = -kp->unk_d4.y * vec.x + kp->unk_d4.x * vec.y;
     pos.y = -kp->unk_d4.x * vec.x - kp->unk_d4.y * vec.y;
     if (sp->dpd_valid_fg == 0) {
@@ -959,7 +993,7 @@ void read_kpad_dpd(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
 
     if (fmt == WPAD_FMT_CORE_BTN_ACC_DPD || fmt == WPAD_FMT_FS_BTN_ACC_DPD ||
         fmt == WPAD_FMT_CLASSIC_BTN_ACC_DPD ||
-        (fmt == WPAD_FMT_BTN_ACC_DPD_EXTENDED && kp->dpd_status != 0)) {
+        (fmt == WPAD_FMT_BTN_ACC_DPD_EXTENDED && kp->dpd_enabled != 0)) {
         DPDObject* wobj_p = &uwp->u.core.obj[3];
         KPADObject* kobj_p = &kp->kobj_sample[3];
 
@@ -1063,7 +1097,7 @@ select_ok:
         inv = 1.0f / f3;
         dx *= inv;
         dy *= inv;
-        f1 = kp->unk_544 * inv;
+        f1 = kp->unk_630 * inv;
 
         kp->sec_length = f3;
         kp->sec_nrm.x = dx;
@@ -1082,16 +1116,16 @@ select_ok:
         }
 
         if (kp->status.dpd_valid_fg == 2 && valid_fg == 2) {
-            if (kp->unk_4fe == 200) {
+            if (kp->unk_5ea == 200) {
                 kp->trust_sec_length = kp->sec_length;
             } else {
-                kp->unk_4fe++;
+                kp->unk_5ea++;
             }
         } else {
-            kp->unk_4fe = 0;
+            kp->unk_5ea = 0;
         }
     } else {
-        kp->unk_4fe = 0;
+        kp->unk_5ea = 0;
     }
 
     calc_dpd_variable(kp, valid_fg);
@@ -1195,8 +1229,8 @@ void read_kpad_ext(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
     if (uwp->u.core.dev == WPAD_DEV_FREESTYLE) {
         fmt = uwp->fmt;
         if (fmt >= WPAD_FMT_FS_BTN && fmt <= WPAD_FMT_FS_BTN_ACC_DPD) {
-            if (kp->unk_555 != 0) {
-                kp->unk_555 = 0;
+            if (kp->unk_641 != 0) {
+                kp->unk_641 = 0;
                 ex->fs.stick = lbl_808801A8;
                 ex->fs.acc.z = 0.0f;
                 ex->fs.acc.x = 0.0f;
@@ -1213,8 +1247,8 @@ void read_kpad_ext(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
     if (uwp->u.core.dev == WPAD_DEV_CLASSIC) {
         fmt = uwp->fmt;
         if (fmt >= WPAD_FMT_CLASSIC_BTN && fmt <= WPAD_FMT_CLASSIC_BTN_ACC_DPD) {
-            if (kp->unk_555 != 0) {
-                kp->unk_555 = 0;
+            if (kp->unk_641 != 0) {
+                kp->unk_641 = 0;
                 ex->cl.hold = 0;
                 ex->cl.trig = 0;
                 ex->cl.release = 0;
@@ -1240,8 +1274,8 @@ void read_kpad_ext(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
     if (uwp->u.core.dev == 0x11) { /* TGC */
         fmt = uwp->fmt;
         if (fmt == WPAD_FMT_BTN_ACC_DPD_EXTENDED) {
-            if (kp->unk_555 != 0) {
-                kp->unk_555 = 0;
+            if (kp->unk_641 != 0) {
+                kp->unk_641 = 0;
                 ex->cl.hold = 0;
                 ex->cl.trig = 0;
                 ex->cl.release = 0;
@@ -1269,8 +1303,8 @@ void read_kpad_ext(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
     if (uwp->u.core.dev == 0x10) { /* TR */
         fmt = uwp->fmt;
         if (fmt == 0x0A) {
-            if (kp->unk_555 != 0) {
-                kp->unk_555 = 0;
+            if (kp->unk_641 != 0) {
+                kp->unk_641 = 0;
                 ex->cl.hold = 0;
                 ex->cl.trig = 0;
                 ex->cl.release = 0;
@@ -1300,8 +1334,8 @@ void read_kpad_ext(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
             u16 count;
             s32 i;
 
-            if (kp->unk_555 != 0) {
-                kp->unk_555 = 0;
+            if (kp->unk_641 != 0) {
+                kp->unk_641 = 0;
                 kp_wbc_zero_point_done = 0;
                 kp_wbc_ave_sample_count = 0;
                 kp_wbc_tgc_weight_issued = 0;
@@ -1374,425 +1408,470 @@ void read_kpad_ext(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
     }
 }
 
-s32 KPADReadEx(s32 chan, KPADStatus* status, s32 count, KPADResult* result) {
-    return KPADiRead(chan, status, count, (s32*)result, 1);
+// Called by fn_80659DF0 for every sample, the oldest first
+void fn_80657230(s32 chan, KPADMPStatus* mpls) {
+    KPADInternal* kp = &lbl_80828318[chan];
+
+    if (kp->mpls_status != NULL) {
+        kp->mpls_status--;
+        kp->mpls_status->mpls = *mpls;
+    }
+}
+
+s32 KPADRead(s32 chan, KPADStatus* status, s32 count) {
+    return KPADiRead(chan, status, count, NULL, 0);
 }
 
 s32 KPADiRead(s32 chan, KPADStatus* sampling_bufs, s32 length, s32* result, s32 param5) {
-    s32 err = 0;
+    s32 err = WPAD_ERR_OK;
     s32 num = 0;
     KPADInternal* kp = &lbl_80828318[chan];
-    KPADStatus* entry;
     KPADStatus saved;
-    KPADUnifiedWpadStatus* raw;
-    BOOL enabled;
-    s32 idx;
-    u32 count;
-    s32 i;
-    s8 e;
 
-    if (lbl_808801A4 == 0) {
+    if (!lbl_808801A4) {
         err = -5;
-        goto out;
-    }
-    if (WPADGetStatus() != WPAD_LIB_STATUS_3) {
+    } else if (WPADGetStatus() != WPAD_LIB_STATUS_3) {
         err = -3;
-        goto out;
-    }
-
-    enabled = OSDisableInterrupts();
-    if (kp->unk_4ff != 0) {
-        OSRestoreInterrupts(enabled);
-        err = -4;
-        goto out;
-    }
-    kp->unk_4ff = 1;
-
-    if (WPADProbe(chan, NULL) == WPAD_ERR_NO_CONTROLLER) {
-        reset_kpad(kp);
-        if (kp->dpd_callback != NULL) {
-            if (kp->unk_55a != 0) {
-                if (kp->dpd_cb_state == 0) {
-                    if (kp->dpd_callback != NULL) {
-                        if (kp->dpd_cb_state == 0) {
-                            kp->dpd_cb_state = 1;
-                            kp->dpd_callback(chan, 1);
-                            kp->unk_55a = 0;
-                        }
-                    }
-                }
-            }
-        }
-        kp->dpd_status = WPADIsDpdEnabled(chan);
-        kp->unk_558 = 0;
-        kp->unk_4ff = 0;
-        OSRestoreInterrupts(enabled);
-        err = -2;
-        goto out;
-    }
-    OSRestoreInterrupts(enabled);
-
-    if (kp->enable == 0) {
-        kp->status.wpad_err = -4;
-        reset_kpad(kp);
-    }
-
-    saved = sampling_bufs[0];
-    if (kp->state_b <= 1 || sampling_bufs == NULL || length == 0) {
-        goto skip;
-    }
-
-    enabled = OSDisableInterrupts();
-    count = kp->state_b;
-    if (count > length) {
-        count = length;
-    }
-
-    idx = (s32)kp->state_a - 1;
-    if (idx < 0) {
-        idx += kp->kp_ex_count + 0x10;
-    }
-    {
-        s32 flag = 0;
-        s32 changed = 0;
-        s32 j = count;
-
-        do {
-            if (idx < 0x10) {
-                raw = &kp->kp_ex[idx];
-            } else {
-                raw = kp->kp_ex_ptr + (idx - 0x10);
-            }
-
-            if (flag != 0) {
-                if (raw->u.core.err == 0) {
-                    raw->u.core.err = -7;
-                    flag = 0;
-                } else if (raw->u.core.err == -2) {
-                    flag = 0;
-                }
-            } else {
-                if (raw->u.core.err == -7) {
-                    flag = 1;
-                }
-            }
-
-            if (kp->status.dev_type != raw->u.core.dev) {
-                changed = 1;
-            }
-            if (changed != 0) {
-                raw->u.core.err = -4;
-            }
-
-            idx--;
-            if (idx < 0) {
-                idx += kp->kp_ex_count + 0x10;
-            }
-        } while (--j > 0);
-    }
-
-    num = 1;
-    kp->state_b = 1;
-    if (count > 1) {
-        num = count - 1;
-    }
-
-    idx = (s32)kp->state_a - num - 1;
-    if (idx < 0) {
-        idx += kp->kp_ex_count + 0x10;
-    }
-    entry = sampling_bufs + num;
-    for (i = num; i > 0; i--) {
-        entry--;
-        if (idx < 0x10) {
-            raw = &kp->kp_ex[idx];
-        } else {
-            raw = kp->kp_ex_ptr + (idx - 0x10);
-        }
-        *(KPADUnifiedWpadStatus*)entry = *raw;
-        idx++;
-        if (idx >= kp->kp_ex_count + 0x10) {
-            idx = 0;
-        }
-    }
-    OSRestoreInterrupts(enabled);
-
-    if (kp->unk_55f == 1) {
-        u32 buttons, hold, cl_hold;
-        u32 dev_type;
-        KPADUnifiedWpadStatus* u;
-
-        entry = sampling_bufs + num;
-        for (i = num; i > 0; i--) {
-            entry--;
-            u = (KPADUnifiedWpadStatus*)entry;
-            e = u->u.core.err;
-            if (kp->status.dev_type != u->u.core.dev) {
-                kp->status.dev_type = u->u.core.dev;
-                kp->unk_555 = 1;
-            }
-            kp->status.wpad_err = e;
-            kp->status.data_format = u->fmt;
-
-            buttons = 0xFFFF;
-            hold = 0xFFFF;
-            cl_hold = 0xFFFF;
-            dev_type = kp->status.dev_type;
-            if (e == 0) {
-                if (dev_type == WPAD_DEV_FREESTYLE) {
-                    hold = u->u.core.button;
-                    cl_hold = 0;
-                } else if (dev_type == WPAD_DEV_CLASSIC || (dev_type - 0x10) <= 1) {
-                    cl_hold = u->u.cl.clButton;
-                    hold = 0;
-                } else {
-                    hold = 0;
-                    cl_hold = 0;
-                }
-                buttons = u->u.core.button & 0x9F1F;
-            } else if (e == WPAD_ERR_CORRUPTED) {
-                hold = 0;
-                cl_hold = 0;
-                buttons = u->u.core.button & 0x9F1F;
-            } else if (e == WPAD_ERR_COMMUNICATION_ERROR) {
-                buttons = u->u.core.button & 0x9F1F;
-            }
-            if (buttons == 0xFFFF) {
-                buttons = kp->status.hold & 0x9F1F;
-            }
-            if (hold == 0xFFFF) {
-                hold = kp->status.hold;
-            }
-            if (cl_hold == 0xFFFF) {
-                cl_hold = kp->status.ex_status.cl.hold;
-            }
-            read_kpad_button(kp, kp->status.dev_type, 1, buttons, hold, cl_hold);
-
-            if (e == 0) {
-                read_kpad_ext(kp, u);
-                read_kpad_acc(kp, u);
-                read_kpad_dpd(kp, u);
-            } else if (e == WPAD_ERR_CORRUPTED) {
-                read_kpad_acc(kp, u);
-                read_kpad_dpd(kp, u);
-            } else {
-                if (param5 == 0) {
-                    kp->status.dpd_valid_fg = 0;
-                }
-            }
-            *entry = kp->status;
-        }
     } else {
-        u32 buttons, hold, cl_hold;
-        u32 dev = 0;
-        KPADUnifiedWpadStatus* u;
+        BOOL enabled = OSDisableInterrupts();
 
-        buttons = 0xFFFF;
-        hold = 0xFFFF;
-        cl_hold = 0xFFFF;
-        entry = sampling_bufs + num;
-        for (i = num; i > 0; i--) {
-            entry--;
-            u = (KPADUnifiedWpadStatus*)entry;
-            dev = u->u.core.dev;
-            if (kp->status.dev_type != u->u.core.dev) {
-                kp->status.dev_type = u->u.core.dev;
-                kp->unk_555 = 1;
+        if (kp->reading) {
+            OSRestoreInterrupts(enabled);
+            err = -4;
+            goto out;
+        }
+        kp->reading = TRUE;
+
+        if (WPADProbe(chan, NULL) == WPAD_ERR_NO_CONTROLLER) {
+            reset_kpad(chan);
+
+            if (kp->dpd_callback != NULL && kp->dpd_cb_off_sent &&
+                !kp->dpd_cb_on_sent) {
+                KPADiControlDpdCallback(chan, WPAD_ERR_OK);
             }
-            e = u->u.core.err;
-            if (e == 0) {
-                if (dev == WPAD_DEV_FREESTYLE) {
-                    hold = u->u.core.button;
-                    cl_hold = 0;
-                } else if (dev == WPAD_DEV_CLASSIC || (dev - 0x10) <= 1) {
-                    cl_hold = u->u.cl.clButton;
-                    hold = 0;
+            if (kp->mpls_callback != NULL && kp->mpls_cb_pending &&
+                !kp->mpls_cb_sent) {
+                fn_80658300(chan, WPAD_ERR_OK);
+            }
+
+            kp->reading = FALSE;
+            OSRestoreInterrupts(enabled);
+            err = -2;
+            goto out;
+        }
+        OSRestoreInterrupts(enabled);
+
+        if (kp->enable) {
+            kp->status.wpad_err = WPAD_ERR_INVALID;
+            reset_kpad(chan);
+        }
+
+        saved = sampling_bufs[0];
+
+        if (kp->buf_count != 0 && sampling_bufs != NULL && length != 0) {
+            KPADUnifiedWpadStatus* uwp;
+            KPADStatus* sp;
+            KPADStatus* end;
+            u32 count;
+            u32 first_tick;
+            s32 idx;
+            s32 i;
+            f64 time;
+
+            enabled = OSDisableInterrupts();
+
+            count = kp->buf_count;
+            if (count > length) {
+                count = length;
+            }
+            kp->buf_count = 0;
+
+            // Time since the oldest of the last calls
+            first_tick = kp->sampling_tick[0];
+            kp->sampling_tick[0] = kp->sampling_tick[1];
+            kp->sampling_tick[1] = kp->sampling_tick[2];
+            kp->sampling_tick[2] = kp->sampling_tick[3];
+            time = (f64)(((s64)kp->sampling_tick[3] + 0x100000000LL - first_tick) & 0xFFFFFFFF) /
+                   OS_TIME_SPEED;
+            if (time > 0.3) {
+                time = 0.3;
+            }
+
+            {
+                u32 total = count + kp->sampling_count[0];
+                kp->sampling_count[0] = kp->sampling_count[1];
+                total += kp->sampling_count[1];
+                kp->sampling_count[1] = count;
+                time /= total;
+            }
+
+            num = count;
+
+            idx = kp->buf_idx - count;
+            if (idx < 0) {
+                idx += kp->kp_ex_count + 16;
+            }
+
+            sp = &sampling_bufs[count];
+            do {
+                if (idx >= 16) {
+                    uwp = &kp->kp_ex_ptr[idx - 16];
                 } else {
-                    hold = 0;
-                    cl_hold = 0;
+                    uwp = &kp->kp_ex[idx];
                 }
-                buttons = u->u.core.button & 0x9F1F;
-            } else if (e == WPAD_ERR_CORRUPTED || e == WPAD_ERR_COMMUNICATION_ERROR) {
-                buttons = u->u.core.button & 0x9F1F;
-            }
-        }
-        if (buttons == 0xFFFF) {
-            buttons = kp->status.hold & 0x9F1F;
-        }
-        if (hold == 0xFFFF) {
-            hold = kp->status.hold;
-        }
-        if (cl_hold == 0xFFFF) {
-            cl_hold = kp->status.ex_status.cl.hold;
-        }
-        read_kpad_button(kp, dev, (u16)num, buttons, hold, cl_hold);
+                *(KPADUnifiedWpadStatus*)--sp = *uwp;
 
-        entry = sampling_bufs + num;
-        for (i = num; i > 0; i--) {
-            entry--;
-            u = (KPADUnifiedWpadStatus*)entry;
-            e = u->u.core.err;
-            kp->status.wpad_err = e;
-            kp->status.data_format = u->fmt;
-            if (e == 0) {
-                read_kpad_ext(kp, u);
-                read_kpad_acc(kp, u);
-                read_kpad_dpd(kp, u);
-            } else if (e == WPAD_ERR_CORRUPTED) {
-                read_kpad_acc(kp, u);
-                read_kpad_dpd(kp, u);
+                if (++idx >= kp->kp_ex_count + 16) {
+                    idx = 0;
+                }
+            } while ((s32)--count > 0);
+
+            OSRestoreInterrupts(enabled);
+
+            i = num;
+            end = &sampling_bufs[num];
+            sp = end;
+
+            if (kp->unk_64b == 1) {
+                do {
+                    u32 buttons, hold, cl_hold;
+
+                    sp--;
+                    uwp = (KPADUnifiedWpadStatus*)sp;
+
+                    if (kp->status.dev_type != uwp->u.core.dev) {
+                        kp->status.dev_type = uwp->u.core.dev;
+                        kp->unk_641 = 1;
+                    }
+                    kp->status.wpad_err = uwp->u.core.err;
+                    kp->status.data_format = uwp->fmt;
+
+                    buttons = hold = cl_hold = 0xFFFF;
+                    switch (kp->status.wpad_err) {
+                    case WPAD_ERR_OK:
+                        if (kp->status.dev_type == WPAD_DEV_FREESTYLE) {
+                            hold = uwp->u.fs.button;
+                            cl_hold = 0;
+                        } else if (kp->status.dev_type == WPAD_DEV_CLASSIC ||
+                                   (kp->status.dev_type >= WPAD_DEV_TRAIN &&
+                                    kp->status.dev_type <= WPAD_DEV_TAIKO)) {
+                            cl_hold = uwp->u.cl.clButton;
+                            hold = 0;
+                        } else if (kp->status.dev_type == WPAD_DEV_MPLS_FREESTYLE &&
+                                   (uwp->u.mp.stat & WPAD_MPLS_STAT_64) &&
+                                   (uwp->u.mp.stat & WPAD_MPLS_STAT_EXT)) {
+                            hold = uwp->u.mp.button;
+                            cl_hold = 0;
+                        } else if (kp->status.dev_type == WPAD_DEV_MPLS_CLASSIC &&
+                                   (uwp->u.mp.stat & WPAD_MPLS_STAT_64) &&
+                                   (uwp->u.mp.stat & WPAD_MPLS_STAT_EXT)) {
+                            cl_hold = uwp->u.mp.ext.cl.clButton;
+                            hold = 0;
+                        } else {
+                            cl_hold = 0;
+                            hold = 0;
+                        }
+                        // FALLTHROUGH
+                    case WPAD_ERR_CORRUPTED:
+                    case WPAD_ERR_COMMUNICATION_ERROR:
+                        buttons = uwp->u.core.button & 0x9F1F;
+                        break;
+                    }
+
+                    if (buttons == 0xFFFF) {
+                        buttons = kp->status.hold & 0x9F1F;
+                    }
+                    if (hold == 0xFFFF) {
+                        hold = kp->status.hold;
+                    }
+                    if (cl_hold == 0xFFFF) {
+                        cl_hold = kp->status.ex_status.cl.hold;
+                    }
+                    read_kpad_button(kp, kp->status.dev_type, 1, buttons, hold, cl_hold);
+
+                    switch (uwp->u.core.err) {
+                    case WPAD_ERR_OK:
+                        read_kpad_ext(kp, uwp);
+                        // FALLTHROUGH
+                    case WPAD_ERR_CORRUPTED:
+                        read_kpad_acc(kp, uwp);
+                        read_kpad_dpd(kp, uwp);
+                        break;
+                    default:
+                        if (param5 == 0) {
+                            kp->status.dpd_valid_fg = 0;
+                        }
+                        break;
+                    }
+
+                    *sp = kp->status;
+                } while (--i > 0);
             } else {
-                if (param5 == 0) {
-                    kp->status.dpd_valid_fg = 0;
-                }
-            }
-            *entry = kp->status;
-        }
-    }
+                u32 buttons, hold, cl_hold;
+                u32 dev;
 
-skip:
-    kp->unk_4ff = 0;
+                buttons = hold = cl_hold = 0xFFFF;
+                do {
+                    sp--;
+                    uwp = (KPADUnifiedWpadStatus*)sp;
+
+                    if (kp->status.dev_type != uwp->u.core.dev) {
+                        kp->status.dev_type = uwp->u.core.dev;
+                        kp->unk_641 = 1;
+                    }
+
+                    dev = uwp->u.core.dev;
+                    switch (uwp->u.core.err) {
+                    case WPAD_ERR_OK:
+                        if (dev == WPAD_DEV_FREESTYLE) {
+                            hold = uwp->u.fs.button;
+                            cl_hold = 0;
+                        } else if (dev == WPAD_DEV_CLASSIC ||
+                                   (dev >= WPAD_DEV_TRAIN && dev <= WPAD_DEV_TAIKO)) {
+                            cl_hold = uwp->u.cl.clButton;
+                            hold = 0;
+                        } else if (dev == WPAD_DEV_MPLS_FREESTYLE &&
+                                   (uwp->u.mp.stat & WPAD_MPLS_STAT_64) &&
+                                   (uwp->u.mp.stat & WPAD_MPLS_STAT_EXT)) {
+                            hold = uwp->u.mp.button;
+                            cl_hold = 0;
+                        } else if (dev == WPAD_DEV_MPLS_CLASSIC &&
+                                   (uwp->u.mp.stat & WPAD_MPLS_STAT_64) &&
+                                   (uwp->u.mp.stat & WPAD_MPLS_STAT_EXT)) {
+                            cl_hold = uwp->u.mp.ext.cl.clButton;
+                            hold = 0;
+                        } else {
+                            cl_hold = 0;
+                            hold = 0;
+                        }
+                        // FALLTHROUGH
+                    case WPAD_ERR_CORRUPTED:
+                    case WPAD_ERR_COMMUNICATION_ERROR:
+                        buttons = uwp->u.core.button & 0x9F1F;
+                        break;
+                    }
+                } while (--i > 0);
+
+                if (buttons == 0xFFFF) {
+                    buttons = kp->status.hold & 0x9F1F;
+                }
+                if (hold == 0xFFFF) {
+                    hold = kp->status.hold;
+                }
+                if (cl_hold == 0xFFFF) {
+                    cl_hold = kp->status.ex_status.cl.hold;
+                }
+                read_kpad_button(kp, dev, num, buttons, hold, cl_hold);
+
+                i = num;
+                sp = end;
+                do {
+                    sp--;
+                    uwp = (KPADUnifiedWpadStatus*)sp;
+
+                    kp->status.wpad_err = uwp->u.core.err;
+                    kp->status.data_format = uwp->fmt;
+
+                    switch (kp->status.wpad_err) {
+                    case WPAD_ERR_OK:
+                        read_kpad_ext(kp, uwp);
+                        // FALLTHROUGH
+                    case WPAD_ERR_CORRUPTED:
+                        read_kpad_acc(kp, uwp);
+                        read_kpad_dpd(kp, uwp);
+                        break;
+                    default:
+                        if (param5 == 0) {
+                            kp->status.dpd_valid_fg = 0;
+                        }
+                        break;
+                    }
+
+                    *sp = kp->status;
+                } while (--i > 0);
+            }
+
+            if (fn_80658F30()) {
+                KPADStatus status;
+
+                kp->mpls_status = end;
+                status.acc = kp->hard_acc;
+                status.pos = kp->unk_5d8;
+                status.horizon = kp->obj_horizon;
+                status.dpd_valid_fg = kp->status.dpd_valid_fg;
+
+                fn_8065AA50(chan, kp->kp_ex, kp->kp_ex_ptr, kp->kp_ex_count);
+                fn_8065AEB0(fn_80657230);
+                fn_8065AA80(chan, &kp->status.mpls, idx, num, &status, time);
+                sampling_bufs[0] = kp->status;
+            }
+        }
+
+        kp->reading = FALSE;
+    }
 
 out:
     if (num == 0) {
-        if (err == 0) {
-            if (param5 != 0) {
+        if (err == WPAD_ERR_OK) {
+            if (param5) {
                 sampling_bufs[0] = saved;
             }
             err = -1;
         } else if (err == -2) {
-            if (param5 != 0) {
-                sampling_bufs[0].dev_type = 0xFD;
-                sampling_bufs[0].data_format = 0;
-                sampling_bufs[0].wpad_err = -1;
+            if (param5) {
+                sampling_bufs[0].dev_type = WPAD_DEV_NOT_FOUND;
+                sampling_bufs[0].data_format = WPAD_FMT_CORE_BTN;
+                sampling_bufs[0].wpad_err = WPAD_ERR_NO_CONTROLLER;
             }
         }
     }
+
     if (result != NULL) {
         *result = err;
     }
     return num;
 }
 
-void KPADInitEx(KPADUnifiedWpadStatus* uwStatus, u32 length) {
-    s32 i, k;
-    u8 sens;
-    BOOL enabled;
-    f32 interval;
-    f32 f1, f2, f3;
-    f32 f27, f28;
-    KPADInternal* kp;
+// Distance to the corner of the picture of the camera, seen from the center
+static inline void calc_dpd_scale(KPADInternal* kp) {
+    f32 x = 1.0f;
+    f32 y = 0.75f;
+    f32 length = sqrt(x * x + y * y);
 
-    if (lbl_808801A4 != 0) {
+    if (kp->center.x < 0.0f) {
+        x += kp->center.x;
+    } else {
+        x -= kp->center.x;
+    }
+    if (kp->center.y < 0.0f) {
+        y += kp->center.y;
+    } else {
+        y -= kp->center.y;
+    }
+
+    kp->dpd_scale = length / (x < y ? x : y);
+}
+
+void KPADSetObjInterval(f32 interval) {
+    BOOL enabled = OSDisableInterrupts();
+
+    lbl_8087EB38 = interval;
+    lbl_808801DC = lbl_808801E0 = interval / 0.38386398553848267f;
+    OSRestoreInterrupts(enabled);
+}
+
+void KPADReset(void) {
+    s32 i;
+
+    KPADSetObjInterval(lbl_8087EB38);
+
+    i = KPAD_MAX_CONTROLLERS - 1;
+    do {
+        if (WPADGetStatus() == WPAD_LIB_STATUS_3) {
+            WPADControlMotor(i, WPAD_MOTOR_STOP);
+        }
+        lbl_80828318[i].enable = TRUE;
+    } while (--i >= 0);
+}
+
+void KPADInit(void) {
+    KPADInitEx(NULL, 0);
+}
+
+void KPADInitEx(KPADUnifiedWpadStatus* uwStatus, u32 length) {
+    KPADInternal* kp;
+    BOOL enabled;
+    s32 i;
+    s32 k;
+
+    if (lbl_808801A4) {
         return;
     }
 
     WPADInit();
+
+    enabled = OSDisableInterrupts();
     memset(lbl_80828318, 0, sizeof(lbl_80828318));
+    lbl_8087EB50 = 1.0f + WPADGetDpdSensitivity();
 
-    sens = WPADGetDpdSensitivity();
-    lbl_8087EB50 = 1.0f + (f32)sens;
-
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < KPAD_MAX_CONTROLLERS; i++) {
         kp = &lbl_80828318[i];
+
         kp->connect_cb = WPADSetConnectCallback(i, KPADiConnectCallback);
         kp->sampling_cb = WPADSetSamplingCallback(i, KPADiSamplingCallback);
-        kp->dpd_status = 0;
-        kp_wbc_issued = 0;
-        kp_wbc_enabled = 0;
-        kp_wbc_setup = 0;
-        kp_wbc_zero_point_done = 0;
-        kp_wbc_ave_sample_count = 0;
-        kp_wbc_tgc_weight_issued = 0;
-        kp_wbc_ave_sample[0] = 0.0;
-        kp_wbc_weight_ave[0] = 0.0;
-        kp_wbc_ave_sample[1] = 0.0;
-        kp_wbc_weight_ave[1] = 0.0;
-        kp_wbc_ave_sample[2] = 0.0;
-        kp_wbc_weight_ave[2] = 0.0;
-        kp_wbc_ave_sample[3] = 0.0;
-        kp_wbc_weight_ave[3] = 0.0;
-        kp->dpd_enabled = 1;
-        kp->unk_559 = WPADGetDpdFormat();
-        kp->status.dev_type = 0xFD;
-        kp->status.data_format = 0;
+
+        kp->dpd_enabled = FALSE;
+        kp->dpd_request = TRUE;
+        kp->dpd_command = WPAD_DPD_DISABLE;
+        kp->dpd_cb_off_sent = FALSE;
+        kp->dpd_cb_on_sent = TRUE;
+
+        kp->mpls_request = 0;
+        kp->mpls_command = 0;
+        kp->mpls_busy = FALSE;
+        kp->mpls_wait = 3;
+        kp->mpls_mode = kp->mpls_next = fn_80664950(i);
+        kp->mpls_cb_pending = FALSE;
+        kp->mpls_cb_sent = TRUE;
+
+        kp->status.dev_type = WPAD_DEV_NOT_FOUND;
+        kp->status.data_format = WPAD_FMT_CORE_BTN;
+
         kp->dist_init = lbl_8087EB24;
         kp->unk_d4 = lbl_8087EB28;
         kp->sec_nrm_hori = lbl_8087EB30;
-        kp->unk_e4 = lbl_80880194;
+        kp->center = lbl_80880194;
+        calc_dpd_scale(kp);
 
-        f27 = 1.0f;
-        f28 = 0.75f;
-        f1 = (f32)sqrt(f27 * f27 + f28 * f28);
-        if (kp->unk_e4.x < 0.0f) {
-            f27 += kp->unk_e4.x;
-        } else {
-            f27 -= kp->unk_e4.x;
-        }
-        if (kp->unk_e4.y < 0.0f) {
-            f28 += kp->unk_e4.y;
-        } else {
-            f28 -= kp->unk_e4.y;
-        }
-        if (f27 < f28) {
-            f27 = f28;
-        }
-        kp->unk_ec = f1 / f27;
+        kp->pos_play_radius = kp->hor_play_radius = kp->dist_play_radius =
+            kp->acc_play_radius = 0.0f;
+        kp->pos_sensitivity = kp->hor_sensitivity = kp->dist_sensitivity =
+            kp->acc_sensitivity = 1.0f;
+        kp->pos_mode = kp->hor_mode = kp->dist_mode = kp->acc_mode = 0;
 
-        kp->acc_play_radius = 0.0f;
-        kp->dist_play_radius = 0.0f;
-        kp->hor_play_radius = 0.0f;
-        kp->pos_play_radius = 0.0f;
-        kp->acc_sensitivity = 1.0f;
-        kp->dist_sensitivity = 1.0f;
-        kp->hor_sensitivity = 1.0f;
-        kp->pos_sensitivity = 1.0f;
-        kp->acc_mode = 0;
-        kp->dist_mode = 0;
-        kp->hor_mode = 0;
-        kp->pos_mode = 0;
         kp->btn_repeat_delay = 40000;
         kp->btn_repeat_pulse = 0;
         kp->btn_repeat_time = 0;
         kp->btn_repeat_next = 40000;
         kp->btn_cl_repeat_time = 0;
         kp->btn_cl_repeat_next = 40000;
-        kp->unk_55f = 0;
-        kp->aiming_x = 1;
-        kp->aiming_y = 1;
-        kp->unk_574 = 1;
-        kp->unk_55e = 0;
+
+        kp->unk_64b = 0;
+        kp->center_changed = TRUE;
+        kp->aiming_mode = TRUE;
+        kp->acc_scale_changed = TRUE;
+        kp->unk_64a = 0;
+
         if (length != 0 && uwStatus != NULL) {
-            kp->kp_ex_count = length / 4;
-            kp->kp_ex_ptr = &uwStatus[(length / 4) * i];
+            kp->kp_ex_count = length / KPAD_MAX_CONTROLLERS;
+            kp->kp_ex_ptr = &uwStatus[length / KPAD_MAX_CONTROLLERS * i];
         } else {
             kp->kp_ex_count = 0;
             kp->kp_ex_ptr = NULL;
         }
+
         for (k = 0; k < 16; k++) {
-            kp->kp_ex[k].u.core.err = -1;
+            kp->kp_ex[k].u.core.err = WPAD_ERR_NO_CONTROLLER;
         }
         for (k = 0; k < kp->kp_ex_count; k++) {
-            kp->kp_ex_ptr[k].u.core.err = -1;
+            kp->kp_ex_ptr[k].u.core.err = WPAD_ERR_NO_CONTROLLER;
         }
     }
 
-    WPADSetCallbackByKPAD(1);
-    interval = lbl_8087EB38;
-    enabled = OSDisableInterrupts();
-    lbl_8087EB38 = interval;
-    lbl_808801E0 = interval / 0.38386398553848267f;
-    lbl_808801DC = interval / 0.38386398553848267f;
-    OSRestoreInterrupts(enabled);
-
-    for (i = 3; i >= 0; i--) {
-        if (WPADGetStatus() == WPAD_LIB_STATUS_3) {
-            WPADControlMotor(i, 0);
-        }
-        lbl_80828318[i].enable = 1;
+    kp_wbc_issued = FALSE;
+    kp_wbc_enabled = 0;
+    kp_wbc_ave_sample_count = 0;
+    for (i = 0; i < 4; i++) {
+        kp_wbc_ave_sample[i] = 0.0;
     }
+    kp_wbc_setup = -2;
+    kp_wbc_tgc_weight_issued = 0;
+    lbl_808801D5 = 1;
+    kp_wbc_zero_point_done = 0;
 
-    f2 = 0.017453292f * lbl_8087EBA4;
+    WPADSetCallbackByKPAD(TRUE);
+    KPADReset();
+
     lbl_80829D38[0][0] = 1.0f;
     lbl_80829D38[0][1] = 0.0f;
     lbl_80829D38[0][2] = 0.0f;
@@ -1805,338 +1884,460 @@ void KPADInitEx(KPADUnifiedWpadStatus* uwStatus, u32 length) {
     lbl_80829D38[2][1] = (f32)sin(0.017453292f * lbl_8087EBA4);
     lbl_80829D38[2][2] = (f32)cos(0.017453292f * lbl_8087EBA4);
     lbl_80829D38[2][3] = 0.0f;
-    lbl_808801A4 = 1;
+
+    lbl_808801A4 = TRUE;
+    OSRestoreInterrupts(enabled);
     OSRegisterVersion(__KPADVersion);
 }
 
-void KPADReset(void) {
-    f32 interval;
-    BOOL enabled;
-    s32 i;
-
-    interval = lbl_8087EB38;
-    enabled = OSDisableInterrupts();
-    lbl_8087EB38 = interval;
-    lbl_808801E0 = interval / 0.38386398553848267f;
-    lbl_808801DC = interval / 0.38386398553848267f;
-    OSRestoreInterrupts(enabled);
-
-    for (i = 3; i >= 0; i--) {
-        if (WPADGetStatus() == WPAD_LIB_STATUS_3) {
-            WPADControlMotor(i, 0);
-        }
-        lbl_80828318[i].enable = 1;
-    }
-}
-
 void KPADiConnectCallback(s32 chan, s32 result) {
-    s32 i;
     KPADInternal* kp = &lbl_80828318[chan];
-    KPADConnectCallback cb;
+    s32 i;
 
-    if (result == 0) {
-        kp->unk_570 = 0;
-        kp->unk_574 = 1;
-        WPADSetCallbackByKPAD(0);
+    if (result == WPAD_ERR_OK) {
+        kp->last_dev_type = WPAD_DEV_CORE;
+        kp->acc_scale_changed = TRUE;
+
+        WPADSetCallbackByKPAD(FALSE);
         WPADSetSamplingCallback(chan, KPADiSamplingCallback);
-        WPADSetCallbackByKPAD(1);
-        kp->dpd_status = 0;
-        kp->unk_559 = 0;
-        if (chan == 3) {
-            kp_wbc_issued = 0;
+        WPADSetCallbackByKPAD(TRUE);
+
+        kp->dpd_enabled = FALSE;
+        kp->dpd_command = WPAD_DPD_DISABLE;
+        kp->dpd_busy = FALSE;
+
+        if (chan == WPAD_CHAN3) {
+            kp_wbc_issued = FALSE;
             kp_wbc_enabled = 0;
-            kp_wbc_setup = 0;
-            kp_wbc_zero_point_done = 0;
-            kp_wbc_ave_sample_count = 0;
-            kp_wbc_tgc_weight_issued = 0;
-            kp_wbc_ave_sample[0] = 0.0;
-            kp_wbc_weight_ave[0] = 0.0;
-            kp_wbc_ave_sample[1] = 0.0;
-            kp_wbc_weight_ave[1] = 0.0;
-            kp_wbc_ave_sample[2] = 0.0;
-            kp_wbc_weight_ave[2] = 0.0;
-            kp_wbc_ave_sample[3] = 0.0;
-            kp_wbc_weight_ave[3] = 0.0;
+            if (kp_wbc_zero_point_done != 4) {
+                kp_wbc_zero_point_done = 0;
+            }
+            lbl_808801D5 = 0;
+            kp_wbc_setup = -2;
+            kp->status.ex_status.wbc.err = -2;
         }
+
+        kp->mpls_busy = FALSE;
+        kp->mpls_wait = 1;
+        kp->mpls_next = kp->mpls_request;
+        kp->mpls_mode = 0;
+        kp->mpls_cb_pending = FALSE;
+        kp->mpls_cb_sent = TRUE;
     } else {
         for (i = 0; i < 16; i++) {
-            kp->kp_ex[i].u.core.err = -1;
+            kp->kp_ex[i].u.core.err = WPAD_ERR_NO_CONTROLLER;
         }
         for (i = 0; i < kp->kp_ex_count; i++) {
-            kp->kp_ex_ptr[i].u.core.err = -1;
+            kp->kp_ex_ptr[i].u.core.err = WPAD_ERR_NO_CONTROLLER;
+        }
+
+        KPADiControlDpdCallback(chan, WPAD_ERR_OK);
+
+        if (!kp->mpls_cb_sent && kp->mpls_callback != NULL) {
+            kp->mpls_callback(chan, 1);
         }
     }
 
-    cb = kp->connect_cb;
-    if (cb != NULL) {
-        cb(chan, result);
+    if (kp->connect_cb != NULL) {
+        kp->connect_cb(chan, result);
     }
 }
 
 KPADConnectCallback KPADSetConnectCallback(s32 chan, KPADConnectCallback cb) {
-    BOOL enabled;
-    KPADConnectCallback old;
+    BOOL enabled = OSDisableInterrupts();
+    KPADConnectCallback old = lbl_80828318[chan].connect_cb;
 
-    enabled = OSDisableInterrupts();
-    old = lbl_80828318[chan].connect_cb;
     lbl_80828318[chan].connect_cb = cb;
     OSRestoreInterrupts(enabled);
     return old;
 }
 
 void KPADiControlWbcCallback(s32 chan, s32 result) {
-    kp_wbc_enabled = result == 0;
-    kp_wbc_issued = 0;
+    kp_wbc_enabled = result == WPAD_ERR_OK;
+    lbl_808801D2 = 0;
+    kp_wbc_issued = FALSE;
 }
 
 void KPADiUpdateTempWbcCallback(s32 chan, s32 result) {
-    kp_wbc_zero_point_done = result == 0;
-    kp_wbc_issued = 0;
+    if (result == WPAD_ERR_OK) {
+        kp_wbc_zero_point_done = 2;
+        lbl_808801D4 = 100;
+        kp_wbc_ave_sample_count = 0;
+    }
+    kp_wbc_issued = FALSE;
 }
 
 void KPADDisableDPD(s32 chan) {
-    lbl_80828318[chan].dpd_enabled = 0;
+    lbl_80828318[chan].dpd_request = FALSE;
 }
 
 void KPADEnableDPD(s32 chan) {
-    lbl_80828318[chan].dpd_enabled = 1;
+    lbl_80828318[chan].dpd_request = TRUE;
 }
 
 void KPADiControlDpdCallback(s32 chan, s32 result) {
-    KPADInternal* pad = &lbl_80828318[chan];
+    KPADInternal* kp = &lbl_80828318[chan];
 
-    if (result == 0 && pad->dpd_callback != NULL && pad->dpd_cb_state == 0) {
-        pad->dpd_cb_state = 1;
-        pad->dpd_callback(chan, 1);
-        pad->unk_55a = 0;
+    if (result == WPAD_ERR_OK && kp->dpd_callback != NULL &&
+        !kp->dpd_cb_on_sent) {
+        kp->dpd_cb_on_sent = TRUE;
+        kp->dpd_callback(chan, 1);
+        kp->dpd_cb_off_sent = FALSE;
     }
-    pad->dpd_status = WPADIsDpdEnabled(chan);
-    pad->unk_558 = 0;
+
+    kp->dpd_enabled = WPADIsDpdEnabled(chan);
+    kp->dpd_busy = FALSE;
+}
+
+// Result of the change of the MotionPlus mode
+void fn_80658300(s32 chan, s32 result) {
+    KPADInternal* kp = &lbl_80828318[chan];
+
+    kp->mpls_busy = FALSE;
+    kp->mpls_wait = 1;
+
+    if (result == WPAD_ERR_OK) {
+        kp->mpls_mode = kp->mpls_command;
+    } else {
+        if ((result == WPAD_ERR_INVALID || result == WPAD_ERR_TRANSFER) &&
+            !kp->mpls_cb_sent && kp->mpls_command != 0 &&
+            kp->mpls_command == kp->mpls_next) {
+            s32 mpls_result;
+
+            switch (kp->mpls_command) {
+            case 5:
+                mpls_result = -2;
+                break;
+            case 7:
+                mpls_result = -3;
+                break;
+            default:
+                mpls_result = -1;
+                break;
+            }
+
+            kp->mpls_cb_sent = FALSE;
+            if (kp->mpls_callback != NULL) {
+                kp->mpls_callback(chan, mpls_result);
+            }
+            kp->mpls_cb_pending = TRUE;
+        }
+        kp->mpls_mode = 0;
+    }
 }
 
 void KPADiSamplingCallback(s32 chan) {
+    // The DPD command and the data format, each for the DPD off and on
+    static u8 table[][2] = {
+        {WPAD_DPD_DISABLE, WPAD_FMT_CORE_BTN_ACC},
+        {WPAD_DPD_STANDARD, WPAD_FMT_CORE_BTN_ACC_DPD},
+        {WPAD_DPD_DISABLE, WPAD_FMT_FS_BTN_ACC},
+        {WPAD_DPD_BASIC, WPAD_FMT_FS_BTN_ACC_DPD},
+        {WPAD_DPD_DISABLE, WPAD_FMT_CLASSIC_BTN_ACC},
+        {WPAD_DPD_BASIC, WPAD_FMT_CLASSIC_BTN_ACC_DPD},
+        {WPAD_DPD_DISABLE, 11},
+        {WPAD_DPD_BASIC, 11},
+        {WPAD_DPD_DISABLE, 15},
+        {WPAD_DPD_BASIC, 15},
+        {WPAD_DPD_DISABLE, WPAD_FMT_WBC_BTN_ACC},
+        {WPAD_DPD_DISABLE, WPAD_FMT_WBC_BTN_ACC},
+        {WPAD_DPD_DISABLE, WPAD_FMT_TR_BTN_ACC},
+        {WPAD_DPD_DISABLE, WPAD_FMT_TR_BTN_ACC},
+        {WPAD_DPD_DISABLE, 17},
+        {WPAD_DPD_BASIC, 17},
+        {WPAD_DPD_DISABLE, 16},
+        {WPAD_DPD_BASIC, 16},
+        {WPAD_DPD_DISABLE, 19},
+        {WPAD_DPD_DISABLE, 19},
+        {WPAD_DPD_DISABLE, 20},
+        {WPAD_DPD_DISABLE, 20},
+    };
+
     KPADInternal* kp = &lbl_80828318[chan];
-    KPADUnifiedWpadStatus* entry;
+    KPADUnifiedWpadStatus* uwp;
     WPADAccGravityUnit unit = {1, 1, 1};
     u32 dev_type;
     u32 idx;
     s32 i;
-    static u8 table[12][2] = {
-        {0x00, 0x01}, {0x03, 0x02}, {0x00, 0x04}, {0x01, 0x05}, {0x00, 0x07},
-        {0x01, 0x08}, {0x00, 0x0B}, {0x01, 0x0B}, {0x00, 0x0C}, {0x00, 0x0C},
-        {0x00, 0x0A}, {0x00, 0x0A},
-    };
+    u8 dpd_command;
+    u8 mpls_mode;
 
     if (WPADProbe(chan, (s32*)&dev_type) == WPAD_ERR_NO_CONTROLLER) {
         goto out;
     }
 
-    idx = kp->state_a;
-    if (idx >= kp->kp_ex_count + 0x10) {
+    idx = kp->buf_idx;
+    if (idx >= kp->kp_ex_count + 16) {
         idx = 0;
     }
-    if (idx >= 0x10) {
-        entry = kp->kp_ex_ptr + (idx - 0x10);
+    if (idx >= 16) {
+        uwp = &kp->kp_ex_ptr[idx - 16];
     } else {
-        entry = &kp->kp_ex[idx];
+        uwp = &kp->kp_ex[idx];
     }
 
-    WPADRead(chan, (WPADStatus*)entry);
-    entry->fmt = WPADGetDataFormat(chan);
-    kp->state_a = idx + 1;
-    if (kp->state_b < kp->kp_ex_count + 0x10) {
-        kp->state_b++;
+    WPADRead(chan, &uwp->u.core);
+    uwp->fmt = WPADGetDataFormat(chan);
+
+    kp->buf_idx = idx + 1;
+    if (kp->buf_count < kp->kp_ex_count + 16) {
+        kp->buf_count++;
     }
 
-    if (dev_type != kp->unk_570 && dev_type == 1) {
-        kp->unk_574 = 1;
+    kp->sampling_tick[3] = kp->sampling_tick[4];
+    kp->sampling_tick[4] = OSGetTick();
+
+    if (dev_type != kp->last_dev_type && dev_type == WPAD_DEV_FREESTYLE) {
+        kp->acc_scale_changed = TRUE;
     }
 
-    if (kp->unk_574 != 0) {
-        WPADGetAccGravityUnit(chan, WPAD_DEV_CORE, &unit);
+    if (kp->acc_scale_changed) {
+        WPADGetAccGravityUnit(chan, WPAD_ACC_GRAVITY_UNIT_CORE, &unit);
         if (unit.x * unit.y * unit.z != 0) {
-            kp->acc_scale_x = 1.0f / (f32)unit.x;
-            kp->acc_scale_y = 1.0f / (f32)unit.y;
-            kp->acc_scale_z = 1.0f / (f32)unit.z;
+            kp->acc_scale_x = 1.0f / unit.x;
+            kp->acc_scale_y = 1.0f / unit.y;
+            kp->acc_scale_z = 1.0f / unit.z;
+            kp->acc_scale_changed = FALSE;
         } else {
             kp->acc_scale_z = kp->acc_scale_y = kp->acc_scale_x = 0.01f;
         }
-        WPADGetAccGravityUnit(chan, WPAD_DEV_FREESTYLE, &unit);
+
+        WPADGetAccGravityUnit(chan, WPAD_ACC_GRAVITY_UNIT_FS, &unit);
         if (unit.x * unit.y * unit.z != 0) {
-            kp->fs_acc_scale_x = 1.0f / (f32)unit.x;
-            kp->fs_acc_scale_y = 1.0f / (f32)unit.y;
-            kp->fs_acc_scale_z = 1.0f / (f32)unit.z;
+            kp->fs_acc_scale_x = 1.0f / unit.x;
+            kp->fs_acc_scale_y = 1.0f / unit.y;
+            kp->fs_acc_scale_z = 1.0f / unit.z;
         } else {
-            kp->fs_acc_scale_z = kp->fs_acc_scale_y = kp->fs_acc_scale_x = 0.005f;
+            kp->fs_acc_scale_z = kp->fs_acc_scale_y = kp->fs_acc_scale_x =
+                0.005f;
         }
-        kp->unk_574 = 0;
     }
 
-    if (kp->aiming_x != 0) {
-        f32 f30;
-        f32 f31;
-        f32 center;
-        f32 f3;
+    if (kp->center_changed) {
+        f32 height;
 
-        if (kp->aiming_y != 0) {
+        if (kp->aiming_mode) {
             if (WPADGetSensorBarPosition() == WPAD_SENSOR_BAR_TOP) {
-                center = 0.2f;
+                height = 0.2f;
             } else {
-                center = (-0.2f);
+                height = -0.2f;
             }
         } else {
-            center = 0.0f;
+            height = 0.0f;
         }
-        kp->unk_e4.x = 0.0f;
-        kp->unk_e4.y = -center;
-        f31 = 1.0f;
-        f30 = 0.75f;
-        f3 = (f32)sqrt(f31 * f31 + f30 * f30);
-        if (kp->unk_e4.x < 0.0f) {
-            f31 += kp->unk_e4.x;
-        } else {
-            f31 -= kp->unk_e4.x;
-        }
-        if (kp->unk_e4.y < 0.0f) {
-            f30 += kp->unk_e4.y;
-        } else {
-            f30 -= kp->unk_e4.y;
-        }
-        if (f31 < f30) {
-            f31 = f31;
-        } else {
-            f31 = f30;
-        }
-        kp->unk_ec = f3 / f31;
-        kp->aiming_x = 0;
+
+        kp->center.x = 0.0f;
+        kp->center.y = -height;
+        calc_dpd_scale(kp);
+        kp->center_changed = FALSE;
     }
 
-    {
-        s32 slot;
-
-        switch (dev_type) {
-        case WPAD_DEV_CORE:
-        case 0xFB:
-        case 0xFC:
-        case 0xFF:
-            slot = 0;
-            break;
-        case WPAD_DEV_FREESTYLE:
-            slot = 2;
-            break;
-        case WPAD_DEV_CLASSIC:
-            slot = 4;
-            break;
-        case 0x11: /* TGC */
-            slot = 6;
-            break;
-        case 3: /* WBC */
-            slot = 8;
-            break;
-        case 0x10: /* TR */
-            slot = 10;
-            break;
-        default:
-            goto out;
-        }
-
-        if (kp->dpd_enabled != 0) {
-            slot++;
-        }
-        {
-            u32 dpd_val = (u32)(WPADIsDpdEnabled(chan) ? kp->unk_559 : 0);
-            const u8* tbl = table[slot];
-            if (dpd_val != tbl[0]) {
-                if (kp->dpd_callback != NULL && kp->unk_55a == 0) {
-                    kp->unk_55a = 1;
-                    kp->dpd_callback(chan, 0);
-                    kp->dpd_cb_state = 0;
-                }
-                if (kp->unk_558 == 0) {
-                    kp->unk_558 = 1;
-                    if (WPADControlDpd(chan, tbl[0], KPADiControlDpdCallback) == 0) {
-                        kp->unk_559 = tbl[0];
-                    }
-                }
-            } else {
-                if (entry->fmt != tbl[1]) {
-                    WPADSetDataFormat(chan, tbl[1]);
-                }
-            }
-        }
+    switch (dev_type) {
+    case WPAD_DEV_CORE:
+    case WPAD_DEV_FUTURE:
+    case WPAD_DEV_NOT_SUPPORTED:
+    case WPAD_DEV_UNKNOWN:
+        i = 0;
+        break;
+    case WPAD_DEV_FREESTYLE:
+        i = 2;
+        break;
+    case WPAD_DEV_CLASSIC:
+        i = 4;
+        break;
+    case WPAD_DEV_GUITAR:
+        i = 6;
+        break;
+    case WPAD_DEV_DRUM:
+        i = 8;
+        break;
+    case WPAD_DEV_BALANCE_CHECKER:
+        i = 10;
+        break;
+    case WPAD_DEV_TRAIN:
+        i = 12;
+        break;
+    case WPAD_DEV_TAIKO:
+        i = 14;
+        break;
+    case WPAD_DEV_MPLS:
+    case WPAD_DEV_MPLS_FREESTYLE:
+    case WPAD_DEV_MPLS_CLASSIC:
+    case 250:
+        i = 16;
+        break;
+    case WPAD_DEV_BULK_0:
+    case WPAD_DEV_BULK_1:
+    case WPAD_DEV_BULK_2:
+    case WPAD_DEV_BULK_3:
+    case WPAD_DEV_BULK_4:
+    case WPAD_DEV_BULK_5:
+    case WPAD_DEV_BULK_6:
+    case WPAD_DEV_BULK_7:
+        i = 18;
+        break;
+    case WPAD_DEV_29:
+        i = 20;
+        break;
+    default:
+        goto out;
     }
 
-    if (dev_type == 3) { /* WBC */
-        if (kp_wbc_issued == 0 && kp_wbc_enabled == 0) {
-            if (WPADControlBLC(chan, 0xAA, KPADiControlWbcCallback) == 0) {
-                kp_wbc_issued = 1;
-            }
-            goto out;
-        }
-        if (kp_wbc_enabled != 0) {
-            if (kp_wbc_setup == 0) {
-                if (kp_wbc_issued == 0) {
-                    if (WBCSetupCalibration() == 0) {
-                        kp_wbc_issued = 1;
-                    }
-                    goto out;
-                }
-                kp_wbc_setup = WBCGetCalibrationStatus();
-                kp_wbc_issued = kp_wbc_setup == 0;
-                goto out;
-            }
-        }
-        if (kp_wbc_issued != 0 || kp_wbc_setup == 0 || kp_wbc_zero_point_done >= 3) {
-            goto out;
-        }
+    if (kp->dpd_request) {
+        i++;
+    }
 
-        switch (kp_wbc_zero_point_done) {
-        case 0:
-            if (WPADControlBLC(chan, 0, KPADiUpdateTempWbcCallback) == 0) {
-                kp_wbc_issued = 1;
+    dpd_command = WPADIsDpdEnabled(chan) ? kp->dpd_command : WPAD_DPD_DISABLE;
+    if (dpd_command != table[i][0]) {
+        if (kp->dpd_callback != NULL && !kp->dpd_cb_off_sent) {
+            kp->dpd_cb_off_sent = TRUE;
+            kp->dpd_callback(chan, 0);
+            kp->dpd_cb_on_sent = FALSE;
+        }
+        if (!kp->dpd_busy) {
+            kp->dpd_busy = TRUE;
+            if (WPADControlDpd(chan, table[i][0], KPADiControlDpdCallback) ==
+                WPAD_ERR_OK) {
+                kp->dpd_command = table[i][0];
             }
-            break;
-        case 1:
-            if ((s8)entry->u.bl.temp == 0x7F || (s8)entry->u.bl.temp == -0x80) {
-                kp_wbc_zero_point_done = 0;
-                kp_wbc_ave_sample_count = 0;
-                kp_wbc_tgc_weight_issued = 0;
-                kp_wbc_ave_sample[0] = 0.0;
-                kp_wbc_weight_ave[0] = 0.0;
-                kp_wbc_ave_sample[1] = 0.0;
-                kp_wbc_weight_ave[1] = 0.0;
-                kp_wbc_ave_sample[2] = 0.0;
-                kp_wbc_weight_ave[2] = 0.0;
-                kp_wbc_ave_sample[3] = 0.0;
-                kp_wbc_weight_ave[3] = 0.0;
-            } else {
+        }
+    } else if (uwp->fmt != table[i][1]) {
+        WPADSetDataFormat(chan, table[i][1]);
+    }
+
+    if (dev_type == WPAD_DEV_BALANCE_CHECKER && !kp_wbc_issued) {
+        if (kp_wbc_enabled > 2) {
+            if (kp_wbc_zero_point_done == 1) {
+                if (WPADControlBLC(chan, 0, KPADiUpdateTempWbcCallback) ==
+                    WPAD_ERR_OK) {
+                    kp_wbc_issued = TRUE;
+                }
+            } else if (kp_wbc_zero_point_done == 2) {
+                if (lbl_808801D4 == 0) {
+                    if (uwp->u.bl.temp == 127 || uwp->u.bl.temp == -128) {
+                        kp_wbc_zero_point_done = 1;
+                    } else {
+                        kp_wbc_zero_point_done = 3;
+                        kp_wbc_ave_sample_count = 0;
+                    }
+                } else {
+                    lbl_808801D4--;
+                }
+            } else if (kp_wbc_zero_point_done == 3 &&
+                       uwp->u.bl.err == WPAD_ERR_OK) {
                 kp_wbc_ave_sample_count++;
-                if (kp_wbc_ave_sample_count > kp_wbc_wait_count) {
-                    kp_wbc_zero_point_done = 2;
-                    kp_wbc_ave_sample_count = 0;
-                }
-            }
-            break;
-        case 2:
-            if (entry->u.bl.err == 0) {
-                u16 count;
-
-                count = kp_wbc_ave_sample_count + 1;
-                kp_wbc_ave_sample_count = count;
                 for (i = 0; i < 4; i++) {
                     kp_wbc_ave_sample[i] =
-                        (kp_wbc_ave_sample[i] * (count - 1) + entry->u.bl.press[i]) / count;
+                        (kp_wbc_ave_sample[i] * (kp_wbc_ave_sample_count - 1) +
+                         uwp->u.bl.press[i]) /
+                        kp_wbc_ave_sample_count;
                 }
-                if ((f32)kp_wbc_ave_sample_count > kp_wbc_ave_count) {
-                    kp_wbc_zero_point_done = 3;
+
+                if (kp_wbc_ave_sample_count == kp_wbc_ave_count) {
+                    kp_wbc_zero_point_done = 4;
+                    kp_wbc_ave_sample_count = 0;
+                    WBCReadDummy(uwp, kp_wbc_weight_ave, 4);
                     WBCSetZEROPointDummy(kp_wbc_ave_sample, 4);
                 }
             }
-            break;
+        } else if (kp_wbc_enabled == 0) {
+            if (WPADControlBLC(chan, 0xAA, KPADiControlWbcCallback) ==
+                WPAD_ERR_OK) {
+                kp_wbc_issued = TRUE;
+            }
+        } else if (kp_wbc_enabled == 1) {
+            if (lbl_808801D2 < 3) {
+                if (WBCSetupCalibration() == 1) {
+                    kp_wbc_enabled = 2;
+                    lbl_808801D4 = 0;
+                } else {
+                    lbl_808801D2++;
+                }
+            } else {
+                kp_wbc_enabled = -1;
+            }
+        } else if (kp_wbc_enabled == 2) {
+            if (WBCGetCalibrationStatus()) {
+                kp_wbc_enabled = 3;
+                lbl_808801D2 = 0;
+            } else {
+                lbl_808801D4++;
+                if (lbl_808801D4 > kp_wbc_wait_count) {
+                    kp_wbc_enabled = 1;
+                    lbl_808801D2++;
+                }
+            }
+        }
+    }
+
+    mpls_mode = fn_80664950(chan);
+    if (!kp->mpls_busy) {
+        if (kp->mpls_cb_pending && mpls_mode == kp->mpls_mode &&
+            mpls_mode == kp->mpls_next) {
+            if (kp->mpls_next == kp->mpls_request) {
+                kp->mpls_cb_pending = FALSE;
+                if (kp->mpls_callback != NULL) {
+                    kp->mpls_callback(chan, 1);
+                }
+                kp->mpls_cb_sent = TRUE;
+            } else {
+                kp->mpls_next = kp->mpls_request;
+            }
+        } else if (kp->mpls_wait != 0) {
+            kp->mpls_wait--;
+            goto out;
+        } else {
+            kp->mpls_command = kp->mpls_next;
+            if (mpls_mode != 0 && mpls_mode != kp->mpls_command) {
+                kp->mpls_command = 0;
+            }
+
+            if (mpls_mode != kp->mpls_command) {
+                if (!kp->mpls_cb_pending) {
+                    kp->mpls_mode = 0;
+                }
+                kp->mpls_busy = TRUE;
+
+                if (!kp->mpls_cb_pending) {
+                    kp->mpls_cb_pending = TRUE;
+                    if (kp->mpls_callback != NULL) {
+                        s32 result;
+
+                        if (mpls_mode != 0 || kp->mpls_next == 0 ||
+                            ((kp->last_dev_type < WPAD_DEV_MPLS ||
+                              kp->last_dev_type > WPAD_DEV_MPLS_CLASSIC) &&
+                             kp->last_dev_type != 250)) {
+                            result = 0;
+                        } else if (kp->mpls_next == 5) {
+                            result = -2;
+                        } else if (kp->mpls_next == 7) {
+                            result = -3;
+                        } else {
+                            result = -1;
+                        }
+                        kp->mpls_callback(chan, result);
+
+                        if (result < 0 && kp->mpls_request == 0) {
+                            kp->mpls_next = kp->mpls_request;
+                            kp->mpls_command = kp->mpls_request;
+                        }
+                    }
+                    kp->mpls_cb_sent = FALSE;
+                }
+
+                fn_80665B30(chan, kp->mpls_command, fn_80658300);
+            } else {
+                kp->mpls_next = kp->mpls_request;
+            }
+        }
+
+        if (mpls_mode == 0 && kp->mpls_request == 0) {
+            kp->mpls_next = kp->mpls_request;
         }
     }
 
 out:
+    kp->last_dev_type = dev_type;
     if (kp->sampling_cb != NULL) {
         kp->sampling_cb(chan);
     }
