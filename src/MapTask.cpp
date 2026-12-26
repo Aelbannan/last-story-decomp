@@ -26,11 +26,6 @@
 
 extern "C" int sprintf(char* buffer, const char* format, ...);
 
-extern "C" {
-int fn_80496A28(const char* cell);                           // part type of the first cell of a line, -1 if unknown
-MapPartsBase* fn_80496B3C(atn::Task* parent, const char* cell, atn::CsvTab& csv);  // creates the part of a line
-}
-
 void MapTask::fn_8049D264(atn::MindowsListener* listener, int** value) {
     MapTask* map = (MapTask*)listener;
     map->fn_804A0E18("<all>", **value);

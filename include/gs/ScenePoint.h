@@ -41,26 +41,28 @@ struct MovePoint : public BaseLocation {
     int mUnk2C;     // +0x2C, 0 if the point cannot be used (0x801254D4)
 };
 
+// Points in a row that have the same next point, sizeof 4. The names of the members are descriptive.
+struct ConnectPack {
+    unsigned short mLength;  // +0x00
+    unsigned short mNo;      // +0x02
+};
+
 // For one point, the next point on the way to every other point, as runs of the same number (0x80128588 and the index
 // at 0x80310654). sizeof 8, constructor 0x803C94BC, destructor 0x803BF898.
 class ConnectPackList {
 public:
-    struct Run {
-        unsigned short mLength;  // +0x00
-        unsigned short mNo;      // +0x02
-    };
-
-    ConnectPackList() : mUnk00(0), mCount(0), mRuns(0) {}
+    ConnectPackList() : mUnk00(0), mCount(0), mPacks(0) {}
     ~ConnectPackList() { fn_803CD918(); }
 
-    void fn_803CCF64(const unsigned short* next, unsigned int count);  // 0x803CCF64, packs one row of the matrix
+    void fn_803CCF64(const unsigned short* next, unsigned int count);  // 0x803CCF64, only calls the next one
+    void fn_803CCF68(const unsigned short* next, unsigned int count);  // 0x803CCF68, packs one row of the matrix
     void fn_803CD598(atn::Csv& csv, int count);                        // 0x803CD598, reads one packed row
-    void fn_803CD918();                                                // 0x803CD918, frees the runs
-    unsigned short fn_803CD958(int no) const;                          // 0x803CD958, next point on the way to the point no
+    void fn_803CD918();                                                // 0x803CD918, frees the packs
+    unsigned short fn_803CD958(unsigned int no) const;                 // 0x803CD958, next point on the way to the point no
 
     unsigned short mUnk00;  // +0x00, number of points
     unsigned short mCount;  // +0x02
-    Run* mRuns;             // +0x04
+    ConnectPack* mPacks;    // +0x04
 };
 
 // Point to hide at, section "HidePoint". sizeof 0x40.

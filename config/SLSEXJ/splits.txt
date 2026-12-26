@@ -2037,12 +2037,20 @@ GameScene.cpp:
 	.sdata      start:0x8087DDA8 end:0x8087DEE8
 	.sdata2     start:0x80885CB8 end:0x80885D48
 
+gs/ConnectPackList.cpp:
+	.text       start:0x803CCF64 end:0x803CD9A8
+	.rodata     start:0x80750518 end:0x80750530
+	.data       start:0x8078BCB8 end:0x8078BCD8
+
 GameSoundControl.cpp:
 	.text       start:0x803CD9A8 end:0x803CE3B8
 	.rodata     start:0x80750530 end:0x80750548
 	.data       start:0x8078BCD8 end:0x8078BE08
 	.sbss       start:0x8087F480 end:0x8087F488
 	.sdata2     start:0x80885D48 end:0x80885D58
+
+GameSystemSaveData.cpp:
+	.text       start:0x803CE3B8 end:0x803CE4B0
 
 GameTimer.cpp:
 	.text       start:0x803CE4B0 end:0x803CE854
@@ -2687,6 +2695,11 @@ Event/Manager.cpp:
 	.data       start:0x807900A0 end:0x807901D8
 	.sdata2     start:0x80886F80 end:0x80887050
 
+MapLocatorInstance.cpp:
+	.text       start:0x80490884 end:0x80490EB8
+	.sbss       start:0x8087F550 end:0x8087F558
+	.sdata2     start:0x80887050 end:0x80887060
+
 MapManager.cpp:
 	.text       start:0x80490EB8 end:0x80491EA0
 	.data       start:0x807901D8 end:0x80790218
@@ -2709,6 +2722,11 @@ MapPartsEfp.cpp:
 	.rodata     start:0x807569F0 end:0x80756A10
 	.data       start:0x80790378 end:0x807903D0
 	.sdata2     start:0x808870D0 end:0x808870D8
+
+unk/unk_80496A28.cpp:
+	.text       start:0x80496A28 end:0x80496C3C
+	.rodata     start:0x80756A10 end:0x80756A58
+	.data       start:0x807903D0 end:0x807903F0
 
 MapPartsFlare.cpp:
 	.text       start:0x80496C3C end:0x80496EE8

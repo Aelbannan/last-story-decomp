@@ -213,7 +213,7 @@ bool NewTitleTask::Query() {
             mUnk2A8++;
             mUnk6E4 = GameLoadTask::SetTask(this, GameLoadTask::Option("\0", 1));
             mUnk6E4->mUnkD64 = 0;
-            GameSaveFileInfo* info = (GameSaveFileInfo*)mUnk6C0;
+            GameSystemSaveData* info = (GameSystemSaveData*)mUnk6C0;
             info->fn_803CE448();
             if (!info->fn_803CE44C() && Config::instance_ != 0) {
                 Config::instance_->mUnk1140 = info->mUnk0A & 1;
@@ -658,7 +658,7 @@ void NewTitleTask::LoopExecute() {
             mUnk4C->SetTimerStep(0.0f);
             mUnk4C->SetTimer(0.0f);
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                GameSaveFileInfo* info = (GameSaveFileInfo*)mUnk6C0;
+                GameSystemSaveData* info = (GameSystemSaveData*)mUnk6C0;
                 if (mUnk2C4 == 0 && info->fn_803CE44C()) {
                     fn_80533BE0(STATE_FILE_ERROR);
                     if (ErrorManager::instance_ != 0) {

@@ -26,7 +26,7 @@ struct Locator {
 
 // Element of a file of kind LocatorFile::KIND_LOCS, sizeof 0x3C.
 struct LocatorEx : public Locator {
-    int mUnk30[3];  // +0x30: unknown
+    Vector3 mShear;  // +0x30: xy, xz and yz of a shear matrix (0x80490BA8)
 };
 
 // Content of a file with placed objects; it follows 0x10 bytes in the file, and the pointers are valid after
