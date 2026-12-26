@@ -600,6 +600,7 @@ config.libs.append({
         Object(NonMatching, "Event/BehaviorMoveTo.cpp"),
         Object(NonMatching, "Event/Dialog.cpp"),
         Object(NonMatching, "Event/DialogHead.cpp"),
+        Object(Matching, "dlmalloc.cpp"),
         Object(NonMatching, "Event/Sequence.cpp"),
         Object(NonMatching, "unk/unk_8054E578.cpp"),
         Object(NonMatching, "Event/Camera.cpp"),

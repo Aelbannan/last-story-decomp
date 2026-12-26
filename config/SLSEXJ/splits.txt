@@ -1392,6 +1392,10 @@ Event/Dialog.cpp:
 	.sdata      start:0x8087DBB8 end:0x8087DBE0
 	.sdata2     start:0x80883078 end:0x808830D0
 
+dlmalloc.cpp:
+	.text       start:0x80229DF0 end:0x8022B850
+	.bss        start:0x807C80B0 end:0x807C8290
+
 atn/EffSystem.cpp:
 	.text       start:0x8022B850 end:0x80234A8C
 	.ctors      start:0x8072D310 end:0x8072D314

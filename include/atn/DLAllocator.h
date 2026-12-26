@@ -2,10 +2,9 @@
 #define ATN_DLALLOCATOR_H
 
 #include "atn/IAllocator.h"
+#include "dlmalloc.h"
 
 namespace atn {
-
-struct DLHeap;
 
 // Heap of dlmalloc (mspace) in a block of memory, sizeof 0x18.
 class DLAllocator : public IAllocator {
@@ -27,7 +26,7 @@ private:
     unsigned int mSize;
     int mField0C;
     int mField10;
-    DLHeap* mHeap;
+    mspace mHeap;
 };
 
 }  // namespace atn

@@ -402,6 +402,10 @@ _WIFI_LIBRARY_FILES = re.compile(
     r"(?:^|/)(?:src|include)/(?:dwc/\w+|dwc_lanmatch|revoex/(?:NHTTP\w*|d_nhttp|net_\w+))\.[ch]$"
 )
 _RE_VOID_POINTER = re.compile(r"\bvoid\s*\*")
+# Doug Lea's malloc 2.8.3, public domain code (0x80229DF0-0x8022B850). void* is the type of malloc's own interface, and the
+# library finds the chunks of its heap with steps on char* (chunk2mem, chunk_plus_offset).
+_MALLOC_LIBRARY_FILES = re.compile(r"(?:^|/)(?:src/dlmalloc\.cpp|include/dlmalloc\.h)$")
+_RE_MALLOC_POINTER = re.compile(r"\bvoid\s*\*|\(char\*\)")
 # Single lines of them.
 _WIFI_LIBRARY_LINES = {
     # The bus clock among the OS globals (OS_BUS_CLOCK of the SDK, whose header conflicts with the types of GameSpy).
@@ -444,6 +448,8 @@ def _code_rule_text(path: Path, code: str) -> str:
             return ""
     if _WIFI_LIBRARY_FILES.search(path.as_posix()):
         return _RE_VOID_POINTER.sub("", code)
+    if _MALLOC_LIBRARY_FILES.search(path.as_posix()):
+        return _RE_MALLOC_POINTER.sub("", code)
     for file, line in _BYTE_STEP_LINES.items():
         if path.as_posix().endswith(file) and line.match(code):
             return ""
