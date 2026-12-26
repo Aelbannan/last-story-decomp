@@ -16,6 +16,8 @@ public:
     struct Unk594 {
         Unk594() : mUnk00(0.0f), mUnk04(1.0f), mUnk08(0.0f) {}
 
+        float Calc(float time) const;
+
         float mUnk00;  // +0x00, 0
         float mUnk04;  // +0x04, 1
         float mUnk08;  // +0x08, 0
@@ -36,6 +38,8 @@ public:
     static FallingTower* SetTask(atn::Task* parent, int id, int no);  // 0x8040FAC0
 
 private:
+    void fn_8041044C();
+
     atn::Model mModel;                     // +0xF4
     atn::ColliObject mColli;               // +0x4C4
     atn::EfpFile mUnk54C;                  // +0x54C
@@ -45,9 +49,8 @@ private:
     int mUnk564;                           // +0x564
     atn::static_string<32, char> mUnk568;  // +0x568
     float mUnk588;                         // +0x588, 1
-    float mUnk58C;                         // +0x58C
-    float mUnk590;                         // +0x590
-    Unk594 mUnk594[4];                     // +0x594
+    float mUnk58C[2];                      // +0x58C
+    Unk594 mUnk594[2][2];                  // +0x594
     unsigned char mUnk5C4[8];              // +0x5C4, unknown
     float mUnk5CC;                         // +0x5CC
     float mUnk5D0;                         // +0x5D0
