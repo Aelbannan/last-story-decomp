@@ -1,8 +1,26 @@
 #include "gmk/AttractHatePoint.h"
+
 #include "Config.h"
+#include "GameTask.h"
+#include "GameUI.h"
 #include "MemoryTag.h"
+#include "PlayerManager.h"
+#include "PlayerTask.h"
+#include "SetConfig.h"
+#include "atn/Csv.h"
+#include "atn/EffectManager.h"
+#include "atn/MindowsFolder.h"
+#include "atn/SE.h"
+#include "atn/SoundManager.h"
+
+#include <string.h>
 
 namespace gmk {
+
+static const char* const sUnk807533A8[2] = {
+    "SE_DGCOM_007",
+    "SE_BTCOM_021",
+};
 
 AttractHatePoint* AttractHatePoint::SetTask(atn::Task* parent, const gs::GimmickPoint* point) {
     if (parent != 0) {
@@ -22,6 +40,25 @@ bool AttractHatePoint::Slot5() {
     return false;
 }
 
+void AttractHatePoint::Slot6() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    do {
+        char* token = csv.GetNextCell();
+        if (token[0] != ';') {
+            if (strcmp(token, "EFP") == 0) {
+                char* kind = csv.GetNextCell();
+                if (strcmp(kind, "ON") == 0) {
+                    mUnkF8.LoadRequest(csv.GetNextCell());
+                } else if (strcmp(kind, "ATTRACT") == 0) {
+                    mUnk108.LoadRequest(csv.GetNextCell());
+                } else if (strcmp(kind, "WAIT") == 0) {
+                    mUnk114.LoadRequest(csv.GetNextCell());
+                }
+            }
+        }
+    } while (csv.NextLine());
+}
+
 bool AttractHatePoint::Query() {
     if (CheckCommonState() == 0) {
         mState = 0;
@@ -38,7 +75,104 @@ void AttractHatePoint::Slot8() {
     ScriptTrigger(&param);
 }
 
+void AttractHatePoint::LoopExecute() {
+    if (Config::instance_->mUnk194 != 0) {
+        return;
+    }
+    mUnk124 = 0;
+    if (mState == 0) {
+        Slot8();
+    }
+    if (mState == 1) {
+        return;
+    }
+    PlayerTask* player = PlayerManager::instance_->GetHead();
+    if (mState == 2) {
+        if ((player->mPosition - mPosition).GetSquareLength() < mCheckRadius * mCheckRadius) {
+            if (!player->GetUnk12A7_40() && !player->IsUnkM() && !player->GetUnk12A4_80()) {
+                GameUI* ui = GameUI::instance_;
+                GameUI::Unk764 help;
+                help.mUnk00 = 0xF;
+                ui->mUnk7C0 = help;
+                mUnk124 = 1;
+            }
+            if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xA2) == 0) {
+                GameTask::instance_->SetGlobalFlag(0xA2, 1, 0);
+            }
+        }
+    }
+}
+
 void AttractHatePoint::Draw() {}
+
+int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
+    if (Config::instance_->mUnk194 != 0) {
+        return 0;
+    }
+    if (param == 0) {
+        return 0;
+    }
+    if (param->mState != 1 && GameTask::instance_ != 0 && GameTask::instance_->mUnk5694 != 0) {
+        return 0;
+    }
+    switch (param->mState) {
+    case 1:
+        mState = param->mState;
+        if (atn::EffectManager::instance_->GroupCheck(this, 2) != 0) {
+            atn::EffectManager::instance_->GroupClear(this, 2, 1);
+        }
+        if (atn::EffectManager::instance_->GroupCheck(this, 4) != 0) {
+            atn::EffectManager::instance_->GroupClear(this, 4, 1);
+        }
+        mUnk104.Stop(15, 0);
+        break;
+    case 2:
+        mState = param->mState;
+        if (atn::EffectManager::instance_->GroupCheck(this, 2) == 0) {
+            atn::EffectManager::instance_->SetUnkB8(1);
+            atn::eff::nbEffGroup(this, 2);
+            atn::EffectManager::instance_->PlayEfp(mUnkF8, mPosition, mRotation, 1.0f);
+            atn::EffectManager::instance_->SetUnkB8(0);
+        }
+        if (atn::EffectManager::instance_->GroupCheck(this, 4) != 0) {
+            atn::EffectManager::instance_->GroupClear(this, 4, 1);
+        }
+        if (atn::SoundManager::instance_ != 0) {
+            atn::SoundManager::instance_->mUnk34C8 = 0;
+        }
+        mUnk104.Stop(15, 0);
+        mUnk104 = atn::SE::Play(sUnk807533A8[0], mPosition, 0.3f, 0, -1);
+        if (atn::SoundManager::instance_ != 0) {
+            atn::SoundManager::instance_->mUnk34C8 = 1;
+        }
+        break;
+    case 3:
+        if (mUnk124 != 0) {
+            if (GameTask::instance_ != 0 && !GameTask::instance_->fn_80375184() && SetConfig::instance_->mUnk10 != 0) {
+                GameTask::instance_->fn_80376730();
+            }
+            mState = param->mState;
+            atn::SE::Play(sUnk807533A8[1], mPosition, 1.0f, 0, -1);
+            atn::eff::nbEffGroup(0, 0);
+            atn::EffectManager::instance_->PlayEfp(mUnk108, mPosition, mRotation, 1.0f);
+        }
+        break;
+    case 4:
+        mState = param->mState;
+        if (atn::EffectManager::instance_->GroupCheck(this, 2) != 0) {
+            atn::EffectManager::instance_->GroupClear(this, 2, 1);
+        }
+        if (atn::EffectManager::instance_->GroupCheck(this, 4) == 0) {
+            atn::EffectManager::instance_->SetUnkB8(1);
+            atn::eff::nbEffGroup(this, 4);
+            atn::EffectManager::instance_->PlayEfp(mUnk114, mPosition, mRotation, 1.0f);
+            atn::EffectManager::instance_->SetUnkB8(0);
+        }
+        mUnk104.Stop(15, 0);
+        break;
+    }
+    return mState;
+}
 
 bool AttractHatePoint::Slot22() {
     if (Config::instance_->mUnk194 != 0) {
@@ -53,6 +187,14 @@ void AttractHatePoint::Slot26(int state) {
     if (mStateCommand != 0) {
         mStateCommand->mUnk58 = 1;
     }
+}
+
+void AttractHatePoint::Slot25(atn::MindowsFolder* folder) {
+    char name[32];
+    MakeNameKey(name);
+    atn::MindowsFolder* sub = mFolder.CreateFolder(folder, name);
+    sub->AddInt("state", &mState, 0, 99, 1, 0, 0);
+    sub->AddFloat("check_radius", &mCheckRadius, 0.0f, 1000.0f, 0.1f, 0, 0);
 }
 
 }  // namespace gmk
