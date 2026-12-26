@@ -93,7 +93,9 @@ def main() -> int:
 
     run_align = 0
     for o in objs:
-        if is_text_only(Path(o)):
+        # Only the split objects of the original are merged. Compiled objects must
+        # stay apart, or mwld cannot strip their unused functions.
+        if "obj" in Path(o).parts and is_text_only(Path(o)):
             # `ld -r` lays out members relative to the start of the merged
             # section, so that start must be at least as aligned as every member.
             align = text_align(Path(o))
