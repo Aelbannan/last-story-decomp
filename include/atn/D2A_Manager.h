@@ -7,6 +7,7 @@
 #include "atn/LH_Binary.h"
 #include "atn/SimpleArray.h"
 #include "atn/Task.h"
+#include "std/vector.h"
 
 namespace atn {
 
@@ -35,6 +36,12 @@ public:
         wchar_t* mBuffer;  // +0x14: owned array
     };
 
+    // Element of the text split produced by fn_801F1658. sizeof 0x10. The name is descriptive.
+    struct TextPart {
+        std::wstring mText;  // +0x00
+        int mIconId;         // +0x0C: -1 for plain text, else index in sUnk8073CE90
+    };
+
     static D2A_Manager* SetTask(Task* parent);  // 0x801F0D80, creates the instance when needed
 
     explicit D2A_Manager(Task* parent);
@@ -42,6 +49,13 @@ public:
     virtual bool Query();        // slot 1, 0x801F0F74
     virtual void LoopExecute();  // slot 2, 0x801F1048
     virtual void Draw();         // slot 3, 0x801F1094, empty
+
+    Texture* fn_801F1098(int arg0, int arg1);  // 0x801F1098
+    void fn_801F10E0(int iconId, const D2ARect* rect, float alpha);  // 0x801F10E0
+    static float fn_801F1418(wchar_t c, const wchar_t** text, float size);  // 0x801F1418
+    static float fn_801F14FC(const wchar_t* text, float size, bool proportional, int lang, float spacing);  // 0x801F14FC
+    static void fn_801F1658(std::vector<TextPart>& out, const std::wstring& text);  // 0x801F1658
+    static float fn_801F1E7C(int iconId, float size);  // 0x801F1E7C
 
     static D2A_Manager* instance_;  // 0x8087F138
 

@@ -678,6 +678,7 @@ config.libs.append({
         Object(NonMatching, "atn/D2A_Frame.cpp"),
         Object(NonMatching, "atn/D2A_Line.cpp"),
         Object(NonMatching, "atn/D2A_Loader.cpp"),
+        Object(NonMatching, "atn/D2A_Manager.cpp"),
         Object(NonMatching, "atn/D2A_Message.cpp"),
         Object(NonMatching, "atn/D2A_Reference.cpp"),
         Object(NonMatching, "atn/D2A_Window.cpp"),
