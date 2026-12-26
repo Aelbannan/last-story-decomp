@@ -5,8 +5,6 @@
 #include "MemoryTag.h"
 #include "std/basic_string.h"
 
-extern "C" void fn_8011D424(CharaFaceControl* face, atn::Model* model);
-
 namespace gmk {
 
 class GmkChara : public CharaTask {
@@ -20,7 +18,7 @@ public:
 
     GmkChara(atn::Task* parent, const std::string& name) : CharaTask(parent, 5, 0) {
         fn_80136544(name.c_str());
-        fn_8011D424(&mFaceControl, &mModel);
+        mFaceControl.fn_8011D424(&mModel);
     }
 
     virtual bool Query();

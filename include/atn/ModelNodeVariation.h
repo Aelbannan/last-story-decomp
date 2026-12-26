@@ -19,7 +19,7 @@ public:
 
     void Set(const char* name, const Vector3& a, const Vector3& b, const Vector3& c, unsigned int d);  // 0x80089D70
 
-    static ModelNodeVariation fn_80089EE4(CsvTab& csv);                        // 0x80089EE4: reads the values of a line
+    void fn_80089EE4(CsvTab& csv);                                             // 0x80089EE4: reads the values of a line
     // 0x8008A00C: reads the lines NODE_EDIT of a text file
     static void fn_8008A00C(SimpleVector<ModelNodeVariation>& variations, const char* text, unsigned int size);
 

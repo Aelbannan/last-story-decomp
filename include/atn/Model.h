@@ -81,6 +81,7 @@ public:
     float GetMotionEndFrame(int set) const;           // 0x80097D7C
 
     void fn_8031F2A4(MotionCallback callback) { mUnk35C = callback; }  // weak at 0x8031F2A4, name unknown
+    void SetUnk370(const MotionCallback& callback) { mUnk370 = callback; } // inlined in 0x8011D424
 
     int GetMotionNo(int set) const { return mMotionSets[set].mMotionNo; }  // 0x80139F2C
     MotionBuffer* GetMotionBuffers() { return &mMotionBuffers[0]; }  // 0x80147A00, the name is descriptive

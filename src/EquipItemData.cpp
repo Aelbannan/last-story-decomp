@@ -73,7 +73,8 @@ void EquipItemData::fn_803637D4() {
         } else if (strcmp(cell, "CONSTRAIN_NODE") == 0) {
             mNodeNo = atn::crc32(csv.GetNextCell());
         } else if (strcmp(cell, "NODE_EDIT") == 0) {
-            atn::ModelNodeVariation variation = atn::ModelNodeVariation::fn_80089EE4(csv);
+            atn::ModelNodeVariation variation;
+            variation.fn_80089EE4(csv);
             mModel.fn_80093F58(variation);
         }
     } while (csv.NextLine());

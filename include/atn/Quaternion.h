@@ -38,8 +38,9 @@ public:
         PSQUATMultiply((const ::Quaternion*)&q, (const ::Quaternion*)this, (::Quaternion*)this);
         return *this;
     }
-    // The body is in atn/MatrixUtil.h.
+    // The bodies are in atn/MatrixUtil.h.
     void SetRotation(float angleX, float angleY, float angleZ);  // inlined in 0x801498F0, the name is descriptive
+    void Rotate(const Vector3& rotation);                       // inlined in 0x8011D844, the name is descriptive
 
     float x;  // +0x00
     float y;  // +0x04

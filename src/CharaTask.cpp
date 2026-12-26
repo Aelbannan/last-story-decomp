@@ -173,7 +173,6 @@ bool fn_8021BE98(wchar_t* text, const db::wp::SP* sp);                   // text
 class Unk80418318* fn_80418318();                                        // the one object of an unknown class, or 0
 atn::Vector3 fn_804188A0(const Unk80418318* object, atn::Vector3 position);
 int fn_8013539C();
-void fn_8011D424(CharaFaceControl* face, atn::Model* model);
 int fn_8020EE8C(const char* text);                                 // category of a piece of equipment
 bool fn_802092C0(char* path, const char* name);                     // path of the .chr file, false without a name
 const VoiceTable* fn_8021FC00(const char* name);                   // 0 if there is none
@@ -465,7 +464,7 @@ int CharaTask::IsLoading() {
                 mModel.SetHipsOffset("hips", 1.6f, "em003");
             }
             mSightControl.fn_801298EC(this);
-            fn_8011D424(&mFaceControl, &mModel);
+            mFaceControl.fn_8011D424(&mModel);
             mMotionCommand.fn_80121114(this);
             for (unsigned int i = 0; i < mProtectors.size(); i++) {
                 mProtectors[i]->fn_80363960(&mModel);
@@ -715,7 +714,8 @@ void CharaTask::fn_80137FC0() {
         } else if (strcmp(cell, "MATERIAL_HIDE") == 0) {
             mModel.SetMaterialVisible(csv.GetNextCell(), 0);
         } else if (strcmp(cell, "NODE_EDIT") == 0) {
-            atn::ModelNodeVariation variation = atn::ModelNodeVariation::fn_80089EE4(csv);
+            atn::ModelNodeVariation variation;
+            variation.fn_80089EE4(csv);
             mModel.fn_80093F58(variation);
         } else if (strcmp(cell, "COLLISION") == 0) {
             if (mCharaId != 700019) {

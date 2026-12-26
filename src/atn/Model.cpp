@@ -96,7 +96,7 @@ void ModelNodeVariation::Set(const char* name, const Vector3& a, const Vector3& 
     }
 }
 
-ModelNodeVariation ModelNodeVariation::fn_80089EE4(CsvTab& csv) {
+void ModelNodeVariation::fn_80089EE4(CsvTab& csv) {
     char name[256];
     strcpy(name, csv.GetNextCell());
     float x = atof(csv.GetNextCell());
@@ -112,16 +112,16 @@ ModelNodeVariation ModelNodeVariation::fn_80089EE4(CsvTab& csv) {
     z = atof(csv.GetNextCell());
     Vector3 c(x, y, z);
     unsigned int d = atoi(csv.GetNextCell());
-    ModelNodeVariation variation;
-    variation.Set(name, a, b, c, d);
-    return variation;
+    Set(name, a, b, c, d);
 }
 
 void ModelNodeVariation::fn_8008A00C(SimpleVector<ModelNodeVariation>& variations, const char* text, unsigned int size) {
     CsvTab csv(text, size);
     do {
         if (strcmp(csv.GetNextCell(), "NODE_EDIT") == 0) {
-            variations.push_back(fn_80089EE4(csv));
+            ModelNodeVariation variation;
+            variation.fn_80089EE4(csv);
+            variations.push_back(variation);
         }
     } while (csv.NextLine());
 }

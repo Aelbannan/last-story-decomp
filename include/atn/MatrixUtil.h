@@ -324,6 +324,11 @@ inline Quaternion fn_801498F0(const Vector3& rotation) {
     return result;
 }
 
+// Multiplies with a rotation from the right, like the function of Matrix3x4.
+inline void Quaternion::Rotate(const Vector3& rotation) {
+    *this = fn_801498F0(rotation) * *this;
+}
+
 inline Vector3 GetRow(const Matrix3x4& matrix, int row) {
     return Vector3(matrix.m[row][0], matrix.m[row][1], matrix.m[row][2]);
 }

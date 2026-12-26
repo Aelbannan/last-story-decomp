@@ -32,11 +32,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern "C" {
-// Methods of CharaFaceControl.
-void fn_8011EDE0(CharaFaceControl* face, int a);
-}
-
 // Numbers of the motions that a sequence brings along (Sequence::mMotions). A model that is no character has slots for
 // them from 0 on, a gimmick from 10 on.
 static const int MOTION_EVENT_FIRST = 0xEF;
@@ -554,7 +549,7 @@ void Actor::fn_8000F1EC() {
         mCharaPuppeteer->mObject->mStatus.mUnkE8.fn_802660EC(1);
         mCharaPuppeteer->mObject->fn_801446F0();
         mCharaPuppeteer->mObject->mSightControl.fn_80129A48(0.3f);
-        fn_8011EDE0(&mCharaPuppeteer->mObject->mFaceControl, 0);
+        mCharaPuppeteer->mObject->mFaceControl.fn_8011EDE0(0);
         if (mCharaPuppeteer->mObject->mUnk12A7_08) {
             mCharaPuppeteer->mObject->mUnk12A7_08 = 0;
         }
@@ -649,7 +644,7 @@ void Actor::fn_8000FAE8() {
         }
         model->ClearMotion(4, 0.0f);
         model->ClearMotion(3, 0.0f);
-        fn_8011EDE0(&mCharaPuppeteer->mObject->mFaceControl, 1);
+        mCharaPuppeteer->mObject->mFaceControl.fn_8011EDE0(1);
         model->fn_80094420(mUnk24.mNodeVars);
         mCharaPuppeteer->mObject->fn_80176DFC(0, 0, 0);
         for (int i = MOTION_EVENT_FIRST; i <= MOTION_EVENT_LAST; i++) {

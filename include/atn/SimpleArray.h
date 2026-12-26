@@ -94,9 +94,9 @@ public:
 
     // Copies the elements; inlined in the copies of 0x803C7A24.
     SimpleArray& operator=(const SimpleArray& other) {
-        Create(other.mSize, MEMORY_TAG_0, "");
+        Create(other.size(), MEMORY_TAG_0);
         for (unsigned int i = 0; i < mSize; i++) {
-            mData[i] = other.mData[i];
+            mData[i] = other[i];
         }
         return *this;
     }
