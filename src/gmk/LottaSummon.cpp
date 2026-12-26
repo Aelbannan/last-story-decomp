@@ -1,6 +1,20 @@
 #include "gmk/LottaSummon.h"
+#include "BattleTask.h"
+#include "GameScene.h"
+#include "GameTask.h"
+#include "GameUI.h"
 #include "MemoryTag.h"
+#include "NpcManager.h"
+#include "NpcTask.h"
+#include "PlayerManager.h"
+#include "PlayerTask.h"
+#include "atn/Csv.h"
 #include "atn/EffectManager.h"
+#include "atn/MatrixUtil.h"
+
+#include <float.h>
+#include <math.h>
+#include <string.h>
 
 namespace gmk {
 
@@ -45,6 +59,96 @@ void LottaSummon::Slot8() {
     ScriptTrigger(&param);
 }
 
+void LottaSummon::LoopExecute() {
+    if (mPoint != 0) {
+        int active = mPoint->mUnk7C;
+        if (active == 0 && mUnk138 != 0) {
+            if (atn::EffectManager::instance_ != 0) {
+                atn::EffectManager::instance_->GroupClear(this, 0, 1);
+            }
+        }
+        if (active != 0 && mUnk138 == 0) {
+            ScriptParam param(mState);
+            ScriptTrigger(&param);
+        }
+        mUnk138 = active;
+    }
+    if (mUnk138 == 0) {
+        return;
+    }
+
+    switch (mState) {
+    case 1:
+    case 2:
+        if (mUnk134 != 0) {
+            int ctrlMode = mUnk134->mCtrlMode;
+            int subMode = mUnk134->mUnk560;
+            if (!(ctrlMode == 6 && subMode == 2)) {
+                GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+                if (scene != 0) {
+                    atn::Vector3 pos;
+                    atn::Vector3 rot;
+                    if (scene->fn_803CCA84(mUnk134, &pos, &rot) != 0) {
+                        mUnk134->SetPosition(pos);
+                        mUnk134->SetRotation(rot);
+                    }
+                }
+                mUnk134 = 0;
+            }
+        }
+        if (mState == 2) {
+            mUnk13C = 0;
+            PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+            if (player != 0) {
+                if ((player->mPosition - mPosition).GetSquareLength() < 16.0f * 16.0f) {
+                    if (GameTask::instance_ != 0) {
+                        GameTask::instance_->fn_803750E4(0x1BD);
+                    }
+                    if (!player->GetUnk12A7_40() && !player->IsUnkM() && !player->GetUnk12A4_80()) {
+                        GameUI* ui = GameUI::instance_;
+                        GameUI::Unk764 help;
+                        help.mUnk00 = 0xF;
+                        ui->mUnk7C0 = help;
+                        mUnk13C = 1;
+                    }
+                }
+            }
+        }
+        break;
+
+    case 3:
+        if (mUnk134 != 0) {
+            int ctrlMode = mUnk134->mCtrlMode;
+            int subMode = mUnk134->mUnk560;
+            if (!(ctrlMode == 6 && subMode == 2)) {
+                mState = 4;
+            }
+        }
+        if (mUnk140 > 0) {
+            if (--mUnk140 <= 0) {
+                if (PlayerManager::instance_ != 0) {
+                    for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0;
+                         player = player->GetNext()) {
+                        if (player->IsUnkD()) {
+                            atn::Vector3 dir = player->mPosition - mPosition;
+                            float sqLen = dir.GetSquareLength();
+                            if (!(sqLen >= 16.0f * 16.0f)) {
+                                if (!(fabsf(sqLen) < FLT_EPSILON) && sqLen > 2.0f * 2.0f) {
+                                    dir.fn_800F7FF0();
+                                } else {
+                                    dir = -player->fn_8014052C();
+                                }
+                                player->fn_8016B8D4(dir, 1, 0, 0);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        break;
+    }
+}
+
 void LottaSummon::Draw() {}
 
 bool LottaSummon::Slot5() {
@@ -56,11 +160,123 @@ bool LottaSummon::Slot5() {
     return false;
 }
 
+void LottaSummon::Slot6() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    int index = 1;
+    do {
+        char* token = csv.GetNextCell();
+        if (token[0] != ';') {
+            if (strcmp(token, "EFP") == 0) {
+                if (index < 5) {
+                    mUnkF4[index++].LoadRequest(csv.GetNextCell());
+                }
+            }
+        }
+    } while (csv.NextLine());
+}
+
 void LottaSummon::Slot7() {}
+
+int LottaSummon::ScriptTrigger(ScriptParam* param) {
+    if (param == 0) {
+        return 0;
+    }
+
+    switch (param->mState) {
+    case 1:
+    case 2:
+        if (atn::EffectManager::instance_ != 0) {
+            atn::EffectManager::instance_->GroupClear(this, 0, 1);
+        }
+        {
+            atn::EfpFile& efp = mUnkF4[param->mState];
+            if (atn::EffectManager::instance_ != 0) {
+                atn::eff::nbEffGroup(this, 0);
+                atn::EffectManager::instance_->mDirector.mUnk6C = 1;
+                atn::EffectManager::instance_->PlayEfp(efp, mPosition, mRotation, 1.0f);
+                atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+            }
+        }
+        if (mUnk134 != 0) {
+            mUnk134->fn_80155A88(mPosition - atn::Vector3(0.0f, 50.0f, 0.0f), 0);
+            if (BattleTask::instance_ != 0) {
+                BattleTask::instance_->fn_8010653C(mUnk134, &mUnk134->mModel);
+            }
+        }
+        break;
+
+    case 3:
+        if (atn::EffectManager::instance_ != 0) {
+            atn::EffectManager::instance_->GroupClear(this, 0, 1);
+        }
+        {
+            atn::EfpFile& efp = mUnkF4[param->mState];
+            if (atn::EffectManager::GetInstance() != 0) {
+                atn::eff::nbEffGroup(this, 1);
+                atn::EffectManager::instance_->mDirector.mUnk6C = 1;
+                atn::EffectManager::instance_->PlayEfp(efp, mPosition, mRotation, 1.0f);
+                atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+            }
+        }
+        if (atn::EffectManager::instance_ != 0) {
+            atn::eff::nbEffGroup(this, 0);
+            atn::EffectManager::instance_->mDirector.mUnk6C = 1;
+            atn::EffectManager::instance_->PlayEfp(mUnkF4[4], mPosition, mRotation, 1.0f);
+            atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+        }
+        if (mPoint != 0) {
+            mUnk134 = NpcManager::instance_ != 0 ? NpcManager::instance_->FindByField58(mPoint->mIntParams[0]) : 0;
+            if (mUnk134 != 0) {
+                mUnk134->mPosition = mPosition - atn::Vector3(0.0f, 50.0f, 0.0f);
+                mUnk134->mRotation = mRotation;
+                mUnk134->mModel.SetMotion(0, 0x153, 0.0f, 1, 0, 0.1f, 1);
+                mUnk134->fn_80155A88(mPosition, 0);
+                if (BattleTask::instance_ != 0) {
+                    BattleTask::instance_->fn_8010653C(mUnk134, &mUnk134->mModel);
+                }
+                mUnk140 = 5;
+            }
+        }
+        break;
+
+    case 4:
+        if (atn::EffectManager::instance_ != 0) {
+            atn::EffectManager::instance_->GroupClear(this, 0, 1);
+        }
+        {
+            atn::EfpFile& efp = mUnkF4[param->mState];
+            if (atn::EffectManager::GetInstance() != 0) {
+                atn::eff::nbEffGroup(this, 1);
+                atn::EffectManager::instance_->mDirector.mUnk6C = 1;
+                atn::EffectManager::instance_->PlayEfp(efp, mPosition, mRotation, 1.0f);
+                atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+            }
+        }
+        if (mUnk134 != 0) {
+            mUnk134->mPosition = mPosition;
+            mUnk134->mRotation = mRotation;
+        }
+        break;
+    }
+
+    mState = param->mState;
+    return mState;
+}
 
 void LottaSummon::Slot26(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
+}
+
+void LottaSummon::Slot25(atn::MindowsFolder* parent) {
+    char name[32];
+    MakeNameKey(name);
+    atn::MindowsFolder* folder = mFolder.CreateFolder(parent, name);
+    folder->AddInt("state", &mState, 0, 99, 1, 0, 0);
+    folder->AddVector3("pos", &mPosition, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    folder->AddVector3Radian("rot", &mRotation, -(float)M_PI, (float)M_PI, (float)M_PI / 60.0f, 0, 0);
+    folder->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    folder->AddBool("isShow", &mVisible, 0, 0);
 }
 
 bool LottaSummon::Slot22() {
