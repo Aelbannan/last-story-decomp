@@ -2178,7 +2178,7 @@ gmk/AttractHatePoint.cpp:
 	.sdata2     start:0x80886618 end:0x80886630
 
 gmk/CharaLight.cpp:
-	.text       start:0x80422610 end:0x8042335C
+	.text       start:0x804225E0 end:0x8042335C
 	.ctors      start:0x8072D368 end:0x8072D36C
 	.rodata     start:0x807533F0 end:0x80753450
 	.data       start:0x8078E2A8 end:0x8078E340

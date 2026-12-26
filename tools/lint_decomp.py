@@ -360,8 +360,10 @@ _AREA_CALLBACK_LINES = {
     # The type information of the boost::function in this file gives the exact type: void (*)(MapArea *, void *)
     # (0x80753168).
     "src/gmk/Fireworks.cpp": re.compile(r"^static void fn_8041CD24\(MapPartsArea::Area\* area, void\* data\) \{\s*$"),
-    # The same type: 0x80420178 and 0x8041CFF8 of Fireworks use one stored_vtable (0x807C88F0) for the functor.
+    # The same type: 0x80420178, 0x80422808 and 0x8041CFF8 of Fireworks use one stored_vtable (0x807C88F0) for the
+    # functor.
     "src/gmk/RoomLight.cpp": re.compile(r"^static void fn_8041FED8\(MapPartsArea::Area\* area, void\* data\) \{\s*$"),
+    "src/gmk/CharaLight.cpp": re.compile(r"^static void fn_804225E0\(MapPartsArea::Area\* area, void\* data\) \{\s*$"),
 }
 
 # The effect system under atn::EffectManager. LastWorld_tools.rso has the argument types of its interface:
