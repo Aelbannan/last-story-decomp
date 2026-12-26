@@ -76,10 +76,7 @@ extern "C" {
 const PartyMemberTable* fn_80217D9C(int chapter);
 
 // Creators of the pages.
-NewCampPartsTop* fn_8052911C(NewCampTask* parent);
 CosEditProtector* fn_801CFD68(NewCampTask* parent);
-
-int fn_805294E8(NewCampPartsTop* page);                // is a dialog open
 
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b, int c);
 void fn_8036E624(GameTask* game);
@@ -148,7 +145,7 @@ NewCampTask::NewCampTask(atn::Task* parent)
     mUnk460 = MapTask::SetTask(this, "database/map/ui_campmenu.map");
     mUnk460->SetMapType(6);
     mUnk460->SetTaskPause(1);
-    mUnk11D0 = fn_8052911C(this);
+    mUnk11D0 = NewCampPartsTop::SetTask(this);
     mUnk11D0->SetTaskPause(1);
     mUnk11D4 = NewCampPartsStatus::SetTask(this);
     mUnk11D4->SetTaskPause(1);
@@ -314,7 +311,7 @@ void NewCampTask::LoopExecute() {
     }
 
     if (Config::instance_->mUnk48C.fn_801231D0(0x10) && mUnk11F0->VFunc12() && !mUnk11E4->fn_801D0BAC() &&
-        !fn_805294E8(mUnk11D0) && mUnk11D8->mUnk1998 != NewCampPartsMapSelect::STATE_LEAVE && mUnk11D4->mUnk5DC == 0 &&
+        !mUnk11D0->fn_805294E8() && mUnk11D8->mUnk1998 != NewCampPartsMapSelect::STATE_LEAVE && mUnk11D4->mUnk5DC == 0 &&
         mUnk11E8->mUnk138 == 0) {
         fn_80530178();
         fn_8052C9C8();

@@ -543,6 +543,7 @@ config.libs.append({
         Object(NonMatching, "NewCampPartsGmk.cpp"),
         Object(NonMatching, "NewCampPartsHint.cpp"),
         Object(NonMatching, "NewCampPartsStatus.cpp"),
+        Object(Matching, "NewCampPartsTop.cpp"),
         Object(NonMatching, "ShopIdentify.cpp"),
         Object(NonMatching, "NewCampPartsItem.cpp"),
         Object(NonMatching, "NewCampPartsOption.cpp"),

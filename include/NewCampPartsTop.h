@@ -16,9 +16,6 @@ class D3AnimeInstance;
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class NewCampPartsTop : public NewCampPartsBase {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk198;
-
     // sizeof 0x18.
     struct UnkD4 {
         int mUnk00;                    // +0x00, 0x80529308
@@ -28,6 +25,8 @@ public:
         atn::D3AnimeInstance* mUnk10;  // +0x10, 0x805292E0
         atn::D3AnimeInstance* mUnk14;  // +0x14, 0x805292FC
     };
+
+    static NewCampPartsTop* SetTask(NewCampTask* parent);  // 0x8052911C
 
     explicit NewCampPartsTop(NewCampTask* parent);
     virtual ~NewCampPartsTop();          // slot 0, 0x80529374
@@ -40,8 +39,10 @@ public:
     virtual void VFunc09();              // slot 9, 0x80529C74
     virtual void VFunc10();              // slot 10, 0x8052A66C
 
-    UnkD4 mUnkD4[8];                         // +0xD4, elements of 0x18 bytes
-    atn::static_vector<Unk198*, 8> mUnk194;  // +0x194, count and items, 0x805291AC; capacity up to the next known member
+    bool fn_805294E8();  // 0x805294E8, is a dialog open
+
+    UnkD4 mUnkD4[8];                        // +0xD4, elements of 0x18 bytes
+    atn::static_vector<UnkD4*, 8> mUnk194;  // +0x194, count and items, 0x805291AC; capacity up to the next known member
     atn::D2A_Task* mUnk1B8;                  // +0x1B8, /data/d2anime/camp_info3.d2b
     int mUnk1BC;                             // +0x1BC, 0x8052922C
     int mUnk1C0;                             // +0x1C0, 0x805291C4
