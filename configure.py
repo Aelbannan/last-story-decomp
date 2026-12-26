@@ -824,6 +824,7 @@ config.libs.append({
         Object(Matching, "chr/ControlDropDown.cpp"),
         Object(NonMatching, "chr/ControlGmk.cpp"),
         Object(NonMatching, "chr/ControlGrapple.cpp"),
+        Object(Matching, "chr/ControlAttractHateCharge.cpp"),
         Object(Matching, "chr/ControlInteraction.cpp"),
         Object(Matching, "chr/ControlLadder.cpp"),
         Object(NonMatching, "chr/ControlPushed.cpp"),

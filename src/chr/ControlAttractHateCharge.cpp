@@ -1,0 +1,161 @@
+#include "chr/ControlAttractHateCharge.h"
+
+#include <macros.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "AIManager.h"
+#include "BattleTask.h"
+#include "Config.h"
+#include "GameVoice.h"
+#include "GimmickCommon.h"
+#include "GimmickManager.h"
+#include "MP/Manager2.h"
+#include "atn/RenderConfig.h"
+#include "atn/SE.h"
+#include "db/CharaParam.h"
+#include "db/Skill.h"
+#include "db/VoiceTable.h"
+
+namespace chr {
+
+static const char* const sUnk8073B1B0[] = {
+    "SE_BTCOM_026",
+    "SE_BTCOM_040",
+};
+
+ControlAttractHateCharge::ControlAttractHateCharge(CharaTask* owner) : ControlBase(owner) {
+    mOwner->mUnk560 = 0x2E;
+    atn::Model& model = mOwner->mModel;
+    mOwner->fn_8015495C(0, 1, 1, 1);
+    model.mUnk34C = 1;
+    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.SetMotionSpeed(0, 1.0f);
+    model.SetMotion(0, 0x173, 0.0f, 0, 0, 0.1f, 1);
+    mUnk08 = model.GetMotionEndFrame(0);
+    atn::SE::Play(sUnk8073B1B0[0], mOwner->mPosition, 1.0f, 0, -1);
+    mOwner->fn_801446F0();
+    BattleTask::instance_->fn_80105C9C(mOwner, &model);
+    BattleTask::instance_->fn_80105DCC(mOwner, &model, 1);
+}
+
+int ControlAttractHateCharge::VFunc01() {
+    int result = 0;
+    mUnk08 -= atn::RenderConfig::instance_->GetFrameStep();
+    if (mUnk08 <= 0.0f) {
+        if (mOwner->fn_8016DCD4()) {
+            Config* config = Config::instance_;
+            const HateParam* param = fn_80210220(config->mAttractHate.mParamIndex);
+            atn::SE::Play(sUnk8073B1B0[1], mOwner->GetPosition(), 1.0f, 0, -1);
+            mOwner->mUnk12A4_08 = 0;
+            if (param->mUnk1C > 0) {
+                CharaTask::AttractHateParam hateParam;
+                hateParam.mUnk00 = 1.0f;
+                hateParam.mUnk04 = (float)param->mUnk48;
+                hateParam.mUnk08 = (float)param->mUnk4C;
+                hateParam.mUnk0C = (float)config->mPlayer.mHateAttackedDelayFrame;
+                mOwner->fn_80164B00(hateParam);
+            }
+            BattleTask::instance_->fn_80102A40(0, mOwner, param->mUnk28, param->mUnk2C);
+            for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
+                 gimmick = gimmick->GetNext()) {
+                switch (gimmick->GetKind()) {
+                case 0x2B: {
+                    gmk::ScriptParam scriptParam(3);
+                    scriptParam.mUnk10 = mOwner;
+                    scriptParam.mUnk14 = mOwner->mPosition;
+                    gimmick->ScriptTrigger(&scriptParam);
+                    break;
+                }
+                case 0x41: {
+                    if (gimmick->Slot22()) {
+                        gmk::ScriptParam scriptParam(3);
+                        scriptParam.mUnk10 = mOwner;
+                        scriptParam.mUnk14 = mOwner->mPosition;
+                        gimmick->ScriptTrigger(&scriptParam);
+                    }
+                    break;
+                }
+                }
+            }
+        } else {
+            mOwner->fn_80164DCC(1);
+        }
+        result = 1;
+    }
+    return result;
+}
+
+void ControlAttractHateCharge::VFunc05() {
+    BattleTask::instance_->fn_8010607C(mOwner);
+    BattleTask::instance_->fn_80105F3C(mOwner);
+}
+
+ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
+    : ControlBase(owner), mSkillId(skillId), mUnk0C(false), mUnk0D(false) {
+    mOwner->mUnk560 = 0x84;
+    atn::Model& model = mOwner->mModel;
+    model.mUnk34C = 1;
+    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.SetMotionSpeed(0, 1.0f);
+    model.SetMotion(0, 0x17C, 0.0f, 0, 0, 0.1f, 1);
+    mOwner->fn_801446F0();
+    mOwner->fn_8015495C(0, 1, 1, 1);
+    mOwner->mUnk12A7_20 = 0;
+    mOwner->mUnkFC0 = 0;
+    if (!mUnk0D) {
+        mUnk0D = true;
+        const db::Skill* skill = db::GetSkill(mSkillId);
+        if (BattleTask::instance_ != 0) {
+            BattleTask::instance_->fn_801070C8(skill->mUnkB0, 0, 0, &mOwner->mModel, lbl_807C7030, lbl_807C7030, 1.0f,
+                                               atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+        }
+    }
+    if (mOwner->mUnk7C != 0 && mOwner->mUnk7C->fn_8021FD7C(0x24) != 0) {
+        char buf[0x100];
+        sprintf(buf, "%s", mOwner->mUnk7C->fn_8021FD7C(0x24));
+        buf[strlen(buf) - 1] = '\0';
+        atn::SE::Play(buf, 1.0f, 0, -1);
+    }
+    if (GameVoice::instance_ != 0) {
+        GameVoice::instance_->fn_803EA77C(mOwner, 0x24, 0, 1.0f, 10.0f);
+    }
+    mOwner->SetSkill(db::GetSkill(mSkillId));
+}
+
+int ControlOverdrive::VFunc01() {
+    atn::Model& model = mOwner->mModel;
+    int result = 0;
+    if (mOwner->mType == 0 && lbl_8087F610 == 0) {
+        if (model.GetMotionFrame(0) >= 14.0f && model.GetMotionFrame(0) <= 20.0f) {
+            // Not used; the comparison is still in the game (0x801B7A60). The name is descriptive.
+            float step = MAX(0.2f, atn::RenderConfig::instance_->GetFrameStep() - 0.1f);
+        }
+    }
+    if (model.GetMotionFrame(0) >= 50.0f && !mUnk0C) {
+        mUnk0C = true;
+        const db::Skill* skill = db::GetSkill(mSkillId);
+        mOwner->SetSkill(skill);
+        float rate = 1.0f;
+        rate += (float)mOwner->mStatus.fn_80134168(0x36, -1) / 100.0f;
+        int time = (int)((float)skill->mEffect.mUnk48 * rate);
+        mOwner->mStatus.mUnk2F4 = (float)time;
+        mOwner->mStatus.mUnk2F8 = (float)time;
+        BattleTask::GetInstance()->fn_800FB4B0(mOwner, skill, BattleTask::GetInstance()->GetHitId(), mOwner->mPosition,
+                                               0, 30, -1, 0);
+        mOwner->mStatus.mUnk228 = 0.0f;
+        if (AIManager::Instance() != 0 && AIManager::Instance()->fn_800185B4(mOwner, skill) != 0) {
+            AIManager::Instance()->fn_80018608(mOwner, skill);
+        }
+        if (Config::instance_->mPlayer.mOverdriveExplosion != 0) {
+            BattleTask::GetInstance()->Explode(mOwner, db::GetSkill(0x1F6), BattleTask::GetInstance()->GetHitId(),
+                                               mOwner->mPosition, mOwner->mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        }
+    }
+    if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
+        result = 1;
+    }
+    return result;
+}
+
+}  // namespace chr
