@@ -46,12 +46,6 @@ public:
     AABB() {}
     AABB(const Vector3& min, const Vector3& max) : mMin(min), mMax(max) {}  // inlined in 0x8008F5F8
 
-    // Inlined in 0x8008FA24, the name is descriptive.
-    void Clear() {
-        mMin = Vector3(1e16f, 1e16f, 1e16f);
-        mMax = Vector3(-1e16f, -1e16f, -1e16f);
-    }
-
     // Do the two boxes touch. Inlined in 0x800500FC, the name is descriptive.
     bool IsCrossing(const AABB& box) const {
         if (box.mMin.x > mMax.x || mMin.x > box.mMax.x || box.mMin.y > mMax.y || mMin.y > box.mMax.y ||

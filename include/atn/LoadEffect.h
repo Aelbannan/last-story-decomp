@@ -22,7 +22,7 @@ struct EffectEntry {
     float mCenter[2];            // +0x110: center of the rectangle, 0 to 1 (0x8022DF04)
     float mTexRect[4];           // +0x118: position and size of the first frame
     unsigned int mRandomFrame;   // +0x128: 1 to begin with a random frame (0x80230808)
-    int mAnimeType;              // +0x12C: 0 to 6, see 0x8022D790
+    unsigned int mAnimeType;     // +0x12C: 0 to 6, see 0x8022D790
     float mUnk130;               // +0x130: number of loops, 0 for no end
     float mRadius;               // +0x134: size without the scale (0x80230FF4)
 };

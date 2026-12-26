@@ -20,11 +20,9 @@ public:
     virtual Color* GetColor(int index) = 0;  // slot 4
 
     // Inlined in 0x80095750 and 0x8008B140; the names are descriptive.
-    const CompositedTextureHandle& GetHandle() const { return mResult; }
     int GetUnk008() const { return mUnk008; }
 
-protected:
-    CompositedTextureHandle mResult;  // +0x04
+    CompositedTextureHandle mResult;  // +0x04, read directly at 0x80095750
     int mUnk008;                      // +0x08: set by Composite
 };
 

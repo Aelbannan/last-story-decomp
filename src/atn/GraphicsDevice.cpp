@@ -834,6 +834,8 @@ static void fn_80073194(TevState& state, int flags, Unk800C16C0* light) {
     Vector2 position(0.0f, 0.0f);
     Vector3 direction(0.0f, 0.0f, 0.0f);
     Vector3 offset(0.0f, 0.0f, 0.0f);
+    float sine;
+    float cosine;
     float angle = 0.0f;
     if (light != 0 && light->mUnk3C[light->mUnk44].IsValid()) {
         position = light->mUnk04;
@@ -847,8 +849,8 @@ static void fn_80073194(TevState& state, int flags, Unk800C16C0* light) {
 
     Matrix3x4 matrix;
     Matrix3x4 rotation;
-    float cosine = cos(angle);
-    float sine = sin(angle);
+    cosine = cos(angle);
+    sine = sin(angle);
     fn_800D5C84(rotation, 1.0f, 1.0f, sine, cosine, 0.0f, 0.0f);
     if (direction.GetSquareLength() < 0.001f) {
         // Straight from above.
@@ -1184,12 +1186,12 @@ static void fn_80074B24(TevState& state, const ModelBase::Unk208* projection, in
     }
     GraphicsDevice::GetInstance()->fn_800763C0(map, texture);
 
-    RenderManager* manager = RenderManager::GetInstance();
+    const Camera& camera = RenderManager::GetInstance()->mCamera;
     Matrix3x4 light;
     light.SetIdentity();
     fn_800D5E18(light, projection->mCamera.GetTop(), projection->mCamera.GetBottom(),
                 projection->mCamera.GetLeft(), projection->mCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
-    Matrix3x4 matrix = light * (projection->mCamera.mViewMtx * manager->mCamera.mInverseViewMtx);
+    Matrix3x4 matrix = light * (projection->mCamera.mViewMtx * camera.mInverseViewMtx);
     GXLoadTexMtxImm(matrix.m, matrixId, GX_MTX_3x4);
 
     GXSetTevOrder(stage0, coord, map, GX_COLOR0A0);

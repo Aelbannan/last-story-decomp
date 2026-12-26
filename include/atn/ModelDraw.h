@@ -31,6 +31,15 @@ public:
     void fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* mesh, int hasShadow);
     void fn_8009E448(const NodeChunk* node);  // 0x8009E448: draws the visible nodes
 
+    // Inlined in 0x8008E818, which evaluates the arguments from the last to the first; the names are descriptive.
+    void SetNodeVisible(const bool* nodeVisible, int value) {
+        mNodeVisible = nodeVisible;
+        mUnk48 = value;
+    }
+    void SetUnk50(const short* values, unsigned int count) {
+        mUnk50 = values;
+        mUnk54 = count;
+    }
     bool TestAttribute(ModelBase::ATTRIBUTE_FLAG flag) const { return (mAttributes & flag) == flag; }
 
     int mMode;                              // +0x00: -1, or depends on the layer

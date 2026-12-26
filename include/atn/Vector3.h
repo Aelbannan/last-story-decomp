@@ -85,6 +85,8 @@ public:
         return result;
     }
 
+    // Inlined in 0x8008D78C; the name is descriptive.
+    float GetDistance(const Vector3& other) const { return (*this - other).fn_8000D3A4(); }
     // Inlined in 0x803CB618; the name is descriptive.
     Vector3 CrossProduct(const Vector3& other) const {
         Vector3 result;

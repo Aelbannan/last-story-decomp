@@ -106,13 +106,6 @@ static inline int GetChannelNo(char letter) {
     return 0;
 }
 
-// The first characters of a text. The game uses the constructor of std::string for this, which std/basic_string.h does not have yet.
-static inline std::string GetText(const char* text, int length) {
-    std::string result;
-    result.append(text, length);
-    return result;
-}
-
 MaterialTexture::MaterialTexture(int type)
     : mTexture(0), mMatrix(0), mIndMatrix(0), mType(type), mOwnsTexture(0), mWrapS(0), mWrapT(0), mMinFilter(1),
       mMagFilter(1) {}
@@ -173,9 +166,10 @@ MaterialTexture::Type MaterialTexture::fn_8007B078(const char* name) {
 
 void MaterialTexture::fn_8007B100() {
     if (mTexture != 0 && mTexture->IsValid()) {
+        int minFilter;
         GXTexObj* object = &mTexture->mTexObj;
         GXInitTexObjWrapMode(object, (GXTexWrapMode)mWrapS, (GXTexWrapMode)mWrapT);
-        int minFilter = mMinFilter;
+        minFilter = mMinFilter;
         int magFilter = mMagFilter;
         int maxLod = mTexture->GetNumMipLevels() - 1;
         if (maxLod > 0) {
@@ -211,14 +205,16 @@ const char* MaterialTexture::fn_8007B260(const char* file, Material* material, c
     text = fn_8007A994(text, SEPARATORS, &length);
     while (text[0] == '\t' && text[1] == '\t') {
         if (text[2] == 'M' && text[3] == 'B' && text[4] == '_') {
-            text = fn_8007A994(text + length, SEPARATORS, &length);
+            text += length;
+            text = fn_8007A994(text, SEPARATORS, &length);
         } else {
             switch (FindName(TEXTURE_PARAM_NAMES, text, length)) {
                 case 0:
                     if (text[length + 1] == '\n' || text[length + 1] == '\r') {
                         mName.Set("");
                     } else {
-                        text = fn_8007A994(text + length, SEPARATORS, &length);
+                        text += length;
+                        text = fn_8007A994(text, SEPARATORS, &length);
                         mName.Set(text, length);
                         std::string extension = FileGetExtension(mName.c_str());
                         if (extension.compare("") != 0) {
@@ -227,63 +223,80 @@ const char* MaterialTexture::fn_8007B260(const char* file, Material* material, c
                     }
                     break;
                 case 1:
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     SetScaleX(atof(text));
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     SetScaleY(atof(text));
                     break;
                 case 2:
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     SetRotate(atof(text));
                     break;
                 case 3:
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     SetTransX(atof(text));
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     SetTransY(atof(text));
                     break;
                 case 4:
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     wrapU = atoi(text) == 1;
                     break;
                 case 5:
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     wrapV = atoi(text) == 1;
                     break;
                 case 6:
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     mirrorU = atoi(text) == 1;
                     break;
                 case 7:
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     mirrorV = atoi(text) == 1;
                     break;
                 case 8:
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     SetIndScaleX(atof(text));
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     SetIndScaleY(atof(text));
                     break;
                 case 9:
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     SetIndRotate(atof(text));
                     break;
                 case 10:
                 case 11:
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     SetIndTransX(atof(text));
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     SetIndTransY(atof(text));
                     break;
                 case 12:
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     break;
                 case 13:
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     material->mReflectivity = 255.0f * atof(text);
                     break;
                 case 14: {
-                    text = fn_8007A994(text + length, SEPARATORS, &length);
+                    text += length;
+                    text = fn_8007A994(text, SEPARATORS, &length);
                     MaterialChannel channel;
                     channel = material->GetChannel();
                     if (length == 1) {
@@ -308,7 +321,8 @@ const char* MaterialTexture::fn_8007B260(const char* file, Material* material, c
                 }
             }
         }
-        text = fn_8007A994(text + length, SEPARATORS, &length);
+        text += length;
+        text = fn_8007A994(text, SEPARATORS, &length);
     }
 
     mWrapS = 0;
@@ -401,7 +415,8 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
     SimpleVector<MaterialAnimation> animations;
 
     const char* p = fn_8007A994(text, SPACES, &length);
-    p = fn_8007A994(p + length, SEPARATORS, &length);
+    p += length;
+    p = fn_8007A994(p, SEPARATORS, &length);
     while (p != 0 && p - text < size && *p == '\t') {
         if (p[1] == 'M' && p[2] == 'B' && p[3] == '_') {
             while (p[length] != '\n') {
@@ -416,7 +431,8 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
             int param = FindName(PARAM_NAMES, p + 1, length - 1);
             if (param == -1) {
                 MaterialTexture texture(FindName(TEXTURE_NAMES, p + 1, length - 1));
-                p = texture.fn_8007B260(file, this, p + length);
+                p += length;
+                p = texture.fn_8007B260(file, this, p);
                 length = 0;
                 textures.push_back(texture);
             } else {
@@ -425,7 +441,8 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                         if (p[length + 1] == '\n' || p[length + 1] == '\r') {
                             strcpy(name, "");
                         } else {
-                            p = fn_8007A994(p + length, SEPARATORS, &length);
+                            p += length;
+                            p = fn_8007A994(p, SEPARATORS, &length);
                             memcpy(name, p, length);
                             name[length] = 0;
                             mNameCrc = crc32(name);
@@ -435,14 +452,16 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                         if (p[length + 1] == '\n' || p[length + 1] == '\r') {
                             strcpy(shader, "");
                         } else {
-                            p = fn_8007A994(p + length, SEPARATORS, &length);
+                            p += length;
+                            p = fn_8007A994(p, SEPARATORS, &length);
                             memcpy(shader, p, length);
                             shader[length] = 0;
                             mShaderCrc = crc32(shader);
                         }
                         break;
                     case 4: {
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         int source = FindName(COLOR_SOURCE_NAMES, p, length);
                         if (source == 0) {
                             mMatSrc = 1;
@@ -452,7 +471,8 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                         break;
                     }
                     case 5: {
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         int source = FindName(COLOR_SOURCE_NAMES, p, length);
                         if (source == 0) {
                             mSpecSrc = 1;
@@ -462,7 +482,8 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                         break;
                     }
                     case 6: {
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         int source = FindName(COLOR_SOURCE_NAMES, p, length);
                         if (source == 0) {
                             mAmbSrc = 1;
@@ -474,82 +495,112 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                         break;
                     }
                     case 2:
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         mUnk18.r = 255.0f * atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         mUnk18.g = 255.0f * atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         mUnk18.b = 255.0f * atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         mUnk18.a = 255.0f * atof(p);
                         break;
                     case 3:
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         mUnk1C.r = 255.0f * atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         mUnk1C.g = 255.0f * atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         mUnk1C.b = 255.0f * atof(p);
                         break;
                     case 7:
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         mUnk20.r = 255.0f * atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         mUnk20.g = 255.0f * atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         mUnk20.b = 255.0f * atof(p);
                         break;
                     case 16:
                     case 17:
                     case 18: {
                         int index = param - 16;
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         mRegColor[index].r = 255.0f * atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         mRegColor[index].g = 255.0f * atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         mRegColor[index].b = 255.0f * atof(p);
                         break;
                     }
                     case 19: {
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         MaterialAnimation animation;
                         animation.mType = FindName(TEXTURE_NAMES, p, length);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         animation.mScaleX = atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         animation.mScaleY = atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         animation.mRotate = atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         animation.mTransX = atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         animation.mTransY = atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         animation.mIndScaleX = atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         animation.mIndScaleY = atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         animation.mIndRotate = atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         animation.mIndTransX = atof(p);
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         animation.mIndTransY = atof(p);
                         animation.mHasInd = 0.0f != animation.mIndScaleX || 0.0f != animation.mIndScaleY ||
                                             0.0f != animation.mIndRotate || 0.0f != animation.mIndTransX ||
                                             0.0f != animation.mIndTransY;
                         if (p[length] == ',') {
-                            p = fn_8007A994(p + length, SEPARATORS, &length);
+                            p += length;
+                            p = fn_8007A994(p, SEPARATORS, &length);
                             animation.mWaveX.x = atof(p);
-                            p = fn_8007A994(p + length, SEPARATORS, &length);
+                            p += length;
+                            p = fn_8007A994(p, SEPARATORS, &length);
                             animation.mWaveX.y = atof(p);
-                            p = fn_8007A994(p + length, SEPARATORS, &length);
+                            p += length;
+                            p = fn_8007A994(p, SEPARATORS, &length);
                             animation.mWaveX.z = atof(p);
-                            p = fn_8007A994(p + length, SEPARATORS, &length);
+                            p += length;
+                            p = fn_8007A994(p, SEPARATORS, &length);
                             animation.mWaveY.x = atof(p);
-                            p = fn_8007A994(p + length, SEPARATORS, &length);
+                            p += length;
+                            p = fn_8007A994(p, SEPARATORS, &length);
                             animation.mWaveY.y = atof(p);
-                            p = fn_8007A994(p + length, SEPARATORS, &length);
+                            p += length;
+                            p = fn_8007A994(p, SEPARATORS, &length);
                             animation.mWaveY.z = atof(p);
                             animation.mHasWave = 0.0f != animation.mWaveX.x || 0.0f != animation.mWaveX.y ||
                                                  0.0f != animation.mWaveX.z || 0.0f != animation.mWaveY.x ||
@@ -559,11 +610,13 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                         break;
                     }
                     case 8:
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         mSpecPower = atof(p);
                         break;
                     case 15: {
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         float brightness = atof(p);
                         mBrightness = 0;
                         if (brightness < 1.0f) {
@@ -578,21 +631,26 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                         break;
                     }
                     case 9:
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
-                        mState.mFog = GetText(p, length) == "ON";
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
+                        mState.mFog = std::string("ON") == std::string(p, length);
                         break;
                     case 10:
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
-                        SetCullBack(GetText(p, length) == "front");
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
+                        SetCullBack(std::string("front") == std::string(p, length));
                         break;
                     case 11:
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         break;
                     case 12:
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         break;
                     case 13: {
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         int mode = FindName(MODE_NAMES, p, length);
                         if (mode == 4 || mode == 7) {
                             mUnk48 |= 2;
@@ -611,25 +669,29 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                         break;
                     }
                     case 14: {
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
-                        std::string lighting = GetText(p, length);
-                        mLighting = lighting.compare("OFF") == 0 ? 0 : lighting.compare("ON") == 0 ? 2 : 3;
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
+                        std::string lighting(p, length);
+                        mLighting = lighting == "OFF" ? 0 : lighting == "ON" ? 3 : 2;
                         break;
                     }
                     case 20:
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
-                        if (GetText(p, length) == "Project") {
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
+                        if (std::string("Project") == std::string(p, length)) {
                             mUnk48 |= 1;
                         }
                         break;
                     case 21:
-                        p = fn_8007A994(p + length, SEPARATORS, &length);
+                        p += length;
+                        p = fn_8007A994(p, SEPARATORS, &length);
                         mSortPriority = atoi(p);
                         break;
                 }
             }
         }
-        p = fn_8007A994(p + length, SEPARATORS, &length);
+        p += length;
+        p = fn_8007A994(p, SEPARATORS, &length);
     }
 
     std::sort(textures.begin(), textures.end());
@@ -642,7 +704,8 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
     mAnimations = mAnimationNum == 0 ? 0 : new (MEMORY_TAG_6, "", "", 0) MaterialAnimation[mAnimationNum];
     for (int i = 0; i < mAnimationNum; i++) {
         mAnimations[i] = animations[i];
-        mAnimations[i].mTexture = FindTexture(mAnimations[i].mType);
+        int type = mAnimations[i].mType;
+        mAnimations[i].mTexture = FindTexture(type);
     }
     fn_80081080(shader);
     fn_80081D00();
@@ -725,7 +788,9 @@ void Material::fn_8007FAF0(int mode) {
 
 void Material::fn_8007FE5C(const MaterialChunk* chunk) {
     int func = fn_800D1C60(chunk->mDepthFunc);
-    SetDepth(chunk->mDepthTest, func, chunk->mDepthWrite);
+    mState.mDepthTest = chunk->mDepthTest;
+    mState.mDepthFunc = func;
+    mState.mDepthWrite = chunk->mDepthWrite;
     int src = fn_800D1CD4(chunk->mBlendSrc);
     int dst = fn_800D1CD4(chunk->mBlendDst);
     if (chunk->mUnk074 != 0 || chunk->mBlendMode == 1) {
@@ -765,16 +830,18 @@ void Material::fn_8007FE5C(const MaterialChunk* chunk) {
 }
 
 void Material::fn_80080048(float time) {
+    MaterialTexture* texture;
+    float x, y, width, height;
     for (int i = 0; i < mAnimationNum; i++) {
         MaterialAnimation& animation = mAnimations[i];
-        MaterialTexture* texture = animation.mTexture;
+        texture = animation.mTexture;
         if (texture == 0) {
             continue;
         }
-        float x = texture->GetTransX() + animation.mTransX * RenderConfig::GetInstance()->GetFrameStep();
-        float width = texture->GetScaleX();
+        x = texture->GetTransX() + animation.mTransX * RenderConfig::GetInstance()->GetFrameStep();
+        width = texture->GetScaleX();
         if (animation.mHasWave) {
-            animation.mTimeX = fmod(animation.mTimeX + time, 6.2831855f / animation.mWaveX.y);
+            animation.mTimeX = fmodf(animation.mTimeX + time, 6.2831855f / animation.mWaveX.y);
             float wave = animation.mWaveX.x * (float)sin(animation.mWaveX.y * animation.mTimeX + animation.mWaveX.z);
             x += wave;
         }
@@ -786,10 +853,10 @@ void Material::fn_80080048(float time) {
         }
         texture->SetTransX(x);
 
-        float y = texture->GetTransY() + animation.mTransY * RenderConfig::GetInstance()->GetFrameStep();
-        float height = texture->GetScaleY();
+        y = texture->GetTransY() + animation.mTransY * RenderConfig::GetInstance()->GetFrameStep();
+        height = texture->GetScaleY();
         if (animation.mHasWave) {
-            animation.mTimeY = fmod(animation.mTimeY + time, 6.2831855f / animation.mWaveY.y);
+            animation.mTimeY = fmodf(animation.mTimeY + time, 6.2831855f / animation.mWaveY.y);
             float wave = animation.mWaveY.x * (float)sin(animation.mWaveY.y * animation.mTimeY + animation.mWaveY.z);
             y += wave;
         }
@@ -802,23 +869,23 @@ void Material::fn_80080048(float time) {
         texture->SetTransY(y);
 
         if (animation.mHasInd) {
-            float indX = texture->GetIndTransX() + animation.mIndTransX * RenderConfig::GetInstance()->GetFrameStep();
-            if (indX < 0.0f) {
-                indX += texture->GetIndScaleX();
+            x = texture->GetIndTransX() + animation.mIndTransX * RenderConfig::GetInstance()->GetFrameStep();
+            if (x < 0.0f) {
+                x += texture->GetIndScaleX();
             }
-            if (indX > texture->GetIndScaleX()) {
-                indX -= texture->GetIndScaleX();
+            if (x > texture->GetIndScaleX()) {
+                x -= texture->GetIndScaleX();
             }
-            texture->SetIndTransX(indX);
+            texture->SetIndTransX(x);
 
-            float indY = texture->GetIndTransY() + animation.mIndTransY * RenderConfig::GetInstance()->GetFrameStep();
-            if (indY < 0.0f) {
-                indY += texture->GetIndScaleY();
+            y = texture->GetIndTransY() + animation.mIndTransY * RenderConfig::GetInstance()->GetFrameStep();
+            if (y < 0.0f) {
+                y += texture->GetIndScaleY();
             }
-            if (indY > texture->GetIndScaleY()) {
-                indY -= texture->GetIndScaleY();
+            if (y > texture->GetIndScaleY()) {
+                y -= texture->GetIndScaleY();
             }
-            texture->SetIndTransY(indY);
+            texture->SetIndTransY(y);
         }
     }
 }
@@ -882,7 +949,8 @@ void Material::fn_80080584(const Material* other) {
     mAnimations = mAnimationNum == 0 ? 0 : new (MEMORY_TAG_6, "", "", 0) MaterialAnimation[mAnimationNum];
     for (int i = 0; i < mAnimationNum; i++) {
         mAnimations[i] = other->mAnimations[i];
-        mAnimations[i].mTexture = FindTexture(mAnimations[i].mType);
+        int type = mAnimations[i].mType;
+        mAnimations[i].mTexture = FindTexture(type);
     }
     mReflectivity = other->mReflectivity;
     mChannel = other->mChannel;
@@ -905,15 +973,14 @@ void Material::fn_80080C20(const std::string& path, const boost::function<Textur
     for (int i = 0; i < mTextureNum; i++) {
         std::string name(mTextures[i].mName.c_str());
         Texture* texture = 0;
-        bool isEmpty = find.empty();
-        if (!isEmpty) {
+        if (!find.empty()) {
             texture = find(name);
         }
         if (texture != 0) {
             mTextures[i].SetTexture(texture);
-        } else if (name.compare("") != 0) {
+        } else if (name != "") {
             char file[256];
-            if (name.compare("bake_tex") == 0) {
+            if (name == "bake_tex") {
                 sprintf(file, "data/texture/sys_gray.texture");
             } else {
                 sprintf(file, "%s/textures/%s.texture", path.c_str(), name.c_str());
@@ -979,7 +1046,7 @@ unsigned int Material::fn_800816A8() const {
 }
 
 void Material::fn_800816B4(MindowsFolder* parent, const char* name) {
-    char title[32];
+    char title[256];
     if (name != 0) {
         sprintf(title, "%s", name);
     } else {

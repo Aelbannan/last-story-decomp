@@ -14,6 +14,8 @@ extern BOOL __DVDLongFileNameFlag;
 
 void __DVDFSInit(void);
 s32 DVDConvertPathToEntrynum(const char* path);
+BOOL DVDFastOpenDir(s32 entrynum, DVDDir* dir);
+BOOL DVDReadDir(DVDDir* dir, DVDDirEntry* dirent);
 BOOL DVDFastOpen(s32 entrynum, DVDFileInfo* info);
 BOOL DVDOpen(const char* path, DVDFileInfo* info);
 BOOL DVDClose(DVDFileInfo* info);

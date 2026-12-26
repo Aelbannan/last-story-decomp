@@ -158,6 +158,11 @@ public:
         clear_rep();
         init(s, traits::length(s));
     }
+    // Inlined in 0x8007C46C.
+    basic_string(const charT* s, size_type n) {
+        clear_rep();
+        init(s, n);
+    }
     ~basic_string() {
         if (is_long()) {
             Allocator().deallocate(rep().l.data, rep().l.capacity);
@@ -709,6 +714,11 @@ inline bool operator==(const basic_string<charT, traits, Allocator>& a,
 template <typename charT, typename traits, typename Allocator>
 inline bool operator==(const basic_string<charT, traits, Allocator>& a, const charT* b) {
     return a.compare(b) == 0;
+}
+
+template <typename charT, typename traits, typename Allocator>
+inline bool operator!=(const basic_string<charT, traits, Allocator>& a, const charT* b) {
+    return !(a == b);
 }
 
 template <typename charT, typename traits, typename Allocator>

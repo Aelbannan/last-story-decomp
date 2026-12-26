@@ -3,6 +3,7 @@
 #include "MemoryTag.h"
 #include "atn/Loader.h"
 #include "atn/MemoryManager.h"
+#include "atn/StringUtil.h"
 
 #include <revolution/DVD.h>
 #include <stdarg.h>
@@ -123,19 +124,19 @@ std::string fn_8006B53C(const std::string& path) {
 std::string fn_8006B594(const std::string& path) {
     std::string result = path;
     std::string directory = s_langNames[s_lang];
-    directory += "/";
+    directory += ".";
     unsigned long pos = result.find(directory);
     if (pos != std::string::npos) {
         result.replace(pos, directory.length() - 1, "");
     }
     directory = s_langNames[s_subLang];
-    directory += "/";
+    directory += ".";
     pos = result.find(directory);
     if (pos != std::string::npos) {
         result.replace(pos, directory.length() - 1, "");
     }
     directory = s_langNames[LANG_NUM];
-    directory += "/";
+    directory += ".";
     pos = result.find(directory);
     if (pos != std::string::npos) {
         result.replace(pos, directory.length() - 1, "");
@@ -152,13 +153,9 @@ const char* GetLangTypeStr() {
 }
 
 void fn_8006BA54(int lang) {
-    if (lang < 0) {
-        return;
+    if (0 <= lang && lang < LANG_NUM) {
+        s_lang = lang;
     }
-    if (lang >= LANG_NUM) {
-        return;
-    }
-    s_lang = lang;
 }
 
 int fn_8006BA6C() {
@@ -166,13 +163,9 @@ int fn_8006BA6C() {
 }
 
 void fn_8006BA74(int lang) {
-    if (lang < 0) {
-        return;
+    if (0 <= lang && lang < LANG_NUM) {
+        s_subLang = lang;
     }
-    if (lang >= LANG_NUM) {
-        return;
-    }
-    s_subLang = lang;
 }
 
 char* FileReadBuffer(const char* name, unsigned int& size, bool direct) {
@@ -183,9 +176,8 @@ char* FileReadBuffer(const char* name, unsigned int& size, bool direct) {
     DVDFileInfo info;
     if (DVDOpen(name, &info)) {
         size = info.size;
-        unsigned int length = (size + 0x1F) & ~0x1F;
-        buffer = (char*)MemoryManager::Instance()->AllocFromMem2(length, 0x20, MEMORY_TAG_1, "", "", 0, 0);
-        DVDReadPrio(&info, buffer, length, 0, 2);
+        buffer = (char*)MemoryManager::Instance()->AllocFromMem2(ROUND_UP(size, 32), 0x20, MEMORY_TAG_1, "", "", 0, 0);
+        DVDReadPrio(&info, buffer, ROUND_UP(size, 32), 0, 2);
         DVDClose(&info);
     }
     return buffer;
@@ -199,11 +191,12 @@ void FileFreeBuffer(char* buffer, bool direct) {
     }
 }
 
-FileList::FileList() : mCount(0) {}
+FileList::FileList() {
+    Clear();
+}
 
 FileList::~FileList() {
-    mCount = 0;
-    mStrings.clear();
+    Clear();
 }
 
 int FileList::fn_8006BD78(const char* format, ...) {
@@ -216,6 +209,115 @@ int FileList::fn_8006BD78(const char* format, ...) {
     work.mName = buffer;
     mStrings.push_back(work);
     return ++mCount;
+}
+
+int FileList::fn_8006C300(const char* name, int ignoreCase) {
+    char upperEntry[0x100];
+    char upperName[0x100];
+    const char* text;
+    int result = -1;
+    if (ignoreCase != 0) {
+        strcpy(upperName, name);
+        fn_800DC978(upperName);
+        text = upperName;
+    } else {
+        text = name;
+    }
+    for (int i = 0; i < mCount; i++) {
+        const char* entry;
+        if (ignoreCase != 0) {
+            strcpy(upperEntry, GetName(i));
+            fn_800DC978(upperEntry);
+            entry = upperEntry;
+        } else {
+            entry = GetName(i);
+        }
+        if (strstr(entry, text) != 0) {
+            result = i;
+            break;
+        }
+    }
+    return result;
+}
+
+// Directory that is read after the entries of the current one, sizeof 0x10. The names are descriptive.
+struct DirectoryNode {
+    DirectoryNode* mNext;  // +0x00
+    DVDDirEntry mEntry;    // +0x04
+};
+
+int GetFileList(FileList& list, const char* path, const char* extension, unsigned int flags) {
+    int count = 0;
+    DirectoryNode* directories = 0;
+    DirectoryNode** last = &directories;
+    int entryNum = DVDConvertPathToEntrynum(path);
+    if (entryNum >= 0) {
+        DVDDir dir;
+        if (DVDFastOpenDir(entryNum, &dir)) {
+            const char* name;
+            while (true) {
+                DVDDirEntry entry;
+                if (!DVDReadDir(&dir, &entry)) {
+                    if (flags & 1) {
+                        DirectoryNode* node = directories;
+                        while (node != 0) {
+                            char directory[0x100];
+                            if (path[0] != '/') {
+                                strcpy(directory, "/");
+                            } else {
+                                strcpy(directory, "");
+                            }
+                            strcat(directory, path);
+                            if (path[strlen(path) - 1] != '/') {
+                                strcat(directory, "/");
+                            }
+                            strcat(directory, node->mEntry.name);
+                            count += GetFileList(list, directory, extension, flags);
+                            DirectoryNode* previous = node;
+                            node = node->mNext;
+                            delete previous;
+                        }
+                    }
+                    break;
+                }
+                name = entry.name;
+                if (strcmp(name, ".svn") == 0) {
+                    continue;
+                }
+                if (entry.isDir) {
+                    if (flags & 0x10000) {
+                        list.fn_8006BD78("%s/%s", path, name);
+                    } else {
+                        list.fn_8006BD78(name);
+                    }
+                    list.mStrings[list.mCount - 1].mType = 1;
+                    count++;
+                    if (flags & 1) {
+                        if ((*last = new (MEMORY_TAG_1, "", "", 0) DirectoryNode) == 0) {
+                            break;
+                        }
+                        DirectoryNode* directory = *last;
+                        directory->mNext = 0;
+                        memcpy(&directory->mEntry, &entry, sizeof(entry));
+                        last = &directory->mNext;
+                    }
+                } else if (extension == 0 || strcmp(extension, "*") == 0 ||
+                           strcmp(name + strlen(name) - strlen(extension), extension) == 0) {
+                    if (flags & 0x10000) {
+                        list.fn_8006BD78("%s/%s", path, name);
+                    } else {
+                        list.fn_8006BD78(name);
+                    }
+                    list.mStrings[list.mCount - 1].mType = 2;
+                    count++;
+                }
+            }
+        }
+    }
+    if (Loader::sInstance != 0) {
+        count += Loader::sInstance->fn_8046F544(&list, path, extension, flags);
+    }
+    return count;
 }
 
 }  // namespace atn

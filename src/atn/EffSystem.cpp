@@ -16,6 +16,8 @@
 #define EFF_MIN(a, b) ((a) < (b) ? (a) : (b))
 // The larger one of two values. The game computes the arguments again for the result.
 #define EFF_MAX(a, b) ((a) > (b) ? (a) : (b))
+// Largest absolute value of the three parts. A macro: fn_80230F3C reads the parts again for every use.
+#define EFF_MAX_ABS(v) EFF_MAX(fabsf((v).x), EFF_MAX(fabsf((v).y), fabsf((v).z)))
 
 namespace atn {
 namespace eff {
@@ -106,11 +108,6 @@ inline void ClampColor(Color& color) {
     }
 }
 
-// Largest absolute value of the three parts.
-inline float GetMaxAbs(const Vector3& v) {
-    return EFF_MAX(fabsf(v.x), EFF_MAX(fabsf(v.y), fabsf(v.z)));
-}
-
 inline int GetIndex(const EffectSub* sub, const EffectParam* param) {
     return param - sub->mParams;
 }
@@ -119,8 +116,8 @@ inline bool HasCurve(const EffectSub* sub, int index, unsigned int flag) {
     return (sub->mCurveFlags[index] & flag) == flag;
 }
 // Which parts of the color have curves: 0 none, 1 one half, 2 the color and the alpha.
-inline int GetColorCurves(unsigned int flags) {
-    return (flags >> 4 & 1) + (flags >> 5 & 1);
+inline int GetColorCurves(const EffectSub* sub, int index) {
+    return (sub->mCurveFlags[index] >> 4 & 1) + (sub->mCurveFlags[index] >> 5 & 1);
 }
 
 inline bool IsGroup(const EfpInstance* efp, const void* key, int group) {
@@ -134,10 +131,10 @@ void fn_8022C9C8(const Locator* locator, const Matrix3x4* local, Matrix3x4* matr
 void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, const Matrix3x4* inverseView,
                  Scene* scene);
 int fn_80230780(const EffectSub* sub, Emitter* emitter, const EffectParam* param, NB_PTCL* particle, float time);
-void fn_80230F3C(Emitter* emitter, NB_PTCL* particle);
+void fn_80230F3C(Emitter* emitter, const NB_PTCL* particle);
 void fn_80231508(NB_PTCL* particle);
 void fn_80231754(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* matrix);
-int fn_8023193C(Emitter* emitter, const EffectParam* param, NB_PTCL* particle, const Vector3* oldPosition,
+int fn_8023193C(const Emitter* emitter, const EffectParam* param, NB_PTCL* particle, const Vector3* oldPosition,
                 const Matrix3x4* matrix, int isNew);
 float fn_8023329C(int kind, int index, const EffectSub* sub, float time, float value, int multiply);
 void fn_80233348(Vector3* position, NB_PTCL* particle, int index, const Emitter* emitter);
@@ -375,24 +372,24 @@ void fn_8022C9C8(const Locator* locator, const Matrix3x4* local, Matrix3x4* matr
 
 // 0x8022D078
 void NB_EFF_DIRECTOR::fn_8022D078(float step) {
-    float rest = step * RenderConfig::instance_->mFrameStep;
+    step *= RenderConfig::instance_->mFrameStep;
     sStep = 1.0f;
     sFullStep = 1;
-    while (rest > 0.0f) {
+    while (step > 0.0f) {
         mUnk68++;
-        if (rest < 1.0f) {
-            sStep = rest;
-            mTime += rest;
+        if (step < 1.0f) {
+            sStep = step;
+            mTime += step;
             if (mTime < 1.0f) {
                 sFullStep = 0;
             }
             mTime = fmod(mTime, 1.0);
-            rest = 0.0f;
+            step = 0.0f;
         } else {
-            rest -= 1.0f;
+            step -= 1.0f;
         }
-        float currentStep = sStep;
         Emitter* emitter = GetFirstEmitter();
+        float currentStep = sStep;
         while (emitter != 0) {
             sStep = currentStep * emitter->mStepScale;
             if ((emitter->mFlags & Emitter::FLAG_2) == Emitter::FLAG_2 || emitter->mDelete != 0 ||
@@ -480,13 +477,13 @@ int fn_8022D328(const Emitter* emitter, int arg1) {
 
 // 0x8022D478
 void NB_EFF_DIRECTOR::fn_8022D478(int arg1) {
-    RenderManager* manager = RenderManager::instance_;
+    const Camera& camera = RenderManager::instance_->mCamera;
     Emitter* emitter = GetFirstEmitter();
     while (mBusy != 0) {
     }
     mBusy = 1;
-    Matrix3x4 view = manager->mCamera.mViewMtx;
-    Matrix3x4 inverseView = manager->mCamera.mInverseViewMtx;
+    Matrix3x4 view = camera.mViewMtx;
+    Matrix3x4 inverseView = camera.mInverseViewMtx;
     for (; emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
         if (emitter->mParticles == 0 || !fn_8022D328(emitter, arg1)) {
             continue;
@@ -504,11 +501,11 @@ void NB_EFF_DIRECTOR::fn_8022D478(int arg1) {
             sceneSphere = sphere;
             PSMTXMultVec(scene->mUnk124.m, (const Vec*)&sphere.mCenter, (Vec*)&sphere.mCenter);
         }
-        if (!manager->mCamera.mFrustum.fn_8004FF58(sphere)) {
+        if (!camera.mFrustum.fn_8004FF58(sphere)) {
             continue;
         }
         if (RenderManager::instance_->mKind == 4) {
-            view = manager->mCamera.mViewMtx * scene->mUnk124;
+            view = camera.mViewMtx * scene->mUnk124;
             inverseView = GetInverse(view);
         } else if ((emitter->mParam->mFlags & 4) == 4) {
             scene = RenderManager::instance_->fn_800C122C(sceneSphere);
@@ -648,8 +645,7 @@ void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, con
     rect.y = particle->mTexRect.y;
     rect.z = particle->mTexRect.z;
     rect.w = particle->mTexRect.w;
-    Color color(emitter->mColor.r * particle->mColor.r, emitter->mColor.g * particle->mColor.g,
-                emitter->mColor.b * particle->mColor.b, emitter->mColor.a * particle->mColor.a);
+    Color color = emitter->mColor * particle->mColor;
     Vector3 position;
     if (0.0f != param->mUnk60) {
         Vector3 direction = GetTranslation(*inverseView) - particle->mPosition;
@@ -1000,7 +996,7 @@ void NB_EFF_DIRECTOR::fn_802301EC(Emitter* emitter, const EffectParam* param, co
     int num = param->mNum >= 1 ? param->mNum : 1;
     fn_80230034(emitter, param, matrix, &time, &interval, &num);
     int index = GetIndex(emitter->mSub, param);
-    if ((emitter->mSub->mCurveFlags[index] & CURVE_FLAG_POSITION) == CURVE_FLAG_POSITION && param->mDuration > 0) {
+    if (HasCurve(emitter->mSub, index, CURVE_FLAG_POSITION) && param->mDuration > 0) {
         Matrix3x4 rotation = GetRotationMatrix(emitter->mStartMatrix);
         emitter->mMatrix = emitter->mStartMatrix;
         float rate = (emitter->mTime - param->mDelay) / param->mDuration;
@@ -1042,12 +1038,12 @@ void NB_EFF_DIRECTOR::fn_802301EC(Emitter* emitter, const EffectParam* param, co
 
 // 0x80230780: gives a new particle its first values.
 int fn_80230780(const EffectSub* sub, Emitter* emitter, const EffectParam* param, NB_PTCL* particle, float time) {
-    const EffectEntry* entry = &sub->mEntries[param->mEntry];
-    if (entry->mType104 == 1) {
+    if (sub->mEntries[param->mEntry].mType104 == 1) {
         particle->mModel = sub->mResults[param->mEntry].mModel;
         particle->mLife = param->mLife;
         particle->mEntry = &sub->mEntries[param->mEntry];
     } else {
+        const EffectEntry* entry = &sub->mEntries[param->mEntry];
         particle->mEntry = entry;
         if (entry->mRandomFrame == 1) {
             particle->mUnk20 = entry->mFrameNum != 0 ? rand() % entry->mFrameNum : 0;
@@ -1078,7 +1074,9 @@ int fn_80230780(const EffectSub* sub, Emitter* emitter, const EffectParam* param
     int index = GetIndex(emitter->mSub, param);
     Vector3 position;
     fn_80233348(&position, particle, index, emitter);
-    position *= emitter->mScale;
+    position.x *= emitter->mScale;
+    position.y *= emitter->mScale;
+    position.z *= emitter->mScale;
     if (param->mPositionLock != 0) {
         position.y = particle->mPositionRatio[0] * position.x;
         position.z = particle->mPositionRatio[1] * position.x;
@@ -1102,7 +1100,7 @@ int fn_80230780(const EffectSub* sub, Emitter* emitter, const EffectParam* param
         particle->mScale.y = particle->mScaleRatio[0] * particle->mScale.x;
         particle->mScale.z = particle->mScaleRatio[1] * particle->mScale.x;
     }
-    if ((emitter->mSub->mCurveFlags[index] & CURVE_FLAG_40) == CURVE_FLAG_40) {
+    if (HasCurve(emitter->mSub, index, CURVE_FLAG_40)) {
         particle->mUnkCC = fn_8023329C(CURVE_18, index, emitter->mSub, 0.0f, particle->mRandomCC, 0);
         particle->mUnkCC *= emitter->mScale;
     } else {
@@ -1131,7 +1129,7 @@ int fn_80230780(const EffectSub* sub, Emitter* emitter, const EffectParam* param
         ClampColor(particle->mColor);
     }
     const EffectSub* curves = emitter->mSub;
-    if ((curves->mCurveFlags[index] & CURVE_FLAG_100) == CURVE_FLAG_100) {
+    if (HasCurve(curves, index, CURVE_FLAG_100)) {
         particle->mUnkDC = fn_8023329C(CURVE_10, index, curves, 0.0f, 0.0f, 0);
         particle->mUnkE0 = fn_8023329C(CURVE_10 + 1, index, curves, 0.0f, 0.0f, 0);
     } else {
@@ -1196,13 +1194,14 @@ int fn_80230780(const EffectSub* sub, Emitter* emitter, const EffectParam* param
 }
 
 // 0x80230F3C: makes the radius of the effect large enough for a particle.
-void fn_80230F3C(Emitter* emitter, NB_PTCL* particle) {
+void fn_80230F3C(Emitter* emitter, const NB_PTCL* particle) {
     const EffectEntry* entry = particle->mEntry;
     const EffectParam* param = emitter->mParam;
     float radius;
     if (entry->mType104 == 1) {
         const ModelBase* model = particle->mModel;
-        float scale = GetMaxAbs(particle->mScale) * entry->mRadius;
+        float scale = EFF_MAX_ABS(particle->mScale);
+        scale *= entry->mRadius;
         float size = scale * model->mBoundRadius;
         size += scale * model->mBoundCenter.fn_8000D3A4();
         switch (emitter->mLocator.mType) {
@@ -1210,14 +1209,14 @@ void fn_80230F3C(Emitter* emitter, NB_PTCL* particle) {
                 if ((emitter->mLocator.mFlags & 1) != 1) {
                     const LocatorNode* node = static_cast<const LocatorNode*>(emitter->mLocator.mSource);
                     Vector3 nodeScale = GetScale(node->mMatrix);
-                    size *= EFF_MAX(1.0f, GetMaxAbs(nodeScale));
+                    size *= EFF_MAX(1.0f, EFF_MAX_ABS(nodeScale));
                 }
                 break;
             case Locator::TYPE_MATRIX:
                 if ((emitter->mLocator.mFlags & 1) != 1) {
                     const Matrix3x4* matrix = static_cast<const Matrix3x4*>(emitter->mLocator.mSource);
                     Vector3 matrixScale = GetScale(*matrix);
-                    size *= EFF_MAX(1.0f, GetMaxAbs(matrixScale));
+                    size *= EFF_MAX(1.0f, EFF_MAX_ABS(matrixScale));
                 }
                 break;
         }
@@ -1226,14 +1225,16 @@ void fn_80230F3C(Emitter* emitter, NB_PTCL* particle) {
         radius = 0.0f;
         for (unsigned int i = 0; i < particle->mTrail.mCount; i++) {
             const EffTraceInfo& point = particle->mTrail[i];
-            float size = point.mSize * particle->mEntry->mRadius;
+            float size = point.mSize;
+            size *= particle->mEntry->mRadius;
             float distance = (point.mPosition - emitter->mPosition).fn_8000D3A4() + fn_80011220(size);
             if (distance > radius) {
                 radius = distance;
             }
         }
     } else {
-        float size = GetMaxAbs(particle->mScale) * entry->mRadius;
+        float scale = EFF_MAX_ABS(particle->mScale);
+        float size = scale * entry->mRadius;
         radius = (particle->mPosition - emitter->mPosition).fn_8000D3A4() + fn_80011220(size);
     }
     radius = EFF_MAX(0.01f, radius);
@@ -1292,7 +1293,7 @@ void fn_80231754(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* matrix) {
 }
 
 // 0x8023193C: one step of a particle. Returns 1 when it has ended.
-int fn_8023193C(Emitter* emitter, const EffectParam* param, NB_PTCL* particle, const Vector3* oldPosition,
+int fn_8023193C(const Emitter* emitter, const EffectParam* param, NB_PTCL* particle, const Vector3* oldPosition,
                 const Matrix3x4* matrix, int isNew) {
     if (particle->mLife > 0.0f && particle->mLife <= particle->mTime && param->mLife != 0) {
         return 1;
@@ -1303,15 +1304,16 @@ int fn_8023193C(Emitter* emitter, const EffectParam* param, NB_PTCL* particle, c
         return 1;
     }
     if (particle->mEntry->mType104 != 1) {
-        particle->mUnk24 = fn_8022D790(&particle->mTexRect, particle->mEntry,
-                                       (int)(particle->mTime * param->mAnimeSpeed),
-                                       (int)particle->mLife, &particle->mUnk20, particle->mUnk24);
+        int time = (int)(particle->mTime * param->mAnimeSpeed);
+        particle->mUnk24 = fn_8022D790(&particle->mTexRect, particle->mEntry, time, (int)particle->mLife,
+                                       &particle->mUnk20, particle->mUnk24);
     }
     if (isNew) {
         return 0;
     }
     int index = GetIndex(emitter->mSub, param);
     const EffectSub* sub = emitter->mSub;
+    float bounce;
     float rate = particle->mTime / particle->mLife;
 
     if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & CURVE_FLAG_ROTATION) != CURVE_FLAG_ROTATION) {
@@ -1393,10 +1395,9 @@ int fn_8023193C(Emitter* emitter, const EffectParam* param, NB_PTCL* particle, c
                 fn_8023329C(CURVE_VELOCITY + 2, index, sub, rate, particle->mRandomVelocity.z, multiply);
             particle->mVelocity *= emitter->mScale;
         } else {
-            float scale = emitter->mScale;
-            particle->mVelocity.x += sStep * (param->mVelocityAdd.x * scale);
-            particle->mVelocity.y += sStep * (param->mVelocityAdd.y * scale);
-            particle->mVelocity.z += sStep * (param->mVelocityAdd.z * scale);
+            particle->mVelocity.x += sStep * (param->mVelocityAdd.x * emitter->mScale);
+            particle->mVelocity.y += sStep * (param->mVelocityAdd.y * emitter->mScale);
+            particle->mVelocity.z += sStep * (param->mVelocityAdd.z * emitter->mScale);
             if (sFullStep != 0) {
                 particle->mVelocity.x *= param->mVelocityScale.x;
                 particle->mVelocity.y *= param->mVelocityScale.y;
@@ -1417,12 +1418,10 @@ int fn_8023193C(Emitter* emitter, const EffectParam* param, NB_PTCL* particle, c
                 ground += GetTranslation(*matrix).y;
             }
             if (bottom <= ground) {
-                float bounce;
                 particle->mVelocity.y *= -param->mBounce;
                 if (particle->mVelocity.y < sStep * gravity) {
+                    bounce = particle->mVelocity.y = 0.0f;
                     Vector3 offset = particle->mPosition - (particle->mUnk74 + particle->mUnk8C);
-                    bounce = 0.0f;
-                    particle->mVelocity.y = 0.0f;
                     particle->mUnk8C.y = ground + (radius + bounce) - (particle->mUnk74.y + offset.y);
                 } else {
                     particle->mVelocity.y -= sStep * gravity;
@@ -1472,10 +1471,9 @@ int fn_8023193C(Emitter* emitter, const EffectParam* param, NB_PTCL* particle, c
             particle->mScale.z = fn_8023329C(CURVE_SIZE + 2, index, sub, rate, particle->mRandomScale.z, multiply);
             particle->mScale *= emitter->mScale;
         } else {
-            float scale = emitter->mScale;
-            particle->mScale.x += sStep * (param->mSizeAdd.x * scale);
-            particle->mScale.y += sStep * (param->mSizeAdd.y * scale);
-            particle->mScale.z += sStep * (param->mSizeAdd.z * scale);
+            particle->mScale.x += sStep * (param->mSizeAdd.x * emitter->mScale);
+            particle->mScale.y += sStep * (param->mSizeAdd.y * emitter->mScale);
+            particle->mScale.z += sStep * (param->mSizeAdd.z * emitter->mScale);
             if (sFullStep != 0) {
                 particle->mScale.x *= param->mSizeScale.x;
                 particle->mScale.y *= param->mSizeScale.y;
@@ -1490,7 +1488,7 @@ int fn_8023193C(Emitter* emitter, const EffectParam* param, NB_PTCL* particle, c
 
     if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & 0x10) != 0x10) {
         int multiply = param->mColorMul & 1;
-        switch (GetColorCurves(sub->mCurveFlags[index])) {
+        switch (GetColorCurves(sub, index)) {
             case 0:
                 particle->mColor.r += sStep * param->mColorAdd.r;
                 particle->mColor.g += sStep * param->mColorAdd.g;
@@ -1773,8 +1771,9 @@ void NB_EFF_DIRECTOR::fn_802331B0(const void* key, int group, const Vector3& spe
             emitter->mSpeed = speed;
         }
     }
+    EfpInstance* efp;
     for (int i = 0; i < mEfpNum; i++) {
-        EfpInstance* efp = &mEfps[i];
+        efp = &mEfps[i];
         if (IsGroup(efp, key, group)) {
             efp->mSpeed = speed;
         }
@@ -1996,7 +1995,7 @@ void fn_802339A8(Vector3* velocity, NB_PTCL* particle, int index, const Emitter*
 void fn_80233B40(Color* color, NB_PTCL* particle, int index, const Emitter* emitter) {
     const EffectSub* sub = emitter->mSub;
     const EffectParam* param = emitter->mParam;
-    switch (GetColorCurves(sub->mCurveFlags[index])) {
+    switch (GetColorCurves(sub, index)) {
         case 0:
             color->r = param->mColor.r;
             color->g = param->mColor.g;

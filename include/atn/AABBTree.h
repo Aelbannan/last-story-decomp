@@ -37,6 +37,8 @@ public:
     };
 
     AABBTree();
+    // Inlined in 0x8008D78C; the name is descriptive.
+    int IsVisible(const Node* node) const { return mUnk08[node->mUnk00]; }
     virtual ~AABBTree();
     virtual int VFunc01() { return 2; }              // 0x8004620C
     virtual void Render(RenderManager* render) {}    // 0x80046208

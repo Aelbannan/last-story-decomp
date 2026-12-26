@@ -139,6 +139,10 @@ inline Matrix3x4 operator*(const Matrix3x4& matrix, float scale) {
                      matrix.m[2][0] * scale, matrix.m[2][1] * scale, matrix.m[2][2] * scale, matrix.m[2][3] * scale);
 }
 
+inline Matrix3x4 operator*(float scale, const Matrix3x4& matrix) {  // inlined in 0x800909B0
+    return matrix * scale;
+}
+
 inline Matrix3x4 operator+(const Matrix3x4& a, const Matrix3x4& b) {
     return Matrix3x4(a.m[0][0] + b.m[0][0], a.m[0][1] + b.m[0][1], a.m[0][2] + b.m[0][2], a.m[0][3] + b.m[0][3],
                      a.m[1][0] + b.m[1][0], a.m[1][1] + b.m[1][1], a.m[1][2] + b.m[1][2], a.m[1][3] + b.m[1][3],
@@ -545,9 +549,9 @@ inline Vector3 Lerp(const Vector3& a, const Vector3& b, float rate) {
 inline Vector3 fn_8028AC70(const Vector3& a, const Vector3& b, const Vector3& c, const Vector3& d, float t) {
     float t2 = t * t;
     float t3 = t2 * t;
-    return (a * (-t3 + 2.0f * t2 - t) + b * (3.0f * t3 - 5.0f * t2 + 2.0f) + c * (-3.0f * t3 + 4.0f * t2 + t) +
-            d * (t3 - t2)) *
-           0.5f;
+    return ((-t3 + 2.0f * t2 - t) * a + (3.0f * t3 - 5.0f * t2 + 2.0f) * b + (-3.0f * t3 + 4.0f * t2 + t) * c +
+            (t3 - t2) * d) /
+           2.0f;
 }
 
 // 0x800F8524.

@@ -24,7 +24,7 @@ public:
     const char* GetName() const { return mHandle.GetName(); }  // inlined in 0x801AD34C
     // Shares a motion that is already loaded. Inlined in 0x80097A9C, the name is descriptive.
     void Copy(Motion& other) {
-        mHandle.Copy(&other.mHandle);
+        mHandle = other.mHandle;
         mChunk = other.mChunk;
     }
     int IsLoading();  // 0x800A0448: sets mChunk once the file is loaded

@@ -194,7 +194,7 @@ public:
         mAttributes |= 0x10000;
     }
     // The scene it is drawn in. Inlined in 0x80565F38 and 0x80147240, for example; the name is descriptive.
-    Scene* GetScene() const { return mScene == 0 ? RenderManager::instance_->mScene : mScene; }
+    Scene* GetScene() const { return mScene == 0 ? RenderManager::GetInstance()->mScene : mScene; }
     void fn_80094BD8(int a);                                 // 0x80094BD8: changes the materials, 4 or 1
 
     // One node, a part of the tree or all nodes with the same parent: 0x8009385C, 0x80093A1C.
@@ -246,7 +246,7 @@ public:
     Texture* fn_80095B08(const std::string& name);             // 0x80095B08: texture from mTextureOverrides
     void fn_80095CD0();                                        // 0x80095CD0: animates the materials
     void fn_80095D44(int nodeNo0, int nodeNo1);                // 0x80095D44: nodes that the bounding sphere belongs to
-    void fn_80095F10(const Unk208& data);                      // 0x80095F10: sets mUnk208
+    void fn_80095F10(Unk208& data);                            // 0x80095F10: sets mUnk208
 
     bool TestAttribute(ATTRIBUTE_FLAG flag) const { return (mAttributes & flag) == flag; }
     void SetAttribute(unsigned int flags) { mAttributes |= flags; }
@@ -270,6 +270,7 @@ public:
     bool IsNotUnk1() const { return !TestAttribute(ATTRIBUTE_1); }  // inlined in 0x8008D78C, descriptive
     int IsOccluder() const { return TestAttribute(ATTRIBUTE_2) || mLod[0].mHandle.fn_80476194(); }
     bool IsOccluderOrInverted() const { return IsOccluder() || mLod[0].mHandle.fn_804761B0(); }
+    void RenderVisible(RenderManager* pParam);  // inlined in Render, the name is descriptive
     // Bounding sphere of the model for the shadow. Inlined in 0x8008D78C and 0x8008FA24; the name is descriptive.
     Sphere GetShadowSphere() const {
         Sphere sphere;

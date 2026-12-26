@@ -59,8 +59,7 @@ void ModelMaterialSet::fn_80089AD4() {
 int ModelMaterialSet::fn_80089B5C() const {
     for (unsigned int i = 0; i < mMaterials.size(); i++) {
         for (int j = 0; j < mMaterials[i]->mTextureNum; j++) {
-            Texture* texture = mMaterials[i]->mTextures[j].mTexture;
-            if (texture != 0 && texture->IsValid()) {
+            if (mMaterials[i]->mTextures[j].mTexture != 0 && mMaterials[i]->mTextures[j].mTexture->IsValid()) {
                 return 1;
             }
         }
@@ -604,10 +603,10 @@ void ModelBase::DrawRegister() {
         if (IsReflected()) {
             RenderManager::instance_->AddRender(this, 4, mUnk098);
         }
-        if (!TestAttribute(ATTRIBUTE_1000000) && TestAttribute(ATTRIBUTE_10)) {
+        if ((mAttributes & ATTRIBUTE_1000000) != ATTRIBUTE_1000000 && TestAttribute(ATTRIBUTE_10)) {
             RenderManager::instance_->AddRender(this, 8, mUnk098);
         }
-        if (!TestAttribute(ATTRIBUTE_1000000) && TestAttribute(ATTRIBUTE_20)) {
+        if ((mAttributes & ATTRIBUTE_1000000) != ATTRIBUTE_1000000 && TestAttribute(ATTRIBUTE_20)) {
             RenderManager::instance_->AddRender(this, 6, mUnk098);
         }
         if (TestAttribute(ATTRIBUTE_4000)) {
@@ -649,7 +648,7 @@ void ModelBase::VFunc04(RenderManager* pParam) {
 
 void ModelBase::fn_8008D78C(RenderManager* pParam) {
     Sphere sphere = fn_80094F98();
-    mUnk20F_40 = mUnk200.mTree != 0 && mUnk200.mNode != 0 ? mUnk200.mTree->mUnk08[mUnk200.mNode->mUnk00] : 1;
+    mUnk20F_40 = mUnk200.mTree != 0 && mUnk200.mNode != 0 ? mUnk200.mTree->IsVisible(mUnk200.mNode) : 1;
     if (mUnk20F_40 && !pParam->mCamera.mFrustum.fn_8004FF58(sphere)) {
         mUnk20F_40 = 0;
         if (mUnk20F_20 && mUnk20F_10) {
@@ -660,7 +659,8 @@ void ModelBase::fn_8008D78C(RenderManager* pParam) {
         }
     }
     if (mUnk20F_40 && !IsOccluderOrInverted()) {
-        if (RenderConfig::instance_->mUnk1D0 != 0 && pParam->mKind != 0 && !TestAttribute(ATTRIBUTE_2000000)) {
+        if (RenderConfig::instance_->mUnk1D0 != 0 && pParam->mKind != 0 &&
+            (mAttributes & ATTRIBUTE_2000000) != ATTRIBUTE_2000000) {
             AABB box;
             if (IsNotUnk1()) {
                 box.mMin = sphere.mCenter - Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius);
@@ -671,7 +671,7 @@ void ModelBase::fn_8008D78C(RenderManager* pParam) {
             mUnk20F_40 = RenderManager::instance_->fn_800C0A50(box);
         }
     } else if (mUnk20F_40 && IsOccluderOrInverted()) {
-        if ((pParam->mCamera.mPosition - sphere.mCenter).fn_8000D3A4() - sphere.mRadius > RenderConfig::instance_->mUnk1EC) {
+        if (pParam->mCamera.mPosition.GetDistance(sphere.mCenter) - sphere.mRadius > RenderConfig::instance_->mUnk1EC) {
             mUnk20F_40 = 0;
         } else {
             AABB screen = fn_80095300().fn_8006FEBC();
@@ -697,30 +697,35 @@ void ModelBase::fn_8008D78C(RenderManager* pParam) {
     }
 }
 
+inline void ModelBase::RenderVisible(RenderManager* pParam) {
+    int lodNo = mUnk008.mLodNo;
+    Sphere sphere = fn_80094F98();
+    if (pParam->GetKind() == 3 || pParam->GetKind() == 4) {
+        int lodBias = RenderConfig::instance_->mUnk178;
+        mUnk008.mLodNo += lodBias;
+        if (mUnk008.mLodNo >= mLodNum) {
+            mUnk008.mLodNo = mLodNum - 1;
+        }
+    }
+    Matrix3x4 view = pParam->mCamera.mViewMtx;
+    if (TestAttribute(ATTRIBUTE_400) && pParam->mKind == 4) {
+        view = view * GetScene()->GetReflectMatrix();
+    }
+    if (pParam->mKind != 10) {
+        fn_80091A90(view);
+    }
+    fn_8008E818(pParam);
+    const int* remap = mLod[mUnk008.mLodNo].mUnk10.GetData();
+    if (pParam->mKind == 10) {
+        fn_800902C0(0, 0);
+        fn_80091684(pParam->mCamera.mViewMtx, remap);
+    }
+    mUnk008.mLodNo = lodNo;
+}
+
 void ModelBase::Render(RenderManager* pParam) {
     if (mLoadStep == 8 && mUnk20F_40) {
-        int lodNo = mUnk008.mLodNo;
-        Sphere sphere = fn_80094F98();
-        if (pParam->GetKind() == 3 || pParam->GetKind() == 4) {
-            mUnk008.mLodNo += RenderConfig::instance_->mUnk178;
-            if (mUnk008.mLodNo >= mLodNum) {
-                mUnk008.mLodNo = mLodNum - 1;
-            }
-        }
-        Matrix3x4 view = pParam->mCamera.mViewMtx;
-        if (TestAttribute(ATTRIBUTE_400) && pParam->mKind == 4) {
-            view = view * GetScene()->mUnk124;
-        }
-        if (pParam->mKind != 10) {
-            fn_80091A90(view);
-        }
-        fn_8008E818(pParam);
-        const int* remap = mLod[mUnk008.mLodNo].mUnk10.GetData();
-        if (pParam->mKind == 10) {
-            fn_800902C0(0, 0);
-            fn_80091684(pParam->mCamera.mViewMtx, remap);
-        }
-        mUnk008.mLodNo = lodNo;
+        RenderVisible(pParam);
     }
 }
 
@@ -743,8 +748,9 @@ void ModelBase::fn_8008E818(RenderManager* pParam) {
     }
     ModelMaterialSet* materialSet = &mMaterialSet;
     SimpleArray<int>* materialNo = &mMaterialSet.mLodMaterialNo[pose.mLodNo];
-    if (mCurrentMaterialSet != 0) {
-        materialSet = mCurrentMaterialSet;
+    ModelMaterialSet* current = mCurrentMaterialSet;
+    if (current != 0) {
+        materialSet = current;
         materialNo = &materialSet->mLodMaterialNo[pose.mLodNo];
     }
     if (pParam->mKind == 5) {
@@ -756,16 +762,13 @@ void ModelBase::fn_8008E818(RenderManager* pParam) {
     }
     ModelDraw draw(&lod->mHandle, &pose.mMtx, mDrawMtx, pose.mNodeMtx.GetData(), &pose.mColor, materialSet, materialNo,
                    fn_80094F98(), remap, mAttributes, GetScene(), mUnk208.get(), mSwapParamPack);
-    draw.mNodeVisible = mNodeVisible.GetData();
-    draw.mUnk48 = mUnk20F_80;
+    draw.SetNodeVisible(mNodeVisible.GetData(), mUnk20F_80);
     if (mUnk20F_20 && mUnk20F_10 && RenderManager::instance_->mKind == 3) {
         draw.mMaterialVisible = 0;
     } else {
         draw.mMaterialVisible = mMaterialVisible.GetData();
     }
-    unsigned int count = lod->mHandle.fn_804761E8();
-    draw.mUnk50 = lod->mHandle.fn_804761CC();
-    draw.mUnk54 = count;
+    draw.SetUnk50(lod->mHandle.fn_804761CC(), lod->mHandle.fn_804761E8());
     if (lod == &mUnk1C4) {
         draw.mIsUnk1C4 = 1;
     }
@@ -829,7 +832,7 @@ int ModelBase::VFunc03(const Matrix3x4* matrix, const Vector3* position, const F
     if (!frustum->fn_8004FF58(sphere)) {
         return 0;
     }
-    if ((*position - sphere.mCenter).fn_8000D3A4() > RenderConfig::instance_->mShadow.mUnk08) {
+    if (position->GetDistance(sphere.mCenter) > RenderConfig::instance_->mShadow.mUnk08) {
         return 0;
     }
     if (box != 0) {
@@ -840,7 +843,8 @@ int ModelBase::VFunc03(const Matrix3x4* matrix, const Vector3* position, const F
             *box = sphereBox;
         } else {
             const NodeChunk* root = lod->mChunk->mNodes[0];
-            box->Clear();
+            box->mMin = Vector3(1e16f, 1e16f, 1e16f);
+            box->mMax = Vector3(-1e16f, -1e16f, -1e16f);
             fn_8008EEDC(root, matrix, frustum, box);
         }
     }
@@ -906,13 +910,10 @@ void fn_800908FC(Matrix3x4* out, const Matrix3x4* inverseBind, const Matrix3x4* 
     }
 }
 
-void fn_800909B0(Matrix3x4* out, const Matrix3x4* matrices, const MatrixBlend<2>* blends, int count) {
+void fn_800909B0(Matrix3x4* out, const Matrix3x4* matrices, MatrixBlend<2>* blends, int count) {
     for (int i = 0; i < count; i++) {
-        *out = matrices[blends->mWeights[0].mNodeNo] * blends->mWeights[0].mWeight;
-        // The game reads the second weight after the copy, unlike in the next two functions: there was a loop here.
-        for (int j = 1; j < 2; j++) {
-            *out += matrices[blends->mWeights[j].mNodeNo] * blends->mWeights[j].mWeight;
-        }
+        *out = blends->mWeights[0].mWeight * matrices[blends->mWeights[0].mNodeNo];
+        *out += blends->mWeights[1].mWeight * matrices[blends->mWeights[1].mNodeNo];
         out++;
         blends++;
     }
@@ -920,9 +921,9 @@ void fn_800909B0(Matrix3x4* out, const Matrix3x4* matrices, const MatrixBlend<2>
 
 void fn_80090C58(Matrix3x4*& out, const Matrix3x4* matrices, const MatrixBlend<3>* blends, int count) {
     for (int i = 0; i < count; i++) {
-        *out = matrices[blends->mWeights[0].mNodeNo] * blends->mWeights[0].mWeight;
-        *out += matrices[blends->mWeights[1].mNodeNo] * blends->mWeights[1].mWeight;
-        *out += matrices[blends->mWeights[2].mNodeNo] * blends->mWeights[2].mWeight;
+        *out = blends->mWeights[0].mWeight * matrices[blends->mWeights[0].mNodeNo];
+        *out += blends->mWeights[1].mWeight * matrices[blends->mWeights[1].mNodeNo];
+        *out += blends->mWeights[2].mWeight * matrices[blends->mWeights[2].mNodeNo];
         out++;
         blends++;
     }
@@ -930,10 +931,10 @@ void fn_80090C58(Matrix3x4*& out, const Matrix3x4* matrices, const MatrixBlend<3
 
 void fn_800910D4(Matrix3x4*& out, const Matrix3x4* matrices, const MatrixBlend<4>* blends, int count) {
     for (int i = 0; i < count; i++) {
-        *out = matrices[blends->mWeights[0].mNodeNo] * blends->mWeights[0].mWeight;
-        *out += matrices[blends->mWeights[1].mNodeNo] * blends->mWeights[1].mWeight;
-        *out += matrices[blends->mWeights[2].mNodeNo] * blends->mWeights[2].mWeight;
-        *out += matrices[blends->mWeights[3].mNodeNo] * blends->mWeights[3].mWeight;
+        *out = blends->mWeights[0].mWeight * matrices[blends->mWeights[0].mNodeNo];
+        *out += blends->mWeights[1].mWeight * matrices[blends->mWeights[1].mNodeNo];
+        *out += blends->mWeights[2].mWeight * matrices[blends->mWeights[2].mNodeNo];
+        *out += blends->mWeights[3].mWeight * matrices[blends->mWeights[3].mNodeNo];
         out++;
         blends++;
     }
@@ -1104,12 +1105,13 @@ void ModelBase::fn_80092A4C() {
         mUnk20E = mUnk008.mLodNo;
         distance = 0.0f > distance ? 0.0f : distance;
         float scale = tanf(camera.mAngleOfView) / tanf(M_PI / 6.0);
+        distance *= scale;
         for (mUnk008.mLodNo = mLodNum - 1; mUnk008.mLodNo != 0; mUnk008.mLodNo--) {
             float lodDistance = mLod[mUnk008.mLodNo].mUnk0C;
             if (fabsf(lodDistance) < FLT_EPSILON) {
                 lodDistance = RenderConfig::instance_->mLodDistance[mUnk008.mLodNo - 1];
             }
-            if (lodDistance <= distance * scale) {
+            if (lodDistance <= distance) {
                 break;
             }
         }
@@ -1317,7 +1319,7 @@ void ModelBase::fn_80094778(const char* name) {
         }
     }
     if (index >= 0) {
-        mNodeVariations.erase(&mNodeVariations[index]);
+        mNodeVariations.erase(mNodeVariations.GetData() + index);
         for (int i = 0; i < mLod[0].mChunk->mNodeCount; i++) {
             if (index == mNodeVariationNo[i]) {
                 mNodeVariationNo[i] = -1;
@@ -1494,7 +1496,7 @@ void ModelBase::fn_80095750(const char* name, CompositeIntensityTintMulti* compo
     textureOverride->mName = name;
     textureOverride->mNameCrc = crc32(name);
     textureOverride->mCompositor = compositor;
-    textureOverride->mHandle = compositor->GetHandle();
+    textureOverride->mHandle = compositor->mResult;
     mTextureOverrides.push_back(textureOverride);
 }
 
@@ -1531,7 +1533,7 @@ void ModelBase::fn_80095D44(int nodeNo0, int nodeNo1) {
     }
 }
 
-void ModelBase::fn_80095F10(const Unk208& data) {
+void ModelBase::fn_80095F10(Unk208& data) {
     if (mUnk208) {
         *mUnk208 = data;
         SetAttribute(ATTRIBUTE_80000);
@@ -1552,7 +1554,7 @@ void ModelBase::fn_80096218(SimpleVector<unsigned int>& models, SimpleVector<Com
         }
     }
     for (unsigned int i = 0; i < mTextureOverrides.size(); i++) {
-        textures.push_back(mTextureOverrides[i]->mHandle.mTexture);
+        textures.push_back(mTextureOverrides[i]->mHandle.GetTexture());
     }
 }
 
@@ -1763,8 +1765,8 @@ int Model::UpdateMotion(int step) {
         float frameStep = RenderConfig::GetInstance()->GetFrameStep() * mUnk350;
         const ModelChunk* chunk = mLod[mUnk008.mLodNo].mChunk;
         const int* remap = mLod[mUnk008.mLodNo].mUnk10.GetData();
-        MotionBuffer* result = sMotionBuffers[3];
         MotionSet* set = mMotionSets;
+        MotionBuffer* result = sMotionBuffers[3];
         for (int i = 0; i < mUnk34C; i++, set++) {
             const Motion* motion = set->mMotion;
             if (motion != 0) {
@@ -1861,10 +1863,11 @@ int Model::UpdateMotion(int step) {
 }
 
 void Model::fn_80098698() {
+    const Motion* motion;
     float frameStep = RenderConfig::GetInstance()->GetFrameStep() * mUnk350;
     for (int i = 0; i < mUnk34C; i++) {
         MotionSet* set = &mMotionSets[i];
-        const Motion* motion = set->mMotion;
+        motion = set->mMotion;
         if (motion != 0) {
             set->mBlend += set->mBlendSpeed * frameStep;
             if (set->mBlend > set->mBlendMax) {
@@ -1881,7 +1884,7 @@ void Model::fn_80098698() {
     }
     MotionSet* upper = &mMotionSets[3];
     if (upper->mMotion != 0 || upper->mPrevMotion != 0) {
-        const Motion* motion = upper->mMotion != 0 ? upper->mMotion : upper->mPrevMotion;
+        motion = upper->mMotion != 0 ? upper->mMotion : upper->mPrevMotion;
         if (upper->mMotion == 0) {
             upper->mBlend -= upper->mBlendSpeed * frameStep;
             if (upper->mBlend <= 0.0f) {
@@ -1902,7 +1905,7 @@ void Model::fn_80098698() {
     }
     for (int i = 4; i <= 5; i++) {
         MotionSet* set = &mMotionSets[i];
-        const Motion* motion = set->mMotion;
+        motion = set->mMotion;
         if (motion != 0) {
             set->mBlend += set->mBlendSpeed * frameStep;
             if (set->mBlend > set->mBlendMax) {

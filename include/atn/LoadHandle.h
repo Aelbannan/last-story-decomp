@@ -21,7 +21,6 @@ public:
     const char* GetName() const;
     unsigned int fn_80473F34() const;  // 0x80473F34: CRC of the name (LoadCore +0x48), 0 without a file
     void fn_80473FCC(const char* name);  // 0x80473FCC: requests the file and waits until it is loaded
-    void Copy(LoadHandle* other);
     void operator=(const LoadHandle& other);  // 0x804741C0: releases the file and shares the other one
     void Release();
     int GetState() const;

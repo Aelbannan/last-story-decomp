@@ -39,6 +39,7 @@ public:
     void fn_800C2634(int count);             // 0x800C2634: makes room for the textures of an animated mUnk078
     // 0x800C2B24: loads the texture of mUnk0D0, which covers the size around the center.
     void fn_800C2B24(const Vector2& center, const Vector2& size, const char* texture);
+    const Matrix3x4& GetReflectMatrix() const { return mUnk124; }  // inlined in 0x8008E304, the name is descriptive
     void fn_800C2D88();                      // 0x800C2D88: draws the lights for the debug menu
     // 0x80185188, inlined at 0x800BCC4C; the name is descriptive.
     void AddLight(Light light) { mLights.push_back(light); }

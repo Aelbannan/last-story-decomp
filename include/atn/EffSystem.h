@@ -118,10 +118,12 @@ public:
         mPoints.Create(length * num, MEMORY_TAG_7, "");
         mUsed.resize(num);
     }
+    bool IsUsed(unsigned int i) const { return (mUsed[i / 32] & 1 << i % 32) != 0; }
+    void SetUsed(unsigned int i) { mUsed[i / 32] |= 1 << i % 32; }
     EffTraceInfo* Alloc() {
         for (unsigned int i = 0; i < mNum; i++) {
-            if ((mUsed[i / 32] & 1 << i % 32) == 0) {
-                mUsed[i / 32] |= 1 << i % 32;
+            if (!IsUsed(i)) {
+                SetUsed(i);
                 return mPoints.GetData() + i * mLength;
             }
         }
