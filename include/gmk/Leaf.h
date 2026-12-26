@@ -9,6 +9,8 @@ namespace atn {
 class ModelInstance;
 }  // namespace atn
 
+class CharaTask;
+
 namespace gmk {
 
 // sizeof 0x138 (allocation in 0x80400728). Vtable 0x8078D130.
@@ -30,7 +32,6 @@ public:
 
     Leaf(atn::Task* parent, int id, int no)
         : GimmickCommon(parent, id, no),
-          mUnkF4(0),
           mWindDir(0.0f, 0.0f, 1.0f),
           mWindVel(0.3f),
           mUnk10C(0.3f),
@@ -39,7 +40,9 @@ public:
           mUnk118(false),
           mUnk120(0.0f),
           mUnk124(0.0f),
-          mUnk128(0) {}
+          mUnk128(0) {
+        mUnkF4 = 0;
+    }
     virtual ~Leaf();
     virtual bool Query();
     virtual void LoopExecute();
@@ -56,6 +59,12 @@ public:
     static Leaf* SetTask(atn::Task* parent, int id, int no);  // 0x80400728
 
 private:
+    void fn_80400D08();
+    void fn_8040161C();
+    void fn_80401BF0();
+    void fn_80401E50(CharaTask* chara);
+    void fn_804023E0();
+    void fn_80402764();
     int mUnkF4;                       // +0xF4, debug label "state", which is also the label of mState
     int mType;                        // +0xF8, debug label "type"
     atn::Vector3 mWindDir;            // +0xFC, debug label "winddir"

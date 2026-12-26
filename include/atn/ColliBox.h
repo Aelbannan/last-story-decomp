@@ -36,6 +36,12 @@ public:
     void fn_80057A78(ColliTriangle* triangle, const Vector3& vertex0, const Vector3& vertex1,
                      const Vector3& vertex2);  // 0x80057A78
 
+    // Inlined in 0x803F8324; the name is descriptive.
+    void SetBound(const ColliBoxBound& bound) {
+        mBound = bound;
+        fn_800577D8();
+    }
+
 private:
     ColliBoxBound mBound;    // +0x3C
     ColliTriangle mParts[12]; // +0x78

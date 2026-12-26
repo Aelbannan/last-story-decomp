@@ -11,13 +11,18 @@
 #include "atn/Matrix3x4.h"
 #include "gs/GimmickPoint.h"
 
+class MapTask;
+
 namespace gmk {
 
 // sizeof 0x9B8 (allocation in 0x803F744C). Vtable 0x8078CD60.
 class OnOff : public GimmickCommon {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk968;
+    enum State {
+        STATE_0 = 0,
+        STATE_OFF = 1,
+        STATE_ON = 2,
+    };
 
     OnOff(atn::Task* parent, int id, int no);  // 0x803F75B8
     virtual ~OnOff();
@@ -37,6 +42,10 @@ public:
     static OnOff* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803F74D0
 
 private:
+    void fn_803F8324();                // 0x803F8324
+    void fn_803F8C98(atn::CsvTab* csv);  // 0x803F8C98
+    void fn_803F8F30(int on);          // 0x803F8F30
+
     atn::Model mModel;               // +0xF4
     int mUnk4C4;                     // +0x4C4
     atn::ColliObject mUnk4C8;        // +0x4C8
@@ -48,17 +57,13 @@ private:
     atn::EffFile mUnk920;            // +0x920
     atn::EfpFile mUnk92C;            // +0x92C
     atn::Matrix3x4 mUnk938;          // +0x938
-    Unk968* mUnk968;                 // +0x968, returned by 0x8049D68C, a part of the map
+    MapTask* mUnk968;                // +0x968, returned by MapTask::SetTask (0x8049D68C)
     int mUnk96C;                     // +0x96C
     int mUnk970;                     // +0x970, motion number
     atn::Vector3 mUnk974;            // +0x974
-    float mUnk980;                   // +0x980
-    float mUnk984;                   // +0x984
-    float mUnk988;                   // +0x988
+    atn::Vector3 mUnk980;            // +0x980
     atn::Vector3 mUnk98C;            // +0x98C
-    float mUnk998;                   // +0x998
-    float mUnk99C;                   // +0x99C
-    float mUnk9A0;                   // +0x9A0
+    atn::Vector3 mUnk998;            // +0x998
     float mUnk9A4;                   // +0x9A4
     int mUnk9A8;                     // +0x9A8
     unsigned int mUnk9AC;            // +0x9AC
