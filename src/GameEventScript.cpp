@@ -65,7 +65,7 @@
 #include "db/Item.h"
 #include "db/MapTable.h"
 #include "db/Skill.h"
-#include "db/TreasureTable.h"
+#include "db/TreasureBoxParam.h"
 #include "gmk/ScriptParam.h"
 
 // Entry of the list of events, sizeof 0x60 (0x8020F71C). The type names are unknown, the member names descriptive.
@@ -90,7 +90,6 @@ const atn::EfpFile* fn_800EFDA0(int skillId);
 void fn_801EB8C0(CrowdManager* manager, int enable);
 EventTable* fn_8020F130();
 const EventInfo* fn_8020F71C(const EventTable* table, int id);
-const db::TreasureBoxParam* fn_8021ECD0(int no);
 void fn_803B6970(GameTextMessageWindow* window, GameMessage* message, int a, float b);
 void fn_803B6C88(GameTextMessageWindow* window, int a);
 void fn_803B6E04(GameTextMessageWindow* window, GameMessage* message, int a, float b);
@@ -1351,9 +1350,9 @@ void GameEventScript::fn_80395848(int init) {
             if ((mBoxes[i].mFlags & EventPageInfo::FLAG_NO_PAGE) != EventPageInfo::FLAG_NO_PAGE) {
                 int no = GetPageNo(box);
                 if (box.mHasTreasure != 0) {
-                    const db::TreasureBoxParam* treasure = fn_8021ECD0(box.mTreasureNo);
+                    const db::TreasureBoxParam* treasure = db::GetTreasureBoxParam(box.mTreasureNo);
                     if (treasure != 0 && GameTask::instance_ != 0 &&
-                        GameTask::instance_->GetGlobalFlag(treasure->mGlobalFlag) > 0) {
+                        GameTask::instance_->GetGlobalFlag(treasure->mFlagNo) > 0) {
                         no = -1;
                     }
                 }
@@ -5797,14 +5796,14 @@ void GameEventScript::fn_803A9DBC(ExecResult& result, const gs::ScriptCommand* c
         box = mScene->FindEventBox(com->mNo);
     }
     const db::TreasureBoxParam* treasure =
-        fn_8021ECD0(box != 0 && box->mHasTreasure != 0 ? box->mTreasureNo : -1);
+        db::GetTreasureBoxParam(box != 0 && box->mHasTreasure != 0 ? box->mTreasureNo : -1);
     int gimmickId = 0;
     int no = 0;
     if ((com->mFlags & 0x10) != 0x10) {
         gimmickId = com->mGimmickId;
         no = com->mNo;
     } else if (treasure != 0 && box != 0) {
-        gimmickId = 21000 + treasure->mUnk04;
+        gimmickId = 21000 + treasure->mGimmickNo;
         no = box->mId;
     }
     GimmickCommon* gimmick =
@@ -5893,8 +5892,8 @@ void GameEventScript::fn_803A9DBC(ExecResult& result, const gs::ScriptCommand* c
         if (found) {
             atn::SE::Play(sSeNames[4], 1.0f, 0, -1);
         }
-        if (treasure != 0 && treasure->mGlobalFlag > 0 && GameTask::instance_ != 0) {
-            GameTask::instance_->SetGlobalFlag(treasure->mGlobalFlag, 1, 0);
+        if (treasure != 0 && treasure->mFlagNo > 0 && GameTask::instance_ != 0) {
+            GameTask::instance_->SetGlobalFlag(treasure->mFlagNo, 1, 0);
         }
         if ((com->mFlags & 8) == 8) {
             UnlockPlayer();

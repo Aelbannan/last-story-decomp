@@ -30,10 +30,10 @@ public:
     static atn::Scene* fn_804914BC(atn::Sphere sphere, void*);  // 0x804914BC
 
     // Calls a function for every area; its second argument is the second one here.
-    typedef boost::function<void(MapPartsArea::Area*, void*)> AreaCallback;
+    typedef boost::function<void(MapArea*, void*)> AreaCallback;
     void fn_80491528(const AreaCallback& callback, void*);  // 0x80491528
 
-    MapPartsArea::Area* FindArea(atn::Sphere sphere);  // 0x804918A4
+    MapArea* FindArea(atn::Sphere sphere);  // 0x804918A4
     atn::Color fn_80491D50(const atn::Sphere& sphere);        // 0x80491D50: value 2 of the area, or ones
     atn::Color fn_80491DF8(const atn::Sphere& sphere);        // 0x80491DF8: value 3 of the area, or ones
 

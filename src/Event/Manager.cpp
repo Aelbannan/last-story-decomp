@@ -1097,7 +1097,7 @@ void Manager::fn_80481A20() {
 
 // Functions for MapManager::fn_80491528. The second argument is the data of the caller.
 
-static void fn_80481B9C(MapPartsArea::Area* area, void* data) {
+static void fn_80481B9C(MapArea* area, void* data) {
     Manager::Unk1AB0* backups = (Manager::Unk1AB0*)data;
     Manager::AreaBackup backup;
     backup.mBackup.Get(&area->mScene);
@@ -1117,7 +1117,7 @@ struct AreaRestore {
     float mRate;                 // +0x0C
 };
 
-static void fn_804827D8(MapPartsArea::Area* area, void* data) {
+static void fn_804827D8(MapArea* area, void* data) {
     AreaRestore* restore = (AreaRestore*)data;
     for (unsigned int i = 0; i < restore->mBackups->mUnk110.size(); i++) {
         if (area->mNameCrc == restore->mBackups->mUnk110[i].mArea) {
@@ -1131,7 +1131,7 @@ static void fn_804827D8(MapPartsArea::Area* area, void* data) {
     }
 }
 
-static void fn_80482B24(MapPartsArea::Area* area, void* data) {
+static void fn_80482B24(MapArea* area, void* data) {
     area->mScene.SetUnk074((Unk800C16C0*)data);
     area->mScene.mUnk0C8 = -1;
 }
@@ -1146,7 +1146,7 @@ struct ColorMatrixBlend {
     float mRate;                                // +0x60
 };
 
-static void fn_80482B54(MapPartsArea::Area* area, void* data) {
+static void fn_80482B54(MapArea* area, void* data) {
     ColorMatrixBlend* blend = (ColorMatrixBlend*)data;
     if (blend->mIndex < (int)blend->mAreas.size()) {
         atn::RenderConfig::ColorMatrix param = blend->mAreas[blend->mIndex];
@@ -1164,25 +1164,25 @@ static void fn_80482B54(MapPartsArea::Area* area, void* data) {
     }
 }
 
-static void fn_80482D90(MapPartsArea::Area* area, void* data) {
+static void fn_80482D90(MapArea* area, void* data) {
     atn::Light* source = (atn::Light*)data;
     atn::Light* light = area->mScene.GetLight(0);
     light->SetDirection(source->GetDirection());
     light->SetColor(source->GetColor());
 }
 
-static void fn_80482DF4(MapPartsArea::Area* area, void* data) {
+static void fn_80482DF4(MapArea* area, void* data) {
     atn::RenderConfig::GodRay* source = (atn::RenderConfig::GodRay*)data;
     area->mScene.mGodRay.mColor = source->mColor;
     area->mScene.mGodRay.mUnk20 = source->mUnk20;
     area->mScene.mGodRay.mUnk1C = source->mUnk1C;
 }
 
-static void fn_80482E28(MapPartsArea::Area* area, void* data) {
+static void fn_80482E28(MapArea* area, void* data) {
     area->mScene.mUnk01C = *(atn::Color*)data;
 }
 
-static void fn_80482E4C(MapPartsArea::Area* area, void* data) {
+static void fn_80482E4C(MapArea* area, void* data) {
     AreaRestore* restore = (AreaRestore*)data;
     if (restore->mIndex < (int)restore->mBackups->mUnk110.size()) {
         atn::Color color = restore->mBackups->mUnk110[restore->mIndex].mBackup.mUnk02C;
@@ -1191,7 +1191,7 @@ static void fn_80482E4C(MapPartsArea::Area* area, void* data) {
     }
 }
 
-static void fn_80482EB4(MapPartsArea::Area* area, void* data) {
+static void fn_80482EB4(MapArea* area, void* data) {
     area->mScene.mAmbient = *(atn::Color*)data;
 }
 
@@ -1299,7 +1299,7 @@ atn::RenderConfig::ColorMatrix* Manager::fn_80483F70() {
     sphere.mRadius = 30.0f;
     atn::RenderConfig::ColorMatrix* param = &atn::RenderConfig::instance_->mColorMatrix;
     if (MapManager::instance_ != 0) {
-        MapPartsArea::Area* area = MapManager::instance_->FindArea(sphere);
+        MapArea* area = MapManager::instance_->FindArea(sphere);
         if (area != 0) {
             *param = area->mScene.GetColorMatrix();
         }
@@ -1327,7 +1327,7 @@ atn::Light Manager::fn_804848D0() {
     atn::Sphere sphere;
     sphere.mCenter = s_Instance->fn_80484074()->mTarget;
     sphere.mRadius = 30.0f;
-    MapPartsArea::Area* area = MapManager::instance_->FindArea(sphere);
+    MapArea* area = MapManager::instance_->FindArea(sphere);
     if (area != 0) {
         return *area->mScene.GetLight(0);
     }
@@ -2438,7 +2438,7 @@ struct AreaLightTurn {
     float mRate;                        // +0x0C
 };
 
-static void fn_8048F1DC(MapPartsArea::Area* area, void* data) {
+static void fn_8048F1DC(MapArea* area, void* data) {
     AreaLightTurn* turn = (AreaLightTurn*)data;
     if (turn->mType == 1) {
         for (unsigned int i = 0; i < turn->mBackups->mUnk110.size(); i++) {
@@ -2463,7 +2463,7 @@ struct AreaLightScale {
     Cut::AutoLightFixOff mOff;         // +0x0C
 };
 
-static void fn_8048F844(MapPartsArea::Area* area, void* data) {
+static void fn_8048F844(MapArea* area, void* data) {
     AreaLightScale* scale = (AreaLightScale*)data;
     for (unsigned int i = 0; i < scale->mBackups->mUnk110.size(); i++) {
         if (area->mNameCrc == scale->mBackups->mUnk110[i].mArea) {

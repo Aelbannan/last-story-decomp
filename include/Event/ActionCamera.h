@@ -18,8 +18,8 @@ public:
 class ActionCameraEffect : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraEffect> {
 public:
     // Set the fog and the reflection of an area of the map.
-    void fn_8055BB0C(MapPartsArea::Area* area, const void* action);
-    void fn_8055BC60(MapPartsArea::Area* area, void* param);
+    void fn_8055BB0C(MapArea* area, const void* action);
+    void fn_8055BC60(MapArea* area, void* param);
     virtual int vfunc0(Action* action);
     virtual int vfunc1(Action* action, int mode);
     static ActionCameraEffect* instance_;

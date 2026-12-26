@@ -4293,7 +4293,7 @@ void CharaTask::DrawRegister() {
     if (Config::instance_->mDrawCharaArea && cameraDistance < 62500.0f && screen.z > 0.0f && screen.z < 1.0f) {
         char text[256];
         MapManager* maps = MapManager::instance_;
-        const MapPartsArea::Area* area = maps->FindArea(mModel.fn_80094F98());
+        const MapArea* area = maps->FindArea(mModel.fn_80094F98());
         if (area != 0) {
             sprintf(text, "Area: %s\0", area->mName);
         } else {

@@ -95,7 +95,7 @@ public:
     // SceneBackup of one map area, sizeof 0x194.
     struct AreaBackup {
         SceneBackup mBackup;  // +0x000
-        unsigned int mArea;   // +0x190: MapPartsArea::Area::mUnk24
+        unsigned int mArea;   // +0x190: MapArea::mUnk24
     };
 
     // Values of the renderer. sizeof 0x2C0.

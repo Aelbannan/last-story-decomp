@@ -16,7 +16,7 @@ static float sUnk8087DF90 = 0.1f;
 
 namespace gmk {
 
-static void fn_8041CD24(MapPartsArea::Area* area, void* data) {
+static void fn_8041CD24(MapArea* area, void* data) {
     area->mScene.SetUnk074((Unk800C16C0*)data);
     area->mScene.mUnk0C8 = -1;
 }

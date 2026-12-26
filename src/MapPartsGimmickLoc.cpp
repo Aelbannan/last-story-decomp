@@ -353,7 +353,7 @@ void MapPartsGimmickLoc::SetAreaEffConfig() {
     if (MapManager::instance_ != 0) {
         for (unsigned int i = 0; i < mBeInfos.size(); i++) {
             atn::Sphere sphere(mBeInfos[i].mPosition, 5.0f);
-            MapPartsArea::Area* area = MapManager::instance_->FindArea(sphere);
+            MapArea* area = MapManager::instance_->FindArea(sphere);
             if (area != 0 && area->mEffConfig != 0) {
                 mBeInfos[i].mColor = *area->mEffConfig->fn_80043014(0, mBeInfos[i].mName.c_str());
                 if (mActive == 2) {
@@ -402,7 +402,7 @@ void MapPartsGimmickLoc::fn_80499CCC(atn::Scene* scene) {
 void MapPartsGimmickLoc::fn_80499D60(MapPartsArea* areas) {
     for (unsigned int i = 0; i < mSwings.size(); i++) {
         atn::Sphere sphere = mSwings[i]->mInstance.mSphere;
-        MapPartsArea::Area* area = areas->fn_804962B0(sphere);
+        MapArea* area = areas->fn_804962B0(sphere);
         if (area != 0) {
             mSwings[i]->SetScene(&area->mScene);
         } else {

@@ -310,12 +310,12 @@ static inline void SetFog(atn::Scene* scene, const Action* action) {
 }
 
 // The fog of the area, with the parameters of the action.
-void ActionCameraEffect::fn_8055BB0C(MapPartsArea::Area* area, const void* data) {
+void ActionCameraEffect::fn_8055BB0C(MapArea* area, const void* data) {
     const Action* action = (const Action*)data;
     SetFog(&area->mScene, action);
 }
 
-void ActionCameraEffect::fn_8055BC60(MapPartsArea::Area* area, void* param) {
+void ActionCameraEffect::fn_8055BC60(MapArea* area, void* param) {
     area->mScene.mUnk1F8 = *(atn::RenderConfig::Haze*)param;
 }
 

@@ -14,7 +14,7 @@ extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 namespace gmk {
 
-static void fn_8041FED8(MapPartsArea::Area* area, void* data) {
+static void fn_8041FED8(MapArea* area, void* data) {
     RoomLight::UnkFC* param = static_cast<RoomLight::UnkFC*>(data);
     area->mScene.SetUnk074(&param->mLight);
     area->mScene.mUnk0C8 = param->mUnk50;

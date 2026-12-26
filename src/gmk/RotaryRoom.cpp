@@ -148,7 +148,7 @@ bool RotaryRoom::Query() {
                 if (part->GetType() == 6) {
                     MapPartsArea* areas = static_cast<MapPartsArea*>(part);
                     for (unsigned int i = 0; i < areas->mAreas.size(); i++) {
-                        MapPartsArea::Area* area = areas->mAreas[i];
+                        MapArea* area = areas->mAreas[i];
                         for (unsigned int j = 0; j < area->mBoxes.size(); j++) {
                             atn::AABB& areaBox = area->mBoxes[j];
                             areaBox.mMin += mPosition;
@@ -164,7 +164,7 @@ bool RotaryRoom::Query() {
                         if (part->GetType() == 6) {
                             MapPartsArea* areas = static_cast<MapPartsArea*>(part);
                             for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
-                                MapPartsArea::Area* area = areas->mAreas[j];
+                                MapArea* area = areas->mAreas[j];
                                 if (area->mNameCrc == room.mNameCrc) {
                                     room.mArea = areas;
                                     break;
@@ -287,7 +287,7 @@ void RotaryRoom::fn_80425498() {
                 if (room.mIsMoved) {
                     MapPartsArea* areas = room.mArea;
                     for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
-                        MapPartsArea::Area* area = areas->mAreas[j];
+                        MapArea* area = areas->mAreas[j];
                         for (unsigned int k = 0; k < area->mBoxes.size(); k++) {
                             atn::AABB& box = area->mBoxes[k];
                             box.mMin -= sAreaOffset;
@@ -304,7 +304,7 @@ void RotaryRoom::fn_80425498() {
             } else if (mMap->GetCurrentArea() != room.mArea && !room.mIsMoved) {
                 MapPartsArea* areas = room.mArea;
                 for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
-                    MapPartsArea::Area* area = areas->mAreas[j];
+                    MapArea* area = areas->mAreas[j];
                     for (unsigned int k = 0; k < area->mBoxes.size(); k++) {
                         atn::AABB& box = area->mBoxes[k];
                         box.mMin += sAreaOffset;

@@ -1255,7 +1255,7 @@ static atn::Vector4 sColorMatrices[12][4] = {
      atn::Vector4(0.0f, 0.0f, 2.0f, 0.0f), atn::Vector4(-0.5f, -0.5f, -0.5f, 0.0f)},
 };
 
-void ActionColorMatrix::fn_80561B54(MapPartsArea::Area* area, void* param) {
+void ActionColorMatrix::fn_80561B54(MapArea* area, void* param) {
     area->mScene.GetColorMatrix() = *(const atn::RenderConfig::ColorMatrix*)param;
 }
 
@@ -1365,7 +1365,7 @@ int ActionLocatorHide::vfunc1(Action* action, int mode) {
     return 0;
 }
 
-void ActionMapReflect::fn_805628BC(MapPartsArea::Area* area, const void* action) {
+void ActionMapReflect::fn_805628BC(MapArea* area, const void* action) {
     area->mScene.mReflect = ((const Action*)action)->GetParamInt(0);
 }
 

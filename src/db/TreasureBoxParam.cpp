@@ -46,8 +46,9 @@ void fn_8021EB04() {
     atn::Loader::GetInstance()->FreeFile(data);
 }
 
-// GetTreasureBoxParam__2dbFi in LastWorld_tools.rso.
-const db::TreasureBoxParam* fn_8021ECD0(int id) {
+}  // extern "C"
+
+const db::TreasureBoxParam* db::GetTreasureBoxParam(int id) {
     const db::TreasureBoxParam* param = sTable;
     for (int i = 0; i < sTableNum; i++, param++) {
         if (param->mUnk00 == id) {
@@ -56,5 +57,3 @@ const db::TreasureBoxParam* fn_8021ECD0(int id) {
     }
     return 0;
 }
-
-}  // extern "C"

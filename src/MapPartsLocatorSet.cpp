@@ -250,7 +250,7 @@ void MapPartsLocatorSet::SetScene(atn::Scene* scene) {
 void MapPartsLocatorSet::fn_8049B7CC(MapPartsArea* area) {
     for (unsigned int i = 0; i < mBuildings.size(); i++) {
         atn::Sphere sphere = mBuildings[i]->mInstance.mSphere;
-        MapPartsArea::Area* found = area->fn_804962B0(sphere);
+        MapArea* found = area->fn_804962B0(sphere);
         if (found != 0) {
             mBuildings[i]->mInstance.mScene = &found->mScene;
         } else {

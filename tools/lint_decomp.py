@@ -268,7 +268,7 @@ _RSO_VOID_POINTER_METHODS = {
 # two start with the floats of ParamCommon, the last with the bytes of db::SkillBase. With a union in its place the
 # std::sort functions of the list do not match.
 _ACTION_AREA_CALLBACK = (
-    r"^\s*void %sfn_(?:8055BB0C|8055BC60|80561B54|805628BC)\(MapPartsArea::Area\* area, (?:const )?void\* \w+\)%s"
+    r"^\s*void %sfn_(?:8055BB0C|8055BC60|80561B54|805628BC)\(MapArea\* area, (?:const )?void\* \w+\)%s"
 )
 _RECORD_VOID_POINTERS = {
     "include/Inventory.h": re.compile(
@@ -356,14 +356,14 @@ _BYTE_STEP_LINES = {
 # unchanged. The eleven functions of Event::Manager get objects of nine types that have nothing in common (Unk1AB0,
 # AreaRestore, ColorMatrixBlend, atn::Light, GodRay, atn::Color, Unk800C16C0, ...).
 _AREA_CALLBACK_LINES = {
-    "src/Event/Manager.cpp": re.compile(r"^static void fn_80\w{6}\(MapPartsArea::Area\* area, void\* data\) \{\s*$"),
+    "src/Event/Manager.cpp": re.compile(r"^static void fn_80\w{6}\(MapArea\* area, void\* data\) \{\s*$"),
     # The type information of the boost::function in this file gives the exact type: void (*)(MapArea *, void *)
     # (0x80753168).
-    "src/gmk/Fireworks.cpp": re.compile(r"^static void fn_8041CD24\(MapPartsArea::Area\* area, void\* data\) \{\s*$"),
+    "src/gmk/Fireworks.cpp": re.compile(r"^static void fn_8041CD24\(MapArea\* area, void\* data\) \{\s*$"),
     # The same type: 0x80420178, 0x80422808 and 0x8041CFF8 of Fireworks use one stored_vtable (0x807C88F0) for the
     # functor.
-    "src/gmk/RoomLight.cpp": re.compile(r"^static void fn_8041FED8\(MapPartsArea::Area\* area, void\* data\) \{\s*$"),
-    "src/gmk/CharaLight.cpp": re.compile(r"^static void fn_804225E0\(MapPartsArea::Area\* area, void\* data\) \{\s*$"),
+    "src/gmk/RoomLight.cpp": re.compile(r"^static void fn_8041FED8\(MapArea\* area, void\* data\) \{\s*$"),
+    "src/gmk/CharaLight.cpp": re.compile(r"^static void fn_804225E0\(MapArea\* area, void\* data\) \{\s*$"),
 }
 
 # The effect system under atn::EffectManager. LastWorld_tools.rso has the argument types of its interface:

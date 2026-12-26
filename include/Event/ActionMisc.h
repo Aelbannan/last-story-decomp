@@ -176,7 +176,7 @@ public:
 
 class ActionColorMatrix : public ActionProcessor, public atn::SingletonNoStatic<ActionColorMatrix> {
 public:
-    void fn_80561B54(MapPartsArea::Area* area, void* param);
+    void fn_80561B54(MapArea* area, void* param);
     virtual int vfunc0(Action* action);
     virtual int vfunc1(Action* action, int mode);
     static ActionColorMatrix* instance_;
@@ -198,7 +198,7 @@ public:
 
 class ActionMapReflect : public ActionProcessor, public atn::SingletonNoStatic<ActionMapReflect> {
 public:
-    void fn_805628BC(MapPartsArea::Area* area, const void* action);
+    void fn_805628BC(MapArea* area, const void* action);
     virtual int vfunc0(Action* action) { return 0; }
     virtual int vfunc1(Action* action, int mode);
     static ActionMapReflect* instance_;

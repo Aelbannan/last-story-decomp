@@ -11,9 +11,9 @@
 #include "atn/SE.h"
 #include "db/Item.h"
 #include "db/MapTable.h"
+#include "db/TreasureBoxParam.h"
 #include "db/TreasureTable.h"
 
-extern "C" const db::TreasureBoxParam* fn_8021ECD0(int no);
 
 namespace gmk {
 
@@ -151,7 +151,7 @@ void TreasureBox::Slot8() {
         mColli.ClearFlags(1);
     }
     ScriptParam param(1);
-    if (GameTask::instance_ != 0 && mParam != 0 && GameTask::instance_->GetGlobalFlag(mParam->mGlobalFlag) > 0) {
+    if (GameTask::instance_ != 0 && mParam != 0 && GameTask::instance_->GetGlobalFlag(mParam->mFlagNo) > 0) {
         param.mState = 4;
     }
     ScriptTrigger(&param);
@@ -272,7 +272,7 @@ int TreasureBox::Slot23(int arg) {
 
 void TreasureBox::Slot24(int arg0, int arg1) {
     if (arg0 == 0) {
-        mParam = fn_8021ECD0(arg1);
+        mParam = db::GetTreasureBoxParam(arg1);
     } else {
         mUnk560.fn_80450778();
     }

@@ -13,6 +13,7 @@
 
 class AreaEffConfig;
 class MapPartsRain;
+struct MapArea;
 
 // Scene areas of a map (part type 6). sizeof 0x70 (allocation in 0x80491F94), primary vtable 0x80790218.
 class MapPartsArea : public MapPartsBase {
@@ -29,22 +30,6 @@ public:
 
         unsigned int mNameCrc;  // +0x00: crc32 of the file name
         atn::Color mColor;      // +0x04
-    };
-
-    // One area, sizeof 0x314 (0x80494354); freed by the destructor of MapPartsArea.
-    struct Area {
-        Area() {}  // 0x80494964
-
-        int mUnk00;                     // +0x000: not set here
-        char mName[0x20];               // +0x004
-        unsigned int mNameCrc;          // +0x024: crc32 of mName
-        std::vector<atn::AABB> mBoxes;  // +0x028: words AREA and AREA_BOX
-        std::vector<atn::Cylinder> mCylinders;  // +0x034: word AREA_CYLINDER
-        std::vector<std::string> mNames;  // +0x040: names of the parts that use mScene
-        atn::Scene mScene;              // +0x04C
-        AreaEffConfig* mEffConfig;      // +0x300
-        MapPartsRain* mRain;            // +0x304
-        std::vector<ModelColor> mModelColors;  // +0x308
     };
 
     // Allocate and construct the part; return 0 without a parent.
@@ -65,12 +50,28 @@ public:
     void fn_80494354();                                    // 0x80494354: reads mFile
 
     // First area that touches the sphere, or 0.
-    Area* fn_804962B0(const atn::Sphere& sphere);  // 0x804962B0
+    MapArea* fn_804962B0(const atn::Sphere& sphere);  // 0x804962B0
 
     atn::LH_Binary mFile;       // +0x50
-    std::vector<Area*> mAreas;  // +0x58
+    std::vector<MapArea*> mAreas;  // +0x58
     int mUnk64;                 // +0x64: set once mFile is read
     unsigned int mNameCrc;      // +0x68: crc32 of the file name
+};
+
+// One area, sizeof 0x314 (0x80494354); freed by the destructor of MapPartsArea.
+struct MapArea {
+    MapArea() {}  // 0x80494964
+
+    int mUnk00;                     // +0x000: not set here
+    char mName[0x20];               // +0x004
+    unsigned int mNameCrc;          // +0x024: crc32 of mName
+    std::vector<atn::AABB> mBoxes;  // +0x028: words AREA and AREA_BOX
+    std::vector<atn::Cylinder> mCylinders;  // +0x034: word AREA_CYLINDER
+    std::vector<std::string> mNames;  // +0x040: names of the parts that use mScene
+    atn::Scene mScene;              // +0x04C
+    AreaEffConfig* mEffConfig;      // +0x300
+    MapPartsRain* mRain;            // +0x304
+    std::vector<MapPartsArea::ModelColor> mModelColors;  // +0x308
 };
 
 #endif  // MAPPARTSAREA_H

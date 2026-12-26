@@ -304,7 +304,7 @@ bool MapTask::Query() {
         for (unsigned int i = 0; i < mAreas.size(); i++) {
             MapPartsArea* areas = mAreas[i];
             for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
-                MapPartsArea::Area* area = areas->mAreas[j];
+                MapArea* area = areas->mAreas[j];
                 if (area->mRain != 0) {
                     if (area->mRain->mEnabled != 0) {
                         count = MAX(count, area->mRain->mRain.mCount);
@@ -320,7 +320,7 @@ bool MapTask::Query() {
         }
         if (mCurrentArea != 0 && count > 0) {
             for (unsigned int i = 0; i < mCurrentArea->mAreas.size(); i++) {
-                MapPartsArea::Area* area = mCurrentArea->mAreas[i];
+                MapArea* area = mCurrentArea->mAreas[i];
                 if (area->mRain != 0) {
                     area->mRain->mEnabled = 1;
                     area->mRain->mRain.SetCount(count);
@@ -349,7 +349,7 @@ void MapTask::fn_8049E480() {
     }
     int count = areas->mAreas.size();
     for (int i = 0; i < count; i++) {
-        MapPartsArea::Area* area = areas->mAreas[i];
+        MapArea* area = areas->mAreas[i];
         for (unsigned int j = 0; j < areas->mAreas[i]->mNames.size(); j++) {
             const std::string& areaName = area->mNames[j];
             for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
@@ -383,7 +383,7 @@ void MapTask::LoopExecute() {
     MapPartsArea* areas = GetCurrentArea();
     if (areas != 0) {
         for (unsigned int i = 0; i < areas->mAreas.size(); i++) {
-            MapPartsArea::Area* area = areas->mAreas[i];
+            MapArea* area = areas->mAreas[i];
             for (unsigned int j = 0; j < area->mModelColors.size(); j++) {
                 MapPartsModel* model = static_cast<MapPartsModel*>(fn_804A0BCC(0, area->mModelColors[j].mNameCrc));
                 if (model != 0) {
@@ -772,9 +772,9 @@ void MapTask::fn_804A0F80() {
             mUnk10C = mAreaIndex;
         } else {
             for (unsigned int i = 0; i < mCurrentArea->mAreas.size(); i++) {
-                const MapPartsArea::Area* from = mAreas[mUnk10C]->mAreas[i];
-                const MapPartsArea::Area* to = mAreas[mAreaIndex]->mAreas[i];
-                MapPartsArea::Area* area = mCurrentArea->mAreas[i];
+                const MapArea* from = mAreas[mUnk10C]->mAreas[i];
+                const MapArea* to = mAreas[mAreaIndex]->mAreas[i];
+                MapArea* area = mCurrentArea->mAreas[i];
                 area->mScene.mAmbient = atn::Lerp(from->mScene.mAmbient, to->mScene.mAmbient, mAreaBlend);
                 area->mScene.mUnk01C = atn::Lerp(from->mScene.mUnk01C, to->mScene.mUnk01C, mAreaBlend);
                 area->mScene.GetLight(0)->mDirection =
@@ -829,9 +829,9 @@ void MapTask::fn_804A0F80() {
         fn_8049E480();
     }
     for (unsigned int i = 0; i < mCurrentArea->mAreas.size(); i++) {
-        MapPartsArea::Area* from = mAreas[mUnk10C]->mAreas[i];
-        MapPartsArea::Area* to = mAreas[mAreaIndex]->mAreas[i];
-        MapPartsArea::Area* area = mCurrentArea->mAreas[i];
+        MapArea* from = mAreas[mUnk10C]->mAreas[i];
+        MapArea* to = mAreas[mAreaIndex]->mAreas[i];
+        MapArea* area = mCurrentArea->mAreas[i];
         if (area->mRain != 0) {
             area->mRain->Blend(from->mRain, to->mRain, mAreaBlend);
         }

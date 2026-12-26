@@ -19,7 +19,7 @@ extern const atn::Vector2 lbl_807C7028;  // (0, 0)
 
 namespace gmk {
 
-static void fn_804225E0(MapPartsArea::Area* area, void* data) {
+static void fn_804225E0(MapArea* area, void* data) {
     area->mScene.SetUnk074(static_cast<Unk800C16C0*>(data));
     area->mScene.mUnk0C8 = -1;
 }

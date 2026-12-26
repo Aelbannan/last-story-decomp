@@ -853,7 +853,7 @@ config.libs.append({
         Object(Matching, "gmk/Coffin.cpp"),
         Object(NonMatching, "gmk/DropItem.cpp"),
         Object(NonMatching, "gmk/FallingTower.cpp"),
-        Object(NonMatching, "gmk/Fireworks.cpp"),
+        Object(Matching, "gmk/Fireworks.cpp"),
         Object(NonMatching, "gmk/FlamingArrow.cpp"),
         Object(NonMatching, "gmk/FloatingBox.cpp"),
         Object(Matching, "gmk/FlyObjManager.cpp"),

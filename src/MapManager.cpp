@@ -40,7 +40,7 @@ void MapManager::RemoveMap(MapTask* map) {
 
 // Not written: 0x804914BC, the callback for atn::RenderManager, and 0x80491528, which calls a function for every area.
 
-MapPartsArea::Area* MapManager::FindArea(atn::Sphere sphere) {
+MapArea* MapManager::FindArea(atn::Sphere sphere) {
     if (mUnk14C != 0) {
         for (MapTask** it = mMapTasks.begin(); it != mMapTasks.end(); ++it) {
             MapTask* map = *it;
@@ -58,7 +58,7 @@ MapPartsArea::Area* MapManager::FindArea(atn::Sphere sphere) {
                 map->mBox.fn_800709F4(sphere)) {
                 MapPartsArea* area = map->GetCurrentArea();
                 if (area != 0) {
-                    MapPartsArea::Area* found = area->fn_804962B0(sphere);
+                    MapArea* found = area->fn_804962B0(sphere);
                     if (found != 0) {
                         return found;
                     }
@@ -88,7 +88,7 @@ MapPartsArea::Area* MapManager::FindArea(atn::Sphere sphere) {
 
     for (unsigned int i = 0; i < mAreas.size(); i++) {
         if (mAreas[i] != 0) {
-            MapPartsArea::Area* found = mAreas[i]->fn_804962B0(sphere);
+            MapArea* found = mAreas[i]->fn_804962B0(sphere);
             if (found != 0) {
                 return found;
             }
@@ -99,7 +99,7 @@ MapPartsArea::Area* MapManager::FindArea(atn::Sphere sphere) {
     for (unsigned int i = 0; i < mAreas.size(); i++) {
         MapPartsArea* area = mAreas[i];
         if (area != 0) {
-            for (std::vector<MapPartsArea::Area*>::iterator it = area->mAreas.begin(); it != area->mAreas.end(); ++it) {
+            for (std::vector<MapArea*>::iterator it = area->mAreas.begin(); it != area->mAreas.end(); ++it) {
                 for (unsigned int j = 0; j < (*it)->mBoxes.size(); j++) {
                     const atn::AABB& box = (*it)->mBoxes[j];
                     float min = (box.mMin - sphere.mCenter).GetSquareLength();
@@ -115,7 +115,7 @@ MapPartsArea::Area* MapManager::FindArea(atn::Sphere sphere) {
 }
 
 atn::Color MapManager::fn_80491D50(const atn::Sphere& sphere) {
-    MapPartsArea::Area* area = FindArea(sphere);
+    MapArea* area = FindArea(sphere);
     if (area != 0 && area->mEffConfig != 0) {
         return *area->mEffConfig->fn_80043014(2, 0);
     }
@@ -123,7 +123,7 @@ atn::Color MapManager::fn_80491D50(const atn::Sphere& sphere) {
 }
 
 atn::Color MapManager::fn_80491DF8(const atn::Sphere& sphere) {
-    MapPartsArea::Area* area = FindArea(sphere);
+    MapArea* area = FindArea(sphere);
     if (area != 0 && area->mEffConfig != 0) {
         return *area->mEffConfig->fn_80043014(3, 0);
     }

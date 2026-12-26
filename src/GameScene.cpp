@@ -84,7 +84,6 @@ int fn_803CE160(int type, int id, int subId);
 void fn_80043A24(ArenaTask* arena);
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
 int fn_8043A530(GimmickCommon* gimmick);
-const db::TreasureBoxParam* fn_8021ECD0(int no);
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b, int c);
 }
 std::string fn_80393BEC(const int& value);  // boost::lexical_cast<std::string>
@@ -1958,7 +1957,7 @@ void GameScene::fn_803CA604() {
         if (box.mParent <= 0 && box.mHasTreasure != 0) {
             int boxId = box.mId;
             int gimmickId = 21000;
-            const db::TreasureBoxParam* param = fn_8021ECD0(box.mTreasureNo);
+            const db::TreasureBoxParam* param = db::GetTreasureBoxParam(box.mTreasureNo);
             if (param != 0) {
                 gimmickId = param->mGimmickNo + 21000;
             }

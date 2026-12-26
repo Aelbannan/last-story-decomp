@@ -108,8 +108,8 @@ void TownTask::LoopExecute() {
             }
             MapPartsArea* blockArea = map->GetCurrentArea();
             for (unsigned int j = 0; j < (blockArea->mAreas.size() > 1 ? 1 : blockArea->mAreas.size()); j++) {
-                const MapPartsArea::Area* from = area->mAreas[j];
-                MapPartsArea::Area* to = blockArea->mAreas[j];
+                const MapArea* from = area->mAreas[j];
+                MapArea* to = blockArea->mAreas[j];
                 to->mScene.mAmbient = from->mScene.mAmbient;
                 to->mScene.mUnk01C = from->mScene.mUnk01C;
                 *to->mScene.GetLight(0) = *from->mScene.GetLight(0);

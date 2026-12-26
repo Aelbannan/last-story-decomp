@@ -289,7 +289,7 @@ inline void ReadColor(atn::Color& color, atn::CsvTab& csv) {  // 0x804948F0
 
 void MapPartsArea::fn_80494354() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
-    Area* area = 0;
+    MapArea* area = 0;
     do {
         const char* word = csv.GetNextCell();
         if (strcmp(word, "AMBIENT_COLOR") == 0 || strcmp(word, "COVERAGEMAP") == 0 || strcmp(word, "CLOUDMAP") == 0 ||
@@ -298,8 +298,8 @@ void MapPartsArea::fn_80494354() {
             strcmp(word, "COLOR_MATRIX") == 0 || strcmp(word, "SHADOW") == 0 || strcmp(word, "REFLECT") == 0) {
             ParseScene(&area->mScene, csv);
         } else if (strcmp(word, "AREA") == 0) {
-            Area* newArea = new (MEMORY_TAG_12, "", "", 0) Area;
-            Area& data = *newArea;
+            MapArea* newArea = new (MEMORY_TAG_12, "", "", 0) MapArea;
+            MapArea& data = *newArea;
             strncpy(data.mName, csv.GetNextCell(), sizeof(data.mName));
             data.mName[sizeof(data.mName) - 1] = '\0';
             data.mNameCrc = atn::crc32(data.mName);
@@ -395,7 +395,7 @@ void MapPartsArea::Slot5(atn::MindowsFolder* folder) {
         if (mAreas[i]->mRain != 0) {
             mAreas[i]->mRain->Slot5(areaFolder);
         }
-        Area* area = mAreas[i];
+        MapArea* area = mAreas[i];
         if (area->mScene.mUnk1F4 != 0) {
             area->mScene.mUnk1F8.AddParams(areaFolder->AddFolder("Haze"));
         }
@@ -453,7 +453,7 @@ void MapPartsArea::LoopExecute() {
 void MapPartsArea::Draw() {
     if (Config::instance_->mDrawMapBounds != 0) {
         for (unsigned int i = 0; i < mAreas.size(); i++) {
-            Area* area = mAreas[i];
+            MapArea* area = mAreas[i];
             if (area->mBoxes.size() != 0) {
                 for (int j = 0; j < area->mBoxes.size(); j++) {
                     area->mBoxes[j].fn_8006FE08(area->mScene.mAmbient.ToArgb());
@@ -474,7 +474,7 @@ atn::AABB MapPartsArea::Slot7(atn::AABBTree* tree) {
     atn::AABB box;
     box.Clear();
     for (unsigned int i = 0; i < mAreas.size(); i++) {
-        Area* area = mAreas[i];
+        MapArea* area = mAreas[i];
         for (unsigned int j = 0; j < area->mBoxes.size(); j++) {
             box = area->mBoxes[j].fn_80070C98(box);
         }
@@ -482,8 +482,8 @@ atn::AABB MapPartsArea::Slot7(atn::AABBTree* tree) {
     return box;
 }
 
-MapPartsArea::Area* MapPartsArea::fn_804962B0(const atn::Sphere& sphere) {
-    for (std::vector<Area*>::iterator it = mAreas.begin(); it != mAreas.end(); ++it) {
+MapArea* MapPartsArea::fn_804962B0(const atn::Sphere& sphere) {
+    for (std::vector<MapArea*>::iterator it = mAreas.begin(); it != mAreas.end(); ++it) {
         for (unsigned int i = 0; i < (*it)->mBoxes.size(); i++) {
             if ((*it)->mBoxes[i].fn_800709F4(sphere)) {
                 return *it;
