@@ -26,19 +26,19 @@ static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
     return rotation;
 }
 
-void Em303KrakenFoot::ResetAction() {
+inline void Em303KrakenFoot::ResetAction() {
     mUnk14B8 = 0;
     mUnk14BC = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
 }
 
-void Em303KrakenFoot::ChangeActionMode(int mode) {
+inline void Em303KrakenFoot::ChangeActionMode(int mode) {
     ResetAction();
     mActionMode = mode;
     SetControlMode(3);
 }
 
-void Em303KrakenFoot::StartMotion(int motionNo, float frame, int loop, int force) {
+inline void Em303KrakenFoot::StartMotion(int motionNo, float frame, int loop, int force) {
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -46,7 +46,7 @@ void Em303KrakenFoot::StartMotion(int motionNo, float frame, int loop, int force
 }
 
 // Lets go of the caught character and moves it out of the wall between it and the foot.
-void Em303KrakenFoot::ReleaseTarget() {
+inline void Em303KrakenFoot::ReleaseTarget() {
     if (mUnk14D0 != 0) {
         mUnk14D0->SetUnkF1C(0);
         atn::Vector3 end = mUnk14D0->mPosition;
@@ -61,7 +61,7 @@ void Em303KrakenFoot::ReleaseTarget() {
     }
 }
 
-void Em303KrakenFoot::StartStagger() {
+inline void Em303KrakenFoot::StartStagger() {
     ChangeActionMode(16);
     StartMotion(51, 0.0f, 0, 1);
     if (mUnk14D0 != 0) {
@@ -72,7 +72,7 @@ void Em303KrakenFoot::StartStagger() {
     }
 }
 
-void Em303KrakenFoot::StartHoldEnd() {
+inline void Em303KrakenFoot::StartHoldEnd() {
     ChangeActionMode(10);
     StartMotion(330, 0.0f, 0, 1);
     ReleaseTarget();
@@ -179,21 +179,6 @@ void Em303KrakenFoot::fn_802E2640(const char* str, unsigned int len) {
     } while (csv.NextLine());
 }
 
-void Em303KrakenFoot::MoveCollision() {
-    atn::Vector3 position = mPosition;
-    const atn::Matrix3x4* reference = mModel.GetNodeMatrix("reference");
-    if (reference != 0) {
-        position = reference->GetTranslation();
-    }
-    mUnk614.mRadius = mUnk5B0;
-    mUnk614.mCenter = position + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
-    atn::Vector3 start = mUnk614.mCenter;
-    atn::Vector3 end = start;
-    end.y += mUnk5B4 - 2.0f * mUnk614.mRadius;
-    mColliCapsule.Set(start, end, mUnk614.mRadius);
-}
-
 void Em303KrakenFoot::LoopExecute() {
     fn_802E3604();
     mUnk14BC++;
@@ -290,6 +275,21 @@ void Em303KrakenFoot::LoopExecute() {
     MoveCollision();
 }
 
+void Em303KrakenFoot::MoveCollision() {
+    atn::Vector3 position = mPosition;
+    const atn::Matrix3x4* reference = mModel.GetNodeMatrix("reference");
+    if (reference != 0) {
+        position = reference->GetTranslation();
+    }
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mCenter = position + mUnk5A4;
+    mUnk614.mCenter.y += mUnk614.mRadius;
+    atn::Vector3 start = mUnk614.mCenter;
+    atn::Vector3 end = start;
+    end.y += mUnk5B4 - 2.0f * mUnk614.mRadius;
+    mColliCapsule.Set(start, end, mUnk614.mRadius);
+}
+
 void Em303KrakenFoot::Draw() {
     DrawRegister();
 }
@@ -326,7 +326,7 @@ void Em303KrakenFoot::UpdateDamageSphere() {
     DamageSphere sphere;
     sphere.mRadius = mUnk5B0;
     sphere.mPosition = mPosition + mUnk5A4;
-    if ((mStatus.mUnkE8.mUnk9C & 0x40) == 0x40) {
+    if (mStatus.mUnkE8.fn_801404E0(0x40)) {
         sphere.mPosition.y -= sphere.mRadius;
     } else {
         sphere.mPosition.y += sphere.mRadius;
