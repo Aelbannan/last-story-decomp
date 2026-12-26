@@ -11,7 +11,20 @@ namespace gmk {
 // sizeof 0x890 (allocation in 0x8042E36C). Vtable 0x8078EAD8.
 class WaterLevel : public GimmickCommon {
 public:
-    WaterLevel(atn::Task* parent, int id, int no);  // inlined in SetTask
+    WaterLevel(atn::Task* parent, int id, int no)
+        : GimmickCommon(parent, id, no),
+          mModel(8, 0x20),
+          mUnk848(0.0f),
+          mUnk84C(0.0f),
+          mUnk850(0.0f),
+          mUnk854(0.0f),
+          mUnk858(0.0f),
+          mUnk85C(0.0f),
+          mUnk860(0.0f, 0.0f, 0.0f),
+          mUnk878(0),
+          mUnk87C(-1) {
+        mState = 0;
+    }
     virtual ~WaterLevel();
     virtual bool Query();
     virtual void LoopExecute();
@@ -28,6 +41,21 @@ public:
     static WaterLevel* SetTask(atn::Task* parent, int id, int no);  // 0x8042E36C
 
 private:
+    // Inlined in LoopExecute, which the order of the stack shows. The name is descriptive.
+    void UpdateColli() {
+        const atn::Matrix3x4* mtx = mModel.GetNodeMatrix(mUnk87C);
+        atn::Vector3 pos;
+        pos = mUnk4C4;
+        if (mtx != 0) {
+            pos = mtx->GetTranslation();
+        }
+        pos.x += mUnk848;
+        pos.y += mUnk84C;
+        pos.z += mUnk850;
+        mColli.fn_800575BC(pos, mRotation, mUnk860);
+        mColli.SetFlags(1);
+    }
+
     atn::Model mModel;     // +0xF4
     atn::Vector3 mUnk4C4;  // +0x4C4
     atn::ColliBox mColli;  // +0x4D0

@@ -877,7 +877,7 @@ config.libs.append({
         Object(NonMatching, "gmk/SwingObject.cpp"),
         Object(Matching, "gmk/TreasureBox.cpp"),
         Object(Matching, "gmk/WaitObject.cpp"),
-        Object(NonMatching, "gmk/WaterLevel.cpp"),
+        Object(Matching, "gmk/WaterLevel.cpp"),
         Object(NonMatching, "gmk/WindyItem.cpp"),
         Object(NonMatching, "Bullet.cpp"),
         Object(NonMatching, "HomingBullet.cpp"),
