@@ -33,6 +33,10 @@ public:
         mUnk2D = wrapS;
         mUnk2E = wrapT;
     }
+    // Inlined in 0x800AD484 and 0x800AECD4, the names are descriptive.
+    int GetWidth() const { return GXGetTexObjWidth(&mTexObj); }
+    int GetHeight() const { return GXGetTexObjHeight(&mTexObj); }
+    GXTexFmt GetFormat() const { return GXGetTexObjFmt(&mTexObj); }
     int GetNumMipLevels() const { return mBuffer != 0 ? mUnk2F : mHandle.GetNumMipLevels(); }
 
     GXTexObj mTexObj;               // +0x00

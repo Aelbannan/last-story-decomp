@@ -436,7 +436,7 @@ void MapTask::fn_8049ED90() {
         atn::RenderConfig::instance_->SetClearColor(atn::Color(0.0f, 0.0f, 0.0f, 1.0f));
         atn::RenderConfig::instance_->mUnk134 = fn_8049D2E4(mType, mId, mSubId);
         atn::RenderConfig::instance_->mUnk398 = GetRenderConfigUnk398(mType, mId, mSubId);
-        lbl_8087EF8C->mGodRay.mUnk28.Set(0.0f, 0.0f, 0.0f, 0.0f);
+        lbl_8087EF8C->mGodRay.mColor.Set(0.0f, 0.0f, 0.0f, 0.0f);
         for (int i = 0; i < 20; i++) {
             if (atn::RenderManager::instance_->mLayers[i] != 0) {
                 atn::RenderManager::instance_->mLayers[i]->SetEnabled(1);

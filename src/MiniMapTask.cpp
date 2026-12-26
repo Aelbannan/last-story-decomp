@@ -23,8 +23,6 @@
 // Functions and data without a declaration in the shared headers; the names are unknown.
 extern "C" {
 extern atn::Matrix3x4 lbl_807C7060;  // identity
-
-unsigned char* fn_800A96AC(atn::PostFxManager* manager, int width, int height, int format);  // temporary buffer
 }
 
 MiniMapTask* MiniMapTask::fn_804A7EA4(atn::Task* parent, const char* name) {
@@ -425,7 +423,7 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
     atn::GraphicsDevice::GetInstance()->fn_800760D0();
 
     atn::PostFxManager::GetInstance()->fn_804ABF14();
-    unsigned char* buffer = fn_800A96AC(atn::PostFxManager::GetInstance(), 0x100, 0x100, GX_TF_RGB565);
+    unsigned char* buffer = atn::PostFxManager::GetInstance()->fn_800A96AC(0x100, 0x100, GX_TF_RGB565);
     GXTexObj texObj;
     GXInitTexObj(&texObj, buffer, 0x100, 0x100, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);

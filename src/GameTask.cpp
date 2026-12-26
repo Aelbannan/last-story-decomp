@@ -127,7 +127,6 @@ void fn_800D8458(atn::CompositeIntensityTintMulti::Result* result);
 void fn_800EBD00(PlayerTask* player, int mapType, int oldMapType);
 int fn_800EBE84(PlayerTask* player);
 OSCalendarTime fn_8004B20C();
-void fn_800AFEBC(atn::PostFxManager::Unk118* a, int b);
 void fn_80212790();
 int fn_80214394(int level, int kind);                // number of a weapon
 int fn_802143EC(int level, int kind, int no);        // number of an armor
@@ -483,7 +482,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
         BattleTask::instance_->fn_800F2C9C();
         lbl_8087F8A8->fn_8054A9AC();
     }
-    fn_800AFEBC(lbl_8087EF8C->GetUnk118(), IsTown(option.mMapType, option.mMapId, option.mMapSubId) ? 4 : 2);
+    lbl_8087EF8C->GetMotionBlur()->fn_800AFEBC(IsTown(option.mMapType, option.mMapId, option.mMapSubId) ? 4 : 2);
     fn_800EF588(option.mMapType, option.mMapId);
     if (atn::AudioDevice::GetInstance() != 0 && lbl_8087F610 == 0) {
         const char* names[] = {"GROUP_SYSTEM", "GROUP_PC001"};
@@ -607,7 +606,7 @@ GameTask::~GameTask() {
             atn::WiiPad::instance_->mUnk40E0[0] = 0;
         }
     }
-    fn_800AFEBC(lbl_8087EF8C->GetUnk118(), 2);
+    lbl_8087EF8C->GetMotionBlur()->fn_800AFEBC(2);
 }
 
 // Inlined in 0x80366E54; the name is descriptive. Parameters of a member of the party, 0 if there is none.
@@ -1180,7 +1179,7 @@ void GameTask::LoopExecute() {
             }
             break;
         case 6:
-            fn_800AFEBC(lbl_8087EF8C->GetUnk118(),
+            lbl_8087EF8C->GetMotionBlur()->fn_800AFEBC(
                         IsTown(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId) ? 4 : 2);
             fn_800EFA18(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId);
             if (!fn_8036555C(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId)) {

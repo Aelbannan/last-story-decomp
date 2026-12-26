@@ -40,6 +40,11 @@ public:
             mScale[2] = 0;
         }
 
+        // Inlined in 0x800A9E64, the names are descriptive.
+        const float* GetKernel() const { return mKernel; }
+        float GetBlurWidth() const { return mBlurWidth; }
+        float GetBlurHeight() const { return mBlurHeight; }
+
         int mEnabled;     // +0x00
         int mDebug;       // +0x04
         int mSize;       // +0x08
@@ -258,6 +263,10 @@ public:
         SetColorMatrix(ColorMatrix());
     }
     void ResetShadow() { SetShadowParams(ShadowParam()); }
+    // Inlined in atn/Layer2DBlur.cpp (0x800B2EA0), the names are descriptive.
+    const GodRay& GetGodRay() const { return mGodRay; }
+    float Get2DBlurWidth() const { return m2DBlurWidth; }
+    float Get2DBlurHeight() const { return m2DBlurHeight; }
     void SetCameraNearClip(float clip) { mCameraNearClip = clip; }
     void SetCameraFarClip(float clip) { mCameraFarClip = clip; }
 

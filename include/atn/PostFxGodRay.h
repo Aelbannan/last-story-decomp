@@ -3,22 +3,29 @@
 #define ATN_POSTFXGODRAY_H
 
 #include "atn/Color.h"
+#include "atn/IPostFx.h"
+#include "atn/RenderConfig.h"
 #include "atn/Texture.h"
+#include "atn/Vector2.h"
 
 namespace atn {
 
-class PostFxGodRay {
+// Rays of light, sizeof 0x78.
+class PostFxGodRay : public IPostFx {
 public:
-    virtual ~PostFxGodRay();
-    virtual int GetObjectType();
-    virtual void Render();
-    virtual int GetTreeType();
-    virtual void Update();
-    virtual void EmptySlot5();
+    PostFxGodRay();                              // 0x800AEE9C
+    virtual void Render(RenderManager* render);  // 0x800AF544
 
-    char mPad00[0x24];
-    Color mUnk28;  // +0x28: cleared for each map (0x8049ED90)
-    Texture mChild38;
+    int fn_800AEF4C() const;  // 0x800AEF4C: is it enabled
+    void fn_800AEF68();       // 0x800AEF68: finds the light on the screen, called every frame
+
+    const RenderConfig::GodRay* mSettings;  // +0x04: of the scene or of RenderConfig
+    GXTexObj mUnk08;                        // +0x08: bright parts of the picture
+    Color mColor;                           // +0x28: approaches the color of the settings, cleared for each map (0x8049ED90)
+    Texture mDofDepthRamp;                  // +0x38: name from its string
+    float mUnk68;                           // +0x68
+    Vector2 mPosition;                      // +0x6C: of the light, 0 to 1 on the screen, or its direction
+    float mStrength;                        // +0x74: 0 if the light is behind the camera
 };
 
 }  // namespace atn

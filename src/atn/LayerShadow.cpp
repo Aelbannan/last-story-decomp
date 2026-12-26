@@ -19,7 +19,6 @@
 extern "C" {
 extern unsigned char lbl_8087EFB0;
 
-unsigned char* fn_800A96AC(atn::PostFxManager* manager, int width, int height, int format);  // temporary buffer
 // The same as C_MTXLightOrtho.
 void fn_800D5E18(atn::Matrix3x4& matrix, float top, float bottom, float left, float right, float scaleS, float scaleT,
                  float transS, float transT);
@@ -219,7 +218,7 @@ void LayerShadow::vfunc5() {
     int width = RenderConfig::instance_->mMapWidth;
     int height = RenderConfig::instance_->mMapHeight;
     lbl_8087EFB0 = 1;
-    mUnk45C = fn_800A96AC(PostFxManager::GetInstance(), width, height, GX_TF_RGB565);
+    mUnk45C = PostFxManager::GetInstance()->fn_800A96AC(width, height, GX_TF_RGB565);
     GXInitTexObj(&mUnk460, mUnk45C, width, height, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&mUnk460, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXInitTexObj(&mUnk480, RenderManager::instance_->mDepthBuffer, width, height, GX_TF_IA8, GX_CLAMP, GX_CLAMP,

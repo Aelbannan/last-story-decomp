@@ -1,12 +1,23 @@
 #include "atn/PostFxManager.h"
 
-extern "C" void fn_800AEF68(atn::PostFxGodRay* godRay);
-extern "C" void fn_800AA8DC(atn::PostFxManagerGroup* group);
-extern "C" void fn_800AD340(atn::PostFxGamma* gamma);
-extern "C" void fn_800B1598(atn::PostFxRain* rain);
-extern "C" void fn_800A9558(atn::PostFxManager* manager);
+#include "atn/MemoryManager.h"
+#include "atn/RenderConfig.h"
+#include "atn/RenderManager.h"
+
+#include <revolution/GX.h>
+#include <revolution/OS.h>
+
+static unsigned long sUnk8087EF88;
+atn::PostFxManager* lbl_8087EF8C;
 
 namespace atn {
+
+const unsigned long BUFFER_SIZE = 0x8CA00;
+
+PostFxManager* PostFxManager::fn_800A8FF0(Task* parent) {
+    lbl_8087EF8C = new (MEMORY_TAG_6, "", "", 0) PostFxManager(parent);
+    return lbl_8087EF8C;
+}
 
 bool PostFxManager::Query() {
     return IsChildTaskAllQueried();
@@ -15,11 +26,66 @@ bool PostFxManager::Query() {
 void PostFxManager::LoopExecute() {}
 
 void PostFxManager::Draw() {
-    fn_800AEF68(&mGodRay);
-    fn_800AA8DC(&mGroup1C8);
-    fn_800AD340(&mGamma);
-    fn_800B1598(&mRain);
-    fn_800A9558(this);
+    mGodRay.fn_800AEF68();
+    mColorMatrix.fn_800AA8DC();
+    mGamma.fn_800AD340();
+    mRain.fn_800B1598();
+    fn_800A9558();
+}
+
+PostFxManager::PostFxManager(Task* parent)
+    : Task(parent),
+      mAllocator(MemoryManager::Instance()->AllocFromMem2(BUFFER_SIZE, 0x20, MEMORY_TAG_6, "", "", 0, 0), BUFFER_SIZE),
+      mUnk778(14) {}
+
+PostFxManager::~PostFxManager() {}
+
+void PostFxManager::fn_800A9558() {
+    if (RenderConfig::instance_->mBloom.mEnabled != 0) {
+        float depth = RenderConfig::instance_->mUnk238;
+        RenderManager::instance_->AddRender(&mBloom, mUnk778, depth);
+    }
+    if (mGodRay.fn_800AEF4C()) {
+        RenderManager::instance_->AddRender(&mGodRay, 14, 0.0f);
+    }
+    if (RenderConfig::instance_->mDof.mEnabled != 0) {
+        float depth = RenderConfig::instance_->mUnk23C;
+        RenderManager::instance_->AddRender(&mDof, 14, depth);
+    }
+    RenderManager::instance_->AddRender(&mMotionBlur, 14, 0.0f);
+    if (RenderConfig::instance_->mColorMatrix.mEnabled != 0) {
+        RenderManager::instance_->AddRender(&mColorMatrix, mUnk778, mColorMatrix.mCurrent.mUnk44);
+    }
+    RenderManager::instance_->AddRender(&mGamma, 14, RenderConfig::instance_->mGamma.mUnk08);
+    if (mRain.fn_800B0A48()) {
+        RenderManager::instance_->AddRender(&mRain, 14, 0.0f);
+    }
+    if (RenderConfig::instance_->mUnk374.mEnabled != 0) {
+        RenderManager::instance_->AddRender(&mDamage, 14, 0.0f);
+    }
+    mAllocator.Clear();
+}
+
+unsigned char* PostFxManager::fn_800A96AC(int width, int height, int format) {
+    unsigned long size = GXGetTexBufferSize(width, height, format, GX_FALSE, 0);
+    unsigned char* buffer = mAllocator.Alloc(size, 0x20, MEMORY_TAG_6, "TempPostFxTexture");
+    DCInvalidateRange(buffer, size);
+    return buffer;
+}
+
+void PostFxManager::fn_800A9788() {
+    mAllocator.Clear();
+}
+
+void PostFxManager::fn_800A9794() {
+    unsigned long size = mAllocator.GetCapacity() - mAllocator.GetFreeSize();
+    sUnk8087EF88 = sUnk8087EF88 > size ? sUnk8087EF88 : size;
+    mAllocator.Clear();
+}
+
+void PostFxManager::fn_800A97C4() {
+    mColorMatrix.fn_800AAE20();
+    mRain.fn_800B1554();
 }
 
 }  // namespace atn

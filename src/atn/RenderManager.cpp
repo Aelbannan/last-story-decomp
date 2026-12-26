@@ -289,7 +289,7 @@ void RenderManager::fn_800BDBC8() {
         DrawSafeArea(rate, rate, 0xFFFFFFFF);
     }
 
-    lbl_8087EF8C->mUnk54 = 0;
+    lbl_8087EF8C->fn_804ABF14();
     device->mClearColor = RenderConfig::instance_->mClearColor.ToArgb();
     device->fn_8007192C();
     fn_800BDB40(0);

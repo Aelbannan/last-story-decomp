@@ -2,16 +2,31 @@
 #ifndef ATN_POSTFXDOF_H
 #define ATN_POSTFXDOF_H
 
+#include "atn/IPostFx.h"
+
+#include <revolution/GX.h>
+
 namespace atn {
 
-class PostFxDof {
+// Depth of field, sizeof 0x7C.
+class PostFxDof : public IPostFx {
 public:
-    virtual ~PostFxDof();
-    virtual int GetObjectType();
-    virtual void Render();
-    virtual int GetTreeType();
-    virtual void Update();
-    virtual void EmptySlot5();
+    PostFxDof();  // 0x800AC5F4
+
+    virtual void Render(RenderManager* render);  // 0x800AC6DC
+
+private:
+    void fn_800ACCB8();  // 0x800ACCB8: makes mDepthTexture again if the distances have changed
+
+    int mClearFar;           // +0x04: RenderConfig::Dof::mClearFar of mDepthTexture
+    GXTexObj mTexture0;      // +0x08
+    GXTexObj mTexture1;      // +0x28
+    GXTexObj mDepthTexture;  // +0x48: 256 x 256 pixels, how sharp each depth is
+    unsigned char* mDepthBuffer;  // +0x68: pixels of mDepthTexture
+    int mUnk6C;                   // +0x6C: depths that belong to mDepthTexture, 0 to 65535
+    int mUnk70;                   // +0x70
+    int mUnk74;                   // +0x74
+    int mUnk78;                   // +0x78
 };
 
 }  // namespace atn

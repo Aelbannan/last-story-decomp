@@ -2,16 +2,28 @@
 #ifndef ATN_POSTFXMOTIONBLUR_H
 #define ATN_POSTFXMOTIONBLUR_H
 
+#include "atn/IPostFx.h"
+
 namespace atn {
 
-class PostFxMotionBlur {
+// Mixes the last frames into the picture, sizeof 0xB0.
+class PostFxMotionBlur : public IPostFx {
 public:
-    virtual ~PostFxMotionBlur();
-    virtual int GetObjectType();
-    virtual void Render();
-    virtual int GetTreeType();
-    virtual void Update();
-    virtual void EmptySlot5();
+    PostFxMotionBlur();                          // 0x800AFE40
+    virtual void Render(RenderManager* render);  // 0x800AFFEC
+
+    void fn_800AFEBC(int divisor);  // 0x800AFEBC: allocates the frames, smaller than the screen by the divisor
+
+private:
+    GXTexObj mFrames[4];         // +0x04
+    unsigned char* mBuffers[4];  // +0x84: pixels of mFrames
+    int mFrameNo;                // +0x94: last frame that was written, -1 at the beginning
+    int mFrameNum;               // +0x98: number of older frames that are used, at most 3
+    float mUnk9C;                // +0x9C: exponents for the weight of a frame
+    float mUnkA0;                // +0xA0
+    int mIsEnabled;              // +0xA4
+    float mFade;                 // +0xA8: 1 to 0 after the effect was switched on or off
+    int mDivisor;                // +0xAC
 };
 
 }  // namespace atn

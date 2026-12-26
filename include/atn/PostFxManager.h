@@ -2,45 +2,54 @@
 #ifndef ATN_POSTFXMANAGER_H
 #define ATN_POSTFXMANAGER_H
 
+#include "atn/LinearAllocator.h"
+#include "atn/PostFxBloom.h"
+#include "atn/PostFxColorMatrix.h"
+#include "atn/PostFxDamage.h"
+#include "atn/PostFxDof.h"
 #include "atn/PostFxGamma.h"
 #include "atn/PostFxGodRay.h"
+#include "atn/PostFxMotionBlur.h"
 #include "atn/PostFxRain.h"
 #include "atn/Task.h"
 
 namespace atn {
 
-struct PostFxManagerGroup {
-    unsigned char mBytes[0xFC];
-};
-
-class PostFxManager : public Task {
+// Owns the effects that change the finished picture, sizeof 0x780 (0x800A8FF0).
+// The type information (0x80778C88) says that the base class is not public.
+class PostFxManager : private Task {
 public:
     static PostFxManager* GetInstance();  // 0x804ABF20, name descriptive
     static PostFxManager* fn_800A8FF0(Task* parent);  // 0x800A8FF0: creates lbl_8087EF8C
 
-    virtual ~PostFxManager();
+    PostFxManager(Task* parent);  // inlined in 0x800A8FF0
+    virtual ~PostFxManager();     // 0x800A9450
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
 
-    // sizeof 0xB0 at most, set up by 0x800AFEBC. The type name is unknown.
-    struct Unk118 {
-        unsigned char mUnk00[0xB0];
-    };
-    Unk118* GetUnk118() { return &mUnk118; }
+    void fn_800A9558();  // 0x800A9558: adds the effects that are enabled to the layers
+    // 0x800A96AC: temporary buffer for a texture. All of them are freed at once.
+    unsigned char* fn_800A96AC(int width, int height, int format);
+    void fn_800A9788();  // 0x800A9788: frees the temporary buffers
+    void fn_800A9794();  // 0x800A9794: the same, updates sUnk8087EF88 before
+    void fn_800A97C4();  // 0x800A97C4: called by the camp menu
 
-    void fn_804ABF14() { mUnk54 = 0; }    // 0x804ABF14: frees the temporary buffers of 0x800A96AC
+    PostFxMotionBlur* GetMotionBlur() { return &mMotionBlur; }
 
-    unsigned char mPad48[0xC];
-    int mUnk54;  // +0x54: cleared before a frame is drawn (0x800BE2B0)
-    unsigned char mPad58[0xC0];
-    Unk118 mUnk118;  // +0x118
-    PostFxManagerGroup mGroup1C8;
-    PostFxGodRay mGodRay;
-    unsigned char mPad32C[0x14];
-    PostFxRain mRain;
-    PostFxGamma mGamma;
-    int mUnk778;  // +0x778: set to 17 in Event::Dialog::fn_80228FD8, 14 in fn_80229240
+    void fn_804ABF14() { mAllocator.Clear(); }  // 0x804ABF14: frees the temporary buffers of 0x800A96AC
+
+    LinearAllocator mAllocator;     // +0x048: temporary buffers
+    PostFxBloom mBloom;             // +0x058
+    PostFxDof mDof;                 // +0x09C
+    PostFxMotionBlur mMotionBlur;   // +0x118
+    PostFxColorMatrix mColorMatrix; // +0x1C8
+    PostFxGodRay mGodRay;           // +0x2C4
+    PostFxDamage mDamage;           // +0x33C
+    PostFxRain mRain;               // +0x340
+    PostFxGamma mGamma;             // +0x428
+    int mUnk778;  // +0x778: layer, set to 17 in Event::Dialog::fn_80228FD8, 14 in fn_80229240
+    int mUnk77C;  // +0x77C: unknown, not set by the constructor
 };
 
 }  // namespace atn

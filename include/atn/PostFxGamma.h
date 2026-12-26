@@ -2,26 +2,32 @@
 #ifndef ATN_POSTFXGAMMA_H
 #define ATN_POSTFXGAMMA_H
 
+#include "atn/IPostFx.h"
+#include "atn/RenderConfig.h"
 #include "atn/Texture.h"
 
 namespace atn {
 
-class PostFxGamma {
+// Corrects the brightness of the picture with its average luminance, sizeof 0x350.
+class PostFxGamma : public IPostFx {
 public:
-    virtual ~PostFxGamma();
-    virtual int GetObjectType();
-    virtual void Render();
-    virtual int GetTreeType();
-    virtual void Update();
-    virtual void EmptySlot5();
+    PostFxGamma();                               // 0x800AD0F0
+    virtual void Render(RenderManager* render);  // 0x800AD834
+
+    void fn_800AD340();  // 0x800AD340: takes the settings of RenderConfig, called every frame
+    void fn_800AD484();  // 0x800AD484: calculates mGammaRamp
+    void fn_800AD648();  // 0x800AD648: average of mLumFrame
 
 private:
-    char mPad00[0x134];
-    Texture mChild138;
-    char mPad168[0x8];
-    Texture mChild170[8];
-    Texture mChild2F0;
-    Texture mChild320;
+    RenderConfig::GammaSettings mSettings;  // +0x004
+    GXTexObj mUnk38[8];                     // +0x038: the picture, smaller each time
+    // The names of the textures are those of their strings.
+    Texture mAverageLum;   // +0x138
+    int mLumFrameNum;      // +0x168: number of valid textures in mLumFrame, at most 8
+    int mLumFrameNo;       // +0x16C: next one that is written
+    Texture mLumFrame[8];  // +0x170: luminance of the last frames
+    Texture mGammaLut;     // +0x2F0
+    Texture mGammaRamp;    // +0x320
 };
 
 }  // namespace atn

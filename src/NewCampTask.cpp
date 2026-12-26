@@ -81,7 +81,6 @@ CosEditProtector* fn_801CFD68(NewCampTask* parent);
 void fn_8036E624(GameTask* game);
 // Starts the fade of the screen.
 void fn_8037529C(GameTask* game, unsigned int colorStart, unsigned int colorEnd, int start, int hold, int duration);
-void fn_800A97C4(atn::PostFxManager* manager);
 }
 
 static std::vector<CampFontConf> sFontConfs;
@@ -443,7 +442,7 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
     mUnk11EC->fn_80513024(mBackType, mUnk464);
     mUnk1360 = SetConfig::GetInstance()->GetUnk();
     fn_80530DB8();
-    fn_800A97C4(atn::PostFxManager::GetInstance());
+    atn::PostFxManager::GetInstance()->fn_800A97C4();
 }
 
 void NewCampTask::fn_8052C9C8() {
@@ -482,7 +481,7 @@ void NewCampTask::fn_8052CA70() {
     effect.mUnk00 = 0;
     atn::RenderConfig::instance_->SetMotionBlur(effect);
     atn::RenderManager::instance_->mUnk554 = 0;
-    fn_800A97C4(lbl_8087EF8C);
+    lbl_8087EF8C->fn_800A97C4();
     if (mUnk1340.fn_800CB58C()) {
         mUnk1340.Stop(10, 0);
     }

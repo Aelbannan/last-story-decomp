@@ -2,16 +2,16 @@
 #ifndef ATN_POSTFXDAMAGE_H
 #define ATN_POSTFXDAMAGE_H
 
+#include "atn/IPostFx.h"
+
 namespace atn {
 
-class PostFxDamage {
+// Draws a blurred and turned picture over the edges of the screen, sizeof 4.
+class PostFxDamage : public IPostFx {
 public:
-    virtual ~PostFxDamage();
-    virtual int GetObjectType();
-    virtual void Render();
-    virtual int GetTreeType();
-    virtual void Update();
-    virtual void EmptySlot5();
+    PostFxDamage();  // 0x800ABD84
+
+    virtual void Render(RenderManager* render);  // 0x800ABD94
 };
 
 }  // namespace atn

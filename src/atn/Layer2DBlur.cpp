@@ -8,13 +8,6 @@
 #include <math.h>
 #include <revolution/GX.h>
 
-extern "C" {
-unsigned char* fn_800A96AC(atn::PostFxManager* manager, int width, int height, int format);  // temporary buffer
-// Copies a texture into a buffer and blurs it in the given direction. The names of the arguments are inferred.
-void fn_800A981C(GXTexObj* source, unsigned char* destination, int width, int height, int format, int arg5, int arg6,
-                 float x, float y);
-}
-
 namespace atn {
 
 Layer2DBlur::Layer2DBlur() : Layer2D("Blur2D") {}
@@ -31,11 +24,11 @@ void Layer2DBlur::vfunc6() {
     width /= 4;
     height /= 4;
 
-    unsigned char* buffer0 = fn_800A96AC(PostFxManager::GetInstance(), width, height, GX_TF_RGBA8);
+    unsigned char* buffer0 = PostFxManager::GetInstance()->fn_800A96AC(width, height, GX_TF_RGBA8);
     GXTexObj texture0;
     GXInitTexObj(&texture0, buffer0, width, height, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&texture0, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    unsigned char* buffer1 = fn_800A96AC(PostFxManager::GetInstance(), width, height, GX_TF_RGBA8);
+    unsigned char* buffer1 = PostFxManager::GetInstance()->fn_800A96AC(width, height, GX_TF_RGBA8);
     GXTexObj texture1;
     GXInitTexObj(&texture1, buffer1, width, height, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&texture1, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
@@ -56,12 +49,12 @@ void Layer2DBlur::vfunc6() {
     GXCopyTex(buffer0, GX_TRUE);
     GXPixModeSync();
 
-    fn_800A981C(&texture0, buffer1, width, height, GX_TF_RGBA8, 0, 0,
-                cosf(RenderConfig::instance_->m2DBlurAngle) * RenderConfig::instance_->m2DBlurWidth,
-                -sinf(RenderConfig::instance_->m2DBlurAngle) * RenderConfig::instance_->m2DBlurWidth);
-    fn_800A981C(&texture1, buffer0, width, height, GX_TF_RGBA8, 0, 0,
-                -sinf(RenderConfig::instance_->m2DBlurAngle) * RenderConfig::instance_->m2DBlurHeight,
-                cosf(RenderConfig::instance_->m2DBlurAngle) * RenderConfig::instance_->m2DBlurHeight);
+    fn_800A981C(&texture0, buffer1, width, height, GX_TF_RGBA8,
+                cosf(RenderConfig::instance_->m2DBlurAngle) * RenderConfig::instance_->Get2DBlurWidth(),
+                -sinf(RenderConfig::instance_->m2DBlurAngle) * RenderConfig::instance_->Get2DBlurWidth());
+    fn_800A981C(&texture1, buffer0, width, height, GX_TF_RGBA8,
+                -sinf(RenderConfig::instance_->m2DBlurAngle) * RenderConfig::instance_->Get2DBlurHeight(),
+                cosf(RenderConfig::instance_->m2DBlurAngle) * RenderConfig::instance_->Get2DBlurHeight());
 
     GXSetNumTexGens(1);
     GXSetNumChans(0);
