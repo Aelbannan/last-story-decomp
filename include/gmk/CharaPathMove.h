@@ -5,6 +5,7 @@
 #include "GimmickCommon.h"
 #include "Unk8032AF90.h"
 #include "Event/CommonData.h"
+#include "gmk/GmkChara.h"
 #include "std/vector.h"
 
 namespace gmk {
@@ -12,8 +13,34 @@ namespace gmk {
 // sizeof 0x1A0 (allocation in 0x8043D594). Vtable 0x8078F178.
 class CharaPathMove : public GimmickCommon {
 public:
-    // Reached only through a pointer or stored in a list; real types unknown.
-    struct Unk124;
+    // sizeof 0x30 (allocation in 0x8043DE34). Name unknown.
+    struct Unk124 {
+        Unk124(CharaPathMove* owner)
+            : mOwner(owner), mUnk04(0), mChara(0), mUnk0C(lbl_807C7030), mUnk18(lbl_807C7030), mSpeed(0.2f),
+              mUnk28(0), mUnk2C(0) {}
+
+        // Descriptive name; inlined in Query (0x8043D940).
+        bool IsLoading() {
+            if (mChara != 0 && mChara->IsQueriedTask()) {
+                mChara->SetTaskPause(0);
+                return false;
+            }
+            return true;
+        }
+
+        void fn_8043E6B0(const char* motionName, const std::vector<Event::String>& upperMotions, float speed);
+        void fn_8043E770();
+        void fn_8043EA64(int arg);
+
+        CharaPathMove* mOwner;  // +0x00
+        int mUnk04;             // +0x04
+        GmkChara* mChara;       // +0x08
+        atn::Vector3 mUnk0C;    // +0x0C
+        atn::Vector3 mUnk18;    // +0x18
+        float mSpeed;           // +0x24
+        int mUnk28;             // +0x28
+        int mUnk2C;             // +0x2C
+    };
 
     CharaPathMove(atn::Task* parent, int id, int no);  // 0x8043D618
     virtual ~CharaPathMove();
