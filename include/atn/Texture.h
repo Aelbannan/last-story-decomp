@@ -25,8 +25,8 @@ public:
     GXTexObj* fn_804ABF40() { return &mTexObj; }  // 0x804ABF40
 
     // Both are inlined in 0x8007B100, IsValid also in 0x8005E838. IsValid is in LastWorld_tools.rso, the other name is descriptive.
-    bool IsValid() {
-        return mBuffer != 0 || (IsLoading() == 0 && mHandle.GetState() == 3) ? true : false;
+    int IsValid() {
+        return mBuffer != 0 || (IsLoading() == 0 && mHandle.GetState() == 3);
     }
     // Inlined in 0x800C2634; the name is descriptive.
     void SetWrap(int wrapS, int wrapT) {

@@ -56,19 +56,6 @@ static inline atn::Matrix3x4 RotAxisMatrix(const atn::Vector3& axis, float angle
     return matrix;
 }
 
-// Can the light swords fly to a character. Inlined at 0x80258CE4; the name is descriptive.
-static inline bool IsTarget(const CharaTask* chara) {
-    bool isTarget = false;
-    bool isDeleted = false;
-    if (chara->IsFreezeTask() || (chara->GetFlags() & 1) == 1) {
-        isDeleted = true;
-    }
-    if (!isDeleted && (chara->mStatus.mUnk0C & 0x20) != 0x20 && !chara->IsUnkC()) {
-        isTarget = true;
-    }
-    return isTarget;
-}
-
 static inline float GetRate(float value, float max) {
     return value / max;
 }
@@ -700,7 +687,7 @@ void Em101ElderZesya::fn_80258A50() {
                         atn::static_vector<CharaTask*, 16> targets;
                         for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0;
                              player = player->GetNext()) {
-                            if (IsTarget(player)) {
+                            if (player->IsAlive()) {
                                 targets.push_back(player);
                                 if (targets.full()) {
                                     break;

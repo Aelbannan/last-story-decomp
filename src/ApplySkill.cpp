@@ -65,7 +65,7 @@ int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacke
         atn::Vector3 effectRotation = rotation != 0 ? *rotation : target->GetDirection();
         float scale = attacker != 0 ? attacker->fn_8017AC24() : 1.0f;
         SkillEffectManager::instance_->fn_8059B670(skill, attacker, target, effectPosition, effectRotation, scale,
-                                                   boost::function<void(SkillEffect*)>());
+                                                   0);
     }
     if (attacker != 0 && result->mAmount < 0) {
         attacker->mStatus.fn_80133E24(0x23, 9);
@@ -141,7 +141,7 @@ int fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* attacker,
         atn::Vector3 position = target->GetPosition();
         atn::Vector3 rotation = target->GetDirection();
         SkillEffectManager::instance_->fn_8059B670(item, attacker, target, position, rotation, 1.0f,
-                                                   boost::function<void(SkillEffect*)>());
+                                                   0);
     }
     DefeatEvent event;
     event.mSkill = item->mId;

@@ -676,7 +676,7 @@ void GameScene::LoopExecute() {
             atn::Matrix3x4 matrix = atn::EulerMatrix(model.mRotation);
             PSMTXConcat(model.mMatrix->m, matrix.m, matrix.m);
             model.mModel->fn_80316E38(matrix);
-            model.mModel->fn_8000D430(atn::Model::MotionCallback());
+            model.mModel->fn_8000D430(0);
         }
     }
 }

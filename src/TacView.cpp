@@ -1476,7 +1476,7 @@ void TacView::fn_805AC75C() {
                     }
                 }
                 for (; lines.size() < 3;) {
-                    lines.push_back(L"\n");
+                    lines.push_back(L"\0");
                 }
                 std::wstring text = lines[0] + lines[1] + lines[2];
                 GameUI::instance_->fn_803E4978(text.c_str());

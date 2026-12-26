@@ -930,7 +930,7 @@ bool Em204BigMulue::GetWallSlashTarget(atn::Vector3& target) const {
 }
 
 boost::function<void()> Em204BigMulue::GetSpecialWallSlashFunc(CharaTask* chara) {
-    return boost::function<void()>();
+    return 0;
 }
 
 // Angle between two angles, the short way round.

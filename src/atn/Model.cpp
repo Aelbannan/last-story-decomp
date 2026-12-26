@@ -585,7 +585,7 @@ void ModelBase::fn_8008C950() {
     mUnk090 = lod.mHandle.fn_80476130();
     mBoundCenter = (lod.mChunk->GetMax() + lod.mChunk->GetMin()) * 0.5f;
     mBoundRadius = 0.5f * (lod.mChunk->GetMax() - lod.mChunk->GetMin()).fn_8000D3A4();
-    fn_800902C0(0, boost::function<void(MotionBuffer*, int)>());
+    fn_800902C0((MotionBuffer*)0, 0);
 }
 
 void ModelBase::DrawRegister() {
@@ -726,7 +726,7 @@ void ModelBase::Render(RenderManager* pParam) {
         fn_8008E818(pParam);
         const int* remap = mLod[mUnk008.mLodNo].mUnk10.GetData();
         if (pParam->mKind == 10) {
-            fn_800902C0(0, boost::function<void(MotionBuffer*, int)>());
+            fn_800902C0((MotionBuffer*)0, 0);
             fn_80091684(pParam->mCamera.mViewMtx, remap);
         }
         mUnk008.mLodNo = lodNo;

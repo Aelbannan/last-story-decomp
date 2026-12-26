@@ -106,7 +106,7 @@ void PigeonManager::Unit::fn_804048CC() {
     if (mUnk438 || calculate || mState == STATE_FLY) {
         mModel.fn_80316E38(matrix);
         mModel.UpdateMotion(1);
-        mModel.fn_8000D430(atn::Model::MotionCallback());
+        mModel.fn_8000D430(0);
         mUnk438 = false;
     } else {
         atn::Matrix3x4 inverse = atn::GetInverse(mModel.mUnk008.mMtx);

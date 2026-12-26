@@ -72,7 +72,7 @@ int SpecialEnemyBase::fn_805A3D6C(char* name, const char* userData) {
             text = text.substr(0, end + 4);
         }
         if (name != 0) {
-            sprintf(name, "%s", text.c_str());
+            sprintf(name, "%s\0", text.c_str());
         }
         return 1;
     }

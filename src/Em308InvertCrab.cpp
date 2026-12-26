@@ -39,7 +39,7 @@ extern const Unk807C6B90 lbl_807C6B90;
 // The place of the empty callback on the stack at 0x802F2864 shows an inline function. The name is descriptive.
 static inline void PlaySkill(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
                              const atn::Vector3& position, const atn::Vector3& rotation, float scale) {
-    manager->fn_8059B670(skill, owner, target, position, rotation, scale, boost::function<void(SkillEffect*)>());
+    manager->fn_8059B670(skill, owner, target, position, rotation, scale, 0);
 }
 
 static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {

@@ -151,7 +151,7 @@ inline void Em208Queen::UpdateRoar() {
             position = point->mPosition;
         }
         SkillEffectManager::instance_->fn_8059B670(skill, this, this, position, atn::Vector3(0.0f, 0.0f, 0.0f), 1.0f,
-                                                   boost::function<void(SkillEffect*)>());
+                                                   0);
     }
 }
 
@@ -260,7 +260,7 @@ void Em208Queen::LoopExecute() {
     if ((mActionMode == 12 || mActionMode == 13) && mUnk14BC >= 5) {
         if (mUnk14D0 != 0) {
             mUnk14D0->fn_80144710();
-            mUnk14D0->mModel.fn_8000D430(atn::Model::MotionCallback());
+            mUnk14D0->mModel.fn_8000D430(0);
             mUnk14D0->fn_80148B38(40.0f);
         }
     }

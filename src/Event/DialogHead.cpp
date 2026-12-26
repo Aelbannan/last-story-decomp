@@ -90,7 +90,7 @@ bool DialogHead::Query() {
         mModel.SetMotion(0, 238, 1.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, Config::instance_->mDialog.mUseWaitMotion ? 1.0f : 0.0f);
         mModel.UpdateMotion(1);
-        mModel.fn_8000D430(atn::Model::MotionCallback());
+        mModel.fn_8000D430(0);
         for (unsigned int i = 0; i < mProtectors.size(); i++) {
             mProtectors[i]->SetUnk3DC_80(mChara->GetProtector(i)->GetUnk3DC_80());
         }
@@ -154,7 +154,7 @@ void DialogHead::LoopExecute() {
         mBlinkTime = rand() % 90 + 30;
     }
     mModel.UpdateMotion(1);
-    mModel.fn_8000D430(atn::Model::MotionCallback());
+    mModel.fn_8000D430(0);
     fn_80148B38(1.0f);
     mModel.GetNodeMatrix(mUnk524);
     mCamera.SetAspectRate(atn::GraphicsDevice::instance_->GetAspect());

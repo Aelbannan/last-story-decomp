@@ -101,7 +101,7 @@ void EquipItemData::applyMatrix() {
         mModel.fn_80097D9C(mParent);
         atn::MotionBuffer* buffers = &mModel.mMotionBuffers[0];
         buffers[mModel.GetNodeNoByName("head", 0)].mUnk00 = 0;
-        mModel.fn_8000D430(atn::Model::MotionCallback());
+        mModel.fn_8000D430(0);
     }
 }
 

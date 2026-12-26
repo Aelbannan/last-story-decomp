@@ -475,7 +475,7 @@ void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
                 }
             }
             SkillEffectManager::instance_->fn_8059B670(skill, info.mAttacker, 0, position, lbl_807C7030, 1.0f,
-                                                       boost::function<void(SkillEffect*)>());
+                                                       0);
         }
     }
 }

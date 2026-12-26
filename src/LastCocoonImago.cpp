@@ -853,7 +853,7 @@ void LastCocoonImago::StartAppear(const atn::Vector3& a, const atn::Vector3& b) 
     mModel.SetMotionFrame(0, 0.0f);
     SetTransform(a, b);
     fn_80144710();
-    mModel.fn_8000D430(atn::Model::MotionCallback());
+    mModel.fn_8000D430(0);
 }
 
 void LastCocoonImago::fn_8045CB24() {

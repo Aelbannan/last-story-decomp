@@ -95,7 +95,7 @@ void Puppeteer<atn::Model>::LoopExecute() {
             mObject->fn_80316E38(*mParentMatrix * mObject->fn_80266154());
         }
         mObject->UpdateMotion(1);
-        mObject->fn_8000D430(atn::Model::MotionCallback());
+        mObject->fn_8000D430(0);
         mParentMatrix = 0;
     }
 }
@@ -666,7 +666,7 @@ void Actor::fn_8000FAE8() {
             mCharaPuppeteer->mObject->mPosition = mUnk24.mUnk10;
             mCharaPuppeteer->mObject->mRotation = mUnk24.mUnk1C;
             mCharaPuppeteer->mObject->fn_80144710();
-            mCharaPuppeteer->mObject->GetModel()->fn_8000D430(atn::Model::MotionCallback());
+            mCharaPuppeteer->mObject->GetModel()->fn_8000D430(0);
             mCharaPuppeteer->mObject->fn_80148B38(0.0f);
         }
         mCharaPuppeteer->mObject->mUnk12A7_80 = 1;
@@ -720,7 +720,7 @@ void Actor::fn_8001011C(const atn::Vector3& position) {
         atn::Matrix3x4 matrix(mModelPuppeteer->mObject->fn_80266154());
         matrix.SetTranslation(position);
         mModelPuppeteer->mObject->fn_80316E38(matrix);
-        mModelPuppeteer->mObject->fn_8000D430(atn::Model::MotionCallback());
+        mModelPuppeteer->mObject->fn_8000D430(0);
         break;
     }
     case 4:
@@ -767,7 +767,7 @@ void Actor::fn_80010490(const atn::Vector3& rotation) {
         atn::Matrix3x4 matrix = atn::EulerMatrix(rotation);
         matrix.SetTranslation(mModelPuppeteer->mObject->fn_80266154().GetTranslation());
         mModelPuppeteer->mObject->fn_80316E38(matrix);
-        mModelPuppeteer->mObject->fn_8000D430(atn::Model::MotionCallback());
+        mModelPuppeteer->mObject->fn_8000D430(0);
         break;
     }
     case 4:

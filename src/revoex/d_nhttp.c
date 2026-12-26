@@ -6,9 +6,12 @@
 #define VERIFY_USER_LENGTH 32
 
 static const char* sVersion = "<< RVL_SDK - NHTTP \trelease build: May 12 2009 11:01:00 (0x4199_60831) >>";
+// In the game (0x807BC674), but nothing uses it.
+static char sUnofficialVersion[] =
+    "<< RVL_SDK - NHTTP \trelease build: May 12 2009 11:01:00 (0x4199_60831) UNOFFICIAL >>";
 static const char* sCreateVersion = "<< RVL_SDK - NHTTPCREATE \trelease build: May 12 2009 11:01:00 (0x4199_60831) >>";
-static BOOL sIsRegistered;
 static BOOL sIsCreateRegistered;
+static BOOL sIsRegistered;
 
 // 0x8069FFF8: starts the library
 int fn_8069FFF8(NHTTPAllocFunc alloc, NHTTPFreeFunc free, int priority) {
@@ -357,3 +360,4 @@ int fn_806A0AD8(NHTTPRequest* handle) {
     }
     return result;
 }
+

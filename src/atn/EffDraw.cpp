@@ -175,7 +175,7 @@ extern "C" void fn_80234CD8() {
                 }
                 model->fn_80094F14(item->mUnk50[0], item->mUnk50[1]);
                 model->fn_80316E38(item->mMatrix);
-                model->fn_800902C0(0, boost::function<void(MotionBuffer*, int)>());
+                model->fn_800902C0((MotionBuffer*)0, 0);
                 model->mUnk008.mColor = item->mColor;
                 int mode;
                 switch (item->mFlags & DRAW_BLEND_MASK) {

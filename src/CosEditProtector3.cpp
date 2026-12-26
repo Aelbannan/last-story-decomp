@@ -91,7 +91,7 @@ struct WeaponValueLess {
 
 // Name of an item without the "+1" of an upgraded one. The name is descriptive.
 static void GetBaseName(wchar_t* name, const db::Item* item) {
-    atn::swprintf(name, L"%s", item->mName);
+    atn::swprintf(name, L"%s\0", item->mName);
     wchar_t* plus = wcschr(name, L'+');
     if (plus != 0) {
         *plus = 0;

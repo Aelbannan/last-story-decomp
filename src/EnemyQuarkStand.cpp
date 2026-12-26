@@ -392,7 +392,7 @@ void EnemyQuarkStand::LoopExecute() {
     fn_80352C3C(100, 45.0f, 2 * (float)M_PI, isLook);
     if (mActionMode == 12 && mUnk14B4 == 1 && mUnk17E4 != 0 && !mUnk17EC) {
         mUnk17E4->fn_80144710();
-        mUnk17E4->GetModel()->fn_8000D430(atn::Model::MotionCallback());
+        mUnk17E4->GetModel()->fn_8000D430(0);
         mUnk17E4->fn_80148B38(10.0f);
     }
     if (mDebugDisp) {
@@ -750,11 +750,7 @@ void EnemyQuarkStand::fn_80349BA0() {
             } else {
                 for (PlayerTask* player = PlayerManager::GetInstance()->GetHead(); player != 0;
                      player = player->GetNext()) {
-                    bool isTarget = false;
-                    if (player->IsUnkA() && !player->IsUnkI() && !player->IsUnkC()) {
-                        isTarget = true;
-                    }
-                    if (isTarget) {
+                    if (player->IsAlive()) {
                         targets.push_back(player);
                     }
                 }
@@ -1684,7 +1680,7 @@ boost::function<void()> EnemyQuarkStand::GetSpecialWallSlashFunc(CharaTask* char
         return boost::bind(&CharaTask::SetProgramControl, chara,
                            new (MEMORY_TAG_0, "", "", 0) chr::ControlThrustForQuarkStand(chara, this, 2));
     }
-    return boost::function<void()>();
+    return 0;
 }
 
 // Adds the values of this enemy to the debug menu.

@@ -58,7 +58,7 @@ void BulletPoint::LoopExecute() {
         atn::static_vector<CharaTask*, 16> charas;
         if (mPoint->mIntParams[3] == 2) {
             for (EnemyTask* chara = EnemyManager::instance_->GetHead(); chara != 0; chara = chara->GetNext()) {
-                if (chara->IsUnkD()) {
+                if (chara->IsAlive()) {
                     charas.push_back(chara);
                     if (charas.size() >= 16) {
                         break;
@@ -67,7 +67,7 @@ void BulletPoint::LoopExecute() {
             }
         } else {
             for (PlayerTask* chara = PlayerManager::instance_->GetHead(); chara != 0; chara = chara->GetNext()) {
-                if (chara->IsUnkD()) {
+                if (chara->IsAlive()) {
                     charas.push_back(chara);
                     if (charas.size() >= 16) {
                         break;

@@ -1807,7 +1807,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         break;
     }
     }
-    mUnk1624->mModel.fn_800902C0(0, atn::Model::MotionCallback());
+    mUnk1624->mModel.fn_800902C0((atn::MotionBuffer*)0, 0);
 }
 
 void Em201ZanGurgFinal::fn_8026F38C(int place, atn::Vector3& position, float& rotationY) {

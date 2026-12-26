@@ -291,9 +291,9 @@ private:
     }
     void clear_rep() {
         rep_s& s = rep();
-        s.r[0] = 0;
-        s.r[1] = 0;
-        s.r[2] = 0;
+        for (int i = 0; i < 3; ++i) {
+            s.r[i] = 0;
+        }
     }
     // Both parts of the string with one test.
     void get(const charT*& p, size_type& sz) const {

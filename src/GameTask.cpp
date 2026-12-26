@@ -3714,7 +3714,7 @@ void GameTask::fn_80371790() {
                     matrix.fn_80372754(chara->mScale);
                     chara->mModel.fn_80316E38(matrix);
                     fn_80097E80(&chara->mModel, 1);
-                    chara->mModel.fn_8000D430(atn::Model::MotionCallback());
+                    chara->mModel.fn_8000D430(0);
                     chara->fn_80148B38(10.0f);
                     chara->mModel.SetMotionFrame(0, 0.0f);
                     mUnkD18.fn_8037865C(chara, position, rotation, num);
@@ -3872,7 +3872,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
         matrix.fn_80372754(member->fn_803727D4());
         member->GetModel()->fn_80316E38(matrix);
         fn_80097E80(member->GetModel(), 1);
-        member->GetModel()->fn_8000D430(atn::Model::MotionCallback());
+        member->GetModel()->fn_8000D430(0);
         member->fn_80148B38(10.0f);
         member->GetModel()->SetMotionFrame(0, 0.0f);
         member->FreezeTask();

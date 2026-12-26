@@ -233,7 +233,7 @@ void TutorialTask::LoopExecute() {
             mChara->GetModel()->SetMotion(0, mPage + MOTION_TUTORIAL, 0.0f, 1, 0, 0.1f, 1);
             mChara->GetModel()->SetMotionFrame(0, page.mMotionFrame);
             fn_80097E80(mChara->GetModel(), 1);
-            mChara->GetModel()->fn_8000D430(atn::Model::MotionCallback());
+            mChara->GetModel()->fn_8000D430(0);
             mChara->fn_80148B38(10.0f);
         } else if (mTimer < 15.0f) {
             mTimer = 15.0f;
@@ -590,7 +590,7 @@ bool TutorialPopup::Query() {
 
 inline bool TutorialPopup::IsWaiting() const {
     if (mPages[mPage].mType == 1) {
-        return mChara == 0 || mChara->GetUnk12A4_40() || mChara->IsUnkM();
+        return mChara == 0 || mChara->GetUnk12A7_40() || mChara->IsUnkM();
     }
     return false;
 }

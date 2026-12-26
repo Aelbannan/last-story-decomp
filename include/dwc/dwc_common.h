@@ -75,8 +75,8 @@ u32 fn_806A264C(const u32* table, const void* data, u32 size);
 
 // Reverses the bytes of a word.
 static inline u32 DWCi_SwapEndian(u32 value) {
-    value = ((value >> 8) & 0x00FF00FF) | ((value << 8) & 0xFF00FF00);
-    return (value >> 16) | (value << 16);
+    u32 swapped = ((value >> 8) & 0x00FF00FF) | ((value << 8) & 0xFF00FF00);
+    return (swapped >> 16) | (swapped << 16);
 }
 
 // Text of the form <separator>key<separator>value.

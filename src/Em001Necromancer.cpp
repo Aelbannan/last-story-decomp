@@ -277,7 +277,7 @@ void Em001Necromancer::LoopExecute() {
             mSkill = mUnk1520[mUnk152C];
             if (fabsf(mModel.GetMotionFrame(0) - 30.0f) < FLT_EPSILON) {
                 SkillEffectManager::instance_->fn_8059B670(mSkill, this, 0, mUnk1534, mRotation, 1.0f,
-                                                           boost::function<void(SkillEffect*)>());
+                                                           0);
                 if (mUnk152C == 1) {
                     mUnk1550 = 900;
                 }

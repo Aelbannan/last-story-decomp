@@ -265,7 +265,7 @@ void RotaryRoom::fn_80424FB4(float rate) {
         switch (unit.mType) {
         case 0:
             unit.mModel->fn_80316E38(matrix);
-            unit.mModel->fn_8000D430(atn::Model::MotionCallback());
+            unit.mModel->fn_8000D430(0);
             break;
         case 4:
             unit.mBuilding->mInstance.fn_8009EE30(matrix);

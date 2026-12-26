@@ -223,7 +223,7 @@ typedef struct DWCMatchControl {
 
 BOOL fn_806B3160(void); // cancels the matching
 
-void fn_806B3DF0(DWCMatchControl* control, GPConnection* connection, GT2Socket* socket,
+void DWCi_MatchInit(DWCMatchControl* control, GPConnection* connection, GT2Socket* socket,
                  GT2ConnectionCallbacks* callbacks, const char* gameName, const char* secretKey, DWCAccount* list,
                  int listLength);
 
@@ -296,7 +296,7 @@ int fn_806B40C0(int profileId); // starts the reporting library
 void fn_806BAC80(const u32* data);
 void fn_806BB6C0(int level);
 void fn_806BBBA0(u8 connectMode, u8 maxNodeNum, DWCConnectCallback callback, void* param);
-SBError fn_806BC010(int profileId);
+SBError DWCi_SBUpdateAsync(int profileId);
 NegotiateError fn_806BC4C0(BOOL isChild, int cookie, DWCNodeInfo* node);
 
 // Commands to and from the other consoles
@@ -332,7 +332,7 @@ int fn_806C5EB0(int result); // server browsing
 int fn_806C6180(int result); // query and reporting
 int fn_806C6470(int result); // GT2
 
-void fn_806C6750(ServerBrowser browser, SBCallbackReason reason, SBServer server, void* param);
+void DWCi_SBCallback(ServerBrowser browser, SBCallbackReason reason, SBServer server, void* param);
 void fn_806C8700(SBServer server); // logs the server
 BOOL fn_806C89D0(BOOL mustSort);   // evaluates the servers, FALSE if none is left
 void fn_806C8BE0(void);

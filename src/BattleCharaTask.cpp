@@ -804,7 +804,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
 // 0x800E589C
 void BattleCharaTask::fn_800E589C() {
     Config* config = Config::instance_;
-    bool wasC = IsUnkC();
+    int wasC = IsUnkC();
     switch (mActionMode) {
     case 0:
         if (GetCtrlMode() == 1 && mModel.GetMotion(200) != 0) {
@@ -1960,7 +1960,7 @@ void BattleCharaTask::fn_800E9ED8() {
             if (lbl_8087F610 == 0) {
                 ControlAction();
             } else if (mType == 3 && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetHead() == this) {
-                bool wasC = IsUnkC();
+                int wasC = IsUnkC();
                 ControlAction();
                 if (wasC && !(mCtrlMode == 6 && mUnk560 == 28) && GameTask::instance_ != 0 && GameTask::instance_->mCamera.mMode == 6) {
                     GameTask::instance_->fn_803748E0(1);
@@ -2353,7 +2353,7 @@ void BattleCharaTask::fn_800EBA5C() {
     mAIData.fn_8011BF94();
     mPointMove.fn_8012539C();
     mModel.mScene = 0;
-    mModel.fn_8000D430(atn::Model::MotionCallback());
+    mModel.fn_8000D430(0);
     mModel.fn_80097510();
     for (unsigned int i = 0; i < mArms.size(); i++) {
         mArms[i]->mModel.mScene = 0;

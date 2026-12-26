@@ -537,7 +537,7 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
         const db::Skill* skill = db::GetSkill(mParam.mSkill->mEffect.mUnk58);
         if (skill != 0 && fn_8021A960(skill) != 0 && (mFlags & 0x80) != 0x80) {
             SkillEffectManager::instance_->fn_8059B670(skill, mOwner, mUnk9C, position, rotation, 1.0f,
-                                                       boost::function<void(SkillEffect*)>());
+                                                       0);
         }
         GameTask::instance_->fn_80373164(mOwner, entry.mUnk04, hit);
     }

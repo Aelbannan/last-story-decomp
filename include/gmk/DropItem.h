@@ -31,7 +31,7 @@ public:
 
     static DropItem* SetTask(atn::Task* parent, int id, int no);  // 0x804093B4
 
-    bool IsUnkA() const { return 3 <= mState && mState < 5; }  // inlined in 0x803FB788, the name is descriptive
+    bool IsUnkA() const { return 3 <= mState && mState <= 5; }  // inlined in 0x803FB788, the name is descriptive
 
 private:
     enum { KIND_MAX = 7 };

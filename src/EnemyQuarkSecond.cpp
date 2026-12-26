@@ -943,11 +943,7 @@ void EnemyQuarkSecond::fn_8033EF90() {
             } else {
                 for (PlayerTask* player = PlayerManager::GetInstance()->GetHead(); player != 0;
                      player = player->GetNext()) {
-                    bool isTarget = false;
-                    if (player->IsUnkA() && !player->IsUnkI() && !player->IsUnkC()) {
-                        isTarget = true;
-                    }
-                    if (isTarget) {
+                    if (player->IsAlive()) {
                         targets.push_back(player);
                     }
                 }

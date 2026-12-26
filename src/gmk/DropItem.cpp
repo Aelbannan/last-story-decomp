@@ -86,7 +86,7 @@ bool DropItem::Query() {
 }
 
 // Is the game over? The name is descriptive.
-static inline bool IsGameOver() {
+static inline int IsGameOver() {
     return GameTask::instance_ != 0 && GameTask::instance_->GetUnk54E4() == 8;
 }
 
@@ -230,10 +230,7 @@ void DropItem::LoopExecute() {
             mUnk164 = 0.0f;
             mUnk19C.mUnkEC_02 = 1;
         }
-        int isVisible = 0;
-        if (!IsGameOver() && squareDistance < 400.0f * 400.0f) {
-            isVisible = 1;
-        }
+        int isVisible = !IsGameOver() && squareDistance < 400.0f * 400.0f;
         if (isVisible) {
             if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
                 atn::EffectManager::instance_->SetUnkB8(1);

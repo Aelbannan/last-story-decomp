@@ -26,7 +26,7 @@ namespace gmk {
 template <typename T>
 void fn_80417F40(atn::static_vector<CharaTask*, 16>& charas, T* manager) {
     for (typename T::Chara* chara = manager->GetHead(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsUnkD()) {
+        if (chara->IsAlive()) {
             charas.push_back(chara);
             if (charas.size() >= 16) {
                 break;

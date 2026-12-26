@@ -500,7 +500,7 @@ void Sequence::fn_8053F6F0() {
             fn_8053F81C();
             mUnk98Bit19 = 0;
         }
-        sprintf(mUnk74, "GROUP_EV%04d", mUnk190);
+        sprintf(mUnk74, "GROUP_EV%04d\0", mUnk190);
         atn::SE::LoadBank(mUnk74);
         mUnk98Bit30 = 1;
         mUnk194 = STATE_PREPARING;

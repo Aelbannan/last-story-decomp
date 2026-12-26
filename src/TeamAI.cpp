@@ -120,18 +120,6 @@ float TeamAI::fn_805AE458() {
     return 100.0f * hp / maximum;
 }
 
-// The same checks as in CharaTask::IsUnkD in another form. Always inlined, the names are descriptive.
-static inline bool IsGone(const CharaTask* chara) {
-    return chara->IsFreezeTask() || chara->IsDeletedTask();
-}
-static inline bool IsActive(const CharaTask* chara) {
-    bool active = false;
-    if (!IsGone(chara) && !chara->IsUnkI() && !chara->IsUnkC()) {
-        active = true;
-    }
-    return active;
-}
-
 // 0x805AE5EC
 float TeamAI::fn_805AE5EC() {
     int count = 0;
@@ -147,7 +135,7 @@ float TeamAI::fn_805AE5EC() {
             if (chara->IsFreezeTask()) {
                 continue;
             }
-            if (IsActive(chara) || chara->mStatus.mUnk224 > 0) {
+            if (chara->IsAlive() || chara->mStatus.mUnk224 > 0) {
                 count++;
             }
         }
@@ -613,7 +601,7 @@ void TeamAI::fn_805B1C88(AimGimmickCommand& command) {
                 lbl_8087EE68->fn_80017EB0(chara, command.mGimmickId, command.mNo);
             } else if (atn::ErrorMessage::instance_ != 0) {
                 char text[0x100];
-                sprintf(text, "[TeamAI] Error: ExecuteAimGimmick chara not found [gm%03d_%03d_%04d]",
+                sprintf(text, "[TeamAI] Error: ExecuteAimGimmick chara not found [gm%03d_%03d_%04d]\0",
                         command.mGimmickId / 1000, command.mGimmickId % 1000, command.mNo);
                 atn::ErrorMessage::instance_->AddError(text);
             }

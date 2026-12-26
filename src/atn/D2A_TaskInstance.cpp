@@ -295,11 +295,11 @@ void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::SetVariableNumber(const char* name
     wchar_t format[32];
     wchar_t text[256];
     if (width > 0) {
-        swprintf(format, L"%%%dd", width);
+        swprintf(format, L"%%%dd\0", width);
     } else if (width < 0) {
-        swprintf(format, L"%%0%dd", -width);
+        swprintf(format, L"%%0%dd\0", -width);
     } else {
-        swprintf(format, L"%%d");
+        swprintf(format, L"%%d\0");
     }
     swprintf(text, format, value);
     SetVariableString(name, text);

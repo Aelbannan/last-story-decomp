@@ -392,7 +392,7 @@ void D2AMpMenuResult::Draw() {
             team = 301;
         }
         wchar_t text[256];
-        atn::swprintf(text, L"%s %s", lbl_8087F86C->GetText(team), result);
+        atn::swprintf(text, L"%s %s\0", lbl_8087F86C->GetText(team), result);
         float size, y, x;
         x = 319.0f;
         y = 42.0f;
@@ -517,7 +517,7 @@ void D2AMpMenuResult::fn_804C76EC() {
                 }
                 mPlayers[count]->fn_801F4CB4("string0017(1)", players[i].mUnkE0, 0);
                 mPlayers[count]->fn_801F4CB4("string0018(1)", players[i].mUnkE4, 0);
-                atn::swprintf(text, L"%d", exp);
+                atn::swprintf(text, L"%d\0", exp);
                 mPlayers[count]->GetVars().SetVariableString("string0020(1)",
                                                              !lbl_8087F610->fn_804EB484(player) ? text : L"");
                 int before = exp - gain;

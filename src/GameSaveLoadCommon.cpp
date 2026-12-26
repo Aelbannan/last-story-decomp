@@ -54,7 +54,7 @@ void GameSaveLoadCommon::GetSaveFilename(char* name, int& offset, int slot) {
     default:
         return;
     }
-    sprintf(name, "%s/%s", home, sSaveFilename);
+    sprintf(name, "%s/%s\0", home, sSaveFilename);
     if (slot >= 0) {
         offset = SLOT_OFFSET + slot * SLOT_SIZE;
     } else {
@@ -75,7 +75,7 @@ void GameSaveLoadCommon::fn_803B8454(char* name, int& offset) {
     default:
         return;
     }
-    sprintf(name, "%s/%s", home, sSaveFilename);
+    sprintf(name, "%s/%s\0", home, sSaveFilename);
     offset = SYSTEM_OFFSET;
 }
 
@@ -92,7 +92,7 @@ void GameSaveLoadCommon::GetSaveBannerFilename(char* name) {
     default:
         return;
     }
-    sprintf(name, "%s/%s", home, sBannerFilename);
+    sprintf(name, "%s/%s\0", home, sBannerFilename);
 }
 
 void GameSaveLoadCommon::GetWholeSaveFilename(char* name, int& size) {
@@ -112,7 +112,7 @@ void GameSaveLoadCommon::GetWholeSaveFilename(char* name, int& size) {
         default:
             return;
         }
-        sprintf(name, "%s/%s", home, sSaveFilename);
+        sprintf(name, "%s/%s\0", home, sSaveFilename);
     }
     size = FILE_SIZE;
 }

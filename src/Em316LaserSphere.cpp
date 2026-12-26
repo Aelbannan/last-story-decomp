@@ -128,7 +128,7 @@ bool Em316LaserSphere::Query() {
 void Em316LaserSphere::LoopExecute() {
     for (int i = 2; i >= 0; i--) {
         mUnk1648[i].fn_80316E38(i == 0 ? mModel.fn_80266154() : mUnk1648[i - 1].fn_80266154());
-        mUnk1648[i].fn_800902C0((atn::MotionBuffer*)0, boost::function<void(atn::MotionBuffer*, int)>());
+        mUnk1648[i].fn_800902C0((atn::MotionBuffer*)0, 0);
     }
     fn_80317EA0();
     mUnk14C0++;

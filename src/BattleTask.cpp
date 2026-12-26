@@ -1897,7 +1897,7 @@ void BattleTask::fn_800FB1BC(CharaTask* attacker, const db::Skill* skill, const 
         const db::Skill* effectSkill = a != 0 ? skill : db::GetSkill(skill->mEffect.mUnk58);
         if (effectSkill != 0 && effectSkill->mId != 0) {
             SkillEffectManager::instance_->fn_8059B670(effectSkill, attacker, 0, position, rotation, scale,
-                                                       boost::function<void(SkillEffect*)>());
+                                                       0);
         }
     }
     ExplodeParam param;

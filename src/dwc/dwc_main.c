@@ -125,7 +125,7 @@ void fn_806AF6A0(DWCUserData* userData, int productId, const char* secretKey, in
     fn_806AE750(&sControl->mLogin, userData, &sControl->mGpConnection, productId, userData->mGameCode,
                 sControl->mPlayerName, fn_806B1B60, NULL);
     fn_806AC210(&sControl->mFriend, &sControl->mGpConnection, sControl->mPlayerName, list, listLength);
-    fn_806B3DF0(&sControl->mMatch, &sControl->mGpConnection, &sControl->mGt2Socket, &sControl->mGt2Callbacks,
+    DWCi_MatchInit(&sControl->mMatch, &sControl->mGpConnection, &sControl->mGt2Socket, &sControl->mGt2Callbacks,
                 gcd_gamename, gcd_secret_key, list, listLength);
     fn_806CE090(&sControl->mTransport);
 

@@ -473,7 +473,7 @@ int CharaTask::IsLoading() {
                 mModel.SetMotionFrame(0, mUnk12C0 * (rand() % 1001 / 1000.0f));
             }
             mModel.UpdateMotion(1);
-            mModel.fn_8000D430(atn::Model::MotionCallback());
+            mModel.fn_8000D430(0);
             mModel.fn_80097510();
             if (mModel.GetUnk20F_20()) {
                 mModel.mUnk20F_10 = 1;
@@ -3425,7 +3425,7 @@ void CharaTask::Update() {
             if (mUnk588 > 0.01f) {
                 mModel.mMotionBuffers[mUnk524].mTranslation.z -= mUnk588;
             }
-            mModel.fn_8000D430(atn::Model::MotionCallback());
+            mModel.fn_8000D430(0);
             if (mUnk588 > 0.01f) {
                 mModel.mMotionBuffers[mUnk524].mTranslation.z += mUnk588;
             }

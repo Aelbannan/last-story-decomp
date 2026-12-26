@@ -424,7 +424,7 @@ void Protector::fn_80565B9C() {
             atn::Matrix3x4 scaleMatrix = atn::ScaleMatrix(mScale);
             matrix = matrix * scaleMatrix;
             mModel.fn_80316E38(matrix);
-            mModel.fn_8000D430(atn::Model::MotionCallback());
+            mModel.fn_8000D430(0);
             break;
         }
     }

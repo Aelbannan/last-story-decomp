@@ -115,7 +115,7 @@ void Arms::fn_8004439C() {
     if (mEfp.get() == 0 && mEffect != 0) {
         mEfp.reset(new (MEMORY_TAG_1, "", "", 0) atn::EfpFile);
         char path[256];
-        sprintf(path, "%s.efp", mEffect->mName.c_str());
+        sprintf(path, "%s.efp\0", mEffect->mName.c_str());
         mEfp->LoadRequest(path);
     }
 }
@@ -151,7 +151,7 @@ void Arms::VFunc02() {
     matrix = matrix * atn::ScaleMatrix(mScale);
     mModel.fn_80316E38(matrix);
     if (mModel.mLod[0].mChunk != 0) {
-        mModel.fn_800902C0(0, atn::Model::MotionCallback());
+        mModel.fn_800902C0((atn::MotionBuffer*)0, 0);
     }
 }
 

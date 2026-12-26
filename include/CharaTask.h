@@ -215,7 +215,7 @@ public:
     virtual atn::Vector3 vfunc41() { return mPosition + atn::Vector3(0.0f, 15.0f, 0.0f); }  // slot 41 0x800EF324 (GetChantCountPos)
     virtual bool GetWallSlashTarget(atn::Vector3& target) const { return false; }  // slot 42 0x800EF31C
     virtual boost::function<void()> GetSpecialWallSlashFunc(CharaTask* chara) {  // slot 43 0x800EF310
-        return boost::function<void()>();
+        return 0;
     }
     virtual bool HasWeakPoint(wchar_t* name) const;                         // slot 44 0x8017B0F8
     virtual bool EnableCharaInfo(atn::ColliBase* colli) const { return true; }  // slot 45 0x800EF308
@@ -762,13 +762,13 @@ public:
     int GetUnk1374_80() const { return (mUnk1374 >> 7) & 1; }                                // 0x803D719C
 
     // Inlined checks, names unknown. The same code is at 0x801AE6D4 and 0x80441F50.
-    bool IsVisible() const { return !((mUnk54C & 8) == 8); }  // inlined at 0x80251A30, see fn_8016E4C4
+    int IsVisible() const { return !((mUnk54C & 8) == 8); }  // inlined at 0x80251A30, see fn_8016E4C4
     bool IsUnkA() const { return !IsFreezeTask() && !IsDeletedTask(); }
     bool IsUnkI() const { return (mStatus.mUnk0C & 0x20) == 0x20; }  // condition 5
     bool IsUnkB() const { return IsUnkA() && !IsUnkI(); }
-    bool IsUnkQ() const { return IsFreezeTask() || IsDeletedTask(); }  // inlined in 0x8056B3D8
+    int IsUnkQ() const { return IsFreezeTask() || IsDeletedTask(); }  // inlined in 0x8056B3D8
     bool IsUnkJ() const { return (mUnk54C & 0x2000) == 0x2000; }  // set when the HP is used up (0x803112F8)
-    bool IsUnkC() const { return mCtrlMode == 6 && mUnk560 == 0x1C; }
+    int IsUnkC() const { return mCtrlMode == 6 && mUnk560 == 0x1C; }
     // Inlined in 0x803A4568, the name is descriptive.
     EquipItemData* GetProtector(int index) const { return index < (int)mProtectors.size() ? mProtectors[index] : 0; }
 
@@ -786,6 +786,9 @@ public:
     int GetUnkFB4() const { return mUnkFB4; }
     bool IsUnkH() const { return mUnk140C >= 0 && mUnk12AA_40; }  // 0x8011CE40 and 0x805A4534
     bool IsUnkD() const { return IsUnkB() && !IsUnkC(); }  // 0x8013C480 where it is not inlined
+    // The same check through IsUnkQ, inlined in 0x8041BAC0, 0x80417F40, 0x805AE5EC and 0x80258CE4: the code differs from IsUnkD.
+    // The name is descriptive.
+    bool IsAlive() const { return !IsUnkQ() && (mStatus.mUnk0C & 0x20) != 0x20 && !IsUnkC(); }
 
     // The members are public because code outside the class hierarchy (the chr controls,
     // the managers, Event::Actor, the camera) loads and stores them directly.
