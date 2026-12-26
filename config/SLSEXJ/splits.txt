@@ -969,6 +969,14 @@ CrowdManager.cpp:
 	.sbss       start:0x8087F128 end:0x8087F130
 	.sdata2     start:0x80882B70 end:0x80882BC0
 
+CrowdSimulation.cpp:
+	.text       start:0x801EB93C end:0x801EC158
+	.rodata     start:0x8073CD20 end:0x8073CD58
+	.data       start:0x80782A18 end:0x80782A50
+	.sdata      start:0x8087DAA8 end:0x8087DAB0
+	.sbss       start:0x8087F130 end:0x8087F138
+	.sdata2     start:0x80882BC0 end:0x80882BE0
+
 atn/D2A_Common.cpp:
 	.text       start:0x801EC158 end:0x801EEE54
 	.rodata     start:0x8073CD58 end:0x8073CDA8
