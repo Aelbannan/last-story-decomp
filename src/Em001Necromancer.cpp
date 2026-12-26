@@ -106,7 +106,8 @@ inline bool Em001Necromancer::IsEnableReinforce() {
 
 Em001Necromancer::Em001Necromancer(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mUnk14B8(0), mUnk150C(0), mUnk1510(0), mUnk1514(0), mUnk1518(0), mUnk151C(0),
-      mUnk152C(1), mUnk1530(0), mUnk154C(0), mUnk1550(0), mUnk1554(0), mUnk1570(0) {
+      mUnk152C(1), mUnk1530(0), mUnk154C(0), mUnk1550(0), mUnk1554(0), mUnk1570(0), mUnk15A8(0), mUnk15AC(0),
+      mUnk15C4(0) {
     mStatus.mUnk18 |= 0x40;
     mStatus.mUnk18 |= 0x100;
     mStatus.mUnk18 |= 0x10000;
@@ -114,15 +115,12 @@ Em001Necromancer::Em001Necromancer(atn::Task* parent, const gs::NpcSetPoint* poi
     mStatus.mUnk18 |= 0x4;
     mStatus.mUnk18 |= 0x4000;
     mStatus.mUnk18 |= 0x8000;
-    mStatus.mUnk18 |= 0x1000000;
     mUnk12A5_40 = 1;
     mStatus.mUnkE8.mUnk9C |= 0x10;
+    mStatus.mUnk18 |= 0x1000000;
     mUnk14C0 = 1e16f;
     mUnk14C4.clear();
     mUnk14D0.clear();
-    mUnk15A8 = 0;
-    mUnk15AC = 0;
-    mUnk15C4 = 0;
     mUnk14BC = 0;
     Event::String path("database/chara/special/");
     Event::String name("db_em001_04_00.csv");
@@ -409,7 +407,8 @@ void Em001Necromancer::fn_80245F14() {
     float rate = 1.0f;
     atn::Vector3 rotation = mRotation;
     atn::Vector3 target = mUnk1510->mPosition;
-    float distance = (target - mPosition).fn_8000D3A4();
+    atn::Vector3 diff = target - mPosition;
+    float distance = diff.fn_8000D3A4();
     if (mCtrlMode == 7) {
         mPointMove.fn_80126214();
         atn::Vector3 move = mPointMove.mUnk58;
