@@ -1,9 +1,11 @@
 #ifndef ATN_LOADEFP_H
 #define ATN_LOADEFP_H
 
+#include "atn/Color.h"
 #include "atn/EffFile.h"
 #include "atn/LoadCore.h"
 #include "atn/SimpleArray.h"
+#include "atn/Vector3.h"
 
 namespace atn {
 

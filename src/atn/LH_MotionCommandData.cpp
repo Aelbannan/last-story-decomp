@@ -1,8 +1,27 @@
 #include "atn/LH_MotionCommandData.h"
+
 #include "atn/LoadMotionCommandData.h"
 #include "atn/Loader.h"
 
 namespace atn {
+
+LoadMotionCommandData::~LoadMotionCommandData() {}
+
+void LoadMotionCommandData::VFunc01() {
+    if (mState == 2) {
+        if (mCount != 0) {
+            if (mCallback != 0) {
+                mCallback(&mSub, mBuffer, mBufferSize);
+            }
+            if (mField64 == 0) {
+                Clear();
+            }
+            mCount = 0;
+        } else if (mSub.fn_800A091C() == 0) {
+            SetState(3);
+        }
+    }
+}
 
 void LH_MotionCommandData::VFunc01(const char* name) {
     LoadMotionCommandData* core;

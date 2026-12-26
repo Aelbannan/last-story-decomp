@@ -2,7 +2,7 @@
 #define ATN_LH_MOTIONCOMMANDDATA_H
 
 #include "atn/LoadHandle.h"
-#include "atn/LoadMotionCommandData.h"
+#include "atn/MotionCommandSub.h"
 
 namespace atn {
 

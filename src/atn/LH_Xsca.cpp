@@ -1,9 +1,24 @@
 #include "atn/LH_Xsca.h"
 
 #include "atn/LoadXsca.h"
+#include "MemoryTag.h"
 #include "atn/Loader.h"
+#include "atn/XSCAObject.h"
 
 namespace atn {
+
+LoadXsca::~LoadXsca() {
+    if (mXscaData != 0) {
+        delete mXscaData;
+    }
+}
+
+void LoadXsca::VFunc01() {
+    if (mState == 2) {
+        mXscaData = new (MEMORY_TAG_6, "", "", 0) XSCAObject(mBuffer);
+        SetState(3);
+    }
+}
 
 void LH_Xsca::VFunc01(const char* name) {
     Release();

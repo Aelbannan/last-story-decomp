@@ -2,9 +2,11 @@
 #define ATN_LH_SCENE_H
 
 #include "atn/LoadHandle.h"
-#include "atn/LoadScene.h"
 
 namespace atn {
+
+class Camera;
+class Light;
 
 class LH_Scene : public LoadHandle {
 public:

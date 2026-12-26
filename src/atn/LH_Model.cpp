@@ -1,10 +1,20 @@
 #include "atn/LH_Model.h"
 
-#include <string.h>
-
+#include "atn/GraphicsDevice.h"
+#include "atn/LoadModel.h"
 #include "atn/Loader.h"
 
+#include <string.h>
+
 namespace atn {
+
+LoadModel::~LoadModel() {
+    for (unsigned int i = 0; i < mUnk7C.size(); i++) {
+        GraphicsDevice::instance_->fn_80076F88(mUnk7C[i]);
+    }
+}
+
+void LoadModel::VFunc01() {}
 
 ModelChunk* LH_Model::fn_80475DF8() const {
     return mCore != 0 ? ((LoadModel*)mCore)->mUnk5C : 0;

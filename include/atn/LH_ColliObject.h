@@ -2,9 +2,11 @@
 #define ATN_LH_COLLIOBJECT_H
 
 #include "atn/LoadHandle.h"
-#include "atn/LoadColliObject.h"
 
 namespace atn {
+
+struct ColliObjectData;
+class Sphere;
 
 class LH_ColliObject : public LoadHandle {
 public:

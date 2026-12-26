@@ -2,9 +2,10 @@
 #define ATN_LH_EFFECT_H
 
 #include "atn/LoadHandle.h"
-#include "atn/LoadEffect.h"
 
 namespace atn {
+
+struct EffectSub;
 
 class LH_Effect : public LoadHandle {
 public:

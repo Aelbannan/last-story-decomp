@@ -2,9 +2,10 @@
 #define ATN_LH_EFP_H
 
 #include "atn/LoadHandle.h"
-#include "atn/LoadEfp.h"
 
 namespace atn {
+
+class EfpData;
 
 class LH_Efp : public LoadHandle {
 public:

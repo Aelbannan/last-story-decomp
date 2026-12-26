@@ -2,9 +2,10 @@
 #define ATN_LH_COLLITREE_H
 
 #include "atn/LoadHandle.h"
-#include "atn/LoadColliTree.h"
 
 namespace atn {
+
+struct ColliTreeData;
 
 class LH_ColliTree : public LoadHandle {
 public:

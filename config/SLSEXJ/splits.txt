@@ -2430,81 +2430,69 @@ atn/PackFile.cpp:
 atn/LH_Binary.cpp:
 	.text       start:0x80470564 end:0x804707D4
 
-atn/LoadColliObject.cpp:
-	.text       start:0x80472344 end:0x80472424
-
 atn/LH_ColliObject.cpp:
-	.text       start:0x80472A34 end:0x80472CAC
-
-atn/LoadColliTree.cpp:
-	.text       start:0x80472CAC end:0x80472D64
+	.text       start:0x80472344 end:0x80472CAC
+	.rodata     start:0x80755C28 end:0x80755C68
+	.data       start:0x8078FC10 end:0x8078FC68
 
 atn/LH_ColliTree.cpp:
-	.text       start:0x80472D64 end:0x80472FAC
+	.text       start:0x80472CAC end:0x80472FAC
+	.rodata     start:0x80755C68 end:0x80755C98
+	.data       start:0x8078FC68 end:0x8078FCB8
 
 atn/LoadCore.cpp:
 	.text       start:0x80472FAC end:0x804731C0
 	.data       start:0x8078FCB8 end:0x8078FCD0
 
-atn/LoadEffect.cpp:
-	.text       start:0x804731C0 end:0x804732DC
-
 atn/LH_Effect.cpp:
-	.text       start:0x804738C4 end:0x80473B20
-
-atn/LoadEfp.cpp:
-	.text       start:0x80473B20 end:0x80473C20
+	.text       start:0x804731C0 end:0x80473B20
+	.rodata     start:0x80755C98 end:0x80755D20
+	.data       start:0x8078FCD0 end:0x8078FD20
 
 atn/LH_Efp.cpp:
-	.text       start:0x80473C20 end:0x80473E74
-
-atn/LoadMaterial.cpp:
-	.text       start:0x80474224 end:0x804742F4
+	.text       start:0x80473B20 end:0x80474224
+	.rodata     start:0x80755D20 end:0x80755D40
+	.data       start:0x8078FD20 end:0x8078FD80
 
 atn/LH_Material.cpp:
-	.text       start:0x8047462C end:0x80474860
-
-atn/LoadModel.cpp:
-	.text       start:0x80474888 end:0x804749C8
+	.text       start:0x80474224 end:0x80474888
+	.rodata     start:0x80755D40 end:0x80755EF0
+	.data       start:0x8078FD80 end:0x8078FDD8
 
 atn/LH_Model.cpp:
-	.text       start:0x80475DF8 end:0x80476130
-
-atn/LoadMotion.cpp:
-	.text       start:0x8047656C end:0x80476664
+	.text       start:0x80474888 end:0x8047656C
+	.rodata     start:0x80755EF0 end:0x80755F48
+	.data       start:0x8078FDD8 end:0x8078FE28
 
 atn/LH_Motion.cpp:
-	.text       start:0x80476664 end:0x80476884
-
-atn/LoadMotionCommandData.cpp:
-	.text       start:0x804768EC end:0x80476A74
+	.text       start:0x8047656C end:0x804768EC
+	.rodata     start:0x80755F48 end:0x80755FC8
+	.data       start:0x8078FE28 end:0x8078FE78
 
 atn/LH_MotionCommandData.cpp:
-	.text       start:0x80476A74 end:0x80476D00
-
-atn/LoadMotionSet.cpp:
-	.text       start:0x80476D64 end:0x80476ED4
+	.text       start:0x804768EC end:0x80476D64
+	.rodata     start:0x80755FC8 end:0x80756008
+	.data       start:0x8078FE78 end:0x8078FEC8
 
 atn/LH_MotionSet.cpp:
-	.text       start:0x80477448 end:0x80477778
-
-atn/LoadScene.cpp:
-	.text       start:0x80477778 end:0x804778DC
+	.text       start:0x80476D64 end:0x80477778
+	.rodata     start:0x80756008 end:0x80756058
+	.data       start:0x8078FEC8 end:0x8078FF38
 
 atn/LH_Scene.cpp:
-	.text       start:0x80477D60 end:0x80478014
-
-atn/LoadTexture.cpp:
-	.text       start:0x80478054 end:0x80478158
+	.text       start:0x80477778 end:0x80478054
+	.rodata     start:0x80756058 end:0x80756080
+	.data       start:0x8078FF38 end:0x8078FF88
 
 atn/LH_Texture.cpp:
-	.text       start:0x804781B8 end:0x804783DC
-
-atn/LoadXsca.cpp:
-	.text       start:0x804783DC end:0x804784CC
+	.text       start:0x80478054 end:0x804783DC
+	.rodata     start:0x80756080 end:0x807560B0
+	.data       start:0x8078FF88 end:0x8078FFD8
 
 atn/LH_Xsca.cpp:
-	.text       start:0x804784CC end:0x80478714
+	.text       start:0x804783DC end:0x80478714
+	.rodata     start:0x807560B0 end:0x807560D8
+	.data       start:0x8078FFD8 end:0x80790028
 
 unk/unk_8047A4C8.cpp:
 	.text       start:0x8047A4C8 end:0x8047AEBC
