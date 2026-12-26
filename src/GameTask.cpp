@@ -194,7 +194,6 @@ const Unk80216544* fn_80216544(int id, int no);
 void fn_80376B68(atn::Task* parent, int a);
 void fn_803B6C88(GameTextMessageWindow* window, int now);
 void fn_803CDB64(GameSoundControl* control);
-void fn_805A2FD8(SongManager* manager, int a);
 int fn_8006A204(atn::FadeColor* fade);
 void fn_800E4278(PlayerTask* player, GameTask* game);
 Unk800EFB78* fn_800EFB78(int id);
@@ -3065,7 +3064,7 @@ void GameTask::fn_8036F268(int mapType, int mapId, int mapSubId, int pointId, in
     }
     if (saveData != 0) {
         if (SongManager::instance_ != 0) {
-            fn_805A2FD8(SongManager::instance_, 0);
+            SongManager::instance_->fn_805A2FD8(0);
         }
         if (atn::SoundManager::instance_ != 0) {
             atn::SoundManager::instance_->fn_800CFD18(this, 15);

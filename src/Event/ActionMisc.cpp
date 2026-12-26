@@ -12,6 +12,7 @@
 #include "GameVoice.h"
 #include "MapManager.h"
 #include "MapTask.h"
+#include "SongManager.h"
 #include "Event/Dialog.h"
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
@@ -40,20 +41,13 @@ struct EnvSoundSetting {
     int mUnk48;                  // +0x48
 };
 
-struct Singleton8087F9F0 {
-    unsigned char mUnk00[0xF4];  // +0x00
-    int mUnkF4;                  // +0xF4: frames of the next fade
-};
-
 extern "C" {
 int fn_80531E84(NewStaffRoll* staffRoll);
 extern EnvSoundSetting* lbl_8087F0A0;
-extern Singleton8087F9F0* lbl_8087F9F0;
 extern atn::Vector2 lbl_807C8AB0[3];
 extern const atn::Vector3 lbl_807C7030;  // zero vector
 
 // Sound. The functions that take an atn::SoundHandle are its methods; the comments give their real names.
-void fn_805A2FD8(Singleton8087F9F0* object, int);
 int fn_805A38F4(const char* name, int, int);
 
 int fn_803CE160(int, int, int);
@@ -648,17 +642,17 @@ int ActionSoundPlay::vfunc1(Action* action, int mode) {
             int param11 = action->GetParamInt(11);
             if (name != 0) {
                 if (name->GetName() == "SONG_PLAY") {
-                    if (lbl_8087F9F0 != 0) {
-                        lbl_8087F9F0->mUnkF4 = action->mFadeIn;
-                        fn_805A2FD8(lbl_8087F9F0, 1);
-                        lbl_8087F9F0->mUnkF4 = 0;
+                    if (SongManager::instance_ != 0) {
+                        SongManager::instance_->mFadeFrame = action->mFadeIn;
+                        SongManager::instance_->fn_805A2FD8(1);
+                        SongManager::instance_->mFadeFrame = 0;
                     }
                     core = 0;
                 } else if (name->GetName() == "SONG_STOP") {
-                    if (lbl_8087F9F0 != 0) {
-                        lbl_8087F9F0->mUnkF4 = action->mFadeOut;
-                        fn_805A2FD8(lbl_8087F9F0, 0);
-                        lbl_8087F9F0->mUnkF4 = 0;
+                    if (SongManager::instance_ != 0) {
+                        SongManager::instance_->mFadeFrame = action->mFadeOut;
+                        SongManager::instance_->fn_805A2FD8(0);
+                        SongManager::instance_->mFadeFrame = 0;
                     }
                     core = 0;
                 } else {

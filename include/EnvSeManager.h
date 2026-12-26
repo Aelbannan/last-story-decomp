@@ -173,16 +173,22 @@ public:
     }
 
     // Inlined in 0x8037CB38; the names are descriptive.
+    void ReduceVolumeNow(int frame) {
+        mUnk18C = 1;
+        fn_803605EC(mReduceVolume, frame);
+    }
+    void RestoreVolumeNow(int frame) {
+        mUnk18C = 0;
+        fn_803605EC(mUnk188, frame);
+    }
     void ReduceVolume(int frame) {
         if (mUnk18C == 0) {
-            mUnk18C = 1;
-            fn_803605EC(mReduceVolume, frame);
+            ReduceVolumeNow(frame);
         }
     }
     void RestoreVolume(int frame) {
         if (mUnk18C != 0) {
-            mUnk18C = 0;
-            fn_803605EC(mUnk188, frame);
+            RestoreVolumeNow(frame);
         }
     }
     bool IsMusicIdle() const { return mUnk180 == 0; }  // inlined in 0x8035EA2C

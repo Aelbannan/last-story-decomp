@@ -1,6 +1,59 @@
 #include "SongManager.h"
 
+#include "EnvSeManager.h"
+#include "GameBgm.h"
+#include "MemoryTag.h"
+#include "PlayerManager.h"
+#include "PlayerTask.h"
+#include "atn/MatrixUtil.h"
+#include "atn/SoundCore.h"
+#include "atn/SoundManager.h"
+
+extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
+
+namespace {
+
+struct Unk80763248 {
+    const char* mName;
+    int mUnk04;
+    int mUnk08;
+    int mUnk0C;
+};
+
+// The songs, chosen with mUnk4C. The last three members tell which of the two tracks are heard.
+const Unk80763248 sUnk80763248[3] = {
+    { "SE_DG063_100", 1, 1, 1 },
+    { "SE_DG063_101", 1, 1, 1 },
+    { "SE_DG063_101", 1, 0, 0 },
+};
+
+float sUnk8087E6D0 = 300.0f;
+float sUnk8087E6D4 = 0.1f;
+float sUnk8087E6D8 = 1.0f;
+
+}  // namespace
+
 SongManager* SongManager::instance_;
+
+SongManager::SongManager(atn::Task* parent)
+    : atn::Task(parent),
+      mState(0),
+      mUnk4C(0),
+      mPosition(lbl_807C7030),
+      mUnk90(sUnk8087E6D0),
+      mUnkB0(sUnk8087E6D4),
+      mUnkD0(sUnk8087E6D8),
+      mUnkF0(0),
+      mFadeFrame(0),
+      mBgm(0),
+      mLoading(0) {}
+
+SongManager* SongManager::SetTask(atn::Task* parent) {
+    if (parent != 0 && instance_ == 0) {
+        instance_ = new (MEMORY_TAG_12, "", "", 0) SongManager(parent);
+    }
+    return instance_;
+}
 
 int SongManager::IsSongScene(int type, int sceneId, int subId) {
     if (type == 2 && (sceneId == 33 || sceneId == 63 || sceneId == 999)) {
@@ -9,4 +62,179 @@ int SongManager::IsSongScene(int type, int sceneId, int subId) {
     return 0;
 }
 
+SongManager::~SongManager() {
+    if (mBgm != 0) {
+        mBgm->Stop(GetFadeFrame());
+        mBgm->mUnk08.Release();
+        mBgm = 0;
+    }
+    instance_ = 0;
+}
+
+void SongManager::LoopExecute() {
+    if (mBgm == 0) {
+        return;
+    }
+    if (mLoading != 0) {
+        if (mBgm->fn_8004B0E4()) {
+            return;
+        }
+        mLoading = 0;
+        mBgm->Start(1.75f, 60);
+        if (mState == 1 && EnvSeManager::instance_ != 0) {
+            if (mUnkF0 != 0) {
+                if (EnvSeManager::instance_->mUnk18C == 0) {
+                    EnvSeManager::instance_->ReduceVolumeNow(GetFadeFrame());
+                }
+            } else {
+                if (EnvSeManager::instance_->mUnk18C != 0) {
+                    EnvSeManager::instance_->RestoreVolumeNow(GetFadeFrame());
+                }
+            }
+        }
+        if (mBgm->mUnk08.fn_803FADF4()) {
+            mBgm->mUnk08.GetCore()->fn_800CAC48(0, 0.0f, 0);
+            mBgm->mUnk08.GetCore()->fn_800CAC48(1, 0.0f, 0);
+        }
+        return;
+    }
+
+    mPosition.Update();
+    mUnk90.Update();
+    mUnkD0.Update();
+    mUnkB0.Update();
+
+    if (mBgm->mUnk08.fn_803FADF4()) {
+        mBgm->mUnk08.SetPosition(mPosition.mValue);
+        mBgm->mUnk08.GetCore()->fn_800CA798(mUnk90.mValue, 1);
+
+        PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
+        if (player == 0) {
+            return;
+        }
+
+        atn::Vector3 diff = mBgm->mUnk08.fn_800CB6C4() - player->mPosition;
+        float dist = diff.fn_801C3910();
+        if (dist > 0.0f) {
+            diff.fn_800F7FF0();
+        }
+
+        atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+        atn::Matrix3x4 rot = atn::RotMatrixY(player->mRotation.y);
+        dir.fn_80011410(rot);
+        float dot = diff.fn_801A03E8(dir);
+
+        float rate = MIN(MAX(dist / mUnk90.mValue, 0.0f), 1.0f);
+        float volume = (1.0f - rate) * (mUnkD0.mValue - mUnkB0.mValue) + mUnkB0.mValue;
+
+        if (mBgm->mUnk08.fn_803FADF4()) {
+            if (sUnk80763248[mUnk4C].mUnk0C != 0) {
+                float ratio = 1.0f;
+                if (dot >= 0.9659258f) {
+                    ratio = 1.0f;
+                } else if (dot >= 0.8660254f) {
+                    ratio = 0.75f;
+                } else if (dot >= 0.70710677f) {
+                    ratio = 0.5f;
+                } else if (dot >= 0.5f) {
+                    ratio = 0.25f;
+                } else {
+                    ratio = 0.0f;
+                }
+                float v1 = 1.0f - ratio;
+                float v0 = ratio * volume;
+                v1 *= volume;
+                mBgm->mUnk08.GetCore()->fn_800CAC48(0, v0, 60);
+                mBgm->mUnk08.GetCore()->fn_800CAC48(1, v1, 60);
+            } else {
+                if (sUnk80763248[mUnk4C].mUnk04 != 0) {
+                    mBgm->mUnk08.GetCore()->fn_800CAC48(0, volume, 60);
+                } else {
+                    mBgm->mUnk08.GetCore()->fn_800CAC48(0, 0.0f, 60);
+                }
+                if (sUnk80763248[mUnk4C].mUnk08 != 0) {
+                    mBgm->mUnk08.GetCore()->fn_800CAC48(1, volume, 60);
+                } else {
+                    mBgm->mUnk08.GetCore()->fn_800CAC48(1, 0.0f, 60);
+                }
+            }
+        }
+    } else {
+        mState = 0;
+        mBgm = 0;
+    }
+}
+
 void SongManager::Draw() {}
+
+void SongManager::fn_805A2FD8(int state) {
+    int prevState = mState;
+    mState = state;
+    if (prevState == 0 && mState == 1) {
+        GameBgm::instance_->ChangeBgm(-100, 1.0f, GetFadeFrame(), 0, 0);
+        mBgm = GameBgm::instance_->mUnk74[1];
+        atn::SoundManager::instance_->mUnk34D0 = 1;
+        mBgm->fn_8004AFAC(sUnk80763248[mUnk4C].mName, mPosition.mValue, 0);
+        atn::SoundManager::instance_->mUnk34D0 = 0;
+        mLoading = 1;
+    } else if (prevState == 1 && mState == 0) {
+        if (mBgm != 0) {
+            GameBgm::instance_->ChangeBgm(-200, 1.0f, GetFadeFrame() > 0 ? GetFadeFrame() : 90, 0, 0);
+            mBgm->Stop(GetFadeFrame());
+            mBgm = 0;
+            if (mUnkF0 != 0) {
+                fn_805A380C(0);
+                mUnkF0 = 1;
+            }
+        }
+    }
+}
+
+void SongManager::fn_805A32CC(int value) {
+    int prev = mUnk4C;
+    mUnk4C = value;
+    if (mState == 1 && prev != mUnk4C) {
+        int startTime = 0;
+        if (mBgm != 0 && mBgm->mUnk08.GetCore() != 0 && mBgm->mUnk08.fn_800CB58C()) {
+            startTime = mBgm->mUnk08.GetCore()->GetPlayBufferPositionMsec() + 133;
+            mBgm->Stop(GetFadeFrame());
+        }
+        GameBgm::instance_->ChangeBgm(mUnk4C * -100 - 1000, 1.0f, GetFadeFrame(), 1, 0);
+        mBgm = GameBgm::instance_->mUnk74[1];
+        atn::SoundManager::instance_->mUnk34D0 = 1;
+        mBgm->fn_8004AFAC(sUnk80763248[mUnk4C].mName, mPosition.mValue, startTime);
+        atn::SoundManager::instance_->mUnk34D0 = 0;
+        mLoading = 1;
+    }
+}
+
+void SongManager::fn_805A344C(const atn::Vector3& position) {
+    mPosition.Start(position, GetFadeFrame());
+}
+
+void SongManager::fn_805A3590(float value) {
+    mUnk90.Start(value, GetFadeFrame());
+}
+
+void SongManager::fn_805A3664(float value) {
+    mUnkB0.Start(value, GetFadeFrame());
+}
+
+void SongManager::fn_805A3738(float value) {
+    mUnkD0.Start(value, GetFadeFrame());
+}
+
+void SongManager::fn_805A380C(int value) {
+    mUnkF0 = value;
+    if (mState == 1 && EnvSeManager::instance_ != 0) {
+        if (mUnkF0 != 0) {
+            if (EnvSeManager::instance_->mUnk18C == 0) {
+                EnvSeManager::instance_->ReduceVolumeNow(GetFadeFrame());
+            }
+        } else {
+            if (EnvSeManager::instance_->mUnk18C != 0) {
+                EnvSeManager::instance_->RestoreVolumeNow(GetFadeFrame());
+            }
+        }
+    }
+}

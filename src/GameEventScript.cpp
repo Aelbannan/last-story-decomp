@@ -98,13 +98,6 @@ void fn_803B78B4(GameTextMessageWindow* window, GameMessage* message);
 void fn_803B78E8(GameTextMessageWindow* window);
 bool fn_803EE45C(GimmickManager* manager, CharaTask* chara);
 GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
-void fn_805A2FD8(SongManager* song, int value);
-void fn_805A32CC(SongManager* song, int value);
-void fn_805A344C(SongManager* song, const atn::Vector3& position);
-void fn_805A3590(SongManager* song, float value);
-void fn_805A3664(SongManager* song, float value);
-void fn_805A3738(SongManager* song, float value);
-void fn_805A380C(SongManager* song, int value);
 }
 
 std::string fn_80393BEC(const int& value);  // boost::lexical_cast<std::string>
@@ -5254,30 +5247,30 @@ void GameEventScript::fn_803A7FBC(ExecResult& result, const gs::ScriptCommand* c
     if (SongManager::instance_ != 0) {
         switch (com->mType) {
         case 0:
-            fn_805A2FD8(SongManager::instance_, value);
+            SongManager::instance_->fn_805A2FD8(value);
             break;
         case 1:
-            fn_805A32CC(SongManager::instance_, value);
+            SongManager::instance_->fn_805A32CC(value);
             break;
         case 2: {
             GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
             const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(value) : 0;
             if (point != 0) {
-                fn_805A344C(SongManager::instance_, point->mPosition);
+                SongManager::instance_->fn_805A344C(point->mPosition);
             }
             break;
         }
         case 3:
-            fn_805A3590(SongManager::instance_, value);
+            SongManager::instance_->fn_805A3590(value);
             break;
         case 4:
-            fn_805A3664(SongManager::instance_, value / 100.0f);
+            SongManager::instance_->fn_805A3664(value / 100.0f);
             break;
         case 5:
-            fn_805A3738(SongManager::instance_, value / 100.0f);
+            SongManager::instance_->fn_805A3738(value / 100.0f);
             break;
         case 6:
-            fn_805A380C(SongManager::instance_, value);
+            SongManager::instance_->fn_805A380C(value);
             break;
         }
     }

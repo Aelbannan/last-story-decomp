@@ -3049,7 +3049,12 @@ nw4r/snd/SoundArchivePlayer.cpp:
 	.text       start:0x8059EB20 end:0x805A1F30
 
 SongManager.cpp:
-	.text       start:0x805A2244 end:0x805A2FD8
+	.text       start:0x805A2244 end:0x805A38F4
+	.rodata     start:0x80763228 end:0x80763290
+	.data       start:0x80797330 end:0x80797368
+	.sdata      start:0x8087E6D0 end:0x8087E6E0
+	.sbss       start:0x8087F9F0 end:0x8087F9F8
+	.sdata2     start:0x80888220 end:0x80888248
 
 SpecialEnemyBase.cpp:
 	.text       start:0x805A3C58 end:0x805A52F8

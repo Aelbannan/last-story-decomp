@@ -13,9 +13,67 @@ public:
     // Value that goes from one end to the other in a given time (0x805A2510). The name is descriptive.
     template <typename T>
     struct Interpolator {
-        explicit Interpolator(const T& value)
-            : mTime(0.0f), mDuration(0.0f), mSpeed(1.0f), mActive(false), mStart(value), mEnd(value), mValue(value),
+        explicit Interpolator(const T& value, float speed = 1.0f)
+            : mTime(0.0f), mDuration(0.0f), mSpeed(speed), mActive(false), mStart(value), mEnd(value), mValue(value),
               mMove(mEnd - mStart) {}
+
+        void Start(const T& end, float duration, float speed = 1.0f) {
+            mDuration = duration;
+            mTime = 0.0f;
+            mSpeed = speed;
+            mActive = true;
+            mStart = mValue;
+            mEnd = end;
+            mMove = mValue - mStart;
+            if (mDuration <= 0.0f) {
+                Finish();
+            }
+        }
+
+        void Finish() {
+            if (mSpeed >= 0.0f) {
+                mValue = mEnd;
+                mTime = mDuration;
+            } else {
+                mValue = mStart;
+                mTime = 0.0f;
+            }
+            mActive = false;
+        }
+
+        void Update() {
+            if (!mActive) {
+                return;
+            }
+            mTime += mSpeed;
+            if (mSpeed >= 0.0f) {
+                if (mTime < 0.0f) {
+                    mValue = mStart;
+                    mTime = 0.0f;
+                } else if (mTime < mDuration) {
+                    Interpolate();
+                } else {
+                    Finish();
+                }
+            } else {
+                if (mTime < 0.0f) {
+                    Finish();
+                } else if (mTime < mDuration) {
+                    Interpolate();
+                } else {
+                    mValue = mEnd;
+                    mTime = mDuration;
+                }
+            }
+        }
+
+        void Interpolate() {
+            T offset;
+            offset = (mTime / mDuration) * (mEnd - mStart);
+            T value = offset + mStart;
+            mMove = value - mValue;
+            mValue = value;
+        }
 
         float mTime;      // +0x00
         float mDuration;  // +0x04
@@ -35,12 +93,34 @@ public:
     virtual void LoopExecute();  // slot 2, 0x805A2510
     virtual void Draw();         // slot 3, 0x805A2FD4, empty
 
+    void fn_805A2FD8(int state);
+    void fn_805A32CC(int value);
+    void fn_805A344C(const atn::Vector3& position);
+    void fn_805A3590(float value);
+    void fn_805A3664(float value);
+    void fn_805A3738(float value);
+    void fn_805A380C(int value);
+
     static SongManager* instance_;  // 0x8087F9F0
 
     // Inlined in 0x803A7EB8; the names are descriptive.
     float GetUnkB0() const { return mUnkB0.mEnd; }
     float GetUnkD0() const { return mUnkD0.mEnd; }
-    int GetFadeFrame() const;  // inlined in the destructor, name descriptive
+
+    bool IsPlaying() const {
+        bool playing = false;
+        if (mState == 1 && mLoading == 0) {
+            playing = true;
+        }
+        return playing;
+    }
+
+    int GetFadeFrame() const {
+        if (mFadeFrame > 0) {
+            return mFadeFrame;
+        }
+        return IsPlaying() ? 60 : 0;
+    }
 
     int mState;                            // +0x48: 1 while the song is playing
     int mUnk4C;                            // +0x4C
