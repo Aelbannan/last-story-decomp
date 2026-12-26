@@ -2,6 +2,8 @@
 #ifndef ATN_PTR_STRING_H
 #define ATN_PTR_STRING_H
 
+#include "std/basic_string.h"
+
 namespace atn {
 
 // Refers to a text that something else owns. The name is in the typeinfo of the vtables 0x80782FF0
@@ -17,6 +19,13 @@ public:
     ptr_string_base& operator=(const ptr_string_base& other) {
         mText = other.c_str();
         return *this;
+    }
+
+    // Two static helpers inlined in 0x8047961C, where no object of this class is made; the names are descriptive.
+    static const C* SafeText(const C* text) { return text != 0 ? text : &nullChar_; }
+    static bool Equals(const C* a, const C* b) {
+        typedef std::char_traits<C> Traits;
+        return Traits::compare(SafeText(a), b, MAX(Traits::length(SafeText(a)), Traits::length(b))) == 0;
     }
 
     const C* c_str() const { return GetText() != 0 ? GetText() : &nullChar_; }  // inlined in 0x8021FD7C and 0x8021BE98

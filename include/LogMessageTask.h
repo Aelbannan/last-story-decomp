@@ -3,6 +3,7 @@
 #define LOGMESSAGETASK_H
 
 #include "atn/Task.h"
+#include "atn/static_string.h"
 #include "atn/static_vector.h"
 
 // sizeof 0x958. Creator 0x80478714 with the constructor inlined in it, destructor 0x8047882C, vtable 0x80790028.
@@ -12,11 +13,13 @@ class LogMessageTask : public atn::Task {
 public:
     // sizeof 0x90, constructor 0x804787CC, destructor 0x804787EC.
     struct LogMessage {
-        int mUnk00;          // +0x00, 0x804788E8
-        wchar_t mUnk04[64];  // +0x04, text, the constructor clears the first character
-        int mUnk84;          // +0x84, 0x8047897C
-        int mUnk88;          // +0x88, 0x80478988
-        int mUnk8C;          // +0x8C, 0x80478990
+        LogMessage() : mUnk00(0), mUnk84(-1), mUnk88(0), mUnk8C(0) {}  // 0x804787CC
+
+        int mUnk00;                          // +0x00, 0x804788E8
+        atn::static_string<64, wchar_t> mUnk04;  // +0x04, text
+        unsigned int mUnk84;                 // +0x84, 0x8047897C
+        unsigned int mUnk88;                 // +0x88, 0x80478988
+        int mUnk8C;                          // +0x8C, 0x80478990
     };
 
     explicit LogMessageTask(atn::Task* parent);
