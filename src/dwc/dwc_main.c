@@ -67,7 +67,7 @@ static GT2Connection sConnections[DWC_CONNECTION_MAX];
 static DWCConnectionInfo sConnectionInfos[DWC_CONNECTION_MAX];
 static u8 sAids[DWC_CONNECTION_MAX];
 
-static inline void DWCi_CacheHostNames(const char* gameName);
+static inline void DWCi_CacheHostNames(void);
 static void DWCi_SetState(int state);
 static BOOL DWCi_IsMatched(void);
 static void DWCi_CloseQr2(void);
@@ -279,7 +279,7 @@ BOOL fn_806AFDB0(const wchar_t* playerName, const char* reserved, DWCLoginCallba
     sControl->mLoginParam = param;
     DWCi_SetPlayerName(playerName);
 
-    DWCi_CacheHostNames(gcd_gamename);
+    DWCi_CacheHostNames();
 
     DWCi_SetState(DWC_STATE_AVAILABLE_CHECK);
     GSIStartAvailableCheck(sControl->mGameName);
@@ -287,8 +287,9 @@ BOOL fn_806AFDB0(const wchar_t* playerName, const char* reserved, DWCLoginCallba
 }
 
 // Asks for the addresses of all servers, so that later calls do not block.
-static inline void DWCi_CacheHostNames(const char* gameName) {
+static inline void DWCi_CacheHostNames(void) {
     char host[256];
+    const char* gameName;
     u32 hash;
 
     do {
@@ -304,6 +305,7 @@ static inline void DWCi_CacheHostNames(const char* gameName) {
         if (gethostbyname("gamestats2.gs.nintendowifi.net") == NULL) {
             break;
         }
+        gameName = gcd_gamename;
         if (gameName == NULL) {
             return;
         }
@@ -967,18 +969,19 @@ static void DWCi_PrintNodes(void) {
 
     fn_806A76B0(DWC_DEBUG, "[**node info]\n");
     for (i = 0; i < sControl->mMatch.mNodeList.mNodeNum; i++) {
-        DWCNodeInfo* node = &sControl->mMatch.mNodeList.mNodes[i];
-
-        fn_806A76B0(DWC_DEBUG, "[%02d] aid = %d, pid = %u, qr2 pub adr=%s\n", i, node->mAid, node->mProfileId,
-                    gt2AddressToString(node->mPublicIp, node->mPublicPort, NULL));
+        fn_806A76B0(DWC_DEBUG, "[%02d] aid = %d, pid = %u, qr2 pub adr=%s\n", i,
+                    sControl->mMatch.mNodeList.mNodes[i].mAid, sControl->mMatch.mNodeList.mNodes[i].mProfileId,
+                    gt2AddressToString(sControl->mMatch.mNodeList.mNodes[i].mPublicIp,
+                                       sControl->mMatch.mNodeList.mNodes[i].mPublicPort, NULL));
     }
 
     fn_806A76B0(DWC_DEBUG, "[**user data]\n");
     for (i = 0; i < sControl->mMatch.mNodeList.mNodeNum; i++) {
-        DWCNodeInfo* node = &sControl->mMatch.mNodeList.mNodes[i];
+        u8* userData = sControl->mMatch.mNodeList.mNodes[i].mUserData;
 
-        fn_806A76B0(DWC_DEBUG, "[%02d] aid = %d  buf[ 0=%d 1=%d 2=%d 3=%d ]\n", i, node->mAid, node->mUserData[0],
-                    node->mUserData[1], node->mUserData[2], node->mUserData[3]);
+        fn_806A76B0(DWC_DEBUG, "[%02d] aid = %d  buf[ 0=%d 1=%d 2=%d 3=%d ]\n", i,
+                    sControl->mMatch.mNodeList.mNodes[i].mAid, userData[0], userData[1],
+                    userData[2], userData[3]);
     }
 }
 
@@ -1167,7 +1170,7 @@ static void fn_806B2000(GPConnection* connection, GPErrorArg* arg, void* param) 
 
 static void fn_806B2470(GPConnection* connection, GPRecvBuddyMessageArg* arg, void* param) {
     char version[12] = { 0 };
-    const char* message = arg->message;
+    char* message = arg->message;
     u32 length;
 
     if (memcmp(message, "GPCM", strlen("GPCM")) != 0) {

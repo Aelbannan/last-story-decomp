@@ -17,7 +17,7 @@ extern "C" {
 // The time base runs at a quarter of the bus clock, which the OS globals hold.
 #define DWC_BUS_CLOCK (*(const u32*)0x800000F8)
 #define DWC_TICKS_TO_MSEC(ticks) ((ticks) / (DWC_BUS_CLOCK / 4 / 1000))
-#define DWC_MSEC_TO_TICKS(msec) ((s64)(msec) * (DWC_BUS_CLOCK / 4 / 1000))
+#define DWC_MSEC_TO_TICKS(msec) ((u64)(msec) * (DWC_BUS_CLOCK / 4 / 1000))
 
 // Classes of log messages; the names are the prefixes that fn_806A76B0 prints.
 enum DWCReportFlag {
@@ -89,7 +89,7 @@ int fn_806ABA10(const char* key, char* value, const char* buffer, char separator
 // Random number below max, or any number if max is 0.
 u32 fn_806ABB70(u32 max);
 
-int _StrLenW(const u16* text);
+u32 _StrLenW(const u16* text);
 
 #ifdef __cplusplus
 }

@@ -1086,7 +1086,7 @@ config.libs.append({
         Object(NonMatching, "dwc/dwc_memfunc.c"),
         Object(Matching, "dwc/dwc_console.c"),
         Object(NonMatching, "dwc/dwc_hash.c"),
-        Object(NonMatching, "dwc/dwc_common.c"),
+        Object(Matching, "dwc/dwc_common.c"),
         Object(NonMatching, "dwc/dwc_friend.c"),
         Object(NonMatching, "dwc/dwc_login.c"),
         Object(NonMatching, "dwc/dwc_main.c"),

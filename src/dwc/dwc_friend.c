@@ -59,7 +59,8 @@ static GPResult DWCi_ProcessGP(void) {
     if (DWC_TICKS_TO_MSEC(now - sControl->mLastProcess) >= PROCESS_INTERVAL) {
         sControl->mProcessCount++;
         result = gpProcess(sControl->mGpConnection);
-        sControl->mLastProcess = OSGetTime();
+        now = OSGetTime();
+        sControl->mLastProcess = now;
     }
 
     return result;
@@ -304,7 +305,7 @@ void fn_806AC360(void) {
         }
 
         if (sControl->mList != NULL && sControl->mListState != 3 && sControl->mProcessCount > 7u) {
-            if (sControl->mListState <= 1) {
+            if (sControl->mListState == 0 || sControl->mListState == 1) {
                 fn_806ACF30(sControl->mList, sControl->mListLength);
             }
             if (sControl->mIndex >= sControl->mListLength) {

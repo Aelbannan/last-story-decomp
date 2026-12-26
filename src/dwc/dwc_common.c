@@ -80,15 +80,15 @@ u32 fn_806ABB70(u32 max) {
 
         fn_80698A28((u8*)&seed);
         time = OSGetTime();
-        seed = (time << 24) | ((seed >> 24) & 0xFFFFFF);
+        seed = ((seed >> 24) & 0xFFFFFF) | (time << 24);
         DWCi_InitRand(&sRandContext, seed);
     }
 
     return DWCi_Rand(&sRandContext, max);
 }
 
-int _StrLenW(const u16* text) {
-    int length = 0;
+u32 _StrLenW(const u16* text) {
+    u32 length = 0;
 
     while (*text != 0) {
         text++;

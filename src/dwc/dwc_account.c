@@ -78,8 +78,7 @@ static int DWCi_CalcCheckValue(int profileId, u32 gameCode, int version) {
 
     data[0] = profileId;
     data[1] = gameCode;
-    data[0] = DWCi_SwapEndian(data[0]);
-    data[1] = DWCi_SwapEndian(data[1]);
+    DWCi_SwapEndianArray(data, data, 2);
 
     switch (version) {
         case 0:
@@ -394,13 +393,25 @@ BOOL fn_806D04E0(const DWCAccount* a, const DWCAccount* b) {
     return FALSE;
 }
 
+// TRUE if both flags of a GameSpy profile id are set.
+static inline BOOL DWCi_HasProfileFlags(const DWCAccount* account) {
+    u32 flags = DWCi_GetFlags(account);
+
+    if ((flags & DWC_ACCOUNT_ESTABLISHED) == DWC_ACCOUNT_ESTABLISHED &&
+        (flags & DWC_ACCOUNT_FLAG_08) == DWC_ACCOUNT_FLAG_08) {
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
 void fn_806D05A0(const DWCUserData* userData, const DWCAccount* account) {
     char loginId[LOGIN_ID_LENGTH];
     char friendKey[13];
 
     switch (DWCi_GetType(account)) {
         case DWC_ACCOUNT_GS_PROFILE:
-            if (fn_806CF0E0(account)) {
+            if (DWCi_HasProfileFlags(account)) {
                 fn_806A76B0(DWC_DEBUG, " GS_ID : %d (ok)\n", account->mProfile.mProfileId);
             } else {
                 fn_806A76B0(DWC_DEBUG, " GS_ID : %d\n", account->mProfile.mProfileId);
@@ -411,7 +422,7 @@ void fn_806D05A0(const DWCUserData* userData, const DWCAccount* account) {
             fn_806A76B0(DWC_DEBUG, " F_KEY : %s\n", friendKey);
             break;
         case DWC_ACCOUNT_LOGIN_ID:
-            fn_806D0350(userData, account, loginId);
+            fn_806CF570(account, userData->mGameCode, loginId);
             fn_806A76B0(DWC_DEBUG, " LN_ID : %s\n", loginId);
             break;
         default:

@@ -372,6 +372,7 @@ void fn_806CE250(void) {
     int i;
     s64 now;
     u32 timeout;
+    u8 aid;
 
     if (sTransport == NULL) {
         return;
@@ -384,10 +385,10 @@ void fn_806CE250(void) {
     // close the connections that are silent for too long
     if (fn_806B12F0() || (fn_806CCB40() && fn_806CB4C0())) {
         for (i = 0; i < count; i++) {
-            u8 aid = aids[i];
             u32 elapsed;
             s64 lastAlive;
 
+            aid = aids[i];
             if (aid == fn_806B0E30()) {
                 continue;
             }
@@ -403,8 +404,7 @@ void fn_806CE250(void) {
             }
         }
     } else {
-        u8 aid = fn_806B30A0();
-
+        aid = fn_806B30A0();
         if (aid != 0xFF && aid != fn_806B0E30()) {
             s64 lastAlive = sTransport->mConnections[aid].mLastAlive;
             u32 elapsed = DWC_TICKS_TO_MSEC(now - lastAlive);
@@ -418,8 +418,7 @@ void fn_806CE250(void) {
     }
 
     for (i = 0; i < count; i++) {
-        u8 aid = aids[i];
-
+        aid = aids[i];
         fn_806CD610();
 
         if (fn_806B1170(aid)) {
@@ -573,7 +572,7 @@ static void fn_806CE910(GT2Connection connection, GT2Byte* message, int size) {
                 case MESSAGE_SYSTEM_2:
                 case MESSAGE_SYSTEM_3:
                 case MESSAGE_SYSTEM_4:
-                    fn_806B97B0(aid, info->mRecvType, (const u32*)message);
+                    fn_806B97B0(aid, info->mRecvType, (u32*)message);
                     break;
             }
             break;

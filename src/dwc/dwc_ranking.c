@@ -112,8 +112,8 @@ BOOL fn_806D55A0(char* response, int size) {
             case DWC_RANKING_MODE_FRIENDS:
             case DWC_RANKING_MODE_4:
             case DWC_RANKING_MODE_5: {
-                u32 i;
                 u32 position = 3;
+                u32 i;
 
                 words[1] = DWCi_HToLE(words[1]);
                 words[2] = DWCi_HToLE(words[2]);

@@ -122,7 +122,7 @@ typedef struct DWCMatchControl {
     /* 0x010 */ qr2_t mQr2;
     /* 0x014 */ volatile u8 mUnk014;    // 2: server, 3: client, 0: neither
     /* 0x015 */ volatile u8 mMatchType; // DWCMatchType
-    /* 0x016 */ u8 mRole;               // DWCMatchRole
+    /* 0x016 */ volatile u8 mRole;      // DWCMatchRole
     /* 0x017 */ u8 mMaxNodeNum;         // without this console
     /* 0x018 */ u8 mIsReserved;
     /* 0x019 */ u8 mUnk019;
@@ -145,7 +145,7 @@ typedef struct DWCMatchControl {
     /* 0x6C8 */ DWCNodeInfo mMeshNode;
     /* 0x6F8 */ u16 mQr2Port;
     /* 0x6FC */ u32 mQr2Ip;
-    /* 0x700 */ int mReservedProfileId;
+    /* 0x700 */ volatile int mReservedProfileId;
     /* 0x704 */ ServerBrowser mServerBrowser;
     /* 0x708 */ int mUnk708; // 0: no search is due, 1: soon, 2: after a failed search
     /* 0x710 */ s64 mUnk710;
@@ -234,7 +234,7 @@ void fn_806B42B0(u8 type, u8 maxNodeNum, const char* filter, DWCConnectCallback 
 void fn_806B4940(u8 type, u8 maxNodeNum, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam, DWCAttemptCallback attemptCallback,
                  const u8* userData, void* attemptParam);
-void fn_806B4D20(u8 type, int serverProfileId, DWCConnectCallback callback, void* param,
+void fn_806B4D20(int type, int serverProfileId, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam, DWCAttemptCallback attemptCallback,
                  const u8* userData, void* attemptParam);
 void fn_806B5860(BOOL isMatching); // process
@@ -245,7 +245,7 @@ void fn_806B85B0(GT2Socket socket, GT2Connection connection, unsigned int ip, un
                  GT2Byte* message, int size);
 void fn_806B8D60(GT2Connection connection, GT2Result result, GT2Byte* message, int size);
 
-void fn_806B9410(GPConnection* connection, int profileId, const char* message);
+void fn_806B9410(GPConnection* connection, int profileId, char* message);
 void fn_806B9500(int error, int code);
 void fn_806B9740(void); // clears the keys of the reporting library
 
@@ -262,8 +262,8 @@ void fn_806BBCA0(void);
 BOOL fn_806CD3E0(const GPBuddyStatus* status);
 
 // Data and unreliable commands of the library from another console
-void fn_806B97B0(u8 aid, u16 type, const u32* message);
-void fn_806B9820(u8 aid, u16 type, const u32* message);
+void fn_806B97B0(u8 aid, u16 type, u32* message);
+void fn_806B9820(u8 aid, u16 type, u32* message);
 void fn_806C9CE0(const u8* message, u32 size);
 
 BOOL fn_806CB4C0(void); // TRUE if this console is the backup of the server
@@ -304,10 +304,10 @@ int fn_806BC860(u8 command, int profileId, u32 ip, u16 port, const u32* data, in
 BOOL fn_806BCD40(u8 command, int profileId, u32 ip, u16 port, const u32* data, int dataNum);
 
 // Answer to a console that wants to connect
-int fn_806BFBA0(int profileId, u32 qr2Ip, u32 qr2Port, u32 matchType, BOOL isGroupId, u32 connectionType,
-                u8* userData, BOOL isMesh);
-int fn_806BFEA0(int profileId, u32 qr2Ip, u32 qr2Port, u32 matchType, BOOL isGroupId, u32 connectionType,
-                u8* userData, BOOL isMesh);
+u8 fn_806BFBA0(int profileId, u32 qr2Ip, u32 qr2Port, u32 matchType, BOOL isGroupId, u32 connectionType,
+               u8* userData, BOOL isMesh);
+u8 fn_806BFEA0(int profileId, u32 qr2Ip, u32 qr2Port, u32 matchType, BOOL isGroupId, u32 connectionType,
+               u8* userData, BOOL isMesh);
 int fn_806C03B0(int profileId, u32 ip, u16 port);
 int fn_806C05F0(int profileId, BOOL isDelayed);
 int fn_806C0980(BOOL isDelayed, BOOL keepIndex, int lastProfileId);

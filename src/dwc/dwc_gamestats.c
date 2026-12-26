@@ -214,9 +214,9 @@ static void fn_806D3210(char* buffer, int size, int error, void* param) {
 
 // Scrambles the data of a request and writes it as text.
 static int fn_806D35F0(char* text, const u8* header, int headerSize, const u8* data, int dataSize) {
+    u32 sum = 0;
     int size = dataSize + headerSize;
     int length = size + 4;
-    u32 sum = 0;
     u8* buffer = fn_806A72E0(8, length);
     int i;
 
