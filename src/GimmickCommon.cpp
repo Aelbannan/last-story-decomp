@@ -42,6 +42,7 @@
 #include "gmk/Lemon.h"
 #include "gmk/LemonBucket.h"
 #include "gmk/LottaSummon.h"
+#include "gmk/MapLift.h"
 #include "gmk/MeetingSpot.h"
 #include "gmk/ModelAnimeRow.h"
 #include "gmk/MotionObject.h"
@@ -80,7 +81,6 @@ GimmickCommon* fn_8042335C(atn::Task* parent, int id, int no);
 GimmickCommon* fn_80426108(atn::Task* parent, int id, int no);
 GimmickCommon* fn_8042CE30(atn::Task* parent, int id, int no);
 GimmickCommon* fn_80428B0C(atn::Task* parent, const gs::GimmickPoint* point);
-GimmickCommon* fn_80429668(atn::Task* parent, const gs::GimmickPoint* point);
 GimmickCommon* fn_8042F0B4(atn::Task* parent, const gs::GimmickPoint* point);
 }
 
@@ -355,7 +355,7 @@ GimmickCommon* GimmickCommon::fn_803EC374(atn::Task* parent, const gs::GimmickPo
         gimmick = fn_80428B0C(parent, point);
         break;
     case 51:
-        gimmick = fn_80429668(parent, point);
+        gimmick = gmk::MapLift::SetTask(parent, point);
         break;
     case 58:
         gimmick = fn_8042F0B4(parent, point);

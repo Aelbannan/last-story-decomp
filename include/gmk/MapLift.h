@@ -2,24 +2,81 @@
 #define GMK_MAPLIFT_H
 
 #include "GimmickCommon.h"
+#include "MapPartsGimmickLoc.h"
+#include "MapPartsLocatorSet.h"
 #include "atn/Motion.h"
+#include "atn/MotionBuffer.h"
+#include "atn/SimpleArray.h"
+#include "atn/Vector3.h"
+#include "std/basic_string.h"
+#include "std/vector.h"
+
+namespace gs {
+struct GimmickPoint;
+}  // namespace gs
 
 namespace gmk {
 
+// Moving map lift gimmick, sizeof 0x2B0 (allocation in 0x80429668). Vtable 0x8078E640.
 class MapLift : public GimmickCommon {
 public:
-    virtual void Draw();
-    virtual bool Slot5();
-    virtual int ScriptTrigger(ScriptParam* param);
+    enum { MOTION_NUM = 7 };
+
+    // Object of the map moved by the lift, sizeof 0x14, constructor 0x80429ED0. The name is descriptive.
+    struct Unit {
+        Unit() : mType(0), mBasePos(0.0f, 0.0f, 0.0f) {}
+
+        int mType;  // +0x00, 0: Model, 1: Building, 2: Gimmick, 3: MapPartsGimmickLoc
+        union {
+            atn::Model* mModel;                       // type 0
+            MapPartsLocatorSet::Building* mBuilding;  // type 1
+            GimmickCommon* mGimmick;                  // type 2
+            MapPartsGimmickLoc* mGimmickLoc;          // type 3
+        };                                            // +0x04
+        atn::Vector3 mBasePos;                        // +0x08
+    };
+
+    static MapLift* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80429668
+
+    MapLift(atn::Task* parent, const gs::GimmickPoint* point);  // 0x804296DC
+    virtual ~MapLift();                                         // slot 0, 0x80429868
+    virtual bool Query();                                       // slot 1, 0x80429964
+    virtual void LoopExecute();                                 // slot 2, 0x80429F90
+    virtual void Draw();                                        // slot 3, 0x8042A2FC
+    virtual bool Slot5();                                       // slot 5, 0x8042A300
+    virtual void Slot6();                                       // slot 6, 0x8042A360
+    virtual void Slot7();                                       // slot 7, 0x8042A98C
+    virtual void Slot8();                                       // slot 8, 0x80429EEC
+    virtual int ScriptTrigger(ScriptParam* param);              // slot 14, 0x8042AA7C
+    virtual void Slot26(int state);                             // slot 26, 0x8042AADC
+
+    void fn_8042AB58(const atn::Vector3& pos, const atn::Vector3& prevPos);  // 0x8042AB58
+    void fn_8042AE60(int state);                                             // 0x8042AE60
 
 private:
-    int mFieldF4;               // +0xF4
-    int mFieldF8;               // +0xF8
-    int mFieldFC;               // +0xFC
-    int mField100;              // +0x100
-    atn::Motion mMotions[7];    // +0x104
+    bool IsTargetLocator(const char* name) const;  // inlined in Query, descriptive name
+    int GetMotionIndex(int state) const;           // inlined in LoopExecute, descriptive name
+
+    const gs::GimmickPoint* mPoint;         // +0x0F4
+    int mPrevState;                         // +0x0F8
+    int mInitState;                         // +0x0FC
+    float mFrame;                           // +0x100
+    atn::Motion mMotions[MOTION_NUM];       // +0x104
+    int mUnk158[MOTION_NUM];                // +0x158
+    int mMotionIds[MOTION_NUM];             // +0x174
+    float mUnk190[MOTION_NUM];              // +0x190
+    float mMotionSpeeds[MOTION_NUM];        // +0x1AC
+    int mMotionLoops[MOTION_NUM];           // +0x1C8
+    int mUnk1E4[MOTION_NUM];                // +0x1E4
+    char mMotionNode[64];                   // +0x200
+    atn::MotionBuffer mMotionBuffer;        // +0x240
+    short mLastFrame[9];                    // +0x26C
+    atn::SimpleArray<Unit> mUnits;          // +0x280
+    std::vector<std::string> mLocators;     // +0x288
+    atn::Vector3 mCurrentOffset;            // +0x294
+    atn::Vector3 mPrevOffset;               // +0x2A0
 };
 
-} // namespace gmk
+}  // namespace gmk
 
-#endif // GMK_MAPLIFT_H
+#endif  // GMK_MAPLIFT_H

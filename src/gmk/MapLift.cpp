@@ -1,8 +1,219 @@
 #include "gmk/MapLift.h"
 
-extern "C" void fn_8042AE60(gmk::MapLift*, int);
+#include <stdlib.h>
+#include <string.h>
+
+#include "GameTask.h"
+#include "GimmickManager.h"
+#include "MapPartsBase.h"
+#include "MapPartsGimmickLoc.h"
+#include "MapPartsLocatorSet.h"
+#include "MapPartsModel.h"
+#include "MapTask.h"
+#include "MemoryTag.h"
+#include "atn/Csv.h"
+#include "atn/StringUtil.h"
+#include "db/MapTable.h"
+#include "gs/GimmickPoint.h"
+
+extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 namespace gmk {
+
+MapLift* MapLift::SetTask(atn::Task* parent, const gs::GimmickPoint* point) {
+    if (parent != 0) {
+        return new (MEMORY_TAG_12, "", "", 0) MapLift(parent, point);
+    }
+    return 0;
+}
+
+MapLift::MapLift(atn::Task* parent, const gs::GimmickPoint* point)
+    : GimmickCommon(parent, point->mGimmickId, point->mNo),
+      mPoint(point),
+      mPrevState(0),
+      mInitState(-1),
+      mCurrentOffset(0.0f, 0.0f, 0.0f),
+      mPrevOffset(0.0f, 0.0f, 0.0f) {
+    mState = 0;
+    memset(mUnk158, 0, sizeof(mUnk158));
+    memset(mMotionIds, 0, sizeof(mMotionIds));
+    memset(mUnk190, 0, sizeof(mUnk190));
+    memset(mMotionSpeeds, 0, sizeof(mMotionSpeeds));
+    memset(mMotionLoops, 0, sizeof(mMotionLoops));
+    memset(mUnk1E4, 0, sizeof(mUnk1E4));
+    memset(mLastFrame, 0, sizeof(mLastFrame));
+    memset(mMotionNode, 0, sizeof(mMotionNode));
+    mLocators.clear();
+}
+
+MapLift::~MapLift() {}
+
+inline bool MapLift::IsTargetLocator(const char* name) const {
+    for (unsigned int i = 0; i < mLocators.size(); i++) {
+        if (strstr(name, mLocators[i].c_str()) != 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool MapLift::Query() {
+    MapTask* map = 0;
+    if (GameTask::instance_ != 0) {
+        map = GameTask::instance_->GetCurrentMap();
+    }
+    if (CheckCommonState() == 0 && map != 0 && map->IsQueriedTask()) {
+        int unitNum = 0;
+        for (MapPartsBase* part = map->mParts; part != 0; part = part->GetNext()) {
+            switch (part->GetType()) {
+            case 0:
+                if (IsTargetLocator(static_cast<MapPartsModel*>(part)->GetModel().GetName())) {
+                    unitNum++;
+                }
+                break;
+            case 4:
+                if (IsTargetLocator(static_cast<MapPartsLocatorSet*>(part)->GetName())) {
+                    unitNum += static_cast<MapPartsLocatorSet*>(part)->GetBuildingNum();
+                }
+                break;
+            case 5:
+                if (IsTargetLocator(static_cast<MapPartsGimmickLoc*>(part)->GetFileName())) {
+                    unitNum++;
+                    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
+                         gimmick = gimmick->GetNext()) {
+                        if (gimmick->GetParent() == part) {
+                            unitNum++;
+                        }
+                    }
+                }
+                break;
+            }
+        }
+        mUnits.Create(unitNum);
+
+        int unitNo = 0;
+        for (MapPartsBase* part = map->mParts; part != 0; part = part->GetNext()) {
+            switch (part->GetType()) {
+            case 0:
+                if (IsTargetLocator(static_cast<MapPartsModel*>(part)->GetModel().GetName())) {
+                    Unit& unit = mUnits[unitNo];
+                    unit.mType = 0;
+                    unit.mModel = &static_cast<MapPartsModel*>(part)->GetModel();
+                    unit.mBasePos = static_cast<MapPartsModel*>(part)->GetModel().fn_80266154().GetTranslation();
+                    unitNo++;
+                }
+                break;
+            case 4:
+                if (IsTargetLocator(static_cast<MapPartsLocatorSet*>(part)->GetName())) {
+                    MapPartsLocatorSet* set = static_cast<MapPartsLocatorSet*>(part);
+                    for (int i = 0; i < set->GetBuildingNum(); i++) {
+                        MapPartsLocatorSet::Building* building = set->GetBuildings()[i];
+                        Unit& unit = mUnits[unitNo];
+                        unit.mType = 1;
+                        unit.mBuilding = building;
+                        unit.mBasePos = building->mInstance.mMtx.GetTranslation();
+                        unitNo++;
+                    }
+                }
+                break;
+            case 5:
+                if (IsTargetLocator(static_cast<MapPartsGimmickLoc*>(part)->GetFileName())) {
+                    Unit& locUnit = mUnits[unitNo];
+                    locUnit.mType = 3;
+                    locUnit.mGimmickLoc = static_cast<MapPartsGimmickLoc*>(part);
+                    locUnit.mBasePos = lbl_807C7030;
+                    unitNo++;
+                    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
+                         gimmick = gimmick->GetNext()) {
+                        if (gimmick->GetParent() == part) {
+                            Unit& unit = mUnits[unitNo];
+                            unit.mType = 2;
+                            unit.mGimmick = gimmick;
+                            unit.mBasePos = gimmick->GetPosition();
+                            unitNo++;
+                        }
+                    }
+                }
+                break;
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+void MapLift::Slot8() {
+    ScriptParam param;
+    if (mUnk58 > 0) {
+        param.mState = mUnk58;
+    } else {
+        param.mState = mInitState >= 0 ? mInitState : mUnk58;
+    }
+    ScriptTrigger(&param);
+    Slot9();
+}
+
+inline int MapLift::GetMotionIndex(int state) const {
+    switch (state) {
+    case 2:
+        return 0;
+    case 4:
+        return 1;
+    case 6:
+        return 2;
+    case 7:
+        return 3;
+    case 8:
+        return 4;
+    case 10:
+        return 5;
+    case 11:
+        return 6;
+    default:
+        return -1;
+    }
+}
+
+void MapLift::LoopExecute() {
+    if (mState != mPrevState) {
+        int motionIdx = GetMotionIndex(mState);
+        if (0 <= motionIdx && motionIdx < MOTION_NUM && mMotionSpeeds[motionIdx] < 0.0f) {
+            mFrame = mMotions[motionIdx].fn_800A08D4();
+        } else {
+            mFrame = 0.0f;
+        }
+        mPrevState = mState;
+    }
+    if (mState == 0) {
+        ScriptParam param(1);
+        ScriptTrigger(&param);
+    }
+    int motionIdx = GetMotionIndex(mState);
+    if (0 <= motionIdx && motionIdx < MOTION_NUM) {
+        mFrame += mMotionSpeeds[motionIdx];
+        if (mMotions[motionIdx].fn_800A08D4() <= mFrame) {
+            if (mMotionLoops[motionIdx] != 0) {
+                mFrame -= mMotions[motionIdx].fn_800A08D4();
+            } else {
+                mFrame = mMotions[motionIdx].fn_800A08D4();
+                ScriptParam param(mState + 1);
+                ScriptTrigger(&param);
+            }
+        } else if (mFrame < 0.0f) {
+            if (mMotionLoops[motionIdx] != 0) {
+                mFrame += mMotions[motionIdx].fn_800A08D4();
+            } else {
+                mFrame = 0.0f;
+                ScriptParam param(mState + 1);
+                ScriptTrigger(&param);
+            }
+        }
+        mMotions[motionIdx].fn_800A04A0(&mMotionBuffer, mMotionNode, mLastFrame, mFrame);
+        mCurrentOffset = mMotionBuffer.mTranslation;
+        fn_8042AB58(mCurrentOffset, mPrevOffset);
+    }
+    mPrevOffset = mCurrentOffset;
+}
 
 void MapLift::Draw() {
 }
@@ -10,12 +221,54 @@ void MapLift::Draw() {
 bool MapLift::Slot5() {
     int i;
 
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i < MOTION_NUM; i++) {
         if (mMotions[i].IsLoading() != 0) {
             return true;
         }
     }
     return false;
+}
+
+void MapLift::Slot6() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    int motionCount = 0;
+
+    do {
+        char* token = csv.GetNextCell();
+        if (token[0] != ';') {
+            if (strcmp(token, "MOTION") == 0) {
+                if (motionCount >= MOTION_NUM) {
+                    continue;
+                }
+                mMotions[motionCount].LoadRequest(csv.GetNextCell());
+                mMotionIds[motionCount] = db::GetMotionIdFromMotionName(csv.GetNextCell());
+                mUnk190[motionCount] = atn::atof(csv.GetNextCell());
+                mMotionSpeeds[motionCount] = atn::atof(csv.GetNextCell());
+                mMotionLoops[motionCount] = atoi(csv.GetNextCell()) == 1;
+                mUnk1E4[motionCount] = atoi(csv.GetNextCell()) == 1;
+                motionCount++;
+            } else if (strcmp(token, "MOTION_NODE") == 0) {
+                strcpy(mMotionNode, csv.GetNextCell());
+            } else if (strcmp(token, "LOCATOR") == 0) {
+                mLocators.push_back(std::string(csv.GetNextCell()));
+            } else if (strcmp(token, "INIT_STATE") == 0) {
+                mInitState = atoi(csv.GetNextCell());
+            }
+        }
+    } while (csv.NextLine());
+}
+
+void MapLift::Slot7() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+
+    do {
+        char* token = csv.GetNextCell();
+        if (token[0] == ';') {
+            continue;
+        }
+        if (strcmp(token, "MOTION") == 0) {
+        }
+    } while (csv.NextLine());
 }
 
 int MapLift::ScriptTrigger(ScriptParam* param) {
@@ -26,8 +279,63 @@ int MapLift::ScriptTrigger(ScriptParam* param) {
     if ((unsigned int)mState > 12) {
         mState = 0;
     }
-    fn_8042AE60(this, mState);
+    fn_8042AE60(mState);
     return mState;
 }
 
-} // namespace gmk
+void MapLift::Slot26(int state) {
+    ScriptParam param(state);
+    ScriptTrigger(&param);
+    fn_8042AE60(state);
+}
+
+void MapLift::fn_8042AB58(const atn::Vector3& pos, const atn::Vector3& prevPos) {
+    for (unsigned int i = 0; i < mUnits.size(); i++) {
+        if (mUnits[i].mType == 0) {
+            atn::Matrix3x4 mtx = mUnits[i].mModel->fn_80266154();
+            mtx.SetTranslation(mUnits[i].mBasePos + pos);
+            mUnits[i].mModel->fn_80316E38(mtx);
+        } else if (mUnits[i].mType == 1) {
+            atn::Matrix3x4 mtx = mUnits[i].mBuilding->mInstance.mMtx;
+            mtx.SetTranslation(mUnits[i].mBasePos + pos);
+            mUnits[i].mBuilding->mInstance.fn_8009EE30(mtx);
+        } else if (mUnits[i].mType == 2) {
+            mUnits[i].mGimmick->SetPosition(mUnits[i].mBasePos + pos);
+        } else if (mUnits[i].mType == 3) {
+            atn::Vector3 diff = pos - prevPos;
+            mUnits[i].mGimmickLoc->fn_8049994C(diff, lbl_807C7030);
+        }
+    }
+}
+
+void MapLift::fn_8042AE60(int state) {
+    switch (state) {
+    case 0:
+    case 1:
+        mMotions[0].fn_800A04A0(&mMotionBuffer, mMotionNode, mLastFrame, 0.0f);
+        mCurrentOffset = mMotionBuffer.mTranslation;
+        fn_8042AB58(mCurrentOffset, mPrevOffset);
+        mPrevOffset = mCurrentOffset;
+        break;
+    case 3:
+        mMotions[0].fn_800A04A0(&mMotionBuffer, mMotionNode, mLastFrame, mMotions[0].fn_800A08D4());
+        mCurrentOffset = mMotionBuffer.mTranslation;
+        fn_8042AB58(mCurrentOffset, mPrevOffset);
+        mPrevOffset = mCurrentOffset;
+        break;
+    case 5:
+        mMotions[1].fn_800A04A0(&mMotionBuffer, mMotionNode, mLastFrame, mMotions[1].fn_800A08D4());
+        mCurrentOffset = mMotionBuffer.mTranslation;
+        fn_8042AB58(mCurrentOffset, mPrevOffset);
+        mPrevOffset = mCurrentOffset;
+        break;
+    case 9:
+        mMotions[4].fn_800A04A0(&mMotionBuffer, mMotionNode, mLastFrame, mMotions[4].fn_800A08D4());
+        mCurrentOffset = mMotionBuffer.mTranslation;
+        fn_8042AB58(mCurrentOffset, mPrevOffset);
+        mPrevOffset = mCurrentOffset;
+        break;
+    }
+}
+
+}  // namespace gmk
