@@ -23,6 +23,29 @@ public:
     static Augur* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8041EB80
 
 private:
+    // Values of mUnkF8, an enum in the game (the choice between 6 and 7 at 0x8041F2AC). The names are unknown.
+    enum State {
+        STATE_2 = 2,
+        STATE_3 = 3,
+        STATE_4 = 4,
+        STATE_5 = 5,
+        STATE_6 = 6,
+        STATE_7 = 7,
+        STATE_8 = 8,
+        STATE_9 = 9,
+    };
+
+    void fn_8041EE28();                  // 0x8041EE28
+    CharaTask* fn_8041F434(CharaTask*);  // 0x8041F434
+    void fn_8041F6A4(int state);         // 0x8041F6A4
+    // Inlined in 0x8041F6A4, the name is descriptive.
+    void SetMotion(atn::Model* model, int motionNo, int loop) {
+        model->SetUnk34C(1);
+        model->SetUnk20(0, 1.0f);
+        model->SetMotionSpeed(0, 1.0f);
+        model->SetMotion(0, motionNo, 0.0f, loop, 1, 0.1f, 1);
+    }
+
     const gs::GimmickPoint* mPoint;  // +0xF4
     int mUnkF8;                      // +0xF8
     int mUnkFC;                      // +0xFC
@@ -31,7 +54,7 @@ private:
     atn::Vector3 mUnk110;            // +0x110
     CharaTask* mUnk11C;              // +0x11C
     CharaTask* mUnk120;              // +0x120
-    int mUnk124;                     // +0x124
+    CharaTask* mUnk124;              // +0x124
     int mUnk128;                     // +0x128
     atn::Vector3 mUnk12C;            // +0x12C
     atn::Vector3 mUnk138;            // +0x138
