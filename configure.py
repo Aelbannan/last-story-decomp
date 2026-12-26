@@ -883,7 +883,7 @@ config.libs.append({
         Object(NonMatching, "gmk/HealPoint.cpp"),
         Object(NonMatching, "gmk/Leaf.cpp"),
         Object(NonMatching, "gmk/Lemon.cpp"),
-        Object(NonMatching, "gmk/LemonBucket.cpp"),
+        Object(Matching, "gmk/LemonBucket.cpp"),
         Object(NonMatching, "gmk/LottaSummon.cpp"),
         Object(NonMatching, "gmk/MeetingSpot.cpp"),
         Object(NonMatching, "gmk/MotionObject.cpp"),

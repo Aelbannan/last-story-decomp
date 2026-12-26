@@ -7,6 +7,12 @@
 #include "atn/SoundHandle.h"
 #include "gs/GimmickPoint.h"
 
+class CharaTask;
+
+namespace atn {
+class ColliBase;
+}  // namespace atn
+
 namespace gmk {
 
 class DropItem;
@@ -30,7 +36,11 @@ public:
     virtual bool Slot22();
     virtual void Slot26(int state);
 
-    void SetUnk520(int a) { mUnk520 = a; }  // inlined in 0x80151448, the name is descriptive
+    float fn_803FB830() const;                                                 // 0x803FB830
+    void fn_803FB870(const atn::Vector3& pos, CharaTask* attacker, int arg);   // 0x803FB870
+    void fn_803FBC34(const atn::Vector3& pos);                                 // 0x803FBC34
+
+    void SetUnk520(int a) { mUnk520 = a; }  // inlined in 0x80151448, weak at 0x803FAE84, the name is descriptive
 
     static Cannonball* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803F9F34
 
@@ -40,8 +50,8 @@ public:
 private:
     atn::Model mModel;               // +0xF4
     const gs::GimmickPoint* mPoint;  // +0x4C4
-    int mUnk4C8;                     // +0x4C8
-    int mUnk4CC;                     // +0x4CC
+    CharaTask* mUnk4C8;              // +0x4C8
+    const atn::ColliBase* mUnk4CC;   // +0x4CC
     int mUnk4D0;                     // +0x4D0
     float mUnk4D4;                   // +0x4D4
     atn::Vector3 mUnk4D8;            // +0x4D8

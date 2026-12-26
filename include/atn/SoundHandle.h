@@ -39,6 +39,7 @@ public:
 
     // Inlined where a handle is tested; the name is descriptive.
     SoundCore* GetCore() const { return mCore; }
+    bool fn_803FADF4() const { return mCore != 0; }  // weak at 0x803FADF4, name unknown
 
 private:
     SoundCore* mCore;  // +0x00

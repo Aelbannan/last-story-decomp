@@ -381,6 +381,7 @@ struct MatchResult {
 class Manager2 : public atn::Task {
 public:
     static Manager2* Instance();  // 0x800F7F90, weak function in the game
+    static bool fn_803FAEB4() { return Instance() != 0 && Instance()->fn_804EB1B0() != 0; }  // weak at 0x803FAEB4
     static Manager2* SetTask(atn::Task* parent);  // 0x80572EDC, inline (it is among the weak functions there)
 
     explicit Manager2(atn::Task* parent);

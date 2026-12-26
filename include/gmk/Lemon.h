@@ -27,6 +27,8 @@ public:
     static Lemon* SetTask(atn::Task* parent, int id, int no);  // 0x8041524C
     static Lemon* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8041537C
 
+    void SetUnk17C(const atn::Vector3& value) { mUnk17C = value; }
+
 private:
     atn::ModelInstance mModel;  // +0xF4
     atn::Vector3 mUnk17C;       // +0x17C, set by gmk::LemonBucket

@@ -34,6 +34,10 @@ public:
     static LemonBucket* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8042F7EC
 
 private:
+    void fn_8042FDBC();
+    void UpdateAnime();
+    void ResetLemons();
+
     const gs::GimmickPoint* mPoint;         // +0xF4
     atn::Vector3 mUnkF8;                    // +0xF8
     atn::Model mModel;                      // +0x104
