@@ -30,7 +30,6 @@
 struct SkillOption;
 
 extern "C" {
-GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);  // finds a gimmick
 int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                 unsigned int flags, const SkillOption* option, int, int);
 extern const SkillOption lbl_807C6B90;  // default options
@@ -154,7 +153,7 @@ inline GimmickCommon* Em302KrakenMp::BreakPillar(int no) {
     if (mPillarId.empty()) {
         return 0;
     }
-    GimmickCommon* gimmick = fn_803EEE10(GimmickManager::instance_, 28118, mPillarId[no]);
+    GimmickCommon* gimmick = GimmickManager::instance_->fn_803EEE10(28118, mPillarId[no]);
     if (gimmick != 0) {
         gmk::ScriptParam param(1);
         gimmick->ScriptTrigger(&param);
@@ -166,7 +165,7 @@ inline GimmickCommon* Em302KrakenMp::BreakPillar(int no) {
 // Repairs all pillars but one.
 inline void Em302KrakenMp::RepairPillars(int no) {
     for (unsigned int i = 0; i < mPillarId.size(); i++) {
-        GimmickCommon* gimmick = fn_803EEE10(GimmickManager::instance_, 28118, mPillarId[i]);
+        GimmickCommon* gimmick = GimmickManager::instance_->fn_803EEE10(28118, mPillarId[i]);
         if (gimmick != 0) {
             int state = gimmick->mState;
             if (i != no && state == 1) {

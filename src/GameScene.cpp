@@ -80,7 +80,6 @@ void fn_800C31EC();
 void fn_803B3C10(GameMessageTable* table, const char* name);
 int fn_803B3CA8(GameMessageTable* table);  // is it loading
 int fn_803CE160(int type, int id, int subId);
-GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
 int fn_8043A530(GimmickCommon* gimmick);
 void fn_80470364(atn::MotionSetRefHolder* holder, const char* name, int a, int b, int c);
 }
@@ -2461,11 +2460,11 @@ int GameScene::fn_803CC77C() {
         }
     }
     if (GimmickManager::instance_ != 0) {
-        GimmickCommon* gimmick = fn_803EEE10(GimmickManager::instance_, 61000, 1);
+        GimmickCommon* gimmick = GimmickManager::instance_->fn_803EEE10(61000, 1);
         if (gimmick != 0) {
             result += static_cast<gmk::RandomItem*>(gimmick)->fn_80435CBC();
         }
-        gimmick = fn_803EEE10(GimmickManager::instance_, 64000, 1);
+        gimmick = GimmickManager::instance_->fn_803EEE10(64000, 1);
         if (gimmick != 0) {
             result += fn_8043A530(gimmick);
         }

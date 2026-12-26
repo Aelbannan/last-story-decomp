@@ -179,8 +179,6 @@ void fn_803CDB68(GameSoundControl* control);
 void fn_803CDC48(GameSoundControl* control);
 void fn_800EF8DC();
 void fn_800E426C(PlayerTask* player);
-void fn_803EE514(GimmickManager* manager);
-void fn_803EE560(GimmickManager* manager);
 void fn_800A5B30(atn::Pad* pad, int frame);
 void fn_800F1378(BattleResult* result);
 void fn_801546F4(PlayerTask* player, int no, atn::Vector3 position, float length);
@@ -4003,7 +4001,7 @@ void GameTask::fn_803731E8() {
     FriendManager::instance_->FreezeTask();
     lbl_8087EE68->FreezeTask();
     mUnk10D8->SetTaskPause(1);
-    fn_803EE514(GimmickManager::instance_);
+    GimmickManager::instance_->fn_803EE514();
     BattleTask::instance_->fn_8010129C();
     GameTimer::instance_->FreezeTask();
     GameUI* ui = GameUI::instance_;
@@ -4072,7 +4070,7 @@ void GameTask::fn_803737C0() {
     FriendManager::instance_->MeltTask();
     lbl_8087EE68->MeltTask();
     mUnk10D8->SetTaskPause(0);
-    fn_803EE560(GimmickManager::instance_);
+    GimmickManager::instance_->fn_803EE560();
     GameTimer::instance_->MeltTask();
     EndBattleView(GameUI::instance_);
     GameUI::instance_->fn_803E4950();

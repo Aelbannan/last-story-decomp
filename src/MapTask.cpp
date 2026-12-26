@@ -126,7 +126,7 @@ int MapTask::GetMapNameFromId(char* name, int type, int id, int subId) {
     return 1;
 }
 
-int MapTask::GetMapGroupName(char* name, int type, int id) {
+int MapTask::GetMapGroupName(char* name, int type, int id, int subId) {
     switch (type) {
         case 0:
             sprintf(name, "wd%03d\0", id);

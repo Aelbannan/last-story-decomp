@@ -1,9 +1,15 @@
 #include "GimmickManager.h"
+#include "CharaTask.h"
 #include "GimmickCommon.h"
+#include "LoadSeTableTask.h"
+#include "MapTask.h"
 #include "MemoryTag.h"
+#include "atn/File.h"
 #include "gmk/DropItem.h"
 #include "gmk/SavePoint.h"
 
+#include <boost/bind.hpp>
+#include <stdio.h>
 #include <string.h>
 
 GimmickManager* GimmickManager::SetTask(atn::Task* parent) {
@@ -84,4 +90,117 @@ void GimmickManager::LoopExecute() {
 }
 
 void GimmickManager::Draw() {
+}
+
+void GimmickManager::Start(const atn::Task* parent) {
+    for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
+        if ((p->GetFlags() & 2) == 2) {
+            if (parent == 0 || p->GetParent() == parent) {
+                p->Slot8();
+            }
+        }
+    }
+}
+
+void GimmickManager::fn_803EE3F0(GimmickCommon* gimmick) {
+    mCount++;
+    if (mHead == 0) {
+        mHead = gimmick;
+    } else {
+        mHead->fn_803ED8D8(gimmick);
+    }
+}
+
+void GimmickManager::fn_803EE41C(GimmickCommon* gimmick) {
+    if (mHead != 0) {
+        if (mHead == gimmick) {
+            GimmickCommon* next = mHead->mNext;
+            if (next != 0) {
+                mHead = next;
+            } else {
+                mHead = 0;
+            }
+        } else {
+            mHead->fn_803ED8F4(gimmick);
+        }
+    }
+}
+
+bool GimmickManager::fn_803EE45C(const CharaTask* chara) {
+    if (chara == 0 || !chara->fn_8017CB2C()) {
+        return false;
+    }
+    for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
+        if (p->mKind == 6 && p->mState != 1) {
+            if (chara->GetUnk58() == p->Slot23(9)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void GimmickManager::fn_803EE514() {
+    for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
+        p->Slot10();
+    }
+}
+
+void GimmickManager::fn_803EE560() {
+    for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
+        p->Slot11();
+    }
+}
+
+static inline bool MakeSeTableFileName(char* fileName, int arg0, int arg1, int arg2) {
+    char groupName[32];
+    if (MapTask::GetMapGroupName(groupName, arg0, arg1, arg2) != 0) {
+        sprintf(fileName, "/database/gimmick/%s_se.csv\0", groupName);
+        return true;
+    }
+    return false;
+}
+
+void GimmickManager::LoadSeTable(int arg0, int arg1, int arg2) {
+    if (mSeTableArg0 == arg0 && mSeTableArg1 == arg1 && mSeTableArg2 == arg2) {
+        return;
+    }
+    char fileName[256];
+    if (MakeSeTableFileName(fileName, arg0, arg1, arg2)) {
+        if (atn::FileExist(fileName)) {
+            mSeTable.clear();
+            mSeTableLoading = 0;
+            mLoadSeTableTask = LoadSeTableTask::SetTask(
+                this, fileName, boost::bind(&GimmickManager::fn_803EE7FC, this, _1));
+            mSeTableArg0 = arg0;
+            mSeTableArg1 = arg1;
+            mSeTableArg2 = arg2;
+            mSeTableLoading = 1;
+        }
+    }
+}
+
+void GimmickManager::fn_803EE7FC(const gmk::SeTable& data) {
+    mSeTable.push_back(data);
+}
+
+GimmickCommon* GimmickManager::fn_803EEE10(int id, int no) {
+    for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
+        if (id == p->mId && no == p->mNo) {
+            return p;
+        }
+    }
+    return 0;
+}
+
+atn::MindowsFolder* GimmickManager::fn_803EEE44(int kind) {
+    if (mUnk74 == 0) {
+        return 0;
+    }
+    if (mUnk78[kind] == 0) {
+        char name[32];
+        sprintf(name, "gm%03d\0", kind);
+        mUnk78[kind] = mUnk74->AddFolder(name);
+    }
+    return mUnk78[kind];
 }

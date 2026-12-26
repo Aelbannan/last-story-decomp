@@ -93,8 +93,6 @@ void fn_803B6C88(GameTextMessageWindow* window, int a);
 void fn_803B6E04(GameTextMessageWindow* window, GameMessage* message, int a, float b);
 void fn_803B78B4(GameTextMessageWindow* window, GameMessage* message);
 void fn_803B78E8(GameTextMessageWindow* window);
-bool fn_803EE45C(GimmickManager* manager, CharaTask* chara);
-GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
 }
 
 std::string fn_80393BEC(const int& value);  // boost::lexical_cast<std::string>
@@ -1518,7 +1516,7 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
                                     reset = false;
                                 }
                             }
-                            if (GimmickManager::instance_ != 0 && fn_803EE45C(GimmickManager::instance_, chara)) {
+                            if (GimmickManager::instance_ != 0 && GimmickManager::instance_->fn_803EE45C(chara)) {
                                 reset = false;
                             }
                             if (reset) {
@@ -3106,7 +3104,7 @@ void GameEventScript::fn_803A0040(ExecResult& result, const gs::ScriptCommand* c
 // 0x803A02C8: command 21, ギミック制御
 void GameEventScript::fn_803A02C8(ExecResult& result, const gs::ScriptCommand* command) {
     const Com021* com = static_cast<const Com021*>(command);
-    GimmickCommon* gimmick = fn_803EEE10(GimmickManager::instance_, com->mGimmickId, com->mNo);
+    GimmickCommon* gimmick = GimmickManager::instance_->fn_803EEE10(com->mGimmickId, com->mNo);
     if (gimmick != 0) {
         if ((com->mUnk14 & 1) != 1) {
             gmk::ScriptParam param(com->mState);
@@ -5030,7 +5028,7 @@ void GameEventScript::fn_803A6E24(ExecResult& result, const gs::ScriptCommand* c
     const Com079* com = static_cast<const Com079*>(command);
     CharaTask* chara = fn_803AD05C(com->mCharaType, com->mCharaId);
     if (chara != 0) {
-        GimmickCommon* gimmick = fn_803EEE10(GimmickManager::instance_, com->mGimmickId, com->mNo);
+        GimmickCommon* gimmick = GimmickManager::instance_->fn_803EEE10(com->mGimmickId, com->mNo);
         if (gimmick != 0) {
             gimmick->Slot17(chara);
         }
@@ -5328,7 +5326,7 @@ void GameEventScript::fn_803A8470(ExecResult& result, const gs::ScriptCommand* c
     const Com092* com = static_cast<const Com092*>(command);
     CharaTask* chara = fn_803AD05C(com->mCharaType, com->mCharaId);
     GimmickCommon* gimmick =
-        GimmickManager::instance_ != 0 ? fn_803EEE10(GimmickManager::instance_, com->mGimmickId, com->mNo) : 0;
+        GimmickManager::instance_ != 0 ? GimmickManager::instance_->fn_803EEE10(com->mGimmickId, com->mNo) : 0;
     int wait = 1;
     switch (mUnkB8) {
     case 0:
@@ -5805,7 +5803,7 @@ void GameEventScript::fn_803A9DBC(ExecResult& result, const gs::ScriptCommand* c
         no = box->mId;
     }
     GimmickCommon* gimmick =
-        GimmickManager::instance_ != 0 ? fn_803EEE10(GimmickManager::instance_, gimmickId, no) : 0;
+        GimmickManager::instance_ != 0 ? GimmickManager::instance_->fn_803EEE10(gimmickId, no) : 0;
     int wait = 1;
     switch (mUnkB8) {
     case 0:

@@ -12,7 +12,17 @@ namespace gmk {
 
 // One row of "/database/gimmick/%s_se.csv", filled by 0x803EE7FC. sizeof 0x4C (0x803EEB38).
 struct SeTable {
-    SeTable();
+    SeTable()
+        : mGimmickId(0),
+          mOldState(0),
+          mState(0),
+          mFrame(0),
+          mName(),
+          mOffset(0.0f, 0.0f, 0.0f),
+          mVolume(1.0f),
+          mNodeCrc(0),
+          mFlags(0),
+          mDistance(0) {}
     ~SeTable() {}  // 0x803EDF7C
 
     // Bits of mFlags, tested in 0x803F1508. The names are descriptive.
@@ -39,6 +49,7 @@ struct SeTable {
 
 }  // namespace gmk
 
+class CharaTask;
 class GimmickCommon;
 
 // sizeof 0x90 (allocation in 0x803EDFBC). Constructor 0x803EE024, instance pointer 0x8087F4A0.
@@ -54,8 +65,13 @@ public:
     void Start(const atn::Task* parent);                   // 0x803EE374
     void fn_803EE3F0(GimmickCommon* gimmick);              // 0x803EE3F0, adds it to the list
     void fn_803EE41C(GimmickCommon* gimmick);              // 0x803EE41C, removes it from the list
+    bool fn_803EE45C(const CharaTask* chara);              // 0x803EE45C
+    void fn_803EE514();                                    // 0x803EE514, calls Slot10 on every gimmick
+    void fn_803EE560();                                    // 0x803EE560, calls Slot11 on every gimmick
+    void LoadSeTable(int arg0, int arg1, int arg2);        // 0x803EE5AC
+    void fn_803EE7FC(const gmk::SeTable& data);            // 0x803EE7FC
+    GimmickCommon* fn_803EEE10(int id, int no);            // 0x803EEE10, finds a gimmick
     atn::MindowsFolder* fn_803EEE44(int kind);             // 0x803EEE44, debug-menu folder of a gimmick kind
-    void LoadSeTable(int arg0, int arg1, int arg2);     // 0x803EE5AC
 
     static GimmickManager* GetInstance() { return instance_; }  // 0x80279790, descriptive name
     const atn::SimpleVector<gmk::SeTable>& GetSeTable() const { return mSeTable; }  // inlined in 0x803F1508, descriptive

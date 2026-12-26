@@ -32,7 +32,6 @@
 
 // Functions that are not decompiled yet, called through their current symbols.
 extern "C" {
-GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);           // finds a gimmick
 int fn_80450B60(int itemId);
 }
 
@@ -429,7 +428,8 @@ void WindyItem::fn_804392C0() {
         atn::EffectManager::instance_->PlayEfp(mUnkF0C, position, rotation, 1.0f);
     }
     for (int i = 1; i <= 16; i++) {
-        Leaf* leaf = static_cast<Leaf*>(GimmickManager::instance_ != 0 ? fn_803EEE10(GimmickManager::instance_, 11001, i) : 0);
+        Leaf* leaf = static_cast<Leaf*>(
+            GimmickManager::instance_ != 0 ? GimmickManager::instance_->fn_803EEE10(11001, i) : 0);
         if (leaf != 0) {
             leaf->SetGust(7.0f, 0.8f * mUnkED8);
         }

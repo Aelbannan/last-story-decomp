@@ -38,12 +38,6 @@
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Does an attack hit the target; below 0 if not.
-GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);  // finds a gimmick
-}
-
 // Point of the scene for the jumps. The names are descriptive.
 struct JumpPoint {
     int mId;
@@ -1081,7 +1075,7 @@ void LastCocoonQuadruped::fn_804655AC() {
 }
 
 void LastCocoonQuadruped::fn_80465B88() {
-    GimmickCommon* gimmick = fn_803EEE10(GimmickManager::instance_, 1109, mUnk15AC);
+    GimmickCommon* gimmick = GimmickManager::instance_->fn_803EEE10(1109, mUnk15AC);
     if (gimmick->Slot21() == 0 || mUnk18E8 != 0) {
         if (mUnk18E8 != 0 && gimmick->Slot21() != 0) {
             gmk::ScriptParam param(4);

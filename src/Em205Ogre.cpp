@@ -28,7 +28,6 @@
 
 extern "C" {
 float PSVECMag(const Vec* v);
-GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);  // finds a gimmick
 }
 
 static inline float Length(const atn::Vector3& v) {
@@ -421,7 +420,7 @@ void Em205Ogre::vfunc64() {
                                                       -1);
                         if (mUnk1514) {
                             GimmickCommon* gimmick =
-                                GimmickManager::instance_ != 0 ? fn_803EEE10(GimmickManager::instance_, 1051, 1) : 0;
+                                GimmickManager::instance_ != 0 ? GimmickManager::instance_->fn_803EEE10(1051, 1) : 0;
                             if (gimmick != 0) {
                                 atn::Vector3 position = gimmick->Slot19();
                                 position.y = gimmick->mPosition.y;

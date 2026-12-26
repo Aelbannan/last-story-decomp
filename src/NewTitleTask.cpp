@@ -83,7 +83,6 @@ void fn_80365320(Unk8087F420* message);
 void fn_803B84DC(char* name);             // path of the banner
 void fn_803B854C(char* name, int* size);  // path and size of the save file
 int fn_803B8AC4(const char* name);        // does the file exist
-GimmickCommon* fn_803EEE10(GimmickManager* manager, int id, int no);
 void fn_8047043C(atn::MotionSetRefHolder* holder, const char* name, int a, int b);
 void fn_805715C8(HomeButtonMenuHandle* menu, int a);
 }
@@ -392,7 +391,7 @@ bool NewTitleTask::Query() {
 
             for (unsigned int i = 0; i < mUnk2D0.size(); i++) {
                 Unk2D0& change = mUnk2D0[i];
-                GimmickCommon* gimmick = fn_803EEE10(GimmickManager::instance_, change.mUnk00, change.mUnk04);
+                GimmickCommon* gimmick = GimmickManager::instance_->fn_803EEE10(change.mUnk00, change.mUnk04);
                 if (gimmick != 0) {
                     gimmick->Slot26(change.mUnk08);
                 } else if (atn::ErrorMessage::instance_ != 0) {
@@ -508,7 +507,7 @@ void NewTitleTask::fn_80533BE0(int state) {
             mUnk2C0 = 0;
             for (unsigned int i = 0; i < mUnk2D0.size(); i++) {
                 Unk2D0& change = mUnk2D0[i];
-                GimmickCommon* gimmick = fn_803EEE10(GimmickManager::instance_, change.mUnk00, change.mUnk04);
+                GimmickCommon* gimmick = GimmickManager::instance_->fn_803EEE10(change.mUnk00, change.mUnk04);
                 if (gimmick != 0) {
                     gimmick->Slot26(change.mUnk08);
                 }
@@ -524,7 +523,7 @@ void NewTitleTask::fn_80533BE0(int state) {
             mUnk2BC = 0;
             for (unsigned int i = 0; i < mUnk2D0.size(); i++) {
                 Unk2D0& change = mUnk2D0[i];
-                GimmickCommon* gimmick = fn_803EEE10(GimmickManager::instance_, change.mUnk00, change.mUnk04);
+                GimmickCommon* gimmick = GimmickManager::instance_->fn_803EEE10(change.mUnk00, change.mUnk04);
                 if (gimmick != 0 && change.mUnk0C != 0) {
                     gmk::ScriptParam param(change.mUnk0C);
                     gimmick->ScriptTrigger(&param);

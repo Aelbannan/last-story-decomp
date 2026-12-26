@@ -64,7 +64,7 @@ public:
 
     // Writes the name without the sub id: "wd%03d", "tw%02d", "dg%03d" or "mp%03d". Returns 0 for an
     // unknown type. The name of the function is descriptive.
-    static int GetMapGroupName(char* name, int type, int id);  // 0x8049D5DC
+    static int GetMapGroupName(char* name, int type, int id, int subId);  // 0x8049D5DC, subId is not used
 
     // True for the maps that set RenderConfig::mUnk134.
     static int fn_8049D2E4(int type, int id, int subId);  // 0x8049D2E4
