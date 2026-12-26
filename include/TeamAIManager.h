@@ -8,6 +8,10 @@
 #include "atn/SimpleArray.h"
 #include "atn/Task.h"
 
+namespace gs {
+struct ScriptCommand;
+}
+
 // Owner of the teams that enemies and allies act in. sizeof 0x98, created by 0x805B3518 with the constructor
 // inlined, primary vtable 0x80797790.
 class TeamAIManager : public atn::Task {
@@ -22,7 +26,17 @@ public:
     virtual void LoopExecute();  // slot 2, 0x805B3860
     virtual void Draw();         // slot 3, 0x805B41A8
 
-    bool fn_805B38A0(const TeamAI* team) const;  // 0x805B38A0: is it in the first list
+    void fn_805B3658();                                     // 0x805B3658: creates teams for the current scene
+    bool fn_805B38A0(const TeamAI* team) const;             // 0x805B38A0: is it in the first list
+    void fn_805B38B8(const gs::ScriptCommand* command);     // 0x805B38B8: command 28, move
+    void fn_805B3A6C(const gs::ScriptCommand* command);     // 0x805B3A6C: command 29, hide
+    void fn_805B3C20(const gs::ScriptCommand* command);     // 0x805B3C20: command 32, flag
+    void fn_805B3CE0(const gs::ScriptCommand* command);     // 0x805B3CE0: command 30, join
+    void fn_805B3E68(const gs::ScriptCommand* command);     // 0x805B3E68: command 31, reset
+    void fn_805B3F24(const gs::ScriptCommand* command);     // 0x805B3F24: command 33, aim gimmick
+    void fn_805B3FD4(const gs::ScriptCommand* command);     // 0x805B3FD4: command 34, aim chara
+    void fn_805B40F8(const gs::ScriptCommand* command);     // 0x805B40F8: command 36, set info
+    TeamAI* fn_805B4D94(int side, int id);                  // 0x805B4D94: finds a team by side and id
     const atn::SimpleArray<TeamAI>& GetTeams() const { return mTeams; }  // inlined in 0x805B27A4, descriptive
 
     static TeamAIManager* instance_;  // 0x8087FA00
@@ -35,11 +49,8 @@ private:
     static int mUnk8087FA04;  // cleared by the constructor
 
     atn::SimpleArray<TeamAI> mTeams;  // +0x48
-    TeamAI* mUnk50;                 // +0x50: head of the list of the teams, one element without a team
-    TeamAI* mFirst;                 // +0x54: first team
-    int mUnk58;                     // +0x58
-    int mUnk5C;                     // +0x5C
-    int mUnk60;                     // +0x60
+    TeamNode mRoot;                   // +0x50: head of the list of the teams, one element without a team
+    int mUnk60;                       // +0x60
     atn::MindowsScopePtr mMindows;  // +0x64
     int mDebugMode;                 // +0x68: menu entry "DebugMode"
     int mUnk6C;                     // +0x6C: used by Draw

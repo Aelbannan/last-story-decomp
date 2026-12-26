@@ -29,10 +29,10 @@
 #include "db/CharaParam.h"
 #include "db/Database.h"
 #include "db/Skill.h"
+#include "gs/EventScript.h"
 
 // Argument of 0x805B40F8, an order for one team. The names are descriptive.
-struct TeamOrder {
-    int mUnk00[2];  // +0x00
+struct TeamOrder : gs::ScriptCommand {
     int mSide;      // +0x08, compared with TeamAIManager::Team::mSide
     int mTeamId;    // +0x0C
     int mUnk10;     // +0x10
@@ -64,7 +64,6 @@ struct ColliLineQuery {
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
-void fn_805B40F8(TeamAIManager* manager, const TeamOrder& order);
 }
 
 // Written out for each component by the constructor, which has four temporaries for it. The name is descriptive.
@@ -1121,7 +1120,7 @@ void Em206EggMonster::fn_802C653C() {
     order.mUnk10 = 4;
     order.mUnk18 = 1;
     order.mUnk14 = 0;
-    fn_805B40F8(TeamAIManager::instance_, order);
+    TeamAIManager::instance_->fn_805B40F8(&order);
     mUnk15C8++;
 }
 

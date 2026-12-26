@@ -1,6 +1,97 @@
 #include "TeamAIManager.h"
 
+#include <stdio.h>
+
+#include "CharaTask.h"
+#include "EnemyManager.h"
+#include "GameScene.h"
+#include "GameTask.h"
 #include "MemoryTag.h"
+#include "NpcManager.h"
+#include "PlayerManager.h"
+#include "atn/DrawHelper.h"
+#include "atn/Pad.h"
+#include "gs/EventScript.h"
+
+namespace {
+
+// Arguments of the commands of the event scripts. The names of the members are descriptive.
+struct Com028 : gs::ScriptCommand {
+    int mSide;            // +0x08
+    int mTeamId;          // +0x0C
+    int mPointType;       // +0x10
+    int mGroupId;         // +0x14
+    int mWait;            // +0x18
+    int mSelect;          // +0x1C
+    unsigned int mFlags;  // +0x20
+};
+
+struct Com030 : gs::ScriptCommand {
+    int mSide;        // +0x08
+    int mTeamId;      // +0x0C
+    int mTargetSide;  // +0x10
+    int mTargetId;    // +0x14
+};
+
+struct Com031 : gs::ScriptCommand {
+    int mSide;    // +0x08
+    int mTeamId;  // +0x0C
+};
+
+struct Com032 : gs::ScriptCommand {
+    int mSide;       // +0x08
+    int mTeamId;     // +0x0C
+    int mFlagType;   // +0x10
+    int mIndex;      // +0x14
+    int mValueType;  // +0x18
+    int mValue;      // +0x1C
+    int mOperator;   // +0x20
+};
+
+struct Com033 : gs::ScriptCommand {
+    int mSide;       // +0x08
+    int mTeamId;     // +0x0C
+    int mGimmickId;  // +0x10
+    int mNo;         // +0x14
+    int mType;       // +0x18
+};
+
+struct Com034 : gs::ScriptCommand {
+    int mSide;        // +0x08
+    int mTeamId;      // +0x0C
+    int mTargetType;  // +0x10
+    int mTargetId;    // +0x14
+    int mType;        // +0x18
+};
+
+struct Com036 : gs::ScriptCommand {
+    int mSide;       // +0x08
+    int mTeamId;     // +0x0C
+    int mInfo;       // +0x10
+    int mValueType;  // +0x14
+    int mValue;      // +0x18
+};
+
+static const char* const sUnk80763CD8[] = {
+    "初期",
+    "待機",
+    "バトル：通常",
+    "バトル：攻撃",
+    "バトル：守備",
+};
+
+// Inlined in 0x805B38B8 and 0x805B3A6C, the name is descriptive.
+template <typename T>
+inline const T* FindGroupById(const atn::SimpleArray<T>& list, int id) {
+    for (int i = 0; i < (int)list.size(); i++) {
+        if (id == list[i].mId) {
+            return &list[i];
+        }
+    }
+    return 0;
+}
+
+}  // namespace
 
 TeamAIManager* TeamAIManager::instance_;
 int TeamAIManager::mUnk8087FA04;
@@ -14,7 +105,7 @@ TeamAIManager::~TeamAIManager() {
 }
 
 inline TeamAIManager::TeamAIManager(atn::Task* parent)
-    : atn::Task(parent), mUnk50(0), mFirst(0), mUnk58(0), mUnk5C(0), mUnk60(0), mDebugMode(0), mUnk6C(0) {
+    : atn::Task(parent), mUnk60(0), mDebugMode(0), mUnk6C(0) {
     mUnk8087FA04 = 0;
     mMindows.CreateFolder("TeamAI")->AddBool("DebugMode", &mDebugMode, 0, 0);
 }
@@ -26,6 +117,363 @@ TeamAIManager* TeamAIManager::SetTask(atn::Task* parent) {
     return instance_;
 }
 
+void TeamAIManager::fn_805B3658() {
+    GameScene* scene = GameTask::instance_->mUnk10D8;
+    mTeams.Destroy();
+    mRoot.Clear();
+    int total = scene->mUnk148.size() + scene->mUnk150.size();
+    if (total == 0) {
+        return;
+    }
+    mTeams.Create(total, MEMORY_TAG_3);
+    TeamNode* root = &mRoot;
+    for (int i = 0; i < total; i++) {
+        TeamAI* team = &mTeams[i];
+        team->mUnk00 = root;
+        team->mPrev = 0;
+        team->mNext = root->mUnk04;
+        if (root->mUnk04 != 0) {
+            root->mUnk04->mPrev = team;
+        }
+        root->mUnk04 = team;
+    }
+    for (int i = 0; i < (int)scene->mUnk148.size(); i++) {
+        mTeams[i].fn_805AE270(3, &scene->mUnk148[i]);
+    }
+    int offset = scene->mUnk148.size();
+    for (int i = 0; i < (int)scene->mUnk150.size(); i++) {
+        mTeams[offset + i].fn_805AE270(2, &scene->mUnk150[i]);
+    }
+}
+
 TeamAI::TeamAI()
-    : mUnk00(0), mUnk04(0), mPrev(0), mNext(0), mUnk218(0), mUnk23C(0), mSide(0xFF), mUnk23E(0), mUnk23F(0), mUnk240(0),
-      mUnk241(0), mUnk243(0), mUnk244(0), mUnk245(2), mUnk248(0), mUnk24C(0) {}
+    : mUnk218(0), mUnk23C(0), mSide(0xFF), mUnk23E(0), mUnk23F(0), mUnk240(0), mUnk241(0), mUnk243(0), mUnk244(0),
+      mUnk245(2), mUnk248(0), mUnk24C(0) {}
+
+void TeamAIManager::LoopExecute() {
+    for (TeamAI* team = mRoot.mUnk04; team != 0; team = team->mNext) {
+        team->fn_805B2564();
+    }
+}
+
+bool TeamAIManager::fn_805B38A0(const TeamAI* team) const {
+    return team->mUnk00 == &mRoot;
+}
+
+void TeamAIManager::fn_805B38B8(const gs::ScriptCommand* command) {
+    const Com028* com = static_cast<const Com028*>(command);
+    TeamAI* team = fn_805B4D94(com->mSide, com->mTeamId);
+    if (team == 0) {
+        return;
+    }
+    TeamAI::Command cmd;
+    cmd.mType = TeamAI::COMMAND_MOVE;
+    cmd.mData.mMove.mPointType = com->mPointType;
+    cmd.mData.mMove.mWait = com->mWait;
+    cmd.mData.mMove.mFlags = com->mFlags;
+    cmd.mData.mMove.mSelect = com->mSelect;
+    switch (com->mPointType) {
+    case 0:
+        cmd.mData.mMove.mMovePoints = FindGroupById(GameTask::instance_->mUnk10D8->mUnk158, com->mGroupId);
+        break;
+    case 1:
+        cmd.mData.mMove.mHidePoints = FindGroupById(GameTask::instance_->mUnk10D8->mUnk160, com->mGroupId);
+        break;
+    case 2:
+        cmd.mData.mMove.mWarpPoints = FindGroupById(GameTask::instance_->mUnk10D8->mUnk168, com->mGroupId);
+        break;
+    }
+    team->fn_805AEA74(cmd);
+}
+
+void TeamAIManager::fn_805B3A6C(const gs::ScriptCommand* command) {
+    const Com028* com = static_cast<const Com028*>(command);
+    TeamAI* team = fn_805B4D94(com->mSide, com->mTeamId);
+    if (team == 0) {
+        return;
+    }
+    TeamAI::Command cmd;
+    cmd.mType = TeamAI::COMMAND_HIDE;
+    cmd.mData.mMove.mPointType = com->mPointType;
+    cmd.mData.mMove.mWait = com->mWait;
+    cmd.mData.mMove.mFlags = com->mFlags;
+    cmd.mData.mMove.mSelect = com->mSelect;
+    switch (com->mPointType) {
+    case 0:
+        cmd.mData.mMove.mMovePoints = FindGroupById(GameTask::instance_->mUnk10D8->mUnk158, com->mGroupId);
+        break;
+    case 1:
+        cmd.mData.mMove.mHidePoints = FindGroupById(GameTask::instance_->mUnk10D8->mUnk160, com->mGroupId);
+        break;
+    case 2:
+        cmd.mData.mMove.mWarpPoints = FindGroupById(GameTask::instance_->mUnk10D8->mUnk168, com->mGroupId);
+        break;
+    }
+    team->fn_805AEA74(cmd);
+}
+
+void TeamAIManager::fn_805B3C20(const gs::ScriptCommand* command) {
+    const Com032* com = static_cast<const Com032*>(command);
+    TeamAI* team = fn_805B4D94(com->mSide, com->mTeamId);
+    if (team == 0) {
+        return;
+    }
+    TeamAI::Command cmd;
+    cmd.mType = TeamAI::COMMAND_FLAG;
+    cmd.mData.mFlag.mFlagType = com->mFlagType;
+    cmd.mData.mFlag.mIndex = com->mIndex;
+    cmd.mData.mFlag.mValueType = com->mValueType;
+    cmd.mData.mFlag.mValue = com->mValue;
+    cmd.mData.mFlag.mOperator = com->mOperator;
+    team->fn_805AEA74(cmd);
+}
+
+void TeamAIManager::fn_805B3CE0(const gs::ScriptCommand* command) {
+    const Com030* com = static_cast<const Com030*>(command);
+    TeamAI* team = fn_805B4D94(com->mSide, com->mTeamId);
+    if (team == 0) {
+        return;
+    }
+    TeamAI* target = fn_805B4D94(com->mTargetSide, com->mTargetId);
+    if (target == 0) {
+        return;
+    }
+    if (team->mUnk00 != 0 && team->mUnk00->mUnk04 == team) {
+        team->mUnk00->mUnk04 = team->mNext;
+        team->mUnk00 = 0;
+    }
+    if (team->mPrev != 0) {
+        team->mPrev->mNext = team->mNext;
+    }
+    if (team->mNext != 0) {
+        team->mNext->mPrev = team->mPrev;
+    }
+    TeamNode* parent = target;
+    if (parent == 0) {
+        parent = &mRoot;
+    }
+    team->mUnk00 = parent;
+    team->mPrev = 0;
+    team->mNext = parent->mUnk04;
+    if (parent->mUnk04 != 0) {
+        parent->mUnk04->mPrev = team;
+    }
+    parent->mUnk04 = team;
+    team->fn_805AE3C8();
+    target->fn_805AE3C8();
+}
+
+void TeamAIManager::fn_805B3E68(const gs::ScriptCommand* command) {
+    const Com031* com = static_cast<const Com031*>(command);
+    TeamAI* team = fn_805B4D94(com->mSide, com->mTeamId);
+    if (team == 0) {
+        return;
+    }
+    team->fn_805AEAC4();
+    for (int i = 0; i < team->mUnk24C; i++) {
+        team->mUnk250[i]->mAIData.mUnkD4 = team;
+    }
+}
+
+void TeamAIManager::fn_805B3F24(const gs::ScriptCommand* command) {
+    const Com033* com = static_cast<const Com033*>(command);
+    TeamAI* team = fn_805B4D94(com->mSide, com->mTeamId);
+    if (team == 0) {
+        return;
+    }
+    TeamAI::Command cmd;
+    cmd.mType = TeamAI::COMMAND_AIM_GIMMICK;
+    cmd.mData.mAimGimmick.mGimmickId = com->mGimmickId;
+    cmd.mData.mAimGimmick.mNo = com->mNo;
+    cmd.mData.mAimGimmick.mType = com->mType;
+    team->fn_805AEA74(cmd);
+}
+
+void TeamAIManager::fn_805B3FD4(const gs::ScriptCommand* command) {
+    const Com034* com = static_cast<const Com034*>(command);
+    TeamAI* team = fn_805B4D94(com->mSide, com->mTeamId);
+    if (team == 0) {
+        return;
+    }
+    TeamAI::Command cmd;
+    cmd.mType = TeamAI::COMMAND_AIM_CHARA;
+    switch (com->mTargetType) {
+    case 0:
+        cmd.mData.mAimChara.mTarget = PlayerManager::instance_->GetHead();
+        break;
+    case 1:
+        cmd.mData.mAimChara.mTarget = NpcManager::instance_->FindByField58(com->mTargetId);
+        break;
+    case 2:
+        cmd.mData.mAimChara.mTarget = EnemyManager::instance_->FindByField58(com->mTargetId);
+        break;
+    case 3:
+        cmd.mData.mAimChara.mTarget = PlayerManager::instance_->FindByField58(com->mTargetId);
+        break;
+    }
+    cmd.mData.mAimChara.mType = com->mType;
+    team->fn_805AEA74(cmd);
+}
+
+void TeamAIManager::fn_805B40F8(const gs::ScriptCommand* command) {
+    const Com036* com = static_cast<const Com036*>(command);
+    TeamAI* team = fn_805B4D94(com->mSide, com->mTeamId);
+    if (team == 0) {
+        return;
+    }
+    TeamAI::Command cmd;
+    cmd.mType = TeamAI::COMMAND_SET_INFO;
+    cmd.mData.mInfo.mInfo = com->mInfo;
+    cmd.mData.mInfo.mValue = com->mValue;
+    cmd.mData.mInfo.mType = com->mValueType;
+    team->fn_805B202C(cmd.mData.mInfo);
+}
+
+void TeamAIManager::Draw() {
+    if (mDebugMode != 0) {
+        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+            mUnk6C--;
+            if (mUnk6C < 0) {
+                mUnk6C = mTeams.size() - 1;
+            }
+        } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+            mUnk6C++;
+            if (mUnk6C >= (int)mTeams.size()) {
+                mUnk6C = 0;
+            }
+        }
+    }
+    if (mDebugMode == 0) {
+        return;
+    }
+    atn::DrawHelper* draw = atn::DrawHelper::instance_;
+    if (draw == 0) {
+        return;
+    }
+
+    float z = -100.0f;
+    float x = 10.0f;
+    float y = 10.0f;
+    float w = 250.0f;
+    float h = 200.0f;
+    float lineH = 15.0f;
+    float fontSize = 12.0f;
+    draw->DrawD2Rect(x, y, z, w, h, 0x30000000);
+
+    float curY = lineH;
+    float col1 = x + 5.0f;
+    float halfX = x + w * 0.5f;
+    float col2 = halfX + 5.0f;
+    float val1 = x + 82.0f;
+    float val2 = halfX + 82.0f;
+    TeamAI* team = &mTeams[mUnk6C];
+    char buf[256];
+
+    draw->DrawFont(col1, curY, z, fontSize, fontSize, "[Team]", 0xFFFFFFFF, true, 1, 0.0f, false);
+
+    curY += lineH;
+    draw->DrawFont(col1, curY, z, fontSize, fontSize, "Index", 0xD0FFFFAA, true, 1, 0.0f, false);
+    sprintf(buf, "%d", mUnk6C);
+    draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
+
+    curY += lineH;
+    draw->DrawFont(col1, curY, z, fontSize, fontSize, "Type", 0xD0FFFFAA, true, 1, 0.0f, false);
+    if (team->GetSide() == 1) {
+        draw->DrawFont(val1, curY, z, fontSize, fontSize, "NPC", 0xD0FFFFFF, true, 1, 0.0f, false);
+    } else if (team->GetSide() == 2) {
+        draw->DrawFont(val1, curY, z, fontSize, fontSize, "Enemy", 0xD0FFFFFF, true, 1, 0.0f, false);
+    } else if (team->GetSide() == 3) {
+        draw->DrawFont(val1, curY, z, fontSize, fontSize, "Friend", 0xD0FFFFFF, true, 1, 0.0f, false);
+    }
+    draw->DrawFont(col2, curY, z, fontSize, fontSize, "ID", 0xD0FFFFAA, true, 1, 0.0f, false);
+    sprintf(buf, "%d", team->GetTeamId());
+    draw->DrawFont(val2, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
+
+    curY += lineH;
+    draw->DrawFont(col1, curY, z, fontSize, fontSize, "State", 0xD0FFFFAA, true, 1, 0.0f, false);
+    sprintf(buf, "%s", sUnk80763CD8[team->mUnk248]);
+    draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
+
+    curY += lineH;
+    draw->DrawFont(col1, curY, z, fontSize, fontSize, "AIType", 0xD0FFFFAA, true, 1, 0.0f, false);
+    sprintf(buf, "%d", team->mUnk23F);
+    draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
+
+    curY += lineH;
+    draw->DrawFont(col1, curY, z, fontSize, fontSize, "MemberNum", 0xD0FFFFAA, true, 1, 0.0f, false);
+    sprintf(buf, "%d", team->mUnk24C);
+    draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
+
+    curY += lineH;
+    draw->DrawFont(col1, curY, z, fontSize, fontSize, "BattleMode", 0xD0FFFFAA, true, 1, 0.0f, false);
+    sprintf(buf, "%d", team->mUnk240);
+    draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
+    draw->DrawFont(col2, curY, z, fontSize, fontSize, "AreaID", 0xD0FFFFAA, true, 1, 0.0f, false);
+    sprintf(buf, "%d", team->mUnk241);
+    draw->DrawFont(val2, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
+
+    curY += lineH;
+    draw->DrawFont(col1, curY, z, fontSize, fontSize, "TgtCtrlMode", 0xD0FFFFAA, true, 1, 0.0f, false);
+    sprintf(buf, "%d", *team->mUnk350.GetLast());
+    draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
+
+    curY += lineH;
+    draw->DrawFont(col1, curY, z, fontSize, fontSize, "TargetMode", 0xD0FFFFAA, true, 1, 0.0f, false);
+    sprintf(buf, "%d", team->mUnk243);
+    draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
+    draw->DrawFont(col2, curY, z, fontSize, fontSize, "TargetType", 0xD0FFFFAA, true, 1, 0.0f, false);
+    sprintf(buf, "%d", team->mUnk244);
+    draw->DrawFont(val2, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
+
+    curY += lineH;
+    curY += 5.0f;
+    draw->DrawFont(col1, curY, z, fontSize, fontSize, "HPRatio", 0xD0FFFFAA, true, 1, 0.0f, false);
+    sprintf(buf, "%.2f", team->fn_805AE458());
+    draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
+
+    curY += lineH;
+    draw->DrawFont(col1, curY, z, fontSize, fontSize, "LdrHPRatio", 0xD0FFFFAA, true, 1, 0.0f, false);
+    sprintf(buf, "%.2f", team->fn_805AE750());
+    draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
+
+    curY += lineH;
+    draw->DrawFont(col1, curY, z, fontSize, fontSize, "MbrRatio", 0xD0FFFFAA, true, 1, 0.0f, false);
+    sprintf(buf, "%.2f", team->fn_805AE5EC());
+    draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
+
+    CharaTask* const* members = team->mUnk250;
+    for (int i = 0; i < team->mUnk24C; i++) {
+        CharaTask* chara = members[i];
+        atn::Vector3 pos = chara->mPosition;
+        pos.y += 17.0f;
+        if (chara == team->GetLeader()) {
+            draw->fn_800638B0(pos + atn::Vector3(0.0f, 15.0f, 0.0f), pos, 0.0f, 7.0f, 0xFFFFFF00);
+        } else {
+            draw->fn_800638B0(pos + atn::Vector3(0.0f, 15.0f, 0.0f), pos, 0.0f, 7.0f, 0xFF00FFFF);
+        }
+    }
+
+    if (team->fn_805AE7B8() > 0) {
+        for (int i = 0; i < (int)mTeams.size(); i++) {
+            TeamAI* other = &mTeams[i];
+            if (team->GetSide() != other->GetSide() && other->fn_805AE7B8() > 0) {
+                CharaTask* const* otherMembers = other->mUnk250;
+                for (int j = 0; j < other->mUnk24C; j++) {
+                    atn::Vector3 pos = otherMembers[j]->mPosition;
+                    pos.y += 17.0f;
+                    draw->fn_800638B0(pos + atn::Vector3(0.0f, 15.0f, 0.0f), pos, 0.0f, 7.0f, 0xFFFF00FF);
+                }
+            }
+        }
+    }
+}
+
+TeamAI* TeamAIManager::fn_805B4D94(int side, int id) {
+    for (int i = 0; i < (int)mTeams.size(); i++) {
+        TeamAI* team = &mTeams[i];
+        if (side == team->mSide && (team->mUnk218 != 0 ? team->mUnk218->mId : 0) == id) {
+            return team;
+        }
+    }
+    return 0;
+}

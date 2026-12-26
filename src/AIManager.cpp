@@ -43,7 +43,6 @@ void fn_8001C1B4();
 void fn_8001C1B8();
 void fn_8001C1BC();
 void fn_8001C1C0(const char* name);  // runs the script with this name
-void fn_805B3658(TeamAIManager* manager);
 }
 
 // Texts of the debug window: CharaAIData::mUnk00, CharaAIData::mUnkE2 and AIManager::mUnk78.
@@ -539,7 +538,7 @@ void AIManager::Draw() {
 }
 
 void AIManager::fn_80016888() {
-    fn_805B3658(TeamAIManager::instance_);
+    TeamAIManager::instance_->fn_805B3658();
     mUnk98 = 1;
     fn_80017064(PlayerManager::instance_->GetHead());
     for (PlayerTask* player = FriendManager::instance_->GetFriendTop(); player != 0; player = player->GetNext()) {

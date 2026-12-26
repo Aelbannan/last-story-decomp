@@ -6,11 +6,29 @@
 
 class BattleCharaTask;
 class CharaTask;
+class TeamAI;
+
+// Intrusive tree node for teams (0x805B3658, 0x805B3CE0); sizeof 0x10. The name is descriptive.
+struct TeamNode {
+    TeamNode() : mUnk00(0), mUnk04(0), mPrev(0), mNext(0) {}
+
+    void Clear() {
+        mNext = 0;
+        mPrev = 0;
+        mUnk04 = 0;
+        mUnk00 = 0;
+    }
+
+    TeamNode* mUnk00;  // +0x00: parent node
+    TeamAI* mUnk04;    // +0x04: first child
+    TeamAI* mPrev;     // +0x08
+    TeamAI* mNext;     // +0x0C
+};
 
 // Characters of a scene that act together: runs the team commands of the event scripts one after the other. sizeof
 // 0x37C, constructor 0x805B37FC. The class name is in LastWorld_tools.rso (TeamAI::TeamAI) and in the error text of
 // 0x805B1C88; the names of the members and of the nested types are descriptive.
-class TeamAI {
+class TeamAI : public TeamNode {
 public:
     // Queue in an array that is used in a circle: elements are added at one end or at the other one, the last one is
     // the next to be read.
@@ -189,11 +207,8 @@ public:
     unsigned int GetUnk218_08() const { return mUnk218 != 0 ? mUnk218->mUnk08 : 0; }
     CharaTask* GetMagician() const;  // the first member with magic, or the first one
     int GetSide() const { return mSide; }
+    int GetTeamId() const { return mUnk218 != 0 ? mUnk218->mId : 0; }
 
-    TeamAI** mUnk00;                    // +0x000: list that it is linked into (0x805B3658)
-    TeamAI* mUnk04;                     // +0x004: another team whose members count too (0x805AEC50)
-    TeamAI* mPrev;                      // +0x008
-    TeamAI* mNext;                      // +0x00C
     RingBuffer<Command, 32> mCommands;  // +0x010
     const gs::CharaTeam* mUnk218;       // +0x218: 0
     unsigned char mUnk21C[32];          // +0x21C: number of members at every point of a group
