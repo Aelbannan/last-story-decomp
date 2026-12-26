@@ -12,7 +12,9 @@ struct ColliBoxBound {
 };
 // sizeof 0x40, filled by 0x80057A78.
 struct ColliTriangle {
-    Vector3 mVertex[3];  // +0x00
+    Vector3 mVertex0;    // +0x00
+    Vector3 mVertex1;    // +0x0C
+    Vector3 mVertex2;    // +0x18
     Vector3 mNormal;     // +0x24, length 1
     Vector3 mCenter;     // +0x30
     float mRadius;       // +0x3C, distance of the center from the first vertex

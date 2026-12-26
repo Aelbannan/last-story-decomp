@@ -2,6 +2,7 @@
 #ifndef ATN_COLLIDATA_H
 #define ATN_COLLIDATA_H
 
+#include "atn/AABB.h"
 #include "atn/ColliBase.h"
 #include "atn/ColliBox.h"
 
@@ -55,8 +56,7 @@ struct ColliTreeItem {
 // Box with the triangles inside it. The first four children are in the lower half (z), the others in the upper half.
 struct ColliTreeNode {
     int mItemNum;                // +0x00
-    Vector3 mMin;                // +0x04
-    Vector3 mMax;                // +0x10
+    AABB mBox;                   // +0x04
     ColliTreeNode* mChildren[8]; // +0x1C
     ColliTreeItem** mItems;      // +0x3C
 };

@@ -12,6 +12,8 @@
 #include "std/basic_string.h"
 
 namespace atn {
+class ColliObject;
+class ColliTree;
 
 // Draws text and simple shapes, sizeof 0x504 (0x8005DD60). The nested classes are the queued commands (see
 // atn/DrawHelper/).
@@ -137,8 +139,9 @@ public:
     void fn_80061E2C(float x, float y, float z, float w, float h, float marginX, float marginY, float scaleX,
                      float scaleY, unsigned int color, Texture* corner, Texture* side, int blendMode);  // 0x80061E2C
 
-    void fn_80062908(int arg0, int arg1, int arg2, int arg3, float depth);  // 0x80062908: queues a ComDrawColliObject
-    void fn_8006297C(int arg0, int arg1, int arg2, int arg3, float depth);  // 0x8006297C: queues a ComDrawColliTree
+    // Both queue a draw command; they do not use arg4.
+    void fn_80062908(ColliObject* object, int arg1, int arg2, int arg3, int arg4, float depth);  // 0x80062908
+    void fn_8006297C(ColliTree* tree, int arg1, int arg2, int arg3, int arg4, float depth);      // 0x8006297C
 
     void fn_800629F0(const Vector3& center, const Vector3& size, float arg2, unsigned int color,
                      const Matrix3x4* matrix);  // 0x800629F0: box, turned by the matrix if there is one

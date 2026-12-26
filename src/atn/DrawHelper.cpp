@@ -2,6 +2,8 @@
 
 #include "MemoryTag.h"
 #include "atn/Camera.h"
+#include "atn/ColliObject.h"
+#include "atn/ColliTree.h"
 #include "atn/Color.h"
 #include "atn/DrawHelper/ComDrawColliObject.h"
 #include "atn/DrawHelper/ComDrawColliTree.h"
@@ -38,8 +40,6 @@ static inline GXColor MakeGXColor(unsigned char r, unsigned char g, unsigned cha
 }
 
 extern "C" {
-void fn_800584B4(int arg3, int arg4, int arg5, int arg6);
-void fn_80059240(int arg3, int arg4, int arg5, int arg6);
 }  // extern "C"
 
 namespace atn {
@@ -779,26 +779,26 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, float 
     RenderManager::instance_->AddRender(command, mUnkA0, z);
 }
 
-void DrawHelper::fn_80062908(int arg0, int arg1, int arg2, int arg3, float depth) {
+void DrawHelper::fn_80062908(ColliObject* object, int arg1, int arg2, int arg3, int arg4, float depth) {
     ComDrawColliObject* command = mCommands.New<ComDrawColliObject>();
     if (command == 0) {
         return;
     }
     command->mIs2D = 0;
-    command->mField14 = arg0;
+    command->mObject = object;
     command->mUnk08 = arg1;
     command->mField0C = arg2;
     command->mField10 = arg3;
     RenderManager::instance_->AddRender(command, 13, depth);
 }
 
-void DrawHelper::fn_8006297C(int arg0, int arg1, int arg2, int arg3, float depth) {
+void DrawHelper::fn_8006297C(ColliTree* tree, int arg1, int arg2, int arg3, int arg4, float depth) {
     ComDrawColliTree* command = mCommands.New<ComDrawColliTree>();
     if (command == 0) {
         return;
     }
     command->mIs2D = 0;
-    command->mField14 = arg0;
+    command->mTree = tree;
     command->mUnk08 = arg1;
     command->mField0C = arg2;
     command->mField10 = arg3;
@@ -1868,7 +1868,7 @@ void DrawHelper::ComDrawColliObject::Render(RenderManager* pParam) {
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
-    fn_800584B4(mField14, mField0C, mField10, -1);
+    mObject->fn_800584B4(mField0C, mField10, -1);
 }
 
 void DrawHelper::ComDrawColliTree::Render(RenderManager* pParam) {
@@ -1888,7 +1888,7 @@ void DrawHelper::ComDrawColliTree::Render(RenderManager* pParam) {
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-    fn_80059240(mField14, mField0C, mField10, -1);
+    mTree->fn_80059240(mField0C, mField10, -1);
 }
 
 void DrawHelper::ComDrawD3TextureMask::Render(RenderManager* pParam) {

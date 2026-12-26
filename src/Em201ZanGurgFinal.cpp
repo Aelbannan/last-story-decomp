@@ -1642,7 +1642,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         }
         atn::Matrix3x4 matrix;
         PSMTXTrans(matrix.m, swordPosition.x, swordPosition.y, swordPosition.z);
-        matrix = matrix * atn::EulerMatrixYXZ(rotation);
+        matrix.RotateYXZ(rotation);
         Arms* arms = mUnk1624;
         arms->mModel.mUnk008.mMtx = matrix;
         arms->mModel.mUnk054 = GetMaxScale(matrix);

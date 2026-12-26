@@ -9,6 +9,9 @@
 #include "atn/ColliUtil.h"
 #include "atn/DrawHelper.h"
 #include "atn/MatrixUtil.h"
+#include "atn/RenderManager.h"
+
+#include <revolution/GX.h>
 
 // Starts at the constructor of ColliBase (0x80056DB8). The classes share one source file: their dtors are
 // emitted together at the end (0x800593F4-0x80059660) and their vtables sit in reverse class
@@ -167,17 +170,44 @@ void ColliCapsule::GetGridPos(ColliVec* vec) {
 void ColliBox::fn_800575BC(const Vector3& position, const Vector3& rotation, const Vector3& halfSize) {
     Matrix3x4 matrix;
     PSMTXTrans(matrix.m, position.x, position.y, position.z);
-    matrix = matrix * EulerMatrix(rotation);
+    matrix.Rotate(rotation);
     mBound.mMatrix = matrix;
     mBound.mHalfSize = halfSize;
     fn_800577D8();
 }
 
+void ColliBox::fn_800577D8() {
+    Vector3 vertices[8];
+    vertices[0].Set(-mBound.mHalfSize.x, -mBound.mHalfSize.y, -mBound.mHalfSize.z);
+    vertices[1].Set(-mBound.mHalfSize.x, mBound.mHalfSize.y, -mBound.mHalfSize.z);
+    vertices[2].Set(mBound.mHalfSize.x, -mBound.mHalfSize.y, -mBound.mHalfSize.z);
+    vertices[3].Set(mBound.mHalfSize.x, mBound.mHalfSize.y, -mBound.mHalfSize.z);
+    vertices[4].Set(-mBound.mHalfSize.x, -mBound.mHalfSize.y, mBound.mHalfSize.z);
+    vertices[5].Set(-mBound.mHalfSize.x, mBound.mHalfSize.y, mBound.mHalfSize.z);
+    vertices[6].Set(mBound.mHalfSize.x, -mBound.mHalfSize.y, mBound.mHalfSize.z);
+    vertices[7].Set(mBound.mHalfSize.x, mBound.mHalfSize.y, mBound.mHalfSize.z);
+    for (int i = 0; i < 8; i++) {
+        vertices[i].fn_80011410(mBound.mMatrix);
+    }
+    fn_80057A78(&mParts[0], vertices[0], vertices[1], vertices[2]);
+    fn_80057A78(&mParts[1], vertices[3], vertices[2], vertices[1]);
+    fn_80057A78(&mParts[2], vertices[2], vertices[3], vertices[6]);
+    fn_80057A78(&mParts[3], vertices[7], vertices[6], vertices[3]);
+    fn_80057A78(&mParts[4], vertices[1], vertices[0], vertices[5]);
+    fn_80057A78(&mParts[5], vertices[4], vertices[5], vertices[0]);
+    fn_80057A78(&mParts[6], vertices[5], vertices[4], vertices[7]);
+    fn_80057A78(&mParts[7], vertices[6], vertices[7], vertices[4]);
+    fn_80057A78(&mParts[8], vertices[4], vertices[0], vertices[6]);
+    fn_80057A78(&mParts[9], vertices[2], vertices[6], vertices[0]);
+    fn_80057A78(&mParts[10], vertices[7], vertices[3], vertices[5]);
+    fn_80057A78(&mParts[11], vertices[1], vertices[5], vertices[3]);
+}
+
 void ColliBox::fn_80057A78(ColliTriangle* triangle, const Vector3& vertex0, const Vector3& vertex1,
                            const Vector3& vertex2) {
-    triangle->mVertex[0] = vertex0;
-    triangle->mVertex[1] = vertex1;
-    triangle->mVertex[2] = vertex2;
+    triangle->mVertex0 = vertex0;
+    triangle->mVertex1 = vertex1;
+    triangle->mVertex2 = vertex2;
     Vector3 edge1 = vertex1 - vertex0;
     Vector3 edge2 = vertex2 - vertex0;
     Vector3 cross;
@@ -247,6 +277,10 @@ int ColliBox::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query, u
         return hits;
     }
     return 0;
+}
+
+void ColliBox::Update(int arg0, int arg1, int arg2, int arg3) {
+    DrawHelper::instance_->fn_800629F0(Vector3(0.0f, 0.0f, 0.0f), mBound.mHalfSize, 0.0f, 0xFF00FF00, &mBound.mMatrix);
 }
 
 void ColliBox::GetGridPos(ColliVec* vec) {
@@ -322,6 +356,56 @@ int ColliObject::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query
         entry[i].mOwner = this;
     }
     return hits;
+}
+
+void ColliObject::Update(int arg0, int arg1, int arg2, int arg3) {
+    if (mData44 != 0) {
+        DrawHelper::instance_->fn_80062908(this, arg0, arg1, arg2, arg3, 0.0f);
+    }
+}
+
+int ColliObject::fn_800584B4(int arg0, int arg1, int arg2) {
+    return fn_800584D8(0, 0, 0, mData44->mNodes, arg0, arg1, arg2);
+}
+
+int ColliObject::fn_800584D8(int arg0, int arg1, int count, ColliNode* node, int arg4, int arg5, int arg6) {
+    if (node->mMesh != 0 && node->mMesh->mTriangles != 0) {
+        for (unsigned int i = 0; i < node->mMesh->mTriangleNum; i++) {
+            const ColliTriangle& triangle = node->mMesh->mTriangles[i];
+            Vector3 vertex0;
+            Vector3 vertex1;
+            Vector3 vertex2;
+            vertex0.x = triangle.mVertex0.x;
+            vertex0.y = triangle.mVertex0.y;
+            vertex0.z = triangle.mVertex0.z;
+            vertex1.x = triangle.mVertex1.x;
+            vertex1.y = triangle.mVertex1.y;
+            vertex1.z = triangle.mVertex1.z;
+            vertex2.x = triangle.mVertex2.x;
+            vertex2.y = triangle.mVertex2.y;
+            vertex2.z = triangle.mVertex2.z;
+            Matrix3x4 matrix(mMatrix);
+            Vector3 translation = matrix.GetTranslation();
+            matrix.fn_8010F668();
+            vertex0 = translation + vertex0 * matrix;
+            vertex1 = translation + vertex1 * matrix;
+            vertex2 = translation + vertex2 * matrix;
+            GXBegin(GX_LINESTRIP, GX_VTXFMT0, 4);
+            GXPosition3f32(vertex0.x, vertex0.y, vertex0.z);
+            GXPosition3f32(vertex1.x, vertex1.y, vertex1.z);
+            GXPosition3f32(vertex2.x, vertex2.y, vertex2.z);
+            GXPosition3f32(vertex0.x, vertex0.y, vertex0.z);
+            GXEnd();
+            count += 3;
+        }
+    }
+    if (node->mNext != 0) {
+        count = fn_800584D8(arg0, arg1, count, node->mNext, arg4, arg5, arg6);
+    }
+    if (node->mChild != 0) {
+        count = fn_800584D8(arg0, arg1, count, node->mChild, arg4, arg5, arg6);
+    }
+    return count;
 }
 
 void ColliObject::GetGridPos(ColliVec* vec) {
@@ -401,6 +485,54 @@ int ColliTree::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query, 
         entry[i].mOwner = this;
     }
     return hits;
+}
+
+void ColliTree::Update(int arg0, int arg1, int arg2, int arg3) {
+    if (mData44 != 0 && mData44->mRoot != 0) {
+        DrawHelper::instance_->fn_8006297C(this, arg0, arg1, arg2, arg3, 1.0f);
+    }
+}
+
+int ColliTree::fn_80059240(int arg0, int arg1, int arg2) {
+    return fn_80059264(0, 0x30, 0, mData44->mRoot, arg0, arg1, arg2);
+}
+
+int ColliTree::fn_80059264(int arg0, int arg1, int count, ColliTreeNode* node, int arg4, int arg5, int arg6) {
+    if (RenderManager::instance_->mCamera.mFrustum.fn_800502A8(node->mBox) == 0) {
+        return count;
+    }
+    ColliTreeItem** items = node->mItems;
+    if (items != 0) {
+        unsigned int color = 0xFFFFFFFF;
+        for (int i = 0; i < node->mItemNum; i++) {
+            const ColliTreeItem* item = *items;
+            if (arg5 != 0) {
+                if (item->mTransform != 0) {
+                    color = item->mTransform->mField08;
+                } else {
+                    color = 0xFFFFFFFF;
+                }
+            }
+            GXBegin(GX_LINESTRIP, GX_VTXFMT0, 4);
+            GXPosition3f32(item->mTriangle.mVertex0.x, item->mTriangle.mVertex0.y, item->mTriangle.mVertex0.z);
+            GXColor1u32(color << 8 | color >> 24);
+            GXPosition3f32(item->mTriangle.mVertex1.x, item->mTriangle.mVertex1.y, item->mTriangle.mVertex1.z);
+            GXColor1u32(color << 8 | color >> 24);
+            GXPosition3f32(item->mTriangle.mVertex2.x, item->mTriangle.mVertex2.y, item->mTriangle.mVertex2.z);
+            GXColor1u32(color << 8 | color >> 24);
+            GXPosition3f32(item->mTriangle.mVertex0.x, item->mTriangle.mVertex0.y, item->mTriangle.mVertex0.z);
+            GXColor1u32(color << 8 | color >> 24);
+            GXEnd();
+            count += 3;
+            items++;
+        }
+    }
+    for (int i = 0; i < 8; i++) {
+        if (node->mChildren[i] != 0) {
+            count = fn_80059264(arg0, arg1, count, node->mChildren[i], arg4, arg5, arg6);
+        }
+    }
+    return count;
 }
 
 }  // namespace atn

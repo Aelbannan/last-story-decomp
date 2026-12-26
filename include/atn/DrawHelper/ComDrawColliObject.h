@@ -14,7 +14,7 @@ public:
     int mUnk08;    // +0x08: not used by Render
     int mField0C;  // +0x0C
     int mField10;  // +0x10
-    int mField14;  // +0x14
+    ColliObject* mObject;  // +0x14
 };
 
 }  // namespace atn

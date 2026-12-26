@@ -7,6 +7,7 @@
 
 namespace atn {
 struct ColliTreeData;
+struct ColliTreeNode;
 
 class ColliTree : public ColliBase {
 public:
@@ -22,9 +23,12 @@ public:
 
     void LoadRequest(const char* name);
     int IsLoading();
+    int fn_80059240(int arg0, int arg1, int arg2);  // 0x80059240: draws the edges, returns the vertex count
     void fn_80058EE4(ColliVec* grid);  // 0x80058EE4, called for the active trees by 0x8004D124
 
 private:
+    int fn_80059264(int arg0, int arg1, int count, ColliTreeNode* node, int arg4, int arg5, int arg6);  // 0x80059264
+
     LH_ColliTree mHandle;   // +0x3C
     ColliTreeData* mData44; // +0x44
     Matrix3x4 mMatrix;    // +0x48

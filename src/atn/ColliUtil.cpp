@@ -574,7 +574,7 @@ bool fn_80053254(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& t
     if (distance * distance > sphereRadius * sphereRadius) {
         return false;
     }
-    if (fn_80052760(entry, sphere, triangle.mVertex[0], triangle.mVertex[1], triangle.mVertex[2], normal, sphereRadius,
+    if (fn_80052760(entry, sphere, triangle.mVertex0, triangle.mVertex1, triangle.mVertex2, normal, sphereRadius,
                     distance)) {
         if (entry != 0) {
             entry->mUnk28 = triangle.mNormal;
@@ -609,9 +609,9 @@ bool fn_8005339C(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& t
     if (distance * distance > sphereRadius * sphereRadius) {
         return false;
     }
-    Vector3 vertex0 = triangle.mVertex[0];
-    Vector3 vertex1 = triangle.mVertex[1];
-    Vector3 vertex2 = triangle.mVertex[2];
+    Vector3 vertex0 = triangle.mVertex0;
+    Vector3 vertex1 = triangle.mVertex1;
+    Vector3 vertex2 = triangle.mVertex2;
     PSMTXMultVec(matrix.m, (const Vec*)&vertex0, (Vec*)&vertex0);
     PSMTXMultVec(matrix.m, (const Vec*)&vertex1, (Vec*)&vertex1);
     PSMTXMultVec(matrix.m, (const Vec*)&vertex2, (Vec*)&vertex2);
@@ -778,9 +778,9 @@ bool fn_80054038(ColliEntry* entry, const ColliSegment& segment, const ColliTria
     if (hit.IsInfinite()) {
         return false;
     }
-    Vector3 from0 = hit - triangle.mVertex[0];
-    Vector3 from1 = hit - triangle.mVertex[1];
-    Vector3 from2 = hit - triangle.mVertex[2];
+    Vector3 from0 = hit - triangle.mVertex0;
+    Vector3 from1 = hit - triangle.mVertex1;
+    Vector3 from2 = hit - triangle.mVertex2;
     Vector3 cross01;
     Vector3 cross12;
     Vector3 cross20;
@@ -925,8 +925,8 @@ bool fn_8005691C(ColliEntry* entry, const ColliCapsuleShape& capsule, const Coll
     if (square > radius * radius) {
         return false;
     }
-    if (fn_80055C40(entry, capsule.mStart, end, move, direction, triangle.mVertex[0], triangle.mVertex[1],
-                    triangle.mVertex[2], triangle.mNormal, center, capsuleRadius)) {
+    if (fn_80055C40(entry, capsule.mStart, end, move, direction, triangle.mVertex0, triangle.mVertex1,
+                    triangle.mVertex2, triangle.mNormal, center, capsuleRadius)) {
         if (entry != 0) {
             entry->mUnk28 = triangle.mNormal;
         }
@@ -960,9 +960,9 @@ bool fn_80056AE8(ColliEntry* entry, const ColliCapsuleShape& capsule, const Coll
     rotation.m[2][3] = 0.0f;
     Vector3 normal = rotation * triangle.mNormal;
     normal.fn_800F7FF0();
-    Vector3 vertex0 = matrix * triangle.mVertex[0];
-    Vector3 vertex1 = matrix * triangle.mVertex[1];
-    Vector3 vertex2 = matrix * triangle.mVertex[2];
+    Vector3 vertex0 = matrix * triangle.mVertex0;
+    Vector3 vertex1 = matrix * triangle.mVertex1;
+    Vector3 vertex2 = matrix * triangle.mVertex2;
     if (fn_80055C40(entry, capsule.mStart, end, move, direction, vertex0, vertex1, vertex2, normal, center,
                     capsuleRadius)) {
         if (entry != 0) {

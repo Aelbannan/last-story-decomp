@@ -42,9 +42,9 @@ int fn_80059660(ColliEntry* entry, int count, const Sphere& query, ColliMesh* me
 static inline const ColliTriangle& TransformTriangle(const ColliTriangle& triangle, const Matrix3x4& matrix,
                                                      float scale) {
     static ColliTriangle result;
-    result.mVertex[0] = triangle.mVertex[0] * matrix;
-    result.mVertex[1] = triangle.mVertex[1] * matrix;
-    result.mVertex[2] = triangle.mVertex[2] * matrix;
+    result.mVertex0 = triangle.mVertex0 * matrix;
+    result.mVertex1 = triangle.mVertex1 * matrix;
+    result.mVertex2 = triangle.mVertex2 * matrix;
     result.mCenter = triangle.mCenter * matrix;
     Vector3 normal = triangle.mNormal * GetRotationMatrix(matrix);
     normal.fn_800F7FF0();
@@ -302,22 +302,22 @@ int fn_8005A5FC(ColliEntry* entry, int count, const ColliCapsuleShape& query, co
 
 // Does the box of the node touch the shape, or the range between two heights. Inlined below, names descriptive.
 static inline bool IsInBox(const ColliTreeNode* node, const Sphere& query) {
-    if (node->mMin.x > query.mCenter.x + query.mRadius) {
+    if (node->mBox.mMin.x > query.mCenter.x + query.mRadius) {
         return false;
     }
-    if (node->mMin.y > query.mCenter.y + query.mRadius) {
+    if (node->mBox.mMin.y > query.mCenter.y + query.mRadius) {
         return false;
     }
-    if (node->mMin.z > query.mCenter.z + query.mRadius) {
+    if (node->mBox.mMin.z > query.mCenter.z + query.mRadius) {
         return false;
     }
-    if (node->mMax.x < query.mCenter.x - query.mRadius) {
+    if (node->mBox.mMax.x < query.mCenter.x - query.mRadius) {
         return false;
     }
-    if (node->mMax.y < query.mCenter.y - query.mRadius) {
+    if (node->mBox.mMax.y < query.mCenter.y - query.mRadius) {
         return false;
     }
-    if (node->mMax.z < query.mCenter.z - query.mRadius) {
+    if (node->mBox.mMax.z < query.mCenter.z - query.mRadius) {
         return false;
     }
     return true;
@@ -367,9 +367,9 @@ int fn_8005AADC(ColliEntry* entry, int count, const Sphere& query, const ColliTr
                 entry++;
             }
         }
-        float middle = 0.5f * (node->mMin.z + node->mMax.z);
+        float middle = 0.5f * (node->mBox.mMin.z + node->mBox.mMax.z);
         int i = 0;
-        if (!IsInRangeZ(node->mMin.z, middle, query)) {
+        if (!IsInRangeZ(node->mBox.mMin.z, middle, query)) {
             i = 4;
         }
         for (; i < 8; i++) {
@@ -381,7 +381,7 @@ int fn_8005AADC(ColliEntry* entry, int count, const Sphere& query, const ColliTr
                 }
                 entry += num;
             }
-            if (i == 3 && !IsInRangeZ(middle, node->mMax.z, query)) {
+            if (i == 3 && !IsInRangeZ(middle, node->mBox.mMax.z, query)) {
                 break;
             }
         }
@@ -390,22 +390,22 @@ int fn_8005AADC(ColliEntry* entry, int count, const Sphere& query, const ColliTr
 }
 
 static inline bool IsInBox(const ColliTreeNode* node, const ColliSegment& query) {
-    if (node->mMin.x > query.mStart.x && node->mMin.x > query.mEnd.x) {
+    if (node->mBox.mMin.x > query.mStart.x && node->mBox.mMin.x > query.mEnd.x) {
         return false;
     }
-    if (node->mMin.y > query.mStart.y && node->mMin.y > query.mEnd.y) {
+    if (node->mBox.mMin.y > query.mStart.y && node->mBox.mMin.y > query.mEnd.y) {
         return false;
     }
-    if (node->mMin.z > query.mStart.z && node->mMin.z > query.mEnd.z) {
+    if (node->mBox.mMin.z > query.mStart.z && node->mBox.mMin.z > query.mEnd.z) {
         return false;
     }
-    if (node->mMax.x < query.mStart.x && node->mMax.x < query.mEnd.x) {
+    if (node->mBox.mMax.x < query.mStart.x && node->mBox.mMax.x < query.mEnd.x) {
         return false;
     }
-    if (node->mMax.y < query.mStart.y && node->mMax.y < query.mEnd.y) {
+    if (node->mBox.mMax.y < query.mStart.y && node->mBox.mMax.y < query.mEnd.y) {
         return false;
     }
-    if (node->mMax.z < query.mStart.z && node->mMax.z < query.mEnd.z) {
+    if (node->mBox.mMax.z < query.mStart.z && node->mBox.mMax.z < query.mEnd.z) {
         return false;
     }
     return true;
@@ -455,9 +455,9 @@ int fn_8005AD7C(ColliEntry* entry, int count, const ColliSegment& query, const C
                 entry++;
             }
         }
-        float middle = 0.5f * (node->mMin.z + node->mMax.z);
+        float middle = 0.5f * (node->mBox.mMin.z + node->mBox.mMax.z);
         int i = 0;
-        if (!IsInRangeZ(node->mMin.z, middle, query)) {
+        if (!IsInRangeZ(node->mBox.mMin.z, middle, query)) {
             i = 4;
         }
         for (; i < 8; i++) {
@@ -469,7 +469,7 @@ int fn_8005AD7C(ColliEntry* entry, int count, const ColliSegment& query, const C
                 }
                 entry += num;
             }
-            if (i == 3 && !IsInRangeZ(middle, node->mMax.z, query)) {
+            if (i == 3 && !IsInRangeZ(middle, node->mBox.mMax.z, query)) {
                 break;
             }
         }
@@ -478,22 +478,22 @@ int fn_8005AD7C(ColliEntry* entry, int count, const ColliSegment& query, const C
 }
 
 static inline bool IsInBox(const ColliTreeNode* node, const ColliCapsuleShape& query) {
-    if (node->mMin.x > query.mStart.x + query.mRadius && node->mMin.x > query.mEnd.x + query.mRadius) {
+    if (node->mBox.mMin.x > query.mStart.x + query.mRadius && node->mBox.mMin.x > query.mEnd.x + query.mRadius) {
         return false;
     }
-    if (node->mMin.y > query.mStart.y + query.mRadius && node->mMin.y > query.mEnd.y + query.mRadius) {
+    if (node->mBox.mMin.y > query.mStart.y + query.mRadius && node->mBox.mMin.y > query.mEnd.y + query.mRadius) {
         return false;
     }
-    if (node->mMin.z > query.mStart.z + query.mRadius && node->mMin.z > query.mEnd.z + query.mRadius) {
+    if (node->mBox.mMin.z > query.mStart.z + query.mRadius && node->mBox.mMin.z > query.mEnd.z + query.mRadius) {
         return false;
     }
-    if (node->mMax.x < query.mStart.x - query.mRadius && node->mMax.x < query.mEnd.x - query.mRadius) {
+    if (node->mBox.mMax.x < query.mStart.x - query.mRadius && node->mBox.mMax.x < query.mEnd.x - query.mRadius) {
         return false;
     }
-    if (node->mMax.y < query.mStart.y - query.mRadius && node->mMax.y < query.mEnd.y - query.mRadius) {
+    if (node->mBox.mMax.y < query.mStart.y - query.mRadius && node->mBox.mMax.y < query.mEnd.y - query.mRadius) {
         return false;
     }
-    if (node->mMax.z < query.mStart.z - query.mRadius && node->mMax.z < query.mEnd.z - query.mRadius) {
+    if (node->mBox.mMax.z < query.mStart.z - query.mRadius && node->mBox.mMax.z < query.mEnd.z - query.mRadius) {
         return false;
     }
     return true;
@@ -541,9 +541,9 @@ int fn_8005B064(ColliEntry* entry, int count, const ColliCapsuleShape& query, co
                 entry++;
             }
         }
-        float middle = 0.5f * (node->mMin.z + node->mMax.z);
+        float middle = 0.5f * (node->mBox.mMin.z + node->mBox.mMax.z);
         int i = 0;
-        if (!IsInRangeZ(node->mMin.z, middle, query)) {
+        if (!IsInRangeZ(node->mBox.mMin.z, middle, query)) {
             i = 4;
         }
         for (; i < 8; i++) {
@@ -555,7 +555,7 @@ int fn_8005B064(ColliEntry* entry, int count, const ColliCapsuleShape& query, co
                 }
                 entry += num;
             }
-            if (i == 3 && !IsInRangeZ(middle, node->mMax.z, query)) {
+            if (i == 3 && !IsInRangeZ(middle, node->mBox.mMax.z, query)) {
                 break;
             }
         }
