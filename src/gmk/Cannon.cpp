@@ -1,5 +1,15 @@
 #include "gmk/Cannon.h"
+
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
 #include "MemoryTag.h"
+#include "atn/Csv.h"
+#include "atn/EffectManager.h"
+#include "atn/MindowsFolder.h"
+#include "atn/SE.h"
+#include "db/MapTable.h"
 
 namespace gmk {
 
@@ -35,6 +45,58 @@ bool Cannon::Query() {
     return false;
 }
 
+void Cannon::LoopExecute() {
+    Update(mModel, 1);
+    Update(mUnk4C4, 1);
+    if (mState == 0) {
+        atn::EffectManager::instance_->GroupClear(this, 1, 1);
+        Slot8();
+    } else if (mState == 2) {
+        atn::EffectManager::instance_->GroupClear(this, 1, 1);
+        ScriptParam param(3);
+        if (mId % 1000 != 0) {
+            param.mState = 4;
+        }
+        ScriptTrigger(&param);
+        Update(mModel, 1);
+        Update(mUnk4C4, 1);
+    }
+    switch (mState) {
+    case 3:
+        if (GetCurrentModel() != 0) {
+            fn_803ED5D0(GetCurrentModel());
+        }
+        if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+            ScriptParam param(4);
+            ScriptTrigger(&param);
+        }
+        break;
+    case 4:
+        if (mUnk8B4 > 0) {
+            mUnk8B4--;
+            if (mUnk8B4 <= 0) {
+                ScriptParam param(5);
+                ScriptTrigger(&param);
+            }
+        }
+        break;
+    case 5:
+        if (GetCurrentModel() != 0) {
+            fn_803ED5D0(GetCurrentModel());
+        }
+        if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+            ScriptParam param(4);
+            ScriptTrigger(&param);
+        }
+        break;
+    case 6: {
+        ScriptParam param(7);
+        ScriptTrigger(&param);
+        break;
+    }
+    }
+}
+
 void Cannon::Draw() {
     if (GetCurrentModel() != 0) {
         fn_803ED774(GetCurrentModel());
@@ -50,6 +112,147 @@ bool Cannon::Slot5() {
         isLoading = true;
     }
     return isLoading;
+}
+
+void Cannon::Slot6() {
+    atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
+    do {
+        const char* token = csv.GetNextCell();
+        if (token[0] == ';') {
+            continue;
+        }
+        char name[256];
+        if (strcmp(token, "MODEL") == 0) {
+            if (mUnk58 != 0) {
+                csv.GetNextCell();
+            }
+            mModel.LoadRequest(csv.GetNextCell(), 0);
+        } else if (strcmp(token, "MODEL_CRUSH") == 0) {
+            mUnk4C4.LoadRequest(csv.GetNextCell(), 0);
+        } else if (strcmp(token, "MOTION") == 0) {
+            strcpy(name, csv.GetNextCell());
+            mModel.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
+        } else if (strcmp(token, "EFP_SHOOT") == 0) {
+            if (mUnk58 != 0) {
+                csv.GetNextCell();
+            }
+            mUnk894.LoadRequest(csv.GetNextCell());
+        } else if (strcmp(token, "EFP_CRUSH") == 0) {
+            mUnk8A0.LoadRequest(csv.GetNextCell());
+        } else if (strcmp(token, "PARAM") == 0) {
+            mShootWait = atoi(csv.GetNextCell());
+            mShootWaitRand = atoi(csv.GetNextCell());
+        } else if (strcmp(token, "SE_PARAM") == 0) {
+            mUnk8B8 = csv.GetNextCell();
+            mUnk8D8 = csv.GetNextCell();
+            mUnk8F8 = csv.GetNextCell();
+        }
+    } while (csv.NextLine());
+}
+
+void Cannon::Slot8() {
+    Slot9();
+    Update(mModel, 1);
+    Update(mUnk4C4, 1);
+    ScriptParam param(1);
+    if (mUnk58 == 1) {
+        param.mState = 4;
+    } else if (mUnk58 == 2) {
+        param.mState = 7;
+    }
+    ScriptTrigger(&param);
+}
+
+int Cannon::ScriptTrigger(ScriptParam* param) {
+    if (param == 0) {
+        return 0;
+    }
+    switch (param->mState) {
+    case 1:
+        mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        fn_803ED5D0(&mModel);
+        mModel.SetMotionFrame(0, 0.0f);
+        break;
+    case 3:
+        mModel.SetMotion(0, 0, 0.0f, 0, 1, 0.1f, 1);
+        atn::SE::Play(mUnk8B8.c_str(), mPosition, 1.0f, 0, -1);
+        break;
+    case 4:
+        mUnk8B4 = mShootWait;
+        if (mShootWaitRand > 0) {
+            mUnk8B4 += rand() % mShootWaitRand - mShootWaitRand / 2;
+        }
+        break;
+    case 5:
+        if (mUnk58 != 0) {
+            mModel.SetMotion(0, 2, 0.0f, 0, 1, 0.1f, 1);
+        } else {
+            mModel.SetMotion(0, 1, 0.0f, 0, 1, 0.1f, 1);
+        }
+        atn::EffectManager::instance_->GroupClear(this, 1, 1);
+        atn::eff::nbEffGroup(this, 1);
+        atn::EffectManager::instance_->PlayEfp(mUnk894, &mModel, 1.0f);
+        atn::EffectManager::instance_->fn_8023A1F4(this, 1, &mWindDirection);
+        atn::SE::Play(mUnk8D8.c_str(), mPosition, 1.0f, 0, -1);
+        break;
+    case 6:
+        atn::EffectManager::instance_->SetUnkB8(1);
+        atn::EffectManager::instance_->GroupClear(this, 1, 1);
+        atn::eff::nbEffGroup(this, 1);
+        atn::EffectManager::instance_->PlayEfp(mUnk8A0, &mUnk4C4, 1.0f);
+        atn::EffectManager::instance_->SetUnkB8(0);
+        atn::SE::Play(mUnk8F8.c_str(), mPosition, 1.0f, 0, -1);
+        break;
+    case 7:
+        if (mState != 6) {
+            atn::EffectManager::instance_->SetUnkB8(1);
+            atn::EffectManager::instance_->GroupClear(this, 1, 1);
+            atn::eff::nbEffGroup(this, 1);
+            atn::EffectManager::instance_->PlayEfp(mUnk8A0, &mUnk4C4, 1.0f);
+            atn::EffectManager::instance_->SetUnkB8(0);
+        }
+        break;
+    }
+    mState = param->mState;
+    return 1;
+}
+
+void Cannon::Slot26(int state) {
+    ScriptParam param(4);
+    switch (state) {
+    case 0:
+    case 1:
+    case 2:
+        param.mState = 1;
+        break;
+    case 3:
+    case 4:
+    case 5:
+        param.mState = 4;
+        break;
+    case 6:
+    case 7:
+        param.mState = 7;
+        break;
+    }
+    ScriptTrigger(&param);
+    if (mStateCommand != 0) {
+        mStateCommand->mUnk58 = 1;
+    }
+}
+
+void Cannon::Slot25(atn::MindowsFolder* folder) {
+    char name[32];
+    MakeNameKey(name);
+    atn::MindowsFolder* child = mFolder.CreateFolder(folder, name);
+    child->AddInt("state", &mState, 0, 99, 1, 0, 0);
+    child->AddVector3("pos", &mPosition, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    child->AddVector3Radian("rot", &mRotation, -M_PI, M_PI, M_PI / 60.0f, 0, 0);
+    child->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    child->AddBool("isShow", &mVisible, 0, 0);
+    child->AddInt("shootWait", &mShootWait, -1, 9999, 1, 0, 0);
+    child->AddInt("shootWaitRand", &mShootWaitRand, 0, 9999, 1, 0, 0);
+    child->AddVector3("windDirection", &mWindDirection, -9999.0f, 9999.0f, 1.0f, 0, 0);
 }
 
 atn::Model* Cannon::GetCurrentModel() {

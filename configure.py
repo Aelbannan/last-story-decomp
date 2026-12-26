@@ -866,7 +866,7 @@ config.libs.append({
         Object(NonMatching, "gmk/Bat.cpp"),
         Object(NonMatching, "gmk/Brazier.cpp"),
         Object(NonMatching, "gmk/BulletPoint.cpp"),
-        Object(NonMatching, "gmk/Cannon.cpp"),
+        Object(Matching, "gmk/Cannon.cpp"),
         Object(NonMatching, "gmk/Cannonball.cpp"),
         Object(NonMatching, "gmk/Chain.cpp"),
         Object(NonMatching, "gmk/CharaLight.cpp"),
