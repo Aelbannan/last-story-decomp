@@ -82,6 +82,7 @@ static mutex& stream_mutex() {
     return stream_mutex_object();
 }
 
+#pragma dont_inline on
 ios_base::Init::Init() {
     scoped_lock lock(stream_mutex());
     static Metrowerks::console_inputbuf<char, char_traits<char> > in(stdin);
@@ -101,6 +102,8 @@ ios_base::Init::Init() {
     }
 }
 
+#pragma dont_inline reset
+
 ios_base::Init::~Init() {
     scoped_lock lock(stream_mutex());
     if (--sCount == 0) {
@@ -114,6 +117,7 @@ ios_base::Init::~Init() {
     }
 }
 
+#pragma dont_inline on
 ios_base::WideInit::WideInit() {
     scoped_lock lock(stream_mutex());
     static Metrowerks::console_inputbuf<wchar_t, char_traits<wchar_t> > in(stdin);
@@ -132,6 +136,8 @@ ios_base::WideInit::WideInit() {
         err.pubsetbuf(0, 0);
     }
 }
+
+#pragma dont_inline reset
 
 ios_base::WideInit::~WideInit() {
     scoped_lock lock(stream_mutex());

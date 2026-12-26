@@ -5414,6 +5414,16 @@ gstats/gstats.c:
 	.data       start:0x807C5B30 end:0x807C5CF0
 	.bss        start:0x80862150 end:0x80862590
 
+natneg/NATify.c:
+	.text       start:0x806FB650 end:0x806FBDB0
+	.data       start:0x807C5CF0 end:0x807C5D00
+	.bss        start:0x80862590 end:0x808627E0
+
+natneg/natneg.c:
+	.text       start:0x806FBDB0 end:0x806FD860
+	.data       start:0x807C5D00 end:0x807C5D70
+	.bss        start:0x808627E0 end:0x80862AF0
+
 serverbrowsing/sb_crypt.c:
 	.text       start:0x806FD860 end:0x806FDCA0
 

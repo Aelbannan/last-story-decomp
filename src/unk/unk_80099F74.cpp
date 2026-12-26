@@ -12,10 +12,118 @@ extern "C" {
 
 extern const Quaternion lbl_807C7050;  // no rotation, the original name is unknown
 
-// Sums of two or three weighted matrices, not written yet: both are paired single code that the compiler does not make
-// from C++.
-void fn_80099F74(const MatrixBlend<2>* blend, const Matrix3x4* matrices, Matrix3x4* palette, int count);
-void fn_8009A018(const MatrixBlend<3>* blend, const Matrix3x4* matrices, Matrix3x4* palette, int count);
+// Sums of two or three weighted matrices. Inline asm: the original loads whole matrices as pairs with the update forms
+// and scales them with ps_muls0, which the compiler does not make from C++.
+// 0x80099F74
+asm void fn_80099F74(register const MatrixBlend<2>* blend, register const Matrix3x4* matrices, register Matrix3x4* out,
+         register int count) {
+    nofralloc
+    mtctr count
+    subi out, out, 8
+loop:
+    lwz r7, 0x4(blend)
+    lwz r8, 0xc(blend)
+    lfs f0, 0x8(blend)
+    lfs f1, 0x10(blend)
+    mulli r7, r7, 0x30
+    mulli r8, r8, 0x30
+    psq_lux f2, r7, matrices, 0, 0
+    psq_lu f3, 8(r7), 0, 0
+    psq_lu f4, 8(r7), 0, 0
+    psq_lu f5, 8(r7), 0, 0
+    psq_lu f6, 8(r7), 0, 0
+    psq_lu f7, 8(r7), 0, 0
+    psq_lux f8, r8, matrices, 0, 0
+    psq_lu f9, 8(r8), 0, 0
+    psq_lu f10, 8(r8), 0, 0
+    psq_lu f11, 8(r8), 0, 0
+    psq_lu f12, 8(r8), 0, 0
+    psq_lu f13, 8(r8), 0, 0
+    ps_muls0 f2, f2, f0
+    ps_muls0 f3, f3, f0
+    ps_muls0 f4, f4, f0
+    ps_muls0 f5, f5, f0
+    ps_muls0 f6, f6, f0
+    ps_muls0 f7, f7, f0
+    ps_madds0 f2, f8, f1, f2
+    ps_madds0 f3, f9, f1, f3
+    ps_madds0 f4, f10, f1, f4
+    ps_madds0 f5, f11, f1, f5
+    ps_madds0 f6, f12, f1, f6
+    ps_madds0 f7, f13, f1, f7
+    psq_stu f2, 8(out), 0, 0
+    psq_stu f3, 8(out), 0, 0
+    psq_stu f4, 8(out), 0, 0
+    psq_stu f5, 8(out), 0, 0
+    psq_stu f6, 8(out), 0, 0
+    psq_stu f7, 8(out), 0, 0
+    addi blend, blend, 0x14
+    bdnz loop
+    blr
+}
+
+// 0x8009A018
+asm void fn_8009A018(register const MatrixBlend<3>* blend, register const Matrix3x4* matrices, register Matrix3x4* out,
+         register int count) {
+    nofralloc
+    mtctr count
+    subi out, out, 8
+loop:
+    lwz r7, 0x4(blend)
+    lwz r8, 0xc(blend)
+    lfs f0, 0x8(blend)
+    lfs f1, 0x10(blend)
+    mulli r7, r7, 0x30
+    mulli r8, r8, 0x30
+    psq_lux f2, r7, matrices, 0, 0
+    psq_lu f3, 8(r7), 0, 0
+    psq_lu f4, 8(r7), 0, 0
+    psq_lu f5, 8(r7), 0, 0
+    psq_lu f6, 8(r7), 0, 0
+    psq_lu f7, 8(r7), 0, 0
+    psq_lux f8, r8, matrices, 0, 0
+    psq_lu f9, 8(r8), 0, 0
+    psq_lu f10, 8(r8), 0, 0
+    psq_lu f11, 8(r8), 0, 0
+    psq_lu f12, 8(r8), 0, 0
+    psq_lu f13, 8(r8), 0, 0
+    ps_muls0 f2, f2, f0
+    ps_muls0 f3, f3, f0
+    ps_muls0 f4, f4, f0
+    ps_muls0 f5, f5, f0
+    ps_muls0 f6, f6, f0
+    ps_muls0 f7, f7, f0
+    ps_madds0 f2, f8, f1, f2
+    ps_madds0 f3, f9, f1, f3
+    ps_madds0 f4, f10, f1, f4
+    ps_madds0 f5, f11, f1, f5
+    ps_madds0 f6, f12, f1, f6
+    ps_madds0 f7, f13, f1, f7
+    lwz r8, 0x14(blend)
+    lfs f1, 0x18(blend)
+    mulli r8, r8, 0x30
+    psq_lux f8, r8, matrices, 0, 0
+    psq_lu f9, 8(r8), 0, 0
+    psq_lu f10, 8(r8), 0, 0
+    psq_lu f11, 8(r8), 0, 0
+    psq_lu f12, 8(r8), 0, 0
+    psq_lu f13, 8(r8), 0, 0
+    ps_madds0 f2, f8, f1, f2
+    ps_madds0 f3, f9, f1, f3
+    ps_madds0 f4, f10, f1, f4
+    ps_madds0 f5, f11, f1, f5
+    ps_madds0 f6, f12, f1, f6
+    ps_madds0 f7, f13, f1, f7
+    psq_stu f2, 8(out), 0, 0
+    psq_stu f3, 8(out), 0, 0
+    psq_stu f4, 8(out), 0, 0
+    psq_stu f5, 8(out), 0, 0
+    psq_stu f6, 8(out), 0, 0
+    psq_stu f7, 8(out), 0, 0
+    addi blend, blend, 0x1c
+    bdnz loop
+    blr
+}
 
 }
 

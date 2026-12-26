@@ -221,20 +221,48 @@ static float sUnk8078FBF0[8] = {
     2.0f, 1.0f, -3.0f, -2.0f, -2.0f, 1.0f, 3.0f, -1.0f,
 };
 
-// Reads a fixed point value. The game reads these with psq_l and the scale in GQR6, which C++ cannot do.
-static inline float ReadValue(const short* value, int fraction) {
-    return (float)*value / (float)(1 << fraction);
+// Reads a value with the scale in GQR6. Inline asm: C++ cannot use that register. The name is descriptive.
+static inline float ReadValue(register const short* value) {
+    register float result;
+    asm {
+        psq_l result, 0(value), 1, 6
+    }
+    return result;
 }
 
 static inline float ReadFrame(const short* frame) {
     return __OSs16tof32((short*)frame);
 }
 
-// Hermite interpolation between two keys. basis is sUnk8078FBF0; start and end point to a value and its tangent.
-// Not written yet: the 0x5C bytes at 0x80471FD0 are paired singles that read the keys with the scale in GQR6. For
-// t = frame / length they compute (2t^3 - 3t^2 + 1) * start[0] + (3t^2 - 2t^3) * end[0] +
-// ((t^3 - 2t^2 + t) * start[1] + (t^3 - t^2) * end[1]) * length.
-float fn_80471FD0(const short* start, const short* end, const float* basis, float frame, float length);
+// Hermite interpolation between two keys. basis is sUnk8078FBF0; start and end point to a value and its tangent, both in
+// the format of GQR6. An asm function: C++ cannot use GQR6 or these paired singles.
+asm float fn_80471FD0(register const short* start, register const short* end, register const float* basis,
+                  register float frame, register float length) {
+    nofralloc
+    fres f11, length
+    psq_l f4, 0(basis), 0, 0
+    psq_l f5, 8(basis), 0, 0
+    fmul f12, frame, f11
+    psq_l f6, 16(basis), 0, 0
+    psq_l f7, 24(basis), 0, 0
+    fmul f11, f12, f12
+    ps_merge10 f8, f4, f12
+    ps_merge10 f10, f4, length
+    ps_merge00 f9, f11, f11
+    ps_mul f9, f9, f8
+    psq_l f0, 0(start), 0, 6
+    psq_l f3, 0(end), 0, 6
+    ps_madds1 f11, f4, f9, f8
+    ps_muls1 f12, f6, f9
+    ps_madds0 f11, f5, f9, f11
+    ps_madds0 f12, f7, f9, f12
+    ps_mul f11, f0, f11
+    ps_mul f12, f3, f12
+    ps_add f11, f12, f11
+    ps_mul f11, f11, f10
+    ps_sum0 f1, f11, f11, f11
+    blr
+}
 
 float fn_8047202C(const MotionCurve* curve, short* lastKey, float frame) {
     if (curve->mType == 0) {
@@ -245,11 +273,11 @@ float fn_8047202C(const MotionCurve* curve, short* lastKey, float frame) {
         const LinearKey* keys = (const LinearKey*)curve->mValues;
         int count = curve->mCount;
         if (frame <= ReadFrame(&keys[0].mFrame)) {
-            return ReadValue(&keys[0].mValue, curve->mUnk06);
+            return ReadValue(&keys[0].mValue);
         }
         const LinearKey* last = &keys[count - 1];
         if (frame >= ReadFrame(&last->mFrame)) {
-            return ReadValue(&last->mValue, curve->mUnk06);
+            return ReadValue(&last->mValue);
         }
         if (*lastKey > count - 2 || *lastKey < 0) {
             *lastKey = 0;
@@ -265,8 +293,8 @@ float fn_8047202C(const MotionCurve* curve, short* lastKey, float frame) {
         const LinearKey* b = &keys[next];
         float start = ReadFrame(&a->mFrame);
         float end = ReadFrame(&b->mFrame);
-        float startValue = ReadValue(&a->mValue, curve->mUnk06);
-        float endValue = ReadValue(&b->mValue, curve->mUnk06);
+        float startValue = ReadValue(&a->mValue);
+        float endValue = ReadValue(&b->mValue);
         float length = end - start;
         float rate = (frame - start) / length;
         return endValue * rate + (1.0f - rate) * startValue;
@@ -275,27 +303,27 @@ float fn_8047202C(const MotionCurve* curve, short* lastKey, float frame) {
         OSSetGQR6(OS_GQR_TYPE_S16, curve->mUnk06);
         const short* values = (const short*)curve->mValues;
         if (frame < 0.0f) {
-            return ReadValue(values, curve->mUnk06);
+            return ReadValue(values);
         }
         int key = (int)frame;
         if (key >= curve->mCount - 1) {
-            return ReadValue(values + curve->mCount - 1, curve->mUnk06);
+            return ReadValue(values + curve->mCount - 1);
         }
         float rate = frame - (float)key;
         const short* start = values + key;
-        float startValue = ReadValue(start, curve->mUnk06);
-        float endValue = ReadValue(start + 1, curve->mUnk06);
+        float startValue = ReadValue(start);
+        float endValue = ReadValue(start + 1);
         return endValue * rate + (1.0f - rate) * startValue;
     }
     OSSetGQR6(OS_GQR_TYPE_S16, curve->mUnk06);
     const HermiteKey* keys = (const HermiteKey*)curve->mValues;
     int count = curve->mCount;
     if (frame <= ReadFrame(&keys[0].mFrame)) {
-        return ReadValue(&keys[0].mValue, curve->mUnk06);
+        return ReadValue(&keys[0].mValue);
     }
     const HermiteKey* last = &keys[count - 1];
     if (frame >= ReadFrame(&last->mFrame)) {
-        return ReadValue(&last->mValue, curve->mUnk06);
+        return ReadValue(&last->mValue);
     }
     if (*lastKey > count - 2 || *lastKey < 0) {
         *lastKey = 0;

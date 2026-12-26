@@ -243,6 +243,33 @@ _APPROVED_LINES = {
         r"|static inline void FillSmall\(u8\* dst, register u32 value, u32 size\) \{"
         r"|u8\* fn_80698DEC\(u8\* to, register u32 value, u32 size\) \{)\s*$"
     ),
+    # Reading the keys of an animation curve: OSSetGQR6 sets the scale at 0x80472050 and the values are read with psq_l and
+    # GQR6 in 0x8047202C and 0x80471FD0, which no C++ makes.
+    "src/atn/ChunkFile.cpp": re.compile(
+        r"^(?:asm float fn_80471FD0\(register const short\* start, register const short\* end, register const float\* basis,"
+        r"|\s+register float frame, register float length\) \{"
+        r"|static inline float ReadValue\(register const short\* value\) \{"
+        r"|    register float result;|    asm \{)\s*$"
+    ),
+    # Smaller and larger parts of two vectors at 0x80070C98: ps_sel with the fixed registers f0 to f7, and psq_lu and
+    # psq_stu that add 0 to the address, like MinMax above.
+    "src/atn/AABB.cpp": re.compile(
+        r"^(?:inline void (?:Min|Max)\(register Vector3\* out, register const Vector3\* a, register const Vector3\* b\) \{"
+        r"|    asm \{)\s*$"
+    ),
+    # Sums of weighted matrices: whole functions with whole matrices loaded by psq_lux and psq_lu and scaled by ps_muls0
+    # (0x80099F74, 0x8009A018), which no C++ makes.
+    "src/unk/unk_80099F74.cpp": re.compile(
+        r"^(?:asm void fn_(?:80099F74|8009A018)\(register const MatrixBlend<[23]>\* blend, "
+        r"register const Matrix3x4\* matrices, register Matrix3x4\* out,"
+        r"|\s+register int count\) \{)\s*$"
+    ),
+    # Init (0x8068B770) and WideInit (0x8068BD60) call even the smallest functions: operator new and delete with a place
+    # (8 and 4 bytes), pubsetbuf, tie and setf. No other form was found that gives this; approved for these two functions.
+    "MSL_CPP/MSL_Common/iostream.cpp": re.compile(r"^#pragma dont_inline (?:on|reset)\s*$"),
+    # The packets have no padding: the words at +0x0F of a packet are stored at odd addresses (0x806FBF54, 0x806FCE20).
+    # The pragma sets the layout, it does not steer the code.
+    "natneg/nninternal.h": re.compile(r"^#pragma pack\((?:1)?\)\s*$"),
 }
 
 # C++ requires void* in these declarations.
