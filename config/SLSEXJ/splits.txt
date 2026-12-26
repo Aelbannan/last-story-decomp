@@ -486,11 +486,10 @@ unk/unk_800D5A3C.cpp:
 	.rodata     start:0x80734638 end:0x80734640
 	.sdata2     start:0x808811D8 end:0x808811E0
 
-atn/TextureCacheManager4x128.cpp:
-	.text       start:0x800D6B5C end:0x800D6BA0
-
-atn/TextureCacheManager8x32.cpp:
-	.text       start:0x800D6BA0 end:0x800D6BE0
+atn/TextureCacheManager.cpp:
+	.text       start:0x800D6898 end:0x800D6BE0
+	.rodata     start:0x80734640 end:0x807346A0
+	.data       start:0x80779700 end:0x80779758
 
 atn/TextureComposite.cpp:
 	.text       start:0x800D71D4 end:0x800D775C
