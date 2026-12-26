@@ -95,7 +95,9 @@ struct VarColor : public VarBase<float, KeyFloat, KeyFloatList, 4, 3> {};       
 // sizeof 0x18
 struct VarString : public VarBase<std::wstring, KeyWstr, KeyWstrList, 1, 4> {
     // Changes the key of that frame, if there is one. The names of the other arguments are unknown.
-    void fn_801F25E0(int frame, const std::wstring& value, int arg2, int arg3);  // 0x801F25E0
+    void fn_801F25E0(int frame, std::wstring value, int arg2, int arg3) {  // 0x801F25E0
+        mKeys[arg2].SetKeyValue(frame, value, arg3);
+    }
 };
 struct VarInt : public VarBase<int, KeyInt, KeyIntList, 1, 5> {};                       // sizeof 0x10
 

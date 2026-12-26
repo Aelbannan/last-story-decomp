@@ -7,6 +7,7 @@ namespace atn {
 
 class D2A_Message : public D2A_Common {
 public:
+    D2A_Message(D2A_Data* data, int index);
     virtual ~D2A_Message();
     virtual void Slot1();
     virtual void Slot3();
