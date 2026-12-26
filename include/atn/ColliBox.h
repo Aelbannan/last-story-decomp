@@ -43,6 +43,8 @@ public:
         mBound = bound;
         fn_800577D8();
     }
+    // Inlined in 0x8042C780; the name is descriptive.
+    const ColliBoxBound& GetBound() const { return mBound; }
 
 private:
     ColliBoxBound mBound;    // +0x3C
