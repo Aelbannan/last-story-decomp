@@ -13,6 +13,7 @@ public:
     virtual ~GameSaveLoadBackgroundCommon() {}
 
     int GetLastError() const;        // 0x803B8144, name from LastWorld_tools.rso, inferred from its body
+    void fn_803B8160(int slot);      // 0x803B8160: overwrites a save slot with zeroes
     void fn_803B8200(int allocate);  // marks the transfer as running, allocates +0x150 if asked to
     void fn_803B8270();              // marks it as finished, frees +0x150
 

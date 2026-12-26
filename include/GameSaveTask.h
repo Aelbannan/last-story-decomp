@@ -3,6 +3,7 @@
 #define GAMESAVETASK_H
 
 #include "GameSaveLoadCommon.h"
+#include "GameTask.h"
 
 class GameSaveBackground;
 
@@ -10,7 +11,10 @@ class GameSaveBackground;
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class GameSaveTask : public GameSaveLoadCommon {
 public:
-    GameSaveTask(atn::Task* parent, GameSaveBackground* background);
+    GameSaveTask(atn::Task* parent, GameSaveBackground* background)
+        : GameSaveLoadCommon(parent), mUnkD68(0), mUnkD6C(0), mUnkD70(background) {
+        fn_803B8758(-1);
+    }
     virtual ~GameSaveTask();     // slot 0, 0x803B7A08
     virtual bool Query();        // slot 1, 0x803B7A60
     virtual void LoopExecute();  // slot 2, 0x803B7AD0
@@ -26,7 +30,7 @@ public:
     int mUnkD6C;                     // +0xD6C, 0x803B79C4
     GameSaveBackground* mUnkD70;     // +0xD70, the second constructor argument
     unsigned char mUnkD74[0xC];      // +0xD74, unknown
-    unsigned char mUnkD80[0x13560];  // +0xD80, save file: a GameSaveDataHeader and 0x134A8 bytes of GameSaveData, cleared at 0x803B79CC
+    GameSaveWriteBuffer mUnkD80;     // +0xD80, save file: a GameSaveDataHeader and 0x134A8 bytes of GameSaveData, cleared at 0x803B79CC
 };
 
 #endif  // GAMESAVETASK_H

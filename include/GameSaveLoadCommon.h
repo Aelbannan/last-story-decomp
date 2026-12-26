@@ -57,6 +57,7 @@ public:
     static void GetSaveFilename(char* name, int& offset, int slot);
     void fn_803B8758(int slot);  // 0x803B8758: starts to read the header of a slot, or of all with -1
     int fn_803B87A8();           // 0x803B87A8: reads the headers, 0 when it is finished
+    void fn_803B8B08(const GameSaveDataHeader* headers);  // 0x803B8B08: draws the slot list
 
     int mUnk48;                      // +0x48, cleared by the constructor
     GameSaveDataHeader mUnk4C[17];   // +0x4C, constructed at 0x803B8300
