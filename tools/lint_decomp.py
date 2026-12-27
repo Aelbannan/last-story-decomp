@@ -323,6 +323,17 @@ _RECORD_VOID_POINTERS = {
     ),
     "include/atn/SoundCore.h": re.compile(r"^\s*const void\* mUnkB4;"),
     "src/atn/SoundManager.cpp": re.compile(r"^void SoundManager::fn_800CFD18\(const void\* owner, int fadeFrames\) \{"),
+    # Callbacks of the match library, whose types it gives: DWCUserSendCallback and DWCUserRecvCallback in
+    # dwc/dwc_transport.h end with void* param. 0x8050AA90 and 0x8050AAD4 cut the player number to the u8 of these types.
+    "src/atn/net/Manager.cpp": re.compile(
+        r"^void (?:Manager::fn_8050AA70\(int size, unsigned char id, void\* param\) \{"
+        r"|Manager::fn_8050AA9C\(unsigned char id, const unsigned char\* data, int size, void\* param\) \{"
+        r"|fn_806CDF30\(void \(\*callback\)\(int size, unsigned char id, void\* param\), void\* param\);"
+        r"|fn_806CDF60\(void \(\*callback\)\(unsigned char id, const unsigned char\* data, int size, void\* param\), void\* param\);)\s*$"
+    ),
+    "include/atn/net/Manager.h": re.compile(
+        r"^    static void fn_8050AA(?:70\(int size, unsigned char id|9C\(unsigned char id, const unsigned char\* data, int size), void\* param\);\s*$"
+    ),
     # Callbacks for WPADRegisterAllocator, whose types the library gives: WUDAllocFunc is void* (*)(u32) and WUDFreeFunc is
     # BOOL (*)(void*) (0x800DDA70 and the constructor of atn::WiiPad).
     "src/atn/WiiPad.cpp": re.compile(

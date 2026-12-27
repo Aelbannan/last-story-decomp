@@ -9,11 +9,7 @@
 #include <revolution/os/OSCrc.h>
 #include <string.h>
 
-extern MP::PacketPackMP* lbl_8087F62C;
-
 namespace MP {
-
-atn::net::PacketPack* getCryptInstance();
 
 const char* CryptMP::processData() {
     if (mProcessedFlag == 0) {
@@ -72,13 +68,13 @@ int CryptMP::addChecksum(char* dest, unsigned int size, const char* data, unsign
 }
 
 int CryptMP::verifyChecksum(char* buffer, int size) {
-    if (lbl_8087F628 == 0) {
+    if (ManagerMP::Instance() == 0) {
         return 0;
     }
     char* cursor = buffer;
     for (;;) {
-        unsigned int expected = getCryptInstance()->VFunc01();
-        unsigned int actual = getCryptInstance()->fn_8050E414(&cursor, 0);
+        unsigned int expected = ManagerMP::Instance()->GetPacketPack()->VFunc01();
+        unsigned int actual = ManagerMP::Instance()->GetPacketPack()->fn_8050E414(&cursor, 0);
         if (actual == expected) {
             break;
         }
@@ -91,10 +87,6 @@ int CryptMP::verifyChecksum(char* buffer, int size) {
     unsigned short stored;
     memcpy((char*)&stored, cursor, 2);
     return checksum == stored;
-}
-
-atn::net::PacketPack* getCryptInstance() {
-    return lbl_8087F62C;
 }
 
 CryptMP::~CryptMP() {

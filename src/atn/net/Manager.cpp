@@ -38,8 +38,8 @@ void fn_806A7150(int type, const char* name, unsigned long gameCode, unsigned ch
 void fn_806A7250();
 void fn_806A76A0(int arg0);
 void fn_806A8200(int arg0);
-void fn_806A8270(void (*callback)(unsigned char id, const unsigned char* data, int size));
-void fn_806A8280(void (*callback)(int size, unsigned char id));
+void fn_806A8270(void (*callback)(int id, const unsigned char* data, int size));
+void fn_806A8280(void (*callback)(int size, int id));
 void fn_806A8290();
 void fn_806A8D90(int num, void (*callback)(int error));
 void fn_806A8DB0();
@@ -70,8 +70,8 @@ int fn_806CDA90(int id, const unsigned char* data, int size);
 int fn_806CDD00(int id, const unsigned char* data, int size);
 void fn_806CDE00(int id, unsigned char* buffer, int size);
 void fn_806CDE80(int id);
-void fn_806CDF30(void (*callback)(int size, int id, int arg2), int arg1);
-void fn_806CDF60(void (*callback)(int id, const unsigned char* data, int size, int arg3), int arg1);
+void fn_806CDF30(void (*callback)(int size, unsigned char id, void* param), void* param);
+void fn_806CDF60(void (*callback)(unsigned char id, const unsigned char* data, int size, void* param), void* param);
 void fn_806CDF90(void (*callback)(unsigned char id), int arg1);
 void fn_806CDFC0(void (*callback)(int value, unsigned int id), int arg1);
 void fn_806CDFF0(int id, unsigned long time);
@@ -96,8 +96,6 @@ unsigned char* fn_8050D504(int name, unsigned long size, int align);
 void fn_8050D5BC(int name, unsigned char* block, unsigned long size);
 unsigned char* fn_8050D680(unsigned long name, long size);
 void fn_8050D72C(unsigned long name, unsigned char* block, long size);
-
-extern MP::PacketPackMP* lbl_8087F62C;
 
 // Condition of every search, in MP/Manager2.cpp: "lw_debug" and 1.
 extern char lbl_80791B00[];
@@ -680,23 +678,23 @@ void Manager::fn_8050A994(unsigned int index, const unsigned char* data) {
     }
 }
 
-void Manager::fn_8050AA70(int size, int id, int arg2) {
+void Manager::fn_8050AA70(int size, unsigned char id, void* param) {
     lbl_8087F628->mProfiler.AddSent(size);
 }
 
-void Manager::fn_8050AA90(int size, unsigned char id) {
-    fn_8050AA70(size, id, 0);
+void Manager::fn_8050AA90(int size, int id) {
+    MP::ManagerMP::Instance()->fn_8050AA70(size, id, 0);
 }
 
-void Manager::fn_8050AA9C(int id, const unsigned char* data, int size, int arg3) {
+void Manager::fn_8050AA9C(unsigned char id, const unsigned char* data, int size, void* param) {
     lbl_8087F628->mProfiler.AddReceived(size);
     if (lbl_8087F628->mCallbacks.mUnk08 != 0) {
         lbl_8087F628->mCallbacks.mUnk08(id, data, size);
     }
 }
 
-void Manager::fn_8050AAD4(unsigned char id, const unsigned char* data, int size) {
-    fn_8050AA9C(id, data, size, 0);
+void Manager::fn_8050AAD4(int id, const unsigned char* data, int size) {
+    MP::ManagerMP::Instance()->fn_8050AA9C(id, data, size, 0);
 }
 
 void Manager::fn_8050AAE0() {}

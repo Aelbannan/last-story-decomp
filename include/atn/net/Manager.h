@@ -405,10 +405,10 @@ public:
     static void fn_8050A964(unsigned int index, const unsigned char* data);
     static void fn_8050A984(unsigned int index, const unsigned char* data);
     static void fn_8050A994(unsigned int index, const unsigned char* data);
-    static void fn_8050AA70(int size, int id, int arg2);
-    static void fn_8050AA90(int size, unsigned char id);
-    static void fn_8050AA9C(int id, const unsigned char* data, int size, int arg3);
-    static void fn_8050AAD4(unsigned char id, const unsigned char* data, int size);
+    static void fn_8050AA70(int size, unsigned char id, void* param);
+    static void fn_8050AA90(int size, int id);
+    static void fn_8050AA9C(unsigned char id, const unsigned char* data, int size, void* param);
+    static void fn_8050AAD4(int id, const unsigned char* data, int size);
     static void fn_8050AAE0();
     static void fn_8050AAE4(int error, int profile);
     static void fn_8050ADA8();

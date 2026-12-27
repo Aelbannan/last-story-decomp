@@ -6,10 +6,6 @@
 int gPPDATARType = 5;
 int gPPDATAUType = 3;
 
-namespace MP {
-atn::net::PacketPack* getCryptInstance();  // returns lbl_8087F62C
-}
-
 namespace atn {
 namespace net {
 
@@ -141,8 +137,8 @@ inline int PacketPack::FindMessage(PPDATA* data, int size, FuncMessage* message,
         if (current - start >= size) {
             break;
         }
-        unsigned char id = MP::getCryptInstance()->fn_8050E414(&cursor, 0);
-        if (id == MP::getCryptInstance()->VFunc01()) {
+        unsigned char id = MP::ManagerMP::Instance()->GetPacketPack()->fn_8050E414(&cursor, 0);
+        if (id == MP::ManagerMP::Instance()->GetPacketPack()->VFunc01()) {
             break;
         }
         if (id == messageId && message->VFunc05((const FuncMessageRecord*)current, payload) == 1) {

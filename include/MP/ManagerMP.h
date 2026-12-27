@@ -14,6 +14,8 @@ class ManagerMP;
 }
 
 extern MP::ManagerMP* lbl_8087F618;
+extern "C" MP::ManagerMP* lbl_8087F628;
+extern MP::PacketPackMP* lbl_8087F62C;
 
 namespace MP {
 
@@ -33,6 +35,11 @@ public:
             lbl_8087F618 = 0;
         }
     }
+
+    static ManagerMP* Instance() { return lbl_8087F628; }  // 0x804D1698
+    // 0x804AE3BC. Called through Instance(), that is why it is never inlined: where a caller is over the limit of the
+    // compiler both calls are left (0x804D27A8, 0x804D4228).
+    static atn::net::PacketPack* GetPacketPack() { return lbl_8087F62C; }
 
     virtual ~ManagerMP() {}  // slot 0, 0x804D24B4
     virtual int VFunc01() {  // slot 1, 0x804FC294: also deletes the message object
@@ -137,7 +144,5 @@ public:
 };
 
 }  // namespace MP
-
-extern "C" MP::ManagerMP* lbl_8087F628;
 
 #endif  // MP_MANAGERMP_H
