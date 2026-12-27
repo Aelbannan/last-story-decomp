@@ -61,7 +61,7 @@ void LipSyncControl::fn_8007A7BC(Model* model) {
     if (index >= 0 && index < (int)mData->mParams.size()) {
         const LipSyncData::Param& param = mData->mParams[index];
         model->SetMotion(5, mUnk30(param.mUnk00), 0.0f, 1, 0, 0.1f, 1);
-        float now = model->mMotionSets[5].mBlendMax;
+        float now = model->GetMotionBlendMax(5);
         float diff = param.mUnk04 * mUnk0C - now;
         float blend = now + MAX(-mUnk2C, MIN(mUnk2C, diff));
         model->mMotionSets[5].mBlendMax = MIN(1.0f, MAX(0.0f, blend));

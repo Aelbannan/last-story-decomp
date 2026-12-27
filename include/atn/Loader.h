@@ -67,6 +67,8 @@ public:
         PreloadWaitFile(PackFile* pack, LoadCore* core, const char* name, int index)
             : mPack(pack), mCore(core), mName(name), mIndex(index) {}
 
+        PackFile* GetPack() const { return mPack; }  // inlined in 0x8046DD60, the name is descriptive
+
         PackFile* mPack;                  // +0x00
         LoadCore* mCore;                  // +0x04
         static_string<0x40, char> mName;  // +0x08

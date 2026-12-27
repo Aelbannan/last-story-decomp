@@ -104,6 +104,20 @@ struct Trail {
     unsigned int mCapacity;  // +0x0C
 };
 
+// Bits in a std::vector: its destructor is a level of its own in 0x80239AB8. The names are descriptive.
+class BitArray {
+public:
+    void Resize(unsigned int num) { mBits.resize(num); }
+    bool Test(unsigned int i) const { return (mBits[i / 32] & GetMask(i)) != 0; }
+    void Set(unsigned int i) { mBits[i / 32] |= GetMask(i); }
+    void Reset(unsigned int i) { mBits[i / 32] &= ~GetMask(i); }
+
+private:
+    static unsigned int GetMask(unsigned int i) { return 1 << i % 32; }
+
+    std::vector<unsigned long> mBits;
+};
+
 // The points of all trails, cut into pieces of equal length. sizeof 0x1C.
 class EffTraceInfoAllocator {
 public:
@@ -116,10 +130,10 @@ public:
         mLength = length;
         mNum = num;
         mPoints.Create(length * num, MEMORY_TAG_7, "");
-        mUsed.resize(num);
+        mUsed.Resize(num);
     }
-    bool IsUsed(unsigned int i) const { return (mUsed[i / 32] & 1 << i % 32) != 0; }
-    void SetUsed(unsigned int i) { mUsed[i / 32] |= 1 << i % 32; }
+    bool IsUsed(unsigned int i) const { return mUsed.Test(i); }
+    void SetUsed(unsigned int i) { mUsed.Set(i); }
     EffTraceInfo* Alloc() {
         for (unsigned int i = 0; i < mNum; i++) {
             if (!IsUsed(i)) {
@@ -131,13 +145,13 @@ public:
     }
     void Free(EffTraceInfo* points) {
         unsigned int index = (points - mPoints.GetData()) / mLength;
-        mUsed[index / 32] &= ~(1 << index % 32);
+        mUsed.Reset(index);
     }
 
     unsigned int mLength;              // +0x00: points in a piece
     unsigned int mNum;                 // +0x04: pieces
     SimpleArray<EffTraceInfo> mPoints;   // +0x08
-    std::vector<unsigned long> mUsed;  // +0x10: one bit for each piece
+    BitArray mUsed;                     // +0x10: one bit for each piece
 };
 
 // sizeof 0x1B8, constructor 0x8022BE1C. The address behind a member names one access.
@@ -224,6 +238,8 @@ struct Emitter : NB_LINK {
             emitter->mDelete = 1;
         }
     }
+
+    Vector3 GetPosition() const { return mPosition; }  // inlined in 0x802328EC, the name is descriptive
 
     Locator mLocator;           // +0x08
     unsigned short mFlags;      // +0x18
@@ -342,6 +358,7 @@ public:
     void fn_802380D4(float step);                                                              // 0x802380D4: advances the .efp parts
 
     // Gives the points of the trail back. The name is descriptive.
+    void InitParticles();
     void FreeTrail(NB_PTCL* particle) {
         if (particle->mTrail.mPoints != 0) {
             mTrails.Free(particle->mTrail.mPoints);

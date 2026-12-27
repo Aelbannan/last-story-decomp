@@ -184,12 +184,12 @@ void ModelInstance::fn_8009EE30(const Matrix3x4& matrix) {
         mSphere.mCenter = mEntry->mModel.mBoundCenter;
         mSphere.mRadius = mEntry->mModel.mBoundRadius;
         mSphere.mCenter.fn_80011410(mtx);
-        mSphere.mRadius *= maxScale * mEntry->mModel.mUnk0AC;
+        mSphere.mRadius *= maxScale * mEntry->mModel.GetUnk0AC();
         if (mEntry->mModel.fn_8000DD04() != 0) {
             mAABB.mMin = mEntry->mModel.fn_8000DD04()->GetMin();
             mAABB.mMax = mEntry->mModel.fn_8000DD04()->GetMax();
             mAABB = mAABB.fn_8008F5F8(mtx);
-            mAABB = mAABB.fn_80070B60(mEntry->mModel.mUnk0AC);
+            mAABB = mAABB.fn_80070B60(mEntry->mModel.GetUnk0AC());
         }
     }
 }

@@ -125,6 +125,9 @@ atn/ColliUtil.cpp:
 
 atn/ColliBase.cpp:
 	.text       start:0x80056DB8 end:0x80059660
+	.rodata     start:0x80731058 end:0x807310C8
+	.data       start:0x80777588 end:0x807776C8
+	.sdata2     start:0x80880960 end:0x80880980
 
 atn/ColliData.cpp:
 	.text       start:0x80059660 end:0x8005B3CC
@@ -226,6 +229,7 @@ unk/unk_80079ECC.cpp:
 atn/LipSyncControl.cpp:
 	.text       start:0x8007A530 end:0x8007A994
 	.rodata     start:0x807318F8 end:0x80731910
+	.sdata      start:0x8087D760 end:0x8087D768
 	.sdata2     start:0x80880B48 end:0x80880B70
 
 atn/Material.cpp:

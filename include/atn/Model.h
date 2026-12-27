@@ -85,6 +85,7 @@ public:
 
     int GetMotionNo(int set) const { return mMotionSets[set].mMotionNo; }  // 0x80139F2C
     MotionBuffer* GetMotionBuffers() { return &mMotionBuffers[0]; }  // 0x80147A00, the name is descriptive
+    float GetMotionBlendMax(int set) const { return mMotionSets[set].mBlendMax; }  // inlined in 0x8007A7BC, descriptive
     bool IsMotionLoop(int set) const { return mMotionSets[set].mLoop; }    // inlined in 0x803F0764, descriptive name
     float GetMotionFrame(int set) const { return mMotionSets[set].mFrame; }
     void SetMotionFrame(int set, float frame) { mMotionSets[set].mFrame = frame; }

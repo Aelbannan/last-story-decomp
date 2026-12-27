@@ -81,8 +81,8 @@ void LensFlare::Render(RenderManager* render) {
 
     AABB screen = box.fn_8006FEBC();
     float origArea = (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y);
-    float width = GraphicsDevice::instance_->mWidth;
-    float height = GraphicsDevice::instance_->mHeight;
+    float width = GraphicsDevice::instance_->GetWidth();
+    float height = GraphicsDevice::instance_->GetHeight();
     screen.mMin.x = Clamp(screen.mMin.x, 0.0f, width);
     screen.mMin.y = Clamp(screen.mMin.y, 0.0f, height);
     screen.mMax.x = Clamp(screen.mMax.x, 0.0f, width);
@@ -126,10 +126,11 @@ void LensFlare::fn_80078938(float rate) {
 
     // The game sets these four corners up and does not draw them.
     DrawHelper::Vertex vertices[4];
-    vertices[0].Set(lightPos + up * 50.0f - right * 50.0f, 0xFFFFFFFF, Vector2(0.0f, 0.0f));
-    vertices[1].Set(lightPos + up * 50.0f + right * 50.0f, 0xFFFFFFFF, Vector2(1.0f, 0.0f));
-    vertices[2].Set(lightPos - up * 50.0f - right * 50.0f, 0xFFFFFFFF, Vector2(0.0f, 1.0f));
-    vertices[3].Set(lightPos - up * 50.0f + right * 50.0f, 0xFFFFFFFF, Vector2(1.0f, 1.0f));
+    unsigned int color = 0xFFFFFFFF;
+    vertices[0].Set(lightPos + up * 50.0f - right * 50.0f, color, Vector2(0.0f, 0.0f));
+    vertices[1].Set(lightPos + up * 50.0f + right * 50.0f, color, Vector2(1.0f, 0.0f));
+    vertices[2].Set(lightPos - up * 50.0f - right * 50.0f, color, Vector2(0.0f, 1.0f));
+    vertices[3].Set(lightPos - up * 50.0f + right * 50.0f, color, Vector2(1.0f, 1.0f));
 
     GXSetNumChans(1);
     GXSetNumTexGens(1);
@@ -156,8 +157,8 @@ void LensFlare::fn_80078938(float rate) {
 
     Vector3 screenPos = render->GetScreenPosition(lightPos);
     screenPos.z = 0.0f;
-    float width = GraphicsDevice::instance_->mWidth;
-    float height = GraphicsDevice::instance_->mHeight;
+    float width = GraphicsDevice::instance_->GetWidth();
+    float height = GraphicsDevice::instance_->GetHeight();
     Vector3 center(0.5f * width, 0.5f * height, 1.0f);
     Vector3 dir(screenPos.x - center.x, screenPos.y - center.y, 0.0f);
     up = Vector3(0.0f, 1.0f, 0.0f);

@@ -32,7 +32,7 @@ public:
             Clear();
         }
     }
-    void Set(const C* text) { Set(text, text != 0 ? strlen(text) : 0); }
+    void Set(const C* text) { Set(text, text != 0 ? GetLength(text) : 0); }
     SimpleStringBase& operator=(const SimpleStringBase& other) {
         Set(other.c_str());
         return *this;
@@ -46,6 +46,9 @@ public:
     }
 
 private:
+    // Inlined in 0x80080B34, a level of its own for strlen.
+    static int GetLength(const C* text) { return strlen(text); }
+
     C* mText;  // +0x00
 };
 

@@ -6,11 +6,11 @@ extern "C" int fn_8006969C();
 namespace atn {
 
 // Descriptive names.
-static inline void WriteSwapped(unsigned int value, unsigned int* out) {
-    __stwbrx(value, out, 0);
+static inline void SwapInPlace(unsigned int* value) {
+    __stwbrx(*value, value, 0);
 }
-static inline void WriteSwapped(unsigned short value, unsigned short* out) {
-    __sthbrx(value, out, 0);
+static inline void SwapInPlace(unsigned short* value) {
+    __sthbrx(*value, value, 0);
 }
 
 static const char sMagic[] = "XSF@";
@@ -42,9 +42,9 @@ void XSFFile::fn_805BEB58() {
         char* position = mBuffer + 4;
         XSFBlock* block = (XSFBlock*)position;
         while (block->mSize != 0) {
-            WriteSwapped(block->mSize, &block->mSize);
-            WriteSwapped(block->mDepth, &block->mDepth);
-            WriteSwapped(block->mFlags, &block->mFlags);
+            SwapInPlace(&block->mSize);
+            SwapInPlace(&block->mDepth);
+            SwapInPlace(&block->mFlags);
             position += block->mSize;
             block = (XSFBlock*)position;
         }

@@ -308,6 +308,7 @@ public:
 
     int GetLodNum() const { return mLodNum; }                // inlined in 0x803FEC54, the name is descriptive
     int GetLodNo() const { return mUnk008.mLodNo; }          // inlined in 0x80145334, the name is descriptive
+    float GetUnk0AC() const { return mUnk0AC; }            // inlined in 0x8009EE30, the name is descriptive
     // Inlined in 0x8056BD38, the name is descriptive.
     void SetLodNo(int lodNo) {
         mUnk20E = mUnk008.mLodNo;

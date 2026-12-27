@@ -12,7 +12,6 @@ struct ColliObjectData;
 class ColliObject : public ColliBase {
 public:
     ColliObject();
-    virtual ~ColliObject() {}
     virtual int Collide1(ColliEntry* entry, int count, Sphere* query,
                          unsigned int mask, unsigned int arg4);
     virtual int Collide2(ColliEntry* entry, int count, ColliSegment* query,

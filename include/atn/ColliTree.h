@@ -12,7 +12,6 @@ struct ColliTreeNode;
 class ColliTree : public ColliBase {
 public:
     ColliTree();
-    virtual ~ColliTree() {}
     virtual int Collide1(ColliEntry* entry, int count, Sphere* query,
                          unsigned int mask, unsigned int arg4);
     virtual int Collide2(ColliEntry* entry, int count, ColliSegment* query,
@@ -30,6 +29,8 @@ private:
     int fn_80059264(int arg0, int arg1, int count, ColliTreeNode* node, int arg4, int arg5, int arg6);  // 0x80059264
 
     LH_ColliTree mHandle;   // +0x3C
+    // Inlined in 0x80058EE4, the name is descriptive.
+    ColliTreeData* GetData() const { return mData44; }
     ColliTreeData* mData44; // +0x44
     Matrix3x4 mMatrix;    // +0x48
 };

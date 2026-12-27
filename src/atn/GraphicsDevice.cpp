@@ -1418,7 +1418,7 @@ void GraphicsDevice::fn_80075F58(int x, int y, int width, int height) {
     mViewportHeight = height;
     GXSetViewport(mOffset.x + mViewportX, mOffset.y + mViewportY, mViewportWidth + mOffset.x, mViewportHeight + mOffset.y,
                   0.0f, 1.0f);
-    GXSetScissor(mOffset.x + mViewportX, mOffset.y + mViewportY, mViewportWidth + mOffset.x, mViewportHeight + mOffset.y);
+    GXSetScissor(GetOffset().x + mViewportX, GetOffset().y + mViewportY, mViewportWidth + GetOffset().x, mViewportHeight + GetOffset().y);
 }
 
 void GraphicsDevice::fn_800760BC(int x, int y, int width, int height) {

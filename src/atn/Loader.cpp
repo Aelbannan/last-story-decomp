@@ -259,8 +259,8 @@ void Loader::LoopExecute() {
 
     int count = 0;
     for (std::list<PreloadWaitFile>::iterator it = mWaitFiles.begin(); it != mWaitFiles.end();) {
-        if (it->mPack->IsLoaded()) {
-            fn_8046C2D4(it->mPack, it->mCore, it->mName.c_str(), it->mIndex);
+        if (it->GetPack()->IsLoaded()) {
+            fn_8046C2D4(it->GetPack(), it->mCore, it->mName.c_str(), it->mIndex);
             it = mWaitFiles.erase(it);
             count++;
             if (count > 0x30) {
@@ -324,7 +324,7 @@ void Loader::Draw() {
         if (pack->mRefCount <= 0) {
             bool waiting = false;
             for (std::list<PreloadWaitFile>::iterator wait = mWaitFiles.begin(); wait != mWaitFiles.end(); ++wait) {
-                if (wait->mPack == pack) {
+                if (wait->GetPack() == pack) {
                     waiting = true;
                     break;
                 }

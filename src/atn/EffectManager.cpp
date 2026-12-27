@@ -443,8 +443,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
                     Vector3 position = entry.mPosition;
                     Vector3 rotation = entry.mRotation;
                     float scale = entry.mScale;
-                    Color color(entry.mColor.r * info->mColor.r, entry.mColor.g * info->mColor.g,
-                                entry.mColor.b * info->mColor.b, entry.mColor.a * info->mColor.a);
+                    Color color = entry.mColor * info->mColor;
                     position.fn_80011410(EulerMatrix(info->mRotation));
                     position *= info->mScale;
                     position += info->mPosition;

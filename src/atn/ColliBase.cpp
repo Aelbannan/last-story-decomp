@@ -1,11 +1,11 @@
 #include "atn/ColliBase.h"
 
-#include "atn/ColliBox.h"
-#include "atn/ColliCapsule.h"
-#include "atn/ColliData.h"
-#include "atn/ColliObject.h"
 #include "atn/ColliSphere.h"
+#include "atn/ColliCapsule.h"
+#include "atn/ColliBox.h"
+#include "atn/ColliObject.h"
 #include "atn/ColliTree.h"
+#include "atn/ColliData.h"
 #include "atn/ColliUtil.h"
 #include "atn/DrawHelper.h"
 #include "atn/MatrixUtil.h"
@@ -462,28 +462,28 @@ int ColliTree::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query, 
     return hits;
 }
 
-void ColliTree::Update(int arg0, int arg1, int arg2, int arg3) {
-    if (mData44 != 0 && mData44->mRoot != 0) {
-        DrawHelper::instance_->fn_8006297C(this, arg0, arg1, arg2, arg3, 1.0f);
-    }
-}
-
 void ColliTree::fn_80058EE4(ColliVec* grid) {
     if (grid->mIsEnabled == 0) {
         grid->mIsEnabled = this;
-        grid->mOrigin = mData44->mRoot->GetMin() + mData44->GetPosition();
-        grid->mMax = mData44->mRoot->GetMax() + mData44->GetPosition();
+        grid->mOrigin = GetData()->mRoot->GetMin() + GetData()->GetPosition();
+        grid->mMax = GetData()->mRoot->GetMax() + GetData()->GetPosition();
         grid->mW = 20.0f;
         grid->mNum = (int)((grid->mMax.x - grid->mOrigin.x) / grid->mW) + 1;
     } else {
         Vector3 gridMin = grid->mOrigin;
         Vector3 gridMax = grid->mMax;
-        Vector3 min = mData44->mRoot->GetMin() + mData44->GetPosition();
-        Vector3 max = mData44->mRoot->GetMax() + mData44->GetPosition();
+        Vector3 min = GetData()->mRoot->GetMin() + GetData()->GetPosition();
+        Vector3 max = GetData()->mRoot->GetMax() + GetData()->GetPosition();
         MinVector(&grid->mOrigin, &gridMin, &min);
         MaxVector(&grid->mMax, &gridMax, &max);
         grid->mW = 20.0f;
         grid->mNum = (int)((grid->mMax.x - grid->mOrigin.x) / grid->mW) + 1;
+    }
+}
+
+void ColliTree::Update(int arg0, int arg1, int arg2, int arg3) {
+    if (mData44 != 0 && mData44->mRoot != 0) {
+        DrawHelper::instance_->fn_8006297C(this, arg0, arg1, arg2, arg3, 1500.0f);
     }
 }
 
@@ -507,14 +507,15 @@ int ColliTree::fn_80059264(int arg0, int arg1, int count, ColliTreeNode* node, i
                     color = 0xFFFFFFFF;
                 }
             }
+            const ColliTriangle& triangle = item->mTriangle;
             GXBegin(GX_LINESTRIP, GX_VTXFMT0, 4);
-            GXPosition3f32(item->mTriangle.mVertex0.x, item->mTriangle.mVertex0.y, item->mTriangle.mVertex0.z);
+            GXPosition3f32(triangle.mVertex0.x, triangle.mVertex0.y, triangle.mVertex0.z);
             GXColor1u32(color << 8 | color >> 24);
-            GXPosition3f32(item->mTriangle.mVertex1.x, item->mTriangle.mVertex1.y, item->mTriangle.mVertex1.z);
+            GXPosition3f32(triangle.mVertex1.x, triangle.mVertex1.y, triangle.mVertex1.z);
             GXColor1u32(color << 8 | color >> 24);
-            GXPosition3f32(item->mTriangle.mVertex2.x, item->mTriangle.mVertex2.y, item->mTriangle.mVertex2.z);
+            GXPosition3f32(triangle.mVertex2.x, triangle.mVertex2.y, triangle.mVertex2.z);
             GXColor1u32(color << 8 | color >> 24);
-            GXPosition3f32(item->mTriangle.mVertex0.x, item->mTriangle.mVertex0.y, item->mTriangle.mVertex0.z);
+            GXPosition3f32(triangle.mVertex0.x, triangle.mVertex0.y, triangle.mVertex0.z);
             GXColor1u32(color << 8 | color >> 24);
             GXEnd();
             count += 3;

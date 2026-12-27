@@ -147,6 +147,15 @@ void fn_802339A8(Vector3* velocity, NB_PTCL* particle, int index, const Emitter*
 void fn_80233B40(Color* color, NB_PTCL* particle, int index, const Emitter* emitter);
 void fn_80233D74(NB_PTCL* particle, const EffectParam* param);
 
+// Inlined in 0x8022B850; the name is descriptive.
+inline void NB_EFF_DIRECTOR::InitParticles() {
+    for (int i = 0; i < mParticleNum; i++) {
+        FreeTrail(&mParticles[i]);
+        mParticles[i].mTexture = 0;
+    }
+    fn_8023793C(&mUnk1C, &mFreeParticles, mParticles, sizeof(NB_PTCL), mParticleNum);
+}
+
 // 0x8022B850
 void NB_EFF_DIRECTOR::fn_8022B850(int emitterNum, int particleNum, int efpNum) {
     mEmitterNum = emitterNum;
@@ -155,13 +164,9 @@ void NB_EFF_DIRECTOR::fn_8022B850(int emitterNum, int particleNum, int efpNum) {
     mParticles = new (MEMORY_TAG_7, "", "", 0) NB_PTCL[particleNum];
     mEfpNum = efpNum;
     mEfps = new (MEMORY_TAG_7, "", "", 0) EfpInstance[efpNum];
-    mTrails.Create(64, 288);
+    fn_8022BEAC(288);
     fn_8023793C(&mUsedEmitters, &mFreeEmitters, mEmitters, sizeof(Emitter), mEmitterNum);
-    for (int i = 0; i < mParticleNum; i++) {
-        FreeTrail(&mParticles[i]);
-        mParticles[i].mTexture = 0;
-    }
-    fn_8023793C(&mUnk1C, &mFreeParticles, mParticles, sizeof(NB_PTCL), mParticleNum);
+    InitParticles();
 }
 
 // 0x8022BEAC
@@ -1555,7 +1560,7 @@ void NB_EFF_DIRECTOR::fn_802328EC(Emitter* emitter, int num) {
         return;
     }
     for (int i = 0; i < num; i++) {
-        Vector3 position = emitter->mPosition;
+        Vector3 position = emitter->GetPosition();
         fn_8022C9C8(&emitter->mLocator, &emitter->mMatrix, &sMatrix, &emitter->mPosition, emitter->mParam->mFlags);
         position = position - emitter->mPosition;
         fn_802301EC(emitter, emitter->mParam, &sMatrix);

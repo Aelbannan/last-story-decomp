@@ -27,7 +27,6 @@ public:
 
     Rain();                                      // 0x800B1B28
     virtual ~Rain();                             // slot 0, 0x800B1BAC
-    virtual int VFunc01();
     virtual void Render(RenderManager* render);  // slot 2, 0x800B1C30
     virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum,
                         AABB* box);               // slot 3, 0x800B2E18

@@ -69,7 +69,7 @@ public:
         return alpha << 24 | red << 16 | green << 8 | blue;
     }
 
-    static unsigned int ToByte(float value) {
+    static unsigned int ToByte(const float& value) {
         return value >= 1.0f ? 255 : value <= 0.0f ? 0 : (unsigned int)(value * 255.0f + 0.5f);
     }
 

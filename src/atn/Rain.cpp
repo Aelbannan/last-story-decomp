@@ -7,6 +7,7 @@
 #include "atn/MindowsFolder.h"
 #include "atn/RenderManager.h"
 
+#include <macros.h>
 #include <revolution/GX.h>
 #include <revolution/MTX.h>
 
@@ -147,6 +148,7 @@ void Rain::fn_800B257C(Unk08* drop, bool init) {
 }
 
 void Rain::fn_800B28F8(const Rain* from, const Rain* to, float rate) {
+    int count = MAX(from->mCount, to->mCount);  // not used, but compared in the game
     mCount = (int)Lerp((float)from->mCount, (float)to->mCount, rate);
     mCount = mCount < (int)mUnk08.size() ? mCount : (int)mUnk08.size();
     mBox.mMin = Lerp(from->mBox.mMin, to->mBox.mMin, rate);
