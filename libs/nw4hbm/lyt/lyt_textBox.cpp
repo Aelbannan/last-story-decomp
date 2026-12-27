@@ -39,15 +39,16 @@ int CalcLineRectImpl(ut::Rect* pRect, ut::TextWriterBase<T>* pWriter,
                      const T* pStr, int len, f32 width, bool* pHasNextLine) {
     ut::PrintContext<T> context = { pWriter, pStr };
 
-    ut::CharStrmReader reader = pWriter->GetFont()->GetCharStrmReader();
-
-    pRect->left = 0.0f;
-    pRect->right = 0.0f;
+    const ut::Font* pFont = pWriter->GetFont();
 
     f32 lineWidth = 0.0f;
     bool charSpace = false;
     const T* pPrevStream = NULL;
 
+    ut::CharStrmReader reader = pFont->GetCharStrmReader();
+
+    pRect->left = 0.0f;
+    pRect->right = 0.0f;
     pRect->top = ut::Min(0.0f, pWriter->GetLineHeight());
     pRect->bottom = ut::Max(0.0f, pWriter->GetLineHeight());
 
@@ -192,12 +193,6 @@ int CalcLineStrNum(f32* pWidth, ut::TextWriterBase<T>* pWriter, const T* pStr,
 
     return num;
 }
-
-template int CalcLineRectImpl<wchar_t>(ut::Rect*, ut::TextWriterBase<wchar_t>*,
-                                        const wchar_t*, int, f32, bool*);
-template void CalcStringRectImpl<wchar_t>(ut::Rect*,
-                                           ut::TextWriterBase<wchar_t>*,
-                                           const wchar_t*, int, f32);
 
 } // namespace
 

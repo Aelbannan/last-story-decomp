@@ -3601,6 +3601,9 @@ revolution/hbm/HBMCommon.cpp:
 
 revolution/hbm/HBMBase.cpp:
 	.text       start:0x805C3FE0 end:0x805CC8E0
+	.rodata     start:0x80764198 end:0x80764518
+	.data       start:0x807980D8 end:0x80798DF0
+	.bss        start:0x807CA148 end:0x807CA1C8
 
 nw4hbm/lyt/lyt_animation.cpp:
 	.text       start:0x805CC8E0 end:0x805CD488
@@ -3658,6 +3661,9 @@ nw4hbm/lyt/lyt_resourceAccessor.cpp:
 nw4hbm/lyt/lyt_textBox.cpp:
 	.text       start:0x805D4260 end:0x805D56B0
 	.ctors      start:0x8072D3F4 end:0x8072D3F8
+	.rodata     start:0x807645B0 end:0x807645C8
+	.data       start:0x80799228 end:0x807992D8
+	.bss        start:0x807CA210 end:0x807CA218
 
 nw4hbm/lyt/lyt_window.cpp:
 	.text       start:0x805D56B0 end:0x805D7CD4
@@ -3708,6 +3714,9 @@ nw4hbm/ut/ut_TagProcessorBase.cpp:
 nw4hbm/ut/ut_TextWriterBase.cpp:
 	.text       start:0x805DB270 end:0x805E06D4
 	.ctors      start:0x8072D3FC end:0x8072D400
+	.rodata     start:0x80764630 end:0x80764648
+	.data       start:0x8079A730 end:0x8079A738
+	.bss        start:0x807CA238 end:0x807CA268
 
 revolution/hbm/mix.c:
 	.text       start:0x805E06E0 end:0x805E2050
@@ -5077,8 +5086,9 @@ Runtime/runtime.c:
 
 Runtime/__init_cpp_exceptions.cpp:
 	.text       start:0x80696578 end:0x806965E8
-	.ctors      start:0x8072D2A0 end:0x8072D2A4
-	.dtors      start:0x8072D440 end:0x8072D448
+	.ctors      start:0x8072D2A0 end:0x8072D2A4 rename:.ctors$10
+	.dtors      start:0x8072D440 end:0x8072D444 rename:.dtors$10
+	.dtors      start:0x8072D444 end:0x8072D448 rename:.dtors$15
 	.sdata      start:0x8087ED28 end:0x8087ED30
 
 Runtime/Gecko_ExceptionPPC.cp:

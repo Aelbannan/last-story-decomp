@@ -4,7 +4,8 @@
 
 //receive buffer for the gdev transport
 #define GDEV_RECV_BUFFER_SIZE 0x500
-ui8 gRecvBuf[GDEV_RECV_BUFFER_SIZE];
+//inferred: with the initializer the buffer stands in front of gRecvCB in .bss, as in the game (0x8082FFA8, 0x808304A8)
+ui8 gRecvBuf[GDEV_RECV_BUFFER_SIZE] = {0};
 CircleBuffer gRecvCB;
 bool gIsInitialized;
 

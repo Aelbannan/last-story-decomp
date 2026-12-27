@@ -62,6 +62,21 @@ void MapPartsGimmickLoc::Slot8(atn::CsvTab& csv) {
     } while (word != 0 && strcmp("", word) != 0);
 }
 
+// Loads the texture of a locator file. Without a name it takes the one from the file, which lies in the
+// folder "textures" next to it. Inlined in 0x80497374, the name is descriptive.
+static inline void LoadTexture(atn::static_string<0x80, char>& name, const atn::LH_Binary& handle,
+                               const atn::LocatorFile* file, atn::Texture& texture) {
+    if (name == "" && strcmp(file->mTextureName, "") != 0) {
+        std::string path = atn::FileGetBranchPath(handle.GetName());
+        path += "/textures/";
+        path += file->mTextureName;
+        name = path.c_str();
+    }
+    if (!(name == "")) {
+        texture.LoadRequest(name.c_str());
+    }
+}
+
 bool MapPartsGimmickLoc::Query() {
     switch (mUnk50) {
     case 0:
@@ -74,15 +89,7 @@ bool MapPartsGimmickLoc::Query() {
         }
         if (mFile.GetState() == 3) {
             const atn::LocatorFile* file = (const atn::LocatorFile*)(mFile.GetBuffer() + 0x10);
-            if (mName == "" && strcmp(file->mTextureName, "") != 0) {
-                std::string path = atn::FileGetBranchPath(mFile.GetName());
-                path += "/textures/";
-                path += file->mTextureName;
-                mName = path.c_str();
-            }
-            if (!(mName == "")) {
-                mTexture.LoadRequest(mName.c_str());
-            }
+            LoadTexture(mName, mFile, file, mTexture);
         }
         mUnk50 = 1;
     case 1:
@@ -112,7 +119,8 @@ bool MapPartsGimmickLoc::Query() {
         if (mActive == 0) {
             mActive = 1;
             for (unsigned int i = 0; i < mBeInfos.size(); i++) {
-                mBeInfos[i].mWait = mBeInfos[i].mInterval > 0 ? rand() % mBeInfos[i].mInterval : 0;
+                int interval = mBeInfos[i].mInterval;
+                mBeInfos[i].mWait = interval > 0 ? rand() % interval : 0;
             }
         }
         if (TownTask::instance_ != 0 && TownTask::instance_->IsQueriedTask()) {

@@ -1103,7 +1103,7 @@ void ModelBase::fn_80092A4C() {
         float distance = (sphere.mCenter - camera.mPosition).fn_8000D3A4() - sphere.mRadius;
         mUnk20E = mUnk008.mLodNo;
         distance = 0.0f > distance ? 0.0f : distance;
-        float scale = tanf(camera.mAngleOfView) / tanf(M_PI / 6.0);
+        float scale = tanf(camera.mAngleOfView) / tanf((float)M_PI / 3.0f);
         distance *= scale;
         for (mUnk008.mLodNo = mLodNum - 1; mUnk008.mLodNo != 0; mUnk008.mLodNo--) {
             float lodDistance = mLod[mUnk008.mLodNo].mUnk0C;

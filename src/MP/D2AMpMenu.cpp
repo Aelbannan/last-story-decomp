@@ -164,7 +164,7 @@ bool D2AMpMenu::Query() {
             // The width is not used.
             atn::Font::instance_->GetFontSizeUnicode(16.0f, text->GetValue(0, 0).c_str(), true, 1, 0.0f);
         }
-        lbl_8087F580->fn_804A5CD8(5.0f);
+        lbl_8087F580->fn_804A5CD8(-100.0f);
         lbl_8087F5A0->fn_804B4770(-1);
         return true;
     }

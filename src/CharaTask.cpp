@@ -6568,7 +6568,7 @@ bool CharaTask::fn_80156120(const CharaTask* other) const {
         atn::Vector3 direction = other->mPosition - mPosition;
         direction.y = 0.0f;
         direction.fn_800F7FF0();
-        if (direction.fn_801A03E8(fn_8014052C()) > 0.707107f) {
+        if (direction.fn_801A03E8(fn_8014052C()) > 0.70710677f) {
             result = true;
         }
     }
@@ -8608,7 +8608,7 @@ bool CharaTask::fn_80174104(const atn::Vector3& position, const atn::Vector3& di
         if ((entry.mUnk3C & 0x10) == 0x10) {
             return false;
         }
-        if (entry.mUnk28.fn_801A03E8(-forward) > (float)cos(M_PI / 9.0) && (entry.mUnk3C & 0x800) == 0x800) {
+        if (entry.mUnk28.fn_801A03E8(-forward) > cosf((float)M_PI / 9.0f) && (entry.mUnk3C & 0x800) == 0x800) {
             atn::ColliEntry sideEntry;
             atn::Vector3 side = forward.fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f)) * 3.0f;
             entry.mUnk3C = 0;

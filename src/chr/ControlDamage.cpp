@@ -14,7 +14,7 @@
 #include "atn/RenderConfig.h"
 #include "atn/Scene.h"
 #include "chr/ControlExtern.h"
-#include "chr/FunctionPair.h"
+#include "chr/DoubleFunction.h"
 #include "gmk/ScriptParam.h"
 #include "revolution/mtx.h"
 
@@ -425,8 +425,8 @@ int ControlRevival::VFunc01() {
 
 boost::function<void()> ControlRevival::VFunc02() const {
     if (mOwner->mType != 0 && mOwner->mPrevCtrlMode != 7) {
-        return FunctionPair(boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false),
-                            boost::bind(&CharaTask::fn_8015ECC4, mOwner));
+        return DoubleFunction(boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false),
+                              boost::bind(&CharaTask::fn_8015ECC4, mOwner));
     }
     return boost::bind(&CharaTask::fn_8015ECC4, mOwner);
 }

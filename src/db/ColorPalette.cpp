@@ -30,12 +30,11 @@ static const char* const sColorNames[NUM_COLORS + 1] = {
     "rr01", "rr02", "rr03", "rr04", "bb01", "bb02", "bb03", "bb04",
     "",
 };
-static const char* const sEffectNames[NUM_EFFECTS + 1] = {
+static const char* const sEffectNames[NUM_EFFECTS] = {
     "ef001", "ef002", "ef003", "ef011", "ef021", "ef022", "ef031", "ef041",
     "ef051", "ef052", "ef053", "ef061", "ef062", "ef071", "ef072", "ef073",
     "ef081", "ef082", "ef083", "ef091", "ef092", "ef093", "ef101", "ef102",
     "ef111", "ef112", "ef113", "ef121", "ef122", "ef123", "ef124", "",
-    "",
 };
 static const char* sInvisibleNames[NUM_INVISIBLES] = {"inv_up", "inv_low"};
 
@@ -245,6 +244,7 @@ const char* fn_8020BD3C(int no) {
     return sColorNames[NUM_COLORS];
 }
 
+// Without a valid number the game reads one entry behind the table (here and below).
 const char* fn_8020BD78(int no) {
     if (0 <= no && no < NUM_EFFECTS) {
         return sEffectNames[no];

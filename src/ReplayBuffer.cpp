@@ -41,7 +41,7 @@ inline unsigned char FloatToByte(float value) {
 // Turns the spine and the hips, 54 degrees at most for the spine.
 void fn_8056A850(float angle, atn::Matrix3x4* matrix, const atn::NodeChunk& node,
                  const atn::ModelNodeCallbackContext& context) {
-    const float limit = 54.0f * (float)M_PI / 180.0f;
+    const float limit = 54.0f / 180.0f * (float)M_PI;
     const char* name = node.mName;
     if (strcmp(name, "spine") == 0) {
         if (fabsf(angle) > limit) {

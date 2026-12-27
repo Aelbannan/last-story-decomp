@@ -31,6 +31,7 @@ public:
     virtual float VFunc22() const;  // slot 22, 0x80189B28
 
 protected:
+    const db::MotionAttack* GetHitTimes() const { return mUnk08; }  // inlined in 0x801899B0, the name is descriptive
     void SetHitTimes();  // inlined in every constructor, the name is descriptive
     float GetStartFrame() const;  // inlined in the constructors of the normal attacks, the name is descriptive
 

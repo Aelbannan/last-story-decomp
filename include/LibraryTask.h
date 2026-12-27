@@ -2,13 +2,14 @@
 #ifndef LIBRARYTASK_H
 #define LIBRARYTASK_H
 
-#include "BookTask.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskInstance.h"
 #include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/Task.h"
 #include "std/vector.h"
+
+class BookTask;
 
 // The library: a list of books and the open book. sizeof 0xB0 (0x80468F54), constructor 0x80468FBC, vtable 0x8078FAF0.
 class LibraryTask : public atn::Task {

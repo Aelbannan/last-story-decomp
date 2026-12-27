@@ -24,13 +24,13 @@ public:
     // The implicit destructors are at 0x8068BAC0 and 0x8068C040.
 
 protected:
-    virtual void imbue(const std::locale& loc);         // 0x8068FB84, 0x8068F138
-    virtual base* setbuf(charT* s, std::streamsize n);  // 0x8068F9B8, 0x8068EF6C
-    virtual int sync();                                 // 0x8068FA48, 0x8068EFFC
     virtual std::streamsize showmanyc();                // 0x8068F630, 0x8068EBD0
     virtual int_type underflow();                       // 0x8068F658, 0x8068EBF8
     virtual int_type uflow();                           // 0x8068F6D0, 0x8068EC74
     virtual int_type pbackfail(int_type c);             // 0x8068F74C, 0x8068ECF4
+    virtual base* setbuf(charT* s, std::streamsize n);  // 0x8068F9B8, 0x8068EF6C
+    virtual int sync();                                 // 0x8068FA48, 0x8068EFFC
+    virtual void imbue(const std::locale& loc);         // 0x8068FB84, 0x8068F138
 
 private:
     enum { max_bytes = 12 };

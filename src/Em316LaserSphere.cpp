@@ -177,14 +177,14 @@ void Em316LaserSphere::LoopExecute() {
         if (mStatus.fn_80316F74() || (mStatus.mUnk0C & 0x800000) == 0x800000 ||
             (mStatus.mUnk0C & 0x1000000) == 0x1000000) {
             atn::Material* material = mModel.fn_80092954("em316_light");
-            atn::Color color = atn::fn_8000DD14(material->GetUnk18());
+            atn::Color color(material->GetUnk18());
             color.r = MAX(0.2f, color.r - 0.1f);
             color.g = MAX(0.2f, color.g - 0.1f);
             color.b = MAX(0.2f, color.b - 0.1f);
             material->SetUnk18(atn::fn_80316FC0(color));
         } else {
             atn::Material* material = mModel.fn_80092954("em316_light");
-            atn::Color color = atn::fn_8000DD14(material->GetUnk18());
+            atn::Color color(material->GetUnk18());
             color.r = MIN(0.6f, color.r + 0.1f);
             color.g = MIN(0.6f, color.g + 0.1f);
             color.b = MIN(0.6f, color.b + 0.1f);

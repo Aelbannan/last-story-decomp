@@ -1855,7 +1855,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3& position, atn::Vector3& directio
                     } else {
                         direction.fn_800F7FF0();
                     }
-                    if (direction.fn_801A03E8(camera.GetDirection()) < 0.258819f) {
+                    if (direction.fn_801A03E8(camera.GetDirection()) < 0.25881904f) {
                         direction = camera.GetDirection();
                     }
                 }
@@ -1882,7 +1882,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3& position, atn::Vector3& directio
                 } else {
                     direction.fn_800F7FF0();
                 }
-                if (direction.fn_801A03E8(camera.GetDirection()) < 0.258819f) {
+                if (direction.fn_801A03E8(camera.GetDirection()) < 0.25881904f) {
                     direction = camera.GetDirection();
                 }
             }

@@ -396,12 +396,13 @@ cflags_rel = [
     "-sdata2 0",
 ]
 
-config.linker_version = "GC/1.3.2"
+config.linker_version = "GC/2.7"
 
 # Determined toolchain (verified against the original binary, see README):
-# - Linker:  GC/1.3.2 (mwld 2.4.2) — the ONLY linker that reproduces the DOL
-#   byte-exactly (newer mwlds drop the leading __init_cpp_exceptions entry from
-#   .ctors; 4.x mwlds crash under wibo).
+# - Linker:  GC/2.7 — reproduces the DOL byte-exactly with __init_cpp_exceptions
+#   linked from source: it puts the sections .ctors$10, .dtors$10 and .dtors$15
+#   into .ctors and .dtors. GC/1.3.2 does the same DOL only as long as that file
+#   is not linked (it puts these sections into extab).
 # - Compiler: mwcc Ver 4.1/4.2 (GC/3.0a3 through 3.0a5.2) — the runtime
 #   functions (__init_cpp_exceptions, __destroy_global_chain, ...) compile
 #   byte-identically with any of these and differ from all other versions.
@@ -557,7 +558,7 @@ config.libs.append({
         Object(NonMatching, "LastCocoonEgg.cpp"),
         Object(NonMatching, "LastCocoonImago.cpp"),
         Object(NonMatching, "LastCocoonQuadruped.cpp"),
-        Object(NonMatching, "LibraryTask.cpp"),
+        Object(Matching, "LibraryTask.cpp"),
         Object(NonMatching, "LogMessageTask.cpp"),
         Object(Matching, "main.cpp"),
         Object(Matching, "MapPartsArea.cpp"),
@@ -986,7 +987,7 @@ config.libs.append({
         Object(Matching, "gmk/WaterLevel.cpp"),
         Object(NonMatching, "gmk/WindyItem.cpp"),
         Object(NonMatching, "Bullet.cpp"),
-        Object(NonMatching, "HomingBullet.cpp"),
+        Object(Matching, "HomingBullet.cpp"),
         Object(NonMatching, "Np131LivingArmor.cpp"),
         Object(Matching, "EnemyTask.cpp"),
         Object(Matching, "SpecialEnemyBase.cpp"),
@@ -1479,7 +1480,7 @@ config.libs.append({
         Object(Matching, "revolution/hbm/HBMRemoteSpk.cpp"),
         Object(Matching, "revolution/hbm/HBMAxSound.cpp"),
         Object(Matching, "revolution/hbm/HBMCommon.cpp"),
-        Object(NonMatching, "revolution/hbm/HBMBase.cpp"),
+        Object(Matching, "revolution/hbm/HBMBase.cpp"),
         Object(Matching, "revolution/hbm/seq.c"),
     ],
 })
@@ -1580,13 +1581,13 @@ config.libs.append({
         Object(Matching, "nw4hbm/lyt/lyt_common.cpp"),
         Object(Matching, "nw4hbm/ut/ut_CharWriter.cpp"),
         Object(Matching, "nw4hbm/ut/ut_ResFontBase.cpp"),
-        Object(NonMatching, "nw4hbm/ut/ut_TextWriterBase.cpp"),
+        Object(Matching, "nw4hbm/ut/ut_TextWriterBase.cpp"),
         Object(Matching, "nw4hbm/lyt/lyt_animation.cpp"),
         Object(Matching, "nw4hbm/lyt/lyt_layout.cpp"),
         Object(NonMatching, "nw4hbm/lyt/lyt_material.cpp"),
         Object(NonMatching, "nw4hbm/lyt/lyt_pane.cpp"),
         Object(Matching, "nw4hbm/lyt/lyt_picture.cpp"),
-        Object(NonMatching, "nw4hbm/lyt/lyt_textBox.cpp"),
+        Object(Matching, "nw4hbm/lyt/lyt_textBox.cpp"),
         Object(Matching, "nw4hbm/lyt/lyt_window.cpp"),
         Object(Matching, "nw4hbm/lyt/lyt_arcResourceAccessor.cpp", mw_version="Wii/1.0a"),
         Object(Matching, "nw4hbm/lyt/lyt_bounding.cpp"),
@@ -1647,7 +1648,7 @@ config.libs.append({
         Object(Matching, "MSL_C/MSL_Common/ansi_files.c"),
         Object(Matching, "MSL_C/MSL_Common/buffer_io.c"),
         Object(Matching, "MSL_C/MSL_Common/char_io.c"),
-        Object(NonMatching, "MSL_C/MSL_Common/mem_funcs.c"),
+        Object(Matching, "MSL_C/MSL_Common/mem_funcs.c"),
         Object(Matching, "MSL_C/MSL_Common/rand.c"),
         Object(Matching, "MSL_C/MSL_Common/signal.c"),
         Object(Matching, "MSL_C/MSL_Common/strtold.c"),
@@ -1669,7 +1670,7 @@ config.libs.append({
         Object(Matching, "MSL_C/PPC_EABI/abort_exit_ppc_eabi.c"),
         Object(Matching, "MSL_C/PPC_EABI/uart_console_io_gcn.c"),
         Object(Matching, "Runtime/__va_arg.c", cflags=cflags_runtime_ppc),
-        Object(NonMatching, "MetroTRK/custconn/cc_gdev.c", mw_version="Wii/1.0a", cflags=cflags_trk),
+        Object(Matching, "MetroTRK/custconn/cc_gdev.c", mw_version="Wii/1.0a", cflags=cflags_trk),
         Object(Matching, "MetroTRK/dolphin_trk_glue.c", mw_version="Wii/1.0a", cflags=cflags_trk, extra_cflags=["-str","pool"]),
         Object(Matching, "MetroTRK/string_TRK.c", mw_version="Wii/1.0a", cflags=cflags_trk),
         Object(Matching, "MetroTRK/target_options.c", mw_version="Wii/1.0a", cflags=cflags_trk),
@@ -1704,9 +1705,8 @@ config.libs.append({
         Object(Matching, "Runtime/__mem.c", cflags=cflags_runtime_ppc),
         Object(Matching, "Runtime/NMWException.cp", cflags=cflags_runtime_ppc, extra_cflags=["-Cpp_exceptions","on"]),
         Object(Matching, "Runtime/MWRTTI.cp", cflags=cflags_runtime_ppc, extra_cflags=["-Cpp_exceptions","on","-RTTI","on"]),
-        # Not linked: extab ends 2 bytes short, a later file with stripped extab entries pads it.
-        Object(NonMatching, "Runtime/Gecko_ExceptionPPC.cp", cflags=cflags_runtime_ppc, extra_cflags=["-Cpp_exceptions","on","-RTTI","on"]),
-        Object(NonMatching, "Runtime/__init_cpp_exceptions.cpp", cflags=cflags_runtime_ppc),
+        Object(Matching, "Runtime/Gecko_ExceptionPPC.cp", cflags=cflags_runtime_ppc, extra_cflags=["-Cpp_exceptions","on","-RTTI","on"]),
+        Object(Matching, "Runtime/__init_cpp_exceptions.cpp", cflags=cflags_runtime_ppc),
     ],
 })
 config.libs.append({

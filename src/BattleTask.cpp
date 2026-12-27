@@ -4117,7 +4117,7 @@ void BattleTask::fn_80103FD4() {
         if (hate.mChara->mType != 2 && hate.mChara->GetUnk12A4_80() && !hate.mChara->IsUnkM()) {
             hate.mUnk248 = MIN(MAX(hate.mUnk248 - 1.0f / 15.0f, 0.0f), 1.0f);
         } else if (hate.mChara->GetType() == 0 && hate.mChara->mCtrlMode == 5) {
-            hate.mUnk248 = MIN(MAX(hate.mUnk248 - 1.0f / 75.0f, 0.0f), 1.0f);
+            hate.mUnk248 = MIN(MAX(hate.mUnk248 - 1.0f / 15.0f * 0.2f, 0.0f), 1.0f);
         } else {
             hate.mUnk248 = MIN(MAX(hate.mUnk248 + 1.0f / 15.0f, 0.0f), 1.0f);
         }

@@ -29,10 +29,6 @@ class range_map {
 public:
     // sizeof 0x8
     struct range {
-        range(const charT& first, const charT& last, const T& first_value, const T& last_value)
-            : lo(first), hi(last), slope(first != last ? charT((last_value - first_value) / (last - first)) : charT(0)),
-              offset(first_value - slope * first) {}
-
         charT lo;  // +0x0
         charT hi;  // +0x2
         charT slope;   // +0x4
@@ -43,7 +39,9 @@ public:
     void insert(const charT& lo, const charT& hi, const T& value) { insert(lo, hi, value, value); }
 
     T operator[](const charT& c) const {
-        typename vector<range>::const_iterator it = lower_bound(mRanges.begin(), mRanges.end(), c, before());
+        typename vector<range>::const_iterator b = mRanges.begin();
+        typename vector<range>::const_iterator e = mRanges.end();
+        typename vector<range>::const_iterator it = lower_bound(b, e, c, before());
         if (it == mRanges.end() || !contains(*it, c)) {
             return T();
         }
@@ -53,6 +51,7 @@ public:
 private:
     struct before {
         bool operator()(const range& r, const charT& c) const { return r.hi < c; }
+        bool operator()(const range& a, const range& b) const { return a.hi < b.lo; }
     };
     static bool contains(const range& r, const charT& c) { return !(c < r.lo) && !(r.hi < c); }
 
@@ -62,14 +61,20 @@ private:
 // 0x806943B8 for the case, 0x806945A4 for the classes.
 template <class charT, class T>
 void range_map<charT, T>::insert(const charT& lo, const charT& hi, const T& first, const T& last) {
-    range r(lo, hi, first, last);
-    typename vector<range>::iterator it = lower_bound(mRanges.begin(), mRanges.end(), r.lo, before());
+    range r;
+    r.lo = lo;
+    r.hi = hi;
+    r.slope = lo != hi ? charT((last - first) / (hi - lo)) : charT(0);
+    r.offset = first - r.slope * lo;
+    typename vector<range>::iterator b = mRanges.begin();
+    typename vector<range>::iterator e = mRanges.end();
+    typename vector<range>::iterator it = lower_bound(b, e, r, before());
     if (it == mRanges.end() || r.hi < it->lo) {
         mRanges.insert(it, r);
         return;
     }
-    range old = *it;
     long index = it - mRanges.begin();
+    range old = *it;
     if (old.lo < r.lo) {
         it->hi = r.lo - 1;
         ++it;

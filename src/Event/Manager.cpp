@@ -2257,28 +2257,28 @@ void Manager::MoveCurve::fn_80489D08(int type) {
         mCurve = new (MEMORY_TAG_1, "", "", 0) atn::ConstantCurve(1.0f);
         break;
     case 1:
-        mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, 3.14159f, 0.0f);
+        mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, (float)M_PI, 0.0f);
         break;
     case 2:
-        mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, 3.14159f, 0.0f);
+        mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, (float)M_PI, 0.0f);
         mCurve2 = new (MEMORY_TAG_1, "", "", 0) atn::ConstantCurve(0.5f);
         break;
     case 3:
-        mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, 3.14159f, 3.14159f);
+        mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, (float)M_PI, (float)M_PI);
         mCurve2 = new (MEMORY_TAG_1, "", "", 0) atn::ConstantCurve(1.5f);
         break;
-    case 4:
-        mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, 1.5708f, 0.0f);
+    case 6:
+        mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, (float)M_PI / 2.0f, 0.0f);
         break;
     case 5:
-        mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, 1.5708f, 1.5708f);
+        mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, (float)M_PI / 2.0f, (float)M_PI / 2.0f);
         break;
-    case 6:
-        mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, 3.14159f, -1.5708f);
+    case 4:
+        mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, (float)M_PI, -(float)M_PI / 2.0f);
         mCurve2 = new (MEMORY_TAG_1, "", "", 0) atn::ConstantCurve(1.0f);
         break;
     case 7:
-        mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, 3.14159f, 1.5708f);
+        mCurve = new (MEMORY_TAG_1, "", "", 0) atn::SinusCurve(1.0f, (float)M_PI, (float)M_PI / 2.0f);
         mCurve2 = new (MEMORY_TAG_1, "", "", 0) atn::ConstantCurve(1.0f);
         break;
     default:

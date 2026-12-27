@@ -162,7 +162,7 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
                 case L'f': {
                     float real = va_arg(args, double);
                     int whole = real;
-                    value = fabsf((real - whole) * 100000.0f);
+                    value = fabsf((real - whole) * 10000000.0f);
                     if (value > 0) {
                         value += 5;
                     }

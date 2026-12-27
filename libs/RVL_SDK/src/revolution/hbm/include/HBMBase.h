@@ -221,6 +221,7 @@ public:
 private:
     static HomeButton* spHomeButtonObj;
     static OSMutex sMutex;
+    static WPADInfo sWpadInfo[WPAD_MAX_CONTROLLERS];
 
     // TODO(kiwi) Document states
     // Member offsets below are the retail layout (verified against the
@@ -264,8 +265,7 @@ private:
     char* mpLayoutName;                                        // at 0xB0
     char* mpAnmName;                                           // at 0xB4
     HBMSelectBtnNum mSelectBtnNum;                             // at 0xB8
-    wchar_t* mpText[6][6];                                     // at 0xBC (retail set_text writes rows up to [9][5])
-    WPADInfo mWpadInfo[WPAD_MAX_CONTROLLERS];                  // at 0x14C (retail keeps this as a static sWpadInfo)
+    wchar_t* mpText[10][6];                                    // at 0xBC
     WPADSyncDeviceCallback mSimpleSyncCallback;                // at 0x1AC
     f32 mOnPaneVibFrame[WPAD_MAX_CONTROLLERS];                 // at 0x1B0
     f32 mOnPaneVibWaitFrame[WPAD_MAX_CONTROLLERS];             // at 0x1C0

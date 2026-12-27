@@ -1277,7 +1277,7 @@ int ActionActorSetting::vfunc1(Action* action, int mode) {
             }
         } else if (type == 6) {
             unsigned int nodeId = action->GetParam(1)->fn_80551D8C();
-            int visible = action->mWork.mInt;
+            int visible = action->GetWork();
             atn::ModelBase* model = actor->fn_8001296C();
             if (model != 0) {
                 if (visible == -1) {

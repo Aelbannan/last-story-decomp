@@ -1392,7 +1392,7 @@ void CosEditProtector::fn_801D4E74(int playerType, atn::D2A_Task* task, int slot
         } else {
             Inventory::instance_->fn_80444C48();
             uv = atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f);
-            text = L"\x2015\x2015\x2015\x2015\x2015";
+            text = L"\x2015\x2015\x2015\x2015";
         }
     } else if (slot == 2 || slot == 3) {
         int armorSlot = slot - 2;
@@ -1409,7 +1409,7 @@ void CosEditProtector::fn_801D4E74(int playerType, atn::D2A_Task* task, int slot
         }
     } else if (slot < 0) {
         uv = atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f);
-        text = L"\x2015\x2015\x2015\x2015\x2015";
+        text = L"\x2015\x2015\x2015\x2015";
     } else {
         int id = db::GetItemIdByArmor(fn_801CFAA8(playerType, 2));
         const db::Item* item = db::GetItem(id);

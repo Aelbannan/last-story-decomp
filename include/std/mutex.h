@@ -29,6 +29,15 @@ private:
     bool mLocked;   // +0x4
 };
 
+// Calls the function at the first use of the flag. A function of its own: the locale functions that use it (0x80691F24,
+// 0x806926D4) have the two expansions of the mutex function at different depths.
+inline void call_once(bool& flag, void (*function)()) {
+    if (!flag) {
+        function();
+    }
+    flag = true;
+}
+
 }  // namespace
 }  // namespace std
 

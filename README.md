@@ -35,10 +35,10 @@ matching in `configure.py` and verify with `ninja`. Check code quality with
 
 ## Toolchain (determined by byte-level fingerprinting)
 
-- **Linker:** `GC/1.3.2` (mwld 2.4.2). The only linker that reproduces the DOL
-  byte-exactly. Newer mwlds (GC/2.7+) drop the leading `__init_cpp_exceptions`
-  entry from `.ctors`; 4.x-era mwlds crash under wibo. The original `.ctors`
-  table carries the old linker's signature.
+- **Linker:** `GC/2.7`. Reproduces the DOL byte-exactly with
+  `Runtime/__init_cpp_exceptions.cpp` linked from source: it puts `.ctors$10`,
+  `.dtors$10` and `.dtors$15` into `.ctors` and `.dtors`. `GC/1.3.2` puts them
+  into `extab`; 4.x-era mwlds crash.
 - **Compiler:** mwcc **Ver 4.1/4.2** (`GC/3.0a3` – `GC/3.0a5.2`). Verified by
   compiling the Metrowerks runtime sources (`__init_cpp_exceptions.cpp`,
   `global_destructor_chain.c`) with every available compiler version:
@@ -56,7 +56,7 @@ matching in `configure.py` and verify with `ninja`. Check code quality with
   the original linker defined `__ArenaLo` equal to `_db_stack_addr` (0x8089B3B0)
   without the `+0x1f` rounding that decomp-toolkit's default template applies.
 - The linker version / compiler flags in `configure.py` (mwcc via decomp-toolkit
-  compiler pack, `GC/1.3.2` linker, `mw_comment_version: 11`) produce a byte-exact
+  compiler pack, `GC/2.7` linker, `mw_comment_version: 11`) produce a byte-exact
   DOL, so they are correct for this game.
 
 ## Documentation

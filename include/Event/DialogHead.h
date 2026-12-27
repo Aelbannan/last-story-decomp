@@ -29,9 +29,9 @@ public:
     virtual void Draw();         // slot 3, 0x802262B8
 
     virtual int VFunc01();                            // IRender slot 1, 0x80227F98, that of the model
-    virtual void Render(atn::RenderManager* pParam);  // IRender slot 2, 0x80226B48
-    virtual void VFunc04(atn::RenderManager* pParam); // IRender slot 4, 0x80226320
     virtual void VFunc05();                           // IRender slot 5, 0x80227FA8, that of the model
+    virtual void VFunc04(atn::RenderManager* pParam); // IRender slot 4, 0x80226320
+    virtual void Render(atn::RenderManager* pParam);  // IRender slot 2, 0x80226B48
 
     void SetSettings(const Config::DialogHeadConfig& settings) { mSettings = &settings; }
     // Loads the two files with an expression of the face, one for each side.

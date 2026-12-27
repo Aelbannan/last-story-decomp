@@ -1,6 +1,7 @@
 #include "Event/ActionMisc.h"
 
 #include <algorithm>
+#include <float.h>
 #include <cstring>
 
 #include "Config.h"
@@ -331,7 +332,7 @@ int ActionCheck::vfunc0(Action* action) {
         atn::Pad::Key key = (atn::Pad::Key)action->GetParamInt(1);
         int type = action->GetParamInt(2);
         int count = action->GetParamInt(3);
-        int frames = action->GetParamInt(4);
+        unsigned int frames = action->GetParamInt(4);
         if (count == 0) {
             count = 1;
         }
@@ -389,10 +390,10 @@ int ActionCheck::vfunc0(Action* action) {
     case 3: {
         // The player has to move a stick to and fro.
         sequence->mUnk98Bit18 = 0;
-        int stick = action->GetParamInt(1);
-        int type = action->GetParamInt(2);
-        int count = action->GetParamInt(3);
-        int frames = action->GetParamInt(4);
+        unsigned int stick = action->GetParamInt(1);
+        unsigned int type = action->GetParamInt(2);
+        unsigned int count = action->GetParamInt(3);
+        unsigned int frames = action->GetParamInt(4);
         if (count == 0) {
             count = 1;
         }
@@ -1123,7 +1124,7 @@ int ActionBrightness::vfunc1(Action* action, int mode) {
 }
 
 int ActionCameraChange::vfunc0(Action* action) {
-    int interval = action->GetParamInt(5);
+    unsigned int interval = action->GetParamInt(5);
     int type = action->GetParamInt(0);
     int wait;
     if (type == 0) {
@@ -1151,7 +1152,7 @@ int ActionCameraChange::vfunc0(Action* action) {
     } else if (type == 1) {
         wait = action->mWork.mInt;
         if (wait == 0) {
-            float nearest = 1000000.0f;
+            float nearest = FLT_MAX;
             int selected = 0;
             for (int i = 0; i < 4; i++) {
                 int number = action->GetParamInt(i + 1);
@@ -1246,14 +1247,14 @@ static atn::Vector4 sColorMatrices[12][4] = {
      atn::Vector4(0.0f, 0.0f, 1.0f, 0.0f), atn::Vector4(0.5f, 0.5f, 0.5f, 1.0f)},
     // less contrast
     {atn::Vector4(0.5f, 0.0f, 0.0f, 0.0f), atn::Vector4(0.0f, 0.5f, 0.0f, 0.0f),
-     atn::Vector4(0.0f, 0.0f, 0.5f, 0.0f), atn::Vector4(0.25f, 0.25f, 0.25f, 0.0f)},
+     atn::Vector4(0.0f, 0.0f, 0.5f, 0.0f), atn::Vector4((1.0f - 0.5f) / 2.0f, (1.0f - 0.5f) / 2.0f, (1.0f - 0.5f) / 2.0f, 0.0f)},
     {atn::Vector4(0.8f, 0.0f, 0.0f, 0.0f), atn::Vector4(0.0f, 0.8f, 0.0f, 0.0f),
-     atn::Vector4(0.0f, 0.0f, 0.8f, 0.0f), atn::Vector4(0.1f, 0.1f, 0.1f, 0.0f)},
+     atn::Vector4(0.0f, 0.0f, 0.8f, 0.0f), atn::Vector4((1.0f - 0.8f) / 2.0f, (1.0f - 0.8f) / 2.0f, (1.0f - 0.8f) / 2.0f, 0.0f)},
     {atn::Vector4(1.2f, 0.0f, 0.0f, 0.0f), atn::Vector4(0.0f, 1.2f, 0.0f, 0.0f),
-     atn::Vector4(0.0f, 0.0f, 1.2f, 0.0f), atn::Vector4(-0.1f, -0.1f, -0.1f, 0.0f)},
+     atn::Vector4(0.0f, 0.0f, 1.2f, 0.0f), atn::Vector4((1.0f - 1.2f) / 2.0f, (1.0f - 1.2f) / 2.0f, (1.0f - 1.2f) / 2.0f, 0.0f)},
     // more contrast
     {atn::Vector4(2.0f, 0.0f, 0.0f, 0.0f), atn::Vector4(0.0f, 2.0f, 0.0f, 0.0f),
-     atn::Vector4(0.0f, 0.0f, 2.0f, 0.0f), atn::Vector4(-0.5f, -0.5f, -0.5f, 0.0f)},
+     atn::Vector4(0.0f, 0.0f, 2.0f, 0.0f), atn::Vector4((1.0f - 2.0f) / 2.0f, (1.0f - 2.0f) / 2.0f, (1.0f - 2.0f) / 2.0f, 0.0f)},
 };
 
 void ActionColorMatrix::fn_80561B54(MapArea* area, void* param) {

@@ -1,5 +1,6 @@
 #include "LibraryTask.h"
 
+#include "BookTask.h"
 #include "GameTask.h"
 #include "MemoryTag.h"
 #include "MenuCommonTask.h"
@@ -28,12 +29,6 @@ static const char* const sSoundNames[] = {
     "SE_EV1605_001",  // open a book
     "SE_EV1605_003",  // close it
     "SE_EV1605_002"   // turn the page
-};
-
-static const char* const sPageLayoutNames[BookTask::LAYOUT_MAX] = {
-    "library_book_list2.d2a",
-    "library_book_list.d2a",
-    "library_book_pic.d2a"
 };
 
 LibraryTask* LibraryTask::SetTask(atn::Task* parent) {
@@ -283,6 +278,12 @@ void LibraryTask::DrawRows() {
     }
 }
 
+static const char* const sPageLayoutNames[BookTask::LAYOUT_MAX] = {
+    "library_book_list2.d2a",
+    "library_book_list.d2a",
+    "library_book_pic.d2a"
+};
+
 BookTask::BookTask(atn::Task* parent, const char* file, const wchar_t* name)
     : atn::Task(parent),
       mPreviousState(STATE_FADE_IN),
@@ -505,7 +506,7 @@ void BookTask::DrawPages() {
     while (column < 2) {
         unsigned long end = text.find(L'\n', position);
         if (end != std::wstring::npos) {
-            columns[column].append(text.substr(position, end + 1 - position));
+            columns[column] += text.substr(position, end + 1 - position);
             position = end + 1;
             line++;
             if (line >= sLineNum) {
@@ -513,7 +514,7 @@ void BookTask::DrawPages() {
                 column++;
             }
         } else {
-            columns[column].append(text.substr(position));
+            columns[column] += text.substr(position);
             break;
         }
     }
@@ -555,7 +556,7 @@ void BookTask::LoadPages(const char* data, unsigned int size) {
     mPages.Create(count);
 
     csv.SetData((const wchar_t*)data, size / sizeof(wchar_t));
-    int index = 0;
+    unsigned int index = 0;
     do {
         const wchar_t* cell = csv.GetNextCell();
         if (cell[0] != L'#' && cell[0] != L';') {

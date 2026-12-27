@@ -37,12 +37,11 @@ static mutex& locale_mutex_object() {
     return *sMutex;
 }
 
+static void init_locale_mutex() { locale_mutex_object(); }
+
 static mutex& locale_mutex() {
     static bool ready;
-    if (!ready) {
-        locale_mutex_object();
-    }
-    ready = true;
+    call_once(ready, init_locale_mutex);
     return locale_mutex_object();
 }
 

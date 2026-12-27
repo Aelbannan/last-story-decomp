@@ -86,7 +86,7 @@ void MemoryManager::Init() {
         mUnk150.Init(begin, mem2Size, "MEM2");
         begin += mem2Size;
         mUnk168.Init(begin + 0x200000, size - mem2Size - 0x200000, "Overflow");
-        mUnk180.Init(begin, 0x200000, "Windows");
+        mUnk180.Init(begin, 0x200000, "Mindows");
     } else {
         mUnk150.Init(begin, size, "MEM2");
     }

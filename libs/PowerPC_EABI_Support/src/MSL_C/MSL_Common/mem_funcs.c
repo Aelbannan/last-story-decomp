@@ -8,6 +8,7 @@
 #define lps ((unsigned long*) src)
 #define lpd ((unsigned long*) dst)
 #define deref_auto_inc(p) *++(p)
+#define deref_auto_dec(p) *--(p)
 
 // The retail MSL prototypes these copy helpers with untyped buffer pointers;
 // typedefs keep the declared types identical to <mem_funcs.h> without
@@ -187,51 +188,55 @@ void __copy_longs_unaligned(void* dst, const void* src, unsigned long n)
 void __copy_longs_rev_unaligned(void* dst, const void* src, unsigned long n)
 {
     unsigned long i, v1, v2;
-    unsigned int right_shift, src_offset, left_shift;
+    unsigned int src_offset, left_shift, right_shift;
 
     cps = ((unsigned char*) src) + n;
     cpd = ((unsigned char*) dst) + n;
 
-    i = (unsigned long) cpd & 3;
+    i = ((unsigned long) cpd) & 3;
 
     if (i) {
         n -= i;
 
         do {
-            *--cpd = *--cps;
+            deref_auto_dec(cpd) = deref_auto_dec(cps);
         } while (--i);
     }
 
-    // Source misalignment gives the word-phase shift amounts.
-    left_shift = ((unsigned int) cps & 3) << 3;
     src_offset = ((unsigned int) cps) & 3;
+
+    left_shift = src_offset << 3;
     right_shift = 32 - left_shift;
+
+    cps += 4 - src_offset;
+    lps = (unsigned long*) cps;
+    lpd = (unsigned long*) cpd;
 
     i = n >> 3;
 
-    cps += 4 - src_offset;
-
-    v1 = *--lps;
+    v1 = deref_auto_dec(lps);
 
     do {
-        v2 = *--lps;
-        *--lpd = (v2 << left_shift) | (v1 >> right_shift);
-        v1 = *--lps;
-        *--lpd = (v1 << left_shift) | (v2 >> right_shift);
+        v2 = deref_auto_dec(lps);
+        deref_auto_dec(lpd) = (v2 << left_shift) | (v1 >> right_shift);
+        v1 = deref_auto_dec(lps);
+        deref_auto_dec(lpd) = (v1 << left_shift) | (v2 >> right_shift);
     } while (--i);
 
     if (n & 4) {
-        v2 = *--lps;
-        *--lpd = (v2 << left_shift) | (v1 >> right_shift);
+        v2 = deref_auto_dec(lps);
+        deref_auto_dec(lpd) = (v2 << left_shift) | (v1 >> right_shift);
     }
+
+    cps = (unsigned char*) lps;
+    cpd = (unsigned char*) lpd;
 
     n &= 3;
 
     if (n) {
-        cps = ((unsigned char*) lps) + src_offset;
-        cpd = ((unsigned char*) lpd);
-        do
-            *--cpd = *--cps;
-        while (--n);
+        cps += src_offset;
+        do {
+            deref_auto_dec(cpd) = deref_auto_dec(cps);
+        } while (--n);
     }
 }

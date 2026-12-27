@@ -28,6 +28,7 @@
 #include "chr/ControlDamage.h"
 #include "chr/ControlDropDown.h"
 #include "chr/ControlExtern.h"
+#include "chr/DoubleFunction.h"
 #include "db/Database.h"
 
 struct SkillOption;
@@ -55,22 +56,6 @@ static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
     atn::DirectionToRotation(rotation);
     return rotation;
 }
-
-// Calls two functions, one after the other. The name is in the type information of the game.
-class DoubleFunction {
-public:
-    DoubleFunction(boost::function<void()> first, boost::function<void()> second)
-        : mFirst(first), mSecond(second) {}
-
-    void operator()() {
-        mFirst();
-        mSecond();
-    }
-
-private:
-    boost::function<void()> mFirst;   // +0x00
-    boost::function<void()> mSecond;  // +0x14
-};
 
 ControlStickByQuark::ControlStickByQuark(CharaTask* owner, EnemyQuarkStand* quark)
     : ControlBase(owner), mUnk08(quark), mUnk0C(false), mUnk0D(false), mUnk0E(false), mUnk10(30) {

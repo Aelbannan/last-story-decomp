@@ -170,9 +170,10 @@ int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
                 textPosition = chara->mPosition;
             }
             textPosition += atn::Vector3(0.0f, 15.0f, 0.0f);
+            unsigned int flags = 0x80008;
             DamageResult result;
             result.mKind = 1;
-            BattleTask::instance_->fn_80108C10(result, textPosition, mOwner, chara, 0x80008, 0);
+            BattleTask::instance_->fn_80108C10(result, textPosition, mOwner, chara, flags, 0);
             if (type == 2) {
                 int condition = 0x2F;
                 if (chara->IsPlayer()) {

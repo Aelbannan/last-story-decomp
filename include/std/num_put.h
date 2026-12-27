@@ -365,7 +365,9 @@ void put_general(ios_base& str, basic_string<charT>& s, double value) {
             }
         }
         insert_separators(point, punct.thousands_sep(), punct.grouping(), s);
-    } else if (!(str.flags() & ios_base::showpoint) && point == s[1]) {
+        return;
+    }
+    if (!(str.flags() & ios_base::showpoint) && point == s[1]) {
         charT e = (str.flags() & ios_base::uppercase) ? ct.widen('E') : ct.widen('e');
         typename basic_string<charT>::iterator last = s.begin() + s.find(e);
         typename basic_string<charT>::iterator first = last - 1;
@@ -458,11 +460,11 @@ inline OutputIterator put_padded(OutputIterator out, ios_base& str, charT fill, 
     return out;
 }
 
-// The buffers have room for 64 bits and a separator after every digit.
+// The buffers have room for 64 bits and a separator between all digits: 0x8023FD90 has 31 bytes for the hexadecimal one.
 template <class charT, class OutputIterator, class Integer>
 inline OutputIterator put_oct(OutputIterator out, ios_base& str, charT fill, Integer value) {
     const ctype<charT>& ct = use_facet<ctype<charT> >(str.getloc());
-    charT buffer[2 * 22];
+    charT buffer[2 * 22 - 1];
     charT* p = buffer;
     int n = 0;
     if (value == 0 || (str.flags() & ios_base::showbase)) {
@@ -489,7 +491,7 @@ inline OutputIterator put_hex(OutputIterator out, ios_base& str, charT fill, Int
         }
         prefix_size = 2;
     }
-    charT buffer[2 * 16];
+    charT buffer[2 * 16 - 1];
     int n = put_digits(str, value, buffer, ct);
     return put_padded(out, str, fill, prefix, prefix_size, buffer, n);
 }
@@ -497,7 +499,7 @@ inline OutputIterator put_hex(OutputIterator out, ios_base& str, charT fill, Int
 template <class charT, class OutputIterator, class Integer>
 inline OutputIterator put_unsigned(OutputIterator out, ios_base& str, charT fill, Integer value) {
     const ctype<charT>& ct = use_facet<ctype<charT> >(str.getloc());
-    charT buffer[2 * 20];
+    charT buffer[2 * 20 - 1];
     int n = put_digits(str, value, buffer, ct);
     return put_padded(out, str, fill, buffer, n);
 }
@@ -515,7 +517,7 @@ inline OutputIterator put_signed(OutputIterator out, ios_base& str, charT fill, 
         sign[0] = ct.widen('-');
         value = -value;
     }
-    charT buffer[2 * 20];
+    charT buffer[2 * 20 - 1];
     int n = put_digits(str, (Unsigned)value, buffer, ct);
     return put_padded(out, str, fill, sign, sign_size, buffer, n);
 }

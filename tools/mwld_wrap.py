@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Wrapper around GC/1.3.2 mwldeppc.exe to bypass its 512 open-file limit.
+"""Wrapper around mwldeppc.exe to bypass its 512 open-file limit.
 
-Old MSVC6 mwldeppc.exe (GC/1.3.2) fails once the response file exceeds ~500 .o
+The GC mwldeppc.exe fails once the response file exceeds ~500 .o
 files (under wibo it hangs instead). When needed, this wrapper merges adjacent
 pure-.text objects using powerpc-eabi-ld -r, strips the concatenated .comment/.note.split sections, and
 runs `dtk elf fixup` so mwld receives clean Metrowerks metadata and produces a

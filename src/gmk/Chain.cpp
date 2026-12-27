@@ -41,7 +41,7 @@ Chain::Chain(atn::Task* parent, const gs::GimmickPoint* point)
       mUnk30C(0),
       mNodes(0),
       mUnk330(0),
-      mUnk340(0.98f) {
+      mUnk340(0.97999996f) {  // not 0.98f, the expression is unknown
     mState = 0;
     mLoadState = 1;
     mPosition = point->mPosition;

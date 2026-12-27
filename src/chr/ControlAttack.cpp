@@ -53,7 +53,7 @@ inline float ControlAttackBase::GetStartFrame() const {
 
 int ControlAttackBase::VFunc07() {
     CharaTask* owner = mOwner;
-    if (mUnk08 != 0) {
+    if (GetHitTimes() != 0) {
         float frame = owner->mModel.GetMotionFrame(0);
         for (int i = 0; i < mUnk08->mCount; i++) {
             if (mUnk08->mStart[i] <= frame && frame <= mUnk08->mEnd[i]) {
@@ -78,7 +78,7 @@ int ControlAttackBase::VFunc07() {
 
 float ControlAttackBase::VFunc06() {
     CharaTask* owner = mOwner;
-    if (mUnk08 != 0) {
+    if (GetHitTimes() != 0) {
         return mUnk08->mEnd[mUnk08->mCount - 1];
     }
     if (owner->mUnk560 == 4 || owner->mUnk560 == 5) {
@@ -122,7 +122,7 @@ int ControlAttackBase::VFunc08() const {
 
 int ControlAttackBase::VFunc10() {
     CharaTask* owner = mOwner;
-    if (mUnk08 != 0) {
+    if (GetHitTimes() != 0) {
         float frame = owner->mModel.GetMotionFrame(0);
         for (int i = 0; i < mUnk08->mCount; i++) {
             if (mUnk08->mStart[i] <= frame && frame <= mUnk08->mEnd[i]) {
@@ -134,14 +134,14 @@ int ControlAttackBase::VFunc10() {
 }
 
 int ControlAttackBase::VFunc09() {
-    if (mUnk08 != 0) {
+    if (GetHitTimes() != 0) {
         return mUnk08->mCount;
     }
     return 1;
 }
 
 int ControlAttackBase::VFunc11() {
-    if (mUnk08 != 0) {
+    if (GetHitTimes() != 0) {
         return mUnk08->mUnk28[VFunc10()];
     }
     return 0;
@@ -149,12 +149,12 @@ int ControlAttackBase::VFunc11() {
 
 int ControlAttackBase::VFunc12(int a) {
     if (a != 0) {
-        if (mUnk08 != 0) {
+        if (GetHitTimes() != 0) {
             return mUnk08->mUnk48[VFunc10()];
         }
         return -1;
     }
-    if (mUnk08 != 0) {
+    if (GetHitTimes() != 0) {
         return mUnk08->mUnk38[VFunc10()];
     }
     return -1;
@@ -195,8 +195,8 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
         atn::Vector3 rotation(mOwner->GetDirection());
         atn::Vector3 ownerFront(mOwner->fn_8014052C());
         float dot = direction.fn_801A03E8(ownerFront);
-        float front = cosf(0.6108652f);
-        float back = cosf(1.2217305f);
+        float front = cosf((float)M_PI / 180.0f * 35.0f);
+        float back = cosf((float)M_PI / 180.0f * 70.0f);
         if (model.GetMotion(0x158) != 0) {
             if (dot > front) {
                 int random = rand() % 2;
@@ -307,8 +307,8 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
         atn::Vector3 rotation(mOwner->GetDirection());
         atn::Vector3 ownerFront(mOwner->fn_8014052C());
         float dot = direction.fn_801A03E8(ownerFront);
-        float front = cosf(0.6108652f);
-        float back = cosf(1.2217305f);
+        float front = cosf((float)M_PI / 180.0f * 35.0f);
+        float back = cosf((float)M_PI / 180.0f * 70.0f);
         bool isUnk = mOwner->IsPlayer() && !SetConfig::instance_->fn_801231B8();
         if (mOwner->GetCharaId() == 700022 || mOwner->GetCharaId() == 700023) {
             isUnk = false;
@@ -709,14 +709,13 @@ ControlHitBackBullet::ControlHitBackBullet(CharaTask* owner, const atn::Vector3&
 
 int ControlHitBackBullet::VFunc01() {
     int result = 0;
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     if (VFunc07() != 0) {
         atn::Vector3 forward(mOwner->fn_8014052C());
         for (unsigned int i = 0; i < mUnk1C.size(); i++) {
-            HomingBullet* bullet = mUnk1C[i];
-            CharaTask* target = bullet->GetOwner();
+            CharaTask* target = mUnk1C[i]->GetOwner();
             atn::Vector3 center((target->mColliCapsule.GetStart() + target->mColliCapsule.GetEnd()) * 0.5f);
-            atn::Vector3 direction(center - bullet->GetPosition());
+            atn::Vector3 direction(center - mUnk1C[i]->GetPosition());
             direction.fn_800F7FF0();
             mUnk1C[i]->fn_80441E8C(direction, mOwner, target);
             if (mUnk1C[i]->GetParam().mSkill != 0) {

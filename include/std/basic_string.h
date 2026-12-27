@@ -245,8 +245,9 @@ public:
         return begin() + pos;
     }
     iterator erase(iterator first, iterator last) {
+        size_type n = last - first;
         size_type pos = first - begin();
-        erase(pos, last - first);
+        erase(pos, n);
         return begin() + pos;
     }
     // Inlined in 0x802407CC. The memory stays.

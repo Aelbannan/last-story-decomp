@@ -356,7 +356,7 @@ void Em101ElderZesya::LoopExecute() {
             position.y += -10.0f;
             rotation = atn::Vector3(0.0f, barrier.mPoint->mRotationY, 0.0f);
         } else {
-            position = atn::Vector3(0.0f, -10000.0f, 0.0f);
+            position = atn::Vector3(0.0f, 10000.0f, 0.0f);
             rotation = atn::Vector3(0.0f, 0.0f, 0.0f);
         }
         atn::Vector3 offsets[3];
@@ -595,7 +595,7 @@ void Em101ElderZesya::UpdateDamageSphere() {
         mDamageSpheres[1].mPosition += offset;
         mDamageSpheres[1].mUnk00 = 0;
         if (barrier.mState == 2) {
-            mDamageSpheres[1].mPosition.y += -10000.0f;
+            mDamageSpheres[1].mPosition.y += 10000.0f;
             mDamageSpheres[1].mUnk00 |= 8;
         }
     }

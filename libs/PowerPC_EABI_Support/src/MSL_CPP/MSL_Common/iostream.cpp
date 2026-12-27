@@ -16,10 +16,7 @@ template <class charT, class traits>
 class console_outputbuf : public bufferedbuf<charT, traits> {
 public:
     // 0x8068C72C, 0x8068C4B8
-    explicit console_outputbuf(FILE* file) : mFile(file) {
-        this->set_text(false);
-        this->set_open(true);
-    }
+    explicit console_outputbuf(FILE* file);
     // The implicit destructors are at 0x8068BB54 and 0x8068C164.
 
 protected:
@@ -38,6 +35,12 @@ protected:
 private:
     FILE* mFile;  // +0x50
 };
+
+template <class charT, class traits>
+console_outputbuf<charT, traits>::console_outputbuf(FILE* file) : mFile(file) {
+    this->set_text(false);
+    this->set_open(true);
+}
 
 }  // namespace Metrowerks
 
@@ -72,13 +75,12 @@ static mutex& stream_mutex_object() {
     return m;
 }
 
+static void init_stream_mutex() { stream_mutex_object(); }
+
 // 0x8068B730
 static mutex& stream_mutex() {
     static bool ready;
-    if (!ready) {
-        stream_mutex_object();
-    }
-    ready = true;
+    call_once(ready, init_stream_mutex);
     return stream_mutex_object();
 }
 

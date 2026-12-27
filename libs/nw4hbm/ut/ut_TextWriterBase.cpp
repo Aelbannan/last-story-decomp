@@ -3,6 +3,30 @@
 namespace nw4hbm {
 namespace ut {
 
+namespace {
+
+// The game has one VSNPrintf and one StrLen per character type, at their place between the other members, so they are not
+// specialized; the choice of the library function is made by overloads. The names are guesses.
+inline int FormatString(char* pBuffer, u32 count, const char* pStr,
+                        std::va_list args) {
+    return std::vsnprintf(pBuffer, count, pStr, args);
+}
+
+inline int FormatString(wchar_t* pBuffer, u32 count, const wchar_t* pStr,
+                        std::va_list args) {
+    return std::vswprintf(pBuffer, count, pStr, args);
+}
+
+inline int StringLength(const char* pStr) {
+    return std::strlen(pStr);
+}
+
+inline int StringLength(const wchar_t* pStr) {
+    return std::wcslen(pStr);
+}
+
+} // namespace
+
 template <typename T> T* TextWriterBase<T>::mFormatBuffer = NULL;
 
 template <typename T>
@@ -19,57 +43,222 @@ TextWriterBase<T>::TextWriterBase()
       mDrawFlag(0),
       mTagProcessor(&mDefaultTagProcessor) {}
 
-template <typename T> TextWriterBase<T>::~TextWriterBase() {}
+template <typename T>
+TextWriterBase<T>::~TextWriterBase() {}
 
-template <typename T> f32 TextWriterBase<T>::GetLineHeight() const {
-    const Font* pFont = GetFont();
-    int lf = pFont != NULL ? pFont->GetLineFeed() : 0;
-    return mLineSpace + GetScaleV() * lf;
-}
-
-template <typename T> void TextWriterBase<T>::SetLineHeight(f32 height) {
+template <typename T>
+void TextWriterBase<T>::SetLineHeight(f32 height) {
     const Font* pFont = GetFont();
     int lf = pFont != NULL ? pFont->GetLineFeed() : 0;
     mLineSpace = height - GetScaleV() * lf;
 }
 
-// Defined before the printing routines so MWCC can inline them (retail codegen
-// inlines these accessors at every call site); the out-of-line bodies are still
-// emitted here for the standalone retail symbols.
-template <>
-f32 TextWriterBase<char>::GetCharSpace() const {
+template <typename T>
+f32 TextWriterBase<T>::GetLineHeight() const {
+    const Font* pFont = GetFont();
+    int lf = pFont != NULL ? pFont->GetLineFeed() : 0;
+    return mLineSpace + GetScaleV() * lf;
+}
+
+template <typename T>
+void TextWriterBase<T>::SetLineSpace(f32 space) {
+    mLineSpace = space;
+}
+
+template <typename T>
+void TextWriterBase<T>::SetCharSpace(f32 space) {
+    mCharSpace = space;
+}
+
+template <typename T>
+f32 TextWriterBase<T>::GetLineSpace() const {
+    return mLineSpace;
+}
+
+template <typename T>
+f32 TextWriterBase<T>::GetCharSpace() const {
     return mCharSpace;
 }
-template <>
-f32 TextWriterBase<wchar_t>::GetCharSpace() const {
-    return mCharSpace;
+
+template <typename T>
+void TextWriterBase<T>::SetTabWidth(int width) {
+    mTabWidth = width;
 }
 
-// VSNPrintf / StrLen are defined here (rather than in the header) so MWCC can
-// inline them at every call site (retail codegen calls vsnprintf/vswprintf /
-// strlen/wcslen directly from the format/height helpers) while the out-of-line
-// bodies are still emitted for the standalone retail symbols.
-template <>
-int TextWriterBase<char>::VSNPrintf(char* pBuffer, u32 count,
-                                    const char* pStr, std::va_list args) {
-    return std::vsnprintf(pBuffer, count, pStr, args);
+template <typename T>
+int TextWriterBase<T>::GetTabWidth() const {
+    return mTabWidth;
 }
 
-template <>
-int TextWriterBase<wchar_t>::VSNPrintf(wchar_t* pBuffer, u32 count,
-                                       const wchar_t* pStr,
-                                       std::va_list args) {
-    return std::vswprintf(pBuffer, count, pStr, args);
+template <typename T>
+void TextWriterBase<T>::SetDrawFlag(u32 flag) {
+    mDrawFlag = flag;
 }
 
-template <>
-int TextWriterBase<char>::StrLen(const char* pStr) {
-    return std::strlen(pStr);
+template <typename T>
+u32 TextWriterBase<T>::GetDrawFlag() const {
+    return mDrawFlag;
 }
 
-template <>
-int TextWriterBase<wchar_t>::StrLen(const wchar_t* pStr) {
-    return std::wcslen(pStr);
+template <typename T>
+void TextWriterBase<T>::SetTagProcessor(TagProcessorBase<T>* pProcessor) {
+    mTagProcessor = pProcessor;
+}
+
+template <typename T>
+void TextWriterBase<T>::ResetTagProcessor() {
+    mTagProcessor = &mDefaultTagProcessor;
+}
+
+template <typename T>
+TagProcessorBase<T>* TextWriterBase<T>::GetTagProcessor() const {
+    return mTagProcessor;
+}
+
+template <typename T>
+f32 TextWriterBase<T>::CalcFormatStringWidth(const T* pStr, ...) const {
+    Rect rect;
+    va_list args;
+    va_start(args, pStr);
+
+    T* pBuffer;
+    if (mFormatBuffer != NULL) {
+        pBuffer = mFormatBuffer;
+    } else {
+        pBuffer = static_cast<T*>(__alloca(mFormatBufferSize));
+    }
+
+    int len = VSNPrintf(pBuffer, mFormatBufferSize, pStr, args);
+    va_end(args);
+
+    {
+        TextWriterBase<T> clone(*this);
+        clone.CalcStringRectImpl(&rect, pBuffer, len);
+    }
+    return rect.GetWidth();
+}
+
+template <typename T>
+f32 TextWriterBase<T>::CalcFormatStringHeight(const T* pStr, ...) const {
+    Rect rect;
+    va_list args;
+    va_start(args, pStr);
+
+    T* pBuffer;
+    if (mFormatBuffer != NULL) {
+        pBuffer = mFormatBuffer;
+    } else {
+        pBuffer = static_cast<T*>(__alloca(mFormatBufferSize));
+    }
+
+    int len = VSNPrintf(pBuffer, mFormatBufferSize, pStr, args);
+    va_end(args);
+
+    {
+        TextWriterBase<T> clone(*this);
+        clone.CalcStringRectImpl(&rect, pBuffer, len);
+    }
+    return rect.GetHeight();
+}
+
+template <typename T>
+void TextWriterBase<T>::CalcFormatStringRect(Rect* pRect, const T* pStr,
+                                             ...) const {
+    va_list args;
+    va_start(args, pStr);
+
+    T* pBuffer;
+    if (mFormatBuffer != NULL) {
+        pBuffer = mFormatBuffer;
+    } else {
+        pBuffer = static_cast<T*>(__alloca(mFormatBufferSize));
+    }
+
+    int len = VSNPrintf(pBuffer, mFormatBufferSize, pStr, args);
+    va_end(args);
+
+    TextWriterBase<T> clone(*this);
+    clone.CalcStringRectImpl(pRect, pBuffer, len);
+}
+
+template <typename T>
+void TextWriterBase<T>::CalcVStringRect(Rect* pRect, const T* pStr,
+                                        std::va_list args) const {
+    T* pBuffer;
+    if (mFormatBuffer != NULL) {
+        pBuffer = mFormatBuffer;
+    } else {
+        pBuffer = static_cast<T*>(__alloca(mFormatBufferSize));
+    }
+
+    int len = VSNPrintf(pBuffer, mFormatBufferSize, pStr, args);
+
+    TextWriterBase<T> clone(*this);
+    clone.CalcStringRectImpl(pRect, pBuffer, len);
+}
+
+template <typename T>
+f32 TextWriterBase<T>::CalcStringWidth(const T* pStr, int len) const {
+    Rect rect;
+    CalcStringRect(&rect, pStr, len);
+    return rect.GetWidth();
+}
+
+template <typename T>
+f32 TextWriterBase<T>::CalcStringWidth(const T* pStr) const {
+    int len = StrLen(pStr);
+    Rect rect;
+    {
+        TextWriterBase<T> clone(*this);
+        clone.CalcStringRectImpl(&rect, pStr, len);
+    }
+    return rect.GetWidth();
+}
+
+template <typename T>
+f32 TextWriterBase<T>::CalcStringHeight(const T* pStr, int len) const {
+    Rect rect;
+    {
+        TextWriterBase<T> clone(*this);
+        clone.CalcStringRectImpl(&rect, pStr, len);
+    }
+    return rect.GetHeight();
+}
+
+template <typename T>
+f32 TextWriterBase<T>::CalcStringHeight(const T* pStr) const {
+    int len = StrLen(pStr);
+    Rect rect;
+    {
+        TextWriterBase<T> clone(*this);
+        clone.CalcStringRectImpl(&rect, pStr, len);
+    }
+    return rect.GetHeight();
+}
+
+template <typename T>
+void TextWriterBase<T>::CalcStringRect(Rect* pRect, const T* pStr,
+                                       int len) const {
+    TextWriterBase<T> clone(*this);
+    clone.CalcStringRectImpl(pRect, pStr, len);
+}
+
+template <typename T>
+void TextWriterBase<T>::CalcStringRect(Rect* pRect, const T* pStr) const {
+    int len = StrLen(pStr);
+    TextWriterBase<T> clone(*this);
+    clone.CalcStringRectImpl(pRect, pStr, len);
+}
+
+template <typename T>
+f32 TextWriterBase<T>::Printf(const T* pStr, ...) {
+    va_list args;
+    va_start(args, pStr);
+
+    f32 width = VPrintf(pStr, args);
+    va_end(args);
+
+    return width;
 }
 
 template <typename T>
@@ -87,17 +276,7 @@ f32 TextWriterBase<T>::VPrintf(const T* pStr, std::va_list args) {
 }
 
 template <typename T>
-f32 TextWriterBase<T>::Printf(const T* pStr, ...) {
-    va_list args;
-    va_start(args, pStr);
-
-    f32 width = VPrintf(pStr, args);
-    va_end(args);
-
-    return width;
-}
-
-template <typename T> f32 TextWriterBase<T>::Print(const T* pStr, int len) {
+f32 TextWriterBase<T>::Print(const T* pStr, int len) {
     TextWriterBase<T> clone(*this);
 
     f32 width = clone.PrintImpl(pStr, len);
@@ -106,8 +285,46 @@ template <typename T> f32 TextWriterBase<T>::Print(const T* pStr, int len) {
     return width;
 }
 
-template <typename T> f32 TextWriterBase<T>::Print(const T* pStr) {
+template <typename T>
+f32 TextWriterBase<T>::Print(const T* pStr) {
     return Print(pStr, StrLen(pStr));
+}
+
+template <typename T>
+T* TextWriterBase<T>::SetBuffer(T* pBuffer, u32 size) {
+    T* pOldBuffer = mFormatBuffer;
+    mFormatBuffer = pBuffer;
+    mFormatBufferSize = size;
+    return pOldBuffer;
+}
+
+template <typename T>
+T* TextWriterBase<T>::SetBuffer(u32 size) {
+    T* pOldBuffer = mFormatBuffer;
+    mFormatBufferSize = size;
+    mFormatBuffer = NULL;
+    return pOldBuffer;
+}
+
+template <typename T>
+u32 TextWriterBase<T>::GetBufferSize() {
+    return mFormatBufferSize;
+}
+
+template <typename T>
+T* TextWriterBase<T>::GetBuffer() {
+    return mFormatBuffer;
+}
+
+template <typename T>
+int TextWriterBase<T>::VSNPrintf(T* pBuffer, u32 count, const T* pStr,
+                                 std::va_list args) {
+    return FormatString(pBuffer, count, pStr, args);
+}
+
+template <typename T>
+int TextWriterBase<T>::StrLen(const T* pStr) {
+    return StringLength(pStr);
 }
 
 template <typename T>
@@ -127,14 +344,15 @@ int TextWriterBase<T>::CalcLineRectImpl(Rect* pRect, const T* pStr, int len) {
 
     PrintContext<T> context = { this, pStr };
 
-    CharStrmReader reader = GetFont()->GetCharStrmReader();
-
-    pRect->left = 0.0f;
-    pRect->right = 0.0f;
+    const Font* pFont = GetFont();
 
     f32 x = 0.0f;
     bool charSpace = false;
 
+    CharStrmReader reader = pFont->GetCharStrmReader();
+
+    pRect->left = 0.0f;
+    pRect->right = 0.0f;
     pRect->top = Min(0.0f, GetLineHeight());
     pRect->bottom = Max(0.0f, GetLineHeight());
 
@@ -220,7 +438,8 @@ void TextWriterBase<T>::CalcStringRectImpl(Rect* pRect, const T* pStr,
     } while (remain > 0);
 }
 
-template <typename T> f32 TextWriterBase<T>::PrintImpl(const T* pStr, int len) {
+template <typename T>
+f32 TextWriterBase<T>::PrintImpl(const T* pStr, int len) {
     f32 cursorX = GetCursorX();
     f32 cursorY = GetCursorY();
 
@@ -366,278 +585,8 @@ f32 TextWriterBase<T>::AdjustCursor(f32* pX, f32* pY, const T* pStr, int len) {
     return textWidth;
 }
 
-template <typename T>
-int TextWriterBase<T>::GetTabWidth() const {
-    return mTabWidth;
-}
-
-template <typename T>
-f32 TextWriterBase<T>::CalcStringWidth(const T* pStr, int len) const {
-    Rect rect;
-    CalcStringRect(&rect, pStr, len);
-    return rect.GetWidth();
-}
-
-template <typename T>
-f32 TextWriterBase<T>::CalcStringWidth(const T* pStr) const {
-    int len = StrLen(pStr);
-    Rect rect;
-    {
-        TextWriterBase<T> clone(*this);
-        clone.CalcStringRectImpl(&rect, pStr, len);
-    }
-    return rect.GetWidth();
-}
-
-template <typename T>
-void TextWriterBase<T>::CalcStringRect(Rect* pRect, const T* pStr,
-                                       int len) const {
-    TextWriterBase<T> clone(*this);
-    clone.CalcStringRectImpl(pRect, pStr, len);
-}
-
-template <typename T>
-void TextWriterBase<T>::CalcStringRect(Rect* pRect, const T* pStr) const {
-    int len = StrLen(pStr);
-    TextWriterBase<T> clone(*this);
-    clone.CalcStringRectImpl(pRect, pStr, len);
-}
-
-// ---------------------------------------------------------------------------
-// Height / format-string measurement helpers. Retail clones the writer into a
-// local (the const methods must not move the receiver's cursor), measures via
-// CalcStringRectImpl on the clone, then reads the rect.
-// ---------------------------------------------------------------------------
-
-template <typename T>
-f32 TextWriterBase<T>::CalcStringHeight(const T* pStr, int len) const {
-    Rect rect;
-    {
-        TextWriterBase<T> clone(*this);
-        clone.CalcStringRectImpl(&rect, pStr, len);
-    }
-    return rect.GetHeight();
-}
-
-template <typename T>
-f32 TextWriterBase<T>::CalcStringHeight(const T* pStr) const {
-    int len = StrLen(pStr);
-    Rect rect;
-    {
-        TextWriterBase<T> clone(*this);
-        clone.CalcStringRectImpl(&rect, pStr, len);
-    }
-    return rect.GetHeight();
-}
-
-template <typename T>
-f32 TextWriterBase<T>::CalcFormatStringWidth(const T* pStr, ...) const {
-    Rect rect;
-    va_list args;
-    va_start(args, pStr);
-
-    T* pBuffer;
-    if (mFormatBuffer != NULL) {
-        pBuffer = mFormatBuffer;
-    } else {
-        pBuffer = static_cast<T*>(__alloca(mFormatBufferSize));
-    }
-
-    int len = VSNPrintf(pBuffer, mFormatBufferSize, pStr, args);
-    va_end(args);
-
-    {
-        TextWriterBase<T> clone(*this);
-        clone.CalcStringRectImpl(&rect, pBuffer, len);
-    }
-    return rect.GetWidth();
-}
-
-template <typename T>
-f32 TextWriterBase<T>::CalcFormatStringHeight(const T* pStr, ...) const {
-    Rect rect;
-    va_list args;
-    va_start(args, pStr);
-
-    T* pBuffer;
-    if (mFormatBuffer != NULL) {
-        pBuffer = mFormatBuffer;
-    } else {
-        pBuffer = static_cast<T*>(__alloca(mFormatBufferSize));
-    }
-
-    int len = VSNPrintf(pBuffer, mFormatBufferSize, pStr, args);
-    va_end(args);
-
-    {
-        TextWriterBase<T> clone(*this);
-        clone.CalcStringRectImpl(&rect, pBuffer, len);
-    }
-    return rect.GetHeight();
-}
-
-template <typename T>
-void TextWriterBase<T>::CalcFormatStringRect(Rect* pRect, const T* pStr,
-                                             ...) const {
-    va_list args;
-    va_start(args, pStr);
-
-    T* pBuffer;
-    if (mFormatBuffer != NULL) {
-        pBuffer = mFormatBuffer;
-    } else {
-        pBuffer = static_cast<T*>(__alloca(mFormatBufferSize));
-    }
-
-    int len = VSNPrintf(pBuffer, mFormatBufferSize, pStr, args);
-    va_end(args);
-
-    TextWriterBase<T> clone(*this);
-    clone.CalcStringRectImpl(pRect, pBuffer, len);
-}
-
-template <typename T>
-void TextWriterBase<T>::CalcVStringRect(Rect* pRect, const T* pStr,
-                                        std::va_list args) const {
-    T* pBuffer;
-    if (mFormatBuffer != NULL) {
-        pBuffer = mFormatBuffer;
-    } else {
-        pBuffer = static_cast<T*>(__alloca(mFormatBufferSize));
-    }
-
-    int len = VSNPrintf(pBuffer, mFormatBufferSize, pStr, args);
-
-    TextWriterBase<T> clone(*this);
-    clone.CalcStringRectImpl(pRect, pBuffer, len);
-}
-
-template <typename T> T* TextWriterBase<T>::SetBuffer(u32 size) {
-    T* pOldBuffer = mFormatBuffer;
-    mFormatBufferSize = size;
-    mFormatBuffer = NULL;
-    return pOldBuffer;
-}
-
-// Explicit template instantiations for getter/setter functions.
-// These are defined out-of-class to force MWCC to emit out-of-line
-// copies (the inline definitions in the header are not always emitted
-// on explicit instantiation).
-
-template <>
-void TextWriterBase<char>::SetLineSpace(f32 space) {
-    mLineSpace = space;
-}
-template <>
-void TextWriterBase<char>::SetCharSpace(f32 space) {
-    mCharSpace = space;
-}
-template <>
-f32 TextWriterBase<char>::GetLineSpace() const {
-    return mLineSpace;
-}
-template <>
-void TextWriterBase<char>::SetTabWidth(int width) {
-    mTabWidth = width;
-}
-template <>
-void TextWriterBase<char>::SetDrawFlag(u32 flag) {
-    mDrawFlag = flag;
-}
-template <>
-u32 TextWriterBase<char>::GetDrawFlag() const {
-    return mDrawFlag;
-}
-template <>
-void TextWriterBase<char>::SetTagProcessor(TagProcessorBase<char>* pProcessor) {
-    mTagProcessor = pProcessor;
-}
-template <>
-TagProcessorBase<char>* TextWriterBase<char>::GetTagProcessor() const {
-    return mTagProcessor;
-}
-
-template <>
-void TextWriterBase<wchar_t>::SetLineSpace(f32 space) {
-    mLineSpace = space;
-}
-template <>
-void TextWriterBase<wchar_t>::SetCharSpace(f32 space) {
-    mCharSpace = space;
-}
-template <>
-f32 TextWriterBase<wchar_t>::GetLineSpace() const {
-    return mLineSpace;
-}
-template <>
-void TextWriterBase<wchar_t>::SetTabWidth(int width) {
-    mTabWidth = width;
-}
-template <>
-void TextWriterBase<wchar_t>::SetDrawFlag(u32 flag) {
-    mDrawFlag = flag;
-}
-template <>
-u32 TextWriterBase<wchar_t>::GetDrawFlag() const {
-    return mDrawFlag;
-}
-template <>
-void TextWriterBase<wchar_t>::SetTagProcessor(TagProcessorBase<wchar_t>* pProcessor) {
-    mTagProcessor = pProcessor;
-}
-template <>
-TagProcessorBase<wchar_t>* TextWriterBase<wchar_t>::GetTagProcessor() const {
-    return mTagProcessor;
-}
-
-template <>
-void TextWriterBase<char>::ResetTagProcessor() {
-    mTagProcessor = &mDefaultTagProcessor;
-}
-
-template <>
-char* TextWriterBase<char>::SetBuffer(char* pBuffer, u32 size) {
-    char* pOldBuffer = mFormatBuffer;
-    mFormatBuffer = pBuffer;
-    mFormatBufferSize = size;
-    return pOldBuffer;
-}
-
-template <>
-char* TextWriterBase<char>::GetBuffer() {
-    return mFormatBuffer;
-}
-
-template <>
-u32 TextWriterBase<char>::GetBufferSize() {
-    return mFormatBufferSize;
-}
-
-template <>
-void TextWriterBase<wchar_t>::ResetTagProcessor() {
-    mTagProcessor = &mDefaultTagProcessor;
-}
-
-template <>
-wchar_t* TextWriterBase<wchar_t>::SetBuffer(wchar_t* pBuffer, u32 size) {
-    wchar_t* pOldBuffer = mFormatBuffer;
-    mFormatBuffer = pBuffer;
-    mFormatBufferSize = size;
-    return pOldBuffer;
-}
-
-template <>
-wchar_t* TextWriterBase<wchar_t>::GetBuffer() {
-    return mFormatBuffer;
-}
-
-template <>
-u32 TextWriterBase<wchar_t>::GetBufferSize() {
-    return mFormatBufferSize;
-}
-
-template struct TextWriterBase<char>;
-template struct TextWriterBase<wchar_t>;
+template class TextWriterBase<char>;
+template class TextWriterBase<wchar_t>;
 
 } // namespace ut
 } // namespace nw4hbm

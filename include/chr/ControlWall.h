@@ -70,6 +70,8 @@ public:
     virtual int VFunc19();  // slot 19, 0x801CBFE4
 
 private:
+    void Hit(const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation);  // inlined, the name is descriptive
+
     atn::Vector3 mUnk08;  // +0x08, not set by the constructor
     atn::Vector3 mUnk14;  // +0x14, target
     atn::Vector3 mUnk20;  // +0x20, position of the owner at the start

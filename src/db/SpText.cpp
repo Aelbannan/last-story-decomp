@@ -611,9 +611,9 @@ extern "C" int fn_8021C6A4(wchar_t* text, const db::wp::SP* sp) {
             }
             if (skill->mShowsRate != 0) {
                 if (atn::fn_8006BA30() == 2 || atn::fn_8006BA30() == 3) {
-                    atn::swprintf(text, L"%s(%d %)\0", text, sp->mUnk10);
+                    atn::swprintf(text, L"%s(%d %%)", text, sp->mUnk10);
                 } else {
-                    atn::swprintf(text, L"%s(%d%)\0", text, sp->mUnk10);
+                    atn::swprintf(text, L"%s(%d%%)", text, sp->mUnk10);
                 }
             }
             return 1;

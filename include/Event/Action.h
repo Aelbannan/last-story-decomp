@@ -174,6 +174,7 @@ public:
     int fn_80223A08() const { return mType; }        // weak at 0x80223A08
     int fn_80223EC0() const { return mFadeOut; }     // weak at 0x80223EC0
     int fn_80223EB8() const { return mFadeIn; }  // weak at 0x80223EB8
+    int GetWork() const { return mWork.mInt; }  // inlined in 0x805588F0; the name is descriptive
 
 private:
     void fn_805377F4(int type, int index);

@@ -1119,7 +1119,7 @@ void TacView::fn_805AB82C(int mode) {
         }
         for (unsigned int i = 0; i < list.size(); i++) {
             BattleCharaTask* chara = list[i];
-            if (chara != 0 && !chara->IsFreezeTask() && !chara->GetUnk54C_2000() && chara->GetUnkC54() &&
+            if (chara != 0 && !chara->IsFreezeTask() && !chara->IsUnkJ() && chara->GetUnkC54() &&
                 (!chara->GetStatus()->GetUnk0C_20() || chara->GetStatus()->mUnk224 > 0) &&
                 !chara->GetStatus()->fn_8013A16C(0x100) && !chara->GetStatus()->fn_8013A16C(0x10000) &&
                 (!chara->GetStatus()->fn_8013A16C(0x40) || chara->GetUnkF94()) &&
@@ -1133,7 +1133,7 @@ void TacView::fn_805AB82C(int mode) {
     } else if (mode == 1) {
         for (EnemyTask* enemy = EnemyManager::GetInstance() != 0 ? EnemyManager::GetInstance()->GetHead() : 0; enemy != 0;
              enemy = enemy->GetNext()) {
-            if (enemy->IsUnkD() && !enemy->GetUnk54C_2000() && enemy->GetAIData()->mUnkC0 != 0 && enemy->GetUnk146C() != 41) {
+            if (enemy->IsUnkD() && !enemy->IsUnkJ() && enemy->GetAIData()->mUnkC0 != 0 && enemy->GetUnk146C() != 41) {
                 UnkA8C target;
                 target.fn_805AB1B4(enemy);
                 mTargets.push_back(target);

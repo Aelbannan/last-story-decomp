@@ -1,11 +1,3 @@
-// Suppress MWCC's unreferenced gui::EventHandler companion emission
-// (auto vtable/RTTI/typestr cluster appended after the explicit retail tail;
-// the explicit strong __vt__ + tables/strings below already carry the retail
-// bytes, and no code in this TU references the auto companions). CDeviceVI
-// novtable-forward-decl precedent; the full class definition follows via
-// the headers.
-namespace homebutton { namespace gui { class __declspec(novtable) EventHandler; } }
-
 #include <homebuttonLib.h>
 #include <HBMRes.h>
 
@@ -25,17 +17,6 @@ namespace homebutton { namespace gui { class __declspec(novtable) EventHandler; 
 
 #include <cstring>
 
-/* First .rodata object, exactly like the retail pool (GXColor{0,0,0,255}
- * plus a 0.0f word, one 8-byte object): naming it gives MWCC the retail base
- * symbol (lbl_805186C8) for the r27 constant-pool base instead of a section
- * reloc. */
-extern "C" const u32 lbl_805186C8[2] = {0x000000FF, 0x00000000};
-
-/* Retail names the pooled "bar_00" pane string lbl_eu_80549D1C (symbols.txt
- * .data:0x80549D1C); update_controller's FindPaneByName("bar_00") emits a
- * reloc against it. Pin the name via an undefined extern declaration (resolved
- * at link time from symbols.txt) so the reloc matches without adding a .data
- * object that would shift the TU string pool. */
 namespace homebutton {
 void AxSoundMain(); // defined in HBMAxSound.cpp
 void SetSoundMode(u32 mode); // defined in HBMAxSound.cpp
@@ -57,24 +38,58 @@ extern MEMAllocator* spAllocator;
 extern void* HBMAllocMem(u32 size);
 extern void HBMFreeMem(void* pBlock);
 
-/* Retail keeps the Wiimote battery-info array as a static bss object
- * (sWpadInfo__Q22cf9CfPadTask__Q210homebutton10HomeButton, 0x60 bytes) rather
- * than an instance member; calc_battery/update/init_battery all reference this
- * static. The two-Q mangled name cannot be produced by a normal C++ member
- * declaration (cf::CfPadTask is not nested in HomeButton), so the exact retail
- * linker name is pinned via an extern "C" definition. The HomeButton layout
- * member at 0x14C is retained solely to preserve the retail object layout. */
-extern "C" WPADInfo
-    sWpadInfo__Q22cf9CfPadTask__Q210homebutton10HomeButton[WPAD_MAX_CONTROLLERS] =
-        {};
-
 namespace homebutton {
 
 // Prototypes
 void SimpleSyncCallback(s32 result, s32 num);
-static void initgx();
 static void drawBlackPlate(f32 left, f32 top, f32 right, f32 bottom,
                            GXColor clr);
+
+static void initgx() {
+    Mtx view_mtx;
+    // Not read by the function. Its value is the first object of .rodata (0x80764198), in front of the animation tables,
+    // so it belongs to this function, the first of the file. The name is a guess.
+    const GXColor black = {0, 0, 0, 255};
+
+    GXSetCullMode(GX_CULL_NONE);
+
+    PSMTXIdentity(view_mtx);
+    GXLoadPosMtxImm(view_mtx, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGB, GX_F32, 0);
+
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL,
+                  GX_DF_NONE, GX_AF_NONE);
+    GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL,
+                  GX_DF_NONE, GX_AF_NONE);
+
+    GXSetNumTexGens(0);
+
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL,
+                  GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C0);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1,
+                    GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A0);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1,
+                    GX_TRUE, GX_TEVPREV);
+
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+    GXSetAlphaUpdate(GX_FALSE);
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    GXSetDispCopyGamma(0);
+
+    GXSetNumIndStages(0);
+    GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE,
+                          GX_CH_ALPHA);
+    GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
+}
 
 struct AnmControllerTable {
     int pane; // at 0x0
@@ -89,9 +104,7 @@ static const AnmControllerTable scAnmTable[] = {HBM_ANIM_TABLE};
 static const AnmControllerTable scGroupAnmTable[] = {HBM_GROUP_ANIM_TABLE};
 #undef X
 
-/* Retail keeps all of these helpers inlined (no out-of-line symbols exist in
- * the retail HBMBase object); `inline` forces MWCC to inline them here and
- * suppresses the standalone copies. */
+// Only found inlined in the game.
 inline void HomeButton::play_sound(int id) {
     int ret = 0;
 
@@ -138,6 +151,7 @@ inline bool HomeButton::isActive() const {
 
 HomeButton* HomeButton::spHomeButtonObj = NULL;
 OSMutex HomeButton::sMutex;
+WPADInfo HomeButton::sWpadInfo[WPAD_MAX_CONTROLLERS];
 
 const int HomeButton::scReConnectTime = 3600;
 const int HomeButton::scReConnectTime2 = 3570;
@@ -224,17 +238,6 @@ const char* HomeButton::scBatteryPaneName //
 };
 #undef X
 
-/* Minimal class with the vtable shape the HomeButton destructor calls through
- * for the lyt/GroupAnmController objects (deleting-destructor virtual at
- * vtbl[2]).  Casting to this local type keeps the retail byte-identical
- * virtual dispatch while avoiding standalone emission of the SDK classes'
- * inline virtuals. */
-struct VtblObj {
-    virtual ~VtblObj();
-    virtual void v1();
-    virtual void v2();
-};
-
 HomeButton::HomeButton(const HBMDataInfo* pDataInfo)
     : mpHBInfo(pDataInfo), unk08(NULL), mpLayout(NULL), mpPaneManager(NULL),
       mFader(30) {
@@ -276,37 +279,37 @@ HomeButton::HomeButton(const HBMDataInfo* pDataInfo)
 HomeButton::~HomeButton() {
     int i;
 
-    ((VtblObj*)mpResAccessor)->~VtblObj();
+    mpResAccessor->~ArcResourceAccessor();
     HBMFreeMem(mpResAccessor);
 
-    ((VtblObj*)mpLayout)->~VtblObj();
+    mpLayout->~Layout();
     HBMFreeMem(mpLayout);
 
     if (mpHBInfo->cursor == 0) {
         for (i = 0; i < res::eCursorLyt_Max; i++) {
-            ((VtblObj*)mpCursorLayout[i])->~VtblObj();
+            mpCursorLayout[i]->~Layout();
             HBMFreeMem(mpCursorLayout[i]);
         }
     }
 
     for (i = 0; i < mAnmNum; i++) {
-        ((VtblObj*)mpAnmController[i])->~VtblObj();
+        mpAnmController[i]->~GroupAnmController();
         HBMFreeMem(mpAnmController[i]);
     }
 
     for (i = 0; i < res::ePairAnm_Max; i++) {
-        ((VtblObj*)mpPairGroupAnmController[i])->~VtblObj();
+        mpPairGroupAnmController[i]->~GroupAnmController();
         HBMFreeMem(mpPairGroupAnmController[i]);
     }
 
     for (i = 0; i < res::eGrAnimator_Max; i++) {
-        ((VtblObj*)mpGroupAnmController[i])->~VtblObj();
+        mpGroupAnmController[i]->~GroupAnmController();
         HBMFreeMem(mpGroupAnmController[i]);
     }
 
     HBMFreeMem(mpHomeButtonEventHandler);
 
-    ((gui::Manager*)mpPaneManager)->~Manager();
+    mpPaneManager->~PaneManager();
     HBMFreeMem(mpPaneManager);
 
     for (i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
@@ -317,7 +320,7 @@ HomeButton::~HomeButton() {
         HBMFreeMem(mpController[i]);
     }
 
-        mpRemoteSpk->~RemoteSpk();
+    mpRemoteSpk->~RemoteSpk();
     HBMFreeMem(mpRemoteSpk);
     mpRemoteSpk = NULL;
 
@@ -335,7 +338,6 @@ HomeButton::~HomeButton() {
 
     OSCancelAlarm(&mSimpleSyncAlarm);
 }
-
 
 void HomeButton::createInstance(const HBMDataInfo* pDataInfo) {
     if (void* pMem = HBMAllocMem(sizeof(HomeButton))) {
@@ -682,9 +684,7 @@ void HomeButton::init() {
             ->SetTranslate(cursorPos);
     }
 
-    for (i = 0; i < 8; i++) {
-        mpPaneManager->update(i, -10000.0f, -10000.0f, 0, 0, 0, NULL);
-    }
+    reset_guiManager(-1);
 
     for (i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
         mPadDrawTime[i] = 0;
@@ -855,7 +855,7 @@ void HomeButton::init_battery(const HBMControllerData* pController) {
 
             mControllerFlag[i] = true;
             getController(i)->getInfoAsync(
-                &sWpadInfo__Q22cf9CfPadTask__Q210homebutton10HomeButton[i]);
+                &sWpadInfo[i]);
         } else {
             if (!mpHBInfo->cursor) {
                 mpCursorLayout[i]
@@ -1130,9 +1130,7 @@ void HomeButton::calc(const HBMControllerData* pController) {
         WPADSetSimpleSyncCallback(mSimpleSyncCallback);
         mpRemoteSpk->ClearPcm();
 
-        for (i = 0; i < 8; i++) {
-            mpPaneManager->update(i, -10000.0f, -10000.0f, 0, 0, 0, NULL);
-        }
+        reset_guiManager(-1);
 
         mSelectAnmNum = res::ePairAnm_link_msg_out;
         mpPairGroupAnmController[mSelectAnmNum]->start();
@@ -1524,7 +1522,7 @@ inline void HomeButton::calc_fadeoutAnm() {
 
 void HomeButton::calc_battery(int chan) {
     for (int i = 0; i < res::eBatteryPane_Max; i++) {
-        if (i < sWpadInfo__Q22cf9CfPadTask__Q210homebutton10HomeButton[chan]
+        if (i < sWpadInfo[chan]
                 .battery) {
             mpLayout->GetRootPane()
                 ->FindPaneByName(scBatteryPaneName[chan][i], true)
@@ -1536,7 +1534,7 @@ void HomeButton::calc_battery(int chan) {
         }
     }
 
-    if (sWpadInfo__Q22cf9CfPadTask__Q210homebutton10HomeButton[chan].battery <
+    if (sWpadInfo[chan].battery <
         2) {
         int idx = findGroupAnimator(chan + res::eGrPane_plyr_00,
                                     res::eGrAnim_btry_red);
@@ -1752,7 +1750,7 @@ void HomeButton::update(const HBMControllerData* pController) {
                 mControllerFlag[i] = true;
 
                 getController(i)->getInfoAsync(
-                    &sWpadInfo__Q22cf9CfPadTask__Q210homebutton10HomeButton[i]);
+                    &sWpadInfo[i]);
 
                 idx = findGroupAnimator(i + res::eGrPane_plyr_00,
                                         res::eGrAnim_btry_wht);
@@ -1813,7 +1811,7 @@ void HomeButton::update(const HBMControllerData* pController) {
 
                 if (mGetPadInfoTime > scGetPadInfoTime) {
                     getController(i)->getInfoAsync(
-                        &sWpadInfo__Q22cf9CfPadTask__Q210homebutton10HomeButton[i]);
+                        &sWpadInfo[i]);
                 }
 
                 update_controller(i);
@@ -1887,7 +1885,7 @@ void HomeButton::update_controller(int id) {
         if ((pController->trig & WPAD_BUTTON_HOME) && isActive()) {
             if (mSequence == eSeq_Control) {
                 mpLayout->GetRootPane()
-                    ->FindPaneByName(lbl_eu_80549D1C, true)
+                    ->FindPaneByName("bar_00", true)
                     ->SetVisible(true);
 
                 mpPaneManager->update(id, 0.0f, -180.0f, 0, 0, 0, NULL);
@@ -2859,8 +2857,6 @@ inline void HomeButton::reset_window() {
 }
 
 inline void HomeButton::reset_battery(bool startPair) {
-    // Declare row before pane so MWCC colours row->r25, pane->r26 (retail
-    // HomeButton::calc inlined site). Reverse order swaps the pair.
     const char* const* row = &scBatteryPaneName[0][0];
     const char* const* pane;
 
@@ -3163,49 +3159,6 @@ inline bool HomeButton::BlackFader::isDone() {
     return false;
 }
 
-static void initgx() {
-    Mtx view_mtx;
-
-    GXSetCullMode(GX_CULL_NONE);
-
-    PSMTXIdentity(view_mtx);
-    GXLoadPosMtxImm(view_mtx, GX_PNMTX0);
-    GXSetCurrentMtx(GX_PNMTX0);
-
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGB, GX_F32, 0);
-
-    GXSetNumChans(1);
-    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL,
-                  GX_DF_NONE, GX_AF_NONE);
-    GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL,
-                  GX_DF_NONE, GX_AF_NONE);
-
-    GXSetNumTexGens(0);
-
-    GXSetNumTevStages(1);
-    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL,
-                  GX_COLOR_NULL);
-    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C0);
-    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1,
-                    GX_TRUE, GX_TEVPREV);
-    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A0);
-    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1,
-                    GX_TRUE, GX_TEVPREV);
-
-    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-    GXSetAlphaUpdate(GX_FALSE);
-    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
-    GXSetDispCopyGamma(0);
-
-    GXSetNumIndStages(0);
-    GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE,
-                          GX_CH_ALPHA);
-    GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
-}
-
 static void drawBlackPlate(f32 left, f32 top, f32 right, f32 bottom,
                            GXColor clr) {
     GXSetTevColor(GX_TEVREG0, clr);
@@ -3267,66 +3220,3 @@ inline void HomeButton::fadeout_sound(f32 gain) {
 }
 
 } // namespace homebutton
-
-/******************************************************************************
- *
- * nw4hbm::lyt::ArcResourceAccessor
- *
- * The destructor is declared out-of-line in lyt_arcResourceAccessor.h
- * (retail keeps the strong copy in this TU; the vtable lives in
- * lyt_arcResourceAccessor.o keyed on GetResource).
- *
- ******************************************************************************/
-
-namespace nw4hbm {
-namespace lyt {
-
-ArcResourceAccessor::~ArcResourceAccessor() {}
-
-} // namespace lyt
-} // namespace nw4hbm
-
-/******************************************************************************
- * Retail .data tail (C50..D18): HomeButtonEventHandler vtable, Home typestr,
- * Home hierarchy, Home RTTI (+gui vtable tail), gui typestr, gui RTTI with
- * embedded Interface typestr. Typed definitions so MWCC emits the retail
- * bytes directly: the strong __vt__ suppresses MWCC's weak auto vtable (code
- * vptr stores resolve here), and referenced pointer tables stay in .data
- * instead of exiling to .bss as zero blobs. No copy_data_sections.
- ******************************************************************************/
-extern "C" {
-extern u32 __vt__Q210homebutton22HomeButtonEventHandler[4];
-extern char lbl_8054D500[0x23];
-extern u32 lbl_8054D524[3];
-extern u32 lbl_8054D530[6];
-extern char lbl_8054D548[0x1E];
-struct HBMGuiEventRTTI {
-    const void* name;
-    u32 filler[9];
-    char iface[0x1C];
-    u32 tail[3];
-};
-extern HBMGuiEventRTTI lbl_8054D568;
-// Virtuals referenced by the tables above (strong out-of-line copies for the
-// gui base live in HBMGUIManager.o; Home's onEvent is defined in this TU).
-extern void onEvent__Q210homebutton22HomeButtonEventHandlerFUlUlPv(u32, u32, void*);
-extern void onEvent__Q310homebutton3gui12EventHandlerFUlUlPv(u32, u32, void*);
-extern void setManager__Q310homebutton3gui12EventHandlerFPQ310homebutton3gui7Manager(void*);
-}
-
-extern "C" u32 __vt__Q210homebutton22HomeButtonEventHandler[4] __attribute__((aligned(8))) = {
-    (u32)&lbl_8054D530, 0,
-    (u32)&onEvent__Q210homebutton22HomeButtonEventHandlerFUlUlPv,
-    (u32)&setManager__Q310homebutton3gui12EventHandlerFPQ310homebutton3gui7Manager,
-};
-extern "C" char lbl_8054D500[0x23] = "homebutton::HomeButtonEventHandler";
-extern "C" u32 lbl_8054D524[3] = { (u32)&lbl_8054D568, 0, 0 };
-extern "C" u32 lbl_8054D530[6] = {
-    (u32)&lbl_8054D500, (u32)&lbl_8054D524, (u32)&lbl_8054D568, 0,
-    (u32)&onEvent__Q310homebutton3gui12EventHandlerFUlUlPv,
-    (u32)&setManager__Q310homebutton3gui12EventHandlerFPQ310homebutton3gui7Manager,
-};
-extern "C" char lbl_8054D548[0x1E] = "homebutton::gui::EventHandler";
-extern "C" HBMGuiEventRTTI lbl_8054D568 = {
-    &lbl_8054D548, {0}, "homebutton::gui::Interface", {0}
-};

@@ -14,7 +14,7 @@ public:
     class sentry;
     friend class sentry;
 
-    explicit basic_ostream(basic_streambuf<charT, traits>* sb) { this->init(sb); }  // 0x8068E554, 0x8068E270
+    explicit basic_ostream(basic_streambuf<charT, traits>* sb);  // 0x8068E554, 0x8068E270
     virtual ~basic_ostream() {}  // 0x800E0B18
 
     basic_ostream& flush();  // 0x800E1A48
@@ -75,6 +75,11 @@ basic_ostream<charT, traits>::sentry::~sentry() {
     if (!mOs.fail() && (mOs.flags() & ios_base::unitbuf) && !mNoFlush) {
         mOs.flush();
     }
+}
+
+template <class charT, class traits>
+basic_ostream<charT, traits>::basic_ostream(basic_streambuf<charT, traits>* sb) {
+    this->init(sb);
 }
 
 template <class charT, class traits>

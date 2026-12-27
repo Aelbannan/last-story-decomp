@@ -13,9 +13,14 @@ private:
     streamsize mCount;  // +0x4, characters read by the last unformatted input
 
 public:
-    explicit basic_istream(basic_streambuf<charT, traits>* sb) : mCount(0) { this->init(sb); }  // 0x8068E878, 0x8068E6E8
-    virtual ~basic_istream() {}                                                                 // 0x8068C440
+    explicit basic_istream(basic_streambuf<charT, traits>* sb);  // 0x8068E878, 0x8068E6E8
+    virtual ~basic_istream() {}  // 0x8068C440
 };
+
+template <class charT, class traits>
+basic_istream<charT, traits>::basic_istream(basic_streambuf<charT, traits>* sb) : mCount(0) {
+    this->init(sb);
+}
 
 // sizeof 0x14 without basic_ios
 template <class charT, class traits>

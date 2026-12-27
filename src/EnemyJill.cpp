@@ -193,7 +193,7 @@ void EnemyJill::LoopExecute() {
             mUnk15A0++;
             fn_8032F6A8();
             if (mAIData.mTarget == 0) {
-                mAIData.mTarget = PlayerManager::GetInstance()->GetHead();
+                mAIData.mTarget = PlayerManager::GetInstance()->fn_8000DCF4();
             }
             if (fn_8032F608()) {
                 fn_80332F78();

@@ -94,13 +94,19 @@ template <typename T> inline T* copy(const T* first, const T* last, T* result) {
     return copy(const_cast<T*>(first), const_cast<T*>(last), result);
 }
 
+// A function of its own for the registers in 0x80694318 and 0x806943B8.
+template <typename TIt> inline void advance(TIt& it, long n) {
+    it += n;
+}
+
 // First element of a sorted range that does not come before value (inlined in the wide ctype facet, 0x806940A8).
 template <typename TIt, typename T, typename TCompare>
 inline TIt lower_bound(TIt first, TIt last, const T& value, TCompare compare) {
     long n = last - first;
     while (n > 0) {
+        TIt middle = first;
         long half = n / 2;
-        TIt middle = first + half;
+        advance(middle, half);
         if (compare(*middle, value)) {
             first = ++middle;
             n -= half + 1;

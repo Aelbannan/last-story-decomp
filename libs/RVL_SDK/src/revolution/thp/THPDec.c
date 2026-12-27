@@ -78,7 +78,7 @@ static const u8 __THPJpegNaturalOrder[80] = {
 };
 
 static const f64 __THPAANScaleFactor[8] = {
-    1.0, 1.387039845, 1.306562965, 1.175875602, 1.0, 0.785694958, 0.541196100, 0.275899379,
+    1.0F, 1.387039845F, 1.306562965F, 1.175875602F, 1.0F, 0.785694958F, 0.541196100F, 0.275899379F,
 };
 
 static THPHuffmanTab* Ydchuff THP_ALIGN32;
@@ -141,61 +141,39 @@ s32 THPVideoDecode(u8* file, u8* tileY, u8* tileU, u8* tileV, u8* work) {
 
         status = *(__THPInfo->c)++;
 
-        switch (status) {
-        case 0xC4:
+        if (status == 0xC4) {
             status = __THPReadHuffmanTableSpecification();
             if (status != 0) {
                 goto errBadStatus;
             }
-            break;
-        case 0xC0:
+        } else if (status == 0xC0) {
             status = __THPReadFrameHeader();
             if (status != 0) {
                 goto errBadStatus;
             }
-            break;
-        case 0xDD:
+        } else if (status == 0xDD) {
             __THPInfo->RST = 1;
             __THPInfo->c += 2;
             __THPInfo->nMCU = (u16)(__THPInfo->c[0] << 8 | __THPInfo->c[1]);
             __THPInfo->c += 2;
             __THPInfo->currMCU = __THPInfo->nMCU;
-            break;
-        case 0xDB:
+        } else if (status == 0xDB) {
             status = __THPReadQuantizationTable();
             if (status != 0) {
                 goto errBadStatus;
             }
-            break;
-        case 0xDA:
+        } else if (status == 0xDA) {
             status = __THPReadScaneHeader();
             if (status != 0) {
                 goto errBadStatus;
             }
             allDone = TRUE;
-            break;
-        case 0xE0:
-        case 0xE1:
-        case 0xE2:
-        case 0xE3:
-        case 0xE4:
-        case 0xE5:
-        case 0xE6:
-        case 0xE7:
-        case 0xE8:
-        case 0xE9:
-        case 0xEA:
-        case 0xEB:
-        case 0xEC:
-        case 0xED:
-        case 0xEE:
-        case 0xEF:
-        case 0xFE:
+        } else if (status == 0xE0 || status == 0xE1 || status == 0xE2 || status == 0xE3 || status == 0xE4 ||
+                   status == 0xE5 || status == 0xE6 || status == 0xE7 || status == 0xE8 || status == 0xE9 ||
+                   status == 0xEA || status == 0xEB || status == 0xEC || status == 0xED || status == 0xEE ||
+                   status == 0xEF || status == 0xFE) {
             __THPInfo->c += (__THPInfo->c[0] << 8 | __THPInfo->c[1]);
-            break;
-        case 0xD8:
-            break;
-        default:
+        } else if (status != 0xD8) {
             goto errUnsupportedMarker;
         }
 

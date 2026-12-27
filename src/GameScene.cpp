@@ -171,7 +171,7 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
                 mUnk4C[2].VFunc01(name.c_str());
             }
         } else {
-            for (unsigned int i = 1; i < 3; i++) {
+            for (int i = 1; i < sizeof(mUnk4C) / sizeof(mUnk4C[0]); i++) {
                 std::string name = atn::FileGetNameWithoutExtension(path);
                 name += "_sub";
                 name += boost::lexical_cast<std::string>(i + 1);

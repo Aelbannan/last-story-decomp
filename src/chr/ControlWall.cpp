@@ -205,6 +205,12 @@ ControlWallSlash::ControlWallSlash(CharaTask* owner, const atn::Vector3& target,
     }
 }
 
+// Hits everything around the position with a skill.
+inline void ControlWallSlash::Hit(const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation) {
+    BattleTask* task = BattleTask::GetInstance();
+    task->Explode(mOwner, skill, task->GetHitId(), position, rotation, 0.0f, 0, 30, -1, -1, 1.0f);
+}
+
 int ControlWallSlash::VFunc01() {
     atn::Model* model = mOwner->GetModel();
     if (mOwner->IsPlayer()) {
@@ -212,18 +218,14 @@ int ControlWallSlash::VFunc01() {
         float rate = MAX(0.0f, mUnk2C / 26.0f);
         atn::Vector3 position(atn::Lerp(mUnk14, mUnk20, rate));
         mUnk08 = position;
-        float height = MAX(0.0f, MIN(1.0f, (0.8f - 5.0f * (rate - 0.4f) * (rate - 0.4f)) / 0.64f));
+        float height = MAX(0.0f, MIN(1.0f, (5.0f * 0.16f - 5.0f * (rate - 0.4f) * (rate - 0.4f)) / 0.64f));
         position.y += 30.0f * height;
         mUnk08.y += 15.0f * height;
         mOwner->SetPosition(position);
         if (mUnk30 == 0 && mUnk2C <= 0.0f) {
             mUnk30 = 1;
             mOwner->fn_8016DA4C();
-            CharaTask* owner = mOwner;
-            BattleTask* task = BattleTask::GetInstance();
-            const db::Skill* skill = owner->mSkill;
-            task->Explode(mOwner, skill, task->GetHitId(), owner->GetPosition(), owner->GetDirection(), 0.0f, 0, 30, -1,
-                          -1, 1.0f);
+            Hit(mOwner->mSkill, mOwner->GetPosition(), mOwner->GetDirection());
             if (mOwner->mStatus.HasUnk2F4()) {
                 const db::Skill* bonusSkill = db::GetSkill(5013);
                 BattleTask* bonusTask = BattleTask::GetInstance();

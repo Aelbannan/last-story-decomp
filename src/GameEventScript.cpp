@@ -4367,8 +4367,8 @@ void GameEventScript::fn_803A4A7C(ExecResult& result, const gs::ScriptCommand* c
             }
             break;
         default: {
-            const atn::EfpFile* efp2 = fn_800EFC64(com->mSkillId);
             const atn::EfpFile* efp1 = fn_800EFBC4(com->mSkillId);
+            const atn::EfpFile* efp2 = fn_800EFC64(com->mSkillId);
             const atn::EfpFile* efp3 = fn_800EFDA0(com->mSkillId);
             if (efp1 != 0 || efp2 != 0 || efp3 != 0) {
                 CharaTask** members = team->mUnk250;

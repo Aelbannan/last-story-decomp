@@ -305,10 +305,10 @@ ControlJump::ControlJump(CharaTask* owner, const atn::Vector3& a, const atn::Vec
     mUnk2C = 1.3f;
     bool isWall = fn_801C2198(move, b);
     if (!isWall) {
-        isWall = fn_801C2198(move, b * atn::RotMatrixY((float)M_PI / 36.0f));
+        isWall = fn_801C2198(move, b * atn::RotMatrixY((float)M_PI / 180.0f * 5.0f));
     }
     if (!isWall) {
-        isWall = fn_801C2198(move, b * atn::RotMatrixY(-(float)M_PI / 36.0f));
+        isWall = fn_801C2198(move, b * atn::RotMatrixY(-(float)M_PI / 180.0f * 5.0f));
     }
     mUnk30 = isWall;
     if (!mUnk30) {

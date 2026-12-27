@@ -209,6 +209,20 @@ SkillEffect* SkillEffectManager::fn_8059B670(const db::SkillBase* skill, CharaTa
     return 0;
 }
 
+// Removes the skill of this character from all players and enemies. Inlined in 0x8059B8AC, the name is descriptive.
+static inline void ClearSkill(const db::Skill* skill, const CharaTask* chara) {
+    if (PlayerManager::instance_ != 0) {
+        for (PlayerTask* p = PlayerManager::instance_->GetHead(); p != 0; p = p->GetNext()) {
+            p->fn_80178864(skill, chara);
+        }
+    }
+    if (EnemyManager::instance_ != 0) {
+        for (EnemyTask* e = EnemyManager::instance_->GetHead(); e != 0; e = e->GetNext()) {
+            e->fn_80178864(skill, chara);
+        }
+    }
+}
+
 // 0x8059B8AC
 void SkillEffectManager::fn_8059B8AC(const db::SkillBase* skill, CharaTask* owner, const atn::Vector3& position,
                                      const atn::Vector3& rotation) {
@@ -246,17 +260,7 @@ void SkillEffectManager::fn_8059B8AC(const db::SkillBase* skill, CharaTask* owne
                 }
                 if (flag != 0) {
                     const db::Skill* clearSkill = db::GetSkill(effectSkill->mEffect.mUnk58);
-                    CharaTask* effectOwner = effect->mOwner;
-                    if (PlayerManager::instance_ != 0) {
-                        for (PlayerTask* p = PlayerManager::instance_->GetHead(); p != 0; p = p->GetNext()) {
-                            p->fn_80178864(clearSkill, effectOwner);
-                        }
-                    }
-                    if (EnemyManager::instance_ != 0) {
-                        for (EnemyTask* e = EnemyManager::instance_->GetHead(); e != 0; e = e->GetNext()) {
-                            e->fn_80178864(clearSkill, effectOwner);
-                        }
-                    }
+                    ClearSkill(clearSkill, effect->mOwner);
                     const db::Skill* nextSkill =
                         effectSkill->mEffect.mUnk5C > 0 ? db::GetSkill(effectSkill->mEffect.mUnk5C) : 0;
                     if (nextSkill != 0) {

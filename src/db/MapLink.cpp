@@ -1,5 +1,6 @@
 #include "db/MapLink.h"
 
+#include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
 
@@ -122,7 +123,7 @@ void fn_802150F0() {
         const char* cell;
         do {
             cell = csv.GetNextCell();
-            sIds.push_back(atn::atoi(cell));
+            sIds.push_back(atoi(cell));
         } while (cell[0] != 0);
         while (csv.NextLine()) {
             char c = csv.GetNextCell()[0];
@@ -141,8 +142,8 @@ void fn_802150F0() {
             char c = csv.GetNextCell()[0];
             if (c != ';' && c != '#' && c != 0) {
                 db::MapLinkJumpLine* line = &sJumpLines[index];
-                line->mSceneNo = atn::atoi(csv.GetCell());
-                line->mFlag = atn::atoi(csv.GetNextCell());
+                line->mSceneNo = atoi(csv.GetCell());
+                line->mFlag = atoi(csv.GetNextCell());
                 for (int i = 0;; i++) {
                     const char* cell = csv.GetNextCell();
                     if (cell[0] == 0) {
@@ -158,7 +159,7 @@ void fn_802150F0() {
                         jump.mSubNo = subNo;
                         const char* point = strchr(cell, ':');
                         if (point != 0) {
-                            jump.mPoint = atn::atoi(point + 1);
+                            jump.mPoint = atoi(point + 1);
                         }
                         int no = FindIndex(sJumps, jump);
                         if (no < 0) {
@@ -196,15 +197,15 @@ void fn_802150F0() {
             char c = csv.GetNextCell()[0];
             if (c != ';' && c != '#' && c != 0) {
                 db::MapLinkDispLine* line = &sDispLines[index];
-                line->mSceneNo = atn::atoi(csv.GetCell());
-                line->mFlag = atn::atoi(csv.GetNextCell());
+                line->mSceneNo = atoi(csv.GetCell());
+                line->mFlag = atoi(csv.GetNextCell());
                 for (int i = 0;; i++) {
                     const char* cell = csv.GetNextCell();
                     if (cell[0] == 0) {
                         break;
                     }
                     db::MapLinkDisp disp;
-                    disp.mState = atn::atoi(cell);
+                    disp.mState = atoi(cell);
                     disp.mIsBold = strstr(cell, "bold") != 0;
                     int no = FindIndex(sDisps, disp);
                     if (no < 0) {

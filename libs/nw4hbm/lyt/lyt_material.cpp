@@ -298,10 +298,10 @@ Material::Material(const res::Material* pRes, const ResBlockSet& rBlockSet) {
         SetTextureNum(texMapNum);
 
         if (texMapNum > 0) {
-            TexMap* const pTexMap = GetTexMapAry();
             const res::Texture* const pTexture =
                 detail::ConvertOffsToPtr<res::Texture>(
                     rBlockSet.pTextureList, sizeof(res::TextureList));
+            TexMap* const pTexMap = GetTexMapAry();
 
             for (u8 i = 0; i < mGXMemNum.texMap; i++) {
                 const char* const pName =

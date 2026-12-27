@@ -568,7 +568,7 @@ inline void fn_804D0164() {
     atn::RenderConfig::GetInstance()->mColorMatrix = matrix;
     atn::RenderConfig::GetInstance()->mDof.mEnabled = 0;
     atn::RenderConfig::GetInstance()->mBloom.mEnabled = 0;
-    fn_804D0304(atn::RenderConfig::GetInstance(), atn::Color(0.8627451f, 0.8627451f, 0.8627451f, 1.0f));
+    fn_804D0304(atn::RenderConfig::GetInstance(), atn::Color(0.8627f, 0.8627f, 0.8627f, 1.0f));
 }
 
 // Header and data of a message that this file sends; the size does not count itself. Descriptive names.
@@ -5966,7 +5966,7 @@ bool fn_804EE4F4(PlayerInfo* player, const MoveData* data) {
     chara->mUnk13E4 = data->mTurn;
     chara->SetUnk13E8(data->mUnk18);
     atn::Vector3 direction = data->mUnk1E;
-    if (direction.fn_801A03E8(chara->GetUnkFA4()) > 0.707107f) {
+    if (direction.fn_801A03E8(chara->GetUnkFA4()) > 0.70710677f) {
         direction = atn::Lerp(chara->GetUnkFA4(), direction, 0.5f);
     }
     chara->SetUnkFA4(direction);
@@ -6712,7 +6712,7 @@ void fn_804F2454(unsigned char type) {
             chara->mUnk13E4 = data->mTurn;
             chara->SetUnk13E8(data->mUnk18);
             atn::Vector3 direction = data->mUnk1E;
-            if (direction.fn_801A03E8(chara->GetUnkFA4()) > 0.707107f) {
+            if (direction.fn_801A03E8(chara->GetUnkFA4()) > 0.70710677f) {
                 direction = atn::Lerp(chara->GetUnkFA4(), direction, 0.5f);
             }
             chara->SetUnkFA4(direction);

@@ -47,8 +47,6 @@ extern const SkillOption lbl_807C6B90;  // default options
 const char* fn_8020BD3C(int no);
 const char* fn_8020BD78(int no);
 const char* fn_8020BDAC(int no);
-void CalcBaseParam(CharaStatus* status);
-void ResetHpMp(CharaStatus* status);
 }
 
 // Item ids with their own rules. The names are descriptive.
@@ -1126,9 +1124,9 @@ void Inventory::fn_804490E0(const db::Item* item, int no) {
     PlayerTask* player = PlayerManager::instance_->fn_8054A340(no);
     CharaStatus* status = player != 0 ? &player->mStatus : &mStatus[no];
     status->fn_801342D0(item, kind);
-    CalcBaseParam(status);
+    status->CalcBaseParam();
     if (GameTask::instance_ == 0 || !GameTask::instance_->fn_80375184()) {
-        ResetHpMp(status);
+        status->ResetHpMp();
     }
 }
 

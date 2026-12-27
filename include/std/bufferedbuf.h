@@ -29,22 +29,18 @@ public:
         setbuf(0, 0);
     }
     // 0x8068D9BC, 0x8068D0B8
-    virtual ~bufferedbuf() {
-        if (mOwnsBuffer) {
-            delete[] mBuffer;
-        }
-    }
+    virtual ~bufferedbuf();
 
 protected:
-    virtual void imbue(const std::locale& loc);                                           // 0x806912D8, 0x80690630
-    virtual base* setbuf(charT* s, std::streamsize n);                                    // 0x8068DA74, 0x8068D170
-    virtual pos_type seekoff(off_type off, std::ios_base::seekdir way, std::ios_base::openmode which);  // 0x80691050, 0x806903A8
-    virtual pos_type seekpos(pos_type pos, std::ios_base::openmode which);                // 0x806911CC, 0x80690524
-    virtual int sync();                                                                   // 0x8068DC84, 0x8068D3A0
     virtual std::streamsize showmanyc() { return this->egptr() - this->gptr(); }          // 0x80690D60, 0x80690078
     virtual int_type underflow();                                                         // 0x80690D70, 0x80690094
     virtual int_type pbackfail(int_type c);                                               // 0x80690E9C, 0x806901D0
     virtual int_type overflow(int_type c);                                                // 0x80690EF4, 0x80690230
+    virtual base* setbuf(charT* s, std::streamsize n);                                    // 0x8068DA74, 0x8068D170
+    virtual pos_type seekoff(off_type off, std::ios_base::seekdir way, std::ios_base::openmode which);  // 0x80691050, 0x806903A8
+    virtual pos_type seekpos(pos_type pos, std::ios_base::openmode which);                // 0x806911CC, 0x80690524
+    virtual int sync();                                                                   // 0x8068DC84, 0x8068D3A0
+    virtual void imbue(const std::locale& loc);                                           // 0x806912D8, 0x80690630
 
     // The transfer of the bytes.
     virtual int do_write(const char* s, int n) = 0;
@@ -136,6 +132,13 @@ private:
     bool mOpen;                      // +0x4C
     bool mText;                      // +0x4D, a line end takes two bytes
 };
+
+template <class charT, class traits>
+bufferedbuf<charT, traits>::~bufferedbuf() {
+    if (mOwnsBuffer) {
+        delete[] mBuffer;
+    }
+}
 
 template <class charT, class traits>
 typename bufferedbuf<charT, traits>::base* bufferedbuf<charT, traits>::setbuf(charT* s, std::streamsize n) {
