@@ -104,7 +104,8 @@ void CharaStatus::CalcNakedParam() {
     }
     int curveId = mOwner->mParam->mUnkC8;
     int level = addLevel + mUnk28.mUnk78;
-    fn_8012C6D4(&mUnk28, level + (int)mGrowth.mUnk08, mUnk1C - (fn_8013A16C(0x400) ? 3 : 0), curveId);
+    int growLevel = mGrowth.mUnk08;
+    fn_8012C6D4(&mUnk28, growLevel + level, mUnk1C - (fn_8013A16C(0x400) ? 3 : 0), curveId);
     mUnk28.mUnk84 += (int)mGrowth.mUnk0C;
     mUnk28.mUnk00 += mGrowth.mUnk10 + addAttack;
     mUnk28.mUnk04 += mGrowth.mUnk14 + addAttack;

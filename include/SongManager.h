@@ -13,9 +13,19 @@ public:
     // Value that goes from one end to the other in a given time (0x805A2510). The name is descriptive.
     template <typename T>
     struct Interpolator {
-        explicit Interpolator(const T& value, float speed = 1.0f)
-            : mTime(0.0f), mDuration(0.0f), mSpeed(speed), mActive(false), mStart(value), mEnd(value), mValue(value),
-              mMove(mEnd - mStart) {}
+        // Written like this in 0x805A2244 (register use).
+        explicit Interpolator(const T& value) { Reset(value); }
+
+        void Reset(const T& value, float speed = 1.0f) {
+            mTime = 0.0f;
+            mDuration = 0.0f;
+            mSpeed = speed;
+            mActive = false;
+            mStart = value;
+            mEnd = value;
+            mValue = value;
+            mMove = mEnd - mStart;
+        }
 
         void Start(const T& end, float duration, float speed = 1.0f) {
             mDuration = duration;
@@ -70,7 +80,7 @@ public:
         void Interpolate() {
             T offset;
             offset = (mTime / mDuration) * (mEnd - mStart);
-            T value = offset + mStart;
+            T value = mStart + offset;
             mMove = value - mValue;
             mValue = value;
         }

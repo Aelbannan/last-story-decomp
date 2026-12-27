@@ -107,7 +107,8 @@ int ControlStagger::VFunc01() {
     atn::Vector3 rotation(mOwner->GetDirection());
     mUnk08--;
     int motionNo = mOwner->mModel.GetMotionNo(0);
-    if (!mOwner->mModel.mMotionSets[0].mLoop) {
+    bool loop = mOwner->mModel.IsMotionLoop(0);
+    if (!loop) {
         if (motionNo == 0x51) {
             atn::Vector3 pos(mOwner->mPosition);
             pos += mUnk0C * mUnk18;

@@ -921,7 +921,7 @@ config.libs.append({
         Object(Matching, "chr/ControlOneMotion.cpp"),
         Object(Matching, "chr/ControlRide.cpp"),
         Object(Matching, "chr/ControlShoot.cpp"),
-        Object(NonMatching, "chr/ControlStagger.cpp"),
+        Object(Matching, "chr/ControlStagger.cpp"),
         Object(Matching, "chr/ControlTurnQuadruped.cpp"),
         Object(Matching, "chr/ControlUseSkill.cpp"),
         Object(NonMatching, "chr/ControlSitting.cpp"),

@@ -146,9 +146,8 @@ ControlThrust::ControlThrust(CharaTask* owner, CharaTask* target, atn::Vector3 o
     atn::Vector3 position(offset);
     position.fn_80011410(atn::RotMatrixY(angle));
     position += target->mPosition;
-    mUnk14 = (PI + angle - mOwner->mRotation.y) / 24.0f;
-    GameTask::instance_->mCamera.mUnk960 =
-        GameTask::instance_->mCamera.mCamera.GetPosition() - GameTask::instance_->mCamera.mCamera.GetTarget();
+    mUnk14 = (PI + angle - mOwner->GetDirection().y) / 24.0f;
+    GameTask::instance_->GetCamera().KeepView();
     mUnk08 = atn::Vector3(position - mOwner->mPosition) / 24.0f;
     atn::Model& model = *mOwner->GetModel();
     model.mUnk34C = 1;

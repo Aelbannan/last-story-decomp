@@ -440,6 +440,8 @@ public:
     float GetUnk8A0() const { return mUnk8A0; }                  // inlined in 0x80387DE4
     int GetMode() const { return mMode; }                        // 0x803D6F70, weak
     const atn::Camera& GetCamera() const { return mCamera; }  // 0x803D6EEC, weak
+    // Inlined in 0x8019356C (stack layout), the name is descriptive.
+    void KeepView() { mUnk960 = mCamera.GetPosition() - mCamera.GetTarget(); }
 
     // Inlined in 0x802995D4, 0x80259DE8 and 0x80261F58; the names are descriptive.
     void SetTarget(CharaTask* target) { mTarget = target; }

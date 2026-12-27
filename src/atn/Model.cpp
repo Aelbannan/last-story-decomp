@@ -729,9 +729,7 @@ void ModelBase::fn_8008E818(RenderManager* pParam) {
         if (rate > 1.0f || rate < 0.0f) {
             sColorDirection *= -1.0f;
         }
-        static float min = 0.0f;
-        static float max = 1.0f;
-        sColorRate = Clamp(rate, min, max);
+        sColorRate = Clamp(rate, 0.0f, 1.0f);
         mUnk15C->mMaterials[0]->SetUnk18(ToGXColor(mUnk14C));
     }
     ModelMaterialSet* materialSet = &mMaterialSet;
