@@ -108,7 +108,7 @@ static inline int GetItemNum(const GameSaveData* save, int id) {
 static int fn_80506C14(atn::static_vector<int, 16>& order, const ItemTable::Group* group);
 
 int ItemTable::fn_80506560(int mode, int index, int rank) const {
-    const GameSaveData* save = lbl_8087F610->mSaveLoad->mUnk48;
+    const GameSaveData* save = lbl_8087F610->mSaveLoad->GetSaveData();
     if (mode == 0 || mode == 1) {
         int no = 0;
         const Group* group = Find(mPvp[rank][no]);

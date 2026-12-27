@@ -23,6 +23,10 @@ public:
         Func mFunc;  // +0x04
     };
 
+    // The destructor (0x8003EFB0) tests its pointer once more than a plain std::vector member gives, so the vector is
+    // inside another class. The name is descriptive.
+    struct HookVector : public std::vector<Hook> {};
+
     EventHookList() : mEnabled(1) {}
 
     static EventHookList& Instance() {
@@ -56,8 +60,8 @@ public:
     }
 
 private:
-    std::vector<Hook> mHooks;  // +0x00
-    int mEnabled;              // +0x0C
+    HookVector mHooks;  // +0x00
+    int mEnabled;       // +0x0C
 };
 
 #endif  // EVENTHOOKLIST_H

@@ -621,7 +621,7 @@ void GameSaveData::Unk9E60::fn_803BB584() {
         mUnk94B4[i] = inventory->mUnk64A0[i];
     }
     if (GameTask::instance_ != 0) {
-        mUnk94C8 = GameTask::instance_->mUnk5744;
+        mUnk94C8 = GameTask::instance_->GetUnk5744();
     }
 }
 

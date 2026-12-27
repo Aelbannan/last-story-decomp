@@ -196,7 +196,7 @@ void RenderManager::fn_800BD9C0(int nodeSize, const std::string&) {
 
 void RenderManager::fn_800BDB40(Scene* scene) {
     mScene = scene;
-    if (scene == 0) {
+    if (mScene == 0) {
         mScene = sMainScene;
     }
 }
@@ -224,7 +224,9 @@ struct CompareDepth {
 };
 
 // Rectangle that is smaller than the screen by the given part on every side.
-static inline void DrawSafeArea(float rateX, float rateY, unsigned int color) {
+static inline void DrawSafeArea(float sizeX, float sizeY, unsigned int color) {
+    float rateX = (1.0f - sizeX) * 0.5f;
+    float rateY = (1.0f - sizeY) * 0.5f;
     float width = 640.0f;
     float height = 448.0f;
     float left = width * rateX;
@@ -281,22 +283,20 @@ void RenderManager::fn_800BDBC8() {
 
     if (RenderConfig::instance_->mUnk01C != 0 && device->mIsWide != 0) {
         float width = 640.0f;
+        float height = 448.0f;
+        float wide = 514.2857f;
+        float left = (width - wide) * 0.5f;
+        float right = width - (width - wide) * 0.5f;
         float top = 0.0f;
-        float bottom = 448.0f;
-        float border = width - 514.2857f;
-        float right = width - border * 0.5f;
-        float left = border * 0.5f;
+        float bottom = height;
         DrawHelper::instance_->mUnkA0 = 19;
         DrawHelper::instance_->fn_8006144C(right, top, right, bottom, 0.0f, 0xFFFF0000);
         DrawHelper::instance_->fn_8006144C(left, bottom, left, top, 0.0f, 0xFFFF0000);
         DrawHelper::instance_->mUnkA0 = 18;
     }
     if (RenderConfig::instance_->mUnk018 != 0) {
-        float rateX = 0.078f;
-        float rateY = 0.096f;
-        DrawSafeArea(rateX, rateY, 0xFFFFFF00);
-        float rate = 0.065f;
-        DrawSafeArea(rate, rate, 0xFFFFFFFF);
+        DrawSafeArea(0.844f, 0.808f, 0xFFFFFF00);
+        DrawSafeArea(0.87f, 0.87f, 0xFFFFFFFF);
     }
 
     lbl_8087EF8C->fn_804ABF14();

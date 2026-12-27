@@ -370,7 +370,8 @@ void Protector::fn_8056556C() {
                 break;
             }
         }
-        model.SetMaterialVisible((name + mEditInfo->mBodyHides[i].mMaterial.c_str()).c_str(), visible);
+        std::string material = name + mEditInfo->mBodyHides[i].mMaterial.c_str();
+        model.SetMaterialVisible(material.c_str(), visible);
     }
     if (db::GetPlayerTypeFromCharaId(mOwner->mCharaId) == 0) {
         model.SetNodeVisible("op_hane", !db::IsArmorDress(mParam));

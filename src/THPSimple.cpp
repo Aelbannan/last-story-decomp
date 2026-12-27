@@ -426,11 +426,14 @@ static BOOL VideoDecode(u8* videoFrame) {
 
 s32 THPSimpleDecode(s32 audioTrack) {
     u32 i;
+    u8* compDataPtr;
+    u32* compSizePtr;
+    u32 sample;
+    BOOL enabled;
 
     if (SimpleControl.readBuffer[SimpleControl.nextDecodeIndex].isValid) {
-        THPFrameHeader* frame = (THPFrameHeader*)SimpleControl.readBuffer[SimpleControl.nextDecodeIndex].ptr;
-        u32* compSizePtr = frame->frameCompSize;
-        u8* compDataPtr = (u8*)&frame->frameCompSize[SimpleControl.compInfo.numComponents];
+        compSizePtr = (u32*)(SimpleControl.readBuffer[SimpleControl.nextDecodeIndex].ptr + 8);
+        compDataPtr = SimpleControl.readBuffer[SimpleControl.nextDecodeIndex].ptr + SimpleControl.compInfo.numComponents * 4 + 8;
 
         if (SimpleControl.audioExist) {
             if (audioTrack < 0 || audioTrack >= SimpleControl.audioInfo.sndNumTracks) {
@@ -445,10 +448,10 @@ s32 THPSimpleDecode(s32 audioTrack) {
                             return 1;
                         }
                         break;
-                    case THP_COMP_AUDIO: {
-                        u32 sample = THPAudioDecode(SimpleControl.audioBuffer[SimpleControl.audioDecodeIndex].buffer,
+                    case THP_COMP_AUDIO:
+                        sample = THPAudioDecode(SimpleControl.audioBuffer[SimpleControl.audioDecodeIndex].buffer,
                                                     compDataPtr + *compSizePtr * audioTrack, 0);
-                        BOOL enabled = OSDisableInterrupts();
+                        enabled = OSDisableInterrupts();
                         SimpleControl.audioBuffer[SimpleControl.audioDecodeIndex].validSample = sample;
                         SimpleControl.audioBuffer[SimpleControl.audioDecodeIndex].curPtr =
                             SimpleControl.audioBuffer[SimpleControl.audioDecodeIndex].buffer;
@@ -458,7 +461,6 @@ s32 THPSimpleDecode(s32 audioTrack) {
                             SimpleControl.audioDecodeIndex = 0;
                         }
                         break;
-                    }
                     }
                     compDataPtr += *compSizePtr;
                     compSizePtr++;
@@ -483,7 +485,7 @@ s32 THPSimpleDecode(s32 audioTrack) {
         SimpleControl.readBuffer[SimpleControl.nextDecodeIndex].isValid = FALSE;
         SimpleControl.nextDecodeIndex = SimpleControl.nextDecodeIndex + 1 >= READ_BUFFER_NUM ? 0 : SimpleControl.nextDecodeIndex + 1;
 
-        BOOL enabled = OSDisableInterrupts();
+        enabled = OSDisableInterrupts();
         if (!SimpleControl.readBuffer[SimpleControl.readIndex].isValid && !SimpleControl.readProgress &&
             !SimpleControl.dvdError && SimpleControl.preFetchState == TRUE) {
             ReadFrameAsync();
@@ -515,6 +517,7 @@ static void MixAudio(s16* destination, s16* source, u32 sample) {
     s16* libsrc;
     s16* thpsrc;
     u16 attenuation;
+    u32 i;
 
     if (source != NULL) {
         if (SimpleControl.open && SimpleControl.audioState == 1 && SimpleControl.audioExist) {
@@ -532,7 +535,7 @@ static void MixAudio(s16* destination, s16* source, u32 sample) {
 
                     thpsrc = SimpleControl.audioBuffer[SimpleControl.audioOutputIndex].curPtr;
 
-                    for (u32 i = 0; i < sampleNum; i++) {
+                    for (i = 0; i < sampleNum; i++) {
                         if (SimpleControl.rampCount) {
                             SimpleControl.rampCount--;
                             SimpleControl.curVolume += SimpleControl.deltaVolume;
@@ -545,7 +548,9 @@ static void MixAudio(s16* destination, s16* source, u32 sample) {
                         left = (attenuation * *thpsrc++) >> 15;
                         right = (attenuation * *thpsrc++) >> 15;
                         if (SimpleControl.outputMode == 0) {
-                            left = (left + right + 1) >> 1;
+                            left += right;
+                            left++;
+                            left >>= 1;
                             right = left;
                         }
 
@@ -578,15 +583,16 @@ static void MixAudio(s16* destination, s16* source, u32 sample) {
                     }
 
                     if (!requestSample) {
-                        return;
+                        break;
                     }
                 } else {
                     memcpy(dst, libsrc, requestSample << 2);
-                    return;
+                    break;
                 }
             }
+        } else {
+            memcpy(destination, source, sample << 2);
         }
-        memcpy(destination, source, sample << 2);
     } else {
         if (SimpleControl.open && SimpleControl.audioState == 1 && SimpleControl.audioExist) {
             requestSample = sample;
@@ -602,7 +608,7 @@ static void MixAudio(s16* destination, s16* source, u32 sample) {
 
                     thpsrc = SimpleControl.audioBuffer[SimpleControl.audioOutputIndex].curPtr;
 
-                    for (u32 i = 0; i < sampleNum; i++) {
+                    for (i = 0; i < sampleNum; i++) {
                         if (SimpleControl.rampCount) {
                             SimpleControl.rampCount--;
                             SimpleControl.curVolume += SimpleControl.deltaVolume;
@@ -615,7 +621,9 @@ static void MixAudio(s16* destination, s16* source, u32 sample) {
                         left = (attenuation * *thpsrc++) >> 15;
                         right = (attenuation * *thpsrc++) >> 15;
                         if (SimpleControl.outputMode == 0) {
-                            left = (left + right + 1) >> 1;
+                            left += right;
+                            left++;
+                            left >>= 1;
                             right = left;
                         }
 
@@ -646,15 +654,16 @@ static void MixAudio(s16* destination, s16* source, u32 sample) {
                     }
 
                     if (!requestSample) {
-                        return;
+                        break;
                     }
                 } else {
                     memset(dst, 0, requestSample << 2);
-                    return;
+                    break;
                 }
             }
+        } else {
+            memset(destination, 0, sample << 2);
         }
-        memset(destination, 0, sample << 2);
     }
 }
 

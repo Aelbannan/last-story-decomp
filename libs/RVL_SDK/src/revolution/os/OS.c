@@ -24,12 +24,13 @@ static u32 BI2DebugFlagHolder;
 
 static char GameNameBuffer[5]; // 4-char game id + NUL
 
-static f64 ZeroF;     // for lfd
-static f32 ZeroPS[2]; // for psl_l
-
 static OSExceptionHandler* OSExceptionTable;
 
 static BOOL AreWeInitialized;
+
+static f32 ZeroPS[2]; // for psl_l
+static f64 ZeroF;     // for lfd
+
 DECL_WEAK BOOL __OSIsGcam;
 BOOL __OSInNandBoot;
 BOOL __OSInIPL;
@@ -356,7 +357,7 @@ static void ReportOSInfo(void) {
     u32 tdev;
 
     OSReport("\nRevolution OS\n");
-    OSReport("Kernel built : %s %s\n", "Feb 27 2009", "10:04:29");
+    OSReport("Kernel built : %s %s\n", "Aug 23 2010", "17:33:06");
 
     OSReport("Console Type : ");
     type = OSGetConsoleType();

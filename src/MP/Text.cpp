@@ -48,6 +48,8 @@ void Text::fn_80505FC8(const char* data, unsigned int size) {
         return;
     }
     atn::CsvU csv;
+    int position;
+    int index;
 
     int length = 0;
     csv.SetData((const wchar_t*)data, size / sizeof(wchar_t));
@@ -59,8 +61,8 @@ void Text::fn_80505FC8(const char* data, unsigned int size) {
     }
     lbl_8087F868 = new (MEMORY_TAG_1, "", "", 0) wchar_t[length];
 
-    int position = 0;
-    int index = 0;
+    position = 0;
+    index = 0;
     csv.SetData((const wchar_t*)data, size / sizeof(wchar_t));
     while (csv.NextLine()) {
         const wchar_t* cell = csv.GetNextCell();

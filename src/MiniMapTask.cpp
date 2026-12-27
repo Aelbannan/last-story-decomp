@@ -133,8 +133,8 @@ void MiniMapTask::Draw() {
     float radius = mParam.mUnk18 * scale;
 
     for (unsigned int i = 0; i < mOffAreas.size(); i++) {
-        if (position.x > mOffAreas[i].x && position.x < mOffAreas[i].x + mOffAreas[i].z &&
-            position.z > mOffAreas[i].y && position.z < mOffAreas[i].y + mOffAreas[i].w) {
+        if (position.x > mOffAreas[i].mPosition.x && position.x < mOffAreas[i].mPosition.x + mOffAreas[i].mSize.x &&
+            position.z > mOffAreas[i].mPosition.y && position.z < mOffAreas[i].mPosition.y + mOffAreas[i].mSize.y) {
             return;
         }
     }
@@ -300,9 +300,9 @@ void MiniMapTask::fn_804AA490() {
             float a = atn::atof(csv.GetNextCell());
             int iconNo = fn_804AABA8(atn::Vector3(x, y, z), atn::Color(r, g, b, a), 1.0f);
             mIcons[iconNo].mShowOutside = 0;
-            cell = csv.GetNextCell();
-            if (strcmp(cell, "") != 0) {
-                mIcons[iconNo].mGlobalFlag = atn::atoi(cell);
+            const char* flag = csv.GetNextCell();
+            if (strcmp(flag, "") != 0) {
+                mIcons[iconNo].mGlobalFlag = atn::atoi(flag);
             }
         } else if (strcmp(cell, "RADAR") == 0) {
             mParam.mRange = atn::atof(csv.GetNextCell());
@@ -336,11 +336,11 @@ void MiniMapTask::fn_804AA490() {
             float a = atn::atof(csv.GetNextCell());
             mParam.mArrowColor = atn::Color(r, g, b, a);
         } else if (strcmp(cell, "OFF_AREA") == 0) {
-            atn::Vector4 area;
-            area.x = atn::atof(csv.GetNextCell());
-            area.y = atn::atof(csv.GetNextCell());
-            area.z = atn::atof(csv.GetNextCell());
-            area.w = atn::atof(csv.GetNextCell());
+            OffArea area;
+            area.mPosition.x = atn::atof(csv.GetNextCell());
+            area.mPosition.y = atn::atof(csv.GetNextCell());
+            area.mSize.x = atn::atof(csv.GetNextCell());
+            area.mSize.y = atn::atof(csv.GetNextCell());
             mOffAreas.push_back(area);
         } else if (strcmp(cell, "LOWER_LAYER") == 0) {
             mLowerLayer.mX = atn::atof(csv.GetNextCell());

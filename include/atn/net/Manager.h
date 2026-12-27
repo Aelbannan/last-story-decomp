@@ -214,6 +214,9 @@ struct UserData {
     UserSetting* GetSetting() { return &mSetting; }   // 0x804D604C
     void SetExp(int exp) { mExp = exp; }              // 0x804D6054
     const wchar_t* GetName() const { return mName; }  // 0x804D60E8
+    // Inlined in 0x804B83F4 and 0x804B9014; the names are descriptive.
+    u64 GetKey() const { return mKey; }
+    int GetError() const { return mUnkA04; }
 
     static int sFriendIndex;  // 0x8087F880: next number for 0x8050F668
 

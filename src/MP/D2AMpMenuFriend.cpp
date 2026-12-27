@@ -126,7 +126,7 @@ void D2AMpMenuFriend::fn_804B6F08(int state) {
             Slot5();
             ReadFriends();
             fn_804B9014();
-            if (lbl_8087F628->GetUserData()->mKey == 0 && mPrevState != STATE_INPUT) {
+            if (lbl_8087F628->GetUserData()->GetKey() == 0 && mPrevState != STATE_INPUT) {
                 lbl_8087F588->fn_804AC83C(0, 1.0f, 1);
                 lbl_8087F588->fn_804ACD10();
                 lbl_8087F588->fn_804AD1EC(lbl_8087F86C->GetText(247));
@@ -415,7 +415,7 @@ void D2AMpMenuFriend::fn_804B83F4() {
         if (lbl_8087F588->fn_804AC734()) {
             lbl_8087F588->fn_804ACAF8();
             lbl_8087F588->fn_804ACDBC();
-            if (lbl_8087F628->GetUserData()->mUnkA04 == 0) {
+            if (lbl_8087F628->GetUserData()->GetError() == 0) {
                 fn_804B6F08(STATE_START);
             }
         }
@@ -461,7 +461,7 @@ void D2AMpMenuFriend::fn_804B83F4() {
             }
             lbl_8087F628->GetUserData()->fn_8050EBCC(key, 0);
             atn::net::UserData* user = lbl_8087F628->GetUserData();
-            int result = user->mUnkA04;
+            int result = user->GetError();
             if (result == 0) {
                 user->fn_8050EAEC();
                 fn_804F7EF4(lbl_8087F628->GetUserData(), 0x9F0);
@@ -598,7 +598,7 @@ void D2AMpMenuFriend::fn_804B9014() {
     rect = mBase->GetRect("basePoint");
     mMyself->fn_801F4728("pos0030(1)", rect);
     mMyself->GetVars().SetVariableString("string0028(1)", user->GetName());
-    u64 myKey = user->mKey;
+    u64 myKey = user->GetKey();
     if (myKey != 0) {
         mMyself->fn_801F4CB4("code_first", myKey % 10000, -4);
         mMyself->fn_801F4CB4("code_second", myKey / 10000 % 10000, -4);

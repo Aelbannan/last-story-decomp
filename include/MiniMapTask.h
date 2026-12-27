@@ -51,8 +51,8 @@ private:
     // sizeof 0x2C
     struct Icon {
         Icon() : mVisible(-1), mGlobalFlag(-1), mShowOutside(1) {}
-        Icon(atn::Vector3 position, atn::Color color, float scale)
-            : mVisible(1), mGlobalFlag(-1), mColor(color), mPosition(position), mShowOutside(1), mScale(scale) {}
+        Icon(atn::Vector3 position, atn::Color color, float scale, int showOutside = 1)
+            : mVisible(1), mGlobalFlag(-1), mColor(color), mPosition(position), mShowOutside(showOutside), mScale(scale) {}
 
         int mVisible;            // +0x00, -1 if the entry is free
         int mGlobalFlag;         // +0x04, the icon needs this flag; -1 if none
@@ -134,7 +134,12 @@ private:
     atn::Camera mCamera;                                       // +0x0640
     Icon mIcons[ICON_MAX];                                     // +0x0834
     atn::static_vector<CharaIcon, ICON_MAX> mCharaIcons;       // +0x1334
-    atn::static_vector<atn::Vector4, OFF_AREA_MAX> mOffAreas;  // +0x1538, no radar in these (x, z, width, depth)
+    // Area without radar. The two halves are copied one after the other (0x804AA490), so they are vectors of their own.
+    struct OffArea {
+        atn::Vector2 mPosition;
+        atn::Vector2 mSize;
+    };
+    atn::static_vector<OffArea, OFF_AREA_MAX> mOffAreas;         // +0x1538, no radar in these (x, z, width, depth)
     atn::MindowsScopePtr mFolder;                              // +0x15BC
     float mCameraLength;                                       // +0x15C0
     atn::Texture mUnk15C4;                                     // +0x15C4

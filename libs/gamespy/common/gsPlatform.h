@@ -29,7 +29,7 @@ double atof(const char* str);
 
 #include <assert.h>
 #undef assert
-#define assert (void)
+#define assert(x)
 
 #define NOFILE 1
 #define GSI_DOMAIN_NAME "gs.nintendowifi.net"

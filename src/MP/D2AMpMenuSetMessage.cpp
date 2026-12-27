@@ -24,14 +24,7 @@
 
 extern int lbl_8087F5D8;  // shown page of the message slots, also used by D2AMpMenuMessageList
 
-extern "C" {
-int fn_804F7EF4(const atn::net::UserData* data, int size);  // writes the user data to the file
-
-// MenuCommonTask
-MenuCommonTask* fn_804A29C4(atn::Task* parent);
-void fn_804A4738(atn::D2A_Task* scrollBar, int top, int count, int rows);
-
-}
+int fn_804F7EF4(atn::net::UserData* list, int size);  // writes the user data to the file
 
 namespace MP {
 
@@ -136,7 +129,7 @@ D2AMpMenuSetMessage::D2AMpMenuSetMessage(atn::Task* parent)
     fn_804CC618();
     mLayouts.SetTaskPause(1);
     if (lbl_8087F580 == 0) {
-        fn_804A29C4(this);
+        MenuCommonTask::fn_804A29C4(this);
     }
 }
 
@@ -895,14 +888,16 @@ void D2AMpMenuSetMessage::fn_804CC7A4() {
 
 void D2AMpMenuSetMessage::fn_804CCB54() {
     // The original clears the buffer and looks the name up, but uses neither.
+    unsigned int i;
     unsigned int index;
+    unsigned int skipped;
     int row = 0;
     char name[64] = {0};
     GetCategoryName(mCategory);
 
     unsigned int count = lbl_8087F610->GetMessages().GetCount(mCategory);
     mCount = 0;
-    for (unsigned int i = 0; i < count; i++) {
+    for (i = 0; i < count; i++) {
         const PlayMessage* message = lbl_8087F610->GetMessages().Get(mCategory, i);
         if (message != 0 && (message->mInfo.mGroups & (1 << mGroup))) {
             mCount++;
@@ -911,7 +906,7 @@ void D2AMpMenuSetMessage::fn_804CCB54() {
 
     // Skip the messages above the window.
     index = 0;
-    unsigned int skipped = 0;
+    skipped = 0;
     for (unsigned int i = 0; i < count; i++) {
         if (skipped >= mTop) {
             break;

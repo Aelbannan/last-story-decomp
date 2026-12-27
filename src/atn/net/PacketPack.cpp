@@ -7,7 +7,7 @@ int gPPDATARType = 5;
 int gPPDATAUType = 3;
 
 namespace MP {
-PacketPackMP* getCryptInstance();  // returns lbl_8087F62C
+atn::net::PacketPack* getCryptInstance();  // returns lbl_8087F62C
 }
 
 namespace atn {

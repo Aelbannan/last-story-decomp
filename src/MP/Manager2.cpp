@@ -208,7 +208,7 @@ static const char* const lbl_807911A8[] = {"0", "1", "2"};
 
 enum { FIELD_STATUS, FIELD_MODE, FIELD_NAME, FIELD_NUM, FIELD_MAX, FIELD_KEY, FIELD_NUM_OF };
 
-PacketPackMP* getCryptInstance();  // returns lbl_8087F62C
+atn::net::PacketPack* getCryptInstance();  // returns lbl_8087F62C
 
 // What is sent has no padding: PlayerMoveData has 0x35 bytes (0x804E81D0), LobbyData 0x6D (0x804D8250).
 #pragma pack(push, 1)
@@ -5671,15 +5671,15 @@ void fn_804F4F68();
 void fn_804F4FC8(unsigned int id);
 void fn_804F50C8(unsigned int id);
 
-inline void fn_804EE4E4(PacketPackMP* pack, unsigned int id, unsigned short size) {
+inline void fn_804EE4E4(atn::net::PacketPack* pack, unsigned int id, unsigned short size) {
 }
 
 inline const unsigned char* fn_804EE4E8(const unsigned char* data) {
     return data;
 }
-inline void fn_804EE4EC(PacketPackMP* pack, unsigned int id, unsigned short size) {
+inline void fn_804EE4EC(atn::net::PacketPack* pack, unsigned int id, unsigned short size) {
 }
-inline void fn_804EE4F0(PacketPackMP* pack, const char* data, unsigned short size) {
+inline void fn_804EE4F0(atn::net::PacketPack* pack, const char* data, unsigned short size) {
 }
 
 // The network thread has received data.

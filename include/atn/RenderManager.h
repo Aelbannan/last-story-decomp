@@ -101,10 +101,12 @@ public:
 
         // Inlined in 0x800BDBC8, the name is descriptive.
         bool IsSet() const { return !mFunction.empty(); }
+        // The call in 0x800BDBC8 tests the function through a reference, the name is descriptive.
+        const Function& GetFunction() const { return mFunction; }
 
         void operator()() const {
             if (IsSet()) {
-                mFunction(mArg);
+                GetFunction()(mArg);
             }
         }
 

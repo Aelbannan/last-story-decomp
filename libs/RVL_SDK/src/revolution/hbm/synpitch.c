@@ -128,7 +128,8 @@ f32 __HBMSYNGetRelativePitch(HBMSYNVOICE* voice)
             cents += 100;
             semitones--;
         }
-        rate = __HBMSYNSemitonesTableDown[-semitones] * __HBMSYNCentsTable[cents];
+        semitones *= -1;
+        rate = __HBMSYNSemitonesTableDown[semitones] * __HBMSYNCentsTable[cents];
     } else {
         rate = 1.0f;
     }

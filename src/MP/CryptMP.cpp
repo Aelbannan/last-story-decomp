@@ -13,7 +13,7 @@ extern MP::PacketPackMP* lbl_8087F62C;
 
 namespace MP {
 
-PacketPackMP* getCryptInstance();
+atn::net::PacketPack* getCryptInstance();
 
 const char* CryptMP::processData() {
     if (mProcessedFlag == 0) {
@@ -32,12 +32,14 @@ const char* CryptMP::processData() {
             mDestBuffer[idx++] = mSourceBuffer[i];
         }
     }
+    int offset = 0;
     mDestBuffer[idx] = '\0';
 
     unsigned int key = fn_806B3C20();
-    for (int i = 0; i < getBlockSize() / 4; i++) {
-        key = ((unsigned int*)mDestBuffer)[i] ^ key;
-        ((unsigned int*)mDestBuffer)[i] = key;
+    for (int i = 0; i < getBlockSize() / 4; i++, offset += 4) {
+        unsigned int* block = (unsigned int*)(mDestBuffer + offset);
+        *block ^= key;
+        key = *block;
     }
     return mDestBuffer;
 }
@@ -91,12 +93,8 @@ int CryptMP::verifyChecksum(char* buffer, int size) {
     return checksum == stored;
 }
 
-PacketPackMP* getCryptInstance() {
+atn::net::PacketPack* getCryptInstance() {
     return lbl_8087F62C;
-}
-
-int getCryptZero() {
-    return 0;
 }
 
 CryptMP::~CryptMP() {

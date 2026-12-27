@@ -29,14 +29,14 @@ inline bool IsInside(const AABB& box, const Vector3& point) {
 // Box around the projected corners.
 inline AABB Project(const AABB& box, const Matrix4x4& matrix) {
     Vector3 corners[8];
-    corners[0] = Vector3(box.mMax.x, box.mMax.y, box.mMax.z);
-    corners[1] = Vector3(box.mMin.x, box.mMax.y, box.mMax.z);
-    corners[2] = Vector3(box.mMax.x, box.mMin.y, box.mMax.z);
-    corners[3] = Vector3(box.mMin.x, box.mMin.y, box.mMax.z);
-    corners[4] = Vector3(box.mMax.x, box.mMax.y, box.mMin.z);
-    corners[5] = Vector3(box.mMin.x, box.mMax.y, box.mMin.z);
-    corners[6] = Vector3(box.mMax.x, box.mMin.y, box.mMin.z);
-    corners[7] = Vector3(box.mMin.x, box.mMin.y, box.mMin.z);
+    corners[0] = box.GetCorner(0);
+    corners[1] = box.GetCorner(1);
+    corners[2] = box.GetCorner(2);
+    corners[3] = box.GetCorner(3);
+    corners[4] = box.GetCorner(4);
+    corners[5] = box.GetCorner(5);
+    corners[6] = box.GetCorner(6);
+    corners[7] = box.GetCorner(7);
     PSMTX44MultVecArray(matrix.m, (const Vec*)corners, (Vec*)corners, 8);
     Vector3 max = corners[0];
     Vector3 min = corners[0];

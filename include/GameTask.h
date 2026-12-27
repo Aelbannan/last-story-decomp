@@ -272,6 +272,7 @@ public:
     int GetUnk54E4() const { return mUnk54E4; }                               // 0x803D6E24, weak
     const NextSceneInfo& GetNextSceneInfo() const { return mNextSceneInfo; }  // 0x803D7058, weak
     GameScene* GetScene() { return mUnk10D8; }
+    unsigned int GetUnk5744() const { return mUnk5744; }  // inlined in 0x803BB584, the name is descriptive
     void fn_805BB598(int value) { mUnk563C = value; }  // 0x805BB598
     GameCamera& GetCamera() { return mCamera; }  // 0x80122550
 

@@ -102,9 +102,11 @@ void Unk8043FA08::fn_8043FEE8() {
             case CHUNK_NODE:
                 fn_80440184((atn::ColliTreeNode*)entry->mData);
                 break;
-            case CHUNK_TREE:
-                SwapTree((atn::ColliTreeData*)entry->mData);
+            case CHUNK_TREE: {
+                atn::ColliTreeData* tree = (atn::ColliTreeData*)entry->mData;
+                SwapTree(tree);
                 break;
+            }
             case CHUNK_ITEM:
                 fn_80440280((atn::ColliTreeItem*)entry->mData, entry->mSize / sizeof(atn::ColliTreeItem));
                 break;

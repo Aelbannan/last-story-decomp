@@ -277,7 +277,8 @@ int fn_8003F538(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* 
         const Config::PlayerConfig& config = Config::instance_->GetPlayer();
         total = MAX(total, (int)((damage + magic) * config.mAttackMinDamage));
         float rate = 0.8f * option->mUnk04 + 0.2f;
-        damage = (int)(total * rate) * skill->mEffect.mUnk24;
+        total = total * rate;
+        damage = total * skill->mEffect.mUnk24;
 
         if (lbl_8087F610 == 0 && attacker->mOwner != 0 && target->mOwner != 0) {
             if ((config.mLvBonusType == 0 && attacker->mOwner->mType == 0 && target->mOwner->mType == 2) ||

@@ -42,10 +42,11 @@ static void fn_800B3978(float* destination, const float* source, int width, int 
             float depth01 = row0[x * 2 + 1];
             float depth10 = row1[x * 2];
             float depth11 = row1[x * 2 + 1];
-            depth00 = std::min(depth00, depth01);
-            depth00 = std::min(depth00, depth10);
-            depth00 = std::min(depth00, depth11);
-            row[x] = depth00;
+            float depth = depth00;
+            depth = std::min(depth, depth01);
+            depth = std::min(depth, depth10);
+            depth = std::min(depth, depth11);
+            row[x] = depth;
         }
     }
 }

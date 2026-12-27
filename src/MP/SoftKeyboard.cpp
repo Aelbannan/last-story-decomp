@@ -286,7 +286,7 @@ void SoftKeyboard::fn_80505514(int row, int column, const Key& key) {
     } else if (key.mCode == L'\x2190') {
         fn_80505AB8();
     } else if (key.mCode == L'+') {
-        atn::ptr_string_base<wchar_t, 0> string(lbl_8087F86C->GetText(rand() % 50 + 89));
+        const atn::ptr_string_base<wchar_t, 0> string(lbl_8087F86C->GetText(rand() % 50 + 89));
         if (wcslen(string.c_str()) != 0) {
             mKeyboard.SetText(string.c_str());
             mLength = wcslen(string.c_str());

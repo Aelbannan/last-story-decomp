@@ -480,10 +480,10 @@ void ShopIdentify::fn_80589DE4(Entry* entry, int showHelp) {
         mUnk25B6C->fn_801F4CB4("price", fn_80584DDC(item, 1, 1.0f, 1.0f, 1.0f), 0);
     }
     float width = atn::Font::instance_->GetFontSizeUnicode(
-        14.0f, mUnk25B6C->GetVars().GetVariableString("string0012(1)")->GetValue(0, 0).c_str(), true, 1, 0.0f);
+        14.0f, mUnk25B6C->GetVariableString("string0012(1)")->GetValue(0, 0).c_str(), true, 1, 0.0f);
     mUnk25B6C->GetVars().SetVariablePos("pos0011", 175.0f - width - 16.0f, 0);
     width = atn::Font::instance_->GetFontSizeUnicode(
-        14.0f, mUnk25B6C->GetVars().GetVariableString("string0010(1)")->GetValue(0, 0).c_str(), true, 1, 0.0f);
+        14.0f, mUnk25B6C->GetVariableString("string0010(1)")->GetValue(0, 0).c_str(), true, 1, 0.0f);
     mUnk25B6C->GetVars().SetVariablePos("pos0009", 175.0f - width - 16.0f, 0);
     if (showHelp) {
         if (entry->mIsIdentified) {

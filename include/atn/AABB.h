@@ -102,20 +102,24 @@ public:
     AABB fn_80070C98(const AABB& box) const;       // 0x80070C98: box around both
     AABB fn_8008F5F8(const Matrix3x4& matrix) const;  // weak at 0x8008F5F8: box around the transformed box
 
+    // Inlined eight times in 0x8008F5F8; the numbers of the corners give the order of its table. The name is descriptive.
+    Vector3 GetCorner(int no) const {
+        return Vector3(no & 1 ? mMin.x : mMax.x, no & 2 ? mMin.y : mMax.y, no & 4 ? mMin.z : mMax.z);
+    }
     Vector3 mMin;  // +0x00
     Vector3 mMax;  // +0x0C
 };
 
 inline AABB AABB::fn_8008F5F8(const Matrix3x4& matrix) const {
     Vector3 corners[8];
-    corners[0] = Vector3(mMax.x, mMax.y, mMax.z);
-    corners[1] = Vector3(mMin.x, mMax.y, mMax.z);
-    corners[2] = Vector3(mMax.x, mMin.y, mMax.z);
-    corners[3] = Vector3(mMin.x, mMin.y, mMax.z);
-    corners[4] = Vector3(mMax.x, mMax.y, mMin.z);
-    corners[5] = Vector3(mMin.x, mMax.y, mMin.z);
-    corners[6] = Vector3(mMax.x, mMin.y, mMin.z);
-    corners[7] = Vector3(mMin.x, mMin.y, mMin.z);
+    corners[0] = GetCorner(0);
+    corners[1] = GetCorner(1);
+    corners[2] = GetCorner(2);
+    corners[3] = GetCorner(3);
+    corners[4] = GetCorner(4);
+    corners[5] = GetCorner(5);
+    corners[6] = GetCorner(6);
+    corners[7] = GetCorner(7);
     PSMTXMultVecArray(matrix.m, (const Vec*)corners, (Vec*)corners, 8);
     Vector3 max = corners[0];
     Vector3 min = corners[0];

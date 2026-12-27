@@ -1194,7 +1194,7 @@ void NewTitleTask::Draw() {
             mUnk258->fn_804A0F58(mUnk2E4[mUnk2E0].mUnk00, 0.0f, mUnk2E4[mUnk2E0].mUnk04);
         }
 
-        int isWide = atn::GraphicsDevice::instance_->mIsWide;
+        int isWide = atn::GraphicsDevice::instance_->IsWide();
         mUnk48->GetVars().SetVariableFloat("aspectSD", isWide ? 0.0f : mAspectOfs);
         mUnk4C->GetVars().SetVariableFloat("aspectSD", isWide ? 0.0f : mAspectOfs);
         mUnk50->GetVars().SetVariableFloat("aspectSD", 0.0f);
