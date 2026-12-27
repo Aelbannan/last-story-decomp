@@ -251,7 +251,7 @@ public:
 
     bool TestAttribute(ATTRIBUTE_FLAG flag) const { return (mAttributes & flag) == flag; }
     void SetAttribute(unsigned int flags) { mAttributes |= flags; }
-    void ClearAttribute(unsigned int flags) { mAttributes &= ~flags; }
+    void ClearAttribute(ATTRIBUTE_FLAG flags) { mAttributes &= ~flags; }
     // Matrix that the bounding sphere and the bounding box belong to. Inlined in 0x80094F98, the name is descriptive.
     Matrix3x4 CalcBoundMatrix() const {
         Matrix3x4 matrix = mUnk008.mMtx;

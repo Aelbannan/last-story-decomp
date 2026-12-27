@@ -10,7 +10,7 @@
 #include "atn/Scene.h"
 
 extern "C" {
-extern atn::Matrix3x4* lbl_8087EF40;
+atn::Matrix3x4* lbl_8087EF40;  // 0x8087EF40: 256 matrices, shared by all instances
 void fn_8009F444(atn::ModelInstance* pInstance, atn::ModelBase* pModel);
 void fn_8009F448(atn::ModelInstance* pInstance, atn::ModelBase* pModel);
 void fn_8009F4AC(atn::ModelInstance* pInstance, atn::ModelBase* pModel);
@@ -152,7 +152,7 @@ inline void ModelInstance::EndRender(ModelBase* pModel) {
     if (pModel == &mEntry->mModel) {
         pModel->mScene = mPrevScene;
     }
-    pModel->ClearAttribute(mAttributes);
+    pModel->ClearAttribute((ModelBase::ATTRIBUTE_FLAG)mAttributes);
 }
 
 inline void ModelInstance::RenderModel(ModelBase* pModel, RenderManager* pParam) {

@@ -30,7 +30,7 @@ void D2A_Frame::Draw() {
     copyColor.a = copyColor.a * color.a;
     unsigned int packedColor = color.ToArgb();
     unsigned int packedCopy = copyColor.ToArgb();
-    Texture* white = &DrawHelper::instance_->mWhite;
+    Texture* white = DrawHelper::instance_->GetWhiteTexture();
 
     DrawHelper::instance_->fn_8005E3E4(rect.mField00, rect.mField04, rect.mField10, rect.mField08, rect.mField0C,
         0.0f, 0.0f, 1.0f, 1.0f, packedColor, white, param.mField04, 1);

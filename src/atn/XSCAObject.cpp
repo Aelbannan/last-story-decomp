@@ -66,7 +66,7 @@ int XSCAObject::fn_805BD4BC() {
         mInstances.push_back(Instance((unsigned char*)node.mBlock, 0));
         node = node.GetNext();
     }
-    mNames.Reset(new (MEMORY_TAG_6, "", "", 0) std::string[mCount]);
+    mNames.reset(new (MEMORY_TAG_6, "", "", 0) std::string[mCount]);
     for (unsigned int i = 0; i < mCount; i++) {
         if (mIsSwapped != 0) {
             ReadStringSwapped((const XSFBlock*)mInstances[i].first, mNames[i]);
@@ -107,6 +107,44 @@ XSCAObject::~XSCAObject() {
     }
 }
 
+// The three numbers at the start of an animation. The names are descriptive.
+static inline void ReadHead(const float* data, XSCameraAnimation* animation) {
+    float a = data[1];
+    float b = data[2];
+    float c = data[3];
+    animation->SetUnk04(a, b, c);
+}
+
+static inline void ReadHeadSwapped(const float* data, XSCameraAnimation* animation) {
+    float a;
+    float b;
+    float c;
+    SwapEndian(data[1], &a);
+    SwapEndian(data[2], &b);
+    SwapEndian(data[3], &c);
+    animation->SetUnk04(a, b, c);
+}
+
+// Three curves of a vector, one block each. The name is descriptive.
+inline void XSCAObject::ReadVector(const XSFNode& node, XSCameraAnimation* animation, int x, int y, int z) {
+    XSFNode child = node.GetChild();
+    fn_805BEA38(child.GetData(), animation, x);
+    child = child.GetNext();
+    fn_805BEA38(child.GetData(), animation, y);
+    child = child.GetNext();
+    fn_805BEA38(child.GetData(), animation, z);
+}
+
+// Three curves of a vector, one block each. The name is descriptive.
+inline void XSCAObject::ReadVectorSwapped(const XSFNode& node, XSCameraAnimation* animation, int x, int y, int z) {
+    XSFNode child = node.GetChild();
+    fn_805BE900(child.GetData(), animation, x);
+    child = child.GetNext();
+    fn_805BE900(child.GetData(), animation, y);
+    child = child.GetNext();
+    fn_805BE900(child.GetData(), animation, z);
+}
+
 // 0x805BDE4C
 XSCameraAnimation* XSCAObject::fn_805BDE4C(Instance& instance, const std::string& name) {
     XSFNode node((const XSFBlock*)instance.first);
@@ -116,49 +154,22 @@ XSCameraAnimation* XSCAObject::fn_805BDE4C(Instance& instance, const std::string
     const float* data = (const float*)position;
     XSCameraAnimation* animation = new (MEMORY_TAG_6, "", "", 0) XSCameraAnimation(name.c_str());
     instance.second = animation;
-    float a = data[1];
-    float b = data[2];
-    float c = data[3];
-    animation->SetUnk04(a, b, c);
+    ReadHead(data, animation);
 
     node = node.GetChild();
     fn_805BEA38(node.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW);
     node = node.GetNext();
-    {
-        XSFNode child = node.GetChild();
-        fn_805BEA38(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_POSITION_X);
-        child = child.GetNext();
-        fn_805BEA38(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_POSITION_Y);
-        child = child.GetNext();
-        fn_805BEA38(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_POSITION_Z);
-    }
+    ReadVector(node, animation, XSCameraAnimation::ANIM_ELEMENT_POSITION_X, XSCameraAnimation::ANIM_ELEMENT_POSITION_Y,
+               XSCameraAnimation::ANIM_ELEMENT_POSITION_Z);
     node = node.GetNext();
-    {
-        XSFNode child = node.GetChild();
-        fn_805BEA38(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_ROTATION_X);
-        child = child.GetNext();
-        fn_805BEA38(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_ROTATION_Y);
-        child = child.GetNext();
-        fn_805BEA38(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_ROTATION_Z);
-    }
+    ReadVector(node, animation, XSCameraAnimation::ANIM_ELEMENT_ROTATION_X, XSCameraAnimation::ANIM_ELEMENT_ROTATION_Y,
+               XSCameraAnimation::ANIM_ELEMENT_ROTATION_Z);
     node = node.GetNext();
-    {
-        XSFNode child = node.GetChild();
-        fn_805BEA38(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_TARGET_X);
-        child = child.GetNext();
-        fn_805BEA38(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_TARGET_Y);
-        child = child.GetNext();
-        fn_805BEA38(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_TARGET_Z);
-    }
+    ReadVector(node, animation, XSCameraAnimation::ANIM_ELEMENT_TARGET_X, XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
+               XSCameraAnimation::ANIM_ELEMENT_TARGET_Z);
     node = node.GetNext();
-    {
-        XSFNode child = node.GetChild();
-        fn_805BEA38(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_10);
-        child = child.GetNext();
-        fn_805BEA38(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_11);
-        child = child.GetNext();
-        fn_805BEA38(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_12);
-    }
+    ReadVector(node, animation, XSCameraAnimation::ANIM_ELEMENT_10, XSCameraAnimation::ANIM_ELEMENT_11,
+               XSCameraAnimation::ANIM_ELEMENT_12);
     animation->fn_805BF664();
     return animation;
 }
@@ -172,55 +183,22 @@ XSCameraAnimation* XSCAObject::fn_805BE380(Instance& instance, const std::string
     const float* data = (const float*)position;
     XSCameraAnimation* animation = new (MEMORY_TAG_6, "", "", 0) XSCameraAnimation(name.c_str());
     instance.second = animation;
-    float data1 = data[1];
-    float data2 = data[2];
-    float data3 = data[3];
-    float a;
-    float b;
-    float c;
-    SwapEndian(data1, &a);
-    SwapEndian(data2, &b);
-    SwapEndian(data3, &c);
-    animation->SetUnk04(a, b, c);
+    ReadHeadSwapped(data, animation);
 
     node = node.GetChild();
     fn_805BE900(node.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW);
     node = node.GetNext();
-    {
-        XSFNode child = node.GetChild();
-        fn_805BE900(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_POSITION_X);
-        child = child.GetNext();
-        fn_805BE900(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_POSITION_Y);
-        child = child.GetNext();
-        fn_805BE900(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_POSITION_Z);
-    }
+    ReadVectorSwapped(node, animation, XSCameraAnimation::ANIM_ELEMENT_POSITION_X,
+                      XSCameraAnimation::ANIM_ELEMENT_POSITION_Y, XSCameraAnimation::ANIM_ELEMENT_POSITION_Z);
     node = node.GetNext();
-    {
-        XSFNode child = node.GetChild();
-        fn_805BE900(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_ROTATION_X);
-        child = child.GetNext();
-        fn_805BE900(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_ROTATION_Y);
-        child = child.GetNext();
-        fn_805BE900(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_ROTATION_Z);
-    }
+    ReadVectorSwapped(node, animation, XSCameraAnimation::ANIM_ELEMENT_ROTATION_X,
+                      XSCameraAnimation::ANIM_ELEMENT_ROTATION_Y, XSCameraAnimation::ANIM_ELEMENT_ROTATION_Z);
     node = node.GetNext();
-    {
-        XSFNode child = node.GetChild();
-        fn_805BE900(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_TARGET_X);
-        child = child.GetNext();
-        fn_805BE900(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_TARGET_Y);
-        child = child.GetNext();
-        fn_805BE900(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_TARGET_Z);
-    }
+    ReadVectorSwapped(node, animation, XSCameraAnimation::ANIM_ELEMENT_TARGET_X,
+                      XSCameraAnimation::ANIM_ELEMENT_TARGET_Y, XSCameraAnimation::ANIM_ELEMENT_TARGET_Z);
     node = node.GetNext();
-    {
-        XSFNode child = node.GetChild();
-        fn_805BE900(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_10);
-        child = child.GetNext();
-        fn_805BE900(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_11);
-        child = child.GetNext();
-        fn_805BE900(child.GetData(), animation, XSCameraAnimation::ANIM_ELEMENT_12);
-    }
+    ReadVectorSwapped(node, animation, XSCameraAnimation::ANIM_ELEMENT_10,
+                      XSCameraAnimation::ANIM_ELEMENT_11, XSCameraAnimation::ANIM_ELEMENT_12);
     animation->fn_805BF664();
     return animation;
 }

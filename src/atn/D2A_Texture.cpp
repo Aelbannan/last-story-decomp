@@ -107,7 +107,7 @@ void D2A_Texture::Draw() {
     shadowColor.a = shadowColor.a * color.a;
     unsigned int argb = color.ToArgb();
     unsigned int shadowArgb = shadowColor.ToArgb();
-    Texture* white = &DrawHelper::instance_->mWhite;
+    Texture* white = DrawHelper::instance_->GetWhiteTexture();
 
     if ((mField10 & 1) != 1) {
         if ((mField10 & 8) != 8) {

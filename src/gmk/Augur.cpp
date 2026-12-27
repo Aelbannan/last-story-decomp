@@ -75,7 +75,7 @@ void Augur::fn_8041EE28() {
         mUnk11C->mRotation = mRotation;
         fn_8041F6A4(STATE_2);
         mUnk11C->fn_80144710();
-        mUnk11C->mModel.ClearAttribute(0x40);
+        mUnk11C->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_40);
         mUnk11C->mModel.SetMotionBlend(0, 1.0f);
         mUnk11C->mModel.UpdateMotion(1);
         mUnk11C->mModel.fn_8000D430(0);

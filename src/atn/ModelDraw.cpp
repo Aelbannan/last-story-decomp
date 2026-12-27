@@ -213,10 +213,7 @@ void fn_8009DCE0(const Material* material);
 static inline void MultiplyColors(register const Color* matAmbient, register GXColor* matColor,
                                   register GXColor* outAmbient, register const Color* color,
                                   register const Color* ambient) {
-    register u32 gqr = 0x00040004;  // bytes, without a scale
-    asm {
-        mtspr GQR6, gqr
-    }
+    OSSetGQR6(OS_GQR_TYPE_U8, 0);
     register float toFloat = 1.0f / 255.0f;
     register float toByte = 255.0f;
     asm {
@@ -396,7 +393,7 @@ void fn_8009C688(const Material* material) {
             texture = &DrawHelper::instance_->mGray;
         }
         if (texture == 0) {
-            texture = &DrawHelper::instance_->mWhite;
+            texture = DrawHelper::instance_->GetWhiteTexture();
         }
         GraphicsDevice::instance_->fn_800763C0(shader->mSlots[i].mMap, texture);
     }
@@ -709,7 +706,7 @@ void fn_8009DCE0(const Material* material) {
                 texture = &DrawHelper::instance_->mGray;
             }
             if (texture == 0) {
-                texture = &DrawHelper::instance_->mWhite;
+                texture = DrawHelper::instance_->GetWhiteTexture();
             }
             GraphicsDevice::instance_->fn_800763C0(map, texture);
         }

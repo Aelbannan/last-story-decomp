@@ -519,7 +519,8 @@ void ModelBase::fn_8008C828(ModelMaterialSet* set) {
 void ModelBase::fn_8008C850(const ModelMaterialSet* set) {
     ClearAttribute(ATTRIBUTE_2000);
     ClearAttribute(ATTRIBUTE_40000);
-    ClearAttribute(ATTRIBUTE_10 | ATTRIBUTE_20);
+    ClearAttribute(ATTRIBUTE_10);
+    ClearAttribute(ATTRIBUTE_20);
     ClearAttribute(ATTRIBUTE_20000);
     for (unsigned int i = 0; i < set->mMaterials.size(); i++) {
         Material* material = set->mMaterials[i];

@@ -36,18 +36,16 @@ static void fn_800B3978(float* destination, const float* source, int width, int 
     int halfHeight = height / 2;
     for (int y = 0; y < halfHeight; y++) {
         float* row = &destination[y * halfWidth];
-        const float* row0 = &source[y * 2 * width];
-        const float* row1 = &source[(y * 2 + 1) * width];
         for (int x = 0; x < halfWidth; x++) {
-            float depth00 = row0[x * 2];
-            float depth01 = row0[x * 2 + 1];
-            float depth10 = row1[x * 2];
-            float depth11 = row1[x * 2 + 1];
+            float depth00 = source[y * 2 * width + x * 2];
+            float depth01 = source[y * 2 * width + x * 2 + 1];
+            float depth10 = source[(y * 2 + 1) * width + x * 2];
+            float depth11 = source[(y * 2 + 1) * width + x * 2 + 1];
             float depth = depth00;
             depth = std::min(depth, depth01);
             depth = std::min(depth, depth10);
             depth = std::min(depth, depth11);
-            row[x] = depth;
+            *row++ = depth;
         }
     }
 }
@@ -128,13 +126,14 @@ void LayerOcclusionCPU::vfunc6() {
         unsigned char* destination = pixels;
         const float* map = mDepth[0];
         for (int y = 0; y < 32; y++) {
+            unsigned char* row = &destination[y * 32];
             for (int x = 0; x < 32; x++) {
                 float depth = map[y * 32 + x];
                 int brightness = 255.0f * depth;
                 if (1.0f == depth) {
                     brightness = 0;
                 }
-                destination[y * 32 + x] = brightness;
+                *row++ = brightness;
             }
         }
         fn_800C0D4C(pixels, GX_TF_I8, 32, 32);

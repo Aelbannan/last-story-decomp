@@ -130,7 +130,7 @@ void PigeonManager::Unit::fn_80404E70() {
     mModel.SetMotionFrame(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
     mModel.SetAttribute(0x100);
-    mModel.ClearAttribute(8);
+    mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_8);
     mUnk42C = rand();
     mSpeed = 0.0f;
     StartTimer();

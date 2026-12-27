@@ -189,6 +189,8 @@ public:
     // 0x8006471C: capsule.
     void fn_8006471C(const Vector3& start, const Vector3& end, float radius, float depth, unsigned int color);
 
+    Texture* GetWhiteTexture() { return &mWhite; }  // inlined in 0x801F9FB0, the name is descriptive
+
     static DrawHelper* instance_;  // 0x8087EEB0
 
     FrameAllocator mCommands;    // +0x04: memory for the commands of one frame (0x8005DED8)
