@@ -27,12 +27,7 @@ public:
     enum { ROW_MAX = 10, SKILL_MAX = 2, MATERIAL_MAX = 3, PARAM_MAX = 3 };
 
     // One line of the list, sizeof 0x58.
-    struct Entry {
-        Entry() : mItemId(0), mPrice(0) { memset(mUnk08, 0, sizeof(mUnk08)); }
-
-        int mItemId;      // +0x00
-        int mPrice;       // +0x04
-        int mUnk08[16];   // +0x08, no use seen
+    struct Entry : public ListItem {
         int mCanUpgrade;  // +0x48, 0: there is no next level
         int mIsKnown;     // +0x4C, 0: the values are shown as question marks
         int mPlayerType;  // +0x50, member that wears it, -1 for the bag

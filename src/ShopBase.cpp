@@ -246,7 +246,7 @@ void ShopBase::fn_8057FF3C() {
             Inventory* inventory = Inventory::instance_;
             Unk3300* item = &mUnk32FC[mUnkDC];
             int message;
-            if (item->mUnk48 != 0 && inventory->GetItemNum(item->mUnk00) <= 0) {
+            if (item->mUnk48 != 0 && inventory->GetItemNum(item->mItemId) <= 0) {
                 message = 10;
             } else {
                 message = item->mUnk50 != 0 ? 0 : 3;
@@ -271,7 +271,7 @@ void ShopBase::fn_80580100() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         Unk3300* item = &mUnk32FC[mUnkDC];
-        int price = item->mUnk04 * mUnk25B24;
+        int price = item->mPrice * mUnk25B24;
         if (price + Inventory::instance_->mMoney >= MONEY_MAX) {
             fn_80581968(1, 5, 0);
             VFunc05(3);
@@ -347,11 +347,11 @@ void ShopBase::fn_80580584() {
     fn_805807A8();
     if (mUnk32FC.size() != 0 && mUnkDC < (int)mUnk32FC.size()) {
         Unk3300* item = &mUnk32FC[mUnkDC];
-        fn_8058100C(item->mUnk00);
+        fn_8058100C(item->mItemId);
         if (item->mUnk48 != 0) {
-            fn_805811E0(item->mUnk00);
+            fn_805811E0(item->mItemId);
         }
-        fn_80581574(item->mUnk00, item->mUnk48);
+        fn_80581574(item->mItemId, item->mUnk48);
     }
     if (mUnk32FC.size() == 0) {
         mUnkD8->MeltTask();
@@ -364,11 +364,11 @@ void ShopBase::fn_80580694() {
     fn_805807A8();
     if (mUnk32FC.size() != 0 && mUnkDC < (int)mUnk32FC.size()) {
         Unk3300* item = &mUnk32FC[mUnkDC];
-        fn_8058100C(item->mUnk00);
+        fn_8058100C(item->mItemId);
         if (item->mUnk48 != 0) {
-            fn_805811E0(item->mUnk00);
+            fn_805811E0(item->mItemId);
         }
-        fn_80581574(item->mUnk00, item->mUnk48);
+        fn_80581574(item->mItemId, item->mUnk48);
     }
     fn_805846C4(mUnkA8, mUnkAC[mUnkDC - mUnkE0], mUnkDC, mUnkE0, 1);
     fn_80581664(mUnkDC - mUnkE0);
@@ -384,7 +384,7 @@ void ShopBase::fn_805807A8() {
     if (mUnkDC < (int)mUnk32FC.size()) {
         Unk3300* item = &mUnk32FC[mUnkDC];
         if (item->mUnk48 != 0) {
-            mUnkD4->fn_801F4CB4("itemNum", inventory->GetItemNum(item->mUnk00), 0);
+            mUnkD4->fn_801F4CB4("itemNum", inventory->GetItemNum(item->mItemId), 0);
         } else {
             mUnkD4->fn_801F4CB4("itemNum", 1, 0);
         }
@@ -399,14 +399,14 @@ void ShopBase::fn_805807A8() {
         int index = i + mUnk25B0C;
         if (index < (int)mUnk32FC.size()) {
             const Unk3300* entry = &mUnk32FC[index];
-            const db::Item* item = db::GetItem(entry->mUnk00);
+            const db::Item* item = db::GetItem(entry->mItemId);
             int cell;
             if (entry->mUnk48 != 0) {
                 mUnkAC[i]->SetVariableString("itemName", item->mName);
-                mUnkAC[i]->SetVariableNumber("num", inventory->GetItemNum(entry->mUnk00), 0);
+                mUnkAC[i]->SetVariableNumber("num", inventory->GetItemNum(entry->mItemId), 0);
                 cell = Inventory::instance_->fn_80444BE8(item);
             } else {
-                const ArmsParam* weapon = db::GetWeaponByItemId(entry->mUnk00);
+                const ArmsParam* weapon = db::GetWeaponByItemId(entry->mItemId);
                 if (weapon != 0) {
                     mUnkAC[i]->SetVariableString("itemName", lbl_8087F1E4->GetText(weapon->mUnkB8 + MENU_TEXT_WEAPON));
                 } else {
@@ -424,7 +424,7 @@ void ShopBase::fn_805807A8() {
                 mUnkAC[i]->SetVariableFloat("nonePrice", 1.0f);
                 mUnkAC[i]->SetVariableFloat("showPrice", 0.0f);
             }
-            mUnkAC[i]->SetVariableNumber("price", entry->mUnk04, 0);
+            mUnkAC[i]->SetVariableNumber("price", entry->mPrice, 0);
             atn::Vector4 uv = Inventory::instance_->fn_80444C50(cell);
             mUnkAC[i]->SetVariableUv("iconUv", uv);
             mUnkAC[i]->MeltTask();
@@ -743,8 +743,8 @@ void ShopBase::VFunc12(const char* text, unsigned int size) {
         entry.mUnk54 = 1;
         entry.mUnk5C = 0;
         entry.mUnk60 = 1;
-        entry.mUnk00 = atn::atoi(csv.GetNextCell());
-        const db::Item* item = db::GetItem(entry.mUnk00);
+        entry.mItemId = atn::atoi(csv.GetNextCell());
+        const db::Item* item = db::GetItem(entry.mItemId);
         if (item == 0) {
             continue;
         }
@@ -775,12 +775,12 @@ void ShopBase::VFunc12(const char* text, unsigned int size) {
         if (entry.mUnk58 <= 0) {
             entry.mUnk58 = 1;
         }
-        atn::Font::GetInstance()->ConvertUnicode(entry.mUnk08, csv.GetNextCell(), 32);
+        atn::Font::GetInstance()->ConvertUnicode(entry.mName, csv.GetNextCell(), 32);
         int price = atn::atoi(csv.GetNextCell());
         if (price > 0) {
-            entry.mUnk04 = entry.mUnk48 * (price * entry.mUnk58);
+            entry.mPrice = entry.mUnk48 * (price * entry.mUnk58);
         } else {
-            entry.mUnk04 = GetBuyPrice(item, entry.mUnk58, entry.mUnk48);
+            entry.mPrice = GetBuyPrice(item, entry.mUnk58, entry.mUnk48);
         }
         mUnkF8.push_back(entry);
     } while (csv.NextLine());
@@ -812,11 +812,11 @@ struct SellItemLess {
         }
         const ArmsParam* weaponA = 0;
         const ArmsParam* weaponB = 0;
-        if (db::IsWeaponItemId(a.mUnk00)) {
-            weaponA = db::GetWeaponByItemId(a.mUnk00);
+        if (db::IsWeaponItemId(a.mItemId)) {
+            weaponA = db::GetWeaponByItemId(a.mItemId);
         }
-        if (db::IsWeaponItemId(b.mUnk00)) {
-            weaponB = db::GetWeaponByItemId(b.mUnk00);
+        if (db::IsWeaponItemId(b.mItemId)) {
+            weaponB = db::GetWeaponByItemId(b.mItemId);
         }
         if (weaponA != 0 && weaponB != 0 && weaponA->mCategory != weaponB->mCategory) {
             return weaponA->mCategory < weaponB->mCategory;
@@ -884,13 +884,13 @@ void ShopBase::fn_80581FDC() {
         if (owned->mNum <= 0) {
             continue;
         }
-        entry.mUnk00 = id;
+        entry.mItemId = id;
         entry.mUnk48 = 1;
         entry.mUnk4C = -1;
-        entry.mUnk04 = fn_80584DDC(db::GetItem(id), 1, 1.0f, itemRate, marketRate);
+        entry.mPrice = fn_80584DDC(db::GetItem(id), 1, 1.0f, itemRate, marketRate);
         entry.mUnk50 = fn_80211648(item);
         entry.mUnk54 = item;
-        entry.mUnk58 = fn_8021150C(entry.mUnk00);
+        entry.mUnk58 = fn_8021150C(entry.mItemId);
         mUnk32FC.push_back(entry);
     }
     int num = Inventory::instance_->fn_8044D560();
@@ -904,13 +904,13 @@ void ShopBase::fn_80581FDC() {
         if (!fn_8011728C(mUnk25B00, item)) {
             continue;
         }
-        entry.mUnk00 = id;
+        entry.mItemId = id;
         entry.mUnk48 = 0;
         entry.mUnk4C = i;
-        entry.mUnk04 = fn_80584DDC(db::GetItem(id), 0, 1.0f, 1.0f, 1.0f);
+        entry.mPrice = fn_80584DDC(db::GetItem(id), 0, 1.0f, 1.0f, 1.0f);
         entry.mUnk50 = 1;
         entry.mUnk54 = item;
-        entry.mUnk58 = fn_8021150C(entry.mUnk00);
+        entry.mUnk58 = fn_8021150C(entry.mItemId);
         mUnk32FC.push_back(entry);
     }
     std::sort(mUnk32FC.begin(), mUnk32FC.end(), SellItemLess());
@@ -946,14 +946,14 @@ void ShopBase::fn_805847F0(int loop) { fn_804A436C(&mUnk25B04, mUnk25B08, mUnk25
 void ShopBase::fn_8058480C(int loop) { fn_804A4494(&mUnk25B04, &mUnk25B0C, mUnk25B08, mUnk25B10, loop, 3); }
 
 int ShopBase::fn_80584830(UnkFC* item) {
-    if (Inventory::instance_->mMoney < item->mUnk04) {
+    if (Inventory::instance_->mMoney < item->mPrice) {
         return 1;
     }
-    if (db::IsWeaponItemId(item->mUnk00) || db::IsArmorItemId(item->mUnk00)) {
-        if (Inventory::instance_->fn_80444564(item->mUnk00) >= 10) {
+    if (db::IsWeaponItemId(item->mItemId) || db::IsArmorItemId(item->mItemId)) {
+        if (Inventory::instance_->fn_80444564(item->mItemId) >= 10) {
             return 2;
         }
-    } else if (Inventory::instance_->GetItemNum(item->mUnk00) >= 99) {
+    } else if (Inventory::instance_->GetItemNum(item->mItemId) >= 99) {
         return 2;
     }
     if (item->mUnk60 == 0) {
@@ -964,9 +964,9 @@ int ShopBase::fn_80584830(UnkFC* item) {
 
 int ShopBase::fn_805848E4(UnkFC* item) {
     Inventory* inventory = Inventory::instance_;
-    bool isEquip = db::IsWeaponItemId(item->mUnk00) || db::IsArmorItemId(item->mUnk00);
+    bool isEquip = db::IsWeaponItemId(item->mItemId) || db::IsArmorItemId(item->mItemId);
     int max = isEquip ? 10 : 99;
-    int num = isEquip ? inventory->fn_80444564(item->mUnk00) : inventory->GetItemNum(item->mUnk00);
+    int num = isEquip ? inventory->fn_80444564(item->mItemId) : inventory->GetItemNum(item->mItemId);
     int room = max - num;
     if (item->mUnk58 > 1) {
         if (room % item->mUnk58 != 0) {
@@ -976,31 +976,31 @@ int ShopBase::fn_805848E4(UnkFC* item) {
             room /= item->mUnk58;
         }
     }
-    int payable = inventory->mMoney / item->mUnk04;
+    int payable = inventory->mMoney / item->mPrice;
     return MAX(1, MIN(room, payable));
 }
 
 void ShopBase::fn_805849EC(UnkFC* item, int num) {
-    int price = item->mUnk04 * num;
+    int price = item->mPrice * num;
     Inventory::instance_->mUnkDB0C = 0;
-    Inventory::instance_->fn_804439FC(item->mUnk00, item->mUnk58 * num, item->mUnk54, 0, 0, 1, 1);
+    Inventory::instance_->fn_804439FC(item->mItemId, item->mUnk58 * num, item->mUnk54, 0, 0, 1, 1);
     Inventory::instance_->mUnkDB0C = 1;
     if (item->mUnk5C != 0) {
         Unk25B30 entry;
-        entry.mUnk00 = item->mUnk00;
+        entry.mUnk00 = item->mItemId;
         entry.mUnk04 = item->mUnk5C;
         mUnk25B30.push_back(entry);
     }
     Inventory::instance_->fn_8044D6AC(price);
-    if (lbl_8087F578->fn_804A24C4(item->mUnk00)) {
-        lbl_8087F578->fn_804A2800(item->mUnk00, num);
+    if (lbl_8087F578->fn_804A24C4(item->mItemId)) {
+        lbl_8087F578->fn_804A2800(item->mItemId, num);
     }
 }
 
 void ShopBase::fn_80584D7C(Unk3300* item, int num) {
-    int price = item->mUnk04 * num;
+    int price = item->mPrice * num;
     if (item->mUnk48 != 0) {
-        Inventory::instance_->fn_8044441C(item->mUnk00, num);
+        Inventory::instance_->fn_8044441C(item->mItemId, num);
     } else {
         Inventory::instance_->fn_8044D490(item->mUnk4C);
     }

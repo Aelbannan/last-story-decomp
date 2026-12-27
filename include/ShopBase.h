@@ -32,10 +32,19 @@ public:
         int mUnk04;  // +0x04, UnkFC::mUnk5C
     };
 
+    // What the lines of the lists begin with, sizeof 0x48. A type of its own is inferred from the copies in the sort of
+    // ShopUpGrade::Entry (0x8058FAD4, 0x80591508, 0x80593030); the names are descriptive.
+    struct ListItem {
+        ListItem() : mItemId(0), mPrice(0) { memset(mName, 0, sizeof(mName)); }
+
+        int mItemId;        // +0x00
+        int mPrice;         // +0x04
+        wchar_t mName[32];  // +0x08, only filled from the .csv (UnkFC)
+    };
+
     // Item that the shop sells, one line of its .csv. sizeof 0x64.
-    struct UnkFC {
-        UnkFC() : mUnk00(0), mUnk04(0) {
-            memset(mUnk08, 0, sizeof(mUnk08));
+    struct UnkFC : public ListItem {
+        UnkFC() {
             mUnk48 = 1.0f;
             mUnk4C = 0;
             mUnk50 = 100;
@@ -44,25 +53,17 @@ public:
             mUnk60 = 1;
         }
 
-        int mUnk00;          // +0x00, id
-        int mUnk04;          // +0x04, price
-        wchar_t mUnk08[32];  // +0x08, name from the .csv
-        float mUnk48;        // +0x48, factor of the price
-        int mUnk4C;          // +0x4C
-        int mUnk50;          // +0x50, 100
-        int mUnk54;          // +0x54, 1: a weapon always succeeds (Inventory::fn_804439FC)
-        int mUnk58;          // +0x58, how many are sold together
-        int mUnk5C;          // +0x5C
-        int mUnk60;          // +0x60, 0: message 5 instead of the sale
+        float mUnk48;  // +0x48, factor of the price
+        int mUnk4C;    // +0x4C
+        int mUnk50;    // +0x50, 100
+        int mUnk54;    // +0x54, 1: a weapon always succeeds (Inventory::fn_804439FC)
+        int mUnk58;    // +0x58, how many are sold together
+        int mUnk5C;    // +0x5C
+        int mUnk60;    // +0x60, 0: message 5 instead of the sale
     };
 
     // Item of the player that can be sold. sizeof 0x5C.
-    struct Unk3300 {
-        Unk3300() : mUnk00(0), mUnk04(0) { memset(mUnk08, 0, sizeof(mUnk08)); }
-
-        int mUnk00;              // +0x00, id
-        int mUnk04;              // +0x04, price
-        wchar_t mUnk08[32];      // +0x08, no use seen
+    struct Unk3300 : public ListItem {
         int mUnk48;              // +0x48, 1: the item is in the inventory, 0: a lost weapon (Inventory::fn_8044D500)
         int mUnk4C;              // +0x4C, index of the lost weapon, else -1
         int mUnk50;              // +0x50, 0: it cannot be sold (0x80211648)

@@ -236,7 +236,7 @@ void ShopIdentify::VFunc05(int state) {
         mUnk25B40 = 0;
         mUnk25B24 = 1;
         if (mUnk32FC[mUnkDC].mUnk48 != 0) {
-            mUnk25B28 = Inventory::instance_->GetItemNum(mUnk32FC[mUnkDC].mUnk00);
+            mUnk25B28 = Inventory::instance_->GetItemNum(mUnk32FC[mUnkDC].mItemId);
         } else {
             mUnk25B28 = 1;
         }
@@ -410,9 +410,9 @@ void ShopIdentify::fn_8058995C() {
         fn_805807A8();
         if (mUnk32FC.size() != 0 && mUnkDC < (int)mUnk32FC.size()) {
             Unk3300* item = &mUnk32FC[mUnkDC];
-            fn_8058100C(item->mUnk00);
-            fn_805811E0(item->mUnk00);
-            fn_80581574(item->mUnk00, item->mUnk48);
+            fn_8058100C(item->mItemId);
+            fn_805811E0(item->mItemId);
+            fn_80581574(item->mItemId, item->mUnk48);
         }
         fn_805846C4(mUnkA8, mUnkAC[mUnkDC - mUnkE0], mUnkDC, mUnkE0, 1);
     } else if (mUnkE8 == 7 || mUnkE8 == 8) {

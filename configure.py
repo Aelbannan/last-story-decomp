@@ -535,7 +535,7 @@ config.libs.append({
         Object(Matching, "ShopBase.cpp"),
         Object(Matching, "ShopBuySell.cpp"),
         Object(Matching, "ShopColor.cpp"),
-        Object(NonMatching, "ShopUpGrade.cpp"),
+        Object(Matching, "ShopUpGrade.cpp"),
         Object(Matching, "MenuCommonTask.cpp"),
         Object(Matching, "CosEditProtector.cpp"),
         Object(Matching, "NewStaffRoll.cpp"),

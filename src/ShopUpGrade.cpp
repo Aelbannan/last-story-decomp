@@ -52,6 +52,17 @@ static const int sParamTexts[5] = {401, 402, 405, 404, 403};
 static const int sWeaponParams[ShopUpGrade::PARAM_MAX] = {0, 4, 2};
 static const int sArmorParams[ShopUpGrade::PARAM_MAX] = {1, 3, 2};
 
+// Is the item one of the six that have an animation of their own?
+static bool IsSpecialItem(int id) {
+    const int ids[] = {100399, 100400, 100401, 100402, 100403, 100404, -1};
+    for (const int* p = ids; *p >= 0; p++) {
+        if (id == *p) {
+            return true;
+        }
+    }
+    return false;
+}
+
 static const int sMenuNormal[4] = {0, 1, 3, 4};
 static const int sMenuCrossbow[5] = {0, 1, 2, 3, 4};
 static const int sMenuArmor[3] = {1, 3, 4};
@@ -378,7 +389,7 @@ void ShopUpGrade::VFunc05(int state) {
         mUnk25B40 = 0;
         mUnk25B24 = 1;
         if (mUnk32FC[mUnkDC].mUnk48 != 0) {
-            mUnk25B28 = Inventory::instance_->GetItemNum(mUnk32FC[mUnkDC].mUnk00);
+            mUnk25B28 = Inventory::instance_->GetItemNum(mUnk32FC[mUnkDC].mItemId);
         } else {
             mUnk25B28 = 1;
         }
@@ -395,17 +406,6 @@ void ShopUpGrade::VFunc05(int state) {
         mUnk25B40 = 0;
         break;
     }
-}
-
-// Is the item one of the six that have an animation of their own?
-static bool IsSpecialItem(int id) {
-    const int ids[] = {100399, 100400, 100401, 100402, 100403, 100404, -1};
-    for (const int* p = ids; *p >= 0; p++) {
-        if (id == *p) {
-            return true;
-        }
-    }
-    return false;
 }
 
 void ShopUpGrade::ChangeProtector(int playerType, const EquipParam* armor, int number) {
@@ -767,9 +767,9 @@ void ShopUpGrade::fn_8058D6DC() {
         fn_805807A8();
         if (mUnk32FC.size() != 0 && mUnkDC < (int)mUnk32FC.size()) {
             const Unk3300* item = &mUnk32FC[mUnkDC];
-            fn_8058100C(item->mUnk00);
-            fn_805811E0(item->mUnk00);
-            fn_80581574(item->mUnk00, item->mUnk48);
+            fn_8058100C(item->mItemId);
+            fn_805811E0(item->mItemId);
+            fn_80581574(item->mItemId, item->mUnk48);
         }
         fn_805846C4(mUnkA8, mUnkAC[mUnkDC - mUnkE0], mUnkDC, mUnkE0, 1);
     } else {
@@ -874,10 +874,10 @@ struct ArmorNameLess {
     bool operator()(const ShopUpGrade::Entry& a, const ShopUpGrade::Entry& b) const {
         const EquipParam* armorA = db::GetArmorByItemId(a.mItemId);
         const EquipParam* armorB = db::GetArmorByItemId(b.mItemId);
-        if (armorA != 0 && armorB == 0) {
+        if (armorA && !armorB) {
             return true;
         }
-        if (armorA == 0 && armorB != 0) {
+        if (!armorA && armorB) {
             return false;
         }
         if (a.mItemId == b.mItemId) {
@@ -910,10 +910,10 @@ struct ArmorValueLess {
     bool operator()(const ShopUpGrade::Entry& a, const ShopUpGrade::Entry& b) const {
         const EquipParam* armorA = db::GetArmorByItemId(a.mItemId);
         const EquipParam* armorB = db::GetArmorByItemId(b.mItemId);
-        if (armorA != 0 && armorB == 0) {
+        if (armorA && !armorB) {
             return true;
         }
-        if (armorA == 0 && armorB != 0) {
+        if (!armorA && armorB) {
             return false;
         }
         if (a.mItemId == b.mItemId) {
@@ -938,10 +938,10 @@ struct WeaponNameLess {
     bool operator()(const ShopUpGrade::Entry& a, const ShopUpGrade::Entry& b) const {
         const ArmsParam* weaponA = db::GetWeaponByItemId(a.mItemId);
         const ArmsParam* weaponB = db::GetWeaponByItemId(b.mItemId);
-        if (weaponA != 0 && weaponB == 0) {
+        if (weaponA && !weaponB) {
             return true;
         }
-        if (weaponA == 0 && weaponB != 0) {
+        if (!weaponA && weaponB) {
             return false;
         }
         if (a.mItemId == b.mItemId) {
@@ -974,10 +974,10 @@ struct WeaponValueLess {
     bool operator()(const ShopUpGrade::Entry& a, const ShopUpGrade::Entry& b) const {
         const ArmsParam* weaponA = db::GetWeaponByItemId(a.mItemId);
         const ArmsParam* weaponB = db::GetWeaponByItemId(b.mItemId);
-        if (weaponA != 0 && weaponB == 0) {
+        if (weaponA && !weaponB) {
             return true;
         }
-        if (weaponA == 0 && weaponB != 0) {
+        if (!weaponA && weaponB) {
             return false;
         }
         if (a.mItemId == b.mItemId) {
