@@ -2578,6 +2578,11 @@ void GameUI::fn_803D8344() {
 // Texts of the messages of DiffuseParam::mType.
 static const int sDiffuseTexts[] = {348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358};
 
+// Inlined in 0x803D83A8, the name is descriptive.
+static inline bool IsEvent(const GameTask* game) {
+    return game->GetUnk54E4() == 8 && Event::Manager::GetInstance() != 0;
+}
+
 void GameUI::fn_803D83A8() {
     if (mUnkDC8 == 0) {
         return;
@@ -2625,11 +2630,7 @@ void GameUI::fn_803D83A8() {
 
     GameTask* game = GameTask::GetInstance();
     bool isEvent = false;
-    int hasEvent = 0;
-    if (game->mUnk54E4 == 8 && Event::Manager::s_Instance != 0) {
-        hasEvent = 1;
-    }
-    if (hasEvent && Event::Manager::s_Instance->fn_80481654()) {
+    if (IsEvent(game) && Event::Manager::s_Instance->fn_80481654()) {
         isEvent = true;
     }
     int isPlaying = GameTask::GetInstance()->mUnk54E4 == 8 &&
@@ -4082,13 +4083,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
     isShown = isShown && (game->GetCamera().GetMode() != 6 || MP::Manager2::Instance() != 0);
     isShown = isShown && Config::GetInstance()->mUI.mShowPlayerUI != 0;
 
-    int time = chara->mStatus.mUnk300;
-    if (chara->mStatus.mHP == 0.0f) {
-        time--;
-        if (time <= 0) {
-            time = 0;
-        }
-    }
+    int time = chara->mStatus.GetRestTime();
 
     int hp = chara->mStatus.mHP;
     if (info->mUnk34 != chara->mStatus.mUnkE8.mUnk84) {
@@ -4107,7 +4102,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
     info->mUnk30 = hp;
     if (info->mUnk48 > 0) {
         info->mUnk48--;
-        info->mUnk38 = atn::Lerp((float)hp, (float)info->mUnk38, 0.15f);
+        info->mUnk38 = atn::Lerp((float)info->mUnk38, (float)hp, 0.15f);
     } else {
         info->mUnk38 = hp;
     }
@@ -4118,9 +4113,10 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
         if (time <= 0) {
             frames = 20;
         }
-        int life = chara->mStatus.mUnk224;
-        if (info->mUnk40 > life) {
-            if (info->mUnk40 - life != 1) {
+        int afterLife = chara->mStatus.mUnk224;
+        int beforeLife = info->mUnk40;
+        if (beforeLife > afterLife) {
+            if (beforeLife - afterLife != 1) {
                 info->mUnk4C = 0;
             } else {
                 info->mUnk4C = frames;
@@ -4215,7 +4211,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
         if (skill != 0 && skill->mId > 0 && MP::Manager2::Instance() == 0) {
             info->mHpmp->SetVariableFloat("tpBarOn", 1.0f);
             if (chara->mStatus.HasUnk2F4()) {
-                info->mHpmp->SetVariableFloat("tpRate", chara->mStatus.GetUnk2F4() / (chara->mStatus.mUnk2F8 + 0.00001f));
+                info->mHpmp->SetVariableFloat("tpRate", chara->mStatus.GetUnk2F4() / (chara->mStatus.GetUnk2F8() + 0.00001f));
             } else {
                 info->mHpmp->SetVariableFloat("tpRate", tension);
             }
@@ -4242,7 +4238,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
             info->mTpShine->SetVariableFloat("faceV", 0.25f * (type / 8));
             if (chara->mStatus.HasUnk2F4()) {
                 info->mTpShine->SetVariableFloat("tpRate",
-                                                 chara->mStatus.GetUnk2F4() / (chara->mStatus.mUnk2F8 + 0.00001f));
+                                                 chara->mStatus.GetUnk2F4() / (chara->mStatus.GetUnk2F8() + 0.00001f));
             } else {
                 info->mTpShine->SetVariableFloat("tpRate", 1.0f);
             }
@@ -4709,7 +4705,7 @@ static ActionIcon sGimmickActionIcons[] = {
     {0, 6, 186, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
 };
 
-void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, const Unk764* help, int a) {
+void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* help, int a) {
     if (Config::GetInstance()->mUI.mShowActionIcon == 0) {
         return;
     }
@@ -4731,8 +4727,8 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, const Unk764
         task->GetVars().SetVariableString("item_name", item->mName);
     }
 
-    int button;
     int icon = 0;
+    int button;
     if (help->mUnk00 == 6) {
         button = sGimmickActionIcons[action].mButton;
     } else {
@@ -5285,7 +5281,7 @@ void GameUI::fn_803E4E58(atn::D3AnimeInstance* anime, CharaTask* chara, atn::Vec
     offset->y += 1.5f;
 }
 
-void GameUI::fn_803E5200(atn::D3AnimeInstance* anime, CharaTask* chara, atn::Vector3* offset) {
+void GameUI::fn_803E5200(atn::D3AnimeInstance* anime, CharaTask* chara, const atn::Vector3* offset) {
     const atn::Vector3& camera = GameTask::GetInstance()->mCamera.mCamera.mPosition;
     const atn::Matrix3x4* head = chara->GetModel()->GetNodeMatrix("head");
     const atn::Matrix3x4* neck = chara->GetModel()->GetNodeMatrix("neck");
@@ -5293,7 +5289,7 @@ void GameUI::fn_803E5200(atn::D3AnimeInstance* anime, CharaTask* chara, atn::Vec
                             : neck != 0 ? neck->GetTranslation()
                                         : chara->mColliCapsule.GetEnd();
     position.y += 5.0f;
-    position.y += static_cast<BattleCharaTask*>(chara)->mUnk149C;
+    position.y += static_cast<BattleCharaTask*>(chara)->GetUnk149C();
     atn::Vector3 direction = camera - position;
     float distance = direction.fn_8000D3A4();
     direction.fn_800F7FF0();

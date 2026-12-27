@@ -235,6 +235,19 @@ public:
     // purpose fit; the condition functions follow each other there in this order.
     int SetConditionChange(unsigned int condition, int a, int b, int c, int d, int e, int f);  // 0x8012F440
     float GetUnk2F4() const { return mUnk2F4; }
+    // Inlined in 0x803E0E10, the name is descriptive: mUnk300 without the frame that is running after the death.
+    int GetRestTime() const {
+        int time = mUnk300;
+        if (mHP == 0.0f) {
+            time--;
+            if (time > 0) {
+                return time;
+            }
+            return 0;
+        }
+        return time;
+    }
+    float GetUnk2F8() const { return mUnk2F8; }  // inlined in 0x803E0E10
     bool HasUnk2F4() const { return GetUnk2F4() > 0.0f; }  // inlined at 0x801A5D3C
     void AddTension(float rate);     // 0x8012F034, adds to mUnk228
     void CalcNakedParam();           // 0x8012B3E8, mUnk28 from the level

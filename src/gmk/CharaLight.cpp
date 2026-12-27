@@ -11,6 +11,7 @@
 #include "atn/Scene.h"
 #include "atn/StringUtil.h"
 
+#include <boost/lambda/lambda.hpp>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -77,7 +78,8 @@ void CharaLight::Slot8() {
         mUnk148 = EnemyManager::instance_->FindByField58(mPoint->mIntParams[1]);
         break;
     case 3:
-        mUnk148 = PlayerManager::instance_->FindByField58(mPoint->mIntParams[1]);
+        int id = mPoint->mIntParams[1];
+        mUnk148 = PlayerManager::instance_->FindByField58(id);
         break;
     }
     mPosition = mPoint->mPosition;

@@ -93,6 +93,17 @@ const ItemTable::Group* ItemTable::fn_80506530(int no) const {
     return Find(no);
 }
 
+// Number of an item and of its upgrades in the save data.
+static inline int GetItemNum(const GameSaveData* save, int id) {
+    int num = save->mUnk9E60.fn_803BD49C(id);
+    if (db::IsWeaponItemId(id)) {
+        for (int level = id + 1; level <= id + 4; level++) {
+            num += save->mUnk9E60.fn_803BD49C(level);
+        }
+    }
+    return num;
+}
+
 // Items of a group in random order.
 static int fn_80506C14(atn::static_vector<int, 16>& order, const ItemTable::Group* group);
 
@@ -106,13 +117,7 @@ int ItemTable::fn_80506560(int mode, int index, int rank) const {
             fn_80506C14(order, group);
             for (unsigned int i = 0; i < order.size(); i++) {
                 if (save != 0) {
-                    int id = order[i];
-                    int num = save->mUnk9E60.fn_803BD49C(id);
-                    if (db::IsWeaponItemId(id)) {
-                        for (int level = id + 1; level <= id + 4; level++) {
-                            num += save->mUnk9E60.fn_803BD49C(level);
-                        }
-                    }
+                    int num = GetItemNum(save, order[i]);
                     if (num <= 0) {
                         return order[i];
                     }
@@ -143,13 +148,7 @@ int ItemTable::fn_80506560(int mode, int index, int rank) const {
             fn_80506C14(order, group);
             for (unsigned int i = 0; i < order.size(); i++) {
                 if (save != 0) {
-                    int id = order[i];
-                    int num = save->mUnk9E60.fn_803BD49C(id);
-                    if (db::IsWeaponItemId(id)) {
-                        for (int level = id + 1; level <= id + 4; level++) {
-                            num += save->mUnk9E60.fn_803BD49C(level);
-                        }
-                    }
+                    int num = GetItemNum(save, order[i]);
                     if (num <= 0) {
                         return order[i];
                     }
@@ -202,12 +201,7 @@ int ItemTable::fn_80506560(int mode, int index, int rank) const {
             for (int i = 0; i < 32; i++) {
                 int id = last->mItemIds[i];
                 if (id > 0) {
-                    int num = save->mUnk9E60.fn_803BD49C(id);
-                    if (db::IsWeaponItemId(id)) {
-                        for (int level = id + 1; level <= id + 4; level++) {
-                            num += save->mUnk9E60.fn_803BD49C(level);
-                        }
-                    }
+                    int num = GetItemNum(save, id);
                     if (num <= 0) {
                         items.push_back(id);
                     }

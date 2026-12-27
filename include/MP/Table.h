@@ -63,7 +63,6 @@ struct PlayMessage {
     unsigned int mSound;         // +0x00, number for atn::SE::Play (0x804CA200)
     Info mInfo;                  // +0x04
     short mTime;                 // +0x0C, how long it is shown (0x804F50E0)
-    short mUnk0E;                // +0x0E
     int mCharaId;                // +0x10, 0 for none (0x804CC244)
     atn::ptr_string_base<wchar_t, 0> mText;  // +0x14
 };

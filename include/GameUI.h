@@ -340,7 +340,7 @@ public:
     void fn_803E32EC();                                                  // 0x803E32EC, keeps the help of the last frame
     void fn_803E3384();                                                  // 0x803E3384, takes over the button help and clears it
     // 0x803E3468: writes a button help.
-    void fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, const Unk764* help, int a);
+    void fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* help, int a);
     void fn_803E3BE8(GameMessage* message, int a, float time);           // 0x803E3BE8, opens the window for texts
     void fn_803E3C78(const AccessPoint& point);                          // 0x803E3C78, adds a mark
     void fn_803E4100();                                                  // 0x803E4100, clears the help of a reaction
@@ -361,7 +361,7 @@ public:
     static bool fn_803E4DD4(CharaTask* chara);                           // 0x803E4DD4, is it weakened
     // 0x803E4E58 and 0x803E5200: mark for the hate of an enemy at a character.
     void fn_803E4E58(atn::D3AnimeInstance* anime, CharaTask* chara, atn::Vector3* offset, int a);
-    void fn_803E5200(atn::D3AnimeInstance* anime, CharaTask* chara, atn::Vector3* offset);
+    void fn_803E5200(atn::D3AnimeInstance* anime, CharaTask* chara, const atn::Vector3* offset);
     void fn_803E58CC();                                                  // 0x803E58CC, starts ui_music
     void fn_803E58E4();                                                  // 0x803E58E4, starts arena_clear_xx
     bool fn_803E5940() const;                                            // 0x803E5940, is it still there

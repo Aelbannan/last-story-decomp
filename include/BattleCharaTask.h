@@ -93,6 +93,7 @@ public:
     int GetUnk14A8_02() const { return mUnk14A8_02; }  // 0x802A409C
     void SetUnk1454(int a) { mUnk1454 = a; }                                         // 0x80339F74
     float GetUnk1498() const { return mUnk14A8_80 ? mUnk1498 : mUnk5B0; }            // 0x800F7FF8
+    float GetUnk149C() const { return mUnk149C; }  // inlined in 0x803E5200
 
     bool IsAttackAction() const { return mCtrlMode == 6 && mUnk560 >= 4 && mUnk560 < 12; }  // 0x800E589C, descriptive
     // Inlined in 0x800E4278 and 0x800E62AC, the name is descriptive: does it look out of the place where it hides.

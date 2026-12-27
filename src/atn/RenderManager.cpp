@@ -428,9 +428,6 @@ void RenderManager::fn_800BFC18(float x, float y, Color color) {
     fn_800BFCB4(x, y, color, width, height);
 }
 
-float sScreenFar = -16777215.0f;
-float sScreenDepth = 1.0f;
-
 static inline GXColor ArgbToGXColor(const Color& color) {
     unsigned int argb = color.ToArgb();
     GXColor result;
@@ -443,6 +440,8 @@ static inline GXColor ArgbToGXColor(const Color& color) {
 
 void RenderManager::fn_800BFCB4(float x, float y, Color topLeft, Color topRight, Color bottomLeft, Color bottomRight,
                                 int width, int height) {
+    static float farClip = -16777215.0f;
+    static float z = 1.0f;
     GraphicsDevice* device = GraphicsDevice::instance_;
     RenderState state = device->mState;
     device->SetRenderState((StateType)8, 1);
@@ -463,7 +462,7 @@ void RenderManager::fn_800BFCB4(float x, float y, Color topLeft, Color topRight,
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
 
     Mtx44 projection;
-    C_MTXOrtho(projection, 0.0f, (float)height, 0.0f, (float)width, 0.0f, sScreenFar);
+    C_MTXOrtho(projection, 0.0f, (float)height, 0.0f, (float)width, 0.0f, farClip);
     GXSetProjection(projection, GX_ORTHOGRAPHIC);
     Mtx view;
     PSMTXIdentity(view);
@@ -471,7 +470,6 @@ void RenderManager::fn_800BFCB4(float x, float y, Color topLeft, Color topRight,
     GXSetCurrentMtx(GX_PNMTX0);
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    float z = sScreenDepth;
     GXPosition3f32(x, y, z);
     GXColor4u8(color0.r, color0.g, color0.b, color0.a);
     GXTexCoord2f32(0.0f, 0.0f);

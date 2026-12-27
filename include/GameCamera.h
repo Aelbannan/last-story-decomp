@@ -370,7 +370,7 @@ public:
     void fn_8038E23C(const CharaTask* player, const Param& param, atn::Vector3& position, const atn::Vector3& target);
     void fn_8038E540(const CharaTask* player, const Param& param, atn::Vector3& position, const atn::Vector3& target,
                      const atn::Vector3& base);
-    void fn_8038E9B0(const CharaTask* player, const Param& param, atn::Vector3& position, const atn::Vector3& target,
+    void fn_8038E9B0(const CharaTask* player, const Param& param, atn::Vector3& position, atn::Vector3& target,
                      const atn::Vector3& base);
     void fn_803903E0(const atn::Vector3& target, float rotationY, int arg2);  // moves the target of the bird view
     void SetMode(int mode);      // 0x80389838, the name is descriptive
@@ -400,8 +400,10 @@ public:
             mUnk83C = 6;
         }
         float rate = mUnk83C / 6.0f;
-        mCamera.SetAngleOfView(atn::Lerp(mUnk85C, 0.6f * param.mAngleOfView, rate));
-        mCamera.SetTarget(atn::Lerp(mUnk84C, mUnk840, rate));
+        float angle = atn::Lerp(mUnk85C, 0.6f * param.mAngleOfView, rate);
+        atn::Vector3 target = atn::Lerp(mUnk84C, mUnk840, rate);
+        mCamera.SetAngleOfView(angle);
+        mCamera.SetTarget(target);
         mCamera.CalcMatrix();
         fn_80392964(1, 1, 0, 0);
     }

@@ -2637,7 +2637,8 @@ void GameCamera::fn_8038C5B0(const CharaTask* player) {
     direction.fn_80011410(atn::RotMatrix('y', player->mRotation.y));
     direction = -direction;
     position = player->mPosition;
-    position.y += 50.0f;
+    float height = 50.0f;
+    position.y += height;
     position += direction.CrossProduct(up) * mChantParam.mOffsetX;
     target = player->mPosition;
     target.y += 12.0f;
@@ -2993,14 +2994,15 @@ void GameCamera::fn_8038E540(const CharaTask* player, const Param& param, atn::V
 
 // 0x8038E9B0
 void GameCamera::fn_8038E9B0(const CharaTask* player, const Param& param, atn::Vector3& position,
-                              const atn::Vector3& target, const atn::Vector3& base) {
+                              atn::Vector3& target, const atn::Vector3& base) {
     if (!HasCeiling()) {
         float radius = Config::instance_->GetUnk08C();
         atn::ColliEntry entry;
         float top = position.y + 50.0f;
+        float height = 30.0f;
         atn::Vector3 start = base;
         atn::Vector3 end = position;
-        start.y += 30.0f;
+        start.y += height;
         end.y = start.y;
         atn::Vector3 direction = end - start;
         direction.fn_800F7FF0();
@@ -3026,7 +3028,7 @@ void GameCamera::fn_8038E9B0(const CharaTask* player, const Param& param, atn::V
         atn::Vector3 direction = end - start;
         direction.fn_800F7FF0();
         end += direction * radius;
-        for (unsigned int i = 0; i < 2; i++) {
+        for (int i = 0; i < 2; i++) {
             if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x8000000, 0, 0)) {
                 atn::Vector3 hit = entry.mPosition - direction * radius;
                 hit.y = position.y;
@@ -3405,7 +3407,8 @@ void GameCamera::fn_803903E0(const atn::Vector3& target, float rotationY, int ar
                 direction.fn_80011410(atn::RotMatrix('y', angle));
                 atn::ColliEntry other;
                 atn::ColliEntry entry;
-                atn::Vector3 start = mUnk8A4;
+                atn::Vector3 start;
+                start = mUnk8A4;
                 atn::Vector3 end = GetUnk8A4() + direction;
                 if (lbl_8087EE98->fn_8004ED34(&entry, end, start, mask, 0, 0)) {
                     int hit = lbl_8087EE98->fn_8004ED34(&other, start, end, mask, 0, 0);
@@ -3482,9 +3485,10 @@ void GameCamera::fn_80390A88() {
             }
         }
         if (enable) {
-            atn::Vector3 next = mUnk8A4;
+            atn::Vector3 next = GetUnk8A4();
             atn::Vector3 direction = move;
-            atn::Vector3 offset(next.x + move.x - center.x, next.y + move.y - center.y, next.z + move.z - center.z);
+            atn::Vector3 offset = next + move;
+            offset -= center;
             if (offset.fn_8000D3A4() > 0.0f) {
                 next += move;
             } else {
@@ -3526,8 +3530,10 @@ void GameCamera::fn_80390A88() {
                         atn::Vector3 hitMove = entry.mPosition - position;
                         if (entry.mPosition.y - baseY > 20.0f) {
                             // A step that is too high, looks for the wall.
-                            atn::Vector3 start = entry.mPosition;
-                            atn::Vector3 end = entry.mPosition;
+                            atn::Vector3 start;
+                            atn::Vector3 end;
+                            start = entry.mPosition;
+                            end = entry.mPosition;
                             end.y -= 2.0f * radius;
                             count++;
                             if (lbl_8087EE98->fn_8004ED34(&entry, start, end, mask, 0, -1) &&

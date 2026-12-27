@@ -11,45 +11,9 @@
 
 extern MP::PacketPackMP* lbl_8087F62C;
 
-namespace atn {
-namespace net {
-
-Crypt::~Crypt() {
-    char* bufferA = mBufferA;
-    if (bufferA != 0) {
-        atn::MemoryManager::Instance()->Free(bufferA);
-        mBufferA = 0;
-    }
-    char* bufferB = mBufferB;
-    if (bufferB != 0) {
-        atn::MemoryManager::Instance()->Free(bufferB);
-        mBufferB = 0;
-    }
-}
-
-}  // namespace net
-}  // namespace atn
-
 namespace MP {
 
 PacketPackMP* getCryptInstance();
-
-int getCryptZero() {
-    return 0;
-}
-
-CryptMP::~CryptMP() {
-    char* sourceBuffer = mSourceBuffer;
-    if (sourceBuffer != 0) {
-        atn::MemoryManager::Instance()->Free(sourceBuffer);
-        mSourceBuffer = 0;
-    }
-    char* destBuffer = mDestBuffer;
-    if (destBuffer != 0) {
-        atn::MemoryManager::Instance()->Free(destBuffer);
-        mDestBuffer = 0;
-    }
-}
 
 const char* CryptMP::processData() {
     if (mProcessedFlag == 0) {
@@ -131,4 +95,40 @@ PacketPackMP* getCryptInstance() {
     return lbl_8087F62C;
 }
 
+int getCryptZero() {
+    return 0;
+}
+
+CryptMP::~CryptMP() {
+    char* sourceBuffer = mSourceBuffer;
+    if (sourceBuffer != 0) {
+        atn::MemoryManager::Instance()->Free(sourceBuffer);
+        mSourceBuffer = 0;
+    }
+    char* destBuffer = mDestBuffer;
+    if (destBuffer != 0) {
+        atn::MemoryManager::Instance()->Free(destBuffer);
+        mDestBuffer = 0;
+    }
+}
+
 }  // namespace MP
+
+namespace atn {
+namespace net {
+
+Crypt::~Crypt() {
+    char* bufferA = mBufferA;
+    if (bufferA != 0) {
+        atn::MemoryManager::Instance()->Free(bufferA);
+        mBufferA = 0;
+    }
+    char* bufferB = mBufferB;
+    if (bufferB != 0) {
+        atn::MemoryManager::Instance()->Free(bufferB);
+        mBufferB = 0;
+    }
+}
+
+}  // namespace net
+}  // namespace atn
