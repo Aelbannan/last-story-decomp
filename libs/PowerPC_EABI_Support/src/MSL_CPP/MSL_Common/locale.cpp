@@ -281,21 +281,6 @@ template struct facet_id<ctype<wchar_t> >;
 template struct facet_id<codecvt<char, char, int> >;
 template struct facet_id<codecvt<wchar_t, char, int> >;
 
-// Decimal digits of a number, sizeof 0x10.
-class decimal_digits {
-public:
-    explicit decimal_digits(double x);          // 0x80693884
-    int compare_half(size_t pos) const;         // 0x806939C8
-    string round(int n, int& exponent) const;  // 0x80693AB8
-
-private:
-    enum { finite, nan, infinite };
-
-    string mDigits;   // +0x0, values from 0 to 9
-    short mExponent;  // +0xC, of the first digit
-    short mKind;      // +0xE
-};
-
 decimal_digits::decimal_digits(double x) : mExponent(0), mKind(finite) {
     if (isinf(x)) {
         mKind = infinite;

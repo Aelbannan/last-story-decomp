@@ -203,6 +203,11 @@ _APPROVED_LINES = {
     # The C++ standard gives these types: ios_base::init(void*) and void*& ios_base::pword(int). ios_base is no template, so
     # its member for the stream buffer cannot name the type either (0x8068B610 stores it, 0x8068B50C frees the pwords).
     "include/std/ios.h": re.compile(r"^    void(?: init\(void\* sb\);|\*\* mPwords;|\* mRdbuf;)\s*(?://.*)?$"),
+    # The C++ standard gives num_put::do_put(..., const void*): the slot of the virtual table at 0x80783C28 with 0x8023FD90,
+    # which writes an address as hexadecimal digits with "0x" and a width of 10.
+    "include/std/num_put.h": re.compile(
+        r"^\s+(?:virtual iter_type do_put\(iter_type out, ios_base& str, char_type fill, )?const void\* value\) const(?:;\s*(?://.*)?| \{)\s*$"
+    ),
     # MinMax: the same load, ps_sel and store sequence with the fixed registers f0 to f9 in 0x8008F5F8 (seven copies),
     # 0x8008EEDC, 0x800B5994, 0x800B7090 and others. Its psq_lu and psq_stu add 0 to the address, which only asm does.
     "include/atn/AABB.h": re.compile(

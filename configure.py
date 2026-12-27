@@ -502,7 +502,7 @@ config.libs.append({
     "cflags": cflags_game,
     "progress_category": "game",
     "objects": [
-        Object(NonMatching, "std/numpunct_char_.cpp"),
+        Object(NonMatching, "std/num_put.cpp"),
         Object(NonMatching, "AI/Script/CharaAi.cpp"),
         Object(NonMatching, "Arms.cpp"),
         Object(Matching, "ArmsFactory.cpp"),
@@ -1211,15 +1211,6 @@ config.libs.append({
     "objects": [
         Object(NonMatching, "revolution/NdevExi2AD/DebuggerDriver.c"),
         Object(Matching, "revolution/NdevExi2AD/exi2.c"),
-    ],
-})
-config.libs.append({
-    "lib": "msl",
-    "mw_version": "GC/3.0a5.2",
-    "cflags": cflags_runtime,
-    "progress_category": "sdk",
-    "objects": [
-        Object(NonMatching, "std/num_put_char__std/ostreambuf_iterator_char__std/_0e2c2231.cpp"),
     ],
 })
 config.libs.append({

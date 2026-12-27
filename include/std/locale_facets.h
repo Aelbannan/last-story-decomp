@@ -87,6 +87,26 @@ void range_map<charT, T>::insert(const charT& lo, const charT& hi, const T& firs
 
 }  // namespace detail
 
+namespace detail {
+
+// Decimal digits of a number, sizeof 0x10.
+class decimal_digits {
+public:
+    explicit decimal_digits(double x);          // 0x80693884
+    int exponent() const { return mExponent; }  // inlined in 0x80241CB8
+    int compare_half(size_t pos) const;         // 0x806939C8
+    string round(int n, int& exponent) const;   // 0x80693AB8
+
+private:
+    enum { finite, nan, infinite };
+
+    string mDigits;   // +0x0, values from 0 to 9
+    short mExponent;  // +0xC, of the first digit
+    short mKind;      // +0xE
+};
+
+}  // namespace detail
+
 // The object behind a locale, sizeof 0x18.
 class __locale_imp {
 public:
@@ -95,6 +115,8 @@ public:
 
     void insert(locale::facet* f, size_t index);  // 0x806920C0
     void insert(locale::facet* f, locale::id& id) { insert(f, id.get()); }
+    template <class Facet>
+    void insert_new(Facet* f, locale::id& id) { insert(f, id.get()); }
 
     vector<locale::facet*> mFacets;  // +0x0
     string mName;                    // +0xC
@@ -103,11 +125,16 @@ public:
 namespace detail {
 
 template <class Facet>
+inline void add_facet(const tr1::shared_ptr<__locale_imp>& imp, facet_id<Facet>) {
+    imp->insert_new(new Facet(0), facet_id<Facet>::id);
+}
+
+template <class Facet>
 inline const Facet& get_facet(const tr1::shared_ptr<__locale_imp>& imp, facet_id<Facet>) {
     size_t index = facet_id<Facet>::id.get();
     locale::facet* f;
     if (index >= imp->mFacets.size() || (f = imp->mFacets[index]) == 0) {
-        imp->insert(new Facet(0), facet_id<Facet>::id);
+        imp->insert_new(new Facet(0), facet_id<Facet>::id);
         f = imp->mFacets[index];
     }
     return static_cast<const Facet&>(*f);
@@ -126,7 +153,9 @@ class ctype<char> : public locale::facet, public ctype_base {
 public:
     explicit ctype(const mask* table = 0, bool del = false, size_t refs = 0);  // 0x8069293C
 
+    const char* toupper(char* lo, const char* hi) const { return do_toupper(lo, hi); }
     char widen(char c) const { return do_widen(c); }
+    string widen(const string& s) const { return s; }  // 0x80241C20
 
 protected:
     virtual ~ctype();                                                                            // 0x8069298C

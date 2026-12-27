@@ -133,6 +133,27 @@ streamsize basic_streambuf<charT, traits>::xsputn(const charT* s, streamsize n) 
     return done;
 }
 
+// sizeof 0x4
+template <class charT, class traits = char_traits<charT> >
+class ostreambuf_iterator {
+public:
+    ostreambuf_iterator(basic_streambuf<charT, traits>* sb) : mSb(sb) {}
+
+    ostreambuf_iterator& operator=(charT c) {
+        if (mSb != 0 && traits::eq_int_type(mSb->sputc(c), traits::eof())) {
+            mSb = 0;
+        }
+        return *this;
+    }
+    ostreambuf_iterator& operator*() { return *this; }
+    ostreambuf_iterator& operator++() { return *this; }
+    ostreambuf_iterator& operator++(int) { return *this; }
+    bool failed() const { return mSb == 0; }
+
+private:
+    basic_streambuf<charT, traits>* mSb;  // +0x0
+};
+
 }  // namespace std
 
 #endif  // STD_STREAMBUF_H

@@ -2,6 +2,7 @@
 #ifndef STD_OSTREAM_H
 #define STD_OSTREAM_H
 
+#include "std/num_put.h"
 #include "std/streambuf.h"
 
 namespace std {
@@ -17,6 +18,8 @@ public:
     virtual ~basic_ostream() {}  // 0x800E0B18
 
     basic_ostream& flush();  // 0x800E1A48
+
+    basic_ostream& operator<<(int value);  // 0x8023BA10
 };
 
 template <class charT, class traits>
@@ -92,6 +95,25 @@ basic_ostream<charT, traits>& basic_ostream<charT, traits>::flush() {
 #endif
         if (failed) {
             this->setstate(ios_base::badbit);
+        }
+    }
+    return *this;
+}
+
+template <class charT, class traits>
+basic_ostream<charT, traits>& basic_ostream<charT, traits>::operator<<(int value) {
+    sentry ok(*this);
+    if (ok) {
+        const num_put<charT>& put = use_facet<num_put<charT> >(this->getloc());
+        ios_base::fmtflags base = this->flags() & ios_base::basefield;
+        bool failed;
+        if (base == ios_base::oct || base == ios_base::hex) {
+            failed = put.put(this->rdbuf(), *this, this->fill(), (unsigned long)value).failed();
+        } else {
+            failed = put.put(this->rdbuf(), *this, this->fill(), (long)value).failed();
+        }
+        if (failed) {
+            this->setstate(ios_base::badbit | ios_base::failbit);
         }
     }
     return *this;

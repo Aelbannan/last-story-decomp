@@ -171,6 +171,19 @@ public:
 
     basic_string& operator=(const basic_string& other);
     basic_string& operator=(const charT* s) { return assign(s); }
+    basic_string& operator=(charT c) {  // inlined in 0x80241CB8
+        charT* p;
+        if (is_long()) {
+            rep().l.size = 1;
+            p = rep().l.data;
+        } else {
+            rep().s.size = 1;
+            p = rep().s.data;
+        }
+        traits::assign(p[0], c);
+        traits::assign(p[1], charT());
+        return *this;
+    }
     basic_string& operator+=(const basic_string& other) { return append(other); }
     basic_string& operator+=(const charT* s) { return append(s); }
     basic_string& operator+=(charT c) {
@@ -188,6 +201,7 @@ public:
         return replace(size(), 0, s, s + n);
     }
     basic_string& append(const charT* s) { return replace(size(), 0, s); }
+    basic_string& append(size_type n, charT c) { return replace(size(), 0, n, c); }
     basic_string& replace(size_type pos, size_type n, const basic_string& other) {
         const charT* p;
         size_type length;
@@ -216,7 +230,32 @@ public:
         return replace(pos, n, (const charT*)0, (const charT*)0);
     }
 
+    // Inlined in 0x802407CC.
+    iterator erase(iterator position) {
+        size_type pos = position - begin();
+        erase(pos, 1);
+        return begin() + pos;
+    }
+    iterator erase(iterator first, iterator last) {
+        size_type pos = first - begin();
+        erase(pos, last - first);
+        return begin() + pos;
+    }
+    // Inlined in 0x802407CC. The memory stays.
+    void pop_back() {
+        if (!is_long()) {
+            size_type n = rep().s.size - 1;
+            rep().s.data[n] = charT();
+            rep().s.size = n;
+        } else {
+            size_type n = rep().l.size - 1;
+            rep().l.data[n] = charT();
+            rep().l.size = n;
+        }
+    }
+
     basic_string& insert(size_type pos, const charT* s, size_type n) { return replace(pos, 0, s, s + n); }
+    basic_string& insert(size_type pos, size_type n, charT c) { return replace(pos, 0, n, c); }
     // Inlined in 0x80693AB8.
     iterator insert(iterator position, charT c) {
         size_type pos = position - begin();

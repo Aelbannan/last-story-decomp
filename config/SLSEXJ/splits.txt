@@ -1553,18 +1553,16 @@ unk/unk_802386FC.cpp:
 	.sdata2     start:0x80883150 end:0x80883160
 
 atn/EffectManager.cpp:
-	.text       start:0x80239794 end:0x8023C080
+	.text       start:0x80239794 end:0x8023BA10
 	.rodata     start:0x80742FF8 end:0x80743140
 	.data       start:0x80783BB0 end:0x80783C20
 	.sdata      start:0x8087DC18 end:0x8087DC20
 	.sbss       start:0x8087F3C0 end:0x8087F3C4
 	.sdata2     start:0x80883160 end:0x80883170
 
-std/num_put_char__std/ostreambuf_iterator_char__std/_0e2c2231.cpp:
-	.text       start:0x8023C080 end:0x8024067C
-
-std/numpunct_char_.cpp:
-	.text       start:0x8024069C end:0x80243700
+std/num_put.cpp:
+	.text       start:0x8023BA10 end:0x8024372C
+	.ctors      start:0x8072D31C end:0x8072D320
 
 atn/EfpData.cpp:
 	.text       start:0x8024373C end:0x802441CC

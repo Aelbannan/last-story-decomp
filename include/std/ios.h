@@ -56,7 +56,27 @@ public:
     enum event { erase_event, imbue_event, copyfmt_event };
     // The library's own functions store and compare these as types of one or two bytes (0x8068B610, 0x8068DCF8): it was
     // built with the smallest enums, the game was not. The members that hold them have fixed types for that reason.
-    enum fmtflags { dec = 0x2, skipws = 0x1000, unitbuf = 0x2000 };
+    typedef unsigned short fmtflags;
+    enum {
+        boolalpha = 0x1,
+        dec = 0x2,
+        fixed = 0x4,
+        hex = 0x8,
+        internal = 0x10,
+        left = 0x20,
+        oct = 0x40,
+        right = 0x80,
+        scientific = 0x100,
+        showbase = 0x200,
+        showpoint = 0x400,
+        showpos = 0x800,
+        skipws = 0x1000,
+        unitbuf = 0x2000,
+        uppercase = 0x4000,
+        adjustfield = left | right | internal,
+        basefield = dec | oct | hex,
+        floatfield = scientific | fixed
+    };
     enum iostate { goodbit = 0, badbit = 1, eofbit = 2, failbit = 4 };
     enum openmode { app = 1, ate = 2, binary = 4, in = 8, out = 0x10, trunc = 0x20 };
     friend iostate operator|(iostate a, iostate b) { return (iostate)((int)a | (int)b); }
@@ -71,12 +91,45 @@ public:
 
     iostate rdstate() const { return (iostate)mState; }
     iostate exceptions() const { return (iostate)mExceptions; }
+    void exceptions(iostate mask) {  // inlined in 0x8023FD90
+        mExceptions = mask;
+        if (mRdbuf == 0) {
+            mState = rdstate() | badbit;
+        }
+        if (rdstate() & exceptions()) {
+            fn_8068B39C("ios_base failure in exceptions");
+        }
+    }
     fmtflags flags() const { return (fmtflags)mFlags; }
+    fmtflags flags(fmtflags value) {
+        fmtflags old = flags();
+        mFlags = value;
+        return old;
+    }
     locale getloc() const { return *mLocale; }  // 0x800E1D5C, weak
 
     fmtflags setf(fmtflags mask) {  // 0x8068BA5C, weak
         fmtflags old = flags();
         mFlags = old | mask;
+        return old;
+    }
+
+    fmtflags setf(fmtflags value, fmtflags mask) {
+        fmtflags old = flags();
+        mFlags &= ~mask;
+        mFlags |= value & mask;
+        return old;
+    }
+    streamsize precision() const { return mPrecision; }
+    streamsize precision(streamsize value) {
+        streamsize old = mPrecision;
+        mPrecision = value;
+        return old;
+    }
+    streamsize width() const { return mWidth; }
+    streamsize width(streamsize value) {
+        streamsize old = mWidth;
+        mWidth = value;
         return old;
     }
 
@@ -155,6 +208,7 @@ public:
         return old;
     }
     basic_streambuf<charT, traits>* rdbuf() const { return (basic_streambuf<charT, traits>*)mRdbuf; }
+    charT fill() const { return mFill; }
     charT widen(char c) const { return use_facet<ctype<charT> >(getloc()).widen(c); }
 
 protected:

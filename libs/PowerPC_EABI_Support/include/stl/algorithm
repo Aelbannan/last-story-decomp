@@ -118,6 +118,15 @@ template <typename T> inline void swap(T& a, T& b) {
     b = move(tmp);
 }
 
+// Inlined in 0x80242FF4.
+template <typename TIt> inline void reverse(TIt first, TIt last) {
+    if (first != last) {
+        for (; first < --last; ++first) {
+            swap(*first, *last);
+        }
+    }
+}
+
 template <typename TIt, typename TCompare>
 inline TIt min_element(TIt first, TIt last, TCompare compare) {
     TIt it = first;
@@ -135,16 +144,14 @@ inline TIt min_element(TIt first, TIt last, TCompare compare) {
 
 template <typename TCompare, typename TIt>
 inline void __selection_sort(TIt first, TIt last, TCompare compare) {
-    if (first == last) {
-        return;
-    }
+    if (first != last) {
+        TIt j = last;
+        for (--j; first != j; ++first) {
+            TIt i = min_element<TIt, TCompare&>(first, last, compare);
 
-    TIt j = last;
-    for (--j; first != j; ++first) {
-        TIt i = min_element<TIt, TCompare&>(first, last, compare);
-
-        if (i != first) {
-            swap(*i, *first);
+            if (i != first) {
+                swap(*i, *first);
+            }
         }
     }
 }

@@ -406,33 +406,37 @@ public:
     }
 
     // Inlined in 0x8052E984 and 0x8052EEC0.
-    void assign(T* first, T* last) {
+    void assign(T* first, T* last) { assign(first, last, __vec_bool<false>()); }
+    void assign(T* first, T* last, __vec_bool<false>) {
         size_type n = last - first;
         size_type c = this->cap();
         if (n > c) {
-            c = this->grow_by(n - c);
+            const size_type more = n - c;
+            c = this->grow_by(more);
         } else {
             T* middle = first + min(n, this->mSize);
             copy_elements(first, middle, this->mData);
             if (n < this->mSize) {
                 this->erase_at_end(this->mSize - n);
             } else if (this->mSize < n) {
-                append_copy(middle, last, __vec_bool<__vec_is_scalar<T>::value>());
+                append_copy(middle, last);
             }
             return;
         }
         this->deallocate();
         this->allocate(c);
-        append_copy(first, last, __vec_bool<__vec_is_scalar<T>::value>());
+        append_copy(first, last);
     }
 
-    static void copy_elements(const T* first, const T* last, T* to) {
+    static void copy_elements(const T* first, const T* last, T* to) { copy_elements(first, last, to, __vec_bool<false>()); }
+    static void copy_elements(const T* first, const T* last, T* to, __vec_bool<false>) {
         for (; first < last; ++first, ++to) {
             *to = *first;
         }
     }
     // Inlined in 0x800C3834.
-    void reserve(size_type n) {
+    void reserve(size_type n) { reserve(n, __vec_bool<false>()); }
+    void reserve(size_type n, __vec_bool<false>) {
         if (n > this->capacity()) {
             __vec_deleter<T, Allocator> buffer;
             buffer.allocate(n);
@@ -440,19 +444,22 @@ public:
             if (__vec_trivial<T>::destructor) {
                 this->mSize = 0;
             }
-            this->swap_with(buffer);
+            swap(this->cap(), buffer.cap());
+            swap(this->mData, buffer.mData);
+            swap(this->mSize, buffer.mSize);
         }
     }
 
 private:
     // Copies the elements from first to last into this empty vector (0x8057DC3C).
     void copy(T* first, T* last) {
-        size_type count = last - first;
+        size_type count = distance(first, last);
         if (count != 0) {
             this->allocate(count);
-            append_copy(first, last, __vec_bool<__vec_is_scalar<T>::value>());
+            append_copy(first, last);
         }
     }
+    void append_copy(T* first, T* last) { append_copy(first, last, __vec_bool<__vec_is_scalar<T>::value>()); }
     void append_copy(T* first, T* last, __vec_bool<true>) {
         std::copy(first, last, this->mData + this->mSize);
         this->mSize += last - first;
@@ -524,7 +531,6 @@ public:
     ~__vec_constructor() {}
 
     void push_back(const T& value) { base::push_back((const storage&)value); }
-    void reserve(typename base::size_type n) { base::reserve(n); }
     void resize(typename base::size_type n) { base::resize(n); }
 };
 
