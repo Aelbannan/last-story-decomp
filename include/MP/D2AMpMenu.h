@@ -209,6 +209,7 @@ public:
     bool IsFadeEnd() const { return mFade.IsEnd(); }        // inlined in 0x804C68E0
     int GetUnkBC() const { return mState; }                 // 0x804D6148
     bool IsUnkBC14() const { return mState == STATE_END; }  // 0x804D6150
+    int GetUnkC4() const { return mUnkC4; }                 // inlined in D2AMpMenuLobby.cpp
     int GetUnkC8() const { return mTab; }                   // 0x804D6648
     void SetUnkE8(int cursor) { mNextCursor = cursor; }     // 0x804D65D8
     void fn_804D6018() { mSkip = 1; }                       // 0x804D6018

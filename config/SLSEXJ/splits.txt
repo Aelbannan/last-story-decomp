@@ -2988,6 +2988,7 @@ MP/D2AMpMenuLobby.cpp:
 	.ctors      start:0x8072D390 end:0x8072D394
 	.rodata     start:0x80758848 end:0x80758D30
 	.data       start:0x80790C48 end:0x80790DB8
+	.sbss       start:0x8087F5C0 end:0x8087F5D0
 	.sdata2     start:0x808873F8 end:0x80887470
 
 MP/D2AMpMenuMessageList.cpp:

@@ -190,8 +190,7 @@ void Camera::fn_80112B64(atn::Vector3 position, Path path, int keep) {
     Point point;
     point.mPosition = position;
     point.mUnk0C = 0.0f;
-    path.mPoints.push_back(point);
-    path.fn_80548760();
+    path.AddPoint(point);
     if ((int)path.mPoints.size() > 2) {
         path.fn_80547EA4(&path.mPoints[0]);
     }
@@ -376,9 +375,9 @@ void Camera::fn_801146A4() {
         float speed = mCurrentShakeSpeed[i];
         offset[i] = width * sinf(mShakeTime * speed * Manager::GetInstance()->GetFrameStep());
     }
-    x = atn::GetRow(mViewMtx, 0) * offset.x;
-    y = atn::GetRow(mViewMtx, 1) * offset.y;
-    z = atn::GetRow(mViewMtx, 2) * offset.z;
+    x = atn::GetRow(GetViewMtx(), 0) * offset.x;
+    y = atn::GetRow(GetViewMtx(), 1) * offset.y;
+    z = atn::GetRow(GetViewMtx(), 2) * offset.z;
     offset = x + y + z;
     SetPosition(position + offset);
     SetTarget(target + offset);

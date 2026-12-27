@@ -612,7 +612,7 @@ struct LobbyData : atn::net::FuncMessagePayload {
     PlayerSetting mSetting;         // +0x09
     PlayerFlags mFlags;             // +0x25
     unsigned char mTeams[8];        // +0x29
-    unsigned char mCharas[8];       // +0x31
+    signed char mCharas[8];         // +0x31
     unsigned char mPrevTeams[8];    // +0x39
     unsigned char mUnk41;           // +0x41
     int mPrevCharas[8];             // +0x42
@@ -2476,48 +2476,46 @@ void Manager2::fn_804DA4A4(int a) {
 
 // Gives an item at the end of a match, a better one for a better place.
 void Manager2::fn_804DA694() {
-    if (GameUI::instance_ != 0 && Inventory::instance_ != 0) {
-        if (fn_804EB874() == 0) {
-            return;
+    if (GameUI::instance_ == 0 || Inventory::instance_ == 0 || fn_804EB874() == 0) {
+        return;
+    }
+    fn_804DF4BC();
+    int place = fn_804E4B48(fn_804EB874());
+    int item = 0;
+    int num = 0;
+    if (!IsLastMinute()) {
+        if (0 <= place && place < 2) {
+            Inventory::instance_->fn_80444020(7801, 0, -1, 0, 1, &item, &num, 0);
         }
-        fn_804DF4BC();
-        int place = fn_804E4B48(fn_804EB874());
-        int item = 0;
-        int num = 0;
-        if (!IsLastMinute()) {
-            if (0 <= place && place < 2) {
-                Inventory::instance_->fn_80444020(7801, 0, -1, 0, 1, &item, &num, 0);
-            }
-            if (2 <= place && place < 4) {
-                Inventory::instance_->fn_80444020(7802, 0, -1, 0, 1, &item, &num, 0);
-            } else if (place == 4) {
-                Inventory::instance_->fn_80444020(7803, 0, -1, 0, 1, &item, &num, 0);
-            } else if (place >= 5) {
-                Inventory::instance_->fn_80444020(7804, 0, -1, 0, 1, &item, &num, 0);
-            }
-        } else {
-            if (0 <= place && place < 2) {
-                Inventory::instance_->fn_80444020(7805, 0, -1, 0, 1, &item, &num, 0);
-            }
-            if (2 <= place && place < 4) {
-                Inventory::instance_->fn_80444020(7806, 0, -1, 0, 1, &item, &num, 0);
-            } else if (place == 4) {
-                Inventory::instance_->fn_80444020(7807, 0, -1, 0, 1, &item, &num, 0);
-            } else if (place >= 5) {
-                Inventory::instance_->fn_80444020(7808, 0, -1, 0, 1, &item, &num, 0);
-            }
+        if (2 <= place && place < 4) {
+            Inventory::instance_->fn_80444020(7802, 0, -1, 0, 1, &item, &num, 0);
+        } else if (place == 4) {
+            Inventory::instance_->fn_80444020(7803, 0, -1, 0, 1, &item, &num, 0);
+        } else if (place >= 5) {
+            Inventory::instance_->fn_80444020(7804, 0, -1, 0, 1, &item, &num, 0);
         }
-        if (item > 0 && num > 0) {
-            atn::SE::Play("SE_UICOM_008", 1.0f, 0, -1);
-            GameUI::instance_->fn_803E5E64(item, num, 1);
+    } else {
+        if (0 <= place && place < 2) {
+            Inventory::instance_->fn_80444020(7805, 0, -1, 0, 1, &item, &num, 0);
         }
-        if (mMode540 == GAME_MODE_TEAM) {
-            if (GetTeamNum(GetMyTeam()) < GetTeamNum(GetOtherTeam())) {
-                int score = GetTeamScore(GetMyTeam());
-                if (GetTeamScore(GetOtherTeam()) - score >= 40) {
-                    Inventory::instance_->fn_80444020(7203, 0, -1, 0, 0, 0, 0, 0);
-                    Inventory::instance_->fn_80444020(7206, 0, -1, 0, 0, 0, 0, 0);
-                }
+        if (2 <= place && place < 4) {
+            Inventory::instance_->fn_80444020(7806, 0, -1, 0, 1, &item, &num, 0);
+        } else if (place == 4) {
+            Inventory::instance_->fn_80444020(7807, 0, -1, 0, 1, &item, &num, 0);
+        } else if (place >= 5) {
+            Inventory::instance_->fn_80444020(7808, 0, -1, 0, 1, &item, &num, 0);
+        }
+    }
+    if (item > 0 && num > 0) {
+        atn::SE::Play("SE_UICOM_008", 1.0f, 0, -1);
+        GameUI::instance_->fn_803E5E64(item, num, 1);
+    }
+    if (mMode540 == GAME_MODE_TEAM) {
+        if (GetTeamNum(GetMyTeam()) < GetTeamNum(GetOtherTeam())) {
+            int score = GetTeamScore(GetMyTeam());
+            if (GetTeamScore(GetOtherTeam()) - score >= 40) {
+                Inventory::instance_->fn_80444020(7203, 0, -1, 0, 0, 0, 0, 0);
+                Inventory::instance_->fn_80444020(7206, 0, -1, 0, 0, 0, 0, 0);
             }
         }
     }
@@ -2533,7 +2531,7 @@ void Manager2::fn_804DB1C8(CharaTask* chara, int score) {
         PlayerScore old = player->mScore;
         player->mScore.Add(score);
         if (mMode540 != GAME_MODE_RAID && player == fn_804EB874()) {
-            PlayerScore now = player->mScore;
+            const PlayerScore& now = player->mScore;
             if (old.mScore != now.mScore) {
                 PopupTask* popup = lbl_8087F8A8;
                 if (popup != 0) {
@@ -2826,9 +2824,7 @@ void Manager2::fn_804DC85C() {
     }
     if (changed) {
         lbl_8087F628->GetUserData()->fn_8050EAEC();
-        if (lbl_8087F610->mSaveLoad != 0) {
-            lbl_8087F610->mSaveLoad->fn_80502874(MP::SaveLoad::REQUEST_SAVE, list, 0x9F0);
-        }
+        fn_804F7EF4(list, FRIEND_LIST_SAVE_SIZE);
     }
 }
 
@@ -2915,7 +2911,8 @@ void Manager2::fn_804DCA58() {
                 if (player != 0 && player->mTeam == team) {
                     bool used = false;
                     for (int k = 0; k < 8; k++) {
-                        if ((mSlotIds[k] & 0xF0) != 0 && (mSlotIds[k] & 0xF) == id) {
+                        const unsigned char slot = mSlotIds[k];
+                        if ((slot & 0xF0) != 0 && (slot & 0xF) == id) {
                             used = true;
                             break;
                         }
@@ -3262,6 +3259,16 @@ int Manager2::fn_804DDE38(int) {
     return 1;
 }
 
+// Chooses the characters of the players that left it open.
+inline void Manager2::ChooseRandomCharas() {
+    for (int i = 0; i < lbl_8087F628->GetMemberNum(); i++) {
+        PlayerInfo* player = fn_804DD15C(lbl_8087F628->GetMemberId(i));
+        if (player != 0 && player->mValid == 1 && player->mSetting.mChara == -1) {
+            fn_804DD578(player->mId, 0);
+        }
+    }
+}
+
 int Manager2::fn_804DE000() {
     if (fn_804EB1B0() == 1) {
         fn_804E9364();
@@ -3272,12 +3279,7 @@ int Manager2::fn_804DE000() {
             player->mPrevChara = player->mSetting.mChara;
         }
         fn_804DDA08();
-        for (int i = 0; i < lbl_8087F628->GetMemberNum(); i++) {
-            PlayerInfo* player = fn_804DD15C(lbl_8087F628->GetMemberId(i));
-            if (player != 0 && player->mValid == 1 && player->mSetting.mChara == -1) {
-                fn_804DD578(player->mId, 0);
-            }
-        }
+        ChooseRandomCharas();
         fn_804DCA58();
         fn_804D8250(own, 2);
         getCryptInstance()->fn_8050DDE0(-1, 1);
@@ -3628,9 +3630,7 @@ void Manager2::fn_804E4490() {
     list->mSetting.mExp += mResult.mUnk967C;
     list->mExp = list->mSetting.mExp;
     lbl_8087F628->GetUserData()->fn_8050EAEC();
-    if (lbl_8087F610->mSaveLoad != 0) {
-        lbl_8087F610->mSaveLoad->fn_80502874(MP::SaveLoad::REQUEST_SAVE, list, 0x9F0);
-    }
+    fn_804F7EF4(list, FRIEND_LIST_SAVE_SIZE);
     mResult.mUnk9674 = mItemTable.fn_80506560(mMode540, mRule.mUnk560, place);
     mResult.mUnk9678 = 1;
     if (db::IsWeaponItemId(mResult.mUnk9674) || db::IsArmorItemId(mResult.mUnk9674)) {
@@ -3750,13 +3750,7 @@ int Manager2::fn_804E4C60() const {
         if (mMode540 == GAME_MODE_TEAM) {
             int scores[3];
             for (int i = 0; i < 3; i++) {
-                int sums[3];
-                memset(sums, 0, sizeof(sums));
-                for (unsigned int j = 0; j < mResult.mPlayers.size(); j++) {
-                    const PlayerInfo& player = mResult.mPlayers[j];
-                    sums[player.mTeam] += player.mScore.mScore;
-                }
-                scores[i] = sums[i];
+                scores[i] = GetTeamScore(i);
             }
             int best = -1;
             int team = 3;
@@ -3930,26 +3924,10 @@ void Manager2::fn_804E4EB4() {
     }
 }
 
-// Players that can still fight.
-inline void CountLivingTeams(int* counts) {
-    memset(counts, 0, 3 * sizeof(int));
-    for (int i = 0; i < lbl_8087F610->GetPlayerNum(); i++) {
-        PlayerInfo* player = lbl_8087F610->GetPlayer(i);
-        if (player->mValid == 1 && player->mChara != 0 && player->mChara->mStatus.mUnk224 > 0) {
-            counts[player->mTeam]++;
-        }
-    }
-}
-
-inline int CountLivingPlayers() {
-    int num = 0;
-    for (int i = 0; i < lbl_8087F610->GetPlayerNum(); i++) {
-        PlayerInfo* player = lbl_8087F610->GetPlayer(i);
-        if (player->mValid == 1 && player->mChara != 0 && player->mChara->mStatus.mUnk224 > 0) {
-            num++;
-        }
-    }
-    return num;
+// One of the comments of the arena.
+inline void Manager2::PlayRandomVoice() {
+    GameVoice* voice = GameVoice::instance_;
+    mUnk2B74 = voice->fn_803E9608(lbl_80791018[rand() % 36u], 0, 1, 1.0f);
 }
 
 // Update during a match: looks for the end and shows the score.
@@ -4000,13 +3978,26 @@ void Manager2::fn_804E5BC8() {
         }
         if (mMode540 == GAME_MODE_TEAM) {
             int teamNum[3];
-            CountLivingTeams(teamNum);
+            memset(teamNum, 0, sizeof(teamNum));
+            for (int i = 0; i < Instance()->GetPlayerNum(); i++) {
+                PlayerInfo* player = Instance()->GetPlayer(i);
+                if (player->mValid == 1 && player->mChara != 0 && player->mChara->mStatus.mUnk224 > 0) {
+                    teamNum[player->mTeam]++;
+                }
+            }
             if (teamNum[2] == 0 || teamNum[1] == 0) {
                 mResult.mUnk00 = 1;
                 mUnk50C = 1;
             }
         } else if (mMode540 == GAME_MODE_PLAYER) {
-            if (CountLivingPlayers() <= 1) {
+            int num = 0;
+            for (int i = 0; i < Instance()->GetPlayerNum(); i++) {
+                PlayerInfo* player = Instance()->GetPlayer(i);
+                if (player->mValid == 1 && player->mChara != 0 && player->mChara->mStatus.mUnk224 > 0) {
+                    num++;
+                }
+            }
+            if (num <= 1) {
                 mResult.mUnk00 = 1;
                 mUnk50C = 1;
             }
@@ -4071,8 +4062,7 @@ void Manager2::fn_804E5BC8() {
     fn_804E651C();
     if (mMode540 != GAME_MODE_RAID && mUnk50C == 0 && GameVoice::instance_ != 0 &&
         GameVoice::instance_->fn_803EBA54() && !mUnk2B74.fn_800CB58C() && rand() % 90 == 0) {
-        GameVoice* voice = GameVoice::instance_;
-        mUnk2B74 = voice->fn_803E9608(lbl_80791018[rand() % 36u], 0, 1, 1.0f);
+        PlayRandomVoice();
     }
     if (mState.mState == STATE_PLAY && mUnk50C == 0) {
         fn_804DF4BC();
@@ -6510,6 +6500,17 @@ void fn_804F149C(PlayerInfo* player) {
     player->mTeam = *data;
 }
 
+// Takes over the teams and characters that the host has sent.
+inline void SetPlayers(const unsigned char* teams, const signed char* charas) {
+    for (int i = 0; i < MP::Manager2::Instance()->GetPlayerNum(); i++) {
+        PlayerInfo* other = lbl_8087F610->GetPlayer(i);
+        if (other != 0) {
+            other->mTeam = teams[i];
+            other->mSetting.mChara = charas[i];
+        }
+    }
+}
+
 // Messages 0x1008 and 0x102C.
 void fn_804F1568(PlayerInfo* player, unsigned char type) {
     if (MP::Manager2::Instance()->mUnk999C == 1) {
@@ -6531,13 +6532,7 @@ void fn_804F1568(PlayerInfo* player, unsigned char type) {
     if (type == 44) {
         const LobbyStateData* data = (const LobbyStateData*)getCryptInstance()->GetBuffer();
         if (MP::Manager2::Instance()->fn_804EB874() != 0) {
-            for (int i = 0; i < MP::Manager2::Instance()->GetPlayerNum(); i++) {
-                PlayerInfo* other = lbl_8087F610->GetPlayer(i);
-                if (other != 0) {
-                    other->mTeam = data->mTeams[i];
-                    other->mSetting.mChara = data->mCharas[i];
-                }
-            }
+            SetPlayers(data->mTeams, data->mCharas);
         }
     } else {
         PlayerInfo* own = MP::Manager2::Instance()->fn_804EB874();
@@ -6767,7 +6762,7 @@ void fn_804F2998() {
             info.mUnk3C = data->mUnk08_0F000000;
             info.mUnk40 = data->mUnk08_00FF0000;
             info.mUnk48 = data->mUnk08_00008000;
-            target->DamagedSub(info);
+            ((SpecialEnemyBase*)target)->DamagedSub(info);
             break;
         }
         }
@@ -7073,13 +7068,7 @@ void fn_804F4800(PlayerInfo* player, unsigned int id) {
         player->mUnk0D0_00000C00 = data->mFlags.mUnk0D0_00000C00;
     }
     if (lbl_8087F610->fn_804EB874() != 0) {
-        for (int i = 0; i < lbl_8087F610->GetPlayerNum(); i++) {
-            PlayerInfo* other = MP::Manager2::Instance()->GetPlayer(i);
-            if (other != 0) {
-                other->mTeam = data->mTeams[i];
-                other->mSetting.mChara = (signed char)data->mCharas[i];
-            }
-        }
+        SetPlayers(data->mTeams, data->mCharas);
     }
     lbl_8087F610->mRule.mUnk5B4 = data->mUnk69;
     switch (data->mType) {

@@ -453,21 +453,21 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
         }
     }
     if (mCtrlMode == 1 && !mUnk12AA_02) {
-        if (mUnk12A7_40) {
+        if (GetUnk12A7_40()) {
             if (camera->GetMode() == camera->GetPrevMode()) {
                 atn::Vector3 rotation = mRotation;
                 rotation.y = (float)M_PI + camera->mCamera.mUnk2C.y;
                 mRotation = rotation;
             }
-            if (mUnk12A7_08) {
+            if (GetUnk12A7_08()) {
                 fn_80155DAC(0);
             }
             if (mUnk648 != 0 && mUnk648->mCategory == 1) {
                 help.mUnk00 = 11;
             }
-        } else if (mUnk1208 == 0 && !mUnk12A7_08 && mUnkF54 == 0) {
-            if (mUnk12A4_80) {
-                if (mUnkC48 != 0) {
+        } else if (!HasUnk1208() && !GetUnk12A7_08() && !HasUnkF54()) {
+            if (GetUnk12A4_80()) {
+                if (GetUnkC48() != 0) {
                     if (Config::instance_->mUnk48C.fn_801240B4(21) == 0) {
                         fn_80154344();
                     }
@@ -476,7 +476,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                     }
                 } else {
                     mUnk143C--;
-                    if (!mUnk12A7_20) {
+                    if (!GetUnk12A7_20()) {
                         bool found = false;
                         int side = fn_80153B44();
                         atn::Vector3 stick;
@@ -858,7 +858,7 @@ void BattleCharaTask::fn_800E589C() {
                 if (mModel.GetMotionFrame(0) > 13.0f && !mUnk12A4_80) {
                     int timer = mUnk1424;
                     mUnk1424 = 0;
-                    if (SetConfig::instance_->mUnk24.mUnk04 == 0 || button != 0) {
+                    if (SetConfig::instance_->fn_801231B8() || button != 0) {
                         if (fn_800E7214(point, 1) != 0) {
                             mUnk14A8_40 = 1;
                             mUnk1444 = point.mPosition;

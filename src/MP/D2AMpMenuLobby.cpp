@@ -180,7 +180,7 @@ bool D2AMpMenuLobby::Query() {
 // The rules shown at the top of the lobby.
 void D2AMpMenuLobby::ShowRule() {
     wchar_t text[32] = {0};
-    int mode = lbl_8087F59C->mUnkC4;
+    int mode = lbl_8087F59C->GetUnkC4();
     int timeColor = lbl_8087F610->mRule.mUnk564 != -1 ? 255 : 0;
 
     mRaidBase->GetVars().SetVariableColor("time_color", timeColor, 0);
@@ -223,7 +223,7 @@ void D2AMpMenuLobby::fn_804BC628(int state) {
     if (mState != state && state >= 0) {
         PlayerInfo* player = lbl_8087F610->fn_804EB874();
         int cursor = mMapCursor;
-        int mode = lbl_8087F59C->mUnkC4;
+        int mode = lbl_8087F59C->GetUnkC4();
         mMapCursor = 0;
         mPrevState = mState;
         mState = state;
@@ -384,7 +384,7 @@ void D2AMpMenuLobby::fn_804BC628(int state) {
                 atn::D2A_Task::Play(mSlots[i].mReady, -1.0f, 0);
             }
             if (mMapDecided) {
-                lbl_8087F610->fn_804DE2FC(lbl_8087F59C->mUnkC4);
+                lbl_8087F610->fn_804DE2FC(lbl_8087F59C->GetUnkC4());
                 mMapCursor = lbl_8087F610->FindPlayer(lbl_8087F628->GetHostId())->mMapNumber;
             }
             break;
@@ -405,7 +405,7 @@ void D2AMpMenuLobby::Slot6() {}
 
 // Leaves the previous state.
 void D2AMpMenuLobby::fn_804BD9B8() {
-    int mode = lbl_8087F59C->mUnkC4;
+    int mode = lbl_8087F59C->GetUnkC4();
     switch (mPrevState) {
     case 2:
         lbl_8087F588->fn_804ACAF8();
@@ -532,7 +532,7 @@ void D2AMpMenuLobby::LoopExecute() {
     case 8:
         fn_804C0430();
         if (mMapDecided) {
-            PlayerInfo* host = lbl_8087F610->FindPlayer(lbl_8087F628->GetHostId());
+            const PlayerInfo* host = lbl_8087F610->FindMember(lbl_8087F628->GetHostId());
             if (host != 0) {
                 mMapCursor = host->mMapNumber;
             }
@@ -540,7 +540,7 @@ void D2AMpMenuLobby::LoopExecute() {
         break;
     case 9:
         if (mMapDecided) {
-            PlayerInfo* host = lbl_8087F610->FindPlayer(lbl_8087F628->GetHostId());
+            const PlayerInfo* host = lbl_8087F610->FindMember(lbl_8087F628->GetHostId());
             if (host != 0) {
                 mMapCursor = host->mMapNumber;
             }
@@ -621,7 +621,7 @@ inline void D2AMpMenuLobby::LeaveBrokenSession() {
 }
 
 inline bool D2AMpMenuLobby::StartGame() {
-    if (!lbl_8087F610->fn_804DDE38(lbl_8087F59C->mUnkC4)) {
+    if (!lbl_8087F610->fn_804DDE38(lbl_8087F59C->GetUnkC4())) {
         return false;
     }
     lbl_8087F610->mUnk999C = 1;
@@ -793,7 +793,7 @@ void D2AMpMenuLobby::fn_804BEDB8() {
     } else if (input == 2) {
         fn_804BC628(4);
     }
-    if (lbl_8087F59C->mUnkC4 != 2) {
+    if (lbl_8087F59C->GetUnkC4() != 2) {
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
             lbl_8087F610->fn_804E8A84(223);
         }
@@ -803,7 +803,7 @@ void D2AMpMenuLobby::fn_804BEDB8() {
     }
     if (fn_804C2C14()) {
         LeaveBrokenSession();
-    } else if (lbl_8087F59C->mUnkC4 == 1 && lbl_8087F610->fn_804EB270(0) && !lbl_8087F610->fn_804EB2DC()) {
+    } else if (lbl_8087F59C->GetUnkC4() == 1 && lbl_8087F610->fn_804EB270(0) && !lbl_8087F610->fn_804EB2DC()) {
         ShowStartNotice();
     }
 }
@@ -845,7 +845,7 @@ void D2AMpMenuLobby::fn_804BF550() {
     }
     mInfoStart->GetVars().SetVariableColor("col0004", 255.0f, 0);
     mInfoStart->GetVars().SetVariableFloat("index", mMySlot);
-    if (mState == 4 && lbl_8087F59C->mUnkC4 == 1 && lbl_8087F628->GetUnk25C() == 1) {
+    if (mState == 4 && lbl_8087F59C->GetUnkC4() == 1 && lbl_8087F628->GetUnk25C() == 1) {
         mInfoStart->GetVars().SetVariableColor("col0005", 255.0f, 0);
     } else {
         mInfoStart->GetVars().SetVariableColor("col0005", 0.0f, 0);
@@ -1029,9 +1029,9 @@ void D2AMpMenuLobby::Draw() {
         fn_804C0EA4();
         break;
     case 5:
-        if (lbl_8087F59C->mUnkC4 == 1 || lbl_8087F59C->mUnkC4 == 3) {
+        if (lbl_8087F59C->GetUnkC4() == 1 || lbl_8087F59C->GetUnkC4() == 3) {
             mVersusLogo->ClearFlag4();
-        } else if (lbl_8087F59C->mUnkC4 == 2) {
+        } else if (lbl_8087F59C->GetUnkC4() == 2) {
             mRaidLogo->ClearFlag4();
         }
         mRaidBase->ClearFlag4();
@@ -1076,7 +1076,7 @@ void D2AMpMenuLobby::Draw() {
 
 // Shows the layouts of the lobby and its players.
 void D2AMpMenuLobby::fn_804C0A40() {
-    int mode = lbl_8087F59C->mUnkC4;
+    int mode = lbl_8087F59C->GetUnkC4();
 
     mRaidBase->ClearFlag4();
     if (lbl_8087F628->GetMemberNum() >= 2) {
@@ -1106,7 +1106,7 @@ void D2AMpMenuLobby::fn_804C0A40() {
                 mSlots[i].mBalloon->ClearFlag4();
                 mSlots[i].mBalloon2->ClearFlag4();
             }
-            PlayerInfo* player = lbl_8087F610->FindPlayer(lbl_8087F628->GetMemberId(i));
+            const PlayerInfo* player = lbl_8087F610->FindMember(lbl_8087F628->GetMemberId(i));
             if (player != 0 && player->mValid == 1 && player->mReady == 1) {
                 mSlots[i].mReady->ClearFlag4();
                 atn::Color color = mSlots[i].mFace->GetColor("face1");
@@ -1154,7 +1154,7 @@ void D2AMpMenuLobby::fn_804C0F88() {
                 allReady = true;
             }
         }
-        if (mHelpTime < 120 || lbl_8087F59C->mUnkC4 == 2) {
+        if (mHelpTime < 120 || lbl_8087F59C->GetUnkC4() == 2) {
             if (allReady == true) {
                 if (isHost) {
                     if (mWaitTime > 0) {
@@ -1264,7 +1264,7 @@ void D2AMpMenuLobby::fn_804C1634() {
 void D2AMpMenuLobby::fn_804C18A8() {
     const ManagerMP::Player* host = lbl_8087F628->GetMember(lbl_8087F628->GetHostId());
     wchar_t text[64] = {0};
-    int mode = lbl_8087F59C->mUnkC4;
+    int mode = lbl_8087F59C->GetUnkC4();
 
     for (int i = 0; i < SLOT_COUNT; i++) {
         if (i >= lbl_8087F628->GetMemberNum()) {
@@ -1390,8 +1390,8 @@ void D2AMpMenuLobby::fn_804C2268(int seconds) {
 // Collects the maps the players voted for; the host draws one of them.
 void D2AMpMenuLobby::fn_804C23E4() {
     int count = 0;
-    for (unsigned int i = 0; i < MAP_COUNT; i++) {
-        if ((int)i < lbl_8087F610->fn_804EA5E0(lbl_8087F610->GetMode())) {
+    for (int i = 0; i < sizeof(mMaps) / sizeof(mMaps[0]); i++) {
+        if (i < lbl_8087F610->fn_804EA5E0(lbl_8087F610->GetMode())) {
             mMaps[i] = i;
         } else {
             mMaps[i] = -1;
@@ -1409,7 +1409,7 @@ void D2AMpMenuLobby::fn_804C23E4() {
         }
     }
     if (count <= 0) {
-        for (unsigned int i = 0; i < MAP_COUNT; i++) {
+        for (int i = 0; i < sizeof(mMapVoted) / sizeof(mMapVoted[0]); i++) {
             mMapVoted[i] = 1;
         }
         count = lbl_8087F610->fn_804EA5E0(lbl_8087F610->GetMode());
@@ -1478,7 +1478,7 @@ void D2AMpMenuLobby::fn_804C28A0(int count) {
 void D2AMpMenuLobby::fn_804C2994(int map) {
     const int pictures[9] = {0, 0, 1, 0, 0, 0, 2, 0, 0};
     const int raidPictures[5] = {0, 0, 0, 0, 2};
-    mMapPicture = lbl_8087F59C->mUnkC4 == 2 ? raidPictures[map] : pictures[map];
+    mMapPicture = lbl_8087F59C->GetUnkC4() == 2 ? raidPictures[map] : pictures[map];
 
     const char* names[3] = {"draw1", "draw2", "draw3"};
     for (int i = 0; i < 3; i++) {

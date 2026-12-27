@@ -440,6 +440,7 @@ public:
     void fn_804DDA08();
     void fn_804DDD54();
     int fn_804DDE38(int mode);
+    void ChooseRandomCharas();  // inlined in 0x804DE000, descriptive name
     int fn_804DE000();
     int fn_804DE2FC(int type);
     int fn_804DE564(int* num, unsigned char* found);
@@ -461,6 +462,7 @@ public:
     int fn_804E4DD8(int, bool a);
     void fn_804E4E78();
     void fn_804E4EB4();
+    void PlayRandomVoice();  // inlined in 0x804E5BC8, descriptive name
     void fn_804E5BC8();
     void fn_804E651C();
     void fn_804E67A0();
@@ -536,6 +538,16 @@ public:
         }
         return 0;
     }
+    // The same for reading only. Inlined in 0x804C0A40 and 0x804BDD68, whose registers need the const.
+    const PlayerInfo* FindMember(unsigned char id) const {
+        for (int i = 0; i < (int)mPlayers.size(); i++) {
+            const PlayerInfo* player = &mPlayers[i];
+            if (player->mValid == 1 && id == player->mId) {
+                return player;
+            }
+        }
+        return 0;
+    }
     short GetUnk508() const { return mUnk508; }
 
     // Inlined in the menus.
@@ -601,7 +613,7 @@ public:
         }
         return num;
     }
-    int GetTeamScore(unsigned int team) const {
+    int GetTeamScore(int team) const {
         int scores[3];
         memset(scores, 0, sizeof(scores));
         for (unsigned int i = 0; i < mResult.mPlayers.size(); i++) {
