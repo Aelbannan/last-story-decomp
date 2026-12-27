@@ -22,9 +22,8 @@
 #include "macros.h"
 
 #include <revolution/GX.h>
+#include <stdio.h>
 #include <string.h>
-
-extern "C" int sprintf(char* buffer, const char* format, ...);
 
 void MapTask::fn_8049D264(atn::MindowsListener* listener, int** value) {
     MapTask* map = (MapTask*)listener;

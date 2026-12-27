@@ -2,11 +2,8 @@
 #include "MemoryTag.h"
 #include "atn/EffectManager.h"
 
-extern "C" {
-int strcmp(const char* lhs, const char* rhs);
-int atoi(const char* str);
-int rand(void);
-}
+#include <stdlib.h>
+#include <string.h>
 
 MapPartsEfp* MapPartsEfp::SetTask(atn::Task* parent, int field48, atn::CsvTab& csv) {
     if (parent != 0) {

@@ -2,6 +2,6 @@
 #ifndef MAPPARTSCOMMON_H
 #define MAPPARTSCOMMON_H
 
-#include "PlacementNew.h"
+#include <new>
 
 #endif  // MAPPARTSCOMMON_H

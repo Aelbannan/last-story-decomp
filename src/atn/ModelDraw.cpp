@@ -352,7 +352,7 @@ void fn_8009C508(const Material* material) {
             ambSrc = material->mUnk51;
         }
         GXSetChanCtrl(channel.mChannel, isLit, (GXColorSrc)ambSrc, (GXColorSrc)matSrc,
-                      (GXLightID)(attenuation != GX_AF_SPEC ? lights : GX_LIGHT1), (GXDiffuseFn)channel.mDiffuse,
+                      attenuation != GX_AF_SPEC ? lights : GX_LIGHT1, (GXDiffuseFn)channel.mDiffuse,
                       attenuation);
     }
 }

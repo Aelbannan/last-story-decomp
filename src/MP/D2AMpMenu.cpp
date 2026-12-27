@@ -36,12 +36,6 @@
 
 int fn_804F7EF4(atn::net::UserData* list, int size);  // writes the user data to the file
 
-// Functions that are not decompiled yet, called through their current symbols.
-extern "C" {
-int wcsncmp(const wchar_t* a, const wchar_t* b, size_t n);  // missing in the header of the library
-
-}
-
 namespace MP {
 
 static const char* sRankMarkTable = "/database/online/rank_mark_table.csv";

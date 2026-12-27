@@ -33,9 +33,6 @@
 #include "db/SpText.h"
 
 extern "C" {
-wchar_t* wcsstr(const wchar_t* text, const wchar_t* part);  // missing in wchar.h
-
-
 // Menus
 void fn_80580D84(atn::D2A_Task* task);
 void fn_80580DB4(ShopUpGrade::Layout* layout);

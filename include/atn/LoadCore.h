@@ -1,7 +1,7 @@
 #ifndef ATN_LOADCORE_H
 #define ATN_LOADCORE_H
 
-extern "C" int sprintf(char* dst, const char* fmt, ...);
+#include <stdio.h>
 
 namespace atn {
 

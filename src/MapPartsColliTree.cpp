@@ -1,8 +1,7 @@
 #include "MapPartsColliTree.h"
 #include "MemoryTag.h"
 
-extern "C" int strcmp(const char* lhs, const char* rhs);
-extern "C" char* strstr(const char* haystack, const char* needle);
+#include <string.h>
 
 MapPartsColliTree* MapPartsColliTree::SetTask(atn::Task* parent, int field48, atn::CsvTab& csv) {
     if (parent != 0) {

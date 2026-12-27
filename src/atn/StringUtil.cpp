@@ -7,7 +7,6 @@
 #include <stdio.h>
 #include <string.h>
 
-extern "C" wchar_t* wcstok(wchar_t* str, const wchar_t* separators, wchar_t** next);
 extern "C" char* fn_8068B1A4(char* str);                       // changes the text to upper case
 extern "C" char* fn_8068B29C(int value, char* text, int base);  // itoa
 

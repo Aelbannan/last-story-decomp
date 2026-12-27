@@ -29,7 +29,7 @@ void GXSetChanAmbColor(GXChannelID chan, GXColor color);
 void GXSetChanMatColor(GXChannelID chan, GXColor color);
 void GXSetNumChans(u8 num);
 void GXSetChanCtrl(GXChannelID chan, GXBool enable, GXColorSrc ambSrc,
-                   GXColorSrc matSrc, GXLightID lightMask, GXDiffuseFn diffFn,
+                   GXColorSrc matSrc, u32 lightMask, GXDiffuseFn diffFn,
                    GXAttnFn attnFn);
 
 #ifdef __cplusplus

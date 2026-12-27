@@ -22,6 +22,8 @@ int strcmp(const char*, const char*) _MSL_CANT_THROW;
 int strncmp(const char*, const char*, size_t) _MSL_CANT_THROW;
 
 char* strchr(const char*, int) _MSL_CANT_THROW;
+char* strrchr(const char*, int) _MSL_CANT_THROW;
+char* strtok(char*, const char*) _MSL_CANT_THROW;
 char* strstr(const char*, const char*) _MSL_CANT_THROW;
 
 size_t strlen(const char*) _MSL_CANT_THROW;

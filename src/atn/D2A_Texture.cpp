@@ -10,8 +10,6 @@
 #include <stdio.h>
 #include <string.h>
 
-extern "C" char* strrchr(const char* str, int ch);
-
 namespace atn {
 
 D2A_Texture::D2A_Texture(D2A_Data* data, int index) : D2A_Common(data, index) {

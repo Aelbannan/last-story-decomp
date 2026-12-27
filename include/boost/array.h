@@ -2,18 +2,20 @@
 #ifndef BOOST_ARRAY_H
 #define BOOST_ARRAY_H
 
+#include <stddef.h>
+
 namespace boost {
 
 // boost::array: an aggregate with one public member, as in the Boost library.
-template <typename T, unsigned int N>
+template <typename T, size_t N>
 class array {
 public:
     T elems[N];
 
     T* begin() { return elems; }
-    T& operator[](unsigned int index) { return elems[index]; }
-    const T& operator[](unsigned int index) const { return elems[index]; }
-    static unsigned int size() { return N; }
+    T& operator[](size_t index) { return elems[index]; }
+    const T& operator[](size_t index) const { return elems[index]; }
+    static size_t size() { return N; }
 };
 
 }  // namespace boost

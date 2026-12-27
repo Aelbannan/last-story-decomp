@@ -129,6 +129,12 @@ private:
     T t_;
 };
 
+// Opens a reference_wrapper around the function in the full library, which the game does not use.
+template <class F>
+struct unwrapper {
+    static inline F& unwrap(F& f, long) { return f; }
+};
+
 class list0 {
 public:
     list0() {}
@@ -194,10 +200,10 @@ public:
     T& operator[](_bi::value<T>& v) const { return v.get(); }
 
     template <class R, class F, class A>
-    R operator()(type<R>, F& f, A& a, long) { return f(a[base_type::a1_]); }
+    R operator()(type<R>, F& f, A& a, long) { return unwrapper<F>::unwrap(f, 0)(a[base_type::a1_]); }
 
     template <class F, class A>
-    void operator()(type<void>, F& f, A& a, int) { f(a[base_type::a1_]); }
+    void operator()(type<void>, F& f, A& a, int) { unwrapper<F>::unwrap(f, 0)(a[base_type::a1_]); }
 };
 
 template <class A1, class A2>
@@ -216,10 +222,10 @@ public:
     T& operator[](_bi::value<T>& v) const { return v.get(); }
 
     template <class R, class F, class A>
-    R operator()(type<R>, F& f, A& a, long) { return f(a[base_type::a1_], a[base_type::a2_]); }
+    R operator()(type<R>, F& f, A& a, long) { return unwrapper<F>::unwrap(f, 0)(a[base_type::a1_], a[base_type::a2_]); }
 
     template <class F, class A>
-    void operator()(type<void>, F& f, A& a, int) { f(a[base_type::a1_], a[base_type::a2_]); }
+    void operator()(type<void>, F& f, A& a, int) { unwrapper<F>::unwrap(f, 0)(a[base_type::a1_], a[base_type::a2_]); }
 };
 
 template <class A1, class A2, class A3>
@@ -262,7 +268,7 @@ public:
 
     template <class F, class A>
     void operator()(type<void>, F& f, A& a, int) {
-        f(a[base_type::a1_], a[base_type::a2_], a[base_type::a3_]);
+        unwrapper<F>::unwrap(f, 0)(a[base_type::a1_], a[base_type::a2_], a[base_type::a3_]);
     }
 };
 
@@ -308,7 +314,7 @@ public:
 
     template <class F, class A>
     void operator()(type<void>, F& f, A& a, int) {
-        f(a[base_type::a1_], a[base_type::a2_], a[base_type::a3_], a[base_type::a4_]);
+        unwrapper<F>::unwrap(f, 0)(a[base_type::a1_], a[base_type::a2_], a[base_type::a3_], a[base_type::a4_]);
     }
 };
 
@@ -342,7 +348,7 @@ public:
 
     template <class F, class A>
     void operator()(type<void>, F& f, A& a, int) {
-        f(a[base_type::a1_], a[base_type::a2_], a[base_type::a3_], a[base_type::a4_], a[base_type::a5_]);
+        unwrapper<F>::unwrap(f, 0)(a[base_type::a1_], a[base_type::a2_], a[base_type::a3_], a[base_type::a4_], a[base_type::a5_]);
     }
 };
 
@@ -407,7 +413,7 @@ public:
 
     template <class F, class A>
     void operator()(type<void>, F& f, A& a, int) {
-        f(a[base_type::a1_], a[base_type::a2_], a[base_type::a3_], a[base_type::a4_], a[base_type::a5_], a[base_type::a6_], a[base_type::a7_]);
+        unwrapper<F>::unwrap(f, 0)(a[base_type::a1_], a[base_type::a2_], a[base_type::a3_], a[base_type::a4_], a[base_type::a5_], a[base_type::a6_], a[base_type::a7_]);
     }
 };
 

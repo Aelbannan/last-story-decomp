@@ -17,12 +17,12 @@ namespace std{
     extern const nothrow_t nothrow;
 }
 
-inline void* operator new(size_t size, void* ptr) {
+inline void* operator new(size_t size, void* ptr) throw() {
 #pragma unused(size)
     return ptr;
 }
 
-inline void* operator new[](size_t size, void* ptr) {
+inline void* operator new[](size_t size, void* ptr) throw() {
 #pragma unused(size)
     return ptr;
 }

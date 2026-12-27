@@ -9,10 +9,6 @@
 
 #include <string.h>
 
-extern "C" {
-char* strrchr(const char* str, int ch);  // missing in the header of the library
-}
-
 namespace atn {
 
 // Descriptive name.

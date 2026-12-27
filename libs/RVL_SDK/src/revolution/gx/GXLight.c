@@ -329,7 +329,7 @@ void GXSetNumChans(u8 num) {
 }
 
 void GXSetChanCtrl(GXChannelID chan, GXBool enable, GXColorSrc ambSrc,
-                   GXColorSrc matSrc, GXLightID lightMask, GXDiffuseFn diffFn,
+                   GXColorSrc matSrc, u32 lightMask, GXDiffuseFn diffFn,
                    GXAttnFn attnFn) {
     u32 regIdx = (u32)chan % 4;
     u32 reg = 0;
@@ -341,8 +341,8 @@ void GXSetChanCtrl(GXChannelID chan, GXBool enable, GXColorSrc ambSrc,
                                                                 : diffFn);
     GX_XF_SET_COLOR0CNTRL_ATTNENABLE(reg, attnFn != GX_AF_NONE);
     GX_XF_SET_COLOR0CNTRL_ATTNSELECT(reg, attnFn != GX_AF_SPEC);
-    GX_XF_SET_COLOR0CNTRL_LMASKLO(reg, (u32)lightMask);
-    GX_XF_SET_COLOR0CNTRL_LMASKHI(reg, (u32)lightMask >> 4);
+    GX_XF_SET_COLOR0CNTRL_LMASKLO(reg, lightMask);
+    GX_XF_SET_COLOR0CNTRL_LMASKHI(reg, lightMask >> 4);
 
     gxdt->colorControl[regIdx] = reg;
     gxdt->gxDirtyFlags |= GX_DIRTY_CHAN_COLOR0 << (regIdx);

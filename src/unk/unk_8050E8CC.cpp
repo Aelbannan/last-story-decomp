@@ -8,7 +8,6 @@
 #include "dwc/dwc_account.h"
 
 extern "C" {
-wchar_t* wcsncpy(wchar_t* dest, const wchar_t* src, size_t n);  // missing in the header of the library
 unsigned int fn_800DC500(const unsigned char* data, unsigned int size);  // checksum
 
 // Friend list of the SDK, src/dwc/dwc_friend.c. Its header needs the ones of GameSpy.

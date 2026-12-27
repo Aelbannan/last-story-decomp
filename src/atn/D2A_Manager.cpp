@@ -4,8 +4,6 @@
 #include "atn/Pad.h"
 #include <wchar.h>
 
-extern "C" int wcsncmp(const wchar_t* s1, const wchar_t* s2, size_t n);  // not declared in wchar.h
-
 namespace atn {
 
 D2A_Manager* D2A_Manager::instance_ = 0;

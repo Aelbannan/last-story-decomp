@@ -11,7 +11,6 @@
 
 // Functions of the NAND library that its headers do not declare yet.
 extern "C" {
-char* strrchr(const char* str, int ch);
 s32 NANDChangeDir(const char* path);
 s32 NANDCreateDir(const char* path, u8 perm, u8 attr);
 }

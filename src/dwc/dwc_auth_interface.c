@@ -155,8 +155,6 @@ int fn_806A0AD8(NHTTPRequest* request);
 // Hardware address of the console
 void fn_80698A28(u8* address);
 
-char* strtok(char* text, const char* separators); // not in the C library headers yet
-
 static AuthResult sAuthResult;
 static ServiceLocatorResult sServiceResult;
 static UserIdFile sUserIdFile ALIGN(32);

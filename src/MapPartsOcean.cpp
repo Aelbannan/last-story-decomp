@@ -1,6 +1,7 @@
 #include "MapPartsOcean.h"
 
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 #include <boost/lambda/lambda.hpp>
@@ -10,8 +11,6 @@
 #include "atn/MatrixUtil.h"
 #include "atn/MindowsFolder.h"
 #include "atn/StringUtil.h"
-
-extern "C" int sprintf(char* buffer, const char* format, ...);
 
 MapPartsOcean* MapPartsOcean::SetTask(atn::Task* parent, int type, atn::CsvTab& csv) {
     if (parent != 0) {

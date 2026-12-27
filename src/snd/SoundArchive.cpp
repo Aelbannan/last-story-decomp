@@ -8,7 +8,6 @@
 #include <string.h>
 
 extern "C" {
-char* strrchr(const char* str, int ch);  // missing in the header of the library
 extern unsigned int* lbl_8087EE88;  // 0x8087EE88: one bit for each file that is in the folder below
 extern char* lbl_8087EE8C;          // 0x8087EE8C: "stream"
 }

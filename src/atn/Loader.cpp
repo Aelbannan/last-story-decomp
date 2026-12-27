@@ -17,8 +17,6 @@
 #include <stdio.h>
 #include <string.h>
 
-extern "C" char* strrchr(const char* str, int c);  // missing in the header of the library
-
 namespace atn {
 
 Loader* Loader::sInstance;

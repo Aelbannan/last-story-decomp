@@ -47,9 +47,6 @@
 
 extern GameSaveBanner* lbl_8087F470;  // set by GameSaveBanner
 
-// Missing in the string.h of libs/.
-extern "C" char* strtok(char* str, const char* delim);
-
 struct VoiceLanguage {
     const char* mName;  // +0x00
     int mLang;          // +0x04

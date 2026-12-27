@@ -28,10 +28,6 @@
 
 extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
-extern "C" {
-int wcsncmp(const wchar_t* s1, const wchar_t* s2, size_t n);  // not declared in wchar.h
-}
-
 static const NewCampPartsBase::PartName sPartNames[NewCampPartsOption::PART_NUM] = {
     {"option_board01_0001", "option_logo.d2a", false},
     {"option_board03_0002", "", false},

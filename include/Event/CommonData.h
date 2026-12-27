@@ -5,7 +5,7 @@
 #include "MapPartsCommon.h"
 #include "atn/Task.h"
 
-#include "PlacementNew.h"
+#include <new>
 
 #include "std/basic_string.h"
 
