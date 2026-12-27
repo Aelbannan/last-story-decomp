@@ -398,7 +398,8 @@ public:
     void fn_80550A7C();                     // 0x80550A7C: stops the actions of the current frame
     void fn_80550CE4();                     // 0x80550CE4: skips to the end
     int RunWaitingAction();
-    void RunAction(Action* action);
+    // Is the frame one of those between the last update and this one. Inlined in 0x80550258, the name is descriptive.
+    bool IsPassed(float frame) const { return frame >= mUnk19C - 0.00001f && frame < mUnk198; }
     // Inlined there, the name is descriptive.
     void SetSectionActor(const Section* section) {
         if (section->mUnk0C == 3) {

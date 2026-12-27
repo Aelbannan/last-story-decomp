@@ -95,10 +95,7 @@ public:
             return -1;
         }
         const T* GetLast() const {
-            if (GetPrevIndex(mBack) == mFront) {
-                return 0;
-            }
-            return &mData[GetPrevIndex(mBack)];
+            return empty() ? 0 : &mData[GetPrevIndex(mBack)];
         }
         const T* GetPrev(const T* element) const {
             int index = GetIndex(element);

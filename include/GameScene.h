@@ -215,6 +215,9 @@ public:
     // 0x803CCDAC: smallest box around the character, 0 if there is none
     const gs::BgmBox* fn_803CCDAC(const atn::SimpleArray<gs::BgmBox>& list, const CharaTask* chara);
 
+    // The number of the points is read again for every loop in 0x80016C10. The name is descriptive.
+    int GetMovePointNum() const { return mUnk74; }
+
     int mUnk48;                                         // +0x48, state of Query, 3 when the scene is ready
     atn::LH_Binary mUnk4C[3];                           // +0x4C, the scene files
     MapTask* mMap;                                      // +0x64

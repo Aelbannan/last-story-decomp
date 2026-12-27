@@ -632,7 +632,7 @@ config.libs.append({
         Object(Matching, "atn/LoadCore.cpp"),
         Object(Matching, "GimmickCommon.cpp"),
         Object(NonMatching, "GimmickManager.cpp"),
-        Object(NonMatching, "GimmickMotionCommand.cpp"),
+        Object(Matching, "GimmickMotionCommand.cpp"),
         Object(NonMatching, "ChaseManager.cpp"),
         Object(NonMatching, "Config.cpp"),
         Object(Matching, "CopyRobotTask.cpp"),

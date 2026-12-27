@@ -129,7 +129,7 @@ inline void Em301LShade::UpdateSwing() {
         fn_80144710();
         atn::Vector3 position = mPosition;
         position.y += 13.0f * mScale.x;
-        BattleTask::instance_->Explode(this, skill, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::GetInstance()->Explode(this, skill, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
 }
 

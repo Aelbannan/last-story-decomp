@@ -155,7 +155,7 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
         fromUnk72 = 1;
     }
     owner->mUnk560 = 0x17;
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     atn::Vector3 velocity(direction);
     velocity.y *= 0.3f;
     mOwner->fn_80198514(velocity);

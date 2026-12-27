@@ -161,8 +161,9 @@ void GimmickMotionCommand::fn_803F0764(GimmickCommon* gimmick) {
     int motionNo = model->GetMotionNo(0);
     float frame = model->GetMotionFrame(0);
     float endFrame = model->GetMotionEndFrame(0);
-    float step = model->GetMotionSpeed(0) * atn::RenderConfig::instance_->mFrameStep;
-    bool isLoop = model->mMotionSets[0].mLoop;
+    float step = model->GetMotionSpeed(0);
+    step *= atn::RenderConfig::instance_->GetFrameStep();
+    bool isLoop = model->IsMotionLoop(0);
     if (step <= 0.0f) {
         return;
     }
@@ -344,9 +345,9 @@ void GimmickStateCommand::LoopExecute() {
         int state = mGimmick->GetState();
         if (oldState != state) {
             fn_803F1A38(0);
-            const atn::SimpleVector<gmk::SeTable>& tables = GimmickManager::instance_->GetSeTable();
-            for (unsigned int i = 0; i < tables.size(); i++) {
-                const gmk::SeTable& table = tables[i];
+            GimmickManager* manager = GimmickManager::GetInstance();
+            for (unsigned int i = 0; i < manager->GetSeTable().size(); i++) {
+                const gmk::SeTable& table = manager->GetSeTable()[i];
                 if (table.mGimmickId == mGimmick->GetId() && table.mState == state &&
                     (table.mOldState == 0 || table.mOldState == oldState) && !mCommands.full()) {
                     Command command;
@@ -365,10 +366,10 @@ void GimmickStateCommand::LoopExecute() {
         if (command->mPlayed != 0) {
             continue;
         }
-        const gmk::SeTable* table = command->mSeTable;
-        if (table != 0 && table->mState != mState) {
+        if (command->mSeTable != 0 && command->mSeTable->mState != mState) {
             continue;
         }
+        const gmk::SeTable* table = command->mSeTable;
         if (mUnk54 != 0 && atn::SoundManager::instance_ != 0 && table != 0 && table->mFrame <= command->mFrame) {
             atn::SoundHandle handle;
             if (fn_805A38F4(table->mName.c_str(), 7, 0) != 0) {

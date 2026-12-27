@@ -615,8 +615,6 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int a) {
             if (info.mSkill->mId != 208 && info.mSkill->mId != 10000) {
                 return;
             }
-        } else {
-            return;
         }
     } else if (mUnk14BC == 2 && mActionMode == 8) {
         return;

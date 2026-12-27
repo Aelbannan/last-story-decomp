@@ -255,11 +255,10 @@ void AIManager::Draw() {
         helper->DrawD2Rect(x, y, z, width, height, 0x90000000);
 
         float nameX = x + 5.0f;
-        float center = x + 0.5f * width;
-        float nameX2 = center + 5.0f;
+        float nameX2 = x + width * 0.5f + 5.0f;
         float textY = lineHeight;
         float valueX = x + 82.0f;
-        float valueX2 = center + 82.0f;
+        float valueX2 = x + width * 0.5f + 82.0f;
         unsigned int nameColor = 0xD0FFFFAA;
         CharaTask* chara = 0;
         switch (mUnk78) {
@@ -575,7 +574,7 @@ int AIManager::fn_80016C10(int area, boost::function<bool(const gs::MovePoint&)>
     weights.Create(scene->mUnk74);
     memset(weights.GetData(), 0, sizeof(int) * weights.size());
     if (area > 0) {
-        for (int no = 1; no <= scene->mUnk74; no++) {
+        for (int no = 1; no <= scene->GetMovePointNum(); no++) {
             if (scene->mUnk98[no - 1].mUnk2C != 0) {
                 const gs::MovePoint& point = *scene->fn_8030C190(no);
                 weights[no - 1] = 0;
@@ -589,7 +588,7 @@ int AIManager::fn_80016C10(int area, boost::function<bool(const gs::MovePoint&)>
             }
         }
     } else {
-        for (int no = 1; no <= scene->mUnk74; no++) {
+        for (int no = 1; no <= scene->GetMovePointNum(); no++) {
             if (scene->mUnk98[no - 1].mUnk2C != 0) {
                 const gs::MovePoint& point = *scene->fn_8030C190(no);
                 if (function.empty() || function(point)) {
@@ -599,7 +598,7 @@ int AIManager::fn_80016C10(int area, boost::function<bool(const gs::MovePoint&)>
         }
     }
 
-    for (int no = 1; no <= scene->mUnk74; no++) {
+    for (int no = 1; no <= scene->GetMovePointNum(); no++) {
         if (scene->mUnk98[no - 1].mUnk2C != 0) {
             total += weights[no - 1];
         }
@@ -609,7 +608,7 @@ int AIManager::fn_80016C10(int area, boost::function<bool(const gs::MovePoint&)>
     }
     int value = rand() % total;
     int result;
-    for (int no = 1; no <= scene->mUnk74; no++) {
+    for (int no = 1; no <= scene->GetMovePointNum(); no++) {
         if (scene->mUnk98[no - 1].mUnk2C != 0) {
             if (value < weights[no - 1]) {
                 result = no;
@@ -1090,7 +1089,7 @@ int AIManager::fn_80018D5C(const atn::Vector3& position, float rotationY, int a,
 
         // Without any weight all points have the same chance.
         int weight = 0;
-        for (int no = 1; no <= scene->mUnk74; no++) {
+        for (int no = 1; no <= scene->GetMovePointNum(); no++) {
             const gs::MovePoint& point = scene->mUnk98[no - 1];
             if (point.mUnk2C != 0 && (a <= 0 || point.mUnk20 == a)) {
                 weight += point.mUnk1C;
@@ -1105,7 +1104,7 @@ int AIManager::fn_80018D5C(const atn::Vector3& position, float rotationY, int a,
 
         int points[256];
         int count = 0;
-        for (int no = 1; no <= scene->mUnk74; no++) {
+        for (int no = 1; no <= scene->GetMovePointNum(); no++) {
             const gs::MovePoint& point = scene->mUnk98[no - 1];
             if (point.mUnk2C == 0) {
                 continue;
@@ -1182,7 +1181,7 @@ int AIManager::fn_80019254(int start, const atn::Vector3& position, float rotati
         float minDot = cos(atn::math::DegreeToRadian(0.5f * angle));
 
         int weight = 0;
-        for (int no = 1; no <= scene->mUnk74; no++) {
+        for (int no = 1; no <= scene->GetMovePointNum(); no++) {
             const gs::MovePoint& point = scene->mUnk98[no - 1];
             if (point.mUnk2C != 0 && (a <= 0 || point.mUnk20 == a)) {
                 weight += point.mUnk1C;
@@ -1199,7 +1198,7 @@ int AIManager::fn_80019254(int start, const atn::Vector3& position, float rotati
         int nearPoints[256];  // near enough, in any direction
         int count = 0;
         int nearCount = 0;
-        for (int no = 1; no <= scene->mUnk74; no++) {
+        for (int no = 1; no <= scene->GetMovePointNum(); no++) {
             const gs::MovePoint& point = scene->mUnk98[no - 1];
             if (point.mUnk2C == 0) {
                 continue;
@@ -1288,7 +1287,7 @@ int AIManager::fn_800197A4(atn::Vector3* position, int* a, const CharaTask* char
     int connectIndex = 0;
     GameScene* scene = GameTask::instance_->GetScene();
     float minLength = 1.0e16f;
-    float minDot = cos(atn::math::DegreeToRadian(angle));
+    float minDot = cosf(atn::math::DegreeToRadian(angle));
 
     atn::Vector3 targetDirection = target - start;
     float targetLength = targetDirection.GetSquareLength();
@@ -1447,7 +1446,7 @@ int AIManager::fn_80019E88(atn::Vector3* position, int* a, int no,
     }
     if (point.mUnk18 != 0) {
         if (position != 0) {
-            float distance = length * 0.5f < 4.0f ? length * 0.5f : 4.0f;
+            float distance = length / 2.0f < 4.0f ? length / 2.0f : 4.0f;
             if (connect->mFrom + 1 == no) {
                 *position = point.mPosition + direction * distance;
             } else {

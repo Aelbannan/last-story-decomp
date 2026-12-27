@@ -410,71 +410,17 @@ inline int Sequence::RunWaitingAction() {
     return 0;
 }
 
-// Runs an action in the frames between the last update and this one. Inlined below, the name is descriptive.
-inline void Sequence::RunAction(Action* action) {
-    ActionProcessor* processor = GetProcessor(action);
-    if (processor == 0) {
-        return;
-    }
-    float start = action->mStartFrame;
-    float fadeInEnd = action->mStartFrame + action->mFadeIn;
-    float fadeOutStart = action->mEndFrame - action->mFadeOut;
-    float end = action->mEndFrame;
-    int isStart = 0;
-    if (start >= mUnk19C - 0.00001f && start < mUnk198) {
-        isStart = 1;
-    }
-    int isFadeInEnd = 0;
-    if (fadeInEnd >= mUnk19C - 0.00001f && fadeInEnd < mUnk198) {
-        isFadeInEnd = 1;
-    }
-    int isFadeOutStart = 0;
-    if (fadeOutStart >= mUnk19C - 0.00001f && fadeOutStart < mUnk198) {
-        isFadeOutStart = 1;
-    }
-    int isEnd = 0;
-    if (end >= mUnk19C - 0.00001f && end < mUnk198) {
-        isEnd = 1;
-    }
-    int result = 0;
-    if (isStart && isEnd) {
-        processor->vfunc1(action, ActionProcessor::MODE_START);
-        processor->vfunc1(action, 1);
-        result = processor->vfunc0(action);
-        processor->vfunc1(action, ActionProcessor::MODE_FADE_OUT);
-        processor->vfunc1(action, ActionProcessor::MODE_END);
-    } else {
-        if (isStart) {
-            processor->vfunc1(action, ActionProcessor::MODE_START);
-        }
-        if (isFadeInEnd) {
-            processor->vfunc1(action, 1);
-        }
-        if (mUnk19C >= start && mUnk198 <= end) {
-            result = processor->vfunc0(action);
-        }
-        if (isFadeOutStart) {
-            processor->vfunc1(action, ActionProcessor::MODE_FADE_OUT);
-        }
-        if (isEnd) {
-            processor->vfunc1(action, ActionProcessor::MODE_END);
-        }
-    }
-    if (result == 3) {
-        fn_805501E0(action);
-    }
-}
 
 void Sequence::fn_80550258() {
     mUnk98Bit18 = 1;
-    if (SetConfig::GetInstance() != 0 && SetConfig::GetInstance()->fn_801237E8().mUnk0C == 0) {
+    if (SetConfig::GetInstance() != 0 && SetConfig::GetInstance()->mUnk78.mUnk0C == 0) {
         mUnk98Bit18 = 0;
     }
     if (RunWaitingAction()) {
         return;
     }
     fn_8054FBE4(1);
-    mUnk198 += Manager::GetInstance()->mFrameStep;
+    mUnk198 += Manager::GetInstance()->GetFrameStep();
     if (mUnk19C > mUnk198) {
         mUnk19C = 0.0f;
     }
@@ -496,7 +442,44 @@ void Sequence::fn_80550258() {
                         for (int k = 0; k < channel->GetActionCount(); k++) {
                             Action* action = channel->GetAction(k);
                             action->mUnk3C = k;
-                            RunAction(action);
+                            ActionProcessor* processor = GetProcessor(action);
+                            if (processor != 0) {
+                                float start = action->mStartFrame;
+                                float fadeInEnd = action->mStartFrame + action->mFadeIn;
+                                float fadeOutStart = action->mEndFrame - action->mFadeOut;
+                                float end = action->mEndFrame;
+                                int isStart = IsPassed(start);
+                                int isFadeInEnd = IsPassed(fadeInEnd);
+                                int isFadeOutStart = IsPassed(fadeOutStart);
+                                int isEnd = IsPassed(end);
+                                int result = 0;
+                                if (isStart && isEnd) {
+                                    processor->vfunc1(action, ActionProcessor::MODE_START);
+                                    processor->vfunc1(action, 1);
+                                    result = processor->vfunc0(action);
+                                    processor->vfunc1(action, ActionProcessor::MODE_FADE_OUT);
+                                    processor->vfunc1(action, ActionProcessor::MODE_END);
+                                } else {
+                                    if (isStart) {
+                                        processor->vfunc1(action, ActionProcessor::MODE_START);
+                                    }
+                                    if (isFadeInEnd) {
+                                        processor->vfunc1(action, 1);
+                                    }
+                                    if (mUnk19C >= start && mUnk198 <= end) {
+                                        result = processor->vfunc0(action);
+                                    }
+                                    if (isFadeOutStart) {
+                                        processor->vfunc1(action, ActionProcessor::MODE_FADE_OUT);
+                                    }
+                                    if (isEnd) {
+                                        processor->vfunc1(action, ActionProcessor::MODE_END);
+                                    }
+                                }
+                                if (result == 3) {
+                                    fn_805501E0(action);
+                                }
+                            }
                         }
                     }
                 }
@@ -524,7 +507,7 @@ void Sequence::fn_80550258() {
                         mDialog->fn_802297AC();
                     }
                     int id = current->fn_80221E00();
-                    if (current->fn_8053B02C() != id) {
+                    if (id != current->fn_8053B02C()) {
                         fn_80550258();
                     }
                 } else if (Config::GetInstance()->mUnk194 != 0 && mUnk190 == 413) {

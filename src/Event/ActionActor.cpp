@@ -946,7 +946,7 @@ int ActionActorNode::vfunc0(Action* action) {
     int start = action->fn_802239F8();
     int end = action->fn_80223A00();
     int fadeOut = action->mFadeOut;
-    int length = end - start;
+    int length = action->fn_8000D3A4();
     float rate = 1.0f;
     if (frame <= start + fadeIn && fadeIn >= 1) {
         float rest = GetFadeInRest(action);

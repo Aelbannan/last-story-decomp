@@ -135,7 +135,7 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
 int ControlPushedDown::VFunc01() {
     float a = 0.0f;
     float speed = 1.0f;
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     int result = 0;
     atn::Vector3 rotation(mUnk08);
     switch (mUnk38) {
@@ -187,7 +187,7 @@ int ControlPushedDown::VFunc01() {
             }
             atn::DirectionToRotation(direction);
             float angle = atn::NormalizeAngle(direction.y - mOwner->mRotation.y);
-            float limit = (float)M_PI / 18.0f;
+            float limit = atn::math::DegreeToRadian(10.0f);
             if (angle > limit) {
                 angle = limit;
             } else if (angle < -limit) {
@@ -230,14 +230,14 @@ int ControlPushedDown::VFunc01() {
         if (distance < 0.01f) {
             atn::Vector3 newRotation(mOwner->GetDirection());
             float angle = atn::NormalizeAngle(mUnk20.y - newRotation.y);
-            if (angle > (float)M_PI / 18.0f) {
-                angle = (float)M_PI / 18.0f;
-            } else if (angle < -(float)M_PI / 18.0f) {
-                angle = -(float)M_PI / 18.0f;
+            if (angle > atn::math::DegreeToRadian(10.0f)) {
+                angle = atn::math::DegreeToRadian(10.0f);
+            } else if (angle < atn::math::DegreeToRadian(-10.0f)) {
+                angle = atn::math::DegreeToRadian(-10.0f);
             }
             newRotation.y += angle;
             mOwner->SetRotation(newRotation);
-            if (atn::fn_80011220(angle) < (float)M_PI / 18.0f) {
+            if (atn::fn_80011220(angle) < atn::math::DegreeToRadian(10.0f)) {
                 result = 1;
             }
         } else {
@@ -250,10 +250,10 @@ int ControlPushedDown::VFunc01() {
             mOwner->SetPosition(position);
             atn::Vector3 newRotation(mOwner->GetDirection());
             float angle = atn::NormalizeAngle(atn::fn_80011034(direction).y - newRotation.y);
-            if (angle > (float)M_PI / 18.0f) {
-                angle = (float)M_PI / 18.0f;
-            } else if (angle < -(float)M_PI / 18.0f) {
-                angle = -(float)M_PI / 18.0f;
+            if (angle > atn::math::DegreeToRadian(10.0f)) {
+                angle = atn::math::DegreeToRadian(10.0f);
+            } else if (angle < atn::math::DegreeToRadian(-10.0f)) {
+                angle = atn::math::DegreeToRadian(-10.0f);
             }
             newRotation.y += angle;
             mOwner->SetRotation(newRotation);
@@ -375,10 +375,10 @@ int ControlPushedAvoid::VFunc01() {
             mOwner->SetPosition(position);
             atn::Vector3 rotation(mOwner->GetDirection());
             float angle = atn::NormalizeAngle(atn::fn_80011034(-mUnk08).y - rotation.y);
-            if (angle > (float)M_PI / 18.0f) {
-                angle = (float)M_PI / 18.0f;
-            } else if (angle < -(float)M_PI / 18.0f) {
-                angle = -(float)M_PI / 18.0f;
+            if (angle > atn::math::DegreeToRadian(10.0f)) {
+                angle = atn::math::DegreeToRadian(10.0f);
+            } else if (angle < atn::math::DegreeToRadian(-10.0f)) {
+                angle = atn::math::DegreeToRadian(-10.0f);
             }
             rotation.y += angle;
             mOwner->SetRotation(rotation);
@@ -418,10 +418,10 @@ int ControlPushedAvoid::VFunc01() {
             mOwner->SetPosition(position);
             atn::Vector3 rotation(mOwner->GetDirection());
             float angle = atn::NormalizeAngle(atn::fn_80011034(direction).y - rotation.y);
-            if (angle > (float)M_PI / 18.0f) {
-                angle = (float)M_PI / 18.0f;
-            } else if (angle < -(float)M_PI / 18.0f) {
-                angle = -(float)M_PI / 18.0f;
+            if (angle > atn::math::DegreeToRadian(10.0f)) {
+                angle = atn::math::DegreeToRadian(10.0f);
+            } else if (angle < atn::math::DegreeToRadian(-10.0f)) {
+                angle = atn::math::DegreeToRadian(-10.0f);
             }
             rotation.y += angle;
             mOwner->SetRotation(rotation);

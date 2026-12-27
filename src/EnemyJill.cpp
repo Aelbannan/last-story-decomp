@@ -147,20 +147,19 @@ void EnemyJill::fn_8032E3DC() {
         } else if (strcmp(cell, "ColMat") == 0) {
             int index = atoi(csv.GetNextCell());
             if (index < 4) {
-                atn::RenderConfig::ColorMatrix& param = mUnk1660[index];
-                param.mEnabled = 1;
-                param.mRow[0].x = atn::atof(csv.GetNextCell());
-                param.mRow[0].y = atn::atof(csv.GetNextCell());
-                param.mRow[0].z = atn::atof(csv.GetNextCell());
-                param.mRow[1].x = atn::atof(csv.GetNextCell());
-                param.mRow[1].y = atn::atof(csv.GetNextCell());
-                param.mRow[1].z = atn::atof(csv.GetNextCell());
-                param.mRow[2].x = atn::atof(csv.GetNextCell());
-                param.mRow[2].y = atn::atof(csv.GetNextCell());
-                param.mRow[2].z = atn::atof(csv.GetNextCell());
-                param.mRow[3].x = atn::atof(csv.GetNextCell());
-                param.mRow[3].y = atn::atof(csv.GetNextCell());
-                param.mRow[3].z = atn::atof(csv.GetNextCell());
+                mUnk1660[index].mEnabled = 1;
+                mUnk1660[index].mRow[0].x = atn::atof(csv.GetNextCell());
+                mUnk1660[index].mRow[0].y = atn::atof(csv.GetNextCell());
+                mUnk1660[index].mRow[0].z = atn::atof(csv.GetNextCell());
+                mUnk1660[index].mRow[1].x = atn::atof(csv.GetNextCell());
+                mUnk1660[index].mRow[1].y = atn::atof(csv.GetNextCell());
+                mUnk1660[index].mRow[1].z = atn::atof(csv.GetNextCell());
+                mUnk1660[index].mRow[2].x = atn::atof(csv.GetNextCell());
+                mUnk1660[index].mRow[2].y = atn::atof(csv.GetNextCell());
+                mUnk1660[index].mRow[2].z = atn::atof(csv.GetNextCell());
+                mUnk1660[index].mRow[3].x = atn::atof(csv.GetNextCell());
+                mUnk1660[index].mRow[3].y = atn::atof(csv.GetNextCell());
+                mUnk1660[index].mRow[3].z = atn::atof(csv.GetNextCell());
             }
         }
     } while (csv.NextLine());

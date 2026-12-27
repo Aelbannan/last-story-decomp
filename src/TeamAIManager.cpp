@@ -104,7 +104,7 @@ TeamAIManager::~TeamAIManager() {
     instance_ = 0;
 }
 
-inline TeamAIManager::TeamAIManager(atn::Task* parent)
+TeamAIManager::TeamAIManager(atn::Task* parent)
     : atn::Task(parent), mUnk60(0), mDebugMode(0), mUnk6C(0) {
     mUnk8087FA04 = 0;
     mMindows.CreateFolder("TeamAI")->AddBool("DebugMode", &mDebugMode, 0, 0);
@@ -362,10 +362,9 @@ void TeamAIManager::Draw() {
 
     float curY = lineH;
     float col1 = x + 5.0f;
-    float halfX = x + w * 0.5f;
-    float col2 = halfX + 5.0f;
+    float col2 = x + w * 0.5f + 5.0f;
     float val1 = x + 82.0f;
-    float val2 = halfX + 82.0f;
+    float val2 = x + w * 0.5f + 82.0f;
     TeamAI* team = &mTeams[mUnk6C];
     char buf[256];
 
@@ -441,11 +440,12 @@ void TeamAIManager::Draw() {
     sprintf(buf, "%.2f", team->fn_805AE5EC());
     draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
 
+    float offsetY = 17.0f;
     CharaTask* const* members = team->mUnk250;
     for (int i = 0; i < team->mUnk24C; i++) {
         CharaTask* chara = members[i];
         atn::Vector3 pos = chara->mPosition;
-        pos.y += 17.0f;
+        pos.y += offsetY;
         if (chara == team->GetLeader()) {
             draw->fn_800638B0(pos + atn::Vector3(0.0f, 15.0f, 0.0f), pos, 0.0f, 7.0f, 0xFFFFFF00);
         } else {
@@ -460,7 +460,7 @@ void TeamAIManager::Draw() {
                 CharaTask* const* otherMembers = other->mUnk250;
                 for (int j = 0; j < other->mUnk24C; j++) {
                     atn::Vector3 pos = otherMembers[j]->mPosition;
-                    pos.y += 17.0f;
+                    pos.y += offsetY;
                     draw->fn_800638B0(pos + atn::Vector3(0.0f, 15.0f, 0.0f), pos, 0.0f, 7.0f, 0xFFFF00FF);
                 }
             }

@@ -52,7 +52,7 @@ static inline bool IsMpBattle() {
 }
 
 static inline bool IsTacViewWindMode() {
-    return lbl_8087F610 == 0 && Config::instance_->mPlayer.mTacViewWind != 0;
+    return MP::Manager2::Instance() == 0 && Config::instance_->mPlayer.mTacViewWind != 0;
 }
 
 inline bool ControlCharge::IsTacViewWind() const {
@@ -62,7 +62,7 @@ inline bool ControlCharge::IsTacViewWind() const {
 ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* b, int c)
     : ControlMoveCursor(owner), mUnk2C(0.0f), mUnk30(0), mUnk34(0), mUnk3C(c) {
     mOwner->SetUnk560(0xD);
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     if (mOwner->GetUnk12A4_80() != 0) {
         mOwner->fn_801539E0();
     }
@@ -121,7 +121,7 @@ ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* b, int
 }
 
 int ControlCharge::VFunc01() {
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     int result = 0;
     float rate = 1.0f;
     float bonus = 0.0f;
@@ -135,10 +135,7 @@ int ControlCharge::VFunc01() {
         if (!IsTacViewWind()) {
             fn_801C3458(0, 0.0f, 250.0f, 2.0f * (float)M_PI);
         }
-        const db::Skill* skill = mUnk40;
-        if (skill->mUnkC8 > 0) {
-            skill = db::GetSkill(skill->mUnkC8);
-        }
+        const db::Skill* skill = mUnk40->mUnkC8 > 0 ? db::GetSkill(mUnk40->mUnkC8) : mUnk40;
         const db::Skill* fullSkill = mUnk40;
         mOwner->SetSkill(mUnk2C >= fullSkill->mUnkC0 ? fullSkill : skill);
         mUnk28 = mOwner->mSkill->mEffect.mUnk44;
@@ -196,7 +193,7 @@ int ControlCharge::VFunc01() {
                 wind.mUnk04 = mOwner->GetPosition() + mOwner->fn_8014052C() * 5.0f;
                 wind.mUnk10 = 100.0f;
                 wind.mUnk14 = false;
-                lbl_8087F9F8->mUnk15D8 = wind;
+                TacView::GetInstance()->mUnk15D8 = wind;
             }
             GameTask::instance_->fn_80373FC4();
             result = 1;
@@ -424,7 +421,7 @@ inline void ControlChargeAttackBase::Hit(const db::Skill* skill, const atn::Vect
 ControlChargeAttack::ControlChargeAttack(CharaTask* owner, const atn::Vector3& position, int a)
     : ControlChargeAttackBase(owner, position, 20.0f, a) {
     mOwner->SetUnk560(0xE);
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotion(0, 0x15D, 0.0f, 0, 0, 0.1f, 1);
@@ -439,7 +436,7 @@ ControlChargeAttack::ControlChargeAttack(CharaTask* owner, const atn::Vector3& p
 }
 
 int ControlChargeAttack::VFunc01() {
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     float step = atn::RenderConfig::instance_->mFrameStep;
     mUnk20 = mUnk20 - step;
     float rate = MAX(0.0f, mUnk20 / 20.0f);
@@ -472,7 +469,7 @@ int ControlChargeAttack::VFunc01() {
 ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector3& position, int a, float height)
     : ControlChargeAttackBase(owner, position, height > 20.0f ? 50.0f : 20.0f, 0), mUnk2C(height) {
     mOwner->SetUnk560(0xE);
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
@@ -511,7 +508,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector
 
 int ControlHighJumpAttack::VFunc01() {
     int result = 0;
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     float step = atn::RenderConfig::instance_->mFrameStep;
     mUnk20 = mUnk20 - step;
     float rate = MAX(0.0f, mUnk20 / mUnk24);
@@ -530,7 +527,7 @@ int ControlHighJumpAttack::VFunc01() {
         if (mUnk20 <= 0.0f) {
             mUnk28 = 1;
             mOwner->fn_8016DA4C();
-            const db::Skill* skill = mOwner->mSkill;
+            const db::Skill* skill = mOwner->GetSkill();
             Hit(skill, mOwner->GetPosition() + mOwner->fn_8014052C() * 10.0f, mOwner->GetDirection());
             if ((skill->mUnkAC & 0x40000) == 0x40000) {
                 mOwner->mStatus.mUnk228 = 0.0f;
@@ -577,7 +574,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
                                                    float height)
     : ControlChargeAttackBase(owner, position, 77.0f, 0), mUnk2C(height) {
     mOwner->SetUnk560(0xE);
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotion(0, 0x179, 0.0f, 0, 0, 0.1f, 1);
@@ -627,8 +624,8 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
 
 int ControlQuarkSeirenAttack::VFunc01() {
     CharaTask* owner = mOwner;
-    atn::Model& model = owner->mModel;
     int result = 0;
+    atn::Model& model = *owner->GetModel();
     float step = atn::RenderConfig::instance_->mFrameStep;
     mUnk20 = mUnk20 - step;
     if (model.GetMotionFrame(0) < 61.0f) {
@@ -640,7 +637,7 @@ int ControlQuarkSeirenAttack::VFunc01() {
         mUnk28 = 1;
         mOwner->SetPosition(mUnk08);
         mOwner->fn_8016DA4C();
-        const db::Skill* skill = mOwner->mSkill;
+        const db::Skill* skill = mOwner->GetSkill();
         Hit(skill, mOwner->GetPosition() + mOwner->fn_8014052C() * 10.0f, mOwner->GetDirection());
         if ((skill->mUnkAC & 0x40000) == 0x40000) {
             mOwner->mStatus.mUnk228 = 0.0f;
@@ -676,7 +673,7 @@ boost::function<void()> ControlQuarkSeirenAttack::VFunc02() const {
 
 ControlZanTackle::ControlZanTackle(CharaTask* owner) : ControlBase(owner) {
     mOwner->SetUnk560(0xE);
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     if (mOwner->GetUnk12A4_80() != 0) {
         mOwner->fn_801539E0();
     }
@@ -690,7 +687,7 @@ ControlZanTackle::ControlZanTackle(CharaTask* owner) : ControlBase(owner) {
 
 int ControlZanTackle::VFunc01() {
     float move = 0.0f;
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     int result = 0;
     atn::Vector3 rotation(mOwner->GetDirection());
     if (model.GetMotionNo(0) == 0x14A) {
