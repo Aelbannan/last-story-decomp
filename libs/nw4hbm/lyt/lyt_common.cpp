@@ -11,17 +11,6 @@
 
 
 namespace nw4hbm {
-namespace ut {
-
-/* Defined inline here so MWCC inlines away all ~Color calls in this TU
- * (retail DrawQuad emits no dtor calls; the strong ~Color symbol lives in
- * lyt_bounding.o per retail). */
-inline Color::~Color() {}
-
-} // namespace ut
-} // namespace nw4hbm
-
-namespace nw4hbm {
 namespace lyt {
 namespace detail {
 

@@ -329,9 +329,9 @@ void NHTTPi_CheckCurrentThread(NHTTPThreadInfo* info, BOOL isOtherThread);
 void* fn_8069ABB8(void* arg);
 
 // Requests, the received header and the sockets
-int fn_8069ABDC(NHTTPResponse* response, int pos, int end, int* colon, int* newlineLength);
-int fn_8069ADD4(NHTTPResponse* response, int pos, int end);
-int fn_8069AECC(NHTTPResponse* response, int pos, int end, const char* text, char delimiter);
+int fn_8069ABDC(const NHTTPResponse* response, int pos, int end, int* colon, int* newlineLength);
+int fn_8069ADD4(const NHTTPResponse* response, int pos, int end);
+int fn_8069AECC(const NHTTPResponse* response, int pos, int end, const char* text, char delimiter);
 BOOL fn_8069B0BC(NHTTPResponse* response, char* dst, int pos, int size);
 BOOL fn_8069B200(NHTTPResponse* response, u32 length);
 int fn_8069B21C(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket, int offset, int flags);
@@ -344,7 +344,7 @@ void fn_8069B8AC(NHTTPContext* context, NHTTPRequest* request);
 int fn_8069BA88(NHTTPContext* context, NHTTPRequest* request);
 BOOL fn_8069BB48(NHTTPContext* context, int id);
 void fn_8069BCB4(NHTTPMutexInfo* mutexInfo, NHTTPResponse* response);
-int fn_8069BD80(NHTTPResponse* response, const char* name, int* start);
+int fn_8069BD80(const NHTTPResponse* response, const char* name, int* start);
 int fn_8069BEB4(int socket);
 int fn_8069BF0C(NHTTPRequest* request);
 int fn_8069BFE0(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket);
@@ -354,7 +354,7 @@ int fn_8069C10C(NHTTPBgnEndInfo* info, NHTTPMutexInfo* mutexInfo, NHTTPRequest* 
 int fn_8069C2BC(NHTTPConnection* connection, int socket, char* dst, int size, int flags);
 int fn_8069C3C8(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket, char* buffer, int size, int flags);
 int fn_8069C4A4(int socket, const char* data, u32 size, int flags);
-int fn_8069C63C(NHTTPRequest* request, int socket, const char* data, int size, int flags);
+int fn_8069C63C(const NHTTPRequest* request, int socket, const char* data, int size, int flags);
 void fn_8069C6E8(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket);
 u32 fn_8069C73C(NHTTPRequest* request, const char* host);
 BOOL fn_8069B9B0(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request);

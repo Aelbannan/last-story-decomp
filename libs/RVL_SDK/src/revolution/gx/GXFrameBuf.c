@@ -27,65 +27,38 @@ static u32 GetNumXfbLines(u32 efbHeight, u32 stepLo) {
     return lines;
 }
 
-void GXAdjustForOverscan(GXRenderModeObj* rmin, GXRenderModeObj* rmout,
+void GXAdjustForOverscan(const GXRenderModeObj* rmin, GXRenderModeObj* rmout,
                          u16 hor, u16 ver) {
-    u16 h2 = (u16)(hor << 1);
-    u16 v2 = (u16)(ver << 1);
+    u16 hor2 = hor * 2;
+    u16 ver2 = ver * 2;
+    u32 verf;
+    u32 tv;
 
     if (rmin != rmout) {
-        u32 w0, w1, w2, w3, w4, w5, w6, w7;
-        u32 w8, w9, w10, w11, w12, w13, w14;
-        u8* src = (u8*)rmin;
-        u8* dst = (u8*)rmout;
-        w0 = *(u32*)(src + 0x00); w1 = *(u32*)(src + 0x04);
-        w2 = *(u32*)(src + 0x08); w3 = *(u32*)(src + 0x0C);
-        w4 = *(u32*)(src + 0x10); w5 = *(u32*)(src + 0x14);
-        w6 = *(u32*)(src + 0x18); w7 = *(u32*)(src + 0x1C);
-        w8 = *(u32*)(src + 0x20); w9 = *(u32*)(src + 0x24);
-        w10 = *(u32*)(src + 0x28); w11 = *(u32*)(src + 0x2C);
-        w12 = *(u32*)(src + 0x30); w13 = *(u32*)(src + 0x34);
-        w14 = *(u32*)(src + 0x38);
-        *(u32*)(dst + 0x00) = w0; *(u32*)(dst + 0x04) = w1;
-        *(u32*)(dst + 0x08) = w2; *(u32*)(dst + 0x0C) = w3;
-        *(u32*)(dst + 0x10) = w4; *(u32*)(dst + 0x14) = w5;
-        *(u32*)(dst + 0x18) = w6; *(u32*)(dst + 0x1C) = w7;
-        *(u32*)(dst + 0x20) = w8; *(u32*)(dst + 0x24) = w9;
-        *(u32*)(dst + 0x28) = w10; *(u32*)(dst + 0x2C) = w11;
-        *(u32*)(dst + 0x30) = w12; *(u32*)(dst + 0x34) = w13;
-        *(u32*)(dst + 0x38) = w14;
+        *rmout = *rmin;
     }
 
-    {
-        u32 efbH = rmin->efbHeight;
-        u32 fbW = rmin->fbWidth;
-        u32 xfbH = rmin->xfbHeight;
-        u32 xfbMode = rmin->xFBmode;
-        u32 tv = rmin->viTVmode & 3;
+    tv = rmin->viTVmode & 3;
+    rmout->fbWidth = rmin->fbWidth - hor2;
+    verf = (ver2 * rmin->efbHeight) / (u32)rmin->xfbHeight;
+    rmout->efbHeight = rmin->efbHeight - verf;
 
-        rmout->efbHeight = efbH - (((u32)v2 * efbH) / xfbH);
-        rmout->fbWidth = fbW - h2;
-
-        if (xfbMode == VI_XFBMODE_SF && tv == 0) {
-            rmout->xfbHeight = xfbH - (v2 >> 1);
-        } else {
-            rmout->xfbHeight = rmin->xfbHeight - v2;
-        }
-
-        rmout->viWidth = rmin->viWidth - h2;
-
-        if (tv == 1) {
-            rmout->viHeight = rmin->viHeight - (v2 << 1);
-        } else {
-            rmout->viHeight = rmin->viHeight - v2;
-        }
+    if (rmin->xFBmode == VI_XFBMODE_SF && tv == VI_SCANMODE_INT) {
+        rmout->xfbHeight = rmin->xfbHeight - ver2 / 2;
+    } else {
+        rmout->xfbHeight = rmin->xfbHeight - ver2;
     }
 
-    {
-        u32 viY = rmin->viYOrigin;
-        u32 viX = rmin->viXOrigin;
-        rmout->viYOrigin = viY + ver;
-        rmout->viXOrigin = viX + hor;
+    rmout->viWidth = rmin->viWidth - hor2;
+
+    if (tv == VI_SCANMODE_DS) {
+        rmout->viHeight = rmin->viHeight - ver2 * 2;
+    } else {
+        rmout->viHeight = rmin->viHeight - ver2;
     }
+
+    rmout->viXOrigin = rmin->viXOrigin + hor;
+    rmout->viYOrigin = rmin->viYOrigin + ver;
 }
 
 void GXSetDispCopySrc(u16 x, u16 y, u16 w, u16 h) {
@@ -349,10 +322,12 @@ void GXCopyDisp(void* dest, GXBool clear) {
 
     if (clear) {
         reg = gxdt->zMode;
-        reg |= 0xF;
+        reg = GX_BITSET(reg, 31, 1, 1);
+        reg = GX_BITSET(reg, 28, 3, 7);
         GX_BP_LOAD_REG(reg);
         reg = gxdt->blendMode;
-        reg &= ~0x3;
+        reg = GX_BITSET(reg, 31, 1, 0);
+        reg = GX_BITSET(reg, 30, 1, 0);
         GX_BP_LOAD_REG(reg);
     }
 
@@ -396,15 +371,16 @@ void GXCopyTex(void* dest, GXBool clear) {
     u32 phyAddr;
     GXBool restoreZ;
     u32 zControl;
-    u32 zm;
 
     if (clear) {
-        zm = gxdt->zMode;
-        WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
-        WGPIPE.i = zm | 0xF;
-        zm = gxdt->blendMode;
-        WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
-        WGPIPE.i = zm & ~0x3;
+        reg = gxdt->zMode;
+        reg = GX_BITSET(reg, 31, 1, 1);
+        reg = GX_BITSET(reg, 28, 3, 7);
+        GX_BP_LOAD_REG(reg);
+        reg = gxdt->blendMode;
+        reg = GX_BITSET(reg, 31, 1, 0);
+        reg = GX_BITSET(reg, 30, 1, 0);
+        GX_BP_LOAD_REG(reg);
     }
 
     restoreZ = GX_FALSE;

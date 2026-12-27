@@ -211,21 +211,22 @@ BOOL fn_806AC070(DWCBuddyFriendCallback callback, void* param) {
     return TRUE;
 }
 
-BOOL fn_806AC0A0(char* data, void* param) {
-    int profileId;
-
-    if (sPersistState != 2 || fn_806A7110() || sControl == NULL) {
-        return FALSE;
-    }
-
-    profileId = sControl->mProfileId;
+static inline void DWCi_SetPersistData(int profileId, persisttype_t type, int index, char* data, void* param) {
     if (sControl->mSaveCount == -1) {
         fn_806AC8F0(9, -70009);
     } else {
         sControl->mSaveCount++;
     }
 
-    SetPersistDataValues(0, profileId, pd_public_rw, 0, data, fn_806AE2E0, param);
+    SetPersistDataValues(0, profileId, type, index, data, fn_806AE2E0, param);
+}
+
+BOOL fn_806AC0A0(char* data, void* param) {
+    if (sPersistState != 2 || fn_806A7110() || sControl == NULL) {
+        return FALSE;
+    }
+
+    DWCi_SetPersistData(sControl->mProfileId, pd_public_rw, 0, data, param);
     return TRUE;
 }
 
@@ -624,10 +625,11 @@ static int fn_806AD470(DWCAccount* list, int listLength, int profileId) {
     return found;
 }
 
-u8 fn_806AD690(const DWCAccount* account, GPBuddyStatus* status) {
+BOOL fn_806AD690(const DWCAccount* account, GPBuddyStatus* status) {
     int index = 0;
     int profileId;
     GPResult result;
+    u8 isValid;
 
     if (sControl == NULL || !fn_806AF670()) {
         return FALSE;
@@ -645,7 +647,12 @@ u8 fn_806AD690(const DWCAccount* account, GPBuddyStatus* status) {
     }
 
     result = gpGetBuddyStatus(sControl->mGpConnection, index, status);
-    return result == GP_NO_ERROR;
+    if (result == GP_NO_ERROR) {
+        isValid = TRUE;
+    } else {
+        isValid = FALSE;
+    }
+    return isValid;
 }
 
 static GPResult fn_806AD770(GPResult result) {

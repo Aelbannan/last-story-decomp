@@ -10,16 +10,11 @@ namespace nw4r {
 namespace snd {
 namespace detail {
 
-NW4R_UT_LINKLIST_TYPEDEF_FORCE(FxBase);
+u8 AxManager::sZeroBuffer[AxManager::ZERO_BUFFER_SIZE]
+    __attribute__((aligned(32)));
 
-
-u8 AxManager::sZeroBuffer[AxManager::ZERO_BUFFER_SIZE];
-
-// Retail .bss provider table indexed by the raw biquad selector. Slot 0 stays
-// null (filter disabled); slots 1..5 are filled with the five preset filter
-// objects by AxManager::Init. The following coefficient blocks are emitted by
-// the static preset instances below.
-static void* sBiquadProviderTable[128];
+const BiquadFilterCallback*
+    AxManager::sBiquadFilterCallbackTable[BIQUAD_FILTER_TYPE_NUM];
 
 static BiquadFilterLpf sLpf;
 static BiquadFilterHpf sHpf;
@@ -27,14 +22,6 @@ static BiquadFilterBpf512 sBpf512;
 static BiquadFilterBpf1024 sBpf1024;
 static BiquadFilterBpf2048 sBpf2048;
 
-// NOTE (matching residual): retail constructs the six MoveValue members from
-// the ctor init list with 1.0f, emitting the 1.0 member-init stores and the
-// fade/user array loops BEFORE the mFxList __construct_array. Reproducing
-// that requires a MoveValue value ctor (MoveValue(TValue)), which
-// snd_MoveValue.h does not declare (header outside writable scope), so the
-// 1.0 member-init phase cannot be emitted; the body below reproduces the
-// retail's second pass (the 0.0f InitValue pass + callback zeroing) which
-// sets the same final object state as retail.
 AxManager::AxManager()
     : mOutputMode(OUTPUT_MODE_STEREO),
       mZeroBufferAddress(NULL),
@@ -82,14 +69,12 @@ void AxManager::Init() {
 
     mNextAxRegisterCallback = AXRegisterCallback(AxCallbackFunc);
 
-    // Publish the five preset biquad providers. The table's first slot is
-    // deliberately left null (biquad selector 0 disables the filter).
-    std::memset(sBiquadProviderTable, 0, sizeof(sBiquadProviderTable));
-    sBiquadProviderTable[1] = (void*)&sLpf;
-    sBiquadProviderTable[2] = (void*)&sHpf;
-    sBiquadProviderTable[3] = (void*)&sBpf512;
-    sBiquadProviderTable[4] = (void*)&sBpf1024;
-    sBiquadProviderTable[5] = (void*)&sBpf2048;
+    std::memset(sBiquadFilterCallbackTable, 0, sizeof(sBiquadFilterCallbackTable));
+    sBiquadFilterCallbackTable[1] = &sLpf;
+    sBiquadFilterCallbackTable[2] = &sHpf;
+    sBiquadFilterCallbackTable[3] = &sBpf512;
+    sBiquadFilterCallbackTable[4] = &sBpf1024;
+    sBiquadFilterCallbackTable[5] = &sBpf2048;
 
     mInitialized = true;
 }

@@ -58,15 +58,9 @@ extern volatile void* __cpReg;
 #define CP_PTR_HI(ptr) ((u16)(((u32)(ptr) >> 16) & 0x3FFF))
 
 static void __GXWriteFifoIntEnable(BOOL hi, BOOL lo) {
-    u32 reg = hi ? (gxdt->cpCtrlReg | 4) : (gxdt->cpCtrlReg & ~4);
-
-    if (lo) {
-        reg |= 8;
-    } else {
-        reg &= ~8;
-    }
-    gxdt->cpCtrlReg = reg;
-    GX_CP_REG_WRITE_U16(CP_ENABLE, (u16)reg);
+    gxdt->cpCtrlReg = GX_BITSET(gxdt->cpCtrlReg, 29, 1, hi);
+    gxdt->cpCtrlReg = GX_BITSET(gxdt->cpCtrlReg, 28, 1, lo);
+    GX_CP_REG_WRITE_U16(CP_ENABLE, gxdt->cpCtrlReg);
 }
 
 static void __GXWriteFifoIntReset(BOOL hi, BOOL lo) {
@@ -118,9 +112,6 @@ volatile void* __GXCurrentBP;
 volatile u32 __GXOverflowCount;
 GXBool GPFifoReady;
 GXBool CPUFifoReady;
-
-static char lbl_8054B8C0[] = "CPUFifo: %08X - %08X\n";
-static char lbl_8054B8D8[] = "GP Fifo: %08X - %08X\n";
 
 void GXCPInterruptHandler(s32 interrupt, OSContext* context) {
     gxdt->cpStatReg = GX_CP_REG_READ_U16(CP_STATUS);
@@ -212,15 +203,15 @@ GXBool CPGPLinkCheck(void) {
     }
 
     if (overlap) {
-        OSReport(lbl_8054B8C0, (u32)CPUFifo.base, (u32)CPUFifo.end);
-        OSReport(lbl_8054B8D8, (u32)GPFifo.base, (u32)GPFifo.end);
+        OSReport("CPUFifo: %08X - %08X\n", (u32)CPUFifo.base, (u32)CPUFifo.end);
+        OSReport("GP Fifo: %08X - %08X\n", (u32)GPFifo.base, (u32)GPFifo.end);
     }
 
     return GX_FALSE;
 }
 
-void GXSetCPUFifo(GXFifoObj* fifo) {
-    GXFifoObjImpl* realFifo;
+void GXSetCPUFifo(const GXFifoObj* fifo) {
+    const GXFifoObjImpl* realFifo;
     BOOL en;
     u32 reg;
 
@@ -234,7 +225,7 @@ void GXSetCPUFifo(GXFifoObj* fifo) {
         return;
     }
 
-    realFifo = (GXFifoObjImpl*)fifo;
+    realFifo = (const GXFifoObjImpl*)fifo;
     CPUFifo = *realFifo;
     CPUFifoReady = 1;
     CPUFifo.bind_cpu = GX_TRUE;
@@ -275,8 +266,8 @@ void GXSetCPUFifo(GXFifoObj* fifo) {
     OSRestoreInterrupts(en);
 }
 
-void GXSetGPFifo(GXFifoObj* fifo) {
-    GXFifoObjImpl* realFifo;
+void GXSetGPFifo(const GXFifoObj* fifo) {
+    const GXFifoObjImpl* realFifo;
     BOOL en;
 
     en = OSDisableInterrupts();
@@ -294,7 +285,7 @@ void GXSetGPFifo(GXFifoObj* fifo) {
         return;
     }
 
-    realFifo = (GXFifoObjImpl*)fifo;
+    realFifo = (const GXFifoObjImpl*)fifo;
     GPFifo = *realFifo;
     GPFifoReady = 1;
     GPFifo.bind_gp = GX_TRUE;

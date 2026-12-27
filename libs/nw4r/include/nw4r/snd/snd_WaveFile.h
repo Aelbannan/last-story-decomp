@@ -121,7 +121,13 @@ private:
 
 class WaveArchiveReader {
 public:
+    static const u32 SIGNATURE = FOURCC('R', 'W', 'A', 'R');
+    static const int VERSION = NW4R_VERSION(1, 0);
+
+public:
     explicit WaveArchiveReader(const void* pData);
+
+    bool IsValidFileHeader(const ut::BinaryFileHeader* pFileHeader);
     const void* GetWaveFile(int index) const;
 
 private:

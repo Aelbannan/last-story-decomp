@@ -23,9 +23,7 @@ void fn_8069C7BC(char* dst, u32 size) {
     memset(dst, 0, size);
 }
 
-static inline int ToLower(int c) {
-    return (c >= 'A') & (c <= 'Z') ? c + ('a' - 'A') : c;
-}
+#define TO_LOWER(c) (((c) >= 'A') & ((c) <= 'Z') ? (c) + ('a' - 'A') : (c))
 
 // 0x8069C7C8: compares without case, 0 if the texts are the same
 int fn_8069C7C8(const char* a, const char* b, int length) {
@@ -123,7 +121,7 @@ int fn_8069CA18(const char* text, int length) {
     value = 0;
     hasDigit = FALSE;
     for (i = 0; i < length; i++, text++) {
-        c = ToLower(*text);
+        c = TO_LOWER(*text);
         if (c >= '0' && c <= '9') {
             hasDigit = TRUE;
             value = value * 16 + c - '0';
@@ -202,7 +200,7 @@ int fn_8069CBDC(char* dst, u32 value) {
 
 // 0x8069CD58: compares two names without case up to a space
 int fn_8069CD58(const char* a, const char* b) {
-    while (ToLower(*a) == ToLower(*b)) {
+    while (TO_LOWER(*a) == TO_LOWER(*b)) {
         if (*a == 0 || *a == ' ') {
             return 0;
         }
@@ -240,15 +238,16 @@ int fn_8069CE0C(const char* text, u32 length) {
 int fn_8069CE9C(const char* data, int length, const char* pattern, int patternLength) {
     int i;
     int j;
-    const char* start;
 
     if (length < patternLength) {
         return -1;
     }
-    for (i = 0, start = data; i < length - patternLength + 1; i++, start++) {
-        if (pattern[0] == *start) {
+    for (i = 0; i < length - patternLength + 1; i++) {
+        if (pattern[0] == data[i]) {
+            const char* s = &data[i];
+
             for (j = 1; j < patternLength; j++) {
-                if (data[i + j] != pattern[j]) {
+                if (s[j] != pattern[j]) {
                     break;
                 }
             }

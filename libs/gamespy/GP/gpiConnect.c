@@ -927,3 +927,32 @@ void gpiDisconnect(GPConnection* connection, GPIBool tellServer) {
   while (!gpiProfileMap(connection, gpiDisconnectCleanupProfile, NULL)) {
   };
 }
+
+// The answer to a "\\rar\\" request: the namespace and the partner of the login.
+GPResult fn_806E0930(GPConnection* connection, const char* input) {
+  char buffer[512];
+  GPIConnection* iconnection = (GPIConnection*)*connection;
+
+  // Check for an error.
+  //////////////////////
+  if (gpiCheckForError(connection, input, GPITrue))
+    return GP_SERVER_ERROR;
+
+  // Get the namespace.
+  /////////////////////
+  if (!gpiValueForKey(iconnection->inputBuffer, "\\namespaceid\\", buffer,
+                      sizeof(buffer)))
+    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                       "Unexpected data was received from the server.");
+  iconnection->namespaceID = atoi(buffer);
+
+  // Get the partner.
+  ///////////////////
+  if (!gpiValueForKey(iconnection->inputBuffer, "\\partnerid\\", buffer,
+                      sizeof(buffer)))
+    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                       "Unexpected data was received from the server.");
+  iconnection->partnerID = atoi(buffer);
+
+  return GP_NO_ERROR;
+}

@@ -7,14 +7,14 @@
 #define IPC_FD_MAX 128
 #define IPC_PATH_MAX 48
 
-s32 IpcNumPendingReqs;
-s32 IpcNumUnIssuedReqs;
+static s32 IpcNumPendingReqs = 0;
+static s32 IpcNumUnIssuedReqs = 0;
 
-IPCRequest sUnk807E7800[IPC_REQUEST_MAX];               // copy of each request that is under way
-IPCRequestEx* IpcReqPtrArray[IPC_REQUEST_MAX];
-s64 sUnk807E8580[IPC_REQUEST_MAX];                      // when it was queued
-char sUnk807E8880[IPC_FD_MAX][IPC_PATH_MAX];            // path of each open file
-char sUnk807EA080[IPC_REQUEST_MAX][IPC_PATH_MAX];       // path of each open request
+static IPCRequest sUnk807E7800[IPC_REQUEST_MAX] = {0};  // copy of each request that is under way
+static IPCRequestEx* IpcReqPtrArray[IPC_REQUEST_MAX] = {0};
+static s64 sUnk807E8580[IPC_REQUEST_MAX] = {0};  // when it was queued
+static char sUnk807E8880[IPC_FD_MAX][IPC_PATH_MAX] = {0};  // path of each open file
+static char sUnk807EA080[IPC_REQUEST_MAX][IPC_PATH_MAX] = {0};  // path of each open request
 
 static void AddReqInfo(IPCRequestEx* req);
 static void DelReqInfo(IPCRequestEx* req);
@@ -63,13 +63,11 @@ static void AddReqInfo(IPCRequestEx* req) {
             sUnk807E8580[i] = OSGetTime();
 
             if (sUnk807E7800[i].type == IPC_REQ_OPEN) {
-                char* path = sUnk807EA080[i];
-
-                strncpy(path,
+                strncpy(sUnk807EA080[i],
                         OSPhysicalToCached((u32)sUnk807E7800[i].open.path),
                         IPC_PATH_MAX - 1);
-                path[IPC_PATH_MAX - 1] = '\0';
-                sUnk807E7800[i].open.path = path;
+                sUnk807EA080[i][IPC_PATH_MAX - 1] = '\0';
+                sUnk807E7800[i].open.path = (const char*)sUnk807EA080[i];
             }
 
             OSRestoreInterrupts(enabled);

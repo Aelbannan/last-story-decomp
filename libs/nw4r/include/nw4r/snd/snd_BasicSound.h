@@ -224,7 +224,7 @@ public:
     f32 GetPitch() const;
 
     void SetOutputLine(int flag);
-    int GetOutputLine() const;
+    void ResetOutputLine();
 
     f32 GetMainOutVolume() const;
     void SetMainOutVolume(f32 vol);

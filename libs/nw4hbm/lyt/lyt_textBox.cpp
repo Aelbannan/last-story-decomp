@@ -9,17 +9,6 @@
  * Utility functions
  *
  ******************************************************************************/
-namespace nw4hbm {
-namespace ut {
-
-/* Defined inline here so MWCC inlines away all ~Color calls in this TU
- * (retail DrawSelf emits no dtor calls; the strong ~Color symbol lives in
- * lyt_bounding.o per retail). */
-inline Color::~Color() {}
-
-} // namespace ut
-} // namespace nw4hbm
-
 namespace {
 
 using namespace nw4hbm;
@@ -27,15 +16,6 @@ using namespace nw4hbm::lyt;
 
 inline u8 ClampColor(s16 value) {
     return value < 0 ? 0 : (value > 255 ? 255 : value);
-}
-
-GXColor ClampTevColor(const GXColorS10& rColor) {
-    GXColor color;
-    color.r = ClampColor(rColor.r);
-    color.g = ClampColor(rColor.g);
-    color.b = ClampColor(rColor.b);
-    color.a = ClampColor(rColor.a);
-    return color;
 }
 
 ut::Color GetColor(const GXColorS10& rColor16) {
@@ -53,8 +33,6 @@ int CalcLineRectImpl(ut::Rect* pRect, ut::TextWriterBase<T>* pWriter,
 template <typename T>
 void CalcStringRectImpl(ut::Rect* pRect, ut::TextWriterBase<T>* pWriter,
                         const T* pStr, int len, f32 width);
-
-#pragma push
 
 template <typename T>
 int CalcLineRectImpl(ut::Rect* pRect, ut::TextWriterBase<T>* pWriter,
@@ -195,13 +173,31 @@ void CalcStringRectImpl(ut::Rect* pRect, ut::TextWriterBase<T>* pWriter,
     } while (len > 0);
 }
 
+template <typename T>
+void CalcStringRect(ut::Rect* pRect, const ut::TextWriterBase<T>* pWriter,
+                    const T* pStr, int len, f32 width) {
+    ut::TextWriterBase<T> writer = *pWriter;
+    CalcStringRectImpl(pRect, &writer, pStr, len, width);
+}
+
+template <typename T>
+int CalcLineStrNum(f32* pWidth, ut::TextWriterBase<T>* pWriter, const T* pStr,
+                   int len, f32 width, bool* pHasNextLine) {
+    ut::Rect rect;
+
+    ut::TextWriterBase<T> writer = *pWriter;
+    writer.SetCursor(0.0f, 0.0f);
+    int num = CalcLineRectImpl(&rect, &writer, pStr, len, width, pHasNextLine);
+    *pWidth = rect.GetWidth();
+
+    return num;
+}
+
 template int CalcLineRectImpl<wchar_t>(ut::Rect*, ut::TextWriterBase<wchar_t>*,
                                         const wchar_t*, int, f32, bool*);
 template void CalcStringRectImpl<wchar_t>(ut::Rect*,
                                            ut::TextWriterBase<wchar_t>*,
                                            const wchar_t*, int, f32);
-
-#pragma pop
 
 } // namespace
 
@@ -387,10 +383,9 @@ void TextBox::DrawSelf(const DrawInfo& rInfo) {
                                           : ut::CharWriter::GRADMODE_NONE);
     writer.SetTextColor(top, bottom);
 
-    // Clamp TEV colors (GXColorS10 s16->u8) for color mapping
-    writer.SetColorMapping(
-        ut::Color(ClampTevColor(mpMaterial->GetTevColor(TEVCOLOR_REG0))),
-        ut::Color(ClampTevColor(mpMaterial->GetTevColor(TEVCOLOR_REG1))));
+    ut::Color min = GetColor(mpMaterial->GetTevColor(TEVCOLOR_REG0));
+    ut::Color max = GetColor(mpMaterial->GetTevColor(TEVCOLOR_REG1));
+    writer.SetColorMapping(min, max);
 
     if (mpTagProcessor != NULL) {
         writer.SetTagProcessor(mpTagProcessor);
@@ -398,97 +393,9 @@ void TextBox::DrawSelf(const DrawInfo& rInfo) {
 
     writer.SetupGX();
 
-    // Calculate the text bounding rect
-    ut::Rect rect;
-    rect.left = 0.0f;
-    rect.top = 0.0f;
-    rect.right = 0.0f;
-    rect.bottom = 0.0f;
-
-    writer.SetCursor(0.0f, 0.0f);
-
-    {
-        f32 textWidth2 = mSize.width;
-        int textLen = mTextLen;
-        const wchar_t* pText = mTextBuf;
-
-        ut::WideTextWriter rectWriter = writer;
-        CalcStringRectImpl(&rect, &rectWriter, pText, textLen, textWidth2);
-    }
-
-    // Align rect within the pane using text position flags
-    math::VEC2 pos = GetVtxPos();
-
-    f32 magH;
-    switch ((int)GetTextPositionH()) {
-    default:
-    case HORIZONTALPOSITION_LEFT: {
-        magH = 0.0f;
-        break;
-    }
-
-    case HORIZONTALPOSITION_CENTER: {
-        magH = 0.5f;
-        break;
-    }
-
-    case HORIZONTALPOSITION_RIGHT: {
-        magH = 1.0f;
-        break;
-    }
-    }
-
-    f32 magV;
-    switch ((int)GetTextPositionV()) {
-    default:
-    case VERTICALPOSITION_TOP: {
-        magV = 0.0f;
-        break;
-    }
-
-    case VERTICALPOSITION_CENTER: {
-        magV = 0.5f;
-        break;
-    }
-
-    case VERTICALPOSITION_BOTTOM: {
-        magV = 1.0f;
-        break;
-    }
-    }
-
-    f32 textHeight = rect.bottom - rect.top;
-    f32 textWidth = rect.right - rect.left;
-
-    f32 offsetY = pos.y + (mSize.height - textHeight) * magV;
-    f32 offsetX = pos.x + (mSize.width - textWidth) * magH;
-
-    rect.top = offsetY;
-    rect.bottom = offsetY + textHeight;
-    rect.left = offsetX;
-    rect.right = offsetX + textWidth;
-
-    // Per-line horizontal alignment factor (recomputed same way)
-    f32 lineMagH;
-    switch ((int)GetTextPositionH()) {
-    default:
-    case HORIZONTALPOSITION_LEFT: {
-        lineMagH = 0.0f;
-        break;
-    }
-
-    case HORIZONTALPOSITION_CENTER: {
-        lineMagH = 0.5f;
-        break;
-    }
-
-    case HORIZONTALPOSITION_RIGHT: {
-        lineMagH = 1.0f;
-        break;
-    }
-    }
-
-    f32 totalWidth = rect.right - rect.left;
+    ut::Rect rect = GetTextDrawRect(&writer);
+    f32 lineMagH = GetTextMagH();
+    f32 totalWidth = rect.GetWidth();
 
     const wchar_t* pStr = mTextBuf;
     writer.SetCursor(rect.left, rect.top);
@@ -496,24 +403,10 @@ void TextBox::DrawSelf(const DrawInfo& rInfo) {
     int remaining = mTextLen;
 
     while (remaining > 0) {
-        f32 width = mSize.width;
-
-        ut::Rect lineRect;
-        lineRect.left = 0.0f;
-        lineRect.top = 0.0f;
-        lineRect.right = 0.0f;
-        lineRect.bottom = 0.0f;
-
-        bool hasNextLine;
-        int consumed;
         f32 lineWidth;
-        {
-            ut::WideTextWriter lineWriter = writer;
-            lineWriter.SetCursor(0.0f, 0.0f);
-            consumed = CalcLineRectImpl(&lineRect, &lineWriter, pStr,
-                                        remaining, width, &hasNextLine);
-            lineWidth = lineRect.right - lineRect.left;
-        }
+        bool hasNextLine;
+        int consumed = CalcLineStrNum(&lineWidth, &writer, pStr, remaining,
+                                      mSize.width, &hasNextLine);
 
         f32 x = rect.left + (totalWidth - lineWidth) * lineMagH;
         writer.SetCursorX(x);
@@ -611,26 +504,13 @@ inline void TextBox::SetFont(const ut::Font* pFont) {
 
 inline ut::Rect TextBox::GetTextDrawRect(ut::WideTextWriter* pWriter) const {
     ut::Rect rect;
-
     pWriter->SetCursor(0.0f, 0.0f);
-
-    pWriter->SetFont(*mpFont);
-    pWriter->SetFontSize(mFontSize.width, mFontSize.height);
-
-    pWriter->SetLineSpace(mLineSpace);
-    pWriter->SetCharSpace(mCharSpace);
-
-    pWriter->SetDrawFlag(MakeDrawFlag());
-
-    if (mpTagProcessor != NULL) {
-        pWriter->SetTagProcessor(mpTagProcessor);
-    }
-
-    pWriter->CalcStringRect(&rect, mTextBuf, mTextLen);
+    CalcStringRect(&rect, pWriter, mTextBuf, mTextLen, mSize.width);
 
     math::VEC2 base = GetVtxPos();
     rect.MoveTo(base.x + (mSize.width - rect.GetWidth()) * GetTextMagH(),
                 base.y + (mSize.height - rect.GetHeight()) * GetTextMagV());
+
 
     return rect;
 }

@@ -336,7 +336,7 @@ static int DWCi_GetProfileId(u64 friendKey, u32 gameCode) {
 int fn_806D0060(const DWCUserData* userData, const DWCAccount* account) {
     switch (DWCi_GetType(account)) {
         case DWC_ACCOUNT_FRIEND_KEY:
-            return DWCi_GetProfileId(DWCi_GetFriendKey(account), userData->mGameCode);
+            return DWCi_GetProfileId(fn_806D0030(account), userData->mGameCode);
         case DWC_ACCOUNT_GS_PROFILE:
             return account->mProfile.mProfileId;
         case DWC_ACCOUNT_LOGIN_ID:

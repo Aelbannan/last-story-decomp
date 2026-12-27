@@ -97,10 +97,11 @@ u32 THPAudioDecode(s16* audioBuffer, u8* audioFrame, s32 flag) {
 
         for (i = 0; i < header->sampleSize; i++) {
             sample = __THPAudioGetNewSample(&decInfoL);
-            lSample = (s64)(header->lCoef[decInfoL.predictor][1] * lYn2) +
-                      (s64)(header->lCoef[decInfoL.predictor][0] * lYn1) +
-                      (s64)(sample << decInfoL.scale << 11);
-            lSample = (lSample + 1024) >> 11;
+            lSample = header->lCoef[decInfoL.predictor][1] * lYn2;
+            lSample += header->lCoef[decInfoL.predictor][0] * lYn1;
+            lSample += sample << decInfoL.scale << 11;
+            lSample += 1024;
+            lSample >>= 11;
             if (lSample > 32767) {
                 lSample = 32767;
             } else if (lSample < -32768) {
@@ -131,10 +132,11 @@ u32 THPAudioDecode(s16* audioBuffer, u8* audioFrame, s32 flag) {
 
         for (i = 0; i < header->sampleSize; i++) {
             sample = __THPAudioGetNewSample(&decInfoL);
-            lSample = (s64)(header->lCoef[decInfoL.predictor][1] * lYn2) +
-                      (s64)(header->lCoef[decInfoL.predictor][0] * lYn1) +
-                      (s64)(sample << decInfoL.scale << 11);
-            lSample = (lSample + 1024) >> 11;
+            lSample = header->lCoef[decInfoL.predictor][1] * lYn2;
+            lSample += header->lCoef[decInfoL.predictor][0] * lYn1;
+            lSample += sample << decInfoL.scale << 11;
+            lSample += 1024;
+            lSample >>= 11;
             if (lSample > 32767) {
                 lSample = 32767;
             } else if (lSample < -32768) {
@@ -144,10 +146,11 @@ u32 THPAudioDecode(s16* audioBuffer, u8* audioFrame, s32 flag) {
             lYn1 = (s16)lSample;
 
             sample = __THPAudioGetNewSample(&decInfoR);
-            rSample = (s64)(header->rCoef[decInfoR.predictor][1] * rYn2) +
-                      (s64)(header->rCoef[decInfoR.predictor][0] * rYn1) +
-                      (s64)(sample << decInfoR.scale << 11);
-            rSample = (rSample + 1024) >> 11;
+            rSample = header->rCoef[decInfoR.predictor][1] * rYn2;
+            rSample += header->rCoef[decInfoR.predictor][0] * rYn1;
+            rSample += sample << decInfoR.scale << 11;
+            rSample += 1024;
+            rSample >>= 11;
             if (rSample > 32767) {
                 rSample = 32767;
             } else if (rSample < -32768) {

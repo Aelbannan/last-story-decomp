@@ -3654,6 +3654,8 @@ nw4hbm/ut/ut_CharStrmReader.cpp:
 
 nw4hbm/ut/ut_CharWriter.cpp:
 	.text       start:0x805D8130 end:0x805D9B2C
+	.rodata     start:0x80764608 end:0x80764628
+	.bss        start:0x807CA220 end:0x807CA238
 
 nw4hbm/ut/ut_Font.cpp:
 	.text       start:0x805D9B30 end:0x805D9BD4
@@ -3745,6 +3747,10 @@ revolution/exi/EXICommon.c:
 
 revolution/si/SIBios.c:
 	.text       start:0x805E9860 end:0x805EA894
+	.data       start:0x8079BD58 end:0x8079BDC8
+	.bss        start:0x807CB010 end:0x807CB230
+	.sdata      start:0x8087E728 end:0x8087E72C
+	.sbss       start:0x8087FB80 end:0x8087FB90
 
 revolution/si/SISamplingRate.c:
 	.text       start:0x805EA8A0 end:0x805EA990
@@ -3897,6 +3903,7 @@ revolution/os/OSPlayTime.c:
 
 revolution/os/OSCrc.c:
 	.text       start:0x805F8430 end:0x805F86A4
+	.rodata     start:0x80764738 end:0x80764798
 
 revolution/os/OSLaunch.c:
 	.text       start:0x805F86B0 end:0x805F88B4
@@ -4101,7 +4108,10 @@ revolution/gx/GXInit.c:
 	.sdata2     start:0x80888718 end:0x80888740
 
 revolution/gx/GXFifo.c:
-	.text       start:0x806121F0 end:0x80612E80
+	.text       start:0x806121F0 end:0x80612E80 align:16
+	.data       start:0x807B0720 end:0x807B0750
+	.bss        start:0x807E75C0 end:0x807E7608
+	.sbss       start:0x80880080 end:0x808800A0
 
 revolution/gx/GXAttr.c:
 	.text       start:0x80612E80 end:0x80613BD4
@@ -4116,14 +4126,19 @@ revolution/gx/GXGeometry.c:
 	.text       start:0x80614510 end:0x80614B14
 
 revolution/gx/GXFrameBuf.c:
-	.text       start:0x80614B20 end:0x806156F8
+	.text       start:0x80614B20 end:0x806156F8 align:16
+	.data       start:0x807B0900 end:0x807B0B98
+	.sdata2     start:0x80888740 end:0x80888750
 
 revolution/gx/GXLight.c:
 	.text       start:0x80615700 end:0x80615DF4
 	.sdata2     start:0x80888750 end:0x80888788
 
 revolution/gx/GXTexture.c:
-	.text       start:0x80615E00 end:0x80616E80
+	.text       start:0x80615E00 end:0x80616E80 align:16
+	.data       start:0x807B0B98 end:0x807B0DC0
+	.sdata      start:0x8087E880 end:0x8087E8C0
+	.sdata2     start:0x80888788 end:0x808887B0
 
 revolution/gx/GXBump.c:
 	.text       start:0x80616E80 end:0x80617334
@@ -4142,7 +4157,8 @@ revolution/gx/GXDisplayList.c:
 	.text       start:0x80618030 end:0x806180A4
 
 revolution/gx/GXTransform.c:
-	.text       start:0x806180B0 end:0x80618728
+	.text       start:0x806180B0 end:0x80618728 align:16
+	.sdata2     start:0x808887F0 end:0x80888800
 
 revolution/gx/GXPerf.c:
 	.text       start:0x80618730 end:0x80618F60
@@ -4529,9 +4545,12 @@ revolution/bte/stack/sdp/sdp_discovery.c:
 
 revolution/bte/stack/sdp/sdp_main.c:
 	.text       start:0x806514D8 end:0x80652044
+	.data       start:0x807B8498 end:0x807B87F8
+	.bss        start:0x80823CE0 end:0x80828318
 
 revolution/bte/stack/sdp/sdp_server.c:
 	.text       start:0x80652044 end:0x80652D54
+	.data       start:0x807B87F8 end:0x807B8838
 
 revolution/bte/stack/sdp/sdp_utils.c:
 	.text       start:0x80652D54 end:0x80653D94
@@ -5117,8 +5136,15 @@ revolution/NWC24/NWC24Manage.c:
 revolution/NWC24/NWC24Schedule.c:
 	.text       start:0x806A1564 end:0x806A1C40
 
+revoex/NWC24UserIdCheck.c:
+	.text       start:0x806A1C40 end:0x806A1F5C
+	.rodata     start:0x80767378 end:0x80767388
+
 revolution/NWC24/NWC24Time.c:
-	.text       start:0x806A1C40 end:0x806A2138
+	.text       start:0x806A1F5C end:0x806A2138
+	.data       start:0x807BC9F8 end:0x807BCA20
+	.bss        start:0x80833FA0 end:0x80834080
+	.sbss       start:0x80880418 end:0x80880420
 
 revolution/NWC24/NWC24Ipc.c:
 	.text       start:0x806A2138 end:0x806A22AC
@@ -5383,7 +5409,8 @@ GP/gpiCallback.c:
 	.data       start:0x807C3048 end:0x807C3098
 
 GP/gpiConnect.c:
-	.text       start:0x806DF2E0 end:0x806E0A30
+	.text       start:0x806DF2E0 end:0x806E0A30 align:16
+	.data       start:0x807C3098 end:0x807C34D8
 
 GP/gpiInfo.c:
 	.text       start:0x806E0A30 end:0x806E2EE4
@@ -5403,8 +5430,8 @@ GP/gpiPeer.c:
 	.data       start:0x807C3948 end:0x807C3A78
 
 GP/gpiProfile.c:
-	.text       start:0x806E53B0 end:0x806E5D68
-	.data       start:0x807C3A78 end:0x807C3C58
+	.text       start:0x806E53B0 end:0x806E5F88 align:16
+	.data       start:0x807C3A78 end:0x807C3C98
 
 GP/gpiSearch.c:
 	.text       start:0x806E5F90 end:0x806E87A0
@@ -5541,7 +5568,11 @@ serverbrowsing/sb_serverlist.c:
 	.bss        start:0x80862B00 end:0x80862B08
 
 snd/snd_AxManager.cpp:
-	.text       start:0x80703D00 end:0x807052FC
+	.text       start:0x80703D00 end:0x80705340
+	.ctors      start:0x8072D404 end:0x8072D408
+	.bss        start:0x80862B20 end:0x80862F30
+	.sbss       start:0x80880488 end:0x808804A0
+	.sdata2     start:0x80889008 end:0x80889020
 
 snd/snd_AxVoice.cpp:
 	.text       start:0x80705340 end:0x807080B4
@@ -5555,6 +5586,10 @@ snd/snd_AxfxImpl.cpp:
 	.text       start:0x80708AF0 end:0x80708CE8
 	.sbss       start:0x808804A8 end:0x808804B0
 
+snd/snd_Bank.cpp:
+	.text       start:0x80708CF0 end:0x80708F70
+	.sdata2     start:0x80889048 end:0x80889068
+
 snd/snd_BankFile.cpp:
 	.text       start:0x80708F70 end:0x8070962C
 	.sdata2     start:0x80889068 end:0x80889070
@@ -5567,10 +5602,14 @@ snd/snd_BasicPlayer.cpp:
 snd/snd_BasicSound.cpp:
 	.text       start:0x80709870 end:0x8070B070
 	.ctors      start:0x8072D408 end:0x8072D40C
+	.data       start:0x807C5E50 end:0x807C5E88
+	.sbss       start:0x808804B0 end:0x808804B8
+	.sdata2     start:0x80889078 end:0x80889088
 
 snd/snd_BiquadFilterPreset.cpp:
 	.text       start:0x8070B070 end:0x8070B4B0
 	.rodata     start:0x8076B868 end:0x8076CCA0
+	.data       start:0x807C5E88 end:0x807C5ED8
 	.sdata2     start:0x80889088 end:0x80889098
 
 snd/snd_Channel.cpp:
@@ -5736,6 +5775,8 @@ snd/snd_SoundSystem.cpp:
 
 snd/snd_SoundThread.cpp:
 	.text       start:0x807187D0 end:0x80718ED0
+	.bss        start:0x80879200 end:0x808795A8
+	.sbss       start:0x808804F0 end:0x808804F8
 
 snd/snd_StrmChannel.cpp:
 	.text       start:0x80718ED0 end:0x80719108
@@ -5745,6 +5786,10 @@ snd/snd_StrmFile.cpp:
 
 snd/snd_StrmPlayer.cpp:
 	.text       start:0x80719AA0 end:0x8071C8E0
+	.data       start:0x807C6380 end:0x807C63F8
+	.bss        start:0x808795C0 end:0x8087D5D8
+	.sbss       start:0x808804F8 end:0x80880500
+	.sdata2     start:0x80889268 end:0x80889290
 
 snd/snd_StrmSound.cpp:
 	.text       start:0x8071C8E0 end:0x8071D0DC

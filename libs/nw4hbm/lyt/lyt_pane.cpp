@@ -27,14 +27,6 @@ void ReverseYAxis(math::MTX34* pMtx) {
 } // namespace
 
 namespace nw4hbm {
-namespace ut {
-
-inline Color::~Color() {}
-
-} // namespace ut
-} // namespace nw4hbm
-
-namespace nw4hbm {
 namespace lyt {
 
 NW4R_UT_RTTI_DEF_BASE(Pane);
@@ -285,37 +277,7 @@ void Pane::DrawSelf(const DrawInfo& rInfo) {
 
     LoadMtx(rInfo);
 
-    // Debug draw: outline the pane bounds with a green line
-    ut::Color color(0x00FF00FFu);
-
-    f32 x = 0.0f;
-    f32 y = 0.0f;
-
-    switch (mBasePosition % HORIZONTALPOSITION_MAX) {
-    case HORIZONTALPOSITION_CENTER:
-        x = -mSize.width / 2.0f;
-        break;
-    case HORIZONTALPOSITION_RIGHT:
-        x = -mSize.width;
-        break;
-    default:
-        x = 0.0f;
-        break;
-    }
-
-    switch (mBasePosition / HORIZONTALPOSITION_MAX) {
-    case VERTICALPOSITION_CENTER:
-        y = -mSize.height / 2.0f;
-        break;
-    case VERTICALPOSITION_BOTTOM:
-        y = -mSize.height;
-        break;
-    default:
-        y = 0.0f;
-        break;
-    }
-
-    detail::DrawLine(math::VEC2(x, y), mSize, color);
+    detail::DrawLine(GetVtxPos(), mSize, ut::Color::GREEN);
 }
 
 void Pane::Animate(u32 option) {

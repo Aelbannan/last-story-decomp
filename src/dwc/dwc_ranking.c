@@ -112,26 +112,24 @@ BOOL fn_806D55A0(char* response, int size) {
             case DWC_RANKING_MODE_FRIENDS:
             case DWC_RANKING_MODE_4:
             case DWC_RANKING_MODE_5: {
-                u32 position = 3;
+                int position = 3;
                 u32 i;
 
                 words[1] = DWCi_HToLE(words[1]);
                 words[2] = DWCi_HToLE(words[2]);
                 for (i = 0; i < words[1]; i++) {
-                    DWCRankingEntry* entry;
+                    int j;
 
                     if ((char*)&words[position + 5] > response + size) {
                         fn_806A76B0(DWC_ERROR, "memory access over\n");
                         return FALSE;
                     }
-                    entry = (DWCRankingEntry*)&words[position];
-                    entry->mUnk00[0] = DWCi_HToLE(entry->mUnk00[0]);
-                    entry->mUnk00[1] = DWCi_HToLE(entry->mUnk00[1]);
-                    entry->mUnk00[2] = DWCi_HToLE(entry->mUnk00[2]);
-                    entry->mUnk00[3] = DWCi_HToLE(entry->mUnk00[3]);
-                    entry->mUnk00[4] = DWCi_HToLE(entry->mUnk00[4]);
-                    entry->mUserDataSize = DWCi_HToLE(entry->mUserDataSize);
-                    position += entry->mUserDataSize / 4 + 6;
+                    for (j = 0; j < 6; j++) {
+                        u32 value = words[position + j];
+
+                        words[position + j] = DWCi_HToLE(value);
+                    }
+                    position += words[position + 5] / 4 + 6;
                 }
                 break;
             }

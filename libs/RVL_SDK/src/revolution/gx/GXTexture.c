@@ -182,27 +182,15 @@
 #define IsCITexFmt(fmt) \
     ((fmt) == GX_TF_C4 || (fmt) == GX_TF_C8 || (fmt) == GX_TF_C14X2)
 
-static u32 lbl_80665A08[2] = { 0x80818283, 0xA0A1A2A3 };
-static u32 lbl_80665A10[2] = { 0x84858687, 0xA4A5A6A7 };
-static u32 lbl_80665A18[2] = { 0x88898A8B, 0xA8A9AAAB };
-static u32 lbl_80665A20[2] = { 0x8C8D8E8F, 0xACADAEAF };
-static u32 lbl_80665A28[2] = { 0x90919293, 0xB0B1B2B3 };
-static u32 lbl_80665A30[2] = { 0x94959697, 0xB4B5B6B7 };
-static u32 lbl_80665A38[2] = { 0x98999A9B, 0xB8B9BABB };
-static u8 lbl_80665A40[] = { 0x00, 0x04, 0x01, 0x05, 0x02, 0x06, 0x00, 0x00 };
-static u32 lbl_80665A48[2] = { 0x00020400, 0x01030500 };
-
-static const f32 float_8066C010[2] = { 16.0f, 0.0f };
-static const f64 double_8066C018 = 4503599627370496.0;
-static const f32 float_8066C020 = -4.0f;
-static const f32 float_8066C024 = 3.99f;
-static const f32 float_8066C028 = 4.0f;
-static const f32 float_8066C02C = 32.0f;
-static const f32 float_8066C030 = 0.0f;
-static const f32 float_8066C034 = 10.0f;
-static const f32 float_8066C038 = 0.0625f;
-static const f32 float_8066C03C = 0.03125f;
-static const f64 double_8066C040 = 4503601774854144.0;
+static u8 GXTexMode0Ids[8] = { 0x80, 0x81, 0x82, 0x83, 0xA0, 0xA1, 0xA2, 0xA3 };
+static u8 GXTexMode1Ids[8] = { 0x84, 0x85, 0x86, 0x87, 0xA4, 0xA5, 0xA6, 0xA7 };
+static u8 GXTexImage0Ids[8] = { 0x88, 0x89, 0x8A, 0x8B, 0xA8, 0xA9, 0xAA, 0xAB };
+static u8 GXTexImage1Ids[8] = { 0x8C, 0x8D, 0x8E, 0x8F, 0xAC, 0xAD, 0xAE, 0xAF };
+static u8 GXTexImage2Ids[8] = { 0x90, 0x91, 0x92, 0x93, 0xB0, 0xB1, 0xB2, 0xB3 };
+static u8 GXTexImage3Ids[8] = { 0x94, 0x95, 0x96, 0x97, 0xB4, 0xB5, 0xB6, 0xB7 };
+static u8 GXTexTlutIds[8] = { 0x98, 0x99, 0x9A, 0x9B, 0xB8, 0xB9, 0xBA, 0xBB };
+static u8 GX2HWFiltConv[] = { 0x00, 0x04, 0x01, 0x05, 0x02, 0x06, 0x00, 0x00 };
+static u8 HW2GXFiltConv[] = { 0x00, 0x02, 0x04, 0x00, 0x01, 0x03, 0x05, 0x00 };
 
 static const u8 GXTexTileRowShift[61] = {
     3, 3, 3, 2, 2, 2, 2, 0, 3, 3, 2, 0, 0, 0, 3, 0, 0, 3, 0, 2, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -396,7 +384,7 @@ void GXInitTexObj(GXTexObj* obj, void* image_ptr, u16 width, u16 height, GXTexFm
         }
 
         mode1 = t->mode1;
-        mode1 = __rlwimi(mode1, (s32)(f32)(float_8066C010[0] * (f32)maxLOD), 8, 16, 23);
+        mode1 = __rlwimi(mode1, (s32)(f32)(16.0f * (f32)maxLOD), 8, 16, 23);
         t->mode1 = mode1;
     } else {
         mode0 = __rlwimi(mode0, 4, 5, 24, 26);
@@ -490,36 +478,36 @@ void GXInitTexObjLOD(GXTexObj* obj, GXTexFilter min_filt, GXTexFilter mag_filt, 
     u32 mode1;
     GXTexObjImpl* t = (GXTexObjImpl*)obj;
 
-    if (lod_bias < float_8066C020) {
-        lod_bias = float_8066C020;
-    } else if (lod_bias >= float_8066C028) {
-        lod_bias = float_8066C024;
+    if (lod_bias < -4.0f) {
+        lod_bias = -4.0f;
+    } else if (lod_bias >= 4.0f) {
+        lod_bias = 3.99f;
     }
 
-    mode0 = __rlwimi(t->mode0, (s32)(f32)(float_8066C02C * lod_bias), 9, 15, 22);
+    mode0 = __rlwimi(t->mode0, (s32)(f32)(32.0f * lod_bias), 9, 15, 22);
     mode0 = __rlwimi(mode0, __cntlzw((u32)(mag_filt - 1)), 31, 27, 27);
     t->mode0 = mode0;
 
-    mode0 = __rlwimi(mode0, lbl_80665A40[min_filt], 5, 24, 26);
+    mode0 = __rlwimi(mode0, GX2HWFiltConv[min_filt], 5, 24, 26);
     mode0 = __rlwimi(mode0, __cntlzw((u32)do_edge_lod), 3, 23, 23);
     mode0 = __rlwinm(mode0, 0, 15, 12);
     mode0 = __rlwimi(mode0, max_aniso, 19, 11, 12);
     mode0 = __rlwimi(mode0, bias_clamp, 21, 10, 10);
     t->mode0 = mode0;
 
-    if (min_lod < float_8066C030) {
-        min_lod = float_8066C030;
-    } else if (min_lod > float_8066C034) {
-        min_lod = float_8066C034;
+    if (min_lod < 0.0f) {
+        min_lod = 0.0f;
+    } else if (min_lod > 10.0f) {
+        min_lod = 10.0f;
     }
-    lmin = (s32)(f32)(float_8066C010[0] * min_lod);
+    lmin = (s32)(f32)(16.0f * min_lod);
 
-    if (max_lod < float_8066C030) {
-        max_lod = float_8066C030;
-    } else if (max_lod > float_8066C034) {
-        max_lod = float_8066C034;
+    if (max_lod < 0.0f) {
+        max_lod = 0.0f;
+    } else if (max_lod > 10.0f) {
+        max_lod = 10.0f;
     }
-    lmax = (s32)(f32)(float_8066C010[0] * max_lod);
+    lmax = (s32)(f32)(16.0f * max_lod);
 
     mode1 = t->mode1;
     mode1 = __rlwimi(mode1, (u32)lmin, 0, 24, 31);
@@ -552,7 +540,7 @@ void GXInitTexObjFilter(GXTexObj* obj, GXTexFilter min_filt, GXTexFilter mag_fil
     mode0 = __rlwimi(mode0, magBits, 31, 27, 27);
     t->mode0 = mode0;
 
-    minHw = lbl_80665A40[min_filt];
+    minHw = GX2HWFiltConv[min_filt];
     mode0 = __rlwimi(mode0, minHw, 5, 24, 26);
     t->mode0 = mode0;
 }
@@ -615,19 +603,19 @@ void GXGetTexObjLODAll(GXTexObj* tex_obj, GXTexFilter* min_filt, GXTexFilter* ma
 
     mode1 = t->mode1;
     mode0 = t->mode0;
-    filtConv = (const u8*)lbl_80665A48;
+    filtConv = HW2GXFiltConv;
 
     *min_filt = (GXTexFilter)filtConv[TX_SETMODE0_GET_MIN_FILTER(mode0)];
     *mag_filt = (GXTexFilter)TX_SETMODE0_GET_MAG_FILTER(mode0);
 
     minLodByte = TX_SETMODE1_GET_MINLOD(mode1);
-    *min_lod = (f32)(u32)minLodByte * float_8066C038;
+    *min_lod = (f32)(u32)minLodByte * 0.0625f;
 
     maxLodByte = TX_SETMODE1_GET_MAXLOD(mode1);
-    *max_lod = (f32)(u32)maxLodByte * float_8066C038;
+    *max_lod = (f32)(u32)maxLodByte * 0.0625f;
 
     lodBiasRaw = (s16)TX_SETMODE0_GET_LODBIAS(mode0);
-    *lod_bias = (f32)(s8)lodBiasRaw * float_8066C03C;
+    *lod_bias = (f32)(s8)lodBiasRaw * 0.03125f;
 
     *bias_clamp = (GXBool)TX_SETMODE0_GET_LODCLAMP(mode0);
     *do_edge_lod = (GXBool)!TX_SETMODE0_GET_DIAGLOD_ENABLE(mode0);
@@ -639,99 +627,35 @@ u32 GXGetTexObjTlut(GXTexObj* tex_obj) {
     return t->tlutName;
 }
 
-void GXLoadTexObjPreLoaded(GXTexObj* obj, GXTexRegion* region, GXTexMapID id) {
-    volatile void* pipe;
+void GXLoadTexObjPreLoaded(const GXTexObj* obj, const GXTexRegion* region, GXTexMapID id) {
     GXTexObjImpl* t = (GXTexObjImpl*)obj;
     GXTexRegionImpl* r = (GXTexRegionImpl*)region;
-    u32 mode0Val;
-    u32 mode1Val;
-    u32 image0Val;
-    u32 image1Val;
-    u32 image2Val;
-    u32 image3Val;
-    u8 mode0Id;
-    u8 mode1Id;
-    u8 image0Id;
-    u8 image1Id;
-    u8 image2Id;
-    u8 image3Id;
-    u8 flags;
-    const u8* tblMode0 = (const u8*)lbl_80665A08;
-    const u8* tblMode1 = (const u8*)lbl_80665A10;
-    const u8* tblImage0 = (const u8*)lbl_80665A18;
-    const u8* tblImage1 = (const u8*)lbl_80665A20;
-    const u8* tblImage2 = (const u8*)lbl_80665A28;
-    const u8* tblImage3 = (const u8*)lbl_80665A30;
+    GXTlutRegionImpl* tlr;
 
-    /* Retail lbzx order: mode0, mode1, image0, image2, image1, image3. */
-    mode0Val = t->mode0;
-    mode0Id = tblMode0[id];
-    mode0Val = __rlwimi(mode0Val, mode0Id, 24, 0, 7);
+    GX_BP_SET_OPCODE(t->mode0, GXTexMode0Ids[id]);
+    GX_BP_SET_OPCODE(t->mode1, GXTexMode1Ids[id]);
+    GX_BP_SET_OPCODE(t->image0, GXTexImage0Ids[id]);
+    GX_BP_SET_OPCODE(r->image1, GXTexImage1Ids[id]);
+    GX_BP_SET_OPCODE(r->image2, GXTexImage2Ids[id]);
+    GX_BP_SET_OPCODE(t->image3, GXTexImage3Ids[id]);
 
-    mode1Val = t->mode1;
-    mode1Id = tblMode1[id];
-    image0Id = tblImage0[id];
-    mode1Val = __rlwimi(mode1Val, mode1Id, 24, 0, 7);
-    image2Id = tblImage2[id];
-    image1Id = tblImage1[id];
-    image3Id = tblImage3[id];
+    GX_BP_LOAD_REG(t->mode0);
+    GX_BP_LOAD_REG(t->mode1);
+    GX_BP_LOAD_REG(t->image0);
+    GX_BP_LOAD_REG(r->image1);
+    GX_BP_LOAD_REG(r->image2);
+    GX_BP_LOAD_REG(t->image3);
 
-    image0Val = t->image0;
-    image0Val = __rlwimi(image0Val, image0Id, 24, 0, 7);
-
-    /* Initialized at first BP use; keeps params colored first. */
-    pipe = (volatile void*)&WGPIPE;
-    *(volatile u8*)pipe = GX_FIFO_CMD_LOAD_BP_REG;
-    image1Val = r->image1;
-    image1Val = __rlwimi(image1Val, image1Id, 24, 0, 7);
-    *(volatile u32*)pipe = mode0Val;
-
-    image2Val = r->image2;
-    image2Val = __rlwimi(image2Val, image2Id, 24, 0, 7);
-    *(volatile u8*)pipe = GX_FIFO_CMD_LOAD_BP_REG;
-    flags = t->flags;
-    *(volatile u32*)pipe = mode1Val;
-
-    image3Val = t->image3;
-    *(volatile u8*)pipe = GX_FIFO_CMD_LOAD_BP_REG;
-    image3Val = __rlwimi(image3Val, image3Id, 24, 0, 7);
-    *(volatile u32*)pipe = image0Val;
-
-    *(volatile u8*)pipe = GX_FIFO_CMD_LOAD_BP_REG;
-    *(volatile u32*)pipe = image1Val;
-    *(volatile u8*)pipe = GX_FIFO_CMD_LOAD_BP_REG;
-    *(volatile u32*)pipe = image2Val;
-
-    /* stb for image3 lands before these stores; stw follows. */
-    *(volatile u8*)pipe = GX_FIFO_CMD_LOAD_BP_REG;
-    t->mode0 = mode0Val;
-    t->mode1 = mode1Val;
-    t->image0 = image0Val;
-    r->image1 = image1Val;
-    r->image2 = image2Val;
-    t->image3 = image3Val;
-    *(volatile u32*)pipe = image3Val;
-
-    /* rlwinm. flags bit1 - skip tlut when set. */
-    if ((flags & 2) == 0) {
-        GXTlutRegionImpl* tlr =
-            (GXTlutRegionImpl*)(gxdt->tlutRegionCallback)(t->tlutName);
-        const u8* tblTlut = (const u8*)lbl_80665A38;
-        u32 tlutVal = tlr->tlutObj.tlut;
-        u8 tlutId = tblTlut[id];
-        tlutVal = __rlwimi(tlutVal, tlutId, 24, 0, 7);
-        tlr->tlutObj.tlut = tlutVal;
-        *(volatile u8*)pipe = GX_FIFO_CMD_LOAD_BP_REG;
-        *(volatile u32*)pipe = tlr->tlutObj.tlut;
+    if ((t->flags & 2) == 0) {
+        tlr = (GXTlutRegionImpl*)(gxdt->tlutRegionCallback)(t->tlutName);
+        GX_BP_SET_OPCODE(tlr->tlutObj.tlut, GXTexTlutIds[id]);
+        GX_BP_LOAD_REG(tlr->tlutObj.tlut);
     }
 
-    {
-        GXData* gx = gxdt;
-        gx->tImage0[id] = t->image0;
-        gx->tMode0[id] = t->mode0;
-        gx->gxDirtyFlags |= GX_DIRTY_SU_TEX;
-        gx->lastWriteWasXF = 0;
-    }
+    gxdt->tImage0[id] = t->image0;
+    gxdt->tMode0[id] = t->mode0;
+    gxdt->gxDirtyFlags |= GX_DIRTY_SU_TEX;
+    gxdt->lastWriteWasXF = 0;
 }
 
 void GXLoadTexObj(const GXTexObj* obj, GXTexMapID id) {
@@ -871,6 +795,18 @@ void GXSetTexCoordScaleManually(GXTexCoordID coord, GXBool enable, u16 ss, u16 t
         GX_BP_SET_SU_SIZE_SCALE(gxdt->suTs0[coord], (u16)(ss - 1));
         GX_BP_SET_SU_SIZE_SCALE(gxdt->suTs1[coord], (u16)(ts - 1));
 
+        GX_BP_LOAD_REG(gxdt->suTs0[coord]);
+        GX_BP_LOAD_REG(gxdt->suTs1[coord]);
+        gxdt->lastWriteWasXF = FALSE;
+    }
+}
+
+void GXSetTexCoordCylWrap(GXTexCoordID coord, GXBool s_enable, GXBool t_enable) {
+    GX_BP_SET_SU_SIZE_CYLINDRICWRAP(gxdt->suTs0[coord], s_enable);
+    GX_BP_SET_SU_SIZE_CYLINDRICWRAP(gxdt->suTs1[coord], t_enable);
+
+    /* Retail beqlr after and.: flush only when the coord is manually enabled. */
+    if (gxdt->tcsManEnab & (1 << coord)) {
         GX_BP_LOAD_REG(gxdt->suTs0[coord]);
         GX_BP_LOAD_REG(gxdt->suTs1[coord]);
         gxdt->lastWriteWasXF = FALSE;
@@ -1034,17 +970,5 @@ void __GXSetTmemConfig(u32 config) {
         GX_BP_LOAD_REG(0xAF0D9C00);
         GX_BP_LOAD_REG(0xB30DDC00);
         break;
-    }
-}
-
-void GXSetTexCoordCylWrap(GXTexCoordID coord, GXBool s_enable, GXBool t_enable) {
-    GX_BP_SET_SU_SIZE_CYLINDRICWRAP(gxdt->suTs0[coord], s_enable);
-    GX_BP_SET_SU_SIZE_CYLINDRICWRAP(gxdt->suTs1[coord], t_enable);
-
-    /* Retail beqlr after and.: flush only when the coord is manually enabled. */
-    if (gxdt->tcsManEnab & (1 << coord)) {
-        GX_BP_LOAD_REG(gxdt->suTs0[coord]);
-        GX_BP_LOAD_REG(gxdt->suTs1[coord]);
-        gxdt->lastWriteWasXF = FALSE;
     }
 }

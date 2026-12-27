@@ -51,11 +51,14 @@ void fn_80698EF0(MD5Context* context) {
 
 // 0x80698F30
 void fn_80698F30(MD5Context* context, const u8* data, u32 size) {
-    u32 used = (u32)context->count & 63;
-    u32 rest = 64 - used;
+    u64 count = context->count;
+    u32 used;
+    u32 rest;
     s32 blocks;
 
-    context->count += size;
+    context->count = count + size;
+    used = (u32)count & 63;
+    rest = 64 - used;
     if (rest > size) {
         if (size != 0) {
             memcpy(context->buffer + used, data, size);

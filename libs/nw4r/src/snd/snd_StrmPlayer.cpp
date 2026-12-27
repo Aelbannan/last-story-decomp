@@ -4,20 +4,11 @@
 #include <climits>
 #include <cstring>
 
-// Retail .sdata2 pool is [0.0f, 2^52 signed, 2^52 unsigned, 1.0f, 127.0f,
-// 63.0f]: a dead-stripped function before InitParam created 0.0f and both
-// int->float magics first. InitParam references the 0.0f/1.0f slots by name
-// so the compiler-built pool (from UpdateVoiceParams) keeps that order.
-extern const f32 lbl_80889268; // 0.0f
-extern const f32 lbl_80889280; // 1.0f
-extern const f32 lbl_80889284; // 127.0f
-extern const f32 lbl_80889288; // 63.0f
-
 namespace nw4r {
 namespace snd {
 namespace detail {
 
-u8 StrmPlayer::sLoadBuffer[LOAD_BUFFER_SIZE];
+u8 StrmPlayer::sLoadBuffer[LOAD_BUFFER_SIZE] __attribute__((aligned(32)));
 OSMutex StrmPlayer::sLoadBufferMutex;
 bool StrmPlayer::sStaticInitFlag;
 
@@ -348,6 +339,33 @@ u32 StrmPlayer::GetPlaySamplePosition() const {
     return t2 + sample;
 }
 
+f32 StrmPlayer::GetFilledBufferPercentage() const {
+    SoundThread::AutoLock lock;
+
+    if (!mActiveFlag) {
+        return 0.0f;
+    }
+    if (!mTracks[0].activeFlag) {
+        return 0.0f;
+    }
+    if (!mPreparedFlag) {
+        return 100.0f * (mBufferBlockCountBase - mPrepareCounter) /
+               mBufferBlockCountBase;
+    }
+
+    u32 sample = 0;
+    if (mTracks[0].voice) {
+        sample = mTracks[0].voice->GetCurrentPlayingSample();
+    }
+
+    int blockSample = sample - mPlayingBufferBlockIndex * mStrmInfo.blockSamples;
+    f32 emptyBlocks = static_cast<f32>(blockSample) / mStrmInfo.blockSamples +
+                      mStrmDataLoadTaskList.GetSize();
+    int maxBlocks = mBufferBlockCountBase - 1;
+    f32 percentage = 100.0f * (maxBlocks - emptyBlocks) / maxBlocks;
+    return ut::Max(percentage, 0.0f);
+}
+
 void StrmPlayer::InitParam() {
     BasicPlayer::InitParam();
 
@@ -374,8 +392,8 @@ void StrmPlayer::InitParam() {
 
     for (int i = 0; i < 8; i++) {
         mTracks[i].activeFlag = false;
-        mTracks[i].volume = lbl_80889280;
-        mTracks[i].pan = lbl_80889268;
+        mTracks[i].volume = 1.0f;
+        mTracks[i].pan = 0.0f;
         mTracks[i].voice = NULL;
     }
 
@@ -422,13 +440,14 @@ bool StrmPlayer::LoadHeader(ut::FileStream* pFileStream,
         }
 
         if (offset != 0) {
+            int sampleOffset;
             if (offsetType == START_OFFSET_TYPE_SAMPLE) {
-                // Already a sample index
+                sampleOffset = offset;
             } else if (offsetType == START_OFFSET_TYPE_MILLISEC) {
-                offset = offset * mStrmInfo.sampleRate / 1000;
+                sampleOffset = offset * mStrmInfo.sampleRate / 1000;
             }
 
-            s32 block = offset / static_cast<s32>(mStrmInfo.blockSamples);
+            s32 block = sampleOffset / static_cast<s32>(mStrmInfo.blockSamples);
 
             u16 yn1[STRM_CHANNEL_MAX];
             u16 yn2[STRM_CHANNEL_MAX];
@@ -723,28 +742,28 @@ void StrmPlayer::UpdateVoiceParams(StrmTrack* pTrack) {
         return;
     }
 
-    f32 volume = lbl_80889280;
+    f32 volume = 1.0f;
     volume *= GetVolume();
-    volume *= pTrack->info.volume / lbl_80889284;
+    volume *= pTrack->info.volume / 127.0f;
     volume *= pTrack->volume;
 
-    f32 pitchRatio = lbl_80889280;
+    f32 pitchRatio = 1.0f;
     pitchRatio *= GetPitch();
 
-    f32 pan = lbl_80889268;
+    f32 pan = 0.0f;
     pan += GetPan();
     if (pTrack->info.pan <= 1) {
-        pan += (pTrack->info.pan - 63) / lbl_80889288;
+        pan += (pTrack->info.pan - 63) / 63.0f;
     } else {
-        pan += (pTrack->info.pan - 64) / lbl_80889288;
+        pan += (pTrack->info.pan - 64) / 63.0f;
     }
 
     pan += pTrack->pan;
 
-    f32 surroundPan = lbl_80889268;
+    f32 surroundPan = 0.0f;
     surroundPan += GetSurroundPan();
 
-    f32 lpfFreq = lbl_80889280;
+    f32 lpfFreq = 1.0f;
     lpfFreq += GetLpfFreq();
 
     int biquadType = GetBiquadFilterType();
@@ -753,12 +772,12 @@ void StrmPlayer::UpdateVoiceParams(StrmTrack* pTrack) {
     int remoteFilter = 0;
     remoteFilter += GetRemoteFilter();
 
-    f32 mainSend = lbl_80889268;
+    f32 mainSend = 0.0f;
     mainSend += GetMainSend();
 
     f32 fxSend[AUX_BUS_NUM];
     for (int i = 0; i < AUX_BUS_NUM; i++) {
-        fxSend[i] = lbl_80889268;
+        fxSend[i] = 0.0f;
         fxSend[i] += GetFxSend(static_cast<AuxBus>(i));
     }
 

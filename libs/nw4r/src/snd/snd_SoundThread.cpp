@@ -1,8 +1,3 @@
-// The retail frame-processing method is named FrameProcess(); the shared
-// header (read-only in this session) still declares it as SoundThreadProc.
-// Local alias so this TU defines the member under the retail name.
-#define SoundThreadProc FrameProcess
-
 #include <nw4r/snd.h>
 #include <nw4r/ut.h>
 
@@ -12,7 +7,7 @@ namespace nw4r {
 namespace snd {
 namespace detail {
 
-SoundThread::SoundThread() : mStackEnd(NULL), mCreateFlag(false) {
+SoundThread::SoundThread() : mStackEnd(NULL), mCreateFlag(false), mPauseFlag(false) {
     OSInitMessageQueue(&mMsgQueue, mMsgBuffer, MSG_QUEUE_CAPACITY);
     OSInitThreadQueue(&mThreadQueue);
     OSInitMutex(&mMutex);
@@ -54,12 +49,11 @@ void SoundThread::Shutdown() {
     mCreateFlag = false;
 }
 
-void SoundThread::AxCallbackFunc() {
-    GetInstance().AxCallbackProc();
-}
-
 void SoundThread::AxCallbackProc() {
-    OSSendMessage(&mMsgQueue, reinterpret_cast<OSMessage>(MSG_AX_CALLBACK), 0);
+    if (!mPauseFlag) {
+        OSSendMessage(&mMsgQueue, reinterpret_cast<OSMessage>(MSG_AX_CALLBACK),
+                      0);
+    }
 
     NW4R_UT_LINKLIST_FOREACH_SAFE (it, mPlayerCallbackList,
                                    { it->OnUpdateVoiceSoundThread(); })
@@ -67,16 +61,33 @@ void SoundThread::AxCallbackProc() {
     VoiceManager::GetInstance().NotifyVoiceUpdate();
 }
 
+void SoundThread::AxCallbackFunc() {
+    GetInstance().AxCallbackProc();
+}
+
+void SoundThread::SoundThreadProc() {
+    AxManager::GetInstance().RegisterCallback(&mAxCallbackNode, AxCallbackFunc);
+
+    OSMessage msg;
+    while (true) {
+        OSReceiveMessage(&mMsgQueue, &msg, OS_MSG_BLOCKING);
+
+        if (reinterpret_cast<u32>(msg) == MSG_AX_CALLBACK) {
+            FrameProcess();
+        } else if (reinterpret_cast<u32>(msg) == MSG_SHUTDOWN) {
+            break;
+        }
+    }
+
+    NW4R_UT_LINKLIST_FOREACH_SAFE (it, mPlayerCallbackList,
+                                   { it->OnShutdownSoundThread(); })
+
+    AxManager::GetInstance().UnregisterCallback(&mAxCallbackNode);
+}
+
 void* SoundThread::SoundThreadFunc(void* pArg) {
     SoundThread* p = static_cast<SoundThread*>(pArg);
-
-    AxManager::GetInstance().RegisterCallback(&p->mAxCallbackNode,
-                                              AxCallbackFunc);
-
-    p->FrameProcess();
-
-    AxManager::GetInstance().UnregisterCallback(&p->mAxCallbackNode);
-
+    p->SoundThreadProc();
     return NULL;
 }
 
@@ -91,42 +102,28 @@ void SoundThread::UnregisterPlayerCallback(PlayerCallback* pCallback) {
 }
 
 void SoundThread::FrameProcess() {
-    OSMessage msg;
+    ut::detail::AutoLock<OSMutex> lock(mMutex);
 
-    while (true) {
-        OSReceiveMessage(&mMsgQueue, &msg, OS_MSG_BLOCKING);
+    NW4R_UT_LINKLIST_FOREACH_SAFE (it, mSoundFrameCallbackList,
+                                   { it->OnBeginSoundFrame(); })
 
-        if (reinterpret_cast<u32>(msg) == MSG_AX_CALLBACK) {
-            ut::detail::AutoLock<OSMutex> lock(mMutex);
+    u32 start = OSGetTick();
+    {
+        AxVoiceManager::GetInstance().FreeAllReservedAxVoice();
+        AxManager::GetInstance().Update();
 
-            NW4R_UT_LINKLIST_FOREACH_SAFE (it, mSoundFrameCallbackList,
-                                           { it->OnBeginSoundFrame(); })
+        NW4R_UT_LINKLIST_FOREACH_SAFE (it, mPlayerCallbackList,
+                                       { it->OnUpdateFrameSoundThread(); })
 
-            u32 start = OSGetTick();
-            {
-                AxVoiceManager::GetInstance().FreeAllReservedAxVoice();
-                AxManager::GetInstance().Update();
+        ChannelManager::GetInstance().UpdateAllChannel();
 
-                NW4R_UT_LINKLIST_FOREACH_SAFE (it, mPlayerCallbackList,
-                                               { it->OnUpdateFrameSoundThread(); })
-
-                ChannelManager::GetInstance().UpdateAllChannel();
-
-                (void)Util::CalcRandom();
-                VoiceManager::GetInstance().UpdateAllVoices();
-            }
-            mProcessTick = OSGetTick() - start;
-
-            NW4R_UT_LINKLIST_FOREACH_SAFE (it, mSoundFrameCallbackList,
-                                           { it->OnEndSoundFrame(); })
-
-        } else if (reinterpret_cast<u32>(msg) == MSG_SHUTDOWN) {
-            NW4R_UT_LINKLIST_FOREACH_SAFE (it, mPlayerCallbackList,
-                                           { it->OnShutdownSoundThread(); })
-
-            break;
-        }
+        (void)Util::CalcRandom();
+        VoiceManager::GetInstance().UpdateAllVoices();
     }
+    mProcessTick = OSGetTick() - start;
+
+    NW4R_UT_LINKLIST_FOREACH_SAFE (it, mSoundFrameCallbackList,
+                                   { it->OnEndSoundFrame(); })
 }
 
 } // namespace detail

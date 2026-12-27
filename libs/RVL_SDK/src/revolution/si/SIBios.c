@@ -1,5 +1,6 @@
 #include <revolution/OS.h>
 #include <revolution/SI.h>
+#include <revolution/OS/OSSerial.h>
 #include <revolution/VI.h>
 
 typedef enum {
@@ -33,19 +34,19 @@ typedef struct SIPacket {
 const char* __SIVersion =
     "<< RVL_SDK - SI \trelease build: Aug 23 2010 17:33:18 (0x4302_145) >>";
 
-SIMain Si = {SI_CHAN_NONE};
-u32 Type[SI_MAX_CHAN] = {SI_ERROR_NOREP, SI_ERROR_NOREP, SI_ERROR_NOREP,
+static SIMain Si = {SI_CHAN_NONE};
+static u32 Type[SI_MAX_CHAN] = {SI_ERROR_NOREP, SI_ERROR_NOREP, SI_ERROR_NOREP,
                          SI_ERROR_NOREP};
 
-SIPacket Packet[SI_MAX_CHAN];
-s64 XferTime[SI_MAX_CHAN];
-s64 TypeTime[SI_MAX_CHAN];
-BOOL InputBufferValid[SI_MAX_CHAN];
-u32 InputBuffer[SI_MAX_CHAN][2];
-OSInterruptHandler RDSTHandler[SI_MAX_CHAN];
-u32 InputBufferVcount[SI_MAX_CHAN];
-OSAlarm Alarm[SI_MAX_CHAN];
-SICallback TypeCallback[SI_MAX_CHAN][SI_MAX_TYPE];
+static SIPacket Packet[SI_MAX_CHAN] = {0};
+static s64 XferTime[SI_MAX_CHAN];
+static s64 TypeTime[SI_MAX_CHAN];
+static BOOL InputBufferValid[SI_MAX_CHAN];
+static u32 InputBuffer[SI_MAX_CHAN][2];
+static OSInterruptHandler RDSTHandler[SI_MAX_CHAN];
+static volatile u32 InputBufferVcount[SI_MAX_CHAN];
+static OSAlarm Alarm[SI_MAX_CHAN];
+static SICallback TypeCallback[SI_MAX_CHAN][SI_MAX_TYPE];
 u32 __PADFixBits;
 
 static void SIClearTCInterrupt(void) {
@@ -57,10 +58,11 @@ static void SIClearTCInterrupt(void) {
     SI_HW_REGS[SI_SICOMSCR] = csr;
 }
 
+static BOOL __SITransfer(s32 chan, void* outAddr, u32 outSize, void* inAddr,
+                         u32 inSize, SICallback callback);
 static void GetTypeCallback(s32 chan, u32 status, OSContext* ctx);
 static void SIInterruptHandler(s16 intr, OSContext* ctx);
-u32 CompleteTransfer(void);
-u32 CompleteTransfer(void) {
+static u32 CompleteTransfer(void) {
     u32 i;
     u32 sr;
     u8* dst;
@@ -112,114 +114,129 @@ u32 CompleteTransfer(void) {
     return sr;
 }
 
-static void SIInterruptHandler(s16 intr, OSContext* ctx) {
-    u32 comsr;
-    u32 csr;
-    s32 chan;
-    u32 sr;
-    SICallbackCtx callback;
-    s32 i;
-    s32 chan2;
-    SIPacket* p;
-    s64 now;
-    s64 wait;
-    u32 line;
-    u32 poll;
-    u32 v;
-    u32 hi;
+static BOOL SIIsChanBusy(s32 chan) {
+    return Packet[chan].chan != SI_CHAN_NONE || Si.chan == chan;
+}
+
+static void SITransferNext(s32 chan) {
+    int i;
+    SIPacket* packet;
+
+    for (i = 0; i < SI_MAX_CHAN; i++) {
+        chan++;
+        chan %= SI_MAX_CHAN;
+        packet = &Packet[chan];
+
+        if (packet->chan != SI_CHAN_NONE && packet->fire <= __OSGetSystemTime()) {
+            if (__SITransfer(packet->chan, packet->outAddr, packet->outSize,
+                             packet->inAddr, packet->inSize, packet->callback)) {
+                OSCancelAlarm(&Alarm[chan]);
+                packet->chan = SI_CHAN_NONE;
+            }
+            break;
+        }
+    }
+}
+
+static u32 SIGetStatus(s32 chan) {
     BOOL enabled;
+    u32 sr;
+    int shift;
+
+    enabled = OSDisableInterrupts();
+
+    sr = SI_HW_REGS[SI_SISR];
+    shift = ((SI_MAX_CHAN - 1) - chan) * 8;
+    sr >>= shift;
+
+    if (sr & SI_ERROR_NOREP) {
+        if (!(Type[chan] & SI_ERROR_BUSY)) {
+            Type[chan] = SI_ERROR_NOREP;
+        }
+    }
+
+    OSRestoreInterrupts(enabled);
+    return sr;
+}
+
+static BOOL SIGetResponseRaw(s32 chan) {
+    u32 sr;
+
+    sr = SIGetStatus(chan);
+    if (sr & SI_ERROR_RDST) {
+        InputBuffer[chan][0] = SI_HW_REGS[3 * chan + 1];
+        InputBuffer[chan][1] = SI_HW_REGS[3 * chan + 2];
+        InputBufferValid[chan] = TRUE;
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+static void SIInterruptHandler(s16 intr, OSContext* ctx) {
     static u32 cmdTypeAndStatus;
+    u32 reg;
 
-    comsr = SI_HW_REGS[SI_SICOMSCR];
+    reg = SI_HW_REGS[SI_SICOMSCR];
 
-    if ((comsr & 0xC0000000) == 0xC0000000) {
+    if ((reg & (SI_SICOMCSR_TCINT | SI_SICOMCSR_TCINTMSK)) ==
+        (SI_SICOMCSR_TCINT | SI_SICOMCSR_TCINTMSK)) {
+        s32 chan;
+        u32 sr;
+        SICallbackCtx callback;
+
         chan = Si.chan;
         sr = CompleteTransfer();
         callback = Si.callback;
         Si.callback = NULL;
 
-        chan2 = chan;
-        for (i = 0; i < SI_MAX_CHAN; i++) {
-            chan2 = (chan2 + 1) % SI_MAX_CHAN;
-            p = &Packet[chan2];
-            if (p->chan == SI_CHAN_NONE) {
-                continue;
-            }
-            now = __OSGetSystemTime();
-            if (now < p->fire) {
-                continue;
-            }
-            if (__SITransfer(p->chan, p->outAddr, p->outSize, p->inAddr,
-                             p->inSize, p->callback)) {
-                OSCancelAlarm(&Alarm[chan2]);
-                p->chan = SI_CHAN_NONE;
-            }
-            break;
-        }
+        SITransferNext(chan);
 
         if (callback != NULL) {
             callback(chan, sr, ctx);
         }
 
-        csr = SI_HW_REGS[SI_SISR];
-        csr &= 0x0F000000 >> (chan * 8);
-        SI_HW_REGS[SI_SISR] = csr;
+        sr = SI_HW_REGS[SI_SISR];
+        sr &= (SI_SISR_UNRUN0 | SI_SISR_OVRUN0 | SI_SISR_COLL0 | SI_SISR_NOREP0) >>
+              (chan * 8);
+        SI_HW_REGS[SI_SISR] = sr;
 
-        if (Type[chan] == SI_ERROR_BUSY) {
-            BOOL pending = Packet[chan].chan != SI_CHAN_NONE || Si.chan == chan;
-            if (!pending) {
-                v = *(volatile u32*)0x800000F8;
-                hi = __mulhwu(0x431BDE83, v >> 2);
-                wait = ((hi >> 15) + (((hi << 23) | (hi >> 9)) & 0x7FFFC0)) >> 3;
-                SITransfer(chan, &cmdTypeAndStatus, 1, &Type[chan], 3,
-                           (SICallback)GetTypeCallback, wait);
-            }
+        if (Type[chan] == SI_ERROR_BUSY && !SIIsChanBusy(chan)) {
+            SITransfer(chan, &cmdTypeAndStatus, 1, &Type[chan], 3,
+                       (SICallback)GetTypeCallback, OS_USEC_TO_TICKS(65));
         }
     }
 
-    if ((comsr & 0x18000000) == 0x18000000) {
-        line = VIGetCurrentLine() + 1;
-        poll = (Si.poll >> 6) & 0x3FF;
+    if ((reg & (SI_SICOMCSR_RDSTINT | SI_SICOMCSR_RDSTINTMSK)) ==
+        (SI_SICOMCSR_RDSTINT | SI_SICOMCSR_RDSTINTMSK)) {
+        int i;
+        u32 vcount;
+        u32 x;
+
+        vcount = VIGetCurrentLine() + 1;
+        x = (Si.poll & SI_SIPOLL_X) >> 16;
 
         for (i = 0; i < SI_MAX_CHAN; i++) {
-            u32 sr2;
-            BOOL rdst;
-
-            enabled = OSDisableInterrupts();
-            sr2 = SI_HW_REGS[SI_SISR] >> ((SI_MAX_CHAN - 1) - i) * 8;
-            if ((sr2 & SI_ERROR_NOREP) && !(Type[i] & SI_ERROR_BUSY)) {
-                Type[i] = SI_ERROR_NOREP;
-            }
-            OSRestoreInterrupts(enabled);
-            if (sr2 & SI_ERROR_RDST) {
-                rdst = TRUE;
-                InputBuffer[i][0] = SI_HW_REGS[3 * i + 1];
-                InputBuffer[i][1] = SI_HW_REGS[3 * i + 2];
-                InputBufferValid[i] = TRUE;
-            } else {
-                rdst = FALSE;
-            }
-            if (rdst) {
-                InputBufferVcount[i] = line;
+            if (SIGetResponseRaw(i)) {
+                InputBufferVcount[i] = vcount;
             }
         }
 
         for (i = 0; i < SI_MAX_CHAN; i++) {
-            if (Si.poll & (0x80000000 >> (24 + i))) {
-                if (InputBufferVcount[i] != 0) {
-                    if ((InputBufferVcount[i] + (poll >> 1)) >= line) {
-                        continue;
-                    }
-                    return;
-                }
+            if (!(Si.poll & (0x80000000 >> (24 + i)))) {
+                continue;
+            }
+
+            if (InputBufferVcount[i] == 0 ||
+                InputBufferVcount[i] + (x / 2) < vcount) {
                 return;
             }
         }
 
-        InputBufferVcount[0] = 0;
-        InputBufferVcount[1] = 0;
-        InputBufferVcount[2] = 0;
-        InputBufferVcount[3] = 0;
+        for (i = 0; i < SI_MAX_CHAN; i++) {
+            InputBufferVcount[i] = 0;
+        }
+
         for (i = 0; i < SI_MAX_CHAN; i++) {
             if (RDSTHandler[i] != NULL) {
                 RDSTHandler[i](intr, ctx);
@@ -227,7 +244,6 @@ static void SIInterruptHandler(s16 intr, OSContext* ctx) {
         }
     }
 }
-
 
 void SIInit(void) {
     static BOOL Initialized = FALSE;
@@ -371,12 +387,11 @@ static void AlarmHandler(OSAlarm* alarm, OSContext* ctx) {
 
 BOOL SITransfer(s32 chan, void* outAddr, u32 outSize, void* inAddr, u32 inSize,
                 SICallback callback, s64 wait) {
-    SIPacket* packet;
-    s64 start;
-    s64 fire;
     BOOL enabled;
+    SIPacket* packet = &Packet[chan];
+    s64 now;
+    s64 fire;
 
-    packet = &Packet[chan];
     enabled = OSDisableInterrupts();
 
     if (packet->chan != SI_CHAN_NONE || Si.chan == chan) {
@@ -384,11 +399,16 @@ BOOL SITransfer(s32 chan, void* outAddr, u32 outSize, void* inAddr, u32 inSize,
         return FALSE;
     }
 
-    start = __OSGetSystemTime();
-    fire = wait == 0 ? start : wait + XferTime[chan];
+    now = __OSGetSystemTime();
+    if (wait == 0) {
+        fire = now;
+    } else {
+        fire = XferTime[chan] + wait;
+    }
 
-    if (start < fire) {
-        OSSetAlarm(&Alarm[chan], fire - start, AlarmHandler);
+    if (now < fire) {
+        wait = fire - now;
+        OSSetAlarm(&Alarm[chan], wait, AlarmHandler);
     } else if (__SITransfer(chan, outAddr, outSize, inAddr, inSize, callback)) {
         OSRestoreInterrupts(enabled);
         return TRUE;
@@ -406,69 +426,75 @@ BOOL SITransfer(s32 chan, void* outAddr, u32 outSize, void* inAddr, u32 inSize,
     return TRUE;
 }
 
+static void CallTypeAndStatusCallback(s32 chan, u32 type) {
+    SICallback callback;
+    int i;
+
+    for (i = 0; i < SI_MAX_TYPE; i++) {
+        callback = TypeCallback[chan][i];
+        if (callback != NULL) {
+            TypeCallback[chan][i] = NULL;
+            callback(chan, type);
+        }
+    }
+}
+
 static void GetTypeCallback(s32 chan, u32 status, OSContext* ctx) {
+    static u32 cmdFixDevice[SI_MAX_CHAN];
     u32 type;
     u32 chanBit;
-    u32 fix;
-    s32 i;
+    BOOL fix;
     u32 id;
-    u32 cmd;
-    static u32 cmdFixDevice[SI_MAX_CHAN];
 
     Type[chan] &= ~SI_ERROR_BUSY;
     Type[chan] |= status;
     TypeTime[chan] = __OSGetSystemTime();
+
     type = Type[chan];
-    chanBit = 0x80000000 >> chan;
-    fix = __PADFixBits & chanBit;
+
+    chanBit = SI_CHAN0_BIT >> chan;
+    fix = (BOOL)(__PADFixBits & chanBit);
     __PADFixBits &= ~chanBit;
 
-    if ((status & 0xF) || (type & 0x18000000) != 0x08000000 ||
-        !(type & 0x80000000) || (type & 0x04000000)) {
+    if ((status & (SI_ERROR_UNDER_RUN | SI_ERROR_OVER_RUN | SI_ERROR_COLLISION |
+                   SI_ERROR_NO_RESPONSE)) ||
+        (type & SI_TYPE_MASK) != SI_TYPE_DOLPHIN || !(type & SI_GC_WIRELESS) ||
+        (type & SI_WIRELESS_IR)) {
         OSSetWirelessID(chan, 0);
-        type = Type[chan];
-        i = 0;
-        while (i < SI_MAX_TYPE) {
-            SICallback cb = TypeCallback[chan][i];
-            if (cb != NULL) {
-                TypeCallback[chan][i] = NULL;
-                cb(chan, type);
-            }
-            i++;
-        }
+        CallTypeAndStatusCallback(chan, Type[chan]);
         return;
     }
 
-    id = OSGetWirelessID(chan) << 8;
+    id = (u32)(OSGetWirelessID(chan) << 8);
 
-    if (fix && (id & 0x00100000)) {
-        u32* fixDev = &cmdFixDevice[chan];
-        cmd = (id & 0xCFFF00) | 0x4E100000;
-        *fixDev = cmd;
+    if (fix && (id & SI_WIRELESS_FIX_ID)) {
+        cmdFixDevice[chan] = 0x4E << 24 | (id & SI_WIRELESS_TYPE_ID) | SI_WIRELESS_FIX_ID;
         Type[chan] = SI_ERROR_BUSY;
-        SITransfer(chan, fixDev, 3, &Type[chan], 3, (SICallback)GetTypeCallback,
-                   0);
+        SITransfer(chan, &cmdFixDevice[chan], 3, &Type[chan], 3,
+                   (SICallback)GetTypeCallback, 0);
         return;
     }
 
-    if (type & 0x00100000) {
-        if ((id & 0xCFFF00) != (type & 0xCFFF00)) {
-            if (!(id & 0x00100000)) {
-                id = (type & 0xCFFF00) | 0x00100000;
-                OSSetWirelessID(chan, (u16)(id >> 8));
+    if (type & SI_WIRELESS_FIX_ID) {
+        if ((id & SI_WIRELESS_TYPE_ID) != (type & SI_WIRELESS_TYPE_ID)) {
+            if (!(id & SI_WIRELESS_FIX_ID)) {
+                id = type & SI_WIRELESS_TYPE_ID;
+                id |= SI_WIRELESS_FIX_ID;
+                OSSetWirelessID(chan, (u16)((id >> 8) & 0xFFFF));
             }
-            cmd = 0x4E000000 | id;
-            cmdFixDevice[chan] = cmd;
+
+            cmdFixDevice[chan] = 0x4E << 24 | id;
             Type[chan] = SI_ERROR_BUSY;
             SITransfer(chan, &cmdFixDevice[chan], 3, &Type[chan], 3,
                        (SICallback)GetTypeCallback, 0);
             return;
         }
-    } else if (type & 0x40000000) {
-        id = (type & 0xCFFF00) | 0x00100000;
-        OSSetWirelessID(chan, (u16)(id >> 8));
-        cmd = 0x4E000000 | id;
-        cmdFixDevice[chan] = cmd;
+    } else if (type & SI_WIRELESS_RECEIVED) {
+        id = type & SI_WIRELESS_TYPE_ID;
+        id |= SI_WIRELESS_FIX_ID;
+        OSSetWirelessID(chan, (u16)((id >> 8) & 0xFFFF));
+
+        cmdFixDevice[chan] = 0x4E << 24 | id;
         Type[chan] = SI_ERROR_BUSY;
         SITransfer(chan, &cmdFixDevice[chan], 3, &Type[chan], 3,
                    (SICallback)GetTypeCallback, 0);
@@ -477,14 +503,7 @@ static void GetTypeCallback(s32 chan, u32 status, OSContext* ctx) {
         OSSetWirelessID(chan, 0);
     }
 
-    type = Type[chan];
-    for (i = 0; i < SI_MAX_TYPE; i++) {
-        SICallback cb = TypeCallback[chan][i];
-        if (cb != NULL) {
-            TypeCallback[chan][i] = NULL;
-            cb(chan, type);
-        }
-    }
+    CallTypeAndStatusCallback(chan, Type[chan]);
 }
 
 u32 SIGetType(s32 chan) {

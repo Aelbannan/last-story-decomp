@@ -25,13 +25,15 @@ u32 OSCalcCRC32(const void* data, u32 length) {
         0x9B64C2B0, 0x86D3D2D4, 0xA00AE278, 0xBDBDF21C,
     };
     u32 crc = 0xFFFFFFFF;
-    const u8* p = (const u8*)data;
+    const u8* array = (const u8*)data;
 
     while (length-- != 0) {
-        crc = (crc >> 4) ^ crc32_table[(crc ^ *p) & 0xF];
-        crc = (crc >> 4) ^ crc32_table[(crc ^ ((u32)*p >> 4)) & 0xF];
-        p++;
+        u32 val = *array;
+        crc = (crc / 16) ^ crc32_table[(crc ^ val) & 0xF];
+        crc = (crc / 16) ^ crc32_table[(crc ^ (val / 16)) & 0xF];
+        array++;
     }
 
-    return ~crc;
+    crc = ~crc;
+    return crc;
 }

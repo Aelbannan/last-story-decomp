@@ -29,6 +29,14 @@ public:
         return mOrigin + mCounter * (mTarget - mOrigin) / mFrame;
     }
 
+    TTime GetRemainingFrame() const {
+        if (IsFinished()) {
+            return 0;
+        }
+
+        return mFrame - mCounter;
+    }
+
     void Update() {
         if (mCounter < mFrame) {
             mCounter++;

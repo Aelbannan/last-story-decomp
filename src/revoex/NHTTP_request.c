@@ -45,7 +45,7 @@ int SSLSetBuiltinClientCert(int ssl, int id);
     }
 
 // Reads the next character of the received header.
-static inline char ReadHeader(NHTTPResponse* response, NHTTPHeaderBlock** block, int* offset) {
+static inline char ReadHeader(const NHTTPResponse* response, NHTTPHeaderBlock** block, int* offset) {
     if (*block == NULL) {
         if (*offset < HEADER_SIZE) {
             return response->header[(*offset)++];
@@ -62,7 +62,7 @@ static inline char ReadHeader(NHTTPResponse* response, NHTTPHeaderBlock** block,
 #define TO_LOWER(c) (((c) >= 'A') & ((c) <= 'Z') ? (c) + ('a' - 'A') : (c))
 
 // 0x8069ABDC: start of the next line, 0 at the end and -1 if the line has no end
-int fn_8069ABDC(NHTTPResponse* response, int pos, int end, int* colon, int* newlineLength) {
+int fn_8069ABDC(const NHTTPResponse* response, int pos, int end, int* colon, int* newlineLength) {
     NHTTPHeaderBlock* block;
     int offset;
     int next;
@@ -110,7 +110,7 @@ int fn_8069ABDC(NHTTPResponse* response, int pos, int end, int* colon, int* newl
 }
 
 // 0x8069ADD4: first character that is not a space
-int fn_8069ADD4(NHTTPResponse* response, int pos, int end) {
+int fn_8069ADD4(const NHTTPResponse* response, int pos, int end) {
     int offset;
     NHTTPHeaderBlock* block;
     char c;
@@ -128,7 +128,7 @@ int fn_8069ADD4(NHTTPResponse* response, int pos, int end) {
 }
 
 // 0x8069AECC: 0 if the header has the text at the position, without case
-int fn_8069AECC(NHTTPResponse* response, int pos, int end, const char* text, char delimiter) {
+int fn_8069AECC(const NHTTPResponse* response, int pos, int end, const char* text, char delimiter) {
     NHTTPHeaderBlock* block;
     int offset;
     char c;
@@ -243,6 +243,7 @@ NHTTPRequest* fn_8069B284(NHTTPBgnEndInfo* info, const char* url, int method, ch
     int size;
     char* path;
     int length;
+    int hostEscapeState;
     char* text = localUrl;
     char* rest;
     NHTTPRequest* request = NULL;
@@ -302,16 +303,16 @@ NHTTPRequest* fn_8069B284(NHTTPBgnEndInfo* info, const char* url, int method, ch
     }
 
     // Count the escaped characters of the host name.
-    escapeState = 0;
+    source = 0;
     escapes = 0;
-    i = 0;
-    for (; i < restLength && rest[i] != '/'; i++) {
-        if (escapeState == 2) {
-            escapeState--;
-        } else if (escapeState == 1) {
-            char c = fn_8069CA18(&rest[i - 1], 2);
+    hostEscapeState = 0;
+    for (; source < restLength && rest[source] != '/'; source++) {
+        if (hostEscapeState == 2) {
+            hostEscapeState--;
+        } else if (hostEscapeState == 1) {
+            char c = fn_8069CA18(&rest[source - 1], 2);
 
-            escapeState--;
+            hostEscapeState--;
             if (c < 0) {
                 fn_8069A1A0(info, NHTTP_ERROR_ADDRESS);
                 goto fail;
@@ -320,12 +321,12 @@ NHTTPRequest* fn_8069B284(NHTTPBgnEndInfo* info, const char* url, int method, ch
                 escapes--;
                 break;
             }
-        } else if (rest[i] == '%') {
-            escapeState = 2;
+        } else if (rest[source] == '%') {
+            hostEscapeState = 2;
             escapes++;
         }
     }
-    if (escapeState != 0) {
+    if (hostEscapeState != 0) {
         fn_8069A1A0(info, NHTTP_ERROR_ADDRESS);
         goto fail;
     }
@@ -338,9 +339,9 @@ NHTTPRequest* fn_8069B284(NHTTPBgnEndInfo* info, const char* url, int method, ch
     }
     fn_8069C7BC(request->url, size);
     fn_8069C7B0(request->url, text, schemeLength);
-    escapeState = 0;
-    written = 0;
     source = 0;
+    written = 0;
+    escapeState = 0;
     isInPath = FALSE;
     for (; source < restLength; source++) {
         if (escapeState == 2) {
@@ -584,7 +585,7 @@ void fn_8069BCB4(NHTTPMutexInfo* mutexInfo, NHTTPResponse* response) {
 }
 
 // 0x8069BD80: finds the value of a header field, returns its length or -1
-int fn_8069BD80(NHTTPResponse* response, const char* name, int* start) {
+int fn_8069BD80(const NHTTPResponse* response, const char* name, int* start) {
     int colon;
     int newlineLength = 0;
     int pos = fn_8069ABDC(response, 12, response->headerLength, &colon, &newlineLength);
@@ -756,9 +757,7 @@ int fn_8069C2BC(NHTTPConnection* connection, int socket, char* dst, int size, in
             }
         }
         if (connection->receivedSize != 0) {
-            if (size > connection->receivedSize) {
-                size = connection->receivedSize;
-            }
+            size = size > connection->receivedSize ? connection->receivedSize : size;
             fn_8069C7B0(dst, buffer + connection->receivedPos, size);
             connection->receivedSize -= size;
             if (connection->receivedSize == 0) {
@@ -866,7 +865,7 @@ int fn_8069C4A4(int socket, const char* data, u32 size, int flags) {
 }
 
 // 0x8069C63C: sends
-int fn_8069C63C(NHTTPRequest* request, int socket, const char* data, int size, int flags) {
+int fn_8069C63C(const NHTTPRequest* request, int socket, const char* data, int size, int flags) {
     int result;
 
     if (request->ssl > 0) {

@@ -4,49 +4,62 @@ namespace nw4r {
 namespace snd {
 namespace detail {
 
-// RWAV 'wave info' block that WaveArchiveReader::mFileStart refers to.
-// Each table entry is a 12-byte DataRef (refType/dataType/reserved/value)
-// plus padding.
-namespace WaveFile {
-struct WaveInfoFile { // 0xC
-    Util::DataRef<const void> dataRef; // at 0x0 (8 bytes)
-    u32 reserved2;                    // at 0x8
+// Wave archive (RWAR). The names of these structures are descriptive.
+namespace WaveArchiveFile {
+
+struct Header {
+    ut::BinaryFileHeader fileHeader; // at 0x0
+    u32 tableBlockOffset;            // at 0x10
+    u32 tableBlockSize;              // at 0x14
+    u32 dataBlockOffset;             // at 0x18
+    u32 dataBlockSize;               // at 0x1C
 };
 
-struct WaveInfoBlock {
+struct TableItem {
+    Util::DataRef<const void> waveRef; // at 0x0
+    u32 waveSize;                      // at 0x8
+};
+
+struct TableBlock {
     ut::BinaryBlockHeader blockHeader; // at 0x0
-    u32 numWaves;                      // at 0x8
-    WaveInfoFile table[1];             // at 0xC
+    u32 count;                         // at 0x8
+    TableItem items[1];                // at 0xC
 };
-} // namespace WaveFile
 
-WaveArchiveReader::WaveArchiveReader(const void* pData) {
-    mFileStart = NULL;
-    mWaveData = NULL;
+} // namespace WaveArchiveFile
 
-    const u8* bytes = reinterpret_cast<const u8*>(pData);
-
-    // FULL_MATCH (2026-08): the version check booleanizes ARITHMETICALLY.
-    // The retail idiom subfic(256-v)/orc(256|~v)/srwi(1)/subf/srwi(31) is
-    // MWCC's booleanization of `version <= 0x100` (constant-first operand
-    // form) -- `version >= 0x100` booleanizes to the mirrored addi(v-256)/
-    // orc(v|~256) form. The if/else-if/else chain with the redundant
-    // `ok = (version <= 0x100)` in the else keeps the arithmetic idiom AND
-    // the retail's out-of-line block layout (magic beq / fail li r0,0 / b
-    // shared cmpi; bge / fail / shared cmpi) under GC/3.0a5.2.
-    u32 ok;
-    if (*(reinterpret_cast<const u32*>(bytes)) != 0x52574152) {
-        ok = 0;
-    } else if (*(reinterpret_cast<const u16*>(bytes + 6)) < 0x100) {
-        ok = 0;
-    } else {
-        ok = (*(reinterpret_cast<const u16*>(bytes + 6)) <= 0x100);
+inline bool
+WaveArchiveReader::IsValidFileHeader(const ut::BinaryFileHeader* pFileHeader) {
+    if (pFileHeader->signature != SIGNATURE) {
+        return false;
     }
-    if (!ok) {
+
+    if (pFileHeader->version < NW4R_VERSION(1, 0)) {
+        return false;
+    }
+
+    if (pFileHeader->version > VERSION) {
+        return false;
+    }
+
+    return true;
+}
+
+WaveArchiveReader::WaveArchiveReader(const void* pData)
+    : mFileStart(NULL), mWaveData(NULL) {
+    if (!IsValidFileHeader(static_cast<const ut::BinaryFileHeader*>(pData))) {
         return;
     }
-    mWaveData = (const u8*)(*(reinterpret_cast<const u32*>(bytes + 0x18)) + (u32)bytes);
-    mFileStart = (const u8*)(*(reinterpret_cast<const u32*>(bytes + 0x10)) + (u32)bytes);
+
+    const WaveArchiveFile::Header* pHeader =
+        static_cast<const WaveArchiveFile::Header*>(pData);
+    const void* pTableBlock =
+        ut::AddOffsetToPtr(pHeader, pHeader->tableBlockOffset);
+    const void* pDataBlock =
+        ut::AddOffsetToPtr(pHeader, pHeader->dataBlockOffset);
+
+    mFileStart = pTableBlock;
+    mWaveData = pDataBlock;
 }
 
 const void* WaveArchiveReader::GetWaveFile(int index) const {
@@ -60,17 +73,17 @@ const void* WaveArchiveReader::GetWaveFile(int index) const {
         return NULL;
     }
 
-    const WaveFile::WaveInfoBlock* pBlock =
-        static_cast<const WaveFile::WaveInfoBlock*>(mFileStart);
+    const WaveArchiveFile::TableBlock* pBlock =
+        static_cast<const WaveArchiveFile::TableBlock*>(mFileStart);
 
-    if (static_cast<u32>(index) >= pBlock->numWaves) {
+    if (static_cast<u32>(index) >= pBlock->count) {
         return NULL;
     }
 
-    const WaveFile::WaveInfoFile& fileInfo = pBlock->table[index];
+    const WaveArchiveFile::TableItem& item = pBlock->items[index];
 
     // Copy the DataRef into a local: this reproduces the retail stack spill.
-    const Util::DataRef<const void> ref = fileInfo.dataRef;
+    const Util::DataRef<const void> ref = item.waveRef;
     return Util::GetDataRefAddress0<const void>(ref, mWaveData);
 }
 

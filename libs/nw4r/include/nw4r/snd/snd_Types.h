@@ -31,6 +31,18 @@ enum OutputMode {
 };
 
 struct SoundParam {
+    SoundParam()
+        : volume(1.0f),
+          pitch(1.0f),
+          pan(0.0f),
+          surroundPan(0.0f),
+          fxSend(0.0f),
+          lpf(0.0f),
+          biquadFilterValue(0.0f),
+          biquadFilterType(0),
+          priority(0),
+          reserved(0) {}
+
     f32 volume;      // at 0x0
     f32 pitch;       // at 0x4
     f32 pan;         // at 0x8
@@ -64,6 +76,8 @@ struct VoiceOutParam {
 
 // Volume/pitch/pan a SoundActor applies to the sounds attached to it.
 struct SoundActorParam {
+    SoundActorParam() : volume(1.0f), pitch(1.0f), pan(0.0f) {}
+
     f32 volume; // at 0x0
     f32 pitch;  // at 0x4
     f32 pan;    // at 0x8

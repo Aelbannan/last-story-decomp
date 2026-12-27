@@ -2,29 +2,8 @@
 
 namespace {
 
-// Opaque word-fill of the color state (mapping + vertex + text, 0x20 bytes):
-// runs as part of member initialization so the white fill is emitted before
-// the remaining member stores, matching retail's ordering.
-void FillColorsWhite(GXColor* colors) {
-    u32* words = reinterpret_cast<u32*>(colors);
-    for (int i = 0; i < 8; i++) {
-        words[i] = 0xFFFFFFFF;
-    }
-}
-
-} // namespace
-
-namespace {
-
-// Mirror of ut::Color without the non-trivial destructor: the guarded static
-// below must be initialized with a plain store and no destruction
-// registration to match the retail inlined copies.
-struct SetupColor : GXColor {
-    SetupColor(u32 color) { *reinterpret_cast<u32*>(this) = color; }
-};
-
 static void SetupGXCommon() {
-    static const SetupColor fog(0);
+    static const nw4hbm::ut::Color fog = 0;
 
     GXSetFog(GX_FOG_NONE, fog, 0.0f, 0.0f, 0.0f, 0.0f);
     GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE,
@@ -50,17 +29,10 @@ static void SetupGXCommon() {
 namespace nw4hbm {
 namespace ut {
 
-/* Defined inline here so MWCC inlines away all ~Color calls in this TU
- * (retail CharWriter emits no dtor calls; the strong ~Color symbol lives
- * in lyt_bounding.cpp). */
-inline Color::~Color() {}
-
 CharWriter::LoadingTexture CharWriter::mLoadingTexture;
 
 CharWriter::CharWriter()
-    : mAlpha((FillColorsWhite(reinterpret_cast<GXColor*>(&mColorMapping)),
-              255)),
-      mIsWidthFixed(false), mFixedWidth(0.0f), mFont(NULL) {
+    : mAlpha(255), mIsWidthFixed(false), mFixedWidth(0.0f), mFont(NULL) {
 
     mLoadingTexture.Reset();
     ResetColorMapping();
@@ -84,10 +56,10 @@ const Font* CharWriter::GetFont() const {
 void CharWriter::SetupGX() {
     ResetTextureCache();
 
-    if (*reinterpret_cast<u32*>(&mColorMapping.min) != DEFAULT_COLOR_MAPPING_MIN ||
-        *reinterpret_cast<u32*>(&mColorMapping.max) != DEFAULT_COLOR_MAPPING_MAX) {
-        SetupGXWithColorMapping(ut::Color(mColorMapping.min),
-                                ut::Color(mColorMapping.max));
+    if (mColorMapping.min != DEFAULT_COLOR_MAPPING_MIN ||
+        mColorMapping.max != DEFAULT_COLOR_MAPPING_MAX) {
+        SetupGXWithColorMapping(mColorMapping.min,
+                                mColorMapping.max);
         return;
     }
 
@@ -253,19 +225,19 @@ void CharWriter::PrintGlyph(f32 x, f32 y, f32 z, const Glyph& rGlyph) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     {
         GXPosition3f32(x, y, z);
-        GXColor1u32(*reinterpret_cast<u32*>(&mVertexColor.lu));
+        GXColor1u32(mVertexColor.lu);
         GXTexCoord2s16(texLeft, texTop);
 
         GXPosition3f32(x2, y, z);
-        GXColor1u32(*reinterpret_cast<u32*>(&mVertexColor.ru));
+        GXColor1u32(mVertexColor.ru);
         GXTexCoord2s16(texRight, texTop);
 
         GXPosition3f32(x2, y2, z);
-        GXColor1u32(*reinterpret_cast<u32*>(&mVertexColor.rd));
+        GXColor1u32(mVertexColor.rd);
         GXTexCoord2s16(texRight, texBottom);
 
         GXPosition3f32(x, y2, z);
-        GXColor1u32(*reinterpret_cast<u32*>(&mVertexColor.ld));
+        GXColor1u32(mVertexColor.ld);
         GXTexCoord2s16(texLeft, texBottom);
     }
     GXEnd();

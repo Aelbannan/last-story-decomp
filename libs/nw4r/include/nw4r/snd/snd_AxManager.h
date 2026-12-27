@@ -2,6 +2,7 @@
 #define NW4R_SND_AX_MANAGER_H
 #include <nw4r/types_nw4r.h>
 
+#include <nw4r/snd/snd_BiquadFilterPreset.h>
 #include <nw4r/snd/snd_FxBase.h>
 #include <nw4r/snd/snd_MoveValue.h>
 #include <nw4r/snd/snd_Types.h>
@@ -62,6 +63,11 @@ public:
     void ClearEffect(AuxBus bus, int frame);
     void ShutdownEffect(AuxBus bus);
 
+    // Type 0 has no filter.
+    const BiquadFilterCallback* GetBiquadFilterCallback(int type) {
+        return sBiquadFilterCallbackTable[type];
+    }
+
     FxBaseList& GetEffectList(AuxBus bus) {
         return mFxList[bus];
     }
@@ -74,6 +80,8 @@ private:
     static const int FX_BUFFER_SIZE = AX_FRAME_SIZE;
 
     static const int ZERO_BUFFER_SIZE = 256;
+
+    static const int BIQUAD_FILTER_TYPE_NUM = 128;
 
 private:
     AxManager();
@@ -104,6 +112,8 @@ private:
     u32 mAuxCallbackTick[AUX_BUS_NUM];               // at 0xF4 (OSGetTick delta)
 
     static u8 sZeroBuffer[ZERO_BUFFER_SIZE];
+    static const BiquadFilterCallback*
+        sBiquadFilterCallbackTable[BIQUAD_FILTER_TYPE_NUM];
 };
 
 } // namespace detail

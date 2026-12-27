@@ -473,3 +473,79 @@ GPIBool gpiCanFreeProfile(GPIProfile* profile) {
              ? GPITrue
              : GPIFalse;
 }
+
+// Handles the blocked list that the server sends after the login. The name is
+// not known; gpi.c calls it for "\\blk\\".
+GPResult fn_806E5D70(GPConnection* connection, const char* input) {
+  int i = 0, j = 0;
+  int num = 0;
+  int index = 0;
+  int c;
+  char* str = NULL;
+  char buffer[512];
+  GPIProfile* profile;
+  GPProfile profileid;
+  GPIConnection* iconnection = (GPIConnection*)*connection;
+
+  // Check for an error.
+  //////////////////////
+  if (gpiCheckForError(connection, input, GPITrue))
+    return GP_SERVER_ERROR;
+
+  // Process Block List Retrieval msg - Format like:
+  /* ===============================================
+     \blk\<num in list>\list\<block list - comma delimited>\final\
+     =============================================== */
+
+  if (!gpiValueForKeyWithIndex(input, "\\blk\\", &index, buffer,
+                               sizeof(buffer)))
+    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                       "Unexpected data was received from the server.");
+  num = atoi(buffer);
+
+  // Check to make sure list is there
+  ///////////////////////////////////
+  str = strstr(input, "\\list\\");
+  if (str == NULL)
+    CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                       "Unexpected data was received from the server.");
+
+  // Then increment index to get ready for parsing
+  ////////////////////////////////////////////////
+  str += 6;
+  index += 6;
+
+  for (i = 0; i < num; i++) {
+    if (i == 0) {
+      // Manually grab first profile in list - comma delimiter
+      ////////////////////////////////////////////////////////
+      for (j = 0; (j < sizeof(buffer)) && ((c = str[j]) != '\0') && (c != ',');
+           j++) {
+        buffer[j] = c;
+      }
+      buffer[j] = '\0';
+      index += j;
+    } else {
+      if (!gpiValueForKeyWithIndex(input, ",", &index, buffer, sizeof(buffer)))
+        CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE,
+                           "Unexpected data was received from the server.");
+    }
+
+    profileid = atoi(buffer);
+
+    // Get the profile, adding if needed.
+    /////////////////////////////////////
+    profile = gpiProfileListAdd(connection, profileid);
+    if (!profile)
+      Error(connection, GP_MEMORY_ERROR, "Out of memory.");
+
+    // Mark the profile as blocked.
+    ///////////////////////////////
+    profile->blocked = gsi_true;
+    profile->blockIndex = iconnection->profileList.numBlocked;
+    iconnection->profileList.numBlocked++;
+    gpiSetProfileFlag(connection, profileid, GPITrue);
+  }
+
+  return GP_NO_ERROR;
+}

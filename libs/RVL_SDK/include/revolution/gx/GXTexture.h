@@ -66,7 +66,7 @@ void GXInitTexObjFilter(GXTexObj*, GXTexFilter, GXTexFilter);
 void GXInitTexObjUserData(GXTexObj*, void*);
 void* GXGetTexObjUserData(GXTexObj*);
 void* GXGetTexObjData(const GXTexObj*);
-void GXLoadTexObjPreLoaded(GXTexObj*, GXTexRegion*, GXTexMapID);
+void GXLoadTexObjPreLoaded(const GXTexObj*, const GXTexRegion*, GXTexMapID);
 
 void __GetImageTileCount(GXTexFmt, u16, u16, u32*, u32*, u32*);
 void __SetSURegs(u32, u32);

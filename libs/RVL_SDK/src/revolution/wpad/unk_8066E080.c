@@ -7,19 +7,21 @@
 // least significant first, behind a word that holds their count.
 
 int fn_8066E080(u32* a, u32* b) {
+    u32 aCount = a[0];
+    u32 bCount = b[0];
     u32* aWords = a + 1;
     u32* bWords = b + 1;
     int i;
 
-    if (a[0] > b[0]) {
+    if (aCount > bCount) {
         return 1;
     }
 
-    if (a[0] < b[0]) {
+    if (aCount < bCount) {
         return -1;
     }
 
-    for (i = a[0] - 1; i >= 0; i--) {
+    for (i = aCount - 1; i >= 0; i--) {
         if (aWords[i] > bWords[i]) {
             return 1;
         }
@@ -69,12 +71,10 @@ int fn_8066E3D0(u32* a) {
     int bits = 32;
     u32 top = a[count];
 
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < 32; i++, bits--) {
         if ((0x80000000 >> i) & top) {
             break;
         }
-
-        bits--;
     }
 
     return bits + (count - 1) * 32;
@@ -82,12 +82,12 @@ int fn_8066E3D0(u32* a) {
 
 // dst = a - b
 void fn_8066E4B0(u32* dst, u32* a, u32* b) {
-    u32* dstWords = dst + 1;
-    u32* aWords = a + 1;
-    u32* bWords = b + 1;
+    u32 i;
     u32 aCount = a[0];
     u32 bCount = b[0];
-    u32 i;
+    u32* aWords = a + 1;
+    u32* bWords = b + 1;
+    u32* dstWords = dst + 1;
     u64 borrow = 0;
 
     for (i = 0; i < aCount; i++) {
@@ -103,23 +103,22 @@ void fn_8066E4B0(u32* dst, u32* a, u32* b) {
         }
     }
 
-    while (aCount != 0 && dstWords[aCount] == 0) {
-        aCount--;
+    for (i = aCount; i != 0 && dstWords[i] == 0; i--) {
     }
 
-    dst[0] = aCount + 1;
+    dst[0] = i + 1;
 }
 
 // dst = a * b
 void fn_8066E5C0(u32* dst, u32* a, u32* b) {
-    u32* dstWords = dst + 1;
-    u32* aWords = a + 1;
-    u32* bWords = b + 1;
-    u32 aCount = a[0];
-    u32 bCount = b[0];
-    u64 carry = 0;
     u32 i;
     u32 j;
+    u32 aCount = a[0];
+    u32 bCount = b[0];
+    u32* aWords = a + 1;
+    u32* bWords = b + 1;
+    u32* dstWords = dst + 1;
+    u64 carry = 0;
 
     dst[0] = 1;
     memset(dstWords, 0, 128);

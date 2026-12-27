@@ -14,46 +14,39 @@ public:
         u16 a1;
         u16 a2;
     };
+
+    virtual ~BiquadFilterCallback() {}
+    virtual void GetCoef(int order, f32 freq, BiquadCoef* pCoef) const = 0;
 };
 
 namespace detail {
 
 class BiquadFilterLpf : public BiquadFilterCallback {
 public:
-    virtual ~BiquadFilterLpf() {}
-
     virtual void GetCoef(int order, f32 freq, BiquadCoef* pCoef) const;
     static const BiquadCoef coefTable[];
 };
 
 class BiquadFilterHpf : public BiquadFilterCallback {
 public:
-    virtual ~BiquadFilterHpf() {}
-
     virtual void GetCoef(int order, f32 freq, BiquadCoef* pCoef) const;
     static const BiquadCoef coefTable[];
 };
 
 class BiquadFilterBpf512 : public BiquadFilterCallback {
 public:
-    virtual ~BiquadFilterBpf512() {}
-
     virtual void GetCoef(int order, f32 freq, BiquadCoef* pCoef) const;
     static const BiquadCoef coefTable[];
 };
 
 class BiquadFilterBpf1024 : public BiquadFilterCallback {
 public:
-    virtual ~BiquadFilterBpf1024() {}
-
     virtual void GetCoef(int order, f32 freq, BiquadCoef* pCoef) const;
     static const BiquadCoef coefTable[];
 };
 
 class BiquadFilterBpf2048 : public BiquadFilterCallback {
 public:
-    virtual ~BiquadFilterBpf2048() {}
-
     virtual void GetCoef(int order, f32 freq, BiquadCoef* pCoef) const;
     static const BiquadCoef coefTable[];
 };

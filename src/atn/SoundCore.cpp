@@ -167,7 +167,7 @@ void SoundCore::fn_800C8780(const char* name) {
         fn_800CA5E8(0.0f, 0);
         SetBiquadFilter(0, 0.0f, 0);
         if (mHandle.IsAttachedSound()) {
-            mHandle.detail_GetAttachedSound()->GetOutputLine();
+            mHandle.detail_GetAttachedSound()->ResetOutputLine();
         }
         fn_800CA798(0.0f, 0);
         SetStartOffset(0);
@@ -195,7 +195,7 @@ void SoundCore::fn_800C8BA4(const char* name, const Vector3& position) {
         fn_800CA5E8(0.0f, 0);
         SetBiquadFilter(0, 0.0f, 0);
         if (mHandle.IsAttachedSound()) {
-            mHandle.detail_GetAttachedSound()->GetOutputLine();
+            mHandle.detail_GetAttachedSound()->ResetOutputLine();
         }
         fn_800CA798(0.0f, 0);
         SetStartOffset(0);
@@ -228,7 +228,7 @@ void SoundCore::fn_800C9010(unsigned int sound) {
     fn_800CA5E8(0.0f, 0);
     SetBiquadFilter(0, 0.0f, 0);
     if (mHandle.IsAttachedSound()) {
-        mHandle.detail_GetAttachedSound()->GetOutputLine();
+        mHandle.detail_GetAttachedSound()->ResetOutputLine();
     }
     fn_800CA798(0.0f, 0);
     SetStartOffset(0);
@@ -259,7 +259,7 @@ void SoundCore::PrepareSound(const char* name) {
         fn_800CA5E8(0.0f, 0);
         SetBiquadFilter(0, 0.0f, 0);
         if (mHandle.IsAttachedSound()) {
-            mHandle.detail_GetAttachedSound()->GetOutputLine();
+            mHandle.detail_GetAttachedSound()->ResetOutputLine();
         }
         fn_800CA798(0.0f, 0);
         SetStartOffset(0);
@@ -287,7 +287,7 @@ void SoundCore::fn_800C97F8(const char* name, const Vector3& position) {
         fn_800CA5E8(0.0f, 0);
         SetBiquadFilter(0, 0.0f, 0);
         if (mHandle.IsAttachedSound()) {
-            mHandle.detail_GetAttachedSound()->GetOutputLine();
+            mHandle.detail_GetAttachedSound()->ResetOutputLine();
         }
         fn_800CA798(0.0f, 0);
         SetStartOffset(0);
@@ -320,7 +320,7 @@ void SoundCore::fn_800C9C64(unsigned int sound) {
     fn_800CA5E8(0.0f, 0);
     SetBiquadFilter(0, 0.0f, 0);
     if (mHandle.IsAttachedSound()) {
-        mHandle.detail_GetAttachedSound()->GetOutputLine();
+        mHandle.detail_GetAttachedSound()->ResetOutputLine();
     }
     fn_800CA798(0.0f, 0);
     SetStartOffset(0);
@@ -374,12 +374,11 @@ void SoundCore::fn_800CA1D4(int pause, unsigned int arg1, int arg2) {
     }
 }
 
-// The library has the sends to the effects as SetRemoteOutVolume (0x8070AD90).
 void SoundCore::SetFxSend(float arg0, float arg1, float arg2) {
     mFxSend = arg0;
     fn_800CA3D4();
-    mHandle.SetRemoteOutVolume(1, arg1);
-    mHandle.SetRemoteOutVolume(2, arg2);
+    mHandle.SetFxSend(nw4r::snd::AUX_B, arg1);
+    mHandle.SetFxSend(nw4r::snd::AUX_C, arg2);
 }
 
 void SoundCore::fn_800CA3D4() {
@@ -393,7 +392,7 @@ void SoundCore::fn_800CA3D4() {
     if (mUnkB0 != 0) {
         send *= mUnkB0->mFxSend;
     }
-    mHandle.SetRemoteOutVolume(0, send);
+    mHandle.SetFxSend(nw4r::snd::AUX_A, send);
 }
 
 void SoundCore::fn_800CA42C(float pitch, int frame) {

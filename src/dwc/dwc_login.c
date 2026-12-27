@@ -195,11 +195,12 @@ static void fn_806AED20(GPConnection* connection, GPConnectResponseArg* arg, voi
                     return;
                 }
                 sLogin->mCallback(0, arg->profile, sLogin->mParam);
-                if (fn_806B13C0() != 0) {
+                if (fn_806B13C0() == 0) {
+                    fn_806CD450(arg->profile);
+                    fn_806CD460();
+                } else {
                     return;
                 }
-                fn_806CD450(arg->profile);
-                fn_806CD460();
             } else {
                 fn_806A76B0(DWC_LOGIN, "  gs profile id is invalid.\n");
                 fn_806A76B0(DWC_LOGIN, "  You can't use copied userdata.\n");

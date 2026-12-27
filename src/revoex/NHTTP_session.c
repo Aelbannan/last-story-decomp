@@ -537,27 +537,27 @@ int fn_8069E9C8(NHTTPThreadState* state) {
 }
 
 // TRUE if the values of the POST are sent as multipart/form-data
-static inline BOOL IsMultipart(NHTTPRequest* request) {
-    BOOL result;
+static inline BOOL HasBinaryField(NHTTPField* first) {
+    NHTTPField* field;
+    BOOL result = FALSE;
 
-    if (request->postEncoding == 0) {
-        NHTTPField* field;
-        NHTTPField* first = request->postData;
-
-        result = FALSE;
-        for (field = first; field != NULL; field = field->next) {
-            if (field->isBinary) {
-                result = TRUE;
-                break;
-            }
-            if (field == first->prev) {
-                break;
-            }
+    for (field = first; field != NULL; field = field->next) {
+        if (field->isBinary) {
+            result = TRUE;
+            break;
         }
-    } else {
-        result = request->postEncoding == 2;
+        if (field == first->prev) {
+            break;
+        }
     }
     return result;
+}
+
+static inline BOOL IsMultipart(NHTTPRequest* request) {
+    if (request->postEncoding == 0) {
+        return HasBinaryField(request->postData);
+    }
+    return request->postEncoding == 2;
 }
 
 // Sends the rest of the send buffer.
@@ -818,12 +818,11 @@ BOOL fn_8069F1A4(NHTTPThreadState* state) {
 // Receives the rest of a line, returns its length.
 static inline int SkipLine(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket) {
     char last[2];
-    int length;
     int pos;
+    int length = 0;
 
     last[0] = 0;
     last[1] = 0;
-    length = 0;
     pos = 0;
     while (last[pos & 1] != '\r' || last[(pos - 1) & 1] != '\n') {
         int received = fn_8069C3C8(mutexInfo, request, socket, &last[pos & 1], 1, 0);
@@ -912,8 +911,8 @@ BOOL fn_8069F4D4(NHTTPThreadState* state) {
                         return FALSE;
                     }
                     pos = state->pos;
-                    c = buffer[pos];
-                    last[pos & 1] = c;
+                    last[pos & 1] = buffer[pos];
+                    c = last[pos & 1];
                     if (c == ';' || (c == '\n' && last[(pos - 1) & 1] == '\r')) {
                         if (c == '\n') {
                             pos--;

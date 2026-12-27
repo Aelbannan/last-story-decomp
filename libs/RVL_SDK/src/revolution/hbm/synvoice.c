@@ -40,32 +40,28 @@ typedef struct HBMSYNVoice {
 typedef struct HBMSYNSYNTH {
     u8  _pad0[0x404];          // 0x00-0x403
     u32 activeVoiceFlag;       // 0x404 - non-zero when voices are active
-    u32 voiceTable[16][128];   // 0x408 - 16 rows x 128 cols, row stride 0x200
+    HBMSYNVoice* voiceTable[16][128];   // 0x408 - 16 rows x 128 cols, row stride 0x200
 } HBMSYNSYNTH;
 
 // Voice pointer - points to the dynamically allocated voice state table
 extern HBMSYNVoice* __HBMSYNVoice;
 
-void __HBMSYNClearVoiceReferences(AXVPB* vpb)
+void __HBMSYNClearVoiceReferences(void* p)
 {
     HBMSYNVoice* voice;
-    s32 voiceIndex;
+    AXVPB* vpb;
     HBMSYNSYNTH* synth;
-    u32 row;
-    u32 col;
-    u32* gridCell;
+    u32 voiceIndex;
 
+    vpb = (AXVPB*)p;
     synth = (HBMSYNSYNTH*)vpb->userContext;
     voiceIndex = HBMGetIndex((s32)vpb->index);
     HBMFreeIndex(voiceIndex);
     voice = &__HBMSYNVoice[voiceIndex];
     HBMMIXReleaseChannel(vpb);
 
-    row = (u32)voice->voiceIndex;
-    col = (u32)voice->voiceColumn;
-    gridCell = &synth->voiceTable[row][col];
-    if (*gridCell == (u32)voice) {
-        *gridCell = 0;
+    if (synth->voiceTable[voice->voiceIndex][voice->voiceColumn] == voice) {
+        synth->voiceTable[voice->voiceIndex][voice->voiceColumn] = NULL;
     }
 
     voice->synth = NULL;
@@ -87,11 +83,8 @@ void __HBMSYNServiceVoice(u32 voiceIndex)
     }
 
     if (voice->flags == 0 && voice->mixChannel->pb.state == 0) {
-        u32 index = voice->voiceIndex;
-        u32 col = voice->voiceColumn;
-        u32* gridCell = &synth->voiceTable[index][col];
-        if (*gridCell == (u32)voice) {
-            *gridCell = 0;
+        if (synth->voiceTable[voice->voiceIndex][voice->voiceColumn] == voice) {
+            synth->voiceTable[voice->voiceIndex][voice->voiceColumn] = NULL;
         }
         voice->state = 4;
     }

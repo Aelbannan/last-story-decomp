@@ -595,6 +595,7 @@ static void fn_806D1700(s32 result, NANDCommandBlock* block) {
 static char* DWCi_Auth_GetHost(void) {
     static char host[256];
     char* begin;
+    char* end;
 
     if (sWork->mRequestType != REQUEST_PROF) {
         begin = strstr(sAuthUrls[sServer], "//");
@@ -602,7 +603,8 @@ static char* DWCi_Auth_GetHost(void) {
         begin = strstr(sProfUrls[sServer], "//");
     }
     strcpy(host, begin + 2);
-    *strstr(host, "/") = '\0';
+    end = strstr(host, "/");
+    *end = '\0';
     return host;
 }
 

@@ -71,7 +71,7 @@ int fn_806ACCF0(int profileId);
 void fn_806ACDB0(void);
 GPResult fn_806ACE00(int status, const char* statusString, const char* locationString);
 void fn_806ACF20(void);
-u8 fn_806AD690(const DWCAccount* account, GPBuddyStatus* status);
+BOOL fn_806AD690(const DWCAccount* account, GPBuddyStatus* status);
 void fn_806AE4A0(void);
 void fn_806AE4B0(void);
 

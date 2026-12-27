@@ -6,8 +6,9 @@
 void fn_806A9CA0(void* dst, const void* src, u32 size) {
     u32 count;
     int blocks;
-    u8* d;
-    const u8* s;
+    int rest;
+    u8* d = dst;
+    const u8* s = src;
 
     if (size > 32) {
         u32 diff = ((u32)dst ^ (u32)src) & 15;
@@ -21,16 +22,14 @@ void fn_806A9CA0(void* dst, const void* src, u32 size) {
                 d = dst;
                 s = src;
                 *d++ = *s++;
-                dst = d;
                 src = s;
+                dst = d;
                 size--;
             }
             goto copy16;
         } else if (diff & 4) {
             int head = 4 - ((u32)dst & 3);
 
-            d = dst;
-            s = src;
             switch (head) {
                 case 3:
                     *d++ = *s++;
@@ -38,16 +37,14 @@ void fn_806A9CA0(void* dst, const void* src, u32 size) {
                     *d++ = *s++;
                 case 1:
                     *d++ = *s++;
-                    dst = d;
                     src = s;
+                    dst = d;
                     size -= head;
             }
             goto copy32;
         } else {
             int head = 8 - ((u32)dst & 7);
 
-            d = dst;
-            s = src;
             switch (head) {
                 case 7:
                     *d++ = *s++;
@@ -63,8 +60,8 @@ void fn_806A9CA0(void* dst, const void* src, u32 size) {
                     *d++ = *s++;
                 case 1:
                     *d++ = *s++;
-                    dst = d;
                     src = s;
+                    dst = d;
                     size -= head;
             }
             goto copy64;
@@ -111,7 +108,8 @@ copy16:
             d16 += 16;
             s16 += 16;
         }
-        switch (count & 15) {
+        rest = count & 15;
+        switch (rest) {
             case 15:
                 *d16++ = *s16++;
             case 14:
@@ -143,12 +141,13 @@ copy16:
             case 1:
                 *d16++ = *s16++;
         }
-        dst = d16;
         src = s16;
+        dst = d16;
     }
     d = dst;
     s = src;
-    switch (size & 1) {
+    rest = size & 1;
+    switch (rest) {
         case 1:
             *d++ = *s++;
     }
@@ -172,7 +171,8 @@ copy32:
             d32 += 8;
             s32 += 8;
         }
-        switch (count & 7) {
+        rest = count & 7;
+        switch (rest) {
             case 7:
                 *d32++ = *s32++;
             case 6:
@@ -188,12 +188,13 @@ copy32:
             case 1:
                 *d32++ = *s32++;
         }
-        dst = d32;
         src = s32;
+        dst = d32;
     }
     d = dst;
     s = src;
-    switch (size & 3) {
+    rest = size & 3;
+    switch (rest) {
         case 3:
             *d++ = *s++;
         case 2:
@@ -221,7 +222,8 @@ copy64:
             d64 += 8;
             s64 += 8;
         }
-        switch (count & 7) {
+        rest = count & 7;
+        switch (rest) {
             case 7:
                 *d64++ = *s64++;
             case 6:
@@ -237,12 +239,13 @@ copy64:
             case 1:
                 *d64++ = *s64++;
         }
-        dst = d64;
         src = s64;
+        dst = d64;
     }
     d = dst;
     s = src;
-    switch (size & 7) {
+    rest = size & 7;
+    switch (rest) {
         case 7:
             *d++ = *s++;
         case 6:
