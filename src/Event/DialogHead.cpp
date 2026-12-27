@@ -256,7 +256,7 @@ static int GetFaceMotionNo(int expression, int number) {
             name += "SML";
             break;
     }
-    name.append(atn::Format("%02d", number));
+    name += atn::Format("%02d", number);
     return db::GetMotionIdFromMotionName(name.c_str());
 }
 

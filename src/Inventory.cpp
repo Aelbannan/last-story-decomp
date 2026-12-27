@@ -285,10 +285,16 @@ int Inventory::fn_80444020(int treasureId, int showMessage, int index, const Pla
     if (table == 0) {
         return 0;
     }
-    int no = index < 0 ? fn_8021E5A4(table, instance_ != 0 ? instance_->fn_8044909C() : 0) : index;
+    int no;
+    if (index < 0) {
+        const Inventory* inventory = instance_;
+        no = fn_8021E5A4(table, inventory != 0 ? inventory->fn_8044909C() : 0);
+    } else {
+        no = index;
+    }
     if (no >= 0) {
+        const TreasureItem& treasure = table->mItems[no];
         for (int i = 0; i < TREASURE_ITEM_NUM; i++) {
-            const TreasureItem& treasure = table->mItems[no];
             const db::Item* item = db::GetItem(treasure.mItemId);
             if (item == 0) {
                 fn_804439FC(1, 1, 1, 0, 0, 1, 1);

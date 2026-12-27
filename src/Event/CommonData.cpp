@@ -1,11 +1,12 @@
 // The seven kinds of event data share one string pool (0x8073E780), so they are one file. The file name is descriptive.
-#include "Event/AnimationData.h"
-#include "Event/CameraData.h"
-#include "Event/EffectData.h"
-#include "Event/ModelData.h"
+// The order of the vtables shows the order of the classes.
 #include "Event/MotionData.h"
-#include "Event/MovieData.h"
+#include "Event/AnimationData.h"
+#include "Event/ModelData.h"
+#include "Event/EffectData.h"
+#include "Event/CameraData.h"
 #include "Event/PoseData.h"
+#include "Event/MovieData.h"
 #include "Event/Sequence.h"
 
 #include "MemoryTag.h"
@@ -165,10 +166,14 @@ int PoseData::check() const {
 void PoseData::fn_80204230() {
     if (mField1C == 0) {
         mField1C = new (MEMORY_TAG_4, "", "", 0) atn::SimpleVector<Actor::NodeVar>;
-        atn::SimpleVector<Actor::NodeVar> elements;
-        atn::ModelNodeVariation::fn_8008A00C(elements, mPose->GetBuffer(), mPose->GetSize());
-        *mField1C = elements;
+        atn::ModelNodeVariationList list;
+        list.fn_8008A00C(mPose->GetBuffer(), mPose->GetSize());
+        *mField1C = list.GetVariations();
     }
+}
+
+MovieTask* MovieTask::SetTask(atn::Task* parent, const String& name) {
+    return parent != 0 ? new (MEMORY_TAG_1, "", "", 0) MovieTask(parent, name) : 0;
 }
 
 MovieTask::MovieTask(atn::Task* parent, const String& name) : atn::Task(parent), mType(2), mSubObj(0) {
@@ -212,8 +217,7 @@ void MovieData::load() {
             mName[i] = '/';
         }
     }
-    Sequence* owner = mOwner;
-    mObject = owner != 0 ? new (MEMORY_TAG_1, "", "", 0) MovieTask(owner, mName) : 0;
+    mObject = MovieTask::SetTask(mOwner, mName);
 }
 
 void MovieData::release() {

@@ -103,13 +103,13 @@ void ModelNodeVariation::fn_80089EE4(CsvTab& csv) {
     Set(name, a, b, c, d);
 }
 
-void ModelNodeVariation::fn_8008A00C(SimpleVector<ModelNodeVariation>& variations, const char* text, unsigned int size) {
+void ModelNodeVariationList::fn_8008A00C(const char* text, unsigned int size) {
     CsvTab csv(text, size);
     do {
         if (strcmp(csv.GetNextCell(), "NODE_EDIT") == 0) {
             ModelNodeVariation variation;
             variation.fn_80089EE4(csv);
-            variations.push_back(variation);
+            mVariations.push_back(variation);
         }
     } while (csv.NextLine());
 }

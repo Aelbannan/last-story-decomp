@@ -112,18 +112,14 @@ void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const 
     model->fn_8031F2A4(motionCallback);
 }
 
-// Sets the pose of a character of an Unk558C or a ReplayFrame. Inlined at 0x8056BD38, 0x8056DAD0 and 0x8056FC28, the
-// name is descriptive.
+// Sets the pose of a character of an Unk558C or a ReplayFrame. Inlined at 0x8056BD38 and 0x8056FC28, the name is
+// descriptive. 0x8056DAD0 has the same code, but its temporaries are placed as if it was written there.
 inline void SetCharaPose(const ReplayChara& entry, const atn::Matrix3x4& base) {
-    atn::Model& model = entry.mChara->mModel;
+    atn::Model& model = *entry.mChara->GetModel();
     model.SetLodNo(entry.mLodNo);
     model.mUnk34C = entry.mMotionNum;
-    atn::Matrix3x4 matrix;
-    const atn::Matrix3x4& relative = entry.mMatrix;
-    float angle = HalfToFloat(entry.mAngle);
-    ReplayBlend blend;
-    PSMTXConcat(base.m, relative.m, matrix.m);
-    fn_8056A9E8(&model, entry.mMotions, 4, matrix, blend, angle, &entry);
+    fn_8056A9E8(&model, entry.mMotions, 4, static_cast<atn::Matrix3x4>(entry.mMatrix).fn_8008CD50(base),
+                ReplayBlend(), HalfToFloat(entry.mAngle), &entry);
     float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - model.mUnk008.mMtx.GetTranslation())
                          .GetSquareLength();
     if (entry.mArmsNo >= 0) {
@@ -471,7 +467,21 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
         const ReplayFrame& current = mFrames[index];
         for (int i = 0; i < current.mCharaNum; i++) {
             const ReplayChara& entry = current.mCharas[i];
-            SetCharaPose(entry, current.mMatrix);
+            atn::Model& model = *entry.mChara->GetModel();
+            model.SetLodNo(entry.mLodNo);
+            model.mUnk34C = entry.mMotionNum;
+            fn_8056A9E8(&model, entry.mMotions, 4,
+                        static_cast<atn::Matrix3x4>(entry.mMatrix).fn_8008CD50(current.mMatrix), ReplayBlend(),
+                        HalfToFloat(entry.mAngle), &entry);
+            float distance =
+                (atn::RenderManager::instance_->mCamera.GetPosition() - model.mUnk008.mMtx.GetTranslation())
+                    .GetSquareLength();
+            if (entry.mArmsNo >= 0) {
+                entry.mChara->ChangeArms(entry.mArmsNo, 1, 0);
+            } else {
+                entry.mChara->fn_8014EEC4(1);
+            }
+            entry.mChara->fn_80148B38(distance);
         }
         for (int i = 0; i < current.mGimmickNum; i++) {
             const ReplayGimmick& entry = current.mGimmicks[i];
@@ -484,7 +494,7 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
         for (int i = 0; i < current.mCharaNum; i++) {
             const ReplayChara& entry = current.mCharas[i];
             CharaTask* chara = entry.mChara;
-            atn::Model& model = chara->mModel;
+            atn::Model& model = *chara->GetModel();
             const ReplayChara* nextEntry = 0;
             for (int j = 0; j < next.mCharaNum; j++) {
                 const ReplayChara* other = &next.mCharas[j];
@@ -527,8 +537,8 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
         }
         for (int i = 0; i < current.mGimmickNum; i++) {
             const ReplayGimmick& entry = current.mGimmicks[i];
-            atn::Model* model = entry.mModel;
             const ReplayGimmick* nextEntry = 0;
+            atn::Model* model = entry.mModel;
             for (int j = 0; j < next.mGimmickNum; j++) {
                 const ReplayGimmick* other = &next.mGimmicks[j];
                 if (other->mModel == model) {
@@ -542,13 +552,15 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
                 matrix += next.mMatrix * nextEntry->mMatrix;
                 matrix *= 0.5f;
                 blend.mIsSet = 1;
-                blend.mFrame[0] = HalfToFloat(entry.mMotions[0].mFrame);
-                blend.mBlend[0] = ByteToFloat(entry.mMotions[0].mBlend);
-                if (entry.mMotions[0].mMotion == nextEntry->mMotions[0].mMotion) {
-                    blend.mFrame[0] += HalfToFloat(nextEntry->mMotions[0].mFrame);
-                    blend.mBlend[0] += ByteToFloat(nextEntry->mMotions[0].mBlend);
-                    blend.mFrame[0] *= 0.5f;
-                    blend.mBlend[0] *= 0.5f;
+                for (int j = 0; j < 1; j++) {
+                    blend.mFrame[j] = HalfToFloat(entry.mMotions[j].mFrame);
+                    blend.mBlend[j] = ByteToFloat(entry.mMotions[j].mBlend);
+                    if (entry.mMotions[j].mMotion == nextEntry->mMotions[j].mMotion) {
+                        blend.mFrame[j] += HalfToFloat(nextEntry->mMotions[j].mFrame);
+                        blend.mBlend[j] += ByteToFloat(nextEntry->mMotions[j].mBlend);
+                        blend.mFrame[j] *= 0.5f;
+                        blend.mBlend[j] *= 0.5f;
+                    }
                 }
             }
             fn_8056A9E8(model, entry.mMotions, 1, matrix, blend, 0.0f, 0);

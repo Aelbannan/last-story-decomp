@@ -1024,6 +1024,8 @@ void CosEditProtector::fn_801D3DF4() {
     if (mUnk48->mUnk11F0 != this) {
         return;
     }
+    atn::Matrix3x4 matrix;  // not used, but the game sets it (0x801D3E38)
+    matrix.SetIdentity();
     char name[0x40];
     atn::D2ARect rect;
     int cursorType = 0;

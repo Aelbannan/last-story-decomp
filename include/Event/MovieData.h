@@ -10,12 +10,12 @@ namespace Event {
 
 class MovieTask : public atn::Task {
 public:
+    static MovieTask* SetTask(atn::Task* parent, const String& name);  // inlined in 0x80204690, named after other tasks
     MovieTask(atn::Task* parent, const String& name);
     virtual ~MovieTask();
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual void DeleteCallBack(atn::Task* task);
 
     int mType;
     atn::VideoTHP* mSubObj;

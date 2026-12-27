@@ -3302,17 +3302,16 @@ void BattleTask::fn_801018E4(const AttackInfo& info) {
     switch (info.mUnk84) {
     case 2:
         break;
-    case 1: {
-        int type = info.mUnk88;
-        if (type > 0) {
+    case 1:
+        if (info.mUnk88 > 0) {
+            int type = info.mUnk88;
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEx(&mUnk363F0[type - 1][5], -1, 0, 0, &info.mUnk1C, &rotation, 1.0f, 0, 0,
                                                   -1, 1);
         }
         break;
-    }
     default: {
-        bool critical = (info.mUnk0C & 0x80) == 0x80;
+        int critical = (info.mUnk0C & 0x80) == 0x80;
         int no = attacker != 0 ? attacker->fn_8017A160() : 0;
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEx(critical ? &mUnk36558[no] : &mUnk3651C[no], -1, 0, 0, &info.mUnk1C,

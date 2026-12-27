@@ -202,6 +202,7 @@ void fn_8020BB0C() {
     int size;
     char* data = atn::Loader::sInstance->ReadFile(path, &size, 0x20);
     atn::Csv csv(data, size);
+    atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);  // not used, but the game sets it (0x8020BBF4)
     int index = 0;
     while (csv.NextLine()) {
         const char* cell = csv.GetNextCell();
@@ -209,10 +210,10 @@ void fn_8020BB0C() {
             continue;
         }
         for (int i = 0; i < NUM_PRESETS; i++) {
-            const char* name = csv.GetNextCell();
+            cell = csv.GetNextCell();
             sPresets->mNos[i][index] = -1;
             for (int j = 0; j < NUM_COLORS; j++) {
-                if (strcmp(name, sColorNames[j]) == 0) {
+                if (strcmp(cell, sColorNames[j]) == 0) {
                     sPresets->mNos[i][index] = j;
                     break;
                 }
